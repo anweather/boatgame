@@ -38,7 +38,7 @@ public static class IslandCheck
         for (int s = 0; s < n; s++)
         {
             int k = (start + s) % n;
-            if (!good[k] || Good(k - 1) || (Good(k - 2) && s > 0)) continue;
+            if (!good[k] || Good(k - 1) || (Good(k - 2) && Bridged(k - 1))) continue;
             int len = 0;
             while (len < n && (Good(k + len) || Bridged(k + len))) len++;
             if (len >= n) len = n - 1;

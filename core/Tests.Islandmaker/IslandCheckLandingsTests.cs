@@ -1,4 +1,4 @@
-// The landing check's rays (B486): a shore landable all round but for lone unlandable rays is one landing round the island, not none; two unlandable rays together still part the shore into landings.
+// The landing check's rays (B486): a shore landable all round but for lone unlandable rays is one landing round the island, not none; two unlandable rays together still part the shore into landings; and every landable ray lies in a landing's arc however the unlandable ones fall, a lone landable ray just past a lone unlandable one too.
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
@@ -46,6 +46,34 @@ public class IslandCheckLandingsTests
         Assert.AreEqual(1, landings.Count);
         Assert.AreEqual(0f, landings[0].bearing);
         Assert.AreEqual(360f, landings[0].arc);
+    }
+
+    static bool Covered(List<Landing> landings, int ray)
+    {
+        foreach (var l in landings)
+            if (l.arc >= 360f || Mathf.Abs(Mathf.DeltaAngle(ray * IslandCheck.BearingStep, l.bearing)) <= l.arc * 0.5f + IslandCheck.BearingStep) return true;
+        return false;
+    }
+
+    [Test]
+    public void EveryLandableRayLiesInALanding()
+    {
+        var patterns = new Func<int, bool>[]
+        {
+            ray => ray == 30 || ray == 67,
+            ray => ray % 2 == 0,
+            ray => ray % 3 == 0,
+            ray => ray == 10 || ray == 12 || ray == 13 || ray == 50 || ray == 51,
+            ray => ray >= 40 && ray < 80 && ray % 2 == 1,
+            ray => (ray * 7) % 11 < 3,
+        };
+        for (int k = 0; k < patterns.Length; k++)
+        {
+            var rocky = patterns[k];
+            var landings = LandingsWhereRocky(rocky);
+            for (int ray = 0; ray < Rays; ray++)
+                if (!rocky(ray)) Assert.IsTrue(Covered(landings, ray), $"pattern {k}: ray {ray} is landable but in no landing");
+        }
     }
 
     [Test]
