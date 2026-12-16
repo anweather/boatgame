@@ -548,5 +548,16 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1164,
+  "theme": "world",
+  "question": "do our shaders that run on Unity's own float time (the flames' flipbook, smoke, the grass's firelight, the ice wall, the reef, 17 files) begin to step or stutter after hours of a session, and do they need a wrapped clock as the small waves have?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
