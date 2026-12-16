@@ -58,8 +58,8 @@ public static class AfternoonStorms
         return isle;
     }
 
-    public static double LocalDays(double clock, PaceSettings pace, float x) =>
-        (clock - Storms.Clock(pace.Weather(0.0), pace)) / pace.DaySeconds + pace.startHour / 24.0 + Warmth.DaysEast(x);
+    public static double LocalDays(double clock, PaceSettings pace, float hourShift, float x) =>
+        (clock - Storms.Clock(pace.Weather(0.0), pace)) / pace.DaySeconds + (pace.startHour + hourShift) / 24.0 + Warmth.DaysEast(x);
 
     public static bool Comes(int seed, long c, long j, long day, float chance, double firstDay) =>
         day >= firstDay && Seeded.Storm(seed, c, j, DayKey + day, SaltDay) < chance;
@@ -67,17 +67,17 @@ public static class AfternoonStorms
     public static float SizeOf(int seed, long c, long j, long day, float dial) =>
         Mathf.Clamp01(Mathf.Lerp(LeastSize, MostSize, Seeded.Storm(seed, c, j, DayKey + day, SaltSize)) * dial);
 
-    public static void Raise(int seed, long i, long c, long j, double clock, PaceSettings pace, float kept, float dial, ref Storms.Site site)
+    public static void Raise(int seed, long i, long c, long j, double clock, PaceSettings pace, float hourShift, float kept, float dial, ref Storms.Site site)
     {
         float share = pace[Share];
         if (kept <= 0f || dial <= 0f || share <= 0f) return;
         var isle = Owned(seed, c, j);
         if (!isle.any) return;
-        double days = LocalDays(clock, pace, isle.at.x);
+        double days = LocalDays(clock, pace, hourShift, isle.at.x);
         long day = (long)System.Math.Floor(days);
         float hour = (float)((days - day) * 24.0);
         if (hour < TowersFrom - Ramp || hour > GoneBy) return;
-        double firstDay = FirstDays + pace.startHour / 24.0 + Warmth.DaysEast(isle.at.x);
+        double firstDay = FirstDays + (pace.startHour + hourShift) / 24.0 + Warmth.DaysEast(isle.at.x);
         if (!Comes(seed, c, j, day, isle.heat * share * kept, System.Math.Ceiling(firstDay))) return;
         float size = SizeOf(seed, c, j, day, dial);
         float storm = S(StormFrom - Ramp, StormFrom, hour) * S(StormTo + Ramp, StormTo, hour);

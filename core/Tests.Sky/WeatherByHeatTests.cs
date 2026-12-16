@@ -81,16 +81,16 @@ public class WeatherByHeatTests
         for (long g = 0; g < 40 && moved < 0; g++)
         {
             long at = g;
-            var fromA = Fresh(() => Calm.Plan(7, 3, 5, at, site, a));
-            var fromB = Fresh(() => Calm.Plan(7, 3, 5, at, site, b));
+            var fromA = Fresh(() => Calm.Plan(7, 3, 5, at, site, a, 0f));
+            var fromB = Fresh(() => Calm.Plan(7, 3, 5, at, site, b, 0f));
             if (!double.IsNaN(fromA.start) && !double.IsNaN(fromB.start) && fromA.start != fromB.start) moved = g;
         }
         Assert.GreaterOrEqual(moved, 0, "a period whose hot calm moves with the weather's start");
-        var fresh = Fresh(() => Calm.Plan(7, 3, 5, moved, site, b));
+        var fresh = Fresh(() => Calm.Plan(7, 3, 5, moved, site, b, 0f));
         var afterA = Fresh(() =>
         {
-            Calm.Plan(7, 3, 5, moved, site, a);
-            return Calm.Plan(7, 3, 5, moved, site, b);
+            Calm.Plan(7, 3, 5, moved, site, a, 0f);
+            return Calm.Plan(7, 3, 5, moved, site, b, 0f);
         });
         Assert.AreEqual(fresh.start, afterA.start);
         Assert.AreEqual(fresh.lasts, afterA.lasts);

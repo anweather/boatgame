@@ -42,11 +42,11 @@ public static class Calm
         public override string Say(PaceSettings p) => string.Format(System.Globalization.CultureInfo.InvariantCulture,
             "a calm every {0:0.##} days for {1:0.##} to {2:0.##} min with {3:0.##} min of signs, {4:0.#} km across", p[CalmDays], p[CalmLeast], p[CalmMost], p[CalmSignMinutes], p[CalmKm]);
 
-        public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s) => At(seed, place, pace.Weather(world), pace, s);
+        public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s) => At(seed, place, pace.Weather(world), pace, hourShift, s);
 
         public override SignLevels ReadSigns(int seed, Vector2 place, double arrives, PaceSettings pace, WeatherCells.Systems s) => (at, into) =>
         {
-            float c = At(seed, place, pace.Weather(at), pace, s);
+            float c = At(seed, place, pace.Weather(at), pace, 0f, s);
             into[0] = c;
             into[1] = c;
             into[2] = c;
@@ -55,23 +55,23 @@ public static class Calm
 
     public static float Level(float factor) => Mathf.Clamp01(1f - factor);
 
-    public static float At(int seed, Vector2 place, double weather, PaceSettings pace, WeatherCells.Systems s)
+    public static float At(int seed, Vector2 place, double weather, PaceSettings pace, float hourShift, WeatherCells.Systems s)
     {
-        if (Regional(seed, place, weather, pace) == 1f) return 0f;
-        WeatherCells.Now(seed, weather, pace, place, s, WeatherAhead.Near);
+        if (Regional(seed, place, weather, pace, hourShift) == 1f) return 0f;
+        WeatherCells.Now(seed, weather, pace, place, s, WeatherAhead.Near, hourShift);
         WeatherCells.Wind(seed, place, s, out _, out float calm);
         return calm;
     }
 
-    public static float Factor(int seed, Vector2 xz, double weather, PaceSettings pace, WeatherCells.Systems storms, float own)
+    public static float Factor(int seed, Vector2 xz, double weather, PaceSettings pace, float hourShift, WeatherCells.Systems storms, float own)
     {
-        float f = Regional(seed, xz, weather, pace);
+        float f = Regional(seed, xz, weather, pace, hourShift);
         if (f == 1f) return 1f;
-        float keep = (1f - S(0f, StormWins, StormNear(seed, xz, weather, pace, storms))) * (1f - S(WindGives, WindWins, own));
+        float keep = (1f - S(0f, StormWins, StormNear(seed, xz, weather, pace, storms, hourShift))) * (1f - S(WindGives, WindWins, own));
         return 1f - (1f - f) * keep;
     }
 
-    public static float Regional(int seed, Vector2 xz, double weather, PaceSettings pace)
+    public static float Regional(int seed, Vector2 xz, double weather, PaceSettings pace, float hourShift = 0f)
     {
         if (double.IsNaN(weather) || pace[CalmDays] <= 0f || pace.weatherPace <= 0f) return 1f;
         xz = World.Wrap(xz);
@@ -103,7 +103,7 @@ public static class Calm
             long j = cj - 1 + k / 3, i = Column(ci - 1 + k % 3, j, spacing);
             double phase = (((i - j) % 3 + 3) % 3) / 3.0;
             long g0 = (long)System.Math.Floor(clock / period - phase);
-            var when = Plan(seed, i, j, g0, Where(seed, i, j, spacing), pace);
+            var when = Plan(seed, i, j, g0, Where(seed, i, j, spacing), pace, hourShift);
             if (double.IsNaN(when.start)) continue;
             float site = Shape((float)(clock - when.start), when.lasts, pace[CalmSignMinutes] * 60f);
             if (site != 1f) f *= 1f - w * (1f - site);
@@ -161,22 +161,24 @@ public static class Calm
     {
         readonly int seed;
         readonly long i, j, g;
+        readonly float hourShift;
         readonly PaceSettings pace;
 
-        public Key(int seed, long i, long j, long g, PaceSettings pace)
+        public Key(int seed, long i, long j, long g, PaceSettings pace, float hourShift)
         {
             this.seed = seed;
+            this.hourShift = hourShift;
             this.i = i;
             this.j = j;
             this.g = g;
             this.pace = pace;
         }
 
-        public bool Equals(Key o) => seed == o.seed && i == o.i && j == o.j && g == o.g && pace.Equals(o.pace);
+        public bool Equals(Key o) => seed == o.seed && i == o.i && j == o.j && g == o.g && hourShift == o.hourShift && pace.Equals(o.pace);
 
         public override bool Equals(object o) => o is Key k && Equals(k);
 
-        public override int GetHashCode() => System.HashCode.Combine(seed, i, j, g, pace.GetHashCode());
+        public override int GetHashCode() => System.HashCode.Combine(seed, i, j, g, hourShift, pace.GetHashCode());
     }
 
     [System.ThreadStatic] static Dictionary<Key, Planned> known;
@@ -185,18 +187,18 @@ public static class Calm
     [System.ThreadStatic] static float[] distances;
     [System.ThreadStatic] static Vector2[] places;
 
-    public static Planned Plan(int seed, long i, long j, long g, Vector2 site, PaceSettings pace)
+    public static Planned Plan(int seed, long i, long j, long g, Vector2 site, PaceSettings pace, float hourShift)
     {
         known ??= new Dictionary<Key, Planned>();
-        var key = new Key(seed, i, j, g, pace);
+        var key = new Key(seed, i, j, g, pace, hourShift);
         if (known.TryGetValue(key, out var found)) return found;
         if (known.Count > 8192) known.Clear();
-        found = Find(seed, i, j, g, site, pace);
+        found = Find(seed, i, j, g, site, pace, hourShift);
         known[key] = found;
         return found;
     }
 
-    static Planned Find(int seed, long i, long j, long g, Vector2 site, PaceSettings pace)
+    static Planned Find(int seed, long i, long j, long g, Vector2 site, PaceSettings pace, float hourShift)
     {
         var none = new Planned { start = double.NaN };
         double period = Period(pace), phase = (((i - j) % 3 + 3) % 3) / 3.0;
@@ -207,7 +209,7 @@ public static class Calm
         double first = lo + eases, last = hi - lasts - Returns;
         if (last <= first) return none;
         double want = first + Seeded.Calm(seed, i, j, g, 12) * (last - first);
-        if (Hot(site) >= 0.5f) want = AtNoon(want, first, last, site, pace);
+        if (Hot(site) >= 0.5f) want = AtNoon(want, first, last, site, pace, hourShift);
         float shortest = least * 60f;
         int n = (int)System.Math.Ceiling(period / Look) + 3;
         if (busy == null || busy.Length < n) busy = new bool[n];
@@ -216,9 +218,9 @@ public static class Calm
         for (int k = 0; k < n; k++)
         {
             double weather = (from + k * Look) * pace.weatherPace;
-            busy[k] = StormNear(seed, site, weather, pace, null) > StormFrom;
+            busy[k] = StormNear(seed, site, weather, pace, null, hourShift) > StormFrom;
             if (busy[k] || (k & 1) == 1 && !busy[k - 1]) continue;
-            WeatherCells.Now(seed, weather, pace, site, air, WeatherAhead.Near);
+            WeatherCells.Now(seed, weather, pace, site, air, WeatherAhead.Near, hourShift);
             air.weatherTime = double.NaN;
             busy[k] = WeatherCells.Unbelted(seed, site, air).magnitude > WindFrom;
         }
@@ -253,10 +255,10 @@ public static class Calm
 
     public static float Slack(int seed, Vector2 site, PaceSettings pace) => Mathf.Max(Hot(site), pace[WindBelts.Share] > 0f ? WindBelts.For(seed, pace).SlackShare(site) : 0f) * S(Fog.HomeWatersFrom, Fog.HomeWatersTo, Mathf.Abs(site.y - World.HomeCentre.y));
 
-    static double AtNoon(double want, double first, double last, Vector2 site, PaceSettings pace)
+    static double AtNoon(double want, double first, double last, Vector2 site, PaceSettings pace, float hourShift)
     {
-        double east = Warmth.DaysEast(site.x), day = pace.DaySeconds, from = Storms.Clock(pace.Weather(0.0), pace);
-        double noon = from + (System.Math.Round((want - from) / day + pace.startHour / 24.0 + east - NoonHour / 24.0) + NoonHour / 24.0 - pace.startHour / 24.0 - east) * day;
+        double east = Warmth.DaysEast(site.x), day = pace.DaySeconds, from = Storms.Clock(pace.Weather(0.0), pace), start = (pace.startHour + hourShift) / 24.0;
+        double noon = from + (System.Math.Round((want - from) / day + start + east - NoonHour / 24.0) + NoonHour / 24.0 - start - east) * day;
         for (int k = 0; k < 3 && noon < first; k++) noon += day;
         return noon >= first && noon <= last ? noon : want;
     }
@@ -269,12 +271,13 @@ public static class Calm
         return Mathf.Max(Mathf.Max(l.storm, l.cirrus), Mathf.Max(l.high, l.mid));
     }
 
-    public static float StormNear(int seed, Vector2 xz, double weather, PaceSettings pace, WeatherCells.Systems storms)
+    public static float StormNear(int seed, Vector2 xz, double weather, PaceSettings pace, WeatherCells.Systems storms, float hourShift = 0f)
     {
-        if (storms == null || storms.siteNi <= 0 || double.IsNaN(storms.weatherTime) || storms.weatherTime != weather)
+        if (storms == null || storms.siteNi <= 0 || double.IsNaN(storms.weatherTime) || storms.weatherTime != weather || storms.hourShift != hourShift)
         {
             storms = scratch ??= new WeatherCells.Systems();
-            Storms.Gather(seed, weather, pace, xz, 0f, storms);
+            storms.hourShift = hourShift;
+            Storms.Gather(seed, weather, pace, xz, 0f, storms, hourShift);
         }
         return Signs(xz, storms);
     }

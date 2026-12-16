@@ -66,7 +66,7 @@ public class AfternoonStormsTests
             for (double t = 0.0; t <= 3600.0; t += 20.0)
             {
                 var site = new Storms.Site();
-                AfternoonStorms.Raise(Seed, c, c, j, Storms.Clock(pace.Weather(t), pace), pace, 1f, 1f, ref site);
+                AfternoonStorms.Raise(Seed, c, c, j, Storms.Clock(pace.Weather(t), pace), pace, 0f, 1f, 1f, ref site);
                 Assert.AreEqual(0f, site.towers, $"at {t} s");
             }
         }
@@ -85,7 +85,7 @@ public class AfternoonStormsTests
         float At(float hour, out float towers)
         {
             var site = new Storms.Site();
-            AfternoonStorms.Raise(Seed, c, c, j, dayStart + hour / 24.0 * pace.DaySeconds, pace, 1f, 1f, ref site);
+            AfternoonStorms.Raise(Seed, c, c, j, dayStart + hour / 24.0 * pace.DaySeconds, pace, 0f, 1f, 1f, ref site);
             towers = site.towers;
             return site.storm;
         }
@@ -98,11 +98,32 @@ public class AfternoonStormsTests
         Assert.AreEqual(0f, At(18.6f, out float t18));
         Assert.AreEqual(0f, t18);
         var held = new Storms.Site();
-        AfternoonStorms.Raise(Seed, c, c, j, dayStart + 15.5 / 24.0 * pace.DaySeconds, pace, 1f, 1f, ref held);
+        AfternoonStorms.Raise(Seed, c, c, j, dayStart + 15.5 / 24.0 * pace.DaySeconds, pace, 0f, 1f, 1f, ref held);
         Assert.AreEqual(x.plan.centre, held.at, "the tower stands over its island");
         Assert.That(held.size, Is.InRange(AfternoonStorms.LeastSize, AfternoonStorms.MostSize));
         var kept = new Storms.Site();
-        AfternoonStorms.Raise(Seed, c, c, j, dayStart + 15.5 / 24.0 * pace.DaySeconds, pace, 0f, 1f, ref kept);
+        AfternoonStorms.Raise(Seed, c, c, j, dayStart + 15.5 / 24.0 * pace.DaySeconds, pace, 0f, 0f, 1f, ref kept);
         Assert.AreEqual(0f, kept.towers, "none where the home waters, the lane or the stormy seas keep it");
+    }
+    [Test]
+    public void TheStormKeepsTheSkysHourAfterTheGongOrAWashUpMovesTheDay()
+    {
+        var pace = PaceSettings.Default;
+        const float shift = 8f;
+        var x = Building().Find(b => AfternoonStorms.Heat(b.plan.centre) >= 1f);
+        long j = (long)System.Math.Round(x.plan.centre.y / (Storms.Spacing * 0.8660254f)), i = (long)System.Math.Round(x.plan.centre.x / Storms.Spacing - j * 0.5), c = Storms.Column(i, j);
+        double from = Storms.Clock(pace.Weather(0.0), pace);
+        long day = 5;
+        while (!AfternoonStorms.Comes(Seed, c, j, day, AfternoonStorms.Share.byDefault, 0.0) || AfternoonStorms.Comes(Seed, c, j, day - 1, AfternoonStorms.Share.byDefault, 0.0)) day++;
+        double dayStart = from + (day - (pace.startHour + shift) / 24.0 - Warmth.DaysEast(x.plan.centre.x)) * pace.DaySeconds;
+        float StormAt(float shiftedHour, float hourShift)
+        {
+            var site = new Storms.Site();
+            AfternoonStorms.Raise(Seed, c, c, j, dayStart + shiftedHour / 24.0 * pace.DaySeconds, pace, hourShift, 1f, 1f, ref site);
+            return site.storm;
+        }
+        Assert.AreEqual(1f, StormAt(15.5f, shift), 1e-4f, "overhead at 15 h of the sky's shifted hour");
+        Assert.AreEqual(0f, StormAt(15.5f + shift, shift), "none at 15 h of the unshifted hour, which is 23 h of the sky's");
+        Assert.AreEqual(1f, StormAt(15.5f + shift, 0f), 1e-4f, "with no shift the storm keeps the world's hour");
     }
 }

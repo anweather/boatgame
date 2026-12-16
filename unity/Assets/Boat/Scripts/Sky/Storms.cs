@@ -101,7 +101,7 @@ public static class Storms
 
         public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s)
         {
-            WeatherCells.Now(seed, pace.Weather(world), pace, place, s, WeatherAhead.Near);
+            WeatherCells.Now(seed, pace.Weather(world), pace, place, s, WeatherAhead.Near, hourShift);
             return WeatherCells.At(seed, place, Vector2.zero, s).storm;
         }
 
@@ -394,7 +394,7 @@ public static class Storms
         return home + (r > 1f ? off / r : new Vector2(-way.y, way.x)) * r0;
     }
 
-    public static void Gather(int seed, double weather, PaceSettings pace, Vector2 around, float radius, WeatherCells.Systems into)
+    public static void Gather(int seed, double weather, PaceSettings pace, Vector2 around, float radius, WeatherCells.Systems into, float hourShift = 0f)
     {
         double clock = Clock(weather, pace);
         float span = radius + Reach;
@@ -452,7 +452,7 @@ public static class Storms
                     site.high = Mathf.Max(site.high, fade * S(-HighLead * lead - VeilRamp, -HighLead * lead, u) * S(over + VeilsStay, over, u));
                     site.mid = Mathf.Max(site.mid, fade * S(-MidLead * lead - VeilRamp, -MidLead * lead, u) * S(over + VeilsStay, over, u));
                 }
-                AfternoonStorms.Raise(seed, i, c, j, clock, pace, t.together ? 0f : t.kept * (1f - t.seas), n.stormDial, ref site);
+                AfternoonStorms.Raise(seed, i, c, j, clock, pace, hourShift, t.together ? 0f : t.kept * (1f - t.seas), n.stormDial, ref site);
                 into.sites[b * ni + a] = site;
             }
     }
