@@ -18,7 +18,7 @@ GameObjects, one player hosting.
   Services (Core, Authentication, Multiplayer), Vivox, Collections and the Input System (push to talk): no other
   assembly lists Netcode but the runs.
 - **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Net.Tests`: `VoiceTests`; its core tests in
-  `core/Tests.Net/` (`NetVersionTests`, `HostClockFollowTests`). **Scene parts:** `Editor/NetPart.cs` and `Editor/NetBoatsPart.cs`, the
+  `core/Tests.Net/` (`NetVersionTests`, `HostClockFollowTests`, `NetWordsTests`: the Play together page's words, `NetWords`). **Scene parts:** `Editor/NetPart.cs` and `Editor/NetBoatsPart.cs`, the
   Editor's (they name Netcode, which `Boat.Parts` does not list).
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`, `node tools/make/build.mjs`,
   then two players (`make/net.mjs <folder> 40 local breeze`, `ashore`, `ship`) and the modes the change touches.

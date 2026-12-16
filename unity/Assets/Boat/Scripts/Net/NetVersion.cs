@@ -5,5 +5,5 @@ public static class NetVersion
 
     public static string Of(byte[] data) => data == null || data.Length == 0 ? "" : System.Text.Encoding.UTF8.GetString(data);
 
-    public static string Refusal(string host, string joiner) => host == joiner ? null : $"The host plays version {host}; this game is version {(joiner.Length > 0 ? joiner : "unknown")}. Both must be the same.";
+    public static string Refusal(string host, string joiner) => host == joiner ? null : $"Your friend plays Boat {host}; you have {(joiner.Length > 0 ? joiner : "an unknown version")}. Start Boat again to update, or ask your friend to.";
 }
