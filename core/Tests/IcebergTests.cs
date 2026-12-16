@@ -155,4 +155,33 @@ public class IcebergTests
         Assert.IsFalse(Iceberg.ThrowsDown(3 * knot, Rules()), "a scrape throws nobody down");
         Assert.IsTrue(Iceberg.ThrowsDown(8 * knot, Rules()));
     }
+
+    [Test]
+    public void ABergAfloatSentToOneWhoJoinsIsTheSameBergInTheSamePlace()
+    {
+        var host = Iceberg.Of(new MeteorCast(212.125, -40.5, 312.75, 10.0625, 900, 2), Rules(), Tps);
+        host.Blow(900, 3.2, -1.1);
+        host.Blow(900 + 60 * Tps, -2.4, 4.75);
+        host.Blow(900 + 120 * Tps, 0.6, 0.3);
+        host.CalveAt(900 + 600 * Tps);
+        string sent = host.Afloat();
+        var cast = Iceberg.CastOf(sent);
+        Assert.AreEqual(host.Cast.Tick, cast.Tick);
+        Assert.AreEqual(host.Cast.AimX, cast.AimX);
+        Assert.AreEqual(host.Cast.AimZ, cast.AimZ);
+        Assert.AreEqual(host.Cast.Charge, cast.Charge);
+        var joiner = Iceberg.Of(cast, Rules(), Tps);
+        Assert.AreEqual(3, joiner.Take(sent));
+        Assert.AreEqual(host.Legs, joiner.Legs);
+        Assert.AreEqual(host.CalvesAt, joiner.CalvesAt);
+        Assert.AreEqual(host.GoneAt, joiner.GoneAt);
+        foreach (double tick in new[] { 900.0, 900 + 30.0 * Tps, 900 + 200.0 * Tps, 900 + 590.0 * Tps })
+        {
+            var (hx, hz) = host.At(tick);
+            var (jx, jz) = joiner.At(tick);
+            Assert.AreEqual(hx, jx, 0.005, $"x at tick {tick}");
+            Assert.AreEqual(hz, jz, 0.005, $"z at tick {tick}");
+        }
+        Assert.AreEqual(0, joiner.Take(sent), "taking it again changes nothing");
+    }
 }

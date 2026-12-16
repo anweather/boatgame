@@ -1,0 +1,14 @@
+plan-1.png row 1: world 2 square (-2, -10), Thorn scrub (thorn), Small Dome, 80 m x1.2, peak 12 m, 2 beaches, cliffs 0.52, reef None; wind toward 225 degrees
+plan-1.png row 2: world 4 square (19, -3), Risen reef (dryreef), Medium Caldera, 155 m x1.6, peak 10 m, 1 beach, cliffs 0.32, reef Barrier; wind toward 250 degrees
+plan-1.png row 3: world 5 square (-4, -10), Cloud jungle (jungle), Medium Ridge, 261 m x1.1, peak 92 m, 4 beaches, cliffs 0.32, reef None; wind toward 225 degrees
+plan-1.png row 4: world 1 square (12, -8), Salt pans (salt), Small Crescent, 113 m x1.5, peak 5 m, 1 beach, cliffs 0.00, reef None; wind toward 225 degrees
+plan-2.png row 1: world 4 square (15, 7), Wind moor (moor), Large Mesa, 401 m x1.5, peak 82 m, 2 beaches, cliffs 0.52, reef None; wind toward 241 degrees
+plan-2.png row 2: world 1 square (8, 0), Green downs (downs), Small Rolling, 90 m x1.6, peak 18 m, 1 beach, cliffs 0.19, reef None; wind toward 70 degrees
+plan-2.png row 3: world 5 square (-8, 4), Organ pipes (organ), Medium Spires, 199 m x1.5, peak 48 m, 4 beaches, cliffs 0.92, reef None; wind toward 70 degrees
+plan-2.png row 4: world 3 square (-20, -7), Mushroom wood (fungus), Large Twins, 442 m x1.8, peak 64 m, 1 beach, cliffs 0.20, reef None; wind toward 225 degrees
+plan-3.png row 1: world 1 square (4, -6), Mangrove maze (mangrove), Large Shelf, 337 m x1.6, peak 5 m, 2 beaches, cliffs 0.17, reef Fringing; wind toward 225 degrees
+plan-3.png row 2: world 2 square (1, -2), Green downs (downs), Small Rolling, 83 m x1.2, peak 15 m, 3 beaches, cliffs 0.32, reef None; wind toward 250 degrees
+plan-3.png row 3: world 3 square (-19, -10), Glass dunes (glass), Small Dome, 124 m x1.6, peak 28 m, 1 beach, cliffs 0.09, reef None; wind toward 225 degrees
+plan-3.png row 4: world 4 square (13, -8), Palm isle (palms), Large Twins, 389 m x2.0, peak 37 m, 3 beaches, cliffs 0.04, reef Barrier; wind toward 225 degrees
+close.png row 1: world 2 square (6, -7), Mushroom wood (fungus), Medium Dome, 205 m x1.1, peak 24 m, 3 beaches, cliffs 0.09, reef None; wind toward 225 degrees
+close.png row 2: world 2 square (1, -9), Mangrove maze (mangrove), Large Crescent, 485 m x1.7, peak 7 m, 2 beaches, cliffs 0.00, reef None; wind toward 225 degrees

@@ -69,12 +69,14 @@ public class NetSession : MonoBehaviour, IPlayTogether
 
     public static NetSession Instance { get; private set; }
 
-    public string Status { get; private set; } = "playing alone";
+    public string Status { get; private set; } = NetWords.Alone;
     public string Code => session?.Code;
 
     NetworkManager Net => NetworkManager.Singleton;
     UnityTransport Transport => Net != null ? Net.GetComponent<UnityTransport>() : null;
     ISession session;
+    string joiningTo;
+    bool wasJoined;
     string reportFile;
     bool testTiller;
     string injectWav;
@@ -151,13 +153,14 @@ public class NetSession : MonoBehaviour, IPlayTogether
             string mismatch = request.ClientNetworkId == Net.LocalClientId ? null : NetVersion.Refusal(GameVersion, theirs);
             response.Approved = mismatch == null && Net.ConnectedClientsIds.Count < MaxPlayers;
             response.CreatePlayerObject = true;
-            response.Reason = response.Approved ? null : mismatch ?? "the crew is full";
+            response.Reason = response.Approved ? null : mismatch ?? NetWords.Full(MaxPlayers);
             if (mismatch != null)
             {
-                Status = $"refused a crew member on version {theirs}: this game is version {GameVersion}";
+                Status = NetWords.VersionRefusedHere(theirs, GameVersion);
                 Debug.Log("NET STATUS " + Status);
             }
         };
+        wasJoined = false;
         Net.OnClientDisconnectCallback -= Gone;
         Net.OnClientDisconnectCallback += Gone;
     }
@@ -165,7 +168,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
     void Gone(ulong id)
     {
         if (Net == null || Net.IsServer || id != Net.LocalClientId) return;
-        Status = string.IsNullOrEmpty(Net.DisconnectReason) ? "the host is gone" : Net.DisconnectReason;
+        Status = NetWords.Gone(wasJoined, joiningTo, Net.DisconnectReason);
         Debug.Log("NET STATUS " + Status);
     }
 
@@ -184,7 +187,8 @@ public class NetSession : MonoBehaviour, IPlayTogether
         if (Together) return;
         Prepare();
         Transport.SetConnectionData("0.0.0.0", Port, "0.0.0.0");
-        Status = Net.StartHost() ? $"hosting here (port {Port})" : "could not host";
+        hereAddress = LanAddress() ?? "";
+        Status = Net.StartHost() ? NetWords.HostingHere(hereAddress.Length > 0 ? hereAddress : null, 1) : NetWords.HostFailed;
         Debug.Log("NET STATUS " + Status);
     }
 
@@ -192,8 +196,9 @@ public class NetSession : MonoBehaviour, IPlayTogether
     {
         if (Together) return;
         Prepare();
-        Transport.SetConnectionData(string.IsNullOrWhiteSpace(address) ? "127.0.0.1" : address.Trim(), Port);
-        Status = Net.StartClient() ? $"joining {address}" : "could not join";
+        joiningTo = string.IsNullOrWhiteSpace(address) ? "127.0.0.1" : address.Trim();
+        Transport.SetConnectionData(joiningTo, Port);
+        Status = Net.StartClient() ? NetWords.Joining(joiningTo) : NetWords.JoinAddressFailed(joiningTo);
         Debug.Log("NET STATUS " + Status);
     }
 
@@ -214,18 +219,18 @@ public class NetSession : MonoBehaviour, IPlayTogether
         if (!Linked()) return;
         try
         {
-            Status = "asking for a join code";
+            Status = NetWords.AskingForCode;
             Prepare();
             await SignIn();
             session = await MultiplayerService.Instance.CreateSessionAsync(new SessionOptions { MaxPlayers = MaxPlayers }.WithRelayNetwork());
-            Status = $"hosting: join code {session.Code}";
+            Status = NetWords.HostingOnline(session.Code, 1);
             Debug.Log("NET JOIN CODE " + session.Code);
             _ = StartVoice();
         }
         catch (Exception e)
         {
-            Status = "could not host online: " + Short(e);
-            Debug.LogWarning("NET STATUS " + Status);
+            Status = NetWords.HostOnlineFailed(FailedWhy(e));
+            Debug.LogWarning("NET STATUS " + Status + " (" + Short(e) + ")");
         }
     }
 
@@ -235,24 +240,25 @@ public class NetSession : MonoBehaviour, IPlayTogether
         if (!Linked()) return;
         try
         {
-            Status = "joining " + code;
+            joiningTo = code.Trim().ToUpperInvariant();
+            Status = NetWords.Joining(joiningTo);
             Prepare();
             await SignIn();
             session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code.Trim().ToUpperInvariant());
-            Status = "joined " + session.Code;
+            Status = NetWords.Joined(session.Code);
             _ = StartVoice();
         }
         catch (Exception e)
         {
-            Status = "could not join: " + Short(e);
-            Debug.LogWarning("NET STATUS " + Status);
+            Status = NetWords.JoinFailed(code, FailedWhy(e), MaxPlayers);
+            Debug.LogWarning("NET STATUS " + Status + " (" + Short(e) + ")");
         }
     }
 
     bool Linked()
     {
         if (!string.IsNullOrEmpty(Application.cloudProjectId)) return true;
-        Status = "online needs the project linked to Unity Cloud (not done yet); Host here works on one network";
+        Status = NetWords.OnlineNotReady;
         Debug.LogWarning("NET STATUS " + Status);
         return false;
     }
@@ -266,6 +272,32 @@ public class NetSession : MonoBehaviour, IPlayTogether
         {
             await Task.Delay(3000);
             voice.Inject(injectWav);
+        }
+    }
+
+    static NetWords.Why FailedWhy(Exception e)
+    {
+        var why = NetWords.WhyFailed(e is SessionException s ? s.Error.ToString() : e.GetType().Name, e.Message);
+        return why == NetWords.Why.Other && e.InnerException != null ? FailedWhy(e.InnerException) : why;
+    }
+
+    static string LanAddress()
+    {
+        try
+        {
+            var found = new System.Collections.Generic.List<string>();
+            foreach (var card in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (card.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up) continue;
+                foreach (var a in card.GetIPProperties().UnicastAddresses)
+                    if (a.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork) found.Add(a.Address.ToString());
+            }
+            return NetWords.LanAddress(found);
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("NET this machine's address not found: " + e.Message);
+            return null;
         }
     }
 
@@ -285,23 +317,30 @@ public class NetSession : MonoBehaviour, IPlayTogether
         catch (Exception) { }
         session = null;
         if (Net != null && Net.IsListening) Net.Shutdown();
-        Status = "playing alone";
+        wasJoined = false;
+        Status = NetWords.Alone;
     }
 
     int statusAboard = -1;
     bool statusCoded;
     string statusMade;
+    string hereAddress;
 
     void Update()
     {
         using var cost = Cost.Of("NetSession.Update");
         if (Net == null) return;
-        if (Net.IsListening && !Net.IsServer && Net.IsConnectedClient && !Status.StartsWith("joined")) Status = "joined";
+        if (Net.IsListening && !Net.IsServer && Net.IsConnectedClient && !wasJoined)
+        {
+            wasJoined = true;
+            Status = NetWords.Joined(joiningTo);
+        }
         if (Net.IsServer && (statusAboard != Net.ConnectedClientsIds.Count || statusCoded != (session != null) || !ReferenceEquals(Status, statusMade)))
         {
             statusAboard = Net.ConnectedClientsIds.Count;
             statusCoded = session != null;
-            Status = statusMade = session == null ? $"hosting here (port {Port}), {statusAboard} aboard" : $"hosting: join code {session.Code}, {statusAboard} aboard";
+            if (session == null && hereAddress == null) hereAddress = LanAddress() ?? "";
+            Status = statusMade = session == null ? NetWords.HostingHere(hereAddress.Length > 0 ? hereAddress : null, statusAboard) : NetWords.HostingOnline(session.Code, statusAboard);
         }
         if (testTiller && Net.IsConnectedClient && GameClock.Time > 8f && Sailor.Mine != null)
         {

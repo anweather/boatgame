@@ -297,6 +297,11 @@ and the sailing word follows once in brackets.
   (Palm isle, Pine fells) to the bizarre (Glass dunes, Sleeping giant). Replaces the four kinds of D13 and the
   peoples' themes as what an island is.
 
+**Bay** and **point** (a made island's shore's), and its **stand**
+: Read off a made island's outline (I40, `IslandShore`): a place's stand is how far it stands out of the chord across
+  its neighbours on the shore; a point stands out, a bay is as far in, the rest is straight. With the recipe's
+  beaches in bays the beaches lie in the bays, the biggest first, and the cliffs on the points.
+
 **Beam**
 : A pole lashed across two hulls to hold them together (D9). Two canoes and
   two beams make a catamaran.
@@ -1667,7 +1672,8 @@ and the sailing word follows once in brackets.
 : The launcher (`BoatLauncher.exe`, T87, D39) is what a player starts: it takes an **update** at start, in small steps
   (a **delta**: only what changed since the version the copy is on), then starts the game. **Staying on a version** (held)
   takes no update until the player lets go; **going back** starts the version before, kept on the computer, and stays on
-  it. None of it touches the saves or the settings.
+  it. None of it touches the saves or the settings. A player chooses either by holding Shift as Boat starts (or in
+  `updates.txt`); the launcher's line at the top of the menu says so, and never says "let go" or "feed" to a player.
 
 **Loom**
 : An open frame of poles under the village's shelter (B10). It takes the
@@ -1874,7 +1880,8 @@ and the sailing word follows once in brackets.
 
 **Playtest note**
 : In a build, F10 saves a picture of the view and a line saying where it was
-  and what was going on, so a player can say what they found wrong.
+  and what was going on, so a player can say what they found wrong. Both are
+  kept in the notes folder beside the saves; the menu's Keys page says so.
 
 **Point of sail**
 : A boat's heading against the wind: with the wind behind (a **run**), at an

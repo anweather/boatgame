@@ -343,6 +343,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/IslandNeck.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandRecipe.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandShape.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/IslandShore.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandsKept.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/KeptGraph.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/MadeIslandsSwitch.cs"                    Module="islandmaker" />
@@ -597,6 +598,8 @@
     <GameModuleFile Include="$(Game)Sound/SurfHeard.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Net/HostClockFollow.cs"                              Module="net" />
     <GameModuleFile Include="$(Game)Net/NetVersion.cs"                                   Module="net" />
+    <GameModuleFile Include="$(Game)Net/NetWords.cs"                                     Module="net" />
+    <GameModuleFile Include="$(Game)Menu/MenuWords.cs"                                   Module="menu" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)Weather/Program.cs"              Module="measure" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/Passage.cs"                Module="measure" />
     <GameModuleFile Include="$(Game)Measure/IslandSurvey.cs"                             Module="measure" />

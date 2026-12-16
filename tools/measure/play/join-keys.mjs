@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Typing a join code or an address in the menu leaves the game alone (B448, B449), in Play mode in the open Editor, aboard as the Editor starts: a keyboard made by the Input System presses Backspace, 9, 0, M and holds the dot, first with the menu open on the join code's page, then on the Play together page (where the Address field is), and checks the raft did not go back to where it started, the hour did not move, the wind still follows the weather and the voice is not muted; then with the menu shut the same keys do each of those (the keyboard reaches the game), and each is put back.
+// Typing a join code or an address in the menu leaves the game alone (B448, B449), in Play mode in the open Editor, aboard as the Editor starts: a keyboard made by the Input System presses Backspace, 9, 0, M and holds the dot, first with the menu open on the join code's page, then on the Play together page (where the box for a code or an address is), and checks the raft did not go back to where it started, the hour did not move, the wind still follows the weather and the voice is not muted; then with the menu shut the same keys do each of those (the keyboard reaches the game), and each is put back.
 import * as editor from '../../lib/editor.mjs';
 
 const usage = `node tools/measure/play/join-keys.mjs

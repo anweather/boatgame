@@ -183,7 +183,7 @@ test('an update too big to take at once is downloaded while the game runs, and t
   const inst = install('0.0.12');
   const first = await start(inst, ['--feed', feed, '--now-at-most', '1000']);
   assert.equal(first.version, '0.0.12');
-  assert.match(first.said, /0\.0\.13 is downloading: it starts next time/);
+  assert.match(first.said, /Boat 0\.0\.13 is downloading and starts next time/);
   assert.match(first.log, /downloaded 0\.0\.13 while the game ran/);
   const next = await start(inst, ['--feed', path.join(work, 'no-feed-here')]);
   assert.equal(next.version, '0.0.13');

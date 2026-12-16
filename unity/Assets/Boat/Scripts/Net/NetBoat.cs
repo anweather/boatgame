@@ -24,6 +24,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     readonly NetworkVariable<ulong> lashedTo = new();
     readonly NetworkVariable<int> lashedBeams = new();
     readonly NetworkVariable<Vector2> moor = new(new Vector2(-1f, 0f));
+    readonly NetworkVariable<Vector3> moorAt = new();
     readonly NetworkVariable<Vector4> harpoon = new();
     readonly NetworkVariable<Vector2> harpoonAim = new();
 
@@ -82,6 +83,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
             if ((c - cone.Value).sqrMagnitude > 1e-4f) cone.Value = c;
             var m = new Vector2(OwnRafts.PostNumber(b.Afloat.TiedTo), b.Afloat.TieLength);
             if ((m - moor.Value).sqrMagnitude > 1e-4f) moor.Value = m;
+            var top = b.Afloat.TiedTo != null ? b.Afloat.TiedTo.Top : Vector3.zero;
+            if ((top - moorAt.Value).sqrMagnitude > 1e-4f) moorAt.Value = top;
             ulong to = b.LashedTo != null && b.LashedTo.Sharing.Shared is { IsSpawned: true } root ? root.Id + 1 : 0;
             int beams = b.LashedTo != null ? b.LashedTo.Lashing.BeamsTo(b) : 0;
             if (lashedTo.Value != to) lashedTo.Value = to;
@@ -136,7 +139,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         b.Sharing.ShowCone(cone.Value, Mathf.Abs(cone.Value.w), cone.Value.w > 0f);
         if (mastBroken.Value != b.Rig.MastBroken) b.Sharing.ShowMast(mastBroken.Value);
         if (cloth.Value != (int)b.Rig.Cloth) b.Rig.Fit((SailCloth)cloth.Value);
-        b.Afloat.ShowTie(OwnRafts.PostNumbered(Mathf.RoundToInt(moor.Value.x)), moor.Value.y);
+        b.Afloat.ShowTie(OwnRafts.PostNumbered(Mathf.RoundToInt(moor.Value.x), moorAt.Value), moor.Value.y);
         var lashedRoot = BoatOf(lashedTo.Value);
         if (b.LashedTo != lashedRoot || lashedRoot != null && lashedRoot.Lashing.BeamsTo(b) != lashedBeams.Value) b.Sharing.ShowLashed(lashedRoot, lashedBeams.Value);
     }
@@ -161,13 +164,14 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         Debug.Log($"NET LASH player {from.Receive.SenderClientId} {(done ? "lashed" : "could not lash")} the {Boat.design.name} and the {mate.design.name}: {said}");
     }
 
-    public void AskMoor(int post, float length) => MoorRpc(post, length);
+    public void AskMoor(int post, float length, Vector3 top) => MoorRpc(post, length, top);
 
     [Rpc(SendTo.Server)]
-    void MoorRpc(int post, float length)
+    void MoorRpc(int post, float length, Vector3 top)
     {
-        Boat.Afloat.ShowTie(OwnRafts.PostNumbered(post), length);
-        Debug.Log(post >= 0 ? $"NET MOOR made fast to post {post} on {length:0.0} m" : "NET MOOR cast off");
+        var tied = OwnRafts.PostNumbered(post, top);
+        Boat.Afloat.ShowTie(tied, length);
+        Debug.Log(post >= 0 ? $"NET MOOR made fast to post {post} on {length:0.0} m, {(tied == null ? "NOT FOUND here" : tied.standIn ? "kept by its place" : "laid here")}" : "NET MOOR cast off");
     }
 
     public void Jump(Vector3 to, Quaternion turned)
