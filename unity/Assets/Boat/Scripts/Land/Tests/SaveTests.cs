@@ -99,7 +99,7 @@ public class SaveTests
             var read = SaveGame.Read(store, "save.json", new UnitySaveJson(), out string said);
             Assert.IsNotNull(read, "the one before is loaded");
             Assert.AreEqual(100.0, read.world);
-            StringAssert.Contains("broken", said);
+            StringAssert.Contains("damaged", said);
         }
         finally { Directory.Delete(dir, true); }
     }
