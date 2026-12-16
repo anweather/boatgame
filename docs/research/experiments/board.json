@@ -27,10 +27,10 @@
   "question": "would a drifting log sampled at a few points along it pitch with the swell and ride the waves' motion, where now it floats level at one point?",
   "where": "outside",
   "batch": "boats",
-  "status": "running",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "needs-unity",
+  "verdict": "Take it",
+  "result": "A 6 m log felt at three points pitches with the swell (0.98 match) and rides the waves' motion, for 20 against 11 microseconds a step. Found on the way: the sea's water drifts slightly backward against the swell, so floating things creep up-swell (filed as a fault, #1129). Next: into the game's flotsam in Unity.",
+  "path": "docs/research/experiments/1104-sampled-logs/README.md"
  },
  {
   "issue": 1105,
@@ -38,10 +38,10 @@
   "question": "past what distance can't you tell a cheap float (a plane fitted through the sea under her, on a spring) from the full hull model, and what would it save with many boats out?",
   "where": "outside",
   "batch": "boats",
-  "status": "running",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "needs-unity",
+  "verdict": "Needs Unity to tell",
+  "result": "A cheap float with a roll spring is under a pixel off past about 1.1 km for the ship, and costs 1.5% of the full model for ten ships. But the full model may be cheap enough already in the game; measure ten ships on a build first. Found on the way: hulls creep forward with no sail or oars, the ship about 1 m/s (filed as a fault, #1130).",
+  "path": "docs/research/experiments/1105-far-float/README.md"
  },
  {
   "issue": 1106,
@@ -52,7 +52,7 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "A small 192 by 108 sky table matches our per-pixel sky to within 2 of 255 near the horizon at every light, with 89 times fewer sums a frame. Next: Unity builds it and times the sky both ways.",
-  "path": ""
+  "path": "docs/research/experiments/1106-sky-table/README.md"
  },
  {
   "issue": 1107,
@@ -63,7 +63,7 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "Real air turns a hill 10 km off blue first (game 115,136,137 against real 101,136,175); ours only goes pale. Worth trying in Unity beside photos of the home island at golden hour.",
-  "path": ""
+  "path": "docs/research/experiments/1107-haze-by-distance/README.md"
  },
  {
   "issue": 1108,
@@ -173,7 +173,7 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "Worth it. Ridges grown from the summit give dome and ridge islands branching spurs and valleys, doubling how varied the slopes are (nearer Moorea and Kauai), and streams follow the valleys and join. 7 to 155 ms an island. Still a few straight trunks near the summit. Next: a finer grid, then look from the boat in Unity.",
-  "path": ""
+  "path": "docs/research/experiments/1117-branching-ridges/README.md"
  },
  {
   "issue": 1118,
@@ -195,7 +195,7 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "Small and cheap (0.2 ms): 3 of 10 wet high islands get a hill lake, flat, filled to its lip with a stream leaving, mostly on mesa tops. Lakes must be laid before the island's sites and paths. Next: one mesa-top lake seen from its shore and the sea in Unity.",
-  "path": ""
+  "path": "docs/research/experiments/1119-hill-lakes/README.md"
  },
  {
   "issue": 1120,
@@ -206,7 +206,7 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "Handed only a ground and a seed, a rules-based maker laid villages where every door is reached from the landing (14/14 on three made islands and the fjord) with no cut deeper than the hand-made village's. It's plainer than the hand village: stiff meadows, a landing up the bank. Next: lay one in Unity and walk it.",
-  "path": ""
+  "path": "docs/research/experiments/1120-village-maker/README.md"
  },
  {
   "issue": 1121,
@@ -217,7 +217,7 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "For bending rows: square houses leave wedge gaps of 35 to 168 square metres on a curving lane; skewed and joined houses close them completely. From the lane the skew doesn't show up to 5 to 12 degrees. Next: build rows in Unity and walk them.",
-  "path": ""
+  "path": "docs/research/experiments/1121-skewed-footprints/README.md"
  },
  {
   "issue": 1122,
@@ -239,7 +239,7 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "Tinting plants by wet or dry ground gives a clear difference in colour sums, but a low sun's light differs far more than the tint, and the salt greying makes one plant read as another. Needs a look in Unity at three times of day.",
-  "path": ""
+  "path": "docs/research/experiments/1123-plant-green/README.md"
  },
  {
   "issue": 1124,
@@ -272,7 +272,7 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "The seed's scattered stars fail as a compass: no star rises in the east or sets in the west most nights at home, and a gap of 190 degrees has none. Sixteen placed star figures fix most of it. Needs your call on the far latitudes, then Unity.",
-  "path": ""
+  "path": "docs/research/experiments/1126-stars-to-steer-by/README.md"
  },
  {
   "issue": 1127,
@@ -283,6 +283,182 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "Fronds show at about 300 m and big branches at 1.2 km from a raft; at a tenth of the set amount, a 5-minute crossing 4 km downwind sees a piece 95% of the time, and sailing upwind of it finds land. It's the one land sign seen in haze all day. Needs deck pictures to see if a tiny frond reads among the waves.",
+  "path": "docs/research/experiments/1127-land-litter/README.md"
+ },
+ {
+  "issue": 1128,
+  "theme": "craft",
+  "question": "which island in the world is the heaviest to make, raise and draw, and is it much heavier than the few the frame-rate bench watches?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1131,
+  "theme": "water",
+  "question": "would a ring of foam where the sea meets a pile, a rock or a still hull, lifting and draining with each wave, make the waterline read, where now the sea meets them with a clean edge?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1132,
+  "theme": "water",
+  "question": "would a sea that comes over the deck run across it as she rolls, gather between the planks and drain away, leaving them wet, make shipping water read from the deck?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1134,
+  "theme": "boats",
+  "question": "would a luffing or let-go sail drawn as a small cloth of points (Verlet, its seams held to length) flog and swing with the roll like a real one, where now its shiver is sums of sines over a fixed shape?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1135,
+  "theme": "boats",
+  "question": "would the boats' lines drawn as short ropes of points hang, swing with the roll and lie in the water, where now a let-go sheet is a straight line and the painter a sine sag?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1136,
+  "theme": "sky",
+  "question": "is the light in shade right against the sun through the day? A grey ball on the dock, its sunlit side against its shaded side, from dawn to dusk, measured against a real sky's",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1137,
+  "theme": "sky",
+  "question": "would a darker moonless night, the sea past the bow near black and only the stars, a lantern and fire to see by, make the moon's phase something a crew plans around, and is it still sailable by the stars?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1140,
+  "theme": "clouds",
+  "question": "can a crew tell a building storm from a dying one by its shape alone (hard rising billows against a sinking, softening tower that leaves its anvil drifting on), where now a storm dies by its growth run backwards?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1141,
+  "theme": "clouds",
+  "question": "should the heaped clouds' base sit lower in damp trade air (about 600 m) and higher in dry, where now every cloud's base is at 1500 m everywhere?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1142,
+  "theme": "weather",
+  "question": "would a storm's wind running out ahead of its rain (a dark ruffled line coming across the water, the wind turning to blow out from the storm and rising to its gale a minute or two before the rain) give a crew the moment to drop sail?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1143,
+  "theme": "weather",
+  "question": "can a crew see a storm coming on a steady bearing and sail out of its way, as sailors dodge squalls, where now a storm comes down over its whole 8 km ground at once, and what size and drift would let them?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1144,
+  "theme": "weather",
+  "question": "would a low dark shelf cloud along a storm's leading edge, seen from 5 to 10 km, tell a crew which way it is coming before its line reaches the water?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1145,
+  "theme": "light",
+  "question": "would the island's ground, sand and grass taking the screen's ambient occlusion make a rock, a hut's foot and a beached boat sit on the ground, where now the ground's shade is the sun's shadow alone?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1146,
+  "theme": "light",
+  "question": "does URP's own ambient occlusion shade a boat's and a building's creases where a reference does, and would a horizon-based one with thickness (visibility bitmasks) come closer at the same cost?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1148,
+  "theme": "land",
+  "question": "would a made island's woods read as real from the boat if each stand graded at its inland edges, shrubs and young trees outside and the tallest at its heart, where now a wood stops against grass or a field as a wall of full-height trees?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1149,
+  "theme": "land",
+  "question": "would a made island's cliffs read as one layered rock if their bands were one tilted set of beds across the island, each its own shade, washed down the slope below as a stain, where now the bands are noise at each height and the ground under a face takes nothing from it?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
   "path": ""
  }
 ]
