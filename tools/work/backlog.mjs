@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  statuses, lanes, people, takers, groups, labelsOf, bodyOf, titleOf, idOfTitle, gh, api, pause, repo,
-  backlog, fetchAll, saveCache, milestones, ensureLabels, setLabels, moveCard,
+  statuses, lanes, people, takers, groups, labelsOf, bodyOf, titleOf, idOfTitle, idOfIssue, gh, api, pause, repo,
+  backlog, fetchAll, saveCache, milestones, ensureLabels, setLabels, moveCard, recentIssues,
 } from '../lib/tasks.mjs';
 import { branchFor, developTip } from '../lib/branches.mjs';
 
@@ -96,6 +96,38 @@ export function orderAfter(data, id) {
   return next == null ? here + 10 : (here + next) / 2;
 }
 
+export function holderOf(issues, id) {
+  const seen = new Map();
+  for (const i of issues) if (idOfIssue(i) === id) seen.set(i.number, i);
+  return [...seen.values()].sort((x, y) => x.number - y.number)[0] ?? null;
+}
+
+export function nextFreeId(id, ids) {
+  const [, letters, digits] = id.match(/^([A-Z]+)(\d+)/);
+  const used = ids.map((x) => String(x ?? '').match(/^([A-Z]+)(\d+)[a-z]?$/)).filter((m) => m && m[1] === letters).map((m) => Number(m[2]));
+  return `${letters}${Math.max(Number(digits), ...used) + 1}`;
+}
+
+const recentTasks = (since) => recentIssues('type:task', since);
+
+function madeAlready(t, since) {
+  return () => recentTasks(since).find((i) => i.title === titleOf(t) && idOfIssue(i) === t.id) ?? null;
+}
+
+function settleId(data, t, since, write) {
+  for (let round = 0; round < 5; round++) {
+    const recent = recentTasks(since);
+    const holder = holderOf(recent, t.id);
+    if (!holder || holder.number === t.number) return;
+    const was = t.id;
+    t.id = nextFreeId(t.id, [...data.tasks.map((x) => x.id), ...recent.map(idOfIssue)]);
+    api('PATCH', `repos/${repo()}/issues/${t.number}`, { title: titleOf(t), body: bodyOf(t, write) });
+    console.error(`${was} was given to #${holder.number} at the same moment by another add, the lower number keeping it: this task (#${t.number}) is ${t.id} now`);
+  }
+  api('PATCH', `repos/${repo()}/issues/${t.number}`, { state: 'closed', state_reason: 'not_planned' });
+  throw new Error(`#${t.number} found no free id in five tries, its ids taken by other adds as fast as it chose them: closed as a duplicate; run the add again`);
+}
+
 const url = (t) => `https://github.com/${repo()}/issues/${t.number}`;
 
 function writeStatus(data, t, status) {
@@ -111,7 +143,7 @@ function blockedBy(data, t) {
   for (const n of t.needs) {
     const other = data.tasks.find((x) => x.id === n);
     if (!other || other.status === 'done') continue;
-    try { api('POST', `repos/${repo()}/issues/${t.number}/dependencies/blocked_by`, { issue_id: other.databaseId }); } catch (e) {
+    try { api('POST', `repos/${repo()}/issues/${t.number}/dependencies/blocked_by`, { issue_id: other.databaseId }, { again: true }); } catch (e) {
       if (!/already|exists|422/i.test(String(e.stderr || e.message))) console.error(`${t.id} blocked by ${n}: ${String(e.stderr || e.message).slice(0, 160)}`);
     }
     pause(500);
@@ -127,6 +159,7 @@ function flags(args) {
 }
 
 function main() {
+  const started = Date.now();
   const f = flags(process.argv.slice(2));
   const [command, a, b] = f._;
   const fail = (lines) => { console.error(lines.join('\n')); process.exit(1); };
@@ -235,13 +268,16 @@ function main() {
     const labels = [...labelsOf(t), ...(theme.theme ? [theme.theme] : [])];
     ensureLabels(labels);
     const numberOf = (x) => data.tasks.find((y) => y.id === x)?.number;
-    const r = api('POST', `repos/${repo()}/issues`, { title: titleOf(t), body: bodyOf(t, { numberOf, writeup }), labels, milestone: ms[t.group] });
+    const since = new Date(started - 10 * 60000).toISOString();
+    const write = { numberOf, writeup };
+    const r = api('POST', `repos/${repo()}/issues`, { title: titleOf(t), body: bodyOf(t, write), labels, milestone: ms[t.group] }, { made: madeAlready(t, since) });
     t.number = r.number;
     t.nodeId = r.node_id;
     t.databaseId = r.id;
     t.parent = feature.number;
     t.writeup = writeup ?? '';
-    api('POST', `repos/${repo()}/issues/${feature.number}/sub_issues`, { sub_issue_id: r.id });
+    api('POST', `repos/${repo()}/issues/${feature.number}/sub_issues`, { sub_issue_id: r.id }, { again: true });
+    settleId(data, t, since, write);
     data.tasks.push(t);
     data.tasks.sort((x, y) => x.order - y.order);
     blockedBy(data, t);
