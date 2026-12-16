@@ -61,8 +61,8 @@ public class Helm : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("Helm.Update");
-        var kb = Keyboard.current;
-        var pad = Gamepad.current;
+        var kb = MenuRows.Open ? null : Keyboard.current;
+        var pad = MenuRows.Open ? null : Gamepad.current;
         var boat = Boat;
         if (boat == null) return;
 
