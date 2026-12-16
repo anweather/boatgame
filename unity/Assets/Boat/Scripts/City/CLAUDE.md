@@ -1038,7 +1038,12 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   each of its drawn bollards (`CityFurniture.placed` of kind `bollard`, its head `PostHead` 0.85 m over what lies under
   it), numbered from `Bollard.FirstNumbered` (10,000) in that order, so a city laid or let go never moves the village's
   numbers and every machine that lays the city names a post alike. A painter is made fast to them as at the village's
-  dock (`Sailor.FindPost`). Since C81 the plan's bollards on the quay (its six on the quay's middle line, 4 m from either
+  dock (`Sailor.FindPost`). Every city's posts count from 10,000, so over the network a numbered post is named by its
+  number and its place (B452: `AskMoor`'s and `NetBoat`'s `moorAt` carry its head, `Bollard.At(index, top)` takes the one of
+  that number within `SamePostWithin` 2 m); a machine without that city laid keeps a stand-in post at the place
+  (`standIn`, logged `POST ... kept by its place`), so a friend's tie at a city the host is not at is neither dropped
+  nor made to another city's post 30 km off. `QuayPostByPlaceTests`; two players: `node tools/make/net.mjs <folder> 120
+  local quaytie` (`Net/Runs/NetQuayTieTest`). Since C81 the plan's bollards on the quay (its six on the quay's middle line, 4 m from either
   edge, out of a painter's 6 m reach from a boat alongside; the sixth at the quay's very end, its ray past the deck
   finding the sea bed 5.5 m under) are laid instead at both edges, `BollardIn` (0.35 m) in from each, on the deck
   (`QuayBollards`, `OnTheQuay`): at `BollardFirst` (1.5 m) from its landward end, in each gap of its kerb, and at its

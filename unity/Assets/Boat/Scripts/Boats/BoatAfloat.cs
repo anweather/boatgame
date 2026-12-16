@@ -172,7 +172,7 @@ public sealed class BoatAfloat
     {
         if (boat.remote)
         {
-            boat.Sharing.Shared?.AskMoor(OwnRafts.PostNumber(post), length);
+            boat.Sharing.Shared?.AskMoor(OwnRafts.PostNumber(post), length, post != null ? post.Top : Vector3.zero);
             return;
         }
         ShowTie(post, length);
