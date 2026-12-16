@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// The baked fire's flipbooks (X37): builds core/FireBake, bakes each fire recipe (the torch, the bonfire, the meadow's wall, the ship's fire) into its 8x8 sheets in unity/Assets/Resources/Fire/ ("Fire <name>.png", "Fire <name> motion.png", each with its import settings), and with --preview pictures them by a blackbody ramp onto black and films them with ffmpeg when it is on the path.
+// The baked fire's flipbooks (X37, X41): builds core/FireBake, bakes each fire recipe (the torch, the bonfire, the meadow's wall, the ship's fire) into its 8x8 sheets in unity/Assets/Resources/Fire/ ("Fire <name>.png", "Fire <name> motion.png", each with its import settings, a 4096 sheet for the torch's and the bonfire's 512 px frames), and with --preview pictures them by the game's fire ramp (FireHeat) onto black and films them with ffmpeg when it is on the path.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -10,13 +10,14 @@ export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const textures = path.join(root, 'unity', 'Assets', 'Resources', 'Fire');
 export const pictures = path.join(root, 'unity', 'Builds', 'pictures', 'X37');
 export const fires = { torch: 2, bonfire: 4, meadow: 3, ship: 4 };
+export const sheetSizes = { torch: 4096, bonfire: 4096, meadow: 2048, ship: 2048 };
 const dll = path.join(root, 'core', 'FireBake', 'bin', 'Release', 'net8.0', 'firebake.dll');
 
 export function guidOf(file) {
   return createHash('md5').update(`boat fire ${file}`).digest('hex');
 }
 
-export function metaOf(file, motion) {
+export function metaOf(file, motion, size = 2048) {
   return `fileFormatVersion: 2
 guid: ${guidOf(file)}
 TextureImporter:
@@ -50,7 +51,7 @@ TextureImporter:
   cubemapConvolution: 0
   seamlessCubemap: 0
   textureFormat: 1
-  maxTextureSize: 2048
+  maxTextureSize: ${size}
   textureSettings:
     serializedVersion: 2
     filterMode: 1
@@ -88,7 +89,7 @@ TextureImporter:
   platformSettings:
 ${['DefaultTexturePlatform', 'Standalone'].map((target) => `  - serializedVersion: 4
     buildTarget: ${target}
-    maxTextureSize: 2048
+    maxTextureSize: ${size}
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: ${motion ? 2 : 1}
@@ -152,8 +153,7 @@ function main(args) {
     for (const name of names.length ? names : Object.keys(fires)) {
       for (const motion of [false, true]) {
         const file = `Fire ${name}${motion ? ' motion' : ''}.png`;
-        const meta = path.join(textures, `${file}.meta`);
-        if (!existsSync(meta)) writeFileSync(meta, metaOf(file, motion));
+        writeFileSync(path.join(textures, `${file}.meta`), metaOf(file, motion, sheetSizes[name]));
       }
     }
   }
