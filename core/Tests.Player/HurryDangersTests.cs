@@ -133,4 +133,42 @@ public class HurryDangersTests
         Assert.AreEqual(Hurry.Why.Land, dangers.Ahead(shoreAt100, Vector2.zero, Vector2.right, 4f));
         Assert.AreEqual(Hurry.LandAhead(shoreAt100, Vector2.zero, Vector2.right, 4f), true);
     }
+
+    [Test]
+    public void ALookAlongTheWayAheadKeepsFewerPiecesAndFindsTheSameDanger()
+    {
+        int checkedPlaces = 0, sameIce = 0;
+        foreach (float x in new[] { -3000f, -800f, 0f, 1500f, 4200f })
+            foreach (float off in new[] { 600f, 1500f, 2400f })
+                foreach (float turn in new[] { 0f, 35f, -50f, 90f })
+                {
+                    var at = new Vector2(x, 0f);
+                    at.y = at.y + IceWall.Off(Seed, at) - off;
+                    float r = (90f - turn) * Mathf.Deg2Rad;
+                    var heading = new Vector2(Mathf.Cos(r), Mathf.Sin(r));
+                    float speed = 4f;
+                    var all = new HurryDangers();
+                    all.Look(Seed, at, Hurry.Ahead(speed), WorldNow);
+                    var along = new HurryDangers();
+                    along.Look(Seed, at, heading, Hurry.Ahead(speed), WorldNow);
+                    Assert.LessOrEqual(along.Ice.Count, all.Ice.Count);
+                    var want = all.Ahead(NoLand, at, heading, speed);
+                    Assert.AreEqual(want, along.Ahead(NoLand, at, heading, speed), $"at ({at.x:0}, {at.y:0}) heading {turn} degrees off north");
+                    checkedPlaces++;
+                    if (want == Hurry.Why.Ice) sameIce++;
+                    if (all.Ice.Count > 40) Assert.Less(along.Ice.Count, all.Ice.Count * 0.6f, $"the look along the way keeps fewer of {all.Ice.Count} pieces");
+                }
+        Assert.Greater(sameIce, 3, "some of the ways ahead meet ice");
+        Assert.AreEqual(60, checkedPlaces);
+    }
+
+    [Test]
+    public void ALookIsTakenAgainWhenTheBoatTurns()
+    {
+        var d = new HurryDangers();
+        Assert.IsTrue(d.TurnedFrom(Vector2.up), "never looked along a way");
+        d.Look(Seed, Vector2.zero, Vector2.up, 300f, WorldNow);
+        Assert.IsFalse(d.TurnedFrom(new Vector2(0.1f, 1f)));
+        Assert.IsTrue(d.TurnedFrom(new Vector2(0.4f, 1f)));
+    }
 }

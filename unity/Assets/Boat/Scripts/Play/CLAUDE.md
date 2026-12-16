@@ -258,7 +258,8 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   over -2 m) within `Hurry.Ahead(speed)` (150 m plus 60 s at the boat's speed) along its way, and in the same look
   ahead (`Hurry.DangerAhead` over `HurryDangers`, B496) a solid piece of drifting ice with 10 m round it (`Why.Ice`), the
   ice wall's face (`Why.Wall`) or a whirlpool's pull, `Whirlpool.Reach` 260 m (`Why.Whirlpool`), the ice and the
-  whirlpools gathered every `LandEvery` of game time (`core/Tests.Player/HurryDangersTests`), another boat under way
+  whirlpools gathered every `LandEvery` of game time, or at once when the boat turns past `TurnedOver` (10 degrees), the
+  ice only that within `Corridor` (60 m) of the line ahead, a tenth of it near the wall (`core/Tests.Player/HurryDangersTests`), another boat under way
   (not tied, not stowed, not of this craft, over `Hurrying.UnderWay` 0.3 m/s) within `Hurry.BoatStops` (200 m). A
   reason holds it until the crew stands and sits again. **The top** (`Hurrying.TopFor`, `Hurry.TopFor`, the land looked
   for every `LandEvery` 1 s of game time by `Hurry.LandNear`: 16 rays every 50 m out to `OpenFrom`): `Hurry.OpenSea` (8)

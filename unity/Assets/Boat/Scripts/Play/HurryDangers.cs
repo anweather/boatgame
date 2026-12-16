@@ -5,16 +5,25 @@ using UnityEngine;
 
 public sealed class HurryDangers
 {
-    public const float IceMargin = 10f, LooksBeyond = 100f;
+    public const float IceMargin = 10f, LooksBeyond = 100f, Corridor = 60f, TurnedOver = 10f;
 
     public readonly List<IceDrift.Piece> Ice = new();
     public readonly List<Whirlpool> Pools = new();
     readonly List<IceDrift.Piece> found = new();
     int seed;
 
-    public void Look(int seed, Vector2 at, float far, double world)
+    public Vector2 LookedFrom { get; private set; }
+    public Vector2 LookedAlong { get; private set; }
+
+    public void Look(int seed, Vector2 at, float far, double world) => Look(seed, at, Vector2.zero, far, world);
+
+    public bool TurnedFrom(Vector2 heading) => LookedAlong == Vector2.zero || heading.sqrMagnitude > 1e-6f && Vector2.Angle(LookedAlong, heading) > TurnedOver;
+
+    public void Look(int seed, Vector2 at, Vector2 along, float far, double world)
     {
         this.seed = seed;
+        LookedFrom = at;
+        LookedAlong = along.sqrMagnitude > 1e-6f ? along.normalized : Vector2.zero;
         Ice.Clear();
         float reach = far + LooksBeyond;
         if (IceWall.Line - at.y < IceDrift.FirstFrom + reach)
@@ -23,9 +32,17 @@ public sealed class HurryDangers
                 found.Clear();
                 IceDrift.Near(seed, at, world, reach, layer, null, found, null);
                 foreach (var p in found)
-                    if (IceDrift.Solid(p) && IceDrift.Shown(p.clear) >= 0.5f) Ice.Add(p);
+                    if (IceDrift.Solid(p) && IceDrift.Shown(p.clear) >= 0.5f && NearTheLine(p, at, reach)) Ice.Add(p);
             }
         Whirlpools.Near(seed, at, reach, Pools);
+    }
+
+    bool NearTheLine(in IceDrift.Piece p, Vector2 at, float reach)
+    {
+        if (LookedAlong == Vector2.zero) return true;
+        var off = World.Offset(at, new Vector2(p.x, p.z));
+        float along = Mathf.Clamp(Vector2.Dot(off, LookedAlong), 0f, reach);
+        return (off - LookedAlong * along).magnitude <= p.size * 0.5f + IceMargin + Corridor;
     }
 
     public Hurry.Why At(Vector2 place, Func<Vector2, float> height)

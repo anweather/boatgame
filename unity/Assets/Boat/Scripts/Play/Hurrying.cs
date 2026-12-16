@@ -296,10 +296,10 @@ public class Hurrying : MonoBehaviour
         if (speed < 0.3f) heading = new Vector2(boat.transform.forward.x, boat.transform.forward.z);
         var at = new Vector2(boat.transform.position.x, boat.transform.position.z);
         IslandPlan.Near(seed, at, Hurry.Ahead(speed) + 600f, near);
-        if (GameClock.Reached(nextDangers))
+        if (GameClock.Reached(nextDangers) || dangers.TurnedFrom(heading))
         {
             nextDangers = GameClock.Next(LandEvery);
-            dangers.Look(seed, at, Hurry.Ahead(speed), GameClock.World);
+            dangers.Look(seed, at, heading, Hurry.Ahead(speed), GameClock.World);
         }
         return dangers.Ahead(near.Count == 0 ? null : Highest, at, heading, speed);
     }
