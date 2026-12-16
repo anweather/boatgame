@@ -183,6 +183,7 @@ public class PatchesShown : MonoBehaviour
         flames = Particles("Ship flames", FireOption.For(Village.Instance != null ? Village.Instance.FlameMaterial : null, "ship"), FlamesMost);
         Flames(flames);
         FireOption.Streams(flames.GetComponent<ParticleSystemRenderer>());
+        if (FireOption.Big) FireOption.Masses(flames);
         var smokeShader = Shader.Find("Boat/Smoke");
         smoke = Particles("Ship smoke", smokeShader != null ? new Material(smokeShader) { hideFlags = HideFlags.DontSave } : null, 300);
         if (smoke.GetComponent<ParticleSystemRenderer>().sharedMaterial is { } sheet)
@@ -548,6 +549,11 @@ public class PatchesShown : MonoBehaviour
             burning++;
             var w = transform.TransformPoint(Set.PlaceOf(i));
             middle += w;
+            if (FireOption.Big)
+            {
+                if (OnTop(i)) Gather(Set.PlaceOf(i), w);
+                continue;
+            }
             if (burning % stride != 0) continue;
             uint h = (uint)(i * 2654435761u) ^ (uint)(burnStride * 40503);
             float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f, k = ((h >> 20) & 1023) / 1023f;
@@ -569,8 +575,9 @@ public class PatchesShown : MonoBehaviour
                 flames.Emit(ep, 1);
             }
         }
+        if (FireOption.Big) Masses(grown, climbs, ep);
         burnStride++;
-        Gathered(grown, climbs, ep);
+        if (!FireOption.Big) Gathered(grown, climbs, ep);
         Spurt();
         int smokeStep = Mathf.Max(1, CountSmoking() / (int)SmokesAtOnce);
         for (int i = smokeStride % smokeStep; i < count; i += smokeStep)
@@ -638,6 +645,37 @@ public class PatchesShown : MonoBehaviour
             flames.Emit(ep, 1);
             made++;
         }
+    }
+
+    public const float MassCell = 1.6f, MassSize = 2.3f, MassLife = 2.4f;
+    public const int MassEvery = 8;
+
+    readonly Dictionary<Vector3Int, (Vector3 sum, int n)> masses = new();
+
+    void Gather(Vector3 local, Vector3 w)
+    {
+        var key = Vector3Int.FloorToInt(local / MassCell);
+        masses.TryGetValue(key, out var m);
+        masses[key] = (m.sum + w, m.n + 1);
+    }
+
+    void Masses(float grown, float climbs, ParticleSystem.EmitParams ep)
+    {
+        foreach (var (key, m) in masses)
+        {
+            uint h = (uint)(key.x * 73856093) ^ (uint)(key.y * 19349663) ^ (uint)(key.z * 83492791);
+            if ((h + (uint)burnStride) % MassEvery != 0) continue;
+            float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f, full = Mathf.Clamp01(m.n / 12f);
+            var w = m.sum / m.n;
+            lit.Add(w);
+            ep.position = w + Vector3.up * 0.05f;
+            ep.velocity = Vector3.up * (0.25f + 0.2f * u) * climbs + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * SheetLean * 0.5f, 1f) : Vector3.zero);
+            ep.startSize = MassSize * Mathf.Lerp(0.55f, 1f, full) * (0.85f + 0.3f * v) * Mathf.Sqrt(grown);
+            ep.startLifetime = MassLife * (0.85f + 0.3f * u);
+            ep.startColor = Color.white;
+            flames.Emit(ep, 1);
+        }
+        masses.Clear();
     }
 
     public static float Grown(int burning) => Mathf.Clamp(Mathf.Sqrt(burning / GrowsFrom), 1f, GrowsMost);

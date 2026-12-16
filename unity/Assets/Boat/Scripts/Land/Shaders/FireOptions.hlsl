@@ -79,7 +79,8 @@ half4 FireFlipbook(Varyings i)
 {
     float2 hs = Baked(FlippedUv(i), i.uv.z);
     float heat = saturate(hs.x * 0.95);
-    return FireOut(i, heat, smoothstep(0.02, 0.2, hs.x), hs.y * (1.0 - heat), FireDay());
+    float eaten = smoothstep(0.5, 1.0, i.uv.w) * 0.55;
+    return FireOut(i, heat, smoothstep(0.02 + eaten, 0.2 + eaten, hs.x), hs.y * (1.0 - heat), FireDay());
 }
 
 half4 FireHybrid(Varyings i)
