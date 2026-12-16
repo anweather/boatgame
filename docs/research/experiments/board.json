@@ -621,10 +621,10 @@
   "question": "would the sun's glitter on a windy sea read truer if the water were rougher along the wind than across it, so the path of glints stretches along the wind and changes as the boat turns, where now it is the same whichever way the wind blows?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Don't",
+  "result": "A sea rougher along the wind than across it changes the glitter path's width by about a tenth, at its edges only, unseen beside the drawn waves, which already make the path 13% wider across the wind.",
+  "path": "docs/research/experiments/1173-glitter/README.md"
  },
  {
   "issue": 1174,
