@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { here, root, runGame } from '../lib/machine.mjs';
-import { cutShort, difference, firstMastHeld, needsBuild, tourFile, wasCutShort } from '../lib/tour.mjs';
+import { cutShort, difference, firstMastHeld, needsBuild, runEnding, stoppedEarly, tourFile } from '../lib/tour.mjs';
 import { take as takeLock } from '../lib/lock.mjs';
 
 const usage = `node tools/check/tour.mjs [quick] [repeat <n>] [from <seconds>] [times <x>] [file to write, default this machine's: tools/check/tour.txt and tools/check/tour-quick.txt on the PC,
@@ -18,7 +18,10 @@ const usage = `node tools/check/tour.mjs [quick] [repeat <n>] [from <seconds>] [
 Line 0 of both is the start aboard, a game of its own begun as the Editor begins (-aboard -tour-start, B134): the
 raft watched 30 s as it lies; tipped to 15 degrees or the player thrown off, the line ends "NOT upright" and this exits 1.
 Line 9, the first crossing, saying "the mast held" (the first trip's gust did not break it, B398) exits 1 too, and so
-does a run the game did not finish in 1500 s of the clock: its file ends "cut short" before its one number (B400).
+does a run the game did not finish in 1500 s of the clock: its file ends "cut short" before its one number (B400);
+and so does a run the game left without its closing line ("(the tour took ...)", or "errors in the log" for -tour-swim
+and -tour-wrap) or with an exit code not 0, a crash or a quit partway: its file ends "the game stopped before the end of
+the run", its exit code and its last line, and repeat's runs are judged so too.
 The file's last line sums the run up in one number (a hash of every line but the commit, the slowest frames and the
 wall time): two runs that agree have the same one. TOUR_ARGS in the environment are passed to the game as well.
 The old tour, driven step by step through the Editor, is tools/check/tour-editor.mjs.`;
@@ -64,11 +67,11 @@ async function once(file, log) {
   rmSync(run, { force: true });
   rmSync(begun, { force: true });
   rmSync(file + '.new', { force: true });
-  if (!from) await runGame(['-aboard', '-tour', begun, '-tour-start', ...(times ? ['-tour-times', times[0]] : []), ...small, '-logFile', log.replace(/(\.log)?$/, '-start.log')], { timeoutSeconds: 300 });
+  const started = from ? 0 : await runGame(['-aboard', '-tour', begun, '-tour-start', ...(times ? ['-tour-times', times[0]] : []), ...small, '-logFile', log.replace(/(\.log)?$/, '-start.log')], { timeoutSeconds: 300 });
   const ran = await runGame(['-tour', run, ...gameArgs, ...small, '-logFile', log], { timeoutSeconds: TourSeconds });
-  const start = from ? '' : read(begun) || '0 the start aboard: no line (the game did not write one)\n';
-  const cut = ran === null ? `${cutShort} ${TourSeconds} s of the clock and was stopped\n` : '';
-  writeFileSync(file + '.new', tourFile(commit(), start + read(run) + cut));
+  const start = from ? '' : read(begun) || `0 the start aboard: no line (the game did not write one, its exit code ${started})\n`;
+  const said = read(run);
+  writeFileSync(file + '.new', tourFile(commit(), start + said + runEnding(said, ran, TourSeconds)));
   rmSync(run, { force: true });
   rmSync(begun, { force: true });
 }
@@ -106,8 +109,13 @@ if (existsSync(out)) {
   for (const l of difference(out, out + '.new')) console.log(l);
 }
 renameSync(out + '.new', out);
-if (wasCutShort(read(out))) {
+const ended = read(out).split('\n').find((l) => l.startsWith(cutShort) || l.startsWith(stoppedEarly));
+if (ended?.startsWith(cutShort)) {
   console.log(`the run cut short: the game did not finish in ${TourSeconds} s of the clock (the Editor open beside it, or too slow a frame?)`);
+  process.exit(1);
+}
+if (ended) {
+  console.log(ended);
   process.exit(1);
 }
 if (firstMastHeld(read(out))) {
@@ -115,6 +123,6 @@ if (firstMastHeld(read(out))) {
   process.exit(1);
 }
 if (!startUpright(out)) {
-  console.log('the start aboard: the raft did NOT stay upright (line 0)');
+  console.log('the start aboard: the raft did NOT stay upright, or its game wrote no line (line 0)');
   process.exit(1);
 }

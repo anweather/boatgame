@@ -365,10 +365,14 @@ shows what changed.
   crossing in later weather (B35); its lines go to `Builds/tour-from.txt`.
 - `check/tour.mjs [quick] repeat <n>`: runs it n times and prints, line by line,
   whether they agreed and the spread where not (`tools/check/tour-spread.mjs`; the
-  runs in `Builds/repeat/`); a line or the one number differing exits 2 (B400). The nightly runs `quick repeat 2`
+  runs in `Builds/repeat/`); a line or the one number differing exits 2 (B400), and so does a run with no closing line,
+  whatever the others say (two runs that crashed at the same place agree and still fail). The nightly runs `quick repeat 2`
   on its build, the check `tour twice`.
 - **A run the game did not finish (B400):** one not done in 1500 s of the clock ends "cut short" before its one number
-  and `check/tour.mjs` exits 1; so does line 9 saying "the mast held" (the first trip's gust did not break it, B398).
+  and `check/tour.mjs` exits 1; so does a run the game left without its closing line (`(the tour took ...)`, or
+  `errors in the log` for `-tour-swim` and `-tour-wrap`) or with an exit code not 0, a crash or a quit partway: it ends
+  "the game stopped before the end of the run", its exit code and its last line (`lib/tour.mjs` `closed`, `runEnding`;
+  the `from` and `times` runs too); and so does line 9 saying "the mast held" (the first trip's gust did not break it, B398).
 - `check/tour.mjs quick times <x>`: the whole game x times as fast a frame
   (`Builds/tour-times.txt`).
 - `BOAT_GAME_ARGS` adds its words to every copy of the build a tool starts (`lib/machine.mjs` `startGame`): `BOAT_GAME_ARGS=-home-today node tools/check/guards.mjs arrive` runs a build guard on today's smaller home island for a before and after (C174).
