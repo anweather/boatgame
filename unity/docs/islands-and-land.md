@@ -19,6 +19,22 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `IslandPlan.Wreck` (the starting island), `IslandPlan.Forest` (the forest island, below), `IslandPlan.Tunnels` (the tunnels
   under the reef), `IslandPlan.BreezeStrength` (the starting wind,
   `../Assets/Boat/Scripts/Land/CLAUDE.md`).
+  - **Its numbers:** lengths in metres; `turn` (the way the island's length lies) and `ridge` (the way its hills'
+    ridge runs) in radians; `stretch` how much longer than wide; `radius` 0 for no land in the middle, `reefAt` 0 for
+    no reef, `reefTop` how far under the surface the reef's top is; `lagoon` the lagoon's depth (or the shelf's, round
+    a shore with no reef), `deep` the open sea's; `gapBearing` the deep way in, in degrees from -z toward +x, not a
+    compass bearing (the home island's 131 is its north-east; `Compass`, `BearingOf` and `WreckBearing` count from +z,
+    north), and `breaks` the shallow breaks besides it; `palms` 1 for the home island's groves; `villageRound` 0 for
+    no village; the dock runs `dockLength` from `dockFrom` along `villageWay`, and `DockHead` is where a boat comes
+    alongside. `Shape` hands back the ground's height (world y, below 0 under the sea), how much it is reef or coral
+    there (0 to 1), how much rock, and how far inside a shore the point is (negative out in the water). `Noise` is
+    smooth value noise of about -0.5 to 0.5, fixed by position.
+  - **The home village's place** (`Settle`): on the shore within 60 degrees of the gap, 40 m in from the water, on the
+    most level ground there, and its dock straight out from it to water 1.8 m deep. Finding it takes some looking, so
+    a seed's home plan is made once and kept (`IslandWorld`).
+  - **The starting island's beach** (`MakeWreck`): you come to on the beach that faces the village, on ground a metre
+    up (`village`), and the raft is built in water a metre deep (`dockFrom`): built in less, it sat on the sand and
+    would not leave it.
 - **The world wraps** (W02, `World`): 40 squares (240 km) around east to west. `IslandPlan.For` gives a square
   past the seam as the square 40 along, `Moved` by `World.Around` (the same island, its ground read from the
   original; `MovedBy`, `Original`), and `Near` finds islands over the seam where they are seen from this side.
