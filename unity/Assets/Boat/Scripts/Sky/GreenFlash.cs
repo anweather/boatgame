@@ -1,12 +1,12 @@
 using UnityEngine;
 
-// The green rim and the green flash of the setting sun (experiment #1176; off unless -green-flash, the default unchanged): a thin green rim along the top of the sinking disc as it nears the sea's line, and the last sliver's top turning green and held over the line for -green-flash-hold seconds of play (1 by default) after the disc is gone; both as clear as the air (Clear: dry, no veils, no fog), never a roll. SkyCommon.hlsl GreenFlashed draws it.
+// The green rim and the green flash of the setting sun (experiment #1176, on since X48; -no-green-flash turns it off): a soft emerald tint along the top of the sinking disc as it nears the sea's line, and the last sliver's top turning green and held over the line for -green-flash-hold seconds of play (1 by default) after the disc is gone; both as clear as the air (Clear: dry, no veils, no fog), never a roll. SkyCommon.hlsl GreenFlashed draws it.
 public static class GreenFlash
 {
-    public const string Flag = "-green-flash", HoldFlag = "-green-flash-hold", BrightFlag = "-green-flash-bright";
+    public const string Flag = "-no-green-flash", HoldFlag = "-green-flash-hold", BrightFlag = "-green-flash-bright";
     public const float HoldByDefault = 1f, BrightByDefault = 0.12f, DryFrom = 0.35f, WetBy = 0.75f, HighVeilKeeps = 0.5f;
 
-    public static bool On = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), Flag) >= 0;
+    public static bool On = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), Flag) < 0;
     public static float HoldSeconds = ArgAfter(HoldFlag, HoldByDefault);
     public static float Bright = ArgAfter(BrightFlag, BrightByDefault);
 

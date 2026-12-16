@@ -351,8 +351,15 @@ float3 SinkingSun(float3 d, float3 sun, float3 glare, float3 glareUnheld)
 }
 
 float4 _GreenFlash;
-static const float3 FlashGreen = float3(0.12, 1.0, 0.32);
-static const float GreenRimLowest = 5.0, GreenRimInner = 0.82, GreenRimOuter = 0.98, DiscEdge = 0.9, FlashHighest = 0.08, FlashBand = 0.07, FlashNarrowest = 0.1, FlashBright = 1.6, SliverGreenFrom = 0.3;
+static const float3 FlashGreen = float3(0.3, 0.85, 0.45);
+static const float3 Lum = float3(0.2126, 0.7152, 0.0722);
+static const float GreenRimLowest = 5.0, GreenRimInner = 0.6, GreenRimOuter = 1.04, DiscEdge = 0.9, GreenRimMost = 0.85, FlashHighest = 0.08, FlashBand = 0.12, FlashNarrowest = 0.12, FlashBright = 2.5, FlashHaloWide = 2.0, FlashHaloShare = 0.35, FlashKept = 0.6, SpotLift = 1.5, SliverGreenFrom = 0.3;
+
+float3 GreenTinted(float3 col, float most, float amount)
+{
+    float3 green = FlashGreen * (min(dot(col, Lum), most) / dot(FlashGreen, Lum));
+    return lerp(col, green, saturate(amount));
+}
 
 float3 GreenFlashed(float3 d, float3 sun, float3 col, float3 unheld)
 {
@@ -368,18 +375,21 @@ float3 GreenFlashed(float3 d, float3 sun, float3 col, float3 unheld)
     float squash = lerp(LowSunSquashedMost, 1.0, saturate(sun.y / LowSunRoundFrom));
     float2 off = float2(dot(d, right) / squash, dot(d, upward)) / LowSunRadius;
     float r = length(off);
-    float bright = max(dot(unheld, float3(0.2126, 0.7152, 0.0722)), 1e-5) * LowSunCore * _GreenFlash.z;
-    float rim = smoothstep(GreenRimInner, DiscEdge, r) * (1.0 - smoothstep(DiscEdge, GreenRimOuter, r)) * smoothstep(0.35, 0.9, off.y / max(r, 1e-4));
+    float bright = max(dot(unheld, Lum), 1e-5) * LowSunCore * _GreenFlash.z * FlashBright;
+    float rim = smoothstep(GreenRimInner, DiscEdge, r) * (1.0 - smoothstep(DiscEdge, GreenRimOuter, r)) * smoothstep(0.1, 0.95, off.y / max(r, 1e-4));
     float low = 1.0 - saturate(topOver / (GreenRimLowest * LowSunRadius));
-    float3 seen = lerp(col, FlashGreen * bright * FlashBright, rim * low * low * clear);
+    float3 seen = GreenTinted(col, bright, rim * low * low * clear * GreenRimMost);
     float sliver = max(topOver, 0.0) / (DiscEdge * LowSunRadius);
     float flash = topOver > 0.0 ? 1.0 - smoothstep(0.08, SliverGreenFrom, sliver) : 1.0 - saturate(-topOver / max(_GreenFlash.y, 1e-5));
     float band = lerp(FlashBand / max(sliver, FlashBand), 1.0, flash * flash);
     float disc = 1.0 - smoothstep(0.72, 1.1, r);
-    float top = disc * smoothstep(1.0 - band, 1.0 - band * 0.5, above / max(topOver, 1e-5)) * step(0.0, topOver);
+    float top = disc * smoothstep(1.0 - band, 1.0 - band * 0.3, above / max(topOver, 1e-5)) * step(0.0, topOver);
+    seen = GreenTinted(seen, bright * FlashKept, top * smoothstep(0.0, 0.3, flash) * clear);
     float2 lens = float2(off.x / (FlashNarrowest + 0.05), above / LowSunRadius / FlashHighest);
-    float spot = (1.0 - smoothstep(0.6, 1.0, length(lens))) * step(topOver, 0.0);
-    return lerp(seen, FlashGreen * bright * FlashBright, saturate((top + spot) * smoothstep(0.0, 0.3, flash) * clear));
+    float lensSq = dot(lens, lens);
+    float spot = (exp(-2.0 * lensSq) + FlashHaloShare * exp(-2.0 * lensSq / (FlashHaloWide * FlashHaloWide))) * step(topOver, 0.0);
+    float3 lit = FlashGreen * (min(dot(seen, Lum) * SpotLift, bright * FlashKept) / dot(FlashGreen, Lum));
+    return lerp(seen, lit, saturate(spot * flash * clear));
 }
 
 float SeaCutsTheSun(float3 d)
