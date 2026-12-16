@@ -125,6 +125,13 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   and `node tools/measure/play/rest.mjs [--pictures <folder>]` (in play: the raft's roll and middle of weight kneeling,
   sitting and lying; its edge at sea; the tiller sitting; the ground; the water; the dock's end; one's own view
   looking down in each); `make/net.mjs <folder> 90 local rest` with two players.
+- **One handle, one hand across machines** (B439): a handle a crew mate on another machine holds (its index in their
+  `NetSailor` `hands`, read through `IMate.HandleIn`) is not free here: `Sailor.Free` (no `HeldBy` here and no
+  `MateHolding`) gates `FindLookingAt`, the deck's take and `TakeTheOars`. If two take the same handle in one moment,
+  each machine sees the other holding it and the higher player number lets go (`YieldToMates`, each deck frame; the
+  host is 0), logging `NET HANDS let go of the ...`. `HeldByAMateTests`; two players:
+  `node tools/make/net.mjs <folder> 90 local hold` (`Net/Runs/NetHoldTest`: the host holds the tiller hard over and the
+  joiner's hand on it takes nothing; then both grab the speaking horn at once and the joiner lets go).
 - **Players hurting players** (B299, D24; the user, 2026-11-23: off unless the host turns it on): `HostRules.PlayersHurtPlayers`
   (World) is the host's own `Settings.PlayersHurtPlayers` (kept in the settings, off by default; the Play together
   page's "Players can hurt players" row, a label on a joiner's) or, on a joiner's machine, the host's word
