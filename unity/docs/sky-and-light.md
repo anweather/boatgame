@@ -648,6 +648,13 @@ eased toward 1, so the band keeps its colour and the cloud shapes down to the li
 the low sun's disc takes its brightness from the air before the shoulder (`SinkingSun`'s `glareUnheld`), so it still
 glows. The glow round a rising or setting sun in the air is calmer than before.
 
+**The clouds take the sky's light as the sky is drawn (B428).** The sky is drawn brightened by `adapt` twice (in
+`_SkyExposure` and in `_SunColor`), and the clouds' light from the sky (`_AmbientTop`, `_AmbientBottom`, `Sky.Air`) now
+takes it twice too; before it took it once. At noon `adapt` is 1 and nothing moved. Once the sun had set, `adapt` rose
+toward 8 and a small low cloud in the Earth's shadow, lit by the sky alone, went nearly black: (67, 50, 61) against the
+sky's (206, 141, 158) with the sun 3 degrees down. It now reads near the shadow's band behind it: (159, 125, 150).
+Pictures: `tools/views/sky/b428-dusk-cloud-views.txt`.
+
 `AirInPlay` writes the ring with the rest of the air as `_FarHaze` (under the water every bearing is the water's
 colour), and the ring's mean is the scene's fog colour (`Air.Hazed`, `RenderSettings.fogColor`, so `unity_FogColor` is
 `FarHaze.Mean`): the one colour URP's Lit things haze toward. `Air.hlsl`'s `FarHaze(direction)` reads the ring as
