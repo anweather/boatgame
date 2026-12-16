@@ -189,6 +189,7 @@ public class SaveGameTests
         if (version >= 26) n.Add("ice", IceText);
         if (version >= 27) n.Add("freakWaves", new object[] { new Node().Add("boat", "Ship").Add("at", FreakMet) });
         if (version >= 28) n.Add("shipBattened", true);
+        if (version >= 29) n.Add("shipHoled", ShipHoled);
         return Text(n);
     }
 
@@ -321,6 +322,7 @@ public class SaveGameTests
         if (version >= 26) e.ice = IceText;
         if (version >= 27) e.freakWaves = new List<FreakWaves.Met> { new FreakWaves.Met { boat = "Ship", at = FreakMet } };
         if (version >= 28) e.shipBattened = true;
+        if (version >= 29) e.shipHoled = ShipHoled;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -400,6 +402,21 @@ public class SaveGameTests
         Assert.AreEqual(2040f, kept.span.daySail);
         var again = SaveGame.Parse(Json.Write(today), Json, out _);
         Assert.AreEqual(CrewChart, again.chart, "the chart goes through the save's text whole");
+    }
+
+    const float ShipHoled = 3f;
+
+    [Test]
+    public void TheShipsReefHoleIsKeptAndAnOlderSaveHasHerWhole()
+    {
+        var older = SaveGame.Parse(OldSave(28), Json, out _);
+        Assert.IsFalse(older.HoledKept);
+        Assert.AreEqual(0f, older.shipHoled);
+        var today = SaveGame.Parse(OldSave(SaveGame.Version), Json, out _);
+        Assert.IsTrue(today.HoledKept);
+        Assert.AreEqual(ShipHoled, today.shipHoled);
+        var again = SaveGame.Parse(Json.Write(today), Json, out _);
+        Assert.AreEqual(ShipHoled, again.shipHoled, "the hole goes through the save's text");
     }
 
     [Test]

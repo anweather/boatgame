@@ -373,6 +373,7 @@ public class OwnRafts : MonoBehaviour
         save.shipAnchorStone = down ? ship.Anchor.Stone : Vector3.zero;
         save.shipAnchorOnBed = down && ship.Anchor.OnBed;
         save.shipBattened = ship.Gear.Battened;
+        save.shipHoled = ship.Bilge != null ? Mathf.Max(0f, ship.Bilge.holed - ship.Bilge.burnt) : 0f;
     }
 
     public void LoadShip(SaveGame save)
@@ -405,6 +406,7 @@ public class OwnRafts : MonoBehaviour
             if (m < save.shipSheets.Count) ship.SailOf(m).sheet = save.shipSheets[m];
         }
         ship.Afloat.Flood(save.shipWater);
+        if (ship.Bilge != null && save.HoledKept) ship.Bilge.holed = save.shipHoled;
         if (ship.Bilge != null) ship.Bilge.Battened = save.HatchKept && save.shipBattened;
         ship.Gear.ShowBatten(ship.Gear.Battened);
         ship.Gear.StreamCone(save.shipCone, save.shipConeOut);

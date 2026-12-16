@@ -5,7 +5,7 @@ using UnityEngine;
 [System.Serializable]
 public class SaveGame
 {
-    public const int Version = 28;
+    public const int Version = 29;
     public const string Newer = "Saved by a newer version";
     public const string WillNotRead = "The save will not read";
     public const string NothingSaved = "Nothing saved";
@@ -76,6 +76,7 @@ public class SaveGame
     public string ice = "";
     public List<FreakWaves.Met> freakWaves = new();
     public bool shipBattened;
+    public float shipHoled;
 
     [System.Serializable]
     public class Beginning
@@ -152,6 +153,7 @@ public class SaveGame
     public bool IceKept => version >= 26;
     public bool FreakWavesKept => version >= 27;
     public bool HatchKept => version >= 28;
+    public bool HoledKept => version >= 29;
 
     public int Lifted(System.Func<Vector3, Vector3> onto)
     {
