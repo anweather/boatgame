@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A fire's recipe baked into a loop of frames (X37): its flow warmed up, then each frame's heat, soot and motion kept, and the last frames of a longer run blended into the first so the loop runs on without a jump. Heat is 0..1 of the recipe's HeatTop, soot 0..1, both faded to nothing at the frame's top and (but for a tiling fire) its sides so no frame bleeds into the next, motion the frame's drift to the next frame in frames.
+// A fire's recipe baked into a loop of frames (X37): its flow warmed up, then each frame's heat, soot and motion kept, and the last frames of a longer run blended into the first so the loop runs on without a jump. Heat is 0..1 of the recipe's HeatTop, its contrast sharpened by the recipe (X41), soot 0..1, both faded to nothing at the frame's top and (but for a tiling fire) its sides so no frame bleeds into the next, motion the frame's drift to the next frame in frames.
 public sealed class FireFrames
 {
     public readonly int Count, Size;
@@ -75,7 +75,7 @@ public sealed class FireFrames
         for (int i = 0; i < c; i++)
         {
             float border = Border(flow, i % flow.N, i / flow.N);
-            heat[i] = Mathf.Clamp(flow.HeatField[i] * top, 0f, 1f) * border;
+            heat[i] = flow.Recipe.Shaped(flow.HeatField[i] * top) * border;
             soot[i] = Mathf.Clamp(flow.SootField[i], 0f, 1f) * border;
             mx[i] = flow.U[i] * move;
             my[i] = flow.V[i] * move;
