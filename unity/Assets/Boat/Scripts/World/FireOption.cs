@@ -67,7 +67,7 @@ public static class FireOption
     {
         if (!Big || shared == null) return shared;
         if (dressed.TryGetValue((shared, sheet), out var m) && m != null) return m;
-        m = new Material(shared) { hideFlags = HideFlags.DontSave, name = shared.name + " " + sheet };
+        m = new Material(shared) { hideFlags = HideFlags.DontSave, name = shared.name + " " + sheet, renderQueue = shared.renderQueue };
         m.SetTexture(SheetId, Resources.Load<Texture2D>("Fire/Fire " + sheet));
         m.SetTexture(MotionId, Resources.Load<Texture2D>("Fire/Fire " + sheet + " motion"));
         m.SetFloat(FpsId, 64f / LoopSeconds(sheet) * PlaysFaster);
@@ -156,7 +156,7 @@ public static class FireOption
         main.startLifetime = new ParticleSystem.MinMaxCurve(2.4f, 3.6f);
         main.startSpeed = new ParticleSystem.MinMaxCurve(0f, 0.08f * size);
         main.startSize3D = true;
-        var (wide, high) = Now switch { Kind.Volume => (1.6f, 2.1f), Kind.Cards => (1.0f, 1.8f), Kind.Flipbook => (2.2f, 1.9f), _ => (1.4f, 1.4f) };
+        var (wide, high) = Now switch { Kind.Volume => (1.6f, 2.1f), Kind.Cards => (1.0f, 1.8f), Kind.Flipbook => (2.45f, 1.65f), _ => (1.4f, 1.4f) };
         main.startSizeX = new ParticleSystem.MinMaxCurve(wide * size, wide * 1.2f * size);
         main.startSizeY = new ParticleSystem.MinMaxCurve(high * size, high * 1.45f * size);
         main.startSizeZ = 1f;

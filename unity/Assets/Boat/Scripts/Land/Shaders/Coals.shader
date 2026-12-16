@@ -6,7 +6,7 @@ Shader "Boat/Coals"
         _Bed ("Bed", Float) = 0
         _Burning ("Burning", Float) = 1
         _BedAt ("Bed at", Vector) = (0, 0, 0, 0.6)
-        _Glows ("Glows", Float) = 2.2
+        _Glows ("Glows", Float) = 3.5
     }
     SubShader
     {
