@@ -339,5 +339,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1136,
+  "theme": "sky",
+  "question": "is the light in shade right against the sun through the day? A grey ball on the dock, its sunlit side against its shaded side, from dawn to dusk, measured against a real sky's",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1137,
+  "theme": "sky",
+  "question": "would a darker moonless night, the sea past the bow near black and only the stars, a lantern and fire to see by, make the moon's phase something a crew plans around, and is it still sailable by the stars?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
