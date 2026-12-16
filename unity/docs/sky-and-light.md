@@ -855,6 +855,19 @@ gold at dawn and dusk, beside the sun's warm side. The test grounds' low suns (`
 a cool horizon fill to match. The Editor out of Play mode still lights by `DynamicGI.UpdateEnvironment`, without it.
 Pictures: `unity/Builds/pictures/shade/` (r1-before, r2-after, `for-user.jpg`).
 
+## The ground's shade (X46, experiment #1145)
+
+The island's ground (`Land.shader`) and its grass (`Grass.shader`) take the screen's ambient occlusion on their sky
+light, as the kit's walls, the sails and the palms already did (`World/GroundShade.cs`, `World/Shaders/GroundShade.hlsl`:
+`GroundShadeAt`; the sun's light is untouched, its shadow already darkens there). On by default; `-no-ground-shade`
+leaves it off to measure it. The renderer's occlusion radius is 0.8 m (`PC_Renderer.asset`, 0.3 m before), for every
+shader that takes it: at 0.3 m the ground's shade was a crease a plank thick, at 0.8 m a soft pool round the foot of
+the logs, stones, benches and the wreck's frame, most under an overcast sky, with no dark rims round posts or
+silhouettes. Seen: `tools/views/near/x46-shade-views.txt`, `unity/Builds/pictures/X46/` (`r03/off`, `r03/on`, `r08/on`).
+Cost (`measure/bench.mjs` at 2560x1440, two rounds): looking-down 304 fps off at 0.3 m against 299 on at 0.8 m, fog-night
+209 against 204 (both under their kept lines on develop already); the full bench otherwise within its lines. The golden
+views: none moved against develop's own take.
+
 ## The ice wall (W03)
 
 The world's northern edge (W02's 120 km north to south) is a towering ice cliff, a limit to read and respect (D5). Plain
