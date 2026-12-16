@@ -88,7 +88,7 @@ test('an old build is refused: the stamp names a commit before HEAD whose files 
     s.commit('README.md', 'boat, changed\n', 'a change after the build');
     git(s.clone, 'push', '--quiet', 'origin', 'main');
     const r = s.check();
-    refused(r, new RegExp(`the build is of ${before.slice(0, 9)}, not HEAD .*node tools/make/build\\.mjs first`));
+    refused(r, new RegExp(`the build is of ${before.slice(0, 9)}, not HEAD .*node tools/make/build.mjs first`));
   } finally { s.done(); }
 });
 
