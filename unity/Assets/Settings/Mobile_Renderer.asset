@@ -59,6 +59,7 @@ MonoBehaviour:
   m_RendererFeatures:
   - {fileID: -1884939338500167016}
   - {fileID: -2882168905742274874}
+  - {fileID: 6565186180236529521}
   m_RendererFeatureMap: 
   m_UseNativeRenderPass: 1
   xrSystemData: {fileID: 0}
@@ -88,3 +89,17 @@ MonoBehaviour:
   m_DepthTextureFormat: 0
   m_AccurateGbufferNormals: 0
   m_IntermediateTextureMode: 0
+--- !u!114 &6565186180236529521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b624fda481134a28a67ba3da298a8f15, type: 3}
+  m_Name: Tone curve
+  m_EditorClassIdentifier: Boat.Sky::ToneCurveFeature
+  m_Active: 1
+  shader: {fileID: 4800000, guid: bdadd4ab698f4b95b42ee58624ea6073, type: 3}

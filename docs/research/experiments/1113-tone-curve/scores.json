@@ -1,0 +1,55 @@
+{
+ "none": {
+  "a/low-sun": 6,
+  "a/sunset": 6,
+  "a/sun-disc": 4,
+  "a/noon-sea": 6,
+  "a/ice-wall": 6,
+  "a/bonfire-3m-night": 5,
+  "b/bonfire-3m-night": 6,
+  "a/torch-2m-day": 5,
+  "b/torch-2m-day": 6,
+  "a/ship-night": 6,
+  "b/ship-night": 6
+ },
+ "neutral": {
+  "a/low-sun": 5,
+  "a/sunset": 5,
+  "a/sun-disc": 4,
+  "a/noon-sea": 5,
+  "a/ice-wall": 5,
+  "a/bonfire-3m-night": 5,
+  "b/bonfire-3m-night": 5,
+  "a/torch-2m-day": 5,
+  "b/torch-2m-day": 5,
+  "a/ship-night": 6,
+  "b/ship-night": 5
+ },
+ "aces": {
+  "a/low-sun": 6,
+  "a/sunset": 6,
+  "a/sun-disc": 5,
+  "a/noon-sea": 6,
+  "a/ice-wall": 6,
+  "a/bonfire-3m-night": 5,
+  "b/bonfire-3m-night": 5,
+  "a/torch-2m-day": 5,
+  "b/torch-2m-day": 5,
+  "a/ship-night": 5,
+  "b/ship-night": 5
+ },
+ "ours": {
+  "a/low-sun": 6,
+  "a/sunset": 6,
+  "a/sun-disc": 7,
+  "a/noon-sea": 6,
+  "a/ice-wall": 6,
+  "a/bonfire-3m-night": 6,
+  "b/bonfire-3m-night": 6,
+  "a/torch-2m-day": 6,
+  "b/torch-2m-day": 6,
+  "a/ship-night": 7,
+  "b/ship-night": 6
+ },
+ "cost": "build, 2560x1440, median of 3, GPU ms on fair sea | sunset | village night | ship fire: none 3.21|4.62|4.52|3.33, neutral 3.24|4.63|4.49|3.32, aces 3.28|4.71|4.51|3.41, ours 3.21|4.66|4.52|3.31 (all within noise)"
+}

@@ -1,0 +1,9 @@
+# Experiment #1113, the tone curve: the low sun, a sunset, the noon sea's glitter, the ice wall in sun, the village bonfire at 3 m by night and the torch by day. Taken with views.mjs --game -tonemap --game none|neutral|aces|ours (and --game -fire --game a|b for the fire rows); the ship by night by tools/measure/boats/boat-fire-look.mjs --tonemap.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+low-sun           17.5  sea:300,1.7           sun   2    60  -                             -      -
+sunset            17.9  sea:300,1.7           sun   2    60  -                             -      -
+noon-sea          12    sea:300,1.7           sun   -25  60  -                             -      -
+ice-wall          15.5  xyz:0,3,54100         0     3    60  humidity=0.15,overcast=0,mid=0,fog=0  -      -
+bonfire-3m-night  22    xyz:109.6,5.3,316.8   270   -14  60  humidity=0.2,overcast=0,mid=0  -      -
+torch-2m-day      12    xyz:117.3,5.3,316.8   270   -28  60  humidity=0.2,overcast=0,mid=0  torch  -
+sun-disc          17.85 xyz:150,2,-500        270   2    40  humidity=0.15                 -      -
