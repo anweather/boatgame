@@ -132,6 +132,20 @@ The big fires' heat haze bends the scene behind their upper half out to 70 m (`F
 Views `tools/views/near/x43-fire-views.txt` (the meadow's eye stood before its front, `front=`); rounds
 `unity/Builds/pictures/X43/`.
 
+The fire's leftovers (X44). Within `WallNear` every edge cell's tongues spread along the edge (`WallSpread` 3.2 m, the
+cells are 1.5 m), so the near front is one wall with no dark gaps where a burning cell has gone out beside grass that
+has not caught. Far off the edge is an iso-line of the leading edge a fixed `RimPixels` wide on the screen
+(`ValleyCellsLead`'s `fwidth`, handed in by `Land.shader`), deep orange-red and kept under white (`RimBright` 1.25: past
+white the tone curve turns it cream), so from 150 m the front is a thin bright thread with its flames on it. Burnt
+ground ages: an ash cell's scorch byte rises from `FreshAsh` (200) to `Ash` (255) over `AshAfter` (60 s) in six steps
+(`ValleyCellLook.Age`, its chunk looked at again each step, the run-ahead too), and the ground draws fresh ash as black
+char and aged ash as grey drifts. A cell smokes about a second after its fire, so its embers die within a cell or two
+of the front. The trees and plants (`ForestTree.shader`) take the fires' light. The beach's driftwood and the fallen
+palms were wound inside out, so the plants' shader lit them as their undersides, black on the sand by night; they face
+out now (`PlantShapeFacesTests`), and beach plants under the open sky take its full light (`PlantStand.OpenSkyFoot`).
+The torch cools more by day (`_DayCools`, `FireOption.TorchDayCools`). Views `tools/views/near/x44-fire-views.txt`
+(with the burn from above after 120 s, and the beach's sticks); rounds `unity/Builds/pictures/X44/`.
+
 A volumetric fire (a box marched through, 32 steps of rising noise) was tried on the village's fire at 6 m at night
 (`unity/Builds/pictures/X31/volume-trial/`): smoother, but one lump with no separate licks and a flat top where its box
 ends, a box a fire to place and a march over every pixel it covers; not clearly better than the tongues, so not kept.

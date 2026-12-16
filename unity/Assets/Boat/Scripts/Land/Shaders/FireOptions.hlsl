@@ -15,7 +15,7 @@ float FireFbm(float3 p)
     return FlameNoise(p) * 0.5 + FlameNoise(p * 2.03 + 11.7) * 0.3 + FlameNoise(p * 4.1 + 23.1) * 0.2;
 }
 
-static const float EdgeHeat = 0.26, DayCools = 0.7, DayTorn = 0.2;
+static const float EdgeHeat = 0.26, DayTorn = 0.2;
 
 float2 SheetAt(float frame, float2 uv)
 {
@@ -91,7 +91,7 @@ half4 FireFlipbook(Varyings i)
         float hot = lerp(0.35, _FireHot, smoothstep(0.4, 1.0, hs.x)) * cools;
         return half4(FireAt(hot) * licks * soft * (1.0 + DayLift * day) * 0.45, 0.0);
     }
-    float heat = lerp(EdgeHeat, _FireHot * lerp(1.0, DayCools, day) * cools, pow(saturate(hs.x), 1.8));
+    float heat = lerp(EdgeHeat, _FireHot * lerp(1.0, _DayCools, day) * cools, pow(saturate(hs.x), 1.8));
     float rises = (_Torn + DayTorn * day) * smoothstep(0.3, 1.0, uv.y);
     float lick = smoothstep(0.07 + eaten + rises, 0.22 + eaten + rises, hs.x);
     float sooty = saturate(hs.y * (1.0 - heat) * (0.55 + _Soot * 2.5 * smoothstep(0.25, 0.85, uv.y)));
