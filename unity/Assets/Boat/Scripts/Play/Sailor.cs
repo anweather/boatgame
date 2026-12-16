@@ -434,7 +434,9 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     public static float Floor(BoatDesign d) => CrewSums.Floor(d);
 
-    float FloorHere(BoatDesign d) => ShipWalk.Walks(d) ? ShipWalk.FloorUnder(feet, feet.y) : Floor(d);
+    float FloorHere(BoatDesign d) => ShipWalk.Walks(d) ? ShipWalk.FloorUnder(feet, feet.y, HatchShut) : Floor(d);
+
+    bool HatchShut => boat != null && boat.Gear != null && boat.Gear.Battened;
 
     void Update()
     {
@@ -572,7 +574,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         if (boat == null) return;
         Climbing = -1;
         feet = onDeck;
-        if (ShipWalk.Walks(boat.design)) feet.y = ShipWalk.FloorUnder(onDeck + Vector3.up * 0.1f, onDeck.y);
+        if (ShipWalk.Walks(boat.design)) feet.y = ShipWalk.FloorUnder(onDeck + Vector3.up * 0.1f, onDeck.y, HatchShut);
         OnDeck();
     }
 

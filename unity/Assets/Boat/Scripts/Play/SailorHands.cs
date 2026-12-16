@@ -112,7 +112,7 @@ public partial class Sailor
                 Leave(new Vector3(gangway.Side, 0f, 0f), Gangway.OffOnto);
                 return;
             }
-            feet = ShipWalk.Step(stoodAt, feet);
+            feet = ShipWalk.Step(stoodAt, feet, HatchShut);
             return;
         }
         feet = boat.Rig.AwayFromMast(feet, MastRoom);
@@ -198,7 +198,7 @@ public partial class Sailor
         local.y = 0f;
         if (ShipWalk.Walks(d))
         {
-            feet = ShipWalk.Step(feet, feet + Vector3.ClampMagnitude(local, walkSpeed * GameClock.Step));
+            feet = ShipWalk.Step(feet, feet + Vector3.ClampMagnitude(local, walkSpeed * GameClock.Step), HatchShut);
             return;
         }
         feet += Vector3.ClampMagnitude(local, walkSpeed * GameClock.Step);

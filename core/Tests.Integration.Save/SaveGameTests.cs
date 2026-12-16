@@ -185,6 +185,7 @@ public class SaveGameTests
         if (version >= 25) n.Add("homeGrown", true);
         if (version >= 26) n.Add("ice", IceText);
         if (version >= 27) n.Add("freakWaves", new object[] { new Node().Add("boat", "Ship").Add("at", FreakMet) });
+        if (version >= 28) n.Add("shipBattened", true);
         return Text(n);
     }
 
@@ -315,6 +316,7 @@ public class SaveGameTests
         if (version >= 25) e.homeGrown = true;
         if (version >= 26) e.ice = IceText;
         if (version >= 27) e.freakWaves = new List<FreakWaves.Met> { new FreakWaves.Met { boat = "Ship", at = FreakMet } };
+        if (version >= 28) e.shipBattened = true;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
