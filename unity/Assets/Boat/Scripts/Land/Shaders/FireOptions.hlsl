@@ -91,7 +91,7 @@ half4 FireFlipbook(Varyings i)
         float hot = lerp(0.35, _FireHot, smoothstep(0.4, 1.0, hs.x)) * cools;
         return half4(FireAt(hot) * licks * soft * (1.0 + DayLift * day) * 0.45, 0.0);
     }
-    float heat = lerp(EdgeHeat, _FireHot * cools, pow(saturate(hs.x), 2.6));
+    float heat = lerp(EdgeHeat, _FireHot * cools, pow(saturate(hs.x), 1.8));
     float lick = smoothstep(0.07 + eaten, 0.22 + eaten, hs.x);
     float sooty = saturate(hs.y * (1.0 - heat) * (0.55 + _Soot * 2.5 * smoothstep(0.25, 0.85, uv.y)));
     half3 rgb = FireAt(heat) * (1.0 + DayLift * day) * lick * (1.0 - 0.75 * sooty);
