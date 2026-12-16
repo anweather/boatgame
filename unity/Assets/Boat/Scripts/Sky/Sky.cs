@@ -600,7 +600,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
         if (GameClock.Reached(nextAir) || Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour)) Air(dir, lightNow);
         var eye = Camera.main;
-        FireDim = Application.isPlaying && eye != null ? FireDims(FireLights.AtEye(eye.transform.position)) : 1f;
+        FireDim = Application.isPlaying && eye != null ? FireDims(FireLights.AtEye(eye.transform.position), SunDirection(HourHere, Latitude).y) : 1f;
         ambient?.Dimmed(FireDim);
         var sunLight = lightNow * (adapt * FireDim);
         // Under a veil the sun reaching the lower clouds is dimmer.
@@ -675,7 +675,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public const float FireTakesTheEye = 4f;
 
-    public static float FireDims(float fireAtEye) => 1f / (1f + FireTakesTheEye * Mathf.Sqrt(Mathf.Max(fireAtEye, 0f)));
+    public const float FireFeltTill = -0.05f, FireOutshoneBy = 0.15f;
+
+    public static float FireDims(float fireAtEye, float sunHigh = -1f) => 1f / (1f + FireTakesTheEye * Mathf.Sqrt(Mathf.Max(fireAtEye, 0f)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(FireFeltTill, FireOutshoneBy, sunHigh))));
 
     public float FireDim { get; private set; } = 1f;
 

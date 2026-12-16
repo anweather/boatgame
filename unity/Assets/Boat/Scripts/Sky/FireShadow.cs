@@ -6,8 +6,13 @@ public static class FireShadow
 {
     public const float Strength = 0.85f, NearPlane = 0.2f, Bias = 0.08f, NormalBias = 0.6f;
 
+    public const string NoneFlag = "-no-fire-shadows";
+
+    public static bool None { get; } = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), NoneFlag) >= 0;
+
     public static void Cast(Light light, float strength = Strength)
     {
+        if (None) return;
         light.shadows = LightShadows.Soft;
         light.shadowStrength = strength;
         light.shadowNearPlane = NearPlane;

@@ -63,6 +63,8 @@ struct ValleyGround
     float sheen;
 };
 
+static const float LineFrom = 0.06, LineBy = 0.12, RimBright = 3.5;
+
 ValleyGround ValleyCellsOnGround(half4 cells, half3 color, float2 xz, float time, float pixel)
 {
     ValleyGround g;
@@ -102,8 +104,13 @@ ValleyGround ValleyCellsOnGround(half4 cells, half3 color, float2 xz, float time
     float flicker = ValleyCellsNoise(xz * 0.9 + float2(time * 1.7, time * 1.1)) * ValleyCellsNoise(xz * 2.3 - time * 2.9);
     float embers = smoothstep(0.5, 0.9, ValleyCellsNoise(xz * 1.6 + time * 0.25) * 0.7 + ValleyCellsNoise(xz * 4.3 - time * 0.4) * 0.3);
     g.color = color;
-    float smoulder = saturate(cells.a * 2.0) * (1.0 - saturate(cells.r * 3.0)) * smoothstep(0.62, 0.86, ValleyCellsNoise(xz * 3.7 + time * 0.08) * 0.7 + ValleyCellsNoise(xz * 11.0 - time * 0.3) * 0.3) * middling;
-    g.glow = half3(1.0, 0.36, 0.07) * (cells.r * (0.35 + 1.4 * flicker + 0.9 * embers) * 2.0) + half3(1.0, 0.26, 0.04) * smoulder * 1.5;
+    float dying = saturate(cells.a * 2.5 - 0.5) * (1.0 - saturate(cells.r * 3.0)) * smoothstep(0.84, 0.95, ValleyCellsNoise(xz * 6.5 + time * 0.08) * 0.7 + ValleyCellsNoise(xz * 17.0 - time * 0.3) * 0.3) * middling;
+    float lead = cells.r * (1.0 - smoothstep(0.05, 0.4, cells.b));
+    float far = smoothstep(LineFrom, LineBy, pixel);
+    float rim = (1.0 - saturate(abs(lead - 0.3) / max(pixel * 1.0, 0.02))) * (1.0 - smoothstep(0.02, 0.15, cells.b));
+    half3 nearGlow = half3(1.0, 0.32, 0.06) * lead * (0.25 + 0.55 * flicker + 0.3 * embers) * 0.7;
+    half3 farGlow = half3(1.0, 0.2, 0.035) * (rim * (0.7 + 0.6 * flicker) * RimBright + lead * 0.25);
+    g.glow = lerp(nearGlow, farGlow, far) + half3(1.0, 0.16, 0.03) * dying * 1.1;
     g.sheen = damp * 0.25 + standing * 1.2;
     return g;
 }

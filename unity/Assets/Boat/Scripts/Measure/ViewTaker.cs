@@ -189,6 +189,7 @@ public class ViewTaker : MonoBehaviour
         if (v.Rocks && v.place == "deck") sky.driveSea = false;
         GameObject thing = Near(v, w);
         if (v.cells != null) Cells(v, w);
+        if (v.front > 0f && Front(v, w, ref yaw)) Put(v, w, yaw, 0);
         int frames = 0;
         float until = GameClock.Time + 60f;
         while (frames++ < 30) yield return null;
@@ -219,6 +220,7 @@ public class ViewTaker : MonoBehaviour
             SprayClouds.Still = true;
             yield return null;
             if (v.rogue is { } peaksIn && theSea.InScene != null) RogueAt(theSea.InScene, peaksIn, v.rogueAhead);
+            if (v.cells != null && ValleyChemShown.Instance != null) Say($"{name}: {ValleyChemShown.Instance.FlamesShown} flames shown, the tongues over {ValleyChemShown.Instance.FlamesSpan}, the eye at {Camera.main.transform.position}");
             yield return Shot(v, name);
             Record(v, name, apart);
             if (v.waves) WriteWaves(Path.Combine(folder, name + "-waves.txt"));
@@ -296,6 +298,48 @@ public class ViewTaker : MonoBehaviour
         int ticks = shown.RunAhead(v.cellsSeconds);
         var wind = shown.Valley.Wind;
         Say(string.Format(Inv, "{0}: the valley's cells: {1}, run {2} ticks in {3:0.0} s; {4} chunks awake, {5} cells burning; the wind toward {6:0} degrees at {7:0.0} m/s", v.name, did, ticks, GameClock.WorkerSeconds - began, shown.Valley.Awake, shown.Look.BurningCount, (Mathf.Atan2(wind.x, wind.y) * Mathf.Rad2Deg + 360f) % 360f, wind.magnitude));
+    }
+
+    readonly List<(int x, int y)> edge = new();
+
+    public const int FrontAlong = 16, FrontLeast = 14;
+
+    bool Front(ViewSpec v, Where w, ref float yaw)
+    {
+        var shown = ValleyChemShown.Instance;
+        if (shown == null || shown.Look == null) return false;
+        var eye = new Vector2(w.eye.x, w.eye.z);
+        shown.Look.PickEdge(eye, 300f, 100000, 0, edge);
+        if (edge.Count == 0)
+        {
+            Say($"{v.name}: no burning edge to stand before");
+            return false;
+        }
+        var best = edge[0];
+        float bestD = float.MaxValue;
+        foreach (var c in edge)
+        {
+            int along = 0;
+            foreach (var o in edge)
+                if (Mathf.Abs(o.x - c.x) + Mathf.Abs(o.y - c.y) <= FrontAlong) along++;
+            if (along < FrontLeast) continue;
+            var at = shown.Drawn(c.x, c.y);
+            float d = (new Vector2(at.x, at.z) - eye).sqrMagnitude;
+            if (d < bestD) { bestD = d; best = c; }
+        }
+        var foot = shown.Drawn(best.x, best.y);
+        var (dx, dy) = shown.Look.Unburnt(best.x, best.y);
+        var away = shown.Drawn(best.x + dx * 4, best.y + dy * 4) - foot;
+        away.y = 0f;
+        away = away.sqrMagnitude > 1e-4f ? away.normalized : Vector3.forward;
+        var (ox, oy) = shown.Valley.CellOf(eye);
+        float above = w.eye.y - shown.Drawn(ox, oy).y;
+        var to = foot + away * v.front;
+        var (tx, ty) = shown.Valley.CellOf(new Vector2(to.x, to.z));
+        w.eye = new Vector3(to.x, shown.Drawn(tx, ty).y + above, to.z);
+        yaw = Mathf.Atan2(foot.x - to.x, foot.z - to.z) * Mathf.Rad2Deg;
+        Say(string.Format(Inv, "{0}: stood {1:0} m before the fire's edge at cell {2},{3}, looking toward {4:0} degrees", v.name, v.front, best.x, best.y, (yaw + 360f) % 360f));
+        return true;
     }
 
     IEnumerator Film(ViewSpec v, Where w, float yaw)

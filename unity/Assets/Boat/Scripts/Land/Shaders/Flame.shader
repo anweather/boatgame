@@ -95,7 +95,7 @@ Shader "Boat/Flame"
         }
 
         TEXTURE2D(_FireRamp); SAMPLER(sampler_FireRamp);
-        static const float DayLift = 1.2;
+        static const float DayLift = 1.2, HazeReach = 70.0, HazeBends = 0.014;
 
         half3 FireAt(float heat)
         {
@@ -127,14 +127,15 @@ Shader "Boat/Flame"
             half4 Frag(Varyings i) : SV_Target
             {
                 float2 c = i.uv.xy - 0.5;
-                float body = saturate(1.0 - length(c) * 2.0) * smoothstep(0.55, 0.85, i.uv.y);
-                float near = saturate(1.0 - distance(i.world, _WorldSpaceCameraPos) / 40.0);
+                float big = step(0.5, _FireMode);
+                float body = lerp(saturate(1.0 - length(c) * 2.0) * smoothstep(0.55, 0.85, i.uv.y), saturate(1.0 - abs(c.x) * 2.2) * smoothstep(0.35, 0.75, i.uv.y) * (1.0 - smoothstep(0.9, 1.0, i.uv.y)), big);
+                float near = saturate(1.0 - distance(i.world, _WorldSpaceCameraPos) / lerp(40.0, HazeReach, big));
                 float strength = body * body * near * _Shimmer * i.color.a * (1.0 - _Round);
                 clip(strength - 0.01);
                 float t = _Time.y;
                 float2 wobble = float2(FlameNoise(float3(i.world.xz * 5.0, i.world.y * 4.0 - t * 5.0)), FlameNoise(float3(i.world.zx * 5.0 + 3.1, i.world.y * 4.0 - t * 4.3))) - 0.5;
-                float2 suv = i.screen.xy / i.screen.w + wobble * 0.006 * strength;
-                return half4(SampleSceneColor(suv), saturate(strength * 0.8) * SoftOnTheGround(i));
+                float2 suv = i.screen.xy / i.screen.w + wobble * lerp(0.006, HazeBends, big) * strength;
+                return half4(SampleSceneColor(suv), saturate(strength * lerp(0.8, 0.5, big)) * SoftOnTheGround(i));
             }
             ENDHLSL
         }

@@ -26,6 +26,13 @@ half3 FireLightOf(int i, float3 p, float3 n, float wrap, float t)
     return _FireLightOf[i].rgb * (edge * edge * edge * facing * FireLightFlicker(_FireLightOf[i].w, t) / (d2 + max(_FireLightSoft[i], 1.0)));
 }
 
+half3 FireLightUnder(float3 p, float high, float t)
+{
+    half3 sum = half3(0.0, 0.0, 0.0);
+    [unroll] for (int i = 0; i < 8; i++) sum += FireLightOf(i, p, float3(0.0, -1.0, 0.0), 1.0, t) * exp(-max(p.y - _FireLightAt[i].y, 0.0) / high);
+    return sum;
+}
+
 half3 FireLightOn(float3 p, float3 n, float wrap, float t)
 {
     half3 sum = half3(0.0, 0.0, 0.0);

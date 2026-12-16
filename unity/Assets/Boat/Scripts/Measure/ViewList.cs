@@ -22,6 +22,7 @@ public sealed class ViewSpec
     public string cells;
     public Vector2 cellsAt;
     public float cellsSeconds;
+    public float front;
 
     public static readonly string[] CellDeeds = { "none", "fire", "wet" };
 
@@ -188,6 +189,7 @@ public static class ViewList
                 case "again": v.again = value != "0"; break;
                 case "aboard": v.aboard = Number(value, v.name); break;
                 case "high": v.high = value != "0"; break;
+                case "front": v.front = Number(value, v.name); break;
                 case "cells":
                 {
                     var p = value.Split('@');
