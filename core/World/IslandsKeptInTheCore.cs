@@ -1,12 +1,37 @@
-// The island cache for the core's tests and tools (T124): kept under the repository's ignored .cache/islands, its fingerprint the hash of the island maker's own source files and the code it stands on (Scripts/IslandMaker, Scripts/World, core/UnityMath), so a change to any of them makes every island again and a change anywhere else keeps them.
+// The island cache for the core's tests and tools (T124): kept under the repository's ignored .cache/islands, its fingerprint the hash of the source files of the island maker's assembly and of every assembly it references, read from their .asmdef files and followed through theirs (B468), with core/UnityMath, so a change to any of them makes every island again and a change anywhere else keeps them.
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Text.Json;
 
 public static class IslandsKeptInTheCore
 {
-    public static readonly string[] Sources = { "unity/Assets/Boat/Scripts/IslandMaker", "unity/Assets/Boat/Scripts/World", "core/UnityMath" };
+    public const string IslandMaker = "Boat.IslandMaker", UnityMath = "core/UnityMath";
+
+    public static Dictionary<string, (string folder, string[] references)> Asmdefs(string root)
+    {
+        var all = new Dictionary<string, (string, string[])>();
+        foreach (var f in Directory.GetFiles(Path.Combine(root, "unity", "Assets"), "*.asmdef", SearchOption.AllDirectories))
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(f));
+            var references = new List<string>();
+            if (doc.RootElement.TryGetProperty("references", out var r))
+                foreach (var x in r.EnumerateArray()) references.Add(x.GetString());
+            all[doc.RootElement.GetProperty("name").GetString()] = (Path.GetRelativePath(root, Path.GetDirectoryName(f)).Replace('\\', '/'), references.ToArray());
+        }
+        return all;
+    }
+
+    public static List<string> Sources(string root)
+    {
+        var asmdefs = Asmdefs(root);
+        var sources = new List<string>();
+        foreach (var name in IslandsKept.Reached(IslandMaker, n => asmdefs.TryGetValue(n, out var a) ? a.references : Array.Empty<string>()))
+            if (asmdefs.TryGetValue(name, out var a)) sources.Add(a.folder);
+        sources.Add(UnityMath);
+        return sources;
+    }
 
     static bool used;
     static readonly object gate = new();
@@ -21,10 +46,10 @@ public static class IslandsKeptInTheCore
     public static string FingerprintOf(string root)
     {
         var files = new List<string>();
-        foreach (var s in Sources)
+        foreach (var s in Sources(root))
         {
             var dir = Path.Combine(root, s);
-            if (Directory.Exists(dir)) files.AddRange(Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories));
+            if (Directory.Exists(dir)) files.AddRange(FilesOfItsOwn(dir));
         }
         files.Sort(StringComparer.Ordinal);
         var o = new StringBuilder();
@@ -34,6 +59,14 @@ public static class IslandsKeptInTheCore
             o.Append(File.ReadAllText(f).Replace("\r\n", "\n")).Append('\n');
         }
         return IslandsKept.Short(o.ToString());
+    }
+
+    static IEnumerable<string> FilesOfItsOwn(string dir)
+    {
+        foreach (var f in Directory.GetFiles(dir, "*.cs")) yield return f;
+        foreach (var sub in Directory.GetDirectories(dir))
+            if (Directory.GetFiles(sub, "*.asmdef").Length == 0)
+                foreach (var f in FilesOfItsOwn(sub)) yield return f;
     }
 
     public static void Use()

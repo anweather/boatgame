@@ -4,15 +4,20 @@ using System.Diagnostics;
 // What each part of the game costs the main thread: every Update, LateUpdate, FixedUpdate and OnGUI
 // of ours opens with `using var cost = Cost.Of("Class.Method");`, and the time until it returns is
 // added up under that name. `Cost.Report()` gives the milliseconds a frame each has cost since the
-// last report, dearest first (tools/cost.sh prints it). It costs two clock readings a call.
+// last report, dearest first (tools/cost.sh prints it). It costs two clock readings a call. A scope
+// opened off the main thread (a great city's fronts laid on a worker, B469) counts nothing and
+// touches no table: the worker's own steps travel by their own sums (CitySums.took).
 public static class Cost
 {
     public readonly struct Scope : System.IDisposable
     {
         readonly int id;
         readonly long from;
-        public Scope(int id) { this.id = id; from = Stopwatch.GetTimestamp(); }
-        public void Dispose() => ticks[id] += Stopwatch.GetTimestamp() - from;
+        public Scope(int id) { this.id = id; from = id >= 0 ? Stopwatch.GetTimestamp() : 0L; }
+        public void Dispose()
+        {
+            if (id >= 0) ticks[id] += Stopwatch.GetTimestamp() - from;
+        }
     }
 
     static readonly Dictionary<string, int> ids = new();
@@ -22,6 +27,15 @@ public static class Cost
     static int sinceFrame = -1;
 
     static readonly List<(string name, double ms)> spentSince = new();
+    static int mainThread = System.Environment.CurrentManagedThreadId;
+
+    public static IReadOnlyList<string> Names => names;
+
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+#if UNITY_EDITOR
+    [UnityEditor.InitializeOnLoadMethod]
+#endif
+    public static void CountThisThread() => mainThread = System.Environment.CurrentManagedThreadId;
 
     public static string DearestSinceLastLook(int most, double atLeast, bool say) => DearestSince(ref atLastLook, most, atLeast, say);
 
@@ -74,6 +88,7 @@ public static class Cost
 
     public static Scope Of(string name)
     {
+        if (System.Environment.CurrentManagedThreadId != mainThread) return new Scope(-1);
         if (!ids.TryGetValue(name, out int id))
         {
             ids[name] = id = names.Count;
@@ -83,10 +98,19 @@ public static class Cost
         return new Scope(id);
     }
 
+    static int FrameNow()
+    {
+#if UNITY_5_3_OR_NEWER
+        return UnityEngine.Time.frameCount;
+#else
+        return sinceFrame + 1;
+#endif
+    }
+
     public static string Report()
     {
-        int frames = UnityEngine.Time.frameCount - sinceFrame;
-        sinceFrame = UnityEngine.Time.frameCount;
+        int frames = FrameNow() - sinceFrame;
+        sinceFrame = FrameNow();
         var rows = new List<(string name, double ms, double most)>();
         double all = 0.0;
         if (mostInAFrame.Length < ticks.Length) System.Array.Resize(ref mostInAFrame, ticks.Length);

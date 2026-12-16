@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text.Json;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -158,5 +159,58 @@ public class IslandsKeptTests
             Assert.IsFalse(kept5, "a file that will not read is made again");
         }
         finally { Directory.Delete(at, true); }
+    }
+
+    static Dictionary<string, (string folder, string[] references)> AsmdefsOn(string root)
+    {
+        var all = new Dictionary<string, (string, string[])>();
+        foreach (var f in Directory.GetFiles(Path.Combine(root, "unity", "Assets"), "*.asmdef", SearchOption.AllDirectories))
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(f));
+            var refs = doc.RootElement.TryGetProperty("references", out var r) ? r.EnumerateArray().Select(x => x.GetString()).ToArray() : new string[0];
+            all[doc.RootElement.GetProperty("name").GetString()] = (Path.GetRelativePath(root, Path.GetDirectoryName(f)).Replace('\\', '/'), refs);
+        }
+        return all;
+    }
+
+    [Test]
+    public void TheCoresFingerprintCoversEveryAssemblyTheIslandMakerReferences()
+    {
+        var root = IslandsKeptInTheCore.Root();
+        var asmdefs = AsmdefsOn(root);
+        var sources = IslandsKeptInTheCore.Sources(root);
+        var reached = new HashSet<string>();
+        var stack = new Stack<string>(new[] { "Boat.IslandMaker" });
+        while (stack.Count > 0)
+        {
+            var name = stack.Pop();
+            if (!reached.Add(name)) continue;
+            foreach (var r in asmdefs[name].references) stack.Push(r);
+        }
+        foreach (var name in reached)
+            CollectionAssert.Contains(sources, asmdefs[name].folder, name + " is reached by the island maker, so its folder is in the fingerprint");
+        foreach (var name in new[] { "Boat.World", "Boat.Paths", "Boat.Materials", "Boat.CityKindFaces", "Boat.Kit" })
+            Assert.IsTrue(reached.Contains(name), name);
+        CollectionAssert.Contains(sources, "core/UnityMath");
+        CollectionAssert.DoesNotContain(sources, asmdefs["Boat.KitDrawn"].folder, "a folder of an assembly the island maker cannot reach is not");
+    }
+
+    [Test]
+    public void TheGamesFingerprintIsMadeOfEveryAssemblyReachedFromTheIslandMaker()
+    {
+        var root = IslandsKeptInTheCore.Root();
+        var asmdefs = AsmdefsOn(root);
+        var fromAsmdefs = IslandsKept.Reached("Boat.IslandMaker", n => asmdefs[n].references);
+        var folders = fromAsmdefs.Select(n => asmdefs[n].folder).Append("core/UnityMath").OrderBy(x => x, StringComparer.Ordinal).ToList();
+        CollectionAssert.AreEqual(folders, IslandsKeptInTheCore.Sources(root).OrderBy(x => x, StringComparer.Ordinal).ToList(), "the game and the core take the same list");
+        var graph = new Dictionary<string, string[]>
+        {
+            ["Boat.IslandMaker"] = new[] { "Boat.World", "Boat.Kit", "UnityEngine.CoreModule", "netstandard" },
+            ["Boat.Kit"] = new[] { "Boat.Materials", "Boat.World", "Boat.IslandMaker" },
+            ["Boat.Materials"] = new[] { "Boat.Deep" },
+            ["Boat.World"] = new string[0],
+            ["Boat.Deep"] = new string[0],
+        };
+        CollectionAssert.AreEqual(new[] { "Boat.Deep", "Boat.IslandMaker", "Boat.Kit", "Boat.Materials", "Boat.World" }, IslandsKept.Reached("Boat.IslandMaker", n => graph[n]), "every assembly of ours reached, each once, in order");
     }
 }
