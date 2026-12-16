@@ -198,7 +198,10 @@ The breezes, the calms and the fog read the world's warmth (`World/Warmth`), out
   (`Amounts.deep`, `SeeFar`). Three times from about 4 to 45 km from the wall, 1.0 to 1.5 elsewhere.
 - **Calms:** `Calm.Keeps(site)`: a calm site calms only on half its periods by the wall, all by home (`NorthKeeps` 0.5,
   `Seeded.Calm(...,13)`); `Calm.Slack`: in the belts' slack and the hot south a calm lasts up to `LongerBy` (half)
-  longer; where `Calm.Hot` is half or more it comes at the local noon (`NoonHour` 13) of the sky's hour if one fits its period.
+  longer; where `Calm.Hot` is half or more it comes at the local noon (`NoonHour` 13) of the sky's hour if one fits its
+  period. That noon is on the world's clock moved by the sky's hour shift, so it moves with `weatherStart`, `startHour`
+  and the shift, and `Calm.Plan`'s cache keys on the whole pace and the shift (B436, B437; the fog's dawn, fixed on the
+  weather's own clock, lets `Fog.Key` blank `weatherStart`).
 - Checked by `core/Tests.Sky/WeatherByHeatTests.cs`; `HomeWindTests`, the kept wind and the Editor's answers at home
   unchanged. The sheet: `unity/Builds/pictures/W23/for-user.jpg`.
 
