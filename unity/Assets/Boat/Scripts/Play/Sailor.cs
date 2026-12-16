@@ -505,7 +505,10 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         HandClosed = took;
         var frame = new Frame(move, hand, took, jump, rest, intent.jumpHeld, intent.restHeld);
         foreach (var way in Ways)
+        {
+            using var spent = Cost.Of(way.CostName);
             if (way.Takes(this, frame)) return;
+        }
     }
 
     void FindCrewMateInWater()
