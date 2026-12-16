@@ -438,5 +438,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1148,
+  "theme": "land",
+  "question": "would a made island's woods read as real from the boat if each stand graded at its inland edges, shrubs and young trees outside and the tallest at its heart, where now a wood stops against grass or a field as a wall of full-height trees?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1149,
+  "theme": "land",
+  "question": "would a made island's cliffs read as one layered rock if their bands were one tilted set of beds across the island, each its own shade, washed down the slope below as a stain, where now the bands are noise at each height and the ground under a face takes nothing from it?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
