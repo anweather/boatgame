@@ -166,9 +166,20 @@ The rest, each in its area's file:
   the share merging and on checks), `telemetry/dev-speed.mjs` (per week from git alone), `telemetry/feature-costs.mjs`
   (by merge, the older one); `telemetry/costs.test.mjs` proves them on a made-up history: `docs/work/how-we-work.md`,
   "What a task costs", and `docs/work/dev-speed-baseline.md`.
-- `make/release.mjs [alpha] [--channel nightly] [--dry-run --feed <folder>]`: packs the Windows build and publishes a
-  GitHub release, the zip and, since T87, the updates (below, "Updates in small steps"); `--dry-run` publishes nothing.
-  Builders never run it but with `--dry-run`. `make/release.sh` is the old zip-only one.
+- `make/release.mjs [alpha] [--channel nightly] [--dry-run [--feed <folder>]]`: packs the Windows build and publishes a
+  GitHub release, the zip and, since T87, the updates (below, "Updates in small steps"). Builders never run it but with
+  `--dry-run`. `make/release.sh` runs it under the old name. **Before it packs** (`lib/release-guards.mjs`, every
+  refusal listed at once with what to do, `lib/release-guards.test.mjs` on stand-in clones and build folders):
+  - the build folder's `build-stamp.json` (written by `make/build.mjs` after a build that worked, removed as one begins:
+    the commit, the version, whether the tree had uncommitted changes) names HEAD, or a commit with HEAD's very files (a
+    `--no-ff` merge of a checked `develop` into `main` ships the build the checks ran on), and the version released (the
+    nightly's: `WindowsBuild.Version`); an old build, a failed one or one never stamped is refused: build again;
+  - nothing uncommitted; HEAD on a branch and on origin's copy of it (fetched first);
+  - for stable, the branch is `main` (D54: a `release/` or `hotfix/` branch is merged into `main` and the merge tagged),
+    and the tag is not on origin already.
+  `--dry-run` makes the same checks against origin as last fetched and says what it would tag and upload; it packs,
+  tags, fetches and uploads nothing. `--dry-run --feed <folder>` is the stand-in's rehearsal (`make/updates.mjs`): no
+  checks, packed into a local feed. The stamp is left out of the zip and the packages.
 - `make/updates.mjs prove [--scale 1]`: the updates measured on a stand-in game (below, T87); `make/updates.test.mjs`
   holds, lets go, goes back and changes channel (about 70 s on the PC; skipped off Windows).
 
@@ -194,7 +205,7 @@ desktop shortcut) or unzipped from `Boat-stable-Portable.zip`, and started by th
   Velopack replaces only `current\`.
 - **Versions:** stable is `WindowsBuild.Version`; nightly is the next patch's `-nightly.<yyyymmdd>.<hhmm>` (UTC), after
   the release before it and before the next.
-- **Packing:** `release.mjs` copies the build (never changes it; `DoNotShip` folders and `.tour-built` left out), puts the
+- **Packing:** `release.mjs` copies the build (never changes it; `DoNotShip` folders, `.tour-built` and `build-stamp.json` left out), puts the
   launcher and `feed.txt` in, and runs `vpk pack` (vpk 1.2.161, installed into `.cache` the first time, never machine-wide; the launcher
   and the stand-in are built into `.cache/update/` by `dotnet publish`, packages into `.cache/nuget`,
   `tools/update/NuGet.config`). For stable it fetches the newest published release's full package on the channel for
@@ -276,8 +287,7 @@ services' connection, engine diagnostics and hardware statistics off in `Project
 times, never its contents; `playersFolderListing` in `machine.mjs`) and `compare <before> <after>` says what changed:
 the proof that a run left it alone, run only with the user's leave (a builder was refused reading it, 2026-11-24).
 `tools/lib/editor.mjs` drives the Editor, always this project's by
-`--project-path`, so another open Editor is never sent a command. Still in
-shell: `make/release.sh`.
+`--project-path`, so another open Editor is never sent a command.
 
 ## One tool driving the Editor (T37)
 
