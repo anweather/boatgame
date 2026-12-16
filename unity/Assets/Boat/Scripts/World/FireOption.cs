@@ -55,10 +55,10 @@ public static class FireOption
 
     public static (float hot, float cools, float soot) Colours(string sheet) => sheet switch
     {
-        "ship" => (0.72f, 0.5f, 1f),
-        "meadow" => (0.75f, 0.55f, 0.6f),
-        "torch" => (0.85f, 0.65f, 0.1f),
-        _ => (0.78f, 0.6f, 0.3f),
+        "ship" => (0.78f, 0.55f, 1f),
+        "meadow" => (0.8f, 0.6f, 0.6f),
+        "torch" => (0.88f, 0.65f, 0.1f),
+        _ => (0.85f, 0.6f, 0.3f),
     };
 
     public static float LoopSeconds(string sheet) => sheet switch { "torch" => 2f, "meadow" => 3f, _ => 4f };
@@ -211,5 +211,5 @@ public static class FireOption
         Streams(r);
     }
 
-    public const float TorchWide = 1.15f, TorchHigh = 1.9f;
+    public const float TorchWide = 1.4f, TorchHigh = 1.9f;
 }

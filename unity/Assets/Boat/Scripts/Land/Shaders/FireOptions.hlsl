@@ -15,6 +15,8 @@ float FireFbm(float3 p)
     return FlameNoise(p) * 0.5 + FlameNoise(p * 2.03 + 11.7) * 0.3 + FlameNoise(p * 4.1 + 23.1) * 0.2;
 }
 
+static const float EdgeHeat = 0.26;
+
 float2 SheetAt(float frame, float2 uv)
 {
     uv = clamp(uv, 0.004, 0.996);
@@ -86,15 +88,15 @@ half4 FireFlipbook(Varyings i)
     [branch] if (_FireLayer > 0.5)
     {
         float licks = smoothstep(0.3 + eaten, 0.5 + eaten, hs.x);
-        float hot = saturate(hs.x * 1.15 * _FireHot * cools);
-        return half4(FireAt(hot) * licks * soft * (1.0 + DayLift * day) * 0.8, 0.0);
+        float hot = lerp(0.35, _FireHot, smoothstep(0.4, 1.0, hs.x)) * cools;
+        return half4(FireAt(hot) * licks * soft * (1.0 + DayLift * day) * 0.45, 0.0);
     }
-    float heat = saturate(hs.x * 0.95 * _FireHot * cools);
+    float heat = lerp(EdgeHeat, _FireHot * cools, pow(saturate(hs.x), 2.6));
     float lick = smoothstep(0.07 + eaten, 0.22 + eaten, hs.x);
-    float sooty = hs.y * (1.0 - heat) * (0.55 + _Soot * 2.5 * smoothstep(0.25, 0.85, uv.y));
-    half3 rgb = FireAt(heat) * (1.0 + DayLift * day) * lick;
-    float cover = saturate(sooty + lick * _Cover * (1.0 + day) * (0.55 + 0.6 * heat));
-    half3 underlit = FireAt(0.25) * 0.25 * saturate(sooty) * (1.0 - smoothstep(0.4, 0.95, uv.y)) * (1.0 - day);
+    float sooty = saturate(hs.y * (1.0 - heat) * (0.55 + _Soot * 2.5 * smoothstep(0.25, 0.85, uv.y)));
+    half3 rgb = FireAt(heat) * (1.0 + DayLift * day) * lick * (1.0 - 0.75 * sooty);
+    float cover = saturate(sooty * (1.0 + 0.3 * day) + lick * _Cover * (1.0 + day) * (0.55 + 0.6 * heat));
+    half3 underlit = FireAt(0.25) * 0.25 * sooty * (1.0 - smoothstep(0.4, 0.95, uv.y)) * (1.0 - day) + half3(0.11, 0.1, 0.09) * sooty * day;
     return half4((rgb + underlit) * soft, cover * soft);
 }
 

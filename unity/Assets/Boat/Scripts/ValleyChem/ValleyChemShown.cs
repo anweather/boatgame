@@ -557,7 +557,7 @@ public class ValleyChemShown : MonoBehaviour
         }
     }
 
-    public const float FrontCell = 3.2f, FrontScreenMost = 0.35f, FrontFlameWide = 2.6f, FrontFlameLow = 0.8f, FrontFlameHigh = 2.1f, FrontFlameLife = 1.8f;
+    public const float FrontPivot = 0.44f, FrontCell = 3.2f, FrontScreenMost = 0.35f, FrontFlameWide = 2.6f, FrontFlameLow = 1.5f, FrontFlameHigh = 3.2f, FrontFlameLife = 1.8f;
     public const int FrontEvery = 4;
     readonly Dictionary<Vector2Int, (Vector3 sum, int n, float wide)> fronts = new();
 
@@ -606,6 +606,7 @@ public class ValleyChemShown : MonoBehaviour
             {
                 FireOption.Masses(flames);
                 fr.maxParticleSize = FrontScreenMost;
+                fr.pivot = new Vector3(0f, FrontPivot, 0f);
             }
         }
         if (Dressed(smoke, FireLooks.Smoke)) smoke.GetComponent<ParticleSystemRenderer>().sharedMaterial.SetFloat("_Sheet", 1f);
