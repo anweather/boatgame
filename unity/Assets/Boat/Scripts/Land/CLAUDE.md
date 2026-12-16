@@ -99,6 +99,21 @@ by the scene's depth; D domain-warped noise cards (two noises at scales 2 and 4 
 hard edge and a thin band at a lower level for the sheets, a noise-bent height cut, heat by how far past the edge);
 E the flipbook carved by D's sheets. Views `tools/views/near/x40-fire-views.txt`; sheet `unity/Builds/pictures/X40/`.
 
+B dressed after Red Dead Redemption 2 and Ghost of Tsushima (X38): **the ramp is linear light** (`FireHeat.Light`, the
+seen colour to the power 2.2, `FireHeat.LightRamp`): the ramp had held screen colours used as light, so every colour
+was lifted once more on its way out and orange read yellow. The flame (`FireFlipbook`) has a floor on its heat
+(`EdgeHeat`, a red-orange edge), a steeper heat curve, cooling up the card (`_FireCools`), soot that holds back the
+flame's light and covers it (grey-brown by day, `_Soot` more on the ship), tops torn away up the card (`_Torn`), and a
+second lick layer (`_FireLayer`, `FireOption.Licks`: a few added flames, lighter, faster). Each sheet's hot, cools and
+soot come from `FireOption.Colours`; the dressed material keeps its source's draw order. The bonfire is low and wide,
+its logs and sticks charred with cracks glowing near a coal bed (`Shaders/Coals.shader`, `Village.Burns`; `_Burning`
+by the fire's flicker), fine white-hot sparks and sooty smoke from the flame tips. The torch is wider and taller,
+drawn a little toward the eye (`_TowardEye`) so the head's cut end does not cover its root. The ship's flames are
+ragged heights (`PatchesShown.Masses`), with dark smoke off the tall ones' tops. The meadow's front, under B, is
+grouped into 3.2 m cells, each sending knee-to-waist flames (`ValleyChemShown.BigFront`); it does not take
+`FireOption.Masses` (its fade hid them all). Views `tools/views/near/x38-fire-views.txt`; rounds and sheet
+`unity/Builds/pictures/X38/`.
+
 A volumetric fire (a box marched through, 32 steps of rising noise) was tried on the village's fire at 6 m at night
 (`unity/Builds/pictures/X31/volume-trial/`): smoother, but one lump with no separate licks and a flat top where its box
 ends, a box a fire to place and a march over every pixel it covers; not clearly better than the tongues, so not kept.

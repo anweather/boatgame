@@ -557,8 +557,8 @@ public class ValleyChemShown : MonoBehaviour
         }
     }
 
-    public const float FrontPivot = 0.44f, FrontCell = 3.2f, FrontScreenMost = 0.35f, FrontFlameWide = 2.6f, FrontFlameLow = 1.5f, FrontFlameHigh = 3.2f, FrontFlameLife = 1.8f;
-    public const int FrontEvery = 4;
+    public const float FrontPivot = 0.44f, FrontCell = 3.2f, FrontScreenMost = 0.35f, FrontFlameWide = 1.15f, FrontFlameLow = 1.0f, FrontFlameHigh = 1.9f, FrontFlameLife = 1.4f;
+    public const int FrontEvery = 2, FrontFlamesEach = 3;
     readonly Dictionary<Vector2Int, (Vector3 sum, int n, float wide)> fronts = new();
 
     void BigFront(ParticleSystem.EmitParams ep, Vector3 drift)
@@ -567,7 +567,9 @@ public class ValleyChemShown : MonoBehaviour
         {
             uint h = (uint)(key.x * 73856093) ^ (uint)(key.y * 19349663);
             if ((h + (uint)turn) % FrontEvery != 0) continue;
-            uint e = h ^ (uint)(turn * 2654435761u);
+            for (int k = 0; k < FrontFlamesEach; k++)
+            {
+            uint e = (h + (uint)k * 40503u) ^ (uint)(turn * 2654435761u);
             float u = (e & 1023) / 1023f, v = ((e >> 10) & 1023) / 1023f, tall = ((e >> 20) & 1023) / 1023f;
             float full = Mathf.Clamp01(f.n / 3f), scale = Mathf.Max(1f, f.wide / 1.3f);
             float wide = FrontFlameWide * Mathf.Lerp(0.6f, 1f, full) * (0.85f + 0.3f * u) * scale;
@@ -577,6 +579,7 @@ public class ValleyChemShown : MonoBehaviour
             ep.startLifetime = FrontFlameLife * (0.8f + 0.4f * v);
             ep.startColor = Color.white;
             flames.Emit(ep, 1);
+            }
         }
         fronts.Clear();
     }
@@ -604,7 +607,8 @@ public class ValleyChemShown : MonoBehaviour
             FireOption.Streams(fr);
             if (FireOption.Big)
             {
-                FireOption.Masses(flames);
+                var fmain = flames.main;
+                fmain.startSize3D = true;
                 fr.maxParticleSize = FrontScreenMost;
                 fr.pivot = new Vector3(0f, FrontPivot, 0f);
             }

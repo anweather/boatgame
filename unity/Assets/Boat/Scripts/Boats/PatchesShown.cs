@@ -648,7 +648,7 @@ public class PatchesShown : MonoBehaviour
         }
     }
 
-    public const float MassCell = 1.6f, MassSize = 2.3f, MassLife = 2.4f, MassLeast = 0.8f, MassMost = 2.3f, SmokeOffTops = 0.45f;
+    public const float MassCell = 1.6f, MassSize = 2.3f, MassLife = 2.4f, MassLeast = 0.7f, MassMost = 1.7f, SmokeOffTops = 0.45f;
     static readonly Color TopSmoke = new(0.1f, 0.09f, 0.085f, 0.85f);
     public const int MassEvery = 8;
 
