@@ -504,5 +504,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1156,
+  "theme": "life",
+  "question": "would a fish whose tail beats hard while it speeds up and rests while it coasts, and whose body bends into a tight turn, read as a living fish, where now every fish wags steadily by its speed and turns as a stiff stick?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1157,
+  "theme": "life",
+  "question": "would schools whose fish steer by their true nearest neighbours and pull into a tight ball rising to the surface when hunters strike read as a real school and a bait ball, where now each fish circles a set middle and the school scatters round a hunter?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
