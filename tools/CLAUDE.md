@@ -692,6 +692,38 @@ players, the frame rate against last night's, the errors, the commits since. A l
 - **The curator, each morning:** read the summary's last line; for each failure open the report, make a task of it
   (a guard that broke names its task; a stop's film shows what happened) and send the user the failing stops' films.
 
+## The curator's routines (T163)
+
+What the curator typed by hand, as commands with their tests, so a merge cannot skip a check (a merge was once pushed
+before a failed core test was seen).
+
+- **The merge:** `node tools/work/merge.mjs <branch> "<message>" [--more <branch> "<message>" ...] [--set <id> <status> ...]
+  [--trailer "Key: value" ...] [--dry-run]`, from the curator's clone with no uncommitted tracked file. It fetches,
+  detaches at `origin/develop` and merges each branch in order with `git merge --no-ff` (`origin/<branch>` when the remote
+  has it, else the local one), the message (`Merge <branch>: ` put before it unless it starts `Merge `) and the trailers.
+  A conflict aborts that merge. Then the gates, in this order, stopping at the first that fails: `check/test-projects.mjs
+  --write` leaves no tracked file changed; `work/lint.mjs` ends `no errors`; `node --test "tools/**/*.test.mjs"` shows
+  `# fail 0`; `dotnet test core` has no `Failed!` project, failed test or build error. Only if all pass and `origin/develop`
+  is still an ancestor of HEAD after a fresh fetch does it `git push origin HEAD:develop`, then `work/backlog.mjs set` each
+  `--set`. A failure pushes nothing, prints `FAILED at <gate>; nothing pushed` with the failing lines, and exits 1; HEAD is
+  left detached at the result to look at (`git switch develop` after). `--dry-run` runs every gate and pushes nothing.
+  The trailers come from `--trailer` (repeated) or `BOAT_MERGE_TRAILERS` (one `Key: value` a line); with neither it
+  refuses, as no identity is built in. It never force-pushes, never touches `main` and never passes `--no-verify`, so the
+  clone's hooks run on each merge commit. Its tests (`work/merge.test.mjs`) build throwaway repos with a bare origin and
+  give it stand-in gates: a failing gate, a conflict and `develop` moving during the gates each leave origin's `develop` where
+  it was.
+- **The experiments' board:** `node tools/work/experiments.mjs set <issue> --verdict "..." --result "..." --path <readme>`
+  marks one experiment `answered` with its verdict, result and write-up on `docs/research/experiments/board.json`;
+  `list [--where outside|unity|players] [--status queued|answered|...]` lists them, a line each. The board lives on the
+  research branch (`chore/T162-video-research`), so `--board <file>` names it; the default is that path from the current
+  folder (the research worktree). It writes the file back as it was kept: `JSON.stringify(rows, null, 1)`, no final newline,
+  each row's keys in their order. `work/experiments-board.mjs` draws the board as a page.
+- **Whether a builder moved:** `node tools/work/watch.mjs <clone>` prints its branch, the newest commit's age, its
+  uncommitted files (the newest one's age), the newest file in `unity/Builds/pictures` (and in its ten newest folders, no
+  deeper: it never walks `unity/Builds`) and whether `Unity.exe`, `Unity` or `Boat.exe` runs with its memory (`tasklist` on
+  Windows, `ps` elsewhere). It exits 1, `STALLED`, when nothing moved for over an hour and neither Unity nor the game
+  runs. It only reads.
+
 ## The tests
 
 `unity command test run` stalls in this project (it never returns), so
