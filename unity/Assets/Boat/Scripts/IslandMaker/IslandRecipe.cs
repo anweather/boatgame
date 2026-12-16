@@ -36,6 +36,7 @@ public sealed class IslandRecipe
     public float warmth, wetness, strangeness;
     public float grownX, grownY, grownRadius, grownPeak, grownTurn, grownStretch, grownRough, grownLand, awayX, awayY, keepFrom;
     public int grownSeed;
+    public bool beachesInBays;
 
     public static IslandRecipe Of(Biome biome, int seed, IslandScale scale = IslandScale.Unset)
     {
@@ -150,6 +151,13 @@ public sealed class IslandRecipe
         var r = (IslandRecipe)MemberwiseClone();
         r.grownX = r.grownY = r.grownRadius = r.grownPeak = r.grownTurn = r.grownStretch = r.grownRough = r.grownLand = r.awayX = r.awayY = r.keepFrom = 0f;
         r.grownSeed = 0;
+        return r;
+    }
+
+    public IslandRecipe WithBeachesInBays()
+    {
+        var r = (IslandRecipe)MemberwiseClone();
+        r.beachesInBays = true;
         return r;
     }
 
