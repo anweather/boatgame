@@ -48,6 +48,7 @@ public class Boat : MonoBehaviour, ILandBoat
     BoatSharing sharing;
     BoatLook look;
     BoatGear gear;
+    BoatHarpoon harpoon;
 
     public BoatAfloat Afloat => afloat ??= new BoatAfloat(this);
     public BoatLashing Lashing => lashing ??= new BoatLashing(this);
@@ -57,6 +58,7 @@ public class Boat : MonoBehaviour, ILandBoat
     public BoatSharing Sharing => sharing ??= new BoatSharing(this);
     public BoatLook Look => look ??= new BoatLook(this);
     public BoatGear Gear => gear ??= new BoatGear(this);
+    public BoatHarpoon Harpoon => harpoon ??= new BoatHarpoon(this);
 
     public BoatStep Step { get; private set; }
     public Sail Sail => Step?.Sail;
@@ -218,6 +220,7 @@ public class Boat : MonoBehaviour, ILandBoat
             Oars?.Keep(dt);
             return;
         }
+        Harpoon.Step(dt, sea);
         if (WheelOrders.SailsFrom(design)) Helm.WorkTheWheel(dt);
         if (Afloat.Resting)
         {
@@ -289,6 +292,7 @@ public class Boat : MonoBehaviour, ILandBoat
     {
         using var cost = Cost.Of("Boat.LateUpdate");
         if (Stowed) return;
+        Harpoon.Show();
         if (Afloat.Resting && !remote && Afloat.restShown++ > 5)
         {
             Gear.ShowPainter();

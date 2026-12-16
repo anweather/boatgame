@@ -2349,10 +2349,17 @@ and the sailing word follows once in brackets.
 : A thing a hand holds to fight with (D24): a boat hook, an oar, a harpoon, a
   club. Holding it decides what the hand does, as with any held thing (D7).
 
+**Harpoon gun**
+: The ship's mounted weapon (D24, B297): a big crossbow on a swivel at her bow, taken by a hand as the wheel is
+  and turned by where its holder looks. The other hand closed fires its harpoon (5 kg at 40 m/s, falling as a
+  thrown thing does) on a 60 m line; struck into something, the line is a stiff damped spring between the bow and
+  the harpoon, pulling both, so a big thing tows the ship and she heels toward it. The other hand closed again
+  cuts the line; held while empty, the gun is wound and loaded again in about 10 s.
+
 **Throw**
-: A thing in one hand thrown along the look (G10, `Games/Throwing`, shared with the harpoon of D24): the other,
-  empty hand closed winds it up while the aim ring fills over a second, and opening the holding hand throws it as
-  hard as the ring filled, at most 14 m/s for a 1.5 kg thing. The same wind-up and look give the same throw; letting
+: A thing in one hand thrown along the look (G10, `World/Throwing`, shared with the harpoon of D24 and the
+  harpoon gun's flight): the other, empty hand closed winds it up while the aim ring fills over a second, and
+  opening the holding hand throws it as hard as the ring filled, at most 14 m/s for a 1.5 kg thing. The same wind-up and look give the same throw; letting
   go with no wind-up is the plain drop.
 
 **Wash lines** and **berm**

@@ -394,6 +394,7 @@ public sealed class BoatGear
             hatchCover = BoatLook.Part(look, "Hatch cover", Kit(KitLook.Tarred, trim), hatchShut, new Vector3(across, 0.08f, ShipPlan.HatchFore - ShipPlan.HatchAft + 0.1f));
             AddHandle(look, Grip.Hatch, 0, new Vector3(ShipPlan.HatchHalf + 0.15f + across * 0.5f, ShipPlan.MainDeck + 0.5f, middle));
             ShowBatten(Battened);
+            boat.Harpoon.Build(look, Kit(KitLook.Tarred, trim), rope);
         }
 
         painterCleat = anchor.cleat + new Vector3(-Mathf.Min(0.4f, beamHalf * 0.5f), -0.15f, -0.05f);

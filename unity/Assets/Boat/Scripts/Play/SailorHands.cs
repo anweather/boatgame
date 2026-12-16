@@ -72,6 +72,11 @@ public partial class Sailor
                     Anchoring = move.y;
                     anchored = true;
                     break;
+                case Grip.HarpoonGun:
+                    boat.Harpoon.Aim(view.transform.forward);
+                    boat.Harpoon.Wind(GameClock.Step);
+                    anchored = true;
+                    break;
             }
         }
         float turn = portOar && starboardOar ? move.x : 0f;
@@ -341,6 +346,7 @@ public partial class Sailor
         if (h.grip == Grip.Painter && boat != null && boat.Afloat.TiedTo != null) boat.Afloat.MakeFast(null, 0f);
         if (h.grip == Grip.Peg && h.Boat != null) h.Boat.Sharing.AskPeg();
         if (h.grip == Grip.Hatch && h.Boat != null) h.Boat.Sharing.AskBatten();
+        if (h.grip == Grip.HarpoonGun) triggerHeld = true;
     }
 
     void LetGo(int i)
