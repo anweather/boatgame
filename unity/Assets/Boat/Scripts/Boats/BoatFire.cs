@@ -83,11 +83,11 @@ public sealed class BoatFire
         return (holes, leaks, under * Bilge.HoledBy(HoleIsABlowOf));
     }
 
-    public static float Give(Bilge bilge, float given, float litres)
+    public static void Give(Bilge bilge, float litres)
     {
-        if (bilge == null || bilge.Hold <= 0f) return given;
-        bilge.holed = Mathf.Max(0f, bilge.holed - given + litres);
-        return litres;
+        if (bilge == null || bilge.Hold <= 0f) return;
+        bilge.holed = Mathf.Max(0f, bilge.holed - bilge.burnt + litres);
+        bilge.burnt = litres;
     }
 
     public static float UnderShare(Vector3 at, float size, System.Func<Vector3, float> seaAt) => Mathf.Clamp01((seaAt(at) - (at.y - size * 0.5f)) / size);

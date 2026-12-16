@@ -13,7 +13,6 @@ public sealed class FireHarm
     readonly float[] smokedAt;
     readonly bool[] down;
     readonly double[] fellAt;
-    float given;
 
     public double FirstSmoke { get; private set; } = -1.0;
     public int Holes { get; private set; }
@@ -69,7 +68,7 @@ public sealed class FireHarm
         Holes = holes;
         Leaks = leaks;
         HoleLitres = litres;
-        given = BoatFire.Give(bilge, given, litres);
+        BoatFire.Give(bilge, litres);
         Rig();
     }
 
