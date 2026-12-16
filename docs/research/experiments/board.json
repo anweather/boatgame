@@ -460,5 +460,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1151,
+  "theme": "hydrology",
+  "question": "would our streams read as real if their beds fell in steps (flat runs where the water slows and widens, short drops where it speeds up and runs white), where now each bed is smoothed to an even grade and its water runs at one speed and width?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1152,
+  "theme": "hydrology",
+  "question": "would the forest island's stream read as moving water if it parted round the stones in its bed (white against each upstream face, a slack eddy behind), where now its streaks run straight past them?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
