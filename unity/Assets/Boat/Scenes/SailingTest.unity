@@ -3986,6 +3986,7 @@ MonoBehaviour:
   earth: {fileID: 2100000, guid: f266381a45edffa42b48ab3b94b612d7, type: 2}
   flame: {fileID: 4800000, guid: 74917223aab61dc4395548bdeef426b7, type: 3}
   smoke: {fileID: 4800000, guid: b3fcaadc2490287428bc433a19daa517, type: 3}
+  coals: {fileID: 4800000, guid: 642a61d1f95d31c42bd63920042b1ae3, type: 3}
   seed: 1
   deck: 1
   dockWidth: 2.4

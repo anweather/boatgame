@@ -77,10 +77,25 @@ half4 FireOut(Varyings i, float heat, float lick, float soot, float day)
 
 half4 FireFlipbook(Varyings i)
 {
-    float2 hs = Baked(FlippedUv(i), i.uv.z);
-    float heat = saturate(hs.x * 0.95);
+    float2 uv = FlippedUv(i);
+    float2 hs = Baked(uv, i.uv.z);
+    float day = FireDay();
     float eaten = smoothstep(0.5, 1.0, i.uv.w) * 0.55;
-    return FireOut(i, heat, smoothstep(0.02 + eaten, 0.2 + eaten, hs.x), hs.y * (1.0 - heat), FireDay());
+    float soft = i.color.a * SoftOnTheGround(i);
+    float cools = lerp(1.0, _FireCools, smoothstep(0.12, 0.85, uv.y));
+    [branch] if (_FireLayer > 0.5)
+    {
+        float licks = smoothstep(0.3 + eaten, 0.5 + eaten, hs.x);
+        float hot = saturate(hs.x * 1.15 * _FireHot * cools);
+        return half4(FireAt(hot) * licks * soft * (1.0 + DayLift * day) * 0.8, 0.0);
+    }
+    float heat = saturate(hs.x * 0.95 * _FireHot * cools);
+    float lick = smoothstep(0.07 + eaten, 0.22 + eaten, hs.x);
+    float sooty = hs.y * (1.0 - heat) * (0.55 + _Soot * 2.5 * smoothstep(0.25, 0.85, uv.y));
+    half3 rgb = FireAt(heat) * (1.0 + DayLift * day) * lick;
+    float cover = saturate(sooty + lick * _Cover * (1.0 + day) * (0.55 + 0.6 * heat));
+    half3 underlit = FireAt(0.25) * 0.25 * saturate(sooty) * (1.0 - smoothstep(0.4, 0.95, uv.y)) * (1.0 - day);
+    return half4((rgb + underlit) * soft, cover * soft);
 }
 
 half4 FireHybrid(Varyings i)

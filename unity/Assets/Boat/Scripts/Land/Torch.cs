@@ -214,7 +214,12 @@ public class Torch : MonoBehaviour
         var flick = flames.main;
         float sized = Mathf.Lerp(0.25f, 1f, Flame) * (0.55f + 0.6f * bright / Mathf.Max(Flame, 0.01f));
         if (FireOption.Big) sized *= FireOption.TorchSize;
-        flick.startSize = new ParticleSystem.MinMaxCurve(0.15f * sized, 0.25f * sized);
+        if (FireOption.Big)
+        {
+            flick.startSizeX = new ParticleSystem.MinMaxCurve(0.15f * sized * FireOption.TorchWide, 0.25f * sized * FireOption.TorchWide);
+            flick.startSizeY = new ParticleSystem.MinMaxCurve(0.2f * sized * FireOption.TorchHigh, 0.3f * sized * FireOption.TorchHigh);
+        }
+        else flick.startSize = new ParticleSystem.MinMaxCurve(0.15f * sized, 0.25f * sized);
         var wind = theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(Head) * Lean, LeanMost) : Vector3.zero;
         if (FireOption.Big) Carry(flames, wind * FireOption.TorchLean, 0f);
         else Carry(flames, wind, Rise * Mathf.Lerp(0.5f, 1f, Flame));

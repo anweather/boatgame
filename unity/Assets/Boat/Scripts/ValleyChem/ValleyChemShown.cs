@@ -557,6 +557,30 @@ public class ValleyChemShown : MonoBehaviour
         }
     }
 
+    public const float FrontCell = 3.2f, FrontScreenMost = 0.35f, FrontFlameWide = 2.6f, FrontFlameLow = 0.8f, FrontFlameHigh = 2.1f, FrontFlameLife = 1.8f;
+    public const int FrontEvery = 4;
+    readonly Dictionary<Vector2Int, (Vector3 sum, int n, float wide)> fronts = new();
+
+    void BigFront(ParticleSystem.EmitParams ep, Vector3 drift)
+    {
+        foreach (var (key, f) in fronts)
+        {
+            uint h = (uint)(key.x * 73856093) ^ (uint)(key.y * 19349663);
+            if ((h + (uint)turn) % FrontEvery != 0) continue;
+            uint e = h ^ (uint)(turn * 2654435761u);
+            float u = (e & 1023) / 1023f, v = ((e >> 10) & 1023) / 1023f, tall = ((e >> 20) & 1023) / 1023f;
+            float full = Mathf.Clamp01(f.n / 3f), scale = Mathf.Max(1f, f.wide / 1.3f);
+            float wide = FrontFlameWide * Mathf.Lerp(0.6f, 1f, full) * (0.85f + 0.3f * u) * scale;
+            ep.position = f.sum / f.n + new Vector3((u - 0.5f) * FrontCell * 0.5f, 0.05f, (v - 0.5f) * FrontCell * 0.5f);
+            ep.velocity = Vector3.up * 0.2f + drift * 0.3f;
+            ep.startSize3D = new Vector3(wide, wide * Mathf.Lerp(FrontFlameLow, FrontFlameHigh, tall * tall) * Mathf.Lerp(0.6f, 1f, full), 1f);
+            ep.startLifetime = FrontFlameLife * (0.8f + 0.4f * v);
+            ep.startColor = Color.white;
+            flames.Emit(ep, 1);
+        }
+        fronts.Clear();
+    }
+
     static Vector3 Drift
     {
         get
@@ -578,6 +602,11 @@ public class ValleyChemShown : MonoBehaviour
             fm.renderQueue = FlamesQueue;
             fr.sharedMaterial = FireOption.For(fm, "meadow");
             FireOption.Streams(fr);
+            if (FireOption.Big)
+            {
+                FireOption.Masses(flames);
+                fr.maxParticleSize = FrontScreenMost;
+            }
         }
         if (Dressed(smoke, FireLooks.Smoke)) smoke.GetComponent<ParticleSystemRenderer>().sharedMaterial.SetFloat("_Sheet", 1f);
         if (Dressed(columns, FireLooks.Smoke)) columns.GetComponent<ParticleSystemRenderer>().sharedMaterial.SetFloat("_Column", 1f);
@@ -598,6 +627,13 @@ public class ValleyChemShown : MonoBehaviour
             var foot = Drawn(x, y);
             feet.Add(foot);
             float wide = across * FarWider(foot, eye3);
+            if (FireOption.Big)
+            {
+                var key = new Vector2Int(Mathf.FloorToInt(foot.x / FrontCell), Mathf.FloorToInt(foot.z / FrontCell));
+                fronts.TryGetValue(key, out var f);
+                fronts[key] = (f.sum + foot, f.n + 1, Mathf.Max(f.wide, wide));
+                continue;
+            }
             for (int j = 0; j < WallFlames; j++)
             {
                 float a = Frac(u + j * 0.618f), b = Frac(v + j * 0.382f);
@@ -616,6 +652,7 @@ public class ValleyChemShown : MonoBehaviour
             ep.startColor = Color.white;
             flames.Emit(ep, 1);
         }
+        if (FireOption.Big) BigFront(ep, drift);
         FrontLights(Look.BurningCount);
         RaiseColumns(drift);
         Look.PickSmoking(eye, FlamesWithin, SmokesAtOnce, turn, picked);

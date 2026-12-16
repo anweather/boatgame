@@ -22,7 +22,7 @@ public static class FireOption
         return k < 0 ? Default : (Kind)k;
     }
 
-    static readonly int ModeId = Shader.PropertyToID("_FireMode"), SheetId = Shader.PropertyToID("_FireSheet"), MotionId = Shader.PropertyToID("_FireMotion"), FpsId = Shader.PropertyToID("_FireFps"), CoverId = Shader.PropertyToID("_Cover");
+    static readonly int ModeId = Shader.PropertyToID("_FireMode"), SheetId = Shader.PropertyToID("_FireSheet"), MotionId = Shader.PropertyToID("_FireMotion"), FpsId = Shader.PropertyToID("_FireFps"), CoverId = Shader.PropertyToID("_Cover"), LayerId = Shader.PropertyToID("_FireLayer"), HotId = Shader.PropertyToID("_FireHot"), CoolsId = Shader.PropertyToID("_FireCools"), SootId = Shader.PropertyToID("_Soot");
 
     static readonly Dictionary<(Material, string), Material> dressed = new();
 
@@ -32,7 +32,7 @@ public static class FireOption
         dressed.Clear();
     }
 
-    public const float PlaysFaster = 1.6f, BigCover = 0.7f;
+    public const float PlaysFaster = 1.6f, BigCover = 0.9f, LicksFaster = 1.35f;
 
     public const Kind Default = Kind.Flipbook;
 
@@ -46,10 +46,20 @@ public static class FireOption
         fade.color = g;
         var shrink = ps.sizeOverLifetime;
         shrink.enabled = false;
+        var main = ps.main;
+        main.startSize3D = true;
         var r = ps.GetComponent<ParticleSystemRenderer>();
-        r.pivot = new Vector3(0f, 0.45f, 0f);
+        r.pivot = new Vector3(0f, 0.4f, 0f);
         r.sortMode = ParticleSystemSortMode.OldestInFront;
     }
+
+    public static (float hot, float cools, float soot) Colours(string sheet) => sheet switch
+    {
+        "ship" => (0.72f, 0.5f, 1f),
+        "meadow" => (0.75f, 0.55f, 0.6f),
+        "torch" => (0.85f, 0.65f, 0.1f),
+        _ => (0.78f, 0.6f, 0.3f),
+    };
 
     public static float LoopSeconds(string sheet) => sheet switch { "torch" => 2f, "meadow" => 3f, _ => 4f };
 
@@ -63,9 +73,73 @@ public static class FireOption
         m.SetFloat(FpsId, 64f / LoopSeconds(sheet) * PlaysFaster);
         m.SetFloat(ModeId, (float)Now);
         m.SetFloat(CoverId, BigCover);
+        var (hot, cools, soot) = Colours(sheet);
+        m.SetFloat(HotId, hot);
+        m.SetFloat(CoolsId, cools);
+        m.SetFloat(SootId, soot);
         dressed[(shared, sheet)] = m;
         return m;
     }
+
+    public static Material LicksFor(Material shared, string sheet)
+    {
+        var body = For(shared, sheet);
+        if (body == shared || body == null) return body;
+        string key = sheet + " licks";
+        if (dressed.TryGetValue((shared, key), out var m) && m != null) return m;
+        m = new Material(body) { name = shared.name + " " + key };
+        m.SetFloat(LayerId, 1f);
+        m.SetFloat(FpsId, 64f / LoopSeconds(sheet) * PlaysFaster * LicksFaster);
+        m.renderQueue = body.renderQueue + 1;
+        dressed[(shared, key)] = m;
+        return m;
+    }
+
+    public static ParticleSystem Licks(Transform parent, Vector3 at, Material shared, string sheet, float size, uint seed)
+    {
+        var go = new GameObject("Fire licks");
+        go.transform.SetParent(parent, false);
+        go.transform.position = at;
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        ps.useAutoRandomSeed = false;
+        ps.randomSeed = seed;
+        var main = ps.main;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.9f, 1.5f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0f, 0.15f * size);
+        main.startSize3D = true;
+        main.startSizeX = new ParticleSystem.MinMaxCurve(0.75f * size, 1.1f * size);
+        main.startSizeY = new ParticleSystem.MinMaxCurve(1.5f * size, 2.3f * size);
+        main.startSizeZ = 1f;
+        main.maxParticles = 16;
+        main.startColor = Color.white;
+        main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.prewarm = true;
+        main.loop = true;
+        var emission = ps.emission;
+        emission.rateOverTime = LicksAtOnce / 1.2f;
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Cone;
+        shape.angle = 4f;
+        shape.radius = 0.3f * size;
+        shape.rotation = new Vector3(-90f, 0f, 0f);
+        var fade = ps.colorOverLifetime;
+        fade.enabled = true;
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f), new GradientAlphaKey(1f, 0.6f), new GradientAlphaKey(0f, 1f) });
+        fade.color = g;
+        var r = ps.GetComponent<ParticleSystemRenderer>();
+        r.pivot = new Vector3(0f, 0.38f, 0f);
+        r.sortMode = ParticleSystemSortMode.OldestInFront;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        Streams(r);
+        r.sharedMaterial = LicksFor(shared, sheet);
+        return ps;
+    }
+
+    public const float LicksAtOnce = 5f;
 
     public static void Streams(ParticleSystemRenderer r)
     {
@@ -82,9 +156,9 @@ public static class FireOption
         main.startLifetime = new ParticleSystem.MinMaxCurve(2.4f, 3.6f);
         main.startSpeed = new ParticleSystem.MinMaxCurve(0f, 0.08f * size);
         main.startSize3D = true;
-        var (wide, high) = Now switch { Kind.Volume => (1.6f, 2.1f), Kind.Cards => (1.0f, 1.8f), Kind.Flipbook => (1.75f, 1.9f), _ => (1.4f, 1.4f) };
-        main.startSizeX = new ParticleSystem.MinMaxCurve(wide * size, wide * 1.3f * size);
-        main.startSizeY = new ParticleSystem.MinMaxCurve(high * size, high * 1.3f * size);
+        var (wide, high) = Now switch { Kind.Volume => (1.6f, 2.1f), Kind.Cards => (1.0f, 1.8f), Kind.Flipbook => (2.2f, 1.9f), _ => (1.4f, 1.4f) };
+        main.startSizeX = new ParticleSystem.MinMaxCurve(wide * size, wide * 1.2f * size);
+        main.startSizeY = new ParticleSystem.MinMaxCurve(high * size, high * 1.45f * size);
         main.startSizeZ = 1f;
         main.maxParticles = 24;
         main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.86f, 0.55f), new Color(1f, 0.6f, 0.24f));
@@ -107,11 +181,13 @@ public static class FireOption
         var shrink = ps.sizeOverLifetime;
         shrink.enabled = false;
         var r = ps.GetComponent<ParticleSystemRenderer>();
-        r.pivot = new Vector3(0f, 0.5f, 0f);
+        r.pivot = new Vector3(0f, BonfirePivot, 0f);
         r.renderMode = ParticleSystemRenderMode.Billboard;
         r.sortMode = ParticleSystemSortMode.OldestInFront;
         Streams(r);
     }
+
+    public const float BonfirePivot = 0.36f, BonfireLow = 0.25f;
 
     public const float TorchRate = 2.5f, TorchSize = 2.2f, TorchLean = 0.15f;
 
@@ -120,6 +196,7 @@ public static class FireOption
         var main = ps.main;
         main.startLifetime = new ParticleSystem.MinMaxCurve(1.1f, 1.6f);
         main.maxParticles = 8;
+        main.startSize3D = true;
         main.simulationSpace = ParticleSystemSimulationSpace.Local;
         var fade = ps.colorOverLifetime;
         var g = new Gradient();
@@ -130,7 +207,9 @@ public static class FireOption
         shrink.enabled = false;
         var r = ps.GetComponent<ParticleSystemRenderer>();
         r.renderMode = ParticleSystemRenderMode.Billboard;
-        r.pivot = new Vector3(0f, 0.4f, 0f);
+        r.pivot = new Vector3(0f, 0.36f, 0f);
         Streams(r);
     }
+
+    public const float TorchWide = 1.15f, TorchHigh = 1.9f;
 }

@@ -647,7 +647,8 @@ public class PatchesShown : MonoBehaviour
         }
     }
 
-    public const float MassCell = 1.6f, MassSize = 2.3f, MassLife = 2.4f;
+    public const float MassCell = 1.6f, MassSize = 2.3f, MassLife = 2.4f, MassLeast = 0.8f, MassMost = 2.3f, SmokeOffTops = 0.45f;
+    static readonly Color TopSmoke = new(0.1f, 0.09f, 0.085f, 0.85f);
     public const int MassEvery = 8;
 
     readonly Dictionary<Vector3Int, (Vector3 sum, int n)> masses = new();
@@ -670,10 +671,28 @@ public class PatchesShown : MonoBehaviour
             lit.Add(w);
             ep.position = w + Vector3.up * 0.05f;
             ep.velocity = Vector3.up * (0.25f + 0.2f * u) * climbs + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * SheetLean * 0.5f, 1f) : Vector3.zero);
-            ep.startSize = MassSize * Mathf.Lerp(0.55f, 1f, full) * (0.85f + 0.3f * v) * Mathf.Sqrt(grown);
+            uint e = h ^ (uint)(burnStride * 2654435761u);
+            float tall = ((e >> 8) & 1023) / 1023f, lean = ((e >> 18) & 1023) / 1023f;
+            float wide = MassSize * Mathf.Lerp(0.55f, 1f, full) * (0.85f + 0.3f * v) * Mathf.Sqrt(grown);
+            float high = wide * Mathf.Lerp(MassLeast, MassMost, tall * tall) * Mathf.Lerp(0.7f, 1f, full);
+            ep.position = w + Vector3.up * 0.05f + new Vector3(lean - 0.5f, 0f, u - 0.5f) * MassCell * 0.6f;
+            ep.startSize3D = new Vector3(wide * (0.8f + 0.3f * lean), high, 1f);
             ep.startLifetime = MassLife * (0.85f + 0.3f * u);
             ep.startColor = Color.white;
             flames.Emit(ep, 1);
+            if (tall > SmokeOffTops)
+            {
+                var top = ep.position + Vector3.up * high * 0.75f;
+                var smokeAt = new ParticleSystem.EmitParams
+                {
+                    position = top,
+                    velocity = Vector3.up * (1.6f + tall) + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(top) * 0.25f, 2f) : Vector3.zero),
+                    startSize = wide * 0.7f,
+                    startLifetime = 5f * climbs,
+                    startColor = TopSmoke,
+                };
+                smoke.Emit(smokeAt, 1);
+            }
         }
         masses.Clear();
     }
