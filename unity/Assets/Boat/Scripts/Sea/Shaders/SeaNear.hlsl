@@ -4,6 +4,7 @@
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareNormalsTexture.hlsl"
 
 static const float NearWaterReach = 3000.0, NearWaterFade = 1000.0;
 
@@ -189,6 +190,18 @@ half3 WetEdge(float2 screen, half3 drawn, float wetShown, float nearWater)
 {
     if (nearWater <= 0.0 || wetShown >= 1.0) return drawn;
     return lerp(SampleSceneColor(screen), drawn, wetShown);
+}
+
+float _StillFoam;
+static const float StillFoamBand = 0.12, StillFoamUpright = 0.5;
+
+float StillFoamAt(float2 screen, float along, float nearWater, float lace, float holes, float gain)
+{
+    if (_StillFoam <= 0.0 || nearWater <= 0.0 || along > StillFoamBand * 4.0) return 0.0;
+    float3 standing = SampleSceneNormals(screen);
+    float upright = step(0.5, length(standing)) * (1.0 - smoothstep(StillFoamUpright * 0.7, StillFoamUpright * 1.2, abs(standing.y)));
+    float ring = exp(-along / StillFoamBand) * (0.35 + 1.3 * lace);
+    return saturate((ring * upright * 1.2 - holes * 0.95) * gain) * 0.85 * nearWater * _StillFoam;
 }
 
 #endif
