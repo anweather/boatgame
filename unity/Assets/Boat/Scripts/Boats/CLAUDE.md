@@ -89,6 +89,21 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   seated, its sail down, at each heading to the swell for 40 s, the wind's waves stilled and at level 2.5;
   `node tools/check/sailing.mjs roll` prints the core's lines for the same (and the bare dugout's). With the outrigger the
   two agree within a degree typical (rms) and a few at worst. Since breaking crests come aboard (B286, in play B309) she ships water at level 2.5 with nobody bailing, and carried from heading to heading it put her over at one heading (the core abeam, play on the bow): the core empties her at each heading (`QuickRun.Feels`, `emptied`; B316) and says the water she took (`SaidWet`), and so does `canoe-roll.mjs` (its lines end with the water in her before she was emptied, the most while held, and when she went over). On 2026-11-25, two runs in play beside the core: stilled within 0.15 degree rms at every heading; at 2.5 the second run 0.8 to 1.3 apart at each (play 6.67, 5.80, 3.73, 5.68, 5.49 ahead to astern; the core 5.40, 4.91, 4.75, 4.92, 6.38), the first the same but on the quarter, where play filled (0.80 m3) and went over. `canoe-roll.mjs --astern 6`: held stern to the sea from a fresh start at 2.5, over within 40 s in 1 of 6 (the core 3 of 6). Since B323 less pours in at that wind: `node tools/check/sailing.mjs crests` (`QuickRun.HeldInACrossing`) holds the dugout and the village canoe at each heading for 3 minutes from six fresh starts, at 2.5 with nobody bailing and at 3 with one bailing. In play on 2026-11-25 after B323 (`canoe-roll.mjs`): at 2.5 the village canoe rolled 4.4 to 6.2 degrees rms over 40 s at the five headings (the stilled sea 3.3 to 3.6), the most water while held 0.064 m3; held stern to the sea, over in 0 of 6 (1 of 6 before); held 3 minutes at each heading with nobody bailing (`--seconds 180`), never over, 0.084 m3 at most (a tenth of her 0.8 m3 hold).
+- **The ship's harpoon gun (B297):** `HarpoonGun` (BoatPlan, plain, in the core) flies a 5 kg harpoon at 40 m/s from
+  the muzzle by `Throwing`'s fixed step (gravity only, so it lands where `Throwing.Lands` says; held by its 60 m line
+  past that), holds in what a step's segment strikes (a body: `Held`; fast ground: a still point), and pulls with its
+  line as the anchor's does, a damped spring past 60 m scaled by the two bodies' shared mass (`SharedMass`), at the bow
+  on the ship and the struck point on the other; `Cut` ends the pull, `Wind` loads it again in 10 s. `BoatHarpoon`
+  (Boats, `boat.Harpoon`, ship only: `BoatGear.BuildHandles` under `Design.wheel`) is the swivel on her fore deck
+  (`Swivel`), turned by its holder's look within 110 degrees each side, 25 down and 40 up; `Step` runs after her
+  step in `Boat.FixedUpdate` on the host with `boat.forces`, its strikes a ray along each flight step that skips her
+  own craft and anyone's body, rousing a resting boat struck; `Show` in `LateUpdate` draws the gun, the harpoon and
+  the line. The hands: `Grip.HarpoonGun` held aims it and winds it while empty; the other hand closing (opened first
+  after the take, `triggerHeld`) fires it, or cuts a line out. A joiner's aim, trigger and winding go to the host
+  (`ISharedBoat.AskHarpoon`, `HarpoonAsk`); NetBoat shares the harpoon's place and state and the aim. Play:
+  `node tools/measure/boats/harpoon.mjs [--film <folder>]`; two players (the joiner fires it, the host flies it, both
+  copies wound back to loaded by the joiner's hold): `node tools/make/net.mjs <folder> 110 local harpoon`
+  (`Net/Runs/NetHarpoonTest`); core: `HarpoonGunTests`.
 - `Anchor`: a stone on a 36 m line at the bow, worked by a hand on the line.
   It lies on the bed where the line reaches it, holds best with three depths
   of line out (a third of its grip on a line straight down), and drags past what it holds, along the bed toward the

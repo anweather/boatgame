@@ -13,6 +13,7 @@
     <Compile Include="$(Game)World/World.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Breakers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Seeded.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/Throwing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/StandIns.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/KeptGround.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/KeptDoors.cs" Link="Game/%(Filename)%(Extension)" />
@@ -176,6 +177,7 @@
     <Compile Include="$(Game)BoatPlan/SailCloth.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/MastLightning.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/LineChafe.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)BoatPlan/HarpoonGun.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/HeldPole.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Oars.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/Fin.cs" Link="Game/%(Filename)%(Extension)" />
