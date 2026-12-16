@@ -103,5 +103,71 @@ not visible in the game, so neither the top row as one value nor a larger table 
 That is 0.2 to 0.3 ms a frame. Filling the table costs about the same at any screen size, and the march's cost grows
 with the screen, so the gain is larger on a bigger screen and smaller on a smaller one.
 
-**Not done here:** turning it on by default (that would move the golden views by a level and re-take none of them),
+**Not done here:** turning it on by default (done since, X47, below),
 and filling only when the sun, the moon or the eye has moved past a small step, which would save the fill too.
+
+## The default (X47, the PC builder, 2026-12-16)
+
+The table is the default; `-sky-march` (`SkyTable.MarchFlag`) marches the air for every pixel as before, for comparison.
+
+**The look**, at the lights and heights the issue named (`tools/views/far/x47-sky-table-views.txt`: dawn, dusk, two
+storms, night, and 500 m and 3,000 m at noon, sunset, dawn and night, clouds held off but in the storms), the sky above
+the horizon in the table's take against the march's, with a second march take as the noise between two runs: the 95th
+percentile 0 to 2 of 255 (the march against itself 0 to 1), the 99th 0 to 4 (0 to 6). The largest single pixels are
+stars and the storm's clouds, which differ between two marches as much. Every row of sky differs by under 0.3 of a
+level on average, from 3,000 m too, where the sky below the level line down to the horizon's dip reads the level
+row: no banding. **The sun:** a sunset run 1,200 times as fast for a second (`x47-sky-run-views.txt`), night to day,
+the table's frames against the march's frame by frame: the sky away from the clouds is the same in every frame, so
+the table, filled in the same `Sky.Update` that moves the sun, does not lag it. **The horizon set** (118 views, table
+against march): 205 of 208 pictures within their limits; the three that moved are a near crest's foam at dawn and the
+light's shafts under the sea, which differ between any two takes. The horizon rules read the same both ways.
+**The golden views:** none moved against develop's own take, so none is re-taken.
+
+**The cost**, `tools/measure/bench.mjs` at 2560 by 1440, three rounds each way, the median of each, fps:
+
+| view | march | table | gain |
+|---|---|---|---|
+| aboard-fair | 226 | 224 | -0.8% |
+| fair-sea | 268 | 290 | +8.2% |
+| deck | 291 | 315 | +8.0% |
+| storm-far | 248 | 263 | +6.2% |
+| storm-near | 321 | 357 | +11.4% |
+| swell-sea | 236 | 249 | +5.9% |
+| sunset | 203 | 213 | +4.8% |
+| island | 229 | 243 | +6.1% |
+| island-ashore | 215 | 220 | +2.3% |
+| hurricane | 217 | 223 | +2.9% |
+| looking-down | 324 | 326 | +0.6% |
+| sea-from-250 | 287 | 303 | +5.6% |
+| sea-from-500 | 372 | 382 | +2.7% |
+| wreck-beach | 205 | 217 | +5.5% |
+| village-night | 211 | 212 | +0.3% |
+| dock-night | 202 | 205 | +1.5% |
+| reef-under | 332 | 332 | -0.2% |
+| the-storm | 287 | 308 | +7.3% |
+| surf | 244 | 256 | +4.6% |
+| flax | 275 | 279 | +1.4% |
+| glass | 283 | 307 | +8.3% |
+| glass-night | 279 | 304 | +9.0% |
+| torch-night | 209 | 209 | +0.0% |
+| fog-sea | 280 | 302 | +7.8% |
+| fog-island | 228 | 242 | +5.7% |
+| fog-night | 229 | 228 | -0.6% |
+| forest-under | 194 | 194 | -0.1% |
+| cliff-storm | 212 | 218 | +3.0% |
+| forest-sea | 246 | 260 | +5.9% |
+| falls-pool | 173 | 173 | -0.1% |
+| falls-sea | 238 | 251 | +5.3% |
+| shrine | 215 | 215 | +0.0% |
+| ridge-flank | 146 | 146 | +0.4% |
+| ridge-top | 148 | 152 | +2.8% |
+| castles | 206 | 216 | +5.2% |
+| seam-sea | 313 | 339 | +8.4% |
+| seam-off | 317 | 345 | +8.9% |
+| village-weather | 188 | 196 | +4.1% |
+| under-way | 284 | 304 | +7.0% |
+
+median gain +4.8%, range -0.8% to +11.4%
+
+The gain is where the sky fills the picture (the open sea, the storm, the fog, glass water); under the trees, ashore
+at night and under the sea it is none, as the sky there is small or hidden.
