@@ -335,6 +335,7 @@ public class PauseMenu : MonoBehaviour
 
         string shown = "";
         for (int i = 0; i < CodeLength; i++) shown += (i < joinCode.Length ? joinCode[i] : '_') + (i < CodeLength - 1 ? " " : "");
+        GUI.Label(new Rect(0, middle.y - ring - 176f, Screen.width, 44f), MenuWords.CodeTitle, title);
         GUI.Label(new Rect(0, middle.y - ring - 120f, Screen.width, 56f), shown, slots);
         for (int i = 0; i < CodeLetters.Length; i++)
         {
@@ -343,8 +344,9 @@ public class PauseMenu : MonoBehaviour
             GUI.Label(new Rect(at.x - 30f, at.y - 30f, 60f, 60f), CodeLetters[i].ToString(), i == aimed ? letterOn : letter);
         }
         bool whole = joinCode.Length == CodeLength;
-        string will = aimed >= 0 && !whole ? CodeLetters[aimed].ToString() : whole ? "Join" : "";
-        GUI.Label(new Rect(middle.x - 120f, middle.y - 40f, 240f, 80f), will, aimed < 0 && whole ? letterOn : slots);
+        string will = MenuWords.CodeMiddle(joinCode, CodeLength, aimed >= 0 ? CodeLetters[aimed] : (char?)null);
+        GUI.Label(new Rect(middle.x - 120f, middle.y - 40f, 240f, 80f), will, aimed < 0 && whole ? letterOn : whole || aimed >= 0 ? slots : note);
+        GUI.Label(new Rect(Screen.width * 0.5f - 320f, middle.y + ring + 40f, 640f, 48f), MenuWords.CodeHint(byPad), note);
     }
 
     public void Show(bool open)
@@ -484,13 +486,13 @@ public class PauseMenu : MonoBehaviour
             {
                 items.Add(("Host", net.HostOnline));
                 items.Add(("Host on this network", net.Host));
-                items.Add(("Join", () => { page = Page.Code; aimed = -1; }));
+                items.Add((MenuWords.JoinWithCode, () => { page = Page.Code; aimed = -1; }));
             }
             if (net != null && !together && joinCode.Trim().Length > 0)
-                items.Add(("Join " + joinCode.Trim(), () =>
+                items.Add((MenuWords.JoinTyped(joinCode), () =>
                 {
                     string to = joinCode.Trim();
-                    if (to.Contains(".") || to == "localhost") net.Join(to);
+                    if (MenuWords.IsAddress(to)) net.Join(to);
                     else { joinCode = to.ToUpperInvariant(); net.JoinOnline(joinCode); }
                 }));
             items.Add(("Back", () => { page = Page.Main; chosen = 0; }));
@@ -509,7 +511,7 @@ public class PauseMenu : MonoBehaviour
         if (page == Page.Together && net != null && !together)
         {
             GUILayout.Space(12f);
-            GUILayout.Label("Address", note);
+            GUILayout.Label(MenuWords.TypedBox, note);
             GUI.SetNextControlName("code");
             joinCode = GUILayout.TextField(joinCode, 40, field);
         }
