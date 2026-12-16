@@ -478,10 +478,10 @@
   "question": "would the forest island's stream read as moving water if it parted round the stones in its bed (white against each upstream face, a slack eddy behind), where now its streaks run straight past them?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Don't (as the stream is)",
+  "result": "The water parts round a stone and costs nothing, but the forest stream's stones stand in white rapids or lie buried in the beach sand, so it shows in only one calm stretch.",
+  "path": "docs/research/experiments/1152-stream-parts/README.md"
  },
  {
   "issue": 1153,
