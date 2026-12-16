@@ -222,12 +222,16 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   read back as that very object and checked by its own fields; what it cannot keep it refuses and the island is made. A
   file carries its fingerprint and a hash of its body; one that differs, will not read or is spoilt is made again
   (`IslandsKept.Refused`, `LastRefusal`); a new fingerprint's folder lets the others' go. The game's fingerprint is its
-  assemblies' (`OfAssemblies`: `Boat.IslandMaker`, `Boat.World` and Unity's core module, each compiled deterministically,
+  assemblies' (`OfAssemblies`: `Boat.IslandMaker`, every `Boat.*` assembly it references followed through theirs
+  (`IslandsKept.Reached`, B468: the building kit, the path kit, the material library and the city kinds' words too, whose
+  changed method bodies leave the island maker's own bytes alone) and Unity's core module, each compiled deterministically,
   so the same code is the same id), its folder `MadeIslandsInPlay.CacheFolder` (the build's `IslandCache` beside
   `Boat_Data`; the Editor's `unity/Builds/island-cache`; a Mac's `Application.temporaryCachePath`), off with
   `-no-island-cache`; `ISLANDS kept in` in the log, and `SAVE at a city` says whether the city's island was read. The
-  core's (`core/World/IslandsKeptInTheCore`): `.cache/islands` in the repository, its fingerprint the hash of the files under
-  `Scripts/IslandMaker`, `Scripts/World` and `core/UnityMath`; `CityPlanTests.Settle`, `CityTool.Settled` and (T128) the core's
+  core's (`core/World/IslandsKeptInTheCore`): `.cache/islands` in the repository, its fingerprint the hash of the files of the same
+  assemblies' folders, read from `Boat.IslandMaker.asmdef` and the `.asmdef`s it names (`IslandsKeptInTheCore.Sources`, a
+  sub-folder with an assembly of its own left out), and `core/UnityMath`; `IslandsKeptTests` fails when the island maker
+  references an assembly the fingerprint misses; `CityPlanTests.Settle`, `CityTool.Settled` and (T128) the core's
   tests and tools that made an island each time read through it (`IslandsKeptInTheCore.For`, `Of`, `Settled`), but three
   about the making itself (`../../../../../tools/CLAUDE.md`, T128). Mono and .NET lay different cities (Mawas 329 plots in Mono, 331 in .NET), so the two never share a folder.
   `IslandsKeptTests`: a cached Mawas the made one byte for byte and its ground bit for bit, nothing a static holds copied,
