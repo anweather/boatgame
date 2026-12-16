@@ -102,11 +102,10 @@ public partial class Sailor
         }
         var walked = Vector3.zero;
         var stoodAt = feet;
-        if (!Bailing)
-        {
-            walked = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * RunsBy * Rest.Pace(Pose) * GameClock.Step);
-            feet += walked;
-        }
+        if (!Bailing) walked = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * RunsBy * Rest.Pace(Pose) * GameClock.Step);
+        var pushed = boat.transform.InverseTransformVector(Staggered(GameClock.Step) * GameClock.Step);
+        walked += new Vector3(pushed.x, 0f, pushed.z);
+        feet += walked;
         KeepRoom();
         if (ShipWalk.Walks(d))
         {

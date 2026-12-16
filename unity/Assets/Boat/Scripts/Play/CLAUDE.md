@@ -123,6 +123,18 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   and `node tools/measure/play/rest.mjs [--pictures <folder>]` (in play: the raft's roll and middle of weight kneeling,
   sitting and lying; its edge at sea; the tiller sitting; the ground; the water; the dock's end; one's own view
   looking down in each); `make/net.mjs <folder> 90 local rest` with two players.
+- **Players hurting players** (B299, D24; the user, 2026-11-23: off unless the host turns it on): `HostRules.PlayersHurtPlayers`
+  (World) is the host's own `Settings.PlayersHurtPlayers` (kept in the settings, off by default; the Play together
+  page's "Players can hurt players" row, a label on a joiner's) or, on a joiner's machine, the host's word
+  (`NetWorld`'s `playersHurt`, `HostRules.Heard`). A held pole's swing that meets another player's body as this machine
+  shows it (`PlayerBlows.Meets`: a rod from the feet to above the eyes, `BodyRound` 0.28 m; players have no colliders)
+  is a strike on that player (`PolesHeld.StrikesAPlayer`, before the bodies the swing meets): the blow and a push
+  (`PlayerBlows.Stagger`, the tip's rebound shared with an 80 kg body) go to the struck player's machine
+  (`IShared.Struck`, `NetSailor.StruckRpc`), where `Sailor.TakeBlow` pushes the body always (`Stagger`, eased over
+  `StaggerFor`, walking ashore or on deck) and knocks it down only when the host lets players hurt players and the
+  blow is `HeldPole.KnocksFrom` or more. Boats harm no player either way. `PlayerBlowsTests`; two players:
+  `node tools/make/net.mjs <folder> 70 local strike` (`Net/Runs/NetStrikeTest`, the host chopping an oar through the
+  joiner's body off and then on, through `PolesHeld.TestSwing`).
 - **Knocked down** (B296, D24; `KnockedDown` and `HelpUp`, pure C# in the core; in play by `SailorKnocked.cs`): a blow that
   changes a sailor's speed by `KnocksAt` (4 m/s) or more puts them down (`Blow`, true when the hands must let go):
   lying (`Pose`, Rest's lying pose), the hands holding and taking nothing, no walking and no jump, the eyes still

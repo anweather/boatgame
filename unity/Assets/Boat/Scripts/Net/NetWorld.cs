@@ -41,6 +41,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     readonly NetworkVariable<HourNext> hourNext = new(new HourNext { at = double.PositiveInfinity });
     readonly NetworkVariable<ForceNetworkSerializeByMemcpy<PaceSettings>> pace = new(new ForceNetworkSerializeByMemcpy<PaceSettings>(PaceSettings.Default));
     readonly NetworkVariable<bool> byHand = new();
+    readonly NetworkVariable<bool> playersHurt = new();
     readonly NetworkVariable<Vector3> wind = new();
     readonly NetworkVariable<int> raftParts = new();
 
@@ -404,6 +405,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
             GameClock.SetMultiplier(1f);
             GameClock.MoveWorldTo(world);
             Pace.Use(Pace.Mine);
+            HostRules.Heard(null);
         }
     }
 
@@ -462,6 +464,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         var cast = Castaway.Instance;
         if (IsServer)
         {
+            if (playersHurt.Value != HostRules.PlayersHurtPlayers) playersHurt.Value = HostRules.PlayersHurtPlayers;
             if (cast != null && cast.Begun)
             {
                 int parts = cast.LogsPlaced | (cast.MastPlaced ? 256 : 0) | 512 | ((cast.Jumps & 0xFF) << 10);
@@ -535,6 +538,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         GameClock.AskSpeed(TheHost, GameClock.Rank.Network, 1f);
         GameClock.AskAhead(TheHost, GameClock.Rank.Network, worldAhead.Value);
         if (!Pace.Settings.Equals(pace.Value.Value)) Pace.Use(pace.Value.Value);
+        if (!HostRules.HeardFromHost || HostRules.PlayersHurtPlayers != playersHurt.Value) HostRules.Heard(playersHurt.Value);
         if (GameClock.Multiplier != hostClock.Value.times) GameClock.SetMultiplier(hostClock.Value.times);
         if (sky != null)
         {

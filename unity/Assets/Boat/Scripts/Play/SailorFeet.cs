@@ -152,7 +152,7 @@ public partial class Sailor
         Going = Swimming || InAir ? 1f : GoingAt(heading, ground, look, underfoot);
         float speed = Hauls * (Swimming ? swimSpeed * (Running && Carrying == 0 ? swimsHard : 1f) * (1f - WashUp.Slowest * Weary)
             : Mathf.Lerp(landSpeed * RunsBy * Going * Rest.Pace(Pose), wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth)));
-        if (!InAir) fly = heading * speed;
+        if (!InAir) fly = heading * speed + Staggered(dt);
         var step = fly * dt;
         var next = SolidTrunks.Out(at + step);
         float nextGround = Ground(next, look);
