@@ -18,6 +18,7 @@ export const groups = [
   { id: 'M4', name: 'M4. A game around it' },
   { id: 'later', name: 'Later' },
 ];
+export const draftLabel = 'type:draft-task';
 export const managedLabel = /^(type|status|machine|size|who|by):|^(asked-by-the-user|waits-on-the-user)$/;
 const HEAD = /^<!-- task (\{.*?\}) -->/;
 const WRITEUP = '<!-- write-up -->';

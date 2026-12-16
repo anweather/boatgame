@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   statuses, lanes, people, takers, groups, labelsOf, bodyOf, titleOf, idOfTitle, idOfIssue, gh, api, pause, repo,
-  backlog, fetchAll, saveCache, milestones, ensureLabels, setLabels, moveCard, recentIssues,
+  backlog, fetchAll, saveCache, milestones, ensureLabels, setLabels, moveCard, recentIssues, draftLabel,
 } from '../lib/tasks.mjs';
 import { branchFor, developTip } from '../lib/branches.mjs';
 
@@ -43,27 +43,28 @@ export function tooBig(t, specText) {
   return null;
 }
 
-export function problems(data) {
-  const found = [...(data.odd ?? [])];
+export function problemsOf(data) {
+  const found = (data.odd ?? []).map((text) => ({ text, ids: [] }));
+  const note = (text, ...ids) => found.push({ text, ids });
   const byId = new Map();
   const features = new Set((data.tree ?? []).filter((n) => n.type === 'feature').map((n) => n.number));
   for (const t of data.tasks) {
     const big = tooBig(t, t.writeup ?? '');
-    if (big) found.push(big);
-    if (byId.has(t.id)) found.push(`${t.id}: in two issues, #${byId.get(t.id).number} and #${t.number}`);
+    if (big) note(big, t.id);
+    if (byId.has(t.id)) note(`${t.id}: in two issues, #${byId.get(t.id).number} and #${t.number}`, t.id);
     byId.set(t.id, t);
-    if (!statuses.includes(t.status)) found.push(`${t.id}: status "${t.status}"`);
-    if (!people.includes(t.who)) found.push(`${t.id}: who "${t.who}"`);
-    if (!groups.some((g) => g.id === t.group)) found.push(`${t.id}: group "${t.group}"`);
-    if (t.lane && !lanes.includes(t.lane)) found.push(`${t.id}: lane "${t.lane}"`);
-    if (t.status === 'ready' && t.who === 'builder' && !t.writeup && !t.spec) found.push(`${t.id}: ready for a builder with no write-up`);
-    if (data.tree && t.status !== 'done' && !features.has(t.parent)) found.push(`${t.id} (#${t.number}) is open and under no feature`);
+    if (!statuses.includes(t.status)) note(`${t.id}: status "${t.status}"`, t.id);
+    if (!people.includes(t.who)) note(`${t.id}: who "${t.who}"`, t.id);
+    if (!groups.some((g) => g.id === t.group)) note(`${t.id}: group "${t.group}"`, t.id);
+    if (t.lane && !lanes.includes(t.lane)) note(`${t.id}: lane "${t.lane}"`, t.id);
+    if (t.status === 'ready' && t.who === 'builder' && !t.writeup && !t.spec) note(`${t.id}: ready for a builder with no write-up`, t.id);
+    if (data.tree && t.status !== 'done' && !features.has(t.parent)) note(`${t.id} (#${t.number}) is open and under no feature`, t.id);
   }
-  for (const t of data.tasks) for (const n of t.needs) if (!byId.has(n)) found.push(`${t.id}: needs ${n}, which is not a task`);
+  for (const t of data.tasks) for (const n of t.needs) if (!byId.has(n)) note(`${t.id}: needs ${n}, which is not a task`, t.id);
   const state = new Map();
   const walk = (id, trail) => {
     if (state.get(id) === 2 || !byId.has(id)) return;
-    if (state.get(id) === 1) { found.push(`a cycle: ${[...trail, id].join(' -> ')}`); return; }
+    if (state.get(id) === 1) { note(`a cycle: ${[...trail, id].join(' -> ')}`, ...trail, id); return; }
     state.set(id, 1);
     for (const n of byId.get(id).needs) walk(n, [...trail, id]);
     state.set(id, 2);
@@ -71,6 +72,17 @@ export function problems(data) {
   for (const t of data.tasks) walk(t.id, []);
   return found;
 }
+
+export const problems = (data) => problemsOf(data).map((p) => p.text);
+
+export function sortProblems(found, ids) {
+  const mine = found.filter((p) => p.ids.some((i) => ids.includes(i)));
+  return { mine: mine.map((p) => p.text), others: found.filter((p) => !mine.includes(p)).map((p) => p.text) };
+}
+
+const warnOthers = (others) => {
+  if (others.length) console.error(`The backlog has problems with other tasks, left for the curator (node tools/work/backlog.mjs check):\n${others.map((x) => '  ' + x).join('\n')}`);
+};
 
 const openNeeds = (data, t) => t.needs.filter((n) => data.tasks.find((x) => x.id === n)?.status !== 'done');
 export const line = (data, t) => {
@@ -108,10 +120,22 @@ export function nextFreeId(id, ids) {
   return `${letters}${Math.max(Number(digits), ...used) + 1}`;
 }
 
-const recentTasks = (since) => recentIssues('type:task', since);
+const recentTasks = (since) => [...recentIssues('type:task', since), ...recentIssues(draftLabel, since, 'open')];
+const openDrafts = () => recentIssues(draftLabel, new Date(0).toISOString(), 'open');
 
-function madeAlready(t, since) {
-  return () => recentTasks(since).find((i) => i.title === titleOf(t) && idOfIssue(i) === t.id) ?? null;
+function madeAlready(t) {
+  return () => openDrafts().find((i) => i.title === titleOf(t) && idOfIssue(i) === t.id) ?? null;
+}
+
+const parentOf = (i) => (i.parent_issue_url ? Number(String(i.parent_issue_url).split('/').pop()) : null);
+
+function halfMade(t, made, what, e) {
+  const said = String(e?.stderr || e?.message).trim().split('\n')[0].slice(0, 160);
+  return [
+    `#${made.number} was made for ${t.id} "${t.name}" (${made.html_url ?? url(made)}), but ${what} (${said}).`,
+    `It is labelled ${draftLabel}, so no one counts it as a task and it blocks no one.`,
+    `Run the same add again to finish it (it picks #${made.number} up), or close #${made.number} to give it up.`,
+  ];
 }
 
 function settleId(data, t, since, write) {
@@ -171,10 +195,11 @@ function main() {
   if (command === 'fetch') {
     console.log(`${data.tasks.length} tasks and ${data.tree.length} themes, epics and features read into .cache/backlog.json`);
   } else if (command === 'next') {
-    const bad = problems(data);
-    if (bad.length) fail(bad);
+    const found = problemsOf(data);
+    warnOthers(found.map((p) => p.text));
+    const troubled = new Set(found.flatMap((p) => p.ids));
     if (b && !takers[b]) fail([`taker must be one of: ${Object.keys(takers).join(', ')}`]);
-    const can = b ? startable(data, b) : data.tasks.filter((t) => t.status === 'ready' && !openNeeds(data, t).length && (!a || t.who === a));
+    const can = (b ? startable(data, b) : data.tasks.filter((t) => t.status === 'ready' && !openNeeds(data, t).length && (!a || t.who === a))).filter((t) => !troubled.has(t.id));
     const doing = data.tasks.filter((t) => t.status === 'doing' && (!a || t.who === a));
     if (doing.length) console.log('In hand:\n' + doing.map((t) => '  ' + line(data, t)).join('\n'));
     console.log(can.length ? 'Can be started, in order:\n' + can.map((t) => '  ' + line(data, t)).join('\n') : 'Nothing can be started.');
@@ -216,9 +241,12 @@ function main() {
     console.log(line(data, t));
   } else if (command === 'take') {
     if (!takers[a]) fail([`taker must be one of: ${Object.keys(takers).join(', ')}`]);
-    const bad = problems(data);
-    if (bad.length) fail(bad);
-    const t = takeFor(data, a, b);
+    const found = problemsOf(data);
+    const { mine, others } = sortProblems(found, b ? [b] : []);
+    if (mine.length) fail(mine);
+    warnOthers(others);
+    const troubled = new Set(found.flatMap((p) => p.ids));
+    const t = takeFor({ ...data, tasks: data.tasks.filter((x) => !troubled.has(x.id)) }, a, b);
     if (!t) { console.log(b ? `${b} cannot be started by ${a}.` : 'Nothing can be started.'); process.exit(2); }
     writeStatus(data, t, 'doing');
     console.log(line(data, t));
@@ -235,8 +263,9 @@ function main() {
     const t = find(a);
     t.needs = !b || b === '-' ? [] : b.split(',');
     for (const n of t.needs) find(n);
-    const bad = problems(data);
-    if (bad.length) fail(bad);
+    const { mine, others } = sortProblems(problemsOf(data), [t.id, ...t.needs]);
+    if (mine.length) fail(mine);
+    warnOthers(others);
     const now = api('GET', `repos/${repo()}/issues/${t.number}`);
     const numberOf = (id) => data.tasks.find((x) => x.id === id)?.number;
     const head = now.body.replace(/^<!-- task (\{.*?\}) -->/, (m, j) => `<!-- task ${JSON.stringify({ ...JSON.parse(j), needs: t.needs })} -->`)
@@ -250,7 +279,9 @@ function main() {
     const name = b;
     if (!id || !/^[A-Z]+\d+[a-z]?$/.test(id) || !name) fail(['node tools/work/backlog.mjs add <id> "<name>" --size S --who builder --group M1 --feature <issue> --spec <file>']);
     if (data.tasks.some((t) => t.id === id)) fail([`${id} is a task already`]);
-    const clash = JSON.parse(gh(['issue', 'list', '--state', 'all', '--search', `"[${id}]" in:title`, '--json', 'number,title'])).find((i) => idOfTitle(i.title) === id);
+    const left = openDrafts().find((i) => idOfIssue(i) === id);
+    if (left && left.title !== titleOf({ id, name })) fail([`${id} is the id of #${left.number}, a task half made by an add that did not finish (labelled ${draftLabel}): run that add again with its name to finish it, or close #${left.number}`]);
+    const clash = JSON.parse(gh(['issue', 'list', '--state', 'all', '--search', `"[${id}]" in:title`, '--json', 'number,title'])).find((i) => idOfTitle(i.title) === id && i.number !== left?.number);
     if (clash) fail([`${id} is in the title of #${clash.number} already`]);
     const t = { id, name, size: f.size, who: f.who, group: f.group, status: f.status ?? (f.spec ? 'ready' : 'later'), needs: f.needs ? String(f.needs).split(',') : [] };
     if (f.lane) t.lane = f.lane;
@@ -261,22 +292,31 @@ function main() {
     const feature = data.tree.find((n) => n.type === 'feature' && n.number === Number(f.feature));
     if (!feature) fail([`--feature must be a feature's issue number (node tools/work/backlog.mjs tree lists them)`]);
     const writeup = f.spec ? readFileSync(f.spec, 'utf8').replace(/^# .*\n+/, '') : null;
-    const bad = problems({ ...data, tasks: [...data.tasks, { ...t, writeup, parent: feature.number, number: 0 }] });
-    if (bad.length) fail(bad);
+    const { mine, others } = sortProblems(problemsOf({ ...data, tasks: [...data.tasks, { ...t, writeup, parent: feature.number, number: 0 }] }), [t.id, ...t.needs]);
+    if (mine.length) fail(mine);
+    warnOthers(others);
     const theme = (() => { let n = feature; while (n.parent) n = data.tree.find((x) => x.number === n.parent) ?? { parent: null }; return n; })();
     const ms = milestones();
     const labels = [...labelsOf(t), ...(theme.theme ? [theme.theme] : [])];
-    ensureLabels(labels);
+    const drafted = labels.map((l) => (l === 'type:task' ? draftLabel : l));
+    ensureLabels([...labels, draftLabel]);
     const numberOf = (x) => data.tasks.find((y) => y.id === x)?.number;
     const since = new Date(started - 10 * 60000).toISOString();
     const write = { numberOf, writeup };
-    const r = api('POST', `repos/${repo()}/issues`, { title: titleOf(t), body: bodyOf(t, write), labels, milestone: ms[t.group] }, { made: madeAlready(t, since) });
-    t.number = r.number;
-    t.nodeId = r.node_id;
-    t.databaseId = r.id;
+    const made = left
+      ? api('PATCH', `repos/${repo()}/issues/${left.number}`, { body: bodyOf(t, write), labels: drafted, milestone: ms[t.group] })
+      : api('POST', `repos/${repo()}/issues`, { title: titleOf(t), body: bodyOf(t, write), labels: drafted, milestone: ms[t.group] }, { made: madeAlready(t) });
+    if (left) console.error(`finishing #${left.number}, made for ${id} by an add that did not finish`);
+    t.number = made.number;
+    t.nodeId = made.node_id;
+    t.databaseId = made.id;
     t.parent = feature.number;
     t.writeup = writeup ?? '';
-    api('POST', `repos/${repo()}/issues/${feature.number}/sub_issues`, { sub_issue_id: r.id }, { again: true });
+    const was = parentOf(made);
+    if (was !== feature.number) {
+      try { api('POST', `repos/${repo()}/issues/${feature.number}/sub_issues`, { sub_issue_id: made.id, ...(was ? { replace_parent: true } : {}) }, { again: true }); } catch (e) { fail(halfMade(t, made, `it was not put under feature #${feature.number}`, e)); }
+    }
+    try { setLabels(made.number, labels); } catch (e) { fail(halfMade(t, made, 'it was not labelled type:task', e)); }
     settleId(data, t, since, write);
     data.tasks.push(t);
     data.tasks.sort((x, y) => x.order - y.order);
@@ -284,7 +324,7 @@ function main() {
     try { moveCard(t.nodeId, t.status); } catch (e) { console.error(`not put on the board: ${String(e.message).slice(0, 160)}`); }
     saveCache(data);
     console.log(line(data, t));
-    console.log(`  ${r.html_url}`);
+    console.log(`  ${made.html_url ?? url(t)}`);
   }
 }
 

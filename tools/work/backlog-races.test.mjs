@@ -172,3 +172,76 @@ test('the holder of an id is its lowest issue; the next free id is past every on
   assert.equal(nextFreeId('B4', ['B4', 'B9', 'B12a', 'BB40', 'C70']), 'B13');
   assert.equal(nextFreeId('X2', []), 'X3');
 });
+
+const labelNames = (i) => i.labels.map((l) => l.name);
+
+test('a task being added is no task to anyone fetching before it is under its feature', () => {
+  const s = standIn([[{ id: 'B11', name: 'Eleven' }, 11]], { hooks: `
+export function before(call, state) {
+  if (!/sub_issues$/.test(call)) return;
+  state.seen = state.issues.filter((i) => i.labels.some((l) => l.name === 'type:task') && i.state === 'open' && !i.parent_issue_url).map((i) => i.number);
+}
+` });
+  const r = s.run(...addArgs(s, 'B12', 'The new job'));
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(s.state().seen, []);
+  const made = s.state().issues.find((i) => i.number === 100);
+  assert.ok(labelNames(made).includes('type:task'));
+  assert.ok(!labelNames(made).includes('type:draft-task'));
+  assert.match(made.parent_issue_url, /issues\/3$/);
+});
+
+test('an add the feature refuses says truthfully what it left, blocks no one, and the same add again finishes it', () => {
+  const s = standIn([[{ id: 'B11', name: 'Eleven' }, 11]], { fail: [{ call: 'sub_issues$', times: 1, said: 'HTTP 403: Resource not accessible by integration' }] });
+  const r = s.run(...addArgs(s, 'B12', 'The new job'));
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /#100 was made for B12 "The new job" \(.*\), but it was not put under feature #3/);
+  assert.match(r.stderr, /Run the same add again to finish it/);
+  assert.doesNotMatch(r.stderr, /Nothing was changed/);
+  assert.deepEqual(labelNames(s.state().issues.find((i) => i.number === 100)).filter((l) => l.startsWith('type:')), ['type:draft-task']);
+  const next = s.run('next');
+  assert.equal(next.status, 0, next.stderr);
+  assert.doesNotMatch(next.stderr, /B12/);
+  assert.match(s.run(...addArgs(s, 'B12', 'Another name')).stderr, /B12 is the id of #100, a task half made/);
+  const again = s.run(...addArgs(s, 'B12', 'The new job'));
+  assert.equal(again.status, 0, again.stderr);
+  assert.match(again.stderr, /finishing #100/);
+  assert.deepEqual(s.holders('B12'), [100]);
+  const made = s.state().issues.find((i) => i.number === 100);
+  assert.deepEqual(labelNames(made).filter((l) => l.startsWith('type:')), ['type:task']);
+  assert.match(made.parent_issue_url, /issues\/3$/);
+  assert.equal(s.state().calls.filter((c) => c.startsWith('POST issues ')).length, 1);
+});
+
+const broken = [
+  [{ id: 'B05', name: 'Under no feature' }, 5, null],
+  [{ id: 'B06', name: 'Six' }, 6],
+  [{ id: 'B06', name: 'Six again' }, 7],
+  [{ id: 'B11', name: 'Eleven' }, 11],
+];
+
+test("another task's problem lets take, next and add go on with a warning; check still fails on it", () => {
+  const s = standIn(broken);
+  const next = s.run('next');
+  assert.equal(next.status, 0, next.stderr);
+  assert.match(next.stderr, /B05 \(#5\) is open and under no feature/);
+  assert.match(next.stdout, /Can be started, in order:\n {2}B11 /);
+  const add = s.run(...addArgs(s, 'B12', 'The new job'));
+  assert.equal(add.status, 0, add.stderr);
+  assert.match(add.stderr, /B06: in two issues, #6 and #7/);
+  const take = s.run('take', 'pc');
+  assert.equal(take.status, 0, take.stderr);
+  assert.match(take.stdout, /^B11 {2}doing/);
+  assert.equal(s.run('check').status, 1);
+});
+
+test('a problem with the task in hand still refuses', () => {
+  const s = standIn(broken);
+  const take = s.run('take', 'pc', 'B05');
+  assert.equal(take.status, 1);
+  assert.match(take.stderr, /B05 \(#5\) is open and under no feature/);
+  const add = s.run(...addArgs(s, 'B12', 'The new job'), '--needs', 'B06');
+  assert.equal(add.status, 1);
+  assert.match(add.stderr, /B06: in two issues/);
+  assert.deepEqual(s.holders('B12'), []);
+});

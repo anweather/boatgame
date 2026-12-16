@@ -297,7 +297,10 @@ task's issue names the commit that last held its write-up, its log and its pictu
 - **A new task (the curator):** write its write-up in a file (Goal, Build, Done when of at most six lines, Not in this task),
   then `node tools/work/backlog.mjs add <id> "<name>" --size S --who builder --group M1 --feature <the feature's issue>
   [--lane pc] [--needs A,B] [--after <id>] [--status ready|later|decide] [--waits "<what>"] [--chore] --spec <the file>`. It refuses an id
-  already in a title. `--chore` labels it `kind:chore`, so its branch is `chore/` (T142). Its place in the order is after `--after`'s task, or last.
+  already in a title. Two adds of one id at once both make an issue, and the later issue is renamed to the next free id
+  (said on stderr). The issue is made labelled `type:draft-task`, so no one counts it as a task, and becomes `type:task`
+  only once under its feature; an add that fails between says which issue it left, and the same add again finishes it.
+  `--chore` labels it `kind:chore`, so its branch is `chore/` (T142). Its place in the order is after `--after`'s task, or last.
 - **Rulings** that belong to no task (the curator's and the user's) go in `docs/work/RULINGS.md`, a line each with its date.
 - **A session with no `gh`** (a cloud session that can push a branch but not reach GitHub's issues): its report is
   the body of its branch's last commit, under a line `Report:`; the machine that merges the branch puts it on the issue
