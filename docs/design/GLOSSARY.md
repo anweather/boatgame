@@ -785,6 +785,11 @@ and the sailing word follows once in brackets.
   redraw doubles the distance the sheet covers, everything known drawn half as large, never larger again; a rare
   event. Once the crew has **sailed round** the world, the span is the world's width and the cloth's edges **join**.
 
+**Chart holder**
+: In a paper prototype, the player who keeps the true chart and the forecast behind a screen, moves the true boat token,
+  and says what the crew sees when the rules say it is seen (P2). Everything the chart holder knows is written down
+  before play and never changed during it (D2).
+
 **Knotted cord** (on the chart)
 : The chart's scale (H12): a cord drawn along the sheet's southern edge, a knot each **day's sail** (the distance the
   crew's slowest boat makes in one of the world's own 20-minute days at its fair-weather pace, as the economy reckons
@@ -822,6 +827,11 @@ and the sailing word follows once in brackets.
 
 **Cloud cap**
 : The cloud that lies over the forest island's peak and streams off downwind (B148, `ForestCap`, drawn by `ForestBeacon`): damp air carried over its ridge rises and heaps there while other clouds drift by, so it marks the island when the island itself is lost in haze or under the horizon. None in dry air, none under a storm's own cloud; when it is thick, rain hangs on the island's weather side under it.
+
+**Clue** (proposed, P9, #1125)
+: A thing found at an island's site that points to something real on another island (a carving's twin, where a
+  hermit's boat came from), so a crew has a reason of its own to choose its next crossing. Every clue leads to
+  something that is there (D2). Not the pole star's **pointers**, and not a **verse** of the song.
 
 **Coastal ground** (a biome test ground), **wave-cut platform**, **tide pool**, **geo**, **sea stack**, **strandline**, **foredune**, **dune slack**, **marram**
 : The island coast's test ground (C143's biome grounds, `CoastalGround`): a cove 400 m square between two rocky
@@ -1062,6 +1072,10 @@ and the sailing word follows once in brackets.
 : A frame of poles by the village's dock's foot: a bundle of flax let go at it
   hangs over one of its two bars, up to 24. What it holds is seen by the
   bundles on it.
+
+**Flax rope** (proposed, P12, #1167)
+: Flax twisted into rope instead of woven: three bundles bind one **beam** of a **lashed** pair, which then holds in
+  a bigger sea before it snaps. The flax's second use, against the **woven sail**.
 
 **Flora kind**, the **flora palette**, the **plant kit**, a **flora zone** and the **flora section**
 : The warm islands' plants (F60, `docs/design/studies/island-flora/`): a **flora kind** is one plant the islands grow
@@ -1907,6 +1921,11 @@ and the sailing word follows once in brackets.
 **Reef the sail**
 : Make the sail smaller in strong wind: slower, steadier.
 
+**Re-dressed village** (proposed, P11, #1154)
+: A hand-made village laid again on another island, turned and mirrored, with every building's dressing (its walls,
+  roof, lean-to, chimney, its household's trade and so its yard) drawn again from the new island's seed; the plan's
+  places, sizes and ways are kept.
+
 **Resting place**
 : A place the village lays that a player can sit or lie on (L16, `RestingPlaces`): the four logs round the
   fire (two sitters on each), the bench by the shelter (three), the three sleeping mats in each hut (a bed: one
@@ -2216,6 +2235,11 @@ and the sailing word follows once in brackets.
 : One section of the scripted run: a boat, a place, a wind and what is done,
   with its own line of numbers.
 
+**Tell-tale** (proposed, P13, #1175)
+: A short wool yarn tied on each face of the sail near its front edge (its luff). Both stream aft when the sail is
+  set right; the lee one lifts and curls when it is hauled in too hard, the windward one when it is eased too far.
+  Read by eye, never worked (D7).
+
 **The start**
 : How every new game begins (D16): the crew shipwrecked on the starting
   island, with a raft to build from what washed up and the village's smoke to
@@ -2349,10 +2373,17 @@ and the sailing word follows once in brackets.
 : A thing a hand holds to fight with (D24): a boat hook, an oar, a harpoon, a
   club. Holding it decides what the hand does, as with any held thing (D7).
 
+**Harpoon gun**
+: The ship's mounted weapon (D24, B297): a big crossbow on a swivel at her bow, taken by a hand as the wheel is
+  and turned by where its holder looks. The other hand closed fires its harpoon (5 kg at 40 m/s, falling as a
+  thrown thing does) on a 60 m line; struck into something, the line is a stiff damped spring between the bow and
+  the harpoon, pulling both, so a big thing tows the ship and she heels toward it. The other hand closed again
+  cuts the line; held while empty, the gun is wound and loaded again in about 10 s.
+
 **Throw**
-: A thing in one hand thrown along the look (G10, `Games/Throwing`, shared with the harpoon of D24): the other,
-  empty hand closed winds it up while the aim ring fills over a second, and opening the holding hand throws it as
-  hard as the ring filled, at most 14 m/s for a 1.5 kg thing. The same wind-up and look give the same throw; letting
+: A thing in one hand thrown along the look (G10, `World/Throwing`, shared with the harpoon of D24 and the
+  harpoon gun's flight): the other, empty hand closed winds it up while the aim ring fills over a second, and
+  opening the holding hand throws it as hard as the ring filled, at most 14 m/s for a 1.5 kg thing. The same wind-up and look give the same throw; letting
   go with no wind-up is the plain drop.
 
 **Wash lines** and **berm**
@@ -2364,6 +2395,12 @@ and the sailing word follows once in brackets.
 : The sea's level rising and falling on a fixed schedule. A gap in a reef may
   be passable only near high water; **slack water** is the still time
   between.
+
+**Twilight**: **civil**, **nautical**, **astronomical**
+: The light after sunset and before sunrise, by how far the sun is under the horizon: to 6 degrees (civil: no
+  shadows, light enough to read), to 12 (nautical: the steering stars are out while the sea's line still shows,
+  the time for a star sight), to 18 (astronomical: the line is gone). Today it passes in about 20 seconds of play
+  from sunset to 6 degrees down (P14, #1178).
 
 **Tundra ground** (a biome test ground), and its **ice-wedge polygons**, **thaw ponds**, **pingo**, **beaded stream**,
 **braid plain**, **bars** and **frost boils**
@@ -2516,6 +2553,11 @@ and the sailing word follows once in brackets.
 : The wind's force on a scale of 0 to 6: 0 calm, 1 light, 2 fresh, 3 strong,
   4 gale, 5 storm, 6 hurricane. A storm's sea stands as high as a house
   (7.5 m), a hurricane's as high as a mast (13 m).
+
+**Wind shadow** (proposed, P15, #1183)
+: The **lee** of the wind behind a tall island: downwind of its high ground the wind falls away (to about a third
+  within 5 to 10 island-heights, back by 20 to 30), gusty and turning at the shadow's edges, and the water in it
+  smooth, with no ruffle. Not the **swell's lee**, which is the swell's.
 
 **Windfall**
 : A timber tree lying fallen on the forest island's logs' slope above the cove (B150, `ForestTrees`; 3 to 5 from the seed): the logs carried home for the canoe (B152).

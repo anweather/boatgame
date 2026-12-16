@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Save` (R17): the save as plain values, its stores, the loose things' and the flax's records. Not what is saved from play (the player's `Play/`).
 - **Faces:** `ISaveFormat`, `ISaveStore`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none. **Tests:** `core/Tests.Save/` (`SaveGameTests`, `ChanceTests`, `StartNoticeTests`); its Unity tests in `Tests/`, its own test assembly `Boat.Save.Tests` (R26): `OldSavesTests`. **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Save/` (`ChanceTests`, `StartNoticeTests`) and `core/Tests.Integration.Save/` (`SaveGameTests`, `OldSavesOnTheGrownHomeTests`); its Unity tests in `Tests/`, its own test assembly `Boat.Save.Tests` (R26): `OldSavesTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; never touch the kept saves (`unity/Builds/saves-kept-0304/`) or the player's own. The rest of this file is its detail and its gotchas.
 
 The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) and tested there
@@ -12,7 +12,7 @@ The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) a
 puts the world back from it.
 
 - **`SaveGame`**: what is saved (the fields, in the order they are written), its version
-  (`SaveGame.Version`, 26), the raft's building (`SaveGame.Beginning`, which
+  (`SaveGame.Version`, 28), the raft's building (`SaveGame.Beginning`, which
   `Castaway.Save` makes and `Castaway.Load` takes), the crew's places (`SaveGame.CrewPlace`), each thing's patches (`SaveGame.PatchesSaved`, found by `PatchesOf(thing)`: its name, `state` the patches' text from `PatchPack.SaveText`, and `dials` its `DialsRecord`; 22, X17), the crew's chart (`chart`, `ChartSaved`'s text; 23, H12). `Parse` reads a text: a newer
   version is refused (`Newer`), one that will not read is refused (`WillNotRead`), an older one
   is brought up to today's (missing fields at their defaults; before 7 the loom begins at the
@@ -29,10 +29,10 @@ puts the world back from it.
   under it, the launcher's line (`UpdateLine`, the `-update-line` argument the launcher passes, T87; the launcher's
   project links this same file, so it lives here and not in `tools/update/`); the menu opens at the start only for a
   refusal (or to be pictured, `-notice-picture <file>`), the line alone waits for the menu to be opened. `StartNoticeTests`
-  (`core/Tests.Save/`). The menu does not use it yet: `PauseMenu.Start` taking it waits on the Editor. `Read` takes the backup when the save will not
+  (`core/Tests.Save/`). `PauseMenu.Start` takes it (`StartNotice.Of`). `Read` takes the backup when the save will not
   read (`Broken`), never past a newer one; `Saved` is whether there is one to load.
 - **`ISaveStore`** (the port): texts by name. `FileSaveStore` (a folder; the game's is
-  `Application.persistentDataPath`, `PauseMenu.Store`) and `MemorySaveStore` (tests).
+  `GameFolder.Path`, `PauseMenu.Store`) and `MemorySaveStore` (tests).
 - **`ISaveFormat`** (the port for the text): `UnitySaveJson` (Unity's `JsonUtility`, set out on
   lines: what the game writes, as every save before) and `SaveJson` (the core's twin: the same
   text from the fields in order, and reading by name). `SaveTests.TheCoresTextIsUnitysText` (the land's
@@ -48,8 +48,8 @@ puts the world back from it.
 - **The chart's own section (H10, H12, version 23):** `SaveGame.chart` holds the crew's chart as one text written by
   `ChartSaved` (`../Chart/ChartSaved.cs`) with its own `ChartSaved.Version` (2), parsed and brought up there; an older
   save's field is empty, which `ChartSaved.Parse` reads as `Empty`, a new chart (`ChartKept` says whether the save
-  held one). `SaveGameTests.TheCrewsChartIsAFieldOfTheSaveAndAnOlderSavesIsANewChart`. Nothing in the game fills it
-  or reads it yet: the menu's save and load of the chart are H11's.
+  held one). `SaveGameTests.TheCrewsChartIsAFieldOfTheSaveAndAnOlderSavesIsANewChart`. The menu saves it from
+  `CrewChart.SaveText` and loads it by `CrewChart.Load` (H11).
 - **The home shape it was made on (C160, version 25):** `homeGrown`, whether the home island was the grown one
   (`IslandOptions.homeGrown`); an older save's is false, today's island (`HomeShapeKept` says whether the save noted it).
   `Lifted(onto)` moves every place the save holds of a body in the world (not the places on a boat's own deck: a mate
@@ -69,6 +69,6 @@ A new field: add it to `SaveGame` (or its parts) at the end, raise `Version`, br
 up in `Upgraded`, add the version to `SaveGameTests.OldSave` and `Expected`, and a line to
 `../Play/CLAUDE.md`'s list of versions.
 
-Checks: `dotnet test core --filter SaveGameTests` (each version 1 to 26 loads to the same
+Checks: `dotnet test core --filter SaveGameTests` (each version 1 to 28 loads to the same
 snapshot as the old code loaded it; the memory and file stores; the file written byte for byte
 as the old menu wrote it); in the Editor `SaveTests` and the tools in `../Play/CLAUDE.md`.

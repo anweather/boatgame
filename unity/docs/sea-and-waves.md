@@ -1,6 +1,6 @@
 # The sea and its waves
 
-Code in `Assets/Boat/Scripts/Sea/`, shaders in `Assets/Boat/Shaders/`. The
+Code in `Assets/Boat/Scripts/Sea/`, shaders in `Assets/Boat/Scripts/Sea/Shaders/`. The
 decisions: the sea as one function on a shared clock (D3,
 `docs/design/adr/0003-the-sea-runs-on-a-shared-clock.md`) and a wave set that
 remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remembers-the-wind.md`).
@@ -205,6 +205,10 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   (1) on the material; `ThroughFarKept` keeps 0.3 of it far off.
   Pictures: `tools/views/film-weather.mjs` from a still place in a held gale (`--flash km@bearing` holds a
   near flash, B144); https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B144/, https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B156/.
+- **Experiments behind switches (T162), off by default:** `-still-foam` (`StillFoam`, #1131: a ragged ring of foam where
+  the sea meets a pile, post, rock or still hull, from the screen's depth; `SeaNear.hlsl`'s `StillFoamAt`) and
+  `-sea-glitter-along` (`SeaGlitter`, #1173: the sun's glitter rougher along the wind than across it, unseen beside the
+  drawn waves). Their write-ups: `docs/research/experiments/`.
 - `HullMask.shader` keeps the sea out of open hulls (a stencil), marked from the lid's upper face only (B198), so an eye below the gunwale still sees the sea beyond the far side.
 - `Sea.shader` and `SeaWaves.hlsl` do the same maths as `SeaWaves.cs`.
   `Sea.shader` also shows the village's fires on the water (`_FireAt`, set by
@@ -314,7 +318,7 @@ From 60 m up and higher the mesh under the eye is too coarse to carry the wind s
 three dimensions, and each wave shorter than two rows fades out of it), so the sea from height was one smooth field with
 only the cloud shadows on it (the horizon's `flat` rule failed every raised view). Now the pixel draws what the mesh
 lets go: `SeaFar.hlsl`'s `FarWaves` sums the same drawn waves (`_SeaWaveSetA`/`B`, their phases, the swells' share,
-the seam's turn and `SeaRough`), not all 64 but those `FarWaves.Pick` hands it each frame (`_SeaFarPick`): the swells and
+the seam's turn and `SeaRough`), not all 64 but those `FarWaves.Pick` hands it each frame (their count `_SeaFarWaves.x`): the swells and
 the steepest of the wind sea, 12 in all, 6 at the lower detail (menu 0), longest first (`_SeaFarA`/`_SeaFarB`, so the
 pixel stops at the first too short for it), the storm's roughening, the seam's share and the swells' share read once a
 vertex (`farLook`), not a pixel: a pixel's sum of all 64 cost a 500 m view nearly half its frame rate, this 14% at
@@ -424,8 +428,8 @@ Real swell wraps round an island: downswell a **swell's lee** where it is much
 lower, and to either side the **bent swell**, turned in toward the lee, crossing
 the open swell in a lumpy pattern (and in the far lee, each other), fading with
 distance. A crew feels land before seeing it (D16). The sums are plain C#,
-`SwellBend` (`Scripts/Sea/SwellBend.cs`, in the core); **the Unity part is not
-built yet** (below).
+`SwellBend` (`Scripts/Sea/SwellBend.cs`, in the core); its Unity part is
+below.
 
 - **An island's size across the swell:** `SwellBend.HalfWidth(plan, toward)`,
   the half-width of its reef (or its shore, if it has none) across the swell's
@@ -455,8 +459,7 @@ built yet** (below).
   Run it again when the view has moved a few hundred metres or the swell's way
   has turned a degree: an island joins at a reach plus 1 km off, where it is
   not yet felt within a kilometre of the view.
-- **Per wave:** each drawn wave carries a tag (`_SeaWaveSetB.w`, today always
-  0): `OrdinaryWave` 0 (the wind's waves, untouched), `FarSwellWave` 1 (the
+- **Per wave:** each drawn wave carries a tag (`_SeaWaveSetB.w`): `OrdinaryWave` 0 (the wind's waves, untouched), `FarSwellWave` 1 (the
   three far-swell waves: times the lee), `BentWave(j, side)` 2 + 2j (left,
   side +1) or 3 + 2j (right). `Share(tag, world place)` is each wave's height
   share at a place; about 300 ns for a place's lee and both bent waves.

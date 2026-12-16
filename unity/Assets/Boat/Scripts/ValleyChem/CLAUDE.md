@@ -77,7 +77,7 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   whose bytes moved; `Look()` is both, whole. (Before I32 it asked the core's chunk hashes, `RefreshChunkHashes`, which
   hashes every touched chunk at once, 2 to 5 ms a tick on .NET in a fire and all 729 on the first look, 0.3 s.) Wet is standing water on dry ground
   (128 and up, deeper more) or the damp it leaves (1 to 127, fading as it dries); the sea's, lakes' and rivers' own
-  water is never wet ground. Scorched is the ash a burnt cell keeps (255), or grass or brush burnt to dirt without it
+  water is never wet ground. Scorched is the ash a burnt cell keeps (`FreshAsh` 200 rising to `Ash` 255 over `AshAfter`, 360 ticks, in six steps, so burnt ground goes from black char to grey ash, X44), or grass or brush burnt to dirt without it
   (170; 80 once green shoots come). It lists the burning and smoking cells by chunk (`PickBurning`, `PickSmoking`: a few
   at a time near the eye, by a stride that turns) and finds the fire's middle (`Middle`).
 - `ValleyChemShown` (the Unity part, I26b; not built by the core): one a scene, made as a scene loads wherever the isle
@@ -100,8 +100,11 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   aglow and flickering, scorched charred black with grey ash, wet darker and, where water stands, dark and glossy, the
   grass gone where the ground burnt and darker where wet; nothing changes where the texture is 0, and nothing at all
   until the chemistry is made. A sleeping chunk keeps what it last showed, so a frozen fire still glows. Every 0.1 s up
-  to 70 burning cells within 300 m of the eye get flames (3 each) and 18 smoking cells smoke, and one point light
-  stands 3 m over the fire's middle (brighter and wider the more burns). The flame's and smoke's shaders come from
+  to 70 cells on the fire's burning edge within 300 m of the eye get a flame tongue (`ValleyCellLook.PickEdge`, X43),
+  the edge within `WallNear` (30 m) a wall of them (X43, X44), smoke rising off the line (`LineSmokes`, 3 a turn) and
+  in columns; with `-fire a` (`FireOption`) every burning cell gets `WallFlames` (4) and `SmokesAtOnce` (5) smoking cells
+  smoke. Up to `FrontLightsHeld` (3) spots on the front light the ground and grass (`FireLights`' slots, X32) and
+  `FireLooks.Far` the sea, and one point light stands 3 m over the fire's middle (brighter and wider the more burns). The flame's and smoke's shaders come from
   `FireLooks` (`Scripts/World/`, filled by the village). **Heights:** the cells carry none (I26a gives every cell
   height 0), so the core's fire and water know no slope (water poured on a hillside does not run down it) and the
   drawing stands the flames, smoke and light on the isle file's own heights (`IsleFileGround.HeightOf`); the texture is

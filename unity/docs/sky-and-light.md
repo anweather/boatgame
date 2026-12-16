@@ -1,13 +1,13 @@
 # The sky, the clouds and the light
 
-Code in `Assets/Boat/Scripts/Sea/` (`Sky`, `Atmosphere`, `CloudFeature`),
-shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
+Code in `Assets/Boat/Scripts/Sky/` (`Sky`, `CloudFeature`) and `Assets/Boat/Scripts/Air/` (`Atmosphere`),
+shaders in each one's `Shaders/`. The day and the night: D15,
 `docs/design/adr/0015-the-day-runs-by-the-clock-and-the-night-sky-is-fixed.md`.
 
 ## What is where
 
 - `Atmosphere`: Hillaire 2020 transmittance and multiple-scattering tables,
-  the sky marched per pixel, the sun coloured by the air, the view adjusting
+  the sky marched into a small table once a frame (`SkyTable`, X47; per pixel with `-sky-march`), the sun coloured by the air, the view adjusting
   at dusk.
 - The weather the clouds read (`Sky.StartRegion`, `Region`): 128 by 128
   texels a kilometre across round the camera, baked every 0.5 s of game time
@@ -29,7 +29,7 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   20 grey levels in a patch of sky, every bake.
 - The day and the night (D15, in `Sky`): the hour from the shared clock, as
   long a day as the pace says (20 minutes by default, `weather-and-storms.md`);
-  the moon, its small moon and the stars. `9` and `0` move the day on or back.
+  the moon, its small moon and the stars. `9` and `0` move the day back or on half an hour.
   A tool that wants one hour calls `Sky.SetHour`; `Sky.ShiftHour` moves it on.
 - **The sun by place (W21, D57):** the shared clock gives home's hour; the hour where you are is home's and an hour
   more for every 10 km east (`Warmth.LocalHour`, `PaceSettings.HourAt(world, shift, place)`), so night sweeps round
@@ -411,7 +411,7 @@ so from its heart the low deck ends 15 to 20 degrees up and the fair sky beyond 
 
 ## A storm's own light (B159)
 
-The game has no URP post-processing, so a storm's grade is a screen pass of its own: `StormGradeFeature` (`Sky/`, on each URP
+The glow is the game's only URP post-processing (B420), so a storm's grade is a screen pass of its own: `StormGradeFeature` (`Sky/`, on each URP
 renderer, laid by `CloudsPart`), its shader `Hidden/Boat/Storm Grade` (`Sky/Shaders/StormGrade.shader`). It runs on the game
 camera only, before URP's post step, and is not added at all while `Sky.GradeNow` is under 1/255, so a fair day's picture is
 untouched (the views' fair pictures differ between runs no more than two runs of the same code do). How much: `Sky.StormGrade`
@@ -683,6 +683,15 @@ takes it twice too; before it took it once. At noon `adapt` is 1 and nothing mov
 toward 8 and a small low cloud in the Earth's shadow, lit by the sky alone, went nearly black: (67, 50, 61) against the
 sky's (206, 141, 158) with the sun 3 degrees down. It now reads near the shadow's band behind it: (159, 125, 150).
 Pictures: `tools/views/sky/b428-dusk-cloud-views.txt`.
+
+**The Earth's shadow at dusk (experiment #1177).** Looking away from the set sun, a grey-violet band lies on the line
+with the pink belt over it, rising as the sun sinks, from the air's tables alone; the sky table and `-sky-march` agree
+within 1 of 255 there. `hz-1812-east` in the horizon set keeps it.
+
+**How the frame ends** (each in `../Assets/Boat/Scripts/Sky/CLAUDE.md`): the sky's air from its small table (`SkyTable`,
+X47; `-sky-march` marches it per pixel), our tone curve (`ToneCurve`, #1113; `-tonemap none|neutral|aces|ours`) holding
+the brightest channel under white before the glow, the glow the only post-processing (`GlowShown`, X36, B420;
+`-no-glow`), and the green flash behind `-green-flash` (`GreenFlash`, #1176, off by default).
 
 `AirInPlay` writes the ring with the rest of the air as `_FarHaze` (under the water every bearing is the water's
 colour), and the ring's mean is the scene's fog colour (`Air.Hazed`, `RenderSettings.fogColor`, so `unity_FogColor` is
