@@ -1,4 +1,4 @@
-// What the menu says that changes with what the player does: the join code screen's title, hint and middle word, and the Play together page's Join row.
+// What the menu says that changes with what the player does: the join code screen's title, hint and middle word, the Play together page's Join row, and the Keys page for keys and mouse or for a pad.
 public static class MenuWords
 {
     public const string CodeTitle = "Your friend's join code";
@@ -28,4 +28,20 @@ public static class MenuWords
         string t = (typed ?? "").Trim();
         return IsAddress(t) ? $"Join {t} on this network" : "Join " + t.ToUpperInvariant();
     }
+
+    public static string NoteKept(string where) => $"Playtest note  <b>F10</b>{where}: a picture and a line, kept in the notes folder beside your saves";
+
+    public static string Keys(bool byPad) => byPad
+        ? "Move  <b>left stick</b>      Look  <b>right stick</b>\n" +
+          "Run  <b>press the left stick</b>      Jump  <b>A</b>      Rest  <b>B</b>\n" +
+          "Hands  <b>left and right triggers</b>: hold to take hold, let go to drop\n" +
+          "What you hold decides what the left stick does. To throw, pull the other, empty hand's trigger to wind up, then let go.\n" +
+          "Menu  <b>Start</b>      Mute your voice  <b>M</b> on the keyboard\n" +
+          NoteKept(" on the keyboard")
+        : "Move  <b>WASD</b>      Look  <b>mouse</b>      Run  <b>Shift</b>\n" +
+          "Jump  <b>Space</b>      Rest  <b>C</b>\n" +
+          "Hands  <b>left and right mouse</b>: hold to take hold, let go to drop\n" +
+          "What you hold decides what WASD does. To throw, close the other, empty hand to wind up, then let go.\n" +
+          "Menu  <b>Esc</b>      Mute your voice  <b>M</b>\n" +
+          NoteKept("");
 }

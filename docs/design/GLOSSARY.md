@@ -1874,7 +1874,8 @@ and the sailing word follows once in brackets.
 
 **Playtest note**
 : In a build, F10 saves a picture of the view and a line saying where it was
-  and what was going on, so a player can say what they found wrong.
+  and what was going on, so a player can say what they found wrong. Both are
+  kept in the notes folder beside the saves; the menu's Keys page says so.
 
 **Point of sail**
 : A boat's heading against the wind: with the wind behind (a **run**), at an

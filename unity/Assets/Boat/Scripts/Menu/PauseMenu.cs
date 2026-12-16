@@ -467,10 +467,7 @@ public class PauseMenu : MonoBehaviour
         }
         else if (page == Page.Keys)
         {
-            GUILayout.Label("Move  <b>WASD</b>      Run  <b>Shift</b>      Jump  <b>Space</b>      Rest  <b>C</b>\n" +
-                "Hands  <b>left and right mouse</b>: hold to take hold\n" +
-                "What you hold decides what WASD does\n" +
-                "Mute  <b>M</b>      Note a problem  <b>F10</b>      Debug  <b>F2</b>, or the menu's Debug page", note);
+            GUILayout.Label(MenuWords.Keys(byPad), note);
             GUILayout.Space(10f);
             items.Add(("Back", () => { page = Page.Main; chosen = 0; }));
         }

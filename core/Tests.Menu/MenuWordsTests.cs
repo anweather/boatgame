@@ -22,4 +22,23 @@ public class MenuWordsTests
         Assert.AreEqual("Join localhost on this network", MenuWords.JoinTyped("localhost"));
         Assert.IsFalse(MenuWords.IsAddress("BCD678"));
     }
+
+    [Test, Category("Smoke")]
+    public void TheKeysPageTeachesLookingThrowingAndTheMenuOnEachDeviceAndWhereANoteIsKept()
+    {
+        foreach (bool pad in new[] { false, true })
+        {
+            string keys = MenuWords.Keys(pad);
+            StringAssert.Contains("Look", keys);
+            StringAssert.Contains("To throw", keys);
+            StringAssert.Contains("Menu", keys);
+            StringAssert.Contains("notes folder", keys);
+            StringAssert.DoesNotContain("F2", keys);
+            StringAssert.DoesNotContain("Debug", keys);
+        }
+        StringAssert.Contains("<b>Esc</b>", MenuWords.Keys(false));
+        StringAssert.Contains("<b>Start</b>", MenuWords.Keys(true));
+        StringAssert.Contains("triggers", MenuWords.Keys(true));
+        StringAssert.DoesNotContain("WASD", MenuWords.Keys(true));
+    }
 }
