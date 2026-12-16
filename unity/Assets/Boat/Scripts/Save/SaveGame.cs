@@ -6,10 +6,19 @@ using UnityEngine;
 public class SaveGame
 {
     public const int Version = 28;
-    public const string Newer = "Saved by a newer version";
-    public const string WillNotRead = "The save will not read";
-    public const string NothingSaved = "Nothing saved";
-    public const string Broken = "The save was broken: loaded the one before it";
+    public const string Newer = "This save is from a newer Boat. Start Boat again to update.";
+    public const string WillNotRead = "Your save could not be read";
+    public const string NothingSaved = "Nothing saved yet.";
+    public const string Broken = "Your last save was damaged, so the one before it was loaded.";
+    public const string SavedNow = "Saved.";
+
+    public static string NotWritten(string folder) =>
+        $"Not saved: the game could not write to its folder ({folder}). Close anything using it, check the disk has room, and save again.";
+
+    public const string NotSavedElse = "Not saved: something went wrong while saving. Your last save is kept as it was; try again.";
+
+    public static string NotSaved(System.Exception e, string folder) =>
+        e is System.IO.IOException || e is System.UnauthorizedAccessException || e is System.Security.SecurityException ? NotWritten(folder) : NotSavedElse;
     public const string AsideNewer = "newer", AsideUnread = "unread";
 
     public int version = Version;
@@ -273,9 +282,11 @@ public class SaveGame
         string text = store.Text(name);
         if (Parse(text, format, out string problem) != null) return null;
         string kept = AsideOf(name, problem);
-        if (problem != Newer) return WillNotRead + ": saving here keeps it aside as " + kept;
+        if (problem != Newer) return WillNotRead + ", so this is a new game. If you save, the old one is kept beside it as " + kept + ".";
         string by = WrittenBy(text, format);
-        return "Saved by Boat " + (string.IsNullOrEmpty(by) ? "of a newer version" : by) + "; this is " + (string.IsNullOrEmpty(running) ? "an older one" : running) + ". Saving here keeps it aside as " + kept;
+        string here = string.IsNullOrEmpty(running) ? "this one" : "this one (" + running + ")";
+        string from = string.IsNullOrEmpty(by) ? "a newer Boat than " + here : "Boat " + by + ", newer than " + here;
+        return "Your save is from " + from + ". Start Boat again to update and play it. If you save here, a new game is saved and yours is kept beside it as " + kept + ".";
     }
 
     public static SaveGame Read(ISaveStore store, string name, ISaveFormat format, out string said)

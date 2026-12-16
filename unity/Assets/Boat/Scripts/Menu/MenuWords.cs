@@ -1,4 +1,4 @@
-// What the menu says that changes with what the player does: the join code screen's title, hint and middle word, the Play together page's Join row, the Keys page for keys and mouse or for a pad, and each setting's value as the Settings page shows it.
+// What the menu says that changes with what the player does: the join code screen's title, hint and middle word, why a friend's game has no Save, the Play together page's Join row, the Keys page for keys and mouse or for a pad, and each setting's value as the Settings page shows it.
 public static class MenuWords
 {
     public const string CodeTitle = "Your friend's join code";
@@ -6,6 +6,7 @@ public static class MenuWords
     public const string CodeHintPad = "Point the stick at a letter, A takes it · X takes one back · B goes back";
     public const string TypedBox = "Or type a join code or an address";
     public const string JoinWithCode = "Join with a code";
+    public const string HostSaves = "Your friend's game: the host saves it.";
 
     public static string CodeHint(bool byPad) => byPad ? CodeHintPad : CodeHintKeys;
 

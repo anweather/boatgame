@@ -52,7 +52,7 @@ public class PauseMenu : MonoBehaviour
         SettingsApplied.Apply();
     }
 
-    string notice;
+    string notice, updateLine;
 
     public string Notice => notice;
 
@@ -63,6 +63,7 @@ public class PauseMenu : MonoBehaviour
         var args = System.Environment.GetCommandLineArgs();
         var start = StartNotice.Of(Store, SaveName, Format, Application.version, args);
         notice = start.Text;
+        updateLine = start.Update;
         if (!start.SaveRefused) MakeTheSavedCityAhead();
         if (start.SaveRefused) Debug.Log("SAVE refused at the start: " + start.Refused);
         if (start.Update != null) Debug.Log("UPDATE the launcher's line at the start: " + start.Update);
@@ -515,6 +516,7 @@ public class PauseMenu : MonoBehaviour
             }
             if (i == chosen) chosenAt = GUILayoutUtility.GetLastRect();
         }
+        if (page == Page.Main && crew) GUILayout.Label(MenuWords.HostSaves, note);
         if (page == Page.Together && net != null && !together)
         {
             GUILayout.Space(12f);
@@ -671,14 +673,15 @@ public class PauseMenu : MonoBehaviour
             SaveBoats(save);
             foreach (var k in PatchThings.Kept()) save.patches.Add(new SaveGame.PatchesSaved { thing = k.thing, state = k.state, dials = k.dials });
             SaveGame.Write(Store, SaveName, save, Format);
-            notice = null;
+            notice = updateLine;
             keeping = true;
-            Say("Saved");
+            Say(SaveGame.SavedNow);
             Debug.Log("SAVE written, " + save.crew.Count + " of the crew");
         }
         catch (System.Exception e)
         {
-            Say("Not saved: " + e.Message);
+            Say(SaveGame.NotSaved(e, GameFolder.Path));
+            Debug.LogWarning("SAVE not written: " + e);
         }
     }
 
@@ -698,7 +701,7 @@ public class PauseMenu : MonoBehaviour
     {
         if (loading) return;
         var save = SaveGame.Read(Store, SaveName, Format, out string said);
-        if (save == null) { Say(said ?? "Nothing saved"); return; }
+        if (save == null) { Say(said ?? SaveGame.NothingSaved); return; }
         Show(false);
         if (said != null) Say(said);
         keeping = true;

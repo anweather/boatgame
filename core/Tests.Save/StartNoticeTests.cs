@@ -23,8 +23,8 @@ public class StartNoticeTests
         store.Put("save.json", Newer);
         string[] args = { "Boat.exe", UpdateLine.Flag, "Boat 0.0.12 (stable), going back failed: staying on this version" };
         var notice = StartNotice.Of(store, "save.json", Json, "0.0.12", args);
-        Assert.AreEqual("Saved by Boat 0.0.13; this is 0.0.12. Saving here keeps it aside as save.newer.json", notice.Refused);
-        Assert.AreEqual("Saved by Boat 0.0.13; this is 0.0.12. Saving here keeps it aside as save.newer.json\nBoat 0.0.12 (stable), going back failed: staying on this version", notice.Text);
+        Assert.AreEqual("Your save is from Boat 0.0.13, newer than this one (0.0.12). Start Boat again to update and play it. If you save here, a new game is saved and yours is kept beside it as save.newer.json.", notice.Refused);
+        Assert.AreEqual("Your save is from Boat 0.0.13, newer than this one (0.0.12). Start Boat again to update and play it. If you save here, a new game is saved and yours is kept beside it as save.newer.json.\nBoat 0.0.12 (stable), going back failed: staying on this version", notice.Text);
         Assert.IsTrue(notice.SaveRefused);
         Assert.IsTrue(notice.OpensTheMenu(args));
         Assert.AreEqual(Newer, store.Text("save.json"), "saying so changes nothing in the store");
@@ -66,7 +66,7 @@ public class StartNoticeTests
         var store = new MemorySaveStore();
         store.Put("save.json", "{ not a save");
         var notice = new StartNotice(SaveGame.Refused(store, "save.json", Json, "0.0.12"), "  ");
-        Assert.AreEqual(SaveGame.WillNotRead + ": saving here keeps it aside as save.unread.json", notice.Text);
+        Assert.AreEqual(SaveGame.WillNotRead + ", so this is a new game. If you save, the old one is kept beside it as save.unread.json.", notice.Text);
         Assert.IsNull(notice.Update);
     }
 }
