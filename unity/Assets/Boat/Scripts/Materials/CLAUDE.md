@@ -8,7 +8,7 @@ Round 2 (M02) added its Unity half: the kit's materials made once (`MaterialLibr
 `Substance.Leaf`), the city's doors the kit's doorway, the anchor's stone the kit's stone only (its own grey fallback gone),
 the sail its own swatch, people's skin and bone (`Substance.Skin`, `Bone`, read by the ship's hands and the city's people),
 and the stand-ins' measured means and palette material (`StandInLooks`). Round 4 (M04) put the cities on it: each city look
-(`CityLooks`, in the island maker) is a kit look in its kind or under its city's layer, people's dark is `Substance.Hair`,
+(`CityLooks`, in the building kit since C164) is a kit look in its kind or under its city's layer, people's dark is `Substance.Hair`,
 the city's people's darker skin `SubstanceKind.DarkSkin`, and the face makes a city's materials (`Averaging`, `Coloured`). Since C109 it holds the one material of a part a city's kit does not have yet (the user, 2026-12-04: "see at a glance
 what still needs a material"): `Swatches.Missing` (magenta, no gloss, `PaintRecipe.Checker`), `Paint.Checker` (two checks
 a side, white and black, the corner's check white so a mesh without UVs draws magenta), and `MaterialLibrary.Missing`
@@ -21,9 +21,9 @@ patches' burn numbers (`PatchMaterial`).
 
 - **Is:** `Boat.Materials` (M01), a leaf (the user, 2026-12-03: "make sure the material library doesn't create a
   spiderweb of coupling"): it references no assembly of ours, and only an assembly that names a library type references it,
-  today the look, the land, the boats, the meteor, the player, the scene's parts (`Boat.Parts`), the land's tests, its own,
-  and since M03 the city's look and scene (`Boat.CityLook`, `Boat.CityScene`), since M04 the island maker (`Boat.IslandMaker`,
-  for the cities' looks; 11 of the 24 M01 first gave it). Their module rows in `tools/work/modules.txt` list `materials`, no other. A module never
+  today the look, the land, the boats, the meteor, the player, the measurers (`Boat.Measure`), the scene's parts (`Boat.Parts`),
+  the land's tests, its own, the city (`Boat.City`, `Boat.CityScene`), the island maker (`Boat.IslandMaker`) and the
+  building kit (`Boat.Kit`, `Boat.KitDrawn`, C164). Their module rows in `tools/work/modules.txt` list `materials`, no other. A module never
   reaches another through the library. The lint's `reference` rule (`tools/work/rules/references.mjs`) fails a reference to it,
   or to any of ours, that nothing in the assembly uses.
 - **Faces:** `Swatches.Of(substance, kind, form, variant)`, `KitPalette.SwatchOf(look)` and `SwatchOf(look, kind)` (M04: a kit look in a kind, by its `RecipeOf`), `SubstanceFamily.Of(substance)`,
@@ -40,7 +40,8 @@ patches' burn numbers (`PatchMaterial`).
   boats' `Sail.shader` includes it), with the one writer of the globals they read, `KitPatches` (`Show`, `Hide`, `Holes`;
   moved with them, so the library reaches no module above it; the cells on the graphics card stay the land's, `KitPatchCells`). `KitSunShadow.hlsl` draws the sun's shadow on the kit crisp where it meets its caster and softer the farther that is (a search of the shadow map for the caster's gap, then a filter that wide: `KitSunSpread` metres a metre, `KitSunSharpest` to `KitSunWidest`), added to URP's own sun term as the difference, only where the pipeline has soft shadows (the PC's; C149, the user's wall-shadow pair). `KitGround.hlsl` stains a built thing's foot where a test ground has handed the kit its heights (`KitGroundStain`), and weathers a renderer marked `KitDrawn.Washed` (rendering layer 11: limewash and cob) with streaks, flakes and grime. **Tests:** `Tests/SwatchTests.cs`, run by the core
   (`core/Tests.Materials/`, its row in `core/Tests.props`) and by the Editor (`Boat.Materials.Tests`), and
-  `Tests/MaterialLibraryTests.cs` (the Editor's: the face's lifecycle, a look made once, the scene's looks from their swatches).
+  `Tests/MaterialLibraryTests.cs` (the Editor's: the face's lifecycle, a look made once, the scene's looks from their swatches),
+  `Tests/StandInLooksTests.cs` (the Editor's: a texture's mean, a look from afar, a stand-in level's material).
   **Scene part:** `Editor/MaterialLibraryPart` (in `Boat.Parts` by `Editor/Boat.Parts.asmref`, order 680, before the
   kit's `BuildingKitPart`): the "Material library" with each look's material from its swatch, put as "materials" for the
   village's, the boats', the castaway's, the robot's and the city's parts. The materials stay in `Assets/Boat/Materials/`.
@@ -84,8 +85,8 @@ patches' burn numbers (`PatchMaterial`).
 - **The flora palette** (`FloraKind`, `FloraPalette`, F60): each warm-island plant kind's three leaf greens (sunlit warm
   and light, mid, shade cool and deep), underside, new and dead leaf, flowers, fruit, bark, other leaf forms (red ti, a
   turning almond) and its tint range (a hue turn and a brightness spread a plant takes from its seed), linear colours
-  written as the sRGB hex a painter reads (`FloraPalette.Hex`). Not drawn by the game yet: the PC swaps it in after the
-  user approves it (`docs/design/studies/island-flora/kit/`). Its rules (the three greens step from warm sun to cool shade,
+  written as the sRGB hex a painter reads (`FloraPalette.Hex`). The game's plants take it (`FloraPalette.ShaderTint`, the
+  look's flora shapes; the study `docs/design/studies/island-flora/kit/`). Its rules (the three greens step from warm sun to cool shade,
   undersides paler and greyer, dead leaves warm) are `core/Tests.Materials/FloraPaletteTests.cs`.
 
 ## Gotchas
