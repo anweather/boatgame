@@ -608,6 +608,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         this.now.hourByHand = !(dayByClock && Application.isPlaying);
         float baseIntensity = sun != null ? (sunIntensity >= 0f ? sunIntensity : sun.intensity) : 1f;
         var dir = NightSky(SunDirection(HourHere, Latitude), baseIntensity, out var lightNow);
+        GreenFlash.Set(Here.Seen, FogLook, HourHere, Latitude, Pace.HourSeconds);
         if (Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
         {
             // The sun moved: the water's picture of the sky and the ambient light catch up now.
