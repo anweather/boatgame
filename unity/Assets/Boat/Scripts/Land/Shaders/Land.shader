@@ -254,6 +254,8 @@ Shader "Boat/Land"
             #pragma multi_compile _ _SAND_PATCH
             #pragma multi_compile_local _ _SAND_OVERLAY
             #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #include "../../World/Shaders/GroundShade.hlsl"
 
             struct Attributes
             {
@@ -439,9 +441,10 @@ Shader "Boat/Land"
                 float cellSheen = 0.0;
                 half4 cellsHere = ValleyCellsAt(p.xz);
                 float cellPixel = max(fwidth(p.x), fwidth(p.z));
+                float leadStep = fwidth(ValleyCellsLead(cellsHere));
                 [branch] if (any(cellsHere > 0.0))
                 {
-                    ValleyGround onCells = ValleyCellsOnGround(cellsHere, color, p.xz, _Time.y, cellPixel);
+                    ValleyGround onCells = ValleyCellsOnGround(cellsHere, color, p.xz, _Time.y, cellPixel, leadStep);
                     color = onCells.color;
                     cellGlow = onCells.glow;
                     cellSheen = onCells.sheen;
@@ -459,7 +462,7 @@ Shader "Boat/Land"
                     float gathered = clamp(1.0 + squeeze * 0.4 * saturate(deep / 0.7) * exp(-deep / 6.0), 0.75, 1.6);
                     sunHere *= gathered * gathered * 1.2;
                 }
-                half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation * sunHere) + SampleSH(n) * (1.0 - palmShade.g);
+                half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation * sunHere) + SampleSH(n) * ((1.0 - palmShade.g) * GroundShadeAt(input.positionCS));
                 lit += FireLightShadowedOn(p, n, 0.25, _Time.y, GetNormalizedScreenSpaceUV(input.positionCS));
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 float sheen = max(max(shine * sandy, water * 1.2), max(_Wet * bare * 0.45 + damp * 0.12, puddle * 1.4));

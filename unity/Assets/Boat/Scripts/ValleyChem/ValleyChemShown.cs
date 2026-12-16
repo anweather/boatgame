@@ -331,6 +331,7 @@ public class ValleyChemShown : MonoBehaviour
         {
             Valley.Step(places);
             Stepped();
+            if ((t + 1) % ValleyCellLook.AgeingEvery == 0) LookAll();
         }
         LookAll();
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "VALLEY CHEM run ahead {0:0} s: {1}", seconds, Said()));
@@ -567,14 +568,14 @@ public class ValleyChemShown : MonoBehaviour
 
     public const float FrontPivot = 0.44f, FrontScreenMost = 0.35f, BandWide = 1.6f, BandHigh = 1.5f, BandLife = 1.3f;
     public const float TongueHigh = 1.25f, TongueLeast = 0.6f, TongueMost = 1.4f, TongueThin = 0.8f, TongueLife = 1.3f, HeadTaller = 1.2f, LeanMost = 28f, TongueCard = 1.08f, TongueDepth = 1.4f, TongueDimmest = 0.6f;
-    public const float WallNear = 30f;
-    public const int TongueEvery = 2, BandEvery = 8, BlazeMost = 1000, LineSmokes = 3;
+    public const float WallNear = 30f, WallSpread = 3.2f;
+    public const int TongueEvery = 2, BandEvery = 8, BlazeMost = 1600, LineSmokes = 3;
     public const float LineSmokeFrom = 1.6f, LineSmokeLean = 3.2f;
 
-    void Tongue(ParticleSystem.EmitParams ep, int x, int y, Vector3 foot, int stride, Vector3 drift, Vector3 right)
+    void Tongue(ParticleSystem.EmitParams ep, int x, int y, Vector3 foot, int stride, Vector3 drift, Vector3 right, bool wall = false)
     {
         uint h = (uint)(x * 73856093) ^ (uint)(y * 19349663);
-        int gate = Mathf.Max(1, TongueEvery / Mathf.Max(1, stride));
+        int gate = wall ? 1 : Mathf.Max(1, TongueEvery / Mathf.Max(1, stride));
         var (dx, dy) = Look.Unburnt(x, y);
         var ahead = Drawn(x + dx, y + dy) - foot;
         ahead.y = 0f;
@@ -588,7 +589,9 @@ public class ValleyChemShown : MonoBehaviour
             float high = TongueHigh * Mathf.Lerp(TongueLeast, TongueMost, k) * (1f + HeadTaller * head);
             float wide = high * TongueThin * (0.8f + 0.4f * u);
             float back = ((e >> 5) & 1023) / 1023f;
-            ep.position = foot + new Vector3((u - 0.5f) * 0.9f, 0.02f, (v - 0.5f) * 0.9f) - ahead.normalized * back * TongueDepth;
+            var side = new Vector3(-ahead.z, 0f, ahead.x).normalized;
+            float spread = wall ? WallSpread : 0.9f;
+            ep.position = foot + side * ((u - 0.5f) * spread) + ahead.normalized * ((v - 0.5f) * 0.5f) + Vector3.up * 0.02f - ahead.normalized * back * TongueDepth;
             ep.velocity = Vector3.up * 0.25f + drift * 0.5f;
             ep.startSize3D = new Vector3(wide, high * TongueCard, 1f);
             ep.rotation = lean * (0.7f + 0.6f * v);
@@ -711,7 +714,7 @@ public class ValleyChemShown : MonoBehaviour
         {
             int close = Look.PickEdge(eye, WallNear, FlamesAtOnce, turn, pickedNear);
             int closeStride = ValleyCellLook.Stride(close, FlamesAtOnce);
-            foreach (var (x, y) in pickedNear) Tongue(ep, x, y, Drawn(x, y), closeStride, drift, right);
+            foreach (var (x, y) in pickedNear) Tongue(ep, x, y, Drawn(x, y), closeStride, drift, right, true);
         }
         ep.ResetRotation();
         FrontLights(Look.BurningCount);

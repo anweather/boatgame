@@ -1,4 +1,4 @@
-// The valley isle's cells as they are drawn (I26b), without Unity: fresh ground packs to nothing and sends nothing; a fire lit beside a player on the landing is sent as burning in its chunk and only changed chunks are sent, a far chunk never; it leaves scorch behind, the drawn fire stays the world's, and the flames are picked a few at a time near the eye, every one in its turn and the front's from its edge alone, with the fire's middle beside where it was lit; a flame stands where the ground draws its cell; looked at a chunk at a time while it burns, every awake cell is drawn as the world has it; wet ground shows wet and dries while it is looked at; douse puts every fire in the awake chunks out.
+// The valley isle's cells as they are drawn (I26b), without Unity: fresh ground packs to nothing and sends nothing; a fire lit beside a player on the landing is sent as burning in its chunk and only changed chunks are sent, a far chunk never; it leaves scorch behind, black char that pales to grey ash over a minute, the drawn fire stays the world's, and the flames are picked a few at a time near the eye, every one in its turn and the front's from its edge alone, with the fire's middle beside where it was lit; a flame stands where the ground draws its cell; looked at a chunk at a time while it burns, every awake cell is drawn as the world has it; wet ground shows wet and dries while it is looked at; douse puts every fire in the awake chunks out.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -167,7 +167,7 @@ public class ValleyCellLookTests
                 int x = (cx << Chunks.Shift) + (i & Chunks.Mask), y = (cy << Chunks.Shift) + (i >> Chunks.Shift);
                 ValleyCellLook.Pack(all[i], ValleyCells.Of(Cells().ground.LookOf(x, y)), v.world.Tick, v.world.Rules.Sim.DampTicks, v.world.Rules.Sim.Fire.Ash, v.world.Rules.Sim.Fire.Smoke, want, 0);
                 for (int ch = 0; ch < ValleyCellLook.Channels; ch++)
-                    if (look.At(x, y, ch) != want[ch]) wrong++;
+                    if (!Drawn(look.At(x, y, ch), want[ch], ch, want[ValleyCellLook.Fire])) wrong++;
                 cellsSeen++;
             }
         }
@@ -175,6 +175,31 @@ public class ValleyCellLookTests
         Assert.That(mostAtOnce, Is.EqualTo(1), "a chunk a look");
         Assert.That(look.BurningCount, Is.GreaterThan(9), "it spread");
         Assert.That(wrong, Is.Zero, "every awake cell drawn as the world has it");
+    }
+
+    static bool Drawn(byte drawn, byte world, int channel, byte fire) =>
+        drawn == world || (channel == ValleyCellLook.Scorch && world == ValleyCellLook.Ash && fire == 0 && drawn >= ValleyCellLook.FreshAsh && drawn <= ValleyCellLook.Ash);
+
+    [Test]
+    public void BurntGroundAgesFromCharToAshOverAMinute()
+    {
+        var (v, look, here) = Woken();
+        Assert.That(v.MeadowNear(v.CellOf(Landing()).x, v.CellOf(Landing()).y, out var fire), "a meadow by the landing");
+        v.Light(fire.x, fire.y);
+        var seen = new List<byte>();
+        for (int t = 0; t < ValleyCellLook.AshAfter * 2; t++)
+        {
+            v.Step(here);
+            look.Look();
+            if (t % ValleyCellLook.AgeingEvery == 0) seen.Add(look.At(fire.x, fire.y, ValleyCellLook.Scorch));
+        }
+        var ash = seen.Where(b => b > 0).ToList();
+        TestContext.Out?.WriteLine("VALLEY LOOK the lit cell's scorch every 10 s: " + string.Join(" ", seen));
+        Assert.That(ash.First(), Is.LessThan(ValleyCellLook.FreshAsh + 20), "fresh char first");
+        Assert.That(ash.Last(), Is.EqualTo(ValleyCellLook.Ash), "grey ash after a minute");
+        Assert.That(ash.Zip(ash.Skip(1), (a, b) => b >= a).All(up => up), "it only pales");
+        Assert.That(ValleyCellLook.Aged(ValleyCellLook.AshAfter), Is.EqualTo(ValleyCellLook.Ash));
+        Assert.That(ValleyCellLook.Aged(0), Is.EqualTo(ValleyCellLook.FreshAsh));
     }
 
     [Test]
