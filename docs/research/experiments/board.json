@@ -526,5 +526,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1161,
+  "theme": "play",
+  "question": "can the helm read from a crewmate's held-out arm which way a sign lies, or does the arm (out along the body, about 7 degrees off the look, never up or down) point too far off to steer by?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1162,
+  "theme": "play",
+  "question": "should a swimmer overboard show the crew they are tiring (slower strokes, head lower, an arm waved), so the helm can judge reaching them in time, where now only the swimmer's own screen darkens?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
