@@ -25,8 +25,8 @@ public partial class Sailor
         Stagger += stagger;
         staggeredAt = GameClock.Now;
         bool hurts = HostRules.PlayersHurtPlayers, knocks = PlayerBlows.Knocks(blow, by, struck, hurts);
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "BLOW taken from a player: {0:0} J, pushed {1:0.00} m/s, {2}", blow, stagger.magnitude,
-            knocks ? "knocked down" : !hurts ? "not knocked down: players cannot hurt players here" : "not hard enough to knock down"));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "BLOW taken from a player: {0:0} J, pushed {1:0.00} m/s, {2} (struck by player {3}, this is player {4})", blow, stagger.magnitude,
+            knocks ? "knocked down" : !hurts ? "not knocked down: players cannot hurt players here" : "not hard enough to knock down", by, struck));
         if (knocks) KnockDown(KnockedDown.ComesToAfter);
     }
 
