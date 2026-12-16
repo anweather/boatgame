@@ -482,5 +482,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1153,
+  "theme": "building",
+  "question": "would a village readying for a storm (boats hauled up and turned over, washing in, nets carried in, doors shut) tell a crew on the water a storm is coming, and from how far?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1154,
+  "theme": "building",
+  "question": "would a hand-made village laid again on a second island, turned, mirrored and each building re-dressed from that island's seed, be taken for a different village by a player who has seen the first?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
