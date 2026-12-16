@@ -146,6 +146,16 @@ out now (`PlantShapeFacesTests`), and beach plants under the open sky take its f
 The torch cools more by day (`_DayCools`, `FireOption.TorchDayCools`). Views `tools/views/near/x44-fire-views.txt`
 (with the burn from above after 120 s, and the beach's sticks); rounds `unity/Builds/pictures/X44/`.
 
+The torch by day (X45, after X31's dusk photo `X31/refs/torch-1.jpg`). It read as smooth orange blobs. By day only
+(`_DayTear`, `FireOption.TorchDayTear`, times the sun's light), its flipbook is bitten by rising noise at its edges, never
+added to (`FireOptions.hlsl` `TornByDay`: an added noise grew loose flecks in the air, round 1), so the licks tear; its
+core at the head keeps its full heat (no `_DayCools` there), so it goes pale cream; its cover falls with its heat, so
+the outer tongues are see-through; and its soot no longer covers (it showed as a brown glassy lobe). Its smoke by day is
+dark (`Torch.DaySmoke`, `Torches.Daylight`: 1 from 8 h to 17 h, 0 from 19 h to 6 h) and 2.4 times as much
+(`DaySmokes`), and starts `SmokeAbove` up the stick from the head (it started beside it: the shape's offset was
+along the stick's local up, which is sideways on an upright torch). Night and the bonfire are unchanged. Views
+`tools/views/near/x45-torch-views.txt`; rounds and sheet `unity/Builds/pictures/X45/`.
+
 A volumetric fire (a box marched through, 32 steps of rising noise) was tried on the village's fire at 6 m at night
 (`unity/Builds/pictures/X31/volume-trial/`): smoother, but one lump with no separate licks and a flat top where its box
 ends, a box a fire to place and a march over every pixel it covers; not clearly better than the tongues, so not kept.

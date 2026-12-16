@@ -1,0 +1,6 @@
+# X45: the torch by day at 2 m (torn licks, a pale core, see-through edges, a little dark smoke), by night and the bonfire at 3 m by night to see they do not move. Taken with views.mjs --game -views-saved --game 1920x1080.
+torch-2m-day  12  xyz:117.3,5.3,316.8  270  -28  60  humidity=0.2,overcast=0,mid=0  torch  -
+torch-2m-night  22  xyz:117.3,5.3,316.8  270  -28  60  humidity=0.2,overcast=0,mid=0  torch  -
+bonfire-3m-night  22  xyz:109.6,5.3,316.8  270  -14  60  humidity=0.2,overcast=0,mid=0  -  -
+torch-2m-day-b  12.3  xyz:117.3,5.3,316.8  270  -28  60  humidity=0.2,overcast=0,mid=0  torch  -
+torch-2m-day-c  15  xyz:117.3,5.3,316.8  270  -28  60  humidity=0.2,overcast=0,mid=0  torch  -

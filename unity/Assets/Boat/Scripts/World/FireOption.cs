@@ -22,8 +22,8 @@ public static class FireOption
         return k < 0 ? Default : (Kind)k;
     }
 
-    static readonly int ModeId = Shader.PropertyToID("_FireMode"), SheetId = Shader.PropertyToID("_FireSheet"), MotionId = Shader.PropertyToID("_FireMotion"), FpsId = Shader.PropertyToID("_FireFps"), CoverId = Shader.PropertyToID("_Cover"), LayerId = Shader.PropertyToID("_FireLayer"), HotId = Shader.PropertyToID("_FireHot"), CoolsId = Shader.PropertyToID("_FireCools"), SootId = Shader.PropertyToID("_Soot"), TornId = Shader.PropertyToID("_Torn"), TowardEyeId = Shader.PropertyToID("_TowardEye"), FogThroughId = Shader.PropertyToID("_FogThrough"), DayCoolsId = Shader.PropertyToID("_DayCools");
-    public const float ShipTorn = 0.22f, TorchTowardEye = 0.14f, MeadowFogThrough = 0.6f, TorchDayCools = 0.55f;
+    static readonly int ModeId = Shader.PropertyToID("_FireMode"), SheetId = Shader.PropertyToID("_FireSheet"), MotionId = Shader.PropertyToID("_FireMotion"), FpsId = Shader.PropertyToID("_FireFps"), CoverId = Shader.PropertyToID("_Cover"), LayerId = Shader.PropertyToID("_FireLayer"), HotId = Shader.PropertyToID("_FireHot"), CoolsId = Shader.PropertyToID("_FireCools"), SootId = Shader.PropertyToID("_Soot"), TornId = Shader.PropertyToID("_Torn"), TowardEyeId = Shader.PropertyToID("_TowardEye"), FogThroughId = Shader.PropertyToID("_FogThrough"), DayCoolsId = Shader.PropertyToID("_DayCools"), DayTearId = Shader.PropertyToID("_DayTear");
+    public const float ShipTorn = 0.22f, TorchTowardEye = 0.14f, MeadowFogThrough = 0.6f, TorchDayCools = 0.55f, TorchDayTear = 1f;
 
     static readonly Dictionary<(Material, string), Material> dressed = new();
 
@@ -86,6 +86,7 @@ public static class FireOption
         {
             m.SetFloat(TowardEyeId, TorchTowardEye);
             m.SetFloat(DayCoolsId, TorchDayCools);
+            m.SetFloat(DayTearId, TorchDayTear);
         }
         if (sheet == "meadow" || sheet == "blaze") m.SetFloat(FogThroughId, MeadowFogThrough);
         dressed[(shared, sheet)] = m;

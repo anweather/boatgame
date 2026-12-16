@@ -78,14 +78,15 @@ test('a bench that crashed is not held to its lines: each lined view with no row
 
 test('after a batch: each check that fails is bisected from where it last passed, and passing ones move up', () => {
   const n = {
-    steps: { build: { code: 0 }, corePlain: { code: 0 }, faults: { code: 1 }, core: { code: 1 }, tour: { code: 0 }, bench: { code: 0 } },
+    steps: { build: { code: 0 }, corePlain: { code: 0 }, faults: { code: 1 }, core: { code: 1 }, tour: { code: 0 }, repeat: { code: 2 }, bench: { code: 0 } },
     guards: [{ name: 'tied', pass: false, editor: true }, { name: 'arrive', pass: true, build: true }, { name: 'walk', pass: false, editor: true }],
     golden: [{ name: 'dock', pass: true }],
     net: { plain: 0, 'plain-three': 1 },
     drops: [], unmeasured: [],
   };
   const checks = checksOf(n);
-  assert.deepEqual(checks.filter((c) => !c.pass).map((c) => c.name), ['planted faults', 'core long', 'guard tied', 'guard walk', 'net plain-three']);
+  assert.deepEqual(checks.filter((c) => !c.pass).map((c) => c.name), ['planted faults', 'core long', 'tour twice', 'guard tied', 'guard walk', 'net plain-three']);
+  assert.equal(checks.find((c) => c.name === 'tour twice').command, 'node tools/make/build.mjs && node tools/check/tour.mjs quick repeat 2');
   assert.equal(checks.find((c) => c.name === 'core plain').command, 'dotnet test core');
   assert.equal(checks.find((c) => c.name === 'planted faults').command, 'node tools/check/faults.mjs');
   assert.equal(checks.find((c) => c.name === 'guard arrive').command, 'node tools/make/build.mjs && node tools/check/guards.mjs arrive --no-film');
