@@ -147,7 +147,10 @@ this folder, the way the dock's bell is struck: look and close a hand.
   for `joltSeconds`, what they held let go); on a mast its sail splits (`Sail.SplitMast`), on the keeper the bolt runs
   down the ship's patches (`MastLightning.Hit`, `PatchFire.Bolt`: dry burns at the head, wet bursts, a soaked head blown
   off), and a sailor aloft over 2 m or within 1 m of its foot is knocked down; a player struck standing is knocked
-  down. On land the cells wait, as the meteor's do.
+  down. On land the cells wait, as the meteor's do. A bolt another player cast knocks, jolts or washes up no player while
+  the host keeps players from hurting players (B492, the user, 2026-12-16: `PlayerHarm.Hurts`, the cast sending its
+  caster's id in the `Charm` message's boat field); a player's own bolt still reaches them, and the masts, the patches
+  and the sea are struck whatever the setting. The meteor harms boats only, never a body, so it has nothing to ask.
 - **Casting:** the lightning charm (below), or `Lightnings.Here.Cast(from, aim)`.
 - **Checks:** `dotnet test core/Tests.Chemistry --filter LightningStrikeTests`; `dotnet test core/Tests.Boats --filter
   Struck` (the masts); `node tools/measure/meteor/lightning.mjs [--film <folder>]` (the ship's main mast struck dry and

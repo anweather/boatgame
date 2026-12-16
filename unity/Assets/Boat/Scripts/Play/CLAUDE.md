@@ -141,7 +141,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   (`PlayerBlows.Stagger`, the tip's rebound shared with an 80 kg body) go to the struck player's machine
   (`IShared.Struck`, `NetSailor.StruckRpc`), where `Sailor.TakeBlow` pushes the body always (`Stagger`, eased over
   `StaggerFor`, walking ashore or on deck) and knocks it down only when the host lets players hurt players and the
-  blow is `HeldPole.KnocksFrom` or more. Boats harm no player either way. `PlayerBlowsTests`; two players:
+  blow is `HeldPole.KnocksFrom` or more. The one rule is `PlayerHarm.Hurts(by, struck, setting)` (World,
+  `core/Tests.World/PlayerHarmTests`, B492): another player's harm only with the setting on, one's own always, the
+  world's always; the hand blow (its sender's client id, `StruckRpc`'s `RpcParams`) and the lightning charm ask it. Boats harm no player either way. `PlayerBlowsTests`; two players:
   `node tools/make/net.mjs <folder> 70 local strike` (`Net/Runs/NetStrikeTest`, the host chopping an oar through the
   joiner's body off and then on, through `PolesHeld.TestSwing`).
 - **Knocked down** (B296, D24; `KnockedDown` and `HelpUp`, pure C# in the core; in play by `SailorKnocked.cs`): a blow that

@@ -82,9 +82,9 @@ public class NetSailor : NetworkBehaviour, IMate
     public void Struck(Vector3 stagger, float blow) => StruckRpc(stagger, blow);
 
     [Rpc(SendTo.Owner)]
-    void StruckRpc(Vector3 stagger, float blow)
+    void StruckRpc(Vector3 stagger, float blow, RpcParams rpc = default)
     {
-        if (Sailor.Mine != null) Sailor.Mine.TakeBlow(stagger, blow);
+        if (Sailor.Mine != null) Sailor.Mine.TakeBlow(stagger, blow, (int)rpc.Receive.SenderClientId, Who);
     }
 
     [Rpc(SendTo.Owner)]
