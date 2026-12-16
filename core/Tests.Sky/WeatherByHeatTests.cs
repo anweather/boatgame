@@ -1,3 +1,4 @@
+using System.Threading;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -58,5 +59,40 @@ public class WeatherByHeatTests
             var now = LandAndSeaBreeze.At(1, dock, hour, pace);
             Assert.AreEqual(LandAndSeaBreeze.SeaShape(hour, pace), now.sea, 0.02f, $"at {hour} h");
         }
+    }
+
+    [Test]
+    public void AHotCalmsPlanFollowsAMovedWeatherStartAsAFreshPlanDoes()
+    {
+        var site = FromWall(100f);
+        Assert.GreaterOrEqual(Calm.Hot(site), 0.5f);
+        var a = PaceSettings.Default;
+        var b = a;
+        b.weatherStart += a.DaySeconds / 6.0 * a.weatherPace;
+        static T Fresh<T>(System.Func<T> ask)
+        {
+            T got = default;
+            var t = new Thread(() => got = ask());
+            t.Start();
+            t.Join();
+            return got;
+        }
+        long moved = -1;
+        for (long g = 0; g < 40 && moved < 0; g++)
+        {
+            long at = g;
+            var fromA = Fresh(() => Calm.Plan(7, 3, 5, at, site, a));
+            var fromB = Fresh(() => Calm.Plan(7, 3, 5, at, site, b));
+            if (!double.IsNaN(fromA.start) && !double.IsNaN(fromB.start) && fromA.start != fromB.start) moved = g;
+        }
+        Assert.GreaterOrEqual(moved, 0, "a period whose hot calm moves with the weather's start");
+        var fresh = Fresh(() => Calm.Plan(7, 3, 5, moved, site, b));
+        var afterA = Fresh(() =>
+        {
+            Calm.Plan(7, 3, 5, moved, site, a);
+            return Calm.Plan(7, 3, 5, moved, site, b);
+        });
+        Assert.AreEqual(fresh.start, afterA.start);
+        Assert.AreEqual(fresh.lasts, afterA.lasts);
     }
 }
