@@ -156,10 +156,11 @@ export function twinRows(text) {
     const m = /clock=([\d.]+)/.exec(line);
     if (!m) continue;
     const hour = /hour=([\d.]+)/.exec(line);
+    const own = /^t=([\d.]+)/.exec(line);
     const boats = {}, players = {};
     for (const b of line.matchAll(/\| ([^|]+?) at \(([-\d.]+),([-\d.]+),([-\d.]+)\) water=[-\d.]+ heading=(\d+) rudder=(-?\d+)/g)) boats[b[1]] = { at: [Number(b[2]), Number(b[3]), Number(b[4])], heading: Number(b[5]), rudder: Number(b[6]) };
     for (const p of line.matchAll(/\| player (\d+)(?: \(me\))? at \(([-\d.]+),([-\d.]+),([-\d.]+)\)/g)) players[p[1]] = [Number(p[2]), Number(p[3]), Number(p[4])];
-    out.push({ clock: parseFloat(m[1]), hour: hour ? parseFloat(hour[1]) : NaN, boats, players });
+    out.push({ clock: parseFloat(m[1]), own: own ? parseFloat(own[1]) : NaN, hour: hour ? parseFloat(hour[1]) : NaN, boats, players });
   }
   return out;
 }
@@ -195,6 +196,7 @@ export function agree(hostText, clientText, limits = Agree) {
   let held = 0, holding = false, resumed = -Infinity;
   for (const [k, c] of client.entries()) {
     if (c.clock <= 0) continue;
+    if (k > 0 && client[k - 1].own === c.own && client[k - 1].clock === c.clock) continue;
     if (k > 0 && client[k - 1].clock >= c.clock) { held++; holding = true; continue; }
     if (holding) { holding = false; resumed = c.clock; }
     if (c.clock < resumed + JumpSettles) { held++; continue; }

@@ -502,3 +502,16 @@ test("a joiner's report while its shared clock holds is left out, and said (T161
   const hostStill = host.replace(/player 0 \(me\) at \(1\.00/g, 'player 0 (me) at (1.00');
   assert.ok(reports.agree(hostStill, caught).worst.player.v < 0.5, 'the first report after the clock runs on is left out');
 });
+
+test("a joiner's report written twice is one report, not its shared clock held (B423)", () => {
+  const walk = (c) => 1.4 * c;
+  const host = Array.from({ length: 20 }, (_, k) => 115 + k * 0.5).map((c) => twin(c, 'Log raft', [[0, 1, true], [1, walk(c), false]])).join('\n');
+  const once = Array.from({ length: 10 }, (_, k) => 116 + k);
+  const twice = once.flatMap((c) => [c, c]).map((c) => `t=${(c - 80).toFixed(1)} client ${twin(c, 'Log raft', [[0, 1, false], [1, walk(c), true]])}`).join('\n');
+  const r = reports.agree(host, twice);
+  assert.ok(r.ok, r.lines[0]);
+  assert.equal(r.n, 9, r.lines[0]);
+  assert.doesNotMatch(r.lines[0], /shared clock held/);
+  const stopped = once.map((c) => `t=${(c - 80).toFixed(1)} client ${twin(Math.min(c, 119), 'Log raft', [[0, 1, false], [1, walk(Math.min(c, 119)), true]])}`).join('\n');
+  assert.match(reports.agree(host, stopped).lines[0], /report\(s\) of the joiner's with its shared clock held/);
+});

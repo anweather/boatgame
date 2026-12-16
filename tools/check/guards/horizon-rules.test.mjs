@@ -93,6 +93,7 @@ test("the picture sums: each of the review's tampered pictures fails its rule, t
   for (const name of ['f24-hz-0000-fair', 'f24-alt-250m-0000-away']) assert.ok(!fails(name).includes('block'), `${name}: F24's night glow runs smoothly from the line into the sky over it, no edge: not a blank block (T66)`);
   for (const name of ['t71-hz-0000-storm', 't71-hz-2000-storm']) assert.ok(!fails(name).includes('block'), `${name}: a night storm's smooth glow down to the line, stars and small clouds over it, is not a blank block (T71: the sky over a run is read as the median of nine columns, so a star is not an edge)`);
   assert.ok(fails('t71-hz-1600-storm').includes('block'), 't71-hz-1600-storm: the afternoon haze clipped white (250 to 254 of 255) for 3 degrees over the line is still a block: clipped white is never excused (T66), left to the curator');
+  assert.ok(!fails('b427-alt-500m-down30').includes('block'), "b427-alt-500m-down30: from 500 m looking 30 degrees down the picture holds 1.5 degrees of sky over the line, the haze smoothed by the tone curve's shoulder; the sky that is there is judged, not the 1.5 degrees over the run out of the picture (B427)");
   const fog = items.find((i) => i.name === 'hz-0618-fog');
   const sunless = path.join(out, 'sunless.json');
   writeFileSync(sunless, JSON.stringify([{ ...fog, sunAt: null }]));
