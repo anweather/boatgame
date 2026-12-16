@@ -158,7 +158,7 @@ public static class IceDrift
         IceBreaks.Into(seed, at, Mathf.Min(most, BergReach), land, seen, into);
     }
 
-    static void Near(int seed, Vector2 at, double world, float reach, Layer layer, IReadOnlyList<Vector3> land, List<Piece> into, IceBreaks.Seen seen)
+    public static void Near(int seed, Vector2 at, double world, float reach, Layer layer, IReadOnlyList<Vector3> land, List<Piece> into, IceBreaks.Seen seen)
     {
         float off = IceWall.Line - at.y;
         float slot = SlotOf(layer);

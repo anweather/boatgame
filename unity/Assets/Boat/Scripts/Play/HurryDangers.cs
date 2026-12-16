@@ -1,0 +1,43 @@
+// The dangers a hurried passage looks ahead for (B496, C70: "only real dangers"): land and shoals by the islands' heights, and the sea's own the islands' plan does not hold, the drifting ice (every solid piece IceDrift lays, with IceMargin round it), the ice wall's face and a whirlpool's pull (Whirlpool.Reach); Look gathers the ice and the whirlpools round the boat as the seed and the world's clock lay them, At names the danger at a place, and Ahead walks the boat's heading as far as the land's look ahead (Hurry.Ahead, scaled by her speed), the first danger met its reason.
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+public sealed class HurryDangers
+{
+    public const float IceMargin = 10f, LooksBeyond = 100f;
+
+    public readonly List<IceDrift.Piece> Ice = new();
+    public readonly List<Whirlpool> Pools = new();
+    readonly List<IceDrift.Piece> found = new();
+    int seed;
+
+    public void Look(int seed, Vector2 at, float far, double world)
+    {
+        this.seed = seed;
+        Ice.Clear();
+        float reach = far + LooksBeyond;
+        if (IceWall.Line - at.y < IceDrift.FirstFrom + reach)
+            for (var layer = IceDrift.Layer.Big; layer <= IceDrift.Layer.Fine; layer++)
+            {
+                found.Clear();
+                IceDrift.Near(seed, at, world, reach, layer, null, found, null);
+                foreach (var p in found)
+                    if (IceDrift.Solid(p) && IceDrift.Shown(p.clear) >= 0.5f) Ice.Add(p);
+            }
+        Whirlpools.Near(seed, at, reach, Pools);
+    }
+
+    public Hurry.Why At(Vector2 place, Func<Vector2, float> height)
+    {
+        if (height != null && height(place) > Hurry.Shallow) return Hurry.Why.Land;
+        if (IceWall.Off(seed, place) <= 0f) return Hurry.Why.Wall;
+        foreach (var p in Ice)
+            if (World.Distance(place, new Vector2(p.x, p.z)) <= p.size * 0.5f + IceMargin) return Hurry.Why.Ice;
+        foreach (var w in Pools)
+            if (World.Distance(place, w.centre) <= Whirlpool.Reach) return Hurry.Why.Whirlpool;
+        return Hurry.Why.None;
+    }
+
+    public Hurry.Why Ahead(Func<Vector2, float> height, Vector2 at, Vector2 heading, float speed) => Hurry.DangerAhead(p => At(p, height), at, heading, speed);
+}

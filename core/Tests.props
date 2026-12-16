@@ -303,6 +303,7 @@
     <BoatTest Include="$(Game)Play/Tests/FreeHandsTests.cs" Project="player" />
     <BoatTest Include="$(Game)Play/Tests/HurryTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/HurryLinesTests.cs" Project="player" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/HurryDangersTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/PsoLibraryTests.cs" Project="player" />
     <BoatTest Include="$(Game)Play/Tests/RestTests.cs" Project="player" />
     <BoatTest Include="$(Game)Play/Tests/SailorIntentTests.cs" Project="player" />

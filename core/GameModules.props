@@ -582,6 +582,7 @@
     <GameModuleFile Include="$(Game)Play/FreeHands.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/HelpUp.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/Hurry.cs"                                       Module="player" />
+    <GameModuleFile Include="$(Game)Play/HurryDangers.cs"                                Module="player" />
     <GameModuleFile Include="$(Game)Play/HurryLines.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/KnockedDown.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/PassingTime.cs"                                 Module="player" />
