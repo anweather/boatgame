@@ -8,7 +8,7 @@ import { dipFindings } from '../lib/dips.mjs';
 import { farFindings, bendFindings, screenFindings, twiceFindings, MostFarPixelReads } from './rules/far.mjs';
 import { readRows, layerOf } from './rules/layers.mjs';
 import { shadowCasterFindings } from './rules/shadowcasters.mjs';
-import { blanked } from './rules/csharp.mjs';
+import { blanked, scanned } from './rules/csharp.mjs';
 import { reachFindings } from './rules/modules.mjs';
 import { sealedFindings, cutFindings, pieceFindings } from './rules/assemblies.mjs';
 import { folderFindings } from './rules/modulefolders.mjs';
@@ -37,7 +37,7 @@ Rules:
                more than it lets (I25)
   comment      no comments in C# or shader code (the game's, unity/Assets/Boat, and the .NET build's, core/), but for
                one at the top of the file, above its first type
-  clock        the game tells the time by GameClock (D17): no direct read of Unity's Time, real time, DateTime.Now
+  clock        the game tells the time by GameClock (D17): no direct read of Unity's Time, real time, DateTime.Now, DateTimeOffset.Now
                or a Stopwatch in game code, but in the places listed as the clock's exceptions (clockFree)
   print        a C# test (in a Tests folder, or a file named *Tests.cs) prints with TestContext.Out?.WriteLine, never
                TestContext.WriteLine: it passes in dotnet test but throws in the Editor's runner (tools/check/tests.cs);
@@ -97,20 +97,18 @@ const clockReads = [
   /(?<![\w.])(?:UnityEngine\.)?Time\.\w+/,
   /\brealtimeSinceStartup\w*/,
   /\bunscaled(?:Delta)?Time\w*/,
-  /\bDateTime\.(?:Now|UtcNow)\b/,
+  /\bDateTime(?:Offset)?\.(?:Now|UtcNow|Today)\b/,
   /\bStopwatch\b/,
   /\bWaitForSecondsRealtime\b/,
   /\bEnvironment\.TickCount/,
 ];
-const codeOnly = (row) => row.replace(/@?\$?"(?:[^"\\]|\\.)*"/g, '""').replace(/\/\/.*$/, '');
 export const isTestFile = (path) => path.endsWith('.cs') && (/(^|\/)Tests\//.test(path) || /Tests\.cs$/.test(path));
 export function unsafePrints(path, text) {
   if (!isTestFile(path)) return [];
-  const comments = commentLines(text, true);
+  const rows = text.split('\n');
   const found = [];
-  text.split('\n').forEach((row, i) => {
-    if (comments.has(i + 1) && /^\s*(\/\/|\/\*|\*)/.test(row)) return;
-    if (/\bTestContext\s*\.\s*WriteLine\s*\(/.test(codeOnly(row))) found.push(`${path}:${i + 1}: print: TestContext.WriteLine throws in the Editor's runner; use TestContext.Out?.WriteLine: ${row.trim().slice(0, 90)}`);
+  scanned(text, true).code.split('\n').forEach((code, i) => {
+    if (/\bTestContext\s*\.\s*WriteLine\s*\(/.test(code)) found.push(`${path}:${i + 1}: print: TestContext.WriteLine throws in the Editor's runner; use TestContext.Out?.WriteLine: ${rows[i].trim().slice(0, 90)}`);
   });
   return found;
 }
@@ -192,47 +190,19 @@ function base() {
   return 'HEAD';
 }
 
-export function commentLines(text, csharp) {
-  const lines = new Set();
-  let line = 1, i = 0;
-  const n = text.length;
-  const skipTo = (end) => {
-    const stop = text.indexOf(end, i);
-    const to = stop < 0 ? n : stop + end.length;
-    for (; i < to; i++) if (text[i] === '\n') line++;
-  };
-  while (i < n) {
-    const c = text[i], d = text[i + 1];
-    if (c === '\n') { line++; i++; }
-    else if (c === '/' && d === '/') { lines.add(line); while (i < n && text[i] !== '\n') i++; }
-    else if (c === '/' && d === '*') {
-      const from = line;
-      i += 2;
-      skipTo('*/');
-      for (let l = from; l <= line; l++) lines.add(l);
-    }
-    else if (csharp && c === '"' && d === '"' && text[i + 2] === '"') { i += 3; skipTo('"""'); }
-    else if (csharp && c === '@' && d === '"' || csharp && c === '@' && d === '$' && text[i + 2] === '"' || csharp && c === '$' && d === '@' && text[i + 2] === '"') {
-      i = text.indexOf('"', i) + 1;
-      while (i < n) {
-        if (text[i] === '"' && text[i + 1] === '"') i += 2;
-        else if (text[i] === '"') { i++; break; }
-        else { if (text[i] === '\n') line++; i++; }
-      }
-    }
-    else if (c === '"') {
-      i++;
-      while (i < n && text[i] !== '"' && text[i] !== '\n') i += text[i] === '\\' ? 2 : 1;
-      i++;
-    }
-    else if (csharp && c === "'") {
-      i++;
-      while (i < n && text[i] !== "'" && text[i] !== '\n') i += text[i] === '\\' ? 2 : 1;
-      i++;
-    }
-    else i++;
-  }
-  return lines;
+export const commentLines = (text, csharp) => scanned(text, csharp).comments;
+
+export function clockReadsIn(path, text, mine) {
+  const errors = [], warnings = [];
+  const rows = text.split('\n');
+  scanned(text, path.endsWith('.cs')).code.split('\n').forEach((code, i) => {
+    const read = clockReads.map((r) => r.exec(code)).find((m) => m);
+    if (!read || clockAllowed(path, rows[i])) return;
+    const said = `${path}:${i + 1}: clock: ${read[0]} in ${rows[i].trim().slice(0, 90)}`;
+    if (mine === 'all' || mine?.has(i + 1)) errors.push(said);
+    else warnings.push(said);
+  });
+  return { errors, warnings };
 }
 
 function headerEnds(text, comments, csharp) {
@@ -390,15 +360,9 @@ function main() {
       if (mine === 'all' || mine?.has(l)) errors.push(said);
       else { warned++; if (!warnings.has(path)) warnings.set(path, []); warnings.get(path).push(said); }
     }
-    for (let l = 1; l <= rows.length; l++) {
-      if (comments.has(l) && /^\s*(\/\/|\/\*|\*)/.test(rows[l - 1])) continue;
-      const code = codeOnly(rows[l - 1]);
-      const read = clockReads.map((r) => r.exec(code)).find((m) => m);
-      if (!read || clockAllowed(path, rows[l - 1])) continue;
-      const said = `${path}:${l}: clock: ${read[0]} in ${rows[l - 1].trim().slice(0, 90)}`;
-      if (mine === 'all' || mine?.has(l)) errors.push(said);
-      else { clockWarned++; if (!clockWarnings.has(path)) clockWarnings.set(path, []); clockWarnings.get(path).push(said); }
-    }
+    const clock = clockReadsIn(path, text, mine);
+    errors.push(...clock.errors);
+    if (clock.warnings.length) { clockWarned += clock.warnings.length; clockWarnings.set(path, clock.warnings); }
   }
   if (everyWarning) for (const list of warnings.values()) console.log(list.map((w) => 'warning: ' + w).join('\n'));
   else for (const [path, list] of [...warnings].sort((a, b) => b[1].length - a[1].length)) console.log(`warning: ${path}: ${list.length} comment line(s) below the top of the file`);

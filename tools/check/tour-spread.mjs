@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
+import { closed } from '../lib/tour.mjs';
 
 const usage = `node tools/check/tour-spread.mjs <run file> <run file> ...
 Several runs of the tour (tools/check/tour.mjs repeat) side by side: for each line, whether every run agreed, and where
 they did not, each number that moved as its lowest..highest. The slowest frame (real time) and the closing line
 of wall time are left out of the agreeing, and said apart. A run with a line the others have not (one cut short, B400)
-differs there; any line or the one number differing exits 2.`;
+differs there; any line or the one number differing exits 2. So does a run the game did not close, with no
+"(the tour took ...)" line at its end (or "errors in the log", -tour-swim's and -tour-wrap's), whatever the others say:
+two runs that crashed at the same place agree, and are still not runs.`;
 
 const files = process.argv.slice(2);
 if (files.length < 2 || files.includes('--help')) { console.log(usage); process.exit(files.includes('--help') ? 0 : 1); }
@@ -50,4 +53,9 @@ const sumsAgree = sums.every((x) => x === sums[0]);
 console.log(sumsAgree ? `same  ${sumLine} ${sums[0]}` : `DIFF  ${sumLine} ${sums.join(', ')}`);
 if (!sumsAgree && !differed) differed++;
 console.log(`${agreed} line(s) the same in all ${runs.length} runs, ${differed} not`);
-process.exit(differed ? 2 : 0);
+const unclosed = files.filter((f) => !closed(readFileSync(f, 'utf8')));
+for (const f of unclosed) {
+  const t = texts[files.indexOf(f)].filter((l) => !l.startsWith(sumLine));
+  console.log(`STOP  run ${files.indexOf(f) + 1} (${f}): the game stopped before the end of the run; its last line: ${(t.at(-1) ?? '(none)').slice(0, 200)}`);
+}
+process.exit(differed || unclosed.length ? 2 : 0);
