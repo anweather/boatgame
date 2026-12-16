@@ -2,8 +2,8 @@
 
 What every new building stands on (C164, step 4 of `docs/design/studies/settlements-in-the-world/`, D56): a building's
 recipe of parts in looks, as plain data, and the mesh data drawn from it. Below the island maker, the great cities and
-the settlements: they all build with it, and it names none of them but the bone city's looks in `KitMesh`, listed in
-`tools/work/cityids-known.txt` until each city look carries its own aged colour and bone form.
+the settlements: they all build with it, and it names none of them (C173: each city look carries its own bone form and
+worn and fine tints, `CityLook.Bone`, `WornTint`, `FineTint`, filled by its city's entries in `CityLooks`).
 
 ## As a module (R25)
 
@@ -21,10 +21,10 @@ the settlements: they all build with it, and it names none of them but the bone 
 - **Faces:** `KitRecipe` handed in; `KitMesh` and its skins handed out; `KitDrawn.Draw`, `Skin`, `Paletted` and
   `KitLevels.Set` for Unity. **May reference:** `Boat.World`, `Boat.Materials` (the paints and swatches),
   `Boat.CityKindFaces` (`BuildingRole`); the drawer also `Boat.Kit`. Referenced by `Boat.IslandMaker`, the city's
-  assemblies (`Boat.CityLook`, `Boat.CityScene`, `Boat.City`), `Boat.Measure`.
+  assemblies (`Boat.CityLook`, `Boat.CityScene`, `Boat.City`), `Boat.Measure`, `Boat.NetRuns`.
 - **Shaders:** none of its own; `Kit.shader` is the material library's (`../Materials/Shaders/`). **Tests:**
-  `core/Tests.Kit/KitShapesTests.cs` (the shapes, a part's cost, plain and bone forms, a shingle roof's facets:
-  `dotnet test core/Tests.Kit`); every city's recipes drawn by it in `core/Tests.Islandmaker/KitMeshTests.cs` and
+  `core/Tests.Kit/KitShapesTests.cs` (the shapes, a part's cost, plain and bone forms, a shingle roof's facets) and
+  `KitLookFormsTests.cs` (each look's bone form and tints, C173): `dotnet test core/Tests.Kit`; every city's recipes drawn by it in `core/Tests.Islandmaker/KitMeshTests.cs` and
   `CityBuildingsTests.cs`. **Scene:** `Scenes/Modules/KitWorkbench.unity` (the material library, the building kit, the
   workbench's lit pad, figure and camera, `Editor/WorkbenchPart`); the city's own workbench lays the same part.
 - **Prove a change:** `dotnet test core/Tests.Kit` and `core/Tests.Islandmaker`, `node tools/check/picked.mjs <base>

@@ -4,12 +4,12 @@
 
 - **Is:** `Boat.Goals` (R17): deeds, asks, the board, coins and hoards, stalls, hirelings as plain C#. Not the board drawn or the people who ask (`Talk/`).
 - **Faces:** `CrewSea` (what the crew has done at sea), `Archetypes`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none. **Tests:** `core/Tests.Goals/` (6 files). **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Goals/` (7 files). **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- asks|pace` for the board over days. The rest of this file is its detail and its gotchas.
 
 The gameplay loop's rules, plain C# built in the core (`core/World/World.csproj` takes every file here) and
-tested there (`core/Tests.Goals/GoalsTests.cs`, `core/Tests.Goals/EconomyTests.cs`, `core/Tests.Goals/PlayedCrewTests.cs`, `core/Tests.Goals/MarketRunTests.cs`). It uses only the `world` module (`Seeded`); nothing in the game uses it
-yet. The study behind it: `docs/design/studies/gameplay-loop-2026-11-23.md`.
+tested there (`core/Tests.Goals/GoalsTests.cs`, `core/Tests.Goals/EconomyTests.cs`, `core/Tests.Goals/PlayedCrewTests.cs`, `core/Tests.Goals/MarketRunTests.cs`). It uses only the `world` module (`Seeded`); in the game the talk uses it (`Talk/`: a person's asks from `Needs`, taken
+and paid through `Talker`'s `Journal`, purse and town's chest) and the chart reads `AskPace`. The study behind it: `docs/design/studies/gameplay-loop-2026-11-23.md`.
 
 ## Its face
 
@@ -84,7 +84,7 @@ into a settlement's chest; the goods spent are used up.
   spares, place, harm, size)`: goods (the crew's spares, the rest bought from the port) and `HoursFor` x `AnHour` into
   the port's chest, at a port with a boatwright; `CostOfCanoe`, `BuildCanoe` the canoe (any such port, 30 coins, 2
   timber, 5 resin). The ship and a second one after her (D34; the owner's ruling, 2026-11-25: ordered at the nearest
-  great city, not built at home): `new Shipyard(cityPlace)`; `Lacks(at, journal, coins, goods)` says what is missing
+  great city, not built at home): `new Shipyard(city)`; `Lacks(at, journal, coins, goods)` says what is missing
   (at the city, standing 5 there, 6 gold = 600 bronze, 10 timber, 6 resin, 3 woven sails) or null; `Order(at, journal,
   coins, goods, now)` takes it all or nothing from the goods in hand, the coins into the yard's `chest`;
   `Order(economy, at, journal, payer, kit, now)` is the closed economy's way: what the kit lacks is bought at the city
@@ -92,9 +92,9 @@ into a settlement's chest; the goods spent are used up.
   `Launch(at, now)` at the city once `buildMinutes` (20, one game day) of play have passed; one ship building at a
   time.
 - **`YardOffers`** (`YardWork`, `YardOffer`; C37, the user's answers of 2026-11-26): what a great city's yard does, by its
-  theme's id (`YardOffers.Of(id)`, null for a village): the seven shipbuilding cities (`Builders`: chalk, cone, bone,
-  giant, stilt, caps, cliff) order, mend and refit; the white grid (`grid`) mends and refits; the hulks mend, `Buy` and
-  `Salvage`. `new Shipyard(city, price, chest, offer)` (the offer `YardOffers.Builder` when none is given): `Order`
+  kind (`CityKinds.Yard(kind)`, C103, by its theme): a shipbuilding city (`YardOffers.Builds`: chalk, cone, bone,
+  giant, stilt, caps, cliff) orders, mends and refits; the white grid (`Mends`) mends and refits; the hulks (`Breaks`) mend,
+  `Buy` and `Salvage`. `new Shipyard(city, price, chest, offer)` (the offer `YardOffers.Builder` when none is given): `Order`
   refuses with `NoShipsBuilt` where the yard builds none; `MendCost`; `RefitCost`, `Refit(economy, at, payer, kit, size,
   wear)` (2 sailcloth, 3 flax, 4 hours a size, the wear cleared); `BuyPrice(boat, harms)`, `BuyOld(economy, at, boat,
   harms, seller)` (a quarter of the building coins less a tenth of that a harm, never under an eighth, from the city's
