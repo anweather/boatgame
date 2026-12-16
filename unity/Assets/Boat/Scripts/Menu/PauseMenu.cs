@@ -732,6 +732,12 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
+    static void LetEveryLashingGo()
+    {
+        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+            if (!b.remote && b.Lashing.Lashed.Count > 0) b.Lashing.LetAllGo();
+    }
+
     static void LoadBoats(SaveGame save)
     {
         if (save.canoeLaid && CanoeYard.Instance != null && OwnRafts.Instance != null && CanoeYard.Instance.LaunchNow() is Boat canoe && !canoe.remote)
@@ -876,6 +882,7 @@ public class PauseMenu : MonoBehaviour
         if (!IceBreaks.Read(save.IceKept ? save.ice : "")) Debug.Log("SAVE the broken ice would not read: none kept");
         else if (save.IceKept && save.ice.Length > 0) Debug.Log($"SAVE the broken ice read: {IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered");
         if (cast != null && cast.Begun && save.castaway != null && save.castaway.begun) cast.Load(save.castaway);
+        LetEveryLashingGo();
         var raft = Raft();
         if (raft != null && save.raftThere && !raft.Stowed && !raft.remote)
         {
