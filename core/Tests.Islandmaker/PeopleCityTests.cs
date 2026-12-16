@@ -120,13 +120,16 @@ public class PeopleCityTests
         {
             foreach (var p in a.people) a.Day(p, 5, sky);
         });
-        int moments = 0;
+        int moments = 0, seen = 0;
         for (float h = 0f; h < 24f; h += 0.5f, moments++)
         {
             var wa = a.Whereabouts(5, h, sky);
             var wb = b.Whereabouts(5, h, sky);
+            Assert.AreEqual(wa.Count, wb.Count, $"{theme} at {h}: as many people out");
+            seen += wa.Count;
             for (int k = 0; k < wa.Count; k++) Assert.AreEqual(wa[k].at, wb[k].at, $"{theme} {wa[k].who.name} at {h}");
         }
+        Assert.Greater(seen, 0, $"{theme}: someone is out in the day");
         double moment = Ms(() =>
         {
             for (float h = 0f; h < 24f; h += 0.5f) a.Whereabouts(5, h, sky);

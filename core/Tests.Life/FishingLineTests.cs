@@ -173,6 +173,7 @@ public class FishingLineTests
     [Test]
     public void TheSameOnTwoMachines()
     {
+        int hostBites = 0, joinBites = 0;
         for (long place = 0; place < 300; place++)
         {
             var hostLine = new FishingLine(place);
@@ -185,6 +186,11 @@ public class FishingLineTests
             Assert.AreEqual(hostEnd, joinEnd, $"line {place}");
             Assert.AreEqual(hostBook.Last.moment.began, joinBook.Last.moment.began, $"line {place}: the twitch at the same moment");
             Assert.AreEqual(hostBook.Last.tick, joinBook.Last.tick, $"line {place}");
+            if (hostEnd == ChanceEnd.Happened || hostEnd == ChanceEnd.Passed) hostBites++;
+            if (joinEnd == ChanceEnd.Happened || joinEnd == ChanceEnd.Passed) joinBites++;
         }
+        TestContext.Out?.WriteLine($"{hostBites} of 300 lines bit");
+        Assert.That(hostBites, Is.GreaterThan(150), "most lines bite in an hour");
+        Assert.AreEqual(hostBites, joinBites, "as many bites on the other machine");
     }
 }

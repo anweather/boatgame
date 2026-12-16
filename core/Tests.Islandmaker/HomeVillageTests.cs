@@ -374,7 +374,9 @@ public class HomeVillageTests
             Assert.AreEqual(a.things[i].at, b.things[i].at);
             Assert.AreEqual(a.things[i].variation, b.things[i].variation);
         }
+        Assert.AreEqual(a.ways.Count, b.ways.Count);
         for (int i = 0; i < a.ways.Count; i++) Assert.AreEqual(a.ways[i].line, b.ways[i].line);
+        Assert.AreEqual(a.huts.Count, b.huts.Count);
         for (int i = 0; i < a.huts.Count; i++) Assert.AreEqual(a.huts[i].floor, b.huts[i].floor);
     }
 }
