@@ -64,7 +64,11 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
 ## Wet from the sea and the rain, dried by sun and wind (X13)
 
 - **`PatchWeather(set)`**, on the host, one a thing: `Step(rain, sun, wind)` is one patches step. Rain (0 to 1) wets
-  the patches open to the sky (`OpenToRain`: no patch of another skin over them, sails aside, worked out once), damp
+  the patches open to the sky (`OpenToRain`: no patch of another skin over them, sails aside, or every one over them burnt through or broken: B466; which
+  patches cover which is worked out once, and `Reshelter`, at the start of each step and of the fire's rain, looks again only
+  at the patches that cover another, 7,931 of the ship's 15,708, and counts what still covers each; a load that makes them
+  whole covers again; `HutFireTests.OnceItsThatchIsBurntThroughTheRainPutsOutAndWetsTheWall`,
+  `PatchWeatherTests.ADeckBurntThroughNoLongerKeepsTheRainOffTheDeckUnderItAndAWholeOneDoesAgain`), damp
   after `rainDamps` s of full rain and soaked after `rainSoaks` s more; nothing dries while it rains, and after it
   sun and wind dry by `PatchRules.Drying`.
 - **The water:** `SoakUnder(waterAt)` soaks every patch under the sea (`waterAt(place)`: the sea's height in the
