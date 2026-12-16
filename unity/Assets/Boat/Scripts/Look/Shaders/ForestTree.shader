@@ -66,6 +66,7 @@ Shader "Boat/Forest Tree"
             #pragma fragment Frag
                         #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #include "../../World/Shaders/FireLight.hlsl"
 
             struct Attributes
             {
@@ -122,7 +123,7 @@ Shader "Boat/Forest Tree"
                 half roomSky;
                 half3 roomLit;
                 bool inRoom = KitIndoors(p, n, roomSky, roomLit);
-                half3 lit = sun * saturate(dot(n, light.direction)) + SampleSH(n) * (lerp(_FootLight, 1.0, input.under) * (inRoom ? roomSky : half(1.0))) + roomLit;
+                half3 lit = sun * saturate(dot(n, light.direction)) + SampleSH(n) * (lerp(_FootLight, 1.0, input.under) * (inRoom ? roomSky : half(1.0))) + roomLit + FireLightOn(p, n, 0.5, _Time.y);
                 half3 glint = sun * pow(saturate(dot(n, normalize(light.direction + view))), 40.0) * input.color.a * 1.5;
                 float back = dot(normalize(input.normalWS), view) < 0.0 ? 1.0 : input.flash;
                 half3 albedo = lerp(input.color.rgb, input.underside, back);
