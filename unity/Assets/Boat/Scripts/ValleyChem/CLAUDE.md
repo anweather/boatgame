@@ -112,7 +112,9 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
 - **Its measurers:** the views take `cells=fire|wet|none@<east>:<north>:<seconds>` (`ViewList`, `ViewTaker`): the
   chemistry made fresh around the view's eye, a fire lit on the meadow nearest that place (metres from the isle's
   middle) or the ground wet there, run that many seconds at once and held still for the picture
-  (`tools/views/near/valley-fire-views.txt`). The bench's `valley-meadow`, `valley-fire` and `valley-blaze` (the landing's meadow seen
+  (`tools/views/near/valley-fire-views.txt`); with `front=<metres>` (X43) the eye is then stood that far before the
+  fire's nearest burning edge on its unburnt side (one with more of the edge 12 to 16 m off it, so never a small spot fire), facing the way the edge within 6 m faces on the whole, looking at it (`ViewTaker.Front`, `ValleyCellLook.PickEdge`), so a
+  view stays on the front however the fire ran (`tools/views/near/x43-fire-views.txt`). The bench's `valley-meadow`, `valley-fire` and `valley-blaze` (the landing's meadow seen
   from 40 m, before it is lit, 60 s and 300 s after, the fire left burning, in the fair wind, 8 m/s over the land),
   (I36: the same blaze in a 16 m/s wind, a `valley-gale` view with `ViewWeather.Fair(3.4286f, ...)` added for the
   measuring and not kept, cost the same a frame, 3.3 ms, its worst one frame 4.2 ms, a core slice), and `valley-wake` (I32: the chemistry made

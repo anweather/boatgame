@@ -54,8 +54,8 @@
   `NearStormTower`), then the heads go (`TowersStay`). Real towers rise with hard cauliflower tops while building and
   go soft, fibrous and sinking while dying, leaving the anvil adrift downwind; our billows are carved the same at
   every stage. On screen: a crew can't tell a storm coming from a storm going by looking, though D2 wants every
-  danger to have a sign. The research notes have the stages (`docs/design/research_notes/Realistic sky and
-  weather/maritime_weather.md`, lines 61 to 72); not built. Experiment #1140.
+  danger to have a sign. The research notes have the stages
+  (`docs/design/research_notes/Realistic sky and weather/maritime_weather.md`, lines 61 to 72); not built. Experiment #1140.
 - **Behind: one cloud base everywhere.** `Sky.cloudBase` is `SkyFigures.DefaultCloudBase`, 1500 m, and nothing
   writes it; only a rain sheet's base comes down (`sheetBase`). Trade cumulus have their bases near 500 to 700 m
   (the same research notes, line 32), and the video says the base rises as the air dries. On screen: our fair
