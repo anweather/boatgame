@@ -70,6 +70,28 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **`IslandShape`**: `Height(p)` (metres; below 0 under the sea), `GroundAt(p)` (`IslandGround`), `BeachAt`,
   `CliffAt`, `ReefAt`, `beachBearings`, all round the island's middle at (0, 0). `Edge(a, b, x)` is a smooth step
   between edges: Unity's `Mathf.SmoothStep(from, to, t)` is not one (it interpolates from and to by t).
+- **Beaches in the bays, cliffs on the points** (I40, after experiment #1207; off by default): with the recipe's
+  `beachesInBays` (`IslandRecipe.WithBeachesInBays()`; `Fitted` carries it to a recipe rolled again) an island of
+  `IslandShore.SmallestRadius` (60 m) or more reads its shore once, in `IslandShape`'s constructor: `IslandShore` traces
+  every loop of the waterline off `Inland` (a twin's two lobes, a loop of fewer than `SmallestLoop` points or with the
+  sea inside left out), walks each with the land on its left and gives each place its **stand**: how far it stands out
+  of the chord across its neighbours (`ScaleOf`: 0.45 of the radius, 30 to 150 m, each way) past its loop's mean, a
+  **point** over `PointFrom` (0.06), a **bay** as far in (`ShorePlace`, `PlaceAt`, `PlaceOnBearing`; the outermost
+  shore on each whole bearing, `ShoreOnBearing`, `LoopOnBearing`). `FindBays(beaches)`: the runs of bay on every loop,
+  the biggest first, each widened to the highest stand within two chords either side, one a beach (`ShoreBay`: its
+  bearing and half arc, at least `LeastHalfArc` 6 degrees), never overlapping nor over a third of its loop; more beaches
+  than bays go to the most hollow stretch left; the reef's gap follows the first. The beach on a bearing is then
+  `1 - Edge(BeachFrom 0.6, 1, off)` of each bay's half arc. The cliffs: the share of bearings the recipe's noisy cliffs
+  would take (`NoisyCliffShare`) on the bearings that stand out most (`CliffOnBearing`, soft over `CliffSoft`). The sea
+  floor's slope takes the beach and cliff of the shore nearest it, not of its bearing (`LayShore`, `SeaBeach`,
+  `SeaCliff`: a grid of twice the reading's step, each cell the nearest shore place's, smoothed lightly near the shore
+  and over half a shelf by `ShoreShelf` out), so no rays fan from the middle. No chance: every number is the shape's
+  own. Off (and on smaller islands) nothing is read and nothing changes: the kept seeds hold (`IslandSeedsTests`). On the
+  experiment's 87 islands (`BaysTool.Islands()`) the beaches' middles on points fall from 38% to 6% and the cliff shore in
+  bays from 39% to 19%, no beach lost, every island keeps a landing, and an island costs less to make than today (0.76
+  times: the cliff by bearing is a lookup, not noise), the reading paid once (`IslandShoreTests`, long). Pictures:
+  `bays <folder>` (core/Islands; six islands, the shore read, today, in bays: `docs/backlog/pictures/I40/`). The
+  half-heart bend of each bay is not taken (the experiment: it cut the land and left jagged cuts).
 - **`IslandDraft`**: a grid of heights and grounds; land area, highest, land at the edge.
 - **`IslandCheck`**: `Landings(shape)`, or `Landings(height, ground, from)` over any ground (I21: the valley isle's file), (a ray every 3 degrees from the open sea: nothing shoaler than `Draft` until
   the last `LastStretch` metres, the ground `InlandLook` in under `HighestBeach`, beach at the shore; `Landable` one ray), `Faults`,
