@@ -845,5 +845,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1277,
+  "theme": "craft",
+  "question": "where do the built game's 12 GB go, by kind (textures, render targets, meshes, the managed heap, the graphics driver) and by its largest things, at the home, after a long sail and at the great city, and how much of it is held whatever the player does?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1278,
+  "theme": "craft",
+  "question": "how much memory do the copies of our made meshes kept beside the graphics card's (the great city's 260 MB twice over) hold, and would letting go of those nothing reads back cut the game's memory with no picture changed?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
