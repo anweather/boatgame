@@ -291,10 +291,10 @@
   "question": "which island in the world is the heaviest to make, raise and draw, and is it much heavier than the few the frame-rate bench watches?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Don't",
+  "result": "On five seeds the three heaviest of the 97 islands near home are the ones the bench already watches: home, the nearest great city's island and the forest island. The heaviest unwatched takes 0.4 to 0.6 of their time to make.",
+  "path": "docs/research/experiments/1128-heaviest-island/README.md"
  },
  {
   "issue": 1131,
@@ -445,10 +445,10 @@
   "question": "would a made island's woods read as real from the boat if each stand graded at its inland edges, shrubs and young trees outside and the tallest at its heart, where now a wood stops against grass or a field as a wall of full-height trees?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "needs-unity",
+  "verdict": "Needs Unity to tell",
+  "result": "Worth trying only on islands with farmland, and narrowed: grade a wood's height only where it meets wide, flat open land (pasture, fields, clearings 12 m or more across).",
+  "path": "docs/research/experiments/1148-wood-edges/README.md"
  },
  {
   "issue": 1149,
@@ -522,10 +522,10 @@
   "question": "would schools whose fish steer by their true nearest neighbours and pull into a tight ball rising to the surface when hunters strike read as a real school and a bait ball, where now each fish circles a set middle and the school scatters round a hunter?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Take it (the school); not yet a ball",
+  "result": "Fish steering by their six nearest neighbours make a school that streams and turns as one, where today's are all the same hollow 2 m ring. Struck, it stays whole, tightens and is driven to the surface, but it does not pack into a milling ball, so the boiling-water sign needs more.",
+  "path": "docs/research/experiments/1157-fish-school/README.md"
  },
  {
   "issue": 1161,
