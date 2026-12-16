@@ -193,6 +193,7 @@ public sealed class PatchFire
         }
         if (rain > 0f)
         {
+            weather.Reshelter();
             int add = Mathf.Max(1, Mathf.RoundToInt(Mathf.Clamp01(rain) * set.StepSeconds * 1000f)), outAt = Mathf.RoundToInt(R[PatchRule.RainDouses] * 1000f);
             for (int i = 0; i < set.Count; i++)
             {
