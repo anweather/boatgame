@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { bodyOf, labelsOf, titleOf, groups } from '../lib/tasks.mjs';
-import { holderOf, nextFreeId } from './backlog.mjs';
+import { holderOf, nextFreeId, firstLabelled } from './backlog.mjs';
 
 const backlogTool = fileURLToPath(new URL('./backlog.mjs', import.meta.url));
 const graphqlRefusal = 'HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API (gh api repos/{owner}/{repo}/...). (https://api.github.com/graphql)';
@@ -244,4 +244,61 @@ test('a problem with the task in hand still refuses', () => {
   assert.equal(add.status, 1);
   assert.match(add.stderr, /B06: in two issues/);
   assert.deepEqual(s.holders('B12'), []);
+});
+
+const two = [[{ id: 'B11', name: 'Eleven' }, 11], [{ id: 'B12', name: 'Twelve' }, 12]];
+const otherTaker = (when, what) => `
+export function ${when}(call, state, { body, labelled, unlabelled }) {
+  if (call !== '${what}' || state.rivalled) return;
+  if ('${what}'.startsWith('POST') && !body.labels.includes('by:pc')) return;
+  state.rivalled = true;
+  const i = state.issues.find((x) => x.number === 11);
+  labelled(i, 'by:pc2');
+  if ('${what}'.startsWith('GET')) { unlabelled(i, 'status:ready'); labelled(i, 'status:doing'); }
+}
+`;
+
+test('a take that finds an earlier taker on its task after writing yields it and takes the next', () => {
+  const s = standIn(two, { hooks: otherTaker('before', 'POST issues/11/labels') });
+  const r = s.run('take', 'pc');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /B11: taken by pc2 a moment before/);
+  assert.match(r.stdout, /^B12 {2}doing .*\[by pc\]/);
+  assert.match(r.stdout, /git switch -c feature\/B12-twelve/);
+  const issue = (n) => labelNames(s.state().issues.find((i) => i.number === n));
+  assert.ok(issue(11).includes('by:pc2'));
+  assert.ok(!issue(11).includes('by:pc'));
+  assert.ok(issue(12).includes('by:pc') && issue(12).includes('status:doing') && !issue(12).includes('status:ready'));
+});
+
+test('a take whose label went on first keeps its task when a later taker writes after it', () => {
+  const s = standIn(two, { hooks: otherTaker('after', 'POST issues/11/labels') });
+  const r = s.run('take', 'pc');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^B11 {2}doing/);
+  assert.ok(labelNames(s.state().issues.find((i) => i.number === 11)).includes('by:pc'));
+});
+
+test('a take re-reads its task first and skips it, writing nothing, when another took it since the fetch', () => {
+  const s = standIn(two, { hooks: otherTaker('before', 'GET issues/11') });
+  const r = s.run('take', 'pc');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /B11: taken by pc2 already/);
+  assert.match(r.stdout, /^B12 /);
+  assert.ok(!s.state().calls.some((c) => c.startsWith('POST issues/11/labels')));
+});
+
+test('a named task another took a moment before is not printed as taken', () => {
+  const s = standIn(two, { hooks: otherTaker('before', 'POST issues/11/labels') });
+  const r = s.run('take', 'pc', 'B11');
+  assert.equal(r.status, 2);
+  assert.match(r.stdout, /B11 cannot be started by pc/);
+  assert.doesNotMatch(r.stdout, /git switch/);
+});
+
+test('the first taker is the one whose label went on first, its last labelling counted; none is named while one is missing', () => {
+  const e = (id, name, event = 'labeled') => ({ id, event, label: { name } });
+  assert.equal(firstLabelled([e(1, 'by:pc'), e(2, 'by:pc', 'unlabeled'), e(3, 'by:pc2'), e(4, 'by:pc')], ['by:pc', 'by:pc2']), 'by:pc2');
+  assert.equal(firstLabelled([e(5, 'by:mac'), e(6, 'by:pc')], ['by:pc', 'by:mac']), 'by:mac');
+  assert.equal(firstLabelled([e(5, 'by:mac')], ['by:pc', 'by:mac']), null);
 });

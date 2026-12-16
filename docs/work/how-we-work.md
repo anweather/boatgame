@@ -81,7 +81,9 @@ builds it (none: either).
 - **Take a task** with `node tools/work/backlog.mjs take pc` (or `mac`): it labels
   the first task your machine can start `status:doing` and `by:<you>` on
   its issue, and prints the issue; the other builder sees it at once, with
-  nothing to commit. Read the write-up with `node tools/work/backlog.mjs show <id>`.
+  nothing to commit. Two takes at once cannot both get it: `take` re-reads the issue before writing, adds its
+  `by:` label, reads it back, and when another taker's label is there too the one labelled first keeps it and the
+  other takes its label off and goes on to the next task. Read the write-up with `node tools/work/backlog.mjs show <id>`.
 - **Your machine's numbers are your own.** The scripted run repeats
   exactly on each machine but the two machines differ from each other.
   Judge your change against a run made on your machine, from the tip you

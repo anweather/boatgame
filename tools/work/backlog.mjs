@@ -16,7 +16,7 @@ const usage = `node tools/work/backlog.mjs <command> [--offline]
   list [status]           every task, or those with one status
   show <id>               one task: its issue, what it needs and what needs it, its write-up
   tree                    the open tasks by theme, epic and feature, with their issues' numbers
-  take <taker> [<id>]     take the first task that machine's builder can start (or the one named, if it can be): labels it doing, by that taker, and names its branch (feature/, bugfix/ or chore/, tools/lib/branches.mjs)
+  take <taker> [<id>]     take the first task that machine's builder can start (or the one named, if it can be): labels it doing, by that taker (read back: a taker labelled first keeps it, the later goes on to the next), and names its branch (feature/, bugfix/ or chore/, tools/lib/branches.mjs)
   set <id> <status>       change a task's status (${statuses.join(', ')}): its label, open or closed, its card on the board
   report <id> <file>      put a builder's report (the file, Markdown) on the task's issue as a comment
   add <id> "<name>" --size S|M|L --who <who> --group <${groups.map((g) => g.id).join('|')}> --feature <issue>
@@ -152,6 +152,52 @@ function settleId(data, t, since, write) {
   throw new Error(`#${t.number} found no free id in five tries, its ids taken by other adds as fast as it chose them: closed as a duplicate; run the add again`);
 }
 
+export function firstLabelled(events, names) {
+  const at = new Map();
+  for (const e of events) if (e.event === 'labeled' && names.includes(e.label?.name)) at.set(e.label.name, e.id);
+  if (!names.every((n) => at.has(n))) return null;
+  return [...names].sort((x, y) => at.get(x) - at.get(y))[0];
+}
+
+function eventsOf(number) {
+  const out = [];
+  for (let page = 1; ; page++) {
+    const got = api('GET', `repos/${repo()}/issues/${number}/events?per_page=100&page=${page}`);
+    out.push(...got);
+    if (got.length < 100) return out;
+  }
+}
+
+const labelNames = (issue) => issue.labels.map((l) => (typeof l === 'string' ? l : l.name));
+const takersOn = (names) => names.filter((l) => l.startsWith('by:'));
+
+function claim(t, taker) {
+  const at = `repos/${repo()}/issues/${t.number}`;
+  const before = labelNames(api('GET', at));
+  if (takersOn(before).length) return { ok: false, why: `taken by ${takersOn(before).map((l) => l.slice(3)).join(', ')} already` };
+  if (!before.includes('status:ready')) return { ok: false, why: `no longer ready (${before.find((l) => l.startsWith('status:')) ?? 'no status'})` };
+  const mine = `by:${taker}`;
+  api('POST', `${at}/labels`, { labels: [mine] }, { again: true });
+  const bys = takersOn(labelNames(api('GET', at)));
+  if (bys.length === 1 && bys[0] === mine) return { ok: true };
+  let first = null;
+  for (let tries = 0; tries < 3 && bys.includes(mine) && !first; tries++) {
+    if (tries) pause(1000);
+    first = firstLabelled(eventsOf(t.number), bys);
+  }
+  if (first === mine) return { ok: true };
+  try { api('DELETE', `${at}/labels/${encodeURIComponent(mine)}`); } catch (e) { console.error(`${mine} not taken off ${t.id} (#${t.number}), take it off by hand: ${String(e.stderr || e.message).slice(0, 160)}`); }
+  return { ok: false, why: first ? `taken by ${first.slice(3)} a moment before` : `taken by ${bys.filter((l) => l !== mine).map((l) => l.slice(3)).join(', ')} at the same moment` };
+}
+
+function finishTake(data, t) {
+  const at = `repos/${repo()}/issues/${t.number}`;
+  api('POST', `${at}/labels`, { labels: ['status:doing'] }, { again: true });
+  try { api('DELETE', `${at}/labels/${encodeURIComponent('status:ready')}`); } catch (e) { if (!/HTTP 404/.test(String(e.stderr || e.message))) throw e; }
+  try { moveCard(t.nodeId, 'doing'); } catch (e) { console.error(`the board's card not moved: ${String(e.message).slice(0, 160)}`); }
+  saveCache(data);
+}
+
 const url = (t) => `https://github.com/${repo()}/issues/${t.number}`;
 
 function writeStatus(data, t, status) {
@@ -246,9 +292,16 @@ function main() {
     if (mine.length) fail(mine);
     warnOthers(others);
     const troubled = new Set(found.flatMap((p) => p.ids));
-    const t = takeFor({ ...data, tasks: data.tasks.filter((x) => !troubled.has(x.id)) }, a, b);
+    const queue = startable({ ...data, tasks: data.tasks.filter((x) => !troubled.has(x.id)) }, a).filter((x) => !b || x.id === b);
+    const t = queue.find((x) => {
+      const held = claim(x, a);
+      if (!held.ok) console.error(`${x.id}: ${held.why}`);
+      return held.ok;
+    });
     if (!t) { console.log(b ? `${b} cannot be started by ${a}.` : 'Nothing can be started.'); process.exit(2); }
-    writeStatus(data, t, 'doing');
+    t.status = 'doing';
+    t.by = a;
+    finishTake(data, t);
     console.log(line(data, t));
     console.log(`  ${url(t)}  (its write-up: node tools/work/backlog.mjs show ${t.id})`);
     console.log(`  its branch: git switch -c ${branchFor(t)} ${developTip}`);
