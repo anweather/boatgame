@@ -172,7 +172,15 @@ public class Village : MonoBehaviour
         var houses = new List<(Vector2 at, float reach)>();
         foreach (var r in rooms) houses.Add((new Vector2(r.floor.x, r.floor.z), r.Reach + HutPlan.Overhang));
         var dockEnd = new Vector3(plan.dockFrom.x, 0f, plan.dockFrom.y);
-        Smokehouse = SmokehousePlan.Find(huts, dockEnd, facing, p => plan.Height(p), houses, SmokehousePlan.ByTheDock, SmokehousePlan.OffTheWalk) ?? SmokehousePlan.Find(huts, middle, facing, p => plan.Height(p), houses);
+        var laidByTheDock = new List<(Vector2 at, float reach)>(houses)
+        {
+            (Flat(ShelfAt(plan, toSea)), Moulds.ShelfLength * 0.5f),
+            (Flat(MastAt(plan, toSea)), 0.5f),
+            (Flat(RackAt(plan, toSea)), FlaxRack.Long * 0.5f),
+        };
+        if (CanoeBuild.Yard(plan, out var yard, out _, out _)) laidByTheDock.Add((Flat(yard), Haul.TimberLength * 0.5f));
+        var paths = plan.WornPaths();
+        Smokehouse = SmokehousePlan.Find(huts, dockEnd, facing, p => plan.Height(p), laidByTheDock, SmokehousePlan.ByTheDock, SmokehousePlan.OffTheWalk, paths) ?? SmokehousePlan.Find(huts, middle, facing, p => plan.Height(p), laidByTheDock, null, 0f, paths) ?? SmokehousePlan.Find(huts, middle, facing, p => plan.Height(p), houses);
         if (Smokehouse is { } smokehouse) BuildSmokehouse(smokehouse);
         VillagePatches.Make(transform, huts, transform.Find("Dock"), dockWidth, plan.dockLength, OwnRaftPlan.HeadHalfWidth * 2f, 2.6f, Smokehouse);
         if (!Merged) Unmerged();
@@ -227,7 +235,7 @@ public class Village : MonoBehaviour
     void PlaceMould(IslandPlan plan, Vector3 toSea)
     {
         var side = new Vector3(toSea.z, 0f, -toSea.x);
-        var at = new Vector3(plan.dockFrom.x, 0f, plan.dockFrom.y) - toSea * 2.4f + side * (dockWidth * 0.5f + 3.2f);
+        var at = ShelfAt(plan, toSea);
         var turn = Quaternion.LookRotation(-side, Vector3.up);
         float low = float.MaxValue;
         for (int end = -1; end <= 1; end += 2)
@@ -266,13 +274,23 @@ public class Village : MonoBehaviour
         solid.size = new Vector3(Moulds.ShelfLength, top, Moulds.ShelfDeep);
     }
 
+    static Vector2 Flat(Vector3 at) => new(at.x, at.z);
+
+    Vector3 ByTheDockEnd(IslandPlan plan, Vector3 toSea, float landward, float aside) => new Vector3(plan.dockFrom.x, 0f, plan.dockFrom.y) - toSea * landward + new Vector3(toSea.z, 0f, -toSea.x) * (dockWidth * 0.5f + aside);
+
+    Vector3 MastAt(IslandPlan plan, Vector3 toSea) => ByTheDockEnd(plan, toSea, 1.5f, 1.3f);
+
+    Vector3 RackAt(IslandPlan plan, Vector3 toSea) => ByTheDockEnd(plan, toSea, 3.5f, -2.6f - dockWidth);
+
+    Vector3 ShelfAt(IslandPlan plan, Vector3 toSea) => ByTheDockEnd(plan, toSea, 2.4f, 3.2f);
+
     void NewMast(IslandPlan plan, Vector3 toSea)
     {
         var side = new Vector3(toSea.z, 0f, -toSea.x);
-        var foot = new Vector3(plan.dockFrom.x, 0f, plan.dockFrom.y) - toSea * 1.5f + side * (dockWidth * 0.5f + 1.3f);
+        var foot = MastAt(plan, toSea);
         foot.y = Mathf.Max(plan.Height(new Vector2(foot.x, foot.z)), 0.2f);
         VillageMast.Make(foot, -side);
-        var rackAt = new Vector3(plan.dockFrom.x, 0f, plan.dockFrom.y) - toSea * 3.5f - side * (dockWidth * 0.5f + 2.6f);
+        var rackAt = RackAt(plan, toSea);
         rackAt.y = Mathf.Max(plan.Height(new Vector2(rackAt.x, rackAt.z)), 0.2f);
         FlaxRack.Make(rackAt, toSea);
     }
