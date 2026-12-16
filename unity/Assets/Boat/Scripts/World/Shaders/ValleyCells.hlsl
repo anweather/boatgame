@@ -80,7 +80,7 @@ struct ValleyGround
     float sheen;
 };
 
-static const float FreshAsh = 200.0 / 255.0, LineFrom = 0.06, LineBy = 0.12, RimBright = 2.6, RimPixels = 2.6;
+static const float FreshAsh = 200.0 / 255.0, LineFrom = 0.06, LineBy = 0.12, RimBright = 1.25, RimPixels = 3.0;
 
 float ValleyCellsLead(half4 cells)
 {
@@ -132,7 +132,7 @@ ValleyGround ValleyCellsOnGround(half4 cells, half3 color, float2 xz, float time
     float far = smoothstep(LineFrom, LineBy, pixel);
     float rim = (1.0 - saturate(abs(lead - 0.3) / max(leadStep * RimPixels, 0.01))) * (1.0 - smoothstep(0.02, 0.15, cells.b));
     half3 nearGlow = half3(1.0, 0.32, 0.06) * lead * (0.25 + 0.55 * flicker + 0.3 * embers) * 0.7;
-    half3 farGlow = half3(1.0, 0.24, 0.05) * (rim * (0.75 + 0.5 * flicker) * RimBright + lead * 0.6);
+    half3 farGlow = half3(1.0, 0.2, 0.04) * (rim * (0.8 + 0.4 * flicker) * RimBright + lead * 0.4);
     g.glow = lerp(nearGlow, farGlow, far) + half3(1.0, 0.16, 0.03) * dying * 1.1;
     g.sheen = damp * 0.25 + standing * 1.2;
     return g;
