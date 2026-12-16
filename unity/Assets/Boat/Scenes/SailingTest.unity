@@ -814,7 +814,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b59bcde5c94c68a4dbdb656f53e7415c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Boat.Life::Birds
-  shader: {fileID: 4800000, guid: 8d86381bc477a4a4eb37adab5326c71b, type: 3}
+  material: {fileID: 2100000, guid: 14cd9a0d26fef7d4aad9c83a860a740c, type: 2}
   seed: 1
   drawWithin: 1500
   larger: 1.7
@@ -4735,7 +4735,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d4890ed7b04a1674d86d0aa4987c6562, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Boat.Life::Fish
-  shader: {fileID: 4800000, guid: 56af421e9f922e849b19706491a2ef70, type: 3}
+  material: {fileID: 2100000, guid: d188bf977ad9b124b88f1691abc98396, type: 2}
   seed: 1
   within: 70
   larger: 1.7
