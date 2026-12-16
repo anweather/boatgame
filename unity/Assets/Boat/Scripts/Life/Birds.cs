@@ -20,7 +20,7 @@ public class Birds : MonoBehaviour
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    public Shader shader;
+    public Material material;
     [Tooltip("The world's seed (D2).")]
     public int seed = 1;
     [Tooltip("How far from the view birds are given bodies and drawn (m).")]
@@ -63,11 +63,11 @@ public class Birds : MonoBehaviour
         Instance = this;
         block = new MaterialPropertyBlock();
         Sky.Framed += KeepHour;
-        if (shader == null) return;
+        if (material == null) return;
         foreach (var kind in BirdKind.All)
         {
             meshes[kind] = BirdShape.Build(kind);
-            var m = new Material(shader) { hideFlags = HideFlags.DontSave, enableInstancing = true };
+            var m = new Material(material) { hideFlags = HideFlags.DontSave, enableInstancing = true };
             m.SetColor(TopId, kind.top);
             m.SetColor(UnderId, kind.under);
             materials[kind] = m;
