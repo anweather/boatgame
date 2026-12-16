@@ -680,5 +680,16 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1181,
+  "theme": "clouds",
+  "question": "would gusts placed by the heaped clouds overhead (more wind under and just ahead of each cloud, less in the clear gaps) let a crew read the next gust by the cloud coming up from windward?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
