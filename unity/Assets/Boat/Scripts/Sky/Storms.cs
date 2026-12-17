@@ -524,6 +524,58 @@ public static class Storms
             }
     }
 
+    public struct End
+    {
+        public Vector2 at, way;
+        public double endsAt;
+        public float size;
+        public long i, j, g;
+    }
+
+    public static int Ends(int seed, double fromClock, double toClock, PaceSettings pace, Vector2 around, float radius, End[] into)
+    {
+        if (StormLine.Only) return 0;
+        float span = radius + Reach;
+        long j0 = (long)System.Math.Floor((around.y - span) / RowSpacing), j1 = (long)System.Math.Floor((around.y + span) / RowSpacing) + 1;
+        long i0 = (long)System.Math.Floor((around.x - span) / Spacing - j1 * 0.5), i1 = (long)System.Math.Floor((around.x + span) / Spacing - j0 * 0.5) + 1;
+        double quiet = QuietSeconds(pace);
+        var n = new Numbers(pace);
+        var seasAt = SeasMiddle(seed, pace);
+        var homeAt = World.HomeCentre;
+        var lane = LaneOf(seed, n);
+        var steering = WeatherCells.Steering(seed);
+        float guard = Guard(n);
+        System.Span<double> spacings = stackalloc double[Beat + 1];
+        int count = 0;
+        for (long j = j0; j <= j1; j++)
+            for (long i = i0; i <= i1; i++)
+            {
+                long c = Column(i, j);
+                var t = TimesOf(seed, c, j, n, seasAt, homeAt, lane);
+                if (t.together) continue;
+                var ground = c == i ? t.ground : Where(seed, i, j);
+                float longest = Over(1f, t.over, t.seas);
+                long b0 = BlockOf(fromClock - longest, t), b1 = BlockOf(toClock, t);
+                for (long g = b0 * Beat; g < (b1 + 1) * Beat; g++)
+                {
+                    if (g % Beat == 0) Spacings(seed, c, j, FloorDiv(g, Beat), t, spacings);
+                    if (!Comes(seed, c, j, g, t, spacings, quiet, out double overheadAt)) continue;
+                    float size = SizeOf(seed, c, j, g, t, n, homeAt);
+                    if (size < MiddlingFrom) continue;
+                    float over = Over(size, t.over, t.seas);
+                    double endsAt = overheadAt + over;
+                    if (endsAt < fromClock || endsAt > toClock) continue;
+                    float speed = Speed(size) * (1f - t.seas);
+                    var spot = ClearOfHome(Spot(seed, c, j, g, ground, t.seas, homeAt, KeepOff(n, guard)), homeAt, size, n);
+                    var at = Track(seed, c, j, g, spot, steering, speed * 0.5f * over, homeAt, guard, n.homeShare, lane, out float fade);
+                    if (fade < 1f || World.Distance(at, around) > radius) continue;
+                    if (count >= into.Length) return count;
+                    into[count++] = new End { at = World.Near(at, around), way = Way(seed, c, j, g, steering), endsAt = endsAt, size = size, i = c, j = j, g = g };
+                }
+            }
+        return count;
+    }
+
     struct Times
     {
         public Vector2 ground;
