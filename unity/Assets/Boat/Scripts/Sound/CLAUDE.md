@@ -40,7 +40,7 @@ picked by the strike's moment; the oars one stroke of five takes (`Oar2`: a catc
 water running off and drips), take, pitch and level by the stroke's count and side (`OarTake`); the sail's flap cracking
 unevenly with low thumps (`Flap2`), the mast creaking at uneven moments with a knock now and then (`Creak2`), the hull a
 40 s loop (`Hull2`), the gong blooming after the strike (`Gong2`). The switch is `NewSounds` (`World/NewSounds.cs`, so
-the sky's thunder reads it). Cost: about 9 s of new one-shot clips (0.8 MB), the thunder's six rolls 86 s (7.6 MB, each
+the sky's thunder reads it). Cost: about 21 s of new one-shot clips (1.9 MB as floats), the thunder's six rolls 92 s (8 MB, each
 made on its first ask), the hull's and the flap's and the creak's loops 72 s (6.4 MB, against 11 s); a few ms to make
 each one-shot. The rounds in `../../../../../docs/research/sound/E1338.md`, the sheets from
 `node tools/sound/sound.mjs compare docs/research/sound/E1338.json --out unity/Builds/sound/E1338`;

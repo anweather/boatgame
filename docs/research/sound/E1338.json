@@ -112,8 +112,8 @@
    ],
    "seconds": 4,
    "lines": [
-    "",
-    ""
+    "Changed: a step is a heel, a slap and a toe striking the deck's wooden body (struck modes from 150 Hz to 2.7 kHz) with the shoe's click and a scuff; take and pitch by the step's count.",
+    "Under 100 Hz 65% -> 5% (real 5%); 100 Hz-1 kHz 35% -> 90% (real 83%); middle 123 -> 357 Hz (real 412 to 525); start under 1 ms."
    ]
   },
   {
@@ -124,8 +124,8 @@
    ],
    "seconds": 4,
    "lines": [
-    "",
-    ""
+    "Changed: a dull crunch of many small grains, a heel and then a push, low-passed, with a soft thump.",
+    "Middle 1486 -> 484 Hz (real 350); over 3 kHz 15% -> 2% (real 1%); 100 Hz-1 kHz 50% -> 66% (real 94%, with surf behind)."
    ]
   },
   {
@@ -136,8 +136,8 @@
    ],
    "seconds": 4,
    "lines": [
-    "",
-    ""
+    "Changed: each step a separate bright slosh (the leg in, then out) with a few short bubbles, quiet before the next.",
+    "Middle 260 -> 1932 Hz (real 1529); 300 Hz-3 kHz 24% -> 79% (real 89%); swing 6 -> 36 dB (real 27 to 32), separate sloshes."
    ]
   },
   {
@@ -149,8 +149,8 @@
    ],
    "seconds": 0.6,
    "lines": [
-    "",
-    ""
+    "Changed: a struck plank: a sharp click into wooden modes 180 Hz to 2.6 kHz, damped within a few tens of ms; the same for every knock the game makes.",
+    "Middle 197 -> 526 Hz (real knocks 230 to 1092); over 1 kHz 0% -> 19% (real 0 to 56%); 20 dB down 22 ms (real 9 to 32)."
    ]
   },
   {
@@ -162,8 +162,8 @@
    ],
    "seconds": 0.6,
    "lines": [
-    "",
-    ""
+    "Changed: a hard strike on a pole, its modes higher (300 Hz to 3.3 kHz).",
+    "Middle 254 -> 979 Hz (real pole 1756); 1 to 3 kHz 0% -> 39% (real 55%); 20 dB down in 25 ms (real 22)."
    ]
   },
   {
@@ -174,8 +174,8 @@
    ],
    "seconds": 0.7,
    "lines": [
-    "",
-    ""
+    "Changed: a piece knocking and bouncing four times, quicker and softer each time.",
+    "Middle 183 -> 391 Hz; four knocks heard (was one note)."
    ]
   },
   {
@@ -186,8 +186,8 @@
    ],
    "seconds": 40,
    "lines": [
-    "",
-    ""
+    "Changed: one roll a strike, by its distance: near, a tearing crack then lumps rising and falling over 10 s; two takes, picked by the strike's moment (two strikes here).",
+    "Peak after 0.5 s (was at once); lasts 9.9 s (was 7.8); 100 Hz-1 kHz 22% -> 80% (real 51 to 85%); under 100 Hz 58% -> 12%."
    ]
   },
   {
@@ -198,8 +198,8 @@
    ],
    "seconds": 40,
    "lines": [
-    "",
-    ""
+    "Changed: 3 km: a faint crack, slower and longer.",
+    "Peak after 1.05 s; lasts 11.6 s; middle 342 Hz; 100 Hz-1 kHz 80%."
    ]
   },
   {
@@ -210,8 +210,8 @@
    ],
    "seconds": 40,
    "lines": [
-    "",
-    ""
+    "Changed: 8 km: no crack, a slow build and a long dull roll.",
+    "Peak after 2.4 s (real far 2.5 s and more); lasts 16 s; middle 74 -> 207 Hz (real far 60 to 150); 100 Hz-1 kHz 22% -> 70%."
    ]
   },
   {
@@ -222,8 +222,8 @@
    ],
    "seconds": 12,
    "lines": [
-    "",
-    ""
+    "Changed: each stroke one of five takes (a sharp catch, the pull's wash, a knock in the pin, water running off, drips), take, pitch and loudness by the stroke's count and side.",
+    "Strokes alike 0.99 -> 0.53 (real 0.11 to 0.87); catch start under 20 ms (was 12 ms then a 1 s swell); swing 23 -> 17 dB."
    ]
   },
   {
@@ -234,8 +234,8 @@
    ],
    "seconds": 12,
    "lines": [
-    "",
-    ""
+    "New: the same strokes over the calm sea, as a player hears them.",
+    "Swing 6 dB (real 9 to 25); middle 635 Hz (real 444 to 2092)."
    ]
   },
   {
@@ -246,8 +246,8 @@
    ],
    "seconds": 8,
    "lines": [
-    "",
-    ""
+    "Changed: cracks at uneven moments, bunching in gusts, each a sharp crack and a low thump of cloth, over a rustle; a 12 s loop.",
+    "Under 100 Hz 6% -> 26% (real 29%); middle 1689 -> 774 Hz (real 629); its beat (2.65 s, 0.77) gone; repeats alike 1.0 -> 0.25."
    ]
   },
   {
@@ -258,8 +258,8 @@
    ],
    "seconds": 16,
    "lines": [
-    "",
-    ""
+    "Changed: groans at uneven moments 1 to 5 s apart, each its own length and strain, a knock after some; a 20 s loop.",
+    "Beat every 1.45 s (0.87) -> none; alike 1.0 -> 0.52 (real 0.64); middle 1373 -> 572 Hz (real 1137); under 100 Hz 10% -> 32% (real 33%)."
    ]
   },
   {
@@ -270,8 +270,8 @@
    ],
    "seconds": 30,
    "lines": [
-    "",
-    ""
+    "Changed: the same water along the hull, its lap wandering unevenly, a 40 s loop where it was 5 s.",
+    "Repeats each 4.2 s alike 0.98 -> alike 0.35; swing 1.8 -> 12.9 dB; bands unchanged."
    ]
   },
   {
@@ -282,8 +282,8 @@
    ],
    "seconds": 5,
    "lines": [
-    "",
-    ""
+    "Changed: the strike, then a shimmer of higher tones swelling over 0.7 s and fading over 2 s.",
+    "300 Hz-3 kHz 1% -> 8% (real, a rubbed gong, 85%); the bloom is for the ear."
    ]
   }
  ],
