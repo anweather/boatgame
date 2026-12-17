@@ -1515,3 +1515,18 @@ export function farStorm(logs, swap) {
   const said = `the storm the ${who} went to: ${settled ? 'settled there' : 'NEVER settled there'}, the sea at most ${sea.toFixed(2)} m, the storm over the raft at most ${sky.toFixed(2)} (${rows.length} looks)`;
   return [there ? `far: ${said}` : `far: FAIL, no storm where and when the run went (B503; it needs a sea of ${FarStormSea} m and a storm of ${FarStormSky} over the raft): ${said}`];
 }
+
+export const StrainHeardWithin = 0.05, StrainHeardShare = 0.9, StrainCreaks = 0.55;
+
+export function strain(logs) {
+  const rows = (log, who) => new Map(linesOf(log).map((l) => new RegExp(`NET STRAIN ${who} world=([\\d.]+) strain=([\\d.]+) creak=([\\d.]+) broken=(\\d)`).exec(l)).filter(Boolean).map((m) => [m[1], { strain: +m[2], creak: +m[3], broken: m[4] === '1' }]));
+  const host = rows(logs.host, 'host'), joiner = rows(logs.client, 'joiner');
+  const shared = [...host.keys()].filter((k) => joiner.has(k) && !host.get(k).broken && !joiner.get(k).broken);
+  const gaps = shared.map((k) => Math.abs(host.get(k).strain - joiner.get(k).strain)).sort((a, b) => a - b);
+  const within = gaps.filter((g) => g <= StrainHeardWithin).length;
+  const most = (m) => [...m.values()].reduce((a, r) => Math.max(a, r.strain), 0);
+  const creaked = (m) => shared.filter((k) => m.get(k).creak > 0).length;
+  const good = shared.length > 0 && within >= StrainHeardShare * shared.length && most(joiner) >= StrainCreaks && creaked(joiner) > 0;
+  const said = `the mast's strain at ${shared.length} shared moments: within ${StrainHeardWithin} at ${within}, the median gap ${gaps.length ? gaps[gaps.length >> 1].toFixed(3) : '-'}, the most ${gaps.length ? gaps[gaps.length - 1].toFixed(3) : '-'}; the most strain the host ${most(host).toFixed(3)}, the joiner ${most(joiner).toFixed(3)}; the creak heard at ${creaked(host)} moments on the host, ${creaked(joiner)} on the joiner`;
+  return [good ? `strain: ${said}` : `strain: FAIL (B493: the joiner must hear the mast creak, its strain within ${StrainHeardWithin} of the host's at ${StrainHeardShare * 100}% of moments): ${said}`];
+}

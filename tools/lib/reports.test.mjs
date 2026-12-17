@@ -581,3 +581,13 @@ test('the far run fails when the storm it went to is not there (B503)', () => {
   assert.equal(reports.failing(reports.farStorm({ host: stormy.replaceAll('joiner', 'host'), client: '' }, true)[0]), false);
   assert.equal(reports.failing(reports.farStorm({ host: '', client: '' }, false)[0]), true);
 });
+
+test("the strain run fails when the joiner's mast never strains (B493)", () => {
+  const row = (who, world, strain) => `NET STRAIN ${who} world=${world.toFixed(1)} strain=${strain.toFixed(3)} creak=${Math.max(0, Math.min(1, (strain - 0.55) / 0.4)).toFixed(3)} broken=0 remote=${who === 'joiner' ? 1 : 0}`;
+  const worlds = [10, 10.5, 11, 11.5, 12];
+  const host = worlds.map((w, i) => row('host', w, 0.4 + i * 0.1)).join('\n');
+  const heard = worlds.map((w, i) => row('joiner', w, 0.4 + i * 0.1 + 0.004)).join('\n');
+  const deaf = worlds.map((w) => row('joiner', w, 0)).join('\n');
+  assert.equal(reports.failing(reports.strain({ host, client: heard })[0]), false);
+  assert.equal(reports.failing(reports.strain({ host, client: deaf })[0]), true);
+});
