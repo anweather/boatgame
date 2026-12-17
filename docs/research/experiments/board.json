@@ -944,5 +944,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1292,
+  "theme": "clouds",
+  "question": "would the lit sky beyond a storm's edge showing under its dark base, brighter toward the nearer edge, show a crew from inside the rain and out which way the storm ends, where now under a great storm's rain the sky closes all round?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1293,
+  "theme": "clouds",
+  "question": "would a cold front bring a broken line of storms (three to six rain discs 10 to 20 km apart, lit gaps under the base between them) that a crew can see along the horizon and steer for a gap, where now the front's towers never rain and each storm comes on its own?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
