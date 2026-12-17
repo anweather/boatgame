@@ -962,6 +962,28 @@
   "question": "would a cold front bring a broken line of storms (three to six rain discs 10 to 20 km apart, lit gaps under the base between them) that a crew can see along the horizon and steer for a gap, where now the front's towers never rain and each storm comes on its own?",
   "where": "unity",
   "batch": "",
+  "status": "running",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1295,
+  "theme": "weather",
+  "question": "would a calm as a drifting disc of still air 2 to 8 km across, glassy water whose ripples stop at its edge, one often trailing behind a storm, be seen from a distance in time for a crew to skirt it?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1297,
+  "theme": "weather",
+  "question": "would fog as long banks lying along the wind and drifting with it read from a boat as a grey wall with masts above it, and let a crew choose between going round and waiting it out?",
+  "where": "unity",
+  "batch": "",
   "status": "queued",
   "verdict": "",
   "result": "",
