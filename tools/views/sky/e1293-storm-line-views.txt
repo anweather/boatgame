@@ -1,0 +1,16 @@
+# Experiment #1293: a cold front's broken line of storm discs coming from the north, its middle 40, 20 and 10 km off, and from inside a gap; each beside the front as it is today (linebare: its low band, no rain); from 1.7 m over the sea 300 m off the dock: node tools/views/views.mjs tools/views/sky/e1293-storm-line-views.txt <folder>
+# name          hour  place       yaw  pitch  fov  weather                          with  near
+today-40km      14    sea:300,1.7 0    3      60   line=40@0,linebare=1             -     -
+line-40km       14    sea:300,1.7 0    3      60   line=40@0                        -     -
+today-20km      14    sea:300,1.7 0    3      60   line=20@0,linebare=1             -     -
+line-20km       14    sea:300,1.7 0    3      60   line=20@0                        -     -
+today-10km      14    sea:300,1.7 0    4      60   line=10@0,linebare=1             -     -
+line-10km       14    sea:300,1.7 0    4      60   line=10@0                        -     -
+line-20km-gap   14    sea:300,1.7 0    3      60   line=20@0,linegap=1              -     -
+gap-ahead       14    sea:300,1.7 0    8      60   line=0@0,linegap=1               -     -
+gap-along-east  14    sea:300,1.7 90   5      60   line=0@0,linegap=1               -     -
+gap-along-west  14    sea:300,1.7 270  5      60   line=0@0,linegap=1               -     -
+sector-today-20 14    sea:300,1.7 0    3      60   line=20@0,linebare=1,humidity=0.8,overcast=0.5,stratus=0.5 -     -
+sector-line-20  14    sea:300,1.7 0    3      60   line=20@0,humidity=0.8,overcast=0.5,stratus=0.5 -     -
+sector-line-40  14    sea:300,1.7 0    3      60   line=40@0,humidity=0.8,overcast=0.5,stratus=0.5 -     -
+evening-line-20 17.5  sea:300,1.7 270  3      60   line=20@270                      -     -

@@ -961,8 +961,18 @@ public class ViewTaker : MonoBehaviour
         var sky = SkyInScene.Handed.InScene;
         var sea = SeaInScene.Handed.InScene;
         var e2 = new Vector2(eye.x, eye.z);
-        sky.force = !v.storm && v.sky.Count > 0 ? ViewList.Sky(v, 0f) : null;
-        if (v.storm)
+        sky.force = !v.storm && !v.line && v.sky.Count > 0 ? ViewList.Sky(v, 0f) : null;
+        if (v.line)
+        {
+            var under = ViewList.Sky(v, 0.4f);
+            int seed = sky.seed;
+            sky.held = (at, into) =>
+            {
+                WeatherCells.Hold(seed, e2, under, into);
+                StormLine.Hold(seed, e2, v.lineKm, v.lineBearing, v.lineStrength, v.lineGap, v.lineBare, into);
+            };
+        }
+        else if (v.storm)
         {
             var hold = ViewWeather.Under(2f, ViewList.Sky(v, 0.4f)).WithStorm(v.stormKm, v.stormBearing, v.stormSize);
             int seed = sky.seed;
