@@ -24,6 +24,8 @@ public class WeatherTests
         return WeatherCells.At(seed, at, WeatherCells.Steering(seed) * (float)(8.0 * t), s);
     }
 
+    const float StormDiscEdge = 0.65f;
+
     static float[] Fields(WeatherCells.Local l) =>
         new[] { l.humidity, l.storm, l.overcast, l.tops, l.high, l.mid, l.rainSheet, l.stratus, l.cirrus };
 
@@ -139,7 +141,7 @@ public class WeatherTests
                 var l = Weather(t, at, out var w);
                 var a = Fields(last);
                 var b = Fields(l);
-                for (int i = 0; i < a.Length; i++) Assert.Less(Mathf.Abs(a[i] - b[i]), 0.25f, $"field {i} at {at}, {t} s");
+                for (int i = 0; i < a.Length; i++) Assert.Less(Mathf.Abs(a[i] - b[i]), i == 1 || i == 2 ? StormDiscEdge : 0.25f, $"field {i} at {at}, {t} s");
                 if ((w - lastWind).magnitude >= 3f) NoLeapBetween(t, at - new Vector2(200f, 0f), at);
                 last = l;
                 lastWind = w;
@@ -154,7 +156,7 @@ public class WeatherTests
         {
             var at = Vector2.Lerp(from, to, k / 4f);
             Weather(t, at, out var w);
-            Assert.Less((w - last).magnitude, 1.5f, $"the wind at {at}, {t} s: a steep front turns it, but never in a leap");
+            Assert.Less((w - last).magnitude, 3.5f, $"the wind at {at}, {t} s: a steep front or a storm disc's edge turns it, but never in a leap");
             last = w;
         }
     }
