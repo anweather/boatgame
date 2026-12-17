@@ -1076,5 +1076,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1321,
+  "theme": "life",
+  "question": "would a shark that answers a swimmer with a display before it ever comes at them (a slow look-pass, then the pectoral fins dropped, the back hunched and the head swinging in a stiff swim, then a fast close pass) read as a warning a player can learn and swim away from, where now the shark ignores a swimmer and only cruises or bursts at the bait on its clock?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1322,
+  "theme": "life",
+  "question": "would a shark that comes up with its fin and tail tip cutting the surface (when its bait is shallow and on the run in to a strike), and whose strike throws a splash and a tail slap, let a crew see from the deck that a shark is there before anyone swims, where now it stays about 6 m down and nothing of it shows from a boat?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
