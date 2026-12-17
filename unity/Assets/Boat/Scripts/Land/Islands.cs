@@ -436,6 +436,11 @@ public partial class Islands : MonoBehaviour
         b.parts = b.root.GetComponentsInChildren<Renderer>();
         foreach (var part in b.parts)
             if (part != null) part.forceRenderingOff = !b.shown;
+        var solids = new HashSet<Mesh>();
+        foreach (var s in RaisingStep.ByRaise)
+            foreach (var mesh in s.Solids(b))
+                if (mesh != null) solids.Add(mesh);
+        MeshCopies.LetGo(b.root.transform, solids);
     }
 
     public void Keep(RaisedIsland b, IslandLods l)

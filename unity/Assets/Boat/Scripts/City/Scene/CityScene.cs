@@ -37,6 +37,7 @@ public class CityScene : MonoBehaviour
     public CityPlan Plan { get; private set; }
     public Vector2 Centre { get; private set; }
     public bool Laid { get; private set; }
+    public int CopiesLetGo { get; private set; }
     public bool Placed { get; private set; }
     public bool Arrived { get; private set; }
     public CityPaving Paving { get; private set; }
@@ -497,6 +498,7 @@ public class CityScene : MonoBehaviour
             return counted.onStreets;
         });
         Laid = true;
+        CopiesLetGo = MeshCopies.LetGo(transform);
         LaidAt = GameClock.Time;
         LaidAfterRaisedReally = sinceRaised;
         People = gameObject.AddComponent<CityPeople>();
