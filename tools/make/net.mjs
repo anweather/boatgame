@@ -6,7 +6,7 @@ import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machi
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 60, at least 50] [local|online] [dock|point|mastrace|chartleave|linelate|citylate|cityawayjoiner|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 60, at least 50] [local|online] [dock|aground|point|mastrace|chartleave|linelate|citylate|cityawayjoiner|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -73,6 +73,7 @@ const flags = {
   spar: { joiner: ['-net-test-spar'], hoster: ['-net-test-spar'], aboard: true },
   mastrace: { joiner: ['-net-test-mast'], hoster: ['-net-test-mast'], aboard: false },
   point: { joiner: ['-net-test-point'], hoster: ['-net-test-point'], aboard: true },
+  aground: { joiner: ['-net-test-aground'], hoster: ['-net-test-aground'], aboard: true, apart: true },
   lash: { joiner: ['-net-test-lash'], hoster: ['-net-test-lash'], aboard: true },
   leave: { joiner: ['-net-test-leave'], hoster: ['-net-test-leave'], aboard: true, apart: true, joinerSave: '{"version":17,"world":123.0,"when":"the joiners own game"}' },
   own: { joiner: ['-net-test-own'], hoster: ['-net-test-own'], aboard: true },
@@ -290,6 +291,20 @@ try {
       const h = judge(rows(logs.host, 'host'), 'the host'), j = judge(rows(logs.client, 'joiner'), 'the joiner');
       say(`a quay post by its number and its place: ${h.said}; ${j.said}`);
       if (!city || !h.good || !j.good) code = 1;
+    }
+    if (mode === 'aground') {
+      const hits = [];
+      for (const [log, who] of [[logs.host, 'host'], [logs.client, 'joiner']])
+        for (const l of reports.linesOf(log)) {
+          const m = new RegExp(`NET AGROUND ${who} at (the reef|the drifting ice): (struck at [\\d.]+ m/s|NOT struck), the hull holed ([\\d.]+) L/s.*run (here|elsewhere), her hold ([\\d.]+) L`).exec(l);
+          if (m) hits.push({ who, what: m[1], struck: m[2] !== 'NOT struck', holed: +m[3], here: m[4] === 'here', hold: +m[5] });
+        }
+      const laid = reports.linesOf(logs.host).filter((l) => l.includes('NET AGROUND the host lays')).map((l) => l.replace(/.*NET AGROUND /, ''));
+      for (const l of laid) say(`aground: ${l}`);
+      const reef = hits.find((h) => h.what === 'the reef'), ice = hits.find((h) => h.what === 'the drifting ice');
+      say(`aground: ${hits.map((h) => `${h.what}, run by the ${h.who}: ${h.struck ? 'struck' : 'NOT struck'}, holed ${h.holed} L/s${h.hold === 0 ? ' (no hold: stopped, not holed, as alone)' : ''}`).join('; ') || 'no push'}`);
+      const good = (h) => h && h.who === 'joiner' && h.here && h.struck && (h.hold === 0 || h.holed > 0);
+      if (!good(reef) || !good(ice)) { say('aground: FAIL (the joiner\'s machine must run the raft and she must strike the reef and the drifting ice)'); code = 1; }
     }
     if (mode === 'point') {
       const seen = [];

@@ -283,6 +283,11 @@ stops only this clone's build, by its path, never another clone's.
   `node tools/make/far-storm.mjs <folder>` sets them side by side: the raft's height, tilt and place as each has it, the
   wave height each machine's sea has at it, and how far apart. Since B228 the joiner's machine runs the far raft;
   `NET FAR CPU` lines (every 5 s, each machine) give the frame time and the process's CPU, together and apart.
+- `aground` (260, B491, B228): the host on the village's dock; the raft, with the joiner aboard, laid 15 m short of
+  land that breaks the surface on an island 3.5 to 7 km from home, then 20 m short of a floe of the drifting ice
+  55 km north. Once the joiner's machine runs her and has the reef or the ice solid, it pushes her at 3.5 m/s; each
+  must strike on that machine, holed if she has a hold (the log raft has none: stopped, not holed, as alone).
+  `Net/Runs/NetAgroundTest`; `NET AGROUND` lines.
 - `citytwo` (330, C77): the host alone started with `-made-islands -sail-in bone:13`, the joiner with neither: the joiner
   takes the host's generated islands and seed, both lay Mawas (its plan's hash on each), and at the city each pushes ten
   home doors by hand, one a round (`Measure/CityDoorsTwo`); `reports.cityTwo` says whether every push was seen open on both.
