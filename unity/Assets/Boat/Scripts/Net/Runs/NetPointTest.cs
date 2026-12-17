@@ -94,7 +94,7 @@ public class NetPointTest : MonoBehaviour
         }
         fin.position = Off(raft, FinTurn, FinOff);
         reef.position = Off(raft, ReefTurn, ReefOff);
-        float t = GameClock.Time - From;
+        float t = (float)GameClock.Now - From;
         int phase = t < 0f ? -1 : t < Each ? 0 : t < 2f * Each ? 1 : 2;
         var target = phase == 0 ? fin.position : reef.position;
         var mate = host ? Other() : null;
