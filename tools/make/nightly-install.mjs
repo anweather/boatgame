@@ -5,6 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { developBranch } from '../lib/branches.mjs';
 
 const usage = `node tools/make/nightly-install.mjs install [--at 03:00] [--home <folder>] | show | remove | run`;
 const args = process.argv.slice(2);
@@ -13,9 +14,11 @@ export const taskName = 'Boatgame nightly';
 const home = path.resolve(flag('--home', path.join(homedir(), 'Nightly')));
 const here = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-export function cmdFile({ node, script, home: h, pathEnv }) {
-  const win = path.win32;
-  return ['@echo off', `set "PATH=${pathEnv}"`, `cd /d "${win.dirname(win.dirname(win.dirname(script)))}"`, `echo %DATE% %TIME% started by the scheduler >> "${win.join(h, 'scheduler.log')}"`, `"${node}" "${script}" --home "${h}" >> "${win.join(h, 'scheduler.log')}" 2>&1`, ''].join('\r\n');
+export function cmdFile({ node, script, home: h, pathEnv, branch = developBranch }) {
+  const win = path.win32, log = `>> "${win.join(h, 'scheduler.log')}" 2>&1`;
+  return ['@echo off', `set "PATH=${pathEnv}"`, `cd /d "${win.dirname(win.dirname(win.dirname(script)))}"`, `echo %DATE% %TIME% started by the scheduler >> "${win.join(h, 'scheduler.log')}"`,
+    `git fetch --quiet origin ${branch} ${log}`, `git checkout --quiet --force -B ${branch} origin/${branch} ${log}`,
+    `"${node}" "${script}" --home "${h}" ${log}`, ''].join('\r\n');
 }
 
 const schtasks = (a) => execFileSync('schtasks', a, { encoding: 'utf8' });

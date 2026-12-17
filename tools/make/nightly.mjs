@@ -6,7 +6,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { holder, stale, lockFile } from '../lib/lock.mjs';
-import { report, summaryLine, nightOf, gitChanges, benchRows, checksOf, bisectPlan, bisectHtml, waitedForLock, editorsOf } from '../lib/nightly.mjs';
+import { report, summaryLine, nightOf, gitChanges, benchRows, checksOf, bisectPlan, bisectHtml, waitedForLock, editorsOf, lineFault, desktopHolder, desktopLockFile } from '../lib/nightly.mjs';
 import { linesFile, loadLines } from '../lib/benchlines.mjs';
 import { developBranch } from '../lib/branches.mjs';
 
@@ -78,8 +78,9 @@ async function lockFree(minutes) {
   const end = Date.now() + minutes * 60000;
   for (;;) {
     const h = holder(lockFile());
-    if (!h || stale(h)) return true;
-    if (Date.now() > end) return `${h.folder} (${h.tool}, pid ${h.pid}) held the graphics lock all ${minutes} min`;
+    const desk = existsSync(desktopLockFile) ? desktopHolder(readFileSync(desktopLockFile, 'utf8')) : null;
+    if ((!h || stale(h)) && !desk) return true;
+    if (Date.now() > end) return desk ? `the PC was lent all ${minutes} min (desktop-lock.txt: ${desk})` : `${h.folder} (${h.tool}, pid ${h.pid}) held the graphics lock all ${minutes} min`;
     await new Promise((r) => setTimeout(r, 30000));
   }
 }
@@ -129,8 +130,8 @@ async function main() {
   if (args.includes('--prepare')) {
     freshClone();
     git('fetch', '--quiet', 'origin', branch);
-    git('reset', '--hard', '--quiet', `origin/${branch}`);
-    say(`the clone ready at ${git('rev-parse', '--short', 'HEAD')}: ${clone}`);
+    git('checkout', '--quiet', '--force', '-B', branch, `origin/${branch}`);
+    say(`the clone ready on ${branch} at ${git('rev-parse', '--short', 'HEAD')}: ${clone}`);
     return 0;
   }
   if (!args.includes('--inside') && afterBatch) return outsideAfterBatch();
@@ -142,6 +143,12 @@ async function main() {
     const last = readJson(lastFile, {});
     const tip = git('rev-parse', `origin/${branch}`);
     const changes = last.commit ? gitChanges(git('log', '--format=%H %s', `${last.commit}..${tip}`, '--', '.', ':(exclude)docs')) : ['(the first night)'];
+    const fault = lineFault({ branch, tipTime: git('log', '-1', '--format=%cI', tip) });
+    if (fault && !changes.length) {
+      appendFileSync(summary, `- ${night}: FAILED: ${fault}\n`);
+      say(`FAILED: ${fault}`);
+      return 1;
+    }
     if (!changes.length && !args.includes('--force')) {
       appendFileSync(summary, `- ${night}: no changes since ${last.commit.slice(0, 7)}, skipped\n`);
       say('no changes since the last night (but in docs/): skipped');
