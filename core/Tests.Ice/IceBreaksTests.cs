@@ -207,9 +207,43 @@ public class IceBreaksTests
             if (p.column >= 0) continue;
             chunks++;
             Assert.That(p.kind, Is.EqualTo(IceDrift.Kind.BergyBit).Or.EqualTo(IceDrift.Kind.Growler));
-            Assert.That(IceDrift.Shown(p.clear), Is.GreaterThan(0.5f), "afloat before the face, not sunk into it");
+            Assert.That(IceDrift.Clearance(1, p.x, p.z, p.size, null, seen.Dent(p.x)), Is.GreaterThanOrEqualTo(0f), "afloat before the face, not inside it");
+            Assert.That(IceDrift.Shown(p.clear), Is.GreaterThan(0.5f), "shown as it breaks off");
         }
         Assert.That(chunks, Is.EqualTo(IceBreaks.ChunkCount(bite)));
+    }
+
+    [Test]
+    public void AChunkCarriedAnHourAlongAHeadlandSinksAsTheSeedsIceDoes()
+    {
+        const double hour = 3600.0;
+        for (int k = 0; k < 400; k++)
+        {
+            float x = X + 37f * k;
+            var bite = Bitten(x, 1000.0, 6f);
+            var chunks = new List<IceDrift.Piece>();
+            IceBreaks.Chunks(1, bite, IceWall.FaceZ(1, bite.x), chunks);
+            foreach (var c in chunks)
+            {
+                float later = IceDrift.XAt(c.u, 1000.0 + hour);
+                if (IceDrift.Clearance(1, later, c.z, c.size, null) >= 0f) continue;
+                IceBreaks.Add(bite);
+                var seen = IceBreaks.SeenNow(1, later, 2000f, 1000.0 + hour);
+                var pieces = new List<IceDrift.Piece>();
+                IceDrift.Near(1, new Vector2(later, c.z), 1000.0 + hour, 300f, null, pieces, seen);
+                int made = 0;
+                foreach (var p in pieces)
+                {
+                    if (p.column >= 0) continue;
+                    made++;
+                    float real = IceDrift.Clearance(1, p.x, p.z, p.size, null, seen.Dent(p.x));
+                    Assert.That(IceDrift.Shown(p.clear), Is.EqualTo(IceDrift.Shown(real)), $"a chunk {real:0.0} m from the face an hour on is shown as the seed's ice there");
+                }
+                Assert.That(made, Is.GreaterThan(0), "the chunk is listed");
+                return;
+            }
+        }
+        Assert.Fail("no chunk drifted into a headland within an hour along 15 km of face");
     }
 
     [Test]
