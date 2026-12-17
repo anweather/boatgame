@@ -7,8 +7,8 @@ public class NetFarTest : MonoBehaviour
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    public static readonly Vector3 StormPlace = new(0f, 0f, -24700f);
-    public const double StormOverhead = 37252.3, Ripened = 90.0, Measured = 120.0, Every = 5.0;
+    public static readonly Vector3 StormPlace = new(12160f, 0f, 21115f);
+    public const double StormOverhead = 111410.0, Ripened = 90.0, Measured = 150.0, Every = 5.0;
 
     bool swap, laid, settled;
     double nextLog = double.NaN;
