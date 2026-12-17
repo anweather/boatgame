@@ -33,7 +33,8 @@ public class ViewListTests
         Assert.That(views.Count, Is.EqualTo(24));
         var storm = views.Single(v => v.name == "storm-edge");
         Assert.That(storm.storm, Is.True);
-        Assert.That(storm.stormKm, Is.EqualTo(12f));
+        Assert.That(storm.stormKm, Is.EqualTo(6.4f));
+        Assert.That(storm.stormBearing, Is.EqualTo(35f));
         Assert.That(storm.stormSize, Is.EqualTo(0.8f));
         Assert.That(storm.loose, Is.EqualTo(1.6f));
         Assert.That(storm.sky["humidity"], Is.EqualTo(0.3f));
