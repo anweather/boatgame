@@ -1636,9 +1636,9 @@
   "question": "does a glow on the mast that is rare and sure (one sign a storm that usually strikes unless the crew acts) make a warning crews believe?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
+  "status": "needs-unity",
+  "verdict": "it works by the numbers: a glow worth believing and worth acting on; its look waits for Unity",
+  "result": "One glow a storm: 69% end in a strike if the crew does nothing, 20% if they furl when it shows; 4 to 28 minutes to act (14 the middle); never more than 3 harmless in a row (9 to 15 today). Cost: an idle crew is struck twice as often (2.1 for 1.0 in 3 hours of storms), a crew that furls about as today (0.6 for 0.5); furling must cut the odds to a fifth, not a half.",
   "path": "",
   "tags": [
    "chance-moments",
