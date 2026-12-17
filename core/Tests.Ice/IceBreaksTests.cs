@@ -184,6 +184,27 @@ public class IceBreaksTests
     }
 
     [Test]
+    public void AMeteorBesideIceSunkAgainstTheFaceShattersNothing()
+    {
+        var near = new List<IceDrift.Piece>();
+        for (int k = 0; k < 2000; k++)
+        {
+            float x = X + 23f * k;
+            var at = new Vector2(x, IceWall.FaceZ(1, x) - 25f);
+            IceDrift.Near(1, at, 500.0, 40f, null, near);
+            foreach (var sunk in near)
+            {
+                if (sunk.kind == IceDrift.Kind.Brash || !IceDrift.Solid(sunk) || IceDrift.Shown(sunk.clear) > 0f) continue;
+                Assert.That(IceBreaks.ShattersPiece(sunk.x, sunk.z, 3f, 500.0, new List<IceDrift.Piece> { sunk }, out _), Is.False, $"a {sunk.kind} sunk {sunk.clear:0.0} m clear of the face is not shattered");
+                if (IceBreaks.ShattersPiece(sunk.x, sunk.z, 3f, 500.0, near, out var shatter))
+                    Assert.That(IceDrift.Shown(shatter.piece.clear), Is.GreaterThanOrEqualTo(0.5f), "only a piece that is shown and solid shatters");
+                return;
+            }
+        }
+        Assert.Fail("no solid piece sunk against the face found");
+    }
+
+    [Test]
     public void ASmallPieceIsGoneInTheSplash()
     {
         var small = new IceDrift.Piece { kind = IceDrift.Kind.Growler, size = 2f, column = 5, row = 7 };

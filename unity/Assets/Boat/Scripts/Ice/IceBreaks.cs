@@ -146,7 +146,7 @@ public static class IceBreaks
         for (int i = 0; i < near.Count; i++)
         {
             var p = near[i];
-            if (p.kind == IceDrift.Kind.Brash || !IceDrift.Solid(p)) continue;
+            if (p.kind == IceDrift.Kind.Brash || !IceDrift.Solid(p) || !Afloat(p)) continue;
             float px = IceDrift.XAt(p.u, world);
             float d = World.Distance(new Vector2(x, z), new Vector2(px, p.z)) - 0.5f * p.size;
             if (d > burst + ShatterReach || d >= best) continue;
@@ -156,6 +156,8 @@ public static class IceBreaks
         }
         return found;
     }
+
+    public static bool Afloat(in IceDrift.Piece p) => IceDrift.Shown(p.clear) >= 0.5f;
 
     public static void Add(in Bite b)
     {
