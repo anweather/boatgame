@@ -4,7 +4,7 @@ using UnityEngine;
 public sealed class WindGusts
 {
     public const int Count = 5;
-    public const float MostOfTheWind = 1.4f, Highest = 1.4f, Swing = 2.4f;
+    public const float MostOfTheWind = 1.4f, Highest = 1.4f, Swing = 2.4f, DriftSpeed = 11f;
     static readonly float[] Length = { 310f, 190f, 125f, 80f, 52f }, Share = { 0.3f, 0.25f, 0.2f, 0.14f, 0.11f };
 
     public readonly Vector4[] waves = new Vector4[Count];
@@ -26,7 +26,7 @@ public sealed class WindGusts
             }
             seedOf = seed;
         }
-        var drift = WeatherCells.Steering(seed) * 11f;
+        var drift = Drift(seed);
         for (int i = 0; i < Count; i++)
         {
             double p = phase0[i] - (way[i].x * (double)drift.x + way[i].y * (double)drift.y) * now;
@@ -41,6 +41,8 @@ public sealed class WindGusts
         for (int i = 0; i < Count; i++) n += waves[i].w * Mathf.Sin(waves[i].x * at.x + waves[i].y * at.z + waves[i].z);
         return Mathf.Max(0.35f, 1f + Capped(gusts) * Mathf.Clamp(n * Swing, -1f, Highest));
     }
+
+    public static Vector2 Drift(int seed) => WeatherCells.Steering(seed) * DriftSpeed;
 
     public static float Capped(float gusts) => Mathf.Min(gusts, (MostOfTheWind - 1f) / Highest);
 

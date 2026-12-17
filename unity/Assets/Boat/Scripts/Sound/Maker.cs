@@ -5,6 +5,9 @@ public struct Maker
 {
     public float t, a, b, c, d, e;
     public uint state;
+    public float[] bank;
+
+    public float[] Bank(int n) => bank ??= new float[n];
 
     public float White()
     {
@@ -25,18 +28,20 @@ public readonly struct SoundRecipe
     public readonly float seconds;
     public readonly uint seed;
     public readonly Sample make;
+    public readonly float rms;
 
-    public SoundRecipe(string name, float seconds, uint seed, Sample make)
+    public SoundRecipe(string name, float seconds, uint seed, Sample make, float rms = 0f)
     {
         this.name = name;
         this.seconds = seconds;
         this.seed = seed;
         this.make = make;
+        this.rms = rms;
     }
 
-    public float[] Once() => Noise.Make((int)(seconds * Noise.Rate), seed, make);
+    public float[] Once() => Noise.Make((int)(seconds * Noise.Rate), seed, make, rms);
 
-    public float[] Looped() => Noise.Looped(seconds, seed, make);
+    public float[] Looped() => Noise.Looped(seconds, seed, make, rms);
 
     public static SoundRecipe[] Three(string name, uint seed, Sample make, float seconds = 0.3f)
     {
@@ -59,10 +64,10 @@ public static partial class Noise
     public const int Rate = 22050;
     public const float Top = 0.9f;
 
-    public static float[] Looped(float seconds, uint seed, Sample make)
+    public static float[] Looped(float seconds, uint seed, Sample make, float rms = 0f)
     {
         int n = (int)(seconds * Rate), lap = Rate / 2;
-        var made = Make(n + lap, seed, make);
+        var made = Make(n + lap, seed, make, rms);
         var data = new float[n];
         for (int i = 0; i < n; i++)
         {
@@ -72,7 +77,7 @@ public static partial class Noise
         return data;
     }
 
-    public static float[] Make(int n, uint seed, Sample make)
+    public static float[] Make(int n, uint seed, Sample make, float rms = 0f)
     {
         var data = new float[n];
         var m = new Maker { state = seed * 2654435761u + 1u };
@@ -81,6 +86,12 @@ public static partial class Noise
             m.t = Mathf.Max(i, 0) / (float)Rate;
             float v = make(ref m);
             if (i >= 0) data[i] = v;
+        }
+        if (rms > 0f)
+        {
+            float gain = rms / Mathf.Max(Rms(data), 1e-9f);
+            for (int i = 0; i < n; i++) data[i] = Top * (float)System.Math.Tanh(data[i] * gain / Top);
+            return data;
         }
         float peak = 1e-6f;
         foreach (float v in data) peak = Mathf.Max(peak, Mathf.Abs(v));
@@ -102,4 +113,67 @@ public static partial class Noise
     public static float Decay(float t, float seconds) => t < 0f ? 0f : Mathf.Exp(-t / seconds);
 
     public static float Knock(float t, float hz, float seconds) => Mathf.Sin(t * Mathf.PI * 2f * hz) * Decay(t, seconds);
+
+    public static float Pass(float hz) => 1f - Mathf.Exp(-2f * Mathf.PI * hz / Rate);
+
+    public static float Low(ref float held, float x, float k) => held += (x - held) * k;
+
+    public static Vector2 Slow(float seconds)
+    {
+        float k = 1f / (seconds * Rate);
+        return new Vector2(k, Mathf.Sqrt((2f - k) / k) * 1.732f);
+    }
+
+    public static float Wander(ref float held, float white, Vector2 slow)
+    {
+        held += (white - held) * slow.x;
+        return held * slow.y;
+    }
+
+    public const int BubbleSlots = 16, BubbleBank = 7 * BubbleSlots + 2, BubbleTurn = 32;
+
+    public static float Bubbles(ref Maker m, float[] s, int at, float perSecond, float lowHz, float highHz, float rise)
+    {
+        int end = at + 7 * BubbleSlots;
+        if (m.Unit() < perSecond / Rate)
+        {
+            int k = at + 7 * (int)s[end];
+            s[end] = (s[end] + 1f) % BubbleSlots;
+            float hz = lowHz * Mathf.Pow(highHz / lowHz, m.Unit());
+            float w = 2f * Mathf.PI * hz / Rate;
+            float r = Mathf.Exp(-Mathf.PI * hz / ((10f + 20f * m.Unit()) * Rate));
+            s[k] = Mathf.Sqrt(lowHz / hz) * (0.3f + 0.7f * m.Unit()) * Mathf.Sin(w);
+            s[k + 1] = 0f;
+            s[k + 2] = 2f * r * Mathf.Cos(w);
+            s[k + 3] = r * r;
+            s[k + 4] = w;
+            s[k + 5] = r;
+            s[k + 6] = w * (1f + rise);
+        }
+        bool turn = ++s[end + 1] >= BubbleTurn;
+        if (turn) s[end + 1] = 0f;
+        float sum = 0f;
+        for (int k = at; k < end; k += 7)
+        {
+            float y1 = s[k], y2 = s[k + 1];
+            if (Mathf.Abs(y1) + Mathf.Abs(y2) < 1e-4f) continue;
+            float y = s[k + 2] * y1 - s[k + 3] * y2;
+            s[k + 1] = y1;
+            s[k] = y;
+            sum += y;
+            if (turn)
+            {
+                s[k + 4] = Mathf.Min(s[k + 4] * (1f + rise * BubbleTurn * (1f - s[k + 5])), s[k + 6]);
+                s[k + 2] = 2f * s[k + 5] * Mathf.Cos(s[k + 4]);
+            }
+        }
+        return sum;
+    }
+}
+
+public static class NewSounds
+{
+    public const string Flag = "-sound-2";
+
+    public static bool On = CommandLine.Has(Flag);
 }

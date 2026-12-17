@@ -12,6 +12,21 @@ and the levels and pitches the owners turn it by are in plain files Unity and th
 from them. A new sound's recipe goes in one of these, so `node tools/sound/sound.mjs render` writes it as a WAV
 (`core/SoundRender`) and `core/Tests.Sound/RecipesTests` holds it.
 
+**The second recipes, `-sound-2` (E1335, #1335 to #1337; off by default, the user's ear decides):** `NewSounds.On`
+(`Maker.cs`) picks, through `SeaRecipes.WindPlayed`, `SeaPlayed`, `RainPlayed` and `WorldRecipes.SurfPlayed`,
+`FallsPlayed`, `StreamPlayed`, `Fire2`, new loops for the wind, the sea, the rain, the surf, the waterfall, its stream
+and the fires: water with a middle (seeded bubbles, `Noise.Bubbles`, damped tones rising a little as they die, and a
+wash between 300 Hz and 3 kHz), the rain as drops, the wind puffing over 1 to 5 s; each 31 to 40 s long so none repeats
+within 30 s at the highest pitch the game plays it, and as loud as the old (`SoundRecipe.rms`: scaled to the old clip's
+RMS, peaks softly limited). With it the wind in the ears is turned by the game's own gusts read 1.5 s up the gusts'
+drift (`SeaRecipes.GustHeardAt`, `WindGusts.Drift`), so a gust is heard before it strikes, louder and steeper
+(`WindLoud`), and the rain and the wash rise and fall with each gust (`GustShare`); all the fires share one clip, each
+from its own place in it (`WorldRecipes.FireStart`). Cost: 238 s of clips (about 21 MB as floats, against about 4),
+about 0.3 s to make in .NET at a start. `node tools/sound/sound.mjs render <folder> -sound-2`;
+`core/Tests.Sound/NewSoundsTests`; the before, after and real sheets and `listen.html` from
+`node tools/sound/sound.mjs compare docs/research/sound/E1335.json --out unity/Builds/sound/E1335`, the rounds in
+`../../../../../docs/research/sound/E1335.md`.
+
 ## As a module (R25)
 
 - **Is:** `Boat.Sound` (R22): every sound, the voices, the sea's, the deeds', the world's, under water. Not the ears'

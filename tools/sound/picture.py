@@ -164,18 +164,20 @@ def draw(ax, x, title, seconds, colorbar=False):
     return shade
 
 
-def sheet(out, ours, reals, title, lines, seconds=12.0):
+def sheet(out, ours, reals, title, lines, seconds=12.0, before=None):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    clips = [('ours: ' + ours, read(ours, seconds))] + [('real: ' + r, read(r, seconds)) for r in reals]
+    named = ([('before', before)] if before else []) + [('after' if before else 'ours', ours)] + [('real', r) for r in reals]
+    clips = [(label + ': ' + path, read(path, seconds)) for label, path in named]
     n = len(clips)
     fig = plt.figure(figsize=(12, 2.4 * n + 2.8), dpi=80)
     grid = fig.add_gridspec(n + 1, 1, height_ratios=[1] * n + [1.1], hspace=0.35)
     shade = None
     for k, (name, x) in enumerate(clips):
         ax = fig.add_subplot(grid[k])
-        shade = draw(ax, x, name.replace('\\', '/').split('/')[-1] if k else 'OURS  ' + name.replace('\\', '/').split('/')[-1], seconds)
+        label, path = name.split(': ', 1)
+        shade = draw(ax, x, (label.upper() if label != 'real' else 'real') + '  ' + path.replace('\\', '/').split('/')[-1], seconds)
         if k == n - 1:
             ax.set_xlabel('seconds (each shown at the same loudness: its loudest second at -20 dB; the line is its loudness)')
     fig.colorbar(shade, ax=fig.axes, fraction=0.015, pad=0.01, label='dB')
@@ -186,7 +188,8 @@ def sheet(out, ours, reals, title, lines, seconds=12.0):
     rows = []
     for k, (name, x) in enumerate(clips):
         nm = numbers(read(name.split(': ', 1)[1]))
-        rows.append(['ours' if k == 0 else 'real %d' % k] + [str(nm.get(key)) for key in keys] + [str(nm['bands_pct'][b]) for b in BAND_NAMES])
+        label = named[k][0]
+        rows.append([label if label != 'real' else 'real %d' % (k - len(named) + len(reals) + 1)] + [str(nm.get(key)) for key in keys] + [str(nm['bands_pct'][b]) for b in BAND_NAMES])
     t = table.table(cellText=rows, colLabels=head, loc='upper center', cellLoc='center')
     t.auto_set_font_size(False)
     t.set_fontsize(7)
@@ -209,7 +212,7 @@ def main(argv):
         return 0
     if argv[0] == 'sheet':
         spec = json.load(open(argv[1], encoding='utf-8'))
-        sheet(spec['out'], spec['ours'], spec.get('reals', []), spec.get('title', ''), spec.get('lines', []), spec.get('seconds', 12.0))
+        sheet(spec['out'], spec['ours'], spec.get('reals', []), spec.get('title', ''), spec.get('lines', []), spec.get('seconds', 12.0), spec.get('before'))
         return 0
     print('unknown: ' + argv[0])
     return 1

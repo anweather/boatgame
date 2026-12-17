@@ -60,6 +60,85 @@ public static class WorldRecipes
         return (Mathf.Sin(m.a * Mathf.PI * 2f) * 0.7f + m.White() * 0.3f) * pulse * Mathf.Sin(Mathf.Clamp01(m.t / 0.6f) * Mathf.PI);
     });
 
+    public static readonly SoundRecipe Surf2 = SurfBreaking(), Falls2 = FallsRoaring(), Stream2 = StreamBabbling(), Fire2 = FireBurning();
+
+    static SoundRecipe SurfBreaking()
+    {
+        Vector2 churns = Noise.Slow(1.2f);
+        float low = Noise.Pass(250f), top = Noise.Pass(500f), under = Noise.Pass(110f), hissing = Noise.Pass(3500f);
+        return new("Surf", 34f, 213u, (ref Maker m) =>
+        {
+            var s = m.Bank(Noise.BubbleBank + 8);
+            int x = Noise.BubbleBank;
+            float churn = Noise.Wander(ref s[x], m.White(), churns);
+            float n = m.White();
+            float rumble = Noise.Low(ref s[x + 2], Noise.Low(ref s[x + 1], n, low), low);
+            float roar = Noise.Low(ref s[x + 6], Noise.Low(ref s[x + 3], n, top), top) - Noise.Low(ref s[x + 4], n, under);
+            float hiss = n - Noise.Low(ref s[x + 5], n, hissing);
+            float bubbles = Noise.Bubbles(ref m, s, 0, 350f * Mathf.Exp(0.5f * churn), 700f, 3000f, 0.6f);
+            return (rumble * 2f + roar * 1.4f + hiss * 0.15f + bubbles * 0.3f) * Mathf.Exp(0.2f * churn);
+        }, 0.2119f);
+    }
+
+    static SoundRecipe FallsRoaring()
+    {
+        Vector2 churns = Noise.Slow(0.7f);
+        float low = Noise.Pass(260f), top = Noise.Pass(5500f), under = Noise.Pass(600f);
+        return new("Falls", 32f, 243u, (ref Maker m) =>
+        {
+            var s = m.Bank(Noise.BubbleBank + 8);
+            int x = Noise.BubbleBank;
+            float churn = Noise.Wander(ref s[x], m.White(), churns);
+            float n = m.White();
+            float rumble = Noise.Low(ref s[x + 2], Noise.Low(ref s[x + 1], n, low), low);
+            float roar = Noise.Low(ref s[x + 5], Noise.Low(ref s[x + 3], n, top), top) - Noise.Low(ref s[x + 4], n, under);
+            float bubbles = Noise.Bubbles(ref m, s, 0, 500f, 600f, 3000f, 0.5f);
+            return rumble * 0.9f + roar * 0.45f * Mathf.Exp(0.15f * churn) + bubbles * 0.18f;
+        }, 0.2150f);
+    }
+
+    static SoundRecipe StreamBabbling()
+    {
+        Vector2 runs = Noise.Slow(0.25f);
+        float top = Noise.Pass(3000f), under = Noise.Pass(1000f);
+        return new("Stream", 32f, 253u, (ref Maker m) =>
+        {
+            var s = m.Bank(2 * Noise.BubbleBank + 8);
+            int x = 2 * Noise.BubbleBank;
+            float run = Mathf.Exp(0.15f * Noise.Wander(ref s[x], m.White(), runs));
+            float n = m.White();
+            float babble = Noise.Low(ref s[x + 3], Noise.Low(ref s[x + 1], n, top), top) - Noise.Low(ref s[x + 2], n, under);
+            float bubbles = Noise.Bubbles(ref m, s, 0, 260f * run, 550f, 3200f, 0.8f);
+            float gurgles = Noise.Bubbles(ref m, s, Noise.BubbleBank, 14f * run, 280f, 700f, 0.5f);
+            return babble * 0.55f + bubbles * 0.2f + gurgles * 0.2f;
+        }, 0.3128f);
+    }
+
+    static SoundRecipe FireBurning()
+    {
+        Vector2 flames = Noise.Slow(1.5f), spits = Noise.Slow(2f);
+        return new("Fire", 31f, 131u, (ref Maker m) =>
+        {
+            var s = m.Bank(2);
+            m.a += (m.White() - m.a) * 0.02f;
+            m.b += (m.a - m.b) * 0.05f;
+            float roar = m.b * 4f * Mathf.Exp(0.15f * Noise.Wander(ref s[0], m.White(), flames));
+            if (m.Unit() < 0.0007f * Mathf.Exp(0.6f * Noise.Wander(ref s[1], m.White(), spits))) m.c = 0.5f + 0.9f * m.Unit();
+            m.c *= 0.989f;
+            if (m.Unit() < 0.00008f) m.d = 1.2f;
+            m.d *= 0.996f;
+            return roar + (m.c + m.d) * m.White();
+        });
+    }
+
+    public static SoundRecipe SurfPlayed => NewSounds.On ? Surf2 : Surf;
+
+    public static SoundRecipe FallsPlayed => NewSounds.On ? Falls2 : Falls;
+
+    public static SoundRecipe StreamPlayed => NewSounds.On ? Stream2 : Stream;
+
+    public static float FireStart(int i) => i * 0.618034f % 1f;
+
     public static SoundRecipe Fire(int i) => new("Fire", 6f, 131u + (uint)i, (ref Maker m) =>
     {
         m.a += (m.White() - m.a) * 0.02f;

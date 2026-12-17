@@ -5,6 +5,7 @@ public static class SeaRecipes
 {
     public const float WindFloor = 0.2f, WindTop = 0.95f, WashFloor = 0.4f, AshoreShare = 0.25f;
     public const float FlyingFloor = 0.06f, FlyingTop = 0.3f, RoarTop = 0.85f;
+    public const float WindFloor2 = 0.1f, WindTop2 = 1.1f, WindRise2 = 1.2f, GustShares = 2.2f, RainShare2 = 1.5f;
 
     public static readonly SoundRecipe Wind = new("Wind", 6f, 11u, (ref Maker m) =>
     {
@@ -84,9 +85,80 @@ public static class SeaRecipes
         return knock * 0.9f + hiss * 0.8f + m.b * Mathf.Exp(-m.t / 0.12f) * 2f;
     });
 
-    public static float WindLoud(float air) => WindFloor + Mathf.Pow(Mathf.Clamp01(air / 30f), 1.4f) * WindTop;
+    public static readonly SoundRecipe Wind2 = WindGusting(), Sea2 = SeaBreaking(), Rain2 = RainDropping();
 
-    public static float WindPitch(float air) => 0.6f + air / 28f;
+    static SoundRecipe WindGusting()
+    {
+        Vector2 quick = Noise.Slow(1.4f), slow = Noise.Slow(4f);
+        float floor = Noise.Pass(60f), whistle = Noise.Pass(1000f), whistleTop = Noise.Pass(4000f);
+        return new("Wind", 40f, 13u, (ref Maker m) =>
+        {
+            var s = m.Bank(8);
+            float puff = Noise.Wander(ref s[0], m.White(), quick) * 0.6f + Noise.Wander(ref s[1], m.White(), slow) * 0.8f;
+            float k = 2f * Mathf.PI * Mathf.Clamp(300f * (1f + 0.35f * puff), 120f, 1400f) / Noise.Rate;
+            float n = m.White();
+            Noise.Low(ref s[2], n, k);
+            float body = Noise.Low(ref s[3], s[2], k) - Noise.Low(ref s[4], s[2], floor);
+            float high = Noise.Low(ref s[6], n, whistleTop) - Noise.Low(ref s[5], n, whistle);
+            return (body * 2.2f + high * (0.06f + 0.1f * Mathf.Max(puff, 0f))) * Mathf.Exp(0.24f * puff);
+        }, 0.2123f);
+    }
+
+    static SoundRecipe SeaBreaking()
+    {
+        Vector2 swells = Noise.Slow(3f), sets = Noise.Slow(7f), crests = Noise.Slow(0.8f);
+        float low = Noise.Pass(280f), top = Noise.Pass(1800f), under = Noise.Pass(300f);
+        return new("Sea", 37f, 29u, (ref Maker m) =>
+        {
+            var s = m.Bank(Noise.BubbleBank + 8);
+            int x = Noise.BubbleBank;
+            float swell = Noise.Wander(ref s[x], m.White(), swells) * 0.5f + Noise.Wander(ref s[x + 1], m.White(), sets) * 0.5f;
+            float crest = Mathf.Max(0f, Noise.Wander(ref s[x + 2], m.White(), crests) - 0.1f) * 0.6f;
+            float n = m.White();
+            float rumble = Noise.Low(ref s[x + 4], Noise.Low(ref s[x + 3], n, low), low);
+            float wash = Noise.Low(ref s[x + 7], Noise.Low(ref s[x + 5], n, top), top) - Noise.Low(ref s[x + 6], n, under);
+            float bubbles = Noise.Bubbles(ref m, s, 0, 40f + 500f * crest, 300f, 2400f, 0.6f);
+            return (rumble * 2f + wash * (0.6f + 1.5f * crest) + bubbles * 0.25f) * Mathf.Exp(0.35f * swell);
+        }, 0.1514f);
+    }
+
+    static SoundRecipe RainDropping()
+    {
+        Vector2 squalls = Noise.Slow(2.5f);
+        float top = Noise.Pass(4000f), under = Noise.Pass(700f), drop = Noise.Pass(3000f), dropUnder = Noise.Pass(400f), patter = Noise.Pass(300f);
+        return new("Rain", 32f, 53u, (ref Maker m) =>
+        {
+            var s = m.Bank(9);
+            float heavy = Mathf.Exp(0.2f * Noise.Wander(ref s[0], m.White(), squalls));
+            float n = m.White();
+            float hiss = Noise.Low(ref s[1], Noise.Low(ref s[8], n, top), top) - Noise.Low(ref s[2], n, under);
+            if (m.Unit() < 260f * heavy / Noise.Rate) s[3] = (0.3f + m.Unit() * m.Unit() * 2.5f) * (m.White() > 0f ? 1f : -1f);
+            s[3] *= 0.985f;
+            float drops = Noise.Low(ref s[5], Noise.Low(ref s[4], s[3] * n, drop), drop) - Noise.Low(ref s[6], s[4], dropUnder);
+            float low = Noise.Low(ref s[7], n, patter);
+            return (hiss * 0.5f + drops * 2.5f + low * 0.6f) * heavy;
+        }, 0.3065f / RainShare2);
+    }
+
+    public static SoundRecipe WindPlayed => NewSounds.On ? Wind2 : Wind;
+
+    public static SoundRecipe SeaPlayed => NewSounds.On ? Sea2 : Sea;
+
+    public static SoundRecipe RainPlayed => NewSounds.On ? Rain2 : Rain;
+
+    public const float GustLead = 1.5f;
+
+    public static float WindLoud(float air) => NewSounds.On ? WindFloor2 + Mathf.Pow(Mathf.Clamp01(air / 30f), WindRise2) * WindTop2 : WindFloor + Mathf.Pow(Mathf.Clamp01(air / 30f), 1.4f) * WindTop;
+
+    public static float WindPitch(float air) => NewSounds.On ? 0.75f + air / 50f : 0.6f + air / 28f;
+
+    public static float GustShare(float gust) => NewSounds.On ? Mathf.Pow(gust, GustShares) : 1f;
+
+    public static Vector3 GustHeardAt(Vector3 ear, Vector2 drift)
+    {
+        if (!NewSounds.On) return ear;
+        return new Vector3(ear.x - drift.x * GustLead, ear.y, ear.z - drift.y * GustLead);
+    }
 
     public static float Breaking(float windStrength) => Mathf.Clamp01((windStrength - 1.5f) / 3.5f);
 
@@ -96,7 +168,7 @@ public static class SeaRecipes
 
     public static float WashPitch(float breaking) => 0.8f + breaking * 0.35f;
 
-    public static float RainLoud(float falling) => falling * 0.65f;
+    public static float RainLoud(float falling) => falling * 0.65f * (NewSounds.On ? RainShare2 : 1f);
 
     public static float HullLoud(float through) => Mathf.Clamp01(through / 9f) * 0.6f;
 

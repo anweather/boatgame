@@ -22,6 +22,7 @@ public class WorldSound : MonoBehaviour
     bool breaking;
     float nextBreakLook, heardFar;
     AudioClip[] cries;
+    AudioClip fireShared;
     readonly List<Colony> colonies = new();
     readonly List<IslandPlan> islands = new();
     readonly Dictionary<long, long> cried = new();
@@ -29,11 +30,11 @@ public class WorldSound : MonoBehaviour
 
     void OnEnable()
     {
-        surf = Voices.Loop("Surf", Noise.Loop(WorldRecipes.Surf), transform, true, 10f, 450f);
-        falls = Voices.Loop("Falls", Noise.Loop(WorldRecipes.Falls), transform, true, FallsNear, FallsFar);
+        surf = Voices.Loop("Surf", Noise.Loop(WorldRecipes.SurfPlayed), transform, true, 10f, 450f);
+        falls = Voices.Loop("Falls", Noise.Loop(WorldRecipes.FallsPlayed), transform, true, FallsNear, FallsFar);
         falls.fall = d => Voices.Fall(FallsNear, FallsFar, d, FallsSteep);
         falls.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Voices.Curve(FallsNear, FallsFar, FallsSteep));
-        stream = Voices.Loop("Stream", Noise.Loop(WorldRecipes.Stream), transform, true, StreamNear, StreamFar);
+        stream = Voices.Loop("Stream", Noise.Loop(WorldRecipes.StreamPlayed), transform, true, StreamNear, StreamFar);
         cries = new[] { Noise.Once(WorldRecipes.Tern), Noise.Once(WorldRecipes.Booby), Noise.Once(WorldRecipes.Frigatebird) };
     }
 
@@ -77,8 +78,10 @@ public class WorldSound : MonoBehaviour
         {
             int i = fires.Count;
             var (at, size) = village.FireAt(i);
-            var clip = Noise.Loop(WorldRecipes.Fire(i));
+            if (NewSounds.On && fireShared == null) fireShared = Noise.Loop(WorldRecipes.Fire2);
+            var clip = NewSounds.On ? fireShared : Noise.Loop(WorldRecipes.Fire(i));
             var v = Voices.Loop("Fire", clip, transform, false, 1.5f * Mathf.Max(size, 0.4f), 70f * Mathf.Max(size, 0.4f));
+            if (NewSounds.On) v.source.timeSamples = (int)(clip.samples * WorldRecipes.FireStart(i));
             v.source.transform.position = at;
             fires.Add(v);
         }

@@ -28,10 +28,10 @@ public class SeaSound : MonoBehaviour
 
     void OnEnable()
     {
-        wind = Voices.Loop("Wind", Noise.Loop(SeaRecipes.Wind), transform, true);
-        wash = Voices.Loop("Sea", Noise.Loop(SeaRecipes.Sea), transform, true);
+        wind = Voices.Loop("Wind", Noise.Loop(SeaRecipes.WindPlayed), transform, true);
+        wash = Voices.Loop("Sea", Noise.Loop(SeaRecipes.SeaPlayed), transform, true);
         hull = Voices.Loop("Hull", Noise.Loop(SeaRecipes.Hull), transform, true);
-        rain = Voices.Loop("Rain", Noise.Loop(SeaRecipes.Rain), transform, true);
+        rain = Voices.Loop("Rain", Noise.Loop(SeaRecipes.RainPlayed), transform, true);
         motor = Voices.Loop("Motor", Noise.Loop(SeaRecipes.Motor), transform, false);
         creak = Voices.Loop("Creak", Noise.Loop(SeaRecipes.Creak), transform, false);
         roar = Voices.Loop("Whirlpool", Noise.Loop(SeaRecipes.Whirlpool), transform, true);
@@ -76,7 +76,8 @@ public class SeaSound : MonoBehaviour
         var dir = went.sqrMagnitude > 0.01f ? went.normalized : Vector3.zero;
         var sky = theSky.InScene;
         float coming = sky != null && sky.GustWarning ? sky.GustComing : 0f;
-        float air = (sea.WindAt(eye) - dir * moving).magnitude + 12f * coming * coming;
+        float gust = sea.Gust(SeaRecipes.GustHeardAt(eye, WindGusts.Drift(sea.seed)));
+        float air = (sea.weather.Wind * gust - dir * moving).magnitude + 12f * coming * coming;
 
         if (GameClock.Reached(nextLook))
         {
@@ -100,11 +101,11 @@ public class SeaSound : MonoBehaviour
         var isles = Islands.Instance;
         float deep = isles != null ? sea.level - isles.HeightAt(new Vector2(eye.x, eye.z)) : 100f;
         float ashore = SeaRecipes.Ashore(deep);
-        Set(wash, SeaRecipes.WashLoud(hs, breaking, ashore), SeaRecipes.WashPitch(breaking), dt);
+        Set(wash, SeaRecipes.WashLoud(hs, breaking, ashore) * SeaRecipes.GustShare(gust), SeaRecipes.WashPitch(breaking), dt);
         float heard = sea.whirlpools.Heard(new Vector2(eye.x, eye.z), GameClock.World);
         Set(roar, heard * RoarTop, 0.75f + 0.3f * heard, dt);
         float falling = sky != null ? Mathf.Max(sky.Here.Rain, sky.Here.rainSheet) : 0f;
-        Set(rain, SeaRecipes.RainLoud(falling) * shelter, 1f, dt);
+        Set(rain, SeaRecipes.RainLoud(falling) * SeaRecipes.GustShare(gust) * shelter, 1f, dt);
 
         Boat near = null;
         float best = 60f * 60f;

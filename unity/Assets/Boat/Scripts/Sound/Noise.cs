@@ -3,11 +3,11 @@ using UnityEngine;
 // Sounds made from numbers as Unity's clips (B05): a loop or a one-shot from its recipe (Maker), a one-shot made ahead on another thread when asked to be ready, all at one rate and the same every time from their seed (D2).
 public static partial class Noise
 {
-    public static AudioClip Loop(SoundRecipe r) => Loop(r.name, r.seconds, r.seed, r.make);
+    public static AudioClip Loop(SoundRecipe r) => Clip(r.name, r.Looped());
 
     public static AudioClip Loop(string name, float seconds, uint seed, Sample make) => Clip(name, Looped(seconds, seed, make));
 
-    public static AudioClip Once(SoundRecipe r) => Once(r.name, r.seconds, r.seed, r.make);
+    public static AudioClip Once(SoundRecipe r) => Once(r.name, () => r.Once());
 
     public static AudioClip Once(string name, float seconds, uint seed, Sample make)
     {
