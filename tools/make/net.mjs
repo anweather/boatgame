@@ -6,7 +6,7 @@ import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machi
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|mastrace|chartleave|linelate|citylate|cityawayjoiner|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|point|mastrace|chartleave|linelate|citylate|cityawayjoiner|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -67,6 +67,7 @@ const flags = {
   land: { joiner: ['-net-test-land'], hoster: ['-net-test-land'], aboard: true, apart: true },
   spar: { joiner: ['-net-test-spar'], hoster: ['-net-test-spar'], aboard: true },
   mastrace: { joiner: ['-net-test-mast'], hoster: ['-net-test-mast'], aboard: false },
+  point: { joiner: ['-net-test-point'], hoster: ['-net-test-point'], aboard: true },
   lash: { joiner: ['-net-test-lash'], hoster: ['-net-test-lash'], aboard: true },
   leave: { joiner: ['-net-test-leave'], hoster: ['-net-test-leave'], aboard: true, apart: true, joinerSave: '{"version":17,"world":123.0,"when":"the joiners own game"}' },
   own: { joiner: ['-net-test-own'], hoster: ['-net-test-own'], aboard: true },
@@ -284,6 +285,18 @@ try {
       const h = judge(rows(logs.host, 'host'), 'the host'), j = judge(rows(logs.client, 'joiner'), 'the joiner');
       say(`a quay post by its number and its place: ${h.said}; ${j.said}`);
       if (!city || !h.good || !j.good) code = 1;
+    }
+    if (mode === 'point') {
+      const seen = [];
+      for (const [log, who] of [[logs.host, 'host'], [logs.client, 'joiner']])
+        for (const l of reports.linesOf(log)) {
+          const m = new RegExp(`NET POINT ${who} sees the joiner's arm at (the fin|the reef) (\\d+) m off: off the sign by yaw (-?[\\d.]+), pitch (-?[\\d.]+)`).exec(l);
+          if (m) seen.push({ who, what: m[1], range: +m[2], yaw: +m[3], pitch: +m[4] });
+        }
+      const PointsWithin = 1.5;
+      const off = seen.filter((p) => Math.abs(p.yaw) > PointsWithin || Math.abs(p.pitch) > PointsWithin);
+      say(`point: ${seen.map((p) => `the ${p.who} sees the arm off ${p.what} (${p.range} m) by ${p.yaw} in yaw, ${p.pitch} in pitch`).join('; ') || 'no measure'}`);
+      if (seen.length < 12 || off.length) { say(`point: FAIL (each machine must see the arm within ${PointsWithin} degrees of both signs)`); code = 1; }
     }
     if (mode === 'mastrace') {
       const at = (log, who) => new Map(reports.linesOf(log).map((l) => new RegExp(`NET MAST race (\\d+) ${who} at \\+[\\d.]+ s: state (\\d+), held here (\\w+)`).exec(l)).filter(Boolean).map((m) => [Number(m[1]), { state: Number(m[2]), here: m[3] === 'True' }]));
