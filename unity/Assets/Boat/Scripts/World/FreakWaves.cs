@@ -45,9 +45,16 @@ public sealed class FreakWaves
 
     public string Step(ChanceBook book, IReadOnlyList<string> boats, double now, float seaStrength)
     {
+        var each = new float[boats.Count];
+        for (int i = 0; i < each.Length; i++) each[i] = seaStrength;
+        return Step(book, boats, each, now);
+    }
+
+    public string Step(ChanceBook book, IReadOnlyList<string> boats, IReadOnlyList<float> seaStrengths, double now)
+    {
         if (book.IsWaiting && book.Waiting.Kind == ChanceKind.BigSea && !Aboard(book.Waiting.place, boats)) book.Step(now, 0f);
-        foreach (var boat in boats)
-            if (Step(book, boat, now, seaStrength) == ChanceEnd.Happened) return boat;
+        for (int i = 0; i < boats.Count; i++)
+            if (Step(book, boats[i], now, seaStrengths[i]) == ChanceEnd.Happened) return boats[i];
         return null;
     }
 
