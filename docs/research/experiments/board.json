@@ -988,5 +988,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1298,
+  "theme": "light",
+  "question": "under a thick overcast deck, would the sun's light fading out (no hard shadows, the light all from the grey sky, shapes read by which way each face looks and the shade at their feet) read as an overcast day, where now the sun keeps a weak but sharp shadow under the thickest deck?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1299,
+  "theme": "light",
+  "question": "would the clouds' shadows reaching the far sea and the far islands (sunlit patches out to the horizon, a far island lit by its own sky) give the far view depth and show where the sun gets through, where now past 4.5 km everything is lit as the boat is?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
