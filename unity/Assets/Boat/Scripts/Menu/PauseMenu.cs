@@ -707,7 +707,7 @@ public class PauseMenu : MonoBehaviour
             if (OwnRafts.Instance != null) OwnRafts.Instance.SaveShip(save);
             if (raft != null)
             {
-                save.tiedTo = raft.Afloat.TiedTo != null ? raft.Afloat.TiedTo.Index : -1;
+                save.tiedTo = OwnRafts.PostNumber(raft.Afloat.TiedTo);
                 save.tieLength = raft.Afloat.TieLength;
             }
             if (raft != null && raft.Bilge != null) save.raftWater = raft.Bilge.Water;
@@ -985,7 +985,7 @@ public class PauseMenu : MonoBehaviour
             if (raft.Rudder != null) raft.Rudder.set = raft.Rudder.angle = save.rudder;
             if (raft.Anchor != null && save.anchorOut > 0f) raft.Anchor.Restore(save.anchorStone, save.anchorOut, save.anchorOnBed);
             raft.Afloat.Flood(save.raftWater);
-            raft.Afloat.ShowTie(Bollard.At(save.tiedTo), save.tieLength);
+            raft.Afloat.ShowTie(save.tiedTo == OwnRafts.TiedToHerMooring ? null : OwnRafts.PostNumbered(save.tiedTo), save.tieLength);
         }
         if (VillageMast.Instance != null) VillageMast.Instance.Load(save.newMastUsed, save.newMastMoved, save.newMastAt, save.newMastTurn);
         foreach (var why in PatchThings.Load(name => save.PatchesOf(name) is { } p ? new PatchThings.Saved(p.thing, p.state, p.dials) : null)) Debug.Log("SAVE patches read as new, " + why);
@@ -995,6 +995,7 @@ public class PauseMenu : MonoBehaviour
         if (CanoeYard.Instance != null) CanoeYard.Instance.Load(save.canoeLogs, save.canoeLumps, save.canoeLogsAt < 0.0 ? double.NaN : save.canoeLogsAt, save.canoeLumpsAt < 0.0 ? double.NaN : save.canoeLumpsAt);
         if (OwnRafts.Instance != null) OwnRafts.Instance.Load(save.ownRafts, save.BoatsSaved);
         if (OwnRafts.Instance != null) OwnRafts.Instance.LoadShip(save);
+        if (raft != null && !raft.Stowed && save.tiedTo == OwnRafts.TiedToHerMooring && OwnRafts.Instance != null && OwnRafts.Instance.ShipMooring != null) raft.Afloat.ShowTie(OwnRafts.Instance.ShipMooring, save.tieLength);
         LoadBoats(save);
         if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.TorchesSaved, save.MouldsSaved, save.TimberSaved, BoatOf);
         yield return null;
