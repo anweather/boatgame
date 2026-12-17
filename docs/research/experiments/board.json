@@ -1629,5 +1629,20 @@
    "chance-moments",
    "masts-and-damage"
   ]
+ },
+ {
+  "issue": 1343,
+  "theme": "play",
+  "question": "does a glow on the mast that is rare and sure (one sign a storm that usually strikes unless the crew acts) make a warning crews believe?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "chance-moments",
+   "storm-signs"
+  ]
  }
 ]
