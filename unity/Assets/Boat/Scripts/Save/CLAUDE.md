@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Save` (R17): the save as plain values, its stores, the loose things' and the flax's records. Not what is saved from play (the player's `Play/`).
 - **Faces:** `ISaveFormat`, `ISaveStore`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none. **Tests:** `core/Tests.Save/` (`ChanceTests`, `StartNoticeTests`, `SaveWordsTests`) and `core/Tests.Integration.Save/` (`SaveGameTests`, `OldSavesOnTheGrownHomeTests`); its Unity tests in `Tests/`, its own test assembly `Boat.Save.Tests` (R26): `OldSavesTests`. **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Save/` (`ChanceTests`, `StartNoticeTests`, `SaveWordsTests`, `SaveCompareTests`) and `core/Tests.Integration.Save/` (`SaveGameTests`, `OldSavesOnTheGrownHomeTests`); its Unity tests in `Tests/`, its own test assembly `Boat.Save.Tests` (R26): `OldSavesTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; never touch the kept saves (`unity/Builds/saves-kept-0304/`) or the player's own. The rest of this file is its detail and its gotchas.
 
 The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) and tested there
@@ -34,6 +34,11 @@ puts the world back from it.
   read (`Broken`), never past a newer one; `Saved` is whether there is one to load.
 - **`ISaveStore`** (the port): texts by name. `FileSaveStore` (a folder; the game's is
   `GameFolder.Path`, `PauseMenu.Store`) and `MemorySaveStore` (tests).
+- **`SaveCompare`** (B472): two saves set side by side field by field, into every list's items, by the fields the
+  text is written from; each difference a line with both values (`ownRafts[0].tiedTo: 3 saved, -1 after`), a field
+  ignored by its path (indices written `[]`) and a number given a tolerance by its path or its holder's
+  (`ownRafts[].at`). For the play run that loads a save and saves again at once (its Unity half waits for a Unity
+  builder: B472's report). `SaveCompareTests`.
 - **`ISaveFormat`** (the port for the text): `UnitySaveJson` (Unity's `JsonUtility`, set out on
   lines: what the game writes, as every save before) and `SaveJson` (the core's twin: the same
   text from the fields in order, and reading by name). `SaveTests.TheCoresTextIsUnitysText` (the land's
