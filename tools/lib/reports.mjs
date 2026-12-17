@@ -1500,3 +1500,18 @@ export function hours(logs) {
     `hours: ${ok ? 'each sees its own hour' : 'FAIL'}`,
   ];
 }
+
+export const FarStormSea = 2.5, FarStormSky = 0.5;
+
+export function farStorm(logs, swap) {
+  const who = swap ? 'host' : 'joiner';
+  const log = swap ? logs.host : logs.client;
+  const lines = linesOf(log);
+  const settled = lines.some((l) => l.includes(`NET FAR ${who} holds on aboard in the storm`));
+  const rows = lines.map((l) => new RegExp(`NET FAR ${who} world=([\\d.]+) .*hsRaft=([\\d.]+) .*stormAtRaft=(-?[\\d.]+)`).exec(l)).filter(Boolean).map((m) => ({ world: +m[1], sea: +m[2], sky: +m[3] }));
+  const sea = rows.reduce((a, r) => Math.max(a, r.sea), 0);
+  const sky = rows.reduce((a, r) => Math.max(a, r.sky), -1);
+  const there = settled && rows.length > 0 && sea >= FarStormSea && sky >= FarStormSky;
+  const said = `the storm the ${who} went to: ${settled ? 'settled there' : 'NEVER settled there'}, the sea at most ${sea.toFixed(2)} m, the storm over the raft at most ${sky.toFixed(2)} (${rows.length} looks)`;
+  return [there ? `far: ${said}` : `far: FAIL, no storm where and when the run went (B503; it needs a sea of ${FarStormSea} m and a storm of ${FarStormSky} over the raft): ${said}`];
+}
