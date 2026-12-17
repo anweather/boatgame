@@ -293,6 +293,13 @@ stops only this clone's build, by its path, never another clone's.
   55 km north. Once the joiner's machine runs her and has the reef or the ice solid, it pushes her at 3.5 m/s; each
   must strike (or run aground) on that machine, holed if she has a hold (the log raft has none: stopped, not holed, as alone).
   `Net/Runs/NetAgroundTest`; `NET AGROUND` lines.
+- `handover` (100, #1360, #1361, #1362): the host lays the ship, the joiner boards her, and the host lays her 9 km off the
+  village's dock heading 200 and stands on the dock, so the joiner's machine runs her; the joiner lashes her peg and holes
+  her as a reef at 4 m/s does, the host (the patches' keeper) breaks four hull patches under her waterline and lights her
+  deck; at 64 s the host boards her and its machine takes her over (`Net/Runs/NetHandoverTest`). Each copy logs
+  `NET HANDOVER` every 2 s (who runs her, the peg and its course, holed, the fire's share, the water); `reports.handover`
+  fails unless the joiner's machine had the fire's leak while it ran her and, from 5 s after the host took her, the
+  host's has the lashed course within 1 degree, the reef's hole kept beside the fire's, and the water rising.
 - `citytwo` (330, C77): the host alone started with `-made-islands -sail-in bone:13`, the joiner with neither: the joiner
   takes the host's generated islands and seed, both lay Mawas (its plan's hash on each), and at the city each pushes ten
   home doors by hand, one a round (`Measure/CityDoorsTwo`); `reports.cityTwo` says whether every push was seen open on both.
@@ -331,7 +338,7 @@ stops only this clone's build, by its path, never another clone's.
 
 - `NetBoat`: `rig` the sheet, set, boom and rudder; `hull` the oars port and starboard, the water in it and the
   throttle; `stowed` not in the world yet (a raft not yet built); `anchor` the stone's place and the line out
-  (negative: it hangs, not on the bed); `moor` the post its painter is on (-1 none) and the line's length. Only the
+  (negative: it hangs, not on the bed); `moor` the post its painter is on (-1 none) and the line's length. `peg` the peg's lashed course and whether the wheel holds it (`PegPlan.Sent`; -1 not lashed) and `leaks` her `Bilge.Leaks` (a reef's holes, the fire's, a fight's): what a copy shows, so the machine that takes her over steers and floods as she did (#1360, #1361; before, only the peg's on or off crossed and the new runner steered for north, and her holes were lost). Only the
   copy on the machine that runs her feels the water; a copy is shown as that machine has it, but the sheet and halyard in this machine's own
   hands are this machine's to work, sent to the host. With no session (alone, or after leaving one) the boat is this
   machine's own to run. `AskMoor(post, length)` (-1 casts off) is a crew member's ask of the host; `Jump` moves the

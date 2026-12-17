@@ -618,3 +618,22 @@ test('a mode with no verdict of its own says so in plain words, and a judged one
   assert.match(reports.notJudged('land', true), /nothing/);
   for (const mode of [undefined, 'version', 'meteor', 'dock']) assert.equal(reports.notJudged(mode, false), null, mode);
 });
+
+test('the handover run passes when the new runner keeps the lashed course, the reef hole and the fire leak, and fails on each as develop lost them (#1360, #1361, #1362)', () => {
+  const row = (who, t, here, pegged, peg, holed, burnt, water) => `NET HANDOVER ${who} t=${t.toFixed(1)} run=${here ? 'here' : 'elsewhere'} pegged=${pegged} peg=${peg.toFixed(1)} heading=200.3 holed=${holed.toFixed(3)} burnt=${burnt.toFixed(3)} fought=0.000 water=${water.toFixed(3)}`;
+  const joinerEvents = ['NET HANDOVER the joiner boards her', 'NET HANDOVER the joiner runs her, lashes her at 199.6 deg and holes her 3.920 L/s'];
+  const hostEvents = ['NET HANDOVER the host lays her 9000 m off the village\'s dock heading 200 and stands on the dock', 'NET HANDOVER the host breaks 4 hull patches under her waterline and lights her deck', 'NET HANDOVER the host boards her: she is the host\'s to run'];
+  const logsOf = ({ fireOnRunner, pegAfter, reefAfter }) => {
+    const client = [...joinerEvents, row('joiner', 26, true, 0, 0, 0, 0, 0), row('joiner', 40, true, 1, 199.6, 3.92 + (fireOnRunner ? 15.6 : 0), fireOnRunner ? 15.6 : 0, 0.3), row('joiner', 70, false, 1, 199.6, 19.5, 15.6, 0.6)];
+    const host = [...hostEvents, row('host', 20, true, 0, 0, 0, 0, 0), row('host', 40, false, 1, pegAfter, 19.5, 15.6, 0.3), row('host', 66, true, 1, pegAfter, reefAfter + 15.6, 15.6, 0.6), row('host', 72, true, 1, pegAfter, reefAfter + 15.5, 15.5, 0.7), row('host', 80, true, 1, pegAfter, reefAfter + 15.6, 15.6, 0.9)];
+    return { host: host.join('\n'), client: client.join('\n') };
+  };
+  const kept = reports.handover(logsOf({ fireOnRunner: true, pegAfter: 199.6, reefAfter: 3.92 }));
+  assert.equal(kept.some(reports.failing), false, kept.join('\n'));
+  assert.match(kept.at(-1), /kept her lashed course/);
+  const lost = reports.handover(logsOf({ fireOnRunner: false, pegAfter: 0, reefAfter: 0 }));
+  assert.equal(reports.failing(lost.at(-1)), true, lost.join('\n'));
+  for (const issue of ['#1360', '#1361', '#1362']) assert.match(lost.at(-1), new RegExp(issue));
+  const noHandover = reports.handover({ host: hostEvents.slice(0, 2).join('\n'), client: joinerEvents.join('\n') });
+  assert.equal(reports.failing(noHandover.at(-1)), true);
+});

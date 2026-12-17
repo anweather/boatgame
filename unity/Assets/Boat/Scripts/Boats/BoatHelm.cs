@@ -1,4 +1,4 @@
-// The crew's orders (R28, out of Boat; B359, B369, B371): the sail wanted from the helm and the oar place's stroke heard each physics step (WheelOrders), a cast-off ordered, the course held when the helm is let go, a hand's trim kept, and the autopilot peg lashed, held and let go.
+// The crew's orders (R28, out of Boat; B359, B369, B371): the sail wanted from the helm and the oar place's stroke heard each physics step (WheelOrders), a cast-off ordered, the course held when the helm is let go, a hand's trim kept, and the autopilot peg lashed, held and let go; a copy is shown the lashed course with the lashing, so a machine that takes her over steers on it (#1360).
 using UnityEngine;
 
 public sealed class BoatHelm
@@ -90,10 +90,21 @@ public sealed class BoatHelm
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, on ? "PEG {0} lashed at {1:0} deg" : "PEG {0} let go at {1:0} deg: {2}", boat.name, PegPlan.Heading(boat.transform.forward), why));
     }
 
+    public bool PegByWheel => pegByWheel;
+
     internal void ShowPeg(bool on)
     {
         if (pegLashing != null && pegLashing.gameObject.activeSelf != on) pegLashing.gameObject.SetActive(on);
         if (boat.remote) Pegged = on;
+    }
+
+    internal void ShowPeg(Vector2 sent)
+    {
+        var (on, heading, byWheel) = PegPlan.Taken(sent);
+        ShowPeg(on);
+        if (!boat.remote) return;
+        PegHeading = heading;
+        pegByWheel = byWheel;
     }
 
     internal void HoldPeg(ISea sea)

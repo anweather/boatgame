@@ -88,6 +88,7 @@ public static class CommandLine
         new("-net-test-glass", "net", "off"),
         new("-net-test-gust", "measure", "off"),
         new("-net-test-hands", "measure", "off"),
+        new("-net-test-handover", "measure", "off"),
         new("-net-test-harpoon", "measure", "off"),
         new("-net-test-hatch", "measure", "off"),
         new("-net-test-haul", "measure", "off"),

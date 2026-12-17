@@ -1063,7 +1063,7 @@ compass heading it had then (`BoatHelm.Peg`, `PegHeading`): each physics step `B
 `Helm.BestSheet`. It lets go (a wooden knock, and `PegLetGo` says why) when the peg is taken again, when a hand takes
 the tiller, or when land is within 100 m (`PegPlan.LandNear`, sixteen bearings at 25, 50, 75 and 100 m, once a second):
 it never steers onto a shore. Only the machine that runs the boat steers (B228); another's taking goes to it (`NetBoat.AskPeg`) and the
-lashing is shared (`NetBoat`'s `pegged`). `PegTests` (core); `node tools/measure/boats/peg.mjs [--minutes 5] [--film <folder>]`: the
+lashing and its course are shared (`NetBoat`'s `peg`, #1360). `PegTests` (core); `node tools/measure/boats/peg.mjs [--minutes 5] [--film <folder>]`: the
 raft in the open sea in a fresh wind, the peg taken, the player walking the deck while the heading is read every 2 s,
 then the tiller taken, the peg worked twice, and the raft laid 60 m off the dock head (it lets go).
 
@@ -1153,7 +1153,7 @@ Charring and smoke come first (`FirstSmoke`, `SmokedAt`); a patch burnt through 
   nothing). Above the sea it leaks only while a crest or her heel puts it under. Full, she floats awash
   (`Bilge.Swamped`), never removed.
 - **In play (B373):** nothing in play steps `BoatFire`, so the same sums (`BoatFire.Leak`, `BoatFire.Give`) run on
-  her own: the ship's `PatchesShown`, on the keeper, every `LeaksEvery` (0.25 s) sums her broken hull patches
+  her own: the ship's `PatchesShown`, on the machine that runs her (#1362; the keeper before, whose copy a far friend's machine never stepped), every `LeaksEvery` (0.25 s) sums her broken hull patches
   (`Patches.Broken`: an iceberg's strike, a bolt, a meteor) against the sea's height over each along the world's up
   (`Holes`, `Leaks`, `LeakLitres`) into `Bilge.holed`, so the water aboard is the keeper's and a guest's copy shows it.
   A patch under her waterline leaks 3.9 L/s, one over it nothing upright and its share once heeled or a crest puts it

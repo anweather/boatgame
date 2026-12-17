@@ -1,7 +1,7 @@
 using Unity.Netcode;
 using UnityEngine;
 
-// A boat, shared (D1, D19 amended): the master of the domain she is in runs her (her hull in the water, her sail, her oars, her strikes on the ground and ice raised round that master's player; NetDomains hands her over), and every other machine has a copy that is only moved (a NetworkTransform, her runner's) and shown: the sail's trim and how much of it is set, the boom, the rudder, the oars, the water in her. What a crew member on another machine does to her goes to her runner: their steering, rowing and bailing with their own sailor (NetSailor), and the sheet and the halyard from here while they have them in hand. A crewless boat in no domain sleeps where she lies, the host's, run by no one.
+// A boat, shared (D1, D19 amended): the master of the domain she is in runs her (her hull in the water, her sail, her oars, her strikes on the ground and ice raised round that master's player; NetDomains hands her over), and every other machine has a copy that is only moved (a NetworkTransform, her runner's) and shown: the sail's trim and how much of it is set, the boom, the rudder, the oars, the water in her, her leaks and the peg's lashed course, so whichever machine runs her next steers and floods as she did (#1360, #1361). What a crew member on another machine does to her goes to her runner: their steering, rowing and bailing with their own sailor (NetSailor), and the sheet and the halyard from here while they have them in hand. A crewless boat in no domain sleeps where she lies, the host's, run by no one.
 [RequireComponent(typeof(Boat))]
 public class NetBoat : NetworkBehaviour, ISharedBoat
 {
@@ -11,7 +11,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     readonly NetworkVariable<int> cloth = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<bool> stowed = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<bool> spare = new(true, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
-    readonly NetworkVariable<bool> pegged = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    readonly NetworkVariable<Vector2> peg = new(new Vector2(-1f, 0f), NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    readonly NetworkVariable<Vector3> leaks = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<bool> battened = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<int> orders = new(-1, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector4> anchor = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -123,7 +124,10 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
             if (cloth.Value != (int)b.Rig.Cloth) cloth.Value = (int)b.Rig.Cloth;
             if (stowed.Value != b.Stowed) stowed.Value = b.Stowed;
             if (spare.Value != b.Gear.HasSpare) spare.Value = b.Gear.HasSpare;
-            if (pegged.Value != b.Helm.Pegged) pegged.Value = b.Helm.Pegged;
+            var pg = PegPlan.Sent(b.Helm.Pegged, b.Helm.PegHeading, b.Helm.PegByWheel);
+            if ((pg - peg.Value).sqrMagnitude > 1e-4f) peg.Value = pg;
+            var lk = b.Bilge.Leaks;
+            if ((lk - leaks.Value).sqrMagnitude > 1e-4f) leaks.Value = lk;
             if (battened.Value != b.Bilge.Battened) battened.Value = b.Bilge.Battened;
             int ordered = b.Helm.SailOrdered;
             if (orders.Value != ordered) orders.Value = ordered;
@@ -179,10 +183,11 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         b.Oars.port = hull.Value.x;
         b.Oars.starboard = hull.Value.y;
         b.Bilge.Show(hull.Value.z);
+        b.Bilge.ShowLeaks(leaks.Value);
         b.Motor.throttle = hull.Value.w;
         if (stowed.Value != b.Stowed) b.Stow(stowed.Value);
         if (spare.Value != b.Gear.HasSpare) b.Gear.Spare(spare.Value);
-        b.Sharing.ShowPeg(pegged.Value);
+        b.Sharing.ShowPeg(peg.Value);
         b.Sharing.ShowBatten(battened.Value);
         b.Sharing.ShowOrder(orders.Value);
         if (b.Harpoon.Fitted) b.Harpoon.ShowShared(harpoon.Value, harpoonAim.Value);

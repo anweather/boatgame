@@ -25,7 +25,7 @@ public sealed class BoatSharing
         step.SeaAnchor.Show(at, lineOut, taut);
     }
 
-    public void ShowPeg(bool on) => boat.Helm.ShowPeg(on);
+    public void ShowPeg(Vector2 sent) => boat.Helm.ShowPeg(sent);
 
     public void ShowBatten(bool on) => boat.Gear.ShowBatten(on);
 

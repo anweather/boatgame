@@ -7,7 +7,7 @@ using UnityEngine;
 // lagging the boat by its own natural period. Bailing scoops it out. Full, the boat is swamped: it
 // floats awash, held up by its wood and crew, and can't sail. A raft (awash) never holds any.
 //
-// Plain C# (T14, in the core): Boat runs it each physics step on its body (IBody) with the hull's depths (HullWater) from the step before.
+// Plain C# (T14, in the core): Boat runs it each physics step on its body (IBody) with the hull's depths (HullWater) from the step before. Her leaks (Leaks: a reef's hole, the fire's, a fight's) go to every copy (ShowLeaks), so a machine that takes her over floods as she did (#1361).
 public class Bilge
 {
     const float WaterDensity = 1025f, Gravity = 9.81f;
@@ -318,6 +318,15 @@ public class Bilge
     }
 
     public void Show(float water) => Water = Mathf.Clamp(water, 0f, Mathf.Max(Hold, 0f));
+
+    public Vector3 Leaks => new(holed, burnt, fought);
+
+    public void ShowLeaks(Vector3 leaks)
+    {
+        holed = Mathf.Max(0f, leaks.x);
+        burnt = Mathf.Max(0f, leaks.y);
+        fought = Mathf.Max(0f, leaks.z);
+    }
 
     public void Empty()
     {

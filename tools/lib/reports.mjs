@@ -1535,6 +1535,45 @@ export function hours(logs) {
   ];
 }
 
+export const HandoverPegWithin = 1, HandoverAfter = 5, HandoverReefKept = 0.95;
+
+export function handover(logs) {
+  const rows = (text, who) => linesOf(text).map((l) => new RegExp(`NET HANDOVER ${who} t=([\\d.]+) run=(here|elsewhere) pegged=(\\d) peg=([\\d.]+) heading=([\\d.]+) holed=([\\d.]+) burnt=([\\d.]+) fought=([\\d.]+) water=([\\d.]+)`).exec(l)).filter(Boolean)
+    .map((m) => ({ t: +m[1], here: m[2] === 'here', pegged: m[3] === '1', peg: +m[4], holed: +m[6], burnt: +m[7], water: +m[9] }));
+  const lashedLine = linesOf(logs.client).map((l) => /NET HANDOVER the joiner runs her, lashes her at ([\d.]+) deg and holes her ([\d.]+) L\/s/.exec(l)).find(Boolean);
+  const broke = linesOf(logs.host).some((l) => /NET HANDOVER the host breaks [1-9]\d* hull patches/.test(l));
+  const boarded = linesOf(logs.host).some((l) => l.includes('NET HANDOVER the host boards her'));
+  const joiner = rows(logs.client, 'joiner'), host = rows(logs.host, 'host');
+  const lashed = lashedLine ? +lashedLine[1] : NaN, reef = lashedLine ? +lashedLine[2] : NaN;
+  const before = joiner.filter((r) => r.here && r.pegged && r.burnt > 0).at(-1) ?? joiner.filter((r) => r.here && r.pegged).at(-1);
+  const took = host.findIndex((r, i) => r.here && i > 0 && !host[i - 1].here && host.slice(0, i).some((p) => p.pegged));
+  const after = took < 0 ? [] : host.slice(took).filter((r) => r.here && r.t >= host[took].t + HandoverAfter);
+  const off = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+  const faults = [];
+  if (!lashedLine) faults.push('the joiner never ran her to lash and hole her');
+  if (!broke) faults.push('the host never broke her hull');
+  if (!boarded) faults.push('the host never boarded her');
+  if (!before) faults.push('no line of the joiner running her lashed');
+  else if (!(before.burnt > 0)) faults.push(`the fire's leak never reached the joiner's machine that ran her (burnt ${f(before.burnt, 3)} L/s, #1362)`);
+  if (after.length < 2) faults.push(`the host's machine never ran her for ${HandoverAfter} s after taking her over`);
+  else {
+    const swung = after.filter((r) => !r.pegged || off(r.peg, lashed) > HandoverPegWithin);
+    if (swung.length) faults.push(`the new runner's peg is not the lashed course (${swung.length} of ${after.length} lines; peg ${f(swung[0].peg, 1)}, lashed ${f(lashed, 1)}, #1360)`);
+    const lost = after.filter((r) => r.holed - r.burnt < reef * HandoverReefKept);
+    if (lost.length) faults.push(`the new runner lost the reef's hole (${lost.length} of ${after.length} lines; holed less fire ${f(lost[0].holed - lost[0].burnt, 3)} L/s of ${f(reef, 3)}, #1361)`);
+    const unburnt = after.filter((r) => !(r.burnt > 0));
+    if (unburnt.length) faults.push(`the new runner has no fire's leak (${unburnt.length} of ${after.length} lines, #1362)`);
+    if (!(after.at(-1).water > after[0].water)) faults.push(`the water in her did not rise on the new runner (${f(after[0].water, 3)} to ${f(after.at(-1).water, 3)} m3)`);
+  }
+  const said = (r) => (r ? `run here at ${f(r.t, 1)} s: pegged ${r.pegged ? 1 : 0} at ${f(r.peg, 1)} deg, holed ${f(r.holed, 3)} L/s of which the fire's ${f(r.burnt, 3)}, ${f(r.water, 3)} m3 in her` : 'none');
+  return [
+    `handover: the joiner lashed her at ${lashedLine ? f(lashed, 1) : '?'} deg and holed her ${lashedLine ? f(reef, 3) : '?'} L/s; the host ${broke ? 'broke her hull under her waterline' : 'did NOT break her hull'} and ${boarded ? 'boarded her' : 'did NOT board her'}`,
+    `handover: the joiner's machine before, ${said(before)}`,
+    `handover: the host's machine after (${after.length} lines from ${HandoverAfter} s after it took her), first ${said(after[0])}; last ${said(after.at(-1))}`,
+    faults.length ? `handover: FAIL (${faults.join('; ')})` : 'handover: she kept her lashed course, her reef\'s hole and her fire\'s leak on the new runner, and floods there',
+  ];
+}
+
 export const FarStormSea = 2.5, FarStormSky = 0.5;
 
 export function farStorm(logs, swap) {
