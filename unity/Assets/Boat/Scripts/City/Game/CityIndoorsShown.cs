@@ -78,6 +78,8 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
     CityScene city;
     float nextStep;
     double nextSay;
+    double toldAgainAt = double.NegativeInfinity;
+    public const float SwungToldAgainEvery = 5f;
     bool pointed, wasClosed;
 
     public static void Begin(CityScene c)
@@ -94,6 +96,8 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
 
     void OnDestroy()
     {
+        if (Ready && city != null && Indoors != null)
+            foreach (var (doorway, open, under) in Indoors.AllSwung()) Shared.DoorsKept.Keep(city.Centre, doorway, open, under);
         IndoorLight.None();
         if (Instance == this) Instance = null;
         if (Shared.Doors == (ISharedDoors)this) Shared.Doors = null;
@@ -613,6 +617,15 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
             Say(nextSay);
             nextSay += SaysEvery;
         }
+        TellSwungAgain();
+    }
+
+    void TellSwungAgain()
+    {
+        if (!Ready || !Shared.Together || !Shared.Keeper) return;
+        if (GameClock.Now - toldAgainAt < SwungToldAgainEvery && GameClock.Now >= toldAgainAt) return;
+        toldAgainAt = GameClock.Now;
+        foreach (var (doorway, open, under) in Indoors.AllSwung()) Shared.Send.DoorSwung(city.Centre, doorway, open, under);
     }
 
     void Near(Vector3 eye)
@@ -789,7 +802,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
 
     public void Shown(int doorway, bool open, int under)
     {
-        if (!Ready || doorway < 0 || doorway >= shown.Count) return;
+        if (!Ready || doorway < 0 || doorway >= shown.Count || Indoors.HeldAs(doorway, open, under)) return;
         Indoors.Swung(doorway, open, under);
         var s = shown[doorway];
         if (s.open != open) Swung(s, open);

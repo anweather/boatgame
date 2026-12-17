@@ -6,7 +6,7 @@ import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machi
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|chartleave|linelate|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|chartleave|linelate|citylate|cityawayjoiner|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -80,6 +80,8 @@ const flags = {
   skips: { joiner: ['-net-test-skips'], hoster: ['-net-test-skips'], aboard: false },
   citysail: { joiner: ['-made-islands', '-sail-in', 'bone:13'], hoster: ['-made-islands', '-sail-in', 'bone:13'], aboard: false },
   citytwo: { joiner: ['-city-doors-two'], hoster: ['-made-islands', '-sail-in', 'bone:13', '-city-doors-two'], aboard: false },
+  citylate: { joiner: ['-city', '-net-test-city-late'], hoster: ['-city', '-net-test-city-late'], aboard: false, joinAfter: 120000 },
+  cityawayjoiner: { joiner: ['-city-doors-two', '-city-doors-away', '-city-doors-away-joiner'], hoster: ['-made-islands', '-sail-in', 'bone:13', '-city-doors-two', '-city-doors-away', '-city-doors-away-joiner'], aboard: false, joinAfter: 90000 },
   cityaway: { joiner: ['-city-doors-two', '-city-doors-away'], hoster: ['-made-islands', '-sail-in', 'bone:13', '-city-doors-two', '-city-doors-away'], aboard: false },
   version: { joiner: ['-net-version', '0.0.0-older'], hoster: [], aboard: true },
   washupfar: { joiner: ['-net-test-washup', '-net-test-washup-far'], hoster: ['-net-test-still', '-net-test-washup-host'], aboard: true },
@@ -398,7 +400,16 @@ try {
       if (!same) code = 1;
     }
     if (mode === 'citydoors') for (const l of reports.cityDoors(logs)) say(l);
-    if (mode === 'citytwo' || mode === 'cityaway') for (const l of reports.cityTwo(logs)) say(l);
+    if (mode === 'citylate' || mode === 'cityawayjoiner') {
+      const made = mode === 'citylate'
+        ? reports.linesOf(logs.client).map((l) => /NET CITYLATE the joiner's doors made at ([\d.]+) s of the world/.exec(l)).find(Boolean)
+        : reports.linesOf(logs.client).map((l) => /CITY DOORS TWO back at ([\d.]+) s of the world: the crew member's city laid with its doors made again/.exec(l)).find(Boolean);
+      for (const l of reports.linesOf(logs.host + logs.client).filter((l) => /NET CITYLATE (the host pushed|FAILED)|CITY DOORS TWO (away|back)/.test(l))) say(l.slice(l.search(/NET CITYLATE|CITY DOORS TWO/)));
+      const r = reports.doorsAgreeFrom(logs, made ? Number(made[1]) : null, mode);
+      for (const l of r.lines) say(l);
+      if (!r.ok || reports.linesOf(logs.host).some((l) => l.includes('NET CITYLATE FAILED'))) code = 1;
+    }
+    if (mode === 'citytwo' || mode === 'cityaway' || mode === 'cityawayjoiner') for (const l of reports.cityTwo(logs)) say(l);
     if (mode === 'cityaway') for (const l of reports.cityAway(logs)) say(l);
     if (mode === 'citywalk') {
       const last = (log) => reports.linesOf(log).filter((l) => l.includes('CITY STREET ') && !l.includes('begun')).pop() ?? '';

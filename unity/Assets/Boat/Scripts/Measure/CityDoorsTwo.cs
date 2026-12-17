@@ -10,7 +10,7 @@ public class CityDoorsTwo : MonoBehaviour
     public const string Flag = "-city-doors-two";
     public const int Pushes = 10;
     public const float StartsAt = 180f, StartAfter = 10f, RoundEvery = 10f, SaidAfter = 7f, ReadyWithin = 300f;
-    public const string AwayFlag = "-city-doors-away";
+    public const string AwayFlag = "-city-doors-away", AwayJoinerFlag = "-city-doors-away-joiner";
     public const float AwayAfter = 10f, AwayOff = 6000f, AwayPushesFrom = 30f, AwayPushEvery = 6f, BackAfter = 10f, CheckedAfter = 150f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -103,7 +103,9 @@ public class CityDoorsTwo : MonoBehaviour
         float yaw = city.FacingInland;
         yield return Until(from);
         var awayPushed = new List<int>();
-        if (!crew)
+        bool goes = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), AwayJoinerFlag) >= 0 ? crew : !crew;
+        string me = crew ? "the crew member" : "the host";
+        if (goes)
         {
             var far = quay + seaward * AwayOff;
             far.y = (theSea.Level) + 20f;
@@ -114,7 +116,7 @@ public class CityDoorsTwo : MonoBehaviour
             }
             float gone = GameClock.Time;
             while (CitiesInWorld.Instance != null && CitiesInWorld.Instance.Laid != null && GameClock.World < back) yield return null;
-            Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "away: the host {0:0} m from the quay's end, its city {1}", AwayOff, CitiesInWorld.Instance != null && CitiesInWorld.Instance.Laid == null ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "let go {0:0.0} s after", GameClock.Time - gone) : "STILL laid"));
+            Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "away: " + me + " {0:0} m from the quay's end, its city {1}", AwayOff, CitiesInWorld.Instance != null && CitiesInWorld.Instance.Laid == null ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "let go {0:0.0} s after", GameClock.Time - gone) : "STILL laid"));
             yield return Until(back);
             if (s != null)
             {
@@ -127,7 +129,7 @@ public class CityDoorsTwo : MonoBehaviour
                 if (s != null && !s.Aboard) s.Strand(stood, yaw);
                 yield return null;
             }
-            Say("back: the host's city " + (CityIndoorsShown.Instance != null && CityIndoorsShown.Instance.Ready ? "laid with its doors made again, " + CityIndoorsShown.Instance.KeptTaken + " doors taken as kept" : "NOT laid again"));
+            Say("back at " + GameClock.World.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s of the world: " + me + "'s city " + (CityIndoorsShown.Instance != null && CityIndoorsShown.Instance.Ready ? "laid with its doors made again, " + CityIndoorsShown.Instance.KeptTaken + " doors taken as kept" : "NOT laid again"));
         }
         else
         {
@@ -154,12 +156,12 @@ public class CityDoorsTwo : MonoBehaviour
                     while (GameClock.Time < settle) yield return null;
                     yield return CityWalk.PushByHand(doors, d);
                 }
-                Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "away push {0}: the crew member pushed {1}, {2}", i, d, Now(doors, d)));
+                Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "away push {0}: " + me + " pushed {1}, {2}", i, d, Now(doors, d)));
             }
         }
         yield return Until(checkAt);
         var shown = CityIndoorsShown.Instance;
-        var list = crew ? awayPushed : shown != null ? shown.TakenKept : new List<int>();
+        var list = !goes ? awayPushed : shown != null ? shown.TakenKept : new List<int>();
         var said = new System.Text.StringBuilder();
         foreach (int d in list) said.Append(' ').Append(d).Append(' ').Append(shown != null && shown.Ready ? Now(shown, d) : "none");
         Say((crew ? "away check the crew member's:" : "away check the host's:") + said);

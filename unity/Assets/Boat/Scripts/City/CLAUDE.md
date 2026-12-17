@@ -1034,6 +1034,16 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   cityaway` (`CityDoorsTwo`'s `-city-doors-away`): after citytwo's ten rounds the host is carried 6 km off the quay's end
   until its city is let go, the joiner pushes ten more home doors, the host comes back, and both say those doors
   (`reports.cityAway`).
+  Since B453 the host tells every swing its laid city holds again every 5 s (`CityIndoorsShown.SwungToldAgainEvery`,
+  taken quietly where it changes nothing, `CityIndoors.HeldAs`), so one who joins late, or lays the city again after
+  sailing off, has the host's held doors within seconds; and a machine that lets its city go keeps its swings by the city
+  in `Shared.DoorsKept` and takes them back when it lays it again. `make/net.mjs <folder> 260 local citylate`
+  (`Net/Runs/NetCityLateTest`, the city's own scene): the host pushes five home doors alone, the joiner joins 2 minutes
+  later, and the two machines' `CITY DOORS` hashes must agree from 6 s after the joiner's doors are made
+  (`reports.doorsAgreeFrom`); `... 700 local cityawayjoiner` is cityaway with the joiner carried off instead
+  (`-city-doors-away-joiner`, the joiner 90 s late). At B453 it, citytwo and cityaway stopped short on develop: a joiner
+  that starts with the host is dropped as it joins (`ClosedByRemote`), and joining later, round 2 finds no two shut and
+  unlocked home doors left.
 - **Moored at the quay (C75, C81):** once a city laid in the world is laid, `CitiesInWorld.LayPosts` puts a `Bollard` on
   each of its drawn bollards (`CityFurniture.placed` of kind `bollard`, its head `PostHead` 0.85 m over what lies under
   it), numbered from `Bollard.FirstNumbered` (10,000) in that order, so a city laid or let go never moves the village's
