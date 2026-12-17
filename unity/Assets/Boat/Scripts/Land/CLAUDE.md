@@ -3,14 +3,14 @@
 ## As a module (R25)
 
 - **Is:** `Boat.Land` (R20): the islands raised, the village, the start, loose things, flax, the loom, timber, the canoe's yard, sandcastles, soft sand. Not the islands' plan (`../LandPlan/`) or the boats (they meet it through `LandFaces`).
-- **Faces:** `LandFaces` (every boat, each wearing `ILandBoat`, and the dock's bell; filled in `Boats/LandFacesFilled.cs`), `LandCrew`. **Faces' rules (R31):** **Lifecycle (R31):** each play session begins with the faces reset (`Reset`, `SubsystemRegistration`) and the game fills them once its assemblies load (`Fill`, `AfterAssembliesLoaded`), before any scene or `BeforeSceneLoad` code; the Editor fills them as it loads (`InitializeOnLoadMethod`); `Filled` says whether they are. A test that fills them with its own resets them after and fills the game's again (`LandFacesFilled.Fill()`); `Play/Tests/FacesLifecycleTests` holds it. **Unfilled:** the boats throw, naming the filler: a land that saw no boats would lose the raft at the start and the bell's raft, not be empty. **May reference:** `Boat.World`, `LandPlan`, `Air`, `Far`, `Sky`, `Sea`, `Look`, `Patches`, `Save`, `Games`, `BoatPlan`; Input System, Collections, Mathematics (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Faces:** `LandFaces` (every boat, each wearing `ILandBoat`, and the dock's bell; filled in `Boats/LandFacesFilled.cs`), `LandCrew`. **Faces' rules (R31):** **Lifecycle (R31):** each play session begins with the faces reset (`Reset`, `SubsystemRegistration`) and the game fills them once its assemblies load (`Fill`, `AfterAssembliesLoaded`), before any scene or `BeforeSceneLoad` code; the Editor fills them as it loads (`InitializeOnLoadMethod`); `Filled` says whether they are. A test that fills them with its own resets them after and fills the game's again (`LandFacesFilled.Fill()`); `Play/Tests/FacesLifecycleTests` holds it. **Unfilled:** the boats throw, naming the filler: a land that saw no boats would lose the raft at the start and the bell's raft, not be empty. **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Paths`, `Air`, `Far`, `Sky`, `Sea`, `Look`, `Patches`, `Save`, `Games`, `BoatPlan`; Input System, Collections, Mathematics (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
 - **Shaders:** `Shaders/`: `Land.shader`, `CliffRock.shader`, `PatchCells.compute`, `SandPatch.compute` and `.hlsl`, `Footprint`, `Flame`, `FireOptions.hlsl`, `Coals`, `Smoke` (the boats, the city and the meteor use them), `FallsWater`, `FallsMist`. **Tests:** `core/Tests.Land/` (7 files), its Unity tests in `Tests/`, its own test assembly `Boat.Land.Tests` (R26): `CanoeBuildTests`, `HaulTests`, `LooseGripsTests`, `FootprintTests`, `GlassSkipTests`, `IslandEyesTests`, `KitPostTests`, `PathTests`, `PlantShapeTests`, `RockTests`, `SandcastleTests`, `TorchTests`, `WashUpTests`, `FlaxTests`, `SaveTests`, `HomeAheadTests`, `HomeGrownInPlayTests`, `PalmShadowTests`. **Scene part:** `Editor/`: `IslandsPart`, `SandPart`, `BuildingKitPart` (the kit; its looks are the material library's, `MaterialLibraryPart`, M02), `VillagePart`, `CastawayPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`; the quick scripted run's hash; the golden views (the dock, the hill, a hut). The rest of this file is its detail and its gotchas.
 
 ## How fire looks (X31)
 
-The game's fire is B, the baked flipbook (X38 and after, below; `FireOption.Default`); `-fire a` draws X31's tongues,
-which this section begins with. Every fire's flames (the village's fire and hearths, torches, the ship's and the huts' patches, the valley isle's meadow)
+The game's fire is B, the baked flipbook (X38 and after, below; `World/FireOption`); X31's tongues, which this section
+begins with, are still how the hearths, the huts and the meteor's specks are drawn (`_FireMode` 0). Every fire's flames (the village's fire and hearths, torches, the ship's and the huts' patches, the valley isle's meadow)
 are particles drawn by `Shaders/Flame.shader`: each a tongue, wide and rounded at its root and tapering up, its edges torn
 by noise rising through it at its own scale (`FlameLocal`: the particle's own axes and middle from the screen derivatives,
 so a tilted or stretched particle is drawn the same and no pixel's noise jumps), white-yellow at its root to orange and red
@@ -89,8 +89,8 @@ camera (`Sky/GlowShown`, its numbers `Sky/GlowLook`: threshold 1.2, held where o
 start), with the camera's post-processing on for it (the game had none). `-no-glow` leaves both off, to measure them.
 
 The fire's experiments (X40, the user: "do a few different options here and experiment"); B is the game's fire since
-X38 (`FireOption.Default`), the others by `-fire a|b|c|d|e` (`World/FireOption`; `FireOption.Choose` in the Editor,
-`boat-fire-look.mjs --fire`). A is X31's tongues. The others give the bonfire, the torch, the ship and the meadow a
+X38, and R39 took the others (A, C, D, E and `-fire`) out of the code; what follows says what they were. A is X31's
+tongues. The others gave the bonfire, the torch, the ship and the meadow a
 copy of the flame material with `_FireMode` and the fire's own baked sheet (`Resources/Fire`, X37), billboard particles
 with a stable random and age in `TEXCOORD0.zw` (`FireOption.Streams`), the bonfire few big long-lived particles
 (`FireOption.BonfireFlames`: B and C 3, D 6, E 8) and the torch a few that follow its head (`FireOption.Torch`); the hearths, the

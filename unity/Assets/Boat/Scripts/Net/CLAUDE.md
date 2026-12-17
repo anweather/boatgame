@@ -21,7 +21,7 @@ GameObjects, one player hosting.
   `core/Tests.Net/` (`NetVersionTests`, `HostClockFollowTests`, `NetWordsTests`: the Play together page's words, `NetWords`). **Scene parts:** `Editor/NetPart.cs` and `Editor/NetBoatsPart.cs`, the
   Editor's (they name Netcode, which `Boat.Parts` does not list).
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`, `node tools/make/build.mjs`,
-  then two players (`make/net.mjs <folder> 40 local breeze`, `ashore`, `ship`) and the modes the change touches.
+  then two players (`make/net.mjs <folder> 60 local breeze`, `ashore`, `ship`) and the modes the change touches.
 - **Gotchas:** the analyzers check it: real time only through `GameClock` (`RealSeconds`, `RealFrameTime`). The
   two-player film (`-net-film`) is the frame meter's now (`Measure/FrameMeter`).
 
@@ -101,7 +101,7 @@ stops only this clone's build, by its path, never another clone's.
 - `--raft-log` (B386): each copy also writes the raft's place at every network tick, with its frame, the shared clock and
   how long since the host was heard (`Runs/NetRaftLog`, `-net-raft-log <file>`, off unless asked), into `host-raft.txt`
   and `client-raft.txt`.
-- `make/net.mjs <folder> 30`: the everyday check: two players and a rudder at 35
+- `make/net.mjs <folder> 60`: the everyday check: two players and a rudder at 35
   degrees.
 - `build` (90): the two build the raft together by script
   (`Net/Runs/NetBuildTest`: each carries a part to the frame, one is dropped and

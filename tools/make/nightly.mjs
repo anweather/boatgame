@@ -238,7 +238,7 @@ async function insideAfterBatch() {
     }
     await run('the Editor closed', 'make/reopen.mjs', ['close'], { timeoutMinutes: 5 });
     if (wanted('net') && built) {
-      for (const [mode, secs, three] of [['plain', 40, false], ['hands', 120, false], ['plain', 40, true]]) {
+      for (const [mode, secs, three] of [['plain', 60, false], ['hands', 120, false], ['plain', 60, true]]) {
         const key = `net-${mode}${three ? '-three' : ''}`;
         steps[key] = await run(`${three ? 'three' : 'two'} players, ${mode}`, 'make/net.mjs', [path.join(out, 'net', key.slice(4)), String(secs), 'local', ...(mode === 'plain' ? [] : [mode]), ...(three ? ['--three'] : [])], { timeoutMinutes: 8, log: path.join(out, `${key}.log`) });
       }
@@ -295,7 +295,7 @@ async function inside() {
     await run('the Editor closed', 'make/reopen.mjs', ['close'], { timeoutMinutes: 5 });
     if (wanted('repeat') && built) steps.repeat = await run('the quick scripted run twice, the same both times', 'check/tour.mjs', ['quick', 'repeat', '2'], { timeoutMinutes: 70, log: path.join(out, 'repeat.log') });
     if (wanted('net') && built) {
-      for (const [mode, secs] of [['plain', 40], ['hands', 120]]) {
+      for (const [mode, secs] of [['plain', 60], ['hands', 120]]) {
         steps[`net-${mode}`] = await run(`two players, ${mode}`, 'make/net.mjs', [path.join(out, 'net', mode), String(secs), 'local', ...(mode === 'plain' ? [] : [mode])], { timeoutMinutes: 8, log: path.join(out, `net-${mode}.log`) });
       }
     }

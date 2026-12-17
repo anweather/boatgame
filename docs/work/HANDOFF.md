@@ -16,7 +16,7 @@
   boat (X16) and burns the village's huts, shared and saved (X18, X30); the ice wall in the north, drifting ice, its
   calving and a meteor's bite (W03, W05 to W07, W27); the world's warmth and the sun by place, night sweeping round the
   world (W09, W21, D57), breezes, fog, afternoon storms and the great winds by heat away from home (W23, W25, W26).
-- **The look, since 2026-12-15:** our own hue-keeping tone curve the default (`-tonemap none|neutral|aces|ours`), the
+- **The look, since 2026-12-15:** our own hue-keeping tone curve the only one (R39 took out `-tonemap`'s others), the
   glow the only post-processing (B420); the baked fire the game's fire in its cream, orange and red (X37, X38, X41), the
   night round a fire darker with shadow-casting fire lights (X42; `-no-fire-shadows`), the field fire as a front (X43,
   X44), the torch by day (X45); the ground and grass taking the screen's shade (X46; `-no-ground-shade`); the sky drawn
@@ -205,7 +205,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   (`backlog.mjs report <id> <file>`).
 - Everything in Unity goes through the `unity` command line against the open Editor: `node tools/make/compile.mjs`,
   `node tools/check/tests.mjs --quiet`, `node tools/check/tour.mjs quick` (its last line, the run's hash, is
-  9df7c0d47665 on the PC today), `node tools/make/build.mjs`, `node tools/make/net.mjs <folder> 30`,
+  9df7c0d47665 on the PC today), `node tools/make/build.mjs`, `node tools/make/net.mjs <folder> 60`,
   `node tools/work/lint.mjs`, `node --test "tools/**/*.test.mjs"`.
 - One branch a task from `develop` (`feature/<id>-<name>`, `bugfix/<id>-<name>` for a fault someone found, or `chore/<id>-<name>` for a chore; `backlog.mjs
   take` prints it), merged back into `develop` after its checks, pushed. Nobody but the user's release touches `main`. A

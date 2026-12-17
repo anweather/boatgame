@@ -217,7 +217,7 @@ public class NetHandsTest : MonoBehaviour
         Debug.Log("NET HANDS the joiner takes and works " + Name(hold));
     }
 
-    static void Lay(Boat raft)
+    internal static void Lay(Boat raft)
     {
         var home = IslandPlan.Home(Village.Instance.seed);
         var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized;

@@ -109,6 +109,7 @@ public static class WeatherCells
         public Local? background;
         public double weatherTime = double.NaN;
         public float hourShift;
+        public StormLine.Laid line;
     }
 
     public static Vector2 Steering(int seed) => WeatherSteering.Of(seed);
@@ -122,6 +123,8 @@ public static class WeatherCells
         double quiet = Storms.QuietSeconds(pace) * pace.weatherPace;
         into.lowCount = into.highCount = into.cellCount = into.leftOut = 0;
         into.background = null;
+        into.line = StormLine.On ? into.line ?? new StormLine.Laid() : null;
+        into.line?.Clear();
         into.weatherTime = time;
         into.around = around;
         into.radius = radius;
@@ -172,6 +175,7 @@ public static class WeatherCells
             AddLow(seed, into, new Low { at = at, depth = depth, wobbleWarm = 0f, wobbleCold = 0f, bendWarm = 0f, bendCold = 0f }, time, -1, 0, quiet);
         }
         Storms.Gather(seed, time, pace, around, radius, into, hourShift);
+        if (into.line != null) StormLine.Settle(seed, into);
     }
 
     static float Kept(float x, float homeX, bool home) =>
@@ -281,7 +285,14 @@ public static class WeatherCells
             }
             else into.leftOut++;
         }
+        if (into.line != null) StormLine.Lay(seed, low, slot, g, alongC, normalC, into);
     }
+
+    public const float ColdBandHumidity = 0.92f, ColdBandTops = 0.3f;
+
+    internal static float ColdBand(float acrossKm) => Band(acrossKm, 5f, 2f, -0.5f, -2f);
+
+    internal static float ColdAlong(float alongKm) => S(-10f, 0f, alongKm) * S(FrontLength * 0.001f, FrontLength * 0.001f - 20f, alongKm);
 
     static Cell Life(Vector2 at, float radius, float life, bool fate, float showerPeak)
     {
@@ -296,6 +307,7 @@ public static class WeatherCells
     public static void Hold(int seed, Vector2 around, Local background, Systems into, float radius = 90000f)
     {
         into.lowCount = into.highCount = into.cellCount = into.leftOut = 0;
+        into.line?.Clear();
         into.around = around;
         into.radius = radius;
         into.ahead = Steering(seed);
@@ -386,8 +398,11 @@ public static class WeatherCells
             if (wc > 0f && y < 5f && y > -40f)
             {
                 float band = wc * Band(y, 5f, 2f, -0.5f, -2f);
-                l.humidity = Mathf.Max(l.humidity, band * 0.92f);
-                l.tops = Mathf.Max(l.tops, band * 0.3f);
+                if (s.line == null)
+                {
+                    l.humidity = Mathf.Max(l.humidity, band * ColdBandHumidity);
+                    l.tops = Mathf.Max(l.tops, band * ColdBandTops);
+                }
                 behind = wc * Band(y, -1f, -3f, -25f, -40f);
                 clearTo = Mathf.Min(clearTo, 1f - behind * 0.85f);
             }
@@ -585,7 +600,7 @@ public static class WeatherCells
         unchecked { return (int)(i * 73856093L ^ j * 19349663L) & 0x3fffffff; }
     }
 
-    static float Wobble(float u, float phase) =>
+    internal static float Wobble(float u, float phase) =>
         phase == 0f ? 0f : Mathf.Min(u * 4f, 1f) * (1400f * Mathf.Sin(u * 17f + phase) + 800f * Mathf.Sin(u * 41f + phase * 1.7f));
 
     static float Lattice(float u, float v, int n, int seed)
