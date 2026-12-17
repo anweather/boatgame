@@ -30,6 +30,7 @@ public class NetIceTest : MonoBehaviour
         bool host = Net.IsServer;
         if (Late && !host)
         {
+            if (GameClock.SourceKind != GameClock.Kind.Host || !HostRules.HeardFromHost) return;
             if (double.IsNaN(joinedAt)) joinedAt = GameClock.Now;
             if (step == 0 && (IceBreaks.Bites.Count + IceBreaks.Shatters.Count > 0 && GameClock.Now - joinedAt > 5.0 || GameClock.Now - joinedAt > 60.0))
             {

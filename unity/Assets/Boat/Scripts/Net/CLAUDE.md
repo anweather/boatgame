@@ -300,6 +300,12 @@ stops only this clone's build, by its path, never another clone's.
   (`Net/Runs/NetIceTest`); each logs the broken ice it holds (`IceBreaks.Text`), which must be the same text on both, a bite
   and a shattered berg.
 - The pennant check (`reports.pennant`) leaves out moments when the two players are over `PennantSameWindWithin` (250 m, `BoatRig.PennantOwnWindPast`) apart (T160): each machine feels the wind at its own place, and since W21 two players 30 km apart read the raft's pennant 81 degrees apart.
+  It also leaves out each machine's moments within `PennantWindSettles` (5 s) of its wind turning more than 5 degrees
+  (B498): a pennant swings round to a new wind over about 4 s, so a joiner joining into the host's wind set by hand read
+  it 12 degrees off the host's at its first moments. A change of the wind's strength is not left out (B91's calm).
+- `iceberg` and `iceberglate` set the wind by hand the moment the host listens, before the joiner joins, with the sky
+  told to let go of the sea (`driveSea` off), so the host shares it (B498; before, the host alone had it). `icelate`'s
+  joiner counts its 60 s from when its clock follows the host's.
 - `hours` (70, W21): the host moves home's hour to 17:00 at one shared moment; the joiner flies 30 km east and hangs
   30 m over the sea (`Net/Runs/NetHoursTest`). Each logs `NET HOURS` every 5 s of the shared clock (home's hour, the hour
   where its eye is, its place, latitude and the sun's height) and pictures its sky at 45 s (`host-hour.png`,
