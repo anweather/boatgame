@@ -1465,9 +1465,9 @@
   "question": "does the raft capsize in a storm disc on the storm's young, steep sea, and would a storm sea that lengthens as it ages (height first, then length) leave her riding out the grown sea and in danger only at the storm's young edge?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
+  "status": "answered",
+  "verdict": "drop it: a steep young sea is not what rolls the raft",
+  "result": "In a real storm crossing the sea is barely steeper at the young edge (1 in 12) than in the heart (1 in 15), and small there. Adrift beam-on with nobody aboard, 0 of 37 rafts went over in today's sea and 1 of 37 in the aged sea. The scripted run's forced storm (14 m, 1 in 10) is harsher than any real storm gave (about 10 m, 1 in 15).",
   "path": "",
   "tags": [
    "waves"
