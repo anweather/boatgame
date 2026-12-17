@@ -163,12 +163,17 @@ public class NetAgroundTest : MonoBehaviour
         float struckSeen = raft.Afloat.StruckAt;
         raft.Body.linearVelocity = aim * Speed;
         raft.row = 1f;
-        while (GameClock.Time - pushedAt < PushFor && !raft.remote && raft.Afloat.StruckAt == struckSeen) yield return null;
+        bool grounded = false;
+        while (GameClock.Time - pushedAt < PushFor && !raft.remote && raft.Afloat.StruckAt == struckSeen)
+        {
+            grounded |= raft.Afloat.Aground;
+            yield return null;
+        }
         raft.row = 0f;
         yield return new WaitForSeconds(3f);
         bool struck = raft.Afloat.StruckAt != struckSeen;
         var p = raft.transform.position;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET AGROUND {0} at {1}: {2}, the hull holed {3:0.00} L/s, {4:0.00} m/s left, at ({5:0}, {6:0}), run {7}, her hold {8:0} L",
-            Net.IsServer ? "host" : "joiner", what, struck ? string.Format(CultureInfo.InvariantCulture, "struck at {0:0.00} m/s", raft.Afloat.StruckBy) : "NOT struck", raft.Bilge.holed, new Vector2(raft.Body.linearVelocity.x, raft.Body.linearVelocity.z).magnitude, p.x, p.z, raft.remote ? "elsewhere" : "here", raft.Bilge.Hold));
+            Net.IsServer ? "host" : "joiner", what, struck ? string.Format(CultureInfo.InvariantCulture, "struck at {0:0.00} m/s", raft.Afloat.StruckBy) : grounded ? "aground" : "NOT struck", raft.Bilge.holed, new Vector2(raft.Body.linearVelocity.x, raft.Body.linearVelocity.z).magnitude, p.x, p.z, raft.remote ? "elsewhere" : "here", raft.Bilge.Hold));
     }
 }

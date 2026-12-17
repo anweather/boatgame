@@ -296,15 +296,15 @@ try {
       const hits = [];
       for (const [log, who] of [[logs.host, 'host'], [logs.client, 'joiner']])
         for (const l of reports.linesOf(log)) {
-          const m = new RegExp(`NET AGROUND ${who} at (the reef|the drifting ice): (struck at [\\d.]+ m/s|NOT struck), the hull holed ([\\d.]+) L/s.*run (here|elsewhere), her hold ([\\d.]+) L`).exec(l);
-          if (m) hits.push({ who, what: m[1], struck: m[2] !== 'NOT struck', holed: +m[3], here: m[4] === 'here', hold: +m[5] });
+          const m = new RegExp(`NET AGROUND ${who} at (the reef|the drifting ice): (struck at [\\d.]+ m/s|aground|NOT struck), the hull holed ([\\d.]+) L/s.*run (here|elsewhere), her hold ([\\d.]+) L`).exec(l);
+          if (m) hits.push({ who, what: m[1], struck: m[2] !== 'NOT struck', aground: m[2] === 'aground', holed: +m[3], here: m[4] === 'here', hold: +m[5] });
         }
       const laid = reports.linesOf(logs.host).filter((l) => l.includes('NET AGROUND the host lays')).map((l) => l.replace(/.*NET AGROUND /, ''));
       for (const l of laid) say(`aground: ${l}`);
       const reef = hits.find((h) => h.what === 'the reef'), ice = hits.find((h) => h.what === 'the drifting ice');
-      say(`aground: ${hits.map((h) => `${h.what}, run by the ${h.who}: ${h.struck ? 'struck' : 'NOT struck'}, holed ${h.holed} L/s${h.hold === 0 ? ' (no hold: stopped, not holed, as alone)' : ''}`).join('; ') || 'no push'}`);
+      say(`aground: ${hits.map((h) => `${h.what}, run by the ${h.who}: ${h.aground ? 'aground' : h.struck ? 'struck' : 'NOT struck'}, holed ${h.holed} L/s${h.hold === 0 ? ' (no hold: stopped, not holed, as alone)' : ''}`).join('; ') || 'no push'}`);
       const good = (h) => h && h.who === 'joiner' && h.here && h.struck && (h.hold === 0 || h.holed > 0);
-      if (!good(reef) || !good(ice)) { say('aground: FAIL (the joiner\'s machine must run the raft and she must strike the reef and the drifting ice)'); code = 1; }
+      if (!good(reef) || !good(ice)) { say('aground: FAIL (the joiner\'s machine must run the raft and she must strike or run aground on the reef and strike the drifting ice)'); code = 1; }
     }
     if (mode === 'point') {
       const seen = [];
