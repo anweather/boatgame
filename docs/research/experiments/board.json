@@ -1114,9 +1114,9 @@
   "question": "would an island's surf read as real if the swell's bending over the shallows set how high it breaks (big on the points, small in the bays), where now its height depends only on which way each bit of shore faces the sea?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
+  "status": "answered",
+  "verdict": "dont",
+  "result": "Points get only 1.18 times the surf of bays, not the 1.5 asked, and a stored factor would need a value for every swell. Don't. One cheap follow-up: calm the inner shore of deep crescent bays, read from the outline.",
   "path": "",
   "tags": [
    "surf"
@@ -1128,9 +1128,9 @@
   "question": "does a front passing over a place give a sailor's sequence (the wind veering steadily ahead of the warm front, steady in the warm sector, hard at the cold front; the pressure falling, holding, then jumping; the warm sector murky; showers and gusts left behind the cold front), measured along a line through one of our lows?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
+  "status": "answered",
+  "verdict": "mixed",
+  "result": "The weather's own sums give a real front: pressure falls, holds and jumps, the wind swings 70 to 80 degrees, the clouds come in order. But the crew cannot read it: the wind swings back within minutes, the warm stretch is clear with no drizzle, fog comes after the cold front and not before, and the cold front has no towers, rain or showers. Three gaps to file.",
   "path": "",
   "tags": [
    "weather-systems"
@@ -1409,9 +1409,9 @@
   "question": "would open-sea fish gathered along the streams' edges and off islands' down-current points (thin elsewhere) make a current's foam line and its birds a place to fish, where now every open-sea square is as good?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
+  "status": "answered",
+  "verdict": "take",
+  "result": "Gathering open-sea fish along the currents' foam lines works: a run along a foam line passes 3.1 times the shoals of open water (0.9 today), and the open sea still holds fish. Take it to grooming; it waits for currents in play.",
   "path": "",
   "tags": [
    "fishing-grounds"
