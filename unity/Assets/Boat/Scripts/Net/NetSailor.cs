@@ -141,6 +141,10 @@ public class NetSailor : NetworkBehaviour, IMate
     public bool IsCrewPlace(string saved) => CrewKeys.Is(saved, LastingNumber, SignInId, OwnerClientId);
 
     Boat On => aboard.Value.TryGet(out NetBoat b) ? b.Boat : null;
+
+    public Boat Aboard => SailorStates.OffEveryBoat(State) ? null : On;
+
+    public Vector3 Where => IsOwner && Sailor.Mine != null ? Sailor.Mine.transform.position : Seen;
     public Boat OnBoat => On;
 
     public int Who => (int)OwnerClientId;
@@ -212,7 +216,7 @@ public class NetSailor : NetworkBehaviour, IMate
     {
         All.Add(this);
         Crews.Shared.Add(this);
-        if (IsServer && !IsOwner)
+        if (!IsOwner)
         {
             aboard.OnValueChanged += Mustered;
             look.OnValueChanged += Mustered;
@@ -270,11 +274,8 @@ public class NetSailor : NetworkBehaviour, IMate
             return;
         }
         ShowChart();
-        if (IsServer)
-        {
-            Muster();
-            if (shoving.Value.TryGet(out NetBoat pushed) && pushed.Boat != null) pushed.Boat.Afloat.Shove(this, shoveForce.Value, pushed.Boat.transform.TransformPoint(shoveAt.Value));
-        }
+        Muster();
+        if (shoving.Value.TryGet(out NetBoat pushed) && pushed.Boat != null && !pushed.Boat.remote) pushed.Boat.Afloat.Shove(this, shoveForce.Value, pushed.Boat.transform.TransformPoint(shoveAt.Value));
     }
 
     public bool ChartUp => chartUp.Value;

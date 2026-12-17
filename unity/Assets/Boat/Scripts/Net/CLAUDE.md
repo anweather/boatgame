@@ -53,8 +53,19 @@ GameObjects, one player hosting.
   also the starting wind, the gust's moment and place and the new mast
   (`../Land/CLAUDE.md`), loose things (`LooseShared`, the pulls list and their RPCs)
   and the loom (`loomSince`, `loomWoven`, `FitRpc`; `../Land/CLAUDE.md`).
-- `NetBoat`: the host runs each boat; the others get a moved copy and its
-  sail, rudder, oars and water; also its spare and its cloth.
+- **A wave master for each domain** (D19 as amended 2026-12-16, B228, B491; `Domains.cs`, plain,
+  `core/Tests.Net/DomainsTests.cs`; `NetDomains.cs` on the host, every second): players within `ShareWithin` (2 km)
+  of each other share a domain, and part only past `PartBeyond` (2.5 km), so two at the edge don't flicker; a domain's
+  master is the host if the host is in it, else its lowest player number. Each boat is run by her crew's master
+  (lashed boats by their root's); a crewless boat by the nearest player's master within reach, and one far from
+  everyone sleeps where she lies (kinematic, `NetBoat.Sleep`). `NET DOMAINS` and `NET BOAT ... is run here now` say
+  each change. The handover is a small jump for now (B229 smooths it): the new runner takes her from where its copy
+  shows her, at the speed it saw her going (`NetBoat.TakeOver`). A load takes every boat back to the host
+  (`IPeers.TakeBoatsBack`).
+- `NetBoat`: the machine that runs a boat (her owner) feels the water for her; the others get a moved copy and its
+  sail, rudder, oars and water; also its spare and its cloth. Asks go to the owner (`SendTo.Owner`): a mooring, a
+  jump, the spare, a broken mast, a meteor's blow. What the land keeps (a raft's booking, her post, the canoe's save)
+  stays the keeper's, `Shared.Keeper`, whoever runs her.
 - `NetSailor`: each machine runs its own player and tells the others where it
   is **on its boat's deck**, not in the world, and each footprint it lays (B94); elsewhere it is a body to see
   and, on the host, one of the boat's crew, joined or left the moment its boat, place or hold arrives from the
@@ -270,7 +281,13 @@ stops only this clone's build, by its path, never another clone's.
   it; the joiner holds on aboard in it, the host stands on the village's dock (`farswap`: the other way round).
   `Net/Runs/NetFarTest` adds itself from its own file. Each machine logs `NET FAR` every 5 s for 2 minutes;
   `node tools/make/far-storm.mjs <folder>` sets them side by side: the raft's height, tilt and place as each has it, the
-  wave height each machine's sea has at it, and how far apart.
+  wave height each machine's sea has at it, and how far apart. Since B228 the joiner's machine runs the far raft;
+  `NET FAR CPU` lines (every 5 s, each machine) give the frame time and the process's CPU, together and apart.
+- `aground` (260, B491, B228): the host on the village's dock; the raft, with the joiner aboard, laid 15 m short of
+  land that breaks the surface on an island 3.5 to 7 km from home, then 20 m short of a floe of the drifting ice
+  55 km north. Once the joiner's machine runs her and has the reef or the ice solid, it pushes her at 3.5 m/s; each
+  must strike (or run aground) on that machine, holed if she has a hold (the log raft has none: stopped, not holed, as alone).
+  `Net/Runs/NetAgroundTest`; `NET AGROUND` lines.
 - `citytwo` (330, C77): the host alone started with `-made-islands -sail-in bone:13`, the joiner with neither: the joiner
   takes the host's generated islands and seed, both lay Mawas (its plan's hash on each), and at the city each pushes ten
   home doors by hand, one a round (`Measure/CityDoorsTwo`); `reports.cityTwo` says whether every push was seen open on both.
@@ -304,7 +321,7 @@ stops only this clone's build, by its path, never another clone's.
 - `NetBoat`: `rig` the sheet, set, boom and rudder; `hull` the oars port and starboard, the water in it and the
   throttle; `stowed` not in the world yet (a raft not yet built); `anchor` the stone's place and the line out
   (negative: it hangs, not on the bed); `moor` the post its painter is on (-1 none) and the line's length. Only the
-  host's copy feels the water; a copy is shown as the host has it, but the sheet and halyard in this machine's own
+  copy on the machine that runs her feels the water; a copy is shown as that machine has it, but the sheet and halyard in this machine's own
   hands are this machine's to work, sent to the host. With no session (alone, or after leaving one) the boat is this
   machine's own to run. `AskMoor(post, length)` (-1 casts off) is a crew member's ask of the host; `Jump` moves the
   copies at once, not by a slide.

@@ -20,7 +20,7 @@
 | D16 | [The game begins wrecked, and finding the way is learned in steps](adr/0016-the-game-begins-wrecked-and-finding-the-way-is-learned-in-steps.md) | Proposed |
 | D17 | [One game clock](adr/0017-one-game-clock.md) | Accepted |
 | D18 | [Built things come from the building kit](adr/0018-built-things-come-from-the-building-kit.md) | Accepted |
-| D19 | [Each player is the wave master of their own sea](adr/0019-each-player-is-the-wave-master-of-their-own-sea.md) | Accepted |
+| D19 | [Each player is the wave master of their own sea](adr/0019-each-player-is-the-wave-master-of-their-own-sea.md) | Accepted (amended 2026-12-16: a domain's master runs its boats) |
 | D20 | [The sea and the horizon are drawn from the world, not from the screen](adr/0020-the-sea-and-the-horizon-are-drawn-from-the-world.md) | Accepted |
 | D21 | [The ship is the boat the game is played from](adr/0021-the-ship-is-the-boat-the-game-is-played-from.md) | Accepted |
 | D22 | [Every system is a module that moves alone](adr/0022-every-system-is-a-module-that-moves-alone.md) | Accepted |

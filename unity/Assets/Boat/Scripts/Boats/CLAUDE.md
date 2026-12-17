@@ -235,8 +235,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   copy of the lashed hull's collider under the root (`Lashed hull's keel`, `BoatLashing.KeelUnder`, scaled by `KeelInset`,
   0.99, so a ray from outside meets the lashed boat's own collider first and finds that boat), part of the root's one
   body, ignoring the lashed boat's own colliders; its touches are the lashed boat's (`BoatAfloat.Touch`: aground, struck and
-  holed as a single boat is), and `CutLoose` takes it away (`DropKeel`). Only the host's body meets the ground; every
-  machine's copy follows it. `node tools/measure/boats/lash-ground.mjs [beach reef]`: the raft alone and the lashed
+  holed as a single boat is), and `CutLoose` takes it away (`DropKeel`). Only the body on the machine that runs her (B228) meets the ground; every
+  other machine's copy follows it. `node tools/measure/boats/lash-ground.mjs [beach reef]`: the raft alone and the lashed
   pair run in with the lashed hull leading, how deep each hull goes into the ground.
 - **The hull in the water through the seam (T14):** `HullWater` has every sum
   of the hull in the water (cutting each triangle at the sea, buoyancy, skin
@@ -290,7 +290,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   rocks freely to 8 degrees, is pushed back harder past that, and never tips
   past 18 (its spin further over is taken away), so it never capsizes and a
   player standing on it stays aboard (a raft's deck slides you off past about
-  20). Only the host runs it (copies feel no water). Untied it is as before.
+  20). Only the machine that runs it (B228) feels the water; copies follow. Untied it is as before.
   `node tools/measure/boats/dock.mjs [minutes] [--untied]` forces the storm skip point's
   storm over the village with the raft tied (or laid untied) at the dock:
   its greatest tilt and roll, the bow's distance from the post, whether it
@@ -785,7 +785,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (`BoatAfloat.Settle`): its hull off, its body kinematic, set each physics step on the sea's height there and laid to its
   slope (`BoatAfloat.Ride`, five heights a step; over 300 m from the camera every fourth step, T85, and then set there, not moved, so the four steps' rise is not one step's speed; B345: the first ride after she is laid, and any ride whose sea rose faster than `BoatAfloat.SeaRisesAtMost`, 4 m/s, in a step, sets her there too: before it the Debug page's storm, which brings its sea at once, moved the ship resting at her pier 3 m in a step, 127 to 300 m/s, and the `sane` guard failed; a free boat beside her would have been struck at that speed), the sail not shaped; it stirs (`BoatAfloat.Stir`) when someone is aboard,
   something lies on it, it is untied, shoved, or struck by a moving body, and an own raft rests again after 15 s
-  tied, empty and still. Only the host rests a boat (a copy is moved by the host). An own raft tied to a post is saved tied, and loads tied to the same post on the same line (B226, save version 16; `measure/land/landing.mjs tied`). `measure/land/landing.mjs moored`;
+  tied, empty and still. Only the machine that runs a boat rests her (B228; a copy is moved by that machine). An own raft tied to a post is saved tied, and loads tied to the same post on the same line (B226, save version 16; `measure/land/landing.mjs tied`). `measure/land/landing.mjs moored`;
   `make/net.mjs <folder> 1000 local moored` (`../Net/CLAUDE.md`).
   **Woken, she stays where she lay (B416):** a moored boat stirred with nothing aboard to rouse her (a leak, X16's
   burnt hull; a test's `Stir`) is kept where she rested by her lines: each physics step while tied `Berth.Kept` pulls
@@ -1057,7 +1057,7 @@ compass heading it had then (`BoatHelm.Peg`, `PegHeading`): each physics step `B
 `PegPlan.Steer` (a plain helm with a little damping, as `Autopilot`'s) and trims every sail of the craft to
 `Helm.BestSheet`. It lets go (a wooden knock, and `PegLetGo` says why) when the peg is taken again, when a hand takes
 the tiller, or when land is within 100 m (`PegPlan.LandNear`, sixteen bearings at 25, 50, 75 and 100 m, once a second):
-it never steers onto a shore. Only the host steers; a joiner's taking goes to the host (`NetBoat.AskPeg`) and the
+it never steers onto a shore. Only the machine that runs the boat steers (B228); another's taking goes to it (`NetBoat.AskPeg`) and the
 lashing is shared (`NetBoat`'s `pegged`). `PegTests` (core); `node tools/measure/boats/peg.mjs [--minutes 5] [--film <folder>]`: the
 raft in the open sea in a fresh wind, the peg taken, the player walking the deck while the heading is read every 2 s,
 then the tiller taken, the peg worked twice, and the raft laid 60 m off the dock head (it lets go).

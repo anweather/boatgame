@@ -11,4 +11,6 @@ public interface ISharedBoat
     void AskLash(ulong other, ulong spareOn);
     void AskHarpoon(HarpoonAsk ask, Vector2 aim, float seconds);
     void Jump(Vector3 to, Quaternion turned);
+    void AskBreakMast();
+    void AskBlow(Vector3 force, Vector3 at);
 }

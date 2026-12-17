@@ -478,6 +478,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         var cast = Castaway.Instance;
         if (IsServer)
         {
+            NetDomains.Step();
             if (playersHurt.Value != HostRules.PlayersHurtPlayers) playersHurt.Value = HostRules.PlayersHurtPlayers;
             if (cast != null && cast.Begun)
             {
