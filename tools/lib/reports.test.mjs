@@ -610,11 +610,36 @@ test('an exception of ours in either log fails the run, one of what is not ours 
 });
 
 test('a mode with no verdict of its own says so in plain words, and a judged one says nothing (#1368)', () => {
-  for (const mode of ['knock', 'pull', 'city', 'citysail', 'land', 'spar', 'lash', 'standins', 'rest', 'breeze', 'tie', 'games']) {
+  for (const mode of ['pull', 'city', 'citysail', 'land', 'spar', 'lash', 'standins', 'rest', 'breeze', 'tie', 'games']) {
     const line = reports.notJudged(mode, mode === 'land');
     assert.match(line, /not judged/, mode);
     assert.equal(reports.failing(line), false, mode);
   }
   assert.match(reports.notJudged('land', true), /nothing/);
-  for (const mode of [undefined, 'version', 'meteor', 'dock']) assert.equal(reports.notJudged(mode, false), null, mode);
+  for (const mode of [undefined, 'version', 'meteor', 'dock', 'knock', 'knockashore']) assert.equal(reports.notJudged(mode, false), null, mode);
+});
+
+const knockLogs = (where, first, second) => ({
+  host: [`NET KNOCK the host stands ${where === 'ashore' ? 'ashore at (1.0,2.0,3.0), the ground 1.20 m over the sea, aboard nothing' : 'on the raft'}`, 'NET KNOCK the host closes a hand on the joiner'].join('\n'),
+  client: [
+    `NET KNOCK the joiner stands ${where === 'ashore' ? 'ashore at (1.0,2.0,3.0), the ground 1.20 m over the sea, aboard nothing' : 'on the raft'}`,
+    'NET KNOCK the joiner is knocked down; before it held nothing and nothing',
+    `NET KNOCK clock=40.0 joiner: me lying ${where === 'ashore' ? 'ashore' : 'aboard'} down 3.0 s, holding nothing and nothing; the other standing`,
+    `NET KNOCK the joiner up: ${first}`,
+    'NET KNOCK the joiner is knocked down again, alone',
+    `NET KNOCK the joiner up: ${second}`,
+  ].join('\n'),
+});
+
+test('knock: a friend knocked down is helped up by a hand within seconds, and alone comes to after about 30 s, on the raft or ashore (#1356)', () => {
+  for (const [where, ashore] of [['raft', false], ['ashore', true]]) {
+    const good = reports.knock(knockLogs(where, 'HelpedUp after 4.8 s down', 'CameTo after 30.0 s down'), ashore);
+    assert.equal(good.some(reports.failing), false, good.join('\n'));
+    assert.match(good.at(-1), /helped up by a hand/);
+  }
+  const unhelped = reports.knock(knockLogs('ashore', 'CameTo after 30.0 s down', 'CameTo after 30.0 s down'), true);
+  assert.match(unhelped.at(-1), /FAIL .*first fall was not helped up \(CameTo after 30\.0 s\)/, 'ashore before #1356: the hand did nothing and the friend lay the whole 30 s');
+  const aboard = reports.knock(knockLogs('raft', 'HelpedUp after 4.8 s down', 'CameTo after 30.0 s down'), true);
+  assert.match(aboard.at(-1), /FAIL .*not both ashore/, 'a run meant ashore whose friend lay on the raft proves nothing of the land');
+  assert.match(reports.knock({ host: '', client: '' }, false).at(-1), /FAIL/);
 });

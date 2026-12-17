@@ -1252,6 +1252,31 @@ export function shipWheel(logs) {
   ];
 }
 
+export const KnockHelpedWithin = 8;
+export const KnockComesTo = [25, 35];
+
+export function knock(logs, ashore) {
+  const joiner = linesOf(logs.client), host = linesOf(logs.host);
+  const ups = joiner.map((l) => /NET KNOCK the joiner up: (\w+) after ([\d.]+) s down/.exec(l)).filter(Boolean).map((m) => ({ how: m[1], after: +m[2] }));
+  const where = ashore ? 'ashore' : 'on the raft';
+  const stood = joiner.some((l) => l.includes(ashore ? 'NET KNOCK the joiner stands ashore' : 'NET KNOCK the joiner stands on the raft'));
+  const hostStood = host.some((l) => l.includes(ashore ? 'NET KNOCK the host stands ashore' : 'NET KNOCK the host stands on the raft'));
+  const downLines = joiner.filter((l) => /NET KNOCK clock=[\d.]+ joiner: me lying/.test(l) && l.includes(' down '));
+  const downAboard = downLines.filter((l) => l.includes('lying aboard')).length, downAshore = downLines.filter((l) => l.includes('lying ashore')).length;
+  const closed = host.some((l) => l.includes('NET KNOCK the host closes a hand on the joiner'));
+  const [helped, alone] = ups;
+  const helpedOk = !!helped && helped.how === 'HelpedUp' && helped.after <= KnockHelpedWithin;
+  const aloneOk = !!alone && alone.how === 'CameTo' && alone.after >= KnockComesTo[0] && alone.after <= KnockComesTo[1];
+  const placeOk = stood && hostStood && (ashore ? downAshore > 0 && downAboard === 0 : true);
+  const ok = helpedOk && aloneOk && placeOk && closed;
+  const said = (u) => (u ? `${u.how} after ${f(u.after, 1)} s` : 'never up');
+  return [
+    `knock: both stood ${where}: ${stood && hostStood ? 'yes' : `NO (the joiner ${stood ? 'did' : 'did not'}, the host ${hostStood ? 'did' : 'did not'})`}${ashore ? `; the joiner's lines while down: ${downAshore} ashore, ${downAboard} aboard` : ''}`,
+    `knock: the host ${closed ? 'closed a hand on the joiner' : 'NEVER closed a hand on the joiner'}; the joiner's first fall ${said(helped)} (helped up within ${KnockHelpedWithin} s meant), its second, alone, ${said(alone)} (came to in ${KnockComesTo[0]} to ${KnockComesTo[1]} s meant)`,
+    ok ? `knock: a friend knocked down ${where} is helped up by a hand, and alone comes to` : `knock: FAIL (${[!placeOk ? `not both ${where}` : '', !closed ? 'no hand closed' : '', !helpedOk ? `the first fall was not helped up (${said(helped)})` : '', !aloneOk ? `the second fall did not come to alone (${said(alone)})` : ''].filter(Boolean).join('; ')})`,
+  ];
+}
+
 export function version(logs, texts) {
   const said = (text) => linesOf(text).map((l) => /NET STATUS (.*)$/.exec(l)?.[1]).filter(Boolean);
   const host = said(logs.host), joiner = said(logs.client);
@@ -1265,7 +1290,6 @@ export function version(logs, texts) {
 }
 
 const unjudged = {
-  knock: 'a friend knocked down and helped up',
   pull: 'a friend pulled out of the water',
   city: 'the city both copies raise',
   citysail: 'the sail in to the city',

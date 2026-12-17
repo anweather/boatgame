@@ -100,6 +100,7 @@ public static class CommandLine
         new("-net-test-iceberg-late", "measure", "off"),
         new("-net-test-jump", "measure", "off"),
         new("-net-test-knock", "measure", "off"),
+        new("-net-test-knock-ashore", "measure", "off"),
         new("-net-test-land", "measure", "off"),
         new("-net-test-lash", "measure", "off"),
         new("-net-test-leave", "measure", "off"),

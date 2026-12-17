@@ -162,11 +162,12 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   `KnockedDownTests`, `HelpUpTests`. **In play** (`SailorKnocked.cs`): the sailor holds one (`Knocked`); a lightning
   charm's or an iceberg's knock (`Shock.Down`) knocks it down, and `KnockDown(seconds)` for any other blow: the hands
   let go, the body lies along its facing (the rest's lying pose, so the network shows it as it shows resting). The
-  helper's aboard frame finds a lying crew mate along its look (`HelpDowned`, `Helping`) and sends `IMate.HelpUp`
+  helper's frame aboard or on its feet ashore (`HelpUp.HelperStands`: not swimming, in the air or digging; #1356, before which only the deck's frame helped) finds a lying crew mate along its look (`HelpDowned`, `Helping`) and sends `IMate.HelpUp`
   every 0.1 s while a free hand is closed; the network's sailor (`NetSailor.HelpedUpRpc`) tells its owner
   (`HeardHelp`). Up, it stands (`LastUp`: helped, came to) or washes up (`WashUp.Lose`). The fall and the getting up are
   the lying pose taken and left, not yet a tumble of their own. Two players: `make/net.mjs <folder> 110 local knock`
-  (`Net/Runs/NetKnockTest.cs`: helped up in about 2 s, alone up after 30 s, the hands empty while down, a film).
+  (`Net/Runs/NetKnockTest.cs`: helped up in about 2 s, alone up after 30 s, the hands empty while down, a film); ashore:
+  `make/net.mjs <folder> 110 local knockashore` (#1356).
 - **Passing time while resting** (L16, `PassingTime`, pure C# built in the core, `PassingTimeTests`; in play by
   `Hurrying` on the host, when no passage is hurried: it counts the players resting, those lying on a bed
   (`Sailor.InBed`, by where each lies against the village's beds, so nothing new is sent) and those aboard a boat not

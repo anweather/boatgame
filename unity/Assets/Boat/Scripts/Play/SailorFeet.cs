@@ -112,7 +112,7 @@ public partial class Sailor
         JumpTop = at.y;
     }
 
-    void Afoot(Vector2 move, bool took)
+    void Afoot(Vector2 move, bool took, bool[] hand)
     {
         OffBoat();
         float dt = GameClock.StepAtMost(0.05f);
@@ -166,6 +166,8 @@ public partial class Sailor
         if (Swimming) SwimStep(move, dt, water, depth, flow, step);
         else if (WalkStep(dt, water, depth, nextGround)) return;
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+        if (HelpUp.HelperStands(Swimming, InAir, Digging)) HelpDowned(hand);
+        else Helping = null;
 
         CouldBoard = null;
         var eye = view.transform;
@@ -305,7 +307,7 @@ public partial class Sailor
         public override bool Takes(Sailor s, in Frame f)
         {
             if (s.boat != null) return false;
-            s.Afoot(f.move, f.took);
+            s.Afoot(f.move, f.took, f.hand);
             return true;
         }
 
