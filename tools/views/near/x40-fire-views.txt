@@ -1,4 +1,4 @@
-# X40: the fire's experiments side by side (World/FireOption, -fire a|b|c|d|e): the bonfire at 3 m and 10 m by night, the torch at 2 m by night and day, the meadow at 30 m and 150 m by night, and a 6 s film of the bonfire at 3 m; the ship's by tools/measure/boats/boat-fire-look.mjs --fire <letter>. Taken with views.mjs --game -views-saved --game 1920x1080 --game -fire --game <letter>.
+# X40: the fire (World/FireOption; its other kinds, -fire a|c|d|e, came out in R39): the bonfire at 3 m and 10 m by night, the torch at 2 m by night and day, the meadow at 30 m and 150 m by night, and a 6 s film of the bonfire at 3 m; the ship's by tools/measure/boats/boat-fire-look.mjs. Taken with views.mjs --game -views-saved --game 1920x1080.
 # name  hour  place  yaw  pitch  fov  weather  with  near
 bonfire-3m-night  22  xyz:109.6,5.3,316.8  270  -14  60  humidity=0.2,overcast=0,mid=0  -  -
 bonfire-10m-night  22  xyz:116.6,5.4,316.8  270  -9  60  humidity=0.2,overcast=0,mid=0  -  -

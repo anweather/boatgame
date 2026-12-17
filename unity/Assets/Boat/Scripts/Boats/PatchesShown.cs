@@ -183,7 +183,7 @@ public class PatchesShown : MonoBehaviour
         flames = Particles("Ship flames", FireOption.For(Village.Instance != null ? Village.Instance.FlameMaterial : null, "ship"), FlamesMost);
         Flames(flames);
         FireOption.Streams(flames.GetComponent<ParticleSystemRenderer>());
-        if (FireOption.Big) FireOption.Masses(flames);
+        FireOption.Masses(flames);
         var smokeShader = Shader.Find("Boat/Smoke");
         smoke = Particles("Ship smoke", smokeShader != null ? new Material(smokeShader) { hideFlags = HideFlags.DontSave } : null, 300);
         if (smoke.GetComponent<ParticleSystemRenderer>().sharedMaterial is { } sheet)
@@ -540,7 +540,6 @@ public class PatchesShown : MonoBehaviour
         var ep = new ParticleSystem.EmitParams();
         int stride = Mathf.Max(1, Set.BurningCount / (int)FlamesAtOnce);
         float grown = Grown(Set.BurningCount), climbs = Mathf.Sqrt(grown);
-        lit.Clear();
         var most = flames.main;
         most.maxParticles = Mathf.RoundToInt(FlamesMost * Mathf.Lerp(1f, grown, 0.6f));
         for (int i = burnStride % stride; i < count; i++)
@@ -549,35 +548,10 @@ public class PatchesShown : MonoBehaviour
             burning++;
             var w = transform.TransformPoint(Set.PlaceOf(i));
             middle += w;
-            if (FireOption.Big)
-            {
-                if (OnTop(i)) Gather(Set.PlaceOf(i), w);
-                continue;
-            }
-            if (burning % stride != 0) continue;
-            uint h = (uint)(i * 2654435761u) ^ (uint)(burnStride * 40503);
-            float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f, k = ((h >> 20) & 1023) / 1023f;
-            ep.position = w + new Vector3(u - 0.5f, 0.05f, v - 0.5f) * 0.25f;
-            ep.startColor = Color.white;
-            if (OnTop(i))
-            {
-                ep.velocity = Vector3.up * (1.3f + 0.9f * k) * climbs + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * 0.12f, 0.8f) : Vector3.zero);
-                ep.startSize = (0.34f + 0.36f * u) * grown;
-                ep.startLifetime = (0.55f + 0.45f * v) * Mathf.Lerp(1f, climbs, 0.6f);
-                flames.Emit(ep, 2);
-                lit.Add(w);
-            }
-            else if (k < SideTongues)
-            {
-                ep.velocity = Vector3.up * (0.7f + 0.5f * k);
-                ep.startSize = 0.16f + 0.14f * u;
-                ep.startLifetime = 0.35f + 0.25f * v;
-                flames.Emit(ep, 1);
-            }
+            if (OnTop(i)) Gather(Set.PlaceOf(i), w);
         }
-        if (FireOption.Big) Masses(grown, climbs, ep);
+        Masses(grown, climbs, ep);
         burnStride++;
-        if (!FireOption.Big) Gathered(grown, climbs, ep);
         Spurt();
         int smokeStep = Mathf.Max(1, CountSmoking() / (int)SmokesAtOnce);
         for (int i = smokeStride % smokeStep; i < count; i += smokeStep)
@@ -609,10 +583,8 @@ public class PatchesShown : MonoBehaviour
     }
 
     public const int FlamesMost = 700;
-    public const float GrowsFrom = 600f, GrowsMost = 3f, GatheredEach = 12f, SideTongues = 0.35f, SheetLean = 0.3f;
+    public const float GrowsFrom = 600f, GrowsMost = 3f, SheetLean = 0.3f;
 
-    static readonly Color SheetColour = new(1f, 0.9f, 0.8f, 0.7f);
-    readonly List<Vector3> lit = new();
     bool[] onTop;
 
     public static bool OpenDeck(string skin) => skin.EndsWith(" deck", System.StringComparison.Ordinal) && skin != LowerDeck;
@@ -626,26 +598,6 @@ public class PatchesShown : MonoBehaviour
             for (int p = 0; p < onTop.Length; p++) onTop[p] = OpenDeck(Set.SkinOf(p).name);
         }
         return i < onTop.Length && onTop[i];
-    }
-
-    void Gathered(float grown, float climbs, ParticleSystem.EmitParams ep)
-    {
-        int many = Mathf.RoundToInt(GatheredEach * (grown - 1f));
-        if (many <= 0 || lit.Count == 0) return;
-        int every = Mathf.Max(1, lit.Count / many);
-        for (int i = burnStride % every, made = 0; i < lit.Count && made < many; i += every)
-        {
-            var w = lit[i];
-            uint h = (uint)(i * 2246822519u) ^ (uint)(burnStride * 3266489917u);
-            float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f;
-            ep.position = w + new Vector3(u - 0.5f, 0.1f, v - 0.5f) * 0.8f;
-            ep.velocity = Vector3.up * (2.2f + 1.2f * u) * climbs + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * SheetLean, 2f) : Vector3.zero);
-            ep.startSize = (0.7f + 0.5f * v) * grown;
-            ep.startLifetime = (1f + 0.5f * u) * climbs;
-            ep.startColor = SheetColour;
-            flames.Emit(ep, 1);
-            made++;
-        }
     }
 
     public const float MassCell = 1.6f, MassSize = 2.3f, MassLife = 2.4f, MassLeast = 0.7f, MassMost = 1.7f, SmokeOffTops = 0.45f;
@@ -669,7 +621,6 @@ public class PatchesShown : MonoBehaviour
             if ((h + (uint)burnStride) % MassEvery != 0) continue;
             float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f, full = Mathf.Clamp01(m.n / 12f);
             var w = m.sum / m.n;
-            lit.Add(w);
             ep.position = w + Vector3.up * 0.05f;
             ep.velocity = Vector3.up * (0.25f + 0.2f * u) * climbs + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * SheetLean * 0.5f, 1f) : Vector3.zero);
             uint e = h ^ (uint)(burnStride * 2654435761u);
