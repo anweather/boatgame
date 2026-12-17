@@ -21,10 +21,11 @@ public sealed class AskedSounds : Sounds.IAnswer
     {
         var all = new Dictionary<string, Made>
         {
-            [Lightning.ThunderRumble] = new Made("Thunder", () => Noise.Once(Lightning.ThunderRumble, ThunderSound.RumbleSamples)),
-            [Lightning.ThunderCrack] = new Made("Thunder", () => Noise.Once(Lightning.ThunderCrack, ThunderSound.CrackSamples)),
+            [ThunderSound.Rumble] = new Made("Thunder", () => Noise.Once(ThunderSound.Rumble, ThunderSound.RumbleSamples)),
+            [ThunderSound.Crack] = new Made("Thunder", () => Noise.Once(ThunderSound.Crack, ThunderSound.CrackSamples)),
         };
-        foreach (var (group, recipe) in AskedRecipes.All) all[recipe.name] = new Made(group, () => Noise.Once(recipe));
+        foreach (var roll in ThunderSound.Rolls) all[roll] = new Made("Thunder", () => Noise.Once(roll, () => ThunderSound.Samples(roll)));
+        foreach (var (group, recipe) in AskedRecipes.Played) all[recipe.name] = new Made(group, () => Noise.Once(recipe));
         return all;
     }
 

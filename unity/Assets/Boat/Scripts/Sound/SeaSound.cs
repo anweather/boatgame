@@ -30,10 +30,10 @@ public class SeaSound : MonoBehaviour
     {
         wind = Voices.Loop("Wind", Noise.Loop(SeaRecipes.WindPlayed), transform, true);
         wash = Voices.Loop("Sea", Noise.Loop(SeaRecipes.SeaPlayed), transform, true);
-        hull = Voices.Loop("Hull", Noise.Loop(SeaRecipes.Hull), transform, true);
+        hull = Voices.Loop("Hull", Noise.Loop(SeaRecipes.HullPlayed), transform, true);
         rain = Voices.Loop("Rain", Noise.Loop(SeaRecipes.RainPlayed), transform, true);
         motor = Voices.Loop("Motor", Noise.Loop(SeaRecipes.Motor), transform, false);
-        creak = Voices.Loop("Creak", Noise.Loop(SeaRecipes.Creak), transform, false);
+        creak = Voices.Loop("Creak", Noise.Loop(SeaRecipes.CreakPlayed), transform, false);
         roar = Voices.Loop("Whirlpool", Noise.Loop(SeaRecipes.Whirlpool), transform, true);
         landing = Noise.Once(SeaRecipes.Landing);
         had = false;

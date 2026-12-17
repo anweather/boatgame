@@ -148,6 +148,27 @@ public static class DeedRecipes
         return m.a * (0.15f + snap);
     });
 
+    public static readonly SoundRecipe Flap2 = new("Sail: flap", 12f, 443u, (ref Maker m) =>
+    {
+        var s = m.Bank(5);
+        float gust = 0.5f + 0.5f * Mathf.Clamp(Noise.Wander(ref s[0], m.White(), Noise.Slow(1.5f)), -1f, 1f);
+        if (m.t >= s[1])
+        {
+            s[2] = m.t;
+            s[3] = 0.4f + 0.6f * m.Unit();
+            s[1] = m.t + (0.04f + 0.3f * m.Unit() * m.Unit()) * (1.4f - gust);
+        }
+        float age = m.t - s[2];
+        m.a += (m.White() - m.a) * 0.25f;
+        m.b += (m.White() - m.b) * 0.015f;
+        Noise.Low(ref s[4], m.b, 0.02f);
+        float crack = m.White() * Noise.Decay(age, 0.004f) * s[3] * s[3];
+        float thump = (m.b - s[4]) * 14f * Noise.Decay(age, 0.035f) * s[3];
+        return crack + thump + m.a * 0.15f * (0.5f + gust);
+    }, 0.1f);
+
+    public static SoundRecipe FlapPlayed => NewSounds.On ? Flap2 : Flap;
+
     public static readonly SoundRecipe Halyard = new("Sail: halyard", 2f, 451u, (ref Maker m) =>
     {
         m.a += (m.White() - m.a) * 0.35f;
@@ -169,6 +190,129 @@ public static class DeedRecipes
         m.d *= 0.993f;
         return (m.White() - m.a) * (0.3f + m.d);
     });
+
+    public const int StepSeed = 1338, OarSeed = 1340;
+
+    static readonly float[] deckHz = { 150f, 245f, 395f, 630f, 1000f, 1650f, 2700f }, deckSeconds = { 0.03f, 0.024f, 0.018f, 0.012f, 0.008f, 0.005f, 0.003f }, deckGain = { 1f, 0.85f, 0.75f, 0.6f, 0.5f, 0.4f, 0.3f };
+    static readonly float[] pinHz = { 700f, 1150f, 1800f, 2900f, 4200f }, pinSeconds = { 0.015f, 0.01f, 0.007f, 0.005f, 0.003f }, pinGain = { 1f, 0.8f, 0.6f, 0.4f, 0.25f };
+
+    public static readonly SoundRecipe[] Boards2 = SoundRecipe.Three("Step: boards", 611u, (ref Maker m) =>
+    {
+        if (m.bank == null)
+        {
+            m.Bank(7 * Noise.Mode);
+            Noise.Tune(ref m, 0, deckHz, deckSeconds, deckGain, 0.07f);
+            m.c = 0.045f + 0.03f * m.Unit();
+            m.d = 0.6f + 0.3f * m.Unit();
+        }
+        float u = m.t - 1f / Noise.Rate, toe = u - m.c;
+        float slap = toe - 0.6f * m.c, grit = u < m.c + 0.1f && m.Unit() < 0.004f ? m.White() * 0.4f : 0f;
+        float x = Noise.Hit(u, 0.0005f) + m.d * Noise.Hit(toe, 0.0004f) + 0.3f * Noise.Hit(slap, 0.0006f) + grit + m.White() * (0.6f * Noise.Decay(u, 0.002f) + 0.4f * m.d * Noise.Decay(toe, 0.0015f));
+        m.a += (m.White() - m.a) * 0.25f;
+        m.b += (m.a - m.b) * 0.04f;
+        return Noise.Ring(m.bank, 0, 7, x) + (m.a - m.b) * (0.1f * Noise.Hit(toe, 0.14f) + 0.6f * Noise.Decay(u, 0.006f) + 0.4f * Noise.Decay(toe, 0.005f));
+    });
+
+    public static readonly SoundRecipe[] Sand2 = SoundRecipe.Three("Step: sand", 621u, (ref Maker m) =>
+    {
+        if (m.bank == null)
+        {
+            m.Bank(4);
+            m.c = 0.11f + 0.04f * m.Unit();
+        }
+        var s = m.bank;
+        float u = m.t - 1f / Noise.Rate, toe = u - m.c;
+        float heel = (1f - Noise.Decay(u, 0.01f)) * Noise.Decay(u, 0.05f), push = 0.75f * (1f - Noise.Decay(toe, 0.012f)) * Noise.Decay(toe, 0.06f), crunch = heel + push;
+        m.d = m.Unit() < 2500f * crunch / Noise.Rate ? m.White() * crunch : m.d * 0.3f;
+        float k = Noise.Pass(700f);
+        m.a += (m.d - m.a) * k;
+        m.b += (m.a - m.b) * k;
+        Noise.Low(ref s[0], m.b, Noise.Pass(120f));
+        Noise.Low(ref s[1], m.White(), Noise.Pass(200f));
+        return m.b - s[0] + 0.6f * s[1] * crunch;
+    }, 0.4f);
+
+    static readonly (float seconds, float deep, uint seed)[] wades2 = { (0.5f, 0f, 631u), (0.6f, 0.5f, 634u), (0.75f, 1f, 637u) };
+
+    public static SoundRecipe[] Wade2(int depth)
+    {
+        var (seconds, deep, seed) = wades2[depth];
+        return SoundRecipe.Three("Wade", seed, (ref Maker m) =>
+        {
+            const int f = Noise.BubbleBank;
+            if (m.bank == null)
+            {
+                m.Bank(f + 4);
+                m.c = 0.14f + 0.06f * m.Unit() + 0.05f * deep;
+            }
+            var s = m.bank;
+            float u = m.t - 1f / Noise.Rate, lift = u - m.c;
+            float splash = (1f - Noise.Decay(u, 0.005f)) * Noise.Decay(u, 0.035f + 0.025f * deep) + 0.6f * (1f - Noise.Decay(lift, 0.008f)) * Noise.Decay(lift, 0.045f + 0.025f * deep);
+            float swirl = (1f - Noise.Decay(u, 0.03f)) * Noise.Decay(u, 0.1f);
+            float w = m.White();
+            Noise.Low(ref s[f], w, Noise.Pass(500f));
+            Noise.Low(ref s[f + 1], w - s[f], Noise.Pass(2000f));
+            Noise.Low(ref s[f + 2], m.White(), Noise.Pass(400f));
+            float bubbles = Noise.Bubbles(ref m, s, 0, 200f * splash, 500f, 2500f, 0.3f);
+            return s[f + 1] * splash + 0.5f * bubbles + 0.5f * deep * s[f + 2] * swirl;
+        }, seconds);
+    }
+
+    public static readonly SoundRecipe[] Oar2 = SoundRecipe.Takes("Oar: stroke", 641u, 5, (ref Maker m) =>
+    {
+        const int b = 5 * Noise.Mode, f = b + Noise.BubbleBank;
+        if (m.bank == null)
+        {
+            m.Bank(f + 6);
+            Noise.Tune(ref m, 0, pinHz, pinSeconds, pinGain, 0.08f);
+            m.c = 0.6f + 0.2f * m.Unit();
+            m.d = 0.7f + 0.3f * m.Unit();
+        }
+        var s = m.bank;
+        float u = m.t - 1f / Noise.Rate, off = u - m.c;
+        float w = m.White();
+        Noise.Low(ref s[f], w, Noise.Pass(700f));
+        Noise.Low(ref s[f + 1], w - s[f], Noise.Pass(5000f));
+        Noise.Low(ref s[f + 2], m.White(), Noise.Pass(900f));
+        Noise.Low(ref s[f + 3], s[f + 2], Noise.Pass(100f));
+        float catching = (1f - Noise.Decay(u, 0.003f)) * Noise.Decay(u, 0.03f);
+        float along = Mathf.Clamp01((u - 0.03f) / Mathf.Max(m.c - 0.03f, 0.1f)), pull = u > 0.03f && u < m.c ? Mathf.Pow(Mathf.Sin(along * Mathf.PI), 2f) : 0f;
+        float running = (1f - Noise.Decay(off, 0.02f)) * Noise.Decay(off, 0.25f), drips = Noise.Decay(off - 0.1f, 0.5f);
+        float knock = Noise.Ring(s, 0, 5, 0.6f * Noise.Hit(u, 0.001f) + 0.4f * m.d * Noise.Hit(off, 0.001f));
+        float bubbles = Noise.Bubbles(ref m, s, b, 500f * catching + 300f * running + 10f * drips, 1000f, 3500f, 0.3f);
+        return s[f + 1] * (0.6f * catching + 0.4f * running) + 0.6f * m.d * (s[f + 2] - s[f + 3]) * pull + 0.5f * bubbles + 0.3f * knock;
+    }, 1.5f);
+
+    static readonly float[] logHz = { 230f, 355f, 610f, 980f, 1550f }, logSeconds = { 0.07f, 0.05f, 0.025f, 0.012f, 0.006f }, logGain = { 1f, 0.8f, 0.6f, 0.4f, 0.25f };
+
+    public static readonly SoundRecipe Knock2 = new("Log: knock", 0.5f, 411u, (ref Maker m) =>
+    {
+        if (m.bank == null)
+        {
+            m.Bank(5 * Noise.Mode);
+            Noise.Tune(ref m, 0, logHz, logSeconds, logGain, 0.03f);
+        }
+        float u = m.t - 1f / Noise.Rate;
+        return Noise.Ring(m.bank, 0, 5, Noise.Hit(u, 0.0005f) + 0.3f * m.White() * Noise.Decay(u, 0.002f));
+    });
+
+    public static SoundRecipe[] SandPlayed => NewSounds.On ? Sand2 : Sand;
+
+    public static SoundRecipe[] BoardsPlayed => NewSounds.On ? Boards2 : Boards;
+
+    public static SoundRecipe[] WadePlayed(int depth) => NewSounds.On ? Wade2(depth) : Wade(depth);
+
+    public static SoundRecipe KnockPlayed => NewSounds.On ? Knock2 : Knock;
+
+    public static int StepTake(int step) => NewSounds.On ? Mathf.Min((int)(Seeded.Unit(StepSeed, step, 0) * 3f), 2) : step % 3;
+
+    public static float StepPitch(int step) => NewSounds.On ? 0.93f + 0.14f * Seeded.Unit(StepSeed, step, 1) : 0.95f + 0.05f * ((step + 1) % 2);
+
+    public static int OarTake(int stroke, int side) => Mathf.Min((int)(Seeded.Unit(OarSeed, stroke, side) * Oar2.Length), Oar2.Length - 1);
+
+    public static float OarPitch(int stroke, int side) => 0.93f + 0.14f * Seeded.Unit(OarSeed, stroke, side + 2);
+
+    public static float OarLoud(int stroke, int side) => 1.3f + 0.3f * Seeded.Unit(OarSeed, stroke, side + 4);
 
     public static bool Creaks(int step) => step % 4 == 2;
 

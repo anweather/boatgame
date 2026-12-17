@@ -94,4 +94,57 @@ public static class AskedRecipes
         ("Door", new SoundRecipe("Door: bar", 0.5f, 461u, (ref Maker m) =>
             Noise.Knock(m.t, 410f, 0.09f) + 0.5f * Noise.Knock(m.t, 690f * 1.02f, 0.05f) + 0.3f * m.White() * Noise.Decay(m.t, 0.003f))),
     };
+
+    public static readonly SoundRecipe[] Knocks2 =
+    {
+        Knocked("Door: planks", 0.4f, 457u, new[] { 180f, 330f, 610f, 1050f, 1700f, 2600f }, new[] { 0.05f, 0.035f, 0.02f, 0.012f, 0.008f, 0.004f }, new[] { 1f, 0.9f, 0.8f, 0.6f, 0.4f, 0.25f }, 0.0004f, 0.3f, 0f, 1f),
+        Knocked("Door: bar", 0.5f, 461u, new[] { 410f, 690f, 1150f, 1900f, 2800f, 4000f }, new[] { 0.08f, 0.05f, 0.03f, 0.015f, 0.008f, 0.004f }, new[] { 1f, 0.8f, 0.7f, 0.5f, 0.35f, 0.2f }, 0.0003f, 0.3f, 0f, 1f),
+        Knocked("Door: rattle", 0.45f, 459u, new[] { 240f, 420f, 760f, 1300f, 2100f }, new[] { 0.03f, 0.025f, 0.015f, 0.008f, 0.005f }, new[] { 1f, 0.8f, 0.7f, 0.5f, 0.3f }, 0.0004f, 0.35f, 0f, 1f, 0.09f, 0.8f, 0.2f, 0.6f),
+        Knocked("Peg: knock", 0.3f, 443u, new[] { 520f, 830f, 1400f, 2300f, 3400f }, new[] { 0.04f, 0.025f, 0.015f, 0.008f, 0.004f }, new[] { 1f, 0.8f, 0.6f, 0.4f, 0.25f }, 0.00025f, 0.4f, 0f, 1f),
+        Knocked("Pole: strike", 0.35f, 487u, new[] { 300f, 520f, 1000f, 1600f, 2300f, 3300f }, new[] { 0.06f, 0.04f, 0.025f, 0.015f, 0.008f, 0.005f }, new[] { 0.6f, 0.7f, 0.8f, 1f, 0.7f, 0.4f }, 0.0003f, 0.5f, 0f, 1f),
+        Knocked("Pole: fend", 0.25f, 491u, new[] { 140f, 260f, 480f, 900f, 1600f }, new[] { 0.07f, 0.04f, 0.025f, 0.012f, 0.006f }, new[] { 1f, 0.8f, 0.6f, 0.4f, 0.25f }, 0.0012f, 0.15f, 0f, 1f),
+        Knocked("Game: knock", 0.4f, 441u, new[] { 180f, 410f, 900f, 1500f, 2400f, 3600f }, new[] { 0.05f, 0.03f, 0.015f, 0.008f, 0.005f, 0.003f }, new[] { 0.8f, 0.8f, 1f, 0.8f, 0.5f, 0.3f }, 0.0003f, 0.35f, 0f, 1f),
+        Knocked("Game: falling knock", 0.5f, 443u, new[] { 140f, 300f, 700f, 1200f, 2000f }, new[] { 0.06f, 0.04f, 0.02f, 0.01f, 0.005f }, new[] { 1f, 0.9f, 0.8f, 0.5f, 0.3f }, 0.0004f, 0.35f, 0f, 1f, 0.11f, 0.55f, 0.18f, 0.35f, 0.23f, 0.2f, 0.26f, 0.1f),
+    };
+
+    public const float Damped = 0.5f;
+
+    public static readonly SoundRecipe Gong2 = new("Gong", 5f, 437u, (ref Maker m) =>
+    {
+        float bloom = (1f - Noise.Decay(m.t, 0.7f)) * Noise.Decay(m.t, 1.8f), wobble = 1f + 0.003f * Mathf.Sin(m.t * 5.3f);
+        float shimmer = 0.5f * Mathf.Sin(m.t * Mathf.PI * 2f * 523f * wobble) + 0.4f * Mathf.Sin(m.t * Mathf.PI * 2f * 781f) + 0.35f * Mathf.Sin(m.t * Mathf.PI * 2f * 1153f * wobble) + 0.25f * Mathf.Sin(m.t * Mathf.PI * 2f * 1697f) + 0.15f * Mathf.Sin(m.t * Mathf.PI * 2f * 2411f);
+        return Noise.Knock(m.t, 110f, 2.6f) + 0.7f * Noise.Knock(m.t, 167f, 1.9f) + 0.45f * Noise.Knock(m.t, 263f * 1.01f, 1.1f) + 0.25f * Noise.Knock(m.t, 410f, 0.5f) + 0.3f * m.White() * Noise.Decay(m.t, 0.006f) + 0.8f * bloom * shimmer;
+    });
+
+    public static readonly (string group, SoundRecipe recipe)[] All2 = Replaced(Replaced(All, Knocks2), new[] { Gong2 });
+
+    public static (string group, SoundRecipe recipe)[] Played => NewSounds.On ? All2 : All;
+
+    static SoundRecipe Knocked(string name, float seconds, uint seed, float[] hz, float[] decays, float[] gains, float hard, float grit, params float[] hits) =>
+        new(name, seconds, seed, (ref Maker m) =>
+        {
+            if (m.bank == null)
+            {
+                m.Bank(hz.Length * Noise.Mode);
+                Noise.Tune(ref m, 0, hz, System.Array.ConvertAll(decays, d => d * Damped), gains, 0.02f);
+            }
+            float u = m.t - 1f / Noise.Rate, x = 0f;
+            for (int h = 0; h < hits.Length; h += 2)
+            {
+                float at = u - hits[h];
+                if (at < 0f || at > 0.05f) continue;
+                x += hits[h + 1] * (Noise.Hit(at, hard) + grit * m.White() * Noise.Decay(at, 0.002f));
+            }
+            m.a += (x - m.a) * 0.5f;
+            return Noise.Ring(m.bank, 0, hz.Length, x) + 1.5f * (x - m.a);
+        });
+
+    static (string group, SoundRecipe recipe)[] Replaced((string group, SoundRecipe recipe)[] all, SoundRecipe[] with)
+    {
+        var made = ((string group, SoundRecipe recipe)[])all.Clone();
+        for (int i = 0; i < made.Length; i++)
+            foreach (var r in with)
+                if (r.name == made[i].recipe.name) made[i] = (made[i].group, r);
+        return made;
+    }
 }

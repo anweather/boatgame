@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The game's sounds as files, pictures and numbers with no Unity (T179): render writes each of the game's own sounds as a WAV (core/SoundRender; with -sound-2 the new recipes behind that switch, E1335), numbers measures a WAV (tools/sound/picture.py), and compare makes a sheet a sound (ours above, the real recordings below, on the same scales; a list naming a before folder puts the old sound above the new), every number in one file and a page to listen to them side by side, from a list of which real recordings go with which of ours (docs/research/sound/first-look.json, E1335.json). Python with numpy, scipy, matplotlib and soundfile: SOUND_PYTHON, or a venv named sound-venv beside the clone.
+// The game's sounds as files, pictures and numbers with no Unity (T179): render writes each of the game's own sounds as a WAV (core/SoundRender; with -sound-2 the new recipes behind that switch, E1335), numbers measures a WAV (tools/sound/picture.py), and compare makes a sheet a sound (ours above, the real recordings below, on the same scales; a list naming a before folder puts the old sound above the new, and a round1 folder an earlier try between them), every number in one file and a page to listen to them side by side, from a list of which real recordings go with which of ours (docs/research/sound/first-look.json, E1335.json). Python with numpy, scipy, matplotlib and soundfile: SOUND_PYTHON, or a venv named sound-venv beside the clone.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -46,6 +46,7 @@ function compare(list, refs, out) {
   const spec = JSON.parse(readFileSync(list, 'utf8'));
   const ours = path.resolve(root, spec.ours);
   const before = spec.before ? path.resolve(root, spec.before) : null;
+  const round1 = spec.round1 ? path.resolve(root, spec.round1) : null;
   mkdirSync(out, { recursive: true });
   const all = {};
   const rows = [];
@@ -53,18 +54,19 @@ function compare(list, refs, out) {
     const mine = path.join(ours, s.ours + '.wav');
     const reals = existsSync(refs) ? refsOf(refs, s.real ?? []) : [];
     const old = before ? path.join(before, s.ours + '.wav') : null;
-    all[s.ours] = { ...(old ? { before: numbers(old) } : {}), ours: numbers(mine), real: Object.fromEntries(reals.map((r) => [path.basename(r), numbers(r)])) };
+    const first = round1 && existsSync(path.join(round1, s.ours + '.wav')) ? path.join(round1, s.ours + '.wav') : null;
+    all[s.ours] = { ...(old ? { before: numbers(old) } : {}), ...(first ? { round1: numbers(first) } : {}), ours: numbers(mine), real: Object.fromEntries(reals.map((r) => [path.basename(r), numbers(r)])) };
     const sheet = path.join(out, s.ours + '.png');
     const job = path.join(out, s.ours + '.json');
-    writeFileSync(job, JSON.stringify({ out: sheet, ours: mine, reals, title: s.title ?? s.ours, lines: s.lines ?? [], seconds: s.seconds ?? spec.seconds ?? 12, ...(old ? { before: old } : {}) }));
+    writeFileSync(job, JSON.stringify({ out: sheet, ours: mine, reals, title: s.title ?? s.ours, lines: s.lines ?? [], seconds: s.seconds ?? spec.seconds ?? 12, ...(old ? { before: old } : {}), ...(first ? { round1: first } : {}) }));
     run(['sheet', job]);
-    rows.push({ s, mine, old, reals, sheet });
+    rows.push({ s, mine, old, first, reals, sheet });
     console.log(`${s.ours}: ${reals.length} real`);
   }
   writeFileSync(path.join(out, 'numbers.json'), JSON.stringify(all, null, 1));
   const player = (label, src, note = '') => `<div><b>${label}</b> ${note}<br><audio controls preload="none" src="${src}"></audio></div>`;
-  const page = rows.map(({ s, mine, old, reals, sheet }) => `<section><h2>${s.title ?? s.ours}</h2><p>${(s.lines ?? []).join('<br>')}</p>
-<div class="row">${old ? player('Before', rel(out, old)) : ''}${player(old ? 'After' : 'ours', rel(out, mine))}${reals.map((r, i) => player(reals.length > 1 ? `Real ${i + 1}` : 'Real', 'file:///' + r.split(path.sep).join('/'), path.basename(r))).join('')}</div>
+  const page = rows.map(({ s, mine, old, first, reals, sheet }) => `<section><h2>${s.title ?? s.ours}</h2><p>${(s.lines ?? []).join('<br>')}</p>
+<div class="row">${old ? player('Before', rel(out, old)) : ''}${first ? player('Round 1', rel(out, first)) : ''}${player(old ? 'After' : 'ours', rel(out, mine))}${reals.map((r, i) => player(reals.length > 1 ? `Real ${i + 1}` : 'Real', 'file:///' + r.split(path.sep).join('/'), path.basename(r))).join('')}</div>
 <a href="${rel(out, sheet)}"><img src="${rel(out, sheet)}" width="600"></a></section>`).join('\n');
   writeFileSync(path.join(out, 'listen.html'), `<!DOCTYPE html><html><head><meta charset="utf-8"><title>The game's sounds beside real ones</title>
 <style>body{font-family:sans-serif;max-width:1000px;margin:2em auto;background:#111;color:#ddd}section{border-top:1px solid #444;padding:1em 0}.row{display:flex;gap:2em;flex-wrap:wrap}img{margin-top:.5em}</style></head>

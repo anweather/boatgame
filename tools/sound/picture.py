@@ -76,7 +76,31 @@ def numbers(x):
     out['rhythm_s'], out['rhythm_strength'] = rhythm(x)
     out['repeats_after_s'], out['repeats_alike'] = repeats(x)
     out['halves_differ_db'] = halves(x)
+    out['mid_peaks_pct'], out['mid_flatness'] = tonal(x)
     return out
+
+
+def tonal(x, low=300.0, high=3000.0, n=1024, over_db=10.0, around=12):
+    if len(x) < n:
+        return None, None
+    f, t, s = signal.spectrogram(x, RATE, nperseg=n, noverlap=n // 2, window='hann', mode='psd')
+    keep = (f >= low) & (f < high)
+    peaks, flat, weight = 0.0, 0.0, 0.0
+    for frame in s.T:
+        if np.sum(frame) <= 0:
+            continue
+        floor = np.array([np.median(frame[max(0, i - around): i + around + 1]) for i in range(len(frame))])
+        band = frame[keep]
+        standing = band > floor[keep] * 10 ** (over_db / 10)
+        energy = float(np.sum(band))
+        if energy <= 0:
+            continue
+        peaks += float(np.sum(band[standing]))
+        flat += energy * float(np.exp(np.mean(np.log(band + 1e-30))) / np.mean(band))
+        weight += energy
+    if weight <= 0:
+        return None, None
+    return round(100.0 * peaks / weight, 1), round(flat / weight, 3)
 
 
 def rhythm(x):
@@ -164,11 +188,11 @@ def draw(ax, x, title, seconds, colorbar=False):
     return shade
 
 
-def sheet(out, ours, reals, title, lines, seconds=12.0, before=None):
+def sheet(out, ours, reals, title, lines, seconds=12.0, before=None, round1=None):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    named = ([('before', before)] if before else []) + [('after' if before else 'ours', ours)] + [('real', r) for r in reals]
+    named = ([('before', before)] if before else []) + ([('round 1', round1)] if round1 else []) + [('after' if before else 'ours', ours)] + [('real', r) for r in reals]
     clips = [(label + ': ' + path, read(path, seconds)) for label, path in named]
     n = len(clips)
     fig = plt.figure(figsize=(12, 2.4 * n + 2.8), dpi=80)
@@ -183,8 +207,8 @@ def sheet(out, ours, reals, title, lines, seconds=12.0, before=None):
     fig.colorbar(shade, ax=fig.axes, fraction=0.015, pad=0.01, label='dB')
     table = fig.add_subplot(grid[n])
     table.axis('off')
-    keys = ['loud_db', 'bright_hz', 'noisiness', 'attack_ms', 'fade_ms', 'swing_db', 'rhythm_s', 'repeats_after_s', 'repeats_alike']
-    head = ['', 'loud dB', 'bright Hz', 'noisy 0-1', 'attack ms', 'fade ms', 'swing dB', 'rhythm s', 'repeats s', 'alike'] + BAND_NAMES
+    keys = ['loud_db', 'bright_hz', 'noisiness', 'attack_ms', 'fade_ms', 'swing_db', 'rhythm_s', 'repeats_after_s', 'repeats_alike', 'mid_peaks_pct']
+    head = ['', 'loud dB', 'bright Hz', 'noisy 0-1', 'attack ms', 'fade ms', 'swing dB', 'rhythm s', 'repeats s', 'alike', 'peaks %'] + BAND_NAMES
     rows = []
     for k, (name, x) in enumerate(clips):
         nm = numbers(read(name.split(': ', 1)[1]))
@@ -212,7 +236,7 @@ def main(argv):
         return 0
     if argv[0] == 'sheet':
         spec = json.load(open(argv[1], encoding='utf-8'))
-        sheet(spec['out'], spec['ours'], spec.get('reals', []), spec.get('title', ''), spec.get('lines', []), spec.get('seconds', 12.0), spec.get('before'))
+        sheet(spec['out'], spec['ours'], spec.get('reals', []), spec.get('title', ''), spec.get('lines', []), spec.get('seconds', 12.0), spec.get('before'), spec.get('round1'))
         return 0
     print('unknown: ' + argv[0])
     return 1

@@ -9,7 +9,7 @@ public static class Program
     const float SeaVolume = 0.7f, Long = 64f, FairGusts = 0.15f, StormGusts = 0.95f;
     const int Seed = 1;
     const double From = 1000.0;
-    const float WalkSpeed = 1.5f, SwimSpeed = 1f, StrokePeriod = 1.6f, SurfPeriod = 9f;
+    const float ThunderLevel = 0.5f, ThunderApart = 20f, WalkSpeed = 1.5f, SwimSpeed = 1f, StrokePeriod = 1.6f, SurfPeriod = 9f;
 
     static string folder;
     static readonly List<string> list = new();
@@ -51,12 +51,12 @@ public static class Program
         foreach (var (name, falling) in new[] { ("light", 0.3f), ("heavy", 1f) })
             Save("rain-" + name, "rain", $"rain falling {falling}", new Track(Long).Loop(rain, SeaRecipes.RainLoud(falling) * SeaVolume, 1f));
 
-        var hull = SeaRecipes.Hull.Looped();
+        var hull = SeaRecipes.HullPlayed.Looped();
         foreach (var (name, through) in new[] { ("slow", 2f), ("fast", 7f) })
             Save("hull-" + name, "hull", $"water along the hull at {through} m/s", new Track(Long).Loop(hull, SeaRecipes.HullLoud(through) * SeaVolume, SeaRecipes.HullPitch(through)));
 
         Save("motor", "motor", "a motor at 0.6 throttle, 3 m/s", new Track(8f).Loop(SeaRecipes.Motor.Looped(), (0.25f + 0.45f * 0.6f) * SeaVolume, 0.55f + 0.6f * 0.6f + 0.02f * 3f));
-        Save("mast-creak", "creak", "a mast strained full", new Track(8f).Loop(SeaRecipes.Creak.Looped(), 0.5f * SeaVolume, 1.1f));
+        Save("mast-creak", "creak", "a mast strained full", new Track(16f).Loop(SeaRecipes.CreakPlayed.Looped(), 0.5f * SeaVolume, 1.1f));
         Save("whirlpool", "whirlpool", "a whirlpool at full hearing", new Track(Long).Loop(SeaRecipes.Whirlpool.Looped(), SeaRecipes.RoarTop * SeaVolume, 1.05f));
 
         var landing = SeaRecipes.Landing.Once();
@@ -136,12 +136,12 @@ public static class Program
 
     static void Deeds()
     {
-        Walk("steps-sand", "walking on sand", DeedRecipes.Sand, DeedRecipes.StepLevel * DeedRecipes.SandShare, 1f, false);
-        Walk("steps-boards", "walking on a deck", DeedRecipes.Boards, DeedRecipes.StepLevel, 1f, true);
+        Walk("steps-sand", "walking on sand", DeedRecipes.SandPlayed, DeedRecipes.StepLevel * DeedRecipes.SandShare, 1f, false);
+        Walk("steps-boards", "walking on a deck", DeedRecipes.BoardsPlayed, DeedRecipes.StepLevel, 1f, true);
         foreach (var (name, depth) in new[] { ("ankle", 0.2f), ("knee", 0.5f), ("waist", 0.9f) })
         {
             float deep = Mathf.InverseLerp(0.05f, 1.1f, depth);
-            var kind = DeedRecipes.Wade(depth < DeedRecipes.WadeKnee ? 0 : depth < DeedRecipes.WadeWaist ? 1 : 2);
+            var kind = DeedRecipes.WadePlayed(depth < DeedRecipes.WadeKnee ? 0 : depth < DeedRecipes.WadeWaist ? 1 : 2);
             Walk("wade-" + name, $"wading {depth} m deep", kind, DeedRecipes.StepLevel * Mathf.Lerp(DeedRecipes.WadeShallow, DeedRecipes.WadeDeep, deep), 1.05f - 0.15f * deep, false);
         }
 
@@ -151,26 +151,43 @@ public static class Program
         for (double at = 0.3; at < 8.0; at += DeedRecipes.SwimStroke / SwimSpeed) swim.Once(stroke, at, DeedRecipes.StrokeLevel, 0.9f + 0.1f * (steps++ % 3));
         Save("swim", "swim", "swimming at the surface", swim);
 
-        var dip = DeedRecipes.Dip.Once();
-        var pull = DeedRecipes.Pull.Once();
-        var oars = new Track(Long);
-        for (double at = 0.3; at < Long; at += StrokePeriod)
-            for (int side = 0; side < 2; side++)
-            {
-                oars.Once(dip, at, DeedRecipes.OarLevel, 0.95f + 0.1f * side);
-                oars.Once(pull, at + 0.12 * StrokePeriod, DeedRecipes.OarLevel * 0.7f, 0.95f + 0.1f * side);
-            }
+        var oars = Rowed(new Track(Long));
         Save("oars", "oars", $"rowing, both oars, a stroke each {StrokePeriod} s", oars);
+        var calm = SeaRecipes.SeaPlayed.Looped();
+        Save("oars-sea", "oars", $"rowing over a calm sea (waves 0.3 m), a stroke each {StrokePeriod} s",
+            Rowed(new Track(Long)).Loop(calm, SeaRecipes.WashLoud(0.3f, SeaRecipes.Breaking(0.5f), 1f) * SeaVolume, SeaRecipes.WashPitch(SeaRecipes.Breaking(0.5f))));
 
         float air = 8f;
-        Save("sail-flap", "sail", $"a sail flapping, not pulling, in {air} m/s of air", new Track(8f).Loop(DeedRecipes.Flap.Looped(), DeedRecipes.SailLevel * Mathf.Clamp01(air / 8f), 0.8f + Mathf.Clamp01(air / 12f) * 0.5f));
+        Save("sail-flap", "sail", $"a sail flapping, not pulling, in {air} m/s of air", new Track(12f).Loop(DeedRecipes.FlapPlayed.Looped(), DeedRecipes.SailLevel * Mathf.Clamp01(air / 8f), 0.8f + Mathf.Clamp01(air / 12f) * 0.5f));
         Save("sail-fill", "sail", "a sail filling, three times", new Track(5f).Once(DeedRecipes.Fill.Once(), 0.3, DeedRecipes.SailLevel).Once(DeedRecipes.Fill.Once(), 1.9, DeedRecipes.SailLevel).Once(DeedRecipes.Fill.Once(), 3.5, DeedRecipes.SailLevel));
         Save("halyard", "sail", "the sail hauled up hand over hand", new Track(6f).Loop(DeedRecipes.Halyard.Looped(), DeedRecipes.SailLevel * DeedRecipes.HalyardShare, 1f));
         Save("anchor", "anchor", "the anchor dropped: its splash, then its line running out", new Track(6f).Once(DeedRecipes.Plunge.Once(), 0.3, DeedRecipes.AnchorLevel)
             .Loop(DeedRecipes.Line.Looped(), t => t > 0.4 && t < 4.5 ? DeedRecipes.AnchorLevel * 0.6f * Mathf.Clamp01(3f / 3f) : 0f, _ => 0.8f + Mathf.Clamp01(3f / 5f) * 0.4f));
         Save("into-water", "water", "going into the water off a deck", new Track(2f).Once(DeedRecipes.Into.Once(), 0.2, DeedRecipes.WaterLevel));
         Save("out-of-water", "water", "climbing out of the water", new Track(2f).Once(DeedRecipes.OutOf.Once(), 0.2, DeedRecipes.WaterLevel * 0.7f));
-        Save("logs", "logs", "the raft's logs: a thud on sand, a knock on another, a splash", new Track(3f).Once(DeedRecipes.Thud.Once(), 0.2, DeedRecipes.LogLevel).Once(DeedRecipes.Knock.Once(), 1.0, DeedRecipes.LogLevel).Once(DeedRecipes.Splash.Once(), 1.8, DeedRecipes.LogLevel));
+        Save("logs", "logs", "the raft's logs: a thud on sand, a knock on another, a splash", new Track(3f).Once(DeedRecipes.Thud.Once(), 0.2, DeedRecipes.LogLevel).Once(DeedRecipes.KnockPlayed.Once(), 1.0, DeedRecipes.LogLevel).Once(DeedRecipes.Splash.Once(), 1.8, DeedRecipes.LogLevel));
+    }
+
+    static Track Rowed(Track track)
+    {
+        if (!NewSounds.On)
+        {
+            var dip = DeedRecipes.Dip.Once();
+            var pull = DeedRecipes.Pull.Once();
+            for (double at = 0.3; at < Long; at += StrokePeriod)
+                for (int side = 0; side < 2; side++)
+                {
+                    track.Once(dip, at, DeedRecipes.OarLevel, 0.95f + 0.1f * side);
+                    track.Once(pull, at + 0.12 * StrokePeriod, DeedRecipes.OarLevel * 0.7f, 0.95f + 0.1f * side);
+                }
+            return track;
+        }
+        var takes = Array.ConvertAll(DeedRecipes.Oar2, r => r.Once());
+        int stroke = 0;
+        for (double at = 0.3; at < Long; at += StrokePeriod, stroke++)
+            for (int side = 0; side < 2; side++)
+                track.Once(takes[DeedRecipes.OarTake(stroke, side)], at, DeedRecipes.OarLevel * DeedRecipes.OarLoud(stroke, side), DeedRecipes.OarPitch(stroke, side));
+        return track;
     }
 
     static void Walk(string file, string setting, SoundRecipe[] kind, float level, float pitch, bool boards)
@@ -182,21 +199,30 @@ public static class Program
         for (double at = 0.3; at < 8.0; at += DeedRecipes.Stride / WalkSpeed)
         {
             if (boards && DeedRecipes.Creaks(steps)) track.Once(creaks[steps % 3], at, level * DeedRecipes.CreakShare, pitch);
-            var take = takes[steps++ % 3];
-            track.Once(take, at, level, pitch * (0.95f + 0.05f * (steps % 2)));
+            var take = takes[DeedRecipes.StepTake(steps)];
+            float jig = DeedRecipes.StepPitch(steps);
+            steps++;
+            track.Once(take, at, level, pitch * jig);
         }
         Save(file, "steps", setting + $" at {WalkSpeed} m/s", track);
     }
 
     static void Asked()
     {
-        foreach (var (group, recipe) in AskedRecipes.All)
+        foreach (var (group, recipe) in AskedRecipes.Played)
         {
             var clip = recipe.Once();
             Save("asked-" + Slug(recipe.name), group.ToLowerInvariant(), $"'{recipe.name}' played once", new Track(recipe.seconds + 0.4f).Once(clip, 0.2, 1f));
         }
         Save("thunder-rumble", "thunder", "thunder's rumble, any strike", new Track(8.4f).Once(ThunderSound.RumbleSamples(), 0.2, 1f));
         Save("thunder-crack", "thunder", "thunder's crack over its rumble, a near strike", new Track(8.4f).Once(ThunderSound.RumbleSamples(), 0.2, 1f).Once(ThunderSound.CrackSamples(), 0.2, 1f));
+        foreach (var (name, km) in new[] { ("near", 1f), ("middle", 3f), ("far", 8f) })
+        {
+            var track = new Track(2f * ThunderApart);
+            foreach (double at in new[] { 0.0, 0.3 })
+                foreach (var (sound, loud) in ThunderSound.Heard(km * 1000f, at)) track.Once(ThunderSound.Samples(sound), 0.3 + (at > 0.0 ? ThunderApart : 0.0), loud * ThunderLevel);
+            Save("thunder-" + name, "thunder", $"two strikes {ThunderApart} s apart heard {km} km off, as loud as the game plays them", track);
+        }
     }
 
     static string Slug(string name) => name.ToLowerInvariant().Replace(": ", "-").Replace(' ', '-');

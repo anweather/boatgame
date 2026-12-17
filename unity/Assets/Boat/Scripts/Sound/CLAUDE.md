@@ -15,8 +15,11 @@ from them. A new sound's recipe goes in one of these, so `node tools/sound/sound
 **The second recipes, `-sound-2` (E1335, #1335 to #1337; off by default, the user's ear decides):** `NewSounds.On`
 (`Maker.cs`) picks, through `SeaRecipes.WindPlayed`, `SeaPlayed`, `RainPlayed` and `WorldRecipes.SurfPlayed`,
 `FallsPlayed`, `StreamPlayed`, `Fire2`, new loops for the wind, the sea, the rain, the surf, the waterfall, its stream
-and the fires: water with a middle (seeded bubbles, `Noise.Bubbles`, damped tones rising a little as they die, and a
-wash between 300 Hz and 3 kHz), the rain as drops, the wind puffing over 1 to 5 s; each 31 to 40 s long so none repeats
+and the fires: water with a middle made of noise (E1338, the user: the bubbles of E1335 sounded "weird", blips and fizz
+over the water): the sea's and the surf's wash swelling and brightening unevenly over seconds, the waterfall broad and
+steady, the stream a texture of about 750 tiny events a second each dying within 13 ms (`StreamGrains`,
+`StreamRingsAtMost`), no ringing tone standing over the noise (`NewSoundsTests.MidPeaks`, held under the real sea's
+2.2%); the rain as drops, the wind puffing over 1 to 5 s; each 31 to 40 s long so none repeats
 within 30 s at the highest pitch the game plays it, and as loud as the old (`SoundRecipe.rms`: scaled to the old clip's
 RMS, peaks softly limited). With it the wind in the ears is turned by the game's own gusts read 1.5 s up the gusts'
 drift (`SeaRecipes.GustHeardAt`, `WindGusts.Drift`), so a gust is heard before it strikes, louder and steeper
@@ -26,6 +29,22 @@ about 0.3 s to make in .NET at a start. `node tools/sound/sound.mjs render <fold
 `core/Tests.Sound/NewSoundsTests`; the before, after and real sheets and `listen.html` from
 `node tools/sound/sound.mjs compare docs/research/sound/E1335.json --out unity/Builds/sound/E1335`, the rounds in
 `../../../../../docs/research/sound/E1335.md`.
+
+**Feet, knocks, thunder and oars, `-sound-2` too (E1338, #1338 to #1340):** steps on boards (`DeedRecipes.Boards2`:
+struck deck modes, `Noise.Tune` and `Noise.Ring`, a heel, a slap and a toe), on sand (`Sand2`, a dull crunch of grains),
+wading as separate sloshes (`Wade2`), each step's take and pitch by the step's own count (`StepTake`, `StepPitch`,
+`Seeded`); every knock as a struck wooden body with a click (`AskedRecipes.Knocks2`, `Played`; the logs' `Knock2`); the
+thunder (`Sky/ThunderSound.Heard`, `RolledSamples`): one roll a strike by its distance (near under 2 km with its crack,
+middle under 5 km, far), building over 0.5 to 2.5 s and rolling in lumps for 9 to 16 s, duller farther, two takes each
+picked by the strike's moment; the oars one stroke of five takes (`Oar2`: a catch, the pull's wash, a knock in the pin,
+water running off and drips), take, pitch and level by the stroke's count and side (`OarTake`); the sail's flap cracking
+unevenly with low thumps (`Flap2`), the mast creaking at uneven moments with a knock now and then (`Creak2`), the hull a
+40 s loop (`Hull2`), the gong blooming after the strike (`Gong2`). The switch is `NewSounds` (`World/NewSounds.cs`, so
+the sky's thunder reads it). Cost: about 9 s of new one-shot clips (0.8 MB), the thunder's six rolls 86 s (7.6 MB, each
+made on its first ask), the hull's and the flap's and the creak's loops 72 s (6.4 MB, against 11 s); a few ms to make
+each one-shot. The rounds in `../../../../../docs/research/sound/E1338.md`, the sheets from
+`node tools/sound/sound.mjs compare docs/research/sound/E1338.json --out unity/Builds/sound/E1338`;
+`core/Tests.Sound/FeetOarsTests`, `core/Tests.Sky/ThunderSoundTests`.
 
 ## As a module (R25)
 

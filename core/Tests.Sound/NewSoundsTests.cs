@@ -1,4 +1,4 @@
-// The new recipes behind -sound-2 (E1335, #1335 to #1337): water with a middle (its energy between 300 Hz and 3 kHz, where real water's gurgle and splash sit), the weather's loops never heard to repeat within 30 s at the highest pitch the game plays them, a gale that swings in loudness as real gales do (its own puffs, and the game's gusts heard loud), each as loud as the recipe it stands beside, and the switch off by default.
+// The new recipes behind -sound-2 (E1335, #1335 to #1337; E1338): water with a middle (its energy between 300 Hz and 3 kHz, where real water's gurgle and splash sit, made of noise with no ringing tones standing over it), the weather's loops never heard to repeat within 30 s at the highest pitch the game plays them, a gale that swings in loudness as real gales do (its own puffs, and the game's gusts heard loud), each as loud as the recipe it stands beside, and the switch off by default.
 using System;
 using NUnit.Framework;
 using UnityEngine;
@@ -59,6 +59,47 @@ public class NewSoundsTests
         Assert.Less(Share(WorldRecipes.Stream.Looped(), 300f, 3000f), 0.15f);
     }
 
+    public const float RealSeaPeaks = 0.022f;
+
+    [Test]
+    public void TheWaterIsNoiseNotRingingTones()
+    {
+        foreach (var r in new[] { SeaRecipes.Sea2, WorldRecipes.Surf2, WorldRecipes.Falls2, WorldRecipes.Stream2 })
+            Assert.Less(MidPeaks(r.Looped()), RealSeaPeaks, r.name);
+        Assert.Less(WorldRecipes.StreamRingsAtMost / (Mathf.PI * 500f) * Mathf.Log(10f), 0.02f);
+        Assert.Less(5f / (Mathf.PI * 280f) * Mathf.Log(10f), 0.02f);
+    }
+
+    internal static float MidPeaks(float[] x)
+    {
+        const int n = 1024, around = 12;
+        double standing = 0.0, all = 0.0;
+        var re = new double[n];
+        var im = new double[n];
+        var p = new double[n / 2];
+        var near = new double[2 * around + 1];
+        int low = (int)(300.0 * n / Noise.Rate), high = (int)(3000.0 * n / Noise.Rate);
+        for (int at = 0; at + n <= x.Length; at += n / 2)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                re[i] = x[at + i] * (0.5 - 0.5 * Math.Cos(2.0 * Math.PI * i / n));
+                im[i] = 0.0;
+            }
+            Fft(re, im);
+            for (int k = 0; k < n / 2; k++) p[k] = re[k] * re[k] + im[k] * im[k];
+            for (int k = low; k < high; k++)
+            {
+                int count = 0;
+                for (int j = Math.Max(0, k - around); j <= Math.Min(n / 2 - 1, k + around); j++) near[count++] = p[j];
+                Array.Sort(near, 0, count);
+                all += p[k];
+                if (p[k] > 10.0 * near[count / 2]) standing += p[k];
+            }
+        }
+        return (float)(standing / all);
+    }
+
     [Test]
     public void TheRainIsDarkerThanItWas() => Assert.Less(Share(SeaRecipes.Rain2.Looped(), 6000f, 11025f), Share(SeaRecipes.Rain.Looped(), 6000f, 11025f) * 0.5f);
 
@@ -80,7 +121,7 @@ public class NewSoundsTests
         Assert.GreaterOrEqual(Noise.Db(SeaRecipes.WindLoud(20f * 1.4f) / SeaRecipes.WindLoud(20f * 0.71f)), 4.5f);
     }
 
-    static float Share(float[] x, float lowHz, float highHz)
+    internal static float Share(float[] x, float lowHz, float highHz)
     {
         const int n = 4096;
         double inBand = 0.0, all = 0.0;

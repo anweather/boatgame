@@ -12,7 +12,7 @@ public class DeedSound : MonoBehaviour
     public const float HumShare = DeedRecipes.HumShare;
     public const float Stride = DeedRecipes.Stride, RunStride = DeedRecipes.RunStride, SwimStroke = DeedRecipes.SwimStroke;
 
-    AudioClip[] sand, boards, creak;
+    AudioClip[] sand, boards, creak, oar;
     AudioClip[][] wade;
     AudioClip[] bubbles;
     AudioClip into, outOf, stroke, fill, dip, pull, plunge, thud, knock, splash;
@@ -21,7 +21,7 @@ public class DeedSound : MonoBehaviour
     Vector3 stepFrom;
     Boat stepOn;
     float walked, swum, sloshed = -10f, nextBreath;
-    int steps, breaths;
+    int steps, breaths, strokes;
     bool wasSwimming, wasInAir, wasAboard, known;
 
     Boat boat;
@@ -35,23 +35,24 @@ public class DeedSound : MonoBehaviour
 
     void OnEnable()
     {
-        sand = Three(DeedRecipes.Sand);
-        boards = Three(DeedRecipes.Boards);
+        sand = Three(DeedRecipes.SandPlayed);
+        boards = Three(DeedRecipes.BoardsPlayed);
         creak = Three(DeedRecipes.Creak);
-        wade = new[] { Three(DeedRecipes.Wade(0)), Three(DeedRecipes.Wade(1)), Three(DeedRecipes.Wade(2)) };
+        wade = new[] { Three(DeedRecipes.WadePlayed(0)), Three(DeedRecipes.WadePlayed(1)), Three(DeedRecipes.WadePlayed(2)) };
         into = Noise.Once(DeedRecipes.Into);
         outOf = Noise.Once(DeedRecipes.OutOf);
         stroke = Noise.Once(DeedRecipes.Stroke);
         fill = Noise.Once(DeedRecipes.Fill);
         dip = Noise.Once(DeedRecipes.Dip);
+        if (NewSounds.On) oar = Three(DeedRecipes.Oar2);
         pull = Noise.Once(DeedRecipes.Pull);
         plunge = Noise.Once(DeedRecipes.Plunge);
         thud = Noise.Once(DeedRecipes.Thud);
-        knock = Noise.Once(DeedRecipes.Knock);
+        knock = Noise.Once(DeedRecipes.KnockPlayed);
         splash = Noise.Once(DeedRecipes.Splash);
         under = Voices.Loop("Under", Noise.Loop(DeedRecipes.Under), transform, false);
         bubbles = Three(DeedRecipes.Bubbles);
-        flap = Voices.Loop("Sail", Noise.Loop(DeedRecipes.Flap), transform, true, 2f, 80f);
+        flap = Voices.Loop("Sail", Noise.Loop(DeedRecipes.FlapPlayed), transform, true, 2f, 80f);
         halyard = Voices.Loop("Sail", Noise.Loop(DeedRecipes.Halyard), transform, false, 1.5f, 50f);
         line = Voices.Loop("Anchor", Noise.Loop(DeedRecipes.Line), transform, false, 1.5f, 50f);
         known = false;
@@ -75,7 +76,7 @@ public class DeedSound : MonoBehaviour
                 Voices.Forget(v);
             }
         var all = new List<AudioClip> { into, outOf, stroke, fill, dip, pull, plunge, thud, knock, splash };
-        foreach (var set in new[] { sand, boards, creak, bubbles }) if (set != null) all.AddRange(set);
+        foreach (var set in new[] { sand, boards, creak, bubbles, oar }) if (set != null) all.AddRange(set);
         if (wade != null) foreach (var set in wade) all.AddRange(set);
         foreach (var c in all) if (c != null) Destroy(c);
         parts.Clear();
@@ -162,7 +163,10 @@ public class DeedSound : MonoBehaviour
             {
                 walked = 0f;
                 if (kind == boards && Creaks(steps)) Voices.Play("Steps", creak[steps % 3], null, level * CreakShare, pitch);
-                Voices.Play("Steps", kind[steps++ % 3], null, level * (s.Running ? 1.2f : 1f), pitch * (0.95f + 0.05f * (steps % 2)));
+                int take = DeedRecipes.StepTake(steps);
+                float jig = DeedRecipes.StepPitch(steps);
+                steps++;
+                Voices.Play("Steps", kind[take], null, level * (s.Running ? 1.2f : 1f), pitch * jig);
             }
             swum = 0f;
         }
@@ -267,12 +271,16 @@ public class DeedSound : MonoBehaviour
                     if (effort < 0.01f) continue;
                     var at = t.TransformPoint(new Vector3(side == 0 ? -wide : wide, 0f, oars.forward));
                     at.y = theSea.Here ? theSea.Level : at.y;
-                    if (now < strokeBefore - 0.5f || strokeBefore == 0f && now > 0f)
+                    bool caught = now < strokeBefore - 0.5f || strokeBefore == 0f && now > 0f;
+                    if (caught && oar != null)
+                        Voices.Play("Oars", oar[DeedRecipes.OarTake(strokes, side)], at, OarLevel * DeedRecipes.OarLoud(strokes, side) * Mathf.Lerp(0.6f, 1f, effort), DeedRecipes.OarPitch(strokes, side), 1.5f, 60f);
+                    else if (caught)
                         Voices.Play("Oars", dip, at, OarLevel * Mathf.Lerp(0.6f, 1f, effort), 0.95f + 0.1f * side, 1.5f, 60f);
-                    if (strokeBefore < 0.12f && now >= 0.12f)
+                    if (oar == null && strokeBefore < 0.12f && now >= 0.12f)
                         Voices.Play("Oars", pull, at, OarLevel * 0.7f * Mathf.Lerp(0.6f, 1f, effort), 0.95f + 0.1f * side, 1.5f, 60f);
                 }
             }
+            if (now < strokeBefore - 0.5f) strokes++;
             strokeBefore = now;
         }
 

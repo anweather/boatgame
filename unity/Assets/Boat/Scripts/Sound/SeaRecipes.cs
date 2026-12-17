@@ -33,6 +33,45 @@ public static class SeaRecipes
         return (m.a - m.b) * 0.8f + m.c * 6f * (0.5f + 0.5f * Mathf.Sin(m.t * 31f));
     });
 
+    public static readonly SoundRecipe Hull2 = new("Hull", 40f, 39u, (ref Maker m) =>
+    {
+        var s = m.Bank(3);
+        float n = m.White();
+        m.a += (n - m.a) * 0.45f;
+        m.b += (m.a - m.b) * 0.1f;
+        m.c += (m.White() - m.c) * 0.004f;
+        s[0] += (31f + 8f * Noise.Wander(ref s[1], m.White(), Noise.Slow(2f))) / Noise.Rate;
+        float lap = 0.6f + 0.4f * Mathf.Clamp(Noise.Wander(ref s[2], m.White(), Noise.Slow(3f)), -1f, 1f);
+        return ((m.a - m.b) * 0.8f + m.c * 6f * (0.5f + 0.5f * Mathf.Sin(s[0]))) * lap;
+    }, 0.24f);
+
+    public static readonly SoundRecipe Creak2 = new("Creak", 20f, 99u, (ref Maker m) =>
+    {
+        var s = m.Bank(4);
+        if (m.t >= s[0])
+        {
+            s[1] = m.t;
+            s[2] = 0.3f + 0.7f * m.Unit();
+            s[3] = 0.5f + 0.5f * m.Unit();
+            s[0] = m.t + s[2] + 0.8f + 4f * m.Unit() * m.Unit();
+            m.d = m.Unit() < 0.4f ? 1f : 0f;
+        }
+        float age = m.t - s[1], groan = Mathf.Clamp01(age / s[2]);
+        float swell = age < s[2] ? Mathf.Sin(groan * Mathf.PI) * s[3] : 0f;
+        float rate = 30f + 50f * groan * s[3] + 6f * Mathf.Sin(m.t * 9f);
+        m.c += rate / Noise.Rate;
+        if (m.c >= 1f)
+        {
+            m.c -= 1f;
+            m.a = 1f + 0.35f * m.White();
+        }
+        m.a *= 0.92f;
+        m.b += (m.a - m.b) * 0.35f;
+        m.e += (m.White() - m.e) * 0.02f;
+        float thud = m.d * 3f * m.e * Noise.Decay(age - s[2], 0.05f);
+        return (m.a - m.b * 0.6f) * swell + thud;
+    }, 0.067f);
+
     public static readonly SoundRecipe Rain = new("Rain", 4f, 51u, (ref Maker m) =>
     {
         float n = m.White();
@@ -106,19 +145,20 @@ public static class SeaRecipes
 
     static SoundRecipe SeaBreaking()
     {
-        Vector2 swells = Noise.Slow(3f), sets = Noise.Slow(7f), crests = Noise.Slow(0.8f);
-        float low = Noise.Pass(280f), top = Noise.Pass(1800f), under = Noise.Pass(300f);
+        Vector2 swells = Noise.Slow(3f), sets = Noise.Slow(7f), crests = Noise.Slow(0.8f), shades = Noise.Slow(1.7f);
+        float low = Noise.Pass(280f), under = Noise.Pass(300f), hissUnder = Noise.Pass(1200f), hissTop = Noise.Pass(5000f);
         return new("Sea", 37f, 29u, (ref Maker m) =>
         {
-            var s = m.Bank(Noise.BubbleBank + 8);
-            int x = Noise.BubbleBank;
-            float swell = Noise.Wander(ref s[x], m.White(), swells) * 0.5f + Noise.Wander(ref s[x + 1], m.White(), sets) * 0.5f;
-            float crest = Mathf.Max(0f, Noise.Wander(ref s[x + 2], m.White(), crests) - 0.1f) * 0.6f;
+            var s = m.Bank(12);
+            float swell = Noise.Wander(ref s[0], m.White(), swells) * 0.5f + Noise.Wander(ref s[1], m.White(), sets) * 0.5f;
+            float crest = Mathf.Max(0f, Noise.Wander(ref s[2], m.White(), crests) - 0.1f) * 0.6f;
+            float shade = Noise.Wander(ref s[3], m.White(), shades);
+            float top = Noise.Pass(Mathf.Clamp(1100f * Mathf.Exp(0.25f * shade + 0.6f * crest), 600f, 3000f));
             float n = m.White();
-            float rumble = Noise.Low(ref s[x + 4], Noise.Low(ref s[x + 3], n, low), low);
-            float wash = Noise.Low(ref s[x + 7], Noise.Low(ref s[x + 5], n, top), top) - Noise.Low(ref s[x + 6], n, under);
-            float bubbles = Noise.Bubbles(ref m, s, 0, 40f + 500f * crest, 300f, 2400f, 0.6f);
-            return (rumble * 2f + wash * (0.6f + 1.5f * crest) + bubbles * 0.25f) * Mathf.Exp(0.35f * swell);
+            float rumble = Noise.Low(ref s[5], Noise.Low(ref s[4], n, low), low);
+            float wash = Noise.Low(ref s[7], Noise.Low(ref s[6], n, top), top) - Noise.Low(ref s[8], n, under);
+            float hiss = Noise.Low(ref s[10], Noise.Low(ref s[9], n, hissTop), hissTop) - Noise.Low(ref s[11], n, hissUnder);
+            return (rumble * 2f + wash * (1f + 1.5f * crest) + hiss * 0.5f * crest) * Mathf.Exp(0.35f * swell);
         }, 0.1514f);
     }
 
@@ -143,6 +183,10 @@ public static class SeaRecipes
     public static SoundRecipe WindPlayed => NewSounds.On ? Wind2 : Wind;
 
     public static SoundRecipe SeaPlayed => NewSounds.On ? Sea2 : Sea;
+
+    public static SoundRecipe HullPlayed => NewSounds.On ? Hull2 : Hull;
+
+    public static SoundRecipe CreakPlayed => NewSounds.On ? Creak2 : Creak;
 
     public static SoundRecipe RainPlayed => NewSounds.On ? Rain2 : Rain;
 

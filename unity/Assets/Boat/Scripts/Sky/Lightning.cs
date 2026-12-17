@@ -27,7 +27,7 @@ public class Lightning : MonoBehaviour
     LineRenderer bolt;
     Material boltMaterial;
     public const float ThunderLevel = 0.5f;
-    public const string ThunderRumble = "Thunder: rumble", ThunderCrack = "Thunder: crack";
+    public const string ThunderRumble = ThunderSound.Rumble, ThunderCrack = ThunderSound.Crack;
 
     struct Thunder
     {
@@ -75,6 +75,7 @@ public class Lightning : MonoBehaviour
         {
             Sounds.Ready(ThunderRumble);
             Sounds.Ready(ThunderCrack);
+            if (NewSounds.On) foreach (var roll in ThunderSound.Rolls) Sounds.Ready(roll);
         }
         var lampGo = new GameObject("Lightning light") { hideFlags = HideFlags.DontSave };
         lampGo.transform.SetParent(transform, false);
@@ -269,9 +270,7 @@ public class Lightning : MonoBehaviour
             if (coming[i].at > now) continue;
             if (now - coming[i].at < 1.0)
             {
-                float d = coming[i].distance;
-                Sounds.Once(ThunderRumble, null, Mathf.Clamp01(2200f / d) * ThunderLevel);
-                if (d < 2500f) Sounds.Once(ThunderCrack, null, Mathf.Clamp01(700f / d) * ThunderLevel);
+                foreach (var (sound, loud) in ThunderSound.Heard(coming[i].distance, coming[i].at)) Sounds.Once(sound, null, loud * ThunderLevel);
             }
             coming.RemoveAt(i);
         }

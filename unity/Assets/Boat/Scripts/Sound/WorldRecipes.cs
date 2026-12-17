@@ -64,38 +64,39 @@ public static class WorldRecipes
 
     static SoundRecipe SurfBreaking()
     {
-        Vector2 churns = Noise.Slow(1.2f);
-        float low = Noise.Pass(250f), top = Noise.Pass(500f), under = Noise.Pass(110f), hissing = Noise.Pass(3500f);
+        Vector2 churns = Noise.Slow(1.2f), shades = Noise.Slow(2.3f);
+        float low = Noise.Pass(250f), under = Noise.Pass(110f), middleUnder = Noise.Pass(350f), hissing = Noise.Pass(3000f);
         return new("Surf", 34f, 213u, (ref Maker m) =>
         {
-            var s = m.Bank(Noise.BubbleBank + 8);
-            int x = Noise.BubbleBank;
-            float churn = Noise.Wander(ref s[x], m.White(), churns);
+            var s = m.Bank(12);
+            float churn = Noise.Wander(ref s[0], m.White(), churns), shade = Noise.Wander(ref s[1], m.White(), shades);
+            float top = Noise.Pass(Mathf.Clamp(500f * Mathf.Exp(0.3f * churn), 300f, 900f)), middle = Noise.Pass(Mathf.Clamp(1600f * Mathf.Exp(0.3f * shade), 900f, 3000f));
             float n = m.White();
-            float rumble = Noise.Low(ref s[x + 2], Noise.Low(ref s[x + 1], n, low), low);
-            float roar = Noise.Low(ref s[x + 6], Noise.Low(ref s[x + 3], n, top), top) - Noise.Low(ref s[x + 4], n, under);
-            float hiss = n - Noise.Low(ref s[x + 5], n, hissing);
-            float bubbles = Noise.Bubbles(ref m, s, 0, 350f * Mathf.Exp(0.5f * churn), 700f, 3000f, 0.6f);
-            return (rumble * 2f + roar * 1.4f + hiss * 0.15f + bubbles * 0.3f) * Mathf.Exp(0.2f * churn);
+            float rumble = Noise.Low(ref s[3], Noise.Low(ref s[2], n, low), low);
+            float roar = Noise.Low(ref s[5], Noise.Low(ref s[4], n, top), top) - Noise.Low(ref s[6], n, under);
+            float wash = Noise.Low(ref s[8], Noise.Low(ref s[7], n, middle), middle) - Noise.Low(ref s[9], n, middleUnder);
+            float hiss = n - Noise.Low(ref s[10], n, hissing);
+            return (rumble * 2f + roar * 1.4f + wash * (0.45f + 0.15f * Mathf.Max(shade, 0f)) + hiss * 0.12f) * Mathf.Exp(0.2f * churn);
         }, 0.2119f);
     }
 
     static SoundRecipe FallsRoaring()
     {
-        Vector2 churns = Noise.Slow(0.7f);
-        float low = Noise.Pass(260f), top = Noise.Pass(5500f), under = Noise.Pass(600f);
+        Vector2 churns = Noise.Slow(0.7f), swells = Noise.Slow(3.5f);
+        float low = Noise.Pass(260f), top = Noise.Pass(5500f), under = Noise.Pass(600f), body = Noise.Pass(1200f), bodyUnder = Noise.Pass(250f);
         return new("Falls", 32f, 243u, (ref Maker m) =>
         {
-            var s = m.Bank(Noise.BubbleBank + 8);
-            int x = Noise.BubbleBank;
-            float churn = Noise.Wander(ref s[x], m.White(), churns);
+            var s = m.Bank(10);
+            float churn = Noise.Wander(ref s[0], m.White(), churns), swell = Noise.Wander(ref s[1], m.White(), swells);
             float n = m.White();
-            float rumble = Noise.Low(ref s[x + 2], Noise.Low(ref s[x + 1], n, low), low);
-            float roar = Noise.Low(ref s[x + 5], Noise.Low(ref s[x + 3], n, top), top) - Noise.Low(ref s[x + 4], n, under);
-            float bubbles = Noise.Bubbles(ref m, s, 0, 500f, 600f, 3000f, 0.5f);
-            return rumble * 0.9f + roar * 0.45f * Mathf.Exp(0.15f * churn) + bubbles * 0.18f;
+            float rumble = Noise.Low(ref s[3], Noise.Low(ref s[2], n, low), low);
+            float roar = Noise.Low(ref s[5], Noise.Low(ref s[4], n, top), top) - Noise.Low(ref s[6], n, under);
+            float middle = Noise.Low(ref s[8], Noise.Low(ref s[7], n, body), body) - Noise.Low(ref s[9], n, bodyUnder);
+            return (rumble * 0.9f + roar * 0.45f * Mathf.Exp(0.15f * churn) + middle * 0.3f) * Mathf.Exp(0.12f * swell);
         }, 0.2150f);
     }
+
+    public const float StreamGrains = 600f, StreamRingsAtMost = 6f;
 
     static SoundRecipe StreamBabbling()
     {
@@ -108,9 +109,9 @@ public static class WorldRecipes
             float run = Mathf.Exp(0.15f * Noise.Wander(ref s[x], m.White(), runs));
             float n = m.White();
             float babble = Noise.Low(ref s[x + 3], Noise.Low(ref s[x + 1], n, top), top) - Noise.Low(ref s[x + 2], n, under);
-            float bubbles = Noise.Bubbles(ref m, s, 0, 260f * run, 550f, 3200f, 0.8f);
-            float gurgles = Noise.Bubbles(ref m, s, Noise.BubbleBank, 14f * run, 280f, 700f, 0.5f);
-            return babble * 0.55f + bubbles * 0.2f + gurgles * 0.2f;
+            float grains = Noise.Bubbles(ref m, s, 0, StreamGrains * run, 500f, 3500f, 0f, 2f, StreamRingsAtMost);
+            float low = Noise.Bubbles(ref m, s, Noise.BubbleBank, StreamGrains * 0.25f * run, 280f, 800f, 0f, 2f, 5f);
+            return babble * 0.55f + grains * 0.1f + low * 0.1f;
         }, 0.3128f);
     }
 
