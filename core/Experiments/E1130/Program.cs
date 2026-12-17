@@ -24,6 +24,8 @@ public static partial class Program
         if (what == "held" || what == "all") HeldPart();
         if (what == "free" || what == "all") FreePart();
         if (what == "sail" || what == "all") SailPart();
+        if (what == "ablate") AblatePart();
+        if (what == "towed") TowedPart();
         if (outFile != null) File.WriteAllText(outFile, report.ToString());
     }
 
