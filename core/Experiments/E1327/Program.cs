@@ -365,8 +365,8 @@ public static class Program
             crews.Add(new Crew { name = "no crew" });
             crews.Add(new Crew { name = "one on her middle", across = new[] { 0f } });
             crews.Add(new Crew { name = "two on her middle", across = new[] { 0f, 0f } });
-            crews.Add(new Crew { name = "two on the weather side", across = new[] { -half, -half } });
-            crews.Add(new Crew { name = "two on the lee side", across = new[] { half, half } });
+            crews.Add(new Crew { name = "two on the lee side", across = new[] { -half, -half } });
+            crews.Add(new Crew { name = "two on the weather side", across = new[] { half, half } });
             crews.Add(new Crew { name = "3 m beam, two on her middle", beam = 3f, across = new[] { 0f, 0f } });
             crews.Add(new Crew { name = "3.5 m beam, two on her middle", beam = 3.5f, across = new[] { 0f, 0f } });
             crews = crews.GroupBy(c => c.name).Select(g => g.First()).ToList();
