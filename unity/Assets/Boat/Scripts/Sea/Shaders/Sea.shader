@@ -67,7 +67,6 @@ Shader "Boat/Sea"
             TEXTURE2D(_SeaDetail);
             SAMPLER(sampler_SeaDetail);
             float4 _SeaWind;
-            float _SeaGlitterAlong;
             float4 _SeaDriftA, _SeaDriftB, _SeaDriftC;
             TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
             TEXTURE2D(_SeaSmall1);
@@ -503,30 +502,9 @@ Shader "Boat/Sea"
                 color += points;
                 float3 h = normalize(light.direction + v);
                 float nh = saturate(dot(n, h)), nl = saturate(dot(n, light.direction)), lh = saturate(dot(light.direction, h));
-                float facets, seenBoth;
-                [branch] if (_SeaGlitterAlong > 0.5)
-                {
-                    float speed = max(wind, 0.0);
-                    float alongShare = 0.00316 * speed / (0.003 + 0.00512 * speed);
-                    float3 windWay = float3(_SeaWind.x, 0.0, _SeaWind.y);
-                    float3 along = normalize(windWay - n * dot(windWay, n) + float3(1e-5, 0.0, 0.0));
-                    float3 across = cross(n, along);
-                    float alongSq = max(2.0 * mss * alongShare, 1e-6), acrossSq = max(2.0 * mss * (1.0 - alongShare), 1e-6);
-                    float hx = dot(h, along), hy = dot(h, across);
-                    float spreadOut = hx * hx / alongSq + hy * hy / acrossSq + nh * nh;
-                    facets = 1.0 / (PI * sqrt(alongSq * acrossSq) * spreadOut * spreadOut);
-                    float2 lFlat = float2(dot(light.direction, along), dot(light.direction, across));
-                    float2 vFlat = float2(dot(v, along), dot(v, across));
-                    float alphaL = sqrt(dot(lFlat * lFlat, float2(alongSq, acrossSq)) / max(dot(lFlat, lFlat), 1e-6));
-                    float alphaV = sqrt(dot(vFlat * vFlat, float2(alongSq, acrossSq)) / max(dot(vFlat, vFlat), 1e-6));
-                    seenBoth = 0.5 / max(nl * (nv * (1.0 - alphaV) + alphaV) + nv * (nl * (1.0 - alphaL) + alphaL), 1e-3);
-                }
-                else
-                {
-                    float d = nh * nh * (mss - 1.0) + 1.0;
-                    facets = mss / (PI * d * d);
-                    seenBoth = 0.5 / max(nl * (nv * (1.0 - alpha) + alpha) + nv * (nl * (1.0 - alpha) + alpha), 1e-3);
-                }
+                float d = nh * nh * (mss - 1.0) + 1.0;
+                float facets = mss / (PI * d * d);
+                float seenBoth = 0.5 / max(nl * (nv * (1.0 - alpha) + alpha) + nv * (nl * (1.0 - alpha) + alpha), 1e-3);
                 float direct = saturate(sunOver * 2.0 - 0.5);
                 float wideness = saturate((alpha - 0.12) / 0.2);
                 float lowSun = 1.0 - saturate(light.direction.y / 0.1);
@@ -625,7 +603,6 @@ Shader "Boat/Sea"
                 float pooled = WhirlpoolFoam(p.xz, nearer, pull.xy * 1.6 + tug.xy * 0.35, (pull.z - 0.5) * 0.9 + (tug.z - 0.5) * 0.4, throat);
                 color *= 1.0 - 0.55 * throat;
                 foam = max(foam, pooled);
-                foam = max(foam, StillFoamAt(screen, along, nearWater, lace, holes, gain));
                 color = lerp(color, _Foam.rgb * (SampleSH(half3(0, 1, 0)) * 1.7 * sqrt(shade) + sun * 0.5 + flash), foam);
 
                 float iceCold = _IceWall.y > 0.0 ? smoothstep(_IceWall.x - _IceWall.y, _IceWall.x - _IceWall.z, p.z) : 0.0;
