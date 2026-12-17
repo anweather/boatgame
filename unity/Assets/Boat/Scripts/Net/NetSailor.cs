@@ -256,6 +256,7 @@ public class NetSailor : NetworkBehaviour, IMate
         if (body != null) Destroy(body.gameObject);
         if (robot != null) Destroy(robot.gameObject);
         if (mouth != null) Destroy(mouth.gameObject);
+        if (chartShown != null) Destroy(chartShown.gameObject);
     }
 
     void Update()

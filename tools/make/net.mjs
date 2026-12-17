@@ -6,7 +6,7 @@ import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machi
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|chartleave|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -58,6 +58,7 @@ const flags = {
   sleep: { joiner: ['-net-test-sleep'], hoster: ['-net-test-sleep'], aboard: true },
   games: { joiner: ['-net-test-games'], hoster: ['-net-test-games'], aboard: true },
   chart: { joiner: ['-net-test-chart'], hoster: ['-net-test-chart'], aboard: true },
+  chartleave: { joiner: ['-net-test-chart', '-net-test-chart-leave'], hoster: ['-net-test-chart', '-net-test-chart-leave'], aboard: true, apart: true },
   fire: { joiner: ['-net-test-fire'], hoster: ['-net-test-fire'], aboard: true },
   villagefire: { joiner: ['-net-test-village-fire'], hoster: ['-net-test-village-fire'], aboard: false },
   city: { joiner: ['-city'], hoster: ['-city'], aboard: false },
@@ -279,6 +280,16 @@ try {
       const h = judge(rows(logs.host, 'host'), 'the host'), j = judge(rows(logs.client, 'joiner'), 'the joiner');
       say(`a quay post by its number and its place: ${h.said}; ${j.said}`);
       if (!city || !h.good || !j.good) code = 1;
+    }
+    if (mode === 'chartleave') {
+      const left = reports.linesOf(logs.host).map((l) => /NET CHART LEFT ([\d.]+) s after the joiner left, the host's scene shows (\d+) chart sheet/.exec(l)).find(Boolean);
+      if (!left) { say('chartleave: FAIL, the host never saw the joiner leave with the chart up'); code = 1; }
+      else {
+        const sawIt = reports.linesOf(logs.host).some((l) => /NET CHART clock=\d+ host .* other=True/.test(l));
+        const ok = left[2] === '0' && sawIt;
+        say(`chartleave: the host ${sawIt ? 'saw' : 'NEVER saw'} the joiner hold the chart up; ${left[1]} s after the joiner left with it up, the host's scene shows ${left[2]} sheet(s) held by another player${ok ? '' : ' (FAIL, the limit 0)'}`);
+        if (!ok) code = 1;
+      }
     }
     if (mode === 'crewsave' || mode === 'crewload') {
       const rows = (log, who) => reports.linesOf(log).filter((l) => l.includes(`NET CREW ${who} at`)).map((l) => ({ is: (l.match(/: is (.*?), on /) ?? [])[1], on: (l.match(/, on (.*?) at \(/) ?? [])[1], x: Number((l.match(/at \((-?[\d.]+), (-?[\d.]+)\) on its deck/) ?? [])[1]), z: Number((l.match(/at \((-?[\d.]+), (-?[\d.]+)\) on its deck/) ?? [])[2]), owners: (l.match(/owners: (.*)$/) ?? [])[1] ?? '' }));

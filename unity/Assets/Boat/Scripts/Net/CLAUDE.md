@@ -142,6 +142,9 @@ stops only this clone's build, by its path, never another clone's.
 - `chart` (80, H11): each player is set before the village's lectern and takes the chart up by hand
   (`Net/Runs/NetChartTest`); each machine logs each second its chart's text (a hash), its islands, whether it holds it and
   whether it sees the other hold it (`reports.chart`).
+- `chartleave` (80, B441): `chart`, and the joiner leaves the session 3 s after taking the chart up, with it still up; 2 s
+  after, the host counts the sheets in its scene held by another player ("Chart held by ..."), which must be none (a
+  player's shown chart goes with them, `NetSailor.OnNetworkDespawn`). The agreement is not judged (the session ends).
 - `city` (90, C40): both copies started with `-city` meet in the city's own scene (`../City/CLAUDE.md`).
 - `citywalk` (260, C40): both copies started with `-city -city-walk-street` walk the same 300 m of the city's route from
   the quay to a street and say where each stands and sees the other (`CITY STREET`); the tool says whether both reached
