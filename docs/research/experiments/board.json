@@ -1521,9 +1521,9 @@
   "question": "does filling the 300 Hz to 3 kHz band with bubbles and gurgles make the sea, surf, stream and waterfall sound like water?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
+  "status": "needs-unity",
+  "verdict": "measures like real water; the user's ear to judge",
+  "result": "The share of sound in water's middle band: sea in a gale 5% to 50% (real 29 to 67%), surf 14% to 41% (real 29 to 38%), stream 9% to 85% (real 66 to 82%). Behind -sound-2, off.",
   "path": "",
   "tags": [
    "sea-and-wind-sound",
@@ -1536,9 +1536,9 @@
   "question": "do longer loops, or loops layered at unrelated lengths, stop the wind, rain and sea from audibly repeating?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
+  "status": "needs-unity",
+  "verdict": "no repeat within 30 s; the user's ear to judge",
+  "result": "Clips of 31 to 40 s for 4 to 9: a sound matched itself 0.94 to 0.99 when it came round, now at most 0.35. Costs about 21 MB for 4 and 0.3 s of making.",
   "path": "",
   "tags": [
    "sea-and-wind-sound"
@@ -1550,9 +1550,9 @@
   "question": "does a wind that swells and drops with the game's own gusts sound like real wind?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
+  "status": "needs-unity",
+  "verdict": "swings like a real gale; the user's ear to judge",
+  "result": "A gale's loudness swings 10.8 dB for 4.7 (real 8.6 to 11.6), swells 2.9 s apart (real 2.2 to 4.6); a gust is heard 1.5 s before it reaches the sail. The quick puffs are a stand-in: the game's gust sum is too slow to hold them.",
   "path": "",
   "tags": [
    "sea-and-wind-sound"
