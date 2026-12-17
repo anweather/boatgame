@@ -482,6 +482,7 @@ public static class Storms
                 var site = new Site { at = ground, ground = ground, from = ground, to = ground };
                 float longest = Over(1f, t.over, t.seas);
                 long b0 = BlockOf(clock - longest - CirrusStays - TogetherSpread * t.period, t), b1 = BlockOf(clock + earliest + CirrusRamp + TogetherSpread * t.period, t);
+                if (StormLine.Only) b1 = b0 - 1;
                 for (long g = b0 * Beat; g < (b1 + 1) * Beat; g++)
                 {
                     if (g % Beat == 0) Spacings(seed, c, j, FloorDiv(g, Beat), t, spacings);
@@ -518,7 +519,7 @@ public static class Storms
                     site.overheadAt = overheadAt;
                     site.flash = Flash(size, storm * Heart(u, over), towers);
                 }
-                AfternoonStorms.Raise(seed, i, c, j, clock, pace, hourShift, t.together ? 0f : t.kept * (1f - t.seas), n.stormDial, ref site);
+                if (!StormLine.Only) AfternoonStorms.Raise(seed, i, c, j, clock, pace, hourShift, t.together ? 0f : t.kept * (1f - t.seas), n.stormDial, ref site);
                 into.sites[b * ni + a] = site;
             }
     }
@@ -646,6 +647,7 @@ public static class Storms
                 var t = TimesOf(seed, c, j, n, seasAt, homeAt, lane);
                 var ground = c == i ? t.ground : Where(seed, i, j);
                 long b0 = BlockOf(clock - after - TogetherSpread * t.period, t), b1 = BlockOf(clock + before + TogetherSpread * t.period, t);
+                if (StormLine.Only) b1 = b0 - 1;
                 for (long g = b0 * Beat; g < (b1 + 1) * Beat; g++)
                 {
                     if (g % Beat == 0) Spacings(seed, c, j, FloorDiv(g, Beat), t, spacings);
@@ -714,6 +716,7 @@ public static class Storms
 
     public static void Add(Vector2 xz, WeatherCells.Systems s, ref WeatherCells.Local l, ref float sized, ref float sizes)
     {
+        if (s.line != null) StormLine.Add(xz, s, ref l, ref sized, ref sizes);
         if (!Cell(xz, s, out long ci, out long cj)) return;
         Spreads(xz, s, ci, cj, ref l);
         long b0 = System.Math.Max(cj - Around, 0), b1 = System.Math.Min(cj + Around, s.siteNj - 1), a0 = System.Math.Max(ci - Around, 0), a1 = System.Math.Min(ci + Around, s.siteNi - 1);
@@ -726,7 +729,7 @@ public static class Storms
             }
     }
 
-    static void AddDisc(Vector2 xz, in Disc disc, ref WeatherCells.Local l, ref float sized, ref float sizes)
+    internal static void AddDisc(Vector2 xz, in Disc disc, ref WeatherCells.Local l, ref float sized, ref float sizes)
     {
         if (disc.cirrus <= 0f && disc.towers <= 0f && disc.high <= 0f && disc.mid <= 0f) return;
         float d = (disc.at - xz).magnitude, r = Radius(disc.size);
@@ -757,7 +760,7 @@ public static class Storms
             }
     }
 
-    static void SpreadOf(Vector2 xz, in Disc disc, ref WeatherCells.Local l)
+    internal static void SpreadOf(Vector2 xz, in Disc disc, ref WeatherCells.Local l)
     {
         if (disc.storm <= 0f || disc.size < 0.72f) return;
         float d = (disc.at - xz).magnitude;
@@ -772,8 +775,8 @@ public static class Storms
 
     public static float StormAt(Vector2 xz, WeatherCells.Systems s)
     {
-        if (!Cell(xz, s, out long ci, out long cj)) return 0f;
-        float storm = 0f;
+        float storm = s.line != null ? StormLine.StormAt(xz, s) : 0f;
+        if (!Cell(xz, s, out long ci, out long cj)) return storm;
         long b0 = System.Math.Max(cj - Around, 0), b1 = System.Math.Min(cj + Around, s.siteNj - 1), a0 = System.Math.Max(ci - Around, 0), a1 = System.Math.Min(ci + Around, s.siteNi - 1);
         for (long b = b0; b <= b1; b++)
             for (long a = a0; a <= a1; a++)
