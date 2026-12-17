@@ -1,14 +1,11 @@
 using UnityEngine;
 
-// The sky from a small table (experiment #1106, the default since X47; -sky-march marches it as before, for comparison): once a frame the air's colour is marched into a 192 by 108 table from the eye's height (Shaders/SkyTable.shader), and the sky, the clouds' pass and the far line read it in place of marching the air for every pixel (SkyCommon.hlsl, AirSkyOrTable).
+// The sky from a small table (experiment #1106, taken in X47, the one way since R44): once a frame the air's colour is marched into a 192 by 108 table from the eye's height (Shaders/SkyTable.shader), and the sky, the clouds' pass and the far line read it in place of marching the air for every pixel (SkyCommon.hlsl, AirSkyFromTable).
 public sealed class SkyTable
 {
-    public const string MarchFlag = "-sky-march";
     public const int Wide = 192, High = 108;
 
-    public static bool On = !CommandLine.Has(MarchFlag);
-
-    static readonly int TableId = Shader.PropertyToID("_SkyTable"), OnId = Shader.PropertyToID("_SkyTableOn"), EyeId = Shader.PropertyToID("_SkyTableEye"), SizeId = Shader.PropertyToID("_SkyTableSize");
+    static readonly int TableId = Shader.PropertyToID("_SkyTable"), EyeId = Shader.PropertyToID("_SkyTableEye"), SizeId = Shader.PropertyToID("_SkyTableSize");
 
     readonly Material fill;
     readonly RenderTexture table;
@@ -26,8 +23,5 @@ public sealed class SkyTable
         Shader.SetGlobalVector(SizeId, new Vector4(Wide, High));
         Graphics.Blit(null, table, fill);
         Shader.SetGlobalTexture(TableId, table);
-        Shader.SetGlobalFloat(OnId, 1f);
     }
-
-    public static void Off() => Shader.SetGlobalFloat(OnId, 0f);
 }
