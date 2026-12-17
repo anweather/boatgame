@@ -28,7 +28,7 @@ night-north       23    sea:300,1.7      0          25   70  -                  
 sky-overhead      11    sea:300,1.7      out        60   70  -                                 -       -
 grey-day          11    sea:300,1.7      in         0    60  humidity=0.8,overcast=0.8,mid=0.6 -       -
 fog-bank          11    sea:300,1.7      in         0    60  fog=0.6                           -       -
-storm-edge        14    sea:300,1.7      0          4    60  humidity=0.3,storm=12@0:0.8,loose=1.6 -       -
+storm-edge        14    sea:300,1.7      0          4    60  humidity=0.3,storm=6.4@35:0.8,loose=1.6 -       -
 home-from-sea     10    sea:1500,2       in         2    50  -                                 -       -
 village-from-sea  10    sea:120,1.7      in         2    60  -                                 -       -
 forest-far        10    forest:2500,3    island     3    50  -                                 -       -
