@@ -190,6 +190,7 @@ public class SaveGameTests
         if (version >= 27) n.Add("freakWaves", new object[] { new Node().Add("boat", "Ship").Add("at", FreakMet) });
         if (version >= 28) n.Add("shipBattened", true);
         if (version >= 29) n.Add("shipHoled", ShipHoled);
+        if (version >= 30) n.Add("canoeTiedTo", CanoeTiedTo).Add("canoeTieLength", CanoeTieLength).Add("canoeWater", CanoeWater).Add("canoeAnchorOut", CanoeAnchorOut).Add("canoeAnchorStone", V3(CanoeAnchorStone)).Add("canoeAnchorOnBed", true);
         return Text(n);
     }
 
@@ -323,6 +324,15 @@ public class SaveGameTests
         if (version >= 27) e.freakWaves = new List<FreakWaves.Met> { new FreakWaves.Met { boat = "Ship", at = FreakMet } };
         if (version >= 28) e.shipBattened = true;
         if (version >= 29) e.shipHoled = ShipHoled;
+        if (version >= 30)
+        {
+            e.canoeTiedTo = CanoeTiedTo;
+            e.canoeTieLength = CanoeTieLength;
+            e.canoeWater = CanoeWater;
+            e.canoeAnchorOut = CanoeAnchorOut;
+            e.canoeAnchorStone = CanoeAnchorStone;
+            e.canoeAnchorOnBed = true;
+        }
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -405,6 +415,28 @@ public class SaveGameTests
     }
 
     const float ShipHoled = 3f;
+    const int CanoeTiedTo = 1000004;
+    const float CanoeTieLength = 4.5f, CanoeWater = 0.12f, CanoeAnchorOut = 6.5f;
+    static readonly Vector3 CanoeAnchorStone = new(210.5f, -3.25f, 118f);
+
+    [Test]
+    public void TheCanoesLineAnchorAndWaterAreKeptAndAnOlderSaveHasHerUntiedDryAndWithNoAnchorOut()
+    {
+        var older = SaveGame.Parse(OldSave(29), Json, out _);
+        Assert.IsFalse(older.CanoeKeptWhole);
+        Assert.AreEqual(-1, older.canoeTiedTo);
+        Assert.AreEqual(0f, older.canoeAnchorOut);
+        Assert.AreEqual(0f, older.canoeWater);
+        var today = SaveGame.Parse(OldSave(SaveGame.Version), Json, out _);
+        Assert.IsTrue(today.CanoeKeptWhole);
+        var again = SaveGame.Parse(Json.Write(today), Json, out _);
+        Assert.AreEqual(CanoeTiedTo, again.canoeTiedTo);
+        Assert.AreEqual(CanoeTieLength, again.canoeTieLength);
+        Assert.AreEqual(CanoeWater, again.canoeWater);
+        Assert.AreEqual(CanoeAnchorOut, again.canoeAnchorOut);
+        Assert.AreEqual(CanoeAnchorStone, again.canoeAnchorStone);
+        Assert.IsTrue(again.canoeAnchorOnBed);
+    }
 
     [Test]
     public void TheShipsReefHoleIsKeptAndAnOlderSaveHasHerWhole()

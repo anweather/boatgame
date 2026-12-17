@@ -115,7 +115,7 @@ public static class ArmSight
         switch (kind)
         {
             case ArmKind.AsBuilt:
-                hand = D3.From(FreeHands.Hand(FreePose.Ahead, side, shoulder.ToFloat, body, (float)reach).Value);
+                hand = shoulder + D3.From(body * new Vector3(side == 0 ? -0.12f : 0.12f, 0.05f, 1f).normalized * (float)reach);
                 break;
             case ArmKind.YawAimed:
                 var flat = new D3(toTarget.x, 0, toTarget.z).Unit;

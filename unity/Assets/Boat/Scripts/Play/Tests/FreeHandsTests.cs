@@ -50,15 +50,25 @@ public class FreeHandsTests
     public void EachHandGoesTheWayOfItsPoseAtArmsLength()
     {
         var shoulder = new Vector3(1f, 1.4f, 2f);
-        var ahead = FreeHands.Hand(FreePose.Ahead, 1, shoulder, Quaternion.identity).Value - shoulder;
-        var above = FreeHands.Hand(FreePose.Above, 1, shoulder, Quaternion.identity).Value - shoulder;
-        var aside = FreeHands.Hand(FreePose.Aside, 0, shoulder, Quaternion.identity).Value - shoulder;
+        var ahead = FreeHands.Hand(FreePose.Ahead, 1, shoulder, Quaternion.identity, Quaternion.identity).Value - shoulder;
+        var above = FreeHands.Hand(FreePose.Above, 1, shoulder, Quaternion.identity, Quaternion.identity).Value - shoulder;
+        var aside = FreeHands.Hand(FreePose.Aside, 0, shoulder, Quaternion.identity, Quaternion.identity).Value - shoulder;
         Assert.Greater(ahead.z, 0.55f);
         Assert.Greater(above.y, 0.55f);
         Assert.Less(aside.x, -0.55f);
         Assert.AreEqual(FreeHands.Reach, ahead.magnitude, 1e-4f);
-        Assert.IsFalse(FreeHands.Hand(FreePose.None, 0, shoulder, Quaternion.identity).HasValue);
-        var turned = FreeHands.Hand(FreePose.Ahead, 1, shoulder, Quaternion.Euler(0f, 90f, 0f)).Value - shoulder;
+        Assert.IsFalse(FreeHands.Hand(FreePose.None, 0, shoulder, Quaternion.identity, Quaternion.identity).HasValue);
+        var turned = FreeHands.Hand(FreePose.Ahead, 1, shoulder, Quaternion.identity, Quaternion.Euler(0f, 90f, 0f)).Value - shoulder;
         Assert.Greater(turned.x, 0.55f);
+    }
+
+    [Test]
+    public void AHandHeldAheadLiesAlongTheLookNotTheBody()
+    {
+        var shoulder = new Vector3(1f, 1.4f, 2f);
+        var down = FreeHands.Hand(FreePose.Ahead, 0, shoulder, Quaternion.Euler(0f, 40f, 0f), Quaternion.Euler(30f, 10f, 0f)).Value - shoulder;
+        var look = Quaternion.Euler(30f, 10f, 0f) * Vector3.forward;
+        Assert.Less(Vector3.Angle(down, look), 0.01f);
+        Assert.AreEqual(FreeHands.Reach, down.magnitude, 1e-4f);
     }
 }

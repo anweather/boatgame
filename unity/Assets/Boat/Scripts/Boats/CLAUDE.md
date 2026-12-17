@@ -541,6 +541,10 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   3.3 m of water). `node tools/measure/land/landing.mjs ship --times 10 --aboard`: the water under her keel along her when laid,
   after each of ten loads (each within 0.5 m of where she was saved) and a minute later (0.5 m at least), then the
   swim out and the climb aboard. `OwnRaftTests.TheShipIsMooredWhereEverySwingOfHerRopeIsDeepEnoughUnderHerKeel`.
+  Any boat made fast to her pier's post is saved by its name too (B432): the raft's and each own raft's `tiedTo` is
+  `OwnRafts.PostNumber` (-2 for her post), read back by `PostNumbered`; a boat tied to her post is tied again after
+  `LoadShip`, when her pier stands. `node tools/measure/land/landing.mjs shippost`: an own raft and the raft tied to
+  her post, saved, loaded in a fresh game, still tied to it a minute later.
 - **The ship drawn and walked (B261):** `ShipLook` (on the ship, laid by `OwnRaftsPart`) draws her from her parts
   list: `ShipMesh` (plain, in the core) makes every part's triangles (a box, an eight-sided spar or rope, a six-sided
   turned post swelling at its middle, a sixteen-sided ring, a flag as a thin box), gathered a building-kit look at a

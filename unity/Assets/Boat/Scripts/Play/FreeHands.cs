@@ -43,13 +43,13 @@ public static class FreeHands
 
     public static ArmPoses FromBits(int bits) => From((bits & LeftAheadBit) != 0, (bits & LeftAboveBit) != 0, (bits & AheadBit) != 0, (bits & AboveBit) != 0);
 
-    public static Vector3? Hand(FreePose pose, int i, Vector3 shoulder, Quaternion body, float reach = Reach)
+    public static Vector3? Hand(FreePose pose, int i, Vector3 shoulder, Quaternion body, Quaternion look, float reach = Reach)
     {
         float side = i == 0 ? -1f : 1f;
         Vector3 way;
         switch (pose)
         {
-            case FreePose.Ahead: way = new Vector3(side * 0.12f, 0.05f, 1f); break;
+            case FreePose.Ahead: return shoulder + look * Vector3.forward * reach;
             case FreePose.Above: way = new Vector3(side * 0.15f, 1f, 0.08f); break;
             case FreePose.Aside: way = new Vector3(side, 0.05f, 0.05f); break;
             default: return null;
