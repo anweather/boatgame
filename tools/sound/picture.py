@@ -194,7 +194,7 @@ def sheet(out, ours, reals, title, lines, seconds=12.0, before=None):
     t.auto_set_font_size(False)
     t.set_fontsize(7)
     t.scale(1, 1.2)
-    table.text(0.0, 0.42, '\n'.join(lines), fontsize=10, va='top', transform=table.transAxes, wrap=True)
+    fig.text(0.01, 1.0 - 0.45 / fig.get_figheight(), '\n'.join(lines), fontsize=10, va='top', ha='left', wrap=True)
     fig.suptitle(title, fontsize=12, x=0.01, ha='left')
     fig.savefig(out)
     plt.close(fig)
