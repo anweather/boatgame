@@ -1,4 +1,4 @@
-// The dangers a hurried passage looks ahead for (B496, C70: "only real dangers"): land and shoals by the islands' heights, and the sea's own the islands' plan does not hold, the drifting ice (every solid piece IceDrift lays, with IceMargin round it), the ice wall's face and a whirlpool's pull (Whirlpool.Reach); Look gathers the ice and the whirlpools round the boat as the seed and the world's clock lay them, At names the danger at a place, and Ahead walks the boat's heading as far as the land's look ahead (Hurry.Ahead, scaled by her speed), the first danger met its reason.
+// The dangers a hurried passage looks ahead for (B496, C70: "only real dangers"): land and shoals by the islands' heights, and the sea's own the islands' plan does not hold, the drifting ice (every solid piece IceDrift lays, with IceMargin round it), the ice wall's face and a whirlpool's pull (Whirlpool.Reach), and the sea's dangers that come and go (SeaDangers, R46: a cast iceberg with IceMargin round it, a rogue wave within its reach); Look gathers the ice, the whirlpools and those round the boat as the seed, the world's clock and the sea's list lay them, At names the danger at a place, and Ahead walks the boat's heading as far as the land's look ahead (Hurry.Ahead, scaled by her speed), the first danger met its reason.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -9,6 +9,7 @@ public sealed class HurryDangers
 
     public readonly List<IceDrift.Piece> Ice = new();
     public readonly List<Whirlpool> Pools = new();
+    public readonly List<SeaDangers.Danger> Passing = new();
     readonly List<IceDrift.Piece> found = new();
     int seed;
 
@@ -35,6 +36,7 @@ public sealed class HurryDangers
                     if (IceDrift.Solid(p) && IceDrift.Shown(p.clear) >= 0.5f && NearTheLine(p, at, reach)) Ice.Add(p);
             }
         Whirlpools.Near(seed, at, reach, Pools);
+        SeaDangers.Near(at, reach, world, Passing);
     }
 
     bool NearTheLine(in IceDrift.Piece p, Vector2 at, float reach)
@@ -53,6 +55,11 @@ public sealed class HurryDangers
             if (World.Distance(place, new Vector2(p.x, p.z)) <= p.size * 0.5f + IceMargin) return Hurry.Why.Ice;
         foreach (var w in Pools)
             if (World.Distance(place, w.centre) <= Whirlpool.Reach) return Hurry.Why.Whirlpool;
+        foreach (var d in Passing)
+        {
+            bool ice = d.kind == SeaDangers.Kind.Ice;
+            if (World.Distance(place, d.at) <= d.reach + (ice ? IceMargin : 0f)) return ice ? Hurry.Why.Ice : Hurry.Why.Rogue;
+        }
         return Hurry.Why.None;
     }
 

@@ -117,6 +117,10 @@ public sealed class WaveGroup
 
     public bool Over(long tick) => tick >= EndTick;
 
+    public double EndSeconds => EndTick / (double)TicksPerSecond;
+
+    public double DangerReach => StartRadius + Length;
+
     public const double MissMargin = 1.0;
 
     public bool Misses(double minX, double minZ, double maxX, double maxZ, double fromTick, double toTick)
