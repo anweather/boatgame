@@ -389,7 +389,7 @@ public class Lightning : MonoBehaviour
         {
             var site = systems.sites[i];
             if (site.flash > 0f && (site.at - new Vector2(eye.x, eye.z)).sqrMagnitude < 60000f * 60000f)
-                storms.Add(new StormAt { middle = site.at, radius = Storms.CloudRadius, storm = site.size, rate = site.flash, key = site.key });
+                storms.Add(new StormAt { middle = site.at, radius = Storms.Radius(site.size) * Storms.TopsWide, storm = site.size, rate = site.flash, key = site.key });
         }
     }
 

@@ -522,9 +522,9 @@ its clouds show. The sums are plain C#, `StormSwell`
   swell dial (B119; 0 is none), and nothing within `Under` x NearAt of it (under
   the storm its own sea rules).
 - **Its way:** each band's crests are rings about where the storm was `Lag`
-  (30 min) before now, its **centre** (`BandAt.from`): as the storm comes the
-  way at the view turns toward it (4 to 22 degrees off the storm's bearing when
-  it is first felt in the table below). The phase is a pure function of the
+  (15 min, W30: 30 before, which left a storm's swell 26 degrees off the disc a crew reads its bearing from) before
+  now, its **centre** (`BandAt.from`): as the storm comes the way at the view turns toward it (2 to 15 degrees off
+  the storm's bearing when it is first felt). The phase is a pure function of the
   view and the clock: `Wave(i, band)`'s `phase0 = hash(storm id, band) + k
   (toward . centre)`, so the drawn crest at the view runs on without a step
   (under 0.02 rad from one 0.1 s frame to the next, 300 m off the view too),

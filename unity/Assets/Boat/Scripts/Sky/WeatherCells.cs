@@ -70,7 +70,7 @@ public static class WeatherCells
     {
         public float humidity, storm, overcast, tops;
         public float high, mid, rainSheet, stratus;
-        public float spreadDeck, spreadRain;
+        public float spreadDeck, spreadRain, spreadAnvil;
 
         public readonly Local Seen
         {
@@ -80,6 +80,7 @@ public static class WeatherCells
                 l.overcast = Mathf.Max(overcast, spreadDeck * Storms.DeckOvercast);
                 l.humidity = Mathf.Max(humidity, spreadDeck * Storms.DeckHumidity);
                 l.rainSheet = Mathf.Max(rainSheet, spreadRain * Storms.DeckRain);
+                l.high = Mathf.Max(high, spreadAnvil * Storms.AnvilVeil);
                 return l;
             }
         }
