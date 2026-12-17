@@ -1,0 +1,16 @@
+The wake's square: 1024 texels, 128 m (0.125 m a texel); each wave damped as Wake.shader's step (h'' + 0.9 h' : its height e^-0.45t); the hull's push a 1.5 by 0.4 m (sigma) Gaussian; the boat runs 90 m along +x, then stops
+The arms' angle: the median, over 8 to 40 m behind the hull, of the angle to where the wave's envelope is largest across the track.
+
+The arms' angle: the median, over 8 to 40 m behind the hull, of the angle to the V's outer edge (the last place across the track the waves stand over 25% of their largest there). Three ways: now (one speed, 1 m/s, the game's damping), dispersive (sqrt(g k), the game's damping) and dispersive, lightly damped (its height e^-0.05t, as water's own).
+1.5 m/s (the Mach cone asin(1/v) 41.8; Kelvin 19.5; the hull's Froude number by its length 0.25; the wake's waves 1.4 m long across the track):
+  now               the arms at  45.7 degrees (33 rows)
+  dispersive        the arms at   NaN degrees (0 rows)
+  dispersive-light  the arms at   NaN degrees (0 rows)
+4.0 m/s (the Mach cone asin(1/v) 14.5; Kelvin 19.5; the hull's Froude number by its length 0.68; the wake's waves 10.2 m long across the track):
+  now               the arms at  18.2 degrees (33 rows)
+  dispersive        the arms at  27.2 degrees (24 rows)
+  dispersive-light  the arms at  24.9 degrees (33 rows)
+7.0 m/s (the Mach cone asin(1/v) 8.2; Kelvin 19.5; the hull's Froude number by its length 1.19; the wake's waves 31.4 m long across the track):
+  now               the arms at  11.3 degrees (33 rows)
+  dispersive        the arms at  21.3 degrees (33 rows)
+  dispersive-light  the arms at  23.9 degrees (33 rows)
