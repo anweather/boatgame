@@ -16,7 +16,7 @@
   boat (X16) and burns the village's huts, shared and saved (X18, X30); the ice wall in the north, drifting ice, its
   calving and a meteor's bite (W03, W05 to W07, W27); the world's warmth and the sun by place, night sweeping round the
   world (W09, W21, D57), breezes, fog, afternoon storms and the great winds by heat away from home (W23, W25, W26).
-- **The look, since 2026-12-15:** our own hue-keeping tone curve the default (`-tonemap none|neutral|aces|ours`), the
+- **The look, since 2026-12-15:** our own hue-keeping tone curve the only one (R39 took out `-tonemap`'s others), the
   glow the only post-processing (B420); the baked fire the game's fire in its cream, orange and red (X37, X38, X41), the
   night round a fire darker with shadow-casting fire lights (X42; `-no-fire-shadows`), the field fire as a front (X43,
   X44), the torch by day (X45); the ground and grass taking the screen's shade (X46; `-no-ground-shade`); the sky drawn

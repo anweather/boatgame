@@ -4,7 +4,7 @@ using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.RenderGraphModule.Util;
 using UnityEngine.Rendering.Universal;
 
-// The tone curve of our own drawn (#1113): with our own curve (the default, or -tonemap ours), a screen pass on URP's Render Graph before the post-processing, on the picture still past white, through ToneCurve.shader (the glow then starts at ToneCurve.GlowFrom, GlowShown.Curve); with any other curve it is not added. Added to the URP renderer by the scene builder (CloudsPart).
+// The tone curve of our own drawn (#1113): a screen pass on URP's Render Graph before the post-processing, on the picture still past white, through ToneCurve.shader (the glow then starts at ToneCurve.GlowFrom, GlowShown). Added to the URP renderer by the scene builder (CloudsPart).
 public class ToneCurveFeature : ScriptableRendererFeature
 {
     static readonly int KneeId = Shader.PropertyToID("_ToneKnee"), SpreadId = Shader.PropertyToID("_ToneWhiteSpread");
@@ -23,7 +23,7 @@ public class ToneCurveFeature : ScriptableRendererFeature
 
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {
-        if (material == null || ToneCurve.Now != ToneCurve.Kind.Ours || renderingData.cameraData.cameraType != CameraType.Game) return;
+        if (material == null || renderingData.cameraData.cameraType != CameraType.Game) return;
         material.SetFloat(KneeId, ToneCurve.Knee);
         material.SetFloat(SpreadId, ToneCurve.WhiteSpread);
         pass.material = material;
