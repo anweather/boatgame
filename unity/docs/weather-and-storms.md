@@ -198,8 +198,11 @@ The breezes, the calms and the fog read the world's warmth (`World/Warmth`), out
   (`Amounts.deep`, `SeeFar`). Three times from about 4 to 45 km from the wall, 1.0 to 1.5 elsewhere.
   A deeper site's fog comes as many times less often (`Fog.Period(pace, site)`), and a later bank that would come on
   within `ClearBetween` (4 min) of a deeper one's end over a place it covers is left out there, so deep fogs never run
-  back to back (B510): fog holds 15 to 25% of the time 10 to 40 km out (35% before), home's 14% as before
-  (`core/Tests.Sky/FogShareTests.cs`).
+  back to back (B510). Its one fog in that long period is looked for a home period at a time, at dawn first and then
+  after rain (home: after rain, then dawn, as before), and only with neither in the whole period at a moment the seed
+  fixes, so the fogs thinned are the ones with no reason a crew can read. Fog holds 15 to 25% of the time 10 to 40 km
+  out (35% before), home's 14% as before (`core/Tests.Sky/FogShareTests.cs`); 40 km out half its fogs come at dawn or
+  after rain at the place (`FogTests`, 0.28 before).
 - **Calms:** `Calm.Keeps(site)`: a calm site calms only on half its periods by the wall, all by home (`NorthKeeps` 0.5,
   `Seeded.Calm(...,13)`); `Calm.Slack`: in the belts' slack and the hot south a calm lasts up to `LongerBy` (half)
   longer; where `Calm.Hot` is half or more it comes at the local noon (`NoonHour` 13) of the sky's hour if one fits its

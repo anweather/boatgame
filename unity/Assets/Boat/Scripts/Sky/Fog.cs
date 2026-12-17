@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Fog (B60, GLOSSARY): cloud lying on the sea, about once every fogDays at a place, for fogLeast to fogMost minutes, so thick at its thickest that you see fogSee metres. The banks stand over the sites of a triangular lattice fixed in the world (fogKm apart, each nudged by the seed), each bank a disc Reach times the spacing across its middle that drifts with the light wind there; each site has one fog in each of its periods, at the first of these that has light wind (the site's own under WindFrom, no storm, no rain while it lies): soon after rain has stopped there, in the hour round dawn of the seed's weather (at the default pace the sky's dawn), else at a moment the seed fixes; none in the quiet start, so none on the first trip. In a bank the fog forms round nuclei a few hundred metres apart and spreads from each as a grey wall over the water, so it reaches every place of the bank within about a minute, and lifts there after its length. Its signs, in order, at each place: from fogSignMinutes before it comes the wind falls light (the weather's own and the breezes to FogWind of themselves, through WeatherCells.Wind's stillness), from two thirds of that a haze grows (the horizon softens, far islands fade: you see HazeSee), then the grey wall over the water within WallSeen. How far you can see (SeeFar) goes from Clear through the haze to fogSee, for the look (B66) to draw. A site deeper than home's (Deep, W23: its fog lasts that many times longer) has its fog that many times less often (Period by the site), and where a bank deeper than home's is in it, a later bank that would come on before the earlier has gone from a place and ClearBetween after (the earlier's track covering the place, Covers) is left out there, so a deep fog never runs into the next (B510); a home-depth site's fogs are as before. A pure function of the seed, the clock, the place and the settings (D2), the same in the .NET build (core/).
+// Fog (B60, GLOSSARY): cloud lying on the sea, about once every fogDays at a place, for fogLeast to fogMost minutes, so thick at its thickest that you see fogSee metres. The banks stand over the sites of a triangular lattice fixed in the world (fogKm apart, each nudged by the seed), each bank a disc Reach times the spacing across its middle that drifts with the light wind there; each site has one fog in each of its periods, at the first of these that has light wind (the site's own under WindFrom, no storm, no rain while it lies): soon after rain has stopped there, in the hour round dawn of the seed's weather (at the default pace the sky's dawn), else at a moment the seed fixes; none in the quiet start, so none on the first trip. In a bank the fog forms round nuclei a few hundred metres apart and spreads from each as a grey wall over the water, so it reaches every place of the bank within about a minute, and lifts there after its length. Its signs, in order, at each place: from fogSignMinutes before it comes the wind falls light (the weather's own and the breezes to FogWind of themselves, through WeatherCells.Wind's stillness), from two thirds of that a haze grows (the horizon softens, far islands fade: you see HazeSee), then the grey wall over the water within WallSeen. How far you can see (SeeFar) goes from Clear through the haze to fogSee, for the look (B66) to draw. A site deeper than home's (Deep, W23: its fog lasts that many times longer) has its fog that many times less often (Period by the site), looked for a home period at a time, at dawn first and then after rain, and at a moment the seed fixes only with neither in the whole period, so the fogs thinned are those with no reason a crew can read; and where a bank deeper than home's is in it, a later bank that would come on before the earlier has gone from a place and ClearBetween after (the earlier's track covering the place, Covers) is left out there, so a deep fog never runs into the next (B510); a home-depth site's fogs are as before. A pure function of the seed, the clock, the place and the settings (D2), the same in the .NET build (core/).
 public static class Fog
 {
     public static readonly WeatherSetting FogDays = new("fogDays", 1f, 0f, 100f, "days between fogs over a place (0 takes them away)", "fog every {0:0.##} d", 0.5f);
@@ -415,9 +415,10 @@ public static class Fog
             wet[k] = rain > RainAt || storm > StormFrom;
         }
         int Index(double t) => (int)System.Math.Floor((t - from) / Look);
+        double sliceLo = lo, sliceHi = hi;
         bool Fits(double start)
         {
-            if (start < lo || start >= hi || start - lead < quiet) return false;
+            if (start < sliceLo || start >= sliceHi || start - lead < quiet) return false;
             int a = Index(start - lead), b = Index(start + need) + 1, m = Index(start);
             if (a < 0 || b >= n) return false;
             for (int k = a; k <= b; k++)
@@ -425,24 +426,42 @@ public static class Fog
             return true;
         }
         Planned Made(double start, int why) => new() { start = start, lasts = lasts, drift = winds[Index(start)] * FogWind, why = why };
-        for (int k = 1; k < n; k++)
+        double slice = Period(pace), east = Warmth.DaysEast(site.x);
+        bool dawnFirst = Deep(site) > 1f;
+        for (sliceLo = lo; sliceLo < hi; sliceLo += slice)
         {
-            if (!wet[k - 1] || wet[k]) continue;
-            double start = from + k * Look + Seeded.Fog(seed, i, j, g, k, 13) * AfterRain * hour;
-            if (Fits(start)) return Made(start, AfterRainStops);
+            sliceHi = System.Math.Min(sliceLo + slice, hi);
+            var found = dawnFirst ? AtDawnIn() : AfterRainIn();
+            if (double.IsNaN(found.start)) found = dawnFirst ? AfterRainIn() : AtDawnIn();
+            if (!double.IsNaN(found.start)) return found;
         }
-        double east = Warmth.DaysEast(site.x);
-        double dawn = (System.Math.Ceiling((lo / pace.DaySeconds + pace.startHour / 24.0 + east - DawnHour / 24.0 - DawnFrom / 24.0)) + DawnHour / 24.0 - pace.startHour / 24.0 - east) * pace.DaySeconds;
-        for (; dawn + DawnFrom * hour < hi; dawn += pace.DaySeconds)
+        Planned AfterRainIn()
         {
-            double start = dawn + (DawnFrom + DawnSpan * Seeded.Fog(seed, i, j, g, (long)System.Math.Round(dawn), 14)) * hour;
-            for (int m = 0; m <= 4; m++)
-                foreach (int side in new[] { 1, -1 })
-                {
-                    double at = start + side * m * Look * 0.5;
-                    if ((m > 0 || side > 0) && at >= dawn + DawnFrom * hour && at <= dawn + (DawnFrom + DawnSpan) * hour && Fits(at)) return Made(at, AtDawn);
-                }
+            for (int k = 1; k < n; k++)
+            {
+                if (!wet[k - 1] || wet[k]) continue;
+                double start = from + k * Look + Seeded.Fog(seed, i, j, g, k, 13) * AfterRain * hour;
+                if (Fits(start)) return Made(start, AfterRainStops);
+            }
+            return none;
         }
+        Planned AtDawnIn()
+        {
+            double dawn = (System.Math.Ceiling((sliceLo / pace.DaySeconds + pace.startHour / 24.0 + east - DawnHour / 24.0 - DawnFrom / 24.0)) + DawnHour / 24.0 - pace.startHour / 24.0 - east) * pace.DaySeconds;
+            for (; dawn + DawnFrom * hour < sliceHi; dawn += pace.DaySeconds)
+            {
+                double start = dawn + (DawnFrom + DawnSpan * Seeded.Fog(seed, i, j, g, (long)System.Math.Round(dawn), 14)) * hour;
+                for (int m = 0; m <= 4; m++)
+                    foreach (int side in new[] { 1, -1 })
+                    {
+                        double at = start + side * m * Look * 0.5;
+                        if ((m > 0 || side > 0) && at >= dawn + DawnFrom * hour && at <= dawn + (DawnFrom + DawnSpan) * hour && Fits(at)) return Made(at, AtDawn);
+                    }
+            }
+            return none;
+        }
+        sliceLo = lo;
+        sliceHi = hi;
         double want = lo + Seeded.Fog(seed, i, j, g, 0, 12) * (hi - lo);
         int steps = (int)System.Math.Ceiling((hi - lo) / Look) + 1;
         for (int m = 0; m <= steps; m++)
