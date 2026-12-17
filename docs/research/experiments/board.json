@@ -900,5 +900,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1286,
+  "theme": "boats",
+  "question": "would a jury rig (a broken mast's stump or an oar stepped, the sail cut down to a third and no closer than about 70 degrees to the wind) give a crew with no spare spar a slow way home, where now the sail is gone until a spare is stepped and then whole at once?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1287,
+  "theme": "boats",
+  "question": "would a broken mast that goes over the side and hangs by its lines (dragging her head round, knocking the hull) give the crew a first job, haul it aboard as the stump or let it go, where now it leans to lee and weighs nothing?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
