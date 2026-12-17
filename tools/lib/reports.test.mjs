@@ -591,3 +591,40 @@ test("the strain run fails when the joiner's mast never strains (B493)", () => {
   assert.equal(reports.failing(reports.strain({ host, client: heard })[0]), false);
   assert.equal(reports.failing(reports.strain({ host, client: deaf })[0]), true);
 });
+
+test('the version run passes only when the host turned the older friend away and the two never played together (#1367)', () => {
+  const alone = (me) => `t=40.0 clock=30.00 world=30.00 hour=10.000 | Log raft at (0.00,0.20,0.00) water=0.10 heading=0 rudder=0 roll=0.0 blade=0.0 | player 0${me ? ' (me)' : ''} at (0.00,0.90,0.00) on Log raft`;
+  const together = `t=40.0 clock=30.00 world=30.00 hour=10.000 | Log raft at (0.00,0.20,0.00) water=0.10 heading=0 rudder=0 roll=0.0 blade=0.0 | player 0 at (0.00,0.90,0.00) on Log raft | player 1 (me) at (0.50,0.90,0.00) on Log raft`;
+  const hosting = 'NET STATUS Hosting on this network. A friend types 10.0.0.2 in the box on their Play together page. Only you so far.';
+  const refused = 'NET STATUS A friend on Boat 0.0.0-older could not join: you have 0.4.2-alpha. Whoever has the older one should start Boat again to update.';
+  const told = 'NET STATUS Your friend plays Boat 0.4.2-alpha; you have 0.0.0-older. Start Boat again to update, or ask your friend to.';
+  const verdict = (logs, texts) => reports.version(logs, texts).at(-1);
+  const turnedAway = verdict({ host: `${hosting}\n${refused}`, client: told }, { host: alone(true), client: '' });
+  assert.equal(reports.failing(turnedAway), false, turnedAway);
+  assert.match(turnedAway, /refused/);
+  const joined = verdict({ host: hosting, client: '' }, { host: together, client: together });
+  assert.equal(reports.failing(joined), true, joined);
+  assert.equal(reports.failing(verdict({ host: `${hosting}\n${refused}`, client: told }, { host: together, client: alone(true) })), true);
+  assert.equal(reports.failing(verdict({ host: `${hosting}\n${refused}`, client: 'NET STATUS No game found at 127.0.0.1.' }, { host: alone(true), client: '' })), true);
+  assert.equal(reports.failing(verdict({ host: '', client: '' }, { host: '', client: '' })), true);
+});
+
+test('an exception of ours in either log fails the run, one of what is not ours does not (#1370)', () => {
+  const ours = ['NET STATUS Joined 127.0.0.1.', 'NullReferenceException: Object reference not set to an instance of an object', '  at Sailor.Update ()', ''].join('\n');
+  const theirs = ['InvalidOperationException: x', '  at RobotKit.Awake ()', ''].join('\n');
+  const lines = reports.events({ host: '', client: ours }, '/x');
+  assert.equal(lines.some(reports.failing), true, lines.join('\n'));
+  assert.match(lines.find(reports.failing), /\/x\/client\.log.*NullReferenceException/);
+  assert.equal(reports.events({ host: theirs, client: '' }, '/x').some(reports.failing), false);
+  assert.deepEqual(reports.events({ host: 'fine', client: 'fine' }, '/x'), []);
+});
+
+test('a mode with no verdict of its own says so in plain words, and a judged one says nothing (#1368)', () => {
+  for (const mode of ['knock', 'pull', 'city', 'citysail', 'land', 'spar', 'lash', 'standins', 'rest', 'breeze', 'tie', 'games']) {
+    const line = reports.notJudged(mode, mode === 'land');
+    assert.match(line, /not judged/, mode);
+    assert.equal(reports.failing(line), false, mode);
+  }
+  assert.match(reports.notJudged('land', true), /nothing/);
+  for (const mode of [undefined, 'version', 'meteor', 'dock']) assert.equal(reports.notJudged(mode, false), null, mode);
+});
