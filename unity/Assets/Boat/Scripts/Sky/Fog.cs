@@ -353,10 +353,15 @@ public static class Fog
     [System.ThreadStatic] static Vector2[] winds;
     [System.ThreadStatic] static WeatherCells.Systems air;
 
+    [System.ThreadStatic] static int foundHere;
+
+    public static int PlansFoundOnThisThread => foundHere;
+
     public static Planned Plan(int seed, long i, long j, long g, Vector2 site, PaceSettings pace)
     {
         var key = new Key(seed, i, j, g, pace);
         if (known.TryGetValue(key, out var found)) return found;
+        foundHere++;
         if (System.Threading.Interlocked.Increment(ref plansMade) > 8192) { known.Clear(); plansMade = 0; }
         found = Find(seed, i, j, g, site, pace);
         known[key] = found;
@@ -443,6 +448,53 @@ public static class Fog
     public static float Contrast(float y) => Warmth.DailyMean(y - FogUpwind) - Warmth.Sea(y);
 
     public static float Deep(Vector2 site) => Mathf.Lerp(1f, Mathf.Clamp(Contrast(site.y) / Contrast(World.HomeCentre.y), 1f, FogDeepest), S(HomeWatersFrom, HomeWatersTo, Mathf.Abs(site.y - World.HomeCentre.y)));
+
+    public static bool Known(int seed, Vector2 xz, double weather, PaceSettings pace, float within) => Sites(seed, xz, weather, pace, within, false);
+
+    public static void PlanAround(int seed, Vector2 xz, double weather, PaceSettings pace, float within) => Sites(seed, xz, weather, pace, within, true);
+
+    static bool Sites(int seed, Vector2 xz, double weather, PaceSettings pace, float within, bool plan)
+    {
+        if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return true;
+        xz = World.Wrap(xz);
+        double clock = Storms.Clock(weather, pace), period = Period(pace);
+        float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Reach * spacing;
+        float fj = xz.y / row;
+        long cj = (long)System.Math.Round(fj), ci = (long)System.Math.Round(xz.x / spacing - fj * 0.5f);
+        for (int k = 0; k < 9; k++)
+        {
+            long j = cj - 1 + k / 3, i = Column(ci - 1 + k % 3, j, spacing);
+            var site = Where(seed, ci - 1 + k % 3, j, spacing);
+            if ((site - xz).sqrMagnitude > (reach + within + 6000f) * (reach + within + 6000f)) continue;
+            double phase = (((i - j) % 3 + 3) % 3) / 3.0;
+            long g0 = (long)System.Math.Floor(clock / period - phase);
+            for (long g = g0 - 2; g <= g0 + 1; g++)
+            {
+                if (plan) Plan(seed, i, j, g, Where(seed, i, j, spacing), pace);
+                else if (!known.ContainsKey(new Key(seed, i, j, g, pace))) return false;
+            }
+        }
+        return true;
+    }
+
+    public sealed class Ahead
+    {
+        System.Threading.Tasks.Task planning;
+
+        public bool Busy => planning != null && !planning.IsCompleted;
+
+        public bool Ready(int seed, Vector2 xz, double weather, PaceSettings pace, float within)
+        {
+            if (Known(seed, xz, weather, pace, within)) return true;
+            if (Busy) return false;
+            planning = System.Threading.Tasks.Task.Run(() =>
+            {
+                PlanAround(seed, xz, weather, pace, within);
+                At(seed, xz, weather, pace);
+            });
+            return false;
+        }
+    }
 
     static Vector2 Where(int seed, long i, long j, float spacing)
     {
