@@ -7,7 +7,7 @@ public class TrailedLines : MonoBehaviour
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    public const float Trails = 14f, Reach = 1.2f, CoilUp = 0.12f, CoilAside = 0.35f, CoilIn = 0.35f, FloatSize = 0.25f, BobHz = 2.4f, BobDeep = 0.16f, LooksEvery = 5f, LineWide = 0.012f;
+    public const float Trails = 14f, Reach = 1.2f, CoilUp = 0.12f, CoilAside = 0.35f, CoilIn = 0.35f, FloatSize = 0.25f, BobHz = 2.4f, BobDeep = 0.16f, LooksEvery = 5f, LineWide = 0.012f, ToldAgainEvery = 5f;
 
     public sealed class Line
     {
@@ -32,6 +32,7 @@ public class TrailedLines : MonoBehaviour
         _ = Here;
     }
     readonly Dictionary<string, Line> lines = new();
+    double toldAgainAt = double.NegativeInfinity;
     bool wasClosed, pointed;
 
     public static int Bites { get; private set; }
@@ -133,6 +134,12 @@ public class TrailedLines : MonoBehaviour
             if (me != null && me.boat == line.boat) Hand(line, me);
         }
         if (me != null) wasClosed = me.HandClosed;
+        if (keeper && (GameClock.Now - toldAgainAt >= ToldAgainEvery || GameClock.Now < toldAgainAt))
+        {
+            toldAgainAt = GameClock.Now;
+            foreach (var line in lines.Values)
+                if (line.boat != null) Told(line);
+        }
         ChancesInPlay.Share(now, keeper, Shared.Together && Shared.Joined, c => Shared.Send.Chance(c.waiting.kind, c.waiting.place, c.waiting.began, c.quietUntil));
     }
 

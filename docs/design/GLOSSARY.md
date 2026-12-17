@@ -2173,7 +2173,19 @@ and the sailing word follows once in brackets.
   `stormDays`), at a moment fixed by the seed. Every place belongs to its
   nearest site and has that site's storms overhead; its neighbours' storms
   are seen near. Each storm comes with its signs in order: cirrus thickening,
-  the high veil, the grey veil, its towers building, then the storm.
+  the high veil, the grey veil, its towers building, then the storm. Since
+  W30 a site only starts its storms: each storm is a **storm disc** that
+  begins somewhere in the site's cell and drifts away downwind.
+
+**Storm disc**
+: A storm's rain as a disc that drifts downwind over the sea (W30, experiment
+  #1143, `Storms.Radius`): a sharp-edged circle of rain under a cloud base as
+  wide, bigger the stronger the storm (a shower about 3.5 km across, a
+  middling storm about 5.5, a great one up to 12), drifting at 6, 5 or 4 m/s.
+  A place on its track is under it for as long as the disc takes to cross (10
+  to 50 minutes); a place beside its track sees it pass. A crew that reads
+  its drift can steer round it. The same on every machine from the seed and
+  the clock.
 
 **Storm size**
 : How big a storm is, from 0 to 1, fixed by the seed for each storm (B50):

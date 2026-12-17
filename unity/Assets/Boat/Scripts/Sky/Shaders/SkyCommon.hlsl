@@ -915,6 +915,7 @@ static const float MurkSkyLight = 0.3;
 static const float StormShadeDepth = 0.75;
 static const float RainShaft = 2.5;
 static const float RainShaftGrey = 0.35;
+static const float RainRagged = 700.0, RainRaggedWide = 3000.0;
 static const float RainHazeFrom = 12000.0;
 static const float RainHazeTo = 50000.0;
 static const float HazeHighFrom = 2500.0;
@@ -1042,11 +1043,10 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
     {
         float3 p = camera + d * t;
             float2 where = p.xz + _CloudWind.xz;
-            float2 stray = (float2(Noise2(where / 24000.0, 0.21), Noise2(where / 24000.0, 0.71)) - 0.5) * 7000.0
-                + (float2(Noise2(where / 6000.0, 0.37), Noise2(where / 6000.0, 0.91)) - 0.5) * 3000.0;
+            float2 stray = (float2(Noise2(where / RainRaggedWide, 0.37), Noise2(where / RainRaggedWide, 0.91)) - 0.5) * RainRagged;
             float4 rainAbove = Region(p.xz + stray);
             float sheetAbove = Region2(p.xz + stray).b;
-            float shaft = saturate(rainAbove.g * 2.5);
+            float shaft = saturate(max(rainAbove.g, rainAbove.b) * 2.5);
             float rain = max(saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft), saturate(sheetAbove * 2.2 - 1.0) * 0.5);
         if (rain > 0.0)
         {

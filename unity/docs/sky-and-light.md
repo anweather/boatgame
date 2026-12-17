@@ -425,22 +425,26 @@ gaussian haze takes only about 4% at 100 m in a great storm, so the greying near
 answers). `tools/views/sky/storm-light-views.txt` (`views/sky.mjs`): a gale and a great storm from the stormy seas and the
 hilltop, and two fair views; `StormGradeTests` (core).
 
-## A great storm spreads wide (B135)
+## A great storm shows where it ends (W30, in place of B135's wide deck)
 
-A great storm's own deck reached only 3 to 6 km from its heart (its site's ground is about 8 km across), so from 6 km
-out it was a small dark cloud in open sky. Now `Storms.Spreads` (in `Storms.Add`) lays a great storm's look out over
-tens of kilometres from where it is now (`site.at`), by how great it is (`Greatness`, none under size 0.72, all from
-0.82) and how far through its time it is (`site.storm`), into fields of its own: `spreadDeck`, whole to `DeckFull`
-(5 km) and shading out to `DeckEnds` (30 km), and `spreadRain`, from 4 km out to `RainEnds` (20 km).
-`WeatherCells.Local.Seen` folds them in as overcast (`DeckOvercast` 0.85), cloud (`DeckHumidity` 0.9) and the raining
-sheet (`DeckRain` 0.85), and only what is drawn reads `Seen`: the sky's weather map (`Sky.Region`), the gloom, the
-sun's light and the air (`Sky`, `WeatherHereNow`), and the rain here (`now.rain`, so the rain that wets the boats and
-puts out torches does follow it). The weather's own fields stay as they were: the wind (the breeze reads the cloud),
-the seas and their roughness, the warning signs and the weather's tables (`core/Tests/editor-numbers.txt`) are
-unchanged; the veils, a storm's signs, do not spread. A held storm in a view or test is held in a block `HeldSites`
-(11) across, so it reaches 25 km and more. From 6 km out toward one by day the sky is overcast and raining, from 12 km
-the deck's grey edge stands overhead in rain, from 25 km a long low grey deck lies across the horizon.
-`StormSpreadTests`; `tools/views/far/b135-wide-storm-views.txt`. Not built: the anvil and the outflow cirrus wider still.
+B135 spread a great storm's dark deck 30 km and its rain 20 km round its heart, so once storms became discs (W30) a
+great one was a deck from edge to edge with nothing to steer for, and 5 km off you were already in it. Now
+`Storms.Spreads` (in `Storms.Add`) keeps a great storm's look to its disc (`Storms.Radius`, 4.6 to 5.7 km for a great
+one), by how great it is (`Greatness`, none under size 0.72, all from 0.82) and how far through its time it is
+(`site.storm`): `spreadDeck` whole to the disc's edge and gone `DeckBeyond` (1.2 km) past it, its overhang;
+`spreadRain` ending at the disc's sharp edge (`RainEdge`, 250 m either side); and `spreadAnvil`, its anvil, a thin high
+veil lit as the high veil is, centred `AnvilDownwind` (10 km) down the storm's drift and reaching `AnvilBeyond` (14 km)
+past a disc's width from there: about 24 km downwind, only about 4 km upwind, as a real anvil streams downwind (a held
+storm, which does not drift, has it all round). `WeatherCells.Local.Seen`
+folds them in as overcast (`DeckOvercast` 0.85), cloud (`DeckHumidity` 0.9), the raining sheet (`DeckRain` 0.85) and
+the high veil (`AnvilVeil` 0.8), and only what is drawn reads `Seen`: the sky's weather map (`Sky.Region`), the gloom,
+the sun's light and the air (`Sky`, `WeatherHereNow`), and the rain here (`now.rain`). The weather's own fields stay as
+they were (the wind, the seas, the signs, the weather's tables). The rain seen in the air (`RainWithin`,
+`SkyCommon.hlsl`) reads the map within `RainRagged` (700 m) of where it falls, no longer 5 km astray, and falls as a
+shaft wherever the disc is dark, not only under the towers' middle, so the curtain spans the disc's base and ends where
+it ends. From 25 and 15 km a great storm is a tower with a flat dark base and a rain curtain under it, open sky either
+side; 8 km off (3 km from its rain) its base overhangs and the curtain's ends stand on the horizon. `StormSpreadTests`;
+`tools/views/sky/w30-storm-edge-views.txt`.
 
 ## A storm's deck that varies (B137)
 
