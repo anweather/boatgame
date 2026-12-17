@@ -1,17 +1,8 @@
 using NUnit.Framework;
 
-// The tone curve (#1113): ours unless asked, below the knee a colour is untouched, past it the brightest channel is held under white and keeps rising, what is past white eases toward white, and the glow's start is where the curve puts GlowLook.Threshold.
+// The tone curve (#1113): below the knee a colour is untouched, past it the brightest channel is held under white and keeps rising, what is past white eases toward white, and the glow's start is where the curve puts GlowLook.Threshold.
 public class ToneCurveTests
 {
-    [Test]
-    public void OursUnlessAnotherIsAsked()
-    {
-        Assert.AreEqual(ToneCurve.Kind.Ours, ToneCurve.Read(new string[0]));
-        Assert.AreEqual(ToneCurve.Kind.None, ToneCurve.Read(new[] { ToneCurve.Flag, "none" }));
-        Assert.AreEqual(ToneCurve.Kind.Aces, ToneCurve.Read(new[] { ToneCurve.Flag, "ACES" }));
-        Assert.AreEqual(ToneCurve.Kind.Ours, ToneCurve.Read(new[] { ToneCurve.Flag, "filmic" }));
-    }
-
     [Test]
     public void BelowTheKneeNothingMovesAndAboveItStaysUnderWhite()
     {

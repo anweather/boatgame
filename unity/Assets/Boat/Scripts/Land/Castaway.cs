@@ -135,7 +135,7 @@ public class Castaway : MonoBehaviour
         Instance = this;
         things = GetComponent<LooseThings>();
         if (things == null) things = gameObject.AddComponent<LooseThings>();
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         Wanted = !Application.isEditor && System.Array.IndexOf(args, "-aboard") < 0 && System.Array.IndexOf(args, "-bench") < 0;
         int spares = System.Array.IndexOf(args, "-gust-spares-lowered");
         GustSparesLowered = spares < 0 || spares + 1 >= args.Length || args[spares + 1] != "0";

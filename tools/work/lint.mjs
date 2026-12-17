@@ -13,6 +13,8 @@ import { reachFindings } from './rules/modules.mjs';
 import { sealedFindings, cutFindings, pieceFindings } from './rules/assemblies.mjs';
 import { folderFindings } from './rules/modulefolders.mjs';
 import { handedFindings } from './rules/handed.mjs';
+import { switchFindings, ListFile as switchesListFile } from './rules/switches.mjs';
+import { readMap } from './rules/modules.mjs';
 import { cityIdFindings, byTypeFindings, knownText as cityIdsKnownText, CatalogFile, KnownFile as cityIdsKnownFile, Fails as cityIdsFail } from './rules/cityids.mjs';
 import { referenceRule, knownText as referencesKnownText, KnownFile as referencesKnownFile } from './rules/references.mjs';
 import { materialRule, knownText as materialsKnownText, KnownFile as materialsKnownFile } from './rules/materials.mjs';
@@ -48,6 +50,10 @@ Rules:
                the component, and it leaves every other field empty (B209); set it in Awake or OnEnable
   handed       Sea.Instance and Sky.Instance named only in their roots, Scripts/Sea/SeaInScene.cs and Scripts/Sky/SkyInScene.cs,
                which hand them to what uses them (tools/work/rules/handed.mjs, R27); an error on any line, old or new
+  switch       the command line read only in Scripts/World/CommandLine.cs, whose table names every switch the game's code
+               reads (a string "-name" outside the tests) with its owner, its default and its experiment's issue; a switch
+               read and not listed, a listed one nothing reads, or a row with no owner or default fails
+               (tools/work/rules/switches.mjs, R43); an error on any line, old or new
   city id      a great city's id (a city kind's, or its kit's, hinterland's, people's or voice's, read from the catalog
                Scripts/CityKinds/CityKinds.cs) compared, switched on, used as a key or a lone argument, or named by a const,
                only in the catalog and the city's own kit (tools/work/rules/cityids.mjs, C102): an error since C103; and a
@@ -302,6 +308,9 @@ function main() {
   const handed = handedFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
   errors.push(...handed.errors);
   console.log(`the sea and the sky handed (tools/work/rules/handed.mjs, R27): Sea.Instance and Sky.Instance ${handed.inRoots} times in their roots, ${handed.errors.length} outside`);
+  const switches = switchFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')), new Set(readMap(readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8')).uses.keys()));
+  errors.push(...switches.errors);
+  console.log(`the command-line switches (tools/work/rules/switches.mjs, R43): ${switches.listed} listed in ${switchesListFile}, ${switches.read} read, ${switches.readers} file(s) reading the command line; ${switches.errors.length} error(s)`);
   const retired = retiredFindings(namingRetired().map((p) => [p, staged ? git('show', ':' + p) : readFileSync(join(root, p), 'utf8')]));
   errors.push(...retired.errors);
   console.log(`the retired development lines (tools/work/rules/branchnames.mjs, T137): named ${retired.inHistory} times in the history, ${retired.errors.length} outside it`);

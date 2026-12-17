@@ -14,7 +14,7 @@ public class NetFireTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-fire") < 0) return;
+        if (!CommandLine.Has("-net-test-fire")) return;
         var go = new GameObject("Net fire test");
         DontDestroyOnLoad(go);
         go.AddComponent<NetFireTest>();
@@ -93,7 +93,7 @@ public class NetFireTest : MonoBehaviour
 
     static string Film()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, "-net-film");
         return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
     }

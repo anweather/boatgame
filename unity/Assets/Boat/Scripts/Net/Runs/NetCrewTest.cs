@@ -11,7 +11,7 @@ public class NetCrewTest : MonoBehaviour
         NetSession.RunWhenAsked("-net-test-crew", go => go.AddComponent<NetCrewTest>());
     }
 
-    static readonly bool Loads = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-crew-load") >= 0;
+    static readonly bool Loads = CommandLine.Has("-net-test-crew-load");
 
     public const float Lays = 14f, Asks = 20f, SavesAfter = 3f, LoadsAt = 22f;
 

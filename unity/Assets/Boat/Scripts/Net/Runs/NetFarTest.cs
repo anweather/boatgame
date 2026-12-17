@@ -18,7 +18,7 @@ public class NetFarTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         if (System.Array.IndexOf(args, "-net-test-far") < 0) return;
         var go = new GameObject("Net far test");
         DontDestroyOnLoad(go);

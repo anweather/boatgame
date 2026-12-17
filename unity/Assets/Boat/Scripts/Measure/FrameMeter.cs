@@ -51,7 +51,7 @@ public class FrameMeter : MonoBehaviour
     void Start()
     {
         useGUILayout = false;
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "-bench") benchFile = args[i + 1];
         for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "-net-film") netFilm = args[i + 1];
         Sky.noProbe = System.Array.IndexOf(args, "-no-probe") >= 0;
@@ -483,7 +483,7 @@ public class FrameMeter : MonoBehaviour
         sb.AppendLine("view,fps,frame_ms,main_ms,render_ms,gpu_ms,p99_ms,worst_ms,frames,over_16.6_pct,hitches (when:ms over 16.6)");
         yield return GameClock.WaitReal(3f);
         string only = null;
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "-bench-views") only = "," + args[i + 1] + ",";
         ownWeather = System.Array.IndexOf(args, "-bench-own-weather") >= 0;
         var costs = new System.Text.StringBuilder();
@@ -763,7 +763,7 @@ public class FrameMeter : MonoBehaviour
 
     static string Text(string name)
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         for (int i = 0; i + 1 < args.Length; i++)
             if (args[i] == name) return args[i + 1];
         return null;
@@ -771,7 +771,7 @@ public class FrameMeter : MonoBehaviour
 
     static float Arg(string name, float otherwise)
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         for (int i = 0; i + 1 < args.Length; i++)
             if (args[i] == name && float.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out float f)) return f;
         return otherwise;

@@ -21,7 +21,7 @@ public class NetShipWheelTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void AddWhenAsked()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-ship-wheel") >= 0) new GameObject("Net ship wheel test").AddComponent<NetShipWheelTest>();
+        if (CommandLine.Has("-net-test-ship-wheel")) new GameObject("Net ship wheel test").AddComponent<NetShipWheelTest>();
     }
 
     void Update()

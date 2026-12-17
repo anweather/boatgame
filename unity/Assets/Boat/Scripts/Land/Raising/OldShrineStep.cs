@@ -13,7 +13,7 @@ public sealed class OldShrineStep : RaisingStep
     public const int PictureWide = 160, PictureHigh = 213;
     public const float Dark = 0.62f;
 
-    public static bool Hidden = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-no-shrine") >= 0;
+    public static bool Hidden = CommandLine.Has("-no-shrine");
 
     static Material stone, carved, moss, root;
 

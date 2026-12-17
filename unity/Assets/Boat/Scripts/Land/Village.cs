@@ -143,7 +143,7 @@ public class Village : MonoBehaviour
             var round = Quaternion.Euler(0f, i * 360f / FireSticks + 25f * Hash(40 + i), 0f) * Vector3.forward;
             fuel.Add(BuildingKit.Beam(transform, middle + round * (0.5f + 0.08f * Hash(50 + i)) + Vector3.up * 0.04f, middle + round * 0.07f + Vector3.up * (0.95f + 0.2f * Hash(60 + i)), 0.075f, name: "Fire stick"));
         }
-        if (FireOption.Big) Burns(middle, fuel);
+        Burns(middle, fuel);
         for (int i = 0; i < VillageLayout.Logs; i++)
         {
             float a = VillageLayout.LogAngle(facing, i);
@@ -155,7 +155,7 @@ public class Village : MonoBehaviour
         LayPost("Game post", VillageLayout.PostAt(middle, facing, false), facing, false);
         LayPost("Race stake", VillageLayout.PostAt(middle, facing, true), facing, true);
         AddFire(middle + Vector3.up * 0.35f, 1f);
-        if (smoke != null) AddSmoke(middle + Vector3.up * (FireOption.Big ? SmokeFromTips : 0.8f));
+        if (smoke != null) AddSmoke(middle + Vector3.up * SmokeFromTips);
         glowMesh = new Mesh { name = "Glow", hideFlags = HideFlags.DontSave };
         glowMesh.SetVertices(new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f) });
         glowMesh.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) });
@@ -739,13 +739,9 @@ public class Village : MonoBehaviour
         light.color = new Color(1f, 0.4f, 0.12f);
         light.range = BonfireReach * Mathf.Sqrt(size);
         FireShadow.Cast(light);
-        if (FireOption.Big)
-        {
-            FireOption.Bonfire(ps, size);
-            ps.GetComponent<ParticleSystemRenderer>().sharedMaterial = FireOption.For(flameMaterial, "bonfire");
-            licks = FireOption.Licks(transform, at - Vector3.up * FireOption.BonfireLow, flameMaterial, "bonfire", size, (uint)(seed * 3571 + 7));
-        }
-        else Bonfire(ps, size);
+        FireOption.Bonfire(ps, size);
+        ps.GetComponent<ParticleSystemRenderer>().sharedMaterial = FireOption.For(flameMaterial, "bonfire");
+        licks = FireOption.Licks(transform, at - Vector3.up * FireOption.BonfireLow, flameMaterial, "bonfire", size, (uint)(seed * 3571 + 7));
         sparks = Sparks(at + Vector3.up * 0.4f, size);
         fires.Add((light, ps, size));
     }
@@ -778,34 +774,11 @@ public class Village : MonoBehaviour
 
     public const float FlameCover = 0.35f;
     public const int FlamesQueue = 3010;
-    public const float BonfireRootBelow = 0.3f, BonfireRate = 70f, BonfireReach = 8f, BonfireBright = 5.5f, BonfireLightUp = 0.7f, SparksRate = 60f, EmberLeast = 0.012f, EmberMost = 0.028f;
+    public const float BonfireReach = 8f, BonfireBright = 5.5f, BonfireLightUp = 0.7f, SparksRate = 60f, EmberLeast = 0.012f, EmberMost = 0.028f;
 
     public static float Flicker(float t, int i) => 1f + 0.025f * Mathf.Sin(t * 10.7f + i * 2.3f) + 0.015f * Mathf.Sin(t * 23.1f + i * 1.1f) + 0.012f * Mathf.Sin(t * 4.3f + i * 0.7f);
 
     ParticleSystem sparks, licks;
-
-    static void Bonfire(ParticleSystem ps, float size)
-    {
-        var main = ps.main;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.8f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f * size, 1.1f * size);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.9f * size, 1.7f * size);
-        ps.GetComponent<ParticleSystemRenderer>().pivot = new Vector3(0f, BonfireRootBelow, 0f);
-        main.maxParticles = 160;
-        main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.86f, 0.55f), new Color(1f, 0.6f, 0.24f));
-        main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
-        var emission = ps.emission;
-        emission.rateOverTime = BonfireRate;
-        var shape = ps.shape;
-        shape.angle = 6f;
-        shape.radius = 0.34f * size;
-        var noise = ps.noise;
-        noise.enabled = true;
-        noise.strength = 0.3f;
-        noise.frequency = 1.4f;
-        noise.scrollSpeed = 1.1f;
-        noise.quality = ParticleSystemNoiseQuality.Low;
-    }
 
     ParticleSystem Sparks(Vector3 at, float size)
     {
@@ -906,7 +879,6 @@ public class Village : MonoBehaviour
     void AddSmoke(Vector3 at)
     {
         smokes = Smoke("Smoke", at, SmokePuffs, 5);
-        if (!FireOption.Big) return;
         var fade = smokes.colorOverLifetime;
         var g = fade.color.gradient;
         g.SetKeys(new[] { new GradientColorKey(SmokeSooty, 0f), new GradientColorKey(new Color(0.5f, 0.48f, 0.46f), 0.12f), new GradientColorKey(SmokePale, 0.4f), new GradientColorKey(SmokePale, 1f) }, g.alphaKeys);

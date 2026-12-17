@@ -72,7 +72,7 @@ public class CitiesInWorld : MonoBehaviour
     public string SkylineSaid { get; private set; } = "";
     public int Skylines { get; private set; }
 
-    static readonly bool skylineOff = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), SkylineOffFlag) >= 0;
+    static readonly bool skylineOff = CommandLine.Has(SkylineOffFlag);
     int skylineKey = -1, skylineSeed;
     Vector2 skylineAt;
     string skylineOf;
@@ -168,7 +168,7 @@ public class CitiesInWorld : MonoBehaviour
 
     public static int IslandsOf(bool made, int seed) => (made ? 1 : 0) | (seed << 1);
 
-    static bool Wanted => MadeIslandsInPlay.On && !CityStart.In && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), OffFlag) < 0;
+    static bool Wanted => MadeIslandsInPlay.On && !CityStart.In && !CommandLine.Has(OffFlag);
 
     public void FollowTheHost(bool madeIslands, int seed)
     {
@@ -361,7 +361,7 @@ public class CitiesInWorld : MonoBehaviour
     {
         theme = null;
         seed = 0;
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, SailInFlag);
         var parts = i >= 0 && i + 1 < args.Length ? args[i + 1].Split(':') : null;
         if (parts == null || parts.Length != 2 || !int.TryParse(parts[1], out seed)) return false;
@@ -378,7 +378,7 @@ public class CitiesInWorld : MonoBehaviour
         if (Castaway.Instance != null && !Castaway.Instance.Begun) Castaway.Instance.Begin();
         while (GameClock.Time < until && (Castaway.Instance == null || !Castaway.Instance.CanSkip)) yield return null;
         if (Castaway.Instance == null || !Castaway.Instance.CanSkip) yield break;
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), ShipFlag) >= 0 && OwnRafts.Instance != null)
+        if (CommandLine.Has(ShipFlag) && OwnRafts.Instance != null)
         {
             Castaway.Instance.SkipToRaft();
             OwnRafts.Instance.ShipForMe();

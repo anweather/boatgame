@@ -62,7 +62,7 @@ public class CityScene : MonoBehaviour
 
     public const string AskedFlag = "-city-at", AskedVariable = "BOAT_CITY_AT", WeighFlag = "-city-weigh";
 
-    public static bool Weighs => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), WeighFlag) >= 0;
+    public static bool Weighs => CommandLine.Has(WeighFlag);
 
     public static void Asked(string[] args, string variable, ref string theme, ref int seed)
     {
@@ -86,7 +86,7 @@ public class CityScene : MonoBehaviour
         Instance = this;
         if (!InWorld)
         {
-            Asked(System.Environment.GetCommandLineArgs(), System.Environment.GetEnvironmentVariable(AskedVariable), ref theme, ref seed);
+            Asked(CommandLine.Given, System.Environment.GetEnvironmentVariable(AskedVariable), ref theme, ref seed);
             Isles = CityFaces.Islands;
             CityHouses.WarmLetters();
         }

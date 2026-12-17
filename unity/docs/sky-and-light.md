@@ -693,7 +693,7 @@ with the pink belt over it, rising as the sun sinks, from the air's tables alone
 within 1 of 255 there. `hz-1812-east` in the horizon set keeps it.
 
 **How the frame ends** (each in `../Assets/Boat/Scripts/Sky/CLAUDE.md`): the sky's air from its small table (`SkyTable`,
-X47; `-sky-march` marches it per pixel), our tone curve (`ToneCurve`, #1113; `-tonemap none|neutral|aces|ours`) holding
+X47; `-sky-march` marches it per pixel), our tone curve (`ToneCurve`, #1113; the others it was tried against came out in R39) holding
 the brightest channel under white before the glow, the glow the only post-processing (`GlowShown`, X36, B420;
 `-no-glow`), and the green flash behind `-green-flash` (`GreenFlash`, #1176, off by default).
 

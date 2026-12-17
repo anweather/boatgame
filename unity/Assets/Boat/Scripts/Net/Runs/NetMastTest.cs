@@ -17,7 +17,7 @@ public class NetMastTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-mast") < 0) return;
+        if (!CommandLine.Has("-net-test-mast")) return;
         var go = new GameObject("Net mast test");
         DontDestroyOnLoad(go);
         go.AddComponent<NetMastTest>();

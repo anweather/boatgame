@@ -162,7 +162,7 @@ Shader "Boat/Flame"
                     float ga = i.color.a * glow * glow;
                     return half4(i.color.rgb * 2.2 * ga, 0.0);
                 }
-                [branch] if (_FireMode > 0.5) return FireOption(i);
+                [branch] if (_FireMode > 0.5) return FireFlipbook(i);
                 float3 p = FlameLocal(i);
                 float t = _Time.y;
                 float y = i.uv.y;

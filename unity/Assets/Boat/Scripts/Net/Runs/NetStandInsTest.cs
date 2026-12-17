@@ -23,7 +23,7 @@ public class NetStandInsTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), Flag) < 0) return;
+        if (!CommandLine.Has(Flag)) return;
         var go = new GameObject("Net stand-ins test");
         DontDestroyOnLoad(go);
         go.AddComponent<NetStandInsTest>();
@@ -90,7 +90,7 @@ public class NetStandInsTest : MonoBehaviour
     {
         bool host = Net.IsServer;
         float metres = Looks[look];
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int f = System.Array.IndexOf(args, "-net-film");
         if (f >= 0 && f + 1 < args.Length)
         {

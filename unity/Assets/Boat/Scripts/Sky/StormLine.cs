@@ -5,9 +5,9 @@ public static class StormLine
 {
     public const string Flag = "-storm-line", OnlyFlag = "-storm-line-only";
 
-    public static bool Only = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), OnlyFlag) >= 0;
+    public static bool Only = CommandLine.Has(OnlyFlag);
 
-    public static bool On = Only || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), Flag) >= 0;
+    public static bool On = Only || CommandLine.Has(Flag);
 
     public const float LeastApart = 10000f, MostApart = 20000f, FirstAt = 4000f, LastBefore = 10000f, Ahead = 1500f, NewEnd = 0.6f, Missed = 0.2f;
     public const float LeastShare = 0.6f, MostShare = 1.1f, StormFrom = 0.2f, StormFull = 0.45f, TowersFrom = 0.1f, TowersFull = 0.3f;

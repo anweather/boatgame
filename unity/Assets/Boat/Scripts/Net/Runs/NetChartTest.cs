@@ -16,10 +16,10 @@ public class NetChartTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-chart") < 0) return;
+        if (!CommandLine.Has("-net-test-chart")) return;
         var go = new GameObject("Net chart test");
         DontDestroyOnLoad(go);
-        go.AddComponent<NetChartTest>().leaves = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-chart-leave") >= 0;
+        go.AddComponent<NetChartTest>().leaves = CommandLine.Has("-net-test-chart-leave");
     }
 
     void Update()
