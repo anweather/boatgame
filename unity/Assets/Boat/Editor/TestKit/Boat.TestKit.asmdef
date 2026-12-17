@@ -1,7 +1,7 @@
 {
     "name": "Boat.TestKit",
     "rootNamespace": "",
-    "references": ["Boat.World", "Boat.LandPlan", "Boat.IslandMaker", "Boat.Air", "Boat.Far", "Boat.Sky", "Boat.Sea", "Boat.Analyzers"],
+    "references": ["Boat.World", "Boat.LandPlan", "Boat.Far", "Boat.Sky", "Boat.Sea", "Boat.Analyzers"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
