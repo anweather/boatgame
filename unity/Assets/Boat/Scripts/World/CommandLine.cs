@@ -55,6 +55,7 @@ public static class CommandLine
         new("-fish-flick", "life", "off", "#1156"),
         new("-fog-in", "sky", "unset: the weather's own"),
         new("-gc-slice", "player", "1 ms (Collector.SliceMs)"),
+        new("-glow-held", "world", "off: a glow on the mast in each lit spell of the clock, each its own sign", "#1343"),
         new("-green-flash-bright", "sky", "0.12 (GreenFlash.BrightByDefault)", "#1176"),
         new("-green-flash-hold", "sky", "1 s (GreenFlash.HoldByDefault)", "#1176"),
         new("-gust-spares-lowered", "land", "1: on"),

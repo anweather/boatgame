@@ -28,10 +28,11 @@ public readonly struct ChanceRule
     public static readonly ChanceRule ChafedLine = new(ChanceKind.ChafedLine, 1f / 4f, 0.5f, 0.75f, 1f);
     public static readonly ChanceRule BigSea = new(ChanceKind.BigSea, 1f / 15f, 0.8f, 1f, 1.25f);
     public static readonly ChanceRule Bite = new(ChanceKind.Bite, 1f / 3f, 0f, 1f, 1.5f, 6f);
+    public static readonly ChanceRule LightningHeld = new(ChanceKind.Lightning, 1f / 6f * HeldGlow.Rate, 0f, 1f, 2f);
 
     public static ChanceRule Of(ChanceKind kind) => kind switch
     {
-        ChanceKind.Lightning => Lightning,
+        ChanceKind.Lightning => HeldGlow.On ? LightningHeld : Lightning,
         ChanceKind.ChafedLine => ChafedLine,
         ChanceKind.BigSea => BigSea,
         ChanceKind.Bite => Bite,
