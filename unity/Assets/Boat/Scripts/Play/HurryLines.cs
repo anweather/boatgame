@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// What a crew mate says with each thing a hurry tells and passes (C83, the user: "Wind's backing", "Dawn coming up"): a few short lines for each kind, in plain sailors' words, the one said picked by the world's seed, the kind and the minute of the world it is told in, so every machine seated aboard says the same line at the same moment.
+// What a crew mate would say with each thing a hurry tells and passes (C83, the user: "Wind's backing", "Dawn coming up"), kept for the log only since B501 (the user: no words on the screen while hurried): a few short lines for each kind, in plain sailors' words, the one picked by the world's seed, the kind and the minute of the world it is told in, so every machine seated aboard logs the same line at the same moment.
 public static class HurryLines
 {
     public enum Kind
@@ -26,7 +26,6 @@ public static class HurryLines
     };
 
     public const double Minute = 60.0;
-    public const float SaidFor = 4f;
     const int Salt = 8303;
 
     public static Kind KindOf(Hurry.Why told, float hour, float levelWas, float fromWas, float level, float from)
