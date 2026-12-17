@@ -1032,5 +1032,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1315,
+  "theme": "hydrology",
+  "question": "would the wet seeps on the forest island's cliffs run with water (a glinting drip line where the porous bed sits on the tight one, a thin trickle down a mossy streak to a small pool at the foot), so a crew can see from the boat where fresh water comes out and fill a jar there, where now a seep is only dark paint?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1316,
+  "theme": "hydrology",
+  "question": "should an island's springs rise where its rock says water comes out (where the ground cuts down to the top of a tight bed under a porous one, the same line as the cliffs' wet seeps), where now the forest island's stream rises at a fixed share of its valley and a made island's spring sits on any inland spot?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
