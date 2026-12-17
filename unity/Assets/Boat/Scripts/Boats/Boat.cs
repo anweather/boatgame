@@ -327,7 +327,11 @@ public class Boat : MonoBehaviour, ILandBoat
     SailCloth ILandBoat.Cloth => Rig.Cloth;
     Bollard ILandBoat.TiedTo => Afloat.TiedTo;
     void ILandBoat.Spare(bool aboard) => Gear.Spare(aboard);
-    void ILandBoat.BreakMast() => Rig.BreakMast();
+    void ILandBoat.BreakMast()
+    {
+        if (remote && Sharing.Shared is { IsSpawned: true } runner) runner.AskBreakMast();
+        else Rig.BreakMast();
+    }
     void ILandBoat.StepMast() => Rig.StepMast();
     void ILandBoat.Fit(SailCloth cloth) => Rig.Fit(cloth);
     void ILandBoat.TakeInAnchors() => Gear.TakeInAnchors();

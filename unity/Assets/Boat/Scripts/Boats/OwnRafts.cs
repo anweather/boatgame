@@ -29,12 +29,12 @@ public class OwnRafts : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("OwnRafts.Update");
-        if (ship != null && ship.remote && !ship.Stowed && mooring == null) ShipPost();
+        if (ship != null && !Shared.Keeper && !ship.Stowed && mooring == null) ShipPost();
         if (ship != null && !ship.Stowed && ship.GetComponent<PatchesShown>() == null) ship.gameObject.AddComponent<PatchesShown>();
         for (int i = 0; i < rafts.Length; i++)
         {
             var r = rafts[i];
-            if (r == null || r.remote || r.Stowed || r.Afloat.Resting || r.Afloat.TiedTo != null || r.Crew.Count == 0 || Book.OwnerOf(i) != null) continue;
+            if (r == null || !Shared.Keeper || r.Stowed || r.Afloat.Resting || r.Afloat.TiedTo != null || r.Crew.Count == 0 || Book.OwnerOf(i) != null) continue;
             string key = KeyOfCrew(r.Crew[0]);
             if (Book.Of(key) >= 0) continue;
             Book.Set(i, key);

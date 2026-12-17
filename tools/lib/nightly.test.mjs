@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { nightOf, gitChanges, benchRows, benchDrops, lineDrops, goldenHeadline, report, summaryLine, nightData, failures, checksOf, bisectPlan, bisectHtml, waitedForLock, editorsOf } from './nightly.mjs';
+import { nightOf, gitChanges, benchRows, benchDrops, lineDrops, goldenHeadline, report, summaryLine, nightData, failures, checksOf, bisectPlan, bisectHtml, waitedForLock, editorsOf, lineFault, desktopHolder } from './nightly.mjs';
 import { cmdFile } from '../make/nightly-install.mjs';
 
 test("a night's name is its date, with the time when that date has a report already", () => {
@@ -131,4 +131,24 @@ test("the clone's Editor is found among the machine's Unity processes by its pro
   ];
   assert.deepEqual(editorsOf('C:/Users/Andrew/Nightly/boatgame/unity', ps), process.platform === 'win32' ? [21252] : editorsOf('C:/Users/Andrew/Nightly/boatgame/unity', ps));
   if (process.platform === 'win32') assert.deepEqual(editorsOf('C:/Users/Andrew/Development/boatgame/unity/', ps), [31]);
+});
+
+test('a nightly on a retired line, or on one unmoved three days, fails loudly (T178)', () => {
+  const now = new Date('2026-12-17T03:00:00Z');
+  assert.match(lineFault({ branch: ['u1', 'sailing', 'test'].join('-'), tipTime: '2026-12-16T20:00:00Z', now }), /retired/);
+  assert.match(lineFault({ branch: 'develop', tipTime: '2026-12-06T10:00:00Z', now }), /has not moved for 10 days/);
+  assert.equal(lineFault({ branch: 'develop', tipTime: '2026-12-15T10:00:00Z', now }), null);
+});
+
+test("the scheduler's file moves the clone to the work line before it starts the clone's own nightly (T178)", () => {
+  const c = cmdFile({ node: 'C:\\node\\node.exe', script: 'C:\\N\\boatgame\\tools\\make\\nightly.mjs', home: 'C:\\N', pathEnv: 'C:\\a' }).split('\r\n');
+  const checkout = c.findIndex((l) => l.startsWith('git checkout --quiet --force -B develop origin/develop'));
+  assert.ok(c.findIndex((l) => l.startsWith('git fetch --quiet origin develop')) < checkout && checkout >= 0);
+  assert.ok(checkout < c.findIndex((l) => l.includes('nightly.mjs" --home')));
+});
+
+test('the desktop lock: a holder written in desktop-lock.txt keeps the nightly off the screen, an empty file does not (T178)', () => {
+  assert.equal(desktopHolder('elden-drink-day 06:54 (user: keeps the PC today)\n'), 'elden-drink-day 06:54 (user: keeps the PC today)');
+  assert.equal(desktopHolder(''), null);
+  assert.equal(desktopHolder('\r\n  \r\n'), null);
 });

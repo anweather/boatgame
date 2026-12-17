@@ -12,6 +12,27 @@ public class NetFarTest : MonoBehaviour
 
     bool swap, laid, settled;
     double nextLog = double.NaN;
+    float cpuFrom = float.NaN;
+    int framesFrom;
+    double processFrom;
+
+    void LogCpu(bool host)
+    {
+        float now = GameClock.RealSeconds;
+        double process = System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds;
+        if (!float.IsNaN(cpuFrom) && now - cpuFrom >= (float)Every)
+        {
+            float took = now - cpuFrom;
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "NET FAR CPU {0} {1}: {2:0.0} ms a frame, the process {3:0}% of one core, raft run {4}",
+                host ? "host" : "joiner", laid || settled ? "apart" : "together", 1000f * took / Mathf.Max(1, GameClock.Frame - framesFrom), 100.0 * (process - processFrom) / took, Raft() is { remote: false } ? "here" : "elsewhere"));
+        }
+        if (float.IsNaN(cpuFrom) || now - cpuFrom >= (float)Every)
+        {
+            cpuFrom = now;
+            framesFrom = GameClock.Frame;
+            processFrom = process;
+        }
+    }
 
     NetworkManager Net => NetworkManager.Singleton;
 
@@ -42,6 +63,7 @@ public class NetFarTest : MonoBehaviour
         if (Net == null || !Net.IsListening || s == null || raft == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
         bool host = Net.IsServer;
         bool stormy = host == swap;
+        LogCpu(host);
         if (GameClock.Time < 14f) return;
         if (host && !laid)
         {
@@ -58,6 +80,7 @@ public class NetFarTest : MonoBehaviour
                 body.linearVelocity = Vector3.zero;
                 body.angularVelocity = Vector3.zero;
             }
+            if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, Quaternion.identity);
             Debug.Log($"NET FAR the host laid the raft at {at:F0} and moved the world's clock to {GameClock.World:F1} s");
         }
         if (!settled && GameClock.World > Target - 30.0 && (raft.transform.position - StormPlace).magnitude < 200f)

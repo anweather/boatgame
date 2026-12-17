@@ -503,7 +503,10 @@ public class Meteors : MonoBehaviour
         {
             var boat = targets.BoatOf(hit.Boat);
             if (boat == null || boat.Body == null) continue;
-            boat.Body.AddForceAtPosition(new Vector3((float)hit.Blow.X, (float)hit.Blow.Y, (float)hit.Blow.Z), new Vector3((float)hit.Blow.AtX, (float)hit.Blow.AtY, (float)hit.Blow.AtZ), ForceMode.Impulse);
+            var blow = new Vector3((float)hit.Blow.X, (float)hit.Blow.Y, (float)hit.Blow.Z);
+            var blowAt = new Vector3((float)hit.Blow.AtX, (float)hit.Blow.AtY, (float)hit.Blow.AtZ);
+            if (boat.remote && boat.Sharing.Shared is { IsSpawned: true } runner) runner.AskBlow(blow, blowAt);
+            else boat.Body.AddForceAtPosition(blow, blowAt, ForceMode.Impulse);
             var set = MeteorTargets.PatchesOf(hit.Boat);
             Debug.Log($"METEOR blow on {boat.name}: {hit.Blow.Size:0} N s at ({hit.Blow.AtX:0.0}, {hit.Blow.AtY:0.0}, {hit.Blow.AtZ:0.0}), heat on {hit.Heat.Count} of her {(set != null ? "patches" : "points (no patches: counted, not spent)")}{(hit.Torn.Count > 0 ? $", {hit.Torn.Count} torn" : "")}");
         }
