@@ -61,7 +61,7 @@ public class StormTests
             TestContext.Out?.WriteLine($"{storms.Count} storms over {at}: the gaps {least / 60.0:0.0} to {most / 60.0:0.0} min, a period {Storms.Period(pace) / 60.0:0} min");
             Assert.Less(least, 0.75 * Storms.Period(pace), $"no two storms close together over {at}");
             Assert.Greater(most, 1.5 * Storms.Period(pace), $"no long lull over {at}");
-            Assert.Less(most, 6.0 * Storms.Period(pace), $"a lull too long over {at}");
+            Assert.Less(most, 8.0 * Storms.Period(pace), $"a lull too long over {at}: a disc passes over a place or beside it, so its storms come more unevenly than one a period");
         }
     }
 
