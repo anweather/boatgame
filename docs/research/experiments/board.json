@@ -878,5 +878,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1284,
+  "theme": "weather",
+  "question": "does a front passing over a place give a sailor's sequence (the wind veering steadily ahead of the warm front, steady in the warm sector, hard at the cold front; the pressure falling, holding, then jumping; the warm sector murky; showers and gusts left behind the cold front), measured along a line through one of our lows?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1285,
+  "theme": "weather",
+  "question": "would a weather glass a crew can find and hold (its level the pressure where they are) let them call a front's passage at night or in fog, where now only the sky tells them?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
