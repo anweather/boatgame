@@ -15,13 +15,14 @@ public static class MadeIslandsInPlay
         main = Thread.CurrentThread.ManagedThreadId;
         On = MadeIslandsSwitch.On(CommandLine.Given, Settings.MadeIslandsKept);
         MadeIslands.Making = null;
+        IslandWear.On = On && IslandWear.Given(CommandLine.Given);
         if (On)
         {
             MadeIslands.Use(true);
             MadeIslands.Clock = () => GameClock.WorkerSeconds;
             MadeIslands.Making = Making;
             Keep();
-            Debug.Log("ISLANDS made by the island maker");
+            Debug.Log(IslandWear.On ? "ISLANDS made by the island maker, worn by their age and weather side" : "ISLANDS made by the island maker");
         }
         else if (IslandPlan.Source is MadeIslands) MadeIslands.Stop();
     }

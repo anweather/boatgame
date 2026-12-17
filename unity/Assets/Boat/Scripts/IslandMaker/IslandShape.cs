@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// One island's ground from its recipe, as plain arithmetic (D26): how high the ground is at a point and what ground it is, round the island's middle. The shore is a bent ring (two lobes for twins, a bitten ring for a crescent), the landform raises the inside, each beach bends the shore down to a gentle sand slope with shallow water off it, the cliffs stand the rest of the shore up, and a reef rings it with a gap off the first beach. With the recipe's beachesInBays (I40) the beaches lie in the bays its shore already has and the cliffs on its points (IslandShore). Any thread, no scene.
+// One island's ground from its recipe, as plain arithmetic (D26): how high the ground is at a point and what ground it is, round the island's middle. The shore is a bent ring (two lobes for twins, a bitten ring for a crescent), the landform raises the inside, each beach bends the shore down to a gentle sand slope with shallow water off it, the cliffs stand the rest of the shore up, and a reef rings it with a gap off the first beach. With the recipe's beachesInBays (I40) the beaches lie in the bays its shore already has and the cliffs on its points (IslandShore). A worn recipe (experiment #1301) cuts valleys into its high ground by its age and its weather side, with sea cliffs between their mouths. Any thread, no scene.
 public sealed class IslandShape
 {
     public const float BeachRise = 0.055f, BeachTop = 0.35f, LandFloor = 0.25f, GapWidth = 28f, LakeBelow = 0.6f, BeachDeep = 34f, CliffDeep = 60f, ShoreShelf = 70f, OpenSlope = 0.15f;
@@ -15,6 +15,9 @@ public sealed class IslandShape
     readonly float bayRadius;
     readonly List<Vector3> spires = new();
     readonly IslandShape grown;
+    readonly bool worn;
+    readonly float wear;
+    readonly int valleys;
     readonly Vector2 grownAt, away;
     public CityKeep keep;
     public Hinterland hinterland;
@@ -54,6 +57,12 @@ public sealed class IslandShape
                 shore = read;
                 shore.LayShore(share, BeachOnBearing);
             }
+        }
+        worn = recipe.worn && Wears(recipe.form) && recipe.age > YoungBelow;
+        if (worn)
+        {
+            wear = Mathf.InverseLerp(YoungBelow, 1f, recipe.age);
+            valleys = Mathf.Clamp(Mathf.RoundToInt(2f * Mathf.PI * recipe.radius / Mathf.Max(ValleyApartLeast, recipe.radius * ValleyApartShare)), FewestValleys, MostValleys);
         }
         if (recipe.form == Landform.Spires)
         {
@@ -193,8 +202,91 @@ public sealed class IslandShape
 
     float OwnCliffAt(Vector2 p, float beach)
     {
+        float own = UnwornCliffAt(p, beach);
+        return worn ? Mathf.Max(own, WornCliffAt(p) * (1f - beach)) : own;
+    }
+
+    float UnwornCliffAt(Vector2 p, float beach)
+    {
         if (recipe.cliffs <= 0f) return 0f;
         return (NearTheMiddle(p) ? AroundTheMiddle(p, CliffOnBearing) : CliffOnBearing(Bearing(p))) * (1f - beach);
+    }
+
+    public const float YoungBelow = 0.3f, LeeWear = 0.05f, WornDeepest = 0.85f, ValleyApartLeast = 50f, ValleyApartShare = 0.5f, Meander = 0.45f, HeadLowest = 0.25f, HeadHighest = 0.85f, RidgeReach = 0.7f, FloorShare = 0.35f, SeaCliffFrom = 0.45f, SeaCliffFull = 0.8f;
+    public const int FewestValleys = 8, MostValleys = 24, ValleySalt = 970;
+
+    public static bool Wears(Landform form) => form == Landform.Dome || form == Landform.Ridge || form == Landform.Caldera || form == Landform.Twins || form == Landform.Crescent;
+
+    public bool Worn => worn;
+
+    public float Wear => wear;
+
+    public int Valleys => valleys;
+
+    public struct ValleyPlace
+    {
+        public float across, halfWide, depth, up;
+        public Vector2 outward;
+        public int index;
+    }
+
+    public ValleyPlace ValleyAt(Vector2 p)
+    {
+        var q = Local(p);
+        float R = recipe.radius, t, apart, up = -1f;
+        Vector2 outLocal;
+        if (recipe.form == Landform.Ridge)
+        {
+            var normal = new Vector2(-ridgeWay.y, ridgeWay.x);
+            float side = Vector2.Dot(q, normal);
+            apart = 2f * Mathf.PI * R / valleys;
+            t = Vector2.Dot(q, ridgeWay) / apart;
+            outLocal = side >= 0f ? normal : -normal;
+            up = 1f - Mathf.Clamp01(Mathf.Abs(side) / (R * RidgeReach));
+        }
+        else
+        {
+            var middle = Vector2.zero;
+            if (recipe.form == Landform.Twins)
+            {
+                float off = R * recipe.stretch * 0.42f;
+                middle = new Vector2(q.x < 0f ? -off : off, 0f);
+            }
+            var rq = q - middle;
+            float r = Mathf.Max(rq.magnitude, 1e-3f);
+            t = Mathf.Atan2(rq.y, rq.x) / (2f * Mathf.PI) * valleys;
+            apart = 2f * Mathf.PI * r / valleys;
+            outLocal = rq / r;
+        }
+        t += Meander * Fbm(q / (R * 0.3f) + new Vector2(73f, 19f));
+        int index = Mathf.FloorToInt(t + 0.5f);
+        float c = Mathf.Cos(recipe.turn), s = Mathf.Sin(recipe.turn);
+        var o = new Vector2(outLocal.x * (recipe.form == Landform.Twins ? 1f : recipe.stretch), outLocal.y);
+        var outward = new Vector2(o.x * c - o.y * s, o.x * s + o.y * c).normalized;
+        int salt = ((index % valleys) + valleys) % valleys;
+        return new ValleyPlace { across = Mathf.Abs(t - index) * apart, halfWide = apart * 0.5f, depth = Mathf.Lerp(0.55f, 1f, P(ValleySalt + salt)), outward = outward, index = salt, up = up };
+    }
+
+    public float WetSide(Vector2 outward) => Mathf.Lerp(LeeWear, 1f, Edge(-0.5f, 0.6f, Vector2.Dot(outward, recipe.WeatherFrom)));
+
+    public float WornAt(Vector2 p) => worn ? WetSide(ValleyAt(p).outward) * wear : 0f;
+
+    float ValleyFloor(ValleyPlace v, float w) => 1f - Edge(v.halfWide * Mathf.Lerp(0.05f, FloorShare, w), v.halfWide * Mathf.Lerp(0.45f, 0.9f, w), v.across);
+
+    float Cut(Vector2 p, float u)
+    {
+        var v = ValleyAt(p);
+        float w = WetSide(v.outward) * wear;
+        float grown = Mathf.Sqrt(w), head = Mathf.Lerp(HeadLowest, HeadHighest, grown);
+        float along = 1f - Edge(head * 0.6f, head, v.up >= 0f ? Mathf.Max(u, v.up) : u);
+        return WornDeepest * grown * v.depth * along * ValleyFloor(v, grown);
+    }
+
+    float WornCliffAt(Vector2 p)
+    {
+        var v = ValleyAt(p);
+        float w = WetSide(v.outward) * wear;
+        return Edge(SeaCliffFrom, SeaCliffFull, w) * (1f - ValleyFloor(v, Mathf.Sqrt(w)));
     }
 
     public float CliffOnBearing(float bearing) => shore != null ? shore.CliffOnBearing(bearing) : NoisyCliffOnBearing(bearing);
@@ -256,7 +348,8 @@ public sealed class IslandShape
                 h = peak * Edge(0f, 1f, u);
                 break;
         }
-        return h + peak * 0.1f * Fbm(q / 40f) * u;
+        if (!worn) return h + peak * 0.1f * Fbm(q / 40f) * u;
+        return (h + peak * 0.1f * Fbm(q / 40f) * u) * (1f - Cut(p, u));
     }
 
     public float ReefAt(Vector2 p, float inland) => GrownWins(p) ? 0f : OwnReefAt(p, inland);
@@ -362,7 +455,7 @@ public sealed class IslandShape
             return h;
         }
         float dd = -inland;
-        float slope = shore != null ? Mathf.Lerp(Mathf.Lerp(0.12f, 0.045f, shore.SeaBeach(p)), 1.2f, shore.SeaCliff(p)) : Mathf.Lerp(Mathf.Lerp(0.12f, 0.045f, beach), 1.2f, OwnCliffAt(p, beach));
+        float slope = shore != null ? Mathf.Lerp(Mathf.Lerp(0.12f, 0.045f, shore.SeaBeach(p)), 1.2f, shore.SeaCliff(p)) : Mathf.Lerp(Mathf.Lerp(0.12f, 0.045f, beach), 1.2f, UnwornCliffAt(p, beach));
         slope *= 0.75f + 0.5f * (Noise(p / 90f) * 0.5f + 0.5f);
         float floor = -Mathf.Min(recipe.deep, 0.2f + slope * Mathf.Min(dd, ShoreShelf) + OpenSlope * Mathf.Max(0f, dd - ShoreShelf));
         if (InsideReef(inland)) floor = Mathf.Max(floor, -recipe.lagoon);

@@ -25,6 +25,7 @@ public static class Biomes
         new Biome
         {
             id = "palms", name = "Palm isle", warmth = 0.85f, wetness = 0.7f, strangeness = 0.05f, reefShare = 0.8f, cliffShare = 0.1f,
+            age = new Vector2(0.5f, 0.95f),
             forms = new[] { Landform.Dome, Landform.Ridge, Landform.Twins, Landform.Crescent },
             beach = G("white sand", 0.86f, 0.80f, 0.62f), low = G("palm grove", 0.20f, 0.42f, 0.14f), mid = G("tall grass", 0.33f, 0.48f, 0.18f),
             high = G("bare ridge", 0.46f, 0.43f, 0.30f), cliff = G("grey rock", 0.42f, 0.40f, 0.36f), lake = G("green pool", 0.18f, 0.40f, 0.34f),
@@ -46,6 +47,7 @@ public static class Biomes
         new Biome
         {
             id = "jungle", name = "Cloud jungle", warmth = 0.85f, wetness = 0.95f, strangeness = 0.15f, reefShare = 0.4f, cliffShare = 0.45f,
+            age = new Vector2(0.6f, 0.98f),
             peak = new Vector2(90f, 260f), radius = new Vector2(220f, 620f), forms = new[] { Landform.Ridge, Landform.Dome, Landform.Mesa },
             beach = G("dark gold sand", 0.66f, 0.56f, 0.36f), low = G("rainforest", 0.10f, 0.32f, 0.10f), mid = G("cloud forest", 0.16f, 0.38f, 0.18f),
             high = G("mossy crags", 0.30f, 0.42f, 0.26f), cliff = G("wet black rock", 0.16f, 0.17f, 0.16f), lake = G("jade pool", 0.18f, 0.46f, 0.38f),
@@ -106,6 +108,7 @@ public static class Biomes
         new Biome
         {
             id = "cone", name = "Smoking cone", warmth = 0.6f, wetness = 0.4f, strangeness = 0.35f, reefShare = 0.3f, cliffShare = 0.4f,
+            age = new Vector2(0.02f, 0.25f),
             peak = new Vector2(120f, 320f), radius = new Vector2(180f, 500f), forms = new[] { Landform.Caldera, Landform.Dome },
             beach = G("black sand", 0.18f, 0.17f, 0.17f), low = G("fern slope", 0.18f, 0.34f, 0.16f), mid = G("ash", 0.42f, 0.40f, 0.38f),
             high = G("cinder", 0.30f, 0.22f, 0.20f), cliff = G("lava rock", 0.16f, 0.14f, 0.14f), lake = G("crater lake", 0.26f, 0.52f, 0.46f),
@@ -126,6 +129,7 @@ public static class Biomes
         new Biome
         {
             id = "bamboo", name = "Singing bamboo", warmth = 0.7f, wetness = 0.85f, strangeness = 0.4f, reefShare = 0.4f, cliffShare = 0.3f,
+            age = new Vector2(0.5f, 0.95f),
             forms = new[] { Landform.Ridge, Landform.Twins, Landform.Dome },
             beach = G("pale sand", 0.84f, 0.80f, 0.66f), low = G("bamboo", 0.46f, 0.60f, 0.20f), mid = G("giant bamboo", 0.36f, 0.52f, 0.16f),
             high = G("mossy rock", 0.30f, 0.40f, 0.28f), cliff = G("wet rock", 0.30f, 0.32f, 0.30f), lake = G("clear pool", 0.30f, 0.56f, 0.56f),
@@ -166,6 +170,7 @@ public static class Biomes
         new Biome
         {
             id = "glass", name = "Glass dunes", warmth = 0.95f, wetness = 0.05f, strangeness = 0.85f, reefShare = 0.2f, cliffShare = 0.1f,
+            age = new Vector2(0.15f, 0.5f),
             peak = new Vector2(10f, 60f), forms = new[] { Landform.Dome, Landform.Spires, Landform.Crescent },
             beach = G("black glass sand", 0.14f, 0.16f, 0.18f), low = G("glass dunes", 0.56f, 0.70f, 0.66f), mid = G("fused sand", 0.66f, 0.62f, 0.52f),
             high = G("glass spires", 0.74f, 0.90f, 0.88f), cliff = G("obsidian", 0.10f, 0.10f, 0.12f),
@@ -196,6 +201,7 @@ public static class Biomes
         new Biome
         {
             id = "geode", name = "Geode isle", warmth = 0.5f, wetness = 0.35f, strangeness = 0.9f, reefShare = 0.2f, cliffShare = 0.6f,
+            age = new Vector2(0.15f, 0.5f),
             peak = new Vector2(40f, 120f), forms = new[] { Landform.Caldera },
             beach = G("lilac grit", 0.66f, 0.58f, 0.70f), low = G("grey shell rock", 0.52f, 0.50f, 0.52f), mid = G("cracked crust", 0.44f, 0.42f, 0.46f),
             high = G("crystal rim", 0.70f, 0.52f, 0.86f), cliff = G("crystal wall", 0.56f, 0.36f, 0.74f), lake = G("violet lake", 0.36f, 0.22f, 0.52f),
@@ -216,6 +222,7 @@ public static class Biomes
         new Biome
         {
             id = "ashgarden", name = "Ash garden", warmth = 0.55f, wetness = 0.5f, strangeness = 0.5f, reefShare = 0.2f, cliffShare = 0.2f,
+            age = new Vector2(0.1f, 0.4f),
             forms = new[] { Landform.Caldera, Landform.Dome, Landform.Mesa },
             beach = G("grey ash sand", 0.50f, 0.48f, 0.46f), low = G("fire flowers", 0.78f, 0.36f, 0.24f), mid = G("ash plain", 0.56f, 0.54f, 0.52f),
             high = G("steaming vents", 0.70f, 0.68f, 0.62f), cliff = G("tuff", 0.58f, 0.50f, 0.40f), lake = G("hot spring", 0.40f, 0.64f, 0.66f),

@@ -92,6 +92,17 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   times: the cliff by bearing is a lookup, not noise), the reading paid once (`IslandShoreTests`, long). Pictures:
   `bays <folder>` (core/Islands; six islands, the shore read, today, in bays: `docs/backlog/pictures/I40/`). The
   half-heart bend of each bay is not taken (the experiment: it cut the land and left jagged cuts).
+- **Worn by age and weather side** (experiment #1301; off by default, `-island-age` with `-made-islands`): a worn recipe
+  (`IslandRecipe.Worn(weatherFrom)`, its `age` from its biome's `Biome.age` range by the seed, `AgeOf`; `WornAt(weatherFrom,
+  age)` for any age; `Fitted` carries it) has the world's weather side (`WorldSites.WeatherFrom`, the sky's) and an age 0 to
+  1. On a Dome, Ridge, Caldera, Twins or Crescent (`IslandShape.Wears`) older than `YoungBelow` (0.3) `Raised` is cut by
+  valleys (`ValleyAt`: `valleys` channels round the middle, or across a ridge's line, a lobe's middle for twins, each
+  meandering and seeded in depth), deep and running far up on slopes facing the weather (`WetSide`), shallow and short on
+  the lee (`LeeWear`); `Cut` multiplies the ground by one less the cut, so a valley's floor never goes below the sea. An old
+  weather shore stands as cliffs between the valley mouths (`WornCliffAt`, the land only: the sea floor's slope keeps the
+  unworn cliff, `UnwornCliffAt`, so no rays). Off, young or of another landform, the ground is today's to the bit
+  (`IslandWearTests`). `IslandWear.On` (set by `MadeIslandsInPlay` from the switch) wears the placed recipes in
+  `IslandLayout`; a joining machine does not take the host's. Study `docs/research/experiments/1301-island-age/`.
 - **`IslandDraft`**: a grid of heights and grounds; land area, highest, land at the edge.
 - **`IslandCheck`**: `Landings(shape)`, or `Landings(height, ground, from)` over any ground (I21: the valley isle's file), (a ray every 3 degrees from the open sea: nothing shoaler than `Draft` until
   the last `LastStretch` metres, the ground `InlandLook` in under `HighestBeach`, beach at the shore; `Landable` one ray), `Faults`,

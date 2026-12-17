@@ -28,6 +28,7 @@ public static class IslandMaker
             next.wetness = recipe.wetness;
             next.strangeness = recipe.strangeness;
             next.beachesInBays = recipe.beachesInBays;
+            if (recipe.worn) next = next.Worn(recipe.WeatherFrom);
             recipe = next;
         }
         recipe.cliffs = 0f;

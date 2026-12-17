@@ -37,6 +37,8 @@ public sealed class IslandRecipe
     public float grownX, grownY, grownRadius, grownPeak, grownTurn, grownStretch, grownRough, grownLand, awayX, awayY, keepFrom;
     public int grownSeed;
     public bool beachesInBays;
+    public bool worn;
+    public float age, weatherX, weatherY;
 
     public static IslandRecipe Of(Biome biome, int seed, IslandScale scale = IslandScale.Unset)
     {
@@ -160,6 +162,29 @@ public sealed class IslandRecipe
         r.beachesInBays = true;
         return r;
     }
+
+    public Vector2 WeatherFrom => new Vector2(weatherX, weatherY);
+
+    public IslandRecipe Worn(Vector2 weatherFrom) => WornAt(weatherFrom, AgeOf(biome, seed));
+
+    public IslandRecipe WornAt(Vector2 weatherFrom, float age)
+    {
+        var r = (IslandRecipe)MemberwiseClone();
+        r.worn = true;
+        r.age = Mathf.Clamp01(age);
+        var w = weatherFrom.sqrMagnitude > 1e-9f ? weatherFrom.normalized : Vector2.up;
+        r.weatherX = w.x;
+        r.weatherY = w.y;
+        return r;
+    }
+
+    public static float AgeOf(Biome biome, int seed)
+    {
+        var range = biome?.age ?? new Vector2(0.2f, 0.9f);
+        return Mathf.Lerp(range.x, range.y, Seeded.Plan(seed, AgeSalt));
+    }
+
+    public const int AgeSalt = 960;
 
     public IslandRecipe GrownLand()
     {

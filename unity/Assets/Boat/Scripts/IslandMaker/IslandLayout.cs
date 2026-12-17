@@ -94,7 +94,7 @@ public static class IslandLayout
         if (sea != Seascape.Archipelago)
         {
             if (U(0) >= (sea == Seascape.Open ? OpenHolds : ScatteredHolds)) return;
-            var r = IslandRecipe.Roll(worldSeed, i, j);
+            var r = IslandWear.Of(IslandRecipe.Roll(worldSeed, i, j), worldSeed);
             for (int t = 0; t < 6; t++)
             {
                 var at = middle + new Vector2((U(1 + t * 2) - 0.5f) * 2f * Wander, (U(2 + t * 2) - 0.5f) * 2f * Wander);
@@ -111,7 +111,7 @@ public static class IslandLayout
         for (int k = 0; k < want; k++)
         {
             var scale = k == 0 ? (U(30) < 0.6f ? IslandScale.Medium : IslandScale.Large) : U(30 + k) < 0.45f ? IslandScale.Islet : U(30 + k) < 0.85f ? IslandScale.Small : IslandScale.Medium;
-            var r = IslandRecipe.Roll(worldSeed, i, j, k, scale, U(40 + k) < 0.7f ? family : -1f);
+            var r = IslandWear.Of(IslandRecipe.Roll(worldSeed, i, j, k, scale, U(40 + k) < 0.7f ? family : -1f), worldSeed);
             for (int t = 0; t < 12; t++)
             {
                 float a = U(50 + k * 13 + t) * Mathf.PI * 2f, d = k == 0 ? 0f : Mathf.Lerp(400f, 2600f, U(60 + k * 13 + t));

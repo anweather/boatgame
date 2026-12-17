@@ -48,6 +48,7 @@ public sealed class Biome
     public float warmth, wetness, strangeness;
     public float reefShare, cliffShare, share = 1f, canopy;
     public Vector2 peak = new Vector2(20f, 80f), radius = new Vector2(80f, 260f);
+    public Vector2 age = new Vector2(0.2f, 0.9f);
     public Landform[] forms = { Landform.Dome };
     public GroundLook beach, low, mid, high, cliff, lake, road, hedge;
     public GroundLook[] fields = System.Array.Empty<GroundLook>();
