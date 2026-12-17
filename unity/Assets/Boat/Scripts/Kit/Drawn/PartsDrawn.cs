@@ -2,14 +2,16 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Building-kit parts drawn under a boat's transform (C175): ShipMesh gathers them a look at a time and each look is drawn in that look's material from the scene's kit, as the ship's are (ShipLook); with no kit in the scene a fallback material stands in.
+// Building-kit parts drawn under a transform (C175; R41 moved it down from the boats): PartsMesh gathers them a look at a time (or the caller hands in its pieces, as the boats do from ShipMesh.Build) and each look is drawn in that look's material from the material library's face, as the ship's are (ShipLook); with no material for it a fallback stands in.
 public static class PartsDrawn
 {
-    public static Transform Draw(Transform parent, string name, IEnumerable<ShipParts.Part> parts, Material fallback)
+    public static Transform Draw(Transform parent, string name, IEnumerable<BuiltParts.Part> parts, Material fallback) => Draw(parent, name, PartsMesh.Build(parts), fallback);
+
+    public static Transform Draw(Transform parent, string name, SortedDictionary<(KitLook look, bool wet), PartsMesh.Piece> pieces, Material fallback)
     {
         var root = new GameObject(name).transform;
         root.SetParent(parent, false);
-        foreach (var (key, piece) in ShipMesh.Build(parts))
+        foreach (var (key, piece) in pieces)
         {
             var go = new GameObject($"{name} {key.look}");
             go.transform.SetParent(root, false);
@@ -20,7 +22,7 @@ public static class PartsDrawn
             mesh.SetTriangles(piece.triangles, 0);
             mesh.RecalculateBounds();
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var material = BuildingKit.Of(key.look, KitTheme.Home, key.wet);
+            var material = MaterialFaces.Materials.For(key.look, KitTheme.Home, key.wet);
             go.AddComponent<MeshRenderer>().sharedMaterial = material != null ? material : fallback;
         }
         return root;

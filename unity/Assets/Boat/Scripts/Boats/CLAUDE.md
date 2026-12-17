@@ -15,7 +15,7 @@ The boats' plain plans (`BoatDesign`, `HullPlan`, `HullShape`, `HullWater`, `Fin
   land (`../Land/`, which meets every boat through `LandFaces`) or the player (the boats ask the crew's face, below).
 - **Faces:** it wears the land's (`ILandBoat`); its own for the crew are `ICrew`, `ICrewMember`, `IBoards`, and `Crews` in
   `Boat.World`. It names nothing of the game's assembly (0 upward crossings, R20). **May reference:** `Boat.World`,
-  `Materials`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Patches`, `BoatPlan`; no package (its `.asmdef`, held to
+  `Materials`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Patches`, `BoatPlan`, `Kit` and `KitDrawn` (the parts every boat is drawn from: `BuiltParts`, `PartsMesh`, `PartsDrawn`, R41); no package (its `.asmdef`, held to
   `tools/work/modules.txt` by the lint).
 - **Shaders:** `Shaders/`: `Sail.shader` with `SailSeeThrough.hlsl` and `SailCloth.hlsl` (the cloth's panels, C180; it includes the material library's `KitPatches.hlsl`),
   `HullMask.shader`. **Tests:** `core/Tests.Boats/` and the ship's `core/Tests.Ship/`; its Unity tests in `Tests/`, its own test assembly `Boat.Boats.Tests` (R26): `GripsTests`, `SeaAndHullTests`, `BoatRideTests`, `HullHoleMarkTests`, `HullsAheadTests`, `LoomTests`, `MadeSeaTests` (R27: in an empty
@@ -125,8 +125,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
 - What a hand holds on a boat is a `Handle` (D7, `../Play/CLAUDE.md`). A carved boat's oars are paddles (`Handle.paddle`, B155):
   the same push, named so in the debug panel.
 - **The raft's look from kit parts (C175, the user: "the steering post and rowing oars on the raft are floating"):**
-  `RaftParts` (plain, `core/Tests.Boats/RaftPartsTests.cs`) lays her in building-kit parts that `ShipMesh` draws
-  (`PartsDrawn`): six hewn logs (`Shape.Hewn`: a little bowed and lumpy, of a few thicknesses and lengths, the middle
+  `RaftParts` (plain, `core/Tests.Boats/RaftPartsTests.cs`) lays her in building-kit parts (`BuiltParts`, the kit's) that
+  `ShipMesh.Build` gathers and `PartsDrawn` draws (both the kit's since R41: `PartsMesh`, `Kit/Drawn/PartsDrawn`): six hewn logs (`Shape.Hewn`: a little bowed and lumpy, of a few thicknesses and lengths, the middle
   ones longest, both ends axe-cut to a blunt point with the pale cut wood showing); each cross beam a log lashed to every
   log it lies on in rope (`Shape.Torus`, a turn of rope with its twist): four turns round the beam, three round the log
   each side, and two frapping turns crossing over the beam; lashings round a timber in strands (`RaftParts.Lashed`);
@@ -170,18 +170,20 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   ends with cleats, her benches on dark feet with a stretcher. Her anchor stone, post and line are dressed as the small
   boats' (wet stone in a rope sling; they stand in her cabin, `AnchorPostForward`). The triangle budget is 68,000
   (60,000 before; about 66,600 now). Views: `tools/views/near/c178-r3-views.txt`.
-- **The castaway's wreck from kit parts (C176):** `WreckParts` (plain, `core/Tests.Boats/WreckPartsTests.cs`), drawn for the
-  land through `ILandBoats` (`WreckLog`, `BrokenPlank`, `RolledSail`, `CrossLashing`, filled by `LandFacesFilled`): the beach's
+- **The castaway's wreck from kit parts (C176):** `WreckParts` (plain, the kit's since R41: `Scripts/Kit/`,
+  `core/Tests.Kit/WreckPartsTests.cs`), drawn by the land itself (`Castaway`, through `PartsDrawn`; before R41 it asked the
+  boats through `ILandBoats`): the beach's
   logs and the frame's logs and cross beams hewn with pale axe-cut ends (the primitives kept for their colliders and the
   loose things' sums, their own renderer taken away), the frame's beams lashed to its two outer logs in rope turns, the
   wreck's planks cut square at one end and broken into splinters at the other, the mast's sail rolled and lashed round its
   spar. Views: `tools/views/near/c176-wreck-views.txt` (the place `castaway:<x>,<y>,<z>,<lookx>,<lookz>` starts the castaway's
   beginning in the Editor and sets the eye in the frame site's turn).
-- **The carried things from kit parts (B237):** `CarriedParts` (plain, `core/Tests.Boats/CarriedPartsTests.cs`), drawn for the
-  land through `ILandBoats` (`FlaxBundle`, `ResinLump`, `SailRoll`, `ClothStrip`; a timber log is `WreckLog`): a bundle of flax as
+- **The carried things from kit parts (B237):** `CarriedParts` (plain, the kit's since R41: `Scripts/Kit/`,
+  `core/Tests.Kit/CarriedPartsTests.cs`), drawn by the land itself (`LooseThings`, `Castaway`, through `PartsDrawn`; a timber
+  log is `WreckParts.Log`): a bundle of flax as
   nine leaves of a few lengths tied twice, a lump of resin as two lumps run together, a rolled sail (old or woven) tied three
   times, the wreck's strip of sailcloth as cloth on its spar. Their colliders, masses and holds are as before (`LooseThings`: the
-  root keeps its box or capsule, the look a child; with the faces unfilled the old primitive is drawn).
+  root keeps its box or capsule, the look a child; since R41 drawn whether or not the land's faces are filled).
   `node tools/measure/land/kit.mjs` now fails on any drawn bare shape in the boats and carried things (168 hidden ones, a plain
   hull or a kept collider, are counted apart); `kit-shots.mjs <folder> carried` pictures them on the dock's head.
 - **The rowing place (B318, the user: "it's hard to grab them both"):** every boat with oars (the raft, the canoes, the
@@ -546,7 +548,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   `LoadShip`, when her pier stands. `node tools/measure/land/landing.mjs shippost`: an own raft and the raft tied to
   her post, saved, loaded in a fresh game, still tied to it a minute later.
 - **The ship drawn and walked (B261):** `ShipLook` (on the ship, laid by `OwnRaftsPart`) draws her from her parts
-  list: `ShipMesh` (plain, in the core) makes every part's triangles (a box, an eight-sided spar or rope, a six-sided
+  list: `ShipMesh` (plain, in the core) hands her keys and waterline to the kit's `PartsMesh` (R41), which makes every part's triangles (a box, an eight-sided spar or rope, a six-sided
   turned post swelling at its middle, a sixteen-sided ring, a flag as a thin box), gathered a building-kit look at a
   time, each in the kit's material for that look (`BuildingKit.Of`): eight meshes, about 46,000 triangles. The plain
   hull and deck the boat draws are hidden (their shape, the sea's mask inside her and the sails' cloth stay); each

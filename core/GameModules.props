@@ -182,6 +182,8 @@
     <GameModuleFile Include="$(Game)CityKinds/Faces/CityZone.cs"                         Module="citykindfaces" />
     <GameModuleFile Include="$(Game)CityKinds/Faces/IKit.cs"                             Module="citykindfaces" />
     <GameModuleFile Include="$(Game)CityKinds/Faces/NightLook.cs"                        Module="citykindfaces" />
+    <GameModuleFile Include="$(Game)Kit/BuiltParts.cs"                                   Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/CarriedParts.cs"                                 Module="kit" />
     <GameModuleFile Include="$(Game)Kit/CityLooks.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/GabledThatch.cs"                                 Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitLeaf.cs"                                      Module="kit" />
@@ -191,6 +193,8 @@
     <GameModuleFile Include="$(Game)Kit/KitRecipe.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitShell.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitSolid.cs"                                     Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/PartsMesh.cs"                                    Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/WreckParts.cs"                                   Module="kit" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/IslandsKeptInTheCore.cs"   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Biome.cs"                                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/BiomeChoice.cs"                          Module="islandmaker" />
@@ -536,7 +540,6 @@
     <GameModuleFile Include="$(Game)Boats/BoatPatches.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatSane.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatStep.cs"                                   Module="boats" />
-    <GameModuleFile Include="$(Game)Boats/CarriedParts.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/CrewStub.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/CrewSums.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/FireHarm.cs"                                   Module="boats" />
@@ -563,7 +566,6 @@
     <GameModuleFile Include="$(Game)Boats/SmallBoatParts.cs"                             Module="boats" />
     <GameModuleFile Include="$(Game)Boats/StoresAboard.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/WheelOrders.cs"                                Module="boats" />
-    <GameModuleFile Include="$(Game)Boats/WreckParts.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipClimb.cs"                                  Module="ship" />
     <GameModuleFile Include="$(Game)Meteor/CharmCasting.cs"                              Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/CharmShelfPlan.cs"                            Module="meteor" />

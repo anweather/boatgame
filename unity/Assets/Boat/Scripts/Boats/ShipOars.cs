@@ -16,13 +16,13 @@ public static class ShipOars
 
     public static bool Starboard(int i) => Ports[i].x > 0f;
 
-    public static List<ShipParts.Part> Parts()
+    public static List<BuiltParts.Part> Parts()
     {
         float loomLong = ShipPlan.OarInboard + Outboard - BladeLong * 0.5f;
-        return new List<ShipParts.Part>
+        return new List<BuiltParts.Part>
         {
-            new ShipParts.Part(ShipParts.Kind.Oar, KitLook.FreshPlank, ShipParts.Shape.Round, new Vector3(0f, 0f, -ShipPlan.OarInboard + loomLong * 0.5f), new Vector3(Loom, Loom, loomLong), Quaternion.identity, "an oar"),
-            new ShipParts.Part(ShipParts.Kind.Blade, KitLook.FreshPlank, ShipParts.Shape.Box, new Vector3(0f, 0f, Outboard), new Vector3(BladeThick, BladeWide, BladeLong), Quaternion.identity, "an oar"),
+            new BuiltParts.Part(BuiltParts.Kind.Oar, KitLook.FreshPlank, BuiltParts.Shape.Round, new Vector3(0f, 0f, -ShipPlan.OarInboard + loomLong * 0.5f), new Vector3(Loom, Loom, loomLong), Quaternion.identity, "an oar"),
+            new BuiltParts.Part(BuiltParts.Kind.Blade, KitLook.FreshPlank, BuiltParts.Shape.Box, new Vector3(0f, 0f, Outboard), new Vector3(BladeThick, BladeWide, BladeLong), Quaternion.identity, "an oar"),
         };
     }
 

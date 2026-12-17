@@ -84,10 +84,10 @@ module sea      uses world landplan sky air far
 module ice      uses world landplan sky air far sea
 module look     uses world landplan paths sky air far sea materials
 module boatplan uses world landplan sky air far
-module land     uses world landplan paths save sky air far sea look patches games boatplan materials
+module land     uses world landplan paths save sky air far sea look patches games boatplan materials kit
 module life     uses world landplan sky air far sea look land patches boatplan
-module boats    uses world landplan save sky air far sea ice look land patches boatplan materials
-module ship     uses world landplan save sky air far sea look land boats patches boatplan
+module boats    uses world landplan save sky air far sea ice look land patches boatplan materials kit
+module ship     uses world landplan save sky air far sea look land boats patches boatplan kit
 module meteor   uses world landplan save sky air far sea ice look land boats patches strike boatplan materials
 module city     uses world landplan paths save sky air far sea look land islandmaker boats talk goals boatplan citykindfaces citykind materials kit
 module player   uses world landplan save sky air far sea ice look land life boats ship patches chart boatplan materials
@@ -130,10 +130,10 @@ assembly Boat.Ice        Scripts/Ice/          ice
 assembly Boat.MadeIslands Scripts/MadeIslands/  +Boat.World +Boat.LandPlan +Boat.Paths +Boat.IslandMaker
 assembly Boat.Look        Scripts/Look/         look
 assembly Boat.BoatPlan    Scripts/BoatPlan/     boatplan
-assembly Boat.Land        Scripts/Land/         land +Unity.InputSystem +Unity.Collections +Unity.Mathematics
+assembly Boat.Land        Scripts/Land/         land +Boat.KitDrawn +Unity.InputSystem +Unity.Collections +Unity.Mathematics
 assembly Boat.Life        Scripts/Life/         life
 assembly Boat.Parts       Editor/Parts/         +Boat.World +Boat.Materials +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea +Boat.Ice +Boat.Look +Boat.Patches +Boat.Save +Boat.Games +Boat.BoatPlan +Boat.Land +Boat.Life +Boat.Boats +Boat.IslandMaker +Boat.MadeIslands +Boat.CityFaces +Boat.CityScene +Boat.City +Boat.Player +Boat.Sound +Boat.Meteor +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
-assembly Boat.Boats       Scripts/Boats/        boats ship
+assembly Boat.Boats       Scripts/Boats/        boats ship +Boat.KitDrawn
 assembly Boat.CityLook    Scripts/City/Look/    +Boat.World +Boat.IslandMaker +Boat.CityKindFaces +Boat.Kit +Boat.KitDrawn
 assembly Boat.CityFaces   Scripts/City/Faces/   +Boat.World +Boat.IslandMaker
 assembly Boat.CityScene   Scripts/City/Scene/   +Boat.World +Boat.Materials +Boat.IslandMaker +Boat.CityLook +Boat.CityFaces +Boat.CityKindFaces +Boat.Kit +Boat.KitDrawn

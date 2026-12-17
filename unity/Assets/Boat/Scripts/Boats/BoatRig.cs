@@ -563,7 +563,7 @@ public sealed class BoatRig
             yardVisual.GetComponent<Renderer>().sharedMaterial = pole;
             var partner = look.Find("Mast's partner");
             if (partner != null) Gone(partner.gameObject);
-            PartsDrawn.Draw(look, "Mast's partner", RaftParts.MastPartner(new RaftParts.Raft(Design.length, Design.beam, Design.depth), Design.mastForward, MastWidth), trim);
+            PartsDrawn.Draw(look, "Mast's partner", ShipMesh.Build(RaftParts.MastPartner(new RaftParts.Raft(Design.length, Design.beam, Design.depth), Design.mastForward, MastWidth)), trim);
         }
         sailFill = 0f;
         ShapeSail(0f);

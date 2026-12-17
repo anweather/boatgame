@@ -94,7 +94,6 @@ public class LooseThings : MonoBehaviour
 
     static bool KitDrawn(Transform thing, System.Func<Transform, Transform> draw)
     {
-        if (!LandFaces.Filled) return false;
         var look = new GameObject("Look").transform;
         look.SetParent(thing, false);
         var s = thing.localScale;
@@ -121,7 +120,7 @@ public class LooseThings : MonoBehaviour
         go.transform.SetPositionAndRotation(at, turn);
         go.transform.localScale = new Vector3(Flax.BundleThick, Flax.BundleThick * 0.8f, Flax.BundleLength);
         go.AddComponent<BoxCollider>();
-        if (!KitDrawn(go.transform, look => LandFaces.Boats.FlaxBundle(look, Flax.BundleThick, Flax.BundleThick * 0.8f, Flax.BundleLength)))
+        if (!KitDrawn(go.transform, look => PartsDrawn.Draw(look, "Bundle", CarriedParts.FlaxBundle(Flax.BundleThick, Flax.BundleThick * 0.8f, Flax.BundleLength), BuildingKit.Of(KitLook.Flax))))
         {
             var leaf = BuildingKit.Of(KitLook.Flax) ?? (Islands.Instance != null ? Islands.Instance.palmLeaf : null);
             var bundle = Bare(go.transform, PrimitiveType.Cube, "Bundle", Vector3.one, Quaternion.identity);
@@ -155,7 +154,7 @@ public class LooseThings : MonoBehaviour
         solid.direction = 2;
         solid.radius = Haul.TimberRadius;
         solid.height = Haul.TimberLength;
-        if (!KitDrawn(go.transform, look => LandFaces.Boats.WreckLog(look, Haul.TimberRadius * 2f, Haul.TimberLength)))
+        if (!KitDrawn(go.transform, look => PartsDrawn.Draw(look, "Hewn log", WreckParts.Log(Haul.TimberRadius * 2f, Haul.TimberLength), BuildingKit.Of(KitLook.Log))))
         {
             var trunk = Bare(go.transform, PrimitiveType.Cylinder, "Trunk", new Vector3(Haul.TimberRadius * 2f, Haul.TimberLength * 0.5f, Haul.TimberRadius * 2f), Quaternion.Euler(90f, 0f, 0f));
             var wood = Wood();
@@ -256,7 +255,7 @@ public class LooseThings : MonoBehaviour
         go.transform.SetPositionAndRotation(at, turn);
         go.transform.localScale = new Vector3(Haul.ResinSize, Haul.ResinSize * 0.75f, Haul.ResinSize);
         go.AddComponent<BoxCollider>().size = Vector3.one * 0.8f;
-        if (!KitDrawn(go.transform, look => LandFaces.Boats.ResinLump(look, Haul.ResinSize)))
+        if (!KitDrawn(go.transform, look => PartsDrawn.Draw(look, "Lump", CarriedParts.ResinLump(Haul.ResinSize), BuildingKit.Of(KitLook.Resin))))
         {
             var drawn = Bare(go.transform, PrimitiveType.Sphere, "Lump", Vector3.one, Quaternion.identity);
             var resin = BuildingKit.Of(KitLook.Resin);
@@ -760,7 +759,7 @@ public class LooseThings : MonoBehaviour
         solid.direction = 2;
         solid.radius = RolledSailThick * 0.5f;
         solid.height = RolledSailLength;
-        if (!KitDrawn(go.transform, look => LandFaces.Boats.SailRoll(look, RolledSailThick, RolledSailLength)))
+        if (!KitDrawn(go.transform, look => PartsDrawn.Draw(look, "Roll", CarriedParts.SailRoll(RolledSailThick, RolledSailLength), BuildingKit.Of(KitLook.Cloth))))
         {
             var roll = Bare(go.transform, PrimitiveType.Cylinder, "Roll", new Vector3(RolledSailThick, RolledSailLength * 0.5f, RolledSailThick), Quaternion.Euler(90f, 0f, 0f));
             var cloth = BuildingKit.Of(KitLook.Cloth) ?? (Castaway.Instance != null ? Castaway.Instance.cloth : null);
