@@ -852,10 +852,10 @@
   "question": "where do the built game's 12 GB go, by kind (textures, render targets, meshes, the managed heap, the graphics driver) and by its largest things, at the home, after a long sail and at the great city, and how much of it is held whatever the player does?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Answered",
+  "result": "About 10 of a build's 12 GB is the graphics driver's shader cache mapped into the game, not the game's own memory, which is 2.4 GB (1.8 GB at home, 2.8 after a 30 km sail, 3.8 at the city's quay). The driver's cache for the game is 25.6 GB on disk; clearing or capping it is the user's call.",
+  "path": "docs/research/experiments/1277-build-memory/README.md"
  },
  {
   "issue": 1278,
@@ -863,10 +863,10 @@
   "question": "how much memory do the copies of our made meshes kept beside the graphics card's (the great city's 260 MB twice over) hold, and would letting go of those nothing reads back cut the game's memory with no picture changed?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Take it",
+  "result": "The meshes' readable main-memory copies hold 230 MB at home and 618 MB at the city; only 40 MB is read, by colliders. Letting the rest go: the city's meshes (about 300 MB), the path stones (74 MB), and 230 MB of meshes on no renderer.",
+  "path": "docs/research/experiments/1277-build-memory/README.md"
  },
  {
   "issue": 1280,
