@@ -904,7 +904,9 @@ and the sailing word follows once in brackets.
   **wind belt** with its wind, so the streams of two belts side by side run opposite ways; a **channel current** runs
   through the gap between two islands whose shores lie close, the way the nearer stream runs, faster the narrower the
   gap. Fixed by the seed and the islands' places. Read at its edge by a line of foam, a change of the water's colour,
-  and kelp and birds gathered along it. Not the **tide**.
+  and kelp and birds gathered along it: its **foam line**. An **eddy** is the quieter water just down-current of an
+  island's point or a channel's mouth (#1323's experiment gathers the open sea's fish along foam lines and in eddies).
+  Not the **tide**.
 
 **Crow's nest**
 : The small platform high on the ship's middle mast, reached by the rope ladders (D21). The highest eye on a boat.

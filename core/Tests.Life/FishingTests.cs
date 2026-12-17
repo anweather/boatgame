@@ -453,4 +453,52 @@ public class FishingTests
         var again = FishADay(g, true, 20f, 1);
         Assert.AreEqual(rows[2].kg, again.kg, "the same day fished again is the same day");
     }
+
+    static List<LineShoal> InSquare(FishingGrounds g, Vector2 from, int cells)
+    {
+        var list = new List<LineShoal>();
+        int i0 = Mathf.FloorToInt(from.x / FishingGrounds.Cell), j0 = Mathf.FloorToInt(from.y / FishingGrounds.Cell);
+        for (int j = j0; j < j0 + cells; j++)
+            for (int i = i0; i < i0 + cells; i++)
+            {
+                var s = g.In(i, j);
+                if (s != null) list.Add(s);
+            }
+        return list;
+    }
+
+    static Vector2 OpenSea(int seed)
+    {
+        var home = IslandPlan.Home(seed);
+        return home.centre + new Vector2(home.half + 3000f, -1000f);
+    }
+
+    [Test]
+    public void AGatheringOfOneLeavesTheShoalsAsTheyWere()
+    {
+        var from = OpenSea(Seed);
+        var today = InSquare(HomeGrounds(), from, 40);
+        var ones = InSquare(new FishingGrounds(Seed, new PlanWater(Seed, Biomes.Find("palms").fish, OpenFish), at => 1f), from, 40);
+        Assert.Greater(today.Count, 10);
+        Assert.AreEqual(today.Count, ones.Count);
+        for (int k = 0; k < today.Count; k++)
+        {
+            Assert.AreEqual(today[k].id, ones[k].id);
+            Assert.AreEqual(today[k].kind, ones[k].kind);
+            Assert.AreEqual(today[k].at, ones[k].at);
+        }
+    }
+
+    [Test]
+    public void AGatheringMovesTheShoalsAndNoneEmptiesTheSea()
+    {
+        var from = OpenSea(Seed);
+        float split = from.x + 20f * FishingGrounds.Cell;
+        var water = new PlanWater(Seed, Biomes.Find("palms").fish, OpenFish);
+        var leaning = InSquare(new FishingGrounds(Seed, water, at => at.x < split ? 0.3f : 1.7f), from, 40);
+        int west = leaning.Count(s => s.at.x < split), east = leaning.Count - west;
+        Assert.Greater(east, west * 2, "more where the gathering is more");
+        var none = InSquare(new FishingGrounds(Seed, new PlanWater(Seed, Biomes.Find("palms").fish, OpenFish), at => 0f), from, 40);
+        Assert.AreEqual(0, none.Count);
+    }
 }
