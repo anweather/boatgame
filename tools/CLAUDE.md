@@ -692,7 +692,9 @@ install [--at 03:00] | show | remove | run`: a task "Boatgame nightly", while th
 `C:\Users\Andrew\Nightly\nightly.cmd`, which carries the PATH of the shell that installed it). It works in its own
 clone, `C:\Users\Andrew\Nightly\boatgame` (never a builder's; the robot figure copied in; its `Library` kept from
 night to night), and only when `origin/develop` has commits since the last night outside `docs/` (else a
-line "no changes, skipped" in the summary; `--force` runs it anyway). It waits up to an hour for the graphics lock
+line "no changes, skipped" in the summary; `--force` runs it anyway). `nightly.cmd` moves the clone to
+`origin/develop` before it starts the clone's own script, and a night on a retired line or on one unmoved three days
+fails with a `FAILED:` line, not a skip (T178, `lib/nightly.mjs`'s `lineFault`; after changing either, `install` again). It waits up to an hour for the graphics lock
 (a builder's work) or skips the night and says so; then resets the clone to the tip, opens its own Editor, builds,
 and runs the guards, the playthrough (`tools/check/playthrough.mjs <folder>`: fifteen stops through the problem areas,
 each filmed from one's own eyes and from beside), the golden views, the quick scripted run twice on its build (B400: any

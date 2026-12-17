@@ -522,6 +522,12 @@ has changed outside `docs/` since the last night (`tools/CLAUDE.md`, "The nightl
 clone; it waits up to an hour for the graphics lock and otherwise skips the night, saying so in
 `C:\Users\Andrew\Nightly\summary.md`. Builders: leave nothing holding the lock overnight.
 
+**Where it looks (T178):** the work line, `develop`, named once in `tools/lib/branches.mjs`. The scheduler's
+`C:\Users\Andrew\Nightly\nightly.cmd` (written by `node tools/make/nightly-install.mjs install`) moves the clone to
+`origin/develop` before it starts the clone's own `tools/make/nightly.mjs`, so a clone left on an old line comes back to
+it; a nightly on a retired line, or on a line that has not moved for three days, fails with a plain line in the summary
+(`FAILED: ...`) instead of skipping quietly. From 12-06 to 12-17 it skipped every night on the retired line; after a change to the line or to `nightly.cmd`'s making, run `nightly-install.mjs install` again.
+
 **What to do with a failure (the curator, each morning):** read the summary's last line. For each failure in the
 night's `index.html` (what failed is first): a guard that broke since last night names its task, so reopen that task
 or make a new one with the guard's number and film; a guard that fails as it did (a problem not yet fixed) needs
