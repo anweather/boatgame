@@ -81,15 +81,20 @@ table by its plan), so `Shoal.Near` only gathers them: on the grown home it walk
 370 ms a look under the scripted clock. The reef's roof grid (`Reef.RoofHeights`) works its rows across the cores; under
 the scripted clock its parts are named in the cost lines (`Reef.Near`, `Reef.Grow`, `Reef.RoofHeights`, `Reef.Build`).
 
-**A patch's work is spread (T90):** each patch first measures where a tunnel's roof would be (`Reef.RoofHeights`,
-two of the island's heights at each point of a 0.7 m grid, about 15 ms on the PC) on a worker thread, then grows its
-rows, as many a frame as fit `FrameWork` (each row `RowWork` and the points it adds: a row with nothing in it about
-0.15 ms on the PC, and 0.17 ms more a thousand points), then makes its mesh (`ReefShape.Building`) a step a frame: its points, colours and sway;
-its triangles; its normals; its bounds. Before, the roof's grid was measured in the frame the patch began, for every
-patch of an island with tunnels, so aboard off the village about 26 frames a minute took 18 to 22 ms. Under the
-scripted clock (`GameClock.Scripted`) a patch is made as before (`RowsAFrame`, 6 rows a frame, the roof's grid and the
-mesh in one frame each), so a scripted run's lines are the same; on the grown home (C174) one row a frame
-(`GrownRowsAFrame`: its heights cost about 78 us a point against today's 4).
+**A patch's work is spread (T90), its points grown on a worker (B487):** each patch first measures where a tunnel's
+roof would be (`Reef.RoofHeights`, two of the island's heights at each point of a 0.7 m grid, about 15 ms on the PC) on a
+worker thread. Then its points are grown on a worker (`ReefGrowing.Guess`, core, with `Look/ReefShape`): each point's
+draws hang on the bed under the points before it (whether one grows, and how much room it has), and the bed is a ray
+cast down onto whatever is drawn there (the ground, a rock, a tunnel's roof), which only the main thread may ask. So a
+bed not yet known is guessed from the island's plan, the points so guessed are cast together as one batch of
+`RaycastCommand`s on the main thread (`Reef.Cast`, the cost line `Reef.Beds`), and the patch is grown again on the
+worker until nothing is guessed: the same coral, kinds, sizes and colours as casting each bed as it comes
+(`core/Tests.Life/ReefGrowingTests.cs`). Last its mesh is made a step a frame (`ReefMesh.Building`): its points, colours
+and sway; its triangles; its normals; its bounds. Before B487 the points were grown on the main thread, held to 2 ms a
+frame but checked only between rows, so a still view near a reef spent 2.5 to 2.7 ms a frame on it (worst frame 17.8
+ms). Under the scripted clock (`GameClock.Scripted`) a patch is grown on the main thread, each bed cast as it comes
+(`RowsAFrame`, 6 rows a frame, the roof's grid and the mesh in one frame each), so a scripted run's lines are the same; on
+the grown home (C174) one row a frame (`GrownRowsAFrame`: its heights cost about 78 us a point against today's 4).
 
 **The roof's grid only where a tunnel reaches (C174):** `IslandPlan.TunnelsMayReach` says, from the bent bearing alone
 (a tunnel lowers the reef only within 4.65 m / (0.75 reefAt) of its bearing), whether a tunnel may change the ground

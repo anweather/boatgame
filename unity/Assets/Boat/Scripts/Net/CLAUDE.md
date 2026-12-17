@@ -261,8 +261,10 @@ stops only this clone's build, by its path, never another clone's.
   In a session the gong (and the Debug page's time) moves the day at the next whole second of the shared clock at
   least 0.5 s on, on every machine at once (`SwitchPlan.DayMovesAt`, `Sky.ShiftHourAt`, `NetWorld`'s `hourNext`,
   B276); before, the host moved at once and the joiner a network tick later, and the check failed 7 runs in 10.
-- `far` (200, B145): the host moves the shared clock to a great storm of seed 1 25 km south of home and lays the raft
-  there; the joiner holds on aboard in it, the host stands on the village's dock (`farswap`: the other way round).
+- `far` (230, B145, B455): the host moves the shared clock to a great storm of seed 1 21 km north of home (world time
+  111500 s, its sea growing to 8 m, a seeded rogue due 925 m off at 111610 s; the old storm 25 km south was gone once
+  the weather changed) and lays the raft there; both machines log the same `ROGUE storm raised` line, whoever is in
+  it; the joiner holds on aboard in it, the host stands on the village's dock (`farswap`: the other way round).
   `Net/Runs/NetFarTest` adds itself from its own file. Each machine logs `NET FAR` every 5 s for 2 minutes;
   `node tools/make/far-storm.mjs <folder>` sets them side by side: the raft's height, tilt and place as each has it, the
   wave height each machine's sea has at it, and how far apart.

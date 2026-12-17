@@ -121,4 +121,22 @@ public class FreakWaveTests
             Assert.That((peak - w.StartTick) / (double)Tps, Is.GreaterThan(5));
         }
     }
+
+    [Test]
+    public void EachBoatIsSignedByTheSeaAtItself()
+    {
+        var freaks = new FreakWaves();
+        var book = new ChanceBook(7);
+        var boats = new[] { "Own raft 2", "Ship" };
+        var seas = new[] { 1.2f, 6f };
+        int calm = 0, storm = 0;
+        for (double t = 0; t < 30 * FreakWaves.Hour; t += 1.0)
+        {
+            var hit = freaks.Step(book, boats, seas, t);
+            if (hit == "Own raft 2") calm++;
+            if (hit == "Ship") storm++;
+        }
+        Assert.AreEqual(0, calm, "no freak wave in calm water while another boat is in a great storm");
+        Assert.Greater(storm, 0, "the boat in the great storm meets them");
+    }
 }

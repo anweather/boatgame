@@ -864,7 +864,11 @@ about, so the water a rogue pours aboard is the boats' as a storm crest's is (B2
 `StormRogues` (`Scripts/Strike/`, the core's) cuts the sea into squares `Cell` (2 km) across and times `Slot` (10 min)
 long; the seed alone says which square and time holds one (half of them, `Share`), where in it and when (D2).
 `StormRoguesComing` (on the sea, `StormRoguesPart`) watches each second of the world's clock, on the keeper or alone: a
-rogue due within 1.5 km of the view comes only where the sea is a great storm's (its strength `GreatFrom` 4.9 and up),
+rogue due within 1.5 km of any player's eyes (the keeper's view and each crew member's, `Crews.Shared`, B455) comes
+only where the sea there is a great storm's (its strength `GreatFrom` 4.9 and up). Within 1.5 km of the keeper's view
+that is the scene's sea; farther it is the weather ahead at that place (`StormRoguesComing.SeaAt`: `WeatherAhead`'s sea
+strength, `SeaOfWeatherAhead`'s height), so a friend far away meets the rogues a lone player there would. A rogue near
+two players is raised once,
 and `Meteors.StormRogue` raises it as the charm's rogue is raised (`WaveGroup.Rogue`, `RingInSea`, D41's sea sum) and
 sends it to every peer as a charm's cast (`StormRogueSent`, the sea's height in the cast's `from.y`), so the hulls float
 on and the sea draws the same wave on every machine. Its length is 16 times the sea's significant height (60 to 260 m),
@@ -891,7 +895,7 @@ far in front of the eye).
 
 Besides the seed's rogues, a great storm aims one at a boat now and then, a chance moment: `FreakWaves` (`Scripts/World/`,
 the core's) begins the world's big-sea moment (`ChanceKind.BigSea`) for a boat with crew aboard (`Boat.Crew`) while the
-sea's strength is a great storm's, its sign that strength over 4.9; the chance book settles it (about one in 13 minutes
+sea's strength at that boat is a great storm's (`SeaAt` as above; B455, before it was the keeper's sea for every boat), its sign that strength over 4.9; the chance book settles it (about one in 13 minutes
 of waiting), and never for a boat that met one within the hour (`FreakWaves.Hour`, saved with the game,
 `SaveGame.freakWaves`). An eased storm passes the waiting moment. When it happens `StormRoguesComing` raises the storm's
 rogue to peak where the boat will be (her drift over the last 10 s, `Drift`, times the rogue's time to peak), sent to
