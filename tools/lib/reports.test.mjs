@@ -405,6 +405,18 @@ test('pennant: the joiner pennant against the host one, by the shared clock, in 
   assert.equal(reports.pennant(host, joined.replace(/ client /g, ' host ')).ok, false);
 });
 
+test('pennant: the moments while a pennant swings round to a wind that turned are left out, as the joiner joining into the host\'s wind set by hand (B498)', () => {
+  const row = (who, clock, pennant, way) => `t=1.0 ${who} listening=True clients=2 clock=${clock} world=1 hour=1 times=1.0 | Log raft at (1.00,0.00,2.00) water=0.00 heading=10 rudder=0 roll=0.0 blade=0.0 pennant=${pennant} | wind toward ${way} at 4.000 breeze none`;
+  const host = ['9.00', '10.00', '11.00', '12.00', '13.00', '14.00', '15.00', '16.00', '17.00'].map((c) => row('host', c, '43.0/5.0', '36.87')).join('\n');
+  const swings = [row('client', '0.00', '120.0/5.0', '119.83'), row('client', '10.00', '23.0/5.0', '36.87'), row('client', '12.00', '32.0/5.0', '36.87'), row('client', '14.00', '41.0/5.0', '36.87'), row('client', '16.00', '43.0/5.0', '36.87')].join('\n');
+  const r = reports.pennant(host, swings);
+  assert.ok(r.ok, r.lines[0]);
+  assert.equal(r.kinds.breeze.n, 1);
+  assert.match(r.lines[0], /3 within 5 s of the wind turning left out/);
+  const never = swings.replace(/pennant=43.0\/5.0 \| wind toward 36.87 at 4.000 breeze none$/, 'pennant=120.0/5.0 | wind toward 36.87 at 4.000 breeze none');
+  assert.equal(reports.pennant(host, never).ok, false);
+});
+
 test('pennant: moments with the two players far apart are left out, each feeling the wind at its own place (T160)', () => {
   const row = (who, clock, pennant, x) => `t=1.0 ${who} listening=True clients=2 clock=${clock} world=1 hour=1 times=1.0 | Log raft at (1.00,0.00,2.00) water=0.00 heading=10 rudder=0 roll=0.0 blade=0.0 pennant=${pennant} | wind toward 90.00 at 3.000 breeze none | player ${who === 'host' ? 0 : 1} (me) at (${x},1.00,0.00) on Log raft`;
   const host = ['9.00', '10.00', '11.00', '12.00', '13.00'].map((c) => row('host', c, '170.0/5.0', '0.00')).join('\n');
