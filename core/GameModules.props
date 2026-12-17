@@ -601,6 +601,7 @@
     <GameModuleFile Include="$(Game)Sound/LoopPitch.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Muffle.cs"                                     Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SurfHeard.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Net/Domains.cs"                                      Module="net" />
     <GameModuleFile Include="$(Game)Net/HostClockFollow.cs"                              Module="net" />
     <GameModuleFile Include="$(Game)Net/NetVersion.cs"                                   Module="net" />
     <GameModuleFile Include="$(Game)Net/NetWords.cs"                                     Module="net" />

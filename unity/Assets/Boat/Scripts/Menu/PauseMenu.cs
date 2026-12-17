@@ -769,6 +769,7 @@ public class PauseMenu : MonoBehaviour
         if (loading || !SavesHere) return;
         var save = SaveGame.Read(Store, SaveName, Format, out string said);
         if (save == null) { Say(said ?? SaveGame.NothingSaved); return; }
+        Peers.Net.TakeBoatsBack();
         Show(false);
         if (said != null) Say(said);
         keeping = true;
@@ -797,7 +798,7 @@ public class PauseMenu : MonoBehaviour
     static void SaveBoats(SaveGame save)
     {
         var canoe = Canoe();
-        save.canoeLaid = canoe != null && !canoe.Stowed && !canoe.remote;
+        save.canoeLaid = canoe != null && !canoe.Stowed && (!canoe.remote || Shared.Keeper);
         if (save.canoeLaid)
         {
             save.canoeAt = canoe.Root.transform.position;
