@@ -26,8 +26,6 @@ Material:
     m_Ints: []
     m_Floats:
     - _Kind: 0
-    - _StreamParts: 0
-    - _StreamPartsLength: 1
     m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1
