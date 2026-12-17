@@ -6,7 +6,7 @@ import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machi
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|chartleave|linelate|citylate|cityawayjoiner|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|mastrace|chartleave|linelate|citylate|cityawayjoiner|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -66,6 +66,7 @@ const flags = {
   citydoors: { joiner: ['-city', '-city-doors-test'], hoster: ['-city', '-city-doors-test'], aboard: false },
   land: { joiner: ['-net-test-land'], hoster: ['-net-test-land'], aboard: true, apart: true },
   spar: { joiner: ['-net-test-spar'], hoster: ['-net-test-spar'], aboard: true },
+  mastrace: { joiner: ['-net-test-mast'], hoster: ['-net-test-mast'], aboard: false },
   lash: { joiner: ['-net-test-lash'], hoster: ['-net-test-lash'], aboard: true },
   leave: { joiner: ['-net-test-leave'], hoster: ['-net-test-leave'], aboard: true, apart: true, joinerSave: '{"version":17,"world":123.0,"when":"the joiners own game"}' },
   own: { joiner: ['-net-test-own'], hoster: ['-net-test-own'], aboard: true },
@@ -283,6 +284,16 @@ try {
       const h = judge(rows(logs.host, 'host'), 'the host'), j = judge(rows(logs.client, 'joiner'), 'the joiner');
       say(`a quay post by its number and its place: ${h.said}; ${j.said}`);
       if (!city || !h.good || !j.good) code = 1;
+    }
+    if (mode === 'mastrace') {
+      const at = (log, who) => new Map(reports.linesOf(log).map((l) => new RegExp(`NET MAST race (\\d+) ${who} at \\+[\\d.]+ s: state (\\d+), held here (\\w+)`).exec(l)).filter(Boolean).map((m) => [Number(m[1]), { state: Number(m[2]), here: m[3] === 'True' }]));
+      const h = at(logs.host, 'host'), j = at(logs.client, 'joiner');
+      const holder = (st) => (st === 2 ? 'the host' : st === 3 ? 'the joiner' : st === 0 ? 'no one' : `state ${st}`);
+      const agree = (r) => { const a = h.get(r), b = j.get(r); return b && a.state === b.state && a.here === (a.state === 2) && b.here === (b.state === 3); };
+      const good = [...h.keys()].filter(agree), hostWon = good.filter((r) => h.get(r).state === 2);
+      const off = [...h.keys()].filter((r) => !agree(r)).map((r) => `race ${r}: the host says ${holder(h.get(r).state)} and ${h.get(r).here ? 'carries it' : 'does not carry it'}, the joiner says ${holder(j.get(r)?.state)} and ${j.get(r)?.here ? 'carries it' : 'does not carry it'}`);
+      say(`mastrace: ${h.size} races; 2.5 s after, both machines agree on who holds it, and only the holder's copy carries it, in ${good.length}; the host kept it in ${hostWon.length}${off.length ? `; ${off.join('; ')}` : ''}`);
+      if (h.size < 10 || good.length < h.size || hostWon.length === 0) { say('mastrace: FAIL'); code = 1; }
     }
     if (mode === 'linelate') {
       const shown = reports.linesOf(logs.client).map((l) => /NET LINE the joiner's machine shows the line out ([\d.]+) s after it joined \(baited=(\w+)\)/.exec(l)).find(Boolean);

@@ -266,6 +266,7 @@ public class VillageMast : MonoBehaviour
             Release();
             return;
         }
+        if (mine && keeper && State != 2 + Me) Release();
         var cam = Camera.main;
         if (State == 0)
         {

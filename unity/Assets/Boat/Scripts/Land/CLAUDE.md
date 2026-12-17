@@ -330,6 +330,12 @@ then the wind comes back as it would. `GLASS` lines in the log.
 - Shared (`NetWorld`: the gust's moment and place, the new mast; `NetBoat`:
   the spare), saved (version 5: the mast broken, the spare, the gust, the new
   mast).
+- Two hands on the new mast at once (B454): the host acts on a mast's put-down or
+  step only from the player its state says holds it (`NetWorld.MastHeldBySender`,
+  `NET refused: ...`), and a host whose own state no longer has it lets go there.
+  `make/net.mjs <folder> 260 local mastrace` (`Net/Runs/NetMastTest`): ten races at
+  one shared moment, the joiner letting go 0.6 s after; 2.5 s on, both machines must
+  agree who holds it, only the holder's copy carrying it.
 
 ### The first landing, checked
 
