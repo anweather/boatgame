@@ -1044,9 +1044,9 @@
   "question": "sailing across the sea, how often does a new island come into sight, how long are the stretches with nothing new, and does every island's summit show a next island to sail for?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
+  "status": "answered",
+  "verdict": "level",
+  "result": "Every island shows another to sail for: no dead ends in 1,639 islands on three seeds. In a scattered sea a hurried raft sees a new island every 2 to 3 minutes, about 5 standing out at once; the open ocean has blanks of 30 minutes or more, as meant. No change to the islands is needed. A look from the deck and a playtest decide the rest.",
   "path": "",
   "tags": [
    "islands-in-sight"
