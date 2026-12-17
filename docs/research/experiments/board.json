@@ -1142,5 +1142,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1327,
+  "theme": "water",
+  "question": "does the raft capsize in a storm disc on the storm's young, steep sea, and would a storm sea that lengthens as it ages (height first, then length) leave her riding out the grown sea and in danger only at the storm's young edge?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1328,
+  "theme": "water",
+  "question": "would a storm's swell whose sets tell its distance (a ragged mix of periods near the storm, long clean sets with long lulls far off) let a crew judge from the swell alone how far off a storm is, where now its sets are the same at any distance?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
