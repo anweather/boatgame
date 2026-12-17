@@ -1,0 +1,180 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+// Renders the game's own sounds to WAV files with no Unity (T179): each recipe the sea, the world, the deeds and the names ask for (SeaRecipes, WorldRecipes, DeedRecipes, AskedRecipes, ThunderSound), played at named settings with the game's own levels and pitches, and a list of what each file is (ours.tsv). Usage: soundrender [folder].
+public static class Program
+{
+    const float SeaVolume = 0.7f, Long = 20f;
+    const float WalkSpeed = 1.5f, SwimSpeed = 1f, StrokePeriod = 1.6f, SurfPeriod = 9f;
+
+    static string folder;
+    static readonly List<string> list = new();
+
+    public static int Main(string[] args)
+    {
+        folder = args.Length > 0 ? args[0] : "unity/Builds/sound/T179/ours";
+        Directory.CreateDirectory(folder);
+        Sea();
+        World();
+        Deeds();
+        Asked();
+        File.WriteAllLines(Path.Combine(folder, "ours.tsv"), list);
+        Console.WriteLine($"{list.Count} sounds in {Path.GetFullPath(folder)}");
+        return 0;
+    }
+
+    static void Save(string file, string group, string setting, Track track)
+    {
+        track.Write(Path.Combine(folder, file + ".wav"));
+        list.Add($"{file}\t{group}\t{setting}");
+    }
+
+    static void Sea()
+    {
+        var wind = SeaRecipes.Wind.Looped();
+        foreach (var (name, air) in new[] { ("calm", 1f), ("breeze", 8f), ("gale", 20f) })
+            Save("wind-" + name, "wind", $"wind in the ears at {air} m/s of air", new Track(Long).Loop(wind, SeaRecipes.WindLoud(air) * SeaVolume, SeaRecipes.WindPitch(air)));
+
+        var wash = SeaRecipes.Sea.Looped();
+        foreach (var (name, hs, strength) in new[] { ("calm", 0.3f, 0.5f), ("breeze", 1.2f, 2.5f), ("gale", 4f, 4.5f) })
+        {
+            float breaking = SeaRecipes.Breaking(strength);
+            Save("sea-" + name, "sea", $"the open sea's wash, waves {hs} m, wind strength {strength}", new Track(Long).Loop(wash, SeaRecipes.WashLoud(hs, breaking, 1f) * SeaVolume, SeaRecipes.WashPitch(breaking)));
+        }
+
+        var rain = SeaRecipes.Rain.Looped();
+        foreach (var (name, falling) in new[] { ("light", 0.3f), ("heavy", 1f) })
+            Save("rain-" + name, "rain", $"rain falling {falling}", new Track(Long).Loop(rain, SeaRecipes.RainLoud(falling) * SeaVolume, 1f));
+
+        var hull = SeaRecipes.Hull.Looped();
+        foreach (var (name, through) in new[] { ("slow", 2f), ("fast", 7f) })
+            Save("hull-" + name, "hull", $"water along the hull at {through} m/s", new Track(Long).Loop(hull, SeaRecipes.HullLoud(through) * SeaVolume, SeaRecipes.HullPitch(through)));
+
+        Save("motor", "motor", "a motor at 0.6 throttle, 3 m/s", new Track(8f).Loop(SeaRecipes.Motor.Looped(), (0.25f + 0.45f * 0.6f) * SeaVolume, 0.55f + 0.6f * 0.6f + 0.02f * 3f));
+        Save("mast-creak", "creak", "a mast strained full", new Track(8f).Loop(SeaRecipes.Creak.Looped(), 0.5f * SeaVolume, 1.1f));
+        Save("whirlpool", "whirlpool", "a whirlpool at full hearing", new Track(Long).Loop(SeaRecipes.Whirlpool.Looped(), SeaRecipes.RoarTop * SeaVolume, 1.05f));
+
+        var landing = SeaRecipes.Landing.Once();
+        var landings = new Track(8f);
+        for (int i = 0; i < 4; i++) landings.Once(landing, 0.5 + 2.0 * i, (0.5f + 0.15f * i) * SeaVolume * 0.6f, 1.2f - 0.15f * i);
+        Save("landing", "landing", "four hulls landing off crests, harder each time", landings);
+
+        Save("mix-breeze", "mix", "all a sailor hears on a fair day: wind 8 m/s, waves 1.2 m, hull 3 m/s",
+            new Track(Long).Loop(wind, SeaRecipes.WindLoud(8f) * SeaVolume, SeaRecipes.WindPitch(8f))
+                .Loop(wash, SeaRecipes.WashLoud(1.2f, SeaRecipes.Breaking(2.5f), 1f) * SeaVolume, SeaRecipes.WashPitch(SeaRecipes.Breaking(2.5f)))
+                .Loop(hull, SeaRecipes.HullLoud(3f) * SeaVolume, SeaRecipes.HullPitch(3f)));
+        Save("mix-storm", "mix", "all a sailor hears in a great storm: wind 20 m/s, waves 4 m, heavy rain, hull 6 m/s",
+            Storm(wind, wash, rain, hull));
+        var under = Storm(wind, wash, rain, hull).Dulled(1f).Loop(DeedRecipes.Under.Looped(), DeedRecipes.UnderLevel, 1f);
+        Bubbles(under);
+        Save("under-storm", "under", "head under water in the great storm: the storm dulled, the hum and one's breath", under);
+    }
+
+    static Track Storm(float[] wind, float[] wash, float[] rain, float[] hull) =>
+        new Track(Long).Loop(wind, SeaRecipes.WindLoud(20f) * SeaVolume, SeaRecipes.WindPitch(20f))
+            .Loop(wash, SeaRecipes.WashLoud(4f, SeaRecipes.Breaking(4.5f), 1f) * SeaVolume, SeaRecipes.WashPitch(SeaRecipes.Breaking(4.5f)))
+            .Loop(rain, SeaRecipes.RainLoud(1f) * SeaVolume, 1f)
+            .Loop(hull, SeaRecipes.HullLoud(6f) * SeaVolume, SeaRecipes.HullPitch(6f));
+
+    static void Bubbles(Track track)
+    {
+        var takes = Array.ConvertAll(DeedRecipes.Bubbles, r => r.Once());
+        double at = Muffle.FirstBreath;
+        for (int b = 0; at < Long; b++)
+        {
+            track.Once(takes[b % 3], at, DeedRecipes.BubbleLevel, 0.92f + 0.08f * (b % 4));
+            at += Muffle.BreathAfter(b);
+        }
+    }
+
+    static float Behind(double t, double period) => (float)(t / period % 1.0) - 0.3f;
+
+    static void World()
+    {
+        var surf = WorldRecipes.Surf.Looped();
+        foreach (var (name, h0) in new[] { ("calm", 0.5f), ("swell", 2f) })
+        {
+            var loud = Track.Eased(t => WorldRecipes.SurfLevel * SurfHeard.Loud(SurfHeard.Crash(Behind(t, SurfPeriod))), 0.08, 20.0);
+            Save("surf-" + name, "surf", $"surf breaking on a shore, waves {h0} m, every {SurfPeriod} s, heard from near", new Track(20f).Loop(surf, loud, _ => SurfHeard.Pitch(h0)));
+        }
+        Save("falls", "falls", "the waterfall at its pool", new Track(Long).Loop(WorldRecipes.Falls.Looped(), WorldRecipes.FallsLevel, 1f));
+        Save("stream", "stream", "the stream beside it", new Track(Long).Loop(WorldRecipes.Stream.Looped(), WorldRecipes.StreamLevel, 1f));
+        Save("fire", "fire", "a village fire, lit, size 1", new Track(Long).Loop(WorldRecipes.Fire(0).Looped(), WorldRecipes.FireLevel, 1f));
+        foreach (var (name, cry) in new[] { ("tern", WorldRecipes.Tern), ("booby", WorldRecipes.Booby), ("frigatebird", WorldRecipes.Frigatebird) })
+        {
+            var clip = cry.Once();
+            var track = new Track(6f);
+            for (int i = 0; i < 4; i++) track.Once(clip, 0.4 + 1.3 * i, WorldRecipes.CryLevel, 0.9f + 0.2f * ((i * 37) % 100) / 100f);
+            Save("cry-" + name, "birds", $"a {name} crying four times", track);
+        }
+    }
+
+    static void Deeds()
+    {
+        Walk("steps-sand", "walking on sand", DeedRecipes.Sand, DeedRecipes.StepLevel * DeedRecipes.SandShare, 1f, false);
+        Walk("steps-boards", "walking on a deck", DeedRecipes.Boards, DeedRecipes.StepLevel, 1f, true);
+        foreach (var (name, depth) in new[] { ("ankle", 0.2f), ("knee", 0.5f), ("waist", 0.9f) })
+        {
+            float deep = Mathf.InverseLerp(0.05f, 1.1f, depth);
+            var kind = DeedRecipes.Wade(depth < DeedRecipes.WadeKnee ? 0 : depth < DeedRecipes.WadeWaist ? 1 : 2);
+            Walk("wade-" + name, $"wading {depth} m deep", kind, DeedRecipes.StepLevel * Mathf.Lerp(DeedRecipes.WadeShallow, DeedRecipes.WadeDeep, deep), 1.05f - 0.15f * deep, false);
+        }
+
+        var stroke = DeedRecipes.Stroke.Once();
+        var swim = new Track(8f);
+        int steps = 0;
+        for (double at = 0.3; at < 8.0; at += DeedRecipes.SwimStroke / SwimSpeed) swim.Once(stroke, at, DeedRecipes.StrokeLevel, 0.9f + 0.1f * (steps++ % 3));
+        Save("swim", "swim", "swimming at the surface", swim);
+
+        var dip = DeedRecipes.Dip.Once();
+        var pull = DeedRecipes.Pull.Once();
+        var oars = new Track(Long);
+        for (double at = 0.3; at < Long; at += StrokePeriod)
+            for (int side = 0; side < 2; side++)
+            {
+                oars.Once(dip, at, DeedRecipes.OarLevel, 0.95f + 0.1f * side);
+                oars.Once(pull, at + 0.12 * StrokePeriod, DeedRecipes.OarLevel * 0.7f, 0.95f + 0.1f * side);
+            }
+        Save("oars", "oars", $"rowing, both oars, a stroke each {StrokePeriod} s", oars);
+
+        float air = 8f;
+        Save("sail-flap", "sail", $"a sail flapping, not pulling, in {air} m/s of air", new Track(8f).Loop(DeedRecipes.Flap.Looped(), DeedRecipes.SailLevel * Mathf.Clamp01(air / 8f), 0.8f + Mathf.Clamp01(air / 12f) * 0.5f));
+        Save("sail-fill", "sail", "a sail filling, three times", new Track(5f).Once(DeedRecipes.Fill.Once(), 0.3, DeedRecipes.SailLevel).Once(DeedRecipes.Fill.Once(), 1.9, DeedRecipes.SailLevel).Once(DeedRecipes.Fill.Once(), 3.5, DeedRecipes.SailLevel));
+        Save("halyard", "sail", "the sail hauled up hand over hand", new Track(6f).Loop(DeedRecipes.Halyard.Looped(), DeedRecipes.SailLevel * DeedRecipes.HalyardShare, 1f));
+        Save("anchor", "anchor", "the anchor dropped: its splash, then its line running out", new Track(6f).Once(DeedRecipes.Plunge.Once(), 0.3, DeedRecipes.AnchorLevel)
+            .Loop(DeedRecipes.Line.Looped(), t => t > 0.4 && t < 4.5 ? DeedRecipes.AnchorLevel * 0.6f * Mathf.Clamp01(3f / 3f) : 0f, _ => 0.8f + Mathf.Clamp01(3f / 5f) * 0.4f));
+        Save("into-water", "water", "going into the water off a deck", new Track(2f).Once(DeedRecipes.Into.Once(), 0.2, DeedRecipes.WaterLevel));
+        Save("out-of-water", "water", "climbing out of the water", new Track(2f).Once(DeedRecipes.OutOf.Once(), 0.2, DeedRecipes.WaterLevel * 0.7f));
+        Save("logs", "logs", "the raft's logs: a thud on sand, a knock on another, a splash", new Track(3f).Once(DeedRecipes.Thud.Once(), 0.2, DeedRecipes.LogLevel).Once(DeedRecipes.Knock.Once(), 1.0, DeedRecipes.LogLevel).Once(DeedRecipes.Splash.Once(), 1.8, DeedRecipes.LogLevel));
+    }
+
+    static void Walk(string file, string setting, SoundRecipe[] kind, float level, float pitch, bool boards)
+    {
+        var takes = Array.ConvertAll(kind, r => r.Once());
+        var creaks = Array.ConvertAll(DeedRecipes.Creak, r => r.Once());
+        var track = new Track(8f);
+        int steps = 0;
+        for (double at = 0.3; at < 8.0; at += DeedRecipes.Stride / WalkSpeed)
+        {
+            if (boards && DeedRecipes.Creaks(steps)) track.Once(creaks[steps % 3], at, level * DeedRecipes.CreakShare, pitch);
+            var take = takes[steps++ % 3];
+            track.Once(take, at, level, pitch * (0.95f + 0.05f * (steps % 2)));
+        }
+        Save(file, "steps", setting + $" at {WalkSpeed} m/s", track);
+    }
+
+    static void Asked()
+    {
+        foreach (var (group, recipe) in AskedRecipes.All)
+        {
+            var clip = recipe.Once();
+            Save("asked-" + Slug(recipe.name), group.ToLowerInvariant(), $"'{recipe.name}' played once", new Track(recipe.seconds + 0.4f).Once(clip, 0.2, 1f));
+        }
+        Save("thunder-rumble", "thunder", "thunder's rumble, any strike", new Track(8.4f).Once(ThunderSound.RumbleSamples(), 0.2, 1f));
+        Save("thunder-crack", "thunder", "thunder's crack over its rumble, a near strike", new Track(8.4f).Once(ThunderSound.RumbleSamples(), 0.2, 1f).Once(ThunderSound.CrackSamples(), 0.2, 1f));
+    }
+
+    static string Slug(string name) => name.ToLowerInvariant().Replace(": ", "-").Replace(' ', '-');
+}

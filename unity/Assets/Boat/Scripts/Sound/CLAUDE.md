@@ -2,7 +2,15 @@
 
 Code in `Assets/Boat/Scripts/Sound/` and `Scripts/Sound/SeaSound`. All made from
 numbers, no recordings (`Noise`: `Maker`, `Loop`, `Once`, fixed seeds, D2).
-Nobody has listened to it yet: the levels are sane by number only.
+Nobody has listened to it yet: the levels are sane by number only. It has been pictured and measured beside real
+recordings with no Unity (T179, `../../../../../docs/research/sound/first-look.md`).
+
+**The recipes are plain sums (T179):** every sound's recipe (its name, length, seed and sum, `SoundRecipe` in `Maker.cs`)
+and the levels and pitches the owners turn it by are in plain files Unity and the core both compile: `SeaRecipes`
+(`SeaSound`'s), `DeedRecipes` (`DeedSound`'s), `WorldRecipes` (`WorldSound`'s, the surf's crash in `SurfHeard`),
+`AskedRecipes` (the names', `AskedSounds`) and the thunder's `Sky/ThunderSound`; `Noise.cs` only makes Unity's clips
+from them. A new sound's recipe goes in one of these, so `node tools/sound/sound.mjs render` writes it as a WAV
+(`core/SoundRender`) and `core/Tests.Sound/RecipesTests` holds it.
 
 ## As a module (R25)
 

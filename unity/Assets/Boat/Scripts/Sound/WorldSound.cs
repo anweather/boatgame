@@ -8,8 +8,8 @@ public class WorldSound : MonoBehaviour
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    public const float FireLevel = 0.55f, BankedShare = 0.3f, SurfLevel = 1f, CryLevel = 0.35f, CriesWithin = 260f, ColoniesWithin = 2500f;
-    public const float FallsLevel = 1f, FallsNear = 30f, FallsFar = 1400f, FallsSteep = 0.8f, StreamLevel = 0.3f, StreamNear = 3f, StreamFar = 90f;
+    public const float FireLevel = WorldRecipes.FireLevel, BankedShare = WorldRecipes.BankedShare, SurfLevel = WorldRecipes.SurfLevel, CryLevel = WorldRecipes.CryLevel, CriesWithin = WorldRecipes.CriesWithin, ColoniesWithin = WorldRecipes.ColoniesWithin;
+    public const float FallsLevel = WorldRecipes.FallsLevel, FallsNear = WorldRecipes.FallsNear, FallsFar = WorldRecipes.FallsFar, FallsSteep = WorldRecipes.FallsSteep, StreamLevel = WorldRecipes.StreamLevel, StreamNear = WorldRecipes.StreamNear, StreamFar = WorldRecipes.StreamFar;
 
     readonly List<Voice> fires = new();
     Voice surf, falls, stream;
@@ -29,59 +29,12 @@ public class WorldSound : MonoBehaviour
 
     void OnEnable()
     {
-        surf = Voices.Loop("Surf", Noise.Loop("Surf", 8f, 211u, (ref Maker m) =>
-        {
-            float n = m.White();
-            m.a += (n - m.a) * 0.3f;
-            m.b += (n - m.b) * 0.02f;
-            m.c += (m.b - m.c) * 0.05f;
-            m.d += (m.White() - m.d) * 0.0008f;
-            return (n - m.a) * 0.5f * (1f + m.d * 12f) + m.c * 3f;
-        }), transform, true, 10f, 450f);
-        falls = Voices.Loop("Falls", Noise.Loop("Falls", 9f, 241u, (ref Maker m) =>
-        {
-            float n = m.White();
-            m.a += (n - m.a) * 0.45f;
-            m.b += (n - m.b) * 0.03f;
-            m.c += (m.b - m.c) * 0.04f;
-            m.d += (m.White() - m.d) * 0.002f;
-            return (n - m.a * 0.6f) * 0.35f * (1f + m.d * 6f) + m.b * 2.2f + m.c * 3.5f;
-        }), transform, true, FallsNear, FallsFar);
+        surf = Voices.Loop("Surf", Noise.Loop(WorldRecipes.Surf), transform, true, 10f, 450f);
+        falls = Voices.Loop("Falls", Noise.Loop(WorldRecipes.Falls), transform, true, FallsNear, FallsFar);
         falls.fall = d => Voices.Fall(FallsNear, FallsFar, d, FallsSteep);
         falls.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Voices.Curve(FallsNear, FallsFar, FallsSteep));
-        stream = Voices.Loop("Stream", Noise.Loop("Stream", 7f, 251u, (ref Maker m) =>
-        {
-            float n = m.White();
-            m.a += (n - m.a) * 0.6f;
-            m.b += ((m.Unit() < 0.004f ? 1f : 0f) - m.b) * 0.01f;
-            m.c += (m.b - m.c) * 0.08f;
-            return (n - m.a) * (0.35f + 2.5f * m.c);
-        }), transform, true, StreamNear, StreamFar);
-        cries = new[]
-        {
-            Noise.Once("Cry: tern", 0.45f, 223u, (ref Maker m) =>
-            {
-                float hz = Mathf.Lerp(3100f, 2100f, m.t / 0.45f);
-                m.a += hz / Noise.Rate;
-                float body = Mathf.Sin(m.a * Mathf.PI * 2f) + 0.4f * Mathf.Sin(m.a * Mathf.PI * 4f) + 0.15f * m.White();
-                float shape = Mathf.Sin(Mathf.Clamp01(m.t / 0.45f) * Mathf.PI) * (0.6f + 0.4f * Mathf.Sin(m.t * 60f));
-                return body * shape;
-            }),
-            Noise.Once("Cry: booby", 0.5f, 227u, (ref Maker m) =>
-            {
-                m.a += 620f / Noise.Rate;
-                m.b += (m.White() - m.b) * 0.25f;
-                float body = Mathf.Sin(m.a * Mathf.PI * 2f) * (0.6f + m.b * 1.4f);
-                float shape = Mathf.Sin(Mathf.Clamp01(m.t / 0.5f) * Mathf.PI) * (m.t % 0.25f < 0.18f ? 1f : 0.15f);
-                return body * shape;
-            }),
-            Noise.Once("Cry: frigatebird", 0.6f, 229u, (ref Maker m) =>
-            {
-                float pulse = Mathf.Exp(-(m.t * 22f % 1f) * 6f);
-                m.a += 300f / Noise.Rate;
-                return (Mathf.Sin(m.a * Mathf.PI * 2f) * 0.7f + m.White() * 0.3f) * pulse * Mathf.Sin(Mathf.Clamp01(m.t / 0.6f) * Mathf.PI);
-            }),
-        };
+        stream = Voices.Loop("Stream", Noise.Loop(WorldRecipes.Stream), transform, true, StreamNear, StreamFar);
+        cries = new[] { Noise.Once(WorldRecipes.Tern), Noise.Once(WorldRecipes.Booby), Noise.Once(WorldRecipes.Frigatebird) };
     }
 
     void OnDisable()
@@ -124,17 +77,7 @@ public class WorldSound : MonoBehaviour
         {
             int i = fires.Count;
             var (at, size) = village.FireAt(i);
-            var clip = Noise.Loop("Fire", 6f, 131u + (uint)i, (ref Maker m) =>
-            {
-                m.a += (m.White() - m.a) * 0.02f;
-                m.b += (m.a - m.b) * 0.05f;
-                float roar = m.b * 4f * (0.75f + 0.25f * Mathf.Sin(m.t * Mathf.PI * 2f * 0.7f));
-                if (m.Unit() < 0.0007f) m.c = 0.5f + 0.9f * m.Unit();
-                m.c *= 0.989f;
-                if (m.Unit() < 0.00008f) m.d = 1.2f;
-                m.d *= 0.996f;
-                return roar + (m.c + m.d) * m.White();
-            });
+            var clip = Noise.Loop(WorldRecipes.Fire(i));
             var v = Voices.Loop("Fire", clip, transform, false, 1.5f * Mathf.Max(size, 0.4f), 70f * Mathf.Max(size, 0.4f));
             v.source.transform.position = at;
             fires.Add(v);
@@ -194,11 +137,11 @@ public class WorldSound : MonoBehaviour
         var cell = breakBed.At(at);
         float h0 = Surf.Height0Here(breakBed, at, open, s.toward);
         float wobble = Surf.Wobble(at);
-        float crash = Mathf.Lerp(Crash(Surf.Behind(cell.y, s.periodA, s.phaseA, wobble)), Crash(Surf.Behind(cell.y, s.periodB, s.phaseB, wobble)), s.blend);
+        float crash = Mathf.Lerp(SurfHeard.Crash(Surf.Behind(cell.y, s.periodA, s.phaseA, wobble)), SurfHeard.Crash(Surf.Behind(cell.y, s.periodB, s.phaseB, wobble)), s.blend);
         surf.source.transform.position = new Vector3(breakAt.x, sea.level + 0.5f, breakAt.y);
-        float want = SurfLevel * (0.3f + 0.7f * crash) * sheltered;
+        float want = SurfLevel * SurfHeard.Loud(crash) * sheltered;
         surf.source.volume = Mathf.Lerp(surf.source.volume, want, k);
-        surf.source.pitch = 0.85f + 0.25f * Mathf.Clamp01(h0 / 3f);
+        surf.source.pitch = SurfHeard.Pitch(h0);
     }
 
     void Falls(Vector3 ear)
@@ -255,8 +198,6 @@ public class WorldSound : MonoBehaviour
         float depth = level - bed.At(w).x;
         return depth > 0f && depth < SurfHeard.BreaksUnder(open, bed.ShelterAt(w));
     }
-
-    static float Crash(float behind) => behind >= 0f ? Mathf.Exp(-behind / 0.22f) : Mathf.Exp(behind / 0.04f);
 
     void Birds(Vector3 ear)
     {

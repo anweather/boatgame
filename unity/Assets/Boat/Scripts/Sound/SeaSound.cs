@@ -9,8 +9,8 @@ public class SeaSound : MonoBehaviour
 
     [Range(0f, 1f)] public float volume = 0.7f;
 
-    public const float WindFloor = 0.2f, WindTop = 0.95f, WashFloor = 0.4f, AshoreShare = 0.25f;
-    public const float FlyingFloor = 0.06f, FlyingTop = 0.3f, RoarTop = 0.85f;
+    public const float WindFloor = SeaRecipes.WindFloor, WindTop = SeaRecipes.WindTop, WashFloor = SeaRecipes.WashFloor, AshoreShare = SeaRecipes.AshoreShare;
+    public const float FlyingFloor = SeaRecipes.FlyingFloor, FlyingTop = SeaRecipes.FlyingTop, RoarTop = SeaRecipes.RoarTop;
 
     Voice wind, wash, hull, rain, motor, creak, roar;
     AudioClip landing;
@@ -28,76 +28,14 @@ public class SeaSound : MonoBehaviour
 
     void OnEnable()
     {
-        wind = Voices.Loop("Wind", Noise.Loop("Wind", 6f, 11u, (ref Maker m) =>
-        {
-            float n = m.White();
-            m.a += (n - m.a) * 0.12f;
-            m.b += (m.a - m.b) * 0.02f;
-            m.c += (m.White() - m.c) * 0.0004f;
-            return (m.a - m.b) * (0.75f + m.c * 9f);
-        }), transform, true);
-        wash = Voices.Loop("Sea", Noise.Loop("Sea", 8f, 23u, (ref Maker m) =>
-        {
-            m.a += (m.White() - m.a) * 0.035f;
-            m.b += (m.a - m.b) * 0.05f;
-            float swell = 0.6f + 0.4f * Mathf.Sin(m.t * Mathf.PI * 2f / 4f) * Mathf.Sin(m.t * Mathf.PI * 2f / 8f + 1f);
-            return m.b * swell * 3f;
-        }), transform, true);
-        hull = Voices.Loop("Hull", Noise.Loop("Hull", 5f, 37u, (ref Maker m) =>
-        {
-            float n = m.White();
-            m.a += (n - m.a) * 0.45f;
-            m.b += (m.a - m.b) * 0.1f;
-            m.c += (m.White() - m.c) * 0.004f;
-            return (m.a - m.b) * 0.8f + m.c * 6f * (0.5f + 0.5f * Mathf.Sin(m.t * 31f));
-        }), transform, true);
-        rain = Voices.Loop("Rain", Noise.Loop("Rain", 4f, 51u, (ref Maker m) =>
-        {
-            float n = m.White();
-            m.a += (n - m.a) * 0.6f;
-            m.b += (m.a - m.b) * 0.25f;
-            return (m.a - m.b) * 1.4f;
-        }), transform, true);
-        motor = Voices.Loop("Motor", Noise.Loop("Motor", 2f, 67u, (ref Maker m) =>
-        {
-            float beat = m.t * 60f % 1f;
-            m.a += (m.White() - m.a) * 0.3f;
-            float pop = Mathf.Exp(-beat * 9f) * (0.8f + 0.5f * m.a);
-            return pop * Mathf.Sin(beat * 38f) * 0.8f + Mathf.Sin(m.t * Mathf.PI * 2f * 120f) * 0.12f;
-        }), transform, false);
-        creak = Voices.Loop("Creak", Noise.Loop("Creak", 3.2f, 97u, (ref Maker m) =>
-        {
-            float groan = Mathf.Repeat(m.t, 1.6f) / 1.6f;
-            float swell = Mathf.Sin(Mathf.Clamp01(groan / 0.55f) * Mathf.PI);
-            float rate = 34f + 40f * groan + 5f * Mathf.Sin(m.t * 9f);
-            m.c += rate / Noise.Rate;
-            if (m.c >= 1f)
-            {
-                m.c -= 1f;
-                m.a = 1f + 0.35f * m.White();
-            }
-            m.a *= 0.92f;
-            m.b += (m.a - m.b) * 0.35f;
-            return (m.a - m.b * 0.6f) * swell;
-        }), transform, false);
-        roar = Voices.Loop("Whirlpool", Noise.Loop("Whirlpool", 7f, 113u, (ref Maker m) =>
-        {
-            m.a += (m.White() - m.a) * 0.02f;
-            m.b += (m.a - m.b) * 0.03f;
-            m.c += (m.White() - m.c) * 0.0006f;
-            float churn = 0.7f + 0.3f * Mathf.Sin(m.t * Mathf.PI * 2f / 3.5f) * Mathf.Sin(m.t * Mathf.PI * 2f / 7f + 0.6f);
-            float gulp = Mathf.Repeat(m.t * 1.7f + m.c * 40f, 1f);
-            float gurgle = Mathf.Sin(gulp * Mathf.PI * 2f * (90f + 160f * gulp)) * Mathf.Exp(-gulp * 14f) * 0.25f;
-            return m.b * 5f * churn + gurgle;
-        }), transform, true);
-        landing = Noise.Once("Landing", 0.9f, 83u, (ref Maker m) =>
-        {
-            m.a += (m.White() - m.a) * 0.5f;
-            m.b += (m.a - m.b) * 0.08f;
-            float knock = Mathf.Sin(m.t * Mathf.PI * 2f * (70f - 40f * m.t)) * Mathf.Exp(-m.t / 0.07f);
-            float hiss = (m.a - m.b) * (1f - Mathf.Exp(-m.t / 0.02f)) * Mathf.Exp(-m.t / 0.3f);
-            return knock * 0.9f + hiss * 0.8f + m.b * Mathf.Exp(-m.t / 0.12f) * 2f;
-        });
+        wind = Voices.Loop("Wind", Noise.Loop(SeaRecipes.Wind), transform, true);
+        wash = Voices.Loop("Sea", Noise.Loop(SeaRecipes.Sea), transform, true);
+        hull = Voices.Loop("Hull", Noise.Loop(SeaRecipes.Hull), transform, true);
+        rain = Voices.Loop("Rain", Noise.Loop(SeaRecipes.Rain), transform, true);
+        motor = Voices.Loop("Motor", Noise.Loop(SeaRecipes.Motor), transform, false);
+        creak = Voices.Loop("Creak", Noise.Loop(SeaRecipes.Creak), transform, false);
+        roar = Voices.Loop("Whirlpool", Noise.Loop(SeaRecipes.Whirlpool), transform, true);
+        landing = Noise.Once(SeaRecipes.Landing);
         had = false;
     }
 
@@ -157,16 +95,16 @@ public class SeaSound : MonoBehaviour
             float rush = Flight.Wind(me.FlightSpeed);
             Set(wind, (FlyingFloor + rush * FlyingTop) * shelter, 0.55f + 0.5f * rush, dt);
         }
-        else Set(wind, (WindFloor + Mathf.Pow(Mathf.Clamp01(air / 30f), 1.4f) * WindTop) * shelter, 0.6f + air / 28f, dt);
-        float hs = sea.Waves.SignificantHeight, breaking = Mathf.Clamp01((sea.weather.windStrength - 1.5f) / 3.5f);
+        else Set(wind, SeaRecipes.WindLoud(air) * shelter, SeaRecipes.WindPitch(air), dt);
+        float hs = sea.Waves.SignificantHeight, breaking = SeaRecipes.Breaking(sea.weather.windStrength);
         var isles = Islands.Instance;
         float deep = isles != null ? sea.level - isles.HeightAt(new Vector2(eye.x, eye.z)) : 100f;
-        float ashore = Mathf.Lerp(AshoreShare, 1f, Mathf.InverseLerp(0.3f, 2.5f, deep));
-        Set(wash, Mathf.Clamp01(WashFloor + hs * 0.07f + breaking * 0.3f) * ashore, 0.8f + breaking * 0.35f, dt);
+        float ashore = SeaRecipes.Ashore(deep);
+        Set(wash, SeaRecipes.WashLoud(hs, breaking, ashore), SeaRecipes.WashPitch(breaking), dt);
         float heard = sea.whirlpools.Heard(new Vector2(eye.x, eye.z), GameClock.World);
         Set(roar, heard * RoarTop, 0.75f + 0.3f * heard, dt);
         float falling = sky != null ? Mathf.Max(sky.Here.Rain, sky.Here.rainSheet) : 0f;
-        Set(rain, falling * 0.65f * shelter, 1f, dt);
+        Set(rain, SeaRecipes.RainLoud(falling) * shelter, 1f, dt);
 
         Boat near = null;
         float best = 60f * 60f;
@@ -202,7 +140,7 @@ public class SeaSound : MonoBehaviour
         }
         float strained = near != null && !near.Rig.MastBroken && near.Sail != null && near.Sail.area > 0f ? Mathf.InverseLerp(0.55f, 0.95f, near.Rig.MastStrain) : 0f;
         Set(creak, Mathf.Max(strained, coming) * 0.5f * close, 0.9f + 0.2f * Mathf.Max(strained, coming), dt);
-        Set(hull, Mathf.Clamp01(through / 9f) * 0.6f * close, 0.7f + through / 14f, dt);
+        Set(hull, SeaRecipes.HullLoud(through) * close, SeaRecipes.HullPitch(through), dt);
         Set(motor, (throttle > 0.02f ? 0.25f + 0.45f * throttle : 0f) * close, 0.55f + 0.6f * throttle + 0.02f * through + 0.35f * racing * throttle, dt);
     }
 

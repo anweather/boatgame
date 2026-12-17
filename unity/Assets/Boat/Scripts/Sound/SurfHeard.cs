@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// How far off the surf is heard (B67, the user's ruling on B272): from 200 m in a calm to 700 m in a metre's swell, falling off as a long line of breakers does (half as steeply as one point) and fading out past its reach, placed at the nearest water shallow enough to break the open sea's waves (the open sea cut by the shelter behind a reef, but never under a 0.5 m sea, so a reef's crest breaks even in a calm and a deep lagoon never does), found along bearings round the ears.
+// How far off the surf is heard and how it crashes (B67, the user's ruling on B272; T179): from 200 m in a calm to 700 m in a metre's swell, falling off as a long line of breakers does (half as steeply as one point) and fading out past its reach, placed at the nearest water shallow enough to break the open sea's waves (the open sea cut by the shelter behind a reef, but never under a 0.5 m sea, so a reef's crest breaks even in a calm and a deep lagoon never does), found along bearings round the ears.
 public static class SurfHeard
 {
     public const float CalmReach = 200f, SwellReach = 700f, FullSwell = 1f, Near = 200f, Steep = 0.5f, FadesBy = 1f / 0.6f, ReachStep = 25f;
@@ -13,6 +13,12 @@ public static class SurfHeard
     public static float Far(float swell) => Mathf.Ceil(Reach(swell) * FadesBy / ReachStep) * ReachStep;
 
     public static float BreaksUnder(float open, float shelter) => BreakDepthPerHeight * BreaksFrom * Mathf.Max(open * shelter, LeastSea);
+
+    public static float Crash(float behind) => behind >= 0f ? Mathf.Exp(-behind / 0.22f) : Mathf.Exp(behind / 0.04f);
+
+    public static float Loud(float crash) => 0.3f + 0.7f * crash;
+
+    public static float Pitch(float h0) => 0.85f + 0.25f * Mathf.Clamp01(h0 / 3f);
 
     public static bool Nearest(Vector2 from, float within, Func<Vector2, bool> breaks, out Vector2 found)
     {
