@@ -1514,5 +1514,90 @@
   "tags": [
    "stability"
   ]
+ },
+ {
+  "issue": 1335,
+  "theme": "sound",
+  "question": "does filling the 300 Hz to 3 kHz band with bubbles and gurgles make the sea, surf, stream and waterfall sound like water?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "sea-and-wind-sound",
+   "world-sounds"
+  ]
+ },
+ {
+  "issue": 1336,
+  "theme": "sound",
+  "question": "do longer loops, or loops layered at unrelated lengths, stop the wind, rain and sea from audibly repeating?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "sea-and-wind-sound"
+  ]
+ },
+ {
+  "issue": 1337,
+  "theme": "sound",
+  "question": "does a wind that swells and drops with the game's own gusts sound like real wind?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "sea-and-wind-sound"
+  ]
+ },
+ {
+  "issue": 1338,
+  "theme": "sound",
+  "question": "do footsteps and knocks made as short scuffs sound like feet on a deck and on sand?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "deed-sounds"
+  ]
+ },
+ {
+  "issue": 1339,
+  "theme": "sound",
+  "question": "does thunder that builds and rolls in lumps, longer the farther the strike, sound real?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "world-sounds"
+  ]
+ },
+ {
+  "issue": 1340,
+  "theme": "sound",
+  "question": "do oars with a short sharp catch, drips and a knock in the pin, a little different each stroke, sound like rowing?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "deed-sounds"
+  ]
  }
 ]

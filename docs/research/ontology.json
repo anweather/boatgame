@@ -1812,51 +1812,58 @@
    "id": "sound",
    "name": "Sound",
    "what": "Every sound, made from numbers: the sea, the wind, deeds, the world, under water.",
-   "research": false,
+   "research": true,
    "tags": [
     {
      "id": "sea-and-wind-sound",
      "name": "The sea and the wind",
      "what": "The sea's sound, the surf heard, the wind (Sound/SeaSound, SurfHeard).",
      "level": 1,
-     "why": "Made from numbers with no recordings; nobody has listened to it yet, levels are sane by number only.",
+     "why": "Pictured against real recordings: the sea is a low rumble with no hiss of breaking water, surf has a hole where water's gurgle and splash sit (300 Hz to 3 kHz), the wind never gusts, and wind, rain and sea repeat exactly every 4 to 9 seconds.",
      "evidence": [
-      "unity/Assets/Boat/Scripts/Sound/CLAUDE.md"
+      "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
+      "#1335",
+      "#1336",
+      "#1337"
      ],
-     "checked": "unknown"
+     "checked": "read"
     },
     {
      "id": "deed-sounds",
      "name": "Sounds of what hands do",
      "what": "A sound for each deed (DeedSound).",
      "level": 1,
-     "why": "Nobody has listened to it yet.",
+     "why": "Pictured against real recordings: a step on a deck is a soft drum note and on sand a sharp tick, knocks are pure tones, every oar stroke is the same sound, the sail buzzes where a real one cracks.",
      "evidence": [
-      "unity/Assets/Boat/Scripts/Sound/CLAUDE.md"
+      "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
+      "#1338",
+      "#1340"
      ],
-     "checked": "unknown"
+     "checked": "read"
     },
     {
      "id": "world-sounds",
      "name": "Sounds of the world",
      "what": "Birds, fires, a waterfall's roar, whirlpools (WorldSound).",
      "level": 1,
-     "why": "Nobody has listened to it yet.",
+     "why": "Pictured against real recordings: stream and waterfall have the same hole as the sea and loop audibly, thunder is one boom that fades where real thunder builds and rolls; the fire's crackle and the tern's pitch are right.",
      "evidence": [
-      "unity/Assets/Boat/Scripts/Sound/CLAUDE.md"
+      "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
+      "#1335",
+      "#1339"
      ],
-     "checked": "unknown"
+     "checked": "read"
     },
     {
      "id": "underwater-sound",
      "name": "Sound under water",
      "what": "Sound dulled when the ears go under (UnderEar, Muffle).",
-     "level": 1,
-     "why": "Nobody has listened to it yet.",
+     "level": 2,
+     "why": "Pictured against real recordings: the dark, murky sound and the bubbles' pitch range match; nobody has listened by ear yet.",
      "evidence": [
       "unity/Assets/Boat/Scripts/Sound/CLAUDE.md"
      ],
-     "checked": "unknown"
+     "checked": "read"
     }
    ]
   },
