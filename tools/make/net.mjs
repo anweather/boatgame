@@ -6,7 +6,7 @@ import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machi
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|chartleave|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|chartleave|linelate|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -94,6 +94,7 @@ const flags = {
   lightning: { joiner: ['-net-test-lightning'], hoster: ['-net-test-lightning'], aboard: true },
   valley: { joiner: ['-net-test-valley'], hoster: ['-net-test-valley'], aboard: false },
   iceberg: { joiner: ['-net-test-iceberg'], hoster: ['-net-test-iceberg'], aboard: true },
+  linelate: { joiner: ['-net-test-line'], hoster: ['-net-test-line'], aboard: true, joinAfter: 40000 },
   iceberglate: { joiner: ['-net-test-iceberg', '-net-test-iceberg-late'], hoster: ['-net-test-iceberg', '-net-test-iceberg-late'], aboard: true, joinAfter: 40000 },
   ice: { joiner: ['-net-test-ice'], hoster: ['-net-test-ice'], aboard: true },
   hatchlate: { joiner: ['-net-test-hatch'], hoster: ['-net-test-hatch'], aboard: true, joinAfter: 40000 },
@@ -280,6 +281,17 @@ try {
       const h = judge(rows(logs.host, 'host'), 'the host'), j = judge(rows(logs.client, 'joiner'), 'the joiner');
       say(`a quay post by its number and its place: ${h.said}; ${j.said}`);
       if (!city || !h.good || !j.good) code = 1;
+    }
+    if (mode === 'linelate') {
+      const shown = reports.linesOf(logs.client).map((l) => /NET LINE the joiner's machine shows the line out ([\d.]+) s after it joined \(baited=(\w+)\)/.exec(l)).find(Boolean);
+      const pull = reports.linesOf(logs.client).find((l) => l.includes('NET LINE the joiner pulls the coil'));
+      const hauled = reports.linesOf(logs.host).filter((l) => /BITE .*: hauled in/.test(l));
+      const last = (log, who) => reports.linesOf(log).filter((l) => l.includes(`NET LINE ${who} t=`)).pop() ?? '';
+      const endIn = /trailed=False/.test(last(logs.host, 'host')) && /trailed=False/.test(last(logs.client, 'joiner'));
+      const inTime = shown && Number(shown[1]) <= 6;
+      say(`linelate: the joiner's machine ${shown ? `showed the line out ${shown[1]} s after joining, baited ${shown[2]}` : 'NEVER showed the line out'}${shown && !inTime ? ' (FAIL, the limit 6 s)' : ''}`);
+      say(`linelate: ${pull ? pull.slice(pull.indexOf('NET LINE') + 9) : 'the joiner never pulled'}; the host ${hauled.length ? 'hauled it in' : 'NEVER hauled it in'}; at the end the line is ${endIn ? 'in on both' : 'NOT in on both'}`);
+      if (!inTime || !pull || hauled.length !== 1 || !endIn) { say('linelate: FAIL'); code = 1; }
     }
     if (mode === 'chartleave') {
       const left = reports.linesOf(logs.host).map((l) => /NET CHART LEFT ([\d.]+) s after the joiner left, the host's scene shows (\d+) chart sheet/.exec(l)).find(Boolean);
