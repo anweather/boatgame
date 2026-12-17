@@ -1493,9 +1493,9 @@
   "question": "where does the log raft stop coming back (her righting lever from upright to upside down), is she as steady upside down once over, and how high a breaking crest beam-on puts her over, so would a wider raft or the crew's weight on the high side ride out the scripted storm?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "part 1 in: once over she stays over",
-  "result": "Her righting lever peaks at 20 to 25 degrees and is gone at 82 to 90, whatever her beam or crew; upside down she is as steady as upright. Two crew on the high side add 0.15 m of lever; a 3 m beam gives 35% more, 3.5 m 63% more. Part 2 (the crest that puts her over) follows #1327.",
+  "status": "answered",
+  "verdict": "it is where the crew sit: in her middle she never goes over; on an edge she does",
+  "result": "Adrift beam-on through the greatest storm, 51 starts a crew: nobody aboard or one or two on her middle, over 0 times; two on her weather edge 8; two on her lee edge 4, and 19 more the moment she was laid. A 3 m raft passed 60 degrees twice, a 3.5 m never. She goes over near a crest that is almost never breaking: the slope rolls her. Her lever peaks at 20 to 25 degrees and is gone by 82 to 90; upside down she stays.",
   "path": "",
   "tags": [
    "stability"
