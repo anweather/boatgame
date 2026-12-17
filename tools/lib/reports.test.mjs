@@ -212,8 +212,8 @@ test('the warp run: how fast each clock ran while the whole game was hurried, as
 test('a warp run never hurried says how few lines it had at times 2', () => {
   const still = 't=1.0 host listening=True clients=1 clock=1.00 world=1.00 hour=10.000 times=1.0 | Log raft at (0,0,0)';
   assert.deepEqual(reports.clockRates({ host: still, client: '' }), [
-    'host: the whole game was never hurried (0 lines at times 2)',
-    'client: the whole game was never hurried (0 lines at times 2)',
+    'host: the whole game was never hurried (0 lines at times 2): FAIL',
+    'client: the whole game was never hurried (0 lines at times 2): FAIL',
   ]);
 });
 
@@ -296,7 +296,7 @@ test('the jump check pairs the two machines by the shared clock', () => {
     'jump 1: the joiner came down on the dock at 1.00,1.00,2.00, having risen 0.93 m',
     'jump: at 2 moments of the shared clock on both machines, the host had the joiner where it was (raft, ashore, water) at 1, at most 0.30 m apart flat (joiner/host: ashore/raft, raft/raft)',
   ]);
-  assert.deepEqual(reports.jump({ host: '', client: '' }), ['jump: the joiner never jumped']);
+  assert.deepEqual(reports.jump({ host: '', client: '' }), ['jump: FAIL, the joiner never jumped']);
 });
 
 test('the torch check pairs every torch on the two machines by the shared clock', () => {
@@ -308,7 +308,7 @@ test('the torch check pairs every torch on the two machines by the shared clock'
     'torch: on the host\'s machine 50 out in the water',
     'torch: at 2 moments of the shared clock on both machines, every torch in the same state and place at 2, flames apart by more than 0.05 0 times, those not in a hand at most 0.20 m apart flat; the joiner saw: Free out, Held burning, Stood out',
   ]);
-  assert.deepEqual(reports.torch({ host: '', client: '' }), ['torch: the joiner did nothing']);
+  assert.deepEqual(reports.torch({ host: '', client: '' }), ['torch: FAIL, the joiner did nothing']);
 });
 
 test('the prints check pairs the joiner\'s footprints on the two machines by the shared clock', () => {
@@ -320,7 +320,7 @@ test('the prints check pairs the joiner\'s footprints on the two machines by the
     "prints: 2 of the joiner's prints matched one of the same foot on the host's machine, 0.22 m apart on average and at most 0.30 m; 1 not within 0.5 m",
     "prints: at the end the joiner had laid 3 and seen the sea take 1, keeping 1; the host laid 2, saw 1 taken and kept 1 of the joiner's",
   ]);
-  assert.deepEqual(reports.prints({ host: '', client: '' }), ['prints: the joiner did nothing']);
+  assert.deepEqual(reports.prints({ host: '', client: '' }), ['prints: FAIL, the joiner did nothing']);
 });
 
 test('the castles check holds the heaps of the two machines against each other by the shared clock', () => {
@@ -332,7 +332,7 @@ test('the castles check holds the heaps of the two machines against each other b
     'castles: at 2 of 3 moments of the shared clock both machines had the same heaps (ids, heights, castle or mound), the same heap at most 0.00 m apart',
     "castles: at the end the joiner had 1 heaps and the host 1; the mould Free on the joiner's, Free on the host's, 0.10 m apart",
   ]);
-  assert.deepEqual(reports.castles({ host: '', client: '' }), ['castles: the joiner did nothing']);
+  assert.deepEqual(reports.castles({ host: '', client: '' }), ['castles: FAIL, the joiner did nothing']);
 });
 
 test('the rest check holds each player\'s pose on the two machines against each other by the shared clock', () => {
@@ -581,3 +581,15 @@ test('the far run fails when the storm it went to is not there (B503)', () => {
   assert.equal(reports.failing(reports.farStorm({ host: stormy.replaceAll('joiner', 'host'), client: '' }, true)[0]), false);
   assert.equal(reports.failing(reports.farStorm({ host: '', client: '' }, false)[0]), true);
 });
+
+test('a two-player run whose scripted step never happened fails (B499): the save run that never saved or loaded, and the others', () => {
+  const none = { host: '', client: '' };
+  const fails = (lines) => lines.some(reports.failing);
+  assert.ok(fails(reports.save(none, none)), 'save: nothing saved');
+  assert.ok(fails(reports.save({ host: 'NET SAVE saved at clock 10.0\n', client: '' }, none)), 'save: saved, never loaded');
+  for (const [name, run] of Object.entries({ edge: () => reports.edge(none, none), washup: () => reports.washup(none, { host: 'x', client: 'x' }), glass: () => reports.glass(none, none), jump: () => reports.jump(none), torch: () => reports.torch(none), prints: () => reports.prints(none), castles: () => reports.castles(none), gust: () => reports.gust(none), version: () => reports.version(none), switches: () => reports.switches(none), warp: () => reports.clockRates(none), hurry: () => reports.hurry(none), sleep: () => reports.sleep(none), haul: () => reports.haul(none), boats: () => reports.boats(none), fly: () => reports.fly(none), ship: () => reports.ship(none), shipwheel: () => reports.shipWheel(none), build: () => reports.build('', ''), hands: () => reports.hands(none), dock: () => reports.dock(none) })) {
+    const lines = run();
+    assert.ok(fails(lines), `${name}: ${lines.join(' | ')}`);
+  }
+});
+
