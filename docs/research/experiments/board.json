@@ -962,10 +962,10 @@
   "question": "would a cold front bring a broken line of storms (three to six rain discs 10 to 20 km apart, lit gaps under the base between them) that a crew can see along the horizon and steer for a gap, where now the front's towers never rain and each storm comes on its own?",
   "where": "unity",
   "batch": "",
-  "status": "running",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "take as a storm kind of its own; don't join all storms to fronts",
+  "result": "From 20 km a crew sees two storm towers with a lit gap (median 7 km); steering for it from 20 km stays dry 94% of the time, from 10 km 43%. Line on top of today's storms: rain 7.4% to 7.6%. Line only: rain 0.3%, clear spells to 17.9 h. Awaits the user's eye on the sheet.",
+  "path": "docs/research/experiments/1293-storm-line/README.md"
  },
  {
   "issue": 1295,
@@ -1092,6 +1092,28 @@
   "issue": 1322,
   "theme": "life",
   "question": "would a shark that comes up with its fin and tail tip cutting the surface (when its bait is shallow and on the run in to a strike), and whose strike throws a splash and a tail slap, let a crew see from the deck that a shark is there before anyone swims, where now it stays about 6 m down and nothing of it shows from a boat?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1323,
+  "theme": "world",
+  "question": "would open-sea fish gathered along the streams' edges and off islands' down-current points (thin elsewhere) make a current's foam line and its birds a place to fish, where now every open-sea square is as good?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1324,
+  "theme": "world",
+  "question": "would floating weed and drift lying thick in the slack between two wind belts (as the Sargasso's weed lies in the calms) show a crew from the deck that they are sailing into the calm band before the wind dies?",
   "where": "unity",
   "batch": "",
   "status": "queued",
