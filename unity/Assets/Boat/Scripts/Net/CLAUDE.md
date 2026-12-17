@@ -276,13 +276,15 @@ stops only this clone's build, by its path, never another clone's.
   least 0.5 s on, on every machine at once (`SwitchPlan.DayMovesAt`, `Sky.ShiftHourAt`, `NetWorld`'s `hourNext`,
   B276); before, the host moved at once and the joiner a network tick later, and the check failed 7 runs in 10.
 - `far` (230, B145, B455): the host moves the shared clock to a great storm of seed 1 21 km north of home (world time
-  111500 s, its sea growing to 8 m, a seeded rogue due 925 m off at 111610 s; the old storm 25 km south was gone once
+  111500 s, its sea growing to 8 m, about 3 m in the run's two minutes, a seeded rogue due 925 m off at 111610 s; the old storm 25 km south was gone once
   the weather changed) and lays the raft there; both machines log the same `ROGUE storm raised` line, whoever is in
   it; the joiner holds on aboard in it, the host stands on the village's dock (`farswap`: the other way round).
   `Net/Runs/NetFarTest` adds itself from its own file. Each machine logs `NET FAR` every 5 s for 2 minutes;
   `node tools/make/far-storm.mjs <folder>` sets them side by side: the raft's height, tilt and place as each has it, the
   wave height each machine's sea has at it, and how far apart. Since B228 the joiner's machine runs the far raft;
   `NET FAR CPU` lines (every 5 s, each machine) give the frame time and the process's CPU, together and apart.
+  The run fails if the storm is not there when it arrives (B503, `reports.farStorm`): the machine sent to it must have settled there,
+  its sea at least 2.5 m and the storm over the raft at least 0.5, so a change of weather can't leave it testing calm.
 - `aground` (260, B491, B228): the host on the village's dock; the raft, with the joiner aboard, laid 15 m short of
   land that breaks the surface on an island 3.5 to 7 km from home, then 20 m short of a floe of the drifting ice
   55 km north. Once the joiner's machine runs her and has the reef or the ice solid, it pushes her at 3.5 m/s; each

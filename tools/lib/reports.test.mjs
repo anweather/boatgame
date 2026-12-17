@@ -571,3 +571,13 @@ test("a joiner's report written before it heard the host move the world's clock 
   const wrongHour = [7.5, 8.5, 9.5, 10.5].map((c) => row(c, c, 9)).join('\n');
   assert.equal(reports.agree(host, wrongHour).ok, false);
 });
+
+test('the far run fails when the storm it went to is not there (B503)', () => {
+  const row = (who, world, sea, sky) => `NET FAR ${who} world=${world.toFixed(1)} raft=1.00,0.00,2.00 tilt=3.0 water=0.10 hsRaft=${sea.toFixed(2)} hsHere=${sea.toFixed(2)} rough=1.00 stormAtRaft=${sky.toFixed(2)} eye=0,0 aboard=1 remote=0`;
+  const stormy = ['NET FAR joiner holds on aboard in the storm', row('joiner', 111500, 6.2, 0.9), row('joiner', 111505, 7.8, 1)].join('\n');
+  const calm = ['NET FAR joiner holds on aboard in the storm', row('joiner', 37252, 1.6, -1), row('joiner', 37257, 1.6, -1)].join('\n');
+  assert.equal(reports.failing(reports.farStorm({ host: '', client: stormy }, false)[0]), false);
+  assert.equal(reports.failing(reports.farStorm({ host: '', client: calm }, false)[0]), true);
+  assert.equal(reports.failing(reports.farStorm({ host: stormy.replaceAll('joiner', 'host'), client: '' }, true)[0]), false);
+  assert.equal(reports.failing(reports.farStorm({ host: '', client: '' }, false)[0]), true);
+});

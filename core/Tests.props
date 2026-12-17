@@ -441,6 +441,7 @@
 
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)TestParallel.cs" Link="TestParallel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)LongSkipped.cs" Link="LongSkipped.cs" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TestModule)' != ''">
