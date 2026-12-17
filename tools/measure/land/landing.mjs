@@ -40,6 +40,11 @@ node tools/measure/land/landing.mjs shippost
     raft (the bell) and the raft laid beside her pier and made fast to her post, saved (each record's post -2, the
     ship's post by name); play stopped and begun again, the save loaded: each tied to her post, and still a minute later
     ("shippost: as meant" or "shippost: NOT as meant"; the save folder is put back after)
+node tools/measure/land/landing.mjs canoe-tied
+    the village canoe keeps her line and her water through a load (B433): launched, laid off the dock and made fast
+    to its nearest post, 0.1 m3 of water put in her, saved; play stopped and begun again, the save loaded: tied to
+    the same post, the water in her, and still tied a minute later ("canoe-tied: as meant" or "canoe-tied: NOT as
+    meant"; the save folder is put back after)
 node tools/measure/land/landing.mjs sign <folder> [--from 135] [--every 1]
     the same sail at the dock, the view looking astern from the raft: a picture every so many seconds of game time
     from the warning sign's start until the gust has passed (the folder gets them, and sheet.png if python is there)`;
@@ -391,6 +396,49 @@ async function shippost() {
   if (!ok) process.exitCode = 1;
 }
 
+async function canoeTied() {
+  clearEditorSaves();
+  const ev = async (code) => editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture; Boat canoe = null; foreach (var b in Every<Boat>.All) if (b != null && b.name == CanoeYard.CanoeName) canoe = b; ${code}`));
+  const state = 'return canoe == null || canoe.Stowed ? "not laid|-|0" : string.Format(inv, "{0}|{1}|{2:0.000}", "laid", canoe.Afloat.TiedTo == null ? "untied" : "post " + canoe.Afloat.TiedTo.Index, canoe.Bilge != null ? canoe.Bilge.Water : 0f);';
+  const read = async () => { const [laid, post, water] = (await ev(state)).split('|'); return { laid, post, water: Number(water) }; };
+  const begin = async () => {
+    if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
+    await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sailor.Mine != null && CanoeYard.Instance != null && OwnRafts.Instance != null && Village.Instance != null' });
+    await editor.until('return Bollard.All.Count > 0;', { seconds: 30, what: 'the dock built' });
+  };
+  let ok = true;
+  const check = (good, line) => { console.log(`${good ? 'ok  ' : 'NOT '} ${line}`); ok = ok && good; };
+  try {
+    await editor.ready();
+    await begin();
+    await ev('CanoeYard.Instance.LaunchNow(); return 1;');
+    await editor.seconds(3);
+    const made = await ev(`if (canoe == null) return "no canoe"; var home = IslandPlan.Home(Village.Instance.seed); var way = new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized;
+      var at = Village.Instance.DockHead + way * 8f; at.y = 0.2f; OwnRafts.Instance.Lay(canoe.Root, at, UnityEngine.Quaternion.LookRotation(way));
+      Bollard best = null; float bd = float.MaxValue; foreach (var b in Bollard.All) { if (b == OwnRafts.Instance.ShipMooring) continue; float d = (b.Top - at).sqrMagnitude; if (d < bd) { bd = d; best = b; } }
+      canoe.Afloat.ShowTie(best, UnityEngine.Mathf.Sqrt(bd) + 1f); canoe.Afloat.Flood(0.1f); return "post " + best.Index;`);
+    await editor.seconds(5);
+    const before = await read();
+    await ev('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().SaveNow(); return 1;');
+    console.log(`made fast to ${made}; before the save: ${JSON.stringify(before)}`);
+    await begin();
+    await ev('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().LoadNow(); return 1;');
+    await editor.until(`${'Boat c = null; foreach (var b in Every<Boat>.All) if (b != null && b.name == CanoeYard.CanoeName) c = b;'} return c != null && !c.Stowed;`, { seconds: 30, every: 50, what: 'the canoe laid by the load' });
+    await editor.seconds(3);
+    const loaded = await read();
+    check(loaded.post === before.post, `after the load in a fresh game: ${loaded.post} (saved ${before.post})`);
+    check(Math.abs(loaded.water - before.water) < 0.03, `the water in her ${loaded.water.toFixed(3)} m3 (saved ${before.water.toFixed(3)})`);
+    await editor.seconds(60);
+    const later = await read();
+    check(later.post === before.post, `a minute later: ${later.post}`);
+  } finally {
+    await stop();
+    clearEditorSaves();
+  }
+  console.log(ok ? 'canoe-tied: as meant' : 'canoe-tied: NOT as meant');
+  if (!ok) process.exitCode = 1;
+}
+
 async function sign(folder) {
   const out = path.resolve(folder);
   mkdirSync(out, { recursive: true });
@@ -421,6 +469,7 @@ try {
   else if (mode === 'tied') await tied();
   else if (mode === 'ship') await ship();
   else if (mode === 'shippost') await shippost();
+  else if (mode === 'canoe-tied') await canoeTied();
   else if (mode === 'sign') await sign(args[1] ?? 'sign');
   else { console.log(usage); process.exit(1); }
 } catch (e) {

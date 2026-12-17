@@ -802,6 +802,12 @@ public class PauseMenu : MonoBehaviour
         {
             save.canoeAt = canoe.Root.transform.position;
             save.canoeTurn = canoe.Root.transform.rotation;
+            save.canoeTiedTo = OwnRafts.PostNumber(canoe.Afloat.TiedTo);
+            save.canoeTieLength = canoe.Afloat.TieLength;
+            save.canoeWater = canoe.Bilge != null ? canoe.Bilge.Water : 0f;
+            save.canoeAnchorOut = canoe.Anchor != null && !canoe.Gear.ConeOnLine ? canoe.Anchor.Out : 0f;
+            save.canoeAnchorStone = canoe.Anchor != null ? canoe.Anchor.Stone : Vector3.zero;
+            save.canoeAnchorOnBed = canoe.Anchor != null && canoe.Anchor.OnBed;
         }
         save.lashings.Clear();
         foreach (var b in Every<Boat>.All)
@@ -820,7 +826,15 @@ public class PauseMenu : MonoBehaviour
     static void LoadBoats(SaveGame save)
     {
         if (save.canoeLaid && CanoeYard.Instance != null && OwnRafts.Instance != null && CanoeYard.Instance.LaunchNow() is Boat canoe && !canoe.remote)
+        {
             OwnRafts.Instance.Lay(canoe.Root, save.canoeAt, save.canoeTurn);
+            if (save.CanoeKeptWhole)
+            {
+                canoe.Afloat.Flood(save.canoeWater);
+                if (canoe.Anchor != null && save.canoeAnchorOut > 0f) canoe.Anchor.Restore(save.canoeAnchorStone, save.canoeAnchorOut, save.canoeAnchorOnBed);
+                canoe.Afloat.ShowTie(OwnRafts.PostNumbered(save.canoeTiedTo), save.canoeTieLength);
+            }
+        }
         foreach (var l in save.lashings)
         {
             var keep = BoatOf(l.keep);

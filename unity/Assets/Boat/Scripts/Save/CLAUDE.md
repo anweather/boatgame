@@ -62,6 +62,11 @@ puts the world back from it.
 - **The freak waves met (B292, version 27):** `freakWaves`, each boat's name and the world's time it last met one (`FreakWaves.Met`), so a reload brings no second one inside the hour; an older save loads with none.
 - **The ship's hatch battened (B417, version 28):** `shipBattened`, whether her hatch's tarred cover is on; laid again with her, quietly (no knock, no word); an older save loads with it open.
 - **The ship's reef hole (B431, version 29):** `shipHoled`, the litres a second her struck hull lets in (her bilge's `holed` less a fire's share, `burnt`, which her burnt patches give again as they are loaded); put back after her water is poured in again, so a load is no free repair; an older save loads her whole.
+- **The village canoe kept whole (B433, version 30):** `canoeTiedTo` (by `OwnRafts.PostNumber`), `canoeTieLength`,
+  `canoeWater`, `canoeAnchorOut`, `canoeAnchorStone` (lifted with the home's ground) and `canoeAnchorOnBed`, put back by
+  `PauseMenu.LoadBoats` after she is laid (`CanoeKeptWhole`); an older save has her untied, dry and with no anchor out.
+  `SaveGameTests.TheCanoesLineAnchorAndWaterAreKeptAndAnOlderSaveHasHerUntiedDryAndWithNoAnchorOut`;
+  `node tools/measure/land/landing.mjs canoe-tied` ties her at the dock, saves and loads in a fresh game.
 - `LooseSaved` (`Save/LooseSaved.cs`) and `FlaxPull` (`Save/FlaxPull.cs`) are in the core too.
 - **An assembly of its own, `Boat.Save` (R17):** on `Boat.World` only. `LooseSaved`, `FlaxPull` (from `Land/`) and
   `OldSaves` (from `Play/`) moved in. `FlaxPull` carries no Netcode marker: the network keeps its list as
