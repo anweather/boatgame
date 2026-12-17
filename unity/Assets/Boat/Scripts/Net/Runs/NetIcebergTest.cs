@@ -17,12 +17,12 @@ public class NetIcebergTest : MonoBehaviour
 
     NetworkManager Net => NetworkManager.Singleton;
 
-    static readonly bool Late = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-iceberg-late") >= 0;
+    static readonly bool Late = CommandLine.Has("-net-test-iceberg-late");
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-iceberg") < 0) return;
+        if (!CommandLine.Has("-net-test-iceberg")) return;
         var go = new GameObject("Net iceberg test");
         DontDestroyOnLoad(go);
         go.AddComponent<NetIcebergTest>();
@@ -149,7 +149,7 @@ public class NetIcebergTest : MonoBehaviour
 
     void Shoot()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, "-net-film");
         string name = Net != null && Net.IsServer ? "iceberg-host.png" : "iceberg-joiner.png";
         if (i >= 0 && i + 1 < args.Length) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(args[i + 1], name));

@@ -14,7 +14,7 @@ public class NetLightningTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-lightning") < 0) return;
+        if (!CommandLine.Has("-net-test-lightning")) return;
         var go = new GameObject("Net lightning test");
         DontDestroyOnLoad(go);
         go.AddComponent<NetLightningTest>();
@@ -122,7 +122,7 @@ public class NetLightningTest : MonoBehaviour
 
     static void Shoot(string name)
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, "-net-film");
         if (i >= 0 && i + 1 < args.Length) ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(args[i + 1], name));
         Debug.Log("NET LIGHTNING pictured " + name);

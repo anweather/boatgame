@@ -6,7 +6,7 @@ public static class GreenFlash
     public const string Flag = "-no-green-flash", HoldFlag = "-green-flash-hold", BrightFlag = "-green-flash-bright";
     public const float HoldByDefault = 1f, BrightByDefault = 0.12f, DryFrom = 0.35f, WetBy = 0.75f, HighVeilKeeps = 0.5f;
 
-    public static bool On = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), Flag) < 0;
+    public static bool On = !CommandLine.Has(Flag);
     public static float HoldSeconds = ArgAfter(HoldFlag, HoldByDefault);
     public static float Bright = ArgAfter(BrightFlag, BrightByDefault);
 
@@ -39,7 +39,7 @@ public static class GreenFlash
 
     static float ArgAfter(string flag, float otherwise)
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, flag);
         return i >= 0 && i + 1 < args.Length && float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v) ? v : otherwise;
     }

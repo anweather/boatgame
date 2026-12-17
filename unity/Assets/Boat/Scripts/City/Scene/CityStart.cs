@@ -20,7 +20,7 @@ public static class CityStart
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), Flag) < 0 || In) return;
+        if (!CommandLine.Has(Flag) || In) return;
         Go();
     }
 

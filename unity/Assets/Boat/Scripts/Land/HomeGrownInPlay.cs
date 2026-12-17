@@ -5,7 +5,7 @@ public static class HomeGrownInPlay
 {
     public static void Begin()
     {
-        bool on = HomeGrownSwitch.On(System.Environment.GetCommandLineArgs());
+        bool on = HomeGrownSwitch.On(CommandLine.Given);
         IslandWorld.Current.GrowHome(on);
         Debug.Log(on ? "ISLANDS the home island grown" : "ISLANDS today's home island (-home-today)");
     }

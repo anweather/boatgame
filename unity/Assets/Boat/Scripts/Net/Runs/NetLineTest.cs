@@ -16,7 +16,7 @@ public class NetLineTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-line") < 0) return;
+        if (!CommandLine.Has("-net-test-line")) return;
         var go = new GameObject("Net line test");
         DontDestroyOnLoad(go);
         go.AddComponent<NetLineTest>();

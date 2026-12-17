@@ -15,7 +15,7 @@ public static class GlowShown
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        On = GlowLook.Wanted(System.Environment.GetCommandLineArgs());
+        On = GlowLook.Wanted(CommandLine.Given);
         if (!On) return;
         SceneManager.sceneLoaded += (_, _) => Light();
         Light();

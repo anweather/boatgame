@@ -7,7 +7,7 @@ public static class StillFoam
 
     static readonly int FoamId = Shader.PropertyToID("_StillFoam");
 
-    public static bool On { get; private set; } = Read(System.Environment.GetCommandLineArgs());
+    public static bool On { get; private set; } = Read(CommandLine.Given);
 
     public static bool Read(string[] args) => System.Array.IndexOf(args, Flag) >= 0;
 

@@ -30,7 +30,7 @@ public class CityWalk : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Listen()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         if (System.Array.IndexOf(args, Flag) < 0 && System.Array.IndexOf(args, StandFlag) < 0 && System.Array.IndexOf(args, SailFlag) < 0 && System.Array.IndexOf(args, StreetFlag) < 0 && System.Array.IndexOf(args, AboveFlag) < 0) return;
         CityScene.Ready -= OnReady;
         CityScene.Ready += OnReady;
@@ -43,7 +43,7 @@ public class CityWalk : MonoBehaviour
     {
         get
         {
-            var args = System.Environment.GetCommandLineArgs();
+            var args = CommandLine.Given;
             int i = System.Array.IndexOf(args, StandHourFlag);
             return i >= 0 && i + 1 < args.Length && float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float h) ? h : StandHour;
         }
@@ -59,24 +59,24 @@ public class CityWalk : MonoBehaviour
     static void OnReady(CityScene city)
     {
         if (!city.Arrived || Current != null) return;
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), SailFlag) >= 0)
+        if (CommandLine.Has(SailFlag))
         {
             Begin(new List<Vector3>()).StartCoroutine(SailRound(city));
             return;
         }
-        int above = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), AboveFlag);
+        int above = System.Array.IndexOf(CommandLine.Given, AboveFlag);
         if (above >= 0)
         {
-            var given = System.Environment.GetCommandLineArgs();
+            var given = CommandLine.Given;
             Begin(new List<Vector3>()).StartCoroutine(Above(city, above + 1 < given.Length ? given[above + 1] : "city-above"));
             return;
         }
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), StandFlag) >= 0)
+        if (CommandLine.Has(StandFlag))
         {
             Begin(new List<Vector3>()).StartCoroutine(Stands(city));
             return;
         }
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), StreetFlag) >= 0)
+        if (CommandLine.Has(StreetFlag))
         {
             var toStreet = Begin(Within(RouteOf(city), StreetMetres));
             toStreet.logs = true;
@@ -209,7 +209,7 @@ public class CityWalk : MonoBehaviour
             foreach (var g in p.wall.gates) if (g.street != null && g.street.rank == RoadRank.Major) { gate = g; break; }
             places.Add(("gate", gate.at));
         }
-        places.AddRange(AboveAt(System.Environment.GetCommandLineArgs(), p.market));
+        places.AddRange(AboveAt(CommandLine.Given, p.market));
         foreach (var (name, at) in places)
         {
             var inland = at - p.quay;

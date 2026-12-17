@@ -9,7 +9,7 @@ public sealed class CliffsStep : RaisingStep
         public ForestRock rock;
     }
 
-    public static bool Hidden = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-no-cliffs") >= 0;
+    public static bool Hidden = CommandLine.Has("-no-cliffs");
 
     public override int MakeOrder => -1;
     public override bool MadeFromThePlanAlone => true;

@@ -8,7 +8,7 @@ public static class FireShadow
 
     public const string NoneFlag = "-no-fire-shadows";
 
-    public static bool None { get; } = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), NoneFlag) >= 0;
+    public static bool None { get; } = CommandLine.Has(NoneFlag);
 
     public static void Cast(Light light, float strength = Strength)
     {

@@ -10,7 +10,7 @@ public static class FireOption
 
     public static readonly string[] Letters = { "a", "b", "c", "d", "e" };
 
-    public static Kind Now { get; private set; } = Read(System.Environment.GetCommandLineArgs());
+    public static Kind Now { get; private set; } = Read(CommandLine.Given);
 
     public static bool Big => Now != Kind.Tongues;
 

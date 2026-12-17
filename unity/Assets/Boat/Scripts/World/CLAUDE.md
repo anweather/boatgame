@@ -22,6 +22,11 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   screen's ambient occlusion on the ground's and the grass's sky light). **Tests:** `core/Tests.World/` (`SeededTests`, `UnityMathTests`, `CostTests`, `WarmthTests`, `IceMeltTests`, `FireHeatTests`, `HomePlaceTests`, the save folder, stand-ins, levels, doors); its Unity tests in `Tests/`, its own test assembly `Boat.World.Tests` (R26): `ClockAsksTests`, `SettingsTests`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run` (a world change picks most projects), the lint, `node
   tools/make/compile.mjs`; the quick scripted run (`node tools/check/tour.mjs quick`) when the clock, the hash or the wrap moves.
+- **The command line (`CommandLine`, R43):** the one place the game reads it (`CommandLine.Given`, `CommandLine.Has`), and the
+  table of every command-line switch with its owner (a module of the map), its default and its experiment's issue. A new
+  switch is a row there; the lint's `switch` rule (`tools/work/rules/switches.mjs`) fails a switch read and not listed, a
+  listed one nothing reads, and a read of the command line anywhere else. The weather's settings are one row: each kind of
+  weather declares its own (`WeatherSetting`).
 - **The cost lines (`Cost`) count the main thread only** (B469): `Cost.Of` on another thread (a great city's fronts are laid on
   a worker) is a scope that counts nothing and adds no name, so a worker's time is never blamed on a frame and the tables
   are written from one thread; the main thread is the one `CountThisThread` names (Unity's start and the Editor's load).

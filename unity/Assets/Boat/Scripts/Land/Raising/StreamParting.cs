@@ -45,7 +45,7 @@ public static class StreamParting
 
     public const string Flag = "-stream-parts";
 
-    public static bool On = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), Flag) >= 0;
+    public static bool On = CommandLine.Has(Flag);
 
     public static Texture2D Map(IList<Stone> stones, float length, float halfWide)
     {

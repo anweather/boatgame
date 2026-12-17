@@ -117,7 +117,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
 
     void Start()
     {
-        var args = Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         string Arg(string name)
         {
             int i = Array.IndexOf(args, name);
@@ -176,7 +176,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
     {
         get
         {
-            var args = Environment.GetCommandLineArgs();
+            var args = CommandLine.Given;
             int i = Array.IndexOf(args, "-net-version");
             return i >= 0 && i + 1 < args.Length ? args[i + 1] : Application.version;
         }

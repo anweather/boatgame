@@ -23,7 +23,7 @@ public class CityPassage : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Listen()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, Flag);
         if (i < 0 || CityStart.In) return;
         var p = new GameObject("City passage").AddComponent<CityPassage>();

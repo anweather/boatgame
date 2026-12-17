@@ -5,7 +5,7 @@ public static class SeaGlitter
 {
     public const string Flag = "-sea-glitter-along";
 
-    public static bool On = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), Flag) >= 0;
+    public static bool On = CommandLine.Has(Flag);
 
     static readonly int Id = Shader.PropertyToID("_SeaGlitterAlong");
 

@@ -11,7 +11,7 @@ public class BoatStandIns : MonoBehaviour
     public const float LookEvery = 0.25f, CountEvery = 1f, SmallestPart = 0.5f, YawStep = 4f, SetStep = 0.1f, FarFrom = 0.97f, Below = 0.999f;
     public const int PaletteSize = 64, MeanSide = 16;
 
-    public static bool Off = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), OffFlag) >= 0;
+    public static bool Off = CommandLine.Has(OffFlag);
     public static int Remade;
 
     static Texture2D palette;

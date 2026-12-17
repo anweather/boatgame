@@ -14,7 +14,7 @@ public sealed class WaterfallStep : RaisingStep
 
     public const float DrawnWithin = 4000f;
 
-    public static bool Hidden = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-no-falls") >= 0;
+    public static bool Hidden = CommandLine.Has("-no-falls");
 
     static readonly int ClockId = Shader.PropertyToID("_FallsClock"), FootId = Shader.PropertyToID("_FallsFoot"), KindId = Shader.PropertyToID("_Kind"), PartsId = Shader.PropertyToID("_StreamParts"), PartsMapId = Shader.PropertyToID("_StreamPartsMap"), PartsLengthId = Shader.PropertyToID("_StreamPartsLength");
 

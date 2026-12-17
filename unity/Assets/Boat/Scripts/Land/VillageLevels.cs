@@ -5,7 +5,7 @@ using UnityEngine;
 public static class VillageLevels
 {
     public const string OffFlag = "-no-village-standins";
-    public static bool Off = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), OffFlag) >= 0;
+    public static bool Off = CommandLine.Has(OffFlag);
 
     public const float WholeTo = 300f, PlainTo = 600f, BlockTo = 2500f, RoofsWholeTo = PlainTo, FadeSeconds = 0.5f;
     public const float PlainLongest = 0.5f, PlainThinnest = 0.06f, WideRound = 1f, Below = 0.999f;

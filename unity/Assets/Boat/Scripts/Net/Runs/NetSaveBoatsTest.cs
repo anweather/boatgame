@@ -19,7 +19,7 @@ public class NetSaveBoatsTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void AddWhenAsked()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-save-boats") >= 0) new GameObject("Net save boats test").AddComponent<NetSaveBoatsTest>();
+        if (CommandLine.Has("-net-test-save-boats")) new GameObject("Net save boats test").AddComponent<NetSaveBoatsTest>();
     }
 
     static Boat Canoe()

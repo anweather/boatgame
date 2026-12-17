@@ -11,7 +11,7 @@ public static class ToneCurve
 
     public static readonly string[] Names = { "none", "neutral", "aces", "ours" };
 
-    public static Kind Now { get; private set; } = Read(System.Environment.GetCommandLineArgs());
+    public static Kind Now { get; private set; } = Read(CommandLine.Given);
 
     public static Kind Read(string[] args)
     {

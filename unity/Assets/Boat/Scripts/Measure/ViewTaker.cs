@@ -53,7 +53,7 @@ public class ViewTaker : MonoBehaviour
     {
         Finished = false;
         Said = "";
-        SaveAs(System.Environment.GetCommandLineArgs());
+        SaveAs(CommandLine.Given);
         var go = new GameObject("View taker");
         var t = go.AddComponent<ViewTaker>();
         t.file = file;
