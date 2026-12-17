@@ -1644,5 +1644,20 @@
    "chance-moments",
    "storm-signs"
   ]
+ },
+ {
+  "issue": 1347,
+  "theme": "sky",
+  "question": "is our moon seen when the real one is, a pale half moon in the afternoon sky and a thin crescent low in the west after sunset with earthshine on its dark part, or does its dim day light leave it only a night thing?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "moon",
+   "night"
+  ]
  }
 ]

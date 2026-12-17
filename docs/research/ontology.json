@@ -362,11 +362,26 @@
      "name": "The night",
      "what": "How dark the night is, by moon and stars (Sky.NightSky, D15).",
      "level": 2,
-     "why": "A night shown brighter than the real one, as film does; a moonless night may play no differently from a moonlit one.",
+     "why": "A night shown brighter than the real one, as film does; a moonless night may play no differently from a moonlit one, and the moonlight grows straight with the lit share of the disc, so a half moon gives half the full moon's light where the real one gives about a tenth.",
      "evidence": [
       "light-2026-12-16-faucher-night-exterior.md",
       "sky-2026-12-15-forza-horizon-time-lapse-skies.md",
-      "#1137"
+      "#1137",
+      "sky-2026-12-17-minutephysics-moon-mistakes.md",
+      "#1347"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "moon",
+     "name": "The moon",
+     "what": "The moon and its small moon: their phase, shape and place in the sky by day and night, lit by the true sun (Sky.NightSky, Body in Sky.shader, D15).",
+     "level": 3,
+     "why": "Every drawing mistake the reference lists is avoided by the sums: horns opposite, no stars in the dark part, the bright side toward the sun, the phase set by its distance from the sun, the crescent tilted by latitude. Unchecked by day and at dusk, where its light is held low, and the earthshine is flat at every phase.",
+     "evidence": [
+      "sky-2026-12-17-minutephysics-moon-mistakes.md",
+      "#1347",
+      "docs/design/adr/0015-the-day-runs-by-the-clock-and-the-night-sky-is-fixed.md"
      ],
      "checked": "read"
     },
