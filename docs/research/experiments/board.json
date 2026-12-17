@@ -1054,5 +1054,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1319,
+  "theme": "building",
+  "question": "would the fishing quarter's houses graded by where they stand (two storeys, stone, chimneys and a hung trade sign on the road by the landing; low board houses up the hill lanes) let a player read the main street and the quarter's heart, where now every house draws its walls, chimney and size from the same chances whatever its row?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1320,
+  "theme": "building",
+  "question": "would the fishing quarter's lanes laid as the ways feet wear (from each door by the easiest grade down to the road, joining where they run close, wider where more doors use them) read as a place that grew, where now lanes are set every 30 to 40 m straight up the hill and a hill-row door has only a short stub that need not reach one?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
