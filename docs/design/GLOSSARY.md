@@ -746,6 +746,12 @@ and the sailing word follows once in brackets.
   place alone making the front ragged. A choice between places is dealt round by the world's seed. Not a **chance
   moment**.
 
+**Chafed line** (a sheet **frayed**, **parted**, **knotted**)
+: A sheet worn where it rubs, hauled hard (D23, B291, B512): worn through it shows **frayed** strands (the sign); frayed
+  and loaded hard a strand springs loose while its **chance moment** waits, and it may **part**, its sail flogging and
+  driving nothing until a hand **knots** it (a little shorter); a new line at the village is whole. Eased, it never
+  parts.
+
 **Chance moment**
 : One of the few things left to chance (D23): it shows that it may happen while
   it is undecided (St Elmo's fire on the mastheads before lightning, a fraying

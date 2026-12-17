@@ -12,7 +12,7 @@ The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) a
 puts the world back from it.
 
 - **`SaveGame`**: what is saved (the fields, in the order they are written), its version
-  (`SaveGame.Version`, 29), the raft's building (`SaveGame.Beginning`, which
+  (`SaveGame.Version`, 31), the raft's building (`SaveGame.Beginning`, which
   `Castaway.Save` makes and `Castaway.Load` takes), the crew's places (`SaveGame.CrewPlace`), each thing's patches (`SaveGame.PatchesSaved`, found by `PatchesOf(thing)`: its name, `state` the patches' text from `PatchPack.SaveText`, and `dials` its `DialsRecord`; 22, X17), the crew's chart (`chart`, `ChartSaved`'s text; 23, H12). `Parse` reads a text: a newer
   version is refused (`Newer`), one that will not read is refused (`WillNotRead`), an older one
   is brought up to today's (missing fields at their defaults; before 7 the loom begins at the
@@ -67,6 +67,9 @@ puts the world back from it.
   `PauseMenu.LoadBoats` after she is laid (`CanoeKeptWhole`); an older save has her untied, dry and with no anchor out.
   `SaveGameTests.TheCanoesLineAnchorAndWaterAreKeptAndAnOlderSaveHasHerUntiedDryAndWithNoAnchorOut`;
   `node tools/measure/land/landing.mjs canoe-tied` ties her at the dock, saves and loads in a fresh game.
+- **The chafed sheets (B512, version 31):** `chafedLines`, a `ChafeSaved` (in `../World/`, as `FreakWaves.Met`) for each
+  worn sheet: the boat's name, the mast, its wear (1 frayed), whether it has parted and its knots (`ChafeKept`); an older
+  save's are all whole. `SaveGameTests.TheChafedSheetsAreKeptAndAnOlderSavesAreAllWhole`.
 - `LooseSaved` (`Save/LooseSaved.cs`) and `FlaxPull` (`Save/FlaxPull.cs`) are in the core too.
 - **An assembly of its own, `Boat.Save` (R17):** on `Boat.World` only. `LooseSaved`, `FlaxPull` (from `Land/`) and
   `OldSaves` (from `Play/`) moved in. `FlaxPull` carries no Netcode marker: the network keeps its list as

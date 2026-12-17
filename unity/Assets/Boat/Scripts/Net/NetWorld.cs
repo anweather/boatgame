@@ -120,6 +120,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void Chance(int kind, long place, double began, double quietUntil) => ChanceRpc(kind, place, began, quietUntil);
     public void LineState(string boat, bool trailed, bool baited) => LineStateRpc(boat, trailed, baited);
     public void HaulLine(string boat) => HaulLineRpc(boat);
+    public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
+    public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
     public void BellRung(bool brought) => BellRungRpc(brought);
     public void Switch(int kind) => SwitchRpc(kind);
     public void SwitchSound(int kind) => SwitchSoundRpc(kind);
@@ -191,6 +193,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.Server)]
     public void HaulLineRpc(string boat) => TrailedLines.HauledHere(boat);
+
+    [Rpc(SendTo.NotServer)]
+    public void LineChafedRpc(string boat, int mast, float chafe, bool parted, int knots) => ChafedSheets.Shown(new ChafeSaved { boat = boat, mast = mast, chafe = chafe, parted = parted, knots = knots });
+
+    [Rpc(SendTo.Server)]
+    public void KnotLineRpc(string boat, int mast) => ChafedSheets.KnottedHere(boat, mast);
 
     [Rpc(SendTo.Server)]
     public void PatchDeedRpc(int deed, Vector3 local, float reach)
