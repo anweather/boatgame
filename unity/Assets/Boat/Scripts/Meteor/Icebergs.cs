@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The iceberg charm's bergs in play (X25, docs/design/spells/iceberg.md): made the first time one is cast (Here). A cast (Cast) is refused where the berg's waterline grown by clearOf meets a boat or a swimmer, or where any of it is on land (Refusal, which the charm's grey outline shows first). Alone it rises at once; playing together (D19) the cast goes to every peer and the keeper (the host, the domain's wave master today) checks it and sends it again risen (Risen) or refused, and every peer then raises the same berg from the cast (Iceberg.Of). Its drift is the keeper's wind at it, a leg every LegEvery seconds of the world's clock sent to every peer (Leg: the wind in from, the berg's cast tick as the id), so every peer has it in the same place at the same tick. It rises over riseSeconds with the bulge, a blue-white glow and a groan, and sends the meteor's ring out as it stands up (ringHeight, ringLength); it cracks from cracksFrom, calves at lastsSeconds into its pieces, each sending a smaller ring (calveHeight) as it falls, and they sink; more than most at once calves the oldest. A boat striking it (IcebergBody's collision, on the keeper who runs the boats) is holed as on rock: Bilge.HoledBy of her closing speed (toward the berg's middle from the contact), laid on her patches as broken ones nearest the contact (Iceberg.BrokenPatches against one broken patch's leak) where she has patches, which then leak by themselves as the sea stands over them (PatchesShown, BoatFire.Leak, B373), and where she has none let in as a fight's holes are (Bilge.Fought, capped so a crew bailing keeps her up); faster than the hull holds she stops dead and comes off it at bounce of her closing speed. Each peer's own player standing on a deck that loses throwsDownOver of its speed in ThrownWithin seconds near a berg is thrown down. ICEBERG lines in the log.
+// The iceberg charm's bergs in play (X25, docs/design/spells/iceberg.md): made the first time one is cast (Here). A cast (Cast) is refused where the berg's waterline grown by clearOf meets a boat or a swimmer, or where any of it is on land (Refusal, which the charm's grey outline shows first). Alone it rises at once; playing together (D19) the cast goes to every peer and the keeper (the host, the domain's wave master today) checks it and sends it again risen (Risen) or refused, and every peer then raises the same berg from the cast (Iceberg.Of). Its drift is the keeper's wind at it, a leg every LegEvery seconds of the world's clock sent to every peer (Leg: the wind in from, the berg's cast tick as the id), so every peer has it in the same place at the same tick. While afloat each berg is on the sea's list of dangers (SeaDangers, R46: where it drifts, half its length round it, until it is gone), so a hurried passage slows for it. It rises over riseSeconds with the bulge, a blue-white glow and a groan, and sends the meteor's ring out as it stands up (ringHeight, ringLength); it cracks from cracksFrom, calves at lastsSeconds into its pieces, each sending a smaller ring (calveHeight) as it falls, and they sink; more than most at once calves the oldest. A boat striking it (IcebergBody's collision, on the keeper who runs the boats) is holed as on rock: Bilge.HoledBy of her closing speed (toward the berg's middle from the contact), laid on her patches as broken ones nearest the contact (Iceberg.BrokenPatches against one broken patch's leak) where she has patches, which then leak by themselves as the sea stands over them (PatchesShown, BoatFire.Leak, B373), and where she has none let in as a fight's holes are (Bilge.Fought, capped so a crew bailing keeps her up); faster than the hull holds she stops dead and comes off it at bounce of her closing speed. Each peer's own player standing on a deck that loses throwsDownOver of its speed in ThrownWithin seconds near a berg is thrown down. ICEBERG lines in the log.
 public class Icebergs : MonoBehaviour
 {
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -77,7 +77,11 @@ public class Icebergs : MonoBehaviour
     {
         if (Instance == this) Instance = null;
         foreach (var b in Bergs)
-            if (b != null) Destroy(b.gameObject);
+        {
+            if (b == null) continue;
+            SeaDangers.Remove(b.Plan);
+            Destroy(b.gameObject);
+        }
     }
 
     public static Iceberg Planned(Vector3 from, Vector3 aim) => Iceberg.Of(new MeteorCast(from.x, from.z, aim.x, aim.z, 0), Rules, Tps);
@@ -252,7 +256,12 @@ public class Icebergs : MonoBehaviour
             if (unlit.Contains(berg) && berg.Steps > 0) Light(berg);
             using (Cost.Of("Icebergs.Show"))
                 Show(berg, tick);
-            if (!plan.Gone(tick)) continue;
+            if (!plan.Gone(tick))
+            {
+                SeaDangers.Put(plan, new SeaDangers.Danger(SeaDangers.Kind.Ice, new Vector2(berg.Place.x, berg.Place.z), (float)plan.DangerReach, plan.GoneSeconds));
+                continue;
+            }
+            SeaDangers.Remove(plan);
             Debug.Log($"ICEBERG of tick {plan.Cast.Tick} gone at tick {(long)tick}: its pieces sunk and melted");
             if (shown.TryGetValue(berg, out var s) && s.glow != null) Destroy(s.glow);
             shown.Remove(berg);
