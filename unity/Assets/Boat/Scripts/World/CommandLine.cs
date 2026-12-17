@@ -183,6 +183,7 @@ public static class CommandLine
         new("-sail-in-ship", "city", "off"),
         new("-save-folder", "world", "unset: BOAT_SAVE_FOLDER, else the game's folder"),
         new("-scene", "measure", "unset: the game's first scene"),
+        new("-sea-drift", "sea", "off: the water as before", "#1130"),
         new("-screen-fullscreen", "world", "Unity's own: the window as saved"),
         new("-screen-width", "world", "Unity's own: the window as saved"),
         new("-settings-window", "world", "unset: the saved window"),
