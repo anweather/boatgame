@@ -20,8 +20,9 @@ beside this file.
 | `Scripts/Sea/` | the waves, the surface, surf, foam, wake, spray, whirlpools; an assembly of its own, `Boat.Sea` (R19), reaching the game only through its faces (`SeaFaces`) | `Assets/Boat/Scripts/Sea/CLAUDE.md`, `docs/sea-and-waves.md` |
 | `Scripts/Sky/` | the weather, the storms, the pace, lightning, the sky, the clouds, the day and the night: `Boat.Sky` (R19), its face `SkyFaces` | `Assets/Boat/Scripts/Sky/CLAUDE.md`, `docs/weather-and-storms.md`, `docs/sky-and-light.md` |
 | `Scripts/Far/` | the far view: the world's shape, the far islands' shapes: `Boat.Far` (R19), its faces `FarFaces` | `Assets/Boat/Scripts/Far/CLAUDE.md`, `docs/sky-and-light.md` |
+| `Scripts/Ice/` | the ice wall in the north, its mist, the drifting ice, the calvings, the brash and the ice broken (W03 to W07): `Boat.Ice` (R38), above the sea, its faces `IceFaces` | `Assets/Boat/Scripts/Ice/CLAUDE.md`, `docs/sky-and-light.md` |
 | `Scripts/Air/` | the air's sums: `Boat.Air` (R19) | `Assets/Boat/Scripts/Air/CLAUDE.md`, `docs/sky-and-light.md` "The air" |
-| `Scripts/Play/SeaFacesFilled.cs` | the one file where the game fills the sea's, the sky's and the far view's faces | |
+| `Scripts/Play/SeaFacesFilled.cs` | the one file where the game fills the sea's, the sky's, the far view's and the ice's faces | |
 | `Scripts/Boats/LandFacesFilled.cs` | the one file where the game fills the land's face (`LandFaces`: the boats, the dock's bell) | `Assets/Boat/Scripts/Land/CLAUDE.md` |
 | `Scripts/BoatPlan/` | the boats' plain plans: the design, the hull's shape and sums, the ship's plan, the lashings, the own rafts' places, the grips, the sail's cloth; an assembly of its own, `Boat.BoatPlan` (R20), below the land | `Assets/Boat/Scripts/BoatPlan/CLAUDE.md`, `Assets/Boat/Scripts/Boats/CLAUDE.md` |
 | `Scripts/Kit/` | the building kit (C164): a building's recipe of parts in looks and its mesh data (`Boat.Kit`, plain, in the core), drawn by distance in Unity (`Kit/Drawn/`, `Boat.KitDrawn`); below the island maker, the cities and the settlements; its workbench `Scenes/Modules/KitWorkbench.unity` | `Scripts/Kit/CLAUDE.md`, `docs/building-kit.md` |

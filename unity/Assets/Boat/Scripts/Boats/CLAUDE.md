@@ -1004,6 +1004,11 @@ walk to the other place.
 - **The sail stays the helm's (the user, 2026-12-01):** taking the oar place never furls her; with her sail still set
   (`Handle.SailStillSet`, a sail over `StillSetFrom` 0.05) the oar place's hint, and the raft's oars', ends "her sail is
   still set: furl it at her helm (hold S there)".
+- **Why a rowed raft turns in a calm (B347):** her sail left set. Rowed from still with the tiller amidships for a minute
+  (the core, a hand at her tiller), furled or her mast gone she goes dead straight at all four headings (0.0 degrees, 174 m);
+  on the swell alone she wanders 3 to 10 degrees a minute, by heading; with her sail set the wind of her own way fills it
+  and turns her 76 to 101 degrees a minute toward the side it is sheeted to (84 to 124 m made). A thing the player sees,
+  and the oar place's hint names it, so it is left. `RowedInACalmTests`.
 - **In irons:** head to wind with nobody at her oar place the ship's sails go aback and she drifts astern; from the
   wheel alone she does not tack through a fresh wind (`QuickRun.ShipTacks(oarPlace: false)`: not round in 300 s). With
   a hand at her oar place setting a hard stroke while the wind is within 50 degrees of her bow she is round within 20

@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The drifting ice drawn (W05): the pieces IceDrift lays round the eye, made on a worker at a moment of the world's clock (their shapes, normals and vertex data all there) and handed to the card a sixth a frame into a second set of meshes, shown when whole (W06, no hitch), again every Every seconds or MoveBy of sailing, and moved on west by Boat/IceDrift between, those within RideWithin riding the sea's own swell (FarFaces.Surface, their heights a texture), each sinking from sight as its drift carries it near the face or the land; the pieces within SolidWithin of the eye solid (a convex collider each of its own shape, set where the clock puts it every fixed step), so a hull that strikes one is stopped and holed as on rock (IceWallDrawn.IsIce); made again at once when a meteor bites the wall or shatters a piece (IceBreaks.Changes, W07), the broken piece gone and its fragments, or the bite's chunks, in its place.
+// The drifting ice drawn (W05): the pieces IceDrift lays round the eye, made on a worker at a moment of the world's clock (their shapes, normals and vertex data all there) and handed to the card a sixth a frame into a second set of meshes, shown when whole (W06, no hitch), again every Every seconds or MoveBy of sailing, and moved on west by Boat/IceDrift between, those within RideWithin riding the sea's own swell (IceFaces.Surface, their heights a texture), each sinking from sight as its drift carries it near the face or the land; the pieces within SolidWithin of the eye solid (a convex collider each of its own shape, set where the clock puts it every fixed step), so a hull that strikes one is stopped and holed as on rock (IceWallDrawn.IsIce); made again at once when a meteor bites the wall or shatters a piece (IceBreaks.Changes, W07), the broken piece gone and its fragments, or the bite's chunks, in its place.
 public class IceDriftDrawn : MonoBehaviour
 {
     public Shader shader;
@@ -143,7 +143,7 @@ public class IceDriftDrawn : MonoBehaviour
     void Ride(Vector2 at, double now)
     {
         int n = 0;
-        var surface = FarFaces.Surface?.Invoke();
+        var surface = IceFaces.Surface?.Invoke();
         System.Array.Clear(rideHeights, 0, RideMost);
         if (surface != null)
         {

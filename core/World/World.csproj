@@ -105,11 +105,11 @@
     <Compile Include="$(Game)Sky/ForestCap.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/ForestFar.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/IslandFar.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Far/IceWall.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Far/IceDrift.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Far/IceCalving.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Far/IceBrash.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Far/IceBreaks.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Ice/IceWall.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Ice/IceDrift.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Ice/IceCalving.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Ice/IceBrash.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Ice/IceBreaks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/ForestShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantRecipe.cs" Link="Game/%(Filename)%(Extension)" />
@@ -204,6 +204,7 @@
     <Compile Include="$(Game)BoatPlan/HullWaterParameters.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/OpenSea.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Whirlpools.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/SeaDangers.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaCliffs.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WindGusts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/StartingWind.cs" Link="Game/%(Filename)%(Extension)" />

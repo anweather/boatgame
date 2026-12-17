@@ -1,4 +1,4 @@
-// The sky's small table (experiment #1106, SkyTable.cs, the default since X47; -sky-march marches instead): the air's colour for sunlight of 1 marched as AirSky marches it, from the eye's height, by bearing from the sun across (its square root, fine near the sun) and by height above the line down (bunched at the line), above the line only, where the sky reads it.
+// The sky's small table (experiment #1106, SkyTable.cs, taken in X47, the one way since R44): the air's colour for sunlight of 1 marched as AirSky marches it, from the eye's height, by bearing from the sun across (its square root, fine near the sun) and by height above the line down (bunched at the line), above the line only, where the sky reads it.
 Shader "Hidden/Boat/Sky Table"
 {
     SubShader

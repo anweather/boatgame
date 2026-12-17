@@ -272,6 +272,10 @@ public sealed class Iceberg
 
     public bool Gone(double tick) => tick >= GoneAt;
 
+    public double GoneSeconds => GoneAt / (double)TicksPerSecond;
+
+    public double DangerReach => Math.Max(Length, Width) * 0.5;
+
     public double SinkShare(double tick) => Math.Max(0.0, Math.Min(1.0, (tick - CalvesAt) / Math.Max(1.0, GoneAt - CalvesAt)));
 
     public double LifeSeconds(double tick) => (tick - Cast.Tick) / TicksPerSecond;

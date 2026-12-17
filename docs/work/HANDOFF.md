@@ -20,9 +20,9 @@
   glow the only post-processing (B420); the baked fire the game's fire in its cream, orange and red (X37, X38, X41), the
   night round a fire darker with shadow-casting fire lights (X42; `-no-fire-shadows`), the field fire as a front (X43,
   X44), the torch by day (X45); the ground and grass taking the screen's shade (X46; `-no-ground-shade`); the sky drawn
-  from its small table (X47; `-sky-march` marches it as before); the far whitecaps only where crests are drawn, from a
-  low eye (F09, B422); small clouds at dusk lit by the twilit sky (B428); a green flash at sunset behind `-green-flash`
-  (experiment #1176), its default being made (X48).
+  from its small table (X47; the one way since R44); the far whitecaps only where crests are drawn, from a
+  low eye (F09, B422); small clouds at dusk lit by the twilit sky (B428); a green flash at sunset
+  (experiment #1176), on since X48, its numbers fixed in R44 (`-no-green-flash` turns it off).
 - **The checks, since 2026-12-12:** the golden views are a rails check (T159): a view past its limits is MOVED, a note;
   only one OFF THE RAILS fails; a builder re-takes a view its own change moved as its task meant, and the user sees one
   sheet a release. A view is the same taken alone or in its set, its foam, rain and sea too (B407, B410 to B412; the
