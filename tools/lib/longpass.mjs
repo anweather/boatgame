@@ -6,7 +6,7 @@ import path from 'node:path';
 import { longFiles, longReads, restProject } from './testprojects.mjs';
 
 export const recordFile = '.cache/long-passed.json';
-export const builtBy = ['core/Tests.props', 'core/GameModules.props', 'core/Directory.Build.props', 'core/Directory.Build.targets', 'core/TestParallel.cs', 'core/Tests/long.runsettings', 'core/Tests/default.runsettings'];
+export const builtBy = ['core/Tests.props', 'core/GameModules.props', 'core/Directory.Build.props', 'core/Directory.Build.targets', 'core/TestParallel.cs', 'core/LongSkipped.cs', 'core/Tests/long.runsettings', 'core/Tests/default.runsettings'];
 
 export function longClasses(ctx, L, projects = null) {
   const want = projects && new Set(projects);

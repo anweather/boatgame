@@ -9,6 +9,7 @@ import { readTestMap, survey } from '../lib/picked.mjs';
 import { longClasses, hashed, dotnetVersion, readRecord, writeRecord, pending, readTrxFolder, settle, withTrx, recordFile } from '../lib/longpass.mjs';
 import { check as checkProjects, checkSelects, layout, pickProjects, pickLong, longWhere, intersect, short, classesOf, restProject, isModuleProject } from '../lib/testprojects.mjs';
 import { developTip } from '../lib/branches.mjs';
+import { longTests, namedBy } from '../lib/longnamed.mjs';
 
 export const CityLook = ['unity/Assets/Boat/Scripts/City/', 'unity/Assets/Boat/Scripts/IslandMaker/City/', 'unity/Assets/Boat/Scenes/Modules/CityWorkbench.unity', 'unity/Assets/Boat/Scenes/Modules/CityTestGround.unity', 'core/Tests.Islandmaker/TestGroundTests.cs', 'core/Tests.Islandmaker/KitMeshTests.cs', 'core/Tests.Islandmaker/CityBuildingsTests.cs', 'core/Tests.Islandmaker/KindPictureTests.cs', 'core/Islands/KindPicture.cs', 'core/Islands/KitRaster.cs', 'tools/measure/city/', 'docs/design/cities/', '.claude/skills/city-kind/'];
 export const CityLookProject = 'core/Tests.Islandmaker/Tests.Islandmaker.csproj';
@@ -162,6 +163,10 @@ function main() {
   }
   if (!runs.length) failed |= spawnSync(dotnet, ['build', 'core', '-nologo', '-v', 'q'], { cwd: root, stdio: 'inherit' }).status !== 0;
   if (tools) failed |= spawnSync(process.execPath, ['--test', 'tools/**/*.test.mjs'], { cwd: root, stdio: 'inherit' }).status !== 0;
+  if (!long) {
+    const named = namedBy(longTests((f) => { try { return readFileSync(path.join(root, f), 'utf8'); } catch { return null; } }), changed);
+    console.log(named.length ? `long tests that name the change, not run here: ${named.map((x) => x.c).join(', ')}; node tools/check/long.mjs ${as ? `--as ${as} ` : ''}--run runs them` : 'long tests that name the change: none');
+  }
   process.exit(failed ? 1 : 0);
 }
 
