@@ -867,5 +867,16 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1280,
+  "theme": "water",
+  "question": "would an island's surf read as real if the swell's bending over the shallows set how high it breaks (big on the points, small in the bays), where now its height depends only on which way each bit of shore faces the sea?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
