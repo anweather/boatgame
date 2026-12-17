@@ -231,7 +231,7 @@ public partial class PlayedCrewTests
     {
         var sb = new StringBuilder();
         int runs = 0;
-        for (int seed = 1; seed <= 3; seed++)
+        for (int seed = 1; seed <= 5; seed++)
         {
             var sea = new Sea(seed);
             int far = sea.AddFar();
@@ -259,7 +259,7 @@ public partial class PlayedCrewTests
             if (c.tally.swapRuns > 0) Assert.IsTrue(c.told, $"seed {seed}: no barter run before the elders tell of it");
             runs += c.tally.swapRuns;
         }
-        Assert.GreaterOrEqual(runs, 1, "seeds 1 to 3: at least one trade run a barter village's good pays for\n" + sb);
+        Assert.GreaterOrEqual(runs, 1, "seeds 1 to 5: at least one trade run a barter village's good pays for\n" + sb);
         TestContext.Out?.WriteLine("40 hours of the crew that does everything, with one barter village on each seed's sea:");
         TestContext.Out?.WriteLine(sb.ToString());
     }

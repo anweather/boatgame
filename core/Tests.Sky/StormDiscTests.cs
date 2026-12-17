@@ -53,6 +53,37 @@ public class StormDiscTests
             }
         float share = under / (float)samples, before = BeforeMinutes / BeforePeriodMinutes;
         TestContext.Out?.WriteLine($"under rain {share:P1} of the time over the open sea (before the discs about {before:P1}: {BeforeMinutes} min a {BeforePeriodMinutes} min period; a storm every {pace[Storms.StormDays]} days now)");
-        Assert.AreEqual(before, share, before * 0.4f);
+        Assert.AreEqual(before, share, before * 0.1f);
+    }
+
+    [Test]
+    public void NoStormsRainReachesTheVillagesWaters()
+    {
+        var pace = PaceSettings.Default;
+        var home = World.HomeCentre;
+        float waters = pace[Storms.HomeKm] * 1000f;
+        var raised = new System.Collections.Generic.List<Storms.Raised>();
+        int storms = 0;
+        float nearest = float.MaxValue;
+        foreach (int seed in new[] { 1, 2, 3, 7, 13, 42 })
+        {
+            Storms.Raising(seed, 0.0, pace, home, 40000f, 20 * Storms.Period(pace), 0.0, raised);
+            foreach (var r in raised)
+            {
+                bool came = false;
+                for (double c = r.overheadAt - 90.0; c <= r.overheadAt + r.over + 90.0; c += 20.0)
+                {
+                    var at = Storms.Along(r, c, out float fade);
+                    if (fade <= 0f) continue;
+                    came = true;
+                    float edge = World.Distance(at, home) - Storms.Radius(r.size) - Storms.RainEdge;
+                    nearest = Mathf.Min(nearest, edge);
+                    Assert.GreaterOrEqual(edge, waters - 1f, $"seed {seed}: storm {r.key:x} (size {r.size:0.00}) rains {edge / 1000f:0.0} km from home's middle");
+                }
+                if (came) storms++;
+            }
+        }
+        TestContext.Out?.WriteLine($"{storms} storms within 40 km of home on six seeds; the nearest rain {nearest / 1000f:0.0} km from home's middle (its waters {waters / 1000f:0} km)");
+        Assert.Greater(storms, 50, "storms come round home");
     }
 }

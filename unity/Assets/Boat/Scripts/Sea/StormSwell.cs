@@ -15,7 +15,7 @@ public sealed class StormSwell
 {
     public const int MostSwells = 3, Bands = 2, FirstTag = 8, NumbersPerSwell = SwellBend.MostIslands * SwellBend.NumbersPerIsland * 4;
     public const float Gravity = 9.81f, RaisedBefore = 7200f, RisesOver = 600f, DiesAfter = 300f, Builds = 300f;
-    public const float LightHeight = 0.7f, GreatHeight = 1.5f, NearAt = Storms.CloudRadius, FadesFrom = 55000f, GoneAt = 70000f, Behind = 0.15f, Under = 0.3f, Lag = 1800f;
+    public const float LightHeight = 0.7f, GreatHeight = 1.5f, NearAt = Storms.CloudRadius, FadesFrom = 55000f, GoneAt = 70000f, Behind = 0.15f, Under = 0.3f, Lag = 900f;
     public const float Felt = 0.15f, MostDrift = Storms.LightSpeed, Refresh = 300f, Moves = 5000f, TurnsAside = 10000f, Margin = 0.5f;
     public static readonly float[] BandPeriod = { 16f, 12f };
     public static readonly float[] BandShare = { 0.7f, 0.7f };

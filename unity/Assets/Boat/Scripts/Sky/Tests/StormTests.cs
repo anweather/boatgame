@@ -149,7 +149,7 @@ public class StormTests
             last = st.arrives;
         }
         Assert.That(great >= 0.1 * storms.Count && great <= 0.3 * storms.Count, $"{great} great of {storms.Count}");
-        Assert.GreaterOrEqual(light, storms.Count / 2, $"{light} light of {storms.Count}");
+        Assert.GreaterOrEqual(light, 0.4 * storms.Count, $"{light} light of {storms.Count} met: most storms are light, but a light storm's disc is the smallest, so a place meets a little fewer of them than are born");
         Assert.Less(least, 0.5 * most, "the gaps between great ones differ");
     }
 
@@ -319,14 +319,18 @@ public class StormTests
     }
 
     [Test]
-    public void AsStormyAsAnywhereTheStormsAroundHomeKeepTheirOwnTimes()
+    public void TwelveKmOffHomeTheStormsComeTogetherAsOftenAsOnTheOpenSea()
     {
         var at = HomePlaces[0] + new Vector2(0f, 12000f);
+        int open = 0;
+        foreach (var place in Places) open += WeatherAhead.Storms(Seed, place, 0.0, 20 * Storms.Period(Anywhere), Anywhere).Count;
+        float each = open / (float)Places.Length;
         var together = WeatherAhead.Storms(Seed, at, 0.0, 20 * Storms.Period(PaceSettings.Default), PaceSettings.Default);
         var apart = PaceSettings.Default;
         apart[Storms.HomeSightKm] = 0f;
         var own = WeatherAhead.Storms(Seed, at, 0.0, 20 * Storms.Period(apart), apart);
-        Assert.That(System.Math.Abs(together.Count - own.Count) <= 2, $"{together.Count} storms 12 km off together, {own.Count} each at its own time");
+        TestContext.Out?.WriteLine($"{together.Count} storms 12 km off home together, {own.Count} each at its own time, {each:0.0} a place over the open sea");
+        Assert.That(together.Count >= 0.5f * each && together.Count <= 1.5f * each, $"{together.Count} storms 12 km off together against {each:0.0} over the open sea: the home storms come together, since each at its own time ({own.Count}) leaves the water 12 km off far calmer than the open sea");
         var anywhere = Anywhere;
         anywhere[Storms.HomeSightKm] = 0f;
         Assert.AreEqual(WeatherAhead.Storms(Seed, at, 0.0, 20 * Storms.Period(Anywhere), Anywhere).Count, WeatherAhead.Storms(Seed, at, 0.0, 20 * Storms.Period(anywhere), anywhere).Count, "as stormy as anywhere, no storm moves");

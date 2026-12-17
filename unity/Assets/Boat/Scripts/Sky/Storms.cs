@@ -278,7 +278,7 @@ public static class Storms
 
     static float Life(in Numbers n) => n.signMinutes * 60f * EarlierAtMost + CirrusRamp - 10f + Mathf.Max(n.stormMinutes * 60f, MostCrossing) + CirrusStays;
 
-    public const float LeastRadius = 1750f, MostRadius = 6000f, RainEdge = 250f, SignsBeyond = 1500f, TopsWide = 1.5f;
+    public const float LeastRadius = 1660f, MostRadius = 5700f, RainEdge = 250f, SignsBeyond = 1500f, TopsWide = 1.5f;
 
     public static float Radius(float size) => Mathf.Lerp(LeastRadius, MostRadius, size * size);
 
@@ -492,7 +492,7 @@ public static class Storms
                     if (u < -(lead + CirrusRamp) || u > over + CirrusStays) continue;
                     long ki = t.together ? TogetherKey : c, kj = t.together ? TogetherKey : j;
                     float speed = Speed(size) * (1f - t.seas);
-                    var spot = t.together ? ground : Spot(seed, c, j, g, ground, t.seas, homeAt, KeepOff(n, guard));
+                    var spot = ClearOfHome(t.together ? ground : Spot(seed, c, j, g, ground, t.seas, homeAt, KeepOff(n, guard)), homeAt, size, n);
                     var at = Track(seed, ki, kj, g, spot, steering, speed * (u - 0.5f * over), homeAt, guard, n.homeShare, lane, out float fade);
                     float storm = fade * S(-StormRamp, 0f, u) * S(over + StormRamp, over, u);
                     float towers = fade * S(-TowersLead * lead - VeilRamp, 0f, u) * S(over + TowersStay, over, u);
@@ -655,7 +655,7 @@ public static class Storms
                     into.Add(new Raised
                     {
                         key = Key(seed, c, j, g),
-                        ground = t.together ? ground : Spot(seed, c, j, g, ground, t.seas, homeAt, KeepOff(n, guard)),
+                        ground = ClearOfHome(t.together ? ground : Spot(seed, c, j, g, ground, t.seas, homeAt, KeepOff(n, guard)), homeAt, size, n),
                         way = Way(seed, t.together ? TogetherKey : c, t.together ? TogetherKey : j, g, steering),
                         home = homeAt,
                         overheadAt = overheadAt,
@@ -836,6 +836,19 @@ public static class Storms
         var off = (1f - seas) * new Vector2((Seeded.Storm(seed, c, j, g, 12) - 0.5f) * Spacing, (Seeded.Storm(seed, c, j, g, 13) - 0.5f) * RowSpacing);
         float from = World.Distance(ground, home);
         return from < keepOff && World.Distance(ground + off, home) < from ? ground - off : ground + off;
+    }
+
+    public static float HomeClear(float size, PaceSettings pace) => HomeClear(size, new Numbers(pace));
+
+    static float HomeClear(float size, in Numbers n) => n.homeKm * 1000f + Radius(size) + RainEdge;
+
+    static Vector2 ClearOfHome(Vector2 spot, Vector2 home, float size, in Numbers n)
+    {
+        if (n.homeShare >= 1f) return spot;
+        var near = World.Near(home, spot);
+        var off = spot - near;
+        float d = off.magnitude, need = HomeClear(size, n);
+        return d >= need ? spot : near + (d > 1f ? off / d : Vector2.right) * need;
     }
 
     static float KeepOff(in Numbers n, float guard) => n.homeShare < 1f ? guard + Spacing : 0f;

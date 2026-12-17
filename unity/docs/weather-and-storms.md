@@ -375,17 +375,22 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
 ## The storms (`Storms`, B50)
 
 - **Storm discs (W30, experiment #1143):** a storm's rain is a disc round where the storm is now (`Site.at`), its
-  radius from its size (`Storms.Radius`: `LeastRadius` 1,750 m to `MostRadius` 6,000 m on the size squared, so a
-  shower is about 3.8 km across, a middling storm 5.6, a great one 9.6 to 12), its edge sharp (`Storms.Rain`, 250 m
+  radius from its size (`Storms.Radius`: `LeastRadius` 1,660 m to `MostRadius` 5,700 m on the size squared, so a
+  shower is about 3.6 km across, a middling storm 5.3, a great one 9.2 to 11.4), its edge sharp (`Storms.Rain`, 250 m
   either side of the radius); the cloud base, the towers' tops and the dark keep to the same disc (`TopsWide` 1.5
   times it for the towers). Each storm begins at its own spot in its site's cell (`Storms.Spot`, from the seed; none
   in the stormy seas, where they stand) and drifts downwind at its kind's speed over its time, which is at least the
-  time its disc takes to cross a place (`Storms.Crossing`: about 11, 19 and 40 minutes), so a place on its track is
+  time its disc takes to cross a place (`Storms.Crossing`: about 10, 18 and 38 minutes), so a place on its track is
   under rain that long and a place beside its track sees it pass. Its signs lie along its whole track
   (`Storms.Signs`: within `SignsBeyond`, 3 km, of the disc's path), so their bearing is the warning. A site keeps two
   storms at once (`Site.other`, the second by `Disc.Rank`), so when the next one takes over nothing jumps.
-  `stormDays` stays 2.25: over the open sea a place is under rain 10.1% of the time, against 8.9% before (4 minutes
-  in 45; `StormDiscTests`), though it meets about two storms in three periods where it met one a period, each longer.
+  `stormDays` stays 2.25 and the discs' sizes are set so that over the open sea a place is under rain about as much
+  of the time as before the discs (8.8% against 8.9%, 4 minutes in 45; `StormDiscTests` holds it within a tenth),
+  though it meets about two storms in three periods where it met one a period, each longer. The home waters stay free
+  of rain: a storm near home begins far enough out (`Storms.HomeClear`: `homeKm` plus its disc's radius and edge) that
+  its rain never comes within `homeKm` of home's middle, on any seed (`StormDiscTests.NoStormsRainReachesTheVillagesWaters`);
+  within `homeSightKm` the storms still come together, which keeps the water 12 km off about as stormy as the open sea
+  (9 storms in 20 periods against 12.5; each at its own time it was 2).
   Great storms are fewer a site (`GreatSweeps`, 12: a great one's disc sweeps so much more sea that a place still
   meets about one in six great). The ladder of sizes this follows, and how calms, fog and fronts could follow it:
   `docs/design/studies/weather-as-discs.md`.
