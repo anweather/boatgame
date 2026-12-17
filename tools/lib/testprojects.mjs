@@ -323,7 +323,7 @@ export function intersect(a, b) {
 }
 
 const longMark = /Category\(\s*"Long"\s*\)/;
-const sharedBuild = /\.(csproj|props|targets|runsettings)$|^core\/TestParallel\.cs$/;
+const sharedBuild = /\.(csproj|props|targets|runsettings)$|^core\/(TestParallel|LongSkipped)\.cs$/;
 
 export function longFiles(s) {
   return [...s.units.values()].filter((u) => u.classes.length && longMark.test(u.text)).map((u) => u.file).sort();
