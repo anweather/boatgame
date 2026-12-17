@@ -176,6 +176,15 @@ public class Probe : MonoBehaviour
                     theSea.HeightAt(p)));
             }
             tilt = Mathf.Max(tilt, tipped);
+            if (TourRunner.Active && label != null && (label.StartsWith("6 ") || label.StartsWith("7 ")))
+            {
+                if (time < seaNext - SeaEvery) seaNext = 0f;
+                if (time >= seaNext)
+                {
+                    seaNext = time + SeaEvery;
+                    SaySea(p, tipped);
+                }
+            }
             low = Mathf.Min(low, p.y);
             high = Mathf.Max(high, p.y);
             if (marks != null && markAt < marks.Count - 1 && Flat(marks[markAt], p) <= turnsWithin) mark = marks[++markAt];
@@ -799,6 +808,42 @@ public class Probe : MonoBehaviour
         string name = shotsLeg == SwimLeg ? "swim" : "leg" + shotsLeg;
         ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(shots, string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}-{1:0.0}s.png", name, at)));
         shot++;
+    }
+
+    public const float SeaTransect = 600f, SeaStep = 2f, SeaEvery = 1f, BreakingSlope = 0.45f;
+
+    float seaNext;
+
+    void SaySea(Vector3 p, float tipped)
+    {
+        var w = theSea.WindAt(p);
+        var along = new Vector3(w.x, 0f, w.z);
+        along = along.sqrMagnitude < 0.01f ? Vector3.forward : along.normalized;
+        int n = (int)(SeaTransect / SeaStep) + 1;
+        var h = new float[n];
+        float mean = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            h[i] = theSea.HeightAt(p + along * (i * SeaStep - SeaTransect * 0.5f));
+            mean += h[i];
+        }
+        mean /= n;
+        float lo = float.MaxValue, hi = float.MinValue, steepest = 0f;
+        int breaking = 0, crossings = 0;
+        for (int i = 0; i < n; i++)
+        {
+            lo = Mathf.Min(lo, h[i]);
+            hi = Mathf.Max(hi, h[i]);
+            if (i == 0) continue;
+            float slope = Mathf.Abs(h[i] - h[i - 1]) / SeaStep;
+            steepest = Mathf.Max(steepest, slope);
+            if (slope > BreakingSlope) breaking++;
+            if ((h[i] - mean) * (h[i - 1] - mean) < 0f) crossings++;
+        }
+        float length = crossings > 0 ? 2f * SeaTransect / crossings : 2f * SeaTransect, height = Mathf.Max(hi - lo, 0.01f);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+            "SEA {0}: at {1:0.0} s height {2:0.00} m, length {3:0} m, steepness 1 in {4:0}, steepest slope {5:0.00}, breaking {6:0}% of the line, tipped {7:0}",
+            label, time, height, length, length / height, steepest, breaking * 100f / (n - 1), tipped));
     }
 
     static string Pose(Sailor s)
