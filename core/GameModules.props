@@ -562,6 +562,7 @@
     <GameModuleFile Include="$(Game)Boats/ShipWalk.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/SmallBoatParts.cs"                             Module="boats" />
     <GameModuleFile Include="$(Game)Boats/StoresAboard.cs"                               Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/TellTales.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/WheelOrders.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/WreckParts.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipClimb.cs"                                  Module="ship" />

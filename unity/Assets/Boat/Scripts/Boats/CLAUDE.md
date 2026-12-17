@@ -306,6 +306,11 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   a yard across the mast with no boom and a sheet (the rope that sets the
   sail's angle) at each lower corner, and the yard is hauled up and let down.
   Another sail is fitted with `BoatRig.Fit` (`../Land/CLAUDE.md`).
+- **Tell-tales (E1175, behind `-tell-tales`, off by default):** `TellTales` (plain, `core/Tests.Boats/TellTalesTests.cs`)
+  lays three pairs of yarns on the first sail's cloth near its luff from `Sail.AngleOfAttack`: both stream from 12 to 28
+  degrees, the windward one lifts below (wholly at `Luffing`'s 4), the lee one above (wholly at 36); `TellTaleYarns`
+  draws them as lines from `BoatRig.ShapeSail`. Without the switch nothing is made. Why it stays off:
+  `docs/research/experiments/1175-tell-tales/README.md`.
 - **A yard and its sail brace together (C181):** the drawn cloth swings on its pivot to `SailShape.Braced`: a square sail
   never drawn nearer fore and aft than `SquareHeldOff` (37 degrees off square; the ship's masts their own
   `ShipPlan.Mast.bracedShort`, 37, 37 and the mizzen 28, short of their rope ladders, which lead 2.2, 2.0 and 1.3 m abaft

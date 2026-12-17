@@ -19,6 +19,7 @@ public sealed class BoatRig
     Transform yardVisual;
     float yardAhead = 1f;
     float sailFill, sailShiver;
+    TellTaleYarns yarns;
     Transform sailVisual, boomVisual, pennant, rig, mastLook;
     Vector3 pennantWay = Vector3.back;
     Vector3 pennantWasAt, pennantGoing;
@@ -317,6 +318,7 @@ public sealed class BoatRig
         float full = Mathf.Abs(fill), side = fill >= 0f ? 1f : -1f;
         if (sail.set < Mathf.Min(furledDrawn, 0.01f) && full < 0.001f && shiver < 0.001f)
         {
+            if (mast == 0) yarns?.Hide();
             if (!stillFurled.Add(mesh)) return;
         }
         else stillFurled.Remove(mesh);
@@ -332,6 +334,7 @@ public sealed class BoatRig
         mesh.vertices = points;
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
+        if (mast == 0 && yarns != null) yarns.Show(points, sail, fill, sailVisual, Here.forward, time, dt);
         if (trim != null)
         {
             SailTrim.Build(trimShape, points, SailShape.Across, SailShape.Up, hung.Widest, square, square, yardAt, yardRound);
@@ -544,6 +547,7 @@ public sealed class BoatRig
         clothRenderer.sharedMaterial = boat.sailMaterial;
         clothRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
         ClothLook(clothRenderer, 0);
+        yarns = TellTaleYarns.Shown ? new TellTaleYarns(cloth.transform, boat.RopeLook) : null;
         var bolt = new GameObject(BoltRope);
         bolt.transform.SetParent(cloth.transform, false);
         trimMesh = new Mesh { name = BoltRope, hideFlags = HideFlags.DontSave };
