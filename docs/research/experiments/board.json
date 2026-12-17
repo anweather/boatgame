@@ -1120,5 +1120,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1325,
+  "theme": "craft",
+  "question": "how many shader variants does one session make the graphics driver compile (its cache grew 240 MB in 22 minutes), which of our shaders make most of them, and would dropping the keyword switches we never change in our copies of URP's Lit (the kit's, the test ground's, the palm's) cut them?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1326,
+  "theme": "craft",
+  "question": "would warming an island's shaders as it is raised (its materials' variants, a few a frame, seconds before it is first drawn) take the first-draw stalls out of arriving on a cold driver cache, where a list recorded from one played round cannot cover a world made from numbers?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
