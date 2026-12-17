@@ -50,6 +50,13 @@ export function editorsOf(unityFolder, processes) {
 
 export const unmovedDays = 3;
 
+export const desktopLockFile = 'C:\\Users\\Andrew\\Development\\desktop-lock.txt';
+
+export function desktopHolder(text) {
+  const line = String(text ?? '').split(/\r?\n/).map((l) => l.trim()).find(Boolean);
+  return line ?? null;
+}
+
 export function lineFault({ branch, tipTime, now = new Date(), days = unmovedDays }) {
   if (retiredBranches.includes(branch)) return `the nightly's line ${branch} is retired (the work line is ${developBranch}): reinstall it with node tools/make/nightly-install.mjs install`;
   const idle = (now.getTime() - new Date(tipTime).getTime()) / 86400000;

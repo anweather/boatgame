@@ -519,7 +519,7 @@ and the quick scripted run if game code came in; of the core's tests only those 
 At 03:00 the PC builds the tip in its own clone (`C:\Users\Andrew\Nightly\boatgame`) and runs the guards, a filmed
 playthrough of the problem areas, the golden views, two players, the frame rate and the logs' errors, when the tip
 has changed outside `docs/` since the last night (`tools/CLAUDE.md`, "The nightly run"). It never touches a builder's
-clone; it waits up to an hour for the graphics lock and otherwise skips the night, saying so in
+clone; it waits up to an hour for the graphics lock and for the PC to be given back (`desktop-lock.txt` empty or gone) and otherwise skips the night, saying so in
 `C:\Users\Andrew\Nightly\summary.md`. Builders: leave nothing holding the lock overnight.
 
 **Where it looks (T178):** the work line, `develop`, named once in `tools/lib/branches.mjs`. The scheduler's

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { nightOf, gitChanges, benchRows, benchDrops, lineDrops, goldenHeadline, report, summaryLine, nightData, failures, checksOf, bisectPlan, bisectHtml, waitedForLock, editorsOf, lineFault } from './nightly.mjs';
+import { nightOf, gitChanges, benchRows, benchDrops, lineDrops, goldenHeadline, report, summaryLine, nightData, failures, checksOf, bisectPlan, bisectHtml, waitedForLock, editorsOf, lineFault, desktopHolder } from './nightly.mjs';
 import { cmdFile } from '../make/nightly-install.mjs';
 
 test("a night's name is its date, with the time when that date has a report already", () => {
@@ -145,4 +145,10 @@ test("the scheduler's file moves the clone to the work line before it starts the
   const checkout = c.findIndex((l) => l.startsWith('git checkout --quiet --force -B develop origin/develop'));
   assert.ok(c.findIndex((l) => l.startsWith('git fetch --quiet origin develop')) < checkout && checkout >= 0);
   assert.ok(checkout < c.findIndex((l) => l.includes('nightly.mjs" --home')));
+});
+
+test('the desktop lock: a holder written in desktop-lock.txt keeps the nightly off the screen, an empty file does not (T178)', () => {
+  assert.equal(desktopHolder('elden-drink-day 06:54 (user: keeps the PC today)\n'), 'elden-drink-day 06:54 (user: keeps the PC today)');
+  assert.equal(desktopHolder(''), null);
+  assert.equal(desktopHolder('\r\n  \r\n'), null);
 });

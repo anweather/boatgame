@@ -6,7 +6,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { holder, stale, lockFile } from '../lib/lock.mjs';
-import { report, summaryLine, nightOf, gitChanges, benchRows, checksOf, bisectPlan, bisectHtml, waitedForLock, editorsOf, lineFault } from '../lib/nightly.mjs';
+import { report, summaryLine, nightOf, gitChanges, benchRows, checksOf, bisectPlan, bisectHtml, waitedForLock, editorsOf, lineFault, desktopHolder, desktopLockFile } from '../lib/nightly.mjs';
 import { linesFile, loadLines } from '../lib/benchlines.mjs';
 import { developBranch } from '../lib/branches.mjs';
 
@@ -78,8 +78,9 @@ async function lockFree(minutes) {
   const end = Date.now() + minutes * 60000;
   for (;;) {
     const h = holder(lockFile());
-    if (!h || stale(h)) return true;
-    if (Date.now() > end) return `${h.folder} (${h.tool}, pid ${h.pid}) held the graphics lock all ${minutes} min`;
+    const desk = existsSync(desktopLockFile) ? desktopHolder(readFileSync(desktopLockFile, 'utf8')) : null;
+    if ((!h || stale(h)) && !desk) return true;
+    if (Date.now() > end) return desk ? `the PC was lent all ${minutes} min (desktop-lock.txt: ${desk})` : `${h.folder} (${h.tool}, pid ${h.pid}) held the graphics lock all ${minutes} min`;
     await new Promise((r) => setTimeout(r, 30000));
   }
 }
