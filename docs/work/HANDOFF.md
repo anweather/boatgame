@@ -205,7 +205,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   (`backlog.mjs report <id> <file>`).
 - Everything in Unity goes through the `unity` command line against the open Editor: `node tools/make/compile.mjs`,
   `node tools/check/tests.mjs --quiet`, `node tools/check/tour.mjs quick` (its last line, the run's hash, is
-  9df7c0d47665 on the PC today), `node tools/make/build.mjs`, `node tools/make/net.mjs <folder> 30`,
+  9df7c0d47665 on the PC today), `node tools/make/build.mjs`, `node tools/make/net.mjs <folder> 60`,
   `node tools/work/lint.mjs`, `node --test "tools/**/*.test.mjs"`.
 - One branch a task from `develop` (`feature/<id>-<name>`, `bugfix/<id>-<name>` for a fault someone found, or `chore/<id>-<name>` for a chore; `backlog.mjs
   take` prints it), merged back into `develop` after its checks, pushed. Nobody but the user's release touches `main`. A

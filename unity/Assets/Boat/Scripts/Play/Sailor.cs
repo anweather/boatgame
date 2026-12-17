@@ -305,7 +305,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     public bool AimsAtSomething => TieAt.HasValue || LookingAt != null || CouldHelp != null || LooseAt.HasValue || CouldBoard != null;
 
-    Vector3? FreeHand(int i, Vector3 eyes, Quaternion body) => robot != null ? FreeHands.Hand(FreeArms.Of(i), i, robot.Shoulder(i, eyes, body), body, robot.ArmLength(i) * 0.95f) : null;
+    Vector3? FreeHand(int i, Vector3 eyes, Quaternion body, Quaternion look) => robot != null ? FreeHands.Hand(FreeArms.Of(i), i, robot.Shoulder(i, eyes, body), body, look, robot.ArmLength(i) * 0.95f) : null;
 
     public const float TouchIn = 0.25f, TouchOut = 0.3f;
     static readonly Vector3 HandDown = new(0.12f, -0.55f, 0.18f);

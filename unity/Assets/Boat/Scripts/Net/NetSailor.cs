@@ -499,7 +499,7 @@ public class NetSailor : NetworkBehaviour, IMate
                     return carry + Vector3.up * Grips.CarryOver;
                 }
                 var turnedBody = Quaternion.Euler(0f, bodyYaw, 0f);
-                return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody) ?? FreeHands.Hand(FreeHands.FromBits(hands.Value).Of(i), i, robot.Shoulder(i, eyes, turnedBody), turnedBody, robot.ArmLength(i) * 0.95f);
+                return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody) ?? FreeHands.Hand(FreeHands.FromBits(hands.Value).Of(i), i, robot.Shoulder(i, eyes, turnedBody), turnedBody, Quaternion.Euler(pitch, yaw, 0f), robot.ArmLength(i) * 0.95f);
             }
             robot.Deck = hangs ? null : on;
             if (ClimbsOn(on, pitch)) return;

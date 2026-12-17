@@ -191,7 +191,7 @@ export function checksOf(n) {
   for (const [mode, code] of Object.entries(n.net)) {
     if (code === 'waited') continue;
     const [kind, ...more] = mode.split('-');
-    checks.push({ name: `net ${mode}`, pass: code === 0, command: `node tools/make/build.mjs && node tools/make/net.mjs unity/Builds/bisect-net 40 local${kind === 'plain' ? '' : ` ${kind}`}${more.includes('three') ? ' --three' : ''}`, unity: true });
+    checks.push({ name: `net ${mode}`, pass: code === 0, command: `node tools/make/build.mjs && node tools/make/net.mjs unity/Builds/bisect-net 60 local${kind === 'plain' ? '' : ` ${kind}`}${more.includes('three') ? ' --three' : ''}`, unity: true });
   }
   if (step('bench')) checks.push({ name: 'bench', pass: !n.drops.length && !(n.unmeasured ?? []).length && step('bench').code === 0, command: 'node tools/make/build.mjs && node tools/measure/bench.mjs 2560 1440 unity/Builds/bisect-bench.csv --rounds 3', unity: true });
   return checks;

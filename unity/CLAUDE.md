@@ -70,7 +70,7 @@ node tools/make/compile.mjs [build]  # compile, print C# errors; build also rebu
 node tools/check/tests.mjs            # the EditMode tests, then "all passed"
 node tools/work/lint.mjs             # ends "no errors"
 node tools/check/tour.mjs [quick]     # the scripted run against this machine's kept numbers
-node tools/make/build.mjs; node tools/make/net.mjs <folder> 30   # the build starts, two players
+node tools/make/build.mjs; node tools/make/net.mjs <folder> 60   # the build starts, two players
 ```
 
 Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.

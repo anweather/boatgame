@@ -23,7 +23,7 @@ shows", "Saves, settings and playtest notes"), where the player's and the menu's
   **Scene part:** none of its own: the helm's part (`Editor/HelmPart.cs`, the Editor's) puts the menu, the panel and
   the measurers on the helm.
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`, `node tools/check/tests.mjs
-  --only MarksTests`, `node tools/measure/play/debug-menu.mjs`; two players (`make/net.mjs <folder> 40`) for anything
+  --only MarksTests`, `node tools/measure/play/debug-menu.mjs`; two players (`make/net.mjs <folder> 60`) for anything
   in the Play together page or the save.
 - **Gotchas:** the analyzers refuse Unity's `Time` here: the menu reads real time by `GameClock.RealFrameTime`,
   `FrameTookSeconds`, `WaitReal` and `WallNow`. `Peers.Session` is an interface: test it against null, never Unity's
