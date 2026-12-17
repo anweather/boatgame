@@ -476,13 +476,10 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     void FillTable()
     {
-        if (SkyTable.On && skyTable != null)
-        {
-            table ??= new SkyTable(skyTable);
-            var eye = Camera.main;
-            table.Fill(eye != null ? eye.transform.position.y : 2f);
-        }
-        else SkyTable.Off();
+        if (skyTable == null) return;
+        table ??= new SkyTable(skyTable);
+        var eye = Camera.main;
+        table.Fill(eye != null ? eye.transform.position.y : 2f);
     }
 
     void Apply()

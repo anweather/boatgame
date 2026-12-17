@@ -7,7 +7,7 @@ shaders in each one's `Shaders/`. The day and the night: D15,
 ## What is where
 
 - `Atmosphere`: Hillaire 2020 transmittance and multiple-scattering tables,
-  the sky marched into a small table once a frame (`SkyTable`, X47; per pixel with `-sky-march`), the sun coloured by the air, the view adjusting
+  the sky marched into a small table once a frame (`SkyTable`, X47; the one way since R44, the march per pixel gone), the sun coloured by the air, the view adjusting
   at dusk.
 - The weather the clouds read (`Sky.StartRegion`, `Region`): 128 by 128
   texels a kilometre across round the camera, baked every 0.5 s of game time
@@ -689,13 +689,14 @@ sky's (206, 141, 158) with the sun 3 degrees down. It now reads near the shadow'
 Pictures: `tools/views/sky/b428-dusk-cloud-views.txt`.
 
 **The Earth's shadow at dusk (experiment #1177).** Looking away from the set sun, a grey-violet band lies on the line
-with the pink belt over it, rising as the sun sinks, from the air's tables alone; the sky table and `-sky-march` agree
-within 1 of 255 there. `hz-1812-east` in the horizon set keeps it.
+with the pink belt over it, rising as the sun sinks, from the air's tables alone; the sky table and the march it replaced
+(R44) agreed within 1 of 255 there. `hz-1812-east` in the horizon set keeps it.
 
 **How the frame ends** (each in `../Assets/Boat/Scripts/Sky/CLAUDE.md`): the sky's air from its small table (`SkyTable`,
-X47; `-sky-march` marches it per pixel), our tone curve (`ToneCurve`, #1113; the others it was tried against came out in R39) holding
+X47, the one way since R44), our tone curve (`ToneCurve`, #1113; the others it was tried against came out in R39) holding
 the brightest channel under white before the glow, the glow the only post-processing (`GlowShown`, X36, B420;
-`-no-glow`), and the green flash behind `-green-flash` (`GreenFlash`, #1176, off by default).
+`-no-glow`), and the green flash (`GreenFlash`, #1176, on since X48, its hold and brightness fixed numbers since R44;
+`-no-green-flash` turns it off).
 
 `AirInPlay` writes the ring with the rest of the air as `_FarHaze` (under the water every bearing is the water's
 colour), and the ring's mean is the scene's fog colour (`Air.Hazed`, `RenderSettings.fogColor`, so `unity_FogColor` is

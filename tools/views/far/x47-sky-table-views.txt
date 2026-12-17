@@ -1,4 +1,4 @@
-# X47: the sky from its small table checked against the march at dawn, dusk, in a storm, at night and from altitude, with the clouds held off but in the storm. Taken with views.mjs, then again with --game -sky-march.
+# X47: the sky from its small table checked against the march at dawn, dusk, in a storm, at night and from altitude, with the clouds held off but in the storm. Taken with views.mjs, then again with --game -sky-march (that switch and the march came out in R44: the list now checks the table alone).
 # name  hour  place  yaw  pitch  fov  weather  with  near
 dawn-sun  6.1  sea:300,1.7  sun  3  70  humidity=0.1,overcast=0,mid=0,high=0  -  -
 dawn-away  6.1  sea:300,1.7  out  3  70  humidity=0.1,overcast=0,mid=0,high=0  -  -
