@@ -164,7 +164,7 @@ public partial class Sailor
     readonly Vector3[] handsAboard = new Vector3[2];
     readonly bool[] looseAboard = new bool[2];
 
-    Vector3? HandAboard(int i, Vector3 eyes, float heading) => Holding[i] != null || looseAboard[i] ? handsAboard[i] : Pulling != null && held[i] ? Pulling.Eyes + Vector3.up * 0.15f : FreeHand(i, eyes, Quaternion.Euler(0f, heading + Body, 0f));
+    Vector3? HandAboard(int i, Vector3 eyes, float heading) => Holding[i] != null || looseAboard[i] ? handsAboard[i] : Pulling != null && held[i] ? Pulling.Eyes + Vector3.up * 0.15f : FreeHand(i, eyes, Quaternion.Euler(0f, heading + Body, 0f), Quaternion.Euler(pitch, heading + yaw, 0f));
 
     sealed class AboardNow : WayOfBeing
     {
