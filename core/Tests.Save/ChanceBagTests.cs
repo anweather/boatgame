@@ -1,4 +1,4 @@
-// The chance moments dealt from a bag (experiment #1341, -chance-bag): off, every draw is today's to the bit; the book counts each kind's harmless signs since its last strike; on, each harmless sign raises the next one's odds, so a crew sees about the same strikes but no long run of bites that come to nothing.
+// The chance moments dealt from a bag (experiment #1341, -chance-bag): off, every draw is today's to the bit; the book counts each kind's harmless signs since its last strike; on, each harmless sign raises the next one's odds, so a crew sees about the same strikes but no long run of bites that come to nothing; the bite's count travels to a crew member's book, which settles every bite as the host's does, and comes back from a save.
 using NUnit.Framework;
 
 public class ChanceBagTests
@@ -72,5 +72,44 @@ public class ChanceBagTests
         Assert.That(bagStruck, Is.EqualTo(struck).Within(struck / 20), "about the same strikes");
         Assert.That(bagLongest, Is.LessThan(longest), "the longest run of harmless bites shorter");
         Assert.That(bagLongest, Is.LessThanOrEqualTo(6));
+    }
+
+    [Test]
+    public void TheBitesCountTravelsToTheCrewAndComesBackFromASave()
+    {
+        ChanceBag.On = true;
+        try
+        {
+            var host = new ChanceBook(Seed);
+            var crew = new ChanceBook(Seed);
+            crew.Join(host.Shared, 0.0);
+            int bites = 0, harmless = 0;
+            for (int n = 0; n < 60; n++)
+            {
+                double began = 30.0 + n * ChanceBook.Gap;
+                Assert.IsTrue(host.Begin(ChanceKind.Bite, 9, began, 1f));
+                crew.Heard(host.Shared);
+                var hostEnd = host.Step(began + 10, 1f);
+                crew.Heard(host.Shared);
+                var crewEnd = crew.Step(began + 10.5, 1f);
+                Assert.AreEqual(hostEnd, crewEnd, $"bite {n}: the crew member's book settles it as the host's");
+                Assert.AreEqual(host.Harmless(ChanceKind.Bite), crew.Harmless(ChanceKind.Bite), $"bite {n}");
+                crew.Heard(host.Shared);
+                Assert.AreEqual(host.Harmless(ChanceKind.Bite), crew.Harmless(ChanceKind.Bite), $"bite {n}, heard again");
+                if (hostEnd == ChanceEnd.Happened) bites++; else harmless++;
+            }
+            Assert.That(bites, Is.GreaterThan(5));
+            Assert.That(harmless, Is.GreaterThan(5));
+
+            var json = new SaveJson();
+            var saved = SaveGame.Parse(json.Write(new SaveGame { chance = host.Shared }), json, out _);
+            var loaded = new ChanceBook(Seed);
+            loaded.Load(saved.chance, 0.0);
+            Assert.AreEqual(host.Harmless(ChanceKind.Bite), loaded.Harmless(ChanceKind.Bite), "the count comes back from a save");
+        }
+        finally
+        {
+            ChanceBag.On = false;
+        }
     }
 }

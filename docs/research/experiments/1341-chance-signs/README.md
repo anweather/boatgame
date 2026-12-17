@@ -69,8 +69,10 @@ glows strike 6% against 12% set.
 `ChanceBag` (World): each sign of a kind that passes harmless raises that kind's next odds by its start again
 (`Times = lower * (1 + harmless)`), and a strike starts the count over. The start (`lower`) of each kind is found by
 bisection so that a session sees the same strikes as today on its main case. Off, every draw is today's to the bit
-(`core/Tests.Save/ChanceBagTests.cs`). The count is the book's own: it is neither shared with a crew member's book nor
-saved. Before the bag could be turned on for real, it would have to go into `ChanceShared` and the save.
+(`core/Tests.Save/ChanceBagTests.cs`). The bite's count is ready to turn on: it is in `ChanceShared.bitesHarmless`, sent to every crew member's book with
+the chance message, and saved (version 31). A crew member's book settles every bite as the host's does, with the
+same count (`ChanceBagTests.TheBitesCountTravelsToTheCrewAndComesBackFromASave`). The other kinds' counts are the
+book's own, neither shared nor saved.
 
 | sign, from the bag | signs that strike | longest harmless run, median / most | over 3 in a row |
 |---|---|---|---|

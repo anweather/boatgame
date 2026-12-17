@@ -29,7 +29,8 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   weather declares its own (`WeatherSetting`).
 - **The chance moments from a bag (experiment #1341, off by default):** `-chance-bag` (`ChanceBag`) raises each kind's odds
   after every sign that passed harmless, from a lower start held to today's strikes; the book counts them
-  (`ChanceBook.Harmless`), not shared or saved. Off, every draw is today's (`core/Tests.Save/ChanceBagTests.cs`). The answer:
+  (`ChanceBook.Harmless`): the bite's in `ChanceShared.bitesHarmless`, sent with the chance message and saved (version 31),
+  ready to turn on; the other kinds' are the book's own. Off, every draw is today's (`core/Tests.Save/ChanceBagTests.cs`). The answer:
   `docs/research/experiments/1341-chance-signs/README.md`.
 - **The cost lines (`Cost`) count the main thread only** (B469): `Cost.Of` on another thread (a great city's fronts are laid on
   a worker) is a scope that counts nothing and adds no name, so a worker's time is never blamed on a frame and the tables

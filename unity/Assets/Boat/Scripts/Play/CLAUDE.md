@@ -617,6 +617,8 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
   - 27: the freak waves met (B292, `freakWaves`), so a reload brings no second one inside the hour; an older save
     loads with none.
   - 28: the ship's hatch battened (B417, `shipBattened`); an older save loads with it open (`../Save/CLAUDE.md`).
+  - 31: the bites that came to nothing since the last that took (#1341, `chance.bitesHarmless`, the bite's bag,
+    `-chance-bag`); an older save's is 0 (`../Save/CLAUDE.md`).
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat

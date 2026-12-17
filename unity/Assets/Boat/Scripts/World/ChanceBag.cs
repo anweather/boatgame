@@ -1,4 +1,4 @@
-// The chance moments dealt from a bag (experiment #1341, off by default, -chance-bag): each sign of a kind that passed harmless raises the next one's odds by step times its start, and the start is lower times the kind's own odds, so a crew sees about the same strikes as without it but fewer long runs of harmless signs; still fixed by the seed and the moment's place and tick. The count of harmless signs is the book's own, neither shared nor saved.
+// The chance moments dealt from a bag (experiment #1341, off by default, -chance-bag): each sign of a kind that passed harmless raises the next one's odds by step times its start, and the start is lower times the kind's own odds, so a crew sees about the same strikes as without it but fewer long runs of harmless signs; still fixed by the seed and the moment's place and tick. The bite's count travels with the book's shared state and is saved with it (ChanceShared.bitesHarmless), so the bite is ready to turn on; the other kinds' counts are the book's own, neither shared nor saved.
 public readonly struct ChanceBag
 {
     public const string Flag = "-chance-bag";

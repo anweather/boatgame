@@ -66,11 +66,11 @@ public sealed class ChanceBook
 
     public bool Follows { get; private set; }
 
-    public int Harmless(ChanceKind kind) => harmless[(int)kind];
+    public int Harmless(ChanceKind kind) => kind == ChanceKind.Bite ? shared.bitesHarmless : harmless[(int)kind];
 
     public System.Func<ChanceKind, ChanceBag> Bags;
 
-    float Times(ChanceKind kind) => Bags != null ? Bags(kind).Times(harmless[(int)kind]) : ChanceBag.On ? ChanceBag.Of(kind).Times(harmless[(int)kind]) : 1f;
+    float Times(ChanceKind kind) => Bags != null ? Bags(kind).Times(Harmless(kind)) : ChanceBag.On ? ChanceBag.Of(kind).Times(Harmless(kind)) : 1f;
 
     public void Load(ChanceShared saved, double now)
     {
@@ -89,6 +89,7 @@ public sealed class ChanceBook
         if (!Follows) return;
         Took(host.waiting);
         shared.quietUntil = Math.Max(shared.quietUntil, host.quietUntil);
+        if (!IsWaiting) shared.bitesHarmless = host.bitesHarmless;
     }
 
     public void Leave() => Follows = false;
@@ -137,7 +138,9 @@ public sealed class ChanceBook
     ChanceEnd Settle(ChanceMoment m, ChanceEnd end, long tick)
     {
         Last = new ChanceSettled(m, end, tick, seed);
-        harmless[m.kind] = end == ChanceEnd.Happened ? 0 : harmless[m.kind] + 1;
+        int count = end == ChanceEnd.Happened ? 0 : Harmless(m.Kind) + 1;
+        if (m.Kind == ChanceKind.Bite) shared.bitesHarmless = count;
+        else harmless[m.kind] = count;
         shared.waiting = default;
         return end;
     }
