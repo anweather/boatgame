@@ -494,6 +494,18 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
 
 - `save.json`, from the menu's save and load; written on quitting; a backup
   kept. It holds the anchor and the crew's places among the rest.
+- **Continue on launch (B445, the user's ruling of 2026-12-16):** a build started alone with a save loads it by itself
+  once the start is ready (`PauseMenu.Continuing`, a `SAVE continued on launch` line), so quitting saves the game the
+  player had. **New game** (the menu, alone) is the only thing that starts a fresh world over a save: it asks once
+  ("press again") and starts the game again with `-started-new`, whose world the next save or quit writes. The menu's
+  Quit saves when the run has a save to keep (made, loaded or continued, `keeping`) or when there is no save yet; a game
+  started with `-new-game` (every tool's start, `tools/lib/machine.mjs` `startGame`; `-continue` asks for the continue)
+  and quit leaves the save as it was. The Editor never continues by itself.
+- **No save while a load is under way (B446):** `SaveNow` refuses ("Not saved: your game is still loading."), so the
+  menu's Save and Quit and leaving the game write nothing until the load is done.
+- **No save from a test scene (B447):** a scene with no wreck start (`Castaway`, so the city of bone's own scene from the
+  Debug page) offers no Save, Load or New game and writes nothing ("Not saved: this test scene keeps no save.").
+- `node tools/measure/play/save-guards.mjs` checks the four in a build and the load in the Editor.
 - Leaving the game, however it is left, writes a save only once one has been made or loaded this run
   (`PauseMenu.keeping`; alone or the host): a first-time player who quits in the first minute gets no save they never
   asked for. Load asks once: a second press within three seconds loads. A game saved from the wrecked beginning, loaded
@@ -549,7 +561,13 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     (`LooseSaved.boat`, "" the raft as before) is aboard, a boat named by her object's name (`PauseMenu.BoatKey`,
     `BoatOf`). A crew member the load finds in no save is put beside the host; one on a local network is known by a
     lasting number of its own (`Settings.PlayerNumber`, kept with the settings, shared as `NetSailor.LastingNumber`;
-    "player N" in the save), where before it was "client N", which a new session numbers again.
+    "player N" in the save), where before it was "client N", which a new session numbers again. Online too since B440
+    (`BoatPlan/CrewKeys`): a crew member's place and an own raft's owner are "player N" for the host and the joiner alike,
+    the sign-in id (new every launch online) and the client number only for a player with no number; the host alone
+    and hosting are one owner. A save written before is still read: a crew place under a sign-in id is found by it,
+    the host's old raft key ("client 0") is the host's, and an owner who can never return owns nothing, so the bell
+    brings that raft again (`OWN RAFT ... now no one's`). Two players across a restart: `node tools/make/net.mjs
+    <folder> 80 online crewsave`, then `... 80 online crewload` (`Net/Runs/NetCrewTest`, each copy keeping its folder).
   - 20: the game's version that wrote it (B337, `game`, `Application.version`), for the line a refused newer save shows at the start ("Your save is from Boat 0.0.13, newer than this one (0.0.12)"); a save that will not read is set aside as `save.newer.json` or `save.unread.json`, never deleted (`../Save/CLAUDE.md`). At the start, once the island is ready, the menu opens with that line (`PauseMenu.Notice`); `-notice-picture <file>` pictures it 4 s later.
   - 21: the chance moment waiting and the budget's quiet (B289, `chance`: `ChanceShared`); an older save loads
     with none waiting. In play a trailed line's bite is one (B293, `World/ChancesInPlay`, `../Life/CLAUDE.md`).

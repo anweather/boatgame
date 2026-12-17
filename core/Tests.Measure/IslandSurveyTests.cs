@@ -85,7 +85,7 @@ public class IslandSurveyTests
                 for (int i = 0; i < draft.cells; i++)
                     if (draft.heights[j * draft.cells + i] > 0f) Assert.LessOrEqual(draft.At(i, j).magnitude, s.reach, s.name);
         }
-        var sus = Stops().Find(x => x.name == "crossing3-Sus");
-        Assert.Greater(sus.reach, IslandSurvey.ReachOf(sus.recipe) * 1.5f);
+        var sal = Stops().Find(x => x.name == "crossing7-Sal");
+        Assert.Greater(sal.reach, IslandSurvey.ReachOf(sal.recipe) * 1.3f);
     }
 }

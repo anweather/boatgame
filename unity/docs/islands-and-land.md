@@ -10,6 +10,8 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   the forest island; every step below raises them as it raises any island (`Scripts/IslandMaker/CLAUDE.md`). What grows on
   them and their trail to a view are planned (I09, `IslandGrowth`, plain, in the core) but not yet raised: that file's
   "What grows and what is laid" and "Not yet".
+- **A made island's landings** (`IslandCheck.Landings`): rays every 3 degrees in from the open sea, a run of landable ones a
+  landing; a shore landable all round but for lone rocky rays is one landing round the island (B486; before, none).
 - **A made island's beaches in its bays** (I40, off by default): the recipe's `beachesInBays` reads the island's shore
   (`IslandShore`) and puts its beaches in the bays its outline already has, the biggest first, its cliffs on its
   points at the island's own share of cliff, and the sea floor off the shore by the shore nearest it rather than by

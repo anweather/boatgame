@@ -216,14 +216,13 @@ public class OwnRafts : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    public static string KeyOf(ulong client, string signIn) => string.IsNullOrEmpty(signIn) ? "client " + client : signIn;
 
     public static string MyKey
     {
         get
         {
             var o = MyShared;
-            return o != null ? o.Key : KeyOf(0, null);
+            return o != null ? o.Key : CrewKeys.Of(Settings.PlayerNumber, null, 0);
         }
     }
 
@@ -375,6 +374,7 @@ public class OwnRafts : MonoBehaviour
         save.shipAnchorStone = down ? ship.Anchor.Stone : Vector3.zero;
         save.shipAnchorOnBed = down && ship.Anchor.OnBed;
         save.shipBattened = ship.Gear.Battened;
+        save.shipHoled = ship.Bilge != null ? Mathf.Max(0f, ship.Bilge.holed - ship.Bilge.burnt) : 0f;
     }
 
     public void LoadShip(SaveGame save)
@@ -407,6 +407,7 @@ public class OwnRafts : MonoBehaviour
             if (m < save.shipSheets.Count) ship.SailOf(m).sheet = save.shipSheets[m];
         }
         ship.Afloat.Flood(save.shipWater);
+        if (ship.Bilge != null && save.HoledKept) ship.Bilge.holed = save.shipHoled;
         if (ship.Bilge != null) ship.Bilge.Battened = save.HatchKept && save.shipBattened;
         ship.Gear.ShowBatten(ship.Gear.Battened);
         ship.Gear.StreamCone(save.shipCone, save.shipConeOut);
@@ -426,7 +427,9 @@ public class OwnRafts : MonoBehaviour
             foreach (var o in saved)
             {
                 if (o.raft < 0 || o.raft >= rafts.Length || rafts[o.raft] == null) continue;
-                Book.Set(o.raft, o.owner);
+                string owner = CrewKeys.OwnerFromSave(o.owner, MyKey);
+                if (owner != o.owner) Debug.Log($"OWN RAFT {o.raft + 1} saved as {(string.IsNullOrEmpty(o.owner) ? "no one's" : o.owner + "'s")}: now {(owner == null ? "no one's, for the bell to bring" : owner + "'s")}");
+                Book.Set(o.raft, owner);
                 Lay(rafts[o.raft], o.at, o.turn);
                 var r = rafts[o.raft];
                 r.Afloat.Flood(o.water);
