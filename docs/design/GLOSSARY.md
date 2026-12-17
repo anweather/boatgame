@@ -2499,8 +2499,10 @@ and the sailing word follows once in brackets.
 
 **Wave master**
 : The machine whose sums count for a domain's sea and its boats (D19): far apart, each player's own; together,
-  one picked by a fixed rule (the host if among them, else the lowest player number). When two domains meet, the
-  other side is eased onto the master's over a few seconds.
+  one picked by a fixed rule (the host if among them, else the lowest player number). It runs the boats in its domain,
+  their physics and their strikes on the ground and ice it raises round its own player (D19, amended 2026-12-16); a
+  crewless boat in no domain sleeps where she lies. When two domains meet, the other side is eased onto the master's
+  over a few seconds.
 
 **Wave group**
 : A few big waves travelling together. A rogue wave is one placed where seas
