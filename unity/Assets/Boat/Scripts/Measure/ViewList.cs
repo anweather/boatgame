@@ -10,6 +10,8 @@ public sealed class ViewSpec
     public readonly Dictionary<string, float> sky = new();
     public bool storm;
     public float stormKm, stormBearing, stormSize;
+    public bool line, lineGap, lineBare;
+    public float lineKm, lineBearing, lineStrength = 0.9f;
     public bool flash, bolt, flashOff;
     public float flashKm, flashBearing;
     public float? fog, wind, windTo, worldKm, rock, aboard, film, fly, turn, slide, rise, arrive, dayRuns;
@@ -145,6 +147,18 @@ public static class ViewList
                     v.stormSize = Number(value.Substring(colon + 1), v.name);
                     break;
                 }
+                case "line":
+                {
+                    int at = value.IndexOf('@'), colon = value.IndexOf(':');
+                    if (at < 0 || (colon >= 0 && colon < at)) throw new System.FormatException($"{v.name}: line=<km>@<bearing>[:<strength>]: {value}");
+                    v.line = true;
+                    v.lineKm = Number(value.Substring(0, at), v.name);
+                    v.lineBearing = Number(colon < 0 ? value.Substring(at + 1) : value.Substring(at + 1, colon - at - 1), v.name);
+                    if (colon >= 0) v.lineStrength = Number(value.Substring(colon + 1), v.name);
+                    break;
+                }
+                case "linegap": v.lineGap = value != "0"; break;
+                case "linebare": v.lineBare = value != "0"; break;
                 case "flash":
                 case "bolt":
                 {

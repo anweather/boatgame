@@ -48,6 +48,13 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   by size, `Storms.Rain` its sharp edge), its signs along its track (`from` to `to`); a site holds two storms (`Site.other`),
   so whatever reads a site's storms reads both (`Add`, `StormAt`, `Strongest`, the deck's spread). A great storm's deck ends `DeckBeyond` past its disc and its rain at the disc's edge; only a thin anvil (the high veil) reaches farther (`Spreads`, `StormSpreadTests`); the rain seen in the air reads the map within `RainRagged` of where it falls (`SkyCommon.hlsl` `RainWithin`). Near home a storm begins far enough out that its rain never enters the home waters (`HomeClear`). Proved by
   `core/Tests.Sky/StormDiscTests.cs` (the sizes, a place's share of time under rain against the old 4 minutes in 45).
+- **A cold front's line of storms (experiment #1293, off by default):** `-storm-line` strings storm discs along each cold
+  front's leading edge (`StormLine`: `LeastApart` to `MostApart` apart from the seed, a few left out, sized by the low's
+  depth and smaller toward the front's newer end, riding the front), the front's low band thinned in the gaps (its one
+  owner then, `WeatherCells.At` leaves it); `-storm-line-only` also drops the storms on their own schedule (`Storms.Gather`,
+  `Raising`, the afternoon storms). `Storms.Add` and `StormAt` read the line's discs too (`WeatherCells.Systems.line`,
+  null when off, so the default is bit for bit as before); `Lightning` flashes them. Views: `line=<km>@<bearing>`
+  (`linegap=1`, `linebare=1`). The answer: `docs/research/experiments/1293-storm-line/README.md`.
 - **Kept off a reload:** `Sky`'s byte and pixel arrays are `NonSerialized`, since a reload of the scripts would bring
   them back empty; they are made again.
 - **Doc:** `../../../../docs/weather-and-storms.md`, `../../../../docs/sky-and-light.md`.
