@@ -1599,5 +1599,35 @@
   "tags": [
    "deed-sounds"
   ]
+ },
+ {
+  "issue": 1341,
+  "theme": "play",
+  "question": "do the chance moments' signs come true often enough to be believed: what share of glows, frays and walls of water strike, and how long a run of harmless signs can a crew see?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "chance-moments",
+   "storm-signs"
+  ]
+ },
+ {
+  "issue": 1342,
+  "theme": "play",
+  "question": "would a lightning strike's harm grow with the mast's charge and the sail it carries (scorched, cracked, split), so taking sail in pays off even when struck, where now any strike splits the tallest mast?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "chance-moments",
+   "masts-and-damage"
+  ]
  }
 ]

@@ -253,11 +253,13 @@
      "name": "Broken masts and repair",
      "what": "A mast that breaks from too much sail, a spare spar stepped by hand (MastStrain, BoatStep.BreakMast).",
      "level": 2,
-     "why": "The break has a learnable cause; but repair is all or nothing and the broken rig weighs and drags nothing.",
+     "why": "The break has a learnable cause; but repair is all or nothing, the broken rig weighs and drags nothing, and a lightning strike splits the mast whatever sail was carried.",
      "evidence": [
       "boats-2026-12-16-yachting-monthly-jury-rig.md",
       "#1286",
-      "#1287"
+      "#1287",
+      "play-2026-12-17-gmtk-two-types-of-random.md",
+      "#1342"
      ],
      "checked": "read"
     },
@@ -587,7 +589,9 @@
      "evidence": [
       "weather-2026-12-15-squalls-from-the-deck.md",
       "weather-2026-12-16-mckinley-marine-weather-systems.md",
-      "clouds-2026-12-16-talbot-storm-spotting.md"
+      "clouds-2026-12-16-talbot-storm-spotting.md",
+      "play-2026-12-17-gmtk-two-types-of-random.md",
+      "#1341"
      ],
      "checked": "read"
     },
@@ -1373,12 +1377,15 @@
      "id": "chance-moments",
      "name": "Chance moments",
      "what": "Rare chances seen while undecided: a freak wave, a bite on a line (D23).",
-     "level": 2,
-     "why": "Built (B292, B293); not compared with a reference.",
+     "level": 3,
+     "why": "Level with the best talk on chance, ahead in part: each is output chance with its odds shown while undecided and a hedge in reach (furling halves lightning), the world otherwise all seed. Behind: a sign may pass harmless many times running, and a strike is all or nothing.",
      "evidence": [
-      "docs/design/adr/0023-chance-is-rare-and-seen.md"
+      "docs/design/adr/0023-chance-is-rare-and-seen.md",
+      "play-2026-12-17-gmtk-two-types-of-random.md",
+      "#1341",
+      "#1342"
      ],
-     "checked": "built"
+     "checked": "read"
     }
    ]
   },
