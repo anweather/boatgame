@@ -16,9 +16,9 @@ on the video-research branch).
 
 | | Real size | In the game now | As a disc or band |
 |---|---|---|---|
-| Shower | a rain shaft 1 to 5 km | a light storm | a disc about 3.5 to 4 km across, 6 m/s (built) |
-| Squall cell | a core 3 to 10 km | a middling storm | a disc about 5 to 7 km, 5 m/s (built) |
-| Cluster of cells | 20 to 50 km | a great storm | a disc 9 to 12 km of heavy rain, 4 m/s, under a dark deck and lighter rain reaching about 20 to 30 km (built) |
+| Shower | a rain shaft 1 to 5 km | a light storm | a disc about 3.6 km across, 6 m/s (built) |
+| Squall cell | a core 3 to 10 km | a middling storm | a disc about 5 to 6.5 km, 5 m/s (built) |
+| Cluster of cells | 20 to 50 km | a great storm | a disc 9 to 11.4 km of heavy rain, 4 m/s, its dark deck overhanging it by about 1 km and a thin anvil reaching 14 km past it (built) |
 | Calm patch | a few km, half an hour to hours | a calm over a site, 4 to 8 min | a still disc 2 to 8 km, drifting slowly (proposed) |
 | Fog bank | tens of km, hours | banks about 7 km across | a long oval drifting with the wind (proposed) |
 | Cold front | a rain band 20 to 100 km wide, 1,000s long | a 70 km line with a 2.5 km squall band | a band crossing the map (proposed) |

@@ -46,7 +46,7 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   where no deck hides it, so a new crew has something to read.
 - **A storm is a moving disc (W30):** its rain, cloud base and towers keep to one disc round `Site.at` (`Storms.Radius`
   by size, `Storms.Rain` its sharp edge), its signs along its track (`from` to `to`); a site holds two storms (`Site.other`),
-  so whatever reads a site's storms reads both (`Add`, `StormAt`, `Strongest`, the deck's spread). Proved by
+  so whatever reads a site's storms reads both (`Add`, `StormAt`, `Strongest`, the deck's spread). A great storm's deck ends `DeckBeyond` past its disc and its rain at the disc's edge; only a thin anvil (the high veil) reaches farther (`Spreads`, `StormSpreadTests`); the rain seen in the air reads the map within `RainRagged` of where it falls (`SkyCommon.hlsl` `RainWithin`). Near home a storm begins far enough out that its rain never enters the home waters (`HomeClear`). Proved by
   `core/Tests.Sky/StormDiscTests.cs` (the sizes, a place's share of time under rain against the old 4 minutes in 45).
 - **Kept off a reload:** `Sky`'s byte and pixel arrays are `NonSerialized`, since a reload of the scripts would bring
   them back empty; they are made again.
