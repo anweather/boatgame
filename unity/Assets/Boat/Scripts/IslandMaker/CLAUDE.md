@@ -95,7 +95,12 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **`IslandDraft`**: a grid of heights and grounds; land area, highest, land at the edge.
 - **`IslandCheck`**: `Landings(shape)`, or `Landings(height, ground, from)` over any ground (I21: the valley isle's file), (a ray every 3 degrees from the open sea: nothing shoaler than `Draft` until
   the last `LastStretch` metres, the ground `InlandLook` in under `HighestBeach`, beach at the shore; `Landable` one ray), `Faults`,
-  `Fit`.
+  `Fit`. A landing is a run of landable rays, a lone unlandable ray bridged when the next two are landable; a shore
+  landable all round but for lone unlandable rays (no two together) is one landing round the island, arc 360, at its first
+  landable ray (B486: it was none, so such an island had no landing and was rolled again; `IslandCheckLandingsTests`). A
+  run begins at a landable ray past an unlandable one unless the run before bridges it, so a lone landable ray just past
+  a lone unlandable one the run before could not bridge is a landing of its own (it was dropped). Both moved islands:
+  about 2% of placed islands are now their first roll, and seeds 4, 9 and 17 were retaken (`IslandSeedsTests`).
 - **`IslandMaker`**: `For(seed, i, j)`, `Fitted(recipe)` (shape, check, next seed up to `Tries`, then cliffs and reef
   taken away and four beaches), `Sheet(seed, n)` (one of each biome in turn).
 - **Sites** (D28): `SiteTypes.All` (`SiteType`: tier, kind, the ground it needs as `SiteNeed`, footprint radius,

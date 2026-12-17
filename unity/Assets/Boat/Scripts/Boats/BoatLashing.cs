@@ -162,6 +162,14 @@ public sealed class BoatLashing
         else boat.Tell($"A beam snapped! {left} left.");
     }
 
+    public void LetAllGo()
+    {
+        for (int i = Beams.Count - 1; i >= 0; i--)
+            if (Beams[i].look != null) Object.Destroy(Beams[i].look.gameObject);
+        Beams.Clear();
+        for (int i = Lashed.Count - 1; i >= 0; i--) CutLoose(Lashed[i]);
+    }
+
     void CutLoose(Boat b)
     {
         var body = boat.Body;
