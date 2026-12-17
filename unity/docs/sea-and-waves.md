@@ -205,10 +205,6 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   (1) on the material; `ThroughFarKept` keeps 0.3 of it far off.
   Pictures: `tools/views/film-weather.mjs` from a still place in a held gale (`--flash km@bearing` holds a
   near flash, B144); https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B144/, https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B156/.
-- **Experiments behind switches (T162), off by default:** `-still-foam` (`StillFoam`, #1131: a ragged ring of foam where
-  the sea meets a pile, post, rock or still hull, from the screen's depth; `SeaNear.hlsl`'s `StillFoamAt`) and
-  `-sea-glitter-along` (`SeaGlitter`, #1173: the sun's glitter rougher along the wind than across it, unseen beside the
-  drawn waves). Their write-ups: `docs/research/experiments/`.
 - `HullMask.shader` keeps the sea out of open hulls (a stencil), marked from the lid's upper face only (B198), so an eye below the gunwale still sees the sea beyond the far side.
 - `Sea.shader` and `SeaWaves.hlsl` do the same maths as `SeaWaves.cs`.
   `Sea.shader` also shows the village's fires on the water (`_FireAt`, set by

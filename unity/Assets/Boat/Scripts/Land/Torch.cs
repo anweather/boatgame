@@ -76,16 +76,9 @@ public class Torch : MonoBehaviour
         carried.enabled = true;
         carried.space = ParticleSystemSimulationSpace.World;
         var r = fire.GetComponent<ParticleSystemRenderer>();
-        r.sharedMaterial = flame;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        r.renderMode = ParticleSystemRenderMode.Stretch;
-        r.velocityScale = 0.12f;
-        r.lengthScale = 2f;
-        if (FireOption.Big)
-        {
-            FireOption.Torch(t.flames);
-            r.sharedMaterial = FireOption.For(flame, "torch");
-        }
+        FireOption.Torch(t.flames);
+        r.sharedMaterial = FireOption.For(flame, "torch");
         t.sparks = Sparks(fire.transform, seed);
         t.wisps = Wisps(fire.transform, seed);
         All.Add(t);
@@ -94,7 +87,7 @@ public class Torch : MonoBehaviour
 
     public static readonly Color NightSmoke = new(0.32f, 0.3f, 0.28f, 0.5f), DaySmoke = new(0.08f, 0.07f, 0.065f, 0.9f);
 
-    public const float FlamesRate = 34f, SparksRate = 2.5f, WispsRate = 5f, DaySmokes = 2.4f, SmokeAbove = 0.45f, Lean = 0.12f, FlameAbove = 0.1f, LeanMost = 0.8f, Rise = 0.9f;
+    public const float FlamesRate = 34f, SparksRate = 2.5f, WispsRate = 5f, DaySmokes = 2.4f, SmokeAbove = 0.45f, Lean = 0.12f, FlameAbove = 0.1f, LeanMost = 0.8f;
 
     static ParticleSystem Part(string name, Transform head, uint seed, int most)
     {
@@ -212,19 +205,14 @@ public class Torch : MonoBehaviour
         glow.intensity = (Thing != null && Thing.State == LooseState.Stood && Torches.OnAPost(Thing.Slot) ? Torches.PostLamp : Torches.Lamp) * bright;
         glow.range = 22f * Mathf.Sqrt(Torches.Size) * Mathf.Lerp(0.4f, 1f, Flame);
         var emission = flames.emission;
-        emission.rateOverTimeMultiplier = (FireOption.Big ? FireOption.TorchRate : FlamesRate) * Mathf.Lerp(0.3f, 1f, Flame);
+        emission.rateOverTimeMultiplier = FireOption.TorchRate * Mathf.Lerp(0.3f, 1f, Flame);
         var flick = flames.main;
         float sized = Mathf.Lerp(0.25f, 1f, Flame) * (0.55f + 0.6f * bright / Mathf.Max(Flame, 0.01f));
-        if (FireOption.Big) sized *= FireOption.TorchSize;
-        if (FireOption.Big)
-        {
-            flick.startSizeX = new ParticleSystem.MinMaxCurve(0.15f * sized * FireOption.TorchWide, 0.25f * sized * FireOption.TorchWide);
-            flick.startSizeY = new ParticleSystem.MinMaxCurve(0.2f * sized * FireOption.TorchHigh, 0.3f * sized * FireOption.TorchHigh);
-        }
-        else flick.startSize = new ParticleSystem.MinMaxCurve(0.15f * sized, 0.25f * sized);
+        sized *= FireOption.TorchSize;
+        flick.startSizeX = new ParticleSystem.MinMaxCurve(0.15f * sized * FireOption.TorchWide, 0.25f * sized * FireOption.TorchWide);
+        flick.startSizeY = new ParticleSystem.MinMaxCurve(0.2f * sized * FireOption.TorchHigh, 0.3f * sized * FireOption.TorchHigh);
         var wind = theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(Head) * Lean, LeanMost) : Vector3.zero;
-        if (FireOption.Big) Carry(flames, wind * FireOption.TorchLean, 0f);
-        else Carry(flames, wind, Rise * Mathf.Lerp(0.5f, 1f, Flame));
+        Carry(flames, wind * FireOption.TorchLean, 0f);
         Carry(wisps, wind * 1.5f, 0.2f);
         float daylight = Torches.Daylight(hour);
         var smoke = wisps.main;

@@ -457,18 +457,12 @@ public class ValleyChemShown : MonoBehaviour
         return ps;
     }
 
-    public const int WallFlames = 4, FrontLightsHeld = 3;
-    public const float FarFrom = 40f, FarDoubles = 140f, TongueShare = 0.32f, SmokeLean = 2.4f, SmokeFrom = 2.6f, FrontLightUp = 1.2f, FrontReach = 30f, FrontBrightEach = 11f, FrontBrightMost = 34f, FrontLightWide = 3f;
+    public const int FrontLightsHeld = 3;
+    public const float SmokeLean = 2.4f, SmokeFrom = 2.6f, FrontLightUp = 1.2f, FrontReach = 30f, FrontBrightEach = 11f, FrontBrightMost = 34f, FrontLightWide = 3f;
     static readonly Color SmokeColour = new(0.74f, 0.7f, 0.64f, 0.75f), FrontGlow = new(1f, 0.42f, 0.12f);
     static readonly int[] FrontSlots = { FireLights.Valley, 6, 7 };
     Vector4 farHeld;
     readonly Vector3[] spots = new Vector3[FrontLightsHeld];
-
-    public static float FrontWidth(int near, int picked, float cell) => Mathf.Clamp(cell * (0.9f + 0.3f * Mathf.Sqrt(Mathf.Max(1f, near / (float)Mathf.Max(1, picked)))), 0.45f, 1.3f);
-
-    public static float FarWider(Vector3 at, Vector3 eye) => 1f + Mathf.Max(0f, Vector3.Distance(at, eye) - FarFrom) / FarDoubles;
-
-    static float Frac(float x) => x - Mathf.Floor(x);
 
     void FrontLights(int burning)
     {
@@ -635,13 +629,10 @@ public class ValleyChemShown : MonoBehaviour
             fm.renderQueue = FlamesQueue;
             fr.sharedMaterial = FireOption.For(fm, "meadow");
             FireOption.Streams(fr);
-            if (FireOption.Big)
-            {
-                var fmain = flames.main;
-                fmain.startSize3D = true;
-                fr.maxParticleSize = FrontScreenMost;
-                fr.pivot = new Vector3(0f, FrontPivot, 0f);
-            }
+            var fmain = flames.main;
+            fmain.startSize3D = true;
+            fr.maxParticleSize = FrontScreenMost;
+            fr.pivot = new Vector3(0f, FrontPivot, 0f);
         }
         if (Dressed(blaze, FireLooks.Flame))
         {
@@ -672,54 +663,25 @@ public class ValleyChemShown : MonoBehaviour
         var eye = cam != null ? Flat(cam.transform.position) : places.Count > 0 ? places[0] : IslandPlan.ValleyCentre;
         var ep = new ParticleSystem.EmitParams();
         float m = Valley.CellMetres;
-        int near = FireOption.Big ? Look.PickEdge(eye, FlamesWithin, FlamesAtOnce, turn, picked) : Look.PickBurning(eye, FlamesWithin, FlamesAtOnce, turn, picked);
+        int near = Look.PickEdge(eye, FlamesWithin, FlamesAtOnce, turn, picked);
         int stride = ValleyCellLook.Stride(near, FlamesAtOnce);
         var right = cam != null ? cam.transform.right : Vector3.right;
-        float across = FrontWidth(near, picked.Count, m);
         var drift = Drift;
         GroundCells.Wind(WindOverLand.Now);
-        var eye3 = cam != null ? cam.transform.position : new Vector3(eye.x, 0f, eye.y);
         feet.Clear();
         foreach (var (x, y) in picked)
         {
-            uint hash = (uint)(x * 73856093) ^ (uint)(y * 19349663) ^ (uint)(turn * 40503);
-            float u = (hash & 1023) / 1023f, v = ((hash >> 10) & 1023) / 1023f, k = ((hash >> 20) & 1023) / 1023f;
             var foot = Drawn(x, y);
             feet.Add(foot);
-            float wide = across * FarWider(foot, eye3);
-            if (FireOption.Big)
-            {
-                Tongue(ep, x, y, foot, stride, drift, right);
-                continue;
-            }
-            for (int j = 0; j < WallFlames; j++)
-            {
-                float a = Frac(u + j * 0.618f), b = Frac(v + j * 0.382f);
-                ep.position = foot + new Vector3((a - 0.5f) * wide, 0.05f, (b - 0.5f) * wide);
-                ep.velocity = Vector3.up * (0.8f + 0.6f * Frac(k + j * 0.29f)) + drift * 0.25f;
-                ep.startSize = wide * (0.75f + 0.35f * Frac(a + b));
-                ep.startLifetime = 0.45f + 0.35f * b;
-                ep.startColor = Color.white;
-                flames.Emit(ep, 1);
-            }
-            if (k > TongueShare) continue;
-            ep.position = foot + new Vector3((v - 0.5f) * m, 0.05f, (u - 0.5f) * m);
-            ep.velocity = Vector3.up * (1.8f + 1f * u) + drift * 0.4f;
-            ep.startSize = wide * (1.3f + 0.6f * v);
-            ep.startLifetime = 0.5f + 0.3f * u;
-            ep.startColor = Color.white;
-            flames.Emit(ep, 1);
+            Tongue(ep, x, y, foot, stride, drift, right);
         }
-        if (FireOption.Big)
-        {
-            int close = Look.PickEdge(eye, WallNear, FlamesAtOnce, turn, pickedNear);
-            int closeStride = ValleyCellLook.Stride(close, FlamesAtOnce);
-            foreach (var (x, y) in pickedNear) Tongue(ep, x, y, Drawn(x, y), closeStride, drift, right, true);
-        }
+        int close = Look.PickEdge(eye, WallNear, FlamesAtOnce, turn, pickedNear);
+        int closeStride = ValleyCellLook.Stride(close, FlamesAtOnce);
+        foreach (var (x, y) in pickedNear) Tongue(ep, x, y, Drawn(x, y), closeStride, drift, right, true);
         ep.ResetRotation();
         FrontLights(Look.BurningCount);
         RaiseColumns(drift);
-        if (FireOption.Big && feet.Count > 0)
+        if (feet.Count > 0)
         {
             for (int k = 0; k < LineSmokes; k++)
             {

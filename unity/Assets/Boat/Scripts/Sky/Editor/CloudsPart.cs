@@ -1,4 +1,4 @@
-// The clouds' scene part (R02): the clouds' own render pass (CloudFeature) and the storm's grade (StormGradeFeature, B159) and the tone curve's experiment (ToneCurveFeature, #1113, idle unless -tonemap ours) on each URP renderer, once, and the camera's picture of the solid things and their depth at full size, which the sea shows through the water (Sea.shader; at half size a thing's edge under water is ragged).
+// The clouds' scene part (R02): the clouds' own render pass (CloudFeature) and the storm's grade (StormGradeFeature, B159) and our tone curve (ToneCurveFeature, #1113) on each URP renderer, once, and the camera's picture of the solid things and their depth at full size, which the sea shows through the water (Sea.shader; at half size a thing's edge under water is ragged).
 using UnityEditor;
 using UnityEngine;
 

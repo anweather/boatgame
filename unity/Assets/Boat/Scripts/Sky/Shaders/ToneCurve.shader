@@ -1,4 +1,4 @@
-// The tone curve of our own (#1113, ToneCurve.Ours): after the glow, the brightest channel held under white by a soft shoulder from ToneCurve.Knee with the colour scaled with it, so a hue is kept and nothing clips; past white the colour eases toward a cream white of the same height (ToneCurve.WhiteSpread), so a fire's core rolls white and its rim stays orange.
+// The tone curve of our own (#1113, ToneCurve): after the glow, the brightest channel held under white by a soft shoulder from ToneCurve.Knee with the colour scaled with it, so a hue is kept and nothing clips; past white the colour eases toward a cream white of the same height (ToneCurve.WhiteSpread), so a fire's core rolls white and its rim stays orange.
 Shader "Hidden/Boat/Tone Curve"
 {
     SubShader
