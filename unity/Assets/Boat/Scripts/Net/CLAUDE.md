@@ -290,6 +290,15 @@ stops only this clone's build, by its path, never another clone's.
   55 km north. Once the joiner's machine runs her and has the reef or the ice solid, it pushes her at 3.5 m/s; each
   must strike (or run aground) on that machine, holed if she has a hold (the log raft has none: stopped, not holed, as alone).
   `Net/Runs/NetAgroundTest`; `NET AGROUND` lines.
+- `farleave` (120, #1384): the host on the village's dock; the raft, with the joiner aboard, laid `NetFarLeaveTest.Out`
+  (3.2 km) off it in open water, so the joiner's machine runs her; 10 s after it does, the joiner leaves the session. 3 s
+  later the host counts its spawned boats and the raft's place, saves, and 3 s after reads the save back
+  (`Net/Runs/NetFarLeaveTest`, `-net-test-far-leave`; `NET FARLEAVE` lines). `reports.farLeave` fails it if the joiner's
+  machine was not running her, if a boat is gone or the raft is over `FarLeaveKeptWithin` (30 m) from where the host
+  last saw her, or if the save has no raft there. A boat's NetworkObject is `DontDestroyWithOwner` (`NetBoat.Awake`):
+  before, Netcode despawned every boat a leaving player's machine ran, out of everyone's world and the host's next save;
+  now it hands her back to the host (`RemoveOwnership`, then `NetBoat.OnOwnershipChanged` takes her over and
+  `NetDomains` lets her sleep where she lies).
 - `citytwo` (330, C77): the host alone started with `-made-islands -sail-in bone:13`, the joiner with neither: the joiner
   takes the host's generated islands and seed, both lay Mawas (its plan's hash on each), and at the city each pushes ten
   home doors by hand, one a round (`Measure/CityDoorsTwo`); `reports.cityTwo` says whether every push was seen open on both.

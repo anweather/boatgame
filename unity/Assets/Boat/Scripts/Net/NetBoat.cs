@@ -36,6 +36,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     void Awake()
     {
         if (TryGetComponent(out Unity.Netcode.Components.NetworkTransform moved)) moved.AuthorityMode = Unity.Netcode.Components.NetworkTransform.AuthorityModes.Owner;
+        if (TryGetComponent(out NetworkObject shared)) shared.DontDestroyWithOwner = true;
     }
 
     public override void OnNetworkSpawn()

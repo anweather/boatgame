@@ -1515,3 +1515,27 @@ export function farStorm(logs, swap) {
   const said = `the storm the ${who} went to: ${settled ? 'settled there' : 'NEVER settled there'}, the sea at most ${sea.toFixed(2)} m, the storm over the raft at most ${sky.toFixed(2)} (${rows.length} looks)`;
   return [there ? `far: ${said}` : `far: FAIL, no storm where and when the run went (B503; it needs a sea of ${FarStormSea} m and a storm of ${FarStormSky} over the raft): ${said}`];
 }
+
+export const FarLeaveKeptWithin = 30;
+
+export function farLeave(logs) {
+  const lines = linesOf(logs.host);
+  const find = (re) => lines.map((l) => re.exec(l)).find(Boolean);
+  const left = find(/NET FARLEAVE the joiner has left; just before, the host had (-?\d+) boats and the raft at .*, (\d+) m from the village's dock, run by player (\d+)/);
+  const after = find(/NET FARLEAVE AFTER boats before=(-?\d+) after=(\d+) raft=(there|gone) moved=(-?[\d.]+) m/);
+  const saved = find(/NET FARLEAVE SAVE read=(yes|no)(?: raftThere=(\d) moved=(-?[\d.]+) m)?/);
+  if (!left) return ['farleave: FAIL, the host never saw the joiner leave'];
+  const farRun = left[3] !== '0';
+  const out = [`farleave: the joiner left with the raft ${left[2]} m from the village's dock, run by player ${left[3]}${farRun ? '' : " (FAIL: the joiner's machine was not running her, so nothing was tested)"}`];
+  if (!after) out.push('farleave: FAIL, the host never looked at its boats after the joiner left');
+  else {
+    const kept = after[3] === 'there' && +after[2] >= +after[1] && +after[4] >= 0 && +after[4] <= FarLeaveKeptWithin;
+    out.push(`farleave: the host's boats ${after[1]} before, ${after[2]} after; the raft ${after[3]}${after[3] === 'there' ? `, ${after[4]} m from where it last saw her` : ''}${kept ? '' : ` (FAIL: every boat must stay, the raft within ${FarLeaveKeptWithin} m)`}`);
+  }
+  if (!saved) out.push('farleave: FAIL, the host never read its save back');
+  else {
+    const kept = saved[1] === 'yes' && saved[2] === '1' && +saved[3] >= 0 && +saved[3] <= FarLeaveKeptWithin;
+    out.push(`farleave: the host's save ${saved[1] === 'yes' ? (saved[2] === '1' ? `holds the raft, ${saved[3]} m from where it last saw her` : 'has NO raft') : 'could not be read'}${kept ? '' : ` (FAIL: the save must hold the raft within ${FarLeaveKeptWithin} m)`}`);
+  }
+  return out;
+}

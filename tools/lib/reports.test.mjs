@@ -581,3 +581,18 @@ test('the far run fails when the storm it went to is not there (B503)', () => {
   assert.equal(reports.failing(reports.farStorm({ host: stormy.replaceAll('joiner', 'host'), client: '' }, true)[0]), false);
   assert.equal(reports.failing(reports.farStorm({ host: '', client: '' }, false)[0]), true);
 });
+
+test('the far leave run fails when the boats a far joiner ran go with it (#1384)', () => {
+  const left = (by) => `NET FARLEAVE the joiner has left; just before, the host had 9 boats and the raft at (3100, -800), 3200 m from the village's dock, run by player ${by}`;
+  const after = 'NET FARLEAVE AFTER boats before=9 after=9 raft=there moved=0.4 m ranBy=1 runBy=0 at (3100, -800)';
+  const kept = [left(1), after, 'NET FARLEAVE SAVE read=yes raftThere=1 moved=0.6 m at (3100, -800)'].join('\n');
+  const gone = [left(1), 'NET FARLEAVE AFTER boats before=9 after=8 raft=gone moved=-1.0 m ranBy=1 runBy=none at (0, 0)', 'NET FARLEAVE SAVE read=yes raftThere=0 moved=-1.0 m at (0, 0)'].join('\n');
+  const notSaved = [left(1), after, 'NET FARLEAVE SAVE read=yes raftThere=0 moved=-1.0 m at (0, 0)'].join('\n');
+  const fails = (host) => reports.farLeave({ host, client: '' }).some(reports.failing);
+  assert.equal(fails(kept), false);
+  assert.equal(fails(gone), true);
+  assert.equal(fails(notSaved), true);
+  assert.equal(fails(kept.replace(left(1), left(0))), true);
+  assert.equal(fails([left(1), after].join('\n')), true);
+  assert.equal(fails(''), true);
+});
