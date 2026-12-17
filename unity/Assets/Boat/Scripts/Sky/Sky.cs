@@ -550,7 +550,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             using (Cost.Of("Sky.Fog")) bank = heldFog ?? (force != null || held != null || double.IsPositiveInfinity(breezeUntil) ? default : FogNow(at, now));
             BankHere = bank;
             FogHere = bank.fog;
-            SeeHere = Mathf.Min(Fog.SeeFar(bank, Pace.Settings), IceWall.See(seed, at, now));
+            SeeHere = Mathf.Min(Fog.SeeFar(bank, Pace.Settings), SkyFaces.SeeThroughMist(seed, at, now));
             HereNow(at, unwrapped, bank);
             if (Application.isPlaying) using (Cost.Of("Sky.Feel")) Feel();
         }

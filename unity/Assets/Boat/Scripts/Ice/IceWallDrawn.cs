@@ -84,14 +84,14 @@ public class IceWallDrawn : MonoBehaviour
             if (surgeShown != null) surgeShown.enabled = near;
         }
         if (!near) return;
-        if (reflectShown != null) reflectShown.sharedMaterial.SetFloat(SeaHeightId, FarFaces.SeaHeight?.Invoke() ?? 0.6f);
+        if (reflectShown != null) reflectShown.sharedMaterial.SetFloat(SeaHeightId, IceFaces.SeaHeight?.Invoke() ?? 0.6f);
         int seed = FarFaces.Islands.Seed;
         float wanted = IceWall.StripMiddle(at.x, float.IsNaN(middle) ? at.x + 2f * IceWall.MoveBy : middle);
         if (wanted != middle || seed != seedMade) Make(seed, wanted);
         if (mist != null && GameClock.Reached(nextMist))
         {
             nextMist = GameClock.Time + MistEvery;
-            IceWall.MistThick(seed, middle, FarFaces.WeatherNow, mistColors);
+            IceWall.MistThick(seed, middle, IceFaces.WeatherNow, mistColors);
             mist.SetColors(mistColors);
         }
         double now = GameClock.World;
@@ -277,7 +277,7 @@ public class IceWallDrawn : MonoBehaviour
             mist.Clear();
             mist.SetVertices(points);
             mist.SetUVs(0, uv);
-            IceWall.MistThick(seed, at, FarFaces.WeatherNow, mistColors);
+            IceWall.MistThick(seed, at, IceFaces.WeatherNow, mistColors);
             mist.SetColors(mistColors);
             mist.SetTriangles(triangles, 0);
             mist.bounds = bounds;

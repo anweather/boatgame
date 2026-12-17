@@ -1,4 +1,4 @@
-// The ice wall mirrored in the water at its foot (W03, IceWallDrawn): its face drawn upside down under the sea's line, lit as the wall is (IceFace.hlsl), laid over the sea at the depth where the eye's ray meets the water so a boat before it hides it, strongest in a calm and gone by a rough sea (_IceSeaHeight, the sea's significant height through FarFaces.SeaHeight), broken into ripples along the water and fading with distance.
+// The ice wall mirrored in the water at its foot (W03, IceWallDrawn): its face drawn upside down under the sea's line, lit as the wall is (IceFace.hlsl), laid over the sea at the depth where the eye's ray meets the water so a boat before it hides it, strongest in a calm and gone by a rough sea (_IceSeaHeight, the sea's significant height through IceFaces.SeaHeight), broken into ripples along the water and fading with distance.
 Shader "Boat/IceReflect"
 {
     SubShader

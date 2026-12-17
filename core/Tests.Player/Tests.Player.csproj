@@ -9,5 +9,6 @@
     <BoatModule Include="patches" />
     <BoatModule Include="materials" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
+    <BoatModule Include="ice" />
   </ItemGroup>
 </Project>
