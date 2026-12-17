@@ -138,9 +138,12 @@ public sealed partial class SeaWaves
 
     public static (Vector2 dir, float k) AroundTheWorld(float length, float angle) => Swells.AroundTheWorld(length, angle);
 
-    public void WindSea(SeaWeather weather, float[] energy)
+    public void WindSea(SeaWeather weather, float[] energy) => WindSea(weather, energy, 0f);
+
+    public void WindSea(SeaWeather weather, float[] energy, float age)
     {
         var (hs, lp) = ForStrength(weather.SeaStrength);
+        if (age > 0f) lp = SeaAges.Length(hs, lp, age);
         float windAngle = Mathf.Atan2(weather.windToward.y, weather.windToward.x) * Mathf.Rad2Deg;
         float narrow = WaysNarrowing(weather.SeaStrength), sets = SetsShare(weather.SeaStrength);
         if (narrow != 1f) BandSpreads(windAngle, lp, narrow);
@@ -180,7 +183,7 @@ public sealed partial class SeaWaves
         var m = Memory;
         for (int j = 0; j < Lags.Length; j++)
         {
-            WindSea(pasts[j], scratch);
+            WindSea(pasts[j], scratch, SeaAges.On ? SeaAges.Age(pasts, Lags, j) : 0f);
             for (int i = 0; i < into.Length; i++) into[i] += m[Band(i), j] * scratch[i];
         }
         Grown(into);

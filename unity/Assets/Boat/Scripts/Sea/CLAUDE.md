@@ -70,4 +70,8 @@ sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
   depth and draws before other see-through things. It needs Forward+'s reflection-probe keywords
   (`_CLUSTER_LIGHT_LOOP`, the probe blending and box projection) or it reads a stale default sky in place of the sky's
   probe and never shows the sunset. What it reads: `../../../../docs/sea-and-waves.md`, "How the sea is drawn".
+- **The sea that ages (experiment #1327, off by default):** `-sea-ages` (`SeaAges`) lets the wind sea's main waves lengthen
+  as the same wind holds over the sea's memory (`SeaWaves.Remembered`): today's length at a storm's young edge, a grown
+  sea's (1 in 40, at most 300 m) after `Lags`' span, the height unchanged; off, every path is today's to the bit
+  (`core/Tests.Sea/SeaAgesTests.cs`). The answer: `docs/research/experiments/1327-storm-sea-age/README.md`.
 - **Doc:** `../../../../docs/sea-and-waves.md`.
