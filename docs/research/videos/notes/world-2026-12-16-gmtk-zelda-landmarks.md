@@ -13,6 +13,7 @@
   channel no note has read, short, and it carries the makers' own findings (their playtest heat maps) on the question
   closest to play: how a world is laid out so that a player travels it by curiosity and still reaches what matters.
   Ghost of Tsushima's GDC talk and Razbuten's are kept for later `world` runs.
+- **Tags:** playtest-paths, island-outlines, vantages, islands-in-sight
 
 ## What it teaches
 

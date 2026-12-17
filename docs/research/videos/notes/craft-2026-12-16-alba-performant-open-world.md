@@ -13,6 +13,7 @@
   Marvel's Spider-Man: A Technical Postmortem (KDhKyIZd3O8, 191k, a console engine; a later run), Unity's "Supercharging
   the Unity Render Pipeline" (_zclpXNtK9E, 22k), Unite 2024's profiling tools (_cV1B2hqXGI, 10k), git-amend's
   instancing and batching tutorial (vm95z0PwGD4, 36k), Aurailus's indirect rendering (YS_t3FtnQXw, 41k).
+- **Tags:** frame-bench, distance-levels
 
 ## What it teaches
 

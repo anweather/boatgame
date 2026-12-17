@@ -15,6 +15,7 @@
   builder's grandson, with likes high for a documentary short, from a channel no note has read; and its question (how
   an island people build with what is at hand and set the house to the wind) is the one our starting village (palm,
   reed, canoe) answers least. The transcript is YouTube's own, rough on Samoan words; the timestamps hold.
+- **Tags:** houses, houses-fit-place
 
 ## What it teaches
 

@@ -18,6 +18,7 @@ of it away, and rain that cuts the wet side.
   birds and their extinction, with a minute on wet summit bogs and the alpine zone, so it was set aside), Dr Kim
   Huppert's AGU talk on rainfall and erosion on volcanic islands (exactly the question, but 514 views), GeologyHub's
   Kohala volcano (42k, 4 min; its 2:45 to 3:10 is used below).
+- **Tags:** island-kinds, island-sides
 
 ## What it teaches
 

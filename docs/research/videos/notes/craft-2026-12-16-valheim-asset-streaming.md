@@ -15,6 +15,7 @@
   later read), "Repairing your game's memory in Unity" (xjm6x0FUfn4, 1.6k), the Memory Profiler tutorials
   (I9wB4Cvgz5g, 74k; Uuzd39AjFWQ, 20k), "How to find memory leaks with the Memory Profiler" (AAXCX5pbK_4, 3k). The talk
   is shorter than its length: the questions after it are not in the captions.
+- **Tags:** making-as-you-sail, memory
 
 ## What it teaches
 

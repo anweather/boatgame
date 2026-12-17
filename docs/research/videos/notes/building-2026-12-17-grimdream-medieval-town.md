@@ -16,6 +16,7 @@
   the streets run as they do) is the question our fishing quarter answers next. It is short and a sketch, not a study:
   a typical town of about 5,000 drawn from the narrator's reading, so its claims are the common account, not one
   place's history.
+- **Tags:** ground-works, lanes-and-paths, houses-fit-place
 
 ## What it teaches
 

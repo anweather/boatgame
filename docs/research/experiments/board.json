@@ -8,7 +8,10 @@
   "status": "done",
   "verdict": "Don't",
   "result": "Almost no mid-size waves are missing in a gale (0.5% of the slope). A side finding: the small waves just under 3.5 m are twice as steep as the big ones above, so a gale's backs may lack chop for that reason; a fourth small-wave layer doubles the broken water in sketches, which only Unity can judge.",
-  "path": "docs/research/experiments/1102-mid-waves/README.md"
+  "path": "docs/research/experiments/1102-mid-waves/README.md",
+  "tags": [
+   "waves"
+  ]
  },
  {
   "issue": 1103,
@@ -19,7 +22,10 @@
   "status": "done",
   "verdict": "Don't",
   "result": "The oceanographers' curve gives the same sets, lulls, crests and foam as ours at the same height; it only adds a little more short chop, which our own settings already reach.",
-  "path": "docs/research/experiments/1103-jonswap/README.md"
+  "path": "docs/research/experiments/1103-jonswap/README.md",
+  "tags": [
+   "waves"
+  ]
  },
  {
   "issue": 1104,
@@ -30,7 +36,10 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "A 6 m log felt at three points pitches with the swell (0.98 match) and rides the waves' motion, for 20 against 11 microseconds a step. Found on the way: the sea's water drifts slightly backward against the swell, so floating things creep up-swell (filed as a fault, #1129). Next: into the game's flotsam in Unity.",
-  "path": "docs/research/experiments/1104-sampled-logs/README.md"
+  "path": "docs/research/experiments/1104-sampled-logs/README.md",
+  "tags": [
+   "things-adrift"
+  ]
  },
  {
   "issue": 1105,
@@ -41,7 +50,10 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "A cheap float with a roll spring is under a pixel off past about 1.1 km for the ship, and costs 1.5% of the full model for ten ships. But the full model may be cheap enough already in the game; measure ten ships on a build first. Found on the way: hulls creep forward with no sail or oars, the ship about 1 m/s (filed as a fault, #1130).",
-  "path": "docs/research/experiments/1105-far-float/README.md"
+  "path": "docs/research/experiments/1105-far-float/README.md",
+  "tags": [
+   "far-float"
+  ]
  },
  {
   "issue": 1106,
@@ -52,7 +64,10 @@
   "status": "answered",
   "verdict": "Take it",
   "result": "In Unity too: the sky from a small table matches the full march within 3 of 255 in nine views and gives 5-8% more frames at 1440p. Being made the default.",
-  "path": "docs/research/experiments/1106-sky-table/README.md"
+  "path": "docs/research/experiments/1106-sky-table/README.md",
+  "tags": [
+   "sky-colour"
+  ]
  },
  {
   "issue": 1107,
@@ -63,7 +78,10 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "Real air turns a hill 10 km off blue first (game 115,136,137 against real 101,136,175); ours only goes pale. Worth trying in Unity beside photos of the home island at golden hour.",
-  "path": "docs/research/experiments/1107-haze-by-distance/README.md"
+  "path": "docs/research/experiments/1107-haze-by-distance/README.md",
+  "tags": [
+   "haze"
+  ]
  },
  {
   "issue": 1108,
@@ -74,7 +92,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "cloud-light"
+  ]
  },
  {
   "issue": 1109,
@@ -85,7 +106,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "cloud-light"
+  ]
  },
  {
   "issue": 1110,
@@ -96,7 +120,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "rain"
+  ]
  },
  {
   "issue": 1111,
@@ -107,7 +134,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "rain"
+  ]
  },
  {
   "issue": 1112,
@@ -118,7 +148,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "rain-on-sea"
+  ]
  },
  {
   "issue": 1113,
@@ -129,7 +162,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "tone-curve"
+  ]
  },
  {
   "issue": 1114,
@@ -140,7 +176,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "shade-and-bounce"
+  ]
  },
  {
   "issue": 1115,
@@ -151,7 +190,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "smoke"
+  ]
  },
  {
   "issue": 1116,
@@ -162,7 +204,10 @@
   "status": "done",
   "verdict": "Don't",
   "result": "Real high islands (Moorea, Kauai) are rougher on steep faces, not smoother, and fading the bumps there showed our landform's smooth creases. It also cost up to 94% more time.",
-  "path": "docs/research/experiments/1116-slope-faded-bumps/README.md"
+  "path": "docs/research/experiments/1116-slope-faded-bumps/README.md",
+  "tags": [
+   "ridges-and-valleys"
+  ]
  },
  {
   "issue": 1117,
@@ -173,7 +218,10 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "Worth it. Ridges grown from the summit give dome and ridge islands branching spurs and valleys, doubling how varied the slopes are (nearer Moorea and Kauai), and streams follow the valleys and join. 7 to 155 ms an island. Still a few straight trunks near the summit. Next: a finer grid, then look from the boat in Unity.",
-  "path": "docs/research/experiments/1117-branching-ridges/README.md"
+  "path": "docs/research/experiments/1117-branching-ridges/README.md",
+  "tags": [
+   "ridges-and-valleys"
+  ]
  },
  {
   "issue": 1118,
@@ -184,7 +232,10 @@
   "status": "done",
   "verdict": "Don't, on today's ground",
   "result": "On today's smooth islands, streams sized by what they drain come out as a few short parallel gullies that hardly join. Take it together with the branching ridges, whose valleys make them branch.",
-  "path": "docs/research/experiments/1118-stream-network/README.md"
+  "path": "docs/research/experiments/1118-stream-network/README.md",
+  "tags": [
+   "streams"
+  ]
  },
  {
   "issue": 1119,
@@ -195,7 +246,10 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "Small and cheap (0.2 ms): 3 of 10 wet high islands get a hill lake, flat, filled to its lip with a stream leaving, mostly on mesa tops. Lakes must be laid before the island's sites and paths. Next: one mesa-top lake seen from its shore and the sea in Unity.",
-  "path": "docs/research/experiments/1119-hill-lakes/README.md"
+  "path": "docs/research/experiments/1119-hill-lakes/README.md",
+  "tags": [
+   "lakes"
+  ]
  },
  {
   "issue": 1120,
@@ -206,7 +260,10 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "Handed only a ground and a seed, a rules-based maker laid villages where every door is reached from the landing (14/14 on three made islands and the fjord) with no cut deeper than the hand-made village's. It's plainer than the hand village: stiff meadows, a landing up the bank. Next: lay one in Unity and walk it.",
-  "path": "docs/research/experiments/1120-village-maker/README.md"
+  "path": "docs/research/experiments/1120-village-maker/README.md",
+  "tags": [
+   "village-layout"
+  ]
  },
  {
   "issue": 1121,
@@ -217,7 +274,10 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "For bending rows: square houses leave wedge gaps of 35 to 168 square metres on a curving lane; skewed and joined houses close them completely. From the lane the skew doesn't show up to 5 to 12 degrees. Next: build rows in Unity and walk them.",
-  "path": "docs/research/experiments/1121-skewed-footprints/README.md"
+  "path": "docs/research/experiments/1121-skewed-footprints/README.md",
+  "tags": [
+   "village-layout"
+  ]
  },
  {
   "issue": 1122,
@@ -228,7 +288,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "leaves-light"
+  ]
  },
  {
   "issue": 1123,
@@ -239,7 +302,10 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "Tinting plants by wet or dry ground gives a clear difference in colour sums, but a low sun's light differs far more than the tint, and the salt greying makes one plant read as another. Needs a look in Unity at three times of day.",
-  "path": "docs/research/experiments/1123-plant-green/README.md"
+  "path": "docs/research/experiments/1123-plant-green/README.md",
+  "tags": [
+   "plant-colour"
+  ]
  },
  {
   "issue": 1124,
@@ -250,7 +316,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "the-song"
+  ]
  },
  {
   "issue": 1125,
@@ -261,7 +330,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "discovery"
+  ]
  },
  {
   "issue": 1126,
@@ -272,7 +344,10 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "The seed's scattered stars fail as a compass: no star rises in the east or sets in the west most nights at home, and a gap of 190 degrees has none. Sixteen placed star figures fix most of it. Needs your call on the far latitudes, then Unity.",
-  "path": "docs/research/experiments/1126-stars-to-steer-by/README.md"
+  "path": "docs/research/experiments/1126-stars-to-steer-by/README.md",
+  "tags": [
+   "star-compass"
+  ]
  },
  {
   "issue": 1127,
@@ -283,7 +358,10 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "Fronds show at about 300 m and big branches at 1.2 km from a raft; at a tenth of the set amount, a 5-minute crossing 4 km downwind sees a piece 95% of the time, and sailing upwind of it finds land. It's the one land sign seen in haze all day. Needs deck pictures to see if a tiny frond reads among the waves.",
-  "path": "docs/research/experiments/1127-land-litter/README.md"
+  "path": "docs/research/experiments/1127-land-litter/README.md",
+  "tags": [
+   "land-signs"
+  ]
  },
  {
   "issue": 1128,
@@ -294,7 +372,10 @@
   "status": "answered",
   "verdict": "Don't",
   "result": "On five seeds the three heaviest of the 97 islands near home are the ones the bench already watches: home, the nearest great city's island and the forest island. The heaviest unwatched takes 0.4 to 0.6 of their time to make.",
-  "path": "docs/research/experiments/1128-heaviest-island/README.md"
+  "path": "docs/research/experiments/1128-heaviest-island/README.md",
+  "tags": [
+   "frame-bench"
+  ]
  },
  {
   "issue": 1131,
@@ -305,7 +386,10 @@
   "status": "answered",
   "verdict": "Don't (this form); take the full pass",
   "result": "The screen-only form draws a white collar on each dock pile, so piles read as standing in water, at no cost. But it can't ring the open water or trail with the current; the issue's pass in the wake's square is the real task.",
-  "path": "docs/research/experiments/1131-still-foam/README.md"
+  "path": "docs/research/experiments/1131-still-foam/README.md",
+  "tags": [
+   "foam-and-spray"
+  ]
  },
  {
   "issue": 1132,
@@ -316,7 +400,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "water-aboard"
+  ]
  },
  {
   "issue": 1134,
@@ -327,7 +414,10 @@
   "status": "answered",
   "verdict": "Don't",
   "result": "A cloth sail flogs no more than today's sums, stretches at its seams, blows up on a slow frame, costs 2 to 3 times as much and holds state the crew's screens would have to share. Worth borrowing: a fluttering leech, a shiver that quickens with the wind, a let-go set.",
-  "path": "docs/research/experiments/1134-cloth-sail/README.md"
+  "path": "docs/research/experiments/1134-cloth-sail/README.md",
+  "tags": [
+   "sails-and-lines"
+  ]
  },
  {
   "issue": 1135,
@@ -338,7 +428,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "sails-and-lines"
+  ]
  },
  {
   "issue": 1136,
@@ -349,7 +442,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "shade-and-bounce"
+  ]
  },
  {
   "issue": 1137,
@@ -360,7 +456,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "night"
+  ]
  },
  {
   "issue": 1140,
@@ -371,7 +470,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "storm-towers"
+  ]
  },
  {
   "issue": 1141,
@@ -382,7 +484,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "cloud-base"
+  ]
  },
  {
   "issue": 1142,
@@ -393,7 +498,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "storms"
+  ]
  },
  {
   "issue": 1143,
@@ -404,7 +512,10 @@
   "status": "answered",
   "verdict": "Take it (the user decides)",
   "result": "Today a storm's rain covers a hidden hexagon, so it is dodged by luck (28 to 73%, 18 min). Storms as moving discs of rain about 6 km across show a steady bearing and can always be steered round in a fresh wind for 7 to 8 min. 2 km is too small to matter.",
-  "path": "docs/research/experiments/1143-dodge-storm/README.md"
+  "path": "docs/research/experiments/1143-dodge-storm/README.md",
+  "tags": [
+   "storms"
+  ]
  },
  {
   "issue": 1144,
@@ -415,7 +526,11 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "shelf-cloud",
+   "storm-signs"
+  ]
  },
  {
   "issue": 1145,
@@ -426,7 +541,10 @@
   "status": "answered",
   "verdict": "Take it",
   "result": "The ground and grass take the screen's shade behind -ground-shade: a soft dark foot under planks and barrels, best seen overcast, about 0.1 ms. At 0.3 m it is a crease, not a pool under a hut; a wider reach is being tried as it is made the default.",
-  "path": "docs/research/experiments/1145-ground-shade/README.md"
+  "path": "docs/research/experiments/1145-ground-shade/README.md",
+  "tags": [
+   "ambient-occlusion"
+  ]
  },
  {
   "issue": 1146,
@@ -437,7 +555,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "ambient-occlusion"
+  ]
  },
  {
   "issue": 1148,
@@ -448,7 +569,10 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "Worth trying only on islands with farmland, and narrowed: grade a wood's height only where it meets wide, flat open land (pasture, fields, clearings 12 m or more across).",
-  "path": "docs/research/experiments/1148-wood-edges/README.md"
+  "path": "docs/research/experiments/1148-wood-edges/README.md",
+  "tags": [
+   "ground-layers"
+  ]
  },
  {
   "issue": 1149,
@@ -459,7 +583,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "cliffs"
+  ]
  },
  {
   "issue": 1151,
@@ -470,7 +597,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "stream-beds"
+  ]
  },
  {
   "issue": 1152,
@@ -481,7 +611,10 @@
   "status": "answered",
   "verdict": "Don't (as the stream is)",
   "result": "The water parts round a stone and costs nothing, but the forest stream's stones stand in white rapids or lie buried in the beach sand, so it shows in only one calm stretch.",
-  "path": "docs/research/experiments/1152-stream-parts/README.md"
+  "path": "docs/research/experiments/1152-stream-parts/README.md",
+  "tags": [
+   "stream-beds"
+  ]
  },
  {
   "issue": 1153,
@@ -492,7 +625,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "village-signs"
+  ]
  },
  {
   "issue": 1154,
@@ -503,7 +639,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "village-variety"
+  ]
  },
  {
   "issue": 1156,
@@ -514,7 +653,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "fish-motion"
+  ]
  },
  {
   "issue": 1157,
@@ -525,7 +667,10 @@
   "status": "answered",
   "verdict": "Take it (the school); not yet a ball",
   "result": "Fish steering by their six nearest neighbours make a school that streams and turns as one, where today's are all the same hollow 2 m ring. Struck, it stays whole, tightens and is driven to the surface, but it does not pack into a milling ball, so the boiling-water sign needs more.",
-  "path": "docs/research/experiments/1157-fish-school/README.md"
+  "path": "docs/research/experiments/1157-fish-school/README.md",
+  "tags": [
+   "fish-schools"
+  ]
  },
  {
   "issue": 1161,
@@ -536,7 +681,10 @@
   "status": "answered",
   "verdict": "Take it",
   "result": "The held-out arm points 6.9 degrees to the side of the look and rises 3 to 4.5 degrees, so from the wheel the helm finds the sign at first glance in 2 or 3 of 9 cases. Held along the look, all 9 pass. Filed as a task.",
-  "path": "docs/research/experiments/1161-pointing-arm/README.md"
+  "path": "docs/research/experiments/1161-pointing-arm/README.md",
+  "tags": [
+   "pointing"
+  ]
  },
  {
   "issue": 1162,
@@ -547,7 +695,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "overboard"
+  ]
  },
  {
   "issue": 1164,
@@ -558,7 +709,10 @@
   "status": "answered",
   "verdict": "Take it",
   "result": "Of 21 shader terms on Unity's float time, the fire's fine noise steps visibly after 0.4 to 2 h, firelight flicker at 4 h, the flipbook at 6 to 8 h, smoke at 8 to 9 h. A wrapped clock is needed. Filed as a task.",
-  "path": "docs/research/experiments/1164-float-time/README.md"
+  "path": "docs/research/experiments/1164-float-time/README.md",
+  "tags": [
+   "shader-time"
+  ]
  },
  {
   "issue": 1167,
@@ -569,7 +723,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "material-choices"
+  ]
  },
  {
   "issue": 1168,
@@ -580,7 +737,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "lashing"
+  ]
  },
  {
   "issue": 1170,
@@ -591,7 +751,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "frame-bench"
+  ]
  },
  {
   "issue": 1171,
@@ -602,7 +765,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "frame-bench"
+  ]
  },
  {
   "issue": 1172,
@@ -613,7 +779,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "wakes"
+  ]
  },
  {
   "issue": 1173,
@@ -624,7 +793,10 @@
   "status": "answered",
   "verdict": "Don't",
   "result": "A sea rougher along the wind than across it changes the glitter path's width by about a tenth, at its edges only, unseen beside the drawn waves, which already make the path 13% wider across the wind.",
-  "path": "docs/research/experiments/1173-glitter/README.md"
+  "path": "docs/research/experiments/1173-glitter/README.md",
+  "tags": [
+   "sea-light"
+  ]
  },
  {
   "issue": 1174,
@@ -635,7 +807,10 @@
   "status": "answered",
   "verdict": "Don't",
   "result": "A sail that stalls slows an over-hauled sheet but does not heel her more, and it gives a player nothing new to hold or read. See the README for the speeds at each sheet setting.",
-  "path": "docs/research/experiments/1174-sail-stall/README.md"
+  "path": "docs/research/experiments/1174-sail-stall/README.md",
+  "tags": [
+   "sailing-forces"
+  ]
  },
  {
   "issue": 1175,
@@ -646,7 +821,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "reading-the-sail"
+  ]
  },
  {
   "issue": 1176,
@@ -657,7 +835,10 @@
   "status": "answered",
   "verdict": "Take it (1 s hold)",
   "result": "A green rim on the sinking sun, a green last sliver and a green spot on the sea's line, in clear dry air only and nothing in haze. The green reads as a hard outline; softening it is part of making it the default.",
-  "path": "docs/research/experiments/1176-green-flash/README.md"
+  "path": "docs/research/experiments/1176-green-flash/README.md",
+  "tags": [
+   "low-sun"
+  ]
  },
  {
   "issue": 1177,
@@ -668,7 +849,10 @@
   "status": "answered",
   "verdict": "Don't (it already shows)",
   "result": "Looking east at dusk, the Earth's shadow (a grey-violet band about a fifth darker) and the pink band above it already show with the sun 1 to 4 degrees down, the same from the table and the march. The band rises about twice as fast as the real one, part of dusk being short (#1178).",
-  "path": "docs/research/experiments/1177-earth-shadow/README.md"
+  "path": "docs/research/experiments/1177-earth-shadow/README.md",
+  "tags": [
+   "low-sun"
+  ]
  },
  {
   "issue": 1178,
@@ -679,7 +863,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "twilight"
+  ]
  },
  {
   "issue": 1181,
@@ -690,7 +877,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "wind"
+  ]
  },
  {
   "issue": 1182,
@@ -701,7 +891,11 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "wind-and-land",
+   "seeing-the-wind"
+  ]
  },
  {
   "issue": 1183,
@@ -712,7 +906,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "wind-and-land"
+  ]
  },
  {
   "issue": 1186,
@@ -723,7 +920,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "moonlight"
+  ]
  },
  {
   "issue": 1187,
@@ -734,7 +934,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "moonlight"
+  ]
  },
  {
   "issue": 1207,
@@ -745,7 +948,10 @@
   "status": "answered",
   "verdict": "Take it (without the half-heart bend)",
   "result": "On 87 made islands, 38% of beaches sit on a headland and 39% of cliff shore lies in a bay. Beaches placed in the bays and cliffs on the points make that 8% and 19%; every island keeps a landing; about a quarter more time to make. Being built behind a flag.",
-  "path": "docs/research/experiments/1207-beaches-in-bays/README.md"
+  "path": "docs/research/experiments/1207-beaches-in-bays/README.md",
+  "tags": [
+   "coasts"
+  ]
  },
  {
   "issue": 1208,
@@ -756,7 +962,10 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "137 of 150 small islands take a sand spit off the downwind point (58 m on average); the shallow water then points downwind on 65% of them, against 22% today, for 11% more time. Bars tie a twin's two lobes. Unity must show whether the pale tongue is seen from the deck.",
-  "path": "docs/research/experiments/1208-spits-and-bars/README.md"
+  "path": "docs/research/experiments/1208-spits-and-bars/README.md",
+  "tags": [
+   "spits-and-bars"
+  ]
  },
  {
   "issue": 1234,
@@ -767,7 +976,11 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "reefs",
+   "river-mouths"
+  ]
  },
  {
   "issue": 1235,
@@ -778,7 +991,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "river-mouths"
+  ]
  },
  {
   "issue": 1247,
@@ -789,7 +1005,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "houses-fit-place"
+  ]
  },
  {
   "issue": 1248,
@@ -800,7 +1019,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "houses"
+  ]
  },
  {
   "issue": 1271,
@@ -811,7 +1033,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "birds"
+  ]
  },
  {
   "issue": 1272,
@@ -822,7 +1047,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "islands-in-sight"
+  ]
  },
  {
   "issue": 1273,
@@ -833,7 +1061,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "playtest-paths"
+  ]
  },
  {
   "issue": 1274,
@@ -844,7 +1075,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "island-outlines"
+  ]
  },
  {
   "issue": 1277,
@@ -855,7 +1089,10 @@
   "status": "answered",
   "verdict": "Answered",
   "result": "About 10 of a build's 12 GB is the graphics driver's shader cache mapped into the game, not the game's own memory, which is 2.4 GB (1.8 GB at home, 2.8 after a 30 km sail, 3.8 at the city's quay). The driver's cache for the game is 25.6 GB on disk; clearing or capping it is the user's call.",
-  "path": "docs/research/experiments/1277-build-memory/README.md"
+  "path": "docs/research/experiments/1277-build-memory/README.md",
+  "tags": [
+   "memory"
+  ]
  },
  {
   "issue": 1278,
@@ -866,7 +1103,10 @@
   "status": "answered",
   "verdict": "Take it",
   "result": "The meshes' readable main-memory copies hold 230 MB at home and 618 MB at the city; only 40 MB is read, by colliders. Letting the rest go: the city's meshes (about 300 MB), the path stones (74 MB), and 230 MB of meshes on no renderer.",
-  "path": "docs/research/experiments/1277-build-memory/README.md"
+  "path": "docs/research/experiments/1277-build-memory/README.md",
+  "tags": [
+   "memory"
+  ]
  },
  {
   "issue": 1280,
@@ -877,7 +1117,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "surf"
+  ]
  },
  {
   "issue": 1284,
@@ -888,7 +1131,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "weather-systems"
+  ]
  },
  {
   "issue": 1285,
@@ -899,7 +1145,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "pressure-glass"
+  ]
  },
  {
   "issue": 1286,
@@ -910,7 +1159,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "masts-and-damage"
+  ]
  },
  {
   "issue": 1287,
@@ -921,7 +1173,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "masts-and-damage"
+  ]
  },
  {
   "issue": 1289,
@@ -932,7 +1187,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "halos"
+  ]
  },
  {
   "issue": 1290,
@@ -943,7 +1201,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "halos"
+  ]
  },
  {
   "issue": 1292,
@@ -954,7 +1215,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "cloud-light"
+  ]
  },
  {
   "issue": 1293,
@@ -965,7 +1229,10 @@
   "status": "answered",
   "verdict": "take as a storm kind of its own; don't join all storms to fronts",
   "result": "From 20 km a crew sees two storm towers with a lit gap (median 7 km); steering for it from 20 km stays dry 94% of the time, from 10 km 43%. Line on top of today's storms: rain 7.4% to 7.6%. Line only: rain 0.3%, clear spells to 17.9 h. Awaits the user's eye on the sheet.",
-  "path": "docs/research/experiments/1293-storm-line/README.md"
+  "path": "docs/research/experiments/1293-storm-line/README.md",
+  "tags": [
+   "storm-lines"
+  ]
  },
  {
   "issue": 1295,
@@ -976,7 +1243,11 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "calms",
+   "calm-water"
+  ]
  },
  {
   "issue": 1297,
@@ -987,7 +1258,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "fog"
+  ]
  },
  {
   "issue": 1298,
@@ -998,7 +1272,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "cloud-shadows"
+  ]
  },
  {
   "issue": 1299,
@@ -1009,7 +1286,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "cloud-shadows"
+  ]
  },
  {
   "issue": 1300,
@@ -1020,7 +1300,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "island-sides"
+  ]
  },
  {
   "issue": 1301,
@@ -1031,7 +1314,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "island-sides"
+  ]
  },
  {
   "issue": 1315,
@@ -1042,7 +1328,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "springs-and-seeps"
+  ]
  },
  {
   "issue": 1316,
@@ -1053,7 +1342,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "springs-and-seeps"
+  ]
  },
  {
   "issue": 1319,
@@ -1064,7 +1356,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "houses-fit-place"
+  ]
  },
  {
   "issue": 1320,
@@ -1075,7 +1370,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "lanes-and-paths"
+  ]
  },
  {
   "issue": 1321,
@@ -1086,7 +1384,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "sharks"
+  ]
  },
  {
   "issue": 1322,
@@ -1097,7 +1398,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "sharks"
+  ]
  },
  {
   "issue": 1323,
@@ -1108,7 +1412,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "fishing-grounds"
+  ]
  },
  {
   "issue": 1324,
@@ -1119,7 +1426,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "the-slack"
+  ]
  },
  {
   "issue": 1325,
@@ -1130,7 +1440,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "shader-stutter"
+  ]
  },
  {
   "issue": 1326,
@@ -1141,7 +1454,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "shader-stutter"
+  ]
  },
  {
   "issue": 1327,
@@ -1152,7 +1468,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "waves"
+  ]
  },
  {
   "issue": 1328,
@@ -1163,7 +1482,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "swell"
+  ]
  },
  {
   "issue": 1329,
@@ -1174,7 +1496,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "stability"
+  ]
  },
  {
   "issue": 1330,
@@ -1185,6 +1510,9 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "stability"
+  ]
  }
 ]

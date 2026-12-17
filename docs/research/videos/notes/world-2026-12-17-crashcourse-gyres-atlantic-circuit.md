@@ -16,6 +16,7 @@
   science lecture from a channel no note has read, and it follows the gyre round leg by leg; Saga47swan's is the best
   received sailor's plan of a crossing, and says what the science means at the helm. Lewis Dartnell's "How Trade Winds
   Made the Modern World" (2k views, 55 min) is kept for a later run.
+- **Tags:** calms, fishing-grounds, belts-and-currents, currents-round-islands, the-slack
 
 ## What it teaches
 

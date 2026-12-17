@@ -16,6 +16,7 @@
   49.5k, 2.0% likes, 12:43, 2026), a navigator and a paddle carver; its transcript is mostly the swim and the scenery,
   and what it says of sailing is one line (below). The proa and crab-claw clips were sailors' home films with little
   said; Kon-Tiki gave only retellings; the damage-control videos were faceless narrations with a few hundred views.
+- **Tags:** masts-and-damage
 
 ## What it teaches
 

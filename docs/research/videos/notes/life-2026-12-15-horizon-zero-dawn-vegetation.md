@@ -7,6 +7,7 @@
   wind): a studio's own talk at 176k, high for a GDC talk, on plants moving in the wind and lit, which is most of what
   the islands' life shows. The other candidates were God of War's wind and vegetation (105k), Ghost of Tsushima's wind
   (41k) and The Witcher 4's foliage (71k); the boids and fish videos were tutorials, nearer to what we already have.
+- **Tags:** plant-sway, leaves-light, plant-colour
 
 ## What it teaches
 

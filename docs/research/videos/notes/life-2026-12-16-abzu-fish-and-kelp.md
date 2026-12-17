@@ -10,6 +10,7 @@
   animation (3.2M, springs for characters), the Rain World animation talk (431k, 2D creatures), Subnautica's biology
   essays (Curious Archive, about the fiction, not how it is made); the searches for seabirds at sea found only
   children's and history clips.
+- **Tags:** underwater, fish-motion, fish-schools, birds, reef-life
 
 ## What it teaches
 

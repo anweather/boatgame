@@ -11,6 +11,7 @@
   primary source; no note has read this channel. The others were short explainers (SciShow's murmurations, 395k, 4
   min, which retells this work), Iain Couzin's Cosyne lecture (6k, on fish and decisions, nearer to #1157), and
   seabird and wayfinding searches that found only children's clips and short narrations.
+- **Tags:** birds
 
 ## What it teaches
 

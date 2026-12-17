@@ -12,6 +12,7 @@ https://youtu.be/cSTEISuwY-Q
   a good later `world` run) and this one, a breakdown by an artist who made rivers for a shipped game, from a channel
   no note has read. Its likes are modest for its views; it was picked for who speaks and for being about what we
   draw.
+- **Tags:** stream-beds, waterfalls
 
 ## What it teaches
 

@@ -15,6 +15,7 @@
   the studio's own account of laying a whole city from rules and kits, the first note kept it for a later run, and it
   answers a question the first left open: how rules and hand work live together at the scale of thousands of
   buildings. GDC's channel has been read before (other themes), but not on building.
+- **Tags:** houses, village-signs, village-variety
 
 ## What it teaches
 

@@ -12,6 +12,7 @@
   Swegle Studios' "Rare Atmospheric Optical Phenomena Ranked" (fa24LVNbjoY, 681k, 3.1% liked) is broader but ranks
   rarities we would never draw; the halo explainers from weather stations were under two minutes and said less; the
   rendering search found nothing on halos. A sponsor's spot runs from 10:27 to the end.
+- **Tags:** halos
 
 ## What it teaches
 

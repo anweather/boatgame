@@ -11,6 +11,7 @@
   what sits on the shape: cliffs as rock over the slope, the ground's colour, and plants placed by the terrain's
   numbers. Also seen: Frostbite's terrain tools (27k), Ghost Recon Wildlands' terrain (a 47k re-upload), Far Cry 4's
   virtual texturing (29k, a rendering talk, too far from us).
+- **Tags:** cliffs, rocks, ground-layers, plant-colour
 
 ## What it teaches
 

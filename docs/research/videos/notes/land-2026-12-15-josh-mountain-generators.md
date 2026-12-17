@@ -8,6 +8,7 @@
   land from numbers that doesn't look like noise, without a full erosion simulation. Also seen: Acerola's "Sculpting
   Terrain With Math" (that channel is read twice already), GDC's Far Cry 5 and No Man's Sky world talks (kept for
   a later land run: placement and biomes rather than shape).
+- **Tags:** ridges-and-valleys, cliffs
 
 ## What it teaches
 

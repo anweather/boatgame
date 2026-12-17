@@ -11,6 +11,7 @@
   Lague's "Coding Adventure: Clouds" (4QOcCGI6xOU, 1.38M, 4.6% likes) covers much the same ground at greater
   length; the NZGDC talk "Creating vast skyscapes using volumetric clouds" (FYs8mihcuYY, 2.4k, 50 min) is a
   conference talk but little watched. Both left for later runs.
+- **Tags:** cloud-drawing, cloud-light, island-clouds
 
 ## What it teaches
 
