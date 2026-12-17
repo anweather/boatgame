@@ -815,7 +815,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (`Sailor.ShoveBoat`: `Sailor.ShovePush`, 700 N, the way they walk, while within 0.3 m; `BoatAfloat.Shove`, taken each
   physics step), a joiner's shove sent to the host (`NetSailor`'s `shoving`). `node tools/measure/boats/aground.mjs` runs the raft
   in at the home beach, the wreck beach and the home reef (or lays it high, `--high`), rows astern, then shoves.
-- **A chafed line parts (B291, D23; its core half, nothing in play calls it yet):** `LineChafe` (plain, in the core) is
+- **A chafed line parts (B291, D23; its core half, nothing in play makes one yet: B512, held by `ChanceMomentsInPlayTests`):** `LineChafe` (plain, in the core) is
   a sheet that wears where it rubs: loaded over `ChafesFrom` (0.3) of its strength it chafes, the harder the faster,
   frayed (the sign) after `FraysAfter` (600 s) at full load, and no faster loaded beyond it (`WearRate`, `FraysIn`; the
   user, 2026-11-24: hauled hard, about 10 minutes at the least however hard the wind; a gale frayed it in under 3); frayed and loaded over half its strength it waits as a
@@ -1099,7 +1099,7 @@ bar the other way (`BoatLook.BuildRudder`, `RudderBlade`, `RudderEdge`,
 - The boats' sounds (the sail flapping, the rope that raises the sail, the
   oars, the anchor): `../Sound/CLAUDE.md`.
 
-## Lightning on the mast (B290)
+## Lightning on the mast (B290; its core half, nothing in play makes one yet: B511, held by `ChanceMomentsInPlayTests`)
 
 `MastLightning` (core): in a storm with lightning (`FlashNear`: Storms' sites and the fronts' storm cells, their flash,
 the nearer the heart the more) a boat's tallest whole mast takes a charge (`Charge`: 1 at the ship's 21 m main mast where
