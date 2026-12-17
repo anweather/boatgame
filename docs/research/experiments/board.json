@@ -1010,5 +1010,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1300,
+  "theme": "land",
+  "question": "would a high made island with one flank gone (a smooth shield slope on one side, a long wall hundreds of metres high on the other where the land slid into the sea) be picked out from 10 to 20 km by its outline, where now every made island is the same shape on every side?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1301,
+  "theme": "land",
+  "question": "would a made island's ground read as real if its age and its weather side shaped it (a young island an unbroken dark shield with no streams; an old one cut into deep valleys on its wet windward side, its dry lee a smooth slope), where now its high ground is the same on every side and at any age?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
