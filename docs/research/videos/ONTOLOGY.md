@@ -50,6 +50,7 @@ on these levels (`tools/work/experiments-board.mjs`).
 | `play` | game loops, co-op, exploration, crafting, sailing games' design, discovery | `docs/design/`, `Scripts/Goals/` | game design exploration, co-op design, survival crafting loop, sailing game design |
 | `world` | real-world science behind the game: oceanography, meteorology, navigation, Polynesian wayfinding, geology | `docs/design/` | how waves form, how storms form, wayfinding, island formation |
 | `craft` | how games are made fast: performance, profiling, procedural generation in general, tools | `tools/`, `unity/docs/` | GPU profiling, procedural generation talk, game optimisation |
+| `sound` | every sound made from numbers: the sea, wind, rain, thunder, feet, oars, birds; how game audio is designed, mixed and made to vary | `Scripts/Sound/`, `Scripts/Sound/CLAUDE.md` | procedural audio, game sound design, synthesising water and wind, audio mixing talk |
 
 A run may add a theme when a video shows one missing; it writes it here, in the same
 row form, and says so in its note. It may add a tag the same way, in `ontology.json`'s
