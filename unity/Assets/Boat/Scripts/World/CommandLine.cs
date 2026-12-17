@@ -204,6 +204,7 @@ public static class CommandLine
         new("-tour-quick", "measure", "off"),
         new("-tour-row-hands", "measure", "off"),
         new("-tour-shots", "measure", "unset: no shots"),
+        new("-tour-shots-leg", "measure", "8 (the swim under the raft)"),
         new("-tour-start", "measure", "off"),
         new("-tour-swim", "measure", "off"),
         new("-tour-times", "measure", "unset: 1"),

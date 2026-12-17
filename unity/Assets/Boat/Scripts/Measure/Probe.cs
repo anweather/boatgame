@@ -767,8 +767,15 @@ public class Probe : MonoBehaviour
     }
 
     public static readonly float[] ShotsAt = { 0.5f, 0.6f, 2f, 5f, 10f };
-    static string shots;
+
+    public const string ShotsFlag = "-tour-shots", ShotsLegFlag = "-tour-shots-leg", SwimLeg = "8";
+
+    public const float LegShotsEvery = 1f;
+
+    static string shots, shotsLeg;
     int shot;
+
+    public static float ShotTime(string leg, int shot) => leg == SwimLeg ? (shot < ShotsAt.Length ? ShotsAt[shot] : float.MaxValue) : (shot + 1) * LegShotsEvery;
 
     void Shoot(Camera cam)
     {
@@ -776,14 +783,21 @@ public class Probe : MonoBehaviour
         if (shots == null)
         {
             shots = "";
+            shotsLeg = SwimLeg;
             var args = CommandLine.Given;
-            for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "-tour-shots") shots = args[i + 1];
+            for (int i = 0; i + 1 < args.Length; i++)
+            {
+                if (args[i] == ShotsFlag) shots = args[i + 1];
+                if (args[i] == ShotsLegFlag) shotsLeg = args[i + 1];
+            }
         }
-        if (shots.Length == 0 || label == null || !label.StartsWith("8 ")) return;
+        if (shots.Length == 0 || label == null || !label.StartsWith(shotsLeg + " ")) return;
         if (time < 0.05f) shot = 0;
-        if (shot >= ShotsAt.Length || time < ShotsAt[shot]) return;
+        float at = ShotTime(shotsLeg, shot);
+        if (time < at) return;
         System.IO.Directory.CreateDirectory(shots);
-        ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(shots, string.Format(System.Globalization.CultureInfo.InvariantCulture, "swim-{0:0.0}s.png", ShotsAt[shot])));
+        string name = shotsLeg == SwimLeg ? "swim" : "leg" + shotsLeg;
+        ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(shots, string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}-{1:0.0}s.png", name, at)));
         shot++;
     }
 
