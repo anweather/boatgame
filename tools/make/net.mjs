@@ -6,7 +6,7 @@ import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machi
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|mastrace|chartleave|linelate|citylate|cityawayjoiner|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -58,6 +58,7 @@ const flags = {
   sleep: { joiner: ['-net-test-sleep'], hoster: ['-net-test-sleep'], aboard: true },
   games: { joiner: ['-net-test-games'], hoster: ['-net-test-games'], aboard: true },
   chart: { joiner: ['-net-test-chart'], hoster: ['-net-test-chart'], aboard: true },
+  chartleave: { joiner: ['-net-test-chart', '-net-test-chart-leave'], hoster: ['-net-test-chart', '-net-test-chart-leave'], aboard: true, apart: true },
   fire: { joiner: ['-net-test-fire'], hoster: ['-net-test-fire'], aboard: true },
   villagefire: { joiner: ['-net-test-village-fire'], hoster: ['-net-test-village-fire'], aboard: false },
   city: { joiner: ['-city'], hoster: ['-city'], aboard: false },
@@ -65,6 +66,7 @@ const flags = {
   citydoors: { joiner: ['-city', '-city-doors-test'], hoster: ['-city', '-city-doors-test'], aboard: false },
   land: { joiner: ['-net-test-land'], hoster: ['-net-test-land'], aboard: true, apart: true },
   spar: { joiner: ['-net-test-spar'], hoster: ['-net-test-spar'], aboard: true },
+  mastrace: { joiner: ['-net-test-mast'], hoster: ['-net-test-mast'], aboard: false },
   lash: { joiner: ['-net-test-lash'], hoster: ['-net-test-lash'], aboard: true },
   leave: { joiner: ['-net-test-leave'], hoster: ['-net-test-leave'], aboard: true, apart: true, joinerSave: '{"version":17,"world":123.0,"when":"the joiners own game"}' },
   own: { joiner: ['-net-test-own'], hoster: ['-net-test-own'], aboard: true },
@@ -79,6 +81,8 @@ const flags = {
   skips: { joiner: ['-net-test-skips'], hoster: ['-net-test-skips'], aboard: false },
   citysail: { joiner: ['-made-islands', '-sail-in', 'bone:13'], hoster: ['-made-islands', '-sail-in', 'bone:13'], aboard: false },
   citytwo: { joiner: ['-city-doors-two'], hoster: ['-made-islands', '-sail-in', 'bone:13', '-city-doors-two'], aboard: false },
+  citylate: { joiner: ['-city', '-net-test-city-late'], hoster: ['-city', '-net-test-city-late'], aboard: false, joinAfter: 120000 },
+  cityawayjoiner: { joiner: ['-city-doors-two', '-city-doors-away', '-city-doors-away-joiner'], hoster: ['-made-islands', '-sail-in', 'bone:13', '-city-doors-two', '-city-doors-away', '-city-doors-away-joiner'], aboard: false, joinAfter: 90000 },
   cityaway: { joiner: ['-city-doors-two', '-city-doors-away'], hoster: ['-made-islands', '-sail-in', 'bone:13', '-city-doors-two', '-city-doors-away'], aboard: false },
   version: { joiner: ['-net-version', '0.0.0-older'], hoster: [], aboard: true },
   washupfar: { joiner: ['-net-test-washup', '-net-test-washup-far'], hoster: ['-net-test-still', '-net-test-washup-host'], aboard: true },
@@ -93,6 +97,7 @@ const flags = {
   lightning: { joiner: ['-net-test-lightning'], hoster: ['-net-test-lightning'], aboard: true },
   valley: { joiner: ['-net-test-valley'], hoster: ['-net-test-valley'], aboard: false },
   iceberg: { joiner: ['-net-test-iceberg'], hoster: ['-net-test-iceberg'], aboard: true },
+  linelate: { joiner: ['-net-test-line'], hoster: ['-net-test-line'], aboard: true, joinAfter: 40000 },
   iceberglate: { joiner: ['-net-test-iceberg', '-net-test-iceberg-late'], hoster: ['-net-test-iceberg', '-net-test-iceberg-late'], aboard: true, joinAfter: 40000 },
   ice: { joiner: ['-net-test-ice'], hoster: ['-net-test-ice'], aboard: true },
   hatchlate: { joiner: ['-net-test-hatch'], hoster: ['-net-test-hatch'], aboard: true, joinAfter: 40000 },
@@ -280,6 +285,37 @@ try {
       say(`a quay post by its number and its place: ${h.said}; ${j.said}`);
       if (!city || !h.good || !j.good) code = 1;
     }
+    if (mode === 'mastrace') {
+      const at = (log, who) => new Map(reports.linesOf(log).map((l) => new RegExp(`NET MAST race (\\d+) ${who} at \\+[\\d.]+ s: state (\\d+), held here (\\w+)`).exec(l)).filter(Boolean).map((m) => [Number(m[1]), { state: Number(m[2]), here: m[3] === 'True' }]));
+      const h = at(logs.host, 'host'), j = at(logs.client, 'joiner');
+      const holder = (st) => (st === 2 ? 'the host' : st === 3 ? 'the joiner' : st === 0 ? 'no one' : `state ${st}`);
+      const agree = (r) => { const a = h.get(r), b = j.get(r); return b && a.state === b.state && a.here === (a.state === 2) && b.here === (b.state === 3); };
+      const good = [...h.keys()].filter(agree), hostWon = good.filter((r) => h.get(r).state === 2);
+      const off = [...h.keys()].filter((r) => !agree(r)).map((r) => `race ${r}: the host says ${holder(h.get(r).state)} and ${h.get(r).here ? 'carries it' : 'does not carry it'}, the joiner says ${holder(j.get(r)?.state)} and ${j.get(r)?.here ? 'carries it' : 'does not carry it'}`);
+      say(`mastrace: ${h.size} races; 2.5 s after, both machines agree on who holds it, and only the holder's copy carries it, in ${good.length}; the host kept it in ${hostWon.length}${off.length ? `; ${off.join('; ')}` : ''}`);
+      if (h.size < 10 || good.length < h.size || hostWon.length === 0) { say('mastrace: FAIL'); code = 1; }
+    }
+    if (mode === 'linelate') {
+      const shown = reports.linesOf(logs.client).map((l) => /NET LINE the joiner's machine shows the line out ([\d.]+) s after it joined \(baited=(\w+)\)/.exec(l)).find(Boolean);
+      const pull = reports.linesOf(logs.client).find((l) => l.includes('NET LINE the joiner pulls the coil'));
+      const hauled = reports.linesOf(logs.host).filter((l) => /BITE .*: hauled in/.test(l));
+      const last = (log, who) => reports.linesOf(log).filter((l) => l.includes(`NET LINE ${who} t=`)).pop() ?? '';
+      const endIn = /trailed=False/.test(last(logs.host, 'host')) && /trailed=False/.test(last(logs.client, 'joiner'));
+      const inTime = shown && Number(shown[1]) <= 6;
+      say(`linelate: the joiner's machine ${shown ? `showed the line out ${shown[1]} s after joining, baited ${shown[2]}` : 'NEVER showed the line out'}${shown && !inTime ? ' (FAIL, the limit 6 s)' : ''}`);
+      say(`linelate: ${pull ? pull.slice(pull.indexOf('NET LINE') + 9) : 'the joiner never pulled'}; the host ${hauled.length ? 'hauled it in' : 'NEVER hauled it in'}; at the end the line is ${endIn ? 'in on both' : 'NOT in on both'}`);
+      if (!inTime || !pull || hauled.length !== 1 || !endIn) { say('linelate: FAIL'); code = 1; }
+    }
+    if (mode === 'chartleave') {
+      const left = reports.linesOf(logs.host).map((l) => /NET CHART LEFT ([\d.]+) s after the joiner left, the host's scene shows (\d+) chart sheet/.exec(l)).find(Boolean);
+      if (!left) { say('chartleave: FAIL, the host never saw the joiner leave with the chart up'); code = 1; }
+      else {
+        const sawIt = reports.linesOf(logs.host).some((l) => /NET CHART clock=\d+ host .* other=True/.test(l));
+        const ok = left[2] === '0' && sawIt;
+        say(`chartleave: the host ${sawIt ? 'saw' : 'NEVER saw'} the joiner hold the chart up; ${left[1]} s after the joiner left with it up, the host's scene shows ${left[2]} sheet(s) held by another player${ok ? '' : ' (FAIL, the limit 0)'}`);
+        if (!ok) code = 1;
+      }
+    }
     if (mode === 'crewsave' || mode === 'crewload') {
       const rows = (log, who) => reports.linesOf(log).filter((l) => l.includes(`NET CREW ${who} at`)).map((l) => ({ is: (l.match(/: is (.*?), on /) ?? [])[1], on: (l.match(/, on (.*?) at \(/) ?? [])[1], x: Number((l.match(/at \((-?[\d.]+), (-?[\d.]+)\) on its deck/) ?? [])[1]), z: Number((l.match(/at \((-?[\d.]+), (-?[\d.]+)\) on its deck/) ?? [])[2]), owners: (l.match(/owners: (.*)$/) ?? [])[1] ?? '' }));
       const h = rows(logs.host, 'host'), j = rows(logs.client, 'joiner');
@@ -375,7 +411,16 @@ try {
       if (!same) code = 1;
     }
     if (mode === 'citydoors') for (const l of reports.cityDoors(logs)) say(l);
-    if (mode === 'citytwo' || mode === 'cityaway') for (const l of reports.cityTwo(logs)) say(l);
+    if (mode === 'citylate' || mode === 'cityawayjoiner') {
+      const made = mode === 'citylate'
+        ? reports.linesOf(logs.client).map((l) => /NET CITYLATE the joiner's doors made at ([\d.]+) s of the world/.exec(l)).find(Boolean)
+        : reports.linesOf(logs.client).map((l) => /CITY DOORS TWO back at ([\d.]+) s of the world: the crew member's city laid with its doors made again/.exec(l)).find(Boolean);
+      for (const l of reports.linesOf(logs.host + logs.client).filter((l) => /NET CITYLATE (the host pushed|FAILED)|CITY DOORS TWO (away|back)/.test(l))) say(l.slice(l.search(/NET CITYLATE|CITY DOORS TWO/)));
+      const r = reports.doorsAgreeFrom(logs, made ? Number(made[1]) : null, mode);
+      for (const l of r.lines) say(l);
+      if (!r.ok || reports.linesOf(logs.host).some((l) => l.includes('NET CITYLATE FAILED'))) code = 1;
+    }
+    if (mode === 'citytwo' || mode === 'cityaway' || mode === 'cityawayjoiner') for (const l of reports.cityTwo(logs)) say(l);
     if (mode === 'cityaway') for (const l of reports.cityAway(logs)) say(l);
     if (mode === 'citywalk') {
       const last = (log) => reports.linesOf(log).filter((l) => l.includes('CITY STREET ') && !l.includes('begun')).pop() ?? '';

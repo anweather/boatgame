@@ -1409,6 +1409,19 @@ export function cityDoors(logs) {
   return out;
 }
 
+export const DoorsToldWithin = 6;
+
+export function doorsAgreeFrom(logs, from, what) {
+  const hashes = (log) => new Map(linesOf(log).map((l) => l.match(/CITY DOORS at ([\d.]+) s, .*? (\d+) open, (\d+) locked, (\d+) held by a hand, hash (\d+)/)).filter(Boolean).map((m) => [Number(m[1]), { open: m[2], held: m[4], hash: m[5] }]));
+  const h = hashes(logs.host), c = hashes(logs.client);
+  if (from === null || from === undefined) return { ok: false, lines: [`${what}: FAIL, the joiner's doors were never made`] };
+  const after = [...h.keys()].filter((k) => c.has(k) && k >= from + DoorsToldWithin).sort((a, b) => a - b);
+  const differ = after.filter((k) => h.get(k).hash !== c.get(k).hash);
+  const ok = after.length >= 3 && differ.length === 0;
+  const first = differ.length ? `, first at ${differ[0]} s: the host ${h.get(differ[0]).open} open (${h.get(differ[0]).held} held by a hand), the joiner ${c.get(differ[0]).open} open (${c.get(differ[0]).held})` : '';
+  return { ok, lines: [`${what}: the joiner's doors made at ${from} s of the world; from ${DoorsToldWithin} s after, ${after.length} moments on both, ${after.length - differ.length} alike${first}${ok ? '' : ' (FAIL)'}`] };
+}
+
 export function cityTwo(logs) {
   const out = [];
   const plans = (log) => linesOf(log).map((l) => l.match(/CITY plan of (.*?) \((\w+), seed (\d+), island (\d+)\): hash (\w+)/)).filter(Boolean).map((m) => `${m[1]} seed ${m[3]} ${m[5]}`);

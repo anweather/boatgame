@@ -362,15 +362,25 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     }
 
     [Rpc(SendTo.Server)]
-    public void DropMastRpc(Vector3 at, Quaternion turn)
+    public void DropMastRpc(Vector3 at, Quaternion turn, RpcParams from = default)
     {
-        if (VillageMast.Instance != null) VillageMast.Instance.DropAt(at, turn);
+        if (MastHeldBySender(from, "put down")) VillageMast.Instance.DropAt(at, turn);
     }
 
     [Rpc(SendTo.Server)]
-    public void StepMastRpc(Vector3 from)
+    public void StepMastRpc(Vector3 near, RpcParams from = default)
     {
-        if (VillageMast.Instance != null) VillageMast.Instance.StepBy(from);
+        if (MastHeldBySender(from, "step")) VillageMast.Instance.StepBy(near);
+    }
+
+    static bool MastHeldBySender(RpcParams from, string what)
+    {
+        var mast = VillageMast.Instance;
+        if (mast == null) return false;
+        int who = (int)from.Receive.SenderClientId;
+        if (mast.State == 2 + who) return true;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "NET refused: player {0} asked to {1} the village's new mast, which {2}", who, what, mast.State == 0 ? "lies free" : mast.State == 1 ? "is stepped" : "player " + (mast.State - 2) + " holds"));
+        return false;
     }
 
     public override void OnNetworkSpawn()
