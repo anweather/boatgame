@@ -692,9 +692,9 @@
   "question": "should a swimmer overboard show the crew they are tiring (slower strokes, head lower, an arm waved), so the helm can judge reaching them in time, where now only the swimmer's own screen darkens?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
+  "status": "answered",
+  "verdict": "don't, as asked: too small to see; try a call heard instead",
+  "result": "From the wheel at 60 to 150 m the whole swimmer is 1 to 3 pixels at 720p, a lowered head under 1, a raised arm 4 to 14 tall and 1 wide. Left as an idea: a sign heard (a call), not seen.",
   "path": "",
   "tags": [
    "overboard"
@@ -734,9 +734,9 @@
   "question": "would binding a lashing by hand (alternate pulls, each a turn of rope seen, its strength by the turns) make lashing two hulls a craft the crew is proud of, where now a spar let go across them lashes them at once at a set strength?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
+  "status": "needs-unity",
+  "verdict": "worth it by the numbers; players must tell",
+  "result": "Lashed canoes' beams carry 43% of full strength at rest, 52 to 73% sailing, 90% close-hauled in wind 7. Of 8 turns: 3 break at the dock, 4 show red and snap in wind 5, 5 to 6 hold, 8 for a hard beat. A gap: a beam has no creak or flex today.",
   "path": "",
   "tags": [
    "lashing"
@@ -776,9 +776,9 @@
   "question": "would a boat's wake drawn with water's real dispersion open into a Kelvin wake (the same narrow V of about 19.5 degrees at every speed, feathered arms, waves across the track), where now its V is as wide as the boat is slow?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
+  "status": "needs-unity",
+  "verdict": "take it, with the damping lightened; the frame cost needs Unity",
+  "result": "Real dispersion gives feathered arms, crosswise waves, a V that keeps its width at 4 and 7 m/s and a wake that runs on after stopping; today's damping leaves 3 to 4 crests. A slow canoe's wake (1.5 m/s) all but goes, as in real water.",
   "path": "",
   "tags": [
    "wakes"
