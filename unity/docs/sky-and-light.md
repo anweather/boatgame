@@ -921,8 +921,8 @@ views: none moved against develop's own take.
 ## The ice wall (W03)
 
 The world's northern edge (W02's 120 km north to south) is a towering ice cliff, a limit to read and respect (D5). Plain
-sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `Far/IceWallDrawn` (laid on the sea by
-`SeaPart`) in `Far/Shaders/IceWall.shader`.
+sums in `Scripts/Ice/IceWall.cs` (`core/Tests.Ice/IceWallTests.cs`), drawn by `Ice/IceWallDrawn` (laid on the sea by
+`SeaPart`) in `Ice/Shaders/IceWall.shader`.
 
 - **Where:** its face runs about `IceWall.Back` (900 m) inside `World.North` (56.1 km north of home's middle), in bays and
   headlands of up to 420 m and a ragged 90 m more, 110 to 210 m high with a jagged top, all fixed by the seed and the same
@@ -943,7 +943,7 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
   own number); bluer in shade; snow on tops and ledges. **Brash** (`IceWall.Brash`): about 2,800 lumps, a few bergy bits
   5 to 13 m, on the water up to 300 m off its foot within 8 km of the strip's middle, drawn with the face, no collider.
   **Mist** (`IceWall.Mist`, `IceMist.shader`): five curtains 40 m to 4 km before the face, as thick and as tall (35 to
-  235 m) as `IceWall.Thick` says along it, retinted every 2 s on the weather's clock (`FarFaces.WeatherClock`), the
+  235 m) as `IceWall.Thick` says along it, retinted every 2 s on the weather's clock (`IceFaces.WeatherClock`), the
   outer ones only where it lies thick, so it shows from 10 km off as a white bank at the wall's foot; aired as if a third
   as far so it stays white. Sunk by the world's curve and thinned by the air as the far islands are. **Solid:** its
   collider is on while the eye is within 4 km of it (`IceWallDrawn.NearSolid`), so no boat passes it.
@@ -956,7 +956,7 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
 
 ### The ice wall, round three (W03)
 
-- **The face** is painted and lit in `Far/Shaders/IceFace.hlsl`, which the wall and its mirror share:
+- **The face** is painted and lit in `Ice/Shaders/IceFace.hlsl`, which the wall and its mirror share:
   - fractured facets (two sizes of Voronoi cells, each tilting the light its own way, a few marked by blue cracks);
   - vertical fluting at three widths, wandering as it rises;
   - shadowed hollows.
@@ -971,7 +971,7 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
   comes in and drains back. Spray bursts up the face to about 11 m, each stretch of the face in its own time.
 - **The mirror** (`Boat/IceReflect`) draws the strip's own mesh upside down under the sea's line. It writes the depth of
   the point where the eye's ray meets the water, so a boat before it hides it. It is strongest in a calm and gone by waves
-  of about 1.3 m (`FarFaces.SeaHeight`, the waves' significant height, which the game fills from the sea). Ripples break it along the water,
+  of about 1.3 m (`IceFaces.SeaHeight`, the waves' significant height, which the game fills from the sea). Ripples break it along the water,
   and it fades from 5 to 14 km.
 - **Frame rate:** the bench view `ice-wall` runs only when named, from the foot at x 0. On 2026-12-13, at 2560x1440 on
   the PC with an Editor open, it ran at 283 fps (`fair-sea` 265).
@@ -1099,7 +1099,7 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
 
 ## Drifting ice and the wall calving (W05, W06)
 
-- **The plan, plain** (`Far/IceDrift.cs`, `Far/IceCalving.cs`, tested in `core/Tests.Far/IceDriftTests.cs`):
+- **The plan, plain** (`Ice/IceDrift.cs`, `Ice/IceCalving.cs`, tested in `core/Tests.Ice/IceDriftTests.cs`):
   - **Where the ice is:** four kinds, bergs (16 to 44 m across), bergy bits (5 to 14), floes (2 to 22, flat, 0.35 to
     0.7 m proud) and growlers (1 to 4), placed by the seed in slots of a frame that drifts west at `Speed` (0.15 m/s):
     the big ones one in each 60 m slot at most, the small ones one in each 20 m slot, each slot asked by `Seeded`. None
@@ -1115,9 +1115,9 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
     Its warning (D2): cracks for 90 s before, coming faster (`Cracks`), trickles of ice and spray for the last 25 s
     (`Trickles`), the crack round the slab opening in the face (`CrackOpen`); then it tips (1.6 s) and falls, throwing a
     ring wave 0.6 to 3.2 m high by its volume (`WaveOf`).
-- **Drawn** (`Far/IceDriftDrawn.cs`, `Shaders/IceDrift.shader`, laid by the sea's part): one mesh of every piece within
+- **Drawn** (`Ice/IceDriftDrawn.cs`, `Shaders/IceDrift.shader`, laid by the sea's part): one mesh of every piece within
   reach, made on a worker every 90 s or 300 m moved, the shader moving each piece with the drift and sinking it between
-  its sink now and 90 s on. The 512 nearest within 360 m ride the sea's own swell (`FarFaces.Surface`: their heights a
+  its sink now and 90 s on. The 512 nearest within 360 m ride the sea's own swell (`IceFaces.Surface`: their heights a
   texture each frame); all rock and bob a little. White in sun with snow on the tops, blue in shade, blue veins and
   cracks on bergs, clear dark growlers, a wet blue-green notch band at the waterline. Behind the sea's curve only past
   1.5 km.
@@ -1146,7 +1146,7 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
   - **Snow that reads:** the sun's share of a sunlit top's albedo is cut (`IceDrift.shader`) since `IceShoulder` would
     else clip it flat white; snow relief bumps near the eye, melt ponds and a wet rim on floes, flutes on berg sides; the
     pieces take the sun's shadows.
-  - **The brash at the foot** (`Far/IceBrash.cs`, `IceBrashDrawn`, `Shaders/IceBrash.shader`, laid by the sea's part):
+  - **The brash at the foot** (`Ice/IceBrash.cs`, `IceBrashDrawn`, `Shaders/IceBrash.shader`, laid by the sea's part):
     a band of sea 700 m out along the face drawn as angular Voronoi chips of three sizes, packed (75% cover) at the foot
     and thinning over 160 m (`IceBrash.Cover`); within 140 m it rides the swell. It draws after the sea with its own depth
     test against the scene's depth, which in Forward+ comes from the DepthNormals prepass: so `IceDrift` and `IceWall`
@@ -1168,7 +1168,7 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
 
 ## Bites in the wall and the broken ice (W07)
 
-- **The plan, plain** (`Far/IceBreaks.cs`, tested in `core/Tests.Far/IceBreaksTests.cs`): a meteor landing within
+- **The plan, plain** (`Ice/IceBreaks.cs`, tested in `core/Tests.Ice/IceBreaksTests.cs`): a meteor landing within
   `StruckBefore` (14 m) before the face or `StruckBehind` (60 m) behind it bites the wall (`BitesWall`): a bite 18 to
   70 m wide and 8 to 30 m deep by the burst's size, which the wall's flow from the north fills back in at `FlowADay`
   (40 m a game day, 1/30 m/s: a 20 m bite in ten minutes, `FillsIn`). The face is pushed back by the bites' sum

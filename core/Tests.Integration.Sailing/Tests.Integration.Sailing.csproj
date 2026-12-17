@@ -8,5 +8,6 @@
     <BoatModule Include="world;landplan;patches;air;far;sky;sea;look;boatplan;land;boats;player;editor" />
     <BoatModule Include="materials" />
     <BoatModule Include="paths" />
+    <BoatModule Include="ice" />
   </ItemGroup>
 </Project>
