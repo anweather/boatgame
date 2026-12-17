@@ -268,7 +268,32 @@ public sealed class IslandShape
         float ring = Mathf.Clamp01(1f - Mathf.Abs(beyond - recipe.reefWidth * 0.5f) / (recipe.reefWidth * 0.5f));
         if (ring <= 0f) return 0f;
         float across = Mathf.Abs(Mathf.DeltaAngle(Bearing(p), beachBearings[0])) * Mathf.Deg2Rad * p.magnitude;
-        return ring * Edge(GapWidth * 0.5f, GapWidth * 0.5f + 8f, across);
+        if (float.IsNaN(riverPass)) return ring * Edge(GapWidth * 0.5f, GapWidth * 0.5f + 8f, across);
+        float offMouth = Mathf.Abs(Mathf.DeltaAngle(Bearing(p), riverPass)) * Mathf.Deg2Rad * p.magnitude;
+        return ring * Mathf.Min(Edge(GapWidth * 0.5f, GapWidth * 0.5f + 8f, across), Edge(GapWidth * 0.5f, GapWidth * 0.5f + 8f, offMouth));
+    }
+
+    public float riverPass = float.NaN;
+
+    public const float PassLook = 400f, PassStep = 2f, PassApart = 60f;
+    public const int PassBack = 6;
+
+    public bool ReefOffMouth(List<Vector2> river, out Vector2 at)
+    {
+        at = river[^1];
+        if (recipe.reef == ReefKind.None || river.Count < 2) return false;
+        var outward = (river[^1] - river[Mathf.Max(0, river.Count - 1 - PassBack)]).normalized;
+        for (float d = 0f; d <= PassLook; d += PassStep)
+        {
+            var p = river[^1] + outward * d;
+            Natural(p, out float inland, out _);
+            if (inland > 0f && d > PassStep * 4f) return false;
+            if (OwnReefAt(p, inland) <= 0f) continue;
+            at = p;
+            float fromGap = Mathf.Abs(Mathf.DeltaAngle(Bearing(p), beachBearings[0])) * Mathf.Deg2Rad * p.magnitude;
+            return !GrownWins(p) && fromGap >= GapWidth + PassApart;
+        }
+        return false;
     }
 
     public bool InsideReef(float inland) => recipe.reef != ReefKind.None && -inland < recipe.reefOut;
@@ -400,6 +425,7 @@ public sealed class IslandShape
         banks = from.banks;
         beds = from.beds;
         gorge = from.gorge;
+        riverPass = from.riverPass;
     }
 
     public bool BehindABank(Vector2 p)

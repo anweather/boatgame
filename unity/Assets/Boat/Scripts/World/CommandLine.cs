@@ -173,6 +173,7 @@ public static class CommandLine
         new("-passage-ship", "measure", "off"),
         new("-pso-started-again", "player", "off"),
         new("-quit-by-menu", "measure", "unset: no quit"),
+        new("-reef-passes", "world", "off", "#1234"),
         new("-sail-in", "city", "off"),
         new("-sail-in-film", "measure", "off"),
         new("-sail-in-hurry", "measure", "off"),

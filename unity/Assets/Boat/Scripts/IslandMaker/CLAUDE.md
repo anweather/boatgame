@@ -287,6 +287,10 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   (`IslandShape.rivers`; `IslandGround.River` where the water is); `Gorge.Sees`, `Eye`, `Lip`, `Pool` for the
   views. `WayFinder.Span` is a rope bridge (`WayKind.Bridge`, never touching the ground), `WayFinder.Along` a way
   along a given line (the rim walk).
+  **A pass off the river's mouth (experiment #1234, off by default; `-reef-passes`, `ReefPasses` in `World/`):** once the
+  river is laid and the island fits, `IslandShape.ReefOffMouth` follows its last stretch out to the reef ring and the reef
+  gets a second gap of `GapWidth` there (`riverPass`, a bearing, NaN off), kept only if the island still fits.
+  `ReefPassesTests` (core/Tests.Landplan, long); `docs/research/experiments/1234-reef-passes/`.
 
 - **Views** (D36): `SightTypes.All` (`SightType`: where it stands as `SightPlace`, its size, how far it is seen, its
   `tell`, when it `shows`, the `VantageKind`s it is seen from, its biomes; `flat` ones seen only from above); a biome's
