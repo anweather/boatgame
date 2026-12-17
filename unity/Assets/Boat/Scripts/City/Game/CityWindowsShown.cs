@@ -150,6 +150,8 @@ public class CityWindowsShown : MonoBehaviour
         points.SetVertices(at);
         points.SetColors(pointColours);
         points.SetUVs(0, corners);
+        MeshCopies.Rewritten(panes);
+        MeshCopies.Rewritten(points);
         points.SetTriangles(tris, 0);
         paneMaterial = new Material(city.windows) { name = "City windows", hideFlags = HideFlags.DontSave };
         paneMaterial.SetVector(FadeId, new Vector4(PanesFadeFrom, PanesGoneBy, 0f, 0f));

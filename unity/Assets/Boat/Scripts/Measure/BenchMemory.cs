@@ -105,6 +105,10 @@ public static class BenchMemory
             .OrderByDescending(r => r.bytes).ToList();
         sb.AppendLine(string.Format(inv, "readable meshes (their main-memory copies): {0} meshes, {1:0.0} MB, of which a collider reads {2:0.0} MB", rows.Sum(r => r.count), rows.Sum(r => r.bytes) / MB, rows.Sum(r => r.collider) / MB));
         foreach (var r in rows.Take(Largest)) sb.AppendLine(string.Format(inv, "  {0,9:0.00} MB  {1} meshes  collider {2:0.00} MB  {3}", r.bytes / MB, r.count, r.collider / MB, r.owner));
+        var loose = Resources.FindObjectsOfTypeAll<Mesh>().Where(m => m.isReadable && !owner.ContainsKey(m))
+            .GroupBy(m => m.name).Select(g => (name: g.Key, count: g.Count(), bytes: g.Sum(MeshBytes))).OrderByDescending(r => r.bytes).ToList();
+        sb.AppendLine(string.Format(inv, "readable meshes on no renderer or collider, by name: {0} names", loose.Count));
+        foreach (var r in loose.Take(Largest)) sb.AppendLine(string.Format(inv, "  {0,9:0.00} MB  {1} meshes  {2}", r.bytes / MB, r.count, r.name));
     }
 
     static string Owner(Transform t)
