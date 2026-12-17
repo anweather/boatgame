@@ -705,8 +705,8 @@ public static class Storms
     }
 
     public const int SpreadSites = 4, HeldSites = 2 * SpreadSites + 3, HeldMiddle = HeldSites * HeldSites / 2;
-    public const float DeckBeyond = 1200f, AnvilFrom = 1500f, AnvilBeyond = 14000f, DeckOvercast = 0.85f, DeckHumidity = 0.9f, DeckRain = 0.85f, AnvilVeil = 0.8f;
-    const float SpreadsWithin = MostRadius + AnvilBeyond;
+    public const float DeckBeyond = 1200f, AnvilFrom = 1500f, AnvilBeyond = 14000f, AnvilDownwind = 10000f, DeckOvercast = 0.85f, DeckHumidity = 0.9f, DeckRain = 0.85f, AnvilVeil = 0.8f;
+    const float SpreadsWithin = MostRadius + AnvilBeyond + AnvilDownwind;
 
     public static float Greatness(float size) => S(0.72f, 0.82f, size);
 
@@ -765,7 +765,9 @@ public static class Storms
         float r = Radius(disc.size), great = Greatness(disc.size) * disc.storm;
         l.spreadDeck = Mathf.Max(l.spreadDeck, great * Spread(d, r, r + DeckBeyond));
         l.spreadRain = Mathf.Max(l.spreadRain, great * Spread(d, r - RainEdge, r + RainEdge));
-        l.spreadAnvil = Mathf.Max(l.spreadAnvil, great * Spread(d, r + AnvilFrom, r + AnvilBeyond));
+        var drift = disc.to - disc.from;
+        var anvilAt = disc.at + (drift.sqrMagnitude > 1f ? drift.normalized * AnvilDownwind : Vector2.zero);
+        l.spreadAnvil = Mathf.Max(l.spreadAnvil, great * Spread((anvilAt - xz).magnitude, r + AnvilFrom, r + AnvilBeyond));
     }
 
     public static float StormAt(Vector2 xz, WeatherCells.Systems s)
@@ -846,7 +848,7 @@ public static class Storms
 
     static Vector2 ClearOfHome(Vector2 spot, Vector2 home, float size, in Numbers n)
     {
-        if (n.homeShare >= 1f) return spot;
+        if (n.homeShare > 0f) return spot;
         var near = World.Near(home, spot);
         var off = spot - near;
         float d = off.magnitude, need = HomeClear(size, n);

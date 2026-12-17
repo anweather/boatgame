@@ -433,7 +433,9 @@ great one was a deck from edge to edge with nothing to steer for, and 5 km off y
 one), by how great it is (`Greatness`, none under size 0.72, all from 0.82) and how far through its time it is
 (`site.storm`): `spreadDeck` whole to the disc's edge and gone `DeckBeyond` (1.2 km) past it, its overhang;
 `spreadRain` ending at the disc's sharp edge (`RainEdge`, 250 m either side); and `spreadAnvil`, its anvil, a thin high
-veil from `AnvilFrom` (1.5 km) past the disc out to `AnvilBeyond` (14 km), lit as the high veil is. `WeatherCells.Local.Seen`
+veil lit as the high veil is, centred `AnvilDownwind` (10 km) down the storm's drift and reaching `AnvilBeyond` (14 km)
+past a disc's width from there: about 24 km downwind, only about 4 km upwind, as a real anvil streams downwind (a held
+storm, which does not drift, has it all round). `WeatherCells.Local.Seen`
 folds them in as overcast (`DeckOvercast` 0.85), cloud (`DeckHumidity` 0.9), the raining sheet (`DeckRain` 0.85) and
 the high veil (`AnvilVeil` 0.8), and only what is drawn reads `Seen`: the sky's weather map (`Sky.Region`), the gloom,
 the sun's light and the air (`Sky`, `WeatherHereNow`), and the rain here (`now.rain`). The weather's own fields stay as
