@@ -14,6 +14,7 @@
   Unite 2022's "Lighting tutorial: 4 techniques to light environments in Unity" (DlxuvvYZO4Q, 158k, 2.6%; baked
   lighting, not our case), Unreal's "Volumetric Fog and Lighting" (Xd7-rTzfmCo, GDC 2018, 384k; the engine's
   feature, not night), Tobias Ritschel's "Temporal Glare" (5ewKMOodT1Y, 10k; the eye's glare round lights).
+- **Tags:** night, moonlight, fire-light
 
 ## What it teaches
 

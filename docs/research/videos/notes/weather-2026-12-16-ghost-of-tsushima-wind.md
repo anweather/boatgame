@@ -14,6 +14,7 @@
   the sailors' side of the wind round land), "Interactive Wind and Vegetation in 'God of War'" (MKX45_riWQA, 106k),
   Greg Clements' "Distance to Storm from Thunder Time Delay" (DEhHioZLLaw, 2k), the fog-at-sea sailors' videos
   ("Sailing Alone in Fog Without Losing Your Cool", Ja3VffE3nLE).
+- **Tags:** wind, wind-and-land, seeing-the-wind
 
 ## What it teaches
 

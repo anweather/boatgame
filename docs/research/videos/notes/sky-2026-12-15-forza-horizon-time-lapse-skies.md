@@ -15,6 +15,7 @@
   Ghislain Girardot (2EnBx8YRaL4, 12.7k, 775 likes, 3:20; for painted skies, which we don't have), and The Science
   Asylum's "How Does Rayleigh Scattering ACTUALLY Work?" (4HBuHX4-VU8, 309k, 16.8k likes; better for a `world` run).
   11.7k for an hour-long GDC talk is good, and 2.4% liked.
+- **Tags:** night, shade-and-bounce, cloud-shadows
 
 ## What it teaches
 

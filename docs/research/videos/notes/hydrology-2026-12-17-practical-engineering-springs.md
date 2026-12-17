@@ -17,6 +17,7 @@ Two videos on one question: where does fresh water come out of an island, and ho
   question: Practical Engineering for why water comes out where it does (from a qualified engineer, with a model you can
   watch), Field Days for what that looks like on a real island coast to someone who needs to drink. Practical
   Engineering was named but not read in the GTA VI note; neither channel has a note.
+- **Tags:** springs-and-seeps, wetness
 
 ## What it teaches
 

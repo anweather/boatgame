@@ -18,6 +18,7 @@
   how it looks) and photography or relaxation films. Ian Lauer's "Shooting the Milky Way from Every Light Pollution
   Level" (sRuLSFmBIFs, 5.5M, 1.7% liked) is fine but about light pollution, which our world doesn't have. EarthSky's
   101-second "How to See Earth's Shadow and the Belt of Venus" (sxfj7qvM8Io, 10k) says less than the first video.
+- **Tags:** low-sun, twilight
 
 ## What it teaches
 

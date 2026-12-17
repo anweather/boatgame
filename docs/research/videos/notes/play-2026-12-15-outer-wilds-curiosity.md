@@ -12,6 +12,7 @@
   (`docs/design/studies/gameplay-loop-2026-11-23.md`, section 1), and Outer Wilds is, like us, a world with no chance
   in it that is learned. Its maker explains how, with what failed in play tests. A channel no note has read. The two
   co-op talks are kept for later `play` runs.
+- **Tags:** discovery, the-song, first-crossing
 
 ## What it teaches
 

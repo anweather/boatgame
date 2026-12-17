@@ -11,6 +11,7 @@
   Great Big Story) close to the first note, and this. It is by far the best received on the technical question
   (half a million views, 3.4% likes), short, from a channel no note has read, and compares two shipped Unity games
   that solved the same problem two ways, which is our engine and our problem.
+- **Tags:** world-size, on-rails, far-precision, shader-time
 
 ## What it teaches
 

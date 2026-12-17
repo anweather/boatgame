@@ -15,6 +15,7 @@
   Lague's "Coding Adventure: Clouds" (4QOcCGI6xOU, 1.38M, 4.6% likes; the same ground as SimonDev's), Ghislain
   Girardot's 3.5-hour deep dive into volumetric clouds and systemic weather in Unreal (d6xu2BQK3Kg, 22k), and the
   SIGGRAPH 2015 Frostbite talk (ddfEnuXZijM, 9k).
+- **Tags:** cloud-kinds, cloud-base, storm-towers, island-clouds
 
 ## What they teach
 

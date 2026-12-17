@@ -15,6 +15,7 @@
   SIGGRAPH 2019's "Advances in real-time rendering" part 2 with Red Dead Redemption 2's clouds (9-HTvoBi0Iw, 29k,
   2 h 50). It is an interview, light on rendering; most of its first 4 minutes and its last 10 are off the theme
   (engines, Apple, the F-4).
+- **Tags:** cloud-drawing, cloud-kinds, wind, rain
 
 ## What it teaches
 

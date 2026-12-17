@@ -9,6 +9,7 @@
   next best were Tom Weiland's Unity buoyancy tutorial (eL_zHQEju8s, 213k, a plain how-to) and Ghislain Girardot's
   UE5 Niagara buoyancy (hbrBCOxeLqw, 76k, 30 min); left for later runs. It follows the water note's video
   (`water-2026-12-15-acerola-fft-ocean.md`): the same ocean, now with something on it.
+- **Tags:** floating, things-adrift, far-float
 
 ## What it teaches
 

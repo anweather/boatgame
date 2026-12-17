@@ -9,6 +9,7 @@
   rendering"). SimonDev's "Atmospheric Scattering (and also just faking it)" (JMUtQcJE2Pw, 31k, 3% likes) is a good
   explainer of what we already have; Ghost of Tsushima's lighting, atmosphere and tonemapping talk (GOee6lcEbWg, 17k)
   fits the `light` theme better. Both left for later runs.
+- **Tags:** sky-colour, low-sun, cloud-drawing, haze
 
 ## What it teaches
 

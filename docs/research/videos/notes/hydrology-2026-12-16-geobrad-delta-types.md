@@ -15,6 +15,7 @@ Two short videos on one question: what shapes the place where a stream meets the
   Rivers Have Deltas?" (2.6M, 1.7%, 2.5 min, too short to teach shapes), CrashCourse Geography's "How Rivers Shape the
   Landscape" (373k, 1.4%), waterfall shader tutorials under 75k, and these two, both from channels no note has read.
   GeoBrad's like share is the highest of the lot; the estuary video adds the sandbar mouth GeoBrad only touches.
+- **Tags:** reefs, river-mouths
 
 ## What it teaches
 

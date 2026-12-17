@@ -12,6 +12,7 @@
   them, left for a later run on the boats' or the world's side. No studio talk on Raft or Valheim's building turned
   up. This essay is the most loved by far (5% likes at 860k), a new channel for the notes, and it answers the
   question that matters for us: what makes making things a pleasure in a game and not a chore.
+- **Tags:** making-by-hand, material-choices, lashing, trade
 
 ## What it teaches
 

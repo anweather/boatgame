@@ -13,6 +13,7 @@
   Takes Two's best level, and this. The first `play` note kept this talk for a later run. It is a talk by the man who
   built a two-player game, with what his play tests showed, and its question (what makes players work together, not
   side by side) is our crew's. A channel's talk no note has read.
+- **Tags:** crew-roles, pointing, overboard, knocked-down, crew-hands
 
 ## What it teaches
 

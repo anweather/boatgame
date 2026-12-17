@@ -15,6 +15,7 @@
   sailors' home clips (2k to 20k views, a minute or two, little said); Sailwind gave only reviews and trailers; Sea of
   Thieves's talks are read in the water notes. Left for later: The Efficient Engineer's "Understanding Aerodynamic
   Lift" (E3i_XHlVCeU, 2.1M, 14 min) and byteslider's sailing-model devlog (cbwYCrkRfsE).
+- **Tags:** sailing-forces, reading-the-sail
 
 ## What it teaches
 

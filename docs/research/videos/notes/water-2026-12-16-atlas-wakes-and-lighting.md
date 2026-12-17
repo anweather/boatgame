@@ -10,6 +10,7 @@
   (only short clips), "GDC ocean rendering water talk", "water color absorption scattering shader shallow deep",
   "Assassin's Creed ocean technology" (no tech talk with captions). Far Cry 5's water talk (4oDtGnQNCx4, 56k) is
   mostly rivers and lakes; left for hydrology.
+- **Tags:** swell, foam-and-spray, wakes, surf, sea-light
 
 ## What it teaches
 

@@ -17,6 +17,7 @@
   real squall arriving from the cockpit; Sailing Virgins' is the best-liked and lists the signs in order. Left for
   later: "METR2023 Lecture 20: Outflow Boundaries" (NT61GTgmtHw, the science), Yachting World's other squall
   footage, "62 Knot Squall Hits Spirit of the Winds" (DA0kyx_bAVI, 313k, a racing yacht's knockdown).
+- **Tags:** rain-on-sea, shelf-cloud, storms, storm-signs
 
 ## What it teaches
 

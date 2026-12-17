@@ -10,6 +10,7 @@
   It is the first note from GDC's channel. Rejected: Nintendo's "Breaking Conventions with Breath of the Wild" (fire
   spreading over grass, 569k views), which has its captions turned off. Also rejected were "How to (Not) Create
   Textures for VFX" (overlaps the flipbook study) and short engine tutorials.
+- **Tags:** smoke, embers, fire-light
 
 ## What it teaches
 

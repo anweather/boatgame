@@ -22,6 +22,7 @@
   MfeWGROLU8s, 1.5M views, routing tools and waves), "Every THREATENING Thunderstorm Type Explained" (_jQUJgKbC5o,
   29k, single cell to supercell), "METR2023 Lecture 22, Mesoscale Convective Systems" (j3X_50g29wU), Chris Tibbs on the
   trade winds for the ARC (r1IDZvCa-gk).
+- **Tags:** weather-systems, storm-signs, pressure-glass
 
 ## What it teaches
 

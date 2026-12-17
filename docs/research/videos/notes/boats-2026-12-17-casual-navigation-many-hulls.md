@@ -22,6 +22,7 @@
   STORM at Sea" (M-Z5kE87GwA, 28k, 5.4%, 14 min); the outrigger huli tutorials (YIxyCwuARGY, 91k) for righting a canoe.
   Raft voyages (Kon-Tiki, Hokule'a's 1978 capsize) gave only retellings and podcasts. It is an explainer about ferries and
   warships, not small craft, but the stability it draws is the same for a raft and a canoe, and it names each sum.
+- **Tags:** floating, stability, water-aboard
 
 ## What it teaches
 

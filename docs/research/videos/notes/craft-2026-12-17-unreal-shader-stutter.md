@@ -20,6 +20,7 @@
   good later read for the measuring question), Digital Foundry's "Here's How Epic Will Deal With UE5 #StutterStruggle"
   (Zs3ny7cuyMk, 69k, 3.3%, 7 minutes, a summary of this one) and "Do Old PC Games Stutter Way Less" (pxsfT4c-F-Q, 50k),
   the Gamedev Guru's "Shader Variant Stripping" (Ml6Ko06-9yM, 8k), "Unreal Engine 4: PSO Caching" (0tzrsEm6V9Q, 8.5k).
+- **Tags:** shader-stutter
 
 ## What it teaches
 
