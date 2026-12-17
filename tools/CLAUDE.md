@@ -487,6 +487,7 @@ shows what changed.
   A view with a kept line and no row in the table fails (NOT measured; with `-bench-views` only those asked are
   expected), as does a game that did not end cleanly; the nightly names each view not measured and never calls a
   failed bench "held to its lines" (T59).
+- **Memory a view (#1277, #1278):** `-bench-memory` writes `<out>.memory.txt` after each view (`Measure/BenchMemory`): Unity's memory counters (by kind only in a development build), the 25 largest textures, render targets, meshes, shaders and sounds, and the readable meshes by owner with how much a collider reads. The process's own numbers come from outside (`Get-Process`). On the PC about 10 of a build's 12 GB is the NVIDIA driver's shader cache mapped in (`docs/research/experiments/1277-build-memory/README.md`).
 - **Garbage a frame (T84):** beside the table `<out>.garbage.txt` gives each view's bytes of garbage a frame and the
   collector's runs a minute: `bytes_a_frame_profiler` is the profiler's own count ("GC Allocated In Frame"), read only in a
   development build (`WindowsBuild.BuildDevelopment`, then `make/build.mjs` again before any kept number), -1 in a plain
