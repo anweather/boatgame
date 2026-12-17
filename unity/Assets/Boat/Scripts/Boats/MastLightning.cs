@@ -60,7 +60,7 @@ public sealed class MastLightning
 
     public bool Waiting(ChanceBook book) => book.IsWaiting && book.Waiting.Kind == ChanceKind.Lightning && book.Waiting.place == place;
 
-    int Tallest(BoatDesign d, Sail[] sails, out float top)
+    public static int Tallest(BoatDesign d, Sail[] sails, out float top)
     {
         int best = -1;
         top = 0f;

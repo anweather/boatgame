@@ -543,6 +543,7 @@
     <GameModuleFile Include="$(Game)Boats/ICrew.cs"                                      Module="boats" />
     <GameModuleFile Include="$(Game)Boats/LineChafe.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/MastLightning.cs"                              Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/MastLightnings.cs"                             Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Motor.cs"                                      Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Oars.cs"                                       Module="boats" />
     <GameModuleFile Include="$(Game)Boats/PartRoles.cs"                                  Module="boats" />

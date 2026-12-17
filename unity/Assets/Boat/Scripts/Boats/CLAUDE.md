@@ -1104,7 +1104,7 @@ bar the other way (`BoatLook.BuildRudder`, `RudderBlade`, `RudderEdge`,
 - The boats' sounds (the sail flapping, the rope that raises the sail, the
   oars, the anchor): `../Sound/CLAUDE.md`.
 
-## Lightning on the mast (B290; its core half, nothing in play makes one yet: B511, held by `ChanceMomentsInPlayTests`)
+## Lightning on the mast (B290; in play since B511, held by `ChanceMomentsInPlayTests`)
 
 `MastLightning` (core): in a storm with lightning (`FlashNear`: Storms' sites and the fronts' storm cells, their flash,
 the nearer the heart the more) a boat's tallest whole mast takes a charge (`Charge`: 1 at the ship's 21 m main mast where
@@ -1118,6 +1118,12 @@ on the others, and anyone on it higher than 2 m over the deck is thrown down (`T
 the boat's patches' fire (`Step(..., fire)`, X14's `PatchFire`), the bolt heats them at the struck mast's head
 (`MastLightning.Head`: the ship's truck, another boat's mast top over `mastForward`; `AStrikeHeatsThePatchesAtTheStruckMastsHead`). The
 glow, the hum, the flash and crack at the mast, the fall of the sail and the sailor are the Unity half.
+
+**In play (B511):** `MastLightnings` (core) keeps a `MastLightning` for each crewed boat by her name, placed as the
+freak wave's (`FreakWaves.PlaceOf`), steps them on the game's one book and says which boat was struck at which mast
+(`Step`); a moment waiting for a boat no longer crewed passes; `Glowing` finds the glowing boat from the shared moment's
+place on any peer, `Bright` its sign (never under `Faint` while it waits). `MastLightningsTests`. The Unity side is the
+meteor's `MastLightningInPlay` (`../Meteor/CLAUDE.md`, "The lightning").
 
 ## A boat hook and an oar held (B294)
 
