@@ -922,5 +922,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1289,
+  "theme": "sky",
+  "question": "does the ring our high veil draws round the sun and moon read as a halo, the front's warning the weather line names, and would a red inner edge and a darker sky inside it make it one?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1290,
+  "theme": "sky",
+  "question": "would sun dogs either side of a low sun (and, rarer, the upside-down rainbow over it) give a crew a bright sign of a front at dawn and dusk, where now a low sun shows only a faint white ring?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
