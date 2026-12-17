@@ -6,13 +6,13 @@ using UnityEngine;
 
 public class HurryDangersTests
 {
-    const int Seed = 1;
-    const double WorldNow = 1000.0;
+    internal const int Seed = 1;
+    internal const double WorldNow = 1000.0;
     const float RealStep = 1f / 60f, Run = 2000f;
 
-    static float NoLand(Vector2 at) => -100f;
+    internal static float NoLand(Vector2 at) => -100f;
 
-    static (Hurry.Why why, bool plainFirst) Hurried(Vector2 at, Vector2 heading, float speed, Func<HurryDangers, Vector2, bool> reached, Vector2? lookOnceAt = null)
+    internal static (Hurry.Why why, bool plainFirst) Hurried(Vector2 at, Vector2 heading, float speed, Func<HurryDangers, Vector2, bool> reached, Vector2? lookOnceAt = null)
     {
         var hurry = new Hurry();
         var dangers = new HurryDangers();

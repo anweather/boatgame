@@ -276,13 +276,15 @@ stops only this clone's build, by its path, never another clone's.
   least 0.5 s on, on every machine at once (`SwitchPlan.DayMovesAt`, `Sky.ShiftHourAt`, `NetWorld`'s `hourNext`,
   B276); before, the host moved at once and the joiner a network tick later, and the check failed 7 runs in 10.
 - `far` (230, B145, B455): the host moves the shared clock to a great storm of seed 1 21 km north of home (world time
-  111500 s, its sea growing to 8 m, a seeded rogue due 925 m off at 111610 s; the old storm 25 km south was gone once
+  111500 s, its sea growing to 8 m, about 3 m in the run's two minutes, a seeded rogue due 925 m off at 111610 s; the old storm 25 km south was gone once
   the weather changed) and lays the raft there; both machines log the same `ROGUE storm raised` line, whoever is in
   it; the joiner holds on aboard in it, the host stands on the village's dock (`farswap`: the other way round).
   `Net/Runs/NetFarTest` adds itself from its own file. Each machine logs `NET FAR` every 5 s for 2 minutes;
   `node tools/make/far-storm.mjs <folder>` sets them side by side: the raft's height, tilt and place as each has it, the
   wave height each machine's sea has at it, and how far apart. Since B228 the joiner's machine runs the far raft;
   `NET FAR CPU` lines (every 5 s, each machine) give the frame time and the process's CPU, together and apart.
+  The run fails if the storm is not there when it arrives (B503, `reports.farStorm`): the machine sent to it must have settled there,
+  its sea at least 2.5 m and the storm over the raft at least 0.5, so a change of weather can't leave it testing calm.
 - `aground` (260, B491, B228): the host on the village's dock; the raft, with the joiner aboard, laid 15 m short of
   land that breaks the surface on an island 3.5 to 7 km from home, then 20 m short of a floe of the drifting ice
   55 km north. Once the joiner's machine runs her and has the reef or the ice solid, it pushes her at 3.5 m/s; each
@@ -300,6 +302,12 @@ stops only this clone's build, by its path, never another clone's.
   (`Net/Runs/NetIceTest`); each logs the broken ice it holds (`IceBreaks.Text`), which must be the same text on both, a bite
   and a shattered berg.
 - The pennant check (`reports.pennant`) leaves out moments when the two players are over `PennantSameWindWithin` (250 m, `BoatRig.PennantOwnWindPast`) apart (T160): each machine feels the wind at its own place, and since W21 two players 30 km apart read the raft's pennant 81 degrees apart.
+  It also leaves out each machine's moments within `PennantWindSettles` (5 s) of its wind turning more than 5 degrees
+  (B498): a pennant swings round to a new wind over about 4 s, so a joiner joining into the host's wind set by hand read
+  it 12 degrees off the host's at its first moments. A change of the wind's strength is not left out (B91's calm).
+- `iceberg` and `iceberglate` set the wind by hand the moment the host listens, before the joiner joins, with the sky
+  told to let go of the sea (`driveSea` off), so the host shares it (B498; before, the host alone had it). `icelate`'s
+  joiner counts its 60 s from when its clock follows the host's.
 - `hours` (70, W21): the host moves home's hour to 17:00 at one shared moment; the joiner flies 30 km east and hangs
   30 m over the sea (`Net/Runs/NetHoursTest`). Each logs `NET HOURS` every 5 s of the shared clock (home's hour, the hour
   where its eye is, its place, latitude and the sun's height) and pictures its sky at 45 s (`host-hour.png`,

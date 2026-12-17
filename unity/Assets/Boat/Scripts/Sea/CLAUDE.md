@@ -6,7 +6,9 @@ in `Boat.World`, which the sea answers, R29) or the sea's
 sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
 
 - **Faces:** `SeaFaces`: the hulls, the crew who swim, the islands' seed and surf beds, filled by the game
-  (`Play/SeaFacesFilled.cs`); `SeaHeightSources` for what adds to the water; it answers the hull's `IWaterSurface` and `IBreakingWater` (`Sea`,
+  (`Play/SeaFacesFilled.cs`); `SeaHeightSources` for what adds to the water; `SeaDangers` (R46), the one list of dangers at a place that come
+  and go (a cast iceberg, a rogue wave: where, how far, until when), put by what made them (the meteor) and read by
+  anything (the hurry, `Play/HurryDangers`), empty at each session's start; it answers the hull's `IWaterSurface` and `IBreakingWater` (`Sea`,
   `SeaAhead`, `SeaInScene`, `OpenSea`), its breaking crests' numbers at a gale from the hull's `BreakingWater`. **Handed (R27):**
   what uses the sea holds its face, `ISea` (`ISeaLevel`: there, the level, the height at a place; `ISeaWind`: the weather,
   the wind and its gusts; the surface a hull floats on and its breaking crests), in a field set at start, `theSea =
@@ -23,7 +25,7 @@ sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
 - **Shaders:** `Shaders/`: `Sea.shader` with `SeaNear.hlsl` (the only sea code that reads the screen) and `SeaFar.hlsl` (with, F23, the far sea's waves as a pattern from height, `FarWaves`, its plan `FarWaves.cs` in the core, `FarWavesTests`), `SeaWaves.hlsl`
   (the land's `WetSand` and the Editor's `SurfCheck.compute` include it), `SeaRingWaves.hlsl`, `SeaWhirlpools.hlsl` (the whirlpools' dip and spiral foam, B162), `SeaGust.hlsl` (the look's sway
   includes it), `FoamStreaks.hlsl`, `Underwater.hlsl` (the land and the reef include it), `SeaKeptOut.hlsl` (the hull the sea and the wind lines are kept out of), `Spray`, `Wake`, `Underwater`, `WindLine`,
-  and the computes `SeaFoam`, `SmallWaves`, `WetSand`. **Tests:** `core/Tests.Sea/` (14 files), and
+  and the computes `SeaFoam`, `SmallWaves`, `WetSand`. **Tests:** `core/Tests.Sea/` (15 files, `SeaDangersTests` among them), and
   its Unity tests in `Tests/`, its own test assembly `Boat.Sea.Tests` (R26): `StormSwellTests`, `SwellBendTests`, `CalmWaterTests`, `WetSandBindingTests`, `SeaCliffsTests`, `SeaKeptOutTests`,
   `SprayCloudsStillTests`.
 - **Water in the air:** `Spray` (specks, rain), `SprayClouds` (clouds off breaking crests, plumes at the cliffs `SeaCliffs` finds, B160).

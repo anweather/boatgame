@@ -257,7 +257,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   craft's broken masts and parted sheets up or its beams down since the last frame), land or a reef (`IslandPlan.Height`
   over -2 m) within `Hurry.Ahead(speed)` (150 m plus 60 s at the boat's speed) along its way, and in the same look
   ahead (`Hurry.DangerAhead` over `HurryDangers`, B496) a solid piece of drifting ice with 10 m round it (`Why.Ice`), the
-  ice wall's face (`Why.Wall`) or a whirlpool's pull, `Whirlpool.Reach` 260 m (`Why.Whirlpool`), the ice and the
+  ice wall's face (`Why.Wall`) or a whirlpool's pull, `Whirlpool.Reach` 260 m (`Why.Whirlpool`), and the sea's dangers that come and go (`SeaDangers`, R46:
+  a cast iceberg, half its length and 10 m round it, `Why.Ice`; a rogue wave, as far as it rises beyond its focus and a
+  wave's length more, `Why.Rogue`; `core/Tests.Player/HurryCastDangersTests`, on the strike rules), the ice and the
   whirlpools gathered every `LandEvery` of game time, or at once when the boat turns past `TurnedOver` (10 degrees), the
   ice only that within `Corridor` (60 m) of the line ahead, a tenth of it near the wall (`core/Tests.Player/HurryDangersTests`), another boat under way
   (not tied, not stowed, not of this craft, over `Hurrying.UnderWay` 0.3 m/s) within `Hurry.BoatStops` (200 m). A

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A meteor landing on the ice (W07, Far/IceBreaks): where it lands on the ice wall's face or on its top near the edge, it bites the face (IceBreaks.BitesWall, kept in IceBreaks; IceCalvings plays its slab breaking off, its splash, cloud and ring, and the wall draws the dent and fills it back); where it lands on a piece of drifting ice, the piece shatters (IceBreaks.ShattersPiece) in a burst of ice, its fragments drifting on. Every peer runs it from the same strike at the strike's own landing time, so both see the same bite; ICE lines in the log.
+// A meteor landing on the ice (W07, Ice/IceBreaks): where it lands on the ice wall's face or on its top near the edge, it bites the face (IceBreaks.BitesWall, kept in IceBreaks; IceCalvings plays its slab breaking off, its splash, cloud and ring, and the wall draws the dent and fills it back); where it lands on a piece of drifting ice, the piece shatters (IceBreaks.ShattersPiece) in a burst of ice, its fragments drifting on. Every peer runs it from the same strike at the strike's own landing time, so both see the same bite; ICE lines in the log.
 public static class IceStrikes
 {
     public const float Looked = 400f;

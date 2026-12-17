@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The brash at the ice wall's foot drawn (W06): IceBrash's band round the eye's longitude, made again after IceBrash.MoveBy of sailing along the wall, drawn in Boat/IceBrash after the sea; the band's points within IceBrash.RideWithin of the eye set on the sea's own swell (FarFaces.Surface) every frame, the rest on still water, but for a ring wave's water (W27, FarFaces.AddedWater) they ride out to IceBrash.RingRideWithin while one is about; a calving's spreading brash and foam ring handed to its shader (Calved).
+// The brash at the ice wall's foot drawn (W06): IceBrash's band round the eye's longitude, made again after IceBrash.MoveBy of sailing along the wall, drawn in Boat/IceBrash after the sea; the band's points within IceBrash.RideWithin of the eye set on the sea's own swell (IceFaces.Surface) every frame, the rest on still water, but for a ring wave's water (W27, IceFaces.AddedWater) they ride out to IceBrash.RingRideWithin while one is about; a calving's spreading brash and foam ring handed to its shader (Calved).
 public class IceBrashDrawn : MonoBehaviour
 {
     public Shader shader;
@@ -83,7 +83,7 @@ public class IceBrashDrawn : MonoBehaviour
 
     void Ride(Vector3 eye)
     {
-        var surface = FarFaces.Surface?.Invoke();
+        var surface = IceFaces.Surface?.Invoke();
         if (surface == null || points.Count == 0) return;
         bool rodeBefore = rode > 0;
         for (int k = 0; k < rode; k++) moved[riders[k]].y = 0f;
@@ -111,7 +111,7 @@ public class IceBrashDrawn : MonoBehaviour
             moved[i].y = heights[k] * Mathf.Clamp01((IceBrash.RideWithin - d) / 40f);
         }
         int near = n;
-        var added = FarFaces.AddedWater;
+        var added = IceFaces.AddedWater;
         if (added != null && added(ringPlaces, 0, ringHeights, ringFlow))
         {
             int reach = Mathf.CeilToInt(IceBrash.RingRideWithin / IceBrash.Each) + 1;

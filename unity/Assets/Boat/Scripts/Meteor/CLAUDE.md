@@ -23,6 +23,10 @@ point below.
 - **A great storm's rogue waves (B163, B292):** `StormRoguesComing`, laid on the sea by `Editor/StormRoguesPart`, raises
   the seed's rogues and a freak wave at a crewed boat through `Meteors.StormRogue`, on the keeper or alone
   (`../../../../docs/sea-and-waves.md`, "A great storm's rogue waves").
+- **On the sea's list of dangers (R46):** a cast iceberg while afloat (`Icebergs`, put again each frame where it drifts,
+  `Iceberg.DangerReach` half its length, until `GoneSeconds`) and a charm's rogue wave while it runs (`Meteors`, at its
+  focus, `WaveGroup.DangerReach`, until `EndSeconds`) are put on `SeaDangers`, so a hurried passage eases off before
+  them (`core/Tests.Player/HurryCastDangersTests`). A storm's rogues are not put: the storm itself stops the hurry.
 - **Shaders:** `Shaders/IceSpray.shader` (W06: the calving's spray and powder, dense lit puffs; `IceCalvings.spray`, set by its part, so a build keeps it). **Tests:** its Unity tests in `Tests/`, `Boat.Meteor.Tests`: `CharmShelfPlaceTests`; its core
   tests in `core/Tests/`, run by the chemistry project (below, "Checks"). **Scene parts:** `Editor/IceCalvingsPart` (W05), `Editor/StormRoguesPart` (B163); `Editor/MeteorDev.cs`
   (a development menu item) compiles into `Boat.Parts` by its `.asmref`.
