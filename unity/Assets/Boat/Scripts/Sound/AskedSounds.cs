@@ -26,8 +26,22 @@ public sealed class AskedSounds : Sounds.IAnswer
         };
         foreach (var roll in ThunderSound.Rolls) all[roll] = new Made("Thunder", () => Noise.Once(roll, () => ThunderSound.Samples(roll)));
         foreach (var (group, recipe) in AskedRecipes.Played) all[recipe.name] = new Made(group, () => Noise.Once(recipe));
+        foreach (var (group, recipe) in AskedRecipes.Played)
+        {
+            var takes = AskedRecipes.TakesOf(recipe.name);
+            if (takes == null) continue;
+            for (int i = 1; i < takes.Length; i++)
+            {
+                var take = takes[i];
+                all[TakeName(recipe.name, i)] = new Made(group, () => Noise.Once(take));
+            }
+        }
         return all;
     }
+
+    static string TakeName(string name, int take) => take == 0 ? name : name + " #" + take;
+
+    static readonly Dictionary<string, int> asked = new();
 
     static readonly Dictionary<string, AudioClip> clips = new();
 
@@ -46,7 +60,14 @@ public sealed class AskedSounds : Sounds.IAnswer
 
     public void Once(string name, Vector3? at, float volume, float pitch, float near, float far)
     {
-        var clip = Clip(name);
+        int count = asked.TryGetValue(name, out int n) ? n : 0;
+        asked[name] = count + 1;
+        if (AskedRecipes.TakesOf(name) != null)
+        {
+            volume *= AskedRecipes.LoudOf(name, count);
+            pitch *= AskedRecipes.PitchOf(name, count);
+        }
+        var clip = Clip(AskedRecipes.TakesOf(name) != null ? TakeName(name, AskedRecipes.TakeOf(name, count)) : name);
         if (clip == null)
         {
             Debug.LogWarning("SOUND asked for, but none is made by that name: " + name);

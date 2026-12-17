@@ -18,6 +18,32 @@ public static class SurfHeard
 
     public static float Loud(float crash) => 0.3f + 0.7f * crash;
 
+    public const float RunRise = 0.06f, RunFade = 0.25f, RunGone = 0.62f, DrawAt = 0.74f, DrawWide = 0.08f, DrawShare = 0.6f, DrawPitch = 0.7f, RunLevel = 0.45f;
+
+    public static float Along(float behind) => behind < -0.05f ? behind + 1f : behind;
+
+    public static float Run(float behind)
+    {
+        float u = Along(behind);
+        if (u <= 0f) return 0f;
+        float rise = Mathf.Clamp01(u / RunRise), end = Mathf.Clamp01((RunGone - u) / (RunGone * 0.4f));
+        return rise * Mathf.Exp(-Mathf.Max(u - RunRise, 0f) / RunFade) * end * end;
+    }
+
+    public static float Draw(float behind)
+    {
+        float d = (Along(behind) - DrawAt) / DrawWide;
+        return DrawShare * Mathf.Exp(-d * d);
+    }
+
+    public static float RunLoud(float behind) => NewSounds.On ? RunLevel * (Run(behind) + Draw(behind)) : 0f;
+
+    public static float RunPitch(float behind)
+    {
+        float run = Run(behind), draw = Draw(behind);
+        return Mathf.Lerp(1f, DrawPitch, draw / Mathf.Max(run + draw, 1e-4f));
+    }
+
     public static float Pitch(float h0) => 0.85f + 0.25f * Mathf.Clamp01(h0 / 3f);
 
     public static bool Nearest(Vector2 from, float within, Func<Vector2, bool> breaks, out Vector2 found)

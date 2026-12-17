@@ -217,14 +217,18 @@ public static class DeedRecipes
     {
         if (m.bank == null)
         {
-            m.Bank(4);
-            m.c = 0.11f + 0.04f * m.Unit();
+            m.Bank(6);
+            m.c = 0.1f + 0.07f * m.Unit();
+            m.bank[2] = 1900f + 1400f * m.Unit();
+            m.bank[3] = Noise.Pass(450f + 550f * m.Unit());
+            m.bank[4] = 0.45f + 0.6f * m.Unit();
+            m.bank[5] = 0.02f + 0.06f * m.Unit();
         }
         var s = m.bank;
         float u = m.t - 1f / Noise.Rate, toe = u - m.c;
-        float heel = (1f - Noise.Decay(u, 0.01f)) * Noise.Decay(u, 0.05f), push = 0.75f * (1f - Noise.Decay(toe, 0.012f)) * Noise.Decay(toe, 0.06f), crunch = heel + push;
-        m.d = m.Unit() < 2500f * crunch / Noise.Rate ? m.White() * crunch : m.d * 0.3f;
-        float k = Noise.Pass(700f);
+        float heel = (1f - Noise.Decay(u, 0.01f)) * Noise.Decay(u, 0.05f), push = s[4] * (1f - Noise.Decay(toe, 0.012f)) * Noise.Decay(toe, s[5] + 0.03f), crunch = heel + push;
+        m.d = m.Unit() < s[2] * crunch / Noise.Rate ? m.White() * crunch : m.d * 0.3f;
+        float k = s[3];
         m.a += (m.d - m.a) * k;
         m.b += (m.a - m.b) * k;
         Noise.Low(ref s[0], m.b, Noise.Pass(120f));

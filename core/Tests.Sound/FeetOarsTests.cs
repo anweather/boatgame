@@ -29,7 +29,7 @@ public class FeetOarsTests
         return mixed;
     }
 
-    static float[] Loudness(float[] x, int frame)
+    internal static float[] Loudness(float[] x, int frame)
     {
         var db = new float[x.Length / frame];
         for (int f = 0; f < db.Length; f++)
@@ -157,7 +157,7 @@ public class FeetOarsTests
         Assert.Less(Correlation(Loudness(a, Noise.Rate / 50), Loudness(b, Noise.Rate / 50)), 0.9f);
     }
 
-    static float Correlation(float[] a, float[] b)
+    internal static float Correlation(float[] a, float[] b)
     {
         int n = Math.Min(a.Length, b.Length);
         double ma = 0, mb = 0;

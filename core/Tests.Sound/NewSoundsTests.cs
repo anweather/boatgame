@@ -32,7 +32,7 @@ public class NewSoundsTests
             var a = New[i].Looped();
             CollectionAssert.AreEqual(a, New[i].Looped(), New[i].name);
             foreach (float v in a) Assert.IsFalse(float.IsNaN(v) || Math.Abs(v) > Noise.Top, New[i].name);
-            float shared = i == 2 ? SeaRecipes.RainShare2 : 1f;
+            float shared = i == 2 ? SeaRecipes.OldRainRms / SeaRecipes.HeavyRms : 1f;
             Assert.AreEqual(Noise.Db(Noise.Rms(Old[i].Looped())), Noise.Db(Noise.Rms(a) * shared), 2f, New[i].name);
         }
     }

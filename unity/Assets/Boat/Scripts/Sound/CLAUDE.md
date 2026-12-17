@@ -46,6 +46,18 @@ each one-shot. The rounds in `../../../../../docs/research/sound/E1338.md`, the 
 `node tools/sound/sound.mjs compare docs/research/sound/E1338.json --out unity/Builds/sound/E1338`;
 `core/Tests.Sound/FeetOarsTests`, `core/Tests.Sky/ThunderSoundTests`.
 
+**Round three, `-sound-2` too (E1348):** the surf a second loop, its foam's hiss (`WorldRecipes.SurfRun`) turned by the
+breaking wave's own phase (`SurfHeard.RunLoud`, `RunPitch`: running up the sand after the crash, fading, a darker draw
+back before the next); the rain two loops, light (`SeaRecipes.RainLight2`, the `rain` voice) and heavy (`Rain2`,
+`SeaSound`'s `rainHeavy`), crossfaded at equal power by how hard it rains (`HeavyShare`, `RainLightLoud`,
+`RainHeavyLoud`; each clip quieter than the old rain so its drops' peaks have room, `LightRms`, `HeavyRms`); every knock
+of a door, peg or pole one of four takes (`AskedRecipes.KnockTakes`), each once in four plays, with its pitch and
+loudness, by the count of that name `AskedSounds` keeps (`TakeOf`, `PitchOf`, `LoudOf`); the sand's three takes further
+apart; the birds' cries (`WorldRecipes.CriesPlayed`: the tern a rasp, the booby a honk, the frigatebird a drumming); the
+wind a low band under 100 Hz. `WorldRecipes.StreamPlain`, a stream of plain fluttering noise, is rendered beside the
+babble for the ear to pick and not played. The measure of what the ear picks out of water (`events_per_s`,
+`tools/sound/picture.py`) and the rounds: `../../../../../docs/research/sound/E1348.md`; `core/Tests.Sound/VariedSoundsTests`.
+
 ## As a module (R25)
 
 - **Is:** `Boat.Sound` (R22): every sound, the voices, the sea's, the deeds', the world's, under water. Not the ears'

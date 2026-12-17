@@ -1,4 +1,4 @@
-// The sound tool's numbers on made sounds (T179): a steady 1 kHz tone is bright at 1 kHz, its energy in the 1k-3k band (a pure tone sits on the edge), not noisy, steady and alike in its halves; a made white noise is bright near the middle of the band, spread over the high bands and noisy; a click that fades is quick to start and fades; a tone pulsing twice a second has a rhythm of half a second. Skipped where the sound tool's Python is absent.
+// The sound tool's numbers on made sounds (T179): a steady 1 kHz tone is bright at 1 kHz, its energy in the 1k-3k band (a pure tone sits on the edge), not noisy, steady and alike in its halves; a made white noise is bright near the middle of the band, spread over the high bands and noisy; a click that fades is quick to start and fades; a tone pulsing twice a second has a rhythm of half a second; quiet ringing blips over the noise are counted as events, the noise alone hardly at all. Skipped where the sound tool's Python is absent.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
@@ -64,6 +64,16 @@ test('the sound tool measures made sounds', { skip: none && 'no Python for the s
     const pulse = numbers(wav(path.join(dir, 'pulse.wav'), made(8, (t) => 0.5 * Math.sin(2 * Math.PI * 300 * t) * (0.5 + 0.5 * Math.sin(2 * Math.PI * 2 * t)))));
     assert.ok(Math.abs(pulse.rhythm_s - 0.5) < 0.06, `pulse rhythm ${pulse.rhythm_s}`);
     assert.ok(pulse.swing_db > 10, `pulse swing ${pulse.swing_db}`);
+
+    const blips = [];
+    for (let k = 0; k < 4 * 20; k++) blips.push([k / 20 + 0.013 * ((k * 7) % 5), 400 + ((k * 389) % 2400)]);
+    const blipped = numbers(wav(path.join(dir, 'blipped.wav'), made(4, (t) => {
+      let v = 0.1 * white();
+      for (const [at, hz] of blips) if (t >= at && t < at + 0.05) v += 0.06 * Math.sin(2 * Math.PI * hz * (t - at)) * Math.exp(-(t - at) / 0.008);
+      return v;
+    })));
+    assert.ok(noise.events_per_s < 4, `noise events ${noise.events_per_s}`);
+    assert.ok(blipped.events_per_s > 3 * Math.max(noise.events_per_s, 1), `blips heard as events ${blipped.events_per_s}, noise ${noise.events_per_s}`);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

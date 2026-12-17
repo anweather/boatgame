@@ -12,7 +12,7 @@ public class WorldSound : MonoBehaviour
     public const float FallsLevel = WorldRecipes.FallsLevel, FallsNear = WorldRecipes.FallsNear, FallsFar = WorldRecipes.FallsFar, FallsSteep = WorldRecipes.FallsSteep, StreamLevel = WorldRecipes.StreamLevel, StreamNear = WorldRecipes.StreamNear, StreamFar = WorldRecipes.StreamFar;
 
     readonly List<Voice> fires = new();
-    Voice surf, falls, stream;
+    Voice surf, surfRun, falls, stream;
     TallLand fallsOf;
     readonly List<IslandPlan> nearFalls = new();
     float nextFalls;
@@ -31,24 +31,25 @@ public class WorldSound : MonoBehaviour
     void OnEnable()
     {
         surf = Voices.Loop("Surf", Noise.Loop(WorldRecipes.SurfPlayed), transform, true, 10f, 450f);
+        surfRun = NewSounds.On ? Voices.Loop("Surf", Noise.Loop(WorldRecipes.SurfRun), transform, true, 10f, 450f) : null;
         falls = Voices.Loop("Falls", Noise.Loop(WorldRecipes.FallsPlayed), transform, true, FallsNear, FallsFar);
         falls.fall = d => Voices.Fall(FallsNear, FallsFar, d, FallsSteep);
         falls.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Voices.Curve(FallsNear, FallsFar, FallsSteep));
         stream = Voices.Loop("Stream", Noise.Loop(WorldRecipes.StreamPlayed), transform, true, StreamNear, StreamFar);
-        cries = new[] { Noise.Once(WorldRecipes.Tern), Noise.Once(WorldRecipes.Booby), Noise.Once(WorldRecipes.Frigatebird) };
+        cries = System.Array.ConvertAll(WorldRecipes.CriesPlayed, r => Noise.Once(r));
     }
 
     void OnDisable()
     {
         foreach (var f in fires) Voices.Forget(f);
         fires.Clear();
-        foreach (var v in new[] { falls, stream })
+        foreach (var v in new[] { falls, stream, surfRun })
         {
             if (v == null) continue;
             if (v.source != null && v.source.clip != null) Destroy(v.source.clip);
             Voices.Forget(v);
         }
-        falls = stream = null;
+        falls = stream = surfRun = null;
         if (surf != null)
         {
             if (surf.source != null && surf.source.clip != null) Destroy(surf.source.clip);
@@ -105,6 +106,7 @@ public class WorldSound : MonoBehaviour
         if (sea == null || isles == null)
         {
             surf.source.volume = 0f;
+            if (surfRun != null) surfRun.source.volume = 0f;
             return;
         }
         var xz = new Vector2(ear.x, ear.z);
@@ -133,6 +135,7 @@ public class WorldSound : MonoBehaviour
         if (!breaking || !breakBed.present)
         {
             surf.source.volume = Mathf.Lerp(surf.source.volume, 0f, k);
+            if (surfRun != null) surfRun.source.volume = Mathf.Lerp(surfRun.source.volume, 0f, k);
             return;
         }
         if (far != heardFar) Reaches(far);
@@ -140,11 +143,16 @@ public class WorldSound : MonoBehaviour
         var cell = breakBed.At(at);
         float h0 = Surf.Height0Here(breakBed, at, open, s.toward);
         float wobble = Surf.Wobble(at);
-        float crash = Mathf.Lerp(SurfHeard.Crash(Surf.Behind(cell.y, s.periodA, s.phaseA, wobble)), SurfHeard.Crash(Surf.Behind(cell.y, s.periodB, s.phaseB, wobble)), s.blend);
+        float behindA = Surf.Behind(cell.y, s.periodA, s.phaseA, wobble), behindB = Surf.Behind(cell.y, s.periodB, s.phaseB, wobble);
+        float crash = Mathf.Lerp(SurfHeard.Crash(behindA), SurfHeard.Crash(behindB), s.blend);
         surf.source.transform.position = new Vector3(breakAt.x, sea.level + 0.5f, breakAt.y);
         float want = SurfLevel * SurfHeard.Loud(crash) * sheltered;
         surf.source.volume = Mathf.Lerp(surf.source.volume, want, k);
         surf.source.pitch = SurfHeard.Pitch(h0);
+        if (surfRun == null) return;
+        surfRun.source.transform.position = surf.source.transform.position;
+        surfRun.source.volume = Mathf.Lerp(surfRun.source.volume, SurfLevel * Mathf.Lerp(SurfHeard.RunLoud(behindA), SurfHeard.RunLoud(behindB), s.blend) * sheltered, k);
+        surfRun.source.pitch = SurfHeard.Pitch(h0) * Mathf.Lerp(SurfHeard.RunPitch(behindA), SurfHeard.RunPitch(behindB), s.blend);
     }
 
     void Falls(Vector3 ear)
@@ -187,12 +195,16 @@ public class WorldSound : MonoBehaviour
     void Reaches(float far)
     {
         heardFar = far;
-        surf.near = SurfHeard.Near;
-        surf.far = far;
-        surf.fall = d => Voices.Fall(SurfHeard.Near, far, d, SurfHeard.Steep);
-        surf.source.minDistance = SurfHeard.Near;
-        surf.source.maxDistance = far;
-        surf.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Voices.Curve(SurfHeard.Near, far, SurfHeard.Steep));
+        foreach (var v in new[] { surf, surfRun })
+        {
+            if (v == null) continue;
+            v.near = SurfHeard.Near;
+            v.far = far;
+            v.fall = d => Voices.Fall(SurfHeard.Near, far, d, SurfHeard.Steep);
+            v.source.minDistance = SurfHeard.Near;
+            v.source.maxDistance = far;
+            v.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Voices.Curve(SurfHeard.Near, far, SurfHeard.Steep));
+        }
     }
 
     static bool Breaks(SurfBed bed, Vector2 p, float level, float open)

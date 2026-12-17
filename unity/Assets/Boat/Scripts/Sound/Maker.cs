@@ -147,6 +147,25 @@ public static partial class Noise
         s[k + 4] = gain * Mathf.Sin(w);
     }
 
+    public static void Retune(float[] s, int mode, float hz, float seconds, float gain)
+    {
+        int k = mode * Mode;
+        float w = 2f * Mathf.PI * Mathf.Min(hz, Rate * 0.45f) / Rate, r = Mathf.Exp(-1f / (seconds * Rate));
+        s[k + 2] = 2f * r * Mathf.Cos(w);
+        s[k + 3] = r * r;
+        s[k + 4] = gain * Mathf.Sin(w);
+    }
+
+    public static float Voiced(ref Maker m, float[] s, int at, float hz, float jitter, float shimmer)
+    {
+        s[at] += s[at + 1] / Rate;
+        if (s[at + 1] <= 0f) s[at + 1] = hz;
+        if (s[at] < 1f) return 0f;
+        s[at] -= 1f;
+        s[at + 1] = hz * (1f + jitter * m.White());
+        return 1f + shimmer * m.White();
+    }
+
     public static void Tune(ref Maker m, int from, float[] hz, float[] seconds, float[] gain, float spread)
     {
         for (int i = 0; i < hz.Length; i++) Tune(m.bank, from + i, hz[i] * (1f + spread * m.White()), seconds[i] * (0.85f + 0.3f * m.Unit()), gain[i] * Mathf.Sqrt(seconds[0] / seconds[i]));

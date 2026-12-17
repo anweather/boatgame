@@ -1,4 +1,4 @@
-# A sound's picture and numbers (T179): a WAV as pitch against time (log pitch up, loudness as shade, one scale for every sound) and as numbers (how loud, how bright, where its energy sits by band, how fast it starts and fades, how its loudness comes and goes, how much it repeats itself, how much its two halves differ); and a sheet of ours above the real thing below, on the same scales.
+# A sound's picture and numbers (T179): a WAV as pitch against time (log pitch up, loudness as shade, one scale for every sound) and as numbers (how loud, how bright, where its energy sits by band, how fast it starts and fades, how its loudness comes and goes, how much it repeats itself, how much its two halves differ, how many separate sounds a second the ear would pick out of its middle, E1348); and a sheet of ours above the real thing below, on the same scales.
 import json
 import sys
 
@@ -77,7 +77,39 @@ def numbers(x):
     out['repeats_after_s'], out['repeats_alike'] = repeats(x)
     out['halves_differ_db'] = halves(x)
     out['mid_peaks_pct'], out['mid_flatness'] = tonal(x)
+    out['events_per_s'], out['events_kurtosis'] = events(x)
     return out
+
+
+def erb_bands(low=300.0, high=3000.0):
+    number = lambda f: 21.4 * np.log10(1.0 + 0.00437 * f)
+    hz = lambda e: (10 ** (e / 21.4) - 1.0) / 0.00437
+    return [(hz(e), 24.7 * (4.37 * hz(e) / 1000.0 + 1.0)) for e in np.arange(number(low), number(high), 1.0)]
+
+
+def events(x, over=2.5, slow_s=0.3, apart_s=0.025, step_s=0.002):
+    step = int(step_s * RATE)
+    skip = int(slow_s / step_s)
+    if len(x) < RATE:
+        return None, None
+    smooth = signal.butter(2, 60.0, fs=RATE, output='sos')
+    follow = signal.butter(1, 1.0 / slow_s, fs=1.0 / step_s, output='sos')
+    count, kurt = 0, []
+    for hz, width in erb_bands():
+        y = signal.sosfilt(signal.butter(2, [hz - width / 2, hz + width / 2], 'bandpass', fs=RATE, output='sos'), x)
+        env = np.sqrt(np.maximum(signal.sosfilt(smooth, y * y), 0.0))[::step][skip:]
+        if len(env) < 3 * skip:
+            return None, None
+        r = env / (signal.sosfiltfilt(follow, env) + 1e-12)
+        rising = np.flatnonzero((r[1:] > over) & (r[:-1] <= over))
+        last = -10 ** 9
+        for i in rising:
+            if (i - last) * step_s > apart_s:
+                count += 1
+                last = i
+        d = r - np.mean(r)
+        kurt.append(float(np.mean(d ** 4) / max(np.mean(d ** 2) ** 2, 1e-30)))
+    return round(count / (len(env) * step_s), 1), round(float(np.median(kurt)), 2)
 
 
 def tonal(x, low=300.0, high=3000.0, n=1024, over_db=10.0, around=12):
@@ -86,10 +118,11 @@ def tonal(x, low=300.0, high=3000.0, n=1024, over_db=10.0, around=12):
     f, t, s = signal.spectrogram(x, RATE, nperseg=n, noverlap=n // 2, window='hann', mode='psd')
     keep = (f >= low) & (f < high)
     peaks, flat, weight = 0.0, 0.0, 0.0
-    for frame in s.T:
+    from scipy.ndimage import median_filter
+    floors = median_filter(s, size=(2 * around + 1, 1), mode='nearest')
+    for frame, floor in zip(s.T, floors.T):
         if np.sum(frame) <= 0:
             continue
-        floor = np.array([np.median(frame[max(0, i - around): i + around + 1]) for i in range(len(frame))])
         band = frame[keep]
         standing = band > floor[keep] * 10 ** (over_db / 10)
         energy = float(np.sum(band))
@@ -188,7 +221,7 @@ def draw(ax, x, title, seconds, colorbar=False):
     return shade
 
 
-def sheet(out, ours, reals, title, lines, seconds=12.0, before=None, round1=None):
+def sheet(out, ours, reals, title, lines, seconds=12.0, before=None, round1=None, known=None):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -207,11 +240,12 @@ def sheet(out, ours, reals, title, lines, seconds=12.0, before=None, round1=None
     fig.colorbar(shade, ax=fig.axes, fraction=0.015, pad=0.01, label='dB')
     table = fig.add_subplot(grid[n])
     table.axis('off')
-    keys = ['loud_db', 'bright_hz', 'noisiness', 'attack_ms', 'fade_ms', 'swing_db', 'rhythm_s', 'repeats_after_s', 'repeats_alike', 'mid_peaks_pct']
-    head = ['', 'loud dB', 'bright Hz', 'noisy 0-1', 'attack ms', 'fade ms', 'swing dB', 'rhythm s', 'repeats s', 'alike', 'peaks %'] + BAND_NAMES
+    keys = ['loud_db', 'bright_hz', 'noisiness', 'attack_ms', 'fade_ms', 'swing_db', 'rhythm_s', 'repeats_after_s', 'repeats_alike', 'mid_peaks_pct', 'events_per_s']
+    head = ['', 'loud dB', 'bright Hz', 'noisy 0-1', 'attack ms', 'fade ms', 'swing dB', 'rhythm s', 'repeats s', 'alike', 'peaks %', 'events/s'] + BAND_NAMES
     rows = []
     for k, (name, x) in enumerate(clips):
-        nm = numbers(read(name.split(': ', 1)[1]))
+        path = name.split(': ', 1)[1]
+        nm = (known or {}).get(path) or numbers(read(path))
         label = named[k][0]
         rows.append([label if label != 'real' else 'real %d' % (k - len(named) + len(reals) + 1)] + [str(nm.get(key)) for key in keys] + [str(nm['bands_pct'][b]) for b in BAND_NAMES])
     t = table.table(cellText=rows, colLabels=head, loc='upper center', cellLoc='center')
@@ -236,7 +270,7 @@ def main(argv):
         return 0
     if argv[0] == 'sheet':
         spec = json.load(open(argv[1], encoding='utf-8'))
-        sheet(spec['out'], spec['ours'], spec.get('reals', []), spec.get('title', ''), spec.get('lines', []), spec.get('seconds', 12.0), spec.get('before'), spec.get('round1'))
+        sheet(spec['out'], spec['ours'], spec.get('reals', []), spec.get('title', ''), spec.get('lines', []), spec.get('seconds', 12.0), spec.get('before'), spec.get('round1'), spec.get('known'))
         return 0
     print('unknown: ' + argv[0])
     return 1

@@ -19,10 +19,13 @@ export function python() {
   return null;
 }
 
-export function run(args) {
+export const waitAtMost = 600000;
+
+export function run(args, timeout = waitAtMost) {
   const py = python();
   if (!py) throw new Error('no Python for the sound tool: set SOUND_PYTHON or make a venv named sound-venv beside the clone');
-  const r = spawnSync(py, ['-I', path.join(here, 'picture.py'), ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  const r = spawnSync(py, ['-I', path.join(here, 'picture.py'), ...args], { encoding: 'utf8', maxBuffer: 1 << 26, timeout });
+  if (r.error?.code === 'ETIMEDOUT') throw new Error(`the sound tool took over ${timeout / 1000} s on ${args.join(' ')}`);
   if (r.status !== 0) throw new Error((r.stderr || r.stdout || '').trim());
   return r.stdout;
 }
@@ -53,12 +56,13 @@ function compare(list, refs, out) {
   for (const s of spec.sounds) {
     const mine = path.join(ours, s.ours + '.wav');
     const reals = existsSync(refs) ? refsOf(refs, s.real ?? []) : [];
-    const old = before ? path.join(before, s.ours + '.wav') : null;
+    const old = before && existsSync(path.join(before, (s.before ?? s.ours) + '.wav')) ? path.join(before, (s.before ?? s.ours) + '.wav') : null;
     const first = round1 && existsSync(path.join(round1, s.ours + '.wav')) ? path.join(round1, s.ours + '.wav') : null;
     all[s.ours] = { ...(old ? { before: numbers(old) } : {}), ...(first ? { round1: numbers(first) } : {}), ours: numbers(mine), real: Object.fromEntries(reals.map((r) => [path.basename(r), numbers(r)])) };
     const sheet = path.join(out, s.ours + '.png');
     const job = path.join(out, s.ours + '.json');
-    writeFileSync(job, JSON.stringify({ out: sheet, ours: mine, reals, title: s.title ?? s.ours, lines: s.lines ?? [], seconds: s.seconds ?? spec.seconds ?? 12, ...(old ? { before: old } : {}), ...(first ? { round1: first } : {}) }));
+    const known = Object.fromEntries([[mine, all[s.ours].ours], ...(old ? [[old, all[s.ours].before]] : []), ...(first ? [[first, all[s.ours].round1]] : []), ...reals.map((r) => [r, all[s.ours].real[path.basename(r)]])]);
+    writeFileSync(job, JSON.stringify({ out: sheet, ours: mine, reals, title: s.title ?? s.ours, lines: s.lines ?? [], seconds: s.seconds ?? spec.seconds ?? 12, known, ...(old ? { before: old } : {}), ...(first ? { round1: first } : {}) }));
     run(['sheet', job]);
     rows.push({ s, mine, old, first, reals, sheet });
     console.log(`${s.ours}: ${reals.length} real`);
