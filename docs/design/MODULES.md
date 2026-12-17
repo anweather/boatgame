@@ -29,20 +29,30 @@
 - The tools name which layers and modules a change touches, and only those checks run before merging (about 15 minutes on the PC; the Mac is taking 25 to 45).
 - The slow checks run after the merge in a separate clone, and a failure is bisected to the task at fault.
 
-## Where it stands (2026-12-03)
+## Where it stands (2026-12-17)
+
+From the architecture review of 2026-12-16 (`docs/work/reviews/architecture-2026-12.md`, measured on `develop` at
+`eb28220f`; its "What to do, worst first" is the list of what comes next).
 
 | Piece | State |
 |---|---|
-| Map, lint and ratchet | In |
+| Map, lint and ratchet | In: 67 assemblies, every `.asmdef` held to its row of `tools/work/modules.txt` (66 cut, 0 not as their rows say); 15 reaches across the map left, all shader globals, the same since 10 December (R34 gives them owners); 483 references between our assemblies, all downward, 117 of them listed but unused (41 in the game's own: the menu 8, the network 6, the sound 5, the meteor and the player 4 each) |
 | Scene from parts, island in steps, player in parts | Merged |
 | Sounds, settings, clock, crew, network port | Merged |
-| The air's sums in a module of their own | In (R15): `air` (the air, the far haze's ring, the atmosphere's tables, the clouds' shadows, `Air.hlsl`, `CloudShadow.hlsl`), using only the world and the islands' plan; the far view no longer reaches into the sky (12 reaches to 0) and the two are no longer a loop; its tests in `core/Tests.Air` |
-| Sky stops pushing weather into everyone | In (R04): the sea, the birds and the thunder read the sky's weather here and now; 9 of the sky's 19 reaches out are left, all into the sea |
-| Two-player tests register themselves | In part (R23): each two-player run registers itself by its flag (`NetSession.RunWhenAsked`); the report's pieces and the debug rows still wait on R03 (blocked: the two players stopped agreeing) |
-| A scene per module | In part: the module scenes in `Scenes/Modules/` (the sea and sky alone, an island, the city, its workbench and test ground, the kit's and the boats' workbenches; `ModuleScenes`); their own views and frame-rate lines wait (R06) |
-| An assembly per module | Done: all 8 rounds in (R17 to R24): thirty-three assemblies of the game's own, the game's analyzers on each; the air, the far view, the sky and the sea each free of the game, for other games to take; the look, the boats' plain plans, the land and life cut (R20); the boats and the city's game side (R21); the player, the sound and the menu (R22), the network reached only through faces; the strike, the meteor, the network sealed, the measurers and the two-player runs (R23); the Editor's own code and its tests (R24): nothing of ours left in `Assembly-CSharp` or `Assembly-CSharp-Editor` |
-| Each module's Unity tests in its folder | In (R26): a cut module's Unity tests in its `Tests/` as an Editor-only test assembly of its own (`Boat.<Module>.Tests`), the shared helpers in `Boat.TestKit` (`Editor/TestKit/`); the lint's `modulefolders` rule holds it; what stays in `Editor/Tests/` names the rest of the game or the Editor (`tools/CLAUDE.md`, "Each module's Unity tests in its folder") |
+| The air's sums in a module of their own | In (R15): `air` (the air, the far haze's ring, the atmosphere's tables, the clouds' shadows, `Air.hlsl`, `CloudShadow.hlsl`); its two references (the world, the islands' plan) are unused, so it stands on nothing and could go to another game today; its tests in `core/Tests.Air` |
+| Sky stops pushing weather into everyone | In (R04): the sea, the birds and the thunder read the sky's weather here and now |
+| An assembly per module | Done (R17 to R24, and the kits since: `Boat.Paths` C172, `Boat.Kit` and `Boat.KitDrawn` C164): nothing of ours in `Assembly-CSharp` or `Assembly-CSharp-Editor`; the compiler holds the map, 13 layers from `Boat.World`, `Boat.Materials` and `Boat.Strike` up to the network. Four sealed (the city's look, scene and faces, and the network: 107 types, named 0 times from outside) |
+| Free for another game | Not yet: the air and the paths could go today; the sky still names this game's home (`HomeLane`, `GrownHome`), the fire at the eye and the warmth; the sea needs the sky (16 of its types) and its shader reads 7 of the land's globals; the far view names the islands' plan's trees and carries the ice wall; the materials and the kit after a small move each; the save is this game's by nature (review, "Could another game take a module?") |
+| `Boat.World`, the floor | Grown into a catch-all: 46 files, 3,118 lines (41% in a week), with game features that had no home: the fire's looks and light, the warmth and ice, the player-harm and host's rules, the harpoon's throw, the freak waves, the ground shade. To be emptied of them and fenced (the review's first fix) |
+| Handed faces | The sea and the sky are handed (`Sea.Instance`, `Sky.Instance` 0 times outside their roots). The land is not: `Islands`, `Castaway`, `LooseThings`, `Village` and the boats' `OwnRafts` are found by `.Instance` 217 times from other modules |
+| The faces' size | Grown since 10 December: `FarFaces` 5 to 10 members (the ice wall and drifting ice need the sea); `LandFaces`' boat face 8 drawing asks (C176, B237: the boats draw the land's carried things); `Shared` 50 to 55; `SeaFaces`, `MaterialFaces`, `Peers` unchanged |
 | The faces' lifecycle | In (R31): the sea's, the sky's, the far view's and the land's faces reset as each play session begins and filled once the game's assemblies load, before any scene; read unfilled, a face whose emptiness would be a wrong world throws naming its filler, one whose emptiness is real answers empty (each module's `CLAUDE.md`, "Faces' rules"); `Play/Tests/FacesLifecycleTests` |
+| Two-player tests register themselves | In part (R23): each two-player run registers itself by its flag (`NetSession.RunWhenAsked`); the report's pieces and the debug rows still wait on R03, whose blocker (the two players stopped agreeing) the handoff says is fixed |
+| A scene per module | In part: 7 module scenes in `Scenes/Modules/` (the sea and sky alone, an island, the city, its workbench and test ground, the kit's and the boats' workbenches; `ModuleScenes`); no views or frame-rate line by scene yet (R06) |
+| Each module's Unity tests in its folder | In (R26): a cut module's Unity tests in its `Tests/` as an Editor-only test assembly of its own (`Boat.<Module>.Tests`), the shared helpers in `Boat.TestKit` (`Editor/TestKit/`); the lint's `modulefolders` rule holds it; what stays in `Editor/Tests/` names the rest of the game or the Editor (`tools/CLAUDE.md`, "Each module's Unity tests in its folder") |
+| Rules in the plain-C# core | 63% of the game's C# builds with no Unity (47% without the island maker); thin in the land (12%), the meteor (18%), the player (19%) and the sea (33%) |
+| Shared state | 474 static fields that can change (391 on 10 December); 33 files read the command line for a switch themselves |
+| Experiments left in the game | Off or settled, but their code is still there: still foam (#1131), the glitter along the wind (#1173), the stream parting (#1152), the fire's unused kinds A, C, D and E (X40), the tone curve's none, neutral and aces (#1113) (review, "The experiments") |
 
 The decision behind this is ADR 0022 (`docs/design/adr/0022-*.md`); the measurements are in `docs/design/studies/modules-2026-11-22.md`.
 

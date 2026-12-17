@@ -855,6 +855,14 @@ and the sailing word follows once in brackets.
 : The birds of one kind that spend the night on one island. They leave after
   dawn, fish by day and are home by dusk (D14).
 
+**Command-line switch**
+: A word given to the game when it starts (`-fish-flick`, `-bench <file>`, `-no-cities`) that turns something on or off
+  or hands it a value: for a tool, a measurer, a run of two players or an experiment, never for a player (R43,
+  `World/CommandLine.cs`). Each is named once in that file's table with the module that owns it, what holds when it is not
+  given, and the issue of the experiment it came from, so one whose experiment has concluded shows; the game reads the
+  command line nowhere else (the lint's `switch` rule). Not the world's own **switches**, the gong, the storm shrine and the
+  calm stone.
+
 **Cost trailers** (a commit's cost)
 : The lines under a commit's message that say what the agent work behind it cost (T103, `tools/telemetry/commit-cost.mjs`):
   `Host-Time`, `Host-Tokens`, `Host-Checks`, `Host-Merging` and the rest, or `Host-Cost: not had (why)`. Cost is counted

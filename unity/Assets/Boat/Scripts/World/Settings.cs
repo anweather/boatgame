@@ -24,7 +24,7 @@ public static class Settings
     {
         get
         {
-            var args = System.Environment.GetCommandLineArgs();
+            var args = CommandLine.Given;
             return System.Array.IndexOf(args, "-screen-width") >= 0 || System.Array.IndexOf(args, "-screen-fullscreen") >= 0;
         }
     }
@@ -56,7 +56,7 @@ public static class Settings
         Fov = Mathf.Clamp(GameFolder.GetFloat(Key + "fov", FovDefault), 60f, 100f);
         ThirdPerson = GameFolder.GetInt(Key + "third", 0) != 0;
         PlayersHurtPlayers = GameFolder.GetInt(Key + "hurt", 0) != 0;
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int k = System.Array.IndexOf(args, "-settings-window");
         if (k >= 0 && k + 2 < args.Length && int.TryParse(args[k + 1], out int sw) && int.TryParse(args[k + 2], out int sh))
         {

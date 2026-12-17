@@ -62,7 +62,7 @@ public class PauseMenu : MonoBehaviour
 
     IEnumerator Start()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         var start = StartNotice.Of(Store, SaveName, Format, Application.version, args);
         notice = start.Text;
         updateLine = start.Update;
@@ -222,7 +222,7 @@ public class PauseMenu : MonoBehaviour
             return;
         }
         var args = new List<string>();
-        var given = System.Environment.GetCommandLineArgs();
+        var given = CommandLine.Given;
         for (int i = 1; i < given.Length; i++)
             if (given[i] != NewGame && given[i] != StartedNew) args.Add(given[i].Contains(" ") ? "\"" + given[i] + "\"" : given[i]);
         args.Add(StartedNew);

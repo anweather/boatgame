@@ -6,7 +6,7 @@ public struct FishFlick
     public const string Flag = "-fish-flick";
     public const float Settle = 0.2f, Floor = 2.5f, Hard = 16f, Gliding = 0.25f, Most = 1.7f, Bout = 0.35f, RacesFrom = 1f, RacesBy = 1.5f;
 
-    public static bool On = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), Flag) >= 0;
+    public static bool On = CommandLine.Has(Flag);
 
     public float push, turn, strength;
 

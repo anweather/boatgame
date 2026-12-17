@@ -4,7 +4,7 @@ using UnityEngine;
 public static class TreeLevels
 {
     public const string OffFlag = "-no-tree-standins";
-    public static bool Off = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), OffFlag) >= 0;
+    public static bool Off = CommandLine.Has(OffFlag);
 
     public const float ForestWholeTo = 240f, PalmWholeTo = 180f, PalmPlainTo = 600f, ShrubWholeTo = 24f, LowGrowthTo = 110f, PlantsLowTo = 90f, PlantsHighTo = 220f;
     public const float FadeSeconds = 0.5f, Square = 64f;

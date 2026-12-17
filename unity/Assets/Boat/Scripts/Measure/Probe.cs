@@ -532,7 +532,7 @@ public class Probe : MonoBehaviour
 
     static Bollard WantedPost()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         for (int i = 0; i + 1 < args.Length; i++)
             if (args[i] == "-tour-post" && int.TryParse(args[i + 1], out int n)) return Bollard.At(n);
         return null;
@@ -776,7 +776,7 @@ public class Probe : MonoBehaviour
         if (shots == null)
         {
             shots = "";
-            var args = System.Environment.GetCommandLineArgs();
+            var args = CommandLine.Given;
             for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "-tour-shots") shots = args[i + 1];
         }
         if (shots.Length == 0 || label == null || !label.StartsWith("8 ")) return;

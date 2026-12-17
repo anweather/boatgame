@@ -6,7 +6,7 @@ public sealed class SkyTable
     public const string MarchFlag = "-sky-march";
     public const int Wide = 192, High = 108;
 
-    public static bool On = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), MarchFlag) < 0;
+    public static bool On = !CommandLine.Has(MarchFlag);
 
     static readonly int TableId = Shader.PropertyToID("_SkyTable"), OnId = Shader.PropertyToID("_SkyTableOn"), EyeId = Shader.PropertyToID("_SkyTableEye"), SizeId = Shader.PropertyToID("_SkyTableSize");
 

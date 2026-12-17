@@ -20,7 +20,7 @@ public class NetLeaveTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-leave") < 0) return;
+        if (!CommandLine.Has("-net-test-leave")) return;
         var go = new GameObject("Net leave test");
         DontDestroyOnLoad(go);
         go.AddComponent<NetLeaveTest>();

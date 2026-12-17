@@ -9,7 +9,7 @@ public class QuitByMenuTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, "-quit-by-menu");
         if (i < 0) return;
         var go = new GameObject("Quit by the menu");

@@ -61,3 +61,26 @@ mesh is the raised island's "Path stones" (1.76 million vertices, 74 MB each cop
    (230 MB). Check the golden views and the scripted run's fingerprint the same.
 3. **The path stones' mesh:** 1.76 million vertices for one island's paths; worth its own look.
 4. **The managed heap at the city** (1.7 GB reserved, 1.0 GB used): what the city lays on the heap.
+
+## After the shader cache was cleared (2026-12-16, evening)
+
+The user had the game's files in the driver's shader cache cleared earlier that day. Then one ordinary session on a
+fresh build of `develop` (0e1f8579e, version 0.0.13, its first run after the clearing was earlier in the day): the bench's
+fair sea, the storm and the storm near, four minutes each, a 30 km sail to the gorge and the great city's quay
+(`measure/bench.mjs 2560 1440 unity/Builds/e1277-regrow/session.csv -bench-views fair-sea,the-storm,storm-near
+-bench-seconds 240 -made-islands -bench-sail "gorge@29635,260" -bench-sail-past -bench-city 0.3 -bench-memory`), 22
+minutes from start to quit, the game's memory read every 20 s from outside (`Get-Process`):
+
+| | at home (2.5 min) | the storms (6 to 15 min) | after the sail (18 min) | the city's quay (21 to 22 min) |
+|---|---|---|---|---|
+| working set | 1,430 MB | 1,700 to 2,430 | 2,530 | 3,170 (the most) |
+| private | 2,130 MB | 2,410 to 3,290 | 3,480 | 4,310 (the most) |
+
+- **The working set now stays under the private bytes** (3.2 GB against 4.3 at the most). Before the clearing it was
+  12.2 GB against 2.4 at home: the 10 GB the driver mapped from its cache are gone.
+- **The cache's file `fc52a93cf3de4b4a.nvph`** (its size read only): 16 MB before the session (written 19:58 that day),
+  256 MB after it (21:33). The game's files in the cache: 10.36 GB before, 10.61 GB after (120 files; the 4 GB
+  `fc52a93c7495b3df` was touched at the session's start but did not grow). So one session grew the game's newest file by
+  about 240 MB, a tenth of what the old 16 GB file had grown to over many builds.
+- The frame rates at the three views were within their kept lines (283, 343 and 336 fps); not a speed measure, since
+  the shaders were still filling the new cache.

@@ -102,8 +102,7 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   until the chemistry is made. A sleeping chunk keeps what it last showed, so a frozen fire still glows. Every 0.1 s up
   to 70 cells on the fire's burning edge within 300 m of the eye get a flame tongue (`ValleyCellLook.PickEdge`, X43),
   the edge within `WallNear` (30 m) a wall of them (X43, X44), smoke rising off the line (`LineSmokes`, 3 a turn) and
-  in columns; with `-fire a` (`FireOption`) every burning cell gets `WallFlames` (4) and `SmokesAtOnce` (5) smoking cells
-  smoke. Up to `FrontLightsHeld` (3) spots on the front light the ground and grass (`FireLights`' slots, X32) and
+  in columns; with no flame on the edge in view, `SmokesAtOnce` (5) smoking cells smoke. Up to `FrontLightsHeld` (3) spots on the front light the ground and grass (`FireLights`' slots, X32) and
   `FireLooks.Far` the sea, and one point light stands 3 m over the fire's middle (brighter and wider the more burns). The flame's and smoke's shaders come from
   `FireLooks` (`Scripts/World/`, filled by the village). **Heights:** the cells carry none (I26a gives every cell
   height 0), so the core's fire and water know no slope (water poured on a hillside does not run down it) and the

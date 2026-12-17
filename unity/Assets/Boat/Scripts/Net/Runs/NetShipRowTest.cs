@@ -21,7 +21,7 @@ public class NetShipRowTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void AddWhenAsked()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-ship-row") >= 0) new GameObject("Net ship row test").AddComponent<NetShipRowTest>();
+        if (CommandLine.Has("-net-test-ship-row")) new GameObject("Net ship row test").AddComponent<NetShipRowTest>();
     }
 
     void Update()
@@ -125,7 +125,7 @@ public class NetShipRowTest : MonoBehaviour
 
     static string FilmPath(string name)
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, "-net-film");
         return i >= 0 && i + 1 < args.Length ? System.IO.Path.Combine(args[i + 1], name) : null;
     }
