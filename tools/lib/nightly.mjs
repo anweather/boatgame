@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { exceptions } from '../check/guards/errors.mjs';
 import { compare as compareGuards } from './guard.mjs';
-import { developBranch } from './branches.mjs';
+import { developBranch, retiredBranches } from './branches.mjs';
 
 export function nightOf(d, taken = () => false) {
   const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -46,6 +46,22 @@ export function editorsOf(unityFolder, processes) {
     const m = /-projectpath\s+(?:"([^"]+)"|(\S+))/i.exec(p.commandLine ?? '');
     return m && path.resolve(m[1] ?? m[2]).toLowerCase().replace(/[\/]+$/, '') === want;
   }).map((p) => p.pid);
+}
+
+export const unmovedDays = 3;
+
+export const desktopLockFile = 'C:\\Users\\Andrew\\Development\\desktop-lock.txt';
+
+export function desktopHolder(text) {
+  const line = String(text ?? '').split(/\r?\n/).map((l) => l.trim()).find(Boolean);
+  return line ?? null;
+}
+
+export function lineFault({ branch, tipTime, now = new Date(), days = unmovedDays }) {
+  if (retiredBranches.includes(branch)) return `the nightly's line ${branch} is retired (the work line is ${developBranch}): reinstall it with node tools/make/nightly-install.mjs install`;
+  const idle = (now.getTime() - new Date(tipTime).getTime()) / 86400000;
+  if (idle >= days) return `the nightly's line ${branch} has not moved for ${Math.floor(idle)} days (its tip from ${new Date(tipTime).toISOString().slice(0, 10)}): is it still the work line (${developBranch})?`;
+  return null;
 }
 
 export function waitedForLock(text) {
