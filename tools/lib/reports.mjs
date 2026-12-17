@@ -101,7 +101,7 @@ export function lastBlade(text) {
   return last;
 }
 
-export const JumpSpeed = 25, JumpSettles = 2;
+export const JumpSpeed = 25, JumpSettles = 2, StallSeconds = 1.5, StallSettles = 1;
 
 function boatLeaps(rows) {
   const out = [];
@@ -119,13 +119,47 @@ function jumped(a, b) {
   return Math.hypot(b.raft[0] - a.raft[0], b.raft[2] - a.raft[2]) / (b.clock - a.clock) > JumpSpeed;
 }
 
+export const WorldLeap = 1;
+
+const leapsBetween = (a, b) => Math.abs((b.world - b.clock) - (a.world - a.clock)) > WorldLeap;
+
+function worldLeapsAt(rows, clock) {
+  for (let i = 0; i + 1 < rows.length; i++)
+    if (rows[i].clock <= clock && clock <= rows[i + 1].clock) return leapsBetween(rows[i], rows[i + 1]);
+  return false;
+}
+
 function jumpsAt(rows, clock) {
   for (let i = 0; i + 1 < rows.length; i++)
     if (rows[i].clock <= clock && clock <= rows[i + 1].clock) return jumped(rows[i], rows[i + 1]);
   return false;
 }
 
-export const Agree = { metres: 2, degrees: 10, rudder: 10, hours: 0.05, lag: 0.25, steady: 1.5 };
+export const Agree = { metres: 2, degrees: 10, rudder: 10, hours: 0.05, lag: 0.25, steady: 1.5, overturning: 45 };
+
+function boatAt(rows, name, clock) {
+  for (let i = 0; i + 1 < rows.length; i++) {
+    const a = rows[i], b = rows[i + 1], ba = a.boats[name], bb = b.boats[name];
+    if (ba && bb && a.clock <= clock && clock <= b.clock && b.clock > a.clock) {
+      const t = (clock - a.clock) / (b.clock - a.clock);
+      return { at: ba.at.map((x, k) => x + (bb.at[k] - x) * t), heading: ba.heading + turnOf(ba.heading, bb.heading) * t, rolled: Math.abs(turnOf(ba.roll, bb.roll)) };
+    }
+  }
+  return null;
+}
+
+export function boatBeside(host, name, clock, mine, limits = Agree) {
+  const lag = limits.lag ?? Agree.lag, over = limits.overturning ?? Agree.overturning;
+  let apart = Infinity, heading = Infinity, overturning = false;
+  for (let k = -10; k <= 10; k++) {
+    const h = boatAt(host, name, clock + (lag * k) / 10);
+    if (!h) continue;
+    apart = Math.min(apart, flatApart(h.at, mine.at));
+    if (h.rolled > over) overturning = true;
+    heading = Math.min(heading, Math.abs(turnOf(h.heading, mine.heading)));
+  }
+  return { apart, heading: overturning ? 0 : heading, overturning };
+}
 
 function playerAt(rows, id, clock) {
   for (let i = 0; i + 1 < rows.length; i++) {
@@ -156,11 +190,12 @@ export function twinRows(text) {
     const m = /clock=([\d.]+)/.exec(line);
     if (!m) continue;
     const hour = /hour=([\d.]+)/.exec(line);
+    const world = /world=([\d.]+)/.exec(line);
     const own = /^t=([\d.]+)/.exec(line);
     const boats = {}, players = {};
-    for (const b of line.matchAll(/\| ([^|]+?) at \(([-\d.]+),([-\d.]+),([-\d.]+)\) water=[-\d.]+ heading=(\d+) rudder=(-?\d+)/g)) boats[b[1]] = { at: [Number(b[2]), Number(b[3]), Number(b[4])], heading: Number(b[5]), rudder: Number(b[6]) };
+    for (const b of line.matchAll(/\| ([^|]+?) at \(([-\d.]+),([-\d.]+),([-\d.]+)\) water=[-\d.]+ heading=(\d+) rudder=(-?\d+)(?: roll=(-?[\d.]+))?/g)) boats[b[1]] = { at: [Number(b[2]), Number(b[3]), Number(b[4])], heading: Number(b[5]), rudder: Number(b[6]), roll: b[7] === undefined ? 0 : Number(b[7]) };
     for (const p of line.matchAll(/\| player (\d+)(?: \(me\))? at \(([-\d.]+),([-\d.]+),([-\d.]+)\)/g)) players[p[1]] = [Number(p[2]), Number(p[3]), Number(p[4])];
-    out.push({ clock: parseFloat(m[1]), own: own ? parseFloat(own[1]) : NaN, hour: hour ? parseFloat(hour[1]) : NaN, boats, players });
+    out.push({ clock: parseFloat(m[1]), world: world ? parseFloat(world[1]) : NaN, own: own ? parseFloat(own[1]) : NaN, hour: hour ? parseFloat(hour[1]) : NaN, boats, players });
   }
   return out;
 }
@@ -193,25 +228,29 @@ export function agree(hostText, clientText, limits = Agree) {
     if (o && flatApart(o, p) / Math.max(rows[i].clock - rows[i - 1].clock, 1e-3) > JumpSpeed) (jumps[id] ??= []).push(rows[i].clock);
   }
   const landing = (id, clock) => (jumps[id] ?? []).some((t) => Math.abs(t - clock) < JumpSettles);
-  let held = 0, holding = false, resumed = -Infinity;
+  let held = 0, holding = false, resumed = -Infinity, stalled = 0, stallEnded = -Infinity, worldLeaps = 0;
   for (const [k, c] of client.entries()) {
     if (c.clock <= 0) continue;
     if (k > 0 && client[k - 1].own === c.own && client[k - 1].clock === c.clock) continue;
     if (k > 0 && client[k - 1].clock >= c.clock) { held++; holding = true; continue; }
     if (holding) { holding = false; resumed = c.clock; }
     if (c.clock < resumed + JumpSettles) { held++; continue; }
+    if (k > 0 && c.own - client[k - 1].own > StallSeconds) stallEnded = c.clock;
+    if (c.clock < stallEnded + StallSettles) { stalled++; continue; }
     const h = lerpAt(host, c.clock, (a, b, t) => ({ a, b, t }));
     if (!h) continue;
+    if (worldLeapsAt(host, c.clock) || (k > 0 && leapsBetween(client[k - 1], c)) || (k + 1 < client.length && leapsBetween(c, client[k + 1]))) { worldLeaps++; continue; }
     if (jumpsAt(rafts[0], c.clock) || rafts[1].some((r, i) => i > 0 && Math.abs(r.clock - c.clock) < 1.5 && jumped(rafts[1][i - 1], r))) continue;
     n++;
     for (const [name, mine] of Object.entries(c.boats)) {
       const was = h.a.boats[name], then = h.b.boats[name];
       if (!was || !then) continue;
       if (flatApart(was.at, then.at) / Math.max(h.b.clock - h.a.clock, 1e-3) > JumpSpeed || leapt(client, k, (r) => r.boats[name]?.at)) continue;
-      const at = was.at.map((x, i) => x + (then.at[i] - x) * h.t);
+      const beside = boatBeside(host, name, c.clock, mine, limits);
+      if (!Number.isFinite(beside.apart)) continue;
       shared.boats++;
-      note('boat', flatApart(at, mine.at), name, c.clock);
-      note('heading', Math.abs(turnOf(was.heading + turnOf(was.heading, then.heading) * h.t, mine.heading)), name, c.clock);
+      note('boat', beside.apart, name, c.clock);
+      note('heading', beside.heading, name, c.clock);
       note('rudder', Math.max(0, Math.min(was.rudder, then.rudder) - mine.rudder, mine.rudder - Math.max(was.rudder, then.rudder)), name, c.clock);
     }
     for (const [id, mine] of Object.entries(c.players)) {
@@ -237,7 +276,7 @@ export function agree(hostText, clientText, limits = Agree) {
   const ok = n > 0 && over.length === 0 && none.length === 0;
   return {
     ok, n, worst, shared,
-    lines: [`the two copies at ${n} moments, ${shared.boats} boat and ${shared.players} player comparisons (${shared.steady} of the players moving steadily, held within ${limits.lag ?? Agree.lag} s of the host's way): boats at most ${say('boat', 'm', 2)}, headings ${say('heading', 'degrees', 1)}, rudders ${say('rudder', 'degrees', 0)}, players ${say('player', 'm', 2)}, the hour ${say('hour', 'h', 3)}; ${ok ? 'agree' : n === 0 ? 'NOT compared: no moment in both' : none.length ? `NOT compared: ${none.join(' and ')} in both copies` : `NOT agreeing: ${over.map(([k, lim, unit]) => `${k} over ${lim} ${unit}`).join(', ')}`} (limits ${limits.metres} m, ${limits.degrees} and ${limits.rudder} degrees, ${limits.hours} h)${held ? `; ${held} report(s) of the joiner's with its shared clock held, or in the 2 s after it ran on, left out` : ''}`],
+    lines: [`the two copies at ${n} moments, ${shared.boats} boat and ${shared.players} player comparisons (the boats, and ${shared.steady} of the players moving steadily, held within ${limits.lag ?? Agree.lag} s of the host's way): boats at most ${say('boat', 'm', 2)}, headings ${say('heading', 'degrees', 1)}, rudders ${say('rudder', 'degrees', 0)}, players ${say('player', 'm', 2)}, the hour ${say('hour', 'h', 3)}; ${ok ? 'agree' : n === 0 ? 'NOT compared: no moment in both' : none.length ? `NOT compared: ${none.join(' and ')} in both copies` : `NOT agreeing: ${over.map(([k, lim, unit]) => `${k} over ${lim} ${unit}`).join(', ')}`} (limits ${limits.metres} m, ${limits.degrees} and ${limits.rudder} degrees, ${limits.hours} h)${held ? `; ${held} report(s) of the joiner's with its shared clock held, or in the 2 s after it ran on, left out` : ''}${stalled ? `; ${stalled} report(s) of the joiner's within ${StallSettles} s after its own game stopped over ${StallSeconds} s, left out` : ''}${worldLeaps ? `; ${worldLeaps} report(s) across a leap of the world's clock left out` : ''}`],
   };
 }
 

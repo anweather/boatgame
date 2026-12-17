@@ -83,10 +83,16 @@ GameObjects, one player hosting.
 `node tools/make/net.mjs <folder> [seconds] [local | online] [mode]` runs two
 copies of the build on this machine (build first, `node tools/make/build.mjs`), one
 hosting and one joining (the joiner takes the tiller), and prints whether they
-agree: at each moment of the joiner's report against the host's at the same clock, every boat both name within 2 m,
-its heading within 10 degrees and its rudder within 10 of the host's (the host's between its two reports), every
+agree: at each moment of the joiner's report against the host's at the same clock, every boat both name within 2 m of
+the way the host had it within 0.25 s either side, its heading within 10 degrees of the host's in that span (not judged
+while the host's copy turns over, its roll changing by more than 45 degrees between two reports), and its rudder within
+10 of the host's (the host's between its two reports); since B502 a boat's copy, moved by a NetworkTransform, is shown
+0.1 to 0.28 s late as a player's is, which in a great storm's sea stood 4.2 m and 21.5 degrees off at the same moment
+and within centimetres at its lag (`reports.boatBeside`); every
 player within 2 m of the way the host had it between those two reports (a boarding or a deed's put is a step, not a
-slide), the hour within 0.05 h of the host's span (the gong moves the day on at one shared moment, B276) (`reports.agree`, T55; a moment across a skip or a raft's jump left out, a player within 2 s (`JumpSettles`) of a jump either copy shows, and the joiner's reports while its shared clock is held and for 2 s after it runs on, counted in the line (T161); a report the joiner wrote twice is read once (B423));
+slide), the hour within 0.05 h of the host's span (the gong moves the day on at one shared moment, B276) (`reports.agree`, T55; a moment across a skip or a raft's jump left out, a player within 2 s (`JumpSettles`) of a jump either copy shows, and the joiner's reports while its shared clock is held and for 2 s after it runs on, counted in the line (T161), and
+since B502 those within 1 s after the joiner's own game stopped over 1.5 s (its copies not yet caught up) and those across a
+leap of either copy's world clock (a run's `MoveWorldTo`, the joiner reporting once before it hears of it), each counted; a report the joiner wrote twice is read once (B423));
 one over fails the run (exit 1), as does any printed line saying FAIL (`reports.failing`, B386: a pennant's FAIL
 once exited 0). Before T55 it passed whenever both wrote a report. Each copy writes its report every real second and, while the game is hurried, at every half second of the shared clock (B350; unhurried, a joiner's first frame after taking the host's clock would report its players not yet placed); since T160 a report names another machine's player only once it is placed (`NetSailor.Placed`: before its first `LateUpdate` its eyes stood at the world's middle, and the joiner's first report had the host 14 to 25 m from where the host was, failing `net.mjs` in its first seconds): hurried at 6 to 7 times, a report a real second left the host's rows 6 to 7 game seconds apart, and the raft rolling and yawing in a swell between two of them, taken as a straight line, stood 2.25 m and 11.4 degrees off the joiner's, though the two copies at the same moment were within 1.23 m. It passes `-aboard` for the modes that begin aboard, copies the save folder and the settings aside
 before and puts them back after, and takes the graphics lock. `stopGames`

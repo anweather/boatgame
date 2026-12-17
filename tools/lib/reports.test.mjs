@@ -46,7 +46,7 @@ test('the thirty-second run: two players, the rudder hard over, the blade drawn 
     'host sees 2 players, client sees 2',
     "the host's rudder with the joiner at the tiller: 35 degrees (35 is hard over)",
     "the raft's blade as drawn (+ trailing edge to starboard): the host's 35.0 deg at rudder 35, the joiner's copy 35.0 deg at rudder 35 (B36)",
-    "the two copies at 22 moments, 44 boat and 41 player comparisons (31 of the players moving steadily, held within 0.25 s of the host's way): boats at most 0.54 m (Log raft at 18.7 s), headings 2.7 degrees (Log raft at 11.6 s), rudders 0 degrees, players 0.09 m (player 0 at 9.6 s), the hour 0.000 h; agree (limits 2 m, 10 and 10 degrees, 0.05 h)",
+    "the two copies at 21 moments, 42 boat and 41 player comparisons (the boats, and 31 of the players moving steadily, held within 0.25 s of the host's way): boats at most 0.11 m (Motor canoe at 22.8 s), headings 1.0 degrees (Motor canoe at 24.8 s), rudders 0 degrees, players 0.09 m (player 0 at 9.6 s), the hour 0.000 h; agree (limits 2 m, 10 and 10 degrees, 0.05 h); 1 report(s) of the joiner's within 1 s after its own game stopped over 1.5 s, left out",
   ]);
   assert.equal(reports.compare(host, client).ok, true);
 });
@@ -514,4 +514,48 @@ test("a joiner's report written twice is one report, not its shared clock held (
   assert.doesNotMatch(r.lines[0], /shared clock held/);
   const stopped = once.map((c) => `t=${(c - 80).toFixed(1)} client ${twin(Math.min(c, 119), 'Log raft', [[0, 1, false], [1, walk(Math.min(c, 119)), true]])}`).join('\n');
   assert.match(reports.agree(host, stopped).lines[0], /report\(s\) of the joiner's with its shared clock held/);
+});
+
+const raftRow = (clock, x, heading, roll, z = 0, own = clock) => `t=${own.toFixed(1)} clock=${clock.toFixed(2)} hour=7.000 | Log raft at (${x.toFixed(2)},0.20,${z.toFixed(2)}) water=0.10 heading=${Math.round(((heading % 360) + 360) % 360)} rudder=0 roll=${roll.toFixed(1)} blade=0.0 | player 0 at (1.00,1.00,1.00) on Log raft | player 1 (me) at (2.00,1.00,1.00) on Log raft`;
+
+test("a raft's copy shown a fifth of a second late in a hard sea agrees; one 3 m beside its way does not; its heading is not judged while it turns over (B502)", () => {
+  const at = (c) => 8 * c, yaw = (c) => 30 * Math.sin(c * 0.5);
+  const host = Array.from({ length: 21 }, (_, k) => 5 + k).map((c) => raftRow(c, at(c), yaw(c), 0)).join('\n');
+  const late = Array.from({ length: 16 }, (_, k) => 7.5 + k).map((c) => raftRow(c, at(c - 0.2), yaw(c - 0.2), 0)).join('\n');
+  const r = reports.agree(host, late);
+  assert.equal(r.ok, true, r.lines[0]);
+  const off = Array.from({ length: 16 }, (_, k) => 7.5 + k).map((c) => raftRow(c, at(c - 0.2), yaw(c - 0.2), 0, 3)).join('\n');
+  assert.equal(reports.agree(host, off).ok, false);
+  const turned = Array.from({ length: 16 }, (_, k) => 7.5 + k).map((c) => raftRow(c, at(c), yaw(c) + 40, 0)).join('\n');
+  assert.match(reports.agree(host, turned).lines[0], /NOT agreeing: heading over 10/);
+  const capsizing = Array.from({ length: 21 }, (_, k) => 5 + k).map((c) => raftRow(c, at(c), 0, c >= 12 && c <= 13 ? (c - 12) * 150 : c > 13 ? 150 : 0)).join('\n');
+  const flipped = Array.from({ length: 16 }, (_, k) => 7.5 + k).map((c) => raftRow(c, at(c), c > 12 && c < 13 ? 40 : 0, 0)).join('\n');
+  assert.equal(reports.agree(capsizing, flipped).ok, true, reports.agree(capsizing, flipped).lines[0]);
+  const steadyFlipped = Array.from({ length: 21 }, (_, k) => 5 + k).map((c) => raftRow(c, at(c), 0, 0)).join('\n');
+  assert.equal(reports.agree(steadyFlipped, flipped).ok, false);
+});
+
+test("a joiner's report just after its own game stopped 2 s is left out and counted; its copy has not caught up yet (B502)", () => {
+  const at = (c) => 8 * c;
+  const host = Array.from({ length: 21 }, (_, k) => 5 + k).map((c) => raftRow(c, at(c), 0, 0)).join('\n');
+  const times = [7.5, 8.5, 9.5, 11.7, 12.5, 13.5, 14.5, 15.5];
+  const behind = (c) => (c > 11 && c < 12 ? at(c - 1.5) : at(c));
+  const stalled = times.map((c) => raftRow(c, behind(c), 0, 0, 0, c)).join('\n');
+  const r = reports.agree(host, stalled);
+  assert.equal(r.ok, true, r.lines[0]);
+  assert.match(r.lines[0], /2 report\(s\) of the joiner's within 1 s after its own game stopped over 1.5 s, left out/);
+  const steadyClock = times.map((c) => raftRow(c, behind(c), 0, 0, 0, 7.5 + times.indexOf(c))).join('\n');
+  assert.equal(reports.agree(host, steadyClock).ok, false);
+});
+
+test("a joiner's report written before it heard the host move the world's clock is left out and counted (B502)", () => {
+  const row = (clock, world, hour) => `t=${clock.toFixed(1)} clock=${clock.toFixed(2)} world=${world.toFixed(2)} hour=${hour.toFixed(3)} | Log raft at (0.00,0.20,0.00) water=0.10 heading=0 rudder=0 roll=0.0 blade=0.0 | player 0 at (1.00,1.00,1.00) on Log raft | player 1 (me) at (2.00,1.00,1.00) on Log raft`;
+  const moved = (c) => (c < 14.1 ? [c, 7 + c / 3600] : [111486 + c, 5 + (c - 14) / 3600]);
+  const host = Array.from({ length: 21 }, (_, k) => 5 + k).map((c) => row(c, ...moved(c))).join('\n');
+  const late = [7.5, 8.5, 9.5, 10.5, 11.5, 12.5, 13.5, 14.2, 15.5, 16.5, 17.5].map((c) => row(c, ...(c === 14.2 ? [c, 7 + c / 3600] : moved(c)))).join('\n');
+  const r = reports.agree(host, late);
+  assert.equal(r.ok, true, r.lines[0]);
+  assert.match(r.lines[0], /report\(s\) across a leap of the world's clock left out/);
+  const wrongHour = [7.5, 8.5, 9.5, 10.5].map((c) => row(c, c, 9)).join('\n');
+  assert.equal(reports.agree(host, wrongHour).ok, false);
 });
