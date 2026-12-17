@@ -7,7 +7,7 @@ public static class GroundShade
 
     static readonly int ShadeId = Shader.PropertyToID("_GroundShade");
 
-    public static bool On { get; private set; } = Read(System.Environment.GetCommandLineArgs());
+    public static bool On { get; private set; } = Read(CommandLine.Given);
 
     public static bool Read(string[] args) => System.Array.IndexOf(args, Flag) < 0;
 

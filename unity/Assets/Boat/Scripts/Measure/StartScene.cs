@@ -14,7 +14,7 @@ public static class StartScene
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Pick()
     {
-        string name = Asked(System.Environment.GetCommandLineArgs());
+        string name = Asked(CommandLine.Given);
         if (string.IsNullOrEmpty(name)) return;
         var first = SceneManager.GetActiveScene();
         if (first.name == name) return;

@@ -23,7 +23,7 @@ public class CastAboard : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int k = System.Array.IndexOf(args, Flag);
         if (k < 0 || k + 3 >= args.Length) return;
         var go = new GameObject("Cast aboard");

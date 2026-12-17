@@ -16,7 +16,7 @@ public class CityDoorsTwo : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Listen()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), Flag) < 0 || CityStart.In) return;
+        if (!CommandLine.Has(Flag) || CityStart.In) return;
         new GameObject("City doors, two players").AddComponent<CityDoorsTwo>();
     }
 
@@ -89,7 +89,7 @@ public class CityDoorsTwo : MonoBehaviour
             foreach (int d in pushed) seen.Append(doors.Indoors.Open(d, doors.UnderNow(d)) ? '1' : '0');
             Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "round {0} {1}: pushed {2}, the host's {3} {4}, the crew member's {5} {6}; every door pushed so far {7} ({8})", r, crew ? "the crew member" : "the host", mine, hosts, Now(doors, hosts), crews, Now(doors, crews), seen, string.Join(",", pushed)));
         }
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), AwayFlag) >= 0) yield return Away(at + Pushes * RoundEvery + AwayAfter, city, crew, pushed);
+        if (CommandLine.Has(AwayFlag)) yield return Away(at + Pushes * RoundEvery + AwayAfter, city, crew, pushed);
         Say((crew ? "the crew member" : "the host") + " done");
     }
 
@@ -103,7 +103,7 @@ public class CityDoorsTwo : MonoBehaviour
         float yaw = city.FacingInland;
         yield return Until(from);
         var awayPushed = new List<int>();
-        bool goes = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), AwayJoinerFlag) >= 0 ? crew : !crew;
+        bool goes = CommandLine.Has(AwayJoinerFlag) ? crew : !crew;
         string me = crew ? "the crew member" : "the host";
         if (goes)
         {

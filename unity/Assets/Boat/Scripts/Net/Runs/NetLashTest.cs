@@ -17,7 +17,7 @@ public class NetLashTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-lash") < 0) return;
+        if (!CommandLine.Has("-net-test-lash")) return;
         var go = new GameObject("Net lash test");
         DontDestroyOnLoad(go);
         go.AddComponent<NetLashTest>();

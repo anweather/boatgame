@@ -10,14 +10,14 @@ public class NetIceTest : MonoBehaviour
 
     int step;
     double joinedAt = double.NaN;
-    static readonly bool Late = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-ice-late") >= 0;
+    static readonly bool Late = CommandLine.Has("-net-test-ice-late");
 
     NetworkManager Net => NetworkManager.Singleton;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-ice") < 0) return;
+        if (!CommandLine.Has("-net-test-ice")) return;
         var go = new GameObject("Net ice test");
         DontDestroyOnLoad(go);
         go.AddComponent<NetIceTest>();
