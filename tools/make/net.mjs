@@ -6,7 +6,7 @@ import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machi
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|point|mastrace|chartleave|linelate|citylate|cityawayjoiner|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 60, at least 50] [local|online] [dock|point|mastrace|chartleave|linelate|citylate|cityawayjoiner|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -18,7 +18,12 @@ const three = process.argv.includes('--three');
 const raftLog = process.argv.includes('--raft-log');
 const [folder, secondsArg, howArg, mode] = process.argv.slice(2).filter((a) => a !== '--three' && a !== '--raft-log');
 if (!folder || folder === '--help' || folder === '-h') { console.log(usage); process.exit(folder ? 0 : 1); }
-const run = Number(secondsArg ?? 40);
+const ShortestRun = 50;
+const run = Number(secondsArg ?? 60);
+if (!(run >= ShortestRun)) {
+  console.log(`net.mjs: ${secondsArg} s is too short: each copy grows the home island as it starts (about 28 s) and first reports about 40 s in, so a run under ${ShortestRun} s gets no report from one or both; give 60 for the everyday check`);
+  process.exit(1);
+}
 const how = howArg ?? 'local';
 
 function crewFolder(who, fresh) {
