@@ -11,6 +11,7 @@ public class NetIcebergTest : MonoBehaviour
     public const int Ways = 16;
     public const long LogEvery = Iceberg.DriftStepTicks * 3;
 
+    bool windSet;
     int step, logged;
     long nextAt = -1;
     bool shot;
@@ -33,6 +34,16 @@ public class NetIcebergTest : MonoBehaviour
         using var cost = Cost.Of("NetIcebergTest.Update");
         var s = Sailor.Mine;
         var berth = OwnRafts.Instance;
+        if (!windSet && Net != null && Net.IsListening && Net.IsServer && theSea.Here && SkyInScene.Handed.Here)
+        {
+            windSet = true;
+            SkyInScene.Handed.InScene.driveSea = false;
+            var sea = theSea.InScene;
+            var w = sea.weather;
+            w.windStrength = 4f;
+            w.windToward = new Vector2(0.6f, 0.8f);
+            sea.weather = w;
+        }
         if (Net == null || !Net.IsListening || s == null || berth == null || berth.ship == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2 && !Late) return;
         bool host = Net.IsServer;
         var ship = berth.ship;
@@ -40,11 +51,6 @@ public class NetIcebergTest : MonoBehaviour
         if (step == 0 && host && GameClock.Time > 12f)
         {
             berth.LayShip();
-            var sea = theSea.InScene;
-            var w = sea.weather;
-            w.windStrength = 4f;
-            w.windToward = new Vector2(0.6f, 0.8f);
-            sea.weather = w;
             step = 1;
             return;
         }
