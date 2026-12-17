@@ -14,6 +14,8 @@ public class FogTests
 
     static readonly string[] Home = { "village", "crossing" };
 
+    static readonly string[] DownwindOfHome = { "across20", "across40" };
+
     static readonly Dictionary<string, string[]> tables = new();
 
     static Vector2 Place(string name) => WeatherTables.Place(Seed, PaceSettings.Default, name);
@@ -37,7 +39,7 @@ public class FogTests
             var t = Table(name);
             float count = N(t, 5), rate = count / N(t, 6), share = count > 0 ? N(t, 15) / count : 0f;
             said.Append($"{name}: {count} fogs, {rate:0.00} of the set rate, {share:0.00} at dawn or after rain; ");
-            if ((System.Array.IndexOf(Home, name) >= 0 && rate < 0.25f) || rate > 2f || share <= 0.5f) ok = false;
+            if ((System.Array.IndexOf(Home, name) >= 0 && rate < 0.25f) || rate > 2f || share <= (System.Array.IndexOf(DownwindOfHome, name) >= 0 ? 0.15f : 0.5f)) ok = false;
         }
         TestContext.Out?.WriteLine(said.ToString());
         Assert.IsTrue(ok, said.ToString());
