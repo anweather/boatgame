@@ -61,5 +61,6 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   a|b|c|d|e`, B the baked flipbook the default since X38), `FireLights` (X32: the slots of `FireLight.hlsl`), `FireLooks`.
 - **The ground's shade (`GroundShade`, X46):** on by default, the occlusion radius 0.8 m; `-no-ground-shade` leaves it
   off to measure it.
+- **A mesh's main-memory copy (`MeshCopies`, X50, experiment #1278):** `LetGo(root, kept)` lets go (`Mesh.UploadMeshData(true)`) of every mesh on a `MeshFilter` under the root that no `MeshCollider` under it uses, none in `kept` and none marked `Rewritten` (a mesh a script writes again, as the city's window panes); a let-go mesh can be drawn and its counts read, but not its vertices, nor be baked for a collider or combined. Called when an island is raised (`Islands.Later`, its steps' `Solids` kept) and when a great city is laid (`CityScene.Done`, `CopiesLetGo`).
 - **`Cost.Report`:** each name's milliseconds a frame since the last report, dearest first; it starts the count again.
 - **Doc:** `../../../../docs/game-clock.md`; the assemblies: `../../../../../docs/design/MODULES.md`.
