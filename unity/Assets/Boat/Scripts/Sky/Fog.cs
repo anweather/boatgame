@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Fog (B60, GLOSSARY): cloud lying on the sea, about once every fogDays at a place, for fogLeast to fogMost minutes, so thick at its thickest that you see fogSee metres. The banks stand over the sites of a triangular lattice fixed in the world (fogKm apart, each nudged by the seed), each bank a disc Reach times the spacing across its middle that drifts with the light wind there; each site has one fog in each of its periods, at the first of these that has light wind (the site's own under WindFrom, no storm, no rain while it lies): soon after rain has stopped there, in the hour round dawn of the seed's weather (at the default pace the sky's dawn), else at a moment the seed fixes; none in the quiet start, so none on the first trip. In a bank the fog forms round nuclei a few hundred metres apart and spreads from each as a grey wall over the water, so it reaches every place of the bank within about a minute, and lifts there after its length. Its signs, in order, at each place: from fogSignMinutes before it comes the wind falls light (the weather's own and the breezes to FogWind of themselves, through WeatherCells.Wind's stillness), from two thirds of that a haze grows (the horizon softens, far islands fade: you see HazeSee), then the grey wall over the water within WallSeen. How far you can see (SeeFar) goes from Clear through the haze to fogSee, for the look (B66) to draw. A pure function of the seed, the clock, the place and the settings (D2), the same in the .NET build (core/).
+// Fog (B60, GLOSSARY): cloud lying on the sea, about once every fogDays at a place, for fogLeast to fogMost minutes, so thick at its thickest that you see fogSee metres. The banks stand over the sites of a triangular lattice fixed in the world (fogKm apart, each nudged by the seed), each bank a disc Reach times the spacing across its middle that drifts with the light wind there; each site has one fog in each of its periods, at the first of these that has light wind (the site's own under WindFrom, no storm, no rain while it lies): soon after rain has stopped there, in the hour round dawn of the seed's weather (at the default pace the sky's dawn), else at a moment the seed fixes; none in the quiet start, so none on the first trip. In a bank the fog forms round nuclei a few hundred metres apart and spreads from each as a grey wall over the water, so it reaches every place of the bank within about a minute, and lifts there after its length. Its signs, in order, at each place: from fogSignMinutes before it comes the wind falls light (the weather's own and the breezes to FogWind of themselves, through WeatherCells.Wind's stillness), from two thirds of that a haze grows (the horizon softens, far islands fade: you see HazeSee), then the grey wall over the water within WallSeen. How far you can see (SeeFar) goes from Clear through the haze to fogSee, for the look (B66) to draw. A site deeper than home's (Deep, W23: its fog lasts that many times longer) has its fog that many times less often (Period by the site), and where a bank deeper than home's is in it, a later bank that would come on before the earlier has gone from a place and ClearBetween after (the earlier's track covering the place, Covers) is left out there, so a deep fog never runs into the next (B510); a home-depth site's fogs are as before. A pure function of the seed, the clock, the place and the settings (D2), the same in the .NET build (core/).
 public static class Fog
 {
     public static readonly WeatherSetting FogDays = new("fogDays", 1f, 0f, 100f, "days between fogs over a place (0 takes them away)", "fog every {0:0.##} d", 0.5f);
@@ -14,7 +14,7 @@ public static class Fog
     public const float Clear = 30000f, HazeSee = 3000f, FogWind = 0.4f, WindFrom = 7f, WindGone = 10f, StormFrom = 0.1f, StormGone = 0.3f, RainAt = 0.2f, Look = 30f, Reach = 0.6f, Rim = 300f, SignRim = 600f, HazeOut = 1200f, EaseOut = 1800f, Apart = 900f, GateCell = 500f, GateLooks = 4f, WallClose = 0.3f,
         Nuclei = 600f, Grows = 12f, Stagger = 10f, Thickens = 20f, Clears = 60f, Eases = 60f, WallSeen = 1000f, BankSeenFrom = 4500f, DawnHour = 6f, AfterRain = 0.3f, DawnFrom = -1f, DawnSpan = 0.7f;
 
-    public const float FogUpwind = 15000f, FogDeepest = 3f, HomeWatersFrom = 6000f, HomeWatersTo = 12000f;
+    public const float FogUpwind = 15000f, FogDeepest = 3f, HomeWatersFrom = 6000f, HomeWatersTo = 12000f, ClearBetween = 240f, AwayMost = 0.25f;
 
     public const int Anywhere = 0, AtDawn = 1, AfterRainStops = 2;
 
@@ -106,7 +106,7 @@ public static class Fog
     {
         if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return false;
         xz = World.Wrap(xz);
-        double clock = Storms.Clock(weather, pace), period = Period(pace);
+        double clock = Storms.Clock(weather, pace);
         float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Reach * spacing, lead = pace[FogSignMinutes] * 60f;
         float fj = xz.y / row;
         long cj = (long)System.Math.Round(fj), ci = (long)System.Math.Round(xz.x / spacing - fj * 0.5f);
@@ -115,6 +115,7 @@ public static class Fog
             long j = cj - 1 + k / 3, i = Column(ci - 1 + k % 3, j, spacing);
             var site = Where(seed, ci - 1 + k % 3, j, spacing);
             if ((site - xz).sqrMagnitude > (reach + within + 6000f) * (reach + within + 6000f)) continue;
+            double period = Period(pace, Where(seed, i, j, spacing));
             double phase = (((i - j) % 3 + 3) % 3) / 3.0;
             long g0 = (long)System.Math.Floor(clock / period - phase);
             for (long g = g0 - 2; g <= g0 + 1; g++)
@@ -131,9 +132,9 @@ public static class Fog
 
     struct Bank
     {
-        public double arrives;
-        public bool inside;
-        public float hides;
+        public double arrives, ends;
+        public bool inside, covers;
+        public float hides, apart;
         public Amounts a;
     }
 
@@ -145,7 +146,7 @@ public static class Fog
         var none = default(Amounts);
         if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return none;
         xz = World.Wrap(xz);
-        double clock = Storms.Clock(weather, pace), period = Period(pace);
+        double clock = Storms.Clock(weather, pace);
         float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Reach * spacing, lead = pace[FogSignMinutes] * 60f;
         float fj = xz.y / row;
         long cj = (long)System.Math.Round(fj), ci = (long)System.Math.Round(xz.x / spacing - fj * 0.5f);
@@ -157,6 +158,7 @@ public static class Fog
             long j = cj - 1 + k / 3, i = Column(ci - 1 + k % 3, j, spacing);
             var site = Where(seed, ci - 1 + k % 3, j, spacing);
             if ((site - xz).sqrMagnitude > (reach + 6000f) * (reach + 6000f)) continue;
+            double period = Period(pace, Where(seed, i, j, spacing));
             double phase = (((i - j) % 3 + 3) % 3) / 3.0;
             long g0 = (long)System.Math.Floor(clock / period - phase);
             for (long g = g0 - 2; g <= g0 + 1; g++)
@@ -164,7 +166,7 @@ public static class Fog
                 var plan = Plan(seed, i, j, g, Where(seed, i, j, spacing), pace);
                 if (double.IsNaN(plan.start)) continue;
                 float u = (float)(clock - plan.start);
-                if (u < -lead - Eases || u > ArriveMost + Clears + Eases + Apart + longest) continue;
+                if (u < -lead - Eases || u > ArriveMost + Clears + Eases + Apart * FogDeepest + longest) continue;
                 var rel = xz - (site + plan.drift * u);
                 var then = xz - (site + plan.drift * (0.5f * ArriveMost));
                 float e = rel.magnitude - reach;
@@ -172,7 +174,7 @@ public static class Fog
                 if (e >= EaseOut && !was) continue;
                 float gate = Gate(seed, i, j, g, plan, xz, pace);
                 if (gate <= 0f) continue;
-                var b = new Bank { arrives = plan.start + Arrive(seed, i, j, g, then), inside = was && gate >= 0.5f, hides = S(reach, reach - SignRim, then.magnitude) * S(0.2f, 0.8f, gate) };
+                var b = new Bank { arrives = plan.start + Arrive(seed, i, j, g, then), inside = was && gate >= 0.5f, hides = S(reach, reach - SignRim, then.magnitude) * S(0.2f, 0.8f, gate), apart = Apart * Deep(site), ends = plan.start + ArriveMost + plan.lasts + Clears, covers = Covers(xz - site, plan.drift, ArriveMost + plan.lasts + Clears, reach) };
                 if (e < EaseOut)
                 {
                     float tau = u - Arrive(seed, i, j, g, rel), gone = 1f - S(plan.lasts, plan.lasts + Clears, tau);
@@ -193,9 +195,11 @@ public static class Fog
             for (int o = 0; o < count; o++)
             {
                 if (o == k) continue;
-                after |= banks[o].inside && (banks[o].arrives < banks[k].arrives || banks[o].arrives == banks[k].arrives && o < k) && banks[k].arrives - banks[o].arrives < Apart;
+                bool before = banks[o].arrives < banks[k].arrives || banks[o].arrives == banks[k].arrives && o < k;
+                after |= before && banks[o].inside && banks[k].arrives - banks[o].arrives < banks[o].apart;
+                after |= before && banks[o].covers && (banks[o].apart > Apart || banks[k].apart > Apart) && banks[k].arrives < banks[o].ends + ClearBetween;
                 float later = (float)(banks[k].arrives - banks[o].arrives);
-                if (later > 0f && later < Apart) hidden = Mathf.Max(hidden, banks[o].hides * S(0f, Look, later) * S(Apart, Apart - Look, later));
+                if (later > 0f && later < banks[o].apart) hidden = Mathf.Max(hidden, banks[o].hides * S(0f, Look, later) * S(banks[o].apart, banks[o].apart - Look, later));
             }
             found.ease = Mathf.Max(found.ease, banks[k].a.ease * (1f - hidden));
             if (after) continue;
@@ -310,6 +314,15 @@ public static class Fog
 
     public static double Period(PaceSettings pace) => pace[FogDays] * pace.DaySeconds;
 
+    public static bool Covers(Vector2 fromSite, Vector2 drift, float lasts, float reach)
+    {
+        float d2 = drift.sqrMagnitude;
+        float u = d2 > 1e-8f ? Mathf.Clamp(Vector2.Dot(fromSite, drift) / d2, 0f, lasts) : 0f;
+        return (fromSite - drift * u).magnitude < reach;
+    }
+
+    public static double Period(PaceSettings pace, Vector2 site) => Period(pace) * Deep(site);
+
     public static float Spacing(PaceSettings pace) => World.Fit(Mathf.Max(pace[FogKm], 0.5f) * 1000f);
 
     static long Column(long i, long j, float spacing) => World.Column(i, j * 0.5, spacing, World.CellsAround(spacing));
@@ -378,7 +391,7 @@ public static class Fog
     {
         var none = new Planned { start = double.NaN };
         if (RestsNearHome(seed, site, g, pace)) return none;
-        double period = Period(pace), phase = (((i - j) % 3 + 3) % 3) / 3.0, hour = pace.DaySeconds / 24.0;
+        double period = Period(pace, site), phase = (((i - j) % 3 + 3) % 3) / 3.0, hour = pace.DaySeconds / 24.0;
         double lo = (g + phase) * period, hi = lo + period;
         float least = Mathf.Min(pace[FogLeast], pace[FogMost]), most = Mathf.Max(pace[FogLeast], pace[FogMost]);
         float lasts = Mathf.Lerp(least, most, Seeded.Fog(seed, i, j, g, 0, 11)) * 60f * Deep(site), lead = pace[FogSignMinutes] * 60f;
