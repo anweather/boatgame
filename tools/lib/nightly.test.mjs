@@ -90,7 +90,7 @@ test('after a batch: each check that fails is bisected from where it last passed
   assert.equal(checks.find((c) => c.name === 'core plain').command, 'dotnet test core');
   assert.equal(checks.find((c) => c.name === 'planted faults').command, 'node tools/check/faults.mjs');
   assert.equal(checks.find((c) => c.name === 'guard arrive').command, 'node tools/make/build.mjs && node tools/check/guards.mjs arrive --no-film');
-  assert.equal(checks.find((c) => c.name === 'net plain-three').command, 'node tools/make/build.mjs && node tools/make/net.mjs unity/Builds/bisect-net 40 local --three');
+  assert.equal(checks.find((c) => c.name === 'net plain-three').command, 'node tools/make/build.mjs && node tools/make/net.mjs unity/Builds/bisect-net 60 local --three');
   const { plans, passes } = bisectPlan(checks, { 'guard tied': 'aaaaaaaaaaaa1111', 'core long': 'bbbbbbbbbbbb' }, 'cccccccccccc');
   assert.equal(plans.find((p) => p.check === 'guard tied').command, 'node tools/work/stack.mjs bisect aaaaaaaaaa --unity -- node tools/check/guards.mjs tied --no-film');
   assert.equal(plans.find((p) => p.check === 'core long').command, 'node tools/work/stack.mjs bisect bbbbbbbbbb -- dotnet test core --settings core/Tests/long.runsettings');

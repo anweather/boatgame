@@ -367,7 +367,12 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   should move the right arm"): a hand's trigger (the left or right mouse button) holds its arm out ahead, its bumper
   (`SailorIntent.upLeft`, `upRight`: the mouse's back side button for the left, the middle or forward side button for
   the right) holds it above the head, and both together out to the side; let go and it falls back. Each arm's pose is
-  its own (`ArmPoses`). Each hand goes to arm's length from its shoulder (`FreeHands.Hand`). The others see it: both
+  its own (`ArmPoses`). Each hand goes to arm's length from its shoulder (`FreeHands.Hand`); held out ahead it lies
+  along the look, in yaw and pitch, not the body's turn, so a crewmate's arm points where they look (B444, experiment
+  #1161: the old arm pointed 7 degrees aside and 3 up; `PointingArmTests` in the core holds its nine cases, and
+  `make/net.mjs <folder> 120 local point`, `Net/Runs/NetPointTest`, measures the drawn arm against a fin 300 m and a
+  reef 1 km off on both machines, within 1.5 degrees, and pictures what the helm sees). The look's pitch rides with
+  every player already (`NetSailor`'s look). The others see it: both
   arms' poses ride in `NetSailor`'s hands bits (`FreeHands.Bits`, four bits). `Sailor.TestFree(pose)` sets both arms
   from a test, `TestFree(ArmPoses)` each. The `arms` guard (`measure/play/arms.mjs`) holds each of the four buttons and
   reads both wrists. Holding, rowing, climbing and steering were already a hand to each trigger; the bumpers do nothing there. The bumpers

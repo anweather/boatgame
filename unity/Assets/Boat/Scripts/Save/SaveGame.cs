@@ -5,7 +5,7 @@ using UnityEngine;
 [System.Serializable]
 public class SaveGame
 {
-    public const int Version = 29;
+    public const int Version = 30;
     public const string Newer = "This save is from a newer Boat. Start Boat again to update.";
     public const string WillNotRead = "Your save could not be read";
     public const string NothingSaved = "Nothing saved yet.";
@@ -86,6 +86,10 @@ public class SaveGame
     public List<FreakWaves.Met> freakWaves = new();
     public bool shipBattened;
     public float shipHoled;
+    public int canoeTiedTo = -1;
+    public float canoeTieLength, canoeWater, canoeAnchorOut;
+    public Vector3 canoeAnchorStone;
+    public bool canoeAnchorOnBed;
 
     [System.Serializable]
     public class Beginning
@@ -163,6 +167,7 @@ public class SaveGame
     public bool FreakWavesKept => version >= 27;
     public bool HatchKept => version >= 28;
     public bool HoledKept => version >= 29;
+    public bool CanoeKeptWhole => version >= 30;
 
     public int Lifted(System.Func<Vector3, Vector3> onto)
     {
@@ -197,6 +202,7 @@ public class SaveGame
         if (shipConeOut > 0f) shipCone = Lift(shipCone);
         if (shipAnchorOut > 0f) shipAnchorStone = Lift(shipAnchorStone);
         if (canoeLaid) canoeAt = Lift(canoeAt);
+        if (canoeLaid && canoeAnchorOut > 0f) canoeAnchorStone = Lift(canoeAnchorStone);
         return moved;
     }
 
