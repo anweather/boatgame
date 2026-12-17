@@ -14,6 +14,13 @@ public class StormRoguesComing : MonoBehaviour
     readonly List<Boat> crewed = new();
     readonly List<string> crewedNames = new();
     readonly Dictionary<Boat, Queue<(double t, Vector3 at)>> track = new();
+    readonly List<float> strengths = new();
+    readonly List<StormRogues.Rogue> found = new();
+    readonly List<Vector3> eyes = new();
+    readonly HashSet<(long, long, long)> raised = new();
+    readonly WeatherCells.Systems systems = new();
+    readonly SeaWaves farWaves = new();
+    readonly float[] energy = new float[SeaWaves.BankSize], scratch = new float[SeaWaves.BankSize];
 
     public const double DriftOver = 10.0;
 
@@ -35,42 +42,65 @@ public class StormRoguesComing : MonoBehaviour
         if (now - watchedTo < 1.0) return;
         double from = watchedTo;
         watchedTo = now;
-        Freaks(sea, now);
-        if (!Great(sea.weather.SeaStrength)) return;
         var eye = cam.transform.position;
-        StormRogues.Near(theSky.Seed, eye.x, eye.z, Reach, from, now, due);
-        if (due.Count == 0) return;
-        float hs = sea.Waves.SignificantHeight;
+        Freaks(sea, eye, now);
+        eyes.Clear();
+        eyes.Add(eye);
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) eyes.Add(c.Eyes);
+        due.Clear();
+        raised.Clear();
         var meteors = Meteors.Here;
-        foreach (var r in due)
+        foreach (var at in eyes)
         {
-            var place = new Vector3((float)r.X, 0f, (float)r.Z);
-            var wind = sea.WindAt(place);
-            var way = new Vector2(wind.x, wind.z);
-            if (way.sqrMagnitude < 1e-6f) way = Vector2.up;
-            meteors.StormRogue(place, way.normalized, hs, StormRogues.RisesAt(r, meteors.TicksPerSecond));
+            var (strength, hs) = SeaAt(sea, eye, at, now);
+            if (!Great(strength)) continue;
+            StormRogues.Near(theSky.Seed, at.x, at.z, Reach, from, now, found);
+            foreach (var r in found)
+            {
+                if (!raised.Add((r.I, r.J, r.N))) continue;
+                var place = new Vector3((float)r.X, 0f, (float)r.Z);
+                var wind = sea.WindAt(place);
+                var way = new Vector2(wind.x, wind.z);
+                if (way.sqrMagnitude < 1e-6f) way = Vector2.up;
+                due.Add(r);
+                meteors.StormRogue(place, way.normalized, hs, StormRogues.RisesAt(r, meteors.TicksPerSecond));
+            }
         }
     }
 
-    void Freaks(Sea sea, double now)
+    public (float strength, float hs) SeaAt(Sea sea, Vector3 eye, Vector3 at, double now)
+    {
+        if (new Vector2(at.x - eye.x, at.z - eye.z).magnitude <= Reach) return (sea.weather.SeaStrength, sea.Waves.SignificantHeight);
+        var sky = theSky.InScene;
+        if (sky == null) return (0f, 0f);
+        var xz = new Vector2(at.x, at.z);
+        float strength = WeatherAhead.At(sky.seed, xz, now, Pace.Settings, sky.HourShift, Warmth.Latitude(at.z), systems).seaStrength;
+        float hs = Great(strength) ? SeaOfWeatherAhead.Sea(sky.seed, xz, now, Pace.Settings, farWaves, energy, scratch, systems) : 0f;
+        return (strength, hs);
+    }
+
+    void Freaks(Sea sea, Vector3 eye, double now)
     {
         crewed.Clear();
         crewedNames.Clear();
+        strengths.Clear();
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
             if (b.Crew.Count > 0 && !b.Stowed)
             {
                 crewed.Add(b);
                 crewedNames.Add(b.name);
+                strengths.Add(SeaAt(sea, eye, b.transform.position, now).strength);
                 if (!track.TryGetValue(b, out var q)) track[b] = q = new Queue<(double, Vector3)>();
                 q.Enqueue((now, b.transform.position));
                 while (q.Count > 1 && now - q.Peek().t > DriftOver) q.Dequeue();
             }
         int seed = Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
         var book = ChancesInPlay.Of(seed, now);
-        var hit = ChancesInPlay.Freaks.Step(book, crewedNames, now, sea.weather.SeaStrength);
+        var hit = ChancesInPlay.Freaks.Step(book, crewedNames, strengths, now);
         if (hit == null) return;
         var boat = crewed[crewedNames.IndexOf(hit)];
-        float hs = sea.Waves.SignificantHeight;
+        float hs = SeaAt(sea, eye, boat.transform.position, now).hs;
         var at = boat.transform.position + Drift(boat) * (float)StormRogues.SecondsToPeak(hs);
         var wind = sea.WindAt(at);
         var way = new Vector2(wind.x, wind.z);
