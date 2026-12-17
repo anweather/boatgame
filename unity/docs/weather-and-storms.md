@@ -77,7 +77,7 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 | weather's pace | | the weather against the game clock | `-weather-pace` |
 | weather's start | | how far into the seed's weather the world begins | `-weather-start` |
 | `stormDays` | 2.25 (K17; 1.5 before) | days between storms over a place: 45 minutes of play at a 20-minute day | `-storm-days` |
-| `stormMinutes` | 4 | how long one is overhead | `-storm-minutes` |
+| `stormMinutes` | 4 | the least a storm is overhead; its disc's crossing is longer (W30) | `-storm-minutes` |
 | `signMinutes` | 15 (K17; 6 before) | how long its warning signs come before it (a great storm's up to half as long again) | `-sign-minutes` |
 | `quietDays` | 1 | the quiet start | `-quiet-days` |
 | `greatShare` | 0.2 | the share of great storms | `-great-share` |
@@ -374,6 +374,21 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
 
 ## The storms (`Storms`, B50)
 
+- **Storm discs (W30, experiment #1143):** a storm's rain is a disc round where the storm is now (`Site.at`), its
+  radius from its size (`Storms.Radius`: `LeastRadius` 1,750 m to `MostRadius` 6,000 m on the size squared, so a
+  shower is about 3.8 km across, a middling storm 5.6, a great one 9.6 to 12), its edge sharp (`Storms.Rain`, 250 m
+  either side of the radius); the cloud base, the towers' tops and the dark keep to the same disc (`TopsWide` 1.5
+  times it for the towers). Each storm begins at its own spot in its site's cell (`Storms.Spot`, from the seed; none
+  in the stormy seas, where they stand) and drifts downwind at its kind's speed over its time, which is at least the
+  time its disc takes to cross a place (`Storms.Crossing`: about 11, 19 and 40 minutes), so a place on its track is
+  under rain that long and a place beside its track sees it pass. Its signs lie along its whole track
+  (`Storms.Signs`: within `SignsBeyond`, 3 km, of the disc's path), so their bearing is the warning. A site keeps two
+  storms at once (`Site.other`, the second by `Disc.Rank`), so when the next one takes over nothing jumps.
+  `stormDays` stays 2.25: over the open sea a place is under rain 10.1% of the time, against 8.9% before (4 minutes
+  in 45; `StormDiscTests`), though it meets about two storms in three periods where it met one a period, each longer.
+  Great storms are fewer a site (`GreatSweeps`, 12: a great one's disc sweeps so much more sea that a place still
+  meets about one in six great). The ladder of sizes this follows, and how calms, fog and fronts could follow it:
+  `docs/design/studies/weather-as-discs.md`.
 - A storm site every 8 km, each storming on average once every `stormDays`
   at moments fixed by the seed; a place has its nearest site's storm overhead,
   the storm drifting downwind across it (B105, below).
@@ -492,11 +507,7 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   towers build and going on downwind as it dies (about 3 km with towers, 4 to
   6 km from its first cirrus to its last). `Site.at` is where the storm is now
   (its towers, its lightning, the sky's clouds), `Site.ground` its site. Its
-  rain moves with it but stays on its own ground (`Storms.Add` takes the
-  less of the site's share and its share moved with the storm), so a place
-  still meets one storm a period and the home waters' edge is where it was;
-  the veils and cirrus lie over the whole ground as before, so the signs come
-  in the same order. In the stormy seas the storms stand (the drift times one
+  rain is its disc (W30, above), no longer kept to its site's ground. In the stormy seas the storms stand (the drift times one
   less how much of the seas a site is). Near home (a site within
   `homeKm + homeFadeKm` plus 12 km of the home island's middle) a storm that
   would come nearer home than its own site turns aside round it at its site's
