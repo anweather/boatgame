@@ -38,7 +38,8 @@ public class FogTests
         {
             var f = fog.Split(' ');
             double comes = double.Parse(f[0], CultureInfo.InvariantCulture), goes = double.Parse(f[1], CultureInfo.InvariantCulture);
-            float deep = Mathf.Max(Fog.At(Seed, Place(name), pace.Weather(0.5 * (comes + goes)), pace).deep, 1f);
+            double ends = double.IsNaN(goes) ? Days * pace.DaySeconds : goes;
+            float deep = Mathf.Max(Fog.At(Seed, Place(name), pace.Weather(0.5 * (comes + ends)), pace).deep, 1f);
             yield return (comes, goes, float.Parse(f[6], CultureInfo.InvariantCulture), deep);
         }
     }
