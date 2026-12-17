@@ -1606,9 +1606,9 @@
   "question": "do the chance moments' signs come true often enough to be believed: what share of glows, frays and walls of water strike, and how long a run of harmless signs can a crew see?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
+  "status": "answered",
+  "verdict": "the mast's glow cries wolf; a bag does not mend it; make it one sign a storm",
+  "result": "88% of glows on the mast come to nothing (94% with sail furled); a crew in a long storm sees 10 harmless glows in a row. A bag only drops that to 8, since each 40 s glow is its own sign. The freak wave's sign is believed: 88 to 92% bring one. The bag does mend the fish's bite: the worst run of empty twitches 18 to 6. A frayed line parts 23% hauled 60 s, 57% at 3 minutes.",
   "path": "",
   "tags": [
    "chance-moments",
