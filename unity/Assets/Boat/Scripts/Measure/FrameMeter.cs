@@ -531,6 +531,7 @@ public class FrameMeter : MonoBehaviour
             if (v.valley && ValleyChemShown.Instance != null && t.seconds > 0) Debug.Log(string.Format(CultureInfo.InvariantCulture, "BENCH {0}: the valley stepped {1} times in {2:0.0} s ({3:0.00} a second); the main thread p95 {4:0.00} ms, worst {5:0.00} ms", v.name, ValleyChemShown.Instance.Steps - valleySteps, t.seconds, (ValleyChemShown.Instance.Steps - valleySteps) / t.seconds, t.mainP95, t.mainWorst));
             counted.AppendLine(Counted(v.name));
             File.WriteAllText(Path.ChangeExtension(benchFile, ".counts.txt"), counted.ToString());
+            if (BenchMemory.Asked(args)) yield return BenchMemory.Weigh(v.name, benchFile);
             if (shots != null)
             {
                 ScreenCapture.CaptureScreenshot(Path.Combine(shots, v.name + ".png"));
