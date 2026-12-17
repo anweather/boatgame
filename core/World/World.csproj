@@ -224,6 +224,7 @@
     <Compile Include="$(Game)Boats/ShipMesh.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/BoatLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/LashPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)BoatPlan/StrainSign.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ICrew.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/CrewSums.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/CrewStub.cs" Link="Game/%(Filename)%(Extension)" />
