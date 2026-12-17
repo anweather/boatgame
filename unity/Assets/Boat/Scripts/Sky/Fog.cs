@@ -105,6 +105,7 @@ public static class Fog
     public static bool Coming(int seed, Vector2 xz, double weather, PaceSettings pace, float within)
     {
         if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return false;
+        if (FogBanks.On) return FogBanks.Coming(seed, xz, weather, pace, within);
         xz = World.Wrap(xz);
         double clock = Storms.Clock(weather, pace), period = Period(pace);
         float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Reach * spacing, lead = pace[FogSignMinutes] * 60f;
@@ -144,6 +145,7 @@ public static class Fog
     {
         var none = default(Amounts);
         if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return none;
+        if (FogBanks.On) return FogBanks.At(seed, xz, weather, pace);
         xz = World.Wrap(xz);
         double clock = Storms.Clock(weather, pace), period = Period(pace);
         float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Reach * spacing, lead = pace[FogSignMinutes] * 60f;

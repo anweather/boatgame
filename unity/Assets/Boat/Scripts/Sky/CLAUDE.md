@@ -55,6 +55,10 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   `Raising`, the afternoon storms). `Storms.Add` and `StormAt` read the line's discs too (`WeatherCells.Systems.line`,
   null when off, so the default is bit for bit as before); `Lightning` flashes them. Views: `line=<km>@<bearing>`
   (`linegap=1`, `linebare=1`). The answer: `docs/research/experiments/1293-storm-line/README.md`.
+- **Fog banks as long drifting ovals (experiment #1297, off by default):** `-fog-banks` puts `FogBanks` in place of the
+  round banks over sites (`Fog.At`, `Fog.Coming`). Each bank is 2 to 5 km wide and 3 to 5 times that long, lying along
+  the light wind it formed in and drifting with it at 1 to 3 m/s. It lies 20 to 60 minutes and its top is 8 to 20 m.
+  Tests `core/Tests.Sky/FogBankTests.cs`. The numbers: `docs/research/experiments/1297-fog-banks/README.md`.
 - **Kept off a reload:** `Sky`'s byte and pixel arrays are `NonSerialized`, since a reload of the scripts would bring
   them back empty; they are made again.
 - **Doc:** `../../../../docs/weather-and-storms.md`, `../../../../docs/sky-and-light.md`.
