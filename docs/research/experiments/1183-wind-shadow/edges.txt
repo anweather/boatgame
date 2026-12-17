@@ -1,0 +1,5 @@
+gustiness 0.15: the wind's swing from lull to gust (5% to 95%) open 35% of the wind, at the shadow's edge 77%; strongest 1.21 and 1.40 times the wind
+gustiness 0.4: the wind's swing from lull to gust (5% to 95%) open 66% of the wind, at the shadow's edge 105%; strongest 1.40 and 1.40 times the wind
+home: across the shadow's edge at 7 heights the wind falls from 90% to 50% in 218 m (a boat at 4 m/s: 55 s); straight down the middle from 90% at 307 m to 50% at 844 m from the high ground (537 m, 134 s at 4 m/s)
+today's home: across the shadow's edge at 7 heights the wind falls from 90% to 50% in 35 m (a boat at 4 m/s: 9 s); straight down the middle from 90% at 27 m to 50% at 73 m from the high ground (46 m, 12 s at 4 m/s)
+forest: across the shadow's edge at 7 heights the wind falls from 90% to 50% in 77 m (a boat at 4 m/s: 19 s); straight down the middle from 90% at 147 m to 50% at 403 m from the high ground (256 m, 64 s at 4 m/s)

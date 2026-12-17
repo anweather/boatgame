@@ -445,6 +445,7 @@
     <GameModuleFile Include="$(Game)Sea/SwellBend.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/WaveBank.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/Whirlpools.cs"                                   Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/WindShadow.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Ice/IceBrash.cs"                                     Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceBreaks.cs"                                    Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceCalving.cs"                                   Module="ice" />

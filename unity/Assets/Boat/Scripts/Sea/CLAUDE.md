@@ -25,9 +25,12 @@ sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
 - **Shaders:** `Shaders/`: `Sea.shader` with `SeaNear.hlsl` (the only sea code that reads the screen) and `SeaFar.hlsl` (with, F23, the far sea's waves as a pattern from height, `FarWaves`, its plan `FarWaves.cs` in the core, `FarWavesTests`), `SeaWaves.hlsl`
   (the land's `WetSand` and the Editor's `SurfCheck.compute` include it), `SeaRingWaves.hlsl`, `SeaWhirlpools.hlsl` (the whirlpools' dip and spiral foam, B162), `SeaGust.hlsl` (the look's sway
   includes it), `FoamStreaks.hlsl`, `Underwater.hlsl` (the land and the reef include it), `SeaKeptOut.hlsl` (the hull the sea and the wind lines are kept out of), `Spray`, `Wake`, `Underwater`, `WindLine`,
-  and the computes `SeaFoam`, `SmallWaves`, `WetSand`. **Tests:** `core/Tests.Sea/` (15 files, `SeaDangersTests` among them), and
+  and the computes `SeaFoam`, `SmallWaves`, `WetSand`. **Tests:** `core/Tests.Sea/` (16 files, `SeaDangersTests` and `WindShadowTests` among them), and
   its Unity tests in `Tests/`, its own test assembly `Boat.Sea.Tests` (R26): `StormSwellTests`, `SwellBendTests`, `CalmWaterTests`, `WetSandBindingTests`, `SeaCliffsTests`, `SeaKeptOutTests`,
   `SprayCloudsStillTests`.
+- **The wind's shadow (experiment #1183, off unless `-wind-shadow`):** `WindShadow`, plain sums of the islands near the view
+  found with the swell's bend, scales `Sea.WindAt` behind a tall island and gusts and turns it at the shadow's edges; the
+  shader's ruffle does not know it yet (`../../../../docs/research/experiments/1183-wind-shadow/README.md`).
 - **Water in the air:** `Spray` (specks, rain), `SprayClouds` (clouds off breaking crests, plumes at the cliffs `SeaCliffs` finds, B160).
 - **Scene part:** `Editor/SeaPart.cs` (the sea and what works on it) and `Editor/UnderSeaPart.cs`, in `Boat.Parts` by
   `Editor/Boat.Parts.asmref`; the parts load the computes by path (`Assets/Boat/Scripts/Sea/Shaders/...`).
