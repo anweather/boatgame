@@ -391,6 +391,13 @@ public class Lightning : MonoBehaviour
             if (site.flash > 0f && (site.at - new Vector2(eye.x, eye.z)).sqrMagnitude < 60000f * 60000f)
                 storms.Add(new StormAt { middle = site.at, radius = Storms.Radius(site.size) * Storms.TopsWide, storm = site.size, rate = site.flash, key = site.key });
         }
+        for (int i = 0; systems.line != null && i < systems.line.count; i++)
+        {
+            var disc = systems.line.discs[i];
+            float rate = Storms.Flash(disc.size, disc.storm, disc.towers);
+            if (rate > 0f && (disc.at - new Vector2(eye.x, eye.z)).sqrMagnitude < 60000f * 60000f)
+                storms.Add(new StormAt { middle = disc.at, radius = Storms.Radius(disc.size) * Storms.TopsWide, storm = disc.size, rate = rate, key = systems.line.keys[i] });
+        }
     }
 
     bool Flash(Sky sky, StormAt storm, long n, out double at, out Vector3 where, out bool toSea, out float h)
