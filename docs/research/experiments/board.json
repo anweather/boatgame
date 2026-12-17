@@ -1164,5 +1164,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1329,
+  "theme": "boats",
+  "question": "where does the log raft stop coming back (her righting lever from upright to upside down), is she as steady upside down once over, and how high a breaking crest beam-on puts her over, so would a wider raft or the crew's weight on the high side ride out the scripted storm?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1330,
+  "theme": "boats",
+  "question": "would the outrigger's two booms each taking their share of the float's twist (bow lifted on a crest, stern in a trough) make a quartering sea the heading that strains them most, where now a twist loads neither boom?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
