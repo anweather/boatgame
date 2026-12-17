@@ -1240,9 +1240,9 @@
   "question": "would a calm as a drifting disc of still air 2 to 8 km across, glassy water whose ripples stop at its edge, one often trailing behind a storm, be seen from a distance in time for a crew to skirt it?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
+  "status": "needs-unity",
+  "verdict": "numbers in; pictures wait for Unity",
+  "result": "A 16.6 km crossing round home meets dead air 92% of the time today, 17% with discs. Seeing a disc from 2 km and steering round avoids 46% of the calms met (49% from 5 km); the rest form round the boat.",
   "path": "",
   "tags": [
    "calms",
@@ -1255,9 +1255,9 @@
   "question": "would fog as long banks lying along the wind and drifting with it read from a boat as a grey wall with masts above it, and let a crew choose between going round and waiting it out?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
+  "status": "needs-unity",
+  "verdict": "numbers in; pictures wait for Unity",
+  "result": "For a bank seen ahead, going round avoids the fog about half the time for about 5 minutes more; waiting avoids it 55 to 58% of the time but costs 13 to 23 minutes: a real choice.",
   "path": "",
   "tags": [
    "fog"
