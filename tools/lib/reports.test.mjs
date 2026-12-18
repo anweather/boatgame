@@ -668,3 +668,57 @@ test("the pennant check leaves out the joiner's rows from while it is out of the
   assert.match(gone.lines[0], /out of the session left out/);
   assert.equal(reports.pennant(host, wrong).ok, false);
 });
+
+test('the mast lightning run passes only when both machines glow and are struck on the same mast within 2 s, and nothing glows out of the storm (B511)', () => {
+  const row = (who, world, flash, glowing) => `NET MASTGLOW ${who} world=${world.toFixed(1)} flash=${flash.toFixed(3)} glowing=${glowing} sign=0.00 waiting=none split=0 ship=0,0 sea=2.0 remote=0`;
+  const laid = 'NET MASTGLOW the host lays the ship 600 m off a great storm\'s heart at (12000, 20500), its flash 0.62, at world=111560.0; her sails set, their sheets eased, the wind set by hand to 2.0';
+  const machine = (who, lag, more = []) => [
+    row(who, 111540, 0, 'none'),
+    row(who, 111542, 0, 'none'),
+    `NET MASTGLOW ${who} glow on Ship mast 0 world=${(111580.4 + lag).toFixed(2)} flash=0.512`,
+    "LIGHTNING glow on Ship's mast 0: St Elmo's fire, its sign 1.02, flash near her 0.51",
+    row(who, 111582, 0.512, 'Ship:0'),
+    who === 'host' ? "LIGHTNING from the storm down Ship's mast 0 at (12000.0, 31.0, 20500.0): sent to every peer" : 'LIGHTNING heard from the keeper: struck Mast 0 of Ship at (12000.0, 31.0, 20500.0) tick 9',
+    `NET MASTGLOW ${who} strike Ship mast 0 world=${(111585.1 + lag).toFixed(2)} split=1`,
+    `NET MASTGLOW ${who} glow gone world=${(111585.2 + lag).toFixed(2)}`,
+    ...more,
+  ].join('\n');
+  const fails = (host, client) => reports.mastLightning({ host, client }).some(reports.failing);
+  const host = `${laid}\n${machine('host', 0)}`;
+  assert.equal(fails(host, machine('joiner', 0.8)), false, reports.mastLightning({ host, client: machine('joiner', 0.8) }).join(' | '));
+  assert.equal(fails(host, machine('joiner', 3.5)), true, 'the joiner 3.5 s late');
+  assert.equal(fails(host, machine('joiner', 0.8).replace('strike Ship mast 0', 'strike Ship mast 1')), true, 'another mast struck');
+  assert.equal(fails(host, machine('joiner', 0.8).replace('split=1', 'split=0')), true, 'struck and not split');
+  assert.equal(fails(host, machine('joiner', 0.8).replace(/LIGHTNING heard from the keeper.*\n/, '')), true, 'the strike never heard');
+  assert.equal(fails(host, machine('joiner', 0.8, [row('joiner', 111700, 0, 'Ship:1')])), true, 'a glow with no flash near her');
+  assert.equal(fails(host, machine('joiner', 0.8).replace('flash near her 0.51', 'flash near her 0.00')), true, 'the game glowed out of the storm');
+  assert.equal(fails(machine('host', 0), machine('joiner', 0.8)), true, 'never laid by the storm');
+  assert.equal(fails('', ''), true);
+});
+
+test('the chafe run passes only when both see the sheet fray, part and flog, and the joiner\'s knot reaches the host and sets the sail again (B512)', () => {
+  const row = (who, world, parted) => `NET CHAFE ${who} world=${world.toFixed(1)} chafe=${parted ? '1.000' : '0.990'} frayed=${parted ? 0 : 1} parted=${parted ? 1 : 0} sheetParted=${parted ? 1 : 0} knots=0 push=0 straining=0 remote=0`;
+  const whole = (who, world) => `NET CHAFE ${who} world=${world.toFixed(1)} chafe=0.000 frayed=0 parted=0 sheetParted=0 knots=1 push=310 straining=0 remote=0`;
+  const machine = (who, lag) => [
+    `NET CHAFE ${who} frayed Log raft sheet 0 world=${(60 + lag).toFixed(2)}`,
+    row(who, 61, false),
+    `NET CHAFE ${who} parted Log raft sheet 0 world=${(70 + lag).toFixed(2)}`,
+    row(who, 71, true),
+    row(who, 72, true),
+    `NET CHAFE ${who} whole Log raft sheet 0 world=${(80 + lag).toFixed(2)}`,
+    whole(who, 81),
+  ].join('\n');
+  const host = ['NET CHAFE the host lays the raft 400 m off the dock on a beam reach, both aboard', 'CHAFE Log raft sheet 0: frayed, loaded 1.20 of its 500 N', 'CHAFE Log raft sheet 0: knotted, 0.25 m shorter', machine('host', 0)].join('\n');
+  const knot = ["NET CHAFE joiner closes an empty hand (empty) on the parted sheet's end 1.40 m off, 3.0 degrees from its look, world=78.00", 'NET CHAFE joiner: the hand knotted it, world=80.10'];
+  const joiner = [...knot, machine('joiner', 0.3)].join('\n');
+  const fails = (h, j) => reports.chafe({ host: h, client: j }).some(reports.failing);
+  assert.equal(fails(host, joiner), false, reports.chafe({ host, client: joiner }).join(' | '));
+  assert.equal(fails(host, joiner.replace(/NET CHAFE joiner frayed.*\n/, '')), true, 'the joiner never saw it frayed');
+  assert.equal(fails(host, joiner.replaceAll('sheetParted=1', 'sheetParted=0')), true, "the joiner's sail never flogged");
+  assert.equal(fails(host, joiner.replace(/NET CHAFE joiner whole.*\n/, '')), true, 'never whole on the joiner');
+  assert.equal(fails(host.replace('CHAFE Log raft sheet 0: knotted, 0.25 m shorter\n', ''), joiner), true, 'the knot never reached the host');
+  assert.equal(fails(host, joiner.replace('the hand knotted it', 'FAIL, the hand did NOT knot it in 8 s')), true, 'knotted by the call, not the hand');
+  assert.equal(fails(host, joiner.replace('(empty)', '(NOT empty)')), true, 'a full hand');
+  assert.equal(fails(host, joiner.replace(/sheetParted=0 knots=1/, 'sheetParted=1 knots=1')), true, 'the sail never set again');
+  assert.equal(fails('', ''), true);
+});
