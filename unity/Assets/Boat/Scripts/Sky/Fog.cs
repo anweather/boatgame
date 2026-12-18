@@ -364,10 +364,7 @@ public static class Fog
         var key = new Key(seed, i, j, g, pace);
         if (known.TryGetValue(key, out var found)) return found;
         foundHere++;
-        if (System.Threading.Interlocked.Increment(ref plansMade) > 8192) { known.Clear(); plansMade = 0; }
-        using (Cost.Of("Fog.Plan")) found = Find(seed, i, j, g, site, pace);
-        known[key] = found;
-        return found;
+        using (Cost.Of("Fog.Plan")) return Keep(key, Planning(seed, key, i, j, g, site, pace));
     }
 
     public static float RainAtPlace(int seed, Vector2 xz, double weather, PaceSettings pace, WeatherCells.Systems s, out float storm, out Vector2 own)
@@ -512,11 +509,23 @@ public static class Fog
         wanted.RemoveAll(w => known.ContainsKey(w.key));
         if (wanted.Count < 2) return;
         foundHere += wanted.Count;
-        var found = new Planned[wanted.Count];
+        var shared = wanted.ConvertAll(w => Planning(seed, w.key, w.i, w.j, w.g, w.site, pace));
         using (Cost.Of("Fog.Plan"))
-            System.Threading.Tasks.Parallel.For(0, wanted.Count, k => found[k] = Find(seed, wanted[k].i, wanted[k].j, wanted[k].g, wanted[k].site, pace));
-        if (System.Threading.Interlocked.Add(ref plansMade, wanted.Count) > 8192) { known.Clear(); plansMade = wanted.Count; }
-        for (int k = 0; k < wanted.Count; k++) known[wanted[k].key] = found[k];
+            System.Threading.Tasks.Parallel.For(0, shared.Count, k => Keep(wanted[k].key, shared[k]));
+    }
+
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<Key, System.Lazy<Planned>> planning = new();
+
+    static System.Lazy<Planned> Planning(int seed, Key key, long i, long j, long g, Vector2 site, PaceSettings pace) =>
+        planning.GetOrAdd(key, _ => new System.Lazy<Planned>(() => Find(seed, i, j, g, site, pace), System.Threading.LazyThreadSafetyMode.ExecutionAndPublication));
+
+    static Planned Keep(Key key, System.Lazy<Planned> shared)
+    {
+        var found = shared.Value;
+        if (System.Threading.Interlocked.Increment(ref plansMade) > 8192) { known.Clear(); plansMade = 0; }
+        known[key] = found;
+        planning.TryRemove(key, out _);
+        return found;
     }
 
     public static Planned PlanAlone(int seed, long i, long j, long g, PaceSettings pace) => Find(seed, i, j, g, Where(seed, i, j, Spacing(pace)), pace);
