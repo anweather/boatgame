@@ -158,6 +158,17 @@ test('the wind lines and the breeze state, with the wind interpolated across nor
   assert.equal(lines[1], "breeze: after it is let go: 0 moments compared, the joiner's wind at most 0.00 deg and 0.000 of strength from the host's");
 });
 
+test("the breeze check leaves out a joiner's moment inside a gust's half-second step between the host's reports, and still fails a steady wind apart (#1422)", () => {
+  const row = (world, strength) => `world=${world.toFixed(2)} | wind toward 215.00 at ${strength.toFixed(3)} breeze blowing`;
+  const host = [row(52.01, 1.6), row(53.01, 1.6), row(54.03, 5), row(55.05, 5), row(56.07, 5), row(57.09, 5), row(58.12, 0.8), row(59.14, 0.8)].join('\n');
+  const struck = [row(52.5, 1.6), row(53.63, 4.433), row(54.6, 5), row(55.6, 5), row(56.6, 5), row(57.69, 0.993), row(58.6, 0.8)].join('\n');
+  const lines = reports.breeze({ host: '' }, { host, client: struck });
+  assert.ok(!lines.some((l) => l.includes('FAIL')), lines.join(' | '));
+  assert.match(lines[0], /5 moments compared, .* \(2 while the host's wind changed between its reports/);
+  const apart = [row(52.5, 1.6), row(54.6, 5.4), row(55.6, 5), row(58.6, 0.8)].join('\n');
+  assert.match(reports.breeze({ host: '' }, { host, client: apart })[0], /FAIL/);
+});
+
 test('the edge check averages the roll before and after', () => {
   const host = Array.from({ length: 20 }, (_, i) => `clients=2 | Log raft at (0,0,0) water=0 heading=0 rudder=0 roll=${i < 10 ? '0.0' : '-4.0'} blade=0.0`).join('\n');
   assert.deepEqual(reports.edge({ client: 'NET EDGE this player stands at the Log raft\'s starboard edge' }, { host }), [

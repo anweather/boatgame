@@ -476,22 +476,23 @@ export function breeze(logs, texts) {
       if (a.world <= clock && clock <= b.world && b.world > a.world) {
         const t = (clock - a.world) / (b.world - a.world);
         const d = wrap180(b.toward - a.toward);
-        return [(((a.toward + d * t) % 360) + 360) % 360, a.strength + (b.strength - a.strength) * t, a.breeze, b.breeze];
+        return [(((a.toward + d * t) % 360) + 360) % 360, a.strength + (b.strength - a.strength) * t, a.breeze, b.breeze, Math.abs(b.strength - a.strength) > BreezeMost.strength];
       }
     }
     return null;
   };
   for (const state of ['blowing', 'until']) {
-    let worstA = 0, worstS = 0, n = 0;
+    let worstA = 0, worstS = 0, n = 0, stepped = 0;
     for (const j of joiner) {
       const h = at(j.world);
       if (h === null || !j.breeze.startsWith(state) || !h[2].startsWith(state) || !h[3].startsWith(state)) continue;
+      if (state === 'blowing' && h[4]) { stepped++; continue; }
       n++;
       worstA = Math.max(worstA, Math.abs(wrap180(j.toward - h[0])));
       worstS = Math.max(worstS, Math.abs(j.strength - h[1]));
     }
     const off = worstA > BreezeMost.deg || worstS > BreezeMost.strength;
-    lines.push(`breeze: ${state === 'blowing' ? 'while it blows' : 'after it is let go'}: ${n} moments compared, the joiner's wind at most ${f(worstA, 2)} deg and ${f(worstS, 3)} of strength from the host's${off ? `: FAIL, over ${BreezeMost.deg} deg or ${BreezeMost.strength}` : ''}`);
+    lines.push(`breeze: ${state === 'blowing' ? 'while it blows' : 'after it is let go'}: ${n} moments compared, the joiner's wind at most ${f(worstA, 2)} deg and ${f(worstS, 3)} of strength from the host's${stepped ? ` (${stepped} while the host's wind changed between its reports, a gust rising or falling in half a second, left out)` : ''}${off ? `: FAIL, over ${BreezeMost.deg} deg or ${BreezeMost.strength}` : ''}`);
     if (state === 'blowing' && n === 0) lines.push('breeze: FAIL, no moment of the breeze blowing on both copies');
   }
   for (const [who, rs] of [['host', host], ['joiner', joiner]]) {
