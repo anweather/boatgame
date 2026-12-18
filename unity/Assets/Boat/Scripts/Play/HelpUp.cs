@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A crewmate's hand on a knocked-down sailor (D24, B296): the helper's free, empty hand held closed while their reach along the look meets the lying body (head to feet, Grasp of slack) is a hand on them; of several down, the one nearest along the look. The helper's machine judges it and sends it while it holds; the downed sailor's machine hears it (HelpHeard) and counts it on only while it keeps arriving, so a hand let go or a lost message stops the help. Plain C#, built in the core.
+// A crewmate's hand on a knocked-down sailor (D24, B296): the helper's free, empty hand held closed while their reach along the look meets the lying body (head to feet, Grasp of slack) is a hand on them, from a helper on its feet aboard or ashore alike (not swimming, in the air or digging: #1356); of several down, the one nearest along the look. The helper's machine judges it and sends it while it holds; the downed sailor's machine hears it (HelpHeard) and counts it on only while it keeps arriving, so a hand let go or a lost message stops the help. Plain C#, built in the core.
 public static class HelpUp
 {
     public const float BodyLong = 1.6f;
@@ -27,6 +27,8 @@ public static class HelpUp
     }
 
     public static bool HandFree(bool closed, bool empty, bool helperDown) => closed && empty && !helperDown;
+
+    public static bool HelperStands(bool swimming, bool inAir, bool digging) => !swimming && !inAir && !digging;
 
     public static float Gap(Vector3 eyes, Vector3 look, float reach, Lying body, out float along)
     {
