@@ -44,7 +44,7 @@ public class MastLightningsTests
                 joined = true;
             }
             else if (!keeper.IsWaiting && joiner.IsWaiting) joiner.Load(keeper.Shared, now);
-            else joiner.Heard(keeper.Shared);
+            else joiner.Heard(keeper.Shared, now);
             int glowing = MastLightnings.Glowing(keeper, Names);
             if (glowing >= 0)
             {
