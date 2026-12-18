@@ -1,7 +1,7 @@
 // The scripted run's closing hash (tools/check/tour.mjs) against the PC's kept runs, made there by sha1sum (node --test tools).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, utimesSync, writeFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -158,4 +158,50 @@ test('two runs that crashed at the same place agree line for line and still fail
   assert.equal(good.status, 0, good.stdout);
   assert.doesNotMatch(good.stdout, /STOP/);
   assert.equal(spread(write('7.txt', whole), one).status, 2);
+});
+
+test('B1393: the build is due when anything it is made from changed, a material, a setting, the packages or a deleted script, committed or not', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'source-'));
+  const git = (...a) => spawnSync('git', ['-C', dir, ...a], { encoding: 'utf8' });
+  git('init', '-q');
+  git('config', 'user.email', 't@t');
+  git('config', 'user.name', 't');
+  const put = (p, text) => { mkdirSync(path.dirname(path.join(dir, p)), { recursive: true }); writeFileSync(path.join(dir, p), text); };
+  for (const p of ['unity/Assets/A.cs', 'unity/Assets/B.cs', 'unity/Assets/Land.mat', 'unity/Packages/manifest.json', 'unity/ProjectSettings/Graphics.asset', 'packages/core/C.cs', 'docs/notes.md']) put(p, p);
+  git('add', '-A');
+  git('commit', '-q', '-m', 'one');
+  const game = path.join(dir, 'game'), stamp = path.join(dir, '.tour-built'), assets = path.join(dir, 'unity', 'Assets');
+  writeFileSync(game, '');
+  const old = new Date(Date.now() - 600000);
+  const built = () => { writeFileSync(stamp, tour.buildSource(dir)); utimesSync(stamp, new Date(), new Date()); };
+  const aged = (p) => utimesSync(path.join(dir, p), old, old);
+  const due = () => tour.needsBuild(game, stamp, assets, tour.buildSource(dir));
+  built();
+  assert.equal(due(), false);
+  put('docs/notes.md', 'changed');
+  assert.equal(due(), false);
+  for (const p of ['unity/Assets/Land.mat', 'unity/Packages/manifest.json', 'unity/ProjectSettings/Graphics.asset', 'packages/core/C.cs']) {
+    put(p, 'changed ' + p);
+    aged(p);
+    assert.equal(due(), true, p);
+    git('commit', '-q', '-am', p);
+    assert.equal(due(), true, p + ' committed');
+    built();
+    assert.equal(due(), false, p + ' built');
+  }
+  rmSync(path.join(dir, 'unity/Assets/B.cs'));
+  assert.equal(due(), true, 'a deleted script');
+  git('commit', '-q', '-am', 'gone');
+  assert.equal(due(), true, 'a deleted script committed');
+  built();
+  put('unity/Assets/New.mat', 'new');
+  aged('unity/Assets/New.mat');
+  assert.equal(due(), true, 'a file not yet in git');
+  built();
+  put('unity/Assets/New.mat', 'newer');
+  aged('unity/Assets/New.mat');
+  assert.equal(due(), true, 'a file not yet in git, changed');
+  writeFileSync(stamp, '');
+  assert.equal(due(), true, 'a stamp from before the source was kept');
+  assert.equal(tour.buildSource(path.join(dir, 'not-a-repo')), null);
 });
