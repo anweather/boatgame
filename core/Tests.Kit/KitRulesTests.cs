@@ -132,6 +132,7 @@ public class KitRulesTests
         Assert.AreEqual(r.thresholds.Count, restyled.thresholds.Count);
         Assert.AreEqual(r.doors.Count, restyled.doors.Count);
         Assert.AreEqual(r.rests.Count, restyled.rests.Count);
+        Assert.AreEqual(r.thatches.Count, restyled.thatches.Count, "its thatch");
         Assert.AreEqual(r.windows.Count, restyled.windows.Count);
     }
 
