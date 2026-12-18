@@ -507,7 +507,27 @@ public static class Fog
         if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return;
         var wanted = SitesAround(seed, xz, weather, pace, within);
         wanted.RemoveAll(w => known.ContainsKey(w.key));
-        if (wanted.Count < 2) return;
+        if (wanted.Count >= 2) PlanAllOf(seed, wanted, pace);
+    }
+
+    public static int PlanAll(int seed, IReadOnlyList<Vector2> places, IReadOnlyList<double> weathers, PaceSettings pace, float within)
+    {
+        if (pace[FogDays] <= 0f || pace.weatherPace <= 0f) return 0;
+        var wanted = new List<SiteKey>();
+        var seen = new HashSet<Key>();
+        foreach (double weather in weathers)
+        {
+            if (double.IsNaN(weather)) continue;
+            foreach (var xz in places)
+                foreach (var w in SitesAround(seed, xz, weather, pace, within))
+                    if (!known.ContainsKey(w.key) && seen.Add(w.key)) wanted.Add(w);
+        }
+        if (wanted.Count > 0) PlanAllOf(seed, wanted, pace);
+        return wanted.Count;
+    }
+
+    static void PlanAllOf(int seed, List<SiteKey> wanted, PaceSettings pace)
+    {
         foundHere += wanted.Count;
         var shared = wanted.ConvertAll(w => Planning(seed, w.key, w.i, w.j, w.g, w.site, pace));
         using (Cost.Of("Fog.Plan"))
