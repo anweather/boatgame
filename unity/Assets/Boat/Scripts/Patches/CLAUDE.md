@@ -175,7 +175,7 @@ the same numbers. The tables before and after: `docs/design/studies/fire-X20/REA
   faster); that would be a rule (the owner's question in X20's report).
 - **The pace dial is steep now:** the fire lives near the heat it needs, so `firePace` 0.5 lets X11's deck go out
   before it is burnt and 1.5 makes the ship's fire several times as quick (`PatchPackTests`' 1,929 patches in two
-  minutes); a curse's `Flammable(2)` takes the ship's course in 23 s, not 113.
+  minutes); a curse's `Flammable(2)` takes the ship's course in 23 s, not 123.
 - `PatchPackCostTests`' bytes and times above were measured on X19's numbers, before X20.
 
 ## Seen on the ship (X15, `Boats/PatchesShown`)
