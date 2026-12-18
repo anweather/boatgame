@@ -350,12 +350,13 @@ public partial class Sky : MonoBehaviour, IAirMaker
         {
             fogPace = pace;
             int s = seed;
-            fogAhead = System.Threading.Tasks.Task.Run(() => Fog.At(s, at, now, pace));
+            float shift = Shift;
+            fogAhead = System.Threading.Tasks.Task.Run(() => Fog.At(s, at, now, pace, shift));
             return BankHere;
         }
         fogPace = pace;
         fogPaceKnown = true;
-        return Fog.At(seed, at, now, pace);
+        return Fog.At(seed, at, now, pace, Shift);
     }
 
     void Update()
@@ -769,7 +770,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public float FogHere { get; private set; }
 
-    public float FogAt(Vector2 xz) => heldFog?.fog ?? (force != null || held != null || double.IsPositiveInfinity(breezeUntil) ? 0f : Fog.At(seed, xz, Pace.WeatherNow, Pace.Settings).fog);
+    public float FogAt(Vector2 xz) => heldFog?.fog ?? (force != null || held != null || double.IsPositiveInfinity(breezeUntil) ? 0f : Fog.At(seed, xz, Pace.WeatherNow, Pace.Settings, Shift).fog);
 
     public float SeeHere { get; private set; } = Fog.Clear;
 
