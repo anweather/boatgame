@@ -136,5 +136,6 @@ export function wrapped({ name, task, what, unit = 'checks not met', order = 60,
 export function notMet(out, code) {
   const { ok, not, all } = okLines(out);
   const last = all.filter((l) => l.trim()).at(-1) ?? '';
-  return { value: not.length + (code !== 0 && !not.length ? 1 : 0), max: 0, lines: [`${ok} met, ${not.length} not`, ...not.map((l) => l.trim()), ...(code !== 0 && !not.length ? [last.trim().slice(0, 240)] : [])] };
+  const fell = code !== 0 && !not.length, none = !fell && !ok && !not.length;
+  return { value: not.length + (fell || none ? 1 : 0), max: 0, lines: [`${ok} met, ${not.length} not`, ...not.map((l) => l.trim()), ...(fell ? [last.trim().slice(0, 240)] : []), ...(none ? ['no check met: the tool checked nothing'] : [])] };
 }
