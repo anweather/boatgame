@@ -39,6 +39,11 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   texel at a time, so nothing swims; the shadows' picture is traced every other frame.
 - **The eye adjusting (`Sky`):** as the horizon dims below its noon brightness everything is brightened, by the square
   root only, so dusk is still dusk; by night the sky keeps its own faint glow, more under a moon.
+- **The fog's banks are planned on a worker (B504):** a bank's plan for a place and time never seen costs tens of ms
+  (60 of them, 2.1 s in the core, on a leap to the far run's storm), so the sky's fog, its wall's watch and samples and
+  the dock's bell (`FogAt`) ask `Fog.Ahead.Ready` first (`Sky.FogKnown`) and keep what they had (the bell: no fog) until
+  the worker has planned them; the scripted clock and the Editor still ask at once. `core/Tests.Sky/FogLeapTests.cs`.
+  Left: `WeatherAhead.At` (the keeper's watch for rogues at a far crew mate) still plans on the main thread.
 - **The sky's probe** renders a face a frame: all six at once was an 85 ms hitch every 2 s.
 - **A star is never smaller than a pixel or two** (`Sky.shader`): smaller, it flickers as the view turns.
 - **A cell's life (`WeatherCells`):** it builds over the first 40%, is at a storm's peak from 45% to 75% and is gone by
