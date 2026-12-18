@@ -82,6 +82,7 @@ public static class CommandLine
         new("-net-test-dock", "measure", "off"),
         new("-net-test-edge", "net", "off"),
         new("-net-test-far", "measure", "off"),
+        new("-net-test-far-leave", "measure", "off"),
         new("-net-test-far-swap", "measure", "off"),
         new("-net-test-fire", "measure", "off"),
         new("-net-test-flax", "measure", "off"),

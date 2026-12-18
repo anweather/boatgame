@@ -582,6 +582,21 @@ test('the far run fails when the storm it went to is not there (B503)', () => {
   assert.equal(reports.failing(reports.farStorm({ host: '', client: '' }, false)[0]), true);
 });
 
+test('the far leave run fails when the boats a far joiner ran go with it (#1384)', () => {
+  const left = (by) => `NET FARLEAVE the joiner has left; just before, the host had 9 boats and the raft at (3100, -800), 3200 m from the village's dock, run by player ${by}`;
+  const after = 'NET FARLEAVE AFTER boats before=9 after=9 raft=there moved=0.4 m ranBy=1 runBy=0 at (3100, -800)';
+  const kept = [left(1), after, 'NET FARLEAVE SAVE read=yes raftThere=1 moved=0.6 m at (3100, -800)'].join('\n');
+  const gone = [left(1), 'NET FARLEAVE AFTER boats before=9 after=8 raft=gone moved=-1.0 m ranBy=1 runBy=none at (0, 0)', 'NET FARLEAVE SAVE read=yes raftThere=0 moved=-1.0 m at (0, 0)'].join('\n');
+  const notSaved = [left(1), after, 'NET FARLEAVE SAVE read=yes raftThere=0 moved=-1.0 m at (0, 0)'].join('\n');
+  const fails = (host) => reports.farLeave({ host, client: '' }).some(reports.failing);
+  assert.equal(fails(kept), false);
+  assert.equal(fails(gone), true);
+  assert.equal(fails(notSaved), true);
+  assert.equal(fails(kept.replace(left(1), left(0))), true);
+  assert.equal(fails([left(1), after].join('\n')), true);
+  assert.equal(fails(''), true);
+});
+
 test('a two-player run whose scripted step never happened fails (B499): the save run that never saved or loaded, and the others', () => {
   const none = { host: '', client: '' };
   const fails = (lines) => lines.some(reports.failing);
@@ -638,4 +653,18 @@ test('a mode with no verdict of its own says so in plain words, and a judged one
   }
   assert.match(reports.notJudged('land', true), /nothing/);
   for (const mode of [undefined, 'version', 'meteor', 'dock']) assert.equal(reports.notJudged(mode, false), null, mode);
+});
+
+test("the pennant check leaves out the joiner's rows from while it is out of the session (#1384: a joiner that left plays on alone)", () => {
+  const row = (who, clock, yaw) => `t=${clock + 30} ${who} listening=True clients=2 clock=${clock.toFixed(2)} world=${clock.toFixed(2)} hour=8.000 | Log raft at (0.00,0.20,0.00) water=0.10 pennant=${yaw.toFixed(1)}/0.2`;
+  const clocks = [10, 11, 12, 13, 14, 15];
+  const host = clocks.map((k) => row('host', k, 30)).join('\n');
+  const stayed = clocks.map((k) => row('client', k, 31)).join('\n');
+  const left = clocks.map((k) => row(k < 12 ? 'client' : 'alone', k, k < 12 ? 31 : 90)).join('\n');
+  const wrong = clocks.map((k) => row('client', k, k < 12 ? 31 : 90)).join('\n');
+  assert.equal(reports.pennant(host, stayed).ok, true);
+  const gone = reports.pennant(host, left);
+  assert.equal(gone.ok, true, gone.lines.join(' '));
+  assert.match(gone.lines[0], /out of the session left out/);
+  assert.equal(reports.pennant(host, wrong).ok, false);
 });
