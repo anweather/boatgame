@@ -363,7 +363,7 @@ public static class Fog
         if (known.TryGetValue(key, out var found)) return found;
         foundHere++;
         if (System.Threading.Interlocked.Increment(ref plansMade) > 8192) { known.Clear(); plansMade = 0; }
-        found = Find(seed, i, j, g, site, pace);
+        using (Cost.Of("Fog.Plan")) found = Find(seed, i, j, g, site, pace);
         known[key] = found;
         return found;
     }

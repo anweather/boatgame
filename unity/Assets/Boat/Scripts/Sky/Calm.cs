@@ -191,7 +191,7 @@ public static class Calm
         var key = new Key(seed, i, j, g, pace, hourShift);
         if (known.TryGetValue(key, out var found)) return found;
         if (known.Count > 8192) known.Clear();
-        found = Find(seed, i, j, g, site, pace, hourShift);
+        using (Cost.Of("Calm.Plan")) found = Find(seed, i, j, g, site, pace, hourShift);
         known[key] = found;
         return found;
     }

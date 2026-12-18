@@ -75,7 +75,7 @@ public class StormRoguesComing : MonoBehaviour
         var sky = theSky.InScene;
         if (sky == null) return (0f, 0f);
         var xz = new Vector2(at.x, at.z);
-        float strength = WeatherAhead.At(sky.seed, xz, now, Pace.Settings, sky.HourShift, Warmth.Latitude(at.z), systems).seaStrength;
+        float strength = WeatherAhead.At(sky.seed, xz, now, Pace.Settings, sky.HourShift, Warmth.Latitude(at.z), systems, false).seaStrength;
         float hs = Great(strength) ? SeaOfWeatherAhead.Sea(sky.seed, xz, now, Pace.Settings, farWaves, energy, scratch, systems) : 0f;
         return (strength, hs);
     }

@@ -13,7 +13,7 @@ public static class SeaOfWeatherAhead
         var weather = default(SeaWeather);
         for (int j = 0; j < SeaWaves.Lags.Length; j++)
         {
-            var m = WeatherAhead.At(seed, place, world - SeaWaves.Lags[j], pace, 0f, 15f, s);
+            var m = WeatherAhead.At(seed, place, world - SeaWaves.Lags[j], pace, 0f, 15f, s, false);
             var felt = new SeaWeather { windStrength = m.strength, seaBelow = m.strength - m.seaStrength, windToward = m.wind.sqrMagnitude > 0.01f ? m.wind.normalized : Vector2.right };
             if (j == 0) weather = felt;
             waves.WindSea(felt, scratch);

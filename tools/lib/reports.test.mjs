@@ -582,6 +582,14 @@ test('the far run fails when the storm it went to is not there (B503)', () => {
   assert.equal(reports.failing(reports.farStorm({ host: '', client: '' }, false)[0]), true);
 });
 
+test('the far run names each machine\'s frames over 0.3 s (B504)', () => {
+  const host = ['FRAME WATCH every frame over 0.3 s said', 'FRAME SLOW 1.42 {before:1420.0_steps:1_update:1400.0[Fog.Plan:1100.0]} world=111500.10 gc=0 making=0'].join('\n');
+  const lines = reports.farStorm({ host, client: '' }, false);
+  assert.ok(lines.some((l) => l.includes("the host's 1 frame(s) over 0.3 s")));
+  assert.ok(lines.some((l) => l.includes('Fog.Plan:1100.0')));
+  assert.ok(!lines.some((l) => l.includes("the joiner's")));
+});
+
 test('the far leave run fails when the boats a far joiner ran go with it (#1384)', () => {
   const left = (by) => `NET FARLEAVE the joiner has left; just before, the host had 9 boats and the raft at (3100, -800), 3200 m from the village's dock, run by player ${by}`;
   const after = 'NET FARLEAVE AFTER boats before=9 after=9 raft=there moved=0.4 m ranBy=1 runBy=0 at (3100, -800)';

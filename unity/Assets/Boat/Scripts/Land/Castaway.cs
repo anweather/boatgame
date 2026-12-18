@@ -797,7 +797,7 @@ public class Castaway : MonoBehaviour
         var sea = theSea;
         var felt = sea.Here ? new Vector3(sea.Weather.windToward.x, 0f, sea.Weather.windToward.y) : Vector3.forward;
         if (!sky.Here || !sky.DrivesSea) return felt;
-        var m = WeatherAhead.At(seed, new Vector2(at.x, at.z), GameClock.World, Pace.Settings, sky.HourShift, Warmth.Latitude(at.z), new WeatherCells.Systems());
+        var m = WeatherAhead.At(seed, new Vector2(at.x, at.z), GameClock.World, Pace.Settings, sky.HourShift, Warmth.Latitude(at.z), new WeatherCells.Systems(), false);
         return m.wind.sqrMagnitude > 0.01f ? new Vector3(m.wind.x, 0f, m.wind.y).normalized : felt;
     }
 

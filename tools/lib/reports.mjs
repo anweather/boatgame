@@ -1548,7 +1548,16 @@ export function farStorm(logs, swap) {
   const sky = rows.reduce((a, r) => Math.max(a, r.sky), -1);
   const there = settled && rows.length > 0 && sea >= FarStormSea && sky >= FarStormSky;
   const said = `the storm the ${who} went to: ${settled ? 'settled there' : 'NEVER settled there'}, the sea at most ${sea.toFixed(2)} m, the storm over the raft at most ${sky.toFixed(2)} (${rows.length} looks)`;
-  return [there ? `far: ${said}` : `far: FAIL, no storm where and when the run went (B503; it needs a sea of ${FarStormSea} m and a storm of ${FarStormSky} over the raft): ${said}`];
+  return [there ? `far: ${said}` : `far: FAIL, no storm where and when the run went (B503; it needs a sea of ${FarStormSea} m and a storm of ${FarStormSky} over the raft): ${said}`, ...slowFrames(logs)];
+}
+
+export function slowFrames(logs) {
+  const out = [];
+  for (const [who, log] of [['host', logs.host], ['joiner', logs.client]]) {
+    const slow = linesOf(log).filter((l) => l.startsWith('FRAME SLOW '));
+    if (slow.length) out.push(`far: the ${who}'s ${slow.length} frame(s) over 0.3 s (B504, -frame-watch):`, ...slow.slice(0, 8).map((l) => `  ${l}`));
+  }
+  return out;
 }
 
 export const FarLeaveKeptWithin = 30;

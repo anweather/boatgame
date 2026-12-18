@@ -21,7 +21,7 @@ public static partial class WeatherAhead
 
     public const float StormOverhead = 0.5f, FireLit = 17.6f, FireOut = 6.4f, Near = 1000f, SignAt = 0.4f, TowersAt = 0.3f, FogHere = 0.5f;
 
-    public static Moment At(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, float latitude, WeatherCells.Systems s)
+    public static Moment At(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, float latitude, WeatherCells.Systems s, bool withFog = true)
     {
         double weather = pace.Weather(world);
         WeatherCells.Now(seed, weather, pace, place, s, Near, hourShift);
@@ -31,7 +31,7 @@ public static partial class WeatherAhead
         float hour = pace.HourAt(world, hourShift, place);
         var breeze = LandAndSeaBreeze.At(seed, place, hour, pace, l.overcast);
         var wind = LandAndSeaBreeze.Blow(own, l.storm, breeze, still);
-        var fog = global::Fog.At(seed, place, weather, pace);
+        var fog = withFog ? global::Fog.At(seed, place, weather, pace) : default;
         return new Moment
         {
             world = world,

@@ -43,7 +43,10 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   (60 of them, 2.1 s in the core, on a leap to the far run's storm), so the sky's fog, its wall's watch and samples and
   the dock's bell (`FogAt`) ask `Fog.Ahead.Ready` first (`Sky.FogKnown`) and keep what they had (the bell: no fog) until
   the worker has planned them; the scripted clock and the Editor still ask at once. `core/Tests.Sky/FogLeapTests.cs`.
-  Left: `WeatherAhead.At` (the keeper's watch for rogues at a far crew mate) still plans on the main thread.
+  `WeatherAhead.At(..., withFog: false)` leaves the fog out: what asks it in play and reads only the wind, the storm or
+  the sea (a boat's pennant away from the eye, the keeper's watch for rogues and its sea, the start's wind, the run's
+  rows) asks so and plans no bank on the frame (`core/Tests.Sky/WeatherAheadFogFreeTests.cs`). A bank or a calm
+  planned on the main thread shows in the cost lines as `Fog.Plan` and `Calm.Plan` (`-frame-watch`'s FRAME SLOW lines).
 - **The sky's probe** renders a face a frame: all six at once was an 85 ms hitch every 2 s.
 - **A star is never smaller than a pixel or two** (`Sky.shader`): smaller, it flickers as the view turns.
 - **A cell's life (`WeatherCells`):** it builds over the first 40%, is at a storm's peak from 45% to 75% and is gone by
