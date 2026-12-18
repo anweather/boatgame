@@ -1777,3 +1777,70 @@ export function strain(logs) {
   const said = `the mast's strain at ${shared.length} shared moments: within ${StrainHeardWithin} at ${within}, the median gap ${gaps.length ? gaps[gaps.length >> 1].toFixed(3) : '-'}, the most ${gaps.length ? gaps[gaps.length - 1].toFixed(3) : '-'}; the most strain the host ${most(host).toFixed(3)}, the joiner ${most(joiner).toFixed(3)}; the creak heard at ${creaked(host)} moments on the host, ${creaked(joiner)} on the joiner`;
   return [good ? `strain: ${said}` : `strain: FAIL (B493: the joiner must hear the mast creak, its strain within ${StrainHeardWithin} of the host's at ${StrainHeardShare * 100}% of moments): ${said}`];
 }
+
+export const MastGlowWithin = 2;
+
+const mastGlowEvents = (log, who) => linesOf(log).map((l) => new RegExp(`NET MASTGLOW ${who} (glow on|strike) (.+?) mast (\\d+) world=([\\d.]+)(?: flash=[\\d.]+)?(?: split=(\\d))?`).exec(l)).filter(Boolean)
+  .map((m) => ({ what: m[1], boat: m[2], mast: +m[3], world: +m[4], split: m[5] === '1' }));
+
+const mastGlowRows = (log, who) => linesOf(log).map((l) => new RegExp(`NET MASTGLOW ${who} world=([\\d.]+) flash=([\\d.]+) glowing=(\\S+)`).exec(l)).filter(Boolean)
+  .map((m) => ({ world: +m[1], flash: +m[2], glowing: m[3] }));
+
+const pairedWithin = (a, b, within) => a.find((h) => b.some((j) => j.boat === h.boat && j.mast === h.mast && Math.abs(j.world - h.world) <= within));
+
+export function mastLightning(logs) {
+  const out = [];
+  const host = mastGlowEvents(logs.host, 'host'), joiner = mastGlowEvents(logs.client, 'joiner');
+  const glows = (e) => e.filter((x) => x.what === 'glow on'), strikes = (e) => e.filter((x) => x.what === 'strike');
+  const laid = linesOf(logs.host).find((l) => l.includes('NET MASTGLOW the host lays the ship'));
+  out.push(laid ? `mastlightning: ${laid.slice(laid.indexOf('the host lays'))}` : 'mastlightning: FAIL, the host never laid the ship by a storm');
+  for (const l of linesOf(`${logs.host}\n${logs.client}`).filter((x) => x.includes('NET MASTGLOW FAIL'))) out.push(`mastlightning: ${l.slice(l.indexOf('NET MASTGLOW') + 13)}`);
+  const glow = pairedWithin(glows(host), glows(joiner), MastGlowWithin);
+  out.push(glow
+    ? `mastlightning: the glow came on ${glow.boat}'s mast ${glow.mast} on both machines within ${MastGlowWithin} s (the host at ${glow.world.toFixed(2)})`
+    : `mastlightning: FAIL, no glow on the same boat and mast on both machines within ${MastGlowWithin} s (the host ${glows(host).length} glows, the joiner ${glows(joiner).length})`);
+  const strike = pairedWithin(strikes(host).filter((s) => s.split), strikes(joiner).filter((s) => s.split), MastGlowWithin);
+  const told = linesOf(logs.host).some((l) => l.includes('LIGHTNING from the storm down')) && linesOf(logs.client).some((l) => l.includes('LIGHTNING heard from the keeper: struck Mast'));
+  out.push(strike && told
+    ? `mastlightning: a strike split ${strike.boat}'s mast ${strike.mast} on both machines within ${MastGlowWithin} s (the host at ${strike.world.toFixed(2)})`
+    : `mastlightning: FAIL, no strike splitting the same boat's mast on both machines within ${MastGlowWithin} s (the host ${strikes(host).length} strikes, the joiner ${strikes(joiner).length}${told ? '' : '; the host\'s "from the storm down" or the joiner\'s "heard from the keeper" line is missing'})`);
+  const hostRows = mastGlowRows(logs.host, 'host'), joinerRows = mastGlowRows(logs.client, 'joiner');
+  const outside = [...hostRows, ...joinerRows].filter((r) => r.flash === 0);
+  const glowedOutside = outside.filter((r) => r.glowing !== 'none');
+  const gameGlows = linesOf(`${logs.host}\n${logs.client}`).map((l) => /LIGHTNING glow on .*flash near her ([\d.]+)/.exec(l)).filter(Boolean).map((m) => +m[1]);
+  const flashless = gameGlows.filter((f) => f <= 0);
+  const outsideSeen = hostRows.some((r) => r.flash === 0) && joinerRows.some((r) => r.flash === 0);
+  out.push(outsideSeen && glowedOutside.length === 0 && flashless.length === 0
+    ? `mastlightning: nothing glowed outside the storm (${outside.length} moments with no flash near the ship, none glowing; ${gameGlows.length} glows, each with flash near her)`
+    : `mastlightning: FAIL, ${outsideSeen ? `${glowedOutside.length} moments with no flash near the ship glowed and ${flashless.length} glows had no flash near her` : 'a machine never logged a moment out of the storm'}`);
+  return out;
+}
+
+const chafeEvents = (log, who) => linesOf(log).map((l) => new RegExp(`NET CHAFE ${who} (frayed|parted|whole) (.+?) sheet (\\d+) world=([\\d.]+)`).exec(l)).filter(Boolean)
+  .map((m) => ({ what: m[1], boat: m[2], mast: +m[3], world: +m[4] }));
+
+const chafeRows = (log, who) => linesOf(log).map((l) => new RegExp(`NET CHAFE ${who} world=([\\d.]+) chafe=([\\d.]+) frayed=(\\d) parted=(\\d) sheetParted=(\\d)`).exec(l)).filter(Boolean)
+  .map((m) => ({ world: +m[1], chafe: +m[2], frayed: m[3] === '1', parted: m[4] === '1', sheetParted: m[5] === '1' }));
+
+export function chafe(logs) {
+  const out = [];
+  const laid = linesOf(logs.host).find((l) => l.includes('NET CHAFE the host lays the raft'));
+  out.push(laid ? `chafe: ${laid.slice(laid.indexOf('the host lays'))}` : 'chafe: FAIL, the host never laid the raft');
+  for (const [who, log] of [['host', logs.host], ['joiner', logs.client]]) {
+    const e = chafeEvents(log, who), rows = chafeRows(log, who);
+    const frayed = e.find((x) => x.what === 'frayed'), parted = e.find((x) => x.what === 'parted');
+    const whole = parted ? e.find((x) => x.what === 'whole' && x.world >= parted.world) : null;
+    const flogged = !!parted && rows.some((r) => r.world >= parted.world && r.parted && r.sheetParted);
+    const setAgain = !!whole && rows.some((r) => r.world >= whole.world && !r.parted && !r.sheetParted);
+    const said = `the ${who}: frayed ${frayed ? `at ${frayed.world.toFixed(1)}` : 'NEVER'}, parted ${parted ? `at ${parted.world.toFixed(1)}${flogged ? ', its sail flogging' : ', its sail NOT flogging'}` : 'NEVER'}, whole again ${whole ? `at ${whole.world.toFixed(1)}${setAgain ? ', its sail set again' : ', its sail NOT set again'}` : 'NEVER'}`;
+    out.push(frayed && flogged && setAgain ? `chafe: ${said}` : `chafe: FAIL, ${said}`);
+  }
+  const host = linesOf(logs.host), joiner = linesOf(logs.client);
+  const closed = joiner.some((l) => l.includes('NET CHAFE joiner closes an empty hand (empty)'));
+  const byHand = joiner.some((l) => l.includes('NET CHAFE joiner: the hand knotted it')) && !joiner.some((l) => l.includes('the hand did NOT knot it'));
+  const reached = host.some((l) => /CHAFE .+ sheet \d+: knotted/.test(l) && !l.includes('NET CHAFE'));
+  out.push(closed && byHand && reached
+    ? "chafe: the joiner's empty hand knotted the parted sheet and the knot reached the host"
+    : `chafe: FAIL, the joiner's knot: ${closed ? 'an empty hand closed on the end' : 'NO empty hand closed on the end'}, ${byHand ? 'the hand knotted it' : 'the hand did NOT knot it'}, ${reached ? 'the host knotted it' : 'the host NEVER knotted it'}`);
+  return out;
+}

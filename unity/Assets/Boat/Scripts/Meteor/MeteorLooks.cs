@@ -180,6 +180,19 @@ public static class MeteorLooks
         return glow;
     }
 
+    public static AudioSource HumOn(GameObject at, float volume)
+    {
+        var hum = at.AddComponent<AudioSource>();
+        hum.clip = Hum;
+        hum.loop = true;
+        hum.spatialBlend = 1f;
+        hum.minDistance = 4f;
+        hum.maxDistance = 120f;
+        hum.volume = volume;
+        hum.Play();
+        return hum;
+    }
+
     public static void Splinters(Vector3 at, Vector3 down, float seconds)
     {
         var holder = Holder("Lightning splinters", at, seconds + 2f);
