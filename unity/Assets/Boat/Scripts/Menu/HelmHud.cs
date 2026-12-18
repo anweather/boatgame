@@ -402,7 +402,7 @@ public class HelmHud : MonoBehaviour
     {
         var root = boat.Root;
         string Strain(float s) => s > 0.8f ? $"<color=#ff6655><b>{s:P0}</b></color>" : s > 0.6f ? $"<color=#ffcc55>{s:P0}</color>" : $"{s:P0}";
-        var text = boat.Rig.MastBroken ? "Mast <color=#ff6655><b>broken</b></color>" : $"Mast strain {Strain(boat.Rig.MastStrain)}";
+        var text = boat.Rig.NeedsAMast ? "Mast <color=#ff6655><b>broken</b></color>" : $"Mast strain {Strain(boat.Rig.MastStrain)}";
         if (root.Lashing.Beams.Count > 0)
         {
             float worst = 0f;
