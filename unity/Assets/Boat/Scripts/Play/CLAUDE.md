@@ -411,6 +411,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   weather, all keys a join code or an address is typed with), and M does not mute the voice (`NetVoice.Update`; one join
   code in four holds an M). `node tools/measure/play/join-keys.mjs` types them on the join code's page and the Play
   together page with a keyboard made by the Input System and checks nothing moved, then that each works with the menu shut.
+- **Aboard, the test helm's keys are off (#1394):** Tab, the pad's Y, Backspace and the weather keys (`[ ] , . \ 9 0`)
+  work only at the test helm (F1, `Helm.Aboard(false)`); aboard only F5 and F4 remain (`Helm.Hours`). In play Y threw
+  the player onto the stowed canoe and Backspace undid a sinking or a split mast. Tab passes over a stowed boat.
 - **Flying** (B243, B317; the Debug page's "Fly", then "Stop flying", or both sticks clicked together, `SailorIntent.flyToggled`,
   which never also toggles the run; `Sailor.Fly`, `Flight`): a debug way of getting about, never in the game proper. It starts
   where you stand (`at` taken from the body when not aboard; B317 measured 0 m moved on the dock, the wrecked island, the
