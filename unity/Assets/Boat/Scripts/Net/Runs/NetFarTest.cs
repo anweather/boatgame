@@ -53,6 +53,24 @@ public class NetFarTest : MonoBehaviour
         return null;
     }
 
+    void Lay(Boat raft)
+    {
+        GameClock.MoveWorldTo(Target);
+        var at = StormPlace;
+        at.y = theSea.Here ? theSea.Level + 0.3f : 0.3f;
+        var body = raft.GetComponent<Rigidbody>();
+        raft.transform.SetPositionAndRotation(at, Quaternion.identity);
+        if (body != null)
+        {
+            body.position = at;
+            body.rotation = Quaternion.identity;
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+        }
+        if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, Quaternion.identity);
+        Debug.Log($"NET FAR the host laid the raft at {at:F0} and moved the world's clock to {GameClock.World:F1} s");
+    }
+
     double Target => StormOverhead + Ripened;
 
     void Update()
@@ -68,20 +86,10 @@ public class NetFarTest : MonoBehaviour
         if (host && !laid)
         {
             laid = true;
-            GameClock.MoveWorldTo(Target);
-            var at = StormPlace;
-            at.y = theSea.Here ? theSea.Level + 0.3f : 0.3f;
-            var body = raft.GetComponent<Rigidbody>();
-            raft.transform.SetPositionAndRotation(at, Quaternion.identity);
-            if (body != null)
-            {
-                body.position = at;
-                body.rotation = Quaternion.identity;
-                body.linearVelocity = Vector3.zero;
-                body.angularVelocity = Vector3.zero;
-            }
-            if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, Quaternion.identity);
-            Debug.Log($"NET FAR the host laid the raft at {at:F0} and moved the world's clock to {GameClock.World:F1} s");
+            var dock = Village.Instance != null ? Village.Instance.DockHead : Vector3.zero;
+            var landing = new[] { LeapPlanned.Flat(StormPlace), LeapPlanned.Flat(dock) };
+            if (NetWorld.Instance != null) NetWorld.Instance.LeapPlannedEverywhere(Target, landing, () => Lay(raft));
+            else Lay(raft);
         }
         if (!settled && GameClock.World > Target - 30.0 && (raft.transform.position - StormPlace).magnitude < 200f)
         {
