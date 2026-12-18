@@ -105,7 +105,7 @@ slide), the hour within 0.05 h of the host's span (the gong moves the day on at 
 since B502 those within 1 s after the joiner's own game stopped over 1.5 s (its copies not yet caught up) and those across a
 leap of either copy's world clock (a run's `MoveWorldTo`, the joiner reporting once before it hears of it), each counted; a report the joiner wrote twice is read once (B423));
 one over fails the run (exit 1), as does any printed line saying FAIL (`reports.failing`, B386: a pennant's FAIL
-once exited 0). Before T55 it passed whenever both wrote a report. Each copy writes its report every real second and, while the game is hurried, at every half second of the shared clock (B350; unhurried, a joiner's first frame after taking the host's clock would report its players not yet placed); since T160 a report names another machine's player only once it is placed (`NetSailor.Placed`: before its first `LateUpdate` its eyes stood at the world's middle, and the joiner's first report had the host 14 to 25 m from where the host was, failing `net.mjs` in its first seconds): hurried at 6 to 7 times, a report a real second left the host's rows 6 to 7 game seconds apart, and the raft rolling and yawing in a swell between two of them, taken as a straight line, stood 2.25 m and 11.4 degrees off the joiner's, though the two copies at the same moment were within 1.23 m. It passes `-aboard` for the modes that begin aboard, copies the save folder and the settings aside
+once exited 0), as does an exception of ours in either copy's log (`reports.events`, by the errors guard's `exceptions`; #1370). A mode it does not know stops it before any game starts, naming the modes (#1371: a mistyped one once ran the tiller test and passed). A mode whose own step has no verdict yet (knock, pull, city, citysail, land, spar, lash, standins, rest, breeze, tie, games) ends on a line saying it is not judged (`reports.notJudged`, #1368). Before T55 it passed whenever both wrote a report. Each copy writes its report every real second and, while the game is hurried, at every half second of the shared clock (B350; unhurried, a joiner's first frame after taking the host's clock would report its players not yet placed); since T160 a report names another machine's player only once it is placed (`NetSailor.Placed`: before its first `LateUpdate` its eyes stood at the world's middle, and the joiner's first report had the host 14 to 25 m from where the host was, failing `net.mjs` in its first seconds): hurried at 6 to 7 times, a report a real second left the host's rows 6 to 7 game seconds apart, and the raft rolling and yawing in a swell between two of them, taken as a straight line, stood 2.25 m and 11.4 degrees off the joiner's, though the two copies at the same moment were within 1.23 m. It passes `-aboard` for the modes that begin aboard, copies the save folder and the settings aside
 before and puts them back after, and takes the graphics lock. `stopGames`
 stops only this clone's build, by its path, never another clone's.
 
@@ -266,7 +266,10 @@ stops only this clone's build, by its path, never another clone's.
   forest island and the crossing take the crew aboard the canoe with the host: a crew member's machine follows a jump onto the boat the host is aboard (`Castaway.Follow`, `FollowTheHost`: it waits up to `FollowWaits`, 1.5 s, for the host's deck to come over), not always onto the raft.
 - `version` (30, B336): the joiner says it is another version (`-net-version 0.0.0-older`); the host refuses it with a
   line naming both versions (`NetVersion`, the version sent in the connection's data: `NetSession.GameVersion`,
-  `Application.version` unless `-net-version` names another), and both log it as a NET STATUS line.
+  `Application.version` unless `-net-version` names another), and both log it as a NET STATUS line. The two never play
+  together, so the raft compare is not judged; the run fails unless the host said it refused the older friend, the joiner's
+  status names both versions, and no report on either copy shows two players (`reports.version`, #1367: judged by the
+  compare, it could pass only when the refusal was broken).
 - `switches` (60, T49; the `switches` guard): the host lays the raft 600 m off the village's dock and both board it; the
   joiner lashes the autopilot peg, strikes the gong, makes an offering at the storm shrine, touches the calm stone and
   lets the peg go, six seconds apart (`Net/Runs/NetSwitchesTest`, by `WorldSwitch.Work` and `BoatHelm.AskPeg`, as a hand does).
@@ -285,6 +288,11 @@ stops only this clone's build, by its path, never another clone's.
   `NET FAR CPU` lines (every 5 s, each machine) give the frame time and the process's CPU, together and apart.
   The run fails if the storm is not there when it arrives (B503, `reports.farStorm`): the machine sent to it must have settled there,
   its sea at least 2.5 m and the storm over the raft at least 0.5, so a change of weather can't leave it testing calm.
+- `strain` (120, B493): the host lays the raft 400 m off the village's dock on a beam reach under her autopilot,
+  her sail set, the wind set by hand to level 4, 6 at 25 s and 8 at 50 s, no gusts (`Net/Runs/NetStrainTest`). Each
+  machine logs `NET STRAIN` twice a second: the mast's strain as its copy has it and its creak. The check
+  (`reports.strain`) fails unless the joiner's strain is within 0.05 of the host's at 90% of the moments both log and
+  the joiner hears the creak: before B493 a friend's copy never ran the strain and stayed at 0.
 - `aground` (260, B491, B228): the host on the village's dock; the raft, with the joiner aboard, laid 15 m short of
   land that breaks the surface on an island 3.5 to 7 km from home, then 20 m short of a floe of the drifting ice
   55 km north. Once the joiner's machine runs her and has the reef or the ice solid, it pushes her at 3.5 m/s; each

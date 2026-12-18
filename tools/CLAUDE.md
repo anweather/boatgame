@@ -377,8 +377,11 @@ shows what changed.
   small window, needs no Editor between steps, and **every run on one build
   gives the same lines** (B42: the file's last line, a hash of every line but
   the slowest frames and the wall time, is the same).
-- The build is made first only if code, a shader or the scene changed; if that
-  build fails, it stops: build by hand.
+- The build is made first only if something it is made from changed (B1393): the stamp
+  (`.tour-built`) keeps a hash of `unity/Assets`, `unity/Packages`, `unity/ProjectSettings`
+  and `packages/` as git sees them (the commit's trees, the uncommitted changes and new
+  files, a deletion too; `lib/tour.mjs` `buildSource`), and a file git ignores still counts
+  by its time; if that build fails, it stops: build by hand.
 - `check/tour.mjs quick from 1200`: the world's clock begins there, the first
   crossing in later weather (B35); its lines go to `Builds/tour-from.txt`.
 - `check/tour.mjs [quick] repeat <n>`: runs it n times and prints, line by line,

@@ -6,7 +6,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { holder, stale, lockFile } from '../lib/lock.mjs';
-import { report, summaryLine, nightOf, gitChanges, benchRows, checksOf, bisectPlan, bisectHtml, waitedForLock, editorsOf, lineFault, desktopHolder, desktopLockFile } from '../lib/nightly.mjs';
+import { report, summaryLine, nightOf, gitChanges, benchRows, checksOf, bisectPlan, bisectHtml, waitedForLock, listedGuards, editorsOf, lineFault, desktopHolder, desktopLockFile } from '../lib/nightly.mjs';
 import { linesFile, loadLines } from '../lib/benchlines.mjs';
 import { developBranch } from '../lib/branches.mjs';
 
@@ -70,6 +70,11 @@ function runCommand(label, exe, a, shown, { timeoutMinutes = 30, log = null, cwd
       resolve({ code: code ?? 1, text, minutes, ...(waited ? { waited: true } : {}) });
     });
   });
+}
+
+function guardsAsked(named = []) {
+  if (named.length) return named;
+  try { return listedGuards(execFileSync(node, [path.join(clone, 'tools', 'check', 'guards.mjs'), '--list'], { cwd: clone, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })); } catch { return null; }
 }
 
 function readJson(file, d = null) { try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return d; } }
@@ -266,7 +271,7 @@ async function insideAfterBatch() {
   const allPasses = readJson(passesFile, {});
   const passes = allPasses[branch] ?? {};
   const commits = last.commit ? git('log', '--format=%h %s', `${last.commit}..${tip}`) : git('log', '-10', '--format=%h %s');
-  const r = report({ out, before, night: `${night} (after a batch)`, tip, commits, steps, minutes, clone, branch, lines: loadLines(linesFile(clone)) });
+  const r = report({ out, before, night: `${night} (after a batch)`, tip, commits, steps, minutes, clone, branch, lines: loadLines(linesFile(clone)), asked: steps.guards ? guardsAsked(guardsNamed) : null });
   const plan = bisectPlan(checksOf(r.night), passes, tip);
   const count = (base) => { if (!base) return 'all'; try { return `${git('rev-list', '--count', `${base}..${tip}`)} (${base.slice(0, 7)}..${tip.slice(0, 7)})`; } catch { return `${base.slice(0, 7)}..${tip.slice(0, 7)}`; } };
   for (const p of plan.plans) say(`failed: ${p.check}; since its last pass here: ${count(p.base)}${p.command ? `; bisect: ${p.command}` : '; it has not passed here before: nothing to bisect from'}`);
@@ -316,7 +321,7 @@ async function inside() {
   const minutes = (Date.now() - t0) / 60000;
   const before = last.folder && existsSync(last.folder) ? last.folder : null;
   const commits = last.commit ? git('log', '--format=%h %s', `${last.commit}..${tip}`) : git('log', '-10', '--format=%h %s');
-  const r = report({ out, before, night, tip, commits, steps, minutes, clone, branch, lines: loadLines(linesFile(clone)) });
+  const r = report({ out, before, night, tip, commits, steps, minutes, clone, branch, lines: loadLines(linesFile(clone)), asked: steps.guards ? guardsAsked() : null });
   writeFileSync(path.join(out, 'index.html'), r.html);
   writeFileSync(path.join(out, 'night.json'), JSON.stringify(r.night, null, 1));
   appendFileSync(summary, `${summaryLine(r.night, out)}\n`);

@@ -8,6 +8,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     readonly NetworkVariable<Vector4> rig = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector4> hull = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<bool> mastBroken = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    readonly NetworkVariable<byte> mastStrain = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<int> cloth = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<bool> stowed = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<bool> spare = new(true, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -120,6 +121,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
             var h = new Vector4(b.Oars.port, b.Oars.starboard, b.Bilge.Water, b.Motor.throttle);
             if ((h - hull.Value).sqrMagnitude > 1e-5f) hull.Value = h;
             if (mastBroken.Value != b.Rig.MastBroken) mastBroken.Value = b.Rig.MastBroken;
+            byte strained = StrainSign.Sent(b.Rig.MastStrain);
+            if (mastStrain.Value != strained) mastStrain.Value = strained;
             if (cloth.Value != (int)b.Rig.Cloth) cloth.Value = (int)b.Rig.Cloth;
             if (stowed.Value != b.Stowed) stowed.Value = b.Stowed;
             if (spare.Value != b.Gear.HasSpare) spare.Value = b.Gear.HasSpare;
@@ -190,6 +193,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         b.Anchor.Show(anchor.Value, Mathf.Abs(anchor.Value.w), anchor.Value.w > 0f);
         b.Sharing.ShowCone(cone.Value, Mathf.Abs(cone.Value.w), cone.Value.w > 0f);
         if (mastBroken.Value != b.Rig.MastBroken) b.Sharing.ShowMast(mastBroken.Value);
+        b.Rig.ShowStrain(StrainSign.Heard(mastStrain.Value));
         if (cloth.Value != (int)b.Rig.Cloth) b.Rig.Fit((SailCloth)cloth.Value);
         b.Afloat.ShowTie(OwnRafts.PostNumbered(Mathf.RoundToInt(moor.Value.x), moorAt.Value), moor.Value.y);
         var lashedRoot = BoatOf(lashedTo.Value);
