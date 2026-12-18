@@ -298,14 +298,14 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the hands work is shown behind the live world by all but that share (`Hurry.Behind`, kept in `BoatRowing.KeepPace`): an
   oar's or a paddle's sweep (`BoatRowing.ShownStroke`, from `Oars.Strokes`, so slow frames do not alias it) and a line's
   hand over hand (the sheet, the halyard, the anchor's line), so the hands stay on their grips at the plain pace; the
-  oars' dip and pull sounds come from the shown stroke and the bucket's dip from `BoatRowing.ShownBailClock` (B225); the bucket's dip as drawn is `BoatRowing.BailDip`, on one's own body and on another player's as every machine sees it (`NetSailor`, B230; `make/net.mjs <folder> 150 local hands` counts its dips a second on both; since #1369 it fails a hand over 0.08 m from its grip a second after taking hold, on either copy, as the one-player `hands` guard does, a hold of `reports.handsRun`'s not held a second on both copies, and a joiner that never logged "lets go: done"). The
+  oars' dip and pull sounds come from the shown stroke and the bucket's dip from `BoatRowing.ShownBailClock` (B225); the bucket's dip as drawn is `BoatRowing.BailDip`, on one's own body and on another player's as every machine sees it (`NetSailor`, B230; `make/net.mjs <folder> 160 local hands` counts its dips a second on both; since #1369 it fails a hand over 0.08 m from its grip a second after taking hold, on either copy, as the one-player `hands` guard does, a hold of `reports.handsRun`'s not held a second on both copies, and a joiner that never logged "lets go: done"). The
   tiller and the sheet's length follow the boat as the hold needs. Once anyone stands the shown strokes catch up with
   the live ones over `Hurry.CatchesUp` (0.5 s of real time), with no jump; another player's body steadies its eyes as
   one's own (`NetSailor`, `Rest.Steady`). The handles are laid in `Boat.Update`, before the hands are put on them.
   `node tools/measure/play/hurried-deeds.mjs [--times 4] [--as-before]` counts the dip sounds to each stroke drawn and the bucket's
   dips a second (B225).
   `node tools/measure/play/hands.mjs --times 4 [--as-before] [--film <folder>]` measures it seated at 4 times (each hand's speed in
-  the boat in real time: the oars about 1 m/s hurried and at once, 3 as before); `make/net.mjs <folder> 110 local hands`
+  the boat in real time: the oars about 1 m/s hurried and at once, 3 as before); `make/net.mjs <folder> 160 local hands`
   logs how fast the joiner's hands go (not yet seated at 4 times: see B220's log). `node tools/measure/play/hurry.mjs` (Play mode), `node tools/measure/play/seated.mjs [--film <folder>]` (the view's motion kneeling, sitting and sitting hurried, against the deck's) and `node tools/make/net.mjs <folder> 90 local hurry`.
 
 - **Down at the sand** (B216, `SailorSand`, a part of `Sailor`): crouched or sitting looking down at sand, the
@@ -344,7 +344,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   its motion's pose, half a metre higher than crouched aboard). Another player's body does the same from its
   shared hold (`NetSailor`), and carries a carried thing in its hands. `node tools/measure/play/hands.mjs [--film <folder>]`
   measures each hand's wrist against its grip (within 0.08 m, a hand's length) on the raft and seated in the
-  canoe, and films each hold from one's own eyes and from beside; `make/net.mjs <folder> 120 local hands` with two
+  canoe, and films each hold from one's own eyes and from beside; `make/net.mjs <folder> 160 local hands` with two
   players (the host watches the joiner work each hold and pictures it). Not yet: the hands ashore on the loom,
   the canoe yard, a raft frame's log places and the mast's lashings (B208's spec lists them).
 - **Laying the body each frame:** whoever owns a `RobotBody` calls `Pose` from its own `LateUpdate`, after the
