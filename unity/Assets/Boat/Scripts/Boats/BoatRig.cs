@@ -39,7 +39,10 @@ public sealed class BoatRig
     public SailCloth Cloth { get; private set; }
     public float ClothArea => Design.SailAreaOf(Cloth);
     public bool MastBroken => boat.Step != null && boat.Step.MastBroken;
-    public float MastStrain => boat.Step != null ? boat.Step.MastStrain : 0f;
+    float shownStrain;
+    public float MastStrain => boat.remote ? shownStrain : boat.Step != null ? boat.Step.MastStrain : 0f;
+
+    public void ShowStrain(float strain) => shownStrain = strain;
     public Vector3 MastFoot => Here.TransformPoint(new Vector3(0f, Design.awash ? 0f : -Design.depth * 0.6f, Design.mastForward));
 
     public Transform RigOf(int mast) => mast == 0 ? rig : mast - 1 < otherRigs.Count ? otherRigs[mast - 1].rig : null;

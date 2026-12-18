@@ -815,7 +815,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (`Sailor.ShoveBoat`: `Sailor.ShovePush`, 700 N, the way they walk, while within 0.3 m; `BoatAfloat.Shove`, taken each
   physics step), a joiner's shove sent to the host (`NetSailor`'s `shoving`). `node tools/measure/boats/aground.mjs` runs the raft
   in at the home beach, the wreck beach and the home reef (or lays it high, `--high`), rows astern, then shoves.
-- **A chafed line parts (B291, D23; its core half, nothing in play calls it yet):** `LineChafe` (plain, in the core) is
+- **A chafed line parts (B291, D23; its core half, nothing in play makes one yet: B512, held by `ChanceMomentsInPlayTests`):** `LineChafe` (plain, in the core) is
   a sheet that wears where it rubs: loaded over `ChafesFrom` (0.3) of its strength it chafes, the harder the faster,
   frayed (the sign) after `FraysAfter` (600 s) at full load, and no faster loaded beyond it (`WearRate`, `FraysIn`; the
   user, 2026-11-24: hauled hard, about 10 minutes at the least however hard the wind; a gale frayed it in under 3); frayed and loaded over half its strength it waits as a
@@ -1104,7 +1104,7 @@ bar the other way (`BoatLook.BuildRudder`, `RudderBlade`, `RudderEdge`,
 - The boats' sounds (the sail flapping, the rope that raises the sail, the
   oars, the anchor): `../Sound/CLAUDE.md`.
 
-## Lightning on the mast (B290)
+## Lightning on the mast (B290; its core half, nothing in play makes one yet: B511, held by `ChanceMomentsInPlayTests`)
 
 `MastLightning` (core): in a storm with lightning (`FlashNear`: Storms' sites and the fronts' storm cells, their flash,
 the nearer the heart the more) a boat's tallest whole mast takes a charge (`Charge`: 1 at the ship's 21 m main mast where
@@ -1118,6 +1118,12 @@ on the others, and anyone on it higher than 2 m over the deck is thrown down (`T
 the boat's patches' fire (`Step(..., fire)`, X14's `PatchFire`), the bolt heats them at the struck mast's head
 (`MastLightning.Head`: the ship's truck, another boat's mast top over `mastForward`; `AStrikeHeatsThePatchesAtTheStruckMastsHead`). The
 glow, the hum, the flash and crack at the mast, the fall of the sail and the sailor are the Unity half.
+
+**Rare and sure (experiment #1343, off by default, `-glow-held`, `HeldGlow`):** the glow is one sign a storm, held while
+the charge lasts and not followed by another until the storm has passed (`MastLightning`'s `spent`), at `HeldGlow.Rate`
+(0.244) of lightning's odds (`ChanceRule.LightningHeld`), the struck mast's sail furled leaving `HeldGlow.Furled` (0.2):
+on the ship in a usual storm 69% of glows strike with the crew idle and 20% furled, 4 to 28 minutes after the glow.
+`HeldGlowTests`; the answer: `docs/research/experiments/1343-rare-sure-glow/README.md`.
 
 ## A boat hook and an oar held (B294)
 

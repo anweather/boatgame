@@ -28,6 +28,8 @@
     <Compile Include="$(Game)World/CommandLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChanceMoment.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChanceBook.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/ChanceBag.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/HeldGlow.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChancesInPlay.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/FreakWaves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherCells.cs" Link="Game/%(Filename)%(Extension)" />
@@ -224,6 +226,7 @@
     <Compile Include="$(Game)Boats/ShipMesh.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/BoatLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/LashPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)BoatPlan/StrainSign.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ICrew.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/CrewSums.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/CrewStub.cs" Link="Game/%(Filename)%(Extension)" />
@@ -289,6 +292,7 @@
     <Compile Include="$(Game)Save/Grisu.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/UpdateLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/StartNotice.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Save/SaveCompare.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/TestKit/WeatherTables.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/TestKit/StormPasses.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/SceneIds.cs" Link="Game/%(Filename)%(Extension)" />

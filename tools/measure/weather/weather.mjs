@@ -281,7 +281,7 @@ async function calms() {
     if (list && v[23]) {
       for (const e of v[23].split(';').filter(Boolean)) {
         const [comes, goes, wind, level, storm, narrow, wide, ...before] = e.split(' ');
-        console.log(`      ${Number(comes).toFixed(1).padStart(10)} s (${clock(Number(comes))}) for ${goes === 'NaN' ? 'to the end' : mins(Number(goes) - Number(comes)) + ' min'}, the wind in its middle ${wind} m/s (level ${level})${storm === '1' ? ', MEETS A STORM' : storm === '2' ? ', a storm\'s sign showing' : ''}, ${narrow} to ${wide} km across${before.length ? '; signs before it (min): ' + before.map((b, i) => `${['the wind eases', 'the clouds stand still', 'the wind eases again'][i]} ${mins(b)}`).join(', ') : ''}`);
+        console.log(`      ${Number(comes).toFixed(1).padStart(10)} s (${clock(Number(comes))}) for ${goes === 'NaN' ? 'to the end' : mins(Number(goes) - Number(comes)) + ' min'}, the wind in its middle ${wind} m/s (level ${level})${storm === '1' ? ', MEETS A STORM' : storm === '2' ? ', a storm\'s sign showing' : ''}, ${narrow} to ${wide} km across${before.length ? '; signs before it (min): ' + before.map((b, i) => `${['the wind eases', 'the wind eases again'][i]} ${mins(b)}`).join(', ') : ''}`);
       }
     }
   }

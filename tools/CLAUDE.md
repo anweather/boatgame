@@ -376,8 +376,11 @@ shows what changed.
   small window, needs no Editor between steps, and **every run on one build
   gives the same lines** (B42: the file's last line, a hash of every line but
   the slowest frames and the wall time, is the same).
-- The build is made first only if code, a shader or the scene changed; if that
-  build fails, it stops: build by hand.
+- The build is made first only if something it is made from changed (B1393): the stamp
+  (`.tour-built`) keeps a hash of `unity/Assets`, `unity/Packages`, `unity/ProjectSettings`
+  and `packages/` as git sees them (the commit's trees, the uncommitted changes and new
+  files, a deletion too; `lib/tour.mjs` `buildSource`), and a file git ignores still counts
+  by its time; if that build fails, it stops: build by hand.
 - `check/tour.mjs quick from 1200`: the world's clock begins there, the first
   crossing in later weather (B35); its lines go to `Builds/tour-from.txt`.
 - `check/tour.mjs [quick] repeat <n>`: runs it n times and prints, line by line,
@@ -765,7 +768,7 @@ before a failed core test was seen).
 `tools/check/tests.cs` runs the NUnit tests through `script eval`. It finds them
 itself (T05): every class with a `[Test]` method in the Editor's test assembly
 (`Boat.Tests`, `Editor/Tests/`, R24; the run fails when it is not loaded) and in each cut module's own test assembly (`Boat.<Module>.Tests` in its `Scripts/<Module>/Tests/`, R26),
-by reflection, so a new test file needs nothing more; it ends with a count a class and the number of classes.
+by reflection, so a new test file needs nothing more; it calls each class's `[OneTimeSetUp]` and `[OneTimeTearDown]` once and `[SetUp]` and `[TearDown]` round every test (the tear-downs on a failure too), and runs every `[TestCase]`, `[TestCaseSource]` and `[Values]` case with its arguments (B460; `check/tests-runner.test.mjs` proves it outside Unity); it ends with a count a class and the number of classes.
 
 **Each module's Unity tests in its folder (R26):** a cut module's Unity tests live in its `Tests/` (`Scripts/<Module>/Tests/`,
 the city's look's in `Scripts/City/Look/Tests/`) as an Editor-only test assembly of its own, `Boat.<Module>.Tests`

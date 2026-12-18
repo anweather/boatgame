@@ -22,14 +22,16 @@ public class CityWallTests
     static IEnumerable<(string what, IslandShape shape, CityPlan plan)> Some((int seed, string theme)[] which)
     {
         var kept = CityPlanTests.InPlayOrLeftOut(which);
-        return Cities().Where(c => kept.Any(w => c.what.StartsWith($"seed {w.seed} {w.theme} "))).ToList();
+        var laid = Cities().Where(c => kept.Any(w => c.what.StartsWith($"seed {w.seed} {w.theme} "))).ToList();
+        Assert.AreEqual(kept.Distinct().Count(), laid.Count, $"every city asked for is laid: {string.Join(", ", kept.Select(w => $"seed {w.seed} {w.theme}"))}");
+        return laid;
     }
 
     static List<(string what, IslandShape shape, CityPlan plan)> Cities()
     {
         if (cities != null) return cities;
         cities = new List<(string, IslandShape, CityPlan)>();
-        foreach (var (seed, theme) in CityPlanTests.InPlay(Walled.Concat(NoRoadThrough).Concat(Turreted).Concat(CliffTopped).Concat(Terraced).Distinct()))
+        foreach (var (seed, theme) in CityPlanTests.InPlay(Walled.Concat(NoRoadThrough).Concat(Outlying).Concat(Turreted).Concat(CliffTopped).Concat(Terraced).Distinct()))
         {
             var (shape, sites) = CityPlanTests.Settle(seed, theme);
             cities.Add(($"seed {seed} {theme} {sites.city.name}", shape, sites.city));
