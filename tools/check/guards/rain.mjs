@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { here, root } from '../../lib/machine.mjs';
+import { python, root } from '../../lib/machine.mjs';
 import { takeViews } from '../../views/views.mjs';
 import { pairs } from './foam.mjs';
 
@@ -22,7 +22,7 @@ export function judged(apart) {
 
 export function shareApart(a, b) {
   const py = `import sys\nfrom PIL import Image, ImageChops\nx, y = (Image.open(f).convert("L") for f in sys.argv[1:3])\nh = ImageChops.difference(x, y).histogram()\nprint(100 * sum(h[${apartBy + 1}:]) / sum(h))`;
-  return Number(execFileSync(here.python, ['-c', py, a, b], { encoding: 'utf8' }).trim());
+  return Number(execFileSync(python, ['-c', py, a, b], { encoding: 'utf8' }).trim());
 }
 
 const measured = (folder) => pairs(takes).map(([a, b]) => ({ a, b, share: shareApart(path.join(folder, `${a}.png`), path.join(folder, `${b}.png`)) }));

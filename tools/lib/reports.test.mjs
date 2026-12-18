@@ -593,6 +593,16 @@ test('a two-player run whose scripted step never happened fails (B499): the save
   }
 });
 
+test("the strain run fails when the joiner's mast never strains (B493)", () => {
+  const row = (who, world, strain) => `NET STRAIN ${who} world=${world.toFixed(1)} strain=${strain.toFixed(3)} creak=${Math.max(0, Math.min(1, (strain - 0.55) / 0.4)).toFixed(3)} broken=0 remote=${who === 'joiner' ? 1 : 0}`;
+  const worlds = [10, 10.5, 11, 11.5, 12];
+  const host = worlds.map((w, i) => row('host', w, 0.4 + i * 0.1)).join('\n');
+  const heard = worlds.map((w, i) => row('joiner', w, 0.4 + i * 0.1 + 0.004)).join('\n');
+  const deaf = worlds.map((w) => row('joiner', w, 0)).join('\n');
+  assert.equal(reports.failing(reports.strain({ host, client: heard })[0]), false);
+  assert.equal(reports.failing(reports.strain({ host, client: deaf })[0]), true);
+});
+
 test('the version run passes only when the host turned the older friend away and the two never played together (#1367)', () => {
   const alone = (me) => `t=40.0 clock=30.00 world=30.00 hour=10.000 | Log raft at (0.00,0.20,0.00) water=0.10 heading=0 rudder=0 roll=0.0 blade=0.0 | player 0${me ? ' (me)' : ''} at (0.00,0.90,0.00) on Log raft`;
   const together = `t=40.0 clock=30.00 world=30.00 hour=10.000 | Log raft at (0.00,0.20,0.00) water=0.10 heading=0 rudder=0 roll=0.0 blade=0.0 | player 0 at (0.00,0.90,0.00) on Log raft | player 1 (me) at (0.50,0.90,0.00) on Log raft`;

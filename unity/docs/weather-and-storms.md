@@ -255,9 +255,11 @@ sea breezes and the weather ahead do; the first hour of play stays the world's. 
   `calmSignMinutes` before (to 0.7, 0.45, 0.2, then nothing at the start),
   dead for its minutes, then back in 50 s to half as strong again, easing to
   the weather's own over 2 minutes. A calm is "here" at 0.95 (the wind at a
-  twentieth). Its signs: the wind eases (0.2), the clouds stand still
-  (0.45), the wind eases again (0.7); the clouds' standing still is a
-  number only: the sky does not draw it yet.
+  twentieth). Its signs: the wind eases (0.2), the wind eases again (0.7).
+  The clouds standing still (0.45) was a third, said by the weather ahead
+  but never drawn (the clouds drift as one field over the whole sky, so they
+  cannot stop over one calm's ground alone); it is out until the sky draws
+  it (B438).
 - It scales the weather's own wind in `WeatherCells.Wind` (so the sea's
   memory of the wind goes still too), the land and sea breezes
   (`LandAndSeaBreeze.Blow`) and the floor of the wind felt (`FeltStrength`,
