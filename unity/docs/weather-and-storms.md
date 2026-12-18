@@ -527,7 +527,9 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   sites share, and its period modulo 4096) and shuffled by a seeded
   one-to-one mix, so no two storms within 2000 km and thousands of periods
   share one, and the seed alone changes them all. Always 0x40000000 and up,
-  apart from the fronts' cells' small ids in `Lightning`. Before B109 the
+  apart from the fronts' cells' ids (`WeatherCells.Cell.key`, `CellKeysFrom` 0x10000000 up, from the cell's seed slot
+  and period: #1355, before it the cell's place in the list each eye gathers, so the first storm's tower flashed
+  differently for each friend) and the storm line's (0x20000000 up). Before B109 the
   id was `i*A ^ j*B ^ g*C`, the same for the sites (i, j) and (-i, -j) in
   one period (as round (0, 0), where the storms come together at one time
   and size). `Lightning` draws each storm's flashes from its id, so where and
@@ -551,7 +553,8 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   storm's rain the whole closed sky round the eye (B78, B126,
   `sky-and-light.md`); flashes fall nearer a storm's middle.
   `Lightning.Held` (a place, a strike, a strength) holds one flash in place
-  of the clock's, for pictures (`tools/views/sky.mjs`'s `flash=`). Thunder plays through `Voices`
+  of the clock's, for pictures (`tools/views/sky.mjs`'s `flash=`). A flash's thunder is queued once: past 2000 flashes
+  seen only those two spells old are forgotten (#1355: clearing them all queued the latest's thunder again). Thunder plays through `Voices`
   (`../Assets/Boat/Scripts/Sound/CLAUDE.md`).
 - How often a storm flashes is its own (B108), a sign of its strength:
   `Storms.Flash(size, storm, towers)` is a share of
