@@ -143,8 +143,8 @@ public static class Shared
         else DoorsKept.Keep(city, doorway, open, under);
     }
 
-    public static System.Func<int> IslandsHere;
-    public static System.Action<int> IslandsFollow;
+    public static System.Func<long> IslandsHere;
+    public static System.Action<long> IslandsFollow;
 }
 
 public enum CharmKind
