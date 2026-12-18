@@ -879,3 +879,17 @@ test('the pull, city, sail-in, land, stand-ins and games runs each give a verdic
   assert.ok(fails(reports.gamesPlayed(games(steps.map((s) => s.replace('CalledOff', 'Playing'))))), 'the round called off on one copy and played on the other');
   assert.ok(fails(reports.gamesPlayed(games(steps, 1))), 'the copies disagree on how often the bell rang');
 });
+
+test("the host's view of a friend's hands has 2 s to catch up after taking hold, the friend's own 1 s (#1420, the curator's ruling)", () => {
+  const row = (clock, who, gap) => `NET HANDS clock=${clock.toFixed(1)} ${who} has the joiner holding sheet: its hands ${gap.toFixed(2)} and - m from their grips, going 0.10 and 0.00 m a second`;
+  const logs = (who, late) => {
+    const rows = [row(50, who, 0.6), row(50.5, who, 0.3), row(51.5, who, late), row(52, who, 0.03), row(53, who, 0.02)];
+    const other = who === 'host' ? 'joiner' : 'host';
+    const quiet = [50, 50.5, 51.5, 52, 53].map((t) => row(t, other, 0.02));
+    return who === 'host' ? { host: rows.join('\n'), client: quiet.join('\n') } : { host: quiet.join('\n'), client: rows.join('\n') };
+  };
+  const fails = (l) => reports.hands(l, { most: reports.handsRun.most }).some(reports.failing);
+  assert.equal(fails(logs('host', 0.09)), false, "the friend's body still stepping in 1.5 s after the host saw the hold");
+  assert.equal(fails(logs('joiner', 0.09)), true, "one's own hands 1.5 s after taking hold");
+  assert.equal(fails({ host: [row(50, 'host', 0.6), row(52, 'host', 0.09)].join('\n'), client: row(50, 'joiner', 0.02) }), true, 'the host still sees them off 2 s after');
+});
