@@ -201,6 +201,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/SeeFarTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/StormGradeTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/StartingWindTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Sailing/ForcedStormSeaTests.cs" Project="integration.sailing" Why="the forced storm (land's ForcedStorm) raising the sea (sea, sky) of the greatest real storm, B515" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Sailing/StormSeaRaftTests.cs" Project="integration.sailing" Why="the raft (boats) riding the biggest great storm's sea (sky, sea; GreatStormSeas.cs)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/StormSightTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/StormSwellAheadTests.cs" Project="sky" />

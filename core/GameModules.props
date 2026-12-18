@@ -500,6 +500,7 @@
     <GameModuleFile Include="$(Game)Land/CanoeBuild.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/DockDeck.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/FootprintBook.cs"                               Module="land" />
+    <GameModuleFile Include="$(Game)Land/ForcedStorm.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/Haul.cs"                                        Module="land" />
     <GameModuleFile Include="$(Game)Land/HutPlan.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/LooseGrips.cs"                                  Module="land" />

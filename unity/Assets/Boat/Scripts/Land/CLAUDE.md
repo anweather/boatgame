@@ -210,7 +210,7 @@ mast, skip point, wash up, lost.
 
 F6, F7, F8, F9 (or `SkipToRaft`, `SkipToVillage`, `SkipToStorm`,
 `SkipToOpenSea`): the raft built, the village, a storm at sea (a forced storm sky
-and a hurricane's sea by hand, 4 km from land), and the open sea in the
+and by hand (`ForcedStorm`, B515) a great storm's wind over the sea the weather's own greatest storm raises at its heart, about 10 m at 1 in 15, 4 km from land), and the open sea in the
 weather as it is. F9's open sea (B206, `OpenSeaAt`) is out past the home waters, where storms come: 2 km
 (`OpenSeaPastHomeWaters`) past `homeKm` plus `homeFadeKm` from the home island's middle (12 km by default),
 on `StormAt`'s bearing from it, or the first place ring by ring and bearing by bearing from there with no land
