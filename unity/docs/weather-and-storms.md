@@ -201,7 +201,7 @@ The breezes, the calms and the fog read the world's warmth (`World/Warmth`), out
   longer; where `Calm.Hot` is half or more it comes at the local noon (`NoonHour` 13) of the sky's hour if one fits its
   period. That noon is on the world's clock moved by the sky's hour shift, so it moves with `weatherStart`, `startHour`
   and the shift, and `Calm.Plan`'s cache keys on the whole pace and the shift (B436, B437; the fog's dawn, fixed on the
-  weather's own clock, lets `Fog.Key` blank `weatherStart`).
+  weather's own clock, lets `Fog.Key` blank `weatherStart`, and keys on the shift, #1359).
 - Checked by `core/Tests.Sky/WeatherByHeatTests.cs`; `HomeWindTests`, the kept wind and the Editor's answers at home
   unchanged. The sheet: `unity/Builds/pictures/W23/for-user.jpg`.
 
@@ -313,7 +313,12 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   start (`quietDays`), so never on the first trip. The hour is the seed's
   weather's (the clock of the weather, `startHour` and the day): at the
   default pace the sky's dawn; it is fixed against the weather, so `-fog-in`
-  and `weatherStart` move a fog with the rest of the weather.
+  and `weatherStart` move a fog with the rest of the weather. The sky's hour
+  shift (the gong, a night's sleep, washing up) moves the dawn with the sky's
+  day (#1359, as B437 did for the calms): `Fog.At`, `Plan`, `Coming`, `Wall`,
+  `Eased` and `SeeFar` take `hourShift`, the plans are kept by it, and the sky,
+  the weather ahead and `WeatherCells.Wind` hand it on. Checked by
+  `core/Tests.Sky/FogDawnShiftTests.cs` (an 8 h shift).
 - At a place: inside a bank the fog forms round nuclei 600 m apart (each a
   few seconds apart) and spreads from each at 12 m/s, so it reaches the whole
   bank within about a minute (`Arrive`); it thickens in 20 s, stays its
