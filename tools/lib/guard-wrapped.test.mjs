@@ -71,3 +71,9 @@ test('a guard that threw or measured nothing fails, whatever it claimed', () => 
   assert.equal(verdict({ value: 1, min: 0.3, max: 0.9 }).pass, false);
   assert.equal(verdict({ value: 0.03, max: 0.03 }).pass, true, 'the limit itself passes');
 });
+
+test('a wrapped tool that met no check fails, though it exits 0 with nothing NOT met', async () => {
+  const r = await guarded("console.log('measured the raft');");
+  assert.equal(r.pass, false);
+  assert.equal(r.lines[0], '0 met, 0 not');
+});

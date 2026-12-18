@@ -64,9 +64,10 @@ function outsideTheRunner(f) {
 test("the tools' tests gate runs the clone's own tests: a failing one fails it, all passing passes", () => {
   const passing = "import { test } from 'node:test'; test('one', () => {});";
   const failing = "import { test } from 'node:test'; import assert from 'node:assert'; test('two', () => assert.equal(1, 2));";
-  const good = clone({ 'tools/a/one.test.mjs': passing });
+  const one = ['tools', 'a', 'one.test.mjs'].join('/'), two = ['tools', 'b', 'deep', 'two.test.mjs'].join('/');
+  const good = clone({ [one]: passing });
   try { assert.equal(outsideTheRunner(() => gate('tools-tests').run(good.dir)).ok, true); } finally { good.done(); }
-  const bad = clone({ 'tools/a/one.test.mjs': passing, 'tools/b/deep/two.test.mjs': failing });
+  const bad = clone({ [one]: passing, [two]: failing });
   try {
     const r = outsideTheRunner(() => gate('tools-tests').run(bad.dir));
     assert.equal(r.ok, false);
@@ -101,4 +102,15 @@ test("the judges at their edges: the lint's words must be its last, the tests' f
   assert.equal(judgeTests({ code: 0, out: '' }).ok, false, 'no summary is no pass');
   assert.equal(judgeCore({ code: 0, out: '[xUnit] [FAIL] Boat.X.Rides\n' }).ok, false);
   assert.deepEqual(judgeCore({ code: 2, out: 'a\nb\n' }), { ok: false, lines: ['a', 'b'] }, 'a bad exit with no failing line says the tail');
+});
+
+test('a run that ran no test passes no gate: the tools\' tests ask for "# tests N" over 0, the core for a "Passed!" line with tests in it from every project', () => {
+  assert.equal(judgeTests({ code: 0, out: '# tests 0\n# suites 0\n# pass 0\n# fail 0\n' }).ok, false, 'no tools test ran');
+  assert.equal(judgeTests({ code: 0, out: '# fail 0\n' }).ok, false, 'no count of tests');
+  assert.equal(judgeTests({ code: 0, out: '# tests 3\n# pass 3\n# fail 0\n' }).ok, true);
+  assert.equal(judgeCore({ code: 0, out: 'Build succeeded.\n' }).ok, false, 'no project said it passed');
+  assert.equal(judgeCore({ code: 0, out: 'No test is available in core/Tests.Sea/bin/Tests.Sea.dll.\n' }).ok, false);
+  assert.equal(judgeCore({ code: 0, out: 'Passed!  - Failed:     0, Passed:   120, Skipped:     0, Total:   120 - A.dll\nNo test is available in B.dll.\n' }).ok, false, 'one project ran nothing');
+  assert.equal(judgeCore({ code: 0, out: 'Passed!  - Failed:     0, Passed:     0, Skipped:     0, Total:     0 - A.dll\n' }).ok, false, 'a project of no tests');
+  assert.equal(judgeCore({ code: 0, out: 'Passed!  - Failed:     0, Passed:   120, Skipped:     0, Total:   120, Duration: 3 s - A.dll\nPassed!  - Failed:     0, Passed:     9 - B.dll\n' }).ok, true);
 });

@@ -98,3 +98,10 @@ test("a project whose TestModule is no module of the map fails, and so does one 
   const misplaced = check(edited(goals, (t) => t.replace('<TestModule>goals</TestModule>', '<TestModule>life</TestModule>')));
   assert.ok(misplaced.some((p) => /Tests\.Goals\.csproj: the project for life is core\/Tests\.Life\/Tests\.Life\.csproj/.test(p)), misplaced.join('\n'));
 });
+
+test('the check run with an option it does not know fails, naming it, and checks nothing in silence', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const r = spawnSync(process.execPath, ['tools/check/test-projects.mjs', '--chek'], { encoding: 'utf8' });
+  assert.notEqual(r.status, 0);
+  assert.match(`${r.stdout}${r.stderr}`, /--chek/);
+});
