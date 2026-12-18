@@ -27,6 +27,7 @@
     <GameModuleFile Include="$(Game)World/FireHeat.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/FreakWaves.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/GameDay.cs"                                    Module="world" />
+    <GameModuleFile Include="$(Game)World/HeldGlow.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/HurryStretch.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/IceBody.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/IceMelt.cs"                                    Module="world" />

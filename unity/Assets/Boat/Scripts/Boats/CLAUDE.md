@@ -1119,6 +1119,12 @@ the boat's patches' fire (`Step(..., fire)`, X14's `PatchFire`), the bolt heats 
 (`MastLightning.Head`: the ship's truck, another boat's mast top over `mastForward`; `AStrikeHeatsThePatchesAtTheStruckMastsHead`). The
 glow, the hum, the flash and crack at the mast, the fall of the sail and the sailor are the Unity half.
 
+**Rare and sure (experiment #1343, off by default, `-glow-held`, `HeldGlow`):** the glow is one sign a storm, held while
+the charge lasts and not followed by another until the storm has passed (`MastLightning`'s `spent`), at `HeldGlow.Rate`
+(0.244) of lightning's odds (`ChanceRule.LightningHeld`), the struck mast's sail furled leaving `HeldGlow.Furled` (0.2):
+on the ship in a usual storm 69% of glows strike with the crew idle and 20% furled, 4 to 28 minutes after the glow.
+`HeldGlowTests`; the answer: `docs/research/experiments/1343-rare-sure-glow/README.md`.
+
 ## A boat hook and an oar held (B294)
 
 `HeldPole` (core): a pole gripped at its end, its tip `length` beyond the hand (`BoatHook` 2.4 m, 2 kg; `Oar` 2.6 m,

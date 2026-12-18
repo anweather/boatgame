@@ -1,4 +1,4 @@
-// Experiment #1341: do the chance moments' signs come true often enough to be believed? Each kind's sign held as in play over many seeds in a 3-hour session, through the game's own ChanceBook, as built and dealt from a bag (ChanceBag): the share of signs that end in what they warn of, the wait, and the longest run of harmless signs a crew sees.
+// Experiments #1341 and #1343 (the glow held, rare and sure, with 1343 as the second argument): do the chance moments' signs come true often enough to be believed? Each kind's sign held as in play over many seeds in a 3-hour session, through the game's own ChanceBook, as built and dealt from a bag (ChanceBag): the share of signs that end in what they warn of, the wait, and the longest run of harmless signs a crew sees.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -18,7 +18,7 @@ static class Program
         public string name;
         public ChanceKind kind;
         public Func<int, long, double, float> sign;
-        public bool hourAfter;
+        public bool hourAfter, oncePerStorm;
     }
 
     sealed class Run
@@ -36,19 +36,22 @@ static class Program
         var r = new Run();
         int harmlessRun = 0;
         double began = 0, blockedUntil = double.NegativeInfinity;
+        bool spent = false;
         for (long k = 0; k * ChanceBook.Tick < Session; k++)
         {
             double now = k * ChanceBook.Tick;
             float s = c.sign(seed, place, now);
+            if (s <= 0f) spent = false;
             ChanceEnd end;
             if (book.IsWaiting) end = book.Step(now, s);
             else
             {
-                if (s <= 0f || now < blockedUntil || !book.Begin(c.kind, place, now, s)) continue;
+                if (s <= 0f || spent || now < blockedUntil || !book.Begin(c.kind, place, now, s)) continue;
                 began = now;
                 r.signs++;
                 end = book.Step(now, s);
             }
+            if (c.oncePerStorm && HeldGlow.On && end is ChanceEnd.Happened or ChanceEnd.Passed) spent = true;
             if (end == ChanceEnd.Happened)
             {
                 r.struck++;
@@ -149,9 +152,95 @@ static class Program
         return new ChanceBag(0.5f * (lo + hi), step);
     }
 
+    const double StormFor = 49 * 60.0;
+
+    static float StormCharge(double t, float peak)
+    {
+        double u = t % 3600.0 / StormFor;
+        if (u >= 1.0) return 0f;
+        float r = Mathf.Abs(2f * (float)u - 1f);
+        return peak * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 1f, r)));
+    }
+
+    static float StormGlow(int seed, long place, double t, float peak, float set)
+    {
+        float charge = StormCharge(t, peak);
+        return charge >= MastLightning.GlowFrom && (HeldGlow.On || MastLightning.GlowsIn(seed, place, MastLightning.SpellOf(t))) ? charge * MastLightning.TakenIn(set) : 0f;
+    }
+
+    static List<Case> StormCases()
+    {
+        var l = new List<Case>();
+        foreach (float peak in new[] { 0.41f, 1f, 2f })
+            foreach (float set in new[] { 1f, 0f })
+            {
+                float p = peak, s = set;
+                l.Add(new Case { name = string.Format(Inv, "charge {0} at the heart, {1}", p, s > 0f ? "crew idle, sail set" : "crew acting, sail furled"), kind = ChanceKind.Lightning, sign = (sd, pl, t) => StormGlow(sd, pl, t, p, s), oncePerStorm = true });
+            }
+        return l;
+    }
+
+    static string HeldRow(Case c, Run[] runs)
+    {
+        int signs = runs.Sum(r => r.signs), struck = runs.Sum(r => r.struck);
+        var waits = runs.SelectMany(r => r.waits).ToList();
+        var longest = runs.Select(r => (double)r.longest).ToList();
+        return string.Format(Inv, "| {0} | {1:0.0} | {2:0.00} | {3:0}% | {4:0} / {5:0} / {6:0} s | {7:0} / {8:0} | {9:0}% |",
+            c.name, signs / (double)runs.Length, struck / (double)runs.Length, 100.0 * struck / Math.Max(1, signs),
+            Pct(waits, 0.1), Pct(waits, 0.5), Pct(waits, 0.9), Pct(longest, 0.5), longest.Max(), 100.0 * runs.Count(r => r.longest > 3) / runs.Length);
+    }
+
+    const string HeldHead = "| glow | glows a session | strikes a session | glows that strike | from the glow to the strike: 10% / median / 90% | longest harmless run: median / most | sessions with over 3 harmless in a row |\n|---|---|---|---|---|---|---|";
+
+    static string Held(int seeds)
+    {
+        var o = new StringBuilder();
+        o.AppendLine(string.Format(Inv, "{0} seeds, a 3-hour session each: a storm crossing the boat for {1:0} minutes of every hour, its charge on her mast rising from nothing at its edge to the heart's and back (MastLightning's own falloff, from a fifth of its radius); the crew idle (sail set) or acting (the struck mast's sail furled from the glow on).", seeds, StormFor / 60));
+        var cases = StormCases();
+        HeldGlow.On = false;
+        o.AppendLine();
+        o.AppendLine("## As built: a glow in each lit 20 s spell, each its own sign");
+        o.AppendLine();
+        o.AppendLine(HeldHead);
+        foreach (var c in cases) o.AppendLine(HeldRow(c, Many(c, seeds, null)));
+        Console.Error.WriteLine("as built");
+        HeldGlow.On = true;
+        var idle = cases[2];
+        int calibrate = Math.Max(1000, seeds / 5);
+        foreach (double want in new[] { 2.0 / 3.0, 0.7, 0.8 })
+        {
+            float lo = 0.01f, hi = 4f;
+            for (int i = 0; i < 20; i++)
+            {
+                float mid = 0.5f * (lo + hi);
+                var bag = new ChanceBag(mid, 0f);
+                if (StruckShare(Many(idle, calibrate, k => bag)) > want) hi = mid; else lo = mid;
+            }
+            var found = new ChanceBag(0.5f * (lo + hi), 0f);
+            o.AppendLine();
+            o.AppendLine(string.Format(Inv, "## Held while the charge lasts: lightning's odds times {0:0.000} (HeldGlow.Rate times this), so {1:0}% of glows strike at charge 1 with the crew idle; furled, {2} of the odds", HeldGlow.Rate * found.lower, 100 * want, HeldGlow.Furled));
+            o.AppendLine();
+            o.AppendLine(HeldHead);
+            foreach (var c in cases) o.AppendLine(HeldRow(c, Many(c, seeds, k => found)));
+            Console.Error.WriteLine("held " + want);
+        }
+        o.AppendLine();
+        o.AppendLine(string.Format(Inv, "## The switch as set: -glow-held (HeldGlow.Rate {0}, Furled {1})", HeldGlow.Rate, HeldGlow.Furled));
+        o.AppendLine();
+        o.AppendLine(HeldHead);
+        foreach (var c in cases) o.AppendLine(HeldRow(c, Many(c, seeds, null)));
+        HeldGlow.On = false;
+        return o.ToString();
+    }
+
     static void Main(string[] args)
     {
         int seeds = args.Length > 0 ? int.Parse(args[0], Inv) : 10000;
+        if (args.Length > 1 && args[1] == "1343")
+        {
+            Console.Write(Held(seeds));
+            return;
+        }
         int calibrate = Math.Max(1000, seeds / 5);
         var o = new StringBuilder();
         o.AppendLine(string.Format(Inv, "{0} seeds, a {1:0}-hour session each, the book's {2:0} s ticks and {3:0}-minute gap between moments.", seeds, Session / 3600, ChanceBook.Tick, ChanceBook.Gap / 60));
