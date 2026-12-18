@@ -64,6 +64,7 @@ public static class WeatherCells
         public float storm;
         public bool fate;
         public float age;
+        public int key;
     }
 
     public struct Local
@@ -280,6 +281,7 @@ public static class WeatherCells
             {
                 var cell = Life(at, Mathf.Lerp(8000f, 12000f, Seeded.Cell(seed, cs, cgi, 35)), life, fate, Mathf.Lerp(0.45f, 0.65f, Seeded.Cell(seed, cs, cgi, 36)));
                 cell.intensity *= low.depth;
+                cell.key = CellKey(cs, cgi);
                 cell.storm *= Mathf.Clamp01(low.depth * 1.5f);
                 into.cells[into.cellCount++] = cell;
             }
@@ -293,6 +295,10 @@ public static class WeatherCells
     internal static float ColdBand(float acrossKm) => Band(acrossKm, 5f, 2f, -0.5f, -2f);
 
     internal static float ColdAlong(float alongKm) => S(-10f, 0f, alongKm) * S(FrontLength * 0.001f, FrontLength * 0.001f - 20f, alongKm);
+
+    public const int CellKeysFrom = 0x10000000;
+
+    static int CellKey(int cs, int cgi) => CellKeysFrom | (unchecked(cs * 92821 ^ cgi * 68917) & 0x0fffffff);
 
     static Cell Life(Vector2 at, float radius, float life, bool fate, float showerPeak)
     {
