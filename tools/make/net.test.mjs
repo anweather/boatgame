@@ -48,3 +48,18 @@ test('a hands run too short for the joiner to let go of its last hold fails at o
     rmSync(scratch, { recursive: true, force: true });
   }
 });
+
+for (const [mode, seconds, needs] of [['linelate', '80', 90], ['citylate', '220', 260]]) {
+  test(`a ${mode} run too short for its late joiner to join and report fails at once and starts no game (#1423)`, () => {
+    const scratch = mkdtempSync(path.join(tmpdir(), 'net-late-'));
+    const out = path.join(scratch, 'out');
+    try {
+      const r = spawnSync(process.execPath, [net, out, seconds, 'local', mode], { encoding: 'utf8', timeout: 30000 });
+      assert.equal(r.status, 1, r.stdout + r.stderr);
+      assert.match(r.stdout, new RegExp(`${mode}.*at least ${needs} s`));
+      assert.equal(existsSync(out), false);
+    } finally {
+      rmSync(scratch, { recursive: true, force: true });
+    }
+  });
+}

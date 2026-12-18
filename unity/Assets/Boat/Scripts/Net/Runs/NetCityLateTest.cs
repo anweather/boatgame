@@ -2,7 +2,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A great city's doors pushed before a friend joins (B453; tools/make/net.mjs <folder> 220 local citylate, -city -net-test-city-late): the host pushes five shut home doors open by hand's push alone, the joiner comes later and logs when its doors are made, and the two machines' CITY DOORS hashes must agree from then.
+// A great city's doors pushed before a friend joins (B453; tools/make/net.mjs <folder> 260 local citylate, -city -net-test-city-late): the host pushes five shut home doors open by hand's push alone, the joiner comes later and logs when its doors are made, and the two machines' CITY DOORS hashes must agree from then.
 public class NetCityLateTest : MonoBehaviour
 {
     public const int Pushes = 5;
