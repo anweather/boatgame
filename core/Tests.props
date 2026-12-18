@@ -191,6 +191,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Ice/IceWallTests.cs" Project="ice" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Ice/IceDriftTests.cs" Project="ice" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Ice/IceBreaksTests.cs" Project="ice" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Ice/IceSolidNearTests.cs" Project="ice" />
     <BoatTest Include="$(Game)Far/Tests/IslandFarTests.cs" Project="far" />
     <BoatTest Include="$(Game)Far/Tests/ReachTests.cs" Project="far" />
     <BoatTest Include="$(Game)Far/Tests/WorldShapeTests.cs" Project="far" />

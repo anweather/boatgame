@@ -307,6 +307,13 @@ stops only this clone's build, by its path, never another clone's.
   before, Netcode despawned every boat a leaving player's machine ran, out of everyone's world and the host's next save;
   now it hands her back to the host (`RemoveOwnership`, then `NetBoat.OnOwnershipChanged` takes her over and
   `NetDomains` lets her sleep where she lies).
+- `icenear` (260, #1380): `aground`'s ice with both in one domain, so the host runs the joiner's raft: the joiner aboard,
+  the raft laid 20 m short of a floe with the host hanging 800 m east of her in the air, then 30 m short of the ice wall's
+  face with the host 1.8 km along it; 8 s after each the host pushes her at it at 3.5 m/s (`Net/Runs/NetIceNearTest`,
+  `NET ICENEAR` lines: struck or not, the host's eye off and along, the solid ice within 80 m of her). `reports.iceNear`
+  fails unless the host ran her with its eye at least 400 m off (the floe) and 1.6 km along (the wall) and she struck
+  both. Before #1380 a machine made the ice solid round its camera alone (320 m of drifting ice, 1.5 km of face either
+  side), so she sailed through; now round each boat it runs too (`IceFaces.HullsRunHere`, `Ice/IceSolidNear`).
 - `citytwo` (330, C77): the host alone started with `-made-islands -sail-in bone:13`, the joiner with neither: the joiner
   takes the host's generated islands and seed, both lay Mawas (its plan's hash on each), and at the city each pushes ten
   home doors by hand, one a round (`Measure/CityDoorsTwo`); `reports.cityTwo` says whether every push was seen open on both.

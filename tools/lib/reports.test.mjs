@@ -618,6 +618,23 @@ test("the strain run fails when the joiner's mast never strains (B493)", () => {
   assert.equal(reports.failing(reports.strain({ host, client: deaf })[0]), true);
 });
 
+test('the icenear run passes only when the host ran the friend\'s raft from afar and she struck the floe and the wall (#1380)', () => {
+  const push = (who, what, struck, off, along, solid, run = 'here') => `[12:00] NET ICENEAR ${who} at ${what}: ${struck ? 'struck at 3.41 m/s' : 'NOT struck'}, the hull holed 0.00 L/s, the host's eye ${off} m off, ${along} m along, ${solid} solid ice within 80 m of her, at (120, 41000), run ${run}, her hold 0 L`;
+  const laid = 'NET ICENEAR the host lays the raft short of the drifting ice at (120, 41000) and hangs 800 m from her at (920, 41000)';
+  const fails = (logs) => reports.iceNear(logs).filter(reports.failing);
+  const fixed = { host: [laid, push('host', 'the drifting ice', true, 801, 799, 2), push('host', 'the ice wall', true, 1830, 1800, 1)].join('\n'), client: '' };
+  assert.deepEqual(fails(fixed), []);
+  assert.match(reports.iceNear(fixed)[0], /hangs 800 m/);
+  const develop = { host: [laid, push('host', 'the drifting ice', false, 801, 799, 0), push('host', 'the ice wall', false, 1830, 1800, 0)].join('\n'), client: '' };
+  assert.equal(fails(develop).length, 2);
+  assert.match(fails(develop)[0], /#1380.*NOT struck/);
+  const near = { host: [push('host', 'the drifting ice', true, 30, 20, 2), push('host', 'the ice wall', true, 1830, 900, 1)].join('\n'), client: '' };
+  assert.equal(fails(near).length, 2, 'the host\'s eye beside her proves nothing');
+  const joinerRan = { host: '', client: [push('joiner', 'the drifting ice', true, 'NaN', 'NaN', 2), push('joiner', 'the ice wall', true, 'NaN', 'NaN', 1)].join('\n') };
+  assert.equal(fails(joinerRan).length, 2, 'a domain of her own is aground\'s case, not this one');
+  assert.equal(fails({ host: '', client: '' }).length, 2);
+});
+
 test('the version run passes only when the host turned the older friend away and the two never played together (#1367)', () => {
   const alone = (me) => `t=40.0 clock=30.00 world=30.00 hour=10.000 | Log raft at (0.00,0.20,0.00) water=0.10 heading=0 rudder=0 roll=0.0 blade=0.0 | player 0${me ? ' (me)' : ''} at (0.00,0.90,0.00) on Log raft`;
   const together = `t=40.0 clock=30.00 world=30.00 hour=10.000 | Log raft at (0.00,0.20,0.00) water=0.10 heading=0 rudder=0 roll=0.0 blade=0.0 | player 0 at (0.00,0.90,0.00) on Log raft | player 1 (me) at (0.50,0.90,0.00) on Log raft`;
