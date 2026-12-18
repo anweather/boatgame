@@ -339,6 +339,30 @@ public class TalkTests
         Assert.AreEqual("within three days", SpokenAsk.Of(far, t, now, S).By(CityVoice.Of("chalk")));
     }
 
+    [Test]
+    public void ADeadlineInATownSixHoursEastIsSaidByThatTownsOwnSky()
+    {
+        var t = Little("chalk");
+        t.centre = new Vector2(World.HomeCentre.x + World.Around / 4f, World.HomeCentre.y);
+        Assert.AreEqual(14f, S.HourAt(S.TimeOf(3, 8f), t.centre), 1e-3f, "the town's sky is six hours ahead of home's");
+        double now = S.TimeOf(3, 8f);
+        (double until, string key, double by)[] cases =
+        {
+            (S.TimeOf(3, 11f), "soon", S.TimeOf(3, 11f)),
+            (S.TimeOf(3, 13f), "dusk", S.TimeOf(3, 12f)),
+            (S.TimeOf(4, 4f), "market", S.TimeOf(4, 3f)),
+        };
+        foreach (var (until, key, by) in cases)
+        {
+            var ask = SomeAsk(t.place);
+            ask.until = until;
+            var said = SpokenAsk.Of(ask, t, now, S);
+            Assert.AreEqual(key, said.byKey, $"until home's hour {S.HourAt(until):0}, the town's {S.HourAt(until, t.centre):0}");
+            Assert.AreEqual(by, said.byTime, 1e-6, key);
+            Assert.That(said.byTime, Is.LessThanOrEqualTo(until));
+        }
+    }
+
     static Talker Meet(string voice, out Person who, out Ask ask, out Journal journal)
     {
         var t = Little(voice);
