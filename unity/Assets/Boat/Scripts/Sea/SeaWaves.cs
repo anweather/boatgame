@@ -36,6 +36,10 @@ public sealed partial class SeaWaves
     public SwellBend bend;
     public StormSwell storms;
 
+    public const string DriftFlag = "-sea-drift";
+    public static readonly bool DriftsByDefault = CommandLine.Has(DriftFlag);
+    public bool drifts = DriftsByDefault;
+
     static bool Bent(float tag) => tag > 1.5f && tag < StormSwell.FirstTag - 0.5f;
     double atX, atZ;
     readonly float[] shareNow = new float[MaxDrawn];
@@ -492,7 +496,38 @@ public sealed partial class SeaWaves
             x0 = xz - new Vector2(d.x, d.z);
         }
         var (height, v) = seamNow <= 0f ? HeightBy(phaseHere, x0) : seamNow >= 1f ? HeightBy(phaseAcross, x0) : Faded(HeightBy(phaseHere, x0), HeightBy(phaseAcross, x0), seamNow);
-        return (height * rough, v * rough);
+        if (!drifts) return (height * rough, v * rough);
+        var flow = seamNow <= 0f ? FlowBy(phaseHere, xz, rough) : seamNow >= 1f ? FlowBy(phaseAcross, xz, rough) : Vector2.LerpUnclamped(FlowBy(phaseHere, xz, rough), FlowBy(phaseAcross, xz, rough), seamNow);
+        return (height * rough, new Vector3(flow.x, v.y * rough, flow.y));
+    }
+
+    Vector2 FlowBy(float[] phase, Vector2 xz, float rough)
+    {
+        float x = 0f, z = 0f;
+        for (int i = 0; i < count; i++)
+        {
+            ref var w = ref drawnWaves[i];
+            float a = floatA[i] * ShareNow(i) * rough;
+            float s = SureTrig.Sin(w.k * (w.dir.x * xz.x + w.dir.y * xz.y) - phase[i]) + StokesShare * a * w.k;
+            x += a * w.dir.x * w.omega * s;
+            z += a * w.dir.y * w.omega * s;
+        }
+        return new Vector2(x, z);
+    }
+
+    public const float StokesShare = 0.5f;
+
+    static Vector2 FlowBy(System.ReadOnlySpan<FlatWave> here, System.ReadOnlySpan<float> phase, Vector2 xz)
+    {
+        float x = 0f, z = 0f;
+        for (int i = 0; i < here.Length && i < phase.Length; i++)
+        {
+            ref readonly var w = ref here[i];
+            float s = SureTrig.Sin(w.k * (w.dirX * xz.x + w.dirZ * xz.y) - phase[i]) + StokesShare * w.up * w.k;
+            x += w.flowX * s;
+            z += w.flowZ * s;
+        }
+        return new Vector2(x, z);
     }
 
     static (float, Vector3) Faded((float h, Vector3 v) a, (float h, Vector3 v) b, float t) => (Mathf.LerpUnclamped(a.h, b.h, t), Vector3.LerpUnclamped(a.v, b.v, t));
@@ -545,6 +580,12 @@ public sealed partial class SeaWaves
             }
             var (h, v) = seamNow <= 0f ? HeightBy(here, phaseNow, x0) : seamNow >= 1f ? HeightBy(here, phaseThere, x0) : Faded(HeightBy(here, phaseNow, x0), HeightBy(here, phaseThere, x0), seamNow);
             height[p] = level + h;
+            if (drifts)
+            {
+                var flow = seamNow <= 0f ? FlowBy(here, phaseNow, xz) : seamNow >= 1f ? FlowBy(here, phaseThere, xz) : Vector2.LerpUnclamped(FlowBy(here, phaseNow, xz), FlowBy(here, phaseThere, xz), seamNow);
+                v.x = flow.x;
+                v.z = flow.y;
+            }
             velocity[p] = v;
         }
     }
