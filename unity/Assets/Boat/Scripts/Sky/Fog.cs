@@ -227,6 +227,7 @@ public static class Fog
             this.x = x;
             this.z = z;
             pace.weatherStart = 0.0;
+            pace[Calm.CalmDays] = 0f;
             this.pace = pace;
         }
 
@@ -339,6 +340,7 @@ public static class Fog
             this.j = j;
             this.g = g;
             pace.weatherStart = 0.0;
+            pace[Calm.CalmDays] = 0f;
             this.pace = pace;
         }
 
