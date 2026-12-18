@@ -54,6 +54,7 @@ public static class CommandLine
         new("-detail", "world", "unset: the saved detail"),
         new("-fish-flick", "life", "off", "#1156"),
         new("-fog-in", "sky", "unset: the weather's own"),
+        new("-frame-watch", "measure", "off: no FRAME SLOW lines", "#1288"),
         new("-gc-slice", "player", "1 ms (Collector.SliceMs)"),
         new("-glow-held", "world", "off: a glow on the mast in each lit spell of the clock, each its own sign", "#1343"),
         new("-gust-spares-lowered", "land", "1: on"),

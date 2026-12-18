@@ -1,0 +1,34 @@
+using System.Globalization;
+using UnityEngine;
+
+// The frame watch (B504, a measurer; -frame-watch): every frame over SlowFrom seconds puts a FRAME SLOW line in the log with its length in seconds, what of ours cost most in it (Cost, the scopes named down to Fog.Plan and Calm.Plan when a plan is made on the main thread), the player loop's phases and the engine's markers in a development build (FramePhases), the world's clock, the collections since the frame before and the islands being made on workers then.
+public class FrameWatch : MonoBehaviour
+{
+    public const string Flag = "-frame-watch";
+    public const double SlowFrom = 0.3;
+
+    int collections;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Listen()
+    {
+        if (!CommandLine.Has(Flag)) return;
+        var go = new GameObject("Frame watch");
+        DontDestroyOnLoad(go);
+        go.AddComponent<FrameWatch>();
+        FramePhases.Install();
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "FRAME WATCH every frame over {0:0.0} s said", SlowFrom));
+    }
+
+    void Update()
+    {
+        using var cost = Cost.Of("FrameWatch.Update");
+        int now = System.GC.CollectionCount(0);
+        int gc = now - collections;
+        collections = now;
+        double seconds = FramePhases.Ms / 1000.0;
+        if (seconds <= SlowFrom) return;
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "FRAME SLOW {0:0.00} {1}{2} world={3:0.00} gc={4} making={5}",
+            seconds, FramePhases.Said, FramePhases.Marked, GameClock.World, gc, IslandPlan.Making));
+    }
+}

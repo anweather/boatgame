@@ -47,7 +47,7 @@ public static class CalmWater
     {
         double now = GameClock.World;
         long slot = (long)System.Math.Floor(now / Step);
-        if (slot != madeFor) Make(sea, slot);
+        if (slot != madeFor) using (Cost.Of("CalmWater.Make")) Make(sea, slot);
         Shader.SetGlobalVectorArray(ById, by);
         Shader.SetGlobalVector(CalmId, new Vector4(Since, 1f / Step, 1f / FrontSpeed, on ? 1f : 0f));
         Shader.SetGlobalVector(WayId, new Vector4(way.x, way.y, 0f, 0f));
