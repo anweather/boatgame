@@ -478,6 +478,16 @@ test('the doors the joiner pushed while the host was away are open on both as th
   assert.ok(reports.cityAway({ host: host('open'), client: crew('locked') }).some((l) => l.startsWith('FAIL')));
 });
 
+test('the city doors run fails when its rounds stop for want of doors, not only when a push is unseen (B505)', () => {
+  const round = (r, who) => `CITY DOORS TWO round ${r} ${who}: pushed 1, the host's ${2 * r + 1} open, the crew member's ${2 * r + 2} open; every door pushed so far 11 (1,2)`;
+  const plan = 'CITY plan of Mawas (bone, seed 13, island 4): hash abc';
+  const host = [plan, round(0, 'the host'), round(1, 'the host')], client = [plan, round(0, 'the crew member'), round(1, 'the crew member')];
+  assert.ok(!reports.cityTwo({ host: host.join('\n'), client: client.join('\n') }).some((l) => l.startsWith('FAIL')));
+  const stopped = 'CITY DOORS TWO FAILED: no two shut and unlocked home doors left in round 2; the city\'s hour 10.99';
+  const lines = reports.cityTwo({ host: [...host, stopped].join('\n'), client: [...client, stopped].join('\n') });
+  assert.ok(lines.includes("FAIL the rounds stopped on the host after 2 of them: no two shut and unlocked home doors left in round 2; the city's hour 10.99"), lines.join('\n'));
+});
+
 test('a printed FAIL line fails the two-player run, whatever printed it (B386)', () => {
   assert.equal(reports.failing("pennant: every boat's pennant on the joiner's screen against the host's: in a breeze at most 10.9 degrees (FAIL, the limit 10)"), true);
   assert.equal(reports.failing('FAIL the guest never pushed a door'), true);
