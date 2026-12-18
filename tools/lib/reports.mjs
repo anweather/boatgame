@@ -58,7 +58,7 @@ export const pennantApart = (a, b) => {
   return (Math.acos(dot) * 180) / Math.PI;
 };
 
-export const PennantSettles = 2, PennantJoins = 1, PennantSameWindWithin = 250, PennantWindSettles = 5;
+export const PennantSettles = 2, PennantJoins = 1, PennantSameWindWithin = 250, PennantWindSettles = 5, PennantClockRestarts = 10;
 
 export const windChanges = (rows) => rows.filter((r, i) => i > 0 && (Math.abs(((r.windWay - rows[i - 1].windWay + 540) % 360) - 180) > 5)).map((r) => r.clock);
 
@@ -71,10 +71,11 @@ export function pennant(hostText, clientText, since = 8, calmBelow = 0.5) {
   const leaps = [...boatLeaps(twinRows(hostText)), ...boatLeaps(twinRows(clientText))];
   const turned = [...windChanges(host), ...windChanges(client)];
   let settling = 0, joining = 0, apart = 0, swinging = 0, alone = 0;
-  const joined = client.find((c) => c.who === 'client' && c.clock > 0)?.clock ?? -Infinity;
-  for (const c of client) {
+  const restart = client.reduce((at, c, i) => (i > 0 && c.clock < client[i - 1].clock - PennantClockRestarts ? i : at), 0);
+  const joined = client.find((c, i) => i >= restart && c.who === 'client' && c.clock > 0)?.clock ?? -Infinity;
+  for (const [i, c] of client.entries()) {
+    if (i < restart || c.who === 'alone') { alone++; continue; }
     if (c.clock < since) continue;
-    if (c.who === 'alone') { alone++; continue; }
     if (jumps.some((j) => c.clock >= j - 1 && c.clock <= j + PennantSettles)) { settling++; continue; }
     if (turned.some((t) => c.clock >= t && c.clock <= t + PennantWindSettles)) { swinging++; continue; }
     const h = lerpAt(host, c.clock, (a, b, t) => ({ a, b, t }));

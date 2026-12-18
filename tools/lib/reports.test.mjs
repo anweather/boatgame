@@ -712,6 +712,18 @@ test("the pennant check leaves out the joiner's rows from while it is out of the
   assert.equal(reports.pennant(host, wrong).ok, false);
 });
 
+test("the pennant check leaves out a late joiner's rows on its own clock, before its clock starts again from the host's (1385: the joining run)", () => {
+  const row = (who, clock, yaw) => `t=${clock + 30} ${who} listening=True clients=2 clock=${clock.toFixed(2)} world=${clock.toFixed(2)} hour=8.000 | Log raft at (0.00,0.20,0.00) water=0.10 pennant=${yaw.toFixed(1)}/0.2`;
+  const clocks = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30];
+  const host = clocks.map((k) => row('host', k, 30)).join('\n');
+  const own = clocks.map((k) => row('client', k, 90));
+  const joined = clocks.map((k) => row('client', k, 31));
+  const late = reports.pennant(host, [...own, ...joined].join('\n'));
+  assert.equal(late.ok, true, late.lines.join(' '));
+  assert.match(late.lines[0], new RegExp(`${own.length} with the joiner out of the session left out`));
+  assert.equal(reports.pennant(host, [...joined, ...own].join('\n')).ok, false);
+});
+
 test('joining: a joiner still joining strikes the gong as alone, sends nothing, then joins as crew (#1385)', () => {
   const alone = 'listening=True joined=False together=False crew=False keeper=True';
   const joined = 'NET JOINING joined: listening=True joined=True together=True crew=True keeper=False; while joining the gong worked here 2 times and threw 0';
