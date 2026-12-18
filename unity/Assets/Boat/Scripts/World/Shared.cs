@@ -113,13 +113,13 @@ public static class Shared
 
     public static bool Joined => Send.Joined;
 
-    public static bool Keeper => !Send.Joined || Send.Host;
+    public static bool Keeper => SharedRoles.Keeper(Send.Joined, Send.Host);
 
     public static int Me => Send.Joined ? Send.Me : 0;
 
-    public static bool Together => Send.Together;
+    public static bool Together => SharedRoles.Together(Send.Joined, Send.Together);
 
-    public static bool Crew => Send.Together && !Send.Host;
+    public static bool Crew => SharedRoles.Crew(Send.Joined, Send.Together, Send.Host);
 
     public static ISharedDoors Doors;
 

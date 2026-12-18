@@ -1252,6 +1252,21 @@ export function shipWheel(logs) {
   ];
 }
 
+export function joining(logs) {
+  const joiner = linesOf(logs.client);
+  const strikes = joiner.filter((l) => l.includes('NET JOINING the joiner strikes the gong while joining'));
+  const worked = strikes.filter((l) => / worked here \(listening=True joined=False together=False crew=False keeper=True\)/.test(l)).length;
+  const threw = strikes.filter((l) => / threw /.test(l));
+  const joined = joiner.find((l) => l.includes('NET JOINING joined:')) ?? '';
+  const joinedAsCrew = /joined: listening=True joined=True together=True crew=True keeper=False/.test(joined);
+  const ok = strikes.length > 0 && worked === strikes.length && joinedAsCrew;
+  return [
+    `joining: while joining the joiner struck the gong ${strikes.length} times: ${worked} worked on its own machine as alone, ${threw.length} threw${threw.length ? ` (the first: ${threw[0].replace(/.*while joining: /, '')})` : ''}`,
+    `joining: ${joined ? joined.replace(/.*NET JOINING /, '') : 'it NEVER said it joined'}`,
+    ok ? 'joining: a joiner still joining plays as alone and sends nothing; once joined it is crew' : `joining: FAIL (${[!strikes.length ? 'no strike while joining (the host came before the joiner\'s gong was made?)' : '', worked !== strikes.length ? `${strikes.length - worked} strikes not worked as alone` : '', !joinedAsCrew ? 'not joined as crew' : ''].filter(Boolean).join('; ')})`,
+  ];
+}
+
 export function version(logs, texts) {
   const said = (text) => linesOf(text).map((l) => /NET STATUS (.*)$/.exec(l)?.[1]).filter(Boolean);
   const host = said(logs.host), joiner = said(logs.client);
