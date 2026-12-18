@@ -668,3 +668,29 @@ test("the pennant check leaves out the joiner's rows from while it is out of the
   assert.match(gone.lines[0], /out of the session left out/);
   assert.equal(reports.pennant(host, wrong).ok, false);
 });
+
+test("the hands run fails a friend's hands off their grip, a hold never worked, and a joiner that never finished (#1369)", () => {
+  const holds = ['tiller', 'oar+oar', 'oar+oar', 'sheet', 'halyard', 'anchor', 'horn', 'bucket'];
+  const shown = [...new Set(holds)];
+  const row = (clock, who, held, gap) => `NET HANDS clock=${clock.toFixed(1)} ${who} has the joiner holding ${held}: its hands ${gap.toFixed(2)} and - m from their grips, going 0.10 and 0.00 m a second`;
+  const make = (gapOf = () => 0.03, skip = '', done = true) => {
+    const host = [], client = [];
+    shown.forEach((held, i) => {
+      if (held === skip) return;
+      for (const t of [0, 0.5, 1.5, 2, 3]) {
+        host.push(row(20 + i * 8 + t, 'host', held, t < 1 ? 0.6 : gapOf('host', held)));
+        client.push(row(20 + i * 8 + t, 'joiner', held, t < 1 ? 0.6 : gapOf('joiner', held)));
+      }
+    });
+    if (done) client.push('NET HANDS the joiner lets go: done');
+    return { host: host.join('\n'), client: client.join('\n') };
+  };
+  const fails = (logs) => reports.hands(logs, reports.handsRun).some(reports.failing);
+  assert.deepEqual(reports.handsRun.holds, shown);
+  assert.equal(fails(make()), false, reports.hands(make(), reports.handsRun).join(' | '));
+  assert.equal(fails(make((who, held) => (who === 'host' && held === 'oar+oar' ? 1.0 : 0.03))), true, "the host sees the friend's hands a metre off the oars");
+  assert.equal(fails(make((who, held) => (who === 'joiner' && held === 'tiller' ? 0.2 : 0.03))), true, "the joiner's own hands off the tiller");
+  assert.equal(fails(make(undefined, 'horn')), true, 'the horn never worked');
+  assert.equal(fails(make(undefined, '', false)), true, 'the joiner never said it was done');
+  assert.equal(reports.hands(make(), {}).some(reports.failing), false, 'the ashore run is held to no list of holds');
+});
