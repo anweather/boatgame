@@ -1855,11 +1855,13 @@
      "name": "Sounds of what hands do",
      "what": "A sound for each deed (DeedSound).",
      "level": 1,
-     "why": "Pictured against real recordings: a step on a deck is a soft drum note and on sand a sharp tick, knocks are pure tones, every oar stroke is the same sound, the sail buzzes where a real one cracks.",
+     "why": "Pictured against real recordings: a step on a deck is a soft drum note and on sand a sharp tick, knocks are pure tones, every oar stroke is the same sound, the sail buzzes where a real one cracks. Against Tears of the Kingdom: a hull hitting a rock, the dock, sand or another boat makes no sound at all, where theirs plays parts' sounds from the bodies' motion and stuff.",
      "evidence": [
       "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
       "#1338",
-      "#1340"
+      "#1340",
+      "sound-2026-12-17-zelda-totk-physics-and-sound.md",
+      "#1415"
      ],
      "checked": "read"
     },
@@ -1872,7 +1874,22 @@
      "evidence": [
       "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
       "#1335",
-      "#1339"
+      "#1339",
+      "sound-2026-12-17-zelda-totk-physics-and-sound.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "sound-in-space",
+     "name": "How sounds carry",
+     "what": "How a sound changes on its way to the ears: falling off with distance, dulled by the air, echoing off walls and cliffs, blocked or sheltered by land (Voices.Fall, Sounds.LandBetween).",
+     "level": 1,
+     "why": "Against Tears of the Kingdom: our sounds only grow quieter with distance, each by its own hand-set near and far, where theirs lose their highs to the air and all follow one loudness rule; nothing echoes anywhere (no cave, street or cliff); only the surf in a city is sheltered by land between.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
+      "sound-2026-12-17-zelda-totk-physics-and-sound.md",
+      "#1414",
+      "#1416"
      ],
      "checked": "read"
     },
