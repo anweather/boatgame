@@ -17,6 +17,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector3.cs"            Module="world" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector4.cs"            Module="world" />
     <GameModuleFile Include="$(Game)World/BoatPace.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/ChanceBag.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/ChanceBook.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/ChanceMoment.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/ChancesInPlay.cs"                              Module="world" />
@@ -26,6 +27,7 @@
     <GameModuleFile Include="$(Game)World/FireHeat.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/FreakWaves.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/GameDay.cs"                                    Module="world" />
+    <GameModuleFile Include="$(Game)World/HeldGlow.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/HurryStretch.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/IceBody.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/IceMelt.cs"                                    Module="world" />
@@ -386,6 +388,7 @@
     <GameModuleFile Include="$(Game)Save/ISaveStore.cs"                                  Module="save" />
     <GameModuleFile Include="$(Game)Save/LooseSaved.cs"                                  Module="save" />
     <GameModuleFile Include="$(Game)Save/MemorySaveStore.cs"                             Module="save" />
+    <GameModuleFile Include="$(Game)Save/SaveCompare.cs"                                 Module="save" />
     <GameModuleFile Include="$(Game)Save/SaveGame.cs"                                    Module="save" />
     <GameModuleFile Include="$(Game)Save/SaveJson.cs"                                    Module="save" />
     <GameModuleFile Include="$(Game)Save/StartNotice.cs"                                 Module="save" />
@@ -496,6 +499,7 @@
     <GameModuleFile Include="$(Game)BoatPlan/PlayerBlows.cs"                             Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/SailCloth.cs"                               Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/ShipPlan.cs"                                Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/StrainSign.cs"                              Module="boatplan" />
     <GameModuleFile Include="$(Game)Land/BuildingPatches.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/CanoeBuild.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/DockDeck.cs"                                    Module="land" />
