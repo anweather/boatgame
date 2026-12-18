@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Typing a join code or an address in the menu leaves the game alone (B448, B449), in Play mode in the open Editor, aboard as the Editor starts: a keyboard made by the Input System presses Backspace, 9, 0, M and holds the dot, first with the menu open on the join code's page, then on the Play together page (where the box for a code or an address is), and checks the raft did not go back to where it started, the hour did not move, the wind still follows the weather and the voice is not muted; then with the menu shut the same keys do each of those (the keyboard reaches the game), and each is put back.
+// Typing a join code or an address in the menu leaves the game alone (B448, B449), in Play mode in the open Editor, aboard as the Editor starts: a keyboard made by the Input System presses Backspace, 9, 0, M and holds the dot, first with the menu open on the join code's page, then on the Play together page (where the box for a code or an address is), and checks the raft did not go back to where it started, the hour did not move, the wind still follows the weather and the voice is not muted; then with the menu shut and aboard Backspace, 9 and Tab do nothing (#1394: the test helm's keys are off aboard), and at the test helm (F1's, Helm.Aboard(false)) the same keys do each of those (the keyboard reaches the game), and each is put back.
 import * as editor from '../../lib/editor.mjs';
 
 const usage = `node tools/measure/play/join-keys.mjs
@@ -68,8 +68,17 @@ try {
   await ev(away);
   await editor.frames(3);
   let before = await read();
-  await hold(['Backspace']);
+  for (const k of ['Backspace', 'Digit9', 'Digit9', 'Tab']) await hold([k]);
   let after = await read();
+  check(went(before, after) < 1, `menu shut, aboard: Backspace leaves the raft where it is (${went(before, after).toFixed(2)} m; #1394, the test helm's keys are off aboard)`);
+  check(hourMoved(before, after) < 0.05, `menu shut, aboard: 9 leaves the hour (${before.hour.toFixed(3)} to ${after.hour.toFixed(3)})`);
+  check(editor.yes(await ev('return Sailor.Mine.boat == helm.Boat;')), 'menu shut, aboard: Tab leaves the player on the raft');
+
+  await ev('helm.Aboard(false); return 1;');
+  await editor.frames(3);
+  before = await read();
+  await hold(['Backspace']);
+  after = await read();
   check(went(before, after) > 10, `menu shut: Backspace sends the raft back to its start (${went(before, after).toFixed(1)} m)`);
   before = after;
   await hold(['Digit9']);
@@ -86,6 +95,7 @@ try {
   await hold(['M']);
   after = await read();
   check(after.drive && !after.muted, `put back: the wind follows the weather (${after.drive}), the voice on (${!after.muted})`);
+  await ev('helm.Aboard(true); return 1;');
 
   const { ours } = await editor.gameErrors();
   check(ours.length === 0, `errors in the console: ${ours.length}${ours.length ? ` (${String(ours[0]).slice(0, 160)})` : ''}`);
