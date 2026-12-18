@@ -127,6 +127,13 @@ if (mode === 'undefined' || (mode !== undefined && !Object.hasOwn(modes, mode)))
 }
 const flags = modes[mode ?? 'undefined'];
 
+const verdicts = { farleave: (logs, texts) => reports.farLeave(logs), strain: (logs, texts) => reports.strain(logs), far: (logs, texts) => reports.farStorm(logs, false), farswap: (logs, texts) => reports.farStorm(logs, true), warp: (logs, texts) => reports.warp(texts), build: (logs, texts) => reports.build(logs.host, logs.client), tie: (logs, texts) => reports.tie(logs, texts), save: (logs, texts) => reports.save(logs, texts), sleep: (logs, texts) => reports.sleep(logs), games: (logs) => [...reports.games(logs), ...reports.gamesPlayed(logs)], chart: (logs, texts) => reports.chart(logs), fire: (logs, texts) => reports.fire(logs), villagefire: (logs, texts) => reports.villageFire(logs), breeze: (logs, texts) => reports.breeze(logs, texts), gust: (logs, texts) => reports.gust(logs), washup: (logs, texts) => reports.washup(logs, texts), flax: (logs, texts) => reports.flax(logs), sail: (logs, texts) => reports.sail(logs), glass: (logs, texts) => reports.glass(logs, texts), jump: (logs, texts) => reports.jump(logs), torch: (logs, texts) => reports.torch(logs), prints: (logs, texts) => reports.prints(logs), trunks: (logs, texts) => reports.trunks(logs), castles: (logs, texts) => reports.castles(logs), shelf: (logs, texts) => reports.shelf(logs), rest: (logs, texts) => reports.rest(logs), hands: (logs) => reports.hands(logs, reports.handsRun), knock: (logs, texts) => reports.knock(logs, false), knockashore: (logs, texts) => reports.knock(logs, true), icenear: (logs, texts) => reports.iceNear(logs), joining: (logs, texts) => reports.joining(logs), spar: (logs, texts) => reports.spar(logs), lash: (logs, texts) => reports.lash(logs), ashore: (logs, texts) => reports.hands(logs), sandhands: (logs, texts) => reports.sandHands(logs), hurry: (logs, texts) => reports.hurry(logs), own: (logs, texts) => reports.own(logs), moored: (logs, texts) => reports.own(logs), dock: (logs, texts) => reports.dock(logs), haul: (logs, texts) => reports.haul(logs), canoe: (logs, texts) => reports.canoe(logs), ship: (logs, texts) => reports.ship(logs), shiprow: (logs, texts) => reports.shipRow(logs), shipwheel: (logs, texts) => reports.shipWheel(logs), boats: (logs, texts) => reports.boats(logs), skips: (logs, texts) => reports.skips(logs), version: (logs, texts) => reports.version(logs, texts), washupfar: (logs, texts) => reports.washup(logs, texts), switches: (logs, texts) => reports.switches(logs), fly: (logs, texts) => reports.fly(logs), hours: (logs, texts) => reports.hours(logs), edge: (logs, texts) => reports.edge(logs, texts), pull: (logs) => reports.pull(logs), city: (logs) => reports.city(logs), citysail: (logs) => reports.citySail(logs), land: (logs) => reports.land(logs), standins: (logs) => reports.standIns(logs) };
+const judgedInline = ['undefined', 'meteor', 'valley', 'rogue', 'lightning', 'iceberg', 'iceberglate', 'hold', 'quaytie', 'aground', 'point', 'mastrace', 'linelate', 'chartleave', 'crewsave', 'crewload', 'strike', 'harpoon', 'hatchlate', 'icelate', 'ice', 'citydoors', 'citylate', 'cityawayjoiner', 'citytwo', 'cityaway', 'citywalk', 'leave'];
+if (!Object.hasOwn(verdicts, mode ?? 'undefined') && !judgedInline.includes(mode ?? 'undefined')) {
+  console.log(`net.mjs: FAIL, the mode "${mode}" has no verdict: give it one in verdicts (tools/lib/reports.mjs), or judge it below and name it in judgedInline`);
+  process.exit(1);
+}
+
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const out = path.resolve(folder);
 mkdirSync(out, { recursive: true });
@@ -189,8 +196,8 @@ try {
     if (!r2.ok) code = 1;
   }
   {
-    const more = { farleave: () => reports.farLeave(logs), strain: () => reports.strain(logs), far: () => reports.farStorm(logs, false), farswap: () => reports.farStorm(logs, true), warp: () => reports.warp(texts), build: () => reports.build(logs.host, logs.client), tie: () => reports.tie(logs, texts), save: () => reports.save(logs, texts), sleep: () => reports.sleep(logs), games: () => reports.games(logs), chart: () => reports.chart(logs), fire: () => reports.fire(logs), villagefire: () => reports.villageFire(logs), breeze: () => reports.breeze(logs, texts), gust: () => reports.gust(logs), washup: () => reports.washup(logs, texts), flax: () => reports.flax(logs), sail: () => reports.sail(logs), glass: () => reports.glass(logs, texts), jump: () => reports.jump(logs), torch: () => reports.torch(logs), prints: () => reports.prints(logs), trunks: () => reports.trunks(logs), castles: () => reports.castles(logs), shelf: () => reports.shelf(logs), rest: () => reports.rest(logs), hands: () => reports.hands(logs, reports.handsRun), spar: () => reports.spar(logs), lash: () => reports.lash(logs), ashore: () => reports.hands(logs), sandhands: () => reports.sandHands(logs), hurry: () => reports.hurry(logs), own: () => reports.own(logs), moored: () => reports.own(logs), dock: () => reports.dock(logs), haul: () => reports.haul(logs), canoe: () => reports.canoe(logs), ship: () => reports.ship(logs), shiprow: () => reports.shipRow(logs), shipwheel: () => reports.shipWheel(logs), boats: () => reports.boats(logs), skips: () => reports.skips(logs), version: () => reports.version(logs, texts), washupfar: () => reports.washup(logs, texts), switches: () => reports.switches(logs), fly: () => reports.fly(logs), hours: () => reports.hours(logs), icenear: () => reports.iceNear(logs), edge: () => reports.edge(logs, texts), knock: () => reports.knock(logs, false), knockashore: () => reports.knock(logs, true), joining: () => reports.joining(logs) }[mode];
-    if (more) for (const l of more()) say(l);
+    const more = verdicts[mode];
+    if (more) for (const l of more(logs, texts)) say(l);
     if (mode === 'standins') for (const l of reports.linesOf(logs.host + logs.client).filter((l) => l.includes('NET STANDINS'))) say(l);
     if (mode === 'land' || mode === 'spar' || mode === 'lash') for (const l of reports.linesOf(logs.host + logs.client).filter((l) => l.includes(mode === 'land' ? 'NET LAND' : mode === 'lash' ? 'NET LASH' : 'NET SPAR') || l.includes('NET STEP') || l.includes('NET refused'))) say(l);
     if (mode === 'meteor') {
@@ -459,6 +466,8 @@ try {
       const after = existsSync(path.join(joinerSaves, 'save.json')) ? readFileSync(path.join(joinerSaves, 'save.json'), 'utf8') : '(gone)';
       const same = after === flags.joinerSave;
       say(`the joiner's own save after it quit: ${same ? 'the same text as before it joined' : `CHANGED (${after.length} chars)`}`);
+      const jump = reports.linesOf(logs.client).map((l) => /NET LEAVE the joiner's world jumped (-?[\d.]+) s/.exec(l)?.[1]).find((x) => x !== undefined);
+      if (jump === undefined || Math.abs(Number(jump)) > 0.1) say(`the joiner's world's clock as the session ended: FAIL, ${jump === undefined ? 'never said' : `jumped ${jump} s`}`);
       if (!same) code = 1;
     }
     if (mode === 'citydoors') for (const l of reports.cityDoors(logs)) say(l);
@@ -493,8 +502,6 @@ try {
       if (both.length === 0 || most >= 0.5) code = 1;
     }
     for (const l of reports.events(logs, out, path.sep)) say(l);
-    const unjudged = reports.notJudged(mode, !!flags.apart);
-    if (unjudged) say(unjudged);
   }
 } catch (e) {
   if (!e.quiet) console.error(e.message);

@@ -357,10 +357,11 @@ stops only this clone's build, by its path, never another clone's.
   `canoe`, `washupfar` (`../Land/CLAUDE.md`); `meteor`, `rogue`, `lightning`, `iceberg` (`../Meteor/CLAUDE.md`);
   `icelate` (W27); `standins` (`../Boats/CLAUDE.md`); `valley` (`../ValleyChem/CLAUDE.md`); `citysail`
   (`../City/CLAUDE.md`). `tools/make/net.mjs`'s own top line names every mode.
-- **Each mode's verdict (#1368, #1369):** `knock`, `spar`, `lash`, `rest`, `breeze`, `tie` and `hands` fail when their step
-  did not happen or the two copies disagree past a stated limit (`reports.mjs`: `KnockMost`, `SparRounds`, `LashMost`,
-  `RestMost`, `BreezeMost`, `TieGive`, `handsRun`); `pull`, `city`, `citysail`, `land`, `standins` and `games` still
-  print a last line saying they are not judged (`reports.notJudged`).
+- **Each mode's verdict (#1368, #1369):** every mode fails when its step did not happen or the two copies disagree past
+  a stated limit: a row in `net.mjs`'s `verdicts` (a function of `reports.mjs`: `KnockMost`, `SparRounds`, `LashMost`,
+  `RestMost`, `BreezeMost`, `TieGive`, `LandMost`, `GamesSteps`, `handsRun`), or a block of its own in `net.mjs` and its
+  name in `judgedInline` (the plain tiller run is judged by the raft compare alone, `leave` by the joiner's own save and
+  its clock's jump). A mode in neither is refused before any game starts, and `make/net-verdicts.test.mjs` fails on it.
 - In a session started by hand: the debug panel's buttons (Esc frees the
   mouse).
 - `tools/measure/weather/pace.mjs net`: two players at the host's pace

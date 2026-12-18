@@ -1324,14 +1324,82 @@ export function version(logs, texts) {
   return [`version: the host said: ${host.join('; ') || 'nothing'}`, `version: the joiner said: ${joiner.join('; ') || 'nothing'}`, verdict];
 }
 
-const unjudged = {
-  pull: 'a friend pulled out of the water',
-  city: 'the city both copies raise',
-  citysail: 'the sail in to the city',
-  land: 'the things left on land kept across a save',
-  standins: "the ship's stand-ins",
-  games: 'the games played',
-};
+export function pull(logs) {
+  const pulled = linesOf(logs.host).some((l) => l.includes('NET PULL a crew mate out of the water'));
+  const aboard = linesOf(logs.client).map((l) => /NET PULLED aboard the (.*)$/.exec(l)?.[1]).find(Boolean);
+  const wrong = [!pulled && 'the host never pulled the friend', !aboard && 'the friend never came aboard'].filter(Boolean);
+  return [wrong.length ? `pull: FAIL, ${wrong.join('; ')}` : `pull: the host pulled the friend out of the water, aboard the ${aboard}`];
+}
+
+export function city(logs) {
+  const laidOf = (text) => linesOf(text).map((l) => /CITY laid: (\d+) streets .*?, (\d+) buildings \(/.exec(l)).filter(Boolean).map((m) => `${m[1]} streets, ${m[2]} buildings`).pop();
+  const h = laidOf(logs.host), j = laidOf(logs.client);
+  if (!h || !j) return [`city: FAIL, ${!h ? 'the host' : 'the joiner'} never laid the city`];
+  return [h === j ? `city: both copies laid the same city, ${h}` : `city: FAIL, the host laid ${h}, the joiner ${j}`];
+}
+
+export function citySail(logs) {
+  const jumped = linesOf(logs.host).map((l) => /CITY SAIL IN (.*off its quay's end.*)$/.exec(l)?.[1]).find(Boolean);
+  const laidOf = (text) => linesOf(text).map((l) => /CITY laid in the sailing world: (.+?) of /.exec(l)?.[1]).find(Boolean);
+  const h = laidOf(logs.host), j = laidOf(logs.client);
+  const wrong = [!jumped && 'the host never jumped off the quay', !h && 'the host never laid the city', !j && 'the joiner never laid the city', h && j && h !== j && `the host laid ${h}, the joiner ${j}`].filter(Boolean);
+  return [wrong.length ? `citysail: FAIL, ${wrong.join('; ')}` : `citysail: the crew jumped off ${h}'s quay and both copies laid it`];
+}
+
+export const LandMost = 0.5;
+
+export function land(logs) {
+  const placesOf = (text, re) => linesOf(text).map((l) => re.exec(l)).filter(Boolean);
+  const at = (s) => s.split(',').map(Number);
+  const apart = (a, b) => Math.hypot(...at(a).map((x, i) => x - at(b)[i]));
+  const notes = placesOf(logs.host, /NET LAND (laid|back|loaded) (\w+) at ([-\d.,]+) ground/);
+  const of = (when) => notes.filter((m) => m[1] === when);
+  const wrong = [];
+  const laid = of('laid');
+  if (!laid.length) wrong.push('the host noted nothing on the beach');
+  for (const when of ['back', 'loaded']) {
+    const now = of(when);
+    if (now.length !== laid.length) wrong.push(`${laid.length} things on the beach as laid, ${now.length} ${when}`);
+    laid.forEach((m, i) => { const n = now.find((x, k) => x[2] === m[2] && now.filter((y) => y[2] === m[2]).indexOf(x) === laid.filter((y) => y[2] === m[2]).indexOf(m)); if (n && apart(m[3], n[3]) > LandMost) wrong.push(`the ${m[2]} ${f(apart(m[3], n[3]), 1)} m from where it was laid, ${when}`); });
+  }
+  if (!linesOf(logs.host).some((l) => l.includes("NET LAND 6 km off: the village's island dropped"))) wrong.push("the village's island not dropped 6 km off");
+  const said = linesOf(logs.client).join('\n');
+  if (!said.includes('NET LAND the joiner pulled a bundle')) wrong.push('the joiner pulled no bundle');
+  if (!said.includes('NET LAND the joiner holds the sail')) wrong.push('the joiner never held the sail');
+  const far = (text, who) => new Map(placesOf(text, new RegExp(`NET LAND far ${who} (\\d+) \\w+ at ([-\\d.,]+) ground`)).map((m) => [m[1], m[2]]));
+  const hf = far(logs.host + logs.client, 'host'), jf = far(logs.host + logs.client, 'joiner');
+  const both = [...hf.keys()].filter((k) => jf.has(k));
+  if (!both.length) wrong.push('no thing far off seen by both copies');
+  const most = Math.max(0, ...both.map((k) => apart(hf.get(k), jf.get(k))));
+  if (most > LandMost) wrong.push(`a thing far off ${f(most, 2)} m apart on the two copies`);
+  return [wrong.length ? `land: FAIL, ${wrong.join('; ')}` : `land: the beach's ${laid.length} things where they were laid after 6 km and a load, and ${both.length} far off within ${f(most, 2)} m on both copies`];
+}
+
+export function standIns(logs) {
+  const rowsOf = (text, who) => new Map(linesOf(text).map((l) => new RegExp(`NET STANDINS ${who} metres=(\\d+) level=(\\S+) plain=(\\S+) block=(\\S+) blocksum=(\\S+)`).exec(l)).filter(Boolean).map((m) => [m[1], m.slice(2, 6).join(' ')]));
+  const h = rowsOf(logs.host, 'host'), j = rowsOf(logs.client, 'joiner');
+  if (!h.size || !j.size) return [`standins: FAIL, no NET STANDINS lines from ${!h.size ? 'the host' : 'the joiner'}`];
+  const differ = [...h.keys()].filter((m) => j.get(m) !== h.get(m));
+  return [differ.length ? `standins: FAIL, the copies draw her otherwise at ${differ.map((m) => `${m} m (host ${h.get(m)}, joiner ${j.get(m) ?? 'none'})`).join(', ')}` : `standins: both copies draw her the same at ${[...h.keys()].join(', ')} m`];
+}
+
+export const GamesSteps = ['strikes the game post', 'holds the game post', 'holds the game post again', 'strikes the race stake', 'holds the race stake', 'strikes the bell'];
+
+export function gamesPlayed(logs) {
+  const stepsOf = (text, who) => linesOf(text).map((l) => new RegExp(`NET GAMES the ${who} (.*)$`).exec(l)?.[1]).filter(Boolean);
+  const h = stepsOf(logs.host, 'host'), j = stepsOf(logs.client, 'joiner');
+  const rung = (text) => /rung=(\d+)/.exec(linesOf(text).filter((l) => l.includes('NET GAMES clock=')).pop() ?? '')?.[1];
+  const wrong = [];
+  for (const [who, steps] of [['host', h], ['joiner', j]]) {
+    const missed = GamesSteps.filter((s) => !steps.includes(s));
+    if (missed.length) wrong.push(`the ${who} never ${missed.join(', ')}`);
+  }
+  const letGo = (steps) => steps.filter((s) => s.startsWith('lets go: ')).join(', ');
+  if (letGo(h) !== letGo(j)) wrong.push(`the post's rounds ended ${letGo(h) || 'never'} on the host, ${letGo(j) || 'never'} on the joiner`);
+  const hr = rung(logs.host), jr = rung(logs.client);
+  if (!hr || hr === '0' || hr !== jr) wrong.push(`the bell rung ${hr ?? 'never'} times on the host, ${jr ?? 'never'} on the joiner`);
+  return [wrong.length ? `games: FAIL, ${wrong.join('; ')}` : `games: both played the post's rounds (${letGo(h)}) and the race, the bell rung ${hr} times on both`];
+}
 
 export const SparRounds = 10;
 
@@ -1366,12 +1434,6 @@ export function lash(logs) {
     lines.push(wrong.length ? `lash: FAIL on the ${who}'s copy: ${wrong.join('; ')}` : `lash: on the ${who}'s copy lashed at ${held.length} moments, at most ${f(most, 3)} m from where it was lashed, and lashed after the load`);
   }
   return lines;
-}
-
-export function notJudged(mode, apart) {
-  const what = unjudged[mode];
-  if (!what) return null;
-  return `${mode}: not judged: ${what} is printed above for reading, never checked; exit 0 here says only ${apart ? 'that nothing printed above failed' : 'that the two copies agree on the raft and the players'}`;
 }
 
 export function boats(logs) {
