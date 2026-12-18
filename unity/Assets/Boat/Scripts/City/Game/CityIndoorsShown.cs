@@ -841,7 +841,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
     {
         var face = CityFaces.People as CityPeopleFace;
         int day = face != null ? face.DayNow : 0;
-        float hour = theSky.Here ? theSky.HourAt(at, theSky.PlaceHere) : CityFaces.Hour;
+        float hour = CityFaces.Hour;
         long hash = 17;
         int open = 0, locked = 0, held = 0;
         foreach (var s in shown)

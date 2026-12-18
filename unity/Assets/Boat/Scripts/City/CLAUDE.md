@@ -677,7 +677,9 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
   weather signs stay in the core's `TalkWeather`), its folk and `CityCrowd`, and the game day, on a worker (Mawas, 1,478
   people: about 8 s in the Editor); each later day is prepared on a worker as it begins, the last frame's people shown
   meanwhile (the crowd locks while it prepares). Each frame `Seen` gives the nearest out of doors at the sky's hour of
-  `GameClock.World` (so the pictures' `ShiftHour` moves them), each with a height, build, skin and cloth from its person
+  `GameClock.World` over the city (`CityPlan.Laid`, the plan's centre on its island's world centre, `CityScene.Centre`: the
+  plan's own centre is in its island's frame, and before #1400 Mawas, 100 km east, kept the home island's hours; the
+  doors' `CITY DOORS` line reads that same hour) (so the pictures' `ShiftHour` moves them), each with a height, build, skin and cloth from its person
   by the seed (`Person.U`, salts from `CityPeopleFace.Salt`). The city module uses talk and goals for it.
 - **Drawn** (`Scene/CityPeople`, shapes `../World/PeopleShapes`, in the world's assembly since B368 so the ship's hands are drawn by them too): instanced (`Graphics.RenderMeshInstanced`), a mesh a pose
   frame in four parts (skin; kelp cloth, two shades; baleen dark; bone), about 700 triangles near, a far shape of about
