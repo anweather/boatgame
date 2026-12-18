@@ -161,6 +161,8 @@ public sealed class CityPlan
     public CityPlaces.Said places;
     public SquareStairs.Said squareStairs;
     public readonly List<string> gave = new(), absent = new();
+
+    public Vector2 Laid(Vector2 islandAt) => islandAt + centre;
     public readonly List<CityEdge> waterfront = new();
     public readonly List<List<Vector2>> movedLines = new();
     public int lanesNarrowed, packed, gardens, dressed, edged, squares, squaresCut, spurs, unforked, nearestSpurs, offTheWall, suburbs, offTheStreets, knits, rungs, lateRungs, raisedDoors, doorQuays, setDown, offTheBeds, offTheLine, doorsSetDown, doorsRaised, levelled;

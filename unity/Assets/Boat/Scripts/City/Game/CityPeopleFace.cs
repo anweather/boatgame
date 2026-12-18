@@ -29,12 +29,12 @@ public sealed class CityPeopleFace : ICityPeople
     public double World => GameClock.World;
     public float Hour => HourAt(GameClock.World);
 
-    public void Prepare(CityPlan plan, int seed, int key, IReadOnlyList<(Vector2 at, Vector2 facing)> stalls = null, IReadOnlyList<(Vector2 building, Vector2 at, Vector2 front, float width, float depth)> floors = null, IslandShape island = null)
+    public void Prepare(CityPlan plan, int seed, int key, IReadOnlyList<(Vector2 at, Vector2 facing)> stalls = null, IReadOnlyList<(Vector2 building, Vector2 at, Vector2 front, float width, float depth)> floors = null, IslandShape island = null, Vector2 islandAt = default)
     {
         var drawn = stalls != null ? new List<(Vector2 at, Vector2 facing)>(stalls) : null;
         var rooms = floors != null ? new List<(Vector2 building, Vector2 at, Vector2 front, float width, float depth)>(floors) : null;
         if (making != null || plan == null) return;
-        centre = plan.centre;
+        centre = plan.Laid(islandAt);
         var shape = island ?? CityFaces.Islands?.Shape;
         int day = DayAt(GameClock.World);
         int mine = generation;
