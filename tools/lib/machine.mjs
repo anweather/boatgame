@@ -59,6 +59,8 @@ export function machine(platform = process.platform, home = homedir(), repo = ro
 
 export const here = (() => { try { return machine(); } catch (e) { return new Proxy({}, { get() { throw e; } }); } })();
 
+export const python = process.platform === 'win32' ? 'python' : 'python3';
+
 export const builtHere = (() => { try { machine(); return true; } catch { return false; } })();
 
 export const noBuildHere = builtHere ? false : 'skipped: no build for this machine';

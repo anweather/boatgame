@@ -59,7 +59,9 @@ const tail = (list, n = 40) => list.filter((l) => l.trim()).slice(-n);
 
 export function judgeTests({ code, out }) {
   const all = lines(out);
-  if (code === 0 && all.some((l) => /^# fail 0\s*$/.test(l))) return { ok: true };
+  const ran = Math.max(0, ...all.map((l) => Number(/^# tests (\d+)\s*$/.exec(l)?.[1] ?? 0)));
+  if (code === 0 && ran > 0 && all.some((l) => /^# fail 0\s*$/.test(l))) return { ok: true };
+  if (code === 0 && !ran) return { ok: false, lines: ['no test ran', ...tail(all, 5)] };
   const failing = all.filter((l) => /^\s*not ok /.test(l) || /^# (fail|cancelled) /.test(l));
   return { ok: false, lines: failing.length ? failing.slice(0, 40) : tail(all) };
 }
@@ -72,10 +74,15 @@ export function judgeLint({ code, out }) {
   return { ok: false, lines: failing.length ? failing.slice(0, 40) : tail(all) };
 }
 
+const ranIn = (line) => Number((/\bTotal:\s*(\d+)/.exec(line) ?? /\bPassed:\s*(\d+)/.exec(line))?.[1] ?? 0);
+
 export function judgeCore({ code, out }) {
   const all = lines(out);
   const failing = all.filter((l) => /^\s*Failed!/.test(l) || /^\s*Failed \S/.test(l) || /\berror [A-Z]+\d+:/.test(l) || /\[FAIL\]/.test(l));
-  if (code === 0 && !failing.length) return { ok: true };
+  const passed = all.filter((l) => /^\s*Passed!/.test(l));
+  const empty = all.filter((l) => /No test is available/.test(l) || (/^\s*Passed!/.test(l) && ranIn(l) === 0));
+  if (code === 0 && !failing.length && passed.length && !empty.length) return { ok: true };
+  if (code === 0 && !failing.length) return { ok: false, lines: ['no test ran in a project', ...(empty.length ? empty : tail(all, 5))] };
   return { ok: false, lines: failing.length ? failing.slice(0, 40) : tail(all) };
 }
 

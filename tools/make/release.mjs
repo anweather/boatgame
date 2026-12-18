@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { here, root } from '../lib/machine.mjs';
+import { builtHere, here, root } from '../lib/machine.mjs';
 import { releaseGuards, stampName, versionIn } from '../lib/release-guards.mjs';
 import * as updates from '../lib/updates.mjs';
 
@@ -14,7 +14,7 @@ const usage = `node tools/make/release.mjs [alpha] [--channel stable|nightly] [-
   --dry-run                the release's checks, then what it would tag and upload; touches nothing (origin as last fetched)
   --dry-run --feed <dir>   a stand-in's rehearsal: pack into <dir> as the feed (a delta against the version before already
                            there), the launcher pointed at <dir>; no checks, publishes nothing
-  --build <folder>         the game's folder (default ${path.relative(root, here.folder)}); it is copied, never changed
+  --build <folder>         the game's folder (default ${builtHere ? path.relative(root, here.folder) : "this machine's, none here"}); it is copied, never changed
   --version <v>            the package's version (default WindowsBuild.Version, or the nightly's from it)
 Before it publishes: the build's ${stampName} (written by build.mjs) names HEAD, or a commit with HEAD's very files, and the
 version released; nothing uncommitted; HEAD on origin's copy of its branch; for stable the branch is main (D54) and the tag new.

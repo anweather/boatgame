@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { nightOf, gitChanges, benchRows, benchDrops, lineDrops, goldenHeadline, report, summaryLine, nightData, failures, checksOf, bisectPlan, bisectHtml, waitedForLock, editorsOf, lineFault, desktopHolder } from './nightly.mjs';
+import { nightOf, gitChanges, benchRows, benchDrops, lineDrops, goldenHeadline, report, summaryLine, nightData, failures, checksOf, bisectPlan, bisectHtml, waitedForLock, listedGuards, editorsOf, lineFault, desktopHolder } from './nightly.mjs';
 import { cmdFile } from '../make/nightly-install.mjs';
 
 test("a night's name is its date, with the time when that date has a report already", () => {
@@ -151,4 +151,43 @@ test('the desktop lock: a holder written in desktop-lock.txt keeps the nightly o
   assert.equal(desktopHolder('elden-drink-day 06:54 (user: keeps the PC today)\n'), 'elden-drink-day 06:54 (user: keeps the PC today)');
   assert.equal(desktopHolder(''), null);
   assert.equal(desktopHolder('\r\n  \r\n'), null);
+});
+
+test('guards stopped at their deadline: those never run named and counted, not "1 failures" (#1391)', () => {
+  const home = mkdtempSync(path.join(tmpdir(), 'nightly-'));
+  const last = path.join(home, 'last'), out = path.join(home, 'out');
+  for (const d of [last, out]) mkdirSync(path.join(d, 'guards'), { recursive: true });
+  const names = ['body', 'walk', 'far', 'dock', 'dry', 'arrive'];
+  writeFileSync(path.join(last, 'guards', 'guards.json'), JSON.stringify({ results: names.map((name) => ({ name, pass: true, value: 0 })) }));
+  writeFileSync(path.join(out, 'guards', 'guards.json'), JSON.stringify({ results: [{ name: 'body', pass: true, value: 0 }, { name: 'walk', pass: false, value: 0.5 }] }));
+  const steps = { guards: { code: 1, minutes: 50, text: 'FAIL walk\n(stopped after 50 min)' } };
+  const n = nightData({ out, before: last, night: 'n', tip: 'abcdef1234', steps, minutes: 60 });
+  const f = failures(n);
+  assert.ok(f.includes('4 guards NOT run: the guards step was stopped at its deadline after 2 (far, dock, dry, arrive)'), f.join('\n'));
+  assert.equal(f.filter((l) => /^guard /.test(l)).length, 1);
+  assert.match(summaryLine(n, out), /: 2 failures; guards 1\/6 \(failed: walk; NOT run: 4\)/);
+  assert.deepEqual(checksOf(n).map((c) => c.name), ['guard body', 'guard walk']);
+  const r = report({ out, before: last, night: 'n', tip: 'abcdef1234', commits: '', steps, minutes: 60 });
+  assert.match(r.html, /NOT RUN<\/td><td>far/);
+  const asked = nightData({ out, before: null, night: 'n', tip: 'abcdef1234', steps: { guards: { code: 1, minutes: 9 } }, minutes: 10, asked: ['body', 'walk', 'errors'] });
+  assert.ok(failures(asked).includes('1 guards NOT run: the guards step ended 1 after 2 (errors)'));
+  const ranAll = nightData({ out, before: last, night: 'n', tip: 'abcdef1234', steps: { guards: { code: 1, minutes: 9 } }, minutes: 10, asked: ['body', 'walk'] });
+  assert.deepEqual(failures(ranAll), ['guard walk, broken since last night: 0.5']);
+  const named = nightData({ out, before: last, night: 'n', tip: 'abcdef1234', steps: { guards: { code: 0, minutes: 9 } }, minutes: 10 });
+  assert.equal(named.guards.length, 2);
+});
+
+test('golden views whose compare failed with no compare.json is a failure and a failing check, not "not taken" (#1391)', () => {
+  const out = mkdtempSync(path.join(tmpdir(), 'night-'));
+  const n = nightData({ out, before: null, night: 'n', tip: 'abcdef1234', steps: { goldenTake: { code: 0, minutes: 2 }, golden: { code: 1, minutes: 1 } }, minutes: 5 });
+  assert.deepEqual(failures(n), ['golden views NOT compared: the compare step ended 1 with no results']);
+  assert.match(summaryLine(n, out), /: 1 failures; .*golden views NOT compared/);
+  assert.deepEqual(checksOf(n).filter((c) => c.name === 'golden').map((c) => c.pass), [false]);
+  const skipped = nightData({ out, before: null, night: 'n', tip: 'abcdef1234', steps: {}, minutes: 5 });
+  assert.deepEqual(failures(skipped), []);
+  assert.match(summaryLine(skipped, out), /golden views not taken/);
+});
+
+test("the guards asked are read from guards.mjs --list's lines, a name each (#1391)", () => {
+  assert.deepEqual(listedGuards('body             B241  how deep one\'s own body goes\r\nwalk             B245  the pace\n\n'), ['body', 'walk']);
 });

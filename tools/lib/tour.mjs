@@ -1,7 +1,7 @@
 // The scripted run's file (tools/check/tour.mjs): the commit line, the game's lines, and the closing line that sums the run up in one number, the same one tools/tour.sh made with sha1sum.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 export const wallLine = /^\(the tour took /;
@@ -72,8 +72,22 @@ export function buildSaid(logs, mark, name) {
 
 export const buildWorked = (said) => typeof said === 'string' && said.includes(' build: Succeeded');
 
-export function needsBuild(game, stamp, assets) {
+export const buildParts = ['unity/Assets', 'unity/Packages', 'unity/ProjectSettings', 'packages'];
+
+export function buildSource(root, parts = buildParts) {
+  const git = (args, input) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', input, maxBuffer: 1 << 30 });
+  if (git(['rev-parse', '--git-dir']).status !== 0) return null;
+  const trees = git(['ls-tree', 'HEAD', '--', ...parts]).stdout ?? '';
+  const changed = git(['diff', 'HEAD', '--binary', '--no-color', '--no-ext-diff', '--', ...parts]).stdout ?? '';
+  const added = (git(['ls-files', '-z', '--others', '--exclude-standard', '--', ...parts]).stdout ?? '').split('\0').filter(Boolean);
+  const addedHashes = added.length ? git(['hash-object', '--stdin-paths'], added.join('\n') + '\n').stdout ?? '' : '';
+  const sum = createHash('sha1').update(trees).update('\0').update(changed).update('\0').update(added.join('\n')).update('\0').update(addedHashes);
+  return 'built from ' + sum.digest('hex');
+}
+
+export function needsBuild(game, stamp, assets, source = null) {
   if (!existsSync(game) || !existsSync(stamp)) return true;
+  if (source !== null && readFileSync(stamp, 'utf8').trim() !== source) return true;
   return changedSince(assets, statSync(stamp).mtimeMs);
 }
 
