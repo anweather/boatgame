@@ -717,7 +717,7 @@ and the sailing word follows once in brackets.
   with a storm overhead or a storm's signs showing, nor where the fronts'
   own wind is fresh (over wind level 2). Its signs, from 4 minutes before
   (`calmSignMinutes`): the wind easing step by step (three steps a minute
-  or so apart) and the clouds standing still; after it the wind comes back
+  or so apart); after it the wind comes back
   as a gust, half as strong again for a moment. Not the **home waters'**
   calm (no storms there), nor wind level 0. The starting wind still wins on
   the first trip. On the water (B65): the small waves and the foam die away,
@@ -1568,7 +1568,8 @@ and the sailing word follows once in brackets.
   touching, tipping past 20 degrees, water coming aboard (dawn and dusk pass without a stop since C67, the owner's
   answer). A reason holds it at once until the crew
   stands and sits again. Since C70 (the owner's "Only real dangers", "8x on open sea"; the core's rules, played since C72) only a **real danger** stops it: a storm coming on, land or shoals close ahead, another boat close,
-  something breaking aboard, the hull touching, tipping, water aboard; an ordinary weather's sign, a change of wind,
+  something breaking aboard, the hull touching, tipping, water aboard, drifting ice, the ice wall, a whirlpool, a cast
+  iceberg or a rogue wave ahead (B496, R46: the **sea's dangers**); an ordinary weather's sign, a change of wind,
   dawn and dusk are **told** (a line in the log and a sound at the boat, each once as it begins; no words on the screen, B501: the thing itself comes into view) and the hurry runs on. On **open sea** (no land within about 2 km
   and ten minutes' sailing, no boat within 1 km) its top is 8 times; it eases to 4 as land or a boat closes.
 
@@ -2027,6 +2028,11 @@ and the sailing word follows once in brackets.
 : The small built place at the top of the home island where the **hill path** ends (B81): a low platform of
   dry stone with a standing stone, two carved posts under a beam, shells and carved figures at its foot,
   facing the sunrise and the open sea. A place to stand and watch the weather come; nothing to do there.
+
+**Sea's dangers** (that come and go)
+: The one list the sea keeps of dangers lying on the water for a while that are not the seed's own (R46, `SeaDangers`):
+  a cast iceberg while afloat, a rogue wave while it runs, each with where it is, how far it reaches and until when.
+  What made one puts it (the meteor), anything may read it; a hurried passage eases off before one ahead.
 
 **Sea lane** and **trader**
 : A lane is the way between two great cities (D29); traders sail it on a timetable fixed by the seed, so where each

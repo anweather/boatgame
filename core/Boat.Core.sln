@@ -85,6 +85,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Materials", "Tests.Ma
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Valleychem", "Tests.Valleychem\Tests.Valleychem.csproj", "{1C9C5D60-35C4-4AAE-8E8A-A20BFAB44825}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Ice", "Tests.Ice\Tests.Ice.csproj", "{70F9C0FF-88D0-435F-96F3-CE97BDCE8EE0}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -258,5 +260,9 @@ Global
 		{1C9C5D60-35C4-4AAE-8E8A-A20BFAB44825}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1C9C5D60-35C4-4AAE-8E8A-A20BFAB44825}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1C9C5D60-35C4-4AAE-8E8A-A20BFAB44825}.Release|Any CPU.Build.0 = Release|Any CPU
+		{70F9C0FF-88D0-435F-96F3-CE97BDCE8EE0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{70F9C0FF-88D0-435F-96F3-CE97BDCE8EE0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{70F9C0FF-88D0-435F-96F3-CE97BDCE8EE0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{70F9C0FF-88D0-435F-96F3-CE97BDCE8EE0}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

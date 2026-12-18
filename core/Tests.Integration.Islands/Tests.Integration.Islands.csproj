@@ -9,5 +9,6 @@
     <BoatModule Include="materials" />
     <BoatModule Include="paths" />
     <BoatModule Include="kit" />
+    <BoatModule Include="ice" />
   </ItemGroup>
 </Project>

@@ -10,5 +10,6 @@
     <BoatModule Include="player" Why="the test file ShipInAStormTests.cs uses QuickRun.cs" />
     <BoatModule Include="materials" Why="boats's BoatLevels.cs uses KitPalette.cs" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
+    <BoatModule Include="ice" Why="player's HurryDangers.cs uses IceDrift.cs" />
   </ItemGroup>
 </Project>

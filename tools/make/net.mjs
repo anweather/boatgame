@@ -6,7 +6,7 @@ import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machi
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 60, at least 50] [local|online] [dock|aground|point|mastrace|chartleave|linelate|citylate|cityawayjoiner|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 60, at least 50] [local|online] [dock|strain|aground|point|mastrace|chartleave|linelate|citylate|cityawayjoiner|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -34,7 +34,7 @@ function crewFolder(who, fresh) {
   return dir;
 }
 
-const flags = {
+const modes = {
   undefined: { joiner: ['-net-test-tiller'], hoster: [], aboard: true },
   pull: { joiner: ['-net-test-overboard'], hoster: ['-net-test-pull'], aboard: true },
   warp: { joiner: [], hoster: ['-net-test-warp'], aboard: false },
@@ -44,6 +44,7 @@ const flags = {
   tie: { joiner: ['-net-test-tie'], hoster: ['-net-test-tie'], aboard: true },
   breeze: { joiner: ['-net-test-still'], hoster: ['-net-test-breeze'], aboard: false },
   gust: { joiner: ['-net-test-gust'], hoster: ['-net-test-gust'], aboard: false },
+  strain: { joiner: ['-net-test-strain'], hoster: ['-net-test-strain'], aboard: true },
   washup: { joiner: ['-net-test-washup'], hoster: ['-net-test-still', '-net-test-washup-host'], aboard: true },
   flax: { joiner: ['-net-test-flax'], hoster: ['-net-test-flax'], aboard: false },
   sail: { joiner: ['-net-test-sail'], hoster: ['-net-test-sail'], aboard: false },
@@ -91,7 +92,7 @@ const flags = {
   citylate: { joiner: ['-city', '-net-test-city-late'], hoster: ['-city', '-net-test-city-late'], aboard: false, joinAfter: 120000 },
   cityawayjoiner: { joiner: ['-city-doors-two', '-city-doors-away', '-city-doors-away-joiner'], hoster: ['-made-islands', '-sail-in', 'bone:13', '-city-doors-two', '-city-doors-away', '-city-doors-away-joiner'], aboard: false, joinAfter: 90000 },
   cityaway: { joiner: ['-city-doors-two', '-city-doors-away'], hoster: ['-made-islands', '-sail-in', 'bone:13', '-city-doors-two', '-city-doors-away'], aboard: false },
-  version: { joiner: ['-net-version', '0.0.0-older'], hoster: [], aboard: true },
+  version: { joiner: ['-net-version', '0.0.0-older'], hoster: [], aboard: true, apart: 'the joiner is turned away' },
   washupfar: { joiner: ['-net-test-washup', '-net-test-washup-far'], hoster: ['-net-test-still', '-net-test-washup-host'], aboard: true },
   fly: { joiner: ['-net-test-fly'], hoster: ['-net-test-fly'], aboard: true },
   hours: { joiner: ['-net-test-hours'], hoster: ['-net-test-hours'], aboard: true },
@@ -115,7 +116,12 @@ const flags = {
   quaytie: { joiner: ['-net-test-quaytie'], hoster: ['-net-test-quaytie'], aboard: true },
   hold: { joiner: ['-net-test-hold'], hoster: ['-net-test-hold'], aboard: true },
   icelate: { joiner: ['-net-test-ice', '-net-test-ice-late'], hoster: ['-net-test-ice', '-net-test-ice-late'], aboard: true, joinAfter: 60000 },
-}[mode ?? 'undefined'] ?? { joiner: ['-net-test-tiller'], hoster: [], aboard: true };
+};
+if (mode === 'undefined' || (mode !== undefined && !Object.hasOwn(modes, mode))) {
+  console.log(`net.mjs: no mode "${mode}"; the modes: ${Object.keys(modes).filter((m) => m !== 'undefined').join(', ')} (none: the tiller test)`);
+  process.exit(1);
+}
+const flags = modes[mode ?? 'undefined'];
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const out = path.resolve(folder);
@@ -161,7 +167,7 @@ try {
   const texts = { host: read('host.txt'), client: read('client.txt'), ...(three ? { client2: read('client2.txt') } : {}) };
   const logs = { host: read('host.log'), client: read('client.log'), ...(three ? { client2: read('client2.log') } : {}) };
   const r = reports.compare(texts.host, texts.client);
-  for (const l of r.lines) say(flags.apart ? `(the session is hurried and then ended: not judged) ${l}` : l);
+  for (const l of r.lines) say(flags.apart ? `(${typeof flags.apart === 'string' ? flags.apart : 'the session is hurried and then ended'}: not judged) ${l}` : l);
   if (!r.ok && !flags.apart) code = 1;
   for (const l of reports.pennant(texts.host, texts.client).lines) say(l);
   if (three) {
@@ -171,7 +177,7 @@ try {
     if (!r2.ok) code = 1;
   }
   {
-    const more = { far: () => reports.farStorm(logs, false), farswap: () => reports.farStorm(logs, true), warp: () => reports.warp(texts), build: () => reports.build(logs.host, logs.client), tie: () => reports.tie(logs, texts), save: () => reports.save(logs, texts), sleep: () => reports.sleep(logs), games: () => reports.games(logs), chart: () => reports.chart(logs), fire: () => reports.fire(logs), villagefire: () => reports.villageFire(logs), breeze: () => reports.breeze(logs, texts), gust: () => reports.gust(logs), washup: () => reports.washup(logs, texts), flax: () => reports.flax(logs), sail: () => reports.sail(logs), glass: () => reports.glass(logs, texts), jump: () => reports.jump(logs), torch: () => reports.torch(logs), prints: () => reports.prints(logs), trunks: () => reports.trunks(logs), castles: () => reports.castles(logs), shelf: () => reports.shelf(logs), rest: () => reports.rest(logs), hands: () => reports.hands(logs), ashore: () => reports.hands(logs), sandhands: () => reports.sandHands(logs), hurry: () => reports.hurry(logs), own: () => reports.own(logs), moored: () => reports.own(logs), dock: () => reports.dock(logs), haul: () => reports.haul(logs), canoe: () => reports.canoe(logs), ship: () => reports.ship(logs), shiprow: () => reports.shipRow(logs), shipwheel: () => reports.shipWheel(logs), boats: () => reports.boats(logs), skips: () => reports.skips(logs), version: () => reports.version(logs), washupfar: () => reports.washup(logs, texts), switches: () => reports.switches(logs), fly: () => reports.fly(logs), hours: () => reports.hours(logs), edge: () => reports.edge(logs, texts) }[mode];
+    const more = { strain: () => reports.strain(logs), far: () => reports.farStorm(logs, false), farswap: () => reports.farStorm(logs, true), warp: () => reports.warp(texts), build: () => reports.build(logs.host, logs.client), tie: () => reports.tie(logs, texts), save: () => reports.save(logs, texts), sleep: () => reports.sleep(logs), games: () => reports.games(logs), chart: () => reports.chart(logs), fire: () => reports.fire(logs), villagefire: () => reports.villageFire(logs), breeze: () => reports.breeze(logs, texts), gust: () => reports.gust(logs), washup: () => reports.washup(logs, texts), flax: () => reports.flax(logs), sail: () => reports.sail(logs), glass: () => reports.glass(logs, texts), jump: () => reports.jump(logs), torch: () => reports.torch(logs), prints: () => reports.prints(logs), trunks: () => reports.trunks(logs), castles: () => reports.castles(logs), shelf: () => reports.shelf(logs), rest: () => reports.rest(logs), hands: () => reports.hands(logs), ashore: () => reports.hands(logs), sandhands: () => reports.sandHands(logs), hurry: () => reports.hurry(logs), own: () => reports.own(logs), moored: () => reports.own(logs), dock: () => reports.dock(logs), haul: () => reports.haul(logs), canoe: () => reports.canoe(logs), ship: () => reports.ship(logs), shiprow: () => reports.shipRow(logs), shipwheel: () => reports.shipWheel(logs), boats: () => reports.boats(logs), skips: () => reports.skips(logs), version: () => reports.version(logs, texts), washupfar: () => reports.washup(logs, texts), switches: () => reports.switches(logs), fly: () => reports.fly(logs), hours: () => reports.hours(logs), edge: () => reports.edge(logs, texts) }[mode];
     if (more) for (const l of more()) say(l);
     if (mode === 'standins') for (const l of reports.linesOf(logs.host + logs.client).filter((l) => l.includes('NET STANDINS'))) say(l);
     if (mode === 'land' || mode === 'spar' || mode === 'lash') for (const l of reports.linesOf(logs.host + logs.client).filter((l) => l.includes(mode === 'land' ? 'NET LAND' : mode === 'lash' ? 'NET LASH' : 'NET SPAR') || l.includes('NET STEP') || l.includes('NET refused'))) say(l);
@@ -475,6 +481,8 @@ try {
       if (both.length === 0 || most >= 0.5) code = 1;
     }
     for (const l of reports.events(logs, out, path.sep)) say(l);
+    const unjudged = reports.notJudged(mode, !!flags.apart);
+    if (unjudged) say(unjudged);
   }
 } catch (e) {
   if (!e.quiet) console.error(e.message);
