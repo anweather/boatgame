@@ -19,7 +19,7 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   a relative include); `Shaders/ValleyCells.hlsl` (I26b: the valley isle's cells as `Land.shader` and `Grass.shader` draw
   them, from what `GroundCells` sets; nothing where they are 0 or none are set); `Shaders/FireLight.hlsl` (X32, `FireLights`: up
   to `Slots` (8) fires' light on the ground, its grass and the smoke); `Shaders/GroundShade.hlsl` (X46, `GroundShade`: the
-  screen's ambient occlusion on the ground's and the grass's sky light). **Tests:** `core/Tests.World/` (`SeededTests`, `UnityMathTests`, `CostTests`, `WarmthTests`, `IceMeltTests`, `FireHeatTests`, `HomePlaceTests`, the save folder, stand-ins, levels, doors); its Unity tests in `Tests/`, its own test assembly `Boat.World.Tests` (R26): `ClockAsksTests`, `SettingsTests`.
+  screen's ambient occlusion on the ground's and the grass's sky light). **Tests:** `core/Tests.World/` (`SeededTests`, `UnityMathTests`, `CostTests`, `WarmthTests`, `IceMeltTests`, `FireHeatTests`, `HomePlaceTests`, `SharedRolesTests` (who a machine plays as, #1385), the save folder, stand-ins, levels, doors); its Unity tests in `Tests/`, its own test assembly `Boat.World.Tests` (R26): `ClockAsksTests`, `SettingsTests`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run` (a world change picks most projects), the lint, `node
   tools/make/compile.mjs`; the quick scripted run (`node tools/check/tour.mjs quick`) when the clock, the hash or the wrap moves.
 - **The command line (`CommandLine`, R43):** the one place the game reads it (`CommandLine.Given`, `CommandLine.Has`), and the

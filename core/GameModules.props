@@ -38,6 +38,7 @@
     <GameModuleFile Include="$(Game)World/PlayerHarm.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/SaveFolder.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                     Module="world" />
+    <GameModuleFile Include="$(Game)World/SharedRoles.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/SmallLevels.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/StandIns.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/Throwing.cs"                                   Module="world" />
@@ -452,6 +453,7 @@
     <GameModuleFile Include="$(Game)Ice/IceBreaks.cs"                                    Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceCalving.cs"                                   Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceDrift.cs"                                     Module="ice" />
+    <GameModuleFile Include="$(Game)Ice/IceSolidNear.cs"                                 Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceWall.cs"                                      Module="ice" />
     <GameModuleFile Include="$(Game)Look/BirdKind.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/FallenPalms.cs"                                 Module="look" />

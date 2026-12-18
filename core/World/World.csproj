@@ -24,6 +24,7 @@
     <Compile Include="$(Game)World/IceBody.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/HurryStretch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/PlayerHarm.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/SharedRoles.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/SmallLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/CommandLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChanceMoment.cs" Link="Game/%(Filename)%(Extension)" />
@@ -112,6 +113,7 @@
     <Compile Include="$(Game)Ice/IceCalving.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Ice/IceBrash.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Ice/IceBreaks.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Ice/IceSolidNear.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/ForestShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantRecipe.cs" Link="Game/%(Filename)%(Extension)" />

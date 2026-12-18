@@ -162,11 +162,12 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   `KnockedDownTests`, `HelpUpTests`. **In play** (`SailorKnocked.cs`): the sailor holds one (`Knocked`); a lightning
   charm's or an iceberg's knock (`Shock.Down`) knocks it down, and `KnockDown(seconds)` for any other blow: the hands
   let go, the body lies along its facing (the rest's lying pose, so the network shows it as it shows resting). The
-  helper's aboard frame finds a lying crew mate along its look (`HelpDowned`, `Helping`) and sends `IMate.HelpUp`
+  helper's frame aboard or on its feet ashore (`HelpUp.HelperStands`: not swimming, in the air or digging; #1356, before which only the deck's frame helped) finds a lying crew mate along its look (`HelpDowned`, `Helping`) and sends `IMate.HelpUp`
   every 0.1 s while a free hand is closed; the network's sailor (`NetSailor.HelpedUpRpc`) tells its owner
   (`HeardHelp`). Up, it stands (`LastUp`: helped, came to) or washes up (`WashUp.Lose`). The fall and the getting up are
   the lying pose taken and left, not yet a tumble of their own. Two players: `make/net.mjs <folder> 110 local knock`
-  (`Net/Runs/NetKnockTest.cs`: helped up in about 2 s, alone up after 30 s, the hands empty while down, a film).
+  (`Net/Runs/NetKnockTest.cs`: helped up in about 2 s, alone up after 30 s, the hands empty while down, a film); ashore:
+  `make/net.mjs <folder> 110 local knockashore` (#1356).
 - **Passing time while resting** (L16, `PassingTime`, pure C# built in the core, `PassingTimeTests`; in play by
   `Hurrying` on the host, when no passage is hurried: it counts the players resting, those lying on a bed
   (`Sailor.InBed`, by where each lies against the village's beds, so nothing new is sent) and those aboard a boat not
@@ -297,7 +298,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the hands work is shown behind the live world by all but that share (`Hurry.Behind`, kept in `BoatRowing.KeepPace`): an
   oar's or a paddle's sweep (`BoatRowing.ShownStroke`, from `Oars.Strokes`, so slow frames do not alias it) and a line's
   hand over hand (the sheet, the halyard, the anchor's line), so the hands stay on their grips at the plain pace; the
-  oars' dip and pull sounds come from the shown stroke and the bucket's dip from `BoatRowing.ShownBailClock` (B225); the bucket's dip as drawn is `BoatRowing.BailDip`, on one's own body and on another player's as every machine sees it (`NetSailor`, B230; `make/net.mjs <folder> 150 local hands` counts its dips a second on both). The
+  oars' dip and pull sounds come from the shown stroke and the bucket's dip from `BoatRowing.ShownBailClock` (B225); the bucket's dip as drawn is `BoatRowing.BailDip`, on one's own body and on another player's as every machine sees it (`NetSailor`, B230; `make/net.mjs <folder> 150 local hands` counts its dips a second on both; since #1369 it fails a hand over 0.08 m from its grip a second after taking hold, on either copy, as the one-player `hands` guard does, a hold of `reports.handsRun`'s not held a second on both copies, and a joiner that never logged "lets go: done"). The
   tiller and the sheet's length follow the boat as the hold needs. Once anyone stands the shown strokes catch up with
   the live ones over `Hurry.CatchesUp` (0.5 s of real time), with no jump; another player's body steadies its eyes as
   one's own (`NetSailor`, `Rest.Steady`). The handles are laid in `Boat.Update`, before the hands are put on them.

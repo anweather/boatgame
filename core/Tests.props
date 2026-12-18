@@ -36,6 +36,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/IceMeltTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/PlayerHarmTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/ChanceMomentsInPlayTests.cs" Project="world" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SharedRolesTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/CommandLineTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/HurryStretchTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/GameDayTests.cs" Project="world" />
@@ -191,6 +192,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Ice/IceWallTests.cs" Project="ice" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Ice/IceDriftTests.cs" Project="ice" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Ice/IceBreaksTests.cs" Project="ice" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Ice/IceSolidNearTests.cs" Project="ice" />
     <BoatTest Include="$(Game)Far/Tests/IslandFarTests.cs" Project="far" />
     <BoatTest Include="$(Game)Far/Tests/ReachTests.cs" Project="far" />
     <BoatTest Include="$(Game)Far/Tests/WorldShapeTests.cs" Project="far" />

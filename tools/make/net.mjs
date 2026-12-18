@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they agree? (node tools/make/build.mjs first.) With --three a second joiner joins too (three players). Modes: dock (three players: the rafts moored at the village dock), pull, warp, build, edge, save, tie, breeze, gust, washup, flax, sail, glass, jump, torch, prints, castles, shelf, rest, hands, ashore, sandhands, hurry, spar, lash, land, leave, haul, canoe, ship, shiprow, shipwheel (B359, B371: a guest sails the ship from her wheel, the host sets the stroke at her oar place), boats, skips, version, washupfar, own, moored, fly, citysail (C68: both on seed 13 with generated islands, the host jumps the crew five minutes off Mawas), citytwo (C77: the host alone started with generated islands and the sail-in to Mawas, the joiner taking both from the host; at the city each pushes ten doors by hand), cityaway (C80: citytwo, then the host carried 6 km off until its city is let go while the joiner pushes ten more doors, and back), meteor (D41, 150 s: the raft, the charm shelf, each seeing the other's gather (X28), then two onto the ship that tear her; both copies must log the same rings and the same patches), rogue (X23: the joiner casts a rogue wave, the host drops a meteor into it; both copies must log the same heights), lightning (X24: on the ship, the joiner's bolt takes her main mast, the host's her soaked fore mast, the joiner's the open water; both copies must log the same bolts and the same patches), iceberg (X25: the joiner casts a berg off the ship, the host drifts it by its wind; both copies must log the same berg and the same place every half minute of its drift), ice (W07, 70 s: the joiner's meteor bites the ice wall, the host's shatters a berg; both copies must hold the same broken ice), icelate (W27, 120 s: the host bites the wall and shatters a berg alone, the joiner joins a minute later and must hold both, sent with the join), standins (F48: the host's ship under sail seen by each from 400 m, 1.5 and 4 km, NET STANDINS lines and pictures), farleave (#1384, 120 s: the joiner, running the raft 3.2 km from the host, quits; the host must keep her, in its world and its save), hours (W21, 70 s: the joiner flies 30 km east; each must keep home's hour with the other and see its own hour where it is, three hours apart), valley (I26c: both fly to the valley isle's landing and the host lights its meadow; the host's cell hash must change as it burns, the joiner must have no world); "online" meets through Relay and tries the voices.
+// Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they agree? (node tools/make/build.mjs first.) With --three a second joiner joins too (three players). Modes: dock (three players: the rafts moored at the village dock), pull, warp, build, edge, save, tie, breeze, gust, washup, flax, sail, glass, jump, torch, prints, castles, shelf, rest, hands, ashore, sandhands, hurry, spar, lash, land, leave, haul, canoe, ship, shiprow, shipwheel (B359, B371: a guest sails the ship from her wheel, the host sets the stroke at her oar place), boats, skips, version, washupfar, own, moored, fly, citysail (C68: both on seed 13 with generated islands, the host jumps the crew five minutes off Mawas), citytwo (C77: the host alone started with generated islands and the sail-in to Mawas, the joiner taking both from the host; at the city each pushes ten doors by hand), cityaway (C80: citytwo, then the host carried 6 km off until its city is let go while the joiner pushes ten more doors, and back), meteor (D41, 150 s: the raft, the charm shelf, each seeing the other's gather (X28), then two onto the ship that tear her; both copies must log the same rings and the same patches), rogue (X23: the joiner casts a rogue wave, the host drops a meteor into it; both copies must log the same heights), lightning (X24: on the ship, the joiner's bolt takes her main mast, the host's her soaked fore mast, the joiner's the open water; both copies must log the same bolts and the same patches), iceberg (X25: the joiner casts a berg off the ship, the host drifts it by its wind; both copies must log the same berg and the same place every half minute of its drift), ice (W07, 70 s: the joiner's meteor bites the ice wall, the host's shatters a berg; both copies must hold the same broken ice), icenear (#1380, 260 s: the host runs the joiner's raft from 800 m and 1.8 km off and pushes her onto a floe and the ice wall; she must strike both on the host's machine), icelate (W27, 120 s: the host bites the wall and shatters a berg alone, the joiner joins a minute later and must hold both, sent with the join), standins (F48: the host's ship under sail seen by each from 400 m, 1.5 and 4 km, NET STANDINS lines and pictures), farleave (#1384, 120 s: the joiner, running the raft 3.2 km from the host, quits; the host must keep her, in its world and its save), hours (W21, 70 s: the joiner flies 30 km east; each must keep home's hour with the other and see its own hour where it is, three hours apart), knockashore (#1356, 110 s: the joiner knocked down on the beach by the village's dock must be helped up by the host's hand within 8 s, then come to alone), joining (#1385, 90 s: the joiner starts 45 s before the host and strikes the gong while still joining; it must play as alone, the strike working on its own machine, never sent through a shared world not yet spawned, and join after), valley (I26c: both fly to the valley isle's landing and the host lights its meadow; the host's cell hash must change as it burns, the joiner must have no world); "online" meets through Relay and tries the voices.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machine.mjs';
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 60, at least 50] [local|online] [dock|strain|aground|point|mastrace|chartleave|linelate|citylate|cityawayjoiner|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley|farleave] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 60, at least 50] [local|online] [dock|strain|aground|icenear|point|mastrace|chartleave|linelate|citylate|cityawayjoiner|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley|farleave|knock|knockashore|joining] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -57,6 +57,7 @@ const modes = {
   shelf: { joiner: ['-net-test-shelf'], hoster: ['-net-test-shelf'], aboard: true },
   rest: { joiner: ['-net-test-rest'], hoster: ['-net-test-rest'], aboard: true },
   knock: { joiner: ['-net-test-knock'], hoster: ['-net-test-knock'], aboard: true },
+  knockashore: { joiner: ['-net-test-knock', '-net-test-knock-ashore'], hoster: ['-net-test-knock', '-net-test-knock-ashore'], aboard: true },
   hands: { joiner: ['-net-test-hands'], hoster: ['-net-test-hands'], aboard: true },
   sandhands: { joiner: ['-net-test-sand-hands'], hoster: ['-net-test-sand-hands', '-net-test-still'], aboard: false },
   ashore: { joiner: ['-net-test-ashore-hands'], hoster: ['-net-test-ashore-hands'], aboard: false },
@@ -75,6 +76,7 @@ const modes = {
   mastrace: { joiner: ['-net-test-mast'], hoster: ['-net-test-mast'], aboard: false },
   point: { joiner: ['-net-test-point'], hoster: ['-net-test-point'], aboard: true },
   aground: { joiner: ['-net-test-aground'], hoster: ['-net-test-aground'], aboard: true, apart: true },
+  icenear: { joiner: ['-net-test-ice-near'], hoster: ['-net-test-ice-near'], aboard: true, apart: 'the host hangs in the air off the raft and lays her by jumps' },
   lash: { joiner: ['-net-test-lash'], hoster: ['-net-test-lash'], aboard: true },
   leave: { joiner: ['-net-test-leave'], hoster: ['-net-test-leave'], aboard: true, apart: true, joinerSave: '{"version":17,"world":123.0,"when":"the joiners own game"}' },
   own: { joiner: ['-net-test-own'], hoster: ['-net-test-own'], aboard: true },
@@ -110,6 +112,7 @@ const modes = {
   iceberglate: { joiner: ['-net-test-iceberg', '-net-test-iceberg-late'], hoster: ['-net-test-iceberg', '-net-test-iceberg-late'], aboard: true, joinAfter: 40000 },
   ice: { joiner: ['-net-test-ice'], hoster: ['-net-test-ice'], aboard: true },
   hatchlate: { joiner: ['-net-test-hatch'], hoster: ['-net-test-hatch'], aboard: true, joinAfter: 40000 },
+  joining: { joiner: ['-net-test-joining'], hoster: [], aboard: true, hostAfter: 45000, apart: 'the joiner played alone for its first 45 s, its own clock and raft' },
   harpoon: { joiner: ['-net-test-harpoon'], hoster: ['-net-test-harpoon'], aboard: true },
   strike: { joiner: ['-net-test-strike'], hoster: ['-net-test-strike'], aboard: true },
   crewsave: { joiner: ['-net-test-crew', '-save-folder', crewFolder('joiner', true)], hoster: ['-net-test-crew', '-save-folder', crewFolder('host', true)], aboard: true },
@@ -123,6 +126,13 @@ if (mode === 'undefined' || (mode !== undefined && !Object.hasOwn(modes, mode)))
   process.exit(1);
 }
 const flags = modes[mode ?? 'undefined'];
+
+const verdicts = { farleave: (logs, texts) => reports.farLeave(logs), strain: (logs, texts) => reports.strain(logs), far: (logs, texts) => reports.farStorm(logs, false), farswap: (logs, texts) => reports.farStorm(logs, true), warp: (logs, texts) => reports.warp(texts), build: (logs, texts) => reports.build(logs.host, logs.client), tie: (logs, texts) => reports.tie(logs, texts), save: (logs, texts) => reports.save(logs, texts), sleep: (logs, texts) => reports.sleep(logs), games: (logs) => [...reports.games(logs), ...reports.gamesPlayed(logs)], chart: (logs, texts) => reports.chart(logs), fire: (logs, texts) => reports.fire(logs), villagefire: (logs, texts) => reports.villageFire(logs), breeze: (logs, texts) => reports.breeze(logs, texts), gust: (logs, texts) => reports.gust(logs), washup: (logs, texts) => reports.washup(logs, texts), flax: (logs, texts) => reports.flax(logs), sail: (logs, texts) => reports.sail(logs), glass: (logs, texts) => reports.glass(logs, texts), jump: (logs, texts) => reports.jump(logs), torch: (logs, texts) => reports.torch(logs), prints: (logs, texts) => reports.prints(logs), trunks: (logs, texts) => reports.trunks(logs), castles: (logs, texts) => reports.castles(logs), shelf: (logs, texts) => reports.shelf(logs), rest: (logs, texts) => reports.rest(logs), hands: (logs) => reports.hands(logs, reports.handsRun), knock: (logs, texts) => reports.knock(logs, false), knockashore: (logs, texts) => reports.knock(logs, true), icenear: (logs, texts) => reports.iceNear(logs), joining: (logs, texts) => reports.joining(logs), spar: (logs, texts) => reports.spar(logs), lash: (logs, texts) => reports.lash(logs), ashore: (logs, texts) => reports.hands(logs), sandhands: (logs, texts) => reports.sandHands(logs), hurry: (logs, texts) => reports.hurry(logs), own: (logs, texts) => reports.own(logs), moored: (logs, texts) => reports.own(logs), dock: (logs, texts) => reports.dock(logs), haul: (logs, texts) => reports.haul(logs), canoe: (logs, texts) => reports.canoe(logs), ship: (logs, texts) => reports.ship(logs), shiprow: (logs, texts) => reports.shipRow(logs), shipwheel: (logs, texts) => reports.shipWheel(logs), boats: (logs, texts) => reports.boats(logs), skips: (logs, texts) => reports.skips(logs), version: (logs, texts) => reports.version(logs, texts), washupfar: (logs, texts) => reports.washup(logs, texts), switches: (logs, texts) => reports.switches(logs), fly: (logs, texts) => reports.fly(logs), hours: (logs, texts) => reports.hours(logs), edge: (logs, texts) => reports.edge(logs, texts), pull: (logs) => reports.pull(logs), city: (logs) => reports.city(logs), citysail: (logs) => reports.citySail(logs), land: (logs) => reports.land(logs), standins: (logs) => reports.standIns(logs) };
+const judgedInline = ['undefined', 'meteor', 'valley', 'rogue', 'lightning', 'iceberg', 'iceberglate', 'hold', 'quaytie', 'aground', 'point', 'mastrace', 'linelate', 'chartleave', 'crewsave', 'crewload', 'strike', 'harpoon', 'hatchlate', 'icelate', 'ice', 'citydoors', 'citylate', 'cityawayjoiner', 'citytwo', 'cityaway', 'citywalk', 'leave'];
+if (!Object.hasOwn(verdicts, mode ?? 'undefined') && !judgedInline.includes(mode ?? 'undefined')) {
+  console.log(`net.mjs: FAIL, the mode "${mode}" has no verdict: give it one in verdicts (tools/lib/reports.mjs), or judge it below and name it in judgedInline`);
+  process.exit(1);
+}
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const out = path.resolve(folder);
@@ -156,9 +166,17 @@ try {
     games.push(startGame([...common, '-join-code', join, ...flags.joiner, '-net-film', at('clientfilm'), ...raftAt('client'), '-net-report', at('client.txt'), '-logFile', at('client.log')]));
     if (three) { await wait(4000); games.push(startGame([...common, '-join-code', join, ...flags.joiner, '-net-film', at('client2film'), ...raftAt('client2'), '-net-report', at('client2.txt'), '-logFile', at('client2.log')])); }
   } else {
-    games.push(startGame([...common, ...flags.hoster, '-host-local', '-net-film', at('hostfilm'), ...raftAt('host'), '-net-report', at('host.txt'), '-logFile', at('host.log')]));
-    await wait(flags.joinAfter ?? 6000);
-    games.push(startGame([...common, '-join-address', '127.0.0.1', ...flags.joiner, ...joinerOwn, '-net-film', at('clientfilm'), ...raftAt('client'), '-net-report', at('client.txt'), '-logFile', at('client.log')]));
+    const startHost = () => games.push(startGame([...common, ...flags.hoster, '-host-local', '-net-film', at('hostfilm'), ...raftAt('host'), '-net-report', at('host.txt'), '-logFile', at('host.log')]));
+    const startJoiner = () => games.push(startGame([...common, '-join-address', '127.0.0.1', ...flags.joiner, ...joinerOwn, '-net-film', at('clientfilm'), ...raftAt('client'), '-net-report', at('client.txt'), '-logFile', at('client.log')]));
+    if (flags.hostAfter) {
+      startJoiner();
+      await wait(flags.hostAfter);
+      startHost();
+    } else {
+      startHost();
+      await wait(flags.joinAfter ?? 6000);
+      startJoiner();
+    }
     if (three) { await wait(4000); games.push(startGame([...common, '-join-address', '127.0.0.1', ...flags.joiner, '-net-film', at('client2film'), ...raftAt('client2'), '-net-report', at('client2.txt'), '-logFile', at('client2.log')])); }
   }
   await wait(run * 1000);
@@ -178,8 +196,8 @@ try {
     if (!r2.ok) code = 1;
   }
   {
-    const more = { farleave: () => reports.farLeave(logs), strain: () => reports.strain(logs), far: () => reports.farStorm(logs, false), farswap: () => reports.farStorm(logs, true), warp: () => reports.warp(texts), build: () => reports.build(logs.host, logs.client), tie: () => reports.tie(logs, texts), save: () => reports.save(logs, texts), sleep: () => reports.sleep(logs), games: () => reports.games(logs), chart: () => reports.chart(logs), fire: () => reports.fire(logs), villagefire: () => reports.villageFire(logs), breeze: () => reports.breeze(logs, texts), gust: () => reports.gust(logs), washup: () => reports.washup(logs, texts), flax: () => reports.flax(logs), sail: () => reports.sail(logs), glass: () => reports.glass(logs, texts), jump: () => reports.jump(logs), torch: () => reports.torch(logs), prints: () => reports.prints(logs), trunks: () => reports.trunks(logs), castles: () => reports.castles(logs), shelf: () => reports.shelf(logs), rest: () => reports.rest(logs), hands: () => reports.hands(logs), ashore: () => reports.hands(logs), sandhands: () => reports.sandHands(logs), hurry: () => reports.hurry(logs), own: () => reports.own(logs), moored: () => reports.own(logs), dock: () => reports.dock(logs), haul: () => reports.haul(logs), canoe: () => reports.canoe(logs), ship: () => reports.ship(logs), shiprow: () => reports.shipRow(logs), shipwheel: () => reports.shipWheel(logs), boats: () => reports.boats(logs), skips: () => reports.skips(logs), version: () => reports.version(logs, texts), washupfar: () => reports.washup(logs, texts), switches: () => reports.switches(logs), fly: () => reports.fly(logs), hours: () => reports.hours(logs), edge: () => reports.edge(logs, texts) }[mode];
-    if (more) for (const l of more()) say(l);
+    const more = verdicts[mode];
+    if (more) for (const l of more(logs, texts)) say(l);
     if (mode === 'standins') for (const l of reports.linesOf(logs.host + logs.client).filter((l) => l.includes('NET STANDINS'))) say(l);
     if (mode === 'land' || mode === 'spar' || mode === 'lash') for (const l of reports.linesOf(logs.host + logs.client).filter((l) => l.includes(mode === 'land' ? 'NET LAND' : mode === 'lash' ? 'NET LASH' : 'NET SPAR') || l.includes('NET STEP') || l.includes('NET refused'))) say(l);
     if (mode === 'meteor') {
@@ -448,6 +466,8 @@ try {
       const after = existsSync(path.join(joinerSaves, 'save.json')) ? readFileSync(path.join(joinerSaves, 'save.json'), 'utf8') : '(gone)';
       const same = after === flags.joinerSave;
       say(`the joiner's own save after it quit: ${same ? 'the same text as before it joined' : `CHANGED (${after.length} chars)`}`);
+      const jump = reports.linesOf(logs.client).map((l) => /NET LEAVE the joiner's world jumped (-?[\d.]+) s/.exec(l)?.[1]).find((x) => x !== undefined);
+      if (jump === undefined || Math.abs(Number(jump)) > 0.1) say(`the joiner's world's clock as the session ended: FAIL, ${jump === undefined ? 'never said' : `jumped ${jump} s`}`);
       if (!same) code = 1;
     }
     if (mode === 'citydoors') for (const l of reports.cityDoors(logs)) say(l);
@@ -482,8 +502,6 @@ try {
       if (both.length === 0 || most >= 0.5) code = 1;
     }
     for (const l of reports.events(logs, out, path.sep)) say(l);
-    const unjudged = reports.notJudged(mode, !!flags.apart);
-    if (unjudged) say(unjudged);
   }
 } catch (e) {
   if (!e.quiet) console.error(e.message);

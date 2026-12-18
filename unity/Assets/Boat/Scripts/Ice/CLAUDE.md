@@ -11,7 +11,8 @@ body holds (the world's `IceBody`, `IceMelt`), nor the far view's islands.
 - **Faces:** `IceFaces`: the weather's clock the mist comes and goes by (`WeatherClock`, the game's pace; the world's
   clock while unfilled), the sea's wave height the mirror lies on (`SeaHeight`), the sea's surface the near drifting ice
   and the brash ride (`Surface`, W05; none while unfilled, and the ice then rides still water) and the water a ring
-  wave adds at many places at once (`AddedWater`, W27), all filled by the game with the sea's and the sky's
+  wave adds at many places at once (`AddedWater`, W27) and where each boat this machine runs lies (`HullsRunHere`,
+  #1380: the drifting ice and the wall's face are made solid round each and the camera, `IceSolidNear`), all filled by the game with the sea's and the sky's
   (`Play/SeaFacesFilled.cs`); the islands' seed and which islands are near come through the far view's face
   (`FarFaces.Islands`). The sky's view through the mist is handed to the sky the other way, `SkyFaces.MistSee`
   (`IceWall.See`), filled there too, so the sky names no ice.
@@ -27,10 +28,10 @@ body holds (the world's `IceBody`, `IceMelt`), nor the far view's islands.
   packed brash). IceDrift and IceWall keep DepthNormals passes so the brash's depth test sees them. They include the
   air's `../../Air/Shaders/Air.hlsl` and `CloudShadow.hlsl`. `IceWallDrawn` hands the sea's shader the wall's cold
   (`_IceWall`, read by `Sea/Shaders/Sea.shader`: the sea greys and cools from 30 km).
-- **Tests:** `core/Tests.Ice/` (`IceWallTests`, `IceDriftTests`, `IceBreaksTests`), its own project; no Unity tests yet.
+- **Tests:** `core/Tests.Ice/` (`IceWallTests`, `IceDriftTests`, `IceBreaksTests`, `IceSolidNearTests`), its own project; no Unity tests yet.
 - **Prove a change:** `picked.mjs --run`; the ice's views (`tools/views/far/ice-wall-views.txt`),
   `tools/measure/meteor/ice-bite.mjs` and `ice-look.mjs`, and two players (`make/net.mjs <folder> 70 local ice`,
-  `icelate`); the golden views and the horizon set for anything the far views see.
+  `icelate`, and `260 local icenear` for the ice solid round a friend's boat the host runs); the golden views and the horizon set for anything the far views see.
 - **Gotchas:** the world's drop and the horizon's dip are `Air.hlsl`'s alone, never copied into an ice shader (the
   lint); every peer lays the same ice from the seed and the world's clock, and the broken ice only by the strikes
   every peer runs, so nothing here may read a chance or the real clock.
