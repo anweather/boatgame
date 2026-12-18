@@ -74,13 +74,14 @@ export function judgeLint({ code, out }) {
   return { ok: false, lines: failing.length ? failing.slice(0, 40) : tail(all) };
 }
 
+const restProject = /\bBoat\.Rest\.Tests\.dll\b/;
 const ranIn = (line) => Number((/\bTotal:\s*(\d+)/.exec(line) ?? /\bPassed:\s*(\d+)/.exec(line))?.[1] ?? 0);
 
 export function judgeCore({ code, out }) {
   const all = lines(out);
   const failing = all.filter((l) => /^\s*Failed!/.test(l) || /^\s*Failed \S/.test(l) || /\berror [A-Z]+\d+:/.test(l) || /\[FAIL\]/.test(l));
   const passed = all.filter((l) => /^\s*Passed!/.test(l));
-  const empty = all.filter((l) => /No test is available/.test(l) || (/^\s*Passed!/.test(l) && ranIn(l) === 0));
+  const empty = all.filter((l) => (/No test is available/.test(l) || (/^\s*Passed!/.test(l) && ranIn(l) === 0)) && !restProject.test(l));
   if (code === 0 && !failing.length && passed.length && !empty.length) return { ok: true };
   if (code === 0 && !failing.length) return { ok: false, lines: ['no test ran in a project', ...(empty.length ? empty : tail(all, 5))] };
   return { ok: false, lines: failing.length ? failing.slice(0, 40) : tail(all) };

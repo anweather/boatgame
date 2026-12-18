@@ -113,4 +113,8 @@ test('a run that ran no test passes no gate: the tools\' tests ask for "# tests 
   assert.equal(judgeCore({ code: 0, out: 'Passed!  - Failed:     0, Passed:   120, Skipped:     0, Total:   120 - A.dll\nNo test is available in B.dll.\n' }).ok, false, 'one project ran nothing');
   assert.equal(judgeCore({ code: 0, out: 'Passed!  - Failed:     0, Passed:     0, Skipped:     0, Total:     0 - A.dll\n' }).ok, false, 'a project of no tests');
   assert.equal(judgeCore({ code: 0, out: 'Passed!  - Failed:     0, Passed:   120, Skipped:     0, Total:   120, Duration: 3 s - A.dll\nPassed!  - Failed:     0, Passed:     9 - B.dll\n' }).ok, true);
+  const rest = 'No test is available in C:\\b\\core\\Tests\\bin\\Debug\\net8.0\\Boat.Rest.Tests.dll. Make sure that test discoverer & executors are registered\n';
+  assert.equal(judgeCore({ code: 0, out: `Passed!  - Failed:     0, Passed:   120, Skipped:     0, Total:   120 - A.dll\n${rest}` }).ok, true, 'the rest project is empty when every test file has its own project');
+  assert.equal(judgeCore({ code: 0, out: rest }).ok, false, 'the rest project alone is no test run');
+  assert.equal(judgeCore({ code: 0, out: `${rest}No test is available in Boat.Sea.Tests.dll.\nPassed!  - Failed:     0, Passed:     9 - B.dll\n` }).ok, false, 'another project empty still fails');
 });
