@@ -408,6 +408,8 @@ export function build(hostLog, joinerLog) {
   return lines;
 }
 
+export const TieGive = 0.5;
+
 export function tie(logs, texts) {
   const lines = [];
   for (const name of Object.keys(logs).sort()) for (const l of linesOf(logs[name])) if (l.includes('NET TIE') || l.includes('NET MOOR')) lines.push(l.slice(0, 120));
@@ -415,6 +417,8 @@ export function tie(logs, texts) {
     const rows = linesOf(texts[who]).filter((l) => l.includes('tied to post')).map((l) => /.*Log raft tied to post (\d*) on ([\d.]*) m, ([\d.]*) m from it.*/.exec(l)).filter(Boolean);
     const most = rows.reduce((m, r) => Math.max(m, parseFloat(r[3]) || 0), 0);
     lines.push(`tie: on the ${who}'s machine the raft was tied in ${rows.length} reports; the line and the bow's distance from the post at most: ${rows.length ? rows.at(-1)[2] : ''} m, ${most} m`);
+    if (!rows.length) lines.push(`tie: FAIL, never tied on the ${who}'s machine`);
+    else if (most > parseFloat(rows.at(-1)[2]) + TieGive) lines.push(`tie: FAIL, on the ${who}'s machine the bow ${most} m from the post, over its ${rows.at(-1)[2]} m line and ${TieGive} m`);
   }
   return lines;
 }
@@ -459,9 +463,11 @@ export function windRows(text) {
 
 const wrap180 = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
 
+export const BreezeMost = { deg: 1, strength: 0.02 };
+
 export function breeze(logs, texts) {
   const host = windRows(texts.host), joiner = windRows(texts.client);
-  if (!host.length || !joiner.length) return [`breeze: no wind in the reports of ${host.length ? 'the joiner' : 'the host'}`];
+  if (!host.length || !joiner.length) return [`breeze: FAIL, no wind in the reports of ${host.length ? 'the joiner' : 'the host'}`];
   const lines = [];
   const at = (clock) => {
     for (let i = 0; i + 1 < host.length; i++) {
@@ -483,7 +489,9 @@ export function breeze(logs, texts) {
       worstA = Math.max(worstA, Math.abs(wrap180(j.toward - h[0])));
       worstS = Math.max(worstS, Math.abs(j.strength - h[1]));
     }
-    lines.push(`breeze: ${state === 'blowing' ? 'while it blows' : 'after it is let go'}: ${n} moments compared, the joiner's wind at most ${f(worstA, 2)} deg and ${f(worstS, 3)} of strength from the host's`);
+    const off = worstA > BreezeMost.deg || worstS > BreezeMost.strength;
+    lines.push(`breeze: ${state === 'blowing' ? 'while it blows' : 'after it is let go'}: ${n} moments compared, the joiner's wind at most ${f(worstA, 2)} deg and ${f(worstS, 3)} of strength from the host's${off ? `: FAIL, over ${BreezeMost.deg} deg or ${BreezeMost.strength}` : ''}`);
+    if (state === 'blowing' && n === 0) lines.push('breeze: FAIL, no moment of the breeze blowing on both copies');
   }
   for (const [who, rs] of [['host', host], ['joiner', joiner]]) {
     const a = rs[0], z = rs.at(-1);
@@ -821,7 +829,9 @@ export function prints(logs) {
   ];
 }
 
-export function hands(logs) {
+export const handsRun = { holds: ['tiller', 'oar+oar', 'sheet', 'halyard', 'anchor', 'horn', 'bucket'], most: 0.08, done: 'NET HANDS the joiner lets go: done' };
+
+export function hands(logs, held = {}) {
   const rows = [...linesOf(logs.host), ...linesOf(logs.client)].map((l) => /NET HANDS clock=([\d.]+) (host|joiner) has the joiner holding (\S+): its hands (\S+) and (\S+) m from their grips(?:, going (\S+) and (\S+) m a second)?/.exec(l)).filter(Boolean);
   if (!rows.length) return ['hands: FAIL, no NET HANDS lines'];
   const most = new Map();
@@ -838,7 +848,13 @@ export function hands(logs) {
     most.set(key, m);
   }
   const pictures = linesOf(logs.host).filter((l) => /NET HANDS a picture: /.test(l)).map((l) => /a picture: (\S+)/.exec(l)[1]);
-  const lines = [...most.values()].map((m) => `hands: ${m.held}, ${m.who === 'host' ? "the joiner's body as the host sees it" : "the joiner's own body"}: at most ${f(m.gap, 2)} m from the grip over ${m.n} moments from a second after taking hold (${f(m.first, 2)} m as it took hold and stepped to it)${m.going.length ? `, its hands going ${f(m.going.reduce((a, b) => a + b, 0) / m.going.length, 2)} m a second of real time on average` : ''}`);
+  const off = (m) => held.most !== undefined && m.gap > held.most;
+  const lines = [...most.values()].map((m) => `hands: ${m.held}, ${m.who === 'host' ? "the joiner's body as the host sees it" : "the joiner's own body"}: at most ${f(m.gap, 2)} m from the grip over ${m.n} moments from a second after taking hold (${f(m.first, 2)} m as it took hold and stepped to it)${m.going.length ? `, its hands going ${f(m.going.reduce((a, b) => a + b, 0) / m.going.length, 2)} m a second of real time on average` : ''}${off(m) ? `: FAIL, over ${held.most} m` : ''}`);
+  for (const h of held.holds ?? []) for (const who of ['host', 'joiner']) {
+    const m = most.get(`${h}|${who}`);
+    if (!m || m.n === 0) lines.push(`hands: FAIL, ${h} never held a second on the ${who === 'host' ? "host's copy" : "joiner's own"}`);
+  }
+  if (held.done && !linesOf(logs.client).some((l) => l.includes(held.done))) lines.push('hands: FAIL, the joiner never finished its holds (no "lets go: done")');
   lines.push(`hands: pictures ${pictures.join(', ') || 'none'}`);
   const dips = { host: [], joiner: [] };
   for (const l of [...linesOf(logs.host), ...linesOf(logs.client)]) {
@@ -869,13 +885,15 @@ export function sandHands(logs) {
   return lines;
 }
 
+export const RestMost = { agree: 0.9, eyes: 0.1 };
+
 export function rest(logs) {
   const pose = (t) => { const [p, edge, eyes] = t.split(','); return { p, edge, eyes: parseFloat(eyes) }; };
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET REST clock=([\d.]+) \w+ has the joiner (\S+) and the host (\S+)/.exec(l)).filter(Boolean).map((m) => [m[1], { joiner: pose(m[2]), host: pose(m[3]) }]));
   const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
   const said = [...linesOf(logs.client), ...linesOf(logs.host)].filter((l) => /NET REST the (joiner|host) is /.test(l)).map((l) => /NET REST (the \w+ is .*)$/.exec(l)[1]);
   const pictures = [...linesOf(logs.client), ...linesOf(logs.host)].filter((l) => /NET REST a picture: /.test(l)).map((l) => /a picture: (\S+)/.exec(l)[1]);
-  if (!said.length) return ['rest: nobody rested'];
+  if (!said.length) return ['rest: FAIL, nobody rested'];
   const lines = [`rest: ${said.join('; ')}`];
   for (const who of ['joiner', 'host']) {
     let both = 0, agree = 0, apart = 0;
@@ -891,7 +909,8 @@ export function rest(logs) {
         apart = Math.max(apart, Math.abs(a.eyes - b.eyes));
       }
     }
-    lines.push(`rest: the ${who}'s pose, at ${both} moments of the shared clock on both machines: the same pose and edge at ${agree}, the eyes' height over the feet at most ${f(apart, 2)} m apart where they agreed (it was ${[...poses].join(', ')})`);
+    const off = both === 0 || agree < both * RestMost.agree || apart > RestMost.eyes;
+    lines.push(`rest: the ${who}'s pose, at ${both} moments of the shared clock on both machines: the same pose and edge at ${agree}, the eyes' height over the feet at most ${f(apart, 2)} m apart where they agreed (it was ${[...poses].join(', ')})${off ? `: FAIL, under ${RestMost.agree * 100}% the same or over ${RestMost.eyes} m apart` : ''}`);
   }
   lines.push(`rest: pictures ${pictures.join(', ') || 'none'}`);
   return lines;
@@ -1310,14 +1329,44 @@ const unjudged = {
   city: 'the city both copies raise',
   citysail: 'the sail in to the city',
   land: 'the things left on land kept across a save',
-  spar: 'the spar a guest fits',
-  lash: 'the two boats lashed',
   standins: "the ship's stand-ins",
-  rest: 'the resting poses',
-  breeze: "the breeze each copy feels",
-  tie: 'the tie to a post',
   games: 'the games played',
 };
+
+export const SparRounds = 10;
+
+export function spar(logs) {
+  const mast = (text, who) => /NET SPAR \w+ 5 s after the step: the mast (\w+)/.exec(linesOf(text).find((l) => l.includes(`NET SPAR ${who} 5 s after the step`)) ?? '')?.[1] ?? 'never said';
+  const rounds = linesOf(logs.host).map((l) => /NET SPAR round (\d+): the bundle (.*)$/.exec(l)).filter(Boolean);
+  const lost = rounds.filter((m) => m[2] === 'gone').map((m) => m[1]);
+  const masts = { host: mast(logs.host, 'host'), joiner: mast(logs.client, 'joiner') };
+  const wrong = [
+    ...Object.entries(masts).filter(([, m]) => m !== 'stands').map(([who, m]) => `the ${who}'s mast ${m}`),
+    rounds.length < SparRounds && `the race ran ${rounds.length} of ${SparRounds} rounds`,
+    lost.length && `the bundle gone in round ${lost.join(', ')}`,
+  ].filter(Boolean);
+  return [wrong.length ? `spar: FAIL, ${wrong.join('; ')}` : `spar: the spar stepped on both copies, and the bundle held by someone in all ${rounds.length} rounds`];
+}
+
+export const LashMost = 0.5;
+
+export function lash(logs) {
+  const lines = [];
+  for (const [who, text] of [['host', logs.host], ['joiner', logs.client]]) {
+    const said = linesOf(text).map((l) => /NET LASH \w+ (lashed \d+ s|after the load): lashed (\w+), (\d+) beams, the own raft ([\d.]+) m from where it was lashed/.exec(l)).filter(Boolean);
+    const held = said.filter((m) => m[1].startsWith('lashed'));
+    const load = said.find((m) => m[1] === 'after the load');
+    const most = Math.max(0, ...held.map((m) => Number(m[4])));
+    const wrong = [
+      !held.length && 'never said it was lashed',
+      held.some((m) => m[2] !== 'True' || m[3] === '0') && 'not lashed at a moment it should be',
+      most > LashMost && `the own raft ${f(most, 2)} m from where it was lashed`,
+      !(load && load[2] === 'True') && 'not lashed after the load',
+    ].filter(Boolean);
+    lines.push(wrong.length ? `lash: FAIL on the ${who}'s copy: ${wrong.join('; ')}` : `lash: on the ${who}'s copy lashed at ${held.length} moments, at most ${f(most, 3)} m from where it was lashed, and lashed after the load`);
+  }
+  return lines;
+}
 
 export function notJudged(mode, apart) {
   const what = unjudged[mode];

@@ -357,6 +357,10 @@ stops only this clone's build, by its path, never another clone's.
   `canoe`, `washupfar` (`../Land/CLAUDE.md`); `meteor`, `rogue`, `lightning`, `iceberg` (`../Meteor/CLAUDE.md`);
   `icelate` (W27); `standins` (`../Boats/CLAUDE.md`); `valley` (`../ValleyChem/CLAUDE.md`); `citysail`
   (`../City/CLAUDE.md`). `tools/make/net.mjs`'s own top line names every mode.
+- **Each mode's verdict (#1368, #1369):** `knock`, `spar`, `lash`, `rest`, `breeze`, `tie` and `hands` fail when their step
+  did not happen or the two copies disagree past a stated limit (`reports.mjs`: `KnockMost`, `SparRounds`, `LashMost`,
+  `RestMost`, `BreezeMost`, `TieGive`, `handsRun`); `pull`, `city`, `citysail`, `land`, `standins` and `games` still
+  print a last line saying they are not judged (`reports.notJudged`).
 - In a session started by hand: the debug panel's buttons (Esc frees the
   mouse).
 - `tools/measure/weather/pace.mjs net`: two players at the host's pace
