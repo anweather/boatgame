@@ -105,6 +105,7 @@ public static class Fog
     public static bool Coming(int seed, Vector2 xz, double weather, PaceSettings pace, float within)
     {
         if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return false;
+        PlanTogether(seed, xz, weather, pace, within);
         xz = World.Wrap(xz);
         double clock = Storms.Clock(weather, pace), period = Period(pace);
         float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Reach * spacing, lead = pace[FogSignMinutes] * 60f;
@@ -144,6 +145,7 @@ public static class Fog
     {
         var none = default(Amounts);
         if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return none;
+        PlanTogether(seed, xz, weather, pace, 0f);
         xz = World.Wrap(xz);
         double clock = Storms.Clock(weather, pace), period = Period(pace);
         float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Reach * spacing, lead = pace[FogSignMinutes] * 60f;
@@ -362,10 +364,7 @@ public static class Fog
         var key = new Key(seed, i, j, g, pace);
         if (known.TryGetValue(key, out var found)) return found;
         foundHere++;
-        if (System.Threading.Interlocked.Increment(ref plansMade) > 8192) { known.Clear(); plansMade = 0; }
-        using (Cost.Of("Fog.Plan")) found = Find(seed, i, j, g, site, pace);
-        known[key] = found;
-        return found;
+        using (Cost.Of("Fog.Plan")) return Keep(key, Planning(seed, key, i, j, g, site, pace));
     }
 
     public static float RainAtPlace(int seed, Vector2 xz, double weather, PaceSettings pace, WeatherCells.Systems s, out float storm, out Vector2 own)
@@ -456,6 +455,35 @@ public static class Fog
     static bool Sites(int seed, Vector2 xz, double weather, PaceSettings pace, float within, bool plan)
     {
         if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return true;
+        if (plan)
+        {
+            PlanTogether(seed, xz, weather, pace, within);
+            return true;
+        }
+        foreach (var site in SitesAround(seed, xz, weather, pace, within))
+            if (!known.ContainsKey(site.key)) return false;
+        return true;
+    }
+
+    readonly struct SiteKey
+    {
+        public readonly Key key;
+        public readonly long i, j, g;
+        public readonly Vector2 site;
+
+        public SiteKey(Key key, long i, long j, long g, Vector2 site)
+        {
+            this.key = key;
+            this.i = i;
+            this.j = j;
+            this.g = g;
+            this.site = site;
+        }
+    }
+
+    static List<SiteKey> SitesAround(int seed, Vector2 xz, double weather, PaceSettings pace, float within)
+    {
+        var sites = new List<SiteKey>(36);
         xz = World.Wrap(xz);
         double clock = Storms.Clock(weather, pace), period = Period(pace);
         float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Reach * spacing;
@@ -469,12 +497,45 @@ public static class Fog
             double phase = (((i - j) % 3 + 3) % 3) / 3.0;
             long g0 = (long)System.Math.Floor(clock / period - phase);
             for (long g = g0 - 2; g <= g0 + 1; g++)
-            {
-                if (plan) Plan(seed, i, j, g, Where(seed, i, j, spacing), pace);
-                else if (!known.ContainsKey(new Key(seed, i, j, g, pace))) return false;
-            }
+                sites.Add(new SiteKey(new Key(seed, i, j, g, pace), i, j, g, Where(seed, i, j, spacing)));
         }
-        return true;
+        return sites;
+    }
+
+    static void PlanTogether(int seed, Vector2 xz, double weather, PaceSettings pace, float within)
+    {
+        if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return;
+        var wanted = SitesAround(seed, xz, weather, pace, within);
+        wanted.RemoveAll(w => known.ContainsKey(w.key));
+        if (wanted.Count < 2) return;
+        foundHere += wanted.Count;
+        var shared = wanted.ConvertAll(w => Planning(seed, w.key, w.i, w.j, w.g, w.site, pace));
+        using (Cost.Of("Fog.Plan"))
+            System.Threading.Tasks.Parallel.For(0, shared.Count, k => Keep(wanted[k].key, shared[k]));
+    }
+
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<Key, System.Lazy<Planned>> planning = new();
+
+    static System.Lazy<Planned> Planning(int seed, Key key, long i, long j, long g, Vector2 site, PaceSettings pace) =>
+        planning.GetOrAdd(key, _ => new System.Lazy<Planned>(() => Find(seed, i, j, g, site, pace), System.Threading.LazyThreadSafetyMode.ExecutionAndPublication));
+
+    static Planned Keep(Key key, System.Lazy<Planned> shared)
+    {
+        var found = shared.Value;
+        if (System.Threading.Interlocked.Increment(ref plansMade) > 8192) { known.Clear(); plansMade = 0; }
+        known[key] = found;
+        planning.TryRemove(key, out _);
+        return found;
+    }
+
+    public static Planned PlanAlone(int seed, long i, long j, long g, PaceSettings pace) => Find(seed, i, j, g, Where(seed, i, j, Spacing(pace)), pace);
+
+    public static List<(long i, long j, long g, Planned plan)> PlansKnownAround(int seed, Vector2 xz, double weather, PaceSettings pace)
+    {
+        var plans = new List<(long, long, long, Planned)>();
+        foreach (var site in SitesAround(seed, xz, weather, pace, 0f))
+            if (known.TryGetValue(site.key, out var plan)) plans.Add((site.i, site.j, site.g, plan));
+        return plans;
     }
 
     public sealed class Ahead
