@@ -334,28 +334,15 @@ public partial class Sky : MonoBehaviour, IAirMaker
         Shader.SetGlobalVector(FlashColorId, flashOutside);
     }
 
-    System.Threading.Tasks.Task<Fog.Amounts> fogAhead;
-    PaceSettings fogPace;
-    bool fogPaceKnown;
+    readonly Fog.Ahead fogAhead = new();
+
+    bool FogKnown(Vector2 at, double weather, PaceSettings pace, float within) =>
+        !Application.isPlaying || GameClock.Scripted || fogAhead.Ready(seed, at, weather, pace, within);
 
     Fog.Amounts FogNow(Vector2 at, double now)
     {
         var pace = Pace.Settings;
-        if (fogAhead != null)
-        {
-            if (!fogAhead.IsCompleted) return BankHere;
-            fogAhead = null;
-        }
-        else if (fogPaceKnown && !pace.Equals(fogPace) && Application.isPlaying && !GameClock.Scripted)
-        {
-            fogPace = pace;
-            int s = seed;
-            fogAhead = System.Threading.Tasks.Task.Run(() => Fog.At(s, at, now, pace));
-            return BankHere;
-        }
-        fogPace = pace;
-        fogPaceKnown = true;
-        return Fog.At(seed, at, now, pace);
+        return FogKnown(at, now, pace, Fog.BankSeenFrom) ? Fog.At(seed, at, now, pace) : BankHere;
     }
 
     void Update()
@@ -769,7 +756,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public float FogHere { get; private set; }
 
-    public float FogAt(Vector2 xz) => heldFog?.fog ?? (force != null || held != null || double.IsPositiveInfinity(breezeUntil) ? 0f : Fog.At(seed, xz, Pace.WeatherNow, Pace.Settings).fog);
+    public float FogAt(Vector2 xz) => heldFog?.fog ?? (force != null || held != null || double.IsPositiveInfinity(breezeUntil) || !FogKnown(xz, Pace.WeatherNow, Pace.Settings, 0f) ? 0f : Fog.At(seed, xz, Pace.WeatherNow, Pace.Settings).fog);
 
     public float SeeHere { get; private set; } = Fog.Clear;
 
