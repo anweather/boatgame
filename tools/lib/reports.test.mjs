@@ -199,6 +199,7 @@ test('the tie run: the lines the old shell printed for the same reports', () => 
     "tie: on the host's machine the raft was tied in 13 reports; the line and the bow's distance from the post at most: 2.6 m, 2.9 m",
     "tie: on the client's machine the raft was tied in 13 reports; the line and the bow's distance from the post at most: 2.6 m, 2.9 m",
   ]);
+  assert.equal(reports.tie({ host: read('nettie', 'host.log'), client: read('nettie', 'client.log') }, run('nettie')).some(reports.failing), false, 'the recorded tie passes its verdict');
 });
 
 test('the warp run: how fast each clock ran while the whole game was hurried, as the old Python said it', () => {
@@ -340,11 +341,11 @@ test('the rest check holds each player\'s pose on the two machines against each 
   const host = ['NET REST clock=30.0 host has the joiner sitting,edge,0.80 and the host up,ground,1.00', 'NET REST clock=30.5 host has the joiner sitting,edge,0.78 and the host up,ground,1.00'].join('\n');
   assert.deepEqual(reports.rest({ host, client }), [
     'rest: the joiner is sitting,edge,0.78 aboard',
-    "rest: the joiner's pose, at 2 moments of the shared clock on both machines: the same pose and edge at 1, the eyes' height over the feet at most 0.02 m apart where they agreed (it was sitting on the edge, lying on the edge)",
+    "rest: the joiner's pose, at 2 moments of the shared clock on both machines: the same pose and edge at 1, the eyes' height over the feet at most 0.02 m apart where they agreed (it was sitting on the edge, lying on the edge): FAIL, under 90% the same or over 0.1 m apart",
     "rest: the host's pose, at 2 moments of the shared clock on both machines: the same pose and edge at 2, the eyes' height over the feet at most 0.00 m apart where they agreed (it was up)",
     'rest: pictures joiner-sees-the-host-lying-on-the-edge',
   ]);
-  assert.deepEqual(reports.rest({ host: '', client: '' }), ['rest: nobody rested']);
+  assert.deepEqual(reports.rest({ host: '', client: '' }), ['rest: FAIL, nobody rested']);
 });
 
 test('the hurry check holds the multiplier and the raft on the two machines against each other by the shared clock', () => {
@@ -646,13 +647,13 @@ test('an exception of ours in either log fails the run, one of what is not ours 
 });
 
 test('a mode with no verdict of its own says so in plain words, and a judged one says nothing (#1368)', () => {
-  for (const mode of ['knock', 'pull', 'city', 'citysail', 'land', 'spar', 'lash', 'standins', 'rest', 'breeze', 'tie', 'games']) {
+  for (const mode of ['pull', 'city', 'citysail', 'land', 'standins', 'games']) {
     const line = reports.notJudged(mode, mode === 'land');
     assert.match(line, /not judged/, mode);
     assert.equal(reports.failing(line), false, mode);
   }
   assert.match(reports.notJudged('land', true), /nothing/);
-  for (const mode of [undefined, 'version', 'meteor', 'dock']) assert.equal(reports.notJudged(mode, false), null, mode);
+  for (const mode of [undefined, 'version', 'meteor', 'dock', 'knock', 'spar', 'lash', 'rest', 'breeze', 'tie']) assert.equal(reports.notJudged(mode, false), null, mode);
 });
 
 test("the pennant check leaves out the joiner's rows from while it is out of the session (#1384: a joiner that left plays on alone)", () => {
@@ -693,4 +694,63 @@ test("the hands run fails a friend's hands off their grip, a hold never worked, 
   assert.equal(fails(make(undefined, 'horn')), true, 'the horn never worked');
   assert.equal(fails(make(undefined, '', false)), true, 'the joiner never said it was done');
   assert.equal(reports.hands(make(), {}).some(reports.failing), false, 'the ashore run is held to no list of holds');
+});
+
+test('the knock, spar, lash, rest, breeze and tie runs each give a verdict that fails when their step did not happen or the copies disagree (#1368)', () => {
+  const fails = (lines) => lines.some(reports.failing);
+  const none = { host: '', client: '' };
+  for (const [name, run] of Object.entries({ knock: () => reports.knock(none), spar: () => reports.spar(none), lash: () => reports.lash(none), rest: () => reports.rest(none), breeze: () => reports.breeze(none, none), tie: () => reports.tie(none, none) })) assert.ok(fails(run()), `${name} on empty logs: ${run().join(' | ')}`);
+
+  const knocked = {
+    host: ['NET KNOCK the host sees the joiner fall', 'NET KNOCK the host closes a hand on the joiner', 'NET KNOCK the host sees the joiner up 2.1 s after its hand closed on it', 'NET KNOCK the host sees the joiner fall', 'NET KNOCK the host sees the joiner get up'].join('\n'),
+    client: ['NET KNOCK the joiner is knocked down', 'NET KNOCK the joiner up: HelpedUp after 2.3 s down', 'NET KNOCK the joiner is knocked down again, alone', 'NET KNOCK the joiner up: CameTo after 30.1 s down'].join('\n'),
+  };
+  assert.equal(fails(reports.knock(knocked)), false, reports.knock(knocked).join(' | '));
+  assert.ok(fails(reports.knock({ ...knocked, host: knocked.host.replaceAll('the host sees the joiner fall', 'the host waits') })), 'the host never saw the friend fall');
+  assert.ok(fails(reports.knock({ ...knocked, client: knocked.client.replace('HelpedUp after 2.3', 'CameTo after 30.0') })), 'the friend came to alone while the host held it');
+
+  const round = (r, how) => `NET SPAR round ${r}: the bundle ${how}`;
+  const spar = (mast = 'stands', rounds = 10, gone = -1) => ({
+    host: [`NET SPAR host 5 s after the step: the mast ${mast}, a spare gone`, ...Array.from({ length: rounds }, (_, r) => round(r, r === gone ? 'gone' : 'held by player 0, in the host\'s hand')), `NET SPAR the race: the host kept the bundle ${rounds} of 10`].join('\n'),
+    client: 'NET SPAR joiner 5 s after the step: the mast stands, a spare gone',
+  });
+  assert.equal(fails(reports.spar(spar())), false, reports.spar(spar()).join(' | '));
+  assert.ok(fails(reports.spar(spar('broken'))), "the host's mast still broken");
+  assert.ok(fails(reports.spar(spar('stands', 10, 4))), 'a bundle lost in the race');
+  assert.ok(fails(reports.spar(spar('stands', 6))), 'the race cut short');
+
+  const said = (who, when, lashed, off) => `NET LASH ${who} ${when}: lashed ${lashed}, 2 beams, the own raft ${off.toFixed(3)} m from where it was lashed, 3.10 m from the raft's middle, a spare gone`;
+  const lash = (off = 0.02, load = 'True') => {
+    const of = (who) => [...[10, 20, 30].map((s) => said(who, `lashed ${s} s`, 'True', off)), said(who, 'after the beams snapped', 'False', 2), said(who, 'after the load', load, 0)].join('\n');
+    return { host: of('host'), client: of('joiner') };
+  };
+  assert.equal(fails(reports.lash(lash())), false, reports.lash(lash()).join(' | '));
+  assert.ok(fails(reports.lash(lash(0.9))), 'the own raft drifting from where it was lashed');
+  assert.ok(fails(reports.lash(lash(0.02, 'False'))), 'not lashed after the load');
+
+  const restRow = (clock, who, j, h) => `NET REST clock=${clock.toFixed(1)} ${who} has the joiner ${j} and the host ${h}`;
+  const restLogs = (disagree) => {
+    const host = ['NET REST the joiner is sitting aboard'], client = ['NET REST the joiner is sitting aboard'];
+    for (let i = 0; i < 20; i++) {
+      host.push(restRow(30 + i * 0.5, 'host', 'Sitting,edge,0.80', 'Up,-,1.60'));
+      client.push(restRow(30 + i * 0.5, 'joiner', disagree && i > 4 ? 'Up,-,1.60' : 'Sitting,edge,0.80', 'Up,-,1.60'));
+    }
+    return { host: host.join('\n'), client: client.join('\n') };
+  };
+  assert.equal(fails(reports.rest(restLogs(false))), false, reports.rest(restLogs(false)).join(' | '));
+  assert.ok(fails(reports.rest(restLogs(true))), 'the host sees the friend standing while it sits');
+
+  const wind = (world, toward, strength, breeze) => `t=${world} clock=${world.toFixed(2)} world=${world.toFixed(2)} hour=10.000 | wind toward ${toward.toFixed(2)} at ${strength.toFixed(3)} breeze ${breeze}`;
+  const winds = (off) => ({
+    host: [0, 2, 4, 6, 8].map((w) => wind(w, 200 + w, 1.5, 'blowing')).join('\n'),
+    client: [1, 3, 5, 7].map((w) => wind(w, 200 + w + off, 1.5, 'blowing')).join('\n'),
+  });
+  assert.equal(fails(reports.breeze(none, winds(0.1))), false, reports.breeze(none, winds(0.1)).join(' | '));
+  assert.ok(fails(reports.breeze(none, winds(20))), "the joiner's wind 20 degrees off the host's");
+
+  const tied = (most) => ({ host: `x Log raft tied to post 1 on 2.6 m, ${most} m from it`, client: `x Log raft tied to post 1 on 2.6 m, ${most} m from it` });
+  assert.equal(fails(reports.tie(none, tied(2.9))), false, reports.tie(none, tied(2.9)).join(' | '));
+  assert.ok(fails(reports.tie(none, tied(9.5))), 'the raft far past its line from the post');
+  assert.ok(fails(reports.tie(none, { ...tied(2.9), client: '' })), 'never tied on the joiner');
+  assert.equal(reports.notJudged('rest', false), null, 'rest is judged now');
 });
