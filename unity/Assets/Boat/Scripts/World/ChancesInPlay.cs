@@ -66,7 +66,7 @@ public static class ChancesInPlay
             book.Join(host, now);
         }
         else if (!host.waiting.Waiting && book.IsWaiting) book.Load(host, now);
-        else book.Heard(host);
+        else book.Heard(host, now);
     }
 
     public static ChanceShared Saved => book != null ? book.Shared : default;

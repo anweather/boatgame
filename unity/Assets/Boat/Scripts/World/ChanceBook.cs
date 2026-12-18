@@ -1,6 +1,6 @@
 using System;
 
-// The world's chance moments (D23, B289): at most one waiting, none begun within Gap of the last one's start, each seen for Seen at the least, then settled by draws on the shared clock's ticks from the world's seed, the moment's place and the tick (Seeded.Chance), so every machine and every reload settles it the same; each kind's odds rise with its sign (ChanceRule). A crew member's book follows the host's (Join, Heard, Leave): it begins none of its own, takes each moment the host began once, never one it has already settled, and draws it itself.
+// The world's chance moments (D23, B289): at most one waiting, none begun within Gap of the last one's start, each seen for Seen at the least, then settled by draws on the shared clock's ticks from the world's seed, the moment's place and the tick (Seeded.Chance), so every machine and every reload settles it the same; each kind's odds rise with its sign (ChanceRule). A crew member's book follows the host's (Join, Heard, Leave): it begins none of its own, takes each moment the host began once, never one it has already settled, and draws it itself; when the host's clock went back (a load of an older save) past the quiet it holds, it takes the host's book whole.
 public readonly struct ChanceRule
 {
     public readonly ChanceKind kind;
@@ -85,15 +85,22 @@ public sealed class ChanceBook
         Load(host, now);
     }
 
-    public void Heard(ChanceShared host)
+    public void Heard(ChanceShared host, double now)
     {
         if (!Follows) return;
+        if (ClockWentBack(host, now))
+        {
+            Load(host, now);
+            return;
+        }
         Took(host.waiting);
         shared.quietUntil = Math.Max(shared.quietUntil, host.quietUntil);
         if (!IsWaiting) shared.bitesHarmless = host.bitesHarmless;
     }
 
     public void Leave() => Follows = false;
+
+    public bool ClockWentBack(ChanceShared host, double now) => host.quietUntil < shared.quietUntil && shared.quietUntil > now + Gap;
 
     public static bool Newer(ChanceMoment started, ChanceShared have) => started.Waiting && started.began + Gap > have.quietUntil;
 
