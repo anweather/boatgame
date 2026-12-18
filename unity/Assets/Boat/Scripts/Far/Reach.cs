@@ -52,7 +52,7 @@ public static class Reach
     public static void Wanted(int worldSeed, Vector2 eye, float eyeHeight, List<IslandPlan> near, List<IslandPlan> into)
     {
         into.Clear();
-        IslandPlan.Near(worldSeed, eye, Mathf.Min(LowSeenTo, OverHorizon(eyeHeight + LooksFrom, LowTallest)), near);
+        IslandPlan.Near(worldSeed, eye, LowSeenTo, near);
         bool forest = false;
         foreach (var p in near)
         {

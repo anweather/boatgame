@@ -8,7 +8,8 @@ public static class IceStrikes
 
     static readonly List<IceBreaks.Bite> active = new();
     static readonly List<IceDrift.Piece> near = new();
-    static readonly List<Vector3> noLand = new();
+    static readonly List<Vector3> land = new();
+    static readonly List<IslandPlan> islands = new();
 
     public static int Bitten { get; private set; }
 
@@ -33,7 +34,10 @@ public static class IceStrikes
             return;
         }
         var seen = IceBreaks.SeenNow(seed, x, Looked, world);
-        IceDrift.Near(seed, new Vector2(x, z), world, burst + Looked * 0.25f, noLand, near, seen);
+        IslandPlan.Near(seed, new Vector2(x, z), Looked + 3000f, islands);
+        land.Clear();
+        foreach (var i in islands) land.Add(new Vector3(i.centre.x, i.centre.y, i.half));
+        IceDrift.Near(seed, new Vector2(x, z), world, burst + Looked * 0.25f, land, near, seen);
         if (!IceBreaks.ShattersPiece(x, z, burst, world, near, out var shatter)) return;
         IceBreaks.Add(shatter);
         Shattered++;

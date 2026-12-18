@@ -74,4 +74,15 @@ public class KnockedDownTests
         Assert.IsFalse(k.Down);
         Assert.AreEqual(KnockEnd.None, k.Step(Dt, false, true), "up, the water is only water");
     }
+    [Test]
+    public void KnockedDownWadingTheBodyLiesWhereTheRestWouldStandItUp()
+    {
+        var k = new KnockedDown();
+        Assert.IsTrue(k.Blow(KnockedDown.KnocksAt + 1f));
+        Assert.AreEqual(Rest.Pose.Up, Rest.Next(Rest.Pose.Lying, false, false, false, false, true, true), "wading too deep to rest, the rest alone stands one up");
+        Assert.AreEqual(Rest.Pose.Lying, k.Next(Rest.Pose.Lying, false, false, false, false, true, true), "knocked down it lies however deep the wading");
+        Assert.AreEqual(Rest.Pose.Lying, k.Next(Rest.Pose.Up, true, true, true, true, true, false), "nothing stands it up while down");
+        Until(k, _ => false, out _);
+        Assert.AreEqual(Rest.Pose.Up, k.Next(Rest.Pose.Lying, false, false, false, false, true, true), "come to, the rest has it again");
+    }
 }

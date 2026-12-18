@@ -299,6 +299,7 @@ public sealed class KitRecipe
         r.placed.AddRange(placed);
         r.placedAt.AddRange(placedAt);
         r.placedInside.AddRange(placedInside);
+        r.thatches.AddRange(thatches);
         return r;
     }
 

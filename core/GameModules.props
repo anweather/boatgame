@@ -32,6 +32,7 @@
     <GameModuleFile Include="$(Game)World/HurryStretch.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/IceBody.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/IceMelt.cs"                                    Module="world" />
+    <GameModuleFile Include="$(Game)World/IslandsSent.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/KeptDoors.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/KeptGround.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/LaneFaces.cs"                                  Module="world" />

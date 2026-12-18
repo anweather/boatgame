@@ -123,7 +123,7 @@ public partial class Sky
         else if (GameClock.Reached(nextComing) && FogKnown(at, Pace.WeatherNow, Pace.Settings, Fog.BankSeenFrom))
         {
             nextComing = GameClock.Time + ComingEvery;
-            fogComing = Fog.Coming(seed, at, Pace.WeatherNow, Pace.Settings, Fog.BankSeenFrom);
+            fogComing = Fog.Coming(seed, at, Pace.WeatherNow, Pace.Settings, Fog.BankSeenFrom, Shift);
         }
         bool near = ownWeather && (BankHere.haze > 0f || fogComing);
         if (!near && !wallAny) return;
@@ -163,7 +163,7 @@ public partial class Sky
         foreach (float s in WallSteps)
         {
             if (!FogKnown(at + way * s, now, pace, 0f)) return;
-            float f = Fog.At(seed, at + way * s, now, pace).fog;
+            float f = Fog.At(seed, at + way * s, now, pace, Shift).fog;
             if (f >= 0.5f)
             {
                 wallFar[k] = Mathf.Lerp(from, s, Mathf.Clamp01((0.5f - before) / Mathf.Max(f - before, 1e-4f)));

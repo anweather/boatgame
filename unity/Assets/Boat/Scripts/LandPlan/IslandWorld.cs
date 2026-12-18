@@ -44,7 +44,7 @@ public sealed class IslandWorld
     readonly Dictionary<int, KeptSeed> kept = new();
     readonly Queue<int> keptOrder = new();
     readonly List<InlandPlants.Stand> stands = new();
-    int focusSeed = AnySeed, changes, making;
+    int focusSeed = AnySeed, changes, making, sources;
     IIslandSource source;
     IMadeGround valleyGround;
 
@@ -67,8 +67,13 @@ public sealed class IslandWorld
     public IIslandSource Source
     {
         get => Volatile.Read(ref source);
-        set => Volatile.Write(ref source, value);
+        set
+        {
+            if (Interlocked.Exchange(ref source, value) != value) Interlocked.Increment(ref sources);
+        }
     }
+
+    public int Sources => Volatile.Read(ref sources);
 
     public bool SourceAlone { get; set; }
 

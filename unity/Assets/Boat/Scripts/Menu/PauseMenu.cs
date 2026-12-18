@@ -674,7 +674,7 @@ public class PauseMenu : MonoBehaviour
                 save.raftTurn = raft.transform.rotation;
                 if (raft.Sail != null) { save.sailSet = raft.Sail.set; save.sheet = raft.Sail.sheet; }
                 if (raft.Rudder != null) save.rudder = raft.Rudder.set;
-                save.mastBroken = raft.Rig.MastBroken;
+                save.mastBroken = raft.Rig.NeedsAMast;
                 save.raftCloth = (int)raft.Rig.Cloth;
                 save.spareGone = !raft.Gear.HasSpare;
             }
@@ -972,7 +972,7 @@ public class PauseMenu : MonoBehaviour
         var landing = new List<Vector2> { LeapPlanned.Flat(save.feet) };
         if (save.raftThere) landing.Add(LeapPlanned.Flat(save.raftAt));
         foreach (var c in save.crew) landing.Add(LeapPlanned.Flat(c.aboard ? c.feet : c.standing));
-        yield return LeapPlanned.Until(LeapPlanned.Plan(save.world, landing, new[] { landing[0] }), "loading a save");
+        yield return LeapPlanned.Until(LeapPlanned.Plan(save.world, landing, new[] { landing[0] }, save.hourShift), "loading a save");
         GameClock.MoveWorldTo(save.world);
         if (theSky.Here) theSky.InScene.HourShift = save.hourShift;
         if (save.ChartKept) CrewChart.Load(save.chart);

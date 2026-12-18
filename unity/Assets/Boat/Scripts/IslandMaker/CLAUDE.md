@@ -720,7 +720,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   her draught on a 4 m grid from the foot to the line from the city's anchorage, `plan.anchorage`, to the open sea), and
   where there is none `Dredge` cuts the water's shortest way to it (`EarthworkKind.Dredge`, never under a plot or on
   land). `CitySlip` says where the ship lies (`shipFrom`, `shipTo`, from the kit recipe's ship's room) and her keel's
-  heights there. `CityYard.Undo` takes a laying's slip and dredges off again. Every city's market is laid as a **square**
+  heights there. The streets' beds leave the slip's own ground alone (`StreetBeds.HoldSlip`, `OnTheSlip`: from its head
+  to its foot, half the yard's width round): no square's level or bank reaches over it (seed 4's chalk city Ran, rolled
+  again by B486's landings, had a square 2.4 m off its yard banking its head 2 m over the slip). `CityYard.Undo` takes a laying's slip and dredges off again. Every city's market is laid as a **square**
   (`CityYard.Squares`, a `CityArea` of kind `market`; the market's circle is kept before the great building is placed and
   again when a street is lifted, so nothing stands in it but the hulks' flagship, whose deck it is); each city's
   `plan.md` says how many squares it promises (`Squares promised`, `CityYard.PromisedSquares`). After the raising,

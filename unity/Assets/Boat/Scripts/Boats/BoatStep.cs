@@ -20,6 +20,8 @@ public sealed class BoatStep
 
     public IBody body;
     public bool MastBroken { get; private set; }
+
+    public bool NeedsAMast => MastBroken || System.Array.Exists(Sails, s => s.Split);
     public float MastStrain { get; private set; }
     public float MastStrength;
     public float Flying { get; private set; }
@@ -298,6 +300,7 @@ public sealed class BoatStep
         MastBroken = false;
         foreach (var s in Sails)
         {
+            s.MendMast();
             s.area = area / Sails.Length;
             s.set = 0f;
         }

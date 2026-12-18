@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// A leap of the world's clock or of the places in it, planned before it is made (B504, #1288; the user, 2026-12-18: "plan off the main thread and then execute"): the fog banks round the places a leap lands at, and round the eye as far as a bank is seen coming (Fog.BankSeenFrom), at the time it lands at, as far back as the sea remembers (SeaWaves.Lags) and as far ahead as the calm water looks (CalmWater), are planned on worker threads while the game goes on; whoever leaps waits for Ready (or yields Until) and leaps on the frame the plans are found, so the wind, the sea and the sky that ask after the leap find them planned. Each is said once (LEAP PLANNED).
+// A leap of the world's clock or of the places in it, planned before it is made (B504, #1288; the user, 2026-12-18: "plan off the main thread and then execute"): the fog banks round the places a leap lands at, and round the eye as far as a bank is seen coming (Fog.BankSeenFrom), at the time it lands at, as far back as the sea remembers (SeaWaves.Lags) and as far ahead as the calm water looks (CalmWater), with the sky's hour shift the leap lands in (#1359), are planned on worker threads while the game goes on; whoever leaps waits for Ready (or yields Until) and leaps on the frame the plans are found, so the wind, the sea and the sky that ask after the leap find them planned. Each is said once (LEAP PLANNED).
 public static class LeapPlanned
 {
     public const float CalmAhead = 60f;
@@ -48,20 +48,20 @@ public static class LeapPlanned
         };
     }
 
-    public static Planning Plan(int seed, double world, IReadOnlyList<Vector2> places, IReadOnlyList<Vector2> eyes)
+    public static Planning Plan(int seed, double world, IReadOnlyList<Vector2> places, IReadOnlyList<Vector2> eyes, float hourShift)
     {
         var pace = Pace.Settings;
         var weathers = Weathers(world, pace);
         var at = new List<Vector2>(places);
         var seen = new List<Vector2>(eyes);
-        var task = Task.Run(() => Fog.PlanAll(seed, at, weathers, pace, 0f) + Fog.PlanAll(seed, seen, weathers, pace, Fog.BankSeenFrom));
+        var task = Task.Run(() => Fog.PlanAll(seed, at, weathers, pace, 0f, hourShift) + Fog.PlanAll(seed, seen, weathers, pace, Fog.BankSeenFrom, hourShift));
         return new Planning(world, at.Count, task);
     }
 
-    public static Planning Plan(double world, IReadOnlyList<Vector2> places, IReadOnlyList<Vector2> eyes)
+    public static Planning Plan(double world, IReadOnlyList<Vector2> places, IReadOnlyList<Vector2> eyes, float? hourShift = null)
     {
         var sky = SkyInScene.Handed;
-        return sky.Here ? Plan(sky.Seed, world, places, eyes) : new Planning(world, places.Count, Task.FromResult(0));
+        return sky.Here ? Plan(sky.Seed, world, places, eyes, hourShift ?? sky.HourShift) : new Planning(world, places.Count, Task.FromResult(0));
     }
 
     public static IEnumerator Until(Planning planning, string what)

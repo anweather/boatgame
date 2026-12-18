@@ -46,7 +46,7 @@ public static class Fog
         public override string Say(PaceSettings p) => string.Format(System.Globalization.CultureInfo.InvariantCulture,
             "a fog every {0:0.##} days for {1:0.##} to {2:0.##} min, {3:0} m seen at its thickest, with {4:0.##} min of signs, banks {5:0.#} km apart", p[FogDays], p[FogLeast], p[FogMost], p[FogSee], p[FogSignMinutes], p[FogKm]);
 
-        public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s) => At(seed, place, pace.Weather(world), pace).fog;
+        public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s) => At(seed, place, pace.Weather(world), pace, hourShift).fog;
 
         public override SignLevels ReadSigns(int seed, Vector2 place, double arrives, PaceSettings pace, WeatherCells.Systems s) => (at, into) =>
         {
@@ -64,7 +64,7 @@ public static class Fog
         public int why;
     }
 
-    public static float SeeFar(int seed, Vector2 place, double weather, PaceSettings pace) => SeeFar(At(seed, place, weather, pace), pace);
+    public static float SeeFar(int seed, Vector2 place, double weather, PaceSettings pace, float hourShift = 0f) => SeeFar(At(seed, place, weather, pace, hourShift), pace);
 
     public static float SeeFar(Amounts a, PaceSettings pace)
     {
@@ -84,28 +84,28 @@ public static class Fog
     public static bool RestsNearHome(int seed, Vector2 site, long g, PaceSettings pace) =>
         (g & 1L) != 0L && World.Distance(site, World.HomeCentre) < (pace[Storms.HomeKm] + 0.5f * pace[Storms.HomeFadeKm]) * 1000f;
 
-    public static float Eased(int seed, Vector2 xz, double weather, PaceSettings pace)
+    public static float Eased(int seed, Vector2 xz, double weather, PaceSettings pace, float hourShift = 0f)
     {
         if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return 1f;
-        return 1f - (1f - FogWind) * At(seed, xz, weather, pace).ease;
+        return 1f - (1f - FogWind) * At(seed, xz, weather, pace, hourShift).ease;
     }
 
-    public static float Wall(int seed, Vector2 place, double weather, PaceSettings pace)
+    public static float Wall(int seed, Vector2 place, double weather, PaceSettings pace, float hourShift = 0f)
     {
         float most = 0f;
         foreach (float r in WallRings)
             for (int d = 0; d < 16; d++)
             {
                 float a = d * Mathf.PI / 8f;
-                most = Mathf.Max(most, At(seed, place + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * r, weather, pace).fog);
+                most = Mathf.Max(most, At(seed, place + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * r, weather, pace, hourShift).fog);
             }
         return most;
     }
 
-    public static bool Coming(int seed, Vector2 xz, double weather, PaceSettings pace, float within)
+    public static bool Coming(int seed, Vector2 xz, double weather, PaceSettings pace, float within, float hourShift = 0f)
     {
         if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return false;
-        PlanTogether(seed, xz, weather, pace, within);
+        PlanTogether(seed, xz, weather, pace, within, hourShift);
         xz = World.Wrap(xz);
         double clock = Storms.Clock(weather, pace), period = Period(pace);
         float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Reach * spacing, lead = pace[FogSignMinutes] * 60f;
@@ -120,7 +120,7 @@ public static class Fog
             long g0 = (long)System.Math.Floor(clock / period - phase);
             for (long g = g0 - 2; g <= g0 + 1; g++)
             {
-                var plan = Plan(seed, i, j, g, Where(seed, i, j, spacing), pace);
+                var plan = Plan(seed, i, j, g, Where(seed, i, j, spacing), pace, hourShift);
                 if (double.IsNaN(plan.start)) continue;
                 float u = (float)(clock - plan.start);
                 if (u < -lead || u > ArriveMost + plan.lasts + Clears) continue;
@@ -141,11 +141,11 @@ public static class Fog
     [System.ThreadStatic] static Bank[] near;
     [System.ThreadStatic] static WeatherCells.Systems gated;
 
-    public static Amounts At(int seed, Vector2 xz, double weather, PaceSettings pace)
+    public static Amounts At(int seed, Vector2 xz, double weather, PaceSettings pace, float hourShift = 0f)
     {
         var none = default(Amounts);
         if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return none;
-        PlanTogether(seed, xz, weather, pace, 0f);
+        PlanTogether(seed, xz, weather, pace, 0f, hourShift);
         xz = World.Wrap(xz);
         double clock = Storms.Clock(weather, pace), period = Period(pace);
         float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Reach * spacing, lead = pace[FogSignMinutes] * 60f;
@@ -163,7 +163,7 @@ public static class Fog
             long g0 = (long)System.Math.Floor(clock / period - phase);
             for (long g = g0 - 2; g <= g0 + 1; g++)
             {
-                var plan = Plan(seed, i, j, g, Where(seed, i, j, spacing), pace);
+                var plan = Plan(seed, i, j, g, Where(seed, i, j, spacing), pace, hourShift);
                 if (double.IsNaN(plan.start)) continue;
                 float u = (float)(clock - plan.start);
                 if (u < -lead - Eases || u > ArriveMost + Clears + Eases + Apart + longest) continue;
@@ -317,7 +317,7 @@ public static class Fog
 
     static long Column(long i, long j, float spacing) => World.Column(i, j * 0.5, spacing, World.CellsAround(spacing));
 
-    public static float HourOf(double clock, PaceSettings pace) => (float)(((clock / pace.DaySeconds + pace.startHour / 24.0) % 1.0 + 1.0) % 1.0 * 24.0);
+    public static float HourOf(double clock, PaceSettings pace, float hourShift = 0f) => (float)(((clock / pace.DaySeconds + (pace.startHour + hourShift) / 24.0) % 1.0 + 1.0) % 1.0 * 24.0);
 
     public struct Planned
     {
@@ -331,24 +331,26 @@ public static class Fog
     {
         readonly int seed;
         readonly long i, j, g;
+        readonly float hourShift;
         readonly PaceSettings pace;
 
-        public Key(int seed, long i, long j, long g, PaceSettings pace)
+        public Key(int seed, long i, long j, long g, PaceSettings pace, float hourShift)
         {
             this.seed = seed;
             this.i = i;
             this.j = j;
             this.g = g;
+            this.hourShift = hourShift;
             pace.weatherStart = 0.0;
             pace[Calm.CalmDays] = 0f;
             this.pace = pace;
         }
 
-        public bool Equals(Key o) => seed == o.seed && i == o.i && j == o.j && g == o.g && pace.Equals(o.pace);
+        public bool Equals(Key o) => seed == o.seed && i == o.i && j == o.j && g == o.g && hourShift == o.hourShift && pace.Equals(o.pace);
 
         public override bool Equals(object o) => o is Key k && Equals(k);
 
-        public override int GetHashCode() => System.HashCode.Combine(seed, i, j, g, pace.GetHashCode());
+        public override int GetHashCode() => System.HashCode.Combine(seed, i, j, g, hourShift, pace.GetHashCode());
     }
 
     static readonly System.Collections.Concurrent.ConcurrentDictionary<Key, Planned> known = new();
@@ -361,12 +363,12 @@ public static class Fog
 
     public static int PlansFoundOnThisThread => foundHere;
 
-    public static Planned Plan(int seed, long i, long j, long g, Vector2 site, PaceSettings pace)
+    public static Planned Plan(int seed, long i, long j, long g, Vector2 site, PaceSettings pace, float hourShift = 0f)
     {
-        var key = new Key(seed, i, j, g, pace);
+        var key = new Key(seed, i, j, g, pace, hourShift);
         if (known.TryGetValue(key, out var found)) return found;
         foundHere++;
-        using (Cost.Of("Fog.Plan")) return Keep(key, Planning(seed, key, i, j, g, site, pace));
+        using (Cost.Of("Fog.Plan")) return Keep(key, Planning(seed, key, i, j, g, site, pace, hourShift));
     }
 
     readonly struct Sample
@@ -406,7 +408,7 @@ public static class Fog
         return Mathf.Max(l.Rain, l.rainSheet);
     }
 
-    static Planned Find(int seed, long i, long j, long g, Vector2 site, PaceSettings pace)
+    static Planned Find(int seed, long i, long j, long g, Vector2 site, PaceSettings pace, float hourShift)
     {
         var none = new Planned { start = double.NaN };
         if (RestsNearHome(seed, site, g, pace)) return none;
@@ -425,7 +427,7 @@ public static class Fog
             winds = new Vector2[n];
         }
         var s = air ??= new WeatherCells.Systems();
-        var bank = new Key(seed, i, j, 0L, pace);
+        var bank = new Key(seed, i, j, 0L, pace, 0f);
         for (int k = 0; k < n; k++)
         {
             var sample = Sampled(bank, from + k * Look, seed, site, pace, s);
@@ -450,8 +452,8 @@ public static class Fog
             double start = from + k * Look + Seeded.Fog(seed, i, j, g, k, 13) * AfterRain * hour;
             if (Fits(start)) return Made(start, AfterRainStops);
         }
-        double east = Warmth.DaysEast(site.x);
-        double dawn = (System.Math.Ceiling((lo / pace.DaySeconds + pace.startHour / 24.0 + east - DawnHour / 24.0 - DawnFrom / 24.0)) + DawnHour / 24.0 - pace.startHour / 24.0 - east) * pace.DaySeconds;
+        double east = Warmth.DaysEast(site.x), dayFrom = (pace.startHour + hourShift) / 24.0;
+        double dawn = (System.Math.Ceiling(lo / pace.DaySeconds + dayFrom + east - DawnHour / 24.0 - DawnFrom / 24.0) + DawnHour / 24.0 - dayFrom - east) * pace.DaySeconds;
         for (; dawn + DawnFrom * hour < hi; dawn += pace.DaySeconds)
         {
             double start = dawn + (DawnFrom + DawnSpan * Seeded.Fog(seed, i, j, g, (long)System.Math.Round(dawn), 14)) * hour;
@@ -476,19 +478,19 @@ public static class Fog
 
     public static float Deep(Vector2 site) => Mathf.Lerp(1f, Mathf.Clamp(Contrast(site.y) / Contrast(World.HomeCentre.y), 1f, FogDeepest), S(HomeWatersFrom, HomeWatersTo, Mathf.Abs(site.y - World.HomeCentre.y)));
 
-    public static bool Known(int seed, Vector2 xz, double weather, PaceSettings pace, float within) => Sites(seed, xz, weather, pace, within, false);
+    public static bool Known(int seed, Vector2 xz, double weather, PaceSettings pace, float within, float hourShift = 0f) => Sites(seed, xz, weather, pace, within, hourShift, false);
 
-    public static void PlanAround(int seed, Vector2 xz, double weather, PaceSettings pace, float within) => Sites(seed, xz, weather, pace, within, true);
+    public static void PlanAround(int seed, Vector2 xz, double weather, PaceSettings pace, float within, float hourShift = 0f) => Sites(seed, xz, weather, pace, within, hourShift, true);
 
-    static bool Sites(int seed, Vector2 xz, double weather, PaceSettings pace, float within, bool plan)
+    static bool Sites(int seed, Vector2 xz, double weather, PaceSettings pace, float within, float hourShift, bool plan)
     {
         if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return true;
         if (plan)
         {
-            PlanTogether(seed, xz, weather, pace, within);
+            PlanTogether(seed, xz, weather, pace, within, hourShift);
             return true;
         }
-        foreach (var site in SitesAround(seed, xz, weather, pace, within))
+        foreach (var site in SitesAround(seed, xz, weather, pace, within, hourShift))
             if (!known.ContainsKey(site.key)) return false;
         return true;
     }
@@ -509,7 +511,7 @@ public static class Fog
         }
     }
 
-    static List<SiteKey> SitesAround(int seed, Vector2 xz, double weather, PaceSettings pace, float within)
+    static List<SiteKey> SitesAround(int seed, Vector2 xz, double weather, PaceSettings pace, float within, float hourShift)
     {
         var sites = new List<SiteKey>(36);
         xz = World.Wrap(xz);
@@ -525,20 +527,20 @@ public static class Fog
             double phase = (((i - j) % 3 + 3) % 3) / 3.0;
             long g0 = (long)System.Math.Floor(clock / period - phase);
             for (long g = g0 - 2; g <= g0 + 1; g++)
-                sites.Add(new SiteKey(new Key(seed, i, j, g, pace), i, j, g, Where(seed, i, j, spacing)));
+                sites.Add(new SiteKey(new Key(seed, i, j, g, pace, hourShift), i, j, g, Where(seed, i, j, spacing)));
         }
         return sites;
     }
 
-    static void PlanTogether(int seed, Vector2 xz, double weather, PaceSettings pace, float within)
+    static void PlanTogether(int seed, Vector2 xz, double weather, PaceSettings pace, float within, float hourShift)
     {
         if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return;
-        var wanted = SitesAround(seed, xz, weather, pace, within);
+        var wanted = SitesAround(seed, xz, weather, pace, within, hourShift);
         wanted.RemoveAll(w => known.ContainsKey(w.key));
-        if (wanted.Count >= 2) PlanAllOf(seed, wanted, pace);
+        if (wanted.Count >= 2) PlanAllOf(seed, wanted, pace, hourShift);
     }
 
-    public static int PlanAll(int seed, IReadOnlyList<Vector2> places, IReadOnlyList<double> weathers, PaceSettings pace, float within)
+    public static int PlanAll(int seed, IReadOnlyList<Vector2> places, IReadOnlyList<double> weathers, PaceSettings pace, float within, float hourShift = 0f)
     {
         if (pace[FogDays] <= 0f || pace.weatherPace <= 0f) return 0;
         var wanted = new List<SiteKey>();
@@ -547,25 +549,25 @@ public static class Fog
         {
             if (double.IsNaN(weather)) continue;
             foreach (var xz in places)
-                foreach (var w in SitesAround(seed, xz, weather, pace, within))
+                foreach (var w in SitesAround(seed, xz, weather, pace, within, hourShift))
                     if (!known.ContainsKey(w.key) && seen.Add(w.key)) wanted.Add(w);
         }
-        if (wanted.Count > 0) PlanAllOf(seed, wanted, pace);
+        if (wanted.Count > 0) PlanAllOf(seed, wanted, pace, hourShift);
         return wanted.Count;
     }
 
-    static void PlanAllOf(int seed, List<SiteKey> wanted, PaceSettings pace)
+    static void PlanAllOf(int seed, List<SiteKey> wanted, PaceSettings pace, float hourShift)
     {
         foundHere += wanted.Count;
-        var shared = wanted.ConvertAll(w => Planning(seed, w.key, w.i, w.j, w.g, w.site, pace));
+        var shared = wanted.ConvertAll(w => Planning(seed, w.key, w.i, w.j, w.g, w.site, pace, hourShift));
         using (Cost.Of("Fog.Plan"))
             System.Threading.Tasks.Parallel.For(0, shared.Count, k => Keep(wanted[k].key, shared[k]));
     }
 
     static readonly System.Collections.Concurrent.ConcurrentDictionary<Key, System.Lazy<Planned>> planning = new();
 
-    static System.Lazy<Planned> Planning(int seed, Key key, long i, long j, long g, Vector2 site, PaceSettings pace) =>
-        planning.GetOrAdd(key, _ => new System.Lazy<Planned>(() => Find(seed, i, j, g, site, pace), System.Threading.LazyThreadSafetyMode.ExecutionAndPublication));
+    static System.Lazy<Planned> Planning(int seed, Key key, long i, long j, long g, Vector2 site, PaceSettings pace, float hourShift) =>
+        planning.GetOrAdd(key, _ => new System.Lazy<Planned>(() => Find(seed, i, j, g, site, pace, hourShift), System.Threading.LazyThreadSafetyMode.ExecutionAndPublication));
 
     static Planned Keep(Key key, System.Lazy<Planned> shared)
     {
@@ -576,12 +578,12 @@ public static class Fog
         return found;
     }
 
-    public static Planned PlanAlone(int seed, long i, long j, long g, PaceSettings pace) => Find(seed, i, j, g, Where(seed, i, j, Spacing(pace)), pace);
+    public static Planned PlanAlone(int seed, long i, long j, long g, PaceSettings pace, float hourShift = 0f) => Find(seed, i, j, g, Where(seed, i, j, Spacing(pace)), pace, hourShift);
 
-    public static List<(long i, long j, long g, Planned plan)> PlansKnownAround(int seed, Vector2 xz, double weather, PaceSettings pace)
+    public static List<(long i, long j, long g, Planned plan)> PlansKnownAround(int seed, Vector2 xz, double weather, PaceSettings pace, float hourShift = 0f)
     {
         var plans = new List<(long, long, long, Planned)>();
-        foreach (var site in SitesAround(seed, xz, weather, pace, 0f))
+        foreach (var site in SitesAround(seed, xz, weather, pace, 0f, hourShift))
             if (known.TryGetValue(site.key, out var plan)) plans.Add((site.i, site.j, site.g, plan));
         return plans;
     }
@@ -592,14 +594,14 @@ public static class Fog
 
         public bool Busy => planning != null && !planning.IsCompleted;
 
-        public bool Ready(int seed, Vector2 xz, double weather, PaceSettings pace, float within)
+        public bool Ready(int seed, Vector2 xz, double weather, PaceSettings pace, float within, float hourShift = 0f)
         {
-            if (Known(seed, xz, weather, pace, within)) return true;
+            if (Known(seed, xz, weather, pace, within, hourShift)) return true;
             if (Busy) return false;
             planning = System.Threading.Tasks.Task.Run(() =>
             {
-                PlanAround(seed, xz, weather, pace, within);
-                At(seed, xz, weather, pace);
+                PlanAround(seed, xz, weather, pace, within, hourShift);
+                At(seed, xz, weather, pace, hourShift);
             });
             return false;
         }
