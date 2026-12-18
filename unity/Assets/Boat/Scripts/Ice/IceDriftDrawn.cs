@@ -227,7 +227,7 @@ public class IceDriftDrawn : MonoBehaviour
         {
             var p = m.pieces[i];
             float laterX = IceDrift.XAt(p.u, now + Every);
-            float later = IceDrift.ClearanceOf(seed, p, laterX, land, seen.Dent(laterX));
+            float later = IceDrift.ClearanceOf(seed, p, laterX, now + Every, land, seen.Dent(laterX));
             float sinkNow = 1f - IceDrift.Shown(p.clear), sinkLater = 1f - IceDrift.Shown(later);
             if (sinkNow >= 1f && sinkLater >= 1f) continue;
             shape.Clear();
@@ -343,7 +343,7 @@ public class IceDriftDrawn : MonoBehaviour
                 if (!IceDrift.Solid(p)) continue;
                 float x = IceDrift.XAt(p.u, now);
                 if (World.Distance(at, new Vector2(x, p.z)) > SolidWithin + p.size) continue;
-                if (IceDrift.Shown(IceDrift.ClearanceOf(m.seed, p, x, land, m.seen != null ? m.seen.Dent(x) : 0f)) < 0.5f) continue;
+                if (IceDrift.Shown(IceDrift.ClearanceOf(m.seed, p, x, now, land, m.seen != null ? m.seen.Dent(x) : 0f)) < 0.5f) continue;
                 long key = KeyOf(p);
                 wanted.Add(key);
                 if (!heldBy.ContainsKey(key)) Hold(m.seed, p, key);

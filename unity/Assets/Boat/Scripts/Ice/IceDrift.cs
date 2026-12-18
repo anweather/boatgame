@@ -18,6 +18,7 @@ public static class IceDrift
         public Layer layer;
         public int column, row, look;
         public float u, x, z, size, top, sunk, turn, shade, clear;
+        public double born;
         public bool fine => layer != Layer.Big;
     }
 
@@ -145,7 +146,14 @@ public static class IceDrift
         return clear;
     }
 
-    public static float ClearanceOf(int seed, in Piece p, float x, IReadOnlyList<Vector3> land, float dent = 0f) => Clearance(seed, x, p.z, p.size, land, dent) + (p.column < 0 ? Clear + ClearFade : 0f);
+    public static float ClearanceOf(int seed, in Piece p, float x, double world, IReadOnlyList<Vector3> land, float dent = 0f) => Clearance(seed, x, p.z, p.size, land, dent) + BornLift(p, world);
+
+    public static float BornLift(in Piece p, double world)
+    {
+        if (p.column >= 0) return 0f;
+        float drifted = Speed * (float)System.Math.Max(0.0, world - p.born);
+        return (Clear + ClearFade) * Mathf.Clamp01(1f - drifted / ClearFade);
+    }
 
     public static float Shown(float clearance) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Clear, Clear + ClearFade, clearance));
 

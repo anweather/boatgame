@@ -146,7 +146,7 @@ public static class IceBreaks
         for (int i = 0; i < near.Count; i++)
         {
             var p = near[i];
-            if (p.kind == IceDrift.Kind.Brash || !IceDrift.Solid(p)) continue;
+            if (p.kind == IceDrift.Kind.Brash || !IceDrift.Solid(p) || !Afloat(p)) continue;
             float px = IceDrift.XAt(p.u, world);
             float d = World.Distance(new Vector2(x, z), new Vector2(px, p.z)) - 0.5f * p.size;
             if (d > burst + ShatterReach || d >= best) continue;
@@ -156,6 +156,8 @@ public static class IceBreaks
         }
         return found;
     }
+
+    public static bool Afloat(in IceDrift.Piece p) => IceDrift.Shown(p.clear) >= 0.5f;
 
     public static void Add(in Bite b)
     {
@@ -180,7 +182,7 @@ public static class IceBreaks
 
     public static long KeyOf(in IceDrift.Piece p) => ((long)p.column << 20) | (long)(p.row & 0xfffff) | ((long)p.layer << 40);
 
-    static IceDrift.Piece Made(int seed, int id, int j, IceDrift.Kind kind, float size, float u, float z)
+    static IceDrift.Piece Made(int seed, int id, int j, IceDrift.Kind kind, float size, float u, float z, double born)
     {
         float b = Seeded.Unit(seed, id, j, Salt + 1), c = Seeded.Unit(seed, id, j, Salt + 2);
         float top = kind switch
@@ -203,6 +205,7 @@ public static class IceBreaks
             sunk = kind == IceDrift.Kind.Floe ? 0.6f + 0.9f * c : size * (0.3f + 0.2f * c),
             turn = Seeded.Unit(seed, id, j, Salt + 3) * Mathf.PI * 2f,
             shade = Seeded.Unit(seed, id, j, Salt + 4),
+            born = born,
         };
     }
 
@@ -226,7 +229,7 @@ public static class IceBreaks
             float size = big ? 5f + 5f * s : 1f + 3f * s * s;
             float x = b.x + (a - 0.5f) * 0.9f * b.width;
             float z = face - (0.5f * size + 4f + o * (b.depth + 25f));
-            into.Add(Made(seed, b.id, j, kind, size, UOf(x, b.at), z));
+            into.Add(Made(seed, b.id, j, kind, size, UOf(x, b.at), z, b.at));
         }
     }
 
@@ -250,7 +253,7 @@ public static class IceBreaks
             float angle = (j + 0.6f * a) * Mathf.PI * 2f / n, out1 = (0.35f + 0.45f * r) * p.size;
             float u = p.u + Mathf.Cos(angle) * out1;
             float z = p.z + Mathf.Sin(angle) * out1;
-            into.Add(Made(seed, s.id, j, kind, size, u, z));
+            into.Add(Made(seed, s.id, j, kind, size, u, z, s.at));
         }
     }
 
@@ -275,7 +278,7 @@ public static class IceBreaks
             if (gone.Contains(KeyOf(p))) continue;
             p.x = IceDrift.XAt(p.u, seen.world);
             if (World.Distance(at, new Vector2(p.x, p.z)) > Mathf.Min(reach, IceDrift.Reach(p))) continue;
-            p.clear = IceDrift.ClearanceOf(seed, p, p.x, land, seen.Dent(p.x));
+            p.clear = IceDrift.ClearanceOf(seed, p, p.x, seen.world, land, seen.Dent(p.x));
             pieces.Add(p);
         }
     }
