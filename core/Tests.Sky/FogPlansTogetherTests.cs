@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class FogPlansTogetherTests
 {
-    const int Seed = 1288;
+    const int Seed = 12881;
     static readonly Vector2[] Places = { new(12160f, 21115f), new(-48210f, 9930f), new(90500f, -61200f), new(3100f, 140800f) };
     static readonly double[] Times = { 731500.0, 902250.0, 1250040.0 };
 

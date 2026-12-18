@@ -227,6 +227,7 @@ public static class Fog
             this.x = x;
             this.z = z;
             pace.weatherStart = 0.0;
+            pace[Calm.CalmDays] = 0f;
             this.pace = pace;
         }
 
@@ -339,6 +340,7 @@ public static class Fog
             this.j = j;
             this.g = g;
             pace.weatherStart = 0.0;
+            pace[Calm.CalmDays] = 0f;
             this.pace = pace;
         }
 
@@ -365,6 +367,32 @@ public static class Fog
         if (known.TryGetValue(key, out var found)) return found;
         foundHere++;
         using (Cost.Of("Fog.Plan")) return Keep(key, Planning(seed, key, i, j, g, site, pace));
+    }
+
+    readonly struct Sample
+    {
+        public readonly Vector2 own;
+        public readonly float rain, storm;
+
+        public Sample(Vector2 own, float rain, float storm)
+        {
+            this.own = own;
+            this.rain = rain;
+            this.storm = storm;
+        }
+    }
+
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<(Key bank, double clock), Sample> samples = new();
+    static int samplesKept;
+
+    static Sample Sampled(Key bank, double clock, int seed, Vector2 site, PaceSettings pace, WeatherCells.Systems s)
+    {
+        if (samples.TryGetValue((bank, clock), out var kept)) return kept;
+        float rain = RainAtPlace(seed, site, clock * pace.weatherPace, pace, s, out float storm, out var own);
+        var sample = new Sample(own, rain, storm);
+        if (System.Threading.Interlocked.Increment(ref samplesKept) > 262144) { samples.Clear(); samplesKept = 0; }
+        samples[(bank, clock)] = sample;
+        return sample;
     }
 
     public static float RainAtPlace(int seed, Vector2 xz, double weather, PaceSettings pace, WeatherCells.Systems s, out float storm, out Vector2 own)
@@ -397,13 +425,13 @@ public static class Fog
             winds = new Vector2[n];
         }
         var s = air ??= new WeatherCells.Systems();
+        var bank = new Key(seed, i, j, 0L, pace);
         for (int k = 0; k < n; k++)
         {
-            double weather = (from + k * Look) * pace.weatherPace;
-            float rain = RainAtPlace(seed, site, weather, pace, s, out float storm, out var own);
-            winds[k] = own;
-            windy[k] = own.magnitude > WindFrom;
-            wet[k] = rain > RainAt || storm > StormFrom;
+            var sample = Sampled(bank, from + k * Look, seed, site, pace, s);
+            winds[k] = sample.own;
+            windy[k] = sample.own.magnitude > WindFrom;
+            wet[k] = sample.rain > RainAt || sample.storm > StormFrom;
         }
         int Index(double t) => (int)System.Math.Floor((t - from) / Look);
         bool Fits(double start)
