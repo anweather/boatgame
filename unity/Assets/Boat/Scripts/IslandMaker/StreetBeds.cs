@@ -200,7 +200,21 @@ public sealed class StreetBeds
         thingsAt.Clear();
         stairs.Clear();
         line = float.NegativeInfinity;
+        slipHalf = -1f;
     }
+
+    Vector2 slipHead, slipFoot;
+    float slipHalf = -1f;
+
+    public void HoldSlip(CitySlip slip)
+    {
+        if (slip == null || slip.afloat || slip.yard == null) return;
+        slipHead = slip.head;
+        slipFoot = slip.foot;
+        slipHalf = slip.yard.width * 0.5f;
+    }
+
+    public bool OnTheSlip(Vector2 p) => slipHalf >= 0f && ToSegment(p, slipHead, slipFoot) <= slipHalf;
 
     public float Apply(Vector2 p, float h) => Shaped(p, h);
 
@@ -285,8 +299,8 @@ public sealed class StreetBeds
     float Shaped(Vector2 p, float h)
     {
         if (all.Count == 0 || h <= 0f) return h;
-        bool square = false;
-        if (levels.Count > 0) h = Levelled(p, h, out square);
+        bool square = false, slip = OnTheSlip(p);
+        if (levels.Count > 0 && !slip) h = Levelled(p, h, out square);
         bool streets = cells.TryGetValue(Key(p), out var list), plots = plotBeds.TryGetValue(Key(p), out var under);
         if (!streets && !plots) return h;
         bool plot = kept.Count > 0 && Kept(p);
@@ -319,7 +333,7 @@ public sealed class StreetBeds
                 if (bank <= Deepest && !plot) hi = Mathf.Min(hi, y + bank);
             }
         float shaped = Mathf.Min(h, Mathf.Min(hi, on));
-        if (levels.Count == 0) return shaped;
+        if (levels.Count == 0 || slip) return shaped;
         float levelled = OnASquare(p, shaped);
         return float.IsNaN(levelled) ? shaped : Mathf.Min(levelled, Mathf.Min(hi, on));
     }
@@ -336,6 +350,7 @@ public sealed class StreetBeds
     public static void Lay(IslandShape shape, CityPlan plan)
     {
         shape.beds.Clear();
+        shape.beds.HoldSlip(plan.slip);
         foreach (var s in plan.streets) s.level = false;
         if (plan.theme.afloat) return;
         var bedded = plan.streets.FindAll(s => Beds(plan, s));
