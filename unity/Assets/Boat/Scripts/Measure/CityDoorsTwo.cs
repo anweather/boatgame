@@ -43,6 +43,19 @@ public class CityDoorsTwo : MonoBehaviour
         return chosen.ConvertAll(c => c.index);
     }
 
+    static string HomeDoorsNow(CityIndoorsShown doors)
+    {
+        int open = 0, shut = 0, locked = 0, stuck = 0;
+        foreach (var d in doors.Indoors.doorways)
+        {
+            if (d.door == null || d.door.keeping != DoorKeeping.Home) continue;
+            if (!doors.Opens(d.index)) { stuck++; continue; }
+            var now = doors.UnderNow(d.index);
+            if (doors.Indoors.Open(d.index, now)) open++; else if (now.Locked) locked++; else shut++;
+        }
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "the city's hour {0:0.00}, its home doors {1} open, {2} shut, {3} locked, {4} with no leaf that opens", CityFaces.Hour, open, shut, locked, stuck);
+    }
+
     IEnumerator Start()
     {
         float wait = GameClock.Time + ReadyWithin;
@@ -67,7 +80,7 @@ public class CityDoorsTwo : MonoBehaviour
             var free = Free(doors, city, pushed);
             if (free.Count < 2)
             {
-                Say("FAILED: no two shut and unlocked home doors left in round " + r);
+                Say("FAILED: no two shut and unlocked home doors left in round " + r + "; " + HomeDoorsNow(doors));
                 yield break;
             }
             int hosts = free[0], crews = free[1], mine = crew ? crews : hosts;

@@ -1483,6 +1483,10 @@ export function cityTwo(logs) {
   }
   out.push(`the pushes: ${same} of ${n} rounds chose the same two doors on both; the host's ${hostSeen} of ${n} seen open on both machines, the joiner's ${crewSeen} of ${n}; every door pushed so far the same on both after ${alike} of ${n} rounds${off.length ? ` (${off.join('; ')})` : ''}`);
   if (n === 0 || hostSeen < n || crewSeen < n || same < n) out.push('FAIL a push not seen open on both machines');
+  for (const [who, log] of [['the host', logs.host], ['the joiner', logs.client]]) {
+    const stopped = linesOf(log).map((l) => l.match(/CITY DOORS TWO FAILED: (.*)/)).find(Boolean);
+    if (stopped) out.push(`FAIL the rounds stopped on ${who} after ${n} of them: ${stopped[1]}`);
+  }
   return out;
 }
 
