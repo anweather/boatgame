@@ -717,7 +717,7 @@ and the sailing word follows once in brackets.
   with a storm overhead or a storm's signs showing, nor where the fronts'
   own wind is fresh (over wind level 2). Its signs, from 4 minutes before
   (`calmSignMinutes`): the wind easing step by step (three steps a minute
-  or so apart) and the clouds standing still; after it the wind comes back
+  or so apart); after it the wind comes back
   as a gust, half as strong again for a moment. Not the **home waters'**
   calm (no storms there), nor wind level 0. The starting wind still wins on
   the first trip. On the water (B65): the small waves and the foam die away,

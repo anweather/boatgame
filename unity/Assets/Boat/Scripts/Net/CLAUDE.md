@@ -288,6 +288,11 @@ stops only this clone's build, by its path, never another clone's.
   `NET FAR CPU` lines (every 5 s, each machine) give the frame time and the process's CPU, together and apart.
   The run fails if the storm is not there when it arrives (B503, `reports.farStorm`): the machine sent to it must have settled there,
   its sea at least 2.5 m and the storm over the raft at least 0.5, so a change of weather can't leave it testing calm.
+- `strain` (120, B493): the host lays the raft 400 m off the village's dock on a beam reach under her autopilot,
+  her sail set, the wind set by hand to level 4, 6 at 25 s and 8 at 50 s, no gusts (`Net/Runs/NetStrainTest`). Each
+  machine logs `NET STRAIN` twice a second: the mast's strain as its copy has it and its creak. The check
+  (`reports.strain`) fails unless the joiner's strain is within 0.05 of the host's at 90% of the moments both log and
+  the joiner hears the creak: before B493 a friend's copy never ran the strain and stayed at 0.
 - `aground` (260, B491, B228): the host on the village's dock; the raft, with the joiner aboard, laid 15 m short of
   land that breaks the surface on an island 3.5 to 7 km from home, then 20 m short of a floe of the drifting ice
   55 km north. Once the joiner's machine runs her and has the reef or the ice solid, it pushes her at 3.5 m/s; each
