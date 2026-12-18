@@ -33,4 +33,23 @@ public class FogPlansTogetherTests
             }
         Assert.That(compared, Is.GreaterThan(Places.Length * Times.Length * 8));
     }
+
+    [Test]
+    public void PlannedOffTheFrameBeforeALeapTheFogAskedAfterPlansNothingMore()
+    {
+        var pace = PaceSettings.Default;
+        var places = new[] { new Vector2(-152300f, 44120f), new Vector2(-151900f, 44480f), new Vector2(-139000f, 51000f) };
+        double world = 1612345.0, back = world - 520.0;
+        int planned = System.Threading.Tasks.Task.Run(() => Fog.PlanAll(Seed, places, new[] { pace.Weather(world), pace.Weather(back) }, pace, 0f)).Result;
+        Assert.That(planned, Is.GreaterThan(8), "the banks round three places never seen, planned on a worker thread");
+        int before = Fog.PlansFoundOnThisThread;
+        foreach (var place in places)
+        {
+            Fog.Eased(Seed, place, pace.Weather(world), pace);
+            Fog.At(Seed, place, pace.Weather(back), pace);
+        }
+        Assert.That(Fog.PlansFoundOnThisThread, Is.EqualTo(before), "asked after on this thread, now and as far back as the sea remembers, nothing more is planned");
+        foreach (var (i, j, g, plan) in Fog.PlansKnownAround(Seed, places[0], pace.Weather(world), pace))
+            Assert.That(plan.start, Is.EqualTo(Fog.PlanAlone(Seed, i, j, g, pace).start));
+    }
 }

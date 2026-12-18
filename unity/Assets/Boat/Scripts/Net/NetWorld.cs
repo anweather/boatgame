@@ -385,8 +385,66 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     public override void OnNetworkSpawn()
     {
-        if (!IsServer) GameClock.UseHost(() => following.At(hostClock.Value.now, hostClock.Value.server, hostClock.Value.times, hostHeard.Value, NetworkManager.ServerTime.Time));
+        if (!IsServer) StartCoroutine(JoiningPlanned());
         if (!IsServer) IceAskRpc();
+    }
+
+    public const float JoinersWaitedFor = 5f;
+
+    bool joinPlanned;
+    readonly System.Collections.Generic.HashSet<ulong> leapWaitsFor = new();
+
+    double HostClockNow() => following.At(hostClock.Value.now, hostClock.Value.server, hostClock.Value.times, hostHeard.Value, NetworkManager.ServerTime.Time);
+
+    System.Collections.IEnumerator JoiningPlanned()
+    {
+        double hostWorld = HostClockNow() + worldAhead.Value;
+        yield return LeapPlanned.Until(LeapPlanned.Plan(hostWorld, LeapPlanned.PlacesNow(), new[] { LeapPlanned.EyeNow() }), "joining the host");
+        GameClock.UseHost(HostClockNow);
+        joinPlanned = true;
+    }
+
+    public void LeapPlannedEverywhere(double world, Vector2[] landing, System.Action leap)
+    {
+        if (!IsServer) return;
+        StartCoroutine(PlannedEverywhere(world, landing, leap));
+    }
+
+    System.Collections.IEnumerator PlannedEverywhere(double world, Vector2[] landing, System.Action leap)
+    {
+        leapWaitsFor.Clear();
+        foreach (ulong id in NetworkManager.ConnectedClientsIds)
+            if (id != NetworkManager.ServerClientId) leapWaitsFor.Add(id);
+        LeapComingRpc(world, landing);
+        var places = LeapPlanned.PlacesNow();
+        places.AddRange(landing);
+        var mine = LeapPlanned.Plan(world, places, landing);
+        float began = GameClock.RealSeconds;
+        while (!mine.Ready || leapWaitsFor.Count > 0 && GameClock.RealSeconds - began < JoinersWaitedFor) yield return null;
+        mine.Say("by the host");
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "NET leap: {0} after {1:0.000} s", leapWaitsFor.Count == 0 ? "every joiner had planned it" : leapWaitsFor.Count + " joiner(s) had not answered, leapt without them", GameClock.RealSeconds - began));
+        leap();
+    }
+
+    [Rpc(SendTo.NotServer)]
+    void LeapComingRpc(double world, Vector2[] landing)
+    {
+        StartCoroutine(JoinerPlansTheLeap(world, landing));
+    }
+
+    System.Collections.IEnumerator JoinerPlansTheLeap(double world, Vector2[] landing)
+    {
+        var places = LeapPlanned.PlacesNow();
+        places.AddRange(landing);
+        var eyes = new System.Collections.Generic.List<Vector2>(landing) { LeapPlanned.EyeNow() };
+        yield return LeapPlanned.Until(LeapPlanned.Plan(world, places, eyes), "by the joiner, the host's leap coming");
+        LeapReadyRpc();
+    }
+
+    [Rpc(SendTo.Server)]
+    void LeapReadyRpc(RpcParams rpc = default)
+    {
+        leapWaitsFor.Remove(rpc.Receive.SenderClientId);
     }
 
     [Rpc(SendTo.Server)]
@@ -551,7 +609,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         if (Loom.Instance != null) Loom.Instance.Follow(loomSince.Value, loomWoven.Value);
         if (CanoeYard.Instance != null) CanoeYard.Instance.Follow(canoeHave.Value & 15, canoeHave.Value >> 4, canoeLogsAt.Value, canoeLumpsAt.Value);
         GameClock.AskSpeed(TheHost, GameClock.Rank.Network, 1f);
-        GameClock.AskAhead(TheHost, GameClock.Rank.Network, worldAhead.Value);
+        if (joinPlanned) GameClock.AskAhead(TheHost, GameClock.Rank.Network, worldAhead.Value);
         if (!Pace.Settings.Equals(pace.Value.Value)) Pace.Use(pace.Value.Value);
         if (!HostRules.HeardFromHost || HostRules.PlayersHurtPlayers != playersHurt.Value) HostRules.Heard(playersHurt.Value);
         if (GameClock.Multiplier != hostClock.Value.times) GameClock.SetMultiplier(hostClock.Value.times);
