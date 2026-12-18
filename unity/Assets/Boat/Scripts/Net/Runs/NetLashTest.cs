@@ -3,7 +3,7 @@ using System.Text;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of two boats lashed by a guest (B340; tools/make/net.mjs <folder> 120 local lash), on both copies (-net-test-lash; it adds itself). Both aboard the raft off the village. The host lays the first own raft alongside the raft, both stopped, and gives the raft its spare spar; the joiner takes the spar and lets it go looking at the own raft, so the host is asked to lash them. Every 10 s for a minute each copy logs whether they are lashed, the beams and how far the own raft lies from where it was lashed in the raft's frame; then the host saves, has the beams snap, loads, and each logs again. NET LASH lines say each.
+// A test of two boats lashed by a guest (B340; tools/make/net.mjs <folder> 180 local lash), on both copies (-net-test-lash; it adds itself). Both aboard the raft off the village. The host lays the first own raft alongside the raft, both stopped, and gives the raft its spare spar; the joiner takes the spar and lets it go looking at the own raft, so the host is asked to lash them. Every 10 s for a minute each copy logs whether they are lashed, the beams and how far the own raft lies from where it was lashed in the raft's frame; then the host saves, has the beams snap, loads, and each logs again. NET LASH lines say each.
 public class NetLashTest : MonoBehaviour
 {
     const double Begin = 24.0;

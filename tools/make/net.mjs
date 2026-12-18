@@ -24,6 +24,12 @@ if (!(run >= ShortestRun)) {
   console.log(`net.mjs: ${secondsArg} s is too short: each copy grows the home island as it starts (about 28 s) and first reports about 40 s in, so a run under ${ShortestRun} s gets no report from one or both; give 60 for the everyday check`);
   process.exit(1);
 }
+const ShortestFor = { lash: { seconds: 180, why: 'the test begins about 24 s into the game\'s clock, which starts about 35 s into the run, and the host loads 85 s after it begins and both look 15 s after that, about 160 s in' } };
+const shortest = ShortestFor[mode];
+if (shortest && run < shortest.seconds) {
+  console.log(`net.mjs: a ${mode} run needs at least ${shortest.seconds} s, not ${run}: ${shortest.why}; a shorter one ends before its last look and fails what it never saw`);
+  process.exit(1);
+}
 const how = howArg ?? 'local';
 
 function crewFolder(who, fresh) {

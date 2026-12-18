@@ -229,7 +229,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   lashed hull's mass times its span, never less than 1): two log rafts 3.4 m apart take about 8.9 times, so their
   beams hold in a gale (1,719 N m fresh, 3,347 in a gale, unbreakable beams measured), where at 800 they snapped 3 s
   after lashing in a fresh wind. `node tools/measure/boats/lash.mjs` (two rafts lashed in play, a minute fresh, a
-  minute in a gale); `make/net.mjs <folder> 120 local lash` (a guest lashes, saved and loaded).
+  minute in a gale); `make/net.mjs <folder> 180 local lash` (a guest lashes, saved and loaded).
 - **A lashed pair grounds by both hulls (B341):** a held body is kinematic, and a kinematic body meets no ground, so
   since B340 the lashed hull went through rock and sand while the main hull grounded the pair. Now `BoatLashing.Take` lays a
   copy of the lashed hull's collider under the root (`Lashed hull's keel`, `BoatLashing.KeelUnder`, scaled by `KeelInset`,
