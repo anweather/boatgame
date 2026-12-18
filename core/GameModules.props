@@ -18,6 +18,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector4.cs"            Module="world" />
     <GameModuleFile Include="$(Game)World/BoatPace.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/ChanceBag.cs"                                  Module="world" />
+    <GameModuleFile Include="$(Game)World/ChafeSaved.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/ChanceBook.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/ChanceMoment.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/ChancesInPlay.cs"                              Module="world" />
@@ -541,6 +542,7 @@
     <GameModuleFile Include="$(Game)Boats/BoatSane.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatStep.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/CarriedParts.cs"                               Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/ChafedLines.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/CrewStub.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/CrewSums.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/FireHarm.cs"                                   Module="boats" />

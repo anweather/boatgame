@@ -300,6 +300,15 @@ public sealed class BoatRig
 
     internal LineRenderer SheetOf(int mast) => mast >= 1 && mast - 1 < otherRigs.Count ? otherRigs[mast - 1].sheet : null;
 
+    public LineRenderer SheetDrawn(int mast) => mast == 0 ? sheetLine : SheetOf(mast);
+
+    public Vector3? SheetMadeFast(int mast)
+    {
+        if (mast == 0) return sheetHandle != null ? sheetHandle.transform.position : (Vector3?)null;
+        var other = SheetOf(mast);
+        return other != null ? other.transform.position : (Vector3?)null;
+    }
+
     internal const float SheetHeld = 0.3f;
 
     void ShapeSail(float dt) => ShapeSail(0, boat.Sail, sailMesh, trimMesh, sailPoints, boomVisual, yardVisual, ref sailFill, ref sailShiver, ref yardAhead, dt);

@@ -27,7 +27,7 @@ nothing in the world.
   | Chance moment | Its sign while undecided | The odds | What can happen |
   |---|---|---|---|
   | Lightning on the mast (in play since B511) | St Elmo's fire: a blue glow crawls up the mastheads and the rigging hums, in a storm cell with lightning | About 1 in 6 a minute of glow for the tallest mast; more the higher and the stormier | The mast splits and its sail comes down; burns; a crew member aloft is thrown down |
-  | A chafed line parts (built in the core, not yet in play: B512) | A line that rubs shows fraying strands, then a strand springs loose | Only while it's loaded hard: about 1 in 4 a minute once frayed | The sheet or halyard parts and the sail flogs, to be caught and knotted |
+  | A chafed line parts (in play since B512: the sheets) | A line that rubs shows fraying strands, then a strand springs loose | Only while it's loaded hard: about 1 in 4 a minute once frayed | The sheet or halyard parts and the sail flogs, to be caught and knotted |
   | A big sea from nowhere | A deep trough opens ahead, the horizon disappears behind a wall of water | One in a great storm, now and then | A sea far above the rest breaks over the boat (as a breaking crest does, `docs/design/studies/boat-in-water-and-weather.md` 1, at three times the reach) |
   | Something on the line | A trailed fishing line twitches and its float bobs | About 1 in 3 a twitch | A fish (food), or the bait taken |
 

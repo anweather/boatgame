@@ -52,7 +52,8 @@ GameObjects, one player hosting.
 - `NetWorld`: the host's clock, hurried time and hand-set wind, for everyone;
   also the starting wind, the gust's moment and place and the new mast
   (`../Land/CLAUDE.md`), loose things (`LooseShared`, the pulls list and their RPCs)
-  and the loom (`loomSince`, `loomWoven`, `FitRpc`; `../Land/CLAUDE.md`).
+  and the loom (`loomSince`, `loomWoven`, `FitRpc`; `../Land/CLAUDE.md`); the chafed sheets (B512: `LineChafedRpc`, the
+  keeper's record of a worn sheet to the others, `KnotLineRpc`, a crew member's knot to the keeper; `../Play/ChafedSheets.cs`).
 - **A wave master for each domain** (D19 as amended 2026-12-16, B228, B491; `Domains.cs`, plain,
   `core/Tests.Net/DomainsTests.cs`; `NetDomains.cs` on the host, every second): players within `ShareWithin` (2 km)
   of each other share a domain, and part only past `PartBeyond` (2.5 km), so two at the edge don't flicker; a domain's
