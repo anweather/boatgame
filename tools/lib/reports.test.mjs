@@ -654,3 +654,17 @@ test('a mode with no verdict of its own says so in plain words, and a judged one
   assert.match(reports.notJudged('land', true), /nothing/);
   for (const mode of [undefined, 'version', 'meteor', 'dock']) assert.equal(reports.notJudged(mode, false), null, mode);
 });
+
+test("the pennant check leaves out the joiner's rows from while it is out of the session (#1384: a joiner that left plays on alone)", () => {
+  const row = (who, clock, yaw) => `t=${clock + 30} ${who} listening=True clients=2 clock=${clock.toFixed(2)} world=${clock.toFixed(2)} hour=8.000 | Log raft at (0.00,0.20,0.00) water=0.10 pennant=${yaw.toFixed(1)}/0.2`;
+  const clocks = [10, 11, 12, 13, 14, 15];
+  const host = clocks.map((k) => row('host', k, 30)).join('\n');
+  const stayed = clocks.map((k) => row('client', k, 31)).join('\n');
+  const left = clocks.map((k) => row(k < 12 ? 'client' : 'alone', k, k < 12 ? 31 : 90)).join('\n');
+  const wrong = clocks.map((k) => row('client', k, k < 12 ? 31 : 90)).join('\n');
+  assert.equal(reports.pennant(host, stayed).ok, true);
+  const gone = reports.pennant(host, left);
+  assert.equal(gone.ok, true, gone.lines.join(' '));
+  assert.match(gone.lines[0], /out of the session left out/);
+  assert.equal(reports.pennant(host, wrong).ok, false);
+});
