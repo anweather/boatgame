@@ -18,7 +18,7 @@ GameObjects, one player hosting.
   Services (Core, Authentication, Multiplayer), Vivox, Collections and the Input System (push to talk): no other
   assembly lists Netcode but the runs.
 - **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Net.Tests`: `VoiceTests`; its core tests in
-  `core/Tests.Net/` (`NetVersionTests`, `HostClockFollowTests`, `NetWordsTests`: the Play together page's words, `NetWords`). **Scene parts:** `Editor/NetPart.cs` and `Editor/NetBoatsPart.cs`, the
+  `core/Tests.Net/` (`NetVersionTests`, `HostClockFollowTests`, `NetWordsTests`: the Play together page's words, `NetWords`; `JoinWaitTests`). **Scene parts:** `Editor/NetPart.cs` and `Editor/NetBoatsPart.cs`, the
   Editor's (they name Netcode, which `Boat.Parts` does not list).
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`, `node tools/make/build.mjs`,
   then two players (`make/net.mjs <folder> 60 local breeze`, `ashore`, `ship`) and the modes the change touches.
@@ -42,6 +42,9 @@ GameObjects, one player hosting.
   clear of R03).
 - `NetSession`: host or join, by address or by a Relay join code; the debug
   panel's buttons, and command-line flags for tests.
+- **A slow joiner is waited for** (B505, `JoinWait.cs`, plain, `core/Tests.Net/JoinWaitTests.cs`): `NetSession.Prepare`
+  sets the approval's wait (`ClientConnectionBufferTimeout`, 90 s; the scene's 10 s dropped a joiner growing the home
+  island near a great city for 27 s, "ClosedByRemote") and the transport's silence (`DisconnectTimeoutMS`, 60 s; 30 s left 3 to spare).
 - **A crew member's clock follows the host's** (`HostClockFollow`, plain, `core/Tests.Net/HostClockFollowTests.cs`; B386):
   from the host's last anchor (`hostClock`), run on by the network's time no more than `MostAhead` (0.2 s) past the last
   network moment the host was heard at (`hostHeard`, sent every tick), and never stepped back by a small amount. The
