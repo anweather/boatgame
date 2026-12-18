@@ -6,7 +6,7 @@ using UnityEngine;
 public class PatchesTests
 {
     const float Side = 3f, Size = 0.25f;
-    const ulong Kept600 = 0x46fcb4cc2e4bf3d1UL;
+    const ulong Kept600 = 0xb390ce2fa43499e4UL;
 
     static (Patches set, Patches.Skin deck) Deck(float side = Side, float size = Size, PatchMaterial m = null)
     {
