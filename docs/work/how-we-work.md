@@ -407,7 +407,9 @@ the slow ones caught nothing a batch needed to know before it merged. The layers
 **when** each runs.
 
 **1. Each task, while it is built:** its own "Done when", the tests of what it touches, lint. Nothing slow. The core's
-tests of what it touches are its picked set (`node tools/check/picked.mjs --run`, below under "Without Unity").
+tests of what it touches are its picked set (`node tools/check/picked.mjs --run`, below under "Without Unity"),
+and the long tests that name it (T180): `node tools/check/long.mjs --run` on the committed tip, then `long.mjs --check`
+before saying it passed; a plain run's count leaves the long ones out, and its last line names those it skipped.
 
 **2. The batch, before it merges: the regression test, about 15 minutes.** Stack the tasks, then once on the lot:
 

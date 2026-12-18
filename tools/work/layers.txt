@@ -86,6 +86,7 @@ Scripts/World/ChanceMoment.cs      shared
 Scripts/Sky/CloudFeature.cs      sky
 Scripts/Sky/CloudNoise.cs        sky
 Scripts/Air/FarHaze.cs           far
+Scripts/Ice/                     middle far
 Scripts/Far/FarShapes.cs         far
 Scripts/Far/FlatWorld.cs         far
 Scripts/Sky/Fog.cs               far

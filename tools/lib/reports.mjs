@@ -1,4 +1,6 @@
 // Reads what the built game writes in a two-player check (its report lines and log lines) and makes the lines tools/make/net.mjs prints.
+import { exceptions } from '../check/guards/errors.mjs';
+
 export const failing = (line) => /\bFAIL\b/.test(line);
 
 export const linesOf = (text) => (text ?? '').split(/\r?\n/).filter((l, i, a) => l.length > 0 || i < a.length - 1);
@@ -606,7 +608,11 @@ export function glass(logs, texts, after = 8) {
 
 export function events(logs, folder, sep = '/') {
   const lines = [];
-  for (const name of Object.keys(logs).sort()) if (/exception/i.test(logs[name])) lines.push(`an exception in ${folder}${sep}${name}.log`);
+  for (const name of Object.keys(logs).sort()) {
+    const ours = exceptions(logs[name] ?? '');
+    if (ours.length) lines.push(`FAIL: ${ours.length} exception(s) of ours in ${folder}${sep}${name}.log, the first: ${ours[0]}`);
+    else if (/exception/i.test(logs[name])) lines.push(`an exception, not of ours, in ${folder}${sep}${name}.log`);
+  }
   const counts = new Map();
   for (const name of Object.keys(logs)) for (const l of linesOf(logs[name])) if (/NET VOICE|NET STATUS [Cc]ould|NET STATUS No game|NET PULL|NET WARP|NET FASTER|NET STORM/.test(l)) counts.set(l, (counts.get(l) ?? 0) + 1);
   for (const l of [...counts.keys()].sort((a, b) => a.localeCompare(b, 'en'))) lines.push(`${String(counts.get(l)).padStart(7)} ${l}`.slice(0, 200));
@@ -1246,9 +1252,37 @@ export function shipWheel(logs) {
   ];
 }
 
-export function version(logs) {
+export function version(logs, texts) {
   const said = (text) => linesOf(text).map((l) => /NET STATUS (.*)$/.exec(l)?.[1]).filter(Boolean);
-  return [`version: the host said: ${said(logs.host).join('; ') || 'nothing: FAIL'}`, `version: the joiner said: ${said(logs.client).join('; ') || 'nothing: FAIL'}`];
+  const host = said(logs.host), joiner = said(logs.client);
+  const refusal = host.map((l) => /^A friend on Boat (.+?) could not join: you have (.+?)\. /.exec(l)).find(Boolean);
+  const told = refusal && joiner.some((l) => l.includes(`Boat ${refusal[2]};`) && l.includes(`you have ${refusal[1]}.`));
+  const together = Object.values(texts ?? {}).some((t) => raftRows(t).some((r) => r.players >= 2));
+  const verdict = refusal && told && !together
+    ? `version: the host refused the friend on ${refusal[1]} (it has ${refusal[2]}), the joiner was told both versions, and the two never played together`
+    : `version: FAIL (${[refusal ? '' : 'the host never said it refused the older friend', refusal && !told ? 'the joiner was never told both versions' : '', together ? 'the two PLAYED TOGETHER on different versions' : ''].filter(Boolean).join('; ')})`;
+  return [`version: the host said: ${host.join('; ') || 'nothing'}`, `version: the joiner said: ${joiner.join('; ') || 'nothing'}`, verdict];
+}
+
+const unjudged = {
+  knock: 'a friend knocked down and helped up',
+  pull: 'a friend pulled out of the water',
+  city: 'the city both copies raise',
+  citysail: 'the sail in to the city',
+  land: 'the things left on land kept across a save',
+  spar: 'the spar a guest fits',
+  lash: 'the two boats lashed',
+  standins: "the ship's stand-ins",
+  rest: 'the resting poses',
+  breeze: "the breeze each copy feels",
+  tie: 'the tie to a post',
+  games: 'the games played',
+};
+
+export function notJudged(mode, apart) {
+  const what = unjudged[mode];
+  if (!what) return null;
+  return `${mode}: not judged: ${what} is printed above for reading, never checked; exit 0 here says only ${apart ? 'that nothing printed above failed' : 'that the two copies agree on the raft and the players'}`;
 }
 
 export function boats(logs) {
