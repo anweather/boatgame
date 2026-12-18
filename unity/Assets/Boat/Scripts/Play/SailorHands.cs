@@ -409,7 +409,7 @@ public partial class Sailor
         var eye = view.transform;
         foreach (var b in boat.Root.Craft)
         {
-            if (!b.Rig.MastBroken) continue;
+            if (!b.Rig.NeedsAMast) continue;
             var foot = b.Rig.MastFoot;
             var to = foot - eye.position;
             if (to.magnitude < reach + 1.5f && Vector3.Angle(eye.forward, to) < 25f)

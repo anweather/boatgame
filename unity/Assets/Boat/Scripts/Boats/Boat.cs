@@ -323,7 +323,7 @@ public class Boat : MonoBehaviour, ILandBoat
     List<Loose> ILandBoat.Cargo => Cargo;
     ISharedBoat ILandBoat.Shared => Sharing.Shared;
     Vector3 ILandBoat.MastFoot => Rig.MastFoot;
-    bool ILandBoat.MastBroken => Rig.MastBroken;
+    bool ILandBoat.MastBroken => Rig.NeedsAMast;
     SailCloth ILandBoat.Cloth => Rig.Cloth;
     Bollard ILandBoat.TiedTo => Afloat.TiedTo;
     void ILandBoat.Spare(bool aboard) => Gear.Spare(aboard);

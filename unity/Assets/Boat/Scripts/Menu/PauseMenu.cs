@@ -673,7 +673,7 @@ public class PauseMenu : MonoBehaviour
                 save.raftTurn = raft.transform.rotation;
                 if (raft.Sail != null) { save.sailSet = raft.Sail.set; save.sheet = raft.Sail.sheet; }
                 if (raft.Rudder != null) save.rudder = raft.Rudder.set;
-                save.mastBroken = raft.Rig.MastBroken;
+                save.mastBroken = raft.Rig.NeedsAMast;
                 save.raftCloth = (int)raft.Rig.Cloth;
                 save.spareGone = !raft.Gear.HasSpare;
             }

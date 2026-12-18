@@ -120,7 +120,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
             }
             var h = new Vector4(b.Oars.port, b.Oars.starboard, b.Bilge.Water, b.Motor.throttle);
             if ((h - hull.Value).sqrMagnitude > 1e-5f) hull.Value = h;
-            if (mastBroken.Value != b.Rig.MastBroken) mastBroken.Value = b.Rig.MastBroken;
+            if (mastBroken.Value != b.Rig.NeedsAMast) mastBroken.Value = b.Rig.NeedsAMast;
             byte strained = StrainSign.Sent(b.Rig.MastStrain);
             if (mastStrain.Value != strained) mastStrain.Value = strained;
             if (cloth.Value != (int)b.Rig.Cloth) cloth.Value = (int)b.Rig.Cloth;
@@ -192,7 +192,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
 
         b.Anchor.Show(anchor.Value, Mathf.Abs(anchor.Value.w), anchor.Value.w > 0f);
         b.Sharing.ShowCone(cone.Value, Mathf.Abs(cone.Value.w), cone.Value.w > 0f);
-        if (mastBroken.Value != b.Rig.MastBroken) b.Sharing.ShowMast(mastBroken.Value);
+        if (mastBroken.Value != b.Rig.NeedsAMast) b.Sharing.ShowMast(mastBroken.Value);
         b.Rig.ShowStrain(StrainSign.Heard(mastStrain.Value));
         if (cloth.Value != (int)b.Rig.Cloth) b.Rig.Fit((SailCloth)cloth.Value);
         b.Afloat.ShowTie(OwnRafts.PostNumbered(Mathf.RoundToInt(moor.Value.x), moorAt.Value), moor.Value.y);
@@ -273,9 +273,9 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     void StepRpc(ulong spareOn, RpcParams from = default)
     {
         var spare = NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(spareOn, out var o) && o.TryGetComponent(out Boat b) ? b : null;
-        if (!Boat.Rig.MastBroken || spare == null || !spare.Gear.HasSpare)
+        if (!Boat.Rig.NeedsAMast || spare == null || !spare.Gear.HasSpare)
         {
-            Debug.Log($"NET STEP refused: player {from.Receive.SenderClientId} asked to step a spar on the {Boat.design.name} (mast broken {Boat.Rig.MastBroken}, a spare {(spare != null && spare.Gear.HasSpare)})");
+            Debug.Log($"NET STEP refused: player {from.Receive.SenderClientId} asked to step a spar on the {Boat.design.name} (mast broken {Boat.Rig.NeedsAMast}, a spare {(spare != null && spare.Gear.HasSpare)})");
             return;
         }
         Boat.Rig.StepMast();

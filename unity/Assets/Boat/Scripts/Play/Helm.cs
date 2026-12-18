@@ -167,6 +167,6 @@ public class Helm : MonoBehaviour
         b.Body.rotation = startTurn[i];
         b.transform.SetPositionAndRotation(startAt[i], startTurn[i]);
         b.Bilge.Empty();
-        if (b.Rig.MastBroken) b.Rig.StepMast();
+        if (b.Rig.NeedsAMast) b.Rig.StepMast();
     }
 }
