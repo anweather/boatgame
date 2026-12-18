@@ -29,7 +29,8 @@ GameObjects, one player hosting.
 
 - **The network's port** (B171, `../World/Shared.cs`, the world's module): `Shared.Keeper` (alone, or the host: the
   one who decides), `Shared.Me` (this player's number, 0 alone), `Shared.Joined`, `Shared.Together`, `Shared.Crew`
-  (in a session and not the host), and `Shared.Send`, the sends the land makes (take, drop, lay, hang, stand, fit,
+  (in a session and not the host; together and crew only once joined, `SharedRoles`, #1385: a machine still "Joining...",
+  its client listening for up to a minute before the shared world is spawned here, plays as alone and sends nothing), and `Shared.Send`, the sends the land makes (take, drop, lay, hang, stand, fit,
   pull, gather, haul, tow, scoop, shelve, stamp, washed up, the mast's take, drop and step, the bell, the switches,
   the deeds, a charm's cast (`Charm(kind, ...)`: a meteor and where it landed, a rogue wave): `../Meteor/CLAUDE.md`). Two adapters of `ISharedWorld`: `Alone` (the keeper, sends nothing) and `NetWorld`, which sets itself
   as the port in `Awake`. A boat's own port is `ISharedBoat` (`BoatSharing.Shared`: spawned, its id, asking a mooring and
@@ -346,6 +347,12 @@ stops only this clone's build, by its path, never another clone's.
   failed with the first fall up only by coming to after 30 s.
 - `hatchlate` (90, B417): the host battens the ship's hatch alone; the joiner joins 40 s later and says whether her
   hatch is battened on its copy and where its cover lies (`Net/Runs/NetHatchTest`).
+- `joining` (90, #1385): `net.mjs` starts the joiner first and the host 45 s later (`hostAfter`); while still joining the
+  joiner strikes its gong every 2 s, at most five times (`Net/Runs/NetJoiningTest`, `-net-test-joining`), and says who it
+  plays as and whether the strike worked or threw. `reports.joining` fails unless every strike worked on its own machine
+  as alone (not together, not crew, the keeper) and it then joined as crew. Before #1385 `Shared.Crew` read true from
+  the client's start (`NetWorld.Together` is `IsListening`), so the strike went to an RPC of a shared world not yet
+  spawned and threw Netcode's `RpcException`. The agreement is not judged (the joiner's first 45 s are its own world).
 - Other modes: `pull`, `edge`, `tie`; `knock`, `hands`, `fly` (`../Play/CLAUDE.md`); `ashore`, `sandhands`, `haul`,
   `canoe`, `washupfar` (`../Land/CLAUDE.md`); `meteor`, `rogue`, `lightning`, `iceberg` (`../Meteor/CLAUDE.md`);
   `icelate` (W27); `standins` (`../Boats/CLAUDE.md`); `valley` (`../ValleyChem/CLAUDE.md`); `citysail`

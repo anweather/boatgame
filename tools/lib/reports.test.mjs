@@ -710,3 +710,17 @@ test("the pennant check leaves out the joiner's rows from while it is out of the
   assert.match(gone.lines[0], /out of the session left out/);
   assert.equal(reports.pennant(host, wrong).ok, false);
 });
+
+test('joining: a joiner still joining strikes the gong as alone, sends nothing, then joins as crew (#1385)', () => {
+  const alone = 'listening=True joined=False together=False crew=False keeper=True';
+  const joined = 'NET JOINING joined: listening=True joined=True together=True crew=True keeper=False; while joining the gong worked here 2 times and threw 0';
+  const good = reports.joining({ host: '', client: [`NET JOINING the joiner strikes the gong while joining: worked here (${alone}), heard 0 before and 1 after`, `NET JOINING the joiner strikes the gong while joining: worked here (${alone}), heard 1 before and 2 after`, joined].join('\n') });
+  assert.equal(good.some(reports.failing), false, good.join('\n'));
+  assert.match(good[0], /2 times: 2 worked on its own machine as alone, 0 threw/);
+  const before = 'listening=True joined=False together=True crew=True keeper=True';
+  const broken = reports.joining({ host: '', client: [`NET JOINING the joiner strikes the gong while joining: threw RpcException (${before}): The NetworkBehaviour must be spawned before calling this method.`, joined.replace('2 times and threw 0', '0 times and threw 1')].join('\n') });
+  assert.match(broken.at(-1), /FAIL .*1 strikes not worked as alone/, 'develop: counted as crew while joining, the send threw');
+  assert.match(broken[0], /1 threw \(the first: threw RpcException/);
+  assert.match(reports.joining({ host: '', client: joined }).at(-1), /FAIL .*no strike while joining/);
+  assert.match(reports.joining({ host: '', client: `NET JOINING the joiner strikes the gong while joining: worked here (${alone}), heard 0 before and 1 after` }).at(-1), /FAIL .*not joined as crew/);
+});
