@@ -610,6 +610,9 @@
     <GameModuleFile Include="$(Game)Sound/LoopPitch.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Maker.cs"                                      Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Muffle.cs"                                     Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/PartsMixer.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/RecordedParts.cs"                              Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/RecordedPieces.cs"                             Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SeaRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SurfHeard.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WorldRecipes.cs"                               Module="sound" />

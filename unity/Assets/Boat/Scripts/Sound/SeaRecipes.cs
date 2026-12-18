@@ -207,7 +207,9 @@ public static class SeaRecipes
 
     public static SoundRecipe RainPlayed => NewSounds.On ? RainLight2 : Rain;
 
-    public static float HeavyShare(float falling) => NewSounds.On ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(HeavyFrom, HeavyBy, falling)) : 0f;
+    public static bool TwoRains => NewSounds.On || NewSounds.Recorded;
+
+    public static float HeavyShare(float falling) => TwoRains ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(HeavyFrom, HeavyBy, falling)) : 0f;
 
     public const float GustLead = 1.5f;
 
@@ -233,9 +235,9 @@ public static class SeaRecipes
 
     public static float RainLoud(float falling) => falling * 0.65f;
 
-    public static float RainLightLoud(float falling) => NewSounds.On ? Mathf.Clamp01(falling * 0.65f * OldRainRms / LightRms * Mathf.Sqrt(1f - HeavyShare(falling))) : RainLoud(falling);
+    public static float RainLightLoud(float falling) => TwoRains ? Mathf.Clamp01(falling * 0.65f * OldRainRms / LightRms * Mathf.Sqrt(1f - HeavyShare(falling))) : RainLoud(falling);
 
-    public static float RainHeavyLoud(float falling) => NewSounds.On ? Mathf.Clamp01(falling * 0.65f * OldRainRms / HeavyRms * Mathf.Sqrt(HeavyShare(falling))) : 0f;
+    public static float RainHeavyLoud(float falling) => TwoRains ? Mathf.Clamp01(falling * 0.65f * OldRainRms / HeavyRms * Mathf.Sqrt(HeavyShare(falling))) : 0f;
 
     public static float HullLoud(float through) => Mathf.Clamp01(through / 9f) * 0.6f;
 

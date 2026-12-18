@@ -30,12 +30,12 @@ public class WorldSound : MonoBehaviour
 
     void OnEnable()
     {
-        surf = Voices.Loop("Surf", Noise.Loop(WorldRecipes.SurfPlayed), transform, true, 10f, 450f);
-        surfRun = NewSounds.On ? Voices.Loop("Surf", Noise.Loop(WorldRecipes.SurfRun), transform, true, 10f, 450f) : null;
-        falls = Voices.Loop("Falls", Noise.Loop(WorldRecipes.FallsPlayed), transform, true, FallsNear, FallsFar);
+        surf = Voices.Loop("Surf", RecordedSounds.Loop(RecordedParts.Surf, WorldRecipes.SurfPlayed), transform, true, 10f, 450f);
+        surfRun = NewSounds.On && !NewSounds.Recorded ? Voices.Loop("Surf", Noise.Loop(WorldRecipes.SurfRun), transform, true, 10f, 450f) : null;
+        falls = Voices.Loop("Falls", RecordedSounds.Loop(RecordedParts.Falls, WorldRecipes.FallsPlayed), transform, true, FallsNear, FallsFar);
         falls.fall = d => Voices.Fall(FallsNear, FallsFar, d, FallsSteep);
         falls.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Voices.Curve(FallsNear, FallsFar, FallsSteep));
-        stream = Voices.Loop("Stream", Noise.Loop(WorldRecipes.StreamPlayed), transform, true, StreamNear, StreamFar);
+        stream = Voices.Loop("Stream", RecordedSounds.Loop(RecordedParts.Stream, WorldRecipes.StreamPlayed), transform, true, StreamNear, StreamFar);
         cries = System.Array.ConvertAll(WorldRecipes.CriesPlayed, r => Noise.Once(r));
     }
 
@@ -79,10 +79,11 @@ public class WorldSound : MonoBehaviour
         {
             int i = fires.Count;
             var (at, size) = village.FireAt(i);
-            if (NewSounds.On && fireShared == null) fireShared = Noise.Loop(WorldRecipes.Fire2);
-            var clip = NewSounds.On ? fireShared : Noise.Loop(WorldRecipes.Fire(i));
+            bool shared = NewSounds.On || NewSounds.Recorded;
+            if (shared && fireShared == null) fireShared = RecordedSounds.Loop(RecordedParts.Fire, WorldRecipes.Fire2);
+            var clip = shared ? fireShared : Noise.Loop(WorldRecipes.Fire(i));
             var v = Voices.Loop("Fire", clip, transform, false, 1.5f * Mathf.Max(size, 0.4f), 70f * Mathf.Max(size, 0.4f));
-            if (NewSounds.On) v.source.timeSamples = (int)(clip.samples * WorldRecipes.FireStart(i));
+            if (shared) v.source.timeSamples = (int)(clip.samples * WorldRecipes.FireStart(i));
             v.source.transform.position = at;
             fires.Add(v);
         }
@@ -146,9 +147,9 @@ public class WorldSound : MonoBehaviour
         float behindA = Surf.Behind(cell.y, s.periodA, s.phaseA, wobble), behindB = Surf.Behind(cell.y, s.periodB, s.phaseB, wobble);
         float crash = Mathf.Lerp(SurfHeard.Crash(behindA), SurfHeard.Crash(behindB), s.blend);
         surf.source.transform.position = new Vector3(breakAt.x, sea.level + 0.5f, breakAt.y);
-        float want = SurfLevel * SurfHeard.Loud(crash) * sheltered;
+        float want = SurfLevel * SurfHeard.Heard(crash) * sheltered;
         surf.source.volume = Mathf.Lerp(surf.source.volume, want, k);
-        surf.source.pitch = SurfHeard.Pitch(h0);
+        surf.source.pitch = RecordedParts.Pitch(SurfHeard.Pitch(h0));
         if (surfRun == null) return;
         surfRun.source.transform.position = surf.source.transform.position;
         surfRun.source.volume = Mathf.Lerp(surfRun.source.volume, SurfLevel * Mathf.Lerp(SurfHeard.RunLoud(behindA), SurfHeard.RunLoud(behindB), s.blend) * sheltered, k);

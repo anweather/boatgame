@@ -58,6 +58,21 @@ wind a low band under 100 Hz. `WorldRecipes.StreamPlain`, a stream of plain flut
 babble for the ear to pick and not played. The measure of what the ear picks out of water (`events_per_s`,
 `tools/sound/picture.py`) and the rounds: `../../../../../docs/research/sound/E1348.md`; `core/Tests.Sound/VariedSoundsTests`.
 
+**Sounds from recordings, `-sound-3` (T181, D58; off by default, the user's ear decides):** the sea, the wind, both
+rains (`SeaSound`), the surf, the waterfall, its stream and the fires (`WorldSound`) play loops mixed from pieces of
+free recordings (CC0) instead of the recipes. Each sound's **bank** (one Ogg Vorbis, `Assets/Resources/SoundParts/`,
+credits in `CREDITS.md` there) is cut by `node tools/sound/sound.mjs parts` from `docs/research/sound/T181.json`,
+which also writes each piece's length (`RecordedPieces.cs`, not by hand); its plan is in `RecordedParts` (loop length,
+layers, spans, fades, seed, loudness); the plain mixer `PartsMixer` (core and Unity) lays seeded spans of the pieces
+into a loop whose end runs into its start, each layer its own pieces, no piece again until three others have played;
+`RecordedSounds` (Unity only) loads the bank, mixes once and lets the bank go, and with no bank plays the recipe. Under
+the switch the loops' pitches bend a quarter as far (`RecordedParts.Pitch`), the surf plays at its mean loudness
+(`SurfHeard.Heard`: the recording has its own waves) with no run up the sand, and both rains crossfade
+(`SeaRecipes.TwoRains`). Every mix is held to its **real set** by a proved **fingerprint**
+(`tools/sound/fingerprint.py`; `node tools/sound/sound.mjs ground`, `scoreall <folder>`, `blind`); the proof, the scores
+and what only the ear can settle: `../../../../../docs/research/sound/T181.md`. Cost: the banks 4.8 MB in the build;
+362 s of loops as floats (32 MB) once made. `core/Tests.Sound/PartsMixerTests`.
+
 ## As a module (R25)
 
 - **Is:** `Boat.Sound` (R22): every sound, the voices, the sea's, the deeds', the world's, under water. Not the ears'

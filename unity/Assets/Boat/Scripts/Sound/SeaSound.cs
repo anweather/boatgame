@@ -28,11 +28,11 @@ public class SeaSound : MonoBehaviour
 
     void OnEnable()
     {
-        wind = Voices.Loop("Wind", Noise.Loop(SeaRecipes.WindPlayed), transform, true);
-        wash = Voices.Loop("Sea", Noise.Loop(SeaRecipes.SeaPlayed), transform, true);
+        wind = Voices.Loop("Wind", RecordedSounds.Loop(RecordedParts.Wind, SeaRecipes.WindPlayed), transform, true);
+        wash = Voices.Loop("Sea", RecordedSounds.Loop(RecordedParts.Sea, SeaRecipes.SeaPlayed), transform, true);
         hull = Voices.Loop("Hull", Noise.Loop(SeaRecipes.HullPlayed), transform, true);
-        rain = Voices.Loop("Rain", Noise.Loop(SeaRecipes.RainPlayed), transform, true);
-        rainHeavy = NewSounds.On ? Voices.Loop("Rain", Noise.Loop(SeaRecipes.Rain2), transform, true) : null;
+        rain = Voices.Loop("Rain", RecordedSounds.Loop(RecordedParts.RainLight, SeaRecipes.RainPlayed), transform, true);
+        rainHeavy = SeaRecipes.TwoRains ? Voices.Loop("Rain", RecordedSounds.Loop(RecordedParts.RainHeavy, SeaRecipes.Rain2), transform, true) : null;
         motor = Voices.Loop("Motor", Noise.Loop(SeaRecipes.Motor), transform, false);
         creak = Voices.Loop("Creak", Noise.Loop(SeaRecipes.CreakPlayed), transform, false);
         roar = Voices.Loop("Whirlpool", Noise.Loop(SeaRecipes.Whirlpool), transform, true);
@@ -98,12 +98,12 @@ public class SeaSound : MonoBehaviour
             float rush = Flight.Wind(me.FlightSpeed);
             Set(wind, (FlyingFloor + rush * FlyingTop) * shelter, 0.55f + 0.5f * rush, dt);
         }
-        else Set(wind, SeaRecipes.WindLoud(air) * shelter, SeaRecipes.WindPitch(air), dt);
+        else Set(wind, SeaRecipes.WindLoud(air) * shelter, RecordedParts.Pitch(SeaRecipes.WindPitch(air)), dt);
         float hs = sea.Waves.SignificantHeight, breaking = SeaRecipes.Breaking(sea.weather.windStrength);
         var isles = Islands.Instance;
         float deep = isles != null ? sea.level - isles.HeightAt(new Vector2(eye.x, eye.z)) : 100f;
         float ashore = SeaRecipes.Ashore(deep);
-        Set(wash, SeaRecipes.WashLoud(hs, breaking, ashore) * SeaRecipes.GustShare(gust), SeaRecipes.WashPitch(breaking), dt);
+        Set(wash, SeaRecipes.WashLoud(hs, breaking, ashore) * SeaRecipes.GustShare(gust), RecordedParts.Pitch(SeaRecipes.WashPitch(breaking)), dt);
         float heard = sea.whirlpools.Heard(new Vector2(eye.x, eye.z), GameClock.World);
         Set(roar, heard * RoarTop, 0.75f + 0.3f * heard, dt);
         float falling = sky != null ? Mathf.Max(sky.Here.Rain, sky.Here.rainSheet) : 0f;

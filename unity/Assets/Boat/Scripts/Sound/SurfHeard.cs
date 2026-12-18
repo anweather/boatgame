@@ -18,6 +18,10 @@ public static class SurfHeard
 
     public static float Loud(float crash) => 0.3f + 0.7f * crash;
 
+    public const float Steady = 0.47f;
+
+    public static float Heard(float crash) => NewSounds.Recorded ? Steady : Loud(crash);
+
     public const float RunRise = 0.06f, RunFade = 0.25f, RunGone = 0.62f, DrawAt = 0.74f, DrawWide = 0.08f, DrawShare = 0.6f, DrawPitch = 0.7f, RunLevel = 0.45f;
 
     public static float Along(float behind) => behind < -0.05f ? behind + 1f : behind;

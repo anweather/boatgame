@@ -1,10 +1,10 @@
-// The sound tool's numbers on made sounds (T179): a steady 1 kHz tone is bright at 1 kHz, its energy in the 1k-3k band (a pure tone sits on the edge), not noisy, steady and alike in its halves; a made white noise is bright near the middle of the band, spread over the high bands and noisy; a click that fades is quick to start and fades; a tone pulsing twice a second has a rhythm of half a second; quiet ringing blips over the noise are counted as events, the noise alone hardly at all. Skipped where the sound tool's Python is absent.
+// The sound tool's numbers on made sounds (T179): a steady 1 kHz tone is bright at 1 kHz, its energy in the 1k-3k band (a pure tone sits on the edge), not noisy, steady and alike in its halves; a made white noise is bright near the middle of the band, spread over the high bands and noisy; a click that fades is quick to start and fades; a tone pulsing twice a second has a rhythm of half a second; quiet ringing blips over the noise are counted as events, the noise alone hardly at all. The fingerprint (T181): noise swelling slowly swings and has no tones, the same with bubbles on it has tones and events, a short piece of it looped repeats; the blind page's order is fixed by its seed and its files say nothing of which is real. Skipped where the sound tool's Python is absent.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { python, numbers } from './sound.mjs';
+import { python, numbers, runTool, pairsInOrder, blindPage, seeded } from './sound.mjs';
 
 const rate = 22050;
 const none = !python();
@@ -77,4 +77,41 @@ test('the sound tool measures made sounds', { skip: none && 'no Python for the s
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('the fingerprint tells swelling noise from the same with bubbles and from a short loop', { skip: none && 'no Python for the sound tool here' }, () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'sound-'));
+  try {
+    const unit = seeded(5);
+    const swell = made(20, (t) => 0.1 * (2 * unit() - 1) * (0.6 + 0.4 * Math.sin(2 * Math.PI * t / 7)));
+    const piece = swell.slice(0, 3 * rate);
+    const fp = (name, x) => JSON.parse(runTool('fingerprint.py', ['one', wav(path.join(dir, name), x)]));
+    const plain = fp('swell.wav', swell);
+    const bubbles = fp('bubbles.wav', swell.map((v, i) => {
+      const t = i / rate, k = Math.floor(t * 25), at = k / 25, hz = 500 + ((k * 389) % 2000);
+      return v + 0.05 * Math.sin(2 * Math.PI * hz * (t - at)) * Math.exp(-(t - at) / 0.008);
+    }));
+    const looped = fp('looped.wav', swell.map((_, i) => piece[i % piece.length]));
+    assert.ok(plain.swing > 1, `swing ${plain.swing}`);
+    assert.ok(plain.tonal < Math.log10(4), `tonal ${plain.tonal}`);
+    assert.ok(bubbles.tonal > plain.tonal + 0.3, `bubbles' tonal ${bubbles.tonal} over ${plain.tonal}`);
+    assert.ok(bubbles.events > plain.events, `bubbles' events ${bubbles.events} over ${plain.events}`);
+    assert.ok(looped.repeats > 0.9 && plain.repeats < 0.5, `repeats ${looped.repeats} and ${plain.repeats}`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the blind page keeps its order by its seed and its files name nothing', () => {
+  const pairs = Array.from({ length: 12 }, (_, i) => ({ title: `s${i}`, real: `/r/real-${i}.wav`, ours: `/o/ours-${i}.wav` }));
+  const a = pairsInOrder(pairs, 181).map((p) => p.realFirst);
+  assert.deepEqual(a, pairsInOrder(pairs, 181).map((p) => p.realFirst));
+  assert.notDeepEqual(a, pairsInOrder(pairs, 7).map((p) => p.realFirst));
+  assert.ok(a.some((x) => x) && a.some((x) => !x));
+  const copied = [];
+  const page = blindPage(pairs, 181, '/out', (from, to) => copied.push([from, to]));
+  assert.equal(copied.length, 24);
+  assert.ok(!/real-|ours-/.test(page));
+  assert.match(page, /blind\/1-a\.wav/);
+  assert.equal((page.match(/is the real recording/g) || []).length, 12);
 });

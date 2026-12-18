@@ -67,6 +67,27 @@ public sealed class Track
         return clip[i] + (clip[j] - clip[i]) * f;
     }
 
+    public static float[] ReadWav(string path)
+    {
+        var bytes = File.ReadAllBytes(path);
+        int at = 12;
+        while (at + 8 <= bytes.Length)
+        {
+            string id = Encoding.ASCII.GetString(bytes, at, 4);
+            int size = BitConverter.ToInt32(bytes, at + 4);
+            if (id == "fmt " && (BitConverter.ToInt16(bytes, at + 8) != 1 || BitConverter.ToInt16(bytes, at + 10) != 1 || BitConverter.ToInt32(bytes, at + 12) != Noise.Rate || BitConverter.ToInt16(bytes, at + 22) != 16))
+                throw new InvalidDataException($"{path}: not a mono 16-bit WAV at {Noise.Rate} Hz");
+            if (id == "data")
+            {
+                var data = new float[Math.Min(size, bytes.Length - at - 8) / 2];
+                for (int i = 0; i < data.Length; i++) data[i] = BitConverter.ToInt16(bytes, at + 8 + 2 * i) / 32768f;
+                return data;
+            }
+            at += 8 + size + (size & 1);
+        }
+        throw new InvalidDataException($"{path}: no samples");
+    }
+
     public void Write(string path)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path));

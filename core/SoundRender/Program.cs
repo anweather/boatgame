@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// Renders the game's own sounds to WAV files with no Unity (T179): each recipe the sea, the world, the deeds and the names ask for (SeaRecipes, WorldRecipes, DeedRecipes, AskedRecipes, ThunderSound), played at named settings with the game's own levels and pitches, the wind turned by the game's own gusts (WindGusts) at a still ear, and a list of what each file is (ours.tsv). Usage: soundrender [folder] [-sound-2], the second for the new recipes behind that switch (E1335).
+// Renders the game's own sounds to WAV files with no Unity (T179): each recipe the sea, the world, the deeds and the names ask for (SeaRecipes, WorldRecipes, DeedRecipes, AskedRecipes, ThunderSound), played at named settings with the game's own levels and pitches, the wind turned by the game's own gusts (WindGusts) at a still ear, and a list of what each file is (ours.tsv). Usage: soundrender [folder] [-sound-2] [-sound-3 banks], the second for the new recipes behind that switch (E1335), the third for the sounds made from real recordings (T181), their banks as WAVs in the folder named.
 public static class Program
 {
     const float SeaVolume = 0.7f, Long = 64f, FairGusts = 0.15f, StormGusts = 0.95f;
@@ -11,13 +11,16 @@ public static class Program
     const double From = 1000.0;
     const float Knocked = 0.7f, ThunderLevel = 0.5f, ThunderApart = 20f, WalkSpeed = 1.5f, SwimSpeed = 1f, StrokePeriod = 1.6f, SurfPeriod = 9f;
 
-    static string folder;
+    static string folder, banks;
     static readonly List<string> list = new();
 
     public static int Main(string[] args)
     {
         folder = args.Length > 0 && !args[0].StartsWith("-") ? args[0] : "unity/Builds/sound/T179/ours";
         NewSounds.On = Array.IndexOf(args, NewSounds.Flag) >= 0;
+        int recorded = Array.IndexOf(args, NewSounds.RecordedFlag);
+        NewSounds.Recorded = recorded >= 0 && recorded + 1 < args.Length;
+        banks = NewSounds.Recorded ? args[recorded + 1] : null;
         Directory.CreateDirectory(folder);
         Sea();
         World();
@@ -36,19 +39,19 @@ public static class Program
 
     static void Sea()
     {
-        var wind = SeaRecipes.WindPlayed.Looped();
+        var wind = Played(RecordedParts.Wind, SeaRecipes.WindPlayed);
         foreach (var (name, air, gusty) in new[] { ("calm", 1f, FairGusts), ("breeze", 8f, FairGusts), ("gale", 20f, StormGusts) })
             Save("wind-" + name, "wind", $"wind in the ears at {air} m/s of air, gusts {gusty}", Wind(new Track(Long), wind, air, gusty));
 
-        var wash = SeaRecipes.SeaPlayed.Looped();
+        var wash = Played(RecordedParts.Sea, SeaRecipes.SeaPlayed);
         foreach (var (name, hs, strength) in new[] { ("calm", 0.3f, 0.5f), ("breeze", 1.2f, 2.5f), ("gale", 4f, 4.5f) })
         {
             float breaking = SeaRecipes.Breaking(strength);
-            Save("sea-" + name, "sea", $"the open sea's wash, waves {hs} m, wind strength {strength}", new Track(Long).Loop(wash, SeaRecipes.WashLoud(hs, breaking, 1f) * SeaVolume, SeaRecipes.WashPitch(breaking)));
+            Save("sea-" + name, "sea", $"the open sea's wash, waves {hs} m, wind strength {strength}", new Track(Long).Loop(wash, SeaRecipes.WashLoud(hs, breaking, 1f) * SeaVolume, RecordedParts.Pitch(SeaRecipes.WashPitch(breaking))));
         }
 
-        var rain = SeaRecipes.RainPlayed.Looped();
-        var pouring = NewSounds.On ? SeaRecipes.Rain2.Looped() : rain;
+        var rain = Played(RecordedParts.RainLight, SeaRecipes.RainPlayed);
+        var pouring = SeaRecipes.TwoRains ? Played(RecordedParts.RainHeavy, SeaRecipes.Rain2) : rain;
         foreach (var (name, falling) in new[] { ("light", 0.3f), ("heavy", 1f) })
             Save("rain-" + name, "rain", $"rain falling {falling}", new Track(Long).Loop(rain, SeaRecipes.RainLightLoud(falling) * SeaVolume, 1f).Loop(pouring, SeaRecipes.RainHeavyLoud(falling) * SeaVolume, 1f));
 
@@ -67,7 +70,7 @@ public static class Program
 
         Save("mix-breeze", "mix", "all a sailor hears on a fair day: wind 8 m/s, waves 1.2 m, hull 3 m/s",
             Wind(new Track(Long), wind, 8f, FairGusts)
-                .Loop(wash, SeaRecipes.WashLoud(1.2f, SeaRecipes.Breaking(2.5f), 1f) * SeaVolume, SeaRecipes.WashPitch(SeaRecipes.Breaking(2.5f)))
+                .Loop(wash, SeaRecipes.WashLoud(1.2f, SeaRecipes.Breaking(2.5f), 1f) * SeaVolume, RecordedParts.Pitch(SeaRecipes.WashPitch(SeaRecipes.Breaking(2.5f))))
                 .Loop(hull, SeaRecipes.HullLoud(3f) * SeaVolume, SeaRecipes.HullPitch(3f)));
         Save("mix-storm", "mix", "all a sailor hears in a great storm: wind 20 m/s, waves 4 m, heavy rain, hull 6 m/s",
             Storm(wind, wash, pouring, hull));
@@ -76,12 +79,15 @@ public static class Program
         Save("under-storm", "under", "head under water in the great storm: the storm dulled, the hum and one's breath", under);
     }
 
+    static float[] Played(PartsPlan plan, SoundRecipe otherwise) =>
+        NewSounds.Recorded ? PartsMixer.Loop(plan, Track.ReadWav(Path.Combine(banks, plan.name + ".wav")), Noise.Rate) : otherwise.Looped();
+
     static Track Storm(float[] wind, float[] wash, float[] rain, float[] hull)
     {
         var gust = Gust(StormGusts);
         float breaking = SeaRecipes.Breaking(4.5f);
         return Wind(new Track(Long), wind, 20f, StormGusts)
-            .Loop(wash, t => Mathf.Clamp01(SeaRecipes.WashLoud(4f, breaking, 1f) * SeaRecipes.GustShare(gust(t))) * SeaVolume, _ => SeaRecipes.WashPitch(breaking))
+            .Loop(wash, t => Mathf.Clamp01(SeaRecipes.WashLoud(4f, breaking, 1f) * SeaRecipes.GustShare(gust(t))) * SeaVolume, _ => RecordedParts.Pitch(SeaRecipes.WashPitch(breaking)))
             .Loop(rain, t => Mathf.Clamp01(SeaRecipes.RainHeavyLoud(1f) * SeaRecipes.GustShare(gust(t))) * SeaVolume, _ => 1f)
             .Loop(hull, SeaRecipes.HullLoud(6f) * SeaVolume, SeaRecipes.HullPitch(6f));
     }
@@ -99,7 +105,7 @@ public static class Program
     static Track Wind(Track track, float[] wind, float air, float gusty)
     {
         var gust = Gust(gusty);
-        return track.Loop(wind, t => Mathf.Clamp01(SeaRecipes.WindLoud(air * gust(t))) * SeaVolume, t => SeaRecipes.WindPitch(air * gust(t)));
+        return track.Loop(wind, t => Mathf.Clamp01(SeaRecipes.WindLoud(air * gust(t))) * SeaVolume, t => RecordedParts.Pitch(SeaRecipes.WindPitch(air * gust(t))));
     }
 
     static void Bubbles(Track track)
@@ -117,19 +123,20 @@ public static class Program
 
     static void World()
     {
-        var surf = WorldRecipes.SurfPlayed.Looped();
+        var surf = Played(RecordedParts.Surf, WorldRecipes.SurfPlayed);
         var run = WorldRecipes.SurfRun.Looped();
         foreach (var (name, h0) in new[] { ("calm", 0.5f), ("swell", 2f) })
         {
-            var loud = Track.Eased(t => WorldRecipes.SurfLevel * SurfHeard.Loud(SurfHeard.Crash(Behind(t, SurfPeriod))), 0.08, Long);
+            var loud = Track.Eased(t => WorldRecipes.SurfLevel * SurfHeard.Heard(SurfHeard.Crash(Behind(t, SurfPeriod))), 0.08, Long);
             var running = Track.Eased(t => WorldRecipes.SurfLevel * SurfHeard.RunLoud(Behind(t, SurfPeriod)), 0.08, Long);
             Save("surf-" + name, "surf", $"surf breaking on a shore, waves {h0} m, every {SurfPeriod} s, heard from near",
-                new Track(Long).Loop(surf, loud, _ => SurfHeard.Pitch(h0)).Loop(run, running, t => SurfHeard.Pitch(h0) * SurfHeard.RunPitch(Behind(t, SurfPeriod))));
+                NewSounds.Recorded ? new Track(Long).Loop(surf, loud, _ => RecordedParts.Pitch(SurfHeard.Pitch(h0)))
+                    : new Track(Long).Loop(surf, loud, _ => SurfHeard.Pitch(h0)).Loop(run, running, t => SurfHeard.Pitch(h0) * SurfHeard.RunPitch(Behind(t, SurfPeriod))));
         }
-        Save("falls", "falls", "the waterfall at its pool", new Track(Long).Loop(WorldRecipes.FallsPlayed.Looped(), WorldRecipes.FallsLevel, 1f));
-        Save("stream", "stream", "the stream beside it", new Track(Long).Loop(WorldRecipes.StreamPlayed.Looped(), WorldRecipes.StreamLevel, 1f));
+        Save("falls", "falls", "the waterfall at its pool", new Track(Long).Loop(Played(RecordedParts.Falls, WorldRecipes.FallsPlayed), WorldRecipes.FallsLevel, 1f));
+        Save("stream", "stream", "the stream beside it", new Track(Long).Loop(Played(RecordedParts.Stream, WorldRecipes.StreamPlayed), WorldRecipes.StreamLevel, 1f));
         if (NewSounds.On) Save("stream-plain", "stream", "the stream beside it, noise with no events", new Track(Long).Loop(WorldRecipes.StreamPlain.Looped(), WorldRecipes.StreamLevel, 1f));
-        Save("fire", "fire", "a village fire, lit, size 1", new Track(Long).Loop((NewSounds.On ? WorldRecipes.Fire2 : WorldRecipes.Fire(0)).Looped(), WorldRecipes.FireLevel, 1f));
+        Save("fire", "fire", "a village fire, lit, size 1", new Track(Long).Loop(NewSounds.Recorded ? Played(RecordedParts.Fire, WorldRecipes.Fire2) : (NewSounds.On ? WorldRecipes.Fire2 : WorldRecipes.Fire(0)).Looped(), WorldRecipes.FireLevel, 1f));
         var cries = WorldRecipes.CriesPlayed;
         foreach (var (name, cry) in new[] { ("tern", cries[0]), ("booby", cries[1]), ("frigatebird", cries[2]) })
         {

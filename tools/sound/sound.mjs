@@ -1,13 +1,18 @@
 #!/usr/bin/env node
-// The game's sounds as files, pictures and numbers with no Unity (T179): render writes each of the game's own sounds as a WAV (core/SoundRender; with -sound-2 the new recipes behind that switch, E1335), numbers measures a WAV (tools/sound/picture.py), and compare makes a sheet a sound (ours above, the real recordings below, on the same scales; a list naming a before folder puts the old sound above the new, and a round1 folder an earlier try between them), every number in one file and a page to listen to them side by side, from a list of which real recordings go with which of ours (docs/research/sound/first-look.json, E1335.json). Python with numpy, scipy, matplotlib and soundfile: SOUND_PYTHON, or a venv named sound-venv beside the clone.
+// The game's sounds as files, pictures and numbers with no Unity (T179): render writes each of the game's own sounds as a WAV (core/SoundRender; with -sound-2 the new recipes behind that switch, E1335), numbers measures a WAV (tools/sound/picture.py), and compare makes a sheet a sound (ours above, the real recordings below, on the same scales; a list naming a before folder puts the old sound above the new, and a round1 folder an earlier try between them), every number in one file and a page to listen to them side by side, from a list of which real recordings go with which of ours (docs/research/sound/first-look.json, E1335.json); ground proves each sound's set of real recordings and the fingerprint that holds them (T181, tools/sound/fingerprint.py), parts cuts the banks of the sounds made from recordings (tools/sound/parts.py), score measures a WAV's distance from its sound's real set, and blind writes a page of real and ours in pairs, each pair's order fixed by a seed and told on a tap. Python with numpy, scipy, matplotlib and soundfile: SOUND_PYTHON, or a venv named sound-venv beside the clone.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
-const usage = `node tools/sound/sound.mjs render [folder] [-sound-2]   the game's sounds as WAVs (default unity/Builds/sound/T179/ours), the new recipes with -sound-2
+const usage = `node tools/sound/sound.mjs render [folder] [-sound-2] [-sound-3]   the game's sounds as WAVs (default unity/Builds/sound/T179/ours), the new recipes with -sound-2, the sounds made from recordings with -sound-3 (their banks from parts)
+node tools/sound/sound.mjs ground [list] [--out <dir>]   the real sets, the fingerprint and its proof (default docs/research/sound/T181.json, unity/Builds/sound/T181/ground)
+node tools/sound/sound.mjs parts [list] [sound...]       the banks cut from the recordings (unity/Assets/Resources/SoundParts, Sound/RecordedPieces.cs)
+node tools/sound/sound.mjs score <sound> <wav> [real left out...]   a WAV's distance from its real set
+node tools/sound/sound.mjs scoreall <folder>              each rendered sound's distance from its real set, the recordings its parts came from left out (scores.json)
+node tools/sound/sound.mjs blind <pairs.json> <out.html>   a blind A/B page
 node tools/sound/sound.mjs numbers <wav>                 a WAV's numbers as JSON
 node tools/sound/sound.mjs compare [list] [--refs <dir>] [--out <dir>]   a sheet a sound, numbers.json and listen.html`;
 
@@ -32,16 +37,65 @@ export function run(args, timeout = waitAtMost) {
 
 export const numbers = (wav) => JSON.parse(run(['numbers', wav]));
 
+export function runTool(script, args, timeout = waitAtMost) {
+  const py = python();
+  if (!py) throw new Error('no Python for the sound tool: set SOUND_PYTHON or make a venv named sound-venv beside the clone');
+  const r = spawnSync(py, ['-I', path.join(here, script), ...args], { encoding: 'utf8', maxBuffer: 1 << 26, timeout, cwd: here });
+  if (r.error?.code === 'ETIMEDOUT') throw new Error(`the sound tool took over ${timeout / 1000} s on ${script} ${args.join(' ')}`);
+  if (r.status !== 0) throw new Error((r.stderr || r.stdout || '').trim());
+  return r.stdout;
+}
+
+export const refsFolder = path.join(root, '..', 'sound-refs');
+export const t181 = path.join(root, 'docs', 'research', 'sound', 'T181.json');
+export const t181Out = path.join(root, 'unity', 'Builds', 'sound', 'T181');
+
+export function seeded(seed) {
+  let s = seed >>> 0 || 1;
+  return () => {
+    s ^= s << 13;
+    s >>>= 0;
+    s ^= s >>> 17;
+    s ^= s << 5;
+    s >>>= 0;
+    return s / 4294967296;
+  };
+}
+
+export function pairsInOrder(pairs, seed) {
+  const unit = seeded(seed);
+  return pairs.map((p) => ({ ...p, realFirst: unit() < 0.5 }));
+}
+
+export function blindPage(pairs, seed, from, copy = copyFileSync) {
+  const ordered = pairsInOrder(pairs, seed);
+  const rows = ordered.map((p, i) => {
+    const [a, b] = (p.realFirst ? [p.real, p.ours] : [p.ours, p.real]).map((f, k) => {
+      const named = path.join(from, 'blind', `${i + 1}-${'ab'[k]}${path.extname(f)}`);
+      copy(f, named);
+      return rel(from, named);
+    });
+    const answer = p.realFirst ? 'A is the real recording, B is ours' : 'A is ours, B is the real recording';
+    return `<section><h2>${i + 1}. ${p.title}</h2><div class="row"><div><b>A</b><br><audio controls preload="none" src="${a}"></audio></div><div><b>B</b><br><audio controls preload="none" src="${b}"></audio></div></div>
+<button onclick="this.nextElementSibling.hidden=false;this.hidden=true">Which is real?</button><p hidden>${answer}${p.note ? ' (' + p.note + ')' : ''}</p></section>`;
+  });
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Real or ours: a blind listen (T181)</title>
+<style>body{font-family:sans-serif;max-width:900px;margin:2em auto;background:#111;color:#ddd}section{border-top:1px solid #444;padding:1em 0}.row{display:flex;gap:3em}button{margin-top:.6em}</style></head>
+<body><h1>Real or ours?</h1><p>Each pair is one real recording and one of the game's sounds, in an order fixed by the seed ${seed}. Listen to both, guess, then tap to see.</p>
+${rows.join('\n')}</body></html>`;
+}
+
 function render(args) {
   const folder = args.find((a) => !a.startsWith('-'));
   const out = path.resolve(root, folder ?? 'unity/Builds/sound/T179/ours');
   const build = spawnSync('dotnet', ['build', path.join(root, 'core', 'SoundRender'), '-c', 'Release', '-v', 'q', '-nologo'], { stdio: 'inherit' });
   if (build.status !== 0) process.exit(1);
-  const r = spawnSync('dotnet', [path.join(root, 'core', 'SoundRender', 'bin', 'Release', 'net8.0', 'soundrender.dll'), out, ...args.filter((a) => a === '-sound-2')], { stdio: 'inherit' });
+  const recorded = args.includes('-sound-3') ? ['-sound-3', path.join(t181Out, 'banks')] : [];
+  const r = spawnSync('dotnet', [path.join(root, 'core', 'SoundRender', 'bin', 'Release', 'net8.0', 'soundrender.dll'), out, ...args.filter((a) => a === '-sound-2'), ...recorded], { stdio: 'inherit' });
   process.exit(r.status ?? 1);
 }
 
-const refsOf = (refs, keys) => keys.flatMap((k) => readdirSync(refs).filter((f) => f.startsWith(k + '-') && f.endsWith('.wav')).map((f) => path.join(refs, f)));
+const refsOf = (refs, keys) => keys.flatMap((k) => (existsSync(path.join(refs, k + '.wav')) ? [path.join(refs, k + '.wav')] : readdirSync(refs).filter((f) => f.startsWith(k + '-') && f.endsWith('.wav')).map((f) => path.join(refs, f))));
 
 const rel = (from, to) => path.relative(from, to).split(path.sep).join('/');
 
@@ -84,7 +138,27 @@ if (isMain) {
   const args = process.argv.slice(2);
   const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
   if (args[0] === 'render') render(args.slice(1));
-  else if (args[0] === 'numbers' && args[1]) console.log(JSON.stringify(numbers(path.resolve(args[1])), null, 1));
+  else if (args[0] === 'ground') {
+    const list = path.resolve(root, args[1] && !args[1].startsWith('--') ? args[1] : t181);
+    console.log(runTool('fingerprint.py', ['ground', list, root, path.resolve(root, flag('--out', path.join(t181Out, 'ground')))], 4 * waitAtMost));
+  } else if (args[0] === 'parts') {
+    const list = args[1] && args[1].endsWith('.json') ? path.resolve(root, args[1]) : t181;
+    const only = args.slice(1).filter((a) => !a.endsWith('.json'));
+    console.log(runTool('parts.py', [list, root, path.join(refsFolder, 'raw'), path.join(t181Out, 'banks'), ...only], 4 * waitAtMost));
+  } else if (args[0] === 'score' && args[2]) {
+    console.log(runTool('fingerprint.py', ['score', path.join(t181Out, 'ground', 'proof.json'), t181, root, args[1], path.resolve(args[2]), ...args.slice(3)]));
+  } else if (args[0] === 'scoreall' && args[1]) {
+    const folder = path.resolve(root, args[1]);
+    const out = runTool('fingerprint.py', ['scoreall', path.join(t181Out, 'ground', 'proof.json'), t181, root, folder], 4 * waitAtMost);
+    writeFileSync(path.join(folder, 'scores.json'), out);
+    for (const [name, r] of Object.entries(JSON.parse(out))) console.log(`${name}: ${r.distance} (the real set's radius ${r.radius}, its source's own ${r.source}) tonal ${r.tonal_pct}% events ${r.events}/s worst ${r.worst.map((w) => w[0]).join(', ')}`);
+  } else if (args[0] === 'blind' && args[2]) {
+    const spec = JSON.parse(readFileSync(path.resolve(args[1]), 'utf8'));
+    const out = path.resolve(args[2]);
+    mkdirSync(path.join(path.dirname(out), 'blind'), { recursive: true });
+    writeFileSync(out, blindPage(spec.pairs, spec.seed ?? 181, path.dirname(out)));
+    console.log(`${spec.pairs.length} pairs in ${out}`);
+  } else if (args[0] === 'numbers' && args[1]) console.log(JSON.stringify(numbers(path.resolve(args[1])), null, 1));
   else if (args[0] === 'compare') {
     const list = path.resolve(root, args[1] && !args[1].startsWith('--') ? args[1] : 'docs/research/sound/first-look.json');
     compare(list, path.resolve(flag('--refs', path.join(root, '..', 'sound-refs', 'wav'))), path.resolve(root, flag('--out', 'unity/Builds/sound/T179')));
