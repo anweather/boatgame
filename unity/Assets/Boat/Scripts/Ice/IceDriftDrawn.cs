@@ -3,12 +3,12 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The drifting ice drawn (W05): the pieces IceDrift lays round the eye, made on a worker at a moment of the world's clock (their shapes, normals and vertex data all there) and handed to the card a sixth a frame into a second set of meshes, shown when whole (W06, no hitch), again every Every seconds or MoveBy of sailing, and moved on west by Boat/IceDrift between, those within RideWithin riding the sea's own swell (IceFaces.Surface, their heights a texture), each sinking from sight as its drift carries it near the face or the land; the pieces within SolidWithin of the eye solid (a convex collider each of its own shape, set where the clock puts it every fixed step), so a hull that strikes one is stopped and holed as on rock (IceWallDrawn.IsIce); made again at once when a meteor bites the wall or shatters a piece (IceBreaks.Changes, W07), the broken piece gone and its fragments, or the bite's chunks, in its place.
+// The drifting ice drawn (W05): the pieces IceDrift lays round the eye, made on a worker at a moment of the world's clock (their shapes, normals and vertex data all there) and handed to the card a sixth a frame into a second set of meshes, shown when whole (W06, no hitch), again every Every seconds or MoveBy of sailing, and moved on west by Boat/IceDrift between, those within RideWithin riding the sea's own swell (IceFaces.Surface, their heights a texture), each sinking from sight as its drift carries it near the face or the land; the pieces within SolidWithin of an eye solid (a convex collider each of its own shape, set where the clock puts it every fixed step), the eyes the camera's and each boat's this machine runs (IceSolidNear, #1380: a domain's master runs a friend's boat far from its own camera), an eye the laid set does not cover having a small set of its own laid round it, so a hull that strikes one is stopped and holed as on rock (IceWallDrawn.IsIce); made again at once when a meteor bites the wall or shatters a piece (IceBreaks.Changes, W07), the broken piece gone and its fragments, or the bite's chunks, in its place.
 public class IceDriftDrawn : MonoBehaviour
 {
     public Shader shader;
 
-    public const float Every = 90f, MoveBy = 300f, SolidWithin = 320f, SolidEvery = 1f, RideWithin = 360f, RideFade = 80f;
+    public const float Every = 90f, MoveBy = 300f, SolidWithin = IceSolidNear.DriftWithin, SolidEvery = 1f, RideWithin = 360f, RideFade = 80f;
     public const int RideMost = 512;
 
     static readonly int SinceId = Shader.PropertyToID("_IceDriftSince");
@@ -52,6 +52,17 @@ public class IceDriftDrawn : MonoBehaviour
         public Material material;
     }
 
+    sealed class Around
+    {
+        public Vector2 at;
+        public double world;
+        public int seed, changes;
+        public bool used;
+        public IceBreaks.Seen seen;
+        public readonly List<IceDrift.Piece> pieces = new();
+        public readonly List<Vector3> land = new();
+    }
+
     sealed class Held
     {
         public GameObject go;
@@ -73,6 +84,13 @@ public class IceDriftDrawn : MonoBehaviour
     readonly List<Vector3> shapePoints = new();
     readonly List<int> shapeTriangles = new();
     float nextSolid;
+    bool cameraNear;
+    readonly List<Vector2> eyes = new();
+    readonly List<Vector2> laidEyes = new();
+    readonly List<Around> around = new();
+    readonly List<IslandPlan> aroundIslands = new();
+    readonly HashSet<long> wanted = new();
+    readonly List<Vector2> oneEye = new() { Vector2.zero };
     readonly float[] rideHeights = new float[RideMost];
     readonly Vector3[] ridePlaces = new Vector3[RideMost];
     readonly float[] rideSampled = new float[RideMost];
@@ -119,12 +137,9 @@ public class IceDriftDrawn : MonoBehaviour
         var at = new Vector2(cam.transform.position.x, cam.transform.position.z);
         double now = GameClock.World;
         bool near = IceWall.Line - at.y < IceDrift.FirstFrom + IceDrift.BergReach;
+        cameraNear = near;
         if (front >= 0) foreach (var r in sets[front].shown) r.enabled = near;
-        if (!near)
-        {
-            SetSolids(null, at, now);
-            return;
-        }
+        if (!near) return;
         int seed = FarFaces.Islands.Seed;
         if (making != null && making.IsCompleted)
         {
@@ -172,13 +187,13 @@ public class IceDriftDrawn : MonoBehaviour
     {
         using var cost = Cost.Of("IceDriftDrawn.FixedUpdate");
         var cam = Camera.main;
-        if (cam == null || drawn == null) return;
-        var at = new Vector2(cam.transform.position.x, cam.transform.position.z);
+        if (cam == null || !FarFaces.Filled) return;
         double now = GameClock.World;
         if (GameClock.Reached(nextSolid))
         {
             nextSolid = GameClock.Time + SolidEvery;
-            SetSolids(drawn, at, now);
+            IceSolidNear.Eyes(new Vector2(cam.transform.position.x, cam.transform.position.z), IceFaces.HullsRunHere, eyes);
+            SetSolids(FarFaces.Islands.Seed, now);
         }
         foreach (var h in held)
             if (h.go.activeSelf) h.go.transform.position = new Vector3(IceDrift.XAt(h.u, now), 0f, h.z);
@@ -334,20 +349,24 @@ public class IceDriftDrawn : MonoBehaviour
 
     static long KeyOf(in IceDrift.Piece p) => IceBreaks.KeyOf(p);
 
-    void SetSolids(Made m, Vector2 at, double now)
+    void SetSolids(int seed, double now)
     {
-        var wanted = new HashSet<long>();
-        if (m != null)
-            foreach (var p in m.pieces)
+        wanted.Clear();
+        laidEyes.Clear();
+        foreach (var a in around) a.used = false;
+        bool laid = drawn != null && cameraNear && drawn.seed == seed;
+        foreach (var eye in eyes)
+        {
+            if (!IceSolidNear.IceAbout(eye)) continue;
+            if (laid && IceSolidNear.Covers(drawn.at, eye)) laidEyes.Add(eye);
+            else
             {
-                if (!IceDrift.Solid(p)) continue;
-                float x = IceDrift.XAt(p.u, now);
-                if (World.Distance(at, new Vector2(x, p.z)) > SolidWithin + p.size) continue;
-                if (IceDrift.Shown(IceDrift.ClearanceOf(m.seed, p, x, land, m.seen != null ? m.seen.Dent(x) : 0f)) < 0.5f) continue;
-                long key = KeyOf(p);
-                wanted.Add(key);
-                if (!heldBy.ContainsKey(key)) Hold(m.seed, p, key);
+                var a = AroundOf(seed, eye, now);
+                Want(seed, a.pieces, a.land, a.seen, now, eye);
             }
+        }
+        if (laidEyes.Count > 0) Want(seed, drawn.pieces, land, drawn.seen, now, laidEyes);
+        around.RemoveAll(a => !a.used);
         int solids = 0;
         foreach (var h in held)
         {
@@ -361,6 +380,43 @@ public class IceDriftDrawn : MonoBehaviour
             if (keep) solids++;
         }
         Solids = solids;
+    }
+
+    void Want(int seed, List<IceDrift.Piece> pieces, List<Vector3> by, IceBreaks.Seen seen, double now, Vector2 eye)
+    {
+        oneEye[0] = eye;
+        Want(seed, pieces, by, seen, now, oneEye);
+    }
+
+    void Want(int seed, List<IceDrift.Piece> pieces, List<Vector3> by, IceBreaks.Seen seen, double now, List<Vector2> near)
+    {
+        foreach (var p in pieces)
+        {
+            float x = IceDrift.XAt(p.u, now);
+            if (!IceSolidNear.Solid(p, x, near)) continue;
+            if (IceDrift.Shown(IceDrift.ClearanceOf(seed, p, x, by, seen != null ? seen.Dent(x) : 0f)) < 0.5f) continue;
+            long key = KeyOf(p);
+            if (!wanted.Add(key)) continue;
+            if (!heldBy.ContainsKey(key)) Hold(seed, p, key);
+        }
+    }
+
+    Around AroundOf(int seed, Vector2 eye, double now)
+    {
+        int changes = IceBreaks.Changes;
+        foreach (var a in around)
+            if (a.seed == seed && a.changes == changes && IceSolidNear.Fresh(a.at, a.world, eye, now))
+            {
+                a.used = true;
+                return a;
+            }
+        var made = new Around { at = eye, world = now, seed = seed, changes = changes, used = true };
+        IslandPlan.Near(seed, eye, IceSolidNear.AroundReach + 3000f, aroundIslands);
+        foreach (var p in aroundIslands) made.land.Add(new Vector3(p.centre.x, p.centre.y, p.half));
+        made.seen = IceBreaks.SeenNow(seed, eye.x, IceSolidNear.AroundReach, now);
+        IceDrift.Near(seed, eye, now, IceSolidNear.AroundReach, made.land, made.pieces, made.seen);
+        around.Add(made);
+        return made;
     }
 
     void Hold(int seed, in IceDrift.Piece p, long key)

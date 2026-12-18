@@ -1535,6 +1535,27 @@ export function hours(logs) {
   ];
 }
 
+export const IceNearFrom = { 'the drifting ice': { off: 400 }, 'the ice wall': { along: 1600 } };
+
+export function iceNear(logs) {
+  const hits = [];
+  for (const [log, who] of [[logs.host, 'host'], [logs.client, 'joiner']])
+    for (const l of linesOf(log)) {
+      const m = new RegExp(`NET ICENEAR ${who} at (the drifting ice|the ice wall): (struck at [\\d.]+ m/s|NOT struck), the hull holed ([\\d.]+) L/s, the host's eye (\\S+) m off, (\\S+) m along, (\\d+) solid ice within \\d+ m of her.*run (here|elsewhere), her hold ([\\d.]+) L`).exec(l);
+      if (m) hits.push({ who, what: m[1], struck: m[2] !== 'NOT struck', holed: +m[3], off: +m[4], along: +m[5], solid: +m[6], here: m[7] === 'here', hold: +m[8] });
+    }
+  const out = linesOf(logs.host).filter((l) => l.includes('NET ICENEAR the host lays')).map((l) => `icenear: ${l.replace(/.*NET ICENEAR /, '')}`);
+  for (const [what, far] of Object.entries(IceNearFrom)) {
+    const h = hits.find((x) => x.what === what);
+    if (!h) { out.push(`icenear: FAIL, ${what}: no push logged`); continue; }
+    const said = `${what}, run by the ${h.who} (${h.here ? 'here' : 'elsewhere'}), the host's eye ${h.off} m off and ${h.along} m along, ${h.solid} solid ice near her: ${h.struck ? 'struck' : 'NOT struck'}, holed ${h.holed} L/s${h.hold === 0 ? ' (no hold: stopped, not holed)' : ''}`;
+    const apart = far.off ? h.off >= far.off : h.along >= far.along;
+    const good = h.who === 'host' && h.here && apart && h.struck && (h.hold === 0 || h.holed > 0);
+    out.push(good ? `icenear: ${said}` : `icenear: FAIL (#1380: the host's machine must run her with its eye ${far.off ? `${far.off} m off` : `${far.along} m along the wall`}, and she must strike the ice): ${said}`);
+  }
+  return out;
+}
+
 export const FarStormSea = 2.5, FarStormSky = 0.5;
 
 export function farStorm(logs, swap) {

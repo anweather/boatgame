@@ -56,7 +56,7 @@ public class NetAgroundTest : MonoBehaviour
         return false;
     }
 
-    static bool Floe(out Vector3 at, out Vector3 way)
+    internal static bool Floe(out Vector3 at, out Vector3 way)
     {
         at = Vector3.zero;
         way = Vector3.forward;
@@ -118,13 +118,13 @@ public class NetAgroundTest : MonoBehaviour
         StartCoroutineFor(raft, phase);
     }
 
-    static Vector3 Flat(Vector3 v)
+    internal static Vector3 Flat(Vector3 v)
     {
         v.y = 0f;
         return v.normalized;
     }
 
-    static bool FloeNow(Boat raft, out Vector3 at)
+    internal static bool FloeNow(Boat raft, out Vector3 at)
     {
         at = Vector3.zero;
         var list = new List<IceDrift.Piece>();
