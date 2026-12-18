@@ -511,6 +511,62 @@ public class TalkTests
         Assert.AreEqual(AskState.Paid, ask.state);
     }
 
+    static (Hearer a, List<Hearer> one, Hoard purse) GivesTheTokenBack(Talker talker, Ask ask)
+    {
+        var purse = new Hoard(HoardKind.Purse);
+        var a = new Hearer { id = 0, at = new Vector2(0f, 28f), facing = Vector2.up, purse = purse };
+        var one = new List<Hearer> { a };
+        WaveSaid(talker, a, one, 0.0);
+        a.givesToken = ask.id;
+        return (a, one, purse);
+    }
+
+    [Test]
+    public void AChestShortOfTheRewardIsThankedWithWhatItPaid()
+    {
+        var talker = Meet("salt", out _, out var ask, out var journal);
+        talker.chest = new Hoard(HoardKind.Chest) { coins = 50 };
+        journal.Take(ask, 0.0);
+        ask.state = AskState.Done;
+        var (_, one, purse) = GivesTheTokenBack(talker, ask);
+        var said = talker.Step(2.0, one, S);
+        Assert.AreEqual(TalkKind.Done, said[0].line.kind);
+        Assert.AreEqual(50, purse.coins, "all the chest had");
+        StringAssert.Contains(TalkWords.Coins(50), said[0].line.words.ToLowerInvariant(), "names what it paid");
+        StringAssert.DoesNotContain("one gold", said[0].line.words.ToLowerInvariant(), "not the reward it could not pay");
+        said = talker.Step(2.0 + S.repeatSeconds, one, S);
+        Assert.AreNotEqual(TalkKind.Done, said.Count > 0 ? said[0].line.kind : TalkKind.Nod, "paid once, not thanked with the pay again");
+    }
+
+    [Test]
+    public void ADeliverysTokenIsSentOnByItsGiverAndPaidWhereItIsDelivered()
+    {
+        var talker = Meet("salt", out _, out var ask, out var journal);
+        ask.onDelivery = true;
+        talker.chest = new Hoard(HoardKind.Chest) { coins = 1000 };
+        journal.Take(ask, 0.0);
+        ask.state = AskState.Done;
+        Assert.AreEqual(2, ask.PaysAt);
+        var (_, one, purse) = GivesTheTokenBack(talker, ask);
+        var said = talker.Step(2.0, one, S);
+        Assert.AreEqual(TalkKind.WayFar, said[0].line.kind, "its giver sends them on to where it pays");
+        StringAssert.Contains("Eastisle", said[0].line.words);
+        Assert.AreEqual(0, purse.coins);
+        Assert.AreEqual(AskState.Done, ask.state);
+
+        var there = TalkTests.Little("salt");
+        there.place = 2;
+        var chestThere = new Hoard(HoardKind.Chest) { coins = 1000 };
+        var far = new Talker(Townsfolk.Of(there)[7], new Vector2(0f, 30f)) { journal = journal, chest = chestThere, graph = new StreetGraph(there, S) };
+        var (_, oneThere, _) = GivesTheTokenBack(far, ask);
+        oneThere[0].purse = purse;
+        said = far.Step(2.0, oneThere, S);
+        Assert.AreEqual(TalkKind.Done, said[0].line.kind, "thanked where it is delivered");
+        Assert.AreEqual(123, purse.coins, "and paid there");
+        Assert.AreEqual(1000 - 123, chestThere.coins, "from that town's chest");
+        Assert.AreEqual(AskState.Paid, ask.state);
+    }
+
     [Test]
     public void AReasonIsSaidInPassingAMurmurUnlessCloseAndNeverAgainToOnePlayerWithinTenMinutes()
     {

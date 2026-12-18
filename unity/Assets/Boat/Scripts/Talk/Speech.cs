@@ -198,7 +198,7 @@ public static class Speech
         return line;
     }
 
-    public static TalkLine Done(Person p, Ask ask, double now, TalkSettings s)
+    public static TalkLine Done(Person p, Ask ask, double now, TalkSettings s, Reward paid = null)
     {
         var v = p.CityVoice;
         long m = s.Moment(now);
@@ -209,7 +209,7 @@ public static class Speech
             gesture = thanks;
             thanks = "";
         }
-        var line = Make(p, TalkKind.Done, m, v.done, Slots("thanks", thanks, "pays", TalkWords.Reward(ask.reward)));
+        var line = Make(p, TalkKind.Done, m, v.done, Slots("thanks", thanks, "pays", TalkWords.Reward(paid ?? ask.reward)));
         line.ask = SpokenAsk.Of(ask, p.town, now, s);
         line.gesture = gesture;
         return line;
