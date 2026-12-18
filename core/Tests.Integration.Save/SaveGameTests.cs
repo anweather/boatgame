@@ -77,6 +77,7 @@ public class SaveGameTests
     const double World = 1234.5, GustAt = 1300.25, LoomSince = 1100.75, PulledAt = 900.5, CanoeLogsAt = 1200.25, CanoeLumpsAt = 1210.75;
     const string When = "2026-11-20T09:15:00";
     const long ChancePlace = 3L;
+    const int BitesHarmless = 4;
     const double ChanceBegan = 1220.5;
     const string ShipPatches = "AQGEegAAAAAAAAAA_patches-as-PatchPack-writes-them";
     const string CrewChart = "chart 2\ncrew 120.5 0 0 0\nspan 2 100 -50 0 1 2040\ntrack\n";
@@ -180,7 +181,11 @@ public class SaveGameTests
                 .Add("lashings", new object[] { new Node().Add("keep", "Own raft 1").Add("join", "Own raft 2").Add("beams", 2) }).Add("aboardBoat", "Village canoe");
         if (version >= 20) n.Add("game", "0.0.12");
         if (version >= 21)
-            n.Add("chance", new Node().Add("waiting", new Node().Add("kind", (int)ChanceKind.ChafedLine).Add("place", ChancePlace).Add("began", ChanceBegan)).Add("quietUntil", ChanceBegan + ChanceBook.Gap));
+        {
+            var chance = new Node().Add("waiting", new Node().Add("kind", (int)ChanceKind.ChafedLine).Add("place", ChancePlace).Add("began", ChanceBegan)).Add("quietUntil", ChanceBegan + ChanceBook.Gap);
+            if (version >= 31) chance.Add("bitesHarmless", BitesHarmless);
+            n.Add("chance", chance);
+        }
         if (version >= 22)
             n.Add("patches", new object[] { new Node().Add("thing", "the ship").Add("state", ShipPatches).Add("dials", new object[] { new Node().Add("name", "catches").Add("value", 2f) }) });
         if (version >= 23) n.Add("chart", CrewChart);
@@ -311,7 +316,7 @@ public class SaveGameTests
             e.shipCone = ShipCone;
         }
         if (version >= 20) e.game = "0.0.12";
-        if (version >= 21) e.chance = new ChanceShared { waiting = new ChanceMoment { kind = (int)ChanceKind.ChafedLine, place = ChancePlace, began = ChanceBegan }, quietUntil = ChanceBegan + ChanceBook.Gap };
+        if (version >= 21) e.chance = new ChanceShared { waiting = new ChanceMoment { kind = (int)ChanceKind.ChafedLine, place = ChancePlace, began = ChanceBegan }, quietUntil = ChanceBegan + ChanceBook.Gap, bitesHarmless = version >= 31 ? BitesHarmless : 0 };
         if (version >= 22) e.patches.Add(new SaveGame.PatchesSaved { thing = "the ship", state = ShipPatches, dials = { new PaceRecord.Named { name = "catches", value = 2f } } });
         if (version >= 23) e.chart = CrewChart;
         if (version >= 24)

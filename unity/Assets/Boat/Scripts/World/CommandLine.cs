@@ -31,6 +31,7 @@ public static class CommandLine
         new("-bench-weigh", "measure", "off"),
         new("-calm-in", "sky", "unset: the weather's own"),
         new("-cast-aboard", "measure", "off"),
+        new("-chance-bag", "world", "off: each sign of a chance moment at its own odds, whatever came before", "#1341"),
         new("-city", "city", "off"),
         new("-city-above", "measure", "off"),
         new("-city-above-at", "measure", "unset: the market"),

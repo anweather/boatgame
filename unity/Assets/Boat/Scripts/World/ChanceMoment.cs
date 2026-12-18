@@ -1,4 +1,4 @@
-// A chance moment (D23, B289): its kind, its place and when its sign began on the shared clock, which is all that travels between players; and the budget it is kept to (no new one before quietUntil), the two saved with the game.
+// A chance moment (D23, B289): its kind, its place and when its sign began on the shared clock, which is all that travels between players; and the budget it is kept to (no new one before quietUntil), and the bites that came to nothing since the last one that took (bitesHarmless, the bite's bag, #1341), all three saved with the game.
 public enum ChanceKind { None, Lightning, ChafedLine, BigSea, Bite }
 
 public enum ChanceEnd { None, Waiting, Happened, Passed }
@@ -22,8 +22,9 @@ public struct ChanceShared : System.IEquatable<ChanceShared>
 {
     public ChanceMoment waiting;
     public double quietUntil;
+    public int bitesHarmless;
 
-    public bool Equals(ChanceShared o) => waiting.Equals(o.waiting) && quietUntil == o.quietUntil;
+    public bool Equals(ChanceShared o) => waiting.Equals(o.waiting) && quietUntil == o.quietUntil && bitesHarmless == o.bitesHarmless;
 }
 
 public readonly struct ChanceSettled
