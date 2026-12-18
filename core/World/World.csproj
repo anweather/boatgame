@@ -28,6 +28,8 @@
     <Compile Include="$(Game)World/CommandLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChanceMoment.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChanceBook.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/ChanceBag.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/HeldGlow.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChancesInPlay.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/FreakWaves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherCells.cs" Link="Game/%(Filename)%(Extension)" />

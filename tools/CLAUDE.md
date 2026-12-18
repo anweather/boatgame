@@ -768,7 +768,7 @@ before a failed core test was seen).
 `tools/check/tests.cs` runs the NUnit tests through `script eval`. It finds them
 itself (T05): every class with a `[Test]` method in the Editor's test assembly
 (`Boat.Tests`, `Editor/Tests/`, R24; the run fails when it is not loaded) and in each cut module's own test assembly (`Boat.<Module>.Tests` in its `Scripts/<Module>/Tests/`, R26),
-by reflection, so a new test file needs nothing more; it ends with a count a class and the number of classes.
+by reflection, so a new test file needs nothing more; it calls each class's `[OneTimeSetUp]` and `[OneTimeTearDown]` once and `[SetUp]` and `[TearDown]` round every test (the tear-downs on a failure too), and runs every `[TestCase]`, `[TestCaseSource]` and `[Values]` case with its arguments (B460; `check/tests-runner.test.mjs` proves it outside Unity); it ends with a count a class and the number of classes.
 
 **Each module's Unity tests in its folder (R26):** a cut module's Unity tests live in its `Tests/` (`Scripts/<Module>/Tests/`,
 the city's look's in `Scripts/City/Look/Tests/`) as an Editor-only test assembly of its own, `Boat.<Module>.Tests`

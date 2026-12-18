@@ -72,6 +72,9 @@ puts the world back from it.
   `PauseMenu.LoadBoats` after she is laid (`CanoeKeptWhole`); an older save has her untied, dry and with no anchor out.
   `SaveGameTests.TheCanoesLineAnchorAndWaterAreKeptAndAnOlderSaveHasHerUntiedDryAndWithNoAnchorOut`;
   `node tools/measure/land/landing.mjs canoe-tied` ties her at the dock, saves and loads in a fresh game.
+- **The bites that came to nothing (#1341, version 31):** `chance.bitesHarmless`, the fishing line's count since the last
+  bite that took, which the bite's bag (`-chance-bag`, off) raises its odds by; shared with the crew in the chance
+  message; an older save's is 0. `ChanceBagTests.TheBitesCountTravelsToTheCrewAndComesBackFromASave`.
 - `LooseSaved` (`Save/LooseSaved.cs`) and `FlaxPull` (`Save/FlaxPull.cs`) are in the core too.
 - **An assembly of its own, `Boat.Save` (R17):** on `Boat.World` only. `LooseSaved`, `FlaxPull` (from `Land/`) and
   `OldSaves` (from `Play/`) moved in. `FlaxPull` carries no Netcode marker: the network keeps its list as

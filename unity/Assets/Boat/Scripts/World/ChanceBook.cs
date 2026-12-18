@@ -20,16 +20,19 @@ public readonly struct ChanceRule
 
     public float Odds(float sign) => sign <= 0f || sign < from ? 0f : rate * Math.Min(sign, most) / full;
 
-    public float PerTick(float sign) => Once ? Odds(sign) : 1f - (float)Math.Pow(1.0 - Math.Min(1f, Odds(sign)), ChanceBook.Tick / 60.0);
+    public float PerTick(float sign) => PerTick(sign, 1f);
+
+    public float PerTick(float sign, float times) => Once ? Math.Min(1f, Odds(sign) * times) : 1f - (float)Math.Pow(1.0 - Math.Min(1f, Odds(sign) * times), ChanceBook.Tick / 60.0);
 
     public static readonly ChanceRule Lightning = new(ChanceKind.Lightning, 1f / 6f, 0f, 1f, 2f);
     public static readonly ChanceRule ChafedLine = new(ChanceKind.ChafedLine, 1f / 4f, 0.5f, 0.75f, 1f);
     public static readonly ChanceRule BigSea = new(ChanceKind.BigSea, 1f / 15f, 0.8f, 1f, 1.25f);
     public static readonly ChanceRule Bite = new(ChanceKind.Bite, 1f / 3f, 0f, 1f, 1.5f, 6f);
+    public static readonly ChanceRule LightningHeld = new(ChanceKind.Lightning, 1f / 6f * HeldGlow.Rate, 0f, 1f, 2f);
 
     public static ChanceRule Of(ChanceKind kind) => kind switch
     {
-        ChanceKind.Lightning => Lightning,
+        ChanceKind.Lightning => HeldGlow.On ? LightningHeld : Lightning,
         ChanceKind.ChafedLine => ChafedLine,
         ChanceKind.BigSea => BigSea,
         ChanceKind.Bite => Bite,
@@ -44,6 +47,7 @@ public sealed class ChanceBook
     public const double Tick = 5.0;
 
     readonly int seed;
+    readonly int[] harmless = new int[5];
     ChanceShared shared;
     long drawnTo;
 
@@ -63,6 +67,12 @@ public sealed class ChanceBook
 
     public bool Follows { get; private set; }
 
+    public int Harmless(ChanceKind kind) => kind == ChanceKind.Bite ? shared.bitesHarmless : harmless[(int)kind];
+
+    public System.Func<ChanceKind, ChanceBag> Bags;
+
+    float Times(ChanceKind kind) => Bags != null ? Bags(kind).Times(Harmless(kind)) : ChanceBag.On ? ChanceBag.Of(kind).Times(Harmless(kind)) : 1f;
+
     public void Load(ChanceShared saved, double now)
     {
         shared = saved;
@@ -80,6 +90,7 @@ public sealed class ChanceBook
         if (!Follows) return;
         Took(host.waiting);
         shared.quietUntil = Math.Max(shared.quietUntil, host.quietUntil);
+        if (!IsWaiting) shared.bitesHarmless = host.bitesHarmless;
     }
 
     public void Leave() => Follows = false;
@@ -119,7 +130,7 @@ public sealed class ChanceBook
         for (long k = drawnTo + 1, last = TickOf(now); k <= last; k++)
         {
             drawnTo = k;
-            if (Draw(m, k) < rule.PerTick(sign)) return Settle(m, ChanceEnd.Happened, k);
+            if (Draw(m, k) < rule.PerTick(sign, Times(m.Kind))) return Settle(m, ChanceEnd.Happened, k);
             if (rule.Once) return Settle(m, ChanceEnd.Passed, k);
         }
         return ChanceEnd.Waiting;
@@ -128,6 +139,9 @@ public sealed class ChanceBook
     ChanceEnd Settle(ChanceMoment m, ChanceEnd end, long tick)
     {
         Last = new ChanceSettled(m, end, tick, seed);
+        int count = end == ChanceEnd.Happened ? 0 : Harmless(m.Kind) + 1;
+        if (m.Kind == ChanceKind.Bite) shared.bitesHarmless = count;
+        else harmless[m.kind] = count;
         shared.waiting = default;
         return end;
     }
