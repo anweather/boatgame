@@ -646,16 +646,6 @@ test('an exception of ours in either log fails the run, one of what is not ours 
   assert.deepEqual(reports.events({ host: 'fine', client: 'fine' }, '/x'), []);
 });
 
-test('a mode with no verdict of its own says so in plain words, and a judged one says nothing (#1368)', () => {
-  for (const mode of ['pull', 'city', 'citysail', 'land', 'standins', 'games']) {
-    const line = reports.notJudged(mode, mode === 'land');
-    assert.match(line, /not judged/, mode);
-    assert.equal(reports.failing(line), false, mode);
-  }
-  assert.match(reports.notJudged('land', true), /nothing/);
-  for (const mode of [undefined, 'version', 'meteor', 'dock', 'knock', 'spar', 'lash', 'rest', 'breeze', 'tie']) assert.equal(reports.notJudged(mode, false), null, mode);
-});
-
 test("the pennant check leaves out the joiner's rows from while it is out of the session (#1384: a joiner that left plays on alone)", () => {
   const row = (who, clock, yaw) => `t=${clock + 30} ${who} listening=True clients=2 clock=${clock.toFixed(2)} world=${clock.toFixed(2)} hour=8.000 | Log raft at (0.00,0.20,0.00) water=0.10 pennant=${yaw.toFixed(1)}/0.2`;
   const clocks = [10, 11, 12, 13, 14, 15];
@@ -752,5 +742,50 @@ test('the knock, spar, lash, rest, breeze and tie runs each give a verdict that 
   assert.equal(fails(reports.tie(none, tied(2.9))), false, reports.tie(none, tied(2.9)).join(' | '));
   assert.ok(fails(reports.tie(none, tied(9.5))), 'the raft far past its line from the post');
   assert.ok(fails(reports.tie(none, { ...tied(2.9), client: '' })), 'never tied on the joiner');
-  assert.equal(reports.notJudged('rest', false), null, 'rest is judged now');
+});
+
+test('the pull, city, sail-in, land, stand-ins and games runs each give a verdict that fails when their step did not happen or the copies disagree (#1368)', () => {
+  const fails = (lines) => lines.some(reports.failing);
+  const none = { host: '', client: '' };
+  for (const [name, run] of Object.entries({ pull: () => reports.pull(none), city: () => reports.city(none), citysail: () => reports.citySail(none), land: () => reports.land(none), standins: () => reports.standIns(none), games: () => reports.gamesPlayed(none) })) assert.ok(fails(run()), `${name} on empty logs: ${run().join(' | ')}`);
+
+  const pulled = { host: 'NET PULL a crew mate out of the water', client: 'NET PULLED aboard the Log raft' };
+  assert.equal(fails(reports.pull(pulled)), false, reports.pull(pulled).join(' | '));
+  assert.ok(fails(reports.pull({ ...pulled, client: '' })), 'the host pulled, the friend never came aboard');
+
+  const laid = (streets, buildings) => `CITY laid: ${streets} streets (4000 m, 0 m of them under the plan's line, 3900 m laid by the plan over the ground as drawn), the waterfront (12), 3 squares, the quay, ${buildings} buildings (4 open over water, 2 laid with no box of their own: shells, open recipes and those over water) and 40 street signs (1 moved off another street, 0 left out) over 90 frames; 2 door quays paved`;
+  assert.equal(fails(reports.city({ host: laid(60, 410), client: laid(60, 410) })), false, reports.city({ host: laid(60, 410), client: laid(60, 410) }).join(' | '));
+  assert.ok(fails(reports.city({ host: laid(60, 410), client: laid(60, 395) })), 'the two copies laid different cities');
+  assert.ok(fails(reports.city({ host: laid(60, 410), client: '' })), 'the joiner never laid it');
+
+  const sailed = "CITY SAIL IN Mawas (bone, seed 13): the Log raft 900 m off its quay's end at (10, 20), heading at it, the sail set; a fair wind toward 30 degrees on the quarter for 300 s";
+  const inWorld = (name) => `CITY laid in the sailing world: ${name} of bone 4.2 s after its island was raised (4.0 s of the game's clock), over 80 frames`;
+  assert.equal(fails(reports.citySail({ host: `${sailed}\n${inWorld('Mawas')}`, client: inWorld('Mawas') })), false);
+  assert.ok(fails(reports.citySail({ host: `CITY SAIL IN its island not made within 60 s\n${inWorld('Mawas')}`, client: inWorld('Mawas') })), 'the jump failed');
+  assert.ok(fails(reports.citySail({ host: `${sailed}\n${inWorld('Mawas')}`, client: '' })), 'the joiner never had the city laid');
+
+  const note = (when, kind, x) => `NET LAND ${when} ${kind} at ${x.toFixed(2)},1.20,5.00 ground 1.00`;
+  const beach = (loadedX) => ['laid', 'back', 'loaded'].flatMap((w) => [note(w, 'WovenSail', w === 'loaded' ? loadedX : 3), note(w, 'Resin', 7), note(w, 'Mast', 9)]);
+  const land = (loadedX = 3.1, farOff = 0.05) => ({
+    host: [...beach(loadedX), 'NET LAND 6 km off: the village\'s island dropped', 'NET LAND far host 41 Flax at 100.00,2.00,200.00 ground 2.00 kinematic False'].join('\n'),
+    client: ['NET LAND the joiner pulled a bundle', 'NET LAND the joiner holds the sail', `NET LAND far joiner 41 Flax at ${(100 + farOff).toFixed(2)},2.00,200.00 ground 2.00 kinematic False`].join('\n'),
+  });
+  assert.equal(fails(reports.land(land())), false, reports.land(land()).join(' | '));
+  assert.ok(fails(reports.land(land(8))), 'the woven sail moved 5 m across the save');
+  assert.ok(fails(reports.land(land(3.1, 4))), 'the flax bundle 4 m apart on the two copies');
+  assert.ok(fails(reports.land({ ...land(), client: land().client.replace('pulled a bundle', 'pulled nothing') })), 'the joiner pulled nothing');
+
+  const stand = (who, metres, sum) => `NET STANDINS ${who} metres=${metres} level=${metres > 1000 ? 2 : 1} plain=900 block=40 blocksum=${sum.toFixed(1)} sails=1.00/12`;
+  const standLogs = (joinerSum) => ({ host: [400, 1500, 4000].map((m) => stand('host', m, 123.4)).join('\n'), client: [400, 1500, 4000].map((m) => stand('joiner', m, m === 4000 ? joinerSum : 123.4)).join('\n') });
+  assert.equal(fails(reports.standIns(standLogs(123.4))), false, reports.standIns(standLogs(123.4)).join(' | '));
+  assert.ok(fails(reports.standIns(standLogs(99))), "the joiner drew her block otherwise at 4 km");
+
+  const said = (who, steps) => steps.map((s) => `NET GAMES the ${who} ${s}`).join('\n');
+  const steps = ['strikes the game post', 'holds the game post', 'lets go: Counting', 'holds the game post again', 'lets go: CalledOff', 'strikes the race stake', 'holds the race stake', 'strikes the bell'];
+  const end = (rung) => `NET GAMES clock=160.0 x rung=${rung} flat=0 tolled=0 | post`;
+  const games = (joinerSteps = steps, rung = 2) => ({ host: `${said('host', steps)}\n${end(2)}`, client: `${said('joiner', joinerSteps)}\n${end(rung)}` });
+  assert.equal(fails(reports.gamesPlayed(games())), false, reports.gamesPlayed(games()).join(' | '));
+  assert.ok(fails(reports.gamesPlayed(games(steps.filter((s) => s !== 'strikes the bell')))), 'the joiner never reached the bell');
+  assert.ok(fails(reports.gamesPlayed(games(steps.map((s) => s.replace('CalledOff', 'Playing'))))), 'the round called off on one copy and played on the other');
+  assert.ok(fails(reports.gamesPlayed(games(steps, 1))), 'the copies disagree on how often the bell rang');
 });
