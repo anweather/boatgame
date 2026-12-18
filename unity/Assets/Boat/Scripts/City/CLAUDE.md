@@ -1084,7 +1084,9 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   (`NetWorld`'s `islands`, through `Shared.IslandsHere` and `Shared.IslandsFollow`, which `CitiesInWorld` sets), and a
   crew machine started without them switches to the host's (`MadeIslandsInPlay.Switch`, `CitiesInWorld.FollowTheHost`;
   `ISLANDS made by the island maker, as the host has them`), so a joiner sees the host's world without `-made-islands`
-  or `-sail-in`. Each city laid logs its plan's hash (`CITY plan of ...: hash`, `CitiesInWorld.PlanHash`).
+  or `-sail-in`. The switch is a new source (`IslandWorld.Sources`, `IslandPlan.Sources`), and on one the raised
+  islands (`Islands`) and the far shapes (`FarShapes`) drop what they had for the old and ask again at once (#1397: before,
+  the joiner's old islands stayed drawn and solid until sailed tens of kilometres off). Each city laid logs its plan's hash (`CITY plan of ...: hash`, `CitiesInWorld.PlanHash`).
   `make/net.mjs <folder> 330 local citytwo` (`CityDoorsTwo`, `-city-doors-two`): the host alone started with the
   generated islands and the sail-in to Mawas; at the city each pushes ten home doors by hand, ten rounds, and both say
   what they see of all twenty (`reports.cityTwo`).

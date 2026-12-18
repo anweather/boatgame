@@ -136,6 +136,8 @@ public sealed class IslandPlan
 
     public static int Changes => IslandWorld.Current.Changes;
 
+    public static int Sources => IslandWorld.Current.Sources;
+
     public static void Changed() => IslandWorld.Current.Changed();
 
     public static int Making => IslandWorld.Current.Making;
