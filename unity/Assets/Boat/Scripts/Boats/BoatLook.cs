@@ -46,7 +46,7 @@ public sealed class BoatLook
         look.SetParent(Here, false);
 
         if (Design.awash && !Design.carved) Logs(look);
-        else if (Design.awash && Design.carved) PartsDrawn.Draw(look, "Hull", new[] { SmallBoatParts.FloatLog(Design) }, boat.hullMaterial);
+        else if (Design.awash && Design.carved) PartsDrawn.Draw(look, "Hull", ShipMesh.Build(new[] { SmallBoatParts.FloatLog(Design) }), boat.hullMaterial);
         else
         {
             var hull = new GameObject("Hull").transform;
@@ -94,8 +94,8 @@ public sealed class BoatLook
 
         if (Design.carved && !Design.awash)
         {
-            PartsDrawn.Draw(look, "Rails", SmallBoatParts.Rails(Design), boat.trimMaterial);
-            PartsDrawn.Draw(look, "Thwarts", SmallBoatParts.Thwarts(Design, new[] { -Design.length * 0.24f, Design.length * 0.24f }), boat.trimMaterial);
+            PartsDrawn.Draw(look, "Rails", ShipMesh.Build(SmallBoatParts.Rails(Design)), boat.trimMaterial);
+            PartsDrawn.Draw(look, "Thwarts", ShipMesh.Build(SmallBoatParts.Thwarts(Design, new[] { -Design.length * 0.24f, Design.length * 0.24f })), boat.trimMaterial);
         }
         boat.Gear.BuildHandles(look);
         boat.Rig.Build(look);
@@ -121,7 +121,7 @@ public sealed class BoatLook
     void Logs(Transform look)
     {
         var raft = new RaftParts.Raft(Design.length, Design.beam, Design.depth);
-        PartsDrawn.Draw(look, "Logs", RaftParts.Hull(raft), boat.hullMaterial);
+        PartsDrawn.Draw(look, "Logs", ShipMesh.Build(RaftParts.Hull(raft)), boat.hullMaterial);
         crossBeamLog = raft.logs > 1 ? raft.Log : 0f;
     }
 
@@ -200,7 +200,7 @@ public sealed class BoatLook
             float slope = Mathf.Asin(0.27f / (loom - bladeLength * 0.5f)) * Mathf.Rad2Deg;
             var aft = Quaternion.Euler(slope, 180f, 0f);
             var along = aft * Vector3.forward;
-            PartsDrawn.Draw(pivot, "Steering oar", RaftParts.SteeringOar(loom, slope), trim);
+            PartsDrawn.Draw(pivot, "Steering oar", ShipMesh.Build(RaftParts.SteeringOar(loom, slope)), trim);
             RudderBlade = new GameObject("Steering oar blade").transform;
             RudderBlade.SetParent(pivot, false);
             RudderBlade.localPosition = along * (loom - bladeLength * 0.5f);

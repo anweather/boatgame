@@ -306,13 +306,13 @@ public sealed class BoatGear
             if (raft)
             {
                 pivot.localPosition = RaftParts.SteerPivot(hull);
-                PartsDrawn.Draw(pivot, "Tiller", RaftParts.Tiller(0.9f * size), trim);
-                PartsDrawn.Draw(look, "Steering oar's rest", RaftParts.SteerRest(hull), trim);
+                PartsDrawn.Draw(pivot, "Tiller", ShipMesh.Build(RaftParts.Tiller(0.9f * size)), trim);
+                PartsDrawn.Draw(look, "Steering oar's rest", ShipMesh.Build(RaftParts.SteerRest(hull)), trim);
             }
             else if (carved && Design.rudderArea > 0f && Design.motorPush <= 0f)
             {
-                PartsDrawn.Draw(pivot, "Tiller", RaftParts.Tiller(0.9f * size), trim);
-                PartsDrawn.Draw(look, "Steering oar's pins", SmallBoatParts.SteerPins(Design, pivot.localPosition), trim);
+                PartsDrawn.Draw(pivot, "Tiller", ShipMesh.Build(RaftParts.Tiller(0.9f * size)), trim);
+                PartsDrawn.Draw(look, "Steering oar's pins", ShipMesh.Build(SmallBoatParts.SteerPins(Design, pivot.localPosition)), trim);
             }
             else BoatLook.Part(pivot, "Bar", trim, new Vector3(0f, 0f, 0.45f * size), new Vector3(0.05f, 0.05f, 0.9f * size));
             AddHandle(pivot, Grip.Tiller, 0, new Vector3(0f, 0f, 0.85f * size)).motor = Design.motorPush > 0f;
@@ -334,7 +334,7 @@ public sealed class BoatGear
         {
             var bucket = AddHandle(look, Grip.Bucket, 0, new Vector3(-beamHalf * 0.3f, carved ? Floor(-beamHalf * 0.3f, -0.6f, 0.1f) + 0.11f : floor + 0.1f, -0.6f));
             bucket.carried = true;
-            if (carved) PartsDrawn.Draw(bucket.transform, "Bailing jar", SmallBoatParts.Jar(0.22f, 0.24f), trim);
+            if (carved) PartsDrawn.Draw(bucket.transform, "Bailing jar", ShipMesh.Build(SmallBoatParts.Jar(0.22f, 0.24f)), trim);
             else BoatLook.Round(bucket.transform, "Pail", trim, Vector3.zero, 0.2f, 0.22f, Quaternion.identity);
         }
 
@@ -365,12 +365,12 @@ public sealed class BoatGear
         anchorStone = stone.transform;
         if (kept || Design.levels)
         {
-            var lashing = new List<ShipParts.Part>
+            var lashing = new List<BuiltParts.Part>
             {
-                new(ShipParts.Kind.Collar, KitLook.Rope, ShipParts.Shape.Torus, Vector3.zero, new Vector3(1.04f, 1.04f, 0.08f), Quaternion.identity, "the anchor stone"),
-                new(ShipParts.Kind.Collar, KitLook.Rope, ShipParts.Shape.Torus, Vector3.zero, new Vector3(1.04f, 1.04f, 0.08f), Quaternion.Euler(0f, 90f, 0f), "the anchor stone"),
+                new(BuiltParts.Kind.Collar, KitLook.Rope, BuiltParts.Shape.Torus, Vector3.zero, new Vector3(1.04f, 1.04f, 0.08f), Quaternion.identity, "the anchor stone"),
+                new(BuiltParts.Kind.Collar, KitLook.Rope, BuiltParts.Shape.Torus, Vector3.zero, new Vector3(1.04f, 1.04f, 0.08f), Quaternion.Euler(0f, 90f, 0f), "the anchor stone"),
             };
-            PartsDrawn.Draw(stone.transform, "Lashing", lashing, rope);
+            PartsDrawn.Draw(stone.transform, "Lashing", ShipMesh.Build(lashing), rope);
         }
         var anchorRope = new GameObject("Anchor line");
         anchorRope.transform.SetParent(look, false);

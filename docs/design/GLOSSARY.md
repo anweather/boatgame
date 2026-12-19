@@ -315,7 +315,8 @@ and the sailing word follows once in brackets.
   plank, a log with its bark, a pole without, coir rope, thatch, a woven mat, stone, cloth; a post, a beam, a
   lashing, a plank, a decking of planks with gaps, a thatched pitch, a wall panel, a stone footing. Each island's
   people have a **theme**, a tint over the same looks (the home village's pale weathered wood and coral stone; the
-  forest island's dark wood and basalt). A new structure is a recipe of parts, not new art.
+  forest island's dark wood and basalt). A new structure is a recipe of parts, not new art. In code a built thing's parts as
+  plain data are `BuiltParts` and drawn by `PartsMesh` and `PartsDrawn` (R41).
 
 **Substance**, its **kinds**, **swatch**, **states** and the **material library** (T146; the user, 2026-12-03)
 : What a thing is made of (wood, stone, bone, cloth, rope, straw), defined once in the material library

@@ -158,12 +158,12 @@ public sealed class BoatLashing
         var lashings = new GameObject("Lashings").transform;
         lashings.SetParent(made.look, false);
         lashings.localScale = new Vector3(1f / Thick, 2f / length, 1f / Thick);
-        var turns = new System.Collections.Generic.List<ShipParts.Part>();
+        var turns = new System.Collections.Generic.List<BuiltParts.Part>();
         var across = Quaternion.Inverse(made.look.localRotation);
         float side = Mathf.Sign(b.transform.localPosition.x);
         foreach (var q in new[] { new Vector3(side * HullShape.HalfWidth(boat.design, at.z), at.y, at.z), new Vector3(b.transform.localPosition.x, at.y, at.z) })
-            RaftParts.Turns(turns, across * (q - at), Quaternion.Euler(-90f, 0f, 0f), Thick, RaftParts.BeamTurns);
-        PartsDrawn.Draw(lashings, "Lashing", turns, boat.RopeLook);
+            BuiltParts.Turns(turns, across * (q - at), Quaternion.Euler(-90f, 0f, 0f), Thick, RaftParts.BeamTurns);
+        PartsDrawn.Draw(lashings, "Lashing", ShipMesh.Build(turns), boat.RopeLook);
         Beams.Add(made);
     }
 

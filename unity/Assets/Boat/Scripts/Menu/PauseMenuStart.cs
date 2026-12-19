@@ -1,0 +1,113 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+// The menu at the game's start and end: the start's notice, a saved game continued on launch, a new game started over the save, and quitting (PauseMenu).
+public partial class PauseMenu
+{
+    IEnumerator Start()
+    {
+        var args = CommandLine.Given;
+        var start = StartNotice.Of(Store, SaveName, Format, Application.version, args);
+        notice = start.Text;
+        updateLine = start.Update;
+        if (!start.SaveRefused) MakeTheSavedCityAhead();
+        if (start.SaveRefused) Debug.Log("SAVE refused at the start: " + start.Refused);
+        if (start.Update != null) Debug.Log("UPDATE the launcher's line at the start: " + start.Update);
+        if (System.Array.IndexOf(args, StartedNew) >= 0) keeping = true;
+        if (!start.SaveRefused && ContinuesOnLaunch(args)) StartCoroutine(Continuing());
+        if (start.OpensTheMenu(args))
+        {
+            float waited = 0f;
+            while (waited < 60f && (waited < 6f || Islands.Instance != null && !Islands.Instance.Ready))
+            {
+                waited += GameClock.FrameTookSeconds;
+                yield return null;
+            }
+            if (!Open) Show(true);
+            string picture = StartNotice.PictureAsked(args);
+            if (picture != null)
+            {
+                yield return GameClock.WaitReal(4f);
+                ScreenCapture.CaptureScreenshot(picture);
+                Debug.Log("SAVE the start's notice pictured in " + picture);
+            }
+        }
+        if (Application.isEditor) yield break;
+        yield return GameClock.WaitReal(3f);
+        Debug.Log($"SETTINGS the screen is {Screen.width}x{Screen.height} {Screen.fullScreenMode}");
+    }
+
+    void OnEnable() => Application.quitting += Leaving;
+
+    void Leaving()
+    {
+        if (keeping && !Crew && !friendsWorld) SaveNow();
+    }
+
+    public const string FriendsWorldNotSaved = "Not saved: this world is your friend's. Your own save is kept as it was.";
+
+    bool friendsWorld;
+
+    public bool FriendsWorld => friendsWorld;
+
+    static bool Crew => Peers.Session != null && Peers.Net.Together && !Peers.Net.Hosting;
+
+    public const string NewGame = "-new-game", StartedNew = "-started-new";
+
+    public const string StillLoading = "Not saved: your game is still loading.", NotSavedHere = "Not saved: this test scene keeps no save.";
+
+    public static bool SavesHere => Castaway.Instance != null;
+
+    bool ContinuesOnLaunch(string[] args) => !Application.isEditor && SavesHere && !Crew && System.Array.IndexOf(args, NewGame) < 0 && System.Array.IndexOf(args, StartedNew) < 0 && SaveGame.Saved(Store, SaveName);
+
+    IEnumerator Continuing()
+    {
+        float waited = 0f;
+        while (waited < 60f && (waited < 1f || Sailor.Mine == null || Islands.Instance != null && !Islands.Instance.Ready))
+        {
+            waited += GameClock.FrameTookSeconds;
+            yield return null;
+        }
+        Debug.Log("SAVE continued on launch");
+        LoadNow();
+    }
+
+    float newAsked = -10f;
+
+    void AskNewGame()
+    {
+        if (!SaveGame.Saved(Store, SaveName) || GameClock.RealFrameTime - newAsked < 3f) StartNew();
+        else
+        {
+            newAsked = GameClock.RealFrameTime;
+            Say("New game: press again to start over your saved game");
+        }
+    }
+
+    void StartNew()
+    {
+        if (Application.isEditor)
+        {
+            Say("A new game starts from a build, not the Editor");
+            return;
+        }
+        var args = new List<string>();
+        var given = CommandLine.Given;
+        for (int i = 1; i < given.Length; i++)
+            if (given[i] != NewGame && given[i] != StartedNew) args.Add(given[i].Contains(" ") ? "\"" + given[i] + "\"" : given[i]);
+        args.Add(StartedNew);
+        Debug.Log("SAVE a new game asked: starting again over the saved one");
+        System.Diagnostics.Process.Start(given[0], string.Join(" ", args));
+        keeping = false;
+        Application.Quit();
+    }
+
+    public void QuitNow()
+    {
+        if (!Crew && (keeping || !SaveGame.Saved(Store, SaveName))) SaveNow();
+        keeping = false;
+        Application.Quit();
+    }
+}
