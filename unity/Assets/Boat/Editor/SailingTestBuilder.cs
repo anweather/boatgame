@@ -22,7 +22,7 @@ public static class SailingTestBuilder
         EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
     }
 
-    public static IEnumerable<ModuleScenes.Scene> LaidModules() => new[] { CityScene.SceneName, "CityWorkbench", ModuleScenes.TestGroundScene }.Select(ModuleScenes.Named);
+    public static IEnumerable<ModuleScenes.Scene> LaidModules() => ModuleScenes.All;
 
     public static IEnumerable<string> Laid() => new[] { ScenePath }.Concat(LaidModules().Select(s => s.Path));
 
