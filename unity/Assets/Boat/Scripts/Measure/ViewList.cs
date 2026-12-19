@@ -87,7 +87,7 @@ public static class ViewList
 {
     public static readonly string[] Columns = { "name", "hour", "place", "yaw", "pitch", "fov", "weather", "with", "near" };
 
-    public static readonly string[] Withs = { "-", "figure", "beside", "palm", "sail", "mast", "torch", "poles" };
+    public static readonly string[] Withs = { "-", "figure", "beside", "palm", "sail", "mast", "torch", "poles", "poles-far" };
 
     public static readonly string[] Layers = { "all", "far", "near", "sea", "nosea" };
 
