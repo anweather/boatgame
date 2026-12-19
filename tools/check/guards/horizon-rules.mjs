@@ -84,13 +84,17 @@ export function table(pictures, measures) {
   return [...views.values()];
 }
 
-export function readKnown(text) {
+export const machineMark = (platform = process.platform) => ({ win32: 'pc', darwin: 'mac' })[platform] ?? null;
+
+export function readKnown(text, mark = machineMark()) {
   const known = new Map();
   for (const raw of (text ?? '').split(/\r?\n/)) {
     const l = raw.trim();
     if (!l || l.startsWith('#')) continue;
-    const [view, rule, ...what] = l.split(/\s+/);
-    known.set(`${view} ${rule}`, what.join(' '));
+    const [view, rule, ...rest] = l.split(/\s+/);
+    const only = /^@(pc|mac)$/.exec(rest[0] ?? '');
+    if (only && only[1] !== mark) continue;
+    known.set(`${view} ${rule}`, (only ? rest.slice(1) : rest).join(' '));
   }
   return known;
 }
