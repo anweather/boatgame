@@ -9,7 +9,9 @@ public class NetMastLightningTest : MonoBehaviour
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
     public const float Off = 600f, StormWithin = 10000f, Wind = 2f, Hurried = 12f, Every = 2f;
-    public const double LaysAfter = 20.0, SpellStartWithin = 2.0;
+    public const double LaysAfter = 20.0, SpellStartWithin = 2.0, LitStep = 300.0, LitWithin = 2.0 * 86400.0;
+    public const int LitAround = 1;
+    public const float LitApart = 40000f, LitFrom = 0.2f, GlowsFrom = MastLightning.GlowFrom * MastLightning.FlashFull * 1.2f;
 
     static readonly System.Func<ChanceKind, ChanceBag> Hurry = kind => kind == ChanceKind.Lightning ? new ChanceBag(Hurried, 0f) : new ChanceBag(1f, 0f);
 
@@ -20,6 +22,7 @@ public class NetMastLightningTest : MonoBehaviour
     string glowing = "none";
     int bolts;
     float flash;
+    Vector2 litNear = new(NetFarTest.StormPlace.x, NetFarTest.StormPlace.z);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Register() => NetSession.RunWhenAsked("-net-test-mast-lightning", go => go.AddComponent<NetMastLightningTest>());
@@ -37,9 +40,12 @@ public class NetMastLightningTest : MonoBehaviour
         if (host && !moved && GameClock.Time > 12f)
         {
             moved = true;
-            GameClock.MoveWorldTo(NetFarTest.StormOverhead + NetFarTest.Ripened);
+            double from = NetFarTest.StormOverhead + NetFarTest.Ripened;
+            double lit = Lit(from, out float litFlash);
+            if (double.IsNaN(lit)) Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET MASTGLOW FAIL no storm within {0:0} m of the nine places round the far run's flashes at {1:0.00} or more in the {2:0} h from {3:0.0} s, the brightest {4:0.00}", StormWithin, GlowsFrom, LitWithin / 3600.0, from, litFlash));
+            GameClock.MoveWorldTo(double.IsNaN(lit) ? from : lit);
             berth.LayShip();
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET MASTGLOW the host moves the world's clock to {0:0.0} s and lays the ship at her mooring", GameClock.World));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET MASTGLOW the host moves the world's clock to {0:0.0} s, the first from {1:0.0} s a storm within 50 km of the far run's place flashes at {2:0.00}, at ({3:0}, {4:0}), and lays the ship at her mooring", GameClock.World, from, litFlash, litNear.x, litNear.y));
             return;
         }
         if (!boarded && !ship.Stowed && (!host || moved) && GameClock.Time > (host ? 16f : 22f))
@@ -53,6 +59,39 @@ public class NetMastLightningTest : MonoBehaviour
         if (!boarded) return;
         if (host) Lead(ship);
         Watch(host, ship);
+    }
+
+    double Lit(double from, out float flashOf)
+    {
+        flashOf = 0f;
+        var sky = theSky.InScene;
+        if (sky == null) return double.NaN;
+        var pace = Pace.Settings;
+        var far = new Vector2(NetFarTest.StormPlace.x, NetFarTest.StormPlace.z);
+        double brightest = double.NaN;
+        var brightestAt = far;
+        for (double t = from; t < from + LitWithin; t += LitStep)
+            for (int a = -LitAround; a <= LitAround; a++)
+                for (int b = -LitAround; b <= LitAround; b++)
+                {
+                    var centre = far + new Vector2(a, b) * LitApart;
+                    WeatherCells.Now(sky.seed, pace.Weather(t), pace, centre, systems, MastLightningInPlay.GatherWithin, sky.HourShift);
+                    for (int i = 0; systems.sites != null && i < Storms.Count(systems); i++)
+                    {
+                        var site = systems.sites[i];
+                        if ((site.at - centre).magnitude >= StormWithin || site.flash <= flashOf) continue;
+                        flashOf = site.flash;
+                        brightest = t;
+                        brightestAt = site.at;
+                        if (site.flash >= LitFrom)
+                        {
+                            litNear = site.at;
+                            return t;
+                        }
+                    }
+                }
+        litNear = brightestAt;
+        return flashOf >= GlowsFrom ? brightest : double.NaN;
     }
 
     void Lead(Boat ship)
@@ -75,7 +114,7 @@ public class NetMastLightningTest : MonoBehaviour
             return;
         }
         var pace = Pace.Settings;
-        var near = new Vector2(NetFarTest.StormPlace.x, NetFarTest.StormPlace.z);
+        var near = litNear;
         WeatherCells.Now(sky.seed, pace.Weather(GameClock.World), pace, near, systems, MastLightningInPlay.GatherWithin, sky.HourShift);
         int best = -1;
         float most = 0f;
