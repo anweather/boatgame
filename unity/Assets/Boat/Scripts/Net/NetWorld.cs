@@ -467,12 +467,15 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         Debug.Log($"NET ice: player {rpc.Receive.SenderClientId} joined, sent the broken ice ({IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered)");
         string bergs = Icebergs.Afloat();
         Debug.Log($"NET ice: and the bergs afloat, {(bergs.Length == 0 ? 0 : bergs.Split('\n').Length)}");
-        IceHeardRpc(text, bergs, RpcTarget.Single(rpc.Receive.SenderClientId, RpcTargetUse.Temp));
+        string rogues = Meteors.Running();
+        Debug.Log($"NET ice: and the rogue waves running, {(rogues.Length == 0 ? 0 : rogues.Split('\n').Length)}");
+        IceHeardRpc(text, bergs, rogues, RpcTarget.Single(rpc.Receive.SenderClientId, RpcTargetUse.Temp));
     }
 
     [Rpc(SendTo.SpecifiedInParams)]
-    void IceHeardRpc(string text, string bergs, RpcParams rpc)
+    void IceHeardRpc(string text, string bergs, string rogues, RpcParams rpc)
     {
+        Debug.Log($"NET waves: the host's rogue waves running heard on joining, {Meteors.TakeRunning(rogues)} raised");
         int added = IceBreaks.Merge(text);
         Debug.Log($"NET ice: the host's broken ice heard on joining, {added} new ({IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered held)");
         int raised = Icebergs.TakeAfloat(bergs);

@@ -127,6 +127,7 @@ public static class CommandLine
         new("-net-test-quaytie", "measure", "off"),
         new("-net-test-rest", "measure", "off"),
         new("-net-test-rogue", "measure", "off"),
+        new("-net-test-rogue-late", "measure", "off"),
         new("-net-test-sail", "measure", "off"),
         new("-net-test-sand-hands", "measure", "off"),
         new("-net-test-save", "net", "off"),

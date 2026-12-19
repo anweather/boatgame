@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 
 // The meteors and the rogue waves in play (D41, X23): made the first time one is cast (Meteors.Here), so nothing of it runs in a game where none is. A cast (Cast, or CastAtLook from the eyes, D7: where the look meets the sea or the ground) falls for the spell's fall (MeteorFall, seen: D24) and lands as MeteorPlay resolves it against what lies there now (MeteorTargets): into the sea a splash, steam and a ring wave the hulls ride (SeaHeightSources); onto a boat the blow on her hull at its point and a smaller ring; on land the burst alone, the chemistry cells' CellsCast waiting until the cells are in play. On the keeper the strike's harm goes to the struck boats' patches (StrikePatches over MeteorTargets.PatchesOf): it tears the deck where it lands and her side where it reaches over the rail, and its heat chars or lights the wood round it, by the patch rules; the patches' changes go to every peer as theirs do (X17), and a broken hull patch under the sea leaks (B373). Playing together (D19) a cast goes to every peer (Shared.Send.Charm) and each draws its fall; the keeper, the domain's wave master, alone resolves it and sends what it landed on and the boat's id, from which every other peer rebuilds the same strike (MeteorPlay.Rebuilt); the blow is the keeper's, who runs the boats. A rogue wave (CastWave, X23) is a wave group raised on the sea from the cast alone (RogueWave): every peer that hears the cast raises the same one, none raised with its focus on land, and puts it on the sea's list of dangers (SeaDangers, R46: its focus, as far as it rises beyond it and a wave's length more, until it is over) for a hurried passage to slow for; where its crest breaks at the ship's gunwale it throws spray up there on every peer (the rules' deckSpray, by how hard it breaks) and, on the keeper, comes aboard and soaks her patches round it, putting out what burns there (CrestAboard, PatchWeather.Crest). A meteor landing on the ice wall or a piece of drifting ice bites or shatters it on every peer alike (IceStrikes, W07). Playing together every charm's cast is one message, Shared.Send.Charm(kind, ...); a lightning charm's is Lightnings' (X24), an iceberg charm's Icebergs' (X25). METEOR and ROGUE lines in the log.
@@ -15,6 +16,7 @@ public class Meteors : MonoBehaviour
     public int Landed { get; private set; }
     public readonly List<MeteorStrike> Strikes = new();
     public readonly List<WaveGroup> Rogues = new();
+    readonly Dictionary<WaveGroup, (Vector3 from, Vector3 aim, long tick, int on)> raisedBy = new();
     public int CrestsAboard { get; private set; }
     public int SoakedByCrests { get; private set; }
     public int FiresOutByCrests { get; private set; }
@@ -287,12 +289,44 @@ public class Meteors : MonoBehaviour
         var deck = freak ? FreakDeck(r) : new DeckBreak((float)r.RogueDeckInflow, (float)r.RogueDeckReach, (float)r.RogueDeckSurge, (float)r.RogueDeckSpray);
         SeaHeightSources.Add(new RingInSea(new RingRise(wave), r.RogueShallowShare, deck));
         Rogues.Add(wave);
+        raisedBy[wave] = (from, way, risesAt, freak ? FreakSent : StormRogueSent);
         if (freak) Freaks++;
         Debug.Log($"ROGUE storm{(freak ? " freak" : "")} raised at tick {risesAt} at ({wave.X:0.0}, {wave.Z:0.0}), the sea {from.y:0.0} m: {wave.Length:0} m long, rising {wave.StartRadius:0} m upwind, peaking {StormRogues.Height(from.y):0.0} m over the sea {StormRogues.SecondsToPeak(from.y):0} s after it rises");
         return wave;
     }
 
     public int Freaks { get; private set; }
+
+    public static string Running()
+    {
+        if (Instance == null) return "";
+        long now = Instance.Play.TickAt(GameClock.World);
+        var lines = new List<string>();
+        foreach (var w in Instance.Rogues)
+            if (!w.Over(now) && Instance.raisedBy.TryGetValue(w, out var r))
+                lines.Add(string.Join(" ", new[] { r.from.x, r.from.y, r.from.z, r.aim.x, r.aim.y, r.aim.z }.Select(f => f.ToString("R", System.Globalization.CultureInfo.InvariantCulture))) + $" {r.tick} {r.on}");
+        return string.Join("\n", lines);
+    }
+
+    public static int TakeRunning(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return 0;
+        int raised = 0;
+        foreach (var line in text.Split('\n'))
+        {
+            var p = line.Split(' ');
+            if (p.Length != 8) continue;
+            float F(int i) => float.Parse(p[i], System.Globalization.CultureInfo.InvariantCulture);
+            var from = new Vector3(F(0), F(1), F(2));
+            var aim = new Vector3(F(3), F(4), F(5));
+            long tick = long.Parse(p[6], System.Globalization.CultureInfo.InvariantCulture);
+            int on = int.Parse(p[7], System.Globalization.CultureInfo.InvariantCulture);
+            if (Instance != null && Instance.raisedBy.Values.Any(r => r.tick == tick && r.on == on && r.from == from && r.aim == aim)) continue;
+            Heard(CharmKind.Wave, from, aim, tick, on, 0);
+            raised++;
+        }
+        return raised;
+    }
 
     static bool Gone(WaveGroup wave, long tick)
     {
@@ -315,6 +349,7 @@ public class Meteors : MonoBehaviour
         var r = Play.Rules;
         SeaHeightSources.Add(new RingInSea(new RingRise(wave), r.RogueShallowShare, new DeckBreak((float)r.RogueDeckInflow, (float)r.RogueDeckReach, (float)r.RogueDeckSurge, (float)r.RogueDeckSpray)));
         Rogues.Add(wave);
+        raisedBy[wave] = (new Vector3((float)cast.FromX, 0f, (float)cast.FromZ), new Vector3((float)cast.AimX, 0f, (float)cast.AimZ), cast.Tick, CastSent);
         SeaDangers.Put(wave, new SeaDangers.Danger(SeaDangers.Kind.Wave, new Vector2((float)wave.X, (float)wave.Z), (float)wave.DangerReach, wave.EndSeconds));
         Debug.Log($"ROGUE raised at tick {cast.Tick} from ({cast.FromX:0.0}, {cast.FromZ:0.0}): its focus ({wave.X:0.0}, {wave.Z:0.0}){(isShort ? ", short" : "")}, rising {wave.StartRadius:0} m beyond it {wave.Height * 2:0.00} m trough to crest, peaking at tick {wave.PeakTick:0} ({wave.PeakSeconds:0.0} s), over at tick {wave.EndTick}");
         return wave;
@@ -441,7 +476,8 @@ public class Meteors : MonoBehaviour
             nextCrest = GameClock.Next(CrestEvery);
             CrestAboard(world);
         }
-        if (Rogues.Count > 0) Rogues.RemoveAll(w => Gone(w, Play.TickAt(world)));
+        if (Rogues.Count > 0 && Rogues.RemoveAll(w => Gone(w, Play.TickAt(world))) > 0)
+            foreach (var w in raisedBy.Keys.Where(k => !Rogues.Contains(k)).ToList()) raisedBy.Remove(w);
         SeaHeightSources.DropOver(world);
         SeaHeightSources.Draw(world);
     }
