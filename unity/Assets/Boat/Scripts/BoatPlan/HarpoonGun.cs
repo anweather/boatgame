@@ -40,6 +40,33 @@ public sealed class HarpoonGun
         Now = State.Holding;
     }
 
+    public bool HeldFast => Now == State.Holding && Held is Ground;
+
+    public static IBody FastAt(Vector3 at) => new Ground(at);
+
+    public void Keep(State now, Throwing.Thrown harpoon, float wound, IBody held, Vector3 heldLocal)
+    {
+        Pull = 0f;
+        flying = 0f;
+        Held = null;
+        HeldLocal = Vector3.zero;
+        Wound = now == State.Empty || now == State.InTheWater ? Mathf.Clamp(wound, 0f, ReloadSeconds) : 0f;
+        Harpoon = now == State.Flying ? harpoon : new Throwing.Thrown { at = harpoon.at };
+        Now = now;
+        if (now == State.Holding)
+        {
+            if (held == null)
+            {
+                Out = 0f;
+                Now = State.Empty;
+                return;
+            }
+            Held = held;
+            HeldLocal = heldLocal;
+        }
+        if (now == State.Loaded || now == State.Empty) Out = 0f;
+    }
+
     public void Cut()
     {
         if (!LineOut) return;

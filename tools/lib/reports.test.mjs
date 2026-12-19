@@ -1014,3 +1014,16 @@ test('towOwn: a friend running her own boat with a log astern must feel the line
   assert.match(reports.towOwn({ host, client: none })[0], /FAIL/);
   assert.match(reports.towOwn({ host, client: '' })[0], /FAIL, the joiner never ran/);
 });
+
+test('the harpoonhand run: the line kept on the raft, cut when the raft is gone, and an empty gun winding only the rest, each failing when lost (B519)', () => {
+  const r = (who, when, runs, gun, held, wound = '0.0') => `NET HARPOONHAND ${who} ${when}: runs=${runs} gun=${gun} held=${held} out=18.0 wound=${wound}`;
+  const logs = (joinerGun = 'Holding', cutGun = 'Empty', loaded = 'NET HARPOONHAND joiner loaded 4.1 s after taking her, wound 5.9 s when it took her') => ({
+    host: [r('host', 'fired', 'here', 'Holding', 'boat'), r('host', 'B', 'here', 'Holding', 'boat'), r('host', 'C', 'here', cutGun, cutGun === 'Empty' ? 'none' : 'boat'), r('host', 'wound', 'here', 'Empty', 'none', '6.0')].join('\n'),
+    client: [r('joiner', 'took her 1', 'here', joinerGun, joinerGun === 'Holding' ? 'boat' : 'none'), 'NET HARPOONHAND the joiner stows the raft', loaded].join('\n'),
+  });
+  const fails = (l) => l.some((x) => x.includes('FAIL'));
+  assert.equal(fails(reports.harpoonHand(logs())), false, reports.harpoonHand(logs()).join('\n'));
+  assert.ok(fails(reports.harpoonHand(logs('Loaded'))), 'the line lost at the first handover');
+  assert.ok(fails(reports.harpoonHand(logs('Holding', 'Holding'))), 'still holding a raft that is gone');
+  assert.ok(fails(reports.harpoonHand(logs('Holding', 'Empty', 'NET HARPOONHAND joiner loaded 0.0 s after taking her, wound 0.0 s when it took her'))), 'loaded again at once');
+});

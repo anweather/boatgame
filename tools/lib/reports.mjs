@@ -1855,6 +1855,35 @@ export function handover(logs) {
   return out;
 }
 
+export const HarpoonLoadsAfterLeast = 2, HarpoonLoadsAfterMost = 6.5, HarpoonWoundKept = 4;
+
+export function harpoonHand(logs) {
+  const row = (log, who, when) => linesOf(log).map((l) => new RegExp(`NET HARPOONHAND ${who} ${when}: runs=(here|there) gun=(\\w+) held=([\\w-]+) out=([\\d.]+) wound=([\\d.]+)`).exec(l)).find(Boolean);
+  const host = logs.host ?? '', joiner = logs.client ?? '';
+  if (/NET HARPOONHAND FAIL/.test(host)) return [`harpoonhand: FAIL, ${/NET HARPOONHAND FAIL (.*)/.exec(host)[1]}`];
+  const out = [];
+  const judge = (what, m, want) => {
+    if (!m) return out.push(`harpoonhand: FAIL, ${what}: never said`);
+    const wrong = Object.entries(want).filter(([k, v]) => ({ runs: m[1], gun: m[2], held: m[3] })[k] !== v).map(([k, v]) => `${k} ${({ runs: m[1], gun: m[2], held: m[3] })[k]}, not ${v}`);
+    out.push(`harpoonhand: ${what}: run ${m[1]}, the gun ${m[2]}${m[3] !== '-' ? `, holding ${m[3]}` : ''}, ${m[4]} m out${wrong.length ? ` (FAIL: ${wrong.join(', ')})` : ''}`);
+  };
+  judge("the joiner's machine took her with the line on the raft", row(joiner, 'joiner', 'took her 1'), { runs: 'here', gun: 'Holding', held: 'boat' });
+  judge("the host's machine took her back", row(host, 'host', 'B'), { runs: 'here', gun: 'Holding', held: 'boat' });
+  const stowed = /NET HARPOONHAND the joiner stows the raft/.test(joiner);
+  if (!stowed) out.push('harpoonhand: FAIL, the joiner never stowed the raft');
+  judge("the host's machine took her with the raft gone", row(host, 'host', 'C'), { runs: 'here', gun: 'Empty', held: 'none' });
+  const wound = row(host, 'host', 'wound');
+  const loaded = /NET HARPOONHAND joiner loaded ([\d.]+) s after taking her, wound ([\d.]+) s when it took her/.exec(joiner);
+  if (!wound || wound[2] !== 'Empty') out.push(`harpoonhand: FAIL, the host's gun was ${wound ? wound[2] : 'never'} after winding, not Empty`);
+  if (!loaded) out.push('harpoonhand: FAIL, the joiner\'s machine never loaded the gun after taking her');
+  else {
+    const after = +loaded[1], kept = +loaded[2];
+    const ok = kept >= HarpoonWoundKept && after >= HarpoonLoadsAfterLeast && after <= HarpoonLoadsAfterMost;
+    out.push(`harpoonhand: the joiner's machine took the gun ${kept.toFixed(1)} s wound and loaded it ${after.toFixed(1)} s later${ok ? '' : ` (FAIL: ${kept < HarpoonWoundKept ? 'the winding was not kept' : after < HarpoonLoadsAfterLeast ? 'loaded at once' : 'too slow'})`}`);
+  }
+  return out;
+}
+
 export function farLeave(logs) {
   const lines = linesOf(logs.host);
   const find = (re) => lines.map((l) => re.exec(l)).find(Boolean);
