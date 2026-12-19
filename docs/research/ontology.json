@@ -843,12 +843,14 @@
      "name": "Burning and spreading",
      "what": "Fire that harms boats and burns huts, a field fire as a front (X16, X18, X43).",
      "level": 2,
-     "why": "Level with a fire chief's account on wind, thrown embers and patchy fuel, and with no chance in it; behind in that it knows no slope and its grass never dries or wets with the hour and the weather.",
+     "why": "Level with a fire chief's account on wind, thrown embers and patchy fuel, and with no chance in it; a ship burns by its materials as an age-of-sail account says (canvas first, heat climbing to the rig, pitch fierce); behind in that it knows no slope, its grass never dries or wets with the hour and the weather, and a fire never passes from one boat or hut to the next, so a burning boat alongside is harmless.",
      "evidence": [
       "docs/work/HANDOFF.md",
       "fire-2026-12-19-marin-wildfire-behaviour.md",
+      "fire-2026-12-19-weevils-fireships.md",
       "#1426",
-      "#1427"
+      "#1427",
+      "#1442"
      ],
      "checked": "read"
     }
@@ -1751,12 +1753,14 @@
      "id": "boat-harm",
      "name": "Harm on the boat",
      "what": "Holes, fire and broken masts shown on the boat, never a bar (Bilge, X16).",
-     "level": 2,
-     "why": "Built; not compared.",
+     "level": 3,
+     "why": "Fire's harm compared with an age-of-sail account of burning ships: each burnt hull patch under the sea a hole the bilge fills by, the sail losing its burnt share, a mast burnt through falling, a deck dropping you below, all after a minute's smoke; ahead of the account's sudden chaos in its warning, and she is never removed. Holes from a ram are not compared yet.",
      "evidence": [
-      "docs/design/adr/0024-combat-the-hands-and-the-hull-fight.md"
+      "docs/design/adr/0024-combat-the-hands-and-the-hull-fight.md",
+      "fire-2026-12-19-weevils-fireships.md",
+      "#1442"
      ],
-     "checked": "built"
+     "checked": "read"
     },
     {
      "id": "knocked-down",
