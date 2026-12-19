@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -203,6 +204,17 @@ public class NightSkyTests
             var world = NightStars.ToWorld(star, 7.2f, latitude);
             Assert.Less(NightStars.Apart(toStars * world, star), 0.01f);
         }
+    }
+
+    [Test]
+    public void TwoStarsATinyWayApartReadThatFarApart()
+    {
+        var star = new Vector3(0.3f, 0.5f, -0.81f).normalized;
+        var axis = Vector3.Cross(star, Vector3.up).normalized;
+        foreach (float degrees in new[] { 0.001f, 0.004f, 0.02f, 1f, 90f, 179.9f })
+            Assert.AreEqual(degrees, NightStars.Apart(star, NightStars.Turn(star, axis, degrees)), degrees * 0.05f + 0.0005f, $"{degrees} degrees apart");
+        var nudged = new Vector3(star.x, star.y, BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(star.z) + 1));
+        Assert.Less(NightStars.Apart(star, nudged), 0.001f, "a float's last step is no star's width");
     }
 
     [Test]

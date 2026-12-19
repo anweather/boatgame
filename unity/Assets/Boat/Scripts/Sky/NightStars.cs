@@ -52,7 +52,7 @@ public static class NightStars
 
     public static float Altitude(Vector3 d) => Mathf.Asin(Mathf.Clamp(d.normalized.y, -1f, 1f)) * Mathf.Rad2Deg;
 
-    public static float Apart(Vector3 a, Vector3 b) => Mathf.Acos(Mathf.Clamp(Vector3.Dot(a.normalized, b.normalized), -1f, 1f)) * Mathf.Rad2Deg;
+    public static float Apart(Vector3 a, Vector3 b) => Mathf.Atan2(Vector3.Cross(a.normalized, b.normalized).magnitude, Vector3.Dot(a.normalized, b.normalized)) * Mathf.Rad2Deg;
 
     public static Figure Plan(int seed)
     {
