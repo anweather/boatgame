@@ -4,7 +4,7 @@ using UnityEngine;
 // The doors of a great city swung by a hand while this machine has no city laid there with its doors made (C80): each kept by the city's middle and its doorway's number with the door's state it was swung under, the last swing of a doorway kept, and handed over once that city's doors are made here (Take), so a crew member's push reaches the host while the host is elsewhere.
 public sealed class KeptDoors
 {
-    public const float SameCityWithin = 50f;
+    public const float SameCityWithin = 50f, ToldAgainEvery = 5f;
 
     public struct Kept
     {
@@ -15,6 +15,7 @@ public sealed class KeptDoors
     }
 
     readonly List<Kept> kept = new();
+    double toldAt = double.NegativeInfinity;
 
     public int Count => kept.Count;
 
@@ -54,5 +55,13 @@ public sealed class KeptDoors
                 kept.RemoveAt(i--);
             }
         return taken;
+    }
+
+    public int TellAgain(double now, System.Action<Kept> tell)
+    {
+        if (now - toldAt < ToldAgainEvery && now >= toldAt) return 0;
+        toldAt = now;
+        foreach (var k in kept) tell(k);
+        return kept.Count;
     }
 }

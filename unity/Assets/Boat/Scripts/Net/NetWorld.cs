@@ -552,6 +552,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         using var cost = Cost.Of("NetWorld.Update");
         if (!IsSpawned) return;
+        Shared.TellKeptAgain();
         var sky = theSky.InScene;
         var sea = theSea.InScene;
         var cast = Castaway.Instance;
