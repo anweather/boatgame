@@ -1207,7 +1207,7 @@ public class ViewTaker : MonoBehaviour
         c.cullingMask = 1 << OutlineLayer;
         c.clearFlags = CameraClearFlags.SolidColor;
         c.backgroundColor = Color.magenta;
-        var rt = new RenderTexture(Width, Height, 24);
+        var rt = new RenderTexture(Width, Height, 24) { antiAliasing = Mathf.Max(1, QualitySettings.antiAliasing) };
         c.aspect = (float)Width / Height;
         c.targetTexture = rt;
         c.Render();
