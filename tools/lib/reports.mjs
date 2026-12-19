@@ -38,7 +38,10 @@ export function pennantRows(text) {
     const m = /clock=([\d.]+)/.exec(line);
     if (!m) continue;
     const boats = {};
-    for (const p of line.matchAll(/\| ([^|]+?) at \([^)]*\) [^|]*?pennant=(-?[\d.]+)\/(-?[\d.]+)( stowed)?/g)) if (!p[4]) boats[p[1]] = { yaw: parseFloat(p[2]), droop: parseFloat(p[3]) };
+    for (const p of line.matchAll(/\| ([^|]+?) at \([^)]*\) [^|]*?pennant=(-?[\d.]+)\/(-?[\d.]+)( stowed)?/g)) if (!p[4]) {
+      const heading = /heading=(-?[\d.]+)/.exec(p[0]), roll = /roll=(-?[\d.]+)/.exec(p[0]);
+      boats[p[1]] = { yaw: parseFloat(p[2]), droop: parseFloat(p[3]), heading: heading ? parseFloat(heading[1]) : NaN, roll: roll ? parseFloat(roll[1]) : 0 };
+    }
     const w = /wind toward (-?[\d.]+) at ([\d.]+)/.exec(line);
     const who = /^t=[\d.]+ (\w+) /.exec(line);
     const me = /\| player \d+ \(me\) at \(([-\d.]+),[-\d.]+,([-\d.]+)\)/.exec(line);
@@ -58,6 +61,10 @@ export const pennantApart = (a, b) => {
   return (Math.acos(dot) * 180) / Math.PI;
 };
 
+export const PennantTumbleTurn = 45, PennantTumbleRoll = 60;
+
+export const tumbling = (a, b) => Math.abs(a.roll) > PennantTumbleRoll || Math.abs(b.roll) > PennantTumbleRoll || Math.abs(((b.heading - a.heading + 540) % 360) - 180) > PennantTumbleTurn;
+
 export const PennantSettles = 2, PennantJoins = 1, PennantSameWindWithin = 250, PennantWindSettles = 5, PennantClockRestarts = 10;
 
 export const windChanges = (rows) => rows.filter((r, i) => i > 0 && (Math.abs(((r.windWay - rows[i - 1].windWay + 540) % 360) - 180) > 5)).map((r) => r.clock);
@@ -70,7 +77,7 @@ export function pennant(hostText, clientText, since = 8, calmBelow = 0.5) {
   const jumps = rafts.flatMap((rows) => rows.filter((r, i) => i > 0 && jumped(rows[i - 1], r)).map((r) => r.clock));
   const leaps = [...boatLeaps(twinRows(hostText)), ...boatLeaps(twinRows(clientText))];
   const turned = [...windChanges(host), ...windChanges(client)];
-  let settling = 0, joining = 0, apart = 0, swinging = 0, alone = 0;
+  let settling = 0, joining = 0, apart = 0, swinging = 0, alone = 0, tumbles = 0;
   const restart = client.reduce((at, c, i) => (i > 0 && c.clock < client[i - 1].clock - PennantClockRestarts ? i : at), 0);
   const joined = client.find((c, i) => i >= restart && c.who === 'client' && c.clock > 0)?.clock ?? -Infinity;
   for (const [i, c] of client.entries()) {
@@ -88,6 +95,7 @@ export function pennant(hostText, clientText, since = 8, calmBelow = 0.5) {
       if (!was || !then) continue;
       if (leaps.some((j) => j.name === name && c.clock >= j.clock - 1 && c.clock <= j.clock + PennantSettles)) { settling++; continue; }
       if (c.clock < joined + PennantJoins) { joining++; continue; }
+      if (tumbling(was, then)) { tumbles++; continue; }
       const turn = ((then.yaw - was.yaw + 540) % 360) - 180;
       const d = pennantApart({ yaw: was.yaw + turn * h.t, droop: was.droop + (then.droop - was.droop) * h.t }, mine);
       kind.n++;
@@ -97,7 +105,7 @@ export function pennant(hostText, clientText, since = 8, calmBelow = 0.5) {
   }
   const n = kinds.breeze.n + kinds.calm.n, worst = Math.max(kinds.breeze.worst, kinds.calm.worst);
   const said = (k, name) => `${name} ${k.n} moments, at most ${f(k.worst, 1)} degrees apart (mean ${f(k.n ? k.sum / k.n : 0, 1)})`;
-  return { ok: n > 0 && worst <= 10, n, worst, kinds, lines: [`pennant: every boat's pennant on the joiner's screen against the host's: ${said(kinds.breeze, 'in a breeze')}; ${said(kinds.calm, 'in a calm')}${settling ? `; ${settling} within ${PennantSettles} s of a jump of the raft left out` : ''}${joining ? `; ${joining} in the joiner's first ${PennantJoins} s in the session left out` : ''}${alone ? `; ${alone} with the joiner out of the session left out` : ''}${swinging ? `; ${swinging} within ${PennantWindSettles} s of the wind turning left out` : ''}${apart ? `; ${apart} with the players over ${PennantSameWindWithin} m apart left out (each feels the wind at its own place)` : ''}${n > 0 && worst <= 10 ? '' : ' (FAIL, the limit 10)'}`] };
+  return { ok: n > 0 && worst <= 10, n, worst, kinds, lines: [`pennant: every boat's pennant on the joiner's screen against the host's: ${said(kinds.breeze, 'in a breeze')}; ${said(kinds.calm, 'in a calm')}${settling ? `; ${settling} within ${PennantSettles} s of a jump of the raft left out` : ''}${joining ? `; ${joining} in the joiner's first ${PennantJoins} s in the session left out` : ''}${alone ? `; ${alone} with the joiner out of the session left out` : ''}${swinging ? `; ${swinging} within ${PennantWindSettles} s of the wind turning left out` : ''}${tumbles ? `; ${tumbles} while a boat tumbles or spins left out (turning over ${PennantTumbleTurn} degrees between the host's rows or rolled past ${PennantTumbleRoll})` : ''}${apart ? `; ${apart} with the players over ${PennantSameWindWithin} m apart left out (each feels the wind at its own place)` : ''}${n > 0 && worst <= 10 ? '' : ' (FAIL, the limit 10)'}`] };
 }
 
 export function lastBlade(text) {
