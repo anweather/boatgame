@@ -173,6 +173,7 @@ public class FishingLineTests
     [Test]
     public void TheSameOnTwoMachines()
     {
+        int hostBites = 0, joinBites = 0;
         for (long place = 0; place < 300; place++)
         {
             var hostLine = new FishingLine(place);
@@ -185,6 +186,31 @@ public class FishingLineTests
             Assert.AreEqual(hostEnd, joinEnd, $"line {place}");
             Assert.AreEqual(hostBook.Last.moment.began, joinBook.Last.moment.began, $"line {place}: the twitch at the same moment");
             Assert.AreEqual(hostBook.Last.tick, joinBook.Last.tick, $"line {place}");
+            if (hostEnd == ChanceEnd.Happened || hostEnd == ChanceEnd.Passed) hostBites++;
+            if (joinEnd == ChanceEnd.Happened || joinEnd == ChanceEnd.Passed) joinBites++;
         }
+        TestContext.Out?.WriteLine($"{hostBites} of 300 lines bit");
+        Assert.That(hostBites, Is.GreaterThan(150), "most lines bite in an hour");
+        Assert.AreEqual(hostBites, joinBites, "as many bites on the other machine");
+    }
+
+    [Test]
+    public void ABigClockJumpNeverSettlesABiteUnseen()
+    {
+        int settled = 0, stale = 0;
+        for (long place = 0; place < 2000; place++)
+        {
+            var book = new ChanceBook(Seed);
+            var line = new FishingLine(place);
+            double now = 1000.0 + place * 13.0;
+            line.Step(book, now, 3f);
+            if (book.IsWaiting) continue;
+            now += 3600.0;
+            var end = line.Step(book, now, 3f);
+            if (end is ChanceEnd.Happened or ChanceEnd.Passed) settled++;
+            if (book.IsWaiting && book.Waiting.began + ChanceBook.Seen <= now) stale++;
+        }
+        Assert.AreEqual(0, settled, "an hour's jump of the clock settles no bite the crew never saw twitch");
+        Assert.AreEqual(0, stale, "a twitch begun on the jump is one the crew can still see");
     }
 }

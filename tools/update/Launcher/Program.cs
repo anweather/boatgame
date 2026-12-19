@@ -32,7 +32,7 @@ namespace BoatLauncher
             if (command.Feed == null && File.Exists(baked)) command.Feed = File.ReadAllText(baked).Trim();
             var manager = Manager(command.Feed ?? here, null, false);
             if (manager == null || !manager.IsInstalled)
-                return StartGame(here, command, "Boat (not installed: no updates)");
+                return StartGame(here, command, UpdateLine.NotInstalled);
             string root = Directory.GetParent(Path.TrimEndingDirectorySeparator(VelopackLocator.Current.AppContentDir)).FullName;
             logPath = Path.Combine(root, LogName);
             string current = manager.CurrentVersion.ToString();
@@ -46,9 +46,9 @@ namespace BoatLauncher
 
             if (choices.GoBack) return GoBack(root, here, command, choices, choicesPath, current);
             if (choices.Held)
-                return StartGame(here, command, $"Boat {current} ({choices.Channel}), staying on this version: no updates until you let go");
+                return StartGame(here, command, UpdateLine.StayingOn(current, choices.Channel));
             if (command.Feed == null)
-                return StartGame(here, command, $"Boat {current}, no updates: this copy names no feed");
+                return StartGame(here, command, UpdateLine.NoPlaceToLook(current));
 
             bool otherChannel = choices.Channel != VelopackLocator.Current.Channel;
             var updater = Manager(command.Feed, choices.Channel, otherChannel);
@@ -59,6 +59,7 @@ namespace BoatLauncher
                 updater.WaitExitThenApplyUpdates(pending, true, true, command.Kept.ToArray());
                 return 0;
             }
+            Log($"asking the feed for {choices.Channel}, waiting at most {command.CheckSeconds} s");
             var check = Task.Run(() => updater.CheckForUpdatesAsync());
             UpdateInfo update;
             try
@@ -66,7 +67,7 @@ namespace BoatLauncher
                 if (!check.Wait(TimeSpan.FromSeconds(command.CheckSeconds)))
                 {
                     Log($"no answer from the feed in {command.CheckSeconds} s: started as it is, still asking");
-                    StartGame(here, command, $"Boat {current} ({choices.Channel}), not checked: no answer from the updates");
+                    StartGame(here, command, UpdateLine.NoAnswerYet(current, choices.Channel));
                     return InTheBackground(root, updater, check, choices.Channel);
                 }
                 update = check.Result;
@@ -74,12 +75,12 @@ namespace BoatLauncher
             catch (Exception e)
             {
                 Log($"check failed ({Inner(e).Message}): started as it is");
-                return StartGame(here, command, $"Boat {current} ({choices.Channel}), not checked: no network");
+                return StartGame(here, command, UpdateLine.NoInternet(current, choices.Channel));
             }
             if (update == null)
             {
                 Log($"checked: {current} is the newest on {choices.Channel}");
-                return StartGame(here, command, $"Boat {current} ({choices.Channel}), up to date");
+                return StartGame(here, command, UpdateLine.UpToDate(current, choices.Channel));
             }
             string target = update.TargetFullRelease.Version.ToString();
             long bytes = Bytes(update);
@@ -87,7 +88,7 @@ namespace BoatLauncher
             if (bytes > command.NowAtMost)
             {
                 Log($"{target} is over {command.NowAtMost / 1048576.0:0.##} MB: started as it is, downloading it for the next start");
-                StartGame(here, command, $"Boat {current} ({choices.Channel}), {target} is downloading: it starts next time");
+                StartGame(here, command, UpdateLine.Downloading(current, choices.Channel, target));
                 return InTheBackground(root, updater, Task.FromResult(update), choices.Channel);
             }
             try
@@ -101,7 +102,7 @@ namespace BoatLauncher
             catch (Exception e)
             {
                 Log($"update to {target} failed ({Inner(e).Message}): started as it is");
-                return StartGame(here, command, $"Boat {current} ({choices.Channel}), the update to {target} failed: started as it was");
+                return StartGame(here, command, UpdateLine.UpdateFailed(current, choices.Channel, target));
             }
         }
 
@@ -150,7 +151,7 @@ namespace BoatLauncher
                     choices.StayOn = current;
                     choices.Write(choicesPath);
                     Log("go back: no version before this one is kept or in the feed: staying on this one");
-                    return StartGame(here, command, $"Boat {current} ({choices.Channel}), cannot go back: no version before this one is kept");
+                    return StartGame(here, command, UpdateLine.NothingToGoBackTo(current, choices.Channel));
                 }
                 var update = check.Result;
                 string target = update.TargetFullRelease.Version.ToString();
@@ -166,7 +167,7 @@ namespace BoatLauncher
                 choices.StayOn = current;
                 choices.Write(choicesPath);
                 Log($"go back failed ({Inner(e).Message}): staying on {current}");
-                return StartGame(here, command, $"Boat {current} ({choices.Channel}), going back failed: staying on this version");
+                return StartGame(here, command, UpdateLine.GoingBackFailed(current, choices.Channel));
             }
         }
 
@@ -254,12 +255,12 @@ namespace BoatLauncher
             string channel = $"Boat {current}, {choices.Channel} channel.";
             if (choices.Held)
             {
-                int answer = MessageBoxW(IntPtr.Zero, $"{channel}\nStaying on this version: no updates are taken.\n\nYes: take updates again from this start.\nNo: play this version.", "Boat", 0x4 | 0x20);
+                int answer = MessageBoxW(IntPtr.Zero, $"{channel}\nStaying on this version: no updates are taken.\n\nYes: take updates again, starting now.\nNo: stay on this version.", "Boat", 0x4 | 0x20);
                 if (answer == 6) { choices.StayOn = null; choices.GoBack = false; }
                 return;
             }
             string backTo = kept != null ? $"go back to {kept} (kept on this computer)" : "go back to the version before (fetched)";
-            int choice = MessageBoxW(IntPtr.Zero, $"{channel}\nUpdates are taken at each start.\n\nYes: {backTo} and stay on it.\nNo: stay on {current}, take no updates.\nCancel: just play.", "Boat", 0x3 | 0x20);
+            int choice = MessageBoxW(IntPtr.Zero, $"{channel}\nUpdates are taken at each start.\n\nYes: {backTo} and stay on it.\nNo: stay on {current} and take no updates.\nCancel: change nothing and play.", "Boat", 0x3 | 0x20);
             if (choice == 6) choices.GoBack = true;
             else if (choice == 7) choices.StayOn = current;
         }

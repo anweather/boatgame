@@ -115,7 +115,7 @@ public static class ShipPlan
     {
         public string name;
         public int index;
-        public float z, diameter, truck, shrouds;
+        public float z, diameter, truck, shrouds, bracedShort;
         public float Foot => HullPlan.BottomAt(Lines, z) + 0.3f;
         public (float high, float length)[] yards;
         public float Deck => MainDeck;
@@ -202,9 +202,9 @@ public static class ShipPlan
 
     public static readonly Mast[] Masts =
     {
-        new Mast { name = "main mast", index = 0, z = MastForward, diameter = 0.65f, shrouds = -0.9f, truck = MainDeck + 21f, yards = new[] { (MainDeck + 10f, 13f), (MainDeck + 17.5f, 9.5f) } },
-        new Mast { name = "fore mast", index = 1, z = MastForward + MastSpread, diameter = 0.6f, shrouds = -1.6f, truck = MainDeck + 18.5f, yards = new[] { (MainDeck + 8.8f, 11.6f), (MainDeck + 15.4f, 8.6f) } },
-        new Mast { name = "mizzen mast", index = 2, z = MastForward - MastSpread, diameter = 0.55f, shrouds = -0.9f, truck = MainDeck + 16f, yards = new[] { (MainDeck + 7.8f, 10.2f), (MainDeck + 13.6f, 7.6f) } },
+        new Mast { name = "main mast", index = 0, z = MastForward, diameter = 0.65f, shrouds = -2.2f, bracedShort = 37f, truck = MainDeck + 21f, yards = new[] { (MainDeck + 10f, 13f), (MainDeck + 17.5f, 9.5f) } },
+        new Mast { name = "fore mast", index = 1, z = MastForward + MastSpread, diameter = 0.6f, shrouds = -2.0f, bracedShort = 37f, truck = MainDeck + 18.5f, yards = new[] { (MainDeck + 8.8f, 11.6f), (MainDeck + 15.4f, 8.6f) } },
+        new Mast { name = "mizzen mast", index = 2, z = MastForward - MastSpread, diameter = 0.55f, shrouds = -1.3f, bracedShort = 28f, truck = MainDeck + 16f, yards = new[] { (MainDeck + 7.8f, 10.2f), (MainDeck + 13.6f, 7.6f) } },
     };
 
     public static Mast MainMast => Masts[0];
@@ -390,7 +390,7 @@ public static class ShipPlan
     static Vector3 NestHead(float side, float footZ)
     {
         var m = MainMast;
-        var way = new Vector2(side * 1f, (footZ - m.z) * 0.25f).normalized;
+        var way = new Vector2(side * 1f, (footZ - m.z) * 0.6f).normalized;
         float r = NestRadius - 0.05f;
         return new Vector3(way.x * r, NestFloor - LadderUnderTop, m.z + way.y * r);
     }
@@ -565,6 +565,7 @@ public static class ShipPlan
         d.slipsAcross = SlipsAcross;
         d.rudderArea = RudderArea;
         d.seaAnchorArea = SeaAnchorArea;
+        d.seaAnchorLine = SeaAnchorLine;
         d.windage = Windage;
         d.windageAhead = WindageAhead;
         d.pumpStroke = PumpStroke;
@@ -610,7 +611,7 @@ public static class ShipPlan
         return fore - aft;
     }
     public const float SlipsAcross = 1f;
-    public const float RudderArea = 2.4f, SeaAnchorArea = 14f, Windage = 120f, PumpStroke = 0.12f;
+    public const float RudderArea = 2.4f, SeaAnchorArea = 14f, SeaAnchorLine = 70f, Windage = 120f, PumpStroke = 0.12f;
     public const float WindageAhead = Windage * Breadth / Length;
 
     public static float UnderAt(BoatDesign d, float z) => Fin.UnderAt(d, Waterline, z);

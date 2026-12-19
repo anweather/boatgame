@@ -5,7 +5,7 @@ using UnityEngine;
 public static class ShipOars
 {
     public const float Sweep = 22f, Lift = 0.45f, Loom = 0.08f, BladeLong = 1.1f, BladeWide = 0.22f, BladeThick = 0.035f, Easy = 0.4f;
-    public const float RackLow = 0.3f, RackStep = 0.12f, RackClear = 0.03f, RackMiddle = 0f, ShipAfter = 4f;
+    public const float RackLow = 0.3f, RackStep = 0.12f, RackClear = 0.03f, RackMiddle = 0f, RackStagger = 0.03f, ShipAfter = 4f;
 
     public static readonly Vector3[] Ports = new List<Vector3>(ShipPlan.OarPorts()).ToArray();
     public static readonly Vector3[] Blades = new List<Vector3>(ShipPlan.OarBlades()).ToArray();
@@ -16,13 +16,13 @@ public static class ShipOars
 
     public static bool Starboard(int i) => Ports[i].x > 0f;
 
-    public static List<ShipParts.Part> Parts()
+    public static List<BuiltParts.Part> Parts()
     {
         float loomLong = ShipPlan.OarInboard + Outboard - BladeLong * 0.5f;
-        return new List<ShipParts.Part>
+        return new List<BuiltParts.Part>
         {
-            new ShipParts.Part(ShipParts.Kind.Oar, KitLook.FreshPlank, ShipParts.Shape.Round, new Vector3(0f, 0f, -ShipPlan.OarInboard + loomLong * 0.5f), new Vector3(Loom, Loom, loomLong), Quaternion.identity, "an oar"),
-            new ShipParts.Part(ShipParts.Kind.Blade, KitLook.FreshPlank, ShipParts.Shape.Box, new Vector3(0f, 0f, Outboard), new Vector3(BladeThick, BladeWide, BladeLong), Quaternion.identity, "an oar"),
+            new BuiltParts.Part(BuiltParts.Kind.Oar, KitLook.FreshPlank, BuiltParts.Shape.Round, new Vector3(0f, 0f, -ShipPlan.OarInboard + loomLong * 0.5f), new Vector3(Loom, Loom, loomLong), Quaternion.identity, "an oar"),
+            new BuiltParts.Part(BuiltParts.Kind.Blade, KitLook.FreshPlank, BuiltParts.Shape.Box, new Vector3(0f, 0f, Outboard), new Vector3(BladeThick, BladeWide, BladeLong), Quaternion.identity, "an oar"),
         };
     }
 
@@ -82,13 +82,13 @@ public static class ShipOars
     public static Vector3 RackPlace(int i)
     {
         RackWorkedOut++;
-        float y = RackHigh(i), half = (Tip + ShipPlan.OarInboard) * 0.5f, inside = float.PositiveInfinity;
+        float y = RackHigh(i), half = (Tip + ShipPlan.OarInboard) * 0.5f + RackStagger, inside = float.PositiveInfinity;
         for (float z = RackMiddle - half; z <= RackMiddle + half + 1e-3f; z += 0.1f)
             foreach (float at in new[] { y - BladeWide * 0.5f, y + BladeWide * 0.5f })
                 inside = Mathf.Min(inside, ShipPlan.Inside(z, at));
         float along = (Tip - ShipPlan.OarInboard) * 0.5f, forward = BladeForwardInRack(i) ? 1f : -1f;
         float x = inside - Loom * 0.5f - RackClear;
-        return new Vector3(Starboard(i) ? x : -x, y, RackMiddle - forward * along);
+        return new Vector3(Starboard(i) ? x : -x, y, RackMiddle - forward * (along - RackStagger));
     }
 
     public static Vector3 FigureAt(int i)

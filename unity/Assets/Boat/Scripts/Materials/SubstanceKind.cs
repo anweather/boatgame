@@ -26,7 +26,16 @@ public sealed class SubstanceKind
     public static readonly SubstanceKind Wool = new(Substance.Cloth, "wool", new TintRatio(0.94623655, 0.9770115, 1.027027));
     public static readonly SubstanceKind DarkSkin = new(Substance.Skin, "dark", new TintRatio(0.65454547, 0.63157894, 0.6153846));
 
-    public static readonly SubstanceKind[] All = { Oak, Ash, Pine, Palm, Flint, Chalk, Sarsen, Flax, Wool, DarkSkin };
+    public static readonly SubstanceKind ForageFish = new(Substance.Fish, "forage fish", new TintRatio(0.95, 1, 1.05));
+    public static readonly SubstanceKind ReefFish = new(Substance.Fish, "reef fish", new TintRatio(1.1, 0.85, 0.6));
+    public static readonly SubstanceKind HunterFish = new(Substance.Fish, "hunter fish", TintRatio.Same);
+    public static readonly SubstanceKind BottomFish = new(Substance.Fish, "bottom fish", new TintRatio(0.7, 0.62, 0.5));
+    public static readonly SubstanceKind RoamerFish = new(Substance.Fish, "roamer fish", new TintRatio(0.8, 0.88, 1.05));
+    public static readonly SubstanceKind NightFish = new(Substance.Fish, "night fish", new TintRatio(0.6, 0.4, 0.38));
+
+    public static readonly SubstanceKind[] Fish = { ForageFish, ReefFish, HunterFish, BottomFish, RoamerFish, NightFish };
+
+    public static readonly SubstanceKind[] All = { Oak, Ash, Pine, Palm, Flint, Chalk, Sarsen, Flax, Wool, DarkSkin, ForageFish, ReefFish, HunterFish, BottomFish, RoamerFish, NightFish };
 
     public static SubstanceKind Named(string name)
     {

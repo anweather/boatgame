@@ -297,6 +297,7 @@ public class SoundMeter : MonoBehaviour
         else overRun = 0;
         overLongest = Mathf.Max(overLongest, overRun > 1 ? overRun : 0);
         seconds.Add(level);
+        if (TourRunner.Active) Debug.Log(Said(level));
         stretchPeak = Mathf.Max(stretchPeak, PeakDb);
         stretchSum += sum;
         stretchCount += count;
@@ -306,6 +307,13 @@ public class SoundMeter : MonoBehaviour
         windowFor = 0f;
         var keys = groupSum.Keys.ToList();
         foreach (var k in keys) groupSum[k] = 0.0;
+    }
+
+    string Said(float level)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        return string.Format(inv, "SOUND second to {0:0.000} frame {1}: {2:0.000} dB, {3} samples; ", GameClock.Time, GameClock.Frame, level, count)
+            + string.Join(", ", groupSum.OrderBy(g => g.Key, System.StringComparer.Ordinal).Select(g => string.Format(inv, "{0} {1:0.000}", g.Key.ToLowerInvariant(), g.Value > 0.0 ? Noise.Db(Mathf.Sqrt((float)(g.Value / System.Math.Max(count, 1)))) : -120f)));
     }
 
     public string Playing()

@@ -13,7 +13,7 @@ public static class MadeIslandsInPlay
     static void Begin()
     {
         main = Thread.CurrentThread.ManagedThreadId;
-        On = MadeIslandsSwitch.On(System.Environment.GetCommandLineArgs(), Settings.MadeIslandsKept);
+        On = MadeIslandsSwitch.On(CommandLine.Given, Settings.MadeIslandsKept);
         MadeIslands.Making = null;
         if (On)
         {
@@ -58,7 +58,7 @@ public static class MadeIslandsInPlay
 
     static void Keep()
     {
-        bool off = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), CacheOff) >= 0;
+        bool off = CommandLine.Has(CacheOff);
         IslandsKept.Folder = off ? null : CacheFolder();
         Debug.Log(off ? "ISLANDS kept: off (" + CacheOff + ")" : "ISLANDS kept in " + IslandsKept.Folder + ", fingerprint " + IslandsKept.Fingerprint);
     }

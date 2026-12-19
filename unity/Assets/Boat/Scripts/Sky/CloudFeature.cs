@@ -25,7 +25,6 @@ public class CloudFeature : ScriptableRendererFeature
     [Range(0.02f, 1f)] public float raysBlend = 0.03f;
     [Tooltip("Trace only one pixel in four of the clouds' picture each frame (each is traced anew every fourth frame, and kept from the history between): a quarter of the tracing. Off: every pixel every frame.")]
     public bool quarter = true;
-    /// <summary>The player's detail is high (Play/Settings): every pixel every frame, whatever quarter says.</summary>
     public static bool FullDetail;
     public static bool Still;
     const int TracesInEditor = 32;
@@ -81,7 +80,6 @@ public class CloudFeature : ScriptableRendererFeature
         HazeLineId = Shader.PropertyToID("_HazeLine"),
         RaysHistoryId = Shader.PropertyToID("_CloudRaysHistory"), RaysBlendId = Shader.PropertyToID("_CloudRaysBlend"), MovedId = Shader.PropertyToID("_CloudMoved");
 
-    // The camera's axes and half-field-of-view tangents: how a direction maps into the pass's texture.
     struct View
     {
         public Vector3 right, up, forward, at;
@@ -336,7 +334,6 @@ public class CloudFeature : ScriptableRendererFeature
         }
     }
 
-    // For cameras without the pass: the skybox marches the clouds itself, with fewer steps.
     class NoCloudsPass : ScriptableRenderPass
     {
         class Data { }

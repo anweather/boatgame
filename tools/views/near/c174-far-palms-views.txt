@@ -1,0 +1,8 @@
+# The grown home island's far palms (C174, the user's ruling of 2026-12-12: palms whole only to about 180 m, not 280 m): the same eyes with the line at 280 m and at 180 m, palms 150 to 300 m off.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+sea-220-tele     12    sea:220,2                 in          2    30  -  -  -
+sea-220          12    sea:220,2                 in          3    60  -  -  -
+sea-320          16    sea:320,3                 in          3    45  -  -  -
+dock-ridge       10    dock:-10,1.7              in          8    60  -  -  -
+sea-120          12    sea:120,1.7               in          3    60  -  -  -
+sea-160-tele     12    sea:160,1.7               in+25       2    30  -  -  -

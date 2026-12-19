@@ -1,0 +1,11 @@
+# E1106: the sky at five lights, toward the sun, away from it and up, from the sea with fair clouds held off (high=0,humidity=0.1). Taken with views.mjs --game -views-saved --game 1920x1080, then again with --game -sky-table.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+noon-sun  12  sea:300,1.7  sun  20  70  humidity=0.1,overcast=0,mid=0,high=0  -  -
+noon-up  12  sea:300,1.7  out  70  80  humidity=0.1,overcast=0,mid=0,high=0  -  -
+noon-away  12  sea:300,1.7  out  5  70  humidity=0.1,overcast=0,mid=0,high=0  -  -
+golden-sun  17.3  sea:300,1.7  sun  4  70  humidity=0.1,overcast=0,mid=0,high=0  -  -
+golden-away  17.3  sea:300,1.7  out  4  70  humidity=0.1,overcast=0,mid=0,high=0  -  -
+sunset-sun  17.9  sea:300,1.7  sun  3  70  humidity=0.1,overcast=0,mid=0,high=0  -  -
+sunset-away  17.9  sea:300,1.7  out  3  70  humidity=0.1,overcast=0,mid=0,high=0  -  -
+dusk-sun  18.4  sea:300,1.7  sun  4  70  humidity=0.1,overcast=0,mid=0,high=0  -  -
+night  23  sea:300,1.7  0  25  70  humidity=0.1,overcast=0,mid=0,high=0  -  -

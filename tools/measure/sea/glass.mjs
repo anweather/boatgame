@@ -22,14 +22,14 @@ const r = async (code) => editor.text(await editor.evaluate(code));
 const meant = { day: [20, 90], dusk: [-6, 3], night: [-90, -18] };
 
 const state = `var inv = System.Globalization.CultureInfo.InvariantCulture; var sky = SkyInScene.Handed.InScene; var c = Castaway.Instance; var raft = UnityEngine.Camera.main.transform.position;
-var sun = UnityEngine.Mathf.Asin(Sky.SunDirection(sky.hour, sky.latitude).y) * UnityEngine.Mathf.Rad2Deg;
+var sun = UnityEngine.Mathf.Asin(Sky.SunDirection(sky.hour, sky.Latitude).y) * UnityEngine.Mathf.Rad2Deg;
 var spells = WeatherKinds.Spells(Calm.Weather, sky.seed, c.GlassAt, GameClock.World - 900.0, 1800.0, Pace.Settings);
 double goes = double.NaN, comes = double.NaN; foreach (var s in spells) if (s.comes <= GameClock.World && s.goes >= GameClock.World) { comes = s.comes; goes = s.goes; }
 return string.Format(inv, "{0:0.00} {1:0.0} {2:0.0} {3:0.0} {4:0.0} {5:0.0} {6:0.0} {7:0.000} {8:0.00}", sky.hour, sun, GameClock.World, comes, goes, raft.x, raft.z, sky.WindHere.magnitude, SeaInScene.Handed.InScene.WindAt(raft).magnitude);`;
 
 async function shoot(name) {
   if (!folder) return;
-  const toward = name.includes('dusk') ? 'var s = Sky.SunDirection(SkyInScene.Handed.InScene.hour, SkyInScene.Handed.InScene.latitude); var d = new UnityEngine.Vector2(s.x, s.z);' : 'var w = SeaInScene.Handed.InScene.weather.windToward; var d = w.sqrMagnitude > 0.01f ? -w : new UnityEngine.Vector2(0f, 1f);';
+  const toward = name.includes('dusk') ? 'var s = Sky.SunDirection(SkyInScene.Handed.InScene.hour, SkyInScene.Handed.InScene.Latitude); var d = new UnityEngine.Vector2(s.x, s.z);' : 'var w = SeaInScene.Handed.InScene.weather.windToward; var d = w.sqrMagnitude > 0.01f ? -w : new UnityEngine.Vector2(0f, 1f);';
   await r(`var cam = UnityEngine.Camera.main; ${toward}
 float yaw = UnityEngine.Mathf.Atan2(d.x, d.y) * UnityEngine.Mathf.Rad2Deg; var at = cam.transform.position;
 cam.transform.SetPositionAndRotation(new UnityEngine.Vector3(at.x, SeaInScene.Handed.InScene.level + 2.5f, at.z), UnityEngine.Quaternion.Euler(4f, yaw, 0f)); return 1;`);
@@ -95,7 +95,7 @@ UnityEngine.Shader.SetGlobalVector("_SeaFlashAt", new UnityEngine.Vector4(f.x, f
 }
 
 const awayFromMoon = 'var m = SkyInScene.Handed.InScene.MoonDirection; var d = new UnityEngine.Vector2(-m.x, -m.z); if (d.sqrMagnitude < 0.01f) d = new UnityEngine.Vector2(0f, 1f);';
-const towardSun = 'var s = Sky.SunDirection(SkyInScene.Handed.InScene.hour, SkyInScene.Handed.InScene.latitude); var d = new UnityEngine.Vector2(s.x, s.z);';
+const towardSun = 'var s = Sky.SunDirection(SkyInScene.Handed.InScene.hour, SkyInScene.Handed.InScene.Latitude); var d = new UnityEngine.Vector2(s.x, s.z);';
 const upwind = 'var w = SeaInScene.Handed.InScene.weather.windToward; var d = w.sqrMagnitude > 0.01f ? -w : new UnityEngine.Vector2(0f, 1f);';
 
 const sailing = `var inv = System.Globalization.CultureInfo.InvariantCulture; var eye = UnityEngine.Camera.main.transform.position; Boat raft = null;

@@ -39,7 +39,7 @@ async function standUp() {
 
 async function takePlace(i) {
   const from = await ev(`var p = places[${i}]; var spot = p.Spot(0);
-UnityEngine.Vector3 stand = spot + p.Way * (p.kind == RestingPlaces.Kind.Bed ? 0.9f : 1.1f); if (p.kind == RestingPlaces.Kind.Bed) { var h = Village.Instance.Huts[p.hut]; stand.y = h.middle.y + HutPlan.FloorUp + 0.02f; }
+UnityEngine.Vector3 stand = spot + p.Way * (p.kind == RestingPlaces.Kind.Bed ? 0.9f : 1.1f); if (p.kind == RestingPlaces.Kind.Bed) { var huts = Village.Instance.Huts; stand.y = p.hut < huts.Count ? huts[p.hut].middle.y + HutPlan.FloorUp + 0.02f : Village.Instance.Rooms[p.hut - huts.Count].floor.y + 0.02f; }
 var d = spot - stand; d.y = 0f; s.Strand(stand + UnityEngine.Vector3.up * 0.05f, UnityEngine.Mathf.Atan2(d.x, d.z) * UnityEngine.Mathf.Rad2Deg); s.TestMove(UnityEngine.Vector2.zero); s.TestLook(() => spot); return p.kind.ToString();`);
   await editor.frames(40);
   await ev('s.TestClose(true); return 1;');

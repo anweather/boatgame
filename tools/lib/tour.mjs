@@ -1,14 +1,42 @@
 // The scripted run's file (tools/check/tour.mjs): the commit line, the game's lines, and the closing line that sums the run up in one number, the same one tools/tour.sh made with sha1sum.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 export const wallLine = /^\(the tour took /;
 export const slowest = /slowest frame -?\d* ms/;
 export const hashLine = 'the run in one number: ';
+export const cutShort = 'cut short: the game did not finish in';
+export const stoppedEarly = 'the game stopped before the end of the run:';
+export const wasCutShort = (text) => text.split('\n').some((l) => l.startsWith(cutShort) || l.startsWith(stoppedEarly));
+export const swimOrWrapEnd = /^errors in the log: /;
+
+export function closed(text) {
+  const lines = gameLines(text).filter((l) => l.trim() !== '' && !l.startsWith(hashLine));
+  const last = lines.at(-1) ?? '';
+  return wallLine.test(last) || swimOrWrapEnd.test(last);
+}
+
+export function runEnding(runText, code, seconds) {
+  if (code === null) return `${cutShort} ${seconds} s of the clock and was stopped\n`;
+  if (code === 0 && closed(runText)) return '';
+  const last = gameLines(runText).filter((l) => l.trim() !== '').at(-1);
+  return `${stoppedEarly} its exit code ${code}, its last line: ${last ? last.slice(0, 160) : '(none)'}\n`;
+}
 
 export const firstMastHeld = (text) => /^9 the first crossing: .*, the mast held/m.test(text);
+
+export function runFaults(text) {
+  const faults = [];
+  const ended = text.split('\n').find((l) => l.startsWith(cutShort) || l.startsWith(stoppedEarly));
+  if (ended) faults.push(ended.startsWith(cutShort) ? `the run cut short: ${ended}` : ended);
+  if (firstMastHeld(text)) faults.push('the first crossing: the gust did NOT break the mast (line 9)');
+  const start = text.split('\n').find((l) => l.startsWith('0 the start aboard'));
+  if (!start) faults.push('the start aboard: its game wrote no line (line 0)');
+  else if (!/\| upright$/.test(start)) faults.push('the start aboard: the raft did NOT stay upright (line 0)');
+  return faults;
+}
 
 export function summed(lines) {
   const kept = lines.filter((l) => !wallLine.test(l)).map((l) => l.replace(slowest, 'slowest frame _ ms'));
@@ -55,8 +83,22 @@ export function buildSaid(logs, mark, name) {
 
 export const buildWorked = (said) => typeof said === 'string' && said.includes(' build: Succeeded');
 
-export function needsBuild(game, stamp, assets) {
+export const buildParts = ['unity/Assets', 'unity/Packages', 'unity/ProjectSettings', 'packages'];
+
+export function buildSource(root, parts = buildParts) {
+  const git = (args, input) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', input, maxBuffer: 1 << 30 });
+  if (git(['rev-parse', '--git-dir']).status !== 0) return null;
+  const trees = git(['ls-tree', 'HEAD', '--', ...parts]).stdout ?? '';
+  const changed = git(['diff', 'HEAD', '--binary', '--no-color', '--no-ext-diff', '--', ...parts]).stdout ?? '';
+  const added = (git(['ls-files', '-z', '--others', '--exclude-standard', '--', ...parts]).stdout ?? '').split('\0').filter(Boolean);
+  const addedHashes = added.length ? git(['hash-object', '--stdin-paths'], added.join('\n') + '\n').stdout ?? '' : '';
+  const sum = createHash('sha1').update(trees).update('\0').update(changed).update('\0').update(added.join('\n')).update('\0').update(addedHashes);
+  return 'built from ' + sum.digest('hex');
+}
+
+export function needsBuild(game, stamp, assets, source = null) {
   if (!existsSync(game) || !existsSync(stamp)) return true;
+  if (source !== null && readFileSync(stamp, 'utf8').trim() !== source) return true;
   return changedSince(assets, statSync(stamp).mtimeMs);
 }
 

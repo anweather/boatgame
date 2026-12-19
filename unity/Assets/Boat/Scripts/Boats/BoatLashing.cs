@@ -107,6 +107,25 @@ public sealed class BoatLashing
 
     static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z).normalized;
 
+    public static bool Restore(Boat keep, Boat join, int beams)
+    {
+        if (keep == null || join == null || keep == join) return false;
+        if (join.LashedTo == null)
+        {
+            if (join.Lashing.Lashed.Count > 0 || keep.LashedTo != null) return false;
+            var p = keep.transform.InverseTransformPoint(join.transform.position);
+            float far = LashPlan.Farthest(keep.design, join.design);
+            p.x = Mathf.Clamp(p.x, -far, far);
+            var placed = LashPlan.Placed(keep.design, join.design, p);
+            foreach (var l in keep.Lashing.Lashed)
+                if (Mathf.Sign(l.transform.localPosition.x) == Mathf.Sign(placed.x)) placed.x = -placed.x;
+            keep.Lashing.Take(join, placed);
+        }
+        else if (join.LashedTo != keep) return false;
+        while (keep.Lashing.BeamsTo(join) < Mathf.Min(beams, LashPlan.MostBeams)) keep.Lashing.AddBeam(join);
+        return true;
+    }
+
     void Take(Boat b, Vector3 placed)
     {
         boat.Afloat.Stir();
@@ -127,12 +146,24 @@ public sealed class BoatLashing
         AddBeam(b);
     }
 
+    public const float Thick = 0.12f;
+
     void AddBeam(Boat b)
     {
         int n = BeamsTo(b);
         var at = LashPlan.BeamAt(boat.design, b.design, b.transform.localPosition, n);
         var made = new Beam(boat, b, at.z, LashPlan.Strength(boat.beamStrength, b.design, b.transform.localPosition.x));
-        made.look = BoatLook.Round(boat.transform, "Beam", boat.trimMaterial, at, 0.12f, Mathf.Abs(b.transform.localPosition.x) + 0.6f, Quaternion.Euler(0f, 0f, 90f));
+        float length = Mathf.Abs(b.transform.localPosition.x) + 0.6f;
+        made.look = BoatLook.Round(boat.transform, "Beam", BuildingKit.Of(KitLook.Log) is { } log ? log : boat.trimMaterial, at, Thick, length, Quaternion.Euler(0f, 0f, 90f));
+        var lashings = new GameObject("Lashings").transform;
+        lashings.SetParent(made.look, false);
+        lashings.localScale = new Vector3(1f / Thick, 2f / length, 1f / Thick);
+        var turns = new System.Collections.Generic.List<BuiltParts.Part>();
+        var across = Quaternion.Inverse(made.look.localRotation);
+        float side = Mathf.Sign(b.transform.localPosition.x);
+        foreach (var q in new[] { new Vector3(side * HullShape.HalfWidth(boat.design, at.z), at.y, at.z), new Vector3(b.transform.localPosition.x, at.y, at.z) })
+            BuiltParts.Turns(turns, across * (q - at), Quaternion.Euler(-90f, 0f, 0f), Thick, RaftParts.BeamTurns);
+        PartsDrawn.Draw(lashings, "Lashing", ShipMesh.Build(turns), boat.RopeLook);
         Beams.Add(made);
     }
 
@@ -148,6 +179,14 @@ public sealed class BoatLashing
             boat.Tell($"The last beam snapped: the {beam.other.design.name} is loose!");
         }
         else boat.Tell($"A beam snapped! {left} left.");
+    }
+
+    public void LetAllGo()
+    {
+        for (int i = Beams.Count - 1; i >= 0; i--)
+            if (Beams[i].look != null) Object.Destroy(Beams[i].look.gameObject);
+        Beams.Clear();
+        for (int i = Lashed.Count - 1; i >= 0; i--) CutLoose(Lashed[i]);
     }
 
     void CutLoose(Boat b)

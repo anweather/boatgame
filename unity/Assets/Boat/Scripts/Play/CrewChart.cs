@@ -4,6 +4,17 @@ using UnityEngine;
 // The crew's chart in play (H11, H12; GLOSSARY: chart): one Chart for the crew, kept by the host (or a lone player) and fed by every player in the game about once a second: each one's eyes look (how far the air lets an island's top be noticed, Air.ReachIn by the humidity here times ln 5, and no further than the fog lets one see), the boat they are aboard has sailed there, a first step ashore lands, walking on an island walks it, and coming within the home village visits it; the crew's slowest boat afloat (the raft, a canoe, the ship: BoatPace, the boats' own data) ties the cord. Its text (ChartSaved) goes to the crew when it changes, at most every SendsEvery, and again every ResendsEvery for one who joins; a crew member's copy is that text read back. Saved with the game (SaveGame.chart). Redrawn raises the sheet's re-inking (ChartSheet).
 public class CrewChart : MonoBehaviour
 {
+    public const int ChartRows = 900;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void PlaceRows() => MenuRows.Place(ChartRows, true, add =>
+    {
+        var chart = Instance;
+        if (chart == null || !Shared.Keeper) return;
+        bool whole = chart.Chart.settings.wholeChartUnlocked;
+        add(whole ? "The chart as found" : "The whole chart", () => chart.Unlock(!whole));
+    });
+
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;

@@ -1,0 +1,115 @@
+dark (the stars at half strength or more) at home: 18.48 h to 5.53 h, 11.05 h
+
+## seed 1: 6199 stars; the 20 brightest, 17 stand out, 6 told apart; shine 4.33 to 5.07 in the scatter's (stands out x1.5 within 10 deg, or a pair within 2 deg at 0.3 of its light, or amber)
+rank | kind | shine | x next within 10 | nearest bright | amber | rises (h, bearing; * in the dark) | sets | recognisable
+1 | pole | 5.91 | 1.25 | 2.9 deg at 0.11 | 0.00 | never | never | told apart
+2 | bright sheet | 5.07 | 3.85 | 4.9 deg at 0.11 | 0.31 | 19.9h 54* | 9.4h 306 | stands out
+3 | bright sheet | 4.97 | 3.27 | 5.5 deg at 0.31 | 0.07 | 15.4h 28 | 6.8h 332 | stands out
+4 | bright sheet | 4.94 | 2.48 | 5.0 deg at 0.11 | 0.25 | 11.8h 25 | 3.6h 335* | stands out
+5 | bright sheet | 4.90 | 5.13 | 8.0 deg at 0.14 | 0.34 | 10.5h 84 | 22.7h 276* | stands out
+6 | bright sheet | 4.84 | 2.71 | 2.6 deg at 0.10 | 0.40 | 18.1h 32 | 9.2h 328 | stands out
+7 | bright sheet | 4.77 | 7.77 | 2.7 deg at 0.10 | 0.23 | 1.7h 45* | 15.6h 315 | stands out
+8 | pointer | 4.73 | 0.80 | 0.7 deg at 0.14 | 0.00 | never | never | told apart
+9 | bright sheet | 4.70 | 3.01 | 7.4 deg at 0.13 | 0.60 | 23.3h 109* | 10.6h 251 | stands out
+10 | bright sheet | 4.69 | 7.30 | 4.7 deg at 0.13 | 0.92 | 13.2h 157 | 20.9h 203* | told apart
+11 | bright sheet | 4.67 | 3.31 | 6.0 deg at 0.21 | 0.74 | 22.7h 73* | 11.3h 287 | stands out
+12 | bright sheet | 4.63 | 1.25 | 2.8 deg at 0.14 | 0.91 | 17.3h 143 | 2.7h 217* | told apart
+13 | bright sheet | 4.47 | 1.07 | 4.8 deg at 0.94 | 0.39 | 2.8h 55* | 16.1h 305 | no
+14 | bright sheet | 4.43 | 1.23 | 1.8 deg at 0.11 | 0.97 | 9.9h 154 | 18.2h 206 | told apart
+15 | bright sheet | 4.41 | 6.57 | 3.4 deg at 0.13 | 0.70 | 7.5h 72 | 20.1h 288* | stands out
+16 | pointer | 4.39 | 0.74 | 2.4 deg at 0.15 | 0.00 | never | never | told apart
+17 | bright sheet | 4.36 | 5.87 | 5.5 deg at 0.17 | 0.18 | 19.8h 103* | 7.4h 257 | stands out
+18 | bright sheet | 4.34 | 1.30 | 3.1 deg at 0.11 | 0.49 | 2.7h 70* | 15.4h 290 | no
+19 | bright sheet | 4.34 | 1.21 | 0.6 deg at 0.13 | 0.43 | 7.7h 149 | 16.6h 211 | no
+20 | bright sheet | 4.33 | 4.28 | 4.0 deg at 0.15 | 0.49 | 3.4h 100* | 15.0h 260 | stands out
+home (15 deg), the seed's stars that stand out: 17 recognisable, 12 risings and settings in the dark (and the pole star when it is low), widest gap 94 deg; dark hours with one 3-20 deg up: N 100%, E 56%, S 40%, W 22% => fails
+ice-wall (60 deg), the seed's stars that stand out: 17 recognisable, 6 risings and settings in the dark (and the pole star when it is low), widest gap 152 deg; dark hours with one 3-20 deg up: N 49%, E 28%, S 64%, W 41% => fails
+sand-coast (0 deg), the seed's stars that stand out: 17 recognisable, 17 risings and settings in the dark (and the pole star when it is low), widest gap 99 deg; dark hours with one 3-20 deg up: N 98%, E 48%, S 53%, W 21% => fails
+home (15 deg), only those told apart (amber, a pair, the pole's figure): 6 recognisable, 3 risings and settings in the dark (and the pole star when it is low), widest gap 203 deg; dark hours with one 3-20 deg up: N 100%, E 0%, S 40%, W 0% => fails
+ice-wall (60 deg), only those told apart (amber, a pair, the pole's figure): 6 recognisable, 0 risings and settings in the dark (and the pole star when it is low), widest gap 360 deg; dark hours with one 3-20 deg up: N 0%, E 0%, S 0%, W 0% => fails
+sand-coast (0 deg), only those told apart (amber, a pair, the pole's figure): 6 recognisable, 6 risings and settings in the dark (and the pole star when it is low), widest gap 199 deg; dark hours with one 3-20 deg up: N 80%, E 0%, S 53%, W 0% => fails
+home (15 deg), with 6 placed figures: 12 recognisable, 9 risings and settings in the dark (and the pole star when it is low), widest gap 74 deg; dark hours with one 3-20 deg up: N 100%, E 24%, S 100%, W 25% => fails
+ice-wall (60 deg), with 6 placed figures: 12 recognisable, 4 risings and settings in the dark (and the pole star when it is low), widest gap 172 deg; dark hours with one 3-20 deg up: N 2%, E 23%, S 5%, W 10% => fails
+sand-coast (0 deg), with 6 placed figures: 12 recognisable, 12 risings and settings in the dark (and the pole star when it is low), widest gap 66 deg; dark hours with one 3-20 deg up: N 80%, E 23%, S 70%, W 24% => fails
+home (15 deg), with 12 placed figures: 18 recognisable, 16 risings and settings in the dark (and the pole star when it is low), widest gap 69 deg; dark hours with one 3-20 deg up: N 100%, E 60%, S 100%, W 50% => fails
+ice-wall (60 deg), with 12 placed figures: 18 recognisable, 6 risings and settings in the dark (and the pole star when it is low), widest gap 130 deg; dark hours with one 3-20 deg up: N 48%, E 48%, S 62%, W 38% => fails
+sand-coast (0 deg), with 12 placed figures: 18 recognisable, 17 risings and settings in the dark (and the pole star when it is low), widest gap 70 deg; dark hours with one 3-20 deg up: N 80%, E 54%, S 66%, W 61% => fails
+home (15 deg), with 16 placed figures: 22 recognisable, 20 risings and settings in the dark (and the pole star when it is low), widest gap 55 deg; dark hours with one 3-20 deg up: N 100%, E 81%, S 100%, W 69% => fails
+ice-wall (60 deg), with 16 placed figures: 22 recognisable, 13 risings and settings in the dark (and the pole star when it is low), widest gap 95 deg; dark hours with one 3-20 deg up: N 40%, E 72%, S 77%, W 47% => fails
+sand-coast (0 deg), with 16 placed figures: 22 recognisable, 20 risings and settings in the dark (and the pole star when it is low), widest gap 62 deg; dark hours with one 3-20 deg up: N 80%, E 65%, S 67%, W 67% => fails
+
+## seed 2: 6101 stars; the 20 brightest, 19 stand out, 8 told apart; shine 4.08 to 5.06 in the scatter's (stands out x1.5 within 10 deg, or a pair within 2 deg at 0.3 of its light, or amber)
+rank | kind | shine | x next within 10 | nearest bright | amber | rises (h, bearing; * in the dark) | sets | recognisable
+1 | pole | 5.91 | 1.25 | 5.0 deg at 0.80 | 0.00 | never | never | told apart
+2 | bright sheet | 5.06 | 4.52 | 6.0 deg at 0.10 | 0.29 | 0.7h 139* | 10.5h 221 | stands out
+3 | bright sheet | 5.05 | 7.80 | 1.5 deg at 0.13 | 0.56 | 20.1h 37* | 10.7h 323 | stands out
+4 | bright sheet | 4.95 | 3.41 | 2.3 deg at 0.12 | 0.13 | 11.8h 136 | 21.8h 224* | stands out
+5 | bright sheet | 4.86 | 1.22 | 4.1 deg at 0.11 | 0.37 | 14.2h 81 | 2.5h 279* | no
+6 | bright sheet | 4.84 | 2.60 | 4.0 deg at 0.13 | 0.39 | 21.2h 107* | 8.6h 253 | stands out
+7 | pointer | 4.73 | 0.80 | 3.0 deg at 0.93 | 0.00 | never | never | told apart
+8 | bright sheet | 4.67 | 1.54 | 3.3 deg at 0.10 | 0.94 | 10.1h 31 | 1.3h 329* | told apart
+9 | bright sheet | 4.61 | 7.24 | 4.7 deg at 0.14 | 0.45 | 12.3h 150 | 21.0h 210* | stands out
+10 | bright sheet | 4.57 | 7.95 | 6.6 deg at 0.11 | 0.97 | 20.9h 147* | 6.0h 213 | told apart
+11 | bright sheet | 4.51 | 6.89 | 2.2 deg at 0.12 | 0.94 | 9.4h 167 | 15.0h 193 | told apart
+12 | bright sheet | 4.51 | 2.33 | 2.8 deg at 0.13 | 0.51 | 9.9h 135 | 20.0h 225* | stands out
+13 | bright sheet | 4.47 | 6.09 | 8.5 deg at 0.11 | 0.30 | 23.3h 115* | 10.3h 245 | stands out
+14 | bright sheet | 4.45 | 2.10 | 2.3 deg at 0.12 | 0.19 | 4.4h 128* | 14.9h 232 | stands out
+15 | bright sheet | 4.40 | 1.97 | 6.3 deg at 0.14 | 0.12 | 14.4h 119 | 1.3h 241* | stands out
+16 | pointer | 4.39 | 0.74 | 3.0 deg at 1.08 | 0.00 | never | never | told apart
+17 | bright sheet | 4.38 | 1.60 | 2.3 deg at 0.14 | 0.07 | 15.5h 46 | 5.4h 314* | stands out
+18 | bright sheet | 4.27 | 1.93 | 5.0 deg at 0.52 | 0.05 | 7.1h 103 | 18.6h 257* | stands out
+19 | bright sheet | 4.26 | 1.32 | 4.0 deg at 0.11 | 0.99 | 0.6h 50* | 14.3h 310 | told apart
+20 | bright sheet | 4.08 | 1.39 | 2.4 deg at 0.15 | 0.97 | 4.6h 55* | 18.0h 305 | told apart
+home (15 deg), the seed's stars that stand out: 19 recognisable, 16 risings and settings in the dark (and the pole star when it is low), widest gap 63 deg; dark hours with one 3-20 deg up: N 100%, E 45%, S 95%, W 27% => fails
+ice-wall (60 deg), the seed's stars that stand out: 19 recognisable, 3 risings and settings in the dark (and the pole star when it is low), widest gap 285 deg; dark hours with one 3-20 deg up: N 79%, E 14%, S 53%, W 7% => fails
+sand-coast (0 deg), the seed's stars that stand out: 19 recognisable, 18 risings and settings in the dark (and the pole star when it is low), widest gap 69 deg; dark hours with one 3-20 deg up: N 47%, E 49%, S 49%, W 41% => fails
+home (15 deg), only those told apart (amber, a pair, the pole's figure): 8 recognisable, 5 risings and settings in the dark (and the pole star when it is low), widest gap 183 deg; dark hours with one 3-20 deg up: N 100%, E 19%, S 57%, W 0% => fails
+ice-wall (60 deg), only those told apart (amber, a pair, the pole's figure): 8 recognisable, 0 risings and settings in the dark (and the pole star when it is low), widest gap 360 deg; dark hours with one 3-20 deg up: N 79%, E 11%, S 0%, W 7% => fails
+sand-coast (0 deg), only those told apart (amber, a pair, the pole's figure): 8 recognisable, 7 risings and settings in the dark (and the pole star when it is low), widest gap 182 deg; dark hours with one 3-20 deg up: N 45%, E 13%, S 23%, W 0% => fails
+home (15 deg), with 6 placed figures: 14 recognisable, 11 risings and settings in the dark (and the pole star when it is low), widest gap 64 deg; dark hours with one 3-20 deg up: N 100%, E 42%, S 100%, W 24% => fails
+ice-wall (60 deg), with 6 placed figures: 14 recognisable, 4 risings and settings in the dark (and the pole star when it is low), widest gap 165 deg; dark hours with one 3-20 deg up: N 79%, E 36%, S 5%, W 18% => fails
+sand-coast (0 deg), with 6 placed figures: 14 recognisable, 13 risings and settings in the dark (and the pole star when it is low), widest gap 70 deg; dark hours with one 3-20 deg up: N 45%, E 32%, S 54%, W 23% => fails
+home (15 deg), with 12 placed figures: 20 recognisable, 17 risings and settings in the dark (and the pole star when it is low), widest gap 64 deg; dark hours with one 3-20 deg up: N 100%, E 69%, S 100%, W 58% => fails
+ice-wall (60 deg), with 12 placed figures: 20 recognisable, 6 risings and settings in the dark (and the pole star when it is low), widest gap 131 deg; dark hours with one 3-20 deg up: N 79%, E 63%, S 40%, W 44% => fails
+sand-coast (0 deg), with 12 placed figures: 20 recognisable, 18 risings and settings in the dark (and the pole star when it is low), widest gap 70 deg; dark hours with one 3-20 deg up: N 45%, E 62%, S 54%, W 63% => fails
+home (15 deg), with 16 placed figures: 24 recognisable, 23 risings and settings in the dark (and the pole star when it is low), widest gap 64 deg; dark hours with one 3-20 deg up: N 100%, E 87%, S 100%, W 79% => fails
+ice-wall (60 deg), with 16 placed figures: 24 recognisable, 10 risings and settings in the dark (and the pole star when it is low), widest gap 88 deg; dark hours with one 3-20 deg up: N 87%, E 69%, S 77%, W 63% => fails
+sand-coast (0 deg), with 16 placed figures: 24 recognisable, 21 risings and settings in the dark (and the pole star when it is low), widest gap 70 deg; dark hours with one 3-20 deg up: N 45%, E 64%, S 53%, W 72% => fails
+
+## seed 3: 6161 stars; the 20 brightest, 17 stand out, 6 told apart; shine 4.15 to 5.07 in the scatter's (stands out x1.5 within 10 deg, or a pair within 2 deg at 0.3 of its light, or amber)
+rank | kind | shine | x next within 10 | nearest bright | amber | rises (h, bearing; * in the dark) | sets | recognisable
+1 | pole | 5.91 | 1.25 | 4.5 deg at 0.14 | 0.00 | never | never | told apart
+2 | bright sheet | 5.07 | 1.87 | 6.6 deg at 0.12 | 0.15 | 0.6h 141* | 10.3h 219 | stands out
+3 | bright sheet | 5.05 | 4.80 | 4.0 deg at 0.21 | 0.39 | 6.2h 74 | 18.8h 286* | stands out
+4 | bright sheet | 5.03 | 7.35 | 2.8 deg at 0.10 | 0.19 | 12.5h 33 | 3.4h 327* | stands out
+5 | bright sheet | 4.96 | 1.94 | 1.7 deg at 0.11 | 0.43 | 4.7h 130* | 15.1h 230 | stands out
+6 | bright sheet | 4.88 | 3.89 | 3.1 deg at 0.11 | 0.05 | 12.6h 156 | 20.5h 204* | stands out
+7 | bright sheet | 4.86 | 7.92 | 5.3 deg at 0.13 | 0.32 | 0.5h 93* | 12.4h 267 | stands out
+8 | bright sheet | 4.73 | 0.80 | 6.6 deg at 1.00 | 0.01 | never | never | no
+9 | pointer | 4.73 | 0.80 | 3.0 deg at 0.93 | 0.00 | never | never | told apart
+10 | bright sheet | 4.71 | 1.73 | 1.8 deg at 0.14 | 0.21 | 2.7h 132* | 12.9h 228 | stands out
+11 | bright sheet | 4.43 | 7.13 | 9.8 deg at 0.14 | 0.36 | 17.1h 76 | 5.6h 284 | stands out
+12 | bright sheet | 4.43 | 3.30 | 6.2 deg at 0.16 | 0.68 | 3.0h 156* | 11.0h 204 | stands out
+13 | bright sheet | 4.43 | 1.08 | 1.8 deg at 0.15 | 0.89 | 2.9h 167* | 8.5h 193 | told apart
+14 | pointer | 4.39 | 0.74 | 3.0 deg at 1.08 | 0.00 | never | never | told apart
+15 | bright sheet | 4.34 | 1.07 | 0.8 deg at 0.14 | 0.73 | 13.3h 58 | 2.6h 302* | no
+16 | bright sheet | 4.32 | 6.55 | 3.9 deg at 0.15 | 0.92 | 18.3h 61 | 7.4h 299 | told apart
+17 | bright sheet | 4.24 | 1.22 | 1.9 deg at 0.11 | 0.01 | 7.6h 60 | 20.7h 300* | no
+18 | bright sheet | 4.19 | 6.74 | 2.8 deg at 0.11 | 0.20 | 16.2h 43 | 6.2h 317 | stands out
+19 | bright sheet | 4.15 | 7.78 | 3.8 deg at 0.11 | 0.97 | 19.6h 67* | 8.5h 293 | told apart
+20 | bright sheet | 4.15 | 6.08 | 1.2 deg at 0.16 | 0.19 | 10.7h 39 | 1.0h 321* | stands out
+home (15 deg), the seed's stars that stand out: 17 recognisable, 12 risings and settings in the dark (and the pole star when it is low), widest gap 82 deg; dark hours with one 3-20 deg up: N 100%, E 42%, S 53%, W 13% => fails
+ice-wall (60 deg), the seed's stars that stand out: 17 recognisable, 3 risings and settings in the dark (and the pole star when it is low), widest gap 206 deg; dark hours with one 3-20 deg up: N 7%, E 36%, S 2%, W 18% => fails
+sand-coast (0 deg), the seed's stars that stand out: 17 recognisable, 17 risings and settings in the dark (and the pole star when it is low), widest gap 76 deg; dark hours with one 3-20 deg up: N 52%, E 59%, S 77%, W 12% => fails
+home (15 deg), only those told apart (amber, a pair, the pole's figure): 6 recognisable, 3 risings and settings in the dark (and the pole star when it is low), widest gap 193 deg; dark hours with one 3-20 deg up: N 100%, E 23%, S 14%, W 0% => fails
+ice-wall (60 deg), only those told apart (amber, a pair, the pole's figure): 6 recognisable, 0 risings and settings in the dark (and the pole star when it is low), widest gap 360 deg; dark hours with one 3-20 deg up: N 0%, E 12%, S 0%, W 0% => fails
+sand-coast (0 deg), only those told apart (amber, a pair, the pole's figure): 6 recognisable, 6 risings and settings in the dark (and the pole star when it is low), widest gap 192 deg; dark hours with one 3-20 deg up: N 0%, E 22%, S 47%, W 2% => fails
+home (15 deg), with 6 placed figures: 12 recognisable, 9 risings and settings in the dark (and the pole star when it is low), widest gap 68 deg; dark hours with one 3-20 deg up: N 100%, E 45%, S 100%, W 24% => fails
+ice-wall (60 deg), with 6 placed figures: 12 recognisable, 4 risings and settings in the dark (and the pole star when it is low), widest gap 179 deg; dark hours with one 3-20 deg up: N 0%, E 35%, S 2%, W 14% => fails
+sand-coast (0 deg), with 6 placed figures: 12 recognisable, 12 risings and settings in the dark (and the pole star when it is low), widest gap 63 deg; dark hours with one 3-20 deg up: N 0%, E 33%, S 66%, W 25% => fails
+home (15 deg), with 12 placed figures: 18 recognisable, 15 risings and settings in the dark (and the pole star when it is low), widest gap 61 deg; dark hours with one 3-20 deg up: N 100%, E 69%, S 100%, W 60% => fails
+ice-wall (60 deg), with 12 placed figures: 18 recognisable, 7 risings and settings in the dark (and the pole star when it is low), widest gap 88 deg; dark hours with one 3-20 deg up: N 61%, E 59%, S 60%, W 40% => fails
+sand-coast (0 deg), with 12 placed figures: 18 recognisable, 17 risings and settings in the dark (and the pole star when it is low), widest gap 55 deg; dark hours with one 3-20 deg up: N 0%, E 68%, S 66%, W 60% => fails
+home (15 deg), with 16 placed figures: 22 recognisable, 20 risings and settings in the dark (and the pole star when it is low), widest gap 54 deg; dark hours with one 3-20 deg up: N 100%, E 82%, S 100%, W 82% => fails
+ice-wall (60 deg), with 16 placed figures: 22 recognisable, 13 risings and settings in the dark (and the pole star when it is low), widest gap 65 deg; dark hours with one 3-20 deg up: N 47%, E 67%, S 81%, W 54% => fails
+sand-coast (0 deg), with 16 placed figures: 22 recognisable, 20 risings and settings in the dark (and the pole star when it is low), widest gap 55 deg; dark hours with one 3-20 deg up: N 0%, E 71%, S 66%, W 68% => fails

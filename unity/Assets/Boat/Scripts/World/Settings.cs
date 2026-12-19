@@ -18,12 +18,13 @@ public static class Settings
     public static int Detail = DetailDefault;
     public static float Fov = FovDefault;
     public static bool ThirdPerson;
+    public static bool PlayersHurtPlayers;
 
     public static bool SizeGiven
     {
         get
         {
-            var args = System.Environment.GetCommandLineArgs();
+            var args = CommandLine.Given;
             return System.Array.IndexOf(args, "-screen-width") >= 0 || System.Array.IndexOf(args, "-screen-fullscreen") >= 0;
         }
     }
@@ -54,7 +55,8 @@ public static class Settings
         Detail = Mathf.Clamp(GameFolder.GetInt(Key + "detail", DetailDefault), 0, 2);
         Fov = Mathf.Clamp(GameFolder.GetFloat(Key + "fov", FovDefault), 60f, 100f);
         ThirdPerson = GameFolder.GetInt(Key + "third", 0) != 0;
-        var args = System.Environment.GetCommandLineArgs();
+        PlayersHurtPlayers = GameFolder.GetInt(Key + "hurt", 0) != 0;
+        var args = CommandLine.Given;
         int k = System.Array.IndexOf(args, "-settings-window");
         if (k >= 0 && k + 2 < args.Length && int.TryParse(args[k + 1], out int sw) && int.TryParse(args[k + 2], out int sh))
         {
@@ -81,6 +83,7 @@ public static class Settings
         GameFolder.SetInt(Key + "detail", Detail);
         GameFolder.SetFloat(Key + "fov", Fov);
         GameFolder.SetInt(Key + "third", ThirdPerson ? 1 : 0);
+        GameFolder.SetInt(Key + "hurt", PlayersHurtPlayers ? 1 : 0);
         GameFolder.SaveSettings();
     }
 

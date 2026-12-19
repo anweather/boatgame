@@ -10,7 +10,8 @@ public class ThingKitTests
         "Barrel, Basket, Sack, Crock, Woodpile, PeatStack, Bucket, WashTub, WaterButt, " +
         "Spade, Shovel, Hoe, Rake, Pitchfork, Scythe, Axe, ChoppingBlock, Barrow, Ladder, Anvil, Oar, NetHeap, NetFloat, CrabPot, FishBasket, Broom, " +
         "Ball, Hoop, SpinningTop, Doll, ToyBoat, Swing, Kite, Skittles, " +
-        "Washline, HenCoop, Trough";
+        "Washline, HenCoop, Trough, " +
+        "SleepingMat, CarvedBowl, Gourd, FishTrap, NetFrame, Paddle, CoconutGrater, Mortar, FishRack";
 
     static IEnumerable<ThingRecipe> Every => ThingKit.Every();
 

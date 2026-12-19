@@ -1,30 +1,30 @@
 # The frame rate's lines (T55, tools/lib/benchlines.mjs): a view more than 7% under its line fails. Moved only by the curator's commit.
 # size 2560x1440
-# from 3 runs: lines-1.csv, lines-2.csv, lines-3.csv
-aboard-fair      230
-fair-sea         189
-deck             230
-storm-far        211
-storm-near       211
-swell-sea        189
-sunset           150
-island           156
-island-ashore    207
-hurricane        217
-looking-down     350
-wreck-beach      183
-village-night    221
-dock-night       195
-reef-under       243
-the-storm        214
-surf             194
-flax             207
-glass            194
-glass-night      198
-torch-night      221
-fog-sea          188
-fog-island       156
+# from 3 runs: X47 table-1.csv, table-2.csv, table-3.csv (the sky from its table by default)
+aboard-fair      224
+fair-sea         290
+deck             315
+storm-far        263
+storm-near       357
+swell-sea        249
+sunset           213
+island           243
+island-ashore    220
+hurricane        223
+looking-down     326
+wreck-beach      217
+village-night    212
+dock-night       205
+reef-under       332
+the-storm        308
+surf             256
+flax             279
+glass            307
+glass-night      304
+torch-night      209
+fog-sea          302
+fog-island       242
 fog-night        228
-forest-under     175
-forest-sea       161
-castles          184
+forest-under     194
+forest-sea       260
+castles          216

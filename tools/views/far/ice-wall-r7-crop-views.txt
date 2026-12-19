@@ -1,0 +1,7 @@
+# name  hour  place  yaw  pitch  fov  weather  with  near      The ice wall's face up close (W03 round seven): 15 and 40 m off at x 0 and x 40, 20 m off along it, then 80 and 200 m, at 15:30 in fair weather, for 1:1 crops at 2560x1440 (views.mjs --game -views-saved --game 2560x1440).
+x0-15  15.5  xyz:0,3,55945  0  32  60  overcast=0.1,humidity=0.35,wind=0.6  -  -
+x0-40  15.5  xyz:0,3,55920  0  18  60  overcast=0.1,humidity=0.35,wind=0.6  -  -
+x40-40  15.5  xyz:40,3,55920  0  18  60  overcast=0.1,humidity=0.35,wind=0.6  -  -
+side-20  15.5  xyz:-30,3,55935  60  20  60  overcast=0.1,humidity=0.35,wind=0.6  -  -
+at80  15.5  xyz:0,3,55880  0  24  60  overcast=0.1,humidity=0.35,wind=0.6  -  -
+at200  15.5  xyz:0,3,55760  0  18  60  overcast=0.1,humidity=0.35,wind=0.6  -  -

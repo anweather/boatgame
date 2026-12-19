@@ -2,24 +2,24 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The home village (D6; GLOSSARY: village), as it looks: grass huts in a ring round a clearing of
-// trodden earth on the home island's shore by the gap, an open shelter, logs to sit on round a fire,
+// trodden earth (since C149 drawn into the island's own ground, IslandPlan.VillageGround, where the village's plan gives one; else a disc) on the home island's shore by the gap, an open shelter, logs to sit on round a fire,
 // and a dock out into the lagoon to bring a boat to. Where it stands is the island plan's
 // (IslandPlan.village: the ground is levelled for it and no palms grow on it), so it is the same every
 // time (D2). The fire and the two torches at the dock's head are lit from dusk to dawn, by the shared
 // hour: a light to steer home by at night, and their light lies on the water (Sea.shader, _FireAt).
 // The torches are loose things (B83: Torches), the dock's two and four spares on a rack by the fire.
 // By day the fire is banked; day and night its smoke stands over the village and leans with the wind:
-// the sign of home from out at sea. No one lives in it yet. The hill path leaves it for the shrine at the
+// the sign of home from out at sea; by day a soft shadowless fill stands in each long house, the light through its door and plaited walls (C149). No one lives in it yet. The hill path leaves it for the shrine at the
 // island's top (B81: HillPath, Shrine). Laid, its parts are merged by look into whole, plain and block levels by distance
 // (F50: VillageStandIns, VillageLevels), the block laid by the same calls; its glow and smoke are drawn as they were.
-public class Village : MonoBehaviour
+public partial class Village : MonoBehaviour
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
     public Material thatch, wall, wood, bark, stone, earth;
-    public Shader flame, smoke;
+    public Shader flame, smoke, coals;
     public int seed = 1;
     [Tooltip("The dock's deck above the sea's level, and its width (m).")]
     public float deck = 1f, dockWidth = 2.4f;
@@ -28,6 +28,10 @@ public class Village : MonoBehaviour
     public float seenFrom = 2700f;
 
     public static Village Instance { get; private set; }
+    public static System.Func<Transform, int, System.Func<Material, VillageLevels.Shape>, Transform> HomesDrawn;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ForgetHomesDrawn() => HomesDrawn = null;
 
     public Vector3 Fire { get; private set; }
     public Vector3 DockHead { get; private set; }
@@ -39,7 +43,7 @@ public class Village : MonoBehaviour
     readonly List<(Light light, ParticleSystem flames, float size)> fires = new();
     public int Hearths => fires.Count;
     public int FireCount => fires.Count + Torch.All.Count;
-    public (Vector3 at, float size) FireAt(int i) => i < fires.Count ? (fires[i].light.transform.position, fires[i].size) : (Torch.All[i - fires.Count].Head, Torches.Size * Torch.All[i - fires.Count].Flame);
+    public (Vector3 at, float size) FireAt(int i) => i < fires.Count ? (fires[i].flames.transform.position, fires[i].size) : (Torch.All[i - fires.Count].Head, Torches.Size * Torch.All[i - fires.Count].Flame);
     Material flameMaterial, smokeMaterial, glowMaterial;
     ParticleSystem smokes;
     Transform glow;
@@ -69,6 +73,7 @@ public class Village : MonoBehaviour
     {
         if (Instance == this) Instance = null;
         Torches.Forget();
+        Poles.Forget();
         Moulds.Forget();
         Shader.SetGlobalVectorArray(FireAtId, new Vector4[4]);
     }
@@ -87,19 +92,28 @@ public class Village : MonoBehaviour
             stone = kit.For(KitLook.Stone);
         }
         flameMaterial = new Material(flame) { hideFlags = HideFlags.DontSave };
+        flameMaterial.SetFloat("_Cover", FlameCover);
+        flameMaterial.renderQueue = FlamesQueue;
         glowMaterial = new Material(flame) { hideFlags = HideFlags.DontSave };
         glowMaterial.SetFloat("_FogThrough", 1f);
+        glowMaterial.SetFloat("_Round", 1f);
         var c = plan.village;
         float y = plan.villageLevel;
         var middle = new Vector3(c.x, y, c.y);
         var toSea = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y);
         float facing = Mathf.Atan2(toSea.x, toSea.z) * Mathf.Rad2Deg;
 
-        var ground = Round("Clearing", earth, middle + Vector3.up * 0.02f, 16f, 0.04f, Quaternion.identity, false);
-        Block(earth)?.Disc(middle + Vector3.up * 0.02f, 8f, 0.04f, VillageLevels.WideSides);
-        ground.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        if (plan.VillageGround == null)
+        {
+            var ground = Round("Clearing", earth, middle + Vector3.up * 0.02f, 16f, 0.04f, Quaternion.identity, false);
+            Block(earth)?.Disc(middle + Vector3.up * 0.02f, 8f, 0.04f, VillageLevels.WideSides);
+            ground.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
 
-        for (int i = 0; i < HutPlan.Huts; i++) Hut(HutPlan.Of(seed, middle, facing, i), i);
+        var laid = HutPlan.All(seed, middle, facing);
+        for (int i = 0; i < laid.Count; i++) Hut(laid[i], i);
+        homesDrawn = HomesDrawn?.Invoke(transform, seed, Farther);
+        HomeFires();
         var back = middle - toSea * 6.5f;
         var shelter = new GameObject("Shelter").transform;
         shelter.SetParent(transform, false);
@@ -118,11 +132,18 @@ public class Village : MonoBehaviour
 
         Fire = middle;
         BuildingKit.Footing(transform, middle + Vector3.up * 0.1f, 0.8f, 9, seed * 11 + 3, size: 1.2f);
+        var fuel = new List<Transform>();
         for (int i = 0; i < 3; i++)
         {
             var along = Quaternion.Euler(0f, i * 60f, 72f) * Vector3.up * 0.55f;
-            BuildingKit.Beam(transform, middle + Vector3.up * 0.22f - along, middle + Vector3.up * 0.22f + along, 0.13f, name: "Fire log");
+            fuel.Add(BuildingKit.Beam(transform, middle + Vector3.up * 0.22f - along, middle + Vector3.up * 0.22f + along, 0.13f, name: "Fire log"));
         }
+        for (int i = 0; i < FireSticks; i++)
+        {
+            var round = Quaternion.Euler(0f, i * 360f / FireSticks + 25f * Hash(40 + i), 0f) * Vector3.forward;
+            fuel.Add(BuildingKit.Beam(transform, middle + round * (0.5f + 0.08f * Hash(50 + i)) + Vector3.up * 0.04f, middle + round * 0.07f + Vector3.up * (0.95f + 0.2f * Hash(60 + i)), 0.075f, name: "Fire stick"));
+        }
+        Burns(middle, fuel);
         for (int i = 0; i < VillageLayout.Logs; i++)
         {
             float a = VillageLayout.LogAngle(facing, i);
@@ -134,7 +155,7 @@ public class Village : MonoBehaviour
         LayPost("Game post", VillageLayout.PostAt(middle, facing, false), facing, false);
         LayPost("Race stake", VillageLayout.PostAt(middle, facing, true), facing, true);
         AddFire(middle + Vector3.up * 0.35f, 1f);
-        if (smoke != null) AddSmoke(middle + Vector3.up * 0.8f);
+        if (smoke != null) AddSmoke(middle + Vector3.up * SmokeFromTips);
         glowMesh = new Mesh { name = "Glow", hideFlags = HideFlags.DontSave };
         glowMesh.SetVertices(new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f) });
         glowMesh.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) });
@@ -148,21 +169,49 @@ public class Village : MonoBehaviour
 
         Spares(middle, toSea, facing);
         Dock(plan, toSea, facing);
+        var houses = new List<(Vector2 at, float reach)>();
+        foreach (var r in rooms) houses.Add((new Vector2(r.floor.x, r.floor.z), r.Reach + HutPlan.Overhang));
+        var dockEnd = new Vector3(plan.dockFrom.x, 0f, plan.dockFrom.y);
+        var laidByTheDock = new List<(Vector2 at, float reach)>(houses)
+        {
+            (Flat(ShelfAt(plan, toSea)), Moulds.ShelfLength * 0.5f),
+            (Flat(MastAt(plan, toSea)), 0.5f),
+            (Flat(RackAt(plan, toSea)), FlaxRack.Long * 0.5f),
+        };
+        if (CanoeBuild.Yard(plan, out var yard, out _, out _)) laidByTheDock.Add((Flat(yard), Haul.TimberLength * 0.5f));
+        var paths = plan.WornPaths();
+        Smokehouse = SmokehousePlan.Find(huts, dockEnd, facing, p => plan.Height(p), laidByTheDock, SmokehousePlan.ByTheDock, SmokehousePlan.OffTheWalk, paths) ?? SmokehousePlan.Find(huts, middle, facing, p => plan.Height(p), laidByTheDock, null, 0f, paths) ?? SmokehousePlan.Find(huts, middle, facing, p => plan.Height(p), houses);
+        if (Smokehouse is { } smokehouse) BuildSmokehouse(smokehouse);
+        VillagePatches.Make(transform, huts, transform.Find("Dock"), dockWidth, plan.dockLength, OwnRaftPlan.HeadHalfWidth * 2f, 2.6f, Smokehouse);
         if (!Merged) Unmerged();
         NewMast(plan, toSea);
         PlaceMould(plan, toSea);
         if (LooseThings.Instance != null) LooseThings.Instance.MakeTorches();
+        if (LooseThings.Instance != null) LooseThings.Instance.MakePoles();
         if (LooseThings.Instance != null) LooseThings.Instance.MakeMoulds();
         if (LooseThings.Instance != null) LooseThings.Instance.MakeTimbers(seed);
         CanoeYard.Make(plan, bark);
         shrine = Shrine.Make(plan.path, seed);
         Switches(plan, middle, toSea);
         Loom.Make(back, Quaternion.Euler(0f, facing, 0f), smoke, seed);
-        if (!Merged) return;
-        VillageStandIns.Make(this, new[] { glow }, new[] { storm, calm }, blocks, middle);
+        if (Merged)
+        {
+            foreach (var kv in farther) Block(kv.Key).Add(kv.Value);
+            VillageStandIns.Make(this, new[] { glow }, new[] { storm, calm }, blocks, middle, homesDrawn, farther);
+        }
+        if (VillageHomes.Laid != null) Roomed();
     }
 
     readonly Dictionary<Material, VillageLevels.Shape> blocks = new();
+    readonly Dictionary<Material, VillageLevels.Shape> farther = new();
+    Transform homesDrawn;
+
+    VillageLevels.Shape Farther(Material look)
+    {
+        if (look == null || !Merged) return null;
+        if (!farther.TryGetValue(look, out var s)) farther[look] = s = new VillageLevels.Shape();
+        return s;
+    }
 
     VillageLevels.Shape Block(Material look)
     {
@@ -183,482 +232,11 @@ public class Village : MonoBehaviour
         group.RecalculateBounds();
     }
 
-    void PlaceMould(IslandPlan plan, Vector3 toSea)
-    {
-        var side = new Vector3(toSea.z, 0f, -toSea.x);
-        var at = new Vector3(plan.dockFrom.x, 0f, plan.dockFrom.y) - toSea * 2.4f + side * (dockWidth * 0.5f + 3.2f);
-        var turn = Quaternion.LookRotation(-side, Vector3.up);
-        float low = float.MaxValue;
-        for (int end = -1; end <= 1; end += 2)
-        {
-            var foot = at + turn * new Vector3(end * Moulds.ShelfLength * 0.4f, 0f, 0f);
-            low = Mathf.Min(low, plan.Height(new Vector2(foot.x, foot.z)));
-        }
-        at.y = Mathf.Max(low, 0.2f);
-        Shelf(at, turn);
-        Moulds.SetShelf(at, turn);
-        for (int i = 0; i < Moulds.Places; i++)
-        {
-            int place = Moulds.ShelfPlaceOf(i);
-            if (place >= 0) Moulds.SetPlace(i, Moulds.ShelfAt(place));
-        }
-    }
-
-    void Shelf(Vector3 at, Quaternion turn)
-    {
-        var shelf = new GameObject("Mould shelf").transform;
-        shelf.SetParent(transform, false);
-        shelf.SetPositionAndRotation(at, turn);
-        float top = Moulds.ShelfHigh;
-        for (int end = -1; end <= 1; end += 2)
-            for (int face = -1; face <= 1; face += 2)
-            {
-                var foot = at + turn * new Vector3(end * Moulds.ShelfLength * 0.4f, 0f, face * Moulds.ShelfDeep * 0.35f);
-                BuildingKit.Post(shelf, foot + Vector3.down * 0.15f, foot + Vector3.up * (top - 0.03f), 0.07f);
-                BuildingKit.Lashing(shelf, foot + Vector3.up * (top - 0.08f), Vector3.up, 0.07f);
-            }
-        for (int end = -1; end <= 1; end += 2)
-            BuildingKit.Beam(shelf, at + turn * new Vector3(end * Moulds.ShelfLength * 0.4f, top - 0.06f, -Moulds.ShelfDeep * 0.5f), at + turn * new Vector3(end * Moulds.ShelfLength * 0.4f, top - 0.06f, Moulds.ShelfDeep * 0.5f), 0.06f, name: "Shelf bearer");
-        BuildingKit.Plank(shelf, at + Vector3.up * top, turn, Moulds.ShelfLength, Moulds.ShelfDeep, 0.05f, DockDeck.StripOf(seed, 901));
-        var solid = shelf.gameObject.AddComponent<BoxCollider>();
-        solid.center = new Vector3(0f, top * 0.5f, 0f);
-        solid.size = new Vector3(Moulds.ShelfLength, top, Moulds.ShelfDeep);
-    }
-
-    void NewMast(IslandPlan plan, Vector3 toSea)
-    {
-        var side = new Vector3(toSea.z, 0f, -toSea.x);
-        var foot = new Vector3(plan.dockFrom.x, 0f, plan.dockFrom.y) - toSea * 1.5f + side * (dockWidth * 0.5f + 1.3f);
-        foot.y = Mathf.Max(plan.Height(new Vector2(foot.x, foot.z)), 0.2f);
-        VillageMast.Make(foot, -side);
-        var rackAt = new Vector3(plan.dockFrom.x, 0f, plan.dockFrom.y) - toSea * 3.5f - side * (dockWidth * 0.5f + 2.6f);
-        rackAt.y = Mathf.Max(plan.Height(new Vector2(rackAt.x, rackAt.z)), 0.2f);
-        FlaxRack.Make(rackAt, toSea);
-    }
-
-
-    readonly List<HutPlan.Hut> huts = new();
-
-    public bool Indoors(Vector3 p)
-    {
-        foreach (var h in huts)
-            if (HutPlan.Inside(h, p)) return true;
-        return false;
-    }
-
-    void LayPost(string what, Vector3 foot, float facing, bool race)
-    {
-        var go = new GameObject(what);
-        go.transform.SetParent(transform, true);
-        var up = Vector3.up * VillageLayout.PostHigh;
-        var across = Quaternion.Euler(0f, facing, 0f) * Vector3.right * VillageLayout.BarHalf;
-        var bar = foot + up - Vector3.up * VillageLayout.BarDown;
-        BuildingKit.Post(go.transform, foot, foot + up, VillageLayout.PostThick, look: KitLook.Pole);
-        BuildingKit.Beam(go.transform, bar - across, bar + across, VillageLayout.PostThick * 0.5f, look: KitLook.Pole, name: "Crossbar");
-        BuildingKit.Lashing(go.transform, bar, across.normalized, VillageLayout.PostThick * 0.6f);
-        if (!race) BuildingKit.Beam(go.transform, bar + across * 0.7f - Vector3.up * 0.05f, bar + across * 0.7f - Vector3.up * 0.4f, 0.07f, look: KitLook.Log, name: "Knocker");
-        var post = go.AddComponent<GamePost>();
-        post.race = race;
-        post.Top = foot + up;
-        post.BarFrom = bar - across;
-        post.BarTo = bar + across;
-    }
-
-    public IReadOnlyList<HutPlan.Hut> Huts => huts;
-
-    void Hut(HutPlan.Hut h, int i)
-    {
-        huts.Add(h);
-        var hut = new GameObject("Hut").transform;
-        hut.SetParent(transform, false);
-        hut.position = h.middle;
-        Wall(hut, h);
-        var floor = BuildingKit.Floor(hut, h.middle, h.r - 0.02f, HutPlan.FloorUp, look: KitLook.Earth);
-        var underfoot = floor.gameObject.AddComponent<MeshCollider>();
-        underfoot.convex = true;
-        BuildingKit.Pitch(hut, h.middle + Vector3.up * h.eaves, new Vector3(h.RoofReach, h.roofHigh, h.RoofReach), Quaternion.Euler(0f, i * 37f, 0f), true);
-        if (Block(BuildingKit.Of(KitLook.Mat)) is { } walls) VillageLevels.Hut(walls, h);
-        Inside(hut, h, i);
-    }
-
-    static float RoofAt(HutPlan.Hut h, float from)
-    {
-        float f = 1f - from / h.RoofReach;
-        return h.middle.y + h.eaves + h.roofHigh * (f - ThatchShape.Sag * Mathf.Sin(f * Mathf.PI));
-    }
-
-    static void Wall(Transform hut, HutPlan.Hut h)
-    {
-        var at = h.middle;
-        int n = HutPlan.Panels(h.r);
-        float step = 360f / n, half = step * 0.5f * Mathf.Deg2Rad;
-        float chord = 2f * h.r * Mathf.Sin(half), inset = h.r * Mathf.Cos(half);
-        for (int k = 0; k < n; k++)
-        {
-            var turn = Quaternion.Euler(0f, h.doorTo + k * step, 0f);
-            var middle = at + turn * Vector3.forward * inset;
-            if (k == 0)
-            {
-                var doorway = new GameObject("Doorway").transform;
-                doorway.SetParent(hut, false);
-                doorway.SetPositionAndRotation(middle, turn);
-                BuildingKit.Beam(hut, middle + turn * new Vector3(-chord * 0.5f - 0.05f, HutPlan.DoorHigh, 0f), middle + turn * new Vector3(chord * 0.5f + 0.05f, HutPlan.DoorHigh, 0f), 0.09f, name: "Lintel");
-                BuildingKit.Panel(hut, middle + Vector3.up * ((HutPlan.DoorHigh + h.wall) * 0.5f), new Vector3(chord + 0.06f, h.wall - HutPlan.DoorHigh, 0.08f), turn);
-                float rise = HutPlan.FloorUp + 0.02f, run = 0.9f;
-                var ramp = BuildingKit.Plank(hut, middle + turn * new Vector3(0f, rise * 0.5f - 0.04f, run * 0.5f - 0.12f), turn * Quaternion.Euler(0f, 90f, Mathf.Atan2(rise, run) * Mathf.Rad2Deg), run + 0.1f, chord - 0.1f, 0.04f, 3);
-                ramp.name = "Threshold";
-                ramp.gameObject.AddComponent<BoxCollider>();
-            }
-            else BuildingKit.Panel(hut, middle + Vector3.up * (h.wall * 0.5f), new Vector3(chord + 0.06f, h.wall, 0.08f), turn).gameObject.AddComponent<BoxCollider>().size = new Vector3(1f, 1f, HutPlan.WallSolid / 0.08f);
-            if (k % 2 == 0 || k == n - 1)
-            {
-                var foot = at + Quaternion.Euler(0f, h.doorTo + k * step + step * 0.5f, 0f) * Vector3.forward * (h.r + 0.1f);
-                BuildingKit.Post(hut, foot + Vector3.down * 0.2f, foot + Vector3.up * (h.wall + 0.05f), 0.11f).gameObject.AddComponent<CapsuleCollider>();
-                BuildingKit.Lashing(hut, foot + Vector3.up * (h.wall - 0.15f), Vector3.up, 0.11f);
-            }
-        }
-    }
-
-    void Inside(Transform hut, HutPlan.Hut h, int i)
-    {
-        var at = h.middle;
-        float floor = at.y + HutPlan.FloorUp;
-        const int rafters = 8;
-        var hung = new Vector3[rafters];
-        for (int k = 0; k < rafters; k++)
-        {
-            var way = Quaternion.Euler(0f, h.doorTo + (k + 0.5f) * 360f / rafters, 0f) * Vector3.forward;
-            float mid = h.RoofReach * 0.5f;
-            var foot = at + way * (h.r - 0.08f);
-            foot.y = RoofAt(h, h.r - 0.08f) - 0.1f;
-            var knee = at + way * mid;
-            knee.y = RoofAt(h, mid) - 0.12f;
-            var top = at + way * 0.15f;
-            top.y = RoofAt(h, 0.15f) - 0.15f;
-            BuildingKit.Beam(hut, foot, knee, 0.09f, name: "Rafter");
-            BuildingKit.Beam(hut, knee, top, 0.08f, name: "Rafter");
-            BuildingKit.Lashing(hut, knee, knee - foot, 0.09f);
-            hung[k] = Vector3.Lerp(foot, knee, 0.5f);
-        }
-        BuildingKit.Footing(hut, new Vector3(at.x, floor + 0.04f, at.z), 0.45f, 7, seed * 17 + i, size: 0.8f);
-        for (int m = 0; m < VillageLayout.BedsAHut; m++)
-        {
-            float a = VillageLayout.BedAngle(seed, h.doorTo, i, m);
-            var place = VillageLayout.BedMiddle(h, a);
-            place.y = floor + VillageLayout.BedUp;
-            BuildingKit.Panel(hut, place, new Vector3(VillageLayout.BedLong, VillageLayout.BedThick, VillageLayout.BedWide), Quaternion.Euler(0f, a + 90f, 0f));
-        }
-        var netAt = hung[(i + 2) % rafters];
-        var outward = netAt - new Vector3(at.x, netAt.y, at.z);
-        var along = Vector3.Cross(Vector3.up, outward).normalized;
-        var stick = netAt + Vector3.down * 0.3f;
-        BuildingKit.Beam(hut, netAt, stick, 0.012f, look: KitLook.Rope, name: "Net's cord");
-        BuildingKit.Beam(hut, stick - along * 0.5f, stick + along * 0.5f, 0.035f, name: "Net's stick");
-        for (int k = 0; k <= 6; k++)
-        {
-            var from = stick + along * (-0.42f + k * 0.14f);
-            float sag = 0.06f * Mathf.Sin(k / 6f * Mathf.PI);
-            BuildingKit.Beam(hut, from, from + Vector3.down * (0.75f + sag), 0.01f, look: KitLook.Rope, name: "Net");
-        }
-        for (int k = 1; k <= 5; k++)
-        {
-            var row = stick + Vector3.down * (k * 0.14f);
-            BuildingKit.Beam(hut, row - along * 0.42f, row + along * 0.42f, 0.01f, look: KitLook.Rope, name: "Net");
-        }
-        var flaxAt = hung[(i + 5) % rafters];
-        var tie = flaxAt + Vector3.down * 0.12f;
-        BuildingKit.Beam(hut, flaxAt, tie, 0.012f, look: KitLook.Rope, name: "Flax's cord");
-        BuildingKit.Lashing(hut, tie + Vector3.down * 0.06f, Vector3.up, 0.08f);
-        for (int k = 0; k < 9; k++)
-        {
-            float turn = k * 40f + i * 13f, spread = 0.04f + 0.05f * Hash(i * 11 + k + 200), length = 0.65f + 0.2f * Hash(i * 11 + k + 220);
-            var lean = Quaternion.Euler(0f, turn, 0f) * Vector3.forward * spread;
-            BuildingKit.Beam(hut, tie, tie + lean * 2f + Vector3.down * length, 0.028f, look: KitLook.Flax, name: "Flax leaf");
-        }
-    }
-
-    void Dock(IslandPlan plan, Vector3 toSea, float facing)
-    {
-        var from = new Vector3(plan.dockFrom.x, deck, plan.dockFrom.y);
-        float length = plan.dockLength;
-        var turn = Quaternion.Euler(0f, facing, 0f);
-        var dock = new GameObject("Dock").transform;
-        dock.SetParent(transform, false);
-        dock.SetPositionAndRotation(from, turn);
-        Fend(dock, "Walk", new Vector3(0f, -0.06f, length * 0.5f), new Vector3(dockWidth, 0.12f, length));
-        var head = new Vector3(OwnRaftPlan.HeadHalfWidth * 2f, 0.12f, 2.6f);
-        Fend(dock, "Head", new Vector3(0f, -0.06f, length + 1.3f), head);
-        if (Block(BuildingKit.Of(KitLook.WornPlank)) is { } boards)
-        {
-            boards.Box(dock.TransformPoint(new Vector3(0f, -0.06f, length * 0.5f)), turn, new Vector3(dockWidth, 0.12f, length));
-            boards.Box(dock.TransformPoint(new Vector3(0f, -0.06f, length + 1.3f)), turn, head);
-        }
-        Deck(dock, length);
-        DockHead = from + toSea * (length + 1.3f);
-        Fend(dock, "Under the walk", new Vector3(0f, -1.3f, length * 0.5f), new Vector3(dockWidth, 2.4f, length));
-        Fend(dock, "Under the head", new Vector3(0f, -1.3f, length + 1.3f), new Vector3(OwnRaftPlan.HeadHalfWidth * 2f, 2.4f, 2.6f));
-        for (float z = 1.5f; z < length; z += 3f)
-            for (int side = -1; side <= 1; side += 2)
-                Pile(plan, dock, new Vector3(side * (dockWidth * 0.5f - 0.1f), 0f, z), 0.15f);
-        for (int i = 0; i < 4; i++)
-        {
-            var at = new Vector3(i % 2 == 0 ? -OwnRaftPlan.HeadPostOut : OwnRaftPlan.HeadPostOut, 0f, length + (i < 2 ? 0.1f : OwnRaftPlan.HeadPostAlong));
-            var pile = Pile(plan, dock, at, i < 2 ? 0.15f : 1.9f);
-            if (i >= 2)
-            {
-                Torches.SetPlace(i - 2, dock.TransformPoint(at + new Vector3(Mathf.Sign(at.x) * 0.2f, 2.1f - Torches.Length * 0.5f, 0f)), Torches.Upright(facing));
-                TiePost(pile, dock.TransformPoint(at), 1.9f);
-            }
-        }
-        for (int side = -1; side <= 1; side += 2)
-        {
-            var at = new Vector3(side * (dockWidth * 0.5f + OwnRaftPlan.PostOut), 0f, length * OwnRaftPlan.WalkPost);
-            TiePost(Pile(plan, dock, at, 0.6f), dock.TransformPoint(at), 0.6f);
-        }
-        Bell(dock, length);
-    }
-
-    public const float BellAcross = VillageLayout.BellAcross, BellIn = VillageLayout.BellIn, BellPost = 1.9f, BellArm = 0.5f, BellHangs = 0.32f;
-
-    void Bell(Transform dock, float length)
-    {
-        var foot = dock.TransformPoint(new Vector3(BellAcross, 0f, length + BellIn));
-        var top = foot + Vector3.up * BellPost;
-        BuildingKit.Post(dock, foot, top, 0.11f);
-        var arm = top - dock.right * BellArm - Vector3.up * 0.08f;
-        BuildingKit.Beam(dock, top - Vector3.up * 0.08f + dock.right * 0.05f, arm, 0.06f, name: "Bell arm");
-        BuildingKit.Lashing(dock, top - Vector3.up * 0.08f, dock.right, 0.08f);
-        var bell = arm - Vector3.up * BellHangs;
-        BuildingKit.Beam(dock, arm, bell + Vector3.up * 0.15f, 0.015f, look: KitLook.Rope, name: "Bell rope");
-        BuildingKit.Tub(dock, bell + Vector3.up * 0.18f, 0.34f, 0.36f, Quaternion.Euler(180f, 0f, 0f));
-        var rung = dock.gameObject.AddComponent<DockBell>();
-        rung.Bell = bell;
-    }
-
-    public const float GongOut = 5.5f, GongHigh = 1.55f, ShrineAside = HillPath.ShrineAside;
-    Transform storm, calm;
-
-    void Switches(IslandPlan plan, Vector3 middle, Vector3 toSea)
-    {
-        var side = new Vector3(toSea.z, 0f, -toSea.x);
-        var gong = new GameObject("Gong").transform;
-        gong.SetParent(transform, false);
-        var at = middle - side * GongOut + toSea * 1.5f;
-        for (int end = -1; end <= 1; end += 2)
-        {
-            var foot = at + toSea * (end * 0.7f);
-            BuildingKit.Post(gong, foot, foot + Vector3.up * (GongHigh + 0.45f), 0.12f);
-            BuildingKit.Lashing(gong, foot + Vector3.up * (GongHigh + 0.38f), Vector3.up, 0.12f);
-        }
-        var bar = at + Vector3.up * (GongHigh + 0.38f);
-        BuildingKit.Beam(gong, bar - toSea * 0.8f, bar + toSea * 0.8f, 0.08f, name: "Gong bar");
-        var drum = at + Vector3.up * GongHigh * 0.62f;
-        BuildingKit.Beam(gong, bar, drum + Vector3.up * 0.3f, 0.015f, look: KitLook.Rope, name: "Gong rope");
-        BuildingKit.Tub(gong, drum, 0.6f, 0.22f, Quaternion.FromToRotation(Vector3.up, side));
-        Switch(gong, WorldSwitch.Kind.Gong, drum);
-
-        if (plan.path == null) return;
-        var top = plan.path.top;
-        Vector3 Ground(Vector3 p) => new(p.x, plan.Height(new Vector2(p.x, p.z)), p.z);
-        storm = new GameObject("Storm shrine").transform;
-        storm.SetParent(transform, false);
-        var altar = Ground(top + Vector3.right * ShrineAside);
-        BuildingKit.Footing(storm, altar + Vector3.up * 0.04f, 0.55f, 7, seed * 13 + 5, size: 1.1f);
-        BuildingKit.Post(storm, altar, altar + Vector3.up * 0.75f, 0.22f);
-        var bowl = altar + Vector3.up * 0.8f;
-        BuildingKit.Tub(storm, bowl, 0.5f, 0.18f, Quaternion.identity);
-        Switch(storm, WorldSwitch.Kind.Storm, bowl + Vector3.up * 0.1f);
-
-        calm = new GameObject("Calm stone").transform;
-        calm.SetParent(transform, false);
-        var stone = Ground(top - Vector3.right * ShrineAside);
-        BuildingKit.Footing(calm, stone + Vector3.up * 0.25f, 0.05f, 1, seed * 17 + 3, size: 4.5f);
-        Switch(calm, WorldSwitch.Kind.Calm, stone + Vector3.up * 0.5f);
-    }
-
-    static void Switch(Transform on, WorldSwitch.Kind kind, Vector3 at)
-    {
-        var w = on.gameObject.AddComponent<WorldSwitch>();
-        w.kind = kind;
-        w.At = at;
-    }
-
-    void Spares(Vector3 middle, Vector3 toSea, float facing)
-    {
-        var side = new Vector3(toSea.z, 0f, -toSea.x);
-        var bar = middle - toSea * 4.2f;
-        BuildingKit.Beam(transform, bar - side * 1.05f + Vector3.up * 0.55f, bar + side * 1.05f + Vector3.up * 0.55f, 0.07f, name: "Torch rack");
-        for (int end = -1; end <= 1; end += 2)
-        {
-            var foot = bar + side * (end * 1.05f);
-            BuildingKit.Post(transform, foot, foot + Vector3.up * 0.6f, 0.08f);
-            BuildingKit.Lashing(transform, foot + Vector3.up * 0.55f, Vector3.up, 0.08f);
-        }
-        for (int i = 0; i < Torches.Spares; i++)
-            Torches.SetPlace(Torches.OnPosts + i, bar + toSea * 0.08f + side * (-0.75f + i * 0.5f) + Vector3.up * (Torches.Length * 0.5f - Torches.SunkIn), Torches.Upright(facing + 180f));
-    }
-
-    Transform Pile(IslandPlan plan, Transform dock, Vector3 local, float above)
-    {
-        var top = dock.TransformPoint(local);
-        float bed = Mathf.Max(plan.Height(new Vector2(top.x, top.z)), -8f) - 0.5f;
-        var pile = BuildingKit.Post(dock, new Vector3(top.x, bed, top.z), top + Vector3.up * above, 0.22f);
-        Block(BuildingKit.Of(KitLook.Log))?.Round(new Vector3(top.x, Mathf.Max(bed, -0.5f), top.z), top + Vector3.up * above, 0.11f, 4);
-        if (above < 0.3f) BuildingKit.Lashing(pile, top + Vector3.down * (DockDeck.Thick + 0.08f), Vector3.up, 0.22f);
-        return pile;
-    }
-
-    void Deck(Transform dock, float length)
-    {
-        BuildingKit.Decking(dock, dockWidth, length, OwnRaftPlan.HeadHalfWidth * 2f, 2.6f, seed);
-        float under = -DockDeck.Thick - 0.08f;
-        for (int side = -1; side <= 1; side += 2)
-        {
-            float x = side * (dockWidth * 0.5f - 0.1f);
-            BuildingKit.Beam(dock, dock.TransformPoint(new Vector3(x, under, 0f)), dock.TransformPoint(new Vector3(x, under, length)), 0.16f, name: "Bearer");
-            float z = length + 1.3f + side * 1.1f;
-            BuildingKit.Beam(dock, dock.TransformPoint(new Vector3(-OwnRaftPlan.HeadHalfWidth, under, z)), dock.TransformPoint(new Vector3(OwnRaftPlan.HeadHalfWidth, under, z)), 0.16f, name: "Bearer");
-        }
-    }
-
-    void Bench(Vector3 at, float facing)
-    {
-        var bench = new GameObject("Bench").transform;
-        bench.SetParent(transform, false);
-        var turn = Quaternion.Euler(0f, facing, 0f);
-        bench.SetPositionAndRotation(at, turn);
-        for (int end = -1; end <= 1; end += 2)
-        {
-            var foot = at + turn * new Vector3(end * 0.75f, 0f, 0f);
-            BuildingKit.Footing(bench, foot + Vector3.up * 0.04f, 0.18f, 3, seed * 7 + end);
-            BuildingKit.Post(bench, foot, foot + Vector3.up * 0.42f, 0.14f);
-            BuildingKit.Lashing(bench, foot + Vector3.up * 0.36f, Vector3.up, 0.14f);
-        }
-        BuildingKit.Plank(bench, at + Vector3.up * (VillageLayout.BenchTop - 0.03f), turn, 2.1f, VillageLayout.BenchDeep, 0.06f, DockDeck.StripOf(seed, 900));
-        var seat = bench.gameObject.AddComponent<BoxCollider>();
-        seat.center = new Vector3(0f, 0.24f, 0f);
-        seat.size = new Vector3(2.1f, 0.48f, 0.34f);
-    }
-
-    static void TiePost(Transform pile, Vector3 onBoards, float above)
-    {
-        var post = new GameObject("Bollard").AddComponent<Bollard>();
-        post.transform.SetParent(pile, true);
-        post.transform.position = onBoards;
-        post.above = above - 0.05f;
-    }
-
-    void AddFire(Vector3 at, float size)
-    {
-        var go = new GameObject("Fire");
-        go.transform.SetParent(transform, false);
-        go.transform.position = at;
-        var light = go.AddComponent<Light>();
-        light.type = LightType.Point;
-        light.color = new Color(1f, 0.56f, 0.22f);
-        light.range = 22f * Mathf.Sqrt(size);
-        light.shadows = LightShadows.None;
-        var ps = go.AddComponent<ParticleSystem>();
-        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        ps.useAutoRandomSeed = false;
-        ps.randomSeed = (uint)(seed * 7919 + fires.Count + 1);
-        var main = ps.main;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 0.95f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(0.9f * size, 1.9f * size);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.5f * size, 0.95f * size);
-        main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.62f, 0.2f), new Color(1f, 0.35f, 0.08f));
-        main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = 80;
-        var emission = ps.emission;
-        emission.rateOverTime = 34f;
-        var shape = ps.shape;
-        shape.shapeType = ParticleSystemShapeType.Cone;
-        shape.angle = 9f;
-        shape.radius = 0.28f * size;
-        shape.rotation = new Vector3(-90f, 0f, 0f);
-        var fade = ps.colorOverLifetime;
-        fade.enabled = true;
-        var g = new Gradient();
-        g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.9f, 0.6f), 0f), new GradientColorKey(new Color(1f, 0.45f, 0.12f), 0.45f), new GradientColorKey(new Color(0.5f, 0.1f, 0.03f), 1f) },
-            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.7f, 0.6f), new GradientAlphaKey(0f, 1f) });
-        fade.color = g;
-        var shrink = ps.sizeOverLifetime;
-        shrink.enabled = true;
-        shrink.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.7f), new Keyframe(0.25f, 1f), new Keyframe(1f, 0.15f)));
-        var r = go.GetComponent<ParticleSystemRenderer>();
-        r.sharedMaterial = flameMaterial;
-        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        fires.Add((light, ps, size));
-    }
-
-    void AddSmoke(Vector3 at)
-    {
-        var go = new GameObject("Smoke");
-        go.transform.SetParent(transform, false);
-        go.transform.position = at;
-        smokes = go.AddComponent<ParticleSystem>();
-        smokes.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        smokes.useAutoRandomSeed = false;
-        smokes.randomSeed = (uint)(seed * 104729 + 5);
-        var main = smokes.main;
-        main.startLifetime = 45f;
-        main.startSpeed = new ParticleSystem.MinMaxCurve(2.9f, 3.5f);
-        main.startSize = new ParticleSystem.MinMaxCurve(1.1f, 1.7f);
-        main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
-        main.startColor = new Color(0.8f, 0.79f, 0.77f, 1f);
-        main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = 320;
-        main.prewarm = true;
-        var emission = smokes.emission;
-        emission.rateOverTime = 3.6f;
-        var shape = smokes.shape;
-        shape.shapeType = ParticleSystemShapeType.Cone;
-        shape.angle = 4f;
-        shape.radius = 0.25f;
-        shape.rotation = new Vector3(-90f, 0f, 0f);
-        var grow = smokes.sizeOverLifetime;
-        grow.enabled = true;
-        grow.size = new ParticleSystem.MinMaxCurve(26f, new AnimationCurve(new Keyframe(0f, 0.04f), new Keyframe(0.3f, 0.45f), new Keyframe(1f, 1f)));
-        var fade = smokes.colorOverLifetime;
-        fade.enabled = true;
-        var g = new Gradient();
-        g.SetKeys(new[] { new GradientColorKey(new Color(0.55f, 0.53f, 0.5f), 0f), new GradientColorKey(Color.white, 0.25f), new GradientColorKey(Color.white, 1f) },
-            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.9f, 0.03f), new GradientAlphaKey(0.7f, 0.5f), new GradientAlphaKey(0f, 1f) });
-        fade.color = g;
-        var carried = smokes.velocityOverLifetime;
-        carried.enabled = true;
-        carried.space = ParticleSystemSimulationSpace.World;
-        smokeMaterial = new Material(smoke) { hideFlags = HideFlags.DontSave };
-        var r = go.GetComponent<ParticleSystemRenderer>();
-        r.sharedMaterial = smokeMaterial;
-        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        r.sortMode = ParticleSystemSortMode.Distance;
-        if (theSea.Here)
-        {
-            var wind = Vector3.ClampMagnitude(theSea.WindAt(at) * 0.3f, 3.2f);
-            var rise = new AnimationCurve(new Keyframe(0f, 0.15f), new Keyframe(0.35f, 0.8f), new Keyframe(1f, 1f));
-            carried.x = new ParticleSystem.MinMaxCurve(wind.x, rise);
-            carried.y = new ParticleSystem.MinMaxCurve(0f, rise);
-            carried.z = new ParticleSystem.MinMaxCurve(wind.z, rise);
-        }
-        smokes.Play();
-    }
-
-    AnimationCurve smokeRise;
-
     void Update()
     {
         using var cost = Cost.Of("Village.Update");
         if (fires.Count == 0) return;
-        if (smokes != null && theSea.Here)
-        {
-            var wind = Vector3.ClampMagnitude(theSea.WindAt(Fire) * 0.3f, 3.2f);
-            var carried = smokes.velocityOverLifetime;
-            var rise = smokeRise ??= new AnimationCurve(new Keyframe(0f, 0.15f), new Keyframe(0.35f, 0.8f), new Keyframe(1f, 1f));
-            carried.x = new ParticleSystem.MinMaxCurve(wind.x, rise);
-            carried.y = new ParticleSystem.MinMaxCurve(0f, rise);
-            carried.z = new ParticleSystem.MinMaxCurve(wind.z, rise);
-        }
+        foreach (var (ps, at) in allSmokes) Carry(ps, at);
         float hour = theSky.Here ? theSky.Hour : 12f;
         bool lit = hour < 6.4f || hour > 17.6f;
         Lit = lit;
@@ -673,14 +251,55 @@ public class Village : MonoBehaviour
                 else flames.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             }
             light.enabled = lit;
-            float flicker = 0.82f + 0.12f * Mathf.Sin(t * 11f + i * 2f) + 0.07f * Mathf.Sin(t * 23.7f + i) + 0.05f * Mathf.Sin(t * 5.3f);
-            light.intensity = size * 7f * flicker;
-            if (i < fireAt.Length)
+            if (i == 0 && wood0 != null)
             {
-                var p = light.transform.position;
-                fireAt[i] = new Vector4(p.x, p.y, p.z, lit ? size * flicker : 0f);
+                wood0.SetFloat(BurningId, lit ? 1f : 0f);
+                bed.SetFloat(BurningId, lit ? 1f : 0.15f);
+            }
+            float flicker = Flicker(t, i);
+            light.intensity = size * BonfireBright * flicker;
+            var p = flames.transform.position;
+            if (i < fireAt.Length) fireAt[i] = new Vector4(p.x, p.y, p.z, lit ? size * flicker : 0f);
+            if (i == 0)
+            {
+                if (lit)
+                {
+                    FireLights.Hold(FireLights.VillageFire, light.transform.position, BonfireReach * Mathf.Sqrt(size), light.color, size * BonfireBright);
+                    FireLights.ShadowFrom(FireLights.VillageFire, light);
+                }
+                else FireLights.Drop(FireLights.VillageFire);
             }
         }
+        if (licks != null && lit != licks.isEmitting)
+        {
+            if (lit) licks.Play();
+            else licks.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+        if (sparks != null && lit != sparks.isEmitting)
+        {
+            if (lit) sparks.Play();
+            else sparks.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+        for (int i = 0; i < hearths.Count; i++)
+        {
+            var (light, flames, size) = hearths[i];
+            if (lit != flames.isEmitting)
+            {
+                if (lit) flames.Play();
+                else flames.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            }
+            light.enabled = lit;
+            float flicker = Flicker(t, i + 11);
+            light.intensity = (size >= HearthSize ? HearthBright : LampBright) * flicker;
+        }
+        float day = Mathf.Clamp01((hour - DaylightFrom) / DaylightRises) * Mathf.Clamp01((DaylightTo - hour) / DaylightRises);
+        var eye = cam != null ? cam.transform.position : Fire;
+        for (int i = 0; i < daylit.Count; i++)
+        {
+            daylit[i].enabled = day > 0.01f && rooms[i].Inside(eye);
+            daylit[i].intensity = DaylightBright * day;
+        }
+        LightRooms(eye);
         Nearest(cam != null ? cam.transform.position : Fire, hour);
         Shader.SetGlobalVectorArray(FireAtId, fireAt);
         var sky = theSky.InScene;
@@ -710,42 +329,6 @@ public class Village : MonoBehaviour
         }
         if (cam != null && sky != null) TorchGlows(cam.transform, sky);
         Shader.SetGlobalColor(FireColorId, new Color(1f, 0.5f, 0.17f));
-    }
-
-    void TorchGlows(Transform eye, Sky sky)
-    {
-        if (sky.FogLook <= 0f || torchGlowMesh == null) return;
-        glowTint ??= new MaterialPropertyBlock();
-        foreach (var torch in Torch.All)
-        {
-            if (torch == null || !torch.Burning) continue;
-            var head = torch.Head;
-            float shows = sky.GlowThrough((eye.position - head).magnitude, out float wide) * torch.Bright * TorchGlow;
-            if (shows < 0.001f) continue;
-            glowTint.SetColor(TintId, new Color(1f, 0.55f, 0.2f, shows));
-            Graphics.DrawMesh(torchGlowMesh, Matrix4x4.TRS(head, eye.rotation, Vector3.one * (wide * TorchGlowWide)), glowMaterial, 0, null, 0, glowTint, false, false);
-        }
-    }
-
-    void Nearest(Vector3 eye, float hour)
-    {
-        bool night = Torches.LitByTheVillage(hour);
-        for (int slot = fires.Count; slot < fireAt.Length; slot++)
-        {
-            Torch best = null;
-            float bestFar = float.MaxValue;
-            foreach (var torch in Torch.All)
-            {
-                if (torch == null || !torch.Burning || !night || System.Array.IndexOf(lighting, torch, fires.Count, slot - fires.Count) >= 0) continue;
-                float far = (torch.Head - eye).sqrMagnitude;
-                if (far >= bestFar) continue;
-                bestFar = far;
-                best = torch;
-            }
-            lighting[slot] = best;
-            var p = best != null ? best.Head : Vector3.zero;
-            fireAt[slot] = new Vector4(p.x, p.y, p.z, best != null ? Torches.Size * best.Bright : 0f);
-        }
     }
 
     float Hash(int i) => Seeded.Sine(seed * 131 + i);
@@ -780,5 +363,4 @@ public class Village : MonoBehaviour
         go.AddComponent<MeshRenderer>().sharedMaterial = m;
         return go.transform;
     }
-
 }

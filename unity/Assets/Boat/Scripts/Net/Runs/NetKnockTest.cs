@@ -2,7 +2,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of knocked down and helped up with two players (B296; tools/make/net.mjs <folder> 110 local knock), on both copies (-net-test-knock; NetSession adds it). Both begin aboard the raft; the host lays it upright 70 m off the village's dock and comes aboard. The joiner takes the steering oar and is knocked down (as a blow would): it lies, its hands let go. The host, the first time it sees the joiner lying, looks at the body and holds a hand closed on it until the joiner is up (about 2 s); the joiner is knocked down again and left alone, and comes to by itself (about 30 s). Each copy logs NET KNOCK lines: the joiner's state, its hands, and how and when it got up; the host films the joiner (a frame an eighth of a second) while it helps and for 3 s after each fall and each getting up, in its film folder.
+// A test of knocked down and helped up with two players (B296; tools/make/net.mjs <folder> 110 local knock), on both copies (-net-test-knock; NetSession adds it). Both begin aboard the raft; the host lays it upright 70 m off the village's dock and comes aboard. The joiner takes the steering oar and is knocked down (as a blow would): it lies, its hands let go. The host, the first time it sees the joiner lying, looks at the body and holds a hand closed on it until the joiner is up (about 2 s); the joiner is knocked down again and left alone, and comes to by itself (about 30 s). Each copy logs NET KNOCK lines: the joiner's state, its hands, and how and when it got up; the host films the joiner (a frame an eighth of a second) while it helps and for 3 s after each fall and each getting up, in its film folder. With -net-test-knock-ashore (make/net.mjs <folder> 110 local knockashore, #1356) the raft is not laid: both are set on the home island's ground a few metres up the beach from the village's dock, the joiner lying along the shore and the host beside it, and the joiner reaches for nothing.
 public class NetKnockTest : MonoBehaviour
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -18,6 +18,7 @@ public class NetKnockTest : MonoBehaviour
     float downAt = -1f, helpFrom = -1f;
     int frames;
     bool wasDown;
+    readonly bool ashore = CommandLine.Has("-net-test-knock-ashore");
 
     NetworkManager Net => NetworkManager.Singleton;
 
@@ -57,15 +58,27 @@ public class NetKnockTest : MonoBehaviour
         if (host && !laid && t > 12f && Village.Instance != null)
         {
             laid = true;
-            Lay(raft);
-            s.Board(raft);
+            if (!ashore)
+            {
+                Lay(raft);
+                s.Board(raft);
+            }
         }
         if (!laid && host || t < Stand) return;
         if (!stood)
         {
-            stood = true;
-            s.Board(raft, raft.transform.TransformPoint(new Vector3(host ? -0.7f : 0.6f, 0f, host ? -0.6f : 0.5f)));
-            Debug.Log("NET KNOCK " + (host ? "the host" : "the joiner") + " stands on the raft");
+            if (ashore)
+            {
+                if (Village.Instance == null || Islands.Instance == null) return;
+                stood = true;
+                Strand(s, host);
+            }
+            else
+            {
+                stood = true;
+                s.Board(raft, raft.transform.TransformPoint(new Vector3(host ? -0.7f : 0.6f, 0f, host ? -0.6f : 0.5f)));
+                Debug.Log("NET KNOCK " + (host ? "the host" : "the joiner") + " stands on the raft");
+            }
         }
         if (host) Helper(s, t);
         else Downed(s, t);
@@ -76,6 +89,7 @@ public class NetKnockTest : MonoBehaviour
         if (!took && t >= Take)
         {
             took = true;
+            if (ashore) return;
             s.TestTake(Grip.Oar, Vector2.zero);
             Debug.Log("NET KNOCK the joiner reaches for the steering oar");
         }
@@ -159,6 +173,27 @@ public class NetKnockTest : MonoBehaviour
 
     static string Holds(Sailor s) => (s.Holding[0] != null ? s.Holding[0].grip.ToString() : "nothing") + " and " + (s.Holding[1] != null ? s.Holding[1].grip.ToString() : "nothing");
 
+    static void Strand(Sailor s, bool host)
+    {
+        var home = IslandPlan.Home(Village.Instance.seed);
+        var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized;
+        var along = new Vector3(way.z, 0f, -way.x);
+        var shore = Village.Instance.DockHead;
+        for (float d = 0f; d < 400f; d += 0.5f)
+        {
+            shore = Village.Instance.DockHead - way * d;
+            if (GroundAt(shore) > 0.8f) break;
+        }
+        var lies = shore - way * 3f;
+        var at = host ? lies + along * (HelpUp.BodyLong * 0.4f) - way * 1.1f : lies;
+        at.y = GroundAt(at) + 0.05f;
+        float yaw = host ? Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg : Mathf.Atan2(along.x, along.z) * Mathf.Rad2Deg;
+        s.Strand(at, yaw);
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET KNOCK {0} stands ashore at ({1:0.0},{2:0.0},{3:0.0}), the ground {4:0.00} m over the sea, aboard nothing", host ? "the host" : "the joiner", at.x, at.y, at.z, GroundAt(at)));
+    }
+
+    static float GroundAt(Vector3 p) => Islands.Instance != null ? Islands.Instance.HeightAt(new Vector2(p.x, p.z)) : -100f;
+
     static void Lay(Boat raft)
     {
         var home = IslandPlan.Home(Village.Instance.seed);
@@ -181,13 +216,13 @@ public class NetKnockTest : MonoBehaviour
     {
         var o = Other();
         string theirs = o != null ? o.Pose.ToString().ToLowerInvariant() : "unseen";
-        string mine = s.Pose.ToString().ToLowerInvariant() + (s.Knocked.Down ? string.Format(CultureInfo.InvariantCulture, " down {0:0.0} s", s.Knocked.DownFor) : "") + ", holding " + Holds(s);
+        string mine = s.Pose.ToString().ToLowerInvariant() + (s.Aboard ? " aboard" : " ashore") + (s.Knocked.Down ? string.Format(CultureInfo.InvariantCulture, " down {0:0.0} s", s.Knocked.DownFor) : "") + ", holding " + Holds(s);
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET KNOCK clock={0:0.0} {1}: me {2}; the other {3}", System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", mine, theirs));
     }
 
     static string Film()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, "-net-film");
         return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
     }

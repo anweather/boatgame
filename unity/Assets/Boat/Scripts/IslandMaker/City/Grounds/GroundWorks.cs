@@ -131,6 +131,10 @@ public sealed class GroundWorks
 
     public float Height(float x, float z) => At(x, z).height;
 
+    public float Height(float x, float z, float natural) => cells.TryGetValue(Key(x, z), out var near) ? Worked(new Vector2(x, z), natural, near, int.MaxValue).height : natural;
+
+    public GroundWorked At(float x, float z, float natural) => cells.TryGetValue(Key(x, z), out var near) ? Worked(new Vector2(x, z), natural, near, int.MaxValue) : new GroundWorked(natural, natural, -1, float.MaxValue, false);
+
     public GroundWorked At(float x, float z)
     {
         float h0 = natural(x, z);

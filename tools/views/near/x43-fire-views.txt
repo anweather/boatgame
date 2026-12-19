@@ -1,0 +1,12 @@
+# X43: the fire's weakest cases: the bonfire at 3 m by night, the torch at 2 m by night and day, the meadow's front at 10 m and 30 m (grown 60 s, stood 10 m and 30 m before its nearest edge on its unburnt side, front=) and 150 m by night and day, and X38's meadow view at 30 m; the ship by tools/measure/boats/boat-fire-look.mjs. Taken with views.mjs --game -views-saved --game 1920x1080.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+bonfire-3m-night  22  xyz:109.6,5.3,316.8  270  -14  60  humidity=0.2,overcast=0,mid=0  -  -
+torch-2m-night  22  xyz:117.3,5.3,316.8  270  -28  60  humidity=0.2,overcast=0,mid=0  torch  -
+torch-2m-day  12  xyz:117.3,5.3,316.8  270  -28  60  humidity=0.2,overcast=0,mid=0  torch  -
+meadow-30m-x38  22  valley:185,-185,2.5  172  -6  60  as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:15  -  -
+meadow-10m-night  22  valley:120,-240,1.8  0  -3  60  front=10,as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:60  -  -
+meadow-10m-day  12  valley:120,-240,1.8  0  -3  60  front=10,as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:60  -  -
+meadow-30m-night  22  valley:120,-240,2.5  0  -5  60  front=30,as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:60  -  -
+meadow-30m-day  12  valley:120,-240,2.5  0  -5  60  front=30,as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:60  -  -
+meadow-150m-night  22  valley:120,-240,14  0  -5  60  front=150,as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:60  -  -
+meadow-150m-day  12  valley:120,-240,14  0  -5  60  front=150,as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:60  -  -

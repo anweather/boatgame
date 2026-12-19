@@ -128,7 +128,7 @@ public struct WeatherHereNow
             murk = Sky.Murk(seen),
         };
 
-        n.breeze = LandAndSeaBreeze.At(a.seed, a.at, a.hour, pace);
+        n.breeze = LandAndSeaBreeze.At(a.seed, a.at, a.hour, pace, n.sky.overcast);
         n.ownWind = WeatherCells.Wind(a.seed, a.at, s, out float still, out float calm);
         n.calm = calm;
         n.still = still;
@@ -218,7 +218,7 @@ public struct WeatherHereNow
     {
         var f = new FogHere
         {
-            bank = a.heldFog ?? (a.force != null || a.held != null || double.IsPositiveInfinity(a.firstBreeze.until) ? default : Fog.At(a.seed, a.at, a.weather, pace)),
+            bank = a.heldFog ?? (a.force != null || a.held != null || double.IsPositiveInfinity(a.firstBreeze.until) ? default : Fog.At(a.seed, a.at, a.weather, pace, a.systems != null ? a.systems.hourShift : 0f)),
         };
         f.see = Fog.SeeFar(f.bank, pace);
         float thick = Mathf.Clamp(pace[Fog.FogSee], 1f, Fog.Clear);

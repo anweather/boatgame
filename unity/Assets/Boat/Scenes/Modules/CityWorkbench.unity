@@ -264,6 +264,8 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 0335c09c4ddd9a640889ff7d6383757d, type: 2}
   - {fileID: 2100000, guid: f266381a45edffa42b48ab3b94b612d7, type: 2}
   - {fileID: 2100000, guid: 0bcab58fa24693848afecd56d6b41150, type: 2}
+  - {fileID: 2100000, guid: 46391fc9fd1310e46af9048b86b3fdfe, type: 2}
+  - {fileID: 2100000, guid: 4800ec859285e415e8eb9636870d1df4, type: 2}
 --- !u!1 &5706853706521000
 GameObject:
   m_ObjectHideFlags: 0

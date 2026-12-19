@@ -1,5 +1,42 @@
 # Handoff
 
+## Now (2026-12-16)
+
+- **Who builds:** the PC and the Mac each run an Opus builder in Unity (started by the curator); cloud builders do work
+  that needs no Editor and never merge. GitHub Actions' checks are off since 2026-12-13 (the user): the local checks before each merge
+  are the gate.
+- **In the game since 2026-12-10:** the bigger grown home island is the island a new game starts on (C174; `-home-today`
+  keeps the old one) with the rebuilt starting village (C149), its hill path made by the path kit (C172) and the grass laid
+  over a root mat (F63); the cool blue shade (C149); the beach grass (F65), cheaper grass at Detail low (F64), lichen on the
+  rocks (F62); the forest island's cliffs and their waterfall (C184 to C187); whirlpools drawn and heard (B162), a storm's
+  own light (B159), a great storm's rain curtains (B408); the boats rebuilt from kit parts, sails in panels, the ship's oak
+  inside (C175 to C182) and a boat workbench for them (C179, **Boat > Boat Workbench**); the ship's hatch battened by hand
+  and kept in the save (B415, B417), the moored ship no longer thrown over when she wakes (B416); a freak wave in a great
+  storm as a chance moment (B292), a bite on a fishing line (B293), a boat hook and a spare oar (B294); fire that harms a
+  boat (X16) and burns the village's huts, shared and saved (X18, X30); the ice wall in the north, drifting ice, its
+  calving and a meteor's bite (W03, W05 to W07, W27); the world's warmth and the sun by place, night sweeping round the
+  world (W09, W21, D57), breezes, fog, afternoon storms and the great winds by heat away from home (W23, W25, W26).
+- **The look, since 2026-12-15:** our own hue-keeping tone curve the only one (R39 took out `-tonemap`'s others), the
+  glow the only post-processing (B420); the baked fire the game's fire in its cream, orange and red (X37, X38, X41), the
+  night round a fire darker with shadow-casting fire lights (X42; `-no-fire-shadows`), the field fire as a front (X43,
+  X44), the torch by day (X45); the ground and grass taking the screen's shade (X46; `-no-ground-shade`); the sky drawn
+  from its small table (X47; the one way since R44); the far whitecaps only where crests are drawn, from a
+  low eye (F09, B422); small clouds at dusk lit by the twilit sky (B428); a green flash at sunset
+  (experiment #1176), on since X48, its numbers fixed in R44 (`-no-green-flash` turns it off).
+- **The checks, since 2026-12-12:** the golden views are a rails check (T159): a view past its limits is MOVED, a note;
+  only one OFF THE RAILS fails; a builder re-takes a view its own change moved as its task meant, and the user sees one
+  sheet a release. A view is the same taken alone or in its set, its foam, rain and sea too (B407, B410 to B412; the
+  `foam`, `rain`, `viewsea` and `alone` guards). The nightly runs the quick scripted run twice and fails if they differ
+  (B400); a run the game did not finish ends "cut short" and fails. The two-player check judges a jump once both copies
+  have landed and waits out the joiner's held shared clock (T161, B423). The horizon guard reads only sea and sky (T158),
+  and the block rule judges only the sky a looking-down picture holds (B427).
+- **The research:** T162's video research and its experiments, each answered outside Unity first, on the board
+  (`tools/work/experiments-board.mjs`); a "take it" becomes a task (X46, X47, X48 so far).
+- **In hand** (`backlog.mjs list doing`): the green flash on by default (X48, the PC), the picture's flicker in motion
+  (B405, the PC), the ship's bow harpoon gun (B297, the Mac), IL2CPP on a test build (T157, the Mac), a view taken alone
+  as in its set (T65, the Mac), the guides checked against the code (T164), paper kits for the experiments only players
+  can answer (P40), the curator's routines as tested commands (T163). Next in order: `backlog.mjs next`.
+
 ## Now (2026-12-10)
 
 - **Who builds:** the PC is building again (one Opus builder at a time, started by the curator), the Mac holds its own
@@ -152,8 +189,8 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
 - D7: move, look, jump and two hands; what a hand holds decides what it does.
 - D20: the sea, the horizon and reflections are drawn from the world, on a globe (2,000 km for a new game), never from the
   screen; one writer for each shader global.
-- D22: every system is a module that moves alone; `tools/work/modules-known.txt` holds the old reaches (128), and lint
-  fails a new one.
+- D22: every system is a module that moves alone; `tools/work/modules-known.txt` holds the old reaches (15, each a shader
+  global), and lint fails a new one.
 - D24 and D27: combat is physical, by the hands and the hull; creatures and boats.
 - D25 to D37 (from the world-design session): goals made of deeds, islands from recipes and biomes, seascapes,
   anchorages, trails to views, islands that are alive.
@@ -168,7 +205,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   (`backlog.mjs report <id> <file>`).
 - Everything in Unity goes through the `unity` command line against the open Editor: `node tools/make/compile.mjs`,
   `node tools/check/tests.mjs --quiet`, `node tools/check/tour.mjs quick` (its last line, the run's hash, is
-  c42270d57a05 on the PC today), `node tools/make/build.mjs`, `node tools/make/net.mjs <folder> 30`,
+  9df7c0d47665 on the PC today), `node tools/make/build.mjs`, `node tools/make/net.mjs <folder> 60`,
   `node tools/work/lint.mjs`, `node --test "tools/**/*.test.mjs"`.
 - One branch a task from `develop` (`feature/<id>-<name>`, `bugfix/<id>-<name>` for a fault someone found, or `chore/<id>-<name>` for a chore; `backlog.mjs
   take` prints it), merged back into `develop` after its checks, pushed. Nobody but the user's release touches `main`. A
@@ -181,14 +218,15 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
 
 - **The PC**: `C:\Users\Andrew\Development\boatgame` (the builder in Unity), `boatgame-2` (a second clone, light work and
   core builds), the nightly's own clone `C:\Users\Andrew\Nightly\boatgame` (03:00, and after each batch).
-- **The Mac**: its own clone and Editor; the Unity lane from 2026-12-03.
+- **The Mac**: its own clone and Editor, a Unity lane beside the PC's.
 - **Cloud sessions**: build what the core covers without Unity, push `feature/...`, `bugfix/...` or `chore/...` branches, never merge; a Unity
   machine merges them in a batch. A session with no `gh` writes its report in its branch's last commit
   (`docs/work/how-we-work.md`, "The backlog is GitHub's issues").
 
 ## Baselines not yet set
 
-- No golden picture is approved yet (T57, the user's): `check/golden.mjs compare` compares nothing.
+- The golden views are approved on both machines (the PC's `docs/golden/`, the Mac's `docs/golden/mac/`, 24 each);
+  `check/golden.mjs compare` fails only a view off the rails or not taken (T159).
 - The PC's frame-rate lines want three quiet rounds; the Mac's sea views are about a tenth under theirs (F29).
 - `tools/check/guards/horizon-known.txt` lists what is knowingly wrong at the horizon; the nightly and the 0.0.11 build
   fail the same six guards (four horizon rules, the sea seen down the ship's hatch, arriving 50.6 ms against 50).

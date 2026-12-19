@@ -1,0 +1,5 @@
+# The ship's inside close (C178): node tools/views/views.mjs tools/views/near/c178-inside-views.txt <folder>. Her side's planking from inside, her lower deck's stores and her cabin's beds, as tools/views/near/ship-views.txt places her.
+# name            hour  place                  yaw       pitch  fov  weather  with  near
+lower-side        12    ship:0.5,-1.3,1,0.001  bow-90    -10    60   wind=2   -     -
+lower-stores      12    ship:0,-1.4,4.5,0.001  bow       -18    70   wind=2   -     -
+cabin-bed         12    ship:0.2,0.9,9.6,0.001 bow+60    -35    60   wind=2   -     -

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Calm (B59, GLOSSARY): now and then the wind dies away over a region and the sea goes still, about once every calmDays at a place, for calmLeast to calmMost minutes. The calms stand over the sites of a triangular lattice fixed in the world (calmKm apart, each site nudged by the seed), and a place belongs to its nearest site, so a calm covers that site's own ground, about calmKm across, and fades out over Edge beyond it. Each site has one calm in each of its periods, at a moment fixed by the seed but moved to the nearest stretch of the period with no storm overhead or coming at its middle (no storm's sign there from before its own signs to after the wind is back), and none at all if there is no such stretch; and at any place the calm gives way to a storm's signs, so a calm never meets a storm. Its signs, in order, from calmSignMinutes before: the wind easing step by step (three steps, a fifth of its strength left before the last) and the clouds standing still; then the wind is dead (and the sea's own floor of wind with it); after it the wind comes back as a gust, half as strong again for a moment, that eases to the weather's own over Returns. It scales the weather's own wind and the land and sea breezes (WeatherCells.Wind, LandAndSeaBreeze.Blow), so the sea's memory of the wind goes still with it; the starting wind (B35) still wins until the crew has landed, and the forced storm and a bench view's held weather have none. A pure function of the seed, the clock, the place and the settings (D2), the same in the .NET build (core/).
+// Calm (B59, GLOSSARY): now and then the wind dies away over a region and the sea goes still, about once every calmDays at a place, for calmLeast to calmMost minutes. The calms stand over the sites of a triangular lattice fixed in the world (calmKm apart, each site nudged by the seed), and a place belongs to its nearest site, so a calm covers that site's own ground, about calmKm across, and fades out over Edge beyond it. Each site has one calm in each of its periods, at a moment fixed by the seed but moved to the nearest stretch of the period with no storm overhead or coming at its middle (no storm's sign there from before its own signs to after the wind is back), and none at all if there is no such stretch; and at any place the calm gives way to a storm's signs, so a calm never meets a storm. Its signs, in order, from calmSignMinutes before: the wind easing step by step (three steps, a fifth of its strength left before the last), said as two signs, the wind easing and easing again (B438: the clouds standing still was a third, never drawn, and is taken out until the sky draws it); then the wind is dead (and the sea's own floor of wind with it); after it the wind comes back as a gust, half as strong again for a moment, that eases to the weather's own over Returns. It scales the weather's own wind and the land and sea breezes (WeatherCells.Wind, LandAndSeaBreeze.Blow), so the sea's memory of the wind goes still with it; the starting wind (B35) still wins until the crew has landed, and the forced storm and a bench view's held weather have none. A pure function of the seed, the clock, the place and the settings (D2), the same in the .NET build (core/). Each site's plan is kept per thread against the whole pace, the weather's start and the starting hour with it, because a hot site's noon is read on the world's clock (B436).
 public static class Calm
 {
     public static readonly WeatherSetting CalmDays = new("calmDays", 2f, 0f, 100f, "days between calms over a place (0 takes them away)", "calm every {0:0.##} d", 0.5f);
@@ -23,7 +23,6 @@ public static class Calm
         static readonly WeatherSign[] signs =
         {
             new("the wind eases", 1f, 0.2f, true, true),
-            new("the clouds stand still", 2f / 3f, 0.45f, true, true),
             new("the wind eases again", 1f / 3f, 0.7f, true, true),
         };
 
@@ -42,36 +41,35 @@ public static class Calm
         public override string Say(PaceSettings p) => string.Format(System.Globalization.CultureInfo.InvariantCulture,
             "a calm every {0:0.##} days for {1:0.##} to {2:0.##} min with {3:0.##} min of signs, {4:0.#} km across", p[CalmDays], p[CalmLeast], p[CalmMost], p[CalmSignMinutes], p[CalmKm]);
 
-        public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s) => At(seed, place, pace.Weather(world), pace, s);
+        public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s) => At(seed, place, pace.Weather(world), pace, hourShift, s);
 
         public override SignLevels ReadSigns(int seed, Vector2 place, double arrives, PaceSettings pace, WeatherCells.Systems s) => (at, into) =>
         {
-            float c = At(seed, place, pace.Weather(at), pace, s);
+            float c = At(seed, place, pace.Weather(at), pace, 0f, s);
             into[0] = c;
             into[1] = c;
-            into[2] = c;
         };
     }
 
     public static float Level(float factor) => Mathf.Clamp01(1f - factor);
 
-    public static float At(int seed, Vector2 place, double weather, PaceSettings pace, WeatherCells.Systems s)
+    public static float At(int seed, Vector2 place, double weather, PaceSettings pace, float hourShift, WeatherCells.Systems s)
     {
-        if (Regional(seed, place, weather, pace) == 1f) return 0f;
-        WeatherCells.Now(seed, weather, pace, place, s, WeatherAhead.Near);
+        if (Regional(seed, place, weather, pace, hourShift) == 1f) return 0f;
+        WeatherCells.Now(seed, weather, pace, place, s, WeatherAhead.Near, hourShift);
         WeatherCells.Wind(seed, place, s, out _, out float calm);
         return calm;
     }
 
-    public static float Factor(int seed, Vector2 xz, double weather, PaceSettings pace, WeatherCells.Systems storms, float own)
+    public static float Factor(int seed, Vector2 xz, double weather, PaceSettings pace, float hourShift, WeatherCells.Systems storms, float own)
     {
-        float f = Regional(seed, xz, weather, pace);
+        float f = Regional(seed, xz, weather, pace, hourShift);
         if (f == 1f) return 1f;
-        float keep = (1f - S(0f, StormWins, StormNear(seed, xz, weather, pace, storms))) * (1f - S(WindGives, WindWins, own));
+        float keep = (1f - S(0f, StormWins, StormNear(seed, xz, weather, pace, storms, hourShift))) * (1f - S(WindGives, WindWins, own));
         return 1f - (1f - f) * keep;
     }
 
-    public static float Regional(int seed, Vector2 xz, double weather, PaceSettings pace)
+    public static float Regional(int seed, Vector2 xz, double weather, PaceSettings pace, float hourShift = 0f)
     {
         if (double.IsNaN(weather) || pace[CalmDays] <= 0f || pace.weatherPace <= 0f) return 1f;
         xz = World.Wrap(xz);
@@ -103,7 +101,7 @@ public static class Calm
             long j = cj - 1 + k / 3, i = Column(ci - 1 + k % 3, j, spacing);
             double phase = (((i - j) % 3 + 3) % 3) / 3.0;
             long g0 = (long)System.Math.Floor(clock / period - phase);
-            var when = Plan(seed, i, j, g0, Where(seed, i, j, spacing), pace);
+            var when = Plan(seed, i, j, g0, Where(seed, i, j, spacing), pace, hourShift);
             if (double.IsNaN(when.start)) continue;
             float site = Shape((float)(clock - when.start), when.lasts, pace[CalmSignMinutes] * 60f);
             if (site != 1f) f *= 1f - w * (1f - site);
@@ -161,24 +159,24 @@ public static class Calm
     {
         readonly int seed;
         readonly long i, j, g;
+        readonly float hourShift;
         readonly PaceSettings pace;
 
-        public Key(int seed, long i, long j, long g, PaceSettings pace)
+        public Key(int seed, long i, long j, long g, PaceSettings pace, float hourShift)
         {
             this.seed = seed;
+            this.hourShift = hourShift;
             this.i = i;
             this.j = j;
             this.g = g;
-            pace.weatherStart = 0.0;
-            pace.startHour = 0f;
             this.pace = pace;
         }
 
-        public bool Equals(Key o) => seed == o.seed && i == o.i && j == o.j && g == o.g && pace.Equals(o.pace);
+        public bool Equals(Key o) => seed == o.seed && i == o.i && j == o.j && g == o.g && hourShift == o.hourShift && pace.Equals(o.pace);
 
         public override bool Equals(object o) => o is Key k && Equals(k);
 
-        public override int GetHashCode() => System.HashCode.Combine(seed, i, j, g, pace.GetHashCode());
+        public override int GetHashCode() => System.HashCode.Combine(seed, i, j, g, hourShift, pace.GetHashCode());
     }
 
     [System.ThreadStatic] static Dictionary<Key, Planned> known;
@@ -187,27 +185,29 @@ public static class Calm
     [System.ThreadStatic] static float[] distances;
     [System.ThreadStatic] static Vector2[] places;
 
-    public static Planned Plan(int seed, long i, long j, long g, Vector2 site, PaceSettings pace)
+    public static Planned Plan(int seed, long i, long j, long g, Vector2 site, PaceSettings pace, float hourShift)
     {
         known ??= new Dictionary<Key, Planned>();
-        var key = new Key(seed, i, j, g, pace);
+        var key = new Key(seed, i, j, g, pace, hourShift);
         if (known.TryGetValue(key, out var found)) return found;
         if (known.Count > 8192) known.Clear();
-        found = Find(seed, i, j, g, site, pace);
+        using (Cost.Of("Calm.Plan")) found = Find(seed, i, j, g, site, pace, hourShift);
         known[key] = found;
         return found;
     }
 
-    static Planned Find(int seed, long i, long j, long g, Vector2 site, PaceSettings pace)
+    static Planned Find(int seed, long i, long j, long g, Vector2 site, PaceSettings pace, float hourShift)
     {
         var none = new Planned { start = double.NaN };
         double period = Period(pace), phase = (((i - j) % 3 + 3) % 3) / 3.0;
         double lo = (g + phase) * period, hi = lo + period;
         float least = Mathf.Min(pace[CalmLeast], pace[CalmMost]), most = Mathf.Max(pace[CalmLeast], pace[CalmMost]);
-        float lasts = Mathf.Lerp(least, most, Seeded.Calm(seed, i, j, g, 11)) * 60f, eases = pace[CalmSignMinutes] * 60f;
+        if (Seeded.Calm(seed, i, j, g, 13) > Keeps(site)) return none;
+        float lasts = Mathf.Lerp(least, most, Seeded.Calm(seed, i, j, g, 11)) * 60f * (1f + LongerBy * Slack(seed, site, pace)), eases = pace[CalmSignMinutes] * 60f;
         double first = lo + eases, last = hi - lasts - Returns;
         if (last <= first) return none;
         double want = first + Seeded.Calm(seed, i, j, g, 12) * (last - first);
+        if (Hot(site) >= 0.5f) want = AtNoon(want, first, last, site, pace, hourShift);
         float shortest = least * 60f;
         int n = (int)System.Math.Ceiling(period / Look) + 3;
         if (busy == null || busy.Length < n) busy = new bool[n];
@@ -216,9 +216,9 @@ public static class Calm
         for (int k = 0; k < n; k++)
         {
             double weather = (from + k * Look) * pace.weatherPace;
-            busy[k] = StormNear(seed, site, weather, pace, null) > StormFrom;
+            busy[k] = StormNear(seed, site, weather, pace, null, hourShift) > StormFrom;
             if (busy[k] || (k & 1) == 1 && !busy[k - 1]) continue;
-            WeatherCells.Now(seed, weather, pace, site, air, WeatherAhead.Near);
+            WeatherCells.Now(seed, weather, pace, site, air, WeatherAhead.Near, hourShift);
             air.weatherTime = double.NaN;
             busy[k] = WeatherCells.Unbelted(seed, site, air).magnitude > WindFrom;
         }
@@ -245,6 +245,22 @@ public static class Calm
         return none;
     }
 
+    public const float LongerBy = 0.5f, NorthKeeps = 0.5f, NoonHour = 13f;
+
+    public static float Hot(Vector2 site) => Mathf.Clamp01((Warmth.DailyMean(site.y) - Warmth.DailyMean(World.HomeCentre.y)) / (Warmth.DailyMean(Warmth.WallLine - Warmth.CoastFromWall * 1000f) - Warmth.DailyMean(World.HomeCentre.y)));
+
+    public static float Keeps(Vector2 site) => Mathf.Lerp(NorthKeeps, 1f, Mathf.Clamp01((Warmth.DailyMean(site.y) - Warmth.DailyMean(Warmth.WallLine)) / (Warmth.DailyMean(World.HomeCentre.y) - Warmth.DailyMean(Warmth.WallLine))));
+
+    public static float Slack(int seed, Vector2 site, PaceSettings pace) => Mathf.Max(Hot(site), pace[WindBelts.Share] > 0f ? WindBelts.For(seed, pace).SlackShare(site) : 0f) * S(Fog.HomeWatersFrom, Fog.HomeWatersTo, Mathf.Abs(site.y - World.HomeCentre.y));
+
+    static double AtNoon(double want, double first, double last, Vector2 site, PaceSettings pace, float hourShift)
+    {
+        double east = Warmth.DaysEast(site.x), day = pace.DaySeconds, from = Storms.Clock(pace.Weather(0.0), pace), start = (pace.startHour + hourShift) / 24.0;
+        double noon = from + (System.Math.Round((want - from) / day + start + east - NoonHour / 24.0) + NoonHour / 24.0 - start - east) * day;
+        for (int k = 0; k < 3 && noon < first; k++) noon += day;
+        return noon >= first && noon <= last ? noon : want;
+    }
+
     static float Signs(Vector2 xz, WeatherCells.Systems storms)
     {
         var l = default(WeatherCells.Local);
@@ -253,12 +269,13 @@ public static class Calm
         return Mathf.Max(Mathf.Max(l.storm, l.cirrus), Mathf.Max(l.high, l.mid));
     }
 
-    public static float StormNear(int seed, Vector2 xz, double weather, PaceSettings pace, WeatherCells.Systems storms)
+    public static float StormNear(int seed, Vector2 xz, double weather, PaceSettings pace, WeatherCells.Systems storms, float hourShift = 0f)
     {
-        if (storms == null || storms.siteNi <= 0 || double.IsNaN(storms.weatherTime) || storms.weatherTime != weather)
+        if (storms == null || storms.siteNi <= 0 || double.IsNaN(storms.weatherTime) || storms.weatherTime != weather || storms.hourShift != hourShift)
         {
             storms = scratch ??= new WeatherCells.Systems();
-            Storms.Gather(seed, weather, pace, xz, 0f, storms);
+            storms.hourShift = hourShift;
+            Storms.Gather(seed, weather, pace, xz, 0f, storms, hourShift);
         }
         return Signs(xz, storms);
     }

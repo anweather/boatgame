@@ -243,6 +243,30 @@ public class BoatFireTests
     }
 
     [Test]
+    public void ABurntHoleUnderTheSeaLeaksAgainAfterHerBilgeIsEmptiedAsALoadEmptiesIt()
+    {
+        var set = BoatPatches.Dugout();
+        var a = new Afloat(BoatDesign.Canoe, set);
+        var side = Skin(set, BoatPatches.Part.Hull);
+        int top = Enumerable.Range(side.first, side.Count).Where(i => Mathf.Abs(set.PlaceOf(i).z) < 0.3f).OrderByDescending(i => set.PlaceOf(i).y).First();
+        for (int i = 0; i < set.Count; i++)
+            if (i != top) set.Wet(i, Wetness.Soaked);
+        set.Light(top);
+        var calm = BoatFire.StillSea(a.Level, 0f);
+        for (int s = 0; s < 4 * 120; s++) a.harm.Step(0f, Sun, Wind, 0f, calm, 0f);
+        var p = set.PlaceOf(top);
+        float under = Mathf.Atan2(p.y - a.Level + 0.05f, Mathf.Abs(p.x)) * Mathf.Rad2Deg * Mathf.Sign(p.x);
+        var heeled = BoatFire.StillSea(a.Level, under);
+        a.harm.Harm(heeled);
+        float leak = a.Bilge.holed;
+        Assert.That(leak, Is.GreaterThan(0f), "burnt through under the sea, she leaks");
+        a.Bilge.Empty();
+        a.harm.Harm(heeled);
+        TestContext.Out?.WriteLine($"holed {leak:0.00} L/s, emptied as a load empties her, then {a.Bilge.holed:0.00} L/s");
+        Assert.AreEqual(leak, a.Bilge.holed, 1e-4f, "the hole is still there after her bilge is emptied, so it still lets the sea in");
+    }
+
+    [Test]
     public void AMastBurntThroughAllRoundFailsAsTheLightningsSplitMastDoes()
     {
         var set = BoatPatches.Raft();
@@ -261,6 +285,30 @@ public class BoatFireTests
         Assert.IsFalse(float.IsNaN(down), "it falls");
         Assert.IsTrue(a.step.Sail.Split, "as the lightning's split mast");
         Assert.AreEqual(0f, a.step.Sail.area);
+    }
+
+    [Test]
+    public void AGuestsCopyWatchingAndRiggingAloneSeesTheMastFallAsTheKeepersDoesAndLeaksNothing()
+    {
+        var set = BoatPatches.Raft();
+        var a = new Afloat(BoatDesign.Raft, set);
+        var guest = new FireHarm(set, null, 1);
+        var mast = Skin(set, BoatPatches.Part.Mast);
+        set.Light(mast.At(0, 0));
+        float keeperDown = float.NaN, guestDown = float.NaN;
+        for (int s = 0; s < 4 * 1500 && (float.IsNaN(keeperDown) || float.IsNaN(guestDown)); s++)
+        {
+            a.harm.Step(0f, Sun, Wind, 0f, BoatFire.StillSea(a.Level, 0f), 0f);
+            guest.Watch();
+            guest.Rig();
+            if (float.IsNaN(keeperDown) && a.harm.MastDown(0)) keeperDown = a.harm.Seconds;
+            if (float.IsNaN(guestDown) && guest.MastDown(0)) guestDown = guest.Seconds;
+        }
+        Assert.IsFalse(float.IsNaN(guestDown), "the guest's mast falls");
+        Assert.AreEqual(keeperDown, guestDown, "when the keeper's does");
+        Assert.AreEqual(guestDown, (float)guest.MastFellAt(0), 1e-3f);
+        Assert.AreEqual(0, guest.Holes);
+        Assert.AreEqual(0f, guest.HoleLitres, "rigging alone puts no water in a bilge");
     }
 
     [Test]

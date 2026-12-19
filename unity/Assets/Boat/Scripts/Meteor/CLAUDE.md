@@ -2,7 +2,8 @@
 
 The module `meteor` (`tools/work/modules.txt`): the Unity side of the strike (`../Strike/`, plain sums, D41). It
 uses the strike, the sea, the land and the boats, and nothing uses it: nothing of it runs until the first cast
-(`Meteors.Here` makes it then) but the charm shelves (`CharmHands`), and taking the folder out leaves the game as it was but for the sea's extension
+(`Meteors.Here` makes it then) but the charm shelves (`CharmHands`), the storm's lightning on the mast (`MastLightningInPlay`, B511) and what its parts lay on the sea (`IceCalvings`,
+`StormRoguesComing`), and taking the folder out leaves the game as it was but for the sea's extension
 point below.
 
 ## As a module (R25)
@@ -11,10 +12,23 @@ point below.
   its own so another game can take the sums with the chemistry's piece without the casting). Above the boats (a cast
   holes them), below the network (`NetWorld` sends a cast): nothing in the game names it.
 - **Faces:** the sea's added heights (`RingRise` through the sea's extension point) and the shared world's sends.
-  **May reference:** `Boat.World`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Boats`,
-  `Patches`, `BoatPlan`, `Strike`; URP's core.
-- **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Meteor.Tests`: `CharmShelfPlaceTests`; its core
-  tests in `core/Tests/`, run by the chemistry project (below, "Checks"). **Scene part:** none; `Editor/MeteorDev.cs`
+  **May reference:** `Boat.Materials`, `World`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Boats`,
+  `Patches`, `BoatPlan`, `Strike`; URP's core and the Input System.
+- **The ice wall's calving (W05):** `IceCalvings` plays the far view's `IceCalving` plan near the eye: its cracks, trickles, the slab's fall, splash, cloud and ring wave (`../../../../docs/sky-and-light.md`, "Drifting ice and the wall calving"); laid on the sea by `Editor/IceCalvingsPart`; its looks `MeteorLooks.Chips`, `IceBurst`, `Dome` and `IceCloud` (W06: the slab leaning out and breaking into blocks, `IceCalving.PoseOf`; each block's white burst, the dome of churned water, the brash spreading, `IceBrashDrawn.Calved`).
+- **A meteor on the ice (W07):** `IceStrikes.Landed` (from `Meteors.Show`, a strike on the sea, on every peer) bites the
+  ice wall (`IceBreaks.BitesWall`) or shatters the drifting piece it lands on (`ShattersPiece`), `ICE` log lines; a bite
+  plays as a calving in `IceCalvings` (its slab the bite), and fills back in at 40 m a game day
+  (`../../../../docs/sky-and-light.md`, "Bites in the wall and the broken ice"). Checks: `node tools/measure/meteor/ice-bite.mjs
+  [--film <folder>]`, `node tools/make/net.mjs <folder> 120 local ice`.
+- **A great storm's rogue waves (B163, B292):** `StormRoguesComing`, laid on the sea by `Editor/StormRoguesPart`, raises
+  the seed's rogues and a freak wave at a crewed boat through `Meteors.StormRogue`, on the keeper or alone
+  (`../../../../docs/sea-and-waves.md`, "A great storm's rogue waves").
+- **On the sea's list of dangers (R46):** a cast iceberg while afloat (`Icebergs`, put again each frame where it drifts,
+  `Iceberg.DangerReach` half its length, until `GoneSeconds`) and a charm's rogue wave while it runs (`Meteors`, at its
+  focus, `WaveGroup.DangerReach`, until `EndSeconds`) are put on `SeaDangers`, so a hurried passage eases off before
+  them (`core/Tests.Player/HurryCastDangersTests`). A storm's rogues are not put: the storm itself stops the hurry.
+- **Shaders:** `Shaders/IceSpray.shader` (W06: the calving's spray and powder, dense lit puffs; `IceCalvings.spray`, set by its part, so a build keeps it). **Tests:** its Unity tests in `Tests/`, `Boat.Meteor.Tests`: `CharmShelfPlaceTests`; its core
+  tests in `core/Tests/`, run by the chemistry project (below, "Checks"). **Scene parts:** `Editor/IceCalvingsPart` (W05), `Editor/StormRoguesPart` (B163); `Editor/MeteorDev.cs`
   (a development menu item) compiles into `Boat.Parts` by its `.asmref`.
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs`, `node tools/check/picked.mjs --run`,
   `node tools/measure/meteor/meteor.mjs`, `node tools/measure/meteor/charm.mjs` for the hands, and two players (`make/net.mjs <folder> 150 local meteor`) for a send.
@@ -49,7 +63,7 @@ point below.
 - **Plain C# too:** `CharmCasting` (X28), the gather's stages, the tap and the throw, the hand's icon
   (`core/Tests/CharmCastingTests.cs`); `CharmShelfPlan`, the charm shelf's kinds, size, slots, places and how long a charm let go lasts
   (`core/Tests/CharmShelfTests.cs`, in `core/Tests.Chemistry` with the module's other plain code); where the shelves
-  stand against the real ship and home island: `Editor/Tests/CharmShelfPlaceTests.cs` (Unity only).
+  stand against the real ship and home island: `Tests/CharmShelfPlaceTests.cs` (Unity only).
 - **The sea's extension point** (in `../Sea/`, the sea's own): `SeaHeightSources`, a list of `ISeaHeightSource`
   whose height and flow `SeaSampler` adds to every sample (so every hull floats on a ring), and whose rings
   `SeaHeightSources.Draw` hands the sea's shader (`Scripts/Sea/Shaders/SeaRingWaves.hlsl`, at most 4 at once, no cost with
@@ -130,15 +144,26 @@ this folder, the way the dock's bell is struck: look and close a hand.
 - **Unity:** `Lightnings` (the one MonoBehaviour, made at the first cast: the gathering, the strike, the harm, the white
   flash; `LIGHTNING` log lines) and `LightningTargets` (every boat's whole masts at their heads, every sailor standing
   out of the water at the top of the head, each with its height over the sea there now). The bolt itself is the sky's
-  (`Sea/Lightning.Call`: its path from the cloud, three strokes, the flash, thunder at 343 m/s). The cloud, the glow
+  (`../Sky/`'s `Lightning.Call`: its path from the cloud, three strokes, the flash, thunder at 343 m/s). The cloud, the glow
   (St Elmo's fire, or a blue shimmer on the water) and the splinters are `MeteorLooks`'.
 - **What it does:** on the water, each peer's own player in it (swimming or hanging on) is knocked down within 7.5 m
   (limp 30 s, `Land/Shocked`; no boat within 60 m: washes up at once, `WashUp.Lose`) or jolted to 25 m (both hands open
   for `joltSeconds`, what they held let go); on a mast its sail splits (`Sail.SplitMast`), on the keeper the bolt runs
   down the ship's patches (`MastLightning.Hit`, `PatchFire.Bolt`: dry burns at the head, wet bursts, a soaked head blown
   off), and a sailor aloft over 2 m or within 1 m of its foot is knocked down; a player struck standing is knocked
-  down. On land the cells wait, as the meteor's do.
+  down. On land the cells wait, as the meteor's do. A bolt another player cast knocks, jolts or washes up no player while
+  the host keeps players from hurting players (B492, the user, 2026-12-16: `PlayerHarm.Hurts`, the cast sending its
+  caster's id in the `Charm` message's boat field); a player's own bolt still reaches them, and the masts, the patches
+  and the sea are struck whatever the setting. The meteor harms boats only, never a body, so it has nothing to ask.
 - **Casting:** the lightning charm (below), or `Lightnings.Here.Cast(from, aim)`.
+- **The storm's lightning on the mast (B511, D23):** `MastLightningInPlay` (laid after the scene loads, as `CharmHands`):
+  once a second each boat afloat's flash near her (`WeatherCells.Now` within `GatherWithin`, `MastLightning.FlashNear`);
+  on the keeper the crewed boats' masts stepped on `ChancesInPlay`'s book (`MastLightnings.Step`, the core's), a strike
+  sent to `Lightnings.StormStrike`, shown and sent as a cast bolt's mast strike with the tick `FromTheStorm` (nobody's
+  bolt: it spares no player); on every peer, while a lightning moment waits, St Elmo's fire (`MeteorLooks.Glow`) and the
+  hum (`MeteorLooks.HumOn`) on the glowing boat's tallest whole masthead, brighter with the sign. `LIGHTNING glow on`,
+  `glow gone`, `from the storm down` lines. Core: `MastLightningsTests`, `ChanceMomentsInPlayTests`. The glow is found by
+  the boat's name on each peer: two machines must name a boat alike.
 - **Checks:** `dotnet test core/Tests.Chemistry --filter LightningStrikeTests`; `dotnet test core/Tests.Boats --filter
   Struck` (the masts); `node tools/measure/meteor/lightning.mjs [--film <folder>]` (the ship's main mast struck dry and
   soaked, a swimmer 5, 15 and 30 m from a bolt on the water, a bolt aimed 20 m off the raft finding her mast, the charm
@@ -172,10 +197,13 @@ this folder, the way the dock's bell is struck: look and close a hand.
 - **Casting:** the iceberg charm (a white stone; its outline the berg's waterline, grey and refused near a boat, a
   swimmer or land), or `Icebergs.Here.Cast(from, aim)`. Playing together: the caster sends `Charm(Iceberg, ...,
   CastSent)`, the keeper checks and sends it `Risen` or `Refused`, then a `Leg` a minute (the wind in `from`, the berg's
-  cast tick in the boat id). Not saved; one who joins later does not get the live bergs yet.
+  cast tick in the boat id). Not saved. One who joins later is sent every berg afloat with the ice wall's breaks
+  (`NetWorld.IceAskRpc`; `Icebergs.Afloat` / `TakeAfloat`, each berg's `Iceberg.Afloat` text: its cast, its calving tick
+  and every leg blown so far), and raises those it lacks where the host has them (B451).
 - **Checks:** `dotnet test core/Tests.Chemistry --filter IcebergTests`; `node tools/measure/meteor/iceberg.mjs [--film
   <folder>]` (the rise, its size against the ship's, its levels and drift, the ship onto its spur at 3 and 8 knots, the
-  charm, the calving); `node tools/make/net.mjs <folder> 150 local iceberg` (`Net/NetIcebergTest`).
+  charm, the calving); `node tools/make/net.mjs <folder> 150 local iceberg` (`Net/NetIcebergTest`); `... 150 local iceberglate` (the host
+  casts alone, the joiner comes 40 s later and must hold the same berg in the same place).
 
 ## The charm shelf (X22)
 

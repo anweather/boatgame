@@ -1,0 +1,310 @@
+{
+ "heading": "The ground truth: each sound's real recordings, and the known bad (T181)",
+ "refs": "../sound-refs/wav",
+ "builds": "unity/Builds/sound",
+ "sounds": {
+  "sea": {
+   "title": "The open sea's wash, heard from a boat",
+   "real": [
+    "sea-fs667414",
+    "sea-fs371172",
+    "sea-fs460061",
+    "sea-fs176617",
+    "sea-fs637980",
+    "sea-fs838666"
+   ],
+   "today": [
+    "E1348/before/sea-calm",
+    "E1348/before/sea-breeze",
+    "E1348/before/sea-gale"
+   ],
+   "sound2": [
+    "E1348/after/sea-calm",
+    "E1348/after/sea-breeze",
+    "E1348/after/sea-gale"
+   ],
+   "bad": [
+    "E1348/bubbly/sea-calm",
+    "E1348/bubbly/sea-breeze",
+    "E1348/bubbly/sea-gale"
+   ]
+  },
+  "surf": {
+   "title": "Surf breaking on a shore",
+   "real": [
+    "surf-fs426076",
+    "surf-nps-ocean",
+    "surf-fs827530",
+    "surf-fs636552",
+    "surf-fs623052",
+    "surf-fs553135",
+    "surf-fs813318",
+    "sea-fs475350"
+   ],
+   "today": [
+    "E1348/before/surf-calm",
+    "E1348/before/surf-swell"
+   ],
+   "sound2": [
+    "E1348/after/surf-calm",
+    "E1348/after/surf-swell"
+   ],
+   "bad": [
+    "E1348/bubbly/surf-calm",
+    "E1348/bubbly/surf-swell"
+   ]
+  },
+  "rain": {
+   "title": "Rain",
+   "real": [
+    "rain-commons",
+    "rain-nps",
+    "rain-water-fs572429",
+    "rain-water-fs827833",
+    "rain-deck-fs611421",
+    "rain-deck-fs727743",
+    "rain-boat-fs849790",
+    "rain-light-fs200273",
+    "rain-heavy-fs200272",
+    "rain-heavy-fs666624"
+   ],
+   "today": [
+    "E1348/before/rain-light",
+    "E1348/before/rain-heavy"
+   ],
+   "sound2": [
+    "E1348/after/rain-light",
+    "E1348/after/rain-heavy"
+   ],
+   "bad": []
+  },
+  "stream": {
+   "title": "A stream",
+   "real": [
+    "stream-commons",
+    "stream-nps",
+    "stream-fs757969",
+    "stream-fs715694",
+    "stream-fs853672",
+    "stream-fs615250"
+   ],
+   "today": [
+    "E1348/before/stream"
+   ],
+   "sound2": [
+    "E1348/after/stream",
+    "E1348/after/stream-plain"
+   ],
+   "bad": [
+    "E1348/bubbly/stream"
+   ]
+  },
+  "falls": {
+   "title": "A waterfall",
+   "real": [
+    "falls-fs215711",
+    "falls-fs650699",
+    "falls-fs632107",
+    "falls-fs565737",
+    "falls-fs882442",
+    "falls-fs398910"
+   ],
+   "today": [
+    "E1348/before/falls"
+   ],
+   "sound2": [
+    "E1348/after/falls"
+   ],
+   "bad": [
+    "E1348/bubbly/falls"
+   ]
+  },
+  "wind": {
+   "title": "Wind",
+   "real": [
+    "wind-commons-storm",
+    "wind-fs454371",
+    "wind-fs459981",
+    "wind-fs505473",
+    "wind-fs181935",
+    "wind-fs376534"
+   ],
+   "today": [
+    "E1348/before/wind-breeze",
+    "E1348/before/wind-gale"
+   ],
+   "sound2": [
+    "E1348/after/wind-breeze",
+    "E1348/after/wind-gale"
+   ],
+   "bad": []
+  },
+  "fire": {
+   "title": "A fire",
+   "real": [
+    "fire-fs588401",
+    "fire-nps",
+    "fire-fs729395",
+    "fire-fs637523",
+    "fire-fs681366",
+    "fire-fs459703"
+   ],
+   "today": [
+    "E1348/before/fire"
+   ],
+   "sound2": [
+    "E1348/after/fire"
+   ],
+   "bad": []
+  }
+ },
+ "bank_folder": "unity/Assets/Resources/SoundParts",
+ "pieces_file": "unity/Assets/Boat/Scripts/Sound/RecordedPieces.cs",
+ "quality": 3,
+ "parts": {
+  "sea": {
+   "real_set": "sea",
+   "sources": [
+    {
+     "file": "sea-fs371172.mp3",
+     "title": "Sailboat, cockpit at 12kn wind speed",
+     "by": "borralbi",
+     "page": "https://freesound.org/s/371172/"
+    }
+   ],
+   "floor_hz": 40,
+   "piece_s": 10,
+   "most_tonal": 30,
+   "most_crest": 30,
+   "most_pieces": 20
+  },
+  "surf": {
+   "real_set": "surf",
+   "sources": [
+    {
+     "file": "surf-fs813318.mp3",
+     "title": "WATRSurf-Gulf of Mexico_Sunrise at Perdido Pass, Medium Size Breaking Waves",
+     "by": "treytatum3",
+     "page": "https://freesound.org/s/813318/",
+     "seconds": 240
+    }
+   ],
+   "floor_hz": 30,
+   "piece_s": 12,
+   "most_tonal": 10,
+   "most_crest": 26,
+   "most_pieces": 20
+  },
+  "rain-light": {
+   "real_set": "rain",
+   "sources": [
+    {
+     "file": "rain-light-fs200273.mp3",
+     "title": "Rain light 2 (rural)",
+     "by": "jmbphilmes",
+     "page": "https://freesound.org/s/200273/"
+    }
+   ],
+   "floor_hz": 60,
+   "piece_s": 9,
+   "most_tonal": 8,
+   "most_crest": 26,
+   "most_pieces": 20
+  },
+  "rain-heavy": {
+   "real_set": "rain",
+   "sources": [
+    {
+     "file": "rain-heavy-fs200272.mp3",
+     "title": "Rain heavy 2 (rural)",
+     "by": "jmbphilmes",
+     "page": "https://freesound.org/s/200272/"
+    },
+    {
+     "file": "rain-heavy-fs666624.mp3",
+     "title": "Heavy Rain",
+     "by": "EricsSoundschmiede",
+     "page": "https://freesound.org/s/666624/"
+    }
+   ],
+   "floor_hz": 40,
+   "piece_s": 9,
+   "most_tonal": 8,
+   "most_crest": 26,
+   "most_pieces": 20
+  },
+  "stream": {
+   "real_set": "stream",
+   "sources": [
+    {
+     "file": "stream-fs584270.mp3",
+     "title": "Large brook, creek, stream, water sound.",
+     "by": "SamsterBirdies",
+     "page": "https://freesound.org/s/584270/"
+    },
+    {
+     "file": "stream-fs264180.mp3",
+     "title": "Creek - Moderate Flow",
+     "by": "easy_thunder",
+     "page": "https://freesound.org/s/264180/"
+    }
+   ],
+   "floor_hz": 60,
+   "piece_s": 9,
+   "most_tonal": 20,
+   "most_crest": 26,
+   "most_pieces": 20
+  },
+  "falls": {
+   "real_set": "falls",
+   "sources": [
+    {
+     "file": "falls-fs632107.mp3",
+     "title": "Hidden waterfall.WAV",
+     "by": "BassmanJourney",
+     "page": "https://freesound.org/s/632107/"
+    }
+   ],
+   "floor_hz": 30,
+   "piece_s": 9,
+   "most_tonal": 8,
+   "most_crest": 24,
+   "most_pieces": 20
+  },
+  "wind": {
+   "real_set": "wind",
+   "sources": [
+    {
+     "file": "wind-commons-storm.ogg",
+     "title": "Killiney Hill Storm Floris 20250804 1537",
+     "by": "Karlunun",
+     "page": "https://commons.wikimedia.org/wiki/File:Killiney_Hill_Storm_Floris_20250804_1537.ogg",
+     "licence": "CC0"
+    }
+   ],
+   "floor_hz": 40,
+   "piece_s": 9,
+   "most_tonal": 30,
+   "most_crest": 26,
+   "most_pieces": 20
+  },
+  "fire": {
+   "real_set": "fire",
+   "sources": [
+    {
+     "file": "fire-src-fs588401.mp3",
+     "in_set": "fire-fs588401",
+     "title": "Campfire Close Crackling Sticks.mp3",
+     "by": "FunWithSound",
+     "page": "https://freesound.org/s/588401/",
+     "seconds": 180
+    }
+   ],
+   "floor_hz": 60,
+   "piece_s": 9,
+   "most_tonal": 10,
+   "most_crest": 40,
+   "most_pieces": 20
+  }
+ }
+}

@@ -1,0 +1,3 @@
+# Experiment #1293 in the seed's own weather (seed 1), no fog: a cold front with three storms on it coming at (25000, 300), 25 km east of home, looking toward it; take with --game -weather-start <s> (the line 40 km off: 4449, 20 km: 5670, 10 km: 6280) and --game -storm-line or -storm-line-only (docs/research/experiments/1293-storm-line/numbers.md)
+# name     hour  place                 yaw  pitch  fov  weather  with  near
+seed       14    xyz:25000,1.7,300     148  3      60   fog=0    -     -

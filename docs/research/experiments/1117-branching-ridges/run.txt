@@ -1,0 +1,20 @@
+| island | tree (cells, walkers, steps) | time to grow | landings before, after | spurs on the half-way ring before, after | spur spacing / inland depth before, after | ring's height spread before, after |
+|---|---|---|---|---|---|---|
+| cone Dome 129 m x1.1, peak 137 m (seed 92109) | 96x96 of 4.4 m, 275, 199, 18210 | 8 ms | 4, 5 | 15, 11 | 0.21, 0.29 | 0.45, 0.99 |
+| jungle Dome 386 m x1.1, peak 146 m (seed 131704) | 384x384 of 3.4 m, 3763, 2634, 420535 | 155 ms | 5, 5 | 11, 11 | 0.29, 0.29 | 0.49, 0.80 |
+| pines Dome 256 m x1.5, peak 96 m (seed 139623) | 384x384 of 3.1 m, 2692, 1881, 267359 | 100 ms | 7, 7 | 10, 12 | 0.31, 0.26 | 0.63, 0.85 |
+| jungle Ridge 164 m x1.2, peak 94 m (seed 258408) | 192x192 of 3.6 m, 699, 480, 65034 | 23 ms | 3, 6 | 8, 7 | 0.39, 0.45 | 1.62, 1.86 |
+| palms Ridge 444 m x1.4, peak 64 m (seed 377193) | 384x384 of 5.3 m, 3207, 2236, 468305 | 113 ms | 1, 1 | 11, 13 | 0.29, 0.24 | 0.38, 0.82 |
+| jungle Ridge 77 m x1.5, peak 61 m (seed 448464) | 96x96 of 4.2 m, 164, 109, 6275 | 7 ms | 5, 4 | 14, 11 | 0.22, 0.29 | 0.95, 0.98 |
+
+| island | streams from 0.02 km2 before, after (joined) | from 0.005 km2 before, after (joined) |
+|---|---|---|
+| cone Dome 129 m | 0 (0), 0 (0) | 1 (0), 3 (0) |
+| jungle Dome 386 m | 7 (0), 7 (0) | 16 (1), 19 (4) |
+| pines Dome 256 m | 1 (0), 2 (0) | 15 (0), 15 (2) |
+| jungle Ridge 164 m | 1 (0), 1 (0) | 4 (0), 5 (2) |
+| palms Ridge 444 m | 5 (0), 10 (3) | 36 (5), 40 (18) |
+| jungle Ridge 77 m | 0 (0), 0 (0) | 0 (0), 0 (0) |
+huge: Pine fells (pines), Huge Dome, 833 m x1.2, peak 184 m, 3 beaches, cliffs 0.46, reef None across 2892 m: grown to 3.8 m cells (768x768) in 750 ms, to 10 m cells in 117 ms
+moorea: spurs on the half-way ring 11, spur spacing / inland depth 0.29, ring's height spread 1.49
+kauai: spurs on the half-way ring 14, spur spacing / inland depth 0.22, ring's height spread 1.52

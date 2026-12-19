@@ -6,6 +6,7 @@ public enum ThingKind
     Spade, Shovel, Hoe, Rake, Pitchfork, Scythe, Axe, ChoppingBlock, Barrow, Ladder, Anvil, Oar, NetHeap, NetFloat, CrabPot, FishBasket, Broom,
     Ball, Hoop, SpinningTop, Doll, ToyBoat, Swing, Kite, Skittles,
     Washline, HenCoop, Trough,
+    SleepingMat, CarvedBowl, Gourd, FishTrap, NetFrame, Paddle, CoconutGrater, Mortar, FishRack,
 }
 
 public enum ThingGroup { Furniture, Stores, Tools, Toys, Yard }
@@ -20,7 +21,11 @@ public static class ThingKinds
         <= ThingKind.WaterButt => ThingGroup.Stores,
         <= ThingKind.Broom => ThingGroup.Tools,
         <= ThingKind.Skittles => ThingGroup.Toys,
-        _ => ThingGroup.Yard,
+        <= ThingKind.Trough => ThingGroup.Yard,
+        ThingKind.SleepingMat => ThingGroup.Furniture,
+        ThingKind.CarvedBowl or ThingKind.Gourd => ThingGroup.Stores,
+        ThingKind.FishRack => ThingGroup.Yard,
+        _ => ThingGroup.Tools,
     };
 
     public static string Words(ThingKind kind)

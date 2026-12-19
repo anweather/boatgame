@@ -31,6 +31,16 @@ float GroundGreen(float height, float upright, float rough, float patchy)
     return smoothstep(1.7, 3.6, height + (patchy - 0.5) * 2.2 + (rough - 0.5) * 0.8) * smoothstep(0.45, 0.62, upright);
 }
 
+float GrassClump(float2 local)
+{
+    return GroundNoise(local * 0.27 + 5.3) * 0.6 + GroundNoise(local * 0.113 + 17.9) * 0.4;
+}
+
+float GrassTussock(float2 local)
+{
+    return smoothstep(0.25, 0.75, GroundNoise(local * 0.6 + 7.7));
+}
+
 float GroundBare(float rockMark, float upright, float rough, float height)
 {
     return max(rockMark, (1.0 - smoothstep(0.42, 0.58, upright + (rough - 0.5) * 0.12)) * smoothstep(0.3, 1.2, height));
@@ -47,12 +57,12 @@ float4 GroundLayerMap(float2 local, float4 mapRect)
     return SAMPLE_TEXTURE2D_LOD(_GroundLayers, sampler_LinearClamp, (local - mapRect.xy) * mapRect.zw, 0);
 }
 
-GroundLayer GroundLayersAt(float2 local, float4 mapRect, float upright, float crownShade)
+GroundLayer GroundLayersAt(float2 local, float2 asToday, float4 mapRect, float upright, float crownShade)
 {
     float4 m = GroundLayerMap(local, mapRect);
-    float mid = GroundNoise(local * 0.085);
-    float near = GroundNoise(local * 0.21);
-    float fine = GroundNoise(local * 0.43);
+    float mid = GroundNoise(asToday * 0.085);
+    float near = GroundNoise(asToday * 0.21);
+    float fine = GroundNoise(asToday * 0.43);
     GroundLayer l;
     l.patch = m.b;
     l.lush = saturate(m.r * 0.9 + crownShade * 2.6 + (m.b - 0.5) * 0.6 + (mid - 0.5) * 0.4 + (near - 0.5) * 0.35);
@@ -62,6 +72,11 @@ GroundLayer GroundLayersAt(float2 local, float4 mapRect, float upright, float cr
     float worn = m.a * smoothstep(0.3, 0.55, fine * 0.4 + near * 0.6);
     l.earth = saturate(max(steep * 0.85, worn));
     return l;
+}
+
+float GrassLawn(float cover, float green, GroundLayer l)
+{
+    return smoothstep(0.55, 0.85, cover) * smoothstep(0.45, 0.75, green) * (1.0 - smoothstep(0.3, 0.7, l.dry)) * (1.0 - smoothstep(0.2, 0.6, l.earth));
 }
 
 half3 GroundTurf(GroundLayer l, half3 grass, half3 lush, half3 dry, half3 earth, float rough)

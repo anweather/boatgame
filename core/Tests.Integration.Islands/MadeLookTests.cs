@@ -199,7 +199,8 @@ public class MadeLookTests
                 Assert.That(under, Is.Not.EqualTo(MadeLook.Beach), $"a beach is drawn over the ground under it at {local}");
                 if (read == MadeLook.Beach) Assert.That(sand, Is.GreaterThan(0f), $"the beach at {local} is drawn as sand");
                 if (read == MadeLook.Low || read == MadeLook.Mid || read == MadeLook.High || read == MadeLook.Field) Assert.That(sand, Is.LessThanOrEqualTo(0f), $"no sand drawn on {read} at {local}");
-                if (read != MadeLook.Road && read != MadeLook.Beach) Assert.That(under, Is.EqualTo(read));
+                if (read == MadeLook.Cliff && under != MadeLook.Cliff) Assert.That(under, Is.AnyOf(MadeLook.Low, MadeLook.Mid, MadeLook.High, MadeLook.Field, MadeLook.Road, MadeLook.River), $"a cliff too gentle to draw is drawn as its land or its river at {local}");
+                else if (read != MadeLook.Road && read != MadeLook.Beach) Assert.That(under, Is.EqualTo(read));
                 Assert.That(over.w, Is.GreaterThan(0f));
             }
         TestContext.Out?.WriteLine($"{asked} points: {same} the maker's own ground, {land} land, {sea} sea, {wet} river or lake");

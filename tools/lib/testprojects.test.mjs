@@ -73,3 +73,35 @@ test('the module projects T141 narrowed hold only their own module and what the 
   assert.deepEqual(beyond.landplan, ['citykindfaces', 'islandmaker', 'kit', 'materials']);
   assert.deepEqual(beyond.sky, ['citykindfaces', 'editor', 'islandmaker', 'kit', 'materials', 'paths', 'save', 'sea']);
 });
+
+const goalsRow = '<BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/GoalsTests.cs" Project="goals" />';
+const withRow = (row) => edited(testsProps, (t) => t.replace(goalsRow, `${goalsRow}\n    ${row}`));
+
+test('the module file missing fails, and says how to make it', () => {
+  const problems = check({ ...base, exists: (f) => f !== 'core/GameModules.props' && base.exists(f) });
+  assert.ok(problems.some((p) => /GameModules\.props is missing: node tools\/check\/test-projects\.mjs --write/.test(p)), problems.join('\n'));
+});
+
+test('a test file listed and not there, one the core does not build, and one for a module with no project each fail', () => {
+  const gone = check(withRow('<BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/GoneTests.cs" Project="goals" />'));
+  assert.ok(gone.some((p) => /GoneTests\.cs is listed in core\/Tests\.props and is not there/.test(p)), gone.join('\n'));
+  const unbuilt = check(withRow('<BoatTest Include="$(Game)Sea/SeaWaves.cs" Project="sea" />'));
+  assert.ok(unbuilt.some((p) => /SeaWaves\.cs is listed in core\/Tests\.props but not built by the core/.test(p)), unbuilt.join('\n'));
+  const homeless = check(edited(testsProps, (t) => t.replace(goalsRow, goalsRow.replace('Project="goals"', 'Project="nowhere"'))));
+  assert.ok(homeless.some((p) => /GoalsTests\.cs: no test project for nowhere \(core\/Tests\.Nowhere\/Tests\.Nowhere\.csproj\)/.test(p)), homeless.join('\n'));
+});
+
+test("a project whose TestModule is no module of the map fails, and so does one not at its module's path", () => {
+  const goals = 'core/Tests.Goals/Tests.Goals.csproj';
+  const stray = check(edited(goals, (t) => t.replace('<TestModule>goals</TestModule>', '<TestModule>nosuch</TestModule>')));
+  assert.ok(stray.some((p) => /Tests\.Goals\.csproj: its TestModule nosuch is not a module of tools\/work\/modules\.txt/.test(p)), stray.join('\n'));
+  const misplaced = check(edited(goals, (t) => t.replace('<TestModule>goals</TestModule>', '<TestModule>life</TestModule>')));
+  assert.ok(misplaced.some((p) => /Tests\.Goals\.csproj: the project for life is core\/Tests\.Life\/Tests\.Life\.csproj/.test(p)), misplaced.join('\n'));
+});
+
+test('the check run with an option it does not know fails, naming it, and checks nothing in silence', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const r = spawnSync(process.execPath, ['tools/check/test-projects.mjs', '--chek'], { encoding: 'utf8' });
+  assert.notEqual(r.status, 0);
+  assert.match(`${r.stdout}${r.stderr}`, /--chek/);
+});

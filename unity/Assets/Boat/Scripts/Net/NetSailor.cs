@@ -79,6 +79,14 @@ public class NetSailor : NetworkBehaviour, IMate
 
     public void HelpUp() => HelpedUpRpc();
 
+    public void Struck(Vector3 stagger, float blow) => StruckRpc(stagger, blow);
+
+    [Rpc(SendTo.Owner)]
+    void StruckRpc(Vector3 stagger, float blow, RpcParams rpc = default)
+    {
+        if (Sailor.Mine != null) Sailor.Mine.TakeBlow(stagger, blow, (int)rpc.Receive.SenderClientId, Who);
+    }
+
     [Rpc(SendTo.Owner)]
     void HelpedUpRpc()
     {
@@ -126,11 +134,17 @@ public class NetSailor : NetworkBehaviour, IMate
         return b != null && index >= 0 && index < b.Handles.Count && b.Handles[index].grip == Grip.Oar;
     }
 
-    public string Key => OwnRafts.KeyOf(OwnerClientId, SignInId);
+    public string Key => CrewKeys.Of(LastingNumber, SignInId, OwnerClientId);
 
-    public string CrewId => !string.IsNullOrEmpty(SignInId) ? SignInId : LastingNumber != 0 ? "player " + LastingNumber : "client " + OwnerClientId;
+    public string CrewId => Key;
+
+    public bool IsCrewPlace(string saved) => CrewKeys.Is(saved, LastingNumber, SignInId, OwnerClientId);
 
     Boat On => aboard.Value.TryGet(out NetBoat b) ? b.Boat : null;
+
+    public Boat Aboard => SailorStates.OffEveryBoat(State) ? null : On;
+
+    public Vector3 Where => IsOwner && Sailor.Mine != null ? Sailor.Mine.transform.position : Seen;
     public Boat OnBoat => On;
 
     public int Who => (int)OwnerClientId;
@@ -162,7 +176,7 @@ public class NetSailor : NetworkBehaviour, IMate
     {
         var own = OwnRafts.Instance;
         if (own == null) return;
-        var raft = own.Give(OwnRafts.KeyOf(OwnerClientId, SignInId), feet, facing);
+        var raft = own.Give(Key, feet, facing);
         if (raft != null && raft.TryGetComponent(out NetBoat net)) OwnRaftGivenRpc(net);
     }
 
@@ -194,6 +208,7 @@ public class NetSailor : NetworkBehaviour, IMate
     }
 
     public Vector3 Eyes { get; private set; }
+    public bool Placed => IsOwner || placed;
     public Vector3 Seen { get; private set; }
     public string BoatName => On != null ? On.design.name : Flying ? "(flying)" : InWater ? "(swimming)" : "(ashore)";
 
@@ -201,7 +216,7 @@ public class NetSailor : NetworkBehaviour, IMate
     {
         All.Add(this);
         Crews.Shared.Add(this);
-        if (IsServer && !IsOwner)
+        if (!IsOwner)
         {
             aboard.OnValueChanged += Mustered;
             look.OnValueChanged += Mustered;
@@ -245,6 +260,7 @@ public class NetSailor : NetworkBehaviour, IMate
         if (body != null) Destroy(body.gameObject);
         if (robot != null) Destroy(robot.gameObject);
         if (mouth != null) Destroy(mouth.gameObject);
+        if (chartShown != null) Destroy(chartShown.gameObject);
     }
 
     void Update()
@@ -258,11 +274,8 @@ public class NetSailor : NetworkBehaviour, IMate
             return;
         }
         ShowChart();
-        if (IsServer)
-        {
-            Muster();
-            if (shoving.Value.TryGet(out NetBoat pushed) && pushed.Boat != null) pushed.Boat.Afloat.Shove(this, shoveForce.Value, pushed.Boat.transform.TransformPoint(shoveAt.Value));
-        }
+        Muster();
+        if (shoving.Value.TryGet(out NetBoat pushed) && pushed.Boat != null && !pushed.Boat.remote) pushed.Boat.Afloat.Shove(this, shoveForce.Value, pushed.Boat.transform.TransformPoint(shoveAt.Value));
     }
 
     public bool ChartUp => chartUp.Value;
@@ -487,7 +500,7 @@ public class NetSailor : NetworkBehaviour, IMate
                     return carry + Vector3.up * Grips.CarryOver;
                 }
                 var turnedBody = Quaternion.Euler(0f, bodyYaw, 0f);
-                return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody) ?? FreeHands.Hand(FreeHands.FromBits(hands.Value).Of(i), i, robot.Shoulder(i, eyes, turnedBody), turnedBody, robot.ArmLength(i) * 0.95f);
+                return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody) ?? FreeHands.Hand(FreeHands.FromBits(hands.Value).Of(i), i, robot.Shoulder(i, eyes, turnedBody), turnedBody, Quaternion.Euler(pitch, yaw, 0f), robot.ArmLength(i) * 0.95f);
             }
             robot.Deck = hangs ? null : on;
             if (ClimbsOn(on, pitch)) return;

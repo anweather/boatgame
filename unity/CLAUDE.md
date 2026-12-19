@@ -20,8 +20,9 @@ beside this file.
 | `Scripts/Sea/` | the waves, the surface, surf, foam, wake, spray, whirlpools; an assembly of its own, `Boat.Sea` (R19), reaching the game only through its faces (`SeaFaces`) | `Assets/Boat/Scripts/Sea/CLAUDE.md`, `docs/sea-and-waves.md` |
 | `Scripts/Sky/` | the weather, the storms, the pace, lightning, the sky, the clouds, the day and the night: `Boat.Sky` (R19), its face `SkyFaces` | `Assets/Boat/Scripts/Sky/CLAUDE.md`, `docs/weather-and-storms.md`, `docs/sky-and-light.md` |
 | `Scripts/Far/` | the far view: the world's shape, the far islands' shapes: `Boat.Far` (R19), its faces `FarFaces` | `Assets/Boat/Scripts/Far/CLAUDE.md`, `docs/sky-and-light.md` |
+| `Scripts/Ice/` | the ice wall in the north, its mist, the drifting ice, the calvings, the brash and the ice broken (W03 to W07): `Boat.Ice` (R38), above the sea, its faces `IceFaces` | `Assets/Boat/Scripts/Ice/CLAUDE.md`, `docs/sky-and-light.md` |
 | `Scripts/Air/` | the air's sums: `Boat.Air` (R19) | `Assets/Boat/Scripts/Air/CLAUDE.md`, `docs/sky-and-light.md` "The air" |
-| `Scripts/Play/SeaFacesFilled.cs` | the one file where the game fills the sea's, the sky's and the far view's faces | |
+| `Scripts/Play/SeaFacesFilled.cs` | the one file where the game fills the sea's, the sky's, the far view's and the ice's faces | |
 | `Scripts/Boats/LandFacesFilled.cs` | the one file where the game fills the land's face (`LandFaces`: the boats, the dock's bell) | `Assets/Boat/Scripts/Land/CLAUDE.md` |
 | `Scripts/BoatPlan/` | the boats' plain plans: the design, the hull's shape and sums, the ship's plan, the lashings, the own rafts' places, the grips, the sail's cloth; an assembly of its own, `Boat.BoatPlan` (R20), below the land | `Assets/Boat/Scripts/BoatPlan/CLAUDE.md`, `Assets/Boat/Scripts/Boats/CLAUDE.md` |
 | `Scripts/Kit/` | the building kit (C164): a building's recipe of parts in looks and its mesh data (`Boat.Kit`, plain, in the core), drawn by distance in Unity (`Kit/Drawn/`, `Boat.KitDrawn`); below the island maker, the cities and the settlements; its workbench `Scenes/Modules/KitWorkbench.unity` | `Scripts/Kit/CLAUDE.md`, `docs/building-kit.md` |
@@ -55,7 +56,8 @@ beside this file.
 | `Scripts/Net/` | playing together, the voices: `Boat.Net` (R23), sealed, the game reaching it only through its faces (`Peers`, `IMate`, `Shared`, `ISharedBoat`); the two-player runs in `Runs/` (`Boat.NetRuns`), each registered by its flag | `Assets/Boat/Scripts/Net/CLAUDE.md`, `Assets/Boat/Scripts/Net/Runs/CLAUDE.md` |
 | `Analyzers/` | the game's own Roslyn analyzers (R17): `Boat.Checks.dll`, built from `../tools/analyzers/`, checking the `Boat.*` assemblies, each of which references `Boat.Analyzers` | `Assets/Boat/Analyzers/CLAUDE.md`, `../tools/CLAUDE.md`, "The analyzers" |
 | `Scripts/Meteor/` | a meteor cast in play: its aim, fall, splash, steam, ring wave and blow (D41), over `Scripts/Strike/`; the rogue wave (X23) and the lightning bolt (X24); the charms and the charm shelves, boards with pegs (X22) | `Assets/Boat/Scripts/Meteor/CLAUDE.md` |
-| `Shaders/` | the shaders of the modules not yet cut (the player's chart); a cut module's are in its own `Shaders/` (R25) | the module's file |
+| `Scripts/Strike/` | a cast's strike as plain sums: where a meteor lands, its ring wave, a bolt, a rogue wave (D41); `Boat.Strike` (R23), a leaf that names nothing of the game | `Assets/Boat/Scripts/Strike/CLAUDE.md` |
+| `Scripts/<Module>/Shaders/` | every module's shaders in its own folder (R25; the chart in the hand's `Scripts/Play/Shaders/ChartSheet.shader`) | the module's file |
 | `Editor/` | the Editor's own code, `Boat.Editor` (R24): `SailingTestBuilder` (**Boat > Build Sailing Test**), which lays the scene parts each module keeps in its own `Editor` folder (R02; a cut module's join `Boat.Parts`, `Editor/Parts/`, by an `.asmref`, R25), the build, the sound's checks; its tests `Boat.Tests` (`Editor/Tests/`). Nothing of ours is left in `Assembly-CSharp` | `docs/editor-driving.md`, `Assets/Boat/Editor/CLAUDE.md`, `Assets/Boat/Editor/Parts/CLAUDE.md` |
 
 ## Driving the Editor, in short
@@ -69,7 +71,7 @@ node tools/make/compile.mjs [build]  # compile, print C# errors; build also rebu
 node tools/check/tests.mjs            # the EditMode tests, then "all passed"
 node tools/work/lint.mjs             # ends "no errors"
 node tools/check/tour.mjs [quick]     # the scripted run against this machine's kept numbers
-node tools/make/build.mjs; node tools/make/net.mjs <folder> 30   # the build starts, two players
+node tools/make/build.mjs; node tools/make/net.mjs <folder> 60   # the build starts, two players
 ```
 
 Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
@@ -84,11 +86,12 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
 - **One MonoBehaviour a file, named as the file:** a second one is lost from a
   build, and its scene then will not load ("level0 is corrupted").
 - **Every Update, LateUpdate, FixedUpdate and OnGUI of ours** opens with
-  `using var cost = Cost.Of("Class.Method");`.
+  `using var cost = Cost.Of("Class.Method");` (it counts the main thread only: on a worker it counts nothing, B469).
 - **New code: the plan in plain C#, the Unity part thin** (T12). The numbers,
   the placing and the rules go in a plain class that uses only what
   `core/UnityMath/` gives (`Vector2`, `Vector3`, `Mathf`, `Color`), added to
-  `core/World/World.csproj` with its tests in its module's `core/Tests.<Module>/` (a row in `core/Tests.props`), so
+  `core/World/World.csproj` with its tests in its module's `core/Tests.<Module>/` (a row in `core/Tests.props`), then
+  `node tools/check/test-projects.mjs --write` makes `core/GameModules.props` again (never by hand), so
   `dotnet test core` proves it without an Editor; the component, the mesh,
   the drawing and the physics only call it (`HullPlan` and `HullShape`,
   `Colony` and `Birds`). The list: `../tools/CLAUDE.md`, ".NET build".

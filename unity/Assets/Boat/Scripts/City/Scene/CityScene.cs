@@ -37,6 +37,7 @@ public class CityScene : MonoBehaviour
     public CityPlan Plan { get; private set; }
     public Vector2 Centre { get; private set; }
     public bool Laid { get; private set; }
+    public int CopiesLetGo { get; private set; }
     public bool Placed { get; private set; }
     public bool Arrived { get; private set; }
     public CityPaving Paving { get; private set; }
@@ -61,7 +62,7 @@ public class CityScene : MonoBehaviour
 
     public const string AskedFlag = "-city-at", AskedVariable = "BOAT_CITY_AT", WeighFlag = "-city-weigh";
 
-    public static bool Weighs => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), WeighFlag) >= 0;
+    public static bool Weighs => CommandLine.Has(WeighFlag);
 
     public static void Asked(string[] args, string variable, ref string theme, ref int seed)
     {
@@ -85,7 +86,7 @@ public class CityScene : MonoBehaviour
         Instance = this;
         if (!InWorld)
         {
-            Asked(System.Environment.GetCommandLineArgs(), System.Environment.GetEnvironmentVariable(AskedVariable), ref theme, ref seed);
+            Asked(CommandLine.Given, System.Environment.GetEnvironmentVariable(AskedVariable), ref theme, ref seed);
             Isles = CityFaces.Islands;
             CityHouses.WarmLetters();
         }
@@ -497,6 +498,7 @@ public class CityScene : MonoBehaviour
             return counted.onStreets;
         });
         Laid = true;
+        CopiesLetGo = MeshCopies.LetGo(transform);
         LaidAt = GameClock.Time;
         LaidAfterRaisedReally = sinceRaised;
         People = gameObject.AddComponent<CityPeople>();

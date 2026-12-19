@@ -1,7 +1,7 @@
 # The views of the horizon set that fail a rule today (T58): a line a view and rule, then what its picture shows.
 # The guards are red only for a view that fails and is not here, or one here that now passes. Moved only by the curator's commit.
+# A line whose third word is @pc or @mac holds on that machine alone (#1425); one with no mark on both.
 hz-0000-storm haze the night sea brighter than the sky just over the line
-hz-0530-grey black the sea near black (4 of 255) under the dawn glow (24): its darkest specks under a tenth of the glow
 hz-2000-storm haze the night sea brighter than the sky just over the line
 under-3m flat one flat colour, no water to be seen (T60)
 under-3m block seen from under the sea, a flat band standing on the line, not water (T60)
@@ -11,12 +11,9 @@ under-30m flat one flat colour, no water to be seen (T60)
 under-0.5m flat a swimmer under the surface: water with no seabed or fish to give it texture; the underwater look is F19, not the horizon
 under-0.5m block a swimmer under the surface: the underside of the surface as a pale flat band (F19)
 under-30m block a swimmer at 25 m: near black, no seabed (F19)
-hz-1000-storm block a pale clipped-white band standing on the line either side of the storm, under cloudless sky (F24 mends it; fails since the drift rule, T66)
-hz-1600-storm block a pale clipped-white band standing on the line either side of the storm, under cloudless sky (F24 mends it; fails since the drift rule, T66)
-hz-0000-wind4 haze a night sea in a strong wind: its foam under the line paler than the dark haze over it, so the sea is read as beginning 2 degrees under the line (develop on the Mac 2.33, B389)
-hz-0530-storm haze dawn under a storm: a dark band under the line before the foam begins, 1.5 degrees (develop on the Mac 1.50, B389)
 hz-0618-storm haze a low sun under a storm: the rain's grey under the line before the foam begins, 1.2 degrees (develop on the Mac 1.17, B389)
 flat-500m-noon haze the flat world from 500 m: the haze's pale band at the line stands a degree over the sea (develop on the Mac 1.00, B389)
 flat-500m-sunset haze the flat world from 500 m at sunset: the haze's band at the line stands a degree over the sea (develop on the Mac 1.00, B389)
-alt-500m-down30 block from 500 m looking 30 degrees down the line is at the picture's top, and its top strip is the flat haze (0.22 to 0.235 against 0.2 since B389's smoother far clouds; develop on the Mac 0.18)
-alt-60m-0000-away flat B389: night sea 2-4 deg under the line reflects the smoother mipped clouds; develop 6.06, branch 10.9/13.8, limit 8; accepted by Andrew 2026-12-08
+near-palm-noon near the starting village's shelter (C149) stands behind the palm on the line; the palm's frond shadow on its thatch roof makes the roof differ with and without the palm (20.3 on the bigger island, 17.2 on today's; limit 16; the curator, 2026-12-12)
+hz-0530-storm haze a strip about a degree deep under the line reads as the rain's grey haze, not the sea, in the storm at dawn: 1.00 in five runs of the dawn sequence of 5 (the Mac, 2026-12-12, after B410 laid the rain and the wind's lines still; before, it flipped between takes); the haze fault, filed on its own
+alt-60m-0000-sun flat @pc the moonless night sea 0.4 to 1.2 km off from 60 m, about one 8-bit level of ripple (B422): 10.3 on the PC (2026-12-18), under 8 on the Mac since the -18 batch (#1425)

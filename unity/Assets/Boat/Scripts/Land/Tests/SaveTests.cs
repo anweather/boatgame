@@ -42,6 +42,12 @@ public class SaveTests
         Assert.AreEqual(12.5f, b.anchorOut);
         Assert.AreEqual("abc", b.crew[0].id);
         Assert.AreEqual(4, b.castaway.logs);
+        var every = EverySaveField.Filled();
+        string all = JsonUtility.ToJson(every, true);
+        var back = SaveGame.Parse(all, new UnitySaveJson(), out problem);
+        Assert.IsNull(problem);
+        CollectionAssert.IsEmpty(EverySaveField.AtDefault(back), "every field of today's save read back by Unity");
+        Assert.AreEqual(all, JsonUtility.ToJson(back, true), "every field read back, it writes the same");
     }
 
     [Test]
@@ -99,7 +105,7 @@ public class SaveTests
             var read = SaveGame.Read(store, "save.json", new UnitySaveJson(), out string said);
             Assert.IsNotNull(read, "the one before is loaded");
             Assert.AreEqual(100.0, read.world);
-            StringAssert.Contains("broken", said);
+            StringAssert.Contains("damaged", said);
         }
         finally { Directory.Delete(dir, true); }
     }
@@ -129,7 +135,7 @@ public class SaveTests
     public void TheCoresTextIsUnitysText()
     {
         var formats = new ISaveFormat[] { new UnitySaveJson(), new SaveJson() };
-        foreach (var a in new[] { new SaveGame(), Full(), Busy() })
+        foreach (var a in new[] { new SaveGame(), Full(), Busy(), EverySaveField.Filled() })
         {
             string unity = formats[0].Write(a), core = formats[1].Write(a);
             Assert.AreEqual(unity, core, "the core writes a save as Unity does");

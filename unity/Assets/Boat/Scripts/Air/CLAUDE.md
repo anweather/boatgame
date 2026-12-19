@@ -23,4 +23,7 @@ weather: the sky writes the air's inputs, every shader reads the air through `Ai
   to each place round the view, traced toward the sun), `_CloudShadowHere` that share over the view. The scene's sun is
   already dimmed by the cloud over the view, so a place is lit by its own share against the view's (1 the same); past
   the picture's edge, as over the view.
+- **How much the air catches the clouds' shadows (`Air.RaysCaught`, B414):** the low sun's rays are drawn only as deep as
+  the air at the eye is hazy (`RaysInClearAir` in dry fair air, full from `RaysFullFrom`); `AirShown` writes it as
+  `_RaysFaded` (one less it, so an unwritten 0 draws them full), read by the sky's `RaysShade`.
 - **Doc:** `../../../../docs/sky-and-light.md`, "The air".

@@ -63,6 +63,14 @@ public sealed class BoatHelm
     }
 
     public float PegHeading { get; private set; }
+
+    public bool PegByWheel => pegByWheel;
+
+    public void KeepPeg(float heading, bool byWheel)
+    {
+        PegHeading = heading;
+        pegByWheel = byWheel;
+    }
     public string PegLetGo { get; private set; }
     internal Transform pegLashing;
     float pegLookAt = -1f;

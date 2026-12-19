@@ -66,7 +66,7 @@ public class WindBeltsTests
         Assert.AreEqual(Kept, string.Join(" ", said));
     }
 
-    const string Kept = "15.508,-9.812 -8.690,-4.779 6.704,-3.113 0.000,0.000 11.510,-4.604 15.733,-8.333 -5.056,-4.711 3.028,3.751 -0.319,-0.545 1.650,0.503 -0.601,1.952 -6.872,-4.377";
+    const string Kept = "15.384,-9.708 -8.455,-5.238 6.650,-3.070 0.000,0.000 11.762,-4.842 13.749,-6.960 -4.698,-1.559 -1.037,0.607 -0.878,-0.386 -0.897,-0.383 -3.775,-2.343 -6.774,-1.176";
 
     const float PassageHeadwind = 45f;
 
@@ -80,7 +80,7 @@ public class WindBeltsTests
         Assert.AreEqual(expected.x, belts.Blown(own, at, 0f).x, 1e-5f);
         Assert.AreEqual(expected.y, belts.Blown(own, at, 0f).y, 1e-5f);
         Assert.AreEqual(own, belts.Blown(own, at, 1f));
-        Assert.AreEqual(own, belts.Blown(own, at, 0f, 1f));
+        Assert.AreEqual(own, belts.Blown(own, at, 0f, WindBelts.MeanHour, 1f));
         Assert.AreEqual(WindBelts.TradeLevel.byDefault, WeatherCells.Strength(belts.Wind(at).magnitude), 0.05f);
         var off = PaceSettings.Default;
         off[WindBelts.Share] = 0f;
@@ -144,5 +144,37 @@ public class WindBeltsTests
             TestContext.Out?.WriteLine((trade ? "trade" : "return") + " belt, the mean wind from " + from.ToString("0", CultureInfo.InvariantCulture));
             Assert.Less(Mathf.Abs(Mathf.DeltaAngle(from, want)), PassageHeadwind);
         }
+    }
+    [Test]
+    public void ByTheWallTheWindBlownKeepsTheHourTheWeatherAheadReports()
+    {
+        var pace = PaceSettings.Default;
+        pace[WindBelts.Share] = 1f;
+        const float shift = 8f;
+        var kind = new WindBelts.Belts();
+        var belts = WindBelts.For(Seed, pace);
+        var s = new WeatherCells.Systems();
+        bool Belted(Vector2 at, double world, float hourShift, out float level)
+        {
+            WeatherCells.Now(Seed, pace.Weather(world), pace, at, s, WeatherAhead.Near, hourShift);
+            var wind = WeatherCells.Wind(Seed, at, s, out float still, out float calm);
+            level = WindBelts.LevelOf(wind.magnitude);
+            return still <= 0f && calm <= 0f && WeatherCells.StormAt(at, s) <= 0f && Vector2.Angle(wind, belts.Wind(at, pace.HourAt(world, hourShift, at))) < 1f;
+        }
+        int held = 0, moved = 0;
+        for (int p = 0; p < 12; p++)
+        {
+            var at = new Vector2(p * 37000f, Warmth.WallLine - 1500f);
+            for (double world = 600.0; world < 3.0 * pace.DaySeconds; world += pace.DaySeconds / 7.0)
+            {
+                if (!Belted(at, world, 0f, out float level0) || Mathf.Abs(level0 - kind.Here(Seed, at, world, pace, 0f, s)) > 0.02f || !Belted(at, world, shift, out float level)) continue;
+                float said = kind.Here(Seed, at, world, pace, shift, s);
+                held++;
+                if (Mathf.Abs(said - level0) > 0.3f) moved++;
+                Assert.AreEqual(said, level, 0.02f, $"at {at} {world:0} s with the hour shifted {shift} h");
+            }
+        }
+        Assert.Greater(held, 20);
+        Assert.Greater(moved, 5, "the shift moves the ice wind's level");
     }
 }

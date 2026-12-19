@@ -77,7 +77,7 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   whose bytes moved; `Look()` is both, whole. (Before I32 it asked the core's chunk hashes, `RefreshChunkHashes`, which
   hashes every touched chunk at once, 2 to 5 ms a tick on .NET in a fire and all 729 on the first look, 0.3 s.) Wet is standing water on dry ground
   (128 and up, deeper more) or the damp it leaves (1 to 127, fading as it dries); the sea's, lakes' and rivers' own
-  water is never wet ground. Scorched is the ash a burnt cell keeps (255), or grass or brush burnt to dirt without it
+  water is never wet ground. Scorched is the ash a burnt cell keeps (`FreshAsh` 200 rising to `Ash` 255 over `AshAfter`, 360 ticks, in six steps, so burnt ground goes from black char to grey ash, X44), or grass or brush burnt to dirt without it
   (170; 80 once green shoots come). It lists the burning and smoking cells by chunk (`PickBurning`, `PickSmoking`: a few
   at a time near the eye, by a stride that turns) and finds the fire's middle (`Middle`).
 - `ValleyChemShown` (the Unity part, I26b; not built by the core): one a scene, made as a scene loads wherever the isle
@@ -100,8 +100,10 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   aglow and flickering, scorched charred black with grey ash, wet darker and, where water stands, dark and glossy, the
   grass gone where the ground burnt and darker where wet; nothing changes where the texture is 0, and nothing at all
   until the chemistry is made. A sleeping chunk keeps what it last showed, so a frozen fire still glows. Every 0.1 s up
-  to 70 burning cells within 300 m of the eye get flames (3 each) and 18 smoking cells smoke, and one point light
-  stands 3 m over the fire's middle (brighter and wider the more burns). The flame's and smoke's shaders come from
+  to 70 cells on the fire's burning edge within 300 m of the eye get a flame tongue (`ValleyCellLook.PickEdge`, X43),
+  the edge within `WallNear` (30 m) a wall of them (X43, X44), smoke rising off the line (`LineSmokes`, 3 a turn) and
+  in columns; with no flame on the edge in view, `SmokesAtOnce` (5) smoking cells smoke. Up to `FrontLightsHeld` (3) spots on the front light the ground and grass (`FireLights`' slots, X32) and
+  `FireLooks.Far` the sea, and one point light stands 3 m over the fire's middle (brighter and wider the more burns). The flame's and smoke's shaders come from
   `FireLooks` (`Scripts/World/`, filled by the village). **Heights:** the cells carry none (I26a gives every cell
   height 0), so the core's fire and water know no slope (water poured on a hillside does not run down it) and the
   drawing stands the flames, smoke and light on the isle file's own heights (`IsleFileGround.HeightOf`); the texture is
@@ -112,7 +114,9 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
 - **Its measurers:** the views take `cells=fire|wet|none@<east>:<north>:<seconds>` (`ViewList`, `ViewTaker`): the
   chemistry made fresh around the view's eye, a fire lit on the meadow nearest that place (metres from the isle's
   middle) or the ground wet there, run that many seconds at once and held still for the picture
-  (`tools/views/near/valley-fire-views.txt`). The bench's `valley-meadow`, `valley-fire` and `valley-blaze` (the landing's meadow seen
+  (`tools/views/near/valley-fire-views.txt`); with `front=<metres>` (X43) the eye is then stood that far before the
+  fire's nearest burning edge on its unburnt side (one with more of the edge 12 to 16 m off it, so never a small spot fire), facing the way the edge within 6 m faces on the whole, looking at it (`ViewTaker.Front`, `ValleyCellLook.PickEdge`), so a
+  view stays on the front however the fire ran (`tools/views/near/x43-fire-views.txt`). The bench's `valley-meadow`, `valley-fire` and `valley-blaze` (the landing's meadow seen
   from 40 m, before it is lit, 60 s and 300 s after, the fire left burning, in the fair wind, 8 m/s over the land),
   (I36: the same blaze in a 16 m/s wind, a `valley-gale` view with `ViewWeather.Fair(3.4286f, ...)` added for the
   measuring and not kept, cost the same a frame, 3.3 ms, its worst one frame 4.2 ms, a core slice), and `valley-wake` (I32: the chemistry made
@@ -123,6 +127,25 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
 - **Its logs:** every 5 minutes of steps, "VALLEY CHEM step n (tick t): rng r (seed 1), dice sites 0; chunks awake, kept
   by fire (at most 24), cells burning" (the dice' stream must stay the seed); after a run ahead the same with the cell
   hash (the whole isle's, 0.26 s on .NET: not said in play since I32).
+- **Warmth** (W22, D57; the study `docs/design/studies/temperature-and-ice.md`, section 5): `CellWarmth` (plain, and
+  naming nothing of the game's, so another game may take it) reads one temperature a chunk in degrees from its host
+  (`Func<int, int, double>`, the chunk's column and row). **Beside the core, not in it:** the core is the 5e game's, read
+  only (its README), so the warmth is a pass of its own between ticks (`BetweenTicks`, in `ValleyChemistry.Plan`) over
+  the core's public cells and counted chance, not a change to `World.Weather.cs`. Each awake chunk once in every `freezeEvery` ticks (24)
+  of sim.json's snow, on its own turn (`CellWarmth.TurnOf`: about a 24th of them a tick, so the sweep is never one frame's 8.8 ms
+  in the blaze, but 1.5 ms at worst), its thin water (1 or 2 of water; not other liquids) freezes below 0 and thaws above
+  it, and snow and snowbanks melt above it, at the sim's `freezeChance` or `thawChance` (0.05) for every `PerDegrees`
+  (5) off 0, never past 1, through the counted sites `freeze` and `melt`: by the wall before dawn (about -16 on the
+  isle) 0.16 a pass, at home in the afternoon (about 32) 0.32. And while the world's own weather would snow and
+  its awake chunks are on average `RainAbove` (1) or warmer, the snow's stretch is held as rain (the core's
+  `WeatherSet`, as hard as the snow would be; let go when it turns cold or the snow ends; a weather a spell holds is
+  left alone). The valley's own weather never acts, so only the freeze and thaw act on the isle today.
+  `ValleyChemistry.DegreesOf(cx, cy)` is `Warmth.Air` at the chunk's middle as an island's ground, from `Where` (the
+  isle's place, `IslandPlan.ValleyCentre`; a test stands it by the ice wall) and `HomeHour` (`ValleyChemShown` hands in
+  `Warmth.HomeHour` each step). At home the isle is about 20 to 32 degrees (an island swings twice the sea's), so nothing freezes there. With no `CellWarmth`
+  the core is as it was. Not yet: the core's own night freeze and dry-weather thaw still run where its weather acts
+  (not on the valley), and folding the warmth into the core itself waits on a change to the 5e game's chem-core.
+  Tests: `core/Tests.Valleychem/ValleyWarmthTests.cs`.
 - Not here yet: sending the cells to joiners, torches, meteors, rain (I27), saving a burn (the isle comes back fresh on
   a reload). The core's own cuts came in chem-core 0.1.2 (I35, the
   report's section of 2026-12-07): the counted chance's prune a 64th a tick, the burning cells collected a slice at a
@@ -137,9 +160,9 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   `Steps`, `Characters`, `Said`), named by the measurers and the two-player run (`Net/Runs/NetValleyTest`) only. **May reference:** `Boat.World`, `Boat.LandPlan`, `Chemistry`, `Chem.Land` and
   `Boat.Analyzers`; it reaches the drawing through the world's faces (`GroundCells`, `FireLooks`) and the wind through `WindOverLand`.
 - **Shaders:** none of its own (the cells' include is the world's, `Scripts/World/Shaders/ValleyCells.hlsl`, so the land and
-  the look may read it). **Tests:** `core/Tests.Valleychem/ValleyChemistryTests.cs` and `ValleyCellLookTests.cs` (the
+  the look may read it). **Tests:** `core/Tests.Valleychem/ValleyChemistryTests.cs`, `ValleyCellLookTests.cs` and `ValleyWarmthTests.cs` (the
   project `Tests.Valleychem`, which references `core/Chemistry`); no Unity tests. `core/World/World.csproj` compiles its
-  plain files by name (`ValleyCells`, `ValleyChemistry`, `ValleyCellLook`; not `ValleyChemShown`) and so references
+  plain files by name (`ValleyCells`, `ValleyChemistry`, `ValleyCellLook`, `CellWarmth`; not `ValleyChemShown`) and so references
   `core/Chemistry`.
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs`,
   `dotnet test core/Tests.Valleychem` and its long test (`--settings core/Tests/long.runsettings`); a change to the

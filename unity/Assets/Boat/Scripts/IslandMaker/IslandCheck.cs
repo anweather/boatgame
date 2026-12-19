@@ -33,16 +33,25 @@ public static class IslandCheck
             found.Add(new Landing { bearing = 0f, arc = 360f, shore = shores[0] });
             return found;
         }
+        bool Good(int k) => good[((k % n) + n) % n];
+        bool Bridged(int bad) => Good(bad + 1) && Good(bad + 2);
         for (int s = 0; s < n; s++)
         {
             int k = (start + s) % n;
-            if (!good[k] || good[(k + n - 1) % n] || (good[(k + n - 2) % n] && s > 0)) continue;
+            if (!good[k] || Good(k - 1) || (Good(k - 2) && Bridged(k - 1))) continue;
             int len = 0;
-            while (len < n && (good[(k + len) % n] || (good[(k + len + 1) % n] && good[(k + len + 2) % n]))) len++;
+            while (len < n && (Good(k + len) || Bridged(k + len))) len++;
             if (len >= n) len = n - 1;
             int mid = (k + len / 2) % n;
             found.Add(new Landing { bearing = mid * BearingStep, arc = len * BearingStep, shore = shores[mid] });
         }
+        if (found.Count == 0)
+            for (int k = 0; k < n; k++)
+                if (good[k])
+                {
+                    found.Add(new Landing { bearing = k * BearingStep, arc = 360f, shore = shores[k] });
+                    break;
+                }
         return found;
     }
 

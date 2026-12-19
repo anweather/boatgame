@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // What the city knows of its buildings' insides in play (C64, the owner: "doors on the houses that opens if you interact and it's unlocked ... interior furniture"), as plain sums: each laid building's door leaves (KitLeaf, C62) gathered by their doorway and matched to its door in the people's town (CityDoors: a home's by its plot, a shop's, the inn's, a works' or a store's by its building), each walled room furnished (BoneRooms.Furnish, C63) for the household that lives there (HouseholdOf, from the townsfolk at the plot) or the trade that works there, its pieces that stop a walker (Solid: beds, tables, benches, chests, casks, hearths and the trades' benches and stock; never a mat, a stool or a hanging thing) as boxes in its building's frame (none in a room too small to stand in clear of them: a kelp hut's metre), and its places at a piece; and each doorway's state now: what the people's day says (Under), or, once a hand has swung it, the way it was swung until the people's day next changes (Swing, Swung, Open: the host's to decide, sent as Code). What of a room is seen from an eye: all of it from inside its building (InsideOf), else only what is seen through an open doorway's opening (SeenThrough). A locked door rattles to a push from its street side and is not opened; from inside it opens, so nobody is shut in.
@@ -303,6 +304,10 @@ public sealed class CityIndoors
 
     public bool Held(int doorway) => swung.ContainsKey(doorway);
 
+    public int HeldUnder(int doorway) => swung.TryGetValue(doorway, out var s) ? s.under : -1;
+
+    public bool HeldAs(int doorway, bool open, int under) => swung.TryGetValue(doorway, out var s) && s.open == open && s.under == under;
+
     public bool Swing(int doorway, DoorNow under, bool fromOutside, out bool open)
     {
         var d = doorways[doorway];
@@ -315,6 +320,18 @@ public sealed class CityIndoors
     }
 
     public void Swung(int doorway, bool open, int under) => swung[doorway] = (open, under);
+
+    public static bool TakesTold(int under, DoorNow now) => under == Code(now);
+
+    public List<(int doorway, bool open, int under)> StillSwung(System.Func<int, DoorNow> now)
+    {
+        var still = new List<(int doorway, bool open, int under)>();
+        foreach (var kv in swung)
+            if (TakesTold(kv.Value.under, now(kv.Key))) still.Add((kv.Key, kv.Value.open, kv.Value.under));
+        if (still.Count < swung.Count)
+            foreach (int doorway in swung.Keys.Where(k => !still.Exists(x => x.doorway == k)).ToList()) swung.Remove(doorway);
+        return still;
+    }
 
     public IEnumerable<(int doorway, bool open, int under)> AllSwung()
     {

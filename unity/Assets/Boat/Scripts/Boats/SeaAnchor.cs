@@ -18,6 +18,7 @@ public class SeaAnchor
     public SeaAnchor(BoatDesign d)
     {
         area = d.seaAnchorArea;
+        line = d.seaAnchorLine;
         cleat = new Vector3(0f, 0f, d.length * 0.5f);
         stem = StemOf(d);
     }

@@ -50,6 +50,7 @@ public partial class Islands : MonoBehaviour
     void OnEnable()
     {
         Instance = this;
+        sourcesSeen = IslandPlan.Sources;
         foreach (var s in RaisingStep.ByRaise) s.Begin(this);
         Look(true);
     }
@@ -72,14 +73,16 @@ public partial class Islands : MonoBehaviour
     }
 
     bool rebuild, outlineNear;
+    int sourcesSeen;
 
     void Update()
     {
         using var cost = Cost.Of("Islands.Update");
         Instance = this;
-        if (rebuild)
+        if (rebuild || sourcesSeen != IslandPlan.Sources)
         {
             rebuild = false;
+            sourcesSeen = IslandPlan.Sources;
             askedAt.Clear();
             nearBy.Clear();
             outlineAsked.Clear();
@@ -184,6 +187,9 @@ public partial class Islands : MonoBehaviour
             if (outlineNear) return false;
             foreach (var b in built.Values)
                 if (b.root == null || b.raising != null || !b.solid || b.later != null || b.shown != ShouldShow(b) || b.shown && Unlaid != null && Unlaid(b.plan)) return false;
+            foreach (var b in built.Values)
+                foreach (var s in RaisingStep.ByRaise)
+                    if (s.Busy(b)) return false;
             return true;
         }
     }
@@ -286,8 +292,25 @@ public partial class Islands : MonoBehaviour
         b.makingFrom = GameClock.WorkerSeconds;
         try
         {
+            var ahead = new Dictionary<RaisingStep, Task<double>>();
+            foreach (var s in RaisingStep.ByMake)
+                if (s.MadeFromThePlanAlone)
+                {
+                    var step = s;
+                    ahead[s] = Task.Run(() =>
+                    {
+                        double began = GameClock.WorkerSeconds;
+                        step.Make(b);
+                        return GameClock.WorkerSeconds - began;
+                    });
+                }
             foreach (var s in RaisingStep.ByMake)
             {
+                if (ahead.TryGetValue(s, out var made))
+                {
+                    b.madeSteps.Add((s.GetType().Name, made.Result));
+                    continue;
+                }
                 double from = GameClock.WorkerSeconds;
                 s.Make(b);
                 b.madeSteps.Add((s.GetType().Name, GameClock.WorkerSeconds - from));
@@ -416,6 +439,11 @@ public partial class Islands : MonoBehaviour
         b.parts = b.root.GetComponentsInChildren<Renderer>();
         foreach (var part in b.parts)
             if (part != null) part.forceRenderingOff = !b.shown;
+        var solids = new HashSet<Mesh>();
+        foreach (var s in RaisingStep.ByRaise)
+            foreach (var mesh in s.Solids(b))
+                if (mesh != null) solids.Add(mesh);
+        MeshCopies.LetGo(b.root.transform, solids);
     }
 
     public void Keep(RaisedIsland b, IslandLods l)

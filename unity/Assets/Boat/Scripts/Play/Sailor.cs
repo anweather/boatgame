@@ -27,6 +27,15 @@ using UnityEngine;
 // south button.
 public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoards, ISwimmer
 {
+    public const int FlyRows = 300;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void PlaceRows() => MenuRows.Place(FlyRows, true, add =>
+    {
+        var me = Mine;
+        if (me != null) add(me.Flying ? "Stop flying" : "Fly", () => me.Fly(!me.Flying));
+    });
+
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
     public Boat boat;
@@ -272,6 +281,12 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         OnDeck();
     }
 
+    public void Board(Boat b, Vector3 where, float yawAboard)
+    {
+        Board(b, where);
+        yaw = yawAboard;
+    }
+
     public void Board(Boat b, Vector3 where)
     {
         float facing = transform.eulerAngles.y, look = pitch;
@@ -305,7 +320,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     public bool AimsAtSomething => TieAt.HasValue || LookingAt != null || CouldHelp != null || LooseAt.HasValue || CouldBoard != null;
 
-    Vector3? FreeHand(int i, Vector3 eyes, Quaternion body) => robot != null ? FreeHands.Hand(FreeArms.Of(i), i, robot.Shoulder(i, eyes, body), body, robot.ArmLength(i) * 0.95f) : null;
+    Vector3? FreeHand(int i, Vector3 eyes, Quaternion body, Quaternion look) => robot != null ? FreeHands.Hand(FreeArms.Of(i), i, robot.Shoulder(i, eyes, body), body, look, robot.ArmLength(i) * 0.95f) : null;
 
     public const float TouchIn = 0.25f, TouchOut = 0.3f;
     static readonly Vector3 HandDown = new(0.12f, -0.55f, 0.18f);
@@ -434,7 +449,9 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     public static float Floor(BoatDesign d) => CrewSums.Floor(d);
 
-    float FloorHere(BoatDesign d) => ShipWalk.Walks(d) ? ShipWalk.FloorUnder(feet, feet.y) : Floor(d);
+    float FloorHere(BoatDesign d) => ShipWalk.Walks(d) ? ShipWalk.FloorUnder(feet, feet.y, HatchShut) : Floor(d);
+
+    bool HatchShut => boat != null && boat.Gear != null && boat.Gear.Battened;
 
     void Update()
     {
@@ -503,7 +520,10 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         HandClosed = took;
         var frame = new Frame(move, hand, took, jump, rest, intent.jumpHeld, intent.restHeld);
         foreach (var way in Ways)
+        {
+            using var spent = Cost.Of(way.CostName);
             if (way.Takes(this, frame)) return;
+        }
     }
 
     void FindCrewMateInWater()
@@ -572,7 +592,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         if (boat == null) return;
         Climbing = -1;
         feet = onDeck;
-        if (ShipWalk.Walks(boat.design)) feet.y = ShipWalk.FloorUnder(onDeck + Vector3.up * 0.1f, onDeck.y);
+        if (ShipWalk.Walks(boat.design)) feet.y = ShipWalk.FloorUnder(onDeck + Vector3.up * 0.1f, onDeck.y, HatchShut);
         OnDeck();
     }
 

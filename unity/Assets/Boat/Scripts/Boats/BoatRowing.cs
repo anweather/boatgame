@@ -73,6 +73,8 @@ public sealed class BoatRowing
         }
     }
 
+    public const float OarAbove = 0.012f;
+
     internal void Build(Transform look, float beamHalf)
     {
         var design = boat.design;
@@ -83,15 +85,28 @@ public sealed class BoatRowing
             int side = i == 0 ? -1 : 1;
             var oar = new GameObject(side < 0 ? "Port oar" : "Starboard oar").transform;
             oar.SetParent(look, false);
-            oar.localPosition = new Vector3(side * beamHalf, 0.05f, 0f);
+            oar.localPosition = new Vector3(side * beamHalf, 0.05f + (Carved(design) && side > 0 ? OarAbove : 0f), 0f);
             oarVisual[i] = oar;
             float length = Mathf.Clamp(design.beam * 1.4f, 2f, 4.2f);
-            BoatLook.Round(oar, "Shaft", trim, new Vector3(side * length * 0.3f, -0.25f, 0f), 0.05f, length, Quaternion.Euler(0f, 0f, side * -18f + 90f));
-            BoatLook.Part(oar, "Blade", trim, new Vector3(side * length * 0.78f, -0.42f - length * 0.12f, 0f), new Vector3(0.5f, 0.04f, 0.16f));
+            if (Raft(design) || Carved(design))
+            {
+                PartsDrawn.Draw(oar, "Oar", ShipMesh.Build(RaftParts.Oar(side, length * 0.8f)), trim);
+                PartsDrawn.Draw(look, side < 0 ? "Port oar's rest" : "Starboard oar's rest", ShipMesh.Build(Carved(design) ? SmallBoatParts.OarPins(design, side, oar.localPosition) : RaftParts.OarRest(new RaftParts.Raft(design.length, design.beam, design.depth), side, beamHalf)), trim);
+            }
+            else
+            {
+                BoatLook.Round(oar, "Shaft", trim, new Vector3(side * length * 0.3f, -0.25f, 0f), 0.05f, length, Quaternion.Euler(0f, 0f, side * -18f + 90f));
+                BoatLook.Part(oar, "Blade", trim, new Vector3(side * length * 0.78f, -0.42f - length * 0.12f, 0f), new Vector3(0.5f, 0.04f, 0.16f));
+            }
             gear.AddHandle(oar, Grip.Oar, side, new Vector3(-side * 0.35f, 0.12f, 0f)).paddle = design.carved;
         }
         var place = new Vector3(0f, 0.05f, oarVisual[0].localPosition.z);
         gear.AddHandle(look, Grip.Rowing, 0, place + Vector3.up * PlaceHigh).paddle = design.carved;
-        if (design.awash) BoatLook.Part(look, "Rowing seat", trim, place + new Vector3(0f, -0.02f, -SeatAft), new Vector3(0.45f, 0.05f, 0.25f));
+        if (Raft(design)) PartsDrawn.Draw(look, "Rowing seat", ShipMesh.Build(RaftParts.Seat(new Vector3(0f, 0f, place.z - SeatAft))), trim);
+        else if (design.awash) BoatLook.Part(look, "Rowing seat", trim, place + new Vector3(0f, -0.02f, -SeatAft), new Vector3(0.45f, 0.05f, 0.25f));
     }
+
+    static bool Raft(BoatDesign d) => d.awash && !d.carved;
+
+    static bool Carved(BoatDesign d) => d.carved && !d.awash;
 }

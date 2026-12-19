@@ -7,7 +7,7 @@ import { take } from '../../lib/lock.mjs';
 
 const usage = `node tools/measure/land/kit-shots.mjs <folder> [boats|wreck|village|huts ...] [--hour 10]
   one picture a thing, the groups named (all when none): boats (the raft, the motor canoe), wreck (the raft's frame,
-  the mast and rolled sail, the planks, the rag), village (the flax rack, the loom, the new mast, the torch rack, the
+  the mast and rolled sail, the planks, the rag), carried (a bundle of flax, a timber log, the old and the woven sail rolled, laid on the dock's head), village (the flax rack, the loom, the new mast, the torch rack, the
   shrine, the mould's tub, a hut), huts (a hut from outside, a player in its doorway, the view from inside)`;
 const args = process.argv.slice(2);
 if (!args[0] || args[0] === '--help' || args[0] === '-h') { console.log(usage); process.exit(args[0] ? 0 : 1); }
@@ -37,7 +37,16 @@ const shots = [
   ['wreck', 'wreck-mast', find('Mast and sail'), 4, 120, 30, 0.2],
   ['wreck', 'wreck-planks', find("Wreck's plank"), 4, 160, 35, 0.2],
   ['wreck', 'wreck-rag', find('Strip of sailcloth'), 4, 200, 5, 0],
+  ['carried', 'carried-flax', find('Carried (shot)'), 1.6, 150, 30, 0],
+  ['carried', 'carried-timber', find('Carried (shot)'), 5, 150, 30, 0],
+  ['carried', 'carried-sail', find('Carried (shot)'), 1.8, 150, 30, 0],
+  ['carried', 'carried-woven-sail', find('Carried (shot)'), 1.8, 150, 30, 0],
 ];
+const carriedKind = { 'carried-flax': 'Flax', 'carried-timber': 'Timber', 'carried-sail': 'OldSail', 'carried-woven-sail': 'WovenSail' };
+const carriedLift = { Flax: 0.07, Resin: 0.06, Timber: 0.2, OldSail: 0.16, WovenSail: 0.16 };
+const carried = (kind) => `var old = UnityEngine.GameObject.Find("Carried (shot)"); if (old != null) UnityEngine.Object.Destroy(old);
+var x = LooseThings.Instance.MakeThing(LooseKind.${kind}, 95000 + (int)LooseKind.${kind}, Village.Instance.DockHead + UnityEngine.Vector3.up * ${carriedLift[kind]}f, UnityEngine.Quaternion.LookRotation(UnityEngine.Vector3.right, UnityEngine.Vector3.up));
+x.Body.isKinematic = true; x.transform.name = "Carried (shot)"; return 1;`;
 
 const r = async (code) => editor.text(await editor.evaluate(code, { timeoutSeconds: 120 }));
 
@@ -68,6 +77,7 @@ var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) 
       await editor.until('return Castaway.Instance.Begun && !Castaway.Instance.Waiting && UnityEngine.GameObject.Find("Raft\'s frame") != null;', { seconds: 120, what: 'the wreck laid out' });
       await r('var h = UnityEngine.Object.FindFirstObjectByType<Helm>(); h.Aboard(false); h.overview.enabled = false; return 1;');
     }
+    if (group === 'carried') { await r(carried(carriedKind[name])); await editor.frames(10); }
     const said = await r(camera(focus, dist, yaw, pitch, up));
     if (said !== 'ok') { console.log(`${name}: ${said}`); continue; }
     await shoot(name);

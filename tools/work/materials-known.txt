@@ -11,9 +11,10 @@ Scripts/City/Scene/CityGround.cs 1
 Scripts/City/Scene/CityPeople.cs 3
 Scripts/Land/Editor/SandPart.cs 1
 Scripts/Land/GamePost.cs 2
-Scripts/Land/LooseThings.cs 1
+Scripts/Land/LooseThingsMade.cs 1
 Scripts/Land/ThatchShape.cs 3
-Scripts/Life/Reef.cs 2
+Scripts/Life/Reef.cs 1
+Scripts/Life/ReefGrowing.cs 2
 Scripts/Look/ForestShapes.cs 12
 Scripts/Look/PlantShapes.cs 7
 Scripts/Meteor/CharmShelf.cs 2

@@ -59,6 +59,7 @@ public static class SeaSampler
         }
         height *= scale;
         v *= scale;
+        if (count > 0 && b[0].w > 0f) v.xz = Flow(a, b, count, xz, scale);
         if (!shore) return new float4(v, height);
         float2 world = xz + origin;
         float4 here = bed.At(world);
@@ -76,6 +77,18 @@ public static class SeaSampler
             v.xz += shoreward * u;
         }
         return new float4(v, height + roller);
+    }
+
+    static float2 Flow(NativeArray<float4> a, NativeArray<float4> b, int count, float2 xz, float scale)
+    {
+        float2 flow = 0f;
+        for (int i = 0; i < count; i++)
+        {
+            float4 wa = a[i], wb = b[i];
+            float height = wa.w * scale;
+            flow += wa.xy * (height * wb.z * (math.sin(wa.z * math.dot(wa.xy, xz) - wb.y) + SeaWaves.StokesShare * height * wa.z));
+        }
+        return flow;
     }
 
     static NativeArray<float4> a, b, result, none;
@@ -100,7 +113,6 @@ public static class SeaSampler
         }
     }
 
-    /// <summary>Lets go of the memory (when the sea is switched off).</summary>
     public static void Release()
     {
         if (a.IsCreated) { a.Dispose(); b.Dispose(); none.Dispose(); noWays.Dispose(); }

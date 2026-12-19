@@ -220,7 +220,7 @@ public class NetOwnRaftTest : MonoBehaviour
 
     static string Film()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, "-net-film");
         return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
     }

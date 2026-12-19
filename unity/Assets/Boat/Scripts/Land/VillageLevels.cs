@@ -5,7 +5,7 @@ using UnityEngine;
 public static class VillageLevels
 {
     public const string OffFlag = "-no-village-standins";
-    public static bool Off = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), OffFlag) >= 0;
+    public static bool Off = CommandLine.Has(OffFlag);
 
     public const float WholeTo = 300f, PlainTo = 600f, BlockTo = 2500f, RoofsWholeTo = PlainTo, FadeSeconds = 0.5f;
     public const float PlainLongest = 0.5f, PlainThinnest = 0.06f, WideRound = 1f, Below = 0.999f;
@@ -49,6 +49,15 @@ public static class VillageLevels
         public readonly List<int> triangles = new List<int>();
 
         public int Triangles => triangles.Count / 3;
+
+        public void Add(Shape other)
+        {
+            int at = vertices.Count;
+            vertices.AddRange(other.vertices);
+            normals.AddRange(other.normals);
+            uvs.AddRange(other.uvs);
+            foreach (int t in other.triangles) triangles.Add(at + t);
+        }
 
         public void Clear()
         {

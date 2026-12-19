@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e1102</AssemblyName>
+    <RootNamespace></RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../World/World.csproj" />
+    <Compile Include="../../SeaLook/StormSea.cs" Link="SeaLook/StormSea.cs" />
+    <Compile Include="../../SeaLook/Measure.cs" Link="SeaLook/Measure.cs" />
+  </ItemGroup>
+</Project>

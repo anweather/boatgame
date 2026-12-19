@@ -46,7 +46,7 @@ async function hang(n) {
 }
 
 async function hours(h) {
-  await ev(`GameClock.Ahead += ${h} * Loom.SecondsABundle; return 1;`);
+  await ev(`GameClock.MoveAhead(${h} * Loom.SecondsABundle); return 1;`);
   await settle();
 }
 
@@ -128,7 +128,7 @@ try {
     await clear();
     await hang(12);
     const hung = await state();
-    if (where === 'village') await saveCheck('with twelve on the rack', `GameClock.Ahead += 3 * Loom.SecondsABundle; return 1;`);
+    if (where === 'village') await saveCheck('with twelve on the rack', `GameClock.MoveAhead(3 * Loom.SecondsABundle); return 1;`);
     await hours(6);
     const six = await state();
     results[`${where} six`] = six;
@@ -136,7 +136,7 @@ try {
       `${where} (the player ${away} m from the village's fire): twelve hung (${hung.split(' |')[0]}), six hours on: ${six}`);
     if (where === 'village') {
       if (pictures) { await lookAtLoom(); await picture('loom-half'); }
-      await saveCheck('after six hours', `GameClock.Ahead += 2 * Loom.SecondsABundle; return 1;`);
+      await saveCheck('after six hours', `GameClock.MoveAhead(2 * Loom.SecondsABundle); return 1;`);
     }
     await hours(6);
     const twelve = await state();
@@ -159,11 +159,11 @@ try {
   if (pictures) {
     await clear();
     await hang(12);
-    await ev('GameClock.Ahead += 11.5 * Loom.SecondsABundle; return 1;');
+    await ev('GameClock.MoveAhead(11.5 * Loom.SecondsABundle); return 1;');
     await settle();
     await lookAtLoom();
     await picture('loom-full');
-    await ev('GameClock.Ahead += 0.6 * Loom.SecondsABundle; return 1;');
+    await ev('GameClock.MoveAhead(0.6 * Loom.SecondsABundle); return 1;');
     await settle();
   } else {
     await clear();

@@ -1,8 +1,9 @@
+using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
-// The sky to steer by (H03): the pole star stands within half a degree of the sky's pole, as high as the latitude and due north, and drifts under a degree over a night while the sky turns round it; it outshines its ten nearest stars by at least a fifth and every star within 20 degrees; three pointer stars lie on one line that runs on to it, evenly spaced, above the horizon all night; the plan comes from the seed alone; and the sun rises and sets where the clock's path puts it, due east at 6 and due west at 18 on each of the first days while there are no seasons, and where the formula says on a tilted year.
+// The sky to steer by (H03, W21): the pole star stands within half a degree of the sky's pole, as high as the latitude and due north at home, by the ice wall and on the sand coast, and drifts under a degree over a night while the sky turns round it; it outshines its ten nearest stars by at least a fifth and every star within 20 degrees; three pointer stars lie on one line that runs on to it, evenly spaced, above the horizon all night; the plan comes from the seed alone; and the sun rises and sets where the clock's path puts it, due east at 6 and due west at 18 on each of the first days while there are no seasons, and where the formula says on a tilted year. One star sky for everyone (W21): a star stands in the same place at the same local hour on any night and at any longitude, the sky turns once a day and no more, and at home the sky stands as it did at an hour, but for the dropped yearly drift.
 public class NightSkyTests
 {
     const float Latitude = Sky.DefaultLatitude, YearDays = 48f;
@@ -13,7 +14,7 @@ public class NightSkyTests
     static List<Vector3> OverANight(Vector3 star, int night)
     {
         var places = new List<Vector3>();
-        for (int m = 0; m <= 12 * 60; m += 5) places.Add(NightStars.ToWorld(star, night + 0.75 + m / 1440.0, Latitude, YearDays));
+        for (int m = 0; m <= 12 * 60; m += 5) places.Add(NightStars.ToWorld(star, 18f + m / 60f, Latitude));
         return places;
     }
 
@@ -30,14 +31,19 @@ public class NightSkyTests
     {
         foreach (int seed in Seeds)
         {
-            var star = NightStars.Plan(seed, Latitude).pole.place;
+            var star = NightStars.Plan(seed).pole.place;
             float off = NightStars.Apart(star, NightStars.Pole(Latitude));
-            var now = NightStars.ToWorld(star, 0.0, Latitude, YearDays);
-            float alt = NightStars.Altitude(now), bearing = Mathf.DeltaAngle(0f, NightStars.Bearing(now));
-            Say($"seed {seed}: pole star {off:F2} deg off the pole, {alt:F2} deg up, bearing {bearing:+0.00;-0.00} deg from north");
             Assert.Less(off, 0.5f);
-            Assert.AreEqual(Latitude, alt, 0.5f);
-            Assert.Less(Mathf.Abs(bearing), 0.6f);
+            foreach (float latitude in new[] { Warmth.CoastLatitude + 2f, Latitude, 30f, Warmth.WallLatitude })
+            {
+                var now = NightStars.ToWorld(star, 0f, latitude);
+                float alt = NightStars.Altitude(now), bearing = Mathf.DeltaAngle(0f, NightStars.Bearing(now));
+                float sharp = NightStars.Altitude(NightStars.ToWorld(NightStars.Pole(Latitude), 7.3f, latitude));
+                Say($"seed {seed} at {latitude:F0} deg: pole star {off:F2} deg off the pole, {alt:F2} deg up, bearing {bearing:+0.00;-0.00} deg from north; the pole itself {sharp:F3} deg up");
+                Assert.AreEqual(latitude, alt, 0.5f);
+                Assert.AreEqual(latitude, sharp, 1e-3f);
+                Assert.Less(Mathf.Abs(bearing), 0.6f / Mathf.Cos(latitude * Mathf.Deg2Rad));
+            }
         }
     }
 
@@ -46,7 +52,7 @@ public class NightSkyTests
     {
         foreach (int seed in Seeds)
         {
-            var plan = NightStars.Plan(seed, Latitude);
+            var plan = NightStars.Plan(seed);
             for (int night = 0; night < 3; night++)
             {
                 float drift = Widest(OverANight(plan.pole.place, night));
@@ -63,8 +69,8 @@ public class NightSkyTests
     {
         foreach (int seed in Seeds)
         {
-            var all = NightStars.All(seed, Latitude);
-            var pole = NightStars.Plan(seed, Latitude).pole;
+            var all = NightStars.All(seed);
+            var pole = NightStars.Plan(seed).pole;
             var near = NightStars.Nearest(all, pole.place, NightStars.Neighbours, pole.place);
             float brightest = 0f, farthest = 0f;
             foreach (var s in near)
@@ -87,7 +93,7 @@ public class NightSkyTests
     {
         foreach (int seed in Seeds)
         {
-            var plan = NightStars.Plan(seed, Latitude);
+            var plan = NightStars.Plan(seed);
             var p = plan.pointers;
             Assert.AreEqual(3, p.Length);
             var across = Vector3.Cross(p[0].place, p[2].place).normalized;
@@ -116,9 +122,9 @@ public class NightSkyTests
     [Test]
     public void TheFigureComesFromTheSeedAlone()
     {
-        var a = NightStars.Plan(5, Latitude);
-        var b = NightStars.Plan(5, Latitude);
-        var c = NightStars.Plan(6, Latitude);
+        var a = NightStars.Plan(5);
+        var b = NightStars.Plan(5);
+        var c = NightStars.Plan(6);
         Assert.AreEqual(a.pole.place, b.pole.place);
         Assert.AreEqual(a.pointers[2].place, b.pointers[2].place);
         Assert.AreEqual(a.pole.Shine, b.pole.Shine);
@@ -175,27 +181,75 @@ public class NightSkyTests
         for (int k = 0; k < 24; k++)
         {
             float hour = k + 0.5f;
-            const double day = 3.0;
             var sunNow = Sky.SunDirection(hour, Latitude);
             var sunLater = Sky.SunDirection(hour + 0.25f, Latitude);
-            var star = NightStars.Turn(sunNow, NightStars.Pole(Latitude), -NightStars.Turned(day + hour / 24.0, YearDays));
-            var starNow = NightStars.ToWorld(star, day + hour / 24.0, Latitude, YearDays);
-            var starLater = NightStars.ToWorld(star, day + (hour + 0.25f) / 24.0, Latitude, YearDays);
+            var star = NightStars.Turn(sunNow, NightStars.Pole(Latitude), -NightStars.Turned(hour));
+            var starNow = NightStars.ToWorld(star, hour, Latitude);
+            var starLater = NightStars.ToWorld(star, hour + 0.25f, Latitude);
             Assert.Less(NightStars.Apart(starNow, sunNow), 0.05f);
             Assert.Less(NightStars.Apart(starLater, sunLater), 0.1f, $"at {hour} h the star beside the sun parts from it");
         }
-        var east = NightStars.Turn(new Vector3(1f, 0f, 0f), NightStars.Pole(Latitude), -NightStars.Turned(0.0, YearDays));
-        Assert.Greater(NightStars.Altitude(NightStars.ToWorld(east, 0.02, Latitude, YearDays)), 1f, "a star on the east horizon rises");
+        var east = NightStars.Turn(new Vector3(1f, 0f, 0f), NightStars.Pole(Latitude), -NightStars.Turned(0f));
+        Assert.Greater(NightStars.Altitude(NightStars.ToWorld(east, 0.48f, Latitude)), 1f, "a star on the east horizon rises");
     }
 
     [Test]
     public void TheDrawnStarsTurnAsThePlanSays()
     {
-        float turned = NightStars.Turned(5.3, YearDays);
-        var pole = NightStars.Pole(Latitude);
-        var toStars = Quaternion.AngleAxis(-turned, pole);
+        foreach (float latitude in new[] { 0f, Latitude, 41f, 60f })
+        {
+            float turned = NightStars.Turned(7.2f);
+            var toStars = Quaternion.AngleAxis(-turned, NightStars.Pole(NightStars.HomeLatitude)) * Quaternion.Inverse(NightStars.Tipped(latitude));
+            var star = new Vector3(0.3f, 0.5f, -0.81f).normalized;
+            var world = NightStars.ToWorld(star, 7.2f, latitude);
+            Assert.Less(NightStars.Apart(toStars * world, star), 0.01f);
+        }
+    }
+
+    [Test]
+    public void TwoStarsATinyWayApartReadThatFarApart()
+    {
         var star = new Vector3(0.3f, 0.5f, -0.81f).normalized;
-        var world = NightStars.ToWorld(star, 5.3, Latitude, YearDays);
-        Assert.Less(NightStars.Apart(toStars * world, star), 0.01f);
+        var axis = Vector3.Cross(star, Vector3.up).normalized;
+        foreach (float degrees in new[] { 0.001f, 0.004f, 0.02f, 1f, 90f, 179.9f })
+            Assert.AreEqual(degrees, NightStars.Apart(star, NightStars.Turn(star, axis, degrees)), degrees * 0.05f + 0.0005f, $"{degrees} degrees apart");
+        var nudged = new Vector3(star.x, star.y, BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(star.z) + 1));
+        Assert.Less(NightStars.Apart(star, nudged), 0.001f, "a float's last step is no star's width");
+    }
+
+    [Test]
+    public void AStarStandsInTheSamePlaceAtTheSameLocalHourOnAnyNightAndLongitude()
+    {
+        var star = NightStars.Plan(3).pointers[1].place;
+        var pace = PaceSettings.Default;
+        foreach (float x in new[] { World.HomeCentre.x, World.HomeCentre.x + 30000f, World.HomeCentre.x - 70000f, World.HomeCentre.x + 119000f })
+        {
+            var place = new Vector2(x, World.HomeCentre.y);
+            for (int night = 0; night < 40; night += 7)
+            {
+                double homeAt = (night + 0.5) * pace.DaySeconds;
+                float local = pace.HourAt(homeAt, 0f, place);
+                double sameLocal = homeAt + Mathf.DeltaAngle(local * 15f, 22f * 15f) / 15f / 24f * pace.DaySeconds;
+                var seen = NightStars.ToWorld(star, pace.HourAt(sameLocal, 0f, place), Latitude);
+                var atHome = NightStars.ToWorld(star, 22f, Latitude);
+                Assert.Less(NightStars.Apart(seen, atHome), 0.05f, $"night {night}, {(x - World.HomeCentre.x) / 1000f:F0} km east");
+            }
+        }
+        Assert.AreEqual(NightStars.Turned(3f), NightStars.Turned(27f), 1e-3f, "once a day, no more");
+    }
+
+    [Test]
+    public void AtHomeTheSkyStandsAsItDidButForTheYearlyDrift()
+    {
+        var star = NightStars.Plan(1).pointers[0].place;
+        foreach (float hour in new[] { 0f, 3.5f, 21f })
+        {
+            double days = hour / 24.0;
+            var before = NightStars.Turn(star, NightStars.Pole(Latitude), (float)((days * (1.0 + 1.0 / YearDays)) % 1.0) * 360f);
+            var now = NightStars.ToWorld(star, hour, Latitude);
+            float drift = 360f * (float)(days / YearDays);
+            Say($"{hour} h on the first night: {NightStars.Apart(before, now):F3} deg from before (the old drift {drift:F3} deg of turn)");
+            Assert.Less(NightStars.Apart(before, now), drift + 0.01f);
+        }
     }
 }

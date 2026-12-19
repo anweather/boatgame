@@ -178,7 +178,7 @@ s.Board(raft, a.transform.position); s.TestLook(() => a.transform.position); s.T
   console.log(`saved, then ${6 - Number(taken)} taken off the rack again: ${taken} on it`);
   await ev('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().LoadNow(); return 1;');
   await wait(5000);
-  const loaded = await ev('return string.Format(inv, "{0} on the rack, {1} lying about, {2} on the raft, {3} in all", things.Count(LooseKind.Flax, LooseState.Hung), things.Count(LooseKind.Flax, LooseState.Free), things.Count(LooseKind.Flax, LooseState.Aboard), things.All.FindAll(x => x != null && x.OneHanded).Count);');
+  const loaded = await ev('return string.Format(inv, "{0} on the rack, {1} lying about, {2} on the raft, {3} in all", things.Count(LooseKind.Flax, LooseState.Hung), things.Count(LooseKind.Flax, LooseState.Free), things.Count(LooseKind.Flax, LooseState.Aboard), things.All.FindAll(x => x != null && x.Kind == LooseKind.Flax).Count);');
   check(/^6 on the rack, 1 lying about, 0 on the raft, 7 in all/.test(loaded), `loaded: ${loaded} (the one lying about is the one let go at sea)`);
 } catch (e) {
   editor.fail(e);

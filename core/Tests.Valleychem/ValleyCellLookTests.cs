@@ -1,4 +1,4 @@
-// The valley isle's cells as they are drawn (I26b), without Unity: fresh ground packs to nothing and sends nothing; a fire lit beside a player on the landing is sent as burning in its chunk and only changed chunks are sent, a far chunk never; it leaves scorch behind, the drawn fire stays the world's, and the flames are picked a few at a time near the eye, with the fire's middle beside where it was lit; looked at a chunk at a time while it burns, every awake cell is drawn as the world has it; wet ground shows wet and dries while it is looked at; douse puts every fire in the awake chunks out.
+// The valley isle's cells as they are drawn (I26b), without Unity: fresh ground packs to nothing and sends nothing; a fire lit beside a player on the landing is sent as burning in its chunk and only changed chunks are sent, a far chunk never; it leaves scorch behind, black char that pales to grey ash over a minute, the drawn fire stays the world's, and the flames are picked a few at a time near the eye, every one in its turn and the front's from its edge alone, with the fire's middle beside where it was lit; a flame stands where the ground draws its cell; looked at a chunk at a time while it burns, every awake cell is drawn as the world has it; wet ground shows wet and dries while it is looked at; douse puts every fire in the awake chunks out.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -109,8 +109,18 @@ public class ValleyCellLookTests
         TestContext.Out?.WriteLine($"VALLEY LOOK a fire lit at {fire}: 20 s on {look.BurningCount} burning ({burning} drawn so), {scorched} scorched, {sent.Distinct().Count()} chunks sent {sent.Count} times, {look.Kept} kept; {picked.Count} of {near} picked for flames; its middle {(middle - eye).magnitude:0.0} m from where it was lit");
         Assert.That(burning, Is.EqualTo(look.BurningCount));
         Assert.That(scorched, Is.GreaterThan(0), "burnt cells scorched");
-        Assert.That(picked.Count, Is.EqualTo(Math.Min(20, near)));
+        Assert.That(picked.Count, Is.LessThanOrEqualTo(Math.Min(20, near)));
         Assert.That(picked.All(p => v.world.At(p.x, p.y).Fire > 0));
+        var everyOne = new HashSet<(int x, int y)>();
+        for (int turn = 0; turn < ValleyCellLook.Stride(near, 20); turn++)
+        {
+            look.PickBurning(eye, 200f, 20, turn, picked);
+            everyOne.UnionWith(picked);
+        }
+        Assert.That(everyOne.Count, Is.EqualTo(near), "every burning cell near the eye gets its turn for flames");
+        int edges = look.PickEdge(eye, 200f, 1000, 0, picked);
+        Assert.That(edges, Is.GreaterThan(0).And.LessThanOrEqualTo(near));
+        Assert.That(picked.All(p => v.world.At(p.x, p.y).Fire > 0 && look.OnEdge(p.x, p.y)), "the edge's cells burn beside unburnt ground");
         Assert.That((middle - eye).magnitude, Is.LessThan(40f));
         Run(v, look, here, 600);
         int world = 0;
@@ -157,7 +167,7 @@ public class ValleyCellLookTests
                 int x = (cx << Chunks.Shift) + (i & Chunks.Mask), y = (cy << Chunks.Shift) + (i >> Chunks.Shift);
                 ValleyCellLook.Pack(all[i], ValleyCells.Of(Cells().ground.LookOf(x, y)), v.world.Tick, v.world.Rules.Sim.DampTicks, v.world.Rules.Sim.Fire.Ash, v.world.Rules.Sim.Fire.Smoke, want, 0);
                 for (int ch = 0; ch < ValleyCellLook.Channels; ch++)
-                    if (look.At(x, y, ch) != want[ch]) wrong++;
+                    if (!Drawn(look.At(x, y, ch), want[ch], ch, want[ValleyCellLook.Fire])) wrong++;
                 cellsSeen++;
             }
         }
@@ -165,6 +175,31 @@ public class ValleyCellLookTests
         Assert.That(mostAtOnce, Is.EqualTo(1), "a chunk a look");
         Assert.That(look.BurningCount, Is.GreaterThan(9), "it spread");
         Assert.That(wrong, Is.Zero, "every awake cell drawn as the world has it");
+    }
+
+    static bool Drawn(byte drawn, byte world, int channel, byte fire) =>
+        drawn == world || (channel == ValleyCellLook.Scorch && world == ValleyCellLook.Ash && fire == 0 && drawn >= ValleyCellLook.FreshAsh && drawn <= ValleyCellLook.Ash);
+
+    [Test]
+    public void BurntGroundAgesFromCharToAshOverAMinute()
+    {
+        var (v, look, here) = Woken();
+        Assert.That(v.MeadowNear(v.CellOf(Landing()).x, v.CellOf(Landing()).y, out var fire), "a meadow by the landing");
+        v.Light(fire.x, fire.y);
+        var seen = new List<byte>();
+        for (int t = 0; t < ValleyCellLook.AshAfter * 2; t++)
+        {
+            v.Step(here);
+            look.Look();
+            if (t % ValleyCellLook.AgeingEvery == 0) seen.Add(look.At(fire.x, fire.y, ValleyCellLook.Scorch));
+        }
+        var ash = seen.Where(b => b > 0).ToList();
+        TestContext.Out?.WriteLine("VALLEY LOOK the lit cell's scorch every 10 s: " + string.Join(" ", seen));
+        Assert.That(ash.First(), Is.LessThan(ValleyCellLook.FreshAsh + 20), "fresh char first");
+        Assert.That(ash.Last(), Is.EqualTo(ValleyCellLook.Ash), "grey ash after a minute");
+        Assert.That(ash.Zip(ash.Skip(1), (a, b) => b >= a).All(up => up), "it only pales");
+        Assert.That(ValleyCellLook.Aged(ValleyCellLook.AshAfter), Is.EqualTo(ValleyCellLook.Ash));
+        Assert.That(ValleyCellLook.Aged(0), Is.EqualTo(ValleyCellLook.FreshAsh));
     }
 
     [Test]
@@ -197,5 +232,16 @@ public class ValleyCellLookTests
         Assert.That(doused, Is.GreaterThan(0));
         Assert.That(look.BurningCount, Is.Zero);
         Assert.That(Count(v, look, fire, 60, ValleyCellLook.Fire), Is.Zero);
+    }
+
+    [Test]
+    public void A_flame_stands_where_the_ground_draws_its_cell()
+    {
+        foreach (var cell in new[] { new Vector2(-8456f, 8756f), new Vector2(-8300.5f, 8900.25f), new Vector2(12f, -40f) })
+        {
+            var drawn = ValleyCellLook.DrawnAt(cell);
+            Assert.That((drawn + ValleyCellLook.GroundWarp(drawn) - cell).magnitude, Is.LessThan(0.5f), cell.ToString());
+            Assert.That(ValleyCellLook.GroundWarp(cell).magnitude, Is.LessThan(7f));
+        }
     }
 }

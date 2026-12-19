@@ -2,15 +2,22 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down, and the boat's own cloth and yard for that mast only while it is set; the boat's own masts, plain hull and deck stay hidden after she is unstowed (B361: before, unstowing showed them again, the plain deck over her hatch's stair and a yard lying fore and aft through her). It hands the sea her hull's shape (B301: a table of her half-width by length and height, ShipMesh.HullHalves, and where she lies), so the sea is not drawn inside her. Her 24 oars are drawn out through her ports and posed each frame by the stroke her rowing station gives (ShipOars, B349); her hands at her lines (B363) are drawn as the city's people (PeopleShapes, B368), walking, standing and hauling, with an empty place beside each on her lower deck for a figure; with nobody at her oars and nobody rowing a few seconds, moored or under sail, they lie shipped in a rack along her lower deck's sides (T116, B366).
+// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down, and the boat's own cloth and yard for that mast only while it is set; the boat's own masts, plain hull and deck stay hidden after she is unstowed (B361: before, unstowing showed them again, the plain deck over her hatch's stair and a yard lying fore and aft through her). It hands the sea her hull's shape (B301: a table of her half-width by length and height, ShipMesh.HullHalves, and where she lies), so the sea is not drawn inside her. Her 24 oars are drawn out through her ports and posed each frame by the stroke her rowing station gives (ShipOars, B349); her hands at her lines (B363) are drawn as the city's people (PeopleShapes, B368), walking, standing and hauling, with an empty place beside each on her lower deck for a figure; with nobody at her oars and nobody rowing a few seconds, moored or under sail, they lie shipped in a rack along her lower deck's sides (T116, B366). Each mast's yards, their lashings and blocks and its furled sail turn about the mast with the sail's brace (C181, "Yards n"), the cloth hung before them.
 [RequireComponent(typeof(Boat))]
 public class ShipLook : MonoBehaviour
 {
     public const string Named = "Ship's parts";
     public const float FurledBelow = 0.05f;
+    public bool byRole;
 
     readonly List<(int mast, Renderer drawn)> furled = new List<(int, Renderer)>();
     Transform wheel;
+    Transform[] yards = new Transform[0];
+    Transform[] falls = new Transform[0];
+    float[] fellAt = new float[0], fallSide = new float[0];
+    PatchesShown patches;
+
+    public const float MastLies = 80f, MastFallPull = 26f;
     Transform[] oars = new Transform[0];
     float lastRowed = float.NegativeInfinity;
     Boat boat;
@@ -19,11 +26,19 @@ public class ShipLook : MonoBehaviour
     public int Triangles { get; private set; }
     public int Pieces { get; private set; }
 
+    public const float LampFrom = 17.6f, LampTo = 6.4f, LampBright = 2.6f, LampReach = 7f, DayBelowBright = 0.9f, DayBelowReach = 7f, DayRises = 1.2f;
+    public static readonly Color LampColour = new(1f, 0.72f, 0.42f), DayBelowColour = new(0.86f, 0.9f, 1f);
+
+    readonly List<Light> lamps = new List<Light>(), daysBelow = new List<Light>();
+
     void Start()
     {
         boat = GetComponent<Boat>();
         boat.Rig.furledDrawn = FurledBelow;
+        boat.Rig.onShipYards = true;
+        boat.Rig.ClothLooks();
         Draw();
+        LightsBelow();
         boat.HideWhileStowed();
         MakeHullHalves();
     }
@@ -32,7 +47,7 @@ public class ShipLook : MonoBehaviour
     {
         var d = boat.design;
         var halves = ShipMesh.HullHalves(d, out hullMost);
-        hullHalves = new Texture2D(ShipMesh.HullAlong, ShipMesh.HullUp, TextureFormat.RFloat, false, true) { name = "Ship hull halves", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point };
+        hullHalves = new Texture2D(ShipMesh.HullAlong, ShipMesh.HullUp, TextureFormat.RFloat, false, true) { name = "Ship hull halves", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
         hullHalves.SetPixelData(halves, 0);
         hullHalves.Apply(false, true);
         SeaKeptOut.Shape(hullHalves, hullMost);
@@ -46,26 +61,73 @@ public class ShipLook : MonoBehaviour
         if (old != null) Destroy(old.gameObject);
         var root = new GameObject(Named).transform;
         root.SetParent(transform, false);
-        var fixedParts = new List<ShipParts.Part>();
-        var sails = new Dictionary<int, List<ShipParts.Part>>();
-        var turning = new List<ShipParts.Part>();
+        var fixedParts = new List<BuiltParts.Part>();
+        var sails = new Dictionary<int, List<BuiltParts.Part>>();
+        var turning = new List<BuiltParts.Part>();
+        var braced = new Dictionary<int, List<BuiltParts.Part>>();
+        var standing = new Dictionary<int, List<BuiltParts.Part>>();
         foreach (var p in ShipParts.All)
         {
-            if (p.kind is ShipParts.Kind.Wheel or ShipParts.Kind.Spoke) turning.Add(p);
-            else if (p.kind == ShipParts.Kind.FurledSail)
+            if (p.kind is BuiltParts.Kind.Wheel or BuiltParts.Kind.Spoke) turning.Add(p);
+            else if (p.kind == BuiltParts.Kind.FurledSail)
             {
                 int m = MastOf(p.owner);
-                if (!sails.TryGetValue(m, out var l)) sails[m] = l = new List<ShipParts.Part>();
+                if (!sails.TryGetValue(m, out var l)) sails[m] = l = new List<BuiltParts.Part>();
+                l.Add(p);
+            }
+            else if (OnAYard(p))
+            {
+                int m = MastOf(p.owner);
+                if (!braced.TryGetValue(m, out var l)) braced[m] = l = new List<BuiltParts.Part>();
+                l.Add(p);
+            }
+            else if (!byRole && StandsOn(p) is int sm && sm >= 0)
+            {
+                if (!standing.TryGetValue(sm, out var l)) standing[sm] = l = new List<BuiltParts.Part>();
                 l.Add(p);
             }
             else fixedParts.Add(p);
         }
         Triangles = 0;
         Pieces = 0;
-        foreach (var (key, piece) in ShipMesh.Build(fixedParts)) Make(root, key.look + (key.wet ? " wet" : ""), key.look, key.wet, piece);
+        if (byRole)
+            for (int g = 0; g < BoatWorkbenchPlan.GroupNames.Length; g++)
+            {
+                var role = new GameObject(BoatWorkbenchPlan.GroupNames[g]).transform;
+                role.SetParent(root, false);
+                foreach (var (key, piece) in ShipMesh.Build(fixedParts.FindAll(p => (int)PartRoles.Of(p) == g))) Make(role, key.look + (key.wet ? " wet" : ""), key.look, key.wet, piece);
+            }
+        else
+            foreach (var (key, piece) in ShipMesh.Build(fixedParts)) Make(root, key.look + (key.wet ? " wet" : ""), key.look, key.wet, piece);
         furled.Clear();
-        foreach (var (m, list) in sails)
-            foreach (var (key, piece) in ShipMesh.Build(list)) furled.Add((m, Make(root, $"Furled sail {m}", key.look, key.wet, piece)));
+        yards = new Transform[ShipPlan.Masts.Length];
+        falls = new Transform[ShipPlan.Masts.Length];
+        fellAt = new float[ShipPlan.Masts.Length];
+        fallSide = new float[ShipPlan.Masts.Length];
+        System.Array.Fill(fellAt, -1f);
+        foreach (var mast in ShipPlan.Masts)
+        {
+            var fall = new GameObject($"Mast {mast.index}").transform;
+            fall.SetParent(root, false);
+            fall.localPosition = new Vector3(0f, mast.Foot, mast.z);
+            falls[mast.index] = fall;
+            var stands = new GameObject("Standing").transform;
+            stands.SetParent(fall, false);
+            stands.localPosition = -fall.localPosition;
+            if (standing.TryGetValue(mast.index, out var spar))
+                foreach (var (key, piece) in ShipMesh.Build(spar)) Make(stands, "Mast " + key.look, key.look, key.wet, piece);
+            var turn = new GameObject($"Yards {mast.index}").transform;
+            turn.SetParent(fall, false);
+            turn.localPosition = new Vector3(0f, -mast.Foot, 0f);
+            var onIt = new GameObject("On the mast").transform;
+            onIt.SetParent(turn, false);
+            onIt.localPosition = new Vector3(0f, 0f, -mast.z);
+            yards[mast.index] = turn;
+            if (braced.TryGetValue(mast.index, out var spars))
+                foreach (var (key, piece) in ShipMesh.Build(spars)) Make(onIt, "Yard " + key.look, key.look, key.wet, piece);
+            if (sails.TryGetValue(mast.index, out var list))
+                foreach (var (key, piece) in ShipMesh.Build(list)) furled.Add((mast.index, Make(onIt, $"Furled sail {mast.index}", key.look, key.wet, piece)));
+        }
         wheel = new GameObject("Wheel").transform;
         wheel.SetParent(root, false);
         wheel.localPosition = ShipPlan.WheelHub;
@@ -236,13 +298,70 @@ public class ShipLook : MonoBehaviour
         return false;
     }
 
+    static bool OnAYard(BuiltParts.Part p)
+    {
+        if (p.kind == BuiltParts.Kind.Yard) return true;
+        if (p.kind is not (BuiltParts.Kind.Lashing or BuiltParts.Kind.Block)) return false;
+        foreach (var m in ShipPlan.Masts) if (m.name == p.owner) return true;
+        return false;
+    }
+
+    public void BraceYards()
+    {
+        for (int m = 0; m < yards.Length && m < boat.MastCount; m++)
+            if (yards[m] != null) yards[m].localRotation = Quaternion.Euler(0f, SailShape.YardTurn(SailShape.Braced(boat.SailOf(m).Boom, true, ShipPlan.Masts[m].bracedShort)), 0f);
+    }
+
+    public const string CrowsNest = "crow's nest";
+
+    static int StandsOn(BuiltParts.Part p)
+    {
+        foreach (var m in ShipPlan.Masts) if (m.name == p.owner || p.owner == $"the {m.name}'s rope ladder") return m.index;
+        if (p.owner == null || !p.owner.Contains(CrowsNest)) return -1;
+        int near = -1;
+        float best = float.MaxValue;
+        foreach (var m in ShipPlan.Masts)
+        {
+            float d = Mathf.Abs(m.z - p.at.z);
+            if (d < best) { best = d; near = m.index; }
+        }
+        return near;
+    }
+
+    public bool MastFallen(int m) => m >= 0 && m < fellAt.Length && fellAt[m] >= 0f;
+
+    void Fall()
+    {
+        if (falls.Length == 0) return;
+        patches ??= GetComponent<PatchesShown>();
+        var harm = patches != null ? patches.HarmOf() : null;
+        if (harm == null) return;
+        for (int m = 0; m < falls.Length; m++)
+        {
+            if (falls[m] == null || !harm.MastDown(m)) continue;
+            if (fellAt[m] < 0f)
+            {
+                fellAt[m] = GameClock.Time;
+                fallSide[m] = Vector3.Dot(transform.right, Vector3.up) <= 0f ? 1f : -1f;
+                var rig = boat.Rig.RigOf(m);
+                if (rig != null) foreach (var r in rig.GetComponentsInChildren<Renderer>(true)) boat.KeepHidden(r);
+                boat.Tell("The mast burnt through and fell!");
+            }
+            float t = GameClock.Time - fellAt[m];
+            float lean = Mathf.Min(MastLies, 0.5f * MastFallPull * t * t);
+            var mast = ShipPlan.Masts[m];
+            falls[m].localPosition = new Vector3(0f, Mathf.Lerp(mast.Foot, mast.Deck, lean / MastLies), mast.z);
+            falls[m].localRotation = Quaternion.Euler(0f, 0f, -fallSide[m] * lean);
+        }
+    }
+
     static int MastOf(string owner)
     {
         foreach (var m in ShipPlan.Masts) if (m.name == owner) return m.index;
         return 0;
     }
 
-    Renderer Make(Transform root, string name, KitLook look, bool wet, ShipMesh.Piece piece)
+    Renderer Make(Transform root, string name, KitLook look, bool wet, PartsMesh.Piece piece)
     {
         var go = new GameObject(name);
         go.transform.SetParent(root, false);
@@ -300,7 +419,8 @@ public class ShipLook : MonoBehaviour
                 var rig = boat.Rig.RigOf(m);
                 if (rig == null) continue;
                 foreach (var r in rig.GetComponentsInChildren<Renderer>(true))
-                    if (r.name != "Mast" && r.name != "Pennant") setSails[m].Add(r);
+                    if (r.name == "Yard") boat.KeepHidden(r);
+                    else if (r.name != "Mast" && r.name != "Pennant") setSails[m].Add(r);
             }
         }
         for (int m = 0; m < setSails.Length; m++)
@@ -311,16 +431,67 @@ public class ShipLook : MonoBehaviour
         }
     }
 
+    void LightsBelow()
+    {
+        foreach (var hook in ShipParts.Lanterns)
+            lamps.Add(PointLight("Lantern's light", ShipParts.LanternGlow(hook), LampColour, LampReach));
+        foreach (var at in new[] { new Vector3(0f, ShipPlan.LowerDeck + 1.6f, -2f), new Vector3(0f, ShipPlan.LowerDeck + 1.6f, 4f), new Vector3(0f, ShipPlan.MainDeck + 1.5f, 11f) })
+            daysBelow.Add(PointLight("Daylight below", at, DayBelowColour, DayBelowReach));
+    }
+
+    Light PointLight(string named, Vector3 at, Color colour, float reach)
+    {
+        var go = new GameObject(named);
+        go.transform.SetParent(transform, false);
+        go.transform.localPosition = at;
+        var light = go.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.color = colour;
+        light.range = reach;
+        light.shadows = LightShadows.None;
+        light.enabled = false;
+        return light;
+    }
+
+    bool Below(Vector3 eye)
+    {
+        var local = transform.InverseTransformPoint(eye);
+        return !boat.Stowed && Mathf.Abs(local.z) < boat.design.length * 0.5f && Mathf.Abs(local.x) < boat.design.beam * 0.5f && local.y < ShipPlan.WheelDeck - ShipPlan.DeckThick && local.y > ShipMesh.HullBottom(boat.design);
+    }
+
+    void LightBelow()
+    {
+        var cam = Camera.main;
+        bool near = cam != null && Below(cam.transform.position);
+        float hour = boat.theSky.Here ? boat.theSky.Hour : 12f;
+        bool night = hour > LampFrom || hour < LampTo;
+        float day = Mathf.Clamp01((hour - LampTo) / DayRises) * Mathf.Clamp01((LampFrom - hour) / DayRises);
+        float t = (float)(GameClock.Now % 1000.0);
+        for (int i = 0; i < lamps.Count; i++)
+        {
+            lamps[i].enabled = near && night;
+            lamps[i].intensity = LampBright * (0.9f + 0.06f * Mathf.Sin(t * 7.1f + i * 1.3f) + 0.04f * Mathf.Sin(t * 17.3f + i));
+        }
+        foreach (var l in daysBelow)
+        {
+            l.enabled = near && day > 0.01f;
+            l.intensity = DayBelowBright * day;
+        }
+    }
+
     void LateUpdate()
     {
         using var cost = Cost.Of("ShipLook.LateUpdate");
         if (boat == null) return;
+        LightBelow();
         var d = boat.design;
         if (boat.Stowed) SeaKeptOut.Off();
         else SeaKeptOut.Lies(transform.worldToLocalMatrix, d.length, ShipMesh.HullBottom(d), ShipMesh.HullTop(d));
         foreach (var (m, drawn) in furled)
             if (drawn != null && m < boat.MastCount) drawn.enabled = !boat.Stowed && boat.SailOf(m).set < FurledBelow;
         ShowSetSails();
+        BraceYards();
+        Fall();
         if (wheel != null) wheel.localRotation = Quaternion.Euler(0f, 0f, boat.Gear.WheelTurn);
         PoseOars();
         PoseHands();

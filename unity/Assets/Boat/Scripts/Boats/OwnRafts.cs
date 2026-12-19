@@ -4,6 +4,15 @@ using UnityEngine;
 
 public class OwnRafts : MonoBehaviour
 {
+    public const int ShipRows = 700;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void PlaceRows() => MenuRows.Place(ShipRows, true, add =>
+    {
+        var berth = Instance;
+        if (berth != null && berth.ship != null && GameClock.SourceKind != GameClock.Kind.Host) add("A ship by the dock", berth.ShipForMe);
+    });
+
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
     public const string RaftName = "Own raft";
@@ -29,12 +38,12 @@ public class OwnRafts : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("OwnRafts.Update");
-        if (ship != null && ship.remote && !ship.Stowed && mooring == null) ShipPost();
+        if (ship != null && !Shared.Keeper && !ship.Stowed && mooring == null) ShipPost();
         if (ship != null && !ship.Stowed && ship.GetComponent<PatchesShown>() == null) ship.gameObject.AddComponent<PatchesShown>();
         for (int i = 0; i < rafts.Length; i++)
         {
             var r = rafts[i];
-            if (r == null || r.remote || r.Stowed || r.Afloat.Resting || r.Afloat.TiedTo != null || r.Crew.Count == 0 || Book.OwnerOf(i) != null) continue;
+            if (r == null || !Shared.Keeper || r.Stowed || r.Afloat.Resting || r.Afloat.TiedTo != null || r.Crew.Count == 0 || Book.OwnerOf(i) != null) continue;
             string key = KeyOfCrew(r.Crew[0]);
             if (Book.Of(key) >= 0) continue;
             Book.Set(i, key);
@@ -82,6 +91,8 @@ public class OwnRafts : MonoBehaviour
     public static int PostNumber(Bollard post) => post == null ? -1 : Instance != null && post == Instance.mooring ? TiedToHerMooring : post.Index;
 
     public static Bollard PostNumbered(int number) => number == TiedToHerMooring ? (Instance != null ? Instance.ShipPost() : null) : Bollard.At(number);
+
+    public static Bollard PostNumbered(int number, Vector3 top) => number == TiedToHerMooring ? (Instance != null ? Instance.ShipPost() : null) : Bollard.At(number, top);
 
     OwnRaftPlan.Mooring ShipBerth(float level)
     {
@@ -214,14 +225,13 @@ public class OwnRafts : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    public static string KeyOf(ulong client, string signIn) => string.IsNullOrEmpty(signIn) ? "client " + client : signIn;
 
     public static string MyKey
     {
         get
         {
             var o = MyShared;
-            return o != null ? o.Key : KeyOf(0, null);
+            return o != null ? o.Key : CrewKeys.Of(Settings.PlayerNumber, null, 0);
         }
     }
 
@@ -342,8 +352,8 @@ public class OwnRafts : MonoBehaviour
         {
             var r = rafts[i];
             if (r == null || r.Stowed) continue;
-            list.Add(new SaveGame.OwnRaft { owner = Book.OwnerOf(i) ?? "", raft = i, at = r.transform.position, turn = r.transform.rotation, tiedTo = r.Afloat.TiedTo != null ? r.Afloat.TiedTo.Index : -1, tieLength = r.Afloat.TieLength, water = r.Bilge != null ? r.Bilge.Water : 0f,
-                cloth = (int)r.Rig.Cloth, mastBroken = r.Rig.MastBroken, sailSet = r.Sail != null ? r.Sail.set : 0f, sheet = r.Sail != null ? r.Sail.sheet : 0f, rudder = r.Rudder != null ? r.Rudder.set : 0f,
+            list.Add(new SaveGame.OwnRaft { owner = Book.OwnerOf(i) ?? "", raft = i, at = r.transform.position, turn = r.transform.rotation, tiedTo = PostNumber(r.Afloat.TiedTo), tieLength = r.Afloat.TieLength, water = r.Bilge != null ? r.Bilge.Water : 0f,
+                cloth = (int)r.Rig.Cloth, mastBroken = r.Rig.NeedsAMast, sailSet = r.Sail != null ? r.Sail.set : 0f, sheet = r.Sail != null ? r.Sail.sheet : 0f, rudder = r.Rudder != null ? r.Rudder.set : 0f,
                 anchorOut = r.Anchor != null && !r.Gear.ConeOnLine ? r.Anchor.Out : 0f, anchorStone = r.Anchor != null ? r.Anchor.Stone : Vector3.zero, anchorOnBed = r.Anchor != null && r.Anchor.OnBed });
         }
         return list;
@@ -372,6 +382,8 @@ public class OwnRafts : MonoBehaviour
         save.shipAnchorOut = down ? ship.Anchor.Out : 0f;
         save.shipAnchorStone = down ? ship.Anchor.Stone : Vector3.zero;
         save.shipAnchorOnBed = down && ship.Anchor.OnBed;
+        save.shipBattened = ship.Gear.Battened;
+        save.shipHoled = ship.Bilge != null ? Mathf.Max(0f, ship.Bilge.holed - ship.Bilge.burnt) : 0f;
     }
 
     public void LoadShip(SaveGame save)
@@ -404,13 +416,25 @@ public class OwnRafts : MonoBehaviour
             if (m < save.shipSheets.Count) ship.SailOf(m).sheet = save.shipSheets[m];
         }
         ship.Afloat.Flood(save.shipWater);
+        if (ship.Bilge != null && save.HoledKept) ship.Bilge.holed = save.shipHoled;
+        if (ship.Bilge != null) ship.Bilge.Battened = save.HatchKept && save.shipBattened;
+        ship.Gear.ShowBatten(ship.Gear.Battened);
         ship.Gear.StreamCone(save.shipCone, save.shipConeOut);
         if (save.shipAnchorOut > 0f) ship.Anchor.Restore(save.shipAnchorStone, save.shipAnchorOut, save.shipAnchorOnBed);
         if (laidAgain) ship.Afloat.ShowTie(mooring, (mooring.Top - ship.transform.TransformPoint(ship.Gear.PainterCleat)).magnitude + 0.3f);
         else ship.Afloat.ShowTie(moored ? mooring : Bollard.At(save.shipTiedTo), save.shipTieLength);
         ship.Afloat.HeldBy = mooring;
         if (ship.Afloat.TiedTo != null && (ship.Crew.Count == 0 || ship.Afloat.Alongside)) ship.Afloat.Settle();
+        TieToHerPost(save.ownRafts);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SHIP loaded at ({0:0.0}, {1:0.0}){2}{3}, {4:0.0} m3 in her{5}", at.x, at.z, save.shipTiedTo >= 0 ? " tied to post " + save.shipTiedTo : "", laidAgain ? string.Format(System.Globalization.CultureInfo.InvariantCulture, ", laid again at her berth from ({0:0.0}, {1:0.0})", save.shipAt.x, save.shipAt.z) : "", save.shipWater, save.shipConeOut > 0f ? string.Format(System.Globalization.CultureInfo.InvariantCulture, ", her sea anchor {0:0.0} m out", save.shipConeOut) : ""));
+    }
+
+    void TieToHerPost(List<SaveGame.OwnRaft> saved)
+    {
+        if (saved == null || mooring == null) return;
+        foreach (var o in saved)
+            if (o.tiedTo == TiedToHerMooring && o.raft >= 0 && o.raft < rafts.Length && rafts[o.raft] != null && !rafts[o.raft].Stowed)
+                rafts[o.raft].Afloat.ShowTie(mooring, o.tieLength);
     }
 
     public void Load(List<SaveGame.OwnRaft> saved, bool rigSaved = true)
@@ -421,11 +445,13 @@ public class OwnRafts : MonoBehaviour
             foreach (var o in saved)
             {
                 if (o.raft < 0 || o.raft >= rafts.Length || rafts[o.raft] == null) continue;
-                Book.Set(o.raft, o.owner);
+                string owner = CrewKeys.OwnerFromSave(o.owner, MyKey);
+                if (owner != o.owner) Debug.Log($"OWN RAFT {o.raft + 1} saved as {(string.IsNullOrEmpty(o.owner) ? "no one's" : o.owner + "'s")}: now {(owner == null ? "no one's, for the bell to bring" : owner + "'s")}");
+                Book.Set(o.raft, owner);
                 Lay(rafts[o.raft], o.at, o.turn);
                 var r = rafts[o.raft];
                 r.Afloat.Flood(o.water);
-                r.Afloat.ShowTie(Bollard.At(o.tiedTo), o.tieLength);
+                r.Afloat.ShowTie(o.tiedTo == TiedToHerMooring ? null : PostNumbered(o.tiedTo), o.tieLength);
                 if (!rigSaved) continue;
                 r.Rig.Fit((SailCloth)o.cloth);
                 r.Sharing.ShowMast(o.mastBroken);

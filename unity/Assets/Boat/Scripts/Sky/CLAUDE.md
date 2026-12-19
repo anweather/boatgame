@@ -5,7 +5,7 @@ lightning, the sky's drawing, the clouds, the day and the night, the far swell's
 surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
 
 - **Faces:** `SkyFaces`: the sea's level, filled by the game (`Play/SeaFacesFilled.cs`). **Handed (R27):** what uses the sky
-  holds its face, `ISky` (the seed, the hour and its shift, the latitude, whether it drives the sea, the weather here and at a
+  holds its face, `ISky` (the seed, the hour where the eye is and its shift, home's hour and the hour at a place (W21), the latitude where the eye is, whether it drives the sea, the weather here and at a
   place, the storms, the first breeze, the gusts, `ShiftHour`), in a field set at start, `theSky = SkyInScene.Handed`, never
   `Sky.Instance`: `SkyInScene` is the one place that names it (internal to the module; the lint's `handed` rule). `InScene`
   is the drawn `Sky`, null with none, for what sets it (the hour by hand, `driveSea`, `force`, `held`) or needs more.
@@ -15,9 +15,10 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   the hour at a time, the storm at a place) throws, naming it.
 - **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Air`, `Boat.Far`; URP and the render pipelines' core.
 - **Shaders:** `Shaders/`: `Sky.shader`, `SkyCommon.hlsl`, `SkyOver.hlsl`, `StarField.hlsl` (the sea includes it), `CloudPass.shader`
-  (the clouds' own render pass, `CloudFeature`), `FogWall.shader`, `Bolt.shader`, `SkyAmbient.compute`. **Tests:**
-  `core/Tests.Sky/` (13 files: who owns the weather's buffer, the weather here and now, the storms' sight and swell, the winds, the clouds' noise), and
-  its Unity tests in `Tests/`, its own test assembly `Boat.Sky.Tests` (R26): `ForestCapTests`, `BreezeTests`, `CalmTests`, `FogTests`, `GreatStormTests`, `HomeWindTests`, `NightSkyTests`, `StormTests`, `WeatherKindTests`, `WeatherMapBlendTests`, `WeatherTests`, `WorldWrapTests`, `StormPassTests`, `FogLookTests`, `PaceTests` (`WeatherTables` and `StormPasses` from the tests' kit, `Boat.TestKit`); the long ones by `picked.mjs --long`.
+  (the clouds' own render pass, `CloudFeature`), `FogWall.shader`, `Bolt.shader`, `SkyAmbient.compute`, `SkyTable.shader`, `ToneCurve.shader`, `StormGrade.shader`
+  (a storm's grade, `StormGradeFeature`). **Tests:**
+  `core/Tests.Sky/` (who owns the weather's buffer, the weather here and now, the storms' sight and swell, the afternoon storms, the winds, the clouds' noise), and
+  its Unity tests in `Tests/`, its own test assembly `Boat.Sky.Tests` (R26): `ForestCapTests`, `BreezeTests`, `CalmTests`, `FogTests`, `GreatStormTests`, `HomeWindTests`, `NightSkyTests`, `SunByPlaceTests`, `StormTests`, `WeatherKindTests`, `WeatherMapBlendTests`, `WeatherTests`, `WorldWrapTests`, `StormPassTests`, `StormSpreadTests`, `FogLookTests`, `PaceTests`, `FireAtEyeTests`, `GlowAloneTests`, `ToneCurveTests` (`WeatherTables` and `StormPasses` from the tests' kit, `Boat.TestKit`); the long ones by `picked.mjs --long`.
 - **Scene part:** `Editor/SkyPart.cs` (the sun, the sky, lightning, the skybox, the fog) and `Editor/CloudsPart.cs`, in the Editor's
   `Boat.Parts` by `Editor/Boat.Parts.asmref`.
 - **Prove a change:** `picked.mjs --run` (`--long` for the weather's sums), the lint, `node tools/make/compile.mjs build`, the
@@ -26,4 +27,39 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   it; hand it the pace you hold; its room is fixed and what does not fit is counted (`../../../../docs/weather-and-storms.md`).
 - **Gotchas:** tell the time by `GameClock`; the weather is the seed's, never a roll (D2); the sky may not name the sea, only
   `SkyFaces`; `Sky.shader` and `CloudPass.shader` are reimported by path in `tools/views/sky.mjs`.
+- **The glow (X36):** `GlowShown` puts Unity's bloom (`GlowLook`'s numbers) on the game's camera in every scene and turns its post-processing on; `-no-glow` leaves both off. Only what is past white glows (fire's core, the sun, lightning); `../Land/CLAUDE.md` "How fire looks". The glow is the only post-processing (B420): no URP pipeline asset carries a volume profile of its own (the template's sample profile, still on `PC_RPAsset` and `Mobile_RPAsset` until B420, tonemapped with Neutral, vignetted and blurred every frame once X36 turned post-processing on: a clipped 255 showed as 208), and the project's default profile grades nothing; `Tests/GlowAloneTests` holds both. With the glow on a frame is within a level of `-no-glow` outside the glow's halo (whites top out at 254).
+- **The tone curve (#1113):** ours, the experiment's answer (none, neutral and aces, `-tonemap`, came out in R39; URP's own is off on the glow's volume, `GlowShown`): `ToneCurveFeature` with `Shaders/ToneCurve.shader` before the post-processing, holding the brightest channel under white from `Knee` with the hue kept and easing what is past white toward cream (`WhiteSpread`), the glow then starting at `GlowFrom`. The answer: `docs/research/experiments/1113-tone-curve/README.md`.
+- **The sky's small table (experiment #1106, taken in X47, the one way since R44):** the sky fills a 192 by 108 table of the air's colour once a frame (`SkyTable`, `Shaders/SkyTable.shader`, the cost line `Sky.Table`) and `Atmosphere()` reads it (`AirSkyFromTable`) in place of marching the air for every pixel; the march per pixel and its switch, `-sky-march`, came out in R44 (a scene whose sky has no table shader, `Sky.skyTable`, fills none: its builder sets it, `Editor/SkyPart`). It was within 3 of 255 of the march, 5 to 8 per cent more frames at 1440p. The answer: `docs/research/experiments/1106-sky-table/README.md`.
+- **The green flash (#1176, on by default since X48):** `GreenFlash` tints the sinking disc's upper edge a soft emerald (`GreenTinted`: the colour's own brightness kept, held under `bright`, so it reads as light, not a drawn line) as it nears the sea's line; as the last sliver goes its top turns green, and a soft lens of green light (a Gaussian and a wider halo, the sky under it tinted, not painted over) holds over the line for `GreenFlash.HoldSeconds` (1 s) of play (`GreenFlash.SinkingPerSecond`), the green at most `GreenFlash.Bright` (0.12 of the disc's core, times `FlashBright`), both the experiment's numbers, fixed since R44 (their switches, `-green-flash-hold` and `-green-flash-bright`, came out); all scaled by the clear air's share (`GreenFlash.Clear`: dry, no veils, no fog), never a roll (D2): the warning is the clear dry evening itself. `-no-green-flash` turns it off. `SkyCommon.hlsl` `GreenFlashed`. Pictures: `tools/views/sky/x48-green-flash-views.txt`. The experiment's answer: `docs/research/experiments/1176-green-flash/README.md`.
+- **The clouds drift** the steering way at a steady fresh breeze, so neither a change of the wind's strength nor a turn
+  of it where you are shifts the whole sky; the drift is wrapped at the clouds' map (120 km), so every noise's size
+  must divide 120 km (the weather's slow noise is 24 km). Higher up a cloud stands downwind of its base, up to 2.5 km
+  at the top of the sky.
+- **Whole texels:** the regional weather's textures and the clouds' shadows' picture move with the camera a whole
+  texel at a time, so nothing swims; the shadows' picture is traced every other frame.
+- **The eye adjusting (`Sky`):** as the horizon dims below its noon brightness everything is brightened, by the square
+  root only, so dusk is still dusk; by night the sky keeps its own faint glow, more under a moon.
+- **The fog's banks are planned on a worker (B504):** a bank's plan for a place and time never seen costs tens of ms
+  (60 of them, 2.1 s in the core, on a leap to the far run's storm), so the sky's fog, its wall's watch and samples and
+  the dock's bell (`FogAt`) ask `Fog.Ahead.Ready` first (`Sky.FogKnown`) and keep what they had (the bell: no fog) until
+  the worker has planned them; the scripted clock and the Editor still ask at once. `core/Tests.Sky/FogLeapTests.cs`.
+  Left: `WeatherAhead.At` (the keeper's watch for rogues at a far crew mate) still plans on the main thread.
+- **The sky's probe** renders a face a frame: all six at once was an 85 ms hitch every 2 s.
+- **A star is never smaller than a pixel or two** (`Sky.shader`): smaller, it flickers as the view turns.
+- **A cell's life (`WeatherCells`):** it builds over the first 40%, is at a storm's peak from 45% to 75% and is gone by
+  the end. The start's tower is the one cell born outside unstable air, in the clearer air ahead of the warm front
+  where no deck hides it, so a new crew has something to read.
+- **A storm is a moving disc (W30):** its rain, cloud base and towers keep to one disc round `Site.at` (`Storms.Radius`
+  by size, `Storms.Rain` its sharp edge), its signs along its track (`from` to `to`); a site holds two storms (`Site.other`),
+  so whatever reads a site's storms reads both (`Add`, `StormAt`, `Strongest`, the deck's spread). A great storm's deck ends `DeckBeyond` past its disc and its rain at the disc's edge; only a thin anvil (the high veil) reaches farther (`Spreads`, `StormSpreadTests`); the rain seen in the air reads the map within `RainRagged` of where it falls (`SkyCommon.hlsl` `RainWithin`). Near home a storm begins far enough out that its rain never enters the home waters (`HomeClear`). Proved by
+  `core/Tests.Sky/StormDiscTests.cs` (the sizes, a place's share of time under rain against the old 4 minutes in 45).
+- **A cold front's line of storms (experiment #1293, off by default):** `-storm-line` strings storm discs along each cold
+  front's leading edge (`StormLine`: `LeastApart` to `MostApart` apart from the seed, a few left out, sized by the low's
+  depth and smaller toward the front's newer end, riding the front), the front's low band thinned in the gaps (its one
+  owner then, `WeatherCells.At` leaves it); `-storm-line-only` also drops the storms on their own schedule (`Storms.Gather`,
+  `Raising`, the afternoon storms). `Storms.Add` and `StormAt` read the line's discs too (`WeatherCells.Systems.line`,
+  null when off, so the default is bit for bit as before); `Lightning` flashes them. Views: `line=<km>@<bearing>`
+  (`linegap=1`, `linebare=1`). The answer: `docs/research/experiments/1293-storm-line/README.md`.
+- **Kept off a reload:** `Sky`'s byte and pixel arrays are `NonSerialized`, since a reload of the scripts would bring
+  them back empty; they are made again.
 - **Doc:** `../../../../docs/weather-and-storms.md`, `../../../../docs/sky-and-light.md`.

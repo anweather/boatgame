@@ -1,0 +1,16 @@
+| island | today: river points, time | streams at 0.15 / 0.05 / 0.02 / 0.008 km2 | at 0.02 km2: joined before the sea, Strahler orders | time to lay the network | landings and fit before, after | time of the island's heights, after |
+|---|---|---|---|---|---|---|
+| jungle Mesa 428 m x1.4, peak 157 m, wet 0.95 (seed 16919) | 94, 107 ms | 0 / 3 / 11 / 26 | 0 of 11, 11 | 1 ms (+ the flood 57 ms, as today's) | 6 True, 6 True | 40 to 47 ms |
+| pines Ridge 277 m x1.1, peak 122 m, wet 0.70 (seed 32757) | 38, 17 ms | 0 / 1 / 3 / 9 | 0 of 3, 3 | 0 ms (+ the flood 18 ms, as today's) | 5 True, 5 True | 49 to 50 ms |
+| glowmoss Dome 483 m x1.1, peak 51 m, wet 0.90 (seed 64433) | 41, 55 ms | 0 / 4 / 12 / 20 | 1 of 12, 12/1, bifurcation 12.0 | 1 ms (+ the flood 55 ms, as today's) | 2 True, 2 True | 32 to 34 ms |
+| palms Crescent 463 m x1.4, peak 62 m, wet 0.70 (seed 72352) | 26, 68 ms | 0 / 0 / 4 / 10 | 0 of 4, 4 | 1 ms (+ the flood 62 ms, as today's) | 2 True, 2 True | 25 to 33 ms |
+| jungle Ridge 313 m x1.0, peak 124 m, wet 0.95 (seed 80271) | 34, 33 ms | 0 / 2 / 5 / 10 | 0 of 5, 5 | 0 ms (+ the flood 28 ms, as today's) | 5 True, 5 True | 38 to 43 ms |
+| moor Mesa 194 m x1.0, peak 52 m, wet 0.85 (seed 104028) | 41, 13 ms | 0 / 0 / 1 / 6 | 0 of 1, 1 | 0 ms (+ the flood 12 ms, as today's) | 5 True, 5 True | 55 to 55 ms |
+kauai: land 1493 km2; streams from 0.75 km2 (0.05% of the land): 466, joined 317, orders 466/104/27/5, bifurcation 4.6
+kauai: land 1493 km2; streams from 2.99 km2 (0.2% of the land): 124, joined 55, orders 124/29/6, bifurcation 4.6
+kauai: land 1493 km2; streams from 29.86 km2 (2% of the land): 11, joined 0, orders 11
+moorea: land 166 km2; streams from 0.08 km2 (0.05% of the land): 472, joined 344, orders 472/103/23/3, bifurcation 5.6
+moorea: land 166 km2; streams from 0.33 km2 (0.2% of the land): 127, joined 64, orders 127/26/4/1, bifurcation 5.1
+moorea: land 166 km2; streams from 3.32 km2 (2% of the land): 12, joined 1, orders 12/1, bifurcation 12.0
+made islands, streams from 0.2% of their land: 103 (73 joined; 103/24/5, bifurcation 4.5), 151 (118 joined; 151/16/4, bifurcation 6.7), 90 (53 joined; 90/15/4, bifurcation 4.9), 115 (41 joined; 115/18/2, bifurcation 7.7), 144 (114 joined; 144/16/4, bifurcation 6.5), 115 (80 joined; 115/21/5, bifurcation 4.8)
+made islands, streams from 2% of their land: 12 (1 joined; 12/1, bifurcation 12.0), 13 (3 joined; 13/2, bifurcation 6.5), 12 (1 joined; 12/1, bifurcation 12.0), 6 (0 joined; 6), 11 (2 joined; 11/2, bifurcation 5.5), 11 (4 joined; 11/2, bifurcation 5.5)

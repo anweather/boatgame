@@ -1,0 +1,4 @@
+# X33: films of fire, round three: the meadow fire seen from about 30 m at night (the valley isle's meadow lit and run on 15 s, as x32-fire-views.txt) and a torch carried at night through the village. Taken with views.mjs --game -views-saved --game 1920x1080 (the films save 1280x720); the ship's grown fire with boat-fire-look.mjs --film.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+meadow-film-night  22  valley:185,-185,2.5  180  -6  60  as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:15,film=10  -  -
+torch-film-night  22  xyz:117.3,5.3,316.8  270  -12  60  humidity=0.2,overcast=0,mid=0,film=8  torch  -

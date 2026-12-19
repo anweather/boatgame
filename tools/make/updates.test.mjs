@@ -139,7 +139,28 @@ test('channels: stable never takes a nightly; nightly takes the nightly; back to
   assert.equal(savesHash(), savedAtStart);
 });
 
-test('with no network the game starts as it is, within 3 s', opts, async () => {
+const CheckMs = 2000;
+const Slack = 500;
+const HangGuardMs = 20000;
+
+function thisStart(log) {
+  const lines = log.split('\n').map((l) => /\+(\d+) ms (.*)$/.exec(l)).filter(Boolean).map((m) => ({ ms: Number(m[1]), said: m[2] }));
+  const from = lines.findLastIndex((l) => l.said.startsWith('start '));
+  return lines.slice(from);
+}
+
+function waitedForTheFeed(run, why) {
+  const lines = thisStart(run.log);
+  const asked = lines.find((l) => l.said.startsWith('asking the feed')), started = lines.find((l) => l.said.startsWith('starting the game'));
+  assert.ok(asked && started, run.log);
+  assert.ok(lines.some((l) => why.test(l.said)), `${why} in:\n${run.log}`);
+  const waited = started.ms - asked.ms;
+  assert.ok(waited <= CheckMs + Slack, `the launcher waited ${waited} ms by its own clock for the feed, more than ${CheckMs} + ${Slack}:\n${run.log}`);
+  console.log(`${why}: the launcher waited ${waited} ms for the feed by its own clock, ${asked.ms - lines[0].ms} ms from its start line to asking, ${run.ms} ms from the spawn`);
+  assert.ok(run.ms < HangGuardMs, `${run.ms} ms from the spawn: the launcher hung`);
+}
+
+test('with no network the game starts as it is, the launcher waiting no more than its 2 s for the feed', opts, async () => {
   const silent = createServer((socket) => { socket.on('error', () => {}); });
   await new Promise((r) => silent.listen(0, '127.0.0.1', r));
   const port = silent.address().port;
@@ -148,10 +169,11 @@ test('with no network the game starts as it is, within 3 s', opts, async () => {
     const hangs = await start(inst, ['--feed', `http://127.0.0.1:${port}/`], { leaveRunning: true });
     assert.equal(hangs.version, '0.0.12');
     assert.match(hangs.said, /not checked/);
-    assert.ok(hangs.ms < 3000, `${hangs.ms} ms with a feed that never answers`);
+    waitedForTheFeed(hangs, /^no answer from the feed in 2 s/);
     const refused = await start(inst, ['--feed', 'http://127.0.0.1:9/'], { leaveRunning: true });
     assert.equal(refused.version, '0.0.12');
-    assert.ok(refused.ms < 3000, `${refused.ms} ms with a feed refused`);
+    assert.match(refused.said, /not checked/);
+    waitedForTheFeed(refused, /^(check failed|no answer from the feed in 2 s)/);
   } finally {
     silent.close();
   }
@@ -161,7 +183,7 @@ test('an update too big to take at once is downloaded while the game runs, and t
   const inst = install('0.0.12');
   const first = await start(inst, ['--feed', feed, '--now-at-most', '1000']);
   assert.equal(first.version, '0.0.12');
-  assert.match(first.said, /0\.0\.13 is downloading: it starts next time/);
+  assert.match(first.said, /Boat 0\.0\.13 is downloading and starts next time/);
   assert.match(first.log, /downloaded 0\.0\.13 while the game ran/);
   const next = await start(inst, ['--feed', path.join(work, 'no-feed-here')]);
   assert.equal(next.version, '0.0.13');

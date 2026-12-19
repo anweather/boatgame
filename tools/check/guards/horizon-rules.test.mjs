@@ -53,6 +53,20 @@ test('the kept table of views that fail today: red only for a new failure or a k
   assert.equal(guardResult(rows, 'block').value, 1);
 });
 
+test('a known line marked @pc or @mac holds only on that machine; one with no mark on both', () => {
+  const rows = table([{ ...day, name: 'a', view: 'a' }, { ...day, name: 'b', view: 'b' }], [{ name: 'a', ...clean, block: 1 }, { name: 'b', ...clean }]);
+  const text = 'a block @pc fails on the PC alone\nc block a wall on both\n';
+  const onPc = readKnown(text, 'pc');
+  const onMac = readKnown(text, 'mac');
+  assert.equal(onPc.get('a block'), 'fails on the PC alone');
+  assert.equal(onMac.has('a block'), false);
+  assert.equal(onPc.has('c block') && onMac.has('c block'), true);
+  assert.equal(guardResult(rows, 'block', { known: readKnown('a block @pc fails on the PC alone\n', 'pc') }).value, 0);
+  const elsewhere = guardResult(rows, 'block', { known: readKnown('a block a wall on both\nb block @pc failing on the PC, passing here\n', 'mac') });
+  assert.equal(elsewhere.value, 0);
+  assert.doesNotMatch(elsewhere.lines.join('\n'), /MENDED b/);
+});
+
 test('a take that took fewer pictures than its views file asked fails, naming them; so does a view not all made', () => {
   const pictures = [{ name: 'a', view: 'a', file: 'a.png' }, { name: 'b', view: 'b', file: 'b.png', without: 'b-without.png', outline: 'b-outline.png' }];
   const there = new Set(['a.png', 'b.png', 'b-outline.png']);
@@ -93,6 +107,7 @@ test("the picture sums: each of the review's tampered pictures fails its rule, t
   for (const name of ['f24-hz-0000-fair', 'f24-alt-250m-0000-away']) assert.ok(!fails(name).includes('block'), `${name}: F24's night glow runs smoothly from the line into the sky over it, no edge: not a blank block (T66)`);
   for (const name of ['t71-hz-0000-storm', 't71-hz-2000-storm']) assert.ok(!fails(name).includes('block'), `${name}: a night storm's smooth glow down to the line, stars and small clouds over it, is not a blank block (T71: the sky over a run is read as the median of nine columns, so a star is not an edge)`);
   assert.ok(fails('t71-hz-1600-storm').includes('block'), 't71-hz-1600-storm: the afternoon haze clipped white (250 to 254 of 255) for 3 degrees over the line is still a block: clipped white is never excused (T66), left to the curator');
+  assert.ok(!fails('b427-alt-500m-down30').includes('block'), "b427-alt-500m-down30: from 500 m looking 30 degrees down the picture holds 1.5 degrees of sky over the line, the haze smoothed by the tone curve's shoulder; the sky that is there is judged, not the 1.5 degrees over the run out of the picture (B427)");
   const fog = items.find((i) => i.name === 'hz-0618-fog');
   const sunless = path.join(out, 'sunless.json');
   writeFileSync(sunless, JSON.stringify([{ ...fog, sunAt: null }]));
@@ -143,4 +158,65 @@ test("F23's rulings: the far band is not judged flat at night or into the sun, a
   assert.equal(verdict('sun-unknown').flat.pass, false, 'with the sun not in the picture the band is judged');
   assert.match(farBandExcused.ruling, /RULINGS/);
   assert.match(landNotCounted.ruling, /RULINGS/);
+});
+
+test('T158: a near bush standing across the sea under the line is land, not flat sea, when the view takes its -nosea picture', { skip: noBuildHere }, () => {
+  const out = mkdtempSync(path.join(os.tmpdir(), 'horizon-t158-'));
+  const file = path.join(out, 'bush.png'), nosea = path.join(out, 'bush-nosea.png'), clear = path.join(out, 'clear.png');
+  const draw = `
+import random
+from PIL import Image, ImageDraw
+random.seed(158)
+def sea(im, line, flat):
+    px = im.load()
+    for y in range(360):
+        for x in range(640):
+            if y < line: px[x, y] = (150 + y // 8, 180 + y // 10, 215)
+            elif flat: px[x, y] = (0, 0, 0)
+            else:
+                v = random.randint(-14, 14)
+                px[x, y] = (40 + v, 80 + v, 120 + v)
+def bush(im):
+    ImageDraw.Draw(im).rectangle([380, 150, 639, 300], fill=(70, 110, 40))
+a = Image.new('RGB', (640, 360)); sea(a, 180, False); a.save(${JSON.stringify(clear)})
+bush(a); a.save(${JSON.stringify(file)})
+b = Image.new('RGB', (640, 360)); sea(b, 180, True); bush(b); b.save(${JSON.stringify(nosea)})
+`;
+  const made = spawnSync(here.python, ['-c', draw], { encoding: 'utf8' });
+  assert.equal(made.status, 0, made.stderr);
+  const base = { view: 'bush', layer: 'all', sun: 0.9, hour: 12, fov: 60, pitch: 0, eye: 2, rows: [0.5, 0.5, 0.5], landSame: landNotCounted.same };
+  const items = [
+    { ...base, name: 'clear', file: clear },
+    { ...base, name: 'bush-unruled', file },
+    { ...base, name: 'bush-ruled', file, nosea },
+  ];
+  const list = path.join(out, 'items.json'), res = path.join(out, 'measures.json');
+  writeFileSync(list, JSON.stringify(items));
+  const r = spawnSync(here.python, [path.join(own, 'horizon_rules.py'), 'measure', list, res], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const measures = JSON.parse(readFileSync(res, 'utf8'));
+  const verdict = (name) => judge(items.find((i) => i.name === name), measures.find((m) => m.name === name));
+  assert.equal(verdict('clear').flat.pass, true, 'the textured sea alone is not flat');
+  assert.equal(verdict('bush-unruled').flat.pass, false, 'with no -nosea picture the bush reads as a flat patch of sea');
+  assert.equal(verdict('bush-ruled').flat.pass, true, 'with it the bush is land, left out');
+  assert.match(landNotCounted.why, /bush/);
+});
+
+test("T158's ruling: looking into the sun the far band is not judged from about 5 km, so the glare's smooth patch 5 to 7 km out from 500 m passes; at 7 km, as before, it fails", { skip: noBuildHere }, () => {
+  const out = mkdtempSync(path.join(os.tmpdir(), 'horizon-t158-sun-'));
+  const base = { view: 'alt-500m-sunset-sun', layer: 'all', hour: 17.9, fov: 60, pitch: 0, eye: 500.01, sun: 0.025, sunAt: [0.5, 0.4781], world: 2000, rows: [0.5278, 0.5194, 0.5277], file: path.join(fixtures, 't158-alt-500m-sunset-sun.png') };
+  const items = [
+    { ...base, name: 'ruled', farBand: [farBandExcused.to, farBandExcused.past, farBandExcused.sunPast] },
+    { ...base, name: 'at-7-km', farBand: [farBandExcused.to, farBandExcused.past] },
+  ];
+  const list = path.join(out, 'items.json'), res = path.join(out, 'measures.json');
+  writeFileSync(list, JSON.stringify(items));
+  const r = spawnSync(here.python, [path.join(own, 'horizon_rules.py'), 'measure', list, res], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const measures = JSON.parse(readFileSync(res, 'utf8'));
+  const verdict = (name) => judge(items.find((i) => i.name === name), measures.find((m) => m.name === name));
+  assert.equal(farBandExcused.sunPast, 5000);
+  assert.equal(verdict('ruled').flat.pass, true, 'from 5 km into the sun the glare patch is not judged');
+  assert.equal(verdict('at-7-km').flat.pass, false, 'judged from 7 km, the same patch fails as it did');
+  assert.match(farBandExcused.ruling, /2026-12-11/);
 });

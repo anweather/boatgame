@@ -12,7 +12,7 @@ public class CityWindowsShown : MonoBehaviour
 
     static readonly int GlowId = Shader.PropertyToID("_Glow"), LitId = Shader.PropertyToID("_Lit"), NearFromId = Shader.PropertyToID("_NearFrom"), NearToId = Shader.PropertyToID("_NearTo"), FadeId = Shader.PropertyToID("_Fade");
 
-    public static bool Off => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), OffFlag) >= 0;
+    public static bool Off => CommandLine.Has(OffFlag);
 
     public static CityWindowsShown Instance { get; private set; }
 
@@ -150,6 +150,8 @@ public class CityWindowsShown : MonoBehaviour
         points.SetVertices(at);
         points.SetColors(pointColours);
         points.SetUVs(0, corners);
+        MeshCopies.Rewritten(panes);
+        MeshCopies.Rewritten(points);
         points.SetTriangles(tris, 0);
         paneMaterial = new Material(city.windows) { name = "City windows", hideFlags = HideFlags.DontSave };
         paneMaterial.SetVector(FadeId, new Vector4(PanesFadeFrom, PanesGoneBy, 0f, 0f));

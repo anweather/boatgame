@@ -88,14 +88,22 @@ public sealed class Journal
         return true;
     }
 
-    public int Claim(Ask ask, int at, Hoard into, Hoard giversChest)
+    public int Claim(Ask ask, int at, Hoard into, Hoard giversChest) => Claim(ask, at, into, giversChest, out _);
+
+    public int Claim(Ask ask, int at, Hoard into, Hoard giversChest, out Reward given)
     {
+        given = null;
         if (ask.state != AskState.Done || at != ask.PaysAt) return -1;
-        int paid = System.Math.Min(ask.reward.coins, giversChest.coins);
-        giversChest.MoveCoins(into, paid);
-        foreach (var g in ask.reward.goods) giversChest.MoveGood(into, g.Key, System.Math.Min(g.Value, giversChest.Has(g.Key)));
+        given = new Reward { coins = System.Math.Min(ask.reward.coins, giversChest.coins) };
+        giversChest.MoveCoins(into, given.coins);
+        foreach (var g in ask.reward.goods)
+        {
+            int n = System.Math.Min(g.Value, giversChest.Has(g.Key));
+            giversChest.MoveGood(into, g.Key, n);
+            if (n > 0) given.goods.Add(new KeyValuePair<string, int>(g.Key, n));
+        }
         Paid(ask);
-        return paid;
+        return given.coins;
     }
 
     void Paid(Ask ask)

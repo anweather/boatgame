@@ -7,16 +7,19 @@ public class NetChartTest : MonoBehaviour
 {
     double nextLog;
     int step, release;
+    bool leaves, joinerLeft;
+    float heldAt = -1f, leftAt = -1f;
+    public const float LeavesAfter = 3f, LooksAfter = 2f;
 
     NetworkManager Net => NetworkManager.Singleton;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-chart") < 0) return;
+        if (!CommandLine.Has("-net-test-chart")) return;
         var go = new GameObject("Net chart test");
         DontDestroyOnLoad(go);
-        go.AddComponent<NetChartTest>();
+        go.AddComponent<NetChartTest>().leaves = CommandLine.Has("-net-test-chart-leave");
     }
 
     void Update()
@@ -26,6 +29,7 @@ public class NetChartTest : MonoBehaviour
         var chart = CrewChart.Instance;
         var sheet = ChartSheet.Instance;
         var lectern = GameObject.Find("Village chart");
+        if (leaves && Leave(sheet)) return;
         if (Net == null || !Net.IsListening || s == null || chart == null || sheet == null || lectern == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
         bool host = Net.IsServer;
         if (GameClock.Now >= nextLog && GameClock.Time > 8f)
@@ -59,6 +63,39 @@ public class NetChartTest : MonoBehaviour
             step = 2;
             Debug.Log("NET CHART the " + (host ? "host" : "joiner") + " takes the chart up");
         }
+    }
+
+    bool Leave(ChartSheet sheet)
+    {
+        if (Net == null || !Net.IsListening) return joinerLeft;
+        if (Net.IsServer)
+        {
+            if (Net.ConnectedClientsIds.Count >= 2) joinerLeft = false;
+            else if (step > 0 && !joinerLeft)
+            {
+                joinerLeft = true;
+                leftAt = GameClock.Time;
+                Debug.Log("NET CHART the joiner has left");
+            }
+            if (joinerLeft && leftAt >= 0f && GameClock.Time - leftAt >= LooksAfter)
+            {
+                int sheets = 0;
+                foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                    if (t.name.StartsWith("Chart held by")) sheets++;
+                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CHART LEFT {0:0.0} s after the joiner left, the host's scene shows {1} chart sheet(s) held by another player", GameClock.Time - leftAt, sheets));
+                leftAt = -1f;
+            }
+            return joinerLeft;
+        }
+        if (sheet != null && sheet.Held && heldAt < 0f) heldAt = GameClock.Time;
+        if (heldAt >= 0f && GameClock.Time - heldAt >= LeavesAfter)
+        {
+            Debug.Log("NET CHART the joiner leaves the session with the chart up");
+            heldAt = float.MaxValue;
+            Net.Shutdown();
+            return true;
+        }
+        return false;
     }
 
     static uint Hash(string text)

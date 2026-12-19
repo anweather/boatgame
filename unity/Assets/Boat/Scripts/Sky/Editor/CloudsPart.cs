@@ -1,4 +1,4 @@
-// The clouds' scene part (R02): the clouds' own render pass (CloudFeature) on each URP renderer, once, and the camera's picture of the solid things and their depth at full size, which the sea shows through the water (Sea.shader; at half size a thing's edge under water is ragged).
+// The clouds' scene part (R02): the clouds' own render pass (CloudFeature) and the storm's grade (StormGradeFeature, B159) and our tone curve (ToneCurveFeature, #1113) on each URP renderer, once, and the camera's picture of the solid things and their depth at full size, which the sea shows through the water (Sea.shader; at half size a thing's edge under water is ragged).
 using UnityEditor;
 using UnityEngine;
 
@@ -26,7 +26,28 @@ public class CloudsPart : ScenePart
         foreach (var path in new[] { "Assets/Settings/PC_Renderer.asset", "Assets/Settings/Mobile_Renderer.asset" })
         {
             var data = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.Universal.UniversalRendererData>(path);
-            if (data == null || data.rendererFeatures.Exists(f => f is CloudFeature)) continue;
+            if (data == null) continue;
+            if (!data.rendererFeatures.Exists(f => f is StormGradeFeature))
+            {
+                var grade = ScriptableObject.CreateInstance<StormGradeFeature>();
+                grade.name = "Storm grade";
+                grade.shader = Shader.Find("Hidden/Boat/Storm Grade");
+                AssetDatabase.AddObjectToAsset(grade, data);
+                data.rendererFeatures.Add(grade);
+                data.SetDirty();
+                EditorUtility.SetDirty(data);
+            }
+            if (!data.rendererFeatures.Exists(f => f is ToneCurveFeature))
+            {
+                var curve = ScriptableObject.CreateInstance<ToneCurveFeature>();
+                curve.name = "Tone curve";
+                curve.shader = Shader.Find("Hidden/Boat/Tone Curve");
+                AssetDatabase.AddObjectToAsset(curve, data);
+                data.rendererFeatures.Add(curve);
+                data.SetDirty();
+                EditorUtility.SetDirty(data);
+            }
+            if (data.rendererFeatures.Exists(f => f is CloudFeature)) continue;
             var feature = ScriptableObject.CreateInstance<CloudFeature>();
             feature.name = "Clouds";
             feature.shader = Shader.Find("Hidden/Boat/Cloud Pass");

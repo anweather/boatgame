@@ -1,0 +1,23 @@
+# The copied shape at Ours against the game's StormSea.Energies: 36 of 36 seas the same to the bit
+
+# Ours | JONSWAP, seed 1 (buoys: 4 places, 30 min each)
+wind | Hs m      | Q         | >30 deg       | fold (foam)   | crest run, wavelengths | waves m long | highest third m | highest/third | period s  | steepest H/L  | over 1.5 third | set waves | lull waves | set+lull
+   2 | 1.92 1.92 | 2.07 1.85 | 0.0 % 0.0 % | 0.5 % 0.5 % |  2.0  2.0 |  108  109 |  1.8  1.8 | 1.46 1.44 |  6.2  6.2 | 0.097 0.097 | 0.0 % 0.0 % |  4.6  4.4 |  5.1  4.9 |  9.7  9.3
+   3 | 2.55 2.55 | 1.85 1.64 | 0.0 % 0.1 % | 0.7 % 0.7 % |  0.8  0.7 |   68   73 |  2.4  2.4 | 1.66 1.77 |  5.5  5.3 | 0.113 0.122 | 0.5 % 0.4 % |  2.1  2.2 |  2.3  2.4 |  4.4  4.6
+   4 | 3.98 3.97 | 1.72 1.57 | 0.3 % 0.4 % | 1.3 % 1.3 % |  0.8  0.8 |   76   79 |  3.8  3.8 | 1.93 1.93 |  6.0  5.9 | 0.155 0.170 | 0.3 % 0.4 % |  2.6  2.6 |  3.1  3.0 |  5.6  5.7
+5.05 | 7.96 7.96 | 1.34 1.02 | 1.6 % 4.8 % | 1.7 % 1.8 % |  2.7  2.6 |  145  145 |  7.8  7.7 | 1.83 1.78 |  7.9  7.4 | 0.214 0.211 | 0.8 % 0.7 % |  5.4  5.2 |  5.9  5.6 | 11.3 10.8
+
+# Means over seeds 1 to 3, Ours | JONSWAP
+wind | fold (foam)   | >30 deg       | crest run, wavelengths | highest/third | set waves | lull waves | set+lull  | drawn energy: under 0.7 peak, 0.7-1.4, over 1.4
+   2 | 0.5 % 0.5 % | 0.0 % 0.0 % |  2.0  2.0 | 1.40 1.40 |  4.1  4.0 |  4.4  4.2 |  8.5  8.3 | 31 % 67 %  3 % | 32 % 63 %  5 %
+   3 | 0.7 % 0.7 % | 0.1 % 0.1 % |  0.7  0.6 | 1.73 1.82 |  2.1  2.2 |  2.3  2.3 |  4.4  4.5 | 35 % 65 %  1 % | 36 % 59 %  5 %
+   4 | 1.3 % 1.3 % | 0.2 % 0.4 % |  0.8  0.7 | 1.93 1.96 |  2.7  2.7 |  3.1  3.0 |  5.8  5.7 | 41 % 57 %  2 % | 39 % 55 %  7 %
+5.05 | 1.7 % 1.8 % | 1.2 % 3.9 % |  1.9  1.8 | 1.77 1.74 |  4.9  4.9 |  5.7  5.4 | 10.6 10.3 | 10 % 90 %  0 % | 13 % 87 %  0 %
+
+# Pictures: left the game's shape, right JONSWAP, the same seed, time and view
+wind3-deck.png: mean difference 9.4 grey levels
+wind3-up30.png: mean difference 4.5 grey levels
+wind4-deck.png: mean difference 13.1 grey levels
+wind4-up30.png: mean difference 7.1 grey levels
+wind5_05-deck.png: mean difference 16.6 grey levels
+wind5_05-up30.png: mean difference 10.1 grey levels

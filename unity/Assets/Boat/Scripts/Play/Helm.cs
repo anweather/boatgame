@@ -12,7 +12,9 @@ using UnityEngine.InputSystem;
 // Gamepad: left stick rows and steers, shoulders trim, d-pad up/down raise/reef, A auto-trim, X bails.
 //
 // Aboard (the default) the player is a sailor on the deck with two hands (Sailor, D7) and these helm
-// keys are off; F1 switches between the two. Tab, Backspace and the weather keys work in both.
+// keys are off, and so are Tab, the pad's Y, Backspace and the weather keys (#1394: they threw the player onto
+// another boat and undid a sinking in play); only F5 and F4 still work aboard. F1 switches between the two. Tab
+// passes over a stowed boat.
 public class Helm : MonoBehaviour
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
@@ -61,28 +63,23 @@ public class Helm : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("Helm.Update");
-        var kb = Keyboard.current;
-        var pad = Gamepad.current;
+        var kb = MenuRows.Open ? null : Keyboard.current;
+        var pad = MenuRows.Open ? null : Gamepad.current;
         var boat = Boat;
         if (boat == null) return;
 
+        if (kb != null && kb.f1Key.wasPressedThisFrame) Aboard(!aboard);
+        if (aboard)
+        {
+            if (kb != null) Hours(kb);
+            return;
+        }
         if (kb != null && kb.tabKey.wasPressedThisFrame || pad != null && pad.buttonNorth.wasPressedThisFrame)
         {
             boat.row = boat.throttle = boat.steer = 0f;
             boat.bailing = 0;
-            current = (current + 1) % boats.Length;
+            current = NextUnstowed(current);
             boat = Boat;
-            if (aboard) sailor.Board(boat);
-        }
-        if (kb != null && kb.f1Key.wasPressedThisFrame) Aboard(!aboard);
-        if (aboard)
-        {
-            if (kb != null)
-            {
-                if (kb.backspaceKey.wasPressedThisFrame) Reset(current);
-                Weather(kb);
-            }
-            return;
         }
 
         if (boat.TryGetComponent(out Autopilot pilot) && pilot.enabled) return;
@@ -125,16 +122,18 @@ public class Helm : MonoBehaviour
 
     public static float BestSheet(Sail sail) => sail.BestSheet();
 
-    void Weather(Keyboard kb)
+    int NextUnstowed(int from)
     {
-        var sea = theSea;
-        if (!sea.Here) return;
-        var w = sea.Weather;
-        bool byHand = kb.rightBracketKey.wasPressedThisFrame || kb.leftBracketKey.wasPressedThisFrame;
-        if (kb.rightBracketKey.wasPressedThisFrame) w.windStrength = Mathf.Min(SeaWeather.MaxStrength, Mathf.Round(w.windStrength) + 1f);
-        if (kb.leftBracketKey.wasPressedThisFrame) w.windStrength = Mathf.Max(0f, Mathf.Round(w.windStrength) - 1f);
-        if (byHand && theSky.Here) theSky.InScene.driveSea = false;
-        if (kb.backslashKey.wasPressedThisFrame && theSky.Here) theSky.InScene.driveSea = true;
+        for (int step = 1; step <= boats.Length; step++)
+        {
+            int i = (from + step) % boats.Length;
+            if (!boats[i].Stowed) return i;
+        }
+        return from;
+    }
+
+    void Hours(Keyboard kb)
+    {
         bool shift = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
         if (kb.f5Key.wasPressedThisFrame && !shift) GameClock.Faster();
         if (kb.f5Key.wasPressedThisFrame && shift && GameClock.SourceKind != GameClock.Kind.Host) GameClock.Quicker();
@@ -143,6 +142,19 @@ public class Helm : MonoBehaviour
             GameClock.SpeedNormal();
             if (GameClock.SourceKind != GameClock.Kind.Host) GameClock.SetMultiplier(1f);
         }
+    }
+
+    void Weather(Keyboard kb)
+    {
+        Hours(kb);
+        var sea = theSea;
+        if (!sea.Here) return;
+        var w = sea.Weather;
+        bool byHand = kb.rightBracketKey.wasPressedThisFrame || kb.leftBracketKey.wasPressedThisFrame;
+        if (kb.rightBracketKey.wasPressedThisFrame) w.windStrength = Mathf.Min(SeaWeather.MaxStrength, Mathf.Round(w.windStrength) + 1f);
+        if (kb.leftBracketKey.wasPressedThisFrame) w.windStrength = Mathf.Max(0f, Mathf.Round(w.windStrength) - 1f);
+        if (byHand && theSky.Here) theSky.InScene.driveSea = false;
+        if (kb.backslashKey.wasPressedThisFrame && theSky.Here) theSky.InScene.driveSea = true;
         if (theSky.Here)
         {
             if (kb.digit9Key.wasPressedThisFrame) theSky.ShiftHour(-0.5f);
@@ -167,6 +179,6 @@ public class Helm : MonoBehaviour
         b.Body.rotation = startTurn[i];
         b.transform.SetPositionAndRotation(startAt[i], startTurn[i]);
         b.Bilge.Empty();
-        if (b.Rig.MastBroken) b.Rig.StepMast();
+        if (b.Rig.NeedsAMast) b.Rig.StepMast();
     }
 }

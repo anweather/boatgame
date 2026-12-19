@@ -1,0 +1,12 @@
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov]      The ice wall, round two (W03, tools/views/water.mjs): its seracs, crevasses, notch and brash close, and its mist seen on the way in (thick at x 0 about clock 2700, thin about 4200); seed 1's face at x 0 is at z 55960.
+north-10km     4200  15.5   0  3    46100    0   1
+north-2km      4200  15.5   0  3    54100    0   3
+foot           4200  15.5   0  3    55200    0  16
+close          4200  15.5   0  3    55660   25  12
+notch          4200  15.5   0  3    55880   40   6
+above          4200  15.5   0  400  52500    0  -6
+mist-10km      2700  15.5   0  3    46100    0   1
+mist-4km       2700  15.5   0  3    52100    0   2
+mist-2km       2700  15.5   0  3    54100    0   3
+dawn-2km       4200   6.2   0  3    54100   20   3
+night-foot     4200  22.5   0  3    55200    0  16

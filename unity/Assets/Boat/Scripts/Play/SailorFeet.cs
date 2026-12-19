@@ -112,7 +112,7 @@ public partial class Sailor
         JumpTop = at.y;
     }
 
-    void Afoot(Vector2 move, bool took)
+    void Afoot(Vector2 move, bool took, bool[] hand)
     {
         OffBoat();
         float dt = GameClock.StepAtMost(0.05f);
@@ -152,7 +152,7 @@ public partial class Sailor
         Going = Swimming || InAir ? 1f : GoingAt(heading, ground, look, underfoot);
         float speed = Hauls * (Swimming ? swimSpeed * (Running && Carrying == 0 ? swimsHard : 1f) * (1f - WashUp.Slowest * Weary)
             : Mathf.Lerp(landSpeed * RunsBy * Going * Rest.Pace(Pose), wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth)));
-        if (!InAir) fly = heading * speed;
+        if (!InAir) fly = heading * speed + Staggered(dt);
         var step = fly * dt;
         var next = SolidTrunks.Out(at + step);
         float nextGround = Ground(next, look);
@@ -166,6 +166,8 @@ public partial class Sailor
         if (Swimming) SwimStep(move, dt, water, depth, flow, step);
         else if (WalkStep(dt, water, depth, nextGround)) return;
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+        if (HelpUp.HelperStands(Swimming, InAir, Digging)) HelpDowned(hand);
+        else Helping = null;
 
         CouldBoard = null;
         var eye = view.transform;
@@ -297,7 +299,7 @@ public partial class Sailor
 
     Vector3? GripAfoot(int i, Vector3 head, Quaternion turned) => Digging ? sandAt[i] : HangingOn != null && held[i]
         ? HangingOn.transform.TransformPoint(HangAt) + turned * new Vector3(i == 0 ? -0.2f : 0.2f, 0.03f, 0f)
-        : Swimming ? null : HeldOn(i, head, turned) ?? Touching(i, head, Quaternion.Euler(0f, Body, 0f)) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f));
+        : Swimming ? null : HeldOn(i, head, turned) ?? Touching(i, head, Quaternion.Euler(0f, Body, 0f)) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f), Quaternion.Euler(pitch, yaw, 0f));
 
     sealed class OnItsFeet : WayOfBeing
     {
@@ -305,7 +307,7 @@ public partial class Sailor
         public override bool Takes(Sailor s, in Frame f)
         {
             if (s.boat != null) return false;
-            s.Afoot(f.move, f.took);
+            s.Afoot(f.move, f.took, f.hand);
             return true;
         }
 

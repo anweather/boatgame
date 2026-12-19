@@ -14,17 +14,17 @@ public static class SailingTestBuilder
     public static void Build()
     {
         Lay(ScenePath);
-        var city = ModuleScenes.Named(CityScene.SceneName);
         SceneKit.EnsureFolder(ModuleScenes.Folder);
-        Lay(city.Path, city.Parts());
-        var bench = ModuleScenes.Named("CityWorkbench");
-        Lay(bench.Path, bench.Parts());
-        var ground = ModuleScenes.Named(ModuleScenes.TestGroundScene);
-        Lay(ground.Path, ground.Parts());
+        foreach (var s in LaidModules()) Lay(s.Path, s.Parts());
+        var city = ModuleScenes.Named(CityScene.SceneName);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true), new EditorBuildSettingsScene(city.Path, true) };
         AssetDatabase.SaveAssets();
         EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
     }
+
+    public static IEnumerable<ModuleScenes.Scene> LaidModules() => ModuleScenes.All;
+
+    public static IEnumerable<string> Laid() => new[] { ScenePath }.Concat(LaidModules().Select(s => s.Path));
 
     public static List<ScenePart> Parts() => TypeCache.GetTypesDerivedFrom<ScenePart>()
         .Where(t => !t.IsAbstract)

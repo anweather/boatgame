@@ -7,10 +7,9 @@ Scripts/City/Look/CityFieldWalls.cs 6
 Scripts/City/Look/CityFronts.cs 17
 Scripts/City/Look/CityHamlets.cs 14
 Scripts/City/Look/CityVillages.cs 5
-Scripts/City/Scene/CityGround.cs 15
+Scripts/City/Scene/CityGround.cs 8
 Scripts/City/Scene/CityHouses.cs 4
 Scripts/City/Scene/CityScene.cs 1
 Scripts/IslandMaker/CityWall.cs 14
 Scripts/IslandMaker/Hinterland.cs 17
 Scripts/IslandMaker/TerraceStairFit.cs 3
-Scripts/Kit/KitMesh.cs 9

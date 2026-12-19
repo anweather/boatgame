@@ -1,0 +1,17 @@
+# The starting village on the grown home island (C149), noon and golden hour, the views of its for-user sheet: node tools/views/views.mjs tools/views/near/home-village-grown-views.txt <folder> --game -home-grown
+# name               hour  place                    yaw      pitch fov weather with near
+sea-noon             12    sea:120,1.7              in       2     60  -       -    -
+sea-gold             17.5  sea:120,1.7              in       2     60  -       -    -
+dock-noon            12    dock:-10,1.7             in       -2    60  -       -    -
+dock-gold            17.5  dock:-10,1.7             in       -2    60  -       -    -
+walk-in-noon         12    xyz:140.8,3.6,322.3      261      -3    60  -       -    -
+walk-in-gold         17.5  xyz:140.8,3.6,322.3      261      -3    60  -       -    -
+fire-noon            12    xyz:110.0,5.3,318.5      237      -4    60  -       -    -
+fire-gold            17.5  xyz:110.0,5.3,318.5      237      -4    60  -       -    -
+long-in-noon         12    xyz:119.7,5.3,330.1      213      -8    75  -       -    -
+long-in-gold         17.5  xyz:119.7,5.3,330.1      213      -8    75  -       -    -
+old-folk-noon        12    ground:90.4,308.3,1.65   216      -4    60  -       -    -
+old-folk-gold        17.5  ground:90.4,308.3,1.65   216      -4    60  -       -    -
+ridge-noon           12    xyz:60,40,300            village  -20   60  -       -    -
+ridge-gold           17.5  xyz:60,40,300            village  -20   60  -       -    -
+shed-noon            12    ground:152.5,305.9,1.65  218      -4    60  -       -    -

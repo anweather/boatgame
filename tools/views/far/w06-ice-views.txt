@@ -1,0 +1,15 @@
+# name  hour  place  yaw  pitch  fov  weather  with  near      The drifting ice and the calving, look round two (W06): W05's views sailing north at x 0 (10 km, 2 km, the foot, the floes, a domed and a tabular berg), a tabular berg from 60 m, a domed berg from 70 m, a bergy bit from 25 m, a floe close by and from on its top in sun and under a grey sky, the brash at the foot; at the views' clock (2400 s), 15:30; tools/views/views.mjs.
+off10km       15.5  xyz:0,3,46000          0    2   60  overcast=0,humidity=0.12,wind=0.6  -  -
+off2km        15.5  xyz:0,3,54000          0    4   60  overcast=0,humidity=0.12,wind=0.6  -  -
+foot          15.5  xyz:0,3,55600          0   10   60  overcast=0,humidity=0.12,wind=0.6  -  -
+floes         15.5  xyz:0,7,55300         20   -6   60  overcast=0,humidity=0.12,wind=0.6  -  -
+berg-domed    15.5  xyz:417,4,55500        0    4   60  overcast=0,humidity=0.12,wind=0.6  -  -
+berg-table    15.5  xyz:-373,4,55440       0    4   60  overcast=0,humidity=0.12,wind=0.6  -  -
+table-60      15.5  xyz:-103,4,55436       0    4   60  overcast=0,humidity=0.12,wind=0.6  -  -
+floe-sun      15.5  xyz:-524,1.2,55897     0  -14   60  overcast=0,humidity=0.12,wind=0.6  -  -
+floe-grey     15.5  xyz:-524,1.2,55897     0  -14   60  overcast=1,humidity=0.5,wind=0.6  -  -
+on-floe-sun   15.5  xyz:-524,2.2,55908     0  -35   60  overcast=0,humidity=0.12,wind=0.6  -  -
+on-floe-grey  15.5  xyz:-524,2.2,55908     0  -35   60  overcast=1,humidity=0.5,wind=0.6  -  -
+berg-70       15.5  xyz:-941,4,55725       0    6   60  overcast=0,humidity=0.12,wind=0.6  -  -
+bergy-25      15.5  xyz:-791.5,2,55786     0    4   60  overcast=0,humidity=0.12,wind=0.6  -  -
+brash-foot    15.5  xyz:0,4,55780          0    2   60  overcast=0,humidity=0.12,wind=0.6  -  -

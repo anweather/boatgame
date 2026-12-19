@@ -20,7 +20,7 @@
 | D16 | [The game begins wrecked, and finding the way is learned in steps](adr/0016-the-game-begins-wrecked-and-finding-the-way-is-learned-in-steps.md) | Proposed |
 | D17 | [One game clock](adr/0017-one-game-clock.md) | Accepted |
 | D18 | [Built things come from the building kit](adr/0018-built-things-come-from-the-building-kit.md) | Accepted |
-| D19 | [Each player is the wave master of their own sea](adr/0019-each-player-is-the-wave-master-of-their-own-sea.md) | Accepted |
+| D19 | [Each player is the wave master of their own sea](adr/0019-each-player-is-the-wave-master-of-their-own-sea.md) | Accepted (amended 2026-12-16: a domain's master runs its boats) |
 | D20 | [The sea and the horizon are drawn from the world, not from the screen](adr/0020-the-sea-and-the-horizon-are-drawn-from-the-world.md) | Accepted |
 | D21 | [The ship is the boat the game is played from](adr/0021-the-ship-is-the-boat-the-game-is-played-from.md) | Accepted |
 | D22 | [Every system is a module that moves alone](adr/0022-every-system-is-a-module-that-moves-alone.md) | Accepted |
@@ -49,3 +49,5 @@
 | D54 | [Git flow: develop is the development line, main holds releases, feature/, bugfix/ and chore/ branches from develop](adr/0054-git-flow-develop-and-main.md) | Accepted |
 | D55 | [The valley isle is fixed from home, the fifth island not made from a recipe](adr/0055-the-valley-isle-is-fixed-from-home.md) | Accepted |
 | D56 | [One way to make a settlement: a plan laid on a ground it is handed, drawn by one drawer, in the world](adr/0056-one-way-to-make-a-settlement.md) | Accepted |
+| D57 | [The world has warmth, and the sun by place: the local hour by longitude, ice that melts by its size](adr/0057-the-world-has-warmth-and-the-sun-by-place.md) | Accepted |
+| D58 | [The game's sounds start from free recordings, held to a ground truth of real ones](adr/0058-sounds-from-free-recordings-held-to-a-ground-truth.md) | Accepted |

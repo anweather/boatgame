@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The village's stand-ins by distance (F50, D53, VillageLevels): once the village is laid (Make), its kit parts are merged by look, a mesh a material (and its shadows), into one LODGroup about its fire: whole (every part) to VillageLevels.WholeTo, plain (the big parts, a round one as a prism) to PlainTo, the block (each hut a wall and a cone of thatch, the shelter, the dock's boards, the clearing; laid by the same calls as the whole) to BlockTo, and the shrine's switches on the hill top (apart) merged by look but drawn at every distance as before, each handed over by a dithered cross-fade over FadeSeconds; the thatch (BuildingKit's roofs, drawn many at a time) is frayed through the plain and cross-fades to a plain cone at RoofsWholeTo, let go at BlockTo, by the dither bands it is given (BandRoofs). The parts keep their objects and solids, their renderers turned off; the fire's glow and smoke, the flames, and what is hung on the game post later stay their own. Off (and -no-village-standins), the village draws as before (Village.Unmerged); turned Off in play, the parts are drawn again in the one LODGroup as before and the thatch to 600 m (Switch), for a picture before.
+// The village's stand-ins by distance (F50, D53, VillageLevels): once the village is laid (Make), its kit parts are merged by look, a mesh a material (and its shadows), into one LODGroup about its fire: whole (every part) to VillageLevels.WholeTo, plain (the big parts, a round one as a prism) to PlainTo, the block (each hut a wall and a cone of thatch, the shelter, the dock's boards, the clearing; laid by the same calls as the whole) to BlockTo, and the shrine's switches on the hill top (apart) merged by look but drawn at every distance as before, each handed over by a dithered cross-fade over FadeSeconds; the thatch (BuildingKit's roofs, drawn many at a time) is frayed through the plain and cross-fades to a plain cone at RoofsWholeTo, let go at BlockTo, by the dither bands it is given (BandRoofs). The parts keep their objects and solids, their renderers turned off; the fire's glow and smoke, the flames, and what is hung on the game post later stay their own. Off (and -no-village-standins), the village draws as before (Village.Unmerged); turned Off in play, the parts are drawn again in the one LODGroup as before and the thatch to 600 m (Switch), for a picture before. The starting village drawn anew (C149, Village.HomesDrawn) is in the whole level only; its plain and its block are each home's block (its walls a box, its roof hipped, in the reed of the round huts' walls).
 [DefaultExecutionOrder(200)]
 public class VillageStandIns : MonoBehaviour
 {
@@ -24,10 +24,10 @@ public class VillageStandIns : MonoBehaviour
     public LODGroup Group => group;
     public Vector3 Middle => transform.TransformPoint(middle);
 
-    public static VillageStandIns Make(Village village, IReadOnlyList<Transform> leftOut, IReadOnlyList<Transform> apart, IReadOnlyDictionary<Material, VillageLevels.Shape> blocks, Vector3 fire)
+    public static VillageStandIns Make(Village village, IReadOnlyList<Transform> leftOut, IReadOnlyList<Transform> apart, IReadOnlyDictionary<Material, VillageLevels.Shape> blocks, Vector3 fire, Transform wholeOnly = null, IReadOnlyDictionary<Material, VillageLevels.Shape> plainToo = null)
     {
         var s = village.gameObject.AddComponent<VillageStandIns>();
-        s.Build(leftOut, apart, blocks, fire);
+        s.Build(leftOut, apart, blocks, fire, wholeOnly, plainToo);
         return s;
     }
 
@@ -38,7 +38,7 @@ public class VillageStandIns : MonoBehaviour
         return false;
     }
 
-    void Build(IReadOnlyList<Transform> leftOut, IReadOnlyList<Transform> apart, IReadOnlyDictionary<Material, VillageLevels.Shape> blocks, Vector3 fire)
+    void Build(IReadOnlyList<Transform> leftOut, IReadOnlyList<Transform> apart, IReadOnlyDictionary<Material, VillageLevels.Shape> blocks, Vector3 fire, Transform wholeOnly, IReadOnlyDictionary<Material, VillageLevels.Shape> plainToo)
     {
         var root = new GameObject(Named).transform;
         root.SetParent(transform, false);
@@ -65,6 +65,7 @@ public class VillageStandIns : MonoBehaviour
             grouped.Add(r);
             if (!wholeParts.TryGetValue(key, out var list)) wholeParts[key] = list = new List<CombineInstance>();
             list.Add(new CombineInstance { mesh = f.sharedMesh, transform = at });
+            if (wholeOnly != null && r.transform.IsChildOf(wholeOnly)) continue;
             if (!plainParts.TryGetValue(key, out var p)) plainParts[key] = p = (new VillageLevels.Shape(), new List<CombineInstance>());
             Squared(f.sharedMesh, at, p.squared, p.kept);
         }
@@ -85,17 +86,18 @@ public class VillageStandIns : MonoBehaviour
             plain.Add(Drawn(root, $"{names[kv.Key]} ({kv.Key.Item1.name}), plain", mesh, kv.Key.Item1, kv.Key.Item2));
             PlainTriangles += Count(mesh);
         }
+        if (plainToo != null)
+            foreach (var kv in plainToo)
+            {
+                if (kv.Value.Triangles == 0) continue;
+                var local = Local(kv.Value, toLocal);
+                plain.Add(Drawn(root, $"{kv.Key.name}, plain as its block", Filled(local, $"plain, {kv.Key.name}"), kv.Key, ShadowCastingMode.Off));
+                PlainTriangles += local.Triangles;
+            }
         foreach (var kv in blocks)
         {
             if (kv.Value.Triangles == 0) continue;
-            var local = new VillageLevels.Shape();
-            for (int i = 0; i < kv.Value.vertices.Count; i++)
-            {
-                local.vertices.Add(toLocal.MultiplyPoint3x4(kv.Value.vertices[i]));
-                local.normals.Add(toLocal.MultiplyVector(kv.Value.normals[i]).normalized);
-                local.uvs.Add(kv.Value.uvs[i]);
-            }
-            local.triangles.AddRange(kv.Value.triangles);
+            var local = Local(kv.Value, toLocal);
             var mesh = Filled(local, $"block, {kv.Key.name}");
             block.Add(Drawn(root, $"{FirstOf(names, kv.Key)} ({kv.Key.name}), block", mesh, kv.Key, ShadowCastingMode.Off));
             BlockTriangles += local.Triangles;
@@ -111,6 +113,19 @@ public class VillageStandIns : MonoBehaviour
         group.animateCrossFading = true;
         LODGroup.crossFadeAnimationDuration = VillageLevels.FadeSeconds;
         FollowTheView();
+    }
+
+    static VillageLevels.Shape Local(VillageLevels.Shape world, Matrix4x4 toLocal)
+    {
+        var local = new VillageLevels.Shape();
+        for (int i = 0; i < world.vertices.Count; i++)
+        {
+            local.vertices.Add(toLocal.MultiplyPoint3x4(world.vertices[i]));
+            local.normals.Add(toLocal.MultiplyVector(world.normals[i]).normalized);
+            local.uvs.Add(world.uvs[i]);
+        }
+        local.triangles.AddRange(world.triangles);
+        return local;
     }
 
     static void Squared(Mesh mesh, Matrix4x4 at, VillageLevels.Shape into, List<CombineInstance> kept)

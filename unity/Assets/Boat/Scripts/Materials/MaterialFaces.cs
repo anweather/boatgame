@@ -22,6 +22,8 @@ public interface IMaterials
 
     Material Averaging(KitLook look, Color average, int side, string name);
 
+    Material Averaging(KitLook look, Texture painting, Color average, int side, string name);
+
     Material Coloured(KitLook look, Color? colour, bool bothSides, string name);
 
     Material Missing { get; }

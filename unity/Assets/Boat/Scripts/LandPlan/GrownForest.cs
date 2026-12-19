@@ -7,6 +7,7 @@ public static class GrownForest
     public const float Cell = 8f, UnderCell = 5f, KeptClear = 24f, StreamClear = 4f, Steepest = 1.1f, Lowest = 3f, OffGround = 0.6f, Sink = 0.3f;
     public const float TallShortest = 14f, TallTallest = 24f, CloudShortest = 6f, CloudTallest = 11f, LeeShortest = 7f, LeeTallest = 12f;
     public const float BushHigh = 1.4f, FernHigh = 0.8f;
+    public const float VillageClear = 120f, VillageThin = 170f;
     public const int Most = 9000, MostUnder = 16000;
 
     public static float TreeShare(GrownZone z) => z switch
@@ -54,11 +55,11 @@ public static class GrownForest
         var g = plan.Grown;
         if (g == null) return trees;
         var ground = new Ground { heights = heights, n = n, step = step, half = plan.half };
-        int tall = 0, under = 0;
         var zones = new Zones(plan);
-        Scatter(plan, ground, zones, Cell, 0, MostTreeShare, 1, (xz, zone, index) =>
+        var tall = Scatter(plan, ground, zones, Cell, 0, MostTreeShare, 1, (xz, zone, index) =>
         {
-            if (tall >= Most || U(plan, index, 1) >= TreeShare(zone)) return;
+            if (U(plan, index, 1) >= TreeShare(zone)) return null;
+            if (ClearedByTheVillage(plan, xz, index)) return null;
             float height = zone switch
             {
                 GrownZone.CloudForest => Mathf.Lerp(CloudShortest, CloudTallest, U(plan, index, 2)),
@@ -67,18 +68,32 @@ public static class GrownForest
             };
             float girth = height * Mathf.Lerp(0.09f, 0.13f, U(plan, index, 3)) * (zone == GrownZone.CloudForest ? 1.3f : 1f);
             float lean = Mathf.Lerp(1f, zone == GrownZone.CloudForest ? 14f : 6f, U(plan, index, 4));
-            if (Add(plan, ground, ForestTrees.Kind.Timber, xz, height, girth, lean, index, trees)) tall++;
+            return Tried(plan, ground, ForestTrees.Kind.Timber, xz, height, girth, lean, index);
         });
-        Scatter(plan, ground, zones, UnderCell, 1, MostUnderShare, 11, (xz, zone, index) =>
+        KeepTheFirst(tall, Most, trees);
+        var under = Scatter(plan, ground, zones, UnderCell, 1, MostUnderShare, 11, (xz, zone, index) =>
         {
-            if (under >= MostUnder || U(plan, index, 11) >= UnderShare(zone)) return;
+            if (U(plan, index, 11) >= UnderShare(zone)) return null;
             float pick = U(plan, index, 12);
             var kind = zone == GrownZone.Top || zone == GrownZone.DryLee ? ForestTrees.Kind.Bush
                 : pick < (zone == GrownZone.CloudForest || zone == GrownZone.StreamBank ? 0.6f : 0.45f) ? ForestTrees.Kind.Fern : ForestTrees.Kind.Bush;
             float height = kind == ForestTrees.Kind.Bush ? BushHigh : FernHigh;
-            if (Add(plan, ground, kind, xz, height, height * 0.1f, U(plan, index, 13) * 6f, index, trees)) under++;
+            return Tried(plan, ground, kind, xz, height, height * 0.1f, U(plan, index, 13) * 6f, index);
         });
+        KeepTheFirst(under, MostUnder, trees);
         return trees;
+    }
+
+    static void KeepTheFirst(ForestTrees.Tree?[] tried, int most, List<ForestTrees.Tree> into)
+    {
+        int kept = 0;
+        foreach (var t in tried)
+        {
+            if (t == null) continue;
+            if (kept >= most) return;
+            into.Add(t.Value);
+            kept++;
+        }
     }
 
     const float MostTreeShare = 0.7f, MostUnderShare = 0.7f, ZoneCell = 16f;
@@ -137,11 +152,13 @@ public static class GrownForest
         }
     }
 
-    static void Scatter(IslandPlan plan, Ground ground, Zones zones, float cell, int salt, float mostShare, int rollSalt, System.Action<Vector2, GrownZone, int> each)
+    static ForestTrees.Tree?[] Scatter(IslandPlan plan, Ground ground, Zones zones, float cell, int salt, float mostShare, int rollSalt, System.Func<Vector2, GrownZone, int, ForestTrees.Tree?> each)
     {
         var g = plan.Grown;
         int cells = Mathf.CeilToInt(2f * plan.half / cell);
-        for (int j = 0; j < cells; j++)
+        var tried = new ForestTrees.Tree?[cells * cells];
+        GridRows.Each(cells, j =>
+        {
             for (int i = 0; i < cells; i++)
             {
                 int index = (j * cells + i) * 2 + salt;
@@ -152,8 +169,10 @@ public static class GrownForest
                 var zone = zones.At(xz);
                 if (zone == GrownZone.Strand || zone == GrownZone.Gardens || zone == GrownZone.SaltScrub) continue;
                 if (zones.InStream(xz)) continue;
-                each(xz, zone, index);
+                tried[j * cells + i] = each(xz, zone, index);
             }
+        });
+        return tried;
     }
 
     public static void OutOfTheStreams<T>(IslandPlan plan, Zones zones, List<T> pieces, System.Func<T, Vector2> localOf)
@@ -166,6 +185,14 @@ public static class GrownForest
         });
     }
 
+    public static bool ClearedByTheVillage(IslandPlan plan, Vector2 xz, int index)
+    {
+        if (plan.villageRound <= 0f) return false;
+        float from = (xz - plan.village).magnitude;
+        if (from < VillageClear) return true;
+        return from < VillageThin && U(plan, index, 7) < Mathf.InverseLerp(VillageThin, VillageClear, from);
+    }
+
     public static bool OnKeptGround(GrownHome g, Vector2 xz, float clear)
     {
         foreach (var p in g.kept)
@@ -173,23 +200,22 @@ public static class GrownForest
         return false;
     }
 
-    static bool Add(IslandPlan plan, Ground drawnGround, ForestTrees.Kind kind, Vector2 xz, float height, float girth, float lean, int index, List<ForestTrees.Tree> trees)
+    static ForestTrees.Tree? Tried(IslandPlan plan, Ground drawnGround, ForestTrees.Kind kind, Vector2 xz, float height, float girth, float lean, int index)
     {
         var local = xz - plan.centre;
         var downhill = drawnGround.Downhill(local);
-        if (downhill.magnitude > Steepest) return false;
+        if (downhill.magnitude > Steepest) return null;
         float h = plan.Shape(xz, out _, out float rock, out _);
-        if (h < Lowest || rock > ForestTrees.MostRock) return false;
+        if (h < Lowest || rock > ForestTrees.MostRock) return null;
         float ground = drawnGround.At(local);
-        if (Mathf.Abs(h - ground) > OffGround) return false;
+        if (Mathf.Abs(h - ground) > OffGround) return null;
         float any = U(plan, index, 30) * 360f;
         float leanTurn = downhill.sqrMagnitude > 1e-4f ? Mathf.Repeat(Mathf.Atan2(downhill.x, downhill.y) * Mathf.Rad2Deg + (U(plan, index, 31) - 0.5f) * 80f, 360f) : any;
         var foot = xz - plan.centre;
         float y = ground - Sink;
         float r = lean * Mathf.Deg2Rad, a = leanTurn * Mathf.Deg2Rad;
         var tip = new Vector3(foot.x + Mathf.Sin(a) * Mathf.Sin(r) * height, y + Mathf.Cos(r) * height, foot.y + Mathf.Cos(a) * Mathf.Sin(r) * height);
-        trees.Add(new ForestTrees.Tree { kind = kind, foot = new Vector3(foot.x, y, foot.y), tip = tip, turn = any, height = height, girth = girth, lean = lean, leanTurn = leanTurn });
-        return true;
+        return new ForestTrees.Tree { kind = kind, foot = new Vector3(foot.x, y, foot.y), tip = tip, turn = any, height = height, girth = girth, lean = lean, leanTurn = leanTurn };
     }
 
     static float U(IslandPlan plan, int index, int salt) => Seeded.Unit(plan.seed * 53 + salt * 15485863, 9100000 + index);
