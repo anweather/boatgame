@@ -977,3 +977,16 @@ test('the handover run: the leak and the lashed tiller kept by each machine that
   const north = good.replace("host world=2.0 runs=here holed=2.00 pegged=1 peg=200.0 heading=200.0", "host world=2.0 runs=here holed=0.00 pegged=1 peg=0.0 heading=150.0");
   assert.match(reports.handover({ host: north, client })[1], /FAIL: the leak changed, the peg changed, heading over 25 deg off/);
 });
+
+test('pennant: a moment the host has the wind turn between its rows, the joiner not yet in the host\'s wind, or the host\'s own pennant swinging over 30 degrees within a row, is left out (#1434)', () => {
+  const row = (who, clock, pennant, way, strength) => `t=1.0 ${who} listening=True clients=2 clock=${clock} world=1 hour=1 times=1.0 | Log raft at (1.00,0.00,2.00) water=0.00 heading=139 rudder=0 roll=-2.0 blade=0.0 pennant=${pennant} | wind toward ${way} at ${strength} breeze none`;
+  const steady = (who, from, to, pennant, way) => Array.from({ length: to - from + 1 }, (_, i) => row(who, `${from + i}.00`, pennant, way, '2.000'));
+  const host = [...steady('host', 9, 30, '17.6/0.0', '156.00'), row('host', '30.80', '105.5/0.0', '244.03', '2.131'), ...steady('host', 31, 40, '105.5/0.0', '244.03'), row('host', '41.00', '71.8/77.5', '244.03', '0.100'), row('host', '42.00', '-106.2/18.3', '244.03', '0.100'), ...steady('host', 43, 50, '-106.2/18.3', '244.03')].join('\n');
+  const joiner = [row('client', '0.00', '17.6/0.0', '156.00', '2.000'), row('client', '2.00', '160.0/0.0', '215.00', '1.600'), row('client', '12.00', '160.0/0.0', '215.00', '1.600'), ...steady('client', 13, 29, '17.6/0.0', '156.00'), row('client', '30.10', '17.5/0.0', '156.00', '2.000'), ...steady('client', 31, 40, '105.5/0.0', '244.03'), row('client', '41.50', '-73.9/59.8', '244.03', '0.100'), ...steady('client', 46, 50, '-106.2/18.3', '244.03')].join('\n');
+  const r = reports.pennant(host, joiner);
+  assert.ok(r.ok, r.lines[0]);
+  assert.match(r.lines[0], /1 with the joiner not yet in the host's wind \(over 20 degrees off it\) left out/);
+  assert.match(r.lines[0], /1 with the host's own pennant swinging over 30 degrees between its rows left out/);
+  const never = joiner.replace(/wind toward [\d.]+ at [\d.]+/g, 'wind toward 215.00 at 1.600');
+  assert.match(reports.pennant(host, never).lines[0], /FAIL, the joiner not in the host's wind/);
+});
