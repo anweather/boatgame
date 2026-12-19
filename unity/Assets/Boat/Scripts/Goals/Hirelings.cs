@@ -36,7 +36,7 @@ public sealed class Crewing
         float U(int k) => Seeded.Unit(worldSeed, place, day * 16 + slot, k);
         var knack = (Knack)(int)(U(1) * 5.999f);
         string[] names = { "Aru", "Tama", "Hine", "Kele", "Mosi", "Rua", "Sefa", "Ira", "Nalu", "Pita", "Oma", "Lagi" };
-        return new Hireling { name = names[(int)(U(2) * names.Length * 0.999f)], knack = knack, wage = 2 + (int)(U(3) * 4f) + (knack == Knack.Dives ? 2 : 0) };
+        return new Hireling { name = names[(int)(U(2) * names.Length * 0.999f)], knack = knack, wage = 3 + (int)(U(3) * 4f) + (knack == Knack.Dives ? 2 : 0) };
     }
 
     public void Hire(Hireling h, double now)
