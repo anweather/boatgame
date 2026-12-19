@@ -966,3 +966,14 @@ test('pennant: the moments a boat tumbles or spins in a wave (turning over 45 de
   assert.equal(r.kinds.breeze.n, 1);
   assert.match(r.lines[0], /2 while a boat tumbles or spins left out/);
 });
+
+test('the handover run: the leak and the lashed tiller kept by each machine that takes the raft, a peg turned north failing it (B517)', () => {
+  const row = (who, w, here, holed, peg, heading) => `NET HANDOVER ${who} world=${w}.0 runs=${here ? 'here' : 'there'} holed=${holed} pegged=1 peg=${peg} heading=${heading} owner=0`;
+  const client = ["NET HANDOVER the joiner's machine runs the raft: it holes her (2.00), sets her sail and lashes her tiller at 200.0 deg",
+    row('joiner', 1, true, '2.00', '200.0', '200.0'), row('joiner', 2, false, '2.00', '200.0', '200.0'), row('joiner', 3, true, '2.00', '200.0', '201.0'), row('joiner', 4, true, '2.00', '200.0', '199.0')].join('\n');
+  const good = [row('host', 0, true, '0.00', '0.0', '90.0'), 'NET HANDOVER the host swims to 300 m off the raft at (1, 2)', row('host', 1, false, '0.00', '0.0', '200.0'), row('host', 2, true, '2.00', '200.0', '200.0'), row('host', 3, false, '2.00', '200.0', '200.0'), 'NET HANDOVER the joiner has left', row('host', 5, false, '2.00', '200.0', '198.0'), 'NET HANDOVER the host swims back to 300 m off the raft, asleep at (1, 2)', row('host', 6, true, '2.00', '200.0', '198.0')].join('\n');
+  const lines = reports.handover({ host: good, client });
+  assert.equal(lines.filter((l) => l.includes('FAIL')).length, 0, lines.join('\n'));
+  const north = good.replace("host world=2.0 runs=here holed=2.00 pegged=1 peg=200.0 heading=200.0", "host world=2.0 runs=here holed=0.00 pegged=1 peg=0.0 heading=150.0");
+  assert.match(reports.handover({ host: north, client })[1], /FAIL: the leak changed, the peg changed, heading over 25 deg off/);
+});
