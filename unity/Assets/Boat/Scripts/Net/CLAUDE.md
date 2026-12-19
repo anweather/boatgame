@@ -337,6 +337,11 @@ stops only this clone's build, by its path, never another clone's.
   before, Netcode despawned every boat a leaving player's machine ran, out of everyone's world and the host's next save;
   now it hands her back to the host (`RemoveOwnership`, then `NetBoat.OnOwnershipChanged` takes her over and
   `NetDomains` lets her sleep where she lies).
+- `handover` (120, B517): the joiner's machine runs the raft `NetHandoverTest.Out` off the village's dock, holes her
+  and lashes her tiller at `Course`; the host swims `Near` off her and takes her, goes back and the joiner takes her
+  again, the joiner quits and the host swims back and wakes her. Each machine that takes her must find the leak and the
+  peg as the joiner left them (`BoatKeepings`, restored by `NetBoat` at a handover and a wake), her heading within 25
+  degrees; without the restore the host finds holed 0, the peg at 0, and she swings north.
 - `icenear` (260, #1380): `aground`'s ice with both in one domain, so the host runs the joiner's raft: the joiner aboard,
   the raft laid 20 m short of a floe with the host hanging 800 m east of her in the air, then 30 m short of the ice wall's
   face with the host 1.8 km along it; 8 s after each the host pushes her at it at 3.5 m/s (`Net/Runs/NetIceNearTest`,

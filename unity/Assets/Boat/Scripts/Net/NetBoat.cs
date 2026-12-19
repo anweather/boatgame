@@ -26,6 +26,9 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     readonly NetworkVariable<Vector3> moorAt = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector4> harpoon = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector2> harpoonAim = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    readonly NetworkVariable<NetKeepings> keepings = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    float motionKeptAt = -100f;
+    public const float MotionKeptEvery = 0.5f;
 
     Boat boat;
     float struckSent = -100f, slamSentAt = -100f;
@@ -71,6 +74,11 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         Boat.remote = !here;
         if (here && Boat.Body != null && !Boat.Stowed && Boat.LashedTo == null) TakeOver();
         HoldStillWhenRunElsewhere();
+        if (here && keepings.Value.written)
+        {
+            Boat.Keep(keepings.Value.kept);
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "NET BOAT the {0} kept at the handover: holed {1:0.00}, peg {2:0} deg, going {3:0.0} m/s", Boat.design.name, keepings.Value.kept.holed, keepings.Value.kept.pegHeading, keepings.Value.kept.going.magnitude));
+        }
         Debug.Log($"NET BOAT the {Boat.design.name} at ({transform.position.x:0}, {transform.position.z:0}) is run {(here ? "here now" : "by player " + current + " now")} (was player {previous}'s)");
     }
 
@@ -87,6 +95,17 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         }
         seenAt = at;
         seenWhen = GameClock.Time;
+    }
+
+    void Kept(Boat b)
+    {
+        if (b.remote) return;
+        var now = b.Keepings;
+        var was = keepings.Value;
+        bool moment = !was.written || !now.SameButMotion(was.kept);
+        if (!moment && (GameClock.Time - motionKeptAt < MotionKeptEvery || now.Equals(was.kept))) return;
+        motionKeptAt = GameClock.Time;
+        keepings.Value = new NetKeepings { kept = now, written = true };
     }
 
     void TakeOver()
@@ -109,6 +128,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
             if (asleep) Boat.Body.linearVelocity = Boat.Body.angularVelocity = Vector3.zero;
             Boat.Body.isKinematic = asleep;
         }
+        if (!asleep && IsOwner && keepings.Value.written) Boat.Keep(keepings.Value.kept);
         Debug.Log($"NET BOAT the {Boat.design.name} at ({transform.position.x:0}, {transform.position.z:0}) {(asleep ? "sleeps where she lies: no player within reach" : "wakes: a player came within reach")}");
     }
 
@@ -135,6 +155,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         }
         if (IsOwner)
         {
+            Kept(b);
             if (b.Afloat.StruckAt > struckSent)
             {
                 struckSent = b.Afloat.StruckAt;
