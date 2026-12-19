@@ -94,7 +94,7 @@ public sealed class MastLightning
         Glow = 0f;
         if (Waiting(book)) return Spent(Settle(book, book.Step(now, Sign(book.Seed, now, flashNear, d, sails)), d, sails, now, flashNear, fire));
         long last = ChanceBook.TickOf(now);
-        long from = lookedTo == long.MinValue ? last : lookedTo + 1;
+        long from = System.Math.Max(lookedTo == long.MinValue ? last : lookedTo + 1, StillSeenFrom(now));
         lookedTo = last;
         for (long k = from; k <= last; k++)
         {
@@ -106,6 +106,8 @@ public sealed class MastLightning
         }
         return ChanceEnd.None;
     }
+
+    static long StillSeenFrom(double now) => (long)System.Math.Floor((now - ChanceBook.Seen) / ChanceBook.Tick) + 1;
 
     ChanceEnd Spent(ChanceEnd end)
     {
