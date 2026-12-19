@@ -119,8 +119,8 @@ public sealed class BoatRig
 
     internal void ShowMast(bool broken)
     {
-        if (broken && !NeedsAMast) BreakMast();
-        else if (!broken && NeedsAMast) StepMast();
+        if (broken && !MastBroken) BreakMast();
+        else if (!broken && MastBroken) StepMast();
     }
 
     public void Fit(SailCloth cloth)
