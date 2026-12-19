@@ -14,6 +14,8 @@ public class NetAgroundTest : MonoBehaviour
 
     const float ReefFrom = 20f, IceFrom = 120f, Each = 100f, PushFor = 25f, Speed = 3.5f, ReefShort = 15f, ShallowAt = 0.1f, IceShort = 20f, IceOff = 600f;
 
+    static readonly bool BothAboard = CommandLine.Has("-net-test-aground-aboard");
+
     int laid = -1, pushed = -1, told = -1;
     float pushedAt;
     Vector3 aim;
@@ -87,12 +89,12 @@ public class NetAgroundTest : MonoBehaviour
         float t = (float)GameClock.World;
         int phase = t < ReefFrom ? -1 : t < ReefFrom + Each ? 0 : t < IceFrom + Each ? 1 : 2;
         if (t >= IceFrom && phase == 0) phase = 1;
-        if (phase < 0 || phase > 1) return;
+        if (phase < 0 || phase > (BothAboard ? 0 : 1)) return;
         string what = phase == 0 ? "the reef" : "the drifting ice";
         if (host && laid < phase)
         {
             laid = phase;
-            if (phase == 0) s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
+            if (phase == 0 && !BothAboard) s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
             bool found = phase == 0 ? Reef(out var at, out var way) : Floe(out at, out way);
             if (!found)
             {
