@@ -841,11 +841,14 @@
      "name": "Burning and spreading",
      "what": "Fire that harms boats and burns huts, a field fire as a front (X16, X18, X43).",
      "level": 2,
-     "why": "Built and shared between players; not compared with a reference.",
+     "why": "Level with a fire chief's account on wind, thrown embers and patchy fuel, and with no chance in it; behind in that it knows no slope and its grass never dries or wets with the hour and the weather.",
      "evidence": [
-      "docs/work/HANDOFF.md"
+      "docs/work/HANDOFF.md",
+      "fire-2026-12-19-marin-wildfire-behaviour.md",
+      "#1426",
+      "#1427"
      ],
-     "checked": "built"
+     "checked": "read"
     }
    ]
   },
