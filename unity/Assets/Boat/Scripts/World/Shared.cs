@@ -145,6 +145,11 @@ public static class Shared
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY DOOR {0} swung {1} by a crew member at the city by ({2:0}, {3:0}), kept by the host, whose doors there are not made ({4} kept)", doorway, open ? "open" : "shut", city.x, city.y, DoorsKept.Count));
     }
 
+    public static void TellKeptAgain()
+    {
+        if (Together && Keeper) DoorsKept.TellAgain(GameClock.Now, k => Send.DoorSwung(k.city, k.doorway, k.open, k.under));
+    }
+
     public static void DoorShown(Vector2 city, int doorway, bool open, int under)
     {
         if (Doors != null && Doors.Holds(city)) Doors.Shown(doorway, open, under);
