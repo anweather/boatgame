@@ -27,6 +27,15 @@ using UnityEngine;
 // south button.
 public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoards, ISwimmer
 {
+    public const int FlyRows = 300;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void PlaceRows() => MenuRows.Place(FlyRows, true, add =>
+    {
+        var me = Mine;
+        if (me != null) add(me.Flying ? "Stop flying" : "Fly", () => me.Fly(!me.Flying));
+    });
+
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
     public Boat boat;
