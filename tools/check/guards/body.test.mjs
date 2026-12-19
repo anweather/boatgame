@@ -13,6 +13,6 @@ test('the logs drawn as one mesh are not taken for a box a metre wide', () => {
 
 test('each log and cross beam is measured from the raft the kit lays', () => {
   assert.match(text, /RaftParts\.Hull\(new RaftParts\.Raft\(b\.design\.length, b\.design\.beam, b\.design\.depth\)\)/);
-  assert.match(text, /ShipParts\.Kind\.Keel \|\| p\.kind == ShipParts\.Kind\.Beam/);
+  assert.match(text, /BuiltParts\.Kind\.Keel \|\| p\.kind == BuiltParts\.Kind\.Beam/);
   assert.match(text, /foreach \(var kp in kit\)/);
 });
