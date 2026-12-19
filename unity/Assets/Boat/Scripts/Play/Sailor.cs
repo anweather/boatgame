@@ -272,6 +272,12 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         OnDeck();
     }
 
+    public void Board(Boat b, Vector3 where, float yawAboard)
+    {
+        Board(b, where);
+        yaw = yawAboard;
+    }
+
     public void Board(Boat b, Vector3 where)
     {
         float facing = transform.eulerAngles.y, look = pitch;
