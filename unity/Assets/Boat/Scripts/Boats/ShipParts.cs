@@ -1,67 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
+using static BuiltParts;
 
 // The ship's parts (B268, D21, D18): every piece B261 draws and stands on, worked out from her plan (ShipPlan) as building-kit parts, each with its look, shape, place, size and turn in the hull's frame (+z forward, +x to starboard, +y up, the gunwale's middle at y = 0): the keel, the curved stem and the sternpost; the hull's planks in strakes that follow her lines, their top (the sheer) sweeping up toward the bow and the stern, with two wales and the castles' sides above it; the flat stern's planks round its windows and their frames; the decks' boards with a waterway along each side and a collar round each mast, the beams under them; the stairs' treads, stringers and hand rails; the hatch's coaming; turned rail posts and rails along every open edge; the walls and doors of the stern room, the cabin and the lower deck; portholes and oar ports; the masts, yards and furled sails, the crow's nest, the rope ladders' ropes and rungs, the pole over the bow, the wheel on its stand and a flag at each mast's top. Beside them, the shapes a walker meets: each floor, each wall and rail, and the openings. ShipPartsTests (core) hold its rules; tools/measure/boats/ship-plan.py parts draws it.
 public static class ShipParts
 {
-    public enum Kind
-    {
-        Keel, Stem, Sternpost, Strake, Wale, CastleSide, Transom, Board, Waterway, Collar, Beam, Tread, Stringer, HandRail, Coaming,
-        Post, Rail, Cap, Wall, DoorFrame, Door, Window, WindowFrame, Porthole, PortholeFrame, OarPort, OarPortFrame,
-        Mast, Yard, FurledSail, NestFloor, NestRim, Bowsprit, LadderRope, Rung, WheelStand, Wheel, Spoke, Flag, Oar, Blade,
-        BedFrame, Mattress, Blanket, Pillow, Lantern,
-        Chest, Cask, Hoop, Table, Bench, Coil, Sack, Hammock, Deadeye, Lanyard, Block, Lashing, Ceiling, Frame, Strap,
-    }
-
-    public enum Shape { Box, Round, Turned, Ring, Cloth, Tapered, Pointed, Band, Hewn, Torus, Blade, Cask }
-
-    public readonly struct Part
-    {
-        public readonly Kind kind;
-        public readonly KitLook look;
-        public readonly Shape shape;
-        public readonly Vector3 at, size;
-        public readonly Quaternion turn;
-        public readonly string owner;
-        readonly Vector3[] cut;
-        public readonly bool backButted, foreButted;
-
-        public Part(Kind kind, KitLook look, Shape shape, Vector3 at, Vector3 size, Quaternion turn, string owner, Vector3[] cut = null, bool backButted = false, bool foreButted = false)
-        {
-            this.cut = cut;
-            this.backButted = backButted;
-            this.foreButted = foreButted;
-            this.kind = kind;
-            this.look = look;
-            this.shape = shape;
-            this.at = at;
-            this.size = size;
-            this.turn = turn;
-            this.owner = owner;
-        }
-
-        public Vector3 Right => turn * Vector3.right;
-        public Vector3 Up => turn * Vector3.up;
-        public Vector3 Forward => turn * Vector3.forward;
-
-        public int Triangles => Cost(shape);
-
-        public bool Cut => cut != null;
-
-        public Part Butted(bool back, bool fore) => new Part(kind, look, shape, at, size, turn, owner, cut, backButted || back, foreButted || fore);
-
-        public Vector3[] Corners()
-        {
-            if (cut != null) return (Vector3[])cut.Clone();
-            var c = new Vector3[8];
-            var r = Right * (size.x * 0.5f);
-            var u = Up * (size.y * 0.5f);
-            var f = Forward * (size.z * 0.5f);
-            for (int i = 0; i < 8; i++) c[i] = at + ((i & 1) == 0 ? -r : r) + ((i & 2) == 0 ? -u : u) + ((i & 4) == 0 ? -f : f);
-            return c;
-        }
-    }
-
     public sealed class Floor
     {
         public string name;
@@ -126,7 +69,7 @@ public static class ShipParts
     public const int Strakes = 16, WaleLow = 10, WaleHigh = 13;
     public const float StrakeThick = 0.08f, WaleThick = 0.2f, WaleProud = 0.1f, PlankStep = 1f, CastlePlank = 0.3f;
     public const float SweepPower = 3f, SweepFrom = 0f, BulwarkHigh = 0.45f, CastleRise = 0.35f, ForeRise = 0.5f;
-    public const float BoardPitch = 0.2f, BoardGap = 0.01f, BoardThick = 0.06f, BoardLongest = 6f, WaterwayWide = 0.3f, WaterwayThick = 0.085f, WaterwayStep = 0.012f, RimProud = 0.01f, RimStep = 0.008f, TransomInto = 0.008f, Inset = 0.008f, JambSunk = 0.006f, SashIn = 0.01f;
+    public const float BoardPitch = PartsMesh.BoardPitch, BoardGap = 0.01f, BoardThick = 0.06f, BoardLongest = 6f, WaterwayWide = 0.3f, WaterwayThick = 0.085f, WaterwayStep = 0.012f, RimProud = 0.01f, RimStep = 0.008f, TransomInto = 0.008f, Inset = 0.008f, JambSunk = 0.006f, SashIn = 0.01f;
     public const float BeamHigh = 0.14f, BeamWide = 0.18f, BeamEvery = 1f;
     public const float PostEvery = 0.3f, PostThick = 0.08f, PostHigh = 0.55f, RailThick = 0.1f, CapWide = 0.14f, CapThick = 0.05f, RailFloorHigh = 0.9f;
     public const float TreadThick = 0.05f, StringerDeep = 0.25f, StringerThick = 0.06f, CoamingHigh = 0.25f, CoamingThick = 0.1f;
@@ -136,23 +79,6 @@ public static class ShipParts
     public const float RungEvery = 0.38f, LadderWide = 0.6f, RopeThick = 0.035f, RungThick = 0.03f;
     public const float FlagLong = 1.4f, FlagHigh = 0.8f, Keel = 0.3f, KeelEnds = 0.25f, StemThick = 0.32f, StemDeep = 0.35f;
     public const int BudgetTriangles = 68000;
-
-    public static int Cost(Shape s) => s switch
-    {
-        Shape.Box => 12,
-        Shape.Round => 28,
-        Shape.Turned => 44,
-        Shape.Ring => 128,
-        Shape.Cloth => 16,
-        Shape.Tapered => 92,
-        Shape.Pointed => 76,
-        Shape.Band => 32,
-        Shape.Hewn => 176,
-        Shape.Torus => 120,
-        Shape.Blade => 92,
-        Shape.Cask => 72,
-        _ => 12,
-    };
 
     static BoatDesign D => ShipPlan.Lines;
 

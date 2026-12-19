@@ -347,11 +347,10 @@ public class Castaway : MonoBehaviour
         for (int i = 0; i < 2; i++)
         {
             Log("Cross beam", Site + way * ((i == 0 ? -0.3f : 0.3f) * length) + Vector3.up * (thick * 0.55f), Quaternion.LookRotation(side, Vector3.up), 0.13f, thick * Logs + 0.35f).SetParent(frame, true);
-            if (!LandFaces.Filled) continue;
             foreach (int outer in new[] { 0, Logs - 1 })
             {
                 float x = (outer - (Logs - 1) * 0.5f) * thick, z = (i == 0 ? -0.3f : 0.3f) * length;
-                LandFaces.Boats.CrossLashing(frame, new Vector3(x, thick * 0.55f, z), 0.13f, new Vector3(x, 0f, z), thick);
+                PartsDrawn.Draw(frame, "Lashing", WreckParts.CrossLashing(new Vector3(x, thick * 0.55f, z), 0.13f, new Vector3(x, 0f, z), thick), BuildingKit.Of(KitLook.Rope));
             }
         }
         var post = edge + side * 2.6f;
@@ -359,15 +358,7 @@ public class Castaway : MonoBehaviour
         var spar = Log("Spar in the sand", post + Vector3.up * 1.6f, Quaternion.LookRotation(Vector3.up, way) * Quaternion.Euler(0f, 0f, 4f), 0.09f, 3.6f);
         var ragAt = post + Vector3.up * 3.0f - side * 0.45f;
         var ragSize = new Vector3(0.9f, 0.5f, 0.02f);
-        if (!LandFaces.Filled || LandFaces.Boats.ClothStrip(parts, ragSize) is not { } strip)
-        {
-            var rag = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Destroy(rag.GetComponent<Collider>());
-            rag.transform.SetParent(parts, false);
-            rag.transform.localScale = ragSize;
-            rag.GetComponent<MeshRenderer>().sharedMaterial = cloth;
-            strip = rag.transform;
-        }
+        var strip = PartsDrawn.Draw(parts, "Strip", CarriedParts.ClothStrip(ragSize), BuildingKit.Of(KitLook.Cloth));
         strip.name = "Strip of sailcloth";
         strip.SetPositionAndRotation(ragAt, Quaternion.LookRotation(way, Vector3.up));
         var mastAt = Shore(-142f, out var mastAlong) + Vector3.up * 0.13f;
@@ -388,7 +379,7 @@ public class Castaway : MonoBehaviour
             var plank = new GameObject("Wreck's plank");
             plank.transform.SetParent(parts, false);
             plank.transform.SetPositionAndRotation(at, Quaternion.Euler(Hash(i + 40) * 50f - 10f, Hash(i + 50) * 360f, Hash(i + 60) * 40f - 20f));
-            if (LandFaces.Filled) LandFaces.Boats.BrokenPlank(plank.transform, 1.2f + Hash(i + 70) * 1.4f, 0.28f, 0.05f, i);
+            PartsDrawn.Draw(plank.transform, "Broken plank", WreckParts.BrokenPlank(1.2f + Hash(i + 70) * 1.4f, 0.28f, 0.05f, i), BuildingKit.Of(KitLook.WornPlank));
         }
     }
 
@@ -413,17 +404,13 @@ public class Castaway : MonoBehaviour
         go.transform.SetPositionAndRotation(at, turn * Quaternion.Euler(90f, 0f, 0f));
         go.transform.localScale = new Vector3(thick, length * 0.5f, thick);
         go.GetComponent<MeshRenderer>().sharedMaterial = bark;
-        if (!LandFaces.Filled) return go.transform;
         var drawn = new GameObject("Drawn").transform;
         drawn.SetParent(go.transform, false);
         drawn.localRotation = Quaternion.Euler(-90f, 0f, 0f);
         drawn.localScale = new Vector3(1f / thick, 1f / thick, 2f / length);
-        if (LandFaces.Boats.WreckLog(drawn, thick, length) == null) Destroy(drawn.gameObject);
-        else
-        {
-            DestroyImmediate(go.GetComponent<MeshRenderer>());
-            DestroyImmediate(go.GetComponent<MeshFilter>());
-        }
+        PartsDrawn.Draw(drawn, "Hewn log", WreckParts.Log(thick, length), BuildingKit.Of(KitLook.Log));
+        DestroyImmediate(go.GetComponent<MeshRenderer>());
+        DestroyImmediate(go.GetComponent<MeshFilter>());
         return go.transform;
     }
 
@@ -432,18 +419,7 @@ public class Castaway : MonoBehaviour
         var mast = new GameObject(name).transform;
         mast.SetParent(parts, false);
         mast.SetPositionAndRotation(at, turn);
-        if (LandFaces.Filled && LandFaces.Boats.RolledSail(mast, 0.11f, 0.26f, 2.2f, 0.5f) != null) return mast;
-        for (int i = 0; i < 2; i++)
-        {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            go.name = i == 0 ? "Spar" : "Rolled sail";
-            Destroy(go.GetComponent<Collider>());
-            go.transform.SetParent(mast, false);
-            go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            go.transform.localPosition = new Vector3(0f, 0f, i == 0 ? 0f : 0.5f);
-            go.transform.localScale = i == 0 ? new Vector3(0.11f, 2f, 0.11f) : new Vector3(0.26f, 1.1f, 0.26f);
-            go.GetComponent<MeshRenderer>().sharedMaterial = i == 0 ? bark : cloth;
-        }
+        PartsDrawn.Draw(mast, "Spar and rolled sail", WreckParts.RolledSail(0.11f, 0.26f, 2.2f, 0.5f), BuildingKit.Of(KitLook.Log));
         return mast;
     }
 
