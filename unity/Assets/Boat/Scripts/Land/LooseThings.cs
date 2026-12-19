@@ -1760,9 +1760,8 @@ public class LooseThings : MonoBehaviour
             if (state == LooseState.Held && sh.who == Me || GameClock.Time - x.Taken < 1.5f) return;
             Forget(x);
         }
-        else if (state == LooseState.Held && sh.who == Me && x.OneHanded && sh.hand >= 0 && mine[sh.hand] == null && x.State != LooseState.Held)
+        else if (state == LooseState.Held && sh.who == Me && x.OneHanded && sh.hand >= 0 && mine[sh.hand] == null && x.State != LooseState.Held && GameClock.Time - x.LetGoAt >= StaleHeldFor)
         {
-            if (GameClock.Time - x.LetGoAt < StaleHeldFor) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "LOOSE {0} taken back into the hand {1:0.00} s after letting it go, from the host's word that it is held", x.name, GameClock.Time - x.LetGoAt));
             x.State = LooseState.Held;
             x.Who = sh.who;
             x.Hand = sh.hand;
