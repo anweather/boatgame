@@ -36,7 +36,7 @@ Shader "Boat/IceSpray"
             {
                 Varyings o;
                 o.world = TransformObjectToWorld(v.positionOS.xyz);
-                o.positionCS = TransformWorldToHClip(o.world);
+                o.positionCS = BentClip(o.world);
                 o.color = v.color;
                 o.uv = v.uv;
                 return o;

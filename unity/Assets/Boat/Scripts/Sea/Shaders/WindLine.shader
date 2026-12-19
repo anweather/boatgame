@@ -15,6 +15,7 @@ Shader "Boat/Wind Line"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "../../Air/Shaders/Air.hlsl"
             #include "SeaKeptOut.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
@@ -24,7 +25,7 @@ Shader "Boat/Wind Line"
             {
                 Varyings o;
                 o.positionWS = TransformObjectToWorld(v.positionOS.xyz);
-                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.positionCS = BentClip(o.positionWS);
                 o.color = v.color;
                 o.uv = v.uv;
                 return o;

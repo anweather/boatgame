@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writers as globalWriters, findings as globalFindings, list as globalList } from './rules/globals.mjs';
 import { dipFindings } from '../lib/dips.mjs';
-import { farFindings, bendFindings, screenFindings, twiceFindings, MostFarPixelReads } from './rules/far.mjs';
+import { farFindings, bendFindings, unbentFindings, screenFindings, twiceFindings, MostFarPixelReads } from './rules/far.mjs';
 import { readRows, layerOf } from './rules/layers.mjs';
 import { shadowCasterFindings } from './rules/shadowcasters.mjs';
 import { blanked, scanned } from './rules/csharp.mjs';
@@ -269,6 +269,9 @@ function main() {
   const bend = bendFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
   errors.push(...bend.errors);
   console.log(`the world's drop written in the shaders: ${bend.sums} times`);
+  const unbent = unbentFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
+  errors.push(...unbent.errors);
+  console.log(`the game's shaders placing things by the world's bend (F27): ${unbent.shaders}`);
   const layerRows = readRows(readFileSync(join(root, 'tools', 'work', 'layers.txt'), 'utf8'));
   const reach = reachFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor|Shaders)\//.test(p))), readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8'), readFileSync(join(root, 'tools', 'work', 'modules-known.txt'), 'utf8'));
   errors.push(...reach.errors);

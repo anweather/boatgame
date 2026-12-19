@@ -223,7 +223,7 @@ public class ViewTaker : MonoBehaviour
             if (v.cells != null && ValleyChemShown.Instance != null) Say($"{name}: {ValleyChemShown.Instance.FlamesShown} flames shown, the tongues over {ValleyChemShown.Instance.FlamesSpan}, the eye at {Camera.main.transform.position}");
             yield return Shot(v, name);
             Record(v, name, apart);
-            if (v.with == "poles" && thing != null)
+            if (v.with.StartsWith("poles") && thing != null)
                 foreach (var pole in ViewPoles.Boxes(thing, Camera.main)) Say($"{name}: {pole}");
             if (v.waves) WriteWaves(Path.Combine(folder, name + "-waves.txt"));
             if (v.noSea && theSea.Here)
@@ -264,7 +264,7 @@ public class ViewTaker : MonoBehaviour
             v.flown ? "the player flown there" : v.swimmer ? "the player swimming there" : "the camera set there", farMade ? "" : "; far shapes NOT all made", islandsMade ? "" : "; islands NOT all made"));
         Say($"{v.name}: {BenchViews.Drawn(SkyInScene.Handed.InScene, SeaInScene.Handed.InScene, c)}");
         if (thing != null && thing.name == "View figure") Seen(thing, false);
-        if (thing != null && v.with == "poles") Destroy(thing);
+        if (thing != null && v.with.StartsWith("poles")) Destroy(thing);
         if (w.raft != null && w.raft.Sail != null) w.raft.Sail.set = 1f;
         if (v.flown && Sailor.Mine != null) { Sailor.Mine.TestLook(() => null); Sailor.Mine.Fly(false); }
         if (v.swimmer && Sailor.Mine != null) { Sailor.Mine.TestLook(() => null); Sailor.Mine.TestDepth(null); }
@@ -1050,6 +1050,8 @@ public class ViewTaker : MonoBehaviour
                 return StandATorch();
             case "poles":
                 return ViewPoles.Stand(Camera.main.transform);
+            case "poles-far":
+                return ViewPoles.Stand(Camera.main.transform, true);
             case "palm":
                 return w.thing;
             case "sail":
@@ -1205,7 +1207,7 @@ public class ViewTaker : MonoBehaviour
         c.cullingMask = 1 << OutlineLayer;
         c.clearFlags = CameraClearFlags.SolidColor;
         c.backgroundColor = Color.magenta;
-        var rt = new RenderTexture(Width, Height, 24);
+        var rt = new RenderTexture(Width, Height, 24) { antiAliasing = Mathf.Max(1, QualitySettings.antiAliasing) };
         c.aspect = (float)Width / Height;
         c.targetTexture = rt;
         c.Render();

@@ -19,6 +19,7 @@ Shader "Boat/Coals"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "../../Air/Shaders/Air.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../World/Shaders/FireLight.hlsl"
 
@@ -35,7 +36,7 @@ Shader "Boat/Coals"
             {
                 Varyings o;
                 o.world = TransformObjectToWorld(v.positionOS.xyz);
-                o.positionCS = TransformWorldToHClip(o.world);
+                o.positionCS = BentClip(o.world);
                 o.normal = TransformObjectToWorldNormal(v.normalOS);
                 float3 scale = float3(length(unity_ObjectToWorld._m00_m10_m20), length(unity_ObjectToWorld._m01_m11_m21), length(unity_ObjectToWorld._m02_m12_m22));
                 o.along = v.positionOS.xyz * scale;
@@ -136,11 +137,12 @@ Shader "Boat/Coals"
             #pragma vertex DepthVert
             #pragma fragment DepthFrag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "../../Air/Shaders/Air.hlsl"
             float4 _BedAt;
             float _Bed;
             struct A { float4 positionOS : POSITION; };
             struct V { float4 positionCS : SV_POSITION; float3 world : TEXCOORD0; };
-            V DepthVert(A v) { V o; o.world = TransformObjectToWorld(v.positionOS.xyz); o.positionCS = TransformWorldToHClip(o.world); return o; }
+            V DepthVert(A v) { V o; o.world = TransformObjectToWorld(v.positionOS.xyz); o.positionCS = BentClip(o.world); return o; }
             half DepthFrag(V i) : SV_Target
             {
                 if (_Bed > 0.5) clip(1.0 - length(i.world.xz - _BedAt.xz) / _BedAt.w);

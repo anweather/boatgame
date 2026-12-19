@@ -656,7 +656,21 @@ compare two runs; a views line's `fog=<0 to 1>` holds a fog bank over the camera
 **One model in every shader (B167).** `Scripts/Air/Shaders/Air.hlsl` (was `FarAir.hlsl`): what is left of a shape at a distance is
 `AirSeen(d) = exp(-d / reach) * exp(-(extra * d)^2)` (`_Air` = 1/reach, extra, where far shapes are drawn nearer, `Reach.DrawnAt`); under the water it is the water's own `exp(-(density * d)^2)`. `Aired` and
 `AiredBy` draw a colour toward the air's (`unity_FogColor`) by it; `EarthBent` sinks a far shape by the curve of the
-world (one radius, the pace's dial, B175: `_WorldShape` from `WorldShapes.Now`, read by `WorldBend` and `WorldShell`, also `SkyCommon`'s `Earth`; `islands-and-land.md`, "The world's radius"). Every shader of ours draws by it in place of URP's `MixFog`: bird,
+world (one radius, the pace's dial, B175: `_WorldShape` from `WorldShapes.Now`, read by `WorldBend` and `WorldShell`, also `SkyCommon`'s `Earth`; `islands-and-land.md`, "The world's radius"). **Everything drawn in the world bends
+by it (F27):** the sea, the land and the far view by `WorldBent` and `EarthBent`; since F27 the lit things too (the
+building kit and so the boats, the players and the village; the sail; the city's test ground) by `Materials/Shaders/KitBent.hlsl`
+(`KIT_BENT`: URP's own vertex for a pass, its clip position made again by `BentClip`), the palms by bending their
+object position before URP's vertex, and the bolt, the fog wall, birds, fish, spray, smoke, flames, coals, the chart in
+the hand, the hull's mask and the city's windows, doorways and people by `BentClip`. The shadow pass is left flat: its
+casters and the places that read it are both where the world is flat, so a shadow falls where it should. The camera
+culls where the world is flat: a thing whose flat place is just over the top of the view, by no more than the drop's
+angle at its distance (d / 2R: 0.29 degree, about 3 pixels, at 6 km on a 600 km world), is culled while its bent
+place would show. Raising the culling frustum by that angle (`Camera.cullingMatrix`) moved URP's shadow cascades
+with it, and with them every near shadow (the palm and beach golden views moved, a mean delta E of 3 to 7, F27), so it is
+left flat. The lint holds it (`tools/work/rules/far.mjs` `unbentFindings`): a thing placed on the screen by
+`TransformWorldToHClip` or `TransformObjectToHClip` unbent, or by URP's own vertex, fails, but the passes over the whole
+screen or into a texture (`unbentKept`). Measured by `tools/views/far/f27-bend-views.txt` and `tools/views/pole_bend.py`:
+a kit pole's top against a block of the island's ground beside it at 1, 3 and 6 km. Every shader of ours draws by it in place of URP's `MixFog`: bird,
 fish, grass, the ground, reef, spray, footprints, smoke, the fog wall, the sea, the far island, its cap, its rain and the
 forest's trees. Since F08 the lit things too (the building kit, so the boats and the village; the sail, the palms, the
 players' hands and sleeves, the bilge water, heaped sand; the city's doorways and test ground) take the air by

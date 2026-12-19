@@ -30,10 +30,11 @@ Shader "Boat/Hull Mask"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "../../Air/Shaders/Air.hlsl"
 
             float4 Vert(float3 position : POSITION) : SV_POSITION
             {
-                return TransformObjectToHClip(position);
+                return BentClip(TransformObjectToWorld(position));
             }
 
             half4 Frag() : SV_Target
