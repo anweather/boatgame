@@ -20,6 +20,9 @@ public class TrailedLines : MonoBehaviour
         public float water;
         public double waterAt = double.NegativeInfinity;
         public bool wasWaiting;
+        public bool hookedTold, hookedSent;
+        public void Hook() => core.Hook();
+        public bool HookedShown => Shared.Keeper ? core.Hooked : hookedTold;
     }
 
     static TrailedLines here;
@@ -130,6 +133,7 @@ public class TrailedLines : MonoBehaviour
         {
             if (line.boat == null) continue;
             if (keeper && line.trailed) Step(line, book, now);
+            if (keeper && line.core.Hooked != line.hookedSent) Told(line);
             Show(line, book);
             if (me != null && me.boat == line.boat) Hand(line, me);
         }
@@ -178,7 +182,7 @@ public class TrailedLines : MonoBehaviour
         var at = FloatAt(line);
         float t = (float)(GameClock.World % 1000.0);
         if (waiting) at.y -= BobDeep * (0.5f + 0.5f * Mathf.Sin(t * BobHz * 2f * Mathf.PI)) + (Mathf.Repeat(t, 1.7f) < 0.25f ? BobDeep : 0f);
-        else if (line.core.Hooked) at.y -= FloatSize * 0.8f;
+        else if (line.HookedShown) at.y -= FloatSize * 0.8f;
         else at.y += FloatSize * 0.3f;
         line.buoy.position = at;
         line.drawn.SetPosition(0, line.coil.position + Vector3.up * 0.05f);
@@ -242,10 +246,11 @@ public class TrailedLines : MonoBehaviour
 
     void Told(Line line)
     {
-        if (Shared.Together && Shared.Joined && Shared.Keeper) Shared.Send.LineState(line.key, line.trailed, line.baited);
+        line.hookedSent = line.core.Hooked;
+        if (Shared.Together && Shared.Joined && Shared.Keeper) Shared.Send.LineState(line.key, line.trailed, line.baited, line.core.Hooked);
     }
 
-    public static void Shown(string key, bool trailed, bool baited)
+    public static void Shown(string key, bool trailed, bool baited, bool hooked)
     {
         var h = Here;
         if (!h.lines.TryGetValue(key, out var line))
@@ -256,5 +261,6 @@ public class TrailedLines : MonoBehaviour
         }
         line.trailed = trailed;
         line.baited = baited;
+        line.hookedTold = hooked;
     }
 }

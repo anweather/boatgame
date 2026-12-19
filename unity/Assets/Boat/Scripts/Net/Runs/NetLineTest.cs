@@ -5,7 +5,10 @@ using UnityEngine;
 // A fishing line out before a friend joins (B442; tools/make/net.mjs <folder> 110 local linelate, -net-test-line): the host throws the raft's line out alone, the joiner comes 40 s later, logs when its machine first shows the line out, then pulls the coil, which must haul it in on both.
 public class NetLineTest : MonoBehaviour
 {
-    public const float ThrowsAt = 14f, PullsAfterSeen = 3f, PullsAnywayAfter = 15f, ShowsWithin = 6f;
+    public const float ThrowsAt = 14f, PullsAfterSeen = 3f, PullsAnywayAfter = 15f, ShowsWithin = 6f, HooksAt = 22f;
+
+    static readonly bool Bite = CommandLine.Has("-net-test-line-bite");
+    bool hooked;
 
     bool thrown, pulled;
     float joinedAt = -1f, seenAt = -1f;
@@ -38,7 +41,13 @@ public class NetLineTest : MonoBehaviour
             lines.Pull(line.key);
             Debug.Log($"NET LINE the host throws the line out from {line.key}, alone");
         }
-        if (!host)
+        if (Bite && host && thrown && !hooked && t >= HooksAt && line.trailed)
+        {
+            hooked = true;
+            line.Hook();
+            Debug.Log($"NET LINE a fish takes the host's hook on {line.key}");
+        }
+        if (!host && !Bite)
         {
             if (joinedAt < 0f) joinedAt = t;
             if (seenAt < 0f && line.trailed)
@@ -55,6 +64,6 @@ public class NetLineTest : MonoBehaviour
         }
         if (GameClock.Now < nextLog) return;
         nextLog = System.Math.Floor(GameClock.Now + 1.0);
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET LINE {0} t={1:0.0} {2} trailed={3} baited={4} players={5}", host ? "host" : "joiner", t, line.key, line.trailed, line.baited, host ? Net.ConnectedClientsIds.Count : 0));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET LINE {0} t={1:0.0} {2} trailed={3} baited={4} hooked={6} players={5}", host ? "host" : "joiner", t, line.key, line.trailed, line.baited, host ? Net.ConnectedClientsIds.Count : 0, line.HookedShown));
     }
 }
