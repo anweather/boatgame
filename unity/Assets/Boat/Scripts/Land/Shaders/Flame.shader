@@ -27,6 +27,7 @@ Shader "Boat/Flame"
 
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "../../Air/Shaders/Air.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
         struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float4 uv : TEXCOORD0; };
@@ -69,7 +70,7 @@ Shader "Boat/Flame"
             Varyings o;
             float3 world = TransformObjectToWorld(v.positionOS.xyz);
             world += normalize(_WorldSpaceCameraPos - world) * _TowardEye;
-            o.positionCS = TransformWorldToHClip(world);
+            o.positionCS = BentClip(world);
             float far = _FogLook.y * distance(world, _WorldSpaceCameraPos);
             o.color = v.color * _Tint;
             o.color.a *= lerp(exp(-far * far), 1.0, _FogThrough);

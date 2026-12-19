@@ -56,7 +56,7 @@ Shader "Boat/Sail"
 
             HLSLPROGRAM
             #pragma target 3.0
-            #pragma vertex LitPassVertex
+            #pragma vertex KitForwardVertex
             #pragma fragment SailForwardFragment
 
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
@@ -83,6 +83,8 @@ Shader "Boat/Sail"
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
+            #include "../../Materials/Shaders/KitBent.hlsl"
+            KIT_BENT(KitForwardVertex, LitPassVertex, positionOS)
             #include "SailSeeThrough.hlsl"
             #include "SailCloth.hlsl"
             #define KIT_SURFACE_HOOK(input, s) ApplySailCloth(input.uv, s)
@@ -139,11 +141,13 @@ Shader "Boat/Sail"
 
             HLSLPROGRAM
             #pragma target 3.0
-            #pragma vertex DepthOnlyVertex
+            #pragma vertex KitDepthVertex
             #pragma fragment SailDepthFragment
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
+            #include "../../Materials/Shaders/KitBent.hlsl"
+            KIT_BENT(KitDepthVertex, DepthOnlyVertex, position)
             #include "SailSeeThrough.hlsl"
 
             half SailDepthFragment(Varyings input) : SV_TARGET
@@ -163,12 +167,14 @@ Shader "Boat/Sail"
 
             HLSLPROGRAM
             #pragma target 3.0
-            #pragma vertex DepthNormalsVertex
+            #pragma vertex KitDepthNormalsVertex
             #pragma fragment SailDepthNormalsFragment
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"
+            #include "../../Materials/Shaders/KitBent.hlsl"
+            KIT_BENT(KitDepthNormalsVertex, DepthNormalsVertex, positionOS)
             #include "SailSeeThrough.hlsl"
 
             void SailDepthNormalsFragment(

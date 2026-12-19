@@ -196,6 +196,7 @@ Scripts/Look/Shaders/Bird.shader              middle
 Scripts/Play/Shaders/ChartSheet.shader near
 Scripts/Materials/Shaders/Kit.shader          middle
 Scripts/Materials/Shaders/KitPatches.hlsl     middle
+Scripts/Materials/Shaders/KitBent.hlsl        near middle far
 Scripts/World/Shaders/KitIndoors.hlsl          middle
 Scripts/World/Shaders/ValleyCells.hlsl         middle
 Scripts/City/Game/Shaders/CityWindows.shader middle

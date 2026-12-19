@@ -64,7 +64,7 @@ Shader "Boat/Fish"
                 p.x += clamp(swim.z * FishBendPerTurn, -FishBendMost, FishBendMost) * bendAt * bendAt;
                 o.height = input.positionOS.y;
                 float3 world = TransformObjectToWorld(p);
-                o.positionCS = TransformWorldToHClip(world);
+                o.positionCS = BentClip(world);
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.airDist = length(world - _WorldSpaceCameraPos);
                 return o;

@@ -2,25 +2,29 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// The white poles of a view (F08, "with poles"): a white pole of the building kit's material and beside it a block of the island's own ground at 10 m, 100 m, 1 km and 5 km off the eye, each as wide and as tall to the eye, fanned across the view and standing on the sea; each one's box in the picture said, so tools/views/pole_haze.py can set the haze on a pole against the haze on the land at its distance.
+// The white poles of a view (F08, "with poles"): a white pole of the building kit's material and beside it a block of the island's own ground at 10 m, 100 m, 1 km and 5 km off the eye (with poles-far, F27: at 1, 3 and 6 km, where the world's bend shows), each as wide and as tall to the eye, fanned across the view and standing on the sea; each one's box in the picture said, so tools/views/pole_haze.py can set the haze on a pole against the haze on the land at its distance, and tools/views/pole_bend.py the pole's top against the land's.
 public static class ViewPoles
 {
     public static readonly float[] Distances = { 10f, 100f, 1000f, 5000f };
     static readonly float[] Bearings = { -22f, -9f, 3f, 14f };
+    public static readonly float[] FarDistances = { 1000f, 3000f, 6000f };
+    static readonly float[] FarBearings = { -14f, -2f, 10f };
     const float Wide = 0.012f, Tall = 0.05f, Apart = 3f, Rise = 4f, Paint = 0.7f;
 
-    public static GameObject Stand(Transform eye)
+    public static GameObject Stand(Transform eye, bool far = false)
     {
+        var distances = far ? FarDistances : Distances;
+        var bearings = far ? FarBearings : Bearings;
         var all = new GameObject("View poles");
         var white = MaterialFaces.Materials.Coloured(KitLook.Cloth, new Color(Paint, Paint, Paint), false, "View pole white");
         var ground = Islands.Instance != null ? Islands.Instance.material : null;
         var f = eye.forward;
         f.y = 0f;
         f.Normalize();
-        for (int i = 0; i < Distances.Length; i++)
+        for (int i = 0; i < distances.Length; i++)
         {
-            float d = Distances[i];
-            var way = Quaternion.AngleAxis(Bearings[i], Vector3.up) * f;
+            float d = distances[i];
+            var way = Quaternion.AngleAxis(bearings[i], Vector3.up) * f;
             var side = new Vector3(way.z, 0f, -way.x);
             float wide = Mathf.Max(0.12f, d * Wide), tall = d * Tall + Rise;
             var foot = new Vector3(eye.position.x, 0f, eye.position.z) + way * d;
