@@ -64,7 +64,7 @@ public sealed class FishingLine
         if (!Baited) return ChanceEnd.None;
         if (Waiting(book)) return Settle(book.Step(now, 1f));
         long last = ChanceBook.TickOf(now);
-        long from = lookedTo == long.MinValue ? last : lookedTo + 1;
+        long from = System.Math.Max(lookedTo == long.MinValue ? last : lookedTo + 1, ChanceBook.StillSeenFrom(now));
         lookedTo = last;
         float odds = TwitchOdds(water);
         if (odds <= 0f) return ChanceEnd.None;
