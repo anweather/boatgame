@@ -40,6 +40,7 @@ public interface ISharedWorld
     void LineChafed(string boat, int mast, float chafe, bool parted, int knots);
     void KnotLine(string boat, int mast);
     void BellRung(bool brought);
+    void IcebergKnock(Vector3 at, float closing, float beam);
     void Switch(int kind);
     void SwitchSound(int kind);
     void Deed(int deed, float hour, Vector2 place);
@@ -97,6 +98,7 @@ public sealed class Alone : ISharedWorld
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) { }
     public void KnotLine(string boat, int mast) { }
     public void BellRung(bool brought) { }
+    public void IcebergKnock(Vector3 at, float closing, float beam) { }
     public void Switch(int kind) { }
     public void SwitchSound(int kind) { }
     public void Deed(int deed, float hour, Vector2 place) { }

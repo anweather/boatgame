@@ -328,6 +328,11 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     [Rpc(SendTo.NotOwner)]
     void SlamRpc(float slam) => Boat.Afloat.HeardSlam(slam);
 
+    public void TellIcebergStruck(Vector3 at, float closing) => IcebergStruckRpc(at, closing);
+
+    [Rpc(SendTo.Server)]
+    void IcebergStruckRpc(Vector3 at, float closing) => Icebergs.HeardStruck(Boat, at, closing);
+
     public void AskBlow(Vector3 force, Vector3 at) => BlowRpc(force, at);
 
     [Rpc(SendTo.Owner)]

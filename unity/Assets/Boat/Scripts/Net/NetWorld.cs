@@ -123,6 +123,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
     public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
     public void BellRung(bool brought) => BellRungRpc(brought);
+    public void IcebergKnock(Vector3 at, float closing, float beam) => IcebergKnockRpc(at, closing, beam);
     public void Switch(int kind) => SwitchRpc(kind);
     public void SwitchSound(int kind) => SwitchSoundRpc(kind);
     public void Deed(int deed, float hour, Vector2 place) => DeedRpc(deed, hour, place);
@@ -217,6 +218,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         if (DockBell.Instance != null) DockBell.Instance.Toll(tolls);
     }
+
+    [Rpc(SendTo.Everyone)]
+    public void IcebergKnockRpc(Vector3 at, float closing, float beam) => Icebergs.Knocked(at, closing, beam);
 
     [Rpc(SendTo.Everyone)]
     public void BellRungRpc(bool brought)
@@ -463,12 +467,15 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         Debug.Log($"NET ice: player {rpc.Receive.SenderClientId} joined, sent the broken ice ({IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered)");
         string bergs = Icebergs.Afloat();
         Debug.Log($"NET ice: and the bergs afloat, {(bergs.Length == 0 ? 0 : bergs.Split('\n').Length)}");
-        IceHeardRpc(text, bergs, RpcTarget.Single(rpc.Receive.SenderClientId, RpcTargetUse.Temp));
+        string rogues = Meteors.Running();
+        Debug.Log($"NET ice: and the rogue waves running, {(rogues.Length == 0 ? 0 : rogues.Split('\n').Length)}");
+        IceHeardRpc(text, bergs, rogues, RpcTarget.Single(rpc.Receive.SenderClientId, RpcTargetUse.Temp));
     }
 
     [Rpc(SendTo.SpecifiedInParams)]
-    void IceHeardRpc(string text, string bergs, RpcParams rpc)
+    void IceHeardRpc(string text, string bergs, string rogues, RpcParams rpc)
     {
+        Debug.Log($"NET waves: the host's rogue waves running heard on joining, {Meteors.TakeRunning(rogues)} raised");
         int added = IceBreaks.Merge(text);
         Debug.Log($"NET ice: the host's broken ice heard on joining, {added} new ({IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered held)");
         int raised = Icebergs.TakeAfloat(bergs);
