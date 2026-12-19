@@ -18,6 +18,7 @@ public class Loose : MonoBehaviour
     public float Back { get; set; }
     public float BackDrawn { get; set; }
     public float Taken { get; set; }
+    public float LetGoAt { get; set; } = -100f;
     public float Mass { get; set; }
 
     public bool OneHanded => Kind == LooseKind.Flax || IsSail || IsTorch || IsMould || IsResin || IsFish || IsPole;
