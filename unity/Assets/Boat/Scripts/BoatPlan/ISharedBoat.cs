@@ -13,4 +13,5 @@ public interface ISharedBoat
     void Jump(Vector3 to, Quaternion turned);
     void AskBreakMast();
     void AskBlow(Vector3 force, Vector3 at);
+    void TellIcebergStruck(Vector3 at, float closing);
 }
