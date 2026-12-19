@@ -105,6 +105,7 @@ public static class CommandLine
         new("-net-test-ice-near", "measure", "off"),
         new("-net-test-iceberg", "measure", "off"),
         new("-net-test-iceberg-late", "measure", "off"),
+        new("-net-test-iceberg-ram", "measure", "off"),
         new("-net-test-joining", "measure", "off"),
         new("-net-test-jump", "measure", "off"),
         new("-net-test-knock", "measure", "off"),

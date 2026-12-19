@@ -6,7 +6,7 @@ import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machi
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 60, at least 50] [local|online] [dock|strain|aground|icenear|point|mastrace|chartleave|linelate|citylate|cityawayjoiner|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley|farleave|knock|knockashore|joining|mastlightning|chafe] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 60, at least 50] [local|online] [dock|strain|aground|icenear|point|mastrace|chartleave|linelate|citylate|cityawayjoiner|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|icebergram|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley|farleave|knock|knockashore|joining|mastlightning|chafe] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -120,6 +120,7 @@ const modes = {
   valley: { joiner: ['-net-test-valley'], hoster: ['-net-test-valley'], aboard: false },
   iceberg: { joiner: ['-net-test-iceberg'], hoster: ['-net-test-iceberg'], aboard: true },
   linelate: { joiner: ['-net-test-line'], hoster: ['-net-test-line'], aboard: true, joinAfter: 40000 },
+  icebergram: { joiner: ['-net-test-iceberg', '-net-test-iceberg-ram'], hoster: ['-net-test-iceberg', '-net-test-iceberg-ram'], aboard: true },
   iceberglate: { joiner: ['-net-test-iceberg', '-net-test-iceberg-late'], hoster: ['-net-test-iceberg', '-net-test-iceberg-late'], aboard: true, joinAfter: 40000 },
   ice: { joiner: ['-net-test-ice'], hoster: ['-net-test-ice'], aboard: true },
   hatchlate: { joiner: ['-net-test-hatch'], hoster: ['-net-test-hatch'], aboard: true, joinAfter: 40000 },
@@ -145,7 +146,7 @@ if (joins > 0 && run < joins + ShortestRun) {
 }
 
 const verdicts = { farleave: (logs, texts) => reports.farLeave(logs), strain: (logs, texts) => reports.strain(logs), mastlightning: (logs, texts) => reports.mastLightning(logs), chafe: (logs, texts) => reports.chafe(logs), far: (logs, texts) => reports.farStorm(logs, false), farswap: (logs, texts) => reports.farStorm(logs, true), warp: (logs, texts) => reports.warp(texts), build: (logs, texts) => reports.build(logs.host, logs.client), tie: (logs, texts) => reports.tie(logs, texts), save: (logs, texts) => reports.save(logs, texts), sleep: (logs, texts) => reports.sleep(logs), games: (logs) => [...reports.games(logs), ...reports.gamesPlayed(logs)], chart: (logs, texts) => reports.chart(logs), fire: (logs, texts) => reports.fire(logs), villagefire: (logs, texts) => reports.villageFire(logs), breeze: (logs, texts) => reports.breeze(logs, texts), gust: (logs, texts) => reports.gust(logs), washup: (logs, texts) => reports.washup(logs, texts), flax: (logs, texts) => reports.flax(logs), sail: (logs, texts) => reports.sail(logs), glass: (logs, texts) => reports.glass(logs, texts), jump: (logs, texts) => reports.jump(logs), torch: (logs, texts) => reports.torch(logs), prints: (logs, texts) => reports.prints(logs), trunks: (logs, texts) => reports.trunks(logs), castles: (logs, texts) => reports.castles(logs), shelf: (logs, texts) => reports.shelf(logs), rest: (logs, texts) => reports.rest(logs), hands: (logs) => reports.hands(logs, reports.handsRun), knock: (logs, texts) => reports.knock(logs, false), knockashore: (logs, texts) => reports.knock(logs, true), icenear: (logs, texts) => reports.iceNear(logs), joining: (logs, texts) => reports.joining(logs), spar: (logs, texts) => reports.spar(logs), lash: (logs, texts) => reports.lash(logs), ashore: (logs, texts) => reports.hands(logs), sandhands: (logs, texts) => reports.sandHands(logs), hurry: (logs, texts) => reports.hurry(logs), own: (logs, texts) => reports.own(logs), moored: (logs, texts) => reports.own(logs), dock: (logs, texts) => reports.dock(logs), haul: (logs, texts) => reports.haul(logs), canoe: (logs, texts) => reports.canoe(logs), ship: (logs, texts) => reports.ship(logs), shiprow: (logs, texts) => reports.shipRow(logs), shipwheel: (logs, texts) => reports.shipWheel(logs), boats: (logs, texts) => reports.boats(logs), skips: (logs, texts) => reports.skips(logs), version: (logs, texts) => reports.version(logs, texts), washupfar: (logs, texts) => reports.washup(logs, texts), switches: (logs, texts) => reports.switches(logs), fly: (logs, texts) => reports.fly(logs), hours: (logs, texts) => reports.hours(logs), edge: (logs, texts) => reports.edge(logs, texts), pull: (logs) => reports.pull(logs), city: (logs) => reports.city(logs), citysail: (logs) => reports.citySail(logs), land: (logs) => reports.land(logs), standins: (logs) => reports.standIns(logs) };
-const judgedInline = ['undefined', 'meteor', 'valley', 'rogue', 'lightning', 'iceberg', 'iceberglate', 'hold', 'quaytie', 'aground', 'point', 'mastrace', 'linelate', 'chartleave', 'crewsave', 'crewload', 'strike', 'harpoon', 'hatchlate', 'icelate', 'ice', 'citydoors', 'citylate', 'cityawayjoiner', 'citytwo', 'cityaway', 'citywalk', 'leave'];
+const judgedInline = ['undefined', 'meteor', 'valley', 'rogue', 'lightning', 'iceberg', 'iceberglate', 'icebergram', 'hold', 'quaytie', 'aground', 'point', 'mastrace', 'linelate', 'chartleave', 'crewsave', 'crewload', 'strike', 'harpoon', 'hatchlate', 'icelate', 'ice', 'citydoors', 'citylate', 'cityawayjoiner', 'citytwo', 'cityaway', 'citywalk', 'leave'];
 if (!Object.hasOwn(verdicts, mode ?? 'undefined') && !judgedInline.includes(mode ?? 'undefined')) {
   console.log(`net.mjs: FAIL, the mode "${mode}" has no verdict: give it one in verdicts (tools/lib/reports.mjs), or judge it below and name it in judgedInline`);
   process.exit(1);
@@ -278,7 +279,7 @@ try {
       say(`the patches: ${agree.length} of ${shared.length} patch steps logged on both the same (hash, burning, broken at the last: ${last})`);
       if (!same || !meant || shared.length === 0 || agree.length < shared.length) code = 1;
     }
-    if (mode === 'iceberg' || mode === 'iceberglate') {
+    if (mode === 'iceberg' || mode === 'iceberglate' || mode === 'icebergram') {
       const lines = (log) => reports.linesOf(log).filter((l) => l.includes('NET ICEBERG berg') || l.includes('NET ICEBERG at tick')).map((l) => l.slice(l.indexOf('NET ICEBERG')));
       for (const l of reports.linesOf(logs.host).filter((l) => l.includes('NET ICEBERG') || l.includes('ICEBERG raised') || l.includes('ICEBERG leg'))) say(`the host: ${l}`);
       for (const l of reports.linesOf(logs.client).filter((l) => l.includes('NET ICEBERG') || l.includes('ICEBERG raised') || l.includes('ICEBERG heard'))) say(`the joiner: ${l}`);
@@ -290,6 +291,20 @@ try {
       const moved = places.length >= 2 && places[0].replace(/.*: \(/, '') !== places[places.length - 1].replace(/.*: \(/, '');
       say(`the berg: ${same ? `both copies raised the same berg and have it in the same place at each of ${places.length} half minutes of its drift${moved ? ', drifting' : ', NOT drifting'}` : `the copies DISAGREE (host ${h.length} lines, joiner ${j.length}; ${shared.length} of ${places.length} places the same)`}`);
       if (!same) code = 1;
+    }
+    if (mode === 'icebergram') {
+      const of = (log, text) => reports.linesOf(log).filter((l) => l.includes(text));
+      for (const l of [...of(logs.host, 'NET ICEBERG the'), ...of(logs.client, 'NET ICEBERG the')]) say(l.slice(l.indexOf('NET ICEBERG')));
+      for (const l of of(logs.host, 'ICEBERG struck by')) say(`the host: ${l.slice(l.indexOf('ICEBERG'))}`);
+      const knocks = [of(logs.host, 'ICEBERG knock heard').length, of(logs.client, 'ICEBERG knock heard').length];
+      const thrown = [of(logs.host, 'ICEBERG thrown down').length, of(logs.client, 'ICEBERG thrown down').length];
+      const struck = of(logs.host, 'ICEBERG struck by');
+      const joinerRan = of(logs.client, 'NET ICEBERG the joiner, alone aboard and running her: the ship struck the berg').length > 0;
+      const holed = struck.length >= 2 && Number((/([\d.]+) L\/s, \d+ patches broken/.exec(struck[1]) ?? [])[1] ?? 0) > 0;
+      say(`the knock of the hull on the ice heard: the host ${knocks[0]}, the joiner ${knocks[1]} (#1388: each must hear the host's strike and the joiner's)`);
+      say(`thrown down on deck by the host's strike: the host ${thrown[0]}, the joiner ${thrown[1]} (#1373: both)`);
+      say(`the joiner's own run onto the berg: ${joinerRan ? 'struck' : 'NOT struck'}, the keeper's strikes logged ${struck.length}${holed ? ', the second holing her' : ', the second NOT holing her'} (#1372)`);
+      if (knocks[0] < 2 || knocks[1] < 2 || thrown[0] < 1 || thrown[1] < 1 || !joinerRan || !holed) code = 1;
     }
     if (mode === 'hold') {
       const rows = (log, who) => reports.linesOf(log).filter((l) => l.includes(`NET HOLD ${who} at`)).map((l) => ({ t: Number((l.match(/at ([\d.]+) s/) ?? [])[1]), holds: (l.match(/holding (.*?), the rudder/) ?? [])[1] ?? '', rudder: Number((l.match(/rudder (-?[\d.]+) deg/) ?? [])[1]) }));

@@ -372,6 +372,8 @@ public class Icebergs : MonoBehaviour
         SeaHeightSources.Add(new RingInSea(new RingRise(group), r.WaveShallowShare));
     }
 
+    public static bool StruckSince(Boat boat, float since) => Instance != null && Instance.struckAt.TryGetValue(boat, out float at) && at >= since;
+
     public static void Struck(IcebergBody berg, Collision hit)
     {
         if (Instance == null || !Shared.Keeper || hit.rigidbody == null || hit.contactCount == 0) return;
