@@ -149,7 +149,8 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - **Knocked down** (B296, D24; `KnockedDown` and `HelpUp`, pure C# in the core; in play by `SailorKnocked.cs`): a blow that
   changes a sailor's speed by `KnocksAt` (4 m/s) or more puts them down (`Blow`, true when the hands must let go):
   lying (`Pose`, Rest's lying pose), the hands holding and taking nothing, no walking and no jump, the eyes still
-  free (`Gate` on the frame's `SailorIntent`). A crewmate's hand held on them `HelpTakes` (2 s) helps them up, the
+  free (`Gate` on the frame's `SailorIntent`); the rest's pose goes through it (`KnockedDown.Next`, from `Settle`: #1357,
+  wading the rest stood a knocked body up and it stood frozen 30 s, which a friend could not help up). A crewmate's hand held on them `HelpTakes` (2 s) helps them up, the
   help starting again if the hand lets go; alone they come to after `ComesToAfter` (30 s); down in the water they
   wash up (`KnockEnd.WashedUp`, for the washed-up start) when alone; with a boat near (`Step`'s `boatNear`, `WashUp`'s
   `BoatWithin`) they float limp, a hand in the water pulling aboard (`PullAboard`) rather than helping up, and come to
@@ -412,6 +413,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   weather, all keys a join code or an address is typed with), and M does not mute the voice (`NetVoice.Update`; one join
   code in four holds an M). `node tools/measure/play/join-keys.mjs` types them on the join code's page and the Play
   together page with a keyboard made by the Input System and checks nothing moved, then that each works with the menu shut.
+- **Aboard, the test helm's keys are off (#1394):** Tab, the pad's Y, Backspace and the weather keys (`[ ] , . \ 9 0`)
+  work only at the test helm (F1, `Helm.Aboard(false)`); aboard only F5 and F4 remain (`Helm.Hours`). In play Y threw
+  the player onto the stowed canoe and Backspace undid a sinking or a split mast. Tab passes over a stowed boat.
 - **Flying** (B243, B317; the Debug page's "Fly", then "Stop flying", or both sticks clicked together, `SailorIntent.flyToggled`,
   which never also toggles the run; `Sailor.Fly`, `Flight`): a debug way of getting about, never in the game proper. It starts
   where you stand (`at` taken from the body when not aboard; B317 measured 0 m moved on the dock, the wrecked island, the

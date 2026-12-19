@@ -155,6 +155,34 @@ public class GoalsTests
     }
 
     [Test]
+    public void TenDocksATenthOfADayApartPayOneDaysWage()
+    {
+        var crew = new Crewing();
+        var h = new Hireling { name = "Aru", knack = Knack.Rows, wage = 2 };
+        crew.Hire(h, 0);
+        var box = new Hoard(HoardKind.Strongbox) { coins = 100 };
+        for (int k = 1; k <= 10; k++) crew.PayDay(box, Stall.Day * k / 10.0);
+        Assert.AreEqual(100 - h.wage, box.coins);
+        Assert.AreEqual(0, crew.Owed(Stall.Day));
+    }
+
+    [Test]
+    public void APartOfABronzeIsOwedUntilItIsWhole()
+    {
+        var crew = new Crewing();
+        var h = new Hireling { name = "Aru", knack = Knack.Rows, wage = 3 };
+        crew.Hire(h, 0);
+        var box = new Hoard(HoardKind.Strongbox) { coins = 100 };
+        crew.PayDay(box, Stall.Day * 0.2);
+        Assert.AreEqual(100, box.coins);
+        crew.PayDay(box, Stall.Day * 0.5);
+        Assert.AreEqual(99, box.coins);
+        Assert.AreEqual(5, crew.Owed(Stall.Day * 2));
+        crew.PayDay(box, Stall.Day * 2);
+        Assert.AreEqual(100 - 6, box.coins);
+    }
+
+    [Test]
     public void TheBoardIsTheSameForTheSameDayAndChangesWithTheDay()
     {
         var sea = new Sea();

@@ -1107,7 +1107,10 @@ sums in `Scripts/Ice/IceWall.cs` (`core/Tests.Ice/IceWallTests.cs`), drawn by `I
     180, growlers 480 at the face's foot); each kind is drawn only within its `Reach` of the eye (bergs 9 km, growlers 900 m).
     Pieces never overlap (a fine piece in a big one's room is dropped).
   - **Clear of the face and the land:** a piece whose drift brings it within `Clear` (18 m) of the face or an island's
-    reach sinks out of sight over `ClearFade` (40 m) (`Clearance`, `Shown`), so the drift never puts ice through rock.
+    reach sinks out of sight over `ClearFade` (40 m) (`Clearance`, `Shown`), so the drift never puts ice through rock. A
+    bite's chunks and a shattered piece's fragments break off close to the face, so each starts with `Clear + ClearFade`
+    of clearance to spare, fading out as it drifts its first `ClearFade` (about 4.5 minutes, `BornLift`); after that it
+    sinks as the seed's ice does (issue 1383).
   - **Its shape:** rings of sides round the piece and a cap (`Shape`); a berg tabular, domed or a pinnacle, with a
     waterline notch where the sea has cut it.
   - **Calving:** the face is cut into 250 m stretches; each calves once every one to two hours (`Every`), when and how

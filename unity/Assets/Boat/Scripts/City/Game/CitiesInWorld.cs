@@ -36,8 +36,8 @@ public class CitiesInWorld : MonoBehaviour
         Instance = this;
         enabled = Wanted;
         if (Wanted) CityHouses.WarmLetters();
-        Shared.IslandsHere = () => IslandsOf(MadeIslandsInPlay.On, Islands.Instance != null ? Islands.Instance.seed : 0);
-        Shared.IslandsFollow = asked => FollowTheHost((asked & 1) != 0, asked >> 1);
+        Shared.IslandsHere = () => IslandsSent.Pack(MadeIslandsInPlay.On, Islands.Instance != null ? Islands.Instance.seed : 0);
+        Shared.IslandsFollow = asked => FollowTheHost(IslandsSent.Made(asked), IslandsSent.Seed(asked));
         Islands.Unlaid = Unlaid;
     }
 
@@ -165,8 +165,6 @@ public class CitiesInWorld : MonoBehaviour
             skylineOf, s.buildings, s.crossed, s.landmarks, s.Triangles, s.lights.Count, bytes / 1024.0, lights != null ? 2 : 1, took * 1000.0, s.windows);
         Debug.Log("CITY SKYLINE " + SkylineSaid);
     }
-
-    public static int IslandsOf(bool made, int seed) => (made ? 1 : 0) | (seed << 1);
 
     static bool Wanted => MadeIslandsInPlay.On && !CityStart.In && !CommandLine.Has(OffFlag);
 

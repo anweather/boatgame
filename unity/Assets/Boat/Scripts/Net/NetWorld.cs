@@ -48,8 +48,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     readonly NetworkVariable<Vector4> seaByHand = new();
     readonly NetworkVariable<double> breezeUntil = new(double.NegativeInfinity);
     readonly NetworkVariable<Vector2> fairToward = new(Vector2.zero);
-    readonly NetworkVariable<int> islands = new();
-    int islandsFollowed;
+    readonly NetworkVariable<long> islands = new();
+    long islandsFollowed;
     readonly NetworkVariable<double> gustStrikes = new(double.NaN);
     readonly NetworkVariable<Vector2> gustPlace = new();
     readonly NetworkVariable<Vector4> mastPlace = new();
@@ -399,7 +399,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     System.Collections.IEnumerator JoiningPlanned()
     {
         double hostWorld = HostClockNow() + worldAhead.Value;
-        yield return LeapPlanned.Until(LeapPlanned.Plan(hostWorld, LeapPlanned.PlacesNow(), new[] { LeapPlanned.EyeNow() }), "joining the host");
+        yield return LeapPlanned.Until(LeapPlanned.Plan(hostWorld, LeapPlanned.PlacesNow(), new[] { LeapPlanned.EyeNow() }, hourShift.Value), "joining the host");
         GameClock.UseHost(HostClockNow);
         joinPlanned = true;
     }
@@ -576,7 +576,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
                 hostClock.Value = new HostClock { now = GameClock.Now, server = server, times = GameClock.Multiplier };
             if (System.Math.Abs(GameClock.Ahead - worldAhead.Value) > 0.02) worldAhead.Value = GameClock.Ahead;
             if (!pace.Value.Value.Equals(Pace.Settings)) pace.Value = new ForceNetworkSerializeByMemcpy<PaceSettings>(Pace.Settings);
-            int made = Shared.IslandsHere != null ? Shared.IslandsHere() : 0;
+            long made = Shared.IslandsHere != null ? Shared.IslandsHere() : 0L;
             if (islands.Value != made) islands.Value = made;
             if (sky != null)
             {

@@ -64,6 +64,8 @@ public sealed class HullWater
     public Vector3 Torque { get; private set; }
     public float Slam { get; private set; }
     public readonly Vector3[] TorqueByKind = new Vector3[4];
+    public enum Kind { Held, Viscous, Pressure, Suction, Eddy, Slam, WaveDrag }
+    public readonly Vector3[] ForceByKind = new Vector3[7];
 
     public bool Loaded => local != null;
     public Vector3 CrestVelocity { get; private set; }
@@ -186,6 +188,7 @@ public sealed class HullWater
         float mass = body.Mass;
         Vector3 forceSum = Vector3.zero, torqueSum = Vector3.zero;
         for (int k = 0; k < 4; k++) TorqueByKind[k] = Vector3.zero;
+        for (int k = 0; k < ForceByKind.Length; k++) ForceByKind[k] = Vector3.zero;
         Vector3 waterSum = Vector3.zero;
         foreach (var p in pieces)
         {
@@ -203,6 +206,8 @@ public sealed class HullWater
             Vector3 pressed = deep > 1e-6f ? (p.a * p.da + p.b * p.db + p.c * p.dc + (p.a + p.b + p.c) * deep) / (4f * deep) : at;
             Vector3 heldTurn = Vector3.Cross(pressed - centre, held);
             TorqueByKind[0] += heldTurn;
+            ForceByKind[(int)Kind.Held] += held;
+            Vector3 swirled = Vector3.zero, rubbed = Vector3.zero, pushed = Vector3.zero, pulled = Vector3.zero;
             body.AddForceAtPosition(held, pressed);
             Vector3 force = Vector3.zero;
             Vector3 arm = at - centre;
@@ -213,6 +218,7 @@ public sealed class HullWater
                 float vr = Vector3.Dot(pointVelocity - body.Velocity, n);
                 Vector3 swirl = -WaterDensity * tuning.eddy * area * Mathf.Abs(vr) * vr * n;
                 force += swirl;
+                swirled = swirl;
                 TorqueByKind[2] += Vector3.Cross(arm, swirl);
             }
 
@@ -223,6 +229,7 @@ public sealed class HullWater
                 Vector3 vt = v - Vector3.Dot(v, n) * n;
                 Vector3 viscous = -0.5f * WaterDensity * cf * area * vt.magnitude * vt;
                 force += viscous;
+                rubbed = viscous;
                 TorqueByKind[1] += Vector3.Cross(arm, viscous);
 
                 float cos = Vector3.Dot(v / vm, n);
@@ -237,22 +244,30 @@ public sealed class HullWater
                 {
                     Vector3 push = -(tuning.pressureLinear * r + tuning.pressureQuadratic * r * r) * slide * area * Mathf.Pow(cos, tuning.pressureFalloff) * n;
                     force += push;
+                    pushed = push;
                     TorqueByKind[2] += Vector3.Cross(arm, push);
                 }
                 else
                 {
                     Vector3 pull = (tuning.suctionLinear * r + tuning.suctionQuadratic * r * r) * slide * area * Mathf.Pow(-cos, tuning.suctionFalloff) * n;
                     force += pull;
+                    pulled = pull;
                     TorqueByKind[3] += Vector3.Cross(arm, pull);
                 }
             }
 
             float stops = wetAll > 0f ? mass * area / wetAll * (pointVelocity - p.water).magnitude / dt : 0f;
+            float kept = 1f;
             if (force.sqrMagnitude > stops * stops)
             {
-                force *= stops / force.magnitude;
+                kept = stops / force.magnitude;
+                force *= kept;
                 Capped++;
             }
+            ForceByKind[(int)Kind.Eddy] += swirled * kept;
+            ForceByKind[(int)Kind.Viscous] += rubbed * kept;
+            ForceByKind[(int)Kind.Pressure] += pushed * kept;
+            ForceByKind[(int)Kind.Suction] += pulled * kept;
             body.AddForceAtPosition(force, at);
             forceSum += held + force;
             torqueSum += heldTurn + Vector3.Cross(arm, force);
@@ -362,6 +377,7 @@ public sealed class HullWater
             sum *= most / sum.magnitude;
         }
         Slam = sum.magnitude;
+        ForceByKind[(int)Kind.Slam] = sum;
         return sum;
     }
 
@@ -377,6 +393,7 @@ public sealed class HullWater
         if (tuning.planingDrag > 0f) share = Mathf.Min(share, tuning.planingDrag);
         if (tuning.speedWall > 0f) share += tuning.speedWall * Mathf.Pow(x, WallSteepness);
         float drag = Mathf.Min((tuning.dragMass > 0f ? tuning.dragMass : body.Mass) * Gravity * share, body.Mass * Mathf.Abs(along) / dt);
+        ForceByKind[(int)Kind.WaveDrag] = -Mathf.Sign(along) * drag * fwd;
         if (ownBody) body.AddForce(-Mathf.Sign(along) * drag * fwd);
         else body.AddForceAtPosition(-Mathf.Sign(along) * drag * fwd, body.Position);
     }

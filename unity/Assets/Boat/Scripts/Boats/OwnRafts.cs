@@ -344,7 +344,7 @@ public class OwnRafts : MonoBehaviour
             var r = rafts[i];
             if (r == null || r.Stowed) continue;
             list.Add(new SaveGame.OwnRaft { owner = Book.OwnerOf(i) ?? "", raft = i, at = r.transform.position, turn = r.transform.rotation, tiedTo = PostNumber(r.Afloat.TiedTo), tieLength = r.Afloat.TieLength, water = r.Bilge != null ? r.Bilge.Water : 0f,
-                cloth = (int)r.Rig.Cloth, mastBroken = r.Rig.MastBroken, sailSet = r.Sail != null ? r.Sail.set : 0f, sheet = r.Sail != null ? r.Sail.sheet : 0f, rudder = r.Rudder != null ? r.Rudder.set : 0f,
+                cloth = (int)r.Rig.Cloth, mastBroken = r.Rig.NeedsAMast, sailSet = r.Sail != null ? r.Sail.set : 0f, sheet = r.Sail != null ? r.Sail.sheet : 0f, rudder = r.Rudder != null ? r.Rudder.set : 0f,
                 anchorOut = r.Anchor != null && !r.Gear.ConeOnLine ? r.Anchor.Out : 0f, anchorStone = r.Anchor != null ? r.Anchor.Stone : Vector3.zero, anchorOnBed = r.Anchor != null && r.Anchor.OnBed });
         }
         return list;

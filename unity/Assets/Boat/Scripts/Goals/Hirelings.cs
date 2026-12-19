@@ -18,7 +18,11 @@ public sealed class Hireling
     public int wage;
     public double paidTo;
 
-    public int Owed(double now) => now <= paidTo ? 0 : (int)System.Math.Ceiling((now - paidTo) / Stall.Day * wage);
+    const double Slack = 1e-9;
+
+    public int Owed(double now) => now <= paidTo ? 0 : (int)System.Math.Floor((now - paidTo) / Stall.Day * wage + Slack);
+
+    public void Paid(int bronze) => paidTo += bronze * Stall.Day / wage;
 }
 
 public sealed class Crewing
@@ -32,7 +36,7 @@ public sealed class Crewing
         float U(int k) => Seeded.Unit(worldSeed, place, day * 16 + slot, k);
         var knack = (Knack)(int)(U(1) * 5.999f);
         string[] names = { "Aru", "Tama", "Hine", "Kele", "Mosi", "Rua", "Sefa", "Ira", "Nalu", "Pita", "Oma", "Lagi" };
-        return new Hireling { name = names[(int)(U(2) * names.Length * 0.999f)], knack = knack, wage = 2 + (int)(U(3) * 4f) + (knack == Knack.Dives ? 2 : 0) };
+        return new Hireling { name = names[(int)(U(2) * names.Length * 0.999f)], knack = knack, wage = 3 + (int)(U(3) * 4f) + (knack == Knack.Dives ? 2 : 0) };
     }
 
     public void Hire(Hireling h, double now)
@@ -54,9 +58,11 @@ public sealed class Crewing
         foreach (var h in hands)
         {
             int owed = h.Owed(now);
-            if (owed == 0 || (port != null ? strongbox.MoveCoins(port, owed) : strongbox.Spend(owed)))
+            if (owed == 0)
+                continue;
+            if (port != null ? strongbox.MoveCoins(port, owed) : strongbox.Spend(owed))
             {
-                h.paidTo = System.Math.Max(h.paidTo, now);
+                h.Paid(owed);
                 continue;
             }
             if ((now - h.paidTo) / Stall.Day > MostDaysOwed) left.Add(h);

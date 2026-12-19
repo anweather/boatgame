@@ -88,13 +88,13 @@ public class ChanceBagTests
             {
                 double began = 30.0 + n * ChanceBook.Gap;
                 Assert.IsTrue(host.Begin(ChanceKind.Bite, 9, began, 1f));
-                crew.Heard(host.Shared);
+                crew.Heard(host.Shared, began);
                 var hostEnd = host.Step(began + 10, 1f);
-                crew.Heard(host.Shared);
+                crew.Heard(host.Shared, began + 10);
                 var crewEnd = crew.Step(began + 10.5, 1f);
                 Assert.AreEqual(hostEnd, crewEnd, $"bite {n}: the crew member's book settles it as the host's");
                 Assert.AreEqual(host.Harmless(ChanceKind.Bite), crew.Harmless(ChanceKind.Bite), $"bite {n}");
-                crew.Heard(host.Shared);
+                crew.Heard(host.Shared, began + 10.5);
                 Assert.AreEqual(host.Harmless(ChanceKind.Bite), crew.Harmless(ChanceKind.Bite), $"bite {n}, heard again");
                 if (hostEnd == ChanceEnd.Happened) bites++; else harmless++;
             }
