@@ -518,7 +518,7 @@ public class CityWalk : MonoBehaviour
         return string.Join("; ", said);
     }
 
-    public const float PastMost = 0.1f, PieceIn = 0.05f, BeforeTheDoor = 0.8f, PushedFor = 3f, LockedFor = 4f;
+    public const float PastMost = 0.1f, PieceIn = 0.05f, BeforeTheDoor = 0.8f, PushedFor = 3f, LockedFor = 4f, ClearWithin = 4f;
 
     public static System.Collections.IEnumerator PushByHand(CityIndoorsShown doors, int doorway)
     {
@@ -529,6 +529,15 @@ public class CityWalk : MonoBehaviour
         s.TestLook(() => at);
         float until = GameClock.Time + 0.4f;
         while (GameClock.Time < until) yield return null;
+        string inTheWay = InTheWay(s, leaf);
+        if (inTheWay != null)
+        {
+            float blockedFrom = GameClock.Time;
+            until = GameClock.Time + ClearWithin;
+            while (GameClock.Time < until && InTheWay(s, leaf) != null) yield return null;
+            string still = InTheWay(s, leaf);
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY WALK door {0}: the hand's way to it {1}, {2}", doorway, inTheWay, still == null ? $"clear after {GameClock.Time - blockedFrom:0.0} s" : $"still {still} after {ClearWithin:0} s"));
+        }
         s.TestClose(true);
         yield return null;
         yield return null;
@@ -540,6 +549,17 @@ public class CityWalk : MonoBehaviour
             until = GameClock.Time + 0.6f;
             while (GameClock.Time < until) yield return null;
         }
+    }
+
+    static string InTheWay(Sailor s, Collider leaf)
+    {
+        var cam = Camera.main;
+        if (cam == null) return "seen by no camera";
+        float reach = s.ArmsReach + CityIndoorsShown.ReachOver;
+        if (!Physics.Raycast(cam.transform.position, cam.transform.forward, out var hit, reach, ~0, QueryTriggerInteraction.Ignore))
+            return string.Format(System.Globalization.CultureInfo.InvariantCulture, "out of reach ({0:0.00} m to the leaf, the hand reaches {1:0.00} m)", Vector3.Distance(cam.transform.position, leaf.ClosestPoint(cam.transform.position)), reach);
+        if (hit.collider == leaf) return null;
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "blocked by {0} at {1:0.00} m", hit.collider.name, hit.distance);
     }
 
     public static string lockedTried = "";
