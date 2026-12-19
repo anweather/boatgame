@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { here, root, runGame } from '../lib/machine.mjs';
-import { buildSource, cutShort, difference, firstMastHeld, needsBuild, runEnding, stoppedEarly, tourFile } from '../lib/tour.mjs';
+import { buildSource, difference, needsBuild, runEnding, runFaults, tourFile } from '../lib/tour.mjs';
 import { take as takeLock } from '../lib/lock.mjs';
 
 const usage = `node tools/check/tour.mjs [quick] [repeat <n>] [from <seconds>] [times <x>] [file to write, default this machine's: tools/check/tour.txt and tools/check/tour-quick.txt on the PC,
@@ -77,8 +77,6 @@ async function once(file, log) {
   rmSync(begun, { force: true });
 }
 
-const startUpright = (f) => { const l = read(f).split('\n').find((x) => x.startsWith('0 the start aboard')); return !l || /\| upright$/.test(l); };
-
 const seconds = (start) => Math.floor((Date.now() - start) / 1000);
 const lastLine = (f) => read(f).trimEnd().split('\n').pop();
 
@@ -97,7 +95,14 @@ if (repeat) {
     files.push(file);
   }
   const s = spawnSync(process.execPath, [path.join(root, 'tools', 'check', 'tour-spread.mjs'), ...files], { stdio: 'inherit' });
-  process.exit(s.status ?? 1);
+  let faulty = false;
+  files.forEach((f, k) => {
+    for (const fault of runFaults(read(f))) {
+      console.log(`run ${k + 1}: ${fault}`);
+      faulty = true;
+    }
+  });
+  process.exit(faulty ? 1 : s.status ?? 1);
 }
 
 await takeLock('tour.mjs');
@@ -110,20 +115,8 @@ if (existsSync(out)) {
   for (const l of difference(out, out + '.new')) console.log(l);
 }
 renameSync(out + '.new', out);
-const ended = read(out).split('\n').find((l) => l.startsWith(cutShort) || l.startsWith(stoppedEarly));
-if (ended?.startsWith(cutShort)) {
-  console.log(`the run cut short: the game did not finish in ${TourSeconds} s of the clock (the Editor open beside it, or too slow a frame?)`);
-  process.exit(1);
-}
-if (ended) {
-  console.log(ended);
-  process.exit(1);
-}
-if (firstMastHeld(read(out))) {
-  console.log('the first crossing: the gust did NOT break the mast (line 9)');
-  process.exit(1);
-}
-if (!startUpright(out)) {
-  console.log('the start aboard: the raft did NOT stay upright, or its game wrote no line (line 0)');
-  process.exit(1);
-}
+const ran = read(out);
+const faults = runFaults(ran);
+for (const fault of faults) console.log(fault);
+if (faults.some((f) => f.startsWith('the run cut short'))) console.log(`(the game did not finish in ${TourSeconds} s of the clock: the Editor open beside it, or too slow a frame?)`);
+if (faults.length) process.exit(1);
