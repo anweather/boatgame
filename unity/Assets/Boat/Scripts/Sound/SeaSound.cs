@@ -134,6 +134,7 @@ public class SeaSound : MonoBehaviour
             {
                 lastStruck = near.Afloat.StruckAt;
                 Voices.Play("Landing", landing, null, Mathf.Clamp01(near.Afloat.StruckBy / 4f) * close * volume * 0.8f, 0.55f);
+                Debug.Log($"SEA thump heard: {near.name} struck at {near.Afloat.StruckBy:0.00} m/s{(near.remote ? ", run by another machine" : "")}");
             }
             if (near.Afloat.Slam > 0.8f && GameClock.Time - lastLanding > 0.35f)
             {
