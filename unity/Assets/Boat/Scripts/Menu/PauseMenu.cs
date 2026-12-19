@@ -701,8 +701,8 @@ public class PauseMenu : MonoBehaviour
                 var yard = CanoeYard.Instance;
                 save.canoeLogs = yard.LogsIn;
                 save.canoeLumps = yard.LumpsIn;
-                save.canoeLogsAt = double.IsNaN(yard.LogsAt) ? -1.0 : yard.LogsAt;
-                save.canoeLumpsAt = double.IsNaN(yard.LumpsAt) ? -1.0 : yard.LumpsAt;
+                save.canoeLogsAt = double.IsNaN(yard.LogsAt) ? SaveGame.NoTime : yard.LogsAt;
+                save.canoeLumpsAt = double.IsNaN(yard.LumpsAt) ? SaveGame.NoTime : yard.LumpsAt;
             }
             if (OwnRafts.Instance != null) save.ownRafts = OwnRafts.Instance.Saved();
             if (OwnRafts.Instance != null) OwnRafts.Instance.SaveShip(save);
@@ -1013,7 +1013,7 @@ public class PauseMenu : MonoBehaviour
         Debug.Log($"SAVE patches read for {PatchThings.All.Count} things");
         if (Sandcastles.Instance != null) Sandcastles.Instance.Clear();
         if (Loom.Instance != null) Loom.Instance.Load(save.loomSince, save.loomWoven);
-        if (CanoeYard.Instance != null) CanoeYard.Instance.Load(save.canoeLogs, save.canoeLumps, save.canoeLogsAt < 0.0 ? double.NaN : save.canoeLogsAt, save.canoeLumpsAt < 0.0 ? double.NaN : save.canoeLumpsAt);
+        if (CanoeYard.Instance != null) CanoeYard.Instance.Load(save.canoeLogs, save.canoeLumps, save.canoeLogsAt == SaveGame.NoTime ? double.NaN : save.canoeLogsAt, save.canoeLumpsAt == SaveGame.NoTime ? double.NaN : save.canoeLumpsAt);
         if (OwnRafts.Instance != null) OwnRafts.Instance.Load(save.ownRafts, save.BoatsSaved);
         if (OwnRafts.Instance != null) OwnRafts.Instance.LoadShip(save);
         if (raft != null && !raft.Stowed && save.tiedTo == OwnRafts.TiedToHerMooring && OwnRafts.Instance != null && OwnRafts.Instance.ShipMooring != null) raft.Afloat.ShowTie(OwnRafts.Instance.ShipMooring, save.tieLength);
