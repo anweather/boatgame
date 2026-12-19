@@ -152,7 +152,10 @@ shaders in each one's `Shaders/`. The day and the night: D15,
     veils' weather map is read through the cubic filter (`Region2Soft`), so its 1 km texels leave no creases. Films:
     `tools/views/far/b389-horizon-views.txt`, measured by `tools/views/horizon_dashes.py`.
   - **Anti-aliasing (B405, the user, after B404: "I still see the flicker ... on the trees ... in the lower part of
-    the sky"):** the PC's pipeline (`Assets/Settings/PC_RPAsset.asset`) draws with four samples (MSAA x4); before, none.
+    the sky"):** the picture is drawn with four samples a pixel (MSAA x4) while the menu's **Edge smoothing** is on, as
+    it is unless the player turns it off (the user, 2026-12-19, at about 14% of a frame on the bench); off, one sample, the
+    picture before B405. `Settings.Smoothing`, kept as `settings.smooth`, set on the pipeline by `SettingsApplied.Apply`
+    (`SamplesFor`; the Editor's own count put back when Play mode ends); the PC's pipeline asset holds four too.
     The flicker was the swaying fronds' and branches' thin edges jumping a whole pixel from frame to frame against the
     bright sky (still camera, the sky alone moved 0.3 of 255 a frame on average). The views' own frame
     (`ViewTaker.DrawOffScreen`) takes the same sample count (`QualitySettings.antiAliasing`), so the pictures and

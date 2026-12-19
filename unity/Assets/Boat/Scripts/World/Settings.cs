@@ -2,7 +2,7 @@ using UnityEngine;
 
 // What a player sets in the menu and keeps between runs (B14): how loud the world and the voices are, how
 // fast the mouse and the pad turn the view and whether up is down, full screen or a window and its size,
-// how much detail the picture has, how wide the view is, and first or third person (B244). Kept in PlayerPrefs, or in a run given a folder of its own in a file there (GameFolder, T73); pushed to where each acts
+// how much detail the picture has, whether its edges are smoothed (B405, on by default), how wide the view is, and first or third person (B244). Kept in PlayerPrefs, or in a run given a folder of its own in a file there (GameFolder, T73); pushed to where each acts
 // by Apply (at the start, from PauseMenu, and after every change).
 public static class Settings
 {
@@ -19,7 +19,7 @@ public static class Settings
     public static float Fov = FovDefault;
     public static bool ThirdPerson;
     public static bool PlayersHurtPlayers;
-    public static bool Smoothing;
+    public static bool Smoothing = true;
 
     public static bool SizeGiven
     {
@@ -57,6 +57,7 @@ public static class Settings
         Fov = Mathf.Clamp(GameFolder.GetFloat(Key + "fov", FovDefault), 60f, 100f);
         ThirdPerson = GameFolder.GetInt(Key + "third", 0) != 0;
         PlayersHurtPlayers = GameFolder.GetInt(Key + "hurt", 0) != 0;
+        Smoothing = GameFolder.GetInt(Key + "smooth", 1) != 0;
         var args = CommandLine.Given;
         int k = System.Array.IndexOf(args, "-settings-window");
         if (k >= 0 && k + 2 < args.Length && int.TryParse(args[k + 1], out int sw) && int.TryParse(args[k + 2], out int sh))
@@ -85,13 +86,14 @@ public static class Settings
         GameFolder.SetFloat(Key + "fov", Fov);
         GameFolder.SetInt(Key + "third", ThirdPerson ? 1 : 0);
         GameFolder.SetInt(Key + "hurt", PlayersHurtPlayers ? 1 : 0);
+        GameFolder.SetInt(Key + "smooth", Smoothing ? 1 : 0);
         GameFolder.SaveSettings();
     }
 
     public static void Reset()
     {
         Sound = SoundDefault; Voices = VoicesDefault; Mouse = MouseDefault; Pad = PadDefault; InvertY = false;
-        FullScreen = true; Width = Height = 0; Detail = DetailDefault; Fov = FovDefault; ThirdPerson = false;
+        FullScreen = true; Width = Height = 0; Detail = DetailDefault; Fov = FovDefault; ThirdPerson = false; Smoothing = true;
     }
 
     public static int PlayerNumber
@@ -108,6 +110,6 @@ public static class Settings
         }
     }
 
-    public static readonly string[] Keys = { "sound", "voices", "mouse", "pad", "invert", "fullscreen", "width", "height", "detail", "fov", "third", "player" };
+    public static readonly string[] Keys = { "sound", "voices", "mouse", "pad", "invert", "fullscreen", "width", "height", "detail", "fov", "third", "smooth", "player" };
     public static string KeyOf(string name) => Key + name;
 }
