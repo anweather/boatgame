@@ -58,6 +58,15 @@ public class HelpUpTests
     }
 
     [Test]
+    public void AHelperOnItsFeetAshoreHelpsAsOneOnADeckDoes()
+    {
+        Assert.IsTrue(HelpUp.HelperStands(false, false, false), "standing on the beach, the dock or the village's ground");
+        Assert.IsFalse(HelpUp.HelperStands(true, false, false), "swimming: a hand in the water pulls aboard, never helps up");
+        Assert.IsFalse(HelpUp.HelperStands(false, true, false), "in the air");
+        Assert.IsFalse(HelpUp.HelperStands(false, false, true), "both hands in the sand");
+    }
+
+    [Test]
     public void TheHelpIsHeardOnlyWhileItKeepsArriving()
     {
         var heard = new HelpHeard();

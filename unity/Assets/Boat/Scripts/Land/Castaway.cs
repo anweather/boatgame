@@ -881,17 +881,8 @@ public class Castaway : MonoBehaviour
             sky.force = on ? StormSky : (WeatherCells.Local?)null;
             sky.driveSea = !on;
         }
-        if (on && sea.Here && Shared.Keeper)
-        {
-            var w = sea.Weather;
-            w.windStrength = 5.4f;
-            w.gusts = 1f;
-            w.swellHeight = 6f;
-            w.swellLength = 260f;
-            if (w.windToward.sqrMagnitude < 0.01f) w.windToward = new Vector2(-0.6f, -0.8f);
-            w.swellToward = w.windToward;
-            sea.InScene.weather = w;
-        }
+        if (sea.InScene != null) sea.InScene.SeaBelowByHand = on ? ForcedStorm.SeaBelow : 0f;
+        if (on && sea.Here && Shared.Keeper) sea.InScene.weather = ForcedStorm.Over(sea.Weather);
     }
 
     void Put(Vector3 at, Quaternion turned) => Put(raft, at, turned);

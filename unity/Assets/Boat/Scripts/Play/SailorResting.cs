@@ -82,7 +82,7 @@ public partial class Sailor
     void Settle(bool pressed, bool walking, bool free, System.Func<bool> sitHere, System.Func<bool> lieHere)
     {
         bool canLie = Pose == Rest.Pose.Lying || pressed && Pose == Rest.Pose.Sitting && lieHere();
-        var next = Rest.Next(Pose, pressed, walking, Running, free, Carrying == 0, canLie);
+        var next = Knocked.Next(Pose, pressed, walking, Running, free, Carrying == 0, canLie);
         if (next == Pose) return;
         if (next == Rest.Pose.Sitting && !Rest.Seated(Pose))
         {

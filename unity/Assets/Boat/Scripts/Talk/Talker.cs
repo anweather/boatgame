@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How talk starts and ends with no button and no prompt (D50, as the owner answered on 2026-11-26, K32): a player opens talk by waving at a person within reach (an open hand raised toward them; the nearest waver, the lower number on a tie) and ends it by waving again, or by walking off; a look alone gets at most a nod. Talked to, a person greets them once a game day and nods after, then says what is on their mind (a warning first when the weather shows a danger, then their ask with its token held out, which stays out while they are talked to, then what they heard, then where they live); an empty hand held out toward a place asks the way to it (to the market when it points at nothing); a hand that closes on the held-out token takes the ask, and walking off with it not taken refuses it; the token given back with the ask done is thanked and paid from the town's chest into the player's purse. Unasked, a person calls out a warning or their ask to the nearest player within call, and now and then says why they are about as they pass a player. Every player within hearing hears the murmur; only the player spoken to reads the words (a reason said in passing, only when they pass close). Nothing repeats to the same player within TalkSettings.repeatSeconds but the way, asked again; a reason's words are kept for each player across every person (TalkMemory).
+// How talk starts and ends with no button and no prompt (D50, as the owner answered on 2026-11-26, K32): a player opens talk by waving at a person within reach (an open hand raised toward them; the nearest waver, the lower number on a tie) and ends it by waving again, or by walking off; a look alone gets at most a nod. Talked to, a person greets them once a game day and nods after, then says what is on their mind (a warning first when the weather shows a danger, then their ask with its token held out, which stays out while they are talked to, then what they heard, then where they live); an empty hand held out toward a place asks the way to it (to the market when it points at nothing); a hand that closes on the held-out token takes the ask, and walking off with it not taken refuses it; the token given back with the ask done is thanked and paid from the town's chest into the player's purse, the thanks naming what the chest paid (#1364), a delivery's token sent on by its giver to where it pays and taken there by anyone, and a token already paid thanked without the pay. Unasked, a person calls out a warning or their ask to the nearest player within call, and now and then says why they are about as they pass a player. Every player within hearing hears the murmur; only the player spoken to reads the words (a reason said in passing, only when they pass close). Nothing repeats to the same player within TalkSettings.repeatSeconds but the way, asked again; a reason's words are kept for each player across every person (TalkMemory).
 public sealed class Hearer
 {
     public int id;
@@ -70,6 +70,27 @@ public sealed class Talker
     }
 
     float Far(Hearer h) => (h.at - at).magnitude;
+
+    Ask Given(Hearer h)
+    {
+        if (h.givesToken == null) return null;
+        if (ask != null && h.givesToken == ask.id) return ask;
+        return journal?.asks.Find(a => a.id == h.givesToken && a.state == AskState.Done && a.PaysAt == who.town.place);
+    }
+
+    TalkLine TokenBack(Ask given, Hearer h, double now, TalkSettings s)
+    {
+        if (given.state == AskState.Paid) return Speech.Thanks(who, now, s);
+        if (given.state != AskState.Done) return Speech.No(who, now, s);
+        if (given.PaysAt != who.town.place)
+        {
+            var there = who.town.neighbours.Find(n => n.place == given.PaysAt);
+            return there != null ? Speech.WayFar(who, there, now, s) : Speech.Ask(who, given, now, s);
+        }
+        if (journal == null || h.purse == null || chest == null) return Speech.Done(who, given, now, s);
+        paid = journal.Claim(given, who.town.place, h.purse, chest, out var reward);
+        return Speech.Done(who, given, now, s, reward);
+    }
 
     bool Fresh(int hearer, TalkKind kind, double now, TalkSettings s) => !last.TryGetValue((hearer, kind), out var t) || now - t >= s.repeatSeconds;
 
@@ -156,11 +177,10 @@ public sealed class Talker
                 out_.Add(Say(Speech.Taken(who, now, s), h.id, now, hearers, s));
                 return out_;
             }
-            if (h.givesToken != null && ask != null && h.givesToken == ask.id)
+            var given = Given(h);
+            if (given != null)
             {
-                bool done = ask.state == AskState.Done;
-                if (done && journal != null && h.purse != null && chest != null) paid = journal.Claim(ask, who.town.place, h.purse, chest);
-                out_.Add(Say(done || ask.state == AskState.Paid ? Speech.Done(who, ask, now, s) : Speech.No(who, now, s), h.id, now, hearers, s));
+                out_.Add(Say(TokenBack(given, h, now, s), h.id, now, hearers, s));
                 return out_;
             }
             bool asks = h.handOut && !handsOut.Contains(h.id);

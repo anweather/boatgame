@@ -72,7 +72,7 @@ public class FarShapes : MonoBehaviour
     public int DrawnBeside { get; private set; }
     readonly List<IslandPlan> near = new(), wanted = new();
     readonly List<long> gone = new();
-    int madeFor = int.MinValue, changesSeen = -1, round, cleared;
+    int madeFor = int.MinValue, changesSeen = -1, round, cleared, sourcesSeen;
     Task<List<IslandPlan>> looking;
     int lookingFor;
     Vector2 lookedFrom;
@@ -226,10 +226,11 @@ public class FarShapes : MonoBehaviour
         round++;
         var islands = FarFaces.Islands;
         int seed = islands.Here ? islands.Seed : 1;
-        if (madeFor != seed)
+        if (madeFor != seed || sourcesSeen != IslandPlan.Sources)
         {
             Clear();
             madeFor = seed;
+            sourcesSeen = IslandPlan.Sources;
         }
         var cam = Camera.main;
         if (cam == null) return;

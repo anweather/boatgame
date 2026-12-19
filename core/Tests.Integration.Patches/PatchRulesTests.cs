@@ -94,7 +94,7 @@ public class PatchRulesTests
             TestContext.Out?.WriteLine($"| {(pace == 1f ? "1 (the file's own)" : pace.ToString("0.#"))} | {S(all[pace])} | {file.Reads} times |");
             Assert.AreEqual(pace, file.Rules[PatchRule.FirePace], "the run took the changed file");
         }
-        Assert.AreEqual(281f, all[1f], 1f, "X11's deck at the file's numbers since X20");
+        Assert.AreEqual(294.5f, all[1f], 1f, "X11's deck at the file's numbers since #1411");
         Assert.Greater(all[0.5f], all[1f] * 1.5f, "half pace: much slower");
         Assert.Less(all[2f], all[1f] * 0.75f, "double pace: much faster");
     }
@@ -209,8 +209,8 @@ public class PatchRulesTests
             var t = MainMastFire(one);
             TestContext.Out?.WriteLine($"| {name} | {S(t.sail)} | {S(t.below)} |");
         }
-        Assert.AreEqual(113f, plain.sail, 1f, "X12's ship at X20's numbers");
-        Assert.AreEqual(269f, plain.below, 1f);
+        Assert.AreEqual(123.25f, plain.sail, 1f, "X12's ship at the numbers since #1411");
+        Assert.AreEqual(288f, plain.below, 1f);
         Assert.Less(twice.sail, plain.sail * 0.75f);
         Assert.Less(twice.below, plain.below * 0.75f);
     }

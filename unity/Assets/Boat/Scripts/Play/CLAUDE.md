@@ -149,7 +149,8 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - **Knocked down** (B296, D24; `KnockedDown` and `HelpUp`, pure C# in the core; in play by `SailorKnocked.cs`): a blow that
   changes a sailor's speed by `KnocksAt` (4 m/s) or more puts them down (`Blow`, true when the hands must let go):
   lying (`Pose`, Rest's lying pose), the hands holding and taking nothing, no walking and no jump, the eyes still
-  free (`Gate` on the frame's `SailorIntent`). A crewmate's hand held on them `HelpTakes` (2 s) helps them up, the
+  free (`Gate` on the frame's `SailorIntent`); the rest's pose goes through it (`KnockedDown.Next`, from `Settle`: #1357,
+  wading the rest stood a knocked body up and it stood frozen 30 s, which a friend could not help up). A crewmate's hand held on them `HelpTakes` (2 s) helps them up, the
   help starting again if the hand lets go; alone they come to after `ComesToAfter` (30 s); down in the water they
   wash up (`KnockEnd.WashedUp`, for the washed-up start) when alone; with a boat near (`Step`'s `boatNear`, `WashUp`'s
   `BoatWithin`) they float limp, a hand in the water pulling aboard (`PullAboard`) rather than helping up, and come to
@@ -162,11 +163,12 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   `KnockedDownTests`, `HelpUpTests`. **In play** (`SailorKnocked.cs`): the sailor holds one (`Knocked`); a lightning
   charm's or an iceberg's knock (`Shock.Down`) knocks it down, and `KnockDown(seconds)` for any other blow: the hands
   let go, the body lies along its facing (the rest's lying pose, so the network shows it as it shows resting). The
-  helper's aboard frame finds a lying crew mate along its look (`HelpDowned`, `Helping`) and sends `IMate.HelpUp`
+  helper's frame aboard or on its feet ashore (`HelpUp.HelperStands`: not swimming, in the air or digging; #1356, before which only the deck's frame helped) finds a lying crew mate along its look (`HelpDowned`, `Helping`) and sends `IMate.HelpUp`
   every 0.1 s while a free hand is closed; the network's sailor (`NetSailor.HelpedUpRpc`) tells its owner
   (`HeardHelp`). Up, it stands (`LastUp`: helped, came to) or washes up (`WashUp.Lose`). The fall and the getting up are
   the lying pose taken and left, not yet a tumble of their own. Two players: `make/net.mjs <folder> 110 local knock`
-  (`Net/Runs/NetKnockTest.cs`: helped up in about 2 s, alone up after 30 s, the hands empty while down, a film).
+  (`Net/Runs/NetKnockTest.cs`: helped up in about 2 s, alone up after 30 s, the hands empty while down, a film); ashore:
+  `make/net.mjs <folder> 110 local knockashore` (#1356).
 - **Passing time while resting** (L16, `PassingTime`, pure C# built in the core, `PassingTimeTests`; in play by
   `Hurrying` on the host, when no passage is hurried: it counts the players resting, those lying on a bed
   (`Sailor.InBed`, by where each lies against the village's beds, so nothing new is sent) and those aboard a boat not
@@ -297,14 +299,14 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the hands work is shown behind the live world by all but that share (`Hurry.Behind`, kept in `BoatRowing.KeepPace`): an
   oar's or a paddle's sweep (`BoatRowing.ShownStroke`, from `Oars.Strokes`, so slow frames do not alias it) and a line's
   hand over hand (the sheet, the halyard, the anchor's line), so the hands stay on their grips at the plain pace; the
-  oars' dip and pull sounds come from the shown stroke and the bucket's dip from `BoatRowing.ShownBailClock` (B225); the bucket's dip as drawn is `BoatRowing.BailDip`, on one's own body and on another player's as every machine sees it (`NetSailor`, B230; `make/net.mjs <folder> 150 local hands` counts its dips a second on both). The
+  oars' dip and pull sounds come from the shown stroke and the bucket's dip from `BoatRowing.ShownBailClock` (B225); the bucket's dip as drawn is `BoatRowing.BailDip`, on one's own body and on another player's as every machine sees it (`NetSailor`, B230; `make/net.mjs <folder> 160 local hands` counts its dips a second on both; since #1369 it fails a hand over 0.08 m from its grip a second after taking hold, on either copy, as the one-player `hands` guard does, a hold of `reports.handsRun`'s not held a second on both copies, and a joiner that never logged "lets go: done"). The
   tiller and the sheet's length follow the boat as the hold needs. Once anyone stands the shown strokes catch up with
   the live ones over `Hurry.CatchesUp` (0.5 s of real time), with no jump; another player's body steadies its eyes as
   one's own (`NetSailor`, `Rest.Steady`). The handles are laid in `Boat.Update`, before the hands are put on them.
   `node tools/measure/play/hurried-deeds.mjs [--times 4] [--as-before]` counts the dip sounds to each stroke drawn and the bucket's
   dips a second (B225).
   `node tools/measure/play/hands.mjs --times 4 [--as-before] [--film <folder>]` measures it seated at 4 times (each hand's speed in
-  the boat in real time: the oars about 1 m/s hurried and at once, 3 as before); `make/net.mjs <folder> 110 local hands`
+  the boat in real time: the oars about 1 m/s hurried and at once, 3 as before); `make/net.mjs <folder> 160 local hands`
   logs how fast the joiner's hands go (not yet seated at 4 times: see B220's log). `node tools/measure/play/hurry.mjs` (Play mode), `node tools/measure/play/seated.mjs [--film <folder>]` (the view's motion kneeling, sitting and sitting hurried, against the deck's) and `node tools/make/net.mjs <folder> 90 local hurry`.
 
 - **Down at the sand** (B216, `SailorSand`, a part of `Sailor`): crouched or sitting looking down at sand, the
@@ -343,7 +345,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   its motion's pose, half a metre higher than crouched aboard). Another player's body does the same from its
   shared hold (`NetSailor`), and carries a carried thing in its hands. `node tools/measure/play/hands.mjs [--film <folder>]`
   measures each hand's wrist against its grip (within 0.08 m, a hand's length) on the raft and seated in the
-  canoe, and films each hold from one's own eyes and from beside; `make/net.mjs <folder> 120 local hands` with two
+  canoe, and films each hold from one's own eyes and from beside; `make/net.mjs <folder> 160 local hands` with two
   players (the host watches the joiner work each hold and pictures it). Not yet: the hands ashore on the loom,
   the canoe yard, a raft frame's log places and the mast's lashings (B208's spec lists them).
 - **Laying the body each frame:** whoever owns a `RobotBody` calls `Pose` from its own `LateUpdate`, after the
@@ -411,6 +413,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   weather, all keys a join code or an address is typed with), and M does not mute the voice (`NetVoice.Update`; one join
   code in four holds an M). `node tools/measure/play/join-keys.mjs` types them on the join code's page and the Play
   together page with a keyboard made by the Input System and checks nothing moved, then that each works with the menu shut.
+- **Aboard, the test helm's keys are off (#1394):** Tab, the pad's Y, Backspace and the weather keys (`[ ] , . \ 9 0`)
+  work only at the test helm (F1, `Helm.Aboard(false)`); aboard only F5 and F4 remain (`Helm.Hours`). In play Y threw
+  the player onto the stowed canoe and Backspace undid a sinking or a split mast. Tab passes over a stowed boat.
 - **Flying** (B243, B317; the Debug page's "Fly", then "Stop flying", or both sticks clicked together, `SailorIntent.flyToggled`,
   which never also toggles the run; `Sailor.Fly`, `Flight`): a debug way of getting about, never in the game proper. It starts
   where you stand (`at` taken from the body when not aboard; B317 measured 0 m moved on the dock, the wrecked island, the
@@ -619,6 +624,8 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
   - 27: the freak waves met (B292, `freakWaves`), so a reload brings no second one inside the hour; an older save
     loads with none.
   - 28: the ship's hatch battened (B417, `shipBattened`); an older save loads with it open (`../Save/CLAUDE.md`).
+  - 31: the bites that came to nothing since the last that took (#1341, `chance.bitesHarmless`, the bite's bag,
+    `-chance-bag`); an older save's is 0 (`../Save/CLAUDE.md`).
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat

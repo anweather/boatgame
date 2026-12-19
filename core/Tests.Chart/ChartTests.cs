@@ -343,6 +343,30 @@ public class ChartTests
     }
 
     [Test]
+    public void TwoPlayersOnOppositeSidesOfTheWorldDoNotJoinTheChartsEdges()
+    {
+        var chart = new Chart(Seed);
+        var home = World.HomeCentre;
+        float y = home.y + 30000f, stay = home.x;
+        float farthest = World.Half + 1000f;
+        for (float east = 0f; east <= farthest; east += 400f)
+        {
+            chart.Sailed(new Vector2(World.Wrap(stay), y));
+            chart.Sailed(new Vector2(World.Wrap(home.x + east), y + 2000f));
+            chart.Look(new Vector2(World.Wrap(stay), y), chart.settings.deckEye, 60000f);
+        }
+        Assert.IsFalse(chart.round, "half the world sailed is not round");
+        Assert.IsFalse(chart.span.joined);
+        var last = chart.track[^1];
+        Assert.Greater(last.x, home.x + World.Half, "the far player's track runs on east past the seam");
+        chart.Known(out var box);
+        Assert.Less(box.xMax - box.xMin, World.Around, "what is known is drawn once");
+        chart.Sailed(new Vector2(World.Wrap(home.x + 200f), y - 2000f));
+        Assert.AreEqual(home.x + 200f, chart.track[^1].x, 1f, "a player back home is drawn at home");
+        Assert.IsFalse(chart.round);
+    }
+
+    [Test]
     public void TheWholeChartUnlockedHasEveryIslandWalkedAndNamed()
     {
         var settings = new ChartSettings { wholeChartUnlocked = true };

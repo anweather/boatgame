@@ -18,7 +18,7 @@ GameObjects, one player hosting.
   Services (Core, Authentication, Multiplayer), Vivox, Collections and the Input System (push to talk): no other
   assembly lists Netcode but the runs.
 - **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Net.Tests`: `VoiceTests`; its core tests in
-  `core/Tests.Net/` (`NetVersionTests`, `HostClockFollowTests`, `NetWordsTests`: the Play together page's words, `NetWords`). **Scene parts:** `Editor/NetPart.cs` and `Editor/NetBoatsPart.cs`, the
+  `core/Tests.Net/` (`NetVersionTests`, `HostClockFollowTests`, `NetWordsTests`: the Play together page's words, `NetWords`; `JoinWaitTests`). **Scene parts:** `Editor/NetPart.cs` and `Editor/NetBoatsPart.cs`, the
   Editor's (they name Netcode, which `Boat.Parts` does not list).
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`, `node tools/make/build.mjs`,
   then two players (`make/net.mjs <folder> 60 local breeze`, `ashore`, `ship`) and the modes the change touches.
@@ -29,7 +29,8 @@ GameObjects, one player hosting.
 
 - **The network's port** (B171, `../World/Shared.cs`, the world's module): `Shared.Keeper` (alone, or the host: the
   one who decides), `Shared.Me` (this player's number, 0 alone), `Shared.Joined`, `Shared.Together`, `Shared.Crew`
-  (in a session and not the host), and `Shared.Send`, the sends the land makes (take, drop, lay, hang, stand, fit,
+  (in a session and not the host; together and crew only once joined, `SharedRoles`, #1385: a machine still "Joining...",
+  its client listening for up to a minute before the shared world is spawned here, plays as alone and sends nothing), and `Shared.Send`, the sends the land makes (take, drop, lay, hang, stand, fit,
   pull, gather, haul, tow, scoop, shelve, stamp, washed up, the mast's take, drop and step, the bell, the switches,
   the deeds, a charm's cast (`Charm(kind, ...)`: a meteor and where it landed, a rogue wave): `../Meteor/CLAUDE.md`). Two adapters of `ISharedWorld`: `Alone` (the keeper, sends nothing) and `NetWorld`, which sets itself
   as the port in `Awake`. A boat's own port is `ISharedBoat` (`BoatSharing.Shared`: spawned, its id, asking a mooring and
@@ -42,6 +43,9 @@ GameObjects, one player hosting.
   clear of R03).
 - `NetSession`: host or join, by address or by a Relay join code; the debug
   panel's buttons, and command-line flags for tests.
+- **A slow joiner is waited for** (B505, `JoinWait.cs`, plain, `core/Tests.Net/JoinWaitTests.cs`): `NetSession.Prepare`
+  sets the approval's wait (`ClientConnectionBufferTimeout`, 90 s; the scene's 10 s dropped a joiner growing the home
+  island near a great city for 27 s, "ClosedByRemote") and the transport's silence (`DisconnectTimeoutMS`, 60 s; 30 s left 3 to spare).
 - **A crew member's clock follows the host's** (`HostClockFollow`, plain, `core/Tests.Net/HostClockFollowTests.cs`; B386):
   from the host's last anchor (`hostClock`), run on by the network's time no more than `MostAhead` (0.2 s) past the last
   network moment the host was heard at (`hostHeard`, sent every tick), and never stepped back by a small amount. The
@@ -105,7 +109,7 @@ slide), the hour within 0.05 h of the host's span (the gong moves the day on at 
 since B502 those within 1 s after the joiner's own game stopped over 1.5 s (its copies not yet caught up) and those across a
 leap of either copy's world clock (a run's `MoveWorldTo`, the joiner reporting once before it hears of it), each counted; a report the joiner wrote twice is read once (B423));
 one over fails the run (exit 1), as does any printed line saying FAIL (`reports.failing`, B386: a pennant's FAIL
-once exited 0), as does an exception of ours in either copy's log (`reports.events`, by the errors guard's `exceptions`; #1370). A mode it does not know stops it before any game starts, naming the modes (#1371: a mistyped one once ran the tiller test and passed). A mode whose own step has no verdict yet (knock, pull, city, citysail, land, spar, lash, standins, rest, breeze, tie, games) ends on a line saying it is not judged (`reports.notJudged`, #1368). Before T55 it passed whenever both wrote a report. Each copy writes its report every real second and, while the game is hurried, at every half second of the shared clock (B350; unhurried, a joiner's first frame after taking the host's clock would report its players not yet placed); since T160 a report names another machine's player only once it is placed (`NetSailor.Placed`: before its first `LateUpdate` its eyes stood at the world's middle, and the joiner's first report had the host 14 to 25 m from where the host was, failing `net.mjs` in its first seconds): hurried at 6 to 7 times, a report a real second left the host's rows 6 to 7 game seconds apart, and the raft rolling and yawing in a swell between two of them, taken as a straight line, stood 2.25 m and 11.4 degrees off the joiner's, though the two copies at the same moment were within 1.23 m. It passes `-aboard` for the modes that begin aboard, copies the save folder and the settings aside
+once exited 0), as does an exception of ours in either copy's log (`reports.events`, by the errors guard's `exceptions`; #1370). A mode it does not know stops it before any game starts, naming the modes (#1371: a mistyped one once ran the tiller test and passed). A mode whose own step has no verdict yet (pull, city, citysail, land, spar, lash, standins, rest, breeze, tie, games) ends on a line saying it is not judged (`reports.notJudged`, #1368). Before T55 it passed whenever both wrote a report. Each copy writes its report every real second and, while the game is hurried, at every half second of the shared clock (B350; unhurried, a joiner's first frame after taking the host's clock would report its players not yet placed); since T160 a report names another machine's player only once it is placed (`NetSailor.Placed`: before its first `LateUpdate` its eyes stood at the world's middle, and the joiner's first report had the host 14 to 25 m from where the host was, failing `net.mjs` in its first seconds): hurried at 6 to 7 times, a report a real second left the host's rows 6 to 7 game seconds apart, and the raft rolling and yawing in a swell between two of them, taken as a straight line, stood 2.25 m and 11.4 degrees off the joiner's, though the two copies at the same moment were within 1.23 m. It passes `-aboard` for the modes that begin aboard, copies the save folder and the settings aside
 before and puts them back after, and takes the graphics lock. `stopGames`
 stops only this clone's build, by its path, never another clone's.
 
@@ -298,6 +302,22 @@ stops only this clone's build, by its path, never another clone's.
   55 km north. Once the joiner's machine runs her and has the reef or the ice solid, it pushes her at 3.5 m/s; each
   must strike (or run aground) on that machine, holed if she has a hold (the log raft has none: stopped, not holed, as alone).
   `Net/Runs/NetAgroundTest`; `NET AGROUND` lines.
+- `farleave` (120, #1384): the host on the village's dock; the raft, with the joiner aboard, laid `NetFarLeaveTest.Out`
+  (3.2 km) off it in open water, so the joiner's machine runs her; 10 s after it does, the joiner leaves the session. 3 s
+  later the host counts its spawned boats and the raft's place, saves, and 3 s after reads the save back
+  (`Net/Runs/NetFarLeaveTest`, `-net-test-far-leave`; `NET FARLEAVE` lines). `reports.farLeave` fails it if the joiner's
+  machine was not running her, if a boat is gone or the raft is over `FarLeaveKeptWithin` (30 m) from where the host
+  last saw her, or if the save has no raft there. A boat's NetworkObject is `DontDestroyWithOwner` (`NetBoat.Awake`):
+  before, Netcode despawned every boat a leaving player's machine ran, out of everyone's world and the host's next save;
+  now it hands her back to the host (`RemoveOwnership`, then `NetBoat.OnOwnershipChanged` takes her over and
+  `NetDomains` lets her sleep where she lies).
+- `icenear` (260, #1380): `aground`'s ice with both in one domain, so the host runs the joiner's raft: the joiner aboard,
+  the raft laid 20 m short of a floe with the host hanging 800 m east of her in the air, then 30 m short of the ice wall's
+  face with the host 1.8 km along it; 8 s after each the host pushes her at it at 3.5 m/s (`Net/Runs/NetIceNearTest`,
+  `NET ICENEAR` lines: struck or not, the host's eye off and along, the solid ice within 80 m of her). `reports.iceNear`
+  fails unless the host ran her with its eye at least 400 m off (the floe) and 1.6 km along (the wall) and she struck
+  both. Before #1380 a machine made the ice solid round its camera alone (320 m of drifting ice, 1.5 km of face either
+  side), so she sailed through; now round each boat it runs too (`IceFaces.HullsRunHere`, `Ice/IceSolidNear`).
 - `citytwo` (330, C77): the host alone started with `-made-islands -sail-in bone:13`, the joiner with neither: the joiner
   takes the host's generated islands and seed, both lay Mawas (its plan's hash on each), and at the city each pushes ten
   home doors by hand, one a round (`Measure/CityDoorsTwo`); `reports.cityTwo` says whether every push was seen open on both.
@@ -321,12 +341,30 @@ stops only this clone's build, by its path, never another clone's.
   where its eye is, its place, latitude and the sun's height) and pictures its sky at 45 s (`host-hour.png`,
   `joiner-hour.png`); `reports.hours` says whether home's hour stayed the same on both and each saw its own, three
   hours apart. The report's `hour=` is home's hour (the shared one the agreement compares), `here=` the eye's.
+- `knock` (110, B296) and `knockashore` (110, #1356): the joiner is knocked down on the raft 70 m off the village (`knock`)
+  or on the home island's ground a few metres up the beach from the village's dock (`knockashore`, `-net-test-knock-ashore`),
+  the host closes a hand on it, then it is knocked down again and left (`Net/Runs/NetKnockTest`); `reports.knock` fails
+  the run unless both stood where meant (ashore: every line of the joiner's while down says ashore), the host's hand
+  closed, the first fall was helped up within `KnockHelpedWithin` (8 s) and the second came to alone in 25 to 35 s.
+  Before #1356 a helper on its feet ashore sent no help (only the deck's frame called `HelpDowned`), so `knockashore`
+  failed with the first fall up only by coming to after 30 s.
 - `hatchlate` (90, B417): the host battens the ship's hatch alone; the joiner joins 40 s later and says whether her
   hatch is battened on its copy and where its cover lies (`Net/Runs/NetHatchTest`).
+- `joining` (90, #1385): `net.mjs` starts the joiner first and the host 45 s later (`hostAfter`); while still joining the
+  joiner strikes its gong every 2 s, at most five times (`Net/Runs/NetJoiningTest`, `-net-test-joining`), and says who it
+  plays as and whether the strike worked or threw. `reports.joining` fails unless every strike worked on its own machine
+  as alone (not together, not crew, the keeper) and it then joined as crew. Before #1385 `Shared.Crew` read true from
+  the client's start (`NetWorld.Together` is `IsListening`), so the strike went to an RPC of a shared world not yet
+  spawned and threw Netcode's `RpcException`. The agreement is not judged (the joiner's first 45 s are its own world).
 - Other modes: `pull`, `edge`, `tie`; `knock`, `hands`, `fly` (`../Play/CLAUDE.md`); `ashore`, `sandhands`, `haul`,
   `canoe`, `washupfar` (`../Land/CLAUDE.md`); `meteor`, `rogue`, `lightning`, `iceberg` (`../Meteor/CLAUDE.md`);
   `icelate` (W27); `standins` (`../Boats/CLAUDE.md`); `valley` (`../ValleyChem/CLAUDE.md`); `citysail`
   (`../City/CLAUDE.md`). `tools/make/net.mjs`'s own top line names every mode.
+- **Each mode's verdict (#1368, #1369):** every mode fails when its step did not happen or the two copies disagree past
+  a stated limit: a row in `net.mjs`'s `verdicts` (a function of `reports.mjs`: `KnockMost`, `SparRounds`, `LashMost`,
+  `RestMost`, `BreezeMost`, `TieGive`, `LandMost`, `GamesSteps`, `handsRun`), or a block of its own in `net.mjs` and its
+  name in `judgedInline` (the plain tiller run is judged by the raft compare alone, `leave` by the joiner's own save and
+  its clock's jump). A mode in neither is refused before any game starts, and `make/net-verdicts.test.mjs` fails on it.
 - In a session started by hand: the debug panel's buttons (Esc frees the
   mouse).
 - `tools/measure/weather/pace.mjs net`: two players at the host's pace

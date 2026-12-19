@@ -39,7 +39,8 @@ patches' burn numbers (`PatchMaterial`).
 - **Shaders:** `Shaders/Kit.shader` (`Boat/Kit`) and `KitPatches.hlsl` (moved from the land by M02, their GUIDs kept; the
   boats' `Sail.shader` includes it), with the one writer of the globals they read, `KitPatches` (`Show`, `Hide`, `Holes`;
   moved with them, so the library reaches no module above it; the cells on the graphics card stay the land's, `KitPatchCells`). `KitSunShadow.hlsl` draws the sun's shadow on the kit crisp where it meets its caster and softer the farther that is (a search of the shadow map for the caster's gap, then a filter that wide: `KitSunSpread` metres a metre, `KitSunSharpest` to `KitSunWidest`), added to URP's own sun term as the difference, only where the pipeline has soft shadows (the PC's; C149, the user's wall-shadow pair). `KitGround.hlsl` stains a built thing's foot where a test ground has handed the kit its heights (`KitGroundStain`), and weathers a renderer marked `KitDrawn.Washed` (rendering layer 11: limewash and cob) with streaks, flakes and grime. **Tests:** `Tests/SwatchTests.cs`, run by the core
-  (`core/Tests.Materials/`, its row in `core/Tests.props`) and by the Editor (`Boat.Materials.Tests`), and
+  (`core/Tests.Materials/`, its row in `core/Tests.props`) and by the Editor (`Boat.Materials.Tests`), the core's own
+  `core/Tests.Materials/MaterialRulesTests.cs` (a layer, a ratio, the missing look, the dyes, the tide line), and
   `Tests/MaterialLibraryTests.cs` (the Editor's: the face's lifecycle, a look made once, the scene's looks from their swatches),
   `Tests/StandInLooksTests.cs` (the Editor's: a texture's mean, a look from afar, a stand-in level's material).
   **Scene part:** `Editor/MaterialLibraryPart` (in `Boat.Parts` by `Editor/Boat.Parts.asmref`, order 680, before the

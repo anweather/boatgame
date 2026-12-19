@@ -14,11 +14,11 @@ public class BiteSharedTests
     [TearDown]
     public void After() => ChancesInPlay.Forget();
 
-    static (ChanceBook host, FishingLine line, double at) BiteOnTheHost()
+    static (ChanceBook host, FishingLine line, double at) BiteOnTheHost(double from = 0)
     {
         var host = new ChanceBook(Seed);
         var line = new FishingLine(Place);
-        for (double t = 0; t < 3600; t += 1)
+        for (double t = from; t < from + 3600; t += 1)
             if (line.Step(host, t, 3f) == ChanceEnd.Waiting && line.Waiting(host)) return (host, line, t);
         Assert.Fail("no bite in an hour over three schools");
         return default;
@@ -43,6 +43,35 @@ public class BiteSharedTests
         Assert.IsFalse(host.IsWaiting, "the keeper's moment settled");
         ChancesInPlay.Heard(host.Shared, t2, false);
         Assert.IsFalse(line.Waiting(joiner), "settled on the keeper, the joiner's float still");
+    }
+
+    [Test]
+    public void AJoinerFollowsTheKeepersBookWhenALoadTakesTheClockBack()
+    {
+        var (host, line, at) = BiteOnTheHost(2 * 3600);
+        var joiner = ChancesInPlay.Of(Seed, at);
+        ChancesInPlay.Share(at, false, true, _ => { });
+        ChancesInPlay.Heard(host.Shared, at, false);
+        Assert.IsTrue(line.Waiting(joiner));
+        double t = at;
+        while (line.Waiting(host) && t < at + 120) line.Step(host, t += 1, 3f);
+        ChancesInPlay.Heard(host.Shared, t, false);
+        Assert.Greater(joiner.Shared.quietUntil, t, "the joiner holds the keeper's quiet after the bite");
+
+        double back = t - 3600;
+        var keeper = new ChanceBook(Seed);
+        keeper.Load(default, back);
+        ChancesInPlay.Heard(keeper.Shared, back, false);
+        Assert.AreEqual(keeper.Shared, joiner.Shared, "the keeper loaded an hour back: the joiner takes its book whole");
+
+        var baited = new FishingLine(Place);
+        double next = back;
+        while (!baited.Waiting(keeper) && next < back + 3600) baited.Step(keeper, next += 1, 3f);
+        Assert.IsTrue(baited.Waiting(keeper), "a bite on the keeper's line after the load");
+        Assert.Less(keeper.Waiting.began + ChanceBook.Gap, t, "begun where the joiner's old quiet would have refused it");
+        ChancesInPlay.Heard(keeper.Shared, next, false);
+        Assert.IsTrue(baited.Waiting(joiner), "the joiner's float bobs on it too");
+        Assert.AreEqual(keeper.Waiting, joiner.Waiting);
     }
 
     [Test]

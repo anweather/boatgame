@@ -31,7 +31,7 @@ public static partial class WeatherAhead
         float hour = pace.HourAt(world, hourShift, place);
         var breeze = LandAndSeaBreeze.At(seed, place, hour, pace, l.overcast);
         var wind = LandAndSeaBreeze.Blow(own, l.storm, breeze, still);
-        var fog = global::Fog.At(seed, place, weather, pace);
+        var fog = global::Fog.At(seed, place, weather, pace, hourShift);
         return new Moment
         {
             world = world,

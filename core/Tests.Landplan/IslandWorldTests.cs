@@ -133,4 +133,24 @@ public class IslandWorldTests
         Assert.AreSame(kept, w.Home(1));
         Assert.AreNotEqual(Vector2.zero, w.Wreck(1).centre);
     }
+    sealed class NoIslands : IIslandSource
+    {
+        public void In(int worldSeed, int i, int j, List<IslandPlan> into) { }
+    }
+
+    [Test]
+    public void ChangingTheSourceIsCountedSoWhatWasRaisedForTheOldOneIsLetGo()
+    {
+        var world = new IslandWorld();
+        int before = world.Sources;
+        var made = new NoIslands();
+        world.Source = made;
+        Assert.That(world.Sources, Is.EqualTo(before + 1), "the plan's own to a made source");
+        world.Source = made;
+        Assert.That(world.Sources, Is.EqualTo(before + 1), "the same source again changes nothing");
+        world.Source = null;
+        Assert.That(world.Sources, Is.EqualTo(before + 2), "back to the plan's own");
+        world.Changed();
+        Assert.That(world.Sources, Is.EqualTo(before + 2), "a made island arriving is not a new source");
+    }
 }

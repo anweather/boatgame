@@ -34,7 +34,7 @@ public interface ISharedWorld
     void PatchDeed(int deed, Vector3 local, float reach);
     void ThingPatches(string thing, byte[] message);
     void ThingPatchesAsk(string thing);
-    void Chance(int kind, long place, double began, double quietUntil);
+    void Chance(int kind, long place, double began, double quietUntil, int bitesHarmless);
     void LineState(string boat, bool trailed, bool baited);
     void HaulLine(string boat);
     void BellRung(bool brought);
@@ -89,7 +89,7 @@ public sealed class Alone : ISharedWorld
     public void PatchDeed(int deed, Vector3 local, float reach) { }
     public void ThingPatches(string thing, byte[] message) { }
     public void ThingPatchesAsk(string thing) { }
-    public void Chance(int kind, long place, double began, double quietUntil) { }
+    public void Chance(int kind, long place, double began, double quietUntil, int bitesHarmless) { }
     public void LineState(string boat, bool trailed, bool baited) { }
     public void HaulLine(string boat) { }
     public void BellRung(bool brought) { }
@@ -113,13 +113,13 @@ public static class Shared
 
     public static bool Joined => Send.Joined;
 
-    public static bool Keeper => !Send.Joined || Send.Host;
+    public static bool Keeper => SharedRoles.Keeper(Send.Joined, Send.Host);
 
     public static int Me => Send.Joined ? Send.Me : 0;
 
-    public static bool Together => Send.Together;
+    public static bool Together => SharedRoles.Together(Send.Joined, Send.Together);
 
-    public static bool Crew => Send.Together && !Send.Host;
+    public static bool Crew => SharedRoles.Crew(Send.Joined, Send.Together, Send.Host);
 
     public static ISharedDoors Doors;
 
@@ -143,8 +143,8 @@ public static class Shared
         else DoorsKept.Keep(city, doorway, open, under);
     }
 
-    public static System.Func<int> IslandsHere;
-    public static System.Action<int> IslandsFollow;
+    public static System.Func<long> IslandsHere;
+    public static System.Action<long> IslandsFollow;
 }
 
 public enum CharmKind

@@ -39,7 +39,7 @@ public static partial class TalkTowns
 
     public static TalkTown From(int seed, int place, CityPlan plan)
     {
-        var t = new TalkTown { seed = seed, place = place, name = plan.name, voice = plan.theme.id, people = plan.people, kind = SettlementKind.City };
+        var t = new TalkTown { seed = seed, place = place, centre = plan.centre, name = plan.name, voice = plan.theme.id, people = plan.people, kind = SettlementKind.City };
         t.spots.Add(new TalkSpot { kind = TalkSpotKind.Market, zone = TalkZone.Market, name = "the market", at = plan.market });
         t.spots.Add(new TalkSpot { kind = TalkSpotKind.Quay, zone = TalkZone.Waterfront, name = "the quay", at = plan.quay });
         foreach (var l in plan.quayLandings) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Quay, zone = TalkZone.Waterfront, name = "the landing", at = l });

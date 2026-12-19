@@ -2625,3 +2625,10 @@ and the sailing word follows once in brackets.
 : A flame's colour and brightness come from one heat, as a hot body glows (X36): a dim red at its edge, orange, and past
   white at its core. **The glow** is the light that spills into the air round anything past white (a fire's core, the
   sun, lightning), so a fire at night is haloed; a white cloud or sail does not glow.
+
+**Real set**, **fingerprint**, **bank** and **piece** (of a sound)
+: A sound's **real set** is five or more free recordings of the real thing (CC0 or public domain), its ground truth
+  (T181, D58); its **fingerprint** the few measures proved to hold a real set together and keep the known bad (a loop,
+  a sound with no life, bubbles laid on) apart; a clip's distance from a set is how far its fingerprint lies from the
+  set's middle, inside when no farther than the set's own farthest member. A **bank** is one clip of **pieces** cut
+  from real recordings, which the mixer lays end to end, seeded, into the loop the game plays (`-sound-3`).

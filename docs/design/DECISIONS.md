@@ -50,3 +50,4 @@
 | D55 | [The valley isle is fixed from home, the fifth island not made from a recipe](adr/0055-the-valley-isle-is-fixed-from-home.md) | Accepted |
 | D56 | [One way to make a settlement: a plan laid on a ground it is handed, drawn by one drawer, in the world](adr/0056-one-way-to-make-a-settlement.md) | Accepted |
 | D57 | [The world has warmth, and the sun by place: the local hour by longitude, ice that melts by its size](adr/0057-the-world-has-warmth-and-the-sun-by-place.md) | Accepted |
+| D58 | [The game's sounds start from free recordings, held to a ground truth of real ones](adr/0058-sounds-from-free-recordings-held-to-a-ground-truth.md) | Accepted |
