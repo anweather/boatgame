@@ -1844,12 +1844,14 @@
      "name": "The sea and the wind",
      "what": "The sea's sound, the surf heard, the wind (Sound/SeaSound, SurfHeard).",
      "level": 1,
-     "why": "Pictured against real recordings: the sea is a low rumble with no hiss of breaking water, surf has a hole where water's gurgle and splash sit (300 Hz to 3 kHz), the wind never gusts, and wind, rain and sea repeat exactly every 4 to 9 seconds.",
+     "why": "What plays by default is still the first look's: a low rumble with no breaking hiss, a hole at 300 Hz to 3 kHz, loops repeating every 4 to 9 s. Behind switches nobody has listened to yet, the sea's middle is filled with noise, the loops run 31 to 40 s, the wind swells with the game's gusts, or loops are mixed from recordings (T181). Against a sound designer's synthetic water: our rain is one mix wherever the ears are, where his is a patter of drops near a hard surface and a hiss over open water.",
      "evidence": [
       "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
       "#1335",
       "#1336",
-      "#1337"
+      "#1337",
+      "sound-2026-12-19-amfivolia-synthesize-water.md",
+      "#1430"
      ],
      "checked": "read"
     },
@@ -1873,12 +1875,14 @@
      "name": "Sounds of the world",
      "what": "Birds, fires, a waterfall's roar, whirlpools (WorldSound).",
      "level": 1,
-     "why": "Pictured against real recordings: stream and waterfall have the same hole as the sea and loop audibly, thunder is one boom that fades where real thunder builds and rolls; the fire's crackle and the tern's pitch are right.",
+     "why": "Pictured against real recordings: stream and waterfall have the same hole as the sea and loop audibly, thunder is one boom that fades where real thunder builds and rolls; the fire's crackle and the tern's pitch are right. Behind switches the stream is already many tiny events and the waterfall broad shaped noise, as a sound designer makes them from scratch; but one stream clip plays at every point, where his rule makes rough water noisier and slow water more distinct gurgles.",
      "evidence": [
       "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
       "#1335",
       "#1339",
-      "sound-2026-12-17-zelda-totk-physics-and-sound.md"
+      "sound-2026-12-17-zelda-totk-physics-and-sound.md",
+      "sound-2026-12-19-amfivolia-synthesize-water.md",
+      "#1431"
      ],
      "checked": "read"
     },
@@ -1887,12 +1891,13 @@
      "name": "How sounds carry",
      "what": "How a sound changes on its way to the ears: falling off with distance, dulled by the air, echoing off walls and cliffs, blocked or sheltered by land (Voices.Fall, Sounds.LandBetween).",
      "level": 1,
-     "why": "Against Tears of the Kingdom: our sounds only grow quieter with distance, each by its own hand-set near and far, where theirs lose their highs to the air and all follow one loudness rule; nothing echoes anywhere (no cave, street or cliff); only the surf in a city is sheltered by land between.",
+     "why": "Against Tears of the Kingdom: our sounds only grow quieter with distance, each by its own hand-set near and far, where theirs lose their highs to the air and all follow one loudness rule; nothing echoes anywhere (no cave, street or cliff); only the surf in a city is sheltered by land between. Each voice keeps one stereo spread at every distance, where a far sound narrows to a point.",
      "evidence": [
       "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
       "sound-2026-12-17-zelda-totk-physics-and-sound.md",
       "#1414",
-      "#1416"
+      "#1416",
+      "sound-2026-12-19-amfivolia-synthesize-water.md"
      ],
      "checked": "read"
     },
