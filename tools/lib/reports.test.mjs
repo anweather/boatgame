@@ -809,11 +809,14 @@ test('the knock, spar, lash, rest, breeze and tie runs each give a verdict that 
   assert.ok(fails(reports.spar(spar('stands', 6))), 'the race cut short');
 
   const said = (who, when, lashed, off) => `NET LASH ${who} ${when}: lashed ${lashed}, 2 beams, the own raft ${off.toFixed(3)} m from where it was lashed, 3.10 m from the raft's middle, a spare gone`;
-  const lash = (off = 0.02, load = 'True') => {
-    const of = (who) => [...[10, 20, 30].map((s) => said(who, `lashed ${s} s`, 'True', off)), said(who, 'after the beams snapped', 'False', 2), said(who, 'after the load', load, 0)].join('\n');
+  const handed = (who, when, off, rides) => `${said(who, when, 'True', off)}, run ${(when === 'handed back') === (who === 'host') ? 'here' : 'elsewhere'}, riding ${rides((when === 'handed back') === (who === 'host'))}, heel 1.5 deg`;
+  const lash = (off = 0.02, load = 'True', handOff = 0.02, rides = (here) => (here ? 1 : 0)) => {
+    const of = (who) => [...[10, 20, 30].map((s) => said(who, `lashed ${s} s`, 'True', off)), handed(who, 'handed to the joiner', handOff, rides), handed(who, 'handed back', handOff, rides), said(who, 'after the beams snapped', 'False', 2), said(who, 'after the load', load, 0)].join('\n');
     return { host: of('host'), client: of('joiner') };
   };
   assert.equal(fails(reports.lash(lash())), false, reports.lash(lash()).join(' | '));
+  assert.ok(fails(reports.lash(lash(0.02, 'True', 1.8))), 'the own raft dropping away at a handover (B518)');
+  assert.ok(fails(reports.lash(lash(0.02, 'True', 0.02, () => 0))), 'the new runner\'s own raft left on her own body (B518)');
   assert.ok(fails(reports.lash(lash(0.9))), 'the own raft drifting from where it was lashed');
   assert.ok(fails(reports.lash(lash(0.02, 'False'))), 'not lashed after the load');
 
