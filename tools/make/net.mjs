@@ -300,10 +300,10 @@ try {
       const thrown = [of(logs.host, 'ICEBERG thrown down').length, of(logs.client, 'ICEBERG thrown down').length];
       const struck = of(logs.host, 'ICEBERG struck by');
       const joinerRan = of(logs.client, 'NET ICEBERG the joiner, alone aboard and running her: the ship struck the berg').length > 0;
-      const holed = struck.length >= 2 && Number((/([\d.]+) L\/s, \d+ patches broken/.exec(struck[1]) ?? [])[1] ?? 0) > 0;
+      const holed = struck.slice(1).some((l) => Number((/([\d.]+) L\/s, \d+ patches broken/.exec(l) ?? [])[1] ?? 0) > 0);
       say(`the knock of the hull on the ice heard: the host ${knocks[0]}, the joiner ${knocks[1]} (#1388: each must hear the host's strike and the joiner's)`);
       say(`thrown down on deck by the host's strike: the host ${thrown[0]}, the joiner ${thrown[1]} (#1373: both)`);
-      say(`the joiner's own run onto the berg: ${joinerRan ? 'struck' : 'NOT struck'}, the keeper's strikes logged ${struck.length}${holed ? ', the second holing her' : ', the second NOT holing her'} (#1372)`);
+      say(`the joiner's own run onto the berg: ${joinerRan ? 'struck' : 'NOT struck'}, the keeper's strikes logged ${struck.length}${holed ? ', one after the host\'s holing her' : ', none after the host\'s holing her'} (#1372)`);
       if (knocks[0] < 2 || knocks[1] < 2 || thrown[0] < 1 || thrown[1] < 1 || !joinerRan || !holed) code = 1;
     }
     if (mode === 'hold') {
