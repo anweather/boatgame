@@ -68,7 +68,8 @@ public sealed class CliffFrame
         var o = new Vector2[n];
         for (int i = 0; i < n; i++)
         {
-            var tangent = at[Mathf.Min(n - 1, i + reach)] - at[Mathf.Max(0, i - reach)];
+            int r = Mathf.Max(1, Mathf.Min(reach, Mathf.Min(i, n - 1 - i)));
+            var tangent = at[Mathf.Min(n - 1, i + r)] - at[Mathf.Max(0, i - r)];
             var normal = new Vector2(tangent.y, -tangent.x).normalized;
             if (Vector2.Dot(normal, at[i] - centre) < 0f) normal = -normal;
             o[i] = normal;
