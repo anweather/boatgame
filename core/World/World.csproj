@@ -209,6 +209,7 @@
     <Compile Include="$(Game)Boats/Ramming.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RollWatch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/BoatWeight.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/BoatKeepings.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/BoatStep.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/WaterFaces.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LaneFaces.cs" Link="Game/%(Filename)%(Extension)" />

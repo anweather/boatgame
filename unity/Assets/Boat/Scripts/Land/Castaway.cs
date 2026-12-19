@@ -30,6 +30,19 @@ using UnityEngine;
 // village, as the sailing test always has (a build too, with -aboard).
 public class Castaway : MonoBehaviour
 {
+    public const int SkipRows = 100;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void PlaceRows() => MenuRows.Place(SkipRows, true, add =>
+    {
+        var cast = Instance;
+        if (cast == null || !cast.CanSkip) return;
+        add("Go to the village", cast.SkipToVillage);
+        add("Go to the forest island", cast.SkipToForest);
+        if (ValleyHere(cast.seed)) add("Go to the valley isle", cast.SkipToValley);
+        add("Go to the open sea", cast.SkipToOpenSea);
+    });
+
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
