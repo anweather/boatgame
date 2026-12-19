@@ -71,6 +71,7 @@ public static class CommandLine
         new("-net-raft-log", "measure", "unset: no log"),
         new("-net-report", "net", "unset: no report"),
         new("-net-test-aground", "measure", "off"),
+        new("-net-test-aground-aboard", "measure", "off"),
         new("-net-test-ashore-hands", "measure", "off"),
         new("-net-test-breeze", "net", "off"),
         new("-net-test-build", "measure", "off"),
