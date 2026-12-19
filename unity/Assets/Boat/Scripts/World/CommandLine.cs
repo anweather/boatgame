@@ -116,6 +116,7 @@ public static class CommandLine
         new("-net-test-leave", "measure", "off"),
         new("-net-test-lightning", "measure", "off"),
         new("-net-test-line", "measure", "off"),
+        new("-net-test-line-bite", "measure", "off"),
         new("-net-test-mast", "measure", "off"),
         new("-net-test-mast-lightning", "measure", "off"),
         new("-net-test-meteor", "measure", "off"),

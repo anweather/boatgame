@@ -20,6 +20,7 @@ public class TrailedLines : MonoBehaviour
         public float water;
         public double waterAt = double.NegativeInfinity;
         public bool wasWaiting;
+        public bool HookedShown => core.Hooked;
     }
 
     static TrailedLines here;
@@ -178,7 +179,7 @@ public class TrailedLines : MonoBehaviour
         var at = FloatAt(line);
         float t = (float)(GameClock.World % 1000.0);
         if (waiting) at.y -= BobDeep * (0.5f + 0.5f * Mathf.Sin(t * BobHz * 2f * Mathf.PI)) + (Mathf.Repeat(t, 1.7f) < 0.25f ? BobDeep : 0f);
-        else if (line.core.Hooked) at.y -= FloatSize * 0.8f;
+        else if (line.HookedShown) at.y -= FloatSize * 0.8f;
         else at.y += FloatSize * 0.3f;
         line.buoy.position = at;
         line.drawn.SetPosition(0, line.coil.position + Vector3.up * 0.05f);
