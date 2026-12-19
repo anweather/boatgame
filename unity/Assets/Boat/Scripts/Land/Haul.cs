@@ -116,6 +116,8 @@ public static class Haul
         return Mathf.Lerp(1f, 0.2f, Mathf.Clamp01((apart - TimberLength) / ApartMost));
     }
 
+    public static (bool log, bool boat) TowPulls(bool keeper, bool runsBoat) => (keeper, runsBoat);
+
     public static float LinePull(float apart, float closing)
     {
         float stretch = apart - TowLine;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // Water added to the sea for a while by something that is not a wave of the wave set (D41's ring wave, X23's rogue wave): each source gives its height and its water's motion at a place and a moment of the world's clock, the sea's samples (SeaSampler, so every hull floats on it) add them to the waves', and a source that is over leaves by itself; where two meet their heights add. A source drawn as a ring hands the sea's shader its ring (SeaRingWaves.hlsl, at most MostDrawn at once: its middle, crests, a rogue's sector, the depth it dies under and the steepness it breaks over); the rest is felt but not drawn. The breaking: the sources' steepness at a place adds as their heights do, and where a source that can break (BreaksOver over 0, the rogue) stands there, the sum past its BreaksOver breaks, harder the steeper (BreakingAt, which the sea adds to its own breaking crests, B286); a source that cannot break alone (a meteor's ring) still steepens one that can. How a source's break comes aboard a deck (DeckBreak, X23's steeper wall: the rogue's numbers in strikes.json): the water a metre of gunwale facing it takes in a second, how far over a gunwale it reaches, its surge's share of its crests' speed and how high its spray is thrown; the sea takes the heavier of that and its own crests' while one that can break is in it. Rise leaves the sources out: the height they add at a place, for a resting boat's guard (Boat.SeaRisesAtMost). A hull's many samples take every source's height and flow at once (AddTo, B378), each source reading what lies under a place once a sample.
@@ -170,12 +171,42 @@ public static class SeaHeightSources
         return dropped;
     }
 
+    static readonly List<(bool breaks, Vector4 place)> live = new();
+    static readonly List<(Vector4 place, Vector4 crest, Vector4 way, Vector4 more)> drawable = new();
+
+    public static List<int> RingsToDraw(IReadOnlyList<(bool breaks, Vector4 place)> rings, Vector2 eye, int most)
+    {
+        var order = new List<int>();
+        for (int i = 0; i < rings.Count; i++) order.Add(i);
+        float Front(int i)
+        {
+            var p = rings[i].place;
+            return Mathf.Max(0f, Mathf.Abs((eye - new Vector2(p.x, p.y)).magnitude - p.z) - p.w);
+        }
+        order.Sort((a, b) => rings[a].breaks != rings[b].breaks ? (rings[a].breaks ? -1 : 1) : Front(a).CompareTo(Front(b)));
+        if (order.Count > most) order.RemoveRange(most, order.Count - most);
+        return order;
+    }
+
     public static int Draw(double world)
     {
         var now = sources;
+        live.Clear();
+        drawable.Clear();
+        for (int i = 0; i < now.Count; i++)
+            if (now[i].DrawnRing(world, out var place, out var crest, out var way, out var more))
+            {
+                live.Add((now[i].BreaksOver > 0f, place));
+                drawable.Add((place, crest, way, more));
+            }
+        var cam = Camera.main;
+        var eye = cam != null ? new Vector2(cam.transform.position.x, cam.transform.position.z) : Vector2.zero;
         int n = 0;
-        for (int i = 0; i < now.Count && n < MostDrawn; i++)
-            if (now[i].DrawnRing(world, out places[n], out crests[n], out ways[n], out mores[n])) n++;
+        foreach (int i in live.Count > MostDrawn ? RingsToDraw(live, eye, MostDrawn) : Enumerable.Range(0, live.Count).ToList())
+        {
+            (places[n], crests[n], ways[n], mores[n]) = drawable[i];
+            n++;
+        }
         for (int i = n; i < MostDrawn; i++) places[i] = crests[i] = ways[i] = mores[i] = Vector4.zero;
         Shader.SetGlobalVectorArray(placesId, places);
         Shader.SetGlobalVectorArray(crestsId, crests);

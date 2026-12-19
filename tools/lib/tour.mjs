@@ -27,6 +27,17 @@ export function runEnding(runText, code, seconds) {
 
 export const firstMastHeld = (text) => /^9 the first crossing: .*, the mast held/m.test(text);
 
+export function runFaults(text) {
+  const faults = [];
+  const ended = text.split('\n').find((l) => l.startsWith(cutShort) || l.startsWith(stoppedEarly));
+  if (ended) faults.push(ended.startsWith(cutShort) ? `the run cut short: ${ended}` : ended);
+  if (firstMastHeld(text)) faults.push('the first crossing: the gust did NOT break the mast (line 9)');
+  const start = text.split('\n').find((l) => l.startsWith('0 the start aboard'));
+  if (!start) faults.push('the start aboard: its game wrote no line (line 0)');
+  else if (!/\| upright$/.test(start)) faults.push('the start aboard: the raft did NOT stay upright (line 0)');
+  return faults;
+}
+
 export function summed(lines) {
   const kept = lines.filter((l) => !wallLine.test(l)).map((l) => l.replace(slowest, 'slowest frame _ ms'));
   const text = kept.length ? kept.join('\n') + '\n' : '';
