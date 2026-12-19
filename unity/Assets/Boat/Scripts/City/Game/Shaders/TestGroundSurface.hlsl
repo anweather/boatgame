@@ -2,6 +2,8 @@
 #ifndef BOAT_TEST_GROUND_SURFACE_INCLUDED
 #define BOAT_TEST_GROUND_SURFACE_INCLUDED
 
+#include "../../../Air/Shaders/AiredLit.hlsl"
+
 float _Grain;
 float _Glow;
 float _TestGroundGranite;
@@ -281,7 +283,7 @@ void TestGroundPassFragment(
 
     half4 color = UniversalFragmentPBR(inputData, surfaceData);
     color.rgb += TGGlow(inputData, surfaceData.albedo, grass);
-    color.rgb = MixFog(color.rgb, inputData.fogCoord);
+    color.rgb = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
     color.a = 1.0;
 
     outColor = color;

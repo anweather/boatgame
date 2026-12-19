@@ -191,6 +191,7 @@ Scripts/World/KeptDoors.cs       middle
 Scripts/Sky/WindBelts.cs         shared
 
 Scripts/Air/Shaders/Air.hlsl                 far
+Scripts/Air/Shaders/AiredLit.hlsl             near middle far
 Scripts/Look/Shaders/Bird.shader              middle
 Scripts/Play/Shaders/ChartSheet.shader near
 Scripts/Materials/Shaders/Kit.shader          middle
