@@ -17,7 +17,6 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector3.cs"            Module="world" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector4.cs"            Module="world" />
     <GameModuleFile Include="$(Game)World/BoatPace.cs"                                   Module="world" />
-    <GameModuleFile Include="$(Game)World/ChafeSaved.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/ChanceBag.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/ChanceBook.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/ChanceMoment.cs"                               Module="world" />
@@ -545,14 +544,12 @@
     <GameModuleFile Include="$(Game)Boats/BoatSane.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatStep.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/CarriedParts.cs"                               Module="boats" />
-    <GameModuleFile Include="$(Game)Boats/ChafedLines.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/CrewStub.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/CrewSums.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/FireHarm.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ICrew.cs"                                      Module="boats" />
     <GameModuleFile Include="$(Game)Boats/LineChafe.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/MastLightning.cs"                              Module="boats" />
-    <GameModuleFile Include="$(Game)Boats/MastLightnings.cs"                             Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Motor.cs"                                      Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Oars.cs"                                       Module="boats" />
     <GameModuleFile Include="$(Game)Boats/PartRoles.cs"                                  Module="boats" />

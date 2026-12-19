@@ -34,7 +34,6 @@
     <Compile Include="$(Game)World/HeldGlow.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChancesInPlay.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/FreakWaves.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)World/ChafeSaved.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherCells.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Storms.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/StormLine.cs" Link="Game/%(Filename)%(Extension)" />
@@ -190,9 +189,7 @@
     <Compile Include="$(Game)Boats/RaftCrossBeams.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/SailCloth.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/MastLightning.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Boats/MastLightnings.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/LineChafe.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Boats/ChafedLines.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/HarpoonGun.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/HeldPole.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/PlayerBlows.cs" Link="Game/%(Filename)%(Extension)" />

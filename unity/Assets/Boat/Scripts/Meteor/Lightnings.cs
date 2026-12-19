@@ -1,13 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The lightning charm's bolts in play (X24, docs/design/spells/lightning.md): made the first time one is cast (Here). A cast (Cast) gathers for the rules' gatherTicks on every peer that hears it: a small black cloud with its hum over the aim, and the glow on what it would take now (St Elmo's fire on a masthead, a blue shimmer on the water: its warning, D24). At its strike tick the keeper (the host, the domain's wave master today, D19) resolves it against what stands there (LightningStrike.Resolve over LightningTargets) and sends what it struck (Shared.Send.Charm with the struck point as its from, the bolt's Code as landedOn and the struck boat's network id or the struck player's), and every peer draws the same bolt from the cloud to it, its flash and its thunder (Lightning.Call). On the water each peer judges its own player against the struck point: knocked down within knockDown, alone with no boat near washing up at once, jolted with both hands open out to jolt (Shocked), the view flashing white. On a mast its sail splits as the storm's bolt splits it (Sail.SplitMast), anyone on it over throwsDownOver above the deck is thrown down and anyone at its foot knocked down by the side flash, and on the keeper the bolt runs down the mast's patches (MastLightning.Hit): dry wood catches at the head, wet wood bursts, splinters and steam, and a soaked head is blown off; the patches' changes go out as theirs do (X17). A player struck standing is knocked down. A bolt another player cast knocks, jolts or washes up no player while the host keeps players from hurting players (PlayerHarm, B492): the cast carries its caster's id, and the masts, the patches and the sea are struck as ever. On land the cells' rows wait as the meteor's do (LIGHTNING lines say what they would be). A storm's strike down a mast (B511, StormStrike from MastLightningInPlay on the keeper) is shown and sent as a cast bolt's mast strike, its tick FromTheStorm: nobody cast it, so it spares no player. LIGHTNING lines in the log.
+// The lightning charm's bolts in play (X24, docs/design/spells/lightning.md): made the first time one is cast (Here). A cast (Cast) gathers for the rules' gatherTicks on every peer that hears it: a small black cloud with its hum over the aim, and the glow on what it would take now (St Elmo's fire on a masthead, a blue shimmer on the water: its warning, D24). At its strike tick the keeper (the host, the domain's wave master today, D19) resolves it against what stands there (LightningStrike.Resolve over LightningTargets) and sends what it struck (Shared.Send.Charm with the struck point as its from, the bolt's Code as landedOn and the struck boat's network id or the struck player's), and every peer draws the same bolt from the cloud to it, its flash and its thunder (Lightning.Call). On the water each peer judges its own player against the struck point: knocked down within knockDown, alone with no boat near washing up at once, jolted with both hands open out to jolt (Shocked), the view flashing white. On a mast its sail splits as the storm's bolt splits it (Sail.SplitMast), anyone on it over throwsDownOver above the deck is thrown down and anyone at its foot knocked down by the side flash, and on the keeper the bolt runs down the mast's patches (MastLightning.Hit): dry wood catches at the head, wet wood bursts, splinters and steam, and a soaked head is blown off; the patches' changes go out as theirs do (X17). A player struck standing is knocked down. A bolt another player cast knocks, jolts or washes up no player while the host keeps players from hurting players (PlayerHarm, B492): the cast carries its caster's id, and the masts, the patches and the sea are struck as ever. On land the cells' rows wait as the meteor's do (LIGHTNING lines say what they would be). LIGHTNING lines in the log.
 public class Lightnings : MonoBehaviour
 {
     public static Lightnings Instance { get; private set; }
 
     public const float FlashFor = 0.6f;
-    public const long FromTheStorm = -1;
 
     sealed class Gathering
     {
@@ -166,19 +165,9 @@ public class Lightnings : MonoBehaviour
         return at;
     }
 
-    public void StormStrike(Boat boat, int mast)
-    {
-        var head = LightningTargets.HeadOf(boat, mast);
-        var bolt = new LightningBolt { Cast = new MeteorCast(head.x, head.z, head.x, head.z, FromTheStorm), AimX = head.x, AimZ = head.z, On = BoltOn.Mast, Part = mast, Id = boat.GetInstanceID(), X = head.x, Z = head.z, Top = head.y - LightningTargets.SeaUnder(head), StrikesAt = TickNow };
-        Debug.Log($"LIGHTNING from the storm down {boat.name}'s mast {mast} at ({head.x:0.0}, {head.y:0.0}, {head.z:0.0}){(Shared.Together ? ": sent to every peer" : "")}");
-        Show(bolt, head, boat, PlayerHarm.NoPlayer);
-        if (!Shared.Together || boat.Sharing.Shared == null) return;
-        Shared.Send.Charm((int)CharmKind.Lightning, head, new Vector3(head.x, 0f, head.z), FromTheStorm, bolt.Code, boat.Sharing.Shared.Id);
-    }
-
     void HeardStrike(Vector3 foot, Vector3 aim, long tick, int code, ulong id)
     {
-        int by = tick == FromTheStorm ? PlayerHarm.NoPlayer : PlayerHarm.NotHeard;
+        int by = PlayerHarm.NotHeard;
         for (int i = gathering.Count - 1; i >= 0; i--)
             if (gathering[i].cast.Tick == tick && (float)gathering[i].cast.AimX == aim.x && (float)gathering[i].cast.AimZ == aim.z)
             {
