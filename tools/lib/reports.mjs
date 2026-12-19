@@ -19,7 +19,7 @@ export function raftRows(text) {
     const raft = /Log raft at \(([-\d.]+),([-\d.]+),([-\d.]+)\) water=([-\d.]+) heading=(\d+) rudder=(-?\d+)/.exec(line);
     const voice = /voice (.*?) others=(\d+) placed=(\d+) heard=([\d.]+)/.exec(line);
     const jumps = /jumps=(-?\d+)/.exec(line);
-    if (m && raft) out.push({ clock: parseFloat(m[1]), raft: raft.slice(1).map(Number), players: (line.match(/player \d+/g) ?? []).length, voice: voice ? voice.slice(1) : null, jumps: jumps ? Number(jumps[1]) : NaN });
+    if (m && raft) out.push({ clock: parseFloat(m[1]), raft: raft.slice(1).map(Number), players: (line.match(/player \d+/g) ?? []).length, voice: voice ? voice.slice(1) : null, jumps: jumps ? Number(jumps[1]) : NaN, real: Number(/^t=([\d.]+)/.exec(line)?.[1] ?? NaN), times: Number(/ times=([\d.]+)/.exec(line)?.[1] ?? 1) });
   }
   return out;
 }
@@ -288,20 +288,39 @@ export function agree(hostText, clientText, limits = Agree) {
   };
 }
 
+export const RaftJoins = 2, ClockOffReal = 2;
+
+export function catchingUp(rows) {
+  const out = new Set();
+  let until = -Infinity;
+  for (let k = 1; k < rows.length; k++) {
+    const a = rows[k - 1], b = rows[k];
+    const off = Math.abs((b.clock - a.clock) - (b.real - a.real) * (Number.isFinite(b.times) ? b.times : 1));
+    if (Number.isFinite(off) && off > ClockOffReal) {
+      out.add(k - 1);
+      out.add(k);
+      until = b.clock + RaftJoins;
+    } else if (b.clock < until) out.add(k);
+  }
+  return out;
+}
+
 export function compare(hostText, clientText) {
   const host = raftRows(hostText), client = raftRows(clientText);
   if (!host.length || !client.length) return { ok: false, lines: [`no report from ${host.length ? 'the joiner' : 'the host'}`] };
   const lines = [];
-  let worst = 0, floats = 0, n = 0, jumps = 0;
+  let worst = 0, floats = 0, n = 0, jumps = 0, joining = 0;
+  const catching = catchingUp(client);
   for (const [k, c] of client.entries()) {
     const h = lerpAt(host, c.clock, (a, b, t) => a.raft.map((x, i) => x + (b.raft[i] - x) * t));
     if (h === null || c.players < 2) continue;
+    if (catching.has(k)) { joining++; continue; }
     if (jumpsAt(host, c.clock) || jumped(client[k - 1], c)) { jumps++; continue; }
     n++;
     worst = Math.max(worst, Math.hypot(c.raft[0] - h[0], c.raft[2] - h[2]));
     floats = Math.max(floats, Math.abs((c.raft[1] - c.raft[3]) - (h[1] - h[3])));
   }
-  lines.push(`${n} moments compared: the raft at most ${f(worst, 2)} m apart, its height over its own water at most ${f(floats, 2)} m apart${jumps ? `; ${jumps} across a jump of the raft left out` : ''}`);
+  lines.push(`${n} moments compared: the raft at most ${f(worst, 2)} m apart, its height over its own water at most ${f(floats, 2)} m apart${jumps ? `; ${jumps} across a jump of the raft left out` : ''}${joining ? `; ${joining} with the joiner's clock catching up to the host's, or within ${RaftJoins} s after, left out` : ''}`);
   lines.push(`host sees ${host.at(-1).players} players, client sees ${client.at(-1).players}`);
   lines.push(`the host's rudder with the joiner at the tiller: ${Math.trunc(host.at(-1).raft[5])} degrees (35 is hard over)`);
   const hb = lastBlade(hostText), cb = lastBlade(clientText);
