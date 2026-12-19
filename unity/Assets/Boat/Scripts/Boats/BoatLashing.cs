@@ -107,6 +107,25 @@ public sealed class BoatLashing
 
     static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z).normalized;
 
+    public static bool Restore(Boat keep, Boat join, int beams)
+    {
+        if (keep == null || join == null || keep == join) return false;
+        if (join.LashedTo == null)
+        {
+            if (join.Lashing.Lashed.Count > 0 || keep.LashedTo != null) return false;
+            var p = keep.transform.InverseTransformPoint(join.transform.position);
+            float far = LashPlan.Farthest(keep.design, join.design);
+            p.x = Mathf.Clamp(p.x, -far, far);
+            var placed = LashPlan.Placed(keep.design, join.design, p);
+            foreach (var l in keep.Lashing.Lashed)
+                if (Mathf.Sign(l.transform.localPosition.x) == Mathf.Sign(placed.x)) placed.x = -placed.x;
+            keep.Lashing.Take(join, placed);
+        }
+        else if (join.LashedTo != keep) return false;
+        while (keep.Lashing.BeamsTo(join) < Mathf.Min(beams, LashPlan.MostBeams)) keep.Lashing.AddBeam(join);
+        return true;
+    }
+
     void Take(Boat b, Vector3 placed)
     {
         boat.Afloat.Stir();

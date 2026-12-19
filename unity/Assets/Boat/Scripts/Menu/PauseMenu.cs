@@ -842,8 +842,7 @@ public class PauseMenu : MonoBehaviour
             var keep = BoatOf(l.keep);
             var join = BoatOf(l.join);
             if (keep == null || join == null || keep.remote) continue;
-            for (int n = keep.Lashing.BeamsTo(join); n < l.beams; n++)
-                if (!BoatLashing.Lash(keep, join).done) break;
+            if (!BoatLashing.Restore(keep, join, l.beams)) Debug.Log($"SAVE the {join.name} could not be lashed back to the {keep.name}");
         }
     }
 
