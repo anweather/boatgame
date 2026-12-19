@@ -18,11 +18,7 @@ public sealed class Hireling
     public int wage;
     public double paidTo;
 
-    const double Slack = 1e-9;
-
-    public int Owed(double now) => now <= paidTo ? 0 : (int)System.Math.Floor((now - paidTo) / Stall.Day * wage + Slack);
-
-    public void Paid(int bronze) => paidTo += bronze * Stall.Day / wage;
+    public int Owed(double now) => now <= paidTo ? 0 : (int)System.Math.Ceiling((now - paidTo) / Stall.Day * wage);
 }
 
 public sealed class Crewing
@@ -58,11 +54,9 @@ public sealed class Crewing
         foreach (var h in hands)
         {
             int owed = h.Owed(now);
-            if (owed == 0)
-                continue;
-            if (port != null ? strongbox.MoveCoins(port, owed) : strongbox.Spend(owed))
+            if (owed == 0 || (port != null ? strongbox.MoveCoins(port, owed) : strongbox.Spend(owed)))
             {
-                h.Paid(owed);
+                h.paidTo = System.Math.Max(h.paidTo, now);
                 continue;
             }
             if ((now - h.paidTo) / Stall.Day > MostDaysOwed) left.Add(h);
