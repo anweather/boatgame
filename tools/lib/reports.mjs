@@ -1635,16 +1635,18 @@ export const DoorsToldWithin = 6;
 
 export function cityAwayLate(logs) {
   const pushed = linesOf(logs.host).map((l) => /NET CITYLATE the host pushed doorway (\d+) .*: open$/.exec(l)).filter(Boolean).map((m) => m[1]);
-  const letGo = linesOf(logs.host).map((l) => /NET CITYLATE the host away, its city let go at ([\d.]+) s of the world, (\d+) swings kept, players (\d+)/.exec(l)).find(Boolean);
-  const held = linesOf(logs.client).map((l) => /NET CITYLATE the joiner's held doors at ([\d.]+) s of the world:(.*)$/.exec(l)).filter(Boolean).at(-1);
+  const letGo = linesOf(logs.host).map((l) => /NET CITYLATE the host away, its city let go at ([\d.]+) s of the world, (\d+) swings kept, players (\d+); of its pushes kept:(.*)$/.exec(l)).find(Boolean);
+  const taken = new Set(linesOf(logs.client).map((l) => /CITY DOOR (\d+) open, as swung while this machine's doors here were not made/.exec(l)).filter(Boolean).map((m) => m[1]));
+  const made = linesOf(logs.client).some((l) => l.includes("NET CITYLATE the joiner's doors made"));
   if (!pushed.length) return { ok: false, lines: ['cityawaylate: FAIL, the host pushed no door open'] };
   if (!letGo) return { ok: false, lines: ['cityawaylate: FAIL, the host\'s city was never let go'] };
   if (letGo[3] !== '1') return { ok: false, lines: [`cityawaylate: FAIL, the joiner was in before the host's city was let go (players ${letGo[3]})`] };
-  if (!held) return { ok: false, lines: ['cityawaylate: FAIL, the joiner never laid the city with its doors made'] };
-  const has = new Map(held[2].trim().split(/\s+/).filter(Boolean).map((p) => p.split(':')));
-  const open = pushed.filter((d) => has.get(d) === 'open');
-  const ok = open.length === pushed.length;
-  return { ok, lines: [`cityawaylate: the host pushed ${pushed.length} doors (${pushed.join(', ')}) and left, ${letGo[2]} swings kept; the joiner, joining after, has ${open.length} of them open at ${held[1]} s of the world${ok ? '' : ` (FAIL, #1401: ${pushed.filter((d) => has.get(d) !== 'open').map((d) => `${d} ${has.get(d) ?? 'not held'}`).join(', ')})`}`] };
+  const kept = letGo[4].trim().split(/\s+/).filter((p) => p.endsWith(':open')).map((p) => p.split(':')[0]);
+  if (!kept.length) return { ok: false, lines: [`cityawaylate: FAIL, the host kept none of its ${pushed.length} pushes as it let its city go`] };
+  if (!made) return { ok: false, lines: ['cityawaylate: FAIL, the joiner never laid the city with its doors made'] };
+  const got = kept.filter((d) => taken.has(d));
+  const ok = got.length === kept.length;
+  return { ok, lines: [`cityawaylate: the host pushed ${pushed.length} doors (${pushed.join(', ')}), left and kept ${kept.length} still open (${kept.join(', ')}; the others its day had changed since); the joiner, joining after, took ${got.length} of them open as it made its doors${ok ? '' : ` (FAIL, #1401: ${kept.filter((d) => !taken.has(d)).join(', ')} not taken)`}`] };
 }
 
 export function doorsAgreeFrom(logs, from, what) {

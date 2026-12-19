@@ -967,11 +967,13 @@ test('pennant: the moments a boat tumbles or spins in a wave (turning over 45 de
   assert.match(r.lines[0], /2 while a boat tumbles or spins left out/);
 });
 
-test('cityAwayLate: a friend joining after the host left a city has the doors the host pushed open (#1401)', () => {
-  const host = ['NET CITYLATE the host pushed doorway 5 at 76.5 s of the world, alone: open', 'NET CITYLATE the host pushed doorway 6 at 78.5 s of the world, alone: open', 'NET CITYLATE the host away, its city let go at 95.0 s of the world, 2 swings kept, players 1'].join('\n');
-  assert.ok(reports.cityAwayLate({ host, client: "NET CITYLATE the joiner's held doors at 300.0 s of the world: 5:open 6:open" }).ok);
-  const r = reports.cityAwayLate({ host, client: "NET CITYLATE the joiner's held doors at 300.0 s of the world: 5:open" });
+test('cityAwayLate: a friend joining after the host left a city takes the swings the host kept (#1401)', () => {
+  const host = ['NET CITYLATE the host pushed doorway 5 at 76.5 s of the world, alone: open', 'NET CITYLATE the host pushed doorway 6 at 78.5 s of the world, alone: open', 'NET CITYLATE the host pushed doorway 7 at 80.5 s of the world, alone: open', 'NET CITYLATE the host away, its city let go at 95.0 s of the world, 2 swings kept, players 1; of its pushes kept: 5:open 6:open'].join('\n');
+  const made = "NET CITYLATE the joiner's doors made at 300.0 s of the world";
+  const took = (ds) => [...ds.map((d) => `CITY DOOR ${d} open, as swung while this machine's doors here were not made`), made].join('\n');
+  assert.ok(reports.cityAwayLate({ host, client: took([5, 6]) }).ok);
+  const r = reports.cityAwayLate({ host, client: took([5]) });
   assert.equal(r.ok, false);
-  assert.match(r.lines[0], /6 not held/);
-  assert.equal(reports.cityAwayLate({ host: host.replace('players 1', 'players 2'), client: '' }).ok, false);
+  assert.match(r.lines[0], /6 not taken/);
+  assert.equal(reports.cityAwayLate({ host: host.replace('players 1', 'players 2'), client: took([5, 6]) }).ok, false);
 });

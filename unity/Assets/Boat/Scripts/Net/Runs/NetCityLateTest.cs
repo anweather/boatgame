@@ -14,6 +14,8 @@ public class NetCityLateTest : MonoBehaviour
     float nextPush = PushesFrom;
     bool madeSaid, gone, letGoSaid;
     float madeAt, heldSaidAt;
+    Vector2 awayFrom;
+    readonly System.Collections.Generic.List<int> mine = new();
 
     NetworkManager Net => NetworkManager.Singleton;
 
@@ -32,10 +34,13 @@ public class NetCityLateTest : MonoBehaviour
         if (Net == null || !Net.IsListening) return;
         if (gone && Net.IsServer)
         {
-            if (!letGoSaid && CitiesInWorld.Instance != null && CitiesInWorld.Instance.Laid == null)
+            if (!letGoSaid && CitiesInWorld.Instance != null && CitiesInWorld.Instance.Laid == null && CityIndoorsShown.Instance == null)
             {
                 letGoSaid = true;
-                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CITYLATE the host away, its city let go at {0:0.0} s of the world, {1} swings kept, players {2}", GameClock.World, Shared.DoorsKept.Count, Net.ConnectedClientsIds.Count));
+                var kept = new System.Text.StringBuilder();
+                foreach (int d in mine)
+                    if (Shared.DoorsKept.Holds(awayFrom, d, out bool open)) kept.Append(' ').Append(d).Append(open ? ":open" : ":shut");
+                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CITYLATE the host away, its city let go at {0:0.0} s of the world, {1} swings kept, players {2}; of its pushes kept:{3}", GameClock.World, Shared.DoorsKept.Count, Net.ConnectedClientsIds.Count, kept));
             }
             return;
         }
@@ -66,6 +71,7 @@ public class NetCityLateTest : MonoBehaviour
             var s = Sailor.Mine;
             if (city == null || s == null) return;
             gone = true;
+            awayFrom = city.Centre;
             var seaward = new Vector3(city.Plan.seaward.x, 0f, city.Plan.seaward.y).normalized;
             var far = city.World(new Vector3(city.Plan.quayEnd.x, 0f, city.Plan.quayEnd.y)) + seaward * AwayOff;
             far.y = SeaInScene.Handed.Level + 20f;
@@ -89,6 +95,7 @@ public class NetCityLateTest : MonoBehaviour
             if (now.state != DoorState.Shut || now.Locked || doors.Indoors.Open(d.index, now)) continue;
             bool swung = doors.Push(d.index, doors.DoorwayWorld(d.index, CityWalk.BeforeTheDoor));
             pushed++;
+            mine.Add(d.index);
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CITYLATE the host pushed doorway {0} at {1:0.0} s of the world, alone: {2}", d.index, GameClock.World, swung && doors.Indoors.Open(d.index, doors.UnderNow(d.index)) ? "open" : "NOT open"));
             return;
         }
