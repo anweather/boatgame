@@ -11,6 +11,22 @@ public class MaterialColorKeptTests
 
     static string Line(string text, string name) => Regex.Match(text, @"- " + Regex.Escape(name) + @": (\{[^}]*\})").Groups[1].Value;
 
+    static float StepBelow(float x) => System.BitConverter.Int32BitsToSingle(System.BitConverter.SingleToInt32Bits(x) - 1);
+
+    [Test]
+    public void TheKeeperWritesAColourAStepOffAsTheBaseColour()
+    {
+        var lit = Shader.Find("Universal Render Pipeline/Lit");
+        if (lit == null) Assert.Ignore("no URP Lit here");
+        var m = new Material(lit);
+        m.SetColor(MaterialColorKept.From, new Color(0.74f, 0.62f, 0.36f));
+        m.SetColor(MaterialColorKept.Kept, new Color(0.74f, 0.62f, StepBelow(0.36f)));
+        Assert.IsTrue(MaterialColorKept.Keep(m), "a colour a step off is kept");
+        Assert.AreEqual(m.GetColor(MaterialColorKept.From), m.GetColor(MaterialColorKept.Kept));
+        Assert.IsFalse(MaterialColorKept.Keep(m), "kept already: nothing to write");
+        Object.DestroyImmediate(m);
+    }
+
     [Test]
     public void ASecondSaveWritesTheColorAsTheBaseColor()
     {
@@ -24,7 +40,9 @@ public class MaterialColorKeptTests
             AssetDatabase.CreateAsset(m, Path);
             AssetDatabase.SaveAssets();
             var loaded = AssetDatabase.LoadAssetAtPath<Material>(Path);
-            loaded.SetColor(MaterialColorKept.Kept, loaded.GetColor(MaterialColorKept.From));
+            var from = loaded.GetColor(MaterialColorKept.From);
+            loaded.SetColor(MaterialColorKept.Kept, new Color(from.r, from.g, StepBelow(from.b), from.a));
+            Assert.AreNotEqual(from, loaded.GetColor(MaterialColorKept.Kept), "the colour set a float's step off, as URP's sum rounds on one machine");
             EditorUtility.SetDirty(loaded);
             AssetDatabase.SaveAssets();
             string text = File.ReadAllText(Path);

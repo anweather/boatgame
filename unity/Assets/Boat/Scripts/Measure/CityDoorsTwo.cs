@@ -10,7 +10,8 @@ public class CityDoorsTwo : MonoBehaviour
     public const string Flag = "-city-doors-two";
     public const int Pushes = 10;
     public const float StartsAt = 180f, StartAfter = 10f, RoundEvery = 10f, SaidAfter = 7f, ReadyWithin = 300f;
-    public const string AwayFlag = "-city-doors-away", AwayJoinerFlag = "-city-doors-away-joiner";
+    public const string AwayFlag = "-city-doors-away", AwayJoinerFlag = "-city-doors-away-joiner", HourFlag = "-city-hour";
+    public const float HourStep = 10f, HourFound = 0.5f, LeapAhead = 20f;
     public const float AwayAfter = 10f, AwayOff = 6000f, AwayPushesFrom = 30f, AwayPushEvery = 6f, BackAfter = 10f, CheckedAfter = 150f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -21,6 +22,39 @@ public class CityDoorsTwo : MonoBehaviour
     }
 
     static void Say(string line) => Debug.Log("CITY DOORS TWO " + line);
+
+    static bool AskedHour(out float hour)
+    {
+        var args = CommandLine.Given;
+        int i = System.Array.IndexOf(args, HourFlag);
+        hour = 0f;
+        return i >= 0 && i + 1 < args.Length && float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out hour);
+    }
+
+    public static double WorldAtHour(System.Func<double, float> hourAt, double from, float hour)
+    {
+        static float Ahead(float now, float wanted) => ((wanted - now) % 24f + 24f) % 24f;
+        double before = from;
+        float left = Ahead(hourAt(before), hour);
+        if (left < 1e-4f) return before;
+        for (double after = from + HourStep; after < from + 3.0 * 86400.0; after += HourStep)
+        {
+            float leftAfter = Ahead(hourAt(after), hour);
+            if (leftAfter > left)
+            {
+                double lo = before, hi = after;
+                while (hi - lo > HourFound)
+                {
+                    double mid = (lo + hi) / 2.0;
+                    if (Ahead(hourAt(mid), hour) > left) hi = mid; else lo = mid;
+                }
+                return hi;
+            }
+            before = after;
+            left = leftAfter;
+        }
+        return from;
+    }
 
     static IEnumerator Until(double world)
     {
@@ -41,6 +75,19 @@ public class CityDoorsTwo : MonoBehaviour
         }
         chosen.Sort((a, b) => a.far.CompareTo(b.far) != 0 ? a.far.CompareTo(b.far) : a.index.CompareTo(b.index));
         return chosen.ConvertAll(c => c.index);
+    }
+
+    static string EachDoor(CityIndoorsShown doors, List<int> pushed)
+    {
+        var line = new System.Text.StringBuilder();
+        foreach (int d in pushed)
+        {
+            int held = doors.Indoors.HeldUnder(d);
+            var under = doors.UnderNow(d);
+            if (line.Length > 0) line.Append(", ");
+            line.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} {1} held {2} now {3} ({4} {5})", d, doors.Indoors.Open(d, under) ? "open" : "shut", held < 0 ? "-" : held.ToString(System.Globalization.CultureInfo.InvariantCulture), CityIndoors.Code(under), under.state, under.sign));
+        }
+        return line.ToString();
     }
 
     static string HomeDoorsNow(CityIndoorsShown doors)
@@ -67,8 +114,23 @@ public class CityDoorsTwo : MonoBehaviour
             Say("FAILED: no city with its doors made within " + ReadyWithin + " s");
             yield break;
         }
-        double at = System.Math.Max(StartsAt, System.Math.Ceiling((GameClock.World + StartAfter) / 30.0) * 30.0);
-        if (at > StartsAt) Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "its doors made late: the rounds begin at {0:0} s of the world, not {1:0}", at, StartsAt));
+        double at;
+        if (AskedHour(out float hour))
+        {
+            yield return Until(StartsAt);
+            var people = CityFaces.People as CityPeopleFace;
+            System.Func<double, float> hourAt = w => people != null ? people.HourAt(w) : CityFaces.Hour;
+            double reached = WorldAtHour(hourAt, StartsAt + LeapAhead, hour);
+            if (!Shared.Crew && reached < GameClock.World + LeapAhead) reached = WorldAtHour(hourAt, GameClock.World + LeapAhead, hour);
+            Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "the city's hour {0:0.00} at {1:0} s of the world (now {2:0} s, its hour {3:0.00})", hour, reached, GameClock.World, CityFaces.Hour));
+            if (!Shared.Crew && Shared.LeapTogether != null) Shared.LeapTogether(reached, new[] { LeapPlanned.EyeNow() }, () => GameClock.MoveWorldTo(reached));
+            else if (!Shared.Crew) GameClock.MoveWorldTo(reached);
+            yield return Until(reached);
+            at = reached + StartAfter;
+            Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "the rounds begin at {0:0} s of the world, the city's hour {1:0.00}", at, CityFaces.Hour));
+        }
+        else at = System.Math.Max(StartsAt, System.Math.Ceiling((GameClock.World + StartAfter) / 30.0) * 30.0);
+        if (!AskedHour(out _) && at > StartsAt) Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "its doors made late: the rounds begin at {0:0} s of the world, not {1:0}", at, StartsAt));
         yield return Until(at);
         var s = Sailor.Mine;
         bool crew = Shared.Crew;
@@ -99,6 +161,7 @@ public class CityDoorsTwo : MonoBehaviour
             }
             yield return Until(begins + SaidAfter);
             var seen = new System.Text.StringBuilder();
+            Say("round " + r + " each door: " + EachDoor(doors, pushed));
             foreach (int d in pushed) seen.Append(doors.Indoors.Open(d, doors.UnderNow(d)) ? '1' : '0');
             Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "round {0} {1}: pushed {2}, the host's {3} {4}, the crew member's {5} {6}; every door pushed so far {7} ({8})", r, crew ? "the crew member" : "the host", mine, hosts, Now(doors, hosts), crews, Now(doors, crews), seen, string.Join(",", pushed)));
         }

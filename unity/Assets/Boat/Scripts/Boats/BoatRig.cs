@@ -119,8 +119,8 @@ public sealed class BoatRig
 
     internal void ShowMast(bool broken)
     {
-        if (broken && !NeedsAMast) BreakMast();
-        else if (!broken && NeedsAMast) StepMast();
+        if (broken && !MastBroken) BreakMast();
+        else if (!broken && MastBroken) StepMast();
     }
 
     public void Fit(SailCloth cloth)
@@ -300,6 +300,15 @@ public sealed class BoatRig
     }
 
     internal LineRenderer SheetOf(int mast) => mast >= 1 && mast - 1 < otherRigs.Count ? otherRigs[mast - 1].sheet : null;
+
+    public LineRenderer SheetDrawn(int mast) => mast == 0 ? sheetLine : SheetOf(mast);
+
+    public Vector3? SheetMadeFast(int mast)
+    {
+        if (mast == 0) return sheetHandle != null ? sheetHandle.transform.position : (Vector3?)null;
+        var other = SheetOf(mast);
+        return other != null ? other.transform.position : (Vector3?)null;
+    }
 
     internal const float SheetHeld = 0.3f;
 

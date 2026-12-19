@@ -90,7 +90,7 @@ public sealed class CityPeopleFace : ICityPeople
 
     int DayAt(double world) => crowd != null ? (int)crowd.folk.talk.Day(world, centre) : (int)new TalkSettings().Day(world, centre);
 
-    float HourAt(double world)
+    public float HourAt(double world)
     {
         var sky = SkyInScene.Handed;
         return sky.Here ? sky.HourAt(world, centre) : new TalkSettings().HourAt(world, centre);

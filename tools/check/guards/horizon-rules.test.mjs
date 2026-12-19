@@ -53,6 +53,20 @@ test('the kept table of views that fail today: red only for a new failure or a k
   assert.equal(guardResult(rows, 'block').value, 1);
 });
 
+test('a known line marked @pc or @mac holds only on that machine; one with no mark on both', () => {
+  const rows = table([{ ...day, name: 'a', view: 'a' }, { ...day, name: 'b', view: 'b' }], [{ name: 'a', ...clean, block: 1 }, { name: 'b', ...clean }]);
+  const text = 'a block @pc fails on the PC alone\nc block a wall on both\n';
+  const onPc = readKnown(text, 'pc');
+  const onMac = readKnown(text, 'mac');
+  assert.equal(onPc.get('a block'), 'fails on the PC alone');
+  assert.equal(onMac.has('a block'), false);
+  assert.equal(onPc.has('c block') && onMac.has('c block'), true);
+  assert.equal(guardResult(rows, 'block', { known: readKnown('a block @pc fails on the PC alone\n', 'pc') }).value, 0);
+  const elsewhere = guardResult(rows, 'block', { known: readKnown('a block a wall on both\nb block @pc failing on the PC, passing here\n', 'mac') });
+  assert.equal(elsewhere.value, 0);
+  assert.doesNotMatch(elsewhere.lines.join('\n'), /MENDED b/);
+});
+
 test('a take that took fewer pictures than its views file asked fails, naming them; so does a view not all made', () => {
   const pictures = [{ name: 'a', view: 'a', file: 'a.png' }, { name: 'b', view: 'b', file: 'b.png', without: 'b-without.png', outline: 'b-outline.png' }];
   const there = new Set(['a.png', 'b.png', 'b-outline.png']);

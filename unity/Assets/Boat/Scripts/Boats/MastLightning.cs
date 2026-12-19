@@ -61,7 +61,7 @@ public sealed class MastLightning
 
     public bool Waiting(ChanceBook book) => book.IsWaiting && book.Waiting.Kind == ChanceKind.Lightning && book.Waiting.place == place;
 
-    int Tallest(BoatDesign d, Sail[] sails, out float top)
+    public static int Tallest(BoatDesign d, Sail[] sails, out float top)
     {
         int best = -1;
         top = 0f;
@@ -94,7 +94,7 @@ public sealed class MastLightning
         Glow = 0f;
         if (Waiting(book)) return Spent(Settle(book, book.Step(now, Sign(book.Seed, now, flashNear, d, sails)), d, sails, now, flashNear, fire));
         long last = ChanceBook.TickOf(now);
-        long from = lookedTo == long.MinValue ? last : lookedTo + 1;
+        long from = System.Math.Max(lookedTo == long.MinValue ? last : lookedTo + 1, ChanceBook.StillSeenFrom(now));
         lookedTo = last;
         for (long k = from; k <= last; k++)
         {

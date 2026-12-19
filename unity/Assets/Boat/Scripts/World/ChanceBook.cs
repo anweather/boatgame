@@ -124,6 +124,8 @@ public sealed class ChanceBook
 
     public static long TickOf(double time) => (long)Math.Floor(time / Tick);
 
+    public static long StillSeenFrom(double now) => (long)Math.Floor((now - Seen) / Tick) + 1;
+
     public static long FirstTick(ChanceMoment m) => (long)Math.Ceiling((m.began + Math.Max(Seen, ChanceRule.Of(m.Kind).lasts)) / Tick);
 
     public float Draw(ChanceMoment m, long tick) => Seeded.Chance(seed, m.kind, m.place, tick, 0);

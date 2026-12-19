@@ -63,6 +63,20 @@ public class CliffCurveTests
     }
 
     [Test]
+    public void APlaceNearTheEndsReadsBackWhereItWasLaid()
+    {
+        var f = CliffFrame.Curve(Shore(10f, 150f), Centre);
+        foreach (float s in new[] { 1f, 3f, 5f, f.length - 5f, f.length - 3f, f.length - 1f })
+            foreach (float n in new[] { -3f, 0f, 3f })
+            {
+                var xz = f.World(s, n);
+                f.Frame(xz, out float s2, out float n2);
+                Assert.AreEqual(s, s2, 0.05f, $"s {s}, n {n}: along");
+                Assert.AreEqual(n, n2, 0.05f, $"s {s}, n {n}: out");
+            }
+    }
+
+    [Test]
     public void IntoTheRockIsNegativeAndOutToSeaPositive()
     {
         var f = CliffFrame.Curve(Shore(10f, 150f), Centre);

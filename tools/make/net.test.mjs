@@ -63,3 +63,20 @@ for (const [mode, seconds, needs] of [['linelate', '80', 90], ['citylate', '220'
     }
   });
 }
+
+test('every city door run starts its rounds at an hour of the city\'s own, the same on both machines, not the home\'s (#1291)', () => {
+  for (const mode of ['citytwo', 'cityaway', 'cityawayjoiner']) {
+    const r = spawnSync(process.execPath, [net, path.join(tmpdir(), 'net-args-unused'), '700', 'local', mode, '--args'], { encoding: 'utf8', timeout: 30000 });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    const { hoster, joiner } = JSON.parse(r.stdout);
+    const hourOf = (args) => {
+      const i = args.indexOf('-city-hour');
+      return i >= 0 ? Number(args[i + 1]) : NaN;
+    };
+    assert.ok(hoster.includes('-city-doors-two') && joiner.includes('-city-doors-two'), mode);
+    assert.ok(hourOf(hoster) >= 0 && hourOf(hoster) < 24, `${mode}: the host is given the city's hour`);
+    assert.equal(hourOf(joiner), hourOf(hoster), `${mode}: both machines find the same moment`);
+    assert.ok(hourOf(hoster) > 18.75, `${mode}: the rounds begin after the 18:30 homecoming, when people's own comings and goings swing the doors the run pushes`);
+    assert.equal(existsSync(path.join(tmpdir(), 'net-args-unused')), false, `${mode}: --args starts nothing`);
+  }
+});
