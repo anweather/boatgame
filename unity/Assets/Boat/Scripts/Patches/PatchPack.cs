@@ -201,6 +201,24 @@ public static class PatchPack
 
     public static string SaveText(Patches set) => Text64(Whole(set, false, false));
 
+    public static string WithoutClock(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return text;
+        var b = Bytes64(text);
+        var r = new Reader(b);
+        r.Byte();
+        r.Byte();
+        r.Var();
+        int from = r.At;
+        r.Var();
+        r.Double();
+        int to = r.At;
+        var o = new byte[from + 9 + b.Length - to];
+        System.Array.Copy(b, o, from);
+        System.Array.Copy(b, to, o, from + 9, b.Length - to);
+        return Text64(o);
+    }
+
     public static string Load(Patches set, string text)
     {
         if (string.IsNullOrEmpty(text))
@@ -363,6 +381,8 @@ public static class PatchPack
         public Reader(byte[] b) => this.b = b ?? throw new System.FormatException("no patches");
 
         public bool AtEnd => n == b.Length;
+
+        public int At => n;
 
         public byte Byte()
         {

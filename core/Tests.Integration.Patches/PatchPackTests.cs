@@ -35,6 +35,22 @@ public class PatchPackTests
         TestContext.Out?.WriteLine($"the ship with {host.BurningCount} burning after 30 s more, the same hash on both: {host.Hash():x16}");
     }
 
+    [Test]
+    public void ASetsSaveWithoutItsClockIsTheSameAfterItStepsOnUnchanged()
+    {
+        var set = BoatPatches.Ship();
+        var lower = PatchPackCostTests.Named(set, "lower deck");
+        set.Wet(lower.first, Wetness.Soaked);
+        string before = PatchPack.SaveText(set);
+        set.Settle(set.Steps + 2, set.Seconds + 0.5);
+        string after = PatchPack.SaveText(set);
+        Assert.AreNotEqual(before, after, "its clock is in the save");
+        Assert.AreEqual(PatchPack.WithoutClock(before), PatchPack.WithoutClock(after));
+        set.Wet(lower.first + 1, Wetness.Soaked);
+        Assert.AreNotEqual(PatchPack.WithoutClock(before), PatchPack.WithoutClock(PatchPack.SaveText(set)), "a patch changed is still seen");
+        Assert.IsNull(PatchPack.Load(BoatPatches.Ship(), PatchPack.WithoutClock(after)), "and it still loads");
+    }
+
     sealed class Run
     {
         public readonly Patches host = BoatPatches.Ship(), guest = BoatPatches.Ship();
