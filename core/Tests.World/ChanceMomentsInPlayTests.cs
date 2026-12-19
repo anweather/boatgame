@@ -18,8 +18,6 @@ public class ChanceMomentsInPlayTests
 
     static readonly Dictionary<ChanceKind, string> NotYetInPlay = new()
     {
-        [ChanceKind.Lightning] = "B511",
-        [ChanceKind.ChafedLine] = "B512",
     };
 
     static readonly string[] NotPlay = { "/Tests/", "/Measure/", "/Net/Runs/", "/Editor/" };

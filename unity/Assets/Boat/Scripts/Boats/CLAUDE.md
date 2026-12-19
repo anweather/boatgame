@@ -815,7 +815,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (`Sailor.ShoveBoat`: `Sailor.ShovePush`, 700 N, the way they walk, while within 0.3 m; `BoatAfloat.Shove`, taken each
   physics step), a joiner's shove sent to the host (`NetSailor`'s `shoving`). `node tools/measure/boats/aground.mjs` runs the raft
   in at the home beach, the wreck beach and the home reef (or lays it high, `--high`), rows astern, then shoves.
-- **A chafed line parts (B291, D23; its core half, nothing in play makes one yet: B512, held by `ChanceMomentsInPlayTests`):** `LineChafe` (plain, in the core) is
+- **A chafed line parts (B291, D23; in play since B512, below, held by `ChanceMomentsInPlayTests`):** `LineChafe` (plain, in the core) is
   a sheet that wears where it rubs: loaded over `ChafesFrom` (0.3) of its strength it chafes, the harder the faster,
   frayed (the sign) after `FraysAfter` (600 s) at full load, and no faster loaded beyond it (`WearRate`, `FraysIn`; the
   user, 2026-11-24: hauled hard, about 10 minutes at the least however hard the wind; a gale frayed it in under 3); frayed and loaded over half its strength it waits as a
@@ -825,6 +825,16 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (`StrengthOf`) is the wind's push on its sail's whole area in a fresh breeze, 0.5 rho 9^2 A (the user, 2026-11-24: a
   worn line is a danger "from a fresh breeze up"; it was the push that breaks the mast, which only a gale nears): the
   raft's 595 N, its sheet hauled hard in 9 m/s loaded about three quarters. A sound line never parts. `LineChafeTests`.
+  **In play (B512):** `ChafedLines` (plain, in the core, `ChafedLinesTests`) is one `LineChafe` for each sail's sheet of
+  each crewed boat, by her name and mast (`PlaceOf`), its strength its sail's share of her area (`StrengthOf(design,
+  masts)`: the ship's three a third each); stepped with each sheet's pull it tells what changed (`News`: frayed, straining,
+  parted, held), eases a waiting line whose boat is no longer stepped or that is renewed, so its moment passes, knots
+  (`Knot`) and renews tied up within `RenewWithin` (90 m) of the village's hearth (`RenewsAt`); kept and shared as
+  `ChafeSaved` records (World). `Play/ChafedSheets` steps it on the keeper with each sail's `Force` (only boats it runs:
+  another machine's copy has no force, so a boat run by another domain's master does not chafe), writes
+  `Sail.SheetParted` on every machine, draws a frayed sheet's strands (`RubsAt` along it from its cleat; one springing
+  while its moment waits) and a parted sheet's end flogging from the clew, and knots it for an empty hand looking at
+  where it is made fast (`BoatRig.SheetMadeFast`; the cleat, or a ship mast's block) and closing. `CHAFE` lines.
 - **Rammed, holed, never sunk by the fight alone (B295, D24; its core half):** `Ramming` (plain, in the core) is the
   hull strike both ways: the closing speed along the blow is shared out by the two masses (a push of `(1 + Bounce)`
   times their shared mass times it, `Bounce` 0.3), each hull loses its share of speed and is holed by it as on a
@@ -1104,7 +1114,7 @@ bar the other way (`BoatLook.BuildRudder`, `RudderBlade`, `RudderEdge`,
 - The boats' sounds (the sail flapping, the rope that raises the sail, the
   oars, the anchor): `../Sound/CLAUDE.md`.
 
-## Lightning on the mast (B290; its core half, nothing in play makes one yet: B511, held by `ChanceMomentsInPlayTests`)
+## Lightning on the mast (B290; in play since B511, held by `ChanceMomentsInPlayTests`)
 
 `MastLightning` (core): in a storm with lightning (`FlashNear`: Storms' sites and the fronts' storm cells, their flash,
 the nearer the heart the more) a boat's tallest whole mast takes a charge (`Charge`: 1 at the ship's 21 m main mast where
@@ -1126,6 +1136,12 @@ the charge lasts and not followed by another until the storm has passed (`MastLi
 (0.244) of lightning's odds (`ChanceRule.LightningHeld`), the struck mast's sail furled leaving `HeldGlow.Furled` (0.2):
 on the ship in a usual storm 69% of glows strike with the crew idle and 20% furled, 4 to 28 minutes after the glow.
 `HeldGlowTests`; the answer: `docs/research/experiments/1343-rare-sure-glow/README.md`.
+
+**In play (B511):** `MastLightnings` (core) keeps a `MastLightning` for each crewed boat by her name, placed as the
+freak wave's (`FreakWaves.PlaceOf`), steps them on the game's one book and says which boat was struck at which mast
+(`Step`); a moment waiting for a boat no longer crewed passes; `Glowing` finds the glowing boat from the shared moment's
+place on any peer, `Bright` its sign (never under `Faint` while it waits). `MastLightningsTests`. The Unity side is the
+meteor's `MastLightningInPlay` (`../Meteor/CLAUDE.md`, "The lightning").
 
 ## A boat hook and an oar held (B294)
 
