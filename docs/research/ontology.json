@@ -795,11 +795,13 @@
      "name": "Flames",
      "what": "The baked fire in cream, orange and red (Land/Shaders/Flame.shader, X37 to X41).",
      "level": 3,
-     "why": "Chosen by the user from five options; no talk has been read on flames themselves.",
+     "why": "Level with a GDC talk on how game fire is made: ahead on its colour (a blackbody ramp in linear light) and motion (our own baked simulation, blended along its motion vectors), level on erosion by age; behind in that the sheet is never bent by noise or wind, so each flame repeats every 4 s.",
      "evidence": [
-      "docs/design/studies/fire-rendering.md"
+      "docs/design/studies/fire-rendering.md",
+      "fire-2026-12-19-shader-sauce-stylized-vfx.md",
+      "#1433"
      ],
-     "checked": "built"
+     "checked": "read"
     },
     {
      "id": "smoke",
