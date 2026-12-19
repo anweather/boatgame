@@ -193,4 +193,24 @@ public class FishingLineTests
         Assert.That(hostBites, Is.GreaterThan(150), "most lines bite in an hour");
         Assert.AreEqual(hostBites, joinBites, "as many bites on the other machine");
     }
+
+    [Test]
+    public void ABigClockJumpNeverSettlesABiteUnseen()
+    {
+        int settled = 0, stale = 0;
+        for (long place = 0; place < 2000; place++)
+        {
+            var book = new ChanceBook(Seed);
+            var line = new FishingLine(place);
+            double now = 1000.0 + place * 13.0;
+            line.Step(book, now, 3f);
+            if (book.IsWaiting) continue;
+            now += 3600.0;
+            var end = line.Step(book, now, 3f);
+            if (end is ChanceEnd.Happened or ChanceEnd.Passed) settled++;
+            if (book.IsWaiting && book.Waiting.began + ChanceBook.Seen <= now) stale++;
+        }
+        Assert.AreEqual(0, settled, "an hour's jump of the clock settles no bite the crew never saw twitch");
+        Assert.AreEqual(0, stale, "a twitch begun on the jump is one the crew can still see");
+    }
 }
