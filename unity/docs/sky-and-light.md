@@ -1142,7 +1142,7 @@ sums in `Scripts/Ice/IceWall.cs` (`core/Tests.Ice/IceWallTests.cs`), drawn by `I
     than a quarter metre a pixel; the wall's DepthNormals pass (for the brash's depth test) clipped above 2 m over the
     eye (`SV_ClipDistance0`: only what is below the horizon can hide the brash), which was 2.5% of ice-close alone; a
     trickle's ice cloud 160 puffs, not 900.
-  - **Shapes:** five kinds now (brash, 0.4 to 2 m, packed near the foot, the fifth); each piece's plan is an ellipse
+  - **Shapes:** five kinds now (brash, 0.35 to 1.65 m, packed near the foot, the fifth); each piece's plan is an ellipse
     bent by seeded harmonics and one to three straight cuts (`IceDrift.PlanAt`), its sides lumped per vertex, bergs
     slumped to one side; every profile has a rounded rim, a waterline notch and a lip, and a skirt flaring out under
     the water that the shader draws light turquoise. Far pieces use coarser rings (`CoarseFrom`).
