@@ -35,6 +35,7 @@
     <GameModuleFile Include="$(Game)World/KeptDoors.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/KeptGround.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/LaneFaces.cs"                                  Module="world" />
+    <GameModuleFile Include="$(Game)World/NewSounds.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/PaceRecord.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/PlayerHarm.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/SaveFolder.cs"                                 Module="world" />
@@ -422,6 +423,7 @@
     <GameModuleFile Include="$(Game)Sky/StormLine.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Storms.cs"                                       Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Swells.cs"                                       Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/ThunderSound.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherAhead.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherCells.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherHere.cs"                                  Module="sky" />
@@ -608,9 +610,17 @@
     <GameModuleFile Include="$(Game)Play/ScriptedIntent.cs"                              Module="player" />
     <GameModuleFile Include="$(Game)Play/ThirdPerson.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/ViewClear.cs"                                   Module="player" />
+    <GameModuleFile Include="$(Game)Sound/AskedRecipes.cs"                               Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/DeedRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/LoopPitch.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/Maker.cs"                                      Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Muffle.cs"                                     Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/PartsMixer.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/RecordedParts.cs"                              Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/RecordedPieces.cs"                             Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/SeaRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SurfHeard.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/WorldRecipes.cs"                               Module="sound" />
     <GameModuleFile Include="$(Game)Net/Domains.cs"                                      Module="net" />
     <GameModuleFile Include="$(Game)Net/HostClockFollow.cs"                              Module="net" />
     <GameModuleFile Include="$(Game)Net/JoinWait.cs"                                     Module="net" />

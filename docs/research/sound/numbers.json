@@ -1,0 +1,1858 @@
+{
+ "wind-gale": {
+  "ours": {
+   "seconds": 20,
+   "loud_db": -19.4,
+   "peak_db": -7.3,
+   "crest_db": 12.1,
+   "bright_hz": 1293,
+   "rolloff85_hz": 2272,
+   "bands_pct": {
+    "under 100 Hz": 2.8,
+    "100-300": 17.4,
+    "300-1k": 43.1,
+    "1k-3k": 26.2,
+    "3k-6k": 7,
+    "over 6k": 3.3
+   },
+   "noisiness": 0.26,
+   "attack_ms": 2310,
+   "fade_ms": null,
+   "swing_db": 2.1,
+   "rhythm_s": 4.55,
+   "rhythm_strength": 0.69,
+   "repeats_after_s": 4.56,
+   "repeats_alike": 0.93,
+   "halves_differ_db": 0.4
+  },
+  "real": {
+   "wind-commons-storm.wav": {
+    "seconds": 40,
+    "loud_db": -27.5,
+    "peak_db": -5.5,
+    "crest_db": 22,
+    "bright_hz": 341,
+    "rolloff85_hz": 350,
+    "bands_pct": {
+     "under 100 Hz": 38.3,
+     "100-300": 43.9,
+     "300-1k": 10.9,
+     "1k-3k": 4.1,
+     "3k-6k": 1.8,
+     "over 6k": 0.5
+    },
+    "noisiness": 0.06,
+    "attack_ms": 14240,
+    "fade_ms": 470,
+    "swing_db": 11.6,
+    "rhythm_s": null,
+    "rhythm_strength": 0.54,
+    "repeats_after_s": null,
+    "repeats_alike": 0.17,
+    "halves_differ_db": 0.8
+   },
+   "wind-fs454371.wav": {
+    "seconds": 40,
+    "loud_db": -36.3,
+    "peak_db": -17.6,
+    "crest_db": 18.7,
+    "bright_hz": 282,
+    "rolloff85_hz": 377,
+    "bands_pct": {
+     "under 100 Hz": 35.3,
+     "100-300": 38.7,
+     "300-1k": 10.1,
+     "1k-3k": 5.9,
+     "3k-6k": 0.7,
+     "over 6k": 0.3
+    },
+    "noisiness": 0.039,
+    "attack_ms": 38230,
+    "fade_ms": 860,
+    "swing_db": 8.6,
+    "rhythm_s": null,
+    "rhythm_strength": 0.73,
+    "repeats_after_s": null,
+    "repeats_alike": 0.32,
+    "halves_differ_db": 3.8
+   },
+   "wind-fs459981.wav": {
+    "seconds": 40,
+    "loud_db": -24.9,
+    "peak_db": -0.3,
+    "crest_db": 24.6,
+    "bright_hz": 306,
+    "rolloff85_hz": 495,
+    "bands_pct": {
+     "under 100 Hz": 6.3,
+     "100-300": 65.1,
+     "300-1k": 24.2,
+     "1k-3k": 4.4,
+     "3k-6k": 0,
+     "over 6k": 0
+    },
+    "noisiness": 0.001,
+    "attack_ms": 24640,
+    "fade_ms": 360,
+    "swing_db": 44.3,
+    "rhythm_s": null,
+    "rhythm_strength": 0.68,
+    "repeats_after_s": 5.86,
+    "repeats_alike": 0.73,
+    "halves_differ_db": 1.7
+   }
+  }
+ },
+ "wind-breeze": {
+  "ours": {
+   "seconds": 20,
+   "loud_db": -25.9,
+   "peak_db": -13.6,
+   "crest_db": 12.3,
+   "bright_hz": 897,
+   "rolloff85_hz": 1523,
+   "bands_pct": {
+    "under 100 Hz": 6.5,
+    "100-300": 26.5,
+    "300-1k": 42.5,
+    "1k-3k": 18.6,
+    "3k-6k": 4.4,
+    "over 6k": 1.4
+   },
+   "noisiness": 0.151,
+   "attack_ms": 17010,
+   "fade_ms": null,
+   "swing_db": 2.3,
+   "rhythm_s": 6.8,
+   "rhythm_strength": 0.56,
+   "repeats_after_s": 6.77,
+   "repeats_alike": 0.75,
+   "halves_differ_db": 0.5
+  },
+  "real": {
+   "wind-commons-storm.wav": {
+    "seconds": 40,
+    "loud_db": -27.5,
+    "peak_db": -5.5,
+    "crest_db": 22,
+    "bright_hz": 341,
+    "rolloff85_hz": 350,
+    "bands_pct": {
+     "under 100 Hz": 38.3,
+     "100-300": 43.9,
+     "300-1k": 10.9,
+     "1k-3k": 4.1,
+     "3k-6k": 1.8,
+     "over 6k": 0.5
+    },
+    "noisiness": 0.06,
+    "attack_ms": 14240,
+    "fade_ms": 470,
+    "swing_db": 11.6,
+    "rhythm_s": null,
+    "rhythm_strength": 0.54,
+    "repeats_after_s": null,
+    "repeats_alike": 0.17,
+    "halves_differ_db": 0.8
+   },
+   "wind-fs454371.wav": {
+    "seconds": 40,
+    "loud_db": -36.3,
+    "peak_db": -17.6,
+    "crest_db": 18.7,
+    "bright_hz": 282,
+    "rolloff85_hz": 377,
+    "bands_pct": {
+     "under 100 Hz": 35.3,
+     "100-300": 38.7,
+     "300-1k": 10.1,
+     "1k-3k": 5.9,
+     "3k-6k": 0.7,
+     "over 6k": 0.3
+    },
+    "noisiness": 0.039,
+    "attack_ms": 38230,
+    "fade_ms": 860,
+    "swing_db": 8.6,
+    "rhythm_s": null,
+    "rhythm_strength": 0.73,
+    "repeats_after_s": null,
+    "repeats_alike": 0.32,
+    "halves_differ_db": 3.8
+   },
+   "wind-fs459981.wav": {
+    "seconds": 40,
+    "loud_db": -24.9,
+    "peak_db": -0.3,
+    "crest_db": 24.6,
+    "bright_hz": 306,
+    "rolloff85_hz": 495,
+    "bands_pct": {
+     "under 100 Hz": 6.3,
+     "100-300": 65.1,
+     "300-1k": 24.2,
+     "1k-3k": 4.4,
+     "3k-6k": 0,
+     "over 6k": 0
+    },
+    "noisiness": 0.001,
+    "attack_ms": 24640,
+    "fade_ms": 360,
+    "swing_db": 44.3,
+    "rhythm_s": null,
+    "rhythm_strength": 0.68,
+    "repeats_after_s": 5.86,
+    "repeats_alike": 0.73,
+    "halves_differ_db": 1.7
+   }
+  }
+ },
+ "sea-gale": {
+  "ours": {
+   "seconds": 20,
+   "loud_db": -20,
+   "peak_db": -4.6,
+   "crest_db": 15.4,
+   "bright_hz": 106,
+   "rolloff85_hz": 183,
+   "bands_pct": {
+    "under 100 Hz": 48.7,
+    "100-300": 32,
+    "300-1k": 5.2,
+    "1k-3k": 0.2,
+    "3k-6k": 0,
+    "over 6k": 0
+   },
+   "noisiness": 0,
+   "attack_ms": 760,
+   "fade_ms": 960,
+   "swing_db": 9,
+   "rhythm_s": null,
+   "rhythm_strength": 0.69,
+   "repeats_after_s": 7.27,
+   "repeats_alike": 0.89,
+   "halves_differ_db": 0.4
+  },
+  "real": {
+   "sea-fs475350.wav": {
+    "seconds": 40,
+    "loud_db": -27.1,
+    "peak_db": -12.5,
+    "crest_db": 14.7,
+    "bright_hz": 747,
+    "rolloff85_hz": 1211,
+    "bands_pct": {
+     "under 100 Hz": 5.5,
+     "100-300": 22.3,
+     "300-1k": 50.5,
+     "1k-3k": 16.6,
+     "3k-6k": 2.2,
+     "over 6k": 0.6
+    },
+    "noisiness": 0.084,
+    "attack_ms": 16420,
+    "fade_ms": null,
+    "swing_db": 4.3,
+    "rhythm_s": null,
+    "rhythm_strength": 0.83,
+    "repeats_after_s": 1.63,
+    "repeats_alike": 0.16,
+    "halves_differ_db": 0.8
+   },
+   "surf-fs426076.wav": {
+    "seconds": 40,
+    "loud_db": -30.3,
+    "peak_db": -15,
+    "crest_db": 15.3,
+    "bright_hz": 275,
+    "rolloff85_hz": 393,
+    "bands_pct": {
+     "under 100 Hz": 13.1,
+     "100-300": 56.6,
+     "300-1k": 27.2,
+     "1k-3k": 1.5,
+     "3k-6k": 0.2,
+     "over 6k": 0.1
+    },
+    "noisiness": 0.013,
+    "attack_ms": 2630,
+    "fade_ms": null,
+    "swing_db": 4.7,
+    "rhythm_s": null,
+    "rhythm_strength": 0.72,
+    "repeats_after_s": 1.02,
+    "repeats_alike": 0.19,
+    "halves_differ_db": 1.1
+   },
+   "surf-nps-ocean.wav": {
+    "seconds": 6.61,
+    "loud_db": -17.5,
+    "peak_db": -0.4,
+    "crest_db": 17.1,
+    "bright_hz": 806,
+    "rolloff85_hz": 1949,
+    "bands_pct": {
+     "under 100 Hz": 19.3,
+     "100-300": 37.8,
+     "300-1k": 16.8,
+     "1k-3k": 21.3,
+     "3k-6k": 3.8,
+     "over 6k": 0.8
+    },
+    "noisiness": 0.114,
+    "attack_ms": 3810,
+    "fade_ms": 2120,
+    "swing_db": 9.5,
+    "rhythm_s": null,
+    "rhythm_strength": 0.5,
+    "repeats_after_s": 1.11,
+    "repeats_alike": 0.11,
+    "halves_differ_db": 2.7
+   }
+  }
+ },
+ "sea-breeze": {
+  "ours": {
+   "seconds": 20,
+   "loud_db": -24.1,
+   "peak_db": -8.9,
+   "crest_db": 15.2,
+   "bright_hz": 87,
+   "rolloff85_hz": 151,
+   "bands_pct": {
+    "under 100 Hz": 54.3,
+    "100-300": 26.1,
+    "300-1k": 3,
+    "1k-3k": 0.1,
+    "3k-6k": 0,
+    "over 6k": 0
+   },
+   "noisiness": 0,
+   "attack_ms": 18740,
+   "fade_ms": 1180,
+   "swing_db": 8.6,
+   "rhythm_s": null,
+   "rhythm_strength": 0.65,
+   "repeats_after_s": 8.89,
+   "repeats_alike": 0.9,
+   "halves_differ_db": 1
+  },
+  "real": {
+   "sea-fs475350.wav": {
+    "seconds": 40,
+    "loud_db": -27.1,
+    "peak_db": -12.5,
+    "crest_db": 14.7,
+    "bright_hz": 747,
+    "rolloff85_hz": 1211,
+    "bands_pct": {
+     "under 100 Hz": 5.5,
+     "100-300": 22.3,
+     "300-1k": 50.5,
+     "1k-3k": 16.6,
+     "3k-6k": 2.2,
+     "over 6k": 0.6
+    },
+    "noisiness": 0.084,
+    "attack_ms": 16420,
+    "fade_ms": null,
+    "swing_db": 4.3,
+    "rhythm_s": null,
+    "rhythm_strength": 0.83,
+    "repeats_after_s": 1.63,
+    "repeats_alike": 0.16,
+    "halves_differ_db": 0.8
+   }
+  }
+ },
+ "mix-storm": {
+  "ours": {
+   "seconds": 20,
+   "loud_db": -13.5,
+   "peak_db": 0,
+   "crest_db": 13.5,
+   "bright_hz": 2563,
+   "rolloff85_hz": 5954,
+   "bands_pct": {
+    "under 100 Hz": 12.4,
+    "100-300": 12,
+    "300-1k": 15.7,
+    "1k-3k": 23.6,
+    "3k-6k": 17.6,
+    "over 6k": 14.8
+   },
+   "noisiness": 0.67,
+   "attack_ms": 760,
+   "fade_ms": null,
+   "swing_db": 1.7,
+   "rhythm_s": null,
+   "rhythm_strength": 0.46,
+   "repeats_after_s": 7.27,
+   "repeats_alike": 0.28,
+   "halves_differ_db": 0.9
+  },
+  "real": {
+   "wind-commons-storm.wav": {
+    "seconds": 40,
+    "loud_db": -27.5,
+    "peak_db": -5.5,
+    "crest_db": 22,
+    "bright_hz": 341,
+    "rolloff85_hz": 350,
+    "bands_pct": {
+     "under 100 Hz": 38.3,
+     "100-300": 43.9,
+     "300-1k": 10.9,
+     "1k-3k": 4.1,
+     "3k-6k": 1.8,
+     "over 6k": 0.5
+    },
+    "noisiness": 0.06,
+    "attack_ms": 14240,
+    "fade_ms": 470,
+    "swing_db": 11.6,
+    "rhythm_s": null,
+    "rhythm_strength": 0.54,
+    "repeats_after_s": null,
+    "repeats_alike": 0.17,
+    "halves_differ_db": 0.8
+   },
+   "wind-fs454371.wav": {
+    "seconds": 40,
+    "loud_db": -36.3,
+    "peak_db": -17.6,
+    "crest_db": 18.7,
+    "bright_hz": 282,
+    "rolloff85_hz": 377,
+    "bands_pct": {
+     "under 100 Hz": 35.3,
+     "100-300": 38.7,
+     "300-1k": 10.1,
+     "1k-3k": 5.9,
+     "3k-6k": 0.7,
+     "over 6k": 0.3
+    },
+    "noisiness": 0.039,
+    "attack_ms": 38230,
+    "fade_ms": 860,
+    "swing_db": 8.6,
+    "rhythm_s": null,
+    "rhythm_strength": 0.73,
+    "repeats_after_s": null,
+    "repeats_alike": 0.32,
+    "halves_differ_db": 3.8
+   },
+   "wind-fs459981.wav": {
+    "seconds": 40,
+    "loud_db": -24.9,
+    "peak_db": -0.3,
+    "crest_db": 24.6,
+    "bright_hz": 306,
+    "rolloff85_hz": 495,
+    "bands_pct": {
+     "under 100 Hz": 6.3,
+     "100-300": 65.1,
+     "300-1k": 24.2,
+     "1k-3k": 4.4,
+     "3k-6k": 0,
+     "over 6k": 0
+    },
+    "noisiness": 0.001,
+    "attack_ms": 24640,
+    "fade_ms": 360,
+    "swing_db": 44.3,
+    "rhythm_s": null,
+    "rhythm_strength": 0.68,
+    "repeats_after_s": 5.86,
+    "repeats_alike": 0.73,
+    "halves_differ_db": 1.7
+   },
+   "rain-commons.wav": {
+    "seconds": 10.33,
+    "loud_db": -27.2,
+    "peak_db": -3.7,
+    "crest_db": 23.5,
+    "bright_hz": 1237,
+    "rolloff85_hz": 2347,
+    "bands_pct": {
+     "under 100 Hz": 3.8,
+     "100-300": 11.5,
+     "300-1k": 37.6,
+     "1k-3k": 38.8,
+     "3k-6k": 8.3,
+     "over 6k": 0
+    },
+    "noisiness": 0.001,
+    "attack_ms": 10060,
+    "fade_ms": null,
+    "swing_db": 5.7,
+    "rhythm_s": null,
+    "rhythm_strength": 0.76,
+    "repeats_after_s": 1.09,
+    "repeats_alike": 0.17,
+    "halves_differ_db": 1.3
+   },
+   "rain-nps.wav": {
+    "seconds": 4.96,
+    "loud_db": -52.1,
+    "peak_db": -29.9,
+    "crest_db": 22.2,
+    "bright_hz": 3385,
+    "rolloff85_hz": 5846,
+    "bands_pct": {
+     "under 100 Hz": 0,
+     "100-300": 0.5,
+     "300-1k": 9.2,
+     "1k-3k": 43.8,
+     "3k-6k": 32.4,
+     "over 6k": 14
+    },
+    "noisiness": 0.708,
+    "attack_ms": 880,
+    "fade_ms": 3760,
+    "swing_db": 4.3,
+    "rhythm_s": null,
+    "rhythm_strength": 0.11,
+    "repeats_after_s": 1.18,
+    "repeats_alike": -0.01,
+    "halves_differ_db": 1.4
+   }
+  }
+ },
+ "surf-swell": {
+  "ours": {
+   "seconds": 20,
+   "loud_db": -20.9,
+   "peak_db": -4.5,
+   "crest_db": 16.5,
+   "bright_hz": 3217,
+   "rolloff85_hz": 7450,
+   "bands_pct": {
+    "under 100 Hz": 25.2,
+    "100-300": 7.6,
+    "300-1k": 1.1,
+    "1k-3k": 12.6,
+    "3k-6k": 22.3,
+    "over 6k": 23.2
+   },
+   "noisiness": 0.747,
+   "attack_ms": 3480,
+   "fade_ms": null,
+   "swing_db": 8.1,
+   "rhythm_s": null,
+   "rhythm_strength": 0.88,
+   "repeats_after_s": 7.87,
+   "repeats_alike": 0.71,
+   "halves_differ_db": 0.6
+  },
+  "real": {
+   "surf-fs426076.wav": {
+    "seconds": 40,
+    "loud_db": -30.3,
+    "peak_db": -15,
+    "crest_db": 15.3,
+    "bright_hz": 275,
+    "rolloff85_hz": 393,
+    "bands_pct": {
+     "under 100 Hz": 13.1,
+     "100-300": 56.6,
+     "300-1k": 27.2,
+     "1k-3k": 1.5,
+     "3k-6k": 0.2,
+     "over 6k": 0.1
+    },
+    "noisiness": 0.013,
+    "attack_ms": 2630,
+    "fade_ms": null,
+    "swing_db": 4.7,
+    "rhythm_s": null,
+    "rhythm_strength": 0.72,
+    "repeats_after_s": 1.02,
+    "repeats_alike": 0.19,
+    "halves_differ_db": 1.1
+   },
+   "surf-nps-ocean.wav": {
+    "seconds": 6.61,
+    "loud_db": -17.5,
+    "peak_db": -0.4,
+    "crest_db": 17.1,
+    "bright_hz": 806,
+    "rolloff85_hz": 1949,
+    "bands_pct": {
+     "under 100 Hz": 19.3,
+     "100-300": 37.8,
+     "300-1k": 16.8,
+     "1k-3k": 21.3,
+     "3k-6k": 3.8,
+     "over 6k": 0.8
+    },
+    "noisiness": 0.114,
+    "attack_ms": 3810,
+    "fade_ms": 2120,
+    "swing_db": 9.5,
+    "rhythm_s": null,
+    "rhythm_strength": 0.5,
+    "repeats_after_s": 1.11,
+    "repeats_alike": 0.11,
+    "halves_differ_db": 2.7
+   }
+  }
+ },
+ "rain-heavy": {
+  "ours": {
+   "seconds": 20,
+   "loud_db": -17.1,
+   "peak_db": -7.8,
+   "crest_db": 9.4,
+   "bright_hz": 4583,
+   "rolloff85_hz": 8236,
+   "bands_pct": {
+    "under 100 Hz": 0,
+    "100-300": 0.2,
+    "300-1k": 5.6,
+    "1k-3k": 31.9,
+    "3k-6k": 32.3,
+    "over 6k": 30
+   },
+   "noisiness": 0.869,
+   "attack_ms": 11040,
+   "fade_ms": null,
+   "swing_db": 1,
+   "rhythm_s": 4,
+   "rhythm_strength": 0.8,
+   "repeats_after_s": 8,
+   "repeats_alike": 0.99,
+   "halves_differ_db": 0.5
+  },
+  "real": {
+   "rain-commons.wav": {
+    "seconds": 10.33,
+    "loud_db": -27.2,
+    "peak_db": -3.7,
+    "crest_db": 23.5,
+    "bright_hz": 1237,
+    "rolloff85_hz": 2347,
+    "bands_pct": {
+     "under 100 Hz": 3.8,
+     "100-300": 11.5,
+     "300-1k": 37.6,
+     "1k-3k": 38.8,
+     "3k-6k": 8.3,
+     "over 6k": 0
+    },
+    "noisiness": 0.001,
+    "attack_ms": 10060,
+    "fade_ms": null,
+    "swing_db": 5.7,
+    "rhythm_s": null,
+    "rhythm_strength": 0.76,
+    "repeats_after_s": 1.09,
+    "repeats_alike": 0.17,
+    "halves_differ_db": 1.3
+   },
+   "rain-nps.wav": {
+    "seconds": 4.96,
+    "loud_db": -52.1,
+    "peak_db": -29.9,
+    "crest_db": 22.2,
+    "bright_hz": 3385,
+    "rolloff85_hz": 5846,
+    "bands_pct": {
+     "under 100 Hz": 0,
+     "100-300": 0.5,
+     "300-1k": 9.2,
+     "1k-3k": 43.8,
+     "3k-6k": 32.4,
+     "over 6k": 14
+    },
+    "noisiness": 0.708,
+    "attack_ms": 880,
+    "fade_ms": 3760,
+    "swing_db": 4.3,
+    "rhythm_s": null,
+    "rhythm_strength": 0.11,
+    "repeats_after_s": 1.18,
+    "repeats_alike": -0.01,
+    "halves_differ_db": 1.4
+   }
+  }
+ },
+ "oars": {
+  "ours": {
+   "seconds": 20,
+   "loud_db": -27.5,
+   "peak_db": -8.6,
+   "crest_db": 18.9,
+   "bright_hz": 845,
+   "rolloff85_hz": 1475,
+   "bands_pct": {
+    "under 100 Hz": 11.5,
+    "100-300": 25,
+    "300-1k": 38.8,
+    "1k-3k": 18.8,
+    "3k-6k": 3.6,
+    "over 6k": 1.5
+   },
+   "noisiness": 0.137,
+   "attack_ms": 1620,
+   "fade_ms": 240,
+   "swing_db": 22.6,
+   "rhythm_s": 1.6,
+   "rhythm_strength": 0.92,
+   "repeats_after_s": 8,
+   "repeats_alike": 1,
+   "halves_differ_db": 0.2
+  },
+  "real": {
+   "oars-fs509323.wav": {
+    "seconds": 40,
+    "loud_db": -37.4,
+    "peak_db": -10.3,
+    "crest_db": 27.1,
+    "bright_hz": 444,
+    "rolloff85_hz": 770,
+    "bands_pct": {
+     "under 100 Hz": 14.4,
+     "100-300": 46.4,
+     "300-1k": 30.3,
+     "1k-3k": 5.7,
+     "3k-6k": 1.8,
+     "over 6k": 0.4
+    },
+    "noisiness": 0.053,
+    "attack_ms": 15040,
+    "fade_ms": 50,
+    "swing_db": 9,
+    "rhythm_s": null,
+    "rhythm_strength": 0.29,
+    "repeats_after_s": 1.94,
+    "repeats_alike": 0.2,
+    "halves_differ_db": 12.5
+   },
+   "oars-fs588308.wav": {
+    "seconds": 34.23,
+    "loud_db": -45.2,
+    "peak_db": -15.9,
+    "crest_db": 29.3,
+    "bright_hz": 910,
+    "rolloff85_hz": 1733,
+    "bands_pct": {
+     "under 100 Hz": 26.9,
+     "100-300": 25.2,
+     "300-1k": 16,
+     "1k-3k": 19.8,
+     "3k-6k": 6.1,
+     "over 6k": 2.1
+    },
+    "noisiness": 0.222,
+    "attack_ms": 270,
+    "fade_ms": 40,
+    "swing_db": 12.2,
+    "rhythm_s": null,
+    "rhythm_strength": 0.27,
+    "repeats_after_s": 2.61,
+    "repeats_alike": 0.26,
+    "halves_differ_db": 1.7
+   }
+  }
+ },
+ "steps-sand": {
+  "ours": {
+   "seconds": 8,
+   "loud_db": -38.8,
+   "peak_db": -16.4,
+   "crest_db": 22.4,
+   "bright_hz": 1486,
+   "rolloff85_hz": 2961,
+   "bands_pct": {
+    "under 100 Hz": 8.2,
+    "100-300": 19.6,
+    "300-1k": 30.8,
+    "1k-3k": 24.5,
+    "3k-6k": 9.5,
+    "over 6k": 5.2
+   },
+   "noisiness": 0.342,
+   "attack_ms": 510,
+   "fade_ms": 150,
+   "swing_db": 47.1,
+   "rhythm_s": 0.5,
+   "rhythm_strength": 0.91,
+   "repeats_after_s": null,
+   "repeats_alike": 0.97,
+   "halves_differ_db": 1
+  },
+  "real": {
+   "steps-sand-fs777609.wav": {
+    "seconds": 40,
+    "loud_db": -37.8,
+    "peak_db": -17.9,
+    "crest_db": 19.8,
+    "bright_hz": 364,
+    "rolloff85_hz": 458,
+    "bands_pct": {
+     "under 100 Hz": 4.6,
+     "100-300": 53.4,
+     "300-1k": 39.9,
+     "1k-3k": 1,
+     "3k-6k": 0.5,
+     "over 6k": 0.5
+    },
+    "noisiness": 0.029,
+    "attack_ms": 38180,
+    "fade_ms": null,
+    "swing_db": 5.1,
+    "rhythm_s": null,
+    "rhythm_strength": 0.73,
+    "repeats_after_s": 1.79,
+    "repeats_alike": 0.16,
+    "halves_differ_db": 1.8
+   }
+  }
+ },
+ "steps-boards": {
+  "ours": {
+   "seconds": 8,
+   "loud_db": -29.6,
+   "peak_db": -13.3,
+   "crest_db": 16.3,
+   "bright_hz": 123,
+   "rolloff85_hz": 113,
+   "bands_pct": {
+    "under 100 Hz": 65.1,
+    "100-300": 30.1,
+    "300-1k": 4.5,
+    "1k-3k": 0.1,
+    "3k-6k": 0,
+    "over 6k": 0
+   },
+   "noisiness": 0.001,
+   "attack_ms": 6020,
+   "fade_ms": 120,
+   "swing_db": 51.2,
+   "rhythm_s": 0.5,
+   "rhythm_strength": 0.9,
+   "repeats_after_s": 2,
+   "repeats_alike": 0.97,
+   "halves_differ_db": 1.8
+  },
+  "real": {
+   "steps-boards-fs883252.wav": {
+    "seconds": 40,
+    "loud_db": -43.3,
+    "peak_db": -16.5,
+    "crest_db": 26.8,
+    "bright_hz": 404,
+    "rolloff85_hz": 705,
+    "bands_pct": {
+     "under 100 Hz": 13.2,
+     "100-300": 38.3,
+     "300-1k": 39.1,
+     "1k-3k": 6.8,
+     "3k-6k": 0.3,
+     "over 6k": 0.1
+    },
+    "noisiness": 0.013,
+    "attack_ms": 25120,
+    "fade_ms": 140,
+    "swing_db": 17.8,
+    "rhythm_s": 0.75,
+    "rhythm_strength": 0.45,
+    "repeats_after_s": 1.5,
+    "repeats_alike": 0.23,
+    "halves_differ_db": 1.4
+   }
+  }
+ },
+ "wade-knee": {
+  "ours": {
+   "seconds": 8,
+   "loud_db": -32.6,
+   "peak_db": -20.5,
+   "crest_db": 12.2,
+   "bright_hz": 260,
+   "rolloff85_hz": 388,
+   "bands_pct": {
+    "under 100 Hz": 28.7,
+    "100-300": 43.7,
+    "300-1k": 21.7,
+    "1k-3k": 2.4,
+    "3k-6k": 0.4,
+    "over 6k": 0.1
+   },
+   "noisiness": 0.019,
+   "attack_ms": 2950,
+   "fade_ms": null,
+   "swing_db": 6,
+   "rhythm_s": 1.5,
+   "rhythm_strength": 0.34,
+   "repeats_after_s": 3,
+   "repeats_alike": 0.28,
+   "halves_differ_db": 0.8
+  },
+  "real": {
+   "wade-fs342932.wav": {
+    "seconds": 26.4,
+    "loud_db": -29.3,
+    "peak_db": 0,
+    "crest_db": 29.3,
+    "bright_hz": 1521,
+    "rolloff85_hz": 2406,
+    "bands_pct": {
+     "under 100 Hz": 0,
+     "100-300": 0.1,
+     "300-1k": 39.1,
+     "1k-3k": 50.6,
+     "3k-6k": 8.6,
+     "over 6k": 1.5
+    },
+    "noisiness": 0.179,
+    "attack_ms": 410,
+    "fade_ms": 60,
+    "swing_db": 31.9,
+    "rhythm_s": null,
+    "rhythm_strength": 0.2,
+    "repeats_after_s": 2.67,
+    "repeats_alike": 0.26,
+    "halves_differ_db": 3.2
+   }
+  }
+ },
+ "hull-fast": {
+  "ours": {
+   "seconds": 20,
+   "loud_db": -23.3,
+   "peak_db": -11,
+   "crest_db": 12.3,
+   "bright_hz": 2645,
+   "rolloff85_hz": 5319,
+   "bands_pct": {
+    "under 100 Hz": 7,
+    "100-300": 2.3,
+    "300-1k": 13.7,
+    "1k-3k": 35.6,
+    "3k-6k": 21.4,
+    "over 6k": 11.9
+   },
+   "noisiness": 0.692,
+   "attack_ms": 9070,
+   "fade_ms": null,
+   "swing_db": 1.8,
+   "rhythm_s": 4.15,
+   "rhythm_strength": 0.66,
+   "repeats_after_s": 4.17,
+   "repeats_alike": 0.98,
+   "halves_differ_db": 0.4
+  },
+  "real": {
+   "hull-fs760436.wav": {
+    "seconds": 40,
+    "loud_db": -41.3,
+    "peak_db": -18.9,
+    "crest_db": 22.4,
+    "bright_hz": 554,
+    "rolloff85_hz": 684,
+    "bands_pct": {
+     "under 100 Hz": 7,
+     "100-300": 57.5,
+     "300-1k": 23.9,
+     "1k-3k": 8.1,
+     "3k-6k": 2.6,
+     "over 6k": 0.9
+    },
+    "noisiness": 0.08,
+    "attack_ms": 6950,
+    "fade_ms": 90,
+    "swing_db": 5.3,
+    "rhythm_s": null,
+    "rhythm_strength": 0.25,
+    "repeats_after_s": null,
+    "repeats_alike": 0.11,
+    "halves_differ_db": 2.8
+   }
+  }
+ },
+ "sail-flap": {
+  "ours": {
+   "seconds": 8,
+   "loud_db": -29.5,
+   "peak_db": -8,
+   "crest_db": 21.5,
+   "bright_hz": 1683,
+   "rolloff85_hz": 3198,
+   "bands_pct": {
+    "under 100 Hz": 6.2,
+    "100-300": 11.5,
+    "300-1k": 31.4,
+    "1k-3k": 33,
+    "3k-6k": 11.6,
+    "over 6k": 4.9
+   },
+   "noisiness": 0.376,
+   "attack_ms": 3400,
+   "fade_ms": null,
+   "swing_db": 6,
+   "rhythm_s": 2.65,
+   "rhythm_strength": 0.66,
+   "repeats_after_s": 2.65,
+   "repeats_alike": 1,
+   "halves_differ_db": 0.7
+  },
+  "real": {
+   "flap-fs554439.wav": {
+    "seconds": 40,
+    "loud_db": -39.2,
+    "peak_db": -8.3,
+    "crest_db": 30.9,
+    "bright_hz": 629,
+    "rolloff85_hz": 964,
+    "bands_pct": {
+     "under 100 Hz": 29.3,
+     "100-300": 18.6,
+     "300-1k": 19.6,
+     "1k-3k": 8.3,
+     "3k-6k": 4.2,
+     "over 6k": 1.9
+    },
+    "noisiness": 0.201,
+    "attack_ms": 26080,
+    "fade_ms": 30,
+    "swing_db": 10.3,
+    "rhythm_s": 0.45,
+    "rhythm_strength": 0.31,
+    "repeats_after_s": 1.03,
+    "repeats_alike": 0.24,
+    "halves_differ_db": 3.1
+   }
+  }
+ },
+ "mast-creak": {
+  "ours": {
+   "seconds": 8,
+   "loud_db": -41.2,
+   "peak_db": -10.1,
+   "crest_db": 31.1,
+   "bright_hz": 1367,
+   "rolloff85_hz": 2702,
+   "bands_pct": {
+    "under 100 Hz": 10.2,
+    "100-300": 20.5,
+    "300-1k": 31,
+    "1k-3k": 25,
+    "3k-6k": 9.1,
+    "over 6k": 4
+   },
+   "noisiness": 0.306,
+   "attack_ms": 7610,
+   "fade_ms": 10,
+   "swing_db": 19,
+   "rhythm_s": 1.45,
+   "rhythm_strength": 0.78,
+   "repeats_after_s": 2.91,
+   "repeats_alike": 0.99,
+   "halves_differ_db": 1.8
+  },
+  "real": {
+   "creak-fs31574.wav": {
+    "seconds": 40,
+    "loud_db": -30.2,
+    "peak_db": -1.8,
+    "crest_db": 28.4,
+    "bright_hz": 1137,
+    "rolloff85_hz": 2417,
+    "bands_pct": {
+     "under 100 Hz": 33.3,
+     "100-300": 22,
+     "300-1k": 7.9,
+     "1k-3k": 13.7,
+     "3k-6k": 7.2,
+     "over 6k": 5.6
+    },
+    "noisiness": 0.264,
+    "attack_ms": 3390,
+    "fade_ms": 180,
+    "swing_db": 11.9,
+    "rhythm_s": null,
+    "rhythm_strength": 0.15,
+    "repeats_after_s": 14.5,
+    "repeats_alike": 0.64,
+    "halves_differ_db": 7.6
+   }
+  }
+ },
+ "halyard": {
+  "ours": {
+   "seconds": 6,
+   "loud_db": -29.2,
+   "peak_db": -16.8,
+   "crest_db": 12.5,
+   "bright_hz": 1471,
+   "rolloff85_hz": 3165,
+   "bands_pct": {
+    "under 100 Hz": 16.8,
+    "100-300": 20.6,
+    "300-1k": 18.5,
+    "1k-3k": 20.4,
+    "3k-6k": 9.3,
+    "over 6k": 6.6
+   },
+   "noisiness": 0.399,
+   "attack_ms": 1550,
+   "fade_ms": 360,
+   "swing_db": 8.6,
+   "rhythm_s": 2,
+   "rhythm_strength": 0.67,
+   "repeats_after_s": 2,
+   "repeats_alike": 0.98,
+   "halves_differ_db": 1.3
+  },
+  "real": {
+   "halyard-fs170614.wav": {
+    "seconds": 39.3,
+    "loud_db": -27.5,
+    "peak_db": -3.3,
+    "crest_db": 24.2,
+    "bright_hz": 308,
+    "rolloff85_hz": 11,
+    "bands_pct": {
+     "under 100 Hz": 1.8,
+     "100-300": 0.2,
+     "300-1k": 0.2,
+     "1k-3k": 0.6,
+     "3k-6k": 2.5,
+     "over 6k": 2.2
+    },
+    "noisiness": 0.793,
+    "attack_ms": 32040,
+    "fade_ms": 60,
+    "swing_db": 16.1,
+    "rhythm_s": null,
+    "rhythm_strength": 0.41,
+    "repeats_after_s": 3.63,
+    "repeats_alike": 0.16,
+    "halves_differ_db": 18.5
+   }
+  }
+ },
+ "anchor": {
+  "ours": {
+   "seconds": 6,
+   "loud_db": -27.6,
+   "peak_db": -6.1,
+   "crest_db": 21.5,
+   "bright_hz": 2870,
+   "rolloff85_hz": 6686,
+   "bands_pct": {
+    "under 100 Hz": 5.6,
+    "100-300": 17,
+    "300-1k": 17.4,
+    "1k-3k": 21.5,
+    "3k-6k": 18.6,
+    "over 6k": 18.3
+   },
+   "noisiness": 0.679,
+   "attack_ms": 0,
+   "fade_ms": 1220,
+   "swing_db": 3.5,
+   "rhythm_s": null,
+   "rhythm_strength": 0.32,
+   "repeats_after_s": null,
+   "repeats_alike": 0.31,
+   "halves_differ_db": 12.4
+  },
+  "real": {
+   "anchor-fs347837.wav": {
+    "seconds": 27.9,
+    "loud_db": -24.4,
+    "peak_db": -4.4,
+    "crest_db": 20,
+    "bright_hz": 75,
+    "rolloff85_hz": 16,
+    "bands_pct": {
+     "under 100 Hz": 8.1,
+     "100-300": 0.1,
+     "300-1k": 0,
+     "1k-3k": 0,
+     "3k-6k": 0.1,
+     "over 6k": 0.7
+    },
+    "noisiness": 0.421,
+    "attack_ms": 20960,
+    "fade_ms": 30,
+    "swing_db": 15.4,
+    "rhythm_s": null,
+    "rhythm_strength": 0.26,
+    "repeats_after_s": 1.4,
+    "repeats_alike": 0.24,
+    "halves_differ_db": 4.4
+   }
+  }
+ },
+ "into-water": {
+  "ours": {
+   "seconds": 2,
+   "loud_db": -24.4,
+   "peak_db": -6.9,
+   "crest_db": 17.4,
+   "bright_hz": 939,
+   "rolloff85_hz": 1222,
+   "bands_pct": {
+    "under 100 Hz": 10.3,
+    "100-300": 8.8,
+    "300-1k": 46.6,
+    "1k-3k": 25.8,
+    "3k-6k": 2.4,
+    "over 6k": 2
+   },
+   "noisiness": 0.118,
+   "attack_ms": 110,
+   "fade_ms": 380,
+   "swing_db": 12.6,
+   "rhythm_s": null,
+   "rhythm_strength": 0.16,
+   "repeats_after_s": null,
+   "repeats_alike": 0,
+   "halves_differ_db": 28.2
+  },
+  "real": {}
+ },
+ "under-storm": {
+  "ours": {
+   "seconds": 20,
+   "loud_db": -22.3,
+   "peak_db": -6,
+   "crest_db": 16.3,
+   "bright_hz": 257,
+   "rolloff85_hz": 484,
+   "bands_pct": {
+    "under 100 Hz": 27,
+    "100-300": 16.7,
+    "300-1k": 44.7,
+    "1k-3k": 0.1,
+    "3k-6k": 0,
+    "over 6k": 0
+   },
+   "noisiness": 0,
+   "attack_ms": 7820,
+   "fade_ms": 1120,
+   "swing_db": 8.4,
+   "rhythm_s": null,
+   "rhythm_strength": 0.37,
+   "repeats_after_s": 6.7,
+   "repeats_alike": 0.13,
+   "halves_differ_db": 2
+  },
+  "real": {
+   "under-fs504641.wav": {
+    "seconds": 40,
+    "loud_db": -29.1,
+    "peak_db": -15.1,
+    "crest_db": 14.1,
+    "bright_hz": 130,
+    "rolloff85_hz": 269,
+    "bands_pct": {
+     "under 100 Hz": 26.1,
+     "100-300": 31.1,
+     "300-1k": 11,
+     "1k-3k": 0.2,
+     "3k-6k": 0,
+     "over 6k": 0
+    },
+    "noisiness": 0,
+    "attack_ms": 17840,
+    "fade_ms": 80,
+    "swing_db": 7.7,
+    "rhythm_s": null,
+    "rhythm_strength": 0.14,
+    "repeats_after_s": 1.6,
+    "repeats_alike": 0.13,
+    "halves_differ_db": 3.5
+   }
+  }
+ },
+ "motor": {
+  "ours": {
+   "seconds": 8,
+   "loud_db": -23.8,
+   "peak_db": -9.8,
+   "crest_db": 14,
+   "bright_hz": 252,
+   "rolloff85_hz": 404,
+   "bands_pct": {
+    "under 100 Hz": 2.9,
+    "100-300": 66.8,
+    "300-1k": 29.4,
+    "1k-3k": 0.7,
+    "3k-6k": 0.1,
+    "over 6k": 0
+   },
+   "noisiness": 0.005,
+   "attack_ms": 7160,
+   "fade_ms": null,
+   "swing_db": 0.5,
+   "rhythm_s": 0.55,
+   "rhythm_strength": 0.5,
+   "repeats_after_s": 2.07,
+   "repeats_alike": 0.56,
+   "halves_differ_db": 0.5
+  },
+  "real": {
+   "motor-nps.wav": {
+    "seconds": 3.84,
+    "loud_db": -33.8,
+    "peak_db": -20.7,
+    "crest_db": 13.1,
+    "bright_hz": 373,
+    "rolloff85_hz": 571,
+    "bands_pct": {
+     "under 100 Hz": 20.7,
+     "100-300": 38.9,
+     "300-1k": 30.3,
+     "1k-3k": 6.4,
+     "3k-6k": 0.6,
+     "over 6k": 0
+    },
+    "noisiness": 0.013,
+    "attack_ms": 1630,
+    "fade_ms": 2080,
+    "swing_db": 2.3,
+    "rhythm_s": null,
+    "rhythm_strength": 0.14,
+    "repeats_after_s": 1.02,
+    "repeats_alike": 0.01,
+    "halves_differ_db": 2.5
+   }
+  }
+ },
+ "falls": {
+  "ours": {
+   "seconds": 20,
+   "loud_db": -13.4,
+   "peak_db": -1,
+   "crest_db": 12.4,
+   "bright_hz": 1449,
+   "rolloff85_hz": 4646,
+   "bands_pct": {
+    "under 100 Hz": 43.2,
+    "100-300": 21.1,
+    "300-1k": 4.4,
+    "1k-3k": 3,
+    "3k-6k": 6.3,
+    "over 6k": 12
+   },
+   "noisiness": 0.364,
+   "attack_ms": 14660,
+   "fade_ms": null,
+   "swing_db": 2.3,
+   "rhythm_s": 9,
+   "rhythm_strength": 0.54,
+   "repeats_after_s": 9,
+   "repeats_alike": 0.94,
+   "halves_differ_db": 0.3
+  },
+  "real": {
+   "falls-fs215711.wav": {
+    "seconds": 15.04,
+    "loud_db": -15.5,
+    "peak_db": 0,
+    "crest_db": 15.5,
+    "bright_hz": 3981,
+    "rolloff85_hz": 6099,
+    "bands_pct": {
+     "under 100 Hz": 0,
+     "100-300": 0.1,
+     "300-1k": 2.5,
+     "1k-3k": 33.2,
+     "3k-6k": 47.8,
+     "over 6k": 16.4
+    },
+    "noisiness": 0.559,
+    "attack_ms": 1540,
+    "fade_ms": 13500,
+    "swing_db": 1.7,
+    "rhythm_s": 0.7,
+    "rhythm_strength": 0.31,
+    "repeats_after_s": 5.45,
+    "repeats_alike": 0.03,
+    "halves_differ_db": 1.3
+   }
+  }
+ },
+ "stream": {
+  "ours": {
+   "seconds": 20,
+   "loud_db": -20.6,
+   "peak_db": -11.4,
+   "crest_db": 9.2,
+   "bright_hz": 6874,
+   "rolloff85_hz": 9873,
+   "bands_pct": {
+    "under 100 Hz": 0,
+    "100-300": 0,
+    "300-1k": 0.4,
+    "1k-3k": 8.2,
+    "3k-6k": 28.8,
+    "over 6k": 62.5
+   },
+   "noisiness": 0.707,
+   "attack_ms": 11670,
+   "fade_ms": null,
+   "swing_db": 0.4,
+   "rhythm_s": 7,
+   "rhythm_strength": 0.66,
+   "repeats_after_s": 7,
+   "repeats_alike": 0.99,
+   "halves_differ_db": 0.4
+  },
+  "real": {
+   "stream-commons.wav": {
+    "seconds": 20.62,
+    "loud_db": -7.6,
+    "peak_db": 0,
+    "crest_db": 7.6,
+    "bright_hz": 2004,
+    "rolloff85_hz": 3225,
+    "bands_pct": {
+     "under 100 Hz": 3.4,
+     "100-300": 6.6,
+     "300-1k": 10.3,
+     "1k-3k": 55.5,
+     "3k-6k": 24,
+     "over 6k": 0
+    },
+    "noisiness": 0.016,
+    "attack_ms": 17130,
+    "fade_ms": null,
+    "swing_db": 0.2,
+    "rhythm_s": 0.3,
+    "rhythm_strength": 0.35,
+    "repeats_after_s": 1.08,
+    "repeats_alike": 0.15,
+    "halves_differ_db": 7
+   },
+   "stream-nps.wav": {
+    "seconds": 5.07,
+    "loud_db": -18.1,
+    "peak_db": 0,
+    "crest_db": 18.1,
+    "bright_hz": 1772,
+    "rolloff85_hz": 3182,
+    "bands_pct": {
+     "under 100 Hz": 0.1,
+     "100-300": 1.7,
+     "300-1k": 41.5,
+     "1k-3k": 40.5,
+     "3k-6k": 11.1,
+     "over 6k": 5
+    },
+    "noisiness": 0.338,
+    "attack_ms": 3160,
+    "fade_ms": 1630,
+    "swing_db": 2.7,
+    "rhythm_s": null,
+    "rhythm_strength": 0.13,
+    "repeats_after_s": 1.24,
+    "repeats_alike": -0.01,
+    "halves_differ_db": 1.9
+   }
+  }
+ },
+ "fire": {
+  "ours": {
+   "seconds": 20,
+   "loud_db": -26.9,
+   "peak_db": -6.5,
+   "crest_db": 20.4,
+   "bright_hz": 2262,
+   "rolloff85_hz": 6961,
+   "bands_pct": {
+    "under 100 Hz": 36.8,
+    "100-300": 11.3,
+    "300-1k": 3.6,
+    "1k-3k": 7.8,
+    "3k-6k": 11,
+    "over 6k": 18.3
+   },
+   "noisiness": 0.621,
+   "attack_ms": 9880,
+   "fade_ms": 40,
+   "swing_db": 6.4,
+   "rhythm_s": 6,
+   "rhythm_strength": 0.69,
+   "repeats_after_s": 6,
+   "repeats_alike": 0.99,
+   "halves_differ_db": 0.5
+  },
+  "real": {
+   "fire-fs588401.wav": {
+    "seconds": 40,
+    "loud_db": -39,
+    "peak_db": -0.5,
+    "crest_db": 38.6,
+    "bright_hz": 3162,
+    "rolloff85_hz": 5879,
+    "bands_pct": {
+     "under 100 Hz": 4.3,
+     "100-300": 5.3,
+     "300-1k": 10.4,
+     "1k-3k": 32.8,
+     "3k-6k": 33.4,
+     "over 6k": 13.5
+    },
+    "noisiness": 0.646,
+    "attack_ms": 33360,
+    "fade_ms": 20,
+    "swing_db": 7.5,
+    "rhythm_s": null,
+    "rhythm_strength": 0.26,
+    "repeats_after_s": 1.3,
+    "repeats_alike": 0.11,
+    "halves_differ_db": 4.4
+   },
+   "fire-nps.wav": {
+    "seconds": 40,
+    "loud_db": -28.3,
+    "peak_db": -11.1,
+    "crest_db": 17.2,
+    "bright_hz": 257,
+    "rolloff85_hz": 124,
+    "bands_pct": {
+     "under 100 Hz": 70.5,
+     "100-300": 17.2,
+     "300-1k": 1.8,
+     "1k-3k": 2.4,
+     "3k-6k": 1.9,
+     "over 6k": 0.7
+    },
+    "noisiness": 0.073,
+    "attack_ms": 30310,
+    "fade_ms": 3650,
+    "swing_db": 10,
+    "rhythm_s": null,
+    "rhythm_strength": 0.74,
+    "repeats_after_s": null,
+    "repeats_alike": 0.54,
+    "halves_differ_db": 1.1
+   }
+  }
+ },
+ "cry-tern": {
+  "ours": {
+   "seconds": 6,
+   "loud_db": -27,
+   "peak_db": -10.2,
+   "crest_db": 16.7,
+   "bright_hz": 2768,
+   "rolloff85_hz": 2918,
+   "bands_pct": {
+    "under 100 Hz": 0,
+    "100-300": 0,
+    "300-1k": 0.1,
+    "1k-3k": 87.7,
+    "3k-6k": 11.8,
+    "over 6k": 0.4
+   },
+   "noisiness": 0.04,
+   "attack_ms": 4140,
+   "fade_ms": 170,
+   "swing_db": 15.6,
+   "rhythm_s": 1.3,
+   "rhythm_strength": 0.6,
+   "repeats_after_s": 1.3,
+   "repeats_alike": 0.78,
+   "halves_differ_db": 5.3
+  },
+  "real": {
+   "tern-fs438260.wav": {
+    "seconds": 15.97,
+    "loud_db": -29.3,
+    "peak_db": -8.8,
+    "crest_db": 20.4,
+    "bright_hz": 1622,
+    "rolloff85_hz": 2266,
+    "bands_pct": {
+     "under 100 Hz": 0.3,
+     "100-300": 2,
+     "300-1k": 14.5,
+     "1k-3k": 78.3,
+     "3k-6k": 4.7,
+     "over 6k": 0.2
+    },
+    "noisiness": 0.049,
+    "attack_ms": 350,
+    "fade_ms": 480,
+    "swing_db": 31.5,
+    "rhythm_s": null,
+    "rhythm_strength": 0.23,
+    "repeats_after_s": 2.73,
+    "repeats_alike": 0.2,
+    "halves_differ_db": 8.6
+   },
+   "gull-nps.wav": {
+    "seconds": 4.7,
+    "loud_db": -16,
+    "peak_db": -0.1,
+    "crest_db": 15.9,
+    "bright_hz": 1272,
+    "rolloff85_hz": 2923,
+    "bands_pct": {
+     "under 100 Hz": 28.2,
+     "100-300": 4.1,
+     "300-1k": 21.5,
+     "1k-3k": 32.4,
+     "3k-6k": 12.8,
+     "over 6k": 0
+    },
+    "noisiness": 0.01,
+    "attack_ms": 1330,
+    "fade_ms": 1920,
+    "swing_db": 7.9,
+    "rhythm_s": 0.3,
+    "rhythm_strength": 0.47,
+    "repeats_after_s": 1.2,
+    "repeats_alike": 0.15,
+    "halves_differ_db": 5.1
+   }
+  }
+ },
+ "thunder-crack": {
+  "ours": {
+   "seconds": 8.4,
+   "loud_db": -18.9,
+   "peak_db": -0.3,
+   "crest_db": 18.6,
+   "bright_hz": 305,
+   "rolloff85_hz": 151,
+   "bands_pct": {
+    "under 100 Hz": 56.7,
+    "100-300": 19.1,
+    "300-1k": 2.6,
+    "1k-3k": 1.4,
+    "3k-6k": 1.3,
+    "over 6k": 1.7
+   },
+   "noisiness": 0.086,
+   "attack_ms": 140,
+   "fade_ms": 890,
+   "swing_db": 24.1,
+   "rhythm_s": null,
+   "rhythm_strength": 0.66,
+   "repeats_after_s": 1.15,
+   "repeats_alike": 0.35,
+   "halves_differ_db": 22.6
+  },
+  "real": {
+   "thunder-commons.wav": {
+    "seconds": 40,
+    "loud_db": -27.5,
+    "peak_db": -0.1,
+    "crest_db": 27.3,
+    "bright_hz": 446,
+    "rolloff85_hz": 738,
+    "bands_pct": {
+     "under 100 Hz": 6.9,
+     "100-300": 40.9,
+     "300-1k": 43.5,
+     "1k-3k": 7.5,
+     "3k-6k": 0.5,
+     "over 6k": 0.1
+    },
+    "noisiness": 0.019,
+    "attack_ms": 830,
+    "fade_ms": 620,
+    "swing_db": 23.6,
+    "rhythm_s": null,
+    "rhythm_strength": 0.46,
+    "repeats_after_s": null,
+    "repeats_alike": 0.63,
+    "halves_differ_db": 5.1
+   },
+   "thunder-nps.wav": {
+    "seconds": 40,
+    "loud_db": -21.9,
+    "peak_db": 0,
+    "crest_db": 21.9,
+    "bright_hz": 152,
+    "rolloff85_hz": 258,
+    "bands_pct": {
+     "under 100 Hz": 42.4,
+     "100-300": 38.4,
+     "300-1k": 11.6,
+     "1k-3k": 0.7,
+     "3k-6k": 0,
+     "over 6k": 0
+    },
+    "noisiness": 0.003,
+    "attack_ms": 9580,
+    "fade_ms": 270,
+    "swing_db": 18,
+    "rhythm_s": null,
+    "rhythm_strength": 0.73,
+    "repeats_after_s": null,
+    "repeats_alike": 0.69,
+    "halves_differ_db": 7.3
+   }
+  }
+ },
+ "asked-bell-rung": {
+  "ours": {
+   "seconds": 3,
+   "loud_db": -16,
+   "peak_db": -0.9,
+   "crest_db": 15.1,
+   "bright_hz": 495,
+   "rolloff85_hz": 791,
+   "bands_pct": {
+    "under 100 Hz": 0,
+    "100-300": 0.1,
+    "300-1k": 96.4,
+    "1k-3k": 3.5,
+    "3k-6k": 0,
+    "over 6k": 0
+   },
+   "noisiness": 0,
+   "attack_ms": 10,
+   "fade_ms": 2340,
+   "swing_db": 16.8,
+   "rhythm_s": null,
+   "rhythm_strength": 0.42,
+   "repeats_after_s": null,
+   "repeats_alike": -0.03,
+   "halves_differ_db": 19.4
+  },
+  "real": {}
+ },
+ "asked-gong": {
+  "ours": {
+   "seconds": 4.4,
+   "loud_db": -14.7,
+   "peak_db": -0.9,
+   "crest_db": 13.7,
+   "bright_hz": 137,
+   "rolloff85_hz": 167,
+   "bands_pct": {
+    "under 100 Hz": 0.4,
+    "100-300": 98.7,
+    "300-1k": 0.9,
+    "1k-3k": 0,
+    "3k-6k": 0,
+    "over 6k": 0
+   },
+   "noisiness": 0,
+   "attack_ms": 30,
+   "fade_ms": 3980,
+   "swing_db": 11.7,
+   "rhythm_s": null,
+   "rhythm_strength": 0.5,
+   "repeats_after_s": 1.03,
+   "repeats_alike": 0.05,
+   "halves_differ_db": 20.3
+  },
+  "real": {
+   "gong-fs245881.wav": {
+    "seconds": 34.02,
+    "loud_db": -37.8,
+    "peak_db": -17.8,
+    "crest_db": 20,
+    "bright_hz": 639,
+    "rolloff85_hz": 829,
+    "bands_pct": {
+     "under 100 Hz": 0,
+     "100-300": 14.9,
+     "300-1k": 74.8,
+     "1k-3k": 9.7,
+     "3k-6k": 0.6,
+     "over 6k": 0
+    },
+    "noisiness": 0.001,
+    "attack_ms": 6740,
+    "fade_ms": 4810,
+    "swing_db": 38.1,
+    "rhythm_s": 0.7,
+    "rhythm_strength": 0.9,
+    "repeats_after_s": null,
+    "repeats_alike": 0.93,
+    "halves_differ_db": 23.2
+   }
+  }
+ },
+ "asked-door-planks": {
+  "ours": {
+   "seconds": 0.8,
+   "loud_db": -20,
+   "peak_db": -0.9,
+   "crest_db": 19.1,
+   "bright_hz": 194,
+   "rolloff85_hz": 167,
+   "bands_pct": {
+    "under 100 Hz": 2.6,
+    "100-300": 84.7,
+    "300-1k": 12,
+    "1k-3k": 0.1,
+    "3k-6k": 0.1,
+    "over 6k": 0.2
+   },
+   "noisiness": 0.004,
+   "attack_ms": 0,
+   "fade_ms": 160,
+   "swing_db": 0,
+   "rhythm_s": null,
+   "rhythm_strength": 0,
+   "repeats_after_s": null,
+   "repeats_alike": 0,
+   "halves_differ_db": null
+  },
+  "real": {
+   "knock-commons.wav": {
+    "seconds": 6.24,
+    "loud_db": -31.7,
+    "peak_db": -4.9,
+    "crest_db": 26.8,
+    "bright_hz": 368,
+    "rolloff85_hz": 581,
+    "bands_pct": {
+     "under 100 Hz": 0.3,
+     "100-300": 53.3,
+     "300-1k": 45.9,
+     "1k-3k": 0.2,
+     "3k-6k": 0,
+     "over 6k": 0
+    },
+    "noisiness": 0,
+    "attack_ms": 4430,
+    "fade_ms": 140,
+    "swing_db": 39.4,
+    "rhythm_s": null,
+    "rhythm_strength": 0.38,
+    "repeats_after_s": 1.97,
+    "repeats_alike": 0.81,
+    "halves_differ_db": 5.9
+   },
+   "pole-commons.wav": {
+    "seconds": 4.1,
+    "loud_db": -30,
+    "peak_db": -5,
+    "crest_db": 24.9,
+    "bright_hz": 1756,
+    "rolloff85_hz": 2487,
+    "bands_pct": {
+     "under 100 Hz": 0.4,
+     "100-300": 1.2,
+     "300-1k": 33.3,
+     "1k-3k": 54.9,
+     "3k-6k": 9.1,
+     "over 6k": 0.9
+    },
+    "noisiness": 0.092,
+    "attack_ms": 3060,
+    "fade_ms": 40,
+    "swing_db": 36.8,
+    "rhythm_s": 0.6,
+    "rhythm_strength": 0.31,
+    "repeats_after_s": 1.18,
+    "repeats_alike": 0.44,
+    "halves_differ_db": 1.9
+   }
+  }
+ }
+}
