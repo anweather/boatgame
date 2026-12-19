@@ -1862,13 +1862,15 @@
      "name": "Sounds of what hands do",
      "what": "A sound for each deed (DeedSound).",
      "level": 1,
-     "why": "Pictured against real recordings: a step on a deck is a soft drum note and on sand a sharp tick, knocks are pure tones, every oar stroke is the same sound, the sail buzzes where a real one cracks. Against Tears of the Kingdom: a hull hitting a rock, the dock, sand or another boat makes no sound at all, where theirs plays parts' sounds from the bodies' motion and stuff.",
+     "why": "Pictured against real recordings: a step on a deck is a soft drum note and on sand a sharp tick, knocks are pure tones, every oar stroke is the same sound, the sail buzzes where a real one cracks. Against Tears of the Kingdom: a hull hitting a rock, the dock, sand or another boat makes no sound at all, where theirs plays parts' sounds from the bodies' motion and stuff. Against a decade of audio engines (Somberg): only this machine's player's feet sound; a crew mate walks, jumps and goes overboard in silence, heard only by voice.",
      "evidence": [
       "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
       "#1338",
       "#1340",
       "sound-2026-12-17-zelda-totk-physics-and-sound.md",
-      "#1415"
+      "#1415",
+      "sound-2026-12-19-somberg-decade-audio-programming.md",
+      "#1437"
      ],
      "checked": "read"
     },
@@ -1900,6 +1902,20 @@
       "#1414",
       "#1416",
       "sound-2026-12-19-amfivolia-synthesize-water.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "sound-mix",
+     "name": "The mix",
+     "what": "How the sounds playing at once are weighed against each other: the pool of voices and which is cut when it is full, limits on how many of one sound, ducking and the mix's states (Voices, Voices.Play).",
+     "level": 1,
+     "why": "Against a decade of audio engines (Somberg): nothing ducks, by the user's choice (B64), and under water and in a hut the whole mix is dulled, a mix state of its kind; but the 40 one-shot voices cut the next in turn when full, however near and loud, and start sounds already too far to hear; no sound has a cap on how many play at once or close together; and nobody has listened to the game yet, the talk's last and strongest lesson.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
+      "sound-2026-12-19-somberg-decade-audio-programming.md",
+      "#1436",
+      "#1437"
      ],
      "checked": "read"
     },
