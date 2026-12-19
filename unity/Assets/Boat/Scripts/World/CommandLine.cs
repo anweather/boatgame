@@ -100,6 +100,7 @@ public static class CommandLine
         new("-net-test-harpoon", "measure", "off"),
         new("-net-test-hatch", "measure", "off"),
         new("-net-test-haul", "measure", "off"),
+        new("-net-test-tow-own", "measure", "off", "#1378"),
         new("-net-test-hold", "measure", "off"),
         new("-net-test-hours", "measure", "off"),
         new("-net-test-hurry", "measure", "off"),
