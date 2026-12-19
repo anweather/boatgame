@@ -28,6 +28,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     readonly NetworkVariable<Vector2> harpoonAim = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
     Boat boat;
+    float struckSent = -100f, slamSentAt = -100f;
+    public const float SlamSentOver = 0.8f, SlamSentEvery = 0.35f;
     readonly float[] sentSheet = { float.NaN, float.NaN, float.NaN }, sentSet = { float.NaN, float.NaN, float.NaN };
 
     public Boat Boat => boat != null ? boat : boat = GetComponent<Boat>();
@@ -112,6 +114,16 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         var b = Boat;
         if (IsOwner)
         {
+            if (b.Afloat.StruckAt > struckSent)
+            {
+                struckSent = b.Afloat.StruckAt;
+                StruckRpc(b.Afloat.StruckBy);
+            }
+            if (b.Afloat.Slam > SlamSentOver && GameClock.Time - slamSentAt > SlamSentEvery)
+            {
+                slamSentAt = GameClock.Time;
+                SlamRpc(b.Afloat.Slam);
+            }
             var r = new Vector4(b.Sail.sheet, b.Sail.set, b.Sail.Boom, b.Rudder.angle);
             if ((r - rig.Value).sqrMagnitude > 1e-4f) rig.Value = r;
             for (int k = 1; k < Mathf.Min(3, b.MastCount); k++)
@@ -309,6 +321,12 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     {
         if (!Boat.Rig.MastBroken) Boat.Rig.BreakMast();
     }
+
+    [Rpc(SendTo.NotOwner)]
+    void StruckRpc(float by) => Boat.Afloat.HeardStruck(by);
+
+    [Rpc(SendTo.NotOwner)]
+    void SlamRpc(float slam) => Boat.Afloat.HeardSlam(slam);
 
     public void AskBlow(Vector3 force, Vector3 at) => BlowRpc(force, at);
 
