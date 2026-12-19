@@ -61,7 +61,8 @@ public class Lightning : MonoBehaviour
         called.Add(new Called { at = at, foot = foot, head = head });
         Calls++;
     }
-    readonly HashSet<long> seen = new();
+    readonly Dictionary<long, long> seen = new();
+    long seenSpell;
     readonly Vector3[] path = new Vector3[18];
 
     static readonly int FlashColorId = Shader.PropertyToID("_FlashColor"), FlashPlaceId = Shader.PropertyToID("_FlashPlace"),
@@ -126,6 +127,7 @@ public class Lightning : MonoBehaviour
         double now = GameClock.World;
         var eye = cam.transform.position;
         long spellNow = (long)System.Math.Floor(now / spell);
+        seenSpell = spellNow;
 
         float bright = 0f, flicker = 0f, atFlash = 0f;
         Vector3 place = Vector3.zero;
@@ -142,7 +144,7 @@ public class Lightning : MonoBehaviour
                 if (since < 0.0) continue;
                 float distance = Vector3.Distance(where, eye);
                 long id = storm.key * 1000003L + n;
-                if (since < spell && seen.Add(id))
+                if (since < spell && seen.TryAdd(id, n))
                 {
                     coming.Add(new Thunder { at = at + distance / 343.0, distance = distance });
                     Seen.TryGetValue(storm.key, out var was);
@@ -274,7 +276,17 @@ public class Lightning : MonoBehaviour
             }
             coming.RemoveAt(i);
         }
-        if (seen.Count > 2000) seen.Clear();
+        if (seen.Count > 2000) ForgetOldFlashes();
+    }
+
+    readonly List<long> forgotten = new();
+
+    void ForgetOldFlashes()
+    {
+        forgotten.Clear();
+        foreach (var kv in seen)
+            if (kv.Value < seenSpell - 1) forgotten.Add(kv.Key);
+        foreach (var id in forgotten) seen.Remove(id);
     }
 
     static float watchOver = -1f;
@@ -383,7 +395,7 @@ public class Lightning : MonoBehaviour
         var systems = sky.Systems;
         for (int i = 0; i < systems.cellCount; i++)
             if (systems.cells[i].storm > 0.35f)
-                storms.Add(new StormAt { middle = systems.cells[i].at, radius = systems.cells[i].radius, storm = systems.cells[i].storm, rate = Storms.Flash(CellSize, systems.cells[i].storm, 0f), key = i });
+                storms.Add(new StormAt { middle = systems.cells[i].at, radius = systems.cells[i].radius, storm = systems.cells[i].storm, rate = Storms.Flash(CellSize, systems.cells[i].storm, 0f), key = systems.cells[i].key });
         for (int i = 0; i < Storms.Count(systems); i++)
         {
             var site = systems.sites[i];

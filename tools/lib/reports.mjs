@@ -58,7 +58,7 @@ export const pennantApart = (a, b) => {
   return (Math.acos(dot) * 180) / Math.PI;
 };
 
-export const PennantSettles = 2, PennantJoins = 1, PennantSameWindWithin = 250, PennantWindSettles = 5;
+export const PennantSettles = 2, PennantJoins = 1, PennantSameWindWithin = 250, PennantWindSettles = 5, PennantClockRestarts = 10;
 
 export const windChanges = (rows) => rows.filter((r, i) => i > 0 && (Math.abs(((r.windWay - rows[i - 1].windWay + 540) % 360) - 180) > 5)).map((r) => r.clock);
 
@@ -70,9 +70,11 @@ export function pennant(hostText, clientText, since = 8, calmBelow = 0.5) {
   const jumps = rafts.flatMap((rows) => rows.filter((r, i) => i > 0 && jumped(rows[i - 1], r)).map((r) => r.clock));
   const leaps = [...boatLeaps(twinRows(hostText)), ...boatLeaps(twinRows(clientText))];
   const turned = [...windChanges(host), ...windChanges(client)];
-  let settling = 0, joining = 0, apart = 0, swinging = 0;
-  const joined = client.find((c) => c.who === 'client' && c.clock > 0)?.clock ?? -Infinity;
-  for (const c of client) {
+  let settling = 0, joining = 0, apart = 0, swinging = 0, alone = 0;
+  const restart = client.reduce((at, c, i) => (i > 0 && c.clock < client[i - 1].clock - PennantClockRestarts ? i : at), 0);
+  const joined = client.find((c, i) => i >= restart && c.who === 'client' && c.clock > 0)?.clock ?? -Infinity;
+  for (const [i, c] of client.entries()) {
+    if (i < restart || c.who === 'alone') { alone++; continue; }
     if (c.clock < since) continue;
     if (jumps.some((j) => c.clock >= j - 1 && c.clock <= j + PennantSettles)) { settling++; continue; }
     if (turned.some((t) => c.clock >= t && c.clock <= t + PennantWindSettles)) { swinging++; continue; }
@@ -95,7 +97,7 @@ export function pennant(hostText, clientText, since = 8, calmBelow = 0.5) {
   }
   const n = kinds.breeze.n + kinds.calm.n, worst = Math.max(kinds.breeze.worst, kinds.calm.worst);
   const said = (k, name) => `${name} ${k.n} moments, at most ${f(k.worst, 1)} degrees apart (mean ${f(k.n ? k.sum / k.n : 0, 1)})`;
-  return { ok: n > 0 && worst <= 10, n, worst, kinds, lines: [`pennant: every boat's pennant on the joiner's screen against the host's: ${said(kinds.breeze, 'in a breeze')}; ${said(kinds.calm, 'in a calm')}${settling ? `; ${settling} within ${PennantSettles} s of a jump of the raft left out` : ''}${joining ? `; ${joining} in the joiner's first ${PennantJoins} s in the session left out` : ''}${swinging ? `; ${swinging} within ${PennantWindSettles} s of the wind turning left out` : ''}${apart ? `; ${apart} with the players over ${PennantSameWindWithin} m apart left out (each feels the wind at its own place)` : ''}${n > 0 && worst <= 10 ? '' : ' (FAIL, the limit 10)'}`] };
+  return { ok: n > 0 && worst <= 10, n, worst, kinds, lines: [`pennant: every boat's pennant on the joiner's screen against the host's: ${said(kinds.breeze, 'in a breeze')}; ${said(kinds.calm, 'in a calm')}${settling ? `; ${settling} within ${PennantSettles} s of a jump of the raft left out` : ''}${joining ? `; ${joining} in the joiner's first ${PennantJoins} s in the session left out` : ''}${alone ? `; ${alone} with the joiner out of the session left out` : ''}${swinging ? `; ${swinging} within ${PennantWindSettles} s of the wind turning left out` : ''}${apart ? `; ${apart} with the players over ${PennantSameWindWithin} m apart left out (each feels the wind at its own place)` : ''}${n > 0 && worst <= 10 ? '' : ' (FAIL, the limit 10)'}`] };
 }
 
 export function lastBlade(text) {
@@ -338,7 +340,7 @@ export function clockRates(texts) {
   const lines = [];
   for (const who of ['host', 'client']) {
     const fast = clockRows(texts[who]).filter((r) => r.times > 1.5);
-    if (fast.length < 3) { lines.push(`${who}: the whole game was never hurried (${fast.length} lines at times 2)`); continue; }
+    if (fast.length < 3) { lines.push(`${who}: the whole game was never hurried (${fast.length} lines at times 2): FAIL`); continue; }
     const a = fast[1], b = fast.at(-1), real = b.t - a.t;
     lines.push(`${who}: the whole game at x${f(b.times, 0)} for ${f(real, 0)} s of real time: the shared clock ran ${f((b.clock - a.clock) / real, 2)} s a second, the world's ${f((b.world - a.world) / real, 2)}`);
   }
@@ -359,7 +361,7 @@ export function buildRows(text) {
 
 export function build(hostLog, joinerLog) {
   const host = buildRows(hostLog), joiner = buildRows(joinerLog);
-  if (!host.length || !joiner.length) return [`build: no NET BUILD lines from ${host.length ? 'the joiner' : 'the host'}`];
+  if (!host.length || !joiner.length) return [`build: FAIL, no NET BUILD lines from ${host.length ? 'the joiner' : 'the host'}`];
   const lines = [];
   const pairs = [];
   for (const j of joiner) { const h = near(host, j.clock); if (Math.abs(h.clock - j.clock) < 0.6) pairs.push([h, j]); }
@@ -399,13 +401,15 @@ export function build(hostLog, joinerLog) {
   if (a && b) lines.push(`build: the raft ${f(Math.hypot(a[0] - b[0], a[1] - b[1]), 2)} m apart at the end`);
   for (const [who, ls] of [['host', host], ['joiner', joiner]]) {
     const took = ls.filter((l) => l.doing.startsWith('took_part_2'));
-    if (!took.length) { lines.push(`build: the ${who} never reached for part 2`); continue; }
+    if (!took.length) { lines.push(`build: the ${who} never reached for part 2: FAIL`); continue; }
     const t = took[0].clock;
     const after = ls.filter((l) => t + 1.8 < l.clock && l.clock < t + 3.8);
     lines.push(`build: the race, on the ${who}'s machine 2 to 3.5 s after: part 2's state ` + after.map((l) => String(l.parts[2]?.[1])).join(',') + '; in its own hands ' + after.map((l) => String(l.held)).join(','));
   }
   return lines;
 }
+
+export const TieGive = 0.5;
 
 export function tie(logs, texts) {
   const lines = [];
@@ -414,6 +418,8 @@ export function tie(logs, texts) {
     const rows = linesOf(texts[who]).filter((l) => l.includes('tied to post')).map((l) => /.*Log raft tied to post (\d*) on ([\d.]*) m, ([\d.]*) m from it.*/.exec(l)).filter(Boolean);
     const most = rows.reduce((m, r) => Math.max(m, parseFloat(r[3]) || 0), 0);
     lines.push(`tie: on the ${who}'s machine the raft was tied in ${rows.length} reports; the line and the bow's distance from the post at most: ${rows.length ? rows.at(-1)[2] : ''} m, ${most} m`);
+    if (!rows.length) lines.push(`tie: FAIL, never tied on the ${who}'s machine`);
+    else if (most > parseFloat(rows.at(-1)[2]) + TieGive) lines.push(`tie: FAIL, on the ${who}'s machine the bow ${most} m from the post, over its ${rows.at(-1)[2]} m line and ${TieGive} m`);
   }
   return lines;
 }
@@ -425,7 +431,7 @@ export function save(logs, texts) {
     const m = /NET SAVE (saved|jumped to the open sea|loaded) at clock ([\d.]+)/.exec(l);
     if (m) clocks[m[1]] = parseFloat(m[2]);
   }
-  if (!('loaded' in clocks)) lines.push(`save: the host never loaded ${JSON.stringify(clocks)}`);
+  if (!('loaded' in clocks)) lines.push(`save: FAIL, the host never ${'saved' in clocks ? 'loaded' : 'saved'} ${JSON.stringify(clocks)}`);
   else {
     for (const [who, name] of [['host', 'host'], ['joiner', 'client']]) {
       const rows = [];
@@ -434,7 +440,7 @@ export function save(logs, texts) {
         const p = /player 1( \(me\))? at \(([-\d.]+),([-\d.]+),([-\d.]+)\) on (\S+)/.exec(l);
         if (c && p) rows.push({ clock: parseFloat(c[1]), x: parseFloat(p[2]), z: parseFloat(p[4]), on: p[5] });
       }
-      if (!rows.length) { lines.push(`save: on the ${who}'s machine no report placed the joiner`); continue; }
+      if (!rows.length) { lines.push(`save: FAIL, on the ${who}'s machine no report placed the joiner`); continue; }
       const atSave = near(rows, clocks.saved);
       const jumped = rows.filter((r) => clocks['jumped to the open sea'] + 2 < r.clock && r.clock < clocks.loaded);
       const end = rows.at(-1);
@@ -458,9 +464,11 @@ export function windRows(text) {
 
 const wrap180 = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
 
+export const BreezeMost = { deg: 1, strength: 0.02 };
+
 export function breeze(logs, texts) {
   const host = windRows(texts.host), joiner = windRows(texts.client);
-  if (!host.length || !joiner.length) return [`breeze: no wind in the reports of ${host.length ? 'the joiner' : 'the host'}`];
+  if (!host.length || !joiner.length) return [`breeze: FAIL, no wind in the reports of ${host.length ? 'the joiner' : 'the host'}`];
   const lines = [];
   const at = (clock) => {
     for (let i = 0; i + 1 < host.length; i++) {
@@ -468,21 +476,24 @@ export function breeze(logs, texts) {
       if (a.world <= clock && clock <= b.world && b.world > a.world) {
         const t = (clock - a.world) / (b.world - a.world);
         const d = wrap180(b.toward - a.toward);
-        return [(((a.toward + d * t) % 360) + 360) % 360, a.strength + (b.strength - a.strength) * t, a.breeze, b.breeze];
+        return [(((a.toward + d * t) % 360) + 360) % 360, a.strength + (b.strength - a.strength) * t, a.breeze, b.breeze, Math.abs(b.strength - a.strength) > BreezeMost.strength];
       }
     }
     return null;
   };
   for (const state of ['blowing', 'until']) {
-    let worstA = 0, worstS = 0, n = 0;
+    let worstA = 0, worstS = 0, n = 0, stepped = 0;
     for (const j of joiner) {
       const h = at(j.world);
       if (h === null || !j.breeze.startsWith(state) || !h[2].startsWith(state) || !h[3].startsWith(state)) continue;
+      if (state === 'blowing' && h[4]) { stepped++; continue; }
       n++;
       worstA = Math.max(worstA, Math.abs(wrap180(j.toward - h[0])));
       worstS = Math.max(worstS, Math.abs(j.strength - h[1]));
     }
-    lines.push(`breeze: ${state === 'blowing' ? 'while it blows' : 'after it is let go'}: ${n} moments compared, the joiner's wind at most ${f(worstA, 2)} deg and ${f(worstS, 3)} of strength from the host's`);
+    const off = worstA > BreezeMost.deg || worstS > BreezeMost.strength;
+    lines.push(`breeze: ${state === 'blowing' ? 'while it blows' : 'after it is let go'}: ${n} moments compared, the joiner's wind at most ${f(worstA, 2)} deg and ${f(worstS, 3)} of strength from the host's${stepped ? ` (${stepped} while the host's wind changed between its reports, a gust rising or falling in half a second, left out)` : ''}${off ? `: FAIL, over ${BreezeMost.deg} deg or ${BreezeMost.strength}` : ''}`);
+    if (state === 'blowing' && n === 0) lines.push('breeze: FAIL, no moment of the breeze blowing on both copies');
   }
   for (const [who, rs] of [['host', host], ['joiner', joiner]]) {
     const a = rs[0], z = rs.at(-1);
@@ -505,7 +516,7 @@ export function gust(logs) {
   const mended = { host: at(logs.host, 'MAST a mast stepped again'), joiner: at(logs.client, 'MAST a mast stepped again') };
   const say = (x) => (x === null ? 'never' : `at ${f(x, 2)} s`);
   const apart = (a, b) => (a === null || b === null ? '' : `: ${f(Math.abs(a - b), 2)} s apart`);
-  lines.push(`gust: the mast broke on the host ${say(broke.host)}, on the joiner ${say(broke.joiner)} of the world's clock${apart(broke.host, broke.joiner)}`);
+  lines.push(`gust: the mast broke on the host ${say(broke.host)}, on the joiner ${say(broke.joiner)} of the world's clock${apart(broke.host, broke.joiner)}${broke.host === null || broke.joiner === null ? ': FAIL' : ''}`);
   lines.push(`gust: a mast stepped again on the host ${say(mended.host)}, on the joiner ${say(mended.joiner)}${apart(mended.host, mended.joiner)}`);
   const took = at(logs.client, "MAST the village's new mast taken up");
   lines.push(`gust: the joiner took the village's new mast up ${say(took)}`);
@@ -521,7 +532,7 @@ export function edge(logs, texts) {
     if (m) rows.push([parseInt(m[1], 10), parseFloat(m[2])]);
   }
   const both = rows.filter(([c]) => c > 1).map(([, r]) => r);
-  if (!both.length || !stood) return [!stood ? 'edge: the joiner never stood at the edge' : 'edge: no report with both players'];
+  if (!both.length || !stood) return [!stood ? 'edge: FAIL, the joiner never stood at the edge' : 'edge: FAIL, no report with both players'];
   const before = both.slice(0, 6), after = both.slice(-10);
   const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
   return [`edge: the host's raft's roll with the joiner in the middle ${signed(mean(before), 1)} deg (${before.length} looks), at the starboard edge ${signed(mean(after), 1)} deg (${after.length} looks)`];
@@ -543,7 +554,7 @@ export function washup(logs, texts) {
   for (const [who, name] of [['host', 'host'], ['joiner', 'client']]) {
     const rows = playerRows(texts[name], 1);
     const came = rows.findIndex((r, i) => i > 0 && rows[i - 1].on === '(swimming)' && r.on === '(ashore)');
-    if (came < 0) { lines.push(`washup: on the ${who}'s machine the joiner never went from swimming to ashore (${rows.length} reports, last on ${rows.at(-1)?.on ?? '?'})`); continue; }
+    if (came < 0) { lines.push(`washup: FAIL, on the ${who}'s machine the joiner never went from swimming to ashore (${rows.length} reports, last on ${rows.at(-1)?.on ?? '?'})`); continue; }
     const a = rows[came - 1], b = rows[came];
     lines.push(`washup: on the ${who}'s machine the joiner was swimming at (${f(a.x, 1)}, ${f(a.z, 1)}) at clock ${f(a.clock, 1)}, then ashore at (${f(b.x, 1)}, ${f(b.z, 1)}, eyes ${f(b.y, 2)}) at ${f(b.clock, 1)}: ${f(Math.hypot(b.x - a.x, b.z - a.z), 0)} m away`);
   }
@@ -588,7 +599,7 @@ export function glass(logs, texts, after = 8) {
   const lines = [];
   const presses = [];
   for (const l of linesOf(logs.host)) { const m = /NET GLASS pressed at clock ([\d.]+)/.exec(l); if (m) presses.push(parseFloat(m[1])); }
-  if (!presses.length) return ['glass: the host never pressed the skip point'];
+  if (!presses.length) return ['glass: FAIL, the host never pressed the skip point'];
   const rowsOf = (text) => linesOf(text).map((l) => {
     const n = (re) => { const m = re.exec(l); return m ? parseFloat(m[1]) : NaN; };
     const raft = /\| Log raft at \(([-\d.]+),[-\d.]+,([-\d.]+)\)/.exec(l);
@@ -642,7 +653,7 @@ export function sail(logs) {
   const lines = [];
   for (const [who, name] of [['host', 'host'], ['joiner', 'client']]) {
     const rows = linesOf(logs[name]).filter((l) => /NET SAIL clock=/.test(l));
-    if (!rows.length) { lines.push(`sail: no NET SAIL lines on the ${who}'s machine`); continue; }
+    if (!rows.length) { lines.push(`sail: FAIL, no NET SAIL lines on the ${who}'s machine`); continue; }
     const last = rows.at(-1);
     const get = (re, l = last) => re.exec(l)?.[1] ?? '?';
     const sails = [...last.matchAll(/ (\d+):(\w+):(\w+):(-?\d+)@([-\d.]+),([-\d.]+),([-\d.]+)/g)].map((m) => `${m[1]} ${m[2] === 'WovenSail' ? 'woven' : 'old'} ${m[3].toLowerCase()} at (${m[5]}, ${m[6]}, ${m[7]})`);
@@ -657,7 +668,7 @@ export function flax(logs) {
   const lines = [];
   for (const [who, name] of [['host', 'host'], ['joiner', 'client']]) {
     const rows = linesOf(logs[name]).filter((l) => /NET FLAX clock=/.test(l));
-    if (!rows.length) { lines.push(`flax: no NET FLAX lines on the ${who}'s machine`); continue; }
+    if (!rows.length) { lines.push(`flax: FAIL, no NET FLAX lines on the ${who}'s machine`); continue; }
     const last = rows.at(-1);
     const left = /left=(-?\d+)/.exec(last)?.[1] ?? '?';
     const aboard = /aboard=(-?\d+)/.exec(last)?.[1] ?? '?';
@@ -675,7 +686,7 @@ export function jump(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET JUMP clock=([\d.]+) \w+ has the joiner (\w+) at ([-\d.]+),([-\d.]+),([-\d.]+)/.exec(l)).filter(Boolean).map((m) => [m[1], { on: m[2], at: [parseFloat(m[3]), parseFloat(m[4]), parseFloat(m[5])] }]));
   const host = rowsOf(logs.host), joiner = rowsOf(logs.client);
   const landed = linesOf(logs.client).filter((l) => /NET JUMP the joiner came down on/.test(l)).map((l) => /came down on (.*)$/.exec(l)[1]);
-  if (!landed.length) return ['jump: the joiner never jumped'];
+  if (!landed.length) return ['jump: FAIL, the joiner never jumped'];
   let both = 0, agree = 0, apart = 0;
   const seen = new Set();
   for (const [clock, j] of joiner) {
@@ -698,7 +709,7 @@ export function torch(logs) {
   const steps = linesOf(logs.client).filter((l) => /NET TORCH the joiner /.test(l)).map((l) => /the joiner (.*)$/.exec(l)[1]);
   const hostSteps = linesOf(logs.host).filter((l) => /NET TORCH the host /.test(l)).map((l) => /the host (.*)$/.exec(l)[1]);
   const lit = linesOf(logs.host).filter((l) => /TORCH \d+ (lit|out|died)/.test(l)).map((l) => /TORCH (\d+ .*?) at [\d.]+ s of/.exec(l)?.[1]).filter(Boolean);
-  if (!steps.length) return ['torch: the joiner did nothing'];
+  if (!steps.length) return ['torch: FAIL, the joiner did nothing'];
   let both = 0, agree = 0, flames = 0, apart = 0;
   const differ = [];
   const seen = new Set();
@@ -728,7 +739,7 @@ export function torch(logs) {
 export function shelf(logs) {
   const rows = (text, who) => linesOf(text).map((l) => /NET SHELF clock=(\d+) (host|joiner) sees (\d+) on the shelf; its own hand (\S+), the other's (\S+)/.exec(l)).filter(Boolean).map((m) => ({ clock: Number(m[1]), who, on: Number(m[3]), mine: m[4], other: m[5] }));
   const host = rows(logs.host, 'host'), joiner = rows(logs.client, 'joiner');
-  if (!host.length || !joiner.length) return ['shelf: no NET SHELF lines from both'];
+  if (!host.length || !joiner.length) return ['shelf: FAIL, no NET SHELF lines from both'];
   const steps = [...linesOf(logs.host), ...linesOf(logs.client)].filter((l) => /NET SHELF the /.test(l)).map((l) => /NET SHELF the (.*)$/.exec(l)[1]);
   const hostTook = host.find((r) => r.mine !== 'none')?.mine ?? 'none';
   const joinerTook = joiner.find((r) => r.mine !== 'none')?.mine ?? 'none';
@@ -744,7 +755,7 @@ export function castles(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET CASTLES clock=(\d+) \w+ has (\d+) heaps: (.*); the mould (\w+) (\S+)$/.exec(l)).filter(Boolean).map((m) => [m[1], { heaps: m[3] === '-' ? [] : m[3].split(';').map((t) => { const [id, height, kind, x, z] = t.split(','); return { id, height: parseFloat(height), castle: kind === 'castle', x: parseFloat(x), z: parseFloat(z) }; }), mould: m[4], mouldAt: m[5].split(',').map(Number) }]));
   const host = rowsOf(logs.host), joiner = rowsOf(logs.client);
   const steps = linesOf(logs.client).filter((l) => /NET CASTLES the joiner /.test(l)).map((l) => /the joiner (.*)$/.exec(l)[1]);
-  if (!steps.length) return ['castles: the joiner did nothing'];
+  if (!steps.length) return ['castles: FAIL, the joiner did nothing'];
   const story = (rows) => {
     let tallest = 0, castle = false, knocked = false;
     for (const r of rows.values()) for (const h of r.heaps) {
@@ -777,7 +788,7 @@ export function castles(logs) {
 
 export function trunks(logs) {
   const rows = [...linesOf(logs.host), ...linesOf(logs.client)].map((l) => /NET TRUNKS clock=(\d+) (host|joiner) has the joiner (\S+) m from its palm's middle \(round ([\d.]+)\) and the host (\S+) m from its \(round ([\d.]+)\)/.exec(l)).filter(Boolean);
-  if (!rows.length) return ['trunks: no NET TRUNKS lines'];
+  if (!rows.length) return ['trunks: FAIL, no NET TRUNKS lines'];
   const out = [];
   for (const who of ['host', 'joiner']) {
     const mine = rows.filter((m) => m[2] === who);
@@ -792,7 +803,7 @@ export function prints(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET PRINTS clock=(\d+) \w+ has (\d+) of the joiner's prints, (\d+) being taken; laid here (\d+), taken here (\d+); at (.*)$/.exec(l)).filter(Boolean).map((m) => [m[1], { kept: Number(m[2]), taking: Number(m[3]), laid: Number(m[4]), taken: Number(m[5]), at: m[6] === '-' ? [] : m[6].split(';').map((p) => { const [x, y, z, foot] = p.split(','); return { x: parseFloat(x), y: parseFloat(y), z: parseFloat(z), foot }; }) }]));
   const host = rowsOf(logs.host), joiner = rowsOf(logs.client);
   const steps = linesOf(logs.client).filter((l) => /NET PRINTS the joiner /.test(l)).map((l) => /the joiner (.*)$/.exec(l)[1]);
-  if (!steps.length) return ['prints: the joiner did nothing'];
+  if (!steps.length) return ['prints: FAIL, the joiner did nothing'];
   let both = 0, most = 0, mostHost = 0, apart = 0, sum = 0, pairs = 0, unmatched = 0, countGap = 0;
   for (const [clock, j] of joiner) {
     const h = host.get(clock);
@@ -820,15 +831,19 @@ export function prints(logs) {
   ];
 }
 
-export function hands(logs) {
+export const handsRun = { holds: ['tiller', 'oar+oar', 'sheet', 'halyard', 'anchor', 'horn', 'bucket'], most: 0.08, done: 'NET HANDS the joiner lets go: done' };
+
+export const HostSeesHandsAfter = 2;
+
+export function hands(logs, held = {}) {
   const rows = [...linesOf(logs.host), ...linesOf(logs.client)].map((l) => /NET HANDS clock=([\d.]+) (host|joiner) has the joiner holding (\S+): its hands (\S+) and (\S+) m from their grips(?:, going (\S+) and (\S+) m a second)?/.exec(l)).filter(Boolean);
-  if (!rows.length) return ['hands: no NET HANDS lines'];
+  if (!rows.length) return ['hands: FAIL, no NET HANDS lines'];
   const most = new Map();
   for (const [, clock, who, held, left, right, goL, goR] of rows) {
     const key = `${held}|${who}`;
     const gaps = [left, right].filter((g) => g !== '-').map(Number);
     const m = most.get(key) ?? { held, who, from: Number(clock), n: 0, gap: 0, first: 0, going: [] };
-    if (Number(clock) < m.from + 1) m.first = Math.max(m.first, ...gaps);
+    if (Number(clock) < m.from + (who === 'host' ? HostSeesHandsAfter : 1)) m.first = Math.max(m.first, ...gaps);
     else {
       m.n++;
       m.gap = Math.max(m.gap, ...gaps);
@@ -837,7 +852,13 @@ export function hands(logs) {
     most.set(key, m);
   }
   const pictures = linesOf(logs.host).filter((l) => /NET HANDS a picture: /.test(l)).map((l) => /a picture: (\S+)/.exec(l)[1]);
-  const lines = [...most.values()].map((m) => `hands: ${m.held}, ${m.who === 'host' ? "the joiner's body as the host sees it" : "the joiner's own body"}: at most ${f(m.gap, 2)} m from the grip over ${m.n} moments from a second after taking hold (${f(m.first, 2)} m as it took hold and stepped to it)${m.going.length ? `, its hands going ${f(m.going.reduce((a, b) => a + b, 0) / m.going.length, 2)} m a second of real time on average` : ''}`);
+  const off = (m) => held.most !== undefined && m.gap > held.most;
+  const lines = [...most.values()].map((m) => `hands: ${m.held}, ${m.who === 'host' ? "the joiner's body as the host sees it" : "the joiner's own body"}: at most ${f(m.gap, 2)} m from the grip over ${m.n} moments from ${m.who === 'host' ? `${HostSeesHandsAfter} s` : 'a second'} after taking hold (${f(m.first, 2)} m as it took hold and stepped to it)${m.going.length ? `, its hands going ${f(m.going.reduce((a, b) => a + b, 0) / m.going.length, 2)} m a second of real time on average` : ''}${off(m) ? `: FAIL, over ${held.most} m` : ''}`);
+  for (const h of held.holds ?? []) for (const who of ['host', 'joiner']) {
+    const m = most.get(`${h}|${who}`);
+    if (!m || m.n === 0) lines.push(`hands: FAIL, ${h} never held a second on the ${who === 'host' ? "host's copy" : "joiner's own"}`);
+  }
+  if (held.done && !linesOf(logs.client).some((l) => l.includes(held.done))) lines.push('hands: FAIL, the joiner never finished its holds (no "lets go: done")');
   lines.push(`hands: pictures ${pictures.join(', ') || 'none'}`);
   const dips = { host: [], joiner: [] };
   for (const l of [...linesOf(logs.host), ...linesOf(logs.client)]) {
@@ -856,7 +877,7 @@ export function sandHands(logs) {
   const lines = [];
   for (const who of ['joiner', 'host']) {
     const rows = linesOf(who === 'host' ? logs.host : logs.client).map((l) => /NET SAND clock=(\d+) (host|joiner): the joiner (digging|not digging), the sand moved (\S+) cm3 deepest (\S+) highest (\S+)/.exec(l)).filter(Boolean);
-    if (!rows.length) { lines.push(`sand hands: no NET SAND lines from the ${who}`); continue; }
+    if (!rows.length) { lines.push(`sand hands: FAIL, no NET SAND lines from the ${who}`); continue; }
     const digging = rows.filter((r) => r[3] === 'digging');
     const last = rows[rows.length - 1];
     const from = digging.length ? Number(digging[0][4]) : NaN;
@@ -868,13 +889,15 @@ export function sandHands(logs) {
   return lines;
 }
 
+export const RestMost = { agree: 0.9, eyes: 0.1 };
+
 export function rest(logs) {
   const pose = (t) => { const [p, edge, eyes] = t.split(','); return { p, edge, eyes: parseFloat(eyes) }; };
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET REST clock=([\d.]+) \w+ has the joiner (\S+) and the host (\S+)/.exec(l)).filter(Boolean).map((m) => [m[1], { joiner: pose(m[2]), host: pose(m[3]) }]));
   const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
   const said = [...linesOf(logs.client), ...linesOf(logs.host)].filter((l) => /NET REST the (joiner|host) is /.test(l)).map((l) => /NET REST (the \w+ is .*)$/.exec(l)[1]);
   const pictures = [...linesOf(logs.client), ...linesOf(logs.host)].filter((l) => /NET REST a picture: /.test(l)).map((l) => /a picture: (\S+)/.exec(l)[1]);
-  if (!said.length) return ['rest: nobody rested'];
+  if (!said.length) return ['rest: FAIL, nobody rested'];
   const lines = [`rest: ${said.join('; ')}`];
   for (const who of ['joiner', 'host']) {
     let both = 0, agree = 0, apart = 0;
@@ -890,7 +913,8 @@ export function rest(logs) {
         apart = Math.max(apart, Math.abs(a.eyes - b.eyes));
       }
     }
-    lines.push(`rest: the ${who}'s pose, at ${both} moments of the shared clock on both machines: the same pose and edge at ${agree}, the eyes' height over the feet at most ${f(apart, 2)} m apart where they agreed (it was ${[...poses].join(', ')})`);
+    const off = both === 0 || agree < both * RestMost.agree || apart > RestMost.eyes;
+    lines.push(`rest: the ${who}'s pose, at ${both} moments of the shared clock on both machines: the same pose and edge at ${agree}, the eyes' height over the feet at most ${f(apart, 2)} m apart where they agreed (it was ${[...poses].join(', ')})${off ? `: FAIL, under ${RestMost.agree * 100}% the same or over ${RestMost.eyes} m apart` : ''}`);
   }
   lines.push(`rest: pictures ${pictures.join(', ') || 'none'}`);
   return lines;
@@ -899,7 +923,7 @@ export function rest(logs) {
 export function hurry(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET HURRY clock=([\d.]+) \w+ times=([\d.]+) raft=\(([-\d.]+),([-\d.]+),([-\d.]+)\) (\w+)(?: lift=([\d.]+) stretch=([\d.]+))?/.exec(l)).filter(Boolean).map((m) => [m[1], { times: parseFloat(m[2]), raft: [3, 4, 5].map((i) => parseFloat(m[i])), pose: m[6], lift: m[7] ? parseFloat(m[7]) : NaN, stretch: m[8] ? parseFloat(m[8]) : NaN }]));
   const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
-  if (!onHost.size || !onJoiner.size) return ['hurry: no NET HURRY lines'];
+  if (!onHost.size || !onJoiner.size) return ['hurry: FAIL, no NET HURRY lines'];
   let liftBoth = 0, liftAgree = 0, liftTop = 1, stretchTop = 1;
   for (const [clock, j] of onJoiner) {
     const h = onHost.get(clock);
@@ -924,7 +948,7 @@ export function hurry(logs) {
   const toldOf = (text) => linesOf(text).map((l) => /HURRY told: (\w+)/.exec(l)?.[1]).filter(Boolean);
   const toldHost = toldOf(logs.host), toldJoiner = toldOf(logs.client);
   return [
-    `hurry: the host ${said.join('; ') || 'never hurried'}`,
+    `hurry: the host ${said.join('; ') || 'never hurried: FAIL'}`,
     `hurry: told on the host ${toldHost.join(', ') || 'nothing'}; on the joiner ${toldJoiner.join(', ') || 'nothing'}${toldHost.join() === toldJoiner.join() ? ' (the same)' : ' (NOT the same)'}`,
     `hurry: at ${both} moments of the shared clock on both machines: the same multiplier at ${agree}, the most ${f(top, 2)} times; the raft at most ${f(apart, 2)} m apart`,
     `hurry: at the end the joiner has the game at ${f(last.times, 2)} times`,
@@ -935,7 +959,7 @@ export function hurry(logs) {
 export function villageFire(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET VILLAGE FIRE clock=(\d+) \w+ (.+?) hash=(\w+) burning=(\d+) burnt=(\d+) roofGone=(\w+) fire=(-?\d+)/.exec(l)).filter(Boolean).map((m) => [m[1], { hut: m[2], hash: m[3], burning: +m[4], burnt: +m[5], roofGone: m[6] === 'True', fire: +m[7] }]));
   const h = rowsOf(logs.host), j = rowsOf(logs.client);
-  if (!h.size || !j.size) return ['villagefire: no NET VILLAGE FIRE lines'];
+  if (!h.size || !j.size) return ['villagefire: FAIL, no NET VILLAGE FIRE lines'];
   const clocks = [...h.keys()].filter((c) => j.has(c)).sort((a, b) => a - b);
   const lit = clocks.filter((c) => h.get(c).fire >= 0);
   const same = lit.filter((c) => h.get(c).hash === j.get(c).hash).length;
@@ -952,7 +976,7 @@ export function villageFire(logs) {
 export function fire(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET FIRE clock=(\d+) \w+ hash=(\w+) burning=(\d+) sent=(\d+) taken=(\d+) fire=(-?\d+)/.exec(l)).filter(Boolean).map((m) => [m[1], { hash: m[2], burning: +m[3], sent: +m[4], taken: +m[5], fire: +m[6] }]));
   const h = rowsOf(logs.host), j = rowsOf(logs.client);
-  if (!h.size || !j.size) return ['fire: no NET FIRE lines'];
+  if (!h.size || !j.size) return ['fire: FAIL, no NET FIRE lines'];
   const clocks = [...h.keys()].filter((c) => j.has(c)).sort((a, b) => a - b);
   const burning = clocks.filter((c) => h.get(c).fire >= 0);
   const same = burning.filter((c) => h.get(c).hash === j.get(c).hash).length;
@@ -980,7 +1004,7 @@ export function fire(logs) {
 export function chart(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET CHART clock=(\d+) \w+ hash=(\w+) length=(\d+) islands=(\d+) redraws=(\d+) held=(\w+) other=(\w+)/.exec(l)).filter(Boolean).map((m) => [m[1], { hash: m[2], length: +m[3], islands: +m[4], held: m[6] === 'True', other: m[7] === 'True' }]));
   const h = rowsOf(logs.host), j = rowsOf(logs.client);
-  if (!h.size || !j.size) return ['chart: no NET CHART lines'];
+  if (!h.size || !j.size) return ['chart: FAIL, no NET CHART lines'];
   const clocks = [...h.keys()].filter((c) => j.has(c));
   const same = clocks.filter((c) => h.get(c).hash === j.get(c).hash).length;
   const both = clocks.filter((c) => h.get(c).held && j.get(c).held);
@@ -1010,7 +1034,7 @@ export function games(logs) {
 export function sleep(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET SLEEP clock=([\d.]+) world=([-\d.]+) hour=([\d.]+) pose=(\w+) passing=(\w+) pace=([\d.]+) stopped=(\w+)/.exec(l)).filter(Boolean).map((m) => [m[1], { world: parseFloat(m[2]), hour: parseFloat(m[3]), pose: m[4], passing: m[5] === 'True', pace: parseFloat(m[6]), stopped: m[7] }]));
   const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
-  if (!onHost.size || !onJoiner.size) return ['sleep: no NET SLEEP lines'];
+  if (!onHost.size || !onJoiner.size) return ['sleep: FAIL, no NET SLEEP lines'];
   const said = linesOf(logs.host + logs.client).filter((l) => /NET SLEEP the |PASSING /.test(l)).map((l) => /((NET SLEEP the|PASSING) .*)$/.exec(l)[1]);
   const clocks = [...onHost.keys()].filter((c) => onJoiner.has(c)).sort((a, b) => parseFloat(a) - parseFloat(b));
   const span = (rows, test) => {
@@ -1037,7 +1061,7 @@ export function sleep(logs) {
   return [
     ...said.map((l) => `sleep: ${l}`),
     `sleep: one lying, one standing: ${one ? `the world ran ${f(one.world, 1)} s in ${f(one.real, 1)} s of the shared clock` : 'not seen'}`,
-    `sleep: both lying: ${both ? `the world ran ${f(both.world, 1)} s in ${f(both.real, 1)} s of the shared clock (${f(both.world / Math.max(both.real, 0.5), 1)} times)` : 'it never passed'}`,
+    `sleep: both lying: ${both ? `the world ran ${f(both.world, 1)} s in ${f(both.real, 1)} s of the shared clock (${f(both.world / Math.max(both.real, 0.5), 1)} times)` : 'it never passed: FAIL'}`,
     `sleep: the host stood${stood ? ` at ${stood[1]} h` : ''}; passing ended by ${stand ?? '(never)'} s of the shared clock: ${after.join('; ')}`,
     `sleep: at ${clocks.length} moments of the shared clock the two machines' hours at most ${f(hourApart, 3)} h apart`,
   ];
@@ -1046,7 +1070,7 @@ export function sleep(logs) {
 export function own(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET OWN clock=([\d.]+) \w+ a=\(([\-\d.]+),([\-\d.]+),([\-\d.]+)\) b=\(([\-\d.]+),([\-\d.]+),([\-\d.]+)\) shown=(\d)(\d) apart=([\d.]+) on=(\S+)/.exec(l)).filter(Boolean).map((m) => [m[1], { a: [2, 3, 4].map((i) => parseFloat(m[i])), b: [5, 6, 7].map((i) => parseFloat(m[i])), shown: m[8] + m[9], apart: parseFloat(m[10]), on: m[11] }]));
   const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
-  if (!onHost.size || !onJoiner.size) return ['own: no NET OWN lines'];
+  if (!onHost.size || !onJoiner.size) return ['own: FAIL, no NET OWN lines'];
   let both = 0, apartA = 0, apartB = 0, widest = 0, still = 0, stillApart = 0, was = null;
   for (const [clock, j] of onJoiner) {
     const h = onHost.get(clock);
@@ -1093,7 +1117,7 @@ export const flickers = (r) => !r.stowed && r.turns >= Flicker.turns && r.most >
 export function dock(logs) {
   const lines = [];
   const all = Object.entries(logs).map(([k, text]) => [k, dockRows(text)]).filter(([, rows]) => rows.length);
-  if (!all.length) return ['dock: no NET DOCK lines'];
+  if (!all.length) return ['dock: FAIL, no NET DOCK lines'];
   for (const [k, rows] of all) {
     const who = rows[0].who;
     const per = new Map();
@@ -1137,7 +1161,7 @@ export function dock(logs) {
 export function haul(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET HAUL clock=([\d.]+) \w+ log=(\w+),(-?\d+),(-?\d+) at=\(([-\d.]+),([-\d.]+),([-\d.]+)\) raft=\(([-\d.]+),([-\d.]+)\) pace=([\d.]+)/.exec(l)).filter(Boolean).map((m) => [m[1], { state: m[2], who: +m[3], slot: +m[4], at: [5, 6, 7].map((i) => parseFloat(m[i])), raft: [8, 9].map((i) => parseFloat(m[i])), pace: parseFloat(m[10]) }]));
   const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
-  if (!onHost.size || !onJoiner.size) return ['haul: no NET HAUL lines'];
+  if (!onHost.size || !onJoiner.size) return ['haul: FAIL, no NET HAUL lines'];
   const steps = (text, who) => linesOf(text).filter((l) => new RegExp(`NET HAUL ${who} `).test(l) && !/clock=/.test(l)).map((l) => new RegExp(`NET HAUL ${who} (.*)$`).exec(l)[1]);
   const said = [...linesOf(logs.host)].filter((l) => /TIMBER \d+ /.test(l)).map((l) => /(TIMBER \d+ .*)$/.exec(l)[1]);
   let both = 0, agree = 0, apart = 0, lifted = 0, liftedApart = 0;
@@ -1154,7 +1178,7 @@ export function haul(logs) {
   return [
     `haul: the host ${steps(logs.host, 'host').join('; ')}`,
     `haul: the joiner ${steps(logs.client, 'joiner').join('; ')}`,
-    `haul: ${said.join('; ') || 'nothing taken'}`,
+    `haul: ${said.join('; ') || 'nothing taken: FAIL'}`,
     `haul: at ${both} moments of the shared clock on both machines: the same state and holders at ${agree}; the log at most ${f(apart, 2)} m apart where they agreed on its state (lifted by both at ${lifted} moments, at most ${f(liftedApart, 2)} m apart)`,
     `haul: the paces the host had ${paces(onHost)}; the joiner ${paces(onJoiner)}`,
   ];
@@ -1163,7 +1187,7 @@ export function haul(logs) {
 export function canoe(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET CANOE clock=([\d.]+) \w+ step=(\w+) share=([\d.]+) timber=(\d+) resin=(\d+) canoe=(\w+) at=\(([-\d.]+),([-\d.]+)\)/.exec(l)).filter(Boolean).map((m) => [m[1], { step: m[2], share: parseFloat(m[3]), timber: +m[4], resin: +m[5], canoe: m[6], at: [parseFloat(m[7]), parseFloat(m[8])] }]));
   const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
-  if (!onHost.size || !onJoiner.size) return ['canoe: no NET CANOE lines'];
+  if (!onHost.size || !onJoiner.size) return ['canoe: FAIL, no NET CANOE lines'];
   const did = linesOf(logs.host).filter((l) => /NET CANOE host /.test(l)).map((l) => /NET CANOE host (.*)$/.exec(l)[1]);
   let both = 0, agree = 0, apart = 0;
   const steps = new Set();
@@ -1185,7 +1209,7 @@ export function canoe(logs) {
 
 export function skips(logs) {
   const after = linesOf(logs.host).map((l) => /NET SKIPS after (.+?): the joiner ([\d.]+) m from the host; (.*)$/.exec(l)).filter(Boolean);
-  if (!after.length) return ['skips: no NET SKIPS lines'];
+  if (!after.length) return ['skips: FAIL, no NET SKIPS lines'];
   const most = Math.max(...after.map((m) => +m[2]));
   return [...after.map((m) => `skips: after ${m[1]}: ${m[2]} m apart; ${m[3]}`), `skips: at most ${f(most, 1)} m apart after a Debug jump (under 5: ${most < 5 ? 'yes' : 'NO'})`];
 }
@@ -1194,7 +1218,7 @@ export function shipRow(logs) {
   const re = /NET SHIPROW clock=([\d.]+) (\w+) ship=(\w+) alongside=(\d) speed=([-\d.]+) port=([-\d.]+) starboard=([-\d.]+) stroke=([\d.]+) sweep=([-\d.]+)/;
   const rowsOf = (text) => new Map(linesOf(text).map((l) => re.exec(l)).filter(Boolean).map((m) => [m[1], { laid: m[3] === 'laid', speed: +m[5], port: +m[6], starboard: +m[7], stroke: +m[8], sweep: +m[9] }]));
   const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
-  if (!onHost.size || !onJoiner.size) return ['shiprow: no NET SHIPROW lines'];
+  if (!onHost.size || !onJoiner.size) return ['shiprow: FAIL, no NET SHIPROW lines'];
   const did = linesOf(logs.host).filter((l) => /NET SHIPROW host /.test(l)).map((l) => /NET SHIPROW host (.*)$/.exec(l)[1]);
   const median = (a) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : NaN; };
   let both = 0, rowed = 0, effortsApart = 0;
@@ -1224,7 +1248,7 @@ export function shipWheel(logs) {
   const re = /NET SHIPWHEEL clock=([\d.]+) (\w+) ship=(\w+) x=([-\d.]+) z=([-\d.]+) heading=([-\d.]+) sets=([\d.,]+) order=(-?\d+) tied=(\d) held=(\d)(?: nav=([-\d.]+) chart=(\d))?(?: oars=([-\d.]+),([-\d.]+) knots=([\d.]+))?/;
   const rowsOf = (text) => new Map(linesOf(text).map((l) => re.exec(l)).filter(Boolean).map((m) => [m[1], { laid: m[3] === 'laid', x: +m[4], z: +m[5], heading: +m[6], sets: m[7].split(',').map(Number), order: +m[8], tied: m[9] === '1', held: m[10] === '1', nav: m[11] === undefined ? -1 : +m[11], chart: m[12] === '1', oars: m[13] === undefined ? null : [+m[13], +m[14]], knots: m[15] === undefined ? null : +m[15] }]));
   const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
-  if (!onHost.size || !onJoiner.size) return ['shipwheel: no NET SHIPWHEEL lines'];
+  if (!onHost.size || !onJoiner.size) return ['shipwheel: FAIL, no NET SHIPWHEEL lines'];
   const did = linesOf(logs.client).filter((l) => /NET SHIPWHEEL joiner /.test(l)).map((l) => /NET SHIPWHEEL joiner (.*)$/.exec(l)[1]);
   let both = 0, placeApart = 0, headingApart = 0, setApart = 0, ordersApart = 0, mostSet = 0, castOff = false, navBoth = 0, navMost = 0, chartBoth = 0, rowedBoth = 0, oarsApart = 0, rowedKnots = 0;
   const orders = [];
@@ -1246,9 +1270,49 @@ export function shipWheel(logs) {
   return [
     `shipwheel: the joiner ${did.join('; ')}`,
     `shipwheel: at ${both} moments of the shared clock on both machines: her place ${f(placeApart, 2)} m apart at most, her heading ${f(headingApart, 1)} degrees, her sails' set ${f(setApart, 2)}; the order apart at ${ordersApart} of them`,
-    `shipwheel: the host's orders in turn: ${orders.map(said).join(', ')}; ${castOff ? 'cast off' : 'never cast off'}; her sails set ${f(mostSet, 2)} at the most`,
+    `shipwheel: the host's orders in turn: ${orders.map(said).join(', ')}; ${castOff ? 'cast off' : 'never cast off (FAIL)'}; her sails set ${f(mostSet, 2)} at the most`,
     `shipwheel: the host at the navigator's place (within 1.5 m) at ${navBoth} of them, the joiner seeing it there within ${f(navMost, 2)} m; both seeing it hold the chart at ${chartBoth}`,
     `shipwheel: her oars rowed on the host's stroke at the oar place (B371) at ${rowedBoth} of them, the two machines' efforts ${f(oarsApart, 2)} apart at most, her speed up to ${f(rowedKnots, 2)} knots; the host ${linesOf(logs.host).filter((l) => /NET SHIPWHEEL host /.test(l)).map((l) => /NET SHIPWHEEL host (.*)$/.exec(l)[1]).join('; ')}`,
+  ];
+}
+
+export const KnockHelpedWithin = 8;
+export const KnockComesTo = [25, 35];
+
+export function knock(logs, ashore) {
+  const joiner = linesOf(logs.client), host = linesOf(logs.host);
+  const ups = joiner.map((l) => /NET KNOCK the joiner up: (\w+) after ([\d.]+) s down/.exec(l)).filter(Boolean).map((m) => ({ how: m[1], after: +m[2] }));
+  const where = ashore ? 'ashore' : 'on the raft';
+  const stood = joiner.some((l) => l.includes(ashore ? 'NET KNOCK the joiner stands ashore' : 'NET KNOCK the joiner stands on the raft'));
+  const hostStood = host.some((l) => l.includes(ashore ? 'NET KNOCK the host stands ashore' : 'NET KNOCK the host stands on the raft'));
+  const downLines = joiner.filter((l) => /NET KNOCK clock=[\d.]+ joiner: me lying/.test(l) && l.includes(' down '));
+  const downAboard = downLines.filter((l) => l.includes('lying aboard')).length, downAshore = downLines.filter((l) => l.includes('lying ashore')).length;
+  const closed = host.some((l) => l.includes('NET KNOCK the host closes a hand on the joiner'));
+  const [helped, alone] = ups;
+  const helpedOk = !!helped && helped.how === 'HelpedUp' && helped.after <= KnockHelpedWithin;
+  const aloneOk = !!alone && alone.how === 'CameTo' && alone.after >= KnockComesTo[0] && alone.after <= KnockComesTo[1];
+  const placeOk = stood && hostStood && (ashore ? downAshore > 0 && downAboard === 0 : true);
+  const ok = helpedOk && aloneOk && placeOk && closed;
+  const said = (u) => (u ? `${u.how} after ${f(u.after, 1)} s` : 'never up');
+  return [
+    `knock: both stood ${where}: ${stood && hostStood ? 'yes' : `NO (the joiner ${stood ? 'did' : 'did not'}, the host ${hostStood ? 'did' : 'did not'})`}${ashore ? `; the joiner's lines while down: ${downAshore} ashore, ${downAboard} aboard` : ''}`,
+    `knock: the host ${closed ? 'closed a hand on the joiner' : 'NEVER closed a hand on the joiner'}; the joiner's first fall ${said(helped)} (helped up within ${KnockHelpedWithin} s meant), its second, alone, ${said(alone)} (came to in ${KnockComesTo[0]} to ${KnockComesTo[1]} s meant)`,
+    ok ? `knock: a friend knocked down ${where} is helped up by a hand, and alone comes to` : `knock: FAIL (${[!placeOk ? `not both ${where}` : '', !closed ? 'no hand closed' : '', !helpedOk ? `the first fall was not helped up (${said(helped)})` : '', !aloneOk ? `the second fall did not come to alone (${said(alone)})` : ''].filter(Boolean).join('; ')})`,
+  ];
+}
+
+export function joining(logs) {
+  const joiner = linesOf(logs.client);
+  const strikes = joiner.filter((l) => l.includes('NET JOINING the joiner strikes the gong while joining'));
+  const worked = strikes.filter((l) => / worked here \(listening=True joined=False together=False crew=False keeper=True\)/.test(l)).length;
+  const threw = strikes.filter((l) => / threw /.test(l));
+  const joined = joiner.find((l) => l.includes('NET JOINING joined:')) ?? '';
+  const joinedAsCrew = /joined: listening=True joined=True together=True crew=True keeper=False/.test(joined);
+  const ok = strikes.length > 0 && worked === strikes.length && joinedAsCrew;
+  return [
+    `joining: while joining the joiner struck the gong ${strikes.length} times: ${worked} worked on its own machine as alone, ${threw.length} threw${threw.length ? ` (the first: ${threw[0].replace(/.*while joining: /, '')})` : ''}`,
+    `joining: ${joined ? joined.replace(/.*NET JOINING /, '') : 'it NEVER said it joined'}`,
+    ok ? 'joining: a joiner still joining plays as alone and sends nothing; once joined it is crew' : `joining: FAIL (${[!strikes.length ? 'no strike while joining (the host came before the joiner\'s gong was made?)' : '', worked !== strikes.length ? `${strikes.length - worked} strikes not worked as alone` : '', !joinedAsCrew ? 'not joined as crew' : ''].filter(Boolean).join('; ')})`,
   ];
 }
 
@@ -1264,25 +1328,116 @@ export function version(logs, texts) {
   return [`version: the host said: ${host.join('; ') || 'nothing'}`, `version: the joiner said: ${joiner.join('; ') || 'nothing'}`, verdict];
 }
 
-const unjudged = {
-  knock: 'a friend knocked down and helped up',
-  pull: 'a friend pulled out of the water',
-  city: 'the city both copies raise',
-  citysail: 'the sail in to the city',
-  land: 'the things left on land kept across a save',
-  spar: 'the spar a guest fits',
-  lash: 'the two boats lashed',
-  standins: "the ship's stand-ins",
-  rest: 'the resting poses',
-  breeze: "the breeze each copy feels",
-  tie: 'the tie to a post',
-  games: 'the games played',
-};
+export function pull(logs) {
+  const pulled = linesOf(logs.host).some((l) => l.includes('NET PULL a crew mate out of the water'));
+  const aboard = linesOf(logs.client).map((l) => /NET PULLED aboard the (.*)$/.exec(l)?.[1]).find(Boolean);
+  const wrong = [!pulled && 'the host never pulled the friend', !aboard && 'the friend never came aboard'].filter(Boolean);
+  return [wrong.length ? `pull: FAIL, ${wrong.join('; ')}` : `pull: the host pulled the friend out of the water, aboard the ${aboard}`];
+}
 
-export function notJudged(mode, apart) {
-  const what = unjudged[mode];
-  if (!what) return null;
-  return `${mode}: not judged: ${what} is printed above for reading, never checked; exit 0 here says only ${apart ? 'that nothing printed above failed' : 'that the two copies agree on the raft and the players'}`;
+export function city(logs) {
+  const laidOf = (text) => linesOf(text).map((l) => /CITY laid: (\d+) streets .*?, (\d+) buildings \(/.exec(l)).filter(Boolean).map((m) => `${m[1]} streets, ${m[2]} buildings`).pop();
+  const h = laidOf(logs.host), j = laidOf(logs.client);
+  if (!h || !j) return [`city: FAIL, ${!h ? 'the host' : 'the joiner'} never laid the city`];
+  return [h === j ? `city: both copies laid the same city, ${h}` : `city: FAIL, the host laid ${h}, the joiner ${j}`];
+}
+
+export function citySail(logs) {
+  const jumped = linesOf(logs.host).map((l) => /CITY SAIL IN (.*off its quay's end.*)$/.exec(l)?.[1]).find(Boolean);
+  const laidOf = (text) => linesOf(text).map((l) => /CITY laid in the sailing world: (.+?) of /.exec(l)?.[1]).find(Boolean);
+  const h = laidOf(logs.host), j = laidOf(logs.client);
+  const wrong = [!jumped && 'the host never jumped off the quay', !h && 'the host never laid the city', !j && 'the joiner never laid the city', h && j && h !== j && `the host laid ${h}, the joiner ${j}`].filter(Boolean);
+  return [wrong.length ? `citysail: FAIL, ${wrong.join('; ')}` : `citysail: the crew jumped off ${h}'s quay and both copies laid it`];
+}
+
+export const LandMost = 0.5;
+
+export function land(logs) {
+  const placesOf = (text, re) => linesOf(text).map((l) => re.exec(l)).filter(Boolean);
+  const at = (s) => s.split(',').map(Number);
+  const apart = (a, b) => Math.hypot(...at(a).map((x, i) => x - at(b)[i]));
+  const notes = placesOf(logs.host, /NET LAND (laid|back|loaded) (\w+) at ([-\d.,]+) ground/);
+  const of = (when) => notes.filter((m) => m[1] === when);
+  const wrong = [];
+  const laid = of('laid');
+  if (!laid.length) wrong.push('the host noted nothing on the beach');
+  for (const when of ['back', 'loaded']) {
+    const now = of(when);
+    if (now.length !== laid.length) wrong.push(`${laid.length} things on the beach as laid, ${now.length} ${when}`);
+    laid.forEach((m, i) => { const n = now.find((x, k) => x[2] === m[2] && now.filter((y) => y[2] === m[2]).indexOf(x) === laid.filter((y) => y[2] === m[2]).indexOf(m)); if (n && apart(m[3], n[3]) > LandMost) wrong.push(`the ${m[2]} ${f(apart(m[3], n[3]), 1)} m from where it was laid, ${when}`); });
+  }
+  if (!linesOf(logs.host).some((l) => l.includes("NET LAND 6 km off: the village's island dropped"))) wrong.push("the village's island not dropped 6 km off");
+  const said = linesOf(logs.client).join('\n');
+  if (!said.includes('NET LAND the joiner pulled a bundle')) wrong.push('the joiner pulled no bundle');
+  if (!said.includes('NET LAND the joiner holds the sail')) wrong.push('the joiner never held the sail');
+  const far = (text, who) => new Map(placesOf(text, new RegExp(`NET LAND far ${who} (\\d+) \\w+ at ([-\\d.,]+) ground`)).map((m) => [m[1], m[2]]));
+  const hf = far(logs.host + logs.client, 'host'), jf = far(logs.host + logs.client, 'joiner');
+  const both = [...hf.keys()].filter((k) => jf.has(k));
+  if (!both.length) wrong.push('no thing far off seen by both copies');
+  const most = Math.max(0, ...both.map((k) => apart(hf.get(k), jf.get(k))));
+  if (most > LandMost) wrong.push(`a thing far off ${f(most, 2)} m apart on the two copies`);
+  return [wrong.length ? `land: FAIL, ${wrong.join('; ')}` : `land: the beach's ${laid.length} things where they were laid after 6 km and a load, and ${both.length} far off within ${f(most, 2)} m on both copies`];
+}
+
+export function standIns(logs) {
+  const rowsOf = (text, who) => new Map(linesOf(text).map((l) => new RegExp(`NET STANDINS ${who} metres=(\\d+) level=(\\S+) plain=(\\S+) block=(\\S+) blocksum=(\\S+)`).exec(l)).filter(Boolean).map((m) => [m[1], m.slice(2, 6).join(' ')]));
+  const h = rowsOf(logs.host, 'host'), j = rowsOf(logs.client, 'joiner');
+  if (!h.size || !j.size) return [`standins: FAIL, no NET STANDINS lines from ${!h.size ? 'the host' : 'the joiner'}`];
+  const differ = [...h.keys()].filter((m) => j.get(m) !== h.get(m));
+  return [differ.length ? `standins: FAIL, the copies draw her otherwise at ${differ.map((m) => `${m} m (host ${h.get(m)}, joiner ${j.get(m) ?? 'none'})`).join(', ')}` : `standins: both copies draw her the same at ${[...h.keys()].join(', ')} m`];
+}
+
+export const GamesSteps = ['strikes the game post', 'holds the game post', 'holds the game post again', 'strikes the race stake', 'holds the race stake', 'strikes the bell'];
+
+export function gamesPlayed(logs) {
+  const stepsOf = (text, who) => linesOf(text).map((l) => new RegExp(`NET GAMES the ${who} (.*)$`).exec(l)?.[1]).filter(Boolean);
+  const h = stepsOf(logs.host, 'host'), j = stepsOf(logs.client, 'joiner');
+  const rung = (text) => /rung=(\d+)/.exec(linesOf(text).filter((l) => l.includes('NET GAMES clock=')).pop() ?? '')?.[1];
+  const wrong = [];
+  for (const [who, steps] of [['host', h], ['joiner', j]]) {
+    const missed = GamesSteps.filter((s) => !steps.includes(s));
+    if (missed.length) wrong.push(`the ${who} never ${missed.join(', ')}`);
+  }
+  const letGo = (steps) => steps.filter((s) => s.startsWith('lets go: ')).join(', ');
+  if (letGo(h) !== letGo(j)) wrong.push(`the post's rounds ended ${letGo(h) || 'never'} on the host, ${letGo(j) || 'never'} on the joiner`);
+  const hr = rung(logs.host), jr = rung(logs.client);
+  if (!hr || hr === '0' || hr !== jr) wrong.push(`the bell rung ${hr ?? 'never'} times on the host, ${jr ?? 'never'} on the joiner`);
+  return [wrong.length ? `games: FAIL, ${wrong.join('; ')}` : `games: both played the post's rounds (${letGo(h)}) and the race, the bell rung ${hr} times on both`];
+}
+
+export const SparRounds = 10;
+
+export function spar(logs) {
+  const mast = (text, who) => /NET SPAR \w+ 5 s after the step: the mast (\w+)/.exec(linesOf(text).find((l) => l.includes(`NET SPAR ${who} 5 s after the step`)) ?? '')?.[1] ?? 'never said';
+  const rounds = linesOf(logs.host).map((l) => /NET SPAR round (\d+): the bundle (.*)$/.exec(l)).filter(Boolean);
+  const lost = rounds.filter((m) => m[2] === 'gone').map((m) => m[1]);
+  const masts = { host: mast(logs.host, 'host'), joiner: mast(logs.client, 'joiner') };
+  const wrong = [
+    ...Object.entries(masts).filter(([, m]) => m !== 'stands').map(([who, m]) => `the ${who}'s mast ${m}`),
+    rounds.length < SparRounds && `the race ran ${rounds.length} of ${SparRounds} rounds`,
+    lost.length && `the bundle gone in round ${lost.join(', ')}`,
+  ].filter(Boolean);
+  return [wrong.length ? `spar: FAIL, ${wrong.join('; ')}` : `spar: the spar stepped on both copies, and the bundle held by someone in all ${rounds.length} rounds`];
+}
+
+export const LashMost = 0.5;
+
+export function lash(logs) {
+  const lines = [];
+  for (const [who, text] of [['host', logs.host], ['joiner', logs.client]]) {
+    const said = linesOf(text).map((l) => /NET LASH \w+ (lashed \d+ s|after the load): lashed (\w+), (\d+) beams, the own raft ([\d.]+) m from where it was lashed/.exec(l)).filter(Boolean);
+    const held = said.filter((m) => m[1].startsWith('lashed'));
+    const load = said.find((m) => m[1] === 'after the load');
+    const most = Math.max(0, ...held.map((m) => Number(m[4])));
+    const wrong = [
+      !held.length && 'never said it was lashed',
+      held.some((m) => m[2] !== 'True' || m[3] === '0') && 'not lashed at a moment it should be',
+      most > LashMost && `the own raft ${f(most, 2)} m from where it was lashed`,
+      !(load && load[2] === 'True') && 'not lashed after the load',
+    ].filter(Boolean);
+    lines.push(wrong.length ? `lash: FAIL on the ${who}'s copy: ${wrong.join('; ')}` : `lash: on the ${who}'s copy lashed at ${held.length} moments, at most ${f(most, 3)} m from where it was lashed, and lashed after the load`);
+  }
+  return lines;
 }
 
 export function boats(logs) {
@@ -1292,7 +1447,7 @@ export function boats(logs) {
   const metres = host.map((l) => /NET BOATS the canoe ([-\d.]+) m from where she was saved/.exec(l)?.[1]).find(Boolean);
   const joiner = client.map((l) => /NET BOATS joiner (aboard [^ ]+(?: [^ ]+)?)/.exec(l)?.[1]).filter(Boolean);
   return [
-    `boats: the host ${did.join('; ') || 'did nothing'}`,
+    `boats: the host ${did.join('; ') || 'did nothing: FAIL'}`,
     ...said.map((l) => `boats: ${l}`),
     `boats: the canoe ${metres ?? '?'} m from where she was saved; the joiner's own last line: ${joiner.at(-1) ?? 'none'}`,
   ];
@@ -1325,7 +1480,7 @@ export function shipAlongside(logs) {
   const seen = linesOf(logs.client).map((l) => /NET SHIP joiner sees her alongside: (.*)$/.exec(l)?.[1]).find(Boolean);
   return [
     `ship: the posts on the host ${h ?? 'not said'}; on the joiner ${j ?? 'not said'}${h && j ? (h === j ? ' (the same)' : ' (NOT the same)') : ''}`,
-    `ship: the joiner ${seen ? `saw her alongside: ${seen}` : 'never saw her alongside'}`,
+    `ship: the joiner ${seen ? `saw her alongside: ${seen}` : 'never saw her alongside: FAIL'}`,
     `ship: the joiner walked from the dock's head to her wheel, dry, ${good} of ${walks.length}${walks.length ? '' : ' (no walks)'}${walks.filter((m) => !/^at her wheel, dry/.test(m[2])).map((m) => `; walk ${m[1]}: ${m[2]}`).join('')}`,
   ];
 }
@@ -1334,7 +1489,7 @@ export function ship(logs) {
   const re = /NET SHIP clock=([\d.]+) \w+ ship=(\w+) mine=(\w+) crew=(\d+) at=\(([-\d.]+),([-\d.]+)\) speed=([\d.]+) set=([\d.]+) heading=(\d+)/;
   const rowsOf = (text) => new Map(linesOf(text).map((l) => re.exec(l)).filter(Boolean).map((m) => [m[1], { ship: m[2], mine: m[3], crew: +m[4], at: [parseFloat(m[5]), parseFloat(m[6])], speed: parseFloat(m[7]), set: parseFloat(m[8]) }]));
   const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
-  if (!onHost.size || !onJoiner.size) return ['ship: no NET SHIP lines'];
+  if (!onHost.size || !onJoiner.size) return ['ship: FAIL, no NET SHIP lines'];
   const did = linesOf(logs.host).filter((l) => /NET SHIP host /.test(l)).map((l) => /NET SHIP host (.*)$/.exec(l)[1]);
   let both = 0, laid = 0, apart = 0, aboard = 0, sailing = 0, speeds = [];
   for (const [clock, j] of onJoiner) {
@@ -1363,7 +1518,7 @@ export function ship(logs) {
 export function fly(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET FLY clock=([\d.]+) \w+ has the joiner at \(([-\d.]+),([-\d.]+),([-\d.]+)\)( flying)?( in the water)?(?: laid (\d+))?/.exec(l)).filter(Boolean).map((m) => [m[1], { at: [+m[2], +m[3], +m[4]], flying: !!m[5], wet: !!m[6], laid: m[7] === undefined ? NaN : +m[7] }]));
   const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
-  if (!onHost.size || !onJoiner.size) return ['fly: no NET FLY lines'];
+  if (!onHost.size || !onJoiner.size) return ['fly: FAIL, no NET FLY lines'];
   let flown = 0, apart = 0, highest = -Infinity, seenHighest = -Infinity, put = 0, was = null, seenLaid = Infinity;
   for (const [clock, j] of onJoiner) {
     const h = onHost.get(clock);
@@ -1381,7 +1536,7 @@ export function fly(logs) {
   const did = linesOf(logs.client).filter((l) => /NET FLY the joiner /.test(l)).map((l) => /NET FLY the joiner (.*)$/.exec(l)[1]);
   const ok = flown > 0 && apart < 1.5 && lastJ.wet && lastH.wet && !lastJ.flying;
   return [
-    `fly: the joiner ${did.join('; ') || 'did nothing'}`,
+    `fly: the joiner ${did.join('; ') || 'did nothing: FAIL'}`,
     ...linesOf(logs.host).map((l) => /NET FLY CLOSE (.*)$/.exec(l)?.[1]).filter(Boolean).map((l) => `fly: ${l}`),
     `fly: ${flown} moments flying: the joiner's feet as the host has them at most ${f(apart, 2)} m from where the joiner has them; highest ${f(highest, 1)} m (the host saw ${f(seenHighest, 1)} m)${put ? `; ${put} just after the test put the joiner somewhere new left out` : ''}`,
     ...(Number.isFinite(seenLaid) ? [`fly: the joiner's body as the host draws it while flying laid at least ${seenLaid} degrees from upright (its flying pose lies flat, 90; standing 0)`] : []),
@@ -1396,7 +1551,7 @@ export function switchRows(text) {
 
 export function switches(logs) {
   const host = switchRows(logs.host), joiner = switchRows(logs.client);
-  if (!host.length || !joiner.length) return ['switches: NOT seen: no NET SWITCHES lines'];
+  if (!host.length || !joiner.length) return ['switches: FAIL, NOT seen: no NET SWITCHES lines'];
   const did = linesOf(logs.client).map((l) => /NET SWITCHES joiner (.*)$/.exec(l)?.[1]).filter(Boolean);
   const deeds = linesOf(logs.host).map((l) => /DEED (.*)$/.exec(l)?.[1]).filter(Boolean);
   const lines = [`switches: the joiner ${did.join('; ')}`, `switches: the host's deeds: ${deeds.join('; ') || 'none'}`];
@@ -1482,6 +1637,10 @@ export function cityTwo(logs) {
   }
   out.push(`the pushes: ${same} of ${n} rounds chose the same two doors on both; the host's ${hostSeen} of ${n} seen open on both machines, the joiner's ${crewSeen} of ${n}; every door pushed so far the same on both after ${alike} of ${n} rounds${off.length ? ` (${off.join('; ')})` : ''}`);
   if (n === 0 || hostSeen < n || crewSeen < n || same < n) out.push('FAIL a push not seen open on both machines');
+  for (const [who, log] of [['the host', logs.host], ['the joiner', logs.client]]) {
+    const stopped = linesOf(log).map((l) => l.match(/CITY DOORS TWO FAILED: (.*)/)).find(Boolean);
+    if (stopped) out.push(`FAIL the rounds stopped on ${who} after ${n} of them: ${stopped[1]}`);
+  }
   return out;
 }
 
@@ -1511,7 +1670,7 @@ export function cityAway(logs) {
 export function hours(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET HOURS \w+ world=([\d.]+) home=([-\d.]+) here=([-\d.]+) eye=([-\d]+),([-\d]+) latitude=([-\d.]+) sun=([-\d.]+)/.exec(l)).filter(Boolean).map((m) => [m[1], { home: +m[2], here: +m[3], x: +m[4], z: +m[5], latitude: +m[6], sun: +m[7] }]));
   const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
-  if (!onHost.size || !onJoiner.size) return ['hours: no NET HOURS lines', 'hours: FAIL'];
+  if (!onHost.size || !onJoiner.size) return ['hours: FAIL, no NET HOURS lines', 'hours: FAIL'];
   const turn = (a, b) => { const d = (((a - b) % 24) + 24) % 24; return d > 12 ? d - 24 : d; };
   let homeApart = 0, compared = 0, far = 0, hereOff = 0, own = 0;
   const said = [];
@@ -1535,6 +1694,27 @@ export function hours(logs) {
   ];
 }
 
+export const IceNearFrom = { 'the drifting ice': { off: 400 }, 'the ice wall': { along: 1600 } };
+
+export function iceNear(logs) {
+  const hits = [];
+  for (const [log, who] of [[logs.host, 'host'], [logs.client, 'joiner']])
+    for (const l of linesOf(log)) {
+      const m = new RegExp(`NET ICENEAR ${who} at (the drifting ice|the ice wall): (struck at [\\d.]+ m/s|NOT struck), the hull holed ([\\d.]+) L/s, the host's eye (\\S+) m off, (\\S+) m along, (\\d+) solid ice within \\d+ m of her.*run (here|elsewhere), her hold ([\\d.]+) L`).exec(l);
+      if (m) hits.push({ who, what: m[1], struck: m[2] !== 'NOT struck', holed: +m[3], off: +m[4], along: +m[5], solid: +m[6], here: m[7] === 'here', hold: +m[8] });
+    }
+  const out = linesOf(logs.host).filter((l) => l.includes('NET ICENEAR the host lays')).map((l) => `icenear: ${l.replace(/.*NET ICENEAR /, '')}`);
+  for (const [what, far] of Object.entries(IceNearFrom)) {
+    const h = hits.find((x) => x.what === what);
+    if (!h) { out.push(`icenear: FAIL, ${what}: no push logged`); continue; }
+    const said = `${what}, run by the ${h.who} (${h.here ? 'here' : 'elsewhere'}), the host's eye ${h.off} m off and ${h.along} m along, ${h.solid} solid ice near her: ${h.struck ? 'struck' : 'NOT struck'}, holed ${h.holed} L/s${h.hold === 0 ? ' (no hold: stopped, not holed)' : ''}`;
+    const apart = far.off ? h.off >= far.off : h.along >= far.along;
+    const good = h.who === 'host' && h.here && apart && h.struck && (h.hold === 0 || h.holed > 0);
+    out.push(good ? `icenear: ${said}` : `icenear: FAIL (#1380: the host's machine must run her with its eye ${far.off ? `${far.off} m off` : `${far.along} m along the wall`}, and she must strike the ice): ${said}`);
+  }
+  return out;
+}
+
 export const FarStormSea = 2.5, FarStormSky = 0.5;
 
 export function farStorm(logs, swap) {
@@ -1547,7 +1727,40 @@ export function farStorm(logs, swap) {
   const sky = rows.reduce((a, r) => Math.max(a, r.sky), -1);
   const there = settled && rows.length > 0 && sea >= FarStormSea && sky >= FarStormSky;
   const said = `the storm the ${who} went to: ${settled ? 'settled there' : 'NEVER settled there'}, the sea at most ${sea.toFixed(2)} m, the storm over the raft at most ${sky.toFixed(2)} (${rows.length} looks)`;
-  return [there ? `far: ${said}` : `far: FAIL, no storm where and when the run went (B503; it needs a sea of ${FarStormSea} m and a storm of ${FarStormSky} over the raft): ${said}`];
+  return [there ? `far: ${said}` : `far: FAIL, no storm where and when the run went (B503; it needs a sea of ${FarStormSea} m and a storm of ${FarStormSky} over the raft): ${said}`, ...slowFrames(logs)];
+}
+
+export function slowFrames(logs) {
+  const out = [];
+  for (const [who, log] of [['host', logs.host], ['joiner', logs.client]]) {
+    const slow = linesOf(log).filter((l) => l.startsWith('FRAME SLOW '));
+    if (slow.length) out.push(`far: the ${who}'s ${slow.length} frame(s) over 0.3 s (B504, -frame-watch):`, ...slow.slice(0, 8).map((l) => `  ${l}`));
+  }
+  return out;
+}
+
+export const FarLeaveKeptWithin = 30;
+
+export function farLeave(logs) {
+  const lines = linesOf(logs.host);
+  const find = (re) => lines.map((l) => re.exec(l)).find(Boolean);
+  const left = find(/NET FARLEAVE the joiner has left; just before, the host had (-?\d+) boats and the raft at .*, (\d+) m from the village's dock, run by player (\d+)/);
+  const after = find(/NET FARLEAVE AFTER boats before=(-?\d+) after=(\d+) raft=(there|gone) moved=(-?[\d.]+) m/);
+  const saved = find(/NET FARLEAVE SAVE read=(yes|no)(?: raftThere=(\d) moved=(-?[\d.]+) m)?/);
+  if (!left) return ['farleave: FAIL, the host never saw the joiner leave'];
+  const farRun = left[3] !== '0';
+  const out = [`farleave: the joiner left with the raft ${left[2]} m from the village's dock, run by player ${left[3]}${farRun ? '' : " (FAIL: the joiner's machine was not running her, so nothing was tested)"}`];
+  if (!after) out.push('farleave: FAIL, the host never looked at its boats after the joiner left');
+  else {
+    const kept = after[3] === 'there' && +after[2] >= +after[1] && +after[4] >= 0 && +after[4] <= FarLeaveKeptWithin;
+    out.push(`farleave: the host's boats ${after[1]} before, ${after[2]} after; the raft ${after[3]}${after[3] === 'there' ? `, ${after[4]} m from where it last saw her` : ''}${kept ? '' : ` (FAIL: every boat must stay, the raft within ${FarLeaveKeptWithin} m)`}`);
+  }
+  if (!saved) out.push('farleave: FAIL, the host never read its save back');
+  else {
+    const kept = saved[1] === 'yes' && saved[2] === '1' && +saved[3] >= 0 && +saved[3] <= FarLeaveKeptWithin;
+    out.push(`farleave: the host's save ${saved[1] === 'yes' ? (saved[2] === '1' ? `holds the raft, ${saved[3]} m from where it last saw her` : 'has NO raft') : 'could not be read'}${kept ? '' : ` (FAIL: the save must hold the raft within ${FarLeaveKeptWithin} m)`}`);
+  }
+  return out;
 }
 
 export const StrainHeardWithin = 0.05, StrainHeardShare = 0.9, StrainCreaks = 0.55;

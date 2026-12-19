@@ -17,6 +17,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector3.cs"            Module="world" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector4.cs"            Module="world" />
     <GameModuleFile Include="$(Game)World/BoatPace.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/ChanceBag.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/ChanceBook.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/ChanceMoment.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/ChancesInPlay.cs"                              Module="world" />
@@ -26,9 +27,11 @@
     <GameModuleFile Include="$(Game)World/FireHeat.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/FreakWaves.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/GameDay.cs"                                    Module="world" />
+    <GameModuleFile Include="$(Game)World/HeldGlow.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/HurryStretch.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/IceBody.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/IceMelt.cs"                                    Module="world" />
+    <GameModuleFile Include="$(Game)World/IslandsSent.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/KeptDoors.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/KeptGround.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/LaneFaces.cs"                                  Module="world" />
@@ -37,6 +40,7 @@
     <GameModuleFile Include="$(Game)World/PlayerHarm.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/SaveFolder.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                     Module="world" />
+    <GameModuleFile Include="$(Game)World/SharedRoles.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/SmallLevels.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/StandIns.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/Throwing.cs"                                   Module="world" />
@@ -452,6 +456,7 @@
     <GameModuleFile Include="$(Game)Ice/IceBreaks.cs"                                    Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceCalving.cs"                                   Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceDrift.cs"                                     Module="ice" />
+    <GameModuleFile Include="$(Game)Ice/IceSolidNear.cs"                                 Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceWall.cs"                                      Module="ice" />
     <GameModuleFile Include="$(Game)Look/BirdKind.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/FallenPalms.cs"                                 Module="look" />
@@ -618,6 +623,7 @@
     <GameModuleFile Include="$(Game)Sound/WorldRecipes.cs"                               Module="sound" />
     <GameModuleFile Include="$(Game)Net/Domains.cs"                                      Module="net" />
     <GameModuleFile Include="$(Game)Net/HostClockFollow.cs"                              Module="net" />
+    <GameModuleFile Include="$(Game)Net/JoinWait.cs"                                     Module="net" />
     <GameModuleFile Include="$(Game)Net/NetVersion.cs"                                   Module="net" />
     <GameModuleFile Include="$(Game)Net/NetWords.cs"                                     Module="net" />
     <GameModuleFile Include="$(Game)Menu/MenuWords.cs"                                   Module="menu" />

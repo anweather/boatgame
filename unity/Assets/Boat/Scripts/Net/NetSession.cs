@@ -147,6 +147,8 @@ public class NetSession : MonoBehaviour, IPlayTogether
     void Prepare()
     {
         Net.NetworkConfig.ConnectionData = NetVersion.Data(GameVersion);
+        Net.NetworkConfig.ClientConnectionBufferTimeout = JoinWait.ApprovalSeconds;
+        Transport.DisconnectTimeoutMS = JoinWait.SilenceMs;
         Net.ConnectionApprovalCallback = (request, response) =>
         {
             string theirs = NetVersion.Of(request.Payload);

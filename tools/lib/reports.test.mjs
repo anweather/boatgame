@@ -158,6 +158,17 @@ test('the wind lines and the breeze state, with the wind interpolated across nor
   assert.equal(lines[1], "breeze: after it is let go: 0 moments compared, the joiner's wind at most 0.00 deg and 0.000 of strength from the host's");
 });
 
+test("the breeze check leaves out a joiner's moment inside a gust's half-second step between the host's reports, and still fails a steady wind apart (#1422)", () => {
+  const row = (world, strength) => `world=${world.toFixed(2)} | wind toward 215.00 at ${strength.toFixed(3)} breeze blowing`;
+  const host = [row(52.01, 1.6), row(53.01, 1.6), row(54.03, 5), row(55.05, 5), row(56.07, 5), row(57.09, 5), row(58.12, 0.8), row(59.14, 0.8)].join('\n');
+  const struck = [row(52.5, 1.6), row(53.63, 4.433), row(54.6, 5), row(55.6, 5), row(56.6, 5), row(57.69, 0.993), row(58.6, 0.8)].join('\n');
+  const lines = reports.breeze({ host: '' }, { host, client: struck });
+  assert.ok(!lines.some((l) => l.includes('FAIL')), lines.join(' | '));
+  assert.match(lines[0], /5 moments compared, .* \(2 while the host's wind changed between its reports/);
+  const apart = [row(52.5, 1.6), row(54.6, 5.4), row(55.6, 5), row(58.6, 0.8)].join('\n');
+  assert.match(reports.breeze({ host: '' }, { host, client: apart })[0], /FAIL/);
+});
+
 test('the edge check averages the roll before and after', () => {
   const host = Array.from({ length: 20 }, (_, i) => `clients=2 | Log raft at (0,0,0) water=0 heading=0 rudder=0 roll=${i < 10 ? '0.0' : '-4.0'} blade=0.0`).join('\n');
   assert.deepEqual(reports.edge({ client: 'NET EDGE this player stands at the Log raft\'s starboard edge' }, { host }), [
@@ -199,6 +210,7 @@ test('the tie run: the lines the old shell printed for the same reports', () => 
     "tie: on the host's machine the raft was tied in 13 reports; the line and the bow's distance from the post at most: 2.6 m, 2.9 m",
     "tie: on the client's machine the raft was tied in 13 reports; the line and the bow's distance from the post at most: 2.6 m, 2.9 m",
   ]);
+  assert.equal(reports.tie({ host: read('nettie', 'host.log'), client: read('nettie', 'client.log') }, run('nettie')).some(reports.failing), false, 'the recorded tie passes its verdict');
 });
 
 test('the warp run: how fast each clock ran while the whole game was hurried, as the old Python said it', () => {
@@ -212,8 +224,8 @@ test('the warp run: how fast each clock ran while the whole game was hurried, as
 test('a warp run never hurried says how few lines it had at times 2', () => {
   const still = 't=1.0 host listening=True clients=1 clock=1.00 world=1.00 hour=10.000 times=1.0 | Log raft at (0,0,0)';
   assert.deepEqual(reports.clockRates({ host: still, client: '' }), [
-    'host: the whole game was never hurried (0 lines at times 2)',
-    'client: the whole game was never hurried (0 lines at times 2)',
+    'host: the whole game was never hurried (0 lines at times 2): FAIL',
+    'client: the whole game was never hurried (0 lines at times 2): FAIL',
   ]);
 });
 
@@ -296,7 +308,7 @@ test('the jump check pairs the two machines by the shared clock', () => {
     'jump 1: the joiner came down on the dock at 1.00,1.00,2.00, having risen 0.93 m',
     'jump: at 2 moments of the shared clock on both machines, the host had the joiner where it was (raft, ashore, water) at 1, at most 0.30 m apart flat (joiner/host: ashore/raft, raft/raft)',
   ]);
-  assert.deepEqual(reports.jump({ host: '', client: '' }), ['jump: the joiner never jumped']);
+  assert.deepEqual(reports.jump({ host: '', client: '' }), ['jump: FAIL, the joiner never jumped']);
 });
 
 test('the torch check pairs every torch on the two machines by the shared clock', () => {
@@ -308,7 +320,7 @@ test('the torch check pairs every torch on the two machines by the shared clock'
     'torch: on the host\'s machine 50 out in the water',
     'torch: at 2 moments of the shared clock on both machines, every torch in the same state and place at 2, flames apart by more than 0.05 0 times, those not in a hand at most 0.20 m apart flat; the joiner saw: Free out, Held burning, Stood out',
   ]);
-  assert.deepEqual(reports.torch({ host: '', client: '' }), ['torch: the joiner did nothing']);
+  assert.deepEqual(reports.torch({ host: '', client: '' }), ['torch: FAIL, the joiner did nothing']);
 });
 
 test('the prints check pairs the joiner\'s footprints on the two machines by the shared clock', () => {
@@ -320,7 +332,7 @@ test('the prints check pairs the joiner\'s footprints on the two machines by the
     "prints: 2 of the joiner's prints matched one of the same foot on the host's machine, 0.22 m apart on average and at most 0.30 m; 1 not within 0.5 m",
     "prints: at the end the joiner had laid 3 and seen the sea take 1, keeping 1; the host laid 2, saw 1 taken and kept 1 of the joiner's",
   ]);
-  assert.deepEqual(reports.prints({ host: '', client: '' }), ['prints: the joiner did nothing']);
+  assert.deepEqual(reports.prints({ host: '', client: '' }), ['prints: FAIL, the joiner did nothing']);
 });
 
 test('the castles check holds the heaps of the two machines against each other by the shared clock', () => {
@@ -332,7 +344,7 @@ test('the castles check holds the heaps of the two machines against each other b
     'castles: at 2 of 3 moments of the shared clock both machines had the same heaps (ids, heights, castle or mound), the same heap at most 0.00 m apart',
     "castles: at the end the joiner had 1 heaps and the host 1; the mould Free on the joiner's, Free on the host's, 0.10 m apart",
   ]);
-  assert.deepEqual(reports.castles({ host: '', client: '' }), ['castles: the joiner did nothing']);
+  assert.deepEqual(reports.castles({ host: '', client: '' }), ['castles: FAIL, the joiner did nothing']);
 });
 
 test('the rest check holds each player\'s pose on the two machines against each other by the shared clock', () => {
@@ -340,11 +352,11 @@ test('the rest check holds each player\'s pose on the two machines against each 
   const host = ['NET REST clock=30.0 host has the joiner sitting,edge,0.80 and the host up,ground,1.00', 'NET REST clock=30.5 host has the joiner sitting,edge,0.78 and the host up,ground,1.00'].join('\n');
   assert.deepEqual(reports.rest({ host, client }), [
     'rest: the joiner is sitting,edge,0.78 aboard',
-    "rest: the joiner's pose, at 2 moments of the shared clock on both machines: the same pose and edge at 1, the eyes' height over the feet at most 0.02 m apart where they agreed (it was sitting on the edge, lying on the edge)",
+    "rest: the joiner's pose, at 2 moments of the shared clock on both machines: the same pose and edge at 1, the eyes' height over the feet at most 0.02 m apart where they agreed (it was sitting on the edge, lying on the edge): FAIL, under 90% the same or over 0.1 m apart",
     "rest: the host's pose, at 2 moments of the shared clock on both machines: the same pose and edge at 2, the eyes' height over the feet at most 0.00 m apart where they agreed (it was up)",
     'rest: pictures joiner-sees-the-host-lying-on-the-edge',
   ]);
-  assert.deepEqual(reports.rest({ host: '', client: '' }), ['rest: nobody rested']);
+  assert.deepEqual(reports.rest({ host: '', client: '' }), ['rest: FAIL, nobody rested']);
 });
 
 test('the hurry check holds the multiplier and the raft on the two machines against each other by the shared clock', () => {
@@ -477,6 +489,16 @@ test('the doors the joiner pushed while the host was away are open on both as th
   assert.ok(reports.cityAway({ host: host('open'), client: crew('locked') }).some((l) => l.startsWith('FAIL')));
 });
 
+test('the city doors run fails when its rounds stop for want of doors, not only when a push is unseen (B505)', () => {
+  const round = (r, who) => `CITY DOORS TWO round ${r} ${who}: pushed 1, the host's ${2 * r + 1} open, the crew member's ${2 * r + 2} open; every door pushed so far 11 (1,2)`;
+  const plan = 'CITY plan of Mawas (bone, seed 13, island 4): hash abc';
+  const host = [plan, round(0, 'the host'), round(1, 'the host')], client = [plan, round(0, 'the crew member'), round(1, 'the crew member')];
+  assert.ok(!reports.cityTwo({ host: host.join('\n'), client: client.join('\n') }).some((l) => l.startsWith('FAIL')));
+  const stopped = 'CITY DOORS TWO FAILED: no two shut and unlocked home doors left in round 2; the city\'s hour 10.99';
+  const lines = reports.cityTwo({ host: [...host, stopped].join('\n'), client: [...client, stopped].join('\n') });
+  assert.ok(lines.includes("FAIL the rounds stopped on the host after 2 of them: no two shut and unlocked home doors left in round 2; the city's hour 10.99"), lines.join('\n'));
+});
+
 test('a printed FAIL line fails the two-player run, whatever printed it (B386)', () => {
   assert.equal(reports.failing("pennant: every boat's pennant on the joiner's screen against the host's: in a breeze at most 10.9 degrees (FAIL, the limit 10)"), true);
   assert.equal(reports.failing('FAIL the guest never pushed a door'), true);
@@ -582,6 +604,40 @@ test('the far run fails when the storm it went to is not there (B503)', () => {
   assert.equal(reports.failing(reports.farStorm({ host: '', client: '' }, false)[0]), true);
 });
 
+test('the far run names each machine\'s frames over 0.3 s (B504)', () => {
+  const host = ['FRAME WATCH every frame over 0.3 s said', 'FRAME SLOW 1.42 {before:1420.0_steps:1_update:1400.0[Fog.Plan:1100.0]} world=111500.10 gc=0 making=0'].join('\n');
+  const lines = reports.farStorm({ host, client: '' }, false);
+  assert.ok(lines.some((l) => l.includes("the host's 1 frame(s) over 0.3 s")));
+  assert.ok(lines.some((l) => l.includes('Fog.Plan:1100.0')));
+  assert.ok(!lines.some((l) => l.includes("the joiner's")));
+});
+
+test('the far leave run fails when the boats a far joiner ran go with it (#1384)', () => {
+  const left = (by) => `NET FARLEAVE the joiner has left; just before, the host had 9 boats and the raft at (3100, -800), 3200 m from the village's dock, run by player ${by}`;
+  const after = 'NET FARLEAVE AFTER boats before=9 after=9 raft=there moved=0.4 m ranBy=1 runBy=0 at (3100, -800)';
+  const kept = [left(1), after, 'NET FARLEAVE SAVE read=yes raftThere=1 moved=0.6 m at (3100, -800)'].join('\n');
+  const gone = [left(1), 'NET FARLEAVE AFTER boats before=9 after=8 raft=gone moved=-1.0 m ranBy=1 runBy=none at (0, 0)', 'NET FARLEAVE SAVE read=yes raftThere=0 moved=-1.0 m at (0, 0)'].join('\n');
+  const notSaved = [left(1), after, 'NET FARLEAVE SAVE read=yes raftThere=0 moved=-1.0 m at (0, 0)'].join('\n');
+  const fails = (host) => reports.farLeave({ host, client: '' }).some(reports.failing);
+  assert.equal(fails(kept), false);
+  assert.equal(fails(gone), true);
+  assert.equal(fails(notSaved), true);
+  assert.equal(fails(kept.replace(left(1), left(0))), true);
+  assert.equal(fails([left(1), after].join('\n')), true);
+  assert.equal(fails(''), true);
+});
+
+test('a two-player run whose scripted step never happened fails (B499): the save run that never saved or loaded, and the others', () => {
+  const none = { host: '', client: '' };
+  const fails = (lines) => lines.some(reports.failing);
+  assert.ok(fails(reports.save(none, none)), 'save: nothing saved');
+  assert.ok(fails(reports.save({ host: 'NET SAVE saved at clock 10.0\n', client: '' }, none)), 'save: saved, never loaded');
+  for (const [name, run] of Object.entries({ edge: () => reports.edge(none, none), washup: () => reports.washup(none, { host: 'x', client: 'x' }), glass: () => reports.glass(none, none), jump: () => reports.jump(none), torch: () => reports.torch(none), prints: () => reports.prints(none), castles: () => reports.castles(none), gust: () => reports.gust(none), version: () => reports.version(none), switches: () => reports.switches(none), warp: () => reports.clockRates(none), hurry: () => reports.hurry(none), sleep: () => reports.sleep(none), haul: () => reports.haul(none), boats: () => reports.boats(none), fly: () => reports.fly(none), ship: () => reports.ship(none), shipwheel: () => reports.shipWheel(none), build: () => reports.build('', ''), hands: () => reports.hands(none), dock: () => reports.dock(none) })) {
+    const lines = run();
+    assert.ok(fails(lines), `${name}: ${lines.join(' | ')}`);
+  }
+});
+
 test("the strain run fails when the joiner's mast never strains (B493)", () => {
   const row = (who, world, strain) => `NET STRAIN ${who} world=${world.toFixed(1)} strain=${strain.toFixed(3)} creak=${Math.max(0, Math.min(1, (strain - 0.55) / 0.4)).toFixed(3)} broken=0 remote=${who === 'joiner' ? 1 : 0}`;
   const worlds = [10, 10.5, 11, 11.5, 12];
@@ -590,6 +646,23 @@ test("the strain run fails when the joiner's mast never strains (B493)", () => {
   const deaf = worlds.map((w) => row('joiner', w, 0)).join('\n');
   assert.equal(reports.failing(reports.strain({ host, client: heard })[0]), false);
   assert.equal(reports.failing(reports.strain({ host, client: deaf })[0]), true);
+});
+
+test('the icenear run passes only when the host ran the friend\'s raft from afar and she struck the floe and the wall (#1380)', () => {
+  const push = (who, what, struck, off, along, solid, run = 'here') => `[12:00] NET ICENEAR ${who} at ${what}: ${struck ? 'struck at 3.41 m/s' : 'NOT struck'}, the hull holed 0.00 L/s, the host's eye ${off} m off, ${along} m along, ${solid} solid ice within 80 m of her, at (120, 41000), run ${run}, her hold 0 L`;
+  const laid = 'NET ICENEAR the host lays the raft short of the drifting ice at (120, 41000) and hangs 800 m from her at (920, 41000)';
+  const fails = (logs) => reports.iceNear(logs).filter(reports.failing);
+  const fixed = { host: [laid, push('host', 'the drifting ice', true, 801, 799, 2), push('host', 'the ice wall', true, 1830, 1800, 1)].join('\n'), client: '' };
+  assert.deepEqual(fails(fixed), []);
+  assert.match(reports.iceNear(fixed)[0], /hangs 800 m/);
+  const develop = { host: [laid, push('host', 'the drifting ice', false, 801, 799, 0), push('host', 'the ice wall', false, 1830, 1800, 0)].join('\n'), client: '' };
+  assert.equal(fails(develop).length, 2);
+  assert.match(fails(develop)[0], /#1380.*NOT struck/);
+  const near = { host: [push('host', 'the drifting ice', true, 30, 20, 2), push('host', 'the ice wall', true, 1830, 900, 1)].join('\n'), client: '' };
+  assert.equal(fails(near).length, 2, 'the host\'s eye beside her proves nothing');
+  const joinerRan = { host: '', client: [push('joiner', 'the drifting ice', true, 'NaN', 'NaN', 2), push('joiner', 'the ice wall', true, 'NaN', 'NaN', 1)].join('\n') };
+  assert.equal(fails(joinerRan).length, 2, 'a domain of her own is aground\'s case, not this one');
+  assert.equal(fails({ host: '', client: '' }).length, 2);
 });
 
 test('the version run passes only when the host turned the older friend away and the two never played together (#1367)', () => {
@@ -619,12 +692,204 @@ test('an exception of ours in either log fails the run, one of what is not ours 
   assert.deepEqual(reports.events({ host: 'fine', client: 'fine' }, '/x'), []);
 });
 
-test('a mode with no verdict of its own says so in plain words, and a judged one says nothing (#1368)', () => {
-  for (const mode of ['knock', 'pull', 'city', 'citysail', 'land', 'spar', 'lash', 'standins', 'rest', 'breeze', 'tie', 'games']) {
-    const line = reports.notJudged(mode, mode === 'land');
-    assert.match(line, /not judged/, mode);
-    assert.equal(reports.failing(line), false, mode);
+const knockLogs = (where, first, second) => ({
+  host: [`NET KNOCK the host stands ${where === 'ashore' ? 'ashore at (1.0,2.0,3.0), the ground 1.20 m over the sea, aboard nothing' : 'on the raft'}`, 'NET KNOCK the host closes a hand on the joiner'].join('\n'),
+  client: [
+    `NET KNOCK the joiner stands ${where === 'ashore' ? 'ashore at (1.0,2.0,3.0), the ground 1.20 m over the sea, aboard nothing' : 'on the raft'}`,
+    'NET KNOCK the joiner is knocked down; before it held nothing and nothing',
+    `NET KNOCK clock=40.0 joiner: me lying ${where === 'ashore' ? 'ashore' : 'aboard'} down 3.0 s, holding nothing and nothing; the other standing`,
+    `NET KNOCK the joiner up: ${first}`,
+    'NET KNOCK the joiner is knocked down again, alone',
+    `NET KNOCK the joiner up: ${second}`,
+  ].join('\n'),
+});
+
+test('knock: a friend knocked down is helped up by a hand within seconds, and alone comes to after about 30 s, on the raft or ashore (#1356)', () => {
+  for (const [where, ashore] of [['raft', false], ['ashore', true]]) {
+    const good = reports.knock(knockLogs(where, 'HelpedUp after 4.8 s down', 'CameTo after 30.0 s down'), ashore);
+    assert.equal(good.some(reports.failing), false, good.join('\n'));
+    assert.match(good.at(-1), /helped up by a hand/);
   }
-  assert.match(reports.notJudged('land', true), /nothing/);
-  for (const mode of [undefined, 'version', 'meteor', 'dock']) assert.equal(reports.notJudged(mode, false), null, mode);
+  const unhelped = reports.knock(knockLogs('ashore', 'CameTo after 30.0 s down', 'CameTo after 30.0 s down'), true);
+  assert.match(unhelped.at(-1), /FAIL .*first fall was not helped up \(CameTo after 30\.0 s\)/, 'ashore before #1356: the hand did nothing and the friend lay the whole 30 s');
+  const aboard = reports.knock(knockLogs('raft', 'HelpedUp after 4.8 s down', 'CameTo after 30.0 s down'), true);
+  assert.match(aboard.at(-1), /FAIL .*not both ashore/, 'a run meant ashore whose friend lay on the raft proves nothing of the land');
+  assert.match(reports.knock({ host: '', client: '' }, false).at(-1), /FAIL/);
+});
+
+test("the pennant check leaves out the joiner's rows from while it is out of the session (#1384: a joiner that left plays on alone)", () => {
+  const row = (who, clock, yaw) => `t=${clock + 30} ${who} listening=True clients=2 clock=${clock.toFixed(2)} world=${clock.toFixed(2)} hour=8.000 | Log raft at (0.00,0.20,0.00) water=0.10 pennant=${yaw.toFixed(1)}/0.2`;
+  const clocks = [10, 11, 12, 13, 14, 15];
+  const host = clocks.map((k) => row('host', k, 30)).join('\n');
+  const stayed = clocks.map((k) => row('client', k, 31)).join('\n');
+  const left = clocks.map((k) => row(k < 12 ? 'client' : 'alone', k, k < 12 ? 31 : 90)).join('\n');
+  const wrong = clocks.map((k) => row('client', k, k < 12 ? 31 : 90)).join('\n');
+  assert.equal(reports.pennant(host, stayed).ok, true);
+  const gone = reports.pennant(host, left);
+  assert.equal(gone.ok, true, gone.lines.join(' '));
+  assert.match(gone.lines[0], /out of the session left out/);
+  assert.equal(reports.pennant(host, wrong).ok, false);
+});
+
+test("the pennant check leaves out a late joiner's rows on its own clock, before its clock starts again from the host's (1385: the joining run)", () => {
+  const row = (who, clock, yaw) => `t=${clock + 30} ${who} listening=True clients=2 clock=${clock.toFixed(2)} world=${clock.toFixed(2)} hour=8.000 | Log raft at (0.00,0.20,0.00) water=0.10 pennant=${yaw.toFixed(1)}/0.2`;
+  const clocks = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30];
+  const host = clocks.map((k) => row('host', k, 30)).join('\n');
+  const own = clocks.map((k) => row('client', k, 90));
+  const joined = clocks.map((k) => row('client', k, 31));
+  const late = reports.pennant(host, [...own, ...joined].join('\n'));
+  assert.equal(late.ok, true, late.lines.join(' '));
+  assert.match(late.lines[0], new RegExp(`${own.length} with the joiner out of the session left out`));
+  assert.equal(reports.pennant(host, [...joined, ...own].join('\n')).ok, false);
+});
+
+test('joining: a joiner still joining strikes the gong as alone, sends nothing, then joins as crew (#1385)', () => {
+  const alone = 'listening=True joined=False together=False crew=False keeper=True';
+  const joined = 'NET JOINING joined: listening=True joined=True together=True crew=True keeper=False; while joining the gong worked here 2 times and threw 0';
+  const good = reports.joining({ host: '', client: [`NET JOINING the joiner strikes the gong while joining: worked here (${alone}), heard 0 before and 1 after`, `NET JOINING the joiner strikes the gong while joining: worked here (${alone}), heard 1 before and 2 after`, joined].join('\n') });
+  assert.equal(good.some(reports.failing), false, good.join('\n'));
+  assert.match(good[0], /2 times: 2 worked on its own machine as alone, 0 threw/);
+  const before = 'listening=True joined=False together=True crew=True keeper=True';
+  const broken = reports.joining({ host: '', client: [`NET JOINING the joiner strikes the gong while joining: threw RpcException (${before}): The NetworkBehaviour must be spawned before calling this method.`, joined.replace('2 times and threw 0', '0 times and threw 1')].join('\n') });
+  assert.match(broken.at(-1), /FAIL .*1 strikes not worked as alone/, 'develop: counted as crew while joining, the send threw');
+  assert.match(broken[0], /1 threw \(the first: threw RpcException/);
+  assert.match(reports.joining({ host: '', client: joined }).at(-1), /FAIL .*no strike while joining/);
+  assert.match(reports.joining({ host: '', client: `NET JOINING the joiner strikes the gong while joining: worked here (${alone}), heard 0 before and 1 after` }).at(-1), /FAIL .*not joined as crew/);
+});
+
+test("the hands run fails a friend's hands off their grip, a hold never worked, and a joiner that never finished (#1369)", () => {
+  const holds = ['tiller', 'oar+oar', 'oar+oar', 'sheet', 'halyard', 'anchor', 'horn', 'bucket'];
+  const shown = [...new Set(holds)];
+  const row = (clock, who, held, gap) => `NET HANDS clock=${clock.toFixed(1)} ${who} has the joiner holding ${held}: its hands ${gap.toFixed(2)} and - m from their grips, going 0.10 and 0.00 m a second`;
+  const make = (gapOf = () => 0.03, skip = '', done = true) => {
+    const host = [], client = [];
+    shown.forEach((held, i) => {
+      if (held === skip) return;
+      for (const t of [0, 0.5, 1.5, 2, 3]) {
+        host.push(row(20 + i * 8 + t, 'host', held, t < 1 ? 0.6 : gapOf('host', held)));
+        client.push(row(20 + i * 8 + t, 'joiner', held, t < 1 ? 0.6 : gapOf('joiner', held)));
+      }
+    });
+    if (done) client.push('NET HANDS the joiner lets go: done');
+    return { host: host.join('\n'), client: client.join('\n') };
+  };
+  const fails = (logs) => reports.hands(logs, reports.handsRun).some(reports.failing);
+  assert.deepEqual(reports.handsRun.holds, shown);
+  assert.equal(fails(make()), false, reports.hands(make(), reports.handsRun).join(' | '));
+  assert.equal(fails(make((who, held) => (who === 'host' && held === 'oar+oar' ? 1.0 : 0.03))), true, "the host sees the friend's hands a metre off the oars");
+  assert.equal(fails(make((who, held) => (who === 'joiner' && held === 'tiller' ? 0.2 : 0.03))), true, "the joiner's own hands off the tiller");
+  assert.equal(fails(make(undefined, 'horn')), true, 'the horn never worked');
+  assert.equal(fails(make(undefined, '', false)), true, 'the joiner never said it was done');
+  assert.equal(reports.hands(make(), {}).some(reports.failing), false, 'the ashore run is held to no list of holds');
+});
+
+test('the knock, spar, lash, rest, breeze and tie runs each give a verdict that fails when their step did not happen or the copies disagree (#1368)', () => {
+  const fails = (lines) => lines.some(reports.failing);
+  const none = { host: '', client: '' };
+  for (const [name, run] of Object.entries({ knock: () => reports.knock(none), spar: () => reports.spar(none), lash: () => reports.lash(none), rest: () => reports.rest(none), breeze: () => reports.breeze(none, none), tie: () => reports.tie(none, none) })) assert.ok(fails(run()), `${name} on empty logs: ${run().join(' | ')}`);
+
+
+  const round = (r, how) => `NET SPAR round ${r}: the bundle ${how}`;
+  const spar = (mast = 'stands', rounds = 10, gone = -1) => ({
+    host: [`NET SPAR host 5 s after the step: the mast ${mast}, a spare gone`, ...Array.from({ length: rounds }, (_, r) => round(r, r === gone ? 'gone' : 'held by player 0, in the host\'s hand')), `NET SPAR the race: the host kept the bundle ${rounds} of 10`].join('\n'),
+    client: 'NET SPAR joiner 5 s after the step: the mast stands, a spare gone',
+  });
+  assert.equal(fails(reports.spar(spar())), false, reports.spar(spar()).join(' | '));
+  assert.ok(fails(reports.spar(spar('broken'))), "the host's mast still broken");
+  assert.ok(fails(reports.spar(spar('stands', 10, 4))), 'a bundle lost in the race');
+  assert.ok(fails(reports.spar(spar('stands', 6))), 'the race cut short');
+
+  const said = (who, when, lashed, off) => `NET LASH ${who} ${when}: lashed ${lashed}, 2 beams, the own raft ${off.toFixed(3)} m from where it was lashed, 3.10 m from the raft's middle, a spare gone`;
+  const lash = (off = 0.02, load = 'True') => {
+    const of = (who) => [...[10, 20, 30].map((s) => said(who, `lashed ${s} s`, 'True', off)), said(who, 'after the beams snapped', 'False', 2), said(who, 'after the load', load, 0)].join('\n');
+    return { host: of('host'), client: of('joiner') };
+  };
+  assert.equal(fails(reports.lash(lash())), false, reports.lash(lash()).join(' | '));
+  assert.ok(fails(reports.lash(lash(0.9))), 'the own raft drifting from where it was lashed');
+  assert.ok(fails(reports.lash(lash(0.02, 'False'))), 'not lashed after the load');
+
+  const restRow = (clock, who, j, h) => `NET REST clock=${clock.toFixed(1)} ${who} has the joiner ${j} and the host ${h}`;
+  const restLogs = (disagree) => {
+    const host = ['NET REST the joiner is sitting aboard'], client = ['NET REST the joiner is sitting aboard'];
+    for (let i = 0; i < 20; i++) {
+      host.push(restRow(30 + i * 0.5, 'host', 'Sitting,edge,0.80', 'Up,-,1.60'));
+      client.push(restRow(30 + i * 0.5, 'joiner', disagree && i > 4 ? 'Up,-,1.60' : 'Sitting,edge,0.80', 'Up,-,1.60'));
+    }
+    return { host: host.join('\n'), client: client.join('\n') };
+  };
+  assert.equal(fails(reports.rest(restLogs(false))), false, reports.rest(restLogs(false)).join(' | '));
+  assert.ok(fails(reports.rest(restLogs(true))), 'the host sees the friend standing while it sits');
+
+  const wind = (world, toward, strength, breeze) => `t=${world} clock=${world.toFixed(2)} world=${world.toFixed(2)} hour=10.000 | wind toward ${toward.toFixed(2)} at ${strength.toFixed(3)} breeze ${breeze}`;
+  const winds = (off) => ({
+    host: [0, 2, 4, 6, 8].map((w) => wind(w, 200 + w, 1.5, 'blowing')).join('\n'),
+    client: [1, 3, 5, 7].map((w) => wind(w, 200 + w + off, 1.5, 'blowing')).join('\n'),
+  });
+  assert.equal(fails(reports.breeze(none, winds(0.1))), false, reports.breeze(none, winds(0.1)).join(' | '));
+  assert.ok(fails(reports.breeze(none, winds(20))), "the joiner's wind 20 degrees off the host's");
+
+  const tied = (most) => ({ host: `x Log raft tied to post 1 on 2.6 m, ${most} m from it`, client: `x Log raft tied to post 1 on 2.6 m, ${most} m from it` });
+  assert.equal(fails(reports.tie(none, tied(2.9))), false, reports.tie(none, tied(2.9)).join(' | '));
+  assert.ok(fails(reports.tie(none, tied(9.5))), 'the raft far past its line from the post');
+  assert.ok(fails(reports.tie(none, { ...tied(2.9), client: '' })), 'never tied on the joiner');
+});
+
+test('the pull, city, sail-in, land, stand-ins and games runs each give a verdict that fails when their step did not happen or the copies disagree (#1368)', () => {
+  const fails = (lines) => lines.some(reports.failing);
+  const none = { host: '', client: '' };
+  for (const [name, run] of Object.entries({ pull: () => reports.pull(none), city: () => reports.city(none), citysail: () => reports.citySail(none), land: () => reports.land(none), standins: () => reports.standIns(none), games: () => reports.gamesPlayed(none) })) assert.ok(fails(run()), `${name} on empty logs: ${run().join(' | ')}`);
+
+  const pulled = { host: 'NET PULL a crew mate out of the water', client: 'NET PULLED aboard the Log raft' };
+  assert.equal(fails(reports.pull(pulled)), false, reports.pull(pulled).join(' | '));
+  assert.ok(fails(reports.pull({ ...pulled, client: '' })), 'the host pulled, the friend never came aboard');
+
+  const laid = (streets, buildings) => `CITY laid: ${streets} streets (4000 m, 0 m of them under the plan's line, 3900 m laid by the plan over the ground as drawn), the waterfront (12), 3 squares, the quay, ${buildings} buildings (4 open over water, 2 laid with no box of their own: shells, open recipes and those over water) and 40 street signs (1 moved off another street, 0 left out) over 90 frames; 2 door quays paved`;
+  assert.equal(fails(reports.city({ host: laid(60, 410), client: laid(60, 410) })), false, reports.city({ host: laid(60, 410), client: laid(60, 410) }).join(' | '));
+  assert.ok(fails(reports.city({ host: laid(60, 410), client: laid(60, 395) })), 'the two copies laid different cities');
+  assert.ok(fails(reports.city({ host: laid(60, 410), client: '' })), 'the joiner never laid it');
+
+  const sailed = "CITY SAIL IN Mawas (bone, seed 13): the Log raft 900 m off its quay's end at (10, 20), heading at it, the sail set; a fair wind toward 30 degrees on the quarter for 300 s";
+  const inWorld = (name) => `CITY laid in the sailing world: ${name} of bone 4.2 s after its island was raised (4.0 s of the game's clock), over 80 frames`;
+  assert.equal(fails(reports.citySail({ host: `${sailed}\n${inWorld('Mawas')}`, client: inWorld('Mawas') })), false);
+  assert.ok(fails(reports.citySail({ host: `CITY SAIL IN its island not made within 60 s\n${inWorld('Mawas')}`, client: inWorld('Mawas') })), 'the jump failed');
+  assert.ok(fails(reports.citySail({ host: `${sailed}\n${inWorld('Mawas')}`, client: '' })), 'the joiner never had the city laid');
+
+  const note = (when, kind, x) => `NET LAND ${when} ${kind} at ${x.toFixed(2)},1.20,5.00 ground 1.00`;
+  const beach = (loadedX) => ['laid', 'back', 'loaded'].flatMap((w) => [note(w, 'WovenSail', w === 'loaded' ? loadedX : 3), note(w, 'Resin', 7), note(w, 'Mast', 9)]);
+  const land = (loadedX = 3.1, farOff = 0.05) => ({
+    host: [...beach(loadedX), 'NET LAND 6 km off: the village\'s island dropped', 'NET LAND far host 41 Flax at 100.00,2.00,200.00 ground 2.00 kinematic False'].join('\n'),
+    client: ['NET LAND the joiner pulled a bundle', 'NET LAND the joiner holds the sail', `NET LAND far joiner 41 Flax at ${(100 + farOff).toFixed(2)},2.00,200.00 ground 2.00 kinematic False`].join('\n'),
+  });
+  assert.equal(fails(reports.land(land())), false, reports.land(land()).join(' | '));
+  assert.ok(fails(reports.land(land(8))), 'the woven sail moved 5 m across the save');
+  assert.ok(fails(reports.land(land(3.1, 4))), 'the flax bundle 4 m apart on the two copies');
+  assert.ok(fails(reports.land({ ...land(), client: land().client.replace('pulled a bundle', 'pulled nothing') })), 'the joiner pulled nothing');
+
+  const stand = (who, metres, sum) => `NET STANDINS ${who} metres=${metres} level=${metres > 1000 ? 2 : 1} plain=900 block=40 blocksum=${sum.toFixed(1)} sails=1.00/12`;
+  const standLogs = (joinerSum) => ({ host: [400, 1500, 4000].map((m) => stand('host', m, 123.4)).join('\n'), client: [400, 1500, 4000].map((m) => stand('joiner', m, m === 4000 ? joinerSum : 123.4)).join('\n') });
+  assert.equal(fails(reports.standIns(standLogs(123.4))), false, reports.standIns(standLogs(123.4)).join(' | '));
+  assert.ok(fails(reports.standIns(standLogs(99))), "the joiner drew her block otherwise at 4 km");
+
+  const said = (who, steps) => steps.map((s) => `NET GAMES the ${who} ${s}`).join('\n');
+  const steps = ['strikes the game post', 'holds the game post', 'lets go: Counting', 'holds the game post again', 'lets go: CalledOff', 'strikes the race stake', 'holds the race stake', 'strikes the bell'];
+  const end = (rung) => `NET GAMES clock=160.0 x rung=${rung} flat=0 tolled=0 | post`;
+  const games = (joinerSteps = steps, rung = 2) => ({ host: `${said('host', steps)}\n${end(2)}`, client: `${said('joiner', joinerSteps)}\n${end(rung)}` });
+  assert.equal(fails(reports.gamesPlayed(games())), false, reports.gamesPlayed(games()).join(' | '));
+  assert.ok(fails(reports.gamesPlayed(games(steps.filter((s) => s !== 'strikes the bell')))), 'the joiner never reached the bell');
+  assert.ok(fails(reports.gamesPlayed(games(steps.map((s) => s.replace('CalledOff', 'Playing'))))), 'the round called off on one copy and played on the other');
+  assert.ok(fails(reports.gamesPlayed(games(steps, 1))), 'the copies disagree on how often the bell rang');
+});
+
+test("the host's view of a friend's hands has 2 s to catch up after taking hold, the friend's own 1 s (#1420, the curator's ruling)", () => {
+  const row = (clock, who, gap) => `NET HANDS clock=${clock.toFixed(1)} ${who} has the joiner holding sheet: its hands ${gap.toFixed(2)} and - m from their grips, going 0.10 and 0.00 m a second`;
+  const logs = (who, late) => {
+    const rows = [row(50, who, 0.6), row(50.5, who, 0.3), row(51.5, who, late), row(52, who, 0.03), row(53, who, 0.02)];
+    const other = who === 'host' ? 'joiner' : 'host';
+    const quiet = [50, 50.5, 51.5, 52, 53].map((t) => row(t, other, 0.02));
+    return who === 'host' ? { host: rows.join('\n'), client: quiet.join('\n') } : { host: quiet.join('\n'), client: rows.join('\n') };
+  };
+  const fails = (l) => reports.hands(l, { most: reports.handsRun.most }).some(reports.failing);
+  assert.equal(fails(logs('host', 0.09)), false, "the friend's body still stepping in 1.5 s after the host saw the hold");
+  assert.equal(fails(logs('joiner', 0.09)), true, "one's own hands 1.5 s after taking hold");
+  assert.equal(fails({ host: [row(50, 'host', 0.6), row(52, 'host', 0.09)].join('\n'), client: row(50, 'joiner', 0.02) }), true, 'the host still sees them off 2 s after');
 });

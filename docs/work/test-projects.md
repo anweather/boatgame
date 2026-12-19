@@ -22,6 +22,9 @@ threads (below).
 - **The rest**: `core/Tests/Tests.csproj` builds every test file it always did (its own folder and the Editor test
   files it names, which `tools/check/tests.mjs` reads) less those a `BoatTest` row names, on the whole of
   `core/World`. A test file added on another branch runs there, once, until a row gives it a project.
+  With every file in a row it builds no test, and `dotnet test` says "No test is available in ... Boat.Rest.Tests.dll":
+  the one project the merge gate lets run none (`tools/work/merge.mjs`, `judgeCore`), so since T104 it is empty but for a
+  file still waiting for its row.
 - `node tools/check/test-projects.mjs --check` (in `picked.mjs --check` and the tools' tests): the module file fresh, a
   test file in one project, every module a project's files use compiled by it, a module the map does not allow with
   its `Why`, none compiled for nothing. `--table` prints the table below.

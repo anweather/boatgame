@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 public class MeteorHolesTests
 {
-    public const string TornGolden = "a258f6f2", HashGolden = "40A0801EDAC8328E";
+    public const string TornGolden = "a258f6f2", HashGolden = "FD69A5C0CBF1F2DB";
 
     static string Folder()
     {

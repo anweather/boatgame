@@ -199,8 +199,8 @@ public class ChanceTests
             while (sent.Count > 0 && sent.Peek().at <= t)
             {
                 var heard = sent.Dequeue().state;
-                crew.Heard(heard);
-                crew.Heard(heard);
+                crew.Heard(heard, t);
+                crew.Heard(heard, t);
             }
             while (crewNow + 1.0 / 23.0 <= t)
             {
@@ -227,23 +227,23 @@ public class ChanceTests
         var stale = host.Shared;
         var crew = new ChanceBook(Seed);
         crew.Join(default, 49.0);
-        crew.Heard(stale);
+        crew.Heard(stale, 49.0);
         Assert.AreEqual(1, crew.Begun);
         var s = Run(crew, 50.0, 3600.0, 0.1, 2f);
         Assert.AreEqual(ChanceEnd.Happened, s.end);
-        crew.Heard(stale);
+        crew.Heard(stale, 3650.0);
         Assert.IsFalse(crew.IsWaiting, "the host still waiting on a moment this machine has settled: not taken again");
         Assert.AreEqual(1, crew.Begun);
-        crew.Heard(new ChanceShared { waiting = new ChanceMoment { kind = (int)ChanceKind.Bite, place = 1, began = 40.0 }, quietUntil = 40.0 + ChanceBook.Gap });
+        crew.Heard(new ChanceShared { waiting = new ChanceMoment { kind = (int)ChanceKind.Bite, place = 1, began = 40.0 }, quietUntil = 40.0 + ChanceBook.Gap }, 3650.0);
         Assert.IsFalse(crew.IsWaiting, "one begun before the last taken: not taken");
         var next = new ChanceMoment { kind = (int)ChanceKind.Bite, place = 1, began = 50.0 + ChanceBook.Gap };
-        crew.Heard(new ChanceShared { waiting = next, quietUntil = next.began + ChanceBook.Gap });
+        crew.Heard(new ChanceShared { waiting = next, quietUntil = next.began + ChanceBook.Gap }, next.began);
         Assert.IsTrue(crew.IsWaiting);
         Assert.AreEqual(next, crew.Waiting);
         Assert.AreEqual(next.began + ChanceBook.Gap, crew.Shared.quietUntil);
 
         var alone = new ChanceBook(Seed);
-        alone.Heard(stale);
+        alone.Heard(stale, 50.0);
         Assert.IsFalse(alone.IsWaiting, "alone or hosting, nothing heard is taken");
         crew.Leave();
         Run(crew, next.began, next.began + 60.0, 0.1, 0f);

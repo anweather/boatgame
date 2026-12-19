@@ -677,7 +677,9 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
   weather signs stay in the core's `TalkWeather`), its folk and `CityCrowd`, and the game day, on a worker (Mawas, 1,478
   people: about 8 s in the Editor); each later day is prepared on a worker as it begins, the last frame's people shown
   meanwhile (the crowd locks while it prepares). Each frame `Seen` gives the nearest out of doors at the sky's hour of
-  `GameClock.World` (so the pictures' `ShiftHour` moves them), each with a height, build, skin and cloth from its person
+  `GameClock.World` over the city (`CityPlan.Laid`, the plan's centre on its island's world centre, `CityScene.Centre`: the
+  plan's own centre is in its island's frame, and before #1400 Mawas, 100 km east, kept the home island's hours; the
+  doors' `CITY DOORS` line reads that same hour) (so the pictures' `ShiftHour` moves them), each with a height, build, skin and cloth from its person
   by the seed (`Person.U`, salts from `CityPeopleFace.Salt`). The city module uses talk and goals for it.
 - **Drawn** (`Scene/CityPeople`, shapes `../World/PeopleShapes`, in the world's assembly since B368 so the ship's hands are drawn by them too): instanced (`Graphics.RenderMeshInstanced`), a mesh a pose
   frame in four parts (skin; kelp cloth, two shades; baleen dark; bone), about 700 triangles near, a far shape of about
@@ -1082,7 +1084,9 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   (`NetWorld`'s `islands`, through `Shared.IslandsHere` and `Shared.IslandsFollow`, which `CitiesInWorld` sets), and a
   crew machine started without them switches to the host's (`MadeIslandsInPlay.Switch`, `CitiesInWorld.FollowTheHost`;
   `ISLANDS made by the island maker, as the host has them`), so a joiner sees the host's world without `-made-islands`
-  or `-sail-in`. Each city laid logs its plan's hash (`CITY plan of ...: hash`, `CitiesInWorld.PlanHash`).
+  or `-sail-in`. The switch is a new source (`IslandWorld.Sources`, `IslandPlan.Sources`), and on one the raised
+  islands (`Islands`) and the far shapes (`FarShapes`) drop what they had for the old and ask again at once (#1397: before,
+  the joiner's old islands stayed drawn and solid until sailed tens of kilometres off). Each city laid logs its plan's hash (`CITY plan of ...: hash`, `CitiesInWorld.PlanHash`).
   `make/net.mjs <folder> 330 local citytwo` (`CityDoorsTwo`, `-city-doors-two`): the host alone started with the
   generated islands and the sail-in to Mawas; at the city each pushes ten home doors by hand, ten rounds, and both say
   what they see of all twenty (`reports.cityTwo`).

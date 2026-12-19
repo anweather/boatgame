@@ -229,7 +229,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   lashed hull's mass times its span, never less than 1): two log rafts 3.4 m apart take about 8.9 times, so their
   beams hold in a gale (1,719 N m fresh, 3,347 in a gale, unbreakable beams measured), where at 800 they snapped 3 s
   after lashing in a fresh wind. `node tools/measure/boats/lash.mjs` (two rafts lashed in play, a minute fresh, a
-  minute in a gale); `make/net.mjs <folder> 120 local lash` (a guest lashes, saved and loaded).
+  minute in a gale); `make/net.mjs <folder> 180 local lash` (a guest lashes, saved and loaded).
 - **A lashed pair grounds by both hulls (B341):** a held body is kinematic, and a kinematic body meets no ground, so
   since B340 the lashed hull went through rock and sand while the main hull grounded the pair. Now `BoatLashing.Take` lays a
   copy of the lashed hull's collider under the root (`Lashed hull's keel`, `BoatLashing.KeelUnder`, scaled by `KeelInset`,
@@ -1113,11 +1113,19 @@ glow). Over 0.25, St Elmo's fire glows in the 20 s spells of the clock the seed 
 is a chance moment (`ChanceBook`, `Glow` its brightness, about 1 in 6 a minute of glow at a charge of 1); the glow gone,
 it passes. Taking sail in lowers the odds (the user, 2026-11-24): the sign, and so the odds and the glow's brightness, is
 the charge times `TakenIn` of the struck mast's sail set, `FurledOdds` (0.5) furled up to 1 set: 1 in 6 a minute set,
-1 in 12 furled. Struck, the mast splits (`Sail.SplitMast`: its sail's area 0 until `MendMast` at the village), the boat sails
-on the others, and anyone on it higher than 2 m over the deck is thrown down (`ThrowsDown`, B296's `KnockedDown`). Given
+1 in 12 furled. Struck, the mast splits (`Sail.SplitMast`: its sail's area 0 and drawn slack, `BoatRig.ShapeSail`), the boat sails
+on the others, until a spar is stepped (a spare or the village's new mast: `BoatStep.StepMast` mends every split sail,
+#1363; `BoatStep.NeedsAMast`, `BoatRig.NeedsAMast` say a split sail wants one, and the hands, the village's mast, the
+network's shared broken mast, the save and the debug helm ask it), and anyone on it higher than 2 m over the deck is thrown down (`ThrowsDown`, B296's `KnockedDown`). Given
 the boat's patches' fire (`Step(..., fire)`, X14's `PatchFire`), the bolt heats them at the struck mast's head
 (`MastLightning.Head`: the ship's truck, another boat's mast top over `mastForward`; `AStrikeHeatsThePatchesAtTheStruckMastsHead`). The
 glow, the hum, the flash and crack at the mast, the fall of the sail and the sailor are the Unity half.
+
+**Rare and sure (experiment #1343, off by default, `-glow-held`, `HeldGlow`):** the glow is one sign a storm, held while
+the charge lasts and not followed by another until the storm has passed (`MastLightning`'s `spent`), at `HeldGlow.Rate`
+(0.244) of lightning's odds (`ChanceRule.LightningHeld`), the struck mast's sail furled leaving `HeldGlow.Furled` (0.2):
+on the ship in a usual storm 69% of glows strike with the crew idle and 20% furled, 4 to 28 minutes after the glow.
+`HeldGlowTests`; the answer: `docs/research/experiments/1343-rare-sure-glow/README.md`.
 
 ## A boat hook and an oar held (B294)
 
