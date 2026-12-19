@@ -342,6 +342,12 @@ stops only this clone's build, by its path, never another clone's.
   again, the joiner quits and the host swims back and wakes her. Each machine that takes her must find the leak and the
   peg as the joiner left them (`BoatKeepings`, restored by `NetBoat` at a handover and a wake), her heading within 25
   degrees; without the restore the host finds holed 0, the peg at 0, and she swings north.
+- `harpoonhand` (200, B519): the host casts the ship off and lays her `NetHarpoonHandoverTest.Out` off the village's dock
+  with the raft `Ahead` of her gun, both players aboard, and fires into the raft; then hands her over by going to the
+  dock and boarding her again: the joiner's machine must take her with the line holding the raft, the host's again;
+  with the raft stowed by the joiner, the host's machine must find the line cut; and the gun wound `WindsFor` seconds
+  by the host must load on the joiner's machine only the rest later (`BoatHarpoon.Into` and `Keep`, in `BoatKeepings`;
+  `HarpoonGun.Keep`). `NET HARPOONHAND` lines; `reports.harpoonHand`.
 - `icenear` (260, #1380): `aground`'s ice with both in one domain, so the host runs the joiner's raft: the joiner aboard,
   the raft laid 20 m short of a floe with the host hanging 800 m east of her in the air, then 30 m short of the ice wall's
   face with the host 1.8 km along it; 8 s after each the host pushes her at it at 3.5 m/s (`Net/Runs/NetIceNearTest`,
