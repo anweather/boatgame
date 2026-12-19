@@ -1449,13 +1449,22 @@ export function spar(logs) {
   return [wrong.length ? `spar: FAIL, ${wrong.join('; ')}` : `spar: the spar stepped on both copies, and the bundle held by someone in all ${rounds.length} rounds`];
 }
 
-export const LashMost = 0.5;
+export const LashMost = 0.5, LashHeelMost = 10;
 
 export function lash(logs) {
   const lines = [];
   for (const [who, text] of [['host', logs.host], ['joiner', logs.client]]) {
-    const said = linesOf(text).map((l) => /NET LASH \w+ (lashed \d+ s|after the load): lashed (\w+), (\d+) beams, the own raft ([\d.]+) m from where it was lashed/.exec(l)).filter(Boolean);
+    const said = linesOf(text).map((l) => /NET LASH \w+ (lashed \d+ s|after the load|handed to the joiner|handed back): lashed (\w+), (\d+) beams, the own raft ([\d.]+) m from where it was lashed.*?(?:, run (here|elsewhere), riding (\d), heel (-?[\d.]+) deg)?$/.exec(l)).filter(Boolean);
     const held = said.filter((m) => m[1].startsWith('lashed'));
+    const handed = ['handed to the joiner', 'handed back'].map((when) => [when, said.find((m) => m[1] === when)]);
+    const runsHere = { 'handed to the joiner': who === 'joiner', 'handed back': who === 'host' };
+    const handWrong = handed.flatMap(([when, m]) => !m ? [`never said where she was ${when}`] : [
+      (m[2] !== 'True' || m[3] === '0') && `not lashed ${when}`,
+      Number(m[4]) > LashMost && `the own raft ${f(Number(m[4]), 2)} m from where it was lashed, ${when}`,
+      m[5] !== (runsHere[when] ? 'here' : 'elsewhere') && `run ${m[5] ?? 'nowhere said'} ${when}, not ${runsHere[when] ? 'here' : 'elsewhere'}`,
+      m[6] !== (runsHere[when] ? '1' : '0') && `the own raft ${m[6] === '1' ? 'rides on the craft\'s body' : 'is on her own body'} ${when}`,
+      Math.abs(Number(m[7] ?? 0)) > LashHeelMost && `the craft heeled ${m[7]} deg ${when}`,
+    ].filter(Boolean));
     const load = said.find((m) => m[1] === 'after the load');
     const most = Math.max(0, ...held.map((m) => Number(m[4])));
     const wrong = [
@@ -1463,8 +1472,9 @@ export function lash(logs) {
       held.some((m) => m[2] !== 'True' || m[3] === '0') && 'not lashed at a moment it should be',
       most > LashMost && `the own raft ${f(most, 2)} m from where it was lashed`,
       !(load && load[2] === 'True') && 'not lashed after the load',
+      ...handWrong,
     ].filter(Boolean);
-    lines.push(wrong.length ? `lash: FAIL on the ${who}'s copy: ${wrong.join('; ')}` : `lash: on the ${who}'s copy lashed at ${held.length} moments, at most ${f(most, 3)} m from where it was lashed, and lashed after the load`);
+    lines.push(wrong.length ? `lash: FAIL on the ${who}'s copy: ${wrong.join('; ')}` : `lash: on the ${who}'s copy lashed at ${held.length} moments, at most ${f(most, 3)} m from where it was lashed, ${handed.map(([when, m]) => `${when} run ${m[5]}, ${f(Number(m[4]), 3)} m off, heel ${m[7]} deg`).join('; ')}, and lashed after the load`);
   }
   return lines;
 }
