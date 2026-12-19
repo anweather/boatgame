@@ -56,7 +56,8 @@ GameObjects, one player hosting.
 - `NetWorld`: the host's clock, hurried time and hand-set wind, for everyone;
   also the starting wind, the gust's moment and place and the new mast
   (`../Land/CLAUDE.md`), loose things (`LooseShared`, the pulls list and their RPCs)
-  and the loom (`loomSince`, `loomWoven`, `FitRpc`; `../Land/CLAUDE.md`).
+  and the loom (`loomSince`, `loomWoven`, `FitRpc`; `../Land/CLAUDE.md`); the chafed sheets (B512: `LineChafedRpc`, the
+  keeper's record of a worn sheet to the others, `KnotLineRpc`, a crew member's knot to the keeper; `../Play/ChafedSheets.cs`).
 - **A wave master for each domain** (D19 as amended 2026-12-16, B228, B491; `Domains.cs`, plain,
   `core/Tests.Net/DomainsTests.cs`; `NetDomains.cs` on the host, every second): players within `ShareWithin` (2 km)
   of each other share a domain, and part only past `PartBeyond` (2.5 km), so two at the edge don't flicker; a domain's
@@ -297,6 +298,27 @@ stops only this clone's build, by its path, never another clone's.
   machine logs `NET STRAIN` twice a second: the mast's strain as its copy has it and its creak. The check
   (`reports.strain`) fails unless the joiner's strain is within 0.05 of the host's at 90% of the moments both log and
   the joiner hears the creak: before B493 a friend's copy never ran the strain and stayed at 0.
+- `mastlightning` (240, B511): the host moves the shared clock to `far`'s great storm and lays the ship at her mooring,
+  both board her and her sails are set there, out of any storm, for 20 s; then at a spell's start (`MastLightning.Spell`)
+  the host lays her 600 m off the heart of the storm flashing most near `NetFarTest.StormPlace`, her sheets eased, the sea's
+  wind set by hand to 2 (so no freak wave's moment takes the one chance book first). The book's own bags
+  (`ChanceBook.Bags`, the `-chance-bag` experiment's hook) give lightning 12 times its odds on both machines, so a strike
+  follows the glow's first draw, 5 s on (`Net/Runs/NetMastLightningTest`, `-net-test-mast-lightning`; `NET MASTGLOW`
+  lines: the glow on and gone and each mast strike by the shared clock, and every 2 s the flash near her and what glows).
+  `reports.mastLightning` fails it unless both glow on the same boat and mast within 2 s, a strike splits the same mast on
+  both within 2 s (the host's `LIGHTNING from the storm down`, the joiner's `heard from the keeper`), and nothing glows
+  where no flash is near her (the moments at her mooring, and every `LIGHTNING glow on` line's flash near her). The
+  existing `lightning` mode is the charm's bolt (X24).
+- `chafe` (150, B512): the host lays the raft 400 m off the dock on a beam reach under her autopilot, both aboard, her
+  sail set and its sheet hauled hard (no trim), the wind set by hand to 2.25 (a fresh breeze, no gusts), and her sheet
+  worn to 0.97 as a save brings it (`ChafedSheets.Load`), so it frays in seconds; the book's own bags give the chafed line
+  3 times its odds on both machines, so it parts within a minute. 6 s after the joiner sees it parted it stands by the
+  sheet's end made fast (`BoatRig.SheetMadeFast`), looks at it and closes an empty hand, which knots it on the host
+  (`KnotLineRpc`); still parted 8 s on, it says the hand did NOT knot it and knots it by `ChafedSheets.Knot`, so the
+  network's half is still tried (`Net/Runs/NetChafeTest`, `-net-test-chafe`; `NET CHAFE` lines: frayed, parted and whole
+  as each sees them, and every second the wear, parted and the sail's `SheetParted`). `reports.chafe` fails it unless both
+  see it fray, part with the sail flogging and come whole with the sail set again, and the joiner's hand knotted it and
+  the host logged the knot.
 - `aground` (260, B491, B228): the host on the village's dock; the raft, with the joiner aboard, laid 15 m short of
   land that breaks the surface on an island 3.5 to 7 km from home, then 20 m short of a floe of the drifting ice
   55 km north. Once the joiner's machine runs her and has the reef or the ice solid, it pushes her at 3.5 m/s; each

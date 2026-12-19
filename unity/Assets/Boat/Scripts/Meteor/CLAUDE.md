@@ -2,7 +2,7 @@
 
 The module `meteor` (`tools/work/modules.txt`): the Unity side of the strike (`../Strike/`, plain sums, D41). It
 uses the strike, the sea, the land and the boats, and nothing uses it: nothing of it runs until the first cast
-(`Meteors.Here` makes it then) but the charm shelves (`CharmHands`) and what its parts lay on the sea (`IceCalvings`,
+(`Meteors.Here` makes it then) but the charm shelves (`CharmHands`), the storm's lightning on the mast (`MastLightningInPlay`, B511) and what its parts lay on the sea (`IceCalvings`,
 `StormRoguesComing`), and taking the folder out leaves the game as it was but for the sea's extension
 point below.
 
@@ -156,6 +156,14 @@ this folder, the way the dock's bell is struck: look and close a hand.
   caster's id in the `Charm` message's boat field); a player's own bolt still reaches them, and the masts, the patches
   and the sea are struck whatever the setting. The meteor harms boats only, never a body, so it has nothing to ask.
 - **Casting:** the lightning charm (below), or `Lightnings.Here.Cast(from, aim)`.
+- **The storm's lightning on the mast (B511, D23):** `MastLightningInPlay` (laid after the scene loads, as `CharmHands`):
+  once a second each boat afloat's flash near her (`WeatherCells.Now` within `GatherWithin`, `MastLightning.FlashNear`);
+  on the keeper the crewed boats' masts stepped on `ChancesInPlay`'s book (`MastLightnings.Step`, the core's), a strike
+  sent to `Lightnings.StormStrike`, shown and sent as a cast bolt's mast strike with the tick `FromTheStorm` (nobody's
+  bolt: it spares no player); on every peer, while a lightning moment waits, St Elmo's fire (`MeteorLooks.Glow`) and the
+  hum (`MeteorLooks.HumOn`) on the glowing boat's tallest whole masthead, brighter with the sign. `LIGHTNING glow on`,
+  `glow gone`, `from the storm down` lines. Core: `MastLightningsTests`, `ChanceMomentsInPlayTests`. The glow is found by
+  the boat's name on each peer: two machines must name a boat alike.
 - **Checks:** `dotnet test core/Tests.Chemistry --filter LightningStrikeTests`; `dotnet test core/Tests.Boats --filter
   Struck` (the masts); `node tools/measure/meteor/lightning.mjs [--film <folder>]` (the ship's main mast struck dry and
   soaked, a swimmer 5, 15 and 30 m from a bolt on the water, a bolt aimed 20 m off the raft finding her mast, the charm

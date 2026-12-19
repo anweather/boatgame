@@ -56,6 +56,15 @@ public sealed class LineChafe
         return true;
     }
 
+    public void Restore(float chafe, bool parted, int knots)
+    {
+        Chafe = Mathf.Clamp01(chafe);
+        Parted = parted;
+        Knots = Mathf.Max(0, knots);
+    }
+
+    public bool Worn => Chafe > 0f || Parted || Knots > 0;
+
     public void Renew()
     {
         Parted = false;
