@@ -43,6 +43,8 @@ public class Icebergs : MonoBehaviour
     readonly Dictionary<Boat, float> struckAt = new();
     readonly Queue<(float time, float speed)> deck = new();
     Component deckOf;
+    readonly Queue<(float time, Vector3 at)> deckWas = new();
+    public const float CopySpeedOver = 0.2f;
     float nextLeg, thrownAt = -100f;
 
     public static Icebergs Here
@@ -372,11 +374,13 @@ public class Icebergs : MonoBehaviour
         SeaHeightSources.Add(new RingInSea(new RingRise(group), r.WaveShallowShare));
     }
 
+    public static bool StruckSince(Boat boat, float since) => Instance != null && Instance.struckAt.TryGetValue(boat, out float at) && at >= since;
+
     public static void Struck(IcebergBody berg, Collision hit)
     {
-        if (Instance == null || !Shared.Keeper || hit.rigidbody == null || hit.contactCount == 0) return;
+        if (Instance == null || hit.rigidbody == null || hit.contactCount == 0) return;
         var boat = hit.rigidbody.GetComponent<Boat>();
-        if (boat == null) return;
+        if (boat == null || boat.remote) return;
         var here = Instance;
         if (here.struckAt.TryGetValue(boat, out float last) && GameClock.Time - last < StruckAgainAfter) return;
         here.struckAt[boat] = GameClock.Time;
@@ -388,12 +392,6 @@ public class Icebergs : MonoBehaviour
         var toward = berg.Place - contact.point;
         toward.y = 0f;
         float closing = toward.sqrMagnitude > 0.01f ? Mathf.Abs(Vector3.Dot(going, toward.normalized)) : going.magnitude;
-        float litres = Bilge.HoledBy(closing);
-        int broken = 0;
-        var shownPatches = boat.GetComponent<PatchesShown>();
-        if (litres > 0f && shownPatches != null && shownPatches.Set != null)
-            broken = Break(shownPatches.Set, boat.transform.InverseTransformPoint(contact.point), Iceberg.BrokenPatches(litres, Bilge.HoledBy(BoatFire.HoleIsABlowOf)));
-        if (litres > 0f && boat.Bilge != null && (shownPatches == null || shownPatches.Set == null)) boat.Bilge.Fought(litres);
         if (boat.Body != null && closing > Bilge.HullHolds)
         {
             var away = normal.sqrMagnitude > 0.01f ? normal.normalized : going.normalized;
@@ -404,10 +402,44 @@ public class Icebergs : MonoBehaviour
             float along = v.x * away.x + v.z * away.z;
             boat.Body.AddForce(away * ((float)Rules.IcebergBounce * closing - along), ForceMode.VelocityChange);
         }
+        if (Shared.Keeper) Harmed(boat, berg, closing, contact.point);
+        else if (boat.Sharing.Shared is { IsSpawned: true } runner) runner.TellIcebergStruck(contact.point, closing);
+    }
+
+    public static void HeardStruck(Boat boat, Vector3 at, float closing)
+    {
+        if (Instance == null || boat == null) return;
+        IcebergBody nearest = null;
+        float best = float.MaxValue;
+        foreach (var b in Instance.Bergs)
+        {
+            if (b == null) continue;
+            float d = (b.Place - at).sqrMagnitude;
+            if (d < best) { best = d; nearest = b; }
+        }
+        if (nearest != null) Harmed(boat, nearest, closing, at);
+    }
+
+    static void Harmed(Boat boat, IcebergBody berg, float closing, Vector3 at)
+    {
+        float litres = Bilge.HoledBy(closing);
+        int broken = 0;
+        var shownPatches = boat.GetComponent<PatchesShown>();
+        if (litres > 0f && shownPatches != null && shownPatches.Set != null)
+            broken = Break(shownPatches.Set, boat.transform.InverseTransformPoint(at), Iceberg.BrokenPatches(litres, Bilge.HoledBy(BoatFire.HoleIsABlowOf)));
+        if (litres > 0f && boat.Bilge != null && (shownPatches == null || shownPatches.Set == null)) boat.Bilge.Fought(litres);
         berg.Strikes++;
-        Wake.Splash(contact.point, 1.5f + boat.design.beam * 0.4f, 0.2f);
-        Sounds.Once("Peg: knock", contact.point, 0.4f + 0.6f * Mathf.Clamp01(closing / 4f), 0.45f, 4f, 200f);
-        here.StartCoroutine(here.After(boat, berg, closing, litres, broken, contact.point));
+        float beam = boat.design.beam;
+        if (Shared.Together) Shared.Send.IcebergKnock(at, closing, beam);
+        else Knocked(at, closing, beam);
+        Instance.StartCoroutine(Instance.After(boat, berg, closing, litres, broken, at));
+    }
+
+    public static void Knocked(Vector3 at, float closing, float beam)
+    {
+        Wake.Splash(at, 1.5f + beam * 0.4f, 0.2f);
+        Sounds.Once("Peg: knock", at, 0.4f + 0.6f * Mathf.Clamp01(closing / 4f), 0.45f, 4f, 200f);
+        Debug.Log($"ICEBERG knock heard at ({at.x:0.0}, {at.y:0.0}, {at.z:0.0}), the hull closing at {closing:0.00} m/s");
     }
 
     System.Collections.IEnumerator After(Boat boat, IcebergBody berg, float closing, float litres, int broken, Vector3 at)
@@ -459,13 +491,32 @@ public class Icebergs : MonoBehaviour
         if (boat == null || boat.Body == null || me.Swimming)
         {
             deck.Clear();
+            deckWas.Clear();
             deckOf = null;
             return;
         }
-        if (deckOf != boat) deck.Clear();
+        float now = GameClock.Time;
+        if (deckOf != boat)
+        {
+            deck.Clear();
+            deckWas.Clear();
+        }
         deckOf = boat;
-        var v = boat.Body.linearVelocity;
-        float speed = new Vector2(v.x, v.z).magnitude, now = GameClock.Time;
+        float speed;
+        if (!boat.remote)
+        {
+            var v = boat.Body.linearVelocity;
+            speed = new Vector2(v.x, v.z).magnitude;
+        }
+        else
+        {
+            var at = boat.transform.position;
+            deckWas.Enqueue((now, at));
+            while (deckWas.Count > 1 && now - deckWas.Peek().time > CopySpeedOver) deckWas.Dequeue();
+            var (then, was) = deckWas.Peek();
+            if (now - then < CopySpeedOver * 0.5f) return;
+            speed = new Vector2(at.x - was.x, at.z - was.z).magnitude / (now - then);
+        }
         deck.Enqueue((now, speed));
         while (deck.Count > 0 && now - deck.Peek().time > ThrownWithin) deck.Dequeue();
         float most = 0f;

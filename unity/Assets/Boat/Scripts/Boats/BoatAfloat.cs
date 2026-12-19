@@ -187,7 +187,22 @@ public sealed class BoatAfloat
     public float Flying => boat.Step != null ? boat.Step.Flying : 0f;
     public float LongestFlight => boat.Step != null ? boat.Step.LongestFlight : 0f;
     public float TimeFlying => boat.Step != null ? boat.Step.TimeFlying : 0f;
-    public float Slam => boat.Step != null ? boat.Step.Slam : 0f;
+    public float Slam => boat.remote ? (GameClock.Time - slamHeardAt < SlamHeldFor ? slamHeard : 0f) : boat.Step != null ? boat.Step.Slam : 0f;
+
+    public const float SlamHeldFor = 0.1f;
+    float slamHeard, slamHeardAt = -100f;
+
+    public void HeardSlam(float slam)
+    {
+        slamHeard = slam;
+        slamHeardAt = GameClock.Time;
+    }
+
+    public void HeardStruck(float by)
+    {
+        StruckAt = GameClock.Time;
+        StruckBy = by;
+    }
     public float HardestSlam => boat.Step != null ? boat.Step.HardestSlam : 0f;
 
     public void Flood(float water)
