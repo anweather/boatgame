@@ -51,9 +51,9 @@ public class NetSession : MonoBehaviour, IPlayTogether
     float nextReport;
     double reportedHalf = double.NaN;
 
-    static readonly System.Collections.Generic.Dictionary<string, Action<GameObject>> Runs = new();
+    static readonly System.Collections.Generic.Dictionary<(string flag, string by), Action<GameObject>> Runs = new();
 
-    public static void RunWhenAsked(string flag, Action<GameObject> add) => Runs[flag] = add;
+    public static void RunWhenAsked(string flag, Action<GameObject> add) => Runs[(flag, add.Method.DeclaringType?.FullName)] = add;
 
     public bool Together => Net != null && Net.IsListening;
     public bool Hosting => Net != null && Net.IsServer;
@@ -85,7 +85,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
         }
         reportFile = Arg("-net-report");
         injectWav = Arg("-net-voice-inject");
-        foreach (var run in Runs) if (Array.IndexOf(args, run.Key) >= 0) run.Value(gameObject);
+        foreach (var run in Runs) if (Array.IndexOf(args, run.Key.flag) >= 0) run.Value(gameObject);
         if (Array.IndexOf(args, "-host-local") >= 0) Host();
         else if (Arg("-join-address") != null) Join(Arg("-join-address"));
         else if (Array.IndexOf(args, "-host-online") >= 0) _ = HostOnline();
