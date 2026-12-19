@@ -83,6 +83,11 @@ float3 WorldBent(float3 positionWS)
     return positionWS;
 }
 
+float4 BentClip(float3 positionWS)
+{
+    return TransformWorldToHClip(WorldBent(positionWS));
+}
+
 float3 WorldBentNormal(float3 normalWS, float3 positionWS)
 {
     float2 flat = positionWS.xz - _WorldSpaceCameraPos.xz;

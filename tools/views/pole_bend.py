@@ -1,4 +1,4 @@
-# The world's bend on the kit's poles against the island's ground (F27, tools/views/far/f27-bend-views.txt): in each view the top row of each pole and of the block of ground beside it, standing as tall on the sea at the same distance; the ground bends with the world as the sea does, so a pole drawn by a shader that does not bend stands higher by the world's drop at its distance. Passes when every pole's top is within a pixel of its block's.
+# The world's bend on the kit's poles against the island's ground (F27, tools/views/far/f27-bend-views.txt): in each view the row of each pole's top edge and of the block of ground's beside it (its strongest step down the middle of its box, within 14 rows of where the flat world would put it), standing as tall on the sea at the same distance; the ground bends with the world as the sea does, so a pole drawn by a shader that does not bend stands higher by the world's drop at its distance. Passes when every pole's top is within a pixel of its block's.
 import argparse
 import os
 import re
@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image
 
 Limit = 1.0
+Search = 14
 Line = re.compile(r"^(\S+): POLE (pole|land) (\d+) at \d+ m box ([0-9.]+),([0-9.]+),([0-9.]+),([0-9.]+)")
 
 
@@ -15,15 +16,15 @@ def top(pic, box):
     h, w = pic.shape[:2]
     x0, y0, x1, y1 = box
     a, b = int(round((x0 + (x1 - x0) * 0.3) * w)), int(round((x1 - (x1 - x0) * 0.3) * w)) + 1
-    above = max(int(y0 * h) - 40, 1)
-    sky = np.median(pic[max(above - 6, 0):above, a:b].reshape(-1, 3), axis=0)
-    for r in range(above, h):
-        row = pic[r, a:b].astype(np.float64)
-        if np.median(np.abs(row - sky).sum(axis=1)) > 24:
-            prev = np.median(np.abs(pic[r - 1, a:b].astype(np.float64) - sky).sum(axis=1))
-            now = np.median(np.abs(row - sky).sum(axis=1))
-            return r - 1 + (24 - prev) / max(now - prev, 1e-6) if now > prev else float(r)
-    return None
+    r0, r1 = max(int(y0 * h) - Search, 1), min(int(y0 * h) + Search, h - 1)
+    col = pic[r0 - 1:r1 + 1, a:b].astype(np.float64).mean(axis=1)
+    step = np.abs(np.diff(col, axis=0)).sum(axis=1)
+    k = int(np.argmax(step))
+    if step[k] < 6:
+        return None
+    lo, hi = max(k - 1, 0), min(k + 2, len(step))
+    weights = step[lo:hi]
+    return r0 - 0.5 + float(np.dot(np.arange(lo, hi), weights) / weights.sum())
 
 
 def judge(take):

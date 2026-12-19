@@ -81,9 +81,10 @@ test('a thing placed on the screen unbent, or by URP\'s own vertex, is found; on
   const bent = ['unity/Assets/Boat/Scripts/Look/Shaders/Fish.shader', 'o.positionCS = TransformWorldToHClip(WorldBent(world));'];
   const named = ['unity/Assets/Boat/Scripts/Sea/Shaders/Sea.shader', 'p = WorldBent(p);\no.positionWS = p;\no.positionCS = TransformWorldToHClip(p);'];
   const shadow = ['unity/Assets/Boat/Scripts/Land/Shaders/Land.shader', 'float4 c = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(p, n, l)));'];
+  const palm = ['unity/Assets/Boat/Scripts/Look/Shaders/Palm.shader', 'a.positionOS = float4(PalmSwayedBent(p.positionOS.xyz, s, c), 1.0);\na.texcoord = p.texcoord;\nreturn LitPassVertex(a);'];
   const screen = ['unity/Assets/Boat/Scripts/Sky/Shaders/ToneCurve.shader', 'o.positionCS = TransformObjectToHClip(v.positionOS.xyz);'];
   assert.equal(unbentFindings([flat, object, urp]).errors.length, 3);
-  assert.deepEqual(unbentFindings([bent, named, shadow, screen]).errors, []);
+  assert.deepEqual(unbentFindings([bent, named, shadow, palm, screen]).errors, []);
 });
 
 test('every thing the game draws in the world bends with it (F27)', async () => {

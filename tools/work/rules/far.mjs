@@ -134,7 +134,8 @@ export function unbentFindings(files) {
     let clips = 0;
     lines.forEach((l, i) => {
       const at = `${path}:${i + 1}`;
-      if (ourOwnPass.test(l) || ourOwnCall.test(l)) errors.push(`${at}: URP's own vertex places the thing where the world is flat: ${l.trim().slice(0, 90)} (F27: wrap it and place it by WorldBent, as KitBent.hlsl does)`);
+      const placedBent = /\.position(OS)?\s*=.*Bent\w*\(/.test(lines.slice(Math.max(0, i - 8), i).join('\n'));
+      if (ourOwnPass.test(l) || (ourOwnCall.test(l) && !placedBent)) errors.push(`${at}: URP's own vertex places the thing where the world is flat: ${l.trim().slice(0, 90)} (F27: wrap it and place it by WorldBent, as KitBent.hlsl does)`);
       for (const m of l.matchAll(toClip)) {
         clips++;
         const arg = m[2].trim();

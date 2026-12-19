@@ -47,7 +47,7 @@ Shader "Boat/DoorwayDark"
             {
                 Varyings o;
                 o.positionWS = TransformObjectToWorld(input.positionOS.xyz);
-                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.positionCS = BentClip(o.positionWS);
                 o.fog = ComputeFogFactor(o.positionCS.z);
                 return o;
             }

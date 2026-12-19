@@ -98,7 +98,7 @@ Shader "Boat/Kit"
             HLSLPROGRAM
             #pragma target 2.0
 
-            #pragma vertex LitPassVertex
+            #pragma vertex KitForwardVertex
             #pragma fragment KitPassFragment
 
             #pragma shader_feature_local _NORMALMAP
@@ -152,6 +152,8 @@ Shader "Boat/Kit"
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
+            #include "KitBent.hlsl"
+            KIT_BENT(KitForwardVertex, LitPassVertex, positionOS)
             #include "KitPatches.hlsl"
             ENDHLSL
         }
@@ -207,7 +209,7 @@ Shader "Boat/Kit"
 
             #pragma exclude_renderers gles3 glcore
 
-            #pragma vertex LitGBufferPassVertex
+            #pragma vertex KitGBufferVertex
             #pragma fragment LitGBufferPassFragment
 
             #pragma shader_feature_local _NORMALMAP
@@ -254,6 +256,8 @@ Shader "Boat/Kit"
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitGBufferPass.hlsl"
+            #include "KitBent.hlsl"
+            KIT_BENT(KitGBufferVertex, LitGBufferPassVertex, positionOS)
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutputFormat.hlsl"
             ENDHLSL
         }
@@ -273,7 +277,7 @@ Shader "Boat/Kit"
             HLSLPROGRAM
             #pragma target 2.0
 
-            #pragma vertex DepthOnlyVertex
+            #pragma vertex KitDepthVertex
             #pragma fragment DepthOnlyFragment
 
             #pragma shader_feature_local _ALPHATEST_ON
@@ -286,6 +290,8 @@ Shader "Boat/Kit"
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
+            #include "KitBent.hlsl"
+            KIT_BENT(KitDepthVertex, DepthOnlyVertex, position)
             ENDHLSL
         }
 
@@ -303,7 +309,7 @@ Shader "Boat/Kit"
             HLSLPROGRAM
             #pragma target 2.0
 
-            #pragma vertex DepthNormalsVertex
+            #pragma vertex KitDepthNormalsVertex
             #pragma fragment DepthNormalsFragment
 
             #pragma shader_feature_local _NORMALMAP
@@ -321,6 +327,8 @@ Shader "Boat/Kit"
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"
+            #include "KitBent.hlsl"
+            KIT_BENT(KitDepthNormalsVertex, DepthNormalsVertex, positionOS)
             ENDHLSL
         }
 

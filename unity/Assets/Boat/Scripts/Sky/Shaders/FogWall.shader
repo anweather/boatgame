@@ -26,7 +26,7 @@ Shader "Boat/Fog Wall"
             {
                 Varyings o;
                 float3 world = TransformObjectToWorld(v.positionOS.xyz);
-                o.positionCS = TransformWorldToHClip(world);
+                o.positionCS = BentClip(world);
                 o.color = v.color;
                 o.uvFog = float3(v.uv, length(world - _WorldSpaceCameraPos));
                 o.toward = world - _WorldSpaceCameraPos;
