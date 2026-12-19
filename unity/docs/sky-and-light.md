@@ -663,8 +663,11 @@ building kit and so the boats, the players and the village; the sail; the city's
 object position before URP's vertex, and the bolt, the fog wall, birds, fish, spray, smoke, flames, coals, the chart in
 the hand, the hull's mask and the city's windows, doorways and people by `BentClip`. The shadow pass is left flat: its
 casters and the places that read it are both where the world is flat, so a shadow falls where it should. The camera
-culls by a frustum raised at its top by the drop at its far plane (`Far/BentCulling.cs`), so nothing drawn in view is
-culled. The lint holds it (`tools/work/rules/far.mjs` `unbentFindings`): a thing placed on the screen by
+culls where the world is flat: a thing whose flat place is just over the top of the view, by no more than the drop's
+angle at its distance (d / 2R: 0.29 degree, about 3 pixels, at 6 km on a 600 km world), is culled while its bent
+place would show. Raising the culling frustum by that angle (`Camera.cullingMatrix`) moved URP's shadow cascades
+with it, and with them every near shadow (the palm and beach golden views moved, a mean delta E of 3 to 7, F27), so it is
+left flat. The lint holds it (`tools/work/rules/far.mjs` `unbentFindings`): a thing placed on the screen by
 `TransformWorldToHClip` or `TransformObjectToHClip` unbent, or by URP's own vertex, fails, but the passes over the whole
 screen or into a texture (`unbentKept`). Measured by `tools/views/far/f27-bend-views.txt` and `tools/views/pole_bend.py`:
 a kit pole's top against a block of the island's ground beside it at 1, 3 and 6 km. Every shader of ours draws by it in place of URP's `MixFog`: bird,

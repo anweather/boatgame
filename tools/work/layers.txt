@@ -76,7 +76,6 @@ Analyzers/                       shared
 
 Scripts/Air/Air.cs               far
 Scripts/Far/AirInPlay.cs         far
-Scripts/Far/BentCulling.cs       far
 Scripts/Air/AirShown.cs          far
 Scripts/Far/IAirMaker.cs         far
 Scripts/Air/CloudShadowsShown.cs shared
