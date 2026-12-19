@@ -12,7 +12,7 @@ public class SmallBoatPartsTests
         float reach = SmallBoatParts.Reach(Canoe);
         foreach (var p in SmallBoatParts.Rails(Canoe))
         {
-            if (p.kind != ShipParts.Kind.HandRail) continue;
+            if (p.kind != BuiltParts.Kind.HandRail) continue;
             var on = SmallBoatParts.GunwaleAt(Canoe, p.at.z, p.at.x < 0f ? -1 : 1);
             Assert.That(Mathf.Abs(p.at.x - on.x), Is.LessThan(0.03f), "across at " + p.at.z);
             Assert.That(Mathf.Abs(p.at.y - on.y - SmallBoatParts.RailHigh * 0.5f), Is.LessThan(0.02f), "up at " + p.at.z);
@@ -25,7 +25,7 @@ public class SmallBoatPartsTests
     {
         foreach (var p in SmallBoatParts.Thwarts(Canoe, new[] { -1.3f, 1.3f }))
         {
-            if (p.kind != ShipParts.Kind.Board) continue;
+            if (p.kind != BuiltParts.Kind.Board) continue;
             float half = HullPlan.HalfWidth(Canoe, p.at.z);
             Assert.That(p.size.x * 0.5f, Is.InRange(half, half + SmallBoatParts.RailThick));
             Assert.That(p.at.y, Is.LessThan(HullPlan.TopAt(Canoe, p.at.z)));
@@ -39,7 +39,7 @@ public class SmallBoatPartsTests
         int pins = 0;
         foreach (var p in SmallBoatParts.OarPins(Canoe, 1, pivot))
         {
-            if (p.kind != ShipParts.Kind.Post) continue;
+            if (p.kind != BuiltParts.Kind.Post) continue;
             pins++;
             Assert.That(Mathf.Abs(p.at.x - pivot.x), Is.LessThan(0.001f));
             Assert.That(p.at.y - p.size.z * 0.5f, Is.LessThan(HullPlan.TopAt(Canoe, 0f)));

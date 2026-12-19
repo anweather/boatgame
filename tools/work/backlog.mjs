@@ -11,7 +11,7 @@ import { branchFor, developTip } from '../lib/branches.mjs';
 
 export { takers };
 const usage = `node tools/work/backlog.mjs <command> [--offline]
-  next [who]              what can be started now, in order (who: ${people.join(', ')})
+  next [who]              what can be started now, by priority then in order (who: ${people.join(', ')})
   next builder <taker>    the same, for one machine's builder (taker: ${Object.keys(takers).join(', ')}; pc2 is the PC's second clone, pc's lane)
   list [status]           every task, or those with one status
   show <id>               one task: its issue, what it needs and what needs it, its write-up
@@ -88,10 +88,14 @@ const openNeeds = (data, t) => t.needs.filter((n) => data.tasks.find((x) => x.id
 export const line = (data, t) => {
   const waiting = openNeeds(data, t);
   return `${t.id.padEnd(4)} ${t.status.padEnd(7)} ${t.size} ${t.who.padEnd(7)} ${t.name}` +
-    (t.lane ? `  [${t.lane}]` : '') + (t.by ? `  [by ${t.by}]` : '') + (waiting.length ? `  [needs ${waiting.join(', ')}]` : '') + (t.waits ? `  [waits on: ${t.waits}]` : '') + (t.number ? `  #${t.number}` : '');
+    (t.priority ? `  [${t.priority}]` : '') + (t.lane ? `  [${t.lane}]` : '') + (t.by ? `  [by ${t.by}]` : '') + (waiting.length ? `  [needs ${waiting.join(', ')}]` : '') + (t.waits ? `  [waits on: ${t.waits}]` : '') + (t.number ? `  #${t.number}` : '');
 };
 
-export const startable = (data, taker) => data.tasks.filter((t) => t.status === 'ready' && !openNeeds(data, t).length && t.who === 'builder' && (!t.lane || t.lane === takers[taker]));
+const priorities = ['p1', 'p2', 'p3'];
+const rankOf = (t) => (priorities.includes(t.priority) ? priorities.indexOf(t.priority) : priorities.length);
+export const byPriority = (tasks) => [...tasks].sort((x, y) => rankOf(x) - rankOf(y));
+
+export const startable = (data, taker) => byPriority(data.tasks.filter((t) => t.status === 'ready' && !openNeeds(data, t).length && t.who === 'builder' && (!t.lane || t.lane === takers[taker])));
 export function takeFor(data, taker, id) {
   const t = startable(data, taker).find((x) => !id || x.id === id);
   if (!t) return null;
@@ -245,10 +249,10 @@ function main() {
     warnOthers(found.map((p) => p.text));
     const troubled = new Set(found.flatMap((p) => p.ids));
     if (b && !takers[b]) fail([`taker must be one of: ${Object.keys(takers).join(', ')}`]);
-    const can = (b ? startable(data, b) : data.tasks.filter((t) => t.status === 'ready' && !openNeeds(data, t).length && (!a || t.who === a))).filter((t) => !troubled.has(t.id));
+    const can = (b ? startable(data, b) : byPriority(data.tasks.filter((t) => t.status === 'ready' && !openNeeds(data, t).length && (!a || t.who === a)))).filter((t) => !troubled.has(t.id));
     const doing = data.tasks.filter((t) => t.status === 'doing' && (!a || t.who === a));
     if (doing.length) console.log('In hand:\n' + doing.map((t) => '  ' + line(data, t)).join('\n'));
-    console.log(can.length ? 'Can be started, in order:\n' + can.map((t) => '  ' + line(data, t)).join('\n') : 'Nothing can be started.');
+    console.log(can.length ? 'Can be started, by priority (p1, p2, p3, then none), then in order:\n' + can.map((t) => '  ' + line(data, t)).join('\n') : 'Nothing can be started.');
     const ask = data.tasks.filter((t) => t.status === 'decide');
     if (ask.length && !a) console.log('Waiting on an answer from the user:\n' + ask.map((t) => '  ' + line(data, t)).join('\n'));
   } else if (command === 'list') {
