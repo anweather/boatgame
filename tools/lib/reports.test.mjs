@@ -25,6 +25,15 @@ test('a moment across a jump of the raft is left out, not read as the two far ap
   assert.equal(reports.compare(host, client).lines[0], '2 moments compared: the raft at most 0.01 m apart, its height over its own water at most 0.00 m apart; 1 across a jump of the raft left out');
 });
 
+test('a joiner\'s rows while its clock catches up to the host\'s, and for 2 s after, are left out, not read as the raft 104 km or 27 m apart (#1429)', () => {
+  const row = (real, clock, x) => `t=${real} client clock=${clock} world=${clock} hour=15.000 times=1.0 player 1 player 2 | Log raft at (${x},0.50,0.00) water=0.40 heading=0 rudder=0 roll=0.0 blade=0.0`;
+  const host = [row('30.0', '0.00', '0.00'), row('31.0', '1.00', '0.00'), ...[100, 101, 102, 103, 104, 105].map((c) => row(String(c - 50), `${c}.00`, `${101300 + c}.00`))].join('\n');
+  const client = [row('36.0', '0.00', '0.00'), row('45.0', '0.30', '101397.00'), row('50.0', '0.40', '101397.00'), row('51.0', '100.00', '101379.00'), row('52.0', '101.00', '101380.00'), row('53.0', '102.00', '101402.00'), row('54.0', '103.00', '101403.00'), row('55.0', '104.00', '101404.00')].join('\n');
+  assert.equal(reports.compare(host, client).lines[0], '3 moments compared: the raft at most 0.00 m apart, its height over its own water at most 0.00 m apart; 5 with the joiner\'s clock catching up to the host\'s, or within 2 s after, left out');
+  const hurried = [row('1.0', '1.00', '0'), row('2.0', '13.00', '0'), row('3.0', '25.00', '0')].map((l) => l.replace('times=1.0', 'times=12.0')).join('\n');
+  assert.equal(reports.catchingUp(reports.raftRows(hurried)).size, 0);
+});
+
 test('a short skip the host counts as a jump is left out, though under the jump speed (T50: the glass sea is a few metres off)', () => {
   const row = (clock, x, jumps) => `clock=${clock} jumps=${jumps} player 1 player 2 | Log raft at (${x},0.50,0.00) water=0.40 heading=0 rudder=0 roll=0.0 blade=0.0`;
   const host = [row('1.00', '0.00', 3), row('2.00', '8.00', 4), row('3.00', '8.00', 4)].join('\n');
@@ -42,7 +51,7 @@ test('CRLF lines read the same as LF ones', () => {
 test('the thirty-second run: two players, the rudder hard over, the blade drawn with it', () => {
   const { host, client } = run('net30');
   assert.deepEqual(reports.compare(host, client).lines, [
-    '21 moments compared: the raft at most 0.54 m apart, its height over its own water at most 0.19 m apart',
+    "19 moments compared: the raft at most 0.54 m apart, its height over its own water at most 0.19 m apart; 2 with the joiner's clock catching up to the host's, or within 2 s after, left out",
     'host sees 2 players, client sees 2',
     "the host's rudder with the joiner at the tiller: 35 degrees (35 is hard over)",
     "the raft's blade as drawn (+ trailing edge to starboard): the host's 35.0 deg at rudder 35, the joiner's copy 35.0 deg at rudder 35 (B36)",
