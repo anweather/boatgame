@@ -385,6 +385,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     public override void OnNetworkSpawn()
     {
+        if (IsServer) Shared.LeapTogether = LeapPlannedEverywhere;
         if (!IsServer) StartCoroutine(JoiningPlanned());
         if (!IsServer) IceAskRpc();
     }
@@ -468,6 +469,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     public override void OnNetworkDespawn()
     {
+        if (Shared.LeapTogether == (System.Action<double, Vector2[], System.Action>)LeapPlannedEverywhere) Shared.LeapTogether = null;
         if (!IsServer)
         {
             double world = GameClock.World;

@@ -303,6 +303,8 @@ public sealed class CityIndoors
 
     public bool Held(int doorway) => swung.ContainsKey(doorway);
 
+    public int HeldUnder(int doorway) => swung.TryGetValue(doorway, out var s) ? s.under : -1;
+
     public bool HeldAs(int doorway, bool open, int under) => swung.TryGetValue(doorway, out var s) && s.open == open && s.under == under;
 
     public bool Swing(int doorway, DoorNow under, bool fromOutside, out bool open)

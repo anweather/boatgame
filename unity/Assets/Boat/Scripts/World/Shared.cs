@@ -145,6 +145,7 @@ public static class Shared
 
     public static System.Func<long> IslandsHere;
     public static System.Action<long> IslandsFollow;
+    public static System.Action<double, Vector2[], System.Action> LeapTogether;
 }
 
 public enum CharmKind
