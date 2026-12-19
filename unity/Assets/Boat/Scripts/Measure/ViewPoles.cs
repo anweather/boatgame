@@ -7,12 +7,12 @@ public static class ViewPoles
 {
     public static readonly float[] Distances = { 10f, 100f, 1000f, 5000f };
     static readonly float[] Bearings = { -22f, -9f, 3f, 14f };
-    const float Wide = 0.012f, Tall = 0.05f, Apart = 1.6f, Rise = 4f;
+    const float Wide = 0.012f, Tall = 0.05f, Apart = 3f, Rise = 4f, Paint = 0.7f;
 
     public static GameObject Stand(Transform eye)
     {
         var all = new GameObject("View poles");
-        var white = MaterialFaces.Materials.Coloured(KitLook.Cloth, Color.white, false, "View pole white");
+        var white = MaterialFaces.Materials.Coloured(KitLook.Cloth, new Color(Paint, Paint, Paint), false, "View pole white");
         var ground = Islands.Instance != null ? Islands.Instance.material : null;
         var f = eye.forward;
         f.y = 0f;
@@ -38,7 +38,10 @@ public static class ViewPoles
         b.transform.SetParent(all.transform, false);
         b.transform.SetPositionAndRotation(foot + Vector3.up * tall * 0.5f, Quaternion.LookRotation(way));
         b.transform.localScale = new Vector3(wide, tall, wide);
-        b.GetComponent<MeshRenderer>().sharedMaterial = m;
+        var drawn = b.GetComponent<MeshRenderer>();
+        drawn.sharedMaterial = m;
+        drawn.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        drawn.receiveShadows = false;
     }
 
     public static IEnumerable<string> Boxes(GameObject all, Camera cam)
