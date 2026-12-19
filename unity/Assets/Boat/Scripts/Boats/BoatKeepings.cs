@@ -1,4 +1,4 @@
-// What a boat holds only on the machine that runs her (#1407): the lashed tiller's course, her leaks, her sails' burns and parted sheets, and her motion; written by her runner, restored by the machine that takes her over, so a handover forgets nothing.
+// What a boat holds only on the machine that runs her (#1407): the lashed tiller's course, her leaks, her sails' burns and parted sheets, the harpoon gun's state and what its line holds (B519), and her motion; written by her runner, restored by the machine that takes her over, so a handover forgets nothing.
 using UnityEngine;
 
 public struct BoatKeepings : System.IEquatable<BoatKeepings>
@@ -11,6 +11,12 @@ public struct BoatKeepings : System.IEquatable<BoatKeepings>
     public float sailBurnt0, sailBurnt1, sailBurnt2, sailBurnt3;
     public byte sheetsParted;
     public Vector3 going, spin;
+    public byte gun, gunHeld;
+    public ulong gunHeldBoat;
+    public Vector3 gunAt, gunGoing, gunHeldLocal;
+    public float gunWound;
+
+    public const byte HeldNothing = 0, HeldFast = 1, HeldBoat = 2;
 
     public static BoatKeepings Of(BoatStep step, float pegHeading, bool pegByWheel, Vector3 going, Vector3 spin)
     {
@@ -51,11 +57,12 @@ public struct BoatKeepings : System.IEquatable<BoatKeepings>
     }
 
     public bool SameButMotion(BoatKeepings o) => pegHeading == o.pegHeading && pegByWheel == o.pegByWheel && holed == o.holed && fought == o.fought && burnt == o.burnt
-        && sailBurnt0 == o.sailBurnt0 && sailBurnt1 == o.sailBurnt1 && sailBurnt2 == o.sailBurnt2 && sailBurnt3 == o.sailBurnt3 && sheetsParted == o.sheetsParted;
+        && sailBurnt0 == o.sailBurnt0 && sailBurnt1 == o.sailBurnt1 && sailBurnt2 == o.sailBurnt2 && sailBurnt3 == o.sailBurnt3 && sheetsParted == o.sheetsParted
+        && gun == o.gun && gunHeld == o.gunHeld && gunHeldBoat == o.gunHeldBoat && gunHeldLocal == o.gunHeldLocal;
 
-    public bool Equals(BoatKeepings o) => SameButMotion(o) && going == o.going && spin == o.spin;
+    public bool Equals(BoatKeepings o) => SameButMotion(o) && going == o.going && spin == o.spin && gunAt == o.gunAt && gunGoing == o.gunGoing && gunWound == o.gunWound;
 
     public override bool Equals(object o) => o is BoatKeepings k && Equals(k);
 
-    public override int GetHashCode() => System.HashCode.Combine(pegHeading, holed, fought, burnt, sailBurnt0, sheetsParted, going, spin);
+    public override int GetHashCode() => System.HashCode.Combine(pegHeading, holed, fought, burnt, sailBurnt0, sheetsParted, going, System.HashCode.Combine(spin, gun, gunHeldBoat, gunAt));
 }

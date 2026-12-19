@@ -19,6 +19,7 @@ public sealed class BoatHarpoon
     Vector2 aimShared;
     Vector3 shownAt, lastShown;
     HarpoonGun.State shownState;
+    ulong heldBoat;
 
     public BoatHarpoon(Boat boat)
     {
@@ -170,8 +171,40 @@ public sealed class BoatHarpoon
         }
         if (found && struck != null && struck.TryGetComponent(out Boat other) && other.Afloat.Resting) other.Afloat.Stir();
         if (found && struck != null && !struck.isKinematic) body = new UnityBody(struck, struck.transform);
+        heldBoat = body != null && struck.TryGetComponent(out Boat held) && held.Sharing.Shared is { IsSpawned: true } shared ? shared.Id + 1 : 0;
         if (found) Debug.Log($"HARPOON {boat.name} struck {(struck != null ? struck.name : "fast ground")} {nearest:0.0} m along the step");
         return found;
+    }
+
+    internal void Into(ref BoatKeepings k)
+    {
+        k.gun = (byte)Gun.Now;
+        k.gunAt = Gun.HarpoonAt;
+        k.gunGoing = Gun.Harpoon.going;
+        k.gunWound = Gun.Wound;
+        if (Gun.Now != HarpoonGun.State.Holding) return;
+        k.gunHeld = Gun.HeldFast ? BoatKeepings.HeldFast : heldBoat > 0 ? BoatKeepings.HeldBoat : BoatKeepings.HeldNothing;
+        k.gunHeldBoat = k.gunHeld == BoatKeepings.HeldBoat ? heldBoat : 0;
+        k.gunHeldLocal = Gun.HeldLocal;
+    }
+
+    internal void Keep(BoatKeepings k)
+    {
+        var now = (HarpoonGun.State)k.gun;
+        IBody held = null;
+        if (now == HarpoonGun.State.Holding)
+            held = k.gunHeld == BoatKeepings.HeldFast ? HarpoonGun.FastAt(k.gunAt) : k.gunHeld == BoatKeepings.HeldBoat ? BodyOf(k.gunHeldBoat) : null;
+        heldBoat = held != null && k.gunHeld == BoatKeepings.HeldBoat ? k.gunHeldBoat : 0;
+        Gun.Keep(now, new Throwing.Thrown { at = k.gunAt, going = k.gunGoing }, k.gunWound, held, k.gunHeldLocal);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "HARPOON {0} kept: {1}{2}, wound {3:0.0} s", boat.name, Gun.Now, now == HarpoonGun.State.Holding ? held != null ? Gun.HeldFast ? " fast in the ground" : " holding a boat" : " (what it held is gone: the line cut)" : "", Gun.Wound));
+    }
+
+    IBody BodyOf(ulong idPlusOne)
+    {
+        foreach (var b in Every<Boat>.All)
+            if (b != null && b != boat && !b.Stowed && b.Body != null && b.Sharing.Shared is { IsSpawned: true } shared && shared.Id + 1 == idPlusOne)
+                return new UnityBody(b.Body, b.Body.transform);
+        return null;
     }
 
     bool Own(RaycastHit h)
