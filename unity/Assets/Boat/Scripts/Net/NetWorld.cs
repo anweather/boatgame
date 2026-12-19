@@ -123,6 +123,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
     public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
     public void BellRung(bool brought) => BellRungRpc(brought);
+    public void PoleBlow(int kind, Vector3 at, float strength) => PoleBlowRpc(kind, at, strength);
     public void Switch(int kind) => SwitchRpc(kind);
     public void SwitchSound(int kind) => SwitchSoundRpc(kind);
     public void Deed(int deed, float hour, Vector2 place) => DeedRpc(deed, hour, place);
@@ -217,6 +218,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         if (DockBell.Instance != null) DockBell.Instance.Toll(tolls);
     }
+
+    [Rpc(SendTo.Everyone)]
+    public void PoleBlowRpc(int kind, Vector3 at, float strength) => PolesHeld.Heard((PoleSound)kind, at, strength);
 
     [Rpc(SendTo.Everyone)]
     public void BellRungRpc(bool brought)
