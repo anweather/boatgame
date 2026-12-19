@@ -58,8 +58,8 @@ public class BoatsPart : ScenePart
 
     public static void PutWater(SceneBuild scene)
     {
-        scene.Put("bilge", Mat("Bilge water", Lit(), new Color(0.12f, 0.22f, 0.22f), smoothness: 0.9f));
-        scene.Put("bilge below", NoSkyIn(Mat("Bilge water below a deck", Lit(), new Color(0.03f, 0.04f, 0.035f), smoothness: 0.45f)));
+        scene.Put("bilge", Mat("Bilge water", Kit(), new Color(0.12f, 0.22f, 0.22f), smoothness: 0.9f));
+        scene.Put("bilge below", NoSkyIn(Mat("Bilge water below a deck", Kit(), new Color(0.03f, 0.04f, 0.035f), smoothness: 0.45f)));
         scene.Put("mask", Mat("Hull mask", Shader.Find("Boat/Hull Mask"), Color.white));
     }
 

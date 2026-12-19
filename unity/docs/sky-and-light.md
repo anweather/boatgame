@@ -647,9 +647,13 @@ compare two runs; a views line's `fog=<0 to 1>` holds a fog bank over the camera
 `AiredBy` draw a colour toward the air's (`unity_FogColor`) by it; `EarthBent` sinks a far shape by the curve of the
 world (one radius, the pace's dial, B175: `_WorldShape` from `WorldShapes.Now`, read by `WorldBend` and `WorldShell`, also `SkyCommon`'s `Earth`; `islands-and-land.md`, "The world's radius"). Every shader of ours draws by it in place of URP's `MixFog`: bird,
 fish, grass, the ground, reef, spray, footprints, smoke, the fog wall, the sea, the far island, its cap, its rain and the
-forest's trees. URP's Lit things (the boats, the players, the palms, the village) still take URP's fog, its density
-matched to the air at `Air.LitMatchedAt` (1.5 km: `sqrt(1/(reach * 1500) + extra^2)`, within 0.05 of the air to 2 km;
-`AirTests`), so the palms between 1 and 2 km of the home island are no longer paler than its ground. Rain and fog hide a
+forest's trees. Since F08 the lit things too (the building kit, so the boats and the village; the sail, the palms, the
+players' hands and sleeves, the bilge water, heaped sand; the city's doorways and test ground) take the air by
+`Air/Shaders/AiredLit.hlsl`'s `AiredOrSceneFog`, and no material of the game is URP's Lit (`tools/check/one-air.test.mjs`);
+URP's fog, its density matched to the air at `Air.LitMatchedAt` (1.5 km), is left only where no air is written (`_Air` 0:
+the workbenches and the city's test ground, which have no sky). Before, a white pole at 5 km took 2.5 times the haze of
+the land beside it (`tools/views/far/f08-pole-views.txt`, `python tools/views/pole_haze.py <take>`: each pole and land block
+at 1 and 5 km against its own at 100 m, fair and grey, noon and sunset; delta E 5.7 to 7.0 at 5 km before, 3.1 at most after). Rain and fog hide a
 shape as the scene's fog did (within 0.04 of it, `AirTests`); the sky's own murk and fog (`Sky.shader`) are as they were.
 `Air.Seen(d)` is the same model in C#. Since B168 every island has a far shape (`FarShapes`, `islands-and-land.md` "How
 far things are drawn"), drawn until the air leaves less than 1/255 of it (`Reach.AirSeenTo`); B167's fade-out of the

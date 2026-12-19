@@ -24,10 +24,10 @@ foreach (var side in new[] { 0, 1 }) { bool l = side == 0;
   Bone(l ? UnityEngine.HumanBodyBones.LeftFoot : UnityEngine.HumanBodyBones.RightFoot, 0.04f); }
 var parts = new System.Collections.Generic.List<(UnityEngine.Transform t, bool round, string n)>();
 foreach (var mf in b.transform.Find("Look").GetComponentsInChildren<UnityEngine.MeshFilter>(true)) { var n = mf.name; if (mf.sharedMesh == null || !mf.gameObject.activeInHierarchy) continue; if (n.StartsWith("Logs ") || !(n.StartsWith("Log") || n == "Cross beam" || n == "Mast" || n == "Yard")) continue; parts.Add((mf.transform, mf.sharedMesh.name == "Cylinder", n)); }
-var kit = new System.Collections.Generic.List<(UnityEngine.Transform t, ShipParts.Part p, string n)>(); var drawnLogs = b.transform.Find("Look")?.Find("Logs");
-if (drawnLogs != null) foreach (var p in RaftParts.Hull(new RaftParts.Raft(b.design.length, b.design.beam, b.design.depth))) if (p.kind == ShipParts.Kind.Keel || p.kind == ShipParts.Kind.Beam) kit.Add((drawnLogs, p, p.kind == ShipParts.Kind.Keel ? "Logs log" : "Logs beam"));
-float KitDepth(UnityEngine.Transform t, ShipParts.Part pt, UnityEngine.Vector3 w, float r) { var q = UnityEngine.Quaternion.Inverse(pt.turn) * (t.InverseTransformPoint(w) - pt.at); var h = pt.size * 0.5f;
-  if (pt.shape == ShipParts.Shape.Box) return UnityEngine.Mathf.Min(h.x + r - UnityEngine.Mathf.Abs(q.x), UnityEngine.Mathf.Min(h.y + r - UnityEngine.Mathf.Abs(q.y), h.z + r - UnityEngine.Mathf.Abs(q.z)));
+var kit = new System.Collections.Generic.List<(UnityEngine.Transform t, BuiltParts.Part p, string n)>(); var drawnLogs = b.transform.Find("Look")?.Find("Logs");
+if (drawnLogs != null) foreach (var p in RaftParts.Hull(new RaftParts.Raft(b.design.length, b.design.beam, b.design.depth))) if (p.kind == BuiltParts.Kind.Keel || p.kind == BuiltParts.Kind.Beam) kit.Add((drawnLogs, p, p.kind == BuiltParts.Kind.Keel ? "Logs log" : "Logs beam"));
+float KitDepth(UnityEngine.Transform t, BuiltParts.Part pt, UnityEngine.Vector3 w, float r) { var q = UnityEngine.Quaternion.Inverse(pt.turn) * (t.InverseTransformPoint(w) - pt.at); var h = pt.size * 0.5f;
+  if (pt.shape == BuiltParts.Shape.Box) return UnityEngine.Mathf.Min(h.x + r - UnityEngine.Mathf.Abs(q.x), UnityEngine.Mathf.Min(h.y + r - UnityEngine.Mathf.Abs(q.y), h.z + r - UnityEngine.Mathf.Abs(q.z)));
   return UnityEngine.Mathf.Min(h.x + r - new UnityEngine.Vector2(q.x, q.y).magnitude, h.z + r - UnityEngine.Mathf.Abs(q.z)); }
 float Depth(UnityEngine.Transform t, bool round, UnityEngine.Vector3 w, float r) { var p = t.InverseTransformPoint(w); var sc = t.lossyScale;
   if (round) { float d = new UnityEngine.Vector2(p.x * sc.x, p.z * sc.z).magnitude; return UnityEngine.Mathf.Min(0.5f * sc.x + r - d, sc.y + r - UnityEngine.Mathf.Abs(p.y) * sc.y); }

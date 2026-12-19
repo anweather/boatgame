@@ -24,6 +24,7 @@ Shader "Boat/DoorwayDark"
             #pragma multi_compile_fog
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "../../../Air/Shaders/AiredLit.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Dark;
@@ -55,7 +56,7 @@ Shader "Boat/DoorwayDark"
             {
                 float far = distance(input.positionWS, _WorldSpaceCameraPos);
                 half dark = smoothstep(_Clear.x, _Clear.y, far);
-                return half4(MixFog(_Dark.rgb, input.fog), dark);
+                return half4(AiredOrSceneFog(_Dark.rgb, input.positionWS, input.fog), dark);
             }
             ENDHLSL
         }

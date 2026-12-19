@@ -1,0 +1,7 @@
+# F08: white poles of the building kit's material, each beside a block of the island's ground, at 10 m, 100 m, 1 km and 5 km off the eye, fair and grey, noon and sunset: one fog law.
+# node tools/views/views.mjs tools/views/far/f08-pole-views.txt <folder>; python tools/views/pole_haze.py <folder>
+# name  hour  place  yaw  pitch  fov  weather  with  near
+poles-noon-fair      12    sea:300,1.7   out   0   60  -                                   poles  -
+poles-noon-grey      12    sea:300,1.7   out   0   60  humidity=0.8,overcast=0.8,mid=0.6   poles  -
+poles-sunset-fair    17.9  sea:300,1.7   out   0   60  -                                   poles  -
+poles-sunset-grey    17.9  sea:300,1.7   out   0   60  humidity=0.8,overcast=0.8,mid=0.6   poles  -

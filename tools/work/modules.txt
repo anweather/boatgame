@@ -67,7 +67,7 @@ module paths    uses world
 module landplan uses world paths
 module valleychem uses world landplan chemistry
 module patches  uses world
-module materials uses world
+module materials uses world air
 module goals    uses world
 module games    uses world
 module talk     uses world goals
