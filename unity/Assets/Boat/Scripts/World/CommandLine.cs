@@ -41,6 +41,7 @@ public static class CommandLine
         new("-city-doors-film", "measure", "off"),
         new("-city-doors-test", "measure", "off"),
         new("-city-doors-two", "measure", "off"),
+        new("-city-hour", "measure", "unset: the rounds at CityDoorsTwo.StartsAt, whatever the city's hour"),
         new("-city-sail", "measure", "off"),
         new("-city-stand", "measure", "off"),
         new("-city-stand-hour", "measure", "12 (CityWalk.StandHour)"),

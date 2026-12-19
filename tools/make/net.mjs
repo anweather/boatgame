@@ -12,11 +12,13 @@ moment of the shared clock, whether each sees both players, the host's rudder an
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
 settings are copied aside first and put back after. --three: a second joiner too (client2.txt, client2.log,
 client2film), set beside the host as the first is. --raft-log: each copy also writes the raft's place at every network
-tick (host-raft.txt, client-raft.txt; B386). Any printed line saying FAIL fails the run (exit 1).`;
+tick (host-raft.txt, client-raft.txt; B386). --args: print the mode's switches for the host and the joiner as JSON and
+start nothing. Any printed line saying FAIL fails the run (exit 1).`;
 
 const three = process.argv.includes('--three');
+const argsOnly = process.argv.includes('--args');
 const raftLog = process.argv.includes('--raft-log');
-const [folder, secondsArg, howArg, mode] = process.argv.slice(2).filter((a) => a !== '--three' && a !== '--raft-log');
+const [folder, secondsArg, howArg, mode] = process.argv.slice(2).filter((a) => a !== '--three' && a !== '--raft-log' && a !== '--args');
 if (!folder || folder === '--help' || folder === '-h') { console.log(usage); process.exit(folder ? 0 : 1); }
 const ShortestRun = 50;
 const run = Number(secondsArg ?? 60);
@@ -40,6 +42,7 @@ function crewFolder(who, fresh) {
   return dir;
 }
 
+const CityHour = '19';
 const modes = {
   undefined: { joiner: ['-net-test-tiller'], hoster: [], aboard: true },
   pull: { joiner: ['-net-test-overboard'], hoster: ['-net-test-pull'], aboard: true },
@@ -96,10 +99,10 @@ const modes = {
   boats: { joiner: ['-net-test-save-boats'], hoster: ['-net-test-save-boats'], aboard: false },
   skips: { joiner: ['-net-test-skips'], hoster: ['-net-test-skips'], aboard: false },
   citysail: { joiner: ['-made-islands', '-sail-in', 'bone:13'], hoster: ['-made-islands', '-sail-in', 'bone:13'], aboard: false },
-  citytwo: { joiner: ['-start-hour', '15', '-city-doors-two'], hoster: ['-start-hour', '15', '-made-islands', '-sail-in', 'bone:13', '-city-doors-two'], aboard: false },
+  citytwo: { joiner: ['-start-hour', '15', '-city-hour', CityHour, '-city-doors-two'], hoster: ['-start-hour', '15', '-city-hour', CityHour, '-made-islands', '-sail-in', 'bone:13', '-city-doors-two'], aboard: false },
   citylate: { joiner: ['-city', '-net-test-city-late'], hoster: ['-city', '-net-test-city-late'], aboard: false, joinAfter: 120000 },
-  cityawayjoiner: { joiner: ['-start-hour', '15', '-city-doors-two', '-city-doors-away', '-city-doors-away-joiner'], hoster: ['-start-hour', '15', '-made-islands', '-sail-in', 'bone:13', '-city-doors-two', '-city-doors-away', '-city-doors-away-joiner'], aboard: false, joinAfter: 90000 },
-  cityaway: { joiner: ['-start-hour', '15', '-city-doors-two', '-city-doors-away'], hoster: ['-start-hour', '15', '-made-islands', '-sail-in', 'bone:13', '-city-doors-two', '-city-doors-away'], aboard: false },
+  cityawayjoiner: { joiner: ['-start-hour', '15', '-city-hour', CityHour, '-city-doors-two', '-city-doors-away', '-city-doors-away-joiner'], hoster: ['-start-hour', '15', '-city-hour', CityHour, '-made-islands', '-sail-in', 'bone:13', '-city-doors-two', '-city-doors-away', '-city-doors-away-joiner'], aboard: false, joinAfter: 90000 },
+  cityaway: { joiner: ['-start-hour', '15', '-city-hour', CityHour, '-city-doors-two', '-city-doors-away'], hoster: ['-start-hour', '15', '-city-hour', CityHour, '-made-islands', '-sail-in', 'bone:13', '-city-doors-two', '-city-doors-away'], aboard: false },
   version: { joiner: ['-net-version', '0.0.0-older'], hoster: [], aboard: true, apart: 'the joiner is turned away' },
   washupfar: { joiner: ['-net-test-washup', '-net-test-washup-far'], hoster: ['-net-test-still', '-net-test-washup-host'], aboard: true },
   fly: { joiner: ['-net-test-fly'], hoster: ['-net-test-fly'], aboard: true },
@@ -132,6 +135,7 @@ if (mode === 'undefined' || (mode !== undefined && !Object.hasOwn(modes, mode)))
   process.exit(1);
 }
 const flags = modes[mode ?? 'undefined'];
+if (argsOnly) { console.log(JSON.stringify({ hoster: flags.hoster, joiner: flags.joiner })); process.exit(0); }
 const joins = (flags.joinAfter ?? 0) / 1000;
 if (joins > 0 && run < joins + ShortestRun) {
   console.log(`net.mjs: a ${mode} run needs at least ${joins + ShortestRun} s, not ${run}: its friend joins ${joins} s in, and a copy needs ${ShortestRun} s from its start to grow its island and report`);

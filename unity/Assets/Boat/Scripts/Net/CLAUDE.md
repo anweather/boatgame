@@ -323,6 +323,15 @@ stops only this clone's build, by its path, never another clone's.
   home doors by hand, one a round (`Measure/CityDoorsTwo`); `reports.cityTwo` says whether every push was seen open on both.
   Since C80 its agreement leaves out the joiner's reports before it has the host's clock (`clock=0.00`, its raft where
   its own start left it: the one failing line of every citytwo run, 1,009 m apart at 0.0 s).
+  Its rounds begin at an hour of the city's own sky, not the home's (#1291; since #1400 the city keeps the hours over
+  it, and -start-hour 15 put its rounds at 4:42, every home locked): `-city-hour 19` (net.mjs's `CityHour`, the same in
+  every city door mode, `net.test.mjs`) has both machines find the first world time from 200 s at which the city's hour
+  is 19, the host leaps the shared clock there (`Shared.LeapTogether`, `NetWorld.LeapPlannedEverywhere`) and the rounds
+  begin 10 s after. 19:00 is after the 18:30 homecoming, whose people open and shut the very doors pushed (a door chosen
+  shut and opened by its owner before the push), and early enough that cityaway's pushes away end before the 23:00
+  lock-up (at 19:30 its last ones met locked doors). Each round logs every pushed door on each machine (`each door:`,
+  open or shut, the code its swing was kept under and the people's code now), and a push waits up to 4 s for a clear
+  line from the eye to the leaf, logging what stood in it (`CITY WALK door`; #1424's rib house wall was found so).
 - `cityaway` (620, C80): citytwo, then the host carried 6 km off until its city is let go while the joiner pushes ten
   more home doors, which the host keeps by the city and takes as its doors are made again (`../City/CLAUDE.md`, "Two
   machines"); `reports.cityAway` says whether all ten are open on both.
