@@ -98,7 +98,7 @@ test('show names a chore its chore/ branch from its kind:chore label, a fault it
 test('next by REST says what can be started, and leaves out pull requests', () => {
   const r = standIn().run('next');
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /Can be started, in order:\n {2}Q2 /);
+  assert.match(r.stdout, /Can be started, by priority \(p1, p2, p3, then none\), then in order:\n {2}Q2 /);
   assert.doesNotMatch(r.stdout, /^ {2}Q3 /m);
   assert.doesNotMatch(r.stdout, /a pull request/);
 });
