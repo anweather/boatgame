@@ -711,6 +711,18 @@ export function flax(logs) {
   return lines;
 }
 
+export const TowOwnRuns = 10, TowOwnPulls = 3;
+
+export function towOwn(logs) {
+  const rows = (log, who) => linesOf(log).map((l) => new RegExp(`NET TOWOWN clock=([\\d.]+) ${who} runs=(\\w+) towed=(\\w+) pull=(-?\\d+) pace=([\\d.]+) apart=(-?[\\d.]+)`).exec(l)).filter(Boolean).map((m) => ({ clock: Number(m[1]), runs: m[2] === 'True', towed: m[3] === 'True', pull: Number(m[4]), pace: Number(m[5]), apart: Number(m[6]) }));
+  const joiner = rows(logs.client, 'joiner').filter((r) => r.runs && r.towed), host = rows(logs.host, 'host').filter((r) => r.towed);
+  if (!joiner.length) return ['towown: FAIL, the joiner never ran the raft with the log astern'];
+  const pulled = joiner.filter((r) => r.pull > 0);
+  const ok = joiner.length >= TowOwnRuns && pulled.length >= TowOwnPulls;
+  const most = (rs, k) => (rs.length ? Math.max(...rs.map((r) => r[k])) : 0);
+  return [`towown: the joiner ran the raft with the log astern ${joiner.length} seconds and felt the line pull at ${pulled.length} of them (at most ${most(joiner, 'pull')} N), her pace at most ${most(joiner, 'pace').toFixed(2)} m/s; the log at most ${most(host, 'apart').toFixed(1)} m from her stern on the host, ${most(joiner, 'apart').toFixed(1)} m on the joiner${ok ? '' : ` (FAIL, at least ${TowOwnRuns} seconds run and ${TowOwnPulls} pulled, #1378)`}`];
+}
+
 export function jump(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET JUMP clock=([\d.]+) \w+ has the joiner (\w+) at ([-\d.]+),([-\d.]+),([-\d.]+)/.exec(l)).filter(Boolean).map((m) => [m[1], { on: m[2], at: [parseFloat(m[3]), parseFloat(m[4]), parseFloat(m[5])] }]));
   const host = rowsOf(logs.host), joiner = rowsOf(logs.client);

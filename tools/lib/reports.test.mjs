@@ -966,3 +966,13 @@ test('pennant: the moments a boat tumbles or spins in a wave (turning over 45 de
   assert.equal(r.kinds.breeze.n, 1);
   assert.match(r.lines[0], /2 while a boat tumbles or spins left out/);
 });
+
+test('towOwn: a friend running her own boat with a log astern must feel the line pull on her own machine (#1378)', () => {
+  const row = (who, clock, runs, pull) => `NET TOWOWN clock=${clock}.0 ${who} runs=${runs} towed=True pull=${pull} pace=1.20 apart=6.0`;
+  const host = Array.from({ length: 12 }, (_, i) => row('host', i, 'False', 0)).join('\n');
+  const felt = Array.from({ length: 12 }, (_, i) => row('joiner', i, 'True', i % 2 ? 300 : 0)).join('\n');
+  const none = Array.from({ length: 12 }, (_, i) => row('joiner', i, 'True', 0)).join('\n');
+  assert.doesNotMatch(reports.towOwn({ host, client: felt })[0], /FAIL/);
+  assert.match(reports.towOwn({ host, client: none })[0], /FAIL/);
+  assert.match(reports.towOwn({ host, client: '' })[0], /FAIL, the joiner never ran/);
+});
