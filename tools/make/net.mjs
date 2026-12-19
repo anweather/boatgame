@@ -104,7 +104,7 @@ const modes = {
   citysail: { joiner: ['-made-islands', '-sail-in', 'bone:13'], hoster: ['-made-islands', '-sail-in', 'bone:13'], aboard: false },
   citytwo: { joiner: ['-start-hour', '15', '-city-hour', CityHour, '-city-doors-two'], hoster: ['-start-hour', '15', '-city-hour', CityHour, '-made-islands', '-sail-in', 'bone:13', '-city-doors-two'], aboard: false },
   citylate: { joiner: ['-city', '-net-test-city-late'], hoster: ['-city', '-net-test-city-late'], aboard: false, joinAfter: 120000 },
-  cityawaylate: { joiner: ['-start-hour', '15', '-net-test-city-late', '-net-test-city-late-away'], hoster: ['-start-hour', '15', '-made-islands', '-sail-in', 'bone:13', '-net-test-city-late', '-net-test-city-late-away'], aboard: false, joinAfter: 200000 },
+  cityawaylate: { joiner: ['-start-hour', '15', '-net-test-city-late', '-net-test-city-late-away'], hoster: ['-start-hour', '15', '-made-islands', '-sail-in', 'bone:13', '-net-test-city-late', '-net-test-city-late-away'], aboard: false, joinAfter: 300000 },
   cityawayjoiner: { joiner: ['-start-hour', '15', '-city-hour', CityHour, '-city-doors-two', '-city-doors-away', '-city-doors-away-joiner'], hoster: ['-start-hour', '15', '-city-hour', CityHour, '-made-islands', '-sail-in', 'bone:13', '-city-doors-two', '-city-doors-away', '-city-doors-away-joiner'], aboard: false, joinAfter: 90000 },
   cityaway: { joiner: ['-start-hour', '15', '-city-hour', CityHour, '-city-doors-two', '-city-doors-away'], hoster: ['-start-hour', '15', '-city-hour', CityHour, '-made-islands', '-sail-in', 'bone:13', '-city-doors-two', '-city-doors-away'], aboard: false },
   version: { joiner: ['-net-version', '0.0.0-older'], hoster: [], aboard: true, apart: 'the joiner is turned away' },

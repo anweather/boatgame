@@ -2,7 +2,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A great city's doors pushed before a friend joins (B453; tools/make/net.mjs <folder> 260 local citylate, -city -net-test-city-late): the host pushes five shut home doors open by hand's push alone, the joiner comes later and logs when its doors are made, and the two machines' CITY DOORS hashes must agree from then. With -net-test-city-late-away (#1401; net.mjs <folder> 380 local cityawaylate, in the sailing world) the host then flies AwayOff off the quay's end until its city is let go, its swings kept, and stays away; the joiner joins after, lays the city and logs the doors held by a hand as it has them.
+// A great city's doors pushed before a friend joins (B453; tools/make/net.mjs <folder> 260 local citylate, -city -net-test-city-late): the host pushes five shut home doors open by hand's push alone, the joiner comes later and logs when its doors are made, and the two machines' CITY DOORS hashes must agree from then. With -net-test-city-late-away (#1401; net.mjs <folder> 480 local cityawaylate, in the sailing world) the host then flies AwayOff off the quay's end until its city is let go, its swings kept, and stays away; the joiner joins after, lays the city and logs the doors held by a hand as it has them.
 public class NetCityLateTest : MonoBehaviour
 {
     public const int Pushes = 5;
