@@ -291,6 +291,8 @@ task's issue names the commit that last held its write-up, its log and its pictu
 - **The board** is the GitHub Project "Boat Game" (https://github.com/users/anweather/projects/4): every open task and idea a
   card, in columns by status (Ideas, Later, Waiting on the user, Blocked, Ready, In progress, Done), with its theme and epic
   as fields. `set` and `take` move a task's card; `node tools/work/issues.mjs board` puts every card right.
+  Its Priority field and the label `priority:p1|p2|p3` (the user, 2026-12-19: p1 what a player sees or feels, p2 new play,
+  p3 tools, tidy code and test speed) order the queue: `next` lists and `take` takes p1, p2, p3, then none, each kept in order.
 - **Ideas come in as issues** labelled `idea` and `needs-grooming`: from GitHub (the Idea form, or any new issue given the
   `idea` label) or `node tools/work/issues.mjs idea "<a line>"`. `node tools/work/issues.mjs ideas` lists what waits. Grooming is
   the curator's: an idea becomes one or more tasks under a feature (`backlog.mjs add`, then
