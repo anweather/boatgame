@@ -966,6 +966,18 @@ test('pennant: the moments a boat tumbles or spins in a wave (turning over 45 de
   assert.equal(r.kinds.breeze.n, 1);
   assert.match(r.lines[0], /2 while a boat tumbles or spins left out/);
 });
+
+test('the handover run: the leak and the lashed tiller kept by each machine that takes the raft, a peg turned north failing it (B517)', () => {
+  const row = (who, w, here, holed, peg, heading) => `NET HANDOVER ${who} world=${w}.0 runs=${here ? 'here' : 'there'} holed=${holed} pegged=1 peg=${peg} heading=${heading} owner=0`;
+  const client = ["NET HANDOVER the joiner's machine runs the raft: it holes her (2.00), sets her sail and lashes her tiller at 200.0 deg",
+    row('joiner', 1, true, '2.00', '200.0', '200.0'), row('joiner', 2, false, '2.00', '200.0', '200.0'), row('joiner', 3, true, '2.00', '200.0', '201.0'), row('joiner', 4, true, '2.00', '200.0', '199.0')].join('\n');
+  const good = [row('host', 0, true, '0.00', '0.0', '90.0'), 'NET HANDOVER the host swims to 300 m off the raft at (1, 2)', row('host', 1, false, '0.00', '0.0', '200.0'), row('host', 2, true, '2.00', '200.0', '200.0'), row('host', 3, false, '2.00', '200.0', '200.0'), 'NET HANDOVER the joiner has left', row('host', 5, false, '2.00', '200.0', '198.0'), 'NET HANDOVER the host swims back to 300 m off the raft, asleep at (1, 2)', row('host', 6, true, '2.00', '200.0', '198.0')].join('\n');
+  const lines = reports.handover({ host: good, client });
+  assert.equal(lines.filter((l) => l.includes('FAIL')).length, 0, lines.join('\n'));
+  const north = good.replace("host world=2.0 runs=here holed=2.00 pegged=1 peg=200.0 heading=200.0", "host world=2.0 runs=here holed=0.00 pegged=1 peg=0.0 heading=150.0");
+  assert.match(reports.handover({ host: north, client })[1], /FAIL: the leak changed, the peg changed, heading over 25 deg off/);
+});
+
 test('pennant: a moment the host has the wind turn between its rows, the joiner not yet in the host\'s wind, or the host\'s own pennant swinging over 30 degrees within a row, is left out (#1434)', () => {
   const row = (who, clock, pennant, way, strength) => `t=1.0 ${who} listening=True clients=2 clock=${clock} world=1 hour=1 times=1.0 | Log raft at (1.00,0.00,2.00) water=0.00 heading=139 rudder=0 roll=-2.0 blade=0.0 pennant=${pennant} | wind toward ${way} at ${strength} breeze none`;
   const steady = (who, from, to, pennant, way) => Array.from({ length: to - from + 1 }, (_, i) => row(who, `${from + i}.00`, pennant, way, '2.000'));
@@ -978,6 +990,7 @@ test('pennant: a moment the host has the wind turn between its rows, the joiner 
   const never = joiner.replace(/wind toward [\d.]+ at [\d.]+/g, 'wind toward 215.00 at 1.600');
   assert.match(reports.pennant(host, never).lines[0], /FAIL, the joiner not in the host's wind/);
 });
+
 test('cityAwayLate: a friend joining after the host left a city takes the swings the host kept (#1401)', () => {
   const host = ['NET CITYLATE the host pushed doorway 5 at 76.5 s of the world, alone: open', 'NET CITYLATE the host pushed doorway 6 at 78.5 s of the world, alone: open', 'NET CITYLATE the host pushed doorway 7 at 80.5 s of the world, alone: open', 'NET CITYLATE the host away, its city let go at 95.0 s of the world, 2 swings kept, players 1; of its pushes kept: 5:open 6:open'].join('\n');
   const made = "NET CITYLATE the joiner's doors made at 300.0 s of the world";

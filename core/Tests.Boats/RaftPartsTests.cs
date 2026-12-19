@@ -8,7 +8,7 @@ public class RaftPartsTests
     static readonly RaftParts.Raft Raft = new(4f, 2.4f, 0.4f);
     const float HalfWidth = 1.2f;
 
-    static (Vector3 min, Vector3 max) Bounds(ShipParts.Part p)
+    static (Vector3 min, Vector3 max) Bounds(BuiltParts.Part p)
     {
         var min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
         var max = new Vector3(float.MinValue, float.MinValue, float.MinValue);
@@ -20,7 +20,7 @@ public class RaftPartsTests
         return (min, max);
     }
 
-    static bool Touch(ShipParts.Part a, ShipParts.Part b, float slack)
+    static bool Touch(BuiltParts.Part a, BuiltParts.Part b, float slack)
     {
         var (amin, amax) = Bounds(a);
         var (bmin, bmax) = Bounds(b);
@@ -43,7 +43,7 @@ public class RaftPartsTests
     [Test]
     public void EveryFixedPartRestsOnOrIsLashedToAnother()
     {
-        var all = new List<ShipParts.Part>(RaftParts.Hull(Raft));
+        var all = new List<BuiltParts.Part>(RaftParts.Hull(Raft));
         all.AddRange(RaftParts.OarRest(Raft, -1, HalfWidth));
         all.AddRange(RaftParts.OarRest(Raft, 1, HalfWidth));
         all.AddRange(RaftParts.SteerRest(Raft));
@@ -63,7 +63,7 @@ public class RaftPartsTests
         foreach (int side in new[] { -1, 1 })
         {
             var pivot = RaftParts.OarPivot(Raft, side, HalfWidth);
-            var pins = RaftParts.OarRest(Raft, side, HalfWidth).FindAll(p => p.kind == ShipParts.Kind.Post);
+            var pins = RaftParts.OarRest(Raft, side, HalfWidth).FindAll(p => p.kind == BuiltParts.Kind.Post);
             Assert.That(pins.Count, Is.EqualTo(2));
             foreach (var pin in pins)
             {

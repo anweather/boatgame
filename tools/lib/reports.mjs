@@ -1791,6 +1791,48 @@ export function slowFrames(logs) {
 
 export const FarLeaveKeptWithin = 30;
 
+export const HandoverPegWithin = 1, HandoverHoledWithin = 0.01, HandoverHeadingWithin = 25;
+
+const handoverRows = (log, who) => linesOf(log).map((l) => new RegExp(`NET HANDOVER ${who} world=([\\d.]+) runs=(here|there) holed=(-?[\\d.]+) pegged=(\\d) peg=([\\d.]+) heading=([\\d.]+)`).exec(l)).filter(Boolean)
+  .map((m) => ({ world: +m[1], here: m[2] === 'here', holed: +m[3], pegged: m[4] === '1', peg: +m[5], heading: +m[6] }));
+
+const turnApart = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
+
+export function handover(logs) {
+  const out = [];
+  const set = /NET HANDOVER the joiner's machine runs the raft: it holes her \(([\d.]+)\), sets her sail and lashes her tiller at ([\d.]+) deg/.exec(logs.client ?? '');
+  if (!set) return ['handover: FAIL, the joiner never holed the raft and lashed her tiller'];
+  const holed = +set[1], peg = +set[2];
+  out.push(`handover: the joiner holed the raft (${holed.toFixed(2)}) and lashed her tiller at ${peg.toFixed(1)} deg`);
+  const from = (log, mark) => { const t = log ?? ''; const i = t.indexOf(mark); return i < 0 ? '' : t.slice(i); };
+  const host = handoverRows(from(logs.host, 'NET HANDOVER the host swims'), 'host'), joiner = handoverRows(from(logs.client, "NET HANDOVER the joiner's machine runs the raft:"), 'joiner');
+  const runs = (rows) => {
+    const spells = [];
+    for (const r of rows) {
+      if (r.here && (!spells.length || spells.at(-1).done)) spells.push({ rows: [], done: false });
+      if (r.here) spells.at(-1).rows.push(r);
+      else if (spells.length) spells.at(-1).done = true;
+    }
+    return spells.filter((x) => x.rows.length);
+  };
+  const judge = (what, rows) => {
+    if (!rows || !rows.length) return `handover: FAIL, ${what}: never`;
+    const leaks = rows.every((r) => Math.abs(r.holed - holed) <= HandoverHoledWithin);
+    const holds = rows.every((r) => r.pegged && turnApart(r.peg, peg) <= HandoverPegWithin);
+    const last = rows.at(-1);
+    const heads = turnApart(last.heading, peg) <= HandoverHeadingWithin;
+    const ok = leaks && holds && heads;
+    return `handover: ${what}, ${rows.length} s: holed ${Math.min(...rows.map((r) => r.holed)).toFixed(2)} to ${Math.max(...rows.map((r) => r.holed)).toFixed(2)}, the peg at ${Math.min(...rows.map((r) => r.peg)).toFixed(1)} to ${Math.max(...rows.map((r) => r.peg)).toFixed(1)} deg, heading ${last.heading.toFixed(0)} deg at the end${ok ? '' : ` (FAIL: ${[leaks ? null : 'the leak changed', holds ? null : 'the peg changed', heads ? null : `heading over ${HandoverHeadingWithin} deg off`].filter(Boolean).join(', ')})`}`;
+  };
+  const hostSpells = runs(host), joinerSpells = runs(joiner);
+  out.push(judge("the host's machine took her", hostSpells[0]?.rows));
+  out.push(judge("the joiner's machine took her back", joinerSpells[1]?.rows));
+  const left = linesOf(logs.host).some((l) => l.includes('NET HANDOVER the joiner has left'));
+  const woken = runs(handoverRows(from(logs.host, 'NET HANDOVER the host swims back'), 'host'));
+  out.push(left ? judge('after the joiner left, the host swam back and woke her', woken[0]?.rows) : 'handover: FAIL, the host never saw the joiner leave');
+  return out;
+}
+
 export function farLeave(logs) {
   const lines = linesOf(logs.host);
   const find = (re) => lines.map((l) => re.exec(l)).find(Boolean);

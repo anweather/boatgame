@@ -107,6 +107,25 @@ public sealed class BoatLashing
 
     static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z).normalized;
 
+    public static bool Restore(Boat keep, Boat join, int beams)
+    {
+        if (keep == null || join == null || keep == join) return false;
+        if (join.LashedTo == null)
+        {
+            if (join.Lashing.Lashed.Count > 0 || keep.LashedTo != null) return false;
+            var p = keep.transform.InverseTransformPoint(join.transform.position);
+            float far = LashPlan.Farthest(keep.design, join.design);
+            p.x = Mathf.Clamp(p.x, -far, far);
+            var placed = LashPlan.Placed(keep.design, join.design, p);
+            foreach (var l in keep.Lashing.Lashed)
+                if (Mathf.Sign(l.transform.localPosition.x) == Mathf.Sign(placed.x)) placed.x = -placed.x;
+            keep.Lashing.Take(join, placed);
+        }
+        else if (join.LashedTo != keep) return false;
+        while (keep.Lashing.BeamsTo(join) < Mathf.Min(beams, LashPlan.MostBeams)) keep.Lashing.AddBeam(join);
+        return true;
+    }
+
     void Take(Boat b, Vector3 placed)
     {
         boat.Afloat.Stir();
@@ -139,12 +158,12 @@ public sealed class BoatLashing
         var lashings = new GameObject("Lashings").transform;
         lashings.SetParent(made.look, false);
         lashings.localScale = new Vector3(1f / Thick, 2f / length, 1f / Thick);
-        var turns = new System.Collections.Generic.List<ShipParts.Part>();
+        var turns = new System.Collections.Generic.List<BuiltParts.Part>();
         var across = Quaternion.Inverse(made.look.localRotation);
         float side = Mathf.Sign(b.transform.localPosition.x);
         foreach (var q in new[] { new Vector3(side * HullShape.HalfWidth(boat.design, at.z), at.y, at.z), new Vector3(b.transform.localPosition.x, at.y, at.z) })
-            RaftParts.Turns(turns, across * (q - at), Quaternion.Euler(-90f, 0f, 0f), Thick, RaftParts.BeamTurns);
-        PartsDrawn.Draw(lashings, "Lashing", turns, boat.RopeLook);
+            BuiltParts.Turns(turns, across * (q - at), Quaternion.Euler(-90f, 0f, 0f), Thick, RaftParts.BeamTurns);
+        PartsDrawn.Draw(lashings, "Lashing", ShipMesh.Build(turns), boat.RopeLook);
         Beams.Add(made);
     }
 

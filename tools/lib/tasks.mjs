@@ -84,6 +84,7 @@ export function taskOfIssue(issue) {
   if (label('machine')) t.lane = label('machine');
   if (label('by')) t.by = label('by');
   if (label('kind')) t.kind = label('kind');
+  if (label('priority')) t.priority = label('priority');
   if (h.waits) t.waits = h.waits;
   if (h.spec) t.spec = h.spec;
   t.writeup = writeupOf(issue.body);

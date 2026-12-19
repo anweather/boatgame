@@ -84,7 +84,7 @@ public class BoatLevelsTests
         float top = float.MinValue, masts = float.MinValue;
         foreach (var v in Ship(false, true).vertices) top = Mathf.Max(top, v.y);
         foreach (var p in ShipParts.All)
-            if (p.kind == ShipParts.Kind.Mast)
+            if (p.kind == BuiltParts.Kind.Mast)
                 foreach (var c in p.Corners()) masts = Mathf.Max(masts, c.y);
         Assert.That(top, Is.EqualTo(masts).Within(0.5f));
     }

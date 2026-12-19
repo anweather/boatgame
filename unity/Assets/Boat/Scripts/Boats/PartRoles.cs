@@ -4,24 +4,24 @@ public static class PartRoles
     static readonly string[] InsideOwners = { "lower deck", "cabin", "stern room", "hull's ceiling", "hull's frames", "mess table", "a bed", "a stool", "a sea chest", "a cask", "a water cask", "a sack", "a rolled hammock", "a bench", "a lantern" };
     static readonly string[] RiggingOwners = { "mast", "crow's nest", "rope ladder", "pole over the bow", "halyard" };
 
-    public static BoatWorkbenchPlan.PartGroup Of(ShipParts.Part p)
+    public static BoatWorkbenchPlan.PartGroup Of(BuiltParts.Part p)
     {
         switch (p.kind)
         {
-            case ShipParts.Kind.BedFrame or ShipParts.Kind.Mattress or ShipParts.Kind.Blanket or ShipParts.Kind.Pillow or ShipParts.Kind.Lantern
-                or ShipParts.Kind.Chest or ShipParts.Kind.Cask or ShipParts.Kind.Table or ShipParts.Kind.Bench or ShipParts.Kind.Sack
-                or ShipParts.Kind.Hammock or ShipParts.Kind.Ceiling or ShipParts.Kind.Frame or ShipParts.Kind.Strap:
+            case BuiltParts.Kind.BedFrame or BuiltParts.Kind.Mattress or BuiltParts.Kind.Blanket or BuiltParts.Kind.Pillow or BuiltParts.Kind.Lantern
+                or BuiltParts.Kind.Chest or BuiltParts.Kind.Cask or BuiltParts.Kind.Table or BuiltParts.Kind.Bench or BuiltParts.Kind.Sack
+                or BuiltParts.Kind.Hammock or BuiltParts.Kind.Ceiling or BuiltParts.Kind.Frame or BuiltParts.Kind.Strap:
                 return BoatWorkbenchPlan.PartGroup.Inside;
-            case ShipParts.Kind.Mast or ShipParts.Kind.Yard or ShipParts.Kind.FurledSail or ShipParts.Kind.NestFloor or ShipParts.Kind.NestRim
-                or ShipParts.Kind.Bowsprit or ShipParts.Kind.LadderRope or ShipParts.Kind.Rung or ShipParts.Kind.Flag or ShipParts.Kind.Deadeye
-                or ShipParts.Kind.Lanyard or ShipParts.Kind.Block:
+            case BuiltParts.Kind.Mast or BuiltParts.Kind.Yard or BuiltParts.Kind.FurledSail or BuiltParts.Kind.NestFloor or BuiltParts.Kind.NestRim
+                or BuiltParts.Kind.Bowsprit or BuiltParts.Kind.LadderRope or BuiltParts.Kind.Rung or BuiltParts.Kind.Flag or BuiltParts.Kind.Deadeye
+                or BuiltParts.Kind.Lanyard or BuiltParts.Kind.Block:
                 return BoatWorkbenchPlan.PartGroup.Rigging;
-            case ShipParts.Kind.WheelStand or ShipParts.Kind.Wheel or ShipParts.Kind.Spoke or ShipParts.Kind.Oar or ShipParts.Kind.Blade:
+            case BuiltParts.Kind.WheelStand or BuiltParts.Kind.Wheel or BuiltParts.Kind.Spoke or BuiltParts.Kind.Oar or BuiltParts.Kind.Blade:
                 return BoatWorkbenchPlan.PartGroup.Gear;
         }
         string owner = (p.owner ?? "").ToLowerInvariant();
         foreach (var w in InsideOwners) if (owner.Contains(w)) return BoatWorkbenchPlan.PartGroup.Inside;
         foreach (var w in RiggingOwners) if (owner.Contains(w)) return BoatWorkbenchPlan.PartGroup.Rigging;
-        return p.kind == ShipParts.Kind.Coil ? BoatWorkbenchPlan.PartGroup.Gear : BoatWorkbenchPlan.PartGroup.Hull;
+        return p.kind == BuiltParts.Kind.Coil ? BoatWorkbenchPlan.PartGroup.Gear : BoatWorkbenchPlan.PartGroup.Hull;
     }
 }
