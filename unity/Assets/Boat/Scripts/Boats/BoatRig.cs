@@ -39,7 +39,11 @@ public sealed class BoatRig
     public SailCloth Cloth { get; private set; }
     public float ClothArea => Design.SailAreaOf(Cloth);
     public bool MastBroken => boat.Step != null && boat.Step.MastBroken;
-    public float MastStrain => boat.Step != null ? boat.Step.MastStrain : 0f;
+    public bool NeedsAMast => boat.Step != null && boat.Step.NeedsAMast;
+    float shownStrain;
+    public float MastStrain => boat.remote ? shownStrain : boat.Step != null ? boat.Step.MastStrain : 0f;
+
+    public void ShowStrain(float strain) => shownStrain = strain;
     public Vector3 MastFoot => Here.TransformPoint(new Vector3(0f, Design.awash ? 0f : -Design.depth * 0.6f, Design.mastForward));
 
     public Transform RigOf(int mast) => mast == 0 ? rig : mast - 1 < otherRigs.Count ? otherRigs[mast - 1].rig : null;
@@ -115,8 +119,8 @@ public sealed class BoatRig
 
     internal void ShowMast(bool broken)
     {
-        if (broken && !MastBroken) BreakMast();
-        else if (!broken && MastBroken) StepMast();
+        if (broken && !NeedsAMast) BreakMast();
+        else if (!broken && NeedsAMast) StepMast();
     }
 
     public void Fit(SailCloth cloth)
@@ -125,7 +129,7 @@ public sealed class BoatRig
         Cloth = cloth;
         var step = boat.Step;
         step.MastStrength = Design.MastStrengthUnder(cloth);
-        if (!MastBroken) foreach (var s in step.Sails) s.area = ClothArea / step.Sails.Length;
+        if (!MastBroken) foreach (var s in step.Sails) if (!s.Split) s.area = ClothArea / step.Sails.Length;
         var look = Here.Find("Look");
         if (look == null) return;
         if (rig != null)
@@ -306,7 +310,7 @@ public sealed class BoatRig
         if (mesh == null || sail == null) return;
         float set = Mathf.Max(sail.set, 0.02f), tall = SailHeight * set;
         float across = Vector3.Dot(sail.Force, boom.right);
-        float want = SailShape.Wanted(across, ClothArea / Masts, set, MastBroken || sail.set < 0.01f);
+        float want = SailShape.Wanted(across, ClothArea / Masts, set, MastBroken || sail.Split || sail.set < 0.01f);
         fill = SailShape.Eased(fill, want, dt, 0.22f);
         shiver = SailShape.Eased(shiver, sail.Luffing ? 1f : 0f, dt, 0.3f);
         if (!float.IsNaN(posedFill))

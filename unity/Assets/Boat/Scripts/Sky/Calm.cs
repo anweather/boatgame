@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Calm (B59, GLOSSARY): now and then the wind dies away over a region and the sea goes still, about once every calmDays at a place, for calmLeast to calmMost minutes. The calms stand over the sites of a triangular lattice fixed in the world (calmKm apart, each site nudged by the seed), and a place belongs to its nearest site, so a calm covers that site's own ground, about calmKm across, and fades out over Edge beyond it. Each site has one calm in each of its periods, at a moment fixed by the seed but moved to the nearest stretch of the period with no storm overhead or coming at its middle (no storm's sign there from before its own signs to after the wind is back), and none at all if there is no such stretch; and at any place the calm gives way to a storm's signs, so a calm never meets a storm. Its signs, in order, from calmSignMinutes before: the wind easing step by step (three steps, a fifth of its strength left before the last) and the clouds standing still; then the wind is dead (and the sea's own floor of wind with it); after it the wind comes back as a gust, half as strong again for a moment, that eases to the weather's own over Returns. It scales the weather's own wind and the land and sea breezes (WeatherCells.Wind, LandAndSeaBreeze.Blow), so the sea's memory of the wind goes still with it; the starting wind (B35) still wins until the crew has landed, and the forced storm and a bench view's held weather have none. A pure function of the seed, the clock, the place and the settings (D2), the same in the .NET build (core/). Each site's plan is kept per thread against the whole pace, the weather's start and the starting hour with it, because a hot site's noon is read on the world's clock (B436).
+// Calm (B59, GLOSSARY): now and then the wind dies away over a region and the sea goes still, about once every calmDays at a place, for calmLeast to calmMost minutes. The calms stand over the sites of a triangular lattice fixed in the world (calmKm apart, each site nudged by the seed), and a place belongs to its nearest site, so a calm covers that site's own ground, about calmKm across, and fades out over Edge beyond it. Each site has one calm in each of its periods, at a moment fixed by the seed but moved to the nearest stretch of the period with no storm overhead or coming at its middle (no storm's sign there from before its own signs to after the wind is back), and none at all if there is no such stretch; and at any place the calm gives way to a storm's signs, so a calm never meets a storm. Its signs, in order, from calmSignMinutes before: the wind easing step by step (three steps, a fifth of its strength left before the last), said as two signs, the wind easing and easing again (B438: the clouds standing still was a third, never drawn, and is taken out until the sky draws it); then the wind is dead (and the sea's own floor of wind with it); after it the wind comes back as a gust, half as strong again for a moment, that eases to the weather's own over Returns. It scales the weather's own wind and the land and sea breezes (WeatherCells.Wind, LandAndSeaBreeze.Blow), so the sea's memory of the wind goes still with it; the starting wind (B35) still wins until the crew has landed, and the forced storm and a bench view's held weather have none. A pure function of the seed, the clock, the place and the settings (D2), the same in the .NET build (core/). Each site's plan is kept per thread against the whole pace, the weather's start and the starting hour with it, because a hot site's noon is read on the world's clock (B436).
 public static class Calm
 {
     public static readonly WeatherSetting CalmDays = new("calmDays", 2f, 0f, 100f, "days between calms over a place (0 takes them away)", "calm every {0:0.##} d", 0.5f);
@@ -23,7 +23,6 @@ public static class Calm
         static readonly WeatherSign[] signs =
         {
             new("the wind eases", 1f, 0.2f, true, true),
-            new("the clouds stand still", 2f / 3f, 0.45f, true, true),
             new("the wind eases again", 1f / 3f, 0.7f, true, true),
         };
 
@@ -49,7 +48,6 @@ public static class Calm
             float c = At(seed, place, pace.Weather(at), pace, 0f, s);
             into[0] = c;
             into[1] = c;
-            into[2] = c;
         };
     }
 
@@ -193,7 +191,7 @@ public static class Calm
         var key = new Key(seed, i, j, g, pace, hourShift);
         if (known.TryGetValue(key, out var found)) return found;
         if (known.Count > 8192) known.Clear();
-        found = Find(seed, i, j, g, site, pace, hourShift);
+        using (Cost.Of("Calm.Plan")) found = Find(seed, i, j, g, site, pace, hourShift);
         known[key] = found;
         return found;
     }

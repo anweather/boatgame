@@ -50,6 +50,7 @@ public partial class Islands : MonoBehaviour
     void OnEnable()
     {
         Instance = this;
+        sourcesSeen = IslandPlan.Sources;
         foreach (var s in RaisingStep.ByRaise) s.Begin(this);
         Look(true);
     }
@@ -72,14 +73,16 @@ public partial class Islands : MonoBehaviour
     }
 
     bool rebuild, outlineNear;
+    int sourcesSeen;
 
     void Update()
     {
         using var cost = Cost.Of("Islands.Update");
         Instance = this;
-        if (rebuild)
+        if (rebuild || sourcesSeen != IslandPlan.Sources)
         {
             rebuild = false;
+            sourcesSeen = IslandPlan.Sources;
             askedAt.Clear();
             nearBy.Clear();
             outlineAsked.Clear();

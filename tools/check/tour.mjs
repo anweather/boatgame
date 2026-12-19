@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// The scripted run, played by the game itself in a build (Measure/TourRunner, the game clock scripted, D17): the same test scenes every time and a line of numbers for each, compared with the last run on this machine (tools/check/tour.txt on the PC, tools/check/tour.mac.txt on the Mac); the build is made first if code, a shader or the scene changed since it was.
+// The scripted run, played by the game itself in a build (Measure/TourRunner, the game clock scripted, D17): the same test scenes every time and a line of numbers for each, compared with the last run on this machine (tools/check/tour.txt on the PC, tools/check/tour.mac.txt on the Mac); the build is made first if anything it is made from (unity/Assets, unity/Packages, unity/ProjectSettings, packages/; committed, changed, new or deleted) changed since it was.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { here, root, runGame } from '../lib/machine.mjs';
-import { cutShort, difference, firstMastHeld, needsBuild, runEnding, stoppedEarly, tourFile } from '../lib/tour.mjs';
+import { buildSource, cutShort, difference, firstMastHeld, needsBuild, runEnding, stoppedEarly, tourFile } from '../lib/tour.mjs';
 import { take as takeLock } from '../lib/lock.mjs';
 
 const usage = `node tools/check/tour.mjs [quick] [repeat <n>] [from <seconds>] [times <x>] [file to write, default this machine's: tools/check/tour.txt and tools/check/tour-quick.txt on the PC,
@@ -41,8 +41,9 @@ out = path.resolve(out);
 const gameArgs = [...quick, ...(from ? ['-tour-from', from[0]] : []), ...(times ? ['-tour-times', times[0]] : []), ...(process.env.TOUR_ARGS ?? '').split(/\s+/).filter(Boolean)];
 
 const stamp = path.join(here.folder, '.tour-built');
-if (needsBuild(here.game, stamp, path.join(root, 'unity', 'Assets'))) {
-  console.log('building first (code changed since the last build)');
+const source = buildSource(root);
+if (needsBuild(here.game, stamp, path.join(root, 'unity', 'Assets'), source)) {
+  console.log('building first (something the build is made from changed since the last build: code, a material, a setting, a package or a deleted file)');
   rmSync(stamp, { force: true });
   const began = new Date();
   const b = spawnSync(process.execPath, [path.join(root, 'tools', 'make', 'build.mjs')], { encoding: 'utf8', maxBuffer: 1 << 26 });
@@ -52,7 +53,7 @@ if (needsBuild(here.game, stamp, path.join(root, 'unity', 'Assets'))) {
     console.error('the build did not succeed (the Editor busy? build by hand: node tools/make/build.mjs): no tour run');
     process.exit(1);
   }
-  writeFileSync(stamp, '');
+  writeFileSync(stamp, source ?? '');
   utimesSync(stamp, began, began);
 }
 

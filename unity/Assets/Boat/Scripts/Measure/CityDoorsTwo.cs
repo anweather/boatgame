@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Two players at a great city in the sailing world pushing its doors (C77, a measurer; tools/make/net.mjs citytwo): a game started with -city-doors-two, once the city laid in the world (CitiesInWorld) has its doors made, in each of Pushes rounds, RoundEvery apart from StartsAt of the world's clock (one moment for every machine, whenever its doors were made before it), picks the two home doors nearest the market that are shut and unlocked then and not yet pushed (Free: the same on every machine, the same plan and the same hour), stands the host before the first and the crew member before the second and has each push its own by hand (CityWalk.PushByHand: the crew member's push asked of the host); SaidAfter into each round every machine says each door pushed so far as the day and the hands have it now (CityIndoors.Open, not the leaf last read near the eye), for the tool to set side by side (CITY DOORS TWO round). With -city-doors-away (C80; net.mjs cityaway) the host is then carried AwayOff from the quay's end, flying over the sea, until its city is let go; the crew member pushes ten more home doors by hand, AwayPushEvery apart, each asked of the host, which keeps it (Shared.DoorsKept) as it has no doors there; the host comes back to where it stood, lays the city again, takes the kept swings as its doors are made, and CheckedAfter after its return each machine says the doors pushed while the host was away as it has them (CITY DOORS TWO away check).
+// Two players at a great city in the sailing world pushing its doors (C77, a measurer; tools/make/net.mjs citytwo): a game started with -city-doors-two, once the city laid in the world (CitiesInWorld) has its doors made, in each of Pushes rounds, RoundEvery apart from StartsAt of the world's clock (one moment for every machine, whenever its doors were made before it), picks the two home doors nearest the market that are shut and unlocked then and not yet pushed (Free: the same on every machine, the same plan and the same hour), stands the host before the first and the crew member before the second and has each push its own by hand (CityWalk.PushByHand: the crew member's push asked of the host); SaidAfter into each round every machine says each door pushed so far as the day and the hands have it now (CityIndoors.Open, not the leaf last read near the eye), for the tool to set side by side (CITY DOORS TWO round). With -city-doors-away (C80; net.mjs cityaway) the host is then carried seaward from the quay's end, flying over the sea, at least AwayOff and on until PastTheDrop beyond where its city's island is dropped (Reach.DropBeyond past the island's edge; #1419: 6 km was 4157 m past a 1896 m island, short of the 4600 m drop), until its city is let go; the crew member pushes ten more home doors by hand, AwayPushEvery apart, each asked of the host, which keeps it (Shared.DoorsKept) as it has no doors there; the host comes back to where it stood, lays the city again, takes the kept swings as its doors are made, and CheckedAfter after its return each machine says the doors pushed while the host was away as it has them (CITY DOORS TWO away check).
 public class CityDoorsTwo : MonoBehaviour
 {
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -43,6 +43,19 @@ public class CityDoorsTwo : MonoBehaviour
         return chosen.ConvertAll(c => c.index);
     }
 
+    static string HomeDoorsNow(CityIndoorsShown doors)
+    {
+        int open = 0, shut = 0, locked = 0, stuck = 0;
+        foreach (var d in doors.Indoors.doorways)
+        {
+            if (d.door == null || d.door.keeping != DoorKeeping.Home) continue;
+            if (!doors.Opens(d.index)) { stuck++; continue; }
+            var now = doors.UnderNow(d.index);
+            if (doors.Indoors.Open(d.index, now)) open++; else if (now.Locked) locked++; else shut++;
+        }
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "the city's hour {0:0.00}, its home doors {1} open, {2} shut, {3} locked, {4} with no leaf that opens", CityFaces.Hour, open, shut, locked, stuck);
+    }
+
     IEnumerator Start()
     {
         float wait = GameClock.Time + ReadyWithin;
@@ -67,7 +80,7 @@ public class CityDoorsTwo : MonoBehaviour
             var free = Free(doors, city, pushed);
             if (free.Count < 2)
             {
-                Say("FAILED: no two shut and unlocked home doors left in round " + r);
+                Say("FAILED: no two shut and unlocked home doors left in round " + r + "; " + HomeDoorsNow(doors));
                 yield break;
             }
             int hosts = free[0], crews = free[1], mine = crew ? crews : hosts;
@@ -93,6 +106,39 @@ public class CityDoorsTwo : MonoBehaviour
         Say((crew ? "the crew member" : "the host") + " done");
     }
 
+    public const float AwayLookAfter = 10f;
+
+    public const float PastTheDrop = 500f, OffStep = 250f;
+
+    static float OffPastTheDrop(Vector3 quay, Vector3 seaward)
+    {
+        var at = new Vector2(quay.x, quay.z);
+        RaisedIsland city = null;
+        var isles = Islands.Instance;
+        if (isles != null)
+            foreach (var b in isles.Raised)
+                if (city == null || (b.plan.centre - at).sqrMagnitude < (city.plan.centre - at).sqrMagnitude) city = b;
+        float off = AwayOff;
+        if (city == null) return off;
+        var way = new Vector2(seaward.x, seaward.z);
+        while ((city.plan.centre - (at + way * off)).magnitude - city.plan.half < Reach.DropBeyond + PastTheDrop) off += OffStep;
+        return off;
+    }
+
+    static string AwayLook(Sailor s)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var eye = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
+        var body = s != null ? s.transform.position : Vector3.zero;
+        var said = new System.Text.StringBuilder(string.Format(inv, "away look: the body at ({0:0}, {1:0}), the eye at ({2:0}, {3:0}); raised:", body.x, body.z, eye.x, eye.z));
+        var isles = Islands.Instance;
+        if (isles != null)
+            foreach (var b in isles.Raised)
+                said.AppendFormat(inv, " ({0:0}, {1:0}) half {2:0}, {3:0} m past its edge;", b.plan.centre.x, b.plan.centre.y, b.plan.half, (b.plan.centre - new Vector2(eye.x, eye.z)).magnitude - b.plan.half);
+        said.AppendFormat(inv, " dropped past {0:0} m", Reach.DropBeyond);
+        return said.ToString();
+    }
+
     IEnumerator Away(double from, CityScene city, bool crew, List<int> pushed)
     {
         var s = Sailor.Mine;
@@ -107,7 +153,8 @@ public class CityDoorsTwo : MonoBehaviour
         string me = crew ? "the crew member" : "the host";
         if (goes)
         {
-            var far = quay + seaward * AwayOff;
+            float off = OffPastTheDrop(quay, seaward);
+            var far = quay + seaward * off;
             far.y = (theSea.Level) + 20f;
             if (s != null)
             {
@@ -115,8 +162,17 @@ public class CityDoorsTwo : MonoBehaviour
                 s.Fly(true);
             }
             float gone = GameClock.Time;
-            while (CitiesInWorld.Instance != null && CitiesInWorld.Instance.Laid != null && GameClock.World < back) yield return null;
-            Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "away: " + me + " {0:0} m from the quay's end, its city {1}", AwayOff, CitiesInWorld.Instance != null && CitiesInWorld.Instance.Laid == null ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "let go {0:0.0} s after", GameClock.Time - gone) : "STILL laid"));
+            bool looked = false;
+            while (CitiesInWorld.Instance != null && CitiesInWorld.Instance.Laid != null && GameClock.World < back)
+            {
+                if (!looked && GameClock.Time - gone > AwayLookAfter)
+                {
+                    looked = true;
+                    Say(AwayLook(s));
+                }
+                yield return null;
+            }
+            Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "away: " + me + " {0:0} m from the quay's end, its city {1}", off, CitiesInWorld.Instance != null && CitiesInWorld.Instance.Laid == null ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "let go {0:0.0} s after", GameClock.Time - gone) : "STILL laid"));
             yield return Until(back);
             if (s != null)
             {

@@ -946,7 +946,7 @@ sums in `Scripts/Ice/IceWall.cs` (`core/Tests.Ice/IceWallTests.cs`), drawn by `I
   235 m) as `IceWall.Thick` says along it, retinted every 2 s on the weather's clock (`IceFaces.WeatherClock`), the
   outer ones only where it lies thick, so it shows from 10 km off as a white bank at the wall's foot; aired as if a third
   as far so it stays white. Sunk by the world's curve and thinned by the air as the far islands are. **Solid:** its
-  collider is on while the eye is within 4 km of it (`IceWallDrawn.NearSolid`), so no boat passes it.
+  collider is on while an eye is within 4 km of it (`IceWallDrawn.NearSolid`), 1.5 km of face either side of each, so no boat passes it; the eyes are the camera's and each boat's this machine runs (`IceSolidNear`, #1380: a friend's boat run by the host far from its camera), and the drifting ice is solid within 320 m of each too.
 - **Pictures:** `node tools/views/water.mjs <folder> 2 14 tools/views/far/ice-wall-r2-views.txt` (10 and 2 km off, its
   foot, close along its face and at its notch, from 400 m up, its mist from 10, 4 and 2 km, dawn, night); round one's
   `ice-wall-views.txt` also stands.
@@ -1107,7 +1107,10 @@ sums in `Scripts/Ice/IceWall.cs` (`core/Tests.Ice/IceWallTests.cs`), drawn by `I
     180, growlers 480 at the face's foot); each kind is drawn only within its `Reach` of the eye (bergs 9 km, growlers 900 m).
     Pieces never overlap (a fine piece in a big one's room is dropped).
   - **Clear of the face and the land:** a piece whose drift brings it within `Clear` (18 m) of the face or an island's
-    reach sinks out of sight over `ClearFade` (40 m) (`Clearance`, `Shown`), so the drift never puts ice through rock.
+    reach sinks out of sight over `ClearFade` (40 m) (`Clearance`, `Shown`), so the drift never puts ice through rock. A
+    bite's chunks and a shattered piece's fragments break off close to the face, so each starts with `Clear + ClearFade`
+    of clearance to spare, fading out as it drifts its first `ClearFade` (about 4.5 minutes, `BornLift`); after that it
+    sinks as the seed's ice does (issue 1383).
   - **Its shape:** rings of sides round the piece and a cap (`Shape`); a berg tabular, domed or a pinnacle, with a
     waterline notch where the sea has cut it.
   - **Calving:** the face is cut into 250 m stretches; each calves once every one to two hours (`Every`), when and how

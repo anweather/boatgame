@@ -32,15 +32,21 @@ export function line(r) {
   return `${r.pass ? 'PASS' : 'FAIL'} ${r.name}: ${said}${r.film ? `; film ${r.film}` : ''}`;
 }
 
-export function compare(now, before) {
+export function compare(now, before, asked) {
   const was = new Map((before ?? []).map((r) => [r.name, r]));
-  return now.map((r) => {
+  const ran = new Set(now.map((r) => r.name));
+  const judged = now.map((r) => {
     const b = was.get(r.name);
     if (!b) return { ...r, change: 'new' };
     if (b.pass && !r.pass) return { ...r, change: 'broke', before: b.value };
     if (!b.pass && r.pass) return { ...r, change: 'mended', before: b.value };
     return { ...r, change: 'same', before: b.value };
   });
+  const missing = (asked ?? [...was.keys()]).filter((name) => !ran.has(name)).map((name) => {
+    const b = was.get(name);
+    return { name, task: b?.task, what: b?.what, unit: b?.unit, build: b?.build, pass: false, notRun: true, change: 'not run', ...(b ? { before: b.value } : {}) };
+  });
+  return [...judged, ...missing];
 }
 
 export const readResults = (file) => { try { return JSON.parse(readFileSync(file, 'utf8')).results ?? []; } catch { return null; } };
@@ -130,5 +136,6 @@ export function wrapped({ name, task, what, unit = 'checks not met', order = 60,
 export function notMet(out, code) {
   const { ok, not, all } = okLines(out);
   const last = all.filter((l) => l.trim()).at(-1) ?? '';
-  return { value: not.length + (code !== 0 && !not.length ? 1 : 0), max: 0, lines: [`${ok} met, ${not.length} not`, ...not.map((l) => l.trim()), ...(code !== 0 && !not.length ? [last.trim().slice(0, 240)] : [])] };
+  const fell = code !== 0 && !not.length, none = !fell && !ok && !not.length;
+  return { value: not.length + (fell || none ? 1 : 0), max: 0, lines: [`${ok} met, ${not.length} not`, ...not.map((l) => l.trim()), ...(fell ? [last.trim().slice(0, 240)] : []), ...(none ? ['no check met: the tool checked nothing'] : [])] };
 }

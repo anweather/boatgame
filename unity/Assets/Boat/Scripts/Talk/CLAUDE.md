@@ -360,7 +360,10 @@ No button and no prompt: the player's look, place and hands say it all.
   still out, or waving it away, refuses it (a refusal, the token put away). The token stays out while the person is
   talked to; called out from afar it is put away quietly after `offerSeconds` (20).
 - **Paid:** the token given back (`Hearer.givesToken`) with the ask done is thanked, the pay said and paid from the
-  town's chest (`Talker.chest`) into the player's purse (`Hearer.purse`, `Journal.Claim`); not done, a no.
+  town's chest (`Talker.chest`) into the player's purse (`Hearer.purse`, `Journal.Claim`); not done, a no. The thanks
+  name what the chest paid, less than the reward when it is short (#1364). A delivery paid where it is delivered
+  (`Ask.PaysAt`): its giver points the way there (a `WayFar` line), and anyone in that town takes the token from the
+  journal and pays it. A token already paid is thanked without the pay.
 - **Ends:** a second wave, with a leave-taking; or the player beyond `leaveMetres` (6) (a leave-taking unless one was
   said within `repeatSeconds`).
 - **Unasked:** to the nearest player within `callMetres` (12), a warning when the weather shows a danger (again after

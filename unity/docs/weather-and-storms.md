@@ -201,7 +201,7 @@ The breezes, the calms and the fog read the world's warmth (`World/Warmth`), out
   longer; where `Calm.Hot` is half or more it comes at the local noon (`NoonHour` 13) of the sky's hour if one fits its
   period. That noon is on the world's clock moved by the sky's hour shift, so it moves with `weatherStart`, `startHour`
   and the shift, and `Calm.Plan`'s cache keys on the whole pace and the shift (B436, B437; the fog's dawn, fixed on the
-  weather's own clock, lets `Fog.Key` blank `weatherStart`).
+  weather's own clock, lets `Fog.Key` blank `weatherStart`, and keys on the shift, #1359).
 - Checked by `core/Tests.Sky/WeatherByHeatTests.cs`; `HomeWindTests`, the kept wind and the Editor's answers at home
   unchanged. The sheet: `unity/Builds/pictures/W23/for-user.jpg`.
 
@@ -255,9 +255,11 @@ sea breezes and the weather ahead do; the first hour of play stays the world's. 
   `calmSignMinutes` before (to 0.7, 0.45, 0.2, then nothing at the start),
   dead for its minutes, then back in 50 s to half as strong again, easing to
   the weather's own over 2 minutes. A calm is "here" at 0.95 (the wind at a
-  twentieth). Its signs: the wind eases (0.2), the clouds stand still
-  (0.45), the wind eases again (0.7); the clouds' standing still is a
-  number only: the sky does not draw it yet.
+  twentieth). Its signs: the wind eases (0.2), the wind eases again (0.7).
+  The clouds standing still (0.45) was a third, said by the weather ahead
+  but never drawn (the clouds drift as one field over the whole sky, so they
+  cannot stop over one calm's ground alone); it is out until the sky draws
+  it (B438).
 - It scales the weather's own wind in `WeatherCells.Wind` (so the sea's
   memory of the wind goes still too), the land and sea breezes
   (`LandAndSeaBreeze.Blow`) and the floor of the wind felt (`FeltStrength`,
@@ -313,7 +315,12 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   start (`quietDays`), so never on the first trip. The hour is the seed's
   weather's (the clock of the weather, `startHour` and the day): at the
   default pace the sky's dawn; it is fixed against the weather, so `-fog-in`
-  and `weatherStart` move a fog with the rest of the weather.
+  and `weatherStart` move a fog with the rest of the weather. The sky's hour
+  shift (the gong, a night's sleep, washing up) moves the dawn with the sky's
+  day (#1359, as B437 did for the calms): `Fog.At`, `Plan`, `Coming`, `Wall`,
+  `Eased` and `SeeFar` take `hourShift`, the plans are kept by it, and the sky,
+  the weather ahead and `WeatherCells.Wind` hand it on. Checked by
+  `core/Tests.Sky/FogDawnShiftTests.cs` (an 8 h shift).
 - At a place: inside a bank the fog forms round nuclei 600 m apart (each a
   few seconds apart) and spreads from each at 12 m/s, so it reaches the whole
   bank within about a minute (`Arrive`); it thickens in 20 s, stays its
@@ -525,7 +532,9 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   sites share, and its period modulo 4096) and shuffled by a seeded
   one-to-one mix, so no two storms within 2000 km and thousands of periods
   share one, and the seed alone changes them all. Always 0x40000000 and up,
-  apart from the fronts' cells' small ids in `Lightning`. Before B109 the
+  apart from the fronts' cells' ids (`WeatherCells.Cell.key`, `CellKeysFrom` 0x10000000 up, from the cell's seed slot
+  and period: #1355, before it the cell's place in the list each eye gathers, so the first storm's tower flashed
+  differently for each friend) and the storm line's (0x20000000 up). Before B109 the
   id was `i*A ^ j*B ^ g*C`, the same for the sites (i, j) and (-i, -j) in
   one period (as round (0, 0), where the storms come together at one time
   and size). `Lightning` draws each storm's flashes from its id, so where and
@@ -549,7 +558,8 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   storm's rain the whole closed sky round the eye (B78, B126,
   `sky-and-light.md`); flashes fall nearer a storm's middle.
   `Lightning.Held` (a place, a strike, a strength) holds one flash in place
-  of the clock's, for pictures (`tools/views/sky.mjs`'s `flash=`). Thunder plays through `Voices`
+  of the clock's, for pictures (`tools/views/sky.mjs`'s `flash=`). A flash's thunder is queued once: past 2000 flashes
+  seen only those two spells old are forgotten (#1355: clearing them all queued the latest's thunder again). Thunder plays through `Voices`
   (`../Assets/Boat/Scripts/Sound/CLAUDE.md`).
 - How often a storm flashes is its own (B108), a sign of its strength:
   `Storms.Flash(size, storm, towers)` is a share of

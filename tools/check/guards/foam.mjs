@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { here, root } from '../../lib/machine.mjs';
+import { python, root } from '../../lib/machine.mjs';
 import { takeViews } from '../../views/views.mjs';
 
 export const viewsFile = path.join(root, 'tools', 'views', 'near', 'b407-foam-same-views.txt');
@@ -26,7 +26,7 @@ export function judged(apart) {
 
 export function meanApart(a, b) {
   const py = 'import sys\nfrom PIL import Image, ImageChops, ImageStat\nx, y = (Image.open(f).convert("L") for f in sys.argv[1:3])\nprint(ImageStat.Stat(ImageChops.difference(x, y)).mean[0])';
-  return Number(execFileSync(here.python, ['-c', py, a, b], { encoding: 'utf8' }).trim());
+  return Number(execFileSync(python, ['-c', py, a, b], { encoding: 'utf8' }).trim());
 }
 
 export default {
