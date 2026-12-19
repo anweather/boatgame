@@ -21,6 +21,7 @@ public class TrailedLines : MonoBehaviour
         public double waterAt = double.NegativeInfinity;
         public bool wasWaiting;
         public bool hookedTold, hookedSent;
+        public void Hook() => core.Hook();
         public bool HookedShown => Shared.Keeper ? core.Hooked : hookedTold;
     }
 

@@ -44,7 +44,7 @@ public class NetLineTest : MonoBehaviour
         if (Bite && host && thrown && !hooked && t >= HooksAt && line.trailed)
         {
             hooked = true;
-            line.core.Hook();
+            line.Hook();
             Debug.Log($"NET LINE a fish takes the host's hook on {line.key}");
         }
         if (!host && !Bite)
