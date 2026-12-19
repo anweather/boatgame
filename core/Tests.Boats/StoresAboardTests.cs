@@ -5,7 +5,7 @@ using UnityEngine;
 // The ship's stores and gear (C178, StoresAboard): inside her planking, standing on a deck, and on her rigging where a line meets wood.
 public class StoresAboardTests
 {
-    static readonly ShipParts.Kind[] Stores = { ShipParts.Kind.Chest, ShipParts.Kind.Cask, ShipParts.Kind.Hoop, ShipParts.Kind.Table, ShipParts.Kind.Bench, ShipParts.Kind.Coil, ShipParts.Kind.Sack, ShipParts.Kind.Hammock, ShipParts.Kind.Strap };
+    static readonly BuiltParts.Kind[] Stores = { BuiltParts.Kind.Chest, BuiltParts.Kind.Cask, BuiltParts.Kind.Hoop, BuiltParts.Kind.Table, BuiltParts.Kind.Bench, BuiltParts.Kind.Coil, BuiltParts.Kind.Sack, BuiltParts.Kind.Hammock, BuiltParts.Kind.Strap };
 
     [Test]
     public void EveryStoreLiesInsideHerPlanking()
@@ -24,25 +24,25 @@ public class StoresAboardTests
     public void TheCabinTheSternRoomAndTheLowerDeckAreFurnished()
     {
         var stores = StoresAboard.Parts();
-        int In(ShipPlan.Room r, ShipParts.Kind k) => stores.Count(p => p.kind == k && p.at.z > r.aft && p.at.z < r.fore && p.at.y > r.floor && p.at.y < r.floor + 2f);
-        Assert.That(In(ShipPlan.Cabin, ShipParts.Kind.Chest), Is.GreaterThan(0), "a chest in the cabin");
-        Assert.That(In(ShipPlan.Cabin, ShipParts.Kind.Table), Is.GreaterThan(0), "a table in the cabin");
-        Assert.That(In(ShipPlan.SternRoom, ShipParts.Kind.Table), Is.GreaterThan(0), "a table in the stern room");
-        Assert.That(In(ShipPlan.LowerDeckRoom, ShipParts.Kind.Cask), Is.GreaterThan(4), "casks on the lower deck");
-        Assert.That(In(ShipPlan.LowerDeckRoom, ShipParts.Kind.Coil), Is.GreaterThan(0), "rope on the lower deck");
-        Assert.That(stores.Count(p => p.kind == ShipParts.Kind.Hammock), Is.GreaterThan(0), "hammocks hung");
+        int In(ShipPlan.Room r, BuiltParts.Kind k) => stores.Count(p => p.kind == k && p.at.z > r.aft && p.at.z < r.fore && p.at.y > r.floor && p.at.y < r.floor + 2f);
+        Assert.That(In(ShipPlan.Cabin, BuiltParts.Kind.Chest), Is.GreaterThan(0), "a chest in the cabin");
+        Assert.That(In(ShipPlan.Cabin, BuiltParts.Kind.Table), Is.GreaterThan(0), "a table in the cabin");
+        Assert.That(In(ShipPlan.SternRoom, BuiltParts.Kind.Table), Is.GreaterThan(0), "a table in the stern room");
+        Assert.That(In(ShipPlan.LowerDeckRoom, BuiltParts.Kind.Cask), Is.GreaterThan(4), "casks on the lower deck");
+        Assert.That(In(ShipPlan.LowerDeckRoom, BuiltParts.Kind.Coil), Is.GreaterThan(0), "rope on the lower deck");
+        Assert.That(stores.Count(p => p.kind == BuiltParts.Kind.Hammock), Is.GreaterThan(0), "hammocks hung");
     }
 
     [Test]
     public void EachLaddersFootHasDeadeyesAndEachYardarmABlock()
     {
         var stores = StoresAboard.Parts();
-        Assert.AreEqual(ShipPlan.Ladders.Length * 4, stores.Count(p => p.kind == ShipParts.Kind.Deadeye));
+        Assert.AreEqual(ShipPlan.Ladders.Length * 4, stores.Count(p => p.kind == BuiltParts.Kind.Deadeye));
         int yards = ShipPlan.Masts.Sum(m => m.yards.Length);
-        Assert.AreEqual(yards * 2, stores.Count(p => p.kind == ShipParts.Kind.Block && p.look == KitLook.Sealed));
+        Assert.AreEqual(yards * 2, stores.Count(p => p.kind == BuiltParts.Kind.Block && p.look == KitLook.Sealed));
     }
 
-    static Vector3[] Corners(ShipParts.Part p)
+    static Vector3[] Corners(BuiltParts.Part p)
     {
         var c = new Vector3[8];
         for (int i = 0; i < 8; i++)

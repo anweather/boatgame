@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class CarriedPartsTests
 {
-    static void Within(System.Collections.Generic.IEnumerable<ShipParts.Part> parts, Vector3 box, float slack, string what)
+    static void Within(System.Collections.Generic.IEnumerable<BuiltParts.Part> parts, Vector3 box, float slack, string what)
     {
         foreach (var p in parts)
         {

@@ -205,3 +205,19 @@ test('B1393: the build is due when anything it is made from changed, a material,
   assert.equal(due(), true, 'a stamp from before the source was kept');
   assert.equal(tour.buildSource(path.join(dir, 'not-a-repo')), null);
 });
+
+test('a run\'s own faults: cut short or stopped, the first gust not breaking the mast, the raft not upright at the start or no start line written (#1392)', () => {
+  const start = '0 the start aboard, the raft as it lies: 30 s | raft went 140 m | upright\n';
+  const broke = "9 the first crossing: arrived in 3 min 14 s | the gust 95.0 m, the mast broke 92.8 m\n";
+  assert.deepEqual(tour.runFaults(start + broke), []);
+  assert.match(tour.runFaults(start.replace('| upright', '| tipped over') + broke).join(), /did NOT stay upright/);
+  assert.match(tour.runFaults(broke).join(), /wrote no line/);
+  assert.match(tour.runFaults(start + broke.replace(', the mast broke 92.8 m', ', the mast held')).join(), /did NOT break the mast/);
+  assert.match(tour.runFaults(start + `${tour.cutShort} 452 s\n`).join(), /cut short/);
+});
+
+test('the scripted run repeated fails on any run\'s own faults, whatever the spread says (#1392)', () => {
+  const text = readFileSync(path.join(tools, 'check', 'tour.mjs'), 'utf8');
+  const repeat = text.slice(text.indexOf('if (repeat) {'), text.indexOf("await takeLock('tour.mjs');"));
+  assert.match(repeat, /runFaults\(/);
+});

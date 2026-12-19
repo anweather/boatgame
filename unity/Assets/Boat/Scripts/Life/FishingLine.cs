@@ -79,6 +79,8 @@ public sealed class FishingLine
         return ChanceEnd.None;
     }
 
+    public void Hook() => Settle(ChanceEnd.Happened);
+
     ChanceEnd Settle(ChanceEnd end)
     {
         if (end == ChanceEnd.Happened) Hooked = true;

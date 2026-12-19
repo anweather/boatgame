@@ -61,29 +61,29 @@ public class ShipLook : MonoBehaviour
         if (old != null) Destroy(old.gameObject);
         var root = new GameObject(Named).transform;
         root.SetParent(transform, false);
-        var fixedParts = new List<ShipParts.Part>();
-        var sails = new Dictionary<int, List<ShipParts.Part>>();
-        var turning = new List<ShipParts.Part>();
-        var braced = new Dictionary<int, List<ShipParts.Part>>();
-        var standing = new Dictionary<int, List<ShipParts.Part>>();
+        var fixedParts = new List<BuiltParts.Part>();
+        var sails = new Dictionary<int, List<BuiltParts.Part>>();
+        var turning = new List<BuiltParts.Part>();
+        var braced = new Dictionary<int, List<BuiltParts.Part>>();
+        var standing = new Dictionary<int, List<BuiltParts.Part>>();
         foreach (var p in ShipParts.All)
         {
-            if (p.kind is ShipParts.Kind.Wheel or ShipParts.Kind.Spoke) turning.Add(p);
-            else if (p.kind == ShipParts.Kind.FurledSail)
+            if (p.kind is BuiltParts.Kind.Wheel or BuiltParts.Kind.Spoke) turning.Add(p);
+            else if (p.kind == BuiltParts.Kind.FurledSail)
             {
                 int m = MastOf(p.owner);
-                if (!sails.TryGetValue(m, out var l)) sails[m] = l = new List<ShipParts.Part>();
+                if (!sails.TryGetValue(m, out var l)) sails[m] = l = new List<BuiltParts.Part>();
                 l.Add(p);
             }
             else if (OnAYard(p))
             {
                 int m = MastOf(p.owner);
-                if (!braced.TryGetValue(m, out var l)) braced[m] = l = new List<ShipParts.Part>();
+                if (!braced.TryGetValue(m, out var l)) braced[m] = l = new List<BuiltParts.Part>();
                 l.Add(p);
             }
             else if (!byRole && StandsOn(p) is int sm && sm >= 0)
             {
-                if (!standing.TryGetValue(sm, out var l)) standing[sm] = l = new List<ShipParts.Part>();
+                if (!standing.TryGetValue(sm, out var l)) standing[sm] = l = new List<BuiltParts.Part>();
                 l.Add(p);
             }
             else fixedParts.Add(p);
@@ -298,10 +298,10 @@ public class ShipLook : MonoBehaviour
         return false;
     }
 
-    static bool OnAYard(ShipParts.Part p)
+    static bool OnAYard(BuiltParts.Part p)
     {
-        if (p.kind == ShipParts.Kind.Yard) return true;
-        if (p.kind is not (ShipParts.Kind.Lashing or ShipParts.Kind.Block)) return false;
+        if (p.kind == BuiltParts.Kind.Yard) return true;
+        if (p.kind is not (BuiltParts.Kind.Lashing or BuiltParts.Kind.Block)) return false;
         foreach (var m in ShipPlan.Masts) if (m.name == p.owner) return true;
         return false;
     }
@@ -314,7 +314,7 @@ public class ShipLook : MonoBehaviour
 
     public const string CrowsNest = "crow's nest";
 
-    static int StandsOn(ShipParts.Part p)
+    static int StandsOn(BuiltParts.Part p)
     {
         foreach (var m in ShipPlan.Masts) if (m.name == p.owner || p.owner == $"the {m.name}'s rope ladder") return m.index;
         if (p.owner == null || !p.owner.Contains(CrowsNest)) return -1;
@@ -361,7 +361,7 @@ public class ShipLook : MonoBehaviour
         return 0;
     }
 
-    Renderer Make(Transform root, string name, KitLook look, bool wet, ShipMesh.Piece piece)
+    Renderer Make(Transform root, string name, KitLook look, bool wet, PartsMesh.Piece piece)
     {
         var go = new GameObject(name);
         go.transform.SetParent(root, false);

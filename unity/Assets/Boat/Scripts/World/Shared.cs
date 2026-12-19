@@ -35,7 +35,7 @@ public interface ISharedWorld
     void ThingPatches(string thing, byte[] message);
     void ThingPatchesAsk(string thing);
     void Chance(int kind, long place, double began, double quietUntil, int bitesHarmless);
-    void LineState(string boat, bool trailed, bool baited);
+    void LineState(string boat, bool trailed, bool baited, bool hooked);
     void HaulLine(string boat);
     void LineChafed(string boat, int mast, float chafe, bool parted, int knots);
     void KnotLine(string boat, int mast);
@@ -94,7 +94,7 @@ public sealed class Alone : ISharedWorld
     public void ThingPatches(string thing, byte[] message) { }
     public void ThingPatchesAsk(string thing) { }
     public void Chance(int kind, long place, double began, double quietUntil, int bitesHarmless) { }
-    public void LineState(string boat, bool trailed, bool baited) { }
+    public void LineState(string boat, bool trailed, bool baited, bool hooked) { }
     public void HaulLine(string boat) { }
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) { }
     public void KnotLine(string boat, int mast) { }
@@ -143,6 +143,11 @@ public static class Shared
         DoorsKept.Keep(city, doorway, open, under);
         Send.DoorSwung(city, doorway, open, under);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY DOOR {0} swung {1} by a crew member at the city by ({2:0}, {3:0}), kept by the host, whose doors there are not made ({4} kept)", doorway, open ? "open" : "shut", city.x, city.y, DoorsKept.Count));
+    }
+
+    public static void TellKeptAgain()
+    {
+        if (Together && Keeper) DoorsKept.TellAgain(GameClock.Now, k => Send.DoorSwung(k.city, k.doorway, k.open, k.under));
     }
 
     public static void DoorShown(Vector2 city, int doorway, bool open, int under)
