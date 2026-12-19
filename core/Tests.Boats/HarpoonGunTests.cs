@@ -135,4 +135,62 @@ public class HarpoonGunTests
         Assert.AreEqual(HarpoonGun.State.Loaded, gun.Now);
         Assert.IsTrue(gun.Fire(Vector3.zero, Vector3.forward, Vector3.zero));
     }
+
+    [Test]
+    public void AGunKeptHoldingAThingHoldsItAndTowsAsBefore()
+    {
+        var raft = new PlainBody { mass = 800f, position = new Vector3(0f, 0f, 90f) };
+        var ship = new PlainBody { mass = 30000f };
+        var gun = new HarpoonGun();
+        gun.Keep(HarpoonGun.State.Holding, new Throwing.Thrown { at = raft.position }, 0f, raft, Vector3.zero);
+        gun.Step(ship, Bow, 0f, null, CoreBody.PhysicsStep);
+        Assert.AreEqual(HarpoonGun.State.Holding, gun.Now);
+        Assert.AreSame(raft, gun.Held);
+        Assert.Greater(gun.Pull, 0f, "the line past its 60 m pulls");
+    }
+
+    [Test]
+    public void AGunKeptHoldingWhatIsGoneHasItsLineCut()
+    {
+        var gun = new HarpoonGun();
+        gun.Keep(HarpoonGun.State.Holding, new Throwing.Thrown { at = new Vector3(0f, 0f, 40f) }, 0f, null, Vector3.zero);
+        Assert.AreEqual(HarpoonGun.State.Empty, gun.Now);
+        Assert.IsFalse(gun.LineOut);
+        Assert.IsNull(gun.Held);
+    }
+
+    [Test]
+    public void AGunKeptHoldingFastGroundStillHoldsThere()
+    {
+        var at = new Vector3(3f, 1f, 50f);
+        var gun = new HarpoonGun();
+        gun.Keep(HarpoonGun.State.Holding, new Throwing.Thrown { at = at }, 0f, HarpoonGun.FastAt(at), Vector3.zero);
+        Assert.AreEqual(HarpoonGun.State.Holding, gun.Now);
+        Assert.IsTrue(gun.HeldFast);
+        Assert.AreEqual(at, gun.HarpoonAt);
+    }
+
+    [Test]
+    public void AnEmptyGunKeptPartWoundWindsOnlyTheRest()
+    {
+        var gun = new HarpoonGun();
+        gun.Keep(HarpoonGun.State.Empty, default, 6f, null, Vector3.zero);
+        Assert.AreEqual(6f, gun.Wound, 1e-5f);
+        gun.Wind(3.9f);
+        Assert.AreEqual(HarpoonGun.State.Empty, gun.Now, "not loaded before its ten seconds");
+        gun.Wind(0.2f);
+        Assert.AreEqual(HarpoonGun.State.Loaded, gun.Now);
+    }
+
+    [Test]
+    public void AGunKeptWithItsHarpoonInTheWaterStillHasItsLineOut()
+    {
+        var gun = new HarpoonGun();
+        var at = new Vector3(0f, 0f, 30f);
+        gun.Keep(HarpoonGun.State.InTheWater, new Throwing.Thrown { at = at }, 2f, null, Vector3.zero);
+        Assert.AreEqual(HarpoonGun.State.InTheWater, gun.Now);
+        Assert.IsTrue(gun.LineOut);
+        Assert.AreEqual(at, gun.HarpoonAt);
+        Assert.AreEqual(2f, gun.Wound, 1e-5f);
+    }
 }

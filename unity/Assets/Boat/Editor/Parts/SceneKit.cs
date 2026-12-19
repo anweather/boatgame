@@ -6,8 +6,6 @@ public static class SceneKit
 {
     public const string Folder = "Assets/Boat";
 
-    public static Shader Lit() => Shader.Find("Universal Render Pipeline/Lit");
-
     public static Shader Kit() => Shader.Find("Boat/Kit");
 
     public static Shader Palm() => Shader.Find("Boat/Palm");

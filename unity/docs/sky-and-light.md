@@ -151,6 +151,17 @@ shaders in each one's `Shaders/`. The day and the night: D15,
     squared, `SheetTexelsAPixel` (2.5) mips finer; `MarchLod` for the middle puffs, by the march's distance); the
     veils' weather map is read through the cubic filter (`Region2Soft`), so its 1 km texels leave no creases. Films:
     `tools/views/far/b389-horizon-views.txt`, measured by `tools/views/horizon_dashes.py`.
+  - **Anti-aliasing (B405, the user, after B404: "I still see the flicker ... on the trees ... in the lower part of
+    the sky"):** the picture is drawn with four samples a pixel (MSAA x4) while the menu's **Edge smoothing** is on, as
+    it is unless the player turns it off (the user, 2026-12-19, at about 14% of a frame on the bench); off, one sample, the
+    picture before B405. `Settings.Smoothing`, kept as `settings.smooth`, set on the pipeline by `SettingsApplied.Apply`
+    (`SamplesFor`; the Editor's own count put back when Play mode ends); the PC's pipeline asset holds four too.
+    The flicker was the swaying fronds' and branches' thin edges jumping a whole pixel from frame to frame against the
+    bright sky (still camera, the sky alone moved 0.3 of 255 a frame on average). The views' own frame
+    (`ViewTaker.DrawOffScreen`) takes the same sample count (`QualitySettings.antiAliasing`), so the pictures and
+    films are what a player sees. Measured with `python tools/views/region_flicker.py <take> --box name=x0,y0,x1,y1`
+    on `tools/views/sky/b405-flicker-views.txt` (lossless films): the noon palms' fronds, still, a 99th percentile of
+    69 to 26 of 255, golden hour turning 60 to 34.
   - **No flicker at the cloud edges (B404, the user: "some slight flicker on the clouds", day and golden hour, seen in
     motion only).** With one pixel in four traced, a pixel not traced took `blend` (0.15) of the trace smoothed up to
     it from that frame's traced pixels, which are a different one of the four each frame: at an edge the smoothed value
@@ -647,9 +658,13 @@ compare two runs; a views line's `fog=<0 to 1>` holds a fog bank over the camera
 `AiredBy` draw a colour toward the air's (`unity_FogColor`) by it; `EarthBent` sinks a far shape by the curve of the
 world (one radius, the pace's dial, B175: `_WorldShape` from `WorldShapes.Now`, read by `WorldBend` and `WorldShell`, also `SkyCommon`'s `Earth`; `islands-and-land.md`, "The world's radius"). Every shader of ours draws by it in place of URP's `MixFog`: bird,
 fish, grass, the ground, reef, spray, footprints, smoke, the fog wall, the sea, the far island, its cap, its rain and the
-forest's trees. URP's Lit things (the boats, the players, the palms, the village) still take URP's fog, its density
-matched to the air at `Air.LitMatchedAt` (1.5 km: `sqrt(1/(reach * 1500) + extra^2)`, within 0.05 of the air to 2 km;
-`AirTests`), so the palms between 1 and 2 km of the home island are no longer paler than its ground. Rain and fog hide a
+forest's trees. Since F08 the lit things too (the building kit, so the boats and the village; the sail, the palms, the
+players' hands and sleeves, the bilge water, heaped sand; the city's doorways and test ground) take the air by
+`Air/Shaders/AiredLit.hlsl`'s `AiredOrSceneFog`, and no material of the game is URP's Lit (`tools/check/one-air.test.mjs`);
+URP's fog, its density matched to the air at `Air.LitMatchedAt` (1.5 km), is left only where no air is written (`_Air` 0:
+the workbenches and the city's test ground, which have no sky). Before, a white pole at 5 km took 2.5 times the haze of
+the land beside it (`tools/views/far/f08-pole-views.txt`, `python tools/views/pole_haze.py <take>`: each pole and land block
+at 1 and 5 km against its own at 100 m, fair and grey, noon and sunset; delta E 5.7 to 7.0 at 5 km before, 3.1 at most after). Rain and fog hide a
 shape as the scene's fog did (within 0.04 of it, `AirTests`); the sky's own murk and fog (`Sky.shader`) are as they were.
 `Air.Seen(d)` is the same model in C#. Since B168 every island has a far shape (`FarShapes`, `islands-and-land.md` "How
 far things are drawn"), drawn until the air leaves less than 1/255 of it (`Reach.AirSeenTo`); B167's fade-out of the

@@ -4,6 +4,7 @@
 
 #include "../../World/Shaders/KitIndoors.hlsl"
 #include "KitSunShadow.hlsl"
+#include "../../Air/Shaders/AiredLit.hlsl"
 
 TEXTURE3D(_PatchTex);
 SAMPLER(sampler_point_clamp);
@@ -196,7 +197,7 @@ void KitPassFragment(
     color.rgb += KitSunShadowMend(inputData, surfaceData);
     color.rgb += surfaceData.albedo * indoorLit;
     color.rgb = lerp(color.rgb, hole.color * max(dot(SampleSH(inputData.normalWS), half3(0.3, 0.59, 0.11)), 0.02), hole.inside);
-    color.rgb = MixFog(color.rgb, inputData.fogCoord);
+    color.rgb = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
     color.a = OutputAlpha(color.a, IsSurfaceTypeTransparent(_Surface));
 
     outColor = color;

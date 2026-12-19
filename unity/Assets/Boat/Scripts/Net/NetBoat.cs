@@ -45,11 +45,25 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     {
         if (TryGetComponent(out Unity.Netcode.Components.NetworkTransform moved)) moved.AuthorityMode = Unity.Netcode.Components.NetworkTransform.AuthorityModes.Owner;
         if (TryGetComponent(out NetworkObject shared)) shared.DontDestroyWithOwner = true;
+        if (TryGetComponent(out Unity.Netcode.Components.NetworkRigidbody held)) held.AutoUpdateKinematicState = false;
+    }
+
+    void HoldStillWhenRunElsewhere()
+    {
+        var b = Boat;
+        if (b.Body == null || b.Stowed) return;
+        if (b.LashedTo != null)
+        {
+            if (!b.Lashing.OnRootsBody) b.Body.isKinematic = true;
+            return;
+        }
+        b.Body.isKinematic = b.remote || b.Afloat.Resting;
     }
 
     public override void OnNetworkSpawn()
     {
         Boat.remote = !IsOwner || Asleep;
+        HoldStillWhenRunElsewhere();
     }
 
     protected override void OnOwnershipChanged(ulong previous, ulong current)
@@ -58,7 +72,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         bool here = IsOwner && !Asleep;
         if (Boat.remote == !here) return;
         Boat.remote = !here;
-        if (here && Boat.Body != null && !Boat.Stowed) TakeOver();
+        if (here && Boat.Body != null && !Boat.Stowed && Boat.LashedTo == null) TakeOver();
+        HoldStillWhenRunElsewhere();
         if (here && keepings.Value.written)
         {
             Boat.Keep(keepings.Value.kept);
@@ -108,7 +123,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         if (Asleep == asleep) return;
         Asleep = asleep;
         Boat.remote = !IsOwner || asleep;
-        if (Boat.Body != null && !Boat.Stowed)
+        if (Boat.Body != null && !Boat.Stowed && Boat.LashedTo == null)
         {
             if (asleep) Boat.Body.linearVelocity = Boat.Body.angularVelocity = Vector3.zero;
             Boat.Body.isKinematic = asleep;
@@ -132,6 +147,12 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         }
         if (Boat.Sail == null) return;
         var b = Boat;
+        if (b.LashedTo != null && b.Lashing.OnRootsBody == b.LashedTo.remote)
+        {
+            if (b.LashedTo.remote) b.Lashing.ShowOnly();
+            else b.Lashing.RunLashed();
+            Debug.Log($"NET LASH the {b.design.name} lashed to the {b.LashedTo.design.name} {(b.Lashing.OnRootsBody ? "rides on the craft's body here now" : "is shown on her own body, the craft run elsewhere")}");
+        }
         if (IsOwner)
         {
             Kept(b);

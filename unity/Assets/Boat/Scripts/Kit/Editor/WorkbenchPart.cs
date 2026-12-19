@@ -28,12 +28,12 @@ public class WorkbenchPart : ScenePart
         pad.name = PadName;
         pad.transform.position = new Vector3(PadWide * 0.5f - 10f, -0.1f, PadDeep * 0.5f - 10f);
         pad.transform.localScale = new Vector3(PadWide, 0.2f, PadDeep);
-        pad.GetComponent<MeshRenderer>().sharedMaterial = SceneKit.Mat("Workbench pad", Shader.Find("Universal Render Pipeline/Lit"), new Color(0.5f, 0.5f, 0.49f));
+        pad.GetComponent<MeshRenderer>().sharedMaterial = SceneKit.Mat("Workbench pad", SceneKit.Kit(), new Color(0.5f, 0.5f, 0.49f));
         var figure = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         figure.name = "Figure, 1.8 m";
         figure.transform.position = new Vector3(-3f, FigureHigh * 0.5f, -3f);
         figure.transform.localScale = new Vector3(0.45f, FigureHigh * 0.5f, 0.45f);
-        figure.GetComponent<MeshRenderer>().sharedMaterial = SceneKit.Mat("Workbench figure", Shader.Find("Universal Render Pipeline/Lit"), new Color(0.75f, 0.35f, 0.2f));
+        figure.GetComponent<MeshRenderer>().sharedMaterial = SceneKit.Mat("Workbench figure", SceneKit.Kit(), new Color(0.75f, 0.35f, 0.2f));
         var cam = new GameObject(CameraName).AddComponent<Camera>();
         cam.transform.SetPositionAndRotation(new Vector3(5f, 6f, -18f), Quaternion.LookRotation(new Vector3(0f, -0.25f, 1f)));
         cam.clearFlags = CameraClearFlags.SolidColor;

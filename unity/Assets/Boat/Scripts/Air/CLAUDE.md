@@ -7,7 +7,7 @@ weather: the sky writes the air's inputs, every shader reads the air through `Ai
 - **Faces:** none filled by the game; its sums are read by the far view, the sky, the sea and the shapes.
 - **May reference:** `Boat.World`, `Boat.LandPlan`.
 - **Shaders:** `Shaders/Air.hlsl` (the haze, the horizon's dip, the world's drop; the one place the fog colour is read, the
-  lint) and `Shaders/CloudShadow.hlsl`, included by most shaders of the sky, the sea, the far view, the look, the land and life
+  lint), `Shaders/AiredLit.hlsl` (F08: the haze on a lit thing, `AiredOrSceneFog`, Unity's fog only where no air is written; the kit, the sail, the palm, the city's doorways and test ground) and `Shaders/CloudShadow.hlsl`, included by most shaders of the sky, the sea, the far view, the look, the land and life
   by relative path (`../../Air/Shaders/Air.hlsl`). **Tests:** `core/Tests.Air/` (`FarHazeTests`), and
   its Unity tests in `Tests/`, its own test assembly `Boat.Air.Tests` (R26): `AirTests`, `FarHazeShaderTests` (`AirTests` in the core too, `dotnet test core/Tests.Air`).
 - **Prove a change:** `picked.mjs --run`, the lint (the far rules: fog colour, dip and drop written once), then the pictures:

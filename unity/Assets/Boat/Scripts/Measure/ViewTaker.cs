@@ -223,6 +223,8 @@ public class ViewTaker : MonoBehaviour
             if (v.cells != null && ValleyChemShown.Instance != null) Say($"{name}: {ValleyChemShown.Instance.FlamesShown} flames shown, the tongues over {ValleyChemShown.Instance.FlamesSpan}, the eye at {Camera.main.transform.position}");
             yield return Shot(v, name);
             Record(v, name, apart);
+            if (v.with == "poles" && thing != null)
+                foreach (var pole in ViewPoles.Boxes(thing, Camera.main)) Say($"{name}: {pole}");
             if (v.waves) WriteWaves(Path.Combine(folder, name + "-waves.txt"));
             if (v.noSea && theSea.Here)
             {
@@ -262,6 +264,7 @@ public class ViewTaker : MonoBehaviour
             v.flown ? "the player flown there" : v.swimmer ? "the player swimming there" : "the camera set there", farMade ? "" : "; far shapes NOT all made", islandsMade ? "" : "; islands NOT all made"));
         Say($"{v.name}: {BenchViews.Drawn(SkyInScene.Handed.InScene, SeaInScene.Handed.InScene, c)}");
         if (thing != null && thing.name == "View figure") Seen(thing, false);
+        if (thing != null && v.with == "poles") Destroy(thing);
         if (w.raft != null && w.raft.Sail != null) w.raft.Sail.set = 1f;
         if (v.flown && Sailor.Mine != null) { Sailor.Mine.TestLook(() => null); Sailor.Mine.Fly(false); }
         if (v.swimmer && Sailor.Mine != null) { Sailor.Mine.TestLook(() => null); Sailor.Mine.TestDepth(null); }
@@ -1045,6 +1048,8 @@ public class ViewTaker : MonoBehaviour
                 }
             case "torch":
                 return StandATorch();
+            case "poles":
+                return ViewPoles.Stand(Camera.main.transform);
             case "palm":
                 return w.thing;
             case "sail":
@@ -1151,7 +1156,7 @@ public class ViewTaker : MonoBehaviour
                 drawnInto.Release();
                 Destroy(drawnInto);
             }
-            drawnInto = new RenderTexture(sw, sh, 24, RenderTextureFormat.ARGB32) { name = "The views' frame" };
+            drawnInto = new RenderTexture(sw, sh, 24, RenderTextureFormat.ARGB32) { name = "The views' frame", antiAliasing = Mathf.Max(1, QualitySettings.antiAliasing) };
         }
         cam.targetTexture = drawnInto;
     }

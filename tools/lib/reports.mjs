@@ -1466,13 +1466,22 @@ export function spar(logs) {
   return [wrong.length ? `spar: FAIL, ${wrong.join('; ')}` : `spar: the spar stepped on both copies, and the bundle held by someone in all ${rounds.length} rounds`];
 }
 
-export const LashMost = 0.5;
+export const LashMost = 0.5, LashHeelMost = 10;
 
 export function lash(logs) {
   const lines = [];
   for (const [who, text] of [['host', logs.host], ['joiner', logs.client]]) {
-    const said = linesOf(text).map((l) => /NET LASH \w+ (lashed \d+ s|after the load): lashed (\w+), (\d+) beams, the own raft ([\d.]+) m from where it was lashed/.exec(l)).filter(Boolean);
+    const said = linesOf(text).map((l) => /NET LASH \w+ (lashed \d+ s|after the load|handed to the joiner|handed back): lashed (\w+), (\d+) beams, the own raft ([\d.]+) m from where it was lashed.*?(?:, run (here|elsewhere), riding (\d), heel (-?[\d.]+) deg)?$/.exec(l)).filter(Boolean);
     const held = said.filter((m) => m[1].startsWith('lashed'));
+    const handed = ['handed to the joiner', 'handed back'].map((when) => [when, said.find((m) => m[1] === when)]);
+    const runsHere = { 'handed to the joiner': who === 'joiner', 'handed back': who === 'host' };
+    const handWrong = handed.flatMap(([when, m]) => !m ? [`never said where she was ${when}`] : [
+      (m[2] !== 'True' || m[3] === '0') && `not lashed ${when}`,
+      Number(m[4]) > LashMost && `the own raft ${f(Number(m[4]), 2)} m from where it was lashed, ${when}`,
+      m[5] !== (runsHere[when] ? 'here' : 'elsewhere') && `run ${m[5] ?? 'nowhere said'} ${when}, not ${runsHere[when] ? 'here' : 'elsewhere'}`,
+      m[6] !== (runsHere[when] ? '1' : '0') && `the own raft ${m[6] === '1' ? 'rides on the craft\'s body' : 'is on her own body'} ${when}`,
+      Math.abs(Number(m[7] ?? 0)) > LashHeelMost && `the craft heeled ${m[7]} deg ${when}`,
+    ].filter(Boolean));
     const load = said.find((m) => m[1] === 'after the load');
     const most = Math.max(0, ...held.map((m) => Number(m[4])));
     const wrong = [
@@ -1480,8 +1489,9 @@ export function lash(logs) {
       held.some((m) => m[2] !== 'True' || m[3] === '0') && 'not lashed at a moment it should be',
       most > LashMost && `the own raft ${f(most, 2)} m from where it was lashed`,
       !(load && load[2] === 'True') && 'not lashed after the load',
+      ...handWrong,
     ].filter(Boolean);
-    lines.push(wrong.length ? `lash: FAIL on the ${who}'s copy: ${wrong.join('; ')}` : `lash: on the ${who}'s copy lashed at ${held.length} moments, at most ${f(most, 3)} m from where it was lashed, and lashed after the load`);
+    lines.push(wrong.length ? `lash: FAIL on the ${who}'s copy: ${wrong.join('; ')}` : `lash: on the ${who}'s copy lashed at ${held.length} moments, at most ${f(most, 3)} m from where it was lashed, ${handed.map(([when, m]) => `${when} run ${m[5]}, ${f(Number(m[4]), 3)} m off, heel ${m[7]} deg`).join('; ')}, and lashed after the load`);
   }
   return lines;
 }
@@ -1842,6 +1852,35 @@ export function handover(logs) {
   const left = linesOf(logs.host).some((l) => l.includes('NET HANDOVER the joiner has left'));
   const woken = runs(handoverRows(from(logs.host, 'NET HANDOVER the host swims back'), 'host'));
   out.push(left ? judge('after the joiner left, the host swam back and woke her', woken[0]?.rows) : 'handover: FAIL, the host never saw the joiner leave');
+  return out;
+}
+
+export const HarpoonLoadsAfterLeast = 2, HarpoonLoadsAfterMost = 6.5, HarpoonWoundKept = 4;
+
+export function harpoonHand(logs) {
+  const row = (log, who, when) => linesOf(log).map((l) => new RegExp(`NET HARPOONHAND ${who} ${when}: runs=(here|there) gun=(\\w+) held=([\\w-]+) out=([\\d.]+) wound=([\\d.]+)`).exec(l)).find(Boolean);
+  const host = logs.host ?? '', joiner = logs.client ?? '';
+  if (/NET HARPOONHAND FAIL/.test(host)) return [`harpoonhand: FAIL, ${/NET HARPOONHAND FAIL (.*)/.exec(host)[1]}`];
+  const out = [];
+  const judge = (what, m, want) => {
+    if (!m) return out.push(`harpoonhand: FAIL, ${what}: never said`);
+    const wrong = Object.entries(want).filter(([k, v]) => ({ runs: m[1], gun: m[2], held: m[3] })[k] !== v).map(([k, v]) => `${k} ${({ runs: m[1], gun: m[2], held: m[3] })[k]}, not ${v}`);
+    out.push(`harpoonhand: ${what}: run ${m[1]}, the gun ${m[2]}${m[3] !== '-' ? `, holding ${m[3]}` : ''}, ${m[4]} m out${wrong.length ? ` (FAIL: ${wrong.join(', ')})` : ''}`);
+  };
+  judge("the joiner's machine took her with the line on the raft", row(joiner, 'joiner', 'took her 1'), { runs: 'here', gun: 'Holding', held: 'boat' });
+  judge("the host's machine took her back", row(host, 'host', 'B'), { runs: 'here', gun: 'Holding', held: 'boat' });
+  const stowed = /NET HARPOONHAND the joiner stows the raft/.test(joiner);
+  if (!stowed) out.push('harpoonhand: FAIL, the joiner never stowed the raft');
+  judge("the host's machine took her with the raft gone", row(host, 'host', 'C'), { runs: 'here', gun: 'Empty', held: 'none' });
+  const wound = row(host, 'host', 'wound');
+  const loaded = /NET HARPOONHAND joiner loaded ([\d.]+) s after taking her, wound ([\d.]+) s when it took her/.exec(joiner);
+  if (!wound || wound[2] !== 'Empty') out.push(`harpoonhand: FAIL, the host's gun was ${wound ? wound[2] : 'never'} after winding, not Empty`);
+  if (!loaded) out.push('harpoonhand: FAIL, the joiner\'s machine never loaded the gun after taking her');
+  else {
+    const after = +loaded[1], kept = +loaded[2];
+    const ok = kept >= HarpoonWoundKept && after >= HarpoonLoadsAfterLeast && after <= HarpoonLoadsAfterMost;
+    out.push(`harpoonhand: the joiner's machine took the gun ${kept.toFixed(1)} s wound and loaded it ${after.toFixed(1)} s later${ok ? '' : ` (FAIL: ${kept < HarpoonWoundKept ? 'the winding was not kept' : after < HarpoonLoadsAfterLeast ? 'loaded at once' : 'too slow'})`}`);
+  }
   return out;
 }
 

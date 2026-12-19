@@ -34,4 +34,21 @@ public class BoatKeepingsTests
         Assert.IsFalse(kept.SameButMotion(BoatKeepings.Of(a.step, 10f, false, Vector3.zero, Vector3.zero)), "the peg's course is a moment, not motion");
         Assert.IsTrue(kept.SameButMotion(BoatKeepings.Of(a.step, 0f, false, Vector3.one, Vector3.zero)));
     }
+
+    [Test]
+    public void TheGunsStateAndWhatItHoldsAreMomentsAndItsWindingIsMotion()
+    {
+        var a = new BoatKeepings { gun = (byte)HarpoonGun.State.Holding, gunHeld = BoatKeepings.HeldBoat, gunHeldBoat = 7, gunWound = 0f };
+        var wound = a;
+        wound.gunWound = 4f;
+        wound.gunAt = new Vector3(1f, 0f, 2f);
+        Assert.IsTrue(a.SameButMotion(wound), "winding and the harpoon's flight are sent with her motion");
+        Assert.IsFalse(a.Equals(wound));
+        var cut = a;
+        cut.gun = (byte)HarpoonGun.State.Empty;
+        Assert.IsFalse(a.SameButMotion(cut), "a cut line is sent at once");
+        var other = a;
+        other.gunHeldBoat = 8;
+        Assert.IsFalse(a.SameButMotion(other), "another boat on the line is sent at once");
+    }
 }
