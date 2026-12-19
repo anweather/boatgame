@@ -300,7 +300,7 @@ public class Meteors : MonoBehaviour
     public static string Running()
     {
         if (Instance == null) return "";
-        long now = Play.TickAt(GameClock.World);
+        long now = Instance.Play.TickAt(GameClock.World);
         var lines = new List<string>();
         foreach (var w in Instance.Rogues)
             if (!w.Over(now) && Instance.raisedBy.TryGetValue(w, out var r))
