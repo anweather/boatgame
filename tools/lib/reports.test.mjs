@@ -956,3 +956,13 @@ test('the chafe run passes only when both see the sheet fray, part and flog, and
   assert.equal(fails(host, joiner.replace(/sheetParted=0 knots=1/, 'sheetParted=1 knots=1')), true, 'the sail never set again');
   assert.equal(fails('', ''), true);
 });
+
+test('pennant: the moments a boat tumbles or spins in a wave (turning over 45 degrees a row or rolled past 60) are left out, as the raft thrown over by a rogue wave (#1432)', () => {
+  const row = (who, clock, heading, roll, pennant) => `t=1.0 ${who} listening=True clients=2 clock=${clock} world=1 hour=1 times=1.0 | Log raft at (1.00,0.00,2.00) water=0.00 heading=${heading} rudder=0 roll=${roll} blade=0.0 pennant=${pennant} | wind toward 90.00 at 3.000 breeze none`;
+  const host = [row('host', '9.00', '10', '0.0', '20.0/0.0'), row('host', '10.00', '10', '0.0', '20.0/0.0'), row('host', '11.00', '298', '-1.4', '-177.6/0.0'), row('host', '12.00', '194', '-100.1', '-46.3/0.0'), row('host', '13.00', '104', '172.1', '-14.7/0.0')].join('\n');
+  const joiner = [row('client', '0.00', '10', '0.0', '20.0/0.0'), row('client', '9.50', '10', '0.0', '20.0/0.0'), row('client', '12.20', '173', '-121.2', '-27.0/0.0'), row('client', '12.70', '110', '174.4', '-60.0/0.0')].join('\n');
+  const r = reports.pennant(host, joiner);
+  assert.ok(r.ok, r.lines[0]);
+  assert.equal(r.kinds.breeze.n, 1);
+  assert.match(r.lines[0], /2 while a boat tumbles or spins left out/);
+});
