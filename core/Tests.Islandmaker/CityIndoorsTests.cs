@@ -115,6 +115,21 @@ public class CityIndoorsTests
     }
 
     [Test]
+    public void ASwingToldUnderAnotherDoorStateIsNeitherTakenNorToldAgain()
+    {
+        var c = Made(false);
+        int door = c.doorways.First(d => !d.store).index;
+        var shut = new DoorNow(DoorState.Shut, LockSign.CordOut);
+        var locked = new DoorNow(DoorState.Locked, LockSign.Bar);
+        c.Swing(door, shut, true, out _);
+        Assert.That(CityIndoors.TakesTold(CityIndoors.Code(shut), shut), Is.True);
+        Assert.That(CityIndoors.TakesTold(CityIndoors.Code(shut), locked), Is.False, "the night locked it since: a swing told under the day's open door is stale");
+        Assert.That(c.StillSwung(_ => shut).Select(x => x.doorway), Is.EqualTo(new[] { door }));
+        Assert.That(c.StillSwung(_ => locked), Is.Empty, "the host tells no swing the day has changed");
+        Assert.That(c.Held(door), Is.False, "and forgets it");
+    }
+
+    [Test]
     public void ALockedDoorRattlesFromItsStreetSideAndOpensFromInside()
     {
         var c = Made(false);
