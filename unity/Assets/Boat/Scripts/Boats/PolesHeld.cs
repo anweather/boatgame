@@ -83,7 +83,7 @@ public class PolesHeld : MonoBehaviour
                     if (!pressing.ContainsKey(x.Id))
                     {
                         Fends++;
-                        Sounds.Once("Pole: fend", tip, Mathf.Clamp01(force.magnitude / HeldPole.MostPush) + FendHeard);
+                        Blow(PoleSound.Fend, tip, force.magnitude);
                         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "FEND {0} against {1}: {2:0} N", pole.name, rb.name, force.magnitude));
                     }
                     pressing[x.Id] = rb;
@@ -118,8 +118,21 @@ public class PolesHeld : MonoBehaviour
         struckAt[x.Id] = GameClock.Now;
         Strikes++;
         LastBlow = blow;
-        Sounds.Once("Pole: strike", hit.Value.point, Mathf.Clamp01(blow / HeldPole.KnocksFrom), 1f, 2f, 60f + blow);
+        Blow(PoleSound.Strike, hit.Value.point, blow);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "STRIKE {0} against {1}: {2:0} J at {3:0.0} m/s{4}", pole.name, rb.name, blow, tipVelocity.magnitude, blow >= HeldPole.KnocksFrom ? ", enough to knock a body down" : ""));
+    }
+
+    static void Blow(PoleSound kind, Vector3 at, float strength)
+    {
+        if (Shared.Together) Shared.Send.PoleBlow((int)kind, at, strength);
+        else Heard(kind, at, strength);
+    }
+
+    public static void Heard(PoleSound kind, Vector3 at, float strength)
+    {
+        if (kind == PoleSound.Fend) Sounds.Once("Pole: fend", at, Mathf.Clamp01(strength / HeldPole.MostPush) + FendHeard);
+        else Sounds.Once("Pole: strike", at, Mathf.Clamp01(strength / HeldPole.KnocksFrom), 1f, 2f, 60f + strength);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "POLE {0} heard at ({1:0.0}, {2:0.0}, {3:0.0}): {4:0}", kind == PoleSound.Fend ? "fend" : "strike", at.x, at.y, at.z, strength));
     }
 
     public bool TestSwing(HeldPole pole, Vector3 from, Vector3 to, Vector3 swing) => StrikesAPlayer(-1, pole, from, to, swing, to - from);
@@ -135,7 +148,7 @@ public class PolesHeld : MonoBehaviour
             struckAt[id] = GameClock.Now;
             Strikes++;
             LastBlow = blow;
-            Sounds.Once("Pole: strike", hitAt, Mathf.Clamp01(blow / HeldPole.KnocksFrom), 1f, 2f, 60f + blow);
+            Blow(PoleSound.Strike, hitAt, blow);
             p.Struck(stagger, blow);
             Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "STRIKE {0} against player {1}: {2:0} J at {3:0.0} m/s, a push of {4:0.00} m/s; players hurt players {5}", pole.name, p.Who, blow, swing.magnitude, stagger.magnitude, HostRules.PlayersHurtPlayers ? "on" : "off"));
             return true;
@@ -175,3 +188,5 @@ public class PolesHeld : MonoBehaviour
         return !rb.isKinematic;
     }
 }
+
+public enum PoleSound { Strike, Fend }
