@@ -46,6 +46,11 @@ public sealed class BoatLashing
         }
         foreach (var b in Lashed)
         {
+            if (!b.Lashing.OnRootsBody)
+            {
+                lastPointVelocity.Remove(b);
+                continue;
+            }
             var at = b.transform.TransformPoint(b.Afloat.dryCentre);
             var v = body.GetPointVelocity(at);
             var accel = lastPointVelocity.TryGetValue(b, out var last) ? (v - last) / dt : Vector3.zero;
@@ -199,6 +204,7 @@ public sealed class BoatLashing
         b.LashedTo = null;
         var theirs = b.Lashing;
         if (theirs.heldBody != null) theirs.HoldOwnBody(boat, false);
+        else if (b.TryGetComponent(out Rigidbody own)) b.Body = own;
         else b.Body = b.gameObject.AddComponent<Rigidbody>();
         b.forces = new UnityBody(b.Body, b.transform);
         b.Step.body = b.forces;
@@ -265,8 +271,37 @@ public sealed class BoatLashing
         keel = null;
     }
 
+    public bool OnRootsBody => boat.LashedTo != null && boat.Body == boat.LashedTo.Body;
+
+    public void RunLashed()
+    {
+        var root = boat.LashedTo;
+        if (root == null || OnRootsBody || boat.Body == null) return;
+        HoldOwnBody(root, true);
+        boat.transform.SetLocalPositionAndRotation(LashPlan.Placed(root.design, boat.design, boat.transform.localPosition), Quaternion.identity);
+        KeelUnder(root);
+        boat.Body = root.Body;
+        boat.forces = new UnityBody(root.Body, boat.transform);
+        boat.Step.body = boat.forces;
+        boat.Hull.Attach(root.Body);
+        root.Lashing.Jumped();
+    }
+
+    public void ShowOnly()
+    {
+        var root = boat.LashedTo;
+        if (root == null || heldBody == null) return;
+        var own = heldBody;
+        HoldOwnBody(root, false);
+        own.isKinematic = true;
+        boat.forces = new UnityBody(own, boat.transform);
+        boat.Step.body = boat.forces;
+        boat.Hull.Attach(own);
+    }
+
     internal void ShowLashed(Boat root, int beams)
     {
+        if (heldBody != null && boat.LashedTo != root) ShowOnly();
         if (boat.LashedTo != null && boat.LashedTo != root)
         {
             var was = boat.LashedTo.Lashing;
