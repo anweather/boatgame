@@ -4,6 +4,18 @@ using UnityEngine;
 // The ship's patches seen (X15, D38; the user: "the boat surfaces, the meshes, the material"; "our own material for built things"): her cut (BoatPatches.Ship) stepped on the host or a lone player every patch step of the game clock by the weather here (rain, sun, wind) and the sea round her hull (every SoaksEvery, her waterline from the sea's height at her bow, middle and stern), with PatchFire for what starts a fire, and her broken hull patches leaking into her bilge by themselves every LeaksEvery as far as the sea stands over each (BoatFire.Leak, B373: a patch under the sea leaks, one over it only while a crest or her heel puts it under); written into a 3D texture in her own frame on the graphics card, a cell a patch (CellSize) and each patch owning the empty cells round it (worked out once), only the cells whose patch changed sent (KitPatchCells.Scatter), which the building kit's material reads (Kit.shader, KitPatches.hlsl: wet darker and glossier, scorched brown, charred black, burning aglow, burnt through or broken a dark charred void (a row broken all round, a masthead blown off, cut away), cut away where something drawn lies past it: a deck above her lower deck opens onto the deck or room below, and a sail; never her lower deck, over the hold, or her hull, which are not drawn from inside, so never the sea or its bed (the glossary's patch, X20; Openings, alpha ThereAndOpens); flames, smoke and steam drawn at the burning, smoking and steaming patches a few at a time, with one light at the fire's middle. The debug page lights a fire, wets the deck and puts it out (Light, WetDeck, Douse); the bench's ship-fire view lights 500 across her decks and holds the fire still (LightAcrossDeck, Held). Shared (X17): the host (or a lone player) steps her patches and sends what changed four times a second (HostPatchShare, IPatchShare, so lockstep may take its place), a guest steps nothing, takes what comes and asks once for the whole set (PatchesAsk), and a guest's deed (light, wet, douse) goes to the host (Deed). Only the ship for now: the shader takes one thing's patches.
 public class PatchesShown : MonoBehaviour
 {
+    public const int FireRows = 800;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void PlaceRows() => MenuRows.Place(FireRows, true, add =>
+    {
+        var ps = Instance;
+        if (ps == null) return;
+        add("Light a fire on the ship's deck", () => ps.Deed(DeedLight, ps.DeckMiddle(), 0.6f));
+        add("Wet the ship's deck", () => ps.Deed(DeedWetDeck, Vector3.zero, 0f));
+        add("Put the ship's fire out", () => ps.Deed(DeedDouseAll, Vector3.zero, 0f));
+    });
+
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;

@@ -4,6 +4,15 @@ using UnityEngine;
 
 public class OwnRafts : MonoBehaviour
 {
+    public const int ShipRows = 700;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void PlaceRows() => MenuRows.Place(ShipRows, true, add =>
+    {
+        var berth = Instance;
+        if (berth != null && berth.ship != null && GameClock.SourceKind != GameClock.Kind.Host) add("A ship by the dock", berth.ShipForMe);
+    });
+
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
     public const string RaftName = "Own raft";
