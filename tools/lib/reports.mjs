@@ -61,7 +61,9 @@ export const pennantApart = (a, b) => {
   return (Math.acos(dot) * 180) / Math.PI;
 };
 
-export const PennantTumbleTurn = 45, PennantTumbleRoll = 60;
+export const PennantTumbleTurn = 45, PennantTumbleRoll = 60, PennantRowSwing = 30, PennantSameWind = 5, PennantOtherWind = 20, PennantWindUnshared = 10;
+
+const wayApart = (a, b) => Math.abs(((b - a + 540) % 360) - 180);
 
 export const tumbling = (a, b) => Math.abs(a.roll) > PennantTumbleRoll || Math.abs(b.roll) > PennantTumbleRoll || Math.abs(((b.heading - a.heading + 540) % 360) - 180) > PennantTumbleTurn;
 
@@ -77,7 +79,7 @@ export function pennant(hostText, clientText, since = 8, calmBelow = 0.5) {
   const jumps = rafts.flatMap((rows) => rows.filter((r, i) => i > 0 && jumped(rows[i - 1], r)).map((r) => r.clock));
   const leaps = [...boatLeaps(twinRows(hostText)), ...boatLeaps(twinRows(clientText))];
   const turned = [...windChanges(host), ...windChanges(client)];
-  let settling = 0, joining = 0, apart = 0, swinging = 0, alone = 0, tumbles = 0;
+  let settling = 0, joining = 0, apart = 0, swinging = 0, alone = 0, tumbles = 0, unshared = 0, rowSwings = 0;
   const restart = client.reduce((at, c, i) => (i > 0 && c.clock < client[i - 1].clock - PennantClockRestarts ? i : at), 0);
   const joined = client.find((c, i) => i >= restart && c.who === 'client' && c.clock > 0)?.clock ?? -Infinity;
   for (const [i, c] of client.entries()) {
@@ -89,6 +91,8 @@ export function pennant(hostText, clientText, since = 8, calmBelow = 0.5) {
     if (!h) continue;
     const hostMe = h.a.me ?? h.b.me;
     if (c.me && hostMe && Math.hypot(c.me[0] - hostMe[0], c.me[1] - hostMe[1]) > PennantSameWindWithin) { apart++; continue; }
+    if (wayApart(h.a.windWay, h.b.windWay) > PennantSameWind) { swinging++; continue; }
+    if (wayApart(c.windWay, h.a.windWay) > PennantOtherWind) { unshared++; continue; }
     const kind = kinds[h.a.wind < calmBelow ? 'calm' : 'breeze'];
     for (const [name, mine] of Object.entries(c.boats)) {
       const was = h.a.boats[name], then = h.b.boats[name];
@@ -96,6 +100,7 @@ export function pennant(hostText, clientText, since = 8, calmBelow = 0.5) {
       if (leaps.some((j) => j.name === name && c.clock >= j.clock - 1 && c.clock <= j.clock + PennantSettles)) { settling++; continue; }
       if (c.clock < joined + PennantJoins) { joining++; continue; }
       if (tumbling(was, then)) { tumbles++; continue; }
+      if (pennantApart(was, then) > PennantRowSwing) { rowSwings++; continue; }
       const turn = ((then.yaw - was.yaw + 540) % 360) - 180;
       const d = pennantApart({ yaw: was.yaw + turn * h.t, droop: was.droop + (then.droop - was.droop) * h.t }, mine);
       kind.n++;
@@ -105,7 +110,7 @@ export function pennant(hostText, clientText, since = 8, calmBelow = 0.5) {
   }
   const n = kinds.breeze.n + kinds.calm.n, worst = Math.max(kinds.breeze.worst, kinds.calm.worst);
   const said = (k, name) => `${name} ${k.n} moments, at most ${f(k.worst, 1)} degrees apart (mean ${f(k.n ? k.sum / k.n : 0, 1)})`;
-  return { ok: n > 0 && worst <= 10, n, worst, kinds, lines: [`pennant: every boat's pennant on the joiner's screen against the host's: ${said(kinds.breeze, 'in a breeze')}; ${said(kinds.calm, 'in a calm')}${settling ? `; ${settling} within ${PennantSettles} s of a jump of the raft left out` : ''}${joining ? `; ${joining} in the joiner's first ${PennantJoins} s in the session left out` : ''}${alone ? `; ${alone} with the joiner out of the session left out` : ''}${swinging ? `; ${swinging} within ${PennantWindSettles} s of the wind turning left out` : ''}${tumbles ? `; ${tumbles} while a boat tumbles or spins left out (turning over ${PennantTumbleTurn} degrees between the host's rows or rolled past ${PennantTumbleRoll})` : ''}${apart ? `; ${apart} with the players over ${PennantSameWindWithin} m apart left out (each feels the wind at its own place)` : ''}${n > 0 && worst <= 10 ? '' : ' (FAIL, the limit 10)'}`] };
+  return { ok: n > 0 && worst <= 10 && unshared <= PennantWindUnshared, n, worst, kinds, lines: [`pennant: every boat's pennant on the joiner's screen against the host's: ${said(kinds.breeze, 'in a breeze')}; ${said(kinds.calm, 'in a calm')}${settling ? `; ${settling} within ${PennantSettles} s of a jump of the raft left out` : ''}${joining ? `; ${joining} in the joiner's first ${PennantJoins} s in the session left out` : ''}${alone ? `; ${alone} with the joiner out of the session left out` : ''}${swinging ? `; ${swinging} within ${PennantWindSettles} s of the wind turning left out` : ''}${unshared ? `; ${unshared} with the joiner not yet in the host's wind (over ${PennantOtherWind} degrees off it) left out` : ''}${rowSwings ? `; ${rowSwings} with the host's own pennant swinging over ${PennantRowSwing} degrees between its rows left out` : ''}${tumbles ? `; ${tumbles} while a boat tumbles or spins left out (turning over ${PennantTumbleTurn} degrees between the host's rows or rolled past ${PennantTumbleRoll})` : ''}${apart ? `; ${apart} with the players over ${PennantSameWindWithin} m apart left out (each feels the wind at its own place)` : ''}${n > 0 && worst <= 10 ? '' : ' (FAIL, the limit 10)'}${unshared > PennantWindUnshared ? ` (FAIL, the joiner not in the host's wind at ${unshared} moments, over ${PennantWindUnshared})` : ''}`] };
 }
 
 export function lastBlade(text) {
@@ -1644,6 +1649,22 @@ export function cityDoors(logs) {
 }
 
 export const DoorsToldWithin = 6;
+
+export function cityAwayLate(logs) {
+  const pushed = linesOf(logs.host).map((l) => /NET CITYLATE the host pushed doorway (\d+) .*: open$/.exec(l)).filter(Boolean).map((m) => m[1]);
+  const letGo = linesOf(logs.host).map((l) => /NET CITYLATE the host away, its city let go at ([\d.]+) s of the world, (\d+) swings kept, players (\d+); of its pushes kept:(.*)$/.exec(l)).find(Boolean);
+  const taken = new Set(linesOf(logs.client).map((l) => /CITY DOOR (\d+) open, as swung while this machine's doors here were not made/.exec(l)).filter(Boolean).map((m) => m[1]));
+  const made = linesOf(logs.client).some((l) => l.includes("NET CITYLATE the joiner's doors made"));
+  if (!pushed.length) return { ok: false, lines: ['cityawaylate: FAIL, the host pushed no door open'] };
+  if (!letGo) return { ok: false, lines: ['cityawaylate: FAIL, the host\'s city was never let go'] };
+  if (letGo[3] !== '1') return { ok: false, lines: [`cityawaylate: FAIL, the joiner was in before the host's city was let go (players ${letGo[3]})`] };
+  const kept = letGo[4].trim().split(/\s+/).filter((p) => p.endsWith(':open')).map((p) => p.split(':')[0]);
+  if (!kept.length) return { ok: false, lines: [`cityawaylate: FAIL, the host kept none of its ${pushed.length} pushes as it let its city go`] };
+  if (!made) return { ok: false, lines: ['cityawaylate: FAIL, the joiner never laid the city with its doors made'] };
+  const got = kept.filter((d) => taken.has(d));
+  const ok = got.length === kept.length;
+  return { ok, lines: [`cityawaylate: the host pushed ${pushed.length} doors (${pushed.join(', ')}), left and kept ${kept.length} still open (${kept.join(', ')}; the others its day had changed since); the joiner, joining after, took ${got.length} of them open as it made its doors${ok ? '' : ` (FAIL, #1401: ${kept.filter((d) => !taken.has(d)).join(', ')} not taken)`}`] };
+}
 
 export function doorsAgreeFrom(logs, from, what) {
   const hashes = (log) => new Map(linesOf(log).map((l) => l.match(/CITY DOORS at ([\d.]+) s, .*? (\d+) open, (\d+) locked, (\d+) held by a hand, hash (\d+)/)).filter(Boolean).map((m) => [Number(m[1]), { open: m[2], held: m[4], hash: m[5] }]));

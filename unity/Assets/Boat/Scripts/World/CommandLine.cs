@@ -81,6 +81,7 @@ public static class CommandLine
         new("-net-test-chart", "measure", "off"),
         new("-net-test-chart-leave", "measure", "off"),
         new("-net-test-city-late", "measure", "off"),
+        new("-net-test-city-late-away", "measure", "off", "#1401"),
         new("-net-test-crew", "measure", "off"),
         new("-net-test-crew-load", "measure", "off"),
         new("-net-test-dock", "measure", "off"),
