@@ -698,6 +698,8 @@ export function flax(logs) {
     lines.push(`flax: on the ${who}'s machine at the end the stand has ${left} left and ${aboard} bundle(s) lie on the raft: ${bundles.join('; ') || 'none'}; first seen held by the joiner at clock ${clock(firstHeld)}, on the deck at ${clock(firstAboard)}`);
   }
   for (const name of ['host', 'client']) for (const l of linesOf(logs[name])) if (/FLAX pulled|NET FLAX (host|joiner) /.test(l)) lines.push(`${name === 'host' ? 'host' : 'joiner'}: ${l.slice(0, 200)}`);
+  const back = linesOf(logs.client).filter((l) => l.includes('taken back into the hand'));
+  lines.push(back.length ? `flax: FAIL, the bundle the joiner let go went back into their hand ${back.length} times (#1379): ${back[0].slice(0, 160)}` : 'flax: the bundle the joiner let go stayed let go');
   return lines;
 }
 

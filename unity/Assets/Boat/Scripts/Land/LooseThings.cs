@@ -20,7 +20,7 @@ public class LooseThings : MonoBehaviour
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
     public const int FirstBundle = 100;
-    public const float TakeWithin = 0.4f, TossedTo = 1.2f;
+    public const float TakeWithin = 0.4f, TossedTo = 1.2f, StaleHeldFor = 1.5f;
     public const float RolledSailLength = 1.6f, RolledSailThick = 0.24f, OldSailMass = 10f, WovenSailMass = 15f, FitWithin = 1.5f;
 
     public static LooseThings Instance { get; private set; }
@@ -1599,6 +1599,7 @@ public class LooseThings : MonoBehaviour
     {
         var x = mine[h];
         mine[h] = null;
+        x.LetGoAt = GameClock.Time;
         if (keeper)
         {
             if (put.goes == Goes.Hangs) Hang(x);
@@ -1761,6 +1762,7 @@ public class LooseThings : MonoBehaviour
         }
         else if (state == LooseState.Held && sh.who == Me && x.OneHanded && sh.hand >= 0 && mine[sh.hand] == null && x.State != LooseState.Held)
         {
+            if (GameClock.Time - x.LetGoAt < StaleHeldFor) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "LOOSE {0} taken back into the hand {1:0.00} s after letting it go, from the host's word that it is held", x.name, GameClock.Time - x.LetGoAt));
             x.State = LooseState.Held;
             x.Who = sh.who;
             x.Hand = sh.hand;
