@@ -701,8 +701,8 @@ public class PauseMenu : MonoBehaviour
                 var yard = CanoeYard.Instance;
                 save.canoeLogs = yard.LogsIn;
                 save.canoeLumps = yard.LumpsIn;
-                save.canoeLogsAt = double.IsNaN(yard.LogsAt) ? -1.0 : yard.LogsAt;
-                save.canoeLumpsAt = double.IsNaN(yard.LumpsAt) ? -1.0 : yard.LumpsAt;
+                save.canoeLogsAt = double.IsNaN(yard.LogsAt) ? SaveGame.NoTime : yard.LogsAt;
+                save.canoeLumpsAt = double.IsNaN(yard.LumpsAt) ? SaveGame.NoTime : yard.LumpsAt;
             }
             if (OwnRafts.Instance != null) save.ownRafts = OwnRafts.Instance.Saved();
             if (OwnRafts.Instance != null) OwnRafts.Instance.SaveShip(save);
@@ -842,8 +842,7 @@ public class PauseMenu : MonoBehaviour
             var keep = BoatOf(l.keep);
             var join = BoatOf(l.join);
             if (keep == null || join == null || keep.remote) continue;
-            for (int n = keep.Lashing.BeamsTo(join); n < l.beams; n++)
-                if (!BoatLashing.Lash(keep, join).done) break;
+            if (!BoatLashing.Restore(keep, join, l.beams)) Debug.Log($"SAVE the {join.name} could not be lashed back to the {keep.name}");
         }
     }
 
@@ -1013,7 +1012,7 @@ public class PauseMenu : MonoBehaviour
         Debug.Log($"SAVE patches read for {PatchThings.All.Count} things");
         if (Sandcastles.Instance != null) Sandcastles.Instance.Clear();
         if (Loom.Instance != null) Loom.Instance.Load(save.loomSince, save.loomWoven);
-        if (CanoeYard.Instance != null) CanoeYard.Instance.Load(save.canoeLogs, save.canoeLumps, save.canoeLogsAt < 0.0 ? double.NaN : save.canoeLogsAt, save.canoeLumpsAt < 0.0 ? double.NaN : save.canoeLumpsAt);
+        if (CanoeYard.Instance != null) CanoeYard.Instance.Load(save.canoeLogs, save.canoeLumps, save.canoeLogsAt == SaveGame.NoTime ? double.NaN : save.canoeLogsAt, save.canoeLumpsAt == SaveGame.NoTime ? double.NaN : save.canoeLumpsAt);
         if (OwnRafts.Instance != null) OwnRafts.Instance.Load(save.ownRafts, save.BoatsSaved);
         if (OwnRafts.Instance != null) OwnRafts.Instance.LoadShip(save);
         if (raft != null && !raft.Stowed && save.tiedTo == OwnRafts.TiedToHerMooring && OwnRafts.Instance != null && OwnRafts.Instance.ShipMooring != null) raft.Afloat.ShowTie(OwnRafts.Instance.ShipMooring, save.tieLength);
@@ -1026,10 +1025,10 @@ public class PauseMenu : MonoBehaviour
         {
             var own = OwnRafts.Instance != null ? OwnRafts.Instance.Laid(save.aboardOwn) : null;
             var ship = OwnRafts.Instance != null && save.aboardShip && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship : null;
-            if (ship != null) { s.Strand(ship.transform.position, save.yaw); s.Board(ship, ship.transform.TransformPoint(save.feet)); }
-            else if (own != null) { s.Strand(own.transform.position, save.yaw); s.Board(own, own.transform.TransformPoint(save.feet)); }
-            else if (save.aboard && raft != null && !raft.Stowed) { s.Strand(raft.transform.position, save.yaw); s.Board(raft, raft.transform.TransformPoint(save.feet)); }
-            else if (BoatOf(save.aboardBoat) is Boat other) { s.Strand(other.transform.position, save.yaw); s.Board(other, other.transform.TransformPoint(save.feet)); }
+            if (ship != null) { s.Strand(ship.transform.position, save.yaw); s.Board(ship, ship.transform.TransformPoint(save.feet), save.yaw); }
+            else if (own != null) { s.Strand(own.transform.position, save.yaw); s.Board(own, own.transform.TransformPoint(save.feet), save.yaw); }
+            else if (save.aboard && raft != null && !raft.Stowed) { s.Strand(raft.transform.position, save.yaw); s.Board(raft, raft.transform.TransformPoint(save.feet), save.yaw); }
+            else if (BoatOf(save.aboardBoat) is Boat other) { s.Strand(other.transform.position, save.yaw); s.Board(other, other.transform.TransformPoint(save.feet), save.yaw); }
             else s.Strand(save.standing, save.yaw);
         }
         if (Peers.Net.Hosting && save.crew.Count > 0)

@@ -51,7 +51,8 @@ public class SaveGame
     public double loomSince;
     public int loomWoven;
     public int canoeLogs, canoeLumps;
-    public double canoeLogsAt = -1.0, canoeLumpsAt = -1.0;
+    public const double NoTime = -1.0;
+    public double canoeLogsAt = NoTime, canoeLumpsAt = NoTime;
     public List<OwnRaft> ownRafts = new();
     public float rudder;
     public int aboardOwn = -1;
