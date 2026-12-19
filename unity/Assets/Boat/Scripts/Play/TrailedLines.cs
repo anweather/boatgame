@@ -20,7 +20,8 @@ public class TrailedLines : MonoBehaviour
         public float water;
         public double waterAt = double.NegativeInfinity;
         public bool wasWaiting;
-        public bool HookedShown => core.Hooked;
+        public bool hookedTold, hookedSent;
+        public bool HookedShown => Shared.Keeper ? core.Hooked : hookedTold;
     }
 
     static TrailedLines here;
@@ -131,6 +132,7 @@ public class TrailedLines : MonoBehaviour
         {
             if (line.boat == null) continue;
             if (keeper && line.trailed) Step(line, book, now);
+            if (keeper && line.core.Hooked != line.hookedSent) Told(line);
             Show(line, book);
             if (me != null && me.boat == line.boat) Hand(line, me);
         }
@@ -243,10 +245,11 @@ public class TrailedLines : MonoBehaviour
 
     void Told(Line line)
     {
-        if (Shared.Together && Shared.Joined && Shared.Keeper) Shared.Send.LineState(line.key, line.trailed, line.baited);
+        line.hookedSent = line.core.Hooked;
+        if (Shared.Together && Shared.Joined && Shared.Keeper) Shared.Send.LineState(line.key, line.trailed, line.baited, line.core.Hooked);
     }
 
-    public static void Shown(string key, bool trailed, bool baited)
+    public static void Shown(string key, bool trailed, bool baited, bool hooked)
     {
         var h = Here;
         if (!h.lines.TryGetValue(key, out var line))
@@ -257,5 +260,6 @@ public class TrailedLines : MonoBehaviour
         }
         line.trailed = trailed;
         line.baited = baited;
+        line.hookedTold = hooked;
     }
 }

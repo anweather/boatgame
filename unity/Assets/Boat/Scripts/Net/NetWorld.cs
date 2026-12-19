@@ -118,7 +118,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void ThingPatches(string thing, byte[] message) => ThingPatchesRpc(thing, message);
     public void ThingPatchesAsk(string thing) => ThingPatchesAskRpc(thing);
     public void Chance(int kind, long place, double began, double quietUntil, int bitesHarmless) => ChanceRpc(kind, place, began, quietUntil, bitesHarmless);
-    public void LineState(string boat, bool trailed, bool baited) => LineStateRpc(boat, trailed, baited);
+    public void LineState(string boat, bool trailed, bool baited, bool hooked) => LineStateRpc(boat, trailed, baited, hooked);
     public void HaulLine(string boat) => HaulLineRpc(boat);
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
     public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
@@ -191,7 +191,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void ChanceRpc(int kind, long place, double began, double quietUntil, int bitesHarmless) => ChancesInPlay.Heard(new ChanceShared { waiting = new ChanceMoment { kind = kind, place = place, began = began }, quietUntil = quietUntil, bitesHarmless = bitesHarmless }, GameClock.World, Shared.Keeper);
 
     [Rpc(SendTo.NotServer)]
-    public void LineStateRpc(string boat, bool trailed, bool baited) => TrailedLines.Shown(boat, trailed, baited);
+    public void LineStateRpc(string boat, bool trailed, bool baited, bool hooked) => TrailedLines.Shown(boat, trailed, baited, hooked);
 
     [Rpc(SendTo.Server)]
     public void HaulLineRpc(string boat) => TrailedLines.HauledHere(boat);
