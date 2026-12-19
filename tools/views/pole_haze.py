@@ -1,4 +1,4 @@
-# The haze on the white poles against the haze on the land beside them (F08, tools/views/far/f08-pole-views.txt): for each view and distance, how far toward the haze over the horizon the pole and the land block are drawn, each against its own 10 m block, and the pole's colour against the colour the land's share of haze would give it (CIE76 delta E, the golden views' mean limit 3.5).
+# The haze on the white poles against the haze on the land beside them (F08, tools/views/far/f08-pole-views.txt): for each view and distance, how far toward the haze over the horizon the pole and the land block are drawn, each against its own block at 100 m (whose haze is a few hundredths at most; the 10 m blocks lie in the shadows and the clouds' shade near the eye), and the pole's colour against the colour the land's share of haze would give it (CIE76 delta E, the golden views' mean limit 3.5).
 import argparse
 import json
 import os
@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image
 
 Limit = 3.5
+Near = 100
 Line = re.compile(r"^(\S+): POLE (pole|land) (\d+) at \d+ m box ([0-9.]+),([0-9.]+),([0-9.]+),([0-9.]+)")
 
 
@@ -62,8 +63,8 @@ def judge(take):
         pic = np.asarray(Image.open(os.path.join(take, view + ".png")).convert("RGB"))
         hz = haze(pic, pictures[view]["rows"][1], got.values())
         seen = {k: inner(pic, b) for k, b in got.items()}
-        near = {kind: seen.get((kind, 10)) for kind in ("pole", "land")}
-        for d in sorted({d for _, d in got if d > 10}):
+        near = {kind: seen.get((kind, Near)) for kind in ("pole", "land")}
+        for d in sorted({d for _, d in got if d > Near}):
             pole, land = seen.get(("pole", d)), seen.get(("land", d))
             if pole is None or land is None or near["pole"] is None or near["land"] is None:
                 rows.append((view, d, None, None, None))
