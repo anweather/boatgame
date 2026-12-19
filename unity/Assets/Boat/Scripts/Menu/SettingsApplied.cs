@@ -8,6 +8,8 @@ public static class SettingsApplied
     static float editorScale = -1f;
 #endif
 
+    public static int SamplesDrawn => 1;
+
     public static void Apply(bool screen = true)
     {
         AudioListener.volume = Settings.Sound;

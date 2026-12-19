@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
-// The player's settings (B14): their defaults, kept as set, and a value out of its range in PlayerPrefs
+// The player's settings (B14, B405's edge smoothing): their defaults, kept as set, and a value out of its range in PlayerPrefs
 // brought back into it. Each test leaves PlayerPrefs and the settings as it found them.
 public class SettingsTests
 {
@@ -49,6 +49,24 @@ public class SettingsTests
             Assert.AreEqual(1, Settings.Detail);
             Assert.AreEqual(60f, Settings.Fov);
             Assert.IsFalse(Settings.ThirdPerson);
+            Assert.IsTrue(Settings.Smoothing, "the edges smoothed unless the player turns it off (the user, 2026-12-19)");
+        }
+        finally { PutBack(kept); }
+    }
+
+    [Test]
+    public void SmoothingTurnedOffStaysOff()
+    {
+        var kept = Keep();
+        try
+        {
+            Settings.Reset();
+            Settings.Smoothing = false;
+            Settings.Save();
+            Settings.Reset();
+            Assert.IsTrue(Settings.Smoothing);
+            Settings.Load();
+            Assert.IsFalse(Settings.Smoothing);
         }
         finally { PutBack(kept); }
     }

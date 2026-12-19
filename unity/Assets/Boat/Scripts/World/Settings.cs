@@ -19,6 +19,7 @@ public static class Settings
     public static float Fov = FovDefault;
     public static bool ThirdPerson;
     public static bool PlayersHurtPlayers;
+    public static bool Smoothing;
 
     public static bool SizeGiven
     {
