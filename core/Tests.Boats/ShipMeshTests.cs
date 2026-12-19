@@ -40,13 +40,13 @@ public class ShipMeshTests
             for (int i = 0; i < piece.vertices.Count; i++)
             {
                 var v = piece.vertices[i];
-                var at = (Mathf.RoundToInt(v.x * ShipMesh.SmoothGrid), Mathf.RoundToInt(v.y * ShipMesh.SmoothGrid), Mathf.RoundToInt(v.z * ShipMesh.SmoothGrid));
+                var at = (Mathf.RoundToInt(v.x * PartsMesh.SmoothGrid), Mathf.RoundToInt(v.y * PartsMesh.SmoothGrid), Mathf.RoundToInt(v.z * PartsMesh.SmoothGrid));
                 if (!seen.TryGetValue(at, out var normals)) seen[at] = normals = new System.Collections.Generic.List<Vector3>();
                 normals.Add(piece.normals[i]);
             }
         }
         int corners = 0, creased = 0;
-        float least = Mathf.Cos(ShipMesh.SmoothWithin * Mathf.PI / 180f);
+        float least = Mathf.Cos(PartsMesh.SmoothWithin * Mathf.PI / 180f);
         foreach (var normals in seen.Values)
             for (int a = 0; a < normals.Count; a++)
                 for (int b = a + 1; b < normals.Count; b++)
@@ -64,13 +64,13 @@ public class ShipMeshTests
     [Test]
     public void ABoxIsItsSixFacesAndARoundSparItsSidesAndEnds()
     {
-        var box = new ShipMesh.Piece();
-        ShipMesh.Add(box, new ShipParts.Part(ShipParts.Kind.Board, KitLook.FreshPlank, ShipParts.Shape.Box, Vector3.zero, new Vector3(1f, 2f, 3f), Quaternion.identity, "a board"));
+        var box = new PartsMesh.Piece();
+        ShipMesh.Add(box, new BuiltParts.Part(BuiltParts.Kind.Board, KitLook.FreshPlank, BuiltParts.Shape.Box, Vector3.zero, new Vector3(1f, 2f, 3f), Quaternion.identity, "a board"));
         Assert.AreEqual(12, box.Triangles);
         foreach (var v in box.vertices) Assert.That(new[] { Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z) }, Is.EqualTo(new[] { 0.5f, 1f, 1.5f }).Within(1e-5f));
-        var spar = new ShipMesh.Piece();
-        ShipMesh.Add(spar, new ShipParts.Part(ShipParts.Kind.Mast, KitLook.Pole, ShipParts.Shape.Round, Vector3.zero, new Vector3(0.5f, 0.5f, 10f), Quaternion.identity, "a mast"));
-        Assert.AreEqual(ShipMesh.RoundSides * 2 + ShipMesh.RoundSides * 2, spar.Triangles);
+        var spar = new PartsMesh.Piece();
+        ShipMesh.Add(spar, new BuiltParts.Part(BuiltParts.Kind.Mast, KitLook.Pole, BuiltParts.Shape.Round, Vector3.zero, new Vector3(0.5f, 0.5f, 10f), Quaternion.identity, "a mast"));
+        Assert.AreEqual(PartsMesh.RoundSides * 2 + PartsMesh.RoundSides * 2, spar.Triangles);
     }
 
     [Test]

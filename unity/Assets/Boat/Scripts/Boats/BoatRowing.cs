@@ -90,8 +90,8 @@ public sealed class BoatRowing
             float length = Mathf.Clamp(design.beam * 1.4f, 2f, 4.2f);
             if (Raft(design) || Carved(design))
             {
-                PartsDrawn.Draw(oar, "Oar", RaftParts.Oar(side, length * 0.8f), trim);
-                PartsDrawn.Draw(look, side < 0 ? "Port oar's rest" : "Starboard oar's rest", Carved(design) ? SmallBoatParts.OarPins(design, side, oar.localPosition) : RaftParts.OarRest(new RaftParts.Raft(design.length, design.beam, design.depth), side, beamHalf), trim);
+                PartsDrawn.Draw(oar, "Oar", ShipMesh.Build(RaftParts.Oar(side, length * 0.8f)), trim);
+                PartsDrawn.Draw(look, side < 0 ? "Port oar's rest" : "Starboard oar's rest", ShipMesh.Build(Carved(design) ? SmallBoatParts.OarPins(design, side, oar.localPosition) : RaftParts.OarRest(new RaftParts.Raft(design.length, design.beam, design.depth), side, beamHalf)), trim);
             }
             else
             {
@@ -102,7 +102,7 @@ public sealed class BoatRowing
         }
         var place = new Vector3(0f, 0.05f, oarVisual[0].localPosition.z);
         gear.AddHandle(look, Grip.Rowing, 0, place + Vector3.up * PlaceHigh).paddle = design.carved;
-        if (Raft(design)) PartsDrawn.Draw(look, "Rowing seat", RaftParts.Seat(new Vector3(0f, 0f, place.z - SeatAft)), trim);
+        if (Raft(design)) PartsDrawn.Draw(look, "Rowing seat", ShipMesh.Build(RaftParts.Seat(new Vector3(0f, 0f, place.z - SeatAft))), trim);
         else if (design.awash) BoatLook.Part(look, "Rowing seat", trim, place + new Vector3(0f, -0.02f, -SeatAft), new Vector3(0.45f, 0.05f, 0.25f));
     }
 

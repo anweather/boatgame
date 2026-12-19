@@ -79,6 +79,17 @@ public class Boat : MonoBehaviour, ILandBoat
     public Hull Hull { get; private set; }
     public Rigidbody Body { get; internal set; }
 
+    public BoatKeepings Keepings => BoatKeepings.Of(Step, Helm.PegHeading, Helm.PegByWheel, Body != null ? Body.linearVelocity : Vector3.zero, Body != null ? Body.angularVelocity : Vector3.zero);
+
+    public void Keep(BoatKeepings kept)
+    {
+        kept.Into(Step);
+        Helm.KeepPeg(kept.pegHeading, kept.pegByWheel);
+        if (Body == null || Body.isKinematic) return;
+        Body.linearVelocity = kept.going;
+        Body.angularVelocity = kept.spin;
+    }
+
     public Boat LashedTo { get; internal set; }
     public Boat Root => LashedTo != null ? LashedTo : this;
     public CraftSet Craft => new CraftSet(this);

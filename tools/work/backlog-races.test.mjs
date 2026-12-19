@@ -225,7 +225,7 @@ test("another task's problem lets take, next and add go on with a warning; check
   const next = s.run('next');
   assert.equal(next.status, 0, next.stderr);
   assert.match(next.stderr, /B05 \(#5\) is open and under no feature/);
-  assert.match(next.stdout, /Can be started, in order:\n {2}B11 /);
+  assert.match(next.stdout, /Can be started, by priority \(p1, p2, p3, then none\), then in order:\n {2}B11 /);
   const add = s.run(...addArgs(s, 'B12', 'The new job'));
   assert.equal(add.status, 0, add.stderr);
   assert.match(add.stderr, /B06: in two issues, #6 and #7/);
