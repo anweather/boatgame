@@ -19,6 +19,11 @@ public class NetIcebergTest : MonoBehaviour
     NetworkManager Net => NetworkManager.Singleton;
 
     static readonly bool Late = CommandLine.Has("-net-test-iceberg-late");
+    static readonly bool Ram = CommandLine.Has("-net-test-iceberg-ram");
+
+    public const float RamSpeed = 5f, RamFor = 30f, RamFrom = 45f, LeaveAt = 95f, JoinerRamsFrom = 110f, FarOut = 2700f;
+
+    int rammed;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
@@ -73,6 +78,7 @@ public class NetIcebergTest : MonoBehaviour
             step = 4;
             return;
         }
+        if (Ram && step >= 4) Ramming(s, ship, host);
         if (step == 4 && !shot && GameClock.Time > 50f && Icebergs.Instance != null && Icebergs.Instance.Last != null)
         {
             shot = true;
@@ -85,7 +91,7 @@ public class NetIcebergTest : MonoBehaviour
     static void Sail(Boat ship)
     {
         var from = ship.transform.position;
-        for (int d = 600; d <= 3000; d += 300)
+        for (int d = Ram ? (int)FarOut : 600; d <= 3000; d += 300)
             for (int k = 0; k < 16; k++)
             {
                 float a = k * Mathf.PI / 8f;
@@ -105,6 +111,46 @@ public class NetIcebergTest : MonoBehaviour
                 return;
             }
         Debug.Log("NET ICEBERG no deep water found for the ship");
+    }
+
+    void Ramming(Sailor s, Boat ship, bool host)
+    {
+        var berg = Icebergs.Instance != null ? Icebergs.Instance.Last : null;
+        if (berg == null) return;
+        if (rammed == 0 && host && GameClock.Time > RamFrom)
+        {
+            rammed = 1;
+            StartCoroutine(RamAt(ship, berg, "the host, the joiner aboard with her"));
+            return;
+        }
+        if (rammed == 1 && host && GameClock.Time > LeaveAt && Village.Instance != null)
+        {
+            rammed = 2;
+            s.Strand(Village.Instance.DockHead + Vector3.up * 0.2f, 0f);
+            Debug.Log($"NET ICEBERG the host leaves the ship for the village's dock, {Vector3.Distance(Village.Instance.DockHead, ship.transform.position):0} m off");
+            return;
+        }
+        if (rammed == 0 && !host && GameClock.Time > JoinerRamsFrom)
+        {
+            rammed = 1;
+            if (ship.remote) Debug.Log("NET ICEBERG the joiner does NOT run the ship: it is still run by the host");
+            else StartCoroutine(RamAt(ship, berg, "the joiner, alone aboard and running her"));
+        }
+    }
+
+    System.Collections.IEnumerator RamAt(Boat ship, IcebergBody berg, string who)
+    {
+        float from = GameClock.Time;
+        Debug.Log($"NET ICEBERG {who} rams the berg at {RamSpeed} m/s from {Vector3.Distance(ship.transform.position, berg.Place):0} m off");
+        while (GameClock.Time - from < RamFor && !ship.remote && !Icebergs.StruckSince(ship, from))
+        {
+            var aim = berg.Place - ship.transform.position;
+            aim.y = 0f;
+            var v = aim.normalized * RamSpeed;
+            ship.Body.linearVelocity = new Vector3(v.x, ship.Body.linearVelocity.y, v.z);
+            yield return new WaitForFixedUpdate();
+        }
+        Debug.Log($"NET ICEBERG {who}: {(Icebergs.StruckSince(ship, from) ? "the ship struck the berg" : "the ship did NOT strike the berg")} after {GameClock.Time - from:0.0} s");
     }
 
     static void CastClear(Sailor s, Boat ship, bool host)
