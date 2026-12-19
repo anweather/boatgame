@@ -166,6 +166,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Boat.Sky::Sky
   material: {fileID: 2100000, guid: 876594abbdce13048a2ba461d2439f9b, type: 2}
   ambientCompute: {fileID: 7200000, guid: 32bd5459a0a9c427c8f046df3eef0f9a, type: 3}
+  skyTable: {fileID: 4800000, guid: 2fc41e819cc6bb8408522d369983893f, type: 3}
   sun: {fileID: 5706853706521002}
   seed: 1
   cloudBase: 1500
@@ -180,7 +181,6 @@ MonoBehaviour:
   gustStrength: 0
   gustLeaves: 1
   hour: 15.5
-  latitude: 15
   exposure: 14
   dayByClock: 1
   monthDays: 8
@@ -448,6 +448,9 @@ MonoBehaviour:
   palmLeaf: {fileID: 2100000, guid: 8bb78f35f1c29ab4abe68cf638dfc3e9, type: 2}
   palmFrond: {fileID: 2100000, guid: 1b74c18a6117a3a4aabe87c363c66b5f, type: 2}
   seed: 1
+  cliffRock: {fileID: 2100000, guid: 05ef51c1fde709443925e2959c83ebe2, type: 2}
+  fallsWater: {fileID: 2100000, guid: 7a7d69f30ebd04b468673fd97a03b451, type: 2}
+  fallsMist: {fileID: 2100000, guid: 6d72963b1bcc045268761860fe907ee6, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
