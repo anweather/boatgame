@@ -427,6 +427,10 @@ try {
       const knocked = joiner.filter((l) => l.includes('NET STRIKE joiner at')).some((l) => l.includes('knocked down'));
       const good = blows.length === 2 && blows[0].includes('players cannot hurt players') && blows[1].includes('knocked down') && !blows[1].includes('not knocked') && offThenOn && knocked;
       say(`players hurting players: ${blows.length} blows reached the joiner (${blows.map((b) => b.replace(/.*BLOW taken from a player: /, '')).join('; ')}); the joiner heard the host's setting ${settings[0] ?? '?'} then ${firstOn > 0 ? 'on' : 'NEVER on'}; ${knocked ? 'it lay knocked down after the second' : 'it was NEVER knocked down'}`);
+      const swung = reports.linesOf(logs.host).filter((l) => l.includes('STRIKE oar against player')).length;
+      const heardStrikes = [reports.linesOf(logs.host).filter((l) => l.includes('POLE strike heard')).length, reports.linesOf(logs.client).filter((l) => l.includes('POLE strike heard')).length];
+      say(`the blows heard: the host swung ${swung}, heard by the host ${heardStrikes[0]}, by the joiner struck ${heardStrikes[1]} (#1390)`);
+      if (swung < 2 || heardStrikes[0] < swung || heardStrikes[1] < swung) code = 1;
       const hostBlows = host.filter((l) => l.includes('BLOW taken'));
       const hostKnocked = host.filter((l) => l.includes('NET STRIKE host at')).some((l) => l.includes('the host knocked down'));
       const back = hostBlows.length === 2 && hostBlows[0].includes('players cannot hurt players') && hostBlows[1].includes('knocked down') && !hostBlows[1].includes('not knocked') && hostKnocked;
