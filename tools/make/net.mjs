@@ -77,7 +77,7 @@ const modes = {
   hurry: { joiner: ['-net-test-hurry'], hoster: ['-net-test-hurry'], aboard: true },
   sleep: { joiner: ['-net-test-sleep'], hoster: ['-net-test-sleep'], aboard: true },
   games: { joiner: ['-net-test-games'], hoster: ['-net-test-games'], aboard: true },
-  gamesleave: { joiner: ['-net-test-games', '-net-test-games-leave'], hoster: ['-net-test-games', '-net-test-games-leave'], aboard: true },
+  gamesleave: { joiner: ['-net-test-games', '-net-test-games-leave'], hoster: ['-net-test-games', '-net-test-games-leave'], aboard: true, apart: true },
   chart: { joiner: ['-net-test-chart'], hoster: ['-net-test-chart'], aboard: true },
   chartleave: { joiner: ['-net-test-chart', '-net-test-chart-leave'], hoster: ['-net-test-chart', '-net-test-chart-leave'], aboard: true, apart: true },
   fire: { joiner: ['-net-test-fire'], hoster: ['-net-test-fire'], aboard: true },
