@@ -47,10 +47,12 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
 - **The weather map is baked on a worker (B488):** every half second `StartRegion` hands `WeatherMapBake` (plain, in the
   core) a copy of the sky's `WeatherCells.Systems` and runs the 128 by 128 bake, the sea's storm bytes and each ceiling
   cell's tops, storms and rain on `Task.Run`; the frame's thread only copies the result into the textures, begins the
-  blend and works the ceilings out from those cells (and the blended-from map's). The result lands on the very frame the
-  old four-rows-a-frame bake finished on (32 frames on, 8 under the scripted clock), waiting for the worker if it is late,
-  so pictures, films and the scripted run's hash see the same map at the same frame. A held sky (`force`) and the first
-  bake, the Editor's too, are still baked on the frame's thread (`ForcedAt` reads Unity's Perlin noise).
+  blend and works the ceilings out from those cells (and the blended-from map's). The result lands on the first frame the
+  worker has done, never waited for (the old map shown until then): on the PC a worker takes 180 to 340 ms for a bake
+  the frame's thread does in about 70 ms of its own time, and waiting at the old bake's 32nd frame cost frames of up to
+  109 ms. A held sky (`force`), the first bake, the Editor's out of play and the scripted clock's are still baked on the
+  frame's thread a few rows a frame (`ForcedAt` reads Unity's Perlin noise; the scripted run's hash needs the same map at
+  the same frame).
   `core/Tests.Sky/WeatherMapBakeTests.cs` holds it to the old bake byte for byte. Left: the blend's per-frame mix and
   its two uploads with mips (`ShowWeatherMaps`).
 - **The sky's probe** renders a face a frame: all six at once was an 85 ms hitch every 2 s.

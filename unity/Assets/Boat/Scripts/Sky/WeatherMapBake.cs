@@ -29,30 +29,19 @@ public sealed class WeatherMapBake
         systems.CopyFrom(from);
     }
 
-    public static Func<double> Clock = () => 0.0;
-    public double asked, began, baked, waited;
-
-    public void BakeAway()
-    {
-        asked = Clock();
-        working = Task.Run(Bake);
-    }
+    public void BakeAway() => working = Task.Run(Bake);
 
     public void Finish()
     {
         var done = working;
         working = null;
-        double from = Clock();
         done?.Wait();
-        waited = Clock() - from;
     }
 
     public void Bake()
     {
-        began = Clock();
         Rows(0, Texels, null, null);
         Gathered();
-        baked = Clock();
     }
 
     public void Rows(int from, int to, WeatherCells.Local? forced, Func<WeatherCells.Local, Vector2, int, WeatherCells.Local> forcedAt)
