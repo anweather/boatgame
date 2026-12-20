@@ -94,7 +94,7 @@ public class Reef : MonoBehaviour
                 int worldSeed = seed;
                 float reach = within;
                 var found = foundIslands;
-                looking = System.Threading.Tasks.Task.Run(() => IslandPlan.Near(worldSeed, eye, reach, found));
+                looking = LowWork.Run(() => IslandPlan.Near(worldSeed, eye, reach, found));
             }
         }
         if (looking != null && looking.IsCompleted)
@@ -190,7 +190,7 @@ public class Reef : MonoBehaviour
         else
             while (true)
             {
-                guessing = System.Threading.Tasks.Task.Run(() => points.Guess(shape));
+                guessing = LowWork.Run(() => points.Guess(shape));
                 while (!guessing.IsCompleted) yield return NextFrame;
                 if (guessing.IsFaulted) yield break;
                 if (guessing.Result) break;
@@ -259,7 +259,7 @@ public class Reef : MonoBehaviour
     {
         var grid = new RoofGrid { top = new float[n + 3, n + 3], cut = new bool[n + 3, n + 3] };
         if (!TunnelsMayReach(plan, corner, n, g)) return grid;
-        System.Threading.Tasks.Parallel.For(0, n + 3, row =>
+        LowWork.For(0, n + 3, row =>
         {
             int j = row - 1;
             for (int i = -1; i <= n + 1; i++)
@@ -292,7 +292,7 @@ public class Reef : MonoBehaviour
         if (GameClock.Scripted) using (Cost.Of("Reef.RoofHeights")) grid = RoofHeights(plan, corner, n, g, thickness);
         else
         {
-            var measuring = System.Threading.Tasks.Task.Run(() => RoofHeights(plan, corner, n, g, thickness));
+            var measuring = LowWork.Run(() => RoofHeights(plan, corner, n, g, thickness));
             while (!measuring.IsCompleted) yield return NextFrame;
             grid = measuring.Result;
         }
