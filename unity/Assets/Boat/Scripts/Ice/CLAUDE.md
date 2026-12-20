@@ -28,7 +28,11 @@ body holds (the world's `IceBody`, `IceMelt`), nor the far view's islands.
   packed brash). IceDrift and IceWall keep DepthNormals passes so the brash's depth test sees them. They include the
   air's `../../Air/Shaders/Air.hlsl` and `CloudShadow.hlsl`. `IceWallDrawn` hands the sea's shader the wall's cold
   (`_IceWall`, read by `Sea/Shaders/Sea.shader`: the sea greys and cools from 30 km).
-- **Tests:** `core/Tests.Ice/` (`IceWallTests`, `IceDriftTests`, `IceBreaksTests`, `IceSolidNearTests`), its own project; no Unity tests yet.
+- **The wall made off the frame's thread (T181):** each time the eye has sailed `IceWall.MoveBy` along it, the wall's
+  strip, shelter, dents, normals, brash, surge and mist are worked out by `IceWallMake` (plain, in the core) on a worker
+  from a copy of what they read; `IceWallDrawn` hands the finished lists to the meshes when it lands (4 to 6 ms) and
+  draws the old wall until then. Only a scripted run waits for the first make, and a new seed for its own.
+- **Tests:** `core/Tests.Ice/` (`IceWallTests`, `IceDriftTests`, `IceBreaksTests`, `IceSolidNearTests`, `IceWallMakeTests`), its own project; no Unity tests yet.
 - **Prove a change:** `picked.mjs --run`; the ice's views (`tools/views/far/ice-wall-views.txt`),
   `tools/measure/meteor/ice-bite.mjs` and `ice-look.mjs`, and two players (`make/net.mjs <folder> 70 local ice`,
   `icelate`, and `260 local icenear` for the ice solid round a friend's boat the host runs); the golden views and the horizon set for anything the far views see.
