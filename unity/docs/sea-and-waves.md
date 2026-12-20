@@ -690,11 +690,13 @@ In `Sea.shader`, looks only:
   pixel it cost the sea views about 5%) is set over those waves' own
   steepness there (`SwellSteep`, the root of half the sum of their height times
   wavenumber squared, per vertex): half of it is how far the face turns
-  toward the sun (none with the sun under the line), half how far it
-  turns away from the eye. That share, held to -1 to 1, brightens or
-  darkens the water's colour by up to `SwellShown` (30%), after the
-  reflection and under the foam, so the small waves still ride over the
-  bands. Its views: `tools/views/near/b118-swell-views.txt`, 5 km off the
+  toward the sun, half how far it turns away from the eye. That share,
+  held to -1 to 1, brightens or darkens the water's colour by up to
+  `SwellShown` (30%), after the reflection and before the foam is laid
+  over, so the small waves and the foam still ride over the bands. The
+  whole of it fades with the sun's height (gone with the sun under the
+  line, whole from about 14 degrees up): at dawn the away half alone
+  darkened the dim sea into black (the horizon set's `hz-0530-grey`). Its views: `tools/views/near/b118-swell-views.txt`, 5 km off the
   dock (out of the islands' lee) at wind levels 1 to 3, four ways, and
   `python tools/views/swell_seen.py <take> [<take>...]`, how far the sea's
   rows differ once their fall with distance is taken out.
