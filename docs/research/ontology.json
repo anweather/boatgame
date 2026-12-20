@@ -938,12 +938,14 @@
      "name": "Cliffs",
      "what": "Sea cliffs cut by sea, rockfall, rain and frost on beds of rock (forest island, C184; CliffGrain on made islands).",
      "level": 3,
-     "why": "The forest island's cliffs are ahead of Far Cry's; made islands' cliffs have bands that don't match across a headland.",
+     "why": "The forest island's cliffs are ahead of Far Cry's; made islands' cliffs have bands that don't match across a headland, and none rings high ground as a gate with a way round, as A Short Hike's do.",
      "evidence": [
       "land-2026-12-15-far-cry-5-procedural-world.md",
       "land-2026-12-16-artifexian-coastal-landforms.md",
       "land-2026-12-15-josh-mountain-generators.md",
-      "#1149"
+      "#1149",
+      "land-2026-12-20-short-hike-tiny-open-world.md",
+      "#1476"
      ],
      "checked": "read"
     },
@@ -1000,10 +1002,11 @@
      "name": "The ground's cover",
      "what": "Lush hollows, dry ridges, worn spots, plants thinned by exposure (GroundLayers, Growth).",
      "level": 3,
-     "why": "Level with Far Cry 5's maps; a wood's edge stops at full height where it meets open ground.",
+     "why": "Level with Far Cry 5's maps and A Short Hike's slope-picked ground; a wood's edge stops at full height where it meets open ground.",
      "evidence": [
       "land-2026-12-15-far-cry-5-procedural-world.md",
-      "#1148"
+      "#1148",
+      "land-2026-12-20-short-hike-tiny-open-world.md"
      ],
      "checked": "read"
     }
@@ -1699,7 +1702,8 @@
      "why": "Only the forest island and the great cities stand out; the rest look alike from afar.",
      "evidence": [
       "world-2026-12-16-gmtk-zelda-landmarks.md",
-      "#1274"
+      "#1274",
+      "land-2026-12-20-short-hike-tiny-open-world.md"
      ],
      "checked": "read"
     },
@@ -1708,10 +1712,11 @@
      "name": "Views and draws",
      "what": "Every island's draw, vantages that show what is out of reach (D36, SiteRules).",
      "level": 3,
-     "why": "Level with Zelda's towers and triangles, made by rule.",
+     "why": "Level with Zelda's towers and triangles, made by rule; ahead of A Short Hike's one hand-placed cave as a lure.",
      "evidence": [
       "world-2026-12-16-gmtk-zelda-landmarks.md",
-      "docs/design/adr/0036-views-sights-vantages-and-tells.md"
+      "docs/design/adr/0036-views-sights-vantages-and-tells.md",
+      "land-2026-12-20-short-hike-tiny-open-world.md"
      ],
      "checked": "read"
     },
@@ -2116,11 +2121,13 @@
      "name": "Walking and climbing",
      "what": "Walking on decks and ground, climbing aboard and rigging (Sailor*).",
      "level": 2,
-     "why": "Built; not compared.",
+     "why": "Walks any grade below 1.5 and scrambles ledges, but nothing measures how a made island plays on foot: whether its top is reached, or its cliffs wall anything off, as A Short Hike's island is built to.",
      "evidence": [
-      "unity/Assets/Boat/Scripts/Play/CLAUDE.md"
+      "unity/Assets/Boat/Scripts/Play/CLAUDE.md",
+      "land-2026-12-20-short-hike-tiny-open-world.md",
+      "#1475"
      ],
-     "checked": "built"
+     "checked": "read"
     },
     {
      "id": "swimming",
