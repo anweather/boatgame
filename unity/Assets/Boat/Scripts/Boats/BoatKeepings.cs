@@ -1,4 +1,4 @@
-// What a boat holds only on the machine that runs her (#1407): the lashed tiller's course, her leaks, her sails' burns and parted sheets, the harpoon gun's state and what its line holds (B519), and her motion; written by her runner, restored by the machine that takes her over, so a handover forgets nothing.
+// What a boat holds only on the machine that runs her (#1407): the lashed tiller's course, her leaks, her sails' burns and parted sheets, the harpoon gun's state and what its line holds (B519), the count of her strikes and slams that every machine's sounds read (B520), and her motion; written by her runner, restored by the machine that takes her over, so a handover forgets nothing.
 using UnityEngine;
 
 public struct BoatKeepings : System.IEquatable<BoatKeepings>
@@ -15,6 +15,8 @@ public struct BoatKeepings : System.IEquatable<BoatKeepings>
     public ulong gunHeldBoat;
     public Vector3 gunAt, gunGoing, gunHeldLocal;
     public float gunWound;
+    public ushort strikes, slams;
+    public float struckBy, slam;
 
     public const byte HeldNothing = 0, HeldFast = 1, HeldBoat = 2;
 
@@ -46,6 +48,39 @@ public struct BoatKeepings : System.IEquatable<BoatKeepings>
         }
     }
 
+    [System.Flags]
+    public enum Pieces { None = 0, Peg = 1, Leaks = 2, Sails = 4, Gun = 8, Motion = 16, Moments = 32 }
+
+    public BoatKeepings Without(Pieces pieces)
+    {
+        var k = this;
+        if ((pieces & Pieces.Peg) != 0)
+        {
+            k.pegHeading = 0f;
+            k.pegByWheel = false;
+        }
+        if ((pieces & Pieces.Leaks) != 0) k.holed = k.fought = k.burnt = 0f;
+        if ((pieces & Pieces.Sails) != 0)
+        {
+            k.sailBurnt0 = k.sailBurnt1 = k.sailBurnt2 = k.sailBurnt3 = 0f;
+            k.sheetsParted = 0;
+        }
+        if ((pieces & Pieces.Gun) != 0)
+        {
+            k.gun = k.gunHeld = 0;
+            k.gunHeldBoat = 0;
+            k.gunAt = k.gunGoing = k.gunHeldLocal = Vector3.zero;
+            k.gunWound = 0f;
+        }
+        if ((pieces & Pieces.Motion) != 0) k.going = k.spin = Vector3.zero;
+        if ((pieces & Pieces.Moments) != 0)
+        {
+            k.strikes = k.slams = 0;
+            k.struckBy = k.slam = 0f;
+        }
+        return k;
+    }
+
     public float SailBurnt(int m) => m switch { 0 => sailBurnt0, 1 => sailBurnt1, 2 => sailBurnt2, 3 => sailBurnt3, _ => 0f };
 
     public void SetSailBurnt(int m, float share)
@@ -58,7 +93,8 @@ public struct BoatKeepings : System.IEquatable<BoatKeepings>
 
     public bool SameButMotion(BoatKeepings o) => pegHeading == o.pegHeading && pegByWheel == o.pegByWheel && holed == o.holed && fought == o.fought && burnt == o.burnt
         && sailBurnt0 == o.sailBurnt0 && sailBurnt1 == o.sailBurnt1 && sailBurnt2 == o.sailBurnt2 && sailBurnt3 == o.sailBurnt3 && sheetsParted == o.sheetsParted
-        && gun == o.gun && gunHeld == o.gunHeld && gunHeldBoat == o.gunHeldBoat && gunHeldLocal == o.gunHeldLocal;
+        && gun == o.gun && gunHeld == o.gunHeld && gunHeldBoat == o.gunHeldBoat && gunHeldLocal == o.gunHeldLocal
+        && strikes == o.strikes && slams == o.slams && struckBy == o.struckBy && slam == o.slam;
 
     public bool Equals(BoatKeepings o) => SameButMotion(o) && going == o.going && spin == o.spin && gunAt == o.gunAt && gunGoing == o.gunGoing && gunWound == o.gunWound;
 
