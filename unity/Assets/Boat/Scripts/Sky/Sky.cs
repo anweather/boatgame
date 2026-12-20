@@ -970,7 +970,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         WeatherMapBake.Clock = () => GameClock.WorkerSeconds;
         if (bake == null || bake.Busy) bake = new WeatherMapBake();
         bake.Begin(seed, bakeX0, bakeZ0, texel, drift, systems);
-        bakeAway = Application.isPlaying && region != null && force == null;
+        bakeAway = Application.isPlaying && region != null && force == null && !GameClock.Scripted;
         if (bakeAway) bake.BakeAway();
         LandClouds(at);
         ForestCapNear(at);
@@ -990,7 +990,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
             };
         }
         float texel = MapSize / RegionTexels;
-        int end = Mathf.Min(RegionTexels, bakeRow + rows);
+        if (bakeAway && bake.Busy) return;
+        int end = bakeAway ? RegionTexels : Mathf.Min(RegionTexels, bakeRow + rows);
         if (!bakeAway) bake.Rows(bakeRow, end, force, forcedAt ??= ForcedAt);
         bakeRow = end;
         if (bakeRow < RegionTexels) return;
