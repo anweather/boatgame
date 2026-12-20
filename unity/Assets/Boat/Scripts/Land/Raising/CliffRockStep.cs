@@ -53,7 +53,7 @@ public sealed class CliffRockStep : RaisingStep
         g.rock = rock;
         var keys = rock.Chunks(ForestRock.Mid);
         var pieces = new ForestRock.Piece[keys.Count];
-        Parallel.For(0, keys.Count, k => pieces[k] = rock.Mesh(keys[k]));
+        LowWork.For(0, keys.Count, k => pieces[k] = rock.Mesh(keys[k]));
         g.midPieces = pieces;
         g.fineListed = new HashSet<ForestRock.Key>(rock.Chunks(ForestRock.Fine));
     }
@@ -124,7 +124,7 @@ public sealed class CliffRockStep : RaisingStep
         int count = Mathf.Min(beds.Count, MostBeds);
         var faces = new[] { cliffs.sea, cliffs.falls };
         var data = new Vector2[JointTexels * count * 2];
-        Parallel.For(0, count * 2, row =>
+        LowWork.For(0, count * 2, row =>
         {
             var face = faces[row / count];
             int b = row % count;
@@ -241,7 +241,7 @@ public sealed class CliffRockStep : RaisingStep
                     }
                     var rock = g.rock;
                     var key = k;
-                    c = new Chunk { key = k, making = Task.Run(() => rock.Mesh(key)) };
+                    c = new Chunk { key = k, making = LowWork.Run(() => rock.Mesh(key)) };
                     g.fine[k] = c;
                     making++;
                 }
@@ -273,7 +273,7 @@ public sealed class CliffRockStep : RaisingStep
             }
             c.mesh = MeshOf(piece, "Cliff " + piece.key);
             var id = c.mesh.GetEntityId();
-            c.baking = Task.Run(() => Physics.BakeMesh(id, false));
+            c.baking = LowWork.Run(() => Physics.BakeMesh(id, false));
             return;
         }
         if (c.mesh != null && c.baking != null && c.baking.IsCompleted && c.part == null)

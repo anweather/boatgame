@@ -562,7 +562,7 @@ public sealed class MadeIslands : IIslandSource
 
     public void Prepare(int worldSeed, Vector2 at, float within)
     {
-        Task.Run(() =>
+        LowWork.Run(() =>
         {
             try
             {
@@ -749,7 +749,7 @@ public sealed class MadeIslands : IIslandSource
             if (working >= Workers) return;
             working++;
         }
-        Task.Run(Work);
+        LowWork.Run(Work);
     }
 
     void Work()
