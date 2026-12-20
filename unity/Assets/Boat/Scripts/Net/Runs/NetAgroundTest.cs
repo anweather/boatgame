@@ -168,8 +168,10 @@ public class NetAgroundTest : MonoBehaviour
         var along = new Vector3(aim.x, 0f, aim.z);
         if (along.sqrMagnitude > 1e-4f)
         {
-            raft.Body.rotation = Quaternion.LookRotation(along.normalized, Vector3.up);
+            var turned = Quaternion.LookRotation(along.normalized, Vector3.up);
+            raft.Body.rotation = turned;
             raft.Body.angularVelocity = Vector3.zero;
+            raft.Sharing.Jump(raft.Body.position, turned);
         }
         raft.Body.linearVelocity = aim * Pushed;
         raft.row = 1f;
