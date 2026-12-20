@@ -17,9 +17,9 @@ public static class PsoWarmed
         {
             traced = new GraphicsStateCollection();
             if (System.IO.File.Exists(traceTo)) traced.LoadFromFile(traceTo);
-            traced.BeginTrace();
+            bool begun = traced.BeginTrace();
             Application.quitting += SaveTrace;
-            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "PSO TRACE begun from {0} graphics states, kept at the quit in {1}", traced.totalGraphicsStateCount, traceTo));
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "PSO TRACE {0} from {1} graphics states ({2}, {3}), kept at the quit in {4}", begun ? "begun" : "not begun", traced.totalGraphicsStateCount, SystemInfo.graphicsDeviceType, traced.isTracing ? "tracing" : "not tracing", traceTo));
             return;
         }
         if (!PsoLibrary.Warms(args))
@@ -48,6 +48,7 @@ public static class PsoWarmed
     static void SaveTrace()
     {
         if (traced == null) return;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "PSO TRACE at the quit: {0}, {1} graphics states", traced.isTracing ? "tracing" : "not tracing", traced.totalGraphicsStateCount));
         traced.EndTrace();
         bool saved = traced.SaveToFile(traceTo);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "PSO TRACE {0}: {1} variants, {2} graphics states, in {3}", saved ? "kept" : "not kept", traced.variantCount, traced.totalGraphicsStateCount, traceTo));
