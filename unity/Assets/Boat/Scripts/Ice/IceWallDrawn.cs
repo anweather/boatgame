@@ -89,7 +89,7 @@ public class IceWallDrawn : MonoBehaviour
         float wanted = IceWall.StripMiddle(at.x, float.IsNaN(middle) ? at.x + 2f * IceWall.MoveBy : middle);
         if (making != null && making.IsCompleted) using (Cost.Of("IceWallDrawn.Made")) Made();
         if (wanted != middle || seed != seedMade) Make(seed, wanted);
-        if (mist != null && GameClock.Reached(nextMist))
+        if (mist != null && placed != null && GameClock.Reached(nextMist))
         {
             nextMist = GameClock.Time + MistEvery;
             IceWall.MistThick(seed, middle, IceFaces.WeatherNow, mistColors);
@@ -259,7 +259,7 @@ public class IceWallDrawn : MonoBehaviour
         IceBreaks.Active(seed, at, IceWall.FineHalf, now, makeActive);
         var make = new IceWallMake(seed, at, now, IceFaces.WeatherNow, makeActive, surge != null, mist != null);
         making = Task.Run(make.Make);
-        if (placed == null || seed != seedMade) Made();
+        if (placed == null ? GameClock.Scripted : seed != seedMade) Made();
     }
 
     void Made()
