@@ -617,13 +617,13 @@ export function washedThings(logs) {
     return { clock: m ? +m[1] : NaN, count: m ? +m[2] : NaN, each };
   };
   const host = read(last.host), joiner = read(last.client);
-  const lines = [`washup things: the host has ${host.count} bundles at clock ${f(host.clock, 1)}, the joiner ${joiner.count} at ${f(joiner.clock, 1)}${host.count === joiner.count ? '' : ': NOT the same'}`];
+  const lines = [`washup things: the host has ${host.count} bundles at clock ${f(host.clock, 1)}, the joiner ${joiner.count} at ${f(joiner.clock, 1)}${host.count === joiner.count ? '' : ': NOT the same, FAIL'}`];
   for (const h of host.each) {
     const j = joiner.each.find((b) => b.id === h.id);
     const apart = j ? Math.hypot(h.x - j.x, h.y - j.y, h.z - j.z) : NaN;
-    lines.push(`washup things: bundle ${h.id} ${h.state} at (${f(h.x, 1)}, ${f(h.y, 2)}, ${f(h.z, 1)}) on the host; ${j ? `${j.state} ${f(apart, 2)} m from there on the joiner${j.state === h.state && apart < 0.3 ? '' : ': NOT the same'}` : 'NOT on the joiner'}`);
+    lines.push(`washup things: bundle ${h.id} ${h.state} at (${f(h.x, 1)}, ${f(h.y, 2)}, ${f(h.z, 1)}) on the host; ${j ? `${j.state} ${f(apart, 2)} m from there on the joiner${j.state === h.state && apart < 0.3 ? '' : ': NOT the same, FAIL'}` : 'NOT on the joiner'}`);
   }
-  for (const j of joiner.each) if (!host.each.some((h) => h.id === j.id)) lines.push(`washup things: bundle ${j.id} on the joiner, NOT on the host`);
+  for (const j of joiner.each) if (!host.each.some((h) => h.id === j.id)) lines.push(`washup things: bundle ${j.id} on the joiner, NOT on the host, FAIL`);
   return lines;
 }
 
@@ -794,7 +794,7 @@ export function shelf(logs) {
   const counts = (rs) => [...new Set(rs.map((r) => r.on))].join(' then ');
   const ends = `${host.at(-1).on} and ${joiner.at(-1).on}`;
   const good = hostTook !== 'none' && joinerTook !== 'none' && hostTook !== joinerTook && joinerSaw === hostTook && hostSaw === joinerTook && host.at(-1).on === 2 && joiner.at(-1).on === 2;
-  return [`shelf: ${steps.join('; ')}`, `shelf: the host took mould ${hostTook} (the joiner saw ${joinerSaw} in its hand), the joiner took ${joinerTook} (the host saw ${hostSaw}); on the shelf the host saw ${counts(host)}, the joiner ${counts(joiner)}, at the end ${ends}: ${good ? 'as meant' : 'NOT as meant'}`];
+  return [`shelf: ${steps.join('; ')}`, `shelf: the host took mould ${hostTook} (the joiner saw ${joinerSaw} in its hand), the joiner took ${joinerTook} (the host saw ${hostSaw}); on the shelf the host saw ${counts(host)}, the joiner ${counts(joiner)}, at the end ${ends}: ${good ? 'as meant' : 'NOT as meant, FAIL'}`];
 }
 
 export function castles(logs) {
@@ -827,6 +827,7 @@ export function castles(logs) {
   return [
     `castles: the joiner ${steps.join(', then ')}`,
     `castles: on the joiner's machine ${say(sj)}; on the host's ${say(sh)}`,
+    ...[sj, sh].some((st) => !st.castle || !st.knocked) ? [`castles: FAIL, the castle must be stamped and then knocked down on both machines (NetCastleTest walks the joiner into it)`] : [],
     `castles: at ${same} of ${both} moments of the shared clock both machines had the same heaps (ids, heights, castle or mound), the same heap at most ${f(apart, 2)} m apart`,
     `castles: at the end the joiner had ${lastJ ? lastJ.heaps.length : 0} heaps and the host ${lastH ? lastH.heaps.length : 0}; the mould ${lastJ ? lastJ.mould : '-'} on the joiner's, ${lastH ? lastH.mould : '-'} on the host's, ${f(mouldGap, 2)} m apart`,
   ];
@@ -914,7 +915,7 @@ export function hands(logs, held = {}) {
   if (dips.host.length || dips.joiner.length) {
     const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN);
     const h = mean(dips.host), j = mean(dips.joiner);
-    lines.push(`hands: the bucket bailing dips ${f(j, 2)} times a second on the joiner's own body (${dips.joiner.join(' ')}), ${f(h, 2)} on the body the host sees (${dips.host.join(' ')}): ${Math.abs(h - j) <= 1 && h > 0 ? 'within one' : 'NOT within one'}`);
+    lines.push(`hands: the bucket bailing dips ${f(j, 2)} times a second on the joiner's own body (${dips.joiner.join(' ')}), ${f(h, 2)} on the body the host sees (${dips.host.join(' ')}): ${Math.abs(h - j) <= 1 && h > 0 ? 'within one' : 'NOT within one, FAIL'}`);
   }
   return lines;
 }
@@ -995,7 +996,7 @@ export function hurry(logs) {
   const toldHost = toldOf(logs.host), toldJoiner = toldOf(logs.client);
   return [
     `hurry: the host ${said.join('; ') || 'never hurried: FAIL'}`,
-    `hurry: told on the host ${toldHost.join(', ') || 'nothing'}; on the joiner ${toldJoiner.join(', ') || 'nothing'}${toldHost.join() === toldJoiner.join() ? ' (the same)' : ' (NOT the same)'}`,
+    `hurry: told on the host ${toldHost.join(', ') || 'nothing'}; on the joiner ${toldJoiner.join(', ') || 'nothing'}${toldHost.join() === toldJoiner.join() ? ' (the same)' : ' (NOT the same, FAIL)'}`,
     `hurry: at ${both} moments of the shared clock on both machines: the same multiplier at ${agree}, the most ${f(top, 2)} times; the raft at most ${f(apart, 2)} m apart`,
     `hurry: at the end the joiner has the game at ${f(last.times, 2)} times`,
     ...shows,
@@ -1015,7 +1016,7 @@ export function villageFire(logs) {
     ...linesOf(logs.host + logs.client).filter((l) => /NET VILLAGE FIRE the /.test(l)).map((l) => `villagefire: ${/(NET VILLAGE FIRE the .*)$/.exec(l)[1]}`),
     `villagefire: ${h.get(last).hut}, host and joiner: ${at(10)}; ${at(60)}; ${at(120)}`,
     `villagefire: from the fire on, the hut's patches the same on both machines at ${same} of ${lit.length} moments of the shared clock (the rest a send behind)`,
-    `villagefire: at the end (${last}): host burnt ${h.get(last).burnt}, roof gone ${h.get(last).roofGone}; joiner burnt ${j.get(last).burnt}, roof gone ${j.get(last).roofGone}; ${h.get(last).hash === j.get(last).hash ? 'the same' : 'NOT the same'}`,
+    `villagefire: at the end (${last}): host burnt ${h.get(last).burnt}, roof gone ${h.get(last).roofGone}; joiner burnt ${j.get(last).burnt}, roof gone ${j.get(last).roofGone}; ${h.get(last).hash === j.get(last).hash ? 'the same' : 'NOT the same, FAIL'}`,
   ];
 }
 
@@ -1026,7 +1027,7 @@ export function fire(logs) {
   const clocks = [...h.keys()].filter((c) => j.has(c)).sort((a, b) => a - b);
   const burning = clocks.filter((c) => h.get(c).fire >= 0);
   const same = burning.filter((c) => h.get(c).hash === j.get(c).hash).length;
-  const at = (s) => { const c = burning.find((k) => h.get(k).fire >= s); return c ? `${s} s: ${h.get(c).hash === j.get(c).hash ? 'the same' : 'NOT the same'} (${h.get(c).burning} burning on the host, ${j.get(c).burning} on the joiner)` : `${s} s: not reached`; };
+  const at = (s) => { const c = burning.find((k) => h.get(k).fire >= s); return c ? `${s} s: ${h.get(c).hash === j.get(c).hash ? 'the same' : 'NOT the same, FAIL'} (${h.get(c).burning} burning on the host, ${j.get(c).burning} on the joiner)` : `${s} s: not reached`; };
   const first = burning[0], last = burning[burning.length - 1];
   const secs = first && last ? Math.max(1, +last - +first) : 1;
   const sent = last ? h.get(last).sent - (first ? h.get(first).sent : 0) : 0;
@@ -1535,7 +1536,7 @@ export function shipAlongside(logs) {
   const good = walks.filter((m) => /^at her wheel, dry/.test(m[2])).length;
   const seen = linesOf(logs.client).map((l) => /NET SHIP joiner sees her alongside: (.*)$/.exec(l)?.[1]).find(Boolean);
   return [
-    `ship: the posts on the host ${h ?? 'not said'}; on the joiner ${j ?? 'not said'}${h && j ? (h === j ? ' (the same)' : ' (NOT the same)') : ''}`,
+    `ship: the posts on the host ${h ?? 'not said'}; on the joiner ${j ?? 'not said'}${h && j ? (h === j ? ' (the same)' : ' (NOT the same, FAIL)') : ''}`,
     `ship: the joiner ${seen ? `saw her alongside: ${seen}` : 'never saw her alongside: FAIL'}`,
     `ship: the joiner walked from the dock's head to her wheel, dry, ${good} of ${walks.length}${walks.length ? '' : ' (no walks)'}${walks.filter((m) => !/^at her wheel, dry/.test(m[2])).map((m) => `; walk ${m[1]}: ${m[2]}`).join('')}`,
   ];
@@ -1567,7 +1568,7 @@ export function ship(logs) {
     ...(() => { const end = (text) => linesOf(text).map((l) => / sets=([\d./]+)/.exec(l)?.[1]).filter(Boolean).at(-1); const h = end(logs.host), j = end(logs.client); return h || j ? [`ship: each mast's sail set at the end (middle/fore/aft): ${h ?? '?'} on the host, ${j ?? '?'} on the joiner`] : []; })(),
     ...shipWater(logs),
     ...shipAlongside(logs),
-    ...(() => { const gaps = linesOf(logs.host).map((l) => /NET SHIP LADDER host sees the joiner on a ladder: wrists ([\d.]+) ([\d.]+)/.exec(l)).filter(Boolean).map((m) => Math.max(+m[1], +m[2])); return gaps.length ? [`ship: the host saw the joiner on a ladder at ${gaps.length} moments, its wrists at most ${f(Math.max(...gaps), 3)} m from their rungs (the hands guard's 0.08)`] : ['ship: the host never saw the joiner on a ladder']; })(),
+    ...(() => { const gaps = linesOf(logs.host).map((l) => /NET SHIP LADDER host sees the joiner on a ladder: wrists ([\d.]+) ([\d.]+)/.exec(l)).filter(Boolean).map((m) => Math.max(+m[1], +m[2])); return gaps.length ? [`ship: the host saw the joiner on a ladder at ${gaps.length} moments, its wrists at most ${f(Math.max(...gaps), 3)} m from their rungs (the hands guard's 0.08)`] : ['ship: FAIL, the host never saw the joiner on a ladder (NetShipTest has the joiner climb one)']; })(),
   ];
 }
 
@@ -1596,7 +1597,7 @@ export function fly(logs) {
     ...linesOf(logs.host).map((l) => /NET FLY CLOSE (.*)$/.exec(l)?.[1]).filter(Boolean).map((l) => `fly: ${l}`),
     `fly: ${flown} moments flying: the joiner's feet as the host has them at most ${f(apart, 2)} m from where the joiner has them; highest ${f(highest, 1)} m (the host saw ${f(seenHighest, 1)} m)${put ? `; ${put} just after the test put the joiner somewhere new left out` : ''}`,
     ...(Number.isFinite(seenLaid) ? [`fly: the joiner's body as the host draws it while flying laid at least ${seenLaid} degrees from upright (its flying pose lies flat, 90; standing 0)`] : []),
-    `fly: at the end the joiner ${lastJ.wet ? 'in the water' : 'not in the water'} on its own machine, ${lastH.wet ? 'in the water' : 'not in the water'} on the host's${ok ? '' : ' (NOT as meant)'}`,
+    `fly: at the end the joiner ${lastJ.wet ? 'in the water' : 'not in the water'} on its own machine, ${lastH.wet ? 'in the water' : 'not in the water'} on the host's${ok ? '' : ' (NOT as meant, FAIL)'}`,
   ];
 }
 
