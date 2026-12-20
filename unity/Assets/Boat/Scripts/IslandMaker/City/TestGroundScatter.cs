@@ -56,7 +56,7 @@ public sealed class TestGroundScatter
     {
         int n = Mathf.CeilToInt(TestGround.Size / Cell);
         var rows = new TestGroundScatter[n];
-        System.Threading.Tasks.Parallel.For(0, n, j =>
+        LowWork.For(0, n, j =>
         {
             var row = new TestGroundScatter();
             for (int i = 0; i < n; i++) row.Place(i, j);

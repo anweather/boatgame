@@ -884,12 +884,13 @@ test('the pull, city, sail-in, land, stand-ins and games runs each give a verdic
 
   const said = (who, steps) => steps.map((s) => `NET GAMES the ${who} ${s}`).join('\n');
   const steps = ['strikes the game post', 'holds the game post', 'lets go: Counting', 'holds the game post again', 'lets go: CalledOff', 'strikes the race stake', 'holds the race stake', 'strikes the bell'];
-  const end = (rung) => `NET GAMES clock=160.0 x rung=${rung} flat=0 tolled=0 | post`;
-  const games = (joinerSteps = steps, rung = 2) => ({ host: `${said('host', steps)}\n${end(2)}`, client: `${said('joiner', joinerSteps)}\n${end(rung)}` });
+  const end = (tolled) => `NET GAMES clock=160.0 x rung=0 flat=0 tolled=${tolled} | post`;
+  const games = (joinerSteps = steps, tolled = 5, hostTolled = 5) => ({ host: `${said('host', steps)}\n${end(hostTolled)}`, client: `${said('joiner', joinerSteps)}\n${end(tolled)}` });
   assert.equal(fails(reports.gamesPlayed(games())), false, reports.gamesPlayed(games()).join(' | '));
   assert.ok(fails(reports.gamesPlayed(games(steps.filter((s) => s !== 'strikes the bell')))), 'the joiner never reached the bell');
   assert.ok(fails(reports.gamesPlayed(games(steps.map((s) => s.replace('CalledOff', 'Playing'))))), 'the round called off on one copy and played on the other');
-  assert.ok(fails(reports.gamesPlayed(games(steps, 1))), 'the copies disagree on how often the bell rang');
+  assert.ok(fails(reports.gamesPlayed(games(steps, 1))), 'the copies disagree on how often the bell tolled');
+  assert.ok(fails(reports.gamesPlayed(games(steps, 0, 0))), 'the bell never tolled for the race (B523: a race strike tolls, it does not ring for a raft)');
 });
 
 test("the host's view of a friend's hands has 2 s to catch up after taking hold, the friend's own 1 s (#1420, the curator's ruling)", () => {
@@ -968,6 +969,22 @@ test('pennant: the moments a boat tumbles or spins in a wave (turning over 45 de
   assert.ok(r.ok, r.lines[0]);
   assert.equal(r.kinds.breeze.n, 1);
   assert.match(r.lines[0], /2 while a boat tumbles or spins left out/);
+});
+
+test('the meet run: two masters meet and part, a frame that moves the raft past her going by over 5 cm failing it (B229)', () => {
+  const row = (who, w, here, step, x = 0, aboard = 1, water = '0.100') => `NET MEET ${who} world=${w.toFixed(2)} at=${(x + w).toFixed(3)},0.500,0.000 turn=0.00,200.00,0.00 water=${water} runs=${here ? 'here' : 'there'} step=${step} spin=0.400 aboard=${aboard} stage=Meeting`;
+  const rows = (who, hereAt) => Array.from({ length: 60 }, (_, i) => 3600 + i * 0.25).map((w) => row(who, w, hereAt(w), '0.0100'));
+  const hostHere = (w) => w >= 3606 && w < 3610, joinerHere = (w) => !hostHere(w);
+  const host = ['NET MEET the clock is at 3594.0 s; the host flies in from 2300 m off the raft at (1, 2) to 1600 m', ...rows('host', hostHere)].join('\n');
+  const client = rows('joiner', joinerHere).join('\n');
+  const lines = reports.meet({ host, client });
+  assert.equal(lines.filter(reports.failing).length, 0, lines.join('\n'));
+  assert.match(lines[0], /as they met \(3605\.75 s\) the host's copy had her 0\.000 m from the joiner's/);
+  const jumped = client.replace('world=3606.25 at=3606.250,0.500,0.000 turn=0.00,200.00,0.00 water=0.100 runs=there step=0.0100', 'world=3606.25 at=3606.250,0.500,0.000 turn=0.00,200.00,0.00 water=0.100 runs=there step=0.1349');
+  assert.ok(reports.meet({ host, client: jumped }).some((l) => /joiner's machine.*FAIL/.test(l)));
+  const off = client.replace(/aboard=1 stage=Meeting$/m, 'aboard=0 stage=Meeting');
+  assert.ok(reports.meet({ host, client: off }).some((l) => /off her deck/.test(l)));
+  assert.match(reports.meet({ host: host.replace(/NET MEET the clock.*\n/, ''), client })[0], /FAIL/);
 });
 
 test('the handover run: the leak and the lashed tiller kept by each machine that takes the raft, a peg turned north failing it (B517)', () => {
@@ -1050,7 +1067,7 @@ test('the handback run compares each runner\'s last fingerprint with the next ru
   assert.equal(fails(reports.handback(make({ cargo: 0, burnt: 0.4 }))), false, 'cargo (#1404) and a fire burning on are notes, not failures');
   const loose = make();
   for (const k of ['host', 'client']) loose[k] = loose[k].replaceAll('lashed=1 beams=2 riding=1', 'lashed=0 beams=0 riding=0');
-  assert.equal(fails(reports.handback(loose)), false, 'a raft whose beams snapped before the first handover is a note (#1448)');
+  assert.ok(reports.handback(loose).some((l) => l.includes('FAIL') && l.includes('B522')), 'a raft loose at setup fails (B522)');
 });
 
 test('a two-player report line saying the two machines disagree fails the run (B513)', () => {
@@ -1090,4 +1107,15 @@ test('a friend who leaves mid-round frees the game post: the round over, their r
   assert.ok(fails(reports.gamesLeave({ host: host('Playing', 2, 'still holds the time at its pace'), client })));
   assert.ok(fails(reports.gamesLeave({ host: host('Over', 1, 'lets the crew rest the time away').replace(took, ''), client })));
   assert.ok(fails(reports.gamesLeave({ host: '', client: '' })));
+});
+
+test('the menuhost run fails a host whose world stays held with the joiner in, and passes one that goes on (B450)', () => {
+  const opened = 'NET MENUHOST the host opens the menu alone: the world held True';
+  const row = (real, held, count, clock) => `NET MENUHOST real=${real} the menu open, the world held ${held}, ${count} in the session, the clock ${clock}`;
+  const going = reports.menuHost({ host: [opened, row(40, 'False', 1, 2), row(43, 'False', 2, 5), row(46, 'False', 2, 8), row(49, 'False', 2, 11)].join('\n') });
+  assert.ok(!going[0].includes('FAIL'), going[0]);
+  const stopped = reports.menuHost({ host: [opened, row(40, 'True', 1, 2), row(43, 'True', 2, 2), row(46, 'True', 2, 2)].join('\n') });
+  assert.ok(stopped[0].includes('FAIL'), stopped[0]);
+  const notAlone = reports.menuHost({ host: ['NET MENUHOST the host opens the menu in a session: the world held False', row(43, 'False', 2, 5), row(46, 'False', 2, 8)].join('\n') });
+  assert.ok(notAlone[0].includes('FAIL'), notAlone[0]);
 });

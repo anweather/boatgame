@@ -5,7 +5,8 @@ using UnityEngine;
 // A test of the game post and the race to the bell with two players (G2, G3; tools/make/net.mjs <folder> 170 local games), on both copies (-net-test-games; it adds itself). At the village's game post at fixed moments of the shared clock (the same on both), both strike (two ribbons), both hold (the count-in's three knocks and the round in play), let go and hold again (three falling knocks, called off). Then at the race stake both strike and hold; on the third knock the joiner runs for the dock's bell and the host walks after it, filming from its own eyes (race-*.png in its film folder, five a second); each strikes the bell on reaching it. Each copy logs the posts' state each half second (NET GAMES) and its steps. With -net-test-games-leave (net.mjs games --leave, B434) the joiner leaves the session while the round at the game post is in play, and the host, still holding, logs the round, the ribbons left on the post and whether the crew may rest the time away.
 public class NetGamesTest : MonoBehaviour
 {
-    double nextLog;
+    double nextLog, tappedAt;
+    const int TapFrames = 2;
     float at = -1f, nextShot, shotAt = -1f, struckAt = -1f;
     int step, shots, releaseIn;
     bool raced, struck, met;
@@ -38,7 +39,11 @@ public class NetGamesTest : MonoBehaviour
             var bell = DockBell.Instance;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET GAMES clock={0:0.0} {1} rung={2} flat={3} tolled={4} | {5}", System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", bell.Rung, bell.Flat, bell.Tolled, GamePost.Said()));
         }
-        if (releaseIn > 0 && --releaseIn == 0) s.TestClose(false);
+        if (releaseIn > 0 && --releaseIn == 0)
+        {
+            s.TestClose(false);
+            Say(string.Format(CultureInfo.InvariantCulture, "taps for {0:0.00} s of the clock (a strike is under {1:0.00})", GameClock.Now - tappedAt, GamePost.StrikeWithin));
+        }
         if (raced && host && GameClock.Time > nextShot && shots < 400) Shot("race-" + shots.ToString("000", CultureInfo.InvariantCulture));
         var post = GamePost.Of(0);
         var stake = GamePost.Of(1);
@@ -185,7 +190,8 @@ public class NetGamesTest : MonoBehaviour
     void Tap(Sailor s)
     {
         s.TestClose(true);
-        releaseIn = 4;
+        tappedAt = GameClock.Now;
+        releaseIn = TapFrames;
     }
 
     void Say(string what) => Debug.Log("NET GAMES the " + (Net.IsServer ? "host" : "joiner") + " " + what);

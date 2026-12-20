@@ -383,8 +383,18 @@ public sealed class BoatAfloat
         var bilge = boat.Bilge;
         if (hard > 0.4f && bilge.Hold > 0f)
         {
-            bilge.holed += Bilge.HoledBy(StruckBy);
-            boat.Tell($"Struck {what} at {StruckBy * 1.944f:0} knots: the hull is holed ({bilge.holed:0.0} L/s)");
+            float litres = Bilge.HoledBy(StruckBy);
+            var shown = boat.GetComponent<PatchesShown>();
+            if (shown != null && shown.Set != null)
+            {
+                int broken = BoatPatches.Holed(shown.Set, boat.transform.InverseTransformPoint(at), litres);
+                boat.Tell($"Struck {what} at {StruckBy * 1.944f:0} knots: {broken} patches of her hull broken");
+            }
+            else
+            {
+                bilge.holed += litres;
+                boat.Tell($"Struck {what} at {StruckBy * 1.944f:0} knots: the hull is holed ({bilge.holed:0.0} L/s)");
+            }
         }
         else boat.Tell($"Ran onto {what} at {StruckBy * 1.944f:0} knots");
     }

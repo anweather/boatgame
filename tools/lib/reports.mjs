@@ -782,6 +782,20 @@ export function torch(logs) {
   ];
 }
 
+export function menuHost(logs) {
+  const lines = linesOf(logs.host);
+  const opening = lines.map((l) => /NET MENUHOST the host opens the menu (alone|in a session): the world held (True|False)/.exec(l)).find(Boolean);
+  if (!opening) return ['menuhost: FAIL, the host never opened its menu'];
+  if (opening[1] !== 'alone' || opening[2] !== 'True') return [`menuhost: FAIL, the host opened its menu ${opening[1]} with the world held ${opening[2]}, not alone and held, so the run shows nothing (B450)`];
+  const rows = lines.map((l) => /NET MENUHOST real=([\d.]+) the menu open, the world held (True|False), (\d+) in the session, the clock ([\d.]+)/.exec(l)).filter(Boolean).map((m) => ({ real: Number(m[1]), held: m[2] === 'True', count: Number(m[3]), clock: Number(m[4]) }));
+  const together = rows.filter((r) => r.count >= 2);
+  if (together.length < 2) return [`menuhost: FAIL, the joiner was never in the session while the host's menu was open (${together.length} looks)`];
+  const heldTogether = together.filter((r) => r.held).length;
+  const real = together.at(-1).real - together[0].real, moved = together.at(-1).clock - together[0].clock;
+  const going = heldTogether === 0 && moved >= 0.5 * real;
+  return [`menuhost: the host opened its menu alone (the world held), hosted from it and kept it open; with the joiner in the session ${together.length} looks over ${real.toFixed(0)} s: the world held in ${heldTogether}, its clock moved ${moved.toFixed(1)} s${going ? '' : ', FAIL: a friend arrives in a stopped world (B450)'}`];
+}
+
 export function shelf(logs) {
   const rows = (text, who) => linesOf(text).map((l) => /NET SHELF clock=(\d+) (host|joiner) sees (\d+) on the shelf; its own hand (\S+), the other's (\S+)/.exec(l)).filter(Boolean).map((m) => ({ clock: Number(m[1]), who, on: Number(m[3]), mine: m[4], other: m[5] }));
   const host = rows(logs.host, 'host'), joiner = rows(logs.client, 'joiner');
@@ -1454,7 +1468,7 @@ export function gamesLeave(logs) {
 export function gamesPlayed(logs) {
   const stepsOf = (text, who) => linesOf(text).map((l) => new RegExp(`NET GAMES the ${who} (.*)$`).exec(l)?.[1]).filter(Boolean);
   const h = stepsOf(logs.host, 'host'), j = stepsOf(logs.client, 'joiner');
-  const rung = (text) => /rung=(\d+)/.exec(linesOf(text).filter((l) => l.includes('NET GAMES clock=')).pop() ?? '')?.[1];
+  const tolled = (text) => /tolled=(\d+)/.exec(linesOf(text).filter((l) => l.includes('NET GAMES clock=')).pop() ?? '')?.[1];
   const wrong = [];
   for (const [who, steps] of [['host', h], ['joiner', j]]) {
     const missed = GamesSteps.filter((s) => !steps.includes(s));
@@ -1462,9 +1476,9 @@ export function gamesPlayed(logs) {
   }
   const letGo = (steps) => steps.filter((s) => s.startsWith('lets go: ')).join(', ');
   if (letGo(h) !== letGo(j)) wrong.push(`the post's rounds ended ${letGo(h) || 'never'} on the host, ${letGo(j) || 'never'} on the joiner`);
-  const hr = rung(logs.host), jr = rung(logs.client);
-  if (!hr || hr === '0' || hr !== jr) wrong.push(`the bell rung ${hr ?? 'never'} times on the host, ${jr ?? 'never'} on the joiner`);
-  return [wrong.length ? `games: FAIL, ${wrong.join('; ')}` : `games: both played the post's rounds (${letGo(h)}) and the race, the bell rung ${hr} times on both`];
+  const hr = tolled(logs.host), jr = tolled(logs.client);
+  if (!hr || hr === '0' || hr !== jr) wrong.push(`the bell tolled for the race ${hr ?? 'never'} times on the host, ${jr ?? 'never'} on the joiner`);
+  return [wrong.length ? `games: FAIL, ${wrong.join('; ')}` : `games: both played the post's rounds (${letGo(h)}) and the race, the bell tolled ${hr} times on both`];
 }
 
 export const SparRounds = 10;
@@ -1871,6 +1885,55 @@ export function handover(logs) {
   return out;
 }
 
+export const MeetStepAtMost = 0.05, MeetOverQuiet = 1.5, MeetSpinAtMost = 3, MeetWaterJumpAtMost = 0.3, MeetAfter = 4, MeetLeapSettles = 5;
+
+const meetRows = (log, who) => linesOf(log).map((l) => new RegExp(`NET MEET ${who} world=([\\d.]+) at=(-?[\\d.]+),(-?[\\d.]+),(-?[\\d.]+) turn=[-\\d.,]+ water=(-?[\\d.]+) runs=(here|there) step=([\\d.]+) spin=([\\d.]+) aboard=(\\d) stage=(\\w+)`).exec(l)).filter(Boolean)
+  .map((m) => ({ world: +m[1], x: +m[2], y: +m[3], z: +m[4], water: +m[5], here: m[6] === 'here', step: +m[7], spin: +m[8], aboard: m[9] === '1', stage: m[10] }));
+
+const meetTurns = (rows) => rows.filter((r, i) => i > 0 && r.here !== rows[i - 1].here).map((r) => ({ world: r.world, here: r.here }));
+
+export function meet(logs) {
+  const leap = /NET MEET the clock is at ([\d.]+) s/.exec(logs.host ?? '');
+  const leapt = !!leap, from = leapt ? +leap[1] + MeetLeapSettles : Infinity;
+  const host = meetRows(logs.host, 'host').filter((r) => r.world >= from), joiner = meetRows(logs.client, 'joiner').filter((r) => r.world >= from);
+  if (!host.length || !joiner.length) return [`meet: FAIL, no NET MEET lines ${MeetLeapSettles} s after the hour's leap (${host.length} from the host, ${joiner.length} from the joiner)`];
+  const hostTurns = meetTurns(host), joinerTurns = meetTurns(joiner);
+  const took = hostTurns.find((t) => t.here), gave = took && hostTurns.find((t) => !t.here && t.world > took.world);
+  const out = [];
+  if (!leapt) out.push('meet: FAIL, the hour never passed (no leap of the shared clock)');
+  if (!took) return [...out, "meet: FAIL, the host's machine never took the raft as they met"];
+  if (!gave) out.push("meet: FAIL, the joiner's machine never took the raft back as they parted");
+  const byWorld = new Map(joiner.map((r) => [r.world.toFixed(2), r]));
+  const before = host.filter((r) => r.world < took.world && byWorld.has(r.world.toFixed(2))).at(-1);
+  if (before) {
+    const j = byWorld.get(before.world.toFixed(2));
+    const apart = Math.hypot(before.x - j.x, before.z - j.z), high = Math.abs(before.y - j.y), seas = Math.abs(before.water - j.water);
+    out.push(`meet: as they met (${before.world.toFixed(2)} s) the host's copy had her ${apart.toFixed(3)} m from the joiner's, ${high.toFixed(3)} m in height; the sea under her ${seas.toFixed(3)} m apart (host ${before.water.toFixed(3)}, joiner ${j.water.toFixed(3)})`);
+  } else out.push('meet: FAIL, no moment both logged before they met');
+  const near = (r, turns) => turns.some((t) => r.world >= t.world - 0.5 && r.world <= t.world + MeetAfter);
+  const judge = (who, rows, turns) => {
+    const at = rows.filter((r) => near(r, turns)), quiet = rows.filter((r) => !near(r, turns));
+    const most = (rs, k) => rs.length ? Math.max(...rs.map((r) => r[k])) : 0;
+    const step = most(at, 'step'), spin = most(at, 'spin');
+    const stepAtMost = Math.max(MeetStepAtMost, most(quiet, 'step') * MeetOverQuiet), spinAtMost = Math.max(MeetSpinAtMost, most(quiet, 'spin') * MeetOverQuiet);
+    const ok = step <= stepAtMost && spin <= spinAtMost;
+    return `meet: on the ${who}'s machine, round the ${turns.length} handovers the largest move of a frame past her going ${step.toFixed(4)} m and turn ${spin.toFixed(3)} deg (the rest of the run ${most(quiet, 'step').toFixed(4)} m, ${most(quiet, 'spin').toFixed(3)} deg)${ok ? '' : ` (FAIL: over ${stepAtMost.toFixed(4)} m or ${spinAtMost.toFixed(3)} deg)`}`;
+  };
+  out.push(judge('host', host, hostTurns));
+  out.push(judge('joiner', joiner, joinerTurns));
+  const off = joiner.filter((r) => !r.aboard);
+  out.push(off.length ? `meet: FAIL, the joiner was off her deck at ${off.length} moments, first ${off[0].world.toFixed(2)} s` : `meet: the joiner stayed aboard at every one of ${joiner.length} moments`);
+  if (gave) {
+    const after = joiner.filter((r) => r.world >= gave.world - 1 && r.world <= gave.world + MeetAfter);
+    const quiet = joiner.filter((r) => r.world > gave.world + MeetAfter);
+    const jumps = (rs) => rs.slice(1).map((r, i) => Math.abs(r.water - rs[i].water));
+    const at = Math.max(0, ...jumps(after)), calm = Math.max(0, ...jumps(quiet));
+    const ok = at <= Math.max(MeetWaterJumpAtMost, calm * 1.5);
+    out.push(`meet: as they parted the sea under her on the joiner's machine moved at most ${at.toFixed(3)} m a quarter second (after, apart: ${calm.toFixed(3)} m)${ok ? '' : ' (FAIL: it jumped)'}`);
+  }
+  return out;
+}
+
 export const HarpoonLoadsAfterLeast = 2, HarpoonLoadsAfterMost = 6.5, HarpoonWoundKept = 4;
 
 export function harpoonHand(logs) {
@@ -1932,8 +1995,8 @@ export function handback(logs) {
   const spells = handbackSpells(host, joiner);
   const first = spells[0]?.rows.at(-1);
   if (!first) return [...out, 'handback: FAIL, no machine ever ran the ship'];
-  const setUp = [first.holed > 0 ? null : 'not holed', first.pegged === 1 ? null : 'tiller not lashed', first.sails > 0 ? null : 'no sail burnt', first.gun === 'Holding' && first.held === 'boat' ? null : `the gun ${first.gun} holding ${first.held}`].filter(Boolean);
-  out.push(`handback: the host's machine ran her ${first.who === 'host' ? 'first' : 'NOT first'}: holed ${first.holed}, the tiller ${first.pegged ? `at ${first.peg} deg` : 'free'}, sails burnt ${first.sails}, sheets parted ${first.parted}, the raft ${first.lashed ? `lashed by ${first.beams} beams` : 'loose (her beams snap at once, #1448)'}, the gun ${first.gun} holding ${first.held}, ${first.cargo} things aboard${setUp.length ? ` (FAIL: ${setUp.join(', ')})` : ''}`);
+  const setUp = [first.holed > 0 ? null : 'not holed', first.pegged === 1 ? null : 'tiller not lashed', first.sails > 0 ? null : 'no sail burnt', first.gun === 'Holding' && first.held === 'boat' ? null : `the gun ${first.gun} holding ${first.held}`, first.lashed === 1 && first.riding === 1 ? null : 'the raft not roped alongside (B522)'].filter(Boolean);
+  out.push(`handback: the host's machine ran her ${first.who === 'host' ? 'first' : 'NOT first'}: holed ${first.holed}, the tiller ${first.pegged ? `at ${first.peg} deg` : 'free'}, sails burnt ${first.sails}, sheets parted ${first.parted}, the raft ${first.lashed ? `lashed by ${first.beams} beams` : 'loose'}, the gun ${first.gun} holding ${first.held}, ${first.cargo} things aboard${setUp.length ? ` (FAIL: ${setUp.join(', ')})` : ''}`);
   const near = (a, b, d = HandbackWithin) => Math.abs(a - b) <= d;
   for (let i = 1; i < spells.length; i++) {
     const was = spells[i - 1].rows.at(-1), now = spells[i].rows.find((r) => r.world - spells[i].rows[0].world >= HandbackSettle) ?? spells[i].rows.at(-1);

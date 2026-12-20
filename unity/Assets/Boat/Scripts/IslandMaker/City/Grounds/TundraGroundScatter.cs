@@ -50,7 +50,7 @@ public sealed class TundraGroundScatter
     {
         int n = Mathf.CeilToInt(TundraGround.Size / Cell);
         var rows = new TundraGroundScatter[n];
-        System.Threading.Tasks.Parallel.For(0, n, j =>
+        LowWork.For(0, n, j =>
         {
             var row = new TundraGroundScatter();
             for (int i = 0; i < n; i++) row.Place(i, j);

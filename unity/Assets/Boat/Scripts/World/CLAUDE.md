@@ -72,5 +72,17 @@ It is not the weather, the sea or anything drawn: only what everything may use.
 - **The ground's shade (`GroundShade`, X46):** on by default, the occlusion radius 0.8 m; `-no-ground-shade` leaves it
   off to measure it.
 - **A mesh's main-memory copy (`MeshCopies`, X50, experiment #1278):** `LetGo(root, kept)` lets go (`Mesh.UploadMeshData(true)`) of every mesh on a `MeshFilter` under the root that no `MeshCollider` under it uses, none in `kept` and none marked `Rewritten` (a mesh a script writes again, as the city's window panes); a let-go mesh can be drawn and its counts read, but not its vertices, nor be baked for a collider or combined. Called when an island is raised (`Islands.Later`, its steps' `Solids` kept) and when a great city is laid (`CityScene.Done`, `CopiesLetGo`).
+- **Work that may wait (`LowWork`, T83):** the island maker's work (`MadeIslands`' maker and its preparing, `Islands.Make`
+  and its steps made ahead, the colliders baked, a cliff's rocks, the ground's areas, the home made ahead, the far shapes, the
+  reef's looks) runs on `LowWork.Run`, its own threads (the machine's cores less two, at least three), in play below the
+  game's priority (`LowWork.Below`, set as play begins by `Islands`; out of play, the core's tests and the Editor's, the usual
+  priority: below it, the long tests run side by side starved the island maker past their limits), and its loops on `LowWork.For` (the calling thread and whichever of those threads are free take its pieces in
+  turn, and it waits only for pieces already begun, so a loop on the main thread is never held behind queued work; .NET's own
+  `Parallel.For` sends its pieces to the shared pool whatever thread calls it, and given another scheduler waits for every
+  piece it queued: a build hung so). On the shared pool it took every core at the game's own priority while an
+  island was made, and the main thread's physics step and the engine's workers waited for a time slice: single physics steps
+  of 15 to 99 ms with our hulls' sums 1 to 3 ms of them, 20 to 28 a round sailing in to the city and the gorge island (T83),
+  and the waits on the screen T81 counted (the render thread waiting the same way). A task waited for before it starts runs on
+  the waiting thread. New work of the same kind goes there too; `Task.Run` is for work the game waits on at once.
 - **`Cost.Report`:** each name's milliseconds a frame since the last report, dearest first; it starts the count again.
 - **Doc:** `../../../../docs/game-clock.md`; the assemblies: `../../../../../docs/design/MODULES.md`.

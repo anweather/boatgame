@@ -25,7 +25,7 @@ public static class HomeAhead
             seed = worldSeed;
             madeWith = IslandWorld.Current.Options;
             ahead = null;
-            making = Task.Run(() =>
+            making = LowWork.Run(() =>
             {
                 var b = new RaisedIsland(IslandPlan.Home(worldSeed), worldSeed);
                 Volatile.Write(ref ahead, b);

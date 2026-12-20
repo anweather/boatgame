@@ -232,6 +232,13 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   beams hold in a gale (1,719 N m fresh, 3,347 in a gale, unbreakable beams measured), where at 800 they snapped 3 s
   after lashing in a fresh wind. `node tools/measure/boats/lash.mjs` (two rafts lashed in play, a minute fresh, a
   minute in a gale); `make/net.mjs <folder> 180 local lash` (a guest lashes, saved and loaded).
+- **A raft lashed to the ship rides on ropes (B522, the user's ruling on #1448):** a hull lashed to a keeper 20 times her
+  weight or more (`LashPlan.Roped`) is not beamed: stiff beams across a ship rolling 5 to 9 degrees snapped in seconds. Her
+  own body stays, and `BoatRope` (on her) pulls her back to `LashPlan.Placed`'s place alongside past the slack (a damped
+  spring, `LashPlan.RopePull`), turned to the ship's heading, free to rise, fall and roll. Each machine pulls the end it
+  runs, as the tow does; `NetDomains` runs her with her keeper; `NetBoat` shares it (`ropedTo`, `ropedAt`). The ropes part
+  past `LashPlan.RopePartsAt` (half her weight in pull, a heavy sea's; core `RopedAlongsideTests`). A hand on the two again
+  casts off; a save keeps her roped (a lashing of one beam, put back by `BoatLashing.Restore`).
 - **A lashed pair grounds by both hulls (B341):** a held body is kinematic, and a kinematic body meets no ground, so
   since B340 the lashed hull went through rock and sand while the main hull grounded the pair. Now `BoatLashing.Take` lays a
   copy of the lashed hull's collider under the root (`Lashed hull's keel`, `BoatLashing.KeelUnder`, scaled by `KeelInset`,
@@ -566,7 +573,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   by length and height, a 128 by 64 table, 3 cm inside her planking) and where she lies each frame
   (`Sea/SeaKeptOut`, the sea's own globals); `Sea.shader` discards its surface, foam and wake inside her
   (`InsideAHull`), at any heel, seen from inside or out. `tools/measure/boats/ship-dry.mjs` and the `dry` guard; the views' `nosea=1`
-  (the same held moment with the sea hidden), `again=1` (B391: drawn once more a frame later, so the measure leaves out what shimmers between frames, her planks' seams on the Mac) and `ship:<x>,<y>,<z>,<heel>` (she rests at that heel, `BoatAfloat.RestHeel`).
+  (the same held moment with the sea hidden), `again=1` (a frame drawn again; the guard no longer uses it, B399: what shimmered on the Mac between frames with the clock held was URP's blue-noise ambient occlusion, moved each frame; `PC_Renderer`'s `AOMethod` is interleaved gradient since, still between frames, so the guard compares only with and without the sea) and `ship:<x>,<y>,<z>,<heel>` (she rests at that heel, `BoatAfloat.RestHeel`).
   Water she takes in is the bilge's (`Bilge`); since B305 it lies on her lower deck's floor (below, B305).
 - **Water she takes in is seen in her lower deck (B305):** a design with `levels` (the ship) keeps its bilge on the lower deck's floor (`Bilge.Floored`: the hold under it is her ballast), a box of the floor's length (`LowerAft` to `LowerFore`, 16.9 m) and its mean width there (`FloorWidth`): 5 m3 wets it about 5 cm deep, 20 m3 about 0.2 m (the ankles). It runs to her low side and end as she heels and pitches (`Bilge.OnTheFloor`: a level surface over the floor, or a wedge along the low side when there is too little to cover it, `Pool`), lagging her by the shallow water's own sloshing, and its weight sits there, so she floats lower for it as before. Its weight follows `Bilge.Sloshes` (0.8 since B339, 1 on B338, 0.3 before; the parameter for how soon water puts her rail under) of that run: the frames, the ballast's shingle and the stores baffle the rest; at 1 (the whole free surface felt) 5 m3 lists her 7 degrees and 20 m3 24 degrees, the main deck's edge 0.6 m over the sea; at 0.3, 1.3 and 0.7 degrees; at 1 with her ballast 0.6 m lower (B338), 2.8 and 10.2 degrees, the edge 1.5 m over the sea with 20 m3, 25 degrees with 60 m3, and 100 m3 puts her over in still water; at 0.8 (B339, the least the storm table was tried at that also passes the flood test) 2.0, 6.9 and 7.9 degrees with 5, 20 and 60 m3 and 0.6 with 100, afloat (at 0.85 20 m3 lists her 7.7 and 60 m3 18; at 0.9, 8.6 and 21, and 100 m3 puts her rail under); and in still water 100 m3 still leaves 1.6 m (`ShipFloodTests`' table: 0.05 m lower with 5 m3, 0.16 with 20, 0.45 with 60, 0.73 with 100, as before within a tenth). Drawn as one level sheet at its surface over the whole floor (`BoatLook.ShowWaterOnTheFloor`: where the floor stands higher the floor hides it), also while she rests (`Bilge.Still`), and on another player's copy of her (B330: only the water aboard is sent, so the copy stills its own bilge from it and her heel and trim each time it draws the sheet; before it the copy's sheet hung at her middle, 0.6 m over her main deck; `ShipBilgeCopyTests`, and the two-player `ship` test's `sheet=` and pictures). Since B311 it is drawn dark (`Boat.belowDeckWaterMaterial`, the scene's "Bilge water below a deck": nearly black, smoothness 0.45, the sky's reflections off), not as a mirror of the sky under her deck; every other boat's bilge keeps "Bilge water". `ShipFloodTests` (core, long) set 0, 5, 20 and 60 m3 against before; `tools/views/near/ship-water-views.txt` pictures her lower deck with 0, 5 and 20 m3, level and heeled 15 degrees (the views' `aboard=<m3>`). What the others do is unchanged: the raft and the outrigger's float hold no water (`awash`), the motor canoe sheds it (`shedsWater`), and the dugout canoe keeps the bilge's box in its bottom, drawn as a sheet over it as before.
 - **Decked, swamped and sunk (B372):** the sea over a decked boat's gunwale (`levels`: the ship) lands on her main deck
@@ -1166,9 +1173,11 @@ onto her gunwale slowly and in a flick (a touch of a few joules; about 75 J, pas
 
 `BoatFire` (core) owns a boat's patches (`BoatPatches`) beside her step: one a boat, on the host, made with her design,
 her patches, her step's `Bilge` and `Sails`. `Step(rain, sun, wind, heel, seaAt, spray)` is one patches step (0.25 s,
-`set.StepSeconds`): her heel to the cooking fire (`PatchFire.Roll`), the sea soaking her hull under it and its spray
-damping the band over it (`PatchWeather.SoakUnder`; `spray` -1 is the file's band, 0 a calm), the bilge soaking her
-lower deck (`SoakUnderLevel` at `BilgeLevel`), then the fire and the weather (`PatchFire.Step`), then the harm (`Harm`).
+`set.StepSeconds`): her heel to the cooking fire (`PatchFire.Roll`), then `BoatSoak.Soak`, which `PatchesShown` calls in
+play too (B465): the sea soaking what it can reach under it and its spray damping the band over it (`PatchWeather.SoakUnder`;
+`spray` -1 is the file's band, 0 a calm), on the ship only her hull's own patches and what lies at or over her main deck,
+never the floors and walls inside her hull (`BoatSoak.SeaReaches`), and the bilge soaking her lower deck (`SoakUnderLevel`
+at `BilgeLevel`); then the fire and the weather (`PatchFire.Step`), then the harm (`Harm`).
 Charring and smoke come first (`FirstSmoke`, `SmokedAt`); a patch burnt through harms her only `harmAfter` (patches.json,
 60 s) after it first smoked (`Harms`), so there is time to fight it:
 

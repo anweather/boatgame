@@ -10,7 +10,7 @@ public static class FieldGroundScatter
     {
         int n = Mathf.CeilToInt(TestGround.Size / Cell);
         var rows = new TestGroundScatter[n];
-        System.Threading.Tasks.Parallel.For(0, n, j =>
+        LowWork.For(0, n, j =>
         {
             var row = new TestGroundScatter();
             for (int i = 0; i < n; i++) Lie(g, row, i, j);
@@ -18,7 +18,7 @@ public static class FieldGroundScatter
         });
         int m = Mathf.CeilToInt((TestGround.Size + 2f * Beyond) / HedgeCell);
         var stands = new TestGroundScatter[m];
-        System.Threading.Tasks.Parallel.For(0, m, j =>
+        LowWork.For(0, m, j =>
         {
             var row = new TestGroundScatter();
             for (int i = 0; i < m; i++) Stand(g, row, i, j);

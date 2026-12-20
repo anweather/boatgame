@@ -335,7 +335,7 @@ public class FarShapes : MonoBehaviour
             return;
         }
         lookingFor = cleared;
-        looking = Task.Run(() =>
+        looking = LowWork.Run(() =>
         {
             var into = new List<IslandPlan>();
             Reach.Wanted(seed, eye, height, new List<IslandPlan>(), into);
@@ -442,7 +442,7 @@ public class FarShapes : MonoBehaviour
         }
     }
 
-    static Task<ForestFar.Shape> Packed(IslandPlan plan, int seed) => Task.Run(() => IslandFar.For(plan, seed).Packed());
+    static Task<ForestFar.Shape> Packed(IslandPlan plan, int seed) => LowWork.Run(() => IslandFar.For(plan, seed).Packed());
 
     static void Raise(Far f, ForestFar.Shape s)
     {

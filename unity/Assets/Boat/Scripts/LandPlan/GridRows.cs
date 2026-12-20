@@ -12,7 +12,7 @@ public static class GridRows
             for (int j = 0; j < rows; j++) row(j);
             return;
         }
-        System.Threading.Tasks.Parallel.For(0, rows, row);
+        LowWork.For(0, rows, row);
     }
 
     public static T Serially<T>(System.Func<T> work)
