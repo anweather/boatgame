@@ -92,9 +92,9 @@ public class StormRoguesComing : MonoBehaviour
             {
                 crewed.Add(b);
                 crewedNames.Add(b.name);
-                var (strength, hs) = SeaAt(sea, eye, b.transform.position, now);
+                var (strength, seaThere) = SeaAt(sea, eye, b.transform.position, now);
                 strengths.Add(strength);
-                toPeaks.Add(StormRogues.SecondsToPeak(hs));
+                toPeaks.Add(StormRogues.SecondsToPeak(seaThere));
                 if (!track.TryGetValue(b, out var q)) track[b] = q = new Queue<(double, Vector3)>();
                 q.Enqueue((now, b.transform.position));
                 while (q.Count > 1 && now - q.Peek().t > DriftOver) q.Dequeue();

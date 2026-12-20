@@ -223,7 +223,7 @@ public class Meteors : MonoBehaviour
         var cast = new MeteorCast(from.x, from.z, aim.x, aim.z, tick);
         if (kind == CharmKind.Wave && (on == StormRogueSent || on == FreakSent))
         {
-            Here.RaiseStorm(from, aim, tick, on == FreakSent ? FreakFate.Unpacked(boat, tick / (double)Play.Spell.TicksPerSecond) : null);
+            Here.RaiseStorm(from, aim, tick, on == FreakSent ? FreakFate.Unpacked(boat, tick / (double)Here.TicksPerSecond) : null);
             return;
         }
         if (kind == CharmKind.Wave)
