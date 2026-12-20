@@ -633,6 +633,7 @@
     <GameModuleFile Include="$(Game)Net/JoinWait.cs"                                     Module="net" />
     <GameModuleFile Include="$(Game)Net/NetVersion.cs"                                   Module="net" />
     <GameModuleFile Include="$(Game)Net/NetWords.cs"                                     Module="net" />
+    <GameModuleFile Include="$(Game)Menu/HelmWords.cs"                                   Module="menu" />
     <GameModuleFile Include="$(Game)Menu/MenuWords.cs"                                   Module="menu" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)Weather/Program.cs"              Module="measure" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/Passage.cs"                Module="measure" />
