@@ -73,6 +73,7 @@ public class WorldSound : MonoBehaviour
 
     void Fires()
     {
+        using var cost = Cost.Of("WorldSound.Fires");
         var village = Village.Instance;
         if (village == null) return;
         while (fires.Count < village.FireCount)
@@ -102,6 +103,7 @@ public class WorldSound : MonoBehaviour
 
     void Surfing(Vector3 ear)
     {
+        using var cost = Cost.Of("WorldSound.Surfing");
         var sea = theSea.InScene;
         var isles = Islands.Instance;
         if (sea == null || isles == null)
@@ -158,6 +160,7 @@ public class WorldSound : MonoBehaviour
 
     void Falls(Vector3 ear)
     {
+        using var cost = Cost.Of("WorldSound.Falls");
         if (falls == null) return;
         var xz = new Vector2(ear.x, ear.z);
         if (GameClock.Reached(nextFalls))
@@ -217,6 +220,7 @@ public class WorldSound : MonoBehaviour
 
     void Birds(Vector3 ear)
     {
+        using var cost = Cost.Of("WorldSound.Birds");
         if (!GameClock.Reached(nextCry)) return;
         nextCry = GameClock.Next(0.25f);
         var xz = new Vector2(ear.x, ear.z);

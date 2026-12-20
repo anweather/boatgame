@@ -89,6 +89,7 @@ Shader "Boat/Sea"
             float4 _SeaFarFlash;
             static const float SharpSkyBelow = 0.03, SharpSkyFade = 0.02, GlassMirrorMost = 0.85, NightMirrorMost = 0.97, NightMirrorPower = 0.6;
             static const float StarSkyWidth = 1.7, StarAside = 2.5, StarsKeptTo = 12.0, StarsGoneAt = 24.0, StarEase = 0.0025, StarSwellShortest = 50.0, StarFoldBy = 2.0, StarSwellShare = 0.5;
+            static const float SwellShown = 0.3, SwellSunShare = 0.5, SwellFlattest = 0.0005, SwellSunUp = 4.0;
             static const float FarFlashBelow = 0.10, FarFlashGone = 0.16, FarFlashCloudInner = 4000.0, FarFlashCloudOuter = 7000.0, FarFlashGlow = 0.1, FarFlashNoBrighter = 1.1;
             static const float ThroughSteepFrom = 0.08, ThroughSteepFull = 0.25, ThroughCrestFrom = 0.25, ThroughCrestFull = 0.75, ThroughGlancingFrom = 0.35, ThroughGlancingFull = 0.12, ThroughBeyondUp = 0.2, ThroughPathThick = 5.0, ThroughPathThin = 1.5, ThroughGain = 1.4, ThroughGrey = 0.4, ThroughFlash = 0.2, ThroughFarKept = 0.3, ThroughSeaFrom = 1.5, ThroughSeaSpan = 2.0;
             static const float3 ThroughGreenAbsorbs = float3(0.05, 0.0, 0.2);
@@ -122,7 +123,21 @@ Shader "Boat/Sea"
                 float4 local : TEXCOORD4;
                 float3 swell : TEXCOORD5;
                 float3 farLook : TEXCOORD6;
+                float swellSteep : TEXCOORD7;
             };
+
+            float SwellSteep(float2 x0, float shortest)
+            {
+                float steep = 0.0;
+                for (int i = 0; i < _SeaWaveCount; i++)
+                {
+                    float4 A = _SeaWaveSetA[i];
+                    if (A.z > 6.2831853 / shortest) continue;
+                    float ak = A.w * SeaShare(_SeaWaveSetB[i].w, x0 + _SeaOrigin.xy) * A.z;
+                    steep += ak * ak;
+                }
+                return sqrt(0.5 * steep);
+            }
 
             float3 Detail(float2 xz, float size, float2 turn, float2 drift)
             {
@@ -315,6 +330,7 @@ Shader "Boat/Sea"
                 o.positionCS = TransformWorldToHClip(p);
                 o.normalWS = n;
                 o.swell = SeaLongSlope(input.positionOS.xz, StarSwellShortest);
+                o.swellSteep = SwellSteep(input.positionOS.xz, StarSwellShortest);
                 o.surf = float4(jacobian, offset.y, seenFrom, bedUnder);
                 o.local = float4(input.positionOS.xz + offset.xz, input.positionOS.xz);
                 o.airDist = o.positionCS.w;
@@ -499,6 +515,12 @@ Shader "Boat/Sea"
                 float mirrorSeen = pow(saturate(fresnel), lerp(1.0, NightMirrorPower, night * sharp));
                 float mirrorShare = min(mirrorSeen, lerp(1.0, mirrorMost, sharp)) * (1.0 - 0.4 * max(squall, ruffle));
                 color = lerp(color, sky, mirrorShare);
+                float2 swellSlope = input.swell.xy;
+                float swellSteep = max(input.swellSteep, SwellFlattest);
+                float swellDaylight = saturate(light.direction.y * SwellSunUp);
+                float swellToSun = -dot(swellSlope, light.direction.xz) / max(length(light.direction.xz), 1e-4);
+                float swellAway = dot(swellSlope, v.xz) / max(length(v.xz), 1e-4);
+                color *= 1.0 + SwellShown * swellDaylight * clamp((SwellSunShare * swellToSun + (1.0 - SwellSunShare) * swellAway) / swellSteep, -1.0, 1.0);
                 color += points;
                 float3 h = normalize(light.direction + v);
                 float nh = saturate(dot(n, h)), nl = saturate(dot(n, light.direction)), lh = saturate(dot(light.direction, h));
