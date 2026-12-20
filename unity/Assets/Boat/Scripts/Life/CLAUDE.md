@@ -35,6 +35,10 @@ from its needs and is fixed by the seed, the hour and the clock.
 - **An island's colonies are kept once worked out (`Colony.Of`):** finding a roost walks the island's ground, and asked
   for every island in reach every two seconds it was an 85 ms hitch; an island's colonies never change.
 - `Colony.roost` is in the world, its y the ground's height.
+- **A flock's frame is cheap (B489):** the colony's shared sums (its fishing ground and its hunter's alarm) are worked
+  out once a flock a frame (`Colony.Now`) and handed to `At`, every bird where it was (`core/Tests.Life/ColonySharedSumsTests.cs`
+  holds the sums of before); a flying bird keeps apart from at most five of its colony (`Colony.Neighbour`), not all of
+  it; and a bird not drawn is worked out only every 8th frame, staggered by bird (`Birds.UnseenEvery`).
 - Their cries: `../Sound/CLAUDE.md`.
 
 Check:
