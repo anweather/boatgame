@@ -211,4 +211,29 @@ public static class BoatPatches
         set.Finish();
         return set;
     }
+
+    public static int BrokenBy(float litres)
+    {
+        float one = Bilge.HoledBy(BoatFire.HoleIsABlowOf);
+        return one <= 0f || litres < one * 0.5f ? 0 : Mathf.RoundToInt(litres / one);
+    }
+
+    public static int BreakNearest(Patches set, Vector3 local, int count)
+    {
+        if (set == null || count <= 0) return 0;
+        var near = new List<(float d, int i)>();
+        foreach (var skin in set.Skins)
+        {
+            if (RoleOf(skin).part != Part.Hull) continue;
+            for (int i = skin.first; i < skin.End; i++)
+                if (!set.Broken(i)) near.Add(((set.PlaceOf(i) - local).sqrMagnitude, i));
+        }
+        near.Sort((a, b) => a.d.CompareTo(b.d));
+        int n = 0;
+        for (int k = 0; k < near.Count && n < count; k++)
+            if (set.Break(near[k].i)) n++;
+        return n;
+    }
+
+    public static int Holed(Patches set, Vector3 local, float litres) => BreakNearest(set, local, BrokenBy(litres));
 }

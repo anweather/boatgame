@@ -194,9 +194,12 @@ public partial class Islands : MonoBehaviour
         }
     }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void MadeBelowTheGame() => LowWork.Below = true;
+
     RaisedIsland Begun(RaisedIsland b)
     {
-        b.making = Task.Run(() => Make(b));
+        b.making = LowWork.Run(() => Make(b));
         return b;
     }
 
@@ -297,7 +300,7 @@ public partial class Islands : MonoBehaviour
                 if (s.MadeFromThePlanAlone)
                 {
                     var step = s;
-                    ahead[s] = Task.Run(() =>
+                    ahead[s] = LowWork.Run(() =>
                     {
                         double began = GameClock.WorkerSeconds;
                         step.Make(b);
@@ -380,7 +383,7 @@ public partial class Islands : MonoBehaviour
             foreach (var s in RaisingStep.ByRaise)
                 foreach (var mesh in s.Solids(b))
                     if (mesh != null) ids.Add(mesh.GetEntityId());
-            b.baking = Task.Run(() =>
+            b.baking = LowWork.Run(() =>
             {
                 foreach (var id in ids) Physics.BakeMesh(id, false);
             });

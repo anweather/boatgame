@@ -56,7 +56,7 @@ Shader "Boat/Spray"
                 float3 acrossWay = normalize(cross(facing, alongWay));
                 world = center + alongWay * ((input.uv.y - 0.5) * (sweep + width)) + acrossWay * ((input.uv.x - 0.5) * width);
             #endif
-                o.positionCS = TransformWorldToHClip(world);
+                o.positionCS = BentClip(world);
                 o.nearby = _NearFade.y > 0.0 ? saturate((distance(world, _WorldSpaceCameraPos) - _NearFade.x) / _NearFade.y) : 1.0;
             #if defined(_CLOUD)
                 Light sun = GetMainLight();

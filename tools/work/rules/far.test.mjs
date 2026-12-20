@@ -72,3 +72,34 @@ test('a number typed in both the far haze and the sky shaders fails; plain small
   assert.deepEqual(once.errors, []);
   assert.deepEqual([...numbersIn('x = 1e-6f + 2f + 25000f; // 0.7').keys()], [0.000001, 25000]);
 });
+
+test('a thing placed on the screen unbent, or by URP\'s own vertex, is found; one placed by WorldBent is not (F27)', async () => {
+  const { unbentFindings } = await import('./far.mjs');
+  const flat = ['unity/Assets/Boat/Scripts/Look/Shaders/Bird.shader', 'o.positionCS = TransformWorldToHClip(world);'];
+  const object = ['unity/Assets/Boat/Scripts/Play/Shaders/ChartSheet.shader', 'o.positionCS = TransformObjectToHClip(v.positionOS.xyz);'];
+  const urp = ['unity/Assets/Boat/Scripts/Materials/Shaders/Kit.shader', '#pragma vertex LitPassVertex'];
+  const bent = ['unity/Assets/Boat/Scripts/Look/Shaders/Fish.shader', 'o.positionCS = TransformWorldToHClip(WorldBent(world));'];
+  const named = ['unity/Assets/Boat/Scripts/Sea/Shaders/Sea.shader', 'p = WorldBent(p);\no.positionWS = p;\no.positionCS = TransformWorldToHClip(p);'];
+  const shadow = ['unity/Assets/Boat/Scripts/Land/Shaders/Land.shader', 'float4 c = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(p, n, l)));'];
+  const palm = ['unity/Assets/Boat/Scripts/Look/Shaders/Palm.shader', 'a.positionOS = float4(PalmSwayedBent(p.positionOS.xyz, s, c), 1.0);\na.texcoord = p.texcoord;\nreturn LitPassVertex(a);'];
+  const screen = ['unity/Assets/Boat/Scripts/Sky/Shaders/ToneCurve.shader', 'o.positionCS = TransformObjectToHClip(v.positionOS.xyz);'];
+  assert.equal(unbentFindings([flat, object, urp]).errors.length, 3);
+  assert.deepEqual(unbentFindings([bent, named, shadow, palm, screen]).errors, []);
+});
+
+test('every thing the game draws in the world bends with it (F27)', async () => {
+  const { unbentFindings } = await import('./far.mjs');
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const root = join(import.meta.dirname, '..', '..', '..');
+  const files = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(join(root, dir), { withFileTypes: true })) {
+      const p = `${dir}/${e.name}`;
+      if (e.isDirectory()) walk(p);
+      else if (/\.(shader|hlsl)$/.test(e.name)) files.push([p, readFileSync(join(root, p), 'utf8')]);
+    }
+  };
+  walk('unity/Assets/Boat');
+  assert.deepEqual(unbentFindings(files).errors, []);
+});

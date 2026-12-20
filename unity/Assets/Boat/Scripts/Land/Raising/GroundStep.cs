@@ -78,7 +78,7 @@ public sealed class GroundStep : RaisingStep
         island.colors = new Color[n * n];
         var made = plan.made;
         var areasOf = IslandPlan.FineAreasOf;
-        var laying = areasOf == null ? null : System.Threading.Tasks.Task.Run(() => areasOf(plan));
+        var laying = areasOf == null ? null : LowWork.Run(() => areasOf(plan));
         island.looks = made != null ? new Vector4[n * n] : null;
         island.overs = made != null ? new Vector4[n * n] : null;
         void Row(int j)

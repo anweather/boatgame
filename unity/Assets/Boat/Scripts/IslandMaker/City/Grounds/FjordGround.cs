@@ -430,7 +430,7 @@ public static class FjordGround
         fanTop = top2;
         var h = new float[GridPoints * GridPoints];
         var f = new byte[GridPoints * GridPoints];
-        System.Threading.Tasks.Parallel.For(0, GridPoints, j =>
+        LowWork.For(0, GridPoints, j =>
         {
             for (int i = 0; i < GridPoints; i++)
             {

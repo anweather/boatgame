@@ -72,7 +72,7 @@ public sealed class FjordGroundScatter
     {
         int n = Mathf.CeilToInt(FjordGround.Size / Cell);
         var rows = new FjordGroundScatter[n];
-        System.Threading.Tasks.Parallel.For(0, n, j =>
+        LowWork.For(0, n, j =>
         {
             var row = new FjordGroundScatter();
             for (int i = 0; i < n; i++) row.Place(i, j);
@@ -80,7 +80,7 @@ public sealed class FjordGroundScatter
         });
         int m = Mathf.CeilToInt(FjordGround.Size / TreeCell);
         var treeRows = new FjordGroundScatter[m];
-        System.Threading.Tasks.Parallel.For(0, m, j =>
+        LowWork.For(0, m, j =>
         {
             var row = new FjordGroundScatter();
             for (int i = 0; i < m; i++) row.Tree(i, j);
