@@ -967,6 +967,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         bakeX0 = Mathf.Floor((at.x - MapSize * 0.5f) / texel) * texel;
         bakeZ0 = Mathf.Floor((at.y - MapSize * 0.5f) / texel) * texel;
         bakeRow = 0;
+        WeatherMapBake.Clock = () => GameClock.WorkerSeconds;
         if (bake == null || bake.Busy) bake = new WeatherMapBake();
         bake.Begin(seed, bakeX0, bakeZ0, texel, drift, systems);
         bakeAway = Application.isPlaying && region != null && force == null;
@@ -994,8 +995,16 @@ public partial class Sky : MonoBehaviour, IAirMaker
         bakeRow = end;
         if (bakeRow < RegionTexels) return;
         bakeRow = -1;
-        if (bakeAway) bake.Finish();
-        else bake.Gathered();
+        if (bakeAway)
+        {
+            bake.Finish();
+            Debug.Log($"WEATHER BAKE away: queued {(bake.began - bake.asked) * 1000.0:F1} ms, worked {(bake.baked - bake.began) * 1000.0:F1} ms, landed {(GameClock.WorkerSeconds - bake.asked) * 1000.0:F1} ms after it was asked, the frame waited {bake.waited * 1000.0:F1} ms");
+        }
+        else
+        {
+            bake.Gathered();
+            Debug.Log("WEATHER BAKE on the frame's thread: away " + bakeAway + ", region " + (region != null) + ", forced " + (force != null));
+        }
         region.SetPixelData(bake.weather, 0);
         region.Apply(false, false);
         mapBlend ??= new WeatherMapBlend(RegionTexels, BakesBlendOver);
