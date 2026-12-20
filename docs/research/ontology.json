@@ -683,11 +683,13 @@
      "name": "The picture's tone",
      "what": "The tone curve at the end of the frame that keeps a low sun orange (Sky/ToneCurve).",
      "level": 3,
-     "why": "Tonemapping was missing when Ghost of Tsushima's talk was read; our own hue-keeping curve won the test and is the game's now.",
+     "why": "Our hue-keeping curve won the test (#1113) and is the game's now; but it is drawn before the glow, so the glow sees a picture already held under white (#1465).",
      "evidence": [
       "light-2026-12-15-ghost-of-tsushima-tonemapping.md",
       "#1113",
-      "docs/work/reviews/architecture-2026-12.md"
+      "docs/work/reviews/architecture-2026-12.md",
+      "light-2026-12-20-angethegreat-what-is-bloom.md",
+      "#1465"
      ],
      "checked": "read"
     },
@@ -699,6 +701,19 @@
      "why": "The same choice as Ghost of Tsushima's.",
      "evidence": [
       "light-2026-12-15-ghost-of-tsushima-tonemapping.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "glow",
+     "name": "The glow round bright lights",
+     "what": "The soft light spilled round what is past white: the sun, a fire, lightning (GlowLook, GlowShown: URP bloom).",
+     "level": 2,
+     "why": "The modern blur chain and only past white, but drawn after the tone curve, so the sun, a fire and a torch glow about alike; no eye's glare round a far light at night.",
+     "evidence": [
+      "light-2026-12-20-angethegreat-what-is-bloom.md",
+      "#1465",
+      "#1466"
      ],
      "checked": "read"
     },
@@ -774,11 +789,13 @@
      "name": "Moonlight and the night eye",
      "what": "Moonbeams through cloud and how night colours read (MoonTint).",
      "level": 2,
-     "why": "Night works as film does, but there are no moonbeams and the night's blue is painted on, not how the eye sees.",
+     "why": "Night works as film does, but there are no moonbeams, the night's blue is painted on, not how the eye sees, and a far light at night has no eye's glare round it.",
      "evidence": [
       "light-2026-12-16-faucher-night-exterior.md",
       "#1186",
-      "#1187"
+      "#1187",
+      "light-2026-12-20-angethegreat-what-is-bloom.md",
+      "#1466"
      ],
      "checked": "read"
     },
