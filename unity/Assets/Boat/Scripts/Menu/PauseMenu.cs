@@ -87,6 +87,8 @@ public partial class PauseMenu : MonoBehaviour
         if ((page == Page.Debug || page == Page.Advanced) && debugRows != null && chosen < debugRows.Count && way != 0) debugRows[chosen].side?.Invoke(way);
     }
 
+    bool heldAlone;
+
     void Update()
     {
         using var cost = Cost.Of("PauseMenu.Update");
@@ -101,6 +103,7 @@ public partial class PauseMenu : MonoBehaviour
         bool toggle = kb != null && kb.escapeKey.wasPressedThisFrame || pad != null && pad.startButton.wasPressedThisFrame;
         if (toggle) Toggle();
         if (!Open) return;
+        FollowTheSession();
         if (pad != null && pad.buttonEast.wasPressedThisFrame) Back();
         if (page == Page.Code)
         {
@@ -142,14 +145,23 @@ public partial class PauseMenu : MonoBehaviour
         chosen = 0;
     }
 
+    public static bool Alone => Peers.Session == null || !Peers.Net.Together;
+
+    public void FollowTheSession()
+    {
+        if (!Open || Alone == heldAlone) return;
+        heldAlone = Alone;
+        GameClock.Hold(heldAlone);
+    }
+
     public void Show(bool open)
     {
         Open = open;
         useGUILayout = open;
         page = Page.Main;
         aimed = -1;
-        bool alone = Peers.Session == null || !Peers.Net.Together;
-        GameClock.Hold(open && alone);
+        heldAlone = Alone;
+        GameClock.Hold(open && heldAlone);
         Cursor.lockState = open ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = open;
     }

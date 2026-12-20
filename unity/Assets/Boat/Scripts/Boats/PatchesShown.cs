@@ -36,6 +36,7 @@ public class PatchesShown : MonoBehaviour
     bool keeper, asked;
     public bool Held { get; set; }
     public PatchWeather Weather { get; private set; }
+    public BoatSoak Soak { get; private set; }
     public PatchFire Fire { get; private set; }
     public int Burning => Set != null ? Set.BurningCount : 0;
 
@@ -168,6 +169,7 @@ public class PatchesShown : MonoBehaviour
     {
         Set = BoatPatches.Ship();
         Weather = new PatchWeather(Set);
+        Soak = new BoatSoak(Weather, Set, true);
         Fire = new PatchFire(Weather);
         var lo = Vector3.one * float.MaxValue;
         var hi = Vector3.one * float.MinValue;
@@ -356,11 +358,11 @@ public class PatchesShown : MonoBehaviour
                 return transform.InverseTransformPoint(new Vector3(w.x, sea.HeightAt(w), w.z)).y;
             }
             float bow = WaterAt(bowZ), middle = WaterAt((bowZ + sternZ) * 0.5f), stern = WaterAt(sternZ);
-            Weather.SoakUnder(p =>
+            Soak.Soak(p =>
             {
                 float t = Mathf.InverseLerp(sternZ, bowZ, p.z);
                 return t < 0.5f ? Mathf.Lerp(stern, middle, t * 2f) : Mathf.Lerp(middle, bow, t * 2f - 1f);
-            });
+            }, BoatSoak.BilgeLevel(boat != null ? boat.Bilge : null));
         }
         if (sea.Here && GameClock.Reached(nextLeak))
         {
