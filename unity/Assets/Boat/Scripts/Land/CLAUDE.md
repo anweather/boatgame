@@ -384,7 +384,7 @@ then the wind comes back as it would. `GLASS` lines in the log.
   within `WashUp.Reach` (`ShoreReach`, 12 km), on the home island's beach
   nearest its dock's head (B336, `WashUp.OrHome`; before it one was left where
   they were, to be lost again every 90 s; no sea of seed 1 is 12 km from land,
-  so `net.mjs <folder> 140 local washupfar` sets the joiner's reach to 1 m);
+  so `net.mjs <folder> 220 local washupfar` sets the joiner's reach to 1 m);
   what a guest held, if it comes to no island's plan, is dropped where it came
   to on the host, not left held by no one.
 - The hour moves on 3 (`Sky.ShiftHour`) only on the host's machine (alone, or
@@ -431,7 +431,7 @@ Checks:
   (ground, not rock), the sand there, anything it is inside; then saved,
   moved and loaded. `StrewnTests` (core and Editor) holds the rules on every
   island of seed 1.
-- `node tools/make/net.mjs <folder> 140 local washup`: the joiner 900 m off the
+- `node tools/make/net.mjs <folder> 220 local washup`: the joiner 900 m off the
   raft, holding two bundles the host laid on its deck (`Net/NetWashUpTest`,
   a third stays aboard); prints its place going from the sea to the beach on
   both machines, the host's hour, and each machine's bundles at the end, held
