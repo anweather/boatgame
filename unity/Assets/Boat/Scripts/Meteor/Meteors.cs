@@ -16,7 +16,7 @@ public class Meteors : MonoBehaviour
     public int Landed { get; private set; }
     public readonly List<MeteorStrike> Strikes = new();
     public readonly List<WaveGroup> Rogues = new();
-    readonly Dictionary<WaveGroup, (Vector3 from, Vector3 aim, long tick, int on)> raisedBy = new();
+    readonly Dictionary<WaveGroup, (Vector3 from, Vector3 aim, long tick, int on, ulong fate)> raisedBy = new();
     public int CrestsAboard { get; private set; }
     public int SoakedByCrests { get; private set; }
     public int FiresOutByCrests { get; private set; }
@@ -223,7 +223,7 @@ public class Meteors : MonoBehaviour
         var cast = new MeteorCast(from.x, from.z, aim.x, aim.z, tick);
         if (kind == CharmKind.Wave && (on == StormRogueSent || on == FreakSent))
         {
-            Here.RaiseStorm(from, aim, tick, on == FreakSent);
+            Here.RaiseStorm(from, aim, tick, on == FreakSent ? FreakFate.Unpacked(boat, tick / (double)Play.Spell.TicksPerSecond) : null);
             return;
         }
         if (kind == CharmKind.Wave)
@@ -258,17 +258,18 @@ public class Meteors : MonoBehaviour
         return Raise(new MeteorCast(from.x, from.z, aim.x, aim.z, tick)) != null;
     }
 
-    public bool StormRogue(Vector3 focus, Vector2 wind, float hs, long risesAt, bool freak = false)
+    public bool StormRogue(Vector3 focus, Vector2 wind, float hs, long risesAt, FreakFate? fate = null)
     {
         var from = new Vector3(focus.x, hs, focus.z);
         var way = new Vector3(wind.x, 0f, wind.y);
+        bool freak = fate != null;
         if (Shared.Together)
         {
-            Shared.Send.Charm((int)CharmKind.Wave, from, way, risesAt, freak ? FreakSent : StormRogueSent, 0);
+            Shared.Send.Charm((int)CharmKind.Wave, from, way, risesAt, freak ? FreakSent : StormRogueSent, fate?.Packed ?? 0UL);
             Debug.Log($"ROGUE storm{(freak ? " freak" : "")} at ({focus.x:0.0}, {focus.z:0.0}) rising at tick {risesAt}: sent to every peer");
             return true;
         }
-        return RaiseStorm(from, way, risesAt, freak) != null;
+        return RaiseStorm(from, way, risesAt, fate) != null;
     }
 
     public static DeckBreak FreakDeck(StrikeRules r) => new(BreakingWater.Inflow, FreakWaves.ReachTimes * BreakingWater.Reach, BreakingWater.Surge, (float)r.RogueDeckSpray);
@@ -277,8 +278,9 @@ public class Meteors : MonoBehaviour
 
     public int TicksPerSecond => Play.Spell.TicksPerSecond;
 
-    WaveGroup RaiseStorm(Vector3 from, Vector3 way, long risesAt, bool freak = false)
+    WaveGroup RaiseStorm(Vector3 from, Vector3 way, long risesAt, FreakFate? fate = null)
     {
+        bool freak = fate != null;
         if (!RogueAllowedAt(from.x, from.z))
         {
             Debug.Log($"ROGUE storm at ({from.x:0.0}, {from.z:0.0}): its place is on land, no wave");
@@ -287,11 +289,11 @@ public class Meteors : MonoBehaviour
         var wave = StormRogues.At(from.x, from.z, risesAt, way.x, way.z, from.y, Play.Spell.TicksPerSecond);
         var r = Play.Rules;
         var deck = freak ? FreakDeck(r) : new DeckBreak((float)r.RogueDeckInflow, (float)r.RogueDeckReach, (float)r.RogueDeckSurge, (float)r.RogueDeckSpray);
-        SeaHeightSources.Add(new RingInSea(new RingRise(wave), r.RogueShallowShare, deck));
+        SeaHeightSources.Add(new RingInSea(new RingRise(wave), r.RogueShallowShare, deck, fate));
         Rogues.Add(wave);
-        raisedBy[wave] = (from, way, risesAt, freak ? FreakSent : StormRogueSent);
+        raisedBy[wave] = (from, way, risesAt, freak ? FreakSent : StormRogueSent, fate?.Packed ?? 0UL);
         if (freak) Freaks++;
-        Debug.Log($"ROGUE storm{(freak ? " freak" : "")} raised at tick {risesAt} at ({wave.X:0.0}, {wave.Z:0.0}), the sea {from.y:0.0} m: {wave.Length:0} m long, rising {wave.StartRadius:0} m upwind, peaking {StormRogues.Height(from.y):0.0} m over the sea {StormRogues.SecondsToPeak(from.y):0} s after it rises");
+        Debug.Log($"ROGUE storm{(freak ? " freak" : "")} raised at tick {risesAt} at ({wave.X:0.0}, {wave.Z:0.0}), the sea {from.y:0.0} m: {wave.Length:0} m long, rising {wave.StartRadius:0} m upwind, peaking {StormRogues.Height(from.y):0.0} m over the sea {StormRogues.SecondsToPeak(from.y):0} s after it rises{(fate is { } f ? $", its crest {(f.breaks ? "breaks" : "rolls under")} (odds {f.odds:0.00}), settled {f.settles - f.began:0} s after it rises" : "")}");
         return wave;
     }
 
@@ -304,7 +306,7 @@ public class Meteors : MonoBehaviour
         var lines = new List<string>();
         foreach (var w in Instance.Rogues)
             if (!w.Over(now) && Instance.raisedBy.TryGetValue(w, out var r))
-                lines.Add(string.Join(" ", new[] { r.from.x, r.from.y, r.from.z, r.aim.x, r.aim.y, r.aim.z }.Select(f => f.ToString("R", System.Globalization.CultureInfo.InvariantCulture))) + $" {r.tick} {r.on}");
+                lines.Add(string.Join(" ", new[] { r.from.x, r.from.y, r.from.z, r.aim.x, r.aim.y, r.aim.z }.Select(f => f.ToString("R", System.Globalization.CultureInfo.InvariantCulture))) + $" {r.tick} {r.on} {r.fate}");
         return string.Join("\n", lines);
     }
 
@@ -315,14 +317,15 @@ public class Meteors : MonoBehaviour
         foreach (var line in text.Split('\n'))
         {
             var p = line.Split(' ');
-            if (p.Length != 8) continue;
+            if (p.Length != 8 && p.Length != 9) continue;
             float F(int i) => float.Parse(p[i], System.Globalization.CultureInfo.InvariantCulture);
             var from = new Vector3(F(0), F(1), F(2));
             var aim = new Vector3(F(3), F(4), F(5));
             long tick = long.Parse(p[6], System.Globalization.CultureInfo.InvariantCulture);
             int on = int.Parse(p[7], System.Globalization.CultureInfo.InvariantCulture);
+            ulong fate = p.Length > 8 ? ulong.Parse(p[8], System.Globalization.CultureInfo.InvariantCulture) : 0UL;
             if (Instance != null && Instance.raisedBy.Values.Any(r => r.tick == tick && r.on == on && r.from == from && r.aim == aim)) continue;
-            Heard(CharmKind.Wave, from, aim, tick, on, 0);
+            Heard(CharmKind.Wave, from, aim, tick, on, fate);
             raised++;
         }
         return raised;
@@ -349,7 +352,7 @@ public class Meteors : MonoBehaviour
         var r = Play.Rules;
         SeaHeightSources.Add(new RingInSea(new RingRise(wave), r.RogueShallowShare, new DeckBreak((float)r.RogueDeckInflow, (float)r.RogueDeckReach, (float)r.RogueDeckSurge, (float)r.RogueDeckSpray)));
         Rogues.Add(wave);
-        raisedBy[wave] = (new Vector3((float)cast.FromX, 0f, (float)cast.FromZ), new Vector3((float)cast.AimX, 0f, (float)cast.AimZ), cast.Tick, CastSent);
+        raisedBy[wave] = (new Vector3((float)cast.FromX, 0f, (float)cast.FromZ), new Vector3((float)cast.AimX, 0f, (float)cast.AimZ), cast.Tick, CastSent, 0UL);
         SeaDangers.Put(wave, new SeaDangers.Danger(SeaDangers.Kind.Wave, new Vector2((float)wave.X, (float)wave.Z), (float)wave.DangerReach, wave.EndSeconds));
         Debug.Log($"ROGUE raised at tick {cast.Tick} from ({cast.FromX:0.0}, {cast.FromZ:0.0}): its focus ({wave.X:0.0}, {wave.Z:0.0}){(isShort ? ", short" : "")}, rising {wave.StartRadius:0} m beyond it {wave.Height * 2:0.00} m trough to crest, peaking at tick {wave.PeakTick:0} ({wave.PeakSeconds:0.0} s), over at tick {wave.EndTick}");
         return wave;

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A wave group on a ring put into the sea (SeaHeightSources: a meteor's ring, D41, or a rogue wave, X23): the hulls float on its RingRise and the sea's shader draws it. Where the water is shallower than ShallowShare of its length the group's height is taken down with the depth, to nothing on the shore, so it dies in the shallows and never stands on dry land (the user, 2026-11-30: no flood on land for now); the shader does the same by the depth it draws over. A rogue says how steep it stands and the steepness it breaks over (BreaksOver), and its crests' speed and way, so its white water is the boat's as a storm crest's is (Breakers, B286); a meteor's ring breaks nothing alone. A rogue's break comes aboard a deck as its DeckBreak says (X23's steeper wall). The ground under a place is read once a quarter-metre cell and kept while the same islands stand (GroundAt, B378: the island's shape, read twice a sample, was a hull's dearest sum while a ring passed her).
+// A wave group on a ring put into the sea (SeaHeightSources: a meteor's ring, D41, or a rogue wave, X23): the hulls float on its RingRise and the sea's shader draws it. Where the water is shallower than ShallowShare of its length the group's height is taken down with the depth, to nothing on the shore, so it dies in the shallows and never stands on dry land (the user, 2026-11-30: no flood on land for now); the shader does the same by the depth it draws over. A rogue says how steep it stands and the steepness it breaks over (BreaksOver), and its crests' speed and way, so its white water is the boat's as a storm crest's is (Breakers, B286); a meteor's ring breaks nothing alone. A rogue's break comes aboard a deck as its DeckBreak says (X23's steeper wall). A freak wave (B490) carries its fate: until it settles it stands WaitingSteeper times steeper before it breaks and its crest's line of white is as white as its odds (FreakFate.White); settled to break, it breaks as any rogue; settled to roll under, its white dies away over FadesOver and it breaks nothing and brings nothing aboard. The ground under a place is read once a quarter-metre cell and kept while the same islands stand (GroundAt, B378: the island's shape, read twice a sample, was a hull's dearest sum while a ring passed her).
 public sealed class RingInSea : ISeaHeightSource
 {
     readonly ISea theSea = SeaInScene.Handed;
@@ -8,18 +8,46 @@ public sealed class RingInSea : ISeaHeightSource
     public readonly RingRise Rise;
     public readonly float ShallowShare;
 
-    public RingInSea(RingRise rise, double shallowShare, DeckBreak deck = default)
+    public const float WaitingSteeper = 1.6f, RolledSteeper = 100f;
+    public const double FadesOver = 6.0;
+
+    readonly DeckBreak deck;
+
+    public RingInSea(RingRise rise, double shallowShare, DeckBreak deck = default, FreakFate? fate = null)
     {
         Rise = rise;
         ShallowShare = (float)shallowShare;
-        Deck = deck;
+        this.deck = deck;
+        Fate = fate;
     }
 
-    public DeckBreak Deck { get; }
+    public FreakFate? Fate { get; }
+
+    public DeckBreak Deck => Rolled(GameClock.World) ? default : deck;
+
+    bool Rolled(double world) => Fate is { } f && f.Settled(world) && !f.breaks;
+
+    public float CrestWhite(double world)
+    {
+        if (Fate is not { } f) return 1f;
+        if (!f.Settled(world)) return f.White(world);
+        if (f.breaks) return 1f;
+        return f.White(f.settles - 1e-3) * (float)System.Math.Max(0.0, 1.0 - (world - f.settles) / FadesOver);
+    }
+
+    public float BreaksOverAt(double world)
+    {
+        if (!Rise.Wave.RunsIn) return 0f;
+        float over = (float)Rise.Wave.Focus.BreaksOver;
+        if (Fate is not { } f) return over;
+        if (!f.Settled(world)) return over * WaitingSteeper;
+        if (f.breaks) return over;
+        return world - f.settles < FadesOver ? over * RolledSteeper : 0f;
+    }
 
     public float ShallowDepth => ShallowShare * (float)Rise.Wave.Length;
 
-    public float BreaksOver => Rise.Wave.RunsIn ? (float)Rise.Wave.Focus.BreaksOver : 0f;
+    public float BreaksOver => BreaksOverAt(GameClock.World);
 
     public Vector3 CrestVelocity
     {
@@ -111,7 +139,7 @@ public sealed class RingInSea : ISeaHeightSource
         return new Vector3((float)x, (float)y, (float)z) * Shallows(at);
     }
 
-    public bool DrawnRing(double world, out Vector4 place, out Vector4 crest, out Vector4 way, out Vector4 more)
+    public bool DrawnRing(double world, out Vector4 place, out Vector4 crest, out Vector4 way, out Vector4 more, out float white)
     {
         bool drawn = Rise.Drawn(world, out var p, out var c, out var w);
         place = new Vector4((float)p.x, (float)p.z, (float)p.middle, (float)p.halfWidth);
@@ -119,7 +147,8 @@ public sealed class RingInSea : ISeaHeightSource
         way = new Vector4((float)w.x, (float)w.z, (float)w.tan, (float)w.waist);
         var f = Rise.Wave.Focus;
         float taperFrom = Rise.Wave.RunsIn ? Mathf.Tan((float)((f.SectorDegrees - f.TaperDegrees) * System.Math.PI / 180.0)) / Mathf.Max(1e-6f, (float)w.tan) : 0f;
-        more = new Vector4(ShallowDepth, BreaksOver, taperFrom, Rise.Wave.FrontShare < 0.5 ? (float)Rise.Wave.FrontShare : 0f);
+        white = CrestWhite(world);
+        more = new Vector4(ShallowDepth, BreaksOverAt(world), taperFrom, Rise.Wave.FrontShare < 0.5 ? (float)Rise.Wave.FrontShare : 0f);
         return drawn;
     }
 }

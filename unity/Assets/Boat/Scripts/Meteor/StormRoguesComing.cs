@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The watch for a great storm's rogue wave (B163) and its freak wave at a crewed boat (B292, FreakWaves, peaking where the boat will be): once a second of the world's clock, on the keeper (or alone), the rogues the seed puts within Reach of the view in the second just gone (StormRogues) are raised where the sea is a great storm's (its strength GreatFrom and up), their way the wind's there and their size the sea's, through Meteors.StormRogue, which sends each to every peer as a charm's rogue is sent, so every machine floats and draws the same wave.
+// The watch for a great storm's rogue wave (B163) and its freak wave at a crewed boat (B292, FreakWaves, peaking where the boat will be; raised when its moment begins, its crest's fate foretold and carried with it, B490): once a second of the world's clock, on the keeper (or alone), the rogues the seed puts within Reach of the view in the second just gone (StormRogues) are raised where the sea is a great storm's (its strength GreatFrom and up), their way the wind's there and their size the sea's, through Meteors.StormRogue, which sends each to every peer as a charm's rogue is sent, so every machine floats and draws the same wave.
 public class StormRoguesComing : MonoBehaviour
 {
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -15,6 +15,7 @@ public class StormRoguesComing : MonoBehaviour
     readonly List<string> crewedNames = new();
     readonly Dictionary<Boat, Queue<(double t, Vector3 at)>> track = new();
     readonly List<float> strengths = new();
+    readonly List<double> toPeaks = new();
     readonly List<StormRogues.Rogue> found = new();
     readonly List<Vector3> eyes = new();
     readonly HashSet<(long, long, long)> raised = new();
@@ -85,19 +86,22 @@ public class StormRoguesComing : MonoBehaviour
         crewed.Clear();
         crewedNames.Clear();
         strengths.Clear();
+        toPeaks.Clear();
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
             if (b.Crew.Count > 0 && !b.Stowed)
             {
                 crewed.Add(b);
                 crewedNames.Add(b.name);
-                strengths.Add(SeaAt(sea, eye, b.transform.position, now).strength);
+                var (strength, hs) = SeaAt(sea, eye, b.transform.position, now);
+                strengths.Add(strength);
+                toPeaks.Add(StormRogues.SecondsToPeak(hs));
                 if (!track.TryGetValue(b, out var q)) track[b] = q = new Queue<(double, Vector3)>();
                 q.Enqueue((now, b.transform.position));
                 while (q.Count > 1 && now - q.Peek().t > DriftOver) q.Dequeue();
             }
         int seed = Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
         var book = ChancesInPlay.Of(seed, now);
-        var hit = ChancesInPlay.Freaks.Step(book, crewedNames, strengths, now);
+        var hit = ChancesInPlay.Freaks.Step(book, crewedNames, strengths, toPeaks, now, out var fate);
         if (hit == null) return;
         var boat = crewed[crewedNames.IndexOf(hit)];
         float hs = SeaAt(sea, eye, boat.transform.position, now).hs;
@@ -106,8 +110,10 @@ public class StormRoguesComing : MonoBehaviour
         var way = new Vector2(wind.x, wind.z);
         if (way.sqrMagnitude < 1e-6f) way = Vector2.up;
         var meteors = Meteors.Here;
-        meteors.StormRogue(new Vector3(at.x, 0f, at.z), way.normalized, hs, meteors.TickNow, true);
-        Debug.Log($"FREAK wave at {hit}: peaks at ({at.x:0}, {at.z:0}) in {StormRogues.SecondsToPeak(hs):0} s, the sea {hs:0.0} m");
+        long rises = meteors.TickNow;
+        var raised = new FreakFate(fate.breaks, rises / (double)meteors.TicksPerSecond, fate.settles, fate.odds);
+        meteors.StormRogue(new Vector3(at.x, 0f, at.z), way.normalized, hs, rises, raised);
+        Debug.Log($"FREAK wave at {hit}: peaks at ({at.x:0}, {at.z:0}) in {StormRogues.SecondsToPeak(hs):0} s, the sea {hs:0.0} m; its crest {(fate.breaks ? "breaks" : "rolls under")} (odds {fate.odds:0.00}), settled {fate.settles - now:0} s from now");
     }
 
     public Vector3 Drift(Boat boat)
