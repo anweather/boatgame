@@ -81,3 +81,13 @@ literal.
 **Amends:** D19's "the others take its word for them" now names the boats' physics and strikes, not only the waves;
 D1's "the host runs every boat" for boats in another player's domain. **Built by:** B228 (domains, masters, boats
 handed over, B491's two-player run of a friend's raft holed on a reef and on ice 5 km from the host), then B229.
+
+## As built (B229, 2026-12-19)
+
+A boat handed between machines is eased, not jumped (`Net/HandoverEase.cs`, `NetBoat.TakeOver` and `GiveUp`): the
+machine that takes her starts her where its copy showed her, at her old runner's last going; the machine that gives her
+up shows her going on as she went while the copy's stream, about half a metre behind her, catches up, the gap dying away
+over 0.6 s. In the two-player `meet` run (an hour apart, then meeting and parting) no frame moves her more than 4 cm past
+her going on either machine. The sea is one sum of the seed and the shared clock everywhere, so two masters' seas drift
+apart only by what each takes for the sea's strength near its own eye, 1 to 4 cm under her as they met; nothing of the
+sea is blended.

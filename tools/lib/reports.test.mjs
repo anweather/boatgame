@@ -971,6 +971,22 @@ test('pennant: the moments a boat tumbles or spins in a wave (turning over 45 de
   assert.match(r.lines[0], /2 while a boat tumbles or spins left out/);
 });
 
+test('the meet run: two masters meet and part, a frame that moves the raft past her going by over 5 cm failing it (B229)', () => {
+  const row = (who, w, here, step, x = 0, aboard = 1, water = '0.100') => `NET MEET ${who} world=${w.toFixed(2)} at=${(x + w).toFixed(3)},0.500,0.000 turn=0.00,200.00,0.00 water=${water} runs=${here ? 'here' : 'there'} step=${step} spin=0.400 aboard=${aboard} stage=Meeting`;
+  const rows = (who, hereAt) => Array.from({ length: 60 }, (_, i) => 3600 + i * 0.25).map((w) => row(who, w, hereAt(w), '0.0100'));
+  const hostHere = (w) => w >= 3606 && w < 3610, joinerHere = (w) => !hostHere(w);
+  const host = ['NET MEET the clock is at 3594.0 s; the host flies in from 2300 m off the raft at (1, 2) to 1600 m', ...rows('host', hostHere)].join('\n');
+  const client = rows('joiner', joinerHere).join('\n');
+  const lines = reports.meet({ host, client });
+  assert.equal(lines.filter(reports.failing).length, 0, lines.join('\n'));
+  assert.match(lines[0], /as they met \(3605\.75 s\) the host's copy had her 0\.000 m from the joiner's/);
+  const jumped = client.replace('world=3606.25 at=3606.250,0.500,0.000 turn=0.00,200.00,0.00 water=0.100 runs=there step=0.0100', 'world=3606.25 at=3606.250,0.500,0.000 turn=0.00,200.00,0.00 water=0.100 runs=there step=0.1349');
+  assert.ok(reports.meet({ host, client: jumped }).some((l) => /joiner's machine.*FAIL/.test(l)));
+  const off = client.replace(/aboard=1 stage=Meeting$/m, 'aboard=0 stage=Meeting');
+  assert.ok(reports.meet({ host, client: off }).some((l) => /off her deck/.test(l)));
+  assert.match(reports.meet({ host: host.replace(/NET MEET the clock.*\n/, ''), client })[0], /FAIL/);
+});
+
 test('the handover run: the leak and the lashed tiller kept by each machine that takes the raft, a peg turned north failing it (B517)', () => {
   const row = (who, w, here, holed, peg, heading) => `NET HANDOVER ${who} world=${w}.0 runs=${here ? 'here' : 'there'} holed=${holed} pegged=1 peg=${peg} heading=${heading} owner=0`;
   const client = ["NET HANDOVER the joiner's machine runs the raft: it holes her (2.00), sets her sail and lashes her tiller at 200.0 deg",

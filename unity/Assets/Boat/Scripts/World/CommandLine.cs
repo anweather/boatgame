@@ -91,6 +91,7 @@ public static class CommandLine
         new("-net-test-handback", "measure", "off"),
         new("-net-test-handback-forget", "measure", "unset: the record restored whole; peg, leaks, sails or gun: that piece dropped at each takeover"),
         new("-net-test-handover", "measure", "off"),
+        new("-net-test-meet", "measure", "off"),
         new("-net-test-harpoon-handover", "measure", "off"),
         new("-net-test-far-swap", "measure", "off"),
         new("-net-test-fire", "measure", "off"),
