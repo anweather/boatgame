@@ -552,6 +552,7 @@
     <GameModuleFile Include="$(Game)Boats/BoatLevels.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatPatches.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatSane.cs"                                   Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/BoatSoak.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatStep.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ChafedLines.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/CrewStub.cs"                                   Module="boats" />

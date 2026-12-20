@@ -9,6 +9,7 @@ public sealed class BoatFire
     public readonly BoatDesign design;
     public readonly Patches set;
     public readonly PatchWeather weather;
+    readonly BoatSoak soak;
     public readonly PatchFire fire;
     public readonly Bilge bilge;
     public readonly Sail[] sails;
@@ -30,6 +31,7 @@ public sealed class BoatFire
         this.bilge = bilge;
         this.sails = sails ?? new Sail[0];
         weather = new PatchWeather(set);
+        soak = new BoatSoak(weather, set, design == BoatDesign.Ship);
         fire = new PatchFire(weather);
         harm = new FireHarm(set, this.sails);
         floors = new bool[set.Skins.Count];
@@ -39,14 +41,12 @@ public sealed class BoatFire
     public static System.Func<Vector3, float> StillSea(float level, float heelDegrees) =>
         at => level + at.x * Mathf.Tan(heelDegrees * Mathf.Deg2Rad);
 
-    public float BilgeLevel => bilge == null || bilge.Water <= 1e-5f ? float.NegativeInfinity : bilge.Floored ? bilge.FloorY + bilge.Depth : bilge.Surface.height;
+    public float BilgeLevel => BoatSoak.BilgeLevel(bilge);
 
     public void Step(float rain, float sun, float wind, float heelDegrees, System.Func<Vector3, float> seaAt, float spray = -1f)
     {
         fire.Roll(heelDegrees);
-        weather.SoakUnder(seaAt, spray);
-        float level = BilgeLevel;
-        if (!float.IsNegativeInfinity(level)) weather.SoakUnderLevel(level);
+        soak.Soak(seaAt, BilgeLevel, spray);
         fire.Step(rain, sun, wind);
         harm.Watch();
         harm.Harm(bilge, seaAt);
