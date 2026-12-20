@@ -576,11 +576,13 @@
      "name": "Seeing the wind",
      "what": "Wind lines, gust patches on the water, grass laid over by the gusts (WindLines, GrassWind.hlsl).",
      "level": 3,
-     "why": "Level with Ghost of Tsushima's guiding wind, without an arrow; but the clouds drift at one speed in a calm and a gale, where a flight simulator's race across the sky in a blow.",
+     "why": "Level with Ghost of Tsushima's guiding wind, without an arrow; but the clouds drift at one speed in a calm and a gale, where a flight simulator's race across the sky in a blow, and inside a fog nothing but the wind's lines shows it.",
      "evidence": [
       "weather-2026-12-16-ghost-of-tsushima-wind.md",
       "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md",
-      "#1452"
+      "#1452",
+      "weather-2026-12-19-enshrouded-volumetric-fog.md",
+      "#1461"
      ],
      "checked": "read"
     },
@@ -633,12 +635,16 @@
      "name": "Fog",
      "what": "Fog with its own plan in the weather (W23).",
      "level": 2,
-     "why": "Built; fog as long banks drifting with the wind is still to be tried, and no reference has been read.",
+     "why": "Ahead of Enshrouded in when and where fog comes and its signs, and level in its edge seen as a grey wall from far off; but it has no height (as thick up the mast or on a hill as on the deck), is one grey every way with no glow toward the sun, and stands still inside a bank.",
      "evidence": [
       "docs/work/HANDOFF.md",
-      "#1297"
+      "#1297",
+      "weather-2026-12-19-enshrouded-volumetric-fog.md",
+      "#1459",
+      "#1460",
+      "#1461"
      ],
-     "checked": "built"
+     "checked": "read"
     },
     {
      "id": "calms",
@@ -758,7 +764,8 @@
       "sky-2026-12-15-hillaire-scalable-atmospheres.md",
       "light-2026-12-15-ghost-of-tsushima-tonemapping.md",
       "#1107",
-      "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md"
+      "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md",
+      "weather-2026-12-19-enshrouded-volumetric-fog.md"
      ],
      "checked": "read"
     },
