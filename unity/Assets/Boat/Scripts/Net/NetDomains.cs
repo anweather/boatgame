@@ -34,7 +34,7 @@ public static class NetDomains
         foreach (var b in Every<Boat>.All)
         {
             if (b == null || b.Stowed || !b.TryGetComponent(out NetBoat shared) || !shared.IsSpawned) continue;
-            var root = b.LashedTo != null ? b.LashedTo : b;
+            var root = b.LashedTo != null ? b.LashedTo : BoatRope.RopedTo(b) is { } keeper ? keeper : b;
             crew.Clear();
             foreach (var o in NetSailor.All)
                 if (o != null && o.IsSpawned && o.Aboard == root) crew.Add(o.OwnerClientId);

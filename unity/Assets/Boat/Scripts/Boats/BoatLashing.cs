@@ -82,6 +82,22 @@ public sealed class BoatLashing
     public static (bool done, string said) Lash(Boat a, Boat b)
     {
         if (a == null || b == null || a == b) return (false, "");
+        if (BoatRope.RopedTo(a) == b || BoatRope.RopedTo(b) == a)
+        {
+            var roped = BoatRope.RopedTo(a) == b ? a : b;
+            BoatRope.CastOff(roped, "cast off by a hand");
+            return (true, $"Cast off: the {roped.design.name}'s ropes let go.");
+        }
+        if (a.LashedTo == null && b.LashedTo == null && (LashPlan.Roped(a.design, b.design) || LashPlan.Roped(b.design, a.design)))
+        {
+            var heavy = LashPlan.Roped(a.design, b.design) ? a : b;
+            var light = heavy == a ? b : a;
+            if (BoatRope.RopedTo(light) != null) return (false, $"The {light.design.name} is roped to another already.");
+            var at = heavy.transform.InverseTransformPoint(light.transform.position);
+            if (Mathf.Abs(at.x) > LashPlan.Farthest(heavy.design, light.design) || Mathf.Abs(at.z) > heavy.design.length * 0.6f) return (false, "Too far apart: bring them alongside.");
+            Rope(heavy, light, LashPlan.Placed(heavy.design, light.design, at));
+            return (true, $"Roped alongside: the {light.design.name} rides beside the {heavy.design.name}.");
+        }
         var root = a.Root;
         if (b.Root == root)
         {
@@ -115,6 +131,16 @@ public sealed class BoatLashing
     public static bool Restore(Boat keep, Boat join, int beams)
     {
         if (keep == null || join == null || keep == join) return false;
+        if (LashPlan.Roped(keep.design, join.design))
+        {
+            if (BoatRope.RopedTo(join) == keep) return true;
+            if (join.LashedTo != null || join.Lashing.Lashed.Count > 0 || BoatRope.RopedTo(join) != null) return false;
+            var at = keep.transform.InverseTransformPoint(join.transform.position);
+            float reach = LashPlan.Farthest(keep.design, join.design);
+            at.x = Mathf.Clamp(at.x, -reach, reach);
+            Rope(keep, join, LashPlan.Placed(keep.design, join.design, at));
+            return true;
+        }
         if (join.LashedTo == null)
         {
             if (join.Lashing.Lashed.Count > 0 || keep.LashedTo != null) return false;
@@ -129,6 +155,24 @@ public sealed class BoatLashing
         else if (join.LashedTo != keep) return false;
         while (keep.Lashing.BeamsTo(join) < Mathf.Min(beams, LashPlan.MostBeams)) keep.Lashing.AddBeam(join);
         return true;
+    }
+
+    static void Rope(Boat keep, Boat join, Vector3 placed)
+    {
+        keep.Afloat.Stir();
+        join.Afloat.Stir();
+        var at = keep.transform.TransformPoint(placed);
+        var turned = Quaternion.LookRotation(Flat(keep.transform.forward), Vector3.up);
+        join.transform.SetPositionAndRotation(at, turned);
+        if (join.Body != null && !join.Body.isKinematic)
+        {
+            join.Body.position = at;
+            join.Body.rotation = turned;
+            join.Body.linearVelocity = keep.Body != null ? keep.Body.GetPointVelocity(at) : Vector3.zero;
+            join.Body.angularVelocity = Vector3.zero;
+        }
+        join.Sharing.Jump(at, turned);
+        BoatRope.Tie(keep, join, placed);
     }
 
     void Take(Boat b, Vector3 placed)

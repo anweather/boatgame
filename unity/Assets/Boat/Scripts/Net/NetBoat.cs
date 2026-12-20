@@ -22,6 +22,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     readonly NetworkVariable<Vector3> rig2 = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner), rig3 = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<ulong> lashedTo = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<int> lashedBeams = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    readonly NetworkVariable<ulong> ropedTo = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    readonly NetworkVariable<Vector3> ropedAt = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector2> moor = new(new Vector2(-1f, 0f), NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector3> moorAt = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector4> harpoon = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -214,6 +216,10 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
             int beams = b.LashedTo != null ? b.LashedTo.Lashing.BeamsTo(b) : 0;
             if (lashedTo.Value != to) lashedTo.Value = to;
             if (lashedBeams.Value != beams) lashedBeams.Value = beams;
+            var rope = BoatRope.Of(b);
+            ulong roped = rope != null && rope.To != null && rope.To.Sharing.Shared is { IsSpawned: true } keeper ? keeper.Id + 1 : 0;
+            if (ropedTo.Value != roped) ropedTo.Value = roped;
+            if (roped != 0 && (ropedAt.Value - rope.Place).sqrMagnitude > 1e-6f) ropedAt.Value = rope.Place;
             if (b.Harpoon.Fitted)
             {
                 var hp = b.Harpoon.Shared;
@@ -275,6 +281,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         b.Afloat.ShowTie(OwnRafts.PostNumbered(Mathf.RoundToInt(moor.Value.x), moorAt.Value), moor.Value.y);
         var lashedRoot = BoatOf(lashedTo.Value);
         if (b.LashedTo != lashedRoot || lashedRoot != null && lashedRoot.Lashing.BeamsTo(b) != lashedBeams.Value) b.Sharing.ShowLashed(lashedRoot, lashedBeams.Value);
+        var ropedKeeper = BoatOf(ropedTo.Value);
+        if (BoatRope.RopedTo(b) != ropedKeeper) BoatRope.Show(b, ropedKeeper, ropedAt.Value);
     }
 
     Boat BoatOf(ulong idPlusOne) =>
