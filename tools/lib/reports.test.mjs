@@ -884,12 +884,13 @@ test('the pull, city, sail-in, land, stand-ins and games runs each give a verdic
 
   const said = (who, steps) => steps.map((s) => `NET GAMES the ${who} ${s}`).join('\n');
   const steps = ['strikes the game post', 'holds the game post', 'lets go: Counting', 'holds the game post again', 'lets go: CalledOff', 'strikes the race stake', 'holds the race stake', 'strikes the bell'];
-  const end = (rung) => `NET GAMES clock=160.0 x rung=${rung} flat=0 tolled=0 | post`;
-  const games = (joinerSteps = steps, rung = 2) => ({ host: `${said('host', steps)}\n${end(2)}`, client: `${said('joiner', joinerSteps)}\n${end(rung)}` });
+  const end = (tolled) => `NET GAMES clock=160.0 x rung=0 flat=0 tolled=${tolled} | post`;
+  const games = (joinerSteps = steps, tolled = 5, hostTolled = 5) => ({ host: `${said('host', steps)}\n${end(hostTolled)}`, client: `${said('joiner', joinerSteps)}\n${end(tolled)}` });
   assert.equal(fails(reports.gamesPlayed(games())), false, reports.gamesPlayed(games()).join(' | '));
   assert.ok(fails(reports.gamesPlayed(games(steps.filter((s) => s !== 'strikes the bell')))), 'the joiner never reached the bell');
   assert.ok(fails(reports.gamesPlayed(games(steps.map((s) => s.replace('CalledOff', 'Playing'))))), 'the round called off on one copy and played on the other');
-  assert.ok(fails(reports.gamesPlayed(games(steps, 1))), 'the copies disagree on how often the bell rang');
+  assert.ok(fails(reports.gamesPlayed(games(steps, 1))), 'the copies disagree on how often the bell tolled');
+  assert.ok(fails(reports.gamesPlayed(games(steps, 0, 0))), 'the bell never tolled for the race (B523: a race strike tolls, it does not ring for a raft)');
 });
 
 test("the host's view of a friend's hands has 2 s to catch up after taking hold, the friend's own 1 s (#1420, the curator's ruling)", () => {

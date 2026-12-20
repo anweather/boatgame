@@ -1454,7 +1454,7 @@ export function gamesLeave(logs) {
 export function gamesPlayed(logs) {
   const stepsOf = (text, who) => linesOf(text).map((l) => new RegExp(`NET GAMES the ${who} (.*)$`).exec(l)?.[1]).filter(Boolean);
   const h = stepsOf(logs.host, 'host'), j = stepsOf(logs.client, 'joiner');
-  const rung = (text) => /rung=(\d+)/.exec(linesOf(text).filter((l) => l.includes('NET GAMES clock=')).pop() ?? '')?.[1];
+  const tolled = (text) => /tolled=(\d+)/.exec(linesOf(text).filter((l) => l.includes('NET GAMES clock=')).pop() ?? '')?.[1];
   const wrong = [];
   for (const [who, steps] of [['host', h], ['joiner', j]]) {
     const missed = GamesSteps.filter((s) => !steps.includes(s));
@@ -1462,9 +1462,9 @@ export function gamesPlayed(logs) {
   }
   const letGo = (steps) => steps.filter((s) => s.startsWith('lets go: ')).join(', ');
   if (letGo(h) !== letGo(j)) wrong.push(`the post's rounds ended ${letGo(h) || 'never'} on the host, ${letGo(j) || 'never'} on the joiner`);
-  const hr = rung(logs.host), jr = rung(logs.client);
-  if (!hr || hr === '0' || hr !== jr) wrong.push(`the bell rung ${hr ?? 'never'} times on the host, ${jr ?? 'never'} on the joiner`);
-  return [wrong.length ? `games: FAIL, ${wrong.join('; ')}` : `games: both played the post's rounds (${letGo(h)}) and the race, the bell rung ${hr} times on both`];
+  const hr = tolled(logs.host), jr = tolled(logs.client);
+  if (!hr || hr === '0' || hr !== jr) wrong.push(`the bell tolled for the race ${hr ?? 'never'} times on the host, ${jr ?? 'never'} on the joiner`);
+  return [wrong.length ? `games: FAIL, ${wrong.join('; ')}` : `games: both played the post's rounds (${letGo(h)}) and the race, the bell tolled ${hr} times on both`];
 }
 
 export const SparRounds = 10;
