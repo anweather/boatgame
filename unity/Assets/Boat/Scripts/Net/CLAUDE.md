@@ -232,6 +232,9 @@ stops only this clone's build, by its path, never another clone's.
   machine had the mound, whether each saw the castle stamped and knocked
   down, at how many moments of the shared clock both had the same heaps, and
   where each had the mould.
+- `menuhost` (100): the host opens the menu alone before it hosts (its world held),
+  hosts from it and keeps it open about 80 s while the joiner arrives (B450); fails if
+  the host's world is held, or its clock stands, with the joiner in the session.
 - `shelf` (60): both aboard off the village; each is set by the shelf of moulds
   and takes one by hand, then the joiner lets its own go at the shelf
   (`Net/Runs/NetShelfTest`, B231). Prints which mould each took and which the other

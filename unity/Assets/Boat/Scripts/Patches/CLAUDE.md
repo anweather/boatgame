@@ -82,7 +82,8 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
   (SailorHands: past the deck's slip, 9 times the excess m/s, at most 3.5). **Unity's half:** SailorHands multiplies
   its `slipAt` by `GripUnder` at the feet (in the hull's frame), and the ship's walk (`ShipWalk`), which never slides
   now, slides by the same sum; the host's `PatchWeather.Step` takes the weather here (rain, sun, wind) and
-  `SoakUnder` the sea at the hull each step and `SoakUnderLevel` the bilge's level.
+  soaks through `BoatSoak` (Boats): `SoakUnder` the sea at what it can reach, never inside her hull, and `SoakUnderLevel`
+  the bilge's level (B465).
 
 ## What starts a fire and what puts it out (X14)
 
