@@ -337,6 +337,15 @@ stops only this clone's build, by its path, never another clone's.
   before, Netcode despawned every boat a leaving player's machine ran, out of everyone's world and the host's next save;
   now it hands her back to the host (`RemoveOwnership`, then `NetBoat.OnOwnershipChanged` takes her over and
   `NetDomains` lets her sleep where she lies).
+- `handback` (200, B520): one standing run for whatever a handover forgets. The host casts the ship off at sea heading
+  200, holes her, lashes the raft alongside, burns a sail, lashes her tiller, loads twelve flax bundles, lights a fire
+  at her waterline and harpoons the first own raft; she is handed to the joiner, back, to the joiner again, and to the
+  host after the joiner quits (it swims back and wakes her). Each machine logs her fingerprint from her live parts every
+  second (`NET HANDBACK` rows); `reports.handback` compares each runner's last row with the next runner's 2 s in: the
+  leaks, the tiller, the sails, the lashed raft and the gun must be kept; things aboard (#1404) and a raft whose beams
+  snapped before the first handover (#1448) are notes. `net.mjs <folder> 200 local handback --forget <peg|leaks|sails|gun>`
+  has the machine that takes her drop that piece of her record (`NetBoat.ForgetOnTakeOver`, `BoatKeepings.Without`):
+  the run must then fail. A new piece of the record gets a row field here and a `--forget` name.
 - `handover` (120, B517): the joiner's machine runs the raft `NetHandoverTest.Out` off the village's dock, holes her
   and lashes her tiller at `Course`; the host swims `Near` off her and takes her, goes back and the joiner takes her
   again, the joiner quits and the host swims back and wakes her. Each machine that takes her must find the leak and the
