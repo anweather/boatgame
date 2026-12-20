@@ -189,7 +189,7 @@ public static class ChartDrawing
     static float[] ClothOf(int w, int h, ChartLook look)
     {
         var c = new float[w * h * 3];
-        System.Threading.Tasks.Parallel.For(0, h, y =>
+        LowWork.For(0, h, y =>
         {
             for (int x = 0; x < w; x++)
             {
@@ -214,7 +214,7 @@ public static class ChartDrawing
         {
             if (keptWobble != null && wobbleW == w && wobbleH == h) return keptWobble;
             var o = new float[w * h];
-            System.Threading.Tasks.Parallel.For(0, h, y =>
+            LowWork.For(0, h, y =>
             {
                 for (int x = 0; x < w; x++) o[y * w + x] = Noise(x * 0.02f + 11f, y * 0.02f) + 0.5f * Noise(x * 0.06f, y * 0.06f + 5f);
             });
@@ -237,7 +237,7 @@ public static class ChartDrawing
         float cell = chart.settings.seaCell;
         int sub = Mathf.Clamp(Mathf.CeilToInt(mpp / cell), 1, 4);
         var known = new float[cv.w * cv.h];
-        System.Threading.Tasks.Parallel.For(0, cv.h, y =>
+        LowWork.For(0, cv.h, y =>
         {
             for (int x = 0; x < cv.w; x++)
             {
@@ -397,7 +397,8 @@ public static class ChartDrawing
             var levels = new float[bw * bh];
             float rough = Mathf.Min(look.roughMetres, look.roughShare * island.width);
             float peak = Mathf.Max(plan.Extent.peak, 4f);
-            for (int y = 0; y < bh; y++)
+            LowWork.For(0, bh, y =>
+            {
                 for (int x = 0; x < bw; x++)
                 {
                     var rel = new Vector2((bx0 + x - px) * mpp, -(by0 + y - py) * mpp) / grow;
@@ -413,6 +414,7 @@ public static class ChartDrawing
                     var wob = new Vector2(Noise(q.x + 3.1f, q.y), Noise(q.x, q.y + 7.7f)) * (2f * amp);
                     heights[y * bw + x] = plan.Height(plan.centre + rel + wob);
                 }
+            });
             float top = float.MinValue;
             int topX = 0, topY = 0;
             for (int y = 0; y < bh; y++)
