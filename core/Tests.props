@@ -502,6 +502,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/PointingArmTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipFireTests.cs" Project="boats" Why="it uses BoatFireTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/HullLeakTests.cs" Project="boats" Why="it uses BoatFireTests" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ReefHoleTests.cs" Project="boats" Why="it uses BoatFire's leak and the berg's share" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/MeteorHolesTests.cs" Project="boats" Why="the meteor tearing the ship is proved on her real patches, which the boats cut" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Ship/ShipInAStormTests.cs" Project="ship" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Ship/ShipSinkTests.cs" Project="ship" />
