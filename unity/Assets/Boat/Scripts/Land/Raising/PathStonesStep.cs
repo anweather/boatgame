@@ -6,6 +6,9 @@ public sealed class PathStonesStep : RaisingStep
     public sealed class Made
     {
         public PathStones stones;
+        public Vector3[] verts, normals;
+        public Color[] colors;
+        public int[] tris;
         public Mesh mesh;
         public MeshRenderer drawn;
     }
@@ -36,17 +39,27 @@ public sealed class PathStonesStep : RaisingStep
             stones ??= new PathStones();
             fine.Bank(stones);
         }
-        island.Of<Made>().stones = stones;
+        var g = island.Of<Made>();
+        g.stones = stones;
+        if (stones == null || stones.verts.Count == 0) return;
+        g.verts = stones.verts.ToArray();
+        g.normals = stones.normals.ToArray();
+        g.colors = stones.colors.ToArray();
+        g.tris = stones.tris.ToArray();
     }
 
     public override void Raise(RaisedIsland island)
     {
         var g = island.Of<Made>();
         if (g.stones == null || g.stones.verts.Count == 0) return;
-        g.mesh = RaisedIsland.MakeMesh("Path stones", g.stones.verts.ToArray(), g.stones.normals.ToArray(), g.stones.colors.ToArray(), g.stones.tris.ToArray());
+        if (g.verts == null) Make(island);
+        g.mesh = RaisedIsland.MakeMesh("Path stones", g.verts, g.normals, g.colors, g.tris);
         g.drawn = RaisedIsland.Part(island.root.transform, "Path stones", g.mesh, island.owner.material);
         island.near.Add(g.drawn);
         g.stones = null;
+        g.verts = g.normals = null;
+        g.colors = null;
+        g.tris = null;
     }
 
     public override void Drop(RaisedIsland island) => RaisedIsland.Destroy(island.Of<Made>().mesh);
