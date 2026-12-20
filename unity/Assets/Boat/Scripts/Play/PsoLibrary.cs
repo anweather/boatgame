@@ -3,6 +3,15 @@ public static class PsoLibrary
 {
     public const string FileName = "dx12_pso_cache_lib.bin", MarkerName = "dx12_pso_cache_lib.build", AsideName = "dx12_pso_cache_lib.stale", AgainArg = "-pso-started-again";
     public const long Largest = 16L * 1024 * 1024;
+    public const string TraceArg = "-pso-trace", NoWarmArg = "-no-pso-warm", WarmKept = "PsoWarm";
+
+    public static string TraceTo(string[] args)
+    {
+        int at = System.Array.IndexOf(args ?? new string[0], TraceArg);
+        return at >= 0 && at + 1 < args.Length && !args[at + 1].StartsWith("-") ? args[at + 1] : null;
+    }
+
+    public static bool Warms(string[] args) => TraceTo(args) == null && System.Array.IndexOf(args ?? new string[0], NoWarmArg) < 0;
 
     public static bool Stale(bool exists, long size, string marker, string build) =>
         exists && (size > Largest || string.IsNullOrEmpty(build) || (marker ?? "").Trim() != build);

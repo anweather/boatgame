@@ -42,4 +42,16 @@ public class PsoLibraryTests
         var spaced = new[] { "Boat.exe", "-save-folder", @"C:\Users\A B\saves\", "-note", "say \"hi\"", "" };
         Assert.That(PsoLibrary.ArgumentsAgain(spaced), Is.EqualTo("-save-folder \"C:\\Users\\A B\\saves\\\\\" -note \"say \\\"hi\\\"\" \"\" " + PsoLibrary.AgainArg));
     }
+
+    [Test]
+    public void ATraceIsAskedWithItsFileAndThenNothingIsWarmed()
+    {
+        Assert.That(PsoLibrary.TraceTo(new[] { "Boat.exe", "-pso-trace", @"C:\t\warm.graphicsstate", "-aboard" }), Is.EqualTo(@"C:\t\warm.graphicsstate"));
+        Assert.That(PsoLibrary.TraceTo(new[] { "Boat.exe", "-pso-trace" }), Is.Null);
+        Assert.That(PsoLibrary.TraceTo(new[] { "Boat.exe", "-pso-trace", "-aboard" }), Is.Null);
+        Assert.That(PsoLibrary.TraceTo(null), Is.Null);
+        Assert.That(PsoLibrary.Warms(new[] { "Boat.exe", "-aboard" }), Is.True);
+        Assert.That(PsoLibrary.Warms(new[] { "Boat.exe", "-pso-trace", "a.graphicsstate" }), Is.False);
+        Assert.That(PsoLibrary.Warms(new[] { "Boat.exe", "-no-pso-warm" }), Is.False);
+    }
 }
