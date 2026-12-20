@@ -1027,3 +1027,14 @@ test('the harpoonhand run: the line kept on the raft, cut when the raft is gone,
   assert.ok(fails(reports.harpoonHand(logs('Holding', 'Holding'))), 'still holding a raft that is gone');
   assert.ok(fails(reports.harpoonHand(logs('Holding', 'Empty', 'NET HARPOONHAND joiner loaded 0.0 s after taking her, wound 0.0 s when it took her'))), 'loaded again at once');
 });
+
+test('a friend who leaves mid-round frees the game post: the round over, their ribbon gone, the crew free to rest (B434)', () => {
+  const client = 'NET GAMES the joiner leaves the session mid-round: Playing';
+  const took = 'POST Game post took out 1 gone from the session: 1 in, the round over with no winner';
+  const host = (round, ribbons, post) => `${took}\nNET GAMES the host after the joiner left: the round ${round}, ${ribbons} ribbons on the post, the post ${post}`;
+  const fails = (l) => l.some((x) => reports.failing(x));
+  assert.equal(fails(reports.gamesLeave({ host: host('Over', 1, 'lets the crew rest the time away'), client })), false);
+  assert.ok(fails(reports.gamesLeave({ host: host('Playing', 2, 'still holds the time at its pace'), client })));
+  assert.ok(fails(reports.gamesLeave({ host: host('Over', 1, 'lets the crew rest the time away').replace(took, ''), client })));
+  assert.ok(fails(reports.gamesLeave({ host: '', client: '' })));
+});
