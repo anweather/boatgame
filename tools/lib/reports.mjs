@@ -1932,8 +1932,8 @@ export function handback(logs) {
   const spells = handbackSpells(host, joiner);
   const first = spells[0]?.rows.at(-1);
   if (!first) return [...out, 'handback: FAIL, no machine ever ran the ship'];
-  const setUp = [first.holed > 0 ? null : 'not holed', first.pegged === 1 ? null : 'tiller not lashed', first.sails > 0 ? null : 'no sail burnt', first.gun === 'Holding' && first.held === 'boat' ? null : `the gun ${first.gun} holding ${first.held}`].filter(Boolean);
-  out.push(`handback: the host's machine ran her ${first.who === 'host' ? 'first' : 'NOT first'}: holed ${first.holed}, the tiller ${first.pegged ? `at ${first.peg} deg` : 'free'}, sails burnt ${first.sails}, sheets parted ${first.parted}, the raft ${first.lashed ? `lashed by ${first.beams} beams` : 'loose (her beams snap at once, #1448)'}, the gun ${first.gun} holding ${first.held}, ${first.cargo} things aboard${setUp.length ? ` (FAIL: ${setUp.join(', ')})` : ''}`);
+  const setUp = [first.holed > 0 ? null : 'not holed', first.pegged === 1 ? null : 'tiller not lashed', first.sails > 0 ? null : 'no sail burnt', first.gun === 'Holding' && first.held === 'boat' ? null : `the gun ${first.gun} holding ${first.held}`, first.lashed === 1 && first.riding === 1 ? null : 'the raft not roped alongside (B522)'].filter(Boolean);
+  out.push(`handback: the host's machine ran her ${first.who === 'host' ? 'first' : 'NOT first'}: holed ${first.holed}, the tiller ${first.pegged ? `at ${first.peg} deg` : 'free'}, sails burnt ${first.sails}, sheets parted ${first.parted}, the raft ${first.lashed ? `lashed by ${first.beams} beams` : 'loose'}, the gun ${first.gun} holding ${first.held}, ${first.cargo} things aboard${setUp.length ? ` (FAIL: ${setUp.join(', ')})` : ''}`);
   const near = (a, b, d = HandbackWithin) => Math.abs(a - b) <= d;
   for (let i = 1; i < spells.length; i++) {
     const was = spells[i - 1].rows.at(-1), now = spells[i].rows.find((r) => r.world - spells[i].rows[0].world >= HandbackSettle) ?? spells[i].rows.at(-1);

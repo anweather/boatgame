@@ -174,6 +174,7 @@ public partial class PauseMenu
         {
             if (b == null || b.Stowed || b.LashedTo != null) continue;
             foreach (var l in b.Lashing.Lashed) save.lashings.Add(new SaveGame.Lashing { keep = b.name, join = l.name, beams = b.Lashing.BeamsTo(l) });
+            if (BoatRope.RopedTo(b) is { } keeper) save.lashings.Add(new SaveGame.Lashing { keep = keeper.name, join = b.name, beams = 1 });
         }
     }
 
