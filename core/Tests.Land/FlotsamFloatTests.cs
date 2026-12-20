@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// A timber log adrift in the core (X51, experiment #1104): lifted at three points along it, it pitches with a 1.5 m swell's slope under it and drifts with the water, not against the waves; held at its middle alone it lay level; a short thing floats on one point; out of the water nothing lifts it.
+// A timber log adrift in the core (X51, experiment #1104): lifted at three points along it, it pitches with a 1.5 m swell's slope under it and drifts with the water, not against the waves, with the sea's drift on, and stays about where it lies with it off; held at its middle alone it lay level; a short thing floats on one point; out of the water nothing lifts it.
 public class FlotsamFloatTests
 {
     const float Dt = CoreBody.PhysicsStep;
@@ -45,7 +45,7 @@ public class FlotsamFloatTests
         {
             sea.waves.Advance(time);
             sea.now = time;
-            float wet = afloat.Step(body, sea);
+            float wet = afloat.Step(body, sea, !drifts, Dt);
             body.AddTorque(FlotsamFloat.SpinSlowing(wet, body.mass, body.angularVelocity));
             body.Integrate(Dt);
             time += Dt;
@@ -90,6 +90,15 @@ public class FlotsamFloatTests
     }
 
     [Test]
+    public void WithTheSeasDriftOffALogStaysAboutWhereItLies()
+    {
+        var w = Drift(10f, 300f);
+        TestContext.Out?.WriteLine($"drift along the swell's travel {w.drift:0.00} m in 300 s, the sea's drift off");
+        Assert.Less(Mathf.Abs(w.drift), 3f, "the water's backward mean is taken off while the sea does not drift");
+        Assert.Greater(w.pitchWithSlope, 0.9f, "it still pitches with the slope under it");
+    }
+
+    [Test]
     public void AShortThingFloatsOnOnePoint()
     {
         Assert.AreEqual(1, new FlotsamFloat(0.2f, Vector3.zero, new Vector3(0f, 0f, 0.35f)).Points);
@@ -104,6 +113,6 @@ public class FlotsamFloatTests
         var body = Log(sea);
         body.position += Vector3.up * 5f;
         var afloat = new FlotsamFloat(Haul.TimberRadius, Vector3.zero, new Vector3(0f, 0f, Haul.TimberLength * 0.5f));
-        Assert.AreEqual(0f, afloat.Step(body, sea));
+        Assert.AreEqual(0f, afloat.Step(body, sea, true, Dt));
     }
 }

@@ -1,13 +1,14 @@
 using UnityEngine;
 
-// A thing adrift (a log, a spar, a bundle) held up and slowed by the water at points along its length (X51, experiment #1104): a long one at three points a third of its length apart, each with a third of the lift and of the drag against the water's own velocity there, so it pitches with the swell and rides the waves' orbit; a short one at its middle alone. Flotsam runs it on Unity's body, the core on its own.
+// A thing adrift (a log, a spar, a bundle) held up and slowed by the water at points along its length (X51, experiment #1104): a long one at three points a third of its length apart, each with a third of the lift and of the drag against the water's own velocity there, so it pitches with the swell and rides the waves' orbit; a short one at its middle alone. While the sea's own drift is off (B418) the water's flow averages backward, so it is dragged against the flow less its mean over the last quarter minute and does not creep against the waves; with the drift on, against the flow itself. Flotsam runs it on Unity's body, the core on its own.
 public sealed class FlotsamFloat
 {
-    public const float Lift = 1.7f, Slowing = 2.2f, Spin = 0.4f, LongOver = 4f;
+    public const float Lift = 1.7f, Slowing = 2.2f, Spin = 0.4f, LongOver = 4f, MeanOver = 15f;
 
     readonly Vector3[] points, places, flow;
     readonly float[] height;
     public readonly float radius;
+    Vector3 meanFlow;
 
     public FlotsamFloat(float radius, Vector3 centre, Vector3 halfAlong)
     {
@@ -26,12 +27,15 @@ public sealed class FlotsamFloat
 
     public Vector3 PointAt(int i) => places[i];
 
-    public float Step(IBody body, IWaterSurface sea)
+    public Vector3 MeanFlow => meanFlow;
+
+    public float Step(IBody body, IWaterSurface sea, bool stillOnTheMean, float dt)
     {
         int n = points.Length;
         var middle = body.WorldCenterOfMass;
         for (int i = 0; i < n; i++) places[i] = middle + body.TransformDirection(points[i]);
         sea.SampleMany(places, n, height, flow);
+        if (stillOnTheMean) TakeTheMeanOff(n, dt);
         float part = 1f / n, wet = 0f, weight = body.Mass * 9.81f;
         for (int i = 0; i < n; i++)
         {
@@ -43,6 +47,14 @@ public sealed class FlotsamFloat
             body.AddForceAtPosition(-(body.GetPointVelocity(places[i]) - flow[i]) * (body.Mass * Slowing * share), places[i]);
         }
         return wet;
+    }
+
+    void TakeTheMeanOff(int n, float dt)
+    {
+        var here = Vector3.zero;
+        for (int i = 0; i < n; i++) here += new Vector3(flow[i].x, 0f, flow[i].z);
+        meanFlow += (here / n - meanFlow) * Mathf.Min(1f, dt / MeanOver);
+        for (int i = 0; i < n; i++) flow[i] -= meanFlow;
     }
 
     public static Vector3 SpinSlowing(float wet, float mass, Vector3 angularVelocity) => -angularVelocity * (mass * Spin * wet);
