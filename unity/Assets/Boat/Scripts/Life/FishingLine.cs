@@ -50,9 +50,10 @@ public sealed class FishingLine
         foreach (var c in colonies)
         {
             if (c.kind.pirate || c.kind.hunter) continue;
+            var shared = c.Now(hour, clock, storm);
             for (int i = 0; i < c.count; i++)
             {
-                var b = c.At(i, hour, clock, storm);
+                var b = c.At(i, hour, clock, storm, shared);
                 if (b.doing == BirdDoing.Fishing && (new Vector2(b.at.x, b.at.z) - at).magnitude <= c.kind.wheel) over++;
             }
         }

@@ -55,6 +55,9 @@ public class Birds : MonoBehaviour
     readonly Vector4[] wings = new Vector4[1023];
     MaterialPropertyBlock block;
     float nextLook;
+    int frame;
+
+    const int UnseenEvery = 8;
 
     static readonly int WingsId = Shader.PropertyToID("_BirdWings"), TopId = Shader.PropertyToID("_Top"), UnderId = Shader.PropertyToID("_Under");
 
@@ -103,6 +106,7 @@ public class Birds : MonoBehaviour
             nextLook = GameClock.Next(2f);
             Look(new Vector2(eye.x, eye.z), hour, clock);
         }
+        frame++;
         foreach (var flock in flocks.Values) Fly(flock, eye, hour, clock, dt);
         Draw();
     }
@@ -144,17 +148,19 @@ public class Birds : MonoBehaviour
         var colony = f.colony;
         var kind = colony.kind;
         Vector2? prey = f.robs != null ? f.robs.Ground(clock) : null;
+        var shared = colony.Now(hour, clock, f.storm, prey);
         float within = drawWithin * drawWithin, sea = theSea.Level;
         for (int i = 0; i < colony.count; i++)
         {
-            var plan = colony.At(i, hour, clock, f.storm, prey);
-            f.plan[i] = plan;
             if (f.taken[i] > 0f)
             {
                 f.taken[i] -= dt;
                 f.live[i] = false;
                 continue;
             }
+            if (!f.live[i] && (frame + i) % UnseenEvery != 0) continue;
+            var plan = colony.At(i, hour, clock, f.storm, shared);
+            f.plan[i] = plan;
             float away = (plan.at - eye).sqrMagnitude;
             if (!f.live[i])
             {
@@ -188,7 +194,7 @@ public class Birds : MonoBehaviour
                 if (f.eating[i] > 0f)
                 {
                     f.eating[i] -= dt;
-                    goal = colony.At(i, 0f, clock, 0f).at;
+                    goal = colony.At(i, 0f, clock, 0f, shared).at;
                     to = goal - f.at[i];
                     if (to.sqrMagnitude < 2.5f)
                     {
@@ -266,9 +272,10 @@ public class Birds : MonoBehaviour
             var want = Vector3.ClampMagnitude(to * 0.9f, fastest);
             var push = (want - f.speed[i]) * 2.4f;
             float apart = kind.apart;
-            for (int j = 0; j < colony.count; j++)
+            for (int k = 0, near = Colony.NeighbourCount(colony.count); k < near; k++)
             {
-                if (j == i || !f.live[j] || f.perched[j]) continue;
+                int j = Colony.Neighbour(i, k, colony.count);
+                if (!f.live[j] || f.perched[j]) continue;
                 var d = f.at[i] - f.at[j];
                 float sq = d.sqrMagnitude;
                 if (sq < apart * apart && sq > 1e-4f) push += d * ((apart - Mathf.Sqrt(sq)) / Mathf.Sqrt(sq) * 5f);
