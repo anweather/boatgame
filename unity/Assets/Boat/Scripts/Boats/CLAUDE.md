@@ -232,6 +232,13 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   beams hold in a gale (1,719 N m fresh, 3,347 in a gale, unbreakable beams measured), where at 800 they snapped 3 s
   after lashing in a fresh wind. `node tools/measure/boats/lash.mjs` (two rafts lashed in play, a minute fresh, a
   minute in a gale); `make/net.mjs <folder> 180 local lash` (a guest lashes, saved and loaded).
+- **A raft lashed to the ship rides on ropes (B522, the user's ruling on #1448):** a hull lashed to a keeper 20 times her
+  weight or more (`LashPlan.Roped`) is not beamed: stiff beams across a ship rolling 5 to 9 degrees snapped in seconds. Her
+  own body stays, and `BoatRope` (on her) pulls her back to `LashPlan.Placed`'s place alongside past the slack (a damped
+  spring, `LashPlan.RopePull`), turned to the ship's heading, free to rise, fall and roll. Each machine pulls the end it
+  runs, as the tow does; `NetDomains` runs her with her keeper; `NetBoat` shares it (`ropedTo`, `ropedAt`). The ropes part
+  past `LashPlan.RopePartsAt` (half her weight in pull, a heavy sea's; core `RopedAlongsideTests`). A hand on the two again
+  casts off; a save keeps her roped (a lashing of one beam, put back by `BoatLashing.Restore`).
 - **A lashed pair grounds by both hulls (B341):** a held body is kinematic, and a kinematic body meets no ground, so
   since B340 the lashed hull went through rock and sand while the main hull grounded the pair. Now `BoatLashing.Take` lays a
   copy of the lashed hull's collider under the root (`Lashed hull's keel`, `BoatLashing.KeelUnder`, scaled by `KeelInset`,
