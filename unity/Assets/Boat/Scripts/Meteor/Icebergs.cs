@@ -426,7 +426,7 @@ public class Icebergs : MonoBehaviour
         int broken = 0;
         var shownPatches = boat.GetComponent<PatchesShown>();
         if (litres > 0f && shownPatches != null && shownPatches.Set != null)
-            broken = Break(shownPatches.Set, boat.transform.InverseTransformPoint(at), Iceberg.BrokenPatches(litres, Bilge.HoledBy(BoatFire.HoleIsABlowOf)));
+            broken = BoatPatches.BreakNearest(shownPatches.Set, boat.transform.InverseTransformPoint(at), Iceberg.BrokenPatches(litres, Bilge.HoledBy(BoatFire.HoleIsABlowOf)));
         if (litres > 0f && boat.Bilge != null && (shownPatches == null || shownPatches.Set == null)) boat.Bilge.Fought(litres);
         berg.Strikes++;
         float beam = boat.design.beam;
@@ -464,23 +464,6 @@ public class Icebergs : MonoBehaviour
         if (boat == null || boat.Bilge == null) return 0f;
         var shown = boat.GetComponent<PatchesShown>();
         return boat.Bilge.fought + (shown != null ? shown.LeakLitres : 0f);
-    }
-
-    static int Break(Patches set, Vector3 local, int count)
-    {
-        if (count <= 0) return 0;
-        var near = new List<(float d, int i)>();
-        foreach (var skin in set.Skins)
-        {
-            if (BoatPatches.RoleOf(skin).part != BoatPatches.Part.Hull) continue;
-            for (int i = skin.first; i < skin.End; i++)
-                if (!set.Broken(i)) near.Add(((set.PlaceOf(i) - local).sqrMagnitude, i));
-        }
-        near.Sort((a, b) => a.d.CompareTo(b.d));
-        int n = 0;
-        for (int k = 0; k < near.Count && n < count; k++)
-            if (set.Break(near[k].i)) n++;
-        return n;
     }
 
     void WatchDeck()

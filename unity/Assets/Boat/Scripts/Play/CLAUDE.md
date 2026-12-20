@@ -437,7 +437,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   Nothing is in the way, not the sea nor the land. Stopping drops you where you are: onto the land on your feet, into the sea to swim. Boarding a boat
   (a skip point) stops it. The others see you where you are (`NetSailor`'s place). `node tools/measure/play/fly.mjs [--film
   <folder>]` flies the village to the forest island with a gamepad and back with a keyboard, both made by the Input
-  System; `make/net.mjs <folder> 50 local fly` has the joiner fly, seen by the host, and drop into the sea.
+  System; `make/net.mjs <folder> 100 local fly` has the joiner fly, seen by the host, and drop into the sea.
 - F10 saves a playtest note (`CLAUDE.md`).
 - **The menu's keys:** a held up or down moves once at the press, again after 0.4 s, then every 0.12 s, in real time
   (alone, the world's time stands still while the menu is open). With a pad in hand the chosen item has a small ring

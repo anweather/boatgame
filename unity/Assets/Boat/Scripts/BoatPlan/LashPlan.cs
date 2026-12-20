@@ -47,6 +47,24 @@ public static class LashPlan
         }
     }
 
+    public const float RopedOver = 20f, RopeSlack = 0.3f, RopePeriod = 6f, RopeDamping = 0.7f, RopePartsAt = 0.5f, RopeTurn = 0.6f;
+
+    public static bool Roped(BoatDesign keep, BoatDesign join) => keep.mass >= RopedOver * join.mass;
+
+    public static Vector3 RopePull(Vector3 stretch, Vector3 closing, float mass)
+    {
+        stretch.y = 0f;
+        closing.y = 0f;
+        float out_ = stretch.magnitude;
+        if (out_ <= RopeSlack) return Vector3.zero;
+        var along = stretch / out_;
+        float w = 2f * Mathf.PI / RopePeriod;
+        float pull = mass * w * w * (out_ - RopeSlack) + 2f * RopeDamping * mass * w * Mathf.Max(0f, Vector3.Dot(closing, along));
+        return -along * pull;
+    }
+
+    public static bool RopeParts(Vector3 pull, float mass) => pull.magnitude > RopePartsAt * mass * 9.81f;
+
     static readonly float CanoePair = PairLoad(BoatDesign.Canoe, Gap(BoatDesign.Canoe, BoatDesign.Canoe));
 
     static float PairLoad(BoatDesign other, float span) => other.mass * span;

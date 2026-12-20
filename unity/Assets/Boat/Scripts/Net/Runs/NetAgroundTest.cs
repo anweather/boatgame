@@ -3,7 +3,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A friend's boat far from the host strikes what their own screen shows (B491, B228; tools/make/net.mjs <folder> 260 local aground), on both copies (-net-test-aground): the host stands on the village's dock; the joiner, aboard, has the raft laid 40 m short of a reef 3 to 7 km from home, then 20 m short of a floe of the drifting ice; the machine that runs her pushes her at it, and each copy logs whether she struck and was holed and who ran her. With -net-test-aground-aboard (net.mjs agroundtwo, #1389) both stay aboard, the host's machine runs her and lays her AboardShort from the reef and pushes her at AboardSpeed, fast and near enough that she strikes the reef rather than grinding aground on it, so the friend aboard her copy has a thump to hear.
+// A friend's boat far from the host strikes what their own screen shows (B491, B228; tools/make/net.mjs <folder> 260 local aground), on both copies (-net-test-aground): the host stands on the village's dock; the joiner, aboard, has the raft laid 40 m short of a reef 3 to 7 km from home, then 20 m short of a floe of the drifting ice; the machine that runs her pushes her at it, and each copy logs whether she struck and was holed and who ran her. With -net-test-aground-aboard (net.mjs agroundtwo, #1389) both stay aboard, the host's machine runs her and lays her AboardShort from the reef and pushes her at AboardSpeed, fast and near enough that she strikes the reef rather than grinding aground on it, so the friend aboard her copy has a thump to hear. The raft is turned to the way she is pushed as the push begins, so a few degrees of drift while she waits cannot glance her off the reef's edge.
 public class NetAgroundTest : MonoBehaviour
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -165,6 +165,14 @@ public class NetAgroundTest : MonoBehaviour
     {
         string what = phase == 0 ? "the reef" : "the drifting ice";
         float struckSeen = raft.Afloat.StruckAt;
+        var along = new Vector3(aim.x, 0f, aim.z);
+        if (along.sqrMagnitude > 1e-4f)
+        {
+            var turned = Quaternion.LookRotation(along.normalized, Vector3.up);
+            raft.Body.rotation = turned;
+            raft.Body.angularVelocity = Vector3.zero;
+            raft.Sharing.Jump(raft.Body.position, turned);
+        }
         raft.Body.linearVelocity = aim * Pushed;
         raft.row = 1f;
         bool grounded = false;

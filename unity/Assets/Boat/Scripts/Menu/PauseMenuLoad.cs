@@ -33,7 +33,10 @@ public partial class PauseMenu
     static void LetEveryLashingGo()
     {
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+        {
             if (!b.remote && b.Lashing.Lashed.Count > 0) b.Lashing.LetAllGo();
+            if (!b.remote) BoatRope.CastOff(b, "let go for the load");
+        }
     }
 
     static void LoadBoats(SaveGame save)

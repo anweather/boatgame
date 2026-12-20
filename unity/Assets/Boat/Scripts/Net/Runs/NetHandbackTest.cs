@@ -9,6 +9,7 @@ public class NetHandbackTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void RegisterRun() => NetSession.RunWhenAsked("-net-test-handback", go => go.AddComponent<NetHandbackTest>());
 
+    public const int RopesShown = 2;
     public const float LaysAt = 14f, Out = 3200f, Course = 200f, Holed = 1.5f, SailBurnt = 0.3f, Ahead = 18f, Near = 300f, SettlesFor = 8f, HeldFor = 15f, JoinerQuitsAfter = 12f, SwimsBackAfter = 5f, DeepUnder = -5f, Every = 1f;
     public const int Bundles = 12;
 
@@ -96,9 +97,9 @@ public class NetHandbackTest : MonoBehaviour
                 sails += sailsOf[m].Burnt;
                 if (sailsOf[m].SheetParted) parted |= 1 << m;
             }
-        bool lashed = raft != null && raft.LashedTo == ship;
+        bool roped = raft != null && BoatRope.RopedTo(raft) == ship, lashed = raft != null && raft.LashedTo == ship || roped;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HANDBACK {0} world={1:0.0} runs=here holed={2:0.000} fought={3:0.000} burnt={4:0.000} pegged={5} peg={6:0.0} sails={7:0.000} parted={8} lashed={9} beams={10} riding={11} gun={12} held={13} cargo={14} water={15:0}",
-            who, GameClock.World, ship.Bilge.holed, ship.Bilge.fought, ship.Bilge.burnt, ship.Helm.Pegged ? 1 : 0, ship.Helm.PegHeading, sails, parted, lashed ? 1 : 0, lashed ? ship.Lashing.BeamsTo(raft) : 0, lashed && raft.Lashing.OnRootsBody ? 1 : 0,
+            who, GameClock.World, ship.Bilge.holed, ship.Bilge.fought, ship.Bilge.burnt, ship.Helm.Pegged ? 1 : 0, ship.Helm.PegHeading, sails, parted, lashed ? 1 : 0, roped ? RopesShown : lashed ? ship.Lashing.BeamsTo(raft) : 0, roped || lashed && raft.Lashing.OnRootsBody ? 1 : 0,
             ship.Harpoon.Gun.Now, Held(ship.Harpoon), ship.Cargo.Count, ship.Bilge.Water));
     }
 
