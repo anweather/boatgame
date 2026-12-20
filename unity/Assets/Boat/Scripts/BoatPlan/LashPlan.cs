@@ -21,7 +21,30 @@ public static class LashPlan
     public static Vector3 Placed(BoatDesign keep, BoatDesign join, Vector3 local)
     {
         float side = local.x < 0f ? -1f : 1f;
-        return new Vector3(side * Mathf.Max(Mathf.Abs(local.x), Gap(keep, join)), 0f, Mathf.Clamp(local.z, -keep.length * 0.3f, keep.length * 0.3f));
+        return new Vector3(side * Mathf.Max(Mathf.Abs(local.x), Gap(keep, join)), FloatsAt(join) - FloatsAt(keep), Mathf.Clamp(local.z, -keep.length * 0.3f, keep.length * 0.3f));
+    }
+
+    static readonly System.Collections.Generic.Dictionary<string, float> floats = new System.Collections.Generic.Dictionary<string, float>();
+
+    public static float FloatsAt(BoatDesign d)
+    {
+        string key = d.name + "/" + d.length + "/" + d.beam + "/" + d.depth + "/" + d.mass;
+        lock (floats)
+        {
+            if (floats.TryGetValue(key, out float at)) return at;
+            var (verts, tris) = HullPlan.Shell(d);
+            float min = float.MaxValue, max = float.MinValue;
+            foreach (var v in verts)
+            {
+                min = Mathf.Min(min, v.z);
+                max = Mathf.Max(max, v.z);
+            }
+            var water = new HullWater();
+            water.Load(verts.ToArray(), tris.ToArray(), max - min);
+            at = water.Afloat(d.mass);
+            floats[key] = at;
+            return at;
+        }
     }
 
     static readonly float CanoePair = PairLoad(BoatDesign.Canoe, Gap(BoatDesign.Canoe, BoatDesign.Canoe));
@@ -34,7 +57,7 @@ public static class LashPlan
     {
         float half = Mathf.Min(root.length, other.length) * 0.5f;
         float z = otherAt.z + Places[Mathf.Min(n, Places.Length - 1)] * half;
-        float top = Mathf.Max(Gunwale(root, z), Gunwale(other, z - otherAt.z)) + 0.06f;
+        float top = Mathf.Max(Gunwale(root, z), otherAt.y + Gunwale(other, z - otherAt.z)) + 0.06f;
         return new Vector3(otherAt.x * 0.5f, top, z);
     }
 
