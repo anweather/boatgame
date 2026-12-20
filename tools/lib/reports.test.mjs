@@ -268,7 +268,7 @@ test('washing up with things: each machine\'s bundles at the end, held against e
   const moved = reports.washedThings({ host, client: client.replace('bundles 2', 'bundles 3').replace('(540.2, 1.36, 652.1)', '(530.0, 1.36, 652.1)') + ' | 903 Free (1.0, 1.00, 1.0)' });
   assert.match(moved[0], /NOT the same/);
   assert.match(moved[1], /NOT the same/);
-  assert.equal(moved[3], 'washup things: bundle 903 on the joiner, NOT on the host');
+  assert.equal(moved[3], 'washup things: bundle 903 on the joiner, NOT on the host, FAIL');
 });
 
 test('the flax check: what each machine has on the raft at the end, and when the joiner first held a bundle', () => {
@@ -383,7 +383,7 @@ test('the hurry check says what each machine told and whether it is the same (C7
   const row = (who) => `NET HURRY clock=20.0 ${who} times=8.00 raft=(1.00,0.10,2.00) sitting\n`;
   const host = row('host') + 'HURRY told: Light, the whole game 8 times as fast at (1, 2)\nHURRY told: Wind (level 2.0 from 90 degrees), the whole game 8 times as fast at (1, 2)\n';
   assert.equal(reports.hurry({ host, client: row('joiner') + 'HURRY told: Light, x\nHURRY told: Wind (level 2.0 from 90 degrees), x\n' })[1], 'hurry: told on the host Light, Wind; on the joiner Light, Wind (the same)');
-  assert.equal(reports.hurry({ host, client: row('joiner') + 'HURRY told: Light, x\n' })[1], 'hurry: told on the host Light, Wind; on the joiner Light (NOT the same)');
+  assert.equal(reports.hurry({ host, client: row('joiner') + 'HURRY told: Light, x\n' })[1], 'hurry: told on the host Light, Wind; on the joiner Light (NOT the same, FAIL)');
 });
 
 test('the own-raft check holds both rafts on the two machines against each other by the shared clock', () => {
@@ -1026,4 +1026,32 @@ test('the harpoonhand run: the line kept on the raft, cut when the raft is gone,
   assert.ok(fails(reports.harpoonHand(logs('Loaded'))), 'the line lost at the first handover');
   assert.ok(fails(reports.harpoonHand(logs('Holding', 'Holding'))), 'still holding a raft that is gone');
   assert.ok(fails(reports.harpoonHand(logs('Holding', 'Empty', 'NET HARPOONHAND joiner loaded 0.0 s after taking her, wound 0.0 s when it took her'))), 'loaded again at once');
+});
+
+test('a two-player report line saying the two machines disagree fails the run (B513)', () => {
+  const disagree = (lines) => lines.filter((l) => /NOT (the same|as meant|within one|on the host)/.test(l));
+  const failsOn = (name, lines, also = /./) => {
+    const said = disagree(lines).filter((l) => also.test(l));
+    assert.ok(said.length > 0, `${name} said no disagreement: ${lines.join(' | ')}`);
+    for (const l of said) assert.ok(reports.failing(l), `${name}: ${l}`);
+  };
+  failsOn('washup things', reports.washedThings({ host: 'NET THINGS at clock 10.0: bundles 2 | 1 Lying (1.0, 0.1, 2.0) | 2 Lying (3.0, 0.1, 4.0)', client: 'NET THINGS at clock 10.0: bundles 1 | 1 Held (1.0, 0.1, 2.0) | 3 Lying (5.0, 0.1, 6.0)' }));
+  failsOn('shelf', reports.shelf({ host: 'NET SHELF clock=1 host sees 2 on the shelf; its own hand 1, the other\'s none', client: 'NET SHELF clock=1 joiner sees 3 on the shelf; its own hand none, the other\'s none' }));
+  const dip = (who, n) => `NET HANDS clock=1.0 ${who} sees the joiner's bucket dip ${n} times in a second`;
+  const holding = (who) => `NET HANDS clock=1.0 ${who} has the joiner holding bucket: its hands 0.01 and 0.01 m from their grips`;
+  failsOn('the bucket dips', reports.hands({ host: `${holding('host')}\n${dip('host', 0)}`, client: `${holding('joiner')}\n${dip('joiner', 3)}` }), /bucket/);
+  const hurryRow = (who) => `NET HURRY clock=20.0 ${who} times=8.00 raft=(1.00,0.10,2.00) sitting\n`;
+  failsOn('the hurry', reports.hurry({ host: hurryRow('host') + 'HURRY told: Light, x\nHURRY told: Wind, x\n', client: hurryRow('joiner') + 'HURRY told: Light, x\n' }));
+  const village = (who, hash) => `NET VILLAGE FIRE clock=10 ${who} Hut 1 hash=${hash} burning=1 burnt=0 roofGone=False fire=5`;
+  failsOn('village fire', reports.villageFire({ host: village('host', 'aa'), client: village('joiner', 'bb') }));
+  const fire = (who, hash) => `NET FIRE clock=10 ${who} hash=${hash} burning=2 sent=1 taken=1 fire=40`;
+  failsOn('fire', reports.fire({ host: fire('host', 'aa'), client: fire('joiner', 'bb') }));
+  failsOn('the ship\'s posts', reports.shipAlongside({ host: 'NET SHIP POSTS host 1 2 3', client: 'NET SHIP POSTS joiner 1 2' }), /posts/);
+  const flyHost = ['NET FLY clock=20.0 host has the joiner at (1.00,25.00,2.00)', 'NET FLY clock=30.0 host has the joiner at (1.00,-1.00,17.00)'].join('\n');
+  const flyJoiner = ['NET FLY the joiner flies', 'NET FLY clock=20.0 joiner has the joiner at (1.20,25.00,2.00) flying', 'NET FLY clock=30.0 joiner has the joiner at (1.00,-1.00,17.00) in the water'].join('\n');
+  failsOn('fly\'s end', reports.fly({ host: flyHost, client: flyJoiner }));
+  const heaps = (who, kind) => `NET CASTLES clock=30 ${who} has 1 heaps: 0,0.36,${kind},1.00,2.00; the mould Free 5.00,0.90,6.00`;
+  const shipRow = (who) => `NET SHIP clock=10.0 ${who} ship=Ship mine=Ship crew=2 at=(1.0,2.0) speed=1.0 set=0.5 heading=90`;
+  assert.ok(reports.castles({ host: heaps('host', 'castle'), client: ['NET CASTLES the joiner scoops a mound', heaps('joiner', 'castle')].join('\n') }).some((l) => reports.failing(l) && /knocked down/.test(l)), 'a castle never knocked down fails');
+  assert.ok(reports.ship({ host: shipRow('host'), client: shipRow('joiner') }).some((l) => reports.failing(l) && /ladder/.test(l)), 'the host never seeing the joiner on the ladder fails');
 });
