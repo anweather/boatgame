@@ -101,7 +101,7 @@ Shader "Boat/Smoke"
             {
                 Varyings o;
                 float3 world = TransformObjectToWorld(v.positionOS.xyz);
-                o.positionCS = TransformWorldToHClip(world);
+                o.positionCS = BentClip(world);
                 float far = _FogLook.y * distance(world, _WorldSpaceCameraPos);
                 o.color = v.color;
                 o.color.a *= exp(-far * far);

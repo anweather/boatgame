@@ -17,6 +17,7 @@ Shader "Boat/Bolt"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "../../Air/Shaders/Air.hlsl"
 
             struct Attributes
             {
@@ -35,7 +36,7 @@ Shader "Boat/Bolt"
             Varyings Vert(Attributes input)
             {
                 Varyings o;
-                o.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                o.positionCS = BentClip(TransformObjectToWorld(input.positionOS.xyz));
                 o.color = input.color;
                 o.uv = input.uv;
                 return o;

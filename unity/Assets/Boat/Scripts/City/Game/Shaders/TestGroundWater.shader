@@ -47,7 +47,7 @@ Shader "Boat/Test ground water"
             {
                 Varyings o;
                 o.positionWS = TransformObjectToWorld(input.positionOS.xyz);
-                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.positionCS = BentClip(o.positionWS);
                 o.fog = ComputeFogFactor(o.positionCS.z);
                 return o;
             }
@@ -126,7 +126,8 @@ Shader "Boat/Test ground water"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            float4 Vert(float4 positionOS : POSITION) : SV_POSITION { return TransformObjectToHClip(positionOS.xyz); }
+            #include "../../../Air/Shaders/Air.hlsl"
+            float4 Vert(float4 positionOS : POSITION) : SV_POSITION { return BentClip(TransformObjectToWorld(positionOS.xyz)); }
             half Frag() : SV_Target { return 0; }
             ENDHLSL
         }

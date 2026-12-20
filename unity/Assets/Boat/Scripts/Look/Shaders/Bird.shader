@@ -63,7 +63,7 @@ Shader "Boat/Bird"
                 p.x *= lerp(1.0, 0.16, wings.z * saturate(out_ * 3.0)) * (1.0 - 0.12 * abs(lift) * out_);
                 p.z -= along * 0.5 * wings.z;
                 float3 world = TransformObjectToWorld(p);
-                o.positionCS = TransformWorldToHClip(world);
+                o.positionCS = BentClip(world);
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.airDist = length(world - _WorldSpaceCameraPos);
                 return o;

@@ -1,0 +1,10 @@
+# F27: things the game lays on the sea bend with the world as the sea does: kit-material poles beside blocks of the island's ground at 1, 3 and 6 km (with poles-far) on a 600 km world, a 2,000 km one and a flat one, and a lightning bolt and a fog bank's wall about 10 km off on a 600 km world and a flat one.
+# node tools/views/views.mjs tools/views/far/f27-bend-views.txt <folder>; python tools/views/pole_bend.py <folder>
+# name  hour  place  yaw  pitch  fov  weather  with  near
+bend-600       12    sea:300,1.7   out   0   60   world=600                                       poles-far  -
+bend-2000      12    sea:300,1.7   out   0   60   world=2000                                      poles-far  -
+bend-flat      12    sea:300,1.7   out   0   60   world=flat                                      poles-far  -
+bolt-600       12    sea:300,1.7   90    0   60   world=600,humidity=0.3,storm=12@90:0.9,bolt=10@90   -   -
+bolt-flat      12    sea:300,1.7   90    0   60   world=flat,humidity=0.3,storm=12@90:0.9,bolt=10@90  -   -
+fogwall-600    11    sea:300,1.7   out   0   60   world=600,fog=0.3                               -   -
+fogwall-flat   11    sea:300,1.7   out   0   60   world=flat,fog=0.3                              -   -
