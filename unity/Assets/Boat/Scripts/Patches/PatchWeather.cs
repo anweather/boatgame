@@ -115,12 +115,13 @@ public sealed class PatchWeather
         set.Step(rain > 0f ? 0f : r.Drying(sun, wind));
     }
 
-    public int SoakUnder(System.Func<Vector3, float> waterAt, float spray = -1f)
+    public int SoakUnder(System.Func<Vector3, float> waterAt, float spray = -1f, bool[] reached = null)
     {
         float band = spray < 0f ? set.Rules[PatchRule.SprayBand] : spray;
         int soaked = 0;
         for (int i = 0; i < set.Count; i++)
         {
+            if (reached != null && !reached[i]) continue;
             var p = set.PlaceOf(i);
             float over = p.y - waterAt(p);
             if (over <= 0f)

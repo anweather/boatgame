@@ -1173,9 +1173,11 @@ onto her gunwale slowly and in a flick (a touch of a few joules; about 75 J, pas
 
 `BoatFire` (core) owns a boat's patches (`BoatPatches`) beside her step: one a boat, on the host, made with her design,
 her patches, her step's `Bilge` and `Sails`. `Step(rain, sun, wind, heel, seaAt, spray)` is one patches step (0.25 s,
-`set.StepSeconds`): her heel to the cooking fire (`PatchFire.Roll`), the sea soaking her hull under it and its spray
-damping the band over it (`PatchWeather.SoakUnder`; `spray` -1 is the file's band, 0 a calm), the bilge soaking her
-lower deck (`SoakUnderLevel` at `BilgeLevel`), then the fire and the weather (`PatchFire.Step`), then the harm (`Harm`).
+`set.StepSeconds`): her heel to the cooking fire (`PatchFire.Roll`), then `BoatSoak.Soak`, which `PatchesShown` calls in
+play too (B465): the sea soaking what it can reach under it and its spray damping the band over it (`PatchWeather.SoakUnder`;
+`spray` -1 is the file's band, 0 a calm), on the ship only her hull's own patches and what lies at or over her main deck,
+never the floors and walls inside her hull (`BoatSoak.SeaReaches`), and the bilge soaking her lower deck (`SoakUnderLevel`
+at `BilgeLevel`); then the fire and the weather (`PatchFire.Step`), then the harm (`Harm`).
 Charring and smoke come first (`FirstSmoke`, `SmokedAt`); a patch burnt through harms her only `harmAfter` (patches.json,
 60 s) after it first smoked (`Harms`), so there is time to fight it:
 
