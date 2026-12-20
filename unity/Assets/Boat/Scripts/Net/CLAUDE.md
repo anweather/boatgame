@@ -64,8 +64,16 @@ GameObjects, one player hosting.
   master is the host if the host is in it, else its lowest player number. Each boat is run by her crew's master
   (lashed boats by their root's); a crewless boat by the nearest player's master within reach, and one far from
   everyone sleeps where she lies (kinematic, `NetBoat.Sleep`). `NET DOMAINS` and `NET BOAT ... is run here now` say
-  each change. The handover is a small jump for now (B229 smooths it): the new runner takes her from where its copy
-  shows her, at the speed it saw her going (`NetBoat.TakeOver`). A load takes every boat back to the host
+  each change. The handover is eased (B229, `HandoverEase.cs`, plain,
+  `core/Tests.Net/HandoverEaseTests.cs`): the new runner takes her from where its copy showed her in the last frame, moved on by
+  the going her old runner last kept (`BoatKeepings.going`), her smoothing (the rigidbody's interpolation) off until her
+  first physics step (`NetBoat.TakeOver`; before, the smoothing drew her a frame at the copy's stale place, then jumped her
+  0.08 to 0.15 m); the machine that gave her up shows her going on as she went while its copy's stream, which
+  comes in from behind her, catches up, the gap taken up into an offset that dies away over `Settle` (0.6 s), so no frame
+  moves her more than a few centimetres past her going (`NetBoat.GiveUp`, `LateUpdate`). Before, that machine saw her
+  stall and step back by 0.08 to 0.14 m a frame for about 0.75 s. The sea is one sum of the seed and the shared clock on
+  every machine, so two masters' seas differ only by what each takes for the sea's strength near its own eye (about 8 cm
+  under her as they met in the `meet` run); nothing of it is eased. A load takes every boat back to the host
   (`IPeers.TakeBoatsBack`).
 - `NetBoat`: the machine that runs a boat (her owner) feels the water for her; the others get a moved copy and its
   sail, rudder, oars and water; also its spare and its cloth. Asks go to the owner (`SendTo.Owner`): a mooring, a
@@ -337,6 +345,14 @@ stops only this clone's build, by its path, never another clone's.
   before, Netcode despawned every boat a leaving player's machine ran, out of everyone's world and the host's next save;
   now it hands her back to the host (`RemoveOwnership`, then `NetBoat.OnOwnershipChanged` takes her over and
   `NetDomains` lets her sleep where she lies).
+- `meet` (180, B229): the joiner's machine runs the raft `NetMeetTest.Out` off the village's dock, her sail set and
+  her tiller lashed; an hour of the shared clock passes (a leap everywhere); the host flies in from `MeetFrom` (2.3 km)
+  to `TogetherAt` (1.6 km) off her, so the two domains meet and the host's machine takes her, holds 15 s, and flies out
+  to `PartTo` (2.9 km), so they part and the joiner's takes her back (`Net/Runs/NetMeetTest`, `-net-test-meet`; `NET MEET`
+  lines every quarter second of the shared clock: her place, the sea under her, who runs her, the largest move of a frame
+  past her going and turn of a frame, the joiner aboard). `reports.meet` gives the drift as they met (her place on each
+  machine and the sea under her) and fails a handover with a frame past her going by over `MeetStepAtMost` (0.05 m) or, where the copy shakes more than that anyway, by over 1.5 times the most it shakes in the rest of the run (`MeetOverQuiet`), the
+  joiner off her deck, or the sea under her jumping as they part.
 - `handover` (120, B517): the joiner's machine runs the raft `NetHandoverTest.Out` off the village's dock, holes her
   and lashes her tiller at `Course`; the host swims `Near` off her and takes her, goes back and the joiner takes her
   again, the joiner quits and the host swims back and wakes her. Each machine that takes her must find the leak and the

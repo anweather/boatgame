@@ -89,6 +89,7 @@ public static class CommandLine
         new("-net-test-far", "measure", "off"),
         new("-net-test-far-leave", "measure", "off"),
         new("-net-test-handover", "measure", "off"),
+        new("-net-test-meet", "measure", "off"),
         new("-net-test-harpoon-handover", "measure", "off"),
         new("-net-test-far-swap", "measure", "off"),
         new("-net-test-fire", "measure", "off"),

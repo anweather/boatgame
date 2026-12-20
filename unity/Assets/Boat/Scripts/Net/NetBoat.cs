@@ -41,6 +41,11 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
 
     public bool Asleep { get; private set; }
 
+    readonly HandoverEase ease = new();
+    Vector3 shownAt, rawAt;
+    Quaternion shownTurn = Quaternion.identity;
+    RigidbodyInterpolation? smoothedAgain;
+
     void Awake()
     {
         if (TryGetComponent(out Unity.Netcode.Components.NetworkTransform moved)) moved.AuthorityMode = Unity.Netcode.Components.NetworkTransform.AuthorityModes.Owner;
@@ -73,6 +78,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         if (Boat.remote == !here) return;
         Boat.remote = !here;
         if (here && Boat.Body != null && !Boat.Stowed && Boat.LashedTo == null) TakeOver();
+        if (here) ease.Stop();
+        else if (Boat.Body != null && !Boat.Stowed && Boat.LashedTo == null) GiveUp();
         HoldStillWhenRunElsewhere();
         if (here && keepings.Value.written)
         {
@@ -108,13 +115,52 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         keepings.Value = new NetKeepings { kept = now, written = true };
     }
 
+    void GiveUp()
+    {
+        ease.Begin(shownAt, Boat.Body.isKinematic ? seenGoing : Boat.Body.linearVelocity);
+        rawAt = shownAt;
+    }
+
+    void FixedUpdate()
+    {
+        using var cost = Cost.Of("NetBoat.FixedUpdate");
+        if (smoothedAgain == null || Boat.Body == null) return;
+        Boat.Body.interpolation = smoothedAgain.Value;
+        smoothedAgain = null;
+    }
+
+    void LateUpdate()
+    {
+        using var cost = Cost.Of("NetBoat.LateUpdate");
+        var now = transform.position;
+        shownTurn = transform.rotation;
+        if (!IsSpawned || !Boat.remote || !ease.Easing)
+        {
+            shownAt = now;
+            return;
+        }
+        if (now != shownAt) rawAt = now;
+        shownAt = ease.Step(rawAt, GameClock.Step);
+        transform.position = shownAt;
+    }
+
     void TakeOver()
     {
         var body = Boat.Body;
-        body.position = transform.position;
-        body.rotation = transform.rotation;
+        bool seen = (shownAt - transform.position).magnitude < HandoverEase.Teleport;
+        var going = keepings.Value.written ? keepings.Value.kept.going : seenGoing;
+        var at = seen ? shownAt + going * GameClock.Step : transform.position;
+        var turned = seen ? shownTurn : transform.rotation;
+        if (body.interpolation != RigidbodyInterpolation.None)
+        {
+            smoothedAgain = body.interpolation;
+            body.interpolation = RigidbodyInterpolation.None;
+        }
+        body.position = at;
+        body.rotation = turned;
+        transform.SetPositionAndRotation(at, turned);
         body.isKinematic = false;
-        body.linearVelocity = seenGoing;
+        body.linearVelocity = going;
         body.angularVelocity = Vector3.zero;
     }
 
@@ -297,6 +343,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     public void Jump(Vector3 to, Quaternion turned)
     {
         if (!IsSpawned) return;
+        ease.Stop();
         if (IsOwner)
         {
             if (TryGetComponent(out Unity.Netcode.Components.NetworkTransform moved)) moved.Teleport(to, turned, transform.localScale);
@@ -307,6 +354,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     [Rpc(SendTo.Owner)]
     void JumpRpc(Vector3 to, Quaternion turned)
     {
+        ease.Stop();
         var body = Boat.Body;
         if (body != null)
         {
