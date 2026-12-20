@@ -127,9 +127,10 @@ Shader "Boat/IceWall"
             float phase = IceHash(floor(uv.x * 3.0) + floor(look.x)) * 6.2832;
             float size = max(look.y, 0.5);
             float period = 6.0 + 0.6 * sqrt(size);
-            float t = _Time.y * 6.2832 / period + phase - (middle.z * 0.012 + middle.x * 0.004);
+            float2 bob = IceBob(period, phase - (middle.z * 0.012 + middle.x * 0.004));
+            float t = bob.x;
             float tilt = 0.09 / sqrt(size);
-            float2 lean = float2(sin(t), cos(t * 0.83 + 1.1)) * tilt;
+            float2 lean = float2(sin(t), cos(bob.y + 1.1)) * tilt;
             float3 d = w - middle;
             d.y += d.x * lean.x + d.z * lean.y;
             d.y += sin(t + 1.3) * 0.25 / sqrt(size);

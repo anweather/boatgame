@@ -52,12 +52,27 @@ Shader "Boat/Smoke"
                 return frac(p.x * p.y * p.z * (p.x + p.y + p.z));
             }
 
-            float SmokeNoise(float3 x)
+            float SmokeHashOn(float3 i, float3 cells)
+            {
+                return SmokeHash(EffectTile(i, cells));
+            }
+
+            float SmokeNoise(float3 x, float3 cells)
             {
                 float3 i = floor(x), f = frac(x);
                 f = f * f * (3.0 - 2.0 * f);
-                return lerp(lerp(lerp(SmokeHash(i), SmokeHash(i + float3(1, 0, 0)), f.x), lerp(SmokeHash(i + float3(0, 1, 0)), SmokeHash(i + float3(1, 1, 0)), f.x), f.y),
-                            lerp(lerp(SmokeHash(i + float3(0, 0, 1)), SmokeHash(i + float3(1, 0, 1)), f.x), lerp(SmokeHash(i + float3(0, 1, 1)), SmokeHash(i + float3(1, 1, 1)), f.x), f.y), f.z);
+                return lerp(lerp(lerp(SmokeHashOn(i, cells), SmokeHashOn(i + float3(1, 0, 0), cells), f.x), lerp(SmokeHashOn(i + float3(0, 1, 0), cells), SmokeHashOn(i + float3(1, 1, 0), cells), f.x), f.y),
+                            lerp(lerp(SmokeHashOn(i + float3(0, 0, 1), cells), SmokeHashOn(i + float3(1, 0, 1), cells), f.x), lerp(SmokeHashOn(i + float3(0, 1, 1), cells), SmokeHashOn(i + float3(1, 1, 1), cells), f.x), f.y), f.z);
+            }
+
+            float SmokeNoiseMoving(float3 at, float3 rate)
+            {
+                return SmokeNoise(at + EffectDrift(rate), EffectCells(rate));
+            }
+
+            float SmokeBillows(float3 at, float3 rate, float2 scales, float3 offsets, float3 weights)
+            {
+                return SmokeNoiseMoving(at, rate) * weights.x + SmokeNoiseMoving(at * scales.x + offsets.y, rate * scales.x) * weights.y + SmokeNoiseMoving(at * scales.y + offsets.z, rate * scales.y) * weights.z;
             }
 
             float SmokeSoft(Varyings i, float metres)
@@ -81,11 +96,10 @@ Shader "Boat/Smoke"
 
             half4 SmokeColumn(Varyings i)
             {
-                float t = _Time.y;
+                float t = _EffectTime;
                 float x = (i.uv.x - 0.5) * 2.0;
                 float y = i.uv.y;
-                float3 q = i.world * 0.08 - float3(0.0, t * 0.3, 0.0);
-                float n = SmokeNoise(q) * 0.5 + SmokeNoise(q * 2.3 + 3.1) * 0.3 + SmokeNoise(q * 5.4 - 1.7) * 0.2;
+                float n = SmokeBillows(i.world * 0.08, float3(0.0, -0.3, 0.0), float2(2.3, 5.4), float3(0.0, 3.1, -1.7), float3(0.5, 0.3, 0.2));
                 float wide = lerp(0.4, 0.95, y);
                 float edge = saturate((1.0 - abs(x) / wide) * 1.5 + (n - 0.5) * 1.6);
                 float along = smoothstep(0.0, 0.2, y) * (1.0 - smoothstep(0.5, 1.0, y + (n - 0.5) * 0.35));
@@ -128,9 +142,8 @@ Shader "Boat/Smoke"
                 float metres = clamp(length(alongU), 0.3, 12.0);
                 float3 centre = i.world - alongU * (i.uv.x - 0.5) - alongV * (i.uv.y - 0.5);
                 float3 own = centre * float3(0.9, 0.2, 0.9);
-                float t = _Time.y;
-                float3 p = float3((i.uv.xy - 0.5) * 2.4, t * 0.18) + own + float3(0.0, -t * 0.12, 0.0);
-                float billow = SmokeNoise(p) * 0.55 + SmokeNoise(p * 2.3 + 4.1) * 0.3 + SmokeNoise(p * 5.1 - 2.7) * 0.15;
+                float t = _EffectTime;
+                float billow = SmokeBillows(float3((i.uv.xy - 0.5) * 2.4, 0.0) + own, float3(0.0, -0.12, 0.18), float2(2.3, 5.1), float3(0.0, 4.1, -2.7), float3(0.55, 0.3, 0.15));
                 float thick = lerp(saturate(puff * 1.4 + (billow - 0.5) * 1.0 - 0.1) * saturate(puff * 2.0), saturate(puff * (0.35 + 1.3 * billow) - 0.12), _Sheet);
                 float under = saturate(0.55 + (i.uv.y - 0.5) * 0.7) * (0.7 + 0.6 * billow);
                 half3 fire = min(FireLightOn(i.world, float3(0.0, -1.0, 0.0), 1.0, t) * lerp(1.6, 3.5, _Sheet), lerp(0.6, 1.4, _Sheet)) * half3(1.0, 0.55, 0.33) * lerp(1.0, FireByNight(), _Sheet);

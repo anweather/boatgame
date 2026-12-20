@@ -1,4 +1,4 @@
-// A flame's particle (Land/Village, X31): a tongue of fire, wide at its root and tapering up, its edges torn by noise rising through it at its own scale, each particle's own from where it stands; coloured by its heat as a hot body glows (FireHeat, _FireRamp: past white at its hot root to orange and a dim red, X36), ragged and gone at its tips, soft where it meets the ground or a deck, a faint shimmer of the air over its tips (drawn before its light, so it never hides its own fire); with _Round 1 a soft round glow instead, no shimmer (the village fire's glow seen from afar or through fog, a torch's in fog, the meteor's specks); added to what is behind it and lost in a fog with distance as a shape is (Sky's FogAdded); the fire's glow through the fog (_FogThrough) is not.
+// A flame's particle (Land/Village, X31): a tongue of fire, wide at its root and tapering up, its edges torn by noise rising through it at its own scale, each particle's own from where it stands, on the effects' clock (EffectClock.hlsl, X49: each noise tiling along time over its loop); coloured by its heat as a hot body glows (FireHeat, _FireRamp: past white at its hot root to orange and a dim red, X36), ragged and gone at its tips, soft where it meets the ground or a deck, a faint shimmer of the air over its tips (drawn before its light, so it never hides its own fire); with _Round 1 a soft round glow instead, no shimmer (the village fire's glow seen from afar or through fog, a torch's in fog, the meteor's specks); added to what is behind it and lost in a fog with distance as a shape is (Sky's FogAdded); the fire's glow through the fog (_FogThrough) is not.
 Shader "Boat/Flame"
 {
     Properties
@@ -29,6 +29,7 @@ Shader "Boat/Flame"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "../../Air/Shaders/Air.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+        #include "../../World/Shaders/EffectClock.hlsl"
 
         struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float4 uv : TEXCOORD0; };
         struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float4 uv : TEXCOORD0; float3 world : TEXCOORD1; float4 screen : TEXCOORD2; };
@@ -57,12 +58,22 @@ Shader "Boat/Flame"
             return frac(p.x * p.y * p.z * (p.x + p.y + p.z));
         }
 
-        float FlameNoise(float3 x)
+        float FlameHashOn(float3 i, float3 cells)
+        {
+            return FlameHash(EffectTile(i, cells));
+        }
+
+        float FlameNoise(float3 x, float3 cells)
         {
             float3 i = floor(x), f = frac(x);
             f = f * f * (3.0 - 2.0 * f);
-            return lerp(lerp(lerp(FlameHash(i), FlameHash(i + float3(1, 0, 0)), f.x), lerp(FlameHash(i + float3(0, 1, 0)), FlameHash(i + float3(1, 1, 0)), f.x), f.y),
-                        lerp(lerp(FlameHash(i + float3(0, 0, 1)), FlameHash(i + float3(1, 0, 1)), f.x), lerp(FlameHash(i + float3(0, 1, 1)), FlameHash(i + float3(1, 1, 1)), f.x), f.y), f.z);
+            return lerp(lerp(lerp(FlameHashOn(i, cells), FlameHashOn(i + float3(1, 0, 0), cells), f.x), lerp(FlameHashOn(i + float3(0, 1, 0), cells), FlameHashOn(i + float3(1, 1, 0), cells), f.x), f.y),
+                        lerp(lerp(FlameHashOn(i + float3(0, 0, 1), cells), FlameHashOn(i + float3(1, 0, 1), cells), f.x), lerp(FlameHashOn(i + float3(0, 1, 1), cells), FlameHashOn(i + float3(1, 1, 1), cells), f.x), f.y), f.z);
+        }
+
+        float FlameNoiseMoving(float3 at, float3 rate)
+        {
+            return FlameNoise(at + EffectDrift(rate), EffectCells(rate));
         }
 
         Varyings Vert(Attributes v)
@@ -137,8 +148,7 @@ Shader "Boat/Flame"
                 float near = saturate(1.0 - distance(i.world, _WorldSpaceCameraPos) / lerp(40.0, HazeReach, big));
                 float strength = body * body * near * _Shimmer * i.color.a * (1.0 - _Round);
                 clip(strength - 0.01);
-                float t = _Time.y;
-                float2 wobble = float2(FlameNoise(float3(i.world.xz * 5.0, i.world.y * 4.0 - t * 5.0)), FlameNoise(float3(i.world.zx * 5.0 + 3.1, i.world.y * 4.0 - t * 4.3))) - 0.5;
+                float2 wobble = float2(FlameNoiseMoving(float3(i.world.xz * 5.0, i.world.y * 4.0), float3(0.0, 0.0, -5.0)), FlameNoiseMoving(float3(i.world.zx * 5.0 + 3.1, i.world.y * 4.0), float3(0.0, 0.0, -4.3))) - 0.5;
                 float2 suv = i.screen.xy / i.screen.w + wobble * lerp(0.006, HazeBends, big) * strength;
                 return half4(SampleSceneColor(suv), saturate(strength * lerp(0.8, 0.5, big)) * SoftOnTheGround(i));
             }
@@ -165,7 +175,6 @@ Shader "Boat/Flame"
                 }
                 [branch] if (_FireMode > 0.5) return FireFlipbook(i);
                 float3 p = FlameLocal(i);
-                float t = _Time.y;
                 float y = i.uv.y;
                 float x = (i.uv.x - 0.5) * 2.0;
                 float root = sqrt(saturate((y + 0.03) / 0.3));
@@ -181,10 +190,11 @@ Shader "Boat/Flame"
                     clip(ha - 1e-4);
                     return half4(FireAt(0.2) * 2.0 * ha, 0.0);
                 }
-                float3 q = float3(p.x * 2.7, p.y * 1.26 - t * 3.38, p.z * 2.7);
-                float fine = FlameNoise(q * 4.3 + float3(-3.1, -t * 4.03, 7.7));
-                float n = FlameNoise(q) * 0.55 + FlameNoise(q * 2.1 + float3(5.2, -t * 2.21, 1.3)) * 0.3 + fine * 0.15;
-                float sway = (FlameNoise(float3(p.x * 0.6, p.y * 0.8 - t * 1.8, p.z * 0.6)) - 0.5) * 0.8 * y * y;
+                float3 q = float3(p.x * 2.7, p.y * 1.26, p.z * 2.7);
+                float3 rises = float3(0.0, -3.38, 0.0);
+                float fine = FlameNoiseMoving(q * 4.3 + float3(-3.1, 0.0, 7.7), rises * 4.3 + float3(0.0, -4.03, 0.0));
+                float n = FlameNoiseMoving(q, rises) * 0.55 + FlameNoiseMoving(q * 2.1 + float3(5.2, 0.0, 1.3), rises * 2.1 + float3(0.0, -2.21, 0.0)) * 0.3 + fine * 0.15;
+                float sway = (FlameNoiseMoving(float3(p.x * 0.6, p.y * 0.8, p.z * 0.6), float3(0.0, -1.8, 0.0)) - 0.5) * 0.8 * y * y;
                 float body = 1.0 - abs(x - sway) / max(width, 0.02);
                 float torn = body + (n - 0.5) * tear + (fine - 0.5) * 0.35 * y;
                 float fading = 1.0 - saturate(i.color.a * 1.3);

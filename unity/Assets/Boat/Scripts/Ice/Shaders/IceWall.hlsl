@@ -2,6 +2,8 @@
 #ifndef BOAT_ICE_WALL_INCLUDED
 #define BOAT_ICE_WALL_INCLUDED
 
+#include "../../World/Shaders/EffectClock.hlsl"
+
 #define ICE_SEA_LEVEL 0.0
 
 float4 _IceBites[8];
@@ -45,13 +47,34 @@ float IceNoise(float x)
     return lerp(IceHash(i), IceHash(i + 1.0), f * f * (3.0 - 2.0 * f));
 }
 
-float IceNoise2(float2 at)
+float IceHash2(float2 cell, float2 cells)
+{
+    float2 c = EffectTile(cell, cells);
+    return IceHash(c.x + c.y * 57.0);
+}
+
+float IceNoise2(float2 at, float2 cells)
 {
     float2 i = floor(at), f = frac(at);
     f = f * f * (3.0 - 2.0 * f);
-    float a = IceHash(i.x + i.y * 57.0), b = IceHash(i.x + 1.0 + i.y * 57.0);
-    float c = IceHash(i.x + (i.y + 1.0) * 57.0), d = IceHash(i.x + 1.0 + (i.y + 1.0) * 57.0);
+    float a = IceHash2(i, cells), b = IceHash2(i + float2(1.0, 0.0), cells);
+    float c = IceHash2(i + float2(0.0, 1.0), cells), d = IceHash2(i + float2(1.0, 1.0), cells);
     return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
+}
+
+float IceNoise2(float2 at)
+{
+    return IceNoise2(at, float2(0.0, 0.0));
+}
+
+float IceNoiseMoving(float2 at, float2 rate)
+{
+    return IceNoise2(at + EffectDrift(rate), EffectCells(rate));
+}
+
+float2 IceBob(float period, float at)
+{
+    return float2(_EffectTime * EffectTurns(6.2832 / period) + at, _EffectTime * EffectTurns(0.83 * 6.2832 / period) + at * 0.83);
 }
 
 #endif

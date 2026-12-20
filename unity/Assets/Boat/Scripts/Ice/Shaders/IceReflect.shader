@@ -73,7 +73,7 @@ Shader "Boat/IceReflect"
                 float away = length(hit.xz - eye.xz);
                 float calm = saturate(1.0 - (_IceSeaHeight - 0.25) / 1.1);
                 float grazing = saturate(1.0 - (eye.y - ICE_SEA_LEVEL) / max(away, 1.0) * 6.0);
-                float ripple = IceNoise2(hit.xz * float2(0.04, 0.5) + float2(0.0, _Time.y * 0.35)) * 0.6 + IceNoise2(hit.xz * float2(0.15, 1.6) - float2(0.0, _Time.y * 0.6)) * 0.4;
+                float ripple = IceNoiseMoving(hit.xz * float2(0.04, 0.5), float2(0.0, 0.35)) * 0.6 + IceNoiseMoving(hit.xz * float2(0.15, 1.6), float2(0.0, -0.6)) * 0.4;
                 float fade = 1.0 - smoothstep(5000.0, 14000.0, away);
                 float alpha = calm * fade * lerp(0.3, 0.62, grazing) * lerp(0.45, 1.0, ripple) * (1.0 - 0.6 * saturate((p.y - ICE_SEA_LEVEL) / 400.0));
                 clip(alpha - 0.004);

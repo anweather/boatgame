@@ -339,7 +339,7 @@ Shader "Boat/Sea"
                     half3 above = SampleSH(half3(0, 1, 0)) * 1.6 + sunlight.color * 0.5 * pow(saturate(dot(-toEye, sunlight.direction)), 24.0);
                     half3 mirror = _UnderColor.rgb * 0.7;
                     half3 from = lerp(mirror, above * half3(0.55, 0.9, 0.95) * exp(-_UnderColor.a / 14.0), window);
-                    return half4(lerp(UnderWater(-toEye, _Time.y), from + _UnderColor.rgb * half3(1.6, 2.0, 1.8) * UnderRays(-toEye, _Time.y) * 0.8, AirSeen(input.airDist)), 1.0);
+                    return half4(lerp(UnderWater(-toEye, _EffectTime), from + _UnderColor.rgb * half3(1.6, 2.0, 1.8) * UnderRays(-toEye, _EffectTime) * 0.8, AirSeen(input.airDist)), 1.0);
                 }
                 float far = saturate(input.surf.z / 400.0);
                 float squall = max(Squall(p.xz), BreezeWater(p.xz));
