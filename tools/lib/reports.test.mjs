@@ -1092,3 +1092,14 @@ test('a friend who leaves mid-round frees the game post: the round over, their r
   assert.ok(fails(reports.gamesLeave({ host: host('Over', 1, 'lets the crew rest the time away').replace(took, ''), client })));
   assert.ok(fails(reports.gamesLeave({ host: '', client: '' })));
 });
+
+test('the menuhost run fails a host whose world stays held with the joiner in, and passes one that goes on (B450)', () => {
+  const opened = 'NET MENUHOST the host opens the menu alone: the world held True';
+  const row = (real, held, count, clock) => `NET MENUHOST real=${real} the menu open, the world held ${held}, ${count} in the session, the clock ${clock}`;
+  const going = reports.menuHost({ host: [opened, row(40, 'False', 1, 2), row(43, 'False', 2, 5), row(46, 'False', 2, 8), row(49, 'False', 2, 11)].join('\n') });
+  assert.ok(!going[0].includes('FAIL'), going[0]);
+  const stopped = reports.menuHost({ host: [opened, row(40, 'True', 1, 2), row(43, 'True', 2, 2), row(46, 'True', 2, 2)].join('\n') });
+  assert.ok(stopped[0].includes('FAIL'), stopped[0]);
+  const notAlone = reports.menuHost({ host: ['NET MENUHOST the host opens the menu in a session: the world held False', row(43, 'False', 2, 5), row(46, 'False', 2, 8)].join('\n') });
+  assert.ok(notAlone[0].includes('FAIL'), notAlone[0]);
+});

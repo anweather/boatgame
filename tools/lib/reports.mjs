@@ -782,6 +782,20 @@ export function torch(logs) {
   ];
 }
 
+export function menuHost(logs) {
+  const lines = linesOf(logs.host);
+  const opening = lines.map((l) => /NET MENUHOST the host opens the menu (alone|in a session): the world held (True|False)/.exec(l)).find(Boolean);
+  if (!opening) return ['menuhost: FAIL, the host never opened its menu'];
+  if (opening[1] !== 'alone' || opening[2] !== 'True') return [`menuhost: FAIL, the host opened its menu ${opening[1]} with the world held ${opening[2]}, not alone and held, so the run shows nothing (B450)`];
+  const rows = lines.map((l) => /NET MENUHOST real=([\d.]+) the menu open, the world held (True|False), (\d+) in the session, the clock ([\d.]+)/.exec(l)).filter(Boolean).map((m) => ({ real: Number(m[1]), held: m[2] === 'True', count: Number(m[3]), clock: Number(m[4]) }));
+  const together = rows.filter((r) => r.count >= 2);
+  if (together.length < 2) return [`menuhost: FAIL, the joiner was never in the session while the host's menu was open (${together.length} looks)`];
+  const heldTogether = together.filter((r) => r.held).length;
+  const real = together.at(-1).real - together[0].real, moved = together.at(-1).clock - together[0].clock;
+  const going = heldTogether === 0 && moved >= 0.5 * real;
+  return [`menuhost: the host opened its menu alone (the world held), hosted from it and kept it open; with the joiner in the session ${together.length} looks over ${real.toFixed(0)} s: the world held in ${heldTogether}, its clock moved ${moved.toFixed(1)} s${going ? '' : ', FAIL: a friend arrives in a stopped world (B450)'}`];
+}
+
 export function shelf(logs) {
   const rows = (text, who) => linesOf(text).map((l) => /NET SHELF clock=(\d+) (host|joiner) sees (\d+) on the shelf; its own hand (\S+), the other's (\S+)/.exec(l)).filter(Boolean).map((m) => ({ clock: Number(m[1]), who, on: Number(m[3]), mine: m[4], other: m[5] }));
   const host = rows(logs.host, 'host'), joiner = rows(logs.client, 'joiner');

@@ -150,6 +150,7 @@ public static class CommandLine
         new("-net-test-spar", "measure", "off"),
         new("-net-test-standins", "measure", "off"),
         new("-net-test-still", "net", "off"),
+        new("-net-test-menu-host", "net", "off", "B450"),
         new("-net-test-strain", "measure", "off"),
         new("-net-test-strike", "measure", "off"),
         new("-net-test-switches", "measure", "off"),
