@@ -2,14 +2,21 @@ using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
 
-// The low work's threads (T83): below the game's priority, a loop inside them on them too, a loop not held when they are all busy, and a task waiting on tasks it queued never stuck.
+// The low work's threads (T83): below the game's priority in play, the usual out of it, a loop inside them on them too, a loop not held when they are all busy, and a task waiting on tasks it queued never stuck.
 public class LowWorkTests
 {
     [Test]
-    public void ItsWorkRunsBelowTheGamesPriority()
+    public void InPlayItsWorkRunsBelowTheGamesPriority()
     {
-        var priority = Unwaited(LowWork.Run(() => Thread.CurrentThread.Priority));
-        Assert.That(priority, Is.EqualTo(ThreadPriority.BelowNormal));
+        LowWork.Below = true;
+        try { Assert.That(Unwaited(LowWork.Run(() => Thread.CurrentThread.Priority)), Is.EqualTo(ThreadPriority.BelowNormal)); }
+        finally { LowWork.Below = false; }
+    }
+
+    [Test]
+    public void OutOfPlayItsWorkRunsAtTheUsualPriority()
+    {
+        Assert.That(Unwaited(LowWork.Run(() => Thread.CurrentThread.Priority)), Is.EqualTo(ThreadPriority.Normal));
     }
 
     [Test]

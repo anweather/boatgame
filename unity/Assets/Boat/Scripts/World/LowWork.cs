@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-// Work that may wait for the game (T83): its own threads below the game's priority, so the main thread, the physics step and the engine's workers are never queued behind it for a time slice; its loop (For) is shared by the calling thread and whichever of them are free, and waits only for the pieces already begun.
+// Work that may wait for the game (T83): its own threads, in play below the game's priority (Below), so the main thread, the physics step and the engine's workers are never queued behind it for a time slice; its loop (For) is shared by the calling thread and whichever of them are free, and waits only for the pieces already begun.
 public sealed class LowWork : TaskScheduler
 {
     public static readonly LowWork Threads = new(System.Math.Max(3, System.Environment.ProcessorCount - 2));
@@ -51,6 +51,8 @@ public sealed class LowWork : TaskScheduler
         }
     }
 
+    public static volatile bool Below;
+
     readonly BlockingCollection<Task> queued = new();
     readonly Thread[] threads;
 
@@ -61,7 +63,7 @@ public sealed class LowWork : TaskScheduler
         threads = new Thread[count];
         for (int i = 0; i < count; i++)
         {
-            threads[i] = new Thread(Serve) { IsBackground = true, Name = "Low work " + i, Priority = ThreadPriority.BelowNormal };
+            threads[i] = new Thread(Serve) { IsBackground = true, Name = "Low work " + i };
             threads[i].Start();
         }
     }
@@ -75,7 +77,12 @@ public sealed class LowWork : TaskScheduler
     void Serve()
     {
         onOne = true;
-        foreach (var task in queued.GetConsumingEnumerable()) TryExecuteTask(task);
+        foreach (var task in queued.GetConsumingEnumerable())
+        {
+            var wanted = Below ? ThreadPriority.BelowNormal : ThreadPriority.Normal;
+            if (Thread.CurrentThread.Priority != wanted) Thread.CurrentThread.Priority = wanted;
+            TryExecuteTask(task);
+        }
     }
 
     protected override void QueueTask(Task task) => queued.Add(task);

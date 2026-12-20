@@ -194,6 +194,9 @@ public partial class Islands : MonoBehaviour
         }
     }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void MadeBelowTheGame() => LowWork.Below = true;
+
     RaisedIsland Begun(RaisedIsland b)
     {
         b.making = LowWork.Run(() => Make(b));
