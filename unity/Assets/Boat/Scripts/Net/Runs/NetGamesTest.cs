@@ -2,13 +2,17 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of the game post and the race to the bell with two players (G2, G3; tools/make/net.mjs <folder> 170 local games), on both copies (-net-test-games; it adds itself). At the village's game post at fixed moments of the shared clock (the same on both), both strike (two ribbons), both hold (the count-in's three knocks and the round in play), let go and hold again (three falling knocks, called off). Then at the race stake both strike and hold; on the third knock the joiner runs for the dock's bell and the host walks after it, filming from its own eyes (race-*.png in its film folder, five a second); each strikes the bell on reaching it. Each copy logs the posts' state each half second (NET GAMES) and its steps.
+// A test of the game post and the race to the bell with two players (G2, G3; tools/make/net.mjs <folder> 170 local games), on both copies (-net-test-games; it adds itself). At the village's game post at fixed moments of the shared clock (the same on both), both strike (two ribbons), both hold (the count-in's three knocks and the round in play), let go and hold again (three falling knocks, called off). Then at the race stake both strike and hold; on the third knock the joiner runs for the dock's bell and the host walks after it, filming from its own eyes (race-*.png in its film folder, five a second); each strikes the bell on reaching it. Each copy logs the posts' state each half second (NET GAMES) and its steps. With -net-test-games-leave (net.mjs games --leave, B434) the joiner leaves the session while the round at the game post is in play, and the host, still holding, logs the round, the ribbons left on the post and whether the crew may rest the time away.
 public class NetGamesTest : MonoBehaviour
 {
     double nextLog;
     float at = -1f, nextShot, shotAt = -1f, struckAt = -1f;
     int step, shots, releaseIn;
-    bool raced, struck;
+    bool raced, struck, met;
+    float goneAt = -1f;
+    const float SettleAfterLeaving = 2f;
+    const double LeaveBy = 52.0;
+    static readonly bool Leaves = CommandLine.Has("-net-test-games-leave");
 
     NetworkManager Net => NetworkManager.Singleton;
 
@@ -25,7 +29,8 @@ public class NetGamesTest : MonoBehaviour
     {
         using var cost = Cost.Of("NetGamesTest.Update");
         var s = Sailor.Mine;
-        if (Net == null || !Net.IsListening || s == null || Village.Instance == null || GamePost.All.Count < 2 || DockBell.Instance == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
+        if (Net == null || !Net.IsListening || s == null || Village.Instance == null || GamePost.All.Count < 2 || DockBell.Instance == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2 && !met) return;
+        met = true;
         bool host = Net.IsServer;
         if (GameClock.Now >= nextLog && GameClock.Time > 8f)
         {
@@ -57,6 +62,11 @@ public class NetGamesTest : MonoBehaviour
                 if (host) Shot("post-two-ribbons");
                 break;
             case 3:
+                if (Leaves)
+                {
+                    Leave(s, post, host);
+                    return;
+                }
                 s.TestClose(false);
                 Say("lets go: " + post.Phase);
                 break;
@@ -98,6 +108,24 @@ public class NetGamesTest : MonoBehaviour
                 return;
         }
         step++;
+    }
+
+    void Leave(Sailor s, GamePost post, bool host)
+    {
+        if (!host)
+        {
+            if (post.Phase != RoundPhase.Playing && GameClock.Now < LeaveBy) return;
+            Say("leaves the session mid-round: " + post.Phase);
+            step = 12;
+            Net.Shutdown();
+            return;
+        }
+        if (Net.ConnectedClientsIds.Count > 1 && GameClock.Now < LeaveBy + 4.0) return;
+        if (goneAt < 0f) goneAt = GameClock.Time;
+        if (GameClock.Time - goneAt < SettleAfterLeaving) return;
+        Say(string.Format(CultureInfo.InvariantCulture, "after the joiner left: the round {0}, {1} ribbons on the post, the post {2}", post.Phase, post.Players.Count, GamePost.AnyPlaying ? "still holds the time at its pace" : "lets the crew rest the time away"));
+        s.TestClose(false);
+        step = 12;
     }
 
     void Run(Sailor s, bool host)
