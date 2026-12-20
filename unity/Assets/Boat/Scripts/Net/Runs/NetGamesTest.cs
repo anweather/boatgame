@@ -11,6 +11,7 @@ public class NetGamesTest : MonoBehaviour
     bool raced, struck, met;
     float goneAt = -1f;
     const float SettleAfterLeaving = 2f;
+    const double LeaveBy = 52.0;
     static readonly bool Leaves = CommandLine.Has("-net-test-games-leave");
 
     NetworkManager Net => NetworkManager.Singleton;
@@ -113,12 +114,13 @@ public class NetGamesTest : MonoBehaviour
     {
         if (!host)
         {
+            if (post.Phase != RoundPhase.Playing && GameClock.Now < LeaveBy) return;
             Say("leaves the session mid-round: " + post.Phase);
             step = 12;
             Net.Shutdown();
             return;
         }
-        if (Net.ConnectedClientsIds.Count > 1 && GameClock.Now < 52.0) return;
+        if (Net.ConnectedClientsIds.Count > 1 && GameClock.Now < LeaveBy + 4.0) return;
         if (goneAt < 0f) goneAt = GameClock.Time;
         if (GameClock.Time - goneAt < SettleAfterLeaving) return;
         Say(string.Format(CultureInfo.InvariantCulture, "after the joiner left: the round {0}, {1} ribbons on the post, the post {2}", post.Phase, post.Players.Count, GamePost.AnyPlaying ? "still holds the time at its pace" : "lets the crew rest the time away"));
