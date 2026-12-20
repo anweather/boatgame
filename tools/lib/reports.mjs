@@ -1436,6 +1436,21 @@ export function standIns(logs) {
 
 export const GamesSteps = ['strikes the game post', 'holds the game post', 'holds the game post again', 'strikes the race stake', 'holds the race stake', 'strikes the bell'];
 
+export function gamesLeave(logs) {
+  const said = (text, who) => linesOf(text).map((l) => new RegExp(`NET GAMES the ${who} (.*)$`).exec(l)?.[1]).filter(Boolean);
+  const left = said(logs.client, 'joiner').find((l) => l.startsWith('leaves the session mid-round'));
+  const after = said(logs.host, 'host').map((l) => /^after the joiner left: the round (\w+), (\d+) ribbons on the post, the post (.*)$/.exec(l)).find(Boolean);
+  const took = linesOf(logs.host).map((l) => /(POST .* took out \d+ gone from the session.*)$/.exec(l)?.[1]).find(Boolean);
+  if (!left) return ['gamesleave: FAIL, the joiner never left mid-round'];
+  if (!after) return [`gamesleave: the joiner ${left}`, 'gamesleave: FAIL, the host never said what the post did after the joiner left'];
+  const ok = after[1] === 'Over' && after[2] === '1' && after[3] === 'lets the crew rest the time away' && !!took;
+  return [
+    `gamesleave: the joiner ${left}`,
+    `gamesleave: the host's post: ${took ?? 'took no one out'}`,
+    `gamesleave: after the joiner left the round is ${after[1]}, ${after[2]} ribbon(s) on the post, the post ${after[3]}${ok ? '' : ': FAIL (the round must be over with one ribbon left, the crew free to rest the time away, B434)'}`,
+  ];
+}
+
 export function gamesPlayed(logs) {
   const stepsOf = (text, who) => linesOf(text).map((l) => new RegExp(`NET GAMES the ${who} (.*)$`).exec(l)?.[1]).filter(Boolean);
   const h = stepsOf(logs.host, 'host'), j = stepsOf(logs.client, 'joiner');

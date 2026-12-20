@@ -1080,3 +1080,14 @@ test('a two-player report line saying the two machines disagree fails the run (B
   assert.ok(reports.castles({ host: heaps('host', 'castle'), client: ['NET CASTLES the joiner scoops a mound', heaps('joiner', 'castle')].join('\n') }).some((l) => reports.failing(l) && /knocked down/.test(l)), 'a castle never knocked down fails');
   assert.ok(reports.ship({ host: shipRow('host'), client: shipRow('joiner') }).some((l) => reports.failing(l) && /ladder/.test(l)), 'the host never seeing the joiner on the ladder fails');
 });
+
+test('a friend who leaves mid-round frees the game post: the round over, their ribbon gone, the crew free to rest (B434)', () => {
+  const client = 'NET GAMES the joiner leaves the session mid-round: Playing';
+  const took = 'POST Game post took out 1 gone from the session: 1 in, the round over with no winner';
+  const host = (round, ribbons, post) => `${took}\nNET GAMES the host after the joiner left: the round ${round}, ${ribbons} ribbons on the post, the post ${post}`;
+  const fails = (l) => l.some((x) => reports.failing(x));
+  assert.equal(fails(reports.gamesLeave({ host: host('Over', 1, 'lets the crew rest the time away'), client })), false);
+  assert.ok(fails(reports.gamesLeave({ host: host('Playing', 2, 'still holds the time at its pace'), client })));
+  assert.ok(fails(reports.gamesLeave({ host: host('Over', 1, 'lets the crew rest the time away').replace(took, ''), client })));
+  assert.ok(fails(reports.gamesLeave({ host: '', client: '' })));
+});

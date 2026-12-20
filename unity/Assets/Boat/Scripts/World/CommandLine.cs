@@ -97,6 +97,7 @@ public static class CommandLine
         new("-net-test-flax", "measure", "off"),
         new("-net-test-fly", "measure", "off"),
         new("-net-test-games", "measure", "off"),
+        new("-net-test-games-leave", "measure", "off"),
         new("-net-test-glass", "net", "off"),
         new("-net-test-gust", "measure", "off"),
         new("-net-test-hands", "measure", "off"),
