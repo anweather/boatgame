@@ -684,6 +684,20 @@ In `Sea.shader`, looks only:
   times the eye's height. So the stars shimmer slowly in long bands as the
   swell runs, a few pixels, and the short waves left in a calm do not
   break them into glitter.
+- **The swell's long crests are lit (B118).** In a breeze the small waves
+  hid the swell's slopes, felt aboard but hardly seen. The slope of the
+  waves 50 m and longer (`SeaLongSlope`, the stars' own, per vertex: per
+  pixel it cost the sea views about 5%) is set over those waves' own
+  steepness there (`SwellSteep`, the root of half the sum of their height times
+  wavenumber squared, per vertex): half of it is how far the face turns
+  toward the sun (none with the sun under the line), half how far it
+  turns away from the eye. That share, held to -1 to 1, brightens or
+  darkens the water's colour by up to `SwellShown` (30%), after the
+  reflection and under the foam, so the small waves still ride over the
+  bands. Its views: `tools/views/near/b118-swell-views.txt`, 5 km off the
+  dock (out of the islands' lee) at wind levels 1 to 3, four ways, and
+  `python tools/views/swell_seen.py <take> [<take>...]`, how far the sea's
+  rows differ once their fall with distance is taken out.
 - **Close to a mirror at night.** On glass the share reflected is the
   water's Fresnel share, at night raised to the power `NightMirrorPower`
   (0.6: a Fresnel share of 0.6 shows as 0.74, 0.13 as 0.29, straight down

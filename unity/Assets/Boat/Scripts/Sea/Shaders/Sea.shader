@@ -515,7 +515,7 @@ Shader "Boat/Sea"
                 float mirrorSeen = pow(saturate(fresnel), lerp(1.0, NightMirrorPower, night * sharp));
                 float mirrorShare = min(mirrorSeen, lerp(1.0, mirrorMost, sharp)) * (1.0 - 0.4 * max(squall, ruffle));
                 color = lerp(color, sky, mirrorShare);
-                float2 swellSlope = SeaLongSlope(input.local.zw, StarSwellShortest).xy;
+                float2 swellSlope = input.swell.xy;
                 float swellSteep = max(input.swellSteep, SwellFlattest);
                 float swellToSun = -dot(swellSlope, light.direction.xz) / max(length(light.direction.xz), 1e-4) * saturate(light.direction.y * 4.0);
                 float swellAway = dot(swellSlope, v.xz) / max(length(v.xz), 1e-4);
