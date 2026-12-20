@@ -1027,3 +1027,28 @@ test('the harpoonhand run: the line kept on the raft, cut when the raft is gone,
   assert.ok(fails(reports.harpoonHand(logs('Holding', 'Holding'))), 'still holding a raft that is gone');
   assert.ok(fails(reports.harpoonHand(logs('Holding', 'Empty', 'NET HARPOONHAND joiner loaded 0.0 s after taking her, wound 0.0 s when it took her'))), 'loaded again at once');
 });
+
+test('the handback run compares each runner\'s last fingerprint with the next runner\'s, and fails on any piece lost (B520)', () => {
+  const row = (who, w, f = {}) => {
+    const v = { holed: 1.5, fought: 0, burnt: 0.1, pegged: 1, peg: 200, sails: 0.3, parted: 2, lashed: 1, beams: 2, riding: 1, gun: 'Holding', held: 'boat', cargo: 12, water: 300, ...f };
+    return `NET HANDBACK ${who} world=${w}.0 runs=here holed=${v.holed} fought=${v.fought} burnt=${v.burnt} pegged=${v.pegged} peg=${v.peg} sails=${v.sails} parted=${v.parted} lashed=${v.lashed} beams=${v.beams} riding=${v.riding} gun=${v.gun} held=${v.held} cargo=${v.cargo} water=${v.water}`;
+  };
+  const there = (who, w) => `NET HANDBACK ${who} world=${w}.0 runs=there`;
+  const make = (after = {}) => {
+    const host = [], joiner = [];
+    const spell = (who, from, f) => { for (let w = from; w < from + 5; w++) { (who === 'host' ? host : joiner).push(row(who, w, f)); (who === 'host' ? joiner : host).push(there(who === 'host' ? 'joiner' : 'host', w)); } };
+    spell('host', 10, {}); spell('joiner', 20, after); spell('host', 30, after); spell('joiner', 40, after); spell('host', 50, after);
+    return { host: host.join('\n'), client: joiner.join('\n') };
+  };
+  const fails = (l) => l.some((x) => x.includes('FAIL'));
+  assert.equal(fails(reports.handback(make())), false, reports.handback(make()).join('\n'));
+  assert.equal(reports.handback(make()).filter((l) => /handover \d/.test(l)).length, 4);
+  for (const [piece, f] of [['leaks', { holed: 0 }], ['the tiller', { pegged: 0, peg: 0 }], ['sails', { sails: 0, parted: 0 }], ['the gun', { gun: 'Loaded', held: 'none' }], ['the raft', { riding: 0 }]]) {
+    const lines = reports.handback(make(f));
+    assert.ok(lines.some((l) => l.includes('FAIL') && l.includes(piece)), `${piece} lost: ${lines.join(' | ')}`);
+  }
+  assert.equal(fails(reports.handback(make({ cargo: 0, burnt: 0.4 }))), false, 'cargo (#1404) and a fire burning on are notes, not failures');
+  const loose = make();
+  for (const k of ['host', 'client']) loose[k] = loose[k].replaceAll('lashed=1 beams=2 riding=1', 'lashed=0 beams=0 riding=0');
+  assert.equal(fails(reports.handback(loose)), false, 'a raft whose beams snapped before the first handover is a note (#1448)');
+});

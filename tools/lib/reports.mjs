@@ -1884,6 +1884,57 @@ export function harpoonHand(logs) {
   return out;
 }
 
+export const HandbackWithin = 0.01, HandbackPegWithin = 1, HandbackHandovers = 4, HandbackSettle = 2;
+
+const handbackRows = (log, who) => linesOf(log).map((l) => {
+  const m = new RegExp(`NET HANDBACK ${who} world=([\\d.]+) runs=(here|there)(.*)$`).exec(l);
+  if (!m) return null;
+  const row = { who, world: +m[1], here: m[2] === 'here' };
+  for (const [, k, v] of m[3].matchAll(/(\w+)=([\w.-]+)/g)) row[k] = /^-?[\d.]+$/.test(v) ? +v : v;
+  return row;
+}).filter(Boolean);
+
+export function handbackSpells(host, joiner) {
+  const rows = [...handbackRows(host, 'host'), ...handbackRows(joiner, 'joiner')].sort((a, b) => a.world - b.world);
+  const spells = [];
+  for (const r of rows) {
+    if (!r.here) continue;
+    const last = spells.at(-1);
+    if (last && last.who === r.who && r.world - last.rows.at(-1).world < 3) last.rows.push(r);
+    else spells.push({ who: r.who, rows: [r] });
+  }
+  return spells.filter((x, i, all) => i === 0 || x.who !== all[i - 1].who || x.rows[0].world - all[i - 1].rows.at(-1).world >= 3);
+}
+
+export function handback(logs) {
+  const host = logs.host ?? '', joiner = logs.client ?? '';
+  const out = [];
+  const failed = /NET HANDBACK FAIL (.*)/.exec(host);
+  if (failed) out.push(`handback: FAIL, ${failed[1]}`);
+  const forget = /NET HANDBACK the machine that takes her over forgets her (\w+)/.exec(host);
+  if (forget) out.push(`handback: the machine that takes her over drops her ${forget[1]} (this run must fail)`);
+  const spells = handbackSpells(host, joiner);
+  const first = spells[0]?.rows.at(-1);
+  if (!first) return [...out, 'handback: FAIL, no machine ever ran the ship'];
+  const setUp = [first.holed > 0 ? null : 'not holed', first.pegged === 1 ? null : 'tiller not lashed', first.sails > 0 ? null : 'no sail burnt', first.gun === 'Holding' && first.held === 'boat' ? null : `the gun ${first.gun} holding ${first.held}`].filter(Boolean);
+  out.push(`handback: the host's machine ran her ${first.who === 'host' ? 'first' : 'NOT first'}: holed ${first.holed}, the tiller ${first.pegged ? `at ${first.peg} deg` : 'free'}, sails burnt ${first.sails}, sheets parted ${first.parted}, the raft ${first.lashed ? `lashed by ${first.beams} beams` : 'loose (her beams snap at once, #1448)'}, the gun ${first.gun} holding ${first.held}, ${first.cargo} things aboard${setUp.length ? ` (FAIL: ${setUp.join(', ')})` : ''}`);
+  const near = (a, b, d = HandbackWithin) => Math.abs(a - b) <= d;
+  for (let i = 1; i < spells.length; i++) {
+    const was = spells[i - 1].rows.at(-1), now = spells[i].rows.find((r) => r.world - spells[i].rows[0].world >= HandbackSettle) ?? spells[i].rows.at(-1);
+    const lost = [
+      !(near(now.holed, was.holed) && near(now.fought, was.fought) && now.burnt >= was.burnt - HandbackWithin) && `leaks ${was.holed}/${was.fought}/${was.burnt} became ${now.holed}/${now.fought}/${now.burnt}`,
+      !(now.pegged === was.pegged && near(now.peg, was.peg, HandbackPegWithin)) && `the tiller ${was.pegged ? was.peg : 'free'} became ${now.pegged ? now.peg : 'free'}`,
+      !(now.sails >= was.sails - HandbackWithin && now.parted === was.parted) && `sails ${was.sails}/${was.parted} became ${now.sails}/${now.parted}`,
+      !(now.lashed === was.lashed && now.beams === was.beams && now.riding === now.lashed) && `the raft ${was.lashed}/${was.beams} became ${now.lashed}/${now.beams}, riding ${now.riding}`,
+      !(now.gun === was.gun && now.held === was.held) && `the gun ${was.gun}/${was.held} became ${now.gun}/${now.held}`,
+    ].filter(Boolean);
+    const notes = [now.cargo !== was.cargo && `things aboard ${was.cargo} became ${now.cargo} (#1404)`, now.burnt > was.burnt + 0.05 && `burnt grew ${was.burnt} to ${now.burnt}`].filter(Boolean);
+    out.push(`handback: handover ${i}, the ${spells[i - 1].who}'s machine to the ${spells[i].who}'s at ${now.world.toFixed(0)} s: ${lost.length ? `FAIL: ${lost.join('; ')}` : 'all kept'}${notes.length ? ` (${notes.join('; ')})` : ''}`);
+  }
+  if (spells.length - 1 < HandbackHandovers) out.push(`handback: FAIL, ${spells.length - 1} handovers seen, not ${HandbackHandovers}`);
+  return out;
+}
+
 export function farLeave(logs) {
   const lines = linesOf(logs.host);
   const find = (re) => lines.map((l) => re.exec(l)).find(Boolean);

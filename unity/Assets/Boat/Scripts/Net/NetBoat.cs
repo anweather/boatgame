@@ -31,7 +31,11 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     public const float MotionKeptEvery = 0.5f;
 
     Boat boat;
+    public static BoatKeepings.Pieces ForgetOnTakeOver;
+
     float struckSent = -100f, slamSentAt = -100f;
+    ushort strikes, slams, heardStrikes, heardSlams;
+    float struckBy, slamBy;
     public const float SlamSentOver = 0.8f, SlamSentEvery = 0.35f;
     readonly float[] sentSheet = { float.NaN, float.NaN, float.NaN }, sentSet = { float.NaN, float.NaN, float.NaN };
 
@@ -62,6 +66,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
 
     public override void OnNetworkSpawn()
     {
+        HeardAll();
         Boat.remote = !IsOwner || Asleep;
         HoldStillWhenRunElsewhere();
     }
@@ -69,6 +74,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     protected override void OnOwnershipChanged(ulong previous, ulong current)
     {
         base.OnOwnershipChanged(previous, current);
+        HeardAll();
         bool here = IsOwner && !Asleep;
         if (Boat.remote == !here) return;
         Boat.remote = !here;
@@ -76,7 +82,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         HoldStillWhenRunElsewhere();
         if (here && keepings.Value.written)
         {
-            Boat.Keep(keepings.Value.kept);
+            Boat.Keep(keepings.Value.kept.Without(ForgetOnTakeOver));
             Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "NET BOAT the {0} kept at the handover: holed {1:0.00}, peg {2:0} deg, going {3:0.0} m/s", Boat.design.name, keepings.Value.kept.holed, keepings.Value.kept.pegHeading, keepings.Value.kept.going.magnitude));
         }
         Debug.Log($"NET BOAT the {Boat.design.name} at ({transform.position.x:0}, {transform.position.z:0}) is run {(here ? "here now" : "by player " + current + " now")} (was player {previous}'s)");
@@ -101,6 +107,10 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     {
         if (b.remote) return;
         var now = b.Keepings;
+        now.strikes = strikes;
+        now.slams = slams;
+        now.struckBy = struckBy;
+        now.slam = slamBy;
         var was = keepings.Value;
         bool moment = !was.written || !now.SameButMotion(was.kept);
         if (!moment && (GameClock.Time - motionKeptAt < MotionKeptEvery || now.Equals(was.kept))) return;
@@ -128,7 +138,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
             if (asleep) Boat.Body.linearVelocity = Boat.Body.angularVelocity = Vector3.zero;
             Boat.Body.isKinematic = asleep;
         }
-        if (!asleep && IsOwner && keepings.Value.written) Boat.Keep(keepings.Value.kept);
+        if (!asleep && IsOwner && keepings.Value.written) Boat.Keep(keepings.Value.kept.Without(ForgetOnTakeOver));
         Debug.Log($"NET BOAT the {Boat.design.name} at ({transform.position.x:0}, {transform.position.z:0}) {(asleep ? "sleeps where she lies: no player within reach" : "wakes: a player came within reach")}");
     }
 
@@ -159,12 +169,14 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
             if (b.Afloat.StruckAt > struckSent)
             {
                 struckSent = b.Afloat.StruckAt;
-                StruckRpc(b.Afloat.StruckBy);
+                strikes++;
+                struckBy = b.Afloat.StruckBy;
             }
             if (b.Afloat.Slam > SlamSentOver && GameClock.Time - slamSentAt > SlamSentEvery)
             {
                 slamSentAt = GameClock.Time;
-                SlamRpc(b.Afloat.Slam);
+                slams++;
+                slamBy = b.Afloat.Slam;
             }
             var r = new Vector4(b.Sail.sheet, b.Sail.set, b.Sail.Boom, b.Rudder.angle);
             if ((r - rig.Value).sqrMagnitude > 1e-4f) rig.Value = r;
@@ -211,6 +223,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
             }
             return;
         }
+        Hear();
         Watch();
         var mine = Sailor.Mine;
         for (int m = 0; m < Mathf.Min(3, b.MastCount); m++)
@@ -364,11 +377,23 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         if (!Boat.Rig.MastBroken) Boat.Rig.BreakMast();
     }
 
-    [Rpc(SendTo.NotOwner)]
-    void StruckRpc(float by) => Boat.Afloat.HeardStruck(by);
+    void Hear()
+    {
+        var k = keepings.Value.kept;
+        if (k.strikes != heardStrikes) Boat.Afloat.HeardStruck(k.struckBy);
+        if (k.slams != heardSlams) Boat.Afloat.HeardSlam(k.slam);
+        heardStrikes = k.strikes;
+        heardSlams = k.slams;
+    }
 
-    [Rpc(SendTo.NotOwner)]
-    void SlamRpc(float slam) => Boat.Afloat.HeardSlam(slam);
+    void HeardAll()
+    {
+        var k = keepings.Value.kept;
+        strikes = heardStrikes = k.strikes;
+        slams = heardSlams = k.slams;
+        struckBy = k.struckBy;
+        slamBy = k.slam;
+    }
 
     public void TellIcebergStruck(Vector3 at, float closing) => IcebergStruckRpc(at, closing);
 
