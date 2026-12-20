@@ -44,6 +44,18 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   the dock's bell (`FogAt`) ask `Fog.Ahead.Ready` first (`Sky.FogKnown`) and keep what they had (the bell: no fog) until
   the worker has planned them; the scripted clock and the Editor still ask at once. `core/Tests.Sky/FogLeapTests.cs`.
   Left: `WeatherAhead.At` (the keeper's watch for rogues at a far crew mate) still plans on the main thread.
+- **The weather map is baked on a worker (B488):** every half second `StartRegion` hands `WeatherMapBake` (plain, in the
+  core) a copy of the sky's `WeatherCells.Systems` and runs the 128 by 128 bake, the sea's storm bytes and each ceiling
+  cell's tops, storms and rain on `Task.Run`; the frame's thread only copies the result into the textures, begins the
+  blend and works the ceilings out from those cells (and the blended-from map's). The result lands on the first frame the
+  worker has done, never waited for (the old map shown until then): on the PC a worker takes 180 to 340 ms for a bake
+  the frame's thread does in about 70 ms of its own time, and waiting at the old bake's 32nd frame cost frames of up to
+  109 ms. With the frames fixed (`GameClock.FramesFixed`: a held clock or one stepped a frame at a time, the pictures and
+  the films) it lands on the 32nd frame as the old bake did, waiting for the worker if late, so a picture or a film sees the
+  same map at the same frame. A held sky (`force`), the first bake, the Editor's out of play and the scripted clock's are
+  still baked on the frame's thread a few rows a frame (`ForcedAt` reads Unity's Perlin noise; the scripted run's hash).
+  `core/Tests.Sky/WeatherMapBakeTests.cs` holds it to the old bake byte for byte. Left: the blend's per-frame mix and
+  its two uploads with mips (`ShowWeatherMaps`).
 - **The sky's probe** renders a face a frame: all six at once was an 85 ms hitch every 2 s.
 - **A star is never smaller than a pixel or two** (`Sky.shader`): smaller, it flickers as the view turns.
 - **A cell's life (`WeatherCells`):** it builds over the first 40%, is at a storm's peak from 45% to 75% and is gone by

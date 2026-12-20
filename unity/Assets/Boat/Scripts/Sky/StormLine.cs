@@ -31,6 +31,17 @@ public static class StormLine
         public int bandCount, count, leftOut;
 
         public void Clear() => bandCount = count = leftOut = 0;
+
+        public void CopyFrom(Laid from)
+        {
+            System.Array.Copy(from.bands, bands, from.bandCount);
+            System.Array.Copy(from.discs, discs, from.count);
+            System.Array.Copy(from.alongAt, alongAt, from.count);
+            System.Array.Copy(from.keys, keys, from.count);
+            bandCount = from.bandCount;
+            count = from.count;
+            leftOut = from.leftOut;
+        }
     }
 
     public static void Lay(int seed, WeatherCells.Low low, int slot, int g, Vector2 alongC, Vector2 normalC, WeatherCells.Systems into) =>
