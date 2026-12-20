@@ -451,10 +451,11 @@
      "name": "Kinds of cloud",
      "what": "Heaps, decks, rain sheets, high veils and cirrus read from the weather (Sky.Region).",
      "level": 3,
-     "why": "Every common form is there and made from the weather, ahead of placed clouds; level with the weather service's chart of types.",
+     "why": "Every common form is there and made from the weather, ahead of placed clouds and of a flight simulator's presets; level with the weather service's chart of types.",
      "evidence": [
       "clouds-2026-12-15-nws-cloud-types-and-storm-life.md",
-      "clouds-2026-12-16-xplane12-weather-and-clouds.md"
+      "clouds-2026-12-16-xplane12-weather-and-clouds.md",
+      "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md"
      ],
      "checked": "read"
     },
@@ -518,7 +519,8 @@
      "evidence": [
       "clouds-2026-12-15-nws-cloud-types-and-storm-life.md",
       "world-2026-12-15-ted-ed-polynesian-wayfinding.md",
-      "clouds-2026-12-15-simondev-aaa-clouds.md"
+      "clouds-2026-12-15-simondev-aaa-clouds.md",
+      "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md"
      ],
      "checked": "read"
     }
@@ -574,9 +576,11 @@
      "name": "Seeing the wind",
      "what": "Wind lines, gust patches on the water, grass laid over by the gusts (WindLines, GrassWind.hlsl).",
      "level": 3,
-     "why": "Level with Ghost of Tsushima's guiding wind, without an arrow.",
+     "why": "Level with Ghost of Tsushima's guiding wind, without an arrow; but the clouds drift at one speed in a calm and a gale, where a flight simulator's race across the sky in a blow.",
      "evidence": [
-      "weather-2026-12-16-ghost-of-tsushima-wind.md"
+      "weather-2026-12-16-ghost-of-tsushima-wind.md",
+      "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md",
+      "#1452"
      ],
      "checked": "read"
     },
@@ -753,7 +757,8 @@
      "evidence": [
       "sky-2026-12-15-hillaire-scalable-atmospheres.md",
       "light-2026-12-15-ghost-of-tsushima-tonemapping.md",
-      "#1107"
+      "#1107",
+      "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md"
      ],
      "checked": "read"
     },
