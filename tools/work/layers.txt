@@ -183,6 +183,7 @@ Scripts/Sea/SeaWeatherFelt.cs    shared
 Scripts/Sky/ISky.cs              shared
 Scripts/Sky/SkyInScene.cs        shared
 Scripts/Sky/WeatherKind.cs       shared
+Scripts/Sky/WeatherMapBake.cs    shared
 Scripts/Sky/WeatherMapBlend.cs   shared
 Scripts/Sky/WindGusts.cs         shared
 Scripts/World/World.cs           shared

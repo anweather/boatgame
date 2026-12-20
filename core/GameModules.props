@@ -435,6 +435,7 @@
     <GameModuleFile Include="$(Game)Sky/WeatherHere.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherHereNow.cs"                               Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherKind.cs"                                  Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/WeatherMapBake.cs"                               Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherMapBlend.cs"                              Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WindBelts.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WindGusts.cs"                                    Module="sky" />

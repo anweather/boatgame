@@ -200,8 +200,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
     [System.ThreadStatic] static WeatherCells.Systems pastSystems;
     int bakeRow = -1;
     float bakeX0, bakeZ0;
-    Vector2 bakeDrift;
-    [System.NonSerialized] Color32[] px, px2;
+    [System.NonSerialized] WeatherMapBake bake;
+    [System.NonSerialized] bool bakeAway;
+    static System.Func<WeatherCells.Local, Vector2, int, WeatherCells.Local> forcedAt;
     float sunIntensity = -1f, sunFelt = -1f;
     Color sunBase = Color.white;
     bool sunBaseKept;
@@ -918,44 +919,33 @@ public partial class Sky : MonoBehaviour, IAirMaker
     }
 
     public const float MidLayerTop = 5350f;
-    const int CeilingCells = 32, CeilingReach = 3;
-    const float TowersBroad = 1.6f;
+    const int CeilingCells = WeatherMapBake.CeilingCells;
     Texture2D ceilings;
-    [System.NonSerialized] float[] ceilingShare, ceilingPx;
+    [System.NonSerialized] float[] ceilingShare, ceilingAcross, ceilingPx;
+    [System.NonSerialized] byte[] wasTops, wasStorm, wasRain;
     static readonly int CeilingsId = Shader.PropertyToID("_CloudCeilings");
 
     void Ceilings()
     {
-        int per = RegionTexels / CeilingCells;
-        ceilingShare ??= new float[CeilingCells * CeilingCells];
-        ceilingPx ??= new float[CeilingCells * CeilingCells];
-        for (int cj = 0; cj < CeilingCells; cj++)
-            for (int ci = 0; ci < CeilingCells; ci++)
-            {
-                byte tops = 0, storm = 0, rain = 0;
-                for (int j = cj * per; j < (cj + 1) * per; j++)
-                    for (int i = ci * per; i < (ci + 1) * per; i++)
-                    {
-                        int k = j * RegionTexels + i;
-                        uint was = mapBlend != null ? mapBlend.FromWeather[k] : 0u, wasSheets = mapBlend != null ? mapBlend.FromSheets[k] : 0u;
-                        tops = Most(tops, px[k].g, (was >> 8) & 255u);
-                        storm = Most(storm, px[k].b, (was >> 16) & 255u);
-                        rain = Most(rain, px2[k].b, (wasSheets >> 16) & 255u);
-                    }
-                float share = Mathf.Max(0.16f, Mathf.Max(0.6f * Rise(Mathf.Min(1f, tops / 255f * TowersBroad) / 0.8f), 0.85f * Rise((storm / 255f - 0.03f) / 0.75f)));
-                if (rain > 0) share = Mathf.Max(share, 0.5f);
-                if (storm / 255f > 0.02f) share = 1f;
-                ceilingShare[cj * CeilingCells + ci] = share;
-            }
-        for (int cj = 0; cj < CeilingCells; cj++)
-            for (int ci = 0; ci < CeilingCells; ci++)
-            {
-                float share = 0f;
-                for (int j = Mathf.Max(0, cj - CeilingReach); j <= Mathf.Min(CeilingCells - 1, cj + CeilingReach); j++)
-                    for (int i = Mathf.Max(0, ci - CeilingReach); i <= Mathf.Min(CeilingCells - 1, ci + CeilingReach); i++)
-                        share = Mathf.Max(share, ceilingShare[j * CeilingCells + i]);
-                ceilingPx[cj * CeilingCells + ci] = Mathf.Max(cloudBase + share * (cloudTop - cloudBase), MidLayerTop) + 100f;
-            }
+        const int cells = CeilingCells * CeilingCells;
+        ceilingShare ??= new float[cells];
+        ceilingAcross ??= new float[cells];
+        ceilingPx ??= new float[cells];
+        byte[] tops = bake.tops, storm = bake.storm, rain = bake.rain;
+        if (mapBlend.FromShown)
+        {
+            wasTops ??= new byte[cells];
+            wasStorm ??= new byte[cells];
+            wasRain ??= new byte[cells];
+            System.Array.Copy(tops, wasTops, cells);
+            System.Array.Copy(storm, wasStorm, cells);
+            System.Array.Copy(rain, wasRain, cells);
+            WeatherMapBake.Gather(mapBlend.FromWeather, mapBlend.FromSheets, wasTops, wasStorm, wasRain);
+            tops = wasTops;
+            storm = wasStorm;
+            rain = wasRain;
+        }
+        WeatherMapBake.Ceilings(tops, storm, rain, cloudBase, cloudTop, MidLayerTop, ceilingShare, ceilingAcross, ceilingPx);
         if (ceilings == null)
         {
             ceilings = new Texture2D(CeilingCells, CeilingCells, TextureFormat.RFloat, false, true)
@@ -971,21 +961,16 @@ public partial class Sky : MonoBehaviour, IAirMaker
         SetT(CeilingsId, ceilings);
     }
 
-    static byte Most(byte a, byte b, uint c) => (byte)System.Math.Max(System.Math.Max(a, b), c);
-
-    static float Rise(float x)
-    {
-        x = Mathf.Clamp01(x);
-        return x * x * (3f - 2f * x);
-    }
-
     void StartRegion(Vector2 at, Vector2 drift)
     {
         float texel = MapSize / RegionTexels;
         bakeX0 = Mathf.Floor((at.x - MapSize * 0.5f) / texel) * texel;
         bakeZ0 = Mathf.Floor((at.y - MapSize * 0.5f) / texel) * texel;
-        bakeDrift = drift;
         bakeRow = 0;
+        if (bake == null || bake.Busy) bake = new WeatherMapBake();
+        bake.Begin(seed, bakeX0, bakeZ0, texel, drift, systems);
+        bakeAway = Application.isPlaying && region != null && force == null;
+        if (bakeAway) bake.BakeAway();
         LandClouds(at);
         ForestCapNear(at);
         BreezingNear(at);
@@ -1003,32 +988,24 @@ public partial class Sky : MonoBehaviour, IAirMaker
                 hideFlags = HideFlags.DontSave,
             };
         }
-        px ??= new Color32[RegionTexels * RegionTexels];
-        px2 ??= new Color32[RegionTexels * RegionTexels];
         float texel = MapSize / RegionTexels;
         int end = Mathf.Min(RegionTexels, bakeRow + rows);
-        for (int j = bakeRow; j < end; j++)
-            for (int i = 0; i < RegionTexels; i++)
-            {
-                var xz = new Vector2(bakeX0 + (i + 0.5f) * texel, bakeZ0 + (j + 0.5f) * texel);
-                var l = (force is { } forced ? ForcedAt(forced, xz, seed) : WeatherCells.At(seed, xz, bakeDrift, systems)).Seen;
-
-                px2[j * RegionTexels + i] = new Color32(B(l.high), B(l.mid), B(l.rainSheet), B(l.stratus));
-                px[j * RegionTexels + i] = new Color32(B(l.humidity), B(l.tops), B(l.Dark), B(l.overcast));
-            }
+        if (!bakeAway) bake.Rows(bakeRow, end, force, forcedAt ??= ForcedAt);
         bakeRow = end;
         if (bakeRow < RegionTexels) return;
         bakeRow = -1;
-        region.SetPixels32(px);
+        if (bakeAway) bake.Finish();
+        else bake.Gathered();
+        region.SetPixelData(bake.weather, 0);
         region.Apply(false, false);
         mapBlend ??= new WeatherMapBlend(RegionTexels, BakesBlendOver);
-        mapBlend.Begin(System.Runtime.InteropServices.MemoryMarshal.Cast<Color32, uint>(px), System.Runtime.InteropServices.MemoryMarshal.Cast<Color32, uint>(px2),
+        mapBlend.Begin(bake.weather, bake.sheets,
             Mathf.RoundToInt(bakeX0 / texel), Mathf.RoundToInt(bakeZ0 / texel), GameClock.Time, bakeSmooth);
         ShowWeatherMaps();
         Ceilings();
         SetV(RegionRectId, new Vector4(bakeX0, bakeZ0, 1f / MapSize, 1f));
         if (storms == null || storms.Length != RegionTexels * RegionTexels) storms = new byte[RegionTexels * RegionTexels];
-        for (int i = 0; i < storms.Length; i++) storms[i] = px[i].b;
+        System.Array.Copy(bake.storms, storms, storms.Length);
         stormsX0 = bakeX0;
         stormsZ0 = bakeZ0;
         Shader.SetGlobalTexture(StormsId, region);
@@ -1060,8 +1037,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
         tex.Apply(true, false);
         return tex;
     }
-
-    static byte B(float v) => (byte)(Mathf.Clamp01(v) * 255f);
 
     public static WeatherCells.Local ForcedAt(WeatherCells.Local f, Vector2 xz, int seed) =>
         WeatherHere.ForcedAt(f, xz, seed, Mathf.PerlinNoise(WeatherHere.ForcedRentX(xz, seed), WeatherHere.ForcedRentY(xz)));

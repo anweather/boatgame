@@ -111,6 +111,38 @@ public static class WeatherCells
         public double weatherTime = double.NaN;
         public float hourShift;
         public StormLine.Laid line;
+
+        public void CopyFrom(Systems from)
+        {
+            System.Array.Copy(from.lows, lows, from.lowCount);
+            System.Array.Copy(from.highs, highs, from.highCount);
+            System.Array.Copy(from.cells, cells, from.cellCount);
+            lowCount = from.lowCount;
+            highCount = from.highCount;
+            cellCount = from.cellCount;
+            leftOut = from.leftOut;
+            around = from.around;
+            ahead = from.ahead;
+            right = from.right;
+            radius = from.radius;
+            if (from.sites == null) sites = null;
+            else
+            {
+                if (sites == null || sites.Length != from.sites.Length) sites = new Storms.Site[from.sites.Length];
+                System.Array.Copy(from.sites, sites, sites.Length);
+            }
+            siteI0 = from.siteI0;
+            siteJ0 = from.siteJ0;
+            siteNi = from.siteNi;
+            siteNj = from.siteNj;
+            pace = from.pace;
+            homeAt = from.homeAt;
+            background = from.background;
+            weatherTime = from.weatherTime;
+            hourShift = from.hourShift;
+            if (from.line == null) line = null;
+            else (line ??= new StormLine.Laid()).CopyFrom(from.line);
+        }
     }
 
     public static Vector2 Steering(int seed) => WeatherSteering.Of(seed);
