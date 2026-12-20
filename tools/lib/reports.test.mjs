@@ -1050,5 +1050,5 @@ test('the handback run compares each runner\'s last fingerprint with the next ru
   assert.equal(fails(reports.handback(make({ cargo: 0, burnt: 0.4 }))), false, 'cargo (#1404) and a fire burning on are notes, not failures');
   const loose = make();
   for (const k of ['host', 'client']) loose[k] = loose[k].replaceAll('lashed=1 beams=2 riding=1', 'lashed=0 beams=0 riding=0');
-  assert.equal(fails(reports.handback(loose)), false, 'a raft whose beams snapped before the first handover is a note (#1443)');
+  assert.equal(fails(reports.handback(loose)), false, 'a raft whose beams snapped before the first handover is a note (#1448)');
 });

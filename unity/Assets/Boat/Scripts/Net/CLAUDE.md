@@ -343,7 +343,7 @@ stops only this clone's build, by its path, never another clone's.
   host after the joiner quits (it swims back and wakes her). Each machine logs her fingerprint from her live parts every
   second (`NET HANDBACK` rows); `reports.handback` compares each runner's last row with the next runner's 2 s in: the
   leaks, the tiller, the sails, the lashed raft and the gun must be kept; things aboard (#1404) and a raft whose beams
-  snapped before the first handover (#1443) are notes. `net.mjs <folder> 200 local handback --forget <peg|leaks|sails|gun>`
+  snapped before the first handover (#1448) are notes. `net.mjs <folder> 200 local handback --forget <peg|leaks|sails|gun>`
   has the machine that takes her drop that piece of her record (`NetBoat.ForgetOnTakeOver`, `BoatKeepings.Without`):
   the run must then fail. A new piece of the record gets a row field here and a `--forget` name.
 - `handover` (120, B517): the joiner's machine runs the raft `NetHandoverTest.Out` off the village's dock, holes her
