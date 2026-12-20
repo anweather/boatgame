@@ -824,11 +824,12 @@
      "name": "Flames",
      "what": "The baked fire in cream, orange and red (Land/Shaders/Flame.shader, X37 to X41).",
      "level": 3,
-     "why": "Level with a GDC talk on how game fire is made: ahead on its colour (a blackbody ramp in linear light) and motion (our own baked simulation, blended along its motion vectors), level on erosion by age; behind in that the sheet is never bent by noise or wind, so each flame repeats every 4 s.",
+     "why": "Level with a GDC talk on how game fire is made: ahead on its colour (a blackbody ramp in linear light) and motion (our own baked simulation, blended along its motion vectors, with the sharpening and vorticity confinement a smoke-simulation tutorial leaves for later), level on erosion by age; behind in that the sheet is never bent by noise or wind, so each flame repeats every 4 s.",
      "evidence": [
       "docs/design/studies/fire-rendering.md",
       "fire-2026-12-19-shader-sauce-stylized-vfx.md",
-      "#1433"
+      "#1433",
+      "fire-2026-12-20-lague-simulating-smoke.md"
      ],
      "checked": "read"
     },
@@ -837,10 +838,13 @@
      "name": "Smoke",
      "what": "Plumes from fires and burning ships (Smoke.shader).",
      "level": 2,
-     "why": "Smoke takes the sky's light but not the sun's shadow, and casts none.",
+     "why": "Smoke rises, cools and leans with the wind as a fixed curve, takes the sky's light but not the sun's shadow and casts none; behind a grid simulation in that its rise ignores the air (no flat sheet under a dawn lid, no low smoke before rain) and it drifts on one wind straight through huts, hills and sails.",
      "evidence": [
       "fire-2026-12-15-infamous-second-son-vfx.md",
-      "#1115"
+      "#1115",
+      "fire-2026-12-20-lague-simulating-smoke.md",
+      "#1470",
+      "#1471"
      ],
      "checked": "read"
     },
