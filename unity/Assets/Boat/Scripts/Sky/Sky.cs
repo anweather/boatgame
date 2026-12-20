@@ -202,6 +202,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     float bakeX0, bakeZ0;
     [System.NonSerialized] WeatherMapBake bake;
     [System.NonSerialized] bool bakeAway;
+    [System.NonSerialized] bool landWhenDone;
     static System.Func<WeatherCells.Local, Vector2, int, WeatherCells.Local> forcedAt;
     float sunIntensity = -1f, sunFelt = -1f;
     Color sunBase = Color.white;
@@ -970,6 +971,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         if (bake == null || bake.Busy) bake = new WeatherMapBake();
         bake.Begin(seed, bakeX0, bakeZ0, texel, drift, systems);
         bakeAway = Application.isPlaying && region != null && force == null && !GameClock.Scripted;
+        landWhenDone = bakeAway && !GameClock.FramesFixed;
         if (bakeAway) bake.BakeAway();
         LandClouds(at);
         ForestCapNear(at);
@@ -989,8 +991,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
             };
         }
         float texel = MapSize / RegionTexels;
-        if (bakeAway && bake.Busy) return;
-        int end = bakeAway ? RegionTexels : Mathf.Min(RegionTexels, bakeRow + rows);
+        if (landWhenDone && bake.Busy) return;
+        int end = landWhenDone ? RegionTexels : Mathf.Min(RegionTexels, bakeRow + rows);
         if (!bakeAway) bake.Rows(bakeRow, end, force, forcedAt ??= ForcedAt);
         bakeRow = end;
         if (bakeRow < RegionTexels) return;
