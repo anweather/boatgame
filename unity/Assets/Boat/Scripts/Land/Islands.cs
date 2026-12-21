@@ -348,8 +348,14 @@ public partial class Islands : MonoBehaviour
         {
             if (!first) yield return null;
             first = false;
-            using var cost = Cost.Of(s.Raising);
-            s.Raise(b);
+            var parts = s.RaiseInParts(b).GetEnumerator();
+            while (true)
+            {
+                bool more;
+                using (Cost.Of(s.Raising)) more = parts.MoveNext();
+                if (!more) break;
+                yield return null;
+            }
         }
         b.raising = null;
     }
@@ -425,6 +431,8 @@ public partial class Islands : MonoBehaviour
         Debug.Log(RaisedSaid(b));
     }
 
+    public const double LetGoMsAFrame = 1.0;
+
     IEnumerator Later(RaisedIsland b)
     {
         foreach (var s in RaisingStep.ByRaise)
@@ -446,7 +454,13 @@ public partial class Islands : MonoBehaviour
         foreach (var s in RaisingStep.ByRaise)
             foreach (var mesh in s.Solids(b))
                 if (mesh != null) solids.Add(mesh);
-        MeshCopies.LetGo(b.root.transform, solids);
+        var letting = new MeshCopies.Letting(b.root.transform, solids);
+        while (true)
+        {
+            letting.Step(LetGoMsAFrame);
+            if (letting.Done) break;
+            yield return null;
+        }
     }
 
     public void Keep(RaisedIsland b, IslandLods l)
