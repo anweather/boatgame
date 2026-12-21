@@ -33,7 +33,7 @@ public class SmallWaves : MonoBehaviour
 
     static readonly int OutId = Shader.PropertyToID("_Out"), InId = Shader.PropertyToID("_In"), FinalId = Shader.PropertyToID("_Final"),
         SizesId = Shader.PropertyToID("_Sizes"), KLowId = Shader.PropertyToID("_KLow"), KHighId = Shader.PropertyToID("_KHigh"),
-        WindId = Shader.PropertyToID("_Wind"), TimeId = Shader.PropertyToID("_Time"), Omega0Id = Shader.PropertyToID("_Omega0"),
+        WindId = Shader.PropertyToID("_Wind"), TimeId = Shader.PropertyToID("_SmallTime"), Omega0Id = Shader.PropertyToID("_Omega0"),
         SeedId = Shader.PropertyToID("_Seed"), StageId = Shader.PropertyToID("_Stage"), VerticalId = Shader.PropertyToID("_Vertical"),
         FirstId = Shader.PropertyToID("_First"), CascadeId = Shader.PropertyToID("_Cascade");
     static readonly int[] SquareIds = { Shader.PropertyToID("_SeaSmall0"), Shader.PropertyToID("_SeaSmall1"), Shader.PropertyToID("_SeaSmall2") };

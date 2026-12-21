@@ -1,8 +1,10 @@
 // The fires' light on the ground, its grass and the smoke (X32, FireLights.cs): up to eight fires, each a place, a reach and a
 // colour, a tight pool falling off fast as a lamp as wide as the fire does and gone at its reach (X42), wrapped round so a blade or a puff lit from the side still takes
-// some, flickering a little by each fire's own beat, and on the ground shadowed where a Unity light casting shadows stands at its fire (FireLightShadowedOn).
+// some, flickering a little by each fire's own beat (on the effects' clock, X49: each beat a whole number of turns over its loop), and on the ground shadowed where a Unity light casting shadows stands at its fire (FireLightShadowedOn).
 #ifndef BOAT_FIRE_LIGHT
 #define BOAT_FIRE_LIGHT
+
+#include "EffectClock.hlsl"
 
 float4 _FireLightAt[8];
 float4 _FireLightOf[8];
@@ -11,7 +13,7 @@ float4 _FireLightShadowAt[8];
 
 float FireLightFlicker(float slot, float t)
 {
-    return 1.0 + 0.025 * sin(t * 10.7 + slot * 2.3) + 0.015 * sin(t * 23.1 + slot * 1.1) + 0.012 * sin(t * 4.3 + slot * 0.7) + 0.008 * sin(t * 37.0 + slot);
+    return 1.0 + 0.025 * sin(t * EffectTurns(10.7) + slot * 2.3) + 0.015 * sin(t * EffectTurns(23.1) + slot * 1.1) + 0.012 * sin(t * EffectTurns(4.3) + slot * 0.7) + 0.008 * sin(t * EffectTurns(37.0) + slot);
 }
 
 half3 FireLightOf(int i, float3 p, float3 n, float wrap, float t)

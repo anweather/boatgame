@@ -1,4 +1,4 @@
-// A flame's particle (Land/Village, X31, X39): the game's baked fire flipbook (FireOptions.hlsl, World/FireOption), coloured by its heat as a hot body glows (FireHeat, _FireRamp), soft where it meets the ground or a deck, a faint shimmer of the air over it (drawn before its light, so it never hides its own fire); with _Round 1 a soft round glow instead, no shimmer (the village fire's glow seen from afar or through fog, a torch's in fog, the meteor's specks); added to what is behind it and lost in a fog with distance as a shape is (Sky's FogAdded); the fire's glow through the fog (_FogThrough) is not.
+// A flame's particle (Land/Village, X31, X39): the game's baked fire flipbook (FireOptions.hlsl, World/FireOption) on the effects' clock (EffectClock.hlsl, X49), coloured by its heat as a hot body glows (FireHeat, _FireRamp), soft where it meets the ground or a deck, a faint shimmer of the air over it (drawn before its light, so it never hides its own fire); with _Round 1 a soft round glow instead, no shimmer (the village fire's glow seen from afar or through fog, a torch's in fog, the meteor's specks); added to what is behind it and lost in a fog with distance as a shape is (Sky's FogAdded); the fire's glow through the fog (_FogThrough) is not.
 Shader "Boat/Flame"
 {
     Properties
@@ -28,6 +28,7 @@ Shader "Boat/Flame"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "../../Air/Shaders/Air.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+        #include "../../World/Shaders/EffectClock.hlsl"
 
         struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float4 uv : TEXCOORD0; };
         struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float4 uv : TEXCOORD0; float3 world : TEXCOORD1; float4 screen : TEXCOORD2; };
@@ -55,12 +56,22 @@ Shader "Boat/Flame"
             return frac(p.x * p.y * p.z * (p.x + p.y + p.z));
         }
 
-        float FlameNoise(float3 x)
+        float FlameHashOn(float3 i, float3 cells)
+        {
+            return FlameHash(EffectTile(i, cells));
+        }
+
+        float FlameNoise(float3 x, float3 cells)
         {
             float3 i = floor(x), f = frac(x);
             f = f * f * (3.0 - 2.0 * f);
-            return lerp(lerp(lerp(FlameHash(i), FlameHash(i + float3(1, 0, 0)), f.x), lerp(FlameHash(i + float3(0, 1, 0)), FlameHash(i + float3(1, 1, 0)), f.x), f.y),
-                        lerp(lerp(FlameHash(i + float3(0, 0, 1)), FlameHash(i + float3(1, 0, 1)), f.x), lerp(FlameHash(i + float3(0, 1, 1)), FlameHash(i + float3(1, 1, 1)), f.x), f.y), f.z);
+            return lerp(lerp(lerp(FlameHashOn(i, cells), FlameHashOn(i + float3(1, 0, 0), cells), f.x), lerp(FlameHashOn(i + float3(0, 1, 0), cells), FlameHashOn(i + float3(1, 1, 0), cells), f.x), f.y),
+                        lerp(lerp(FlameHashOn(i + float3(0, 0, 1), cells), FlameHashOn(i + float3(1, 0, 1), cells), f.x), lerp(FlameHashOn(i + float3(0, 1, 1), cells), FlameHashOn(i + float3(1, 1, 1), cells), f.x), f.y), f.z);
+        }
+
+        float FlameNoiseMoving(float3 at, float3 rate)
+        {
+            return FlameNoise(at + EffectDrift(rate), EffectCells(rate));
         }
 
         Varyings Vert(Attributes v)
@@ -115,8 +126,7 @@ Shader "Boat/Flame"
                 float near = saturate(1.0 - distance(i.world, _WorldSpaceCameraPos) / HazeReach);
                 float strength = body * body * near * _Shimmer * i.color.a * (1.0 - _Round);
                 clip(strength - 0.01);
-                float t = _Time.y;
-                float2 wobble = float2(FlameNoise(float3(i.world.xz * 5.0, i.world.y * 4.0 - t * 5.0)), FlameNoise(float3(i.world.zx * 5.0 + 3.1, i.world.y * 4.0 - t * 4.3))) - 0.5;
+                float2 wobble = float2(FlameNoiseMoving(float3(i.world.xz * 5.0, i.world.y * 4.0), float3(0.0, 0.0, -5.0)), FlameNoiseMoving(float3(i.world.zx * 5.0 + 3.1, i.world.y * 4.0), float3(0.0, 0.0, -4.3))) - 0.5;
                 float2 suv = i.screen.xy / i.screen.w + wobble * HazeBends * strength;
                 return half4(SampleSceneColor(suv), saturate(strength * 0.5) * SoftOnTheGround(i));
             }

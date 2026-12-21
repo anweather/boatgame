@@ -2,7 +2,7 @@
 // the isle's 1728 x 1728 cells (r burning, g wet, b scorched, a smoke) set for the whole game by GroundCells with its place in the world
 // (_ValleyCellsRect: the isle's west and north edges, then one over its width and minus one over its height in metres;
 // none while its z is 0), read at a point warped at three scales and softened over four taps, so no cell's square shows
-// (X31). Burning ground glows and flickers; burnt ground is a ragged patch of char, black and stubbled where the fire has
+// (X31). Burning ground glows and flickers (on the effects' clock passed in, X49: each noise tiling along time over its loop); burnt ground is a ragged patch of char, black and stubbled where the fire has
 // just been and paling to grey ash in broad soft drifts as it ages over a minute (its scorch from FreshAsh up, X44), with clumps of singed
 // tufts left standing in it and embers glowing in the smoking char behind the front (X32); farther back mottled grey and black with bare earth
 // and streaks the fire spared along the wind (_ValleyCellsWind, X33); its colour from the ground's own noise, not each cell's, its finest grain let go where a pixel is wider than it; wet ground
@@ -10,6 +10,8 @@
 // Nothing changes where every channel is 0.
 #ifndef BOAT_VALLEY_CELLS
 #define BOAT_VALLEY_CELLS
+
+#include "EffectClock.hlsl"
 
 TEXTURE2D(_ValleyCells);
 float4 _ValleyCellsRect;
@@ -22,11 +24,21 @@ float ValleyCellsHash(float2 p)
     return frac((p.x + p.y) * p.y);
 }
 
-float ValleyCellsNoise(float2 p)
+float ValleyCellsNoise(float2 p, float2 cells)
 {
     float2 i = floor(p), f = frac(p);
     float2 u = f * f * (3.0 - 2.0 * f);
-    return lerp(lerp(ValleyCellsHash(i), ValleyCellsHash(i + float2(1, 0)), u.x), lerp(ValleyCellsHash(i + float2(0, 1)), ValleyCellsHash(i + float2(1, 1)), u.x), u.y);
+    return lerp(lerp(ValleyCellsHash(EffectTile(i, cells)), ValleyCellsHash(EffectTile(i + float2(1, 0), cells)), u.x), lerp(ValleyCellsHash(EffectTile(i + float2(0, 1), cells)), ValleyCellsHash(EffectTile(i + float2(1, 1), cells)), u.x), u.y);
+}
+
+float ValleyCellsNoise(float2 p)
+{
+    return ValleyCellsNoise(p, float2(0.0, 0.0));
+}
+
+float ValleyCellsMoving(float2 at, float time, float2 rate)
+{
+    return ValleyCellsNoise(at + time * EffectRate(rate), EffectCells(rate));
 }
 
 float ValleyCellsRagged(float2 xz)
@@ -124,10 +136,10 @@ ValleyGround ValleyCellsOnGround(half4 cells, half3 color, float2 xz, float time
     float damp = saturate(cells.g * 2.0), standing = smoothstep(0.5, 0.75, cells.g);
     color *= lerp(1.0, 0.5, damp);
     color = lerp(color, color * 0.4, standing);
-    float flicker = ValleyCellsNoise(xz * 0.9 + float2(time * 1.7, time * 1.1)) * ValleyCellsNoise(xz * 2.3 - time * 2.9);
-    float embers = smoothstep(0.5, 0.9, ValleyCellsNoise(xz * 1.6 + time * 0.25) * 0.7 + ValleyCellsNoise(xz * 4.3 - time * 0.4) * 0.3);
+    float flicker = ValleyCellsMoving(xz * 0.9, time, float2(1.7, 1.1)) * ValleyCellsMoving(xz * 2.3, time, float2(-2.9, -2.9));
+    float embers = smoothstep(0.5, 0.9, ValleyCellsMoving(xz * 1.6, time, float2(0.25, 0.25)) * 0.7 + ValleyCellsMoving(xz * 4.3, time, float2(-0.4, -0.4)) * 0.3);
     g.color = color;
-    float dying = saturate(cells.a * 2.5 - 0.5) * (1.0 - saturate(cells.r * 3.0)) * smoothstep(0.84, 0.95, ValleyCellsNoise(xz * 6.5 + time * 0.08) * 0.7 + ValleyCellsNoise(xz * 17.0 - time * 0.3) * 0.3) * middling;
+    float dying = saturate(cells.a * 2.5 - 0.5) * (1.0 - saturate(cells.r * 3.0)) * smoothstep(0.84, 0.95, ValleyCellsMoving(xz * 6.5, time, float2(0.08, 0.08)) * 0.7 + ValleyCellsMoving(xz * 17.0, time, float2(-0.3, -0.3)) * 0.3) * middling;
     float lead = ValleyCellsLead(cells);
     float far = smoothstep(LineFrom, LineBy, pixel);
     float rim = (1.0 - saturate(abs(lead - 0.3) / max(leadStep * RimPixels, 0.01))) * (1.0 - smoothstep(0.02, 0.15, cells.b));
