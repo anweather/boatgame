@@ -5,8 +5,7 @@ using System.Diagnostics;
 // of ours opens with `using var cost = Cost.Of("Class.Method");`, and the time until it returns is
 // added up under that name. `Cost.Report()` gives the milliseconds a frame each has cost since the
 // last report, dearest first (tools/cost.sh prints it), the frame's whole counting each scope once however they nest
-// (a part's own line still holds the parts inside it), and with CountsGarbage (a measure's) the garbage each made on
-// the main thread. It costs two clock readings a call. A scope
+// (a part's own line still holds the parts inside it). It costs two clock readings a call. A scope
 // opened off the main thread (a great city's fronts laid on a worker, B469) counts nothing and
 // touches no table: the worker's own steps travel by their own sums (CitySums.took).
 public static class Cost
@@ -14,7 +13,7 @@ public static class Cost
     public readonly struct Scope : System.IDisposable
     {
         readonly int id;
-        readonly long from, fromBytes;
+        readonly long from;
         readonly bool outer;
 
         public Scope(int id)
@@ -22,7 +21,6 @@ public static class Cost
             this.id = id;
             outer = id >= 0 && depth == 0;
             if (id >= 0) depth++;
-            fromBytes = id >= 0 && CountsGarbage ? System.GC.GetAllocatedBytesForCurrentThread() : -1L;
             from = id >= 0 ? Stopwatch.GetTimestamp() : 0L;
         }
 
@@ -32,21 +30,12 @@ public static class Cost
             long spent = Stopwatch.GetTimestamp() - from;
             ticks[id] += spent;
             depth--;
-            if (fromBytes >= 0L)
-            {
-                long made = System.GC.GetAllocatedBytesForCurrentThread() - fromBytes;
-                bytes[id] += made;
-                if (outer) outerBytes += made;
-            }
             if (outer) outerTicks += spent;
         }
     }
 
-    public static bool CountsGarbage { get; set; }
-
     static int depth;
-    static long outerTicks, outerBytes;
-    static long[] bytes = new long[64];
+    static long outerTicks;
 
     static readonly Dictionary<string, int> ids = new();
     static readonly List<string> names = new();
@@ -122,7 +111,6 @@ public static class Cost
             ids[name] = id = names.Count;
             names.Add(name);
             if (id >= ticks.Length) System.Array.Resize(ref ticks, ticks.Length * 2);
-            if (id >= bytes.Length) System.Array.Resize(ref bytes, ticks.Length);
         }
         return new Scope(id);
     }
@@ -140,24 +128,21 @@ public static class Cost
     {
         int frames = FrameNow() - sinceFrame;
         sinceFrame = FrameNow();
-        var rows = new List<(string name, double ms, double most, double kb)>();
+        var rows = new List<(string name, double ms, double most)>();
         int per = System.Math.Max(frames, 1);
-        double all = outerTicks * 1000.0 / Stopwatch.Frequency / per, garbage = outerBytes / 1024.0 / per;
+        double all = outerTicks * 1000.0 / Stopwatch.Frequency / per;
         outerTicks = 0;
-        outerBytes = 0;
         if (mostInAFrame.Length < ticks.Length) System.Array.Resize(ref mostInAFrame, ticks.Length);
-        if (bytes.Length < ticks.Length) System.Array.Resize(ref bytes, ticks.Length);
         for (int i = 0; i < names.Count; i++)
         {
             double ms = ticks[i] * 1000.0 / Stopwatch.Frequency / per;
             ticks[i] = 0;
-            rows.Add((names[i], ms, mostInAFrame[i], bytes[i] / 1024.0 / per));
-            bytes[i] = 0;
+            rows.Add((names[i], ms, mostInAFrame[i]));
             mostInAFrame[i] = 0.0;
         }
         rows.Sort((a, b) => b.ms.CompareTo(a.ms));
-        var sb = new System.Text.StringBuilder($"{frames} frames, ours {all:0.00} ms a frame{(CountsGarbage ? $" and {garbage:0.0} KB of garbage" : "")} (and the most in one frame)\n");
-        foreach (var (name, ms, most, kb) in rows) if (ms >= 0.005 || kb >= 0.05) sb.Append($"{ms,6:0.00}  {name}{(most > 0.0 ? $"  ({most:0.00} in one frame)" : "")}{(CountsGarbage && kb >= 0.05 ? $"  {kb:0.0} KB" : "")}\n");
+        var sb = new System.Text.StringBuilder($"{frames} frames, ours {all:0.00} ms a frame (and the most in one frame)\n");
+        foreach (var (name, ms, most) in rows) if (ms >= 0.005) sb.Append($"{ms,6:0.00}  {name}{(most > 0.0 ? $"  ({most:0.00} in one frame)" : "")}\n");
         return sb.ToString();
     }
 }

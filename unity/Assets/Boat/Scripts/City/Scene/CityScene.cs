@@ -238,7 +238,6 @@ public class CityScene : MonoBehaviour
     public const float BudgetMs = 4f, LoadingBudgetMs = 50f;
     public const int BlocksAJob = 16;
 
-    public CitySums Sums { get; private set; }
     public int SumFrames { get; private set; }
     public float SumSeconds { get; private set; }
     public int MadeFrames { get; private set; }
@@ -305,7 +304,6 @@ public class CityScene : MonoBehaviour
             Debug.LogError("CITY its sums failed on the worker: " + work.Exception);
             yield break;
         }
-        Sums = sums;
         Paving = sums.paving;
         Blocks = sums.blocks;
         Fronts = sums.fronts;
