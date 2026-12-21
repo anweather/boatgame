@@ -42,17 +42,8 @@ public class CityScene : MonoBehaviour
     public const double LetGoMsAFrame = 1.0;
     MeshCopies.Letting letting;
 
-    FirstDraws.Warming warming;
-
     void LetCopiesGo()
     {
-        if (warming != null)
-        {
-            warming.Step(Quickly ? int.MaxValue : FirstDraws.RenderersAFrame);
-            if (!warming.Done) return;
-            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY drawn first off the screen: {0} renderers over {1} frames", warming.Drawn, warming.Frames));
-            warming = null;
-        }
         if (letting == null) return;
         if (Quickly) letting.Step(double.MaxValue, long.MaxValue);
         else letting.Step(LetGoMsAFrame);
@@ -522,7 +513,6 @@ public class CityScene : MonoBehaviour
             return counted.onStreets;
         });
         Laid = true;
-        warming = new FirstDraws.Warming(transform);
         letting = new MeshCopies.Letting(transform);
         LaidAt = GameClock.Time;
         LaidAfterRaisedReally = sinceRaised;
