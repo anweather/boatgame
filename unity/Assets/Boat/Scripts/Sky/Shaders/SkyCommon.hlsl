@@ -1062,26 +1062,90 @@ float4 Rain(float3 d, float jitter, float3 air)
 }
 
 static const float CirrusHeight = 11500.0;
-static const float CombAcross = 3000.0, CombedFair = 8.0, CombedFront = 16.0, CombHook = 40000.0, CombHookBend = 1500.0, CombFuller = 0.08;
+static const float CombFlowAlong = 120000.0, CombFlowReach = 8000.0, CombBandAlong = 120000.0, CombBandAcross = 12000.0, CombBandEdge = 0.22, CombFray = 0.14;
+static const float CombVeilAlong = 24000.0, CombVeilAcross = 4000.0, CombRunLength = 6000.0, CombTuft = 2400.0;
+static const float CombStrandSpacing = 900.0, CombFibreSpacing = 330.0, CombHairSpacing = 130.0, CombThreadWidth = 0.13;
+static const float CombStackedFrom = 0.75, CombStackedLow = 0.12, CombStackedHigh = 0.5;
+
+static float CirrusLit = 1.0;
+
+float CombHash(float2 p)
+{
+    p = frac(p * float2(0.1031, 0.1030));
+    p += dot(p, p.yx + 33.33);
+    return frac((p.x + p.y) * p.x);
+}
+
+float CombThreads(float a, float c, float spacing, float px, float salt)
+{
+    float u = c / spacing, i = floor(u), f = u - i;
+    float w = max(CombThreadWidth, 0.6 * px / spacing);
+    float peak = CombThreadWidth / w;
+    float lit = 0.0;
+    [unroll] for (int k = -1; k <= 1; k++)
+    {
+        float cell = i + k;
+        float h = CombHash(float2(cell, salt));
+        float run = a / (CombRunLength * (0.5 + h)) + h * 17.0;
+        float rj = floor(run), rf = run - rj;
+        float seg = lerp(CombHash(float2(cell + 0.5, rj + salt)), CombHash(float2(cell + 0.5, rj + 1.0 + salt)), rf * rf * (3.0 - 2.0 * rf));
+        float x = (f - k - 0.15 - 0.7 * h) / w;
+        lit += exp(-x * x) * smoothstep(0.4, 0.85, seg) * (0.55 + 0.45 * frac(h * 7.13));
+    }
+    float shown = saturate(spacing / (px * 2.5) - 0.4);
+    return lerp(0.2, lit * peak, shown);
+}
+
+float CombLayer(float a, float c, float3 d, float px, float thick, out float threads)
+{
+    threads = 0.0;
+    c += (Noise2(float2(a, c) / CombFlowAlong, 0.53) - 0.5) * CombFlowReach;
+    float band = Noise2Lod(float2(a / CombBandAlong, c / CombBandAcross), 0.71, SheetLod(CirrusHeight, d, CombBandAcross / 64.0));
+    float from = 0.74 - 0.42 * thick;
+    if (band < from - CombFray) return 0.0;
+    float core = saturate((band - from) / CombBandEdge);
+    float veil = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(a / CombVeilAlong, 0.29, c / CombVeilAcross), SheetLod(CirrusHeight, d, CombVeilAcross / 64.0)).r;
+    float strands = CombThreads(a, c, CombStrandSpacing, px, 3.1);
+    float fibres = CombThreads(a * 1.3, c, CombFibreSpacing, px, 7.7);
+    float hairs = CombThreads(a * 1.7, c, CombHairSpacing, px, 11.3);
+    threads = strands * 0.55 + fibres * 0.75 + hairs * 0.5;
+    float tuft = smoothstep(0.62, 0.92, Noise2Lod(float2(a / CombTuft, c / CombTuft), 0.47, SheetLod(CirrusHeight, d, CombTuft / 64.0))) * core;
+    float frayed = saturate((band - from + CombFray) / (CombFray + 0.08));
+    float soft = smoothstep(0.2, 0.8, veil);
+    return (frayed * threads * (0.45 + 0.55 * soft) + core * core * (soft * 0.15 + tuft * 0.5)) * lerp(0.5, 1.25, thick);
+}
+
+float CombedCirrus(float2 xz, float3 d)
+{
+    float2 along = normalize(_CloudWindDir + float2(1e-4, 0.0));
+    float a = dot(xz, along), c = dot(xz, float2(-along.y, along.x));
+    float thick = saturate((_CirrusCover - 0.3) / 0.55);
+    float px = abs(CirrusHeight - _WorldSpaceCameraPos.y) * SkyPixelSpread / max(d.y * d.y, 1e-6);
+    float lookAlong = abs(dot(normalize(d.xz + float2(1e-5, 0.0)), along));
+    float stacked = smoothstep(CombStackedFrom, 1.0, lookAlong) * (1.0 - smoothstep(CombStackedLow, CombStackedHigh, d.y));
+    float threads, across;
+    float density = stacked < 0.99 ? CombLayer(a, c, d, px, thick, threads) : 0.0;
+    if (stacked > 0.01)
+    {
+        float crossed = CombLayer(c + 7300.0, -a, d, px, thick, across);
+        density = lerp(density, crossed, stacked);
+        threads = lerp(threads, across, stacked);
+    }
+    if (density <= 0.0) return 0.0;
+    CirrusLit = lerp(0.82, 1.12, saturate(threads * 0.8)) * (1.0 - 0.3 * saturate(density - 0.6));
+    return (1.0 - exp(-2.4 * density)) * 0.95;
+}
 
 float CirrusCover(float3 d)
 {
     if (d.y < 0.01 || _CirrusCover <= 0.0) return 0.0;
     float t = (CirrusHeight - _WorldSpaceCameraPos.y) / d.y;
     float2 xz = _WorldSpaceCameraPos.xz + d.xz * t + _CloudWind.xz * 2.0;
+    if (_CirrusCombed > 0.0) return CombedCirrus(xz, d) * smoothstep(0.02, 0.2, d.y);
     float3 q = float3(xz.x / 30000.0, 0.37, xz.y / 10000.0);
-    if (_CirrusCombed > 0.0)
-    {
-        float2 along = normalize(_CloudWindDir + float2(1e-4, 0.0));
-        float a = dot(xz, along), c = dot(xz, float2(-along.y, along.x));
-        float combed = lerp(CombedFair, CombedFront, saturate(_CirrusCover * 1.4 - 0.4));
-        c += (Noise2(float2(a, c) / CombHook, 0.53) - 0.5) * CombHookBend;
-        q = float3(a / (CombAcross * combed), 0.37, c / CombAcross);
-    }
     float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q, SheetLod(CirrusHeight, d, 10000.0 / 64.0)).r * 0.7
             + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q * float3(5, 1, 3), SheetLod(CirrusHeight, d, 10000.0 / 3.0 / 32.0)).r * 0.3;
-    float fibres = _CirrusCombed > 0.0 ? CombFuller : 0.0;
-    return saturate((n - (1.0 - _CirrusCover * 0.6) + fibres) * 3.0) * smoothstep(0.02, 0.2, d.y) * 0.55;
+    return saturate((n - (1.0 - _CirrusCover * 0.6)) * 3.0) * smoothstep(0.02, 0.2, d.y) * 0.55;
 }
 
 float3 CirrusSunlight(float3 d, float3 sun)
@@ -1093,7 +1157,8 @@ float3 Cirrus(float3 d, float3 sun, float3 sky)
 {
     float cover = CirrusCover(d);
     if (cover <= 0.0) return sky;
-    return lerp(sky, CirrusSunlight(d, sun) + _AmbientTop * 0.5, cover);
+    float shaded = lerp(CirrusLit, 1.0, saturate(dot(d, sun) * 1.5 - 0.3));
+    return lerp(sky, CirrusSunlight(d, sun) * shaded + _AmbientTop * 0.5, cover);
 }
 
 float CloudCrossedTowardSun(float3 from, float3 sun, float height, float thick, bool midLayer)

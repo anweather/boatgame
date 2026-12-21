@@ -1,8 +1,9 @@
-# #1491: cirrus combed by the wind aloft. From the deck 2,500 m off the home island, looking up across the wind aloft and along it; a fair day (thin cirrus) and a front coming (thick cirrus). Seed 1.
+# #1491: cirrus combed by the wind aloft. From the deck 2,500 m off the home island, looking up across the wind aloft and along it; a fair day (thin cirrus), a front coming (thick cirrus), toward a low sun, and a grey noon. Seed 1.
 # name  hour  place  yaw  pitch  fov  weather  with  near
-cirrus-fair-across   11  home:2500,2  0    35  75  humidity=0.3,overcast=0  - -
-cirrus-fair-along    11  home:2500,2  90   35  75  humidity=0.3,overcast=0  - -
+cirrus-fair-across   11  home:2500,2  0    35  75  humidity=0.3,overcast=0,cirrus=0.15  - -
+cirrus-fair-along    11  home:2500,2  90   35  75  humidity=0.3,overcast=0,cirrus=0.15  - -
 cirrus-front-across  11  home:2500,2  0    35  75  humidity=0.3,overcast=0,cirrus=1  - -
 cirrus-front-along   11  home:2500,2  90   35  75  humidity=0.3,overcast=0,cirrus=1  - -
-cirrus-front-low     16.5 home:2500,2  sun 15  75  humidity=0.3,overcast=0,cirrus=1  - -
+cirrus-front-up      11  home:2500,2  45   65  75  humidity=0.3,overcast=0,cirrus=1  - -
+cirrus-front-low     17.6 home:2500,2  sun 12  75  humidity=0.3,overcast=0,cirrus=1  - -
 cirrus-noon-grey     12  home:2500,2  0    20  60  humidity=0.5,overcast=0.6  - -
