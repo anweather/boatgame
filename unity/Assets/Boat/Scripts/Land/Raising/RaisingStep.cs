@@ -19,6 +19,12 @@ public abstract class RaisingStep
     public virtual void End(Islands islands) { }
     public virtual void Make(RaisedIsland island) { }
     public virtual void Raise(RaisedIsland island) { }
+
+    public virtual IEnumerable RaiseInParts(RaisedIsland island)
+    {
+        Raise(island);
+        yield break;
+    }
     public virtual IEnumerable Later(RaisedIsland island) { yield break; }
     public virtual IEnumerable<Mesh> Solids(RaisedIsland island) => System.Array.Empty<Mesh>();
     public virtual void Collide(RaisedIsland island) { }
