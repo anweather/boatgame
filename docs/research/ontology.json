@@ -1235,7 +1235,8 @@
      "why": "Ahead of Horizon Zero Dawn: the wind is the sail's wind, with a ladder from calm to hurricane.",
      "evidence": [
       "life-2026-12-15-horizon-zero-dawn-vegetation.md",
-      "weather-2026-12-15-farcry6-tropical-weather.md"
+      "weather-2026-12-15-farcry6-tropical-weather.md",
+      "life-2026-12-21-kodiakwhale-fluffy-foliage.md"
      ],
      "checked": "read"
     },
@@ -1247,7 +1248,22 @@
      "why": "Against the sun, fronds go dark; no light through leaves.",
      "evidence": [
       "life-2026-12-15-horizon-zero-dawn-vegetation.md",
-      "#1122"
+      "#1122",
+      "life-2026-12-21-kodiakwhale-fluffy-foliage.md",
+      "#1500"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "tree-crowns",
+     "name": "Trees' crowns",
+     "what": "How a tree's or a palm's crown is shaped and lit as leaves: the forest's clumps (ForestShapes.Lumpy), the palms' fronds (PalmShape), the grass's light (Grass.shader).",
+     "level": 2,
+     "why": "Grass and the forest's clumps are lit as one shape, as the good references do, with no overdraw; but a forest crown is solid lumps with a smooth outline and its own hard shadows inside, and a palm's crown is lit leaflet by leaflet, a speckle from 50 m on.",
+     "evidence": [
+      "life-2026-12-21-kodiakwhale-fluffy-foliage.md",
+      "#1499",
+      "#1500"
      ],
      "checked": "read"
     },
