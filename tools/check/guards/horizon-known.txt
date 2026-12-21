@@ -2,7 +2,6 @@
 # The guards are red only for a view that fails and is not here, or one here that now passes. Moved only by the curator's commit.
 # A line whose third word is @pc or @mac holds on that machine alone (#1425); one with no mark on both.
 # A line whose next word is noisy (after its mark, if any) may pass or fail without red, named noisy either way: a view whose own takes straddle the limit (the curator, 2026-12-20).
-hz-0000-storm haze the night sea brighter than the sky just over the line
 hz-2000-storm haze the night sea brighter than the sky just over the line
 under-3m flat one flat colour, no water to be seen (T60)
 under-3m block seen from under the sea, a flat band standing on the line, not water (T60)
@@ -10,7 +9,7 @@ under-10m flat one flat colour, no water to be seen (T60)
 under-10m block seen from under the sea, a flat band standing on the line, not water (T60)
 under-30m flat one flat colour, no water to be seen (T60)
 under-0.5m flat a swimmer under the surface: water with no seabed or fish to give it texture; the underwater look is F19, not the horizon
-under-0.5m block a swimmer under the surface: the underside of the surface as a pale flat band (F19)
+under-0.5m haze a swimmer under the surface: since #1505 the surface from below is a bright rippled sheet just where the rule looks for the line, read as haze; the underwater look, not the horizon (#1508)
 under-30m block a swimmer at 25 m: near black, no seabed (F19)
 hz-0618-storm haze a low sun under a storm: the rain's grey under the line before the foam begins, 1.2 degrees (develop on the Mac 1.17, B389)
 flat-500m-noon haze the flat world from 500 m: the haze's pale band at the line stands a degree over the sea (develop on the Mac 1.00, B389)

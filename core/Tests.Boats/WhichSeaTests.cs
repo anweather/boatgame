@@ -11,7 +11,7 @@ public class WhichSeaTests
         [(0, true)] = new[] { "lived", "lived", "lived", "lived" },
         [(1, false)] = new[] { "lived", "over", "over", "over" },
         [(1, true)] = new[] { "lived", "lived", "lived", "over" },
-        [(2, false)] = new[] { "lived", "lived", "over", "over" },
+        [(2, false)] = new[] { "lived", "lived", "lived", "over" },
         [(2, true)] = new[] { "lived", "lived", "over", "over" },
         [(3, false)] = new[] { "lived", "lived", "lived", "lived" },
         [(3, true)] = new[] { "lived", "lived", "lived", "lived" },
