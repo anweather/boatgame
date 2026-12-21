@@ -93,6 +93,8 @@ public class Birds : MonoBehaviour
 
     public static float Hour => SkyInScene.Handed.Here ? SkyInScene.Handed.Hour : 12f;
 
+    public const string Looking = "Birds.Look", Flying = "Birds.Fly", Drawing = "Birds.Draw", Planning = "Birds.Plan";
+
     void Update()
     {
         using var cost = Cost.Of("Birds.Update");
@@ -103,12 +105,14 @@ public class Birds : MonoBehaviour
         double clock = GameClock.World;
         if (GameClock.Reached(nextLook))
         {
+            using var looking = Cost.Of(Looking);
             nextLook = GameClock.Next(2f);
             Look(new Vector2(eye.x, eye.z), hour, clock);
         }
         frame++;
-        foreach (var flock in flocks.Values) Fly(flock, eye, hour, clock, dt);
-        Draw();
+        using (Cost.Of(Flying))
+            foreach (var flock in flocks.Values) Fly(flock, eye, hour, clock, dt);
+        using (Cost.Of(Drawing)) Draw();
     }
 
     void Look(Vector2 eye, float hour, double clock)
@@ -159,7 +163,8 @@ public class Birds : MonoBehaviour
                 continue;
             }
             if (!f.live[i] && (frame + i) % UnseenEvery != 0) continue;
-            var plan = colony.At(i, hour, clock, f.storm, shared);
+            BirdAt plan;
+            using (Cost.Of(Planning)) plan = colony.At(i, hour, clock, f.storm, shared);
             f.plan[i] = plan;
             float away = (plan.at - eye).sqrMagnitude;
             if (!f.live[i])
