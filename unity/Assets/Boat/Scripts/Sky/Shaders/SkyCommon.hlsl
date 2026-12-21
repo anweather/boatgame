@@ -45,7 +45,7 @@ float4 _CloudRegionRect;
 float2 _CloudWindDir;
 float4 _CloudWind;
 float4 _RainFall;
-float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover;
+float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover, _CirrusCombed;
 TEXTURE2D(_CloudCeilings); SAMPLER(sampler_CloudCeilings);
 float _SeaLevel;
 float3 _SunDirection, _SunColor;
@@ -1062,6 +1062,7 @@ float4 Rain(float3 d, float jitter, float3 air)
 }
 
 static const float CirrusHeight = 11500.0;
+static const float CombAcross = 3000.0, CombedFair = 8.0, CombedFront = 16.0, CombHook = 40000.0, CombHookBend = 1500.0, CombFuller = 0.08;
 
 float CirrusCover(float3 d)
 {
@@ -1069,9 +1070,18 @@ float CirrusCover(float3 d)
     float t = (CirrusHeight - _WorldSpaceCameraPos.y) / d.y;
     float2 xz = _WorldSpaceCameraPos.xz + d.xz * t + _CloudWind.xz * 2.0;
     float3 q = float3(xz.x / 30000.0, 0.37, xz.y / 10000.0);
+    if (_CirrusCombed > 0.0)
+    {
+        float2 along = normalize(_CloudWindDir + float2(1e-4, 0.0));
+        float a = dot(xz, along), c = dot(xz, float2(-along.y, along.x));
+        float combed = lerp(CombedFair, CombedFront, saturate(_CirrusCover * 1.4 - 0.4));
+        c += (Noise2(float2(a, c) / CombHook, 0.53) - 0.5) * CombHookBend;
+        q = float3(a / (CombAcross * combed), 0.37, c / CombAcross);
+    }
     float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q, SheetLod(CirrusHeight, d, 10000.0 / 64.0)).r * 0.7
             + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q * float3(5, 1, 3), SheetLod(CirrusHeight, d, 10000.0 / 3.0 / 32.0)).r * 0.3;
-    return saturate((n - (1.0 - _CirrusCover * 0.6)) * 3.0) * smoothstep(0.02, 0.2, d.y) * 0.55;
+    float fibres = _CirrusCombed > 0.0 ? CombFuller : 0.0;
+    return saturate((n - (1.0 - _CirrusCover * 0.6) + fibres) * 3.0) * smoothstep(0.02, 0.2, d.y) * 0.55;
 }
 
 float3 CirrusSunlight(float3 d, float3 sun)
