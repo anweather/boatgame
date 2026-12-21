@@ -120,11 +120,26 @@ public sealed class PlantStand
 
     static void Shapes()
     {
-        if (meshes != null && meshes[0] != null) return;
+        foreach (var _ in ShapesInParts(double.MaxValue)) { }
+    }
+
+    public static System.Collections.IEnumerable ShapesInParts(double msAFrame)
+    {
         Prepare();
-        meshes = new Mesh[shapes.Length];
-        for (int k = 0; k < shapes.Length; k++) meshes[k] = Make(shapes[k], Names[k]);
-        gloryClosed = Make(gloryClosedShape, "Vine closed");
+        if (meshes == null || meshes.Length != shapes.Length) meshes = new Mesh[shapes.Length];
+        long from = GameClock.Ticks;
+        double most = msAFrame * GameClock.TicksASecond / 1000.0;
+        for (int k = 0; k < shapes.Length; k++)
+        {
+            if (meshes[k] != null) continue;
+            meshes[k] = Make(shapes[k], Names[k]);
+            if (GameClock.Ticks - from >= most)
+            {
+                yield return null;
+                from = GameClock.Ticks;
+            }
+        }
+        if (gloryClosed == null) gloryClosed = Make(gloryClosedShape, "Vine closed");
     }
 
     internal static Mesh Make(ForestShapes.Shape s, string name)
