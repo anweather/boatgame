@@ -46,6 +46,7 @@ float2 _CloudWindDir;
 float4 _CloudWind;
 float4 _RainFall;
 float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover;
+float4 _CloudShine;
 TEXTURE2D(_CloudCeilings); SAMPLER(sampler_CloudCeilings);
 float _SeaLevel;
 float3 _SunDirection, _SunColor;
@@ -933,6 +934,7 @@ float3 FarCloudMeltsInto(float3 d, float3 behind, float3 own)
     return lerp(behind + glow, own, DeckAlong(d, under, near, beyond) * saturate(_Night.x));
 }
 
+static const float SilverLobe = 0.9, SilverThin = 0.6, PowderDepth = 6.0, ValleyDark = 0.35, ValleyRise = 2.5;
 static const float CloudSeenNowhere = 1.0e7;
 static float CloudSeenAt = CloudSeenNowhere;
 
@@ -953,6 +955,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
 
     float mu = dot(d, sun);
     float phase = lerp(Phase(mu, -0.15), Phase(mu, 0.7), 0.45);
+    float silver = _CloudShine.x * Phase(mu, SilverLobe);
+    float away = saturate(0.5 - 0.5 * mu);
     float body = lerp(1.0, LowSunBody, RaysShown(sun));
     float breaks = SunBreaksThrough(sun);
     float3 underGlow = breaks > 0.0 ? SunAt(0.0, sun) * BreakUnderGlow * breaks * lerp(1.0, phase, 0.5) : 0.0;
@@ -996,8 +1000,11 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
         {
             float od = TowardSun(p, sun, inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3);
             float sunlit = max(exp(-od), 0.65 * exp(-0.22 * od) * body) * phase;
+            if (_CloudShine.x > 0.0) sunlit += silver * exp(-SilverThin * od) * (1.0 - storm);
+            if (_CloudShine.y > 0.0) sunlit *= lerp(1.0, 1.0 - exp(-PowderDepth * dens * _CloudDensity * ds), _CloudShine.y * away);
             float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.35 * od) * 0.4;
             float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * lerp(1.0, 0.3, storm * StormShadeBelow(p.y))
+                * (_CloudShine.z > 0.0 ? lerp(1.0, ValleyDark + (1.0 - ValleyDark) * saturate(local * ValleyRise), _CloudShine.z) : 1.0)
                 * (0.45 + 0.55 * exp(-0.04 * od)) * (p.y < 4000.0 ? lerp(0.5, 1.0, _SunDim) : 1.0) * (1.0 - MurkSkyLight * _StormMurk);
             float3 l = SunAt(p.y, sun) * _CloudLight * (sunlit + seep * body) * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y) * (1.0 - breaks)) * (1.0 - MurkSun * _StormMurk) + ambient + FlashInCloud(p)
                 + underGlow * exp(-BreakGlowThrough * od) * saturate(1.0 - local * 3.0);
@@ -1062,6 +1069,7 @@ float4 Rain(float3 d, float jitter, float3 air)
 }
 
 static const float CirrusHeight = 11500.0;
+static const float CombAcross = 3000.0, CombedFair = 8.0, CombedFront = 16.0, CombHook = 40000.0, CombHookBend = 1500.0, CombFuller = 0.08;
 
 float CirrusCover(float3 d)
 {
@@ -1069,9 +1077,18 @@ float CirrusCover(float3 d)
     float t = (CirrusHeight - _WorldSpaceCameraPos.y) / d.y;
     float2 xz = _WorldSpaceCameraPos.xz + d.xz * t + _CloudWind.xz * 2.0;
     float3 q = float3(xz.x / 30000.0, 0.37, xz.y / 10000.0);
+    if (_CloudShine.w > 0.0)
+    {
+        float2 along = normalize(_CloudWindDir + float2(1e-4, 0.0));
+        float a = dot(xz, along), c = dot(xz, float2(-along.y, along.x));
+        float combed = lerp(CombedFair, CombedFront, saturate(_CirrusCover * 1.4 - 0.4));
+        c += (Noise2(float2(a, c) / CombHook, 0.53) - 0.5) * CombHookBend;
+        q = float3(a / (CombAcross * combed), 0.37, c / CombAcross);
+    }
     float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q, SheetLod(CirrusHeight, d, 10000.0 / 64.0)).r * 0.7
             + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q * float3(5, 1, 3), SheetLod(CirrusHeight, d, 10000.0 / 3.0 / 32.0)).r * 0.3;
-    return saturate((n - (1.0 - _CirrusCover * 0.6)) * 3.0) * smoothstep(0.02, 0.2, d.y) * 0.55;
+    float fibres = _CloudShine.w > 0.0 ? CombFuller : 0.0;
+    return saturate((n - (1.0 - _CirrusCover * 0.6) + fibres) * 3.0) * smoothstep(0.02, 0.2, d.y) * 0.55;
 }
 
 float3 CirrusSunlight(float3 d, float3 sun)

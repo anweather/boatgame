@@ -1,0 +1,11 @@
+# #1492: silver edges toward a low sun, from the deck. 2,500 m off the home island over open sea, eye 2 m up, toward the sun and away, sun about 8, 3 and 1 degrees up; noon toward the sun high and a storm toward the sun to show they do not change. Seed 1.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+deck-sun8-into   17.40  home:2500,2  sun      8   60  humidity=0.45,overcast=0.2  - -
+deck-sun3-into   17.80  home:2500,2  sun      6   60  humidity=0.45,overcast=0.2  - -
+deck-sun1-into   18.00  home:2500,2  sun      5   60  humidity=0.45,overcast=0.2  - -
+deck-sun3-away   17.80  home:2500,2  sun+180  10  60  humidity=0.45,overcast=0.2  - -
+deck-sun1-away   18.00  home:2500,2  sun+180  10  60  humidity=0.45,overcast=0.2  - -
+deck-noon-up     12.5   home:2500,2  sun      40  70  humidity=0.45,overcast=0.2  - -
+deck-noon        12.5   home:2500,2  sun+180  10  60  humidity=0.45,overcast=0.2  - -
+deck-storm-sun   17.80  home:2500,2  270      10  60  humidity=0.4,storm=15@270:0.9  - -
+storm-edge       14     sea:300,1.7  0        4   60  humidity=0.3,storm=6.4@35:0.8  - -
