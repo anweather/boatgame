@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// The hurried passage in a build (C72's CityPassage): started with the island maker's islands on and aboard (-made-islands -aboard -passage <folder>), the raft (or with --ship the ship) jumped off the village's dock head and sailed by the tool's helm to the great city nearest home, the player sitting and sitting again after each stop, a PASSAGE line a real minute and the real minutes, the world minutes at each top, the stops and what was told at the end; --rate measures the world's speed on open sea plain and hurried at its top instead, --film films two minutes hurried through an ordinary weather's first signs (film/*.jpg, film.wav, made into passage-film.mp4); --frames <n> holds the game to n frames a second. Prints the lines. Build first (node tools/make/build.mjs). Takes the graphics lock.
+// The hurried passage in a build (C72's CityPassage): started with the island maker's islands on and aboard (-made-islands -aboard -passage <folder>), the raft (or with --ship the ship) jumped off the village's dock head and sailed by the tool's helm to the great city nearest home (--to <n>: the nth nearest, B365), the player sitting and sitting again after each stop, a PASSAGE line a real minute and the real minutes, the world minutes at each top, the stops and what was told at the end; --rate measures the world's speed on open sea plain and hurried at its top instead, --film films two minutes hurried through an ordinary weather's first signs (film/*.jpg, film.wav, made into passage-film.mp4); --frames <n> holds the game to n frames a second. Prints the lines. Build first (node tools/make/build.mjs). Takes the graphics lock.
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { startGame, stopGames } from '../../lib/machine.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = 'node tools/measure/play/passage.mjs <folder> [--ship] [--rate | --film] [--frames <n>] [--size 1920x1080] [--minutes 200] [--game <a copy of the build exe>]';
+const usage = 'node tools/measure/play/passage.mjs <folder> [--ship] [--to <n>] [--rate | --film] [--frames <n>] [--size 1920x1080] [--minutes 200] [--game <a copy of the build exe>]';
 const args = process.argv.slice(2);
 if (!args[0] || args.includes('--help')) { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
@@ -19,7 +19,7 @@ const film = args.includes('--film');
 mkdirSync(folder, { recursive: true });
 rmSync(log, { force: true });
 await take('passage.mjs');
-const asked = ['-passage', folder, ...(args.includes('--ship') ? ['-passage-ship'] : []), ...(args.includes('--rate') ? ['-passage-rate'] : []), ...(film ? ['-passage-film'] : []), ...(frames ? ['-passage-frames', frames] : [])];
+const asked = ['-passage', folder, ...(args.includes('--ship') ? ['-passage-ship'] : []), ...(flag('--to', '') ? ['-passage-to', flag('--to', '')] : []), ...(args.includes('--rate') ? ['-passage-rate'] : []), ...(film ? ['-passage-film'] : []), ...(frames ? ['-passage-frames', frames] : [])];
 const child = startGame(['-made-islands', '-aboard', ...asked, '-logFile', log, '-screen-width', width, '-screen-height', height, '-screen-fullscreen', '0'], { saves: args.includes('--ship') ? 'passage-ship' : 'passage', ...(flag('--game', '') ? { game: path.resolve(flag('--game', '')) } : {}) });
 const began = Date.now();
 let text = '';

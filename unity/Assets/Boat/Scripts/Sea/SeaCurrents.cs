@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// W15's proposal, a study and no part of play: the sea's currents, fixed by the seed and the islands' places. A stream runs down the middle of each of W14's wind belts with the belt's wind, so the streams of two belts side by side run opposite ways; and between two islands whose shores lie close a channel current runs through the gap the way the nearer stream runs, faster the narrower the gap. Read at its edge by a line of foam, a change of the water's colour, and kelp and birds gathered along it.
+// The sea's steady currents (W15's, in play since W18; the boats read them through SeaCurrentWaters): the sea's currents, fixed by the seed and the islands' places. A stream runs down the middle of each of W14's wind belts with the belt's wind, so the streams of two belts side by side run opposite ways; and between two islands whose shores lie close a channel current runs through the gap the way the nearer stream runs, faster the narrower the gap. Read at its edge by a line of foam, a change of the water's colour, and kelp and birds gathered along it.
 public sealed class SeaCurrents
 {
     public const float StreamSpeed = 0.9f, StreamHalf = 1500f, StreamFade = 1000f;

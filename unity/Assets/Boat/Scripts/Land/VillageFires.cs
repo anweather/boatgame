@@ -146,6 +146,22 @@ public partial class Village
         fade.color = g;
     }
 
+    public const int BuildingSmokeMost = 900;
+
+    public ParticleSystem BuildingSmoke()
+    {
+        if (smoke == null) return null;
+        var ps = Smoke("Burning buildings' smoke", transform.position, 0f, 23);
+        var main = ps.main;
+        main.maxParticles = BuildingSmokeMost;
+        main.prewarm = false;
+        var fade = ps.colorOverLifetime;
+        var g = fade.color.gradient;
+        g.SetKeys(new[] { new GradientColorKey(SmokeSooty, 0f), new GradientColorKey(SmokeSooty, 0.15f), new GradientColorKey(new Color(0.42f, 0.4f, 0.38f), 0.45f), new GradientColorKey(SmokePale, 1f) }, g.alphaKeys);
+        fade.color = g;
+        return ps;
+    }
+
     public const float SmokeFromTips = 1.9f;
     static readonly Color SmokeSooty = new(0.22f, 0.2f, 0.19f);
 

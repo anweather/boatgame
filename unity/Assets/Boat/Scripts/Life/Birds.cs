@@ -49,6 +49,7 @@ public class Birds : MonoBehaviour
     readonly List<Colony> scratch = new();
     readonly Dictionary<int, Flock> flocks = new();
     readonly List<int> gone = new();
+    readonly List<Vector3> chasers = new();
     readonly Dictionary<BirdKind, Mesh> meshes = new();
     readonly Dictionary<BirdKind, Material> materials = new();
     readonly Matrix4x4[] matrices = new Matrix4x4[1023];
@@ -93,6 +94,8 @@ public class Birds : MonoBehaviour
 
     public static float Hour => SkyInScene.Handed.Here ? SkyInScene.Handed.Hour : 12f;
 
+    public const string Looking = "Birds.Look", Flying = "Birds.Fly", Drawing = "Birds.Draw";
+
     void Update()
     {
         using var cost = Cost.Of("Birds.Update");
@@ -103,12 +106,17 @@ public class Birds : MonoBehaviour
         double clock = GameClock.World;
         if (GameClock.Reached(nextLook))
         {
+            using var looking = Cost.Of(Looking);
             nextLook = GameClock.Next(2f);
             Look(new Vector2(eye.x, eye.z), hour, clock);
         }
         frame++;
-        foreach (var flock in flocks.Values) Fly(flock, eye, hour, clock, dt);
-        Draw();
+        using (Cost.Of(Flying))
+        {
+            GatherChasers();
+            foreach (var flock in flocks.Values) Fly(flock, eye, hour, clock, dt);
+        }
+        using (Cost.Of(Drawing)) Draw();
     }
 
     void Look(Vector2 eye, float hour, double clock)
@@ -139,6 +147,17 @@ public class Birds : MonoBehaviour
             flock.robs = colony.kind.pirate ? Colony.Robbed(seed, colony, hour, clock, Storm, scratch, scratchIslands) : null;
         }
         foreach (int key in gone) flocks.Remove(key);
+    }
+
+    void GatherChasers()
+    {
+        chasers.Clear();
+        foreach (var other in flocks.Values)
+        {
+            if (!other.colony.kind.pirate && !other.colony.kind.hunter) continue;
+            for (int j = 0; j < other.colony.count; j++)
+                if (other.live[j]) chasers.Add(other.at[j]);
+        }
     }
 
     static float Storm(Vector2 xz) => SkyInScene.Handed.Here ? SkyInScene.Handed.WeatherAt(xz).storm : 0f;
@@ -281,16 +300,11 @@ public class Birds : MonoBehaviour
                 if (sq < apart * apart && sq > 1e-4f) push += d * ((apart - Mathf.Sqrt(sq)) / Mathf.Sqrt(sq) * 5f);
             }
             if (!kind.pirate && !kind.hunter)
-                foreach (var other in flocks.Values)
+                foreach (var chaser in chasers)
                 {
-                    if (!other.colony.kind.pirate && !other.colony.kind.hunter) continue;
-                    for (int j = 0; j < other.colony.count; j++)
-                    {
-                        if (!other.live[j]) continue;
-                        var d = f.at[i] - other.at[j];
-                        float sq = d.sqrMagnitude;
-                        if (sq < 40f * 40f && sq > 0.01f) push += d.normalized * (22f * (1f - Mathf.Sqrt(sq) / 40f)) + Vector3.down * 3f;
-                    }
+                    var d = f.at[i] - chaser;
+                    float sq = d.sqrMagnitude;
+                    if (sq < 40f * 40f && sq > 0.01f) push += d.normalized * (22f * (1f - Mathf.Sqrt(sq) / 40f)) + Vector3.down * 3f;
                 }
             f.speed[i] += push * dt;
             f.at[i] += f.speed[i] * dt;

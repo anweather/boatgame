@@ -47,7 +47,7 @@ public static class CityWeighed
         {
             w.meshes++;
             long bytes = 0;
-            for (int s = 0; s < m.vertexBufferCount; s++) bytes += (long)m.GetVertexBufferStride(s) * m.vertexCount;
+            bytes += VertexBytes(m);
             long indices = 0;
             for (int sub = 0; sub < m.subMeshCount; sub++) indices += m.GetIndexCount(sub);
             bytes += indices * (m.indexFormat == UnityEngine.Rendering.IndexFormat.UInt32 ? 4 : 2);
@@ -83,7 +83,7 @@ public static class CityWeighed
                 var m = f.sharedMesh;
                 draws[level] += m.subMeshCount;
                 for (int sub = 0; sub < m.subMeshCount; sub++) triangles[level] += m.GetIndexCount(sub) / 3;
-                for (int s = 0; s < m.vertexBufferCount; s++) bytes[level] += (long)m.GetVertexBufferStride(s) * m.vertexCount;
+                bytes[level] += VertexBytes(m);
             }
             if (tile) tiles++;
         }
@@ -91,6 +91,23 @@ public static class CityWeighed
         for (int i = 0; i < names.Length; i++) said.AppendFormat(System.Globalization.CultureInfo.InvariantCulture, "; {0} {1:N0} draws, {2:N0} triangles, {3:0.00} MB", names[i].ToLowerInvariant(), draws[i], triangles[i], bytes[i] / 1048576.0);
         return said.ToString();
     }
+
+    static readonly List<UnityEngine.Rendering.VertexAttributeDescriptor> attributes = new();
+
+    public static long VertexBytes(Mesh m)
+    {
+        m.GetVertexAttributes(attributes);
+        long stride = 0;
+        foreach (var a in attributes) stride += (long)FormatBytes(a.format) * a.dimension;
+        return stride * m.vertexCount;
+    }
+
+    static int FormatBytes(UnityEngine.Rendering.VertexAttributeFormat format) => format switch
+    {
+        UnityEngine.Rendering.VertexAttributeFormat.Float32 or UnityEngine.Rendering.VertexAttributeFormat.UInt32 or UnityEngine.Rendering.VertexAttributeFormat.SInt32 => 4,
+        UnityEngine.Rendering.VertexAttributeFormat.UNorm8 or UnityEngine.Rendering.VertexAttributeFormat.SNorm8 or UnityEngine.Rendering.VertexAttributeFormat.UInt8 or UnityEngine.Rendering.VertexAttributeFormat.SInt8 => 1,
+        _ => 2,
+    };
 
     public static int LetGo(Transform under)
     {
