@@ -1561,7 +1561,8 @@
       "craft-2026-12-15-no-mans-sky-continuous-generation.md",
       "#1128",
       "#1170",
-      "#1171"
+      "#1171",
+      "craft-2026-12-21-sea-of-thieves-automated-testing.md"
      ],
      "checked": "read"
     },
@@ -1620,11 +1621,14 @@
      "name": "The game's checks",
      "what": "Golden views, the scripted runs, the two-player check, the lint (tools/).",
      "level": 3,
-     "why": "Built and run each merge; no reference read.",
+     "why": "Level with Sea of Thieves on the kinds of check and the gate, ahead in testing the tests (planted faults, the replay) and skipping what passed; behind: tests are picked by the names they follow, not by what they ran, and flaky checks are kept by hand.",
      "evidence": [
-      "docs/work/how-we-work.md"
+      "docs/work/how-we-work.md",
+      "craft-2026-12-21-sea-of-thieves-automated-testing.md",
+      "#1497",
+      "#1498"
      ],
-     "checked": "built"
+     "checked": "read"
     },
     {
      "id": "playtest-paths",
