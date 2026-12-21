@@ -8,8 +8,10 @@ public class VillagePatches : MonoBehaviour
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
+    public const float MassWide = 0.9f, MassHigh = 1.3f, MassLife = 1.2f;
+    public const int FlamesMost = 300;
     public const float TorchReach = 0.6f, ThatchGoneAt = 0.5f, PanelCharredAt = 0.35f, ChecksCharEvery = 1f, CharOut = 0.12f, EmitsEvery = 0.1f, WindFull = 8f;
-    public const int StepsAFrame = 8, FlamesAtOnce = 90, SmokesAtOnce = 50;
+    public const int StepsAFrame = 8, MassesAtOnce = 20, SmokesAtOnce = 50;
 
     public static VillagePatches Instance { get; private set; }
 
@@ -459,22 +461,9 @@ public class VillagePatches : MonoBehaviour
     void Sparks()
     {
         var flameMaterial = Village.Instance != null ? Village.Instance.FlameMaterial : null;
-        flames = Particles("Village flames", flameMaterial, 900, 0.1f);
-        var r = flames.GetComponent<ParticleSystemRenderer>();
-        r.renderMode = ParticleSystemRenderMode.Stretch;
-        r.velocityScale = 0.28f;
-        r.lengthScale = 1.6f;
-        var noise = flames.noise;
-        noise.enabled = true;
-        noise.strength = 0.55f;
-        noise.frequency = 1.6f;
-        noise.scrollSpeed = 0.8f;
-        noise.quality = ParticleSystemNoiseQuality.Low;
-        var fade = flames.colorOverLifetime;
-        var g = new Gradient();
-        g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.92f, 0.62f), 0f), new GradientColorKey(new Color(1f, 0.55f, 0.15f), 0.3f), new GradientColorKey(new Color(0.75f, 0.18f, 0.05f), 0.75f), new GradientColorKey(new Color(0.3f, 0.1f, 0.05f), 1f) },
-            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.08f), new GradientAlphaKey(0.75f, 0.55f), new GradientAlphaKey(0f, 1f) });
-        fade.color = g;
+        flames = Particles("Village flames", FireOption.For(flameMaterial, "ship"), FlamesMost, 0.1f);
+        FireOption.Streams(flames.GetComponent<ParticleSystemRenderer>());
+        FireOption.Masses(flames);
         var shader = Shader.Find("Boat/Smoke");
         smoke = Particles("Village smoke", shader != null ? new Material(shader) { hideFlags = HideFlags.DontSave } : null, 600, 2.4f);
         var lightGo = new GameObject("Village fire's light");
@@ -524,7 +513,7 @@ public class VillagePatches : MonoBehaviour
         int total = Burning, burning = 0, smoking = 0;
         var middle = Vector3.zero;
         var ep = new ParticleSystem.EmitParams();
-        int flameStride = Mathf.Max(1, total / FlamesAtOnce);
+        int flameStride = Mathf.Max(1, total / MassesAtOnce);
         int smokeLeft = SmokesAtOnce;
         foreach (var b in buildings)
         {
@@ -542,11 +531,11 @@ public class VillagePatches : MonoBehaviour
                     uint h = (uint)(i * 2654435761u) ^ (uint)(stride * 40503);
                     float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f, k = ((h >> 20) & 1023) / 1023f;
                     ep.position = w + new Vector3(u - 0.5f, 0.05f, v - 0.5f) * 0.3f;
-                    ep.velocity = Vector3.up * (1.4f + 1.0f * k) + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * 0.12f, 0.8f) : Vector3.zero);
-                    ep.startSize = 0.35f + 0.35f * u;
-                    ep.startLifetime = 0.6f + 0.5f * v;
+                    ep.velocity = Vector3.up * (0.25f + 0.2f * k) + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * 0.05f, 0.4f) : Vector3.zero);
+                    ep.startSize3D = new Vector3(MassWide * (0.8f + 0.4f * u), MassHigh * (0.8f + 0.4f * k), 1f);
+                    ep.startLifetime = MassLife * (0.85f + 0.3f * v);
                     ep.startColor = Color.white;
-                    flames.Emit(ep, 2);
+                    flames.Emit(ep, 1);
                     continue;
                 }
                 if (smokeLeft <= 0) continue;

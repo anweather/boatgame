@@ -10,8 +10,6 @@ public partial class Village
         light.color = new Color(1f, 0.4f, 0.12f);
         light.range = BonfireReach * Mathf.Sqrt(size);
         FireShadow.Cast(light);
-        FireOption.Bonfire(ps, size);
-        ps.GetComponent<ParticleSystemRenderer>().sharedMaterial = FireOption.For(flameMaterial, "bonfire");
         licks = FireOption.Licks(transform, at - Vector3.up * FireOption.BonfireLow, flameMaterial, "bonfire", size, (uint)(seed * 3571 + 7));
         sparks = Sparks(at + Vector3.up * 0.4f, size);
         fires.Add((light, ps, size));
@@ -132,17 +130,9 @@ public partial class Village
         shape.angle = 9f;
         shape.radius = 0.28f * size;
         shape.rotation = new Vector3(-90f, 0f, 0f);
-        var fade = ps.colorOverLifetime;
-        fade.enabled = true;
-        var g = new Gradient();
-        g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.9f, 0.6f), 0f), new GradientColorKey(new Color(1f, 0.45f, 0.12f), 0.45f), new GradientColorKey(new Color(0.5f, 0.1f, 0.03f), 1f) },
-            FlameLife.Fades);
-        fade.color = g;
-        var shrink = ps.sizeOverLifetime;
-        shrink.enabled = true;
-        shrink.size = FlameLife.Size;
+        FireOption.Bonfire(ps, size);
         var r = go.GetComponent<ParticleSystemRenderer>();
-        r.sharedMaterial = flameMaterial;
+        r.sharedMaterial = FireOption.For(flameMaterial, "bonfire");
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         return (light, ps);
     }

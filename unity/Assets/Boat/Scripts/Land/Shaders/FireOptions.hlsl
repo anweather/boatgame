@@ -1,4 +1,4 @@
-// The game's fire as Flame.shader draws it with _FireMode 1 (X40's B, chosen in X38; World/FireOption): X37's baked flipbook blended along its motion, cooled, sooted and torn by day.
+// The game's fire as Flame.shader draws it (X40's B, chosen in X38, the only fire since X39; World/FireOption): X37's baked flipbook blended along its motion, cooled, sooted and torn by day.
 #ifndef BOAT_FIRE_OPTIONS
 #define BOAT_FIRE_OPTIONS
 
