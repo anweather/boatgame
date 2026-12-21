@@ -1062,57 +1062,45 @@ float4 Rain(float3 d, float jitter, float3 air)
 }
 
 static const float CirrusHeight = 11500.0;
-static const float CombFlowAlong = 120000.0, CombFlowReach = 8000.0, CombBandAlong = 120000.0, CombBandAcross = 12000.0, CombBandEdge = 0.22, CombFray = 0.14;
-static const float CombVeilAlong = 24000.0, CombVeilAcross = 4000.0, CombRunLength = 6000.0, CombTuft = 2400.0;
-static const float CombStrandSpacing = 900.0, CombFibreSpacing = 330.0, CombHairSpacing = 130.0, CombThreadWidth = 0.13;
-static const float CombStackedFrom = 0.75, CombStackedLow = 0.12, CombStackedHigh = 0.5;
+static const float WispCellAlong = 9000.0, WispCellAcross = 9000.0, WispLength = 15000.0, WispWidth = 0.19, WispHook = 0.9;
+static const float WispSpread = 0.5, WispTurn = 2.0, WispTurnSize = 60000.0, WispGroupSize = 40000.0, WispFair = 0.22, WispFront = 1.0;
+static const float WispThreadWidth = 0.13;
 
 static float CirrusLit = 1.0;
 
-float CombHash(float2 p)
+float WispHash(float2 p)
 {
     p = frac(p * float2(0.1031, 0.1030));
     p += dot(p, p.yx + 33.33);
     return frac((p.x + p.y) * p.x);
 }
 
-float CombThreads(float a, float c, float spacing, float px, float salt)
+float WispNoise(float2 p, float salt)
 {
-    float u = c / spacing, i = floor(u), f = u - i;
-    float w = max(CombThreadWidth, 0.6 * px / spacing);
-    float peak = CombThreadWidth / w;
+    float2 i = floor(p), f = p - i, s = f * f * (3.0 - 2.0 * f);
+    float a = WispHash(i + float2(salt, 0.0)), b = WispHash(i + float2(1.0 + salt, 0.0));
+    float c = WispHash(i + float2(salt, 1.0)), e = WispHash(i + float2(1.0 + salt, 1.0));
+    return lerp(lerp(a, b, s.x), lerp(c, e, s.x), s.y);
+}
+
+float WispThreads(float u, float v, float spacing, float px, float salt, float runLength)
+{
+    float t = v / spacing, i = floor(t), f = t - i;
+    float w = max(WispThreadWidth, 0.6 * px / spacing);
+    float peak = WispThreadWidth / w;
     float lit = 0.0;
     [unroll] for (int k = -1; k <= 1; k++)
     {
         float cell = i + k;
-        float h = CombHash(float2(cell, salt));
-        float run = a / (CombRunLength * (0.5 + h)) + h * 17.0;
+        float h = WispHash(float2(cell, salt));
+        float run = u / (runLength * (0.5 + h)) + h * 17.0;
         float rj = floor(run), rf = run - rj;
-        float seg = lerp(CombHash(float2(cell + 0.5, rj + salt)), CombHash(float2(cell + 0.5, rj + 1.0 + salt)), rf * rf * (3.0 - 2.0 * rf));
+        float seg = lerp(WispHash(float2(cell + 0.5, rj + salt)), WispHash(float2(cell + 0.5, rj + 1.0 + salt)), rf * rf * (3.0 - 2.0 * rf));
         float x = (f - k - 0.15 - 0.7 * h) / w;
-        lit += exp(-x * x) * smoothstep(0.4, 0.85, seg) * (0.55 + 0.45 * frac(h * 7.13));
+        lit += exp(-x * x) * smoothstep(0.35, 0.8, seg) * (0.55 + 0.45 * frac(h * 7.13));
     }
     float shown = saturate(spacing / (px * 2.5) - 0.4);
     return lerp(0.2, lit * peak, shown);
-}
-
-float CombLayer(float a, float c, float3 d, float px, float thick, out float threads)
-{
-    threads = 0.0;
-    c += (Noise2(float2(a, c) / CombFlowAlong, 0.53) - 0.5) * CombFlowReach;
-    float band = Noise2Lod(float2(a / CombBandAlong, c / CombBandAcross), 0.71, SheetLod(CirrusHeight, d, CombBandAcross / 64.0));
-    float from = 0.74 - 0.42 * thick;
-    if (band < from - CombFray) return 0.0;
-    float core = saturate((band - from) / CombBandEdge);
-    float veil = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(a / CombVeilAlong, 0.29, c / CombVeilAcross), SheetLod(CirrusHeight, d, CombVeilAcross / 64.0)).r;
-    float strands = CombThreads(a, c, CombStrandSpacing, px, 3.1);
-    float fibres = CombThreads(a * 1.3, c, CombFibreSpacing, px, 7.7);
-    float hairs = CombThreads(a * 1.7, c, CombHairSpacing, px, 11.3);
-    threads = strands * 0.55 + fibres * 0.75 + hairs * 0.5;
-    float tuft = smoothstep(0.62, 0.92, Noise2Lod(float2(a / CombTuft, c / CombTuft), 0.47, SheetLod(CirrusHeight, d, CombTuft / 64.0))) * core;
-    float frayed = saturate((band - from + CombFray) / (CombFray + 0.08));
-    float soft = smoothstep(0.2, 0.8, veil);
-    return (frayed * threads * (0.45 + 0.55 * soft) + core * core * (soft * 0.15 + tuft * 0.5)) * lerp(0.5, 1.25, thick);
 }
 
 float CombedCirrus(float2 xz, float3 d)
@@ -1121,19 +1109,49 @@ float CombedCirrus(float2 xz, float3 d)
     float a = dot(xz, along), c = dot(xz, float2(-along.y, along.x));
     float thick = saturate((_CirrusCover - 0.3) / 0.55);
     float px = abs(CirrusHeight - _WorldSpaceCameraPos.y) * SkyPixelSpread / max(d.y * d.y, 1e-6);
-    float lookAlong = abs(dot(normalize(d.xz + float2(1e-5, 0.0)), along));
-    float stacked = smoothstep(CombStackedFrom, 1.0, lookAlong) * (1.0 - smoothstep(CombStackedLow, CombStackedHigh, d.y));
-    float threads, across;
-    float density = stacked < 0.99 ? CombLayer(a, c, d, px, thick, threads) : 0.0;
-    if (stacked > 0.01)
+    float chance = lerp(WispFair, WispFront, thick);
+    float2 home = floor(float2(a / WispCellAlong, c / WispCellAcross));
+    float best = 0.0, veil = 0.0, bu = 0.0, bv = 0.0, bl = 1.0, bw = 1.0;
+    [unroll] for (int di = -1; di <= 1; di++)
+    [unroll] for (int dj = -1; dj <= 1; dj++)
     {
-        float crossed = CombLayer(c + 7300.0, -a, d, px, thick, across);
-        density = lerp(density, crossed, stacked);
-        threads = lerp(threads, across, stacked);
+        float2 cell = home + float2(di, dj);
+        float2 at = cell * float2(WispCellAlong, WispCellAcross);
+        float group = chance * smoothstep(lerp(0.35, 0.05, thick), lerp(0.75, 0.5, thick), WispNoise(at * float2(1.0, 2.5) / WispGroupSize, 5.3));
+        float turn = (WispNoise(at / WispTurnSize, 9.1) - 0.5) * WispTurn;
+        [unroll] for (int k = 0; k < 3; k++)
+        {
+            float salt = k * 3.7;
+            if (WispHash(cell + float2(salt, 0.17)) >= group) continue;
+            float h1 = WispHash(cell + float2(0.31 + salt, 0.0)), h2 = WispHash(cell + float2(0.59 + salt, 0.73));
+            float h3 = WispHash(cell + float2(0.83 + salt, 0.41)), h4 = WispHash(cell + float2(0.11 + salt, 0.97));
+            float len = WispLength * (0.25 + 0.75 * h1 * h1);
+            float wide = len * WispWidth * (0.6 + 0.8 * h2);
+            float heading = (h3 - 0.5) * WispSpread + turn;
+            float2 centre = (cell + float2(0.5 + (h4 - 0.5) * 0.5, 0.5 + (WispHash(cell + float2(0.47 + salt, 0.29)) - 0.5) * 0.6)) * float2(WispCellAlong, WispCellAcross);
+            float2 off = float2(a, c) - centre;
+            float co = cos(heading), si = sin(heading);
+            float lu = dot(off, float2(co, si)) / len + 0.5;
+            float lv = (dot(off, float2(-si, co)) - (h4 - 0.5) * 2.0 * WispHook * len * (lu - 0.1) * abs(lu - 0.1)) / wide;
+            float halfWidth = 0.5 * (0.45 + 0.55 * smoothstep(-0.05, 0.25, lu)) * (1.0 + 0.6 * smoothstep(0.3, 1.0, lu));
+            float r = lv / max(halfWidth, 1e-3);
+            float2 reach = abs(off) / float2(WispCellAlong, WispCellAcross);
+            float env = saturate(1.0 - r * r) * smoothstep(-0.02, 0.1, lu) * (1.0 - smoothstep(0.55, 1.0, lu)) * smoothstep(1.25, 0.9, reach.x) * smoothstep(1.2, 0.85, reach.y);
+            env *= env;
+            veil += env;
+            if (env > best) { best = env; bu = lu * len; bv = lv * wide; bl = lu; bw = wide; }
+        }
     }
-    if (density <= 0.0) return 0.0;
+    if (best <= 0.0) return 0.0;
+    float nu = bu / bw, nv = bv / bw, npx = px / bw;
+    float threads = WispThreads(nu, nv, 1.0 / 4.0, npx, 3.1, 0.9) * 0.7 + WispThreads(nu * 1.3, nv, 1.0 / 9.0, npx, 7.7, 0.6) * 0.6 + WispThreads(nu * 1.7, nv, 1.0 / 22.0, npx, 11.3, 0.35) * 0.4;
+    float head = exp(-pow((bl - 0.14) / 0.12, 2.0));
+    float ragged = WispNoise(float2(nu * 0.9, nv * 4.0), 2.3) * 0.65 + WispNoise(float2(nu * 2.7, nv * 11.0), 4.9) * 0.35;
+    float core = smoothstep(0.0, 1.0, saturate(best * 1.5 - 0.7 * ragged));
+    float tail = smoothstep(0.25, 1.0, bl);
+    float density = (max(threads * (1.6 - 0.5 * tail) - (1.0 - core) * (0.4 + 0.1 * tail), 0.0) * sqrt(core) + core * head * (0.35 + 0.5 * ragged) + saturate(veil - best) * 0.08) * lerp(0.4, 0.75, thick);
     CirrusLit = lerp(0.82, 1.12, saturate(threads * 0.8)) * (1.0 - 0.3 * saturate(density - 0.6));
-    return (1.0 - exp(-2.4 * density)) * 0.95;
+    return (1.0 - exp(-2.0 * density)) * 0.75;
 }
 
 float CirrusCover(float3 d)
@@ -1141,7 +1159,7 @@ float CirrusCover(float3 d)
     if (d.y < 0.01 || _CirrusCover <= 0.0) return 0.0;
     float t = (CirrusHeight - _WorldSpaceCameraPos.y) / d.y;
     float2 xz = _WorldSpaceCameraPos.xz + d.xz * t + _CloudWind.xz * 2.0;
-    if (_CirrusCombed > 0.0) return CombedCirrus(xz, d) * smoothstep(0.02, 0.2, d.y);
+    if (_CirrusCombed > 0.0) return CombedCirrus(xz, d) * smoothstep(0.05, 0.4, d.y);
     float3 q = float3(xz.x / 30000.0, 0.37, xz.y / 10000.0);
     float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q, SheetLod(CirrusHeight, d, 10000.0 / 64.0)).r * 0.7
             + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q * float3(5, 1, 3), SheetLod(CirrusHeight, d, 10000.0 / 3.0 / 32.0)).r * 0.3;
