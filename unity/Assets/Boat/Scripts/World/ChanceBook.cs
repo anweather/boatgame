@@ -26,7 +26,7 @@ public readonly struct ChanceRule
 
     public static readonly ChanceRule Lightning = new(ChanceKind.Lightning, 1f / 6f, 0f, 1f, 2f);
     public static readonly ChanceRule ChafedLine = new(ChanceKind.ChafedLine, 1f / 4f, 0.5f, 0.75f, 1f);
-    public static readonly ChanceRule BigSea = new(ChanceKind.BigSea, 1f / 15f, 0.8f, 1f, 1.25f);
+    public static readonly ChanceRule BigSea = new(ChanceKind.BigSea, 0.5f, 0.8f, 1f, 1.25f, 40f);
     public static readonly ChanceRule Bite = new(ChanceKind.Bite, 1f / 3f, 0f, 1f, 1.5f, 6f);
     public static readonly ChanceRule LightningHeld = new(ChanceKind.Lightning, 1f / 6f * HeldGlow.Rate, 0f, 1f, 2f);
 
@@ -106,10 +106,10 @@ public sealed class ChanceBook
 
     public bool CanBegin(double now) => !Follows && !IsWaiting && now >= shared.quietUntil;
 
-    public bool Begin(ChanceKind kind, long place, double now, float sign)
+    public bool Begin(ChanceKind kind, long place, double now, float sign, double settles = 0.0)
     {
         if (kind == ChanceKind.None || !CanBegin(now) || ChanceRule.Of(kind).Odds(sign) <= 0f) return false;
-        Took(new ChanceMoment { kind = (int)kind, place = place, began = now });
+        Took(new ChanceMoment { kind = (int)kind, place = place, began = now, settles = settles });
         return true;
     }
 
@@ -126,7 +126,14 @@ public sealed class ChanceBook
 
     public static long StillSeenFrom(double now) => (long)Math.Floor((now - Seen) / Tick) + 1;
 
-    public static long FirstTick(ChanceMoment m) => (long)Math.Ceiling((m.began + Math.Max(Seen, ChanceRule.Of(m.Kind).lasts)) / Tick);
+    public static long FirstTick(ChanceMoment m) => (long)Math.Ceiling(Math.Max(m.began + Math.Max(Seen, ChanceRule.Of(m.Kind).lasts), m.settles) / Tick);
+
+    public ChanceEnd Foretell(ChanceMoment m, float sign)
+    {
+        var rule = ChanceRule.Of(m.Kind);
+        if (rule.Odds(sign) <= 0f) return ChanceEnd.Passed;
+        return Draw(m, FirstTick(m)) < rule.PerTick(sign, Times(m.Kind)) ? ChanceEnd.Happened : ChanceEnd.Passed;
+    }
 
     public float Draw(ChanceMoment m, long tick) => Seeded.Chance(seed, m.kind, m.place, tick, 0);
 

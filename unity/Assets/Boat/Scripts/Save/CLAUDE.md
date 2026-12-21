@@ -12,7 +12,7 @@ The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) a
 puts the world back from it.
 
 - **`SaveGame`**: what is saved (the fields, in the order they are written), its version
-  (`SaveGame.Version`, 32), the raft's building (`SaveGame.Beginning`, which
+  (`SaveGame.Version`, 33), the raft's building (`SaveGame.Beginning`, which
   `Castaway.Save` makes and `Castaway.Load` takes), the crew's places (`SaveGame.CrewPlace`), each thing's patches (`SaveGame.PatchesSaved`, found by `PatchesOf(thing)`: its name, `state` the patches' text from `PatchPack.SaveText`, and `dials` its `DialsRecord`; 22, X17), the crew's chart (`chart`, `ChartSaved`'s text; 23, H12). `Parse` reads a text: a newer
   version is refused (`Newer`), one that will not read is refused (`WillNotRead`), an older one
   is brought up to today's (missing fields at their defaults; before 7 the loom begins at the
@@ -78,6 +78,9 @@ puts the world back from it.
 - **The chafed sheets (B512, version 32):** `chafedLines`, a `ChafeSaved` (in `../World/`, as `FreakWaves.Met`) for each
   worn sheet: the boat's name, the mast, its wear (1 frayed), whether it has parted and its knots (`ChafeKept`); an older
   save's are all whole. `SaveGameTests.TheChafedSheetsAreKeptAndAnOlderSavesAreAllWhole`.
+- **The freak wave seen coming (B490, version 33):** `chance.waiting.settles`, when a moment settles at a time of its
+  own (the freak wave's crest, in its last 15 s), and `freakWaves[].stormed`, a boat's time in a great storm since her
+  last; an older save's settle by their kind and count from none. `FreakWaveTests.AReloadBringsNoSecondOneInsideTheHour`.
 - `LooseSaved` (`Save/LooseSaved.cs`) and `FlaxPull` (`Save/FlaxPull.cs`) are in the core too.
 - **An assembly of its own, `Boat.Save` (R17):** on `Boat.World` only. `LooseSaved`, `FlaxPull` (from `Land/`) and
   `OldSaves` (from `Play/`) moved in. `FlaxPull` carries no Netcode marker: the network keeps its list as
