@@ -414,7 +414,6 @@
     <GameModuleFile Include="$(Game)Far/Reach.cs"                                        Module="far" />
     <GameModuleFile Include="$(Game)Far/SphereWorld.cs"                                  Module="far" />
     <GameModuleFile Include="$(Game)Far/WorldShapes.cs"                                  Module="far" />
-    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/SeaCurrents.cs"            Module="sky" />
     <GameModuleFile Include="$(Game)Sky/AfternoonStorms.cs"                              Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Calm.cs"                                         Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudNoise.cs"                                   Module="sky" />
@@ -450,6 +449,8 @@
     <GameModuleFile Include="$(Game)Sea/FarWaves.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/OpenSea.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaCliffs.cs"                                    Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SeaCurrentWaters.cs"                             Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SeaCurrents.cs"                                  Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaDangers.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaOfWeatherAhead.cs"                            Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaRings.cs"                                     Module="sea" />
