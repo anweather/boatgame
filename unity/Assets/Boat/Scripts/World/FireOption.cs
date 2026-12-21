@@ -1,17 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The game's fire (X40's B, chosen in X38): X37's baked flipbook on few big particles, three big cards on the bonfire, a few on the torch, the ship's fire a few big masses, each played PlaysFaster, covering BigCover, eaten from its thin parts as it ages; each fire's material its own copy with Flame.shader's _FireMode 1 and the fire's sheet.
+// The game's fire (X40's B, chosen in X38): X37's baked flipbook on few big particles, three big cards on the bonfire, a few on the torch, the ship's fire a few big masses, each played PlaysFaster, covering BigCover, eaten from its thin parts as it ages; each fire's material its own copy of Flame.shader's with the fire's sheet.
 public static class FireOption
 {
-    static readonly int ModeId = Shader.PropertyToID("_FireMode"), SheetId = Shader.PropertyToID("_FireSheet"), MotionId = Shader.PropertyToID("_FireMotion"), FpsId = Shader.PropertyToID("_FireFps"), CoverId = Shader.PropertyToID("_Cover"), LayerId = Shader.PropertyToID("_FireLayer"), HotId = Shader.PropertyToID("_FireHot"), CoolsId = Shader.PropertyToID("_FireCools"), SootId = Shader.PropertyToID("_Soot"), TornId = Shader.PropertyToID("_Torn"), TowardEyeId = Shader.PropertyToID("_TowardEye"), FogThroughId = Shader.PropertyToID("_FogThrough"), DayCoolsId = Shader.PropertyToID("_DayCools"), DayTearId = Shader.PropertyToID("_DayTear");
+    static readonly int SheetId = Shader.PropertyToID("_FireSheet"), MotionId = Shader.PropertyToID("_FireMotion"), FpsId = Shader.PropertyToID("_FireFps"), CoverId = Shader.PropertyToID("_Cover"), LayerId = Shader.PropertyToID("_FireLayer"), HotId = Shader.PropertyToID("_FireHot"), CoolsId = Shader.PropertyToID("_FireCools"), SootId = Shader.PropertyToID("_Soot"), TornId = Shader.PropertyToID("_Torn"), TowardEyeId = Shader.PropertyToID("_TowardEye"), FogThroughId = Shader.PropertyToID("_FogThrough"), DayCoolsId = Shader.PropertyToID("_DayCools"), DayTearId = Shader.PropertyToID("_DayTear");
     public const float ShipTorn = 0.22f, TorchTowardEye = 0.14f, MeadowFogThrough = 0.6f, TorchDayCools = 0.55f, TorchDayTear = 1f;
 
     static readonly Dictionary<(Material, string), Material> dressed = new();
 
     public const float PlaysFaster = 1.6f, BigCover = 0.9f, LicksFaster = 1.35f;
-
-    public const float FlipbookMode = 1f;
 
     public static void Masses(ParticleSystem ps)
     {
@@ -51,7 +49,6 @@ public static class FireOption
         m.SetTexture(SheetId, Resources.Load<Texture2D>("Fire/Fire " + Baked(sheet)));
         m.SetTexture(MotionId, Resources.Load<Texture2D>("Fire/Fire " + Baked(sheet) + " motion"));
         m.SetFloat(FpsId, 64f / LoopSeconds(sheet) * PlaysFaster);
-        m.SetFloat(ModeId, FlipbookMode);
         m.SetFloat(CoverId, BigCover);
         var (hot, cools, soot) = Colours(sheet);
         m.SetFloat(HotId, hot);

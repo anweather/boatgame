@@ -15,16 +15,13 @@
 
 ## How fire looks (X31)
 
-The game's fire is B, the baked flipbook (X38 and after, below; `World/FireOption`); X31's tongues, which this section
-begins with, are still how the hearths, the huts and the meteor's specks are drawn (`_FireMode` 0). Every fire's flames (the village's fire and hearths, torches, the ship's and the huts' patches, the valley isle's meadow)
-are particles drawn by `Shaders/Flame.shader`: each a tongue, wide and rounded at its root and tapering up, its edges torn
-by noise rising through it at its own scale (`FlameLocal`: the particle's own axes and middle from the screen derivatives,
-so a tilted or stretched particle is drawn the same and no pixel's noise jumps), white-yellow at its root to orange and red
-at its ragged tips with a faint orange halo, soft where it meets the ground or a deck (the scene's depth, over 0.35 m), and
-a faint shimmer of the air over its tips within 40 m (a pass of its own before its light, `_Shimmer`). `_Round 1` keeps the
-old soft round glow (the village fire's glow from afar and through fog, a torch's in fog, every meteor speck). The stretched
-flames of the ship and the valley are stretched little by speed (`velocityScale` 0.08, `lengthScale` 1.8) so they read as
-tongues, not needles. Smoke (`Shaders/Smoke.shader`) is a billowing puff with its own slowly turning billows (from its
+The game's fire is B, the baked flipbook (X38 and after, below; `World/FireOption`), and since X39 the only one: the
+village's hearths and its burning buildings (`VillagePatches`, a few big masses on the ship's sheet, as the ship's fire)
+moved onto it, and X31's noise-torn tongues (`_FireMode` 0, `FlameLocal`) taken out of `Shaders/Flame.shader`; what this
+section says of the tongues is their history. Every fire's flames are particles drawn by `Shaders/Flame.shader`, soft
+where they meet the ground or a deck (the scene's depth, over 0.35 m), with a faint shimmer of the air over them within
+70 m (a pass of its own before its light, `_Shimmer`). `_Round 1` keeps the old soft round glow (the village fire's glow
+from afar and through fog, a torch's in fog, every meteor speck). Smoke (`Shaders/Smoke.shader`) is a billowing puff with its own slowly turning billows (from its
 middle, found the same way), darker underneath and soft on the ground; the valley's and the ship's start thick and dark
 at the root and grow paler and thinner as they rise, and the valley's drift with `WindOverLand`. The valley's burnt ground
 (`World/Shaders/ValleyCells.hlsl`, read by `Land.shader` and the grass) is read at a place warped at 7, 2.2 and 0.7 m and
