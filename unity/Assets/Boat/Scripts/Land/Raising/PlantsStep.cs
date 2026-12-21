@@ -53,6 +53,7 @@ public sealed class PlantsStep : RaisingStep
     }
 
     public const double MeshesMsAFrame = 4.0;
+    public const string Flora = "PlantsStep.Flora", Plants = "PlantsStep.Plants", Kept = "PlantsStep.Kept", Trunks = "PlantsStep.Trunks";
 
     public override IEnumerable RaiseInParts(RaisedIsland island)
     {
@@ -63,34 +64,42 @@ public sealed class PlantsStep : RaisingStep
         if (material != null)
         {
             foreach (var _ in FloraStand.MeshesInParts(MeshesMsAFrame)) yield return null;
-            g.floraStand = new FloraStand(plan, g.flora, material);
+            using (Cost.Of(Flora)) g.floraStand = new FloraStand(plan, g.flora, material);
             yield return null;
         }
-        SolidTrunks.Drop(plan, SolidFloraTrees);
         var centre = new Vector3(plan.centre.x, 0f, plan.centre.y);
-        foreach (var f in g.flora)
+        using (Cost.Of(Trunks))
         {
-            if (f.trunk <= 0f) continue;
-            var foot = centre + f.at;
-            SolidTrunks.Add(plan, SolidFloraTrees, foot, foot + Vector3.up * Mathf.Min(f.size.y * 0.5f, SolidTrunks.High + 0.5f), f.trunk, f.kind.ToString());
+            SolidTrunks.Drop(plan, SolidFloraTrees);
+            foreach (var f in g.flora)
+            {
+                if (f.trunk <= 0f) continue;
+                var foot = centre + f.at;
+                SolidTrunks.Add(plan, SolidFloraTrees, foot, foot + Vector3.up * Mathf.Min(f.size.y * 0.5f, SolidTrunks.High + 0.5f), f.trunk, f.kind.ToString());
+            }
         }
         if (g.beach == null || g.inland == null || g.fallen == null) yield break;
         if (material != null)
         {
             yield return null;
             foreach (var _ in PlantStand.ShapesInParts(MeshesMsAFrame)) yield return null;
-            g.plants = new PlantStand(plan, g.beach, g.inland, g.fallen, material);
+            using (Cost.Of(Plants)) g.plants = new PlantStand(plan, g.beach, g.inland, g.fallen, material);
         }
         yield return null;
-        InlandPlants.Keep(new InlandPlants.Stand(plan, g.inland));
-        SolidTrunks.Drop(plan, SolidScrewpines);
-        foreach (var p in g.inland)
+        using (Cost.Of(Kept)) InlandPlants.Keep(new InlandPlants.Stand(plan, g.inland));
+        yield return null;
+        using (Cost.Of(Trunks))
         {
-            if (p.kind != InlandPlants.Kind.Screwpine) continue;
-            var turn = Quaternion.Euler(0f, p.turn, 0f);
-            var foot = centre + p.at;
-            SolidTrunks.Add(plan, SolidScrewpines, foot + Vector3.up * (0.08f * p.size.y), foot + turn * Vector3.Scale(new Vector3(0.03f, 0.5f, 0f), p.size), 0.035f * p.size.x + 0.05f, "Screwpine");
+            SolidTrunks.Drop(plan, SolidScrewpines);
+            foreach (var p in g.inland)
+            {
+                if (p.kind != InlandPlants.Kind.Screwpine) continue;
+                var turn = Quaternion.Euler(0f, p.turn, 0f);
+                var foot = centre + p.at;
+                SolidTrunks.Add(plan, SolidScrewpines, foot + Vector3.up * (0.08f * p.size.y), foot + turn * Vector3.Scale(new Vector3(0.03f, 0.5f, 0f), p.size), 0.035f * p.size.x + 0.05f, "Screwpine");
+            }
         }
+        yield return null;
         var logs = new GameObject("Fallen palms") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         logs.transform.SetParent(island.root.transform, false);
         foreach (var f in g.fallen)
