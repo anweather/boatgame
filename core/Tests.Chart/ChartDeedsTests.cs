@@ -160,5 +160,13 @@ public class ChartDeedsTests
         Assert.IsTrue(back.visited[6].city);
         Assert.AreEqual(ChartNames.Of(Seed, 6), back.NameOf(back.visited[6]));
         Assert.AreEqual(ChartSaved.Write(chart), ChartSaved.Write(back));
+        var written = new System.Text.StringBuilder("left over from before");
+        char[] room = null;
+        ChartSaved.Into(chart, written);
+        Assert.AreEqual(ChartSaved.Write(chart), written.ToString(), "written into a kept builder, the same text");
+        Assert.IsTrue(ChartSaved.Same(written, ChartSaved.Write(back), ref room));
+        chart.Visited(new ChartPlace { key = 7, x = village.x, y = village.y + 90 });
+        ChartSaved.Into(chart, written);
+        Assert.IsFalse(ChartSaved.Same(written, ChartSaved.Write(back), ref room), "a new place is a new text");
     }
 }
