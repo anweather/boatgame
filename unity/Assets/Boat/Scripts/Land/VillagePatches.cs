@@ -23,7 +23,7 @@ public class VillagePatches : MonoBehaviour
         public PatchFire fire;
         public Transform frame;
         public Vector3 middle, roofAt;
-        public float reach, owed, torchOwed;
+        public float reach, owed, torchOwed, columnOwed;
         public Patches.Skin thatch, wall;
         public bool roofGone, isHut;
         public HutPlan.Hut hut;
@@ -42,7 +42,8 @@ public class VillagePatches : MonoBehaviour
     }
 
     readonly List<Building> buildings = new();
-    ParticleSystem flames, smoke;
+    ParticleSystem flames, smoke, column;
+    bool columnAsked;
     Light glow;
     float nextEmit;
     int next, stride;
@@ -518,6 +519,7 @@ public class VillagePatches : MonoBehaviour
         foreach (var b in buildings)
         {
             var set = b.set;
+            Column(b);
             if (set.BurningCount == 0 && !AnySmoke(set)) continue;
             for (int i = 0; i < set.Count; i++)
             {
@@ -559,6 +561,55 @@ public class VillagePatches : MonoBehaviour
             glow.transform.position = middle / burning + Vector3.up * 1.2f;
             glow.intensity = Mathf.Min(1f + burning * 0.01f, 4f);
             glow.range = Mathf.Min(6f + burning * 0.03f, 18f);
+        }
+    }
+
+    public const float ColumnPuffsLeast = 2f, ColumnPuffsMost = 9f, ColumnPuffsAPatch = 0.05f, ColumnAbove = 1.4f, ColumnSize = 1.3f, ColumnSizeMost = 2.6f;
+
+    public int ColumnPuffs { get; private set; }
+
+    void Column(Building b)
+    {
+        int burning = b.set.BurningCount;
+        if (burning == 0)
+        {
+            b.columnOwed = 0f;
+            return;
+        }
+        if (!columnAsked)
+        {
+            columnAsked = true;
+            if (Village.Instance != null) column = Village.Instance.BuildingSmoke();
+        }
+        if (column == null) return;
+        var high = Vector3.zero;
+        var sum = Vector3.zero;
+        float top = float.MinValue;
+        for (int i = 0; i < b.set.Count; i++)
+        {
+            if (!b.set.Burning(i)) continue;
+            var w = b.World(b.set.PlaceOf(i));
+            sum += w;
+            if (w.y > top)
+            {
+                top = w.y;
+                high = w;
+            }
+        }
+        var middle = sum / burning;
+        b.columnOwed += Mathf.Min(ColumnPuffsMost, ColumnPuffsLeast + burning * ColumnPuffsAPatch) * EmitsEvery;
+        var ep = new ParticleSystem.EmitParams();
+        while (b.columnOwed >= 1f)
+        {
+            b.columnOwed -= 1f;
+            uint h = (uint)(ColumnPuffs * 2654435761u) ^ 0x9e37u;
+            float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f;
+            var at = new Vector3(Mathf.Lerp(middle.x, high.x, 0.5f), top + ColumnAbove, Mathf.Lerp(middle.z, high.z, 0.5f));
+            ep.position = at + new Vector3(u - 0.5f, 0f, v - 0.5f) * Mathf.Min(b.reach, 2f);
+            ep.startSize = Mathf.Min(ColumnSizeMost, ColumnSize * (0.85f + 0.3f * u) * (1f + Mathf.Sqrt(burning) * 0.04f));
+            ep.startColor = Color.white;
+            column.Emit(ep, 1);
+            ColumnPuffs++;
         }
     }
 
