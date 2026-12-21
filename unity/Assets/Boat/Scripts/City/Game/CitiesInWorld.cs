@@ -45,7 +45,11 @@ public class CitiesInWorld : MonoBehaviour
     {
         Instance = this;
         enabled = Wanted;
-        if (Wanted) CityHouses.WarmLetters();
+        if (Wanted)
+        {
+            CityHouses.WarmLetters();
+            KitDrawn.WarmLooks();
+        }
         Shared.IslandsHere = () => IslandsSent.Pack(MadeIslandsInPlay.On, Islands.Instance != null ? Islands.Instance.seed : 0);
         Shared.IslandsFollow = asked => FollowTheHost(IslandsSent.Made(asked), IslandsSent.Seed(asked));
         Islands.Unlaid = Unlaid;

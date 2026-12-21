@@ -144,7 +144,7 @@ public class ViewTaker : MonoBehaviour
         public Vector3 eye, island, bow, door, way;
         public Boat raft, ship;
         public Vector3 onRaft, onShip;
-        public bool aroundRaft;
+        public bool aroundRaft, held;
         public float shipHeading;
         public GameObject thing;
         public SurveyStop survey;
@@ -269,6 +269,7 @@ public class ViewTaker : MonoBehaviour
         if (thing != null && thing.name == "View figure") Seen(thing, false);
         if (thing != null && v.with.StartsWith("poles")) Destroy(thing);
         if (w.raft != null && w.raft.Sail != null) w.raft.Sail.set = 1f;
+        if (w.held && w.raft != null) w.raft.Body.isKinematic = false;
         if (v.flown && Sailor.Mine != null) { Sailor.Mine.TestLook(() => null); Sailor.Mine.Fly(false); }
         if (v.swimmer && Sailor.Mine != null) { Sailor.Mine.TestLook(() => null); Sailor.Mine.TestDepth(null); }
         if (v.cells != null && ValleyChemShown.Instance is { } shown)
@@ -549,6 +550,11 @@ public class ViewTaker : MonoBehaviour
                     w.raft = rafts.rafts[0];
                     rafts.Lay(w.raft, village.DockHead + way * 60f, Quaternion.LookRotation(way, Vector3.up));
                     if (w.raft.Sail != null) w.raft.Sail.set = v.with == "mast" ? 0f : 1f;
+                    if (!v.Rocks)
+                    {
+                        w.raft.Body.isKinematic = true;
+                        w.held = true;
+                    }
                     w.eye = w.raft.transform.position - way * 1.6f;
                     w.eye.y = sea + 1.9f;
                     w.onRaft = (w.raft.transform.Find("Look") ?? w.raft.transform).InverseTransformPoint(w.eye);

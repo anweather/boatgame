@@ -504,6 +504,33 @@ public class CrowdTests
     }
 
     [Test]
+    public void AskingWhoIsSeenAgainMakesNoGarbage()
+    {
+        var c = Crowd(Little());
+        var got = new List<CrowdFigure>();
+        c.Seen(Day, 12f, Vector2.zero, 200f, got);
+        long from = System.GC.GetAllocatedBytesForCurrentThread();
+        for (int r = 0; r < 20; r++) c.Seen(Day, 12f + r * 0.01f, Vector2.zero, 200f, got);
+        long made = (System.GC.GetAllocatedBytesForCurrentThread() - from) / 20;
+        TestContext.Out?.WriteLine($"{got.Count} seen, {made} bytes made a call");
+        Assert.That(got.Count, Is.GreaterThan(10));
+        Assert.That(made, Is.LessThan(256), "the city's people ask every frame (C40: their garbage 22 KB a frame on the main street)");
+    }
+
+    [Test]
+    public void AskingAPersonsFairDayAgainMakesNoGarbage()
+    {
+        var folk = new Folk(Little());
+        foreach (var p in folk.people) folk.Day(p, Day);
+        long from = System.GC.GetAllocatedBytesForCurrentThread();
+        foreach (var p in folk.people) folk.Day(p, Day).PartAt(12f);
+        long made = System.GC.GetAllocatedBytesForCurrentThread() - from;
+        TestContext.Out?.WriteLine($"{folk.people.Count} people's days asked again, {made} bytes made");
+        Assert.That(made, Is.LessThan(256), "the city's doors and windows ask every person's day every step (C40)");
+        Assert.AreSame(folk.Day(folk.people[0], Day, DaySky.Fair()), folk.Day(folk.people[0], Day), "a fair sky asked by name is the same day");
+    }
+
+    [Test]
     public void AWalkerFacesTheWayTheyGoAndAStanderHasAHeading()
     {
         var c = Crowd(Little());
