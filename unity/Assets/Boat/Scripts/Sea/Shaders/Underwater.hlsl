@@ -1,5 +1,5 @@
 // The light under the water (Underwater.cs sets it while the view is under): the water's own colour
-// where you look and the sun's rays slanting down through it, broken by the waves into moving shafts (on the effects' clock passed in, X49).
+// where you look and the sun's rays slanting down through it, broken by the waves into moving shafts (on the effects' clock passed in, X49), and a glow toward the sun bent down by the water (#1505).
 #ifndef BOAT_UNDERWATER_INCLUDED
 #define BOAT_UNDERWATER_INCLUDED
 
@@ -7,6 +7,7 @@
 
 float4 _UnderColor;
 float4 _UnderSun;
+float _UnderGlow;
 
 float UnderHash(float2 p)
 {
@@ -41,12 +42,23 @@ float UnderRays(float3 dir, float time)
     return shafts * saturate(along * 0.9 + 0.35) * saturate(dir.y * 1.3 + 0.55) * _UnderSun.w;
 }
 
+static const float WaterBends = 1.333;
+static const float GlowWide = 5.0, GlowWideBright = 1.2, GlowCore = 60.0, GlowCoreBright = 3.0;
+
+float3 UnderSunSeen()
+{
+    float2 flat = _UnderSun.xz / WaterBends;
+    return float3(flat.x, sqrt(saturate(1.0 - dot(flat, flat))), flat.y);
+}
+
 float3 UnderWater(float3 dir, float time)
 {
     float up = dir.y;
     float3 level = _UnderColor.rgb;
     float3 water = level * (up > 0.0 ? lerp(1.0, 2.4, smoothstep(0.0, 0.9, up)) : lerp(1.0, 0.06, smoothstep(0.0, 0.85, -up)));
-    return water + level * float3(1.6, 2.0, 1.8) * UnderRays(dir, time);
+    float toward = saturate(dot(dir, UnderSunSeen()));
+    float glow = (pow(toward, GlowWide) * GlowWideBright + pow(toward, GlowCore) * GlowCoreBright) * saturate(_UnderSun.y * 3.0) * _UnderGlow;
+    return water + level * float3(1.4, 2.0, 1.8) * (UnderRays(dir, time) + glow);
 }
 
 #endif

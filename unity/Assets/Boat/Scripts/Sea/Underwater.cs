@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Under the water (a dive: Sailor.Under), what there is to see where there is nothing: the water's own
-// colour all round (brighter up toward the surface, dark below, darker the deeper you go: there is no
+// colour all round (brighter up toward the surface, dark below, darker and bluer the deeper you go, the red and green taken first, #1505: there is no
 // bed to draw out in the deep), the sun's shafts slanting down, your own breath going up as bubbles,
 // a burst of them where you went under, and specks adrift in the water, so you can tell you are moving.
 // The haze is the water's colour down here, so anything real (a hull from below, the bed near a
@@ -14,11 +14,14 @@ public class Underwater : MonoBehaviour, IEyeInWater
 
     public Shader shader, specks;
     [Tooltip("The water's colour level with the eye, in full daylight just under the surface.")]
-    public Color water = new(0.03f, 0.2f, 0.24f);
+    public Color water = new(0.012f, 0.13f, 0.32f);
     [Tooltip("How far down the light falls to a third (m).")]
-    public float lightFalls = 8f;
+    public float lightFalls = 10f;
     [Tooltip("How far you can see through the water (m), about.")]
     public float seeFor = 22f;
+
+    public static readonly Vector3 FallsByColour = new(0.45f, 1.2f, 3f);
+    public const float GlowFalls = 2.5f;
 
     Material material, speckMaterial;
     GameObject ball;
@@ -26,7 +29,7 @@ public class Underwater : MonoBehaviour, IEyeInWater
     float breathIn, was;
     uint scatter = 3141592653u;
 
-    static readonly int UnderId = Shader.PropertyToID("_SeaUnder"), ColorId = Shader.PropertyToID("_UnderColor"), SunId = Shader.PropertyToID("_UnderSun");
+    static readonly int UnderId = Shader.PropertyToID("_SeaUnder"), ColorId = Shader.PropertyToID("_UnderColor"), SunId = Shader.PropertyToID("_UnderSun"), GlowId = Shader.PropertyToID("_UnderGlow");
 
     public static Underwater Instance { get; private set; }
 
@@ -126,7 +129,7 @@ public class Underwater : MonoBehaviour, IEyeInWater
 
         var light = RenderSettings.ambientLight.maxColorComponent > 0.001f ? RenderSettings.ambientLight : Color.gray;
         float day = Mathf.Clamp(light.maxColorComponent * 2.2f, 0.06f, 1f), dim = Mathf.Exp(-under / lightFalls);
-        var level = water * (day * dim);
+        var level = Deepened(water, under, lightFalls) * day;
         Showing = true;
         Level = level;
         cam.clearFlags = CameraClearFlags.SolidColor;
@@ -134,10 +137,12 @@ public class Underwater : MonoBehaviour, IEyeInWater
         ball.SetActive(true);
         ball.transform.position = eye.position;
         var sun = theSky.Here && theSky.InScene.sun != null ? -theSky.InScene.sun.transform.forward : Vector3.up;
-        float shafts = Mathf.Clamp01(sun.y * 3f) * (theSky.Here ? Mathf.Clamp01(theSky.SunThroughHere * 1.2f - 0.2f) : 1f) * Mathf.Exp(-under / (lightFalls * 1.6f));
+        float through = theSky.Here ? Mathf.Clamp01(theSky.SunThroughHere * 1.2f - 0.2f) : 1f;
+        float shafts = Mathf.Clamp01(sun.y * 3f) * through * Mathf.Exp(-under / (lightFalls * 1.6f));
         Shader.SetGlobalFloat(UnderId, 1f);
         Shader.SetGlobalVector(ColorId, new Vector4(level.r, level.g, level.b, under));
         Shader.SetGlobalVector(SunId, new Vector4(sun.x, sun.y, sun.z, shafts));
+        Shader.SetGlobalFloat(GlowId, (0.35f + 0.65f * through) * Mathf.Exp(-under / (lightFalls * GlowFalls)));
 
         if (bubbles == null) return;
         if (was <= 0.05f)
@@ -161,6 +166,11 @@ public class Underwater : MonoBehaviour, IEyeInWater
     }
 
     public const float OwnEyesWithin = 2.5f;
+
+    public static Color Deepened(Color water, float under, float falls) => new(
+        water.r * Mathf.Exp(-under / (falls * FallsByColour.x)),
+        water.g * Mathf.Exp(-under / (falls * FallsByColour.y)),
+        water.b * Mathf.Exp(-under / (falls * FallsByColour.z)), 1f);
 
     public static float UnderFor(Vector3 eye, ISwimmer sailor)
     {
