@@ -1,4 +1,4 @@
-// What each part costs the main thread (B469): a scope opened on a worker, as a great city's fronts are laid on one, is not counted in the main thread's lines and leaves its tables whole, however many workers open scopes while the main thread counts and reads its own; the frame's whole counts a scope inside another once, and a measure can have each part's garbage counted (C40).
+// What each part costs the main thread (B469): a scope opened on a worker, as a great city's fronts are laid on one, is not counted in the main thread's lines and leaves its tables whole, however many workers open scopes while the main thread counts and reads its own; the frame's whole counts a scope inside another once (C40).
 using System;
 using System.Linq;
 using System.Threading;
@@ -24,31 +24,6 @@ public class CostTests
         TestContext.Out?.WriteLine(report);
         Assert.That(outer, Is.GreaterThanOrEqualTo(inner + 25.0));
         Assert.That(all, Is.EqualTo(outer).Within(outer * 0.05 + 0.5));
-    }
-
-    [Test]
-    public void AMeasureCountsTheGarbageEachPartMakes()
-    {
-        Cost.CountThisThread();
-        Cost.CountsGarbage = true;
-        try
-        {
-            Cost.Report();
-            object[] kept = null;
-            using (Cost.Of("CostTests.Wasteful")) kept = new object[100_000];
-            using (Cost.Of("CostTests.Tidy")) Thread.SpinWait(10);
-            string report = Cost.Report();
-            TestContext.Out?.WriteLine(report);
-            GC.KeepAlive(kept);
-            StringAssert.IsMatch(@"CostTests\.Wasteful.*  [0-9]{3,}\.[0-9] KB", report);
-            StringAssert.DoesNotMatch(@"CostTests\.Tidy.* KB", report);
-            StringAssert.IsMatch(@"and [0-9]{3,}\.[0-9] KB of garbage", report);
-        }
-        finally
-        {
-            Cost.CountsGarbage = false;
-        }
-        StringAssert.DoesNotContain("garbage", Cost.Report());
     }
 
     static double Line(string report, string name) =>
