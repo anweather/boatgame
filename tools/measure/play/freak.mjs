@@ -1,15 +1,16 @@
 #!/usr/bin/env node
-// A freak wave at the ship in a great storm (B292), in the open Editor's Play mode: the sea held at a great storm's (the sky no longer driving it, its waves settled at once), the ship laid in deep water head to sea (or --beam, beam-on; --steer, under sail with her tiller lashed, open water along her course, the wave aimed by her steady drift; --cone, bow to the sea on her streamed sea anchor, B415) with a player on her deck and her heading held as a helmsman would (turned about the vertical alone) until 4 s after the peak, a freak wave raised as the storm's watch raises one (Meteors.StormRogue, freak), peaking where she will be; filmed from the deck looking up the wind, with her heel, the water in her and the crests aboard read every frame.
+// A freak wave at the ship in a great storm (B292), in the open Editor's Play mode: the sea held at a great storm's (the sky no longer driving it, its waves settled at once), the ship laid in deep water head to sea (or --beam, beam-on; --steer, under sail with her tiller lashed, open water along her course, the wave aimed by her steady drift; --cone, bow to the sea on her streamed sea anchor, B415) with a player on her deck and her heading held as a helmsman would (turned about the vertical alone) until 4 s after the peak, a freak wave raised as the storm's watch raises one (Meteors.StormRogue with its fate, B490: breaking aboard, or with --rolls rolling under her), peaking where she will be; filmed from the deck looking up the wind, with her heel, the water in her and the crests aboard read every frame.
 import { mkdirSync, rmSync, readdirSync, writeFileSync, copyFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/measure/play/freak.mjs <folder> [--beam | --steer [--off 50] [--sail 0.3] | --cone [--battened]] [--wind 5.5] [--deep 25] [--spot 0]
+const usage = `node tools/measure/play/freak.mjs <folder> [--beam | --steer [--off 50] [--sail 0.3] | --cone [--battened]] [--wind 5.5] [--deep 25] [--spot 0] [--rolls] [--odds 0.55]
     films a freak wave at the ship from her deck into <folder> (freak-head.mp4, freak-beam.mp4 or freak-steered.mp4, stills and a log)
     --steer: no hand on her heading but her own; laid --off degrees off the wind with --sail of her canvas ordered and her tiller lashed, as a player holds her
     --cone: head to sea under bare poles, her sea anchor streamed off the bow on its whole line (as a hand on the anchor leaves it); --battened: her hatch battened down by a hand first (B415)
+    --rolls: its crest settled to roll under her, not break aboard (B490: the chance is only whether it breaks, settled in its last 15 s); --odds: the odds its crest's white shows while it waits
     --deep: the least depth of water round her (m); --spot: the how-manyth such place from the player (0 the nearest)
     with --cone her drift is measured over 90 s, riding to the cone she surges with each sea`;
 const args = process.argv.slice(2);
@@ -21,8 +22,10 @@ const steer = args.includes('--steer') || cone;
 const opt = (k, d) => (args.includes(k) ? Number(args[args.indexOf(k) + 1]) : d);
 const off = opt('--off', cone ? 0 : 50), sail = opt('--sail', cone ? 0 : 0.3), deepest = opt('--deep', 25), spot = opt('--spot', 0);
 const battened = args.includes('--battened');
+const rolls = args.includes('--rolls');
+const odds = opt('--odds', 0.55);
 const wind = Number(args[args.indexOf('--wind') + 1] && args.includes('--wind') ? args[args.indexOf('--wind') + 1] : 5.5);
-const name = beam ? 'freak-beam' : steer ? 'freak-steered' : 'freak-head';
+const name = (beam ? 'freak-beam' : steer ? 'freak-steered' : 'freak-head') + (rolls ? '-rolls' : '');
 const W = 1280, H = 720;
 
 const r = async (code) => editor.text(await editor.evaluate(code, { timeoutSeconds: 120 }));
@@ -64,7 +67,7 @@ return string.Format(inv, "the ship at ({0:0}, {1:0}), the wind toward ({2:0.00}
   if (steer) console.log(await r(`${pre} ${hold} var down = (UnityEngine.Vector3)System.AppDomain.CurrentDomain.GetData("b292.down"); var f = ship.transform.forward; f.y = 0f; var v = ship.Body.linearVelocity; v.y = 0f; return string.Format(inv, "${cone ? 'cone streamed {5:0} m, taut {6}; ' : ''}steered a minute: pegged {0}, {1:0} degrees off the wind, way {2:0.0} m/s ahead, {3:0.0} m/s to leeward, heel {4:0}", ship.Helm.Pegged, UnityEngine.Vector3.Angle(f, -down), UnityEngine.Vector3.Dot(v, f.normalized), UnityEngine.Vector3.Dot(v, down), UnityEngine.Mathf.Asin(UnityEngine.Mathf.Clamp(ship.transform.right.y, -1f, 1f)) * UnityEngine.Mathf.Rad2Deg, ship.Step.SeaAnchor.Out, ship.Step.SeaAnchor.Taut);`));
   const raised = await r(`${pre} ${hold} var down = (UnityEngine.Vector3)System.AppDomain.CurrentDomain.GetData("b292.down"); float hs = sea.Waves.SignificantHeight; double toPeak = StormRogues.SecondsToPeak(hs);
 if (System.AppDomain.CurrentDomain.GetData("b292.raised") is string once) return once; var watch = UnityEngine.Object.FindFirstObjectByType<StormRoguesComing>(); var drift = watch.Drift(ship);${steer ? ' var from = (UnityEngine.Vector3)System.AppDomain.CurrentDomain.GetData("b415.from"); drift = (ship.transform.position - from) / (float)(GameClock.World - (double)System.AppDomain.CurrentDomain.GetData("b415.at")); drift.y = 0f;' : ''} var at = ship.transform.position + drift * (float)toPeak; int before = m.Rogues.Count; int freaks = m.Freaks;
-m.StormRogue(new UnityEngine.Vector3(at.x, 0f, at.z), new UnityEngine.Vector2(down.x, down.z), hs, m.TickNow, true);
+long rises = m.TickNow; double began = rises / (double)m.TicksPerSecond; m.StormRogue(new UnityEngine.Vector3(at.x, 0f, at.z), new UnityEngine.Vector2(down.x, down.z), hs, rises, new FreakFate(${!rolls}, began, FreakWaves.SettlesAt(began, toPeak), ${odds}f));
 if (m.Rogues.Count == before) return "none"; var w = m.Rogues[m.Rogues.Count - 1]; System.AppDomain.CurrentDomain.SetData("b292.wave", w);
 var said = string.Format(inv, "{0:0.0} {1:0.0} {2} {3:0.00}", toPeak, hs, m.Freaks - freaks, w.Length); System.AppDomain.CurrentDomain.SetData("b292.raised", said); return said;`);
   if (raised === 'none') throw new Error('no freak wave raised');

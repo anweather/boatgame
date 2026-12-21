@@ -1210,6 +1210,16 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   second, about 14 ms in one frame and 164 ms the first time, at 10 s: the sky's past weather at 10 lags, cold), a
   `Boat.LateUpdate` of 51 ms once while the raft is carried round, and the arrival's 208 ms frame (our code about 10 ms of
   it; the rest outside our code, likely the city's meshes drawn for the first time).
+- **Since C40's Mac half (2026-12-20, Mac build at 1280x720, `stand.mjs --hitches`, `--heap`):** the scene kept the
+  worker's whole `CitySums` once its meshes were made, so the managed heap stood at about 870 MB live in the city (172
+  MB with its island raised); it lets it go now: 213 MB live standing on the main street (Mono's heap 304 MB, 1 GB
+  before). Our own code on the main street 3.5 ms a frame (`Cost`'s whole now counts a part inside another once; it read
+  12.5 with the sky's region counted twice and its bake still on the main thread before B488). The stand says each
+  place's garbage a frame (the managed heap's growth over frames with no collection; the main street 41 KB, 3
+  collections in 20 s, a whole collection 15 to 17 ms however large the heap) and `--heap` the live heap at each step
+  (`CITY HEAP`, collecting each time). No frame over 61 ms in the stand, which is about the sea's first mix waiting for
+  the plan; the laying's `Lay buildings drawn` 36 to 43 ms. Left for the PC: three quiet rounds against 16.6 ms, the
+  build for the user; the arrival's hulls and people are B529's.
 - **Two players** (`make/net.mjs <folder> 90 local city`): both started with `-city`, the host hosts and the guest joins
   in the city's scene, each sees two players, both stand on the quay, the boats' copies within 0.93 m. Walking to the
   same street (`make/net.mjs <folder> 260 local citywalk`, `-city-walk-street`): both walk the route's first 300 m from

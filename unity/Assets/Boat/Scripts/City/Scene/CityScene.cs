@@ -71,9 +71,13 @@ public class CityScene : MonoBehaviour
     public readonly List<string> Hitches = new();
     Transform root;
 
-    public const string AskedFlag = "-city-at", AskedVariable = "BOAT_CITY_AT", WeighFlag = "-city-weigh";
+    public const string AskedFlag = "-city-at", AskedVariable = "BOAT_CITY_AT", WeighFlag = "-city-weigh", HeapFlag = "-city-heap";
 
     public static bool Weighs => CommandLine.Has(WeighFlag);
+
+    public static bool WeighsHeap => CommandLine.Has(HeapFlag);
+
+    string heapAt;
 
     public static void Asked(string[] args, string variable, ref string theme, ref int seed)
     {
@@ -167,6 +171,11 @@ public class CityScene : MonoBehaviour
 
     void Watch()
     {
+        if (WeighsHeap && heapAt != Phase)
+        {
+            heapAt = Phase;
+            Debug.Log("CITY HEAP " + heapAt + ": " + CityWeighed.Heap());
+        }
         float ms = GameClock.FrameTookSeconds * 1000f;
         if (RaisedAt >= 0f && !Laid) sinceRaised += GameClock.FrameTookSeconds;
         string parts = Cost.InAFrame(ref costSince, 3, 1.0, true);
@@ -241,7 +250,6 @@ public class CityScene : MonoBehaviour
     public const float BudgetMs = 4f, LoadingBudgetMs = 50f;
     public const int BlocksAJob = 16;
 
-    public CitySums Sums { get; private set; }
     public int SumFrames { get; private set; }
     public float SumSeconds { get; private set; }
     public int MadeFrames { get; private set; }
@@ -308,7 +316,6 @@ public class CityScene : MonoBehaviour
             Debug.LogError("CITY its sums failed on the worker: " + work.Exception);
             yield break;
         }
-        Sums = sums;
         Paving = sums.paving;
         Blocks = sums.blocks;
         Fronts = sums.fronts;

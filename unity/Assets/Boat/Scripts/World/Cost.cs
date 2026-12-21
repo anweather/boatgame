@@ -4,7 +4,8 @@ using System.Diagnostics;
 // What each part of the game costs the main thread: every Update, LateUpdate, FixedUpdate and OnGUI
 // of ours opens with `using var cost = Cost.Of("Class.Method");`, and the time until it returns is
 // added up under that name. `Cost.Report()` gives the milliseconds a frame each has cost since the
-// last report, dearest first (tools/cost.sh prints it). It costs two clock readings a call. A scope
+// last report, dearest first (tools/cost.sh prints it), the frame's whole counting each scope once however they nest
+// (a part's own line still holds the parts inside it). It costs two clock readings a call. A scope
 // opened off the main thread (a great city's fronts laid on a worker, B469) counts nothing and
 // touches no table: the worker's own steps travel by their own sums (CitySums.took).
 public static class Cost
@@ -13,12 +14,28 @@ public static class Cost
     {
         readonly int id;
         readonly long from;
-        public Scope(int id) { this.id = id; from = id >= 0 ? Stopwatch.GetTimestamp() : 0L; }
+        readonly bool outer;
+
+        public Scope(int id)
+        {
+            this.id = id;
+            outer = id >= 0 && depth == 0;
+            if (id >= 0) depth++;
+            from = id >= 0 ? Stopwatch.GetTimestamp() : 0L;
+        }
+
         public void Dispose()
         {
-            if (id >= 0) ticks[id] += Stopwatch.GetTimestamp() - from;
+            if (id < 0) return;
+            long spent = Stopwatch.GetTimestamp() - from;
+            ticks[id] += spent;
+            depth--;
+            if (outer) outerTicks += spent;
         }
     }
+
+    static int depth;
+    static long outerTicks;
 
     static readonly Dictionary<string, int> ids = new();
     static readonly List<string> names = new();
@@ -112,13 +129,14 @@ public static class Cost
         int frames = FrameNow() - sinceFrame;
         sinceFrame = FrameNow();
         var rows = new List<(string name, double ms, double most)>();
-        double all = 0.0;
+        int per = System.Math.Max(frames, 1);
+        double all = outerTicks * 1000.0 / Stopwatch.Frequency / per;
+        outerTicks = 0;
         if (mostInAFrame.Length < ticks.Length) System.Array.Resize(ref mostInAFrame, ticks.Length);
         for (int i = 0; i < names.Count; i++)
         {
-            double ms = ticks[i] * 1000.0 / Stopwatch.Frequency / System.Math.Max(frames, 1);
+            double ms = ticks[i] * 1000.0 / Stopwatch.Frequency / per;
             ticks[i] = 0;
-            all += ms;
             rows.Add((names[i], ms, mostInAFrame[i]));
             mostInAFrame[i] = 0.0;
         }

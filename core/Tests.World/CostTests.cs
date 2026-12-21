@@ -1,4 +1,5 @@
-// What each part costs the main thread (B469): a scope opened on a worker, as a great city's fronts are laid on one, is not counted in the main thread's lines and leaves its tables whole, however many workers open scopes while the main thread counts and reads its own.
+// What each part costs the main thread (B469): a scope opened on a worker, as a great city's fronts are laid on one, is not counted in the main thread's lines and leaves its tables whole, however many workers open scopes while the main thread counts and reads its own; the frame's whole counts a scope inside another once (C40).
+using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -7,6 +8,27 @@ using NUnit.Framework;
 [NonParallelizable]
 public class CostTests
 {
+    [Test]
+    public void TheFramesWholeCountsAScopeInsideAnotherOnce()
+    {
+        Cost.CountThisThread();
+        Cost.Report();
+        using (Cost.Of("CostTests.Outer"))
+        {
+            Thread.Sleep(30);
+            using (Cost.Of("CostTests.Inner")) Thread.Sleep(30);
+        }
+        string report = Cost.Report();
+        double all = double.Parse(System.Text.RegularExpressions.Regex.Match(report, @"ours ([0-9.]+) ms").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        double outer = Line(report, "CostTests.Outer"), inner = Line(report, "CostTests.Inner");
+        TestContext.Out?.WriteLine(report);
+        Assert.That(outer, Is.GreaterThanOrEqualTo(inner + 25.0));
+        Assert.That(all, Is.EqualTo(outer).Within(outer * 0.05 + 0.5));
+    }
+
+    static double Line(string report, string name) =>
+        double.Parse(System.Text.RegularExpressions.Regex.Match(report, @"([0-9.]+)  " + System.Text.RegularExpressions.Regex.Escape(name) + @"\b").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+
     [Test]
     public void ScopesOnWorkersAreNotCountedAndBreakNothing()
     {

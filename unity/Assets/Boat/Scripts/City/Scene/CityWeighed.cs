@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Profiling;
 
-// A city's meshes weighed and let go (C68, the study's C65.2 and C65.3): Of counts the meshes under a laid city (the streets, buildings, furniture, doors and furnished rooms; its people's are drawn instanced and are its CityPeople's own), their vertices, triangles and bytes on the graphics card (each vertex stream's stride times its vertices, and the indices) and in memory (as much again for a mesh kept readable, as the drawer keeps them); Memory says the game's whole memory as Unity counts it (the managed heap beside it; the graphics driver's share only in a development build); LetGo destroys every mesh the city made under it (never the engine's own primitives, which its posts, slabs and signs' boards share), so letting the city's objects go gives their memory back; Levels counts its buildings' tiles by level (F47: whole, plain, block), each level's draws (a mesh's parts), triangles and vertex bytes.
+// A city's meshes weighed and let go (C68, the study's C65.2 and C65.3): Of counts the meshes under a laid city (the streets, buildings, furniture, doors and furnished rooms; its people's are drawn instanced and are its CityPeople's own), their vertices, triangles and bytes on the graphics card (each vertex stream's stride times its vertices, and the indices) and in memory (as much again for a mesh kept readable, as the drawer keeps them); Memory says the game's whole memory as Unity counts it (the managed heap beside it; the graphics driver's share only in a development build); Heap the managed heap in use and what is live after a whole collection, and how long that took (a measure's: it collects); LetGo destroys every mesh the city made under it (never the engine's own primitives, which its posts, slabs and signs' boards share), so letting the city's objects go gives their memory back; Levels counts its buildings' tiles by level (F47: whole, plain, block), each level's draws (a mesh's parts), triangles and vertex bytes.
 public static class CityWeighed
 {
     public struct Weight
@@ -100,6 +100,15 @@ public static class CityWeighed
     }
 
     public static long Allocated => Profiler.GetTotalAllocatedMemoryLong();
+
+    public static string Heap()
+    {
+        long before = System.GC.GetTotalMemory(false);
+        double from = GameClock.RealSeconds;
+        long live = System.GC.GetTotalMemory(true);
+        double took = GameClock.RealSeconds - from;
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "the managed heap {0:0.0} MB in use, {1:0.0} MB live after a whole collection, which took {2:0} ms; Mono's heap {3:0.0} MB", before / 1048576.0, live / 1048576.0, took * 1000.0, Profiler.GetMonoHeapSizeLong() / 1048576.0);
+    }
 
     public static string Memory()
     {
