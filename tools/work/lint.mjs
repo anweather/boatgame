@@ -13,6 +13,7 @@ import { reachFindings } from './rules/modules.mjs';
 import { sealedFindings, cutFindings, pieceFindings } from './rules/assemblies.mjs';
 import { folderFindings } from './rules/modulefolders.mjs';
 import { handedFindings } from './rules/handed.mjs';
+import { unityTimeFindings } from './rules/unitytime.mjs';
 import { switchFindings, ListFile as switchesListFile } from './rules/switches.mjs';
 import { readMap } from './rules/modules.mjs';
 import { cityIdFindings, byTypeFindings, knownText as cityIdsKnownText, CatalogFile, KnownFile as cityIdsKnownFile, Fails as cityIdsFail } from './rules/cityids.mjs';
@@ -41,6 +42,9 @@ Rules:
                one at the top of the file, above its first type
   clock        the game tells the time by GameClock (D17): no direct read of Unity's Time, real time, DateTime.Now, DateTimeOffset.Now
                or a Stopwatch in game code, but in the places listed as the clock's exceptions (clockFree)
+  unity time   no shader of the game reads Unity's _Time (or _SinTime, _CosTime, _DeltaTime), which steps after hours of a
+               session; each reads _EffectTime, the game's clock wrapped (World/Shaders/EffectClock.hlsl, X49); an error on any
+               line, old or new (tools/work/rules/unitytime.mjs)
   print        a C# test (in a Tests folder, or a file named *Tests.cs) prints with TestContext.Out?.WriteLine, never
                TestContext.WriteLine: it passes in dotnet test but throws in the Editor's runner (tools/check/tests.cs);
                an error on any line, old or new
@@ -309,6 +313,7 @@ function main() {
   errors.push(...folders.errors);
   console.log(`the modules' own folders (tools/work/rules/modulefolders.mjs, R25): ${folders.counts.claude} of ${folders.modules} with a CLAUDE.md, ${folders.counts.shaders} shaders, ${folders.counts.tests} core tests, ${folders.counts.parts} scene parts and ${folders.counts.unityTests} Unity tests inside them (R26), ${folders.counts.editorTests} Unity tests left in Editor/Tests/ (they name the rest of the game or the Editor); ${folders.errors.length} outside`);
   const handed = handedFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
+  errors.push(...unityTimeFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/'))).errors);
   errors.push(...handed.errors);
   console.log(`the sea and the sky handed (tools/work/rules/handed.mjs, R27): Sea.Instance and Sky.Instance ${handed.inRoots} times in their roots, ${handed.errors.length} outside`);
   const switches = switchFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')), new Set(readMap(readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8')).uses.keys()));

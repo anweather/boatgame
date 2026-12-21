@@ -41,9 +41,10 @@ Shader "Boat/IceDrift"
             w.x -= shift;
             float phase = IceHash(floor(middleXZ.x * 0.37) + floor(middleXZ.y * 0.53)) * 6.2832;
             float period = 6.0 + 0.6 * sqrt(size);
-            float t = _Time.y * 6.2832 / period + phase - (middle.z * 0.012 + middle.x * 0.004);
+            float2 bob = IceBob(period, phase - (middle.z * 0.012 + middle.x * 0.004));
+            float t = bob.x;
             float tilt = 0.07 / sqrt(size);
-            float2 lean = float2(sin(t), cos(t * 0.83 + 1.1)) * tilt;
+            float2 lean = float2(sin(t), cos(bob.y + 1.1)) * tilt;
             float3 d = w - middle;
             d.y += d.x * lean.x + d.z * lean.y;
             d.y += sin(t + 1.3) * 0.2 / sqrt(size);

@@ -82,7 +82,7 @@ Shader "Boat/Coals"
             {
                 Light sun = GetMainLight();
                 half3 light = sun.color * saturate(dot(n, sun.direction)) + SampleSH(n);
-                light += FireLightOn(world, n, 0.4, _Time.y);
+                light += FireLightOn(world, n, 0.4, _EffectTime);
                 return albedo * light;
             }
 
@@ -94,7 +94,7 @@ Shader "Boat/Coals"
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 n = normalize(i.normal);
-                float t = _Time.y;
+                float t = _EffectTime;
                 [branch] if (_Bed > 0.5)
                 {
                     float2 q = i.world.xz - _BedAt.xz;
@@ -104,7 +104,7 @@ Shader "Boat/Coals"
                     float3 c = Cells(q * 11.0);
                     float lump = smoothstep(0.02, 0.12, c.y);
                     float fine = CoalNoise(q * 40.0 + c.z * 13.0);
-                    float breath = 0.75 + 0.25 * sin(t * (0.7 + c.z) + c.z * 40.0);
+                    float breath = 0.75 + 0.25 * sin(t * EffectTurns(0.7 + c.z) + c.z * 40.0);
                     float heat = saturate((1.05 - rim) * (0.55 + 0.5 * c.z) * breath * (0.6 + 0.4 * fine)) * lump * _Burning;
                     float ash = smoothstep(0.55, 0.95, rim) * (0.5 + 0.5 * fine);
                     half3 albedo = lerp(half3(0.03, 0.025, 0.022), half3(0.32, 0.3, 0.28), ash * (1.0 - heat));
@@ -117,7 +117,7 @@ Shader "Boat/Coals"
                 float charred = smoothstep(1.3, 0.45, h + (CoalNoise(i.along.yx * 6.0) - 0.5) * 0.4);
                 half3 bark = half3(0.2, 0.13, 0.08) * (0.7 + 0.3 * CoalNoise(i.along.xy * 30.0));
                 half3 albedo = lerp(bark, half3(0.035, 0.03, 0.028) * (0.8 + 0.4 * c.z), charred);
-                float breath = 0.7 + 0.3 * sin(t * (0.5 + c.z) + c.z * 30.0);
+                float breath = 0.7 + 0.3 * sin(t * EffectTurns(0.5 + c.z) + c.z * 30.0);
                 float heat = saturate((1.0 - h * 1.1) * crack * charred * breath * (0.5 + 0.6 * c.z)) * _Burning;
                 half3 glow = Ramp(heat * 0.75) * smoothstep(0.05, 0.3, heat) * _Glows;
                 return half4(Lit(i.world, n, albedo) * (1.0 - crack * charred * 0.6) + glow, 1.0);

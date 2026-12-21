@@ -248,7 +248,7 @@ Shader "Boat/Grass"
                 c *= 1.0 - 0.5 * saturate(cellsHere.g * 2.0);
                 clip(lerp(1.0, 0.3, smoothstep(0.3, 0.7, cellsHere.r)) - saturate(h / best.top) * charred);
                 c = lerp(c, half3(0.018, 0.014, 0.01), charred);
-                half3 lit = light.color * (input.grow.z * light.shadowAttenuation * lerp(0.8, 1.2, GroundNoise(asToday * 0.45 + 2.2))) + input.ambient * GroundShadeAt(input.positionCS) + FireLightOn(p, float3(0.0, 1.0, 0.0), 0.8, _Time.y) * saturate(0.4 + h / best.top) * (1.0 - 0.9 * charred) + half3(1.0, 0.36, 0.08) * (ValleyCellsFireNear(p.xz) * NearFireLights * saturate(0.3 + h / best.top) * (1.0 - charred));
+                half3 lit = light.color * (input.grow.z * light.shadowAttenuation * lerp(0.8, 1.2, GroundNoise(asToday * 0.45 + 2.2))) + input.ambient * GroundShadeAt(input.positionCS) + FireLightOn(p, float3(0.0, 1.0, 0.0), 0.8, _EffectTime) * saturate(0.4 + h / best.top) * (1.0 - 0.9 * charred) + half3(1.0, 0.36, 0.08) * (ValleyCellsFireNear(p.xz) * NearFireLights * saturate(0.3 + h / best.top) * (1.0 - charred));
                 return half4(Aired(c * lit, input.positionWS), 1.0);
             }
             ENDHLSL

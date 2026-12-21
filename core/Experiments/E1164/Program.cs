@@ -25,10 +25,17 @@ public static class Program
     public static void Main(string[] args)
     {
         CultureInfo.CurrentCulture = Inv;
-        string outDir = args.Length > 0 ? args[0] : ".";
-        Directory.CreateDirectory(outDir);
         ks = Enumerable.Range(0, Instances).Select(j => Seeded.Unit(Seed, j)).ToArray();
         var terms = TimeTerms.All();
+        if (args.Contains("--check"))
+        {
+            var check = new StringBuilder();
+            bool smooth = OnTheEffectsClock(check, terms);
+            Console.Write(check.ToString());
+            Environment.Exit(smooth ? 0 : 1);
+        }
+        string outDir = args.Length > 0 ? args[0] : ".";
+        Directory.CreateDirectory(outDir);
         var r = new StringBuilder();
         r.AppendLine("# #1164's numbers");
         r.AppendLine();
@@ -39,10 +46,38 @@ public static class Program
         Wraps(r, terms);
         Seams(r, terms);
         Hashes(r, terms);
+        OnTheEffectsClock(r, terms);
         File.WriteAllText(Path.Combine(outDir, "numbers.md"), r.ToString());
         File.WriteAllText(Path.Combine(outDir, "flipbook-blend.svg"), FlipbookPicture());
         File.WriteAllText(Path.Combine(outDir, "jump-by-hour.svg"), JumpPicture(terms));
         Console.Write(r.ToString());
+    }
+
+    static bool OnTheEffectsClock(StringBuilder r, List<TimeTerm> terms)
+    {
+        r.AppendLine(string.Format(Inv, "## On the game's effects clock (X49): wrapped every {0:0} s (EffectClock.Loop), at 24 h and 72 h", EffectClock.Loop));
+        r.AppendLine();
+        r.AppendLine("| term | 24 h | 72 h | smooth |");
+        r.AppendLine("|---|---|---|---|");
+        int smooth = 0;
+        foreach (var term in terms)
+        {
+            var cells = new List<string>();
+            bool all = true;
+            foreach (var h in new[] { 24.0, 72.0 })
+            {
+                double start = h * 3600 + EffectClock.Loop - 10.0 - (h * 3600) % EffectClock.Loop;
+                var s = Worst(term, start, 600, Instances, EffectClock.Loop);
+                all &= !s.Visible(term);
+                cells.Add(term.unit == Measured.Frames ? string.Format(Inv, "{0:0.#} steps a frame", s.steps) : Sig(s.JumpRadians(term)) + " rad");
+            }
+            if (all) smooth++;
+            r.AppendLine(string.Format(Inv, "| {0} | {1} | {2} |", term.name, string.Join(" | ", cells), all ? "yes" : "**no**"));
+        }
+        r.AppendLine();
+        r.AppendLine(string.Format(Inv, "{0} of {1} terms smooth on the effects clock, measured over the 10 s before a wrap, where its float is coarsest.", smooth, terms.Count));
+        r.AppendLine();
+        return smooth == terms.Count;
     }
 
     static Seen Measure(TimeTerm term, double start, int frames, float k, double loop = 0)

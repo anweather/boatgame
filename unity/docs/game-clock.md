@@ -65,6 +65,20 @@ real time and why: D17, `docs/design/adr/0017-one-game-clock.md`.
   B195's own rule (`Hurry.FrameCarries`, 0.25 s a frame): 7.5 times at 30 frames a second.
 - `GameClock.RealSeconds` is real time since the start, for a measurer's own waits and films.
 
+## The effects' clock (X49, experiment #1164)
+
+Shaders never read Unity's `_Time`: a float of seconds since the scene loaded, which steps visibly after hours of a
+session (the fire's finest noise from about half an hour, the flipbook skipping drawings after a day). They read
+`_EffectTime`, the game's clock (`GameClock.Now`, so two players' fires flicker together) wrapped every
+`EffectClock.Loop` (600 s, a multiple of the small waves' 120 s) in double before it becomes a float, set once a frame
+before anything is drawn by `World/EffectClockShown.cs`, with the loop as `_EffectLoop`. In a shader
+(`World/Shaders/EffectClock.hlsl`) every rate is made whole over the loop so the wrap is seamless: a sine's by
+`EffectTurns`, the flipbook's by `EffectFrames` (whole 64-frame loops), and a noise that moves along time by
+`EffectDrift` and tiled along time by `EffectCells` (each noise's hash takes its cells through `EffectTile`). A rate
+moves by at most about 1% (`EffectClockTests`). The lint refuses `_Time` in our shaders (`tools/work/rules/unitytime.mjs`);
+`dotnet run -c Release --project core/Experiments/E1164 -- --check` measures every term at 24 h and 72 h on the wrapped
+clock. A clock hurried while resting hurries the flames too.
+
 ## Chance moments (D23, B289)
 
 The few things left to chance are settled on the world's time (`World`, which a save keeps and a load puts back),
