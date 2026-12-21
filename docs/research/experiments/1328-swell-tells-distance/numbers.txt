@@ -1,0 +1,71 @@
+storms tried: 4
+  key 1863227910 size 1.00 speed 0.0 m/s over 960 s
+  key 1205417382 size 1.00 speed 4.0 m/s over 2842 s
+  key 2139334454 size 0.99 speed 4.0 m/s over 2827 s
+  key 1315730833 size 0.99 speed 0.0 m/s over 960 s
+
+spread of the trial's periods (share of the band's period either side) by distance:
+    5 km: 0.169  16 s band 13.7..19.3 s, 12 s band 10.3..14.4 s
+   15 km: 0.102  16 s band 14.5..17.8 s, 12 s band 10.9..13.4 s
+   30 km: 0.064  16 s band 15.0..17.1 s, 12 s band 11.3..12.8 s
+   50 km: 0.043  16 s band 15.3..16.7 s, 12 s band 11.5..12.5 s
+
+THE FIRST HOUR: only the 16 s band has come (frozen heights, 60 min, mean of the storms)
+  km | today: set waves, lull waves, lull s, period s (spread) | trial: set waves, lull waves, lull s, period s (spread) | trial lowest/highest wave
+    5 | no sets, every wave alike     , 16.0 (0.0) {over a beat: steady, depth 0.00} |  2.0,  2.4,   40, 16.5 (2.9) [beat-smoothed  3.7 waves, lull   60 s] {over a beat: high   41 s, quiet   38 s, depth 1.07} | 0.16
+   15 | no sets, every wave alike     , 16.0 (0.0) {over a beat: steady, depth 0.00} |  3.2,  3.8,   62, 16.3 (2.1) [beat-smoothed  3.6 waves, lull   73 s] {over a beat: high   50 s, quiet   60 s, depth 1.29} | 0.14
+   30 | no sets, every wave alike     , 16.0 (0.0) {over a beat: steady, depth 0.00} |  5.3,  6.0,   99, 16.3 (2.2) [beat-smoothed  5.3 waves, lull  104 s] {over a beat: high   75 s, quiet   87 s, depth 1.47} | 0.11
+   50 | no sets, every wave alike     , 16.0 (0.0) {over a beat: steady, depth 0.00} |  7.7,  9.3,  152, 16.2 (1.6) [beat-smoothed  7.7 waves, lull  153 s] {over a beat: high  118 s, quiet  139 s, depth 1.56} | 0.12
+
+BOTH BANDS (frozen heights, 60 min, mean of the storms)
+  km | today: set waves, lull waves, lull s, period s (spread) | trial: set waves, lull waves, lull s, period s (spread) | trial lowest/highest wave
+    5 |  2.0,  1.0,   21, 16.0 (3.2) [beat-smoothed  2.9 waves, lull   82 s] {over a beat: steady, depth 0.00} |  2.2,  2.6,   36, 14.2 (3.5) [beat-smoothed  4.0 waves, lull   52 s] {over a beat: high   41 s, quiet   39 s, depth 1.14} | 0.10
+   15 |  1.8,  1.3,   24, 16.0 (3.4) [beat-smoothed  4.1 waves, lull   49 s] {over a beat: steady, depth 0.00} |  2.2,  2.7,   39, 14.2 (3.2) [beat-smoothed  3.7 waves, lull   57 s] {over a beat: high   42 s, quiet   41 s, depth 1.24} | 0.10
+   30 |  1.8,  1.3,   24, 16.0 (3.5) [beat-smoothed  2.7 waves, lull  120 s] {over a beat: steady, depth 0.00} |  2.3,  2.6,   37, 14.1 (3.2) [beat-smoothed  4.7 waves, lull   65 s] {over a beat: high   56 s, quiet   54 s, depth 1.35} | 0.10
+   50 |  2.0,  1.0,   21, 16.0 (3.3) [beat-smoothed  2.9 waves, lull  178 s] {over a beat: steady, depth 0.00} |  2.3,  2.9,   42, 14.2 (3.0) [beat-smoothed  5.9 waves, lull   85 s] {over a beat: high   86 s, quiet   88 s, depth 1.33} | 0.09
+
+WHAT IF the 12 s band were 0.4 of its height (not the trial's rule; frozen heights, 60 min)
+  km | today: set waves, lull waves, lull s, period s (spread) | trial: set waves, lull waves, lull s, period s (spread) | trial lowest/highest wave
+    5 |  1.8,  1.3,   22, 16.0 (1.6) [beat-smoothed  2.1 waves, lull   22 s] {over a beat: steady, depth 0.00} |  2.2,  2.5,   40, 16.0 (3.3) [beat-smoothed  3.8 waves, lull   50 s] {over a beat: high   41 s, quiet   34 s, depth 1.22} | 0.09
+   15 |  1.8,  1.3,   22, 16.0 (1.5) [beat-smoothed  1.7 waves, lull   90 s] {over a beat: steady, depth 0.00} |  2.8,  3.1,   49, 15.7 (2.6) [beat-smoothed  4.0 waves, lull   69 s] {over a beat: high   45 s, quiet   50 s, depth 1.31} | 0.09
+   30 |  1.8,  1.3,   22, 16.0 (1.5) [beat-smoothed  2.8 waves, lull  208 s] {over a beat: steady, depth 0.00} |  3.2,  3.6,   57, 15.8 (2.5) [beat-smoothed  5.5 waves, lull   96 s] {over a beat: high   73 s, quiet   81 s, depth 1.45} | 0.10
+   50 |  2.0,  1.0,   18, 16.0 (1.3) [beat-smoothed  4.3 waves, lull   48 s] {over a beat: steady, depth 0.00} |  3.3,  3.9,   63, 15.8 (2.1) [beat-smoothed  6.8 waves, lull  129 s] {over a beat: high   87 s, quiet  105 s, depth 1.41} | 0.11
+
+LIVE: the storm moving, its bands' heights and ways worked out again every step, 30 min round its time overhead, beside its track (storm 1)
+  km | today: set waves, lull waves, lull s | trial: set waves, lull waves, lull s
+    5 |  2.0,  1.0,   20  {over a beat: steady} |  2.2,  2.4,   34  {over a beat: high  34 s, quiet  32 s}
+   15 |  2.0,  1.0,   21  {over a beat: steady} |  2.2,  2.3,   33  {over a beat: high  46 s, quiet  45 s}
+   30 |  2.0,  1.0,   21  {over a beat: steady} |  2.3,  2.4,   34  {over a beat: high  58 s, quiet  41 s}
+   50 |  2.0,  1.0,   20  {over a beat: steady} |  2.5,  3.5,   51  {over a beat: high 105 s, quiet 130 s}
+
+A PLACE AHEAD OF A MOVING STORM through its whole swell, both bands as the game adds them: 30 min windows every 10 min (storm 2)
+  15 km ahead of where it stands overhead | minutes from its birth to the window's start, storm km at its middle, 16 s m, 12 s m | today: set waves, lull s | trial: set waves, lull s
+      50,  28.2,  0.37,  0.00 |  0.0,  0.0,    0  {over a beat: high   0 s, quiet   0 s} |  1.9,  1.9,   26  {over a beat: high  38 s, quiet  11 s}
+      60,  25.8,  0.39,  0.00 |  2.5,  1.1,   18  {over a beat: high  20 s, quiet  12 s} |  1.6,  2.1,   29  {over a beat: high  12 s, quiet  10 s}
+      70,  23.4,  0.41,  0.37 |  1.9,  1.0,   17  {over a beat: high  26 s, quiet   5 s} |  2.1,  2.0,   25  {over a beat: high 257 s, quiet  55 s}
+      80,  21.0,  0.43,  0.40 |  1.5,  1.1,   19  {over a beat: high  18 s, quiet  16 s} |  1.6,  2.1,   25  {over a beat: high  42 s, quiet  30 s}
+      90,  18.6,  0.46,  0.42 |  1.3,  1.2,   19  {over a beat: high  16 s, quiet  16 s} |  1.7,  1.9,   22  {over a beat: high  33 s, quiet  29 s}
+     100,  16.2,  0.49,  0.45 |  1.4,  1.2,   19  {over a beat: high  15 s, quiet  16 s} |  1.6,  1.9,   20  {over a beat: high  26 s, quiet  17 s}
+     110,  13.8,  0.53,  0.49 |  1.3,  1.2,   20  {over a beat: high  15 s, quiet  16 s} |  1.8,  1.6,   17  {over a beat: high  19 s, quiet  17 s}
+     120,  11.4,  0.58,  0.54 |  1.3,  1.2,   19  {over a beat: high  15 s, quiet  16 s} |  1.9,  1.8,   16  {over a beat: high  19 s, quiet  19 s}
+     130,   9.0,  0.66,  0.60 |  1.4,  1.2,   20  {over a beat: high  15 s, quiet  15 s} |  2.2,  2.2,   19  {over a beat: high  33 s, quiet  34 s}
+     140,   6.6,  0.77,  0.71 |  1.5,  1.6,   24  {over a beat: high  15 s, quiet  15 s} |  2.5,  2.5,   21  {over a beat: high  36 s, quiet  36 s}
+     150,   4.2,  0.96,  0.88 |  1.7,  1.2,   17  {over a beat: high  87 s, quiet  10 s} |  2.9,  2.2,   15  {over a beat: high  79 s, quiet  19 s}
+     160,   1.8,  0.02,  0.27 |  2.0,  1.3,   17  {over a beat: high   0 s, quiet   0 s} |  2.7,  2.3,   15  {over a beat: high   0 s, quiet   0 s}
+  40 km ahead of where it stands overhead | minutes from its birth to the window's start, storm km at its middle, 16 s m, 12 s m | today: set waves, lull s | trial: set waves, lull s
+      80,  46.0,  0.01,  0.00 |  0.0,  0.0,    0  {over a beat: high   0 s, quiet   0 s} |  2.1,  1.8,   25  {over a beat: high   3 s, quiet   3 s}
+      90,  43.6,  0.10,  0.00 |  0.0,  0.0,    0  {over a beat: high   0 s, quiet   0 s} |  2.7,  3.1,   43  {over a beat: high  64 s, quiet  25 s}
+     100,  41.2,  0.21,  0.00 |  0.0,  0.0,    0  {over a beat: high   0 s, quiet   0 s} |  2.2,  2.9,   44  {over a beat: high  46 s, quiet  30 s}
+     110,  38.8,  0.30,  0.00 |  4.7,  1.0,   15  {over a beat: high   3 s, quiet   3 s} |  2.5,  2.7,   38  {over a beat: high  69 s, quiet  29 s}
+     120,  36.4,  0.33,  0.12 |  1.5,  1.2,   19  {over a beat: high  18 s, quiet  15 s} |  2.0,  2.6,   34  {over a beat: high  36 s, quiet  30 s}
+     130,  34.0,  0.34,  0.25 |  1.6,  1.3,   21  {over a beat: high  19 s, quiet  13 s} |  2.3,  2.5,   33  {over a beat: high  37 s, quiet  35 s}
+     140,  31.6,  0.35,  0.32 |  1.4,  1.2,   19  {over a beat: high  19 s, quiet  14 s} |  2.0,  2.1,   26  {over a beat: high  48 s, quiet  43 s}
+     150,  29.2,  0.36,  0.34 |  1.4,  1.2,   19  {over a beat: high  17 s, quiet  17 s} |  2.0,  2.2,   26  {over a beat: high  29 s, quiet  36 s}
+     160,  26.8,  0.38,  0.35 |  1.4,  1.2,   19  {over a beat: high  17 s, quiet  17 s} |  1.9,  2.1,   25  {over a beat: high  42 s, quiet  42 s}
+     170,  24.4,  0.40,  0.37 |  1.3,  1.2,   19  {over a beat: high  17 s, quiet  17 s} |  2.1,  2.1,   24  {over a beat: high  54 s, quiet  34 s}
+
+ENERGY: significant height (4 x the spread of the height) of each band alone, 60 min, today against trial, mean of the storms
+    5 km:  16 s band today 0.647 m, trial 0.645 m (0.998)  12 s band today 0.683 m, trial 0.682 m (0.999)
+   15 km:  16 s band today 0.379 m, trial 0.380 m (1.001)  12 s band today 0.400 m, trial 0.400 m (1.002)
+   30 km:  16 s band today 0.268 m, trial 0.267 m (0.998)  12 s band today 0.283 m, trial 0.283 m (0.999)
+   50 km:  16 s band today 0.208 m, trial 0.207 m (0.996)  12 s band today 0.219 m, trial 0.219 m (1.000)

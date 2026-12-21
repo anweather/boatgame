@@ -294,19 +294,33 @@ public class CityWalk : MonoBehaviour
             float until = GameClock.Time + StandSettle;
             while (GameClock.Time < until) yield return null;
             var ms = new List<float>();
+            Cost.WeighsGarbage = true;
             Cost.Report();
+            int collectionsFrom = System.GC.CollectionCount(0), collectionsWas = collectionsFrom, counted = 0;
+            long heapWas = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong(), made = 0L;
             until = GameClock.Time + StandFor;
             while (GameClock.Time < until)
             {
                 yield return null;
                 ms.Add(GameClock.FrameTookSeconds * 1000f);
+                long heap = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong();
+                int collections = System.GC.CollectionCount(0);
+                if (collections == collectionsWas)
+                {
+                    made += System.Math.Max(0L, heap - heapWas);
+                    counted++;
+                }
+                heapWas = heap;
+                collectionsWas = collections;
             }
             ms.Sort();
             Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY STAND {0}: {1} frames in {2:0} s, the middle {3:0.0} ms ({4:0} fps), the 99th percentile {5:0.0} ms, the worst {6:0.0} ms, over 16.6 ms {7:0.0}%", name, ms.Count, StandFor, ms[ms.Count / 2], 1000f / ms[ms.Count / 2], ms[(int)(ms.Count * 0.99f)], ms[ms.Count - 1], 100f * ms.FindAll(x => x > 16.6f).Count / ms.Count));
             var rows = Cost.Report().Split('\n');
+            Cost.WeighsGarbage = false;
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY STAND {0}'s heap: {1:0.0} KB of garbage a frame (the heap's growth over {2} frames with no collection), {3} collections in {4:0} s; {5}", name, made / 1024.0 / System.Math.Max(1, counted), counted, System.GC.CollectionCount(0) - collectionsFrom, StandFor, CityWeighed.Heap()));
             var people = c.People;
             if (people != null) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY STAND {0}'s people at {1:0.0} h: {2} in view of {3} drawn ({4} near, {5} far), at most {6}", name, SkyInScene.Handed.Here ? SkyInScene.Handed.Hour : -1f, people.InView(Camera.main), people.shown, people.near, people.far, CityPeople.Most));
-            Debug.Log("CITY STAND " + name + "'s costs: " + string.Join("\n", rows, 0, Mathf.Min(rows.Length, 14)));
+            Debug.Log("CITY STAND " + name + "'s costs: " + string.Join("\n", rows, 0, Mathf.Min(rows.Length, 15)));
         }
         Debug.Log("CITY STAND done");
     }

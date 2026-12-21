@@ -2,7 +2,9 @@ using UnityEngine;
 
 // The water in the bottom of a hull (docs/design/IDEAS.md: "water in the boat is real mass"). It comes in
 // over the side wherever the gunwale dips under the sea (heeled too far, or a wave higher than the
-// side), and through leaky seams. It's mass: the boat sits lower and sluggish. It runs to the low
+// side), and through leaky seams; on a decked hull what comes aboard runs off her deck but for what goes down her hatch,
+// no faster than over its coaming with the deck awash to DeckWaterMost (HatchTakesMost; B490: a freak wave met head-on
+// floods her no more than that). It's mass: the boat sits lower and sluggish. It runs to the low
 // side and sloshes there (the free-surface effect, which is why a little water makes a boat tippy),
 // lagging the boat by its own natural period. Bailing scoops it out. Full, the boat is swamped: it
 // floats awash, held up by its wood and crew, and can't sail. A raft (awash) never holds any.
@@ -139,13 +141,14 @@ public class Bilge
         Broke = 0f;
         if (launching <= 0f && Vector3.Dot(body.Up, Vector3.up) > 0f)
         {
-            q += (OverTheSide(hull, port) + OverTheSide(hull, starboard)) * DownTheHatch;
+            float aboard = (OverTheSide(hull, port) + OverTheSide(hull, starboard)) * DownTheHatch;
             if (hull.Breaking)
             {
                 var outward = body.TransformDirection(Vector3.right);
                 Broke = BrokenAboard(hull, port, -outward) + BrokenAboard(hull, starboard, outward);
-                q += Broke;
+                aboard += Broke;
             }
+            q += Below(aboard, floored);
         }
         Inflow = q;
         Water = Mathf.Min(Hold, Water + q * dt);
@@ -161,6 +164,14 @@ public class Bilge
     }
 
     public float Broke { get; private set; }
+
+    public const float DeckWaterMost = 0.6f;
+
+    public static float HatchRim => 2f * (2f * ShipPlan.HatchHalf + ShipPlan.HatchFore - ShipPlan.HatchAft);
+
+    public static float HatchTakesMost => Weir * HatchRim * DeckWaterMost * Mathf.Sqrt(DeckWaterMost);
+
+    public static float Below(float aboard, bool decked) => decked ? Mathf.Min(aboard, HatchTakesMost) : aboard;
 
     public static float Facing(Vector3 outward, Vector3 crest)
     {

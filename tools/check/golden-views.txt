@@ -2,7 +2,7 @@
 # name  hour  place  yaw  pitch  fov  weather  with  near
 #   place: sea:<out>,<up>[,<side>] (from the dock's head, out along the village's way, metres up, to the right);
 #          dock:<along>,<up> (along the dock from its head, negative toward the shore); hill:<toward> (the shrine at the
-#          path's top, so many metres toward the village); hut:<n> (inside hut n, standing); deck (a spare raft, Own raft 1, laid 60 m off the dock,
+#          path's top, so many metres toward the village); hut:<n> (inside hut n, standing); deck (a spare raft, Own raft 1, laid 60 m off the dock and held still there unless the view rocks (#1484),
 #          its sail up, from its stern); palm (7 m inland of the palm nearest the dock); forest:<off>,<up> (off the forest island's
 #          middle toward the village); wreck:<off>,<up> (off the wreck
 #          island's middle toward the village); xyz:<x>,<y>,<z>
