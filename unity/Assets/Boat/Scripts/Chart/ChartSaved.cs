@@ -22,6 +22,23 @@ public static class ChartSaved
     public static string Write(Chart chart)
     {
         var sb = new StringBuilder();
+        Into(chart, sb);
+        return sb.ToString();
+    }
+
+    public static bool Same(StringBuilder sb, string text, ref char[] room)
+    {
+        if (text == null || sb.Length != text.Length) return false;
+        if (room == null || room.Length < sb.Length) room = new char[sb.Length * 2];
+        sb.CopyTo(0, room, 0, sb.Length);
+        for (int i = 0; i < text.Length; i++)
+            if (room[i] != text[i]) return false;
+        return true;
+    }
+
+    public static void Into(Chart chart, StringBuilder sb)
+    {
+        sb.Clear();
         sb.Append(Head).Append(' ').Append(Version).Append('\n');
         sb.Append("crew ").Append(F(chart.crewX)).Append(' ').Append(chart.round ? 1 : 0).Append(' ').Append(chart.whole ? 1 : 0).Append(' ').Append((int)chart.slowest).Append('\n');
         var sp = chart.span;
@@ -65,7 +82,6 @@ public static class ChartSaved
             }
             sb.Append('\n');
         }
-        return sb.ToString();
     }
 
     public enum Read

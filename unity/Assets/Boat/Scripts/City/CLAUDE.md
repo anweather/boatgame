@@ -269,7 +269,7 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
   texture (`KitDrawn.Paletted`). The street furniture's tiles are drawn to 600 m and the street signs to 150 m, faded
   the same way (before: every sign's four draws and the furniture to the island's line). Rik (seed 1): 79 tiles; whole
   1,453 draws, 3.59 M triangles; plain 73 draws, 667,004 triangles; block 73 draws, 6,082 triangles, 0.4 MB
-  (`CITY WEIGHED levels`, logged with every lay). C31's block bar is 30 draws: a draw a 64 m tile is 73; meeting it
+  (`CITY WEIGHED levels`, logged with `-city-weigh` since #1507: summing it was a 20 ms frame on arriving). C31's block bar is 30 draws: a draw a 64 m tile is 73; meeting it
   wants blocks merged by quarter, whose hand-over would then be measured from the quarter, not the tile. Seen (Mac
   build, Rik from the sea toward home, 2560x1440): at 600 m draws 2,150 to 1,050 and triangles 11.3 M to 8.7 M; at
   1.5 km 3,115 to 1,381 and 8.5 M to 6.6 M; frame times within noise (the views are bound by the graphics card, about

@@ -1,18 +1,19 @@
 #!/usr/bin/env node
-// A freak wave at the ship in a great storm (B292), in the open Editor's Play mode: the sea held at a great storm's (the sky no longer driving it, its waves settled at once), the ship laid in deep water head to sea (or --beam, beam-on; --steer, under sail with her tiller lashed, open water along her course, the wave aimed by her steady drift; --cone, bow to the sea on her streamed sea anchor, B415) with a player on her deck and her heading held as a helmsman would (turned about the vertical alone) until 4 s after the peak, a freak wave raised as the storm's watch raises one (Meteors.StormRogue with its fate, B490: breaking aboard, or with --rolls rolling under her), peaking where she will be; filmed from the deck looking up the wind, with her heel, the water in her and the crests aboard read every frame.
+// A freak wave at the ship in a great storm (B292), in the open Editor's Play mode: the sea held at a great storm's (the sky no longer driving it, its waves settled at once), the ship laid in deep water head to sea (or --beam, beam-on; --steer, under sail with her tiller lashed, open water along her course, the wave aimed by her steady drift; --cone, bow to the sea on her streamed sea anchor, B415) with a player on her deck and her heading held as a helmsman would, turned about her own mast's axis as her rudder turns her (#1511: turned about the world's vertical, a ship pitched 50 to 60 degrees was rolled over by the hold itself) until 4 s after the peak, a freak wave raised as the storm's watch raises one (Meteors.StormRogue with its fate, B490: breaking aboard, or with --rolls rolling under her), peaking where she will be; filmed from the deck looking up the wind, with her heel, the water in her and the crests aboard read every frame.
 import { mkdirSync, rmSync, readdirSync, writeFileSync, copyFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/measure/play/freak.mjs <folder> [--beam | --steer [--off 50] [--sail 0.3] | --cone [--battened]] [--wind 5.5] [--deep 25] [--spot 0] [--rolls] [--odds 0.55]
+const usage = `node tools/measure/play/freak.mjs <folder> [--beam | --steer [--off 50] [--sail 0.3] | --cone [--battened]] [--wind 5.5] [--deep 25] [--spot 0] [--rolls] [--odds 0.55] [--free] [--slosh 0.8]
     films a freak wave at the ship from her deck into <folder> (freak-head.mp4, freak-beam.mp4 or freak-steered.mp4, stills and a log)
     --steer: no hand on her heading but her own; laid --off degrees off the wind with --sail of her canvas ordered and her tiller lashed, as a player holds her
     --cone: head to sea under bare poles, her sea anchor streamed off the bow on its whole line (as a hand on the anchor leaves it); --battened: her hatch battened down by a hand first (B415)
     --rolls: its crest settled to roll under her, not break aboard (B490: the chance is only whether it breaks, settled in its last 15 s); --odds: the odds its crest's white shows while it waits
     --deep: the least depth of water round her (m); --spot: the how-manyth such place from the player (0 the nearest)
-    with --cone her drift is measured over 90 s, riding to the cone she surges with each sea`;
+    with --cone her drift is measured over 90 s, riding to the cone she surges with each sea
+    --free: her heading not held at all; --slosh: the share of the water below that runs to her low side (Bilge.sloshes)`;
 const args = process.argv.slice(2);
 if (!args[0] || args[0] === '--help' || args[0] === '-h') { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const out = path.resolve(args[0]);
@@ -23,6 +24,8 @@ const opt = (k, d) => (args.includes(k) ? Number(args[args.indexOf(k) + 1]) : d)
 const off = opt('--off', cone ? 0 : 50), sail = opt('--sail', cone ? 0 : 0.3), deepest = opt('--deep', 25), spot = opt('--spot', 0);
 const battened = args.includes('--battened');
 const rolls = args.includes('--rolls');
+const free = args.includes('--free');
+const slosh = args.includes('--slosh') ? Number(args[args.indexOf('--slosh') + 1]) : null;
 const odds = opt('--odds', 0.55);
 const wind = Number(args[args.indexOf('--wind') + 1] && args.includes('--wind') ? args[args.indexOf('--wind') + 1] : 5.5);
 const name = (beam ? 'freak-beam' : steer ? 'freak-steered' : 'freak-head') + (rolls ? '-rolls' : '');
@@ -60,6 +63,7 @@ s.Board(ship, ship.transform.TransformPoint(ShipPlan.Peg + new UnityEngine.Vecto
 System.AppDomain.CurrentDomain.SetData("b292.down", down);
 return string.Format(inv, "the ship at ({0:0}, {1:0}), the wind toward ({2:0.00}, {3:0.00}), she heads ({4:0.00}, {5:0.00}), {6:0} m of water under her", at.x, at.z, down.x, down.z, heading.x, heading.z, Deep(at));`);
   console.log(laid);
+  if (slosh !== null) console.log(await r(`${pre} ship.Bilge.sloshes = ${slosh}f; return "the water below sloshes " + ship.Bilge.sloshes.ToString(inv);`));
   if (laid === 'no deep water') throw new Error(laid);
   if (steer) await gameSeconds(40);
   if (steer) await r(`${pre} System.AppDomain.CurrentDomain.SetData("b415.from", ship.transform.position); System.AppDomain.CurrentDomain.SetData("b415.at", GameClock.World); return 1;`);
@@ -84,7 +88,7 @@ var tex = new UnityEngine.Texture2D(${W}, ${H}, UnityEngine.TextureFormat.RGB24,
 var wv = (WaveGroup)System.AppDomain.CurrentDomain.GetData("b292.wave"); var rec = new System.Collections.Generic.List<string>(); System.AppDomain.CurrentDomain.SetData("b292.rec", rec); System.AppDomain.CurrentDomain.SetData("b292.film", true); double t0 = GameClock.World;
 System.Collections.IEnumerator Run() { UnityEngine.Time.captureFramerate = 30; int n = 0; var want = UnityEngine.Quaternion.LookRotation(${beam ? 'new UnityEngine.Vector3(down.z, 0f, -down.x)' : '-down'}, up).eulerAngles.y;
 for (int i = 0; i < 9000 && (bool)System.AppDomain.CurrentDomain.GetData("b292.film"); i++) { yield return new UnityEngine.WaitForEndOfFrame();
- if (${steer ? 'false' : 'true'} && GameClock.World - t0 < ${toPeak} + 4.0) { var e = ship.Body.rotation.eulerAngles; ship.Body.rotation = UnityEngine.Quaternion.Euler(e.x, want, e.z); var av = ship.Body.angularVelocity; av.y = 0f; ship.Body.angularVelocity = av; }
+ if (${steer || free ? 'false' : 'true'} && GameClock.World - t0 < ${toPeak} + 4.0) { var u = ship.Body.rotation * UnityEngine.Vector3.up; var wd = UnityEngine.Quaternion.Euler(0f, want, 0f) * UnityEngine.Vector3.forward; var fp = UnityEngine.Vector3.ProjectOnPlane(ship.Body.rotation * UnityEngine.Vector3.forward, u); var wp = UnityEngine.Vector3.ProjectOnPlane(wd, u); if (wp.sqrMagnitude > 1e-4f) ship.Body.rotation = UnityEngine.Quaternion.AngleAxis(UnityEngine.Vector3.SignedAngle(fp, wp, u), u) * ship.Body.rotation; var av = ship.Body.angularVelocity; ship.Body.angularVelocity = av - UnityEngine.Vector3.Project(av, u); }
  if (i % 3 != 0) continue;
 
  var sp = ship.transform.position; double world = GameClock.World;
