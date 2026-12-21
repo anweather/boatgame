@@ -30,6 +30,7 @@ public class CrewChart : MonoBehaviour
 
     readonly Dictionary<int, bool> wasAboard = new();
     float nextLook, nextSend, nextResend;
+    bool toWrite;
     string sent = "";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -103,7 +104,14 @@ public class CrewChart : MonoBehaviour
         if (GameClock.Reached(nextLook))
         {
             nextLook = GameClock.Next(LooksEvery);
+            if (toWrite) Write();
             Feed();
+            toWrite = true;
+        }
+        else if (toWrite)
+        {
+            toWrite = false;
+            Write();
         }
         if (Shared.Together && Shared.Joined && (Text != sent && GameClock.Reached(nextSend) || GameClock.Reached(nextResend)))
         {
@@ -116,6 +124,7 @@ public class CrewChart : MonoBehaviour
 
     void Feed()
     {
+        using var cost = Cost.Of("CrewChart.Feed");
         var sea = theSea;
         float level = sea.Here ? sea.Level : 0f;
         float see = SeeMetres();
@@ -124,6 +133,11 @@ public class CrewChart : MonoBehaviour
         foreach (var c in Crews.Shared)
             if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) Deeds(c.Who, c.Eyes, c.Feet, c.Deck != null, c.InWater, level, see);
         Chart.Fleet(Slowest());
+    }
+
+    void Write()
+    {
+        using var cost = Cost.Of("CrewChart.Write");
         string text = ChartSaved.Write(Chart);
         if (text != Text)
         {

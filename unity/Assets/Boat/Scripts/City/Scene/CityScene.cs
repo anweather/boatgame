@@ -247,8 +247,9 @@ public class CityScene : MonoBehaviour
         stepping = false;
     }
 
-    public const string LaySums = "CityScene.Lay sums on a worker", LayColliders = "CityScene.Lay colliders baked";
+    public const string LaySums = "CityScene.Lay sums on a worker", LayColliders = "CityScene.Lay colliders baked", LaySaid = "CityScene.Lay said", LayLetting = "CityScene.Lay copies to let go";
     public const float BudgetMs = 4f, LoadingBudgetMs = 50f;
+    public const int CollidersAFrame = 8;
     public const int BlocksAJob = 16;
 
     public int SumFrames { get; private set; }
@@ -393,7 +394,8 @@ public class CityScene : MonoBehaviour
         while (k < baking.Count)
         {
             float from = GameClock.RealSeconds;
-            while (k < baking.Count && baking[k].baked.IsCompleted && GameClock.RealSeconds - from < Budget)
+            int given = 0;
+            while (k < baking.Count && baking[k].baked.IsCompleted && GameClock.RealSeconds - from < Budget && (Quickly || given++ < CollidersAFrame))
             {
                 var (collider, mesh, _) = baking[k++];
                 collider.cookingOptions = Cooking;
@@ -415,6 +417,12 @@ public class CityScene : MonoBehaviour
         jobs.Clear();
         baking.Clear();
         Done();
+        if (!Quickly) yield return null;
+        Step(LayLetting);
+        letting = new MeshCopies.Letting(transform);
+        Stepped();
+        if (!Quickly) yield return null;
+        Said();
     }
 
     void Queue(CitySums sums)
@@ -540,17 +548,22 @@ public class CityScene : MonoBehaviour
             return counted.onStreets;
         });
         Laid = true;
-        letting = new MeshCopies.Letting(transform);
         LaidAt = GameClock.Time;
         LaidAfterRaisedReally = sinceRaised;
         People = gameObject.AddComponent<CityPeople>();
         People.Begin(this);
         Stepped();
+    }
+
+    void Said()
+    {
+        Step(LaySaid);
         Debug.Log("CITY hulls stepping: " + (CityFaces.Boats != null ? CityFaces.Boats.Stepping() : "none"));
         if (Weighs) Debug.Log("CITY WEIGHED laid, " + Plan.name + "'s meshes: " + CityWeighed.Of(transform) + "; " + CityWeighed.Memory());
         Debug.Log("CITY WEIGHED levels, " + Plan.name + "'s buildings: " + CityWeighed.Levels(transform));
         if (InWorld) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid in the sailing world: {0} of {1} {2:0.0} s after its island was raised ({4:0.0} s of the game's clock), over {3} frames", Plan.name, theme, LaidAfterRaisedReally, LaidFrames, LaidAfterRaised));
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid: {0} streets ({1:0} m, {4:0} m of them under the plan's line, {9:0} m laid by the plan over the ground as drawn), the waterfront ({8}), {2} squares, the quay, {5} buildings ({6} open over water, {18} laid with no box of their own: shells, open recipes and those over water) and {7} street signs ({13} moved off another street, {14} left out) over {3} frames; {10} door quays paved; the yard's cradle {11} blocks and {12} shores; the market laid {15:0} m from the plan's middle on ground falling {16:0.0} m under it ({17:0.0} at the plan's middle)", Paving.streets, Paving.metres, Paving.squares, LaidFrames, Paving.wet, Blocks.blocks.Count, Blocks.overWater, SignsLaid, Waterfront, Paving.raised, Paving.doorQuays, Blocks.cradles, Blocks.shores, CityHouses.SignsMoved, CityHouses.SignsLeftOut, (Blocks.marketAt - Plan.market).magnitude, Blocks.marketFall, Blocks.marketFallAtPlan, Blocks.open));
+        Stepped();
     }
 
     public CityFurniture Furniture { get; private set; }
