@@ -3041,8 +3041,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Boat.Sea::Underwater
   shader: {fileID: 4800000, guid: e3801ddc63f696f459028de8ed473dfa, type: 3}
   specks: {fileID: 4800000, guid: a0732df7fcde90e45bb2ec2dff4e5f5a, type: 3}
-  water: {r: 0.03, g: 0.2, b: 0.24, a: 1}
-  lightFalls: 8
+  water: {r: 0.012, g: 0.13, b: 0.32, a: 1}
+  lightFalls: 10
   seeFor: 22
 --- !u!114 &4915436364342016
 MonoBehaviour:
