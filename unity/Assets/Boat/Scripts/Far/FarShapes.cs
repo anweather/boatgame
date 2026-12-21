@@ -102,20 +102,20 @@ public class FarShapes : MonoBehaviour
 
     public static long Key(IslandPlan p) => Key(p.centre);
 
-    public static long Key(Vector2 centre) => ((long)Mathf.RoundToInt(centre.x) << 32) ^ (uint)Mathf.RoundToInt(centre.y);
+    public static long Key(Vector2 centre) => FarKeys.Of(centre);
 
     public static bool Beside(Vector2 centre, Mesh shape, Mesh lights, Material lit, float from, float fadesOver, float highest)
     {
         if (Instance == null) return false;
-        var key = Key(centre);
+        var key = FarKeys.Beside(centre);
         Instance.LetGoBeside(key);
         Instance.besides[key] = new Besides { shape = shape, lights = lights, lit = lit, from = from, fadesOver = Mathf.Max(fadesOver, 1f), highest = highest };
         return true;
     }
 
-    public static bool HasBeside(Vector2 centre) => Instance != null && Instance.besides.ContainsKey(Key(centre));
+    public static bool HasBeside(Vector2 centre) => Instance != null && Instance.besides.ContainsKey(FarKeys.Beside(centre));
 
-    public static void NotBeside(Vector2 centre) => Instance?.LetGoBeside(Key(centre));
+    public static void NotBeside(Vector2 centre) => Instance?.LetGoBeside(FarKeys.Beside(centre));
 
     void LetGoBeside(long key)
     {
@@ -261,7 +261,7 @@ public class FarShapes : MonoBehaviour
             Graphics.RenderMesh(rp, f.mesh, 0, Matrix4x4.Translate(at));
             f.drawnAt = round;
             Drawn++;
-            if (besides.TryGetValue(Key(f.plan), out var b)) DrawBeside(b, at, away, handing, left, cam.transform.position, f.plan.half, Mathf.Max(f.highest, b.highest));
+            if (besides.TryGetValue(FarKeys.Beside(f.plan.centre), out var b)) DrawBeside(b, at, away, handing, left, cam.transform.position, f.plan.half, Mathf.Max(f.highest, b.highest));
         }
         DrawThings(cam.transform.position, air);
     }
