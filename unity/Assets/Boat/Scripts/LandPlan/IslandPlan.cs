@@ -145,9 +145,9 @@ public sealed class IslandPlan
     public static void MakingBegins() => IslandWorld.Current.MakingBegins();
 
     public static void MakingEnds() => IslandWorld.Current.MakingEnds();
-    float east;
+    Vector2 moved;
 
-    public float MovedBy => east;
+    public float MovedBy => moved.x;
 
     public IslandPlan Original => of ?? this;
 
@@ -158,15 +158,17 @@ public sealed class IslandPlan
         return p;
     }
 
-    public IslandPlan Moved(float by)
+    public IslandPlan Moved(float by) => Moved(new Vector2(by, 0f));
+
+    public IslandPlan Moved(Vector2 by)
     {
-        if (by == 0f) return this;
+        if (by == Vector2.zero) return this;
         var p = (IslandPlan)MemberwiseClone();
         p.of = of ?? this;
-        p.east = east + by;
-        p.centre.x += by;
-        p.village.x += by;
-        p.dockFrom.x += by;
+        p.moved = moved + by;
+        p.centre += by;
+        p.village += by;
+        p.dockFrom += by;
         p.path = path?.Moved(by);
         p.tall = tall?.Moved(by);
         return p;
@@ -491,6 +493,8 @@ public sealed class IslandPlan
 
     public static void Near(int worldSeed, Vector2 xz, float range, List<IslandPlan> into) => IslandWorld.Current.Near(worldSeed, xz, range, into);
 
+    public static void NearInWorld(int worldSeed, Vector2 xz, float range, List<IslandPlan> into) => IslandWorld.Current.NearInWorld(worldSeed, xz, range, into);
+
     void Finish()
     {
         float outer = reefAt > 0f ? reefAt * 1.25f + 68f : radius * (1f + rough * 1.45f) + 75f;
@@ -574,7 +578,7 @@ public sealed class IslandPlan
 
     public bool TunnelsMayReach(Vector2 xz)
     {
-        if (of != null) return of.TunnelsMayReach(new Vector2(xz.x - east, xz.y));
+        if (of != null) return of.TunnelsMayReach(xz - moved);
         if (Grown != null) return Grown.TunnelsReach(xz);
         if (made != null || tall != null || reefAt <= 0f) return false;
         var bent = Bent(xz, out _);
@@ -603,7 +607,7 @@ public sealed class IslandPlan
 
     public float Shape(Vector2 xz, out float coral, out float rock, out float ashore, bool tunnels = true)
     {
-        if (of != null) return of.Shape(new Vector2(xz.x - east, xz.y), out coral, out rock, out ashore, tunnels);
+        if (of != null) return of.Shape(xz - moved, out coral, out rock, out ashore, tunnels);
         if (Grown != null) return Grown.Shape(xz, out coral, out rock, out ashore, tunnels, path);
         if (made != null) return made.Shape(xz - centre, out coral, out rock, out ashore);
         if (tall != null) return tall.Shape(xz, out coral, out rock, out ashore);
@@ -777,7 +781,8 @@ public sealed class TallLand
     public List<float> streamLevel = new();
     public Vector2 FallsWay => valleyWay.x * along + valleyWay.y * weather;
 
-    float east, peakU, peakV, valleyLength, fallsAt, springHigh, logLow, logHigh, logRun;
+    Vector2 moved;
+    float peakU, peakV, valleyLength, fallsAt, springHigh, logLow, logHigh, logRun;
     int side;
     Vector2 noiseAt, coveAt, mouth, springAt, valleyWay, valleyAcross, ledgeAt, logFrom, logWay;
 
@@ -869,12 +874,11 @@ public sealed class TallLand
         landing = World(coveAt + way * t);
     }
 
-    public TallLand Moved(float by)
+    public TallLand Moved(Vector2 x)
     {
-        if (by == 0f) return this;
+        if (x == Vector2.zero) return this;
         var p = (TallLand)MemberwiseClone();
-        var x = new Vector2(by, 0f);
-        p.east = east + by;
+        p.moved = moved + x;
         p.centre += x;
         p.top += x;
         p.cove += x;
@@ -979,7 +983,7 @@ public sealed class TallLand
     float Base(Vector2 xz, out float inside, out float inCove, out float weatherSide)
     {
         var local = Local(xz);
-        var np = new Vector2(xz.x - east, xz.y) + noiseAt;
+        var np = xz - moved + noiseAt;
         float rough = 1f + 0.12f * IslandPlan.Noise(np * 0.006f) + 0.05f * IslandPlan.Noise(np * 0.021f + new Vector2(17f, 3f));
         float hl = HalfLong * rough, hw = HalfWide * rough;
         float a = local.x / hl, b = local.y / hw, s = Mathf.Sqrt(a * a + b * b);

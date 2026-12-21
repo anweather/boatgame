@@ -92,7 +92,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public double Days => Pace.Settings.Days(GameClock.World, Shift);
 
-    public Vector2 PlaceHere => placeHere;
+    public Vector2 PlaceHere => World.InScene(placeHere);
 
     public float Latitude => Warmth.Latitude(placeHere.y);
 
@@ -195,7 +195,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     readonly WeatherCells.Systems systems = new();
     Vector2 windHere, placeHere, driftNow;
 
-    public WeatherCells.Local WeatherAt(Vector2 xz) => force ?? WeatherCells.At(seed, xz, driftNow, systems);
+    public WeatherCells.Local WeatherAt(Vector2 xz) => force ?? WeatherCells.At(seed, World.Of(xz), driftNow, systems);
 
     [System.ThreadStatic] static WeatherCells.Systems pastSystems;
     int bakeRow = -1;
@@ -230,7 +230,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         get
         {
             var cam = Camera.main;
-            Vector2? at = cam != null ? new Vector2(cam.transform.position.x, cam.transform.position.z) : (Vector2?)null;
+            Vector2? at = cam != null ? World.Of(new Vector2(cam.transform.position.x, cam.transform.position.z)) : (Vector2?)null;
             return WeatherHere.Summary(Here, at, systems, force != null);
         }
     }
@@ -239,7 +239,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     static readonly int RegionId = Shader.PropertyToID("_CloudRegion"), RegionRectId = Shader.PropertyToID("_CloudRegionRect"),
         ShapeId = Shader.PropertyToID("_CloudShape"), FootId = Shader.PropertyToID("_CloudFoot"), DetailId = Shader.PropertyToID("_CloudDetail"),
         WindDirId = Shader.PropertyToID("_CloudWindDir"),
-        WindId = Shader.PropertyToID("_CloudWind"), RainFallId = Shader.PropertyToID("_RainFall"), CoverageId = Shader.PropertyToID("_CloudCoverage"),
+        WindId = Shader.PropertyToID("_CloudWind"), ById = Shader.PropertyToID("_CloudBy"), RainFallId = Shader.PropertyToID("_RainFall"), CoverageId = Shader.PropertyToID("_CloudCoverage"),
         CirrusId = Shader.PropertyToID("_CirrusCover"), SeaFlashId = Shader.PropertyToID("_SeaFlash"), DensityId = Shader.PropertyToID("_CloudDensity"),
         BaseId = Shader.PropertyToID("_CloudBase"), TopId = Shader.PropertyToID("_CloudTop"),
         SunDirId = Shader.PropertyToID("_SunDirection"), SunColorId = Shader.PropertyToID("_SunColor"),
@@ -484,9 +484,10 @@ public partial class Sky : MonoBehaviour, IAirMaker
         var moved = new Vector2((float)(toward.x * drift * now % MapSize), (float)(toward.y * drift * now % MapSize));
         SetV(WindId, new Vector4(-moved.x, (float)(now * 1.5 % 1e5), -moved.y, (float)(now % 1e5)));
         SetV(WindDirId, toward.normalized);
+        SetV(ById, new Vector4(World.By.x, 0f, World.By.y, 0f));
 
         var cam = Camera.main;
-        var at = cam != null ? new Vector2(cam.transform.position.x, cam.transform.position.z) : Vector2.zero;
+        var at = World.Of(cam != null ? new Vector2(cam.transform.position.x, cam.transform.position.z) : Vector2.zero);
         placeHere = at;
         LandCloudsNow(at);
         var fall = RainFallHere != null ? RainFallHere() : Vector3.down * 8f;
@@ -526,7 +527,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             using (Cost.Of("Sky.Here"))
             {
                 Here = force ?? WeatherCells.At(seed, at, unwrapped, systems);
-                BreezeHere = LandAndSeaBreeze.At(seed, at, HourAt(GameClock.World, at), Pace.Settings, Here.overcast);
+                BreezeHere = LandAndSeaBreeze.At(seed, at, HourAt(GameClock.World, World.InScene(at)), Pace.Settings, Here.overcast);
                 OwnWindHere = WeatherCells.Wind(seed, at, systems, out still, out calm);
             }
             CalmHere = calm;
@@ -737,7 +738,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         now.gustComing = GustComing;
         now.gustWarning = GustWarning;
         now.squall = WeatherHereNow.SquallOf(now.world, now.firstBreeze, gustPlace);
-        Shader.SetGlobalVector(SquallId, now.squall.at);
+        Shader.SetGlobalVector(SquallId, Scene(now.squall.at));
         Shader.SetGlobalVector(SquallWayId, now.squall.way);
         Framed?.Invoke(now);
     }
@@ -747,7 +748,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift) : Mathf.Repeat(hour - Warmth.HoursEast(placeHere.x), Warmth.HoursADay);
 
-    public float HourAt(double world, Vector2 place) => Warmth.LocalHour(HourAt(world), place.x);
+    public float HourAt(double world, Vector2 place) => Warmth.LocalHour(HourAt(world), World.Of(place).x);
+
+    static Vector4 Scene(Vector4 v) => new Vector4(v.x - World.By.x, v.y - World.By.y, v.z, v.w);
 
     public LandAndSeaBreeze.Here BreezeHere { get; private set; }
 
@@ -759,7 +762,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public float FogHere { get; private set; }
 
-    public float FogAt(Vector2 xz) => heldFog?.fog ?? (force != null || held != null || double.IsPositiveInfinity(breezeUntil) || !FogKnown(xz, Pace.WeatherNow, Pace.Settings, 0f) ? 0f : Fog.At(seed, xz, Pace.WeatherNow, Pace.Settings, Shift).fog);
+    public float FogAt(Vector2 xz) => FogAtInWorld(World.Of(xz));
+
+    float FogAtInWorld(Vector2 xz) => heldFog?.fog ?? (force != null || held != null || double.IsPositiveInfinity(breezeUntil) || !FogKnown(xz, Pace.WeatherNow, Pace.Settings, 0f) ? 0f : Fog.At(seed, xz, Pace.WeatherNow, Pace.Settings, Shift).fog);
 
     public float SeeHere { get; private set; } = Fog.Clear;
 
@@ -774,6 +779,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     void LandClouds(Vector2 at)
     {
+        at = World.InScene(at);
         int islands = IslandPlan.FocusSeed;
         var pace = Pace.Settings;
         landDay = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeFrom] - 1.5f, pace[LandAndSeaBreeze.SeaBreezeFrom] + 2f, HourHere)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeTo] - 2.5f, pace[LandAndSeaBreeze.SeaBreezeTo] - 0.5f, HourHere))) * LandAndSeaBreeze.Stilled(Here.storm);
@@ -790,6 +796,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     void LandCloudsNow(Vector2 at)
     {
+        at = World.InScene(at);
         if (landApart.Length < lands.Count) landApart = new float[lands.Count * 2];
         for (int i = 0; i < lands.Count; i++) landApart[i] = (lands[i].centre - at).magnitude;
         int drawn = LandCloudsNearest(landApart, lands.Count, landNearest, landShare);
@@ -815,7 +822,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     void BreezeWater(Vector2 at)
     {
         var pace = Pace.Settings;
-        float h = HourAt(GameClock.World, at);
+        float h = HourAt(GameClock.World, World.InScene(at));
         float sea = LandAndSeaBreeze.SeaShape(h, pace) * (pace[LandAndSeaBreeze.SeaBreeze] > 0f ? 1f : 0f), land = LandAndSeaBreeze.LandShape(h, pace) * (pace[LandAndSeaBreeze.LandBreeze] > 0f ? 1f : 0f);
         float front = pace[LandAndSeaBreeze.BreezeKm] * 1000f * (sea >= land
             ? LandAndSeaBreeze.Front(h, pace[LandAndSeaBreeze.SeaBreezeFrom], pace[LandAndSeaBreeze.SeaBreezeMost], pace[LandAndSeaBreeze.SeaBreezeTo])
@@ -838,6 +845,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     void BreezingNear(Vector2 at)
     {
+        at = World.InScene(at);
         int islands = IslandPlan.FocusSeed;
         if (islands == IslandPlan.AnySeed) { breezing.Clear(); return; }
         IslandPlan.Near(islands, at, 9000f, breezing);
@@ -875,7 +883,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         {
             float texel = shadowSpan / shadowTexels;
             var corner = new Vector2(Mathf.Floor((at.x - shadowSpan * 0.5f) / texel) * texel, Mathf.Floor((at.y - shadowSpan * 0.5f) / texel) * texel);
-            var rect = new Vector4(corner.x, corner.y, 1f / shadowSpan, shadowTexels);
+            var rect = new Vector4(corner.x - World.By.x, corner.y - World.By.y, 1f / shadowSpan, shadowTexels);
             shadowMaterial.SetVector(CloudShadowsShown.RectId, rect);
             Graphics.Blit(null, shadows, shadowMaterial, 2);
             CloudShadowsShown.Picture(shadows, rect);
@@ -912,6 +920,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     {
         if (storms == null || storms.Length < RegionTexels * RegionTexels) return Here.storm;
         const int n = RegionTexels;
+        xz = World.Of(xz);
         float u = Mathf.Clamp((xz.x - stormsX0) / MapSize * n - 0.5f, 0f, n - 1f), v = Mathf.Clamp((xz.y - stormsZ0) / MapSize * n - 0.5f, 0f, n - 1f);
         if (float.IsNaN(u) || float.IsNaN(v)) return Here.storm;
         int i = Mathf.Clamp((int)u, 0, n - 2), j = Mathf.Clamp((int)v, 0, n - 2);
@@ -1007,13 +1016,13 @@ public partial class Sky : MonoBehaviour, IAirMaker
             Mathf.RoundToInt(bakeX0 / texel), Mathf.RoundToInt(bakeZ0 / texel), GameClock.Time, bakeSmooth);
         ShowWeatherMaps();
         Ceilings();
-        SetV(RegionRectId, new Vector4(bakeX0, bakeZ0, 1f / MapSize, 1f));
+        SetV(RegionRectId, new Vector4(bakeX0 - World.By.x, bakeZ0 - World.By.y, 1f / MapSize, 1f));
         if (storms == null || storms.Length != RegionTexels * RegionTexels) storms = new byte[RegionTexels * RegionTexels];
         System.Array.Copy(bake.storms, storms, storms.Length);
         stormsX0 = bakeX0;
         stormsZ0 = bakeZ0;
         Shader.SetGlobalTexture(StormsId, region);
-        Shader.SetGlobalVector(StormsRectId, new Vector4(bakeX0, bakeZ0, 1f / MapSize, 1f));
+        Shader.SetGlobalVector(StormsRectId, new Vector4(bakeX0 - World.By.x, bakeZ0 - World.By.y, 1f / MapSize, 1f));
     }
 
     void ShowWeatherMaps()

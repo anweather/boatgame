@@ -57,7 +57,7 @@ public class IceWallDrawn : MonoBehaviour
 
     public static void Calving(float x0, float x1, float low, float top, float open, float fresh)
     {
-        Shader.SetGlobalVector(CalveBoxId, new Vector4(x0, x1, low, top));
+        Shader.SetGlobalVector(CalveBoxId, new Vector4(x0 - World.By.x, x1 - World.By.x, low, top));
         Shader.SetGlobalVector(CalveStateId, new Vector4(open, fresh, 0f, 0f));
     }
 
@@ -70,10 +70,11 @@ public class IceWallDrawn : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("IceWallDrawn.Update");
-        Shader.SetGlobalVector(IceWallId, new Vector4(IceWall.Line, IceWall.ColdFrom, IceWall.ColdFull, 0f));
+        Shader.SetGlobalVector(IceWallId, new Vector4(IceWall.Line - World.By.y, IceWall.ColdFrom, IceWall.ColdFull, 0f));
         var cam = Camera.main;
         if (cam == null || !FarFaces.Filled || shader == null) return;
-        var at = new Vector2(cam.transform.position.x, cam.transform.position.z);
+        transform.position = World.InScene(Vector3.zero);
+        var at = World.Of(new Vector2(cam.transform.position.x, cam.transform.position.z));
         bool near = IceWall.Near(at);
         if (shown != null)
         {
@@ -131,7 +132,7 @@ public class IceWallDrawn : MonoBehaviour
         {
             if (shown >= BitesShown) break;
             float deep = IceBreaks.DepthAt(b, now);
-            biteLooks[shown++] = new Vector4(b.x - 0.5f * b.width, b.x + 0.5f * b.width, IceBreaks.Fresh(b, now), deep);
+            biteLooks[shown++] = new Vector4(b.x - 0.5f * b.width - World.By.x, b.x + 0.5f * b.width - World.By.x, IceBreaks.Fresh(b, now), deep);
         }
         Shader.SetGlobalVectorArray(BitesId, biteLooks);
         Shader.SetGlobalFloat(BiteCountId, shown);

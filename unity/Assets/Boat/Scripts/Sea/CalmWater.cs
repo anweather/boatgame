@@ -70,7 +70,7 @@ public static class CalmWater
         }
         var s = sky != null ? sky.Systems : null;
         if (sky == null || cam == null || s == null || !sky.driveSea || sky.force != null || double.IsNaN(s.weatherTime)) return;
-        var eye = new Vector2(cam.transform.position.x, cam.transform.position.z);
+        var eye = World.Of(new Vector2(cam.transform.position.x, cam.transform.position.z));
         var pace = s.pace;
         float now = 1f - Calm.Regional(sky.seed, eye, s.weatherTime, pace, s.hourShift);
         if (now > 0.05f) keep = Mathf.Clamp01(sky.CalmHere / now);

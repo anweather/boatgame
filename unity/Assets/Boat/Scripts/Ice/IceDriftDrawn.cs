@@ -134,7 +134,8 @@ public class IceDriftDrawn : MonoBehaviour
         using var cost = Cost.Of("IceDriftDrawn.Update");
         var cam = Camera.main;
         if (cam == null || !FarFaces.Filled || shader == null) return;
-        var at = new Vector2(cam.transform.position.x, cam.transform.position.z);
+        transform.position = World.InScene(Vector3.zero);
+        var at = World.Of(new Vector2(cam.transform.position.x, cam.transform.position.z));
         double now = GameClock.World;
         bool near = IceWall.Line - at.y < IceDrift.FirstFrom + IceDrift.BergReach;
         cameraNear = near;
@@ -192,11 +193,11 @@ public class IceDriftDrawn : MonoBehaviour
         if (GameClock.Reached(nextSolid))
         {
             nextSolid = GameClock.Time + SolidEvery;
-            IceSolidNear.Eyes(new Vector2(cam.transform.position.x, cam.transform.position.z), IceFaces.HullsRunHere, eyes);
+            IceSolidNear.Eyes(World.Of(new Vector2(cam.transform.position.x, cam.transform.position.z)), IceFaces.HullsRunHere, eyes);
             SetSolids(FarFaces.Islands.Seed, now);
         }
         foreach (var h in held)
-            if (h.go.activeSelf) h.go.transform.position = new Vector3(IceDrift.XAt(h.u, now), 0f, h.z);
+            if (h.go.activeSelf) h.go.transform.localPosition = new Vector3(IceDrift.XAt(h.u, now), 0f, h.z);
     }
 
     bool Stale(int seed, Vector2 at, double now)
@@ -209,7 +210,7 @@ public class IceDriftDrawn : MonoBehaviour
     void Make(int seed, Vector2 at, double now)
     {
         land.Clear();
-        IslandPlan.Near(seed, at, IceDrift.BergReach + 3000f, islands);
+        IslandPlan.NearInWorld(seed, at, IceDrift.BergReach + 3000f, islands);
         foreach (var p in islands) land.Add(new Vector3(p.centre.x, p.centre.y, p.half));
         var landNow = new List<Vector3>(land);
         var seen = IceBreaks.SeenNow(seed, at.x, IceDrift.BergReach, now);
@@ -411,7 +412,7 @@ public class IceDriftDrawn : MonoBehaviour
                 return a;
             }
         var made = new Around { at = eye, world = now, seed = seed, changes = changes, used = true };
-        IslandPlan.Near(seed, eye, IceSolidNear.AroundReach + 3000f, aroundIslands);
+        IslandPlan.NearInWorld(seed, eye, IceSolidNear.AroundReach + 3000f, aroundIslands);
         foreach (var p in aroundIslands) made.land.Add(new Vector3(p.centre.x, p.centre.y, p.half));
         made.seen = IceBreaks.SeenNow(seed, eye.x, IceSolidNear.AroundReach, now);
         IceDrift.Near(seed, eye, now, IceSolidNear.AroundReach, made.land, made.pieces, made.seen);
@@ -446,7 +447,7 @@ public class IceDriftDrawn : MonoBehaviour
         h.key = key;
         h.u = p.u;
         h.z = p.z;
-        h.go.transform.position = new Vector3(p.x, 0f, p.z);
+        h.go.transform.localPosition = new Vector3(p.x, 0f, p.z);
         h.go.SetActive(true);
         heldBy[key] = h;
     }

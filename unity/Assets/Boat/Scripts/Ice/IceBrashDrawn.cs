@@ -26,7 +26,7 @@ public class IceBrashDrawn : MonoBehaviour
     int rode;
     Vector3[] moved = new Vector3[0];
 
-    public static void Calved(Vector2 at, float width, float since) => Shader.SetGlobalVector(CalvedId, new Vector4(at.x, at.y, width, since));
+    public static void Calved(Vector2 at, float width, float since) => Shader.SetGlobalVector(CalvedId, new Vector4(at.x - World.By.x, at.y - World.By.y, width, since));
 
     public static void NoneCalved() => Shader.SetGlobalVector(CalvedId, new Vector4(0f, 0f, 0f, -1f));
 
@@ -35,7 +35,8 @@ public class IceBrashDrawn : MonoBehaviour
         using var cost = Cost.Of("IceBrashDrawn.Update");
         var cam = Camera.main;
         if (cam == null || !FarFaces.Filled || shader == null) return;
-        var eye = cam.transform.position;
+        transform.position = World.InScene(Vector3.zero);
+        var eye = World.Of(cam.transform.position);
         int seed = FarFaces.Islands.Seed;
         bool near = IceWall.FaceZ(seed, eye.x) - eye.z < IceBrash.Out + 3000f;
         if (shown != null) shown.enabled = near;
@@ -99,7 +100,7 @@ public class IceBrashDrawn : MonoBehaviour
                 int i = c * rows + j;
                 var p = points[i];
                 if (World.Distance(at, new Vector2(p.x, p.z)) >= IceBrash.RideWithin) continue;
-                places[n] = p;
+                places[n] = World.InScene(p);
                 riders[n] = i;
                 n++;
             }
@@ -124,7 +125,7 @@ public class IceBrashDrawn : MonoBehaviour
                     var p = points[i];
                     float d = World.Distance(at, new Vector2(p.x, p.z));
                     if (d < IceBrash.RideWithin - 40f || d >= IceBrash.RingRideWithin) continue;
-                    ringPlaces[m] = p;
+                    ringPlaces[m] = World.InScene(p);
                     riders[n + m] = i;
                     m++;
                 }

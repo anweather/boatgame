@@ -60,12 +60,12 @@ public static class Reach
             if ((p.centre - eye).magnitude - p.half <= LooksTo(p, eyeHeight)) into.Add(p);
         }
         var f = IslandPlan.Forest(worldSeed);
-        f = f.Moved(World.Near(f.centre.x, eye.x) - f.centre.x);
+        f = f.Moved(new Vector2(World.Near(f.centre.x, World.Of(eye).x) - f.centre.x, 0f) - World.By);
         if (!forest && (f.centre - eye).magnitude - f.half <= LooksTo(f, eyeHeight)) into.Add(f);
         var home = IslandPlan.Home(worldSeed);
         if (home.Grown != null)
         {
-            home = home.Moved(World.Near(home.centre.x, eye.x) - home.centre.x);
+            home = home.Moved(new Vector2(World.Near(home.centre.x, World.Of(eye).x) - home.centre.x, 0f) - World.By);
             bool listed = false;
             foreach (var p in into) listed |= p.Original == home.Original;
             if (!listed && (home.centre - eye).magnitude - home.half <= LooksTo(home, eyeHeight)) into.Add(home);

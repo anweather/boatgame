@@ -44,6 +44,7 @@ float4 _CloudLand4[4];
 float4 _CloudRegionRect;
 float2 _CloudWindDir;
 float4 _CloudWind;
+float4 _CloudBy;
 float4 _RainFall;
 float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover, _CirrusCombed;
 TEXTURE2D(_CloudCeilings); SAMPLER(sampler_CloudCeilings);
@@ -462,7 +463,7 @@ float MidLayer(float3 p, float3 q, float lod)
 float MidLayerAt(float2 xz)
 {
     float2 lean = _CloudWindDir * (5175.0 - _CloudBase) / (_CloudTop - _CloudBase) * 2500.0;
-    float3 q = float3(xz.x + _CloudWind.x - lean.x, 5175.0 - _CloudWind.y * 0.3, xz.y + _CloudWind.z - lean.y);
+    float3 q = float3(xz.x + _CloudWind.x + _CloudBy.x - lean.x, 5175.0 - _CloudWind.y * 0.3, xz.y + _CloudWind.z + _CloudBy.z - lean.y);
     return MidLayer(float3(xz.x, 5175.0, xz.y), q, 0.0);
 }
 
@@ -711,7 +712,7 @@ float Density(float3 p, float dist, out float local, out float storm)
     float layer = (p.y - _CloudBase) / (_CloudTop - _CloudBase);
     if (layer < 0.0 || layer > 1.0) return 0.0;
     float2 lean = _CloudWindDir * layer * 2500.0;
-    float3 q = float3(p.x + _CloudWind.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z - lean.y);
+    float3 q = float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y);
     float2 warp = float2(Noise2(q.xz / 24000.0, 0.21), Noise2(q.xz / 24000.0, 0.71)) - 0.5;
     float4 wide = RegionWide(p.xz - lean);
     float4 rg = Region(p.xz - lean + warp * 9000.0);
@@ -1032,7 +1033,7 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
     for (int i = 0; i < steps; i++)
     {
         float3 p = camera + d * t;
-            float2 where = p.xz + _CloudWind.xz;
+            float2 where = p.xz + _CloudWind.xz + _CloudBy.xz;
             float2 stray = (float2(Noise2(where / RainRaggedWide, 0.37), Noise2(where / RainRaggedWide, 0.91)) - 0.5) * RainRagged;
             float4 rainAbove = Region(p.xz + stray);
             float sheetAbove = Region2(p.xz + stray).b;
@@ -1140,7 +1141,7 @@ float CirrusCover(float3 d)
 {
     if (d.y < 0.01 || _CirrusCover <= 0.0) return 0.0;
     float t = (CirrusHeight - _WorldSpaceCameraPos.y) / d.y;
-    float2 xz = _WorldSpaceCameraPos.xz + d.xz * t + _CloudWind.xz * 2.0;
+    float2 xz = _WorldSpaceCameraPos.xz + d.xz * t + _CloudWind.xz * 2.0 + _CloudBy.xz;
     if (_CirrusCombed > 0.0) return CombedCirrus(xz, d) * smoothstep(0.02, 0.2, d.y);
     float3 q = float3(xz.x / 30000.0, 0.37, xz.y / 10000.0);
     float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q, SheetLod(CirrusHeight, d, 10000.0 / 64.0)).r * 0.7
@@ -1298,7 +1299,7 @@ float3 Veils(float3 d, float3 sun, float3 sky)
 
     float2 xz = camera.xz + d.xz * ((9000.0 - camera.y) / d.y);
     float4 w = Region2Soft(xz);
-    float2 dr = xz + _CloudWind.xz * 2.0;
+    float2 dr = xz + _CloudWind.xz * 2.0 + _CloudBy.xz;
     float3 lit = SunAt(9000.0, sun);
     float3 white = lit * 0.75 * (0.6 + 0.4 * Phase(mu, 0.5)) + _AmbientTop * 0.5;
     if (w.r > 0.01)
@@ -1320,7 +1321,7 @@ float3 Veils(float3 d, float3 sun, float3 sky)
     float mid = Region2Soft(xz2).g;
     if (mid > 0.01)
     {
-        float lumps = Noise2Lod((xz2 + _CloudWind.xz) / 12000.0, 0.44, SheetLod(4500.0, d, 12000.0 / 64.0));
+        float lumps = Noise2Lod((xz2 + _CloudWind.xz + _CloudBy.xz) / 12000.0, 0.44, SheetLod(4500.0, d, 12000.0 / 64.0));
         float cover = saturate(mid * (0.8 + 0.4 * lumps) * 1.15);
         float3 grey = _AmbientTop * (0.45 + 0.15 * lumps) + SunAt(4500.0, sun) * (0.06 + 0.5 * pow(saturate(mu), 24.0));
         sky = lerp(sky, grey, min(cover, 0.985) * fade);
