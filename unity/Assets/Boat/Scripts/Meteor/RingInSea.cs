@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A wave group on a ring put into the sea (SeaHeightSources: a meteor's ring, D41, or a rogue wave, X23): the hulls float on its RingRise and the sea's shader draws it. Where the water is shallower than ShallowShare of its length the group's height is taken down with the depth, to nothing on the shore, so it dies in the shallows and never stands on dry land (the user, 2026-11-30: no flood on land for now); the shader does the same by the depth it draws over. A rogue says how steep it stands and the steepness it breaks over (BreaksOver), and its crests' speed and way, so its white water is the boat's as a storm crest's is (Breakers, B286); a meteor's ring breaks nothing alone. A rogue's break comes aboard a deck as its DeckBreak says (X23's steeper wall). A freak wave (B490) carries its fate: until it settles it stands WaitingSteeper times steeper before it breaks and its crest's line of white is as white as its odds (FreakFate.White); settled to break, it breaks as any rogue; settled to roll under, its white dies away over FadesOver and it breaks nothing and brings nothing aboard. The ground under a place is read once a quarter-metre cell and kept while the same islands stand (GroundAt, B378: the island's shape, read twice a sample, was a hull's dearest sum while a ring passed her).
+// A wave group on a ring put into the sea (SeaHeightSources: a meteor's ring, D41, or a rogue wave, X23): the hulls float on its RingRise and the sea's shader draws it. Where the water is shallower than ShallowShare of its length the group's height is taken down with the depth, to nothing on the shore, so it dies in the shallows and never stands on dry land (the user, 2026-11-30: no flood on land for now); the shader does the same by the depth it draws over. A rogue says how steep it stands and the steepness it breaks over (BreaksOver), and its crests' speed and way, so its white water is the boat's as a storm crest's is (Breakers, B286); a meteor's ring breaks nothing alone. A rogue's break comes aboard a deck as its DeckBreak says (X23's steeper wall). A freak wave (B490) carries its fate: until it settles it stands WaitingSteeper times steeper before it breaks and its crest's line of white is as white as its odds (FreakFate.White); settled to break, it breaks as any rogue; settled to roll under, its white dies away over FadesOver as it sinks to RolledHeight of its height (Kept: under the hulls and as drawn), and it breaks nothing and brings nothing aboard, so she lifts and rides it (the curator, 2026-12-20: the lucky end does less harm than the break). The ground under a place is read once a quarter-metre cell and kept while the same islands stand (GroundAt, B378: the island's shape, read twice a sample, was a hull's dearest sum while a ring passed her).
 public sealed class RingInSea : ISeaHeightSource
 {
     readonly ISea theSea = SeaInScene.Handed;
@@ -9,7 +9,7 @@ public sealed class RingInSea : ISeaHeightSource
     public readonly float ShallowShare;
 
     public const float WaitingSteeper = 1.6f, RolledSteeper = 100f;
-    public const double FadesOver = 6.0;
+    public const double FadesOver = FreakFate.FadesOver;
 
     readonly DeckBreak deck;
 
@@ -26,6 +26,8 @@ public sealed class RingInSea : ISeaHeightSource
     public DeckBreak Deck => Rolled(GameClock.World) ? default : deck;
 
     bool Rolled(double world) => Fate is { } f && f.Settled(world) && !f.breaks;
+
+    public float Kept(double world) => Fate is { } f ? f.HeightKept(world) : 1f;
 
     public float CrestWhite(double world)
     {
@@ -108,12 +110,12 @@ public sealed class RingInSea : ISeaHeightSource
     public void AddAt(Vector3 at, double world, ref SeaSourceSample sample)
     {
         double exact = Rise.HeightAt(at.x, at.z, world);
-        float h = (float)exact;
-        sample.height += h == 0f ? 0f : h * Shallows(at, ref sample);
+        float h = (float)exact, kept = Kept(world);
+        sample.height += h == 0f ? 0f : h * kept * Shallows(at, ref sample);
         if (!Rise.Started(world)) return;
         var (x, y, z) = Rise.FlowAt(at.x, at.z, world, exact);
         if (x == 0.0 && y == 0.0 && z == 0.0) return;
-        sample.flow += new Vector3((float)x, (float)y, (float)z) * Shallows(at, ref sample);
+        sample.flow += new Vector3((float)x, (float)y, (float)z) * (kept * Shallows(at, ref sample));
     }
 
     public bool Misses(Vector3 least, Vector3 most, double world) =>
@@ -122,13 +124,13 @@ public sealed class RingInSea : ISeaHeightSource
     public float HeightAt(Vector3 at, double world)
     {
         float h = (float)Rise.HeightAt(at.x, at.z, world);
-        return h == 0f ? 0f : h * Shallows(at);
+        return h == 0f ? 0f : h * Kept(world) * Shallows(at);
     }
 
     public float SteepnessAt(Vector3 at, double world)
     {
         float s = (float)Rise.SteepnessAt(at.x, at.z, world);
-        return s == 0f ? 0f : s * Shallows(at);
+        return s == 0f ? 0f : s * Kept(world) * Shallows(at);
     }
 
     public Vector3 FlowAt(Vector3 at, double world)
@@ -136,14 +138,14 @@ public sealed class RingInSea : ISeaHeightSource
         if (!Rise.Started(world)) return Vector3.zero;
         var (x, y, z) = Rise.FlowAt(at.x, at.z, world);
         if (x == 0.0 && y == 0.0 && z == 0.0) return Vector3.zero;
-        return new Vector3((float)x, (float)y, (float)z) * Shallows(at);
+        return new Vector3((float)x, (float)y, (float)z) * (Kept(world) * Shallows(at));
     }
 
     public bool DrawnRing(double world, out Vector4 place, out Vector4 crest, out Vector4 way, out Vector4 more, out float white)
     {
         bool drawn = Rise.Drawn(world, out var p, out var c, out var w);
         place = new Vector4((float)p.x, (float)p.z, (float)p.middle, (float)p.halfWidth);
-        crest = new Vector4((float)c.height, (float)c.perMetre, (float)c.shift, Rise.Wave.RunsIn ? (float)Rise.Wave.Focus.BendRadius : 0f);
+        crest = new Vector4((float)c.height * Kept(world), (float)c.perMetre, (float)c.shift, Rise.Wave.RunsIn ? (float)Rise.Wave.Focus.BendRadius : 0f);
         way = new Vector4((float)w.x, (float)w.z, (float)w.tan, (float)w.waist);
         var f = Rise.Wave.Focus;
         float taperFrom = Rise.Wave.RunsIn ? Mathf.Tan((float)((f.SectorDegrees - f.TaperDegrees) * System.Math.PI / 180.0)) / Mathf.Max(1e-6f, (float)w.tan) : 0f;

@@ -123,7 +123,8 @@ public sealed class FreakWaves
 
 public readonly struct FreakFate
 {
-    public const float WhiteLeast = 0.3f;
+    public const float WhiteLeast = 0.3f, RolledHeight = 0.5f;
+    public const double FadesOver = 6.0;
 
     public readonly bool breaks;
     public readonly double began, settles;
@@ -140,6 +141,14 @@ public readonly struct FreakFate
     public bool Settled(double now) => now >= settles;
 
     public float White(double now) => Settled(now) ? (breaks ? 1f : 0f) : WhiteLeast + (1f - WhiteLeast) * Math.Min(1f, Math.Max(0f, odds));
+
+    public float HeightKept(double now)
+    {
+        if (breaks || !Settled(now)) return 1f;
+        double t = Math.Min(1.0, (now - settles) / FadesOver);
+        float eased = (float)(t * t * (3.0 - 2.0 * t));
+        return 1f + (RolledHeight - 1f) * eased;
+    }
 
     public ulong Packed => (breaks ? 1UL : 0UL) | ((ulong)Math.Min(1000, Math.Max(0, (int)Math.Round(odds * 1000f))) << 1) | ((ulong)Math.Max(0L, (long)Math.Round((settles - began) * 10.0)) << 12);
 

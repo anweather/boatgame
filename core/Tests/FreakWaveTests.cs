@@ -145,6 +145,26 @@ public class FreakWaveTests
     }
 
     [Test]
+    public void OneThatRollsUnderSinksToHalfItsHeightAsItsWhiteFadesAndOneThatBreaksKeepsItAll()
+    {
+        var rolls = new FreakFate(false, 100.0, 140.0, 0.6f);
+        var breaks = new FreakFate(true, 100.0, 140.0, 0.6f);
+        Assert.That(rolls.HeightKept(139.9), Is.EqualTo(1f));
+        Assert.That(rolls.HeightKept(140.0 + FreakFate.FadesOver / 2), Is.EqualTo((1f + FreakFate.RolledHeight) / 2).Within(1e-5f));
+        Assert.That(rolls.HeightKept(140.0 + FreakFate.FadesOver), Is.EqualTo(FreakFate.RolledHeight));
+        Assert.That(rolls.HeightKept(200.0), Is.EqualTo(FreakFate.RolledHeight));
+        Assert.That(FreakFate.RolledHeight, Is.LessThanOrEqualTo(0.5f));
+        float last = 1f;
+        for (double t = 139.0; t < 150.0; t += 0.25)
+        {
+            float kept = rolls.HeightKept(t);
+            Assert.That(kept, Is.LessThanOrEqualTo(last));
+            last = kept;
+            Assert.That(breaks.HeightKept(t), Is.EqualTo(1f));
+        }
+    }
+
+    [Test]
     public void ItsFateTravelsWhole()
     {
         foreach (var f in new[] { new FreakFate(true, 1234.5, 1274.5, 0.5f), new FreakFate(false, 99.0, 151.0, 0.625f), new FreakFate(true, 0.0, 5.0, 1f) })
