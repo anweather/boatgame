@@ -61,3 +61,24 @@ over 0.6 struck idle, under 0.3 furled.
 - **For the curator:** take it (the switch on by default, the old spells kept only as the glow's flicker), and decide
   whether "acting" should also count the crew coming down from aloft and off the mast's foot (today only the furled
   sail lowers the odds; anyone aloft is thrown down by a strike).
+
+## Re-checked, 2026-12-21
+
+`dotnet run -c Release --project core/Experiments/E1343 -- 10000 docs/research/experiments/1343-rare-sure-glow`, a
+program of its own that drives the game's `ChanceBook` and `MastLightning` on today's develop, where `-glow-held` is
+merged (off by default). It gives the same numbers as above to the percent ([recheck.md](recheck.md)). Held, 69% of
+glows strike at charge 1 with the crew idle and 20% with the sail furled from the glow on. The strike comes 260 /
+850 / 1660 s after the glow (10% / median / 90%). The longest harmless run is at most 3. The verdict stands:
+**take it**, as merged behind its switch. The pictures:
+
+![The share of glows that strike, as built and held](strike-shares.png)
+
+![From the glow to the strike](glow-to-strike.png)
+
+As built, the strike comes within a minute or two of the glow, if at all. Held, it comes anywhere from a few minutes
+to the storm's end, around a quarter of an hour on the median. A crew has time to furl, and taking it in is what
+lowers the share. #1342 found that held, a furled crew's strikes also only scorch the mast and never split it.
+
+**For a Unity builder:** the look of a held glow. It lasts the storm's crossing, so decide whether it flickers,
+brightens toward the strike, or dims when furled. Then a play: turn `-glow-held` on, and see whether the crew
+believes the glow and furls.
