@@ -1339,6 +1339,18 @@
       "#1323"
      ],
      "checked": "read"
+    },
+    {
+     "id": "great-creatures",
+     "name": "Great creatures",
+     "what": "Whales, mantas, turtles: big sea life met in open water (D14's \"not yet\"; K20).",
+     "level": 0,
+     "why": "None in the game: nothing large or harmless to come upon at sea, where Subnautica's big creatures made its most-told moments.",
+     "evidence": [
+      "play-2026-12-21-gdc-design-of-subnautica.md",
+      "#1502"
+     ],
+     "checked": "read"
     }
    ]
   },
@@ -1353,10 +1365,11 @@
      "name": "Things that lead on",
      "what": "Finds that point to somewhere else, so curiosity chooses the next crossing.",
      "level": 1,
-     "why": "A carved rock, a wreck or a shrine tells you nothing about anywhere else.",
+     "why": "A carved rock, a wreck or a shrine tells you nothing about anywhere else; Subnautica starts a story thread from a find, ours starts none.",
      "evidence": [
       "play-2026-12-15-outer-wilds-curiosity.md",
-      "#1125"
+      "#1125",
+      "play-2026-12-21-gdc-design-of-subnautica.md"
      ],
      "checked": "read"
     },
@@ -1381,7 +1394,8 @@
      "why": "The strange thing you can't miss, with no words: level with Outer Wilds' opening.",
      "evidence": [
       "play-2026-12-15-outer-wilds-curiosity.md",
-      "docs/design/adr/0016-the-game-begins-wrecked-and-finding-the-way-is-learned-in-steps.md"
+      "docs/design/adr/0016-the-game-begins-wrecked-and-finding-the-way-is-learned-in-steps.md",
+      "play-2026-12-21-gdc-design-of-subnautica.md"
      ],
      "checked": "read"
     },
@@ -1392,7 +1406,8 @@
      "level": 4,
      "why": "Ahead of the crafting systems reviewed: no menu, no pause, and what is made changes how you play.",
      "evidence": [
-      "play-2026-12-16-architect-of-games-crafting-systems.md"
+      "play-2026-12-16-architect-of-games-crafting-systems.md",
+      "play-2026-12-21-gdc-design-of-subnautica.md"
      ],
      "checked": "read"
     },
@@ -1757,7 +1772,8 @@
      "why": "Counted from fixed points only; never measured while moving.",
      "evidence": [
       "world-2026-12-16-gmtk-zelda-landmarks.md",
-      "#1272"
+      "#1272",
+      "#1502"
      ],
      "checked": "unknown"
     }
@@ -2163,11 +2179,13 @@
      "name": "Swimming and diving",
      "what": "Swimming, diving, tiring in the water (SailorSwimming, SailorDiving).",
      "level": 2,
-     "why": "Built; not compared.",
+     "why": "Swimming, a 30 s breath and the view darkening work, but at no breath you float up unharmed from any depth: no stake, where Subnautica's blackout makes reaching the air a relief.",
      "evidence": [
-      "unity/Assets/Boat/Scripts/Play/CLAUDE.md"
+      "unity/Assets/Boat/Scripts/Play/CLAUDE.md",
+      "play-2026-12-21-gdc-design-of-subnautica.md",
+      "#1501"
      ],
-     "checked": "built"
+     "checked": "read"
     },
     {
      "id": "view",
