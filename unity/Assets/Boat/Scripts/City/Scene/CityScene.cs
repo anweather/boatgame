@@ -104,6 +104,7 @@ public class CityScene : MonoBehaviour
             Asked(CommandLine.Given, System.Environment.GetEnvironmentVariable(AskedVariable), ref theme, ref seed);
             Isles = CityFaces.Islands;
             CityHouses.WarmLetters();
+            KitDrawn.WarmLooks();
         }
         if (Isles == null || !Isles.Begin(seed, theme, out var centre, out reach))
         {
@@ -264,16 +265,17 @@ public class CityScene : MonoBehaviour
     {
         public readonly int phase, order;
         public readonly float far;
-        public readonly string part;
+        public readonly string part, what;
         public readonly System.Action make;
 
-        public Job(int phase, int order, float far, string part, System.Action make)
+        public Job(int phase, int order, float far, string part, System.Action make, string what)
         {
             this.phase = phase;
             this.order = order;
             this.far = far;
             this.part = part;
             this.make = make;
+            this.what = what;
         }
     }
 
@@ -288,9 +290,27 @@ public class CityScene : MonoBehaviour
         return cam != null ? cam.transform.position - new Vector3(Centre.x, 0f, Centre.y) : Vector3.zero;
     }
 
-    void Add(int phase, Vector3 at, string part, System.Action make) => jobs.Add(new Job(phase, jobs.Count, (at - eye).sqrMagnitude, part, make));
+    void Add(int phase, Vector3 at, string part, System.Action make, string what = null) => jobs.Add(new Job(phase, jobs.Count, (at - eye).sqrMagnitude, part, make, what));
 
-    void First(string part, System.Action make) => jobs.Add(new Job(-1, jobs.Count, 0f, part, make));
+    void First(string part, System.Action make, string what = null) => jobs.Add(new Job(-1, jobs.Count, 0f, part, make, what));
+
+    public const int LongestKept = 5;
+    readonly List<(float took, string was)> longest = new();
+
+    void Weigh(float took, Job j)
+    {
+        if (longest.Count == LongestKept && took <= longest[LongestKept - 1].took) return;
+        longest.Add((took, j.what != null ? j.part + ": " + j.what : j.part));
+        longest.Sort((a, b) => b.took.CompareTo(a.took));
+        if (longest.Count > LongestKept) longest.RemoveAt(LongestKept);
+    }
+
+    public string LongestJobs()
+    {
+        var said = new System.Text.StringBuilder();
+        foreach (var (took, was) in longest) said.Append(said.Length > 0 ? "; " : "").Append((took * 1000f).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append(" ms ").Append(was);
+        return said.ToString();
+    }
 
     Vector3 eye;
 
@@ -356,6 +376,7 @@ public class CityScene : MonoBehaviour
                 j.make();
                 Stepped();
                 took = GameClock.RealSeconds - took;
+                Weigh(took, j);
                 if (took > LongestJob)
                 {
                     LongestJob = took;
@@ -390,6 +411,7 @@ public class CityScene : MonoBehaviour
         Stepped();
         MadeSeconds = GameClock.RealSeconds - began;
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY made a few a frame: {0} jobs and {1} colliders baked on a worker over {2} frames, {3:0.00} s, within {4:0} ms a frame; the longest job {5:0.0} ms ({6})", Jobs, baking.Count, MadeFrames, MadeSeconds, Budget * 1000f, LongestJob * 1000f, LongestJobWas));
+        Debug.Log("CITY the longest jobs: " + LongestJobs());
         jobs.Clear();
         baking.Clear();
         Done();
@@ -398,6 +420,7 @@ public class CityScene : MonoBehaviour
     void Queue(CitySums sums)
     {
         jobs.Clear();
+        longest.Clear();
         baking.Clear();
         eye = EyeLocal();
         string theme = Plan.theme.id;
@@ -415,7 +438,7 @@ public class CityScene : MonoBehaviour
             solid = CityHouses.Solids(houses);
             signs = CityHouses.SignsRoot(root);
             street = CityHouses.Child(root, "Street furniture");
-        });
+        }, "the houses' roots and the plain houses");
         foreach (var t in sums.houses.tiles)
         {
             Transform tile = null, wholeRoot = null;
@@ -428,12 +451,12 @@ public class CityScene : MonoBehaviour
                 wholeRoot = KitDrawn.Root(tile, CityHouses.WholeLevel);
                 block = CityHouses.One(KitDrawn.Paletted(tile, CityHouses.BlockLevel, t.block));
                 CityHouses.Lods(tile, null, null, block);
-            });
+            }, "a tile's block shape");
             Add(0, t.at, LayBuildings, () =>
             {
                 plain = CityHouses.One(KitDrawn.Paletted(tile, CityHouses.PlainLevel, t.plain));
                 CityHouses.Lods(tile, null, plain, block);
-            });
+            }, "a tile's plain shape");
             for (int s = 0; s < wholeSkins.Count; s++)
             {
                 var skin = wholeSkins[s];
@@ -446,7 +469,7 @@ public class CityScene : MonoBehaviour
                     if (!last) return;
                     foreach (var n in whole) n.enabled = true;
                     CityHouses.Lods(tile, whole.ToArray(), plain, block);
-                });
+                }, "a tile's whole skin of " + skin.vertices.Count + " vertices" + (last ? ", the last, and its levels" : ""));
             }
             if (t.walkedInto.Triangles > 0)
                 Add(2, t.at, LayBuildings, () =>
@@ -461,13 +484,13 @@ public class CityScene : MonoBehaviour
                         int id = mesh.GetInstanceID();
                         baking.Add((r.gameObject.AddComponent<MeshCollider>(), mesh, System.Threading.Tasks.Task.Run(() => Physics.BakeMesh(id, false, Cooking))));
                     }
-                });
+                }, "a tile's walked-into buildings, " + t.walkedInto.Triangles + " triangles");
         }
         foreach (var (k, boxes) in Blocks.held)
         {
             int at = k;
             var held = boxes;
-            Add(2, Blocks.kits[at].corner, LayBuildings, () => CityHouses.Shell(solid, Blocks, at, held));
+            Add(2, Blocks.kits[at].corner, LayBuildings, () => CityHouses.Shell(solid, Blocks, at, held), "a shell's boxes");
         }
         for (int b = 0; b < Blocks.blocks.Count; b += BlocksAJob)
         {
@@ -475,7 +498,7 @@ public class CityScene : MonoBehaviour
             Add(2, Blocks.blocks[from].centre, LayBuildings, () =>
             {
                 for (int n = from; n < Mathf.Min(from + BlocksAJob, Blocks.blocks.Count); n++) CityHouses.Block(solid, Blocks.blocks[n]);
-            });
+            }, BlocksAJob + " blocks' boxes");
         }
         var named = new System.Text.StringBuilder();
         foreach (var s in sums.signs) named.Append(s.name);

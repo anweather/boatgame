@@ -29,6 +29,6 @@ while (Date.now() - began < 600000) {
   if (done.test(text) || child.exitCode !== null) break;
 }
 stopGames([child]);
-const said = text.split('\n').filter((l) => /CITY STAND|CITY HEAP|CITY ABOVE|CITY laid|CITY WEIGHED|CITY INDOORS|CITY FILM|CITY DOORS FILM/.test(l) || (args.includes('--hitches') && /CITY HITCH/.test(l)));
+const said = text.split('\n').filter((l) => /CITY STAND|CITY HEAP|CITY ABOVE|CITY laid|CITY made a few|CITY the longest jobs|CITY WEIGHED|CITY INDOORS|CITY FILM|CITY DOORS FILM/.test(l) || (args.includes('--hitches') && /CITY HITCH/.test(l)));
 for (const l of said) console.log(l.trim());
 if (!done.test(text)) { console.error('the run did not end (no "done" line in the log)'); process.exit(1); }
