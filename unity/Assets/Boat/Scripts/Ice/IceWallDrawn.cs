@@ -86,8 +86,8 @@ public class IceWallDrawn : MonoBehaviour
         if (!near) return;
         if (reflectShown != null) reflectShown.sharedMaterial.SetFloat(SeaHeightId, IceFaces.SeaHeight?.Invoke() ?? 0.6f);
         int seed = FarFaces.Islands.Seed;
-        float wanted = IceWall.StripMiddle(at.x, float.IsNaN(middle) ? at.x + 2f * IceWall.MoveBy : middle);
         if (making != null && making.IsCompleted) using (Cost.Of("IceWallDrawn.Made")) Made();
+        float wanted = IceWall.StripMiddle(at.x, float.IsNaN(middle) ? at.x + 2f * IceWall.MoveBy : middle);
         if (wanted != middle || seed != seedMade) Make(seed, wanted);
         if (mist != null && placed != null && GameClock.Reached(nextMist))
         {
