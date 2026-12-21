@@ -922,9 +922,12 @@ aboard with B286's rule at three times the reach (`Meteors.FreakDeck`, 1.2 m); s
 away over 6 s as it sinks to half its height (`FreakFate.HeightKept`, `RolledHeight`: under the hulls and as drawn), and it
 breaks nothing and brings nothing aboard (`RingInSea.Deck` none), so she lifts and rides it (the lucky end, the
 curator). The user's ruling (#1262): a breaking one hurts but met head-on never capsizes her; a decked hull takes below
-no faster than over her hatch's coaming with the deck awash to 0.6 m (`Bilge.HatchTakesMost`, about 6.8 m3/s; the rest
-runs off her deck), so head-on she heels 39 to 54 degrees and ships 6 to 18 m3, upright in 4 films of 4 (two of three
-capsized before, 40 m3/s going below as her bow buried in the wall); side-on she may capsize (85 degrees, 1 film); rolled
+no faster than over her hatch's coaming with the deck awash to 0.75 m (`Bilge.HatchTakesMost`, about 9.6 m3/s; the rest
+runs off her deck; 0.6 m, 6.8 m3/s, until #1504: with it the ship left beam-on in a great storm lived 13 starts of 24, where
+B338 has her lost in most), so head-on she heels 39 to 54 degrees and ships 6 to 18 m3, upright in B490's 4 films of 4
+(two of three capsized before, 40 m3/s going below as her bow buried in the wall); #1504's films at `--spot` 0 to 3: upright
+at 0 and 3 (38 and 42 degrees, 13 and 1 m3), capsized at 1 and 2 with 0.6 m as with 0.75 m (the wave's focus 62 to 75 m off
+her, 20 to 26 m3 in her); side-on she may capsize (85 degrees, 1 film); rolled
 under, 9 to 14 degrees and at most 0.1 m3. About 0.98 meet a boat in an
 hour of great storm, 37 of 60 breaking (`FreakWaveTests`). `tools/measure/play/freak.mjs` films one from the ship's
 deck (head to sea, or `--beam`; `--rolls` for one that rolls under); the sea there is held with the sky's `driveSea`
