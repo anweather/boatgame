@@ -30,7 +30,7 @@ const views = {
 };
 
 const diff = (a, b) => {
-  const r = spawnSync('python', ['-c', `
+  const r = spawnSync(process.platform === 'win32' ? 'python' : 'python3', ['-c', `
 import sys
 from PIL import Image, ImageChops
 a = Image.open(sys.argv[1]).convert('RGB'); b = Image.open(sys.argv[2]).convert('RGB')
