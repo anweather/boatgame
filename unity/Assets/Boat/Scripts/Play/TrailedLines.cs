@@ -144,7 +144,7 @@ public class TrailedLines : MonoBehaviour
             foreach (var line in lines.Values)
                 if (line.boat != null) Told(line);
         }
-        ChancesInPlay.Share(now, keeper, Shared.Together && Shared.Joined, c => Shared.Send.Chance(c.waiting.kind, c.waiting.place, c.waiting.began, c.quietUntil, c.bitesHarmless));
+        ChancesInPlay.Share(now, keeper, Shared.Together && Shared.Joined, c => Shared.Send.Chance(c.waiting.kind, c.waiting.place, c.waiting.began, c.waiting.settles, c.quietUntil, c.bitesHarmless));
     }
 
     void Step(Line line, ChanceBook book, double now)

@@ -72,7 +72,7 @@ public class ChafedSheets : MonoBehaviour
         pointed = false;
         if (me != null && me.boat != null && !me.boat.Stowed) Hand(me.boat, me);
         if (me != null) wasClosed = me.HandClosed;
-        ChancesInPlay.Share(now, keeper, Shared.Together && Shared.Joined, c => Shared.Send.Chance(c.waiting.kind, c.waiting.place, c.waiting.began, c.quietUntil, c.bitesHarmless));
+        ChancesInPlay.Share(now, keeper, Shared.Together && Shared.Joined, c => Shared.Send.Chance(c.waiting.kind, c.waiting.place, c.waiting.began, c.waiting.settles, c.quietUntil, c.bitesHarmless));
     }
 
     void Keep(ChanceBook book, double now, float dt)

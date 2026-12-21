@@ -903,19 +903,26 @@ Checks: `core/Tests/StormRogueTests.cs` (the seed's places and times, the rate, 
 far in front of the eye).
 
 
-### A freak wave at a boat (B292, D23)
+### A freak wave at a boat (B292, D23; seen coming, B490)
 
-Besides the seed's rogues, a great storm aims one at a boat now and then, a chance moment: `FreakWaves` (`Scripts/World/`,
-the core's) begins the world's big-sea moment (`ChanceKind.BigSea`) for a boat with crew aboard (`Boat.Crew`) while the
-sea's strength at that boat is a great storm's (`SeaAt` as above; B455, before it was the keeper's sea for every boat), its sign that strength over 4.9; the chance book settles it (about one in 13 minutes
-of waiting), and never for a boat that met one within the hour (`FreakWaves.Hour`, saved with the game,
-`SaveGame.freakWaves`). An eased storm passes the waiting moment. When it happens `StormRoguesComing` raises the storm's
-rogue to peak where the boat will be (her drift over the last 10 s, `Drift`, times the rogue's time to peak), sent to
-every peer as `FreakSent`; it breaks aboard with B286's rule at three times the reach (`Meteors.FreakDeck`, 1.2 m).
-About 0.9 meet a boat in an hour of great storm (`FreakWaveTests`). Its sign 5 s before it peaks: a trough deeper than
-0.7 Hs opening ahead, the face behind it higher than the sea's significant height. `tools/measure/play/freak.mjs` films
-one from the ship's deck (head to sea, or `--beam`); the sea there is held with the sky's `driveSea` off, since the sky
-otherwise sets the sea's weather each frame.
+Besides the seed's rogues, a great storm aims one at a boat about once an hour, a chance moment seen coming (the user's
+ruling on B490): `FreakWaves` (`Scripts/World/`, the core's) counts each crewed boat's (`Boat.Crew`) time where the
+sea's strength at her is a great storm's (`SeaAt` as above; B455), and after an hour of it since her last (the first
+after a share of an hour fixed by the seed and her name, `FirstAfter`, a quarter to a whole one; saved with the game,
+`SaveGame.freakWaves`, version 33) begins the world's big-sea moment (`ChanceKind.BigSea`) for her. At once
+`StormRoguesComing` raises the storm's rogue to peak where she will be (her drift over the last 10 s, `Drift`, times
+the rogue's time to peak, about 55 s for a 6 m sea), sent to every peer as `FreakSent` with its fate packed beside it
+(`FreakFate`): its trough and wall are seen coming the whole minute. The only chance is whether its crest breaks aboard
+or rolls under her, drawn once (`ChanceRule.BigSea`, `Once`: odds a half at a great storm's strength rising to 0.62)
+at the moment's own settling time (`ChanceMoment.settles`, `FreakWaves.SettlesAt`: 15 s before the peak, on the book's
+5 s tick), foretold when it begins (`ChanceBook.Foretell`, the same draw) so every machine shows it the same. While it
+waits it stands 1.6 times steeper before it breaks (`RingInSea.WaitingSteeper`) and the line of white along its top is
+as white as its odds (`FreakFate.White`, from 0.3; the sea shader's `_SeaRingWhite`); settled to break, it breaks
+aboard with B286's rule at three times the reach (`Meteors.FreakDeck`, 1.2 m); settled to roll under, its white dies
+away over 6 s and it breaks nothing and brings nothing aboard (`RingInSea.Deck` none). About 0.98 meet a boat in an
+hour of great storm, 37 of 60 breaking (`FreakWaveTests`). `tools/measure/play/freak.mjs` films one from the ship's
+deck (head to sea, or `--beam`; `--rolls` for one that rolls under); the sea there is held with the sky's `driveSea`
+off, since the sky otherwise sets the sea's weather each frame.
 
 ## Water in the air as clouds, and plumes at the cliffs (B160)
 
