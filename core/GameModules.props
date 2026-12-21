@@ -25,6 +25,7 @@
     <GameModuleFile Include="$(Game)World/CityNames.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/CommandLine.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/Cost.cs"                                       Module="world" />
+    <GameModuleFile Include="$(Game)World/EffectClock.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/FireHeat.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/FreakWaves.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/GameDay.cs"                                    Module="world" />
@@ -405,6 +406,7 @@
     <GameModuleFile Include="$(Game)Air/Air.cs"                                          Module="air" />
     <GameModuleFile Include="$(Game)Air/Atmosphere.cs"                                   Module="air" />
     <GameModuleFile Include="$(Game)Air/FarHaze.cs"                                      Module="air" />
+    <GameModuleFile Include="$(Game)Far/FarKeys.cs"                                      Module="far" />
     <GameModuleFile Include="$(Game)Far/FlatWorld.cs"                                    Module="far" />
     <GameModuleFile Include="$(Game)Far/ForestFar.cs"                                    Module="far" />
     <GameModuleFile Include="$(Game)Far/IWorldShape.cs"                                  Module="far" />
@@ -435,6 +437,7 @@
     <GameModuleFile Include="$(Game)Sky/WeatherHere.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherHereNow.cs"                               Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherKind.cs"                                  Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/WeatherMapBake.cs"                               Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherMapBlend.cs"                              Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WindBelts.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WindGusts.cs"                                    Module="sky" />
@@ -464,6 +467,7 @@
     <GameModuleFile Include="$(Game)Ice/IceDrift.cs"                                     Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceSolidNear.cs"                                 Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceWall.cs"                                      Module="ice" />
+    <GameModuleFile Include="$(Game)Ice/IceWallMake.cs"                                  Module="ice" />
     <GameModuleFile Include="$(Game)Look/BirdKind.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/FallenPalms.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/FireFlow.cs"                                    Module="look" />

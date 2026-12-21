@@ -1,7 +1,9 @@
 // The light under the water (Underwater.cs sets it while the view is under): the water's own colour
-// where you look and the sun's rays slanting down through it, broken by the waves into moving shafts.
+// where you look and the sun's rays slanting down through it, broken by the waves into moving shafts (on the effects' clock passed in, X49).
 #ifndef BOAT_UNDERWATER_INCLUDED
 #define BOAT_UNDERWATER_INCLUDED
+
+#include "../../World/Shaders/EffectClock.hlsl"
 
 float4 _UnderColor;
 float4 _UnderSun;
@@ -13,11 +15,16 @@ float UnderHash(float2 p)
     return frac((p.x + p.y) * p.y);
 }
 
-float UnderNoise(float2 p)
+float UnderNoise(float2 p, float2 cells)
 {
     float2 i = floor(p), f = frac(p);
     float2 u = f * f * (3.0 - 2.0 * f);
-    return lerp(lerp(UnderHash(i), UnderHash(i + float2(1, 0)), u.x), lerp(UnderHash(i + float2(0, 1)), UnderHash(i + float2(1, 1)), u.x), u.y);
+    return lerp(lerp(UnderHash(EffectTile(i, cells)), UnderHash(EffectTile(i + float2(1, 0), cells)), u.x), lerp(UnderHash(EffectTile(i + float2(0, 1), cells)), UnderHash(EffectTile(i + float2(1, 1), cells)), u.x), u.y);
+}
+
+float UnderMoving(float2 at, float time, float2 rate)
+{
+    return UnderNoise(at + time * EffectRate(rate), EffectCells(rate));
 }
 
 float UnderRays(float3 dir, float time)
@@ -28,8 +35,8 @@ float UnderRays(float3 dir, float time)
     float along = dot(dir, sun);
     float2 across = float2(dot(dir, side), dot(dir, fore)) / max(along + 0.55, 0.12);
     float round = atan2(across.y, across.x), out_ = length(across);
-    float shafts = UnderNoise(float2(round * 5.0, time * 0.13)) * 0.65 + UnderNoise(float2(round * 13.0 + 7.0, time * 0.21 + out_ * 0.6)) * 0.35;
-    shafts = smoothstep(0.42, 0.78, shafts) * (0.55 + 0.45 * UnderNoise(float2(out_ * 2.5 - time * 0.3, round * 2.0)));
+    float shafts = UnderMoving(float2(round * 5.0, 0.0), time, float2(0.0, 0.13)) * 0.65 + UnderMoving(float2(round * 13.0 + 7.0, out_ * 0.6), time, float2(0.0, 0.21)) * 0.35;
+    shafts = smoothstep(0.42, 0.78, shafts) * (0.55 + 0.45 * UnderMoving(float2(out_ * 2.5, round * 2.0), time, float2(-0.3, 0.0)));
     shafts *= smoothstep(0.05, 0.35, out_);
     return shafts * saturate(along * 0.9 + 0.35) * saturate(dir.y * 1.3 + 0.55) * _UnderSun.w;
 }

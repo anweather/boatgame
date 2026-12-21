@@ -88,6 +88,7 @@ Scripts/Sky/CloudNoise.cs        sky
 Scripts/Air/FarHaze.cs           far
 Scripts/Ice/                     middle far
 Scripts/Far/FarShapes.cs         far
+Scripts/Far/FarKeys.cs           far
 Scripts/Far/FlatWorld.cs         far
 Scripts/Sky/Fog.cs               far
 Scripts/Sky/ForestBeacon.cs      far
@@ -182,7 +183,9 @@ Scripts/Sea/SeaInScene.cs        shared
 Scripts/Sea/SeaWeatherFelt.cs    shared
 Scripts/Sky/ISky.cs              shared
 Scripts/Sky/SkyInScene.cs        shared
+Scripts/Sky/StormLine.cs         shared
 Scripts/Sky/WeatherKind.cs       shared
+Scripts/Sky/WeatherMapBake.cs    shared
 Scripts/Sky/WeatherMapBlend.cs   shared
 Scripts/Sky/WindGusts.cs         shared
 Scripts/World/World.cs           shared

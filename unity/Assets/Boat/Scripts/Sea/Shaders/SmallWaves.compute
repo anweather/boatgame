@@ -19,7 +19,7 @@ RWTexture2D<float4> _Final;
 float4 _Sizes;
 float4 _KLow, _KHigh;
 float4 _Wind;
-float _Time;
+float _SmallTime;
 float _Omega0;
 int _Seed;
 int _Stage, _Vertical, _First, _Cascade;
@@ -62,7 +62,7 @@ void Spectrum(uint3 id : SV_DispatchThreadID)
     float2 here = Gauss(id.xy, z) * Height(k, z) * 0.5;
     float2 there = Gauss((N - id.xy) % N, z) * Height(-k, z) * 0.5;
     float omega = round(sqrt(9.81 * kl + 7.4e-5 * kl * kl * kl) / _Omega0) * _Omega0;
-    float c = cos(omega * _Time), sn = sin(omega * _Time);
+    float c = cos(omega * _SmallTime), sn = sin(omega * _SmallTime);
     float2 h = float2(here.x * c - here.y * sn, here.x * sn + here.y * c) + float2(there.x * c - there.y * sn, -there.x * sn - there.y * c);
     _Out[id] = float4(h.x + kl * h.y, h.y - kl * h.x, -k.x * h.y - k.y * h.x, k.x * h.x - k.y * h.y);
 }

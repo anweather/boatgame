@@ -97,3 +97,32 @@ FlameHash and SmokeHash begin with frac(c x 0.3183099 + 0.1), the 0.1031 hashes 
 | smoke sheet's billows, finest | flame | 256 | 256 | 256 | 256 | 106 |
 | underwater light shafts | 0.1031 | 256 | 256 | 256 | 256 | 256 |
 
+## On the game's effects clock (X49): wrapped every 600 s (EffectClock.Loop), at 24 h and 72 h
+
+| term | 24 h | 72 h | smooth |
+|---|---|---|---|
+| flipbook, torch's licks | 17988.6 steps a frame | 17988.6 steps a frame | yes |
+| flipbook, torch | 26649.9 steps a frame | 26649.9 steps a frame | yes |
+| flipbook, bonfire and ship | 26649.9 steps a frame | 26649.9 steps a frame | yes |
+| flipbook at the issue's 16 a second | 16656.2 steps a frame | 16656.2 steps a frame | yes |
+| flame torn by day, finest | 1.7e-2 rad | 1.7e-2 rad | yes |
+| flame tongue, finest octave | 1.3e-2 rad | 1.3e-2 rad | yes |
+| fire volume, finest | 6.6e-3 rad | 6.6e-3 rad | yes |
+| ice surge's spray puffs, finest | 6.2e-3 rad | 6.2e-3 rad | yes |
+| fire cards' sheets, finest | 6.5e-3 rad | 6.5e-3 rad | yes |
+| heat shimmer | 2.0e-3 rad | 2.0e-3 rad | yes |
+| valley ground's flicker | 1.6e-3 rad | 1.6e-3 rad | yes |
+| smoke puff, finest | 1.0e-3 rad | 1.0e-3 rad | yes |
+| smoke sheet's billows, finest | 3.3e-3 rad | 3.3e-3 rad | yes |
+| ice reflection's ripple | 4.7e-3 rad | 4.7e-3 rad | yes |
+| meteor's ice spray streaks | 1.8e-4 rad | 1.8e-4 rad | yes |
+| underwater light shafts | 1.3e-4 rad | 1.3e-4 rad | yes |
+| fire light's flicker | 1.4e-3 rad | 1.4e-3 rad | yes |
+| reef's sway | 2.4e-4 rad | 2.4e-4 rad | yes |
+| coals' breath | 2.2e-4 rad | 2.2e-4 rad | yes |
+| ice wall and ice drift's bob | 7.2e-5 rad | 7.2e-5 rad | yes |
+| ice surge's swell | 7.0e-5 rad | 7.0e-5 rad | yes |
+| small waves (control: wrapped at 120 s) | 2.1e-3 rad | 2.1e-3 rad | yes |
+
+22 of 22 terms smooth on the effects clock, measured over the 10 s before a wrap, where its float is coarsest.
+

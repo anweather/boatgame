@@ -15,12 +15,9 @@ public class IceWallDrawn : MonoBehaviour
 
     static readonly int IceWallId = Shader.PropertyToID("_IceWall");
     static readonly int SeaHeightId = Shader.PropertyToID("_IceSeaHeight");
-    readonly List<Vector3> points = new();
-    readonly List<Vector2> uv = new();
-    readonly List<Vector2> look = new();
-    readonly List<Vector3> shelter = new();
-    readonly List<int> triangles = new();
     readonly List<Color> mistColors = new();
+    Task<IceWallMake> making;
+    readonly List<IceBreaks.Bite> makeActive = new();
     Mesh mesh, brash, mist, surge;
     MeshRenderer shown, brashShown, mistShown, reflectShown, surgeShown;
     MeshCollider solid;
@@ -90,8 +87,9 @@ public class IceWallDrawn : MonoBehaviour
         if (reflectShown != null) reflectShown.sharedMaterial.SetFloat(SeaHeightId, IceFaces.SeaHeight?.Invoke() ?? 0.6f);
         int seed = FarFaces.Islands.Seed;
         float wanted = IceWall.StripMiddle(at.x, float.IsNaN(middle) ? at.x + 2f * IceWall.MoveBy : middle);
+        if (making != null && making.IsCompleted) using (Cost.Of("IceWallDrawn.Made")) Made();
         if (wanted != middle || seed != seedMade) Make(seed, wanted);
-        if (mist != null && GameClock.Reached(nextMist))
+        if (mist != null && placed != null && GameClock.Reached(nextMist))
         {
             nextMist = GameClock.Time + MistEvery;
             IceWall.MistThick(seed, middle, IceFaces.WeatherNow, mistColors);
@@ -256,52 +254,52 @@ public class IceWallDrawn : MonoBehaviour
                 mistShown = Child("Ice mist", mist, mistShader);
             }
         }
-        var bounds = new Bounds(new Vector3(at, 0f, IceWall.Line), new Vector3(2f * IceWall.Span, 1400f, 4000f));
+        if (making != null) return;
         double now = GameClock.World;
-        IceBreaks.Active(seed, at, IceWall.FineHalf, now, active);
-        IceWall.Strip(seed, at, points, uv, look, triangles, x => IceBreaks.Dent(x, now, active));
-        IceWall.Shelter(points, shelter);
-        Fill(mesh, bounds);
-        placed = points.ToArray();
-        sheltered = shelter.ToArray();
-        normals = mesh.normals;
-        dentOf ??= new float[IceWall.Columns];
-        dentLo = int.MaxValue;
-        dentHi = -1;
-        for (int c = 0; c < dentOf.Length; c++)
-        {
-            dentOf[c] = active.Count > 0 ? IceBreaks.Dent(IceWall.ColumnX(at, c), now, active) : 0f;
-            if (dentOf[c] > 0f) { dentLo = Mathf.Min(dentLo, c); dentHi = c; }
-        }
+        IceBreaks.Active(seed, at, IceWall.FineHalf, now, makeActive);
+        var make = new IceWallMake(seed, at, now, IceFaces.WeatherNow, makeActive, surge != null, mist != null);
+        making = Task.Run(make.Make);
+        if (placed == null ? GameClock.Scripted : seed != seedMade) Made();
+    }
+
+    void Made()
+    {
+        var task = making;
+        making = null;
+        var make = task.Result;
+        var bounds = new Bounds(new Vector3(make.middle, 0f, IceWall.Line), new Vector3(2f * IceWall.Span, 1400f, 4000f));
+        Fill(mesh, bounds, make.wallPoints, make.wallUv, make.wallLook, make.wallShelter, make.wallTriangles, make.wallNormals);
+        placed = make.placed;
+        sheltered = make.sheltered;
+        normals = make.wallNormals;
+        dentOf = make.dentOf;
+        dentLo = make.dentLo;
+        dentHi = make.dentHi;
         nextBite = 0f;
-        IceWall.Brash(seed, at, points, uv, look, triangles);
-        shelter.Clear();
-        for (int i = 0; i < points.Count; i++) shelter.Add(Vector3.zero);
-        Fill(brash, bounds);
+        Fill(brash, bounds, make.brashPoints, make.brashUv, make.brashLook, make.brashShelter, make.brashTriangles, make.brashNormals);
         if (surge != null)
         {
-            IceWall.Surge(seed, at, points, uv, triangles);
             surge.Clear();
-            surge.SetVertices(points);
-            surge.SetUVs(0, uv);
-            surge.SetTriangles(triangles, 0);
+            surge.SetVertices(make.surgePoints);
+            surge.SetUVs(0, make.surgeUv);
+            surge.SetTriangles(make.surgeTriangles, 0);
             surge.bounds = bounds;
         }
         if (mist != null)
         {
-            IceWall.Mist(seed, at, points, uv, triangles);
             mist.Clear();
-            mist.SetVertices(points);
-            mist.SetUVs(0, uv);
-            IceWall.MistThick(seed, at, IceFaces.WeatherNow, mistColors);
-            mist.SetColors(mistColors);
-            mist.SetTriangles(triangles, 0);
+            mist.SetVertices(make.mistPoints);
+            mist.SetUVs(0, make.mistUv);
+            mist.SetColors(make.mistColors);
+            mist.SetTriangles(make.mistTriangles, 0);
             mist.bounds = bounds;
             nextMist = GameClock.Time + MistEvery;
         }
-        middle = at;
+        middle = make.middle;
+        active.Clear();
+        active.AddRange(make.active);
         SpansOf(active);
-        seedMade = seed;
+        seedMade = make.seed;
         solidAgain = true;
     }
 
@@ -310,15 +308,15 @@ public class IceWallDrawn : MonoBehaviour
         if (solid != null) Solid.Remove(solid);
     }
 
-    void Fill(Mesh into, Bounds bounds)
+    static void Fill(Mesh into, Bounds bounds, List<Vector3> points, List<Vector2> uv, List<Vector2> look, List<Vector3> shelter, List<int> triangles, Vector3[] normals)
     {
         into.Clear();
         into.SetVertices(points);
+        into.SetNormals(normals);
         into.SetUVs(0, uv);
         into.SetUVs(1, look);
         into.SetUVs(2, shelter);
         into.SetTriangles(triangles, 0);
-        into.RecalculateNormals();
         into.bounds = bounds;
     }
 }

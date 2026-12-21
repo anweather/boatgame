@@ -1,4 +1,4 @@
-// The game's fire as Flame.shader draws it with _FireMode 1 (X40's B, chosen in X38; World/FireOption): X37's baked flipbook blended along its motion, cooled, sooted and torn by day.
+// The game's fire as Flame.shader draws it (X40's B, chosen in X38, the only fire since X39; World/FireOption): X37's baked flipbook blended along its motion, cooled, sooted and torn by day, on the effects' clock (X49: its frames a whole number of loops over the clock's loop).
 #ifndef BOAT_FIRE_OPTIONS
 #define BOAT_FIRE_OPTIONS
 
@@ -10,9 +10,9 @@ float FireDay()
     return saturate(dot(_MainLightColor.rgb, float3(0.3, 0.59, 0.11)) * 1.5);
 }
 
-float FireFbm(float3 p)
+float FireFbm(float3 p, float3 rate)
 {
-    return FlameNoise(p) * 0.5 + FlameNoise(p * 2.03 + 11.7) * 0.3 + FlameNoise(p * 4.1 + 23.1) * 0.2;
+    return FlameNoiseMoving(p, rate) * 0.5 + FlameNoiseMoving(p * 2.03 + 11.7, rate * 2.03) * 0.3 + FlameNoiseMoving(p * 4.1 + 23.1, rate * 4.1) * 0.2;
 }
 
 static const float EdgeHeat = 0.26, DayTorn = 0.2;
@@ -26,7 +26,7 @@ float2 SheetAt(float frame, float2 uv)
 float2 Baked(float2 uv, float seed)
 {
     float2 gx = ddx(uv) / 8.0, gy = ddy(uv) / 8.0;
-    float t = _Time.y * _FireFps + seed * 64.0;
+    float t = _EffectTime * EffectFrames(_FireFps, 64.0) + seed * 64.0;
     float f = frac(t);
     float a = fmod(floor(t), 64.0), b = fmod(a + 1.0, 64.0);
     float2 ma = (SAMPLE_TEXTURE2D_GRAD(_FireMotion, sampler_FireMotion, SheetAt(a, uv), gx, gy).rg - 0.5) * 0.5;
@@ -44,10 +44,9 @@ float2 FlippedUv(Varyings i)
 
 float TornByDay(float heat, float2 uv, float seed, float tear)
 {
-    float t = _Time.y;
-    float3 p = float3(uv.x * 3.2, uv.y * 2.0 - t * 2.6, seed * 17.0 + t * 0.5);
-    float n = FireFbm(p * 2.2);
-    float fine = FlameNoise(float3(uv.x * 14.0, uv.y * 9.0 - t * 5.5, seed * 5.0));
+    float3 p = float3(uv.x * 3.2, uv.y * 2.0, seed * 17.0);
+    float n = FireFbm(p * 2.2, float3(0.0, -2.6, 0.5) * 2.2);
+    float fine = FlameNoiseMoving(float3(uv.x * 14.0, uv.y * 9.0, seed * 5.0), float3(0.0, -5.5, 0.0));
     float rim = 1.0 - smoothstep(0.55, 0.95, heat);
     float bite = saturate((0.5 - n) * 1.8 + (0.5 - fine) * 0.7) * rim * tear * smoothstep(0.0, 0.25, uv.y + 0.05);
     return heat * (1.0 - bite);

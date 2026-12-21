@@ -31,7 +31,7 @@ Shader "Boat/Underwater"
 
             half4 Frag(Varyings i) : SV_Target
             {
-                return half4(UnderWater(normalize(i.dir), _Time.y), 1.0);
+                return half4(UnderWater(normalize(i.dir), _EffectTime), 1.0);
             }
             ENDHLSL
         }

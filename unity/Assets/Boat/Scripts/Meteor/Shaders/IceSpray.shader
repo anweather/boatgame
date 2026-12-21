@@ -16,6 +16,7 @@ Shader "Boat/IceSpray"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
+            #include "../../World/Shaders/EffectClock.hlsl"
 
             struct Attributes
             {
@@ -47,12 +48,19 @@ Shader "Boat/IceSpray"
                 return frac(sin(dot(c, float3(12.9898, 78.233, 37.719))) * 43758.5453);
             }
 
-            float SprayNoise(float3 at)
+            float SprayHashOn(float3 i, float3 cells)
             {
+                return SprayHash(EffectTile(i, cells));
+            }
+
+            float SprayNoise(float3 at, float3 rate)
+            {
+                float3 cells = EffectCells(rate);
+                at += EffectDrift(rate);
                 float3 i = floor(at), f = frac(at);
                 f = f * f * (3.0 - 2.0 * f);
-                float a = lerp(lerp(SprayHash(i), SprayHash(i + float3(1, 0, 0)), f.x), lerp(SprayHash(i + float3(0, 1, 0)), SprayHash(i + float3(1, 1, 0)), f.x), f.y);
-                float b = lerp(lerp(SprayHash(i + float3(0, 0, 1)), SprayHash(i + float3(1, 0, 1)), f.x), lerp(SprayHash(i + float3(0, 1, 1)), SprayHash(i + float3(1, 1, 1)), f.x), f.y);
+                float a = lerp(lerp(SprayHashOn(i, cells), SprayHashOn(i + float3(1, 0, 0), cells), f.x), lerp(SprayHashOn(i + float3(0, 1, 0), cells), SprayHashOn(i + float3(1, 1, 0), cells), f.x), f.y);
+                float b = lerp(lerp(SprayHashOn(i + float3(0, 0, 1), cells), SprayHashOn(i + float3(1, 0, 1), cells), f.x), lerp(SprayHashOn(i + float3(0, 1, 1), cells), SprayHashOn(i + float3(1, 1, 1), cells), f.x), f.y);
                 return lerp(a, b, f.z);
             }
 
@@ -62,9 +70,9 @@ Shader "Boat/IceSpray"
                 float r2 = dot(c, c);
                 float puff = saturate(1.0 - r2);
                 float edge = puff * puff * (3.0 - 2.0 * puff);
-                float3 drift = float3(0.0, -_Time.y * 0.6, 0.0);
-                float wisp = SprayNoise(i.world * 0.16 + drift * 0.16) * 0.6 + SprayNoise(i.world * 0.47 + drift * 0.5 + 7.0) * 0.4;
-                float streak = SprayNoise(float3(i.world.x * 0.9, i.world.y * 0.12 + _Time.y * 0.5, i.world.z * 0.9) + 3.0);
+                float3 falls = float3(0.0, -0.6, 0.0);
+                float wisp = SprayNoise(i.world * 0.16, falls * 0.16) * 0.6 + SprayNoise(i.world * 0.47 + 7.0, falls * 0.5) * 0.4;
+                float streak = SprayNoise(float3(i.world.x * 0.9, i.world.y * 0.12, i.world.z * 0.9) + 3.0, float3(0.0, 0.5, 0.0));
                 float density = saturate((wisp - 0.7 + 0.6 * edge) * 2.2) * lerp(0.55, 1.0, streak);
                 float3 toEye = normalize(_WorldSpaceCameraPos - i.world);
                 float3 right = normalize(cross(float3(0.0, 1.0, 0.0), toEye) + 1e-4);

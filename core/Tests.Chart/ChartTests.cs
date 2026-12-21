@@ -257,6 +257,24 @@ public class ChartTests
     }
 
     [Test]
+    public void TheDrawnSheetIsTheSameEachTimeAndAsBeforeItsClothWasKept()
+    {
+        var chart = Voyage();
+        var first = ChartDrawing.Draw(chart).rgb;
+        var again = ChartDrawing.Draw(chart).rgb;
+        Assert.AreEqual(first, again);
+        ulong h = 14695981039346656037ul;
+        foreach (byte b in first)
+        {
+            h ^= b;
+            h *= 1099511628211ul;
+        }
+        Assert.AreEqual(DrawnGolden, h.ToString("X16"), "the drawn sheet differs from the one drawn before B527");
+    }
+
+    const string DrawnGolden = "2163C75A60D4F549";
+
+    [Test]
     public void TheSameVoyageGivesTheSameChartOnAnyMachine()
     {
         string a = ChartSaved.Write(Voyage());
