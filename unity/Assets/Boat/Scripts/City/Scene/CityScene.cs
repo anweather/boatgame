@@ -38,6 +38,17 @@ public class CityScene : MonoBehaviour
     public Vector2 Centre { get; private set; }
     public bool Laid { get; private set; }
     public int CopiesLetGo { get; private set; }
+
+    public const double LetGoMsAFrame = 1.0;
+    MeshCopies.Letting letting;
+
+    void LetCopiesGo()
+    {
+        if (letting == null) return;
+        letting.Step(Quickly ? double.MaxValue : LetGoMsAFrame);
+        CopiesLetGo = letting.Let;
+        if (letting.Done) letting = null;
+    }
     public bool Placed { get; private set; }
     public bool Arrived { get; private set; }
     public CityPaving Paving { get; private set; }
@@ -113,6 +124,7 @@ public class CityScene : MonoBehaviour
         using var cost = Cost.Of("CityScene.Update");
         Watch();
         KitLevels.FollowTheView();
+        LetCopiesGo();
         if (!begun) return;
         if (!InWorld && !offshore && GameClock.Time > ReadyAfter)
         {
@@ -498,7 +510,7 @@ public class CityScene : MonoBehaviour
             return counted.onStreets;
         });
         Laid = true;
-        CopiesLetGo = MeshCopies.LetGo(transform);
+        letting = new MeshCopies.Letting(transform);
         LaidAt = GameClock.Time;
         LaidAfterRaisedReally = sinceRaised;
         People = gameObject.AddComponent<CityPeople>();
