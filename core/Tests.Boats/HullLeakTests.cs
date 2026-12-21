@@ -22,6 +22,16 @@ public class HullLeakTests
     }
 
     [Test]
+    public void ADeckedHullTakesBelowNoMoreThanItsHatchPassesAndAnOpenOneTakesItAll()
+    {
+        TestContext.Out?.WriteLine($"the hatch's coaming {Bilge.HatchRim:0.00} m, below at most {Bilge.HatchTakesMost:0.00} m3/s");
+        Assert.That(Bilge.HatchTakesMost, Is.InRange(3f, 10f));
+        Assert.That(Bilge.Below(1f, true), Is.EqualTo(1f));
+        Assert.That(Bilge.Below(40f, true), Is.EqualTo(Bilge.HatchTakesMost));
+        Assert.That(Bilge.Below(40f, false), Is.EqualTo(40f));
+    }
+
+    [Test]
     public void APatchBrokenUnderHerWaterlineLeaksAndOneOverItOnlyWhenHeeledUnder()
     {
         var set = BoatPatches.Ship();
