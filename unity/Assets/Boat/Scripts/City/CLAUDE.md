@@ -1220,6 +1220,14 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   (`CITY HEAP`, collecting each time). No frame over 61 ms in the stand, which is about the sea's first mix waiting for
   the plan; the laying's `Lay buildings drawn` 36 to 43 ms. Left for the PC: three quiet rounds against 16.6 ms, the
   build for the user; the arrival's hulls and people are B529's.
+- **Since C40's garbage and laying (2026-12-22, the same stand, two runs):** the stand's costs list each part's garbage
+  a frame (`Cost.WeighsGarbage`, the most first) and `CITY the longest jobs` the laying's five longest, each saying what
+  it made. The people, doors and windows asked who is seen and each person's fair day with a new set, list, `DaySky`
+  and key each call (`CityCrowd.Seen`, `Folk.Day`); they keep them now: the main street's garbage 41 to 8 KB a frame,
+  0 or 1 collections in 20 s. A paint's first skin read its texture's mean back with `ReadPixels`, waiting on the
+  graphics card 15 to 38 ms; `KitDrawn.WarmLooks` asks them all by `AsyncGPUReadback` as the cities start: the
+  laying's longest job 4.7 ms. The live heap after a whole collection is 217 to 465 MB from run to run on the same
+  build (Mono's collector is conservative and keeps more or less of the let-go sums).
 - **Two players** (`make/net.mjs <folder> 90 local city`): both started with `-city`, the host hosts and the guest joins
   in the city's scene, each sees two players, both stand on the quay, the boats' copies within 0.93 m. Walking to the
   same street (`make/net.mjs <folder> 260 local citywalk`, `-city-walk-street`): both walk the route's first 300 m from
