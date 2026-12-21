@@ -1062,26 +1062,44 @@ float4 Rain(float3 d, float jitter, float3 air)
 }
 
 static const float CirrusHeight = 11500.0;
-static const float CombAcross = 3000.0, CombedFair = 8.0, CombedFront = 16.0, CombHook = 40000.0, CombHookBend = 1500.0, CombFuller = 0.08;
+static const float CombBend = 60000.0, CombBendReach = 2200.0, CombBandAlong = 38000.0, CombBandAcross = 12000.0;
+static const float CombVeilAlong = 30000.0, CombVeilAcross = 5000.0, CombFibreAlong = 9000.0, CombFibreAcross = 500.0, CombStrandAlong = 20000.0, CombStrandAcross = 2500.0, CombHairAlong = 4000.0, CombHairAcross = 180.0;
+
+static float CirrusLit = 1.0;
+
+float CombedCirrus(float2 xz, float3 d)
+{
+    float2 along = normalize(_CloudWindDir + float2(1e-4, 0.0));
+    float a = dot(xz, along), c = dot(xz, float2(-along.y, along.x));
+    float thick = saturate((_CirrusCover - 0.3) / 0.55);
+    float stretch = lerp(1.0, 1.3, thick);
+    c += (Noise2(float2(a, c) / CombBend, 0.53) - 0.5) * CombBendReach;
+    a /= stretch;
+    float band = Noise2Lod(float2(a / CombBandAlong, c / CombBandAcross), 0.71, SheetLod(CirrusHeight, d, CombBandAcross / 64.0) - 0.5);
+    float gathered = smoothstep(0.75 - 0.45 * thick, 1.07 - 0.45 * thick, band);
+    if (gathered <= 0.0) return 0.0;
+    float veiled = Noise2Lod(float2(a / 30000.0, c / 20000.0), 0.17, SheetLod(CirrusHeight, d, 20000.0 / 64.0));
+    float veil = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(a / CombVeilAlong, 0.29, c / CombVeilAcross), SheetLod(CirrusHeight, d, CombVeilAcross / 64.0)).r;
+    float strand = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(a / CombStrandAlong, 0.83, c / CombStrandAcross), SheetLod(CirrusHeight, d, CombStrandAcross / 64.0)).r;
+    float fibre = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, float3(a / CombFibreAlong, 0.61, c / CombFibreAcross), max(SheetLod(CirrusHeight, d, CombFibreAcross / 32.0) - 2.0, 0.0)).r;
+    float hair = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, float3(a / CombHairAlong, 0.37, c / CombHairAcross), max(SheetLod(CirrusHeight, d, CombHairAcross / 32.0) - 2.0, 0.0)).r;
+    float threads = smoothstep(0.2, 0.85, strand) * (0.15 + 1.3 * pow(1.0 - abs(fibre * 2.0 - 1.0), 2.0)) * (0.6 + 0.6 * hair);
+    float soft = smoothstep(0.15, 0.85, veil) * smoothstep(0.2, 0.7, veiled);
+    float density = gathered * (soft * 0.35 + threads * lerp(0.4, 0.9, gathered)) * lerp(0.35, 1.2, thick);
+    CirrusLit = lerp(0.8, 1.05, saturate(threads)) * (1.0 - 0.4 * saturate(density - 0.3));
+    return (1.0 - exp(-1.8 * density)) * 0.85;
+}
 
 float CirrusCover(float3 d)
 {
     if (d.y < 0.01 || _CirrusCover <= 0.0) return 0.0;
     float t = (CirrusHeight - _WorldSpaceCameraPos.y) / d.y;
     float2 xz = _WorldSpaceCameraPos.xz + d.xz * t + _CloudWind.xz * 2.0;
+    if (_CirrusCombed > 0.0) return CombedCirrus(xz, d) * smoothstep(0.02, 0.2, d.y);
     float3 q = float3(xz.x / 30000.0, 0.37, xz.y / 10000.0);
-    if (_CirrusCombed > 0.0)
-    {
-        float2 along = normalize(_CloudWindDir + float2(1e-4, 0.0));
-        float a = dot(xz, along), c = dot(xz, float2(-along.y, along.x));
-        float combed = lerp(CombedFair, CombedFront, saturate(_CirrusCover * 1.4 - 0.4));
-        c += (Noise2(float2(a, c) / CombHook, 0.53) - 0.5) * CombHookBend;
-        q = float3(a / (CombAcross * combed), 0.37, c / CombAcross);
-    }
     float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q, SheetLod(CirrusHeight, d, 10000.0 / 64.0)).r * 0.7
             + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q * float3(5, 1, 3), SheetLod(CirrusHeight, d, 10000.0 / 3.0 / 32.0)).r * 0.3;
-    float fibres = _CirrusCombed > 0.0 ? CombFuller : 0.0;
-    return saturate((n - (1.0 - _CirrusCover * 0.6) + fibres) * 3.0) * smoothstep(0.02, 0.2, d.y) * 0.55;
+    return saturate((n - (1.0 - _CirrusCover * 0.6)) * 3.0) * smoothstep(0.02, 0.2, d.y) * 0.55;
 }
 
 float3 CirrusSunlight(float3 d, float3 sun)
@@ -1093,7 +1111,8 @@ float3 Cirrus(float3 d, float3 sun, float3 sky)
 {
     float cover = CirrusCover(d);
     if (cover <= 0.0) return sky;
-    return lerp(sky, CirrusSunlight(d, sun) + _AmbientTop * 0.5, cover);
+    float shaded = lerp(CirrusLit, 1.0, saturate(dot(d, sun) * 1.5 - 0.3));
+    return lerp(sky, CirrusSunlight(d, sun) * shaded + _AmbientTop * 0.5, cover);
 }
 
 float CloudCrossedTowardSun(float3 from, float3 sun, float height, float thick, bool midLayer)
