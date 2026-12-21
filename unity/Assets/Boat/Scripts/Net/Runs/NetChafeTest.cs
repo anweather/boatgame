@@ -3,20 +3,20 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A chafed sheet in play on both machines (B512; tools/make/net.mjs <folder> 150 local chafe), on both copies (-net-test-chafe): the host lays the raft Off metres off the village's dock on a beam reach under her autopilot, both aboard, her sail set and its sheet hauled hard (the autopilot trims nothing), the wind set by hand to Wind (a fresh breeze) with no gusts, and lays her sheet worn to Worn as a save would bring it (ChafedSheets.Load), so it frays in seconds, not in ten minutes. The chance book's own bags (ChanceBook.Bags, the -chance-bag experiment's hook) give the chafed line Hurried times its odds on both machines, so a frayed line loaded over half its strength parts at its first draw (at Hurried 3 the moment passed unparted in two runs of four, the load dipping under half); no rule of play is changed. KnotsAfter seconds after the joiner sees it parted, the joiner stands by the sheet's end where it is made fast, looks at it and closes an empty hand, which knots it on the host (Shared.Send.KnotLine); if the line is still parted HandTries seconds later it says the hand did not knot it and knots it by ChafedSheets.Knot, so the network's half is still tried. Each machine logs NET CHAFE: the line frayed, parted and whole again as it sees them, by the shared clock, and every Every seconds its wear, whether it is parted, the sail's SheetParted and its push; reports.chafe sets them side by side.
+// A chafed sheet in play on both machines (B512; tools/make/net.mjs <folder> 150 local chafe), on both copies (-net-test-chafe): the host lays the raft on the sea under her Off metres off the village's dock on a beam reach under her autopilot, both aboard, and SettlesFor seconds later, once she rides the waves (set down flat and hauled hard at once she could heel past 40 degrees and throw both players off, and an unmanned sail spills: #1494), sets her sail and hauls its sheet hard (the autopilot trims nothing); the wind set by hand to Wind (a fresh breeze) with no gusts, and lays her sheet worn to Worn as a save would bring it (ChafedSheets.Load), so it frays in seconds, not in ten minutes. The chance book's own bags (ChanceBook.Bags, the -chance-bag experiment's hook) give the chafed line Hurried times its odds on both machines, so a frayed line loaded over half its strength parts at its first draw (at Hurried 3 the moment passed unparted in two runs of four, the load dipping under half); no rule of play is changed. KnotsAfter seconds after the joiner sees it parted, the joiner stands by the sheet's end where it is made fast, looks at it and closes an empty hand, which knots it on the host (Shared.Send.KnotLine); if the line is still parted HandTries seconds later it says the hand did not knot it and knots it by ChafedSheets.Knot, so the network's half is still tried. Each machine logs NET CHAFE: the line frayed, parted and whole again as it sees them, by the shared clock, and every Every seconds its wear, whether it is parted, the sail's SheetParted and its push; reports.chafe sets them side by side.
 public class NetChafeTest : MonoBehaviour
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
     public const float Off = 400f, Wind = 2.25f, Worn = 0.97f, Hurried = 12f, Every = 1f;
-    public const double KnotsAfter = 6.0, Closes = 1.5, Opens = 1.0, HandTries = 8.0;
+    public const double SettlesFor = 3.0, KnotsAfter = 6.0, Closes = 1.5, Opens = 1.0, HandTries = 8.0;
 
     static readonly System.Func<ChanceKind, ChanceBag> Hurry = kind => kind == ChanceKind.ChafedLine ? new ChanceBag(Hurried, 0f) : new ChanceBag(1f, 0f);
 
     NetworkManager Net => NetworkManager.Singleton;
-    bool laid, wasFrayed, wasParted, tried;
-    double partedAt = double.NaN, lookedAt = double.NaN, closedAt = double.NaN, nextLog = double.NaN;
+    bool laid, set, wasFrayed, wasParted, tried;
+    double laidAt = double.NaN, partedAt = double.NaN, lookedAt = double.NaN, closedAt = double.NaN, nextLog = double.NaN;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Register() => NetSession.RunWhenAsked("-net-test-chafe", go => go.AddComponent<NetChafeTest>());
@@ -38,32 +38,45 @@ public class NetChafeTest : MonoBehaviour
 
     void Lead(Boat raft)
     {
+        if (!laid) Lay(raft);
+        else if (!set && GameClock.World - laidAt >= SettlesFor) Set(raft);
+    }
+
+    void Lay(Boat raft)
+    {
         var c = Castaway.Instance;
         var village = Village.Instance;
-        if (laid || c == null || village == null || Sailor.Mine == null || Net.ConnectedClientsIds.Count < 2 || !theSea.Here) return;
+        if (c == null || village == null || Sailor.Mine == null || Net.ConnectedClientsIds.Count < 2 || !theSea.Here) return;
         laid = true;
+        laidAt = GameClock.World;
         var plan = IslandPlan.Home(village.seed);
         var toSea = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized;
-        var at = village.DockHead + toSea * Off;
-        at.y = 0.2f;
-        c.Place(raft, at, Quaternion.LookRotation(Vector3.Cross(toSea, Vector3.up), Vector3.up));
-        if (theSky.Here) theSky.InScene.driveSea = false;
         var sea = theSea.InScene;
+        var on = raft.Afloat.Floating(theSea, village.DockHead + toSea * Off);
+        c.Place(raft, on, raft.Afloat.Level(theSea, on, Quaternion.LookRotation(Vector3.Cross(toSea, Vector3.up), Vector3.up)));
+        raft.Afloat.LayOnSeaAgain();
+        if (theSky.Here) theSky.InScene.driveSea = false;
         var w = sea.weather;
         w.windStrength = Wind;
         w.windToward = new Vector2(toSea.x, toSea.z);
         w.gusts = 0f;
         sea.weather = w;
-        var sail = raft.SailOf(0);
-        sail.set = 1f;
-        sail.sheet = sail.minBoom;
         var pilot = raft.GetComponent<Autopilot>();
         if (pilot == null) pilot = raft.gameObject.AddComponent<Autopilot>();
         pilot.offWind = 90f;
         pilot.trim = false;
         pilot.enabled = true;
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CHAFE the host puts the raft on the sea {0:0} m off the dock, both aboard, her sail down while she settles, at world={1:0.0}", Off, GameClock.World));
+    }
+
+    void Set(Boat raft)
+    {
+        set = true;
+        var sail = raft.SailOf(0);
+        sail.set = 1f;
+        sail.sheet = sail.minBoom;
         ChafedSheets.Load(new List<ChafeSaved> { new() { boat = raft.name, mast = 0, chafe = Worn } });
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CHAFE the host lays the raft {0:0} m off the dock on a beam reach, both aboard, her sail set and its sheet hauled hard, the wind set by hand to {1:0.00}, her sheet worn to {2:0.00} as a save brings it, at world={3:0.0}", Off, Wind, Worn, GameClock.World));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CHAFE the host lays the raft {0:0} m off the dock on a beam reach, both aboard, her sail set and its sheet hauled hard {1:0} s after she was laid, the wind set by hand to {2:0.00}, her sheet worn to {3:0.00} as a save brings it, at world={4:0.0}", Off, SettlesFor, Wind, Worn, GameClock.World));
     }
 
     void Watch(bool host, Boat raft)
@@ -84,10 +97,10 @@ public class NetChafeTest : MonoBehaviour
         var line = lines.Find(raft.name, 0);
         var sail = raft.SailOf(0);
         var book = ChancesInPlay.Book;
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CHAFE {0} world={1:0.0} chafe={2:0.000} frayed={3} parted={4} sheetParted={5} knots={6} push={7:0} straining={8} remote={9} load={10:0.00} waiting={11} quietUntil={12:0.0}",
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CHAFE {0} world={1:0.0} chafe={2:0.000} frayed={3} parted={4} sheetParted={5} knots={6} crew={13} push={7:0} straining={8} remote={9} load={10:0.00} waiting={11} quietUntil={12:0.0}",
             Who(host), GameClock.World, line != null ? line.Chafe : 0f, frayed ? 1 : 0, parted ? 1 : 0, sail != null && sail.SheetParted ? 1 : 0, line != null ? line.Knots : 0,
             sail != null ? sail.Force.magnitude : 0f, lines.Straining(book, raft.name, 0) ? 1 : 0, raft.remote ? 1 : 0,
-            line != null && sail != null ? line.Load(sail.Force.magnitude) : 0f, book != null && book.IsWaiting ? book.Waiting.Kind.ToString() : "none", book != null ? book.Shared.quietUntil : 0.0));
+            line != null && sail != null ? line.Load(sail.Force.magnitude) : 0f, book != null && book.IsWaiting ? book.Waiting.Kind.ToString() : "none", book != null ? book.Shared.quietUntil : 0.0, raft.Crew.Count));
     }
 
     void Knot(Boat raft)
