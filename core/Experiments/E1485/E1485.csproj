@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e1485</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../World/World.csproj" />
+    <Compile Include="../../Islands/Png.cs" Link="Png.cs" />
+    <Compile Include="../E1116/Relief.cs" Link="Relief.cs" />
+    <Compile Include="../E1118/Flood.cs" Link="Flood.cs" />
+    <Compile Include="../E1300/Land2.cs" Link="Land2.cs" />
+  </ItemGroup>
+</Project>
