@@ -104,6 +104,7 @@ public class CityScene : MonoBehaviour
             Asked(CommandLine.Given, System.Environment.GetEnvironmentVariable(AskedVariable), ref theme, ref seed);
             Isles = CityFaces.Islands;
             CityHouses.WarmLetters();
+            KitDrawn.WarmLooks();
         }
         if (Isles == null || !Isles.Begin(seed, theme, out var centre, out reach))
         {
