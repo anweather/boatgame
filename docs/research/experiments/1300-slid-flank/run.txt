@@ -1,0 +1,14 @@
+| island | slide bearing | cut, m from the middle | valleys | wall: highest m, steepest degrees, top part 60 to 75 degrees | peak to wall top m | landings before / after (on the gentle side) | land lost |
+|---|---|---|---|---|---|---|---|
+| cone Dome r 351 m peak 188 m (seed 76352) | 236 | 34 of 320 | 3 | 186, 82, 43% | 3 | 3 / 4 (2) | 24% |
+| jungle Ridge r 177 m peak 98 m (seed 203056) | 110 | 34 of 214 | 4 | 90, 83, 71% | 3 | 5 / 4 (2) | 29% |
+| pines Ridge r 153 m peak 97 m (seed 226813) | 122 | 56 of 180 | 2 | 95, 84, 37% | 6 | 2 / 4 (1) | 31% |
+| jungle Dome r 139 m peak 85 m (seed 377274) | 280 | 40 of 128 | 4 | 82, 79, 24% | 9 | 3 / 3 (2) | 23% |
+| jungle Dome r 574 m peak 189 m (seed 551492) | 52 | 149 of 606 | 2 | 184, 82, 90% | 85 | 4 / 4 (3) | 23% |
+| cone Dome r 96 m peak 105 m (seed 599006) | 88 | 22 of 134 | 4 | 96, 81, 32% | 3 | 5 / 6 (3) | 37% |
+| jungle Ridge r 173 m peak 133 m (seed 725710) | 179 | 33 of 166 | 4 | 117, 83, 29% | 3 | 5 / 4 (2) | 27% |
+| jungle Ridge r 133 m peak 89 m (seed 899928) | 120 | 11 of 130 | 3 | 65, 83, 34% | 3 | 5 / 6 (2) | 35% |
+the slid ground's height at a point, the game's own ground in it, costs 3.3 microseconds
+at 5 km: matched by outline from another bearing 58% before, 56% after (chance 13%); nearest outline of another island from any bearing 0.092 before, 0.112 after; lean of the outline 0.015 before, 0.019 after; the outline's change from bearing to bearing 0.110 before, 0.130 after; tallest island 133.1 arc minutes
+at 10 km: matched by outline from another bearing 58% before, 55% after (chance 13%); nearest outline of another island from any bearing 0.094 before, 0.112 after; lean of the outline 0.016 before, 0.021 after; the outline's change from bearing to bearing 0.112 before, 0.131 after; tallest island 64.7 arc minutes
+at 20 km: matched by outline from another bearing 56% before, 57% after (chance 13%); nearest outline of another island from any bearing 0.097 before, 0.117 after; lean of the outline 0.038 before, 0.029 after; the outline's change from bearing to bearing 0.142 before, 0.140 after; tallest island 28.8 arc minutes
