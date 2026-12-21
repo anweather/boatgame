@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -51,13 +52,20 @@ public sealed class PlantsStep : RaisingStep
         GrownForest.OutOfTheStreams(plan, zones, g.inland, p => new Vector2(p.at.x, p.at.z));
     }
 
-    public override void Raise(RaisedIsland island)
+    public const double MeshesMsAFrame = 4.0;
+
+    public override IEnumerable RaiseInParts(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        if (g.flora == null) return;
+        if (g.flora == null) yield break;
         var plan = island.plan;
         var material = island.owner.forestTree;
-        if (material != null) g.floraStand = new FloraStand(plan, g.flora, material);
+        if (material != null)
+        {
+            foreach (var _ in FloraStand.MeshesInParts(MeshesMsAFrame)) yield return null;
+            g.floraStand = new FloraStand(plan, g.flora, material);
+            yield return null;
+        }
         SolidTrunks.Drop(plan, SolidFloraTrees);
         var centre = new Vector3(plan.centre.x, 0f, plan.centre.y);
         foreach (var f in g.flora)
@@ -66,8 +74,14 @@ public sealed class PlantsStep : RaisingStep
             var foot = centre + f.at;
             SolidTrunks.Add(plan, SolidFloraTrees, foot, foot + Vector3.up * Mathf.Min(f.size.y * 0.5f, SolidTrunks.High + 0.5f), f.trunk, f.kind.ToString());
         }
-        if (g.beach == null || g.inland == null || g.fallen == null) return;
-        if (material != null) g.plants = new PlantStand(plan, g.beach, g.inland, g.fallen, material);
+        if (g.beach == null || g.inland == null || g.fallen == null) yield break;
+        if (material != null)
+        {
+            yield return null;
+            foreach (var _ in PlantStand.ShapesInParts(MeshesMsAFrame)) yield return null;
+            g.plants = new PlantStand(plan, g.beach, g.inland, g.fallen, material);
+        }
+        yield return null;
         InlandPlants.Keep(new InlandPlants.Stand(plan, g.inland));
         SolidTrunks.Drop(plan, SolidScrewpines);
         foreach (var p in g.inland)
