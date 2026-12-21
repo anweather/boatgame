@@ -74,11 +74,13 @@ public class SaveGameTests
 
     const string IceText = "1;b,-105952,30,24,2400.5,77";
     const double FreakMet = 1712.5;
+    const double FreakStormed = 905.25;
     const double World = 1234.5, GustAt = 1300.25, LoomSince = 1100.75, PulledAt = 900.5, CanoeLogsAt = 1200.25, CanoeLumpsAt = 1210.75;
     const string When = "2026-11-20T09:15:00";
     const long ChancePlace = 3L;
     const int BitesHarmless = 4;
     const double ChanceBegan = 1220.5;
+    const double ChanceSettles = 1265.0;
     const string ShipPatches = "AQGEegAAAAAAAAAA_patches-as-PatchPack-writes-them";
     const string CrewChart = "chart 2\ncrew 120.5 0 0 0\nspan 2 100 -50 0 1 2040\ntrack\n";
     const long Island = 528280977412L;
@@ -182,7 +184,9 @@ public class SaveGameTests
         if (version >= 20) n.Add("game", "0.0.12");
         if (version >= 21)
         {
-            var chance = new Node().Add("waiting", new Node().Add("kind", (int)ChanceKind.ChafedLine).Add("place", ChancePlace).Add("began", ChanceBegan)).Add("quietUntil", ChanceBegan + ChanceBook.Gap);
+            var waiting = new Node().Add("kind", (int)ChanceKind.ChafedLine).Add("place", ChancePlace).Add("began", ChanceBegan);
+            if (version >= 33) waiting.Add("settles", ChanceSettles);
+            var chance = new Node().Add("waiting", waiting).Add("quietUntil", ChanceBegan + ChanceBook.Gap);
             if (version >= 31) chance.Add("bitesHarmless", BitesHarmless);
             n.Add("chance", chance);
         }
@@ -192,7 +196,7 @@ public class SaveGameTests
         if (version >= 24) n.Add("islandsSeed", 13).Add("cityLaid", true);
         if (version >= 25) n.Add("homeGrown", true);
         if (version >= 26) n.Add("ice", IceText);
-        if (version >= 27) n.Add("freakWaves", new object[] { new Node().Add("boat", "Ship").Add("at", FreakMet) });
+        if (version >= 27) n.Add("freakWaves", new object[] { version >= 33 ? new Node().Add("boat", "Ship").Add("at", FreakMet).Add("stormed", FreakStormed) : new Node().Add("boat", "Ship").Add("at", FreakMet) });
         if (version >= 28) n.Add("shipBattened", true);
         if (version >= 29) n.Add("shipHoled", ShipHoled);
         if (version >= 30) n.Add("canoeTiedTo", CanoeTiedTo).Add("canoeTieLength", CanoeTieLength).Add("canoeWater", CanoeWater).Add("canoeAnchorOut", CanoeAnchorOut).Add("canoeAnchorStone", V3(CanoeAnchorStone)).Add("canoeAnchorOnBed", true);
@@ -317,7 +321,7 @@ public class SaveGameTests
             e.shipCone = ShipCone;
         }
         if (version >= 20) e.game = "0.0.12";
-        if (version >= 21) e.chance = new ChanceShared { waiting = new ChanceMoment { kind = (int)ChanceKind.ChafedLine, place = ChancePlace, began = ChanceBegan }, quietUntil = ChanceBegan + ChanceBook.Gap, bitesHarmless = version >= 31 ? BitesHarmless : 0 };
+        if (version >= 21) e.chance = new ChanceShared { waiting = new ChanceMoment { kind = (int)ChanceKind.ChafedLine, place = ChancePlace, began = ChanceBegan, settles = version >= 33 ? ChanceSettles : 0.0 }, quietUntil = ChanceBegan + ChanceBook.Gap, bitesHarmless = version >= 31 ? BitesHarmless : 0 };
         if (version >= 22) e.patches.Add(new SaveGame.PatchesSaved { thing = "the ship", state = ShipPatches, dials = { new PaceRecord.Named { name = "catches", value = 2f } } });
         if (version >= 23) e.chart = CrewChart;
         if (version >= 24)
@@ -327,7 +331,7 @@ public class SaveGameTests
         }
         if (version >= 25) e.homeGrown = true;
         if (version >= 26) e.ice = IceText;
-        if (version >= 27) e.freakWaves = new List<FreakWaves.Met> { new FreakWaves.Met { boat = "Ship", at = FreakMet } };
+        if (version >= 27) e.freakWaves = new List<FreakWaves.Met> { new FreakWaves.Met { boat = "Ship", at = FreakMet, stormed = version >= 33 ? FreakStormed : 0.0 } };
         if (version >= 28) e.shipBattened = true;
         if (version >= 29) e.shipHoled = ShipHoled;
         if (version >= 30)
