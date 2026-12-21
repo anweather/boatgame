@@ -1,4 +1,4 @@
-// A scene shifted from the world (F38) sees the world as it is: with the scene's origin 101 km east and 25 km north, the islands near a scene's place are the world's near its world place, each at its place in the scene with the same ground under the same scene places; the whirlpools round a scene's place are the world's, carrying the water the same way at the same moment; and with no shift every place is the world's.
+// A scene shifted from the world (F38) sees the world as it is: with the scene's origin 101 km east and 25 km north, the islands near a scene's place are the world's near its world place, each at its place in the scene with the same ground under the same scene places; the whirlpools round a scene's place are the world's, carrying the water the same way at the same moment; the steady currents round a scene's place are the world's, a stream carrying the same way at the same speed; and with no shift every place is the world's.
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -62,6 +62,30 @@ public class WorldShiftTests
         var scene = inScene.Flow(new Vector3(scenePool.x, 0f, scenePool.y), 1234.0);
         TestContext.Out?.WriteLine($"beside the whirlpool at ({found[0].centre.x:0}, {found[0].centre.y:0}): {world.magnitude:0.00} m/s in the world, {scene.magnitude:0.00} m/s in a scene shifted by ({by.x:0}, {by.y:0})");
         Assert.Greater(world.magnitude, 0.01f);
+        Assert.Less((world - scene).magnitude, 0.001f);
+    }
+
+    [Test]
+    public void TheCurrentsRoundASceneAreTheWorlds()
+    {
+        var inWorld = new SeaCurrentWaters();
+        var place = Vector2.zero;
+        var world = Vector3.zero;
+        for (float z = -9000f; z <= 9000f; z += 500f)
+        {
+            var at = new Vector2(20000f, z);
+            inWorld.Around(Seed, at);
+            var f = inWorld.Flow(new Vector3(at.x, 0f, at.y));
+            if (f.magnitude > world.magnitude) { world = f; place = at; }
+        }
+        var by = new Vector2(Mathf.Round(place.x / 1000f) * 1000f - 2000f, Mathf.Round(place.y / 1000f) * 1000f + 1000f);
+        World.ShiftTo(by);
+        var inScene = new SeaCurrentWaters();
+        var scenePlace = World.InScene(place);
+        inScene.Around(Seed, scenePlace);
+        var scene = inScene.Flow(new Vector3(scenePlace.x, 0f, scenePlace.y));
+        TestContext.Out?.WriteLine($"the current at ({place.x:0}, {place.y:0}): {world.magnitude:0.00} m/s in the world, {scene.magnitude:0.00} m/s in a scene shifted by ({by.x:0}, {by.y:0})");
+        Assert.Greater(world.magnitude, 0.3f);
         Assert.Less((world - scene).magnitude, 0.001f);
     }
 }
