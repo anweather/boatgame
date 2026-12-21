@@ -31,6 +31,8 @@ public class CrewChart : MonoBehaviour
     readonly Dictionary<int, bool> wasAboard = new();
     float nextLook, nextSend, nextResend;
     bool toWrite;
+    readonly System.Text.StringBuilder written = new();
+    char[] room;
     string sent = "";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -138,10 +140,10 @@ public class CrewChart : MonoBehaviour
     void Write()
     {
         using var cost = Cost.Of("CrewChart.Write");
-        string text = ChartSaved.Write(Chart);
-        if (text != Text)
+        ChartSaved.Into(Chart, written);
+        if (!ChartSaved.Same(written, Text, ref room))
         {
-            Text = text;
+            Text = written.ToString();
             Changes++;
         }
     }
