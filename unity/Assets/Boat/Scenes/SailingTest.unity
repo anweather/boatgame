@@ -2856,6 +2856,7 @@ GameObject:
   - component: {fileID: 4915436364342016}
   - component: {fileID: 4915436364342017}
   - component: {fileID: 4915436364342018}
+  - component: {fileID: 4915436364342019}
   m_Layer: 0
   m_Name: Sea
   m_TagString: Untagged
@@ -3168,6 +3169,20 @@ MonoBehaviour:
   lightFalls: 10
   seeFor: 22
 --- !u!114 &4915436364342018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4915436364342000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abeebd2c11a046345811907e4891cb15, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Sea::Waterline
+  shader: {fileID: 4800000, guid: 24dcb565f365a8a4485132f4dfe83c49, type: 3}
+  specks: {fileID: 4800000, guid: a0732df7fcde90e45bb2ec2dff4e5f5a, type: 3}
+--- !u!114 &4915436364342019
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
