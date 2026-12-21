@@ -52,13 +52,14 @@
      "name": "Waves",
      "what": "The big waves summed from a bank that remembers the wind, and the small ones from three tiling squares (Scripts/Sea/, unity/docs/sea-and-waves.md).",
      "level": 3,
-     "why": "Level with the best ocean talks, and ahead in that the sea grows and dies with the wind; tests found no missing mid-size waves and no gain from the oceanographers' curve. Behind: the sea is always young, its wave length set by the wind alone.",
+     "why": "Level with the best ocean talks, and ahead in that the sea grows and dies with the wind; tests found no missing mid-size waves and no gain from the oceanographers' curve. Behind: the sea is always young, its wave length set by the wind alone. Its spread of heights (few small, few giants, most middling) is the real sea's, as many summed waves give.",
      "evidence": [
       "water-2026-12-15-acerola-fft-ocean.md",
       "water-2026-12-17-surf-simply-how-swell-is-made.md",
       "#1102",
       "#1103",
-      "#1327"
+      "#1327",
+      "water-2026-12-21-veritasium-rogue-waves.md"
      ],
      "checked": "read"
     },
@@ -1484,7 +1485,8 @@
       "docs/design/adr/0023-chance-is-rare-and-seen.md",
       "play-2026-12-17-gmtk-two-types-of-random.md",
       "#1341",
-      "#1342"
+      "#1342",
+      "water-2026-12-21-veritasium-rogue-waves.md"
      ],
      "checked": "read"
     }
@@ -2269,13 +2271,17 @@
     {
      "id": "rogue-wave",
      "name": "A rogue wave",
-     "what": "A wave raised by a cast (RingRise, Strike/RogueWave).",
+     "what": "A great storm's rogue waves placed by the seed and the freak wave aimed at a boat (Strike/StormRogues, World/FreakWaves), and the one a charm raises (RingRise, Strike/RogueWave); all wave groups focused onto a place.",
      "level": 2,
-     "why": "Built; not compared.",
+     "why": "Made as the real ones are (waves focused onto one place, about twice the sea around it, falling apart after) and seen coming a minute ahead, which the real ones are not; but it comes anywhere in a great storm, not where seas cross, and the sea round it is not robbed into a lull before it, so where and when one is likelier cannot be learned.",
      "evidence": [
-      "unity/Assets/Boat/Scripts/Meteor/CLAUDE.md"
+      "unity/Assets/Boat/Scripts/Meteor/CLAUDE.md",
+      "unity/docs/sea-and-waves.md",
+      "water-2026-12-21-veritasium-rogue-waves.md",
+      "#1520",
+      "#1521"
      ],
-     "checked": "built"
+     "checked": "read"
     },
     {
      "id": "lightning-cast",
