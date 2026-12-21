@@ -1023,10 +1023,11 @@
      "name": "Streams",
      "what": "Rivers on islands: one a made island, of one width (Gorge.River, RiverWork).",
      "level": 1,
-     "why": "At most one river, no tributaries; a branching network was tested but needs rougher ground first.",
+     "why": "At most one river, no tributaries, its size not fed by the rain along it; a branching network was tested but needs rougher ground first. Never sticks in a hollow, by the flood, where Devote must place mouths first.",
      "evidence": [
       "hydrology-2026-12-15-sapiens-river-first.md",
-      "#1118"
+      "#1118",
+      "hydrology-2026-12-20-devote-river-graph.md"
      ],
      "checked": "read"
     },
@@ -1035,11 +1036,13 @@
      "name": "Stream beds",
      "what": "The bed's fall, its stones and white water (BedSmoothing, GrownWhite).",
      "level": 2,
-     "why": "White water where steep, stones in the bed, but beds are an even ramp with no steps; water parting round stones gave nothing on today's stream.",
+     "why": "White water where steep, stones in the bed, but beds are an even ramp with no steps, and the cut is one straight-sided trench from source to mouth, a ditch rather than a valley; water parting round stones gave nothing on today's stream.",
      "evidence": [
       "hydrology-2026-12-15-gta6-convincing-river.md",
       "#1151",
-      "#1152"
+      "#1152",
+      "hydrology-2026-12-20-devote-river-graph.md",
+      "#1485"
      ],
      "checked": "read"
     },
