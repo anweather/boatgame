@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// A village hut and the dock burning (X18, X30), in the open Editor's Play mode: the player stood off the first hut looking at it; a fire lit at its wall beside the doorway at noon and pictured 1, 3 and 10 minutes old, the same at night; the dock lit at its middle and its scorch; the smokehouse at noon and at dusk; after rain a soaked hut and a dry one lit alike; a burnt hut kept by name, cleared and loaded back and pictured at 1 and 3 minutes; each picture with the burning patches, the roofs gone and the frame's time; and the village's patches' costs over 300 frames with a third hut alight.
+// A village hut and the dock burning (X18, X30), in the open Editor's Play mode: the player stood off the first hut looking at it; a fire lit at its wall beside the doorway at noon and pictured 1, 3 and 10 minutes old, the same at night; a third hut from 32 m at 15 h, looking up at its smoke (far, not in the default run: X52); the dock lit at its middle and its scorch; the smokehouse at noon and at dusk; after rain a soaked hut and a dry one lit alike; a burnt hut kept by name, cleared and loaded back and pictured at 1 and 3 minutes; each picture with the burning patches, the roofs gone and the frame's time; and the village's patches' costs over 300 frames with a third hut alight.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = 'node tools/measure/land/hut-fire.mjs <folder> [--only noon,night,dock,smokehouse,rain,kept,cost] [--times 8]';
+const usage = 'node tools/measure/land/hut-fire.mjs <folder> [--only noon,night,far,dock,smokehouse,rain,kept,cost] [--times 8]';
 const args = process.argv.slice(2);
 if (!args[0] || args.includes('--help')) { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
@@ -73,6 +73,10 @@ try {
   if (only.includes('night')) {
     await hour(22);
     await series('hut-night', 'v.Huts[2].middle', 'v.Huts[2].Door + up * 0.3f', [1, 3], -7, 1.6);
+  }
+  if (only.includes('far')) {
+    await hour(15);
+    await series('hut-far', 'v.Huts[1].middle', 'v.Huts[1].Door + up * 0.3f', [1, 2], 32, 9);
   }
   if (only.includes('dock')) {
     await hour(12);

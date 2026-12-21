@@ -564,7 +564,7 @@ public class VillagePatches : MonoBehaviour
         }
     }
 
-    public const float ColumnPuffsLeast = 2f, ColumnPuffsMost = 9f, ColumnPuffsAPatch = 0.05f, ColumnAbove = 1.4f, ColumnSize = 1.3f, ColumnSizeMost = 2.6f;
+    public const float ColumnPuffsLeast = 4f, ColumnPuffsMost = 12f, ColumnPuffsAPatch = 0.05f, ColumnAbove = 1.2f, ColumnSize = 2f, ColumnSizeMost = 3.4f;
 
     public int ColumnPuffs { get; private set; }
 
