@@ -50,7 +50,7 @@ public class CityScene : MonoBehaviour
         {
             warming.Step(Quickly ? int.MaxValue : FirstDraws.RenderersAFrame);
             if (!warming.Done) return;
-            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY drawn first off the screen: {0} renderers over {1} frames, the slowest {2:0.0} ms: {3}", warming.Drawn, warming.Frames, warming.SlowestMs, warming.Slowest));
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY drawn first off the screen: {0} renderers over {1} frames", warming.Drawn, warming.Frames));
             warming = null;
         }
         if (letting == null) return;
