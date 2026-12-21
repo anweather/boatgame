@@ -32,6 +32,7 @@ public static class CommandLine
         new("-calm-in", "sky", "unset: the weather's own"),
         new("-cast-aboard", "measure", "off"),
         new("-chance-bag", "world", "off: each sign of a chance moment at its own odds, whatever came before", "#1341"),
+        new("-cirrus-combed", "sky", "off: the cirrus as a sheet", "#1491"),
         new("-city", "city", "off"),
         new("-city-above", "measure", "off"),
         new("-city-above-at", "measure", "unset: the market"),

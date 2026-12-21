@@ -542,7 +542,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
         using (Cost.Of("Sky.Region")) if (bakeRow >= 0) Region(Application.isPlaying && region != null ? GameClock.Scripted ? ScriptedRowsAFrame : RowsAFrame : RegionTexels);
         ShowWeatherMaps();
-        var hereWanted = new Vector4(force != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, Here.cirrus), Veiled(Here),
+        var hereWanted = new Vector4(force != null && !(CirrusCombed.On && force.Value.cirrus > 0f) ? 0.45f : Mathf.Lerp(0.3f, 0.85f, force != null ? force.Value.cirrus : Here.cirrus), Veiled(Here),
             Gloom(Here), Murk(Here));
         hereLook = hereLookKnown && bakeSmooth ? Vector4.Lerp(hereLook, hereWanted, 1f - Mathf.Exp(-GameClock.Step / HereFollows)) : hereWanted;
         float gradeWanted = StormGrade(Here);
@@ -557,6 +557,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         float baseIntensity = sun != null ? (sunIntensity >= 0f ? sunIntensity : sun.intensity) : 1f;
         var dir = NightSky(SunDirection(HourHere, Latitude), baseIntensity, out var lightNow);
         GreenFlash.Set(Here.Seen, FogLook, HourHere, Latitude, Pace.HourSeconds);
+        CirrusCombed.Set();
         if (Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
         {
             nextProbe = 0f;

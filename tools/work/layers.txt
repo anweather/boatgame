@@ -84,6 +84,7 @@ Scripts/Air/AtmosphereTables.cs  sky
 Scripts/World/ChanceBook.cs        shared
 Scripts/World/ChanceMoment.cs      shared
 Scripts/Sky/CloudFeature.cs      sky
+Scripts/Sky/CirrusCombed.cs       sky
 Scripts/Sky/CloudNoise.cs        sky
 Scripts/Air/FarHaze.cs           far
 Scripts/Ice/                     middle far
@@ -128,6 +129,8 @@ Scripts/Sea/Surf.cs              middle
 Scripts/Sea/SurfDrawn.cs         middle
 Scripts/Sea/SurfShown.cs         middle
 Scripts/Sea/Underwater.cs        near
+Scripts/Sea/Waterline.cs         near
+Scripts/Sea/WaterlinePlan.cs     near
 Scripts/Sea/Wake.cs              near
 Scripts/Sea/WetSand.cs           middle
 Scripts/Sea/Whirlpools.cs        middle
@@ -253,6 +256,7 @@ Scripts/Sky/Shaders/StarField.hlsl           sky
 Scripts/Look/Shaders/Sway.hlsl                middle
 Scripts/Sea/Shaders/Underwater.hlsl          near
 Scripts/Sea/Shaders/Underwater.shader        near
+Scripts/Sea/Shaders/Waterline.shader         near
 Scripts/Sea/Shaders/Wake.shader              near
 Scripts/Sea/Shaders/WetSand.compute          middle
 Scripts/Sea/Shaders/WindLine.shader          near

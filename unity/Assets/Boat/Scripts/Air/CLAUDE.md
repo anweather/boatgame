@@ -19,6 +19,7 @@ weather: the sky writes the air's inputs, every shader reads the air through `Ai
 - **The atmosphere's tables (`Atmosphere`):** heights in km; the transmittance in Bruneton's parametrisation (fine near
   the horizon), multiple scattering as Hillaire's (eq. 5-10: second-order light from every direction, taken as isotropic,
   summed as a geometric series) over a Fibonacci lattice of directions (fixed, no chance).
+- **The haze looking down (#1503):** the far haze's ring is the horizon's colour on each bearing, so a shape seen steeply below the eye is hazed toward the air's mean colour instead (`HazeToward`: the ring from `RingSteepFrom` below level, the mean by `RingSteepTo`); else from a few km up every bearing's horizon cloud ran down the sea to the point under the eye as a stripe. The skybox under the horizon draws the same.
 - **The clouds' shadows (`CloudShadow.hlsl`):** `Sky.cs` keeps the picture (how much of the sun gets through the clouds
   to each place round the view, traced toward the sun), `_CloudShadowHere` that share over the view. The scene's sun is
   already dimmed by the cloud over the view, so a place is lit by its own share against the view's (1 the same); past

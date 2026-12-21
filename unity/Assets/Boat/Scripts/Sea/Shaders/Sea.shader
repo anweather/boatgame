@@ -58,6 +58,7 @@ Shader "Boat/Sea"
             float _WaterBright, _CrestBright, _ThroughBright;
             float _FoamFold, _Ripple, _Streaks;
             float _SeaUnder;
+            static const float UnderRippled = 0.35, UnderWindowFrom = 0.55, UnderWindowFull = 0.8;
             CBUFFER_END
 
             float4 _FireAt[4];
@@ -348,13 +349,20 @@ Shader "Boat/Sea"
                 if (_SeaUnder > 0.5)
                 {
                     float3 toEye = GetWorldSpaceNormalizeViewDir(p);
-                    float3 under = normalize(float3(-input.normalWS.x, -abs(input.normalWS.y), -input.normalWS.z));
+                    float2 ripple = 0.0;
+                    if (_SeaSmallSize.w > 0.5)
+                        ripple = (SAMPLE_TEXTURE2D(_SeaSmall0, sampler_SeaSmall0, input.local.xy / _SeaSmallSize.x + _SeaSmallShiftA.xy).xy
+                            + SAMPLE_TEXTURE2D(_SeaSmall1, sampler_SeaSmall0, input.local.xy / _SeaSmallSize.y + _SeaSmallShiftA.zw).xy) * UnderRippled * _Ripple;
+                    float3 under = normalize(float3(-input.normalWS.x + ripple.x, -abs(input.normalWS.y), -input.normalWS.z + ripple.y));
                     float steep = saturate(dot(toEye, under));
-                    float window = smoothstep(0.62, 0.74, steep);
+                    float window = smoothstep(UnderWindowFrom, UnderWindowFull, steep);
                     Light sunlight = GetMainLight();
-                    half3 above = SampleSH(half3(0, 1, 0)) * 1.6 + sunlight.color * 0.5 * pow(saturate(dot(-toEye, sunlight.direction)), 24.0);
-                    half3 mirror = _UnderColor.rgb * 0.7;
-                    half3 from = lerp(mirror, above * half3(0.55, 0.9, 0.95) * exp(-_UnderColor.a / 14.0), window);
+                    float3 sunSeen = UnderSunSeen();
+                    float lit = saturate(dot(-under, sunSeen) * 0.5 + 0.5);
+                    float sheen = pow(lit, 6.0);
+                    half3 above = SampleSH(half3(0, 1, 0)) * 1.6 * (0.8 + 0.5 * sheen) + sunlight.color * (0.6 * pow(saturate(dot(-toEye, sunSeen)), 24.0) + 0.25 * sheen);
+                    half3 mirror = _UnderColor.rgb * (0.9 + 1.2 * sheen);
+                    half3 from = lerp(mirror, above * half3(0.5, 0.85, 1.0) * exp(-_UnderColor.a / 14.0), window);
                     return half4(lerp(UnderWater(-toEye, _EffectTime), from + _UnderColor.rgb * half3(1.6, 2.0, 1.8) * UnderRays(-toEye, _EffectTime) * 0.8, AirSeen(input.airDist)), 1.0);
                 }
                 float far = saturate(input.surf.z / 400.0);

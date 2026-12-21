@@ -1,0 +1,19 @@
+# #1493: our underwater view beside the user's reference. A swimmer 300 m off the dock at 2, 8 and 20 m, at noon and mid-morning, looking up toward the sun, level toward it, and down; and the moment of going under and surfacing, filmed (the camera from 1 m over the sea down to 3 m under and back up in 12 s). Seed 1, a fair sky.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+uw-noon-2-up       12    sea:300,-2   sun   60   70  as=swimmer,humidity=0.3,overcast=0.1  - -
+uw-noon-2-level    12    sea:300,-2   sun   0    70  as=swimmer,humidity=0.3,overcast=0.1  - -
+uw-noon-8-up       12    sea:300,-8   sun   60   70  as=swimmer,humidity=0.3,overcast=0.1  - -
+uw-noon-8-level    12    sea:300,-8   sun   0    70  as=swimmer,humidity=0.3,overcast=0.1  - -
+uw-noon-8-down     12    sea:300,-8   sun   -60  70  as=swimmer,humidity=0.3,overcast=0.1  - -
+uw-noon-20-up      12    sea:300,-20  sun   60   70  as=swimmer,humidity=0.3,overcast=0.1  - -
+uw-noon-20-level   12    sea:300,-20  sun   0    70  as=swimmer,humidity=0.3,overcast=0.1  - -
+uw-morn-2-up       9.5   sea:300,-2   sun   35   70  as=swimmer,humidity=0.3,overcast=0.1  - -
+uw-morn-2-level    9.5   sea:300,-2   sun   0    70  as=swimmer,humidity=0.3,overcast=0.1  - -
+uw-morn-8-up       9.5   sea:300,-8   sun   35   70  as=swimmer,humidity=0.3,overcast=0.1  - -
+uw-morn-8-level    9.5   sea:300,-8   sun   0    70  as=swimmer,humidity=0.3,overcast=0.1  - -
+uw-morn-20-level   9.5   sea:300,-20  sun   10   70  as=swimmer,humidity=0.3,overcast=0.1  - -
+uw-morn-20-down    9.5   sea:300,-20  sun   -60  70  as=swimmer,humidity=0.3,overcast=0.1  - -
+cross-noon         12    sea:300,1    sun+180  5  70  humidity=0.3,overcast=0.1,film=12,rise=-4  - -
+cross-morn         9.5   sea:300,1    sun   8   70  humidity=0.3,overcast=0.1,film=12,rise=-4  - -
+cross-slow-noon  12    sea:300,0.6   sun      6  70  humidity=0.3,overcast=0.1,film=10,rise=-1.3  - -
+cross-slow-morn  9.5   sea:300,0.6   sun      4  70  humidity=0.3,overcast=0.1,film=10,rise=-1.3  - -

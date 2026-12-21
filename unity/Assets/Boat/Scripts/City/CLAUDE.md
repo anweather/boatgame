@@ -889,7 +889,10 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   (`CitiesInWorld.DrawnAsItsIsland`: every renderer under the city but the smoke's kept from drawing,
   `forceRenderingOff`, as `Islands` hides an island's own parts; looked again whenever its hierarchy grows while
   hidden), so it comes in under the far shape fading out across the island's hand-over band (F40, 2.5 to 2.0 km for Rik)
-  and never as all its houses in one frame; the smoke still shows from far off. `Islands.Ready` waits for a shown city
+  and never as all its houses in one frame; the smoke still shows from far off. Since B529 the parts are turned on
+  `ShownAFrame` (48) a frame, nearest the eye first, and `Unlaid` holds until all are on: the card's first draw of all
+  of Rik (4.4 M triangles, 1,882 draws) took a 45 ms frame as it came into view on the arrive guard's sail (`-bench-sail
+  "city@-11471,18858"`, PC 1920x1080); the slowest frame there now 20.6 ms. `Islands.Ready` waits for a shown city
   island's city to be laid (`Islands.Unlaid`). Before, the city was drawn from far off the moment it was laid, about
   2.7 km out on the survey's arrival (17 to 19 patches of the survey's grid in one frame, F40's view; T131's arrival
   film at 6.2 s). Seen (Mac build, seed 1, T131's `survey.mjs --arrive` on Rik and F40's 34-degree view, both from
