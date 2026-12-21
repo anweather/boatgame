@@ -39,6 +39,14 @@ public class ChafedSheets : MonoBehaviour
 
     readonly Dictionary<(string, int), Drawn> drawn = new();
     readonly List<ChafedLines.Hauled> hauled = new();
+    readonly Dictionary<Boat, string> names = new();
+
+    string NameOf(Boat b)
+    {
+        if (!names.TryGetValue(b, out var n)) names[b] = n = b.name;
+        return n;
+    }
+
     double steppedAt = double.NaN, toldAgainAt = double.NegativeInfinity;
     bool wasClosed, pointed;
 
@@ -65,7 +73,7 @@ public class ChafedSheets : MonoBehaviour
         foreach (var b in Every<Boat>.All)
         {
             if (b == null || b.Step == null) continue;
-            for (int m = 0; m < b.MastCount; m++) b.SailOf(m).SheetParted = Lines.Parted(b.name, m);
+            for (int m = 0; m < b.MastCount; m++) b.SailOf(m).SheetParted = Lines.Parted(NameOf(b), m);
         }
         var me = Sailor.Mine;
         if (pointed && me != null) me.LooseAt = null;
@@ -83,7 +91,7 @@ public class ChafedSheets : MonoBehaviour
             if (b == null || b.Stowed || b.remote || b.Step == null || b.Crew.Count == 0 || b.design.sailArea <= 0f) continue;
             float strength = ChafedLines.StrengthOf(b.design, b.MastCount);
             for (int m = 0; m < b.MastCount; m++)
-                hauled.Add(new ChafedLines.Hauled { boat = b.name, mast = m, strength = strength, pull = b.SailOf(m).Force.magnitude });
+                hauled.Add(new ChafedLines.Hauled { boat = NameOf(b), mast = m, strength = strength, pull = b.SailOf(m).Force.magnitude });
         }
         if (dt <= 0f) return;
         foreach (var t in Lines.Step(book, hauled, now, dt))
@@ -113,11 +121,11 @@ public class ChafedSheets : MonoBehaviour
         if (village == null) return;
         foreach (var b in Every<Boat>.All)
         {
-            if (b == null || b.Stowed || !Lines.Worn(b.name)) continue;
+            if (b == null || b.Stowed || !Lines.Worn(NameOf(b))) continue;
             if (!ChafedLines.RenewsAt(b.transform.position, village.Hearth, b.Afloat.TiedTo != null)) continue;
-            int renewed = Lines.Renew(book, b.name, now);
-            Debug.Log($"CHAFE {b.name}: {renewed} worn sheet{(renewed == 1 ? "" : "s")} renewed at the village");
-            for (int m = 0; m < b.MastCount; m++) Told(b.name, m);
+            int renewed = Lines.Renew(book, NameOf(b), now);
+            Debug.Log($"CHAFE {NameOf(b)}: {renewed} worn sheet{(renewed == 1 ? "" : "s")} renewed at the village");
+            for (int m = 0; m < b.MastCount; m++) Told(NameOf(b), m);
         }
     }
 
@@ -128,13 +136,13 @@ public class ChafedSheets : MonoBehaviour
         var look = cam.transform;
         for (int m = 0; m < boat.MastCount; m++)
         {
-            if (!Lines.Parted(boat.name, m)) continue;
+            if (!Lines.Parted(NameOf(boat), m)) continue;
             if (boat.Rig.SheetMadeFast(m) is not Vector3 end) continue;
             var to = end - look.position;
             if (to.magnitude > me.ArmsReach + Reach || Vector3.Angle(look.forward, to) > LooksWithin) continue;
             me.LooseAt = end;
             pointed = true;
-            if (me.HandClosed && !wasClosed) Knot(boat.name, m);
+            if (me.HandClosed && !wasClosed) Knot(NameOf(boat), m);
             return;
         }
     }
@@ -182,12 +190,12 @@ public class ChafedSheets : MonoBehaviour
             if (b == null || b.Step == null) continue;
             for (int m = 0; m < b.MastCount; m++)
             {
-                bool frayed = Lines.Frayed(b.name, m), parted = Lines.Parted(b.name, m);
-                if (!frayed && !parted && !drawn.ContainsKey((b.name, m))) continue;
-                var d = DrawnOf(b.name, m);
+                bool frayed = Lines.Frayed(NameOf(b), m), parted = Lines.Parted(NameOf(b), m);
+                if (!frayed && !parted && !drawn.ContainsKey((NameOf(b), m))) continue;
+                var d = DrawnOf(NameOf(b), m);
                 if (frayed != d.frayed || parted != d.parted)
                 {
-                    Debug.Log($"CHAFE {b.name} sheet {m} shown {(parted ? "parted" : frayed ? "frayed" : "whole")}");
+                    Debug.Log($"CHAFE {NameOf(b)} sheet {m} shown {(parted ? "parted" : frayed ? "frayed" : "whole")}");
                     d.frayed = frayed;
                     d.parted = parted;
                 }
@@ -195,7 +203,7 @@ public class ChafedSheets : MonoBehaviour
                 bool seen = sheet != null && sheet.enabled && sheet.positionCount >= 2;
                 d.strands.enabled = seen && frayed;
                 if (!seen) continue;
-                if (frayed) Strands(d.strands, sheet, b.transform, Lines.Straining(book, b.name, m), t);
+                if (frayed) Strands(d.strands, sheet, b.transform, Lines.Straining(book, NameOf(b), m), t);
                 if (parted) Flog(sheet, b.transform, t);
             }
         }

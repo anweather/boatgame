@@ -518,8 +518,9 @@ public class FrameMeter : MonoBehaviour
                 settledFrom = Settled();
                 heldFrom = Held();
             }
-            bool profileFirst = Text("-bench-profile-from") == "begin";
-            if (profileFirst) StartCoroutine(Profiled(v.name));
+            string profileFrom = Text("-bench-profile-from");
+            bool profileFirst = profileFrom == "begin" || float.TryParse(profileFrom, NumberStyles.Float, CultureInfo.InvariantCulture, out _);
+            if (profileFirst) StartCoroutine(ProfiledAfter(v.name, profileFrom == "begin" ? 0f : Arg("-bench-profile-from", 0f)));
             Begin();
             Cost.Report();
             if (v.valleyWake && ValleyChemShown.Instance != null) ValleyChemShown.Instance.Held = false;
@@ -742,6 +743,12 @@ public class FrameMeter : MonoBehaviour
         r.want = Reach.PixelsOver(shape, Mathf.Max(plan.peak, 1f), off, eye, fov, rows);
         r.drawn = r.near ? Reach.PixelsOver(shape, Mathf.Max(plan.peak, 1f), off, eye, fov, rows) : r.far ? Reach.PixelsOver(shape, top, off, eye, fov, rows) : 0f;
         return r;
+    }
+
+    static IEnumerator ProfiledAfter(string view, float seconds)
+    {
+        if (seconds > 0f) yield return GameClock.WaitReal(seconds);
+        yield return Profiled(view);
     }
 
     static IEnumerator Profiled(string view)
