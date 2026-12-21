@@ -197,9 +197,29 @@ public class CitiesInWorld : MonoBehaviour
         if (farLightsMaterial != null) Destroy(farLightsMaterial);
     }
 
+    public const int KitReadyAfterFrames = 30;
+    int framesSeen;
+
+    void KitReady()
+    {
+        if (framesSeen++ != KitReadyAfterFrames || !MaterialFaces.Filled) return;
+        Material kit = null;
+        foreach (var m in MaterialFaces.Materials.Made)
+            if (m != null && m.shader != null && m.shader.name == "Boat/Kit")
+            {
+                kit = m;
+                break;
+            }
+        var quad = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+        var took = new System.Text.StringBuilder();
+        foreach (var (on, off) in FirstDraws.MainShadows) took.Append(FirstDraws.Ready(kit, quad, on, off).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append(' ');
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY kit shader made ready at the start in {0}ms ({1}); globals [{2}]", took, kit != null ? kit.name : "none", FirstDraws.Globals()));
+    }
+
     void Update()
     {
         using var cost = Cost.Of("CitiesInWorld.Update");
+        KitReady();
         if (Laid != null) DrawnAsItsIsland(Islands.Instance);
         FarShapes.LightsLit = skylineNight.LitBy(CityFaces.Hour, CityLamps.ComesOnOver);
         if (farLightsMaterial != null)
