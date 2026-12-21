@@ -381,7 +381,8 @@
      "evidence": [
       "sky-2026-12-17-minutephysics-moon-mistakes.md",
       "#1347",
-      "docs/design/adr/0015-the-day-runs-by-the-clock-and-the-night-sky-is-fixed.md"
+      "docs/design/adr/0015-the-day-runs-by-the-clock-and-the-night-sky-is-fixed.md",
+      "world-2026-12-21-waterlust-how-tides-work.md"
      ],
      "checked": "read"
     },
@@ -982,7 +983,9 @@
      "evidence": [
       "land-2026-12-16-artifexian-coastal-landforms.md",
       "hydrology-2026-12-16-geobrad-delta-types.md",
-      "#1234"
+      "#1234",
+      "world-2026-12-21-waterlust-how-tides-work.md",
+      "#1510"
      ],
      "checked": "read"
     },
@@ -1512,7 +1515,9 @@
      "why": "Ahead: Kerbal's planets-on-rails is our rule everywhere.",
      "evidence": [
       "world-2026-12-16-xen42-solar-system-precision.md",
-      "docs/design/adr/0003-the-sea-runs-on-a-shared-clock.md"
+      "docs/design/adr/0003-the-sea-runs-on-a-shared-clock.md",
+      "world-2026-12-21-waterlust-how-tides-work.md",
+      "#1509"
      ],
      "checked": "read"
     },
@@ -1570,6 +1575,20 @@
      "evidence": [
       "world-2026-12-17-crashcourse-gyres-atlantic-circuit.md",
       "#1324"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "tides",
+     "name": "The tide",
+     "what": "The sea's level rising and falling with the moon and the sun, springs and neaps, its range by place, and the streams it drives through gaps and sounds.",
+     "level": 0,
+     "why": "Not in the game: the sea's level never moves, so reefs never show at low water and reef gaps carry no stream; the moon and the clock it would hang on are already there.",
+     "evidence": [
+      "world-2026-12-21-waterlust-how-tides-work.md",
+      "#1509",
+      "#1510",
+      "docs/design/adr/0015-the-day-runs-by-the-clock-and-the-night-sky-is-fixed.md"
      ],
      "checked": "read"
     }
