@@ -67,6 +67,17 @@ test('a known line marked @pc or @mac holds only on that machine; one with no ma
   assert.doesNotMatch(elsewhere.lines.join('\n'), /MENDED b/);
 });
 
+test('a known line marked noisy may pass or fail without red, and is named noisy either way', () => {
+  const rows = table([{ ...day, name: 'a', view: 'a' }, { ...day, name: 'b', view: 'b' }], [{ name: 'a', ...clean, block: 1 }, { name: 'b', ...clean }]);
+  const known = readKnown('a block @mac noisy straddles its limit\nb block noisy straddles its limit too\n', 'mac');
+  assert.equal(known.get('a block'), 'straddles its limit');
+  const r = guardResult(rows, 'block', { known });
+  assert.equal(r.value, 0);
+  assert.doesNotMatch(r.lines.join('\n'), /MENDED/);
+  assert.match(r.lines.join('\n'), /noisy, either way: a [0-9.]+ fails, b [0-9.]+ passes/);
+  assert.equal(guardResult(rows, 'block', { known: readKnown('a block @pc noisy straddles on the PC\n', 'mac') }).value, 1);
+});
+
 test('a take that took fewer pictures than its views file asked fails, naming them; so does a view not all made', () => {
   const pictures = [{ name: 'a', view: 'a', file: 'a.png' }, { name: 'b', view: 'b', file: 'b.png', without: 'b-without.png', outline: 'b-outline.png' }];
   const there = new Set(['a.png', 'b.png', 'b-outline.png']);

@@ -34,6 +34,8 @@ public class ViewTaker : MonoBehaviour
         else SaveAs(ShownWidth, ShownHeight);
     }
     public const double Clock = 2400.0;
+
+    public static double HeldClock(ViewSpec v) => v.clock is float hours ? hours * 3600.0 : Clock;
     public const float SettleSeconds = 3f;
     public const int SettleFrames = 90;
     const int OutlineLayer = 31, AloneLayer = 30;
@@ -153,7 +155,8 @@ public class ViewTaker : MonoBehaviour
         var sky = theSky.InScene;
         var sea = theSea.InScene;
         var cam = Camera.main;
-        GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => Clock);
+        double held = HeldClock(v);
+        GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => held);
         sky.SetHour(v.hour);
         Settings.Detail = v.detail ?? detailAsSet;
         Settings.Fov = v.fov;
@@ -207,7 +210,7 @@ public class ViewTaker : MonoBehaviour
             string name = v.Rocks ? $"{v.name}-{m + 1}" : v.name;
             if (v.Rocks)
             {
-                double at = Clock + v.RockClock(m);
+                double at = held + v.RockClock(m);
                 GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => at);
                 yield return Settle(10, 0.3f);
             }

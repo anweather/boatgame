@@ -47,32 +47,33 @@ Shader "Boat/IceSurge"
 
             float Swell(float x, float t, float late)
             {
-                return 0.5 + 0.5 * sin(t * 6.2832 / 8.5 - x * 0.031 + IceNoise(x / 70.0) * 5.0 - late);
+                return 0.5 + 0.5 * sin(t * EffectTurns(6.2832 / 8.5) - x * 0.031 + IceNoise(x / 70.0) * 5.0 - late);
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
                 ClipBehindTheSea(input.trueWS);
                 float3 p = input.trueWS;
-                float x = input.uv.x, t = _Time.y;
+                float x = input.uv.x, t = _EffectTime;
                 float alpha;
                 if (input.uv.y < 1.5)
                 {
                     float surge = pow(Swell(x, t, 0.0), 3.0);
                     float d = 1.0 - input.uv.y;
                     float reach = 0.12 + 0.7 * surge;
-                    float lace = smoothstep(0.38, 0.72, IceNoise2(p.xz * 0.55 + float2(0.0, -t * 0.4)) * 0.6 + IceNoise2(p.xz * 1.9 + float2(t * 0.2, 0.0)) * 0.4);
+                    float lace = smoothstep(0.38, 0.72, IceNoiseMoving(p.xz * 0.55, float2(0.0, -0.4)) * 0.6 + IceNoiseMoving(p.xz * 1.9, float2(0.2, 0.0)) * 0.4);
                     alpha = (1.0 - smoothstep(reach * 0.6, reach, d)) * lerp(0.35, 1.0, lace) * (0.55 + 0.45 * surge);
                 }
                 else
                 {
                     float h = input.uv.y - 2.0;
                     float burst = pow(saturate(Swell(x, t, 0.7) * 1.15 - 0.15), 6.0);
-                    float tall = burst * (0.35 + 0.65 * IceNoise(x / 9.0 + floor(t / 8.5) * 3.7));
-                    float2 m = float2(x, h * 11.0 - t * 5.0);
+                    float tall = burst * (0.35 + 0.65 * IceNoise(x / 9.0 + floor(t * EffectTurns(6.2832 / 8.5) / 6.2832) * 3.7));
+                    float2 m = float2(x, h * 11.0);
                     float2 q1 = float2(m.x * 0.8 - m.y * 0.6, m.x * 0.6 + m.y * 0.8);
                     float2 q2 = float2(m.x * 0.5 + m.y * 0.87, m.y * 0.5 - m.x * 0.87);
-                    float puffs = IceNoise2(q1 / 2.1) * 0.5 + IceNoise2(q2 / 0.9 + 3.1) * 0.3 + IceNoise2(q1 / 0.37 + 7.7) * 0.2;
+                    float2 r1 = float2(3.0, -4.0), r2 = float2(-4.35, -2.5);
+                    float puffs = IceNoiseMoving(q1 / 2.1, r1 / 2.1) * 0.5 + IceNoiseMoving(q2 / 0.9 + 3.1, r2 / 0.9) * 0.3 + IceNoiseMoving(q1 / 0.37 + 7.7, r1 / 0.37) * 0.2;
                     float rim = 1.0 - smoothstep(tall * 0.4, tall + 0.02, h + (puffs - 0.5) * 0.25);
                     alpha = rim * smoothstep(0.28, 0.8, puffs) * 0.75 * saturate(burst * 3.0);
                 }

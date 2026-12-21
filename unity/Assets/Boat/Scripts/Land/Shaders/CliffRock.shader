@@ -380,7 +380,7 @@ Shader "Boat/Cliff Rock"
                 if (_SeaUnder > 0.5)
                 {
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
-                    return half4(lerp(UnderWater(toward, _Time.y), colour, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
+                    return half4(lerp(UnderWater(toward, _EffectTime), colour, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
                 }
                 return half4(Aired(DulledFar(colour, p, 0.0), p), 1.0);
             }
