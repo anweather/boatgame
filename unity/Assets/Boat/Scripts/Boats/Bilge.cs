@@ -165,7 +165,7 @@ public class Bilge
 
     public float Broke { get; private set; }
 
-    public const float DeckWaterMost = 0.6f;
+    public const float DeckWaterMost = 0.75f;
 
     public static float HatchRim => 2f * (2f * ShipPlan.HatchHalf + ShipPlan.HatchFore - ShipPlan.HatchAft);
 
