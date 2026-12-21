@@ -45,9 +45,12 @@ public class CityScene : MonoBehaviour
     void LetCopiesGo()
     {
         if (letting == null) return;
-        letting.Step(Quickly ? double.MaxValue : LetGoMsAFrame);
+        if (Quickly) letting.Step(double.MaxValue, long.MaxValue);
+        else letting.Step(LetGoMsAFrame);
         CopiesLetGo = letting.Let;
-        if (letting.Done) letting = null;
+        if (!letting.Done) return;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY copies let go: {0} meshes, {1:0.0} MB sent to the graphics card, at most {2:0.0} MB a frame", letting.Let, letting.Sent / 1048576.0, letting.MostInAFrame / 1048576.0));
+        letting = null;
     }
     public bool Placed { get; private set; }
     public bool Arrived { get; private set; }
