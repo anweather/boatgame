@@ -6,7 +6,7 @@ Would floating weed and a little drift lying thick in a wind belts' slack (the b
 the edge between two belts, `WindBelts.Slack`), thinning out to none 1 km further into each belt, show a crew on the
 ship's deck or in the crow's nest that they are sailing into the calm band before the wind dies? Would it read as a
 band from the crow's nest at 1 km? (Issue #1324, from the Sargasso Sea's weed lying in the calms. The note the issue
-names, `docs/research/videos/notes/world-2026-12-17-crashcourse-gyres-atlantic-circuit.md`, is not on `develop`, so
+names, `the research note world-2026-12-17-crashcourse-gyres-atlantic-circuit (on chore/T162-video-research)`, is not on `develop`, so
 this works from the issue's text.)
 
 ## What was built

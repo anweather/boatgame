@@ -148,5 +148,5 @@ Groom it beside W18 (#783) and W19 (#784), after the currents are in play:
    scatter. Check too that a hand line trailed along the foam is noticeably busier than one trailed in the open. The
    numbers here can't say how that looks.
 
-The note the issue names (`docs/research/videos/notes/world-2026-12-17-crashcourse-gyres-atlantic-circuit.md`) isn't in
+The note the issue names (`the research note world-2026-12-17-crashcourse-gyres-atlantic-circuit (on chore/T162-video-research)`) isn't in
 `develop` yet, so this answer works from the issue's own summary of it.
