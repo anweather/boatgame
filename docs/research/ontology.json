@@ -1952,7 +1952,7 @@
      "name": "The sea and the wind",
      "what": "The sea's sound, the surf heard, the wind (Sound/SeaSound, SurfHeard).",
      "level": 1,
-     "why": "What plays by default is still the first look's: a low rumble with no breaking hiss, a hole at 300 Hz to 3 kHz, loops repeating every 4 to 9 s. Behind switches nobody has listened to yet, the sea's middle is filled with noise, the loops run 31 to 40 s, the wind swells with the game's gusts, or loops are mixed from recordings (T181). Against a sound designer's synthetic water: our rain is one mix wherever the ears are, where his is a patter of drops near a hard surface and a hiss over open water. The wind in the ears takes no notice of shelter or height outdoors (#1445).",
+     "why": "What plays by default is still the first look's: a low rumble with no breaking hiss, a hole at 300 Hz to 3 kHz, loops repeating every 4 to 9 s. Behind switches nobody has listened to yet, the sea's middle is filled with noise, the loops run 31 to 40 s, the wind swells with the game's gusts, or loops are mixed from recordings (T181). Against a sound designer's synthetic water: our rain is one mix wherever the ears are, where his is a patter of drops near a hard surface and a hiss over open water. The wind in the ears takes no notice of shelter or height outdoors (#1445). Against a sound designer's island ambience (McGee): our wind already swells with the gusts as his does, but ashore the trees and palms sway in silence where his leaves rustle on each gust (#1514).",
      "evidence": [
       "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
       "#1335",
@@ -1961,7 +1961,9 @@
       "sound-2026-12-19-amfivolia-synthesize-water.md",
       "#1430",
       "sound-2026-12-19-spiderman-city-soundscape.md",
-      "#1445"
+      "#1445",
+      "sound-2026-12-21-mcgee-ambient-sounds.md",
+      "#1514"
      ],
      "checked": "read"
     },
@@ -1970,7 +1972,7 @@
      "name": "Sounds of what hands do",
      "what": "A sound for each deed (DeedSound).",
      "level": 1,
-     "why": "Pictured against real recordings: a step on a deck is a soft drum note and on sand a sharp tick, knocks are pure tones, every oar stroke is the same sound, the sail buzzes where a real one cracks. Against Tears of the Kingdom: a hull hitting a rock, the dock, sand or another boat makes no sound at all, where theirs plays parts' sounds from the bodies' motion and stuff. Against a decade of audio engines (Somberg): only this machine's player's feet sound; a crew mate walks, jumps and goes overboard in silence, heard only by voice.",
+     "why": "Pictured against real recordings: a step on a deck is a soft drum note and on sand a sharp tick, knocks are pure tones, every oar stroke is the same sound, the sail buzzes where a real one cracks. Against Tears of the Kingdom: a hull hitting a rock, the dock, sand or another boat makes no sound at all, where theirs plays parts' sounds from the bodies' motion and stuff. Against a decade of audio engines (Somberg): only this machine's player's feet sound; a crew mate walks, jumps and goes overboard in silence, heard only by voice. Against McGee's dock creaking with the wind and gear shaken by a wave: our raft and ship at anchor or hove-to make no sound of their own, the hull heard only by speed and the mast only when strained (#1513).",
      "evidence": [
       "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
       "#1338",
@@ -1978,7 +1980,9 @@
       "sound-2026-12-17-zelda-totk-physics-and-sound.md",
       "#1415",
       "sound-2026-12-19-somberg-decade-audio-programming.md",
-      "#1437"
+      "#1437",
+      "sound-2026-12-21-mcgee-ambient-sounds.md",
+      "#1513"
      ],
      "checked": "read"
     },
@@ -1987,7 +1991,7 @@
      "name": "Sounds of the world",
      "what": "Birds, fires, a waterfall's roar, whirlpools (WorldSound).",
      "level": 1,
-     "why": "Pictured against real recordings: stream and waterfall have the same hole as the sea and loop audibly, thunder is one boom that fades where real thunder builds and rolls; the fire's crackle and the tern's pitch are right. Behind switches the stream is already many tiny events and the waterfall broad shaped noise, as a sound designer makes them from scratch; but one stream clip plays at every point, where his rule makes rough water noisier and slow water more distinct gurgles. Against Insomniac's New York (Spider-Man): their city is a bed with nothing to catch, one-shots on top and every vent and window a sound; ours has only its fires and birds placed in the world.",
+     "why": "Pictured against real recordings: stream and waterfall have the same hole as the sea and loop audibly, thunder is one boom that fades where real thunder builds and rolls; the fire's crackle and the tern's pitch are right. Behind switches the stream is already many tiny events and the waterfall broad shaped noise, as a sound designer makes them from scratch; but one stream clip plays at every point, where his rule makes rough water noisier and slow water more distinct gurgles. Against Insomniac's New York (Spider-Man): their city is a bed with nothing to catch, one-shots on top and every vent and window a sound; ours has only its fires and birds placed in the world. Against McGee's island ambience: our birds are heard from real birds at seeded moments where his are made up round the player; but nothing marks a wood from a beach by ear, no leaves rustling on a gust (#1514).",
      "evidence": [
       "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
       "#1335",
@@ -1996,7 +2000,9 @@
       "sound-2026-12-19-amfivolia-synthesize-water.md",
       "#1431",
       "sound-2026-12-19-spiderman-city-soundscape.md",
-      "#1444"
+      "#1444",
+      "sound-2026-12-21-mcgee-ambient-sounds.md",
+      "#1514"
      ],
      "checked": "read"
     },
@@ -2017,7 +2023,7 @@
      "name": "How sounds carry",
      "what": "How a sound changes on its way to the ears: falling off with distance, dulled by the air, echoing off walls and cliffs, blocked or sheltered by land (Voices.Fall, Sounds.LandBetween).",
      "level": 1,
-     "why": "Against Tears of the Kingdom: our sounds only grow quieter with distance, each by its own hand-set near and far, where theirs lose their highs to the air and all follow one loudness rule; nothing echoes anywhere (no cave, street or cliff); only the surf in a city is sheltered by land between. Each voice keeps one stereo spread at every distance, where a far sound narrows to a point. Against Spider-Man's New York: their alleys and courtyards each have a reverb and mix generated from the buildings, and the player's height turns the whole mix; outdoors our wind and sea sound the same in a lane, under trees or on a summit, only a hut dulling them.",
+     "why": "Against Tears of the Kingdom: our sounds only grow quieter with distance, each by its own hand-set near and far, where theirs lose their highs to the air and all follow one loudness rule; nothing echoes anywhere (no cave, street or cliff); only the surf in a city is sheltered by land between. Each voice keeps one stereo spread at every distance, where a far sound narrows to a point. Against Spider-Man's New York: their alleys and courtyards each have a reverb and mix generated from the buildings, and the player's height turns the whole mix; outdoors our wind and sea sound the same in a lane, under trees or on a summit, only a hut dulling them. Against McGee's shore: our surf is one voice set straight onto the nearest breaking water every half second, the nearest-point-on-a-line he warns of, so off a headland or a bay's mouth it leaps from one ear to the other (#1512).",
      "evidence": [
       "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
       "sound-2026-12-17-zelda-totk-physics-and-sound.md",
@@ -2025,7 +2031,9 @@
       "#1416",
       "sound-2026-12-19-amfivolia-synthesize-water.md",
       "sound-2026-12-19-spiderman-city-soundscape.md",
-      "#1445"
+      "#1445",
+      "sound-2026-12-21-mcgee-ambient-sounds.md",
+      "#1512"
      ],
      "checked": "read"
     },
