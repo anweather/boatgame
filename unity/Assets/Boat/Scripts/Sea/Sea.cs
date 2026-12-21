@@ -41,6 +41,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
     public float growth = 1.07f;
 
     public readonly WhirlpoolWaters whirlpools = new WhirlpoolWaters();
+    public readonly SeaCurrentWaters currents = new SeaCurrentWaters();
 
     internal static Sea Instance { get; private set; }
 
