@@ -1043,6 +1043,25 @@ lie 20, 18, 13, 7 and 3.
 - **Not yet:** birds over it; two players side by side (the look and the pull read only the seed and the shared world
   clock); the frame rate on a build (the foam's sums run on each sea pixel only while one is within 4 km).
 
+## Steady currents (W18, from W15's study)
+
+The sea runs steadily in two ways, fixed by the seed and the pace's belts (`SeaCurrents`, W15's numbers, the user's
+choice of 2026-11-29): a **stream** down the middle of each wind belt with the belt's wind (0.9 m/s within 1.5 km of
+the belt's middle, gone 1 km beyond; west in a trade belt, east in a return belt, so two side by side run opposite
+ways), and a **channel** through the gap between two islands whose shores lie under 4 km apart (each at least 150 m
+across), across the line between them the way the nearer stream runs, 1.2 m/s at a 1.5 km gap, to 1.9 m/s at 940 m and
+under, 0.7 m/s at 2.5 km and over. They do not turn with the hour.
+
+- **Read by every hull:** `SeaCurrentWaters` gathers the islands within 6 km of a place (`IslandPlan.Near`, either
+  island source) and their channels, again once the place has moved 1.5 km, the last four gatherings kept, as the
+  whirlpools do; the sea's samples add its flow to the water's motion (`SeaSampler.One` and `Finish` in play,
+  `OpenSea.SampleMany` in the core when its `currents` is given), so a boat drifts with it, the same on every machine.
+- **How fast a boat is carried** (`SeaCurrentDriftTests`, no sail or oars, a still sea, the second minute): in a 0.9
+  m/s stream the ship 52 m a minute of 54, the raft 36; in a 1.8 m/s channel the ship 98 of 108, the raft 80. The
+  raft falls short because a boat's damping (`BoatDesign.LinearDamping`) holds against the ground, not the water.
+- **Not yet:** round headlands and through reef gaps (W15's second step), and the signs at a current's edge drawn
+  (W19: the foam line, the colour, the kelp and the birds).
+
 ## Work a frame kept small (T86, T85)
 
 - The wake and the spray find the hulls and sailors in `Every<Hull>` and `Every<Sailor>` (a hull joins for its life,
