@@ -22,8 +22,8 @@ public class Meteors : MonoBehaviour
     public int FiresOutByCrests { get; private set; }
     public int Sprays { get; private set; }
 
-    public const float CrestEvery = 0.5f, CrestReach = 2.5f, CrestBreaks = 0.05f;
-    public const int CrestStations = 7;
+    public const float CrestEvery = StormsInPlay.CrestEvery, CrestReach = StormsInPlay.CrestReach, CrestBreaks = StormsInPlay.CrestBreaks;
+    public const int CrestStations = StormsInPlay.CrestStations;
     float nextCrest;
 
     readonly Dictionary<MeteorFlight, GameObject> rocks = new();
@@ -57,67 +57,11 @@ public class Meteors : MonoBehaviour
         });
     }
 
-    public static (int ready, int left) Compiled(System.Reflection.Assembly assembly)
-    {
-        const System.Reflection.BindingFlags Declared = System.Reflection.BindingFlags.DeclaredOnly | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
-        int ready = 0, left = 0;
-        System.Type[] types;
-        try
-        {
-            types = assembly.GetTypes();
-        }
-        catch (System.Reflection.ReflectionTypeLoadException e)
-        {
-            types = e.Types;
-        }
-        var closed = new List<System.Type>();
-        foreach (var type in types)
-        {
-            if (type == null || type.ContainsGenericParameters) continue;
-            closed.Add(type);
-            foreach (var field in type.GetFields(Declared))
-                if (field.FieldType.IsGenericType && !field.FieldType.ContainsGenericParameters && !closed.Contains(field.FieldType)) closed.Add(field.FieldType);
-        }
-        foreach (var type in closed)
-        {
-            var methods = new List<System.Reflection.MethodBase>(type.GetMethods(Declared));
-            methods.AddRange(type.GetConstructors(Declared));
-            foreach (var method in methods)
-            {
-                if (method.IsAbstract || method.ContainsGenericParameters || method.GetMethodBody() == null) continue;
-                try
-                {
-                    System.Runtime.CompilerServices.RuntimeHelpers.PrepareMethod(method.MethodHandle);
-                    ready++;
-                }
-                catch (System.Exception e) when (e is System.ArgumentException || e is System.NotSupportedException || e is System.TypeLoadException || e is System.BadImageFormatException)
-                {
-                    left++;
-                }
-            }
-        }
-        return (ready, left);
-    }
+    public static (int ready, int left) Compiled(System.Reflection.Assembly assembly) => MeteorRules.Compiled(assembly);
 
-    public static (StrikeSpell spell, StrikeRules rules) Read(string folder)
-    {
-        var spell = MeteorSpell.FromRules(File.ReadAllText(Path.Combine(folder, MeteorSpell.SpellsFile)), File.ReadAllText(Path.Combine(folder, MeteorSpell.SimFile)));
-        var rules = StrikeRules.FromJson(File.ReadAllText(Path.Combine(folder, StrikeRules.FileName)));
-        return (spell, rules);
-    }
+    public static (StrikeSpell spell, StrikeRules rules) Read(string folder) => MeteorRules.Read(folder);
 
-    static (StrikeSpell spell, StrikeRules rules) Warmed((StrikeSpell spell, StrikeRules rules) read)
-    {
-        var cast = new MeteorCast(0.0, 0.0, 0.0, 100.0, 0);
-        MeteorStrike.Landing(cast, read.rules);
-        RogueWave.Focus(cast, read.rules);
-        RogueWave.Of(cast, read.rules, read.spell.TicksPerSecond).HeightAt(0.0, 0.0, 6.0);
-        LightningStrike.Aim(cast, read.rules);
-        LightningStrike.StrikeTick(cast, read.rules);
-        var berg = Iceberg.Of(cast, read.rules, read.spell.TicksPerSecond);
-        System.Linq.Enumerable.Count(berg.Outline(berg.X, berg.Z));
-        return read;
-    }
+    static (StrikeSpell spell, StrikeRules rules) Warmed((StrikeSpell spell, StrikeRules rules) read) => MeteorRules.Warmed(read);
 
     static (StrikeSpell spell, StrikeRules rules) RulesRead()
     {
@@ -306,7 +250,7 @@ public class Meteors : MonoBehaviour
         var lines = new List<string>();
         foreach (var w in Instance.Rogues)
             if (!w.Over(now) && Instance.raisedBy.TryGetValue(w, out var r))
-                lines.Add(string.Join(" ", new[] { r.from.x, r.from.y, r.from.z, r.aim.x, r.aim.y, r.aim.z }.Select(f => f.ToString("R", System.Globalization.CultureInfo.InvariantCulture))) + $" {r.tick} {r.on} {r.fate}");
+                lines.Add(MeteorRules.RunningLine(r.from, r.aim, r.tick, r.on, r.fate));
         return string.Join("\n", lines);
     }
 
@@ -316,14 +260,7 @@ public class Meteors : MonoBehaviour
         int raised = 0;
         foreach (var line in text.Split('\n'))
         {
-            var p = line.Split(' ');
-            if (p.Length != 8 && p.Length != 9) continue;
-            float F(int i) => float.Parse(p[i], System.Globalization.CultureInfo.InvariantCulture);
-            var from = new Vector3(F(0), F(1), F(2));
-            var aim = new Vector3(F(3), F(4), F(5));
-            long tick = long.Parse(p[6], System.Globalization.CultureInfo.InvariantCulture);
-            int on = int.Parse(p[7], System.Globalization.CultureInfo.InvariantCulture);
-            ulong fate = p.Length > 8 ? ulong.Parse(p[8], System.Globalization.CultureInfo.InvariantCulture) : 0UL;
+            if (!MeteorRules.RunningOf(line, out var from, out var aim, out long tick, out int on, out ulong fate)) continue;
             if (Instance != null && Instance.raisedBy.Values.Any(r => r.tick == tick && r.on == on && r.from == from && r.aim == aim)) continue;
             Heard(CharmKind.Wave, from, aim, tick, on, fate);
             raised++;
@@ -372,7 +309,7 @@ public class Meteors : MonoBehaviour
         for (int s = 0; s < CrestStations; s++)
             for (int side = -1; side <= 1; side += 2)
             {
-                var local = new Vector3(side * d.beam * 0.5f, d.depth, -d.length * 0.5f + (s + 0.5f) * d.length / CrestStations);
+                var local = StormsInPlay.Station(d.beam, d.depth, d.length, s, side);
                 var at = ship.transform.TransformPoint(local);
                 float breaking = SeaHeightSources.BreakingAt(at, world);
                 if (breaking < CrestBreaks) continue;
@@ -452,7 +389,7 @@ public class Meteors : MonoBehaviour
             using (Cost.Of("Meteors.Rocks"))
                 foreach (var gone in new List<MeteorFlight>(rocks.Keys))
                 {
-                    if (Contains(Play.Flying, gone)) continue;
+                    if (MeteorRules.Contains(Play.Flying, gone)) continue;
                     if (rocks[gone] != null) Destroy(rocks[gone]);
                     rocks.Remove(gone);
                 }
@@ -485,25 +422,11 @@ public class Meteors : MonoBehaviour
         SeaHeightSources.Draw(world);
     }
 
-    static bool Contains(IReadOnlyList<MeteorFlight> flying, MeteorFlight one)
-    {
-        for (int i = 0; i < flying.Count; i++)
-            if (flying[i] == one) return true;
-        return false;
-    }
-
     readonly List<(double x, double z, double reach)> landings = new();
 
     bool Landing(long tick)
     {
-        landings.Clear();
-        foreach (var flight in Play.Flying)
-        {
-            if (flight.Fall.LandsAt > tick) continue;
-            var (x, z, _) = MeteorStrike.Landing(flight.Cast, Play.Rules);
-            landings.Add((x, z, MeteorStrike.BurstRadiusOf(Play.Spell, flight.Cast.Charge, Play.Rules)));
-        }
-        return landings.Count > 0;
+        return MeteorRules.Landings(Play, tick, landings);
     }
 
     readonly List<(MeteorStrike strike, Vector3 at)> unseen = new();

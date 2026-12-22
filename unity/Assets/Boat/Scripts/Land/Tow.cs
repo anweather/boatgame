@@ -70,9 +70,8 @@ public class Tow : MonoBehaviour
 
     public void LayAstern()
     {
-        var back = Vector3.ProjectOnPlane(-Boat.transform.forward, Vector3.up).normalized;
-        if (back.sqrMagnitude < 1e-4f) back = Vector3.back;
-        var at = Stern + back * (Haul.TowLine + Haul.TimberLength * 0.5f);
+        var back = TowLine.Back(Boat.transform.forward);
+        var at = TowLine.Astern(Stern, back);
         var sea = theSea;
         at.y = sea.Here ? sea.HeightAt(at) : at.y;
         var turn = Quaternion.LookRotation(End == 1 ? -back : back, Vector3.up);
@@ -91,11 +90,7 @@ public class Tow : MonoBehaviour
         if (LandFaces.Gone(Boat)) return;
         var from = Stern;
         var to = Tied;
-        float slack = Mathf.Max(0f, Haul.TowLine - (to - from).magnitude);
         for (int i = 0; i < line.positionCount; i++)
-        {
-            float f = i / (line.positionCount - 1f);
-            line.SetPosition(i, Vector3.Lerp(from, to, f) + Vector3.down * (Mathf.Sin(f * Mathf.PI) * Mathf.Min(slack * 0.45f, 1.5f)));
-        }
+            line.SetPosition(i, TowLine.Point(from, to, i, line.positionCount));
     }
 }

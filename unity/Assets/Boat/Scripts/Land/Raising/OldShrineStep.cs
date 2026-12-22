@@ -1,24 +1,15 @@
 using UnityEngine;
 
 // The forest island's old shrine on the ledge beside the waterfall (B154), raised from its plan (OldShrine): its dark weathered stones in the forest's stone, its five carved panels cut into the stone with the carving's grooves dark with old dirt, moss on its tops and roots over it; solid to walk into, lit by a torch like any kit stone.
-public sealed class OldShrineStep : RaisingStep
+public sealed partial class OldShrineStep : RaisingStep
 {
-    public sealed class Made
+    public sealed partial class Made
     {
-        public OldShrine shrine;
         public Mesh stone, carving, moss, root;
         public GameObject part;
     }
 
-    public const int PictureWide = 160, PictureHigh = 213;
-    public const float Dark = 0.62f;
-
-    public static bool Hidden = CommandLine.Has("-no-shrine");
-
     static Material stone, carved, moss, root;
-
-    public override int MakeOrder => 26;
-    public override int RaiseOrder => 56;
 
     public override void Begin(Islands islands)
     {
@@ -89,12 +80,6 @@ public sealed class OldShrineStep : RaisingStep
         });
         t.hideFlags = HideFlags.DontSave;
         return t;
-    }
-
-    public override void Make(RaisedIsland island)
-    {
-        if (island.plan.tall == null) return;
-        island.Of<Made>().shrine = OldShrine.Of(island.plan, xz => WaterfallStep.Drawn(island, xz));
     }
 
     public override void Raise(RaisedIsland island)

@@ -192,7 +192,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     Vector3 diveSpeed;
     bool diveWet;
     float pulled;
-    public float PullShare => Mathf.Clamp01(pulled / Mathf.Max(pullFor, 0.01f));
+    public float PullShare => SailorDeeds.PullShare(pulled, pullFor);
 
     public void PulledAboard(Boat b, Vector3 where)
     {
@@ -267,7 +267,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         StandUp();
         transform.SetParent(boat.transform, false);
         var d = boat.design;
-        feet = new Vector3(0f, Floor(d), -d.length * 0.5f + Mathf.Min(1.2f, d.length * 0.2f));
+        feet = SailorDeeds.BoardedFeet(Floor(d), d.length);
         if (ShipWalk.Walks(d)) feet.y = ShipWalk.TopAt(feet.x, feet.z, feet.y);
         yaw = 0f;
         pitch = 15f;
@@ -322,8 +322,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     Vector3? FreeHand(int i, Vector3 eyes, Quaternion body, Quaternion look) => robot != null ? FreeHands.Hand(FreeArms.Of(i), i, robot.Shoulder(i, eyes, body), body, look, robot.ArmLength(i) * 0.95f) : null;
 
-    public const float TouchIn = 0.25f, TouchOut = 0.3f;
-    static readonly Vector3 HandDown = new(0.12f, -0.55f, 0.18f);
+    public const float TouchIn = SailorSums.TouchIn, TouchOut = SailorSums.TouchOut;
     Transform touchOn;
     Vector3 touchLocal;
     float touchFrom, touchFor;
@@ -339,8 +338,8 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         touchOn = on;
         touchLocal = local;
         touchFrom = GameClock.Time;
-        touchFor = Mathf.Max(seconds, TouchIn + TouchOut);
-        touchHand = closedNow[0] || !closedNow[1] && held[0] ? 0 : 1;
+        touchFor = SailorSums.TouchLasts(seconds);
+        touchHand = SailorSums.TouchHand(closedNow[0], closedNow[1], held[0]);
         Touches++;
     }
 
@@ -356,14 +355,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         return Reach(i, robot.Shoulder(i, eyes, body), robot.ArmLength(i) * 0.95f, touchOn.TransformPoint(touchLocal), body, t, touchFor);
     }
 
-    public static Vector3 Reach(int i, Vector3 shoulder, float arm, Vector3 target, Quaternion body, float t, float lasts)
-    {
-        float w = Mathf.SmoothStep(0f, 1f, Mathf.Min(t / TouchIn, (lasts - t) / TouchOut));
-        var to = target - shoulder;
-        if (to.magnitude > arm) to = to.normalized * arm;
-        var rest = body * new Vector3(i == 0 ? -HandDown.x : HandDown.x, HandDown.y, HandDown.z);
-        return shoulder + Vector3.Lerp(rest, to, w);
-    }
+    public static Vector3 Reach(int i, Vector3 shoulder, float arm, Vector3 target, Quaternion body, float t, float lasts) => SailorSums.Reach(i, shoulder, arm, target, body, t, lasts);
     public Vector3? TieAt { get; private set; }
     Bollard tieTo;
 
@@ -434,15 +426,13 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     static float Heading(Boat b)
     {
-        var fwd = Vector3.ProjectOnPlane(b.transform.forward, Vector3.up);
-        return fwd.sqrMagnitude > 1e-4f ? Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg : 0f;
+        return AboardSums.Heading(b.transform.forward);
     }
 
     static Vector3 Within(BoatDesign d, Vector3 local)
     {
-        local.z = Mathf.Clamp(local.z, -d.length * 0.42f, d.length * 0.42f);
-        float half = HullShape.HalfWidth(d, local.z) * (d.awash ? 0.9f : 0.6f);
-        local.x = Mathf.Clamp(local.x, -half, half);
+        local.z = SailorDeeds.WithinLength(local.z, d.length);
+        local.x = SailorDeeds.WithinWidth(local.x, HullShape.HalfWidth(d, local.z), d.awash);
         local.y = Floor(d);
         return local;
     }
@@ -472,8 +462,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         {
             var d = intent.lookAt - view.transform.position;
             float heading = boat != null ? Heading(boat) : 0f;
-            yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg - heading;
-            pitch = -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg;
+            SailorSums.LookedAt(d, heading, out yaw, out pitch);
         }
         intent = MenuGate.Gate(intent, MenuRows.Open);
         Shock.Step(GameClock.Step);
@@ -512,7 +501,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         yaw += look.x;
         if (Pose == Rest.Pose.Lying || OnEdge) yaw = Rest.Facing(yaw, BodyYaw);
         else BodyYaw = yaw;
-        pitch = Mathf.Clamp(pitch - look.y, -80f, Pose == Rest.Pose.Lying ? Rest.LieLowest : 85f);
+        pitch = SailorDeeds.Pitched(pitch, look.y, Pose == Rest.Pose.Lying);
 
         bool took = hand[0] && !held[0] || hand[1] && !held[1];
         closedNow[0] = hand[0] && !held[0];
@@ -572,7 +561,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         var local = near.transform.InverseTransformPoint(transform.position);
         float half = HullShape.HalfWidth(near.design, 0f);
         HangingOn = near;
-        HangAt = new Vector3(Mathf.Sign(local.x) * half, 0.05f, Mathf.Clamp(local.z, -near.design.length * 0.3f, near.design.length * 0.3f));
+        HangAt = SailorDeeds.HangGrip(local, half, near.design.length);
         Climb = 0f;
         Under = 0f;
         Diving = false;
@@ -644,11 +633,11 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     void PlaceEyesAndBody()
     {
-        float up = boat != null ? EyesAboard : standHeight, settles = 1f - Mathf.Exp(-GameClock.StepAtMost(0.05f) / 0.3f);
+        float up = boat != null ? EyesAboard : standHeight, settles = SailorDeeds.Settles(GameClock.StepAtMost(0.05f));
         restLowered = up - Rest.Eyes(Pose, boat != null, up);
         lowered = Mathf.Lerp(lowered, restLowered + (boat != null ? lean : 0f), settles);
         backBy = Mathf.Lerp(backBy, Rest.Back(Pose), settles);
-        var headBack = Quaternion.Euler(0f, BodyYaw, 0f) * Vector3.back * backBy;
+        var headBack = SailorDeeds.HeadBack(BodyYaw, backBy);
         foreach (var way in Ways)
             if (way.Places(this, headBack)) return;
     }

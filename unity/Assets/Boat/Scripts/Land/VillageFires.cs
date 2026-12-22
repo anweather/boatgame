@@ -45,7 +45,7 @@ public partial class Village
     public const int FlamesQueue = 3010;
     public const float BonfireReach = 8f, BonfireBright = 5.5f, BonfireLightUp = 0.7f, SparksRate = 60f, EmberLeast = 0.012f, EmberMost = 0.028f;
 
-    public static float Flicker(float t, int i) => 1f + 0.025f * Mathf.Sin(t * 10.7f + i * 2.3f) + 0.015f * Mathf.Sin(t * 23.1f + i * 1.1f) + 0.012f * Mathf.Sin(t * 4.3f + i * 0.7f);
+    public static float Flicker(float t, int i) => VillageLights.Flicker(t, i);
 
     ParticleSystem sparks, licks;
 

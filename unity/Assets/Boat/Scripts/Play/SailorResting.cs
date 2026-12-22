@@ -41,10 +41,7 @@ public partial class Sailor
 
     public static bool InBed(Vector3 feet, Rest.Pose pose)
     {
-        if (pose != Rest.Pose.Lying) return false;
-        foreach (var p in VillagePlaces)
-            if (p.kind == RestingPlaces.Kind.Bed && new Vector2(p.at.x - feet.x, p.at.z - feet.z).magnitude < RestingPlaces.Room && Mathf.Abs(p.at.y - feet.y) < 0.5f) return true;
-        return false;
+        return pose == Rest.Pose.Lying && SailorSums.InBed(VillagePlaces, feet, pose);
     }
 
     void StandUp()
@@ -125,7 +122,7 @@ public partial class Sailor
         return Rest.CanLie(ground, g) && water - g < Rest.Wet;
     }
 
-    static bool OnBoard(BoatDesign d, Vector3 local) => Mathf.Abs(local.z) <= d.length * 0.5f && Mathf.Abs(local.x) <= HullShape.HalfWidth(d, local.z);
+    static bool OnBoard(BoatDesign d, Vector3 local) => Mathf.Abs(local.z) <= d.length * 0.5f && AboardSums.OnBoard(d.length, HullShape.HalfWidth(d, local.z), local);
 
     bool SitAboard()
     {
@@ -135,7 +132,7 @@ public partial class Sailor
         for (float s = Rest.EdgeStep; s <= Rest.EdgeReach + 1e-4f; s += Rest.EdgeStep)
         {
             if (OnBoard(d, feet + way * s)) continue;
-            feet += way * Mathf.Max(0f, s - Rest.EdgeIn);
+            feet += AboardSums.ToTheEdge(way, s, Rest.EdgeIn);
             feet.y = Floor(d);
             return true;
         }
@@ -146,6 +143,6 @@ public partial class Sailor
     {
         var d = boat.design;
         var head = feet + HeadBack;
-        return OnBoard(d, head) && Mathf.Abs(head.x) <= HullShape.HalfWidth(d, head.z) * (d.awash ? 0.95f : 0.8f);
+        return OnBoard(d, head) && AboardSums.LiesWithin(head.x, HullShape.HalfWidth(d, head.z), d.awash);
     }
 }

@@ -53,6 +53,27 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   holds a swimmer's eyes that far under the surface over it, within play's own limits (25 m, and 0.7 m over the
   seabed), breath kept full; `null` lets go. `SailorIntent`, `ScriptedIntent`, `MenuGate` and `Grip`
   are plain C# in the core (`SailorIntentTests`).
+- **The player's sums in the core** (R47): the MonoBehaviours and the `Sailor`'s parts read the world and set the
+  scene; the sums they ask are plain C# the core builds and tests (`core/Tests.Player/`: `PlayerBodyTests`,
+  `PlayerMovesTests`, `PlayerWatchTests`). `ArmsAndLegs` (from `Arms`): the two-bone reach, the shoulders, the neck,
+  the hips and the bones drawn. `BodyPose` (from `RobotBody`): the pace shown, standing, laid out, the swim stroke and
+  kick, the lean over, the seat's and the edge's feet, the tube's mesh. `SailorSums` (from `Sailor` and its parts): a
+  touch, a jump, a fall, the swim and the breath, the walk, the oars, the sheet and the halyard, sliding off a deck, a
+  gust's throw, a bed, a ladder's drop. `SailorDeeds` (from `SailorKnocked`, `SailorFlying`, `SailorSand`,
+  `SailorView`, `SailorHanging`, `SailorClimbing`, `SailorFeet`, `SailorSwimming`, `Sailor`): a blow's stagger and
+  its lines, flight, the hands at the sand, a hull's side climbed, the ladder, the steps on foot, the dive.
+  `AboardSums` (from `SailorAboard`, `SailorHands`, `SailorResting`): the harpoon gun's trigger, a mate pulled
+  aboard, the eyes' jolt and spring, the view widening, a carried thing, the hips and feet, the hull's edge.
+  `FramePhases` is the core's half (the frame's phases timed from ticks given it); `FramePhasesHooked.cs` hooks it
+  into the player loop and reads `GameClock.Ticks`. `HurryWatch` (from `Hurrying`): the weather's signs ahead, a
+  break told once, the wind's direction, the HURRY and PASSING lines. `CrewChartFeed` (from `CrewChart`): how far
+  the eyes see, the slowest boat, ashore, a landing, the village visited. `ChartSheetPlan` (from `ChartSheet`): the
+  picture's rows turned, the daylight on the sheet, the village's lectern, a sheet looked at. `ChafedSheetsShown`
+  (from `ChafedSheets`): a frayed sheet's strands and a parted one flogging. `TrailedLinePlan` (from
+  `TrailedLines`): a line's place by its name, its coil, its float bobbing, the BITE lines. `HelmKeys` (from `Helm`)
+  and `HelmSums` (from `Autopilot` and `BoatCamera`): the sail, the oars, the motor, the rudder, the wind keys, the
+  autopilot's helm and the camera that follows the boat. `StormArrivalLog` (from `StormArrival`): a storm's signs,
+  its slow frames and the report.
 - **Aboard:** it slides off a deck tilted past 20 degrees on a raft, 30 on a
   hull, unless a hand is on something fixed; it steps aside from crew nearer
   than 0.45 m (`KeepRoom`). It kneels aboard (`eyeHeight`, 1.0 m) but on the ship, where it stands (`EyesAboard`:

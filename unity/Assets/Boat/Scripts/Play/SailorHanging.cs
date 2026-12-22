@@ -13,9 +13,9 @@ public partial class Sailor
         }
         var grip = on.transform.TransformPoint(HangAt);
         float water = sea.Here ? sea.HeightAt(grip) : grip.y;
-        float need = (on.design.awash ? climbRaft : climbHull) * (1f + 0.25f * (sea.Here ? sea.Weather.windStrength : 0f));
-        bool hauling = held[0] && held[1] && move.y > 0.3f;
-        Climb = hauling ? Climb + dt / need : Mathf.Max(0f, Climb - dt * 0.6f);
+        float need = SailorDeeds.ClimbNeeds(on.design.awash, climbRaft, climbHull, sea.Here ? sea.Weather.windStrength : 0f);
+        bool hauling = SailorDeeds.Hauling(held, move);
+        Climb = SailorDeeds.Climbed(Climb, hauling, dt, need);
         if (Climb >= 1f)
         {
             HangingOn = null;
@@ -23,16 +23,12 @@ public partial class Sailor
             Board(on, grip);
             return true;
         }
-        var outward = grip - on.transform.position;
-        outward.y = 0f;
-        outward = outward.sqrMagnitude > 1e-4f ? outward.normalized : Vector3.forward;
-        float eye = Mathf.Max(water + headAbove, grip.y - 0.25f) + Climb * 0.75f;
-        at = new Vector3(grip.x, eye - standHeight, grip.z) + outward * Mathf.Lerp(0.4f, 0.1f, Climb);
+        at = SailorDeeds.HangingAt(grip, SailorDeeds.Outward(grip, on.transform.position), water, headAbove, standHeight, Climb);
         Swimming = true;
         Under = 0f;
         floatAt = water;
         CouldBoard = on;
-        moving = Mathf.Lerp(moving, hauling ? 1f : 0f, 1f - Mathf.Exp(-dt / 0.25f));
+        moving = SailorDeeds.Moving(moving, hauling ? 1f : 0f, dt);
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
         return true;
     }

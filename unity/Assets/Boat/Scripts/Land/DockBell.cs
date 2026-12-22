@@ -30,13 +30,7 @@ public class DockBell : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    bool LookedAt(Transform eye, float reach)
-    {
-        var to = Bell - eye.position;
-        float t = Vector3.Dot(to, eye.forward);
-        if (t < 0f || t > reach) return false;
-        return (eye.position + eye.forward * t - Bell).magnitude < Round;
-    }
+    bool LookedAt(Transform eye, float reach) => Pointing.AtPoint(eye.position, eye.forward, reach, Bell, Round);
 
     void Update()
     {

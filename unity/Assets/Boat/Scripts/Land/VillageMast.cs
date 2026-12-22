@@ -236,16 +236,7 @@ public class VillageMast : MonoBehaviour
 
     bool LookedAt(Transform eye, float reach, out Vector3 point)
     {
-        var axis = transform.forward;
-        var end = transform.position - axis * (Length * 0.5f);
-        var w = eye.position - end;
-        float b = Vector3.Dot(axis, eye.forward), d = Vector3.Dot(axis, w), e = Vector3.Dot(eye.forward, w);
-        float under = 1f - b * b;
-        float s = under > 1e-4f ? Mathf.Clamp((d - b * e) / under, 0f, Length) : 0f;
-        point = end + axis * s;
-        float t = Vector3.Dot(point - eye.position, eye.forward);
-        if (t < 0f || t > reach) return false;
-        return (eye.position + eye.forward * t - point).magnitude < Thick + 0.3f;
+        return Pointing.AtRod(eye.position, eye.forward, reach, transform.position, transform.forward, Length, Thick, out point);
     }
 
     void Update()

@@ -6,8 +6,8 @@ public class Lightnings : MonoBehaviour
 {
     public static Lightnings Instance { get; private set; }
 
-    public const float FlashFor = 0.6f;
-    public const long FromTheStorm = -1;
+    public const float FlashFor = StormsInPlay.FlashFor;
+    public const long FromTheStorm = StormsInPlay.FromTheStorm;
 
     sealed class Gathering
     {
@@ -262,10 +262,8 @@ public class Lightnings : MonoBehaviour
         if (me == null || !ReferenceEquals(me.Deck, boat)) return;
         var feet = boat.transform.InverseTransformPoint(me.transform.position);
         var foot = MastLightning.Head(d, m);
-        float overDeck = feet.y - MastLightning.DeckOf(d);
-        float fromMast = new Vector2(feet.x - foot.x, feet.z - foot.z).magnitude;
-        if (fromMast < 1.5f && LightningStrike.ThrowsDown(overDeck, Rules)) Knock($"thrown down from {overDeck:0.0} m up her mast");
-        else if (LightningStrike.SideFlash(fromMast, Rules)) Knock($"the side flash {fromMast:0.0} m from her mast's foot");
+        string knocked = StormsInPlay.MastKnock(feet, foot, MastLightning.DeckOf(d), Rules);
+        if (knocked != null) Knock(knocked);
     }
 
     bool Spared(string why)
@@ -297,7 +295,7 @@ public class Lightnings : MonoBehaviour
     void OnGUI()
     {
         using var cost = Cost.Of("Lightnings.OnGUI");
-        float a = 1f - (GameClock.Time - flashedAt) / FlashFor;
+        float a = StormsInPlay.Flash(GameClock.Time, flashedAt);
         if (a <= 0f || Event.current.type != EventType.Repaint) return;
         var was = GUI.color;
         GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(a) * 0.85f);

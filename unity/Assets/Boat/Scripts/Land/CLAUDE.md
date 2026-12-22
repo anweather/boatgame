@@ -11,6 +11,16 @@
   `LooseThingsMade.cs` (making each kind), `LooseThingsTimber.cs` (hauling and towing timber), `LooseThingsHands.cs` (carrying, looking,
   taking and letting go) and `LooseThingsShared.cs` (`LooseShared`, following the host, the save). A change goes in the file of its job;
   a new job gets a file of its own, each under 600 lines.
+- **Plain parts in the core (R47, part A):** a scene class keeps thin forwarders to plain classes `core/World/World.csproj` compiles,
+  so a sum is changed and tested there (`core/Tests.Land/`): `ShrineShape` and `ShrineShapes` (the shrine's stones, timber, carving and
+  shells, from `Shrine`), `CastawayPlaces` (the castaway start's crossing, storm, valley and glass places, from `Castaway`),
+  `VillagePatchesPlan` (burnt thatch, scorches and charred wall panels, from `VillagePatches`), `GamePostHand` and `GamePostState`
+  (a hand's strike, hold and let go, the round's state written and read, from `GamePost`), `WashUpPlan` (adrift, lost and the shores,
+  from `WashUp`), `KitRoofs` (the kit's roofs, banded, taken off and put back, from `BuildingKit`), `HeapShared` (from `Sandcastles.cs`),
+  `VillageLights` (the glow, daylight, the fire's logs and sticks, the rooms' light, from `Village`), `HutInside` (a hut's rafters, net
+  and flax, from `VillageHuts`), `DockPlan` (where the dock's things stand, from `VillageDock`), `VillageStandInsPlan` (from
+  `VillageStandIns`), `Pointing` (a look on a point or a rod, from `GamePost`, `DockBell`, `WorldSwitch` and `VillageMast`),
+  `SandcastleAim` (which mound a mould would stamp, from `Sandcastles`) and `TowLine` (from `Tow`).
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`; the quick scripted run's hash; the golden views (the dock, the hill, a hut). The rest of this file is its detail and its gotchas.
 
 ## How fire looks (X31)
@@ -885,3 +895,22 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   woven sail.
 - The scripted run's `16` lines: the open sea before the wind held by hand,
   under each sail in turn (the whole run only).
+
+## In the core (R47)
+
+An island's making and the stands' plain rules build in the plain-C# core (`core/World/World.csproj`, tested in
+`core/Tests.Land/RaisingMadeTests.cs`); each is the plain half of a partial class whose other half, in the file
+of the class's own name, does the Unity work:
+
+- `Raising/RaisedIslandMade.cs` (`RaisedIsland`: the grid, layers, fine ground, shade, what stands, each step's
+  made state), `Raising/RaisingStepMade.cs` (`RaisingStep`: the orders, `Make`, every step found), and each step's
+  making: `GroundStepMade` (the grid, its holes, tiles, layers and far grid; packing for the mesh is
+  `GroundStep.PackForTheMesh` in Unity), `CliffRockStepMade` (which level a chunk shows, `JointRows`),
+  `RocksStepMade`, `PathStonesStepMade`, `WaterfallStepMade`, `OldShrineStepMade`, `FlaxStepMade`, `PalmsStepMade`,
+  `GroundLookStepMade`, `PlantsStepMade`; `CliffsStep` whole.
+- The stands: `PlantStandShapes` (the plants' kinds and shapes), `FloraStandShapes` (the flora's kinds, slots and
+  shapes), `ForestStandShapes` (the trees' shade and shapes), `PalmStandLevels` (the palms' lines and sides).
+- `Flax.cs` (where flax grows; what is left by the clock, the pulls and the mesh are `FlaxInPlay.cs`), `Torches.cs`,
+  `Moulds.cs`.
+
+A making step's new code that needs Unity (a mesh, `Bounds`, a texture, `GameClock`) goes in its Unity half.

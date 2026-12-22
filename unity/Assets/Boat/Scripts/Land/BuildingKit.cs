@@ -12,18 +12,15 @@ public class BuildingKit : MonoBehaviour
     readonly HashSet<Transform> parts = new();
     static Mesh roundRoof, squareRoof, longRoof, roundRoofPlain, squareRoofPlain, longRoofPlain;
     static readonly int TreesId = Shader.PropertyToID("_Trees");
-    const int RoofKinds = 3;
-    readonly List<Matrix4x4>[] roofs = { new(), new(), new() };
+    const int RoofKinds = KitRoofs.Kinds;
+    readonly KitRoofs kept = new();
     readonly GraphicsBuffer[] roofBuffers = new GraphicsBuffer[RoofKinds * 2];
     readonly MaterialPropertyBlock[] roofBlocks = new MaterialPropertyBlock[RoofKinds * 2];
-    readonly bool[] roofsChanged = new bool[RoofKinds * 2];
     Material straw;
     Bounds roofBounds;
-    readonly Vector2[] roofBands = { new Vector2(0f, 1f), Vector2.zero };
-    bool roofsBanded;
     public const float RoofsDrawnTo = 600f;
 
-    public int Roofs => roofs[0].Count + roofs[1].Count + roofs[2].Count;
+    public int Roofs => kept.Count;
 
     public IEnumerable<Material> Made => MaterialFaces.Materials.Made;
 
@@ -46,30 +43,30 @@ public class BuildingKit : MonoBehaviour
         if (cam == null || Roofs == 0) return;
         if (straw == null && Shader.Find(Islands.ForestTreeShader) is { } shader) straw = new Material(shader) { name = "Thatch, frayed", hideFlags = HideFlags.DontSave };
         if (straw == null) return;
-        if (!roofsBanded && (roofBounds.ClosestPoint(cam.transform.position) - cam.transform.position).magnitude > RoofsDrawnTo) return;
+        if (!kept.banded && (roofBounds.ClosestPoint(cam.transform.position) - cam.transform.position).magnitude > RoofsDrawnTo) return;
         roundRoof ??= RoofMesh(ThatchShape.Build(20, 1), "Thatch, round");
         squareRoof ??= RoofMesh(ThatchShape.Build(4, 2), "Thatch, four sides");
         longRoof ??= RoofMesh(ThatchShape.Long(20, 3), "Thatch, long");
         roundRoofPlain ??= RoofMesh(ThatchShape.Plain(20), "Thatch, round, plain");
         squareRoofPlain ??= RoofMesh(ThatchShape.Plain(4), "Thatch, four sides, plain");
         longRoofPlain ??= RoofMesh(ThatchShape.Long(ThatchShape.Plain(20)), "Thatch, long, plain");
-        for (int level = 0; level < (roofsBanded ? 2 : 1); level++)
+        for (int level = 0; level < (kept.banded ? 2 : 1); level++)
         {
-            if (roofsBanded && !TreeLevels.Drawn(roofBands[level])) continue;
+            if (kept.banded && !TreeLevels.Drawn(kept.bands[level])) continue;
             for (int k = 0; k < RoofKinds; k++)
             {
-                var list = roofs[k];
+                var list = kept.roofs[k];
                 if (list.Count == 0) continue;
                 int i = level * RoofKinds + k;
-                if (roofBuffers[i] == null || roofsChanged[i])
+                if (roofBuffers[i] == null || kept.changed[i])
                 {
                     if (roofBuffers[i] == null || roofBuffers[i].count != list.Count)
                     {
                         roofBuffers[i]?.Release();
                         roofBuffers[i] = new GraphicsBuffer(GraphicsBuffer.Target.Structured, list.Count, 64);
                     }
-                    roofBuffers[i].SetData(roofsBanded ? Banded(list, roofBands[level]) : list);
-                    roofsChanged[i] = false;
+                    roofBuffers[i].SetData(kept.banded ? KitRoofs.Banded(list, kept.bands[level]) : list);
+                    kept.changed[i] = false;
                 }
                 var block = roofBlocks[i] ??= new MaterialPropertyBlock();
                 block.SetBuffer(TreesId, roofBuffers[i]);
@@ -80,26 +77,9 @@ public class BuildingKit : MonoBehaviour
         }
     }
 
-    public void BandRoofs(Vector2 whole, Vector2 plain)
-    {
-        if (roofsBanded && whole == roofBands[0] && plain == roofBands[1]) return;
-        roofsBanded = true;
-        for (int k = 0; k < RoofKinds; k++)
-        {
-            if (whole != roofBands[0]) roofsChanged[k] = true;
-            if (plain != roofBands[1]) roofsChanged[RoofKinds + k] = true;
-        }
-        roofBands[0] = whole;
-        roofBands[1] = plain;
-    }
+    public void BandRoofs(Vector2 whole, Vector2 plain) => kept.Band(whole, plain);
 
-    public void UnbandRoofs()
-    {
-        roofsBanded = false;
-        roofBands[0] = new Vector2(0f, 1f);
-        roofBands[1] = Vector2.zero;
-        for (int i = 0; i < roofsChanged.Length; i++) roofsChanged[i] = true;
-    }
+    public void UnbandRoofs() => kept.Unband();
 
     static Mesh RoofOf(int k, bool whole) => k switch
     {
@@ -107,13 +87,6 @@ public class BuildingKit : MonoBehaviour
         1 => whole ? squareRoof : squareRoofPlain,
         _ => whole ? longRoof : longRoofPlain,
     };
-
-    static List<Matrix4x4> Banded(List<Matrix4x4> list, Vector2 band)
-    {
-        var banded = new List<Matrix4x4>(list.Count);
-        foreach (var m in list) banded.Add(TreeLevels.Banded(m, band));
-        return banded;
-    }
 
     static Mesh RoofMesh(ForestShapes.Shape s, string name)
     {
@@ -133,44 +106,12 @@ public class BuildingKit : MonoBehaviour
         var b = new Bounds(new Vector3(p.x, p.y, p.z), at.lossyScale * (2.5f * (1f + ThatchShape.Ridge)));
         if (Roofs == 0) roofBounds = b;
         else roofBounds.Encapsulate(b);
-        roofs[k].Add(at);
-        roofsChanged[k] = roofsChanged[k + RoofKinds] = true;
+        kept.Add(k, at);
     }
 
-    public bool Unroof(Vector3 at)
-    {
-        for (int k = 0; k < RoofKinds; k++)
-        {
-            var list = roofs[k];
-            for (int i = 0; i < list.Count; i++)
-            {
-                var p = list[i].GetColumn(3);
-                if ((new Vector3(p.x, p.y, p.z) - at).sqrMagnitude > 0.01f) continue;
-                unroofed.Add((k, list[i]));
-                list.RemoveAt(i);
-                roofsChanged[k] = roofsChanged[k + RoofKinds] = true;
-                return true;
-            }
-        }
-        return false;
-    }
+    public bool Unroof(Vector3 at) => kept.Unroof(at);
 
-    readonly List<(int kind, Matrix4x4 at)> unroofed = new();
-
-    public bool Reroof(Vector3 at)
-    {
-        for (int i = 0; i < unroofed.Count; i++)
-        {
-            var (k, m) = unroofed[i];
-            var p = m.GetColumn(3);
-            if ((new Vector3(p.x, p.y, p.z) - at).sqrMagnitude > 0.01f) continue;
-            unroofed.RemoveAt(i);
-            roofs[k].Add(m);
-            roofsChanged[k] = roofsChanged[k + RoofKinds] = true;
-            return true;
-        }
-        return false;
-    }
+    public bool Reroof(Vector3 at) => kept.Reroof(at);
 
     public Material For(KitLook look, KitTheme theme = KitTheme.Home, bool wet = false) => Of(look, theme, wet);
 
