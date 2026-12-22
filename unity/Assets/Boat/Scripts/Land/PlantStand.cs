@@ -2,21 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The home island's plants in the scene (B212): BeachPlants', InlandPlants' and FallenPalms' pieces in squares of the island, each square's places worked out once, drawn many at a time with Boat/Forest Tree from a buffer of their places as the forest's trees are (ForestStand): the low ones only within Low of the eye, the bushes, screwpines and fallen palms within High, none in a square out of the view; a square crossing Low or High thins its plants away (or in) over TreeLevels.FadeSeconds (F49) rather than stopping, each place carrying its dither band (TreeLevels.Banded), and one out of the view takes its levels at once. Each kind of plant takes its own range of hue and brightness and its leaves' undersides from the flora palette (F60), and shrubs cast no shadow; the morning glory's trumpets open from 5:30 and close at 13:00 (ShoreShapes.GloryOpen). Islands makes it with the island and draws it while the island itself is shown.
-public sealed class PlantStand
+public sealed partial class PlantStand
 {
-    public enum Kind { Vine, SeaGrass, Driftwood, Weed, Shells, Bush, FloweringBush, Screwpine, Fern, Thicket, FallenPalm, RottenPalm }
-
-    public const float Square = 48f, Low = TreeLevels.PlantsLowTo, High = TreeLevels.PlantsHighTo;
     static readonly int TreesId = Shader.PropertyToID("_Trees"), TintId = Shader.PropertyToID("_Tint"), UndersidesId = Shader.PropertyToID("_Undersides"), LeafFlashId = Shader.PropertyToID("_LeafFlash"), FootLightId = Shader.PropertyToID("_FootLight");
-    public const float OpenSkyFoot = 1f;
-    public const float FlashCalm = 0.055f, FlashGale = 0.095f, Glossiest = 0f;
-
-    public static Vector4 Flash;
-
     static float Hour => SkyInScene.Handed != null && SkyInScene.Handed.Here ? SkyInScene.Handed.Hour : 12f;
-
-    public static Vector4 FlashOf(SwayPlan.Now wind) => new Vector4(Mathf.Clamp01((wind.flapSlow + wind.flapFast - FlashCalm) / (FlashGale - FlashCalm)), wind.slowPhase, 0f, 0f);
-    static readonly int Kinds = System.Enum.GetValues(typeof(Kind)).Length;
 
     sealed class Patch
     {
@@ -26,7 +15,6 @@ public sealed class PlantStand
 
     static Mesh[] meshes;
     static Mesh gloryClosed;
-    static ForestShapes.Shape gloryClosedShape;
     readonly List<Patch> patches = new();
     readonly Material material;
     readonly List<Matrix4x4>[] near = new List<Matrix4x4>[Kinds];
@@ -36,35 +24,6 @@ public sealed class PlantStand
     Bounds extent;
 
     public int[] Counts { get; } = new int[Kinds];
-
-    public static bool Small(Kind k) => k == Kind.Vine || k == Kind.SeaGrass || k == Kind.Weed || k == Kind.Shells || k == Kind.Fern;
-
-    public static bool UnderOpenSky(Kind k) => k <= Kind.Shells;
-
-    public static bool Shadowless(Kind k) => Small(k) || k == Kind.Bush || k == Kind.FloweringBush || k == Kind.Thicket;
-
-    public static FloraKind? Flora(Kind k) => k switch
-    {
-        Kind.Vine => FloraKind.MorningGlory,
-        Kind.SeaGrass => FloraKind.SeaGrassTuft,
-        Kind.Bush => FloraKind.Bush,
-        Kind.FloweringBush => FloraKind.FloweringBush,
-        Kind.Screwpine => FloraKind.Screwpine,
-        Kind.Fern => FloraKind.Fern,
-        Kind.Thicket => FloraKind.Thicket,
-        _ => null,
-    };
-
-    public static Kind Of(BeachPlants.Kind k) => (Kind)(int)k;
-
-    public static Kind Of(InlandPlants.Kind k) => k switch
-    {
-        InlandPlants.Kind.Bush => Kind.Bush,
-        InlandPlants.Kind.FloweringBush => Kind.FloweringBush,
-        InlandPlants.Kind.Screwpine => Kind.Screwpine,
-        InlandPlants.Kind.Fern => Kind.Fern,
-        _ => Kind.Thicket,
-    };
 
     public PlantStand(IslandPlan plan, List<BeachPlants.Piece> beach, List<InlandPlants.Piece> inland, List<FallenPalms.Log> fallen, Material material)
     {
@@ -98,24 +57,6 @@ public sealed class PlantStand
         }
         foreach (var p in inland) Add(Of(p.kind), c + p.at + Vector3.down * 0.05f, Quaternion.Euler(0f, p.turn, 0f), p.size);
         foreach (var f in fallen) Add(f.rotten ? Kind.RottenPalm : Kind.FallenPalm, c + f.middle + Vector3.down * f.across * 0.6f, Quaternion.LookRotation(f.way, Vector3.up), new Vector3(f.across, f.across, f.length));
-    }
-
-    static ForestShapes.Shape[] shapes;
-    static readonly object shaping = new();
-    static readonly string[] Names = { "Vine", "Sea grass", "Driftwood", "Weed", "Shells", "Bush", "Flowering bush", "Screwpine", "Fern", "Thicket", "Fallen palm", "Rotten palm" };
-
-    public static void Prepare()
-    {
-        lock (shaping)
-        {
-            shapes ??= new[]
-            {
-                ShoreShapes.Make(FloraKind.MorningGlory, 0, true), PlantShapes.SeaGrass(), PlantShapes.Driftwood(), PlantShapes.Weed(), PlantShapes.Shells(),
-                PlantShapes.Bush(false), PlantShapes.Bush(true), PlantShapes.Screwpine(), PlantShapes.Fern(), PlantShapes.Thicket(),
-                PlantShapes.FallenPalm(false), PlantShapes.FallenPalm(true),
-            };
-            gloryClosedShape ??= ShoreShapes.GloryClosed();
-        }
     }
 
     static void Shapes()

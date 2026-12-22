@@ -20,10 +20,10 @@ public partial class Sailor
         Climbing = ladder;
         ClimbedTo = t;
         var facing = ShipClimb.Facing(ladder);
-        yaw = Mathf.Atan2(facing.x, facing.z) * Mathf.Rad2Deg;
-        pitch = Mathf.Clamp(pitch, -20f, 20f);
+        yaw = SailorDeeds.Faced(facing);
+        pitch = SailorDeeds.LadderPitch(pitch);
         StandUp();
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CLIMB took the {0}'s ladder at {1:0.0} m", ShipClimb.Of(ladder).mast.name, t));
+        Debug.Log(SailorDeeds.Climbed(ShipClimb.Of(ladder).mast.name, t));
         return true;
     }
 
@@ -39,8 +39,8 @@ public partial class Sailor
         if (both)
         {
             float was = ClimbedTo;
-            ClimbedTo = Mathf.Clamp(ClimbedTo + move.y * ShipClimb.Speed * GameClock.Step, 0f, ShipClimb.Top(i));
-            moving = Mathf.Lerp(moving, Mathf.Abs(ClimbedTo - was) > 1e-5f ? 1f : 0f, 1f - Mathf.Exp(-GameClock.Step / 0.25f));
+            ClimbedTo = SailorDeeds.LadderClimbed(ClimbedTo, move.y, ShipClimb.Speed, GameClock.Step, ShipClimb.Top(i));
+            moving = SailorDeeds.Moving(moving, SailorDeeds.Moved(was, ClimbedTo) ? 1f : 0f, GameClock.Step);
             if (move.y > 0.3f && ShipClimb.AtTheTop(i, ClimbedTo) && ShipClimb.ToTheNest(i))
             {
                 OffTheLadder(ShipClimb.StepOffAtHead(i), "into the crow's nest");
@@ -74,14 +74,10 @@ public partial class Sailor
         var from = ShipClimb.FeetAt(Climbing, ClimbedTo);
         if (!quiet) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CLIMB let go of the {0}'s ladder {1:0.0} m up: dropped", ShipClimb.Of(Climbing).mast.name, ClimbedTo));
         Climbing = -1;
-        var under = new Vector3(from.x, from.y, from.z);
-        under.x = Mathf.Clamp(under.x, -(ShipParts.Half(under.z) - 0.6f), ShipParts.Half(under.z) - 0.6f);
-        float y = ShipPlan.MainDeck;
-        foreach (var f in ShipParts.Floors)
-            if (f.Holds(under.x, under.z) && f.y <= from.y + 0.05f && f.y > y) y = f.y;
+        float y = SailorSums.LadderFloor(from, out var under);
         feet = new Vector3(under.x, y, under.z);
         transform.localPosition = feet;
-        dipSpeed -= Mathf.Min(Mathf.Sqrt(2f * 9.81f * Mathf.Max(0f, from.y - y)), 6f) * joltBy;
+        dipSpeed -= SailorSums.Dropped(from.y, y, joltBy);
     }
 
     Vector3 ClimbEyes() => boat.transform.TransformPoint(ShipClimb.EyesAt(Climbing, ClimbedTo));
@@ -91,7 +87,7 @@ public partial class Sailor
         int i = Climbing;
         var eyes = ClimbEyes();
         var facing = ShipClimb.Facing(i);
-        float bodyYaw = Heading(boat) + Mathf.Atan2(facing.x, facing.z) * Mathf.Rad2Deg;
+        float bodyYaw = Heading(boat) + SailorDeeds.Faced(facing);
         var tilt = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, boat.transform.up), rideShare);
         var turn = tilt * Quaternion.Euler(pitch, Heading(boat) + yaw, 0f);
         view.transform.SetPositionAndRotation(eyes, turn);
@@ -109,13 +105,13 @@ public partial class Sailor
         {
             arms.Pose(eyes, body, at[0], at[1], turn);
             var feetAt = transform.position;
-            arms.Stand(eyes, body, feetAt + Vector3.up * 0.9f, feetAt + body * new Vector3(-0.13f, 0.05f, 0f), feetAt + body * new Vector3(0.13f, 0.05f, 0f), body * Vector3.forward);
+            arms.Stand(eyes, body, feetAt + Vector3.up * 0.9f, SailorDeeds.LadderFoot(feetAt, body, 0), SailorDeeds.LadderFoot(feetAt, body, 1), body * Vector3.forward);
         }
         if (robot != null)
         {
             robot.Deck = boat;
             robot.DeckFloor = feet.y;
-            robot.Pose(eyes, bodyYaw, 0f, Mathf.Max(0f, RobotBody.EyeHeight - (eyes.y - transform.position.y)), false, pitch, at[0], at[1], null, Rest.Pose.Up, false);
+            robot.Pose(eyes, bodyYaw, 0f, SailorDeeds.LadderLowered(RobotBody.EyeHeight, eyes.y, transform.position.y), false, pitch, at[0], at[1], null, Rest.Pose.Up, false);
         }
     }
 

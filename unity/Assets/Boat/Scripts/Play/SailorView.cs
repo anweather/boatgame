@@ -49,9 +49,7 @@ public partial class Sailor
     Vector3 LeanedAhead()
     {
         if (robot == null) return Vector3.zero;
-        var by = robot.HeadLeanedBy;
-        by.y = 0f;
-        return by;
+        return SailorDeeds.LeanedFlat(robot.HeadLeanedBy);
     }
 
     public Vector3 DrawnFrom { get; private set; }
@@ -86,8 +84,8 @@ public partial class Sailor
             var r = ownBody[i];
             if (r == null) continue;
             bool castsNone = ownBodyShadows[i] == UnityEngine.Rendering.ShadowCastingMode.Off;
-            r.shadowCastingMode = on || castsNone ? ownBodyShadows[i] : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
-            r.forceRenderingOff = !on && castsNone;
+            r.shadowCastingMode = SailorDeeds.CastsShadowOnly(on, castsNone, out bool off) ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : ownBodyShadows[i];
+            r.forceRenderingOff = off;
         }
     }
 
@@ -130,13 +128,13 @@ public partial class Sailor
             if (hits[i].distance > 0f) open = Mathf.Min(open, hits[i].distance);
             else if (!hits[i].collider.transform.IsChildOf(transform) && hits[i].collider.Raycast(new Ray(from, way), out var touching, most)) open = Mathf.Min(open, touching.distance);
         }
-        if (GameClock.Time - boatsFound > 2f || GameClock.Time < boatsFound)
+        if (SailorDeeds.BoatsLookedAgain(GameClock.Time, boatsFound))
         {
             boatsFound = GameClock.Time;
             boatsNear = Every<Boat>.All;
         }
         foreach (var b in boatsNear)
-            if (b != null && (b.transform.position - from).sqrMagnitude < (most + 30f) * (most + 30f))
+            if (b != null && SailorDeeds.BoatNear(b.transform.position, from, most))
                 open = Mathf.Min(open, b.Rig.SailCut(from, from + way * most) * most);
         return open;
     }

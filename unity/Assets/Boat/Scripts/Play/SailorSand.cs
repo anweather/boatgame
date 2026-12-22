@@ -25,8 +25,7 @@ public partial class Sailor
     bool DigAtSand(Vector2 move, Vector2 look, bool[] hand)
     {
         var things = LooseThings.Instance;
-        bool free = (Pose == Rest.Pose.Crouched || Pose == Rest.Pose.Sitting) && !Swimming && !Diving && !InAir && HangingOn == null && Carrying == 0
-            && Holding[0] == null && Holding[1] == null && !Laden[0] && !Laden[1] && (things == null || things.InHand(0) == null && things.InHand(1) == null);
+        bool free = SailorDeeds.HandsFreeForSand(Pose, Swimming, Diving, InAir, HangingOn != null, Carrying, Holding[0] != null || Holding[1] != null, Laden[0] || Laden[1], things != null && (things.InHand(0) != null || things.InHand(1) != null));
         bool can = free && (Digging || pitch >= SandLooksDown && SandAhead(transform.position, Quaternion.Euler(0f, BodyYaw, 0f)));
         if (!can)
         {
@@ -60,12 +59,12 @@ public partial class Sailor
     {
         var isles = Islands.Instance;
         if (isles == null) return false;
-        var p = feet + body * new Vector3(0f, 0f, (SandHome[0].y + SandHome[1].y) * 0.5f);
+        var p = SailorDeeds.SandAheadAt(feet, body, SandHome);
         var flat = new Vector2(p.x, p.z);
         var part = isles.GroundPartAt(flat);
         if (part == null) return false;
         float y = isles.HeightAt(flat);
-        return Mathf.Abs(y - feet.y) < 0.4f && LandLook.SandOn(isles.PlanAt(flat), new Vector2(p.x - part.transform.position.x, p.z - part.transform.position.z), y, 0.95f) >= 0.5f;
+        return SailorDeeds.SandLevel(y, feet.y) && SailorDeeds.SandEnough(LandLook.SandOn(isles.PlanAt(flat), new Vector2(p.x - part.transform.position.x, p.z - part.transform.position.z), y, 0.95f));
     }
 
     public static void PlaceSandHands(Vector3 feet, Quaternion body, Vector2[] offsets, Vector3[] at, Vector2[] flat)
@@ -73,7 +72,7 @@ public partial class Sailor
         var isles = Islands.Instance;
         for (int i = 0; i < 2; i++)
         {
-            var p = feet + body * new Vector3(offsets[i].x, 0f, offsets[i].y);
+            var p = SailorDeeds.SandHandAt(feet, body, offsets[i]);
             flat[i] = new Vector2(p.x, p.z);
             p.y = (isles != null ? isles.HeightAt(flat[i]) : feet.y) + SandOver;
             at[i] = p;

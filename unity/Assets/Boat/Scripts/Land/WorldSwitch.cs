@@ -24,13 +24,7 @@ public class WorldSwitch : MonoBehaviour
 
     void OnDisable() => all.Remove(this);
 
-    bool LookedAt(Transform eye, float reach)
-    {
-        var to = At - eye.position;
-        float t = Vector3.Dot(to, eye.forward);
-        if (t < 0f || t > reach) return false;
-        return (eye.position + eye.forward * t - At).magnitude < Round;
-    }
+    bool LookedAt(Transform eye, float reach) => Pointing.AtPoint(eye.position, eye.forward, reach, At, Round);
 
     void Update()
     {

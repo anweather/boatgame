@@ -4,7 +4,7 @@ using UnityEngine;
 [DefaultExecutionOrder(1000)]
 public class SpellCharm : MonoBehaviour, ICharm
 {
-    public const float RingSteps = 48, RestSeconds = 0.5f, InPalm = CharmShelfPlan.StoneSize * 0.35f;
+    public const float RingSteps = CharmHeld.RingSteps, RestSeconds = CharmHeld.RestSeconds, InPalm = CharmHeld.InPalm;
 
     public static int Made { get; private set; }
     public static int IconsDrawn { get; private set; }
@@ -43,7 +43,7 @@ public class SpellCharm : MonoBehaviour, ICharm
     Texture2D icon;
     readonly Vector3[] ringAt = new Vector3[(int)RingSteps];
 
-    public const int IconSize = 48;
+    public const int IconSize = CharmHeld.IconSize;
     static readonly System.Collections.Generic.Dictionary<string, System.Threading.Tasks.Task<Color[]>> iconsAhead = new();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -66,7 +66,7 @@ public class SpellCharm : MonoBehaviour, ICharm
 
     public static SpellCharm InHand(int hand, string kind = "meteor")
     {
-        var charm = new GameObject(kind == "wave" ? "Wave charm" : kind == "lightning" ? "Lightning charm" : kind == "iceberg" ? "Iceberg charm" : "Meteor charm").AddComponent<SpellCharm>();
+        var charm = new GameObject(CharmHeld.Name(kind)).AddComponent<SpellCharm>();
         charm.Kind = kind;
         if (kind == "iceberg") Icebergs.Ready();
         if (kind == "lightning") Lightnings.Ready();
@@ -85,7 +85,7 @@ public class SpellCharm : MonoBehaviour, ICharm
 
     public CharmKind KindSent => Wave ? CharmKind.Wave : Bolt ? CharmKind.Lightning : Berg ? CharmKind.Iceberg : CharmKind.Meteor;
 
-    string Says => Wave ? "WAVE CHARM" : Bolt ? "LIGHTNING CHARM" : Berg ? "ICEBERG CHARM" : "METEOR CHARM";
+    string Says => CharmHeld.Says(Kind);
 
     public bool OnLand { get; private set; }
 
@@ -204,7 +204,7 @@ public class SpellCharm : MonoBehaviour, ICharm
             CharmHands.Rumble(stage);
         }
         float share = CharmCasting.Share(Gathered);
-        float beat = stage == CharmCasting.Stage.Full ? 1f + 0.3f * Mathf.Sin(GameClock.Time * Mathf.PI * 2f * CharmGlow.BeatsPerSecond) : 1f;
+        float beat = CharmHeld.Beat(stage, GameClock.Time, 0.3f);
         ring.widthMultiplier = ringWidth * Mathf.Lerp(1.5f, 3f, share) * beat;
         stone.localScale = stoneSize * (1f + 0.5f * share);
         if (s.Down(other) && CharmHands.HandFree(s, other)) return;
@@ -269,15 +269,10 @@ public class SpellCharm : MonoBehaviour, ICharm
         var (x, z, _) = Wave ? RogueWave.Focus(cast, meteors.Play.Rules) : Bolt ? LightningStrike.Aim(cast, meteors.Play.Rules) : MeteorStrike.Landing(cast, meteors.Play.Rules);
         AimAt = new Vector3((float)x, (float)Meteors.GroundYAt(x, z), (float)z);
         OnLand = Wave && !Meteors.RogueAllowedAt(x, z);
-        ring.startColor = ring.endColor = OnLand ? new Color(0.55f, 0.55f, 0.55f, 0.8f) : Shown;
-        ringWidth = Mathf.Max(0.25f, Vector3.Distance(from, AimAt) * 0.004f);
+        ring.startColor = ring.endColor = OnLand ? CharmHeld.Refused : Shown;
+        ringWidth = CharmHeld.RingWidth(from, AimAt, 0.25f);
         ring.widthMultiplier = ringWidth;
-        float radius = Wave ? (float)meteors.Play.Rules.RogueFocusRadius * 0.5f : Bolt ? (float)meteors.Play.Rules.LightningStrikingDistance : (float)MeteorStrike.BurstRadiusOf(meteors.Play.Spell, 1, meteors.Play.Rules);
-        for (int i = 0; i < RingSteps; i++)
-        {
-            float a = i * Mathf.PI * 2f / RingSteps;
-            ringAt[i] = new Vector3(AimAt.x + Mathf.Cos(a) * radius, 0f, AimAt.z + Mathf.Sin(a) * radius);
-        }
+        CharmHeld.Ring(ringAt, AimAt, CharmHeld.AimRadius(Kind, meteors.Play.Spell, meteors.Play.Rules));
         LayRing();
     }
 
@@ -286,8 +281,8 @@ public class SpellCharm : MonoBehaviour, ICharm
         var plan = Icebergs.Planned(from, aim);
         AimAt = new Vector3((float)plan.X, (float)Meteors.GroundYAt(plan.X, plan.Z), (float)plan.Z);
         Refused = Icebergs.Refusal(plan);
-        ring.startColor = ring.endColor = Refused != null ? new Color(0.55f, 0.55f, 0.55f, 0.8f) : Shown;
-        ringWidth = Mathf.Max(0.3f, Vector3.Distance(from, AimAt) * 0.004f);
+        ring.startColor = ring.endColor = Refused != null ? CharmHeld.Refused : Shown;
+        ringWidth = CharmHeld.RingWidth(from, AimAt, 0.3f);
         ring.widthMultiplier = ringWidth;
         int i = 0;
         foreach (var (x, z) in plan.Outline(plan.X, plan.Z, 0.0, (int)RingSteps)) ringAt[i++] = new Vector3((float)x, 0f, (float)z);
@@ -311,7 +306,7 @@ public class SpellCharm : MonoBehaviour, ICharm
         {
             if (OnLand) return;
             meteors.CastWave(from, CastAt);
-            readyAt = GameClock.Time + (float)meteors.Play.Rules.RogueStartRadius / (float)(System.Math.Sqrt(WaveGroup.Gravity * meteors.Play.Rules.RogueLength / (2.0 * System.Math.PI)) / 2.0) + RestSeconds;
+            readyAt = GameClock.Time + CharmHeld.WaveRest(meteors.Play.Rules) + RestSeconds;
         }
         else if (Berg)
         {
@@ -424,7 +419,7 @@ public class SpellCharm : MonoBehaviour, ICharm
         transform.position = to;
     }
 
-    static float Across(Vector3 a, Vector3 b) => new Vector2(b.x - a.x, b.z - a.z).magnitude;
+    static float Across(Vector3 a, Vector3 b) => CharmHeld.Across(a, b);
 
     void OnGUI()
     {
@@ -436,7 +431,7 @@ public class SpellCharm : MonoBehaviour, ICharm
         bool full = Stage == CharmCasting.Stage.Full;
         var at = new Vector2(Screen.width * (Hand == 0 ? 0.4f : 0.6f), Screen.height * 0.88f);
         var c = Shown;
-        float back = size * (1.2f + 0.5f * share) * (full ? 1f + 0.08f * Mathf.Sin(GameClock.Time * Mathf.PI * 2f * CharmGlow.BeatsPerSecond) : 1f);
+        float back = CharmHeld.IconBack(size, share, full, GameClock.Time);
         GUI.color = new Color(c.r, c.g, c.b, 0.25f + 0.55f * share);
         GUI.DrawTexture(new Rect(at.x - back * 0.5f, at.y - back * 0.5f, back, back), CharmHands.Disc);
         GUI.color = new Color(1f, 1f, 1f, gatherFrom >= 0f ? 1f : 0.8f);

@@ -9,8 +9,8 @@ public partial class Village
     readonly List<VillageRoom> rooms = new();
     readonly List<(Light light, ParticleSystem flames, float size)> hearths = new();
     readonly List<Light> daylit = new();
-    public const float HearthBright = 3.2f, LampBright = 1.4f, HearthSize = 0.28f, LampSize = 0.12f, HearthUp = 0.25f, LampUp = 0.3f;
-    public const float DaylightBright = 2.4f, DaylightUp = 1.6f, DaylightReach = 1.15f, DaylightFrom = 6.4f, DaylightTo = 17.6f, DaylightRises = 1.2f;
+    public const float HearthBright = 3.2f, LampBright = 1.4f, HearthSize = 0.28f, LampSize = 0.12f, HearthUp = VillageLights.HearthUp, LampUp = 0.3f;
+    public const float DaylightBright = 2.4f, DaylightUp = 1.6f, DaylightReach = 1.15f, DaylightFrom = VillageLights.DaylightFrom, DaylightTo = VillageLights.DaylightTo, DaylightRises = VillageLights.DaylightRises;
     public static readonly Color DaylightColour = new(1f, 0.93f, 0.8f);
 
     public IReadOnlyList<VillageRoom> Rooms => rooms;
@@ -38,7 +38,7 @@ public partial class Village
         }
     }
 
-    public const float HearthEmbers = 0.12f, DoorIn = 0.3f, DoorEye = 1f, HutWallIn = 0.04f, RoomsLitWithin = 150f;
+    public const float HearthEmbers = VillageLights.HearthEmbers, DoorIn = VillageLights.DoorIn, DoorEye = VillageLights.DoorEye, HutWallIn = VillageLights.HutWallIn, RoomsLitWithin = 150f;
     readonly Vector4[] roomAt = new Vector4[IndoorLight.Rooms], roomSize = new Vector4[IndoorLight.Rooms], roomDoor = new Vector4[IndoorLight.Rooms], roomDoorTwo = new Vector4[IndoorLight.Rooms], roomFire = new Vector4[IndoorLight.Rooms], roomLamp = new Vector4[IndoorLight.Rooms];
     int roomsLit;
     bool roomsShown;
@@ -46,30 +46,7 @@ public partial class Village
     void Roomed()
     {
         foreach (var shown in GetComponentsInChildren<Renderer>(true)) shown.renderingLayerMask |= IndoorLight.Roomed;
-        foreach (var h in huts)
-        {
-            if (roomsLit >= IndoorLight.Rooms) break;
-            float floor = h.middle.y + HutPlan.FloorUp;
-            var inward = (h.middle - h.Door).normalized;
-            var door = h.Door + inward * DoorIn;
-            roomAt[roomsLit] = new Vector4(h.middle.x, floor, h.middle.z, 1f);
-            roomSize[roomsLit] = new Vector4(h.r - HutWallIn, h.peak + 0.5f, -1f, 0f);
-            roomDoor[roomsLit] = new Vector4(door.x, floor + DoorEye, door.z, h.wall - HutPlan.FloorUp);
-            roomFire[roomsLit] = new Vector4(h.middle.x, floor + HearthUp, h.middle.z, HearthEmbers);
-            roomsLit++;
-        }
-        foreach (var r in rooms)
-        {
-            if (roomsLit >= IndoorLight.Rooms) break;
-            float a = r.turn * Mathf.Deg2Rad;
-            var inward = new Vector3(r.floor.x - r.door.x, 0f, r.floor.z - r.door.z).normalized;
-            var door = r.door + inward * DoorIn;
-            roomAt[roomsLit] = new Vector4(r.floor.x, r.floor.y, r.floor.z, Mathf.Cos(a));
-            roomSize[roomsLit] = new Vector4(r.halfWide + HutWallIn, r.high + 0.5f, r.halfDeep + HutWallIn, -Mathf.Sin(a));
-            roomDoor[roomsLit] = new Vector4(door.x, r.floor.y + DoorEye, door.z, r.wall);
-            roomFire[roomsLit] = r.hearth ? new Vector4(r.fire.x, r.fire.y + HearthUp, r.fire.z, HearthEmbers) : Vector4.zero;
-            roomsLit++;
-        }
+        roomsLit = VillageLights.Rooms(huts, rooms, roomAt, roomSize, roomDoor, roomFire);
     }
 
     void LightRooms(Vector3 eye)
@@ -154,12 +131,6 @@ public partial class Village
         Inside(hut, h, i);
     }
 
-    static float RoofAt(HutPlan.Hut h, float from)
-    {
-        float f = 1f - from / h.RoofReach;
-        return h.middle.y + h.eaves + h.roofHigh * (f - ThatchShape.Sag * Mathf.Sin(f * Mathf.PI));
-    }
-
     static void Wall(Transform hut, HutPlan.Hut h)
     {
         var at = h.middle;
@@ -196,18 +167,11 @@ public partial class Village
     {
         var at = h.middle;
         float floor = at.y + HutPlan.FloorUp;
-        const int rafters = 8;
+        const int rafters = HutInside.Rafters;
         var hung = new Vector3[rafters];
         for (int k = 0; k < rafters; k++)
         {
-            var way = Quaternion.Euler(0f, h.doorTo + (k + 0.5f) * 360f / rafters, 0f) * Vector3.forward;
-            float mid = h.RoofReach * 0.5f;
-            var foot = at + way * (h.r - 0.08f);
-            foot.y = RoofAt(h, h.r - 0.08f) - 0.1f;
-            var knee = at + way * mid;
-            knee.y = RoofAt(h, mid) - 0.12f;
-            var top = at + way * 0.15f;
-            top.y = RoofAt(h, 0.15f) - 0.15f;
+            HutInside.Rafter(h, k, out var foot, out var knee, out var top);
             BuildingKit.Beam(hut, foot, knee, 0.09f, name: "Rafter");
             BuildingKit.Beam(hut, knee, top, 0.08f, name: "Rafter");
             BuildingKit.Lashing(hut, knee, knee - foot, 0.09f);
@@ -222,31 +186,24 @@ public partial class Village
             BuildingKit.Panel(hut, place, new Vector3(VillageLayout.BedLong, VillageLayout.BedThick, VillageLayout.BedWide), Quaternion.Euler(0f, a + 90f, 0f));
         }
         var netAt = hung[(i + 2) % rafters];
-        var outward = netAt - new Vector3(at.x, netAt.y, at.z);
-        var along = Vector3.Cross(Vector3.up, outward).normalized;
-        var stick = netAt + Vector3.down * 0.3f;
+        HutInside.Net(h, netAt, out var stick, out var along);
         BuildingKit.Beam(hut, netAt, stick, 0.012f, look: KitLook.Rope, name: "Net's cord");
         BuildingKit.Beam(hut, stick - along * 0.5f, stick + along * 0.5f, 0.035f, name: "Net's stick");
         for (int k = 0; k <= 6; k++)
         {
-            var from = stick + along * (-0.42f + k * 0.14f);
-            float sag = 0.06f * Mathf.Sin(k / 6f * Mathf.PI);
-            BuildingKit.Beam(hut, from, from + Vector3.down * (0.75f + sag), 0.01f, look: KitLook.Rope, name: "Net");
+            HutInside.NetCord(stick, along, k, out var from, out var to);
+            BuildingKit.Beam(hut, from, to, 0.01f, look: KitLook.Rope, name: "Net");
         }
         for (int k = 1; k <= 5; k++)
         {
-            var row = stick + Vector3.down * (k * 0.14f);
-            BuildingKit.Beam(hut, row - along * 0.42f, row + along * 0.42f, 0.01f, look: KitLook.Rope, name: "Net");
+            HutInside.NetRow(stick, along, k, out var from, out var to);
+            BuildingKit.Beam(hut, from, to, 0.01f, look: KitLook.Rope, name: "Net");
         }
         var flaxAt = hung[(i + 5) % rafters];
         var tie = flaxAt + Vector3.down * 0.12f;
         BuildingKit.Beam(hut, flaxAt, tie, 0.012f, look: KitLook.Rope, name: "Flax's cord");
         BuildingKit.Lashing(hut, tie + Vector3.down * 0.06f, Vector3.up, 0.08f);
         for (int k = 0; k < 9; k++)
-        {
-            float turn = k * 40f + i * 13f, spread = 0.04f + 0.05f * Hash(i * 11 + k + 200), length = 0.65f + 0.2f * Hash(i * 11 + k + 220);
-            var lean = Quaternion.Euler(0f, turn, 0f) * Vector3.forward * spread;
-            BuildingKit.Beam(hut, tie, tie + lean * 2f + Vector3.down * length, 0.028f, look: KitLook.Flax, name: "Flax leaf");
-        }
+            BuildingKit.Beam(hut, tie, HutInside.FlaxLeaf(seed, i, k, tie), 0.028f, look: KitLook.Flax, name: "Flax leaf");
     }
 }

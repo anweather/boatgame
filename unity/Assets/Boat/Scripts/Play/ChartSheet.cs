@@ -90,7 +90,7 @@ public class ChartSheet : MonoBehaviour
         }
         if (blend < 1f)
         {
-            blend = Mathf.Min(1f, blend + GameClock.Step / Mathf.Max(0.5f, chart.Chart.settings.easeSeconds));
+            blend = ChartSheetPlan.Eased(blend, GameClock.Step, chart.Chart.settings.easeSeconds);
             material.SetFloat(BlendId, blend);
         }
         material.SetFloat(LightId, Daylight());
@@ -103,9 +103,7 @@ public class ChartSheet : MonoBehaviour
     {
         (older, newer) = (newer, older);
         if (newer.width != p.width || newer.height != p.height) newer.Reinitialize(p.width, p.height);
-        if (flipped == null || flipped.Length != p.rgb.Length) flipped = new byte[p.rgb.Length];
-        int row = p.width * 3;
-        for (int y = 0; y < p.height; y++) System.Buffer.BlockCopy(p.rgb, y * row, flipped, (p.height - 1 - y) * row, row);
+        flipped = ChartSheetPlan.Flipped(p.rgb, p.width, p.height, flipped);
         newer.LoadRawTextureData(flipped);
         newer.Apply(false);
         material.SetTexture(OldId, older);
@@ -123,9 +121,7 @@ public class ChartSheet : MonoBehaviour
     static float Daylight()
     {
         var sky = SkyInScene.Handed;
-        if (!sky.Here) return 1f;
-        float day = Mathf.Clamp01(Mathf.InverseLerp(5.5f, 7.5f, sky.Hour) * Mathf.InverseLerp(18.5f, 16.5f, sky.Hour));
-        return Mathf.Lerp(0.18f, 1f, day);
+        return ChartSheetPlan.Daylight(sky.Here, sky.Here ? sky.Hour : 0f);
     }
 
     Transform Sheet(string name, Transform parent)
@@ -158,11 +154,8 @@ public class ChartSheet : MonoBehaviour
         if (village == null && Village.Instance != null)
         {
             var plan = IslandPlan.Home(Islands.Instance != null ? Islands.Instance.seed : 1);
-            var middle = new Vector3(plan.village.x, plan.villageLevel, plan.village.y);
-            float facing = Mathf.Atan2(plan.villageWay.x, plan.villageWay.y) * Mathf.Rad2Deg;
-            var foot = middle + Quaternion.Euler(0f, facing + VillageTurn, 0f) * Vector3.forward * VillageOut;
-            var toFire = middle - foot;
-            village = Lectern("Village chart", Village.Instance.transform, Village.Instance.transform.InverseTransformPoint(foot), Quaternion.Inverse(Village.Instance.transform.rotation) * Quaternion.LookRotation(new Vector3(-toFire.x, 0f, -toFire.z)));
+            var foot = ChartSheetPlan.VillageLectern(plan, VillageTurn, VillageOut, out var facing);
+            village = Lectern("Village chart", Village.Instance.transform, Village.Instance.transform.InverseTransformPoint(foot), Quaternion.Inverse(Village.Instance.transform.rotation) * Quaternion.LookRotation(facing));
         }
         var berth = OwnRafts.Instance;
         if (ship == null && berth != null && berth.ship != null && !berth.ship.Stowed)
@@ -190,9 +183,7 @@ public class ChartSheet : MonoBehaviour
         foreach (var sheet in new[] { village, ship })
         {
             if (sheet == null || !sheet.gameObject.activeInHierarchy) continue;
-            var to = sheet.position - cam.transform.position;
-            float t = Vector3.Dot(to, cam.transform.forward);
-            if (t < 0f || t > s.ArmsReach + Reach || (cam.transform.position + cam.transform.forward * t - sheet.position).magnitude > High) continue;
+            if (!ChartSheetPlan.LookedAt(sheet.position, cam.transform.position, cam.transform.forward, s.ArmsReach + Reach, High)) continue;
             s.LooseAt = sheet.position;
             pointed = true;
             if (closed) Hold(true);

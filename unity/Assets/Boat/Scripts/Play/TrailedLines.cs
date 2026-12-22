@@ -7,7 +7,7 @@ public class TrailedLines : MonoBehaviour
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    public const float Trails = 14f, Reach = 1.2f, CoilUp = 0.12f, CoilAside = 0.35f, CoilIn = 0.35f, FloatSize = 0.25f, BobHz = 2.4f, BobDeep = 0.16f, LooksEvery = 5f, LineWide = 0.012f, ToldAgainEvery = 5f;
+    public const float Trails = TrailedLinePlan.Trails, Reach = TrailedLinePlan.Reach, CoilUp = TrailedLinePlan.CoilUp, CoilAside = TrailedLinePlan.CoilAside, CoilIn = TrailedLinePlan.CoilIn, FloatSize = TrailedLinePlan.FloatSize, BobHz = TrailedLinePlan.BobHz, BobDeep = TrailedLinePlan.BobDeep, LooksEvery = TrailedLinePlan.LooksEvery, LineWide = TrailedLinePlan.LineWide, ToldAgainEvery = TrailedLinePlan.ToldAgainEvery;
 
     public sealed class Line
     {
@@ -53,16 +53,7 @@ public class TrailedLines : MonoBehaviour
 
     public IReadOnlyDictionary<string, Line> Lines => lines;
 
-    public static long PlaceOf(string key)
-    {
-        ulong h = 14695981039346656037UL;
-        foreach (char c in key)
-        {
-            h ^= c;
-            h *= 1099511628211UL;
-        }
-        return (long)(h >> 1);
-    }
+    public static long PlaceOf(string key) => TrailedLinePlan.PlaceOf(key);
 
     int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
 
@@ -87,7 +78,7 @@ public class TrailedLines : MonoBehaviour
         return line;
     }
 
-    static Vector3 CoilAt(Boat boat) => new(CoilAside, MastLightning.DeckOf(boat.design) + CoilUp, -boat.design.length * 0.5f + CoilIn);
+    static Vector3 CoilAt(Boat boat) => TrailedLinePlan.CoilAt(boat.design);
 
     static Transform Shape(string name, PrimitiveType shape, Vector3 scale, KitLook look, Transform parent)
     {
@@ -138,7 +129,7 @@ public class TrailedLines : MonoBehaviour
             if (me != null && me.boat == line.boat) Hand(line, me);
         }
         if (me != null) wasClosed = me.HandClosed;
-        if (keeper && (GameClock.Now - toldAgainAt >= ToldAgainEvery || GameClock.Now < toldAgainAt))
+        if (keeper && TrailedLinePlan.ToldAgain(GameClock.Now, toldAgainAt))
         {
             toldAgainAt = GameClock.Now;
             foreach (var line in lines.Values)
@@ -149,7 +140,7 @@ public class TrailedLines : MonoBehaviour
 
     void Step(Line line, ChanceBook book, double now)
     {
-        if (now - line.waterAt >= LooksEvery || now < line.waterAt)
+        if (TrailedLinePlan.LooksAgain(now, line.waterAt))
         {
             line.waterAt = now;
             var at = FloatAt(line);
@@ -162,7 +153,7 @@ public class TrailedLines : MonoBehaviour
         if (end is ChanceEnd.Happened or ChanceEnd.Passed)
         {
             line.baited = false;
-            Debug.Log(end == ChanceEnd.Happened ? $"BITE {line.key}: a fish on the hook" : $"BITE {line.key}: the bait taken");
+            Debug.Log(TrailedLinePlan.Bitten(line.key, end));
             Told(line);
         }
     }
@@ -173,7 +164,7 @@ public class TrailedLines : MonoBehaviour
         if (waiting && !line.wasWaiting)
         {
             Bites++;
-            Debug.Log($"BITE {line.key}: the float bobs ({line.water:0.0} fish under it)");
+            Debug.Log(TrailedLinePlan.Bobs(line.key, line.water));
         }
         line.wasWaiting = waiting;
         line.buoy.gameObject.SetActive(line.trailed);
@@ -181,9 +172,7 @@ public class TrailedLines : MonoBehaviour
         if (!line.trailed) return;
         var at = FloatAt(line);
         float t = (float)(GameClock.World % 1000.0);
-        if (waiting) at.y -= BobDeep * (0.5f + 0.5f * Mathf.Sin(t * BobHz * 2f * Mathf.PI)) + (Mathf.Repeat(t, 1.7f) < 0.25f ? BobDeep : 0f);
-        else if (line.HookedShown) at.y -= FloatSize * 0.8f;
-        else at.y += FloatSize * 0.3f;
+        at.y = TrailedLinePlan.FloatShown(at.y, waiting, !waiting && line.HookedShown, t);
         line.buoy.position = at;
         line.drawn.SetPosition(0, line.coil.position + Vector3.up * 0.05f);
         line.drawn.SetPosition(1, at);
@@ -225,7 +214,7 @@ public class TrailedLines : MonoBehaviour
             line.baited = line.core.Baited;
             line.trailed = true;
             line.waterAt = double.NegativeInfinity;
-            Debug.Log($"BITE {key}: the line thrown out{(line.baited ? ", baited" : ", its hook bare")}");
+            Debug.Log(TrailedLinePlan.Thrown(key, line.baited));
         }
         else
         {

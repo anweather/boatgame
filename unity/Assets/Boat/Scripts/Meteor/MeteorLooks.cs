@@ -75,13 +75,7 @@ public static class MeteorLooks
         }
     }
 
-    public static Color CharmColour(string kind) => kind switch
-    {
-        "wave" => new Color(0.25f, 0.6f, 1f, 0.9f),
-        "lightning" => new Color(1f, 0.95f, 0.55f, 0.9f),
-        "iceberg" => new Color(0.9f, 0.97f, 1f, 0.95f),
-        _ => new Color(1f, 0.45f, 0.12f, 0.9f),
-    };
+    public static Color CharmColour(string kind) => CharmHeld.Colour(kind);
 
     static readonly System.Collections.Generic.Dictionary<string, Material> glows = new();
 
