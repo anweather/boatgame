@@ -70,15 +70,16 @@ function issuesByGh() {
 
 async function issuesByPublicApi() {
   const issues = [];
-  for (let page = 1; ; page += 1) {
-    const answer = await fetch(`https://api.github.com/repos/${REPOSITORY}/issues?state=all&per_page=100&page=${page}`, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'backlog-burn' } });
-    if (!answer.ok) throw new Error(`GitHub answered ${answer.status} on page ${page}`);
-    const batch = await answer.json();
-    for (const item of batch) {
+  let url = `https://api.github.com/repos/${REPOSITORY}/issues?state=all&per_page=100`;
+  while (url) {
+    const answer = await fetch(url, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'backlog-burn' } });
+    if (!answer.ok) throw new Error(`GitHub answered ${answer.status} at ${url}`);
+    for (const item of await answer.json()) {
       if (!item.pull_request) issues.push({ number: item.number, createdAt: item.created_at, closedAt: item.closed_at, labels: item.labels });
     }
-    if (batch.length < 100) return issues;
+    url = /<([^>]+)>;\s*rel="next"/.exec(answer.headers.get('link') ?? '')?.[1];
   }
+  return issues;
 }
 
 async function allIssues() {
