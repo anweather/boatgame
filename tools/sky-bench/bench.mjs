@@ -169,7 +169,7 @@ export function draw(args) {
   const view = {
     seed: arg(args, 'seed', '1'), world: arg(args, 'world', '2400'), hour: arg(args, 'hour', '12'),
     x: arg(args, 'x', '0'), z: arg(args, 'z', '0'), eye: arg(args, 'eye', '1.7'),
-    yaw: Number(arg(args, 'yaw', '0')), pitch: Number(arg(args, 'pitch', '10')), fov: Number(arg(args, 'fov', '60')),
+    yaw: arg(args, 'yaw', '0'), pitch: Number(arg(args, 'pitch', '10')), fov: Number(arg(args, 'fov', '60')),
   };
   const frames = Number(arg(args, 'frames', '48'));
   const direct = args.includes('--direct');
@@ -189,6 +189,17 @@ export function draw(args) {
   seq.texture('black3d', { ...black, dims: 3 });
   const report = { view, frames: direct ? 0 : frames, path: direct ? 'the skybox marching the clouds itself' : 'the cloud pass traced and kept, the skybox laying it in', inputs: folder, made: made.made, here: made.here, seconds: { compile: compiled } };
 
+  const fromDump = made.made?.forward && !args.includes('--yaw');
+  if (fromDump) {
+    const [fx, fy, fz] = made.made.forward;
+    view.yaw = (Math.atan2(fx, fz) * 180) / Math.PI;
+    view.pitch = (Math.asin(fy) * 180) / Math.PI;
+    view.fov = made.made.fov;
+  } else if (view.yaw === 'sun') {
+    const [sx, , sz] = made.globals._TrueSun;
+    view.yaw = (Math.atan2(sx, sz) * 180) / Math.PI;
+  } else view.yaw = Number(view.yaw);
+  report.camera = fromDump ? 'the dump\'s' : 'given';
   const cam = camera({ yaw: view.yaw, pitch: view.pitch, fov: view.fov, width, height });
   const viewGlobals = {
     _CloudViewRight: cam.right, _CloudViewUp: cam.up, _CloudViewForward: cam.forward, _CloudViewTan: [cam.tanRight, cam.tanUp],
@@ -253,6 +264,18 @@ export function draw(args) {
   return report;
 }
 
+export function names() {
+  const t = tools();
+  const reflects = compile(t);
+  const globals = new Map(), images = new Map();
+  for (const r of Object.values(reflects)) {
+    const ubo = r.ubos?.[0];
+    if (ubo) for (const m of r.types[ubo.type].members) globals.set(m.name, `global ${m.name} ${m.type} ${m.array ? m.array[0] : 1}`);
+    for (const i of r.separate_images) images.set(i.name, `texture ${i.name} ${i.type === 'texture3D' ? '3d' : '2d'}`);
+  }
+  return [...[...globals.keys()].sort().map((k) => globals.get(k)), ...[...images.keys()].sort().map((k) => images.get(k))].join('\n') + '\n';
+}
+
 export function compare(args) {
   const [ours, golden, outFolder] = args;
   const name = arg(args, 'name', 'view');
@@ -271,9 +294,10 @@ export function compare(args) {
 }
 
 const usage = `usage:
-  node tools/sky-bench/bench.mjs draw --out <file.png> [--hour 12] [--yaw 0] [--pitch 10] [--fov 60] [--size 1280x720]
+  node tools/sky-bench/bench.mjs draw --out <file.png> [--hour 12] [--yaw 0|sun] [--pitch 10] [--fov 60] [--size 1280x720]
        [--seed 1] [--world 2400] [--x 0] [--z 0] [--eye 1.7] [--set _Name=a,b,c ...] [--inputs <a dump's folder>]
        [--frames 48] [--direct]
+  node tools/sky-bench/bench.mjs names   (the globals and textures the passes read, for the dumper)
   node tools/sky-bench/bench.mjs compare <ours.png> <golden.jpg> <out folder> [--name <view>] [--horizon <share from the top>]`;
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -285,6 +309,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       console.log(`sky-bench: the weather here ${JSON.stringify(r.here)}`);
       console.log(`sky-bench: globals the shader reads and nothing set (left 0): ${r.unset.join(', ') || 'none'}`);
       if (r.texturesMissing.length) console.log(`sky-bench: textures the shader reads and nothing made (left black): ${r.texturesMissing.join(', ')}`);
+    } else if (what === 'names') {
+      writeFileSync(join(here, 'dumper', 'names.txt'), names());
+      console.log('sky-bench: wrote tools/sky-bench/dumper/names.txt');
     } else if (what === 'compare') {
       console.log(JSON.stringify(compare(rest)));
     } else {
