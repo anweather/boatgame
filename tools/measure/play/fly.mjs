@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Flying (B243, B317), in Play mode in the open Editor: from the village's dock head to the forest island with a gamepad made by the Input System (both sticks clicked together to fly, B317; the left stick ahead, the stick pressed to go fast, south held to rise), "Stop flying" over the island to drop onto it (the flight ends within 25 m of a mark 40 m inland of the landing, Inland: aimed at the landing, on the shore's edge, it ended in the shallows, C174); flying turned on from its beach with both sticks and how far that moved you (0), and off again; then back toward the village with a keyboard made by the Input System (W, Shift, Space held to rise, C held to sink under the sea), "Stop flying" over the sea to drop in and swim. A line for each leg: how far, how long (game seconds), the top speed, the highest and lowest the feet went, the wind in the ears' loudness (its mean, its most and its largest jump from one read to the next), where it came down. With --film <folder>: an MP4 from one's eyes (every third frame).
+// Flying (B243, B317), in Play mode in the open Editor: from the village's dock head to the forest island with a gamepad made by the Input System (both sticks clicked together to fly, B317; the left stick ahead, the stick pressed to go fast, south held to rise), "Stop flying" over the island to drop onto it (the flight ends within 25 m of a mark 40 m inland of the landing, Inland: aimed at the landing, on the shore's edge, it ended in the shallows, C174); flying turned on from its beach with both sticks and how far that moved you (0), and off again; then back toward the village with a keyboard made by the Input System (W, Shift, Space held to rise, C held to sink under the sea), "Stop flying" over the sea to drop in and swim; then flying again from the swim with the gamepad, the look level and sunk to within 1.5 m of the sea so it stays low, the right trigger's boost low over the sea against the plain pace (2.5 to 3.3 times), the left trigger's brake to a hover within 0.7 s with the stick still ahead, held still with south held, and rising again let go (#1530). A line for each leg: how far, how long (game seconds), the top speed, the highest and lowest the feet went, the wind in the ears' loudness (its mean, its most and its largest jump from one read to the next), where it came down. With --film <folder>: an MP4 from one's eyes (every third frame).
 import { mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -204,6 +204,49 @@ UnityEngine.Object.FindFirstObjectByType<FrameMeter>().StartCoroutine(Run()); re
   p = await landed();
   check(p[3] === 0 && p[4] === 1, `south on "Stop flying" over the sea: dropped in and swimming ${p[4] === 1} at (${p[0].toFixed(0)}, ${p[1].toFixed(1)}, ${p[2].toFixed(0)}), the sea at ${p[6].toFixed(1)}`);
   if (filmTo) await editor.capture(path.join(path.resolve(filmTo), '2-swimming-off-the-village.png'));
+
+  st = await debugRow('Fly');
+  await pad();
+  await ev('typeof(Sailor).GetField("pitch", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(s, 0f); return 1;');
+  await wait(1000);
+  const padPulled = async (buttons, stick, brake, boost) => ev(`var st = ${padState(buttons)}; st.leftStick = new UnityEngine.Vector2(${stick[0]}f, ${stick[1]}f); st.leftTrigger = ${brake}f; st.rightTrigger = ${boost}f; UnityEngine.InputSystem.InputSystem.QueueStateEvent(Pad(), st); return 1;`);
+  const pace = async (ms) => {
+    const a = await where();
+    await wait(ms);
+    const b = await where();
+    const secs = Math.max(1e-3, b[8] - a[8]);
+    return { over: b[1] - b[6], flat: Math.hypot(b[0] - a[0], b[2] - a[2]) / secs, up: (b[1] - a[1]) / secs, speed: Number(await ev('return s.FlightSpeed.ToString(inv);')) };
+  };
+  const sunk = Date.now();
+  await padPulled(['East'], [0, 0], 0, 0);
+  while ((Date.now() - sunk) / 1000 < 10) {
+    const q = await where();
+    if (q[1] - q[6] < 1.5) break;
+    await wait(50);
+  }
+  await padPulled([], [0, 1], 0, 0);
+  await wait(1500);
+  const plain = await pace(1500);
+  await padPulled([], [0, 1], 0, 1);
+  await wait(1500);
+  const boosted = await pace(1500);
+  check(boosted.flat > 2.5 * plain.flat && boosted.flat < 3.3 * plain.flat, `the right trigger pulled, low over the sea: ${boosted.flat.toFixed(1)} m/s against ${plain.flat.toFixed(1)} without (${(boosted.flat / Math.max(1e-3, plain.flat)).toFixed(2)} times; the pace ${boosted.speed.toFixed(1)} against ${plain.speed.toFixed(1)}; the feet ${plain.over.toFixed(1)} and ${boosted.over.toFixed(1)} m over the sea)`);
+  await padPulled([], [0, 1], 1, 0);
+  await wait(700);
+  const braked = await pace(1000);
+  check(braked.speed < 0.5 && braked.flat < 0.5, `the left trigger pulled with the stick still ahead: ${braked.flat.toFixed(2)} m/s after 0.7 s, the pace ${braked.speed.toFixed(2)}: a hover`);
+  await padPulled(['South'], [0, 0], 1, 0);
+  await wait(300);
+  const held = await pace(1000);
+  check(Math.abs(held.up) < 0.3 && held.flat < 0.3, `the left trigger held fully with south held and no move: rising ${held.up.toFixed(2)} m/s, ${held.flat.toFixed(2)} m/s across: held still`);
+  await padPulled(['South'], [0, 0], 0, 0);
+  await wait(1000);
+  const freed = await pace(800);
+  check(freed.up > 5, `let go of the brake, south still held: rising again at ${freed.up.toFixed(1)} m/s`);
+  await pad();
+  st = await debugRow('Stop flying');
+  p = await landed();
+  check(p[3] === 0, `"Stop flying" after the boost and the brake: flying ${p[3] === 1}`);
   const { ours } = await editor.gameErrors();
   check(ours.length === 0, `errors in the console: ${ours.length}${ours.length ? ` (${String(ours[0]).slice(0, 160)})` : ''}`);
 } catch (e) {

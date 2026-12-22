@@ -425,7 +425,14 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   `Flight.Speed` (12). Over open sea the longer the move is held the faster (`Flight.Wanted`: up to `Flight.Top`, 360 m/s,
   over `Builds`, 6 s), never so fast that land ahead (`Flight.LandAhead` along the way, from `IslandPlan.Near`, looked at
   every 0.25 s) is nearer than `ClearAhead` (2.5 s), and only the plain pace within `LowOver` (3 m) of the sea, rising to
-  the top by `HighOver` (25 m); slowing eases over `Eases` (0.5 s). Flying is quiet but for a soft wind rising with the
+  the top by `HighOver` (25 m); slowing eases over `Eases` (0.5 s). The hands' triggers (#1530, for fun, in flight only): the right
+  boosts by how far it is pulled (`SailorIntent.boost`: the right trigger, E, or the right mouse button with the cursor
+  held), up to `BoostBy` (3) times the pace you would have had, eased in and out over `Eases`, low over the sea and near
+  land too (`LandAhead` ignored while boosting), the view widening by up to `Widens` (8 degrees); the left brakes
+  (`brake`: the left trigger, Q, or the left mouse button) by how far it is pulled, easing over `BrakeEases` (0.08 s) to a
+  hover in about half a second even from the top, and held fully it holds you still against jump and rest held too
+  (`Flight.Pace`). The view banks into a turn, `BankPer` (0.05) degrees for each degree a second of turn, at most
+  `BankMost` (6), eased over `BankEases` (0.35 s), level while the menu is open (`Flight.Bank`, `SailorFeet.PlaceAfoot`). Flying is quiet but for a soft wind rising with the
   speed (`SeaSound`, `FlyingFloor`, `FlyingTop`: before, the wind in the ears took the eye's own speed, 60 m/s, at its
   top and pitch, the likeliest cause of the loud wind the user heard; not heard by the builder). The body lies out in the air, arms swept back
   (`RobotBody.Pose`'s `flying`, along `Sailor.FlightLaid`), and the others see it so (`NetSailor`'s state 4).
@@ -437,7 +444,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   Nothing is in the way, not the sea nor the land. Stopping drops you where you are: onto the land on your feet, into the sea to swim. Boarding a boat
   (a skip point) stops it. The others see you where you are (`NetSailor`'s place). `node tools/measure/play/fly.mjs [--film
   <folder>]` flies the village to the forest island with a gamepad and back with a keyboard, both made by the Input
-  System; `make/net.mjs <folder> 100 local fly` has the joiner fly, seen by the host, and drop into the sea.
+  System, then from the swim the boost (2.5 to 3.3 times) and the brake (a hover within 0.7 s, held still against a rise); `make/net.mjs <folder> 100 local fly` has the joiner fly, seen by the host, and drop into the sea.
 - F10 saves a playtest note (`CLAUDE.md`).
 - **The menu's keys:** a held up or down moves once at the press, again after 0.4 s, then every 0.12 s, in real time
   (alone, the world's time stands still while the menu is open). With a pad in hand the chosen item has a small ring
