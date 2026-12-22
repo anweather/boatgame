@@ -16,6 +16,7 @@ public sealed class IslandShape
     readonly List<Vector3> spires = new();
     readonly IslandShape grown;
     readonly Vector2 grownAt, away;
+    readonly GroundWarp.Kind warp = GroundWarp.Mode;
     public CityKeep keep;
     public Hinterland hinterland;
 
@@ -216,6 +217,15 @@ public sealed class IslandShape
 
     float Raised(Vector2 p, float inland, float size)
     {
+        if (warp != GroundWarp.Kind.None)
+        {
+            float pushed = GroundWarp.Weight(inland);
+            if (pushed > 0f)
+            {
+                p += GroundWarp.Offset(warp, recipe.seed, p) * pushed;
+                inland = Inland(p, out _);
+            }
+        }
         float u = Mathf.Clamp01(inland / size), peak = recipe.peak;
         var q = Local(p);
         float h;

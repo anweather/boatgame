@@ -251,6 +251,8 @@ public static class CommandLine
         new("-update-line", "save", "unset: no update line"),
         new("-views", "measure", "off"),
         new("-views-saved", "measure", "off"),
+        new("-warped-ground", "islandmaker", "off: a made island's landform raised straight up, read where it stands", "#1544"),
+        new("-warped-ground-cells", "islandmaker", "off: as -warped-ground, the cornered (cellular) kind of push in place of the smooth", "#1544"),
         new("-weather-pace", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-weather-start", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-<weather setting>", "sky", "unset: pace.json, else the setting's own (WeatherSetting), one a setting each kind of weather declares", "W01"),
