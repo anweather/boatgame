@@ -84,7 +84,13 @@ Shader "Hidden/Boat/Cloud Pass"
                 SkyPixelSpread = 2.0 * _CloudViewTan.y * _CloudTexel.y;
                 float jitter = frac(Scattered(block) + _CloudFrame * JitterStep);
                 float3 air = UnderDeck(d, Atmosphere(d, sun), sun);
-                o.clouds = below ? Clouds(d, sun, whole + 0.5, jitter, air) : CloudsAndRain(d, sun, whole + 0.5, jitter, air);
+                float4 clouds = Clouds(d, sun, whole + 0.5, jitter, air);
+                [branch] if (!below)
+                {
+                    float4 rain = Rain(d, jitter, air);
+                    clouds = float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
+                }
+                o.clouds = clouds;
                 float seen = CloudSeenAt * 0.001;
                 o.rays = float2(RaysShade(d, sun, jitter, air), seen);
                 return o;
