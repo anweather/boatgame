@@ -4,10 +4,12 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../lib/editor.mjs';
 import { take } from '../lib/lock.mjs';
+import { onExit } from '../lib/steps.mjs';
 
 const usage = 'node tools/views/shots.mjs <folder> [seconds to wait first, default 4]';
 const args = process.argv.slice(2);
 if (!args[0] || args[0] === '--help' || args[0] === '-h') { console.log(usage); process.exit(args[0] ? 0 : 1); }
+onExit('shots.mjs', 'measure');
 const out = path.resolve(args[0]);
 const wait = args[1] ?? '4';
 mkdirSync(out, { recursive: true });

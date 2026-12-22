@@ -6,6 +6,7 @@ import * as editor from '../lib/editor.mjs';
 import { root } from '../lib/machine.mjs';
 import { readViews, forced, held, flash, fog, worldKm } from '../lib/views.mjs';
 import { take } from '../lib/lock.mjs';
+import { onExit } from '../lib/steps.mjs';
 
 const usage = `node tools/views/sky.mjs <folder> [views file] [--keep]
   views file (default tools/views/sky/sky-views.txt), one view a line:
@@ -25,6 +26,7 @@ const air = all.includes('--air');
 const keep = all.includes('--keep');
 const args = all.filter((a) => a !== '--air' && a !== '--keep' && a !== '--stop');
 if (!args[0] || args[0] === '--help' || args[0] === '-h') { console.log(usage); process.exit(args[0] ? 0 : 1); }
+onExit('sky.mjs', 'measure');
 const out = path.resolve(args[0]);
 let file = args[1];
 file = path.resolve(file ?? path.join(root, 'tools', 'views', 'sky', 'sky-views.txt'));

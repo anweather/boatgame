@@ -7,6 +7,7 @@ import { root } from '../lib/machine.mjs';
 import { release, take } from '../lib/lock.mjs';
 import * as editor from '../lib/editor.mjs';
 import { verdict, line, stop } from '../lib/guard.mjs';
+import { onExit } from '../lib/steps.mjs';
 
 const usage = `node tools/check/guards.mjs [name ...] [--out <folder>] [--no-film] [--list] [--skip a,b] [--each]
     every guard in tools/check/guards/ (or those named), a line each: PASS or FAIL, its number and its limit, a film of
@@ -14,6 +15,7 @@ const usage = `node tools/check/guards.mjs [name ...] [--out <folder>] [--no-fil
     A build guard needs node tools/make/build.mjs first. --each takes the graphics lock a guard at a time and frees it between
     them, so another clone's tool takes its turn (the slow set after a batch, T64).`;
 const args = process.argv.slice(2);
+onExit('guards.mjs', 'check');
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const out = path.resolve(flag('--out', path.join(root, 'unity', 'Builds', 'guards')));

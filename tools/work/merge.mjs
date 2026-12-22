@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { developBranch, developTip, mainBranch, remote } from '../lib/branches.mjs';
+import { logStep } from '../lib/steps.mjs';
 
 export const trailersEnv = 'BOAT_MERGE_TRAILERS';
 const usage = `node tools/work/merge.mjs <branch> "<message>" [--more <branch> "<message>" ...] [--set <id> <status> ...]
@@ -12,7 +13,7 @@ const usage = `node tools/work/merge.mjs <branch> "<message>" [--more <branch> "
   remote has it, else the local branch), each with its message ("Merge <branch>: " put before it unless it starts
   "Merge ") and the trailers. Then the gates, stopping at the first that fails:
     test-projects  node tools/check/test-projects.mjs --write leaves the tree clean
-    lint           node tools/work/lint.mjs ends "no errors"
+    lint           node tools/work/lint.mjs --full ends "no errors" (the full lint, whatever the branch: #1542)
     tools-tests    node --test "tools/**/*.test.mjs" shows "# fail 0"
     core-tests     dotnet test core has no failed project
   Only if all pass and ${developTip} is still an ancestor of HEAD after a fresh fetch: git push ${remote} HEAD:${developBranch},
@@ -105,17 +106,20 @@ export const defaultGates = [
       return dirty.length ? { ok: false, lines: ['check/test-projects.mjs --write changed the tree (core/GameModules.props is stale):', ...dirty] } : { ok: true };
     },
   },
-  { name: 'lint', run: (cwd) => judgeLint(run(cwd, process.execPath, ['tools/work/lint.mjs'])) },
+  { name: 'lint', run: (cwd) => judgeLint(run(cwd, process.execPath, ['tools/work/lint.mjs', '--full'])) },
   { name: 'tools-tests', run: (cwd) => judgeTests(run(cwd, process.execPath, ['--test', 'tools/**/*.test.mjs'])) },
   { name: 'core-tests', run: (cwd) => judgeCore(run(cwd, 'dotnet', ['test', 'core'])) },
 ];
+
+export const gateTool = (name) => `merge:${name}`;
+export const checksOf = (gates = defaultGates) => gates.map((g) => ({ name: g.name, tool: gateTool(g.name), needsEngine: !!g.needsEngine }));
 
 export function setWithBacklog(cwd, id, status) {
   const r = run(cwd, process.execPath, ['tools/work/backlog.mjs', 'set', id, status]);
   return { ok: r.code === 0, lines: tail(lines(r.out), 10) };
 }
 
-export function mergeAndPush({ cwd, merges, sets = [], trailers, dryRun = false, gates = defaultGates, setStatus = setWithBacklog, log = console.log }) {
+export function mergeAndPush({ cwd, merges, sets = [], trailers, dryRun = false, gates = defaultGates, setStatus = setWithBacklog, log = console.log, step = logStep }) {
   const fail = (gate, failing) => {
     log(`FAILED at ${gate}; nothing pushed`);
     for (const l of failing ?? []) log(`  ${l}`);
@@ -146,6 +150,7 @@ export function mergeAndPush({ cwd, merges, sets = [], trailers, dryRun = false,
   for (const gate of gates) {
     const started = Date.now();
     const r = gate.run(cwd);
+    step({ tool: gateTool(gate.name), part: 'check', seconds: (Date.now() - started) / 1000, cwd });
     if (!r.ok) return fail(gate.name, r.lines);
     log(`passed ${gate.name} (${Math.round((Date.now() - started) / 1000)} s)`);
   }

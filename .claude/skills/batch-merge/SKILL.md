@@ -42,6 +42,10 @@ batch merged into `develop` and pushed. A batch never touches `main`, tags or fo
    take moved at once) fails the batch and is bisected. The builder whose task meant to move a view re-takes it
    (`check/golden.mjs approve`, the before and after named in the commit); the user sees them once a release
    (`check/golden.mjs release-sheet <tag>`).
+   **The check pass's own times go in the batch's report** (#1542): each slow check, the build and the merge's gates add
+   a line to `unity/Builds/steps.log` (`tools/lib/steps.mjs`); `node tools/work/rounds.mjs --checks` gives the merge's
+   checks by whether they need Unity with their seconds; put those and the log's lines since the batch began (each tool,
+   its seconds) in the report. Keep `steps.log` when tidying `unity/Builds/`.
 3. **All pass:** merge the lot into `develop` and push it (fetch and rebase first; after a rebase over another machine's merge, compile
    and the quick run again only if game code came in), set each task `done`.
 4. **A regression: bisect.** Find the first task's commit where the failing check fails (`git bisect run`
@@ -49,6 +53,13 @@ batch merged into `develop` and pushed. A batch never touches `main`, tags or fo
    its own commit if it takes a line or two, otherwise push its branch, mark it blocked and hand it back
    to the curator; go on with the rest. A kept hash that moved is a regression until its cause is
    understood (a rebuilt scene renumbering ids, T19, is understood; re-record it then).
+
+## A prototype line in a batch (#1542, `docs/work/prototype-mode.md`)
+
+A `look/<issue>-<name>` branch merges like any other, under the full lint (`tools/work/merge.mjs` passes `--full`): its
+structure findings must be among the known ones or fixed, its switch off by default and its line in
+`tools/work/prototypes.txt` (its switch, its experiment, its tidy-up's issue, the day it began). Never take a line out of
+that file in a batch but by the tidy-up's own task.
 
 ## For the curator writing a brief
 
