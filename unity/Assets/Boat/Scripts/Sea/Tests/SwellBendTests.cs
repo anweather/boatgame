@@ -18,12 +18,12 @@ public class SwellBendTests
         return i == 0 ? t : i == 1 ? -t : i == 2 ? across : -across;
     }
 
-    static SwellBend.Island HomeOnly => SwellBend.Of(IslandPlan.Home(Seed), Toward);
+    static SwellBend.Island HomeOnly => SwellBend.Of(IslandsSeen.Home(Seed), Toward);
 
     [Test]
     public void LinesOutFromTheHomeIsland()
     {
-        var home = IslandPlan.Home(Seed);
+        var home = IslandsSeen.Home(Seed);
         float open = SeaWaves.FarSwell(Seed, 0.0).height;
         var bend = new SwellBend();
         var own = HomeOnly;
@@ -89,13 +89,13 @@ public class SwellBendTests
     {
         var toward = Toward;
         var bend = new SwellBend();
-        var found = new List<IslandPlan>();
+        var found = new List<IslandSeen>();
         int open = 0, near = 0, most = 0, dropped = 0;
         for (float z = -30000f; z <= 30000f; z += 750f)
             for (float x = -30000f; x <= 30000f; x += 750f)
             {
                 var at = new Vector2(x, z);
-                IslandPlan.Near(Seed, at, SwellBend.LongestLee * SwellBend.ReachPerLee, found);
+                IslandsSeen.Near(Seed, at, SwellBend.LongestLee * SwellBend.ReachPerLee, found);
                 bend.Find(Seed, at, toward);
                 int reaching = 0;
                 foreach (var p in found)
@@ -124,7 +124,7 @@ public class SwellBendTests
     [Test]
     public void TheDialAtNoughtGivesNoSwellNearAnIsland()
     {
-        var home = IslandPlan.Home(Seed);
+        var home = IslandsSeen.Home(Seed);
         var bend = new SwellBend();
         for (double t = 0.0; t < 86400.0; t += 3600.0)
         {
@@ -149,7 +149,7 @@ public class SwellBendTests
     [Test]
     public void TheSeaInTheLeeIsQuietAndBesideItLumpy()
     {
-        var home = IslandPlan.Home(Seed);
+        var home = IslandsSeen.Home(Seed);
         var (toward, height, length) = SeaWaves.FarSwell(Seed, 0.0);
         var sea = new SeaWaves();
         sea.Build(Seed, new SeaWeather { windStrength = 0f, windToward = Vector2.right, swellHeight = height, swellLength = length, swellToward = toward });
@@ -222,7 +222,7 @@ public class SwellBendTests
     {
         var a = new SwellBend();
         var b = new SwellBend();
-        var at = IslandPlan.Home(Seed).centre + Way(2) * 700f;
+        var at = IslandsSeen.Home(Seed).centre + Way(2) * 700f;
         a.Find(Seed, at, Toward);
         b.Find(Seed, at, Toward);
         Assert.AreEqual(a.count, b.count);
@@ -248,7 +248,7 @@ public class SwellBendTests
     public void ManyAsksAFrameAreCheap()
     {
         var bend = new SwellBend();
-        var home = IslandPlan.Home(Seed);
+        var home = IslandsSeen.Home(Seed);
         var at = home.centre + Way(2) * 700f;
         bend.Find(Seed, at, Toward);
         float sum = 0f;

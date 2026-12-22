@@ -40,7 +40,7 @@ public class GrownHomeSeaTests
             {
                 float a = k * Mathf.PI / 6f;
                 var toward = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-                var island = SwellBend.Of(p, toward);
+                var island = SwellBend.Of(new IslandSeen(p), toward);
                 Assert.AreEqual(p.Extent.centre, island.centre);
                 float widest = 0f, middle = 0f;
                 foreach (var at in land)
@@ -57,9 +57,9 @@ public class GrownHomeSeaTests
                 Assert.Less(SwellBend.Lee(island, toward, island.centre + toward * (widest + 600f)), 0.4f, $"seed {seed}: calm water behind the island");
             }
             var today = IslandPlan.MakeHome(seed);
-            var old = SwellBend.Of(today, Vector2.right);
+            var old = SwellBend.Of(new IslandSeen(today), Vector2.right);
             Assert.AreEqual(today.centre, old.centre);
-            Assert.AreEqual(Mathf.Max(today.radius * (1f + today.rough * 0.5f), today.reefAt), SwellBend.HalfWidth(today, new Vector2(0f, 1f)), 1e-3f, "today's home as it was");
+            Assert.AreEqual(Mathf.Max(today.radius * (1f + today.rough * 0.5f), today.reefAt), SwellBend.HalfWidth(new IslandSeen(today), new Vector2(0f, 1f)), 1e-3f, "today's home as it was");
         }
     }
 
@@ -69,14 +69,14 @@ public class GrownHomeSeaTests
         foreach (int seed in Seeds)
         {
             var p = Grown(seed);
-            float edge = Whirlpools.Edge(p), furthest = 0f;
+            float edge = Whirlpools.Edge(new IslandSeen(p)), furthest = 0f;
             foreach (var (at, h) in Ground(p, 12f))
                 if (h > -3f && (at - p.Grown.wreckCentre).magnitude > GrownHome.WreckHalf) furthest = Mathf.Max(furthest, (at - p.Extent.centre).magnitude);
             TestContext.Out?.WriteLine($"WHIRLPOOLS seed {seed}: the island's edge {edge:0} m, its land and reef out to {furthest:0} m");
             Assert.Greater(edge, furthest, $"seed {seed}: no whirlpool on the island's land or reef");
             Assert.Less(edge, furthest * 2f, $"seed {seed}: nor kept far off");
             var today = IslandPlan.MakeHome(seed);
-            Assert.AreEqual((today.reefAt * 1.25f + 68f) * Mathf.Max(1f, today.stretch), Whirlpools.Edge(today), 0f, "today's home as it was");
+            Assert.AreEqual((today.reefAt * 1.25f + 68f) * Mathf.Max(1f, today.stretch), Whirlpools.Edge(new IslandSeen(today)), 0f, "today's home as it was");
         }
     }
 
@@ -90,7 +90,7 @@ public class GrownHomeSeaTests
             foreach (var (at, h) in Ground(p, 12f))
                 if (h >= 0f && (at - p.Grown.wreckCentre).magnitude > GrownHome.WreckHalf) furthest = Mathf.Max(furthest, (at - p.centre).magnitude);
             float rays = p.Extent.LandReach;
-            var feet = SeaCliffs.Of(p);
+            var feet = SeaCliffs.Of(new IslandSeen(p));
             foreach (var foot in feet)
             {
                 Assert.Less(p.Height(foot.at), 0f, $"seed {seed}: a cliff's foot in the water at {foot.at}");

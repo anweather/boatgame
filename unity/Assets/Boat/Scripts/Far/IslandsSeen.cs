@@ -1,0 +1,188 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The islands as the far view, the sky and the sea see them (R40): an island (IslandSeen) is a handle on what the game's plan holds, read only through the face IIslandsSeen, which the game fills with its islands' plan once its assemblies load (Play/PlanFacesFilled) and a stand-in fills where there is no plan (core/Tests.Free); each play session begins unfilled (R31), and the islands read unfilled throw. An island's span (IslandBounds) is its extent's plain numbers; its trees and palms come as their tips and crowns. The far view, the sky and the sea name nothing of the plan.
+public readonly struct IslandSeen : System.IEquatable<IslandSeen>
+{
+    public enum Kind
+    {
+        High,
+        Atoll,
+        Cay,
+        Islet,
+        Tall,
+    }
+
+    public struct Tree
+    {
+        public Vector3 tip;
+        public bool standing, resin;
+    }
+
+    public struct Palm
+    {
+        public Vector2 Crown;
+        public Vector3 at;
+        public float height, crown;
+    }
+
+    public readonly object plan;
+
+    public IslandSeen(object plan) => this.plan = plan;
+
+    static IIslandsSeen Plan => IslandsSeen.Plan;
+
+    public bool Any => plan != null;
+    public Vector2 centre => Plan.Centre(this);
+    public float half => Plan.Half(this);
+    public int seed => Plan.Seed(this);
+    public Kind kind => Plan.KindOf(this);
+    public float peak => Plan.Peak(this);
+    public float radius => Plan.Radius(this);
+    public float stretch => Plan.Stretch(this);
+    public float reefAt => Plan.ReefAt(this);
+    public bool outline => Plan.Outline(this);
+    public int Detail => Plan.Detail(this);
+    public bool Made => Plan.Made(this);
+    public bool Tall => Plan.Tall(this);
+    public float TallHighest => Plan.TallHighest(this);
+    public Vector2 TallTop => Plan.TallTop(this);
+    public Vector2 TallWeather => Plan.TallWeather(this);
+    public bool Grown => Plan.Grown(this);
+    public Vector2 GrownHighestAt => Plan.GrownHighestAt(this);
+    public float GrownHighest => Plan.GrownHighest(this);
+    public float CapBase => Plan.CapBase(this);
+    public Vector2 DockHead => Plan.DockHead(this);
+    public Vector2 Anchor => Plan.Anchor(this);
+    public IslandBounds Extent => Plan.Extent(this);
+    public IslandSeen Original => Plan.Original(this);
+
+    public float Height(Vector2 xz) => Plan.Height(this, xz);
+
+    public float Shape(Vector2 xz, out float coral, out float rock, out float ashore) => Plan.Shape(this, xz, out coral, out rock, out ashore);
+
+    public IslandSeen Moved(float by) => Moved(new Vector2(by, 0f));
+
+    public IslandSeen Moved(Vector2 by) => Plan.Moved(this, by);
+
+    public Color MadeFar(Vector2 local, float mottle) => Plan.MadeFar(this, local, mottle);
+
+    public List<Tree> Trees() => Plan.Trees(this);
+
+    public List<Palm> Palms(int worldSeed) => Plan.Palms(this, worldSeed);
+
+    public bool Equals(IslandSeen other) => ReferenceEquals(plan, other.plan);
+
+    public override bool Equals(object other) => other is IslandSeen seen && Equals(seen);
+
+    public override int GetHashCode() => plan == null ? 0 : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(plan);
+
+    public static bool operator ==(IslandSeen a, IslandSeen b) => a.Equals(b);
+
+    public static bool operator !=(IslandSeen a, IslandSeen b) => !a.Equals(b);
+}
+
+public readonly struct IslandBounds
+{
+    public readonly Vector2 centre;
+    public readonly float radius, stretch, turn, rough, reefAt, peak;
+
+    public IslandBounds(Vector2 centre, float radius, float stretch, float turn, float rough, float reefAt, float peak)
+    {
+        this.centre = centre;
+        this.radius = radius;
+        this.stretch = stretch;
+        this.turn = turn;
+        this.rough = rough;
+        this.reefAt = reefAt;
+        this.peak = peak;
+    }
+
+    public float ShoreRadius => radius > 0f ? radius : reefAt;
+
+    public float LandReach => radius * stretch * (1f + rough);
+
+    public Vector2 Local(Vector2 xz)
+    {
+        var d = xz - centre;
+        float ct = Mathf.Cos(turn), st = Mathf.Sin(turn);
+        return new Vector2((d.x * ct + d.y * st) / stretch, -d.x * st + d.y * ct);
+    }
+}
+
+public interface IIslandsSeen
+{
+    int FocusSeed { get; }
+    int AnySeed { get; }
+    int Sources { get; }
+    int Changes { get; }
+    void Near(int worldSeed, Vector2 xz, float range, List<IslandSeen> into);
+    void NearInWorld(int worldSeed, Vector2 xz, float range, List<IslandSeen> into);
+    IslandSeen For(int worldSeed, int i, int j);
+    IslandSeen Home(int worldSeed);
+    IslandSeen Forest(int worldSeed);
+    Vector2 ForestCentre(int worldSeed);
+    Vector2 Compass(float bearing);
+    Vector2 Centre(IslandSeen island);
+    float Half(IslandSeen island);
+    int Seed(IslandSeen island);
+    IslandSeen.Kind KindOf(IslandSeen island);
+    float Peak(IslandSeen island);
+    float Radius(IslandSeen island);
+    float Stretch(IslandSeen island);
+    float ReefAt(IslandSeen island);
+    bool Outline(IslandSeen island);
+    int Detail(IslandSeen island);
+    bool Made(IslandSeen island);
+    bool Tall(IslandSeen island);
+    float TallHighest(IslandSeen island);
+    Vector2 TallTop(IslandSeen island);
+    Vector2 TallWeather(IslandSeen island);
+    bool Grown(IslandSeen island);
+    Vector2 GrownHighestAt(IslandSeen island);
+    float GrownHighest(IslandSeen island);
+    float CapBase(IslandSeen island);
+    Vector2 DockHead(IslandSeen island);
+    Vector2 Anchor(IslandSeen island);
+    IslandBounds Extent(IslandSeen island);
+    IslandSeen Original(IslandSeen island);
+    float Height(IslandSeen island, Vector2 xz);
+    float Shape(IslandSeen island, Vector2 xz, out float coral, out float rock, out float ashore);
+    IslandSeen Moved(IslandSeen island, Vector2 by);
+    Color MadeFar(IslandSeen island, Vector2 local, float mottle);
+    List<IslandSeen.Tree> Trees(IslandSeen island);
+    List<IslandSeen.Palm> Palms(IslandSeen island, int worldSeed);
+}
+
+public static class IslandsSeen
+{
+    static IIslandsSeen plan;
+
+    public static bool Filled => plan != null;
+
+    public static void Fill(IIslandsSeen plan) => IslandsSeen.plan = plan ?? throw new System.ArgumentNullException(nameof(plan));
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    public static void Reset() => plan = null;
+
+    public static IIslandsSeen Plan => plan ?? throw new System.InvalidOperationException("IslandsSeen.Plan is read before the game filled it (Play/PlanFacesFilled.Fill); a test that reset the faces fills them again");
+
+    public static int FocusSeed => Plan.FocusSeed;
+    public static int AnySeed => Plan.AnySeed;
+    public static int Sources => Plan.Sources;
+    public static int Changes => Plan.Changes;
+
+    public static void Near(int worldSeed, Vector2 xz, float range, List<IslandSeen> into) => Plan.Near(worldSeed, xz, range, into);
+
+    public static void NearInWorld(int worldSeed, Vector2 xz, float range, List<IslandSeen> into) => Plan.NearInWorld(worldSeed, xz, range, into);
+
+    public static IslandSeen For(int worldSeed, int i, int j) => Plan.For(worldSeed, i, j);
+
+    public static IslandSeen Home(int worldSeed) => Plan.Home(worldSeed);
+
+    public static IslandSeen Forest(int worldSeed) => Plan.Forest(worldSeed);
+
+    public static Vector2 ForestCentre(int worldSeed) => Plan.ForestCentre(worldSeed);
+
+    public static Vector2 Compass(float bearing) => Plan.Compass(bearing);
+}

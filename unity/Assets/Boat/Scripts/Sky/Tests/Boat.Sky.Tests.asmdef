@@ -1,7 +1,7 @@
 {
     "name": "Boat.Sky.Tests",
     "rootNamespace": "",
-    "references": ["Boat.World", "Boat.Save", "Boat.LandPlan", "Boat.Sky", "Boat.Sea", "Boat.TestKit", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Boat.Analyzers"],
+    "references": ["Boat.World", "Boat.Save", "Boat.LandPlan", "Boat.Far", "Boat.Sky", "Boat.Sea", "Boat.TestKit", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Boat.Analyzers"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

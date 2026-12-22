@@ -43,9 +43,9 @@ public class MadeIslandStepsCostTests
             IslandShape shape = null;
             MadeGround ground = null;
             var o = Cost(() => outline = MadeIslands.Outline(p));
-            var of = Cost(() => outlineFar = IslandFar.For(outline, 1));
+            var of = Cost(() => outlineFar = IslandFar.For(new IslandSeen(outline), 1));
             var c = Cost(() => coarse = MadeIslands.CoarseOf(p, IslandMaker.Fitted(p.recipe, out _)));
-            var cf = Cost(() => coarseFar = IslandFar.For(coarse, 1));
+            var cf = Cost(() => coarseFar = IslandFar.For(new IslandSeen(coarse), 1));
             var sh = Cost(() => shape = IslandMaker.Fitted(p.recipe, out _));
             var st = Cost(() => IslandMaker.Settle(shape, SiteGrant.None));
             whole = MadeIslands.Outline(p);
@@ -57,7 +57,7 @@ public class MadeIslandStepsCostTests
                 ground.Warm();
             });
             whole.made = ground;
-            var wf = Cost(() => wholeFar = IslandFar.For(whole, 1));
+            var wf = Cost(() => wholeFar = IslandFar.For(new IslandSeen(whole), 1));
             TestContext.Out?.WriteLine($"{name} (half {whole.half:0} m, its ground's grid {n}x{n} at {step:0.0} m):");
             TestContext.Out?.WriteLine($"  stand-in: the recipe's outline {o.ms:0.0} ms; its far shape {of.ms:0} ms {of.mb:0.0} MB, {outlineFar.verts.Length} points, {outlineFar.highest:0} m high");
             TestContext.Out?.WriteLine($"  coarse: the maker's shape on {MadeIslands.CoarsePoints} points a side {c.ms:0} ms {c.mb:0.0} MB; its far shape {cf.ms:0} ms {cf.mb:0.0} MB, {coarseFar.verts.Length} points, {coarseFar.highest:0} m high");

@@ -115,6 +115,9 @@
     <Compile Include="$(Game)Sky/ForestCap.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/ForestFar.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/IslandFar.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Far/IslandsSeen.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/SkyFaces.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/PlanFacesFilled.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Ice/IceWall.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Ice/IceDrift.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Ice/IceCalving.cs" Link="Game/%(Filename)%(Extension)" />

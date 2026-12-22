@@ -411,6 +411,7 @@
     <GameModuleFile Include="$(Game)Far/ForestFar.cs"                                    Module="far" />
     <GameModuleFile Include="$(Game)Far/IWorldShape.cs"                                  Module="far" />
     <GameModuleFile Include="$(Game)Far/IslandFar.cs"                                    Module="far" />
+    <GameModuleFile Include="$(Game)Far/IslandsSeen.cs"                                  Module="far" />
     <GameModuleFile Include="$(Game)Far/Reach.cs"                                        Module="far" />
     <GameModuleFile Include="$(Game)Far/SphereWorld.cs"                                  Module="far" />
     <GameModuleFile Include="$(Game)Far/WorldShapes.cs"                                  Module="far" />
@@ -428,6 +429,7 @@
     <GameModuleFile Include="$(Game)Sky/PaceSettings.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SeaWeather.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyDeep.cs"                                      Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/SkyFaces.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyFigures.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StartingWind.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StormLine.cs"                                    Module="sky" />
@@ -466,6 +468,7 @@
     <GameModuleFile Include="$(Game)Sea/WaterlinePlan.cs"                                Module="sea" />
     <GameModuleFile Include="$(Game)Sea/WaveBank.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/Whirlpools.cs"                                   Module="sea" />
+    <GameModuleFile Include="$(Game)Play/PlanFacesFilled.cs"                             Module="planfaces" />
     <GameModuleFile Include="$(Game)Ice/IceBrash.cs"                                     Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceBreaks.cs"                                    Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceCalving.cs"                                   Module="ice" />

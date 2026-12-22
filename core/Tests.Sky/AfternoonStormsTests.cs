@@ -32,7 +32,7 @@ public class AfternoonStormsTests
         {
             Assert.Greater(x.fromWall, Warmth.HomeFromWall, "only south of home");
             Assert.Greater(x.fromHome, 20f, "beyond the storm sites home sees together");
-            Assert.IsTrue(AfternoonStorms.Builds(x.plan.kind));
+            Assert.IsTrue(AfternoonStorms.Builds(new IslandSeen(x.plan).kind));
         }
     }
 

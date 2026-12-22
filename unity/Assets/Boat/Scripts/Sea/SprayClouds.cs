@@ -38,7 +38,7 @@ public class SprayClouds : MonoBehaviour
     Vector3[] lookAt = new Vector3[128], lookFlow = new Vector3[128];
     float[] lookHeight = new float[128], lookBreaks = new float[128];
     float nextIslands;
-    readonly List<IslandPlan> near = new();
+    readonly List<IslandSeen> near = new();
     readonly Dictionary<Vector2, Shore> shores = new();
     readonly List<Shore> watched = new();
     Vector3[] footAt = new Vector3[0], footFlow = new Vector3[0];
@@ -238,7 +238,7 @@ public class SprayClouds : MonoBehaviour
             nextIslands = GameClock.Next(2f);
             near.Clear();
             var isles = SeaFaces.Islands;
-            if (isles.Here) IslandPlan.Near(isles.Seed, new Vector2(eye.x, eye.z), cliffReach, near);
+            if (isles.Here) IslandsSeen.Near(isles.Seed, new Vector2(eye.x, eye.z), cliffReach, near);
             watched.Clear();
             foreach (var p in near)
             {

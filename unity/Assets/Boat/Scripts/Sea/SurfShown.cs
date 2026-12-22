@@ -8,7 +8,7 @@ public sealed class SurfShown
 
     public float Share { get; private set; }
 
-    public static float ByDistance(IslandPlan plan, float away) => 1f - Reach.FarLeft(plan, away);
+    public static float ByDistance(IslandSeen plan, float away) => 1f - Reach.FarLeft(plan, away);
 
     public static bool Takes(float drawnAway, float otherAway) => otherAway < drawnAway - NearerBy;
 

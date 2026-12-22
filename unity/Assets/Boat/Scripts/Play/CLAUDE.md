@@ -7,7 +7,8 @@
   the measurers (`../Measure/`: `Probe`, `TourRunner`, `ViewTaker`, `FrameMeter`, `BenchViews` ...) or the network.
 - **Faces:** another machine's player is an `IMate` (`IMate.cs`: on a boat, its save id, pulled aboard, put back),
   which the network's sailor wears and keeps in `Crews.Shared`; the session is `Peers.Net` (`World/Peers.cs`: together,
-  hosting, how many); the menu being open is `MenuRows.Open`. It names nothing of the game's assembly (0 upward
+  hosting, how many); the menu being open is `MenuRows.Open`. `PlanFacesFilled.cs` (R40, its own module `planfaces` in this
+  assembly) hands the islands' plan to the far view's, the sky's and the sea's faces (`IslandsSeen`, `SkyFaces.Plan`). It names nothing of the game's assembly (0 upward
   crossings). **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Life`,
   `Boats`, `Patches`, `Chart`, `BoatPlan`; the Input System, and the render pipelines' core (`DeviceIntent` turns its
   debug keys off).

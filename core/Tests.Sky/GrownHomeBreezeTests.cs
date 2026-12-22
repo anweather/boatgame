@@ -9,7 +9,7 @@ public class GrownHomeBreezeTests
     {
         foreach (int seed in new[] { 1, 6 })
         {
-            var p = IslandPlan.MakeGrownHome(seed);
+            var p = new IslandSeen(IslandPlan.MakeGrownHome(seed));
             var e = p.Extent;
             for (int k = 0; k < 16; k++)
             {
@@ -23,9 +23,9 @@ public class GrownHomeBreezeTests
                 TestContext.Out?.WriteLine($"BREEZE seed {seed} toward {a * Mathf.Rad2Deg:0}: the shore {shore:0} m out, 400 m beyond it the breeze counts {from:0} m from shore");
                 Assert.That(from, Is.InRange(150f, 650f), $"seed {seed}: 400 m off the real shore toward {a * Mathf.Rad2Deg:0}");
             }
-            Assert.Less(LandAndSeaBreeze.FromShore(p, p.Grown.HighestAt), -300f, $"seed {seed}: the summit deep inland");
+            Assert.Less(LandAndSeaBreeze.FromShore(p, p.GrownHighestAt), -300f, $"seed {seed}: the summit deep inland");
             Assert.That(LandAndSeaBreeze.FromShore(p, p.DockHead), Is.InRange(-200f, 200f), $"seed {seed}: the dock by the shore");
-            var today = IslandPlan.MakeHome(seed);
+            var today = new IslandSeen(IslandPlan.MakeHome(seed));
             Assert.AreEqual(today.radius, LandAndSeaBreeze.ShoreRadius(today), 0f, "today's home as it was");
             Assert.AreEqual((today.DockHead - today.centre).magnitude - today.radius, LandAndSeaBreeze.FromShore(today, today.DockHead), 1e-3f, "today's home a disc");
         }
@@ -36,7 +36,7 @@ public class GrownHomeBreezeTests
     {
         foreach (int seed in new[] { 1, 6 })
         {
-            var p = IslandPlan.MakeGrownHome(seed);
+            var p = new IslandSeen(IslandPlan.MakeGrownHome(seed));
             var at = Vector2.zero;
             {
                 var land = Vector2.zero;

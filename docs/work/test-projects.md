@@ -37,6 +37,11 @@ threads (below).
   without the island maker builds with no lane. The sky's tests weigh the game's own weather, so `HomeLaneTests.cs`
   hands it in for the whole project (`HomeLaneHanded`, a set-up fixture): without it `StormTests` counts 303 storms where
   the game makes 255. A project whose tests weigh storms does the same; the others no longer compile the island maker.
+- **A stand-in** (R40): a `BoatStandIn` row (with `Why`) names a module the project's own test stands in for, a module
+  that fills a face as the game loads (`planfaces`: `Play/PlanFacesFilled.cs` fills the far view's `IslandsSeen` and the
+  sky's `SkyFaces.Plan` from the islands' plan). The check neither asks for it nor follows its files, so
+  `Tests.Integration.Free` compiles world, air, far, sky and sea alone, fills their faces with a world of its own, and
+  fails to build if any of the five names the islands' plan.
 - **An integration project** (T141): `core/Tests.Integration.<Area>/Tests.Integration.<Area>.csproj`, its `TestModule`
   `integration.<area>`, holds the tests that prove modules together on purpose (the patches on the real boats, the
   islands with the sky and the sea, the core's boats sailed, the whole game saved). It may compile any module without a
@@ -85,6 +90,7 @@ purpose, and now runs in an integration project.
 | **Integration.Islands** | | 14 | the islands' plan with the sky, the sea, the far view, the look, the land and the player: `ForestIslandTests`, `InlandPlantTests`, `StrewnTests`, `MadeIslandsOutlineSeenTests`, `MadeLookTests` |
 | **Integration.Sailing** | | 13 | the core's boats sailed on the sky's sea: `CrossingSeaTests`, `QuickRunTests`, `StormSeaRaftTests` |
 | **Integration.Save** | | 11 | the whole game saved and loaded: `SaveGameTests` |
+| **Integration.Free** | | 5 | the far view, the sky and the sea on their faces alone, without the islands' plan (R40): `FreeOfThePlanTests` |
 
 **Where each extra of the three widest came from** (T138's table, read file by file):
 

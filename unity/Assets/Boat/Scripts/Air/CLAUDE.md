@@ -5,7 +5,7 @@ clouds' shadows as the shaders read them, and the one writer of each into the dr
 weather: the sky writes the air's inputs, every shader reads the air through `Air.hlsl`.
 
 - **Faces:** none filled by the game; its sums are read by the far view, the sky, the sea and the shapes.
-- **May reference:** `Boat.World`, `Boat.LandPlan`.
+- **May reference:** `Boat.World`.
 - **Shaders:** `Shaders/Air.hlsl` (the haze, the horizon's dip, the world's drop; the one place the fog colour is read, the
   lint), `Shaders/AiredLit.hlsl` (F08: the haze on a lit thing, `AiredOrSceneFog`, Unity's fog only where no air is written; the kit, the sail, the palm, the city's doorways and test ground) and `Shaders/CloudShadow.hlsl`, included by most shaders of the sky, the sea, the far view, the look, the land and life
   by relative path (`../../Air/Shaders/Air.hlsl`). **Tests:** `core/Tests.Air/` (`FarHazeTests`), and

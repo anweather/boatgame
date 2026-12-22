@@ -79,7 +79,7 @@ public static partial class WeatherAhead
         for (int h = 0; h < 24; h++)
         {
             var m = At(seed, place, DayBegins(day, pace) + h * hour, pace, 0f, latitude, s);
-            var island = m.breeze.island ?? IslandPlan.Home(seed);
+            var island = m.breeze.island.Any ? m.breeze.island : IslandsSeen.Home(seed);
             var outward = World.Offset(island.centre, place);
             float off = Vector2.Angle(m.wind, outward);
             float adds = m.own.sqrMagnitude > 1e-6f ? (m.wind - m.own).magnitude / m.own.magnitude : 0f;
@@ -92,7 +92,7 @@ public static partial class WeatherAhead
 
     public static string BreezeReach(int seed, PaceSettings pace)
     {
-        var home = IslandPlan.Home(seed);
+        var home = IslandsSeen.Home(seed);
         var way = (home.DockHead - home.Anchor).normalized;
         float shoreAt = 0f;
         while (LandAndSeaBreeze.FromShore(home, home.Anchor + way * shoreAt) < 0f) shoreAt += 1f;

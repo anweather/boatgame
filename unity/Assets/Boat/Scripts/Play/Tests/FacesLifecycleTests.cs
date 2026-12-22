@@ -14,7 +14,7 @@ public class FacesLifecycleTests
         public bool Here => true;
         public int Seed => seed;
         public SurfBed BedAt(Vector2 at) => default;
-        public bool ShowsNear(IslandPlan plan) => false;
+        public bool ShowsNear(IslandSeen plan) => false;
     }
 
     sealed class MadeHull : ISeaHull
@@ -65,6 +65,7 @@ public class FacesLifecycleTests
         SeaFaces.Reset();
         SkyFaces.Reset();
         FarFaces.Reset();
+        IslandsSeen.Reset();
         LandFaces.Reset();
     }
 
@@ -100,8 +101,9 @@ public class FacesLifecycleTests
     [Test]
     public void EveryFaceIsFilledBeforeItsFirstUse()
     {
-        Assert.True(SeaFaces.Filled && SkyFaces.Filled && FarFaces.Filled && LandFaces.Filled, "a face unfilled in the Editor");
-        foreach (var face in new[] { typeof(SeaFaces), typeof(SkyFaces), typeof(FarFaces), typeof(LandFaces) })
+        Assert.True(SeaFaces.Filled && SkyFaces.Filled && FarFaces.Filled && LandFaces.Filled && IslandsSeen.Filled && SkyFaces.PlanFilled, "a face unfilled in the Editor");
+        Assert.AreEqual(RuntimeInitializeLoadType.AfterAssembliesLoaded, When(typeof(PlanFacesFilled), "Fill"), "PlanFacesFilled does not fill after the reset and before any scene");
+        foreach (var face in new[] { typeof(SeaFaces), typeof(SkyFaces), typeof(FarFaces), typeof(IslandsSeen), typeof(LandFaces) })
             Assert.AreEqual(RuntimeInitializeLoadType.SubsystemRegistration, When(face, "Reset"), face.Name + " is not reset first in a play session");
         foreach (var filler in new[] { typeof(SeaFacesFilled), typeof(LandFacesFilled) })
         {
@@ -114,7 +116,9 @@ public class FacesLifecycleTests
     public void AFaceReadUnfilledThrowsNamingItsFillerOrAnswersEmpty()
     {
         ResetEvery();
-        Assert.False(SeaFaces.Filled || SkyFaces.Filled || FarFaces.Filled || LandFaces.Filled);
+        Assert.False(SeaFaces.Filled || SkyFaces.Filled || FarFaces.Filled || LandFaces.Filled || IslandsSeen.Filled || SkyFaces.PlanFilled);
+        StringAssert.Contains("PlanFacesFilled", Assert.Throws<System.InvalidOperationException>(() => _ = IslandsSeen.Plan).Message);
+        StringAssert.Contains("PlanFacesFilled", Assert.Throws<System.InvalidOperationException>(() => _ = SkyFaces.Plan).Message);
 
         StringAssert.Contains("SeaFacesFilled", Assert.Throws<System.InvalidOperationException>(() => _ = SeaFaces.Islands).Message);
         StringAssert.Contains("SeaFacesFilled", Assert.Throws<System.InvalidOperationException>(() => _ = SkyFaces.SeaLevel).Message);

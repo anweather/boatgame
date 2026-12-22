@@ -787,17 +787,17 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public float landCloudTops = 0.75f;
     [Tooltip("How far out from an island's middle its cloud reaches (m).")]
     public float landCloudReach = 1400f;
-    readonly System.Collections.Generic.List<IslandPlan> lands = new();
+    readonly System.Collections.Generic.List<IslandSeen> lands = new();
     readonly Vector4[] landClouds = new Vector4[4];
     static readonly int LandId = Shader.PropertyToID("_CloudLand4");
 
     void LandClouds(Vector2 at)
     {
         at = World.InScene(at);
-        int islands = IslandPlan.FocusSeed;
+        int islands = IslandsSeen.FocusSeed;
         var pace = Pace.Settings;
         landDay = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeFrom] - 1.5f, pace[LandAndSeaBreeze.SeaBreezeFrom] + 2f, HourHere)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeTo] - 2.5f, pace[LandAndSeaBreeze.SeaBreezeTo] - 0.5f, HourHere))) * LandAndSeaBreeze.Stilled(Here.storm);
-        if (islands != IslandPlan.AnySeed && force == null && landCloudTops > 0f && landDay > 0f) IslandPlan.Near(islands, at, LandCloudsGather + LandCloudsMargin, lands);
+        if (islands != IslandsSeen.AnySeed && force == null && landCloudTops > 0f && landDay > 0f) IslandsSeen.Near(islands, at, LandCloudsGather + LandCloudsMargin, lands);
         else lands.Clear();
         LandCloudsNow(at);
     }
@@ -829,7 +829,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         Shader.SetGlobalVectorArray(LandId, landClouds);
     }
 
-    readonly System.Collections.Generic.List<IslandPlan> breezing = new();
+    readonly System.Collections.Generic.List<IslandSeen> breezing = new();
     readonly Vector4[] breezeAt = new Vector4[4], breezeWay = new Vector4[4];
     static readonly int BreezeAtId = Shader.PropertyToID("_SeaBreeze4"), BreezeWayId = Shader.PropertyToID("_SeaBreezeWay4");
 
@@ -860,9 +860,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
     void BreezingNear(Vector2 at)
     {
         at = World.InScene(at);
-        int islands = IslandPlan.FocusSeed;
-        if (islands == IslandPlan.AnySeed) { breezing.Clear(); return; }
-        IslandPlan.Near(islands, at, 9000f, breezing);
+        int islands = IslandsSeen.FocusSeed;
+        if (islands == IslandsSeen.AnySeed) { breezing.Clear(); return; }
+        IslandsSeen.Near(islands, at, 9000f, breezing);
         breezing.Sort((a, b) => (a.centre - at).sqrMagnitude.CompareTo((b.centre - at).sqrMagnitude));
     }
 

@@ -52,7 +52,7 @@ public class BreezeTests
     {
         var p = PaceSettings.Default;
         p[LandAndSeaBreeze.BreezeKm] = 3f;
-        var home = IslandPlan.Home(Seed);
+        var home = IslandsSeen.Home(Seed);
         float shore = 0f;
         while (LandAndSeaBreeze.FromShore(home, home.centre + Out * shore) < 0f) shore += 1f;
         float At(float km) => LandAndSeaBreeze.Of(home, home.centre + Out * (shore + km * 1000f), p[LandAndSeaBreeze.SeaBreezeMost], p).magnitude;
@@ -67,17 +67,17 @@ public class BreezeTests
     [Test]
     public void WholeForAHighIslandHalfForAnAtollOrACayNoneForAnIslet()
     {
-        Assert.AreEqual(1f, LandAndSeaBreeze.Share(IslandKind.High));
-        Assert.AreEqual(0.5f, LandAndSeaBreeze.Share(IslandKind.Atoll));
-        Assert.AreEqual(0.5f, LandAndSeaBreeze.Share(IslandKind.Cay));
-        Assert.AreEqual(0f, LandAndSeaBreeze.Share(IslandKind.Islet));
+        Assert.AreEqual(1f, LandAndSeaBreeze.Share(IslandSeen.Kind.High));
+        Assert.AreEqual(0.5f, LandAndSeaBreeze.Share(IslandSeen.Kind.Atoll));
+        Assert.AreEqual(0.5f, LandAndSeaBreeze.Share(IslandSeen.Kind.Cay));
+        Assert.AreEqual(0f, LandAndSeaBreeze.Share(IslandSeen.Kind.Islet));
         var p = PaceSettings.Default;
         int found = 0;
         for (int i = -6; i <= 6 && found < 3; i++)
             for (int j = -6; j <= 6 && found < 3; j++)
             {
-                var plan = IslandPlan.For(Seed, i, j);
-                if (plan == null || plan.kind != IslandKind.Islet) continue;
+                var plan = IslandsSeen.For(Seed, i, j);
+                if (!plan.Any || plan.kind != IslandSeen.Kind.Islet) continue;
                 var at = plan.centre + Vector2.right * (LandAndSeaBreeze.ShoreRadius(plan) * plan.stretch + 300f);
                 var here = LandAndSeaBreeze.At(Seed, at, p[LandAndSeaBreeze.SeaBreezeMost], p);
                 if (here.island != plan) continue;

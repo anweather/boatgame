@@ -69,10 +69,10 @@ public class MadeIslandsOutlineSeenTests
             var o = outlines[k];
             var made = Ahead(Six[k].halfKm, near);
             Assert.That(made.outline, Is.False, Six[k].name);
-            var outlineFar = IslandFar.For(o, 1);
-            var madeFar = IslandFar.For(made, 1);
+            var outlineFar = IslandFar.For(new IslandSeen(o), 1);
+            var madeFar = IslandFar.For(new IslandSeen(made), 1);
             var at = placed.Find(q => (q.centre - o.centre).sqrMagnitude < 1f);
-            var coarseFar = IslandFar.For(MadeIslands.CoarseOf(at, IslandMaker.Fitted(at.recipe, out _)), 1);
+            var coarseFar = IslandFar.For(new IslandSeen(MadeIslands.CoarseOf(at, IslandMaker.Fitted(at.recipe, out _))), 1);
             int seen = 0, both = 0;
             for (float off = To; off <= From + 1f; off += Every)
             {
