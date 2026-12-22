@@ -178,7 +178,7 @@ public sealed class BoatStep
 
         Bilge.bailers = bailing + buckets + (CrewBail(design) ? 1 : 0);
         Bilge.ported = Ports(design, dt);
-        if (design.awash) DampedInTheWater(body, design, hull.WaterVelocity);
+        if (design.awash) DampedInTheWater(body, design, hull.SteadyFlow);
         Bilge.Step(body, hull, dt);
         Watch.Step(body, Bilge, dt);
         Oars.Swift(new Vector2(wind.x, wind.z).magnitude);
