@@ -306,11 +306,13 @@
      "name": "Rowing and paddling",
      "what": "The canoe's paddle, the raft's oar and the ship's 24 oars at one station (Scripts/Boats/).",
      "level": 2,
-     "why": "Built and played (the ship rows with all 24 oars from one place); no research has compared it.",
+     "why": "Against the trireme Olympias's trials: one station rowing every oar in time, blades that push only while wet and a turn in under two lengths are level or ahead; but the stroke keeps one pace for ever, with no sprint and no tiring, where a rowed ship's stroke rate is its throttle.",
      "evidence": [
-      "docs/work/HANDOFF.md"
+      "docs/work/HANDOFF.md",
+      "boats-2026-12-21-brlsi-trireme-sea-trials.md",
+      "#1525"
      ],
-     "checked": "built"
+     "checked": "read"
     }
    ]
   },
@@ -1847,9 +1849,11 @@
      "name": "Boats striking boats",
      "what": "A hull strike both ways, each holed by the blow (Boats/Ramming, B295).",
      "level": 2,
-     "why": "Built in the core; not played against a reference.",
+     "why": "Built in the core; not played against a reference. A rowed ram run has no sprint and no sign before it (the trireme note).",
      "evidence": [
-      "docs/design/adr/0024-combat-the-hands-and-the-hull-fight.md"
+      "docs/design/adr/0024-combat-the-hands-and-the-hull-fight.md",
+      "boats-2026-12-21-brlsi-trireme-sea-trials.md",
+      "#1525"
      ],
      "checked": "built"
     },
