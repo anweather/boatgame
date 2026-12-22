@@ -123,6 +123,25 @@ export function readTrx(text) {
   return out;
 }
 
+export function timesOf(text) {
+  const nameOf = new Map();
+  for (const m of text.matchAll(/<UnitTest\s[^>]*?\bid="([^"]+)"[^>]*>[\s\S]*?<TestMethod\s[^>]*?\/?>/g)) {
+    const method = m[0].match(/<TestMethod\s[^>]*?\/?>/)[0];
+    nameOf.set(m[1], `${bare(attr(method, 'className') ?? '')}.${attr(m[0], 'name') ?? attr(method, 'name') ?? '?'}`);
+  }
+  const out = [];
+  for (const m of text.matchAll(/<UnitTestResult\s[^>]*?>/g)) {
+    const d = (attr(m[0], 'duration') ?? '').match(/^(\d+):(\d+):([\d.]+)$/);
+    if (!d) continue;
+    out.push({ test: nameOf.get(attr(m[0], 'testId')) ?? attr(m[0], 'testName'), seconds: +d[1] * 3600 + +d[2] * 60 + +d[3], outcome: attr(m[0], 'outcome') });
+  }
+  return out;
+}
+
+export function slowest(lists, n) {
+  return lists.flat().sort((a, b) => b.seconds - a.seconds).slice(0, n);
+}
+
 export function readTrxFolder(dir) {
   const out = new Map();
   if (!existsSync(dir)) return out;
