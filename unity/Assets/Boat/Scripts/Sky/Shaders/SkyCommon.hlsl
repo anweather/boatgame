@@ -722,7 +722,10 @@ float Anvil(float3 q, float layer, float2 at, bool fine)
     return saturate((amount - AnvilCarve * (1.0 - n) - 0.03) * AnvilEdge);
 }
 
-static const float SeaBend = 450.0, SeaBendSize = 1800.0, SeaBendTurns = 7.0, SeaDome = 0.8, SeaEdgeSoft = 0.35, SeaBillowed = 1.0, SeaErodeKept = 0.5;
+static const float SeaBend = 450.0, SeaBendSize = 1800.0, SeaBendTurns = 7.0, SeaDome = 0.8, SeaEdgeSoft = 0.5, SeaBillowed = 1.0, SeaErodeKept = 0.5;
+static const float SeaLumpBig = 700.0, SeaLumpSmall = 220.0, SeaLumpBigShare = 0.65, SeaLumpBulge = 0.45, SeaLumpEats = 1.0, SeaLumpInside = 1.5, SeaLumpSmallTill = 12000.0, SeaLumpBigTill = 30000.0;
+static const float3 SeaShadeLowSun = float3(1.0, 0.95, 1.4);
+static const float SeaSunSideDeep = 0.3;
 static const float3 FluffShadeTint = float3(0.9, 0.98, 1.12);
 static const float GatherScale = 0.2, GatherShift = 7000.0, GatherTall = 0.5, GatherDome = 0.5, GatherHeaped = 0.7, GatherDense = 1.0, GatherBaseDark = 0.6, GatherFat = 1.8, GatherTopLift = 0.8, FluffCrown = 1.6, FluffTopWhite = 1.0, FluffShadeFloor = 0.15, FluffStrideJitter = 0.4;
 static const float GatherWobble = 700.0, GatherWobbleSize = 2000.0, GatherWobbleTurns = 9.0;
@@ -757,6 +760,16 @@ float Fluff(float3 fq, float v, float heaped, float dist)
     float reach = dist < 0.0 ? 1.0 : 1.0 - smoothstep(FluffBigTill * 0.6, FluffBigTill, dist);
     float eats = dist < 0.0 ? FluffEats : lerp(FluffEats, FluffEatsFar, smoothstep(FluffEatsNear, FluffEatsFarFrom, dist));
     return (FluffBulge - billows) * eats * _CloudFluff * heaped * reach * (1.0 - saturate(v * FluffInside));
+}
+
+float SeaLumps(float3 at, float v, float local, float dist)
+{
+    float stepLong = 25.0 + dist * 0.006;
+    float big = FluffRead(at + 211.0, stepLong, SeaLumpBig, FluffShown(stepLong, SeaLumpBig) * (1.0 - smoothstep(SeaLumpBigTill * 0.5, SeaLumpBigTill, dist)), false);
+    float near = 1.0 - smoothstep(SeaLumpSmallTill * 0.5, SeaLumpSmallTill, dist);
+    float small = near > 0.0 ? FluffRead(at + 97.0, stepLong, SeaLumpSmall, FluffShown(stepLong, SeaLumpSmall) * near, true) : 0.5;
+    float lumps = big * SeaLumpBigShare + small * (1.0 - SeaLumpBigShare);
+    return (SeaLumpBulge - lumps) * SeaLumpEats * saturate(_CloudSea) * smoothstep(0.1, 0.5, local) * (1.0 - saturate(v * SeaLumpInside));
 }
 
 float Density(float3 p, float dist, out float local, out float storm)
@@ -914,6 +927,8 @@ float Density(float3 p, float dist, out float local, out float storm)
         float erode = lerp(1.0 - dn, dn, saturate(local * 3.0 + tall + SeaBillowed * saturate(_CloudSea)));
         v -= erode * lerp(lerp(0.3, 0.15, type), 0.15, tall) * detail * (1.0 - (1.0 - SeaErodeKept) * saturate(_CloudSea));
     }
+    [branch] if (_CloudSea > 0.0 && detail > 0.0 && v > -SeaLumpEats * 0.5)
+        v -= SeaLumps(qd + float3(0, _CloudWind.y, 0), v, local, dist) * (1.0 - deck) * (1.0 - tall);
     [branch] if (_CloudFluff > 0.0 && (detail > 0.0 || dist < 0.0) && v > -FluffEats * 0.5)
         v -= Fluff(qd + float3(0, _CloudWind.y, 0), v, lerp(0.6, 1.0, saturate(type + tall)) * (1.0 - deck), dist) * lerp(1.0, FluffCrown, saturate(local * 2.0 - 0.6));
     float body = lerp(1.0, lerp(DeckThin, DeckDense, heavy), deck) * thick / (top - bottom);
@@ -1105,6 +1120,13 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(shadeLocal * 1.2)) * lerp(1.0, (FluffHollow + (1.0 - FluffHollow) * saturate(shadeLocal * 1.5)) * lerp(GatherBaseDark, 1.0, saturate(shadeLocal * 2.5)), saturate(_CloudFluff) * (1.0 - storm)) * lerp(1.0, 0.3, storm * StormShadeBelow(p.y))
                 * (0.45 + 0.55 * exp(-lerp(0.04, 0.1, saturate(_CloudFluff)) * od)) * (p.y < 4000.0 ? lerp(0.5, 1.0, _SunDim) : 1.0) * (1.0 - MurkSkyLight * _StormMurk);
             [branch] if (_CloudSea > 0.0) ambient *= lerp(1.0, SeaValleyDark + (1.0 - SeaValleyDark) * saturate(shadeLocal * SeaValleyRise), saturate(_CloudSea) * (1.0 - storm));
+            [branch] if (_CloudSea > 0.0)
+            {
+                float lowSea = saturate(_CloudSea) * (1.0 - storm) * (1.0 - smoothstep(0.08, 0.35, sun.y));
+                ambient *= lerp(1.0, SeaShadeLowSun, lowSea * (1.0 - saturate(shadeLocal * SeaValleyRise)));
+                od *= 1.0 + SeaSunSideDeep * lowSea * smoothstep(0.5, 2.0, od);
+                sunlit = max(exp(-od), lerp(0.65, FluffFloor, saturate(_CloudFluff)) * exp(-0.22 * od) * body * kept) * phase;
+            }
             float3 sunHere = SunAt(p.y, sun);
             float gold = _CloudGold.x * (1.0 - smoothstep(GoldStormFrom, GoldStormGone, storm));
             [branch] if (gold > 0.0) gold *= 1.0 - smoothstep(GoldStormyFrom, GoldStormyGone, RegionWide(p.xz).b);
