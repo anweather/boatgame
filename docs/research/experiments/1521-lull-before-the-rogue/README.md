@@ -40,13 +40,13 @@ same to the bit (Sample, SampleMany, Share), and that the same rogue gives the s
 
 ## How to see it
 
-Films, a minute each, the rogue peaking 50 s in: `tools/views/near/e1521-rogue-lull-views.txt` (from the raft's deck
+Films, a minute each, the rogue peaking 50 s in: `docs/research/experiments/1521-lull-before-the-rogue/views.txt` (from the raft's deck
 upwind and down the wind, and from 20 m over the sea). The frames at 10, 25, 38 and 50 s in are 40, 25, 12 and 0 s
 before the peak. Stills would not show it: a view's still is taken in the frame the rogue is raised, before the sea
 steps its lull.
 
-    node tools/views/views.mjs tools/views/near/e1521-rogue-lull-views.txt <folder>/off
-    node tools/views/views.mjs tools/views/near/e1521-rogue-lull-views.txt <folder>/on --game -rogue-lull
+    node tools/views/views.mjs docs/research/experiments/1521-lull-before-the-rogue/views.txt <folder>/off
+    node tools/views/views.mjs docs/research/experiments/1521-lull-before-the-rogue/views.txt <folder>/on --game -rogue-lull
 
 What to look for: is the lull plain to someone who isn't told? Does the raft's motion ease? Does it look like the
 storm ending (it must not)?
