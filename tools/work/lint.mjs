@@ -23,7 +23,8 @@ import { check as chemistryFindings, piece as chemistryPiece } from '../make/che
 import { check as valleyIsleFindings, folder as valleyIsleFolder } from '../make/valley-isle.mjs';
 import { developBranch, developTip, retiredBranches } from '../lib/branches.mjs';
 import { retiredFindings } from './rules/branchnames.mjs';
-import { structureFindings, readSettings as readStructure, Unlisted as structureUnlisted, lineCount } from './rules/structure.mjs';
+import { structureFindings, readSettings as readStructure, Unlisted as structureUnlisted, lineCount, placedTests } from './rules/structure.mjs';
+import { readTests as readTestRows, testsProps } from '../lib/testprojects.mjs';
 import { modeFor, branchOf, split as splitFindings, readKnown, knownText as structureKnownText, readOwed, owedFindings } from '../lib/prototype.mjs';
 import { readList as readSwitchList } from './rules/switches.mjs';
 import { coreFiles, ProjectFile as coreProjectFile } from './core-share.mjs';
@@ -295,7 +296,7 @@ function structure(from, texts, changed, errors, everyPath) {
   const switchRows = readSwitchList(texts.get(switchesListFile) ?? '');
   const gamePaths = everyPath.filter((p) => p.startsWith(scripts) && p.endsWith('.cs'));
   const plain = coreFiles(readOr(coreProjectFile), gamePaths);
-  const testFiles = [...texts].filter(([p]) => /^core\/Tests[^/]*\//.test(p));
+  const testFiles = [...[...texts].filter(([p]) => /^core\/Tests[^/]*\//.test(p)), ...placedTests([...texts], readTestRows(readOr(testsProps)), settings.testsFolder)];
   const before = new Map();
   for (const [p] of texts) if (settings.includes.some((k) => p.endsWith(k))) { const n = linesAt(from, p); if (n) before.set(p, n); }
   const found = structureFindings({ files: [...texts], settings, switches: switchRows, plain, testFiles, before });

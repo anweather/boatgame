@@ -59,6 +59,12 @@ export function readerCopies(files, settings) {
 
 export const testsFolderOf = (template, module) => template.replace('{Module}', module.charAt(0).toUpperCase() + module.slice(1)).replace('{module}', module);
 
+export function placedTests(files, rows, template) {
+  if (!template) return [];
+  const texts = new Map(files);
+  return rows.filter((r) => r.project && texts.has(r.file)).map((r) => [testsFolderOf(template, r.project) + r.file.split('/').pop(), texts.get(r.file)]);
+}
+
 export function switchTests({ switches, files, plain, testFiles, settings, isExperimentIssue = (i) => /^#\d+$/.test(i ?? '') }) {
   const out = [];
   if (!settings.testsFolder) return out;
