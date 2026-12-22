@@ -1,4 +1,4 @@
-// Flying about (B243, Flight): the move goes where you look, up and down with jump and rest held, faster on the run, and nothing in the way; over open sea far faster the longer it is held, easing back near land and the sea (B317).
+// Flying about (B243, Flight): the move goes where you look, up and down with jump and rest held, faster on the run, and nothing in the way; over open sea far faster the longer it is held, easing back near land and the sea (B317); the right hand boosts, the left brakes to a hover, the view widens and banks (#1530).
 using NUnit.Framework;
 using UnityEngine;
 
@@ -63,5 +63,54 @@ public class FlightTests
         Assert.AreEqual(520f, Flight.LandAhead(island, Vector2.zero, Vector2.right, 900f), 1e-3f);
         Assert.AreEqual(900f, Flight.LandAhead(island, Vector2.zero, Vector2.left, 900f), 1e-3f);
         Assert.AreEqual(0f, Flight.LandAhead(island, new Vector2(600f, 0f), Vector2.left, 900f), 1e-3f);
+    }
+
+    static float Run(float now, float seconds, float held, bool fast, float landAhead, float overSea, float boost, float brake)
+    {
+        const float dt = 1f / 60f;
+        for (float t = 0f; t < seconds; t += dt) now = Flight.Pace(now, held, fast, landAhead, overSea, boost, brake, dt);
+        return now;
+    }
+
+    [Test]
+    public void TheBoostGoesThreeTimesThePaceYouWouldHaveHadLowOverTheSeaAndNearLandToo()
+    {
+        Assert.AreEqual(3f * Flight.Speed, Run(Flight.Speed, 1f, 1f, false, 0f, 1f, 1f, 0f), 1e-3f);
+        Assert.AreEqual(3f * Flight.Fast, Run(Flight.Fast, 1f, 1f, true, 10f, 1f, 1f, 0f), 1e-3f);
+        Assert.AreEqual(3f * Flight.Top, Run(Flight.Top, 1f, 10f, true, 1e5f, 100f, 1f, 0f), 1e-2f);
+        Assert.AreEqual(2f * Flight.Speed, Run(Flight.Speed, 1f, 1f, false, 0f, 1f, 0.5f, 0f), 1e-3f);
+        Assert.AreEqual(Flight.Fast, Run(Flight.Fast, 1f, 10f, true, 0f, 100f, 0f, 0f), 1e-3f, "unboosted, land ahead still slows it");
+    }
+
+    [Test]
+    public void LetGoTheBoostEasesBackOverEases()
+    {
+        float boosted = 3f * Flight.Speed;
+        float after = Run(boosted, Flight.Eases, 1f, false, 0f, 1f, 0f, 0f);
+        Assert.Greater(after, Flight.Speed);
+        Assert.Less(after, boosted);
+        Assert.AreEqual(Flight.Speed, Run(boosted, 6f * Flight.Eases, 1f, false, 0f, 1f, 0f, 0f), 0.1f);
+    }
+
+    [Test]
+    public void TheBrakeHeldFullyStopsToAHoverInAboutHalfASecondEvenFromTheTop()
+    {
+        Assert.AreEqual(0f, Run(Flight.Fast, 0.5f, 1f, true, 0f, 1f, 0f, 1f));
+        Assert.Less(Run(Flight.Top, 0.6f, 10f, true, 1e5f, 100f, 0f, 1f), 1f);
+        Assert.AreEqual(0f, Run(Flight.Top, 1f, 10f, true, 1e5f, 100f, 0f, 1f));
+        Assert.AreEqual(Flight.Speed * 0.5f, Run(Flight.Speed, 2f, 1f, false, 0f, 1f, 0f, 0.5f), 1e-2f, "half pulled, half the pace");
+        Near(Vector3.zero, Flight.Way(0f, 0f, Vector2.zero, true, false) * Run(Flight.Speed, 1f, 0f, false, 0f, 1f, 0f, 1f));
+    }
+
+    [Test]
+    public void TheViewWidensWithTheBoostAndBanksALittleIntoATurn()
+    {
+        Assert.AreEqual(0f, Flight.Widen(0f));
+        Assert.AreEqual(Flight.Widens, Flight.Widen(1f));
+        Assert.AreEqual(0f, Flight.Bank(0f));
+        Assert.Less(Flight.Bank(60f), 0f, "a turn to the right rolls the view to the right");
+        Assert.Greater(Flight.Bank(-60f), 0f);
+        Assert.AreEqual(-Flight.BankMost, Flight.Bank(1000f));
+        Assert.LessOrEqual(Flight.BankMost, 8f);
     }
 }

@@ -478,6 +478,8 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         intent = MenuGate.Gate(intent, MenuRows.Open);
         Shock.Step(GameClock.Step);
         intent = KnockedGate(intent);
+        BoostPulled = intent.boost;
+        BrakePulled = intent.brake;
         var move = Vector2.ClampMagnitude(intent.move, 1f);
         var look = intent.look;
         var hand = handNow;

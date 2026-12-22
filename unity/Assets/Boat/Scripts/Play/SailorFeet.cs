@@ -278,9 +278,9 @@ public partial class Sailor
         bool dived = Under > 0.05f;
         float sway = Swimming ? 0.035f * Mathf.Sin(stroke * 2.2f) * (dived ? 0.3f : 1f) : 0.02f * Mathf.Abs(Mathf.Sin(stroke * 2.6f));
         var head = ClearOfHulls(transform.position + Vector3.up * (standHeight - lowered + sway) + headBack);
-        var facing = Quaternion.Euler(pitch, yaw, Swimming ? 1.2f * Mathf.Sin(stroke * 1.1f) : 0f);
+        var facing = Quaternion.Euler(pitch, yaw, Flying ? flyBank : Swimming ? 1.2f * Mathf.Sin(stroke * 1.1f) : 0f);
         view.transform.SetPositionAndRotation(head, facing);
-        if (restFov > 0f) view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov, 1f - Mathf.Exp(-GameClock.Step / 0.6f));
+        if (restFov > 0f) view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov + (Flying ? Flight.Widen(flyBoost) : 0f), 1f - Mathf.Exp(-GameClock.Step / 0.6f));
         var turned = Quaternion.Euler(0f, yaw, 0f);
         CarryNow(head, facing);
         var hand = handsAfoot;
