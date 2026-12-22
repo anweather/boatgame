@@ -4,11 +4,8 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // An island's palms drawn many at a time (F49, D53, docs/design/lod-standins.md S4; PalmStand.shader): PalmGroves' palms in squares of the island, each palm's place worked out once from where PalmsStep laid it, drawn whole within TreeLevels.PalmWholeTo of the eye and plain past it, each level and shape one draw of the shape's own mesh for the trunks and one for the fronds (B409: before, a level's five shapes shared one draw pulling every corner of every triangle, each palm as many as the largest shape's, from buffers), those within ShadowReach of the eye casting shadows and those past it none (B401: past it no shadow of theirs falls in the near shadows' 50 m, and each was drawn into all four cascades); a palm crossing its line cross-fades between its two shapes over TreeLevels.FadeSeconds, none in a square out of the view unless it is near enough to shade it, and one out of the view takes its level at once; a square whose palms have all come to their levels and lie wholly on one side of each line is passed over until it crosses one (B409). PalmsStep makes it with the island and Islands draws it while the island itself is shown. Lift gives one palm back as a thing of its own (a near view's palm taken away, ViewTaker), and drawn whole from then on.
-public sealed class PalmStand
+public sealed partial class PalmStand
 {
-    public const string ShaderName = "Boat/Palm Stand";
-    public const float ShadeNear = 120f, ShadowReach = 80f;
-    public const int Levels = 3, Parts = 2;
     static readonly int PlacesId = Shader.PropertyToID("_PalmPlaces");
 
     public sealed class Shapes
@@ -96,7 +93,6 @@ public sealed class PalmStand
         return sum;
     }
 
-    public static bool Shades(float away) => away < ShadowReach;
     public int Triangles(int level) => shapes.Triangles(level);
 
     public PalmStand(Shapes shapes, Transform root, List<PalmGroves.Palm> palms)
@@ -194,20 +190,6 @@ public sealed class PalmStand
             }
         }
         for (int set = 0; set < drawn.Length; set++) Drawn(set, upload);
-    }
-
-    static readonly float[] Lines = { ShadowReach, TreeLevels.PalmWholeTo, TreeLevels.PalmPlainTo };
-
-    public static int Side(float nearest, float farthest)
-    {
-        int side = 0;
-        for (int k = 0; k < Lines.Length; k++)
-        {
-            if (farthest < Lines[k]) continue;
-            if (nearest <= Lines[k]) return -1;
-            side |= 1 << k;
-        }
-        return side;
     }
 
     public static float Farthest(Vector3 eye, Bounds b)

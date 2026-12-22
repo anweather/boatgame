@@ -268,6 +268,26 @@
     <Compile Include="$(Game)Land/SandPatchPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/SandHands.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/DockDeck.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Moulds.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Torches.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/RaisedIslandMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/RaisingStepMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/CliffsStep.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/GroundStepMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/CliffRockStepMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/RocksStepMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/PathStonesStepMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/WaterfallStepMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/OldShrineStepMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/FlaxStepMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/PalmsStepMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/GroundLookStepMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Flax.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/PlantStandShapes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/FloraStandShapes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/ForestStandShapes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/PalmStandLevels.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/PlantsStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/KitPalette.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/PlankStrips.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/Substance.cs" Link="Game/%(Filename)%(Extension)" />

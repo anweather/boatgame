@@ -1,27 +1,18 @@
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 // An island's ground (T79): its heights, colours and looks worked out off the main thread with its vertices packed there as the mesh holds them, so raising it on the main thread is one copy into the mesh.
-public sealed class GroundStep : RaisingStep
+public sealed partial class GroundStep : RaisingStep
 {
-    public sealed class Made
+    public sealed partial class Made
     {
-        public int[] tris, farTris;
-        public Packed[] packed;
-        public PackedLooks[] packedLooks;
         public Bounds bounds;
-        public Vector3[] farVerts, farNormals;
-        public Color[] farColors;
-        public Vector4[] farLooks, farOvers;
-        public GroundTiles.Tile[] tiles;
         public DrawnTile[] drawn;
         public Mesh[] drawnMeshes;
         public Mesh[] solids;
         public Mesh mesh, far, fine;
         public Renderer farPart;
-        public FineGround skin;
     }
 
     public sealed class DrawnTile
@@ -30,21 +21,6 @@ public sealed class GroundStep : RaisingStep
         public PackedLooks[] packedLooks;
         public int[] tris;
         public Bounds bounds;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    public struct Packed
-    {
-        public Vector3 position, normal;
-        public Color color;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    public struct PackedLooks
-    {
-        public Vector3 position, normal;
-        public Color color;
-        public Vector4 look, over;
     }
 
     static readonly VertexAttributeDescriptor[] Layout =
@@ -63,77 +39,10 @@ public sealed class GroundStep : RaisingStep
         new(VertexAttribute.TexCoord2, VertexAttributeFormat.Float32, 4),
     };
 
-    public override int MakeOrder => 0;
-    public override int RaiseOrder => 0;
-
-    public override void Make(RaisedIsland island)
+    static partial void PackForTheMesh(RaisedIsland island, Made g, System.Func<int, int, bool> hole)
     {
-        var plan = island.plan;
-        int n = Islands.GridPoints(plan, out float step);
-        island.n = n;
-        island.step = step;
-        island.heights = new float[n * n];
-        island.verts = new Vector3[n * n];
-        island.normals = new Vector3[n * n];
-        island.colors = new Color[n * n];
-        var made = plan.made;
-        var areasOf = IslandPlan.FineAreasOf;
-        var laying = areasOf == null ? null : LowWork.Run(() => areasOf(plan));
-        island.looks = made != null ? new Vector4[n * n] : null;
-        island.overs = made != null ? new Vector4[n * n] : null;
-        void Row(int j)
-        {
-            for (int i = 0; i < n; i++)
-            {
-                var local = new Vector2(-plan.half + i * step, -plan.half + j * step);
-                float h = plan.Shape(plan.centre + local, out float coral, out float rock, out _);
-                island.heights[j * n + i] = h;
-                island.verts[j * n + i] = new Vector3(local.x, h, local.y);
-                island.colors[j * n + i] = new Color(coral, rock, 0f, 1f);
-                if (made == null) continue;
-                island.looks[j * n + i] = MadeLooks.Drawn(made, local, out bool water, out island.overs[j * n + i]);
-                if (water) island.colors[j * n + i].a = 0f;
-            }
-        }
-        if (made == null) GridRows.Each(n, Row);
-        else for (int j = 0; j < n; j++) Row(j);
-        GridRows.Each(n, j =>
-        {
-            for (int i = 0; i < n; i++) island.normals[j * n + i] = GrassPlan.GroundNormal(island.heights, n, step, i, j);
-        });
-        var g = island.Of<Made>();
-        var areas = laying?.Result;
-        g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, island.colors, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
-        if (g.skin != null && !g.skin.Any) g.skin = null;
-        island.fine = g.skin;
-        System.Func<int, int, bool> fineHole = g.skin == null ? null : g.skin.Holds;
-        var cliffHole = CliffsStep.Hole(island);
-        System.Func<int, int, bool> hole = cliffHole == null ? fineHole : fineHole == null ? cliffHole : (i, j) => fineHole(i, j) || cliffHole(i, j);
-        island.colorBytes = new Color32[n * n];
-        for (int k = 0; k < n * n; k++) island.colorBytes[k] = island.colors[k];
-        g.tris = GroundTiles.Grid(n, n, hole);
-        g.tiles = GroundTiles.Across(n) > 1 ? GroundTiles.Cut(island.verts, n, hole) : null;
         Pack(island, g);
         g.drawn = Drawn(island, g, hole);
-        island.layers = GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan));
-        int m = (n - 1) / 4 + 1;
-        g.farVerts = new Vector3[m * m];
-        g.farNormals = new Vector3[m * m];
-        g.farColors = new Color[m * m];
-        g.farLooks = made != null ? new Vector4[m * m] : null;
-        g.farOvers = made != null ? new Vector4[m * m] : null;
-        for (int j = 0; j < m; j++)
-            for (int i = 0; i < m; i++)
-            {
-                int from = j * 4 * n + i * 4;
-                g.farVerts[j * m + i] = island.verts[from];
-                g.farNormals[j * m + i] = island.normals[from];
-                g.farColors[j * m + i] = island.colors[from];
-                if (made == null) continue;
-                g.farLooks[j * m + i] = island.looks[from];
-                g.farOvers[j * m + i] = new Vector4(0f, 0f, 0f, island.overs[from].w);
-            }
-        g.farTris = GroundTiles.Grid(m, m);
     }
 
     static void Pack(RaisedIsland island, Made g)

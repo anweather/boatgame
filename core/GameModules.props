@@ -535,12 +535,31 @@
     <GameModuleFile Include="$(Game)Land/BuildingPatches.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/CanoeBuild.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/DockDeck.cs"                                    Module="land" />
+    <GameModuleFile Include="$(Game)Land/Flax.cs"                                        Module="land" />
+    <GameModuleFile Include="$(Game)Land/FloraStandShapes.cs"                            Module="land" />
     <GameModuleFile Include="$(Game)Land/FlotsamFloat.cs"                                Module="land" />
     <GameModuleFile Include="$(Game)Land/FootprintBook.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/ForcedStorm.cs"                                 Module="land" />
+    <GameModuleFile Include="$(Game)Land/ForestStandShapes.cs"                           Module="land" />
     <GameModuleFile Include="$(Game)Land/Haul.cs"                                        Module="land" />
     <GameModuleFile Include="$(Game)Land/HutPlan.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/LooseGrips.cs"                                  Module="land" />
+    <GameModuleFile Include="$(Game)Land/Moulds.cs"                                      Module="land" />
+    <GameModuleFile Include="$(Game)Land/PalmStandLevels.cs"                             Module="land" />
+    <GameModuleFile Include="$(Game)Land/PlantStandShapes.cs"                            Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/CliffRockStepMade.cs"                   Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/CliffsStep.cs"                          Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/FlaxStepMade.cs"                        Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/GroundLookStepMade.cs"                  Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/GroundStepMade.cs"                      Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/OldShrineStepMade.cs"                   Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/PalmsStepMade.cs"                       Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/PathStonesStepMade.cs"                  Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/PlantsStepMade.cs"                      Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/RaisedIslandMade.cs"                    Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/RaisingStepMade.cs"                     Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/RocksStepMade.cs"                       Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/WaterfallStepMade.cs"                   Module="land" />
     <GameModuleFile Include="$(Game)Land/SandHands.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/SandPatchPlan.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/SandcastleBook.cs"                              Module="land" />
@@ -549,6 +568,7 @@
     <GameModuleFile Include="$(Game)Land/Strewn.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/SwitchPlan.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/ThatchShape.cs"                                 Module="land" />
+    <GameModuleFile Include="$(Game)Land/Torches.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/TubShape.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/VillageHomes.cs"                                Module="land" />
     <GameModuleFile Include="$(Game)Land/VillageLayout.cs"                               Module="land" />

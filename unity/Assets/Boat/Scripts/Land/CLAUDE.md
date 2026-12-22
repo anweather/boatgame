@@ -885,3 +885,22 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   woven sail.
 - The scripted run's `16` lines: the open sea before the wind held by hand,
   under each sail in turn (the whole run only).
+
+## In the core (R47)
+
+An island's making and the stands' plain rules build in the plain-C# core (`core/World/World.csproj`, tested in
+`core/Tests.Land/RaisingMadeTests.cs`); each is the plain half of a partial class whose other half, in the file
+of the class's own name, does the Unity work:
+
+- `Raising/RaisedIslandMade.cs` (`RaisedIsland`: the grid, layers, fine ground, shade, what stands, each step's
+  made state), `Raising/RaisingStepMade.cs` (`RaisingStep`: the orders, `Make`, every step found), and each step's
+  making: `GroundStepMade` (the grid, its holes, tiles, layers and far grid; packing for the mesh is
+  `GroundStep.PackForTheMesh` in Unity), `CliffRockStepMade` (which level a chunk shows, `JointRows`),
+  `RocksStepMade`, `PathStonesStepMade`, `WaterfallStepMade`, `OldShrineStepMade`, `FlaxStepMade`, `PalmsStepMade`,
+  `GroundLookStepMade`, `PlantsStepMade`; `CliffsStep` whole.
+- The stands: `PlantStandShapes` (the plants' kinds and shapes), `FloraStandShapes` (the flora's kinds, slots and
+  shapes), `ForestStandShapes` (the trees' shade and shapes), `PalmStandLevels` (the palms' lines and sides).
+- `Flax.cs` (where flax grows; what is left by the clock, the pulls and the mesh are `FlaxInPlay.cs`), `Torches.cs`,
+  `Moulds.cs`.
+
+A making step's new code that needs Unity (a mesh, `Bounds`, a texture, `GameClock`) goes in its Unity half.

@@ -1,62 +1,26 @@
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 // The forest island's cliffs drawn and solid (C185): every chunk of the cut rock at 2 m made on a worker with the island and raised with its near ground (in its LoD's near half, so far off the height map's own far ground stands in), each solid; near the eye the chunks at 1 m within NearReach and at 0.5 m within FineReach made on workers a few at a time, raised, baked and made solid within a slice of the frame, a mid chunk given way to its finer ones only once all of them stand, and taken back past the let-go lines; the rock's beds, column joints and the island's middle handed to the cliff shader as globals.
-public sealed class CliffRockStep : RaisingStep
+public sealed partial class CliffRockStep : RaisingStep
 {
-    public const float FineReach = 64f, FineLetGo = 80f, NearReach = 150f, NearLetGo = 180f, SliceMs = 2f;
-    public const int MostMaking = 3;
-
-    public sealed class Chunk
+    public sealed partial class Chunk
     {
-        public ForestRock.Key key;
-        public ForestRock.Piece piece;
         public Mesh mesh;
         public MeshRenderer part;
         public MeshCollider solid;
-        public Task<ForestRock.Piece> making;
-        public Task baking;
-        public bool ready;
-        public int shown = ForestRock.Mid;
     }
 
-    public sealed class Made
+    public sealed partial class Made
     {
-        public ForestRock rock;
-        public ForestRock.Piece[] midPieces;
-        public readonly List<Chunk> mid = new();
-        public HashSet<ForestRock.Key> fineListed;
-        public readonly Dictionary<ForestRock.Key, Chunk> fine = new();
         public GameObject root;
         public Texture2D joints;
-        public int fineMade;
         public MaterialPropertyBlock block;
-        public bool busy;
     }
 
     static readonly int JointsId = Shader.PropertyToID("_CliffJoints"), JointsSizeId = Shader.PropertyToID("_CliffJointsSize"), BedsId = Shader.PropertyToID("_CliffBeds"),
         ShiftId = Shader.PropertyToID("_CliffShift"), DipId = Shader.PropertyToID("_CliffDip"), CentreId = Shader.PropertyToID("_CliffCentre");
-
-    public const int MostBeds = 128, JointTexels = 8192;
-    public const float JointsFrom = -6f;
-
-    public override int MakeOrder => 1;
-    public override int RaiseOrder => 3;
-
-    public override void Make(RaisedIsland island)
-    {
-        var rock = CliffsStep.RockOf(island);
-        if (rock == null) return;
-        var g = island.Of<Made>();
-        g.rock = rock;
-        var keys = rock.Chunks(ForestRock.Mid);
-        var pieces = new ForestRock.Piece[keys.Count];
-        LowWork.For(0, keys.Count, k => pieces[k] = rock.Mesh(keys[k]));
-        g.midPieces = pieces;
-        g.fineListed = new HashSet<ForestRock.Key>(rock.Chunks(ForestRock.Fine));
-    }
 
     public override void Raise(RaisedIsland island)
     {
@@ -116,28 +80,9 @@ public sealed class CliffRockStep : RaisingStep
         Shader.SetGlobalVector(JointsSizeId, new Vector4(JointTexels, Mathf.Min(beds.Count, MostBeds) * 2, Texel(cliffs.sea), Texel(cliffs.falls)));
     }
 
-    static float Texel(CliffFace face) => (face.frame.length - 2f * JointsFrom) / JointTexels;
-
     static Texture2D Joints(ForestCliffs cliffs)
     {
-        var beds = cliffs.beds.beds;
-        int count = Mathf.Min(beds.Count, MostBeds);
-        var faces = new[] { cliffs.sea, cliffs.falls };
-        var data = new Vector2[JointTexels * count * 2];
-        LowWork.For(0, count * 2, row =>
-        {
-            var face = faces[row / count];
-            int b = row % count;
-            var joints = face.Columns(b);
-            float texel = Texel(face);
-            int lo = 0;
-            for (int x = 0; x < JointTexels; x++)
-            {
-                float u = JointsFrom + (x + 0.5f) * texel;
-                while (lo < joints.Length - 2 && joints[lo + 1] <= u) lo++;
-                data[row * JointTexels + x] = new Vector2(u - joints[lo], joints[lo + 1] - joints[lo]);
-            }
-        });
+        var data = JointRows(cliffs, out int count);
         var tex = new Texture2D(JointTexels, count * 2, TextureFormat.RGFloat, false, true) { name = "Cliff joints", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point, hideFlags = HideFlags.DontSave };
         tex.SetPixelData(data, 0);
         tex.Apply(false, true);
@@ -164,8 +109,6 @@ public sealed class CliffRockStep : RaisingStep
         }
     }
 
-    public override bool Busy(RaisedIsland island) => island.Of<Made>().busy;
-
     public override void EveryFrame(Islands islands)
     {
         var eye = Camera.main;
@@ -178,33 +121,6 @@ public sealed class CliffRockStep : RaisingStep
             if (g.rock == null || g.root == null) continue;
             Stream(island, g, eye.transform.position - island.root.transform.position, from);
         }
-    }
-
-    static float Away(ForestRock rock, ForestRock.Key key, Vector3 eye)
-    {
-        var min = rock.Min(key);
-        float size = ForestRock.Size(key.level);
-        var near = new Vector3(Mathf.Clamp(eye.x, min.x, min.x + size), Mathf.Clamp(eye.y, min.y, min.y + size), Mathf.Clamp(eye.z, min.z, min.z + size));
-        return (near - eye).magnitude;
-    }
-
-    static IEnumerable<ForestRock.Key> Within(ForestRock.Key mid, int level)
-    {
-        if (level == ForestRock.Near)
-        {
-            yield return new ForestRock.Key(mid.x, mid.y, mid.z, ForestRock.Near);
-            yield break;
-        }
-        for (int a = 0; a < 2; a++)
-            for (int b = 0; b < 2; b++)
-                for (int c = 0; c < 2; c++) yield return new ForestRock.Key(mid.x * 2 + a, mid.y * 2 + b, mid.z * 2 + c, ForestRock.Fine);
-    }
-
-    public static int Wanted(float away, int shown)
-    {
-        if (away < FineReach || shown == ForestRock.Fine && away < FineLetGo) return ForestRock.Fine;
-        if (away < NearReach || shown <= ForestRock.Near && away < NearLetGo) return ForestRock.Near;
-        return ForestRock.Mid;
     }
 
     static void Stream(RaisedIsland island, Made g, Vector3 eye, double from)
@@ -324,8 +240,6 @@ public sealed class CliffRockStep : RaisingStep
                 }
             }
     }
-
-    static bool Kept(int other, int level) => other == ForestRock.Near && level == ForestRock.Fine;
 
     static void Forget(RaisedIsland island, Chunk c)
     {

@@ -1,0 +1,64 @@
+using UnityEngine;
+
+// The home island's plants' kinds and shapes (B212), the half the core holds: each kind's square, reach and looks (small, under the open sky, shadowless, its flora), the beach's and inland plants' kinds as the stand's, how a wind flicks the leaves over, and every kind's shape made once; drawing them is PlantStand.cs.
+public sealed partial class PlantStand
+{
+    public enum Kind { Vine, SeaGrass, Driftwood, Weed, Shells, Bush, FloweringBush, Screwpine, Fern, Thicket, FallenPalm, RottenPalm }
+
+    public const float Square = 48f, Low = TreeLevels.PlantsLowTo, High = TreeLevels.PlantsHighTo;
+    public const float OpenSkyFoot = 1f;
+    public const float FlashCalm = 0.055f, FlashGale = 0.095f, Glossiest = 0f;
+
+    public static Vector4 Flash;
+
+    public static Vector4 FlashOf(SwayPlan.Now wind) => new Vector4(Mathf.Clamp01((wind.flapSlow + wind.flapFast - FlashCalm) / (FlashGale - FlashCalm)), wind.slowPhase, 0f, 0f);
+    static readonly int Kinds = System.Enum.GetValues(typeof(Kind)).Length;
+
+    public static bool Small(Kind k) => k == Kind.Vine || k == Kind.SeaGrass || k == Kind.Weed || k == Kind.Shells || k == Kind.Fern;
+
+    public static bool UnderOpenSky(Kind k) => k <= Kind.Shells;
+
+    public static bool Shadowless(Kind k) => Small(k) || k == Kind.Bush || k == Kind.FloweringBush || k == Kind.Thicket;
+
+    public static FloraKind? Flora(Kind k) => k switch
+    {
+        Kind.Vine => FloraKind.MorningGlory,
+        Kind.SeaGrass => FloraKind.SeaGrassTuft,
+        Kind.Bush => FloraKind.Bush,
+        Kind.FloweringBush => FloraKind.FloweringBush,
+        Kind.Screwpine => FloraKind.Screwpine,
+        Kind.Fern => FloraKind.Fern,
+        Kind.Thicket => FloraKind.Thicket,
+        _ => null,
+    };
+
+    public static Kind Of(BeachPlants.Kind k) => (Kind)(int)k;
+
+    public static Kind Of(InlandPlants.Kind k) => k switch
+    {
+        InlandPlants.Kind.Bush => Kind.Bush,
+        InlandPlants.Kind.FloweringBush => Kind.FloweringBush,
+        InlandPlants.Kind.Screwpine => Kind.Screwpine,
+        InlandPlants.Kind.Fern => Kind.Fern,
+        _ => Kind.Thicket,
+    };
+
+    static ForestShapes.Shape gloryClosedShape;
+    static ForestShapes.Shape[] shapes;
+    static readonly object shaping = new();
+    static readonly string[] Names = { "Vine", "Sea grass", "Driftwood", "Weed", "Shells", "Bush", "Flowering bush", "Screwpine", "Fern", "Thicket", "Fallen palm", "Rotten palm" };
+
+    public static void Prepare()
+    {
+        lock (shaping)
+        {
+            shapes ??= new[]
+            {
+                ShoreShapes.Make(FloraKind.MorningGlory, 0, true), PlantShapes.SeaGrass(), PlantShapes.Driftwood(), PlantShapes.Weed(), PlantShapes.Shells(),
+                PlantShapes.Bush(false), PlantShapes.Bush(true), PlantShapes.Screwpine(), PlantShapes.Fern(), PlantShapes.Thicket(),
+                PlantShapes.FallenPalm(false), PlantShapes.FallenPalm(true),
+            };
+            gloryClosedShape ??= ShoreShapes.GloryClosed();
+        }
+    }
+}

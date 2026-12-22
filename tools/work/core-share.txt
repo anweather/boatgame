@@ -14,7 +14,7 @@ goals 100.0
 ice 63.0
 islandmaker 99.8
 kit 90.8
-land 12.9
+land 19.4
 landplan 100.0
 life 59.3
 look 92.1
