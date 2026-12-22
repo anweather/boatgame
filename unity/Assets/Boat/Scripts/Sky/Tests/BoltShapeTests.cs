@@ -99,7 +99,7 @@ public class BoltShapeTests
         foreach (var (seed, key, spell) in Strikes())
         {
             int count = Make(seed, key, spell);
-            for (int b = 0; b < count; b++) Assert.That(brightness[b], Is.InRange(1f / 3f - 0.01f, 0.5f));
+            for (int b = 0; b < count; b++) Assert.That(brightness[b], Is.InRange(BoltShape.DimmestBranch - 0.01f, BoltShape.BrightestBranch).And.LessThan(1f));
         }
     }
 
