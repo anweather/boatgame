@@ -564,6 +564,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         GreenFlash.Set(Here.Seen, FogLook, HourHere, Latitude, Pace.HourSeconds);
         CirrusCombed.Set();
         CloudFluff.Set();
+        CloudSea.Set();
         if (Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
         {
             nextProbe = 0f;

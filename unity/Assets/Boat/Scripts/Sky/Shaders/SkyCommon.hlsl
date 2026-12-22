@@ -46,7 +46,12 @@ float2 _CloudWindDir;
 float4 _CloudWind;
 float4 _CloudBy;
 float4 _RainFall;
-float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover, _CirrusCombed, _CloudFluff;
+float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover, _CirrusCombed, _CloudFluff, _CloudSea;
+
+bool SeaOfCloudSeen()
+{
+    return _CloudSea > 0.0 && _WorldSpaceCameraPos.y > _CloudBase;
+}
 float4 _CloudGold;
 TEXTURE2D(_CloudCeilings); SAMPLER(sampler_CloudCeilings);
 float _SeaLevel;
@@ -981,10 +986,12 @@ float3 Golden(float3 c, float gold)
     return lerp(c, GoldLight * most, _CloudGold.w * gold) * lerp(1.0, _CloudGold.z, gold);
 }
 
+static const float SeaValleyDark = 0.35, SeaValleyRise = 2.5;
+
 float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
 {
     CloudSeenAt = CloudSeenNowhere;
-    if (UnderTheHorizon(d)) return float4(0, 0, 0, 1);
+    if (UnderTheHorizon(d) && !SeaOfCloudSeen()) return float4(0, 0, 0, 1);
     float3 camera = _WorldSpaceCameraPos;
     float3 o = float3(0.0, Earth + camera.y, 0.0);
     float start, end;
@@ -1045,6 +1052,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.35 * od) * 0.4;
             float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * lerp(1.0, (FluffHollow + (1.0 - FluffHollow) * saturate(local * 1.5)) * lerp(GatherBaseDark, 1.0, saturate(local * 2.5)), saturate(_CloudFluff) * (1.0 - storm)) * lerp(1.0, 0.3, storm * StormShadeBelow(p.y))
                 * (0.45 + 0.55 * exp(-lerp(0.04, 0.1, saturate(_CloudFluff)) * od)) * (p.y < 4000.0 ? lerp(0.5, 1.0, _SunDim) : 1.0) * (1.0 - MurkSkyLight * _StormMurk);
+            [branch] if (_CloudSea > 0.0) ambient *= lerp(1.0, SeaValleyDark + (1.0 - SeaValleyDark) * saturate(local * SeaValleyRise), saturate(_CloudSea) * (1.0 - storm));
             float3 sunHere = SunAt(p.y, sun);
             float gold = _CloudGold.x * (1.0 - smoothstep(GoldStormFrom, GoldStormGone, storm));
             [branch] if (gold > 0.0) gold *= 1.0 - smoothstep(GoldStormyFrom, GoldStormyGone, RegionWide(p.xz).b);
