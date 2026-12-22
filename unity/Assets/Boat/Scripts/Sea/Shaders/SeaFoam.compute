@@ -50,7 +50,7 @@ float FoldOf(float2 x0, float spacing)
         float f = A.z * dot(A.xy, x0) - B.y;
         float s = sin(f);
         if (other > 0.0) { float c = cos(f); SeaSeamTurn(i, other, c, s); }
-        float qaks = B.x * A.w * fade * shares[min((int)(B.w + 0.5), 13)] * A.z * s;
+        float qaks = B.x * A.w * fade * shares[min((int)(B.w + 0.5), 13)] * SeaLull(A.z, world) * A.z * s;
         jxx -= qaks * A.x * A.x;
         jzz -= qaks * A.y * A.y;
         jxz -= qaks * A.x * A.y;

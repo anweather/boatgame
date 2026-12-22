@@ -195,6 +195,8 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
     readonly float[] stormPacked = new float[StormSwell.MostSwells * StormSwell.NumbersPerSwell];
     readonly Vector4[] stormShown = new Vector4[StormSwell.MostSwells * StormSwell.NumbersPerSwell / 4];
     static readonly int StormBendId = Shader.PropertyToID("_SeaStormBend");
+    static readonly int LullId = Shader.PropertyToID("_SeaLull"), LullCountId = Shader.PropertyToID("_SeaLullCount");
+    readonly Vector4[] lullPacked = new Vector4[RogueLulls.Packed];
     double stormsLooked = double.NegativeInfinity;
     public const float StormsLookEvery = 5f;
 
@@ -384,8 +386,19 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         weather = own;
     }
 
+    void Lulled()
+    {
+        var lulls = RogueLulls.Here;
+        lulls.Step(GameClock.World);
+        waves.lulls = lulls.Count > 0 ? lulls : null;
+        lulls.Pack(lullPacked);
+        Shader.SetGlobalVectorArray(LullId, lullPacked);
+        Shader.SetGlobalInt(LullCountId, lulls.Count);
+    }
+
     void Publish()
     {
+        if (RogueLulls.On) Lulled();
         var w = Waves;
         SeaPublished.Waves(w, waveA, waveB, seamTurn);
         Shader.SetGlobalVectorArray(WaveAId, waveA);

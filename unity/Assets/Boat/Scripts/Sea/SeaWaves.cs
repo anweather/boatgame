@@ -35,6 +35,7 @@ public sealed partial class SeaWaves
 
     public SwellBend bend;
     public StormSwell storms;
+    public RogueLulls lulls;
 
     public const string DriftFlag = "-sea-drift";
     public static readonly bool DriftsByDefault = CommandLine.Has(DriftFlag);
@@ -422,7 +423,7 @@ public sealed partial class SeaWaves
         return Displaced(x0);
     }
 
-    public float Share(int i, Vector2 world) => i >= drawn ? 1f : Share(drawnWaves[i].tag, world);
+    public float Share(int i, Vector2 world) => i >= drawn ? 1f : lulls == null ? Share(drawnWaves[i].tag, world) : Share(drawnWaves[i].tag, world) * lulls.ShareAt(world, drawnWaves[i].k);
 
     float Share(float tag, Vector2 world)
     {
@@ -435,6 +436,13 @@ public sealed partial class SeaWaves
     {
         shared = 0;
         seamNow = SeamShare(atX + x0.x);
+        if (lulls != null)
+        {
+            var here = new Vector2((float)(atX + x0.x), (float)(atZ + x0.y));
+            for (int i = 0; i < count; i++) shareNow[i] = Share(drawnWaves[i].tag, here) * lulls.ShareAt(here, drawnWaves[i].k);
+            shared = count;
+            return;
+        }
         if (bend == null && storms == null) return;
         var world = new Vector2((float)(atX + x0.x), (float)(atZ + x0.y));
         for (int i = 0; i < count && drawnWaves[i].tag > 0.5f; i++)

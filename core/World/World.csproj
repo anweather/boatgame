@@ -259,6 +259,7 @@
     <Compile Include="$(Game)Sea/SprayCloudsThrown.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SprayFlecks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaHeightSources.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/RogueLull.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WindGusts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/StartingWind.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherMapBake.cs" Link="Game/%(Filename)%(Extension)" />

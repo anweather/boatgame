@@ -234,6 +234,7 @@ public class Meteors : MonoBehaviour
         var r = Play.Rules;
         var deck = freak ? FreakDeck(r) : new DeckBreak((float)r.RogueDeckInflow, (float)r.RogueDeckReach, (float)r.RogueDeckSurge, (float)r.RogueDeckSpray);
         SeaHeightSources.Add(new RingInSea(new RingRise(wave), r.RogueShallowShare, deck, fate));
+        if (RogueLulls.On) RogueLulls.Here.Add(new RogueLull(wave.X, wave.Z, wave.Focus.WayX, wave.Focus.WayZ, wave.StartRadius, wave.Length, wave.PeakTick / wave.TicksPerSecond));
         Rogues.Add(wave);
         raisedBy[wave] = (from, way, risesAt, freak ? FreakSent : StormRogueSent, fate?.Packed ?? 0UL);
         if (freak) Freaks++;

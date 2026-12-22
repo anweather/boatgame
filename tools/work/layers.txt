@@ -161,6 +161,7 @@ Scripts/Sea/SeaSampler.cs        shared
 Scripts/Sea/SeaCurrents.cs       shared
 Scripts/Sea/SeaCurrentWaters.cs  shared
 Scripts/Sea/SeaHeightSources.cs  shared
+Scripts/Sea/RogueLull.cs         shared
 Scripts/Sea/SeaAhead.cs          shared
 Scripts/Sound/SeaSound.cs          shared
 Scripts/Sea/SeaOfWeatherAhead.cs shared

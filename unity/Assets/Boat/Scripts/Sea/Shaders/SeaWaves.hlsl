@@ -79,6 +79,31 @@ float SeaShare(float tag, float2 world)
     return island < 3 ? SeaBendBent(island, (n & 1) == 0 ? 1.0 : -1.0, world) : 0.0;
 }
 
+float4 _SeaLull[6];
+int _SeaLullCount;
+
+float SeaLullSmooth(float a, float b, float x)
+{
+    float t = saturate((x - a) / (b - a));
+    return t * t * (3.0 - 2.0 * t);
+}
+
+float SeaLull(float k, float2 world)
+{
+    if (_SeaLullCount <= 0) return 1.0;
+    float share = 1.0;
+    for (int i = 0; i < _SeaLullCount && i < 2; i++)
+    {
+        float4 P = _SeaLull[i * 3], Q = _SeaLull[i * 3 + 1], R = _SeaLull[i * 3 + 2];
+        float2 ab = P.zw - P.xy, ap = world - P.xy;
+        float u = saturate(dot(ap, ab) / max(dot(ab, ab), 1e-6));
+        float near = 1.0 - SeaLullSmooth(Q.x, Q.y, length(ap - ab * u));
+        float ofLength = 1.0 - SeaLullSmooth(0.0, R.x, abs(6.2831853 / k / Q.w - 1.0));
+        share *= 1.0 - Q.z * near * ofLength;
+    }
+    return share;
+}
+
 float SeaStorm(float2 world)
 {
     return SAMPLE_TEXTURE2D_LOD(_SeaStorms, sampler_LinearClamp, (world - _SeaStormsRect.xy) * _SeaStormsRect.z, 0).b;
@@ -299,7 +324,7 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
         float k = A.z;
         float wavelength = 6.2831853 / k;
         float fade = saturate((wavelength / spacing - 2.0) * 0.5);
-        float a = A.w * fade * SeaShare(B.w, world);
+        float a = A.w * fade * SeaShare(B.w, world) * SeaLull(k, world);
         float q = B.x;
         float f = k * dot(d, x0) - B.y;
         float c = cos(f), s = sin(f);
@@ -333,7 +358,7 @@ float3 SeaLongSlope(float2 x0, float shortest)
     {
         float4 A = _SeaWaveSetA[i];
         if (A.z > 6.2831853 / shortest) continue;
-        float a = A.w * SeaShare(_SeaWaveSetB[i].w, x0 + _SeaOrigin.xy);
+        float a = A.w * SeaShare(_SeaWaveSetB[i].w, x0 + _SeaOrigin.xy) * SeaLull(A.z, x0 + _SeaOrigin.xy);
         float f = A.z * dot(A.xy, x0) - _SeaWaveSetB[i].y;
         float c = cos(f), s = 0.0;
         if (other > 0.0)

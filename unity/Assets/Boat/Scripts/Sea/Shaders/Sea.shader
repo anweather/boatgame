@@ -134,7 +134,7 @@ Shader "Boat/Sea"
                 {
                     float4 A = _SeaWaveSetA[i];
                     if (A.z > 6.2831853 / shortest) continue;
-                    float ak = A.w * SeaShare(_SeaWaveSetB[i].w, x0 + _SeaOrigin.xy) * A.z;
+                    float ak = A.w * SeaShare(_SeaWaveSetB[i].w, x0 + _SeaOrigin.xy) * SeaLull(A.z, x0 + _SeaOrigin.xy) * A.z;
                     steep += ak * ak;
                 }
                 return sqrt(0.5 * steep);
