@@ -7,8 +7,8 @@ public static class UnderTeal
 
     public static float Strength = Asked(CommandLine.Given);
 
-    public static readonly Color Water = new(0.01f, 0.15f, 0.34f);
-    public const float GreenFallsSlower = 1.2f;
+    public static readonly Color Water = new(0.01f, 0.183f, 0.313f);
+    public const float GreenFallsSlower = 1.53f;
     public const int Specks = 480, RisingBubbles = 18;
     public const float BubbleLeast = 0.03f, BubbleSpread = 0.05f;
     public const float SpeckAlpha = 0.45f, StreakLength = 9f;

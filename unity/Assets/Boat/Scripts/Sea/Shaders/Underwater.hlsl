@@ -45,8 +45,8 @@ float UnderRays(float3 dir, float time)
 
 static const float WaterBends = 1.333;
 static const float GlowWide = 5.0, GlowWideBright = 1.2, GlowCore = 60.0, GlowCoreBright = 3.0;
-static const float TealGlowWide = 2.2, TealGlowWideBright = 2.2, TealUpBright = 3.2, TealBroad = 1.4, TealBroadBright = 1.6;
-static const float3 TealLitTint = float3(0.9, 1.45, 1.05), TealDeepTint = float3(0.6, 0.75, 1.2);
+static const float TealGlowWide = 2.2, TealGlowWideBright = 2.2, TealUpBright = 3.2, TealBroad = 1.4, TealBroadBright = 3.2;
+static const float3 TealLitTint = float3(0.97, 1.15, 1.02), TealDeepTint = float3(0.87, 0.92, 1.07);
 
 float3 UnderSunSeen()
 {

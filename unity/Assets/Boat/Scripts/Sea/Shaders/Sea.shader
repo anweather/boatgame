@@ -59,7 +59,7 @@ Shader "Boat/Sea"
             float _FoamFold, _Ripple, _Streaks;
             float _SeaUnder;
             static const float UnderRippled = 0.35, UnderWindowFrom = 0.55, UnderWindowFull = 0.8;
-            static const half3 TealMirrorTint = half3(0.7, 0.85, 1.25), TealWindowTint = half3(0.45, 1.0, 1.1);
+            static const half3 TealMirrorTint = half3(0.9, 0.95, 1.08), TealWindowTint = half3(0.45, 1.0, 1.1);
             CBUFFER_END
 
             float4 _FireAt[4];
