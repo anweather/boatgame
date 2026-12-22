@@ -211,6 +211,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     Vector3 horizonLight, ambientTopLight, ambientBottomLight, horizonMean;
 
     public static float DeepStrength = SkyDeep.Strength(CommandLine.Given);
+    public static float GoldStrength = CloudGold.Strength(CommandLine.Given);
     [System.NonSerialized] FarHaze far;
 
     public FarHaze Far => far ??= new FarHaze();
@@ -241,12 +242,12 @@ public partial class Sky : MonoBehaviour, IAirMaker
     static readonly int RegionId = Shader.PropertyToID("_CloudRegion"), RegionRectId = Shader.PropertyToID("_CloudRegionRect"),
         ShapeId = Shader.PropertyToID("_CloudShape"), FootId = Shader.PropertyToID("_CloudFoot"), DetailId = Shader.PropertyToID("_CloudDetail"),
         WindDirId = Shader.PropertyToID("_CloudWindDir"),
-        WindId = Shader.PropertyToID("_CloudWind"), ById = Shader.PropertyToID("_CloudBy"), RainFallId = Shader.PropertyToID("_RainFall"), CoverageId = Shader.PropertyToID("_CloudCoverage"),
+        WindId = Shader.PropertyToID("_CloudWind"), ById = Shader.PropertyToID("_CloudBy"), CirrusGridId = Shader.PropertyToID("_CirrusGrid"), RainFallId = Shader.PropertyToID("_RainFall"), CoverageId = Shader.PropertyToID("_CloudCoverage"),
         CirrusId = Shader.PropertyToID("_CirrusCover"), SeaFlashId = Shader.PropertyToID("_SeaFlash"), DensityId = Shader.PropertyToID("_CloudDensity"),
         BaseId = Shader.PropertyToID("_CloudBase"), TopId = Shader.PropertyToID("_CloudTop"),
         SunDirId = Shader.PropertyToID("_SunDirection"), SunColorId = Shader.PropertyToID("_SunColor"),
         FromPassId = Shader.PropertyToID("_CloudsFromPass"), StepScaleId = Shader.PropertyToID("_CloudStepScale"),
-        HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"), SkyDeepId = Shader.PropertyToID("_SkyDeep"),
+        HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"), SkyDeepId = Shader.PropertyToID("_SkyDeep"), CloudGoldId = Shader.PropertyToID("_CloudGold"),
         AmbientTopId = Shader.PropertyToID("_AmbientTop"), AmbientBottomId = Shader.PropertyToID("_AmbientBottom"),
         TransmittanceId = Shader.PropertyToID("_AtmoTransmittance"), MultiId = Shader.PropertyToID("_AtmoMulti");
 
@@ -487,6 +488,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         SetV(WindId, new Vector4(-moved.x, (float)(now * 1.5 % 1e5), -moved.y, (float)(now % 1e5)));
         SetV(WindDirId, toward.normalized);
         SetV(ById, new Vector4(World.By.x, 0f, World.By.y, 0f));
+        SetV(CirrusGridId, CirrusGrid.Shown(toward, -2.0 * toward.x * drift * now + World.By.x, -2.0 * toward.y * drift * now + World.By.y));
 
         var cam = Camera.main;
         var at = World.Of(cam != null ? new Vector2(cam.transform.position.x, cam.transform.position.z) : Vector2.zero);
@@ -579,6 +581,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         SetV(HorizonId, horizonLight * FireDim);
         var deepNow = SkyDeep.Powers(DeepStrength, dir.y);
         SetV(SkyDeepId, new Vector4(deepNow.x, deepNow.y, Luminance(Scale(horizonMean, new Vector3(sunLight.x, sunLight.y, sunLight.z))) * exposure * adapt * FireDim, 0f));
+        SetV(CloudGoldId, CloudGold.Shown(GoldStrength, dir.y));
         SetV(AmbientTopId, ambientTopLight * FireDim);
         SetV(AmbientBottomId, ambientBottomLight * FireDim);
 

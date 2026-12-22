@@ -1061,8 +1061,11 @@ under, 0.7 m/s at 2.5 km and over. They do not turn with the hour.
   whirlpools do; the sea's samples add its flow to the water's motion (`SeaSampler.One` and `Finish` in play,
   `OpenSea.SampleMany` in the core when its `currents` is given), so a boat drifts with it, the same on every machine.
 - **How fast a boat is carried** (`SeaCurrentDriftTests`, no sail or oars, a still sea, the second minute): in a 0.9
-  m/s stream the ship 52 m a minute of 54, the raft 36; in a 1.8 m/s channel the ship 98 of 108, the raft 80. The
-  raft falls short because a boat's damping (`BoatDesign.LinearDamping`) holds against the ground, not the water.
+  m/s stream the ship 52 m a minute of 54, the raft 51; in a 1.8 m/s channel the ship 98 of 108, the raft 107. An
+  awash hull (the raft) is damped against the moving water (`BoatStep.DampedInTheWater` gives back its
+  `BoatDesign.LinearDamping` times the steady current at its middle, `ISteadyWater.SteadyFlow`, not the waves' or a
+  whirlpool's flow, which move the raft's rowing, its gusts and its whirlpools; the user, 2026-12-21, #1524); before, it held against the
+  ground and the raft was carried 36 and 80. The ship is left as it is.
 - **Not yet:** round headlands and through reef gaps (W15's second step), and the signs at a current's edge drawn
   (W19: the foam line, the colour, the kelp and the birds).
 

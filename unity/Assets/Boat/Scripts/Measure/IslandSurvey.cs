@@ -14,7 +14,7 @@ public sealed class SurveyStop
 public static class IslandSurvey
 {
     public const int Crossings = 10;
-    public const float Down = 45f, Across = 0.3f, InFrom = 1.3f, InTo = 0.9f, LeastReach = 80f, Fov = 60f, ArriveFrom = 3000f;
+    public const float LookOut = 1.5f, Down = 45f, Across = 0.3f, InFrom = 1.3f, InTo = 0.9f, LeastReach = 80f, Fov = 60f, ArriveFrom = 3000f;
     public const int DraftCells = 97;
 
     public static int Count => 3 + Crossings;
@@ -30,13 +30,13 @@ public static class IslandSurvey
         var sites = WorldSites.Make(worldSeed, placed);
         var all = new List<SurveyStop>
         {
-            new SurveyStop { name = "wreck", centre = wreck.centre, reach = ReachOf(wreck) },
+            new SurveyStop { name = "wreck", centre = wreck.centre, reach = DrawnReach(wreck) },
         };
         foreach (var p in placed) all.Add(new SurveyStop { name = Named(sites, p.key), centre = p.centre, reach = ReachOf(p.recipe), key = p.key, recipe = p.recipe });
         var stops = new List<SurveyStop>
         {
-            new SurveyStop { name = "home", centre = home.centre, from = home.centre + home.villageWay.normalized * 1000f, reach = ReachOf(home) },
-            new SurveyStop { name = "forest", centre = forest.centre, from = World.HomeCentre, reach = ReachOf(forest) },
+            new SurveyStop { name = "home", centre = home.centre, from = home.centre + home.villageWay.normalized * 1000f, reach = DrawnReach(home) },
+            new SurveyStop { name = "forest", centre = forest.centre, from = World.HomeCentre, reach = DrawnReach(forest) },
         };
         SurveyStop city = null;
         foreach (var s in all)
@@ -70,6 +70,19 @@ public static class IslandSurvey
     public static float ReachOf(IslandPlan p) => p.radius * Mathf.Max(1f, p.stretch);
 
     public static float ReachOf(IslandRecipe r) => r.radius * Mathf.Max(1f, r.form == Landform.Twins ? 1.4f : r.stretch);
+
+    public static float DrawnReach(IslandPlan p)
+    {
+        float side = p.half * LookOut, step = 2f * side / (DraftCells - 1), most = 0f;
+        for (int j = 0; j < DraftCells; j++)
+            for (int i = 0; i < DraftCells; i++)
+            {
+                var at = p.centre + new Vector2(-side + i * step, -side + j * step);
+                if (p.Height(at) > 0f) most = Mathf.Max(most, (at - p.centre).magnitude + step);
+            }
+        if (p.villageRound > 0f) most = Mathf.Max(most, (p.village - p.centre).magnitude + p.VillageReach);
+        return most;
+    }
 
     public static float DrawnReach(IslandShape shape)
     {

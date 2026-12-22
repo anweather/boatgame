@@ -60,6 +60,7 @@ public sealed class HullWater
     public float WettedArea { get; private set; }
     public float Volume { get; private set; }
     public Vector3 WaterVelocity { get; private set; }
+    public Vector3 SteadyFlow { get; private set; }
     public Vector3 Force { get; private set; }
     public Vector3 Torque { get; private set; }
     public float Slam { get; private set; }
@@ -172,6 +173,7 @@ public sealed class HullWater
         var m = body.LocalToWorld;
         for (int i = 0; i < local.Length; i++) world[i] = m.MultiplyPoint3x4(local[i]);
         sea.SampleMany(world, local.Length, depth, flow);
+        SteadyFlow = sea is ISteadyWater steady ? steady.SteadyFlow(body.WorldCenterOfMass) : Vector3.zero;
         for (int i = 0; i < local.Length; i++) depth[i] -= world[i].y;
         Surge(sea);
 
