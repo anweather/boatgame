@@ -13,7 +13,7 @@ One part of the idea is not there yet. The issue speaks of "the strain sign D9 a
 
 ## The question
 
-Lashing two hulls into a catamaran is now one act: let go of a spar while looking at the other hull and it lashes at once (`SailorHands`, `BoatLashing.Lash`), its strength set by the hulls and the gap alone (`LashPlan`, B340). Would binding it by hand (alternate pulls of the two hands, a turn each, up to eight; the beam as strong as its turns) be a craft players enjoy, or a chore? From "Building Better Crafting Systems" (Architect of Games); the note `docs/research/videos/notes/craft-2026-12-16-architect-of-games-crafting-systems.md`.
+Lashing two hulls into a catamaran is now one act: let go of a spar while looking at the other hull and it lashes at once (`SailorHands`, `BoatLashing.Lash`), its strength set by the hulls and the gap alone (`LashPlan`, B340). Would binding it by hand (alternate pulls of the two hands, a turn each, up to eight; the beam as strong as its turns) be a craft players enjoy, or a chore? From "Building Better Crafting Systems" (Architect of Games); the note `docs/research/videos/notes/play-2026-12-16-architect-of-games-crafting-systems.md`.
 
 ## What was built
 
