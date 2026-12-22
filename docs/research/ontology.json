@@ -923,14 +923,27 @@
      "name": "Burning and spreading",
      "what": "Fire that harms boats and burns huts, a field fire as a front (X16, X18, X43).",
      "level": 2,
-     "why": "Level with a fire chief's account on wind, thrown embers and patchy fuel, and with no chance in it; a ship burns by its materials as an age-of-sail account says (canvas first, heat climbing to the rig, pitch fierce); behind in that it knows no slope, its grass never dries or wets with the hour and the weather, and a fire never passes from one boat or hut to the next, so a burning boat alongside is harmless.",
+     "why": "Ahead of a burning-wood tutorial whose surface spread had no fuel and no end, and level with a fire chief's account on wind, thrown embers and patchy fuel, and with no chance in it; a ship burns by its materials as an age-of-sail account says (canvas first, heat climbing to the rig, pitch fierce); behind in that it knows no slope, its grass never dries or wets with the hour and the weather, and a fire never passes from one boat or hut to the next, so a burning boat alongside is harmless.",
      "evidence": [
       "docs/work/HANDOFF.md",
       "fire-2026-12-19-marin-wildfire-behaviour.md",
       "fire-2026-12-19-weevils-fireships.md",
       "#1426",
       "#1427",
-      "#1442"
+      "#1442",
+      "fire-2026-12-22-tech-art-aid-burning-wood.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "char-and-glow",
+     "name": "Char and glowing wood",
+     "what": "How burning and burnt things look: wood scorched, charred, glowing and burnt through on the ship and huts (Materials/Shaders/KitPatches.hlsl), the village fire's logs and coals (Land/Shaders/Coals.shader), the valley isle's burnt ground and ash (World/Shaders/ValleyCells.hlsl).",
+     "level": 2,
+     "why": "Level with a burning-wood tutorial on char before glow and on the logs, which glow through the fire's ramp by their heat in their cracks; ahead on burnt ground, which ages from black stubble and embers to grey ash. Behind on the ship and huts: a burning patch glows one fixed orange whatever its heat (the heat is kept but not sent to the picture), in cracks from a world noise that knows no plank, so the fire's edge and heart look alike and the hot spots slide over a sailing ship.",
+     "evidence": [
+      "fire-2026-12-22-tech-art-aid-burning-wood.md",
+      "#1540"
      ],
      "checked": "read"
     }
