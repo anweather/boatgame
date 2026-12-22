@@ -24,25 +24,9 @@ public class WindLines : MonoBehaviour
     public float tail = 0.45f, width = 0.035f;
     [Range(0f, 1f)] public float alpha = 0.32f;
 
-    const int Points = 18;
-
-    class Line
-    {
-        public LineRenderer drawn;
-        public Vector3 head;
-        public float age, life, above, loopAt, loopSize, side;
-        public bool alive;
-        public readonly Vector3[] trail = new Vector3[Points];
-        public int laid;
-        public float sinceLaid;
-    }
-
-    Line[] lines;
-    Vector3[] places, flows;
-    float[] heights;
+    readonly WindLinesFlight flight = new();
+    LineRenderer[] lines;
     Material material;
-    uint scatter = 2891336453u;
-    float owed;
     bool laid;
     double laidNow;
     Vector3 laidEye;
@@ -51,7 +35,8 @@ public class WindLines : MonoBehaviour
     {
         if (shader == null) { enabled = false; return; }
         material = new Material(shader) { hideFlags = HideFlags.DontSave };
-        lines = new Line[most];
+        flight.NewLines(most);
+        lines = new LineRenderer[most];
         for (int i = 0; i < most; i++)
         {
             var go = new GameObject("Wind line") { hideFlags = HideFlags.DontSave };
@@ -67,7 +52,7 @@ public class WindLines : MonoBehaviour
             lr.receiveShadows = false;
             lr.widthCurve = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.25f, 1f), new Keyframe(0.7f, 0.8f), new Keyframe(1f, 0f));
             lr.widthMultiplier = width;
-            lines[i] = new Line { drawn = lr };
+            lines[i] = lr;
         }
     }
 
@@ -75,17 +60,9 @@ public class WindLines : MonoBehaviour
     {
         if (lines != null)
             foreach (var l in lines)
-                if (l != null && l.drawn != null) Destroy(l.drawn.gameObject);
+                if (l != null) Destroy(l.gameObject);
         lines = null;
         if (material != null) Destroy(material);
-    }
-
-    float Next()
-    {
-        scatter ^= scatter << 13;
-        scatter ^= scatter >> 17;
-        scatter ^= scatter << 5;
-        return (scatter >> 8) / 16777216f;
     }
 
     void Update()
@@ -106,28 +83,15 @@ public class WindLines : MonoBehaviour
         Step(sea, eye, dt);
     }
 
-    public int Living
-    {
-        get
-        {
-            int n = 0;
-            foreach (var l in lines) if (l.alive) n++;
-            return n;
-        }
-    }
+    public int Living => flight.Living;
 
     public void LayStill(Sea sea, Vector3 eye)
     {
         laid = true;
         laidNow = GameClock.Now;
         laidEye = eye;
-        foreach (var l in lines)
-        {
-            l.alive = false;
-            l.drawn.positionCount = 0;
-        }
-        owed = 0f;
-        scatter = SprayClouds.StillScatter(System.Math.Round(laidNow), Vector3Int.RoundToInt(eye));
+        foreach (var l in lines) l.positionCount = 0;
+        flight.LayFrom(SprayClouds.StillScatter(System.Math.Round(laidNow), Vector3Int.RoundToInt(eye)));
         for (int i = 0; i < SprayClouds.StillSteps; i++) Step(sea, eye, SprayClouds.StillStep);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "WIND LINES laid still at {0:0.000} s from ({1:0.00}, {2:0.00}, {3:0.00}): {4}", laidNow, eye.x, eye.y, eye.z, Living));
     }
@@ -135,79 +99,29 @@ public class WindLines : MonoBehaviour
     void Step(Sea sea, Vector3 eye, float dt)
     {
         var here = sea.WindAt(eye);
-        float speed = here.magnitude;
-        float share = Mathf.Clamp01((speed - from) / (full - from));
-        int wanted = speed < from ? 0 : Mathf.Max(3, Mathf.RoundToInt(most * Mathf.Sqrt(share)));
-
-        int living = 0;
-        foreach (var l in lines) if (l.alive) living++;
-        owed += dt * wanted / 2.5f;
-        while (owed >= 1f)
-        {
-            owed -= 1f;
-            if (living >= wanted) continue;
-            foreach (var l in lines)
-            {
-                if (l.alive) continue;
-                Launch(l, eye, here, speed);
-                living++;
-                break;
-            }
-        }
+        float share = flight.Launches(eye, here, dt, most, from, full, reach);
 
         var lit = RenderSettings.ambientLight.maxColorComponent > 0.001f ? RenderSettings.ambientLight : Color.white;
         float bright = Mathf.Clamp(lit.maxColorComponent * 2.2f, 0.08f, 1f);
 
-        if (places == null || places.Length != lines.Length)
-        {
-            places = new Vector3[lines.Length];
-            heights = new float[lines.Length];
-            flows = new Vector3[lines.Length];
-        }
-        for (int i = 0; i < lines.Length; i++) places[i] = lines[i].alive ? lines[i].head : eye;
-        sea.SampleMany(places, lines.Length, heights, flows);
+        flight.Places(eye);
+        sea.SampleMany(flight.places, lines.Length, flight.heights, flight.flows);
 
         for (int index = 0; index < lines.Length; index++)
         {
-            var l = lines[index];
+            var l = flight.lines[index];
             if (!l.alive) continue;
-            l.age += dt;
-            if (l.age >= l.life || (l.head - eye).sqrMagnitude > reach * reach * 2.2f)
+            if (WindLinesFlight.Dies(l, eye, dt, reach))
             {
-                l.alive = false;
-                l.drawn.positionCount = 0;
+                lines[index].positionCount = 0;
                 continue;
             }
-            var wind = sea.WindAt(l.head);
-            wind.y = 0f;
-            l.head += wind * (pace * dt);
-            l.head.y = heights[index] + l.above + 0.25f * Mathf.Sin(l.age * 2.3f + l.side * 5f);
-            var at = l.head;
-            float through = (l.age - l.loopAt) / 0.7f;
-            if (through > 0f && through < 1f && wind.sqrMagnitude > 0.01f)
-            {
-                float turn = through * 2f * Mathf.PI;
-                var along = wind.normalized;
-                var across = Vector3.Cross(Vector3.up, along);
-                at += (-along * Mathf.Sin(turn) + Vector3.up * (1f - Mathf.Cos(turn))) * l.loopSize + across * (l.side * l.loopSize * 0.6f * Mathf.Sin(turn * 0.5f));
-            }
-
-            l.sinceLaid += dt;
-            float every = tail * HurryStretch.Of(GameClock.Multiplier) / (Points - 1);
-            if (l.laid == 0 || l.sinceLaid >= every)
-            {
-                l.sinceLaid = 0f;
-                for (int i = Mathf.Min(l.laid, Points - 1); i > 0; i--) l.trail[i] = l.trail[i - 1];
-                l.laid = Mathf.Min(l.laid + 1, Points);
-            }
-            l.trail[0] = at;
-            l.drawn.positionCount = l.laid;
-            l.drawn.SetPositions(l.trail);
-
-            float fade = Mathf.Clamp01(l.age / 0.4f) * Mathf.Clamp01((l.life - l.age) / 0.6f) * Mathf.Clamp01(1.6f - (l.head - eye).magnitude / reach)
-                * Mathf.Clamp01(((l.head - eye).magnitude - 2.5f) / 4f);
+            float fade = WindLinesFlight.Fly(l, sea.WindAt(l.head), flight.heights[index], dt, eye, pace, tail * HurryStretch.Of(GameClock.Multiplier), reach);
+            var drawn = lines[index];
+            drawn.positionCount = l.laid;
+            drawn.SetPositions(l.trail);
             var c = new Color(bright, bright, bright, alpha * fade * (0.7f + 0.3f * share));
-            l.drawn.colorGradient = Faded(c);
+            drawn.colorGradient = Faded(c);
         }
     }
 
@@ -225,23 +139,5 @@ public class WindLines : MonoBehaviour
         alphas[3] = new GradientAlphaKey(0f, 1f);
         gradient.SetKeys(colours, alphas);
         return gradient;
-    }
-
-    void Launch(Line l, Vector3 eye, Vector3 wind, float speed)
-    {
-        var along = speed > 0.01f ? new Vector3(wind.x, 0f, wind.z).normalized : Vector3.forward;
-        var across = Vector3.Cross(Vector3.up, along);
-        float back = (0.15f + 0.85f * Next()) * reach * 0.8f, off = (Next() - 0.5f) * 2f * reach * 0.7f;
-        l.head = eye - along * back + across * off + along * (Next() * reach * 0.5f);
-        l.above = 0.6f + 6f * Next() * Next();
-        l.head.y = 0f;
-        l.age = 0f;
-        l.life = 2.2f + 2.4f * Next();
-        l.loopAt = Next() < 0.12f ? 0.5f + Next() * 1.5f : 100f;
-        l.loopSize = 0.2f + 0.25f * Next();
-        l.side = Next() < 0.5f ? -1f : 1f;
-        l.laid = 0;
-        l.sinceLaid = 0f;
-        l.alive = true;
     }
 }

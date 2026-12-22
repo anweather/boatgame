@@ -457,10 +457,18 @@
     <GameModuleFile Include="$(Game)Sea/SeaCurrentWaters.cs"                             Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaCurrents.cs"                                  Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaDangers.cs"                                   Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SeaDrift.cs"                                     Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SeaHeightSources.cs"                             Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SeaMemory.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaOfWeatherAhead.cs"                            Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SeaPublished.cs"                                 Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaRings.cs"                                     Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SeaTextures.cs"                                  Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaWaves.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SolidTrunks.cs"                                  Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SprayCloudsThrown.cs"                            Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SprayFlecks.cs"                                  Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SprayThrown.cs"                                  Module="sea" />
     <GameModuleFile Include="$(Game)Sea/StormSwell.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SurfPeriods.cs"                                  Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SurfShown.cs"                                    Module="sea" />
@@ -468,6 +476,7 @@
     <GameModuleFile Include="$(Game)Sea/WaterlinePlan.cs"                                Module="sea" />
     <GameModuleFile Include="$(Game)Sea/WaveBank.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/Whirlpools.cs"                                   Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/WindLinesFlight.cs"                              Module="sea" />
     <GameModuleFile Include="$(Game)Play/PlanFacesFilled.cs"                             Module="planfaces" />
     <GameModuleFile Include="$(Game)Ice/IceBrash.cs"                                     Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceBreaks.cs"                                    Module="ice" />

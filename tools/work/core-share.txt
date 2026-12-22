@@ -28,7 +28,7 @@ paths 100.0
 planfaces 100.0
 player 18.3
 save 94.8
-sea 35.5
+sea 47.9
 ship 100.0
 sky 65.9
 sound 57.0
