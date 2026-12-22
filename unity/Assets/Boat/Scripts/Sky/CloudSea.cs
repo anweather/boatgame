@@ -7,6 +7,8 @@ public static class CloudSea
 
     public static float Strength = Asked(CommandLine.Given);
 
+    public const float CeilingLeast = 0.5f;
+
     static readonly int Id = Shader.PropertyToID("_CloudSea");
 
     public static float Asked(string[] args)

@@ -91,12 +91,12 @@ public sealed class WeatherMapBake
 
     static byte Most(byte a, uint b) => b > a ? (byte)b : a;
 
-    public static void Ceilings(byte[] tops, byte[] storm, byte[] rain, float cloudBase, float cloudTop, float midLayerTop, float[] share, float[] across, float[] into)
+    public static void Ceilings(byte[] tops, byte[] storm, byte[] rain, float cloudBase, float cloudTop, float midLayerTop, float[] share, float[] across, float[] into, float least = 0.16f)
     {
         const int n = CeilingCells;
         for (int k = 0; k < n * n; k++)
         {
-            float s = Mathf.Max(0.16f, Mathf.Max(0.6f * Rise(Mathf.Min(1f, tops[k] / 255f * TowersBroad) / 0.8f), 0.85f * Rise((storm[k] / 255f - 0.03f) / 0.75f)));
+            float s = Mathf.Max(least, Mathf.Max(0.6f * Rise(Mathf.Min(1f, tops[k] / 255f * TowersBroad) / 0.8f), 0.85f * Rise((storm[k] / 255f - 0.03f) / 0.75f)));
             if (rain[k] > 0) s = Mathf.Max(s, 0.5f);
             if (storm[k] / 255f > 0.02f) s = 1f;
             share[k] = s;
