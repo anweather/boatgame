@@ -19,11 +19,17 @@ public static class WindowsBuild
     public static void BuildMac() => Build("Mac", MacApp, BuildTarget.StandaloneOSX);
 
     public const string MacIl2cppApp = "Builds/MacIl2cpp/Boat.app";
+    public const string WindowsIl2cppExe = "Builds/WindowsIl2cpp/Boat.exe";
 
     [MenuItem("Boat/Build Mac IL2CPP (test)")]
-    public static void BuildMacIl2cpp()
+    public static void BuildMacIl2cpp() => BuildIl2cpp("Mac IL2CPP", MacIl2cppApp, BuildTarget.StandaloneOSX);
+
+    [MenuItem("Boat/Build Windows IL2CPP (test)")]
+    public static void BuildWindowsIl2cpp() => BuildIl2cpp("Windows IL2CPP", WindowsIl2cppExe, BuildTarget.StandaloneWindows64);
+
+    static void BuildIl2cpp(string machine, string path, BuildTarget target)
     {
-        try { Build("Mac IL2CPP", MacIl2cppApp, BuildTarget.StandaloneOSX, BuildOptions.None, ScriptingImplementation.IL2CPP); }
+        try { Build(machine, path, target, BuildOptions.None, ScriptingImplementation.IL2CPP); }
         finally { PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x); }
     }
 
