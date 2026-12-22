@@ -1126,7 +1126,6 @@ float Streak(float a, float c, float2 cell, float row, float along, float chance
 {
     float h0 = WispHash(cell + float2(salt, 0.17));
     if (h0 >= chance) return 0.0;
-    if (h0 >= chance * SheetHere((cell.x + 0.5) * along, (cell.y + 0.5) * row, sheets)) return 0.0;
     float h1 = WispHash(cell + float2(0.31 + salt, 0.6)), h2 = frac(h1 * 13.71 + 0.37), h3 = frac(h1 * 31.17 + 0.71), h4 = frac(h1 * 57.93 + 0.13), h5 = frac(h1 * 89.31 + 0.53);
     float len = lerp(StreakShortest, StreakLongest, h1 * h1) * lerp(1.0, 0.6, faint);
     float wide = clamp(len / lerp(StreakSlimmest, StreakStoutest, h2), row * 0.3, row * 1.6);
@@ -1139,6 +1138,7 @@ float Streak(float a, float c, float2 cell, float row, float along, float chance
     float halfWide = wide * 0.5 * (0.25 + 0.75 * swell);
     float r = dv / max(halfWide, 1.0);
     if (abs(r) > 2.2) return 0.0;
+    if (h0 >= chance * SheetHere((cell.x + 0.5) * along, (cell.y + 0.5) * row, sheets)) return 0.0;
     float edge = 1.0;
     float threads = 0.45;
     if (fine)
@@ -1168,15 +1168,31 @@ float CombedCirrus(float2 xz, float3 d, bool fine)
     c += (Noise2(float2(a, c) / (SheetBendSize * 6.0), 0.21) - 0.5) * 2.0 * SheetBend;
     float sheets = lerp(SheetsFair, SheetsFront, thick);
     float chance = lerp(StreaksFair, StreaksFront, thick);
-    float clear = 1.0, fibre = 0.0;
+    float clear = 1.0, fibre = 0.0, most = 0.0;
+    float3 mostAt = float3(0.0, 0.0, -1.0);
     float2 home = floor(float2(a / StreakCell, c / StreakRow));
     [unroll] for (int di = -1; di <= 1; di++)
     [unroll] for (int dj = -1; dj <= 1; dj++)
-        clear *= 1.0 - Streak(a, c, home + float2(di, dj), StreakRow, StreakCell, chance, sheets, 0.0, px, fine, 0.0, fibre);
+    {
+        float s = Streak(a, c, home + float2(di, dj), StreakRow, StreakCell, chance, sheets, 0.0, px, false, 0.0, fibre);
+        clear *= 1.0 - s;
+        if (s > most) { most = s; mostAt = float3(home + float2(di, dj), 0.0); }
+    }
     float2 faintHome = floor(float2(a / StreakFaintCell, c / StreakFaintRow));
     [unroll] for (int fi = -1; fi <= 1; fi++)
     [unroll] for (int fj = -1; fj <= 1; fj++)
-        clear *= 1.0 - Streak(a, c, faintHome + float2(fi, fj), StreakFaintRow, StreakFaintCell, chance, sheets, 1.0, px, fine, 5.3, fibre);
+    {
+        float s = Streak(a, c, faintHome + float2(fi, fj), StreakFaintRow, StreakFaintCell, chance, sheets, 1.0, px, false, 5.3, fibre);
+        clear *= 1.0 - s;
+        if (s > most) { most = s; mostAt = float3(faintHome + float2(fi, fj), 1.0); }
+    }
+    if (fine && mostAt.z >= 0.0)
+    {
+        bool faint = mostAt.z > 0.5;
+        fibre = 0.0;
+        float drawn = Streak(a, c, mostAt.xy, faint ? StreakFaintRow : StreakRow, faint ? StreakFaintCell : StreakCell, chance, sheets, faint ? 1.0 : 0.0, px, true, faint ? 5.3 : 0.0, fibre);
+        clear = clear / max(1.0 - most, 1e-3) * (1.0 - drawn);
+    }
     float density = 1.0 - clear;
     CirrusLit = lerp(0.85, 1.12, saturate(fibre * 1.5)) * (1.0 - 0.2 * saturate(density - 0.6));
     return density * lerp(0.7, 0.85, thick);
