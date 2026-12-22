@@ -61,14 +61,41 @@ export function summary(rows) {
   }));
 }
 
-function main() {
+const REPOSITORY = 'anweather/boatgame';
+
+function issuesByGh() {
+  const json = execFileSync('gh', ['issue', 'list', '--repo', REPOSITORY, '--state', 'all', '--limit', '10000', '--json', 'number,createdAt,closedAt,labels'], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+  return JSON.parse(json);
+}
+
+async function issuesByPublicApi() {
+  const issues = [];
+  for (let page = 1; ; page += 1) {
+    const answer = await fetch(`https://api.github.com/repos/${REPOSITORY}/issues?state=all&per_page=100&page=${page}`, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'backlog-burn' } });
+    if (!answer.ok) throw new Error(`GitHub answered ${answer.status} on page ${page}`);
+    const batch = await answer.json();
+    for (const item of batch) {
+      if (!item.pull_request) issues.push({ number: item.number, createdAt: item.created_at, closedAt: item.closed_at, labels: item.labels });
+    }
+    if (batch.length < 100) return issues;
+  }
+}
+
+async function allIssues() {
+  try {
+    return issuesByGh();
+  } catch {
+    return issuesByPublicApi();
+  }
+}
+
+async function main() {
   const out = process.argv[2];
   if (!out) {
     console.error('usage: node tools/work/backlog-burn.mjs <out.csv>');
     process.exit(2);
   }
-  const json = execFileSync('gh', ['issue', 'list', '--state', 'all', '--limit', '10000', '--json', 'number,createdAt,closedAt,labels'], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
-  const rows = byDay(JSON.parse(json));
+  const rows = byDay(await allIssues());
   writeFileSync(out, toCsv(rows));
   console.log(JSON.stringify({ file: out, through: rows.at(-1)?.day, ...summary(rows) }, null, 1));
 }
