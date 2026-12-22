@@ -19,8 +19,8 @@ public partial class Sailor
             ClimbFrame(move, hand);
             return;
         }
-        int gun = Holding[0] != null && Holding[0].grip == Grip.HarpoonGun ? 0 : Holding[1] != null && Holding[1].grip == Grip.HarpoonGun ? 1 : -1;
-        bool trigger = gun >= 0 && hand[1 - gun] && Holding[1 - gun] == null;
+        int gun = AboardSums.GunHand(Holding[0] != null && Holding[0].grip == Grip.HarpoonGun, Holding[1] != null && Holding[1].grip == Grip.HarpoonGun);
+        bool trigger = AboardSums.Trigger(gun, hand, gun >= 0 && Holding[1 - gun] == null);
         if (trigger && !triggerHeld) boat.Harpoon.Trigger();
         triggerHeld = trigger;
         for (int i = 0; i < 2; i++)
@@ -52,16 +52,14 @@ public partial class Sailor
         if (pulls && pulled >= pullFor)
         {
             pulled = 0f;
-            var toward = boat.transform.InverseTransformPoint(CouldHelp.Eyes) - feet;
-            toward.y = 0f;
-            CouldHelp.PullAboard(boat, feet + toward.normalized * 0.7f);
+            CouldHelp.PullAboard(boat, AboardSums.PulledTo(feet, boat.transform.InverseTransformPoint(CouldHelp.Eyes) - feet));
             Debug.Log("NET PULL a crew mate out of the water");
         }
 
         if (jump && !HasTiller && System.Array.TrueForAll(Holding, h => h == null || h.carried))
         {
-            var way = Quaternion.Euler(0f, yaw, 0f) * (move.sqrMagnitude > 0.01f ? new Vector3(move.x, 0f, move.y) : Vector3.forward);
-            var probe = feet + way.normalized * 0.7f;
+            var way = AboardSums.JumpWay(yaw, move);
+            var probe = AboardSums.JumpProbeAt(feet, way);
             bool overEdge = ShipWalk.Walks(boat.design) ? ShipWalk.OverHerSide(boat.design, probe) && !ShipWalk.SurfaceAt(probe, out _) : (Within(boat.design, probe) - new Vector3(probe.x, Floor(boat.design), probe.z)).sqrMagnitude > 0.04f;
             if (overEdge)
             {
@@ -96,31 +94,28 @@ public partial class Sailor
             PlaceClimbing();
             return;
         }
-        var fwd = Vector3.ProjectOnPlane(boat.transform.forward, Vector3.up);
-        float heading = fwd.sqrMagnitude > 1e-4f ? Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg : 0f;
+        float heading = AboardSums.Heading(boat.transform.forward);
         var root = boat.Root;
-        if (root.Afloat.Slam > 0.8f && GameClock.Time - joltedAt > 0.3f)
+        if (AboardSums.Slammed(root.Afloat.Slam, GameClock.Time, joltedAt))
         {
             joltedAt = GameClock.Time;
-            dipSpeed -= Mathf.Min(root.Afloat.Slam, 6f) * joltBy;
+            dipSpeed -= AboardSums.SlamJolt(root.Afloat.Slam, joltBy);
         }
         if (root.Afloat.StruckAt > struckSeen)
         {
             struckSeen = root.Afloat.StruckAt;
-            dipSpeed -= Mathf.Min(root.Afloat.StruckBy, 8f) * joltBy;
+            dipSpeed -= AboardSums.StruckJolt(root.Afloat.StruckBy, joltBy);
         }
         float dt = GameClock.StepAtMost(0.05f);
-        dipSpeed += (-dip * 180f - dipSpeed * 16f) * dt;
-        dip += dipSpeed * dt;
-        var eyes = transform.position + Vector3.up * (EyesAboard - lowered + Mathf.Clamp(dip, -0.35f, 0.1f) + Hopped()) + boat.transform.TransformVector(headBack) + Swayed();
+        AboardSums.Spring(ref dip, ref dipSpeed, dt);
+        var eyes = transform.position + Vector3.up * AboardSums.EyesUp(EyesAboard, lowered, dip, Hopped()) + boat.transform.TransformVector(headBack) + Swayed();
         bool seated = Rest.Seated(Pose);
         steadyEyes = seated ? Rest.Steady(steadyEyes, eyes.y, GameClock.FrameTookSeconds) : eyes.y;
         eyes.y = steadyEyes;
         var tilt = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, boat.transform.up), seated ? Rest.TiltShare(rideShare, GameClock.Multiplier) : rideShare);
         var turn = tilt * Quaternion.Euler(pitch, heading + yaw, 0f);
         view.transform.SetPositionAndRotation(eyes + LeanedAhead(), turn);
-        var going = root.Body.linearVelocity; going.y = 0f;
-        view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov + Mathf.Clamp(going.magnitude - 3f, 0f, 9f) * widenBy, 1f - Mathf.Exp(-dt / 0.6f));
+        view.fieldOfView = AboardSums.Widened(view.fieldOfView, restFov, root.Body.linearVelocity, widenBy, dt);
 
         var at = handsAboard;
         var body = Quaternion.Euler(0f, heading + yaw, 0f);
@@ -133,7 +128,7 @@ public partial class Sailor
             if (h != null && h.carried)
             {
                 float dip = boat.Rowing.BailDip(Bailing);
-                var carry = ShoulderOf(eyes, body, i) + body * new Vector3(i == 0 ? 0.06f : -0.06f, -Grips.CarryBelow - dip - Grips.CarryOver, Grips.CarryAhead);
+                var carry = AboardSums.Carried(ShoulderOf(eyes, body, i), body, i, dip);
                 h.transform.position = carry;
                 at[i] = carry + Vector3.up * Grips.CarryOver;
             }
@@ -143,15 +138,15 @@ public partial class Sailor
                 at[i] = on;
                 loose[i] = true;
             }
-            else at[i] = eyes + turn * new Vector3(i == 0 ? -0.24f : 0.24f, -0.24f, 0.5f);
+            else at[i] = AboardSums.EmptyHand(eyes, turn, i);
         }
         if (Holding[0] != null && Holding[0].grip == Grip.Sheet || Holding[1] != null && Holding[1].grip == Grip.Sheet) boat.Rig.SheetThroughTheHand();
         if (arms != null)
         {
             arms.Pose(eyes, body, at[0], at[1], turn);
             var deck = transform.position;
-            var hips = deck + body * new Vector3(0f, 0.3f, -0.2f) + Vector3.up * Mathf.Clamp(dip, -0.2f, 0.05f);
-            arms.Stand(eyes, body, hips, deck + body * new Vector3(-0.13f, 0.06f, -0.42f), deck + body * new Vector3(0.13f, 0.06f, -0.42f), body * new Vector3(0f, -0.25f, 1f));
+            var hips = AboardSums.Hips(deck, body, dip);
+            arms.Stand(eyes, body, hips, AboardSums.Foot(deck, body, 0), AboardSums.Foot(deck, body, 1), AboardSums.Facing(body));
         }
         if (robot != null)
         {
@@ -164,7 +159,7 @@ public partial class Sailor
     readonly Vector3[] handsAboard = new Vector3[2];
     readonly bool[] looseAboard = new bool[2];
 
-    Vector3? HandAboard(int i, Vector3 eyes, float heading) => Holding[i] != null || looseAboard[i] ? handsAboard[i] : Pulling != null && held[i] ? Pulling.Eyes + Vector3.up * 0.15f : FreeHand(i, eyes, Quaternion.Euler(0f, heading + Body, 0f), Quaternion.Euler(pitch, heading + yaw, 0f));
+    Vector3? HandAboard(int i, Vector3 eyes, float heading) => Holding[i] != null || looseAboard[i] ? handsAboard[i] : Pulling != null && held[i] ? AboardSums.Lent(Pulling.Eyes) : FreeHand(i, eyes, Quaternion.Euler(0f, heading + Body, 0f), Quaternion.Euler(pitch, heading + yaw, 0f));
 
     sealed class AboardNow : WayOfBeing
     {

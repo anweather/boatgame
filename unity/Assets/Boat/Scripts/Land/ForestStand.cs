@@ -2,10 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The forest island's trees in the scene (B150, B213: every kind, the growth under them drawn only within LowDrawn of the eye): ForestTrees' trees in squares of the island, each square's turns, places and sizes worked out once (ForestShapes.Stand), drawn many at a time with Boat/Forest Tree from a buffer of their places (no instancing variants: a build strips those no material asks for); whole within Whole of the eye (and casting the canopy's shadows within ShadowReach, as the palms', B409), plain past it, none in a square out of the view unless it is near enough to shade it; a square crossing Whole, LowDrawn or ShrubWhole cross-fades its trees between their levels, or thins its low growth away, over TreeLevels.FadeSeconds (F49), each place carrying its dither band (TreeLevels.Banded), and one out of the view takes its levels at once. Islands makes it with the forest island and draws it while the island itself is shown (past that, ForestBeacon's far shape carries the canopy).
-public sealed class ForestStand
+public sealed partial class ForestStand
 {
-    public const float Whole = TreeLevels.ForestWholeTo, Square = TreeLevels.Square, ShadeNear = 120f, ShadowReach = PalmStand.ShadowReach, FootShade = 1.5f, TimberShade = 6f, ResinShade = 8f, PineShade = 5f, SpruceShade = 3.5f, AspenShade = 3.5f, LowDrawn = TreeLevels.LowGrowthTo, ShrubWhole = TreeLevels.ShrubWholeTo;
-    static readonly int Kinds = System.Enum.GetValues(typeof(ForestTrees.Kind)).Length;
     static readonly int TreesId = Shader.PropertyToID("_Trees");
 
     internal sealed class Patch
@@ -81,25 +79,6 @@ public sealed class ForestStand
         return laid;
     }
 
-    public static List<PalmPlan.Standing> Shade(List<ForestTrees.Tree> trees)
-    {
-        var shade = new List<PalmPlan.Standing>();
-        foreach (var t in trees)
-        {
-            if (!ForestTrees.Standing(t.kind)) continue;
-            shade.Add(new PalmPlan.Standing
-            {
-                foot = new Vector2(t.foot.x, t.foot.z),
-                crown = new Vector2(t.tip.x, t.tip.z),
-                footReach = t.Across * FootShade,
-                crownReach = t.kind switch { ForestTrees.Kind.Resin => ResinShade, ForestTrees.Kind.Pine => PineShade, ForestTrees.Kind.Spruce => SpruceShade, ForestTrees.Kind.Aspen => AspenShade, _ => TimberShade },
-            });
-        }
-        return shade;
-    }
-
-    public const int SolidTrunksForest = 0;
-
     public static IEnumerable<int> Trunks(Transform parent, IslandPlan plan, List<ForestTrees.Tree> trees, int each)
     {
         SolidTrunks.Drop(plan, SolidTrunksForest);
@@ -136,26 +115,6 @@ public sealed class ForestStand
             resin.Island = island;
             resin.Index = index;
             resin.Radius = radius;
-        }
-    }
-
-    static ForestShapes.Shape[] wholeShapes, plainShapes;
-    static readonly object shaping = new();
-
-    public static void Prepare()
-    {
-        lock (shaping)
-        {
-            if (wholeShapes != null) return;
-            var w = new ForestShapes.Shape[Kinds];
-            var p = new ForestShapes.Shape[Kinds];
-            for (int k = 0; k < Kinds; k++)
-            {
-                w[k] = ForestShapes.Of((ForestTrees.Kind)k, true);
-                p[k] = ForestShapes.Of((ForestTrees.Kind)k, false);
-            }
-            plainShapes = p;
-            wholeShapes = w;
         }
     }
 

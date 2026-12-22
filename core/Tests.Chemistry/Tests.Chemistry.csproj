@@ -8,6 +8,13 @@
     <BoatModule Include="strike" Why="a meteor's strike past the cells (MeteorStrikeTests) is proved beside the piece's own meteor cast" />
     <BoatModule Include="meteor" Why="a meteor cast in play (MeteorPlayTests): its numbers read from the chemistry rules are held to the piece's own reading" />
     <BoatModule Include="patches" Why="meteor's StrikePatches.cs lays a strike's harm on Patches.cs" />
+    <BoatModule Include="ice" Why="meteor's CalvingSlab.cs and IceStruck.cs play the ice wall's calvings and a meteor on the ice (R47)" />
+    <BoatModule Include="landplan" Why="meteor's IceStruck.cs finds the islands near a meteor on the drifting ice (IslandPlan.cs, R47)" />
+    <BoatModule Include="paths" Why="landplan's FineGround.cs uses PathStones.cs" />
+    <BoatModule Include="air" Why="far's Reach.cs uses Air.cs" />
+    <BoatModule Include="far" Why="ice's IceBrash.cs uses Reach.cs" />
+    <BoatModule Include="sky" Why="planfaces's PlanFacesFilled.cs uses SkyFaces.cs" />
+    <BoatModule Include="planfaces" Why="far's IslandsSeen.cs uses PlanFacesFilled.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Chemistry/Chemistry.csproj" />

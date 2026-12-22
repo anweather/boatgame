@@ -2,11 +2,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class PalmsStep : RaisingStep
+public sealed partial class PalmsStep : RaisingStep
 {
-    public sealed class Made
+    public sealed partial class Made
     {
-        public List<PalmGroves.Palm> palms;
         public PalmStand stand;
     }
 
@@ -14,23 +13,6 @@ public sealed class PalmsStep : RaisingStep
     {
         public Mesh[] near, far, distant;
         public PalmStand.Shapes stand;
-    }
-
-    public const int PalmsAFrame = 40;
-
-    public const int SolidPalms = 1;
-
-    public override int MakeOrder => 10;
-    public override bool MadeFromThePlanAlone => true;
-    public override int RaiseOrder => 90;
-    public override int DrawRound => 1;
-
-    public override void Make(RaisedIsland island)
-    {
-        var palms = PalmGroves.Place(island.plan, island.worldSeed);
-        island.Of<Made>().palms = palms;
-        foreach (var p in palms) island.standing.Add(p.Foot);
-        island.shade = PalmPlan.Map(PalmGroves.Shade(palms));
     }
 
     public override IEnumerable Later(RaisedIsland island)

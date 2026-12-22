@@ -64,6 +64,20 @@ point below.
   (`core/Tests/CharmCastingTests.cs`); `CharmShelfPlan`, the charm shelf's kinds, size, slots, places and how long a charm let go lasts
   (`core/Tests/CharmShelfTests.cs`, in `core/Tests.Chemistry` with the module's other plain code); where the shelves
   stand against the real ship and home island: `Tests/CharmShelfPlaceTests.cs` (Unity only).
+- **Plain C# out of the MonoBehaviours (R47; `core/Tests/MeteorInPlayTests.cs`, in `core/Tests.Chemistry`):** the
+  MonoBehaviour keeps only its Unity work and calls these. `IcebergFacets` (an iceberg's facets and hulls as points, its
+  levels by distance; from `IcebergShape`, which makes the meshes and paints), `IcebergFloat` (where a berg rides and tilts,
+  its spur piece, piece middles, growlers and its pieces parting as it sinks; from `IcebergBody`), `IcebergsPlan` (the berg's
+  codes and times, the wind rounded for its legs, a boat's ends, a strike's closing speed and bounce, the strike's line and
+  the deck watched for a sudden stop; from `Icebergs`), `CalvingSlab` and `CalvingShown` (a calving's near list with the
+  bites, its slab's span, drop, front and each block's facets; from `IceCalvings`, which keeps the pieces, sounds and looks),
+  `MeteorRules` (the rules read and warmed, the casts' methods compiled ahead, a running rogue's line, the landings due;
+  from `Meteors`), `CharmHeld` (a charm's name, colour, aim ring, rest, the charm looked at, the rumble, the icon's disc and
+  the glow's sizes; from `SpellCharm`, `CharmHands`, `CharmGlow` and `MeteorLooks`), `StormsInPlay` (the rogues' watch,
+  reach and way, the boats' drift, the bolt's knock at the mast, the flash, the mast's glow and the gunwale's points; from
+  `StormRoguesComing`, `Lightnings`, `MastLightningInPlay` and `Meteors`), `IceStruck` (a meteor on the ice, bitten or
+  shattered, counted; from `IceStrikes`, which logs and shows it). Their tests make `core/Tests.Chemistry` compile the ice
+  and what it stands on.
 - **The sea's extension point** (in `../Sea/`, the sea's own): `SeaHeightSources`, a list of `ISeaHeightSource`
   whose height and flow `SeaSampler` adds to every sample (so every hull floats on a ring), and whose rings
   `SeaHeightSources.Draw` hands the sea's shader (`Scripts/Sea/Shaders/SeaRingWaves.hlsl`, at most 4 at once, no cost with

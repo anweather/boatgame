@@ -1,0 +1,7 @@
+# #1539: a moonless midnight, the sky's ambient light as it is, at half and matched to the sky; the scale was a throwaway change to SkyAmbient (RenderSettings.ambientProbe times -ambient-scale), never committed
+# name hour place yaw pitch fov weather with near
+deck-0000 0 deck bow 0 60 overcast=0,mid=0 - -
+sail-0000 0 deck bow 3 70 overcast=0,mid=0 sail -
+beach-0000 0 palm out -35 60 overcast=0,mid=0 - -
+storm-sea-0000 0 sea:300,1.7 0 0 60 humidity=0.3,storm=12@0:0.8,loose=1.6 - -
+alt-250m-0000 0 sea:300,250 sun+180 -10 60 as=flown,overcast=0,mid=0 - -

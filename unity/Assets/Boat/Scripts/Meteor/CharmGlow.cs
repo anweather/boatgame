@@ -4,7 +4,7 @@ using UnityEngine;
 public class CharmGlow : MonoBehaviour
 {
     public const string Swell = "Charm: swell", Chime = "Charm: chime", Fizz = "Charm: fizz";
-    public const float HaloLeast = 2f, HaloMost = 6f, LightMost = 6f, BeatsPerSecond = 2f, GoesOver = 0.35f, NearEyes = 0.15f, SeenAtMost = 30f;
+    public const float HaloLeast = CharmHeld.HaloLeast, HaloMost = CharmHeld.HaloMost, LightMost = CharmHeld.LightMost, BeatsPerSecond = CharmHeld.BeatsPerSecond, GoesOver = CharmHeld.GoesOver, NearEyes = CharmHeld.NearEyes, SeenAtMost = CharmHeld.SeenAtMost;
 
     public CharmCasting.Stage Stage { get; private set; }
     public float Share { get; private set; }
@@ -96,7 +96,7 @@ public class CharmGlow : MonoBehaviour
             Stage = CharmCasting.StageOf(t);
             Share = CharmCasting.Share(t);
             if (Stage != was && Stage >= CharmCasting.Stage.Half) Sounds.Once(Chime, transform.position, 0.6f, Stage == CharmCasting.Stage.Full ? 1.5f : 1f, 2f, 40f);
-            float beat = Stage == CharmCasting.Stage.Full ? 1f + 0.15f * Mathf.Sin(now * Mathf.PI * 2f * BeatsPerSecond) : 1f;
+            float beat = CharmHeld.Beat(Stage, now, 0.15f);
             Draw(Share, beat);
             return;
         }
@@ -115,11 +115,11 @@ public class CharmGlow : MonoBehaviour
 
     void Draw(float share, float beat) => Lit(Size(share) * beat, Intensity(share) * beat, Range(share));
 
-    float Size(float share) => stone * Mathf.Lerp(HaloLeast, HaloMost, share);
+    float Size(float share) => CharmHeld.GlowSize(stone, share);
 
-    static float Intensity(float share) => Mathf.Lerp(0.4f, LightMost, share);
+    static float Intensity(float share) => CharmHeld.GlowIntensity(share);
 
-    static float Range(float share) => Mathf.Lerp(1.5f, 6f, share);
+    static float Range(float share) => CharmHeld.GlowRange(share);
 
     void Lit(float size, float intensity, float range)
     {
@@ -127,12 +127,8 @@ public class CharmGlow : MonoBehaviour
         if (eyes != null)
         {
             float off = Vector3.Distance(transform.position, eyes.transform.position);
-            if (Follows == null)
-            {
-                size *= Mathf.Min(1f, CharmCasting.EyesSizeMost(off, eyes.fieldOfView, eyes.aspect) / (stone * HaloMost));
-                intensity *= CharmCasting.EyesLight;
-            }
-            else size = Mathf.Min(size, Mathf.Max(stone, (off - NearEyes) * 2f));
+            size = CharmHeld.SeenSize(size, stone, off, Follows == null, eyes.fieldOfView, eyes.aspect);
+            if (Follows == null) intensity *= CharmCasting.EyesLight;
         }
         halo.localScale = new Vector3(size, size, size);
         glow.intensity = Mathf.Max(intensity, 0f);

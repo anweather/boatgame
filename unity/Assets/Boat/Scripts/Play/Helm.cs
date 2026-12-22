@@ -90,8 +90,8 @@ public class Helm : MonoBehaviour
             row += (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f);
             steer += (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f);
             trim += (kb.eKey.isPressed ? 1f : 0f) - (kb.qKey.isPressed ? 1f : 0f);
-            if (kb.rKey.wasPressedThisFrame) boat.SetSails(Mathf.Min(1f, boat.Sail.set < 0.01f ? 0.5f : 1f));
-            if (kb.fKey.wasPressedThisFrame) boat.SetSails(boat.Sail.set > 0.75f ? 0.5f : 0f);
+            if (kb.rKey.wasPressedThisFrame) boat.SetSails(HelmKeys.Raised(boat.Sail.set));
+            if (kb.fKey.wasPressedThisFrame) boat.SetSails(HelmKeys.Reefed(boat.Sail.set));
             if (kb.spaceKey.wasPressedThisFrame) autoTrim = !autoTrim;
             if (kb.backspaceKey.wasPressedThisFrame) Reset(current);
             Weather(kb);
@@ -102,21 +102,20 @@ public class Helm : MonoBehaviour
             row += stick.y;
             steer += stick.x;
             trim += (pad.rightShoulder.isPressed ? 1f : 0f) - (pad.leftShoulder.isPressed ? 1f : 0f);
-            if (pad.dpad.up.wasPressedThisFrame) boat.SetSails(Mathf.Min(1f, boat.Sail.set < 0.01f ? 0.5f : 1f));
-            if (pad.dpad.down.wasPressedThisFrame) boat.SetSails(boat.Sail.set > 0.75f ? 0.5f : 0f);
+            if (pad.dpad.up.wasPressedThisFrame) boat.SetSails(HelmKeys.Raised(boat.Sail.set));
+            if (pad.dpad.down.wasPressedThisFrame) boat.SetSails(HelmKeys.Reefed(boat.Sail.set));
             if (pad.buttonSouth.wasPressedThisFrame) autoTrim = !autoTrim;
         }
         bool motor = boat.design.motorPush > 0f;
-        boat.row = motor ? 0f : Mathf.Clamp(row, -1f, 1f);
-        boat.throttle = motor ? Mathf.Clamp(row, -1f, 1f) : 0f;
-        boat.steer = Mathf.Clamp(steer, -1f, 1f);
+        boat.row = HelmKeys.Rowed(motor, row);
+        boat.throttle = HelmKeys.Throttled(motor, row);
+        boat.steer = HelmKeys.Steered(steer);
         boat.bailing = bail ? 1 : 0;
 
         for (int m = 0; m < boat.MastCount; m++)
         {
             var sail = boat.SailOf(m);
-            if (autoTrim) sail.sheet = Mathf.MoveTowards(sail.sheet, BestSheet(sail), 40f * GameClock.Step);
-            else sail.sheet = Mathf.Clamp(sail.sheet + trim * 30f * GameClock.Step, sail.minBoom, sail.maxBoom);
+            sail.sheet = HelmKeys.Sheeted(autoTrim, sail.sheet, autoTrim ? BestSheet(sail) : 0f, trim, GameClock.Step, sail.minBoom, sail.maxBoom);
         }
     }
 
@@ -124,12 +123,9 @@ public class Helm : MonoBehaviour
 
     int NextUnstowed(int from)
     {
-        for (int step = 1; step <= boats.Length; step++)
-        {
-            int i = (from + step) % boats.Length;
-            if (!boats[i].Stowed) return i;
-        }
-        return from;
+        var stowed = new bool[boats.Length];
+        for (int i = 0; i < boats.Length; i++) stowed[i] = boats[i].Stowed;
+        return HelmKeys.NextUnstowed(from, stowed);
     }
 
     void Hours(Keyboard kb)
@@ -151,8 +147,8 @@ public class Helm : MonoBehaviour
         if (!sea.Here) return;
         var w = sea.Weather;
         bool byHand = kb.rightBracketKey.wasPressedThisFrame || kb.leftBracketKey.wasPressedThisFrame;
-        if (kb.rightBracketKey.wasPressedThisFrame) w.windStrength = Mathf.Min(SeaWeather.MaxStrength, Mathf.Round(w.windStrength) + 1f);
-        if (kb.leftBracketKey.wasPressedThisFrame) w.windStrength = Mathf.Max(0f, Mathf.Round(w.windStrength) - 1f);
+        if (kb.rightBracketKey.wasPressedThisFrame) w.windStrength = HelmKeys.Stronger(w.windStrength);
+        if (kb.leftBracketKey.wasPressedThisFrame) w.windStrength = HelmKeys.Weaker(w.windStrength);
         if (byHand && theSky.Here) theSky.InScene.driveSea = false;
         if (kb.backslashKey.wasPressedThisFrame && theSky.Here) theSky.InScene.driveSea = true;
         if (theSky.Here)
@@ -163,8 +159,7 @@ public class Helm : MonoBehaviour
         float turn = (kb.periodKey.isPressed ? 1f : 0f) - (kb.commaKey.isPressed ? 1f : 0f);
         if (turn != 0f)
         {
-            float a = Mathf.Atan2(w.windToward.y, w.windToward.x) - turn * 30f * Mathf.Deg2Rad * GameClock.Step;
-            w.windToward = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            w.windToward = HelmKeys.Turned(w.windToward, turn, GameClock.Step);
             if (theSky.Here) theSky.InScene.driveSea = false;
         }
         sea.InScene.weather = w;
