@@ -1,4 +1,4 @@
-// A boat with no sail or oars is carried by the sea's steady currents (W18): the raft and the ship laid on a still sea in a stream down a wind belt's middle and in the channel between two islands 1 km apart drift the current's way, each a minute after a minute to take up its speed: the ship at nearly the speed set, the raft at about two thirds of it, held back by its damping, which holds against the ground and not the water (BoatDesign.LinearDamping, a question for the curator).
+// A boat with no sail or oars is carried by the sea's steady currents (W18): the raft and the ship laid on a still sea in a stream down a wind belt's middle and in the channel between two islands 1 km apart drift the current's way, each a minute after a minute to take up its speed: the ship at nearly the speed set, the raft at nearly all of it too, its damping held against the moving water (BoatStep.DampedInTheWater, the user's answer of 2026-12-21, #1524).
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -28,7 +28,7 @@ public class SeaCurrentDriftTests
 
     static BoatDesign Design(string name) => name == "ship" ? BoatDesign.Ship : BoatDesign.Raft;
 
-    static float Least(string name) => name == "ship" ? 0.85f : 0.6f;
+    static float Least(string name) => name == "ship" ? 0.85f : 0.9f;
 
     [TestCaseSource(nameof(Boats))]
     public void ABoatWithNoSailIsCarriedByAStream(string name)
