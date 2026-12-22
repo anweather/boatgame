@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 // The crew's chart in play (H11, H12; GLOSSARY: chart): one Chart for the crew, kept by the host (or a lone player) and fed by every player in the game about once a second: each one's eyes look (how far the air lets an island's top be noticed, Air.ReachIn by the humidity here times ln 5, and no further than the fog lets one see), the boat they are aboard has sailed there, a first step ashore lands, walking on an island walks it, and coming within the home village visits it; the crew's slowest boat afloat (the raft, a canoe, the ship: BoatPace, the boats' own data) ties the cord. Its text (ChartSaved) goes to the crew when it changes, at most every SendsEvery, and again every ResendsEvery for one who joins; a crew member's copy is that text read back. Saved with the game (SaveGame.chart). Redrawn raises the sheet's re-inking (ChartSheet).
@@ -19,7 +18,7 @@ public class CrewChart : MonoBehaviour
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    public const float LooksEvery = 1f, SendsEvery = 2f, ResendsEvery = 10f, AshoreOver = 0.3f;
+    public const float LooksEvery = 1f, SendsEvery = 2f, ResendsEvery = 10f, AshoreOver = CrewChartFeed.AshoreOver;
 
     public static CrewChart Instance { get; private set; }
 
@@ -28,7 +27,7 @@ public class CrewChart : MonoBehaviour
     public int Redraws { get; private set; }
     public string Text { get; private set; } = "";
 
-    readonly Dictionary<int, bool> wasAboard = new();
+    readonly CrewChartFeed feed = new();
     float nextLook, nextSend, nextResend;
     bool toWrite;
     readonly System.Text.StringBuilder written = new();
@@ -154,8 +153,7 @@ public class CrewChart : MonoBehaviour
         foreach (var b in Every<Boat>.All)
         {
             if (b == null || b.Stowed || !b.gameObject.activeInHierarchy) continue;
-            var kind = b.design.levels ? AskBoat.Ship : b.design.awash ? AskBoat.Raft : AskBoat.Canoe;
-            slowest = slowest.HasValue ? BoatPace.Slower(slowest.Value, kind) : kind;
+            slowest = CrewChartFeed.Slower(slowest, CrewChartFeed.KindOf(b.design));
         }
         return slowest ?? AskBoat.Raft;
     }
@@ -164,26 +162,28 @@ public class CrewChart : MonoBehaviour
     {
         var sky = theSky.InScene;
         float humidity = sky != null ? sky.Here.humidity : 0.5f;
-        float see = Air.ReachIn(humidity) * Mathf.Log(5f);
-        return sky != null ? Mathf.Min(see, sky.SeeHere) : see;
+        return CrewChartFeed.SeeMetres(sky != null, humidity, sky != null ? sky.SeeHere : 0f);
     }
 
     void Deeds(int who, Vector3 eye, Vector3 feet, bool aboard, bool inWater, float level, float see)
     {
-        var at = new Vector2(feet.x, feet.z);
-        Chart.Look(new Vector2(eye.x, eye.z), Mathf.Max(0.5f, eye.y - level), see);
+        var at = CrewChartFeed.Flat(feet);
+        Chart.Look(CrewChartFeed.Flat(eye), CrewChartFeed.LooksFrom(eye.y, level), see);
         if (aboard) Chart.Sailed(at);
-        bool ashore = !aboard && !inWater && feet.y > level + AshoreOver;
+        bool ashore = CrewChartFeed.Ashore(aboard, inWater, feet.y, level);
         if (ashore)
         {
-            if (wasAboard.TryGetValue(who, out bool was) && was) Chart.Landed(at);
+            if (feed.Landed(who)) Chart.Landed(at);
             Chart.Walked(at, feet.y - level);
             var village = Village.Instance;
             var plan = IslandPlan.Home(Seed);
-            if (village != null && plan.villageRound > 0f && (at - plan.village).magnitude < plan.villageRound)
-                Chart.Visited(new ChartPlace { key = 1, x = Mathf.RoundToInt(plan.village.x), y = Mathf.RoundToInt(plan.village.y), city = false });
+            if (CrewChartFeed.InVillage(plan, village != null, at))
+            {
+                var middle = CrewChartFeed.VillageAt(plan);
+                Chart.Visited(new ChartPlace { key = 1, x = middle.x, y = middle.y, city = false });
+            }
         }
-        wasAboard[who] = !ashore;
+        feed.Was(who, ashore);
     }
 
     public void Unlock(bool on)

@@ -6,7 +6,7 @@ using UnityEngine;
 // two particle systems, for looks only (and a splash in the wake where a bow lands).
 //
 // Where each speck starts is a fixed scatter (no dice, D2), and nothing here moves a boat.
-public class Spray : MonoBehaviour
+public class Spray : MonoBehaviour, ISprayDrawn
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
@@ -37,16 +37,13 @@ public class Spray : MonoBehaviour
 
     ParticleSystem spray, rain, sheets, drift, torn, mist;
     Material material, driftMaterial, rainMaterial, sheetMaterial, tornMaterial, mistMaterial;
-    float tornShare;
+    readonly SprayFlecks flecks = new();
     IReadOnlyList<ISeaHull> hulls = new List<ISeaHull>();
     readonly Dictionary<ISeaHull, Rigidbody> bodies = new();
     readonly Dictionary<ISeaHull, bool> under = new();
-    Vector3[] lookAt, lookFlow;
-    float[] lookHeight;
     readonly Dictionary<ISeaHull, float> landed = new();
     readonly Dictionary<ISeaHull, bool> awash = new();
-    float nextLook, rainOwed, bowOwed, sheetOwed;
-    uint scatter = 2463534242u;
+    float nextLook, bowOwed;
     bool laid;
     double laidNow;
     Vector3 laidEye;
@@ -177,16 +174,19 @@ public class Spray : MonoBehaviour
         return ps;
     }
 
-    float Next()
-    {
-        scatter ^= scatter << 13;
-        scatter ^= scatter >> 17;
-        scatter ^= scatter << 5;
-        return (scatter >> 8) / 16777216f;
-    }
+    float Next() => flecks.Next();
 
-    void Speck(ParticleSystem ps, Vector3 at, Vector3 velocity, float life, float size, float alpha)
+    void ISprayDrawn.Emit(int system, Vector3 at, Vector3 velocity, float life, float size, float alpha, float rotation)
     {
+        var ps = system switch
+        {
+            SprayFlecks.Drops => rain,
+            SprayFlecks.Sheets => sheets,
+            SprayFlecks.Drift => drift,
+            SprayFlecks.Torn => torn,
+            SprayFlecks.Mist => mist,
+            _ => spray,
+        };
         ps.Emit(new ParticleSystem.EmitParams
         {
             position = at, velocity = velocity, startLifetime = life, startSize = size,
@@ -194,13 +194,20 @@ public class Spray : MonoBehaviour
         }, 1);
     }
 
-    void Thrown(Vector3 at, Vector3 velocity, float life, float size, float alpha)
-    {
-        if (tornShare > 0f && Next() < tornShare) Speck(torn, at, velocity, life * 0.7f, Mathf.Clamp(size * 0.2f, 0.06f, 0.22f), alpha);
-        else Speck(spray, at, velocity, life, size, alpha);
-    }
+    void Thrown(Vector3 at, Vector3 velocity, float life, float size, float alpha) => flecks.Thrown(this, at, velocity, life, size, alpha);
 
-    public static Vector3 RainFall(Vector3 wind, float strength) => Vector3.down * 11f + wind * Mathf.Lerp(0.55f, 1f, Mathf.Clamp01((strength - 4f) / 1.4f));
+    public static Vector3 RainFall(Vector3 wind, float strength) => SprayFlecks.RainFall(wind, strength);
+
+    void Tune()
+    {
+        flecks.crestsFrom = crestsFrom;
+        flecks.crestsLooked = crestsLooked;
+        flecks.reach = reach;
+        flecks.tearsFrom = tearsFrom;
+        flecks.tearsAll = tearsAll;
+        flecks.mistFrom = mistFrom;
+        flecks.mistAll = mistAll;
+    }
 
     void Update()
     {
@@ -208,6 +215,7 @@ public class Spray : MonoBehaviour
         var sea = theSea.InScene;
         var cam = Camera.main;
         if (spray == null || sea == null || cam == null) return;
+        Tune();
         if (GameClock.Reached(nextLook))
         {
             nextLook = GameClock.Next(1f);
@@ -247,11 +255,13 @@ public class Spray : MonoBehaviour
         laidNow = GameClock.Now;
         laidEye = eye;
         foreach (var ps in Systems) ps.Clear(true);
-        rainOwed = bowOwed = sheetOwed = 0f;
+        bowOwed = 0f;
+        flecks.Forget();
         under.Clear();
         awash.Clear();
         landed.Clear();
-        scatter = SprayClouds.StillScatter(System.Math.Round(laidNow), Vector3Int.RoundToInt(eye));
+        Tune();
+        flecks.scatter = new SprayScatter(SprayClouds.StillScatter(System.Math.Round(laidNow), Vector3Int.RoundToInt(eye)));
         for (int i = 0; i < SprayClouds.StillSteps; i++)
         {
             Step(sea, eye, SprayClouds.StillStep);
@@ -266,50 +276,7 @@ public class Spray : MonoBehaviour
         var wind = sea.WindAt(eye);
         float strength = sea.weather.windStrength, hs = sea.Waves.SignificantHeight;
 
-        float tearing = Mathf.Clamp01((strength * sea.Gust(eye) - crestsFrom) / (4f - crestsFrom));
-        float spindrift = Mathf.Clamp01((strength - 4f) / 1.4f);
-        tornShare = Mathf.Clamp01((strength - tearsFrom) / tearsAll);
-        int looks = Mathf.RoundToInt(crestsLooked * tearing * (1f + 2f * spindrift) * dt * 60f);
-        if (lookAt == null || lookAt.Length < looks)
-        {
-            lookAt = new Vector3[Mathf.Max(looks, 128)];
-            lookHeight = new float[lookAt.Length];
-            lookFlow = new Vector3[lookAt.Length];
-        }
-        for (int i = 0; i < looks; i++)
-        {
-            float a = Next() * Mathf.PI * 2f, r = Mathf.Sqrt(Next()) * reach;
-            lookAt[i] = new Vector3(eye.x + Mathf.Cos(a) * r, 0f, eye.z + Mathf.Sin(a) * r);
-        }
-        if (looks > 0) sea.SampleMany(lookAt, looks, lookHeight, lookFlow);
-        for (int i = 0; i < looks; i++)
-        {
-            var at = lookAt[i];
-            float h = lookHeight[i] - sea.UndrawnHeight(at);
-            var water = lookFlow[i];
-            if (h - sea.level < hs * (0.5f - 0.2f * tearing)) continue;
-            at.y = h + 0.1f;
-            float far = new Vector2(at.x - eye.x, at.z - eye.z).magnitude;
-            if (Next() < Mathf.InverseLerp(mistFrom, mistAll, far))
-            {
-                int wisps = 1 + Mathf.RoundToInt((tearing + spindrift) * 1.5f * Next());
-                for (int k = 0; k < wisps; k++)
-                    Speck(mist, at + new Vector3((Next() - 0.5f) * 3f, Next() * 0.3f, (Next() - 0.5f) * 3f),
-                        water * 0.4f + wind * (0.55f + 0.35f * Next()) + Vector3.up * (0.3f + 0.7f * Next()),
-                        1.4f + 1.4f * Next(), 0.7f + 1.1f * Next(), 0.07f + 0.07f * Next());
-                continue;
-            }
-            int specks = 1 + Mathf.RoundToInt(tearing * 2f * Next());
-            for (int k = 0; k < specks; k++)
-                Thrown(at + new Vector3(Next() - 0.5f, Next() * 0.3f, Next() - 0.5f) * 1.5f,
-                    water * 0.5f + wind * (0.3f + 0.35f * Next()) + Vector3.up * (0.8f + 2.2f * Next()),
-                    0.9f + 1.1f * Next(), (0.8f + 1.8f * Next()) * (1f - 0.6f * spindrift), 0.4f + 0.3f * Next());
-            int torn = Mathf.RoundToInt(spindrift * (2f + 5f * Next()));
-            for (int k = 0; k < torn; k++)
-                Speck(drift, at + new Vector3((Next() - 0.5f) * 2.5f, Next() * 0.25f, (Next() - 0.5f) * 2.5f),
-                    water * 0.3f + wind * (0.7f + 0.3f * Next()) + Vector3.up * (0.3f + 0.9f * Next()),
-                    0.5f + 0.8f * Next(), 0.1f + 0.18f * Next(), 0.3f + 0.3f * Next());
-        }
+        flecks.Crests(sea, this, sea.level, eye, wind, strength, hs, dt);
 
         bowOwed += dt;
         for (int n = 0; n < hulls.Count; n++)
@@ -395,28 +362,11 @@ public class Spray : MonoBehaviour
         if (bowOwed >= 0.03f) bowOwed = 0f;
 
         var sky = theSky;
-        float falling = sky.Here ? Mathf.Max(sky.WeatherHere.Rain, sky.WeatherHere.rainSheet) : 0f;
-        float gusting = sea.Gust(eye);
-        falling *= Mathf.Clamp(1f + (gusting - 1f) * 1.6f, 0.3f, 2.2f);
-        rainOwed += falling * rainDrops * dt;
-        int drops = Mathf.Min((int)rainOwed, 400);
-        rainOwed -= drops;
+        float falling = SprayFlecks.Falling(sky.Here ? Mathf.Max(sky.WeatherHere.Rain, sky.WeatherHere.rainSheet) : 0f, sea.Gust(eye));
         var fall = RainFall(wind, strength);
         rainMaterial.SetVector(FallId, new Vector4(fall.x, fall.y, fall.z, rainStreak));
         sheetMaterial.SetVector(FallId, new Vector4(fall.x, fall.y, fall.z, sheetStreak * 0.9f));
-        for (int i = 0; i < drops; i++)
-        {
-            var at = eye + new Vector3((Next() - 0.5f) * 44f, 4f + Next() * 12f, (Next() - 0.5f) * 44f) - fall * 0.4f;
-            Speck(rain, at, fall, 1.5f, 0.035f + 0.03f * Next(), 0.4f + 0.25f * Next());
-        }
-        sheetOwed += Mathf.Max(0f, falling - 0.4f) * 70f * dt;
-        while (sheetOwed >= 1f)
-        {
-            sheetOwed -= 1f;
-            float a = Next() * Mathf.PI * 2f, r = 12f + Next() * 70f;
-            var at = eye + new Vector3(Mathf.Cos(a) * r, 6f + Next() * 10f, Mathf.Sin(a) * r) - fall * 0.5f;
-            Speck(sheets, at, fall * 0.9f, 2.2f, 2.5f + 4f * Next(), 0.05f + 0.06f * Next());
-        }
+        flecks.Rain(this, eye, fall, falling, rainDrops, dt);
     }
 
     void Awash(ISeaHull hull, Rigidbody body, Bounds b, Sea sea, Vector3 wind, Vector3 eye)

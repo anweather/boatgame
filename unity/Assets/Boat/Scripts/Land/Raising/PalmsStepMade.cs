@@ -1,0 +1,27 @@
+using System.Collections.Generic;
+
+// An island's palms (the palm groves), the half the core holds: where they stand, placed from the island's plan and the world's seed, and the shade they cast; their shapes, solid trunks and drawing are PalmsStep.cs.
+public sealed partial class PalmsStep : RaisingStep
+{
+    public sealed partial class Made
+    {
+        public List<PalmGroves.Palm> palms;
+    }
+
+    public const int PalmsAFrame = 40;
+
+    public const int SolidPalms = 1;
+
+    public override int MakeOrder => 10;
+    public override bool MadeFromThePlanAlone => true;
+    public override int RaiseOrder => 90;
+    public override int DrawRound => 1;
+
+    public override void Make(RaisedIsland island)
+    {
+        var palms = PalmGroves.Place(island.plan, island.worldSeed);
+        island.Of<Made>().palms = palms;
+        foreach (var p in palms) island.standing.Add(p.Foot);
+        island.shade = PalmPlan.Map(PalmGroves.Shade(palms));
+    }
+}

@@ -1,23 +1,7 @@
-using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class FlaxStep : RaisingStep
+public sealed partial class FlaxStep : RaisingStep
 {
-    public sealed class Made
-    {
-        public List<Vector3> flax;
-    }
-
-    public override int MakeOrder => 30;
-    public override int RaiseOrder => 80;
-
-    public override void Make(RaisedIsland island)
-    {
-        var flax = Flax.Stands(island.plan);
-        island.Of<Made>().flax = flax;
-        foreach (var f in flax) island.standing.Add(new Vector2(f.x, f.z) - island.plan.centre);
-    }
-
     public override void Raise(RaisedIsland island)
     {
         var flax = island.Of<Made>().flax;

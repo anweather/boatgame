@@ -27,17 +27,15 @@ public class Autopilot : MonoBehaviour
         var sea = theSea;
         if (!sea.Here || boat.Sail == null) return;
         var wind = sea.Weather.Wind;
-        var from = -new Vector3(wind.x, 0f, wind.z).normalized;
-        var want = Quaternion.Euler(0f, offWind, 0f) * from;
+        var want = HelmSums.HeadingWanted(wind, offWind);
         var fwd = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
-        float error = Vector3.SignedAngle(fwd, want, Vector3.up);
         float yawRate = boat.Body.angularVelocity.y * Mathf.Rad2Deg;
-        boat.steer = steers ? Mathf.Clamp(error / 25f - yawRate / 40f, -1f, 1f) : 0f;
+        boat.steer = HelmSums.Steered(steers, fwd, want, yawRate);
         boat.row = row;
         foreach (var b in boat.Root.Craft)
         {
-            b.bailing = bail && b.Bilge.Fill > 0.01f ? (b.design.rowers > 4 ? 2 : 1) : 0;
-            if (trim) for (int m = 0; m < b.MastCount; m++) b.SailOf(m).sheet = Mathf.MoveTowards(b.SailOf(m).sheet, Helm.BestSheet(b.SailOf(m)), 40f * GameClock.Step);
+            b.bailing = HelmSums.Bailers(bail, bail ? b.Bilge.Fill : 0f, b.design.rowers);
+            if (trim) for (int m = 0; m < b.MastCount; m++) b.SailOf(m).sheet = HelmSums.Trimmed(b.SailOf(m).sheet, Helm.BestSheet(b.SailOf(m)), GameClock.Step);
         }
     }
 }

@@ -15,7 +15,7 @@ public partial class Sailor
         if (!dive) return;
         Diving = true;
         diveWet = false;
-        diveSpeed = new Vector3(push.x, 0f, push.z) + out_.normalized * diveOut + Vector3.up * diveUp;
+        diveSpeed = SailorSums.DiveSpeed(push, out_, diveOut, diveUp);
     }
 
     public const float DiveDeep = 1.5f, DiveFrom = 1f, DiveTo = 3f, HopOut = 1.4f;
@@ -57,13 +57,13 @@ public partial class Sailor
             float ground = Ground(p);
             if (land && ground > water + 0.2f)
             {
-                place = new Vector3(p.x, ground, p.z) + way * 0.5f;
+                place = SailorDeeds.LandedAt(p, ground, way);
                 return Beyond.Land;
             }
             var b = BoatUnder(p + Vector3.up * 3f, 6f, out var top);
             if (b != null && b != self)
             {
-                place = top + way * Mathf.Min(0.7f, HullShape.HalfWidth(b.design, 0f));
+                place = SailorDeeds.BoatLandedAt(top, way, HullShape.HalfWidth(b.design, 0f));
                 other = b;
                 return Beyond.Boat;
             }
@@ -87,15 +87,7 @@ public partial class Sailor
         return found;
     }
 
-    Vector3 JumpFor(Vector3 from, Vector3 to, Vector3 carriedBy)
-    {
-        float lift = to.y - from.y, g = 9.81f;
-        float under = jumpSpeed * jumpSpeed - 2f * g * lift;
-        float time = under > 0f ? (jumpSpeed + Mathf.Sqrt(under)) / g : jumpSpeed / g;
-        var flat = to - from;
-        flat.y = 0f;
-        return new Vector3(carriedBy.x, 0f, carriedBy.z) + flat / Mathf.Max(time, 0.2f);
-    }
+    Vector3 JumpFor(Vector3 from, Vector3 to, Vector3 carriedBy) => SailorSums.JumpFor(from, to, carriedBy, jumpSpeed);
 
     void JumpOff(Vector3 way, Vector3 to)
     {
@@ -104,10 +96,7 @@ public partial class Sailor
         Swimming = false;
         InAir = true;
         rise = jumpSpeed;
-        fly = JumpFor(at, to, push);
-        float most = jumpOut * 1.6f;
-        var own = fly - new Vector3(push.x, 0f, push.z);
-        if (own.magnitude > most) fly += own.normalized * (most - own.magnitude);
+        fly = SailorSums.JumpHeld(JumpFor(at, to, push), push, jumpOut * 1.6f);
         JumpedFrom = at;
         JumpTop = at.y;
     }
@@ -122,7 +111,7 @@ public partial class Sailor
         Vector3 flow = Vector3.zero;
         if (sea.Here) (water, flow) = sea.Sample(at);
         float depth = water - ground;
-        bool aloft = at.y > Mathf.Max(ground + 0.03f, water + headAbove - standHeight);
+        bool aloft = SailorSums.Aloft(at.y, ground, water, headAbove, standHeight);
         bool wasSwimming = Swimming;
         Swimming = Deep(water, ground, depth, dt) && (Swimming || !aloft);
         if (Swimming != wasSwimming)
@@ -133,7 +122,7 @@ public partial class Sailor
         if (Swimming && !wasSwimming && InAir)
         {
             Wake.Splash(new Vector3(at.x, water, at.z), 0.6f, 0.25f);
-            Under = Mathf.Clamp(-rise * 0.12f, 0f, 1f);
+            Under = SailorDeeds.UnderFromFall(rise);
             floatAt = water;
         }
         if (Swimming) InAir = false;
@@ -141,7 +130,7 @@ public partial class Sailor
         if (!Swimming && !InAir && depth < Rest.Wet && TakesRestingPlace(took)) return;
         Settle(restPressed, move.magnitude > 0.2f, !Swimming && !InAir && depth < Rest.Wet, sitAshore ??= () => SitAshore(settleGround), lieAshore ??= () => LieAshore(settleGround));
 
-        var heading = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y);
+        var heading = SailorDeeds.Heading(yaw, move);
         if (!Swimming && Gangway.Instance is { } gangway && gangway.TakesAboard(at, heading, underfoot))
         {
             EaseTheView();
@@ -150,19 +139,18 @@ public partial class Sailor
         }
         if (ShoveBoat(heading)) heading = Vector3.zero;
         Going = Swimming || InAir ? 1f : GoingAt(heading, ground, look, underfoot);
-        float speed = Hauls * (Swimming ? swimSpeed * (Running && Carrying == 0 ? swimsHard : 1f) * (1f - WashUp.Slowest * Weary)
-            : Mathf.Lerp(landSpeed * RunsBy * Going * Rest.Pace(Pose), wadeSpeed, Mathf.InverseLerp(0.15f, 1.1f, depth)));
+        float speed = SailorSums.AfootSpeed(Swimming, Hauls, swimSpeed, Running && Carrying == 0, swimsHard, WashUp.Slowest, Weary, landSpeed, RunsBy, Going, Rest.Pace(Pose), wadeSpeed, depth);
         if (!InAir) fly = heading * speed + Staggered(dt);
         var step = fly * dt;
         var next = SolidTrunks.Out(at + step);
         float nextGround = Ground(next, look);
         bool dived = Under > 0.05f;
         bool walled = (dived || !Swimming && !InAir) && step.sqrMagnitude > 1e-8f && Walled(at + Vector3.up * (dived ? standHeight : standHeight - lowered), step, dived ? DivedRound : AfootRound);
-        if (!walled && (Swimming || nextGround - ground < Mathf.Max(step.magnitude * 1.5f, 0.02f) || at.y >= nextGround - scramble && InAir)) at = next;
+        if (!walled && SailorDeeds.Stepped(Swimming, InAir, ground, nextGround, step, at.y, scramble)) at = next;
         else nextGround = ground;
-        stroke += step.magnitude * (Swimming ? 0.9f : 0.75f);
+        stroke = SailorDeeds.Stroked(stroke, step, Swimming);
 
-        moving = Mathf.Lerp(moving, Mathf.Clamp01(move.magnitude), 1f - Mathf.Exp(-dt / 0.25f));
+        moving = SailorSums.Moving(moving, move, dt);
         if (Swimming) SwimStep(move, dt, water, depth, flow, step);
         else if (WalkStep(dt, water, depth, nextGround)) return;
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
@@ -212,7 +200,7 @@ public partial class Sailor
             var b = hits[i].collider.GetComponentInParent<Boat>();
             if (b == null || b.Stowed) continue;
             Shoving = b.Root;
-            ShoveForce = way * (ShovePush * Mathf.Clamp01(heading.magnitude));
+            ShoveForce = SailorDeeds.Shoved(way, ShovePush, heading);
             ShoveAt = hits[i].distance > 0f ? hits[i].point : b.transform.position;
             if (!Shoving.remote) Shoving.Afloat.Shove(this, ShoveForce, ShoveAt);
             return true;
@@ -234,11 +222,10 @@ public partial class Sailor
     bool Deep(float water, float ground, float depth, float dt)
     {
         bool fresh = InAir && at.y > ground + 0.25f || GameClock.Time - settledAt > 0.25f;
-        settledWater = fresh ? water : Mathf.Lerp(settledWater, water, 1f - Mathf.Exp(-dt / waterSettles));
+        settledWater = SailorSums.SettledWater(fresh, settledWater, water, dt, waterSettles);
         settledAt = GameClock.Time;
         SettledDepth = settledWater - ground;
-        if (depth > standHeight + swimMargin) return true;
-        return SettledDepth > swimDepth + (Swimming ? -swimMargin : swimMargin);
+        return SailorSums.Deep(depth, SettledDepth, Swimming, standHeight, swimDepth, swimMargin);
     }
 
     public const float DivedRound = 0.2f, AfootRound = 0.08f, Grazes = 0.3f;
@@ -262,9 +249,7 @@ public partial class Sailor
         if (c is MeshCollider m && !m.convex || c is TerrainCollider) return false;
         var away = eye - c.ClosestPoint(eye);
         if (away.sqrMagnitude < 1e-8f) away = eye - c.bounds.center;
-        away.y = 0f;
-        var flat = new Vector3(step.x, 0f, step.z);
-        return away.sqrMagnitude > 1e-8f && flat.sqrMagnitude > 1e-8f && Vector3.Dot(away.normalized, flat.normalized) < -IntoAWall;
+        return SailorDeeds.IntoWall(away, step, IntoAWall);
     }
 
     void OffBoat()
@@ -276,11 +261,11 @@ public partial class Sailor
     void PlaceAfoot(Vector3 headBack)
     {
         bool dived = Under > 0.05f;
-        float sway = Swimming ? 0.035f * Mathf.Sin(stroke * 2.2f) * (dived ? 0.3f : 1f) : 0.02f * Mathf.Abs(Mathf.Sin(stroke * 2.6f));
+        float sway = SailorSums.Sway(Swimming, dived, stroke);
         var head = ClearOfHulls(transform.position + Vector3.up * (standHeight - lowered + sway) + headBack);
-        var facing = Quaternion.Euler(pitch, yaw, Flying ? flyBank : Swimming ? 1.2f * Mathf.Sin(stroke * 1.1f) : 0f);
+        var facing = Quaternion.Euler(pitch, yaw, SailorSums.Roll(Flying, flyBank, Swimming, stroke));
         view.transform.SetPositionAndRotation(head, facing);
-        if (restFov > 0f) view.fieldOfView = Mathf.Lerp(view.fieldOfView, restFov + (Flying ? Flight.Widen(flyBoost) : 0f), 1f - Mathf.Exp(-GameClock.Step / 0.6f));
+        if (restFov > 0f) view.fieldOfView = SailorDeeds.Widened(view.fieldOfView, restFov, Flying ? Flight.Widen(flyBoost) : 0f, GameClock.Step);
         var turned = Quaternion.Euler(0f, yaw, 0f);
         CarryNow(head, facing);
         var hand = handsAfoot;
@@ -288,17 +273,17 @@ public partial class Sailor
         else PoseWalking(head, facing, turned, hand);
         if (robot != null)
         {
-            var from = HangingOn != null ? head - turned * new Vector3(0f, 0.22f, 0.45f) : Swimming && !Diving ? head - turned * new Vector3(0f, 0.3f, 0.5f) : head;
+            var from = SailorSums.BodyFrom(head, turned, HangingOn != null, Swimming, Diving);
             robot.Deck = null;
             if (Flying) robot.Pose(head, Body, 0f, 0f, true, pitch, null, null, FlightLaid, Rest.Pose.Up, false, true);
-            else robot.Pose(from, Body, moving * (Swimming ? swimSpeed : landSpeed * RunsBy * Rest.Pace(Pose)), lowered, Swimming, HangingOn != null ? 0f : pitch, GripAfoot(0, head, turned), GripAfoot(1, head, turned), Diving ? DiveWay : (Vector3?)null, Pose, OnEdge);
+            else robot.Pose(from, Body, SailorDeeds.AfootPace(moving, Swimming, swimSpeed, landSpeed, RunsBy, Rest.Pace(Pose)), lowered, Swimming, HangingOn != null ? 0f : pitch, GripAfoot(0, head, turned), GripAfoot(1, head, turned), Diving ? DiveWay : (Vector3?)null, Pose, OnEdge);
         }
     }
 
     readonly Vector3[] handsAfoot = new Vector3[2];
 
     Vector3? GripAfoot(int i, Vector3 head, Quaternion turned) => Digging ? sandAt[i] : HangingOn != null && held[i]
-        ? HangingOn.transform.TransformPoint(HangAt) + turned * new Vector3(i == 0 ? -0.2f : 0.2f, 0.03f, 0f)
+        ? SailorDeeds.HangHand(HangingOn.transform.TransformPoint(HangAt), turned, i)
         : Swimming ? null : HeldOn(i, head, turned) ?? Touching(i, head, Quaternion.Euler(0f, Body, 0f)) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f), Quaternion.Euler(pitch, yaw, 0f));
 
     sealed class OnItsFeet : WayOfBeing

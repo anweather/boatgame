@@ -8,7 +8,7 @@ using UnityEngine;
 // in it), only its shadow.
 public class Arms : MonoBehaviour
 {
-    public const float UpperArm = 0.3f, Forearm = 0.29f, Thigh = 0.44f, Shin = 0.44f;
+    public const float UpperArm = ArmsAndLegs.UpperArm, Forearm = ArmsAndLegs.Forearm, Thigh = ArmsAndLegs.Thigh, Shin = ArmsAndLegs.Shin;
 
     public Material sleeve, skin;
     [Tooltip("With a head to see (another player's body), not only its shadow (your own).")]
@@ -62,10 +62,10 @@ public class Arms : MonoBehaviour
     {
         for (int i = 0; i < 2; i++)
         {
-            float s = i == 0 ? -1f : 1f;
-            var shoulder = eyes + body * new Vector3(s * 0.2f, -0.24f, -0.04f);
+            float s = ArmsAndLegs.Side(i);
+            var shoulder = ArmsAndLegs.Shoulder(eyes, body, s);
             var hand = i == 0 ? left : right;
-            var pole = body * new Vector3(s * 0.6f, -1f, -0.3f);
+            var pole = ArmsAndLegs.ArmPole(body, s);
             var elbow = Joint(shoulder, hand, pole, UpperArm, Forearm);
             Bone(upper[i], shoulder, elbow);
             Bone(lower[i], elbow, hand);
@@ -75,16 +75,16 @@ public class Arms : MonoBehaviour
 
     public void Stand(Vector3 eyes, Quaternion body, Vector3 hips, Vector3 leftFoot, Vector3 rightFoot, Vector3 knees)
     {
-        var neck = eyes + body * new Vector3(0f, -0.22f, -0.17f);
+        var neck = ArmsAndLegs.Neck(eyes, body);
         Bone(trunk, neck, hips);
-        head.position = eyes + body * new Vector3(0f, -0.04f, -0.09f);
+        head.position = ArmsAndLegs.Head(eyes, body);
         var across = body * Vector3.right;
         for (int i = 0; i < 2; i++)
         {
-            float s = i == 0 ? -1f : 1f;
-            var hip = hips + across * (s * 0.1f);
+            float s = ArmsAndLegs.Side(i);
+            var hip = ArmsAndLegs.Hip(hips, across, s);
             var foot = i == 0 ? leftFoot : rightFoot;
-            var knee = Joint(hip, foot, knees + across * (s * 0.15f), Thigh, Shin);
+            var knee = Joint(hip, foot, ArmsAndLegs.KneePole(knees, across, s), Thigh, Shin);
             Bone(thigh[i], hip, knee);
             Bone(shin[i], knee, foot);
             var toes = Vector3.ProjectOnPlane(foot - knee, body * Vector3.up);
@@ -92,28 +92,15 @@ public class Arms : MonoBehaviour
         }
     }
 
-    public static Vector3 Elbow(Vector3 shoulder, Vector3 hand, Vector3 pole) => Joint(shoulder, hand, pole, UpperArm, Forearm);
+    public static Vector3 Elbow(Vector3 shoulder, Vector3 hand, Vector3 pole) => ArmsAndLegs.Elbow(shoulder, hand, pole);
 
-    public static Vector3 Joint(Vector3 from, Vector3 end, Vector3 pole, float a, float b)
-    {
-        var to = end - from;
-        float d = to.magnitude;
-        if (d < 1e-4f) return from + pole.normalized * a;
-        var dir = to / d;
-        if (d >= a + b) return from + dir * d * (a / (a + b));
-        float x = (a * a - b * b + d * d) / (2f * d);
-        float h = Mathf.Sqrt(Mathf.Max(a * a - x * x, 0f));
-        var bend = Vector3.ProjectOnPlane(pole, dir);
-        if (bend.sqrMagnitude < 1e-6f) bend = Vector3.ProjectOnPlane(Vector3.down, dir);
-        return from + dir * x + bend.normalized * h;
-    }
+    public static Vector3 Joint(Vector3 from, Vector3 end, Vector3 pole, float a, float b) => ArmsAndLegs.Joint(from, end, pole, a, b);
 
     static void Bone(Transform t, Vector3 from, Vector3 to)
     {
-        var d = to - from;
-        float length = Mathf.Max(d.magnitude, 1e-3f);
-        t.position = (from + to) * 0.5f;
-        t.rotation = Quaternion.FromToRotation(Vector3.up, d / length);
+        float length = ArmsAndLegs.BoneLength(from, to);
+        t.position = ArmsAndLegs.BoneMiddle(from, to);
+        t.rotation = ArmsAndLegs.BoneTurn(from, to, length);
         var s = t.localScale;
         t.localScale = new Vector3(s.x, length * 0.5f, s.z);
     }

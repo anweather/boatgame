@@ -44,21 +44,21 @@ public partial class Sailor
         float dt = GameClock.StepAtMost(0.05f);
         if (boat != null) Leave(Vector3.up, 0.3f);
         var way = Flight.Way(yaw, pitch, move, up, down);
-        flyHeld = move.magnitude > 0.2f ? flyHeld + dt : 0f;
+        flyHeld = SailorDeeds.Held(flyHeld, move, dt);
         float overSea = at.y - theSea.HeightAt(at);
-        if (GameClock.Time - flyLookedAt > 0.25f || flyLookedAt < 0f)
+        if (SailorDeeds.FlyLooksAgain(GameClock.Time, flyLookedAt))
         {
             flyLookedAt = GameClock.Time;
             flyLandAhead = LandAhead(new Vector2(way.x, way.z));
         }
         flyBoost = Flight.Toward(flyBoost, BoostPulled, dt, Flight.Eases);
         FlightSpeed = Flight.Pace(FlightSpeed, flyHeld, Running, flyLandAhead, overSea, flyBoost, BrakePulled, dt);
-        float turning = dt > 0f ? Mathf.DeltaAngle(flyYawWas, yaw) / dt : 0f;
+        float turning = SailorDeeds.Turning(flyYawWas, yaw, dt);
         flyYawWas = yaw;
         flyBank = Flight.Toward(flyBank, MenuRows.Open ? 0f : Flight.Bank(turning), dt, Flight.BankEases);
         FlightVelocity = way * FlightSpeed;
         at = SolidTrunks.Out(at + FlightVelocity * dt, SolidTrunks.Room, -1f, 1f);
-        moving = Mathf.Lerp(moving, Mathf.Clamp01(move.magnitude), 1f - Mathf.Exp(-dt / 0.25f));
+        moving = SailorDeeds.Moving(moving, Mathf.Clamp01(move.magnitude), dt);
         LookingAt = null;
         CouldHelp = Pulling = null;
         CouldBoard = null;
@@ -85,7 +85,7 @@ public partial class Sailor
         return most;
     }
 
-    public Vector3 FlightLaid => FlightVelocity.sqrMagnitude > 1f ? FlightVelocity : Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, -0.15f, 1f);
+    public Vector3 FlightLaid => SailorDeeds.FlightLaid(FlightVelocity, yaw);
 
     sealed class FlyingNow : WayOfBeing
     {

@@ -5,8 +5,8 @@ using UnityEngine;
 // A game post in the world (G2; GLOSSARY: game post, ribbon, notch, round, count-in): a post with a crossbar and a knocker the village lays by VillageLayout. An empty hand closed on it and opened again within StrikeWithin is a strike (ties or unties the player's ribbon); held longer it holds the post, stamped from the moment it closed; opened it lets go. The host (or a lone player) keeps the post's GameRound and steps it on the shared clock, taking out of it anyone no longer in the session (GameRound.KeepOnly), and a strike unties first every ribbon whose owner is more than GameRound.UntieFrom off the post; a crew member's strike, hold and let go to the host (Shared.Send.PostDeed) and the host sends the post's whole state when it changes and every SendsEvery seconds (Shared.Send.PostState), which every machine shows the same way: a ribbon in each player's colour on the crossbar in the order tied, a notch under it for each round won, the knocks of the count-in and the falling knocks heard StrikeHeard metres off. The race stake (G3) is a post whose round is a race to the dock's bell (BellRace): its round's start begins the race, DockBell hands it each strike with its stamp, and the bell tolls the winner home; a racer reaching the bell up to LaterFor after the race is won is tolled once and brings no raft.
 public class GamePost : MonoBehaviour
 {
-    public const float Reach = 1.6f, Round = 0.4f, StrikeWithin = 0.35f, SendsEvery = 2f, StrikeHeard = 150f, KnockLevel = 0.8f, LaterFor = 60f;
-    public const float RibbonLong = 0.38f, RibbonWide = 0.05f, RibbonsApart = 0.11f, NotchApart = 0.035f;
+    public const float Reach = 1.6f, Round = 0.4f, StrikeWithin = GamePostHand.StrikeWithin, SendsEvery = 2f, StrikeHeard = 150f, KnockLevel = 0.8f, LaterFor = 60f;
+    public const float RibbonLong = GamePostState.RibbonLong, RibbonWide = GamePostState.RibbonWide, RibbonsApart = GamePostState.RibbonsApart, NotchApart = GamePostState.NotchApart;
 
     public static readonly List<GamePost> All = new();
 
@@ -17,23 +17,21 @@ public class GamePost : MonoBehaviour
 
     public readonly GameRound round = new();
     public BellRace Race { get; private set; }
-    public RoundPhase Phase { get; private set; }
-    public int Knock { get; private set; }
-    public int FallingKnock { get; private set; }
-    public double StartedAt { get; private set; }
-    public IReadOnlyList<int> Players => players;
-    public IReadOnlyList<int> Winners => winners;
-    public int Notches(int player) => notches.TryGetValue(player, out int n) ? n : 0;
-    public bool Holding(int player) => holding.Contains(player);
+    public RoundPhase Phase => (RoundPhase)seen.Phase;
+    public int Knock => seen.Knock;
+    public int FallingKnock => seen.FallingKnock;
+    public double StartedAt => seen.StartedAt;
+    public IReadOnlyList<int> Players => seen.players;
+    public IReadOnlyList<int> Winners => seen.winners;
+    public int Notches(int player) => seen.Notches(player);
+    public bool Holding(int player) => seen.holding.Contains(player);
     public int Heard { get; private set; }
 
-    readonly List<int> players = new(), holding = new(), winners = new();
-    readonly Dictionary<int, int> notches = new();
+    readonly GamePostState seen = new();
+    readonly GamePostHand hand = new();
     readonly List<GameObject> drawn = new();
     readonly List<int> present = new();
-    string shown = "";
-    bool pointed, wasClosed, holdingHere;
-    double closedAt = double.NaN;
+    bool pointed;
     float nextSend;
     int sentVersion = -1;
 
@@ -71,12 +69,7 @@ public class GamePost : MonoBehaviour
     bool LookedAt(Transform eye, float reach)
     {
         foreach (var at in new[] { Top, (BarFrom + BarTo) * 0.5f })
-        {
-            var to = at - eye.position;
-            float t = Vector3.Dot(to, eye.forward);
-            if (t < 0f || t > reach) continue;
-            if ((eye.position + eye.forward * t - at).magnitude < Round) return true;
-        }
+            if (Pointing.AtPoint(eye.position, eye.forward, reach, at, Round)) return true;
         return false;
     }
 
@@ -102,22 +95,9 @@ public class GamePost : MonoBehaviour
         {
             s.LooseAt = Top;
             pointed = true;
-            if (closed && !wasClosed) closedAt = now;
         }
-        if (closed && !double.IsNaN(closedAt) && !holdingHere && now - closedAt > StrikeWithin)
-        {
-            holdingHere = true;
-            Deed(1, closedAt);
-        }
-        if (!closed && wasClosed && !double.IsNaN(closedAt))
-        {
-            if (holdingHere) Deed(2, now);
-            else if (now - closedAt <= StrikeWithin) Deed(0, closedAt);
-            holdingHere = false;
-            closedAt = double.NaN;
-        }
-        if (!on && !closed) closedAt = double.NaN;
-        wasClosed = closed;
+        int deed = hand.Step(on, closed, now, out double stamp);
+        if (deed != GamePostHand.None) Deed(deed, stamp);
     }
 
     void Deed(int deed, double stamp)
@@ -200,48 +180,13 @@ public class GamePost : MonoBehaviour
             string.Join(",", round.Players), string.Join(",", held), string.Join(",", cut), string.Join(",", round.Winners));
     }
 
-    static List<int> Ints(string s)
-    {
-        var l = new List<int>();
-        if (string.IsNullOrEmpty(s)) return l;
-        foreach (var x in s.Split(',')) if (int.TryParse(x, NumberStyles.Integer, CultureInfo.InvariantCulture, out int v)) l.Add(v);
-        return l;
-    }
-
     public void Show(string state)
     {
-        if (state == shown) return;
-        var f = state.Split(';');
-        if (f.Length < 8) return;
-        var inv = CultureInfo.InvariantCulture;
-        var phase = (RoundPhase)int.Parse(f[0], inv);
-        int knock = int.Parse(f[1], inv), falling = int.Parse(f[2], inv);
-        if (phase != Phase || knock != Knock || falling != FallingKnock)
-        {
-            if (knock > Knock || phase == RoundPhase.Playing && Phase != RoundPhase.Playing && knock == 0) Hear("Game: knock", 1f);
-            if (falling > FallingKnock) Hear("Game: falling knock", 1f - 0.12f * falling);
-            if (Phase == RoundPhase.Playing && phase == RoundPhase.Over && FallingKnock == GameRound.CountTo - 1) Hear("Game: falling knock", 1f - 0.12f * GameRound.CountTo);
-        }
-        Phase = phase;
-        Knock = knock;
-        FallingKnock = falling;
-        StartedAt = double.Parse(f[3], inv);
-        players.Clear();
-        players.AddRange(Ints(f[4]));
-        holding.Clear();
-        holding.AddRange(Ints(f[5]));
-        notches.Clear();
-        if (!string.IsNullOrEmpty(f[6]))
-            foreach (var x in f[6].Split(','))
-            {
-                var pn = x.Split(':');
-                if (pn.Length == 2) notches[int.Parse(pn[0], inv)] = int.Parse(pn[1], inv);
-            }
-        winners.Clear();
-        winners.AddRange(Ints(f[7]));
-        shown = state;
-        Draw();
+        hear ??= Hear;
+        if (seen.Take(state, hear, (int)RoundPhase.Playing, (int)RoundPhase.Over, GameRound.CountTo)) Draw();
     }
+
+    System.Action<string, float> hear;
 
     void Hear(string what, float pitch)
     {
@@ -256,19 +201,18 @@ public class GamePost : MonoBehaviour
         var along = (BarTo - BarFrom).normalized;
         var cloth = BuildingKit.Of(KitLook.Cloth);
         var cutLook = BuildingKit.Of(KitLook.Log);
-        var ids = new List<int>(players);
-        foreach (var n in notches) if (!ids.Contains(n.Key)) ids.Add(n.Key);
+        var ids = seen.Shown();
         for (int k = 0; k < ids.Count; k++)
         {
             int p = ids[k];
-            var hang = BarFrom + along * (0.15f + k * RibbonsApart);
-            if (players.Contains(p))
+            var hang = GamePostState.Hang(BarFrom, along, k);
+            if (seen.players.Contains(p))
             {
                 var ribbon = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 ribbon.name = "Ribbon " + p;
                 Destroy(ribbon.GetComponent<Collider>());
                 ribbon.transform.SetParent(transform, false);
-                ribbon.transform.SetPositionAndRotation(hang + Vector3.down * (RibbonLong * 0.5f + 0.04f), Quaternion.LookRotation(Vector3.Cross(along, Vector3.up), Vector3.up));
+                ribbon.transform.SetPositionAndRotation(GamePostState.RibbonAt(hang), GamePostState.Facing(along));
                 ribbon.transform.localScale = new Vector3(RibbonWide, RibbonLong, 0.008f);
                 var r = ribbon.GetComponent<MeshRenderer>();
                 if (cloth != null) r.material = new Material(cloth) { color = KitPalette.Dye(p), hideFlags = HideFlags.DontSave };
@@ -280,7 +224,7 @@ public class GamePost : MonoBehaviour
                 notch.name = "Notch " + p + "." + n;
                 Destroy(notch.GetComponent<Collider>());
                 notch.transform.SetParent(transform, false);
-                notch.transform.SetPositionAndRotation(hang + Vector3.down * (0.07f + n * NotchApart) - Vector3.Cross(along, Vector3.up) * 0.06f, Quaternion.LookRotation(Vector3.Cross(along, Vector3.up), Vector3.up));
+                notch.transform.SetPositionAndRotation(GamePostState.NotchAt(hang, along, n), GamePostState.Facing(along));
                 notch.transform.localScale = new Vector3(0.05f, 0.012f, 0.02f);
                 var r = notch.GetComponent<MeshRenderer>();
                 if (cutLook != null) r.material = new Material(cutLook) { color = new Color(0.12f, 0.08f, 0.05f), hideFlags = HideFlags.DontSave };
@@ -302,8 +246,8 @@ public class GamePost : MonoBehaviour
         {
             if (p == null) continue;
             var cut = new List<string>();
-            foreach (var n in p.notches) cut.Add(n.Key + ":" + n.Value);
-            parts.Add(string.Format(inv, "{0}{1} phase={2} knock={3} falling={4} players={5} holding={6} notches={7} winners={8} heard={9}", p.name, p.race ? " (race)" : "", p.Phase, p.Knock, p.FallingKnock, string.Join(",", p.players), string.Join(",", p.holding), string.Join(",", cut), string.Join(",", p.winners), p.Heard));
+            foreach (var n in p.seen.notches) cut.Add(n.Key + ":" + n.Value);
+            parts.Add(string.Format(inv, "{0}{1} phase={2} knock={3} falling={4} players={5} holding={6} notches={7} winners={8} heard={9}", p.name, p.race ? " (race)" : "", p.Phase, p.Knock, p.FallingKnock, string.Join(",", p.seen.players), string.Join(",", p.seen.holding), string.Join(",", cut), string.Join(",", p.seen.winners), p.Heard));
         }
         return string.Join(" | ", parts);
     }

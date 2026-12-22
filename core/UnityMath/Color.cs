@@ -40,6 +40,8 @@ namespace UnityEngine
         public static Color operator *(Color a, float b) => new Color(a.r * b, a.g * b, a.b * b, a.a * b);
         public static Color operator *(float b, Color a) => new Color(a.r * b, a.g * b, a.b * b, a.a * b);
         public static Color operator *(Color a, Color b) => new Color(a.r * b.r, a.g * b.g, a.b * b.b, a.a * b.a);
+        public static implicit operator Vector4(Color c) => new Vector4(c.r, c.g, c.b, c.a);
+        public static implicit operator Color(Vector4 v) => new Color(v.x, v.y, v.z, v.w);
 
         public bool Equals(Color other) => r.Equals(other.r) && g.Equals(other.g) && b.Equals(other.b) && a.Equals(other.a);
         public override bool Equals(object other) => other is Color c && Equals(c);

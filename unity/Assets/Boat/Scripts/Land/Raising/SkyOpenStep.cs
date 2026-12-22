@@ -1,30 +1,15 @@
 using UnityEngine;
 
-// How open the ground is to the sky (experiment #1536, off by default; -sky-openness turns it on): each island's sky openness map made with its ground on the worker (SkyOpenness), kept with the island as a texture and handed to its ground, its rocks and its grass, whose shaders (Land.shader, Grass.shader, SkyOpen.hlsl) take the sky's light by it; off, it is not one of the raising steps at all, so nothing is made, nothing drawn changes and an island is ready on the same frame.
-public sealed class SkyOpenStep : RaisingStep
+// How open the ground is to the sky (experiment #1536), the half Unity holds: each island's openness map kept as a texture and handed to its ground, its rocks and its grass, whose shaders (Land.shader, Grass.shader, SkyOpen.hlsl) take the sky's light by it; the switch and making the map are SkyOpenStepMade.cs.
+public sealed partial class SkyOpenStep : RaisingStep
 {
-    public const string Flag = "-sky-openness";
-
-    public static bool On { get; } = CommandLine.Has(Flag);
-
-    public sealed class Made
+    public sealed partial class Made
     {
-        public SkyOpenness.Map map;
         public Texture2D open;
         public Vector4 rect;
     }
 
     static readonly int OpenId = Shader.PropertyToID("_SkyOpen"), RectId = Shader.PropertyToID("_SkyOpenRect");
-
-    public override bool Taken => On;
-    public override int MakeOrder => 80;
-    public override int RaiseOrder => 45;
-
-    public override void Make(RaisedIsland island)
-    {
-        if (!On || island.heights == null) return;
-        island.Of<Made>().map = SkyOpenness.Make(island.heights, island.n, island.step, island.plan.half);
-    }
 
     public override void Raise(RaisedIsland island)
     {

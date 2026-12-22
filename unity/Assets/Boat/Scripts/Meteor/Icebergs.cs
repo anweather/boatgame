@@ -8,8 +8,8 @@ public class Icebergs : MonoBehaviour
 
     public static Icebergs Instance { get; private set; }
 
-    public const int Risen = 0, Refused = 1, Leg = 2;
-    public const float LegEvery = 60f, ThrownWithin = 0.5f, ThrownNear = 30f, ThrownFor = 4f, StruckAgainAfter = 1f, GroanPitch = 0.35f;
+    public const int Risen = IcebergsPlan.Risen, Refused = IcebergsPlan.Refused, Leg = IcebergsPlan.Leg;
+    public const float LegEvery = IcebergsPlan.LegEvery, ThrownWithin = IcebergsPlan.ThrownWithin, ThrownNear = IcebergsPlan.ThrownNear, ThrownFor = IcebergsPlan.ThrownFor, StruckAgainAfter = IcebergsPlan.StruckAgainAfter, GroanPitch = IcebergsPlan.GroanPitch;
 
     public readonly List<IcebergBody> Bergs = new();
     public readonly List<string> StrikeLines = new();
@@ -19,32 +19,13 @@ public class Icebergs : MonoBehaviour
     public int Thrown { get; private set; }
     public string LastRefusal { get; private set; } = "";
     public IcebergBody Last { get; private set; }
-    public StruckLine LastStrike { get; private set; }
-
-    public readonly struct StruckLine
-    {
-        public readonly string Boat;
-        public readonly float Closing, Litres, After;
-        public readonly int Broken;
-        public readonly Vector3 At;
-
-        public StruckLine(string boat, float closing, float litres, int broken, Vector3 at, float after)
-        {
-            Boat = boat;
-            Closing = closing;
-            Litres = litres;
-            Broken = broken;
-            At = at;
-            After = after;
-        }
-    }
+    public IcebergsPlan.StruckLine LastStrike { get; private set; }
 
     readonly Dictionary<IcebergBody, (bool risen, int calved, GameObject glow)> shown = new();
     readonly Dictionary<Boat, float> struckAt = new();
-    readonly Queue<(float time, float speed)> deck = new();
+    readonly IcebergsPlan.DeckWatch deck = new();
     Component deckOf;
-    readonly Queue<(float time, Vector3 at)> deckWas = new();
-    public const float CopySpeedOver = 0.2f;
+    public const float CopySpeedOver = IcebergsPlan.CopySpeedOver;
     float nextLeg, thrownAt = -100f;
 
     public static Icebergs Here
@@ -95,10 +76,7 @@ public class Icebergs : MonoBehaviour
         foreach (var b in Every<Boat>.All)
         {
             if (b == null || !b.isActiveAndEnabled || b.Stowed) continue;
-            var along = b.transform.forward;
-            along.y = 0f;
-            along = along.sqrMagnitude > 1e-6f ? along.normalized * b.design.length * 0.5f : Vector3.zero;
-            foreach (var p in new[] { b.transform.position - along, b.transform.position, b.transform.position + along })
+            foreach (var p in IcebergsPlan.Ends(b.transform.position, b.transform.forward, b.design.length))
                 if (plan.Covers(p.x, p.z, plan.X, plan.Z, plan.ClearOf)) return $"within {plan.ClearOf:0} m of {b.name}";
         }
         foreach (var o in Crews.Shared)
@@ -225,7 +203,7 @@ public class Icebergs : MonoBehaviour
     void Blow(IcebergBody berg, long tick)
     {
         var wind = theSea.Here ? theSea.Weather.Wind : Vector3.zero;
-        double wx = System.Math.Round(wind.x * 1000.0) / 1000.0, wz = System.Math.Round(wind.z * 1000.0) / 1000.0;
+        double wx = IcebergsPlan.Rounded(wind.x), wz = IcebergsPlan.Rounded(wind.z);
         if (berg.Plan.Blow(tick, wx, wz)) Debug.Log($"ICEBERG leg from tick {tick}: the wind ({wx:0.000}, {wz:0.000}) at the berg of tick {berg.Plan.Cast.Tick}, drifting {new Vector2((float)wx, (float)wz).magnitude * berg.Plan.DriftShare:0.000} m/s");
     }
 
@@ -233,7 +211,7 @@ public class Icebergs : MonoBehaviour
     {
         Blow(berg, tick);
         var wind = theSea.Here ? theSea.Weather.Wind : Vector3.zero;
-        float wx = (float)(System.Math.Round(wind.x * 1000.0) / 1000.0), wz = (float)(System.Math.Round(wind.z * 1000.0) / 1000.0);
+        float wx = (float)IcebergsPlan.Rounded(wind.x), wz = (float)IcebergsPlan.Rounded(wind.z);
         Shared.Send.Charm((int)CharmKind.Iceberg, new Vector3(wx, 0f, wz), new Vector3((float)berg.Plan.Cast.AimX, 0f, (float)berg.Plan.Cast.AimZ), tick, Leg, (ulong)berg.Plan.Cast.Tick);
     }
 
@@ -327,7 +305,7 @@ public class Icebergs : MonoBehaviour
         {
             int p = System.Math.Max(0, s.calved);
             var at = berg.Place;
-            var (ox, oz) = plan.Local(plan.Length * (p - (pieces - 1) * 0.5) / pieces, 0.0);
+            var (ox, oz) = IcebergsPlan.PieceOff(plan, p, pieces);
             Ring(at.x + ox, at.z + oz, plan.CalvesAt + p * 2 * Tps, Rules.IcebergCalveHeight, plan.Width * 0.3);
             MeteorLooks.Splash(new Vector3(at.x + (float)ox, at.y, at.z + (float)oz), 10f, 12f, 3f);
             if (p == 0) Groan(at);
@@ -385,23 +363,10 @@ public class Icebergs : MonoBehaviour
         if (here.struckAt.TryGetValue(boat, out float last) && GameClock.Time - last < StruckAgainAfter) return;
         here.struckAt[boat] = GameClock.Time;
         var contact = hit.GetContact(0);
-        var normal = contact.normal;
-        normal.y = 0f;
         var going = hit.relativeVelocity;
-        going.y = 0f;
-        var toward = berg.Place - contact.point;
-        toward.y = 0f;
-        float closing = toward.sqrMagnitude > 0.01f ? Mathf.Abs(Vector3.Dot(going, toward.normalized)) : going.magnitude;
+        float closing = IcebergsPlan.Closing(going, berg.Place - contact.point);
         if (boat.Body != null && closing > Bilge.HullHolds)
-        {
-            var away = normal.sqrMagnitude > 0.01f ? normal.normalized : going.normalized;
-            var off = boat.transform.position - contact.point;
-            off.y = 0f;
-            if (Vector3.Dot(away, off) < 0f) away = -away;
-            var v = boat.Body.linearVelocity;
-            float along = v.x * away.x + v.z * away.z;
-            boat.Body.AddForce(away * ((float)Rules.IcebergBounce * closing - along), ForceMode.VelocityChange);
-        }
+            boat.Body.AddForce(IcebergsPlan.Bounce(contact.normal, going, boat.transform.position - contact.point, boat.Body.linearVelocity, closing, Rules.IcebergBounce), ForceMode.VelocityChange);
         if (Shared.Keeper) Harmed(boat, berg, closing, contact.point);
         else if (boat.Sharing.Shared is { IsSpawned: true } runner) runner.TellIcebergStruck(contact.point, closing);
     }
@@ -453,7 +418,7 @@ public class Icebergs : MonoBehaviour
             var away = new Vector3(boat.transform.position.x - berg.Place.x, 0f, boat.transform.position.z - berg.Place.z).normalized;
             after = Mathf.Max(after, Vector3.Dot(new Vector3(v.x, 0f, v.z), away));
         }
-        LastStrike = new StruckLine(boat.name, closing, litres, broken, at, after);
+        LastStrike = new IcebergsPlan.StruckLine(boat.name, closing, litres, broken, at, after);
         string line = $"ICEBERG struck by {boat.name} at {closing * 1.944f:0.0} knots ({closing:0.00} m/s) at ({at.x:0.0}, {at.y:0.0}, {at.z:0.0}): {litres:0.00} L/s, {broken} patches broken, her holes now leaking {Leaking(boat):0.00} L/s; she comes off it at {after:0.00} m/s";
         StrikeLines.Add(line);
         Debug.Log(line);
@@ -474,16 +439,11 @@ public class Icebergs : MonoBehaviour
         if (boat == null || boat.Body == null || me.Swimming)
         {
             deck.Clear();
-            deckWas.Clear();
             deckOf = null;
             return;
         }
         float now = GameClock.Time;
-        if (deckOf != boat)
-        {
-            deck.Clear();
-            deckWas.Clear();
-        }
+        if (deckOf != boat) deck.Clear();
         deckOf = boat;
         float speed;
         if (!boat.remote)
@@ -491,19 +451,8 @@ public class Icebergs : MonoBehaviour
             var v = boat.Body.linearVelocity;
             speed = new Vector2(v.x, v.z).magnitude;
         }
-        else
-        {
-            var at = boat.transform.position;
-            deckWas.Enqueue((now, at));
-            while (deckWas.Count > 1 && now - deckWas.Peek().time > CopySpeedOver) deckWas.Dequeue();
-            var (then, was) = deckWas.Peek();
-            if (now - then < CopySpeedOver * 0.5f) return;
-            speed = new Vector2(at.x - was.x, at.z - was.z).magnitude / (now - then);
-        }
-        deck.Enqueue((now, speed));
-        while (deck.Count > 0 && now - deck.Peek().time > ThrownWithin) deck.Dequeue();
-        float most = 0f;
-        foreach (var (_, s) in deck) most = Mathf.Max(most, s);
+        else if (!deck.CopiedSpeed(now, boat.transform.position, out speed)) return;
+        float most = deck.Lost(now, speed);
         if (now - thrownAt < ThrownFor || !Iceberg.ThrowsDown(most - speed, Rules) || !NearABerg(boat.transform.position)) return;
         thrownAt = now;
         Thrown++;
