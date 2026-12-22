@@ -17,6 +17,17 @@ float4 _ScreenParams;
 float4 unity_FogColor;
 float4x4 unity_MatrixVP;
 
+float4 GetFullScreenTriangleVertexPosition(uint vertexID)
+{
+    float2 uv = float2((vertexID << 1) & 2, vertexID & 2);
+    return float4(uv * 2.0 - 1.0, 0.5, 1.0);
+}
+
+float2 GetFullScreenTriangleTexCoord(uint vertexID)
+{
+    return float2((vertexID << 1) & 2, vertexID & 2);
+}
+
 float4 TransformObjectToHClip(float3 p)
 {
     return mul(unity_MatrixVP, float4(p, 1.0));

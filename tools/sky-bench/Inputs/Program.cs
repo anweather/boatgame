@@ -1,0 +1,270 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Reflection;
+using System.Text;
+using UnityEngine;
+
+// The sky bench's inputs from the game's own plain code (#1547): the clouds' noise volumes and footprints (CloudNoise), the air's two tables (Atmosphere), the weather map round the eye baked from the seed's weather (WeatherCells, WeatherMapBake) and the globals that plain sums give (the sun's way, the sky's light on the clouds, the deepening, the cirrus's grid, the drift), written as raw floats and inputs.json for tools/sky-bench/bench.mjs. Usage: skyinputs <folder> [seed] [world seconds] [hour] [x] [z] [eye height].
+public static class Program
+{
+    const float SunIntensity = 1.25f, Exposure = 14f, Drift = 1f, StepScale = 0.35f;
+    static readonly Color SunBase = new(1f, 0.95f, 0.86f);
+
+    static string folder;
+    static readonly List<string> textures = new();
+    static readonly List<string> globals = new();
+
+    public static int Main(string[] args)
+    {
+        if (args.Length < 1)
+        {
+            Console.Error.WriteLine("usage: skyinputs <folder> [seed] [world seconds] [hour] [x] [z] [eye height]");
+            return 2;
+        }
+        folder = args[0];
+        int seed = args.Length > 1 ? int.Parse(args[1], CultureInfo.InvariantCulture) : 1;
+        double world = args.Length > 2 ? double.Parse(args[2], CultureInfo.InvariantCulture) : 2400.0;
+        float hour = args.Length > 3 ? Number(args[3]) : 12f;
+        var at = new Vector2(args.Length > 4 ? Number(args[4]) : 0f, args.Length > 5 ? Number(args[5]) : 0f);
+        float eye = args.Length > 6 ? Number(args[6]) : 1.7f;
+        Directory.CreateDirectory(folder);
+        PlanFacesFilled.Fill();
+
+        Volume("_CloudShape", CloudNoise.ShapeSize, CloudNoise.Shape);
+        Volume("_CloudDetail", CloudNoise.DetailSize, CloudNoise.Detail);
+        Footprints();
+        AirTables();
+
+        var pace = PaceSettings.Default;
+        double now = pace.Weather(world);
+        var toward = WeatherCells.Steering(seed) * 8f;
+        var drift = new Vector2((float)(toward.x * Drift * now), (float)(toward.y * Drift * now));
+        var systems = new WeatherCells.Systems();
+        WeatherCells.Now(seed, now, pace, at, systems);
+        var here = WeatherCells.At(seed, at, drift, systems);
+        WeatherMap(seed, at, drift, systems);
+
+        var sun = Sky.SunDirection(hour, Warmth.Latitude(at.y));
+        var lin = SunBase.linear * SunIntensity;
+        var sunLight = new Vector3(lin.r, lin.g, lin.b);
+        Light(sun, sunLight);
+
+        float mapSize = WeatherCells.MapSize;
+        var moved = new Vector2((float)(toward.x * Drift * now % mapSize), (float)(toward.y * Drift * now % mapSize));
+        Global("_CloudWind", -moved.x, (float)(now * 1.5 % 1e5), -moved.y, (float)(now % 1e5));
+        var dir = toward.normalized;
+        Global("_CloudWindDir", dir.x, dir.y);
+        Global("_CloudBy", 0f, 0f, 0f, 0f);
+        var grid = CirrusGrid.Shown(toward, -2.0 * toward.x * Drift * now, -2.0 * toward.y * Drift * now);
+        Global("_CirrusGrid", grid.x, grid.y, grid.z, grid.w);
+        Global("_RainFall", 0f, -8f, 0f, (float)(world % 1e5));
+        Global("_CloudCoverage", 0.9f);
+        Global("_CloudDensity", 0.03f);
+        Global("_CloudLight", 1f);
+        Global("_CloudBase", Sky.DefaultCloudBase);
+        Global("_CloudTop", Sky.DefaultCloudTop);
+        Global("_CloudStepScale", StepScale);
+        Global("_CloudsFromPass", 0f);
+        Global("_WorldSpaceCameraPos", at.x, eye, at.y);
+        Global("_SkyTableEye", eye);
+        Global("_SkyTableSize", 192f, 108f);
+
+        var seen = here.Seen;
+        Global("_CirrusCover", Mathf.Lerp(0.3f, 0.85f, here.cirrus));
+        Global("_SunDim", Mathf.Lerp(1f, 0.85f, seen.high) * Mathf.Lerp(1f, 0.35f, seen.mid) * Mathf.Lerp(1f, 0.5f, seen.rainSheet));
+        float gloom = Mathf.Max(Mathf.Max(seen.Dark, seen.overcast * 0.6f), Mathf.Max(seen.rainSheet * 0.8f, seen.stratus * 0.7f));
+        Global("_SkyHere", gloom, Mathf.Clamp01(Mathf.Max(seen.Dark, seen.rainSheet) / 0.3f), 0f, 0f);
+        Global("_TrueSun", sun.x, sun.y, sun.z);
+        Global("_SunDirection", sun.x, sun.y, sun.z);
+        Global("_SunDisc", 1f);
+
+        File.WriteAllText(Path.Combine(folder, "inputs.json"), Json(seed, world, now, hour, at, eye, here));
+        Console.WriteLine($"skyinputs: seed {seed}, world {world} s, weather {now:0} s, hour {hour}, at {at.x},{at.y}: humidity {seen.humidity:0.00}, overcast {seen.overcast:0.00}, tops {seen.tops:0.00}, storm {seen.storm:0.00}, cirrus {here.cirrus:0.00}");
+        return 0;
+    }
+
+    static float Number(string s) => float.Parse(s, CultureInfo.InvariantCulture);
+
+    static void Light(Vector3 sun, Vector3 sunLight)
+    {
+        Vector3 horizonSum = Vector3.zero, topSum = Vector3.zero;
+        for (int i = 0; i < 8; i++)
+        {
+            float a = i * Mathf.PI / 4f;
+            horizonSum += Atmosphere.Sky(new Vector3(Mathf.Cos(a), 0.035f, Mathf.Sin(a)).normalized, sun);
+        }
+        var horizonMean = horizonSum / 8f;
+        var deep = SkyDeep.Powers(SkyDeep.Strength(Array.Empty<string>()), sun.y);
+        for (int i = 0; i < 8; i++)
+        {
+            float a = i * Mathf.PI / 4f;
+            foreach (float up in new[] { 0.35f, 0.7f, 1.8f })
+                topSum += SkyDeep.Deepened(Atmosphere.Sky(new Vector3(Mathf.Cos(a), up, Mathf.Sin(a)).normalized, sun), horizonMean, deep);
+        }
+        float noonHorizon = Luminance(Atmosphere.Sky(new Vector3(1f, 0.035f, 0f).normalized, Sky.SunDirection(12f, Sky.DefaultLatitude)));
+        float adapt = Mathf.Clamp(Mathf.Sqrt(noonHorizon / Mathf.Max(Luminance(horizonMean), 1e-6f)), 1f, 8f);
+        var s = sunLight * adapt;
+        var horizonLight = Scale(horizonMean * Exposure, s);
+        var top = Scale(topSum / 24f * (Exposure * adapt) * 1.6f, s);
+        var sea = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, sun.y) * Mathf.Max(sun.y, 0f) * 0.06f;
+        var bottom = top * 0.4f + Scale(sea, s);
+        Global("_SunColor", s.x, s.y, s.z);
+        Global("_SkyExposure", Exposure * adapt);
+        Global("_HorizonColor", horizonLight.x, horizonLight.y, horizonLight.z);
+        Global("_AmbientTop", top.x, top.y, top.z);
+        Global("_AmbientBottom", bottom.x, bottom.y, bottom.z);
+        Global("_SkyDeep", deep.x, deep.y, Luminance(Scale(horizonMean, sunLight)) * Exposure * adapt, 0f);
+        Global("unity_FogColor", horizonLight.x, horizonLight.y, horizonLight.z, 1f);
+        var ring = new float[256 * 4];
+        for (int i = 0; i < 256; i++)
+        {
+            ring[i * 4] = horizonLight.x;
+            ring[i * 4 + 1] = horizonLight.y;
+            ring[i * 4 + 2] = horizonLight.z;
+            ring[i * 4 + 3] = 1f;
+        }
+        Global("_FarHaze", ring);
+        Global("_Adapt", adapt);
+    }
+
+    static float Luminance(Vector3 c) => 0.2126f * c.x + 0.7152f * c.y + 0.0722f * c.z;
+
+    static Vector3 Scale(Vector3 a, Vector3 b) => new(a.x * b.x, a.y * b.y, a.z * b.z);
+
+    static void Volume(string name, int size, Func<Vector3, float> f)
+    {
+        var bytes = CloudNoise.Volume(size, f);
+        var level = new float[bytes.Length];
+        for (int i = 0; i < bytes.Length; i++) level[i] = bytes[i] / 255f;
+        var all = new List<float>(level);
+        int n = size, mips = 1;
+        while (n > 1)
+        {
+            int m = n / 2;
+            var next = new float[m * m * m];
+            for (int z = 0; z < m; z++)
+                for (int y = 0; y < m; y++)
+                    for (int x = 0; x < m; x++)
+                    {
+                        float sum = 0f;
+                        for (int k = 0; k < 8; k++) sum += level[((2 * z + (k >> 2)) * n + 2 * y + ((k >> 1) & 1)) * n + 2 * x + (k & 1)];
+                        next[(z * m + y) * m + x] = sum / 8f;
+                    }
+            all.AddRange(next);
+            level = next;
+            n = m;
+            mips++;
+        }
+        Texture(name, 3, size, size, size, mips, 1, "repeat", "linear", all.ToArray());
+    }
+
+    static void Footprints()
+    {
+        int n = CloudNoise.FootprintSize;
+        CloudNoise.Footprints(n, out var r, out var g);
+        var px = new float[n * n * 2];
+        for (int i = 0; i < n * n; i++)
+        {
+            px[i * 2] = r[i] / 255f;
+            px[i * 2 + 1] = g[i] / 255f;
+        }
+        Texture("_CloudFoot", 2, n, n, 1, 1, 2, "repeat", "linear", px);
+    }
+
+    static void AirTables()
+    {
+        var type = typeof(Atmosphere);
+        type.GetMethod("Make", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
+        Table(type, "transmittance", "_AtmoTransmittance", Atmosphere.TransmittanceW, Atmosphere.TransmittanceH);
+        Table(type, "multi", "_AtmoMulti", Atmosphere.MultiW, Atmosphere.MultiH);
+    }
+
+    static void Table(Type type, string field, string name, int w, int h)
+    {
+        var data = (Vector3[])type.GetField(field, BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
+        var px = new float[w * h * 4];
+        for (int i = 0; i < w * h; i++)
+        {
+            px[i * 4] = Half(data[i].x);
+            px[i * 4 + 1] = Half(data[i].y);
+            px[i * 4 + 2] = Half(data[i].z);
+            px[i * 4 + 3] = 1f;
+        }
+        Texture(name, 2, w, h, 1, 1, 4, "clamp", "linear", px);
+    }
+
+    static float Half(float v) => (float)(System.Half)v;
+
+    static void WeatherMap(int seed, Vector2 at, Vector2 drift, WeatherCells.Systems systems)
+    {
+        const int n = WeatherMapBake.Texels;
+        float texel = WeatherCells.MapSize / n;
+        float x0 = Mathf.Floor((at.x - WeatherCells.MapSize * 0.5f) / texel) * texel;
+        float z0 = Mathf.Floor((at.y - WeatherCells.MapSize * 0.5f) / texel) * texel;
+        var bake = new WeatherMapBake();
+        bake.Begin(seed, x0, z0, texel, drift, systems);
+        bake.Bake();
+        Packed("_CloudRegion", bake.weather, n);
+        Packed("_CloudRegion2", bake.sheets, n);
+        const int cells = WeatherMapBake.CeilingCells * WeatherMapBake.CeilingCells;
+        float[] share = new float[cells], across = new float[cells], into = new float[cells];
+        WeatherMapBake.Ceilings(bake.tops, bake.storm, bake.rain, Sky.DefaultCloudBase, Sky.DefaultCloudTop, 5350f, share, across, into);
+        Texture("_CloudCeilings", 2, WeatherMapBake.CeilingCells, WeatherMapBake.CeilingCells, 1, 1, 1, "clamp", "nearest", into);
+        Global("_CloudRegionRect", x0, z0, 1f / WeatherCells.MapSize, 1f);
+    }
+
+    static void Packed(string name, uint[] data, int n)
+    {
+        var level = new float[n * n * 4];
+        for (int i = 0; i < n * n; i++)
+            for (int c = 0; c < 4; c++) level[i * 4 + c] = ((data[i] >> (8 * c)) & 255u) / 255f;
+        var all = new List<float>(level);
+        int size = n, mips = 1;
+        while (size > 1)
+        {
+            int m = size / 2;
+            var next = new float[m * m * 4];
+            for (int y = 0; y < m; y++)
+                for (int x = 0; x < m; x++)
+                    for (int c = 0; c < 4; c++)
+                        next[(y * m + x) * 4 + c] = (level[(2 * y * size + 2 * x) * 4 + c] + level[(2 * y * size + 2 * x + 1) * 4 + c]
+                            + level[((2 * y + 1) * size + 2 * x) * 4 + c] + level[((2 * y + 1) * size + 2 * x + 1) * 4 + c]) / 4f;
+            all.AddRange(next);
+            level = next;
+            size = m;
+            mips++;
+        }
+        Texture(name, 2, n, n, 1, mips, 4, "clamp", "linear", all.ToArray());
+    }
+
+    static void Texture(string name, int dims, int w, int h, int d, int mips, int channels, string wrap, string filter, float[] data)
+    {
+        string file = name.TrimStart('_') + ".f32";
+        var bytes = new byte[data.Length * 4];
+        Buffer.BlockCopy(data, 0, bytes, 0, bytes.Length);
+        File.WriteAllBytes(Path.Combine(folder, file), bytes);
+        textures.Add($"    \"{name}\": {{ \"dims\": {dims}, \"width\": {w}, \"height\": {h}, \"depth\": {d}, \"mips\": {mips}, \"channels\": {channels}, \"wrap\": \"{wrap}\", \"filter\": \"{filter}\", \"file\": \"{file}\" }}");
+    }
+
+    static void Global(string name, params float[] v)
+    {
+        var parts = new string[v.Length];
+        for (int i = 0; i < v.Length; i++) parts[i] = v[i].ToString("R", CultureInfo.InvariantCulture);
+        globals.Add($"    \"{name}\": [{string.Join(", ", parts)}]");
+    }
+
+    static string Json(int seed, double world, double now, float hour, Vector2 at, float eye, WeatherCells.Local here)
+    {
+        string F(double v) => v.ToString("R", CultureInfo.InvariantCulture);
+        var seen = here.Seen;
+        var sb = new StringBuilder();
+        sb.Append("{\n");
+        sb.Append($"  \"made\": {{ \"seed\": {seed}, \"world\": {F(world)}, \"weather\": {F(now)}, \"hour\": {F(hour)}, \"x\": {F(at.x)}, \"z\": {F(at.y)}, \"eye\": {F(eye)} }},\n");
+        sb.Append($"  \"here\": {{ \"humidity\": {F(seen.humidity)}, \"overcast\": {F(seen.overcast)}, \"tops\": {F(seen.tops)}, \"storm\": {F(seen.storm)}, \"high\": {F(seen.high)}, \"mid\": {F(seen.mid)}, \"stratus\": {F(seen.stratus)}, \"rainSheet\": {F(seen.rainSheet)}, \"cirrus\": {F(here.cirrus)} }},\n");
+        sb.Append("  \"textures\": {\n").Append(string.Join(",\n", textures)).Append("\n  },\n");
+        sb.Append("  \"globals\": {\n").Append(string.Join(",\n", globals)).Append("\n  }\n}\n");
+        return sb.ToString();
+    }
+}
