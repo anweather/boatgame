@@ -10,7 +10,7 @@ public class VillagePatches : MonoBehaviour
 
     public const float MassWide = 0.9f, MassHigh = 1.3f, MassLife = 1.2f;
     public const int FlamesMost = 300;
-    public const float TorchReach = 0.6f, ThatchGoneAt = 0.5f, PanelCharredAt = 0.35f, ChecksCharEvery = 1f, CharOut = 0.12f, EmitsEvery = 0.1f, WindFull = 8f;
+    public const float TorchReach = 0.6f, ThatchGoneAt = VillagePatchesPlan.ThatchGoneAt, PanelCharredAt = VillagePatchesPlan.PanelCharredAt, ChecksCharEvery = 1f, CharOut = VillagePatchesPlan.CharOut, EmitsEvery = 0.1f, WindFull = 8f;
     public const int StepsAFrame = 8, MassesAtOnce = 20, SmokesAtOnce = 50;
 
     public static VillagePatches Instance { get; private set; }
@@ -272,7 +272,7 @@ public class VillagePatches : MonoBehaviour
         Show(b, false);
     }
 
-    public static bool RoofBurntThrough(Building b) => b.thatch != null && b.Burnt(b.thatch) >= b.thatch.Count * ThatchGoneAt;
+    public static bool RoofBurntThrough(Building b) => VillagePatchesPlan.RoofGone(b.set, b.thatch);
 
     void Show(Building b, bool afresh)
     {
@@ -302,15 +302,9 @@ public class VillagePatches : MonoBehaviour
         }
     }
 
-    public const float ScorchUp = 0.012f, ScorchedShare = 1.35f;
+    public const float ScorchUp = VillagePatchesPlan.ScorchUp, ScorchedShare = VillagePatchesPlan.ScorchedShare;
 
-    public static int Scorches(Patches set)
-    {
-        int n = 0;
-        for (int i = 0; i < set.Count; i++)
-            if (set.Scorched(i) || set.Caught(i)) n += set.BurntShare(i) >= 1f ? 2 : 1;
-        return n;
-    }
+    public static int Scorches(Patches set) => VillagePatchesPlan.Scorches(set);
 
     void Scorch(Building b)
     {
@@ -323,32 +317,7 @@ public class VillagePatches : MonoBehaviour
         var colours = new List<Color>();
         var uvs = new List<Vector2>();
         var tris = new List<int>();
-        for (int i = 0; i < set.Count; i++)
-        {
-            if (!set.Scorched(i) && !set.Caught(i)) continue;
-            bool through = set.BurntShare(i) >= 1f;
-            uint h = (uint)(i * 2654435761u);
-            float half = set.SizeOf(i) * 0.5f * (through ? 1.25f : ScorchedShare * (0.9f + 0.3f * ((h & 255) / 255f)));
-            float turn = ((h >> 8) & 255) / 255f * 90f - 45f;
-            var q = Quaternion.Euler(0f, turn, 0f);
-            var at = set.PlaceOf(i) + Vector3.up * (ScorchUp + ((h >> 16) & 7) * 0.0005f);
-            int o = verts.Count;
-            verts.Add(at + q * new Vector3(-half, 0f, -half));
-            verts.Add(at + q * new Vector3(half, 0f, -half));
-            verts.Add(at + q * new Vector3(-half, 0f, half));
-            verts.Add(at + q * new Vector3(half, 0f, half));
-            var tint = through ? new Color(0.35f, 0.33f, 0.32f) : Color.white;
-            for (int k = 0; k < 4; k++)
-            {
-                normals.Add(Vector3.up);
-                colours.Add(tint);
-            }
-            uvs.Add(new Vector2(0f, 0f));
-            uvs.Add(new Vector2(1f, 0f));
-            uvs.Add(new Vector2(0f, 1f));
-            uvs.Add(new Vector2(1f, 1f));
-            tris.AddRange(new[] { o, o + 2, o + 1, o + 1, o + 2, o + 3 });
-        }
+        VillagePatchesPlan.Scorch(set, verts, normals, colours, uvs, tris);
         if (b.scorchMesh == null)
         {
             b.scorchMesh = new Mesh { name = $"Scorched {b.name}", hideFlags = HideFlags.DontSave };
@@ -368,80 +337,18 @@ public class VillagePatches : MonoBehaviour
         b.scorchMesh.RecalculateBounds();
     }
 
-    public static int PanelOf(HutPlan.Hut h, Vector3 at, int panels)
-    {
-        var d = at - h.middle;
-        float a = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-        float step = 360f / panels;
-        int k = Mathf.RoundToInt(Mathf.DeltaAngle(h.doorTo, a) / step);
-        return ((k % panels) + panels) % panels;
-    }
+    public static int PanelOf(HutPlan.Hut h, Vector3 at, int panels) => VillagePatchesPlan.PanelOf(h, at, panels);
 
-    static bool Char(Building b)
-    {
-        int n = b.charred.Length;
-        var burnt = new int[n];
-        var all = new int[n];
-        var set = b.set;
-        for (int i = b.wall.first; i < b.wall.End; i++)
-        {
-            int k = PanelOf(b.hut, set.PlaceOf(i), n);
-            all[k]++;
-            if (set.BurntShare(i) >= 1f) burnt[k]++;
-        }
-        bool changed = false;
-        for (int k = 0; k < n; k++)
-        {
-            if (b.charred[k] || all[k] == 0 || burnt[k] < all[k] * PanelCharredAt) continue;
-            b.charred[k] = true;
-            changed = true;
-        }
-        return changed;
-    }
+    static bool Char(Building b) => VillagePatchesPlan.Char(b.charred, b.wall, b.hut, b.set);
 
     void DrawChar(Building b)
     {
-        var h = b.hut;
-        int n = b.charred.Length;
-        float step = 360f / n, half = step * 0.5f * Mathf.Deg2Rad;
-        float chord = 2f * h.r * Mathf.Sin(half) + 0.02f, inset = h.r * Mathf.Cos(half) + CharOut;
         var verts = new List<Vector3>();
         var normals = new List<Vector3>();
         var colours = new List<Color>();
         var uvs = new List<Vector2>();
         var tris = new List<int>();
-        void Face(Vector3 a, Vector3 c, Vector3 d, Vector3 e, Vector3 normal)
-        {
-            int o = verts.Count;
-            verts.Add(a);
-            verts.Add(c);
-            verts.Add(d);
-            verts.Add(e);
-            for (int q = 0; q < 4; q++)
-            {
-                normals.Add(normal);
-                colours.Add(Color.white);
-            }
-            uvs.Add(new Vector2(0f, 0f));
-            uvs.Add(new Vector2(1f, 0f));
-            uvs.Add(new Vector2(0f, 1f));
-            uvs.Add(new Vector2(1f, 1f));
-            tris.AddRange(new[] { o, o + 1, o + 2, o + 1, o + 3, o + 2 });
-        }
-        for (int k = 0; k < n; k++)
-        {
-            if (!b.charred[k]) continue;
-            var turn = Quaternion.Euler(0f, h.doorTo + k * step, 0f);
-            var middle = h.middle + turn * Vector3.forward * inset;
-            var across = turn * Vector3.right * (chord * 0.5f);
-            var outward = turn * Vector3.forward;
-            float from = k == 0 ? HutPlan.DoorHigh : 0f;
-            var lo = Vector3.up * from;
-            var hi = Vector3.up * h.wall;
-            Face(middle - across + lo, middle + across + lo, middle - across + hi, middle + across + hi, outward);
-            var back = middle - outward * (2f * CharOut);
-            Face(back + across + lo, back - across + lo, back + across + hi, back - across + hi, -outward);
-        }
+        VillagePatchesPlan.CharFaces(b.hut, b.charred, verts, normals, colours, uvs, tris);
         if (b.charMesh == null)
         {
             b.charMesh = new Mesh { name = $"Charred {b.name}", hideFlags = HideFlags.DontSave };
@@ -613,10 +520,5 @@ public class VillagePatches : MonoBehaviour
         }
     }
 
-    static bool AnySmoke(Patches set)
-    {
-        for (int i = 0; i < set.Count; i++)
-            if (set.Smokes(i) || set.Steams(i)) return true;
-        return false;
-    }
+    static bool AnySmoke(Patches set) => VillagePatchesPlan.AnySmoke(set);
 }

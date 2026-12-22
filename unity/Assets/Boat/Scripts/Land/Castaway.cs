@@ -115,7 +115,7 @@ public class Castaway : MonoBehaviour
         Wake.Splash(Site, 0.5f, 0.2f);
     }
 
-    public const float LogsLaidWithin = 3.6f, MastSteppedWithin = 1.8f, LooksWithin = 30f, PlacesShownWithin = 25f, CrossingOff = 60f;
+    public const float LogsLaidWithin = CastawayPlaces.LogsLaidWithin, MastSteppedWithin = CastawayPlaces.MastSteppedWithin, LooksWithin = CastawayPlaces.LooksWithin, PlacesShownWithin = 25f, CrossingOff = CastawayPlaces.CrossingOff;
 
     public Vector3 LogPlace(int i) => laid != null ? laid[i].position : Site;
     public Vector3 LogPlace(int i, float along) => LogPlace(i) + (frame != null ? frame.forward : Vector3.forward) * (along * logLength);
@@ -128,19 +128,13 @@ public class Castaway : MonoBehaviour
         bool log = kind == LooseKind.Log;
         if (log ? LogsPlaced >= Logs : LogsPlaced < Logs) return false;
         at = log ? LogPlace(LogsPlaced) : Socket;
-        var flat = s.transform.position - (log ? Site : at);
-        flat.y = 0f;
-        var to = at - eye.position;
-        bool looked = to.magnitude < s.ArmsReach + 2.5f && Vector3.Angle(eye.forward, to) < LooksWithin;
-        return looked || flat.magnitude < (log ? LogsLaidWithin : MastSteppedWithin);
+        return CastawayPlaces.Lays(log, s.transform.position, Site, at, eye.position, eye.forward, s.ArmsReach);
     }
 
     public bool ShowsEmptyPlaces(ILandCrew s)
     {
         if (!Begun || Waiting || Done || laid == null || s == null || s.Carrying == 0 || LogsPlaced >= Logs) return false;
-        var flat = s.transform.position - Site;
-        flat.y = 0f;
-        return flat.magnitude < PlacesShownWithin;
+        return CastawayPlaces.Within(s.transform.position, Site, PlacesShownWithin);
     }
 
     void Awake()
@@ -253,7 +247,7 @@ public class Castaway : MonoBehaviour
         return null;
     }
 
-    bool AtHome(Vector3 at) => (new Vector2(at.x, at.z) - home.Anchor).magnitude < (home.dockFrom - home.Anchor).magnitude + home.dockLength + 8f;
+    bool AtHome(Vector3 at) => CastawayPlaces.AtHome(home, at);
 
     public void GustFollow(double strikes, Vector2 place)
     {
@@ -396,17 +390,7 @@ public class Castaway : MonoBehaviour
         }
     }
 
-    Vector3 Shore(float degrees, out Vector3 along)
-    {
-        var out_ = Quaternion.Euler(0f, degrees, 0f) * (siteTurn * Vector3.forward);
-        var middle = new Vector3(plan.centre.x, 0f, plan.centre.y);
-        float r = 2f;
-        while (r < plan.radius * 2f && plan.Height(new Vector2(middle.x + out_.x * r, middle.z + out_.z * r)) > 0.6f) r += 0.5f;
-        var at = middle + out_ * r;
-        at.y = plan.Height(new Vector2(at.x, at.z));
-        along = Vector3.Cross(Vector3.up, out_);
-        return at;
-    }
+    Vector3 Shore(float degrees, out Vector3 along) => CastawayPlaces.Shore(plan, siteTurn, degrees, out along);
 
     Transform Log(string name, Vector3 at, Quaternion turn, float thick, float length, bool solid = false)
     {
@@ -509,8 +493,6 @@ public class Castaway : MonoBehaviour
         raft.transform.SetPositionAndRotation(Site + Vector3.up * 0.15f, siteTurn);
     }
 
-    public static double BreezeLoaded(SaveGame.Beginning saved) => saved != null && saved.breeze ? double.PositiveInfinity : double.NegativeInfinity;
-
     public SaveGame.Beginning Save()
     {
         var saved = new SaveGame.Beginning { begun = Begun, done = Done, storm = Storming, mast = MastPlaced, logs = LogsPlaced, breeze = Breezing, gusted = !GustDue, gustHad = !double.IsNaN(GustStrikes), gustAt = double.IsNaN(GustStrikes) ? 0.0 : GustStrikes, gustPlace = GustPlace };
@@ -566,11 +548,18 @@ public class Castaway : MonoBehaviour
     public int Jumps { get; private set; }
     public bool Storming { get; private set; }
 
-    public static readonly WeatherCells.Local StormSky = new()
-    {
-        humidity = 1f, storm = 1f, overcast = 1f, tops = 1f, high = 0.6f, mid = 0.8f, rainSheet = 1f, stratus = 0.6f, cirrus = 0.5f, size = 1f,
-    };
-    public static readonly Vector3 StormAt = new(2600f, 0.3f, -2600f);
+    public static readonly WeatherCells.Local StormSky = CastawayPlaces.StormSky;
+    public static readonly Vector3 StormAt = CastawayPlaces.StormAt;
+    public static readonly float[] GlassHours = CastawayPlaces.GlassHours;
+    public static readonly string[] GlassNames = CastawayPlaces.GlassNames;
+    public const float GlassInto = CastawayPlaces.GlassInto, GlassFromLand = CastawayPlaces.GlassFromLand;
+    public const double GlassLooks = CastawayPlaces.GlassLooks;
+
+    public static bool ValleyHere(int seed) => CastawayPlaces.ValleyHere(seed);
+
+    public static bool GlassPlace(int seed, double world, PaceSettings pace, out Vector2 at) => CastawayPlaces.GlassPlace(seed, world, pace, out at);
+
+    public static double BreezeLoaded(SaveGame.Beginning saved) => saved != null && saved.breeze ? double.PositiveInfinity : double.NegativeInfinity;
 
     public void SkipToRaft()
     {
@@ -607,40 +596,6 @@ public class Castaway : MonoBehaviour
         PutOnSea(new Vector3(home.dockFrom.x, 0.2f, home.dockFrom.y) + way * (home.dockLength + 12f), Quaternion.LookRotation(-way, Vector3.up));
     }
 
-    public static Vector3 CrossingFrom(int seed)
-    {
-        var home = IslandPlan.Home(seed);
-        var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized;
-        return new Vector3(home.dockFrom.x, 0.2f, home.dockFrom.y) + way * (home.dockLength + CrossingOff);
-    }
-
-    public static Vector3 ForestOff(int seed)
-    {
-        var t = IslandPlan.Forest(seed).tall;
-        var off = t.landingWater - (t.landing - t.landingWater).normalized * CrossingOff;
-        return new Vector3(off.x, 0.2f, off.y);
-    }
-
-    public static List<Vector3> CrossingWay(int seed, bool outbound)
-    {
-        var t = IslandPlan.Forest(seed).tall;
-        var home = CrossingFrom(seed);
-        var marks = t.Approach(new Vector2(home.x, home.z));
-        var way = new List<Vector3>(marks.Count + 1);
-        foreach (var m in marks) way.Add(new Vector3(m.x, 0.2f, m.y));
-        if (outbound) return way;
-        way.Reverse();
-        way.RemoveAt(0);
-        way.Add(home);
-        return way;
-    }
-
-    public static Vector3 ForestLanding(int seed)
-    {
-        var t = IslandPlan.Forest(seed).tall;
-        return new Vector3(t.landingWater.x, 0.2f, t.landingWater.y);
-    }
-
     public void SkipToForest()
     {
         if (!CanSkip) return;
@@ -649,27 +604,9 @@ public class Castaway : MonoBehaviour
         BreezeUntil = double.NegativeInfinity;
         SkipTheGust();
         var t = IslandPlan.Forest(seed).tall;
-        var at = ForestLanding(seed);
+        var at = CastawayPlaces.ForestLanding(seed);
         var to = new Vector3(t.landing.x - at.x, 0f, t.landing.y - at.z);
         PutAboard(TheCrossingsBoat(raft), at, Quaternion.LookRotation(to.sqrMagnitude > 0.01f ? to.normalized : Vector3.forward, Vector3.up));
-    }
-
-    public const float ValleyOff = IslandPlan.ValleyOff;
-
-    public static bool ValleyHere(int seed) => IslandPlan.Valley(seed) != null;
-
-    public static Vector3 ValleyShore(int seed)
-    {
-        var shore = IslandPlan.ValleyShore(IslandPlan.Valley(seed));
-        return new Vector3(shore.x, 0f, shore.y);
-    }
-
-    public static Vector3 ValleyLanding(int seed)
-    {
-        var valley = IslandPlan.Valley(seed);
-        var way = IslandPlan.Compass(IslandPlan.ValleyApproach(valley, IslandPlan.ValleyShore(valley)));
-        var off = ValleyShore(seed) + new Vector3(way.x, 0f, way.y) * ValleyOff;
-        return new Vector3(off.x, 0.2f, off.z);
     }
 
     public void SkipToValley()
@@ -679,8 +616,8 @@ public class Castaway : MonoBehaviour
         Storm(false);
         BreezeUntil = double.NegativeInfinity;
         SkipTheGust();
-        var at = ValleyLanding(seed);
-        var to = ValleyShore(seed) - at;
+        var at = CastawayPlaces.ValleyLanding(seed);
+        var to = CastawayPlaces.ValleyShore(seed) - at;
         to.y = 0f;
         PutAboard(TheCrossingsBoat(raft), at, Quaternion.LookRotation(to.normalized, Vector3.up));
         FairWind(new Vector2(to.x, to.z));
@@ -693,8 +630,8 @@ public class Castaway : MonoBehaviour
         Storm(false);
         BreezeUntil = double.NegativeInfinity;
         SkipTheGust();
-        var from = CrossingFrom(seed);
-        var to = ForestLanding(seed);
+        var from = CastawayPlaces.CrossingFrom(seed);
+        var to = CastawayPlaces.ForestLanding(seed);
         var way = to - from;
         way.y = 0f;
         PutAboard(TheCrossingsBoat(raft), Vector3.Lerp(from, to, 0.5f), Quaternion.LookRotation(way.normalized, Vector3.up));
@@ -723,25 +660,6 @@ public class Castaway : MonoBehaviour
         PutOnSea(StormAt, Quaternion.LookRotation(with.sqrMagnitude > 0.01f ? with.normalized : Vector3.forward, Vector3.up));
     }
 
-    public const float OpenSeaPastHomeWaters = 2000f;
-
-    public static Vector2 OpenSeaAt(int seed, PaceSettings pace)
-    {
-        var home = World.HomeCentre;
-        var first = new Vector2(StormAt.x, StormAt.z) - home;
-        float from = Mathf.Max(first.magnitude, (pace[Storms.HomeKm] + pace[Storms.HomeFadeKm]) * 1000f + OpenSeaPastHomeWaters);
-        float bearing = Mathf.Atan2(first.x, first.y);
-        for (int ring = 0; ring < GlassRings; ring++)
-            for (int k = 0; k < GlassBearings; k++)
-            {
-                float r = from + ring * GlassRingStep, a = bearing + k * 2f * Mathf.PI / GlassBearings;
-                var at = home + new Vector2(Mathf.Round(r * Mathf.Sin(a)), Mathf.Round(r * Mathf.Cos(a)));
-                IslandPlan.Near(seed, at, GlassFromLand, glassNear);
-                if (glassNear.Count == 0) return at;
-            }
-        return home + first.normalized * from;
-    }
-
     public void SkipToOpenSea()
     {
         if (!CanSkip) return;
@@ -749,7 +667,7 @@ public class Castaway : MonoBehaviour
         Storm(false);
         BreezeUntil = double.NegativeInfinity;
         SkipTheGust();
-        var at = OpenSeaAt(seed, Pace.Settings);
+        var at = CastawayPlaces.OpenSeaAt(seed, Pace.Settings);
         var to = new Vector3(at.x, StormAt.y, at.y);
         var with = WindToward(to);
         PutOnSea(to, Quaternion.LookRotation(with.sqrMagnitude > 0.01f ? with.normalized : Vector3.forward, Vector3.up));
@@ -790,34 +708,10 @@ public class Castaway : MonoBehaviour
         return m.wind.sqrMagnitude > 0.01f ? new Vector3(m.wind.x, 0f, m.wind.y).normalized : felt;
     }
 
-    public static readonly float[] GlassHours = { 13f, 17.9f, 0f };
-    public static readonly string[] GlassNames = { "day", "dusk", "night" };
-    public const float GlassInto = 30f, GlassFromLand = 4000f, GlassRingStep = 2500f;
-    public const int GlassBearings = 12, GlassRings = 4;
-    public const double GlassLooks = 6 * 3600.0;
     int glassLight = -1, glassJump = -1;
-    static readonly List<IslandPlan> glassNear = new();
-
     public int GlassNext => glassJump == Jumps ? (glassLight + 1) % GlassHours.Length : 0;
 
     public Vector2 GlassAt { get; private set; }
-
-    public static bool GlassPlace(int seed, double world, PaceSettings pace, out Vector2 at)
-    {
-        var first = new Vector2(StormAt.x, StormAt.z);
-        float from = first.magnitude, bearing = Mathf.Atan2(first.x, first.y);
-        for (int ring = 0; ring < GlassRings; ring++)
-            for (int k = 0; k < GlassBearings; k++)
-            {
-                float r = from + ring * GlassRingStep, a = bearing + k * 2f * Mathf.PI / GlassBearings;
-                at = new Vector2(Mathf.Round(r * Mathf.Sin(a)), Mathf.Round(r * Mathf.Cos(a)));
-                IslandPlan.Near(seed, at, GlassFromLand, glassNear);
-                if (glassNear.Count > 0) continue;
-                if (!double.IsNaN(WeatherKinds.Next(Calm.Weather, seed, at, world, -GlassInto, pace, GlassLooks))) return true;
-            }
-        at = first;
-        return false;
-    }
 
     public void SkipToGlass()
     {

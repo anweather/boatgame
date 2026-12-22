@@ -313,6 +313,20 @@
     <Compile Include="$(Game)Land/FlotsamFloat.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Haul.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/CanoeBuild.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/ShrineShape.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/CastawayPlaces.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/VillagePatchesPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/GamePostPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/WashUpPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/KitRoofs.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/HeapShared.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/VillageLights.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/VillageStandInsPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Pointing.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/HutInside.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/SandcastleAim.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/DockPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/TowLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/BirdKind.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/BirdDoing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Colony.cs" Link="Game/%(Filename)%(Extension)" />

@@ -48,13 +48,11 @@ public partial class Village
 
     static Vector2 Flat(Vector3 at) => new(at.x, at.z);
 
-    Vector3 ByTheDockEnd(IslandPlan plan, Vector3 toSea, float landward, float aside) => new Vector3(plan.dockFrom.x, 0f, plan.dockFrom.y) - toSea * landward + new Vector3(toSea.z, 0f, -toSea.x) * (dockWidth * 0.5f + aside);
+    Vector3 MastAt(IslandPlan plan, Vector3 toSea) => DockPlan.MastAt(plan, toSea, dockWidth);
 
-    Vector3 MastAt(IslandPlan plan, Vector3 toSea) => ByTheDockEnd(plan, toSea, 1.5f, 1.3f);
+    Vector3 RackAt(IslandPlan plan, Vector3 toSea) => DockPlan.RackAt(plan, toSea, dockWidth);
 
-    Vector3 RackAt(IslandPlan plan, Vector3 toSea) => ByTheDockEnd(plan, toSea, 3.5f, -2.6f - dockWidth);
-
-    Vector3 ShelfAt(IslandPlan plan, Vector3 toSea) => ByTheDockEnd(plan, toSea, 2.4f, 3.2f);
+    Vector3 ShelfAt(IslandPlan plan, Vector3 toSea) => DockPlan.ShelfAt(plan, toSea, dockWidth);
 
     void NewMast(IslandPlan plan, Vector3 toSea)
     {
@@ -110,11 +108,11 @@ public partial class Village
                 Pile(plan, dock, new Vector3(side * (dockWidth * 0.5f - 0.1f), 0f, z), 0.15f);
         for (int i = 0; i < 4; i++)
         {
-            var at = new Vector3(i % 2 == 0 ? -OwnRaftPlan.HeadPostOut : OwnRaftPlan.HeadPostOut, 0f, length + (i < 2 ? 0.1f : OwnRaftPlan.HeadPostAlong));
-            var pile = Pile(plan, dock, at, i < 2 ? 0.15f : 1.9f);
+            var at = DockPlan.HeadPile(i, length);
+            var pile = Pile(plan, dock, at, DockPlan.HeadPileAbove(i));
             if (i >= 2)
             {
-                Torches.SetPlace(i - 2, dock.TransformPoint(at + new Vector3(Mathf.Sign(at.x) * 0.2f, 2.1f - Torches.Length * 0.5f, 0f)), Torches.Upright(facing));
+                Torches.SetPlace(i - 2, dock.TransformPoint(DockPlan.TorchOnPile(at, Torches.Length)), Torches.Upright(facing));
                 TiePost(pile, dock.TransformPoint(at), 1.9f);
             }
         }
@@ -122,7 +120,7 @@ public partial class Village
             Poles.SetPlace(i, dock.TransformPoint(new Vector3((i == 0 ? -1f : 1f) * (dockWidth * 0.5f - 0.3f), Poles.Thick * 0.5f, length - Poles.Of(Poles.KindAt(i)).length * 0.5f - 0.4f)), turn);
         for (int side = -1; side <= 1; side += 2)
         {
-            var at = new Vector3(side * (dockWidth * 0.5f + OwnRaftPlan.PostOut), 0f, length * OwnRaftPlan.WalkPost);
+            var at = DockPlan.WalkPost(side, dockWidth, length);
             TiePost(Pile(plan, dock, at, 0.6f), dock.TransformPoint(at), 0.6f);
         }
         Bell(dock, length);
@@ -211,7 +209,7 @@ public partial class Village
     Transform Pile(IslandPlan plan, Transform dock, Vector3 local, float above)
     {
         var top = dock.TransformPoint(local);
-        float bed = Mathf.Max(plan.Height(new Vector2(top.x, top.z)), -8f) - 0.5f;
+        float bed = DockPlan.PileBed(plan, top);
         var pile = BuildingKit.Post(dock, new Vector3(top.x, bed, top.z), top + Vector3.up * above, 0.22f);
         Block(BuildingKit.Of(KitLook.Log))?.Round(new Vector3(top.x, Mathf.Max(bed, -0.5f), top.z), top + Vector3.up * above, 0.11f, 4);
         if (above < 0.3f) BuildingKit.Lashing(pile, top + Vector3.down * (DockDeck.Thick + 0.08f), Vector3.up, 0.22f);

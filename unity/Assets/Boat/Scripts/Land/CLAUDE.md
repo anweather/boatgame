@@ -11,6 +11,16 @@
   `LooseThingsMade.cs` (making each kind), `LooseThingsTimber.cs` (hauling and towing timber), `LooseThingsHands.cs` (carrying, looking,
   taking and letting go) and `LooseThingsShared.cs` (`LooseShared`, following the host, the save). A change goes in the file of its job;
   a new job gets a file of its own, each under 600 lines.
+- **Plain parts in the core (R47, part A):** a scene class keeps thin forwarders to plain classes `core/World/World.csproj` compiles,
+  so a sum is changed and tested there (`core/Tests.Land/`): `ShrineShape` and `ShrineShapes` (the shrine's stones, timber, carving and
+  shells, from `Shrine`), `CastawayPlaces` (the castaway start's crossing, storm, valley and glass places, from `Castaway`),
+  `VillagePatchesPlan` (burnt thatch, scorches and charred wall panels, from `VillagePatches`), `GamePostHand` and `GamePostState`
+  (a hand's strike, hold and let go, the round's state written and read, from `GamePost`), `WashUpPlan` (adrift, lost and the shores,
+  from `WashUp`), `KitRoofs` (the kit's roofs, banded, taken off and put back, from `BuildingKit`), `HeapShared` (from `Sandcastles.cs`),
+  `VillageLights` (the glow, daylight, the fire's logs and sticks, the rooms' light, from `Village`), `HutInside` (a hut's rafters, net
+  and flax, from `VillageHuts`), `DockPlan` (where the dock's things stand, from `VillageDock`), `VillageStandInsPlan` (from
+  `VillageStandIns`), `Pointing` (a look on a point or a rod, from `GamePost`, `DockBell`, `WorldSwitch` and `VillageMast`),
+  `SandcastleAim` (which mound a mould would stamp, from `Sandcastles`) and `TowLine` (from `Tow`).
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`; the quick scripted run's hash; the golden views (the dock, the hill, a hut). The rest of this file is its detail and its gotchas.
 
 ## How fire looks (X31)
