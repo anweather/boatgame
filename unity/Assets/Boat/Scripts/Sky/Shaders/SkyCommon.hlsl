@@ -46,7 +46,7 @@ float2 _CloudWindDir;
 float4 _CloudWind;
 float4 _CloudBy;
 float4 _RainFall;
-float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover, _CirrusCombed;
+float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover, _CirrusCombed, _CloudFluff;
 TEXTURE2D(_CloudCeilings); SAMPLER(sampler_CloudCeilings);
 float _SeaLevel;
 float3 _SunDirection, _SunColor;
@@ -715,6 +715,20 @@ float Anvil(float3 q, float layer, float2 at, bool fine)
     return saturate((amount - AnvilCarve * (1.0 - n) - 0.03) * AnvilEdge);
 }
 
+static const float FluffSharp = 0.5, FluffBulge = 0.38, FluffShade = 1.0, FluffHollow = 0.75, FluffBig = 800.0, FluffSmall = 300.0, FluffEats = 0.6, FluffSmallTill = 15000.0, FluffBigTill = 45000.0;
+
+float Fluff(float3 fq, float v, float heaped, float dist)
+{
+    if (heaped <= 0.0) return 0.0;
+    float stepLong = dist < 0.0 ? FluffBig : 25.0 + dist * 0.006;
+    float big = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, fq / FluffBig + 0.71, max(log2(stepLong * 64.0 / FluffBig) - FluffSharp, 0.0)).r;
+    float near = dist < 0.0 ? 0.0 : 1.0 - smoothstep(FluffSmallTill * 0.5, FluffSmallTill, dist);
+    float small = near > 0.0 ? SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, fq / FluffSmall + 0.13, max(log2(stepLong * 32.0 / FluffSmall) - FluffSharp, 0.0)).r : 0.5;
+    float billows = lerp(big, big * 0.55 + small * 0.45, near);
+    float reach = dist < 0.0 ? 1.0 : 1.0 - smoothstep(FluffBigTill * 0.6, FluffBigTill, dist);
+    return (FluffBulge - billows) * FluffEats * _CloudFluff * heaped * reach * (1.0 - saturate(v * 2.5));
+}
+
 float Density(float3 p, float dist, out float local, out float storm)
 {
     local = 0.0;
@@ -853,8 +867,10 @@ float Density(float3 p, float dist, out float local, out float storm)
         float erode = lerp(1.0 - dn, dn, saturate(local * 3.0 + tall));
         v -= erode * lerp(lerp(0.3, 0.15, type), 0.15, tall) * detail;
     }
+    [branch] if (_CloudFluff > 0.0 && (detail > 0.0 || dist < 0.0) && v > -FluffEats * 0.5)
+        v -= Fluff(qd + float3(0, _CloudWind.y, 0), v, lerp(0.6, 1.0, saturate(type + tall)) * (1.0 - deck), dist);
     float body = lerp(1.0, lerp(DeckThin, DeckDense, heavy), deck) * thick / (top - bottom);
-    return max(saturate(v * 4.0) * 2.0 * lerp(0.6, 1.0, saturate(type + tall + rainSheet)) * body, sheets) * boost;
+    return max(saturate(v * lerp(4.0, 5.0, saturate(_CloudFluff) * (1.0 - deck))) * 2.0 * lerp(0.6, 1.0, saturate(type + tall + rainSheet)) * body, sheets) * boost;
 }
 
 float LandTops(float3 p)
@@ -1006,10 +1022,11 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
         empty = 0;
         {
             float od = TowardSun(p, sun, inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3);
-            float sunlit = max(exp(-od), 0.65 * exp(-0.22 * od) * body) * phase;
+            od *= 1.0 + FluffShade * saturate(_CloudFluff) * (1.0 - storm) * smoothstep(0.3, 1.5, od);
+            float sunlit = max(exp(-od), lerp(0.65, 0.55, saturate(_CloudFluff)) * exp(-0.22 * od) * body) * phase;
             float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.35 * od) * 0.4;
-            float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * lerp(1.0, 0.3, storm * StormShadeBelow(p.y))
-                * (0.45 + 0.55 * exp(-0.04 * od)) * (p.y < 4000.0 ? lerp(0.5, 1.0, _SunDim) : 1.0) * (1.0 - MurkSkyLight * _StormMurk);
+            float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * lerp(1.0, FluffHollow + (1.0 - FluffHollow) * saturate(local * 1.5), saturate(_CloudFluff)) * lerp(1.0, 0.3, storm * StormShadeBelow(p.y))
+                * (0.45 + 0.55 * exp(-lerp(0.04, 0.1, saturate(_CloudFluff)) * od)) * (p.y < 4000.0 ? lerp(0.5, 1.0, _SunDim) : 1.0) * (1.0 - MurkSkyLight * _StormMurk);
             float3 l = SunAt(p.y, sun) * _CloudLight * (sunlit + seep * body) * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y) * (1.0 - breaks)) * (1.0 - MurkSun * _StormMurk) + ambient + FlashInCloud(p)
                 + underGlow * exp(-BreakGlowThrough * od) * saturate(1.0 - local * 3.0);
             float sigma = dens * _CloudDensity;
