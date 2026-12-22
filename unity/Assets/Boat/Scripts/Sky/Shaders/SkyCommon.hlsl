@@ -727,7 +727,8 @@ static const float SeaLumpBig = 700.0, SeaLumpSmall = 220.0, SeaLumpBigShare = 0
 static const float3 SeaShadeLowSun = float3(1.0, 0.95, 1.4);
 static const float SeaThinThrough = 0.65, SeaBounce = 0.12, SeaNoonLumps = 0.55;
 static const float SeaMountain = 2.0, SeaMountainSize = 24000.0, SeaMountainFrom = 0.45, SeaMountainFull = 0.8, SeaRidgeSize = 8000.0, SeaRidge = 0.5, SeaHazeKept = 0.45, SeaMountainWide = 1.2, SeaShadeFloor = 0.16, SeaTowerSoft = 0.6, SeaTowerLumpsKept = 0.5, SeaHollowDark = 0.35, SeaSkyCool = 1.5, SeaBounceFalls = 0.25, SeaOverReachesUp = 0.004;
-static const float SeaReachKept = 0.6, SeaFarShadowKept = 0.15, SeaFarFrom = 6000.0, SeaFarTo = 30000.0, SeaGlowFocus = 6.0, SeaForwardGlow = 1.2, SeaGlowFalls = 0.6, SeaSoftLit = 0.3, SeaSoftFalls = 0.2, SeaNearSoft = 0.55, SeaNearFrom = 1500.0, SeaNearTo = 5000.0;
+static const float SeaLumpTiny = 70.0, SeaLumpTinyTill = 4000.0, SeaLumpTinyShare = 0.35, SeaFringeKept = 0.6;
+static const float SeaReachKept = 0.6, SeaFarShadowKept = 0.15, SeaFarFrom = 6000.0, SeaFarTo = 30000.0, SeaGlowFocus = 6.0, SeaForwardGlow = 3.0, SeaGlowFalls = 0.3, SeaSoftLit = 0.3, SeaSoftFalls = 0.2, SeaNearSoft = 0.55, SeaNearFrom = 1500.0, SeaNearTo = 5000.0;
 static const float3 FluffShadeTint = float3(0.9, 0.98, 1.12);
 static const float GatherScale = 0.2, GatherShift = 7000.0, GatherTall = 0.5, GatherDome = 0.5, GatherHeaped = 0.7, GatherDense = 1.0, GatherBaseDark = 0.6, GatherFat = 1.8, GatherTopLift = 0.8, FluffCrown = 1.6, FluffTopWhite = 1.0, FluffShadeFloor = 0.15, FluffStrideJitter = 0.4;
 static const float GatherWobble = 700.0, GatherWobbleSize = 2000.0, GatherWobbleTurns = 9.0;
@@ -776,6 +777,9 @@ float SeaLumps(float3 at, float v, float local, float dist)
     float big = FluffRead(at + 211.0, stepLong, SeaLumpBig, FluffShown(stepLong, SeaLumpBig) * (1.0 - smoothstep(SeaLumpBigTill * 0.5, SeaLumpBigTill, dist)), false);
     float near = 1.0 - smoothstep(SeaLumpSmallTill * 0.5, SeaLumpSmallTill, dist);
     float small = near > 0.0 ? FluffRead(at + 97.0, stepLong, SeaLumpSmall, FluffShown(stepLong, SeaLumpSmall) * near, true) : 0.5;
+    float close = 1.0 - smoothstep(SeaLumpTinyTill * 0.5, SeaLumpTinyTill, dist);
+    float tiny = close > 0.0 ? FluffRead(at + 53.0, stepLong, SeaLumpTiny, FluffShown(stepLong, SeaLumpTiny) * close, true) : 0.5;
+    small = lerp(small, small * (1.0 - SeaLumpTinyShare) + tiny * SeaLumpTinyShare, close);
     float lumps = big * SeaLumpBigShare + lerp(0.5, small, lerp(SeaNoonLumps, 1.0, 1.0 - smoothstep(0.2, 0.6, _SunDirection.y))) * (1.0 - SeaLumpBigShare);
     return (SeaLumpBulge - lumps) * SeaLumpEats * saturate(_CloudSea) * smoothstep(0.1, 0.5, local) * (1.0 - saturate(v * SeaLumpInside));
 }
@@ -959,7 +963,8 @@ float Density(float3 p, float dist, out float local, out float storm)
     float edge = lerp(4.0, dist < 0.0 ? FluffLightEdge : FluffEdge, saturate(_CloudFluff) * (1.0 - deck));
     [branch] if (_CloudSea > 0.0 && dist >= 0.0) edge = lerp(edge, edge * SeaEdgeSoft * lerp(1.0, SeaTowerSoft, saturate(mountain)) * lerp(SeaNearSoft, 1.0, smoothstep(SeaNearFrom, SeaNearTo, dist)), saturate(_CloudSea) * (1.0 - deck));
     float shaped = saturate(v * edge);
-    [branch] if (_CloudFluff > 0.0 && dist >= 0.0) shaped = max(shaped, FluffFringe * saturate(_CloudFluff) * (1.0 - deck) * smoothstep(-FluffFringeReach, 0.0, v) * (1.0 - storm));
+    float fringed = max(saturate(_CloudFluff), saturate(_CloudSea) * SeaFringeKept * (1.0 - smoothstep(0.35, 0.6, _SunDirection.y)));
+    [branch] if (fringed > 0.0 && dist >= 0.0) shaped = max(shaped, FluffFringe * fringed * (1.0 - deck) * smoothstep(-FluffFringeReach, 0.0, v) * (1.0 - storm));
     return max(shaped * 2.0 * lerp(0.6, 1.0, saturate(type + tall + rainSheet)) * body * lerp(1.0, GatherDense, gather * type * (1.0 - deck)), sheets) * boost;
 }
 
