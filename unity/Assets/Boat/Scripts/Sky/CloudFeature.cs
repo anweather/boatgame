@@ -51,7 +51,7 @@ public class CloudFeature : ScriptableRendererFeature
         {
             pass.material = material;
             pass.scale = scale;
-            pass.blend = blend;
+            pass.blend = CloudFluff.Blended(blend);
             pass.raysBlend = raysBlend;
             pass.traces = Application.isPlaying ? 1 : TracesInEditor;
             pass.quarter = quarter && !FullDetail;

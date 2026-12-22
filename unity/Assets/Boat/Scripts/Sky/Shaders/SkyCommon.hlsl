@@ -716,21 +716,39 @@ float Anvil(float3 q, float layer, float2 at, bool fine)
     return saturate((amount - AnvilCarve * (1.0 - n) - 0.03) * AnvilEdge);
 }
 
-static const float GatherScale = 0.4, GatherShift = 7000.0, GatherTall = 0.38, GatherDome = 0.6, GatherHeaped = 0.3, GatherDense = 1.2, GatherBaseDark = 0.6, GatherFat = 1.2;
-static const float FluffMass = 2000.0, FluffMassShare = 0.5, FluffInside = 1.5, FluffEdge = 6.0, FluffFloor = 0.4;
-static const float FluffSharp = 0.5, FluffBulge = 0.25, FluffShade = 1.0, FluffHollow = 0.75, FluffBig = 800.0, FluffSmall = 300.0, FluffEats = 1.0, FluffSmallTill = 15000.0, FluffBigTill = 45000.0;
+static const float GatherScale = 0.4, GatherShift = 7000.0, GatherTall = 0.38, GatherDome = 0.6, GatherHeaped = 0.3, GatherDense = 1.0, GatherBaseDark = 0.6, GatherFat = 1.2;
+static const float GatherWobble = 700.0, GatherWobbleSize = 2000.0, GatherWobbleTurns = 9.0;
+static const float FluffLightEdge = 1.5, FluffSteps = 5.0, FluffMipMost = 1.0, FluffLightStep = 150.0, FluffTiny = 120.0, FluffTinyTill = 6000.0, FluffEatsFar = 0.35, FluffEatsNear = 5000.0, FluffEatsFarFrom = 22000.0, FluffErodeSharp = 1.0, FluffStride = 1.5;
+static const float FluffMass = 2000.0, FluffMassShare = 0.5, FluffInside = 1.0, FluffEdge = 5.0, FluffFloor = 0.55;
+static const float FluffSharp = 0.5, FluffBulge = 0.4, FluffShade = 0.6, FluffHollow = 0.75, FluffBig = 800.0, FluffSmall = 300.0, FluffEats = 1.8, FluffSmallTill = 15000.0, FluffBigTill = 45000.0;
+
+float FluffShown(float stepLong, float size)
+{
+    return saturate(2.0 - stepLong * FluffSteps / size);
+}
+
+float FluffRead(float3 at, float stepLong, float size, float shown, bool detail)
+{
+    if (shown <= 0.0) return 0.5;
+    float lod = min(max(log2(stepLong * (detail ? 32.0 : 64.0) / size) - FluffSharp, 0.0), FluffMipMost);
+    float n = detail ? SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, at / size, lod).r : SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, at / size, lod).r;
+    return lerp(0.5, n, shown);
+}
 
 float Fluff(float3 fq, float v, float heaped, float dist)
 {
     if (heaped <= 0.0) return 0.0;
-    float stepLong = dist < 0.0 ? FluffBig : 25.0 + dist * 0.006;
-    float mass = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, fq / FluffMass + 0.29, max(log2(stepLong * 64.0 / FluffMass) - FluffSharp, 0.0)).r;
-    float big = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, fq / FluffBig + 0.71, max(log2(stepLong * 64.0 / FluffBig) - FluffSharp, 0.0)).r;
+    float stepLong = dist < 0.0 ? FluffLightStep : 25.0 + dist * 0.006;
+    float mass = FluffRead(fq + 580.0, stepLong, FluffMass, FluffShown(stepLong, FluffMass), false);
+    float big = FluffRead(fq + 568.0, stepLong, FluffBig, FluffShown(stepLong, FluffBig), false);
     float near = dist < 0.0 ? 0.0 : 1.0 - smoothstep(FluffSmallTill * 0.5, FluffSmallTill, dist);
-    float small = near > 0.0 ? SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, fq / FluffSmall + 0.13, max(log2(stepLong * 32.0 / FluffSmall) - FluffSharp, 0.0)).r : 0.5;
-    float billows = mass * FluffMassShare + lerp(big, big * 0.55 + small * 0.45, near) * (1.0 - FluffMassShare);
+    float small = near > 0.0 ? FluffRead(fq + 39.0, stepLong, FluffSmall, FluffShown(stepLong, FluffSmall) * near, true) : 0.5;
+    float close = dist < 0.0 ? 0.0 : 1.0 - smoothstep(FluffTinyTill * 0.5, FluffTinyTill, dist);
+    float tiny = close > 0.0 ? FluffRead(fq + 77.0, stepLong, FluffTiny, FluffShown(stepLong, FluffTiny) * close, true) : 0.5;
+    float billows = mass * FluffMassShare + (big * 0.45 + small * 0.35 + tiny * 0.2) * (1.0 - FluffMassShare);
     float reach = dist < 0.0 ? 1.0 : 1.0 - smoothstep(FluffBigTill * 0.6, FluffBigTill, dist);
-    return (FluffBulge - billows) * FluffEats * _CloudFluff * heaped * reach * (1.0 - saturate(v * FluffInside));
+    float eats = dist < 0.0 ? FluffEats : lerp(FluffEats, FluffEatsFar, smoothstep(FluffEatsNear, FluffEatsFarFrom, dist));
+    return (FluffBulge - billows) * eats * _CloudFluff * heaped * reach * (1.0 - saturate(v * FluffInside));
 }
 
 float Density(float3 p, float dist, out float local, out float storm)
@@ -773,7 +791,11 @@ float Density(float3 p, float dist, out float local, out float storm)
     float gather = saturate(_CloudFluff);
     float2 heapCells = cells;
     [branch] if (gather > 0.0)
-        heapCells = lerp(cells, Footprints((q.xz + warp * 3000.0) * GatherScale + GatherShift, 24000.0), gather);
+    {
+        float twist = layer * GatherWobbleTurns + warp.y * 6.0;
+        float2 wobble = (SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / GatherWobbleSize + 0.47, 0).r - 0.5) * float2(cos(twist), sin(twist)) * GatherWobble;
+        heapCells = lerp(cells, Footprints((q.xz + warp * 3000.0 + wobble) * GatherScale + GatherShift, 24000.0), gather);
+    }
     float foot = saturate((heapCells.r - (1.0 - air * (0.8 + 0.4 * heapCells.g) * lerp(1.0, GatherFat, gather))) / 0.5);
     float2 push = float2(Noise2(q.xz / 3000.0, 0.29), Noise2(q.xz / 3000.0, 0.83)) - 0.5;
     float2 small = Footprints(q.xz * 4.0 + warp * 1500.0 + push * 2400.0, 24000.0);
@@ -869,17 +891,17 @@ float Density(float3 p, float dist, out float local, out float storm)
     if (detail > 0.0 && v > -0.15)
     {
         float3 dq = qd + float3(0, _CloudWind.y, 0);
-        float dn = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 600.0, 0).r;
+        float dn = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 600.0, _CloudFluff > 0.0 ? max(log2((25.0 + dist * 0.006) * 32.0 / 600.0) - FluffErodeSharp, 0.0) : 0.0).r;
         float fine = 1.0 - smoothstep(3000.0, 12000.0, dist);
         if (fine > 0.0)
-            dn = lerp(dn, dn * 0.65 + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 150.0 + 0.37, 0).r * 0.35, fine);
+            dn = lerp(dn, dn * 0.65 + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 150.0 + 0.37, _CloudFluff > 0.0 ? max(log2((25.0 + dist * 0.006) * 32.0 / 150.0) - FluffErodeSharp, 0.0) : 0.0).r * 0.35, fine);
         float erode = lerp(1.0 - dn, dn, saturate(local * 3.0 + tall));
         v -= erode * lerp(lerp(0.3, 0.15, type), 0.15, tall) * detail;
     }
     [branch] if (_CloudFluff > 0.0 && (detail > 0.0 || dist < 0.0) && v > -FluffEats * 0.5)
         v -= Fluff(qd + float3(0, _CloudWind.y, 0), v, lerp(0.6, 1.0, saturate(type + tall)) * (1.0 - deck), dist);
     float body = lerp(1.0, lerp(DeckThin, DeckDense, heavy), deck) * thick / (top - bottom);
-    return max(saturate(v * lerp(4.0, FluffEdge, saturate(_CloudFluff) * (1.0 - deck))) * 2.0 * lerp(0.6, 1.0, saturate(type + tall + rainSheet)) * body * lerp(1.0, GatherDense, gather * type * (1.0 - deck)), sheets) * boost;
+    return max(saturate(v * lerp(4.0, dist < 0.0 ? FluffLightEdge : FluffEdge, saturate(_CloudFluff) * (1.0 - deck))) * 2.0 * lerp(0.6, 1.0, saturate(type + tall + rainSheet)) * body * lerp(1.0, GatherDense, gather * type * (1.0 - deck)), sheets) * boost;
 }
 
 float LandTops(float3 p)
@@ -1014,7 +1036,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
         }
         if (t > end || transmit < 0.01) break;
         ds = inFarBand ? farStride : clamp(25.0 + t * 0.006, 25.0, 400.0) * scale;
-        float stride = !inFarBand && empty >= EmptyBeforeStriding ? max(ds, min(ds * EmptyStride, EmptyStrideMost)) : ds;
+        float stride = !inFarBand && empty >= EmptyBeforeStriding ? max(ds, min(ds * (_CloudFluff > 0.0 ? FluffStride : EmptyStride), EmptyStrideMost)) : ds;
         float3 pc = o + d * t;
         float3 p = float3(camera.x + d.x * t, length(pc) - Earth, camera.z + d.z * t);
         if (AboveEveryCloud(p))
