@@ -12,9 +12,9 @@
   crossings). **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Life`,
   `Boats`, `Patches`, `Chart`, `BoatPlan`; the Input System, and the render pipelines' core (`DeviceIntent` turns its
   debug keys off).
-- **Shaders:** `Shaders/ChartSheet.shader` (the building kit carries it so a build has it). **Tests:** `core/Tests.Player/`;
-  its Unity tests in `Tests/`, `Boat.Player.Tests` (R26): `BoardingTests`, `FlightTests`, `FootingTests`,
-  `FacesLifecycleTests` (R31: the faces filled before first use, through a scene reload, two test worlds sharing nothing), `FreeHandsTests`, `GustThrowTests`, `HurryTests`, `PartsTests`, `RestTests`, `SailorIntentTests`, `ThirdPersonTests`, `ViewClearTests`.
+- **Shaders:** `Shaders/ChartSheet.shader` (the building kit carries it so a build has it). **Tests:** `core/Tests.Player/` (`FlightTests`, `FootingTests`, `FreeHandsTests`, `HurryTests`, `RestTests`,
+  `SailorIntentTests`, `ThirdPersonTests`, `ViewClearTests` among them, the Editor's too until #1548); its Unity tests in `Tests/`, `Boat.Player.Tests` (R26): `BoardingTests`,
+  `FacesLifecycleTests` (R31: the faces filled before first use, through a scene reload, two test worlds sharing nothing), `GustThrowTests`, `HeldByAMateTests`, `PartsTests`.
   **Scene parts:** `Editor/`: `CameraPart`, `RobotKitPart`, `SailorPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`;
   the helm's part is the Editor's (`Assets/Boat/Editor/HelmPart.cs`: it adds the measurers too).
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs

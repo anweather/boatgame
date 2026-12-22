@@ -81,9 +81,8 @@ and what only the ear can settle: `../../../../../docs/research/sound/T181.md`. 
 - **Faces:** sounds are asked for by name (`Sounds`, World); it names nothing of the game's assembly. **May reference:**
   `Boat.World`, `LandPlan`, `Sky`, `Air`, `Far`, `Sea`, `Look` (the birds' kinds), `Land`, `Life`, `Boats`, `Player`,
   `Patches`, `BoatPlan`; `Unity.Mathematics`.
-- **Shaders:** none. **Tests:** no core tests of its own folder; its Unity tests in `Tests/`, `Boat.Sound.Tests` (R26):
-  `AskedSoundsTests`, `MuffleTests`, `SoundTests`, `SurfHeardTests` (the core runs `MuffleTests` and `SurfHeardTests`
-  in `core/Tests.Sound`, with its own `LoopPitchTests`). **Scene parts:** `Editor/`: `SeaSoundPart`, `SoundPart`, in `Boat.Parts` by
+- **Shaders:** none. **Tests:** `core/Tests.Sound/` (`MuffleTests` and `SurfHeardTests`, the Editor's too until #1548, with its own `LoopPitchTests`);
+  its Unity tests in `Tests/`, `Boat.Sound.Tests` (R26): `AskedSoundsTests`, `SoundTests`. **Scene parts:** `Editor/`: `SeaSoundPart`, `SoundPart`, in `Boat.Parts` by
   `Editor/Boat.Parts.asmref`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs
   build`, `node tools/measure/sound/sound.mjs`, the quick scripted run's hash (its sound line).
