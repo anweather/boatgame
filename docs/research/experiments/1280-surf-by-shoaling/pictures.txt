@@ -1,0 +1,7 @@
+plan-1.png row 1: world 2 square (-10, -8), Smoking cone (cone), Medium Dome, 175 m x1.1, peak 83 m, 1 beach, cliffs 0.54, reef None
+plan-1.png row 2: world 1 square (18, 0), Glass dunes (glass), Small Crescent, 87 m x1.4, peak 14 m, 1 beach, cliffs 0.00, reef None
+plan-1.png row 3: world 2 square (-19, 9), Lantern moss (glowmoss), Medium Twins, 140 m x2.0, peak 16 m, 3 beaches, cliffs 0.25, reef None
+plan-2.png row 1: world 3 square (18, -9), Glass dunes (glass), Small Crescent, 72 m x1.6, peak 16 m, 3 beaches, cliffs 0.28, reef None
+plan-2.png row 2: world 3 square (7, -7), Salt pans (salt), Medium Crescent, 230 m x1.4, peak 5 m, 1 beach, cliffs 0.14, reef None
+plan-2.png row 3: world 2 square (11, -8), Salt pans (salt), Large Shelf, 442 m x1.8, peak 12 m, 1 beach, cliffs 0.00, reef None
+columns: today's surf height (Lee, by which way the shore faces), the traced height for a 10 s swell with its rays, the same for a 6 s wind sea; the swell travels toward 90 degrees (east, left to right), the arrow; the shore dark blue at 0, yellow at the open sea's height (1), red at 2.5 and over
