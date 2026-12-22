@@ -1052,7 +1052,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             {
                 sunHere = Golden(sunHere, gold);
                 ambient *= lerp(1.0, _CloudGold.y, gold);
-                sunlit = max(exp(-od), lerp(0.65, 0.55, saturate(_CloudFluff)) * exp(-0.22 * od) * body * lerp(1.0, _CloudGold.y, gold)) * phase;
+                sunlit = max(exp(-od), lerp(0.65, FluffFloor, saturate(_CloudFluff)) * exp(-0.22 * od) * body * lerp(1.0, _CloudGold.y, gold)) * phase;
             }
             float3 l = sunHere * _CloudLight * (sunlit + seep * body * lerp(1.0, _CloudGold.y, gold)) * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y) * (1.0 - breaks)) * (1.0 - MurkSun * _StormMurk) + ambient + FlashInCloud(p)
                 + underGlow * exp(-BreakGlowThrough * od) * saturate(1.0 - local * 3.0);
