@@ -727,7 +727,7 @@ static const float SeaLumpBig = 700.0, SeaLumpSmall = 220.0, SeaLumpBigShare = 0
 static const float3 SeaShadeLowSun = float3(1.0, 0.95, 1.4);
 static const float SeaThinThrough = 0.65, SeaBounce = 0.12, SeaNoonLumps = 0.9;
 static const float SeaMountain = 2.0, SeaMountainSize = 24000.0, SeaMountainFrom = 0.45, SeaMountainFull = 0.8, SeaRidgeSize = 8000.0, SeaRidge = 0.5, SeaHazeKept = 0.45, SeaMountainWide = 1.2, SeaShadeFloor = 0.16, SeaTowerSoft = 0.6, SeaTowerLumpsKept = 0.5, SeaHollowDark = 0.35, SeaSkyCool = 1.5, SeaBounceFalls = 0.25, SeaOverReachesUp = 0.004;
-static const float SeaLumpTiny = 70.0, SeaLumpTinyTill = 4000.0, SeaLumpTinyShare = 0.5, SeaFringeKept = 0.6, SeaTinyEats = 1.2, SeaNoonLumpsDeeper = 1.6, SeaNoonErodeKept = 0.4, SeaBurn = 8.0, SeaBurnFocus = 8.0, SeaBurnFalls = 0.5, SeaBurnFrom = 4000.0, SeaBurnTo = 15000.0;
+static const float SeaLumpTiny = 70.0, SeaLumpTinyTill = 4000.0, SeaLumpTinyShare = 0.5, SeaFringeKept = 0.6, SeaBillowShadeKept = 0.7, SeaTinyEats = 1.2, SeaNoonLumpsDeeper = 1.6, SeaNoonErodeKept = 0.4, SeaBurn = 8.0, SeaBurnFocus = 8.0, SeaBurnFalls = 0.5, SeaBurnFrom = 4000.0, SeaBurnTo = 15000.0;
 static const float3 SeaBurnTint = float3(1.0, 0.9, 0.7), SeaNoonHollow = float3(0.8, 0.88, 1.05), SeaNoonCrown = float3(1.12, 1.12, 1.1);
 static const float SeaReachKept = 0.6, SeaFarShadowKept = 0.15, SeaFarFrom = 6000.0, SeaFarTo = 30000.0, SeaGlowFocus = 6.0, SeaForwardGlow = 3.0, SeaGlowFalls = 0.3, SeaSoftLit = 0.3, SeaSoftFalls = 0.2, SeaNearSoft = 1.0, SeaNearFrom = 1500.0, SeaNearTo = 5000.0;
 static const float3 FluffShadeTint = float3(0.9, 0.98, 1.12);
@@ -1012,11 +1012,12 @@ float TowardSun(float3 p, float3 sun, int samples)
         step *= 1.9;
         weight *= reachKept;
     }
-    [branch] if (_CloudFluff > 0.0)
+    float billowed = max(saturate(_CloudFluff), saturate(_CloudSea) * SeaBillowShadeKept);
+    [branch] if (billowed > 0.0)
     {
         float l, s;
         float3 q = p + sun * FluffBillowStep;
-        if (!AboveEveryCloud(q)) depth += Density(q, -1.0, l, s) * FluffBillowStep * FluffBillowShade * saturate(_CloudFluff) * (1.0 - s);
+        if (!AboveEveryCloud(q)) depth += Density(q, -1.0, l, s) * FluffBillowStep * FluffBillowShade * billowed * (1.0 - s);
     }
     return depth * _CloudDensity;
 }
