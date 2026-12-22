@@ -15,6 +15,47 @@ public class SmokeByHeatTests
 
     static WeatherCells.Local FrontComing => new WeatherCells.Local { high = 0.9f, mid = 0.8f, overcast = 0.6f, humidity = 0.85f };
 
+    static float ViewWind(float strength, float gust) => SeaWeather.OfWind(strength).Wind.magnitude * gust;
+
+    static WeatherCells.Local ViewSky(float overcast, float mid, float high, float humidity) =>
+        new WeatherCells.Local { overcast = overcast, mid = mid, high = high, humidity = humidity }.Seen;
+
+    [Test]
+    public void TheDawnViewsWindAndSkyMakeALid()
+    {
+        var sky = ViewSky(0f, 0f, 0f, 0.3f);
+        foreach (float gust in new[] { 2f - WindGusts.Peak(0.15f), 1f, WindGusts.Peak(0.15f) })
+        {
+            float wind = ViewWind(0.5f, gust);
+            var air = SmokeByHeat.From(6.8f, sky, wind);
+            var r = Seen($"dawn view, wind {wind:0.00} m/s", 6.8f, sky, wind);
+            Assert.That(air.dawn, Is.GreaterThan(0.95f), "the view's wind=0.5 is a felt 2.5 m/s, still calm enough for a lid");
+            Assert.That(air.lid, Is.InRange(30f, 60f));
+            Assert.That(r.top, Is.InRange(30f, 60f));
+            Assert.That(r.spread, Is.GreaterThan(1.5f));
+        }
+    }
+
+    [Test]
+    public void TheFairViewsPlumeStillLeans()
+    {
+        var sky = ViewSky(0f, 0f, 0f, 0.3f);
+        float wind = ViewWind(0.8f, 1f);
+        var r = Seen($"fair view, wind {wind:0.00} m/s", 15f, sky, wind);
+        Assert.That(r.top, Is.GreaterThan(90f));
+        for (int i = SmokeByHeat.Samples / 2; i < SmokeByHeat.Samples; i++)
+            Assert.That(r.speed[i], Is.LessThan(wind * 0.8f), "in its second half the plume rises slower than the wind carries it");
+    }
+
+    [Test]
+    public void TheFrontViewIsLow()
+    {
+        var sky = ViewSky(0.6f, 0.8f, 0.9f, 0.85f);
+        float wind = ViewWind(2.5f, 1f);
+        var r = Seen($"front view, wind {wind:0.00} m/s", 15f, sky, wind);
+        Assert.That(r.top, Is.LessThan(20f));
+    }
+
     [Test]
     public void ACalmClearDawnPutsALidThirtyToSixtyMetresUp()
     {
@@ -56,6 +97,12 @@ public class SmokeByHeatTests
         Assert.That(SmokeByHeat.From(6.5f, new WeatherCells.Local { overcast = 1f }, 0.5f).lid, Is.GreaterThan(200f));
         Assert.That(windy.spread, Is.LessThan(1.1f));
         Assert.That(grey.top, Is.GreaterThan(55f));
+    }
+
+    [Test]
+    public void ItsRiseFitsAParticleCurve()
+    {
+        Assert.That(SmokeByHeat.Samples, Is.LessThanOrEqualTo(8), "a particle system's curve takes at most 8 keys");
     }
 
     [Test]

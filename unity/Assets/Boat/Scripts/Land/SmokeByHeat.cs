@@ -10,16 +10,16 @@ public static class SmokeByHeat
     public const float FairLid = 900f, GreyLid = 250f, DawnLid = 45f, FrontLid = 12f, LidThick = 4f;
     public const float LidJump = 15f, PlainJump = 1f, AboveLid = 0.004f;
     public const float FairBelow = -0.03f, GreyBelow = 0.002f, DawnBelow = 0.05f;
-    public const float Mixes = 0.08f, MixesByWind = 0.015f, MixesByFront = 0.25f, Weight = 0.03f, FrontWeight = 0.3f, Stirred = 2f;
-    public const float CalmFrom = 1.5f, CalmGone = 5f, Stopped = 0.3f, MostSpread = 3f;
-    public const int Samples = 9;
+    public const float Mixes = 0.08f, MixesByWind = 0.015f, MixesByFront = 0.25f, Weight = 0.03f, FrontWeight = 0.3f, Stirred = 1.5f;
+    public const float CalmFrom = 3f, CalmGone = 7f, ThermalsTorn = 4f, ThermalsGone = 10f, Stopped = 0.3f, MostSpread = 3f;
+    public const int Samples = 8;
 
     public struct Air
     {
         public float dawn, sun, front, wind;
         public float lid, jump, below, above, mixes, weight;
 
-        public readonly float Lift(float high) => Stirred * sun * Mathf.SmoothStep(0f, 1f, 1f - high / lid);
+        public readonly float Lift(float high) => Stirred * sun * (1f - Mathf.InverseLerp(ThermalsTorn, ThermalsGone, wind)) * Mathf.SmoothStep(0f, 1f, 1f - high / lid);
 
         public readonly float Heat(float high)
         {
