@@ -19,10 +19,10 @@ public static class SeaCliffs
 {
     public const float Spacing = 10f, Inland = 4f, RisesAtLeast = 3f, Out = 6f, DeepAtLeast = 2f, March = 8f, OutInWater = 1.5f, Slope = 1f;
 
-    public static SeaCliff[] Of(IslandPlan p)
+    public static SeaCliff[] Of(IslandSeen p)
     {
         var feet = new List<SeaCliff>();
-        float reach = p.Grown != null ? p.Extent.LandReach : p.half;
+        float reach = p.Grown ? p.Extent.LandReach : p.half;
         float outer = reach * 1.25f + 60f;
         int ways = Mathf.Max(16, Mathf.CeilToInt(2f * Mathf.PI * reach / Spacing));
         for (int k = 0; k < ways; k++)
@@ -40,7 +40,7 @@ public static class SeaCliffs
         return feet.ToArray();
     }
 
-    static bool Shore(IslandPlan p, Vector2 d, float outer, out Vector2 shore)
+    static bool Shore(IslandSeen p, Vector2 d, float outer, out Vector2 shore)
     {
         float wet = outer;
         shore = p.centre + d * outer;
@@ -61,7 +61,7 @@ public static class SeaCliffs
         return true;
     }
 
-    static Vector2 Downhill(IslandPlan p, Vector2 at, Vector2 fallback)
+    static Vector2 Downhill(IslandSeen p, Vector2 at, Vector2 fallback)
     {
         var g = new Vector2(p.Height(at + Vector2.right * Slope) - p.Height(at - Vector2.right * Slope), p.Height(at + Vector2.up * Slope) - p.Height(at - Vector2.up * Slope));
         return g.sqrMagnitude > 1e-8f ? -g.normalized : fallback;

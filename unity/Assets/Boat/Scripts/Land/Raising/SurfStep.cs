@@ -124,7 +124,7 @@ public sealed class SurfStep : RaisingStep
             drawn.shown.Gone();
         }
         var wanted = drawn.island != null && (nearest == null || !SurfShown.Takes(Away(drawn.island, at), nearestAt)) ? drawn.island : nearest;
-        float share = drawn.island != null ? SurfShown.ByDistance(drawn.island.plan, (drawn.island.plan.centre - at).magnitude) : 0f;
+        float share = drawn.island != null ? SurfShown.ByDistance(new IslandSeen(drawn.island.plan), (drawn.island.plan.centre - at).magnitude) : 0f;
         if (drawn.shown.Step(wanted == drawn.island, share, seconds) && wanted != drawn.island) drawn.island = wanted;
         if (drawn.island == null)
         {

@@ -8,37 +8,37 @@ public class ReachTests
     const int Seed = 1;
     static readonly float[] Humidities = { 0f, 0.25f, 0.5f, 0.75f, 1f }, Darks = { 0f, 0.5f, 1f }, Fogs = { 0f, 0.004f, 0.02f, 0.08f };
 
-    static Vector2 Dock => IslandPlan.Home(Seed).DockHead;
+    static Vector2 Dock => IslandsSeen.Home(Seed).DockHead;
 
     [Test]
     public void EachIslandHandsOverInsideWhereItIsBuilt()
     {
-        var near = new List<IslandPlan>();
-        IslandPlan.Near(Seed, Dock, 30000f, near);
+        var near = new List<IslandSeen>();
+        IslandsSeen.Near(Seed, Dock, 30000f, near);
         int tall = 0, low = 0;
         foreach (var p in near)
         {
             float within = Reach.NearWithin(p);
-            Assert.AreEqual(p.tall != null ? Reach.TallNear : Reach.LowNear, within, $"{p.kind} at {p.centre}");
+            Assert.AreEqual(p.Tall ? Reach.TallNear : Reach.LowNear, within, $"{p.kind} at {p.centre}");
             float from = Reach.ShownFrom(p);
             Assert.That(from - p.half, Is.LessThan(Reach.BuildWithin), $"{p.kind} at {p.centre}: built before its hand-over");
             Assert.That(from + p.half, Is.LessThan(Reach.DropBeyond + p.half), $"{p.kind} at {p.centre}: dropped past it");
             Assert.That(Reach.ShownNear(p, from - 1f), Is.True);
             Assert.That(Reach.ShownNear(p, from), Is.False);
-            if (p.tall != null) tall++;
+            if (p.Tall) tall++;
             else low++;
         }
         TestContext.Out?.WriteLine($"{near.Count} islands within 30 km of the dock: {tall} tall handed over at {Reach.TallNear} m, {low} low at {Reach.LowNear} m");
         Assert.AreEqual(1, tall);
-        Assert.AreEqual(Reach.TallNear, Reach.NearWithin(IslandPlan.Forest(Seed)));
-        Assert.AreEqual(Reach.LowNear, Reach.NearWithin(IslandPlan.Home(Seed)));
-        Assert.AreEqual(Reach.LowNear, Reach.NearWithin(IslandPlan.Wreck(Seed)));
+        Assert.AreEqual(Reach.TallNear, Reach.NearWithin(IslandsSeen.Forest(Seed)));
+        Assert.AreEqual(Reach.LowNear, Reach.NearWithin(IslandsSeen.Home(Seed)));
+        Assert.AreEqual(Reach.LowNear, Reach.NearWithin(new IslandSeen(IslandPlan.Wreck(Seed))));
     }
 
     [Test]
     public void TheFarShapeFadesOutAcrossTheHandOver()
     {
-        foreach (var p in new[] { IslandPlan.Home(Seed), IslandPlan.Forest(Seed) })
+        foreach (var p in new[] { IslandsSeen.Home(Seed), IslandsSeen.Forest(Seed) })
         {
             float within = Reach.NearWithin(p), from = Reach.ShownFrom(p);
             Assert.AreEqual(within * (1f + Reach.HandOverBand), from, 1e-3f);
@@ -85,7 +85,7 @@ public class ReachTests
         }
         TestContext.Out?.WriteLine($"{n} airs: a shape seen to between {least:0} m and {most:0} m before the air hides it");
         Assert.AreEqual(float.MaxValue, Reach.AirSeenTo(default));
-        var home = IslandPlan.Home(Seed);
+        var home = IslandsSeen.Home(Seed);
         foreach (var air in Airs()) Assert.That(Reach.SeenTo(home, air, 2f, 50f), Is.LessThanOrEqualTo(Reach.AirSeenTo(air)));
     }
 
@@ -107,31 +107,31 @@ public class ReachTests
         Assert.That(RisesOverTheHorizon(eye, top, d * 0.98f), Is.GreaterThan(0f));
         Assert.That(RisesOverTheHorizon(eye, top, d * 1.02f), Is.LessThan(0f));
         var clear = Air.Of(Air.Clear, 0f, 0f, 0f, 0f, 0f, 0f, 0f, Color.white);
-        Assert.AreEqual(Mathf.Min(d, Reach.LowSeenTo), Reach.SeenTo(IslandPlan.Home(Seed), clear, eye, top), 1f);
+        Assert.AreEqual(Mathf.Min(d, Reach.LowSeenTo), Reach.SeenTo(IslandsSeen.Home(Seed), clear, eye, top), 1f);
     }
 
     [Test]
     public void TheIslandsWantedRoundAnEyeNearestFirst()
     {
-        var near = new List<IslandPlan>();
-        var low = new List<IslandPlan>();
-        var high = new List<IslandPlan>();
+        var near = new List<IslandSeen>();
+        var low = new List<IslandSeen>();
+        var high = new List<IslandSeen>();
         Reach.Wanted(Seed, Dock, 2f, near, low);
         Reach.Wanted(Seed, Dock, 150f, near, high);
         TestContext.Out?.WriteLine($"from the dock 2 m up {low.Count} islands want a far shape, from 150 m up {high.Count}");
-        bool Holds(List<IslandPlan> l, IslandPlan p)
+        bool Holds(List<IslandSeen> l, IslandSeen p)
         {
             foreach (var q in l)
                 if (q.centre == p.centre) return true;
             return false;
         }
-        Assert.That(Holds(low, IslandPlan.Home(Seed)), Is.True);
-        Assert.That(Holds(low, IslandPlan.Wreck(Seed)), Is.True);
-        Assert.That(Holds(low, IslandPlan.Forest(Seed)), Is.True);
+        Assert.That(Holds(low, IslandsSeen.Home(Seed)), Is.True);
+        Assert.That(Holds(low, new IslandSeen(IslandPlan.Wreck(Seed))), Is.True);
+        Assert.That(Holds(low, IslandsSeen.Forest(Seed)), Is.True);
         Assert.That(high.Count, Is.GreaterThan(low.Count));
         for (int i = 1; i < low.Count; i++) Assert.That((low[i].centre - Dock).magnitude, Is.GreaterThanOrEqualTo((low[i - 1].centre - Dock).magnitude));
         foreach (var p in low) Assert.That((p.centre - Dock).magnitude - p.half, Is.LessThanOrEqualTo(Reach.LooksTo(p, 2f)));
-        IslandPlan.Near(Seed, Dock, Reach.LowSeenTo, near);
+        IslandsSeen.Near(Seed, Dock, Reach.LowSeenTo, near);
         foreach (var p in near)
             if (!Holds(low, p)) Assert.That((p.centre - Dock).magnitude - p.half, Is.GreaterThan(Reach.LooksTo(p, 2f)), $"{p.kind} at {p.centre} left out");
     }

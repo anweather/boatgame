@@ -11,5 +11,5 @@ public sealed class FarStep : RaisingStep
         if (go.GetComponent<FarShapes>() == null) go.AddComponent<FarShapes>().hideFlags = HideFlags.DontSave;
     }
 
-    public override bool HidesNear(RaisedIsland island, float away) => FarShapes.Has(island.plan) && !Reach.ShownNear(island.plan, away);
+    public override bool HidesNear(RaisedIsland island, float away) => FarShapes.Has(new IslandSeen(island.plan)) && !Reach.ShownNear(new IslandSeen(island.plan), away);
 }

@@ -41,7 +41,7 @@ public class SurfShownTests
     [Test]
     public void TheSurfFollowsTheIslandsHandOverFromItsFarShape()
     {
-        var plan = IslandPlan.Home(1);
+        var plan = new IslandSeen(IslandPlan.Home(1));
         float near = Reach.NearWithin(plan), from = Reach.ShownFrom(plan);
         Assert.AreEqual(1f, SurfShown.ByDistance(plan, near * 0.5f));
         Assert.AreEqual(1f, SurfShown.ByDistance(plan, near));

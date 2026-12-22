@@ -16,6 +16,8 @@ public class HomeLaneTests
 
     static HomeLaneEnds Ends => HomeLane.Of(Seed);
 
+    static LaneEnds Lane => SkyFaces.Plan.Lane(Seed);
+
     [Test]
     public void TheLaneRunsFromHomeToTheNearestGreatCity()
     {
@@ -27,9 +29,9 @@ public class HomeLaneTests
         Assert.AreEqual(0f, ends.Off(ends.Middle), 1f);
         Assert.AreEqual(3000f, ends.Off(ends.Middle + ends.Across * 3000f), 1f);
         Assert.AreEqual(2000f, ends.Off(ends.home - ends.Way * 2000f), 1f);
-        Assert.AreEqual(0f, Storms.Lane(ends.home, ends, PaceSettings.Default), "the home waters are home's, not the lane's");
-        Assert.AreEqual(1f, Storms.Lane(ends.Middle, ends, PaceSettings.Default));
-        Assert.AreEqual(0f, Storms.Lane(ends.Middle + ends.Across * 20000f, ends, PaceSettings.Default));
+        Assert.AreEqual(0f, Storms.Lane(ends.home, Lane, PaceSettings.Default), "the home waters are home's, not the lane's");
+        Assert.AreEqual(1f, Storms.Lane(ends.Middle, Lane, PaceSettings.Default));
+        Assert.AreEqual(0f, Storms.Lane(ends.Middle + ends.Across * 20000f, Lane, PaceSettings.Default));
     }
 
     [Test]

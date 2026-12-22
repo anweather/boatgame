@@ -12,8 +12,8 @@ public partial class Sky
     void ForestCapNear(Vector2 at)
     {
         HomeCapNear(at);
-        var forest = IslandPlan.Forest(seed);
-        var top = forest.tall != null ? forest.tall.top : forest.centre;
+        var forest = IslandsSeen.Forest(seed);
+        var top = forest.Tall ? forest.TallTop : forest.centre;
         top.x += Mathf.Round((at.x - top.x) / World.Around) * World.Around;
         if ((top - at).magnitude > capSeenTo)
         {
@@ -28,13 +28,13 @@ public partial class Sky
 
     void HomeCapNear(Vector2 at)
     {
-        var home = IslandPlan.Home(seed);
-        if (home.Grown == null)
+        var home = IslandsSeen.Home(seed);
+        if (!home.Grown)
         {
             HomeCap = default;
             return;
         }
-        var top = home.Grown.HighestAt;
+        var top = home.GrownHighestAt;
         top.x += Mathf.Round((at.x - top.x) / World.Around) * World.Around;
         if ((top - at).magnitude > capSeenTo)
         {

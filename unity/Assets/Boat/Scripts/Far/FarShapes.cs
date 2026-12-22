@@ -16,9 +16,9 @@ public class FarShapes : MonoBehaviour
 
     sealed class Far
     {
-        public IslandPlan plan;
+        public IslandSeen plan;
         public Task<ForestFar.Shape> making, next;
-        public IslandPlan nextPlan;
+        public IslandSeen nextPlan;
         public Mesh mesh;
         public float highest;
         public int drawnAt = -1;
@@ -70,10 +70,10 @@ public class FarShapes : MonoBehaviour
     public static void LetGoThing(Transform at) => Instance?.things.RemoveAll(t => t.at == at);
 
     public int DrawnBeside { get; private set; }
-    readonly List<IslandPlan> near = new(), wanted = new();
+    readonly List<IslandSeen> near = new(), wanted = new();
     readonly List<long> gone = new();
     int madeFor = int.MinValue, changesSeen = -1, round, cleared, sourcesSeen;
-    Task<List<IslandPlan>> looking;
+    Task<List<IslandSeen>> looking;
     int lookingFor;
     Vector2 lookedFrom;
     float lookedHeight = float.NaN;
@@ -100,7 +100,7 @@ public class FarShapes : MonoBehaviour
         }
     }
 
-    public static long Key(IslandPlan p) => Key(p.centre);
+    public static long Key(IslandSeen p) => Key(p.centre);
 
     public static long Key(Vector2 centre) => FarKeys.Of(centre);
 
@@ -132,9 +132,9 @@ public class FarShapes : MonoBehaviour
         else DestroyImmediate(o);
     }
 
-    public static bool Has(IslandPlan plan) => Instance != null && Instance.isActiveAndEnabled && Instance.far.TryGetValue(Key(plan), out var f) && f.mesh != null;
+    public static bool Has(IslandSeen plan) => Instance != null && Instance.isActiveAndEnabled && Instance.far.TryGetValue(Key(plan), out var f) && f.mesh != null;
 
-    public static bool Top(IslandPlan plan, out float highest)
+    public static bool Top(IslandSeen plan, out float highest)
     {
         highest = 0f;
         if (Instance == null || !Instance.far.TryGetValue(Key(plan), out var f) || f.mesh == null) return false;
@@ -142,7 +142,7 @@ public class FarShapes : MonoBehaviour
         return true;
     }
 
-    public static bool DrewLast(IslandPlan plan, out float highest)
+    public static bool DrewLast(IslandSeen plan, out float highest)
     {
         highest = 0f;
         if (Instance == null || !Instance.far.TryGetValue(Key(plan), out var f) || f.mesh == null || f.drawnAt != Instance.round) return false;
@@ -226,18 +226,18 @@ public class FarShapes : MonoBehaviour
         round++;
         var islands = FarFaces.Islands;
         int seed = islands.Here ? islands.Seed : 1;
-        if (madeFor != seed || sourcesSeen != IslandPlan.Sources)
+        if (madeFor != seed || sourcesSeen != IslandsSeen.Sources)
         {
             Clear();
             madeFor = seed;
-            sourcesSeen = IslandPlan.Sources;
+            sourcesSeen = IslandsSeen.Sources;
         }
         var cam = Camera.main;
         if (cam == null) return;
         var eye = new Vector2(cam.transform.position.x, cam.transform.position.z);
         float height = cam.transform.position.y;
         Looked();
-        if (looking == null && (float.IsNaN(lookedHeight) || (eye - lookedFrom).magnitude > LookAgainPast || Mathf.Abs(height - lookedHeight) > LookAgainHigher || changesSeen != IslandPlan.Changes)) Look(seed, eye, height);
+        if (looking == null && (float.IsNaN(lookedHeight) || (eye - lookedFrom).magnitude > LookAgainPast || Mathf.Abs(height - lookedHeight) > LookAgainHigher || changesSeen != IslandsSeen.Changes)) Look(seed, eye, height);
         Make(seed);
         if (island == null) return;
         var air = AirInPlay.Written;
@@ -327,7 +327,7 @@ public class FarShapes : MonoBehaviour
         bool first = float.IsNaN(lookedHeight);
         lookedFrom = eye;
         lookedHeight = height;
-        changesSeen = IslandPlan.Changes;
+        changesSeen = IslandsSeen.Changes;
         if (first || !Application.isPlaying)
         {
             Reach.Wanted(seed, eye, height, near, wanted);
@@ -337,8 +337,8 @@ public class FarShapes : MonoBehaviour
         lookingFor = cleared;
         looking = LowWork.Run(() =>
         {
-            var into = new List<IslandPlan>();
-            Reach.Wanted(seed, eye, height, new List<IslandPlan>(), into);
+            var into = new List<IslandSeen>();
+            Reach.Wanted(seed, eye, height, new List<IslandSeen>(), into);
             return into;
         });
     }
@@ -412,7 +412,7 @@ public class FarShapes : MonoBehaviour
                 f.plan = f.nextPlan;
             }
             f.next = null;
-            f.nextPlan = null;
+            f.nextPlan = default;
         }
         foreach (var p in wanted)
         {
@@ -442,7 +442,7 @@ public class FarShapes : MonoBehaviour
         }
     }
 
-    static Task<ForestFar.Shape> Packed(IslandPlan plan, int seed) => LowWork.Run(() => IslandFar.For(plan, seed).Packed());
+    static Task<ForestFar.Shape> Packed(IslandSeen plan, int seed) => LowWork.Run(() => IslandFar.For(plan, seed).Packed());
 
     static void Raise(Far f, ForestFar.Shape s)
     {

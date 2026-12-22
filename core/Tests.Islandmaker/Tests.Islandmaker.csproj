@@ -20,5 +20,6 @@
     <BoatModule Include="materials" Why="the test file CityBuildingsTests.cs uses KitPalette.cs" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
     <BoatModule Include="kit" />
+    <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
   </ItemGroup>
 </Project>

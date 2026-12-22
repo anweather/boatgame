@@ -6,7 +6,7 @@ public class ForestCapTests
 {
     const int Seed = 1;
 
-    static IslandPlan Forest => IslandPlan.Forest(Seed);
+    static IslandSeen Forest => IslandsSeen.Forest(Seed);
 
     static ForestCap.Cap With(float humidity, Vector2 wind, float storm = 0f) =>
         ForestCap.Of(Forest, new WeatherCells.Local { humidity = humidity, storm = storm }, wind);
@@ -45,7 +45,7 @@ public class ForestCapTests
         var strong = With(0.6f, new Vector2(10f, 0f));
         Assert.That(Vector2.Dot(light.downwind, Vector2.right), Is.GreaterThan(0.999f));
         Assert.That(strong.length, Is.GreaterThan(light.length * 1.5f));
-        Assert.That((light.over - Forest.tall.top).magnitude, Is.LessThan(0.01f));
+        Assert.That((light.over - Forest.TallTop).magnitude, Is.LessThan(0.01f));
     }
 
     [Test]

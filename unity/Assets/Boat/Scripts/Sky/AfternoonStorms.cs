@@ -16,11 +16,11 @@ public static class AfternoonStorms
 
     public static float Heat(Vector2 island) => S(AirFrom, AirFull, AfternoonAir(island));
 
-    public static bool Builds(IslandKind kind) => kind == IslandKind.High || kind == IslandKind.Tall;
+    public static bool Builds(IslandSeen.Kind kind) => kind == IslandSeen.Kind.High || kind == IslandSeen.Kind.Tall;
 
     [System.ThreadStatic] static Dictionary<long, Isle> owned;
     [System.ThreadStatic] static int ownedSeed;
-    [System.ThreadStatic] static List<IslandPlan> near;
+    [System.ThreadStatic] static List<IslandSeen> near;
 
     public struct Isle
     {
@@ -44,8 +44,8 @@ public static class AfternoonStorms
         var isle = new Isle();
         var lattice = new Vector2((float)((c + j * 0.5) * Storms.Spacing), (float)(j * Storms.Spacing * 0.8660254f));
         if (Heat(lattice) <= 0f && Heat(lattice + new Vector2(0f, -Storms.Spacing)) <= 0f) return isle;
-        near ??= new List<IslandPlan>();
-        IslandPlan.NearInWorld(seed, lattice, Storms.Spacing, near);
+        near ??= new List<IslandSeen>();
+        IslandsSeen.NearInWorld(seed, lattice, Storms.Spacing, near);
         float best = -1f;
         foreach (var plan in near)
         {

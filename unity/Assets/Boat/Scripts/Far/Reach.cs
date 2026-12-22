@@ -9,13 +9,13 @@ public static class Reach
     public const float GroundNear = SmallLevels.RocksNearTo, PalmNear = 140f, NearDrawnTo = 4200f, PalmsSimpleTo = NearDrawnTo * 0.6f;
     public const float Faintest = 1f / 255f, TallSeenTo = 60000f, LowSeenTo = 40000f, PalmsTallest = 16f, LowTallest = 96f, LooksFrom = 25f;
 
-    public static float NearWithin(IslandPlan plan) => plan.tall != null ? TallNear : LowNear;
+    public static float NearWithin(IslandSeen plan) => plan.Tall ? TallNear : LowNear;
 
-    public static float ShownFrom(IslandPlan plan) => NearWithin(plan) * (1f + HandOverBand);
+    public static float ShownFrom(IslandSeen plan) => NearWithin(plan) * (1f + HandOverBand);
 
-    public static bool ShownNear(IslandPlan plan, float away) => away < ShownFrom(plan);
+    public static bool ShownNear(IslandSeen plan, float away) => away < ShownFrom(plan);
 
-    public static float FarLeft(IslandPlan plan, float away) => Mathf.Clamp01((away - NearWithin(plan)) / (ShownFrom(plan) - NearWithin(plan)));
+    public static float FarLeft(IslandSeen plan, float away) => Mathf.Clamp01((away - NearWithin(plan)) / (ShownFrom(plan) - NearWithin(plan)));
 
     public static float Share(float size, float distance, float fieldOfView) => Mathf.Clamp(size / (distance * 2f * Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad)), 0.0005f, 0.99f);
 
@@ -41,29 +41,29 @@ public static class Reach
         return (-a + Mathf.Sqrt(a * a + 4f * g * g * most)) / (2f * g * g);
     }
 
-    public static float MostSeen(IslandPlan plan) => plan.tall != null || plan.Grown != null ? TallSeenTo : LowSeenTo;
+    public static float MostSeen(IslandSeen plan) => plan.Tall || plan.Grown ? TallSeenTo : LowSeenTo;
 
-    public static float SeenTo(IslandPlan plan, Air air, float eye, float top) => Mathf.Min(Mathf.Min(MostSeen(plan), OverHorizon(eye, top)), AirSeenTo(air));
+    public static float SeenTo(IslandSeen plan, Air air, float eye, float top) => Mathf.Min(Mathf.Min(MostSeen(plan), OverHorizon(eye, top)), AirSeenTo(air));
 
-    public static float Tallest(IslandPlan plan) => plan.tall != null ? plan.tall.highest + 40f : Mathf.Max(plan.Extent.peak, 4f) + PalmsTallest;
+    public static float Tallest(IslandSeen plan) => plan.Tall ? plan.TallHighest + 40f : Mathf.Max(plan.Extent.peak, 4f) + PalmsTallest;
 
-    public static float LooksTo(IslandPlan plan, float eye) => Mathf.Min(MostSeen(plan), OverHorizon(eye + LooksFrom, Tallest(plan)));
+    public static float LooksTo(IslandSeen plan, float eye) => Mathf.Min(MostSeen(plan), OverHorizon(eye + LooksFrom, Tallest(plan)));
 
-    public static void Wanted(int worldSeed, Vector2 eye, float eyeHeight, List<IslandPlan> near, List<IslandPlan> into)
+    public static void Wanted(int worldSeed, Vector2 eye, float eyeHeight, List<IslandSeen> near, List<IslandSeen> into)
     {
         into.Clear();
-        IslandPlan.Near(worldSeed, eye, LowSeenTo, near);
+        IslandsSeen.Near(worldSeed, eye, LowSeenTo, near);
         bool forest = false;
         foreach (var p in near)
         {
-            forest |= p.tall != null;
+            forest |= p.Tall;
             if ((p.centre - eye).magnitude - p.half <= LooksTo(p, eyeHeight)) into.Add(p);
         }
-        var f = IslandPlan.Forest(worldSeed);
+        var f = IslandsSeen.Forest(worldSeed);
         f = f.Moved(new Vector2(World.Near(f.centre.x, World.Of(eye).x) - f.centre.x, 0f) - World.By);
         if (!forest && (f.centre - eye).magnitude - f.half <= LooksTo(f, eyeHeight)) into.Add(f);
-        var home = IslandPlan.Home(worldSeed);
-        if (home.Grown != null)
+        var home = IslandsSeen.Home(worldSeed);
+        if (home.Grown)
         {
             home = home.Moved(new Vector2(World.Near(home.centre.x, World.Of(eye).x) - home.centre.x, 0f) - World.By);
             bool listed = false;

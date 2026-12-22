@@ -51,15 +51,15 @@ public static class LandAndSeaBreeze
     {
         public Vector2 breeze;
         public float sea, land, share;
-        public IslandPlan island;
+        public IslandSeen island;
         public float fromShore;
     }
 
-    public static float Share(IslandKind kind) => kind switch
+    public static float Share(IslandSeen.Kind kind) => kind switch
     {
-        IslandKind.High => 1f,
-        IslandKind.Atoll => 0.5f,
-        IslandKind.Cay => 0.5f,
+        IslandSeen.Kind.High => 1f,
+        IslandSeen.Kind.Atoll => 0.5f,
+        IslandSeen.Kind.Cay => 0.5f,
         _ => 0f,
     };
 
@@ -98,13 +98,13 @@ public static class LandAndSeaBreeze
 
     public static float Stilled(float storm) => 1f - S(0.1f, 0.5f, storm);
 
-    public static float ShoreRadius(IslandPlan plan) => plan.Extent.ShoreRadius;
+    public static float ShoreRadius(IslandSeen plan) => plan.Extent.ShoreRadius;
 
-    public static Vector2 Local(IslandPlan plan, Vector2 xz) => plan.Extent.Local(xz);
+    public static Vector2 Local(IslandSeen plan, Vector2 xz) => plan.Extent.Local(xz);
 
-    public static float FromShore(IslandPlan plan, Vector2 xz) => Local(plan, xz).magnitude - ShoreRadius(plan);
+    public static float FromShore(IslandSeen plan, Vector2 xz) => Local(plan, xz).magnitude - ShoreRadius(plan);
 
-    [System.ThreadStatic] static List<IslandPlan> near;
+    [System.ThreadStatic] static List<IslandSeen> near;
 
     public static float Heat(Vector2 xz, float cloud = 0f)
     {
@@ -122,8 +122,8 @@ public static class LandAndSeaBreeze
         here.sea = SeaShape(hour, p) * Mathf.Min(heat, 1f);
         here.land = LandShape(hour, p) * Mathf.Min(heat, 1f);
         if ((sea <= 0f && land <= 0f) || p[BreezeKm] <= 0f) return here;
-        near ??= new List<IslandPlan>();
-        IslandPlan.NearInWorld(seed, xz, p[BreezeKm] * 1000f, near);
+        near ??= new List<IslandSeen>();
+        IslandsSeen.NearInWorld(seed, xz, p[BreezeKm] * 1000f, near);
         float best = float.MaxValue;
         foreach (var plan in near)
             if (Share(plan.kind) > 0f) best = Mathf.Min(best, FromShore(plan, xz));
@@ -153,7 +153,7 @@ public static class LandAndSeaBreeze
         return here;
     }
 
-    public static Vector2 Of(IslandPlan plan, Vector2 xz, float hour, PaceSettings p)
+    public static Vector2 Of(IslandSeen plan, Vector2 xz, float hour, PaceSettings p)
     {
         float share = Share(plan.kind) * Reach(FromShore(plan, xz), p) * Heat(xz);
         var way = Offshore(plan, xz);
@@ -162,7 +162,7 @@ public static class LandAndSeaBreeze
         return share * S(0f, 0.5f * ShoreRadius(plan), Local(plan, xz).magnitude) * (land - sea) * way;
     }
 
-    public static Vector2 Offshore(IslandPlan plan, Vector2 xz)
+    public static Vector2 Offshore(IslandSeen plan, Vector2 xz)
     {
         var e = plan.Extent;
         var d = xz - e.centre;

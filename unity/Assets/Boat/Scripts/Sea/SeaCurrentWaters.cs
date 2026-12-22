@@ -11,7 +11,7 @@ public sealed class SeaCurrentWaters
     readonly SeaCurrents[] sets = new SeaCurrents[Places];
     readonly int[] seeds = { int.MinValue, int.MinValue, int.MinValue, int.MinValue };
     readonly Vector2[] gathered = new Vector2[Places];
-    readonly List<IslandPlan> near = new();
+    readonly List<IslandSeen> near = new();
     readonly List<(Vector2 centre, float radius)> isles = new();
     int next;
     readonly bool fixedSet;
@@ -36,7 +36,7 @@ public sealed class SeaCurrentWaters
                 return;
             }
         near.Clear();
-        IslandPlan.NearInWorld(worldSeed, xz, Gather, near);
+        IslandsSeen.NearInWorld(worldSeed, xz, Gather, near);
         isles.Clear();
         foreach (var p in near) isles.Add((p.centre, p.radius * Mathf.Sqrt(Mathf.Max(1f, p.stretch))));
         int n = next;

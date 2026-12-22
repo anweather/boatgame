@@ -212,6 +212,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public static float DeepStrength = SkyDeep.Strength(CommandLine.Given);
     public static float GoldStrength = CloudGold.Strength(CommandLine.Given);
+    public static float RimStrength = CloudRim.Strength(CommandLine.Given);
     [System.NonSerialized] FarHaze far;
 
     public FarHaze Far => far ??= new FarHaze();
@@ -247,7 +248,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         BaseId = Shader.PropertyToID("_CloudBase"), TopId = Shader.PropertyToID("_CloudTop"),
         SunDirId = Shader.PropertyToID("_SunDirection"), SunColorId = Shader.PropertyToID("_SunColor"),
         FromPassId = Shader.PropertyToID("_CloudsFromPass"), StepScaleId = Shader.PropertyToID("_CloudStepScale"),
-        HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"), SkyDeepId = Shader.PropertyToID("_SkyDeep"), CloudGoldId = Shader.PropertyToID("_CloudGold"),
+        HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"), SkyDeepId = Shader.PropertyToID("_SkyDeep"), CloudGoldId = Shader.PropertyToID("_CloudGold"), CloudRimId = Shader.PropertyToID("_CloudRim"),
         AmbientTopId = Shader.PropertyToID("_AmbientTop"), AmbientBottomId = Shader.PropertyToID("_AmbientBottom"),
         TransmittanceId = Shader.PropertyToID("_AtmoTransmittance"), MultiId = Shader.PropertyToID("_AtmoMulti");
 
@@ -564,6 +565,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         GreenFlash.Set(Here.Seen, FogLook, HourHere, Latitude, Pace.HourSeconds);
         CirrusCombed.Set();
         CloudFluff.Set();
+        CloudSea.Set();
         if (Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
         {
             nextProbe = 0f;
@@ -582,6 +584,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         var deepNow = SkyDeep.Powers(DeepStrength, dir.y);
         SetV(SkyDeepId, new Vector4(deepNow.x, deepNow.y, Luminance(Scale(horizonMean, new Vector3(sunLight.x, sunLight.y, sunLight.z))) * exposure * adapt * FireDim, 0f));
         SetV(CloudGoldId, CloudGold.Shown(GoldStrength, dir.y));
+        SetV(CloudRimId, CloudRim.Shown(RimStrength, dir.y));
         SetV(AmbientTopId, ambientTopLight * FireDim);
         SetV(AmbientBottomId, ambientBottomLight * FireDim);
 
@@ -787,17 +790,17 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public float landCloudTops = 0.75f;
     [Tooltip("How far out from an island's middle its cloud reaches (m).")]
     public float landCloudReach = 1400f;
-    readonly System.Collections.Generic.List<IslandPlan> lands = new();
+    readonly System.Collections.Generic.List<IslandSeen> lands = new();
     readonly Vector4[] landClouds = new Vector4[4];
     static readonly int LandId = Shader.PropertyToID("_CloudLand4");
 
     void LandClouds(Vector2 at)
     {
         at = World.InScene(at);
-        int islands = IslandPlan.FocusSeed;
+        int islands = IslandsSeen.FocusSeed;
         var pace = Pace.Settings;
         landDay = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeFrom] - 1.5f, pace[LandAndSeaBreeze.SeaBreezeFrom] + 2f, HourHere)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeTo] - 2.5f, pace[LandAndSeaBreeze.SeaBreezeTo] - 0.5f, HourHere))) * LandAndSeaBreeze.Stilled(Here.storm);
-        if (islands != IslandPlan.AnySeed && force == null && landCloudTops > 0f && landDay > 0f) IslandPlan.Near(islands, at, LandCloudsGather + LandCloudsMargin, lands);
+        if (islands != IslandsSeen.AnySeed && force == null && landCloudTops > 0f && landDay > 0f) IslandsSeen.Near(islands, at, LandCloudsGather + LandCloudsMargin, lands);
         else lands.Clear();
         LandCloudsNow(at);
     }
@@ -829,7 +832,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         Shader.SetGlobalVectorArray(LandId, landClouds);
     }
 
-    readonly System.Collections.Generic.List<IslandPlan> breezing = new();
+    readonly System.Collections.Generic.List<IslandSeen> breezing = new();
     readonly Vector4[] breezeAt = new Vector4[4], breezeWay = new Vector4[4];
     static readonly int BreezeAtId = Shader.PropertyToID("_SeaBreeze4"), BreezeWayId = Shader.PropertyToID("_SeaBreezeWay4");
 
@@ -860,9 +863,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
     void BreezingNear(Vector2 at)
     {
         at = World.InScene(at);
-        int islands = IslandPlan.FocusSeed;
-        if (islands == IslandPlan.AnySeed) { breezing.Clear(); return; }
-        IslandPlan.Near(islands, at, 9000f, breezing);
+        int islands = IslandsSeen.FocusSeed;
+        if (islands == IslandsSeen.AnySeed) { breezing.Clear(); return; }
+        IslandsSeen.Near(islands, at, 9000f, breezing);
         breezing.Sort((a, b) => (a.centre - at).sqrMagnitude.CompareTo((b.centre - at).sqrMagnitude));
     }
 

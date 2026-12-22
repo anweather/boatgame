@@ -10,6 +10,8 @@
 //     the clouds near move across the view), clamped to the new frame's neighbourhood so moving clouds
 //     don't smear. The grain averages out; the skybox (Sky.shader) looks the result up by direction.
 //     The rays at sunrise and sunset go to a second picture, blurred and kept over more frames.
+//   4 Over: with the sea of cloud asked for (#1490) and the eye over the clouds' base, the kept clouds below
+//     the horizon laid over the sea, at the depth where each look enters the clouds, so what stands nearer hides them.
 Shader "Hidden/Boat/Cloud Pass"
 {
     SubShader
@@ -76,12 +78,19 @@ Shader "Hidden/Boat/Cloud Pass"
                 float3 d = ViewDirection((whole + 0.5) * _CloudTexel.xy);
                 o.clouds = float4(0.0, 0.0, 0.0, 1.0);
                 o.rays = float2(1.0, CloudSeenNowhere * 0.001);
-                if (UnderTheHorizon(d + float3(0.0, CloudsUnderTheHorizon, 0.0))) return o;
+                bool below = UnderTheHorizon(d + float3(0.0, CloudsUnderTheHorizon, 0.0));
+                if (below && !SeaOfCloudSeen()) return o;
                 float3 sun = normalize(_SunDirection);
                 SkyPixelSpread = 2.0 * _CloudViewTan.y * _CloudTexel.y;
                 float jitter = frac(Scattered(block) + _CloudFrame * JitterStep);
                 float3 air = UnderDeck(d, Atmosphere(d, sun), sun);
-                o.clouds = CloudsAndRain(d, sun, whole + 0.5, jitter, air);
+                float4 clouds = Clouds(d, sun, whole + 0.5, jitter, air);
+                [branch] if (!below)
+                {
+                    float4 rain = Rain(d, jitter, air);
+                    clouds = float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
+                }
+                o.clouds = clouds;
                 float seen = CloudSeenAt * 0.001;
                 o.rays = float2(RaysShade(d, sun, jitter, air), seen);
                 return o;
@@ -218,6 +227,39 @@ Shader "Hidden/Boat/Cloud Pass"
                     c += CloudsAndRain(d, sun, float2(i.positionCS.x, k), (k + 0.5) / looks, a.air);
                 c /= looks;
                 return float4(SkySeen(a, d, sun, night, c, 1.0, (half3)_HazeGrey.rgb, RainCurtainsOnTheLine(d)), 1.0);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Over"
+            Blend One SrcAlpha
+            ZTest LEqual
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Over
+
+            TEXTURE2D(_CloudsOver); SAMPLER(sampler_CloudsOver);
+
+            float4 Over(Varyings i, out float depth : SV_Depth) : SV_Target
+            {
+                depth = i.positionCS.z;
+                if (!SeaOfCloudSeen()) discard;
+                float2 uv = i.positionCS.xy / _ScaledScreenParams.xy;
+                float3 d = normalize(ComputeWorldSpacePosition(uv, 0.5, UNITY_MATRIX_I_VP) - _WorldSpaceCameraPos);
+                if (!UnderTheHorizon(d)) discard;
+                float3 o = float3(0.0, Earth + _WorldSpaceCameraPos.y, 0.0);
+                float start, end;
+                if (!CloudLayerAlong(o, d, start, end)) discard;
+                float4 entered = TransformWorldToHClip(_WorldSpaceCameraPos + d * max(start, 1.0));
+                depth = entered.z / entered.w;
+                bool inside;
+                float2 at = ViewUV(d, _CloudViewRight, _CloudViewUp, _CloudViewForward, _CloudViewTan, inside);
+                if (!inside) discard;
+                float4 c = SAMPLE_TEXTURE2D_LOD(_CloudsOver, sampler_CloudsOver, at, 0);
+                float shown = saturate(_CloudSea);
+                return float4(c.rgb * shown, lerp(1.0, c.a, shown));
             }
             ENDHLSL
         }

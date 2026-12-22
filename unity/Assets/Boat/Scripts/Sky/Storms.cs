@@ -162,15 +162,15 @@ public static class Storms
             "the lane to the nearest great city {0:0.#} km either side fading over {1:0.#} km, {2:0.##} as stormy", p[LaneKm], p[LaneFadeKm], p[LaneShare]);
 
         public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s) =>
-            Lane(place, HomeLane.Of(seed), pace) * (1f - pace[LaneShare]);
+            Lane(place, SkyFaces.Plan.Lane(seed), pace) * (1f - pace[LaneShare]);
     }
 
     public readonly struct LaneRule
     {
-        public readonly HomeLaneEnds ends;
+        public readonly LaneEnds ends;
         public readonly float km, fadeKm, share, guard;
 
-        public LaneRule(HomeLaneEnds ends, float km, float fadeKm, float share)
+        public LaneRule(LaneEnds ends, float km, float fadeKm, float share)
         {
             this.ends = ends;
             this.km = km;
@@ -207,11 +207,11 @@ public static class Storms
 
     public static LaneRule LaneOf(int seed, PaceSettings pace) => LaneOf(seed, new Numbers(pace));
 
-    static LaneRule LaneOf(int seed, in Numbers n) => LaneOf(HomeLane.Of(seed), n);
+    static LaneRule LaneOf(int seed, in Numbers n) => LaneOf(SkyFaces.Plan.Lane(seed), n);
 
-    static LaneRule LaneOf(HomeLaneEnds ends, in Numbers n) => new(ends.Beyond((n.homeKm + n.homeFadeKm) * 1000f), n.laneKm, n.laneFadeKm, n.laneShare);
+    static LaneRule LaneOf(LaneEnds ends, in Numbers n) => new(ends.Beyond((n.homeKm + n.homeFadeKm) * 1000f), n.laneKm, n.laneFadeKm, n.laneShare);
 
-    public static float Lane(Vector2 at, HomeLaneEnds ends, PaceSettings pace) => LaneOf(ends, new Numbers(pace)).Of(at);
+    public static float Lane(Vector2 at, LaneEnds ends, PaceSettings pace) => LaneOf(ends, new Numbers(pace)).Of(at);
 
     public struct Site
     {

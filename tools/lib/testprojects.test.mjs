@@ -71,7 +71,18 @@ test('the module projects T141 narrowed hold only their own module and what the 
   assert.deepEqual(beyond.patches, []);
   assert.deepEqual(beyond.save, []);
   assert.deepEqual(beyond.landplan, ['citykindfaces', 'islandmaker', 'kit', 'materials']);
-  assert.deepEqual(beyond.sky, ['citykindfaces', 'editor', 'islandmaker', 'kit', 'materials', 'paths', 'save', 'sea']);
+  assert.deepEqual(beyond.sky, ['citykindfaces', 'editor', 'islandmaker', 'kit', 'landplan', 'materials', 'paths', 'planfaces', 'save', 'sea']);
+});
+
+test('a module a project stands in for (R40) is not compiled nor followed, and its row says Why', () => {
+  const free = 'core/Tests.Integration.Free/Tests.Integration.Free.csproj';
+  assert.deepEqual(readProject(base.read(free), free, base.tracked, base.read).standIns.map((m) => m.module), ['planfaces']);
+  assert.deepEqual(check(base).filter((p) => p.startsWith(free)), []);
+  const without = check(edited(free, (t) => t.replace(/\s*<BoatStandIn [^>]*\/>/, '')));
+  assert.ok(without.some((p) => /Tests\.Integration\.Free\.csproj uses planfaces/.test(p)), without.join('\n'));
+  assert.ok(without.some((p) => /Tests\.Integration\.Free\.csproj uses landplan/.test(p)), without.join('\n'));
+  const bare = check(edited(free, (t) => t.replace(/(<BoatStandIn Include="planfaces") Why="[^"]*"/, '$1')));
+  assert.ok(bare.some((p) => /its BoatStandIn planfaces says Why/.test(p)), bare.join('\n'));
 });
 
 const goalsRow = '<BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/GoalsTests.cs" Project="goals" />';

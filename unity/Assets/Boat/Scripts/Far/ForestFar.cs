@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The forest island as it is seen from far off (B148), as numbers from its plan and its trees (ForestTrees): a coarse grid of its ground with the canopy laid over it (each tree's crown as high as its top), coloured by what it is: the forest nearly black-green, mottled; the cliffs and the falls' face grey wet rock; the cove's sand black. Nothing under the sea. Plain arithmetic for a worker thread; FarShapes draws it, packed to the points its triangles use.
+// The forest island as it is seen from far off (B148), as numbers from its plan and its trees (IslandSeen.Tree): a coarse grid of its ground with the canopy laid over it (each tree's crown as high as its top), coloured by what it is: the forest nearly black-green, mottled; the cliffs and the falls' face grey wet rock; the cove's sand black. Nothing under the sea. Plain arithmetic for a worker thread; FarShapes draws it, packed to the points its triangles use.
 public static class ForestFar
 {
     public const float Step = 8f, CrownTimber = 5.5f, CrownResin = 7.5f, CrownDip = 4f, Canopied = 3f, Under = -1.5f;
@@ -49,20 +49,20 @@ public static class ForestFar
         public float crown, dip;
     }
 
-    public delegate Color Colouring(IslandPlan plan, Vector3 local, float ground, float top, float rock, float ashore, float up);
+    public delegate Color Colouring(IslandSeen plan, Vector3 local, float ground, float top, float rock, float ashore, float up);
 
-    public static Shape Make(IslandPlan plan, List<ForestTrees.Tree> trees)
+    public static Shape Make(IslandSeen plan, List<IslandSeen.Tree> trees)
     {
         var tops = new List<Top>(trees.Count);
         foreach (var t in trees)
         {
-            if (!ForestTrees.Standing(t.kind)) continue;
-            tops.Add(new Top { tip = t.tip, crown = t.kind == ForestTrees.Kind.Resin ? CrownResin : CrownTimber, dip = CrownDip });
+            if (!t.standing) continue;
+            tops.Add(new Top { tip = t.tip, crown = t.resin ? CrownResin : CrownTimber, dip = CrownDip });
         }
         return Lay(plan, Step, tops, ColourAt);
     }
 
-    public static Shape Lay(IslandPlan plan, float want, List<Top> tops, Colouring colour, float dryFrom = Under)
+    public static Shape Lay(IslandSeen plan, float want, List<Top> tops, Colouring colour, float dryFrom = Under)
     {
         float half = plan.half;
         int n = Mathf.CeilToInt(half * 2f / want) + 1;
@@ -126,7 +126,7 @@ public static class ForestFar
         return s;
     }
 
-    static Color ColourAt(IslandPlan plan, Vector3 local, float ground, float top, float rock, float ashore, float up)
+    static Color ColourAt(IslandSeen plan, Vector3 local, float ground, float top, float rock, float ashore, float up)
     {
         float mottle = Mottle(plan.seed, local.x, local.z);
         if (top > ground + Canopied) return Color.Lerp(Forest, ForestLit, mottle);

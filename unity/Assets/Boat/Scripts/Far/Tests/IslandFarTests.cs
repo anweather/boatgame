@@ -6,14 +6,14 @@ using UnityEngine;
 public class IslandFarTests
 {
     const int Seed = 1;
-    static readonly Dictionary<bool, (ForestFar.Shape shape, List<PalmGroves.Palm> palms)> made = new();
+    static readonly Dictionary<bool, (ForestFar.Shape shape, List<IslandSeen.Palm> palms)> made = new();
 
-    static IslandPlan Plan(bool home) => home ? IslandPlan.Home(Seed) : IslandPlan.Wreck(Seed);
+    static IslandSeen Plan(bool home) => new(home ? IslandPlan.Home(Seed) : IslandPlan.Wreck(Seed));
 
-    static (ForestFar.Shape shape, List<PalmGroves.Palm> palms) Shape(bool home)
+    static (ForestFar.Shape shape, List<IslandSeen.Palm> palms) Shape(bool home)
     {
         if (made.TryGetValue(home, out var m)) return m;
-        var palms = PalmGroves.Place(Plan(home), Seed);
+        var palms = Plan(home).Palms(Seed);
         return made[home] = (IslandFar.Make(Plan(home), palms), palms);
     }
 
@@ -59,7 +59,7 @@ public class IslandFarTests
     public void TheSameEveryRun()
     {
         var a = Shape(true).shape;
-        var b = IslandFar.Make(Plan(true), PalmGroves.Place(Plan(true), Seed));
+        var b = IslandFar.Make(Plan(true), Plan(true).Palms(Seed));
         Assert.That(b.verts.Length, Is.EqualTo(a.verts.Length));
         for (int k = 0; k < a.verts.Length; k += 97)
         {
@@ -71,13 +71,13 @@ public class IslandFarTests
     [Test]
     public void EveryIslandNearHasOnePackedToWhatItDraws()
     {
-        var near = new List<IslandPlan>();
-        var wanted = new List<IslandPlan>();
+        var near = new List<IslandSeen>();
+        var wanted = new List<IslandSeen>();
         Reach.Wanted(Seed, IslandPlan.Home(Seed).DockHead, 2f, near, wanted);
         int made = 0;
         foreach (var p in wanted)
         {
-            if (p.tall != null || made >= 8) continue;
+            if (p.Tall || made >= 8) continue;
             var whole = IslandFar.For(p, Seed);
             var packed = whole.Packed();
             Assert.That(packed.tris.Length, Is.EqualTo(whole.tris.Length), $"{p.kind} at {p.centre}");

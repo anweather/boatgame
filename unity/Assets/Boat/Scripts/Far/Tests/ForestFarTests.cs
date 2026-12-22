@@ -11,11 +11,13 @@ public class ForestFarTests
 
     static IslandPlan Plan => IslandPlan.Forest(Seed);
 
+    static IslandSeen Seen => new(Plan);
+
     static ForestFar.Shape Shape()
     {
         if (made != null) return made;
         trees = ForestTrees.Place(Plan);
-        return made = ForestFar.Make(Plan, trees);
+        return made = ForestFar.Make(Seen, Seen.Trees());
     }
 
     [Test]
@@ -70,7 +72,7 @@ public class ForestFarTests
     public void TheSameEveryRun()
     {
         var a = Shape();
-        var b = ForestFar.Make(Plan, ForestTrees.Place(Plan));
+        var b = ForestFar.Make(Seen, Seen.Trees());
         Assert.That(b.verts.Length, Is.EqualTo(a.verts.Length));
         for (int k = 0; k < a.verts.Length; k += 97) Assert.That(b.verts[k], Is.EqualTo(a.verts[k]));
     }
