@@ -1,0 +1,23 @@
+// What the prototypes owe (#1542): the release's lines and the daily report's line.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { releaseLines, checksLine, readRows } from './prototypes.mjs';
+
+test('the release prints each owed prototype, off by default', () => {
+  assert.deepEqual(releaseLines([{ name: '-cloud-fluff', experiment: '#1518', tidy: '#1541', began: '2026-12-21' }]), [
+    'prototypes in this release, off by default (tools/work/prototypes.txt): 1',
+    '  -cloud-fluff  experiment #1518, tidy-up #1541, began 2026-12-21',
+  ]);
+  assert.deepEqual(releaseLines([]), ['prototypes in this release, off by default: none']);
+});
+
+test("the daily line counts the merge's checks by whether they need the engine", () => {
+  const line = checksLine({ total: 2, engine: 1, plain: 1, rows: [{ name: 'lint', needsEngine: false, seconds: 6.4 }, { name: 'tests', needsEngine: true, seconds: null }] });
+  assert.equal(line, 'merge checks: 2, 1 need the engine, 1 run without it; lint 6 s, tests (engine) ? s');
+});
+
+test("the game's owed file holds the five sky looks, their tidy-up #1541", () => {
+  const rows = readRows();
+  assert.deepEqual(rows.map((r) => r.experiment).sort(), ['#1490', '#1491', '#1492', '#1518', '#1526']);
+  assert.ok(rows.every((r) => r.tidy === '#1541'));
+});

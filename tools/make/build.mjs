@@ -5,9 +5,11 @@ import { claim, clearRunInfo } from '../lib/driver.mjs';
 import { here, root } from '../lib/machine.mjs';
 import { clearStamp, stampOf, writeStamp } from '../lib/release-guards.mjs';
 import { buildMark, buildSaid, buildWorked } from '../lib/tour.mjs';
+import { onExit } from '../lib/steps.mjs';
 
 const usage = `node tools/make/build.mjs     (here: ${here.menu}, into ${here.folder})`;
 if (process.argv.includes('--help') || process.argv.includes('-h')) { console.log(usage); process.exit(0); }
+onExit('build.mjs', 'build');
 
 claim('build.mjs');
 if (clearRunInfo()) console.log('removed a stray PerformanceTestRunInfo.json');
