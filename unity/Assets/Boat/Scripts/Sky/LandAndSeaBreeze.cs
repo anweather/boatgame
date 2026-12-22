@@ -123,7 +123,7 @@ public static class LandAndSeaBreeze
         here.land = LandShape(hour, p) * Mathf.Min(heat, 1f);
         if ((sea <= 0f && land <= 0f) || p[BreezeKm] <= 0f) return here;
         near ??= new List<IslandPlan>();
-        IslandPlan.Near(seed, xz, p[BreezeKm] * 1000f, near);
+        IslandPlan.NearInWorld(seed, xz, p[BreezeKm] * 1000f, near);
         float best = float.MaxValue;
         foreach (var plan in near)
             if (Share(plan.kind) > 0f) best = Mathf.Min(best, FromShore(plan, xz));

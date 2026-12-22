@@ -216,7 +216,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
             waves.storms = null;
             return;
         }
-        var view = new Vector2(cam.transform.position.x, cam.transform.position.z);
+        var view = World.Of(new Vector2(cam.transform.position.x, cam.transform.position.z));
         double now = GameClock.World;
         using (Cost.Of("Sea.StormsAhead")) GatherStormsAhead(sky.seed, view);
         if (now - stormsLooked >= StormsLookEvery || now < stormsLooked)
@@ -464,8 +464,8 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         Shader.SetGlobalVectorArray(WaveAId, waveA);
         Shader.SetGlobalVectorArray(WaveBId, waveB);
         Shader.SetGlobalVectorArray(SeamTurnId, seamTurn);
-        bool seamSeen = System.Math.Abs(originX + (w.SeamEast ? 0.0 : World.Around) - World.East) < World.SeamBand + Reach.SeaReach;
-        Shader.SetGlobalVector(SeamId, new Vector4(World.East - World.SeamBand, 0.5f / World.SeamBand, w.SeamEast ? 0f : World.Around, seamSeen ? (w.SeamEast ? 1f : -1f) : 0f));
+        bool seamSeen = System.Math.Abs(originX + World.By.x + (w.SeamEast ? 0.0 : World.Around) - World.East) < World.SeamBand + Reach.SeaReach;
+        Shader.SetGlobalVector(SeamId, new Vector4(World.East - World.SeamBand - World.By.x, 0.5f / World.SeamBand, w.SeamEast ? 0f : World.Around, seamSeen ? (w.SeamEast ? 1f : -1f) : 0f));
         if (w.bend != null) w.bend.Pack(bendPacked);
         else System.Array.Clear(bendPacked, 0, bendPacked.Length);
         for (int i = 0; i < bendShown.Length; i++) bendShown[i] = new Vector4(bendPacked[i * 4], bendPacked[i * 4 + 1], bendPacked[i * 4 + 2], bendPacked[i * 4 + 3]);

@@ -372,7 +372,7 @@ public sealed partial class SeaWaves
     {
         atX = originX;
         atZ = originZ;
-        seamEast = originX >= World.West + World.Half;
+        seamEast = originX + World.By.x >= World.West + World.Half;
         double otherX = originX + (seamEast ? -World.Around : World.Around);
         for (int i = 0; i < drawn; i++)
         {
@@ -400,7 +400,7 @@ public sealed partial class SeaWaves
 
     public float SeamShare(double worldX)
     {
-        double u = worldX + (seamEast ? 0.0 : World.Around);
+        double u = worldX + World.By.x + (seamEast ? 0.0 : World.Around);
         double t = (u - (World.East - World.SeamBand)) / (2.0 * World.SeamBand);
         float s = t <= 0.0 ? 0f : t >= 1.0 ? 1f : (float)(t * t * (3.0 - 2.0 * t));
         return seamEast ? s : 1f - s;

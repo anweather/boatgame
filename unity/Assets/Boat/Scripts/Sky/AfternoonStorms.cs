@@ -45,7 +45,7 @@ public static class AfternoonStorms
         var lattice = new Vector2((float)((c + j * 0.5) * Storms.Spacing), (float)(j * Storms.Spacing * 0.8660254f));
         if (Heat(lattice) <= 0f && Heat(lattice + new Vector2(0f, -Storms.Spacing)) <= 0f) return isle;
         near ??= new List<IslandPlan>();
-        IslandPlan.Near(seed, lattice, Storms.Spacing, near);
+        IslandPlan.NearInWorld(seed, lattice, Storms.Spacing, near);
         float best = -1f;
         foreach (var plan in near)
         {

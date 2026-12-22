@@ -86,7 +86,8 @@ public sealed class BoatRig
         if (now - windHereAt >= PennantWindEvery || now < windHereAt)
         {
             windHereAt = now;
-            var m = WeatherAhead.At(sky.Seed, xz, now, Pace.Settings, sky.HourShift, Warmth.Latitude(xz.y), windSystems);
+            var inWorld = World.Of(xz);
+            var m = WeatherAhead.At(sky.Seed, inWorld, now, Pace.Settings, sky.HourShift, Warmth.Latitude(inWorld.y), windSystems);
             windHere = WeatherHere.Breeze(WeatherHere.Felt(sea.Weather, m.wind, m.local, m.still, sky.Seed, m.weather, Pace.Settings), now, sky.FirstBreezeNow).Wind;
         }
         return windHere * sea.Gust(at);

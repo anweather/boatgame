@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The game filling the sea's, the sky's, the far view's and the ice's faces (R19, as City/Game/CityFacesFilled fills the city's): once the game's assemblies load, after each face's reset and before any scene (R31), and in the Editor as it loads, the hulls (every Hull), the crew (Sailor.Mine, every Sailor, ThirdPersonView.Draws) and the islands (Islands.Instance's seed and surf beds) for the sea, the sea's level (SeaInScene) and the ice wall's mist (IceWall.See, R38) for the sky, the islands' seed for the far view, the weather's clock, the sea's height and surface and the ring waves' added water (W27) and where each boat this machine runs lies (HullsRunHere, #1380: afloat, not stowed, not asleep) for the ice (IceFaces, R38), the sea's wind as the wind over the land (WindOverLand, I33), and home's hour for the world's warmth (Warmth.HomeHourNow, W22). Only this file crosses from those four to the game.
+// The game filling the sea's, the sky's, the far view's and the ice's faces (R19, as City/Game/CityFacesFilled fills the city's): once the game's assemblies load, after each face's reset and before any scene (R31), and in the Editor as it loads, the hulls (every Hull), the crew (Sailor.Mine, every Sailor, ThirdPersonView.Draws) and the islands (Islands.Instance's seed and surf beds) for the sea, the sea's level (SeaInScene) and the ice wall's mist (IceWall.See, R38) for the sky, the islands' seed for the far view, the weather's clock, the sea's height and surface and the ring waves' added water (W27) and where each boat this machine runs lies in the world (HullsRunHere, #1380: afloat, not stowed, not asleep) for the ice (IceFaces, R38), the sea's wind as the wind over the land (WindOverLand, I33), and home's hour for the world's warmth (Warmth.HomeHourNow, W22). Only this file crosses from those four to the game.
 public static class SeaFacesFilled
 {
     static readonly ISea theSea = SeaInScene.Handed;
@@ -37,7 +37,7 @@ public static class SeaFacesFilled
         foreach (var b in Every<Boat>.All)
         {
             if (b.remote || b.Stowed || b.Body == null || b.Body.isKinematic) continue;
-            var p = b.Body.position;
+            var p = World.Of(b.Body.position);
             into.Add(new Vector2(p.x, p.z));
         }
     }

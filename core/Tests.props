@@ -258,6 +258,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SurfWashTests.cs" Project="sea" />
     <BoatTest Include="$(Game)Sea/Tests/SwellBendTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WhirlpoolTests.cs" Project="sea" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WorldShiftTests.cs" Project="sea" Why="the scene shifted from the world (world), its islands (landplan) and whirlpools (sea)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WhirlpoolSignsTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/GrownHomeSeaTests.cs" Project="sea" />
     <BoatTest Include="$(Game)Look/Tests/ForestShapeTests.cs" Project="look" />

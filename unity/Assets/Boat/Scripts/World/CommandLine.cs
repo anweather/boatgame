@@ -1,7 +1,9 @@
 // The game's command-line switches (R43), each named once with the module that owns it, what holds when it is not given, and the issue of the experiment it came from; the one file that reads the command line (the lint, tools/work/rules/switches.mjs).
 public static class CommandLine
 {
-    public static string[] Given => System.Environment.GetCommandLineArgs();
+    static string[] given;
+
+    public static string[] Given => given ??= System.Environment.GetCommandLineArgs();
 
     public static bool Has(string name) => System.Array.IndexOf(Given, name) >= 0;
 
@@ -19,7 +21,7 @@ public static class CommandLine
         new("-bench-own-weather", "measure", "off"),
         new("-bench-profile", "measure", "unset: no profile"),
         new("-bench-profile-frames", "measure", "300"),
-        new("-bench-profile-from", "measure", "unset: from the settle's end"),
+        new("-bench-profile-from", "measure", "unset: from the settle's end (begin: from the view's start; a number: that many seconds into the view)"),
         new("-bench-profile-stacks", "measure", "1"),
         new("-bench-sail", "measure", "unset: no sailing views"),
         new("-bench-sail-past", "measure", "off"),
@@ -38,6 +40,7 @@ public static class CommandLine
         new("-city-above-at", "measure", "unset: the market"),
         new("-city-at", "city", "unset: BOAT_CITY_AT, else the start's own"),
         new("-city-doors-away", "measure", "off"),
+        new("-city-unshifted", "measure", "off: the city's own scene stands shifted round its city (F38)"),
         new("-city-doors-away-joiner", "measure", "off"),
         new("-city-doors-film", "measure", "off"),
         new("-city-doors-test", "measure", "off"),

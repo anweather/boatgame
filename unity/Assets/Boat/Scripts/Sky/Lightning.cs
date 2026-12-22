@@ -395,19 +395,19 @@ public class Lightning : MonoBehaviour
         var systems = sky.Systems;
         for (int i = 0; i < systems.cellCount; i++)
             if (systems.cells[i].storm > 0.35f)
-                storms.Add(new StormAt { middle = systems.cells[i].at, radius = systems.cells[i].radius, storm = systems.cells[i].storm, rate = Storms.Flash(CellSize, systems.cells[i].storm, 0f), key = systems.cells[i].key });
+                storms.Add(new StormAt { middle = World.InScene(systems.cells[i].at), radius = systems.cells[i].radius, storm = systems.cells[i].storm, rate = Storms.Flash(CellSize, systems.cells[i].storm, 0f), key = systems.cells[i].key });
         for (int i = 0; i < Storms.Count(systems); i++)
         {
             var site = systems.sites[i];
-            if (site.flash > 0f && (site.at - new Vector2(eye.x, eye.z)).sqrMagnitude < 60000f * 60000f)
-                storms.Add(new StormAt { middle = site.at, radius = Storms.Radius(site.size) * Storms.TopsWide, storm = site.size, rate = site.flash, key = site.key });
+            if (site.flash > 0f && (World.InScene(site.at) - new Vector2(eye.x, eye.z)).sqrMagnitude < 60000f * 60000f)
+                storms.Add(new StormAt { middle = World.InScene(site.at), radius = Storms.Radius(site.size) * Storms.TopsWide, storm = site.size, rate = site.flash, key = site.key });
         }
         for (int i = 0; systems.line != null && i < systems.line.count; i++)
         {
             var disc = systems.line.discs[i];
             float rate = Storms.Flash(disc.size, disc.storm, disc.towers);
-            if (rate > 0f && (disc.at - new Vector2(eye.x, eye.z)).sqrMagnitude < 60000f * 60000f)
-                storms.Add(new StormAt { middle = disc.at, radius = Storms.Radius(disc.size) * Storms.TopsWide, storm = disc.size, rate = rate, key = systems.line.keys[i] });
+            if (rate > 0f && (World.InScene(disc.at) - new Vector2(eye.x, eye.z)).sqrMagnitude < 60000f * 60000f)
+                storms.Add(new StormAt { middle = World.InScene(disc.at), radius = Storms.Radius(disc.size) * Storms.TopsWide, storm = disc.size, rate = rate, key = systems.line.keys[i] });
         }
     }
 

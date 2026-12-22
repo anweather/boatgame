@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The world's size and its wrap (W02): 40 of the islands' squares around (240 km), east to west, so sailing east past the seam brings you back from the west; 20 squares (120 km) from the southern edge to the northern, which are only named here (W03, W04). The seam runs along a squares' edge 117 km east of the home island's square, so the home island is near the middle, far from it; home's place (HomeCentre, C153), the fixed point the weather, the storms, the fog, the chart, the home lane and the island maker's great sites read, apart from the home island's middle, which the islands' plan sets to it today.
+// The world's size and its wrap (W02): 40 of the islands' squares around (240 km), east to west, so sailing east past the seam brings you back from the west; 20 squares (120 km) from the southern edge to the northern, which are only named here (W03, W04). The seam runs along a squares' edge 117 km east of the home island's square, so the home island is near the middle, far from it; home's place (HomeCentre, C153), the fixed point the weather, the storms, the fog, the chart, the home lane and the island maker's great sites read, apart from the home island's middle, which the islands' plan sets to it today. A scene may stand shifted from the world (F38): By is the world's place of the scene's origin, set once as such a scene loads (the city's own scene, round its city, so nothing near the eye holds a number of 100 km); Of gives the world's place of a scene's place, which every lookup fixed by the world's place asks with, and InScene a world's place in the scene.
 public static class World
 {
     public const int SquaresAround = 40, SquaresNorthSouth = 20;
@@ -10,6 +10,18 @@ public static class World
     public const float South = -10.5f * Square, North = South + NorthSouth;
     public const float SeamBand = 20000f;
     public static readonly Vector2 HomeCentre = new Vector2(0f, 300f);
+
+    public static Vector2 By { get; private set; }
+
+    public static void ShiftTo(Vector2 by) => By = by;
+
+    public static Vector2 Of(Vector2 scene) => new Vector2(scene.x + By.x, scene.y + By.y);
+
+    public static Vector3 Of(Vector3 scene) => new Vector3(scene.x + By.x, scene.y, scene.z + By.y);
+
+    public static Vector2 InScene(Vector2 world) => new Vector2(world.x - By.x, world.y - By.y);
+
+    public static Vector3 InScene(Vector3 world) => new Vector3(world.x - By.x, world.y, world.z - By.y);
 
     public static float Wrap(float x)
     {

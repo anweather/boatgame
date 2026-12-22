@@ -250,7 +250,7 @@ public class HelmHud : MonoBehaviour
         }
         var cam = Camera.main;
         if (cam != null && theSky.Here && GUI.Button(new Rect(x, y, 104, 20), "storm in 10 min"))
-            WeatherAhead.StormIn(theSky.Seed, new Vector2(cam.transform.position.x, cam.transform.position.z), 600f);
+            WeatherAhead.StormIn(theSky.Seed, World.Of(new Vector2(cam.transform.position.x, cam.transform.position.z)), 600f);
         if (GUI.Button(new Rect(x + 108, y, 58, 20), "defaults")) Pace.Use(PaceSettings.Default);
         if (GUI.Button(new Rect(x + 170, y, 40, 20), "keep")) Pace.Keep();
     }

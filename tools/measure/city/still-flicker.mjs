@@ -1,18 +1,19 @@
 #!/usr/bin/env node
-// The near ground's static and the hands' flicker (F35), in the open Editor's Play mode at a great city (Mawas, bone:13, by default): the city scene played, the player stood on the main street looking down at the paving close by, on a green looking down at its grass, in a back lane looking down at its dirt, and on the quay with both hands held out in first person; the game's clock held, so nothing in the view moves, and two pictures taken a few frames apart in each, and how speckled the first is (the share of pixels more than 24 of 255 from the median of their 3x3). The change between them (the mean of every pixel's largest channel difference, and the share of pixels that moved by more than 8 of 255) is the flicker: a still view should read 0. Each view is taken as the game draws it and again with each suspect switched off in turn: the renderer's ambient occlusion (SSAO), and its noise set to the fixed interleaved gradient in place of the blue noise URP moves every frame; --suspects names them (as-is,no-ssao,ssao-fixed,no-grass: the grass's shells hidden, GrassShells.Hidden). Pictures into <folder>/<suspect>/<view>-a.png and -b.png, a table on the screen and in <folder>/flicker.txt.
+// The near ground's static and the hands' flicker (F35), in the open Editor's Play mode at a great city (Mawas, bone:13, by default): the city scene played, the player stood on the main street looking down at the paving close by, on a green looking down at its grass, in a back lane looking down at its dirt, and on the quay with both hands held out in first person; the game's clock held, so nothing in the view moves, and two pictures taken a few frames apart in each, and how speckled the first is (the share of pixels more than 24 of 255 from the median of their 3x3). The change between them (the mean of every pixel's largest channel difference, and the share of pixels that moved by more than 8 of 255) is the flicker: a still view should read 0. Each view is taken as the game draws it and again with each suspect switched off in turn: the renderer's ambient occlusion (SSAO), and its noise set to the fixed interleaved gradient in place of the blue noise URP moves every frame; --suspects names them (as-is,no-ssao,ssao-fixed,no-grass: the grass's shells hidden, GrassShells.Hidden). Pictures into <folder>/<suspect>/<view>-a.png and -b.png, a table on the screen and in <folder>/flicker.txt. Each view also says where the eye stands in the scene and how far the scene stands shifted from the world (F38: the city's own scene stands round its city); --unshifted takes the views in the scene unshifted, as before F38, the before beside it.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = 'node tools/measure/city/still-flicker.mjs <folder> [--at bone:13] [--suspects as-is,no-ssao,ssao-fixed]';
+const usage = 'node tools/measure/city/still-flicker.mjs <folder> [--at bone:13] [--suspects as-is,no-ssao,ssao-fixed] [--unshifted]';
 const args = process.argv.slice(2);
 if (!args[0] || args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const folder = path.resolve(args[0]);
 const at = flag('--at', 'bone:13');
 const suspects = flag('--suspects', 'as-is,no-ssao,ssao-fixed,no-grass').split(',');
+const unshifted = args.includes('--unshifted');
 const city = 'Assets/Boat/Scenes/Modules/City.unity';
 const world = 'Assets/Boat/Scenes/SailingTest.unity';
 const inv = 'System.Globalization.CultureInfo.InvariantCulture';
@@ -29,7 +30,7 @@ const views = {
 };
 
 const diff = (a, b) => {
-  const r = spawnSync('python', ['-c', `
+  const r = spawnSync(process.platform === 'win32' ? 'python' : 'python3', ['-c', `
 import sys
 from PIL import Image, ImageChops
 a = Image.open(sys.argv[1]).convert('RGB'); b = Image.open(sys.argv[2]).convert('RGB')
@@ -53,7 +54,7 @@ try {
   await take('still-flicker.mjs');
   await editor.ready();
   if (await editor.playing()) await editor.stopPlay();
-  await editor.evaluate(`System.Environment.SetEnvironmentVariable("BOAT_CITY_AT", "${at}"); UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${city}"); return 1;`);
+  await editor.evaluate(`System.Environment.SetEnvironmentVariable("BOAT_CITY_AT", "${at}"); System.Environment.SetEnvironmentVariable("BOAT_CITY_UNSHIFTED", ${unshifted ? '"1"' : 'null'}); UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${city}"); return 1;`);
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 1f && CityScene.Instance != null' });
   await editor.until('return CityScene.Instance.Arrived;', { seconds: 300, every: 1000, what: 'the city laid and the player on its quay' });
   await ev('SkyInScene.Handed.InScene.ShiftHour(UnityEngine.Mathf.Repeat(11f - SkyInScene.Handed.InScene.hour, 24f)); return 1;');
@@ -67,6 +68,8 @@ try {
         await ev('GameClock.Hold(false); return 1;');
         await ev(where);
         await editor.frames(40);
+        const eye = await ev('var q = UnityEngine.Camera.main.transform.position; return string.Format(inv, "({0:0.0}, {1:0.0}, {2:0.0}) in the scene, the scene shifted by ({3:0}, {4:0}), its largest {5:0} m", q.x, q.y, q.z, World.By.x, World.By.y, UnityEngine.Mathf.Max(UnityEngine.Mathf.Abs(q.x), UnityEngine.Mathf.Abs(q.z)));');
+        console.log(`  ${suspect.padEnd(10)} ${name.padEnd(6)} the eye at ${eye}`);
         await ev('GameClock.Hold(true); return 1;');
         await editor.frames(10);
         const a = path.join(folder, suspect, `${name}-a.png`), b = path.join(folder, suspect, `${name}-b.png`);
@@ -88,6 +91,6 @@ try {
 finally {
   await editor.evaluate('GameClock.Hold(false); return 1;').catch(() => { });
   await editor.stopPlay().catch(() => { });
-  await editor.evaluate(`System.Environment.SetEnvironmentVariable("BOAT_CITY_AT", null); UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${world}"); return 1;`).catch(() => { });
+  await editor.evaluate(`System.Environment.SetEnvironmentVariable("BOAT_CITY_AT", null); System.Environment.SetEnvironmentVariable("BOAT_CITY_UNSHIFTED", null); UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${world}"); return 1;`).catch(() => { });
 }
 process.exit(done ? 0 : 1);

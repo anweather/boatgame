@@ -206,7 +206,7 @@ public partial class Islands : MonoBehaviour
     void Look(bool atOnce)
     {
         Eyes(eyes);
-        IslandPlan.Focus = eyes[0];
+        IslandPlan.Focus = World.Of(eyes[0]);
         IslandPlan.FocusSeed = seed;
         outlineNear = false;
         for (int e = 0; e < eyes.Count; e++)

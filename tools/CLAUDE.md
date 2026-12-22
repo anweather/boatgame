@@ -505,7 +505,9 @@ shows what changed.
   allocation call stacks (`<folder>/<view>.raw`, `-bench-profile-frames`, 300) after its measured seconds, so the count
   above is not touched; `tools/measure/garbage-sites.cs`, run in the open Editor with `GARBAGE_RAW` and `GARBAGE_OUT`
   replaced by the `.raw` and a table's path (`sed` then `unity command eval --result-only --timeout 600 -- "$code"`),
-  writes every `GC.Alloc` summed by the marker over it and its call stack, bytes a frame, largest first.
+  writes every `GC.Alloc` summed by the marker over it and its call stack, bytes a frame, largest first. A long view such as a
+  sail-in is profiled where its garbage is with `-bench-profile-from <seconds>` (or `begin`), which starts the
+  profile that far into the view, during the measured seconds (B532: the ice wall's garbage was mid-sail, not at the end).
 - **What costs the main thread:** every Update, LateUpdate, FixedUpdate and
   OnGUI of ours opens with `using var cost = Cost.Of("Class.Method");`
   (`Scripts/World/Cost.cs`); the benchmark writes each view's costs beside its
