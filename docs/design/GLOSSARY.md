@@ -1662,6 +1662,12 @@ and the sailing word follows once in brackets.
 : A stretch of beach a boat can come in to from the open sea (D26): nothing shoaler than 0.8 m until the last 40 m,
   and sand you can walk up. Every island has at least one.
 
+**Land's litter**
+: What a treed island sheds into the sea: palm fronds, coconuts, broken branches and leaves (#1127, `LandLitter`, behind
+  `-land-litter`), let go from its downwind shore, carried off by the wind and the currents, thinning with distance until
+  each piece sinks. None from an island with no trees. Thicker means nearer; with no current running, land lies upwind of
+  it. Not the forest's **leaf litter**, which lies on the ground.
+
 **Lash**
 : Join with rope. A pole across two boats lashes them into one **craft**
   (D9).
@@ -2104,6 +2110,11 @@ and the sailing word follows once in brackets.
   0.6 at the foot of a cliff or a wall on one side, less in a gully. Worked out once for an island from its heights, and
   the share of the sky's light its ground and grass take there (behind `-sky-openness`). Not the screen's ambient
   occlusion (the **ground's shade**, a crease a metre wide).
+
+**Slack weed**
+: Floating weed lying in the **slack** between two **wind belts** (#1324, `SlackWeedField`, behind `-slack-weed`): golden-brown
+  rows 20 to 60 m long along the belt's wind, with a stray frond, coconut or plank, thickest over the belts' edge and gone
+  a kilometre past the slack. More and more of it says the light air is near. Not kelp, which grows from the bottom.
 
 **Slam**
 : A hull coming down hard on the water off a wave's top, measured in the
