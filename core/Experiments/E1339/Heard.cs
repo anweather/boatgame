@@ -143,6 +143,21 @@ public static class Heard
         return ((peak - first) * step, (last - first) * step, lumps, swing);
     }
 
+    public static double Swing(float[] x)
+    {
+        var env = Envelope(x, 0.1);
+        double top = env.Max();
+        var alive = env.Where(v => v > top - 60.0).OrderBy(v => v).ToArray();
+        return alive.Length > 4 ? Percentile(alive, 0.9) - Percentile(alive, 0.1) : 0.0;
+    }
+
+    static double Percentile(double[] sorted, double q)
+    {
+        double at = q * (sorted.Length - 1);
+        int i = (int)at;
+        return i + 1 < sorted.Length ? sorted[i] + (sorted[i + 1] - sorted[i]) * (at - i) : sorted[i];
+    }
+
     public static double[,] Picture(float[] x, int from, int count)
     {
         const int size = 512, bands = 20;
@@ -244,7 +259,7 @@ public static class Heard
 
     static void Encode(string wav, string mp3)
     {
-        var run = Process.Start(new ProcessStartInfo("ffmpeg", $"-loglevel error -y -i \"{wav}\" -ac 1 -ar 22050 -codec:a libmp3lame -b:a 48k -map_metadata -1 \"{mp3}\"") { UseShellExecute = false });
+        var run = Process.Start(new ProcessStartInfo("ffmpeg", $"-loglevel error -y -i \"{wav}\" -ac 1 -ar 22050 -codec:a libmp3lame -b:a 32k -map_metadata -1 \"{mp3}\"") { UseShellExecute = false });
         run.WaitForExit();
         if (run.ExitCode != 0) throw new InvalidOperationException($"ffmpeg could not make {mp3}");
     }
