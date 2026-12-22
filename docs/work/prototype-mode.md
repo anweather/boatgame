@@ -50,8 +50,9 @@ Each round is a commit whose subject begins `#<issue> round <n>`, for example `#
   off by default, the game's clock read only through its one clock, no comments in code, and the rest.
 - **In full mode** (any other branch, or `--full`) a structure finding is an error unless it is one of today's known
   ones, listed in a file the way the old comments were: a known one is a warning, a new or a grown one fails.
-- **The merge always runs the full lint**, whatever the branch (`tools/work/merge.mjs` passes `--full`). So
-  nothing a round put off reaches the main line unseen.
+- **The merge always runs the full lint**, whatever the branch (`tools/work/merge.mjs` passes `--full`, and so does
+  the check GitHub runs on a pull request, `.github/workflows/checks.yml`). So nothing a round put off reaches the main
+  line unseen.
 - `--prototype` forces prototype mode on any branch, to see what a look branch would get.
 
 On a prototype line the lint also prints, for each code file the branch changed, whether it has a **plain half

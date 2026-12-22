@@ -2639,3 +2639,13 @@ and the sailing word follows once in brackets.
   a sound with no life, bubbles laid on) apart; a clip's distance from a set is how far its fingerprint lies from the
   set's middle, inside when no farther than the set's own farthest member. A **bank** is one clip of **pieces** cut
   from real recordings, which the mixer lays end to end, seeded, into the loop the game plays (`-sound-3`).
+
+**Prototype line**, a **round**, what a prototype **owes**, and the **loop** (build, measure, learn)
+: A **prototype line** is a branch for trying a look, named `look/<issue>-<name>` (#1542, `docs/work/prototype-mode.md`):
+  there the lint's structure rules only count and warn (**prototype mode**); everywhere else, and always at the merge, the
+  **full lint** holds them. A **round** is one try on it: a change, built and looked at, committed as `#<issue> round <n>:
+  ...`. What a prototype **owes** is its tidy-up: a prototype whose code came to `develop` behind its switch, off by
+  default, has a line in `tools/work/prototypes.txt` (its switch, its experiment, its tidy-up's issue, the day it began)
+  until the tidy-up is done; till then its switch may not go on by default nor its code lose its switch. The **loop** is a
+  round seen as three parts: **build** (compiling), **measure** (pictures and checks) and **learn** (the wait until the next
+  round begins, the looking and deciding); `tools/work/rounds.mjs` times each.
