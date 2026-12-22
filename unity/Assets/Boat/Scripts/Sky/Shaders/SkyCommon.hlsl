@@ -1030,7 +1030,7 @@ float3 GoldHeld(float3 c, float gold)
 }
 
 static const float SeaValleyDark = 0.35, SeaValleyRise = 1.6, SeaValleyHeight = 1400.0;
-static const float RimBodyKept = 0.3, RimDeepens = 2.5;
+static const float RimBodyKept = 0.3, RimDeepens = 2.5, RimThroughHaze = 0.85;
 
 float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
 {
@@ -1057,6 +1057,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float transmit = 1.0;
     float3 light = 0.0;
     float weighted = 0.0, weight = 0.0, high = 0.0;
+    float3 rimSeen = 0.0;
     int empty = 0;
     for (int i = 0; i < 220; i++)
     {
@@ -1112,7 +1113,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
                 ambient *= lerp(1.0, _CloudGold.y, gold);
                 sunlit = max(exp(-od), lerp(0.65, FluffFloor, saturate(_CloudFluff)) * exp(-0.22 * od) * body * kept * lerp(1.0, _CloudGold.y, gold)) * phase;
             }
-            [branch] if (rim > 0.0) sunlit += rimLobe * exp(-_CloudRim.w * od) * (1.0 - storm);
+            float rimHere = 0.0;
+            [branch] if (rim > 0.0) { rimHere = rimLobe * exp(-_CloudRim.w * od) * (1.0 - storm); sunlit += rimHere; }
             float3 l = sunHere * _CloudLight * (sunlit + seep * body * lerp(1.0, _CloudGold.y, gold)) * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y) * (1.0 - breaks)) * (1.0 - MurkSun * _StormMurk) + ambient + FlashInCloud(p)
                 + underGlow * exp(-BreakGlowThrough * od) * saturate(1.0 - local * 3.0);
             [branch] if (gold > 0.0) l = GoldHeld(l, gold);
@@ -1120,6 +1122,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             float sigma = dens * _CloudDensity;
             float tr = exp(-sigma * ds);
             light += transmit * l * (1.0 - tr);
+            [branch] if (rim > 0.0) rimSeen += transmit * (1.0 - tr) * sunHere * _CloudLight * rimHere;
             weighted += transmit * (1.0 - tr) * t;
             high += transmit * (1.0 - tr) * p.y;
             weight += transmit * (1.0 - tr);
@@ -1133,6 +1136,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float haze = smoothstep(12000.0, 58000.0, far) * 0.92 * (1.0 - HazeLessHigh * smoothstep(HazeHighFrom, HazeHighTo, height));
     float3 own = light / max(1.0 - transmit, 1e-4);
     light = lerp(light, FarCloudMeltsInto(d, behind, own) * (1.0 - transmit), haze);
+    [branch] if (rim > 0.0) light += rimSeen * haze * RimThroughHaze;
     return float4(light, transmit);
 }
 
