@@ -121,4 +121,18 @@ public class BoltShapeTests
         }
         Assert.That(low / lows, Is.LessThan(high / highs));
     }
+
+    [Test]
+    public void TodaysBoltWandersFromHeadToFootMostAtItsMiddle()
+    {
+        var path = BoltShape.Wandered(1, 5, 12, Head, Foot, 130f, 1f, new Vector3[18]);
+        Assert.That(Vector3.Distance(path[0], Head), Is.LessThan(1e-3f));
+        Assert.That(Vector3.Distance(path[17], Foot), Is.LessThan(1e-3f));
+        for (int i = 0; i < path.Length; i++)
+        {
+            float t = i / 17f, aside = Vector3.Distance(path[i], Vector3.Lerp(Head, Foot, t));
+            Assert.That(aside, Is.LessThanOrEqualTo(Mathf.Sin(t * Mathf.PI) * 130f * 0.71f + 1e-3f));
+        }
+        Assert.That(BoltShape.Wandered(1, 5, 12, Head, Foot, 130f, 1f, new Vector3[18]), Is.EqualTo(path));
+    }
 }

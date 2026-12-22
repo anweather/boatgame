@@ -12,6 +12,7 @@ public static class BoltShape
     public const float ShortestReach = 0.16f, LongestReach = 0.34f, ShorterLower = 0.6f;
     public const float LeastDroop = 0.45f, MostDroop = 0.8f;
     public const float DimmestBranch = 0.33f, BrightestBranch = 0.5f;
+    public const float BranchTipLit = 0.3f, BranchTipWide = 0.35f, FirstStrokeLasts = 0.04f;
 
     const int BendAt = 100, KinkAt = 200, CountAt = 300, BranchAt = 400;
 
@@ -20,6 +21,18 @@ public static class BoltShape
         var branches = new Vector3[MostBranches][];
         for (int b = 0; b < MostBranches; b++) branches[b] = new Vector3[BranchPoints];
         return branches;
+    }
+
+    public static float FirstStroke(float since) => Mathf.Exp(-since / FirstStrokeLasts);
+
+    public static Vector3[] Wandered(int seed, int key, long spell, Vector3 head, Vector3 foot, float height, float share, Vector3[] path)
+    {
+        for (int i = 0; i < path.Length; i++)
+        {
+            float t = i / (path.Length - 1f), wander = Mathf.Sin(t * Mathf.PI) * height * share;
+            path[i] = Vector3.Lerp(head, foot, t) + new Vector3(Unit(seed, key, spell, 10 + i) - 0.5f, 0f, Unit(seed, key, spell, 40 + i) - 0.5f) * wander;
+        }
+        return path;
     }
 
     public static float Unit(int seed, int key, long spell, int i) => Seeded.Unit(seed, unchecked(key + 1), (int)spell, i);
