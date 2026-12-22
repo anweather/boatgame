@@ -15,6 +15,22 @@ public class BoatForceTests
     }
 
     [Test]
+    public void AWindFromAsternKeepsTheSailOnTheSideItWasUntilItIsSquaredAgain()
+    {
+        var sail = new Sail(BoatDesign.Raft) { sheet = 45f };
+        var body = new PlainBody { mass = 820f };
+        for (int i = 0; i < 60; i++) sail.Apply(body, new Vector3(-5f, 0f, 0f), Step);
+        Assert.Less(sail.Boom, -40f, "a beam wind from the right swings her sail to the left");
+        var astern = new Vector3(0.5f, 0f, 5f);
+        for (int i = 0; i < 60; i++) sail.Apply(body, astern, Step);
+        Assert.Less(sail.Boom, 0f, "a wind from nearly astern on the other quarter leaves it where it was");
+        sail.Square();
+        Assert.AreEqual(0f, sail.Boom);
+        for (int i = 0; i < 60; i++) sail.Apply(body, astern, Step);
+        Assert.Greater(sail.Boom, 40f, "squared, it swings to the side that wind wants");
+    }
+
+    [Test]
     public void ASquareSailOnABeamReachDrivesAheadAndPushesToLeeward()
     {
         var sail = new Sail(BoatDesign.Raft) { sheet = 45f };
