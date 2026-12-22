@@ -97,11 +97,13 @@ public class ChartSheet : MonoBehaviour
         Hands();
     }
 
+    byte[] flipped;
+
     void Show(ChartPicture p, bool redrawn)
     {
         (older, newer) = (newer, older);
         if (newer.width != p.width || newer.height != p.height) newer.Reinitialize(p.width, p.height);
-        var flipped = new byte[p.rgb.Length];
+        if (flipped == null || flipped.Length != p.rgb.Length) flipped = new byte[p.rgb.Length];
         int row = p.width * 3;
         for (int y = 0; y < p.height; y++) System.Buffer.BlockCopy(p.rgb, y * row, flipped, (p.height - 1 - y) * row, row);
         newer.LoadRawTextureData(flipped);
