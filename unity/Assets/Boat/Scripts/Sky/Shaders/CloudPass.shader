@@ -246,8 +246,8 @@ Shader "Hidden/Boat/Cloud Pass"
                 float3 o = float3(0.0, Earth + _WorldSpaceCameraPos.y, 0.0);
                 float start, end;
                 if (!CloudLayerAlong(o, d, start, end)) discard;
-                float4 at = TransformWorldToHClip(_WorldSpaceCameraPos + d * max(start, 1.0));
-                depth = at.z / at.w;
+                float4 entered = TransformWorldToHClip(_WorldSpaceCameraPos + d * max(start, 1.0));
+                depth = entered.z / entered.w;
                 bool inside;
                 float2 at = ViewUV(d, _CloudViewRight, _CloudViewUp, _CloudViewForward, _CloudViewTan, inside);
                 if (!inside) discard;
