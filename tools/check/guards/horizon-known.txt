@@ -20,3 +20,4 @@ alt-60m-0000-sun flat @pc the moonless night sea 0.4 to 1.2 km off from 60 m, ab
 alt-60m-0000-away flat @pc noisy the same moonless night sea from 60 m looking away from where the sun set: three takes of the same code read 6.9 to 9.0 against 8 on the PC (2026-12-19, F27), noise straddling the limit
 hz-0000-storm block @mac noisy the night storm sea from 1.7 m: develop's own build read 0.17, 0.24 and 0.24 against 0.2, the batch's 0.23 to 0.25, pictures a quarter of a grey level apart (2026-12-20, the curator's ruling), noise straddling the limit
 hz-2000-storm block @mac noisy the same view's twin: 0.15 to 0.22 in takes of one build (2026-12-20, the curator's ruling), noise straddling the limit
+near-palm-sunset flat noisy the sunset sea seen past the palms a touch darker under the deeper sky made the default (#1519): 8.17 against 8.0 on the PC, the pictures the same by eye; accepted, the curator's ruling 2026-12-22
