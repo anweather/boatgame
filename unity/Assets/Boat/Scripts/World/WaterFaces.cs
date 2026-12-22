@@ -6,6 +6,11 @@ public interface IWaterSurface
     void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity);
 }
 
+public interface ISteadyWater
+{
+    Vector3 SteadyFlow(Vector3 at);
+}
+
 public interface IBreakingWater
 {
     bool Breaks { get; }

@@ -75,6 +75,8 @@ public sealed class BoatStep
         Rudder = new Rudder(d);
     }
 
+    public static void DampedInTheWater(IBody body, BoatDesign d, Vector3 water) => body.AddForce(body.Mass * d.LinearDamping * new Vector3(water.x, 0f, water.z));
+
     public static float WaterlineOf(BoatDesign d) => -d.depth * 0.5f;
 
     public static float MastOffset(BoatDesign d, int m) => m == 0 ? 0f : (m % 2 == 1 ? 1f : -1f) * ((m + 1) / 2) * d.mastSpread;
@@ -176,6 +178,7 @@ public sealed class BoatStep
 
         Bilge.bailers = bailing + buckets + (CrewBail(design) ? 1 : 0);
         Bilge.ported = Ports(design, dt);
+        if (design.awash) DampedInTheWater(body, design, hull.SteadyFlow);
         Bilge.Step(body, hull, dt);
         Watch.Step(body, Bilge, dt);
         Oars.Swift(new Vector2(wind.x, wind.z).magnitude);

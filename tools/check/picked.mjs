@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // The picked set (T97, T105): the core's test projects a change runs, read from the projects' own module rows (core/Tests.props, core/Tests.<Module>/, core/GameModules.props) and the path rows of tools/work/test-modules.txt, printed and run side by side; a file in no module runs them all; --check every file a project compiles selects that project.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readMap } from '../work/rules/modules.mjs';
 import { readTestMap, survey } from '../lib/picked.mjs';
-import { longClasses, hashed, dotnetVersion, readRecord, writeRecord, pending, readTrxFolder, settle, withTrx, recordFile } from '../lib/longpass.mjs';
+import { longClasses, hashed, dotnetVersion, readRecord, writeRecord, pending, readTrxFolder, settle, slowest, timesOf, withTrx, recordFile } from '../lib/longpass.mjs';
 import { check as checkProjects, checkSelects, layout, pickProjects, pickLong, longWhere, intersect, short, classesOf, restProject, isModuleProject } from '../lib/testprojects.mjs';
 import { developTip } from '../lib/branches.mjs';
 import { longTests, namedBy } from '../lib/longnamed.mjs';
@@ -34,6 +34,8 @@ const usage = `node tools/check/picked.mjs [base] [--to <rev>] [--as <path,...>]
   --classes        the test classes of the picked projects, a line each
 node tools/check/picked.mjs --check       every file a test project compiles selects that project, and the test projects'
                                               own check (tools/check/test-projects.mjs --check)
+node tools/check/picked.mjs --slowest [20] <folder or .trx ...>   the slowest tests of a run's results (T122), a table: the
+                                              long set's are in .cache/long-runs/<when>/ after --long --run
 node tools/check/picked.mjs --stops <run>/*.trx   the stops one could set (tools/work/test-modules.txt), with the seconds of
                                               tests each cuts, from a run's results (dotnet test core --logger trx)`;
 const args = process.argv.slice(2);
@@ -102,6 +104,7 @@ function main() {
     process.exit(problems.length ? 1 : 0);
   }
   if (args.includes('--stops')) { stops(ctx, L); process.exit(0); }
+  if (args.includes('--slowest')) { slowestTable(); process.exit(0); }
   const base = args.find((a, i) => !a.startsWith('--') && !['--to', '--as', '--again'].includes(args[i - 1])) ?? developTip;
   const to = opt('--to');
   const as = opt('--as');
@@ -168,6 +171,17 @@ function main() {
     console.log(named.length ? `long tests that name the change, not run here: ${named.map((x) => x.c).join(', ')}; node tools/check/long.mjs ${as ? `--as ${as} ` : ''}--run runs them` : 'long tests that name the change: none');
   }
   process.exit(failed ? 1 : 0);
+}
+
+function slowestTable() {
+  const n = Number(opt('--slowest')) || 20;
+  const files = args.filter((a) => a.endsWith('.trx'));
+  for (const d of args.filter((a) => !a.startsWith('--') && !a.endsWith('.trx') && a !== String(n) && existsSync(a))) files.push(...readdirSync(d).filter((x) => x.endsWith('.trx')).map((x) => path.join(d, x)));
+  const all = files.map((f) => timesOf(readFileSync(f, 'utf8')));
+  const total = all.flat().reduce((a, t) => a + t.seconds, 0);
+  console.log(`| # | test | seconds | outcome |\n|---|---|---|---|`);
+  slowest(all, n).forEach((t, i) => console.log(`| ${i + 1} | ${t.test} | ${t.seconds.toFixed(1)} | ${t.outcome} |`));
+  console.log(`${all.flat().length} tests in ${files.length} result files, ${Math.round(total)} s summed (the projects run side by side, so the wall time is less)`);
 }
 
 export function secondsOf(files) {

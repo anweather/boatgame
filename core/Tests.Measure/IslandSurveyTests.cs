@@ -88,4 +88,25 @@ public class IslandSurveyTests
         var sal = Stops().Find(x => x.name == "crossing7-Sal");
         Assert.Greater(sal.reach, IslandSurvey.ReachOf(sal.recipe) * 1.3f);
     }
+
+    [Test]
+    public void HomeTheForestAndTheWreckAreFramedToTheirFarthestDrawnLandAndTheVillage()
+    {
+        var plans = new Dictionary<string, IslandPlan> { ["home"] = IslandPlan.Home(1), ["forest"] = IslandPlan.Forest(1), ["wreck"] = IslandPlan.Wreck(1) };
+        foreach (var kv in plans)
+        {
+            var p = kv.Value;
+            float reach = IslandSurvey.DrawnReach(p), farthest = 0f;
+            for (float z = -p.half * 2f; z <= p.half * 2f; z += 3f)
+                for (float x = -p.half * 2f; x <= p.half * 2f; x += 3f)
+                    if (p.Height(p.centre + new Vector2(x, z)) > 0f) farthest = Mathf.Max(farthest, new Vector2(x, z).magnitude);
+            TestContext.Out?.WriteLine($"{kv.Key}: the plan's radius {IslandSurvey.ReachOf(p):0} m, its land out to {farthest:0} m, the village to {(p.villageRound > 0f ? (p.village - p.centre).magnitude + p.VillageReach : 0f):0} m, framed to {reach:0} m");
+            Assert.GreaterOrEqual(reach, farthest, kv.Key);
+            if (p.villageRound > 0f) Assert.GreaterOrEqual(reach, (p.village - p.centre).magnitude + p.VillageReach, kv.Key);
+            Assert.Less(reach, farthest + 40f + p.VillageReach, kv.Key);
+        }
+        var s = Stops();
+        Assert.AreEqual(IslandSurvey.DrawnReach(plans["home"]), s[0].reach);
+        Assert.AreEqual(IslandSurvey.DrawnReach(plans["forest"]), s[1].reach);
+    }
 }

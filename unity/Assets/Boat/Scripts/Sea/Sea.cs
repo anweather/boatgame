@@ -19,7 +19,7 @@ using UnityEngine.Rendering;
 // and everything that lays itself by that place the same frame must see it moved. The small waves
 // once read it a frame late, and the whole sea flickered for one frame at every step of the mesh.)
 [DefaultExecutionOrder(-100)]
-public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
+public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteadyWater
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
@@ -42,6 +42,12 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
 
     public readonly WhirlpoolWaters whirlpools = new WhirlpoolWaters();
     public readonly SeaCurrentWaters currents = new SeaCurrentWaters();
+
+    public Vector3 SteadyFlow(Vector3 at)
+    {
+        currents.Around(seed, new Vector2(at.x, at.z));
+        return currents.Flow(at);
+    }
 
     internal static Sea Instance { get; private set; }
 

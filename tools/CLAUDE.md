@@ -713,7 +713,7 @@ players, the frame rate against last night's, the errors, the commits since. A l
 `C:\Users\Andrew\Nightly\summary.md`. `lib/nightly.mjs` makes the page (`lib/nightly.test.mjs`).
 
 - **After each batch (T64):** the curator, once a batch is pushed, starts `node tools/make/nightly.mjs --after-batch` (from any
-  clone; it works in the nightly's own clone, at the tip of `develop`): the slow set (the core's plain set and its long set, T105, the long set by `check/picked.mjs --all --long --run`, so a class that passed in the clone on the same inputs is skipped and named, T128, `--fresh` runs it all; every
+  clone; it works in the nightly's own clone, at the tip of `develop`): the slow set (the Editor's tests, every class and its long tests, `check/tests.mjs --all`, T96, so a core class the Editor answers differently is seen; the core's plain set and its long set, T105, the long set by `check/picked.mjs --all --long --run`, so a class that passed in the clone on the same inputs is skipped and named, T128, `--fresh` runs it all; every
   guard, the full scripted run, the golden views, two players plain and with hands, three players, and three rounds of
   the frame rate only when no other clone's tool has held the graphics lock in the last ten minutes,
   `lock.mjs heldBesides`, read from `boatgame-graphics.lock.last`, which a tool writes as it frees the lock; no
