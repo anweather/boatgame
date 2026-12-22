@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// The clear sky deepened upward (experiment #1519): off by default, the line's pale band kept, the top darker and richer, gone once the sun is down.
+// The clear sky deepened upward (#1519): on by default, off with -sky-flat, the line's pale band kept, the top darker and richer, gone once the sun is down.
 public class SkyDeepTests
 {
     static readonly Vector3 Sun = new Vector3(0.5f, 0.866f, 0f).normalized;
@@ -22,9 +22,11 @@ public class SkyDeepTests
     static float Saturation(Vector3 c) => 1f - Mathf.Min(c.x, Mathf.Min(c.y, c.z)) / Mathf.Max(c.x, Mathf.Max(c.y, c.z));
 
     [Test]
-    public void OffUnlessAskedFor()
+    public void OnUnlessFlatAskedFor()
     {
-        Assert.That(SkyDeep.Strength(new[] { "Boat.exe" }), Is.EqualTo(0f));
+        Assert.That(SkyDeep.Strength(new[] { "Boat.exe" }), Is.EqualTo(1f));
+        Assert.That(SkyDeep.Strength(new[] { "Boat.exe", "-sky-flat" }), Is.EqualTo(0f));
+        Assert.That(SkyDeep.Strength(new[] { "Boat.exe", "-sky-flat", "-sky-deep", "0.6" }), Is.EqualTo(0f));
         Assert.That(SkyDeep.Strength(new[] { "Boat.exe", "-sky-deep" }), Is.EqualTo(1f));
         Assert.That(SkyDeep.Strength(new[] { "Boat.exe", "-sky-deep", "0.6" }), Is.EqualTo(0.6f));
         var c = Atmosphere.Sky(Up(60f), Sun);

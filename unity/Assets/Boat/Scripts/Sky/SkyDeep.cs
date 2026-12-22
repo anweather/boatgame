@@ -1,16 +1,17 @@
 using UnityEngine;
 
-// The clear sky deepened upward (experiment #1519, off by default; -sky-deep <s> turns it on, s its strength, 1 when no number follows): the air's own colour is a fair sum of the light, but drawn straight it reads as one flat mid blue from mid sky up, since the top is only about half as bright as the line and nothing gives it the contrast a camera or an eye set for the bright line does. Each colour darker than the mean horizon's is taken down by a power of its share of the horizon's brightness (Darkening) and its channels spread apart by a power of their share of the brightest (Richening) as it falls, so the pale band on the line stays as it was and the sky deepens and saturates toward the top; it fades out as the sun sets (SunShare). The sky's shader does it to the drawn sky (SkyCommon.hlsl SkyDeepened) and the sky does the same to its light on the clouds (Sky.Air), so the clouds, the sea and the land take the light of the sky drawn.
+// The clear sky deepened upward (#1519, on by default since the user took it on 2026-12-22; -sky-flat turns it off, -sky-deep <s> sets its strength): the air's own colour is a fair sum of the light, but drawn straight it reads as one flat mid blue from mid sky up, since the top is only about half as bright as the line and nothing gives it the contrast a camera or an eye set for the bright line does. Each colour darker than the mean horizon's is taken down by a power of its share of the horizon's brightness (Darkening) and its channels spread apart by a power of their share of the brightest (Richening) as it falls, so the pale band on the line stays as it was and the sky deepens and saturates toward the top; it fades out as the sun sets (SunShare). The sky's shader does it to the drawn sky (SkyCommon.hlsl SkyDeepened) and the sky does the same to its light on the clouds (Sky.Air), so the clouds, the sea and the land take the light of the sky drawn.
 public static class SkyDeep
 {
-    public const string Flag = "-sky-deep";
+    public const string Flag = "-sky-deep", Flat = "-sky-flat";
 
     public const float Darkening = 0.55f, Richening = 0.45f, SunGoneBelow = -0.1f, SunUpFrom = 0.05f;
 
     public static float Strength(string[] args)
     {
+        if (System.Array.IndexOf(args, Flat) >= 0) return 0f;
         int at = System.Array.IndexOf(args, Flag);
-        if (at < 0) return 0f;
+        if (at < 0) return 1f;
         if (at + 1 < args.Length && float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s)) return Mathf.Max(0f, s);
         return 1f;
     }
