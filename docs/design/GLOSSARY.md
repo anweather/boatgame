@@ -2099,6 +2099,12 @@ and the sailing word follows once in brackets.
   building, towers) as blocks, with its night lights, drawn beside its island's **far shape** and faded with it. The
   city's far **stand-in**.
 
+**Sky openness**
+: How much of the sky a place on the ground sees, 0 to 1 (experiment #1536, `SkyOpenness`): 1 on open ground, about
+  0.6 at the foot of a cliff or a wall on one side, less in a gully. Worked out once for an island from its heights, and
+  the share of the sky's light its ground and grass take there (behind `-sky-openness`). Not the screen's ambient
+  occlusion (the **ground's shade**, a crease a metre wide).
+
 **Slam**
 : A hull coming down hard on the water off a wave's top, measured in the
   boat's own weights (`BoatAfloat.Slam`). From 1 up it is felt.
