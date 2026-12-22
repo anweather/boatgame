@@ -1,11 +1,12 @@
 using System;
 using UnityEngine;
 
-// Flying about, a debug way of getting places (B243, B317): the move goes where you look, jump held rises, rest held sinks, the run goes faster; nothing is in the way, not the sea and not the land. Over open sea, high enough, the longer the move is held the faster it goes, up to Top (B317, the user: "at least 3 to 5 times faster" over the open ocean), never so fast that land ahead is nearer than ClearAhead seconds, and easing back to the plain pace near the sea's surface or over land. Plain C#, built in the core.
+// Flying about, a debug way of getting places (B243, B317): the move goes where you look, jump held rises, rest held sinks, the run goes faster; nothing is in the way, not the sea and not the land. Over open sea, high enough, the longer the move is held the faster it goes, up to Top (B317, the user: "at least 3 to 5 times faster" over the open ocean), never so fast that land ahead is nearer than ClearAhead seconds, and easing back to the plain pace near the sea's surface or over land. The right hand boosts up to BoostBy times that pace, near land and low over the sea too, the view widening; the left brakes to a hover; the view banks a little into a turn (#1530, for fun). Plain C#, built in the core.
 public static class Flight
 {
     public const float Speed = 12f, Fast = 60f;
     public const float Top = 360f, Builds = 6f, ClearAhead = 2.5f, LowOver = 3f, HighOver = 25f, Eases = 0.5f, Shallow = -2f, AheadStep = 20f;
+    public const float BoostBy = 3f, Boosting = 0.05f, BrakeEases = 0.08f, HoverBelow = 0.25f, Widens = 8f, BankPer = 0.05f, BankMost = 6f, BankEases = 0.35f;
 
     public static Vector3 Way(float yaw, float pitch, Vector2 move, bool rise, bool sink)
     {
@@ -34,8 +35,27 @@ public static class Flight
         return Mathf.Lerp(plain, Most(fast, landAhead, overSea), k * k);
     }
 
-    public static float Eased(float now, float wanted, float dt) =>
-        wanted >= now ? wanted : Mathf.Lerp(now, wanted, 1f - Mathf.Exp(-dt / Eases));
+    public static float Eased(float now, float wanted, float dt) => Eased(now, wanted, dt, 0f);
+
+    public static float Eased(float now, float wanted, float dt, float brake) =>
+        wanted >= now ? wanted : Toward(now, wanted, dt, Mathf.Lerp(Eases, BrakeEases, Mathf.Clamp01(brake)));
+
+    public static float Toward(float now, float wanted, float dt, float eases) => Mathf.Lerp(now, wanted, 1f - Mathf.Exp(-dt / eases));
+
+    public static float Boosted(float pace, float boost) => pace * Mathf.Lerp(1f, BoostBy, Mathf.Clamp01(boost));
+
+    public static float Braked(float pace, float brake) => pace * (1f - Mathf.Clamp01(brake));
+
+    public static float Pace(float now, float held, bool fast, float landAhead, float overSea, float boost, float brake, float dt)
+    {
+        float wanted = Braked(Boosted(Wanted(held, fast, boost > Boosting ? float.MaxValue : landAhead, overSea), boost), brake);
+        float next = Eased(now, wanted, dt, brake);
+        return wanted <= 0f && next < HoverBelow ? 0f : next;
+    }
+
+    public static float Widen(float boost) => Widens * Mathf.Clamp01(boost);
+
+    public static float Bank(float yawPerSecond) => Mathf.Clamp(-yawPerSecond * BankPer, -BankMost, BankMost);
 
     public static float LandAhead(Func<Vector2, float> height, Vector2 at, Vector2 heading, float far)
     {

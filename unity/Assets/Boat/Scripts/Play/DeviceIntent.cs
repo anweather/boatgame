@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// The player's intent from the keyboard, the mouse and the gamepad (B170): WASD or the left stick to move, the mouse or the right stick to look (by the player's settings, upside down if asked), the mouse's buttons or the triggers for the hands (the left ones the left hand and arm, the right ones the right: the bumpers and the middle and side mouse buttons raise an empty hand's arm), Space, X or the south button to jump, C or the east button to rest, Shift held or the left stick pressed to run; both sticks clicked together turn flying on or off (B317; Unity's own rendering debugger, which both sticks also open, is turned off). A click takes the mouse back when the menu is shut (Esc is the menu's).
+// The player's intent from the keyboard, the mouse and the gamepad (B170): WASD or the left stick to move, the mouse or the right stick to look (by the player's settings, upside down if asked), the mouse's buttons or the triggers for the hands (the left ones the left hand and arm, the right ones the right: the bumpers and the middle and side mouse buttons raise an empty hand's arm), Space, X or the south button to jump, C or the east button to rest, Shift held or the left stick pressed to run; both sticks clicked together turn flying on or off (B317; Unity's own rendering debugger, which both sticks also open, is turned off). In flight, how far the right trigger is pulled boosts and the left brakes, or E and Q, or the right and left mouse buttons (#1530). A click takes the mouse back when the menu is shut (Esc is the menu's).
 public sealed class DeviceIntent : IIntentSource
 {
     readonly Sailor sailor;
@@ -45,6 +45,21 @@ public sealed class DeviceIntent : IIntentSource
             i.runToggled = pad.leftStickButton.wasPressedThisFrame;
             i.flyToggled = pad.leftStickButton.isPressed && pad.rightStickButton.isPressed && (pad.leftStickButton.wasPressedThisFrame || pad.rightStickButton.wasPressedThisFrame);
             if (i.flyToggled) i.runToggled = false;
+        }
+        if (kb != null)
+        {
+            i.boost = Mathf.Max(i.boost, kb.eKey.isPressed ? 1f : 0f);
+            i.brake = Mathf.Max(i.brake, kb.qKey.isPressed ? 1f : 0f);
+        }
+        if (mouse != null && Cursor.lockState == CursorLockMode.Locked)
+        {
+            i.boost = Mathf.Max(i.boost, mouse.rightButton.isPressed ? 1f : 0f);
+            i.brake = Mathf.Max(i.brake, mouse.leftButton.isPressed ? 1f : 0f);
+        }
+        if (pad != null)
+        {
+            i.boost = Mathf.Max(i.boost, pad.rightTrigger.ReadValue());
+            i.brake = Mathf.Max(i.brake, pad.leftTrigger.ReadValue());
         }
         i.runHeld = kb != null && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed);
         if (Settings.InvertY) i.look.y = -i.look.y;

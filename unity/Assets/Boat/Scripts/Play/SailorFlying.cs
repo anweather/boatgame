@@ -1,13 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Flying, a debug way of getting about (B243, B317): turned on and off by the Debug page's row or both sticks clicked together, left where you are; over open sea the pace builds the longer the move is held (Flight), and the body is laid out in the air (RobotBody's flying pose).
+// Flying, a debug way of getting about (B243, B317): turned on and off by the Debug page's row or both sticks clicked together, left where you are; over open sea the pace builds the longer the move is held (Flight), the right hand's trigger boosts and the left's brakes, the view widening and banking into a turn (#1530), and the body is laid out in the air (RobotBody's flying pose).
 public partial class Sailor
 {
     public bool Flying { get; private set; }
     public Vector3 FlightVelocity { get; private set; }
     public float FlightSpeed { get; private set; }
 
+    public float BoostPulled { get; private set; }
+    public float BrakePulled { get; private set; }
+
+    float flyBoost, flyBank, flyYawWas;
     float flyHeld, flyLandAhead = float.MaxValue, flyLookedAt = -1f;
     static readonly List<IslandPlan> flyNear = new();
 
@@ -27,6 +31,8 @@ public partial class Sailor
         rise = 0f;
         fly = Vector3.zero;
         flyHeld = 0f;
+        flyBoost = flyBank = 0f;
+        flyYawWas = yaw;
         flyLookedAt = -1f;
         FlightVelocity = Vector3.zero;
         FlightSpeed = 0f;
@@ -45,8 +51,11 @@ public partial class Sailor
             flyLookedAt = GameClock.Time;
             flyLandAhead = LandAhead(new Vector2(way.x, way.z));
         }
-        float wanted = Flight.Wanted(flyHeld, Running, flyLandAhead, overSea);
-        FlightSpeed = Flight.Eased(FlightSpeed, wanted, dt);
+        flyBoost = Flight.Toward(flyBoost, BoostPulled, dt, Flight.Eases);
+        FlightSpeed = Flight.Pace(FlightSpeed, flyHeld, Running, flyLandAhead, overSea, flyBoost, BrakePulled, dt);
+        float turning = dt > 0f ? Mathf.DeltaAngle(flyYawWas, yaw) / dt : 0f;
+        flyYawWas = yaw;
+        flyBank = Flight.Toward(flyBank, MenuRows.Open ? 0f : Flight.Bank(turning), dt, Flight.BankEases);
         FlightVelocity = way * FlightSpeed;
         at = SolidTrunks.Out(at + FlightVelocity * dt, SolidTrunks.Room, -1f, 1f);
         moving = Mathf.Lerp(moving, Mathf.Clamp01(move.magnitude), 1f - Mathf.Exp(-dt / 0.25f));
