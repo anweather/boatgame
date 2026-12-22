@@ -30,9 +30,9 @@ player 30.5
 save 94.8
 sea 47.9
 ship 100.0
-sky 65.9
+sky 65.4
 sound 57.0
 strike 100.0
 talk 100.0
 valleychem 56.8
-world 53.6
+world 53.7
