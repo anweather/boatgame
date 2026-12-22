@@ -70,9 +70,11 @@ try {
   const took = await toTop('the top speed, sitting');
   const most = Number(await ev('return h.hurry.Most.ToString(inv);'));
   check(pose === 'Sitting', `sitting (${pose}): the game at its top, ${most.toFixed(2)} times${most < 4 ? ' (eased from 4: this machine\'s frames could not keep up, B195)' : ''}, ${took.toFixed(1)} s after sitting`);
-  await wait(3000);
-  const still3 = await times();
-  check(still3 >= 2 && Math.abs(still3 - Number(await ev('return h.hurry.Most.ToString(inv);'))) <= 0.05, `still at the top 3 s on (${still3} times)`);
+  const why = async () => ev('var b = Raft(); var v = b.Body.linearVelocity; return string.Format(inv, "times {0:0.00}, most {1:0.00}, ceiling {2:0.00}, the top asked {3:0.00}, land nearest {4:0} m, a boat nearest {5:0} m, the raft at {6:0.00} m/s", GameClock.Multiplier, h.hurry.Most, h.hurry.Ceiling, h.Top, h.LandNear, h.BoatNear, new UnityEngine.Vector2(v.x, v.z).magnitude);');
+  if (verbose) for (let k = 0; k < 6; k++) { console.log(`    ${k * 0.5} s on: ${await why()}`); await wait(500); }
+  else await wait(3000);
+  const [still3, most3] = (await ev('return GameClock.Multiplier.ToString(inv) + " " + h.hurry.Most.ToString(inv);')).split(' ').map(Number);
+  check(still3 >= 2 && Math.abs(still3 - most3) <= 0.05, `still at the top 3 s on (${still3} times, its top then ${most3.toFixed(2)}${most3 < most - 0.05 ? `, eased from ${most.toFixed(2)}: this machine's frames could not keep up, B195` : ''}; ${await why()})`);
   const shown = 'var loops = 0; var lifted = 0; foreach (var v in Voices.Loops) if (v.source != null && v.ownPitch > 0f) { loops++; if (UnityEngine.Mathf.Abs(v.source.pitch / v.ownPitch - Voices.Lift) < 0.002f) lifted++; } return string.Format(inv, "{0:0.000} {1:0.00} {2} {3} {4:0.000} {5:0.00}", Voices.Lift, Hurry.Stretch(GameClock.Multiplier), lifted, loops, Hurry.Lift(GameClock.Multiplier), GameClock.Multiplier);';
   const atTop = (await ev(shown)).split(' ');
   check(Math.abs(Number(atTop[0]) - Number(atTop[4])) < 0.005 && Number(atTop[0]) > 1.03 && Number(atTop[1]) >= 1.5 && atTop[2] === atTop[3], `how it shows at the top (${atTop[5]} times): every sound's pitch ${atTop[0]} times its own (${atTop[2]} of ${atTop[3]} loops), the wake and the wind lines ${atTop[1]} times as long`);
