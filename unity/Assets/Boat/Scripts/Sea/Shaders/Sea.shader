@@ -633,7 +633,7 @@ Shader "Boat/Sea"
                 float pooled = WhirlpoolFoam(p.xz, nearer, pull.xy * 1.6 + tug.xy * 0.35, (pull.z - 0.5) * 0.9 + (tug.z - 0.5) * 0.4, throat);
                 color *= 1.0 - 0.55 * throat;
                 foam = max(foam, pooled);
-                color = lerp(color, _Foam.rgb * (SampleSH(half3(0, 1, 0)) * 1.7 * sqrt(shade) + sun * 0.5 + flash), foam);
+                color = lerp(color, _Foam.rgb * (SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night) + sun * 0.5 + flash), foam);
 
                 float iceCold = _IceWall.y > 0.0 ? smoothstep(_IceWall.x - _IceWall.y, _IceWall.x - _IceWall.z, p.z) : 0.0;
                 color = lerp(color, dot(color, half3(0.3, 0.5, 0.2)) * half3(0.8, 0.96, 1.02), iceCold * 0.6);
