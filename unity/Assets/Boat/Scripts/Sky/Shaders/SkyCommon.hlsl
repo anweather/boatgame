@@ -731,7 +731,7 @@ static const float GatherScale = 0.2, GatherShift = 7000.0, GatherTall = 0.5, Ga
 static const float GatherWobble = 700.0, GatherWobbleSize = 2000.0, GatherWobbleTurns = 9.0;
 static const float FluffLightEdge = 1.5, FluffSteps = 5.0, FluffMipMost = 1.0, FluffLightStep = 150.0, FluffTiny = 120.0, FluffTinyTill = 6000.0, FluffEatsFar = 0.35, FluffEatsNear = 5000.0, FluffEatsFarFrom = 22000.0, FluffErodeSharp = 1.0, FluffStride = 2.0;
 static const float FluffMass = 2400.0, FluffMassShare = 0.62, FluffInside = 1.0, FluffEdge = 5.0, FluffFloor = 0.75;
-static const float FluffSharp = 0.5, FluffBulge = 0.4, FluffShade = 0.3, FluffHollow = 0.8, FluffBig = 800.0, FluffSmall = 300.0, FluffEats = 1.3, FluffSmallTill = 15000.0, FluffBigTill = 45000.0;
+static const float FluffSharp = 0.5, FluffBulge = 0.4, FluffShade = 0.3, FluffHollow = 0.8, FluffBig = 1500.0, FluffSmall = 300.0, FluffEats = 1.3, FluffSmallTill = 15000.0, FluffBigTill = 45000.0;
 
 float FluffShown(float stepLong, float size)
 {
@@ -756,7 +756,7 @@ float Fluff(float3 fq, float v, float heaped, float dist)
     float small = near > 0.0 ? FluffRead(fq + 39.0, stepLong, FluffSmall, FluffShown(stepLong, FluffSmall) * near, true) : 0.5;
     float close = dist < 0.0 ? 0.0 : 1.0 - smoothstep(FluffTinyTill * 0.5, FluffTinyTill, dist);
     float tiny = close > 0.0 ? FluffRead(fq + 77.0, stepLong, FluffTiny, FluffShown(stepLong, FluffTiny) * close, true) : 0.5;
-    float billows = mass * FluffMassShare + (big * 0.62 + small * 0.28 + tiny * 0.1) * (1.0 - FluffMassShare);
+    float billows = mass * FluffMassShare + (big * 0.78 + small * 0.17 + tiny * 0.05) * (1.0 - FluffMassShare);
     float reach = dist < 0.0 ? 1.0 : 1.0 - smoothstep(FluffBigTill * 0.6, FluffBigTill, dist);
     float eats = dist < 0.0 ? FluffEats : lerp(FluffEats, FluffEatsFar, smoothstep(FluffEatsNear, FluffEatsFarFrom, dist));
     return (FluffBulge - billows) * eats * _CloudFluff * heaped * reach * (1.0 - saturate(v * FluffInside));
