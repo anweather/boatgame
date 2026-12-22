@@ -6,7 +6,7 @@ designers find? Now a twist loads neither boom.
 
 ## The bar, written before the first run
 
-The village canoe is held at each heading to the swell for 3 minutes at wind levels 2.5 and 3, from 6 starts a minute
+The village canoe is held at each heading to the swell for 3 minutes at wind levels 2.5 and 3, from 3 starts a minute
 apart. A boom's strain is its load over its strength: it creaks from 0.5 and snaps at 1.
 
 - **Take it** if both hold:

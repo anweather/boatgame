@@ -15,11 +15,11 @@ public static class Program
 
     static float[] Offs(Rig rig) => rig switch
     {
-        Rig.Whole => new[] { 45f, 60f, 90f, 135f, 180f },
-        Rig.Jury => new[] { 60f, 70f, 80f, 90f, 110f, 135f, 180f },
-        Rig.JuryAndOars => new[] { 0f, 45f, 70f, 90f, 135f, 180f },
-        Rig.Rowed => new[] { 0f, 45f, 90f, 135f, 180f },
-        _ => new[] { 90f, 180f },
+        Rig.Whole => new[] { 60f, 90f, 135f, 180f },
+        Rig.Jury => new[] { 60f, 70f, 80f, 90f, 135f, 180f },
+        Rig.JuryAndOars => new[] { 0f, 70f, 90f, 180f },
+        Rig.Rowed => new[] { 0f, 90f, 180f },
+        _ => new[] { 180f },
     };
 
     static string Name(Rig r) => r switch { Rig.Whole => "whole rig", Rig.Jury => "jury rig", Rig.JuryAndOars => "jury rig and the oars left", Rig.Rowed => "rowed, no sail", _ => "adrift" };
