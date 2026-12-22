@@ -146,6 +146,7 @@ Scripts/World/GameDay.cs           shared
 Scripts/World/WaterFaces.cs      shared
 Scripts/World/LaneFaces.cs       shared
 Scripts/Sky/LandAndSeaBreeze.cs  shared
+Scripts/Sky/AfternoonStorms.cs   shared
 Scripts/Sea/OpenSea.cs           shared
 Scripts/Sea/Breakers.cs          shared
 Scripts/Sea/BreakersForJobs.cs   shared

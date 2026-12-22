@@ -150,7 +150,7 @@ public sealed class StormSwell
         Follow(weather, pace, place);
         for (int i = 0; i < count; i++)
         {
-            if (withLees) lees[i].Find(seed, place, swells[i].toward);
+            if (withLees) lees[i].Find(seed, World.InScene(place), swells[i].toward);
             else lees[i].count = 0;
         }
     }

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The sea's steady currents round a place (W18, from W15's SeaCurrents): the streams down the wind belts and the channels between the islands within Gather of it, gathered again once the place has moved MoveBy (as the whirlpools are), the last Places gatherings kept; every hull's sample of the sea adds their water's motion (SeaSampler in play, OpenSea in the core), so a boat with no sail or oars is carried at the current's speed, the same on every machine, fixed by the seed and the pace's belts.
+// The sea's steady currents round a place (W18, from W15's SeaCurrents): the streams down the wind belts and the channels between the islands within Gather of it, gathered again once the place has moved MoveBy (as the whirlpools are), the last Places gatherings kept; every hull's sample of the sea adds their water's motion (SeaSampler in play, OpenSea in the core), so a boat with no sail or oars is carried at the current's speed, gathered and read at world places (a shifted city's scene, F38), the same on every machine, fixed by the seed and the pace's belts.
 public sealed class SeaCurrentWaters
 {
     public const float Gather = 6000f, MoveBy = 1500f;
@@ -27,6 +27,7 @@ public sealed class SeaCurrentWaters
     public void Around(int worldSeed, Vector2 xz)
     {
         if (fixedSet) return;
+        xz = World.Of(xz);
         var belts = WindBelts.For(worldSeed, Pace.Settings);
         for (int k = 0; k < Places; k++)
             if (seeds[k] == worldSeed && sets[k] != null && sets[k].belts == belts && World.Distance(gathered[k], xz) < MoveBy)
@@ -35,7 +36,7 @@ public sealed class SeaCurrentWaters
                 return;
             }
         near.Clear();
-        IslandPlan.Near(worldSeed, xz, Gather, near);
+        IslandPlan.NearInWorld(worldSeed, xz, Gather, near);
         isles.Clear();
         foreach (var p in near) isles.Add((p.centre, p.radius * Mathf.Sqrt(Mathf.Max(1f, p.stretch))));
         int n = next;
@@ -49,7 +50,7 @@ public sealed class SeaCurrentWaters
     public Vector3 Flow(Vector3 at)
     {
         if (now == null) return Vector3.zero;
-        var f = now.At(new Vector2(at.x, at.z));
+        var f = now.At(World.Of(new Vector2(at.x, at.z)));
         return new Vector3(f.x, 0f, f.y);
     }
 }

@@ -40,6 +40,7 @@ public static class CommandLine
         new("-city-above-at", "measure", "unset: the market"),
         new("-city-at", "city", "unset: BOAT_CITY_AT, else the start's own"),
         new("-city-doors-away", "measure", "off"),
+        new("-city-unshifted", "measure", "off: the city's own scene stands shifted round its city (F38)"),
         new("-city-doors-away-joiner", "measure", "off"),
         new("-city-doors-film", "measure", "off"),
         new("-city-doors-test", "measure", "off"),

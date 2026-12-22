@@ -27,16 +27,25 @@ public sealed class HurryDangers
         LookedAlong = along.sqrMagnitude > 1e-6f ? along.normalized : Vector2.zero;
         Ice.Clear();
         float reach = far + LooksBeyond;
-        if (IceWall.Line - at.y < IceDrift.FirstFrom + reach)
+        var inWorld = World.Of(at);
+        if (IceWall.Line - inWorld.y < IceDrift.FirstFrom + reach)
             for (var layer = IceDrift.Layer.Big; layer <= IceDrift.Layer.Fine; layer++)
             {
                 found.Clear();
-                IceDrift.Near(seed, at, world, reach, layer, null, found, null);
+                IceDrift.Near(seed, inWorld, world, reach, layer, null, found, null);
                 foreach (var p in found)
-                    if (IceDrift.Solid(p) && IceDrift.Shown(p.clear) >= 0.5f && NearTheLine(p, at, reach)) Ice.Add(p);
+                    if (IceDrift.Solid(p) && IceDrift.Shown(p.clear) >= 0.5f && NearTheLine(p, inWorld, reach)) Ice.Add(InScene(p));
             }
-        Whirlpools.Near(seed, at, reach, Pools);
+        Whirlpools.Near(seed, inWorld, reach, Pools);
+        foreach (var w in Pools) w.centre = World.InScene(w.centre);
         SeaDangers.Near(at, reach, world, Passing);
+    }
+
+    static IceDrift.Piece InScene(IceDrift.Piece p)
+    {
+        p.x -= World.By.x;
+        p.z -= World.By.y;
+        return p;
     }
 
     bool NearTheLine(in IceDrift.Piece p, Vector2 at, float reach)
@@ -50,7 +59,7 @@ public sealed class HurryDangers
     public Hurry.Why At(Vector2 place, Func<Vector2, float> height)
     {
         if (height != null && height(place) > Hurry.Shallow) return Hurry.Why.Land;
-        if (IceWall.Off(seed, place) <= 0f) return Hurry.Why.Wall;
+        if (IceWall.Off(seed, World.Of(place)) <= 0f) return Hurry.Why.Wall;
         foreach (var p in Ice)
             if (World.Distance(place, new Vector2(p.x, p.z)) <= p.size * 0.5f + IceMargin) return Hurry.Why.Ice;
         foreach (var w in Pools)
