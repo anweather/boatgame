@@ -982,7 +982,7 @@ float3 Golden(float3 c, float gold)
     return lerp(c, GoldLight * most, _CloudGold.w * gold) * lerp(1.0, _CloudGold.z, gold);
 }
 
-static const float RimBodyKept = 0.3;
+static const float RimBodyKept = 0.3, RimDeepens = 2.5;
 
 float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
 {
@@ -1002,7 +1002,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float mu = dot(d, sun);
     float phase = lerp(Phase(mu, -0.15), Phase(mu, 0.7), 0.45);
     float body = lerp(1.0, LowSunBody, RaysShown(sun));
-    float rim = _CloudRim.x * smoothstep(0.0, 0.95, mu);
+    float rim = _CloudRim.x * smoothstep(0.2, 0.9, mu);
     float rimLobe = rim > 0.0 ? _CloudRim.z * Phase(mu, _CloudRim.y) : 0.0;
     float breaks = SunBreaksThrough(sun);
     float3 underGlow = breaks > 0.0 ? SunAt(0.0, sun) * BreakUnderGlow * breaks * lerp(1.0, phase, 0.5) : 0.0;
@@ -1047,6 +1047,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             float od = TowardSun(p, sun, inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3);
             od *= 1.0 + FluffShade * saturate(_CloudFluff) * (1.0 - storm) * smoothstep(0.3, 1.5, od);
             float kept = 1.0 - (1.0 - RimBodyKept) * rim * (1.0 - storm);
+            [branch] if (rim > 0.0) od *= 1.0 + RimDeepens * rim * (1.0 - storm);
             float sunlit = max(exp(-od), lerp(0.65, FluffFloor, saturate(_CloudFluff)) * exp(-0.22 * od) * body * kept) * phase;
             float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.35 * od) * 0.4;
             float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * lerp(1.0, (FluffHollow + (1.0 - FluffHollow) * saturate(local * 1.5)) * lerp(GatherBaseDark, 1.0, saturate(local * 2.5)), saturate(_CloudFluff) * (1.0 - storm)) * lerp(1.0, 0.3, storm * StormShadeBelow(p.y))
