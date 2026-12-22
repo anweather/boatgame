@@ -6,7 +6,7 @@ in `Boat.World`, which the sea answers, R29) or the sea's
 sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
 
 - **Faces:** `SeaFaces`: the hulls, the crew who swim, the islands' seed and surf beds, filled by the game
-  (`Play/SeaFacesFilled.cs`); `SeaHeightSources` for what adds to the water; `SeaDangers` (R46), the one list of dangers at a place that come
+  (`Play/SeaFacesFilled.cs`); the islands' plan through the far view's `IslandsSeen` (R40); `SeaHeightSources` for what adds to the water; `SeaDangers` (R46), the one list of dangers at a place that come
   and go (a cast iceberg, a rogue wave: where, how far, until when), put by what made them (the meteor) and read by
   anything (the hurry, `Play/HurryDangers`), empty at each session's start; it answers the hull's `IWaterSurface` and `IBreakingWater` (`Sea`,
   `SeaAhead`, `SeaInScene`, `OpenSea`), its breaking crests' numbers at a gale from the hull's `BreakingWater`. **Handed (R27):**
@@ -21,7 +21,7 @@ sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
   naming the filler, since a sea that silently lost them would bend its swell on the wrong seed and break no surf.
   `SeaInScene.Handed` is never missing (made with its type, no state of its own): with no sea in the scene it answers
   calm water at level 0, and what only a drawn sea answers (`SampleMany`, the breaking crests, `CrestVelocity`) throws, naming it.
-- **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Air`, `Boat.Far`, `Boat.Sky`; Burst, Collections, Mathematics.
+- **May reference:** `Boat.World`, `Boat.Air`, `Boat.Far`, `Boat.Sky`; Burst, Collections, Mathematics.
 - **Shaders:** `Shaders/`: `Sea.shader` with `SeaNear.hlsl` (the only sea code that reads the screen) and `SeaFar.hlsl` (with, F23, the far sea's waves as a pattern from height, `FarWaves`, its plan `FarWaves.cs` in the core, `FarWavesTests`), `SeaWaves.hlsl`
   (the land's `WetSand` and the Editor's `SurfCheck.compute` include it), `SeaRingWaves.hlsl`, `SeaWhirlpools.hlsl` (the whirlpools' dip and spiral foam, B162), `SeaGust.hlsl` (the look's sway
   includes it), `FoamStreaks.hlsl`, `Underwater.hlsl` (the land and the reef include it), `SeaKeptOut.hlsl` (the hull the sea and the wind lines are kept out of), `Spray`, `Wake`, `Underwater`, `WindLine`,

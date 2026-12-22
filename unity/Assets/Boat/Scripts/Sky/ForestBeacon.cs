@@ -75,21 +75,21 @@ public class ForestBeacon : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("ForestBeacon.Update");
-        int islands = IslandPlan.FocusSeed;
-        madeFor = islands != IslandPlan.AnySeed ? islands : 1;
+        int islands = IslandsSeen.FocusSeed;
+        madeFor = islands != IslandsSeen.AnySeed ? islands : 1;
         var cam = Camera.main;
         if (cam == null) return;
-        var plan = IslandPlan.Forest(madeFor);
+        var plan = IslandsSeen.Forest(madeFor);
         plan = plan.Moved(World.Near(plan.centre.x, World.Of(cam.transform.position).x) - plan.centre.x);
-        highest = FarShapes.Top(plan, out float top) ? top : plan.tall.highest + CanopyOver;
+        highest = FarShapes.Top(plan, out float top) ? top : plan.TallHighest + CanopyOver;
         var sky = theSky.InScene;
         if (sky == null) return;
         float drift = (float)(GameClock.Now % 4000.0);
         Rain(cam, sky.Cap, drift, highest + capOver, ref rainBlock);
         Heaps(cam, sky.Cap, drift, highest + capOver, ref heapBlocks, madeFor, 0f);
-        var home = IslandPlan.Home(madeFor);
-        if (home.Grown == null || sky.HomeCap.amount <= 0.01f) return;
-        float homeBase = ForestCap.HomeBase(home.Grown);
+        var home = IslandsSeen.Home(madeFor);
+        if (!home.Grown || sky.HomeCap.amount <= 0.01f) return;
+        float homeBase = ForestCap.HomeBase(home);
         Rain(cam, sky.HomeCap, drift, homeBase, ref homeRainBlock);
         Heaps(cam, sky.HomeCap, drift, homeBase, ref homeBlocks, madeFor + 7919, homeCapNear);
     }

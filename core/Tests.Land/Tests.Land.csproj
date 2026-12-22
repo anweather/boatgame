@@ -10,5 +10,6 @@
     <BoatModule Include="materials" />
     <BoatModule Include="paths" />
     <BoatModule Include="sea" Why="the test file FlotsamFloatTests.cs floats a log on OpenSea.cs" />
+    <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
   </ItemGroup>
 </Project>

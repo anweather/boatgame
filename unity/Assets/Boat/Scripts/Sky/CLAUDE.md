@@ -4,7 +4,7 @@ The sky and the weather (R19): the weather's plans and here-and-now, the storms,
 lightning, the sky's drawing, the clouds, the day and the night, the far swell's sums (`Swells`). It is not the sea's
 surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
 
-- **Faces:** `SkyFaces`: the sea's level, filled by the game (`Play/SeaFacesFilled.cs`). **Handed (R27):** what uses the sky
+- **Faces:** `SkyFaces`: the sea's level, filled by the game (`Play/SeaFacesFilled.cs`); its `Plan` (R40): the weather's drift for a seed and the calm lane's ends (`LaneEnds`), filled from the islands' plan (`Play/PlanFacesFilled.cs`); the islands through the far view's `IslandsSeen`. **Handed (R27):** what uses the sky
   holds its face, `ISky` (the seed, the hour where the eye is and its shift, home's hour and the hour at a place (W21), the latitude where the eye is, whether it drives the sea, the weather here and at a
   place, the storms, the first breeze, the gusts, `ShiftHour`), in a field set at start, `theSky = SkyInScene.Handed`, never
   `Sky.Instance`: `SkyInScene` is the one place that names it (internal to the module; the lint's `handed` rule). `InScene`
@@ -13,7 +13,7 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   level 0 over a sea elsewhere would be wrong, not empty. `SkyInScene.Handed` is never missing: with no sky in the scene
   it answers the sky's defaults, and what only a drawn sky answers (the weather here and at a place, the first breeze,
   the hour at a time, the storm at a place) throws, naming it.
-- **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Air`, `Boat.Far`; URP and the render pipelines' core.
+- **May reference:** `Boat.World`, `Boat.Air`, `Boat.Far`; URP and the render pipelines' core.
 - **Shaders:** `Shaders/`: `Sky.shader`, `SkyCommon.hlsl`, `SkyOver.hlsl`, `StarField.hlsl` (the sea includes it), `CloudPass.shader`
   (the clouds' own render pass, `CloudFeature`), `FogWall.shader`, `Bolt.shader`, `SkyAmbient.compute`, `SkyTable.shader`, `ToneCurve.shader`, `StormGrade.shader`
   (a storm's grade, `StormGradeFeature`). **Tests:**

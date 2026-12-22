@@ -13,5 +13,6 @@
     <BoatModule Include="strike;meteor" Why="the hurry is proved on a cast iceberg and rogue wave as the meteor makes them from the strike rules (HurryCastDangersTests.cs)" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
     <BoatModule Include="ice" />
+    <BoatModule Include="planfaces" />
   </ItemGroup>
 </Project>

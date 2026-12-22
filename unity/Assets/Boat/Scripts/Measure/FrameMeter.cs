@@ -739,7 +739,7 @@ public class FrameMeter : MonoBehaviour
         var plan = near.Find(q => (q.centre - asked.centre).sqrMagnitude < 1f) ?? asked;
         var shape = WorldShapes.Now;
         float eye = cam.position.y - level, fov = Camera.main.fieldOfView, rows = Screen.height;
-        var r = new Seen { made = !plan.outline, detail = plan.outline ? "outline" : plan.coarse ? "coarse" : "whole", near = Islands.Instance != null && Islands.Instance.ShowsNear(plan), far = FarShapes.DrewLast(plan, out float top) };
+        var r = new Seen { made = !plan.outline, detail = plan.outline ? "outline" : plan.coarse ? "coarse" : "whole", near = Islands.Instance != null && Islands.Instance.ShowsNear(plan), far = FarShapes.DrewLast(new IslandSeen(plan), out float top) };
         r.want = Reach.PixelsOver(shape, Mathf.Max(plan.peak, 1f), off, eye, fov, rows);
         r.drawn = r.near ? Reach.PixelsOver(shape, Mathf.Max(plan.peak, 1f), off, eye, fov, rows) : r.far ? Reach.PixelsOver(shape, top, off, eye, fov, rows) : 0f;
         return r;

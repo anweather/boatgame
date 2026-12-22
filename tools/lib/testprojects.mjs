@@ -1,4 +1,4 @@
-// The core's test projects by module (T104): which module each file the tests build on is in (core/GameModules.props, made from tools/work/modules.txt and the files core/World compiles), which test project each test file runs in (core/Tests.props), which modules each project compiles and why (its csproj's BoatModule rows), and the check that holds them together.
+// The core's test projects by module (T104): which module each file the tests build on is in (core/GameModules.props, made from tools/work/modules.txt and the files core/World compiles), which test project each test file runs in (core/Tests.props), which modules each project compiles and why (its csproj's BoatModule rows), what a project's own test stands in for (its BoatStandIn rows, R40: a module that fills a face as the game loads, whose face the test fills itself, so the project builds without it), and the check that holds them together.
 import { boat, moduleOf, allowed } from '../work/rules/modules.mjs';
 import { closure, compiled, linksOnly, isCode, pathRow, projectRefs } from './picked.mjs';
 
@@ -54,13 +54,15 @@ export function readTests(text) {
 export function readProject(text, at = 'core/Tests.X/Tests.X.csproj', tracked = null, read = null) {
   const modules = [];
   for (const t of items(text, 'BoatModule')) for (const m of attr(t, 'Include').split(';').filter(Boolean)) modules.push({ module: m, why: attr(t, 'Why') ?? null });
+  const standIns = [];
+  for (const t of items(text, 'BoatStandIn')) for (const m of attr(t, 'Include').split(';').filter(Boolean)) standIns.push({ module: m, why: attr(t, 'Why') ?? null });
   const dir = at.split('/').slice(0, -1).join('/');
   const helpers = items(text, 'Compile').map((t) => attr(t, 'Include')).filter(Boolean).map((i) => toRepo(i.startsWith('$(') ? i : `${dir}/${i}`));
   if (tracked && read) {
     const refs = closure(projectRefs(at, text), { get: (p) => projectRefs(p, read(p) ?? '') });
     for (const ref of [...refs].sort()) for (const f of compiled(ref, read(ref) ?? '', tracked)) if (!helpers.includes(f)) helpers.push(f);
   }
-  return { module: (text.match(/<TestModule>([^<]+)</) ?? [])[1] ?? null, modules, helpers };
+  return { module: (text.match(/<TestModule>([^<]+)</) ?? [])[1] ?? null, modules, standIns, helpers };
 }
 
 function coreModule(file, s, map, known, seen = new Set()) {
@@ -113,7 +115,7 @@ export function gameModulesText(rows) {
   return head + rows.map((r) => `    <GameModuleFile Include="${toMsbuild(r.file)}"${' '.repeat(width - toMsbuild(r.file).length)}Module="${r.module}" />`).join('\n') + '\n  </ItemGroup>\n</Project>\n';
 }
 
-export function needs(files, s, map, gm) {
+export function needs(files, s, map, gm, standIns = new Set()) {
   const modOf = new Map(gm.map((r) => [r.file, r.module]));
   const filesOf = new Map();
   for (const r of gm) filesOf.set(r.module, [...(filesOf.get(r.module) ?? []), r.file]);
@@ -122,7 +124,7 @@ export function needs(files, s, map, gm) {
   const seen = new Set(files);
   const todo = [...files];
   const enter = (m, file, by) => {
-    if (modules.has(m)) return;
+    if (modules.has(m) || standIns.has(m)) return;
     modules.add(m);
     why.set(m, { file, by });
     for (const g of filesOf.get(m) ?? []) if (!seen.has(g)) { seen.add(g); todo.push(g); }
@@ -132,6 +134,7 @@ export function needs(files, s, map, gm) {
     const f = todo.shift();
     for (const t of s.fileEdges.get(f) ?? []) {
       const m = modOf.get(t);
+      if (standIns.has(m)) continue;
       if (m) enter(m, t, f);
       if (!seen.has(t)) { seen.add(t); todo.push(t); }
     }
@@ -171,7 +174,8 @@ export function check({ s, map, tracked, read, exists }) {
     if (isIntegration(r.module)) for (const t of tests.filter((x) => x.project === r.module && !x.why)) problems.push(`${t.file} runs in ${projectName(r.module)}: its row in ${testsProps} says Why, the modules it proves together`);
     if (!files.length) continue;
     const have = new Set(r.modules.map((m) => m.module));
-    const need = needs(files, s, map, gm);
+    const need = needs(files, s, map, gm, new Set(r.standIns.map((m) => m.module)));
+    for (const m of r.standIns) if (!m.why) problems.push(`${p}: its BoatStandIn ${m.module} says Why, what stands in for it`);
     for (const m of need.modules) if (!have.has(m)) problems.push(`${p} uses ${m} (${reasonFor(need.why.get(m), need.modOf)}) and does not compile it: add <BoatModule Include="${m}"${mayUse(map, r.module, m) ? '' : ' Why="..."'} />`);
     for (const m of r.modules) {
       if (!map.uses.has(m.module)) problems.push(`${p}: no such module ${m.module}`);
@@ -189,7 +193,7 @@ export function extras({ s, map, tracked, read }) {
   for (const p of tracked.filter(isModuleProject).sort()) {
     const r = readProject(read(p), p, tracked, read);
     const files = [...tests.filter((t) => t.project === r.module).map((t) => t.file), ...r.helpers];
-    const need = needs(files, s, map, gm);
+    const need = needs(files, s, map, gm, new Set(r.standIns.map((m) => m.module)));
     out.push({ project: p, module: r.module, files: files.length, modules: r.modules, extra: r.modules.filter((m) => !mayUse(map, r.module, m.module)), need, moved: tests.filter((t) => t.project === r.module && t.why) });
   }
   return out;

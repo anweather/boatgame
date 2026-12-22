@@ -22,10 +22,10 @@ public sealed class SwellBend
     public readonly Island[] islands = new Island[MostIslands];
     public int count;
     public Vector2 toward = Vector2.right;
-    readonly List<IslandPlan> found = new List<IslandPlan>();
+    readonly List<IslandSeen> found = new List<IslandSeen>();
     readonly List<Island> sorted = new List<Island>();
 
-    public static float HalfWidth(IslandPlan p, Vector2 toward)
+    public static float HalfWidth(IslandSeen p, Vector2 toward)
     {
         var e = p.Extent;
         float outer = Mathf.Max(e.radius * (1f + e.rough * 0.5f), e.reefAt);
@@ -38,7 +38,7 @@ public sealed class SwellBend
 
     public static float LeeLength(float halfWidth) => Mathf.Clamp(LeePerWidth * halfWidth, ShortestLee, LongestLee);
 
-    public static Island Of(IslandPlan p, Vector2 toward)
+    public static Island Of(IslandSeen p, Vector2 toward)
     {
         float w = HalfWidth(p, toward), lee = LeeLength(w);
         return new Island { centre = p.Extent.centre, width = w, lee = lee, reach = lee * ReachPerLee, seed = p.seed };
@@ -49,7 +49,7 @@ public sealed class SwellBend
     public void Find(int worldSeed, Vector2 view, Vector2 swellToward)
     {
         toward = Unit(swellToward);
-        IslandPlan.Near(worldSeed, view, LongestLee * ReachPerLee, found);
+        IslandsSeen.Near(worldSeed, view, LongestLee * ReachPerLee, found);
         sorted.Clear();
         foreach (var p in found)
         {

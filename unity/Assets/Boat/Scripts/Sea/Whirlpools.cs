@@ -94,32 +94,32 @@ public static class Whirlpools
     public const float NarrowsWidest = 4500f, NarrowsShare = 0.6f, ReefShare = 0.3f;
     public const float VillageClear = 1800f, CrossingClear = 700f, LandClear = 120f, DeepEnough = -8f;
 
-    public static float Edge(IslandPlan p) => Edge(p.Extent);
+    public static float Edge(IslandSeen p) => Edge(p.Extent);
 
-    public static float Edge(IslandExtent e) => (e.reefAt > 0f ? e.reefAt * 1.25f + 68f : e.radius * (1f + e.rough * 1.45f) + 75f) * Mathf.Max(1f, e.stretch);
+    public static float Edge(IslandBounds e) => (e.reefAt > 0f ? e.reefAt * 1.25f + 68f : e.radius * (1f + e.rough * 1.45f) + 75f) * Mathf.Max(1f, e.stretch);
 
     public static float CrossingOffset(int worldSeed, Vector2 at)
     {
-        var from = IslandPlan.Home(worldSeed).DockHead;
-        var to = IslandPlan.ForestCentre(worldSeed);
+        var from = IslandsSeen.Home(worldSeed).DockHead;
+        var to = IslandsSeen.ForestCentre(worldSeed);
         var near = World.Near(at, from);
         var line = to - from;
         float t = Mathf.Clamp01(Vector2.Dot(near - from, line) / line.sqrMagnitude);
         return (near - (from + line * t)).magnitude;
     }
 
-    public static float DockOffset(int worldSeed, Vector2 at) => World.Distance(IslandPlan.Home(worldSeed).DockHead, at);
+    public static float DockOffset(int worldSeed, Vector2 at) => World.Distance(IslandsSeen.Home(worldSeed).DockHead, at);
 
     public static bool Allowed(int worldSeed, Vector2 at)
     {
         if (DockOffset(worldSeed, at) < VillageClear + Whirlpool.Reach) return false;
         if (CrossingOffset(worldSeed, at) < CrossingClear + Whirlpool.Reach) return false;
-        var near = new List<IslandPlan>();
-        IslandPlan.NearInWorld(worldSeed, at, Whirlpool.Reach + LandClear, near);
+        var near = new List<IslandSeen>();
+        IslandsSeen.NearInWorld(worldSeed, at, Whirlpool.Reach + LandClear, near);
         foreach (var p in near)
             for (int k = 0; k < 8; k++)
             {
-                var probe = at + IslandPlan.Compass(k * 45f) * (k == 0 ? 0f : Whirlpool.Core * 2f);
+                var probe = at + IslandsSeen.Compass(k * 45f) * (k == 0 ? 0f : Whirlpool.Core * 2f);
                 if (p.Height(World.Near(probe, p.centre)) > DeepEnough) return false;
             }
         return true;
@@ -127,7 +127,7 @@ public static class Whirlpools
 
     public static void For(int worldSeed, int i, int j, List<Whirlpool> into)
     {
-        long round = World.Rounds(i, 0.0, IslandPlan.Square, World.SquaresAround);
+        long round = World.Rounds(i, 0.0, World.Square, World.SquaresAround);
         if (round != 0)
         {
             int start = into.Count;
@@ -135,16 +135,16 @@ public static class Whirlpools
             for (int k = start; k < into.Count; k++) into[k].centre.x += round * World.Around;
             return;
         }
-        var here = IslandPlan.For(worldSeed, i, j);
-        if (here == null) return;
-        Narrows(worldSeed, i, j, here, IslandPlan.For(worldSeed, i + 1, j), 1, into);
-        Narrows(worldSeed, i, j, here, IslandPlan.For(worldSeed, i, j + 1), 2, into);
-        Narrows(worldSeed, i, j, here, IslandPlan.For(worldSeed, i + 1, j + 1), 5, into);
-        Narrows(worldSeed, i, j, here, IslandPlan.For(worldSeed, i - 1, j + 1), 6, into);
+        var here = IslandsSeen.For(worldSeed, i, j);
+        if (!here.Any) return;
+        Narrows(worldSeed, i, j, here, IslandsSeen.For(worldSeed, i + 1, j), 1, into);
+        Narrows(worldSeed, i, j, here, IslandsSeen.For(worldSeed, i, j + 1), 2, into);
+        Narrows(worldSeed, i, j, here, IslandsSeen.For(worldSeed, i + 1, j + 1), 5, into);
+        Narrows(worldSeed, i, j, here, IslandsSeen.For(worldSeed, i - 1, j + 1), 6, into);
         if (here.reefAt > 0f && Unit(worldSeed, i, j, 3) < ReefShare)
         {
             float bearing = Unit(worldSeed, i, j, 4) * 360f;
-            var way = IslandPlan.Compass(bearing);
+            var way = IslandsSeen.Compass(bearing);
             for (float out_ = Edge(here) + Whirlpool.Core * 3f; out_ < Edge(here) + Whirlpool.Reach; out_ += 20f)
             {
                 var at = here.centre + way * out_;
@@ -155,9 +155,9 @@ public static class Whirlpools
         }
     }
 
-    static void Narrows(int worldSeed, int i, int j, IslandPlan a, IslandPlan b, int k, List<Whirlpool> into)
+    static void Narrows(int worldSeed, int i, int j, IslandSeen a, IslandSeen b, int k, List<Whirlpool> into)
     {
-        if (b == null || Unit(worldSeed, i, j, k) >= NarrowsShare) return;
+        if (!b.Any || Unit(worldSeed, i, j, k) >= NarrowsShare) return;
         var line = World.Offset(a.centre, b.centre);
         float apart = line.magnitude, ea = Edge(a), eb = Edge(b), gap = apart - ea - eb;
         if (gap > NarrowsWidest || gap < 2f * Whirlpool.Reach) return;
@@ -181,9 +181,9 @@ public static class Whirlpools
     {
         into.Clear();
         var found = new List<Whirlpool>();
-        float reach = range + IslandPlan.Square * 1.5f;
-        int i0 = Mathf.FloorToInt((xz.x - reach) / IslandPlan.Square + 0.5f), i1 = Mathf.FloorToInt((xz.x + reach) / IslandPlan.Square + 0.5f);
-        int j0 = Mathf.FloorToInt((xz.y - reach) / IslandPlan.Square + 0.5f), j1 = Mathf.FloorToInt((xz.y + reach) / IslandPlan.Square + 0.5f);
+        float reach = range + World.Square * 1.5f;
+        int i0 = Mathf.FloorToInt((xz.x - reach) / World.Square + 0.5f), i1 = Mathf.FloorToInt((xz.x + reach) / World.Square + 0.5f);
+        int j0 = Mathf.FloorToInt((xz.y - reach) / World.Square + 0.5f), j1 = Mathf.FloorToInt((xz.y + reach) / World.Square + 0.5f);
         for (int j = j0; j <= j1; j++)
             for (int i = i0; i <= i1; i++)
             {

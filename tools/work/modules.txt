@@ -38,13 +38,15 @@
 #            (the land's face: what the sea, the sky, the far field and the shapes may know of the land)
 #   save     the saved game as plain values and its stores, the loose things' and the flax's records in it
 #   air      the air's sums (R15): the air between the eye and what it sees, the far haze's ring, the atmosphere's tables, the
-#            clouds' shadows as the shaders read them, and the one writer of each into the drawing; using only world and landplan
+#            clouds' shadows as the shaders read them, and the one writer of each into the drawing; using only world
 #   far      the far field: the world's shape and bend, the far islands' shapes, the air written each frame from what the sky makes
 #   sky      the sky and the weather: the world's pace, the weather's plans, the storms, the calms, the fog and its wall, the wind,
 #            the sky's drawing, the forest island's cap and rain seen from afar
 #   sea      the water: the waves' sums, the sea's mesh and drawing, foam, wake, spray, surf, the wet sand, under water
 #   ice      the ice wall in the north, its mist, the drifting ice, the calvings, the brash at its foot and the ice broken
 #            (W03 to W07, R38): near things solid to a hull, above the sea, whose surface and ring waves they ride through their face
+#   planfaces the islands' plan handed to the far view's, the sky's and the sea's faces (R40, Play/PlanFacesFilled): the islands
+#            as IslandsSeen asks, the weather's drift and the home lane as SkyFaces asks, so those three name nothing of the plan
 #   look     the shapes and paints things are drawn with: palms, grass, plants, fish, birds
 #   boatplan the boats' plain plans (R20): what a boat is (its design, hull's shape and sums, the ship's plan, the
 #            lashings, the own rafts' places, the grips, the sail's cloth), below the land, which handles boats through its face
@@ -77,10 +79,11 @@ module islandmaker uses world landplan paths citykindfaces materials kit
 module citykind uses world citykindfaces islandmaker talk goals
 module chart    uses world landplan goals
 module save     uses world
-module air      uses world landplan
-module far      uses world landplan air
-module sky      uses world landplan air far
-module sea      uses world landplan sky air far
+module air      uses world
+module far      uses world air
+module sky      uses world air far
+module sea      uses world sky air far
+module planfaces uses world landplan air far sky
 module ice      uses world landplan sky air far sea
 module look     uses world landplan paths sky air far sea materials
 module boatplan uses world landplan sky air far
@@ -90,7 +93,7 @@ module boats    uses world landplan save sky air far sea ice look land patches b
 module ship     uses world landplan save sky air far sea look land boats patches boatplan kit
 module meteor   uses world landplan save sky air far sea ice look land boats patches strike boatplan materials
 module city     uses world landplan paths save sky air far sea look land islandmaker boats talk goals boatplan citykindfaces citykind materials kit
-module player   uses world landplan save sky air far sea ice look land life boats ship patches chart boatplan materials
+module player   uses world landplan save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces
 module sound    uses world landplan sky air far sea land life boats ship player patches boatplan
 module net      uses world landplan save sky air far sea ice look land life boats ship player sound patches chart meteor boatplan menu
 module menu     uses world landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan
@@ -139,7 +142,7 @@ assembly Boat.CityFaces   Scripts/City/Faces/   +Boat.World +Boat.IslandMaker
 assembly Boat.CityScene   Scripts/City/Scene/   +Boat.World +Boat.Materials +Boat.IslandMaker +Boat.CityLook +Boat.CityFaces +Boat.CityKindFaces +Boat.Kit +Boat.KitDrawn
 assembly Boat.City        Scripts/City/Game/    city +Boat.CityLook +Boat.CityFaces +Boat.CityScene +Boat.MadeIslands +Boat.KitDrawn
 assembly Boat.Meteor      Scripts/Meteor/       meteor +Unity.InputSystem +Unity.RenderPipelines.Core.Runtime
-assembly Boat.Player      Scripts/Play/         player +Unity.InputSystem +Unity.RenderPipelines.Core.Runtime
+assembly Boat.Player      Scripts/Play/         player planfaces +Unity.InputSystem +Unity.RenderPipelines.Core.Runtime
 assembly Boat.Sound       Scripts/Sound/        sound +Boat.Look +Unity.Mathematics
 assembly Boat.Menu        Scripts/Menu/         menu +Boat.IslandMaker +Boat.CityScene +Unity.InputSystem +Unity.RenderPipelines.Universal.Runtime
 assembly Boat.Net         Scripts/Net/          net +Unity.Netcode.Runtime +Unity.Networking.Transport +Unity.Services.Core +Unity.Services.Authentication +Unity.Services.Multiplayer +Unity.Services.Vivox +Unity.Collections +Unity.InputSystem
@@ -158,7 +161,7 @@ assembly Boat.Chart.Tests       Scripts/Chart/Tests/ +Boat.World +Boat.Goals +Bo
 assembly Boat.Air.Tests         Scripts/Air/Tests/ +Boat.Air +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Far.Tests         Scripts/Far/Tests/ +Boat.World +Boat.Save +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Look +Boat.Life +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Sky.Tests         Scripts/Sky/Tests/ +Boat.World +Boat.Goals +Boat.Save +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea +Boat.TestKit +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime +UnityEngine.TestRunner +UnityEditor.TestRunner
-assembly Boat.Sea.Tests         Scripts/Sea/Tests/ +Boat.World +Boat.Goals +Boat.LandPlan +Boat.IslandMaker +Boat.Sky +Boat.Sea +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Sea.Tests         Scripts/Sea/Tests/ +Boat.World +Boat.Goals +Boat.LandPlan +Boat.IslandMaker +Boat.Far +Boat.Sky +Boat.Sea +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Look.Tests        Scripts/Look/Tests/ +Boat.World +Boat.LandPlan +Boat.Paths +Boat.IslandMaker +Boat.Far +Boat.Sky +Boat.Look +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Land.Tests        Scripts/Land/Tests/ +Boat.World +Boat.Materials +Boat.Goals +Boat.Patches +Boat.Save +Boat.LandPlan +Boat.IslandMaker +Boat.Far +Boat.Sky +Boat.Sea +Boat.Look +Boat.Land +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Life.Tests        Scripts/Life/Tests/ +Boat.World +Boat.LandPlan +Boat.Sky +Boat.Look +Boat.Life +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
@@ -283,6 +286,7 @@ Scripts/Look/                      look
 Scripts/Net/                       net
 Scripts/Net/Runs/                  measure
 Scripts/Play/                      player
+Scripts/Play/PlanFacesFilled.cs    planfaces
 Scripts/Measure/                   measure
 Scripts/Menu/                      menu
 Scripts/Save/                      save

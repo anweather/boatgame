@@ -11,5 +11,6 @@
     <BoatModule Include="materials" />
     <BoatModule Include="paths" />
     <BoatModule Include="ice" />
+    <BoatModule Include="planfaces" />
   </ItemGroup>
 </Project>

@@ -14,21 +14,20 @@ public static class ForestCap
         public Vector2 over, downwind;
     }
 
-    public static Cap Of(IslandPlan forest, WeatherCells.Local l, Vector2 wind)
+    public static Cap Of(IslandSeen forest, WeatherCells.Local l, Vector2 wind)
     {
-        var t = forest.tall;
         float speed = wind.magnitude;
         float damp = Smooth(DampFrom, DampFull, l.humidity);
         float lift = Mathf.Lerp(StillLift, 1f, Mathf.Clamp01(speed / LiftWind));
         float mine = 1f - Smooth(StormFrom, StormGone, l.storm);
         float amount = damp * lift * mine;
-        var downwind = speed > 0.1f ? wind / speed : t != null ? -t.weather : Vector2.right;
+        var downwind = speed > 0.1f ? wind / speed : forest.Tall ? -forest.TallWeather : Vector2.right;
         return new Cap
         {
             amount = amount,
             rain = Smooth(RainFrom, RainFull, amount),
             length = Mathf.Clamp(StreamShortest + StreamPerWind * speed, StreamShortest, StreamLongest),
-            over = t != null ? t.top : forest.centre,
+            over = forest.Tall ? forest.TallTop : forest.centre,
             downwind = downwind,
             humidity = l.humidity,
             wind = speed,
@@ -47,21 +46,21 @@ public static class ForestCap
         return p;
     }
 
-    public static Cap OfHome(IslandPlan home, WeatherCells.Local l, Vector2 wind)
+    public static Cap OfHome(IslandSeen home, WeatherCells.Local l, Vector2 wind)
     {
         var c = Of(home, l, wind);
-        c.over = home.Grown.HighestAt;
+        c.over = home.GrownHighestAt;
         c.amount = Mathf.Max(c.amount, HomeLeast * (1f - Smooth(StormFrom, StormGone, l.storm)));
         c.rain = Smooth(RainFrom, RainFull, c.amount);
         return c;
     }
 
-    public static float HomeBase(GrownHome g) => GrownHome.CapBase + (g.Highest - GrownHome.CapBase) * 0.5f;
+    public static float HomeBase(IslandSeen home) => home.CapBase + (home.GrownHighest - home.CapBase) * 0.5f;
 
     public static Cap At(int seed, double world, PaceSettings pace, WeatherCells.Systems s)
     {
-        var forest = IslandPlan.Forest(seed);
-        var at = forest.tall != null ? forest.tall.top : forest.centre;
+        var forest = IslandsSeen.Forest(seed);
+        var at = forest.Tall ? forest.TallTop : forest.centre;
         double weather = pace.Weather(world);
         WeatherCells.Now(seed, weather, pace, at, s, WeatherAhead.Near);
         var drifted = WeatherCells.Steering(seed) * 8f;

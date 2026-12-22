@@ -7,11 +7,11 @@ public class GrownHomeReachTests
     [Test]
     public void TheFarReachLooksFarEnoughForTheRidge()
     {
-        var p = IslandPlan.MakeGrownHome(1);
-        var today = IslandPlan.MakeHome(1);
+        var p = new IslandSeen(IslandPlan.MakeGrownHome(1));
+        var today = new IslandSeen(IslandPlan.MakeHome(1));
         float tallest = Reach.Tallest(p);
         TestContext.Out?.WriteLine($"REACH: tallest {tallest:0} m (today's {Reach.Tallest(today):0}), looked for to {Reach.LooksTo(p, 2f):0} m (today's {Reach.LooksTo(today, 2f):0})");
-        Assert.GreaterOrEqual(tallest, p.Grown.Highest + Reach.PalmsTallest);
+        Assert.GreaterOrEqual(tallest, p.GrownHighest + Reach.PalmsTallest);
         Assert.Greater(tallest, 300f);
         Assert.Greater(Reach.LooksTo(p, 2f), Reach.LowSeenTo, "looked for further than any low island, as far as its ridge's top stands over the horizon");
         Assert.AreEqual(Reach.TallSeenTo, Reach.MostSeen(p), 0f, "seen as far as the tall islands");

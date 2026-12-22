@@ -6,17 +6,17 @@ public class HomeCapTests
 {
     const int Seed = 1;
 
-    static IslandPlan Grown() => new IslandWorld(new IslandOptions(homeGrown: true)).Home(Seed);
+    static IslandSeen Grown() => new(new IslandWorld(new IslandOptions(homeGrown: true)).Home(Seed));
 
     [Test]
     public void ItStandsOverTheSummitWithItsBaseInTheCloudForest()
     {
         var home = Grown();
         var c = ForestCap.OfHome(home, new WeatherCells.Local { humidity = 0.6f }, new Vector2(5f, 0f));
-        Assert.AreEqual(home.Grown.HighestAt, c.over);
-        float capBase = ForestCap.HomeBase(home.Grown);
+        Assert.AreEqual(home.GrownHighestAt, c.over);
+        float capBase = ForestCap.HomeBase(home);
         Assert.Greater(capBase, GrownHome.CapBase);
-        Assert.Less(capBase, home.Grown.Highest);
+        Assert.Less(capBase, home.GrownHighest);
     }
 
     [Test]

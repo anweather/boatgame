@@ -145,7 +145,7 @@ public static class WeatherCells
         }
     }
 
-    public static Vector2 Steering(int seed) => WeatherSteering.Of(seed);
+    public static Vector2 Steering(int seed) => SkyFaces.Plan.Steering(seed);
 
     public static void Now(int seed, double time, Vector2 around, Systems into, float radius = 90000f) =>
         Now(seed, time, Pace.Settings, around, into, radius);

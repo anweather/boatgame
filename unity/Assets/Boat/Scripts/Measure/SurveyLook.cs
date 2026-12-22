@@ -41,7 +41,7 @@ public static class SurveyLook
             layers = block.GetTexture(LayersId) != null;
             if (plan.made != null) madeLook = block.GetFloat(MadeLookId) > 0.5f;
         }
-        bool drawnFar = plan != null && FarShapes.DrewLast(plan, out _);
+        bool drawnFar = plan != null && FarShapes.DrewLast(new IslandSeen(plan), out _);
         string B(bool b) => b ? "1" : "0";
         return string.Join(",", frame.ToString(CultureInfo.InvariantCulture), B(mine != null), B(built), B(shown), B(Visible(mine?.near)), B(Visible(mine?.far)), B(layers), B(madeLook), B(drawnFar),
             plan == null ? "-1" : plan.Detail.ToString(CultureInfo.InvariantCulture), raisedNear.ToString(CultureInfo.InvariantCulture), notBuilt.ToString(CultureInfo.InvariantCulture), B(arriving), B(islands == null || islands.Ready));

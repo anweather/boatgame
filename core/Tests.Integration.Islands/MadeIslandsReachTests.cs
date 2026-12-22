@@ -16,18 +16,18 @@ public class MadeIslandsReachTests
     {
         MadeIslands.Use(true);
         IslandPlan.Focus = new Vector2(1e7f, 1e7f);
-        var near = new List<IslandPlan>();
-        IslandPlan.Near(1, Vector2.zero, Around, near);
-        IslandPlan tall = null;
+        var near = new List<IslandSeen>();
+        IslandsSeen.Near(1, Vector2.zero, Around, near);
+        IslandSeen tall = default;
         foreach (var p in near)
-            if (p.outline && (tall == null || Reach.Tallest(p) > Reach.Tallest(tall))) tall = p;
-        Assert.That(tall, Is.Not.Null, "a made island");
+            if (p.outline && (!tall.Any || Reach.Tallest(p) > Reach.Tallest(tall))) tall = p;
+        Assert.That(tall.Any, Is.True, "a made island");
         float lowCut = Mathf.Min(Reach.LowSeenTo, Reach.OverHorizon(Eye + Reach.LooksFrom, Reach.LowTallest)), own = Reach.LooksTo(tall, Eye);
         TestContext.Out?.WriteLine($"the tallest made island stands {Reach.Tallest(tall):0} m, looked for to {own / 1000f:0.0} km; a low island to {lowCut / 1000f:0.0} km");
         Assert.Greater(own, lowCut + 2000f, "taller than a low island by enough to tell");
         float off = (own + lowCut) * 0.5f;
         var eye = tall.centre + new Vector2(0.6f, 0.8f) * (tall.half + off);
-        var wanted = new List<IslandPlan>();
+        var wanted = new List<IslandSeen>();
         Reach.Wanted(1, eye, Eye, near, wanted);
         Assert.That(wanted.Exists(p => p.Original == tall.Original), Is.True, $"wanted {off / 1000f:0.0} km off its edge");
     }

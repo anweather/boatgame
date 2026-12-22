@@ -24,7 +24,7 @@ public interface IFarIslands
 {
     bool Here { get; }
     int Seed { get; }
-    bool ShowsNear(IslandPlan plan);
+    bool ShowsNear(IslandSeen plan);
 }
 
 public interface IEyeInWater
