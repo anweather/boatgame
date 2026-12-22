@@ -234,6 +234,7 @@ public static class CommandLine
         new("-storm-in", "sky", "unset: the weather's own"),
         new("-storm-line", "sky", "off", "#1293"),
         new("-storm-line-only", "sky", "off", "#1293"),
+        new("-calm-discs", "sky", "off", "#1295"),
         new("-storm-village", "player", "unset: no storm brought (a lead of 600 s when given)"),
         new("-torch-rain-out", "land", "60 s (Torches.RainOutDefault)"),
         new("-tour", "measure", "off"),

@@ -72,6 +72,7 @@ public static class Calm
     public static float Regional(int seed, Vector2 xz, double weather, PaceSettings pace, float hourShift = 0f)
     {
         if (double.IsNaN(weather) || pace[CalmDays] <= 0f || pace.weatherPace <= 0f) return 1f;
+        if (CalmDiscs.On) return CalmDiscs.Regional(seed, xz, weather, pace);
         xz = World.Wrap(xz);
         double clock = Storms.Clock(weather, pace), period = Period(pace);
         float spacing = Spacing(pace), row = spacing * 0.8660254f;
@@ -266,6 +267,7 @@ public static class Calm
         var l = default(WeatherCells.Local);
         float sized = 0f, sizes = 0f;
         Storms.Add(xz, storms, ref l, ref sized, ref sizes);
+        if (CalmDiscs.On) return l.storm;
         return Mathf.Max(Mathf.Max(l.storm, l.cirrus), Mathf.Max(l.high, l.mid));
     }
 

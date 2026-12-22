@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e1295rule</AssemblyName>
+    <RootNamespace></RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../World/World.csproj" />
+    <Compile Include="../E1295/Font.cs" Link="Font.cs" />
+    <Compile Include="../E1295/Png.cs" Link="Png.cs" />
+  </ItemGroup>
+</Project>

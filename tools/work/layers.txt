@@ -143,6 +143,7 @@ Scripts/Sea/WindLines.cs         near
 Scripts/Far/WorldShapes.cs       far
 Scripts/Sky/WorldRadius.cs       shared
 Scripts/Sky/Calm.cs              shared
+Scripts/Sky/CalmDiscs.cs         shared
 Scripts/Sea/CalmWater.cs         shared
 Scripts/World/GameClock.cs       shared
 Scripts/World/Cost.cs            shared
