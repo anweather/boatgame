@@ -609,6 +609,14 @@ public class Castaway : MonoBehaviour
         PutAboard(TheCrossingsBoat(raft), at, Quaternion.LookRotation(to.sqrMagnitude > 0.01f ? to.normalized : Vector3.forward, Vector3.up));
     }
 
+    public static Vector3 CrossingFrom(int seed) => CastawayPlaces.CrossingFrom(seed);
+
+    public static Vector3 ForestOff(int seed) => CastawayPlaces.ForestOff(seed);
+
+    public static List<Vector3> CrossingWay(int seed, bool outbound) => CastawayPlaces.CrossingWay(seed, outbound);
+
+    public static Vector3 ForestLanding(int seed) => CastawayPlaces.ForestLanding(seed);
+
     public void SkipToValley()
     {
         if (!CanSkip || !ValleyHere(seed)) return;
