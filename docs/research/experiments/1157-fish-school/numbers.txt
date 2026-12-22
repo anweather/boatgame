@@ -1,0 +1,47 @@
+bait school seed 1157, 90 fish; a pack of 4 jacks striking every 60 s for 20 s; 240 s at 60 Hz
+strikes begin at 0.0, 44.4, 104.4, 164.4, 224.4 s
+polar: how aligned (1 all one way); mill: how much the school circles its own middle (1 a ring);
+spread: RMS distance from the school's middle; gap: mean nearest neighbour; groups: clusters of 5+ fish linked within 1.2 m;
+partners: share of the five fish each one keeps apart from today that are among its six true nearest.
+ours:
+  cruising polar 0.52  mill 0.90  spread 2.11 m  gap 0.12 m  depth 4.10 m  near top   0%  groups 1.6  partners   7%
+  striking polar 0.63  mill 0.64  spread 2.32 m  gap 0.13 m  depth 4.28 m  near top   1%  groups 1.7  partners   6%
+  jack <5m polar 0.80  mill 0.37  spread 2.82 m  gap 0.16 m  depth 4.37 m  near top   1%  groups 1.7  partners   4%
+round 1:
+  cruising polar 0.98  mill 0.09  spread 0.64 m  gap 0.27 m  depth 4.07 m  near top   0%  groups 1.0  partners   7%
+  striking polar 0.99  mill 0.06  spread 0.55 m  gap 0.20 m  depth 4.44 m  near top   1%  groups 1.0  partners   7%
+  jack <5m polar 0.99  mill 0.04  spread 0.56 m  gap 0.14 m  depth 4.71 m  near top   4%  groups 1.1  partners   7%
+round 2:
+  cruising polar 0.98  mill 0.10  spread 0.64 m  gap 0.27 m  depth 3.74 m  near top   5%  groups 1.0  partners   7%
+  striking polar 0.98  mill 0.05  spread 0.54 m  gap 0.19 m  depth 2.31 m  near top  32%  groups 1.0  partners   7%
+  jack <5m polar 0.97  mill 0.02  spread 0.48 m  gap 0.12 m  depth 0.89 m  near top  74%  groups 1.0  partners   7%
+round 3:
+  cruising polar 0.98  mill 0.10  spread 0.64 m  gap 0.27 m  depth 3.75 m  near top   5%  groups 1.0  partners   6%
+  striking polar 0.99  mill 0.05  spread 0.51 m  gap 0.19 m  depth 2.30 m  near top  32%  groups 1.0  partners   6%
+  jack <5m polar 0.99  mill 0.03  spread 0.45 m  gap 0.12 m  depth 0.88 m  near top  75%  groups 1.0  partners   6%
+round 4:
+  cruising polar 0.98  mill 0.10  spread 0.65 m  gap 0.27 m  depth 3.74 m  near top   5%  groups 1.0  partners   7%
+  striking polar 0.99  mill 0.05  spread 0.47 m  gap 0.19 m  depth 2.32 m  near top  30%  groups 1.0  partners   7%
+  jack <5m polar 0.98  mill 0.03  spread 0.36 m  gap 0.11 m  depth 0.90 m  near top  73%  groups 1.0  partners   7%
+round 5:
+  cruising polar 0.98  mill 0.09  spread 0.63 m  gap 0.27 m  depth 3.86 m  near top   0%  groups 1.0  partners   7%
+  striking polar 0.98  mill 0.04  spread 0.44 m  gap 0.18 m  depth 2.54 m  near top  24%  groups 1.0  partners   7%
+  jack <5m polar 0.97  mill 0.02  spread 0.31 m  gap 0.10 m  depth 1.16 m  near top  63%  groups 1.0  partners   7%
+round 7:
+  cruising polar 0.98  mill 0.10  spread 0.63 m  gap 0.26 m  depth 3.85 m  near top   0%  groups 1.1  partners   7%
+  striking polar 0.98  mill 0.04  spread 0.44 m  gap 0.17 m  depth 2.52 m  near top  25%  groups 1.1  partners   7%
+  jack <5m polar 0.97  mill 0.02  spread 0.32 m  gap 0.09 m  depth 1.15 m  near top  64%  groups 1.0  partners   6%
+ours, herded:
+  cruising polar 0.76  mill 0.56  spread 1.23 m  gap 0.11 m  depth 4.11 m  near top   0%  groups 1.0  partners   7%
+  striking polar 0.81  mill 0.37  spread 1.86 m  gap 0.12 m  depth 3.56 m  near top  20%  groups 1.3  partners   6%
+  jack <5m polar 0.91  mill 0.18  spread 2.28 m  gap 0.12 m  depth 3.13 m  near top  43%  groups 1.4  partners   4%
+round 6 (5, herded):
+  cruising polar 0.97  mill 0.10  spread 0.63 m  gap 0.26 m  depth 3.78 m  near top   0%  groups 1.0  partners   6%
+  striking polar 0.83  mill 0.08  spread 0.49 m  gap 0.16 m  depth 2.08 m  near top  46%  groups 1.0  partners   7%
+  jack <5m polar 0.67  mill 0.08  spread 0.40 m  gap 0.08 m  depth 0.49 m  near top  91%  groups 1.0  partners   7%
+
+cost a school of 90 a frame, the process's own processor time, best of 7 runs of 4000 frames, on this machine (.NET 8, cloud):
+  neighbour search alone 0.020 ms; the trial's whole step 0.033 ms; today's step 0.003 ms
+  the trial's step finding a third of the fish's neighbours a frame (round 7) 0.033 ms
+  the most prey Fish gives bodies at once (schools within 70 m of a view at a school's home), over the 2 islands within 4 km of home: 3 schools, 216 fish
+  so there: search 0.048 ms, whole step 0.078 ms, a third a frame 0.078 ms (today's 0.006 ms)

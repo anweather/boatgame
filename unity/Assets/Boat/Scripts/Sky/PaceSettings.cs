@@ -58,6 +58,10 @@ public struct PaceSettings : System.IEquatable<PaceSettings>
 
     public float HourAt(double world, float hourShift) => (float)(Days(world, hourShift) % 1.0 * 24.0);
 
+    public double DaysAt(double world, float hourShift, Vector2 place) => Days(world, hourShift) + Warmth.DaysEast(place.x);
+
+    public float HourAt(double world, float hourShift, Vector2 place) => Warmth.LocalHour(HourAt(world, hourShift), place.x);
+
     public PaceSettings Fit()
     {
         var p = new PaceSettings

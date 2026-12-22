@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Compiles and builds the player for this machine from the open Editor (Boat > Build Windows on the PC, Boat > Build Mac on the Mac) and prints the result.
+// Compiles and builds the player for this machine from the open Editor (Boat > Build Windows on the PC, Boat > Build Mac on the Mac), prints the result, and stamps a build that worked with the commit and version it was made from (build-stamp.json, which release.mjs checks).
 import * as editor from '../lib/editor.mjs';
 import { claim, clearRunInfo } from '../lib/driver.mjs';
-import { here } from '../lib/machine.mjs';
+import { here, root } from '../lib/machine.mjs';
+import { clearStamp, stampOf, writeStamp } from '../lib/release-guards.mjs';
 import { buildMark, buildSaid, buildWorked } from '../lib/tour.mjs';
 
 const usage = `node tools/make/build.mjs     (here: ${here.menu}, into ${here.folder})`;
@@ -23,6 +24,8 @@ try {
   const counts = new Map();
   for (const m of await editor.errors()) { const k = m.slice(0, 300); counts.set(k, (counts.get(k) ?? 0) + 1); }
   for (const [m, n] of [...counts].sort().slice(0, 5)) console.log(`${String(n).padStart(7)} ${m}`);
+  const stamp = stampOf(root);
+  clearStamp(here.folder);
   const mark = buildMark(Date.now());
   await editor.evaluate(`UnityEngine.Debug.Log("${mark}"); return 1;`);
   await editor.menu(here.menu, 900);
@@ -30,5 +33,8 @@ try {
   await editor.answers();
   const done = buildSaid(await editor.allLogs(), mark, here.name);
   console.log(done ? done.slice(0, 200) : `no "${here.name} build" line in the console since this build began: the build did not finish`);
-  process.exit(buildWorked(done) ? 0 : 1);
+  if (!buildWorked(done)) process.exit(1);
+  writeStamp(here.folder, stamp);
+  console.log(`stamped: the build is of ${stamp.commit.slice(0, 9)}, version ${stamp.version}${stamp.dirty ? ', with uncommitted changes (no release can ship it)' : ''}`);
+  process.exit(0);
 } catch (e) { editor.fail(e); }

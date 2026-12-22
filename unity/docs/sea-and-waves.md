@@ -1,6 +1,6 @@
 # The sea and its waves
 
-Code in `Assets/Boat/Scripts/Sea/`, shaders in `Assets/Boat/Shaders/`. The
+Code in `Assets/Boat/Scripts/Sea/`, shaders in `Assets/Boat/Scripts/Sea/Shaders/`. The
 decisions: the sea as one function on a shared clock (D3,
 `docs/design/adr/0003-the-sea-runs-on-a-shared-clock.md`) and a wave set that
 remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remembers-the-wind.md`).
@@ -67,6 +67,20 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
 - `SeaFoam`: foam that stays where crests have broken; a square round the view
   that lays foam where the surface folds and lets it fade to lace
   (`SeaFoam.compute`). `tools/measure/sea/foam.cs` prints how much of the sea is white.
+  - **The foam in a picture (B407):** the views hold the clock, so the sea stands still while a view settles. The
+    view-taker clears the foam (`SeaFoam.Build`) and the foam steps 90 times at 1/30 s, then holds until the shot
+    (`Free` gives it back to the frame's own step). Before, it stepped by the frame's real time from whatever the
+    loading had left, and a view's foam differed between takes. `node tools/check/guards.mjs foam` takes whitecaps
+    three times running in one run and fails over a mean difference of 2.
+  - **Rain, spray and the wind's lines in a picture (B410):** `Spray` (the rain round the view and spray off crests and
+    bows) and `WindLines` are laid still like `SprayClouds` while the views hold the sea (`SprayClouds.Still`): cleared,
+    stepped `StillSteps` times at `StillStep` from `StillScatter` (the clock and the eye), then held. Before, they stepped by
+    the frame's real time and the storm at dawn differed between takes. `node tools/check/guards.mjs rain` takes it three
+    times running and fails over 0.05% of the picture apart by more than 10 grey levels.
+  - **A view's own sea (B411):** a view given `wind=` gets the whole sea from it (`SeaWeather.OfWind`): that strength on
+    `SeaWeather.Default`, the sea a scene starts with, for the wind's way, its gusts and the swell. Before, it kept what
+    the view before left. `node tools/check/guards.mjs viewsea` takes whitecaps first, then after a storm whose sky drives
+    the sea, and fails over a mean difference of 2 between the two.
   - **Foam in a gale (B124), whitecaps by the wind (B218, halved by B221):** a crest breaks where the surface's Jacobian is
     under `breaksUnder` (by wind level 0 to 6: 0.15, 0.5, 0.6, 0.55, 0.555, 0.65, 0.625), set so the share of the
     sea in whitecaps rises steeply with the wind (held weather at sea, `tools/measure/sea/foam.cs` "thin or more" after 45 s:
@@ -139,7 +153,7 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   lacy white patch about 9 m across round it; now a trail about 5 m wide
   behind it.)
 - `WindLines`: pale lines in the air round the view that ride the wind, more
-  and faster the harder it blows (`WindLine.shader`).
+  and faster the harder it blows (`WindLine.shader`). Not drawn inside the ship's hull, as the sea is not (B413, `SeaKeptOut.hlsl`, shared with `Sea.shader`): one crossing her lower deck read as a thin line of sea on its floor.
 - `Spray`: spray off crests and bows, rain and its sheets round the view
   (`Spray.shader`). From wind level 4 spindrift is torn off the crests: fine
   streaks 0.1 to 0.3 m wide drawn along their flight (`Spindrift`, its own
@@ -208,6 +222,70 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   them), not this one.
   Pictures: `tools/views/far/f33-height-views.txt`, `python tools/views/far/repeat.py <picture>` (the strongest repeat).
 
+## How the sea is drawn
+
+`Sea.shader` draws a grid that follows the view, moved by `SeaWaves.hlsl`'s waves. Its surface, near to far:
+
+- **The water's own colour:** the light that goes down into it and is scattered back up, for each of red, green and
+  blue what is scattered back over what is absorbed and scattered. Water absorbs red first, then green, then blue,
+  and scatters blue the most, so deep clear water sends back blue; murk (what a rough sea stirs up, `_SeaMurk`)
+  scatters every colour and absorbs blue too, so the water turns greener, greyer and brighter. It is lit by the sky
+  and by the sun as it stands over the sea, not by each ripple: the light is gathered under a wide patch of surface.
+  Under a cloud's shadow less light goes down into it at all.
+- **What is behind the water,** seen through it and bent by the ripples (never onto something in front of the water):
+  the light crosses the water down from the sun to the thing and back up along the eye's ray, so sand shows pale
+  turquoise under a metre or two, green-blue under five and not at all under twenty, and a low sun or a glancing look
+  reaches less deep.
+- **The sky in the water and the sun's glitter,** both by how rough the water is: GGX, its roughness the slopes the
+  pixel cannot see (the small waves too far or too glancing to see one by one), so the far sea is never a mirror. A
+  rough sea reflects less at a glancing angle than a mirror would (Bruneton's mean Fresnel: the facets you see face
+  you), and what it reflects comes from higher in the sky. The sun is far brighter against the sky than the scene's
+  light is, so its glitter is scaled up to match; on a rough sea it is a field of glints each too small to see and
+  brighter than the picture can hold, which together read as silver, not as water tinted by a dim sun. None where a
+  cloud has the sun. A fire's light lies on the water the same way, fainter the further the water is from the fire.
+- **Things in the water** (an island, its palms, a boat) are found on the screen, where the water is smooth enough and
+  looked at glancingly enough, by a calmer surface than the ripples' (each pixel's own tilt would scatter them to
+  noise).
+- **From below** (a dive) the sky shows through a round window overhead, as light cannot leave the water flatter than
+  about 48 degrees from straight up, nor come in; outside it the surface is a dim mirror of the water under it.
+  `Underwater.hlsl`'s shafts: every line of sight parallel to the sun's way under water (bent toward straight down)
+  looks up one shaft, so they fan out from where the sun stands and drift as the waves over them do.
+- **A layer of the small waves seen from any distance** is laid bigger the further off (each size 5.3 times the last,
+  one fading into the next), so a tile is never small enough on the screen for its repeats to show as a grid; only
+  the nearest size drifts. The foam's bubbles do the same (3.3 times a size).
+- **Too far off to see a crest break** (the mesh there is too coarse to fold), the sea is as white as a sea in that
+  wind is (Monahan's whitecap cover, more of it seen at a glancing look), so the water under a storm some kilometres
+  off is a pale streaked band under its dark cloud.
+
+What the packed inputs hold (each `Rect` is a square round the view: its corner x and z, 1 over its side, and 1 when
+there is one; `_CloudRegionRect` and `_SeaBedRect` the same):
+
+- `Sea.shader`: `_SeaWind` the way the wind blows toward (x, z), its strength (0 calm to 4 a gale) and its speed (m/s);
+  `_SeaDriftA` to `C` how far each layer of ripples has drifted (in tiles); `_SeaSmallSize` each small-waves square's
+  side (m), w 1 when they are there; `_SeaSmallShiftA`, `B` where the sea's mesh is in each square's repeat (tiles);
+  `_SeaSmallOctaves` the octaves of wavelength each holds, w all of them; `_SeaFoamFold` foam from a Jacobian under x,
+  full by x - y; `_SeaSpeedBy7`, `_SeaFoldBy7` the wind's speed and the Jacobian crests break under at each strength;
+  `_SeaFoamRect`'s corner is from the sea mesh's place; `_SeaMurk` how fast light dies against clear water's 1;
+  `_SeaGust` each gust wave's k x, k z, phase and share, `_SeaGusts` how gusty, 0 to 1; `_FireAt` each fire's place
+  and brightness (w 0: none); `_WakeTexel` a texel in uv and in metres; `_SeaUnder` 1 when the view is under the water.
+  The small waves' textures: rg the slope (x, z), b the height, a the squeeze (above 0 at crests); the old ripple
+  texture (`_SeaDetail`) rg a slope and b a height, 0 to 1; the foam's pattern (`Sea.Lace`) r big bubbles and g small,
+  0 on their walls and 1 in their middles.
+- `SeaWaves.hlsl`: `_SeaFine` the fine step, the fine half-width and the growth of the mesh's steps; `_SeaHs` the
+  significant height (m); `_SeaRoughHere` the storm over the view and `_SeaRoughBy9` how many times as high for a storm
+  1 less than the view's to 1 more, by quarters; `_SeaOrigin` the sea mesh's place, which the waves are measured from.
+- `SeaFoam.compute`: `_Window` the square's corner from the mesh's place, a texel (m), texels a side; `_Moved` texels
+  moved since `_Prev`; `_Foaming` as `_SeaFoamFold`, z how much a full fold lays a step, w what is left of old foam;
+  `_SmallAt` 1 over the small square's side, the mesh's place in its repeat, how steep the small waves are.
+- `SmallWaves.compute`: `_KLow`, `_KHigh` each square's wavenumbers (rad/m); `_Wind` the way (unit), z the least
+  wavenumber of all, w the norm; `_Time` the clock within its loop (s); `_Omega0` 2 pi over the loop.
+- `Underwater.hlsl`: `_UnderColor` the water's colour level with the eye, w the eye's depth (m); `_UnderSun` the way
+  to the sun, w how much of it reaches down here.
+- `Wake.shader`: `_WakeStep` how far the square moved (uv), (speed dt / texel)^2, the damping a step; `_WakeStep2` a
+  texel (uv), a body's push (m), the foam kept a step, 1 on a frame's first step; `_WakeChurn` how white a hull leaves
+  the water by its speed; `_WakeBody` how much of the water a body counts for (a hull 1, a blade less); `_WakeSplash`
+  the push at the middle (m). The wake's texture: r the height (m), b foam.
+
 ## The sea reaches the horizon, bent by the world's shape (F05, D20)
 
 The sea's mesh is flat and follows the eye; its drawing is bent: `Sea.shader`'s vertex asks `Air.hlsl`'s `WorldBent`
@@ -236,7 +314,7 @@ From 60 m up and higher the mesh under the eye is too coarse to carry the wind s
 three dimensions, and each wave shorter than two rows fades out of it), so the sea from height was one smooth field with
 only the cloud shadows on it (the horizon's `flat` rule failed every raised view). Now the pixel draws what the mesh
 lets go: `SeaFar.hlsl`'s `FarWaves` sums the same drawn waves (`_SeaWaveSetA`/`B`, their phases, the swells' share,
-the seam's turn and `SeaRough`), not all 64 but those `FarWaves.Pick` hands it each frame (`_SeaFarPick`): the swells and
+the seam's turn and `SeaRough`), not all 64 but those `FarWaves.Pick` hands it each frame (their count `_SeaFarWaves.x`): the swells and
 the steepest of the wind sea, 12 in all, 6 at the lower detail (menu 0), longest first (`_SeaFarA`/`_SeaFarB`, so the
 pixel stops at the first too short for it), the storm's roughening, the seam's share and the swells' share read once a
 vertex (`farLook`), not a pixel: a pixel's sum of all 64 cost a 500 m view nearly half its frame rate, this 14% at
@@ -346,8 +424,8 @@ Real swell wraps round an island: downswell a **swell's lee** where it is much
 lower, and to either side the **bent swell**, turned in toward the lee, crossing
 the open swell in a lumpy pattern (and in the far lee, each other), fading with
 distance. A crew feels land before seeing it (D16). The sums are plain C#,
-`SwellBend` (`Scripts/Sea/SwellBend.cs`, in the core); **the Unity part is not
-built yet** (below).
+`SwellBend` (`Scripts/Sea/SwellBend.cs`, in the core); its Unity part is
+below.
 
 - **An island's size across the swell:** `SwellBend.HalfWidth(plan, toward)`,
   the half-width of its reef (or its shore, if it has none) across the swell's
@@ -377,8 +455,7 @@ built yet** (below).
   Run it again when the view has moved a few hundred metres or the swell's way
   has turned a degree: an island joins at a reach plus 1 km off, where it is
   not yet felt within a kilometre of the view.
-- **Per wave:** each drawn wave carries a tag (`_SeaWaveSetB.w`, today always
-  0): `OrdinaryWave` 0 (the wind's waves, untouched), `FarSwellWave` 1 (the
+- **Per wave:** each drawn wave carries a tag (`_SeaWaveSetB.w`): `OrdinaryWave` 0 (the wind's waves, untouched), `FarSwellWave` 1 (the
   three far-swell waves: times the lee), `BentWave(j, side)` 2 + 2j (left,
   side +1) or 3 + 2j (right). `Share(tag, world place)` is each wave's height
   share at a place; about 300 ns for a place's lee and both bent waves.
@@ -394,6 +471,10 @@ built yet** (below).
 - **`Sea.FindBend`:** `SwellBend.Find` again every `BendLooksEvery` (2 s of the world's clock) or when the view
   has moved `BendLooksPast` (250 m); the swell's islands are handed to `SeaWaves.bend` (none when the swell is
   under 1 cm or the sea is flat). `Sea.Bend` is what was found.
+- **Ready before a boat is laid (C174):** `Sea.Start` finds the bend, the storms' swell and the mesh's origin once, as
+  its Update does, so the first physics step's sea is the one the first frame draws. Before, the boats were laid at t 0
+  on a sea with neither, about 0.2 m lower at the start place on the grown island, and the start-aboard raft was thrown
+  up and tipped 31 deg (now 10, and 4 without the land breeze).
 - **`SeaWaves`:** each wave has a `tag`; after the three far-swell waves (tag 1) two a kept island (tags 2 and up:
   the main swell's length, `BentToward`, `BentPhase`, its whole a) come out of the bank's room. `Displacement`,
   `Velocity` and `Sample` take each tagged wave's a times its share at the place (`Share`, worked out once a
@@ -437,9 +518,9 @@ its clouds show. The sums are plain C#, `StormSwell`
   swell dial (B119; 0 is none), and nothing within `Under` x NearAt of it (under
   the storm its own sea rules).
 - **Its way:** each band's crests are rings about where the storm was `Lag`
-  (30 min) before now, its **centre** (`BandAt.from`): as the storm comes the
-  way at the view turns toward it (4 to 22 degrees off the storm's bearing when
-  it is first felt in the table below). The phase is a pure function of the
+  (15 min, W30: 30 before, which left a storm's swell 26 degrees off the disc a crew reads its bearing from) before
+  now, its **centre** (`BandAt.from`): as the storm comes the way at the view turns toward it (2 to 15 degrees off
+  the storm's bearing when it is first felt). The phase is a pure function of the
   view and the clock: `Wave(i, band)`'s `phase0 = hash(storm id, band) + k
   (toward . centre)`, so the drawn crest at the view runs on without a step
   (under 0.02 rad from one 0.1 s frame to the next, 300 m off the view too),
@@ -603,6 +684,22 @@ In `Sea.shader`, looks only:
   times the eye's height. So the stars shimmer slowly in long bands as the
   swell runs, a few pixels, and the short waves left in a calm do not
   break them into glitter.
+- **The swell's long crests are lit (B118).** In a breeze the small waves
+  hid the swell's slopes, felt aboard but hardly seen. The slope of the
+  waves 50 m and longer (`SeaLongSlope`, the stars' own, per vertex: per
+  pixel it cost the sea views about 5%) is set over those waves' own
+  steepness there (`SwellSteep`, the root of half the sum of their height times
+  wavenumber squared, per vertex): half of it is how far the face turns
+  toward the sun, half how far it turns away from the eye. That share,
+  held to -1 to 1, brightens or darkens the water's colour by up to
+  `SwellShown` (30%), after the reflection and before the foam is laid
+  over, so the small waves and the foam still ride over the bands. The
+  whole of it fades with the sun's height (gone with the sun under the
+  line, whole from about 14 degrees up): at dawn the away half alone
+  darkened the dim sea into black (the horizon set's `hz-0530-grey`). Its views: `tools/views/near/b118-swell-views.txt`, 5 km off the
+  dock (out of the islands' lee) at wind levels 1 to 3, four ways, and
+  `python tools/views/swell_seen.py <take> [<take>...]`, how far the sea's
+  rows differ once their fall with distance is taken out.
 - **Close to a mirror at night.** On glass the share reflected is the
   water's Fresnel share, at night raised to the power `NightMirrorPower`
   (0.6: a Fresnel share of 0.6 shows as 0.74, 0.13 as 0.29, straight down
@@ -658,7 +755,7 @@ In `Sea.shader`, looks only:
   sky and the stars in calm water (`SkyOnScreen`, `StarsInWater`), and the wake (`Wake`). Each is asked only where
   `NearWaterShare` (1 to 2 km from the eye, fading to 0 at `NearWaterReach`, 3 km) is over 0, and fades with it;
   past it the water is the far water's: `Scripts/Sea/Shaders/SeaFar.hlsl` (layer far: the whitecaps too far off to see a crest
-  break, `FarWhite`; a far flash under its cloud, `FarFlashAlong`; `FarWaterAlong`, the eye's ray taken as going
+  break, `FarWhite`, laid only on the crests the far sea draws (F09: times `OnFarCrests`, nothing below `FarWhiteCrestFrom` of half the waves' height, `FarWhiteOnCrests` at `FarWhiteCrestFull`), so it thins to a scatter along the long crests; only from low eyes: `OnFarCrests` eases to 1 as the eye rises to the far waves' own heights (`FarWaves.EyeFrom` 4 m to `EyeFull` 30 m), since from above `FarCaps` already lays its caps on the crests the far pattern draws, and gated again the far sea from 60 to 500 m went untextured at night and from 3 to 7 km by day (B422); a far flash under its cloud, `FarFlashAlong`; `FarWaterAlong`, the eye's ray taken as going
   10 km into the water, so nothing is seen through it), the sky in the water from the reflection probe alone, and
   no screen read at all. Lint (`tools/work/rules/far.mjs`): a screen read in the sea's files outside `SeaNear.hlsl` fails,
   one in `SeaFar.hlsl` fails as far code, and `MostFarPixelReads` is 0.
@@ -779,7 +876,11 @@ about, so the water a rogue pours aboard is the boats' as a storm crest's is (B2
 `StormRogues` (`Scripts/Strike/`, the core's) cuts the sea into squares `Cell` (2 km) across and times `Slot` (10 min)
 long; the seed alone says which square and time holds one (half of them, `Share`), where in it and when (D2).
 `StormRoguesComing` (on the sea, `StormRoguesPart`) watches each second of the world's clock, on the keeper or alone: a
-rogue due within 1.5 km of the view comes only where the sea is a great storm's (its strength `GreatFrom` 4.9 and up),
+rogue due within 1.5 km of any player's eyes (the keeper's view and each crew member's, `Crews.Shared`, B455) comes
+only where the sea there is a great storm's (its strength `GreatFrom` 4.9 and up). Within 1.5 km of the keeper's view
+that is the scene's sea; farther it is the weather ahead at that place (`StormRoguesComing.SeaAt`: `WeatherAhead`'s sea
+strength, `SeaOfWeatherAhead`'s height), so a friend far away meets the rogues a lone player there would. A rogue near
+two players is raised once,
 and `Meteors.StormRogue` raises it as the charm's rogue is raised (`WaveGroup.Rogue`, `RingInSea`, D41's sea sum) and
 sends it to every peer as a charm's cast (`StormRogueSent`, the sea's height in the cast's `from.y`), so the hulls float
 on and the sea draws the same wave on every machine. Its length is 16 times the sea's significant height (60 to 260 m),
@@ -800,6 +901,38 @@ comes. Not built (B163's spec): a longer lull in the sets before it, and the sea
 Checks: `core/Tests/StormRogueTests.cs` (the seed's places and times, the rate, the table);
 `tools/views/near/b163-rogue-views.txt` (the views' `rogue=<s>` raises one to peak s seconds in, `rogueahead=<m>` that
 far in front of the eye).
+
+
+### A freak wave at a boat (B292, D23; seen coming, B490)
+
+Besides the seed's rogues, a great storm aims one at a boat about once an hour, a chance moment seen coming (the user's
+ruling on B490): `FreakWaves` (`Scripts/World/`, the core's) counts each crewed boat's (`Boat.Crew`) time where the
+sea's strength at her is a great storm's (`SeaAt` as above; B455), and after an hour of it since her last (the first
+after a share of an hour fixed by the seed and her name, `FirstAfter`, a quarter to a whole one; saved with the game,
+`SaveGame.freakWaves`, version 33) begins the world's big-sea moment (`ChanceKind.BigSea`) for her. At once
+`StormRoguesComing` raises the storm's rogue to peak where she will be (her drift over the last 10 s, `Drift`, times
+the rogue's time to peak, about 55 s for a 6 m sea), sent to every peer as `FreakSent` with its fate packed beside it
+(`FreakFate`): its trough and wall are seen coming the whole minute. The only chance is whether its crest breaks aboard
+or rolls under her, drawn once (`ChanceRule.BigSea`, `Once`: odds a half at a great storm's strength rising to 0.62)
+at the moment's own settling time (`ChanceMoment.settles`, `FreakWaves.SettlesAt`: 15 s before the peak, on the book's
+5 s tick), foretold when it begins (`ChanceBook.Foretell`, the same draw) so every machine shows it the same. While it
+waits it stands 1.6 times steeper before it breaks (`RingInSea.WaitingSteeper`) and the line of white along its top is
+as white as its odds (`FreakFate.White`, from 0.3; the sea shader's `_SeaRingWhite`); settled to break, it breaks
+aboard with B286's rule at three times the reach (`Meteors.FreakDeck`, 1.2 m); settled to roll under, its white dies
+away over 6 s as it sinks to half its height (`FreakFate.HeightKept`, `RolledHeight`: under the hulls and as drawn), and it
+breaks nothing and brings nothing aboard (`RingInSea.Deck` none), so she lifts and rides it (the lucky end, the
+curator). The user's ruling (#1262): a breaking one hurts but met head-on never capsizes her; a decked hull takes below
+no faster than over her hatch's coaming with the deck awash to 0.75 m (`Bilge.HatchTakesMost`, about 9.6 m3/s; the rest
+runs off her deck; 0.6 m, 6.8 m3/s, until #1504: with it the ship left beam-on in a great storm lived 13 starts of 24, where
+B338 has her lost in most), so head-on she heels 39 to 54 degrees and ships 6 to 18 m3, upright in B490's 4 films of 4
+(two of three capsized before, 40 m3/s going below as her bow buried in the wall); with her heading held about her own
+mast's axis, as her rudder turns her, upright at `--spot` 0 to 3 in 8 films of 8 (#1511: pitched 28 to 61 degrees, tilted
+at most 82, 0.2 to 28 m3 in her; the film had held her about the world's vertical, and with her pitched 50 to 60 degrees
+that turn rolled her over at spots 1 and 2 in every film); side-on she may capsize (85 degrees, 1 film); rolled
+under, 9 to 14 degrees and at most 0.1 m3. About 0.98 meet a boat in an
+hour of great storm, 37 of 60 breaking (`FreakWaveTests`). `tools/measure/play/freak.mjs` films one from the ship's
+deck (head to sea, or `--beam`; `--rolls` for one that rolls under); the sea there is held with the sky's `driveSea`
+off, since the sky otherwise sets the sea's weather each frame.
 
 ## Water in the air as clouds, and plumes at the cliffs (B160)
 
@@ -891,16 +1024,50 @@ dock is 5.7, 5.7, 5.4, 12.2 and 21.9 km away and the nearest to the
 crossing's line 5.7, 5.7, 4.6, 12.2 and 21.9 km; within 25 km of the dock
 lie 20, 18, 13, 7 and 3.
 
-### The Unity part (to build: the rest of B162, on a Unity machine)
+### The Unity part (B162)
 
-- The foam drawn into a spiral out to `FoamReach`, turning as the water
-  does, and the dip in the drawn surface (`SeaWaves.hlsl`: the same
-  `Dip` sum, or hulls float below the drawn water by up to 0.5 m at the
-  middle).
-- A sound (`Scripts/Sound/`), and birds over it (`Scripts/Life/`).
-- Pictures and a film from the raft; two players see the same whirlpool;
-  the frame rate (the 7% rule), and the gathering's hitch (once a km, on
-  the main thread).
+- **Drawn** (`Shaders/SeaWhirlpools.hlsl`, included by `Sea.shader`): `Sea.PublishWhirlpools` hands the shader the
+  nearest four within `WhirlpoolWaters.Gather` of the sea's middle each frame (`WhirlpoolWaters.Drawn`: each one's middle,
+  the copy nearest across the seam, its turning, `FoamReach`, its strength, its foam's turn `Spin` and its dip). The
+  surface dips as the boats feel it (the same `Dip` sum, its normal tipped). The foam is drawn in along the water's
+  spiral (four arms and thirteen thin streaks, a log spiral of pitch 0.32), out to `FoamReach`, fading over its outer
+  half, laced by the sea's own bubbles turned with it and broken into patches; a churned ring round the throat
+  (1.15 `Core`), and the throat dark. The pattern turns as a whole at the water's speed 56 m out
+  (`DrawnTurnRate`, 0.082 rad/s at full strength) over the strength summed over time (`Turned`, exact), so it turns
+  fast near the strongest and slow at slack, and on every machine the same from the world's clock.
+- **Heard** (`Sound/SeaSound`): a low churning roar with gulps (`Whirlpool` loop), its loudness `Whirlpool.Heard`: the
+  foam's share of its reach, full inside the foam's edge, fading to nothing `HeardBeyond` (500 m) past it; so at the
+  strongest it is heard from about 760 m, where nothing pulls yet (the pull ends at 260 m). Nobody has listened to it.
+- **Proved:** `core/Tests.Sea/WhirlpoolSignsTests.cs` (the turn is the strength summed, faster near the strongest, the
+  roar before the pull, the shader's nearest four across the seam). Pictures: `node tools/views/water.mjs <folder> 2 14
+  tools/views/sea/whirlpool-views.txt` (seed 1's reef whirlpool from above, its rim, near and at slack). A film:
+  `node tools/measure/sea/whirlpool.mjs <folder>` lays the raft 120 m off the whirlpool nearest the dock (seed 1:
+  (-4275, -62)) 90 s before its strongest, lets it drift 20 s with its sail furled (held about 110 m off, carried round),
+  then sets the sail before a level 2.5 wind and steers away: 290 m off, clear, after two minutes (2026-12-13).
+- **Not yet:** birds over it; two players side by side (the look and the pull read only the seed and the shared world
+  clock); the frame rate on a build (the foam's sums run on each sea pixel only while one is within 4 km).
+
+## Steady currents (W18, from W15's study)
+
+The sea runs steadily in two ways, fixed by the seed and the pace's belts (`SeaCurrents`, W15's numbers, the user's
+choice of 2026-11-29): a **stream** down the middle of each wind belt with the belt's wind (0.9 m/s within 1.5 km of
+the belt's middle, gone 1 km beyond; west in a trade belt, east in a return belt, so two side by side run opposite
+ways), and a **channel** through the gap between two islands whose shores lie under 4 km apart (each at least 150 m
+across), across the line between them the way the nearer stream runs, 1.2 m/s at a 1.5 km gap, to 1.9 m/s at 940 m and
+under, 0.7 m/s at 2.5 km and over. They do not turn with the hour.
+
+- **Read by every hull:** `SeaCurrentWaters` gathers the islands within 6 km of a place (`IslandPlan.Near`, either
+  island source) and their channels, again once the place has moved 1.5 km, the last four gatherings kept, as the
+  whirlpools do; the sea's samples add its flow to the water's motion (`SeaSampler.One` and `Finish` in play,
+  `OpenSea.SampleMany` in the core when its `currents` is given), so a boat drifts with it, the same on every machine.
+- **How fast a boat is carried** (`SeaCurrentDriftTests`, no sail or oars, a still sea, the second minute): in a 0.9
+  m/s stream the ship 52 m a minute of 54, the raft 51; in a 1.8 m/s channel the ship 98 of 108, the raft 107. An
+  awash hull (the raft) is damped against the moving water (`BoatStep.DampedInTheWater` gives back its
+  `BoatDesign.LinearDamping` times the steady current at its middle, `ISteadyWater.SteadyFlow`, not the waves' or a
+  whirlpool's flow, which move the raft's rowing, its gusts and its whirlpools; the user, 2026-12-21, #1524); before, it held against the
+  ground and the raft was carried 36 and 80. The ship is left as it is.
+- **Not yet:** round headlands and through reef gaps (W15's second step), and the signs at a current's edge drawn
+  (W19: the foam line, the colour, the kelp and the birds).
 
 ## Work a frame kept small (T86, T85)
 

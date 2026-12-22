@@ -15,6 +15,7 @@ public static class Program
         if (what == "rooms") return RoomsTool.Run(args);
         if (what == "furniture") return FurnitureAudit.Run(args);
         if (what == "shore") return ShoreTool.Run(args);
+        if (what == "bays") return BaysTool.Run(args);
         if (what == "yards") return YardTool.Run(args);
         if (what == "furnishing") return FurnishingTool.Run(args);
         if (what == "plots") return PlotsTool.Run(args);
@@ -50,6 +51,8 @@ public static class Program
         if (what == "village-fjord") return FjordVillageTool.Run(args);
         if (what == "fjord-island") return FjordIslandTool.Run(args);
         if (what == "cliff-relief") return CliffReliefTool.Run(args);
+        if (what == "forest-cliffs") return ForestCliffsTool.Run(args);
+        if (what == "forest-rock") return ForestRockTool.Run(args);
         if (what == "village-coastal") return CoastalVillageTool.Run(args);
         if (what == "village-field") return FieldVillageTool.Run(args);
         if (what == "village-forest") return ForestVillageTool.Run(args);

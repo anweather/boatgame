@@ -11,7 +11,8 @@ handed to it as plain data and it gives the rest; it names no island, village or
   `Boat.World` (`Seeded`). Referenced by `Boat.LandPlan` (the hill path, a made island's ways), `Boat.Land` (the
   raising steps that draw them), `Boat.MadeIslands`.
 - **Shaders:** `Shaders/PathKit.hlsl`, included by the land's `Land.shader` and the look's `Grass.shader` (its noise,
-  `PathNoise`, is the ground's own `GroundNoise`, written again so the kit reaches nothing above it). **Tests:** `core/Tests.Paths/PathKitTests.cs` (a test a part;
+  `PathNoise`, is the ground's own `GroundNoise`, written again so the kit reaches nothing above it). **Tests:** `core/Tests.Paths/PathKitTests.cs` (a test a part) and `PathKitRulesTests.cs` (the rules: grounds and widths through
+  the map, stones by wear, ground and side, bedded stones and roots, the shader's verge the C#'s sums;
   `dotnet test core/Tests.Paths`); the hill path's own in `core/Tests.Landplan/PathNearTests.cs`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, the lint, `node tools/make/compile.mjs`; the pictures
   of the hill path (`tools/views/near/f63-grass-views.txt`), the golden views (`village-hill` holds the hill path).
@@ -29,7 +30,7 @@ handed to it as plain data and it gives the rest; it names no island, village or
   earth's table and hands them to the ground's and the grass's shaders (`_PathNear`, `_PathNearRect`, `_PathKinds`,
   `_PathFarLook`), `PathStonesStep` lays the stones.
 
-## Its six parts
+## Its seven parts
 
 1. **The near map** (`PathNear`): four bytes a cell (the distance to the nearest path's middle over `Range`, 4 m; its
    wear; its half width; its ground), a third of a metre a cell (wider only when the paths spread past `MostCells`,

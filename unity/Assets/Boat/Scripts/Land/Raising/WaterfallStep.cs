@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 // The forest island's waterfall and stream (B151): the sheet of water leaving the step's lip and falling into its pool, the pool's still water with the white water where the fall strikes it, the stream's water in its bed from the spring to the cove, and the spray and mist thrown up from the pool, in which a low sun behind the eye makes a rainbow; all laid from the island's plan (TallLand), drawn on the world's clock.
@@ -12,7 +11,7 @@ public sealed class WaterfallStep : RaisingStep
 
     public const float DrawnWithin = 4000f;
 
-    public static bool Hidden = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-no-falls") >= 0;
+    public static bool Hidden = CommandLine.Has("-no-falls");
 
     static readonly int ClockId = Shader.PropertyToID("_FallsClock"), FootId = Shader.PropertyToID("_FallsFoot"), KindId = Shader.PropertyToID("_Kind");
 
@@ -77,7 +76,7 @@ public sealed class WaterfallStep : RaisingStep
     {
         var g = island.Of<Made>();
         foreach (var mesh in new[] { g.sheet, g.pool, g.stream, g.mist })
-            if (mesh != null) Object.Destroy(mesh);
+            RaisedIsland.Destroy(mesh);
         g.sheet = g.pool = g.stream = g.mist = null;
     }
 

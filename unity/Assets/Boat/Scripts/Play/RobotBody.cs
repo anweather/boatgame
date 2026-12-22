@@ -350,6 +350,8 @@ public class RobotBody : MonoBehaviour
 
     public Vector3 HandAt(int i) => hand[i] != null ? hand[i].position : transform.position;
 
+    public Vector3 UpperArmAt(int i) => upperArm[i] != null ? upperArm[i].position : transform.position;
+
     public Vector3 PalmAt(int i, out Vector3 facing)
     {
         var wrist = HandAt(i);

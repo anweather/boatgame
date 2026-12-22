@@ -2,7 +2,76 @@
 
 Code in `Assets/Boat/Scripts/Sound/` and `Scripts/Sound/SeaSound`. All made from
 numbers, no recordings (`Noise`: `Maker`, `Loop`, `Once`, fixed seeds, D2).
-Nobody has listened to it yet: the levels are sane by number only.
+Nobody has listened to it yet: the levels are sane by number only. It has been pictured and measured beside real
+recordings with no Unity (T179, `../../../../../docs/research/sound/first-look.md`).
+
+**The recipes are plain sums (T179):** every sound's recipe (its name, length, seed and sum, `SoundRecipe` in `Maker.cs`)
+and the levels and pitches the owners turn it by are in plain files Unity and the core both compile: `SeaRecipes`
+(`SeaSound`'s), `DeedRecipes` (`DeedSound`'s), `WorldRecipes` (`WorldSound`'s, the surf's crash in `SurfHeard`),
+`AskedRecipes` (the names', `AskedSounds`) and the thunder's `Sky/ThunderSound`; `Noise.cs` only makes Unity's clips
+from them. A new sound's recipe goes in one of these, so `node tools/sound/sound.mjs render` writes it as a WAV
+(`core/SoundRender`) and `core/Tests.Sound/RecipesTests` holds it.
+
+**The second recipes, `-sound-2` (E1335, #1335 to #1337; off by default, the user's ear decides):** `NewSounds.On`
+(`Maker.cs`) picks, through `SeaRecipes.WindPlayed`, `SeaPlayed`, `RainPlayed` and `WorldRecipes.SurfPlayed`,
+`FallsPlayed`, `StreamPlayed`, `Fire2`, new loops for the wind, the sea, the rain, the surf, the waterfall, its stream
+and the fires: water with a middle made of noise (E1338, the user: the bubbles of E1335 sounded "weird", blips and fizz
+over the water): the sea's and the surf's wash swelling and brightening unevenly over seconds, the waterfall broad and
+steady, the stream a texture of about 750 tiny events a second each dying within 13 ms (`StreamGrains`,
+`StreamRingsAtMost`), no ringing tone standing over the noise (`NewSoundsTests.MidPeaks`, held under the real sea's
+2.2%); the rain as drops, the wind puffing over 1 to 5 s; each 31 to 40 s long so none repeats
+within 30 s at the highest pitch the game plays it, and as loud as the old (`SoundRecipe.rms`: scaled to the old clip's
+RMS, peaks softly limited). With it the wind in the ears is turned by the game's own gusts read 1.5 s up the gusts'
+drift (`SeaRecipes.GustHeardAt`, `WindGusts.Drift`), so a gust is heard before it strikes, louder and steeper
+(`WindLoud`), and the rain and the wash rise and fall with each gust (`GustShare`); all the fires share one clip, each
+from its own place in it (`WorldRecipes.FireStart`). Cost: 238 s of clips (about 21 MB as floats, against about 4),
+about 0.3 s to make in .NET at a start. `node tools/sound/sound.mjs render <folder> -sound-2`;
+`core/Tests.Sound/NewSoundsTests`; the before, after and real sheets and `listen.html` from
+`node tools/sound/sound.mjs compare docs/research/sound/E1335.json --out unity/Builds/sound/E1335`, the rounds in
+`../../../../../docs/research/sound/E1335.md`.
+
+**Feet, knocks, thunder and oars, `-sound-2` too (E1338, #1338 to #1340):** steps on boards (`DeedRecipes.Boards2`:
+struck deck modes, `Noise.Tune` and `Noise.Ring`, a heel, a slap and a toe), on sand (`Sand2`, a dull crunch of grains),
+wading as separate sloshes (`Wade2`), each step's take and pitch by the step's own count (`StepTake`, `StepPitch`,
+`Seeded`); every knock as a struck wooden body with a click (`AskedRecipes.Knocks2`, `Played`; the logs' `Knock2`); the
+thunder (`Sky/ThunderSound.Heard`, `RolledSamples`): one roll a strike by its distance (near under 2 km with its crack,
+middle under 5 km, far), building over 0.5 to 2.5 s and rolling in lumps for 9 to 16 s, duller farther, two takes each
+picked by the strike's moment; the oars one stroke of five takes (`Oar2`: a catch, the pull's wash, a knock in the pin,
+water running off and drips), take, pitch and level by the stroke's count and side (`OarTake`); the sail's flap cracking
+unevenly with low thumps (`Flap2`), the mast creaking at uneven moments with a knock now and then (`Creak2`), the hull a
+40 s loop (`Hull2`), the gong blooming after the strike (`Gong2`). The switch is `NewSounds` (`World/NewSounds.cs`, so
+the sky's thunder reads it). Cost: about 21 s of new one-shot clips (1.9 MB as floats), the thunder's six rolls 92 s (8 MB, each
+made on its first ask), the hull's and the flap's and the creak's loops 72 s (6.4 MB, against 11 s); a few ms to make
+each one-shot. The rounds in `../../../../../docs/research/sound/E1338.md`, the sheets from
+`node tools/sound/sound.mjs compare docs/research/sound/E1338.json --out unity/Builds/sound/E1338`;
+`core/Tests.Sound/FeetOarsTests`, `core/Tests.Sky/ThunderSoundTests`.
+
+**Round three, `-sound-2` too (E1348):** the surf a second loop, its foam's hiss (`WorldRecipes.SurfRun`) turned by the
+breaking wave's own phase (`SurfHeard.RunLoud`, `RunPitch`: running up the sand after the crash, fading, a darker draw
+back before the next); the rain two loops, light (`SeaRecipes.RainLight2`, the `rain` voice) and heavy (`Rain2`,
+`SeaSound`'s `rainHeavy`), crossfaded at equal power by how hard it rains (`HeavyShare`, `RainLightLoud`,
+`RainHeavyLoud`; each clip quieter than the old rain so its drops' peaks have room, `LightRms`, `HeavyRms`); every knock
+of a door, peg or pole one of four takes (`AskedRecipes.KnockTakes`), each once in four plays, with its pitch and
+loudness, by the count of that name `AskedSounds` keeps (`TakeOf`, `PitchOf`, `LoudOf`); the sand's three takes further
+apart; the birds' cries (`WorldRecipes.CriesPlayed`: the tern a rasp, the booby a honk, the frigatebird a drumming); the
+wind a low band under 100 Hz. `WorldRecipes.StreamPlain`, a stream of plain fluttering noise, is rendered beside the
+babble for the ear to pick and not played. The measure of what the ear picks out of water (`events_per_s`,
+`tools/sound/picture.py`) and the rounds: `../../../../../docs/research/sound/E1348.md`; `core/Tests.Sound/VariedSoundsTests`.
+
+**Sounds from recordings, `-sound-3` (T181, D58; off by default, the user's ear decides):** the sea, the wind, both
+rains (`SeaSound`), the surf, the waterfall, its stream and the fires (`WorldSound`) play loops mixed from pieces of
+free recordings (CC0) instead of the recipes. Each sound's **bank** (one Ogg Vorbis, `Assets/Resources/SoundParts/`,
+credits in `CREDITS.md` there) is cut by `node tools/sound/sound.mjs parts` from `docs/research/sound/T181.json`,
+which also writes each piece's length (`RecordedPieces.cs`, not by hand); its plan is in `RecordedParts` (loop length,
+layers, spans, fades, seed, loudness); the plain mixer `PartsMixer` (core and Unity) lays seeded spans of the pieces
+into a loop whose end runs into its start, each layer its own pieces, no piece again until three others have played;
+`RecordedSounds` (Unity only) loads the bank, mixes once and lets the bank go, and with no bank plays the recipe. Under
+the switch the loops' pitches bend a quarter as far (`RecordedParts.Pitch`), the surf plays at its mean loudness
+(`SurfHeard.Heard`: the recording has its own waves) with no run up the sand, and both rains crossfade
+(`SeaRecipes.TwoRains`). Every mix is held to its **real set** by a proved **fingerprint**
+(`tools/sound/fingerprint.py`; `node tools/sound/sound.mjs ground`, `scoreall <folder>`, `blind`); the proof, the scores
+and what only the ear can settle: `../../../../../docs/research/sound/T181.md`. Cost: the banks 4.8 MB in the build;
+362 s of loops as floats (32 MB) once made. `core/Tests.Sound/PartsMixerTests`.
 
 ## As a module (R25)
 
@@ -14,7 +83,7 @@ Nobody has listened to it yet: the levels are sane by number only.
   `Patches`, `BoatPlan`; `Unity.Mathematics`.
 - **Shaders:** none. **Tests:** no core tests of its own folder; its Unity tests in `Tests/`, `Boat.Sound.Tests` (R26):
   `AskedSoundsTests`, `MuffleTests`, `SoundTests`, `SurfHeardTests` (the core runs `MuffleTests` and `SurfHeardTests`
-  in `core/Tests.Sound`). **Scene parts:** `Editor/`: `SeaSoundPart`, `SoundPart`, in `Boat.Parts` by
+  in `core/Tests.Sound`, with its own `LoopPitchTests`). **Scene parts:** `Editor/`: `SeaSoundPart`, `SoundPart`, in `Boat.Parts` by
   `Editor/Boat.Parts.asmref`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs
   build`, `node tools/measure/sound/sound.mjs`, the quick scripted run's hash (its sound line).
@@ -38,14 +107,16 @@ Nobody has listened to it yet: the levels are sane by number only.
 - The land, the boats and the player do not build their sounds: they ask
   `Sounds.Once(name, at, volume, pitch, near, far)` (`Sounds.cs`, the world's
   module in `tools/work/modules.txt`, so any module may ask), and the hurry's lift is
-  `Sounds.Lifted`. The sound module answers (`AskedSounds`, registered at load
+  `Sounds.Lifted` (each loop's pitch is its owner's own times the lift, put on once: `LoopPitch`, B467; an owner that
+  eases its loop, as `SeaSound` does, eases its own pitch with `LoopPitch.Ease`, never the lifted one it hears, or the
+  lift compounds each frame; `core/Tests.Sound/LoopPitchTests`). The sound module answers (`AskedSounds`, registered at load
   in a build and in the Editor): each name's recipe and the voice group it plays
   in (the bell's `Bell: rung` and `Bell: flat`, the switches' `Gong`, `Offering`
-  and `Calm stone`, the peg's `Peg: knock`, the hurry's told `Hurry: sign`, `Hurry: light` and `Hurry: wind`, C72; a charm's gather `Charm: swell`, `Charm: chime` and `Charm: fizz`, X28), the clip made once on the first ask.
+  and `Calm stone`, the peg's `Peg: knock`, the hurry's told `Hurry: sign`, `Hurry: light` and `Hurry: wind`, C72; a charm's gather `Charm: swell`, `Charm: chime` and `Charm: fizz`, X28; a door's `Door: baleen`, `mat`, `planks`, `rattle` and `bar`, C64; the boat hook's `Pole: strike` and `Pole: fend`, B294; the ice's `Ice: crack`, `trickle` and `roar`, W05; the chart's `Chart: inked`; a board game's `Game: knock` and `Game: falling knock`), the clip made once on the first ask.
   A name it does not know is a warning, not a sound. A new one-shot is a recipe
   in `AskedSounds` and a call where it happens. `AskedSoundsTests`.
 - Thunder (`Lightning`, the sky's) is asked for by name too (R04): `Thunder: rumble` and `Thunder: crack`, their
-  recipes `Lightning.Rumble` and `Lightning.Crack`, in the `Thunder` group.
+  recipes `Lightning.RumbleSamples` and `Lightning.CrackSamples`, in the `Thunder` group.
 
 ## What plays
 

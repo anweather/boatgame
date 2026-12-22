@@ -1,0 +1,7 @@
+# X49: the bonfire, the torch and the meadow fire by night with the game's clock held at 0 h, 12 h and 72 h: the flames, smoke, coals and firelight should move alike at each (before X49 the fire's finest noise stepped from about half an hour of play). Taken with views.mjs --game -views-saved --game 1920x1080.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+bonfire-film-0h  22  xyz:109.6,5.3,316.8  270  -14  60  humidity=0.2,overcast=0,mid=0,clock=0,film=4  -  -
+bonfire-film-12h  22  xyz:109.6,5.3,316.8  270  -14  60  humidity=0.2,overcast=0,mid=0,clock=12,film=4  -  -
+bonfire-film-72h  22  xyz:109.6,5.3,316.8  270  -14  60  humidity=0.2,overcast=0,mid=0,clock=72,film=4  -  -
+torch-film-72h  22  xyz:117.3,5.3,316.8  270  -28  60  humidity=0.2,overcast=0,mid=0,clock=72,film=3  torch  -
+meadow-30m-72h  22  valley:185,-185,2.5  172  -6  60  as=flown,humidity=0.2,overcast=0,mid=0,clock=72,cells=fire@206:-206:15  -  -

@@ -143,4 +143,19 @@ public class AirTests
         float half = Air.Of(Air.Clear, 0f, 0f, 0.55f, 0f, 0f, 0f, 0f, c).HoldsGlow;
         Assert.That(half, Is.GreaterThan(0.1f).And.LessThan(0.5f));
     }
+
+    [Test]
+    public void TheCloudsShadowsInTheAirAreFaintInClearAirAndFullInHazeRainAndFog()
+    {
+        var c = new Color(0.5f, 0.5f, 0.5f);
+        float Caught(float rain, float humidity, float fog, float look) => Air.Of(Air.Clear, 0f, rain, humidity, fog, look, 0f, 0f, c).RaysCaught;
+        Assert.That(Caught(0f, 0.2f, 0f, 0f), Is.EqualTo(Air.RaysInClearAir).Within(1e-5f));
+        Assert.That(Caught(0f, 0.35f, 0f, 0f), Is.LessThan(0.35f), "the ice wall's fair air (W21's views)");
+        Assert.That(Caught(0f, 0.41f, 0f, 0f), Is.GreaterThan(Caught(0f, 0.35f, 0f, 0f)), "home's a little damper");
+        Assert.That(Caught(0f, 0.9f, 0f, 0f), Is.EqualTo(1f).Within(1e-5f));
+        Assert.That(Caught(1f, 0.2f, 0f, 0f), Is.EqualTo(1f).Within(1e-5f));
+        Assert.That(Caught(0f, 0.2f, 0.01f, 0.6f), Is.EqualTo(1f).Within(1e-5f));
+        for (float h = 0.2f; h < 0.9f; h += 0.05f)
+            Assert.That(Caught(0f, h + 0.05f, 0f, 0f), Is.GreaterThanOrEqualTo(Caught(0f, h, 0f, 0f)), $"at humidity {h}");
+    }
 }

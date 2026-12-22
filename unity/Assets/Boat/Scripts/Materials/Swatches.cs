@@ -21,6 +21,7 @@ public static class Swatches
         Substance.Skin => new Swatch(new Color(0.55f, 0.38f, 0.26f), 0.05f),
         Substance.Bone => new Swatch(new Color(0.86f, 0.84f, 0.76f), 0.05f),
         Substance.Hair => new Swatch(new Color(0.09f, 0.08f, 0.075f), 0.05f),
+        Substance.Fish => new Swatch(new Color(0.86f, 0.88f, 0.88f), 0.4f, PaintRecipe.Scales),
         _ => new Swatch(new Color(0.07f, 0.055f, 0.04f), 0f),
     };
 
@@ -34,7 +35,10 @@ public static class Swatches
     public static SwatchLayer VariantOf(Substance s, SwatchVariant variant) => (s, variant) switch
     {
         (Substance.Wood, SwatchVariant.Worn) => new SwatchLayer(new TintRatio(1.12, 1.1666667, 1.25000005), 0.08f, PaintRecipe.DockPlanks, 16, 6f),
-        (Substance.Wood, SwatchVariant.Tarred) => new SwatchLayer(new TintRatio(0.6, 0.28571429, 0.1875), 0.28f, PaintRecipe.HullPlanks, 16, 6f),
+        (Substance.Wood, SwatchVariant.Tarred) => new SwatchLayer(new TintRatio(0.44, 0.3809524, 0.328125), 0.22f, PaintRecipe.HullPlanks, 16, 6f),
+        (Substance.Wood, SwatchVariant.Adzed) => new SwatchLayer(new TintRatio(0.88, 0.80952384, 0.75), 0.06f, PaintRecipe.Adzed, 0, 2f),
+        (Substance.Fish, SwatchVariant.Fresh) => new SwatchLayer(TintRatio.Same, 0.7f),
+        (Substance.Fish, SwatchVariant.Worn) => new SwatchLayer(new TintRatio(0.9, 0.9, 0.88), 0.12f),
         (Substance.Wood, SwatchVariant.Sealed) => new SwatchLayer(new TintRatio(0.58181816, 0.38636364, 0.1875), 0.35f),
         _ => SwatchLayer.None,
     };

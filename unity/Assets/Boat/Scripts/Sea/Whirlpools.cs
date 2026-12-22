@@ -8,6 +8,7 @@ public sealed class Whirlpool
 
     public const float Reach = 260f, Core = 28f, Swirl = 6.5f, Inflow = 0.8f, Sink = 0.12f, DipMost = 0.5f;
     public const float Period = 1800f, Least = 0.12f, FoamLead = 240f, FoamLeast = 0.25f;
+    public const float HeardBeyond = 500f, DrawnArmsAt = 2f * Core;
 
     public Where where;
     public Vector2 centre;
@@ -32,6 +33,31 @@ public sealed class Whirlpool
     }
 
     public float FoamReach(double world) => Reach * Mathf.Lerp(FoamLeast, 1f, (Strength(world + FoamLead) - Least) / (1f - Least));
+
+    public double Turned(double world)
+    {
+        double cycle = world / Period + phase;
+        double whole = System.Math.Floor(cycle);
+        double u = 2.0 * System.Math.PI * (cycle - whole);
+        double sin = System.Math.Sin(u);
+        double part = (2.5 * u - 4.0 * sin + 0.75 * System.Math.Sin(2.0 * u) + sin * sin * sin / 3.0) / 8.0 / (2.0 * System.Math.PI);
+        return Period * (Least * cycle + (1.0 - Least) * (whole * 5.0 / 16.0 + part));
+    }
+
+    public static float DrawnTurnRate => Swirl * Pull(DrawnArmsAt) / DrawnArmsAt;
+
+    public float Spin(double world)
+    {
+        double turns = DrawnTurnRate * Turned(world);
+        double twoPi = 2.0 * System.Math.PI;
+        return turning * (float)(turns - System.Math.Floor(turns / twoPi) * twoPi);
+    }
+
+    public float Heard(float distance, double world)
+    {
+        float edge = FoamReach(world);
+        return edge / Reach * (1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((distance - edge) / HeardBeyond)));
+    }
 
     public static float Pull(float r)
     {
@@ -89,7 +115,7 @@ public static class Whirlpools
         if (DockOffset(worldSeed, at) < VillageClear + Whirlpool.Reach) return false;
         if (CrossingOffset(worldSeed, at) < CrossingClear + Whirlpool.Reach) return false;
         var near = new List<IslandPlan>();
-        IslandPlan.Near(worldSeed, at, Whirlpool.Reach + LandClear, near);
+        IslandPlan.NearInWorld(worldSeed, at, Whirlpool.Reach + LandClear, near);
         foreach (var p in near)
             for (int k = 0; k < 8; k++)
             {
@@ -216,7 +242,8 @@ public sealed class WhirlpoolWaters
         int n = next;
         next = (next + 1) % Places;
         sets[n] ??= new List<Whirlpool>();
-        Whirlpools.Near(worldSeed, xz, Gather, sets[n]);
+        Whirlpools.Near(worldSeed, World.Of(xz), Gather, sets[n]);
+        foreach (var w in sets[n]) w.centre = World.InScene(w.centre);
         seeds[n] = worldSeed;
         gathered[n] = xz;
         pools = sets[n];
@@ -228,6 +255,39 @@ public sealed class WhirlpoolWaters
         var xz = new Vector2(at.x, at.z);
         for (int i = 0; i < pools.Count; i++) sum += pools[i].Flow(xz, world);
         return sum;
+    }
+
+    public float Heard(Vector2 ear, double world)
+    {
+        float most = 0f;
+        for (int i = 0; i < pools.Count; i++) most = Mathf.Max(most, pools[i].Heard(World.Distance(pools[i].centre, ear), world));
+        return most;
+    }
+
+    public int Drawn(Vector2 eye, double world, Vector4[] places, Vector4[] more)
+    {
+        int n = 0;
+        float lastNear = -1f;
+        while (n < places.Length)
+        {
+            int pick = -1;
+            float best = float.MaxValue;
+            for (int i = 0; i < pools.Count; i++)
+            {
+                float d = World.Distance(eye, pools[i].centre);
+                if (d > lastNear && d < best && d < Gather) { best = d; pick = i; }
+            }
+            if (pick < 0) break;
+            lastNear = best;
+            var pool = pools[pick];
+            var at = eye + World.Offset(eye, pool.centre);
+            float s = pool.Strength(world);
+            places[n] = new Vector4(at.x, at.y, pool.turning, pool.FoamReach(world));
+            more[n] = new Vector4(s, pool.Spin(world), Whirlpool.DipMost * s, 0f);
+            n++;
+        }
+        for (int i = n; i < places.Length; i++) places[i] = more[i] = Vector4.zero;
+        return n;
     }
 
     public float Dip(Vector3 at, double world)

@@ -18,6 +18,7 @@ Shader "Boat/ChartSheet"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "../../Air/Shaders/Air.hlsl"
 
             TEXTURE2D(_Old); SAMPLER(sampler_Old);
             TEXTURE2D(_New); SAMPLER(sampler_New);
@@ -34,7 +35,7 @@ Shader "Boat/ChartSheet"
             Varyings Vert(Attributes v)
             {
                 Varyings o;
-                o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
+                o.positionCS = BentClip(TransformObjectToWorld(v.positionOS.xyz));
                 o.uv = v.uv;
                 return o;
             }

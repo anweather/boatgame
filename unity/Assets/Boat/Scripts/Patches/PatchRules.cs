@@ -24,8 +24,8 @@ public sealed class PatchRule
     public static readonly PatchRule Up = new("up", 2f, "heat passed straight up against across");
     public static readonly PatchRule Down = new("down", 0.5f, "heat passed straight down against across");
     public static readonly PatchRule CoolShift = new("coolShift", 7f, "a patch keeps all its heat but 1 part in 2 to this a step");
-    public static readonly PatchRule RaggedFrom = new("raggedFrom", 0.875f, "the least share of its material's catch heat a patch catches at");
-    public static readonly PatchRule RaggedSteps = new("raggedSteps", 8f, "how many 32nds above it the most (up to 8)");
+    public static readonly PatchRule RaggedFrom = new("raggedFrom", 0.9375f, "the least share of its material's catch heat a patch catches at (D38: a sixteenth under it)");
+    public static readonly PatchRule RaggedSteps = new("raggedSteps", 5f, "how many shares, a 32nd apart, from the least (up to 8; five centre them on the material's heat, an eighth from least to most)");
     public static readonly PatchRule SmokesAt = new("smokesAt", 0.25f, "the share of its catch heat a patch smokes at");
     public static readonly PatchRule ScorchedAt = new("scorchedAt", 0.75f, "the share of its catch heat that scorches it for good");
     public static readonly PatchRule SteamsAt = new("steamsAt", 0.25f, "the share of its catch heat a soaked patch steams at");

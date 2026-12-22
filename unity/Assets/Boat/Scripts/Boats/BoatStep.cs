@@ -20,6 +20,8 @@ public sealed class BoatStep
 
     public IBody body;
     public bool MastBroken { get; private set; }
+
+    public bool NeedsAMast => MastBroken || System.Array.Exists(Sails, s => s.Split);
     public float MastStrain { get; private set; }
     public float MastStrength;
     public float Flying { get; private set; }
@@ -72,6 +74,8 @@ public sealed class BoatStep
         SeaAnchor = new SeaAnchor(d);
         Rudder = new Rudder(d);
     }
+
+    public static void DampedInTheWater(IBody body, BoatDesign d, Vector3 water) => body.AddForce(body.Mass * d.LinearDamping * new Vector3(water.x, 0f, water.z));
 
     public static float WaterlineOf(BoatDesign d) => -d.depth * 0.5f;
 
@@ -174,6 +178,7 @@ public sealed class BoatStep
 
         Bilge.bailers = bailing + buckets + (CrewBail(design) ? 1 : 0);
         Bilge.ported = Ports(design, dt);
+        if (design.awash) DampedInTheWater(body, design, hull.SteadyFlow);
         Bilge.Step(body, hull, dt);
         Watch.Step(body, Bilge, dt);
         Oars.Swift(new Vector2(wind.x, wind.z).magnitude);
@@ -298,6 +303,7 @@ public sealed class BoatStep
         MastBroken = false;
         foreach (var s in Sails)
         {
+            s.MendMast();
             s.area = area / Sails.Length;
             s.set = 0f;
         }

@@ -1,7 +1,7 @@
 {
     "name": "Boat.Air.Tests",
     "rootNamespace": "",
-    "references": ["Boat.Air", "Boat.TestKit", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Boat.Analyzers"],
+    "references": ["Boat.Air", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Boat.Analyzers"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

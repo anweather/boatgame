@@ -84,9 +84,12 @@ Scripts/Air/AtmosphereTables.cs  sky
 Scripts/World/ChanceBook.cs        shared
 Scripts/World/ChanceMoment.cs      shared
 Scripts/Sky/CloudFeature.cs      sky
+Scripts/Sky/CirrusCombed.cs       sky
 Scripts/Sky/CloudNoise.cs        sky
 Scripts/Air/FarHaze.cs           far
+Scripts/Ice/                     middle far
 Scripts/Far/FarShapes.cs         far
+Scripts/Far/FarKeys.cs           far
 Scripts/Far/FlatWorld.cs         far
 Scripts/Sky/Fog.cs               far
 Scripts/Sky/ForestBeacon.cs      far
@@ -115,6 +118,7 @@ Scripts/Sea/ShoreField.cs        middle
 Scripts/Sky/Sky.cs               sky
 Scripts/Sky/SkyAmbient.cs        sky
 Scripts/Sky/SkyFigures.cs        sky
+Scripts/Sky/ThunderSound.cs      shared
 Scripts/Sky/SkyFog.cs            far
 Scripts/Sky/FogWallLook.cs       far
 Scripts/Sky/SkyForestCap.cs      far
@@ -125,6 +129,8 @@ Scripts/Sea/Surf.cs              middle
 Scripts/Sea/SurfDrawn.cs         middle
 Scripts/Sea/SurfShown.cs         middle
 Scripts/Sea/Underwater.cs        near
+Scripts/Sea/Waterline.cs         near
+Scripts/Sea/WaterlinePlan.cs     near
 Scripts/Sea/Wake.cs              near
 Scripts/Sea/WetSand.cs           middle
 Scripts/Sea/Whirlpools.cs        middle
@@ -140,6 +146,7 @@ Scripts/World/GameDay.cs           shared
 Scripts/World/WaterFaces.cs      shared
 Scripts/World/LaneFaces.cs       shared
 Scripts/Sky/LandAndSeaBreeze.cs  shared
+Scripts/Sky/AfternoonStorms.cs   shared
 Scripts/Sea/OpenSea.cs           shared
 Scripts/Sea/Breakers.cs          shared
 Scripts/Sea/BreakersForJobs.cs   shared
@@ -147,6 +154,8 @@ Scripts/Sky/Pace.cs              shared
 Scripts/Sky/PaceSettings.cs      shared
 Scripts/World/PaceRecord.cs        shared
 Scripts/Sea/SeaSampler.cs        shared
+Scripts/Sea/SeaCurrents.cs       shared
+Scripts/Sea/SeaCurrentWaters.cs  shared
 Scripts/Sea/SeaHeightSources.cs  shared
 Scripts/Sea/SeaAhead.cs          shared
 Scripts/Sound/SeaSound.cs          shared
@@ -180,7 +189,9 @@ Scripts/Sea/SeaInScene.cs        shared
 Scripts/Sea/SeaWeatherFelt.cs    shared
 Scripts/Sky/ISky.cs              shared
 Scripts/Sky/SkyInScene.cs        shared
+Scripts/Sky/StormLine.cs         shared
 Scripts/Sky/WeatherKind.cs       shared
+Scripts/Sky/WeatherMapBake.cs    shared
 Scripts/Sky/WeatherMapBlend.cs   shared
 Scripts/Sky/WindGusts.cs         shared
 Scripts/World/World.cs           shared
@@ -189,10 +200,12 @@ Scripts/World/KeptDoors.cs       middle
 Scripts/Sky/WindBelts.cs         shared
 
 Scripts/Air/Shaders/Air.hlsl                 far
+Scripts/Air/Shaders/AiredLit.hlsl             near middle far
 Scripts/Look/Shaders/Bird.shader              middle
 Scripts/Play/Shaders/ChartSheet.shader near
 Scripts/Materials/Shaders/Kit.shader          middle
 Scripts/Materials/Shaders/KitPatches.hlsl     middle
+Scripts/Materials/Shaders/KitBent.hlsl        near middle far
 Scripts/World/Shaders/KitIndoors.hlsl          middle
 Scripts/World/Shaders/ValleyCells.hlsl         middle
 Scripts/City/Game/Shaders/CityWindows.shader middle
@@ -244,6 +257,7 @@ Scripts/Sky/Shaders/StarField.hlsl           sky
 Scripts/Look/Shaders/Sway.hlsl                middle
 Scripts/Sea/Shaders/Underwater.hlsl          near
 Scripts/Sea/Shaders/Underwater.shader        near
+Scripts/Sea/Shaders/Waterline.shader         near
 Scripts/Sea/Shaders/Wake.shader              near
 Scripts/Sea/Shaders/WetSand.compute          middle
 Scripts/Sea/Shaders/WindLine.shader          near

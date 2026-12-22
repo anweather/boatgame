@@ -3,8 +3,8 @@
 ## As a module (R25)
 
 - **Is:** `Boat.LandPlan` (R18), below.
-- **Faces:** `IIslandSource` (`IslandSource`: the island maker's islands handed in), `HomeLane`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none (the ground's layers are drawn by the look's `GroundLayers.hlsl`). **Tests:** `core/Tests.Landplan/` (7 files; `MadeIslandsOutlineSeenTests` and `MadeLookTests` in `core/Tests.Integration.Islands/`, T141, with `ForestIslandTests`, `InlandPlantTests` and `StrewnTests`, which name the sky, the sea, the far view, the look, the land or the player), its Unity tests in `Tests/`, its own test assembly `Boat.LandPlan.Tests` (R26): `BeachPlantTests`, `ForestIslandTests`, `ForestTreeTests`, `IslandTests`, `MadeIslandsBackgroundTests`, `PathEverySeedTests`, `StrewnTests`; the Editor's `InlandPlantTests` (it names the player's footing) uses `SeededIslands` (a seed's islands, `Tests/SeededIslands.cs`, T141), so this one test assembly is referenced by the Editor's own (`autoReferenced`). **Scene part:** none.
+- **Faces:** `IIslandSource` (`IslandSource`: the island maker's islands handed in), `HomeLane`. **May reference:** `Boat.World`, `Boat.Paths` (C172: the worn paths' lines; its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Shaders:** none (the ground's layers are drawn by the look's `GroundLayers.hlsl`). **Tests:** `core/Tests.Landplan/` (29 files; `MadeIslandsOutlineSeenTests` and `MadeLookTests` in `core/Tests.Integration.Islands/`, T141), its Unity tests in `Tests/`, its own test assembly `Boat.LandPlan.Tests` (R26), which names the sky, the sea, the land and the player: `BeachPlantTests`, `FallsShapeTests`, `ForestIslandTests`, `ForestTreeTests`, `InlandPlantTests` (the player's footing), `IslandTests`, `MadeIslandsBackgroundTests`, `OldShrineTests`, `PathEverySeedTests`, `StrewnTests`, with `SeededIslands` (a seed's islands, `Tests/SeededIslands.cs`, T141). **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; the quick scripted run's hash when an island moves. The rest of this file is its detail and its gotchas.
 
 `Boat.LandPlan` (R18): where the islands, their paths, rocks, trees and plants are, as plain sums of the seed, with no
@@ -48,7 +48,7 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
   crossing, the wreck cay and the lanes and places the game's own runs use). Behind a switch:
   `IslandOptions.homeGrown` (`WithHomeGrown`) makes `IslandWorld.Home` hand `IslandPlan.MakeGrownHome`, whose `Grown`
   answers `Shape`, whose `centre` and `half` are the grown island's and whose `GridStep` (3 m) keeps the drawn grid on
-  today's points; off by default. **One shape for every seed** (C154): the ridge's numbers, its heading (`Eastward`),
+  today's points; off in a new `IslandOptions` and in the Editor, on in every game run (`HomeGrownSwitch`, C174) but one started with `-home-today`. **One shape for every seed** (C154): the ridge's numbers, its heading (`Eastward`),
   the face it turns to the dock (`FacedFrom`), its noise, its weather side and its streams are seed 1's (`Shaped`; the
   streams laid once on seed 1 and handed to every other seed, each bed sunk under that seed's own ground), so a seed
   moves only its kept ground and the reef's breaks; a kept lane that runs into today's island on a seed is not kept
@@ -95,3 +95,9 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
   world's face, `World/LaneFaces.cs`, R35) handed to `HomeLane.FoundBy` as the game and the Editor load
   (`MadeIslands/HomeLaneFilled.cs`, which hands `NearestCity`); with none handed there is no lane. Nothing here names the
   island maker: a core test project that weighs storms hands it in (`core/Tests.Sky/HomeLaneTests.cs`' `HomeLaneHanded`). `MadeIslands/Tests/HomeLaneFoundTests.cs` holds that seed 1 has it.
+- `ForestCliffs` (C184): the forest island's sea cliffs and the rock behind its fall cut once by the sea, falling rock,
+  rain and frost, a signed distance beside the height map (`CliffBeds`, `IslandFlow`, `CliffFrame`, `CliffFace`), meshed by
+  surface nets a chunk at a time (`CliffMesh`, C185), drawn and touched in play through `ForestRock` (the grid's hole, the
+  chunks at three distances, the paint, `GroundBelow`; C185);
+  `../../../../docs/islands-and-land.md`, "The forest island's cliffs", and `docs/design/studies/cliffs.md`. Tests
+  `core/Tests.Landplan/ForestCliffsTests.cs`, `CliffMeshTests.cs`, `ForestRockTests.cs`.

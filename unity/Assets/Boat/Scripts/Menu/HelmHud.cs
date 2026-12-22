@@ -101,17 +101,17 @@ public class HelmHud : MonoBehaviour
         var wind = sea.weather.Wind;
         var from = -new Vector3(wind.x, 0f, wind.z).normalized;
         float offWind = Vector3.Angle(fwd, from);
-        string point = PointOfSail(offWind, boat.design.squareSail);
+        string point = HelmWords.PointOfSail(offWind, boat.design.squareSail);
         var sail = boat.Sail;
-        string trim = sail.set < 0.01f ? "furled" : sail.Luffing ? "<color=#ffcc55>luffing</color>" : sail.AngleOfAttack > 35f ? "stalled (let out)" : "drawing";
+        string trim = HelmWords.Trim(sail.set < 0.01f, sail.Luffing, sail.AngleOfAttack > 35f);
         string set = sail.set > 0.99f ? "full" : sail.set > 0.01f ? "reefed" : "furled";
 
         var text =
             $"<b>{boat.design.name}</b>   {knots:0.0} kn{(boat.Root.Afloat.Aground ? "  <color=#ff6655><b>aground</b></color>" : "")}   heading {heading:000}\n" +
-            $"Wind {sea.weather.Name} ({sea.weather.WindSpeed:0} m/s, now {sea.WindAt(boat.transform.position).magnitude:0}), {offWind:0}° off the bow: <b>{point}</b>\n" +
-            $"Sail {set}, sheet {sail.sheet:0}°, boom {sail.Boom:0}°, {trim}{(helm.autoTrim && !helm.aboard ? "  [auto-trim]" : "")}\n" +
-            $"Heel {heel:0}°   leeway {leeway:0}°   oars {boat.Oars.port:0.0} / {boat.Oars.starboard:0.0}   rudder {boat.Rudder.angle:0}°\n" +
-            $"Sea {sea.Waves.SignificantHeight:0.0} m   wetted {boat.Hull.WettedArea:0.0} m²   {(theSky.Here ? $"{(int)theSky.InScene.hour:00}:{(int)(theSky.InScene.hour % 1f * 60f):00}  " : "")}sky: {(theSky.Here ? theSky.InScene.Summary + (theSky.InScene.driveSea ? "" : " (wind by hand)") : "-")}\n" +
+            $"Wind {sea.weather.Name} ({sea.weather.WindSpeed:0} m/s, now {sea.WindAt(boat.transform.position).magnitude:0}), {HelmWords.WindOffTheBow(offWind)}: <b>{point}</b>\n" +
+            $"Sail {set}, sheet {sail.sheet:0}°, boom {sail.Boom:0}°, {trim}{(helm.autoTrim && !helm.aboard ? "  [trims by itself]" : "")}\n" +
+            $"Heel {heel:0}°   {HelmWords.SidewaysDrift(leeway)}   oars {boat.Oars.port:0.0} / {boat.Oars.starboard:0.0}   rudder {boat.Rudder.angle:0}°\n" +
+            $"Sea {sea.Waves.SignificantHeight:0.0} m   wetted {boat.Hull.WettedArea:0.0} m²   {(theSky.Here ? $"{(int)theSky.InScene.HourHere:00}:{(int)(theSky.InScene.HourHere % 1f * 60f):00}  " : "")}sky: {(theSky.Here ? theSky.InScene.Summary + (theSky.InScene.driveSea ? "" : " (wind by hand)") : "-")}\n" +
             Water(boat.Bilge);
         if (Birds.Instance != null) text += $"\nBirds: {Birds.Instance.Seen()}";
         if (Fish.Instance != null) text += $"\nFish: {Fish.Instance.Seen()}";
@@ -130,11 +130,11 @@ public class HelmHud : MonoBehaviour
         if (showKeys)
             text += "\n<color=#aaaaaa>" + (helm.aboard
                 ? "WASD walk · mouse look · left / right mouse button: take hold with that hand · what you hold decides what WASD does · Space at the edge: over the side · C crouch, sit, lie back · take hold of a boat to climb aboard · Esc frees the mouse"
-                : "W/S row or motor · A/D steer · Q/E sheet in/out · R raise · F reef/furl · Space auto-trim · B bail · RMB look · wheel zoom")
-                + "\nTab next boat · Backspace reset · [ ] wind strength · , . wind direction · \\ the weather's wind again · 9 0 time of day" +
+                : HelmWords.TestHelmKeys)
+                + (helm.aboard ? "" : "\n" + HelmWords.TestHelmMore) +
                   "\n<b>F1</b> hands / helm keys   <b>F2</b> this panel   <b>F3</b> frame times" +
                   "\n<b>F4</b> time at normal speed   <b>F5</b> time faster (x2, 3, 6, 12, 30)   <b>Shift F5</b> the whole game faster (x2, 4, 8)   <b>H</b> hides the keys" +
-                  "\n<b>F6</b> jump to the raft built   <b>Shift</b> run   <b>Space / X</b> jump   <b>Alt+Enter</b> window / full screen\n<b>F7</b> to the village   <b>F8</b> to a storm at sea   <b>F9</b> to the open sea   <b>F11</b> to the flax   <b>F10</b> a note (a picture and where you are)   <b>M</b> mute your voice   <b>Esc</b> the menu (play together, save, load, leave)</color>";
+                  "\n<b>Shift</b> run   <b>Space / X</b> jump   <b>Alt+Enter</b> window / full screen\n" + HelmWords.SkipPoints + "\n<b>F10</b> a note (a picture and where you are)   <b>M</b> mute your voice   <b>Esc</b> the menu (play together, save, load, leave)</color>";
         var net = Peers.Session;
         if (net != null) text += "\n<b>Together:</b> " + net.Status;
         if (net != null && net.Voice != null) text += "   <b>Voice:</b> " + net.Voice;
@@ -151,7 +151,7 @@ public class HelmHud : MonoBehaviour
             GUI.color = new Color(0f, 0f, 0f, 0.45f);
             GUI.DrawTexture(r, Texture2D.whiteTexture);
             GUI.color = Color.white;
-            GUI.Label(new Rect(r.x + 6, r.y + 3, 76, 20), "<b>Jump to:</b>", style);
+            GUI.Label(new Rect(r.x + 6, r.y + 3, 76, 20), "<b>" + HelmWords.SkipTo + "</b>", style);
             if (!cast.Done && GUI.Button(new Rect(r.x + 80, r.y + 3, 92, 20), "raft built F6")) cast.SkipToRaft();
             if (GUI.Button(new Rect(r.x + 175, r.y + 3, 84, 20), "village F7")) cast.SkipToVillage();
             if (GUI.Button(new Rect(r.x + 262, r.y + 3, 84, 20), "storm F8")) cast.SkipToStorm();
@@ -250,7 +250,7 @@ public class HelmHud : MonoBehaviour
         }
         var cam = Camera.main;
         if (cam != null && theSky.Here && GUI.Button(new Rect(x, y, 104, 20), "storm in 10 min"))
-            WeatherAhead.StormIn(theSky.Seed, new Vector2(cam.transform.position.x, cam.transform.position.z), 600f);
+            WeatherAhead.StormIn(theSky.Seed, World.Of(new Vector2(cam.transform.position.x, cam.transform.position.z)), 600f);
         if (GUI.Button(new Rect(x + 108, y, 58, 20), "defaults")) Pace.Use(PaceSettings.Default);
         if (GUI.Button(new Rect(x + 170, y, 40, 20), "keep")) Pace.Keep();
     }
@@ -402,7 +402,7 @@ public class HelmHud : MonoBehaviour
     {
         var root = boat.Root;
         string Strain(float s) => s > 0.8f ? $"<color=#ff6655><b>{s:P0}</b></color>" : s > 0.6f ? $"<color=#ffcc55>{s:P0}</color>" : $"{s:P0}";
-        var text = boat.Rig.MastBroken ? "Mast <color=#ff6655><b>broken</b></color>" : $"Mast strain {Strain(boat.Rig.MastStrain)}";
+        var text = boat.Rig.NeedsAMast ? "Mast <color=#ff6655><b>broken</b></color>" : $"Mast strain {Strain(boat.Rig.MastStrain)}";
         if (root.Lashing.Beams.Count > 0)
         {
             float worst = 0f;
@@ -422,7 +422,7 @@ public class HelmHud : MonoBehaviour
     {
         if (b.Hold <= 0f) return "Water runs through or off (it never fills)";
         string holed = b.holed > 0.01f ? $"  <color=#ff6655>holed, {b.holed:0.0} L/s</color>" : "";
-        string state = holed + (b.Swamped ? "<color=#ff6655><b>swamped</b></color>" : b.Inflow > 0.001f ? "<color=#ffcc55>shipping water</color>" : "");
+        string state = holed + (b.Swamped ? "<color=#ff6655><b>" + HelmWords.Full + "</b></color>" : b.Inflow > 0.001f ? "<color=#ffcc55>" + HelmWords.TakingOn + "</color>" : "");
         string bail = b.bailers > 0 ? $"  bailing {b.Outflow * 1000f:0} L/s" : "";
         return $"Water in the hull {b.Water * 1000f:0} L of {b.Hold * 1000f:0} ({b.Fill:P0}) {state}{bail}";
     }
@@ -433,13 +433,5 @@ public class HelmHud : MonoBehaviour
         GUI.DrawTexture(r, Texture2D.whiteTexture);
         GUI.color = Color.white;
         GUI.Label(new Rect(r.x + 8, r.y + 6, r.width - 16, r.height - 12), text, style);
-    }
-
-    static string PointOfSail(float offWind, bool square)
-    {
-        if (offWind < (square ? 60f : 42f)) return "in irons";
-        if (offWind < 100f) return "close reach";
-        if (offWind < 155f) return "broad reach";
-        return "run";
     }
 }

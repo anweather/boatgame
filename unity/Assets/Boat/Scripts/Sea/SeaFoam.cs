@@ -49,10 +49,8 @@ public class SeaFoam : MonoBehaviour
 
     public static SeaFoam Instance { get; private set; }
 
-    /// <summary>The foam now (r: 0 none, 1 thick), for checks.</summary>
     public RenderTexture Texture => now;
 
-    /// <summary>Where a crest starts to break (the Jacobian it folds under) at a wind strength.</summary>
     public float FoldAt(float strength) => Breakers.FoldAt(breaksUnder, strength);
 
     public float Streaking(float strength) => Mathf.Clamp01((strength - streaksFrom) / (streaksFull - streaksFrom)) * (1f - CalmWater.GlassHere);
@@ -77,11 +75,45 @@ public class SeaFoam : MonoBehaviour
             name = name, enableRandomWrite = true, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave,
         };
         t.Create();
+        Wipe(t);
+        return t;
+    }
+
+    static void Wipe(RenderTexture t)
+    {
         var was = RenderTexture.active;
         RenderTexture.active = t;
         GL.Clear(false, true, Color.clear);
         RenderTexture.active = was;
-        return t;
+    }
+
+    int stepsLeft = -1;
+    float givenStep;
+
+    public bool Given => stepsLeft >= 0;
+
+    public void Clear()
+    {
+        foreach (var t in new[] { now, next })
+            if (t != null) Wipe(t);
+        placed = false;
+    }
+
+    public void Build(int steps, float step)
+    {
+        Clear();
+        stepsLeft = steps;
+        givenStep = step;
+    }
+
+    public void Free() => stepsLeft = -1;
+
+    float NextStep()
+    {
+        if (!Given) return GameClock.StepAtMost(0.05f);
+        if (stepsLeft == 0) return 0f;
+        stepsLeft--;
+        return givenStep;
     }
 
     void OnDisable()
@@ -93,21 +125,19 @@ public class SeaFoam : MonoBehaviour
         now = next = null;
     }
 
-    // After the sea has set this frame's waves and the small waves are made.
     void LateUpdate()
     {
         using var cost = Cost.Of("SeaFoam.LateUpdate");
         var sea = theSea.InScene;
         var cam = Camera.main;
         if (sea == null || cam == null || now == null) return;
-        // The square follows the view a whole texel at a time, so the foam in it never blurs.
         long x = (long)System.Math.Floor(cam.transform.position.x / texel), z = (long)System.Math.Floor(cam.transform.position.z / texel);
         int movedX = placed ? (int)System.Math.Clamp(x - atX, -size, size) : size, movedZ = placed ? (int)System.Math.Clamp(z - atZ, -size, size) : size;
         atX = x; atZ = z; placed = true;
         var origin = sea.Origin;
         var corner = new Vector2((float)((x - size / 2) * (double)texel - origin.x), (float)((z - size / 2) * (double)texel - origin.z));
 
-        float dt = GameClock.StepAtMost(0.05f);
+        float dt = NextStep();
         float strength = sea.weather.windStrength;
         compute.SetVector(WindowId, new Vector4(corner.x, corner.y, texel, size));
         compute.SetVector(MovedId, new Vector4(movedX, movedZ, 0f, 0f));

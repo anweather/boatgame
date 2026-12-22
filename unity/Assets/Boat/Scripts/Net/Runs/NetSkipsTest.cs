@@ -18,7 +18,7 @@ public class NetSkipsTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void AddWhenAsked()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-skips") >= 0) new GameObject("Net skips test").AddComponent<NetSkipsTest>();
+        if (CommandLine.Has("-net-test-skips")) new GameObject("Net skips test").AddComponent<NetSkipsTest>();
     }
 
     static void Take(Castaway c, string place)

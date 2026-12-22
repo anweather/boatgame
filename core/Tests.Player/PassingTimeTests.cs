@@ -179,6 +179,37 @@ public class PassingTimeTests
     }
 
     [Test]
+    public void StormSignsSayYesWithinAStormsLeadAndNoBeforeIt()
+    {
+        int seed = 1;
+        var pace = PaceSettings.Default;
+        var seas = Storms.SeasMiddle(seed, pace);
+        var s = new WeatherCells.Systems();
+        double onset = double.NaN;
+        float lead = 0f;
+        var was = new bool[WeatherKinds.All.Count];
+        for (double t = PassingTime.LooksFurthest; t < 4.0 * pace.DaySeconds && double.IsNaN(onset); t += PassingTime.LooksStep)
+            for (int k = 0; k < WeatherKinds.All.Count; k++)
+            {
+                var kind = WeatherKinds.All[k];
+                if (!(kind is Storms.Overhead)) continue;
+                bool on = kind.Here(seed, seas, t, pace, 0f, s) >= kind.Over;
+                if (on && !was[k] && t > PassingTime.LooksFurthest)
+                {
+                    onset = t;
+                    lead = Mathf.Min(kind.Lead(pace), PassingTime.LooksFurthest);
+                    break;
+                }
+                was[k] = on;
+            }
+        Assert.That(double.IsNaN(onset), Is.False, "a storm comes to the stormy seas within four days");
+        Assert.That(lead, Is.GreaterThan(0f), "a storm gives its signs ahead of it");
+        TestContext.Out?.WriteLine($"a storm at the stormy seas at {onset:0} s, its signs {lead:0} s ahead");
+        Assert.IsTrue(PassingTime.StormSigns(seed, seas, onset - 0.5 * lead, pace, 0f), "its signs show within its lead");
+        Assert.IsFalse(PassingTime.StormSigns(seed, seas, onset - lead - 2.0 * PassingTime.LooksStep, pace, 0f), "no signs before its lead");
+    }
+
+    [Test]
     public void AStormsFirstSignsWakeTheSleepers()
     {
         int seed = 1;
@@ -192,7 +223,7 @@ public class PassingTimeTests
                 from = t;
                 break;
             }
-        Assume.That(double.IsNaN(from), Is.False, "a storm's signs out at the stormy seas within four days");
+        Assert.That(double.IsNaN(from), Is.False, "a storm's signs out at the stormy seas within four days");
         var watched = Run(seed, seas, from, 1e9, 30f, false, _ => Frame, signs: true);
         var slept = Run(seed, seas, from, 1e9, 30f, true, _ => Frame, signs: true);
         TestContext.Out?.WriteLine($"at the stormy seas from {from:0} s: the signs found at {watched.signAt:0} s watched and {slept.signAt:0} s slept, in {watched.real:0.0} and {slept.real:0.0} real seconds; slept stopped by {slept.why} at {slept.end:0.00} s");

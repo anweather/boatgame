@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Save` (R17): the save as plain values, its stores, the loose things' and the flax's records. Not what is saved from play (the player's `Play/`).
 - **Faces:** `ISaveFormat`, `ISaveStore`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none. **Tests:** `core/Tests.Save/` (`SaveGameTests`, `ChanceTests`, `StartNoticeTests`); its Unity tests in `Tests/`, its own test assembly `Boat.Save.Tests` (R26): `OldSavesTests`. **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Save/` (`ChanceTests`, `StartNoticeTests`, `SaveWordsTests`, `SaveFieldsTests`: every field of a save of today's version (`Land/Tests/EverySaveField`, filled by reflection) written and read back by the core, and every field the core writes one Unity's `JsonUtility` writes too, B470; `SaveCompareTests`, B472) and `core/Tests.Integration.Save/` (`SaveGameTests`, `OldSavesOnTheGrownHomeTests`); its Unity tests in `Tests/`, its own test assembly `Boat.Save.Tests` (R26): `OldSavesTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; never touch the kept saves (`unity/Builds/saves-kept-0304/`) or the player's own. The rest of this file is its detail and its gotchas.
 
 The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) and tested there
@@ -12,7 +12,7 @@ The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) a
 puts the world back from it.
 
 - **`SaveGame`**: what is saved (the fields, in the order they are written), its version
-  (`SaveGame.Version`, 25), the raft's building (`SaveGame.Beginning`, which
+  (`SaveGame.Version`, 33), the raft's building (`SaveGame.Beginning`, which
   `Castaway.Save` makes and `Castaway.Load` takes), the crew's places (`SaveGame.CrewPlace`), each thing's patches (`SaveGame.PatchesSaved`, found by `PatchesOf(thing)`: its name, `state` the patches' text from `PatchPack.SaveText`, and `dials` its `DialsRecord`; 22, X17), the crew's chart (`chart`, `ChartSaved`'s text; 23, H12). `Parse` reads a text: a newer
   version is refused (`Newer`), one that will not read is refused (`WillNotRead`), an older one
   is brought up to today's (missing fields at their defaults; before 7 the loom begins at the
@@ -24,18 +24,24 @@ puts the world back from it.
   number after if one is there (`save.newer.2.json`; `AsideOf`), and a backup that will not read is set aside the
   same way before it is written over (`save.newer.bak`). The save holds the game's version that wrote it (`game`,
   version 20, `Application.version`); `Refused` is the line the menu shows at the start when the save will not read
-  ("Saved by Boat 0.0.13; this is 0.0.12. Saving here keeps it aside as save.newer.json"; `WrittenBy` reads the
-  version from a newer save). `SaveGameTests.ASaveThatWillNotReadIsSetAsideNeverDeleted`. **The start's notice (B337):** `StartNotice` is what the menu says at the start: the refusal and,
+  ("Your save is from Boat 0.0.13, newer than this one (0.0.12). Start Boat again to update and play it. ..."; `WrittenBy`
+  reads the version from a newer save). A save that fails says where and what to do (`NotSaved`: the folder for a
+  file error, the exception to the log only); `SaveWordsTests`. `SaveGameTests.ASaveThatWillNotReadIsSetAsideNeverDeleted`. **The start's notice (B337):** `StartNotice` is what the menu says at the start: the refusal and,
   under it, the launcher's line (`UpdateLine`, the `-update-line` argument the launcher passes, T87; the launcher's
   project links this same file, so it lives here and not in `tools/update/`); the menu opens at the start only for a
   refusal (or to be pictured, `-notice-picture <file>`), the line alone waits for the menu to be opened. `StartNoticeTests`
-  (`core/Tests.Save/`). The menu does not use it yet: `PauseMenu.Start` taking it waits on the Editor. `Read` takes the backup when the save will not
+  (`core/Tests.Save/`). `PauseMenu.Start` takes it (`StartNotice.Of`). `Read` takes the backup when the save will not
   read (`Broken`), never past a newer one; `Saved` is whether there is one to load.
 - **`ISaveStore`** (the port): texts by name. `FileSaveStore` (a folder; the game's is
-  `Application.persistentDataPath`, `PauseMenu.Store`) and `MemorySaveStore` (tests).
+  `GameFolder.Path`, `PauseMenu.Store`) and `MemorySaveStore` (tests).
+- **`SaveCompare`** (B472): two saves set side by side field by field, into every list's items, by the fields the
+  text is written from; each difference a line with both values (`ownRafts[0].tiedTo: 3 saved, -1 after`), a field
+  ignored by its path (indices written `[]`) and a number given a tolerance by its path or its holder's
+  (`ownRafts[].at`). For the play run that loads a save and saves again at once (its Unity half waits for a Unity
+  builder: B472's report). `SaveCompareTests`.
 - **`ISaveFormat`** (the port for the text): `UnitySaveJson` (Unity's `JsonUtility`, set out on
   lines: what the game writes, as every save before) and `SaveJson` (the core's twin: the same
-  text from the fields in order, and reading by name). `SaveTests.TheCoresTextIsUnitysText` (the land's
+  text from the fields in order, and reading by name). `SaveTests.TheCoresTextIsUnitysText` (with `EverySaveField.Filled()` since B470; the land's
   `Land/Tests/`, it saves the land's things) holds the two to each other, and `TheCoresNumbersReadBackAsUnitys` 40,000 numbers: each the core writes reads back (by `JsonUtility`) within 2 steps of the last bit of what Unity's own text reads back to (the digits themselves are not held: below).
 - **`Grisu`** (a double's digits): `JsonUtility` writes numbers by RapidJSON 1.1's Grisu2, not the
   shortest round trip .NET gives ("R"): its last rounding step reads past its table of ten powers of ten,
@@ -48,14 +54,33 @@ puts the world back from it.
 - **The chart's own section (H10, H12, version 23):** `SaveGame.chart` holds the crew's chart as one text written by
   `ChartSaved` (`../Chart/ChartSaved.cs`) with its own `ChartSaved.Version` (2), parsed and brought up there; an older
   save's field is empty, which `ChartSaved.Parse` reads as `Empty`, a new chart (`ChartKept` says whether the save
-  held one). `SaveGameTests.TheCrewsChartIsAFieldOfTheSaveAndAnOlderSavesIsANewChart`. Nothing in the game fills it
-  or reads it yet: the menu's save and load of the chart are H11's.
+  held one). `SaveGameTests.TheCrewsChartIsAFieldOfTheSaveAndAnOlderSavesIsANewChart`. The menu saves it from
+  `CrewChart.SaveText` and loads it by `CrewChart.Load` (H11).
 - **The home shape it was made on (C160, version 25):** `homeGrown`, whether the home island was the grown one
   (`IslandOptions.homeGrown`); an older save's is false, today's island (`HomeShapeKept` says whether the save noted it).
   `Lifted(onto)` moves every place the save holds of a body in the world (not the places on a boat's own deck: a mate
   or a loose thing aboard, `LooseSaved.Aboard`) through `onto` and counts those moved; a loose thing moved is marked
   moved, so it is dropped, not held still. The menu hands it `HomeLift.Onto` (`../LandPlan/HomeLift.cs`) when the save
   was made on the other shape (`../Play/CLAUDE.md`, version 25). `OldSavesOnTheGrownHomeTests` (`core/Tests.Integration.Save/`).
+- **The ice the players broke (W07, version 26):** `ice`, the far view's `IceBreaks` text (its own version, 1): the
+  meteors' bites out of the ice wall and the drifting ice they shattered; an older save's is empty, none (`IceKept`).
+- **The freak waves met (B292, version 27):** `freakWaves`, each boat's name and the world's time it last met one (`FreakWaves.Met`), so a reload brings no second one inside the hour; an older save loads with none.
+- **The ship's hatch battened (B417, version 28):** `shipBattened`, whether her hatch's tarred cover is on; laid again with her, quietly (no knock, no word); an older save loads with it open.
+- **The ship's reef hole (B431, version 29):** `shipHoled`, the litres a second her struck hull lets in (her bilge's `holed` less a fire's share, `burnt`, which her burnt patches give again as they are loaded); put back after her water is poured in again, so a load is no free repair; an older save loads her whole.
+- **The village canoe kept whole (B433, version 30):** `canoeTiedTo` (by `OwnRafts.PostNumber`), `canoeTieLength`,
+  `canoeWater`, `canoeAnchorOut`, `canoeAnchorStone` (lifted with the home's ground) and `canoeAnchorOnBed`, put back by
+  `PauseMenu.LoadBoats` after she is laid (`CanoeKeptWhole`); an older save has her untied, dry and with no anchor out.
+  `SaveGameTests.TheCanoesLineAnchorAndWaterAreKeptAndAnOlderSaveHasHerUntiedDryAndWithNoAnchorOut`;
+  `node tools/measure/land/landing.mjs canoe-tied` ties her at the dock, saves and loads in a fresh game.
+- **The bites that came to nothing (#1341, version 31):** `chance.bitesHarmless`, the fishing line's count since the last
+  bite that took, which the bite's bag (`-chance-bag`, off) raises its odds by; shared with the crew in the chance
+  message; an older save's is 0. `ChanceBagTests.TheBitesCountTravelsToTheCrewAndComesBackFromASave`.
+- **The chafed sheets (B512, version 32):** `chafedLines`, a `ChafeSaved` (in `../World/`, as `FreakWaves.Met`) for each
+  worn sheet: the boat's name, the mast, its wear (1 frayed), whether it has parted and its knots (`ChafeKept`); an older
+  save's are all whole. `SaveGameTests.TheChafedSheetsAreKeptAndAnOlderSavesAreAllWhole`.
+- **The freak wave seen coming (B490, version 33):** `chance.waiting.settles`, when a moment settles at a time of its
+  own (the freak wave's crest, in its last 15 s), and `freakWaves[].stormed`, a boat's time in a great storm since her
+  last; an older save's settle by their kind and count from none. `FreakWaveTests.AReloadBringsNoSecondOneInsideTheHour`.
 - `LooseSaved` (`Save/LooseSaved.cs`) and `FlaxPull` (`Save/FlaxPull.cs`) are in the core too.
 - **An assembly of its own, `Boat.Save` (R17):** on `Boat.World` only. `LooseSaved`, `FlaxPull` (from `Land/`) and
   `OldSaves` (from `Play/`) moved in. `FlaxPull` carries no Netcode marker: the network keeps its list as
@@ -65,6 +90,6 @@ A new field: add it to `SaveGame` (or its parts) at the end, raise `Version`, br
 up in `Upgraded`, add the version to `SaveGameTests.OldSave` and `Expected`, and a line to
 `../Play/CLAUDE.md`'s list of versions.
 
-Checks: `dotnet test core --filter SaveGameTests` (each version 1 to 25 loads to the same
+Checks: `dotnet test core --filter SaveGameTests` (each version 1 to 29 loads to the same
 snapshot as the old code loaded it; the memory and file stores; the file written byte for byte
 as the old menu wrote it); in the Editor `SaveTests` and the tools in `../Play/CLAUDE.md`.

@@ -57,21 +57,18 @@ Shader "Boat/Sky"
                 return min(1.0, rays * 12.0 / max(sum, 1e-4));
             }
 
-            // The night sky (D15, Sky.cs): the stars, the moon and its own small moon.
-            float3 _TrueSun;        // where the sun is, though the light may be the moon's
-            float4 _MoonDir;        // the way to the moon; its radius (radians)
-            float4 _MoonSmall;      // the way to its small moon; its radius; negative when it is behind the moon
-            float3 _MoonLight;      // the lit moon's brightness
+            float3 _TrueSun;
+            float4 _MoonDir;
+            float4 _MoonSmall;
+            float3 _MoonLight;
 
-            // One sheet of stars on a cube's face: a star in some of its cells, each with its own place,
-            // brightness and colour, fixed by the seed.
             float3 StarSheet(float2 uv, float face, float cells, float share, float bright, float size)
             {
                 float2 off;
                 float3 h;
                 if (!StarInCell(uv, face, cells, share, off, h)) return 0.0;
                 float glow = exp(-dot(off, off) / (size * size));
-                float how = h.z / share; // 0 to 1: a few bright, most faint
+                float how = h.z / share;
                 float3 tint = lerp(float3(0.75, 0.85, 1.0), float3(1.0, 0.85, 0.65), frac(h.x * 71.0));
                 return tint * (bright * (0.12 + 0.88 * pow(1.0 - how, 5.0)) * glow);
             }
@@ -82,17 +79,14 @@ Shader "Boat/Sky"
                 float2 uv;
                 float face;
                 StarFace(s, uv, face);
-                // (A star is never smaller than a pixel or two: it would flicker as the view turns.)
                 float size = max(StarSmallest, length(fwidth(d)) * 1.2);
                 float3 col = StarSheet(uv, face, StarCellsCoarse, StarShareCoarse, 3.0, size * StarCoarseLarger) + StarSheet(uv, face, StarCellsFine, StarShareFine, 0.7, size);
-                // The band of far stars across the sky: a faint mottled glow.
                 float band = dot(s, normalize(float3(0.45, 0.35, 0.82)));
                 col += float3(0.6, 0.7, 1.0) * 0.05 * exp(-band * band / 0.025) * (0.35 + 0.65 * Noise2(s.xz * 7.0 + s.y * 3.0, 0.37));
                 col += FigureStars(s, size);
                 return col;
             }
 
-            // A round body lit by the sun: its lit side toward where the sun is, so its phase is right.
             float4 Body(float3 d, float3 m, float r, float3 sun, float mottle)
             {
                 float c = dot(d, m);
@@ -110,7 +104,7 @@ Shader "Boat/Sky"
             {
                 float4 moon = Body(d, _MoonDir.xyz, _MoonDir.w, _TrueSun, 0.0);
                 float4 small = Body(d, _MoonSmall.xyz, abs(_MoonSmall.w), _TrueSun, 5.0);
-                if (_MoonSmall.w < 0.0) small.a *= 1.0 - moon.a; // behind the moon
+                if (_MoonSmall.w < 0.0) small.a *= 1.0 - moon.a;
                 else moon.a *= 1.0 - small.a;
                 float bodies = saturate(moon.a + small.a);
                 moon.a *= bodiesShown;
@@ -140,7 +134,7 @@ Shader "Boat/Sky"
             {
                 float3 d = normalize(i.direction);
                 SkyPixelSpread = length(fwidth(d));
-                half3 haze = FarHaze(d);
+                half3 haze = HazeToward(d);
                 if (UnderTheHorizon(d)) return half4(haze, 1.0);
                 float3 sun = normalize(_SunDirection);
                 SkyAir a = SkyAirAt(d, sun, _SunDisc);

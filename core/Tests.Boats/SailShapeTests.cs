@@ -46,9 +46,61 @@ public class SailShapeTests
     public void ItFillsWithThePushOnItAndHangsWhenStillOrBroken()
     {
         Assert.That(SailShape.Wanted(22f * 10f, 10f, 1f, false), Is.EqualTo(1f).Within(1e-5f));
-        Assert.That(SailShape.Wanted(-11f * 10f, 10f, 1f, false), Is.EqualTo(-0.5f).Within(1e-5f));
+        Assert.That(SailShape.Wanted(-11f * 10f, 10f, 1f, false), Is.EqualTo(-Mathf.Sqrt(0.5f)).Within(1e-5f));
         Assert.That(SailShape.Wanted(500f, 10f, 1f, true), Is.EqualTo(0f));
         Assert.That(SailShape.Eased(0.2f, 1f, 0f, 0.22f), Is.EqualTo(1f));
         Assert.That(SailShape.Eased(0f, 1f, 0.22f, 0.22f), Is.EqualTo(1f - Mathf.Exp(-1f)).Within(1e-5f));
+    }
+
+    [Test]
+    public void ASquareSailIsDrawnBracedNoFurtherThanItsYardsGoBeforeTheShrouds()
+    {
+        float most = 90f - SailShape.SquareHeldOff;
+        Assert.That(SailShape.SquareHeldOff, Is.InRange(35f, 45f));
+        foreach (var m in ShipPlan.Masts) Assert.That(m.bracedShort, Is.InRange(25f, 45f), m.name);
+        Assert.That(SailShape.Braced(38f, true), Is.EqualTo(most));
+        Assert.That(SailShape.Braced(-38f, true), Is.EqualTo(-most));
+        Assert.That(SailShape.Braced(80f, true), Is.EqualTo(80f));
+        Assert.That(SailShape.Braced(12f, false), Is.EqualTo(12f));
+        foreach (float boom in new[] { -88f, -60f, -most, most, 70f, 88f })
+        {
+            var along = Quaternion.Euler(0f, -SailShape.Braced(boom, true), 0f) * Vector3.forward;
+            var yard = Quaternion.Euler(0f, SailShape.YardTurn(SailShape.Braced(boom, true)), 0f);
+            Assert.That(Mathf.Abs(Vector3.Dot(yard * Vector3.right, along)), Is.EqualTo(1f).Within(1e-4f), $"the yard along its sail at {boom}");
+            Assert.That((yard * Vector3.forward).z, Is.GreaterThan(0f), $"the yard stays before its mast at {boom}");
+        }
+    }
+
+    [Test]
+    public void TheShipsSailHangsBeforeHerMastYardsAndNestFromCourseToTopsail()
+    {
+        var h = new SailShape.Hang();
+        foreach (var m in ShipPlan.Masts)
+        {
+            float yard = m.diameter * 0.45f;
+            Assert.That(SailShape.Braced(40f, true, m.bracedShort), Is.EqualTo(90f - m.bracedShort));
+            SailShape.ShipHang(h, m, 1f, yard);
+            Assert.That(h.y[SailShape.Up], Is.EqualTo(m.yards[1].high).Within(1e-4f));
+            Assert.That(h.y[0], Is.GreaterThanOrEqualTo(ShipPlan.MainDeck + ShipPlan.SailFoot));
+            Assert.That(h.wide[0], Is.LessThan(m.yards[0].length));
+            Assert.That(h.wide[SailShape.Up], Is.LessThan(m.yards[1].length).And.LessThan(h.wide[0]));
+            for (int j = 0; j <= SailShape.Up; j++)
+            {
+                Assert.That(h.clear[j], Is.GreaterThan(m.diameter * 0.5f + yard), $"the {m.name}'s cloth before its yards");
+                if (m == ShipPlan.MainMast && Mathf.Abs(h.y[j] - ShipPlan.NestFloor) < 0.3f) Assert.That(h.clear[j], Is.GreaterThan(ShipPlan.NestRadius + SailShape.NestRim));
+            }
+            SailShape.ShipHang(h, m, 0.5f, yard);
+            Assert.That(h.y[SailShape.Up], Is.EqualTo(m.yards[1].high).Within(1e-4f), "brailed up toward her top yard");
+        }
+        Assert.That(SailShape.ShipFoot(ShipPlan.Masts[1]), Is.GreaterThan(ShipPlan.ForeDeck + ShipPlan.Rail), "the fore course clears the forecastle's rail");
+    }
+
+    [Test]
+    public void AbackOnItsMastTheClothKeepsBeforeItsYards()
+    {
+        var h = new SailShape.Hang().Even(Wide, Tall, Foot, 0.4f, 0f, 0.04f);
+        var points = new Vector3[SailShape.Points];
+        SailShape.Shape(points, true, -1f, 0f, 0f, 12.5f, h, true);
+        foreach (var p in points) Assert.That(p.x, Is.GreaterThanOrEqualTo(0.4f - 0.04f - 1e-5f));
     }
 }

@@ -41,14 +41,15 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     readonly NetworkVariable<HourNext> hourNext = new(new HourNext { at = double.PositiveInfinity });
     readonly NetworkVariable<ForceNetworkSerializeByMemcpy<PaceSettings>> pace = new(new ForceNetworkSerializeByMemcpy<PaceSettings>(PaceSettings.Default));
     readonly NetworkVariable<bool> byHand = new();
+    readonly NetworkVariable<bool> playersHurt = new();
     readonly NetworkVariable<Vector3> wind = new();
     readonly NetworkVariable<int> raftParts = new();
 
     readonly NetworkVariable<Vector4> seaByHand = new();
     readonly NetworkVariable<double> breezeUntil = new(double.NegativeInfinity);
     readonly NetworkVariable<Vector2> fairToward = new(Vector2.zero);
-    readonly NetworkVariable<int> islands = new();
-    int islandsFollowed;
+    readonly NetworkVariable<long> islands = new();
+    long islandsFollowed;
     readonly NetworkVariable<double> gustStrikes = new(double.NaN);
     readonly NetworkVariable<Vector2> gustPlace = new();
     readonly NetworkVariable<Vector4> mastPlace = new();
@@ -114,7 +115,16 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void Patches(byte[] message) => PatchesRpc(message);
     public void PatchesAsk() => PatchesAskRpc();
     public void PatchDeed(int deed, Vector3 local, float reach) => PatchDeedRpc(deed, local, reach);
+    public void ThingPatches(string thing, byte[] message) => ThingPatchesRpc(thing, message);
+    public void ThingPatchesAsk(string thing) => ThingPatchesAskRpc(thing);
+    public void Chance(int kind, long place, double began, double settles, double quietUntil, int bitesHarmless) => ChanceRpc(kind, place, began, settles, quietUntil, bitesHarmless);
+    public void LineState(string boat, bool trailed, bool baited, bool hooked) => LineStateRpc(boat, trailed, baited, hooked);
+    public void HaulLine(string boat) => HaulLineRpc(boat);
+    public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
+    public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
     public void BellRung(bool brought) => BellRungRpc(brought);
+    public void PoleBlow(int kind, Vector3 at, float strength) => PoleBlowRpc(kind, at, strength);
+    public void IcebergKnock(Vector3 at, float closing, float beam) => IcebergKnockRpc(at, closing, beam);
     public void Switch(int kind) => SwitchRpc(kind);
     public void SwitchSound(int kind) => SwitchSoundRpc(kind);
     public void Deed(int deed, float hour, Vector2 place) => DeedRpc(deed, hour, place);
@@ -171,6 +181,27 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         if (PatchesShown.Instance != null) PatchesShown.Instance.Asked();
     }
 
+    [Rpc(SendTo.NotServer)]
+    public void ThingPatchesRpc(string thing, byte[] message) => PatchThings.Of(thing)?.take?.Invoke(message);
+
+    [Rpc(SendTo.Server)]
+    public void ThingPatchesAskRpc(string thing) => PatchThings.Of(thing)?.asked?.Invoke();
+
+    [Rpc(SendTo.NotServer)]
+    public void ChanceRpc(int kind, long place, double began, double settles, double quietUntil, int bitesHarmless) => ChancesInPlay.Heard(new ChanceShared { waiting = new ChanceMoment { kind = kind, place = place, began = began, settles = settles }, quietUntil = quietUntil, bitesHarmless = bitesHarmless }, GameClock.World, Shared.Keeper);
+
+    [Rpc(SendTo.NotServer)]
+    public void LineStateRpc(string boat, bool trailed, bool baited, bool hooked) => TrailedLines.Shown(boat, trailed, baited, hooked);
+
+    [Rpc(SendTo.Server)]
+    public void HaulLineRpc(string boat) => TrailedLines.HauledHere(boat);
+
+    [Rpc(SendTo.NotServer)]
+    public void LineChafedRpc(string boat, int mast, float chafe, bool parted, int knots) => ChafedSheets.Shown(new ChafeSaved { boat = boat, mast = mast, chafe = chafe, parted = parted, knots = knots });
+
+    [Rpc(SendTo.Server)]
+    public void KnotLineRpc(string boat, int mast) => ChafedSheets.KnottedHere(boat, mast);
+
     [Rpc(SendTo.Server)]
     public void PatchDeedRpc(int deed, Vector3 local, float reach)
     {
@@ -188,6 +219,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         if (DockBell.Instance != null) DockBell.Instance.Toll(tolls);
     }
+
+    [Rpc(SendTo.Everyone)]
+    public void PoleBlowRpc(int kind, Vector3 at, float strength) => PolesHeld.Heard((PoleSound)kind, at, strength);
+
+    [Rpc(SendTo.Everyone)]
+    public void IcebergKnockRpc(Vector3 at, float closing, float beam) => Icebergs.Knocked(at, closing, beam);
 
     [Rpc(SendTo.Everyone)]
     public void BellRungRpc(bool brought)
@@ -341,24 +378,117 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     }
 
     [Rpc(SendTo.Server)]
-    public void DropMastRpc(Vector3 at, Quaternion turn)
+    public void DropMastRpc(Vector3 at, Quaternion turn, RpcParams from = default)
     {
-        if (VillageMast.Instance != null) VillageMast.Instance.DropAt(at, turn);
+        if (MastHeldBySender(from, "put down")) VillageMast.Instance.DropAt(at, turn);
     }
 
     [Rpc(SendTo.Server)]
-    public void StepMastRpc(Vector3 from)
+    public void StepMastRpc(Vector3 near, RpcParams from = default)
     {
-        if (VillageMast.Instance != null) VillageMast.Instance.StepBy(from);
+        if (MastHeldBySender(from, "step")) VillageMast.Instance.StepBy(near);
+    }
+
+    static bool MastHeldBySender(RpcParams from, string what)
+    {
+        var mast = VillageMast.Instance;
+        if (mast == null) return false;
+        int who = (int)from.Receive.SenderClientId;
+        if (mast.State == 2 + who) return true;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "NET refused: player {0} asked to {1} the village's new mast, which {2}", who, what, mast.State == 0 ? "lies free" : mast.State == 1 ? "is stepped" : "player " + (mast.State - 2) + " holds"));
+        return false;
     }
 
     public override void OnNetworkSpawn()
     {
-        if (!IsServer) GameClock.UseHost(() => following.At(hostClock.Value.now, hostClock.Value.server, hostClock.Value.times, hostHeard.Value, NetworkManager.ServerTime.Time));
+        if (IsServer) Shared.LeapTogether = LeapPlannedEverywhere;
+        if (!IsServer) StartCoroutine(JoiningPlanned());
+        if (!IsServer) IceAskRpc();
+    }
+
+    public const float JoinersWaitedFor = 5f;
+
+    bool joinPlanned;
+    readonly System.Collections.Generic.HashSet<ulong> leapWaitsFor = new();
+
+    double HostClockNow() => following.At(hostClock.Value.now, hostClock.Value.server, hostClock.Value.times, hostHeard.Value, NetworkManager.ServerTime.Time);
+
+    System.Collections.IEnumerator JoiningPlanned()
+    {
+        double hostWorld = HostClockNow() + worldAhead.Value;
+        yield return LeapPlanned.Until(LeapPlanned.Plan(hostWorld, LeapPlanned.PlacesNow(), new[] { LeapPlanned.EyeNow() }, hourShift.Value), "joining the host");
+        GameClock.UseHost(HostClockNow);
+        joinPlanned = true;
+    }
+
+    public void LeapPlannedEverywhere(double world, Vector2[] landing, System.Action leap)
+    {
+        if (!IsServer) return;
+        StartCoroutine(PlannedEverywhere(world, landing, leap));
+    }
+
+    System.Collections.IEnumerator PlannedEverywhere(double world, Vector2[] landing, System.Action leap)
+    {
+        leapWaitsFor.Clear();
+        foreach (ulong id in NetworkManager.ConnectedClientsIds)
+            if (id != NetworkManager.ServerClientId) leapWaitsFor.Add(id);
+        LeapComingRpc(world, landing);
+        var places = LeapPlanned.PlacesNow();
+        places.AddRange(landing);
+        var mine = LeapPlanned.Plan(world, places, landing);
+        float began = GameClock.RealSeconds;
+        while (!mine.Ready || leapWaitsFor.Count > 0 && GameClock.RealSeconds - began < JoinersWaitedFor) yield return null;
+        mine.Say("by the host");
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "NET leap: {0} after {1:0.000} s", leapWaitsFor.Count == 0 ? "every joiner had planned it" : leapWaitsFor.Count + " joiner(s) had not answered, leapt without them", GameClock.RealSeconds - began));
+        leap();
+    }
+
+    [Rpc(SendTo.NotServer)]
+    void LeapComingRpc(double world, Vector2[] landing)
+    {
+        StartCoroutine(JoinerPlansTheLeap(world, landing));
+    }
+
+    System.Collections.IEnumerator JoinerPlansTheLeap(double world, Vector2[] landing)
+    {
+        var places = LeapPlanned.PlacesNow();
+        places.AddRange(landing);
+        var eyes = new System.Collections.Generic.List<Vector2>(landing) { LeapPlanned.EyeNow() };
+        yield return LeapPlanned.Until(LeapPlanned.Plan(world, places, eyes), "by the joiner, the host's leap coming");
+        LeapReadyRpc();
+    }
+
+    [Rpc(SendTo.Server)]
+    void LeapReadyRpc(RpcParams rpc = default)
+    {
+        leapWaitsFor.Remove(rpc.Receive.SenderClientId);
+    }
+
+    [Rpc(SendTo.Server)]
+    void IceAskRpc(RpcParams rpc = default)
+    {
+        string text = IceBreaks.Text();
+        Debug.Log($"NET ice: player {rpc.Receive.SenderClientId} joined, sent the broken ice ({IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered)");
+        string bergs = Icebergs.Afloat();
+        Debug.Log($"NET ice: and the bergs afloat, {(bergs.Length == 0 ? 0 : bergs.Split('\n').Length)}");
+        string rogues = Meteors.Running();
+        Debug.Log($"NET ice: and the rogue waves running, {(rogues.Length == 0 ? 0 : rogues.Split('\n').Length)}");
+        IceHeardRpc(text, bergs, rogues, RpcTarget.Single(rpc.Receive.SenderClientId, RpcTargetUse.Temp));
+    }
+
+    [Rpc(SendTo.SpecifiedInParams)]
+    void IceHeardRpc(string text, string bergs, string rogues, RpcParams rpc)
+    {
+        Debug.Log($"NET waves: the host's rogue waves running heard on joining, {Meteors.TakeRunning(rogues)} raised");
+        int added = IceBreaks.Merge(text);
+        Debug.Log($"NET ice: the host's broken ice heard on joining, {added} new ({IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered held)");
+        int raised = Icebergs.TakeAfloat(bergs);
+        Debug.Log($"NET ice: the host's bergs afloat heard on joining, {raised} raised");
     }
 
     public override void OnNetworkDespawn()
     {
+        if (Shared.LeapTogether == (System.Action<double, Vector2[], System.Action>)LeapPlannedEverywhere) Shared.LeapTogether = null;
         if (!IsServer)
         {
             double world = GameClock.World;
@@ -368,6 +498,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
             GameClock.SetMultiplier(1f);
             GameClock.MoveWorldTo(world);
             Pace.Use(Pace.Mine);
+            HostRules.Heard(null);
         }
     }
 
@@ -421,11 +552,14 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         using var cost = Cost.Of("NetWorld.Update");
         if (!IsSpawned) return;
+        Shared.TellKeptAgain();
         var sky = theSky.InScene;
         var sea = theSea.InScene;
         var cast = Castaway.Instance;
         if (IsServer)
         {
+            NetDomains.Step();
+            if (playersHurt.Value != HostRules.PlayersHurtPlayers) playersHurt.Value = HostRules.PlayersHurtPlayers;
             if (cast != null && cast.Begun)
             {
                 int parts = cast.LogsPlaced | (cast.MastPlaced ? 256 : 0) | 512 | ((cast.Jumps & 0xFF) << 10);
@@ -464,7 +598,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
                 hostClock.Value = new HostClock { now = GameClock.Now, server = server, times = GameClock.Multiplier };
             if (System.Math.Abs(GameClock.Ahead - worldAhead.Value) > 0.02) worldAhead.Value = GameClock.Ahead;
             if (!pace.Value.Value.Equals(Pace.Settings)) pace.Value = new ForceNetworkSerializeByMemcpy<PaceSettings>(Pace.Settings);
-            int made = Shared.IslandsHere != null ? Shared.IslandsHere() : 0;
+            long made = Shared.IslandsHere != null ? Shared.IslandsHere() : 0L;
             if (islands.Value != made) islands.Value = made;
             if (sky != null)
             {
@@ -497,8 +631,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         if (Loom.Instance != null) Loom.Instance.Follow(loomSince.Value, loomWoven.Value);
         if (CanoeYard.Instance != null) CanoeYard.Instance.Follow(canoeHave.Value & 15, canoeHave.Value >> 4, canoeLogsAt.Value, canoeLumpsAt.Value);
         GameClock.AskSpeed(TheHost, GameClock.Rank.Network, 1f);
-        GameClock.AskAhead(TheHost, GameClock.Rank.Network, worldAhead.Value);
+        if (joinPlanned) GameClock.AskAhead(TheHost, GameClock.Rank.Network, worldAhead.Value);
         if (!Pace.Settings.Equals(pace.Value.Value)) Pace.Use(pace.Value.Value);
+        if (!HostRules.HeardFromHost || HostRules.PlayersHurtPlayers != playersHurt.Value) HostRules.Heard(playersHurt.Value);
         if (GameClock.Multiplier != hostClock.Value.times) GameClock.SetMultiplier(hostClock.Value.times);
         if (sky != null)
         {

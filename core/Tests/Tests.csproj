@@ -42,6 +42,7 @@
     <Compile Include="$(Game)LandPlan/Tests/BeachPlantTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Tests/InlandPlantTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Tests/NightSkyTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/Tests/SunByPlaceTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Patches/Tests/PatchCostTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Patches/Tests/PatchPackCostTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/Tests/MuffleTests.cs" Link="Game/%(Filename)%(Extension)" />

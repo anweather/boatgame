@@ -205,7 +205,7 @@ public sealed class FieldGround : ITestGround
     static float[] Made(Vector2[] line)
     {
         var f = new float[side * side];
-        System.Threading.Tasks.Parallel.For(0, side, j =>
+        LowWork.For(0, side, j =>
         {
             for (int i = 0; i < side; i++) f[j * side + i] = ForestGround.Nearest(line, new Vector2(From + i * FieldStep, From + j * FieldStep), out _);
         });

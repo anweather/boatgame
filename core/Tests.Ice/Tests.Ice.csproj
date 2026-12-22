@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>ice</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="ice;world;landplan;air;far" />
+    <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
+  </ItemGroup>
+</Project>

@@ -37,7 +37,7 @@ public sealed class BoatAfloat
     Vector3 restAt;
     float restYaw, restAfloat, stillSince = -1f;
     internal int restShown;
-    bool wakeAsked;
+    bool wakeAsked, keptAtRest;
 
     public float RestHeel { get; set; }
 
@@ -58,6 +58,7 @@ public sealed class BoatAfloat
         restAfloat = boat.Hull != null && boat.Hull.Water.Loaded ? boat.Hull.Water.Afloat(body.mass) : 0f;
         restShown = 0;
         wakeAsked = false;
+        keptAtRest = true;
         if (boat.Hull != null) boat.Hull.enabled = false;
         if (!body.isKinematic)
         {
@@ -82,6 +83,19 @@ public sealed class BoatAfloat
             body.linearVelocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
         }
+    }
+
+    internal void KeepWhereSheRested()
+    {
+        if (!keptAtRest || Resting) return;
+        if (Roused || boat.LashedTo != null)
+        {
+            keptAtRest = false;
+            return;
+        }
+        var body = boat.Body;
+        body.AddForce(Berth.Kept(body.position, body.linearVelocity, restAt), ForceMode.Acceleration);
+        body.AddTorque(Vector3.up * Berth.KeptTurn(boat.transform.eulerAngles.y, body.angularVelocity.y, restYaw), ForceMode.Acceleration);
     }
 
     public Bollard HeldBy { get; set; }
@@ -158,7 +172,7 @@ public sealed class BoatAfloat
     {
         if (boat.remote)
         {
-            boat.Sharing.Shared?.AskMoor(OwnRafts.PostNumber(post), length);
+            boat.Sharing.Shared?.AskMoor(OwnRafts.PostNumber(post), length, post != null ? post.Top : Vector3.zero);
             return;
         }
         ShowTie(post, length);
@@ -173,7 +187,22 @@ public sealed class BoatAfloat
     public float Flying => boat.Step != null ? boat.Step.Flying : 0f;
     public float LongestFlight => boat.Step != null ? boat.Step.LongestFlight : 0f;
     public float TimeFlying => boat.Step != null ? boat.Step.TimeFlying : 0f;
-    public float Slam => boat.Step != null ? boat.Step.Slam : 0f;
+    public float Slam => boat.remote ? (GameClock.Time - slamHeardAt < SlamHeldFor ? slamHeard : 0f) : boat.Step != null ? boat.Step.Slam : 0f;
+
+    public const float SlamHeldFor = 0.1f;
+    float slamHeard, slamHeardAt = -100f;
+
+    public void HeardSlam(float slam)
+    {
+        slamHeard = slam;
+        slamHeardAt = GameClock.Time;
+    }
+
+    public void HeardStruck(float by)
+    {
+        StruckAt = GameClock.Time;
+        StruckBy = by;
+    }
     public float HardestSlam => boat.Step != null ? boat.Step.HardestSlam : 0f;
 
     public void Flood(float water)
@@ -337,7 +366,8 @@ public sealed class BoatAfloat
         StruckAt = GameClock.Time;
         StruckBy = GameClock.Time - firstTouch < 0.6f ? freeSpeed : lost;
         Wake.Splash(at, 0.6f + boat.design.beam * 0.5f, 0.15f);
-        float hard = 0f;
+        bool ice = IceWallDrawn.IsIce(hit.collider);
+        float hard = ice ? 1f : 0f;
         if (Boat.islands == null) Boat.islands = Object.FindFirstObjectByType<Islands>();
         var islands = Boat.islands;
         if (islands != null)
@@ -349,12 +379,22 @@ public sealed class BoatAfloat
                 hard = Mathf.Max(hard, Mathf.Max(coral, rock));
             }
         }
-        string what = hard > 0.4f ? "the reef" : "the sand";
+        string what = ice ? "the ice" : hard > 0.4f ? "the reef" : "the sand";
         var bilge = boat.Bilge;
         if (hard > 0.4f && bilge.Hold > 0f)
         {
-            bilge.holed += Bilge.HoledBy(StruckBy);
-            boat.Tell($"Struck {what} at {StruckBy * 1.944f:0} knots: the hull is holed ({bilge.holed:0.0} L/s)");
+            float litres = Bilge.HoledBy(StruckBy);
+            var shown = boat.GetComponent<PatchesShown>();
+            if (shown != null && shown.Set != null)
+            {
+                int broken = BoatPatches.Holed(shown.Set, boat.transform.InverseTransformPoint(at), litres);
+                boat.Tell($"Struck {what} at {StruckBy * 1.944f:0} knots: {broken} patches of her hull broken");
+            }
+            else
+            {
+                bilge.holed += litres;
+                boat.Tell($"Struck {what} at {StruckBy * 1.944f:0} knots: the hull is holed ({bilge.holed:0.0} L/s)");
+            }
         }
         else boat.Tell($"Ran onto {what} at {StruckBy * 1.944f:0} knots");
     }

@@ -1,4 +1,4 @@
-// A stand-in for Unity's Quaternion (T13): Euler's angles in Unity's order (z, then x, then y), a turn about an axis, the turn from one way to another and the turn that looks along a way (B150), and turning a vector, by Unity's own formulas, in single precision.
+// A stand-in for Unity's Quaternion (T13): Euler's angles in Unity's order (z, then x, then y), a turn about an axis, the turn from one way to another and the turn that looks along a way (B150), the turn undone, and turning a vector, by Unity's own formulas, in single precision.
 namespace UnityEngine
 {
     public struct Quaternion
@@ -29,6 +29,8 @@ namespace UnityEngine
         }
 
         public static Quaternion Euler(Vector3 euler) => Euler(euler.x, euler.y, euler.z);
+
+        public static Quaternion Inverse(Quaternion q) => new Quaternion(-q.x, -q.y, -q.z, q.w);
 
         public static Quaternion AngleAxis(float angle, Vector3 axis)
         {

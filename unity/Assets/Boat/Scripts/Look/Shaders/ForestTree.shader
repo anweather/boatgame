@@ -66,6 +66,7 @@ Shader "Boat/Forest Tree"
             #pragma fragment Frag
                         #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #include "../../World/Shaders/FireLight.hlsl"
 
             struct Attributes
             {
@@ -122,7 +123,7 @@ Shader "Boat/Forest Tree"
                 half roomSky;
                 half3 roomLit;
                 bool inRoom = KitIndoors(p, n, roomSky, roomLit);
-                half3 lit = sun * saturate(dot(n, light.direction)) + SampleSH(n) * (lerp(_FootLight, 1.0, input.under) * (inRoom ? roomSky : half(1.0))) + roomLit;
+                half3 lit = sun * saturate(dot(n, light.direction)) + SampleSH(n) * (lerp(_FootLight, 1.0, input.under) * (inRoom ? roomSky : half(1.0))) + roomLit + FireLightOn(p, n, 0.5, _EffectTime);
                 half3 glint = sun * pow(saturate(dot(n, normalize(light.direction + view))), 40.0) * input.color.a * 1.5;
                 float back = dot(normalize(input.normalWS), view) < 0.0 ? 1.0 : input.flash;
                 half3 albedo = lerp(input.color.rgb, input.underside, back);
@@ -140,10 +141,12 @@ Shader "Boat/Forest Tree"
 
             HLSLPROGRAM
             #pragma vertex Vert
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #pragma fragment Frag
                         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             float3 _LightDirection;
+            float3 _LightPosition;
 
             struct Attributes
             {
@@ -163,12 +166,12 @@ Shader "Boat/Forest Tree"
                 Varyings o;
                 float3 positionWS = SwayedTreePoint(input.positionOS.xyz, input.sway, id);
                 float3 normalWS = TreeNormal(input.normalOS, id);
-                float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, _LightDirection));
-                #if UNITY_REVERSED_Z
-                positionCS.z = min(positionCS.z, UNITY_NEAR_CLIP_VALUE);
+                #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
+                float3 toLight = normalize(_LightPosition - positionWS);
                 #else
-                positionCS.z = max(positionCS.z, UNITY_NEAR_CLIP_VALUE);
+                float3 toLight = _LightDirection;
                 #endif
+                float4 positionCS = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, toLight)));
                 o.positionCS = positionCS;
                 o.band = StandInBand(_Trees[id]);
                 return o;

@@ -4,7 +4,7 @@ using UnityEngine;
 public static class SmallLevels
 {
     public const string OffFlag = "-no-small-standins";
-    public static bool Off = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), OffFlag) >= 0;
+    public static bool Off = CommandLine.Has(OffFlag);
 
     public const float RocksNearTo = 1600f, PeopleWholeTo = 45f, PeopleShownTo = 150f, BodyWholeTo = 150f, BodyPlainTo = 600f, FadeSeconds = 0.5f;
     public const float PerMetre = 150f, LeastLine = 30f, MostLine = 600f, FigureSize = 2f, GroundGroupSize = 2f;

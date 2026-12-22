@@ -1,4 +1,4 @@
-// The grown home island's ground look (C159): nothing for today's island or the forest, so neither moves; on the grown island grass up the steep ridge, earth not beach sand above the shore, and the noise round today's middle.
+// The grown home island's ground look (C159): nothing for today's island or the forest, so neither moves; on the grown island grass up the steep ridge only (the shore and the dock keep today's sand among the grass), earth not beach sand above the shore, and the noise round today's middle.
 using NUnit.Framework;
 using UnityEngine;
 
@@ -57,5 +57,30 @@ public class GrownGroundLookTests
         var grown = new IslandWorld(new IslandOptions(homeGrown: true)).Home(Seed);
         var beach = grown.DockHead - grown.villageWay * 30f - grown.centre;
         Assert.Greater(LandLook.SandOn(grown, beach, 1f, 0.98f), 0.5f);
+    }
+
+    [Test]
+    public void OnTheGrownIslandTheShoreKeepsTodaysSandAmongTheGrass()
+    {
+        var grown = new IslandWorld(new IslandOptions(homeGrown: true)).Home(Seed);
+        var look = GrownGroundLook.Of(grown);
+        var shift = new Vector2(look.z, look.w);
+        var dock = grown.DockHead - grown.centre;
+        for (float x = -40f; x <= 40f; x += 6.1f)
+            for (float y = 0f; y <= 4f; y += 0.5f)
+                foreach (float up in new[] { 0.3f, 0.5f, 0.6f, 0.9f })
+                {
+                    var at = dock + new Vector2(x, x * 0.6f - 20f);
+                    Assert.AreEqual(LandLook.SandAt(at - shift, y, up), LandLook.SandOn(grown, at, y, up), 1e-6f, $"{at} {y} m up, upright {up}");
+                }
+    }
+
+    [Test]
+    public void TheGrassGrowsSteeperOnlyUpTheRidge()
+    {
+        var look = GrownGroundLook.Of(new IslandWorld(new IslandOptions(homeGrown: true)).Home(Seed));
+        Assert.AreEqual(0f, GrownGroundLook.SteeperAt(look, GrownGroundLook.RidgeFrom));
+        Assert.AreEqual(GrownGroundLook.GrassSteeper, GrownGroundLook.SteeperAt(look, GrownGroundLook.RidgeFull), 1e-6f);
+        Assert.AreEqual(GrownGroundLook.GrassSteeper, GrownGroundLook.SteeperAt(look, 104f), 1e-6f);
     }
 }

@@ -1,7 +1,7 @@
 {
     "name": "Boat.Net.Tests",
     "rootNamespace": "",
-    "references": ["Boat.World", "Boat.Sound", "Boat.Net", "Boat.TestKit", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Boat.Analyzers"],
+    "references": ["Boat.Sound", "Boat.Net", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Boat.Analyzers"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

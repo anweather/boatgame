@@ -1,0 +1,4 @@
+# Experiment #1156: a swimmer's eye 6 m from schools in the views' own world (the grown home island centred near -726,192; its middles from Shoal.Near(1, ..., 2600) and Middle(2400) in Play mode, not the Editor's edit-mode world): an open-sea baitfish school, a reef fish school off the home island, and a jack pack beside a baitfish school, which strikes from 58 s (clock 2458 to 2478). name hour place yaw pitch fov weather with near
+bait 12 xyz:357,-4.4,-599 0 -3 70 as=swimmer,film=10 - -
+reef 12 xyz:-294,-1.5,-153.5 0 -5 70 as=swimmer,film=10 - -
+jacks 12 xyz:441,-3.4,946 0 -2 70 as=swimmer,film=68 - -

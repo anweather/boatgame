@@ -1,13 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The weather and the water on a thing's patches (X13, D38), run by the host a patches step at a time: rain wets the patches open to the sky (none of another skin above them but a sail), damp after rainDamps seconds of full rain and soaked after rainSoaks more; the sea soaks every patch under it and its spray damps those just over it (SoakUnder, with the sea's height in the thing's frame at each patch: the hull under the waterline, the deck where a wave comes over the side), the bilge soaks those under its level (SoakUnderLevel: the lower deck from the bottom up), a crest that comes aboard soaks where it lands (Crest; B286 calls it) and a bucket emptied soaks the patches it lands on (Bucket, bucketReach round it); sun and wind dry them a step at a time (Patches.Step with PatchRules.Drying), and nothing dries while it rains. Every number is the file's (PatchRules). Plain C#, built in the core.
+// The weather and the water on a thing's patches (X13, D38), run by the host a patches step at a time: rain wets the patches open to the sky (none of another skin above them but a sail, or every one above burnt through or broken: Reshelter, each step, looks again only at the patches that shelter another and counts what still covers each one, B466), damp after rainDamps seconds of full rain and soaked after rainSoaks more; the sea soaks every patch under it and its spray damps those just over it (SoakUnder, with the sea's height in the thing's frame at each patch: the hull under the waterline, the deck where a wave comes over the side), the bilge soaks those under its level (SoakUnderLevel: the lower deck from the bottom up), a crest that comes aboard soaks where it lands (Crest; B286 calls it) and a bucket emptied soaks the patches it lands on (Bucket, bucketReach round it); sun and wind dry them a step at a time (Patches.Step with PatchRules.Drying), and nothing dries while it rains. Every number is the file's (PatchRules). Plain C#, built in the core.
 public sealed class PatchWeather
 {
     public const float ShelterAbove = 0.3f, ShelterCell = 0.3f;
 
     public readonly Patches set;
-    readonly bool[] open;
+    readonly int[] cover;
+    int[] roof, roofUnderFrom, roofUnder;
+    bool[] roofOpen;
     readonly int[] rainMs;
     readonly byte[] seen;
     bool anyRain;
@@ -15,12 +17,14 @@ public sealed class PatchWeather
     public PatchWeather(Patches set, System.Func<Patches.Skin, bool> shelters = null)
     {
         this.set = set;
-        open = OpenToSky(set, shelters ?? (s => s.material.name != PatchMaterial.Canvas.name));
+        cover = new int[set.Count];
+        FindRoofs(set, shelters ?? (s => s.material.name != PatchMaterial.Canvas.name));
         rainMs = new int[set.Count];
         seen = new byte[set.Count];
+        Reshelter();
     }
 
-    static bool[] OpenToSky(Patches set, System.Func<Patches.Skin, bool> shelters)
+    void FindRoofs(Patches set, System.Func<Patches.Skin, bool> shelters)
     {
         var highest = new Dictionary<(int, int), List<int>>();
         (int, int) Cell(Vector3 p) => (Mathf.FloorToInt(p.x / ShelterCell), Mathf.FloorToInt(p.z / ShelterCell));
@@ -31,35 +35,64 @@ public sealed class PatchWeather
             if (!highest.TryGetValue(k, out var list)) highest[k] = list = new List<int>();
             list.Add(i);
         }
-        var open = new bool[set.Count];
+        var over = new List<int>[set.Count];
         for (int i = 0; i < set.Count; i++)
         {
             var p = set.PlaceOf(i);
-            bool under = false;
-            if (highest.TryGetValue(Cell(p), out var list))
-                foreach (int j in list)
-                    if (set.SkinOf(j) != set.SkinOf(i) && set.PlaceOf(j).y > p.y + ShelterAbove)
-                    {
-                        under = true;
-                        break;
-                    }
-            open[i] = !under;
+            if (!highest.TryGetValue(Cell(p), out var list)) continue;
+            foreach (int j in list)
+                if (set.SkinOf(j) != set.SkinOf(i) && set.PlaceOf(j).y > p.y + ShelterAbove)
+                {
+                    (over[j] ??= new List<int>()).Add(i);
+                    cover[i]++;
+                }
         }
-        return open;
+        var roofs = new List<int>();
+        var underFrom = new List<int>();
+        var under = new List<int>();
+        for (int j = 0; j < set.Count; j++)
+        {
+            if (over[j] == null) continue;
+            roofs.Add(j);
+            underFrom.Add(under.Count);
+            under.AddRange(over[j]);
+        }
+        underFrom.Add(under.Count);
+        roof = roofs.ToArray();
+        roofUnderFrom = underFrom.ToArray();
+        roofUnder = under.ToArray();
+        roofOpen = new bool[roof.Length];
     }
 
-    public bool OpenToRain(int i) => open[i];
+    public void Reshelter()
+    {
+        for (int r = 0; r < roof.Length; r++)
+        {
+            bool now = set.Open(roof[r]);
+            if (now == roofOpen[r]) continue;
+            roofOpen[r] = now;
+            int by = now ? -1 : 1;
+            for (int k = roofUnderFrom[r]; k < roofUnderFrom[r + 1]; k++) cover[roofUnder[k]] += by;
+        }
+    }
+
+    public bool OpenToRain(int i) => cover[i] == 0;
+
+    public int Roofs => roof.Length;
+
+    public int Covers => roofUnder.Length;
 
     public void Step(float rain, float sun, float wind)
     {
         var r = set.Rules;
+        Reshelter();
         if (rain > 0f)
         {
             int add = Mathf.Max(1, Mathf.RoundToInt(Mathf.Clamp01(rain) * set.StepSeconds * 1000f));
             int dampAt = Mathf.RoundToInt(r[PatchRule.RainDamps] * 1000f), soakAt = Mathf.RoundToInt(r[PatchRule.RainSoaks] * 1000f);
             for (int i = 0; i < set.Count; i++)
             {
-                if (!open[i]) continue;
+                if (cover[i] != 0) continue;
                 var w = set.WetnessOf(i);
                 if ((byte)w != seen[i])
                 {
@@ -82,12 +115,13 @@ public sealed class PatchWeather
         set.Step(rain > 0f ? 0f : r.Drying(sun, wind));
     }
 
-    public int SoakUnder(System.Func<Vector3, float> waterAt, float spray = -1f)
+    public int SoakUnder(System.Func<Vector3, float> waterAt, float spray = -1f, bool[] reached = null)
     {
         float band = spray < 0f ? set.Rules[PatchRule.SprayBand] : spray;
         int soaked = 0;
         for (int i = 0; i < set.Count; i++)
         {
+            if (reached != null && !reached[i]) continue;
             var p = set.PlaceOf(i);
             float over = p.y - waterAt(p);
             if (over <= 0f)

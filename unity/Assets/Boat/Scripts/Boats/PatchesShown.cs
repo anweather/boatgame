@@ -4,11 +4,23 @@ using UnityEngine;
 // The ship's patches seen (X15, D38; the user: "the boat surfaces, the meshes, the material"; "our own material for built things"): her cut (BoatPatches.Ship) stepped on the host or a lone player every patch step of the game clock by the weather here (rain, sun, wind) and the sea round her hull (every SoaksEvery, her waterline from the sea's height at her bow, middle and stern), with PatchFire for what starts a fire, and her broken hull patches leaking into her bilge by themselves every LeaksEvery as far as the sea stands over each (BoatFire.Leak, B373: a patch under the sea leaks, one over it only while a crest or her heel puts it under); written into a 3D texture in her own frame on the graphics card, a cell a patch (CellSize) and each patch owning the empty cells round it (worked out once), only the cells whose patch changed sent (KitPatchCells.Scatter), which the building kit's material reads (Kit.shader, KitPatches.hlsl: wet darker and glossier, scorched brown, charred black, burning aglow, burnt through or broken a dark charred void (a row broken all round, a masthead blown off, cut away), cut away where something drawn lies past it: a deck above her lower deck opens onto the deck or room below, and a sail; never her lower deck, over the hold, or her hull, which are not drawn from inside, so never the sea or its bed (the glossary's patch, X20; Openings, alpha ThereAndOpens); flames, smoke and steam drawn at the burning, smoking and steaming patches a few at a time, with one light at the fire's middle. The debug page lights a fire, wets the deck and puts it out (Light, WetDeck, Douse); the bench's ship-fire view lights 500 across her decks and holds the fire still (LightAcrossDeck, Held). Shared (X17): the host (or a lone player) steps her patches and sends what changed four times a second (HostPatchShare, IPatchShare, so lockstep may take its place), a guest steps nothing, takes what comes and asks once for the whole set (PatchesAsk), and a guest's deed (light, wet, douse) goes to the host (Deed). Only the ship for now: the shader takes one thing's patches.
 public class PatchesShown : MonoBehaviour
 {
+    public const int FireRows = 800;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void PlaceRows() => MenuRows.Place(FireRows, true, add =>
+    {
+        var ps = Instance;
+        if (ps == null) return;
+        add("Light a fire on the ship's deck", () => ps.Deed(DeedLight, ps.DeckMiddle(), 0.6f));
+        add("Wet the ship's deck", () => ps.Deed(DeedWetDeck, Vector3.zero, 0f));
+        add("Put the ship's fire out", () => ps.Deed(DeedDouseAll, Vector3.zero, 0f));
+    });
+
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    public const float CellSize = 0.25f, WritesEvery = 0.25f, EmitsEvery = 0.1f, FlamesAtOnce = 90, SmokesAtOnce = 14, SoaksEvery = 2f;
+    public const float CellSize = 0.25f, WritesEvery = 0.25f, EmitsEvery = 0.1f, FlamesAtOnce = 90, SmokesAtOnce = 10, SoaksEvery = 2f;
     public const int SailReach = 3;
     public const float FlatWithin = 0.02f, AboveTheHold = 0.3f;
     public const byte There = 255, ThereAndOpens = 160, ThereAndBroken = 240, NearABreak = 248;
@@ -24,6 +36,7 @@ public class PatchesShown : MonoBehaviour
     bool keeper, asked;
     public bool Held { get; set; }
     public PatchWeather Weather { get; private set; }
+    public BoatSoak Soak { get; private set; }
     public PatchFire Fire { get; private set; }
     public int Burning => Set != null ? Set.BurningCount : 0;
 
@@ -35,7 +48,8 @@ public class PatchesShown : MonoBehaviour
     ComputeBuffer changeBuffer;
     Vector3 min, size;
     Vector3Int n;
-    float owed, nextWrite, nextEmit, nextSoak, nextLeak, leakGiven;
+    float owed, nextWrite, nextEmit, nextSoak, nextLeak;
+    FireHarm harmed;
     int[] hull;
     bool[] isHull, nearBreak;
     int breaksSeen = -1;
@@ -55,10 +69,14 @@ public class PatchesShown : MonoBehaviour
         Instance = this;
         boat = GetComponent<Boat>();
         if (Set == null) Make();
+        PatchThings.Keep(Kept, Set);
     }
+
+    public const string Kept = "the ship";
 
     void OnDisable()
     {
+        Out();
         if (Instance == this)
         {
             Instance = null;
@@ -68,6 +86,7 @@ public class PatchesShown : MonoBehaviour
 
     void OnDestroy()
     {
+        if (PatchThings.Of(Kept)?.set == Set) PatchThings.Forget(Kept);
         if (tex != null)
         {
             tex.Release();
@@ -150,6 +169,7 @@ public class PatchesShown : MonoBehaviour
     {
         Set = BoatPatches.Ship();
         Weather = new PatchWeather(Set);
+        Soak = new BoatSoak(Weather, Set, true);
         Fire = new PatchFire(Weather);
         var lo = Vector3.one * float.MaxValue;
         var hi = Vector3.one * float.MinValue;
@@ -174,16 +194,24 @@ public class PatchesShown : MonoBehaviour
         pour.lengthScale = 1.2f;
         var falls = spurt.main;
         falls.gravityModifier = 0.3f;
-        flames = Particles("Ship flames", Village.Instance != null ? Village.Instance.FlameMaterial : null, 400);
+        flames = Particles("Ship flames", FireOption.For(Village.Instance != null ? Village.Instance.FlameMaterial : null, "ship"), FlamesMost);
         Flames(flames);
+        FireOption.Streams(flames.GetComponent<ParticleSystemRenderer>());
+        FireOption.Masses(flames);
         var smokeShader = Shader.Find("Boat/Smoke");
         smoke = Particles("Ship smoke", smokeShader != null ? new Material(smokeShader) { hideFlags = HideFlags.DontSave } : null, 300);
+        if (smoke.GetComponent<ParticleSystemRenderer>().sharedMaterial is { } sheet)
+        {
+            sheet.SetFloat("_Sheet", 1f);
+            sheet.SetFloat("_SheetFrom", SmokeFadesFrom);
+            sheet.SetFloat("_SheetTo", SmokeFadesTo);
+        }
         var lightGo = new GameObject("Ship fire's light");
         lightGo.transform.SetParent(transform, false);
         glow = lightGo.AddComponent<Light>();
         glow.type = LightType.Point;
-        glow.color = new Color(1f, 0.56f, 0.22f);
-        glow.shadows = LightShadows.None;
+        glow.color = new Color(1f, 0.4f, 0.12f);
+        FireShadow.Cast(glow, 0.8f);
         glow.enabled = false;
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "PATCHES the ship: {0} patches in {1} skins, a texture of {2} x {3} x {4} cells", Set.Count, Set.Skins.Count, n.x, n.y, n.z));
     }
@@ -215,12 +243,13 @@ public class PatchesShown : MonoBehaviour
         var fade = ps.colorOverLifetime;
         fade.enabled = true;
         var g = new Gradient();
-        g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.6f, 0.6f), new GradientAlphaKey(0f, 1f) });
+        var root = name.Contains("smoke") ? new Color(0.55f, 0.54f, 0.53f) : Color.white;
+        g.SetKeys(new[] { new GradientColorKey(root, 0f), new GradientColorKey(Color.white, 1f) },
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.08f), new GradientAlphaKey(0.6f, 0.5f), new GradientAlphaKey(0f, 1f) });
         fade.color = g;
         var grow = ps.sizeOverLifetime;
         grow.enabled = true;
-        grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.3f, 1f), new Keyframe(1f, name.Contains("smoke") ? 2.4f : 0.2f)));
+        grow.size = name.Contains("smoke") ? new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.3f, 1.4f), new Keyframe(1f, 2.6f))) : FlameLife.Size;
         var r = go.GetComponent<ParticleSystemRenderer>();
         r.sharedMaterial = material;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -228,12 +257,14 @@ public class PatchesShown : MonoBehaviour
         return ps;
     }
 
+    public const float SmokeAbove = 0.5f, SmokeFadesFrom = 3f, SmokeFadesTo = 8f;
+
     static void Flames(ParticleSystem ps)
     {
         var r = ps.GetComponent<ParticleSystemRenderer>();
         r.renderMode = ParticleSystemRenderMode.Stretch;
-        r.velocityScale = 0.28f;
-        r.lengthScale = 1.6f;
+        r.velocityScale = 0.08f;
+        r.lengthScale = 1.8f;
         var noise = ps.noise;
         noise.enabled = true;
         noise.strength = 0.55f;
@@ -243,10 +274,10 @@ public class PatchesShown : MonoBehaviour
         var fade = ps.colorOverLifetime;
         var g = new Gradient();
         g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.92f, 0.62f), 0f), new GradientColorKey(new Color(1f, 0.55f, 0.15f), 0.3f), new GradientColorKey(new Color(0.75f, 0.18f, 0.05f), 0.75f), new GradientColorKey(new Color(0.3f, 0.06f, 0.02f), 1f) },
-            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.08f), new GradientAlphaKey(0.75f, 0.55f), new GradientAlphaKey(0f, 1f) });
+            FlameLife.Fades);
         fade.color = g;
         var grow = ps.sizeOverLifetime;
-        grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(0.15f, 1f), new Keyframe(1f, 0.1f)));
+        grow.size = FlameLife.Size;
     }
 
     void Update()
@@ -270,10 +301,19 @@ public class PatchesShown : MonoBehaviour
             var due = Share.Due();
             if (due != null && Shared.Together && Shared.Joined) Shared.Send.Patches(due);
         }
-        else if (!asked && Shared.Crew)
+        else
         {
-            asked = true;
-            Shared.Send.PatchesAsk();
+            if (!asked && Shared.Crew)
+            {
+                asked = true;
+                Shared.Send.PatchesAsk();
+            }
+            if (GameClock.Reached(nextLeak) && HarmOf() is { } seen)
+            {
+                nextLeak = GameClock.Next(LeaksEvery);
+                seen.Watch();
+                seen.Rig();
+            }
         }
         if (GameClock.Reached(nextWrite))
         {
@@ -318,11 +358,11 @@ public class PatchesShown : MonoBehaviour
                 return transform.InverseTransformPoint(new Vector3(w.x, sea.HeightAt(w), w.z)).y;
             }
             float bow = WaterAt(bowZ), middle = WaterAt((bowZ + sternZ) * 0.5f), stern = WaterAt(sternZ);
-            Weather.SoakUnder(p =>
+            Soak.Soak(p =>
             {
                 float t = Mathf.InverseLerp(sternZ, bowZ, p.z);
                 return t < 0.5f ? Mathf.Lerp(stern, middle, t * 2f) : Mathf.Lerp(middle, bow, t * 2f - 1f);
-            });
+            }, BoatSoak.BilgeLevel(boat != null ? boat.Bilge : null));
         }
         if (sea.Here && GameClock.Reached(nextLeak))
         {
@@ -338,15 +378,28 @@ public class PatchesShown : MonoBehaviour
         if (owed > step * 8f) owed = 0f;
     }
 
+    public FireHarm HarmOf()
+    {
+        if (harmed != null || Set == null || boat == null || boat.Step == null) return harmed;
+        harmed = new FireHarm(Set, boat.Step.Sails, boat.MastCount);
+        return harmed;
+    }
+
+    public bool MastDown(int m) => harmed != null && harmed.MastDown(m);
+
     void Leak(ISea sea)
     {
         using var cost = Cost.Of("PatchesShown.Leak");
-        (Holes, Leaks, LeakLitres) = BoatFire.Leak(Set, hull, Set.Broken, p =>
+        var harm = HarmOf();
+        if (harm == null) return;
+        harm.Watch();
+        harm.Harm(boat.Bilge, p =>
         {
             var w = transform.TransformPoint(p);
             return p.y + sea.HeightAt(w) - w.y;
         });
-        leakGiven = BoatFire.Give(boat.Bilge, leakGiven, LeakLitres);
+        (Holes, Leaks, LeakLitres) = (harm.Holes, harm.Leaks, harm.HoleLitres);
+        if (LeakLitres > 0f && boat.Afloat.Resting) boat.Afloat.Stir();
     }
 
     void Write()
@@ -449,12 +502,12 @@ public class PatchesShown : MonoBehaviour
     void Spurt()
     {
         var sea = theSea;
-        if (!sea.Here || breaksSeen <= 0) return;
+        if (!sea.Here || breaksSeen <= 0 && (harmed == null || harmed.HullBurnt == 0)) return;
         var ep = new ParticleSystem.EmitParams();
         float perPatch = Bilge.HoledBy(BoatFire.HoleIsABlowOf);
         foreach (int i in hull)
         {
-            if (!Set.Broken(i)) continue;
+            if (!Set.Broken(i) && (harmed == null || !harmed.Harms(i))) continue;
             var p = Set.PlaceOf(i);
             var w = transform.TransformPoint(p);
             float over = p.y + sea.HeightAt(w) - w.y;
@@ -500,22 +553,18 @@ public class PatchesShown : MonoBehaviour
         var middle = Vector3.zero;
         var ep = new ParticleSystem.EmitParams();
         int stride = Mathf.Max(1, Set.BurningCount / (int)FlamesAtOnce);
+        float grown = Grown(Set.BurningCount), climbs = Mathf.Sqrt(grown);
+        var most = flames.main;
+        most.maxParticles = Mathf.RoundToInt(FlamesMost * Mathf.Lerp(1f, grown, 0.6f));
         for (int i = burnStride % stride; i < count; i++)
         {
             if (!Set.Burning(i)) continue;
             burning++;
             var w = transform.TransformPoint(Set.PlaceOf(i));
             middle += w;
-            if (burning % stride != 0) continue;
-            uint h = (uint)(i * 2654435761u) ^ (uint)(burnStride * 40503);
-            float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f, k = ((h >> 20) & 1023) / 1023f;
-            ep.position = w + new Vector3(u - 0.5f, 0.05f, v - 0.5f) * 0.25f;
-            ep.velocity = Vector3.up * (1.3f + 0.9f * k) + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * 0.12f, 0.8f) : Vector3.zero);
-            ep.startSize = 0.28f + 0.3f * u;
-            ep.startLifetime = 0.55f + 0.45f * v;
-            ep.startColor = Color.white;
-            flames.Emit(ep, 2);
+            if (OnTop(i)) Gather(Set.PlaceOf(i), w);
         }
+        Masses(grown, climbs, ep);
         burnStride++;
         Spurt();
         int smokeStep = Mathf.Max(1, CountSmoking() / (int)SmokesAtOnce);
@@ -524,21 +573,106 @@ public class PatchesShown : MonoBehaviour
             bool steams = Set.Steams(i);
             if (!Set.Smokes(i) && !steams) continue;
             if (smoking++ > SmokesAtOnce) break;
-            ep.position = transform.TransformPoint(Set.PlaceOf(i)) + Vector3.up * 0.3f;
-            ep.velocity = Vector3.up * 1.1f + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(ep.position) * 0.25f, 2f) : Vector3.zero);
-            ep.startSize = steams ? 0.5f : 0.9f;
-            ep.startLifetime = steams ? 1.6f : 5f;
-            ep.startColor = steams ? new Color(0.95f, 0.95f, 0.95f, 0.6f) : new Color(0.32f, 0.3f, 0.28f, 0.8f);
+            ep.position = transform.TransformPoint(Set.PlaceOf(i)) + Vector3.up * (steams ? 0.3f : SmokeAbove);
+            ep.velocity = Vector3.up * (steams ? 1.1f : 1.3f) + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(ep.position) * 0.25f, 2f) : Vector3.zero);
+            ep.startSize = steams ? 0.5f : 1.7f * Mathf.Lerp(1f, grown, 0.8f);
+            ep.startLifetime = steams ? 1.6f : 6f * climbs;
+            ep.startColor = steams ? new Color(0.95f, 0.95f, 0.95f, 0.6f) : new Color(0.18f, 0.17f, 0.16f, 0.8f);
             smoke.Emit(ep, 1);
         }
         smokeStride++;
         glow.enabled = burning > 0;
         if (burning > 0)
         {
-            glow.transform.position = middle / burning + Vector3.up * 0.8f;
-            glow.intensity = Mathf.Min(0.8f + burning * 0.01f, 3f);
-            glow.range = Mathf.Min(5f + burning * 0.02f, 14f);
+            var heart = middle / burning + Vector3.up * (0.8f + grown);
+            glow.transform.position = heart;
+            glow.intensity = Mathf.Min(0.8f + burning * 0.01f, 3f) * grown * grown;
+            glow.range = Mathf.Min(5f + burning * 0.02f, 14f) * Mathf.Lerp(1f, grown, 0.8f);
+            FireLights.Hold(FireLights.Ship, heart, glow.range * 1.4f, glow.color, glow.intensity * 1.5f);
+            FireLights.ShadowFrom(FireLights.Ship, glow);
+            farHeld = new Vector4(heart.x, heart.y, heart.z, Mathf.Min(0.6f + burning * 0.004f, 2f) * grown);
+            FireLooks.Far = farHeld;
         }
+        else Out();
+    }
+
+    public const int FlamesMost = 700;
+    public const float GrowsFrom = 600f, GrowsMost = 3f, SheetLean = 0.3f;
+
+    bool[] onTop;
+
+    public static bool OpenDeck(string skin) => skin.EndsWith(" deck", System.StringComparison.Ordinal) && skin != LowerDeck;
+    const string LowerDeck = "lower deck";
+
+    bool OnTop(int i)
+    {
+        if (onTop == null)
+        {
+            onTop = new bool[Set.Count];
+            for (int p = 0; p < onTop.Length; p++) onTop[p] = OpenDeck(Set.SkinOf(p).name);
+        }
+        return i < onTop.Length && onTop[i];
+    }
+
+    public const float MassCell = 1.6f, MassSize = 2.3f, MassLife = 2.4f, MassLeast = 0.7f, MassMost = 1.7f, SmokeOffTops = 0.45f;
+    static readonly Color TopSmoke = new(0.1f, 0.09f, 0.085f, 0.85f);
+    public const int MassEvery = 8;
+
+    readonly Dictionary<Vector3Int, (Vector3 sum, int n)> masses = new();
+
+    void Gather(Vector3 local, Vector3 w)
+    {
+        var key = Vector3Int.FloorToInt(local / MassCell);
+        masses.TryGetValue(key, out var m);
+        masses[key] = (m.sum + w, m.n + 1);
+    }
+
+    void Masses(float grown, float climbs, ParticleSystem.EmitParams ep)
+    {
+        foreach (var (key, m) in masses)
+        {
+            uint h = (uint)(key.x * 73856093) ^ (uint)(key.y * 19349663) ^ (uint)(key.z * 83492791);
+            if ((h + (uint)burnStride) % MassEvery != 0) continue;
+            float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f, full = Mathf.Clamp01(m.n / 12f);
+            var w = m.sum / m.n;
+            ep.position = w + Vector3.up * 0.05f;
+            ep.velocity = Vector3.up * (0.25f + 0.2f * u) * climbs + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * SheetLean * 0.5f, 1f) : Vector3.zero);
+            uint e = h ^ (uint)(burnStride * 2654435761u);
+            float tall = ((e >> 8) & 1023) / 1023f, lean = ((e >> 18) & 1023) / 1023f;
+            float wide = MassSize * Mathf.Lerp(0.55f, 1f, full) * (0.85f + 0.3f * v) * Mathf.Sqrt(grown);
+            float high = wide * Mathf.Lerp(MassLeast, MassMost, tall * tall) * Mathf.Lerp(0.7f, 1f, full);
+            ep.position = w + Vector3.up * 0.05f + new Vector3(lean - 0.5f, 0f, u - 0.5f) * MassCell * 0.6f;
+            ep.startSize3D = new Vector3(wide * (0.8f + 0.3f * lean), high, 1f);
+            ep.startLifetime = MassLife * (0.85f + 0.3f * u);
+            ep.startColor = Color.white;
+            flames.Emit(ep, 1);
+            if (tall > SmokeOffTops)
+            {
+                var top = ep.position + Vector3.up * high * 0.75f;
+                var smokeAt = new ParticleSystem.EmitParams
+                {
+                    position = top,
+                    velocity = Vector3.up * (1.6f + tall) + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(top) * 0.25f, 2f) : Vector3.zero),
+                    startSize = wide * 0.7f,
+                    startLifetime = 5f * climbs,
+                    startColor = TopSmoke,
+                };
+                smoke.Emit(smokeAt, 1);
+            }
+        }
+        masses.Clear();
+    }
+
+    public static float Grown(int burning) => Mathf.Clamp(Mathf.Sqrt(burning / GrowsFrom), 1f, GrowsMost);
+
+    Vector4 farHeld;
+
+    void Out()
+    {
+        FireLights.Drop(FireLights.Ship);
+        if (farHeld.w <= 0f) return;
+        if (FireLooks.Far == farHeld) FireLooks.Far = Vector4.zero;
+        farHeld = Vector4.zero;
     }
 
     int CountSmoking()

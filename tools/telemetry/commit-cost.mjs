@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Appends what the agent work behind a commit cost to its message as trailers (Host-Time, Host-Tokens, Host-Context, Host-Tools, Host-Checks, Host-Merging), read from the transcripts Claude Code keeps under ~/.claude/projects; where none can be had it writes Host-Cost: not had (why), and it never stops a commit.
+// Appends what the agent work behind a commit cost to its message as trailers (Host-Time, Host-Tokens, Host-Context, Host-Tools, Host-Checks, Host-Merging), read from the transcripts Claude Code keeps under ~/.claude/projects: a session's if it began in the clone or worked in it (a command naming the clone's folder or a file in it, as a session begun in the main checkout that builds in a worktree beside it, T113); where none can be had it writes Host-Cost: not had (why), and it never stops a commit.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -31,6 +31,20 @@ const inside = (dir, root) => {
   return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
 };
 
+const names = (text, root) => {
+  if (typeof text !== 'string') return false;
+  const fold = (p) => (process.platform === 'win32' ? p.toLowerCase() : p);
+  const said = fold(text), r = fold(path.resolve(root));
+  for (let at = said.indexOf(r); at >= 0; at = said.indexOf(r, at + 1)) {
+    const next = said[at + r.length];
+    if (next === undefined || /[\s/\\'"`;:)]/.test(next)) return true;
+  }
+  return false;
+};
+
+export const worksIn = (o, root) => inside(o.cwd, root) || (Array.isArray(o.message?.content) && o.message.content.some((c) => c.type === 'tool_use'
+  && (names(c.input?.command, root) || inside(c.input?.file_path, root) || inside(c.input?.path, root) || inside(c.input?.notebook_path, root))));
+
 function* transcripts(dir, since) {
   let entries = [];
   try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
@@ -47,7 +61,7 @@ export function measure({ config, root, since, now = Date.now() }) {
   const files = [...transcripts(path.join(config, 'projects'), since)];
   const parsed = files.map((file) => fs.readFileSync(file, 'utf8').split('\n').map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean));
   const sessions = new Set();
-  parsed.forEach((lines) => lines.forEach((o) => { if (inside(o.cwd, root) && o.sessionId) sessions.add(o.sessionId); }));
+  parsed.forEach((lines) => lines.forEach((o) => { if (o.sessionId && worksIn(o, root)) sessions.add(o.sessionId); }));
   const replies = new Map(), calls = new Map(), failed = new Set();
   let compactions = 0, apiErrors = 0;
   parsed.forEach((lines, i) => lines.forEach((o) => {

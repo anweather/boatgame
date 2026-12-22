@@ -10,6 +10,7 @@ Scripts/Look/Shaders/Sway.hlsl global:_SwayFlap  1  look>land
 Scripts/Look/Shaders/Sway.hlsl global:_SwayPhase  1  look>land
 Scripts/Sea/Shaders/Sea.shader global:_FireAt  1  sea>land
 Scripts/Sea/Shaders/Sea.shader global:_FireColor  1  sea>land
+Scripts/Sea/Shaders/Sea.shader global:_IceWall  1  sea>ice
 Scripts/Sea/Shaders/SeaWaves.hlsl global:_SeaBed  1  sea>land
 Scripts/Sea/Shaders/SeaWaves.hlsl global:_SeaBedRect  1  sea>land
 Scripts/Sea/Shaders/SeaWaves.hlsl global:_SeaShoreWay  1  sea>land

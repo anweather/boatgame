@@ -8,7 +8,7 @@ using UnityEngine;
 // drawn for a strike on the sea. With the game hurried, no more than a few flashes are drawn a real
 // second: the first of each stretch of the clock, the same for everyone hurried alike. Thunder
 // follows by the time sound takes to come: three seconds a kilometre, so the gap tells how far the
-// storm is (a sign). The thunder is made from numbers here: a rumble for any strike, a crack on top
+// storm is (a sign). The thunder is made from numbers (ThunderSound): a rumble for any strike, a crack on top
 // for a near one. A lightning charm's bolt (X24) is called here too (Call): its own path from its
 // cloud to what it struck, its three strokes, its flash and its thunder by the same rule.
 public class Lightning : MonoBehaviour
@@ -27,7 +27,7 @@ public class Lightning : MonoBehaviour
     LineRenderer bolt;
     Material boltMaterial;
     public const float ThunderLevel = 0.5f;
-    public const string ThunderRumble = "Thunder: rumble", ThunderCrack = "Thunder: crack";
+    public const string ThunderRumble = ThunderSound.Rumble, ThunderCrack = ThunderSound.Crack;
 
     struct Thunder
     {
@@ -35,7 +35,6 @@ public class Lightning : MonoBehaviour
         public float distance;
     }
 
-    /// <summary>How brightly the flash going on now lights the view (0 none), where it is, and whether it strikes the sea.</summary>
     public float Brightness { get; private set; }
     public const float CloudKeeps = 0.93f, FarFrom = 6000f;
     float kept;
@@ -62,7 +61,8 @@ public class Lightning : MonoBehaviour
         called.Add(new Called { at = at, foot = foot, head = head });
         Calls++;
     }
-    readonly HashSet<long> seen = new();
+    readonly Dictionary<long, long> seen = new();
+    long seenSpell;
     readonly Vector3[] path = new Vector3[18];
 
     static readonly int FlashColorId = Shader.PropertyToID("_FlashColor"), FlashPlaceId = Shader.PropertyToID("_FlashPlace"),
@@ -76,6 +76,7 @@ public class Lightning : MonoBehaviour
         {
             Sounds.Ready(ThunderRumble);
             Sounds.Ready(ThunderCrack);
+            if (NewSounds.On) foreach (var roll in ThunderSound.Rolls) Sounds.Ready(roll);
         }
         var lampGo = new GameObject("Lightning light") { hideFlags = HideFlags.DontSave };
         lampGo.transform.SetParent(transform, false);
@@ -126,8 +127,8 @@ public class Lightning : MonoBehaviour
         double now = GameClock.World;
         var eye = cam.transform.position;
         long spellNow = (long)System.Math.Floor(now / spell);
+        seenSpell = spellNow;
 
-        // The brightest flash going on now, of every storm round the view.
         float bright = 0f, flicker = 0f, atFlash = 0f;
         Vector3 place = Vector3.zero;
         bool strike = false;
@@ -143,7 +144,7 @@ public class Lightning : MonoBehaviour
                 if (since < 0.0) continue;
                 float distance = Vector3.Distance(where, eye);
                 long id = storm.key * 1000003L + n;
-                if (since < spell && seen.Add(id))
+                if (since < spell && seen.TryAdd(id, n))
                 {
                     coming.Add(new Thunder { at = at + distance / 343.0, distance = distance });
                     Seen.TryGetValue(storm.key, out var was);
@@ -153,7 +154,6 @@ public class Lightning : MonoBehaviour
                 if (watchOver >= 0f && watchInStorms.Add(id)) watchFlashesInStorms++;
                 if (window > 0f && !FirstInWindow(sky, storm.key, at, window)) continue;
                 if (watchOver >= 0f && watchDrawn.Add(id)) watchDrawnAt.Add(watchReal);
-                // Two or three strokes down the same path, each dying away.
                 float s = (float)since, f = Mathf.Exp(-s / 0.04f);
                 float second = 0.08f + 0.07f * h, third = 0.2f + 0.12f * h;
                 if (s > second) f += 0.7f * Mathf.Exp(-(s - second) / 0.04f);
@@ -220,7 +220,6 @@ public class Lightning : MonoBehaviour
         Striking = strike && bright > 0f;
         Count(bright, strike, strikeKey, strikeSpell, sky, eye);
 
-        // The light: in the cloud round the flash, on the sea, and on the boat from where the flash is.
         Shader.SetGlobalVector(FlashColorId, (Vector4)(Tint * (flicker * 2.2f)));
         Shader.SetGlobalVector(FlashPlaceId, new Vector4(place.x, place.y, place.z, 0f));
         Shader.SetGlobalVector(SeaFlashId, (Vector4)(Tint * (bright * 1.5f)));
@@ -254,7 +253,6 @@ public class Lightning : MonoBehaviour
             }
             else if (bolt.enabled)
             {
-                // A crooked path from the cloud's base to the sea, the same for every stroke of the flash.
                 var foot = StrikeFoot(sky, strikeKey, strikeSpell, place);
                 var head = new Vector3(place.x, sky.cloudBase + 150f, place.z);
                 for (int i = 0; i < path.Length; i++)
@@ -269,19 +267,26 @@ public class Lightning : MonoBehaviour
             }
         }
 
-        // The thunder, when its sound has come this far.
         for (int i = coming.Count - 1; i >= 0; i--)
         {
             if (coming[i].at > now) continue;
             if (now - coming[i].at < 1.0)
             {
-                float d = coming[i].distance;
-                Sounds.Once(ThunderRumble, null, Mathf.Clamp01(2200f / d) * ThunderLevel);
-                if (d < 2500f) Sounds.Once(ThunderCrack, null, Mathf.Clamp01(700f / d) * ThunderLevel);
+                foreach (var (sound, loud) in ThunderSound.Heard(coming[i].distance, coming[i].at)) Sounds.Once(sound, null, loud * ThunderLevel);
             }
             coming.RemoveAt(i);
         }
-        if (seen.Count > 2000) seen.Clear();
+        if (seen.Count > 2000) ForgetOldFlashes();
+    }
+
+    readonly List<long> forgotten = new();
+
+    void ForgetOldFlashes()
+    {
+        forgotten.Clear();
+        foreach (var kv in seen)
+            if (kv.Value < seenSpell - 1) forgotten.Add(kv.Key);
+        foreach (var id in forgotten) seen.Remove(id);
     }
 
     static float watchOver = -1f;
@@ -378,8 +383,6 @@ public class Lightning : MonoBehaviour
 
     public static readonly Dictionary<int, (double first, int count, float distance)> Seen = new();
 
-    // The storms that can flash: the weather's storm cells, or (the weather set by hand to a storm, for
-    // the test's views) one over the view.
     void Gather(Sky sky, Vector3 eye)
     {
         storms.Clear();
@@ -392,17 +395,22 @@ public class Lightning : MonoBehaviour
         var systems = sky.Systems;
         for (int i = 0; i < systems.cellCount; i++)
             if (systems.cells[i].storm > 0.35f)
-                storms.Add(new StormAt { middle = systems.cells[i].at, radius = systems.cells[i].radius, storm = systems.cells[i].storm, rate = Storms.Flash(CellSize, systems.cells[i].storm, 0f), key = i });
+                storms.Add(new StormAt { middle = World.InScene(systems.cells[i].at), radius = systems.cells[i].radius, storm = systems.cells[i].storm, rate = Storms.Flash(CellSize, systems.cells[i].storm, 0f), key = systems.cells[i].key });
         for (int i = 0; i < Storms.Count(systems); i++)
         {
             var site = systems.sites[i];
-            if (site.flash > 0f && (site.at - new Vector2(eye.x, eye.z)).sqrMagnitude < 60000f * 60000f)
-                storms.Add(new StormAt { middle = site.at, radius = Storms.CloudRadius, storm = site.size, rate = site.flash, key = site.key });
+            if (site.flash > 0f && (World.InScene(site.at) - new Vector2(eye.x, eye.z)).sqrMagnitude < 60000f * 60000f)
+                storms.Add(new StormAt { middle = World.InScene(site.at), radius = Storms.Radius(site.size) * Storms.TopsWide, storm = site.size, rate = site.flash, key = site.key });
+        }
+        for (int i = 0; systems.line != null && i < systems.line.count; i++)
+        {
+            var disc = systems.line.discs[i];
+            float rate = Storms.Flash(disc.size, disc.storm, disc.towers);
+            if (rate > 0f && (World.InScene(disc.at) - new Vector2(eye.x, eye.z)).sqrMagnitude < 60000f * 60000f)
+                storms.Add(new StormAt { middle = World.InScene(disc.at), radius = Storms.Radius(disc.size) * Storms.TopsWide, storm = disc.size, rate = rate, key = systems.line.keys[i] });
         }
     }
 
-    // Whether a storm flashes in a spell of the clock, and if so when, where, whether it strikes the sea,
-    // and a number for its strokes' timing: all fixed by the seed.
     bool Flash(Sky sky, StormAt storm, long n, out double at, out Vector3 where, out bool toSea, out float h)
     {
         at = 0.0;
@@ -419,8 +427,6 @@ public class Lightning : MonoBehaviour
         return true;
     }
 
-    /// <summary>When the next strike on the sea begins after a time on the shared clock, among the storms
-    /// round the view now (or a negative number if there is none soon): for tests and the test's views.</summary>
     public double NextStrike(double after)
     {
         var sky = theSky.InScene;
@@ -439,53 +445,5 @@ public class Lightning : MonoBehaviour
         return best;
     }
 
-    // Thunder's rumble: deep noise that swells at once and rolls away over seconds, in lumps.
-    public static float[] RumbleSamples()
-    {
-        const int rate = 22050;
-        var data = new float[rate * 8];
-        uint state = 987654321u;
-        float low = 0f, lower = 0f, lump = 0f, peak = 0f;
-        for (int i = 0; i < data.Length; i++)
-        {
-            float t = i / (float)rate;
-            low += (White(ref state) - low) * 0.03f;
-            lower += (low - lower) * 0.03f;
-            lump += (White(ref state) - lump) * 0.0006f;
-            float swell = (1f - Mathf.Exp(-t / 0.06f)) * Mathf.Exp(-t / 2.4f) * Mathf.Clamp(1f + lump * 45f, 0.25f, 2f);
-            data[i] = lower * swell;
-            peak = Mathf.Max(peak, Mathf.Abs(data[i]));
-        }
-        for (int i = 0; i < data.Length; i++) data[i] *= 0.9f / peak;
-        return data;
-    }
-
-    // A near strike's crack: a sharp tearing burst.
-    public static float[] CrackSamples()
-    {
-        const int rate = 22050;
-        var data = new float[rate];
-        uint state = 192837465u;
-        float low = 0f, peak = 0f;
-        for (int i = 0; i < data.Length; i++)
-        {
-            float t = i / (float)rate, white = White(ref state);
-            low += (white - low) * 0.25f;
-            data[i] = (white * 0.5f + low) * (Mathf.Exp(-t / 0.05f) + 0.35f * Mathf.Exp(-t / 0.3f));
-            peak = Mathf.Max(peak, Mathf.Abs(data[i]));
-        }
-        for (int i = 0; i < data.Length; i++) data[i] *= 0.9f / peak;
-        return data;
-    }
-
-    static float White(ref uint state)
-    {
-        state ^= state << 13;
-        state ^= state >> 17;
-        state ^= state << 5;
-        return (state >> 8) / 8388608f - 1f;
-    }
-
-    // A fixed number in [0, 1) from the seed, a storm, a spell of the clock and an index (no randomness, D2).
     static float Unit(int seed, int key, long spell, int i) => Seeded.Unit(seed, unchecked(key + 1), (int)spell, i);
 }

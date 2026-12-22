@@ -18,11 +18,14 @@ export const groups = [
   { id: 'M4', name: 'M4. A game around it' },
   { id: 'later', name: 'Later' },
 ];
+export const draftLabel = 'type:draft-task';
 export const managedLabel = /^(type|status|machine|size|who|by):|^(asked-by-the-user|waits-on-the-user)$/;
 const HEAD = /^<!-- task (\{.*?\}) -->/;
 const WRITEUP = '<!-- write-up -->';
 const WRITEUP_END = '<!-- /write-up -->';
 
+export const idOfBody = (body) => { const h = String(body ?? '').match(HEAD); try { return h ? JSON.parse(h[1]).id ?? null : null; } catch { return null; } };
+export const idOfIssue = (i) => idOfBody(i.body) ?? idOfTitle(i.title ?? '');
 export const idOfTitle = (title) => title.match(/\[([A-Z]+\d+[a-z]?)\]\s*$/)?.[1] ?? null;
 export const titleOf = (t) => `${t.name.length > 200 ? t.name.slice(0, 197) + '...' : t.name} [${t.id}]`;
 export const groupName = (id) => groups.find((g) => g.id === id)?.name ?? id;
@@ -81,6 +84,7 @@ export function taskOfIssue(issue) {
   if (label('machine')) t.lane = label('machine');
   if (label('by')) t.by = label('by');
   if (label('kind')) t.kind = label('kind');
+  if (label('priority')) t.priority = label('priority');
   if (h.waits) t.waits = h.waits;
   if (h.spec) t.spec = h.spec;
   t.writeup = writeupOf(issue.body);
@@ -97,16 +101,26 @@ export function pause(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
-export function api(method, path, body) {
+export function api(method, path, body, { made = null, again = method !== 'POST' } = {}) {
   for (let tries = 0; ; tries++) {
     try {
       const out = gh(['api', '-X', method, path, ...(body ? ['--input', '-'] : [])], body ? JSON.stringify(body) : undefined);
       return out.trim() ? JSON.parse(out) : null;
     } catch (e) {
       const said = String(e.stderr || e.message);
-      if (tries < 12 && /secondary rate limit|rate limit|abuse|HTTP 5\d\d|HTTP 429|was submitted too quickly/i.test(said)) {
+      const busy = /secondary rate limit|rate limit|abuse|HTTP 429|was submitted too quickly/i.test(said);
+      const fault = /HTTP 5\d\d/i.test(said);
+      if (tries < 12 && fault && made) {
+        const found = made();
+        if (found) return found;
+      }
+      if (tries < 12 && (busy || (fault && (again || made)))) {
         console.error(`GitHub said wait (${said.trim().split('\n')[0].slice(0, 120)}); waiting ${60 * (tries + 1)} s`);
         pause(60000 * (tries + 1));
+        if (fault && made) {
+          const found = made();
+          if (found) return found;
+        }
         continue;
       }
       throw e;
@@ -168,6 +182,15 @@ export const issueOfRest = (i) => ({
   labels: i.labels.map((l) => (typeof l === 'string' ? l : l.name)),
   parent: i.parent_issue_url ? { number: Number(i.parent_issue_url.split('/').pop()) } : null,
 });
+
+export function recentIssues(label, since, state = 'all') {
+  const out = [];
+  for (let page = 1; ; page++) {
+    const got = api('GET', `repos/${repo()}/issues?labels=${encodeURIComponent(label)}&state=${state}&since=${encodeURIComponent(since)}&per_page=100&page=${page}`);
+    out.push(...got.filter((i) => !i.pull_request));
+    if (got.length < 100) return out;
+  }
+}
 
 function fetchLabelledByRest(label) {
   const out = [];

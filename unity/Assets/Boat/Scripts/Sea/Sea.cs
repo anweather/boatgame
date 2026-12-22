@@ -19,22 +19,14 @@ using UnityEngine.Rendering;
 // and everything that lays itself by that place the same frame must see it moved. The small waves
 // once read it a frame late, and the whole sea flickered for one frame at every step of the mesh.)
 [DefaultExecutionOrder(-100)]
-public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
+public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteadyWater
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
     public Material material;
     [Tooltip("The world's seed: it fixes the waves' directions and phases (D2).")]
     public int seed = 1;
-    public SeaWeather weather = new()
-    {
-        windStrength = 2f,
-        gusts = 0.15f,
-        windToward = new Vector2(0.8f, 0.6f),
-        swellHeight = 0.6f,
-        swellLength = 90f,
-        swellToward = new Vector2(1f, -0.2f),
-    };
+    public SeaWeather weather = SeaWeather.Default;
     [Tooltip("The sea's level at rest (m).")]
     public float level;
     [Tooltip("No waves at all, the wind still blowing: for probing a hull on its own.")]
@@ -49,24 +41,24 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
     public float growth = 1.07f;
 
     public readonly WhirlpoolWaters whirlpools = new WhirlpoolWaters();
+    public readonly SeaCurrentWaters currents = new SeaCurrentWaters();
 
-    /// <summary>The sea in the scene, if there is one.</summary>
+    public Vector3 SteadyFlow(Vector3 at)
+    {
+        currents.Around(seed, new Vector2(at.x, at.z));
+        return currents.Flow(at);
+    }
+
     internal static Sea Instance { get; private set; }
 
-    /// <summary>The sea mesh's place (x, z): what the waves, and the small waves' squares, are measured from.</summary>
     public (double x, double z) Origin => (originX, originZ);
 
-    /// <summary>The weather here at a time on the shared clock, when the weather drives the sea (Sky sets
-    /// it): the sea remembers the wind's last minutes through it. Null when the wind is set by hand.</summary>
     public System.Func<double, SeaWeather> past;
 
-    // How often (s on the shared clock) the remembered sea is worked out; between, it is blended.
     const double Tick = 1.0;
 
     readonly SeaWaves waves = new();
     double advancedTo = double.NaN, originX, originZ, advancedX, advancedZ;
-    // The bank's energies now; the sea a steady wind would raise (by hand); the remembered sea at this
-    // tick and the next.
     readonly float[] energy = new float[SeaWaves.BankSize], target = new float[SeaWaves.BankSize], scratch = new float[SeaWaves.BankSize];
     readonly SeaWeather[] pasts = new SeaWeather[SeaWaves.Lags.Length];
     float[] tickNow = new float[SeaWaves.BankSize], tickNext = new float[SeaWaves.BankSize];
@@ -92,11 +84,8 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
     static readonly int DetailId = Shader.PropertyToID("_SeaDetail"), WindId = Shader.PropertyToID("_SeaWind"),
         DriftAId = Shader.PropertyToID("_SeaDriftA"), DriftBId = Shader.PropertyToID("_SeaDriftB"),
         DriftCId = Shader.PropertyToID("_SeaDriftC"), MurkId = Shader.PropertyToID("_SeaMurk");
-    // The small waves' texture, and how far each of the shader's five layers of it has drifted (in tiles).
     Texture2D detail, lace;
     readonly Vector2[] drifted = new Vector2[5];
-    // Each layer's tile (m), turn (degrees), share of the ripples' speed, and drift across the wind (m/s):
-    // the same sizes and turns as Sea.shader's.
     static readonly float[] LayerSize = { 9f, 9f, 3.7f, 3.7f, 1.3f }, LayerTurn = { 0f, 36f, 31f, 110f, 67f },
         LayerSpeed = { 1f, 0.7f, 1.25f, 0.85f, 1.6f }, LayerAcross = { 0.1f, -0.12f, -0.09f, 0.11f, 0.05f };
     double driftedAt = double.NaN;
@@ -104,11 +93,24 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
     static readonly int GustId = Shader.PropertyToID("_SeaGust"), GustsId = Shader.PropertyToID("_SeaGusts");
     static readonly int StreakAId = Shader.PropertyToID("_SeaStreakA"), StreakBId = Shader.PropertyToID("_SeaStreakB");
 
+    static readonly int PoolsId = Shader.PropertyToID("_SeaPools"), PoolsMoreId = Shader.PropertyToID("_SeaPoolsMore"), PoolCountId = Shader.PropertyToID("_SeaPoolCount");
+    public const int MostPoolsDrawn = 4;
+    readonly Vector4[] poolsDrawn = new Vector4[MostPoolsDrawn], poolsMore = new Vector4[MostPoolsDrawn];
+
+    void PublishWhirlpools()
+    {
+        var eye = new Vector2((float)originX, (float)originZ);
+        whirlpools.Around(seed, eye);
+        int n = whirlpools.Drawn(eye, GameClock.World, poolsDrawn, poolsMore);
+        Shader.SetGlobalVectorArray(PoolsId, poolsDrawn);
+        Shader.SetGlobalVectorArray(PoolsMoreId, poolsMore);
+        Shader.SetGlobalFloat(PoolCountId, n);
+    }
+
     readonly int[] farPicked = new int[FarWaves.PickMost];
     readonly Vector4[] farA = new Vector4[FarWaves.PickMost], farB = new Vector4[FarWaves.PickMost];
     readonly Vector4[] waveA = new Vector4[SeaWaves.MaxDrawn], waveB = new Vector4[SeaWaves.MaxDrawn], seamTurn = new Vector4[SeaWaves.MaxDrawn];
 
-    /// <summary>The waves as they are now on the shared clock.</summary>
     public SeaWaves Waves
     {
         get
@@ -128,7 +130,6 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         }
     }
 
-    /// <summary>The surface's height (world y) at a point, and the water's velocity there.</summary>
     public (float height, Vector3 velocity) Sample(Vector3 at) => SeaSampler.One(this, at);
 
     public bool Breaks => !flat || SeaHeightSources.CanBreak;
@@ -161,16 +162,10 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
     public Unity.Jobs.JobHandle BreakingAhead(Vector3[] at, int n, Unity.Collections.NativeArray<Unity.Mathematics.float4> waves, Unity.Collections.NativeArray<float> phases, Unity.Collections.NativeArray<Unity.Mathematics.float2> places, Unity.Collections.NativeArray<float> result) =>
         BreakersForJobs.Schedule(Waves, originX, originZ, weather.windStrength, at, n, waves, phases, places, result);
 
-    // The sea under a storm (D12): the weather's storms are over places, and the sea there is rougher
-    // than where the view is; out from under one, calmer. Every wave of the bank stands that many
-    // times as high there, in the shader (SeaWaves.hlsl, SeaRough) and here alike, so a boat over
-    // there floats on the water drawn there. (As far as steepness lets the same waves be scaled: half
-    // to twice. A storm's own long waves come only when the view, and the bank, are under it.)
     readonly float[] roughBy = new float[9];
     float stormHere;
     bool roughKnown;
 
-    /// <summary>How many times as high the waves stand at a place as where the view is.</summary>
     public float Rough(Vector3 at)
     {
         var sky = theSky;
@@ -186,7 +181,6 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         var cam = Camera.main;
         roughKnown = sky.Here && sky.HasStorms && cam != null;
         if (roughKnown) stormHere = sky.StormAt(new Vector2(cam.transform.position.x, cam.transform.position.z));
-        // (As the shader's foam and whitecaps have it: a storm is 2.6 strengths more wind.)
         for (int i = 0; i < 9; i++) roughBy[i] = SeaWaves.Higher(weather.windStrength, 2.6f * (i - 4) * 0.25f);
         Shader.SetGlobalVector(RoughHereId, new Vector4(stormHere, 0f, 0f, 0f));
         Shader.SetGlobalFloatArray(RoughById, roughBy);
@@ -200,10 +194,6 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
     static readonly int RoughHereId = Shader.PropertyToID("_SeaRoughHere"), RoughById = Shader.PropertyToID("_SeaRoughBy9"),
         SpeedById = Shader.PropertyToID("_SeaSpeedBy7"), FoldById = Shader.PropertyToID("_SeaFoldBy7");
 
-    // Gusts (D12): the wind's speed rises and falls in patches a hundred metres and more across, which
-    // drift the way the clouds do (the steering way), so they are seen coming over the water before
-    // they are felt. A few long waves of "more wind, less wind" fixed by the seed, on the shared clock:
-    // the same gust for every player, and the same in the shader (dark ruffled patches).
     readonly WindGusts windGusts = new WindGusts();
     readonly SwellBend bend = new SwellBend(), bendFound = new SwellBend();
     readonly float[] bendPacked = new float[SwellBend.MostIslands * SwellBend.NumbersPerIsland * 4];
@@ -232,13 +222,14 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
             waves.storms = null;
             return;
         }
-        var view = new Vector2(cam.transform.position.x, cam.transform.position.z);
+        var view = World.Of(new Vector2(cam.transform.position.x, cam.transform.position.z));
         double now = GameClock.World;
         using (Cost.Of("Sea.StormsAhead")) GatherStormsAhead(sky.seed, view);
         if (now - stormsLooked >= StormsLookEvery || now < stormsLooked)
         {
             stormsLooked = now;
             using (Cost.Of("Sea.Storms")) storms.Find(sky.seed, Pace.WeatherNow, Pace.Settings, view);
+            advancedTo = double.NaN;
         }
         else using (Cost.Of("Sea.StormsFollow")) storms.Follow(Pace.WeatherNow, Pace.Settings, view);
         waves.storms = storms.count > 0 ? storms : null;
@@ -271,7 +262,11 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         bendView = view;
         var isles = SeaFaces.Islands;
         bendFound.Find(isles.Here ? isles.Seed : seed, view, weather.swellToward);
-        if (!bend.Same(bendFound)) bend.CopyFrom(bendFound);
+        if (!bend.Same(bendFound))
+        {
+            bend.CopyFrom(bendFound);
+            advancedTo = double.NaN;
+        }
         waves.bend = weather.swellHeight > 0.01f && !flat ? bend : null;
     }
     Vector4[] gust => windGusts.waves;
@@ -283,7 +278,6 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         gustsAt = now;
     }
 
-    /// <summary>How much more or less than its steady speed the wind blows at a place now (1 is steady).</summary>
     public float Gust(Vector3 at)
     {
         double now = GameClock.Now;
@@ -291,14 +285,10 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         return windGusts.At(at, weather.gusts);
     }
 
-    /// <summary>The wind at a place now (m/s, world space): the steady wind and its gusts.</summary>
     public Vector3 WindAt(Vector3 at) => weather.Wind * Gust(at);
 
-    /// <summary>The surface's height (world y) and the water's velocity at each of the first n places, all at
-    /// once on the worker threads (SeaSampler): for a hull's corners.</summary>
     public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity) => SeaSampler.Sample(this, places, n, height, velocity);
 
-    /// <summary>The surface's height (world y) at a point.</summary>
     public float HeightAt(Vector3 at) => Sample(at).height;
 
     public float MeshSpacingAt(Vector3 at)
@@ -364,16 +354,22 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
 
     public void SettleWaves() => settled = hasTarget = false;
 
-    // The bank's energies at a time.
+    public void LookAfresh()
+    {
+        settled = hasTarget = remembered = false;
+        stormsLooked = double.NegativeInfinity;
+        storms.Forget();
+        stormsAhead = null;
+        bendLooked = double.NegativeInfinity;
+        bendView = new Vector2(float.MaxValue, float.MaxValue);
+    }
+
     void Mix(double now)
     {
         if (mixedSeed != seed) settled = remembered = false;
         waves.Bank(seed);
         if (past != null)
         {
-            // The remembered sea at whole ticks of the shared clock, blended between: the same on every machine.
-            // (Update and FixedUpdate read the clock a little apart: a time just outside the tick keeps it.)
-            // (By the world's time, as the weather goes: hurried on, the sea follows the hurried weather.)
             double world = now + GameClock.Ahead;
             long tick = (long)System.Math.Floor(world / Tick);
             if (remembered && world / Tick > mixedTick - 0.1 && world / Tick < mixedTick + 1.1) tick = mixedTick;
@@ -400,7 +396,6 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
                 hasTarget = true;
             }
             float dt = Mathf.Abs((float)(now - advancedTo));
-            // By hand: at once out of Play mode and the first time, else eased over a few seconds.
             float k = settled && Application.isPlaying && dt < 1f ? 1f - Mathf.Exp(-dt / 3f) : 1f;
             for (int i = 0; i < energy.Length; i++) energy[i] += (target[i] - energy[i]) * k;
         }
@@ -409,8 +404,6 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         settled = true;
     }
 
-    // The sea at a tick: for each band, the wind seas of the last minutes' winds, weighted by how long
-    // that band remembers.
     void Remember(long tick, float[] into)
     {
         using var cost = Cost.Of("Sea.Remember");
@@ -421,6 +414,17 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
     static bool Same(in SeaWeather a, in SeaWeather b) =>
         a.windStrength == b.windStrength && a.seaBelow == b.seaBelow && a.gusts == b.gusts && a.windToward == b.windToward && a.swellHeight == b.swellHeight
         && a.swellLength == b.swellLength && a.swellToward == b.swellToward;
+
+    void Start() => ReadyBeforeBoatsAreLaid();
+
+    void ReadyBeforeBoatsAreLaid()
+    {
+        var cam = ViewCamera();
+        FindBend(cam);
+        FollowStorms(cam);
+        Follow(cam);
+        advancedTo = double.NaN;
+    }
 
     void Update()
     {
@@ -444,8 +448,6 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         weather = own;
     }
 
-    // The waves to the shader, as globals, so anything drawn with the sea's maths (the sea, later foam
-    // and spray) agrees with it.
     void Publish()
     {
         var w = Waves;
@@ -468,8 +470,8 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         Shader.SetGlobalVectorArray(WaveAId, waveA);
         Shader.SetGlobalVectorArray(WaveBId, waveB);
         Shader.SetGlobalVectorArray(SeamTurnId, seamTurn);
-        bool seamSeen = System.Math.Abs(originX + (w.SeamEast ? 0.0 : World.Around) - World.East) < World.SeamBand + Reach.SeaReach;
-        Shader.SetGlobalVector(SeamId, new Vector4(World.East - World.SeamBand, 0.5f / World.SeamBand, w.SeamEast ? 0f : World.Around, seamSeen ? (w.SeamEast ? 1f : -1f) : 0f));
+        bool seamSeen = System.Math.Abs(originX + World.By.x + (w.SeamEast ? 0.0 : World.Around) - World.East) < World.SeamBand + Reach.SeaReach;
+        Shader.SetGlobalVector(SeamId, new Vector4(World.East - World.SeamBand - World.By.x, 0.5f / World.SeamBand, w.SeamEast ? 0f : World.Around, seamSeen ? (w.SeamEast ? 1f : -1f) : 0f));
         if (w.bend != null) w.bend.Pack(bendPacked);
         else System.Array.Clear(bendPacked, 0, bendPacked.Length);
         for (int i = 0; i < bendShown.Length; i++) bendShown[i] = new Vector4(bendPacked[i * 4], bendPacked[i * 4 + 1], bendPacked[i * 4 + 2], bendPacked[i * 4 + 3]);
@@ -500,9 +502,6 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         Shader.SetGlobalVectorArray(GustId, gust);
         Shader.SetGlobalFloat(GustsId, WindGusts.Capped(weather.gusts));
 
-        // The ripples: they run with the wind, far slower than it, each layer at its own pace so they
-        // never move as one sheet. (For looks, and kept on this machine: the wind turning must not swing
-        // the pattern round the world's middle, so each layer is carried along, not laid out afresh.)
         if (detail == null) detail = Detail(seed);
         var toward = weather.windToward.sqrMagnitude > 1e-6f ? weather.windToward.normalized : Vector2.right;
         float speed = weather.WindSpeed, run = 0.25f + 0.05f * speed;
@@ -513,7 +512,6 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         {
             var move = (toward * (run * LayerSpeed[i]) + new Vector2(-toward.y, toward.x) * LayerAcross[i]) * dt;
             float a = LayerTurn[i] * Mathf.Deg2Rad, c = Mathf.Cos(a), sn = Mathf.Sin(a);
-            // The ripples move with the wind, so the texture slides the other way under a fixed point.
             var d = drifted[i] - new Vector2(move.x * c - move.y * sn, move.x * sn + move.y * c) / LayerSize[i];
             drifted[i] = new Vector2(Mathf.Repeat(d.x, 1f), Mathf.Repeat(d.y, 1f));
         }
@@ -524,11 +522,10 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         Shader.SetGlobalVector(WindId, new Vector4(toward.x, toward.y, weather.windStrength, speed));
         SetRough();
         CalmWater.Publish(this);
+        PublishWhirlpools();
         Shader.SetGlobalVector(DriftAId, new Vector4(drifted[0].x, drifted[0].y, drifted[1].x, drifted[1].y));
         Shader.SetGlobalVector(DriftBId, new Vector4(drifted[2].x, drifted[2].y, drifted[3].x, drifted[3].y));
         Shader.SetGlobalVector(DriftCId, new Vector4(drifted[4].x, drifted[4].y, 0f, 0f));
-        // Foam streaks run down the wind: drawn along the two of sixteen fixed ways nearest the wind's,
-        // each with its share, so the lines never swing round as the wind turns.
         float windAngle = Mathf.Atan2(toward.y, toward.x) / (Mathf.PI * 2f) * 16f;
         float slot = Mathf.Floor(windAngle), share = windAngle - slot;
         streaked = Mathf.Repeat(streaked + run * 4f * dt, 46f);
@@ -537,16 +534,9 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
             float a = (slot + i) / 16f * Mathf.PI * 2f;
             Shader.SetGlobalVector(i == 0 ? StreakAId : StreakBId, new Vector4(Mathf.Cos(a), Mathf.Sin(a), i == 0 ? 1f - share : share, streaked));
         }
-        // Murk: a high sea stirs the water up, so you see less far into it.
         Shader.SetGlobalFloat(MurkId, murk * (1f + 1.2f * Mathf.Clamp01((w.SignificantHeight - 1f) / 2.5f)));
     }
 
-    // The small waves, painted from numbers (D2): a few dozen waves running every way, each a whole
-    // number of times across the tile so it repeats without a seam. rg the slope (x, z), scaled so its
-    // usual size is 1; b the height, 0 to 1. The shader lays it at sizes and turns that never line up.
-    // Foam's pattern, painted from numbers (D2): bubbles packed together, as foam is. r: 0 on the walls
-    // between big bubbles, 1 in their middles; g: the same for small bubbles. Fading foam goes from the
-    // bubbles' middles first, so what is left is strings along the walls: lace. It tiles.
     static Texture2D Lace(int seed)
     {
         const int n = 256;
@@ -618,7 +608,6 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
-                    // cos and sin of (fu + fv).
                     float c = cu[x] * cv[y] - su[x] * sv[y], sn = su[x] * cv[y] + cu[x] * sv[y];
                     int at = y * n + x;
                     height[at] += a * c;
@@ -634,9 +623,6 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
             sumSq += sx[i] * sx[i] + sz[i] * sz[i];
         }
         float usual = Mathf.Sqrt(sumSq / height.Length);
-        // How much of the slopes' variance is left in each smaller copy of the texture (each halves it,
-        // averaging four texels into one): what a far or glancing pixel no longer sees of the ripples
-        // the shader lights as roughness instead.
         var kept = new float[10];
         for (int level = 0; level < 9; level++)
         {
@@ -672,10 +658,8 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         return texture;
     }
 
-    // A fixed number in [0, 1) from the seed and an index (no randomness, D2).
     static float Unit(int seed, int i) => Seeded.Unit(seed, unchecked(i + 7918));
 
-    // The mesh under the view: centred a little ahead of the camera, on whole fine steps.
     void Follow(Camera cam)
     {
         if (surface == null) BuildMesh();
@@ -689,7 +673,6 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         var centre = t.position + ahead * Mathf.Min(fineHalf * 0.4f, 20f);
         float snap = fineStep * 2f;
         surface.transform.position = new Vector3(Mathf.Round(centre.x / snap) * snap, level, Mathf.Round(centre.z / snap) * snap);
-        // The waves are measured from here, by the shader (the mesh's own coordinates) and the CPU alike.
         originX = surface.transform.position.x;
         originZ = surface.transform.position.z;
     }
@@ -746,7 +729,6 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         mesh.vertices = positions;
         mesh.normals = normals;
         mesh.triangles = triangles;
-        // The waves lift and push the surface: keep it from being culled at the view's edges.
         mesh.bounds = new Bounds(Vector3.zero, new Vector3(reach * 2f, 40f + 2f * WorldShapes.Now.Drop(reach * 1.5f, 0f), reach * 2f));
         surface.GetComponent<MeshFilter>().sharedMesh = mesh;
         if (old != null)

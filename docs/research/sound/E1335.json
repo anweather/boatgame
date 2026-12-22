@@ -1,0 +1,144 @@
+{
+ "heading": "The water, the weather's loops and the wind's gusts: before, after and real (E1335, #1335 to #1337)",
+ "intro": "Each sound three ways: Before (the game today), After (the new recipes behind -sound-2) and Real (free field recordings, kept outside the game and the repository; they play from the sound-refs folder beside the clone). Ours are a minute long so a loop or a gust can be heard. Click a picture for its sheet: before, after and real on the same scales, with their numbers.",
+ "ours": "unity/Builds/sound/E1335/after",
+ "before": "unity/Builds/sound/E1335/before",
+ "seconds": 30,
+ "sounds": [
+  {
+   "ours": "sea-calm",
+   "title": "The open sea in a calm",
+   "real": [
+    "sea"
+   ],
+   "lines": [
+    "Changed: a soft wash of water in the middle and seeded bubbles, swelling unevenly, under the old rumble; a 37 s clip, not 8 s.",
+    "Middle 78 -> 556 Hz (real beach 747); 300 Hz-3 kHz 2% -> 45%."
+   ]
+  },
+  {
+   "ours": "sea-breeze",
+   "title": "The open sea on a fair day",
+   "real": [
+    "sea"
+   ],
+   "lines": [
+    "Changed: as in the calm, with crests that break now and then (more bubbles and wash while one breaks).",
+    "Middle 87 -> 645 Hz (real 747); 300 Hz-3 kHz 3% -> 49% (real 67%); repeats every 8.9 s alike 0.98 -> none alike over 0.15."
+   ]
+  },
+  {
+   "ours": "sea-gale",
+   "title": "The open sea in a gale",
+   "real": [
+    "sea",
+    "surf"
+   ],
+   "lines": [
+    "Changed: the same sea pitched up by the breaking, louder and softer with the gusts in the mix (not alone).",
+    "Middle 106 -> 776 Hz (real 275 to 806); 300 Hz-3 kHz 5% -> 50% (real 29 to 67%); repeats every 7.3 s alike 0.97 -> none over 0.15."
+   ]
+  },
+  {
+   "ours": "surf-swell",
+   "title": "Surf on a shore",
+   "real": [
+    "surf"
+   ],
+   "lines": [
+    "Changed: the hole between rumble and hiss filled with a churning roar and bubbles; the crash still follows the waves (every 9 s here).",
+    "Middle 3230 -> 552 Hz (real 275 to 806); 300 Hz-3 kHz 14% -> 41% (real 29 to 38%); over 3 kHz 46% -> 2% (real 1 to 5%)."
+   ]
+  },
+  {
+   "ours": "stream",
+   "title": "The stream",
+   "real": [
+    "stream"
+   ],
+   "lines": [
+    "Changed: from a high hiss to babbling: a dense bed of small bubbles, a few deeper gurgles and a splash band at 1 to 3 kHz.",
+    "Middle 6876 -> 1649 Hz (real 1772 to 2004); 300 Hz-3 kHz 9% -> 85% (real 66 to 82%); repeats every 7 s alike 0.99 -> none over 0.03."
+   ]
+  },
+  {
+   "ours": "falls",
+   "title": "The waterfall",
+   "real": [
+    "falls"
+   ],
+   "lines": [
+    "Changed: a broad roar strongest at 1 to 6 kHz with bubbles, the low thunder kept but no longer most of it; 32 s, not 9 s.",
+    "Middle 1443 -> 3340 Hz (real 3981, cut below 300 Hz); 300 Hz-3 kHz 7% -> 43% (real 36%)."
+   ]
+  },
+  {
+   "ours": "rain-heavy",
+   "title": "Heavy rain",
+   "real": [
+    "rain"
+   ],
+   "lines": [
+    "Changed: drops and splats of many sizes over a darker hiss, coming and going a little; 32 s, not 4 s.",
+    "Middle 4581 -> 2675 Hz (real 1237 to 3385); swing 1 -> 4.3 dB (real 4.3 to 5.7); repeats every 4 s alike 0.99 -> none over 0.11."
+   ]
+  },
+  {
+   "ours": "wind-breeze",
+   "title": "The wind on a fair day",
+   "real": [
+    "wind"
+   ],
+   "lines": [
+    "Changed: a low rush that puffs and eases over 1 to 5 s, brighter in a puff, and louder with the game's own gusts, heard 1.5 s before they reach you.",
+    "Middle 897 -> 320 Hz (real 282 to 341); swing 2.5 -> 9.5 dB (real 8.6 to 11.6)."
+   ]
+  },
+  {
+   "ours": "wind-gale",
+   "title": "The wind in a gale",
+   "real": [
+    "wind"
+   ],
+   "lines": [
+    "Changed: as on a fair day, and the game's gusts (up to 1.4 times the wind) now swing it hard; 40 s, so even at a gust's pitch it does not repeat within 30 s.",
+    "Swing 4.7 -> 10.8 dB (real 8.6 to 11.6), swells about 2.9 s apart (real 2.2 to 4.6 s); middle 1308 -> 403 Hz (real 282 to 341)."
+   ]
+  },
+  {
+   "ours": "mix-breeze",
+   "title": "All a sailor hears on a fair day",
+   "real": [
+    "sea",
+    "wind"
+   ],
+   "lines": [
+    "Changed: the new wind and sea together with the old hull (unchanged).",
+    "Middle 617 -> 736 Hz; repeats every 8.9 s -> none alike over 0.06."
+   ]
+  },
+  {
+   "ours": "mix-storm",
+   "title": "All a sailor hears in a great storm",
+   "real": [
+    "wind",
+    "rain"
+   ],
+   "lines": [
+    "Changed: the new wind, sea and rain; in a storm the rain and the wash also rise and fall with each gust.",
+    "Swing 2.0 -> 6.4 dB (real rain 4.3 to 5.7, real gales 8.6 to 11.6); middle 2580 -> 1485 Hz; the rain's hiss no longer sits on top."
+   ]
+  },
+  {
+   "ours": "fire",
+   "title": "A village fire",
+   "real": [
+    "fire"
+   ],
+   "lines": [
+    "Changed: only longer (31 s, not 6 s), its roar and crackle coming and going unevenly; every fire plays one clip from a different place in it.",
+    "The crackle as before; repeats every 6 s -> every 31 s."
+   ]
+  }
+ ]
+}

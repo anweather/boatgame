@@ -50,9 +50,10 @@ public sealed class FishingLine
         foreach (var c in colonies)
         {
             if (c.kind.pirate || c.kind.hunter) continue;
+            var shared = c.Now(hour, clock, storm);
             for (int i = 0; i < c.count; i++)
             {
-                var b = c.At(i, hour, clock, storm);
+                var b = c.At(i, hour, clock, storm, shared);
                 if (b.doing == BirdDoing.Fishing && (new Vector2(b.at.x, b.at.z) - at).magnitude <= c.kind.wheel) over++;
             }
         }
@@ -64,7 +65,7 @@ public sealed class FishingLine
         if (!Baited) return ChanceEnd.None;
         if (Waiting(book)) return Settle(book.Step(now, 1f));
         long last = ChanceBook.TickOf(now);
-        long from = lookedTo == long.MinValue ? last : lookedTo + 1;
+        long from = System.Math.Max(lookedTo == long.MinValue ? last : lookedTo + 1, ChanceBook.StillSeenFrom(now));
         lookedTo = last;
         float odds = TwitchOdds(water);
         if (odds <= 0f) return ChanceEnd.None;
@@ -78,6 +79,8 @@ public sealed class FishingLine
         }
         return ChanceEnd.None;
     }
+
+    public void Hook() => Settle(ChanceEnd.Happened);
 
     ChanceEnd Settle(ChanceEnd end)
     {

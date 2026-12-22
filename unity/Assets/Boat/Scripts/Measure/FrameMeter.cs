@@ -51,7 +51,7 @@ public class FrameMeter : MonoBehaviour
     void Start()
     {
         useGUILayout = false;
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "-bench") benchFile = args[i + 1];
         for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "-net-film") netFilm = args[i + 1];
         Sky.noProbe = System.Array.IndexOf(args, "-no-probe") >= 0;
@@ -483,7 +483,7 @@ public class FrameMeter : MonoBehaviour
         sb.AppendLine("view,fps,frame_ms,main_ms,render_ms,gpu_ms,p99_ms,worst_ms,frames,over_16.6_pct,hitches (when:ms over 16.6)");
         yield return GameClock.WaitReal(3f);
         string only = null;
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "-bench-views") only = "," + args[i + 1] + ",";
         ownWeather = System.Array.IndexOf(args, "-bench-own-weather") >= 0;
         var costs = new System.Text.StringBuilder();
@@ -502,7 +502,7 @@ public class FrameMeter : MonoBehaviour
         for (int n = 0; n < views.Count; n++)
         {
             var v = views[n];
-            bool wanted = n >= BenchViews.All.Length || (only != null ? only.Contains("," + v.name + ",") : v.arrive == null && !v.ship && !v.valley && v.cast == null);
+            bool wanted = n >= BenchViews.All.Length || (only != null ? only.Contains("," + v.name + ",") : v.arrive == null && !v.ship && !v.valley && v.cast == null && !v.named);
             if (!wanted) continue;
             benching = v.name;
             Set(v);
@@ -518,8 +518,9 @@ public class FrameMeter : MonoBehaviour
                 settledFrom = Settled();
                 heldFrom = Held();
             }
-            bool profileFirst = Text("-bench-profile-from") == "begin";
-            if (profileFirst) StartCoroutine(Profiled(v.name));
+            string profileFrom = Text("-bench-profile-from");
+            bool profileFirst = profileFrom == "begin" || float.TryParse(profileFrom, NumberStyles.Float, CultureInfo.InvariantCulture, out _);
+            if (profileFirst) StartCoroutine(ProfiledAfter(v.name, profileFrom == "begin" ? 0f : Arg("-bench-profile-from", 0f)));
             Begin();
             Cost.Report();
             if (v.valleyWake && ValleyChemShown.Instance != null) ValleyChemShown.Instance.Held = false;
@@ -531,6 +532,7 @@ public class FrameMeter : MonoBehaviour
             if (v.valley && ValleyChemShown.Instance != null && t.seconds > 0) Debug.Log(string.Format(CultureInfo.InvariantCulture, "BENCH {0}: the valley stepped {1} times in {2:0.0} s ({3:0.00} a second); the main thread p95 {4:0.00} ms, worst {5:0.00} ms", v.name, ValleyChemShown.Instance.Steps - valleySteps, t.seconds, (ValleyChemShown.Instance.Steps - valleySteps) / t.seconds, t.mainP95, t.mainWorst));
             counted.AppendLine(Counted(v.name));
             File.WriteAllText(Path.ChangeExtension(benchFile, ".counts.txt"), counted.ToString());
+            if (BenchMemory.Asked(args)) yield return BenchMemory.Weigh(v.name, benchFile);
             if (shots != null)
             {
                 ScreenCapture.CaptureScreenshot(Path.Combine(shots, v.name + ".png"));
@@ -743,6 +745,12 @@ public class FrameMeter : MonoBehaviour
         return r;
     }
 
+    static IEnumerator ProfiledAfter(string view, float seconds)
+    {
+        if (seconds > 0f) yield return GameClock.WaitReal(seconds);
+        yield return Profiled(view);
+    }
+
     static IEnumerator Profiled(string view)
     {
         string folder = Text("-bench-profile");
@@ -762,7 +770,7 @@ public class FrameMeter : MonoBehaviour
 
     static string Text(string name)
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         for (int i = 0; i + 1 < args.Length; i++)
             if (args[i] == name) return args[i + 1];
         return null;
@@ -770,7 +778,7 @@ public class FrameMeter : MonoBehaviour
 
     static float Arg(string name, float otherwise)
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         for (int i = 0; i + 1 < args.Length; i++)
             if (args[i] == name && float.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out float f)) return f;
         return otherwise;

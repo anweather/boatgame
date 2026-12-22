@@ -33,7 +33,7 @@ public sealed class CoastalGroundScatter
     {
         int n = Mathf.CeilToInt(CoastalGround.Size / Cell);
         var rows = new CoastalGroundScatter[n];
-        System.Threading.Tasks.Parallel.For(0, n, j =>
+        LowWork.For(0, n, j =>
         {
             var row = new CoastalGroundScatter();
             for (int i = 0; i < n; i++) row.Place(i, j);

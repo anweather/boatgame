@@ -38,7 +38,10 @@ batch merged into `develop` and pushed. A batch never touches `main`, tags or fo
    guard, the full scripted run or three rounds of frame rate: those run after the merge in the nightly's clone,
    and a failure there is bisected over the batch. A guard listed as failing on the tip is no regression; a check
    that fails at random is named in the report and not run again. A golden view that moved is named in the report with
-   its compare picture; only the user approves a new golden picture.
+   its compare picture, a note, not a failure (T159); one off the rails (black, blank, far past its limits, or most of the
+   take moved at once) fails the batch and is bisected. The builder whose task meant to move a view re-takes it
+   (`check/golden.mjs approve`, the before and after named in the commit); the user sees them once a release
+   (`check/golden.mjs release-sheet <tag>`).
 3. **All pass:** merge the lot into `develop` and push it (fetch and rebase first; after a rebase over another machine's merge, compile
    and the quick run again only if game code came in), set each task `done`.
 4. **A regression: bisect.** Find the first task's commit where the failing check fails (`git bisect run`

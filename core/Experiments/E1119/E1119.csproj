@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e1119</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../World/World.csproj" />
+    <Compile Include="../../Islands/Png.cs" Link="Png.cs" />
+    <Compile Include="../E1116/Relief.cs" Link="Relief.cs" />
+    <Compile Include="../E1116/RaisedTrial.cs" Link="RaisedTrial.cs" />
+    <Compile Include="../E1117/RidgeTree.cs" Link="RidgeTree.cs" />
+    <Compile Include="../E1118/Flood.cs" Link="Flood.cs" />
+  </ItemGroup>
+</Project>

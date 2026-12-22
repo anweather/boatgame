@@ -40,8 +40,9 @@ public static class LandLook
     public static float SandAt(Vector4 grown, Vector2 local, float y, float upright)
     {
         var q = local - new Vector2(grown.z, grown.w);
-        float green = GreenAt(q, y, upright + grown.x);
-        float bare = BareAt(q, y, upright + grown.x);
+        float steeper = GrownGroundLook.SteeperAt(grown, y);
+        float green = GreenAt(q, y, upright + steeper);
+        float bare = BareAt(q, y, upright + steeper);
         return (1f - green) * (1f - bare) * (1f - grown.y * Smooth(4f, 9f, y));
     }
 

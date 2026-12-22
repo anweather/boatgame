@@ -3,12 +3,13 @@ using UnityEngine;
 // Storms of their own (B50, D11's "As built"): the storms a place meets about every so many days (the pace's
 // stormDays), whatever the fronts are doing. Each storm stands over a site of a triangular lattice fixed in the
 // world (Spacing apart, each site nudged by the seed), and each site storms Beat times in each Beat of its periods, at
-// uneven moments the seed's spacings set (B142), never nearer than Gap; neighbouring sites' blocks start a third of a
-// period apart. A place
-// belongs most to its nearest site: a site's storm is over it wholly well inside the site's own ground (the places
-// nearer it than any other), half at that ground's edge, and fades out over Edge beyond it, so every place has
-// one storm overhead (over half) a period, from its own site, and its neighbours' storms only come near. Each storm keeps its shape in time whatever the period: its
-// signs in order from signMinutes before (cirrus, the high veil, the grey veil, its towers building), then
+// uneven moments the seed's spacings set (B142); neighbouring sites' blocks start a third of a period apart. Each storm is
+// a disc of rain (W30, experiment #1143): it begins at its own spot in its site's cell (Spot) and drifts downwind, its
+// rain a sharp-edged disc whose radius grows with its size (Radius, Rain), its cloud base and towers on the same disc,
+// its signs along its track (Signs), and it stands overhead at least as long as its disc takes to cross a place
+// (Crossing), so a place on its track is under it that long and one beside it sees it pass. A site keeps two storms at
+// once (Site.other), so nothing jumps when the next takes over. Each storm keeps its shape in time whatever the period: its
+// signs in order from signMinutes before (cirrus, the high veil, the grey veil, its towers building), then at least
 // stormMinutes overhead, then it fades. None is overhead in the quiet start (quietDays). Each storm has a size
 // from the seed, 0 to 1 (Size): one in greatShare is great (0.8 and up, never on a beat), the rest mostly light,
 // all scaled by stormDial; what it does follows the size (Sky.FeltStrength, Local.Dark, the rain, its lightning,
@@ -27,7 +28,7 @@ using UnityEngine;
 // home a storm stands in sight about a third of the time and the horizon is clear between; in each window one site, placed by the
 // seed, is the watched storm (B132), at least middling, and the rest are showers (under 0.3, drawn with no tower, as any light storm). Each storm drifts
 // downwind (Track, B105): the steering way turned a little by the seed, at its kind's speed (Speed), over its site in the
-// middle of its time overhead, its rain moving with it but kept on its site's ground; in the stormy seas they stand, and
+// middle of its time overhead; in the stormy seas they stand, and
 // near home one that would come nearer than its site turns aside round home and weakens or dies. Its clock is the
 // weather's time over the weather's pace, so neither the weather's pace nor the day's length changes how long
 // a storm lasts, and the weather's start moves storms as it moves the rest. A pure function of the seed, the
@@ -37,9 +38,8 @@ public static class Storms
     public const float Spacing = 8000f;
     const float RowSpacing = Spacing * 0.8660254f;
     const float Nudge = 0.15f * Spacing;
-    const float Edge = 2000f;
     public const float CloudRadius = 0.65f * Spacing;
-    const float Reach = 2f * Spacing;
+    const float Reach = 3f * Spacing;
     const float StormRamp = 90f, VeilRamp = 100f, CirrusRamp = 160f, CirrusStays = 240f, VeilsStay = 150f, TowersStay = 180f;
 
     public static readonly WeatherSetting StormDays = new("stormDays", 2.25f, 0.05f, 100f, "days between storms over a place", "storm every {0:0.##} d", steps: new[] { 0.5f, 0.75f, 1f, 1.5f, 2f, 2.25f, 3f, 5f, 10f });
@@ -85,7 +85,7 @@ public static class Storms
 
         public override int Order => 10;
 
-        public override WeatherSetting[] Settings => new[] { StormDays, StormMinutes, SignMinutes, QuietDays, GreatShare, StormDial, SwellStrength, WorldRadius.Km };
+        public override WeatherSetting[] Settings => new[] { StormDays, StormMinutes, SignMinutes, QuietDays, GreatShare, StormDial, SwellStrength, WorldRadius.Km, AfternoonStorms.Share };
 
         public override WeatherSign[] Signs => signs;
 
@@ -101,7 +101,7 @@ public static class Storms
 
         public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s)
         {
-            WeatherCells.Now(seed, pace.Weather(world), pace, place, s, WeatherAhead.Near);
+            WeatherCells.Now(seed, pace.Weather(world), pace, place, s, WeatherAhead.Near, hourShift);
             return WeatherCells.At(seed, place, Vector2.zero, s).storm;
         }
 
@@ -215,10 +215,36 @@ public static class Storms
 
     public struct Site
     {
-        public Vector2 at, ground;
+        public Vector2 at, ground, from, to;
         public float storm, cirrus, high, mid, towers, size, flash;
         public int key;
         public double overheadAt;
+        public Disc other;
+
+        public Disc Own
+        {
+            readonly get => new() { at = at, from = from, to = to, size = size, storm = storm, towers = towers, cirrus = cirrus, high = high, mid = mid };
+            set
+            {
+                at = value.at;
+                from = value.from;
+                to = value.to;
+                size = value.size;
+                storm = value.storm;
+                towers = value.towers;
+                cirrus = value.cirrus;
+                high = value.high;
+                mid = value.mid;
+            }
+        }
+    }
+
+    public struct Disc
+    {
+        public Vector2 at, from, to;
+        public float storm, cirrus, high, mid, towers, size;
+
+        public readonly float Rank => storm > 0f ? 2f + storm : towers > 0f ? 1f + towers : 0.999f * Mathf.Max(cirrus, Mathf.Max(high, mid));
     }
 
     public static double Clock(double weather, PaceSettings pace) => weather / pace.weatherPace;
@@ -250,7 +276,36 @@ public static class Storms
 
     public static float Life(PaceSettings pace) => Life(new Numbers(pace));
 
-    static float Life(in Numbers n) => n.signMinutes * 60f * EarlierAtMost + CirrusRamp - 10f + n.stormMinutes * 60f + CirrusStays;
+    static float Life(in Numbers n) => n.signMinutes * 60f * EarlierAtMost + CirrusRamp - 10f + Mathf.Max(n.stormMinutes * 60f, MostCrossing) + CirrusStays;
+
+    public const float LeastRadius = 1660f, MostRadius = 5700f, RainEdge = 250f, SignsBeyond = 1500f, TopsWide = 1.5f;
+
+    public static float Radius(float size) => Mathf.Lerp(LeastRadius, MostRadius, size * size);
+
+    public static float Crossing(float size) => 2f * Radius(size) / Speed(size);
+
+    const float MostCrossing = 2f * MostRadius / GreatSpeed;
+
+    public static float Over(float size, float over, float seas) => Mathf.Lerp(Mathf.Max(over, Crossing(size)), over, seas);
+
+    public static float Rain(float d, float size)
+    {
+        float r = Radius(size);
+        return S(r + RainEdge, r - RainEdge, d);
+    }
+
+    public static float Track(Vector2 p, Vector2 from, Vector2 to)
+    {
+        var line = to - from;
+        float t = line.sqrMagnitude > 1f ? Mathf.Clamp01(Vector2.Dot(p - from, line) / line.sqrMagnitude) : 0f;
+        return (p - (from + line * t)).magnitude;
+    }
+
+    static float Signs(Vector2 p, in Disc disc)
+    {
+        float r = Radius(disc.size);
+        return S(r + SignsBeyond, r, Track(p, disc.from, disc.to));
+    }
 
     const float EarlierAtMost = 1.5f;
 
@@ -312,12 +367,13 @@ public static class Storms
 
     static float Size(int seed, long i, long j, long g, in Numbers n, float seas)
     {
-        float great = Mathf.Lerp(n.greatShare, n.seasGreat, seas);
+        float met = Mathf.Lerp(n.greatShare, n.seasGreat, seas), great = met / Mathf.Max(met + (1f - met) * Mathf.Lerp(GreatSweeps, 1f, seas), 1e-6f);
         float raw = Seeded.Storm(seed, i, j, g, 4) < great ? 0.8f + 0.2f * Seeded.Storm(seed, i, j, g, 5) : 0.65f * Seeded.Storm(seed, i, j, g, 5) * Seeded.Storm(seed, i, j, g, 5);
         return Mathf.Clamp01(raw * n.stormDial);
     }
 
     public const float ShowerBelow = 0.3f, ShowerTops = 0.3f;
+    public const float GreatSweeps = 12f;
 
     public static bool Tower(float size) => size >= ShowerBelow;
 
@@ -394,7 +450,7 @@ public static class Storms
         return home + (r > 1f ? off / r : new Vector2(-way.y, way.x)) * r0;
     }
 
-    public static void Gather(int seed, double weather, PaceSettings pace, Vector2 around, float radius, WeatherCells.Systems into)
+    public static void Gather(int seed, double weather, PaceSettings pace, Vector2 around, float radius, WeatherCells.Systems into, float hourShift = 0f)
     {
         double clock = Clock(weather, pace);
         float span = radius + Reach;
@@ -423,35 +479,47 @@ public static class Storms
                 long i = i0 + a, j = j0 + b, c = Column(i, j);
                 var t = TimesOf(seed, c, j, n, seasAt, homeAt, lane);
                 var ground = c == i ? t.ground : Where(seed, i, j);
-                var site = new Site { at = ground, ground = ground };
-                float over = t.over;
-                long b0 = BlockOf(clock - over - CirrusStays - TogetherSpread * t.period, t), b1 = BlockOf(clock + earliest + CirrusRamp + TogetherSpread * t.period, t);
+                var site = new Site { at = ground, ground = ground, from = ground, to = ground };
+                float longest = Over(1f, t.over, t.seas);
+                long b0 = BlockOf(clock - longest - CirrusStays - TogetherSpread * t.period, t), b1 = BlockOf(clock + earliest + CirrusRamp + TogetherSpread * t.period, t);
+                if (StormLine.Only) b1 = b0 - 1;
                 for (long g = b0 * Beat; g < (b1 + 1) * Beat; g++)
                 {
                     if (g % Beat == 0) Spacings(seed, c, j, FloorDiv(g, Beat), t, spacings);
                     if (!Comes(seed, c, j, g, t, spacings, quiet, out double overheadAt)) continue;
                     float u = (float)(clock - overheadAt);
-                    if (u < -(earliest + CirrusRamp) || u > over + CirrusStays) continue;
-                    float size = SizeOf(seed, c, j, g, t, n, homeAt), lead = Lead(size, n);
-                    if (u < -(lead + CirrusRamp)) continue;
-                    var at = Track(seed, t.together ? TogetherKey : c, t.together ? TogetherKey : j, g, ground, steering, Speed(size) * (1f - t.seas) * (u - 0.5f * over), homeAt, guard, n.homeShare, lane, out float fade);
+                    if (u < -(earliest + CirrusRamp) || u > longest + CirrusStays) continue;
+                    float size = SizeOf(seed, c, j, g, t, n, homeAt), lead = Lead(size, n), over = Over(size, t.over, t.seas);
+                    if (u < -(lead + CirrusRamp) || u > over + CirrusStays) continue;
+                    long ki = t.together ? TogetherKey : c, kj = t.together ? TogetherKey : j;
+                    float speed = Speed(size) * (1f - t.seas);
+                    var spot = ClearOfHome(t.together ? ground : Spot(seed, c, j, g, ground, t.seas, homeAt, KeepOff(n, guard)), homeAt, size, n);
+                    var at = Track(seed, ki, kj, g, spot, steering, speed * (u - 0.5f * over), homeAt, guard, n.homeShare, lane, out float fade);
                     float storm = fade * S(-StormRamp, 0f, u) * S(over + StormRamp, over, u);
                     float towers = fade * S(-TowersLead * lead - VeilRamp, 0f, u) * S(over + TowersStay, over, u);
                     float cirrus = fade * S(-lead - CirrusRamp, -lead + 10f, u) * S(over + CirrusStays, over + 60f, u);
-                    if (storm > site.storm || (site.storm <= 0f && towers > site.towers) || (site.storm <= 0f && site.towers <= 0f && towers <= 0f && cirrus > site.cirrus))
+                    var disc = new Disc
                     {
-                        site.key = Key(seed, c, j, g);
-                        site.overheadAt = overheadAt;
-                        site.size = size;
-                        site.at = at;
+                        at = at, size = size, storm = storm, towers = towers, cirrus = cirrus,
+                        high = fade * S(-HighLead * lead - VeilRamp, -HighLead * lead, u) * S(over + VeilsStay, over, u),
+                        mid = fade * S(-MidLead * lead - VeilRamp, -MidLead * lead, u) * S(over + VeilsStay, over, u),
+                    };
+                    float rank = disc.Rank;
+                    if (rank <= site.other.Rank) continue;
+                    disc.from = Track(seed, ki, kj, g, spot, steering, speed * -0.5f * over, homeAt, guard, n.homeShare, lane, out _);
+                    disc.to = Track(seed, ki, kj, g, spot, steering, speed * 0.5f * over, homeAt, guard, n.homeShare, lane, out _);
+                    if (rank <= site.Own.Rank)
+                    {
+                        site.other = disc;
+                        continue;
                     }
-                    site.flash = Mathf.Max(site.flash, Flash(size, storm * Heart(u, over), towers));
-                    site.storm = Mathf.Max(site.storm, storm);
-                    site.towers = Mathf.Max(site.towers, towers);
-                    site.cirrus = Mathf.Max(site.cirrus, cirrus);
-                    site.high = Mathf.Max(site.high, fade * S(-HighLead * lead - VeilRamp, -HighLead * lead, u) * S(over + VeilsStay, over, u));
-                    site.mid = Mathf.Max(site.mid, fade * S(-MidLead * lead - VeilRamp, -MidLead * lead, u) * S(over + VeilsStay, over, u));
+                    site.other = site.Own;
+                    site.Own = disc;
+                    site.key = Key(seed, c, j, g);
+                    site.overheadAt = overheadAt;
+                    site.flash = Flash(size, storm * Heart(u, over), towers);
                 }
+                if (!StormLine.Only) AfternoonStorms.Raise(seed, i, c, j, clock, pace, hourShift, t.together ? 0f : t.kept * (1f - t.seas), n.stormDial, ref site);
                 into.sites[b * ni + a] = site;
             }
     }
@@ -530,9 +598,10 @@ public static class Storms
         return homeAt + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * r;
     }
 
-    static bool Watched(int seed, long c, long j, long g, Vector2 homeAt, in Numbers n)
+    static bool Watched(int seed, long c, long j, long g, Vector2 homeAt, in Numbers n) => Owns(c, j, WatchedAt(seed, g, homeAt, n));
+
+    public static bool Owns(long c, long j, Vector2 p)
     {
-        var p = WatchedAt(seed, g, homeAt, n);
         long wj = (long)System.Math.Round(p.y / RowSpacing), wi = (long)System.Math.Round(p.x / Spacing - wj * 0.5);
         return wj == j && Column(wi, wj) == c;
     }
@@ -573,11 +642,12 @@ public static class Storms
             {
                 var near = Where(seed, i, j) - around;
                 float along = reach2 > 0f ? Mathf.Clamp01(Vector2.Dot(near, downwind) / reach2) : 0f;
-                if ((near - downwind * along).sqrMagnitude > radius * radius) continue;
+                if ((near - downwind * along).sqrMagnitude > (radius + Spacing) * (radius + Spacing)) continue;
                 long c = Column(i, j);
                 var t = TimesOf(seed, c, j, n, seasAt, homeAt, lane);
                 var ground = c == i ? t.ground : Where(seed, i, j);
                 long b0 = BlockOf(clock - after - TogetherSpread * t.period, t), b1 = BlockOf(clock + before + TogetherSpread * t.period, t);
+                if (StormLine.Only) b1 = b0 - 1;
                 for (long g = b0 * Beat; g < (b1 + 1) * Beat; g++)
                 {
                     if (g % Beat == 0) Spacings(seed, c, j, FloorDiv(g, Beat), t, spacings);
@@ -587,12 +657,12 @@ public static class Storms
                     into.Add(new Raised
                     {
                         key = Key(seed, c, j, g),
-                        ground = ground,
+                        ground = ClearOfHome(t.together ? ground : Spot(seed, c, j, g, ground, t.seas, homeAt, KeepOff(n, guard)), homeAt, size, n),
                         way = Way(seed, t.together ? TogetherKey : c, t.together ? TogetherKey : j, g, steering),
                         home = homeAt,
                         overheadAt = overheadAt,
                         size = size,
-                        over = t.over,
+                        over = Over(size, t.over, t.seas),
                         speed = Speed(size) * (1f - t.seas),
                         guard = guard,
                         homeShare = n.homeShare,
@@ -617,12 +687,14 @@ public static class Storms
             for (int a = 0; a < ni; a++)
             {
                 var ground = Where(seed, into.siteI0 + a, into.siteJ0 + b) + moved;
-                into.sites[b * ni + a] = new Site { at = ground, ground = ground };
+                into.sites[b * ni + a] = new Site { at = ground, ground = ground, from = ground, to = ground };
             }
         into.sites[HeldMiddle] = new Site
         {
             at = Where(seed, ci, cj) + moved,
             ground = Where(seed, ci, cj) + moved,
+            from = Where(seed, ci, cj) + moved,
+            to = Where(seed, ci, cj) + moved,
             storm = 1f,
             towers = 1f,
             cirrus = 1f,
@@ -635,7 +707,8 @@ public static class Storms
     }
 
     public const int SpreadSites = 4, HeldSites = 2 * SpreadSites + 3, HeldMiddle = HeldSites * HeldSites / 2;
-    public const float DeckFull = 5000f, DeckEnds = 30000f, RainEnds = 20000f, DeckOvercast = 0.85f, DeckHumidity = 0.9f, DeckRain = 0.85f;
+    public const float DeckBeyond = 1200f, AnvilFrom = 1500f, AnvilBeyond = 14000f, AnvilDownwind = 10000f, DeckOvercast = 0.85f, DeckHumidity = 0.9f, DeckRain = 0.85f, AnvilVeil = 0.8f;
+    const float SpreadsWithin = MostRadius + AnvilBeyond + AnvilDownwind;
 
     public static float Greatness(float size) => S(0.72f, 0.82f, size);
 
@@ -643,31 +716,36 @@ public static class Storms
 
     public static void Add(Vector2 xz, WeatherCells.Systems s, ref WeatherCells.Local l, ref float sized, ref float sizes)
     {
+        if (s.line != null) StormLine.Add(xz, s, ref l, ref sized, ref sizes);
         if (!Cell(xz, s, out long ci, out long cj)) return;
         Spreads(xz, s, ci, cj, ref l);
-        long b0 = System.Math.Max(cj - 2, 0), b1 = System.Math.Min(cj + 2, s.siteNj - 1), a0 = System.Math.Max(ci - 2, 0), a1 = System.Math.Min(ci + 2, s.siteNi - 1);
+        long b0 = System.Math.Max(cj - Around, 0), b1 = System.Math.Min(cj + Around, s.siteNj - 1), a0 = System.Math.Max(ci - Around, 0), a1 = System.Math.Min(ci + Around, s.siteNi - 1);
         for (long b = b0; b <= b1; b++)
             for (long a = a0; a <= a1; a++)
             {
                 var site = s.sites[b * s.siteNi + a];
-                if (site.cirrus <= 0f && site.towers <= 0f) continue;
-                float d = (site.at - xz).magnitude;
-                bool shares = (site.ground - xz).sqrMagnitude < SharesWithin * SharesWithin;
-                if (!shares && d > CloudsWithin) continue;
-                float own = shares ? Share(s, a, b, xz) : 0f, w = Moved(s, a, b, xz, site, own);
-                l.storm = Mathf.Max(l.storm, w * site.storm);
-                sized += w * site.storm;
-                sizes += w * site.storm * site.size;
-                l.cirrus = Mathf.Max(l.cirrus, own * site.cirrus);
-                l.high = Mathf.Max(l.high, own * site.high);
-                l.mid = Mathf.Max(l.mid, own * site.mid);
-                l.overcast = Mathf.Max(l.overcast, w * site.storm * 0.7f);
-                l.humidity = Mathf.Max(l.humidity, w * site.storm);
-                if (site.towers <= 0f) continue;
-                float r = d / (CloudRadius * Mathf.Lerp(0.85f, 1.15f, site.size));
-                l.humidity = Mathf.Max(l.humidity, Mathf.Clamp01(l.humidity + site.towers * Bump(r)));
-                l.tops = Mathf.Max(l.tops, site.towers * Mathf.Lerp(0.6f, 1f, site.size) * Mathf.Lerp(ShowerTops, 1f, S(ShowerMost, ShowerBelow, site.size)) * Bump(r / 0.45f));
+                AddDisc(xz, site.Own, ref l, ref sized, ref sizes);
+                AddDisc(xz, site.other, ref l, ref sized, ref sizes);
             }
+    }
+
+    internal static void AddDisc(Vector2 xz, in Disc disc, ref WeatherCells.Local l, ref float sized, ref float sizes)
+    {
+        if (disc.cirrus <= 0f && disc.towers <= 0f && disc.high <= 0f && disc.mid <= 0f) return;
+        float d = (disc.at - xz).magnitude, r = Radius(disc.size);
+        float own = Signs(xz, disc), w = Rain(d, disc.size);
+        if (own <= 0f && d > r * TopsWide + CloudsBeyond) return;
+        l.storm = Mathf.Max(l.storm, w * disc.storm);
+        sized += w * disc.storm;
+        sizes += w * disc.storm * disc.size;
+        l.cirrus = Mathf.Max(l.cirrus, own * disc.cirrus);
+        l.high = Mathf.Max(l.high, own * disc.high);
+        l.mid = Mathf.Max(l.mid, own * disc.mid);
+        l.overcast = Mathf.Max(l.overcast, w * disc.storm * 0.7f);
+        l.humidity = Mathf.Max(l.humidity, w * disc.storm);
+        if (disc.towers <= 0f) return;
+        l.humidity = Mathf.Max(l.humidity, Mathf.Clamp01(l.humidity + disc.towers * Bump(d / (r * TopsWide + CloudsBeyond))));
+        l.tops = Mathf.Max(l.tops, disc.towers * Mathf.Lerp(0.6f, 1f, disc.size) * Mathf.Lerp(ShowerTops, 1f, S(ShowerMost, ShowerBelow, disc.size)) * Bump(d / (r * TopsWide)));
     }
 
     static void Spreads(Vector2 xz, WeatherCells.Systems s, long ci, long cj, ref WeatherCells.Local l)
@@ -677,29 +755,35 @@ public static class Storms
             for (long a = a0; a <= a1; a++)
             {
                 var site = s.sites[b * s.siteNi + a];
-                if (site.storm <= 0f || site.size < 0.72f) continue;
-                float d = (site.at - xz).magnitude;
-                if (d >= DeckEnds) continue;
-                float great = Greatness(site.size) * site.storm, deck = great * Spread(d, DeckFull, DeckEnds), rain = great * Spread(d, DeckFull * 0.8f, RainEnds);
-                l.spreadDeck = Mathf.Max(l.spreadDeck, deck);
-                l.spreadRain = Mathf.Max(l.spreadRain, rain);
+                SpreadOf(xz, site.Own, ref l);
+                SpreadOf(xz, site.other, ref l);
             }
+    }
+
+    internal static void SpreadOf(Vector2 xz, in Disc disc, ref WeatherCells.Local l)
+    {
+        if (disc.storm <= 0f || disc.size < 0.72f) return;
+        float d = (disc.at - xz).magnitude;
+        if (d >= SpreadsWithin) return;
+        float r = Radius(disc.size), great = Greatness(disc.size) * disc.storm;
+        l.spreadDeck = Mathf.Max(l.spreadDeck, great * Spread(d, r, r + DeckBeyond));
+        l.spreadRain = Mathf.Max(l.spreadRain, great * Spread(d, r - RainEdge, r + RainEdge));
+        var drift = disc.to - disc.from;
+        var anvilAt = disc.at + (drift.sqrMagnitude > 1f ? drift.normalized * AnvilDownwind : Vector2.zero);
+        l.spreadAnvil = Mathf.Max(l.spreadAnvil, great * Spread((anvilAt - xz).magnitude, r + AnvilFrom, r + AnvilBeyond));
     }
 
     public static float StormAt(Vector2 xz, WeatherCells.Systems s)
     {
-        if (!Cell(xz, s, out long ci, out long cj)) return 0f;
-        float storm = 0f;
-        long b0 = System.Math.Max(cj - 2, 0), b1 = System.Math.Min(cj + 2, s.siteNj - 1), a0 = System.Math.Max(ci - 2, 0), a1 = System.Math.Min(ci + 2, s.siteNi - 1);
+        float storm = s.line != null ? StormLine.StormAt(xz, s) : 0f;
+        if (!Cell(xz, s, out long ci, out long cj)) return storm;
+        long b0 = System.Math.Max(cj - Around, 0), b1 = System.Math.Min(cj + Around, s.siteNj - 1), a0 = System.Math.Max(ci - Around, 0), a1 = System.Math.Min(ci + Around, s.siteNi - 1);
         for (long b = b0; b <= b1; b++)
             for (long a = a0; a <= a1; a++)
             {
                 var site = s.sites[b * s.siteNi + a];
-                if (site.storm <= 0f) continue;
-                bool shares = (site.ground - xz).sqrMagnitude < SharesWithin * SharesWithin;
-                if (!shares && (site.at - xz).magnitude > CloudsWithin) continue;
-                float own = shares ? Share(s, a, b, xz) : 0f;
-                storm = Mathf.Max(storm, Moved(s, a, b, xz, site, own) * site.storm);
+                if (site.storm > 0f) storm = Mathf.Max(storm, Rain((site.at - xz).magnitude, site.size) * site.storm);
+                if (site.other.storm > 0f) storm = Mathf.Max(storm, Rain((site.other.at - xz).magnitude, site.other.size) * site.other.storm);
             }
         return storm;
     }
@@ -711,14 +795,12 @@ public static class Storms
         i = ci + s.siteI0;
         j = cj + s.siteJ0;
         float best = 0f;
-        long b0 = System.Math.Max(cj - 2, 0), b1 = System.Math.Min(cj + 2, s.siteNj - 1), a0 = System.Math.Max(ci - 2, 0), a1 = System.Math.Min(ci + 2, s.siteNi - 1);
+        long b0 = System.Math.Max(cj - Around, 0), b1 = System.Math.Min(cj + Around, s.siteNj - 1), a0 = System.Math.Max(ci - Around, 0), a1 = System.Math.Min(ci + Around, s.siteNi - 1);
         for (long b = b0; b <= b1; b++)
             for (long a = a0; a <= a1; a++)
             {
                 var site = s.sites[b * s.siteNi + a];
-                if (site.storm <= 0f && site.towers <= 0f) continue;
-                if ((site.ground - xz).sqrMagnitude >= SharesWithin * SharesWithin) continue;
-                float v = Moved(s, a, b, xz, site, Share(s, a, b, xz)) * Mathf.Max(site.storm, 0.001f * site.towers);
+                float v = Mathf.Max(Strength(xz, site.Own), Strength(xz, site.other));
                 if (v <= best) continue;
                 best = v;
                 i = a + s.siteI0;
@@ -727,30 +809,18 @@ public static class Storms
         return true;
     }
 
-    const float SharesWithin = 1.25f * Spacing, CloudsWithin = 1.15f * CloudRadius;
+    static float Strength(Vector2 xz, in Disc disc) =>
+        disc.storm <= 0f && disc.towers <= 0f ? 0f : Mathf.Max(Rain((disc.at - xz).magnitude, disc.size), 0.5f * Signs(xz, disc)) * Mathf.Max(disc.storm, 0.001f * disc.towers);
+
+    const int Around = 3;
+    const float CloudsBeyond = 1500f;
 
     static bool Cell(Vector2 xz, WeatherCells.Systems s, out long ci, out long cj)
     {
         float fj = xz.y / RowSpacing, fi = xz.x / Spacing - fj * 0.5f;
         ci = (long)System.Math.Round(fi) - s.siteI0;
         cj = (long)System.Math.Round(fj) - s.siteJ0;
-        return s.siteNi > 0 && ci >= 1 && cj >= 1 && ci < s.siteNi - 1 && cj < s.siteNj - 1;
-    }
-
-    static float Moved(WeatherCells.Systems s, long a, long b, Vector2 xz, in Site site, float own) =>
-        own <= 0f || site.storm <= 0f || site.at == site.ground ? own : Mathf.Min(own, Share(s, a, b, xz - site.at + site.ground));
-
-    static float Share(WeatherCells.Systems s, long a, long b, Vector2 p)
-    {
-        float d = (s.sites[b * s.siteNi + a].ground - p).magnitude, other = float.MaxValue;
-        long b0 = System.Math.Max(b - 1, 0), b1 = System.Math.Min(b + 1, s.siteNj - 1), a0 = System.Math.Max(a - 1, 0), a1 = System.Math.Min(a + 1, s.siteNi - 1);
-        for (long y = b0; y <= b1; y++)
-            for (long x = a0; x <= a1; x++)
-            {
-                if (x == a && y == b) continue;
-                other = Mathf.Min(other, (s.sites[y * s.siteNi + x].ground - p).magnitude);
-            }
-        return S(-Edge, Edge, other - d);
+        return s.siteNi > 0 && ci >= 0 && cj >= 0 && ci < s.siteNi && cj < s.siteNj;
     }
 
     public static bool SiteAt(long i, long j, WeatherCells.Systems s, out Site site)
@@ -768,6 +838,28 @@ public static class Storms
 
     public static long Column(long i, long j) => World.Column(i, j * 0.5, Spacing, SitesAround);
 
+    static Vector2 Spot(int seed, long c, long j, long g, Vector2 ground, float seas, Vector2 home, float keepOff)
+    {
+        var off = (1f - seas) * new Vector2((Seeded.Storm(seed, c, j, g, 12) - 0.5f) * Spacing, (Seeded.Storm(seed, c, j, g, 13) - 0.5f) * RowSpacing);
+        float from = World.Distance(ground, home);
+        return from < keepOff && World.Distance(ground + off, home) < from ? ground - off : ground + off;
+    }
+
+    public static float HomeClear(float size, PaceSettings pace) => HomeClear(size, new Numbers(pace));
+
+    static float HomeClear(float size, in Numbers n) => n.homeKm * 1000f + Radius(size) + RainEdge;
+
+    static Vector2 ClearOfHome(Vector2 spot, Vector2 home, float size, in Numbers n)
+    {
+        if (n.homeShare > 0f) return spot;
+        var near = World.Near(home, spot);
+        var off = spot - near;
+        float d = off.magnitude, need = HomeClear(size, n);
+        return d >= need ? spot : near + (d > 1f ? off / d : Vector2.right) * need;
+    }
+
+    static float KeepOff(in Numbers n, float guard) => n.homeShare < 1f ? guard + Spacing : 0f;
+
     static Vector2 Where(int seed, long i, long j)
     {
         long c = Column(i, j);
@@ -776,6 +868,8 @@ public static class Storms
 
     const int SitesApart = 1 << 9, PeriodsApart = 1 << 12;
     const uint IdMask = 0x3fffffffu;
+
+    public static int KeyOf(int seed, long i, long j, long g) => Key(seed, i, j, g);
 
     static int Key(int seed, long i, long j, long g)
     {

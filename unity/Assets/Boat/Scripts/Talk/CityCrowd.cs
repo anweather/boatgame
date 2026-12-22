@@ -836,16 +836,35 @@ public sealed class CityCrowd
 
     public CrowdDay Day(int day, DaySky sky = null, Settlement stock = null)
     {
+        bool fair = sky == null && stock == null;
+        if (fair && lastFair is { } was && was.day == day) return was.cd;
         sky ??= DaySky.Fair();
         string key = Key(day, sky, stock);
         lock (guard)
         {
-            if (days.TryGetValue(key, out var cd)) return cd;
-            cd = Prepare(day, sky, stock);
-            days[key] = cd;
+            if (!days.TryGetValue(key, out var cd))
+            {
+                cd = Prepare(day, sky, stock);
+                days[key] = cd;
+            }
+            if (fair) lastFair = new FairDay(day, cd);
             return cd;
         }
     }
+
+    sealed class FairDay
+    {
+        public readonly int day;
+        public readonly CrowdDay cd;
+
+        public FairDay(int day, CrowdDay cd)
+        {
+            this.day = day;
+            this.cd = cd;
+        }
+    }
+
+    volatile FairDay lastFair;
 
     CrowdDay Prepare(int day, DaySky sky, Settlement stock)
     {
@@ -1000,7 +1019,7 @@ public sealed class CityCrowd
     }
 
     public int Seen(double world, Vector2 eye, float reach, List<CrowdFigure> into, DaySky sky = null, Settlement stock = null, int most = -1) =>
-        Seen((int)folk.talk.Day(world), folk.talk.HourAt(world), eye, reach, into, sky, stock, most);
+        Seen((int)folk.talk.Day(world, eye), folk.talk.HourAt(world, eye), eye, reach, into, sky, stock, most);
 
     public int Seen(int day, float hour, Vector2 eye, float reach, List<CrowdFigure> into, DaySky sky = null, Settlement stock = null, int most = -1)
     {
@@ -1012,8 +1031,10 @@ public sealed class CityCrowd
         int b = Mathf.Clamp(Mathf.FloorToInt(Mathf.Clamp(hour, 0f, 24f) / s.bucketHours), 0, buckets - 1);
         int i0 = Mathf.FloorToInt((eye.x - reach) / s.indexMetres), i1 = Mathf.FloorToInt((eye.x + reach) / s.indexMetres);
         int j0 = Mathf.FloorToInt((eye.y - reach) / s.indexMetres), j1 = Mathf.FloorToInt((eye.y + reach) / s.indexMetres);
-        var taken = new HashSet<int>();
-        var near = new List<(float d, int who, CrowdFigure f)>();
+        var taken = seenTaken ??= new HashSet<int>();
+        var near = seenNear ??= new List<(float d, int who, CrowdFigure f)>();
+        taken.Clear();
+        near.Clear();
         float r2 = reach * reach;
         for (int j = j0; j <= j1; j++)
             for (int i = i0; i <= i1; i++)
@@ -1028,8 +1049,13 @@ public sealed class CityCrowd
                     if (d <= r2) near.Add((d, who, f));
                 }
             }
-        near.Sort((x, y) => x.d != y.d ? x.d.CompareTo(y.d) : x.who.CompareTo(y.who));
+        near.Sort(Nearer);
         for (int k = 0; k < near.Count && k < most; k++) into.Add(near[k].f);
         return into.Count;
     }
+
+    [System.ThreadStatic] static HashSet<int> seenTaken;
+    [System.ThreadStatic] static List<(float d, int who, CrowdFigure f)> seenNear;
+
+    static readonly System.Comparison<(float d, int who, CrowdFigure f)> Nearer = (x, y) => x.d != y.d ? x.d.CompareTo(y.d) : x.who.CompareTo(y.who);
 }

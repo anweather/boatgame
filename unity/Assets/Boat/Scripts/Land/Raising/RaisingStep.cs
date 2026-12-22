@@ -6,6 +6,7 @@ using UnityEngine;
 public abstract class RaisingStep
 {
     public virtual int MakeOrder => 0;
+    public virtual bool MadeFromThePlanAlone => false;
     public virtual int RaiseOrder => 0;
     public virtual int DrawRound => 0;
 
@@ -18,11 +19,18 @@ public abstract class RaisingStep
     public virtual void End(Islands islands) { }
     public virtual void Make(RaisedIsland island) { }
     public virtual void Raise(RaisedIsland island) { }
+
+    public virtual IEnumerable RaiseInParts(RaisedIsland island)
+    {
+        Raise(island);
+        yield break;
+    }
     public virtual IEnumerable Later(RaisedIsland island) { yield break; }
     public virtual IEnumerable<Mesh> Solids(RaisedIsland island) => System.Array.Empty<Mesh>();
     public virtual void Collide(RaisedIsland island) { }
     public virtual void Looked(Islands islands, Vector2 eye) { }
     public virtual bool HidesNear(RaisedIsland island, float away) => false;
+    public virtual bool Busy(RaisedIsland island) => false;
     public virtual void EveryFrame(Islands islands) { }
     public virtual void Draw(RaisedIsland island, Camera eye) { }
     public virtual void Drop(RaisedIsland island) { }

@@ -9,23 +9,20 @@ public sealed class BoatFire
     public readonly BoatDesign design;
     public readonly Patches set;
     public readonly PatchWeather weather;
+    readonly BoatSoak soak;
     public readonly PatchFire fire;
     public readonly Bilge bilge;
     public readonly Sail[] sails;
 
-    readonly int[] hull;
-    readonly int[][] sailPatches;
-    readonly Patches.Skin[] masts;
-    readonly float[] smokedAt;
-    readonly bool[] down, floors;
-    float given;
+    public readonly FireHarm harm;
+    readonly bool[] floors;
 
-    public double FirstSmoke { get; private set; } = -1.0;
-    public int Holes { get; private set; }
-    public int Leaks { get; private set; }
-    public float HoleLitres { get; private set; }
-    public float Seconds => (float)set.Seconds;
-    public float HarmAfter => set.Rules[PatchRule.HarmAfter];
+    public double FirstSmoke => harm.FirstSmoke;
+    public int Holes => harm.Holes;
+    public int Leaks => harm.Leaks;
+    public float HoleLitres => harm.HoleLitres;
+    public float Seconds => harm.Seconds;
+    public float HarmAfter => harm.HarmAfter;
 
     public BoatFire(BoatDesign design, Patches set, Bilge bilge, Sail[] sails)
     {
@@ -34,23 +31,9 @@ public sealed class BoatFire
         this.bilge = bilge;
         this.sails = sails ?? new Sail[0];
         weather = new PatchWeather(set);
+        soak = new BoatSoak(weather, set, design == BoatDesign.Ship);
         fire = new PatchFire(weather);
-        smokedAt = new float[set.Count];
-        System.Array.Fill(smokedAt, -1f);
-        var bySail = new List<int>[Mathf.Max(1, this.sails.Length)];
-        for (int m = 0; m < bySail.Length; m++) bySail[m] = new List<int>();
-        masts = new Patches.Skin[bySail.Length];
-        foreach (var skin in set.Skins)
-        {
-            var (part, mast) = BoatPatches.RoleOf(skin);
-            if (part == BoatPatches.Part.Sail && mast < bySail.Length)
-                for (int i = skin.first; i < skin.End; i++) bySail[mast].Add(i);
-            else if (part == BoatPatches.Part.Mast && mast < masts.Length) masts[mast] = skin;
-        }
-        hull = HullOf(set);
-        sailPatches = new int[bySail.Length][];
-        for (int m = 0; m < bySail.Length; m++) sailPatches[m] = bySail[m].ToArray();
-        down = new bool[masts.Length];
+        harm = new FireHarm(set, this.sails);
         floors = new bool[set.Skins.Count];
         foreach (var skin in set.Skins) floors[skin.index] = IsFloor(set, skin);
     }
@@ -58,57 +41,22 @@ public sealed class BoatFire
     public static System.Func<Vector3, float> StillSea(float level, float heelDegrees) =>
         at => level + at.x * Mathf.Tan(heelDegrees * Mathf.Deg2Rad);
 
-    public float BilgeLevel => bilge == null || bilge.Water <= 1e-5f ? float.NegativeInfinity : bilge.Floored ? bilge.FloorY + bilge.Depth : bilge.Surface.height;
+    public float BilgeLevel => BoatSoak.BilgeLevel(bilge);
 
     public void Step(float rain, float sun, float wind, float heelDegrees, System.Func<Vector3, float> seaAt, float spray = -1f)
     {
         fire.Roll(heelDegrees);
-        weather.SoakUnder(seaAt, spray);
-        float level = BilgeLevel;
-        if (!float.IsNegativeInfinity(level)) weather.SoakUnderLevel(level);
+        soak.Soak(seaAt, BilgeLevel, spray);
         fire.Step(rain, sun, wind);
-        Watch();
-        Harm(seaAt);
+        harm.Watch();
+        harm.Harm(bilge, seaAt);
     }
 
-    void Watch()
-    {
-        float now = Seconds;
-        for (int i = 0; i < smokedAt.Length; i++)
-        {
-            if (smokedAt[i] >= 0f || !set.Smokes(i) && !set.Caught(i)) continue;
-            smokedAt[i] = now;
-            if (FirstSmoke < 0.0) FirstSmoke = now;
-        }
-    }
+    public float SmokedAt(int i) => harm.SmokedAt(i);
 
-    public float SmokedAt(int i) => smokedAt[i];
+    public bool Harms(int i) => harm.Harms(i);
 
-    public bool Harms(int i) => set.Broken(i) || set.BurntThrough(i) && smokedAt[i] >= 0f && Seconds - smokedAt[i] >= HarmAfter;
-
-    public void Harm(System.Func<Vector3, float> seaAt)
-    {
-        var (holes, leaks, litres) = Leak(set, hull, Harms, seaAt);
-        Holes = holes;
-        Leaks = leaks;
-        HoleLitres = litres;
-        given = Give(bilge, given, litres);
-        for (int m = 0; m < sails.Length && m < sailPatches.Length; m++)
-        {
-            var list = sailPatches[m];
-            if (list.Length == 0 || sails[m] == null) continue;
-            int burnt = 0;
-            foreach (int i in list)
-                if (Harms(i)) burnt++;
-            sails[m].Burn(burnt / (float)list.Length);
-        }
-        for (int m = 0; m < masts.Length; m++)
-        {
-            if (down[m] || masts[m] == null || !BurntRound(masts[m])) continue;
-            down[m] = true;
-            if (m < sails.Length && sails[m] != null) sails[m].SplitMast();
-        }
-    }
+    public void Harm(System.Func<Vector3, float> seaAt) => harm.Harm(bilge, seaAt);
 
     public static int[] HullOf(Patches set)
     {
@@ -135,29 +83,14 @@ public sealed class BoatFire
         return (holes, leaks, under * Bilge.HoledBy(HoleIsABlowOf));
     }
 
-    public static float Give(Bilge bilge, float given, float litres)
+    public static void Give(Bilge bilge, float litres)
     {
-        if (bilge == null || bilge.Hold <= 0f) return given;
-        bilge.holed = Mathf.Max(0f, bilge.holed - given + litres);
-        return litres;
+        if (bilge == null || bilge.Hold <= 0f) return;
+        bilge.holed = Mathf.Max(0f, bilge.holed - bilge.burnt + litres);
+        bilge.burnt = litres;
     }
 
     public static float UnderShare(Vector3 at, float size, System.Func<Vector3, float> seaAt) => Mathf.Clamp01((seaAt(at) - (at.y - size * 0.5f)) / size);
-
-    bool BurntRound(Patches.Skin mast)
-    {
-        for (int r = 0; r < mast.rows; r++)
-        {
-            bool round = true;
-            for (int c = 0; c < mast.cols && round; c++)
-            {
-                int i = mast.At(c, r);
-                round = i >= 0 && Harms(i);
-            }
-            if (round) return true;
-        }
-        return false;
-    }
 
     public const float ThroughReach = 0.3f;
 
@@ -207,17 +140,9 @@ public sealed class BoatFire
         return under > 0;
     }
 
-    public bool MastDown(int m) => m >= 0 && m < down.Length && down[m];
+    public bool MastDown(int m) => harm.MastDown(m);
 
-    public float SailLost(int m) => m >= 0 && m < sails.Length && sails[m] != null ? sails[m].Burnt : 0f;
+    public float SailLost(int m) => harm.SailLost(m);
 
-    public int HullBurnt => CountOf(hull, set.BurntThrough);
-
-    static int CountOf(int[] list, System.Func<int, bool> which)
-    {
-        int c = 0;
-        foreach (int i in list)
-            if (which(i)) c++;
-        return c;
-    }
+    public int HullBurnt => harm.HullBurnt;
 }

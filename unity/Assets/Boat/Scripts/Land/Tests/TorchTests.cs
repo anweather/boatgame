@@ -48,6 +48,16 @@ public class TorchTests
     }
 
     [Test]
+    public void ATorchSmokesDarkByDayAndPaleByNight()
+    {
+        Assert.AreEqual(1f, Torches.Daylight(12f));
+        Assert.AreEqual(0f, Torches.Daylight(22f));
+        Assert.AreEqual(0f, Torches.Daylight(4f));
+        Assert.AreEqual(0.5f, Torches.Daylight(7f), 1e-5f);
+        Assert.Less(Torch.DaySmoke.grayscale, Torch.NightSmoke.grayscale);
+    }
+
+    [Test]
     public void TheDocksBurnFromDuskToDawn()
     {
         Assert.IsTrue(Torches.LitByTheVillage(21f));

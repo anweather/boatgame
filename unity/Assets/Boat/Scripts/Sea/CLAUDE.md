@@ -6,7 +6,9 @@ in `Boat.World`, which the sea answers, R29) or the sea's
 sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
 
 - **Faces:** `SeaFaces`: the hulls, the crew who swim, the islands' seed and surf beds, filled by the game
-  (`Play/SeaFacesFilled.cs`); `SeaHeightSources` for what adds to the water; it answers the hull's `IWaterSurface` and `IBreakingWater` (`Sea`,
+  (`Play/SeaFacesFilled.cs`); `SeaHeightSources` for what adds to the water; `SeaDangers` (R46), the one list of dangers at a place that come
+  and go (a cast iceberg, a rogue wave: where, how far, until when), put by what made them (the meteor) and read by
+  anything (the hurry, `Play/HurryDangers`), empty at each session's start; it answers the hull's `IWaterSurface` and `IBreakingWater` (`Sea`,
   `SeaAhead`, `SeaInScene`, `OpenSea`), its breaking crests' numbers at a gale from the hull's `BreakingWater`. **Handed (R27):**
   what uses the sea holds its face, `ISea` (`ISeaLevel`: there, the level, the height at a place; `ISeaWind`: the weather,
   the wind and its gusts; the surface a hull floats on and its breaking crests), in a field set at start, `theSea =
@@ -21,10 +23,13 @@ sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
   calm water at level 0, and what only a drawn sea answers (`SampleMany`, the breaking crests, `CrestVelocity`) throws, naming it.
 - **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Air`, `Boat.Far`, `Boat.Sky`; Burst, Collections, Mathematics.
 - **Shaders:** `Shaders/`: `Sea.shader` with `SeaNear.hlsl` (the only sea code that reads the screen) and `SeaFar.hlsl` (with, F23, the far sea's waves as a pattern from height, `FarWaves`, its plan `FarWaves.cs` in the core, `FarWavesTests`), `SeaWaves.hlsl`
-  (the land's `WetSand` and the Editor's `SurfCheck.compute` include it), `SeaRingWaves.hlsl`, `SeaGust.hlsl` (the look's sway
-  includes it), `FoamStreaks.hlsl`, `Underwater.hlsl` (the land and the reef include it), `Spray`, `Wake`, `Underwater`, `WindLine`,
-  and the computes `SeaFoam`, `SmallWaves`, `WetSand`. **Tests:** `core/Tests.Sea/` (11 files), and
-  its Unity tests in `Tests/`, its own test assembly `Boat.Sea.Tests` (R26): `StormSwellTests`, `SwellBendTests`, `CalmWaterTests`, `WetSandBindingTests`, `SeaCliffsTests`.
+  (the land's `WetSand` and the Editor's `SurfCheck.compute` include it), `SeaRingWaves.hlsl`, `SeaWhirlpools.hlsl` (the whirlpools' dip and spiral foam, B162), `SeaGust.hlsl` (the look's sway
+  includes it), `FoamStreaks.hlsl`, `Underwater.hlsl` (the land and the reef include it), `SeaKeptOut.hlsl` (the hull the sea and the wind lines are kept out of), `Spray`, `Wake`, `Underwater`, `WindLine`,
+  and the computes `SeaFoam`, `SmallWaves`, `WetSand`. **Tests:** `core/Tests.Sea/` (15 files, `SeaDangersTests` among them), and
+  its Unity tests in `Tests/`, its own test assembly `Boat.Sea.Tests` (R26): `StormSwellTests`, `SwellBendTests`, `CalmWaterTests`, `WetSandBindingTests`, `SeaCliffsTests`, `SeaKeptOutTests`,
+  `SprayCloudsStillTests`.
+- **Under the water (#1505):** the water's colour (`Underwater.water`, a deep blue) loses its red, green and blue by depth at their own rates (`Underwater.Deepened`, `FallsByColour` times `lightFalls`), so it goes bluer and darker the deeper, still lit at 20 m; the sun's light bent down by the water glows toward it (`Underwater.hlsl` `UnderSunSeen`, `_UnderGlow`); the surface from below is the sky through its window and the water's own light outside it, rippled by the small waves' slopes (`Sea.shader`, `UnderRippled`, `UnderWindowFrom` to `UnderWindowFull`). Views `tools/views/sky/e1493-underwater-views.txt`.
+- **The waterline (#1506):** while the eye is within `WaterlinePlan.Within` of the surface `Waterline` puts a sheet just past the near plane (`Shaders/Waterline.shader`) that cuts the view where the water stands on it (its height and slope from three samples round the eye, a small wobble), the far side drawn as the water or as the sky's probe, a thin bright edge between; crossing the surface either way throws a splash of drops (`SplashDrops`), and drops run down the view for `DropsFor` after coming up. Sums in `WaterlinePlan` (`core/Tests.Sea/WaterlinePlanTests.cs`).
 - **Water in the air:** `Spray` (specks, rain), `SprayClouds` (clouds off breaking crests, plumes at the cliffs `SeaCliffs` finds, B160).
 - **Scene part:** `Editor/SeaPart.cs` (the sea and what works on it) and `Editor/UnderSeaPart.cs`, in `Boat.Parts` by
   `Editor/Boat.Parts.asmref`; the parts load the computes by path (`Assets/Boat/Scripts/Sea/Shaders/...`).
@@ -34,4 +39,39 @@ sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
   `SeaWaves`' own, read through read-only views; `Lags` and `Memory` read-only (`../../../../docs/sea-and-waves.md`).
 - **Gotchas:** the waves' sums are the same in C# and `SeaWaves.hlsl`; change both; a material keeps the numbers it was first
   given, so the part sets them; the sea may not name the land or the boats, only its faces.
+- **A wave's numbers (`SeaWaves.Wave`):** its way (a unit vector in x and z), its wavenumber `k` (2 pi over the
+  wavelength), its height `a` (half from crest to trough), its sharpness `Q` and its angular speed. The significant
+  height is 4 sqrt(sum a^2 / 2); `SignificantHeight`, the sea as drawn, is about the mean of the highest third of the
+  waves, and `FloatedHeight`, the waves boats float on, a little under it. The heights by wind strength are a
+  fetch-limited sea up to a gale (frightening, not absurd) and the open ocean's in a storm past it.
+- **The edge of the drawn list:** a wave at the edge of the list is drawn and floated on at less than its height, down
+  to nothing for the first one left out, so the list can change without a step in the sea.
+- **The height at a place (`SeaWaves.Sample`):** the waves move points sideways too, so it finds the resting point
+  whose moved place lands on (x, z) by a few fixed-point steps; they converge while no wave loops over.
+- **The remembered sea (`Sea.Mix`):** worked out at whole ticks of the shared clock and blended between, so it is the
+  same on every machine; `Update` and `FixedUpdate` read the clock a little apart, so a time just past a tick keeps
+  it. It goes by the world's time, as the weather does: hurried on, the sea follows the hurried weather. Set by
+  hand, it changes at once out of Play mode and the first time, else eases over a few seconds.
+- **Rougher under a storm (`Sea.Rough`, `SeaRough` in `SeaWaves.hlsl`):** every wave of the bank stands so many times
+  as high at a place as over the view, from half to twice (as far as steepness lets the same waves be scaled), in the
+  shader and on the CPU alike, so a boat over there floats on the water drawn there; a storm counts as 2.6 strengths
+  more wind, as the shader's foam does. A storm's own long waves come only when the view, and the bank, are under it.
+- **Nothing swims:** the ripples' layers are carried along by their drift each frame, never laid out afresh from the
+  wind, so a turning wind does not swing the pattern round the world's middle; each moves at its own pace, so they
+  never move as one sheet. The squares round the view (the foam's, the wake's) and the sea's mesh (a little ahead of
+  the camera) move by whole texels or steps, so nothing in them blurs or swims. The mesh's bounds are widened so the
+  waves' lift and push never get it culled at the view's edge.
+- **The small waves (`SmallWaves`):** no square's side is a whole multiple of another's, so their repeats never line
+  up; every wave's speed is a whole multiple of one turn in `Loop` seconds, so the clock loops without a jump; a
+  square holds waves from four of its texels long up to where the next bigger square takes over, with equal slope in
+  every octave of wavelength (a slope variance of 1 over them all); the mesh's place in each square's repeat is
+  worked out in double precision. `SmallWaves.compute` gets four real fields from one transform, two to a complex
+  number. The share of the slope variance left in each smaller copy of a texture (`_SeaDetailKept`) is what the
+  sea's shader lights as roughness instead.
+- **The wake's height is held** within a hand's breadth or two (`Wake.shader`): a thin deep body would else throw up a
+  wall.
+- **The sea's shader draws after everything solid** (it reads the camera's opaque and depth textures), yet writes
+  depth and draws before other see-through things. It needs Forward+'s reflection-probe keywords
+  (`_CLUSTER_LIGHT_LOOP`, the probe blending and box projection) or it reads a stale default sky in place of the sky's
+  probe and never shows the sunset. What it reads: `../../../../docs/sea-and-waves.md`, "How the sea is drawn".
 - **Doc:** `../../../../docs/sea-and-waves.md`.

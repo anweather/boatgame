@@ -76,4 +76,22 @@ public class ShipWalkTests
         Assert.That(edge.y, Is.EqualTo(ShipPlan.MainDeck).Within(1e-4f), "never down the hatch's side");
         TestContext.Out?.WriteLine($"held: at the mast z {at.z:0.00}, at the rail x {side.x:0.00}, at the cabin z {cabin.z:0.00}, at the hatch x {edge.x:0.00}");
     }
+
+    [Test]
+    public void ABattenedHatchStopsABodyOnTheStairAndOpenedTheWayIsClear()
+    {
+        var h = ShipPlan.Hatch;
+        float main = ShipPlan.MainDeck, lower = ShipPlan.LowerDeck;
+        var at = new Vector3(0f, lower, h.foot.z + 0.3f);
+        var top = new Vector3(0f, main, h.head.z - 0.4f);
+        for (int i = 0; i < 400; i++) at = ShipWalk.Step(at, at + (top - at).normalized * Pace, hatchShut: true);
+        Assert.That(at.y + ShipWalk.Head, Is.LessThanOrEqualTo(main + Pace), $"stopped under the cover at ({at.x:0.00}, {at.y:0.00}, {at.z:0.00})");
+        Assert.That(at.y, Is.GreaterThan(lower + 0.05f), "climbed the stair until the head met the cover");
+        var down = at;
+        for (int i = 0; i < 400; i++) down = ShipWalk.Step(down, down + (new Vector3(0f, lower, h.foot.z + 0.6f) - down).normalized * Pace, hatchShut: true);
+        Assert.That(down.y, Is.EqualTo(lower).Within(0.01f), "back down the stair under the cover");
+        var open = new Vector3(0f, lower, h.foot.z + 0.3f);
+        for (int i = 0; i < 400; i++) open = ShipWalk.Step(open, open + (top - open).normalized * Pace);
+        Assert.That(open.y, Is.EqualTo(main).Within(0.01f), "the hatch open, the way up is clear");
+    }
 }

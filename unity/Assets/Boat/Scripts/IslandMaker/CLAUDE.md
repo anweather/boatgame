@@ -3,16 +3,16 @@
 ## As a module (R25)
 
 - **Is:** `Boat.IslandMaker` (T111): islands from recipes and biomes, and the great cities' plans (`City/`), knowing nothing of the game. Its game-facing files are `../MadeIslands/` (`Boat.MadeIslands`).
-- **Faces:** none: the game takes its islands through `../MadeIslands/`. **May reference:** `Boat.World`, `Boat.Materials` (M04: each city look is the material library's, in its kind or under its city's layer, `CityLooks`) (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none (the city's are in `Assets/Boat/Shaders/` until the city is cut). **Tests:** `core/Tests.Islandmaker/` (88 files), its Unity tests in `Tests/`, its own test assembly `Boat.IslandMaker.Tests` (R26): `MadeIslandStepsCostTests`, `IslandGrowthTests`, `MadeIslandsAsChartedTests`. **Scene part:** none.
+- **Faces:** none: the game takes its islands through `../MadeIslands/`. **May reference:** `Boat.World`, `Boat.Paths` (the worn paths it hands), `Boat.Materials` (M04: each city look is the material library's, in its kind or under its city's layer, `CityLooks`), `Boat.CityKindFaces`, `Boat.Kit` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Shaders:** none (the city's are in `Assets/Boat/Shaders/` until the city is cut). **Tests:** `core/Tests.Islandmaker/` (92 files), its Unity tests in `Tests/`, its own test assembly `Boat.IslandMaker.Tests` (R26): `MadeIslandStepsCostTests`, `IslandGrowthTests`, `MadeIslandsAsChartedTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- <census|sheet|city ...>` (`../../../../../tools/CLAUDE.md`). The rest of this file is its detail and its gotchas.
 
 Plain C# built in the core (`core/World/World.csproj` takes every file here), and in Unity its own assembly,
-`Boat.IslandMaker` (T111), which uses only `Boat.World` (`../World/`: `World`, `Seeded`): the four files that face the
-game (`MadeIslands`, `MadeGround` in it, `Growth`, `NearestCity`, `MadeIslandsInPlay`) are in `../MadeIslands/`, still
-this module's (`tools/work/modules.txt`), in the game's assembly. Tested in
-`core/Tests.Islandmaker/IslandMakerTests.cs`, drawn by `core/Islands`. It uses only the `world` module (`Seeded`, `World`);
-the game uses it only behind the switch (I07, below); otherwise the islands in play are `IslandPlan`'s four kinds.
+`Boat.IslandMaker` (T111), which uses `Boat.World` (`../World/`: `World`, `Seeded`) and the assemblies above: the files that face the
+game (`MadeIslands`, `MadeGround` in it, `Growth`, `NearestCity`, `MadeIslandsInPlay`, the valley isle's) are in `../MadeIslands/`, still
+this module's (`tools/work/modules.txt`), in their own assembly, `Boat.MadeIslands`. Tested in
+`core/Tests.Islandmaker/IslandMakerTests.cs`, drawn by `core/Islands`. The game's made islands and cities come only behind the switch (I07, below); otherwise the islands in play are `IslandPlan`'s
+kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid`) in every game.
 
 ## Its face
 
@@ -25,7 +25,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   shore's canoes and racks, the bare ground, and every household's things (the kit's island kinds, `HomeThingKit`);
   `HomeVillageTests`, drawn by `home-village <folder> [seed]`. Its ground (`HomeVillageGround`, `HomeVillageGroundTests`): a half-metre map of trodden, worn, damp and drip, the kit stain's heights (none inside a walled hut or over the sea) and the plants tucked at the huts; the game draws it into the island's ground through `IslandPlan.VillageGround` (`LandPlan/VillageGroundMap`), which takes the village's clearing disc and blanket grass clear away; `home-village` also writes `ground.png`. Drawn in play by the city's `HomeVillageDrawn` (the long houses on posts with
   woven walls, rafters, a ridge bundle and horns, a plank floor and mat, a hearth or a lamp; their rooms and beds handed
-  to the land through `VillageHomes`); its ways drawn ragged by the land's shader (`_VillageWays`); the study's rounds in
+  to the land through `VillageHomes`); its ways and the trodden ground at its doors handed to the path kit as worn paths (`HomeVillageGround.Paths`, `IslandPlan.WornPaths`, C172); the study's rounds in
   `docs/design/studies/home-village-new/README.md` and `unity/Builds/pictures/home-village/`.
 
 - **The ground a settlement's maker is handed** (C162, D56's step 2): `ISettlementGround` (`City/Grounds/SettlementGround.cs`:
@@ -70,10 +70,37 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 - **`IslandShape`**: `Height(p)` (metres; below 0 under the sea), `GroundAt(p)` (`IslandGround`), `BeachAt`,
   `CliffAt`, `ReefAt`, `beachBearings`, all round the island's middle at (0, 0). `Edge(a, b, x)` is a smooth step
   between edges: Unity's `Mathf.SmoothStep(from, to, t)` is not one (it interpolates from and to by t).
+- **Beaches in the bays, cliffs on the points** (I40, after experiment #1207; off by default): with the recipe's
+  `beachesInBays` (`IslandRecipe.WithBeachesInBays()`; `Fitted` carries it to a recipe rolled again) an island of
+  `IslandShore.SmallestRadius` (60 m) or more reads its shore once, in `IslandShape`'s constructor: `IslandShore` traces
+  every loop of the waterline off `Inland` (a twin's two lobes, a loop of fewer than `SmallestLoop` points or with the
+  sea inside left out), walks each with the land on its left and gives each place its **stand**: how far it stands out
+  of the chord across its neighbours (`ScaleOf`: 0.45 of the radius, 30 to 150 m, each way) past its loop's mean, a
+  **point** over `PointFrom` (0.06), a **bay** as far in (`ShorePlace`, `PlaceAt`, `PlaceOnBearing`; the outermost
+  shore on each whole bearing, `ShoreOnBearing`, `LoopOnBearing`). `FindBays(beaches)`: the runs of bay on every loop,
+  the biggest first, each widened to the highest stand within two chords either side, one a beach (`ShoreBay`: its
+  bearing and half arc, at least `LeastHalfArc` 6 degrees), never overlapping nor over a third of its loop; more beaches
+  than bays go to the most hollow stretch left; the reef's gap follows the first. The beach on a bearing is then
+  `1 - Edge(BeachFrom 0.6, 1, off)` of each bay's half arc. The cliffs: the share of bearings the recipe's noisy cliffs
+  would take (`NoisyCliffShare`) on the bearings that stand out most (`CliffOnBearing`, soft over `CliffSoft`). The sea
+  floor's slope takes the beach and cliff of the shore nearest it, not of its bearing (`LayShore`, `SeaBeach`,
+  `SeaCliff`: a grid of twice the reading's step, each cell the nearest shore place's, smoothed lightly near the shore
+  and over half a shelf by `ShoreShelf` out), so no rays fan from the middle. No chance: every number is the shape's
+  own. Off (and on smaller islands) nothing is read and nothing changes: the kept seeds hold (`IslandSeedsTests`). On the
+  experiment's 87 islands (`BaysTool.Islands()`) the beaches' middles on points fall from 38% to 6% and the cliff shore in
+  bays from 39% to 19%, no beach lost, every island keeps a landing, and an island costs less to make than today (0.76
+  times: the cliff by bearing is a lookup, not noise), the reading paid once (`IslandShoreTests`, long). Pictures:
+  `bays <folder>` (core/Islands; six islands, the shore read, today, in bays: `docs/backlog/pictures/I40/`). The
+  half-heart bend of each bay is not taken (the experiment: it cut the land and left jagged cuts).
 - **`IslandDraft`**: a grid of heights and grounds; land area, highest, land at the edge.
 - **`IslandCheck`**: `Landings(shape)`, or `Landings(height, ground, from)` over any ground (I21: the valley isle's file), (a ray every 3 degrees from the open sea: nothing shoaler than `Draft` until
   the last `LastStretch` metres, the ground `InlandLook` in under `HighestBeach`, beach at the shore; `Landable` one ray), `Faults`,
-  `Fit`.
+  `Fit`. A landing is a run of landable rays, a lone unlandable ray bridged when the next two are landable; a shore
+  landable all round but for lone unlandable rays (no two together) is one landing round the island, arc 360, at its first
+  landable ray (B486: it was none, so such an island had no landing and was rolled again; `IslandCheckLandingsTests`). A
+  run begins at a landable ray past an unlandable one unless the run before bridges it, so a lone landable ray just past
+  a lone unlandable one the run before could not bridge is a landing of its own (it was dropped). Both moved islands:
+  about 2% of placed islands are now their first roll, and seeds 4, 9 and 17 were retaken (`IslandSeedsTests`).
 - **`IslandMaker`**: `For(seed, i, j)`, `Fitted(recipe)` (shape, check, next seed up to `Tries`, then cliffs and reef
   taken away and four beaches), `Sheet(seed, n)` (one of each biome in turn).
 - **Sites** (D28): `SiteTypes.All` (`SiteType`: tier, kind, the ground it needs as `SiteNeed`, footprint radius,
@@ -182,6 +209,15 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   must start with the same switch: the host does not send it. Arrivals: `bench.mjs ... -made-islands -bench-arrive
   "<name>@<x>,<z>;..."` (from 5.2 km to 1.4 km off the island's reach); pictures: `views.mjs tools/views/far/made-island-views.txt
   <folder> --game -made-islands`.
+  **Cliffs drawn on their faces (F39):** a point whose ground is `Cliff` (steep across both its sides, what play and
+  the cities go by) is drawn in the cliff look only where it falls on both sides, steeper than
+  `MadeGround.CliffDrawnFrom` (1.4, about 54 degrees; `MadeGround.FaceSlope`); a rim, a foot or a 45 degree bank is
+  drawn as the land it is (`IslandShape.LandAt` at its gentler slope), so the downs' white chalk (`white chalk`,
+  0.92, pale and so never toned) no longer paints the flat top above a cliff or a turfed bank white. `Boat/Land`
+  grains steep made ground in a look that is not turf as rock (`CliffGrain`: streaks down the face, bands across),
+  the cliff rocks too, so chalk is not drawn flat. Over seed 1's ten crossings and first four cities, pale cliff look
+  on ground under 54 degrees went from 4231 points at 2 m to 96 (each within 2 m of a sheer face, where the look's
+  4 m cells meet); `CliffLookTests`; `unity/Builds/pictures/F39/before-after.jpg`.
 
 - **Made off the main thread in play** (I12): `MadeIslands.Use(true)` (what `MadeIslandsInPlay` installs) never makes an
   island on the asker's thread: an island asked for and not yet made is given at once as its recipe's **outline**
@@ -189,7 +225,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   the plan's own sums, on `OutlineHills` hills along its turn so it stands about as high as the made island will: before I15
   it had none and stood 2.5 m high, under the horizon from 5 km; `MadeIslandsOutlineSeenTests`; since I16 its peak is
   `OutlinePeak`, the highest of its recipe's own shape on a 32 x 32 grid, about 1 ms, so it stands no more than a tenth over
-  its made island and never shrinks as it comes in; under `OutlineLowest` (5 m) it is a dune, and it draws no palm crowns), and queued; `Workers` (1) makes the queued islands whose reach is within `MakeWithin` (9 km)
+  its made island and never shrinks as it comes in; under `OutlineLowest` (5 m) it is a dune, and it draws no palm crowns), and queued; `Workers` (1) makes the queued islands whose reach is within `MakeWithin` (12 km)
   of `IslandPlan.Focus` (the eye, set by `Islands` each frame), nearest first, each with its ground's tiles worked
   out before it is handed over (`MadeGround.Warm`), and say so by `IslandPlan.Changes`. Who asks and what each needs:
   the far view (`Reach.Wanted`) the outline and height, until made (`FarShapes` remakes a shape when its island is
@@ -213,12 +249,16 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   read back as that very object and checked by its own fields; what it cannot keep it refuses and the island is made. A
   file carries its fingerprint and a hash of its body; one that differs, will not read or is spoilt is made again
   (`IslandsKept.Refused`, `LastRefusal`); a new fingerprint's folder lets the others' go. The game's fingerprint is its
-  assemblies' (`OfAssemblies`: `Boat.IslandMaker`, `Boat.World` and Unity's core module, each compiled deterministically,
+  assemblies' (`OfAssemblies`: `Boat.IslandMaker`, every `Boat.*` assembly it references followed through theirs
+  (`IslandsKept.Reached`, B468: the building kit, the path kit, the material library and the city kinds' words too, whose
+  changed method bodies leave the island maker's own bytes alone) and Unity's core module, each compiled deterministically,
   so the same code is the same id), its folder `MadeIslandsInPlay.CacheFolder` (the build's `IslandCache` beside
   `Boat_Data`; the Editor's `unity/Builds/island-cache`; a Mac's `Application.temporaryCachePath`), off with
   `-no-island-cache`; `ISLANDS kept in` in the log, and `SAVE at a city` says whether the city's island was read. The
-  core's (`core/World/IslandsKeptInTheCore`): `.cache/islands` in the repository, its fingerprint the hash of the files under
-  `Scripts/IslandMaker`, `Scripts/World` and `core/UnityMath`; `CityPlanTests.Settle`, `CityTool.Settled` and (T128) the core's
+  core's (`core/World/IslandsKeptInTheCore`): `.cache/islands` in the repository, its fingerprint the hash of the files of the same
+  assemblies' folders, read from `Boat.IslandMaker.asmdef` and the `.asmdef`s it names (`IslandsKeptInTheCore.Sources`, a
+  sub-folder with an assembly of its own left out), and `core/UnityMath`; `IslandsKeptTests` fails when the island maker
+  references an assembly the fingerprint misses; `CityPlanTests.Settle`, `CityTool.Settled` and (T128) the core's
   tests and tools that made an island each time read through it (`IslandsKeptInTheCore.For`, `Of`, `Settled`), but three
   about the making itself (`../../../../../tools/CLAUDE.md`, T128). Mono and .NET lay different cities (Mawas 329 plots in Mono, 331 in .NET), so the two never share a folder.
   `IslandsKeptTests`: a cached Mawas the made one byte for byte and its ground bit for bit, nothing a static holds copied,
@@ -680,7 +720,9 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   her draught on a 4 m grid from the foot to the line from the city's anchorage, `plan.anchorage`, to the open sea), and
   where there is none `Dredge` cuts the water's shortest way to it (`EarthworkKind.Dredge`, never under a plot or on
   land). `CitySlip` says where the ship lies (`shipFrom`, `shipTo`, from the kit recipe's ship's room) and her keel's
-  heights there. `CityYard.Undo` takes a laying's slip and dredges off again. Every city's market is laid as a **square**
+  heights there. The streets' beds leave the slip's own ground alone (`StreetBeds.HoldSlip`, `OnTheSlip`: from its head
+  to its foot, half the yard's width round): no square's level or bank reaches over it (seed 4's chalk city Ran, rolled
+  again by B486's landings, had a square 2.4 m off its yard banking its head 2 m over the slip). `CityYard.Undo` takes a laying's slip and dredges off again. Every city's market is laid as a **square**
   (`CityYard.Squares`, a `CityArea` of kind `market`; the market's circle is kept before the great building is placed and
   again when a street is lifted, so nothing stands in it but the hulks' flagship, whose deck it is); each city's
   `plan.md` says how many squares it promises (`Squares promised`, `CityYard.PromisedSquares`). After the raising,

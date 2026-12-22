@@ -25,39 +25,8 @@ using UnityEngine;
 //   -net-report <file>     write what this machine sees once a second (who is here, where the boats are)
 //   -net-film <folder>     a few pictures of what this machine sees, twenty seconds in
 //   -net-voice-inject <wav> a recording (48 kHz) played into this machine's voice, for a test with no one to speak
-//   -net-test-overboard    once joined, this machine's player goes over the side and hangs on to the boat's side
-//   -net-test-pull         (the host) looks at a crew mate in the water and takes hold of them, to pull them aboard
-//   -net-test-warp         (the host, begun wrecked) once a crew member has joined: jump ahead to the village, then time 12 times faster, then jump to the storm at sea
-//   -net-test-tiller       once joined, this machine's player takes the tiller and puts it hard over
-//   -net-test-build        (both, begun wrecked) build the raft together by script and log what each sees (NetBuildTest)
-//   -net-test-save         (the host, begun wrecked) once a crew member has joined: save, jump to the open sea, load (B16)
-//   -net-test-tie          (both) the host lays the raft bow-on at the dock's head; the joiner takes the painter and makes it fast (B03)
-//   -net-test-still        this machine's player stands still, whatever input there is (a pad left plugged in drifts)
-//   -net-test-breeze       (the host, begun wrecked) once a crew member has joined: the raft made with both aboard, then laid 40 m off the dock's head, so the first breeze is let go (B35)
-//   -net-test-edge         once joined and aboard, this machine's player stands at the starboard edge, hands open (B27: the host's boat should heel to it)
-//   -net-test-washup       once joined and aboard, this machine's player is put in the sea 900 m off its boat, far from any shallows, until it washes up (B11); with NetWashUpTest it holds two bundles the host laid on the deck (B57)
-//   -net-test-washup-host  (the host) lays three bundles on its boat's deck for the joiner and logs its bundles (B57: NetWashUpTest)
-//   -net-test-gust         (both, begun wrecked) the host sails the raft at the dock from 150 m out until the gust breaks its mast, then ties it at the dock's head; the joiner fetches the village's new mast and steps it (B39)
-//   -net-test-flax         (both, begun wrecked) the host jumps to the flax; the joiner pulls a bundle ashore and lays it on the raft's deck (B09: NetFlaxTest)
-//   -net-test-glass        (the host, begun wrecked) once a crew member has joined: the raft made with both aboard, then the glass sea's skip point pressed four times, 20 s apart: by day, at dusk, at night, by day (B73)
-//   -net-test-sail         (both, begun wrecked) the host jumps to the village, hangs twelve bundles, moves the clock on twelve hours and puts the woven sail aboard; the joiner fits it (B10: NetSailTest)
-//   -net-test-jump         (both) the host lays the raft alongside the dock's head and ties it; the joiner jumps from it onto the dock and back (B79: NetJumpTest)
-//   -net-test-prints       (both) begun wrecked, the joiner walks the beach above the waves and then along the wash; each logs the joiner's footprints it has (B94: NetPrintsTest)
-//   -net-test-castles      (both) begun wrecked, the joiner scoops a mound, stamps a castle on it with the wreck's mould and walks into it; each logs the heaps it has (B99: NetCastleTest)
-//   -net-test-shelf        (both) aboard off the village, each is set by the shelf of moulds and takes one, then the joiner puts its back (B231: NetShelfTest)
-//   -net-test-hands        (both) aboard the raft at sea, the joiner takes and works each thing a hand holds in turn; the host watches, logs how far each of the joiner's hands is from its grip and pictures it (B208: NetHandsTest)
-//   -net-test-sand-hands   (both) begun wrecked, the joiner down at the sand digs three handfuls into a wall; the host watches from 3 m; each logs the sand's total and its deepest and highest (B216: NetSandHandsTest)
-//   -net-test-rest         (both) aboard the raft at sea, the joiner and then the host sit on its edge, lie back, sit up and stand; each logs and pictures the other's pose (B120: NetRestTest)
-//   -net-test-hurry        (both) aboard the raft 600 m off the village, both sit and the game hurries; then the host stands; each logs the multiplier and the raft (B131: NetHurryTest)
-//   -net-test-sleep        (both) the host sets 20:00; each takes a hut's bed by look and hand, the joiner first; both lying, the night passes; the host stands
-//   -net-test-canoe        (both) the host lets timber and resin go by the canoe yard and moves the clock on to the launch; each logs the step it shows (B153: NetCanoeTest)
-//   -net-test-ship         (both) the host lays the ship off the dock and both board it; the host sails it across the wind; each logs the ship (B247: NetShipTest)
-//   -net-test-save-boats   (both) the canoe 500 m out with both aboard, the ship and an own raft rigged, things aboard; save, move, load (B335: NetSaveBoatsTest adds itself)
+//   -net-test-<name>       a two-player test: each names its own switch in its own file (Net/Runs, RunWhenAsked), which this one starts
 //   -net-version <v>   this machine says it is version v when it joins or hosts (B336: a join on another version is refused)
-//   -net-test-washup-far   with -net-test-washup: the joiner finds no shore within reach (WashUp.Reach 1 m: no sea in seed 1 is 12 km from land) (B336)
-//   -net-test-skips        (both) the host takes each Debug page place; the crew follows (B336: NetSkipsTest adds itself)
-//   -net-test-dock         (three) the host and the first joiner ask for rafts of their own, the second joiner takes one moored at the dock; each logs every own raft's steps frame to frame (B246: NetDockTest)
-//   -net-test-haul         (both) off the forest island the two carry a timber log into the water, the host tows it 500 m and jumps off the village, the joiner drags it ashore there; each logs the log and the raft (B152: NetHaulTest)
 public class NetSession : MonoBehaviour, IPlayTogether
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
@@ -69,29 +38,22 @@ public class NetSession : MonoBehaviour, IPlayTogether
 
     public static NetSession Instance { get; private set; }
 
-    public string Status { get; private set; } = "playing alone";
+    public string Status { get; private set; } = NetWords.Alone;
     public string Code => session?.Code;
 
     NetworkManager Net => NetworkManager.Singleton;
     UnityTransport Transport => Net != null ? Net.GetComponent<UnityTransport>() : null;
     ISession session;
+    string joiningTo;
+    bool wasJoined;
     string reportFile;
-    bool testTiller;
     string injectWav;
-    bool testOverboard, testPull, testWarp, testEdge, testSave, testStill, testTie, testBreeze;
-    bool testWashUp, testWashUpFar, testGlass;
-    int glassStep;
-    int breezeStep;
-    int tieStep;
-    int saveStep;
-    int warpStep;
-    float testAt;
     float nextReport;
     double reportedHalf = double.NaN;
 
-    static readonly System.Collections.Generic.Dictionary<string, Action<GameObject>> Runs = new();
+    static readonly System.Collections.Generic.Dictionary<(string flag, string by), Action<GameObject>> Runs = new();
 
-    public static void RunWhenAsked(string flag, Action<GameObject> add) => Runs[flag] = add;
+    public static void RunWhenAsked(string flag, Action<GameObject> add) => Runs[(flag, add.Method.DeclaringType?.FullName)] = add;
 
     public bool Together => Net != null && Net.IsListening;
     public bool Hosting => Net != null && Net.IsServer;
@@ -115,27 +77,15 @@ public class NetSession : MonoBehaviour, IPlayTogether
 
     void Start()
     {
-        var args = Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         string Arg(string name)
         {
             int i = Array.IndexOf(args, name);
             return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
         }
         reportFile = Arg("-net-report");
-        testTiller = Array.IndexOf(args, "-net-test-tiller") >= 0;
         injectWav = Arg("-net-voice-inject");
-        testOverboard = Array.IndexOf(args, "-net-test-overboard") >= 0;
-        testPull = Array.IndexOf(args, "-net-test-pull") >= 0;
-        testWarp = Array.IndexOf(args, "-net-test-warp") >= 0;
-        testEdge = Array.IndexOf(args, "-net-test-edge") >= 0;
-        testSave = Array.IndexOf(args, "-net-test-save") >= 0;
-        testStill = Array.IndexOf(args, "-net-test-still") >= 0;
-        testTie = Array.IndexOf(args, "-net-test-tie") >= 0;
-        testBreeze = Array.IndexOf(args, "-net-test-breeze") >= 0;
-        testWashUp = Array.IndexOf(args, "-net-test-washup") >= 0;
-        testWashUpFar = Array.IndexOf(args, "-net-test-washup-far") >= 0;
-        testGlass = Array.IndexOf(args, "-net-test-glass") >= 0;
-        foreach (var run in Runs) if (Array.IndexOf(args, run.Key) >= 0) run.Value(gameObject);
+        foreach (var run in Runs) if (Array.IndexOf(args, run.Key.flag) >= 0) run.Value(gameObject);
         if (Array.IndexOf(args, "-host-local") >= 0) Host();
         else if (Arg("-join-address") != null) Join(Arg("-join-address"));
         else if (Array.IndexOf(args, "-host-online") >= 0) _ = HostOnline();
@@ -145,19 +95,22 @@ public class NetSession : MonoBehaviour, IPlayTogether
     void Prepare()
     {
         Net.NetworkConfig.ConnectionData = NetVersion.Data(GameVersion);
+        Net.NetworkConfig.ClientConnectionBufferTimeout = JoinWait.ApprovalSeconds;
+        Transport.DisconnectTimeoutMS = JoinWait.SilenceMs;
         Net.ConnectionApprovalCallback = (request, response) =>
         {
             string theirs = NetVersion.Of(request.Payload);
             string mismatch = request.ClientNetworkId == Net.LocalClientId ? null : NetVersion.Refusal(GameVersion, theirs);
             response.Approved = mismatch == null && Net.ConnectedClientsIds.Count < MaxPlayers;
             response.CreatePlayerObject = true;
-            response.Reason = response.Approved ? null : mismatch ?? "the crew is full";
+            response.Reason = response.Approved ? null : mismatch ?? NetWords.Full(MaxPlayers);
             if (mismatch != null)
             {
-                Status = $"refused a crew member on version {theirs}: this game is version {GameVersion}";
+                Status = NetWords.VersionRefusedHere(theirs, GameVersion);
                 Debug.Log("NET STATUS " + Status);
             }
         };
+        wasJoined = false;
         Net.OnClientDisconnectCallback -= Gone;
         Net.OnClientDisconnectCallback += Gone;
     }
@@ -165,7 +118,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
     void Gone(ulong id)
     {
         if (Net == null || Net.IsServer || id != Net.LocalClientId) return;
-        Status = string.IsNullOrEmpty(Net.DisconnectReason) ? "the host is gone" : Net.DisconnectReason;
+        Status = NetWords.Gone(wasJoined, joiningTo, Net.DisconnectReason);
         Debug.Log("NET STATUS " + Status);
     }
 
@@ -173,7 +126,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
     {
         get
         {
-            var args = Environment.GetCommandLineArgs();
+            var args = CommandLine.Given;
             int i = Array.IndexOf(args, "-net-version");
             return i >= 0 && i + 1 < args.Length ? args[i + 1] : Application.version;
         }
@@ -184,7 +137,8 @@ public class NetSession : MonoBehaviour, IPlayTogether
         if (Together) return;
         Prepare();
         Transport.SetConnectionData("0.0.0.0", Port, "0.0.0.0");
-        Status = Net.StartHost() ? $"hosting here (port {Port})" : "could not host";
+        hereAddress = LanAddress() ?? "";
+        Status = Net.StartHost() ? NetWords.HostingHere(hereAddress.Length > 0 ? hereAddress : null, 1) : NetWords.HostFailed;
         Debug.Log("NET STATUS " + Status);
     }
 
@@ -192,8 +146,9 @@ public class NetSession : MonoBehaviour, IPlayTogether
     {
         if (Together) return;
         Prepare();
-        Transport.SetConnectionData(string.IsNullOrWhiteSpace(address) ? "127.0.0.1" : address.Trim(), Port);
-        Status = Net.StartClient() ? $"joining {address}" : "could not join";
+        joiningTo = string.IsNullOrWhiteSpace(address) ? "127.0.0.1" : address.Trim();
+        Transport.SetConnectionData(joiningTo, Port);
+        Status = Net.StartClient() ? NetWords.Joining(joiningTo) : NetWords.JoinAddressFailed(joiningTo);
         Debug.Log("NET STATUS " + Status);
     }
 
@@ -214,18 +169,18 @@ public class NetSession : MonoBehaviour, IPlayTogether
         if (!Linked()) return;
         try
         {
-            Status = "asking for a join code";
+            Status = NetWords.AskingForCode;
             Prepare();
             await SignIn();
             session = await MultiplayerService.Instance.CreateSessionAsync(new SessionOptions { MaxPlayers = MaxPlayers }.WithRelayNetwork());
-            Status = $"hosting: join code {session.Code}";
+            Status = NetWords.HostingOnline(session.Code, 1);
             Debug.Log("NET JOIN CODE " + session.Code);
             _ = StartVoice();
         }
         catch (Exception e)
         {
-            Status = "could not host online: " + Short(e);
-            Debug.LogWarning("NET STATUS " + Status);
+            Status = NetWords.HostOnlineFailed(FailedWhy(e));
+            Debug.LogWarning("NET STATUS " + Status + " (" + Short(e) + ")");
         }
     }
 
@@ -235,24 +190,25 @@ public class NetSession : MonoBehaviour, IPlayTogether
         if (!Linked()) return;
         try
         {
-            Status = "joining " + code;
+            joiningTo = code.Trim().ToUpperInvariant();
+            Status = NetWords.Joining(joiningTo);
             Prepare();
             await SignIn();
             session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code.Trim().ToUpperInvariant());
-            Status = "joined " + session.Code;
+            Status = NetWords.Joined(session.Code);
             _ = StartVoice();
         }
         catch (Exception e)
         {
-            Status = "could not join: " + Short(e);
-            Debug.LogWarning("NET STATUS " + Status);
+            Status = NetWords.JoinFailed(code, FailedWhy(e), MaxPlayers);
+            Debug.LogWarning("NET STATUS " + Status + " (" + Short(e) + ")");
         }
     }
 
     bool Linked()
     {
         if (!string.IsNullOrEmpty(Application.cloudProjectId)) return true;
-        Status = "online needs the project linked to Unity Cloud (not done yet); Host here works on one network";
+        Status = NetWords.OnlineNotReady;
         Debug.LogWarning("NET STATUS " + Status);
         return false;
     }
@@ -266,6 +222,32 @@ public class NetSession : MonoBehaviour, IPlayTogether
         {
             await Task.Delay(3000);
             voice.Inject(injectWav);
+        }
+    }
+
+    static NetWords.Why FailedWhy(Exception e)
+    {
+        var why = NetWords.WhyFailed(e is SessionException s ? s.Error.ToString() : e.GetType().Name, e.Message);
+        return why == NetWords.Why.Other && e.InnerException != null ? FailedWhy(e.InnerException) : why;
+    }
+
+    static string LanAddress()
+    {
+        try
+        {
+            var found = new System.Collections.Generic.List<string>();
+            foreach (var card in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (card.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up) continue;
+                foreach (var a in card.GetIPProperties().UnicastAddresses)
+                    if (a.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork) found.Add(a.Address.ToString());
+            }
+            return NetWords.LanAddress(found);
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("NET this machine's address not found: " + e.Message);
+            return null;
         }
     }
 
@@ -285,205 +267,30 @@ public class NetSession : MonoBehaviour, IPlayTogether
         catch (Exception) { }
         session = null;
         if (Net != null && Net.IsListening) Net.Shutdown();
-        Status = "playing alone";
+        wasJoined = false;
+        Status = NetWords.Alone;
     }
 
     int statusAboard = -1;
     bool statusCoded;
     string statusMade;
+    string hereAddress;
 
     void Update()
     {
         using var cost = Cost.Of("NetSession.Update");
         if (Net == null) return;
-        if (Net.IsListening && !Net.IsServer && Net.IsConnectedClient && !Status.StartsWith("joined")) Status = "joined";
+        if (Net.IsListening && !Net.IsServer && Net.IsConnectedClient && !wasJoined)
+        {
+            wasJoined = true;
+            Status = NetWords.Joined(joiningTo);
+        }
         if (Net.IsServer && (statusAboard != Net.ConnectedClientsIds.Count || statusCoded != (session != null) || !ReferenceEquals(Status, statusMade)))
         {
             statusAboard = Net.ConnectedClientsIds.Count;
             statusCoded = session != null;
-            Status = statusMade = session == null ? $"hosting here (port {Port}), {statusAboard} aboard" : $"hosting: join code {session.Code}, {statusAboard} aboard";
-        }
-        if (testTiller && Net.IsConnectedClient && GameClock.Time > 8f && Sailor.Mine != null)
-        {
-            testTiller = false;
-            Sailor.Mine.TestTake(Grip.Tiller, new Vector2(1f, 0f));
-        }
-        if (testOverboard && Net.IsConnectedClient && GameClock.Time > 9f && Sailor.Mine != null)
-        {
-            if (testAt == 0f) { testAt = GameClock.Time; Sailor.Mine.TestLeap(false); }
-            else if (GameClock.Time - testAt > 2.5f) { testOverboard = false; Sailor.Mine.TestHang(false); }
-        }
-        if (testTie && Village.Instance != null && Sailor.Mine != null && GameClock.Time > 10f)
-        {
-            Boat raft = null;
-            foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) raft = b;
-            var home = IslandPlan.Home(Village.Instance.seed);
-            var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y);
-            var side = new Vector3(way.z, 0f, -way.x);
-            Bollard post = null;
-            foreach (var p in Bollard.All) if (p.above > 1f && (post == null || Vector3.Dot(p.Top - Village.Instance.DockHead, side) > 0f)) post = p;
-            if (raft != null && post != null && Net.IsServer && raft.Afloat.TiedTo == null && GameClock.Time >= testAt && Net.ConnectedClientsIds.Count > 1)
-            {
-                testAt = GameClock.Time + 2f;
-                var at = post.Top + way * 2.2f - side * 0.6f;
-                at.y = 0.2f;
-                var turn = Quaternion.LookRotation(-way, Vector3.up);
-                raft.Body.position = at; raft.Body.rotation = turn; raft.transform.SetPositionAndRotation(at, turn);
-                raft.Body.linearVelocity = raft.Body.angularVelocity = Vector3.zero;
-                if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, turn);
-                raft.Sail.set = 0f;
-                if (tieStep++ == 0) Debug.Log("NET TIE the host lays the raft at the dock's head (again every 2 s until it is tied)");
-            }
-            else if (raft != null && post != null && !Net.IsServer && Net.IsConnectedClient && GameClock.Time > 18f)
-            {
-                var s = Sailor.Mine;
-                if (tieStep == 0) { tieStep = 1; testAt = GameClock.Time; s.TestTake(null, Vector2.zero); s.TestClose(false); }
-                else if (tieStep == 1 && GameClock.Time - testAt > 1f) { tieStep = 2; s.TestTake(Grip.Painter, Vector2.zero); }
-                else if (tieStep == 2 && GameClock.Time - testAt > 2f) { tieStep = 3; s.TestLookAndHold(() => post.Top); }
-                else if (tieStep == 3 && GameClock.Time - testAt > 3f)
-                {
-                    tieStep = 4;
-                    var bow = raft.transform.TransformPoint(raft.Gear.PainterCleat);
-                    var eye = Camera.main != null ? Camera.main.transform : null;
-                    Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET TIE the joiner lets go of the painter looking at post {0}{1}: holding {2}/{3}, aboard {4}, the bow {5:0.0} m from the post, the look {6:0} degrees off it",
-                        post.Index, s.TieAt.HasValue ? "" : " (no post in reach!)", s.Holding[0] != null ? s.Holding[0].grip.ToString() : "-", s.Holding[1] != null ? s.Holding[1].grip.ToString() : "-",
-                        s.boat != null ? s.boat.design.name : "no", (post.Top - bow).magnitude, eye != null ? Vector3.Angle(eye.forward, post.Top - eye.position) : -1f));
-                    s.TestTake(null, Vector2.zero);
-                    s.TestClose(false);
-                }
-            }
-        }
-        if (testStill && Sailor.Mine != null)
-        {
-            testStill = false;
-            Sailor.Mine.TestLook(() => null);
-        }
-        if (testSave && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
-        {
-            var menu = FindFirstObjectByType<PauseMenu>();
-            if (saveStep == 0) { saveStep = 1; testAt = GameClock.Time; }
-            else if (saveStep == 1 && GameClock.Time - testAt > 10f)
-            {
-                saveStep = 2;
-                menu.SaveNow();
-                Debug.Log("NET SAVE saved at clock " + GameClock.Now.ToString("0.00", CultureInfo.InvariantCulture));
-            }
-            else if (saveStep == 2 && GameClock.Time - testAt > 16f)
-            {
-                saveStep = 3;
-                Castaway.Instance.SkipToSea();
-                Debug.Log("NET SAVE jumped to the open sea at clock " + GameClock.Now.ToString("0.00", CultureInfo.InvariantCulture));
-            }
-            else if (saveStep == 3 && GameClock.Time - testAt > 26f)
-            {
-                saveStep = 4;
-                menu.LoadNow();
-                Debug.Log("NET SAVE loaded at clock " + GameClock.Now.ToString("0.00", CultureInfo.InvariantCulture));
-            }
-        }
-        if (testGlass && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip && glassStep < 6)
-        {
-            if (glassStep == 0) { glassStep = 1; testAt = GameClock.Time + 6f; }
-            else if (GameClock.Time >= testAt)
-            {
-                glassStep++;
-                testAt = GameClock.Time + (glassStep == 2 ? 10f : 20f);
-                if (glassStep == 2)
-                {
-                    Castaway.Instance.SkipToRaft();
-                    Debug.Log("NET GLASS the raft made, both aboard, at clock " + GameClock.Now.ToString("0.00", CultureInfo.InvariantCulture));
-                }
-                else
-                {
-                    Castaway.Instance.SkipToGlass();
-                    Debug.Log("NET GLASS pressed at clock " + GameClock.Now.ToString("0.00", CultureInfo.InvariantCulture));
-                }
-            }
-        }
-        if (testWashUp && Net.IsConnectedClient && !Net.IsServer && GameClock.Time > 12f && Sailor.Mine != null && Sailor.Mine.boat != null)
-        {
-            testWashUp = false;
-            var home = IslandPlan.Home(Village.Instance != null ? Village.Instance.seed : 1);
-            var at = Sailor.Mine.boat.transform.position + new Vector3(home.villageWay.x, 0f, home.villageWay.y) * 900f - Vector3.up * 1.5f;
-            if (testWashUpFar) WashUp.Reach = 1f;
-            Sailor.Mine.Strand(at, Sailor.Mine.Yaw);
-            Sailor.Mine.TestLook(() => null);
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET WASHUP this player is put in the sea at ({0:0.0}, {1:0.0}), 900 m off its boat", at.x, at.z));
-        }
-        if (testEdge && Net.IsConnectedClient && GameClock.Time > 12f && Sailor.Mine != null && Sailor.Mine.boat != null)
-        {
-            testEdge = false;
-            var b = Sailor.Mine.boat;
-            Sailor.Mine.Board(b, b.transform.TransformPoint(new Vector3(HullShape.HalfWidth(b.design, 0f) * 0.85f, 0f, 0f)));
-            Sailor.Mine.TestLook(() => null);
-            Debug.Log("NET EDGE this player stands at the " + b.design.name + "'s starboard edge");
-        }
-        if (testWarp && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
-        {
-            if (warpStep == 0) { warpStep = 1; testAt = GameClock.Time; }
-            else if (warpStep == 1 && GameClock.Time - testAt > 8f)
-            {
-                warpStep = 2;
-                Castaway.Instance.SkipToVillage();
-                Debug.Log("NET WARP the host jumps to the village");
-            }
-            else if (warpStep == 2 && GameClock.Time - testAt > 18f)
-            {
-                warpStep = 3;
-                for (int i = 0; i < 4; i++) GameClock.Faster();
-                GameClock.SetMultiplier(2f);
-                Debug.Log("NET FASTER time at " + GameClock.Speed + " times, the whole game at " + GameClock.Multiplier);
-            }
-            else if (warpStep == 3 && GameClock.Time - testAt > 28f)
-            {
-                warpStep = 4;
-                GameClock.SpeedNormal();
-                GameClock.SetMultiplier(1f);
-                Castaway.Instance.SkipToStorm();
-                Debug.Log("NET WARP the host jumps to the storm");
-            }
-        }
-        if (testBreeze && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
-        {
-            var c = Castaway.Instance;
-            if (breezeStep == 0) { breezeStep = 1; testAt = GameClock.Time; }
-            else if (breezeStep == 1 && GameClock.Time - testAt > 6f)
-            {
-                breezeStep = 2;
-                var wreck = IslandPlan.Wreck(theSea.Here ? theSea.Seed : 1);
-                c.SkipToRaft();
-                c.Place(c.Site + Vector3.up * 0.15f, Quaternion.LookRotation(new Vector3(wreck.villageWay.x, 0f, wreck.villageWay.y), Vector3.up));
-                Debug.Log("NET BREEZE the raft made, both aboard, at clock " + GameClock.World.ToString("0.00", CultureInfo.InvariantCulture));
-            }
-            else if (breezeStep == 2 && GameClock.Time - testAt > 36f)
-            {
-                breezeStep = 3;
-                var home = IslandPlan.Home(theSea.Here ? theSea.Seed : 1);
-                var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y);
-                var head = new Vector3(home.DockHead.x, 0.2f, home.DockHead.y);
-                c.Place(head + way * 40f, Quaternion.LookRotation(-way, Vector3.up));
-                Debug.Log("NET BREEZE the raft laid 40 m off the dock's head at clock " + GameClock.World.ToString("0.00", CultureInfo.InvariantCulture));
-            }
-        }
-        if (testPull && Net.IsServer && GameClock.Time > 24f && Sailor.Mine != null)
-        {
-            testPull = false;
-            Sailor.Mine.TestLookAndHold(() =>
-            {
-                foreach (var other in NetSailor.All)
-                    if (other != null && !other.IsOwner && other.InWater)
-                    {
-                        if (GameClock.Frame % 60 == 0 && Camera.main != null)
-                        {
-                            var to = other.Eyes - Camera.main.transform.position;
-                            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "NET PULL TRY {0:0.00} m off, {1:0} degrees off the look, looking at {2}, could help {3}, holding {4}/{5}",
-                                to.magnitude, Vector3.Angle(Camera.main.transform.forward, to), Sailor.Mine.LookingAt != null ? Sailor.Mine.LookingAt.name : "nothing", Sailor.Mine.CouldHelp != null,
-                                Sailor.Mine.Holding[0] != null ? Sailor.Mine.Holding[0].name : "-", Sailor.Mine.Holding[1] != null ? Sailor.Mine.Holding[1].name : "-"));
-                        }
-                        return other.Eyes;
-                    }
-                return null;
-            });
+            if (session == null && hereAddress == null) hereAddress = LanAddress() ?? "";
+            Status = statusMade = session == null ? NetWords.HostingHere(hereAddress.Length > 0 ? hereAddress : null, statusAboard) : NetWords.HostingOnline(session.Code, statusAboard);
         }
         if (reportFile != null && (GameClock.RealSeconds >= nextReport || GameClock.Multiplier > 1f && System.Math.Floor(GameClock.Now * 2.0) != reportedHalf))
         {
@@ -497,9 +304,9 @@ public class NetSession : MonoBehaviour, IPlayTogether
     {
         var inv = CultureInfo.InvariantCulture;
         var sb = new StringBuilder();
-        sb.Append(string.Format(inv, "t={0:0.0} {1} listening={2} clients={3} clock={4:0.00} world={5:0.00} hour={6:0.000} times={7:0.0} jumps={8}",
+        sb.Append(string.Format(inv, "t={0:0.0} {1} listening={2} clients={3} clock={4:0.00} world={5:0.00} hour={6:0.000} times={7:0.0} jumps={8} here={9:0.000}",
             GameClock.RealSeconds, Net.IsServer ? "host" : Net.IsClient ? "client" : "alone", Net.IsListening, Net.IsServer ? Net.ConnectedClientsIds.Count : -1,
-            GameClock.Now, GameClock.World, theSky.Here ? theSky.Hour : -1f, GameClock.Multiplier, Castaway.Instance != null ? Castaway.Instance.Jumps : -1));
+            GameClock.Now, GameClock.World, theSky.Here ? theSky.HourAt(GameClock.World) : -1f, GameClock.Multiplier, Castaway.Instance != null ? Castaway.Instance.Jumps : -1, theSky.Here ? theSky.Hour : -1f));
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
             sb.Append(string.Format(inv, " | {0} at ({1:0.00},{2:0.00},{3:0.00}) water={4:0.00} heading={5:0} rudder={6:0} roll={7:0.0} blade={8:0.0} pennant={9:0.0}/{10:0.0}{11}", b.ownRaft ? b.name : b.design.name, b.transform.position.x, b.transform.position.y, b.transform.position.z,
                 theSea.HeightAt(b.transform.position), b.transform.eulerAngles.y, b.Rudder != null ? b.Rudder.angle : 0f,
@@ -523,9 +330,9 @@ public class NetSession : MonoBehaviour, IPlayTogether
         if (sky != null)
         {
             sb.Append(string.Format(inv, " storm={0:0.0000} stormnow={1:0.0000}", sky.Here.storm,
-                WeatherAhead.At(sky.seed, new Vector2(eye.x, eye.z), GameClock.World, pace, sky.HourShift, sky.latitude, new WeatherCells.Systems()).storm));
+                WeatherAhead.At(sky.seed, World.Of(new Vector2(eye.x, eye.z)), GameClock.World, pace, sky.HourShift, sky.Latitude, new WeatherCells.Systems()).storm));
             sb.Append(string.Format(inv, " calm={0:0.0000}", sky.CalmHere));
-            sb.Append(string.Format(inv, " sun={0:0.0} windspeed={1:0.00}", Mathf.Asin(Sky.SunDirection(sky.hour, sky.latitude).y) * Mathf.Rad2Deg, theSea.Here ? theSea.Weather.WindSpeed : -1f));
+            sb.Append(string.Format(inv, " sun={0:0.0} windspeed={1:0.00}", Mathf.Asin(Sky.SunDirection(sky.hour, sky.Latitude).y) * Mathf.Rad2Deg, theSea.Here ? theSea.Weather.WindSpeed : -1f));
             sb.Append(string.Format(inv, " fog={0:0.0000} see={1:0.0}", sky.FogHere, sky.SeeHere));
         }
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
@@ -533,7 +340,8 @@ public class NetSession : MonoBehaviour, IPlayTogether
                 sb.Append(string.Format(inv, " | {0} tied to post {1} on {2:0.0} m, {3:0.0} m from it", b.design.name, b.Afloat.TiedTo.Index, b.Afloat.TieLength,
                     (b.Afloat.TiedTo.Top - b.transform.TransformPoint(b.Gear.PainterCleat)).magnitude));
         foreach (var s in FindObjectsByType<NetSailor>(FindObjectsSortMode.None))
-            sb.Append(string.Format(inv, " | player {0}{1} at ({2:0.00},{3:0.00},{4:0.00}) on {5}", s.OwnerClientId, s.IsOwner ? " (me)" : "", s.Eyes.x, s.Eyes.y, s.Eyes.z, s.BoatName));
+            if (s.Placed)
+                sb.Append(string.Format(inv, " | player {0}{1} at ({2:0.00},{3:0.00},{4:0.00}) on {5}", s.OwnerClientId, s.IsOwner ? " (me)" : "", s.Eyes.x, s.Eyes.y, s.Eyes.z, s.BoatName));
         var v = NetVoice.Instance;
         if (v != null) sb.Append(string.Format(inv, " | voice {0} others={1} placed={2} heard={3:0.0000}", v.Channel != null ? "on" : v.Problem ?? "off", v.Others, v.Placed, v.HeardLevel));
         File.AppendAllText(reportFile, sb + "\n");

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A timber log towed astern of a boat on a line (B152): on the keeper of the loose things the line pulls the log's tied end and the boat's stern toward each other when it is longer than Haul.TowLine (slowing her and tugging at her stern in a sea), and lays the log astern again when the boat has been jumped far; on every machine it draws the line.
+// A timber log towed astern of a boat on a line (B152): the line pulls the log's tied end on the keeper of the loose things and the boat's stern on the machine that runs her (#1378), toward each other, when it is longer than Haul.TowLine (slowing her and tugging at her stern in a sea), and lays the log astern again when the boat has been jumped far; on every machine it draws the line.
 public class Tow : MonoBehaviour
 {
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -11,6 +11,8 @@ public class Tow : MonoBehaviour
 
     Rigidbody body;
     LineRenderer line;
+    Vector3 lastTied;
+    bool hadTied;
 
     public void Tie(ILandBoat boat, int end)
     {
@@ -41,23 +43,29 @@ public class Tow : MonoBehaviour
     {
         using var cost = Cost.Of("Tow.FixedUpdate");
         Pull = 0f;
-        if (LandFaces.Gone(Boat) || body == null || body.isKinematic || !LooseThings.Keeper || Boat.Body == null) return;
+        if (LandFaces.Gone(Boat) || body == null || Boat.Body == null) return;
+        var (pullsLog, pullsBoat) = Haul.TowPulls(LooseThings.Keeper && !body.isKinematic, !Boat.remote && !Boat.Body.isKinematic);
         var stern = Stern;
         var tied = Tied;
+        var logGoes = body.isKinematic ? (tied - lastTied) / GameClock.PhysicsStep : body.GetPointVelocity(tied);
+        bool seen = hadTied;
+        lastTied = tied;
+        hadTied = true;
+        if (!pullsLog && !pullsBoat) return;
         var to = stern - tied;
         float apart = to.magnitude;
         if (apart > Haul.LineFar)
         {
-            LayAstern();
+            if (pullsLog) LayAstern();
             return;
         }
-        if (apart < 1e-3f) return;
+        if (apart < 1e-3f || !pullsLog && !seen) return;
         var dir = to / apart;
-        float opening = Vector3.Dot(Boat.Body.GetPointVelocity(stern) - body.GetPointVelocity(tied), dir);
+        float opening = Vector3.Dot(Boat.Body.GetPointVelocity(stern) - logGoes, dir);
         Pull = Haul.LinePull(apart, opening);
         if (Pull <= 0f) return;
-        body.AddForceAtPosition(dir * Pull, tied);
-        if (!Boat.Body.isKinematic) Boat.Body.AddForceAtPosition(-dir * Pull, stern);
+        if (pullsLog) body.AddForceAtPosition(dir * Pull, tied);
+        if (pullsBoat) Boat.Body.AddForceAtPosition(-dir * Pull, stern);
     }
 
     public void LayAstern()

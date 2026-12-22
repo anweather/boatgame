@@ -2,7 +2,9 @@ using UnityEngine;
 
 // The water in the bottom of a hull (docs/design/IDEAS.md: "water in the boat is real mass"). It comes in
 // over the side wherever the gunwale dips under the sea (heeled too far, or a wave higher than the
-// side), and through leaky seams. It's mass: the boat sits lower and sluggish. It runs to the low
+// side), and through leaky seams; on a decked hull what comes aboard runs off her deck but for what goes down her hatch,
+// no faster than over its coaming with the deck awash to DeckWaterMost (HatchTakesMost; B490: a freak wave met head-on
+// floods her no more than that). It's mass: the boat sits lower and sluggish. It runs to the low
 // side and sloshes there (the free-surface effect, which is why a little water makes a boat tippy),
 // lagging the boat by its own natural period. Bailing scoops it out. Full, the boat is swamped: it
 // floats awash, held up by its wood and crew, and can't sail. A raft (awash) never holds any.
@@ -11,7 +13,7 @@ using UnityEngine;
 public class Bilge
 {
     const float WaterDensity = 1025f, Gravity = 9.81f;
-    public const float HullHolds = 1.2f, FoughtShare = 0.75f, DeckedShare = 0.25f;
+    public const float HullHolds = 1.2f, FoughtShare = 0.75f, DeckedShare = 0.25f, BattenedShare = 0.03f;
 
     const float Weir = 0.62f * 2f / 3f * 4.429f;
 
@@ -38,7 +40,8 @@ public class Bilge
     public float Depth => floored ? Water / (floorWidth * floorLength) : Water / tankArea;
 
     public bool Floored => floored;
-    public float DownTheHatch { get; } = 1f;
+    public bool Battened { get; set; }
+    public float DownTheHatch => !floored ? 1f : Battened ? BattenedShare : DeckedShare;
 
     public float sloshes = Sloshes;
     public const float Sloshes = 0.8f;
@@ -125,7 +128,6 @@ public class Bilge
             for (int k = 0; k < n; k++) sum += 2f * (HullPlan.HalfWidthAt(ShipPlan.Lines, Mathf.Lerp(ShipPlan.LowerAft, ShipPlan.LowerFore, (k + 0.5f) / n), floorY) - ShipPlan.Wall);
             floorWidth = sum / n;
             bottom = floorY;
-            DownTheHatch = DeckedShare;
         }
         Centre = new Vector3(0f, bottom, floored ? floorMiddle : 0f);
     }
@@ -139,13 +141,14 @@ public class Bilge
         Broke = 0f;
         if (launching <= 0f && Vector3.Dot(body.Up, Vector3.up) > 0f)
         {
-            q += (OverTheSide(hull, port) + OverTheSide(hull, starboard)) * DownTheHatch;
+            float aboard = (OverTheSide(hull, port) + OverTheSide(hull, starboard)) * DownTheHatch;
             if (hull.Breaking)
             {
                 var outward = body.TransformDirection(Vector3.right);
                 Broke = BrokenAboard(hull, port, -outward) + BrokenAboard(hull, starboard, outward);
-                q += Broke;
+                aboard += Broke;
             }
+            q += Below(aboard, floored);
         }
         Inflow = q;
         Water = Mathf.Min(Hold, Water + q * dt);
@@ -161,6 +164,14 @@ public class Bilge
     }
 
     public float Broke { get; private set; }
+
+    public const float DeckWaterMost = 0.75f;
+
+    public static float HatchRim => 2f * (2f * ShipPlan.HatchHalf + ShipPlan.HatchFore - ShipPlan.HatchAft);
+
+    public static float HatchTakesMost => Weir * HatchRim * DeckWaterMost * Mathf.Sqrt(DeckWaterMost);
+
+    public static float Below(float aboard, bool decked) => decked ? Mathf.Min(aboard, HatchTakesMost) : aboard;
 
     public static float Facing(Vector3 outward, Vector3 crest)
     {
@@ -302,6 +313,7 @@ public class Bilge
     public void Pour(float volume) => Water = Mathf.Clamp(Water + volume, 0f, Hold);
 
     public float holed;
+    public float burnt;
     public float ported;
     public float fought;
 
@@ -321,6 +333,7 @@ public class Bilge
     public void Empty()
     {
         holed = 0f;
+        burnt = 0f;
         fought = 0f;
         Water = 0f;
         shift = shiftSpeed = Vector2.zero;

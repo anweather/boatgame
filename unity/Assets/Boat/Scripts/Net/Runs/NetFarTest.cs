@@ -7,18 +7,39 @@ public class NetFarTest : MonoBehaviour
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    public static readonly Vector3 StormPlace = new(0f, 0f, -24700f);
-    public const double StormOverhead = 37252.3, Ripened = 90.0, Measured = 120.0, Every = 5.0;
+    public static readonly Vector3 StormPlace = new(12160f, 0f, 21115f);
+    public const double StormOverhead = 111410.0, Ripened = 90.0, Measured = 150.0, Every = 5.0;
 
     bool swap, laid, settled;
     double nextLog = double.NaN;
+    float cpuFrom = float.NaN;
+    int framesFrom;
+    double processFrom;
+
+    void LogCpu(bool host)
+    {
+        float now = GameClock.RealSeconds;
+        double process = System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds;
+        if (!float.IsNaN(cpuFrom) && now - cpuFrom >= (float)Every)
+        {
+            float took = now - cpuFrom;
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "NET FAR CPU {0} {1}: {2:0.0} ms a frame, the process {3:0}% of one core, raft run {4}",
+                host ? "host" : "joiner", laid || settled ? "apart" : "together", 1000f * took / Mathf.Max(1, GameClock.Frame - framesFrom), 100.0 * (process - processFrom) / took, Raft() is { remote: false } ? "here" : "elsewhere"));
+        }
+        if (float.IsNaN(cpuFrom) || now - cpuFrom >= (float)Every)
+        {
+            cpuFrom = now;
+            framesFrom = GameClock.Frame;
+            processFrom = process;
+        }
+    }
 
     NetworkManager Net => NetworkManager.Singleton;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         if (System.Array.IndexOf(args, "-net-test-far") < 0) return;
         var go = new GameObject("Net far test");
         DontDestroyOnLoad(go);
@@ -32,6 +53,24 @@ public class NetFarTest : MonoBehaviour
         return null;
     }
 
+    void Lay(Boat raft)
+    {
+        GameClock.MoveWorldTo(Target);
+        var at = StormPlace;
+        at.y = theSea.Here ? theSea.Level + 0.3f : 0.3f;
+        var body = raft.GetComponent<Rigidbody>();
+        raft.transform.SetPositionAndRotation(at, Quaternion.identity);
+        if (body != null)
+        {
+            body.position = at;
+            body.rotation = Quaternion.identity;
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+        }
+        if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, Quaternion.identity);
+        Debug.Log($"NET FAR the host laid the raft at {at:F0} and moved the world's clock to {GameClock.World:F1} s");
+    }
+
     double Target => StormOverhead + Ripened;
 
     void Update()
@@ -42,23 +81,15 @@ public class NetFarTest : MonoBehaviour
         if (Net == null || !Net.IsListening || s == null || raft == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
         bool host = Net.IsServer;
         bool stormy = host == swap;
+        LogCpu(host);
         if (GameClock.Time < 14f) return;
         if (host && !laid)
         {
             laid = true;
-            GameClock.MoveWorldTo(Target);
-            var at = StormPlace;
-            at.y = theSea.Here ? theSea.Level + 0.3f : 0.3f;
-            var body = raft.GetComponent<Rigidbody>();
-            raft.transform.SetPositionAndRotation(at, Quaternion.identity);
-            if (body != null)
-            {
-                body.position = at;
-                body.rotation = Quaternion.identity;
-                body.linearVelocity = Vector3.zero;
-                body.angularVelocity = Vector3.zero;
-            }
-            Debug.Log($"NET FAR the host laid the raft at {at:F0} and moved the world's clock to {GameClock.World:F1} s");
+            var dock = Village.Instance != null ? Village.Instance.DockHead : Vector3.zero;
+            var landing = new[] { LeapPlanned.Flat(StormPlace), LeapPlanned.Flat(dock) };
+            if (NetWorld.Instance != null) NetWorld.Instance.LeapPlannedEverywhere(Target, landing, () => Lay(raft));
+            else Lay(raft);
         }
         if (!settled && GameClock.World > Target - 30.0 && (raft.transform.position - StormPlace).magnitude < 200f)
         {

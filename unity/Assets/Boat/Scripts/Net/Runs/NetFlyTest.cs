@@ -2,7 +2,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of flying with two players (B243; tools/make/net.mjs <folder> 50 local fly), on both copies (-net-test-fly; NetSession adds it). Both begin aboard the raft. The joiner takes to the air close beside the host, within its reach, kept there beside the raft as it drifts, and the host pictures it and logs a NET FLY CLOSE line, whether it takes it as in the water and offers a help hold (B332: neither); then it hangs 25 m over the sea beside the raft, flies on along the raft, then stops flying and drops into the sea; the host watches it and saves a picture of it in the air. Twice a second of the shared clock each copy logs a NET FLY line: where the joiner's feet are as it has them, whether it flies and whether it is in the water, and how far its body is laid over from upright (B317: 90 degrees laid flat in its flying pose).
+// A test of flying with two players (B243; tools/make/net.mjs <folder> 100 local fly), on both copies (-net-test-fly; NetSession adds it). Both begin aboard the raft. The joiner takes to the air close beside the host, within its reach, kept there beside the raft as it drifts, and the host pictures it and logs a NET FLY CLOSE line, whether it takes it as in the water and offers a help hold (B332: neither); then it hangs 25 m over the sea beside the raft, flies on along the raft, then stops flying and drops into the sea; the host watches it and saves a picture of it in the air. Twice a second of the shared clock each copy logs a NET FLY line: where the joiner's feet are as it has them, whether it flies and whether it is in the water, and how far its body is laid over from upright (B317: 90 degrees laid flat in its flying pose).
 public class NetFlyTest : MonoBehaviour
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -123,7 +123,7 @@ public class NetFlyTest : MonoBehaviour
 
     static string Film()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, "-net-film");
         return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
     }

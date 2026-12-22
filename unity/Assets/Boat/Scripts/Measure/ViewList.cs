@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// A list of views for the game to take pictures of (T52, tools/views/views.mjs; the golden views' syntax, tools/check/golden-views.txt): a line a view, name hour place yaw pitch fov weather with near, the weather a list of key=value read here into what the view holds (the sky's fields, a storm in sight, a flash, fog, the wind, the world's radius, the detail, a rocking camera, a layer, the player flown there or the camera set, a view over 500 m marked high, a film of so many seconds, flown level along its yaw at so many metres a second, risen so many metres and down again over the film, turned at so many degrees a second, slid sideways at so many metres a second, its frames lossless, a survey's drift over its island and its arrival before it) the sea's drawn waves written beside its picture, and the pictures it makes.
+// A list of views for the game to take pictures of (T52, tools/views/views.mjs; the golden views' syntax, tools/check/golden-views.txt): a line a view, name hour place yaw pitch fov weather with near, the weather a list of key=value read here into what the view holds (the sky's fields, a storm in sight, a flash, fog, the wind, the world's radius, the detail, a rocking camera, a layer, the player flown there or the camera set, a view over 500 m marked high, a film of so many seconds, flown level along its yaw at so many metres a second, its day run by the world's clock so many times as fast, the hour where the eye is as the sky works it out in play (dayruns, W21), risen so many metres and down again over the film, turned at so many degrees a second, slid sideways at so many metres a second, its frames lossless, the game's clock held at so many hours (clock, X49: the effects at a late clock), a survey's drift over its island and its arrival before it) the sea's drawn waves written beside its picture, and the pictures it makes.
 public sealed class ViewSpec
 {
     public string name, place, yaw, with, near;
@@ -10,9 +10,11 @@ public sealed class ViewSpec
     public readonly Dictionary<string, float> sky = new();
     public bool storm;
     public float stormKm, stormBearing, stormSize;
+    public bool line, lineGap, lineBare;
+    public float lineKm, lineBearing, lineStrength = 0.9f;
     public bool flash, bolt, flashOff;
     public float flashKm, flashBearing;
-    public float? fog, wind, worldKm, rock, aboard, film, fly, turn, slide, rise, arrive;
+    public float? fog, wind, windTo, worldKm, rock, aboard, film, fly, turn, slide, rise, arrive, dayRuns, clock;
     public int? detail;
     public float loose = 1f;
     public string layer = "all";
@@ -22,6 +24,7 @@ public sealed class ViewSpec
     public string cells;
     public Vector2 cellsAt;
     public float cellsSeconds;
+    public float front;
 
     public static readonly string[] CellDeeds = { "none", "fire", "wet" };
 
@@ -84,7 +87,7 @@ public static class ViewList
 {
     public static readonly string[] Columns = { "name", "hour", "place", "yaw", "pitch", "fov", "weather", "with", "near" };
 
-    public static readonly string[] Withs = { "-", "figure", "beside", "palm", "sail", "mast", "torch" };
+    public static readonly string[] Withs = { "-", "figure", "beside", "palm", "sail", "mast", "torch", "poles", "poles-far" };
 
     public static readonly string[] Layers = { "all", "far", "near", "sea", "nosea" };
 
@@ -144,6 +147,18 @@ public static class ViewList
                     v.stormSize = Number(value.Substring(colon + 1), v.name);
                     break;
                 }
+                case "line":
+                {
+                    int at = value.IndexOf('@'), colon = value.IndexOf(':');
+                    if (at < 0 || (colon >= 0 && colon < at)) throw new System.FormatException($"{v.name}: line=<km>@<bearing>[:<strength>]: {value}");
+                    v.line = true;
+                    v.lineKm = Number(value.Substring(0, at), v.name);
+                    v.lineBearing = Number(colon < 0 ? value.Substring(at + 1) : value.Substring(at + 1, colon - at - 1), v.name);
+                    if (colon >= 0) v.lineStrength = Number(value.Substring(colon + 1), v.name);
+                    break;
+                }
+                case "linegap": v.lineGap = value != "0"; break;
+                case "linebare": v.lineBare = value != "0"; break;
                 case "flash":
                 case "bolt":
                 {
@@ -158,12 +173,15 @@ public static class ViewList
                 }
                 case "fog": v.fog = Number(value, v.name); break;
                 case "wind": v.wind = Number(value, v.name); break;
+                case "windto": v.windTo = Number(value, v.name); break;
                 case "world": v.worldKm = value == "flat" ? 0f : Number(value, v.name); break;
                 case "loose": v.loose = Number(value, v.name); break;
                 case "detail": v.detail = (int)Number(value, v.name); break;
                 case "rock": v.rock = Number(value, v.name); break;
                 case "film": v.film = Number(value, v.name); break;
                 case "fly": v.fly = Number(value, v.name); break;
+                case "dayruns": v.dayRuns = Number(value, v.name); break;
+                case "clock": v.clock = Number(value, v.name); break;
                 case "turn": v.turn = Number(value, v.name); break;
                 case "slide": v.slide = Number(value, v.name); break;
                 case "rise": v.rise = Number(value, v.name); break;
@@ -187,6 +205,7 @@ public static class ViewList
                 case "again": v.again = value != "0"; break;
                 case "aboard": v.aboard = Number(value, v.name); break;
                 case "high": v.high = value != "0"; break;
+                case "front": v.front = Number(value, v.name); break;
                 case "cells":
                 {
                     var p = value.Split('@');

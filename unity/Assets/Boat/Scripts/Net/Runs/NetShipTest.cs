@@ -321,7 +321,7 @@ public class NetShipTest : MonoBehaviour
 
     static string FilmPath(string name)
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, "-net-film");
         return i >= 0 && i + 1 < args.Length ? System.IO.Path.Combine(args[i + 1], name) : null;
     }

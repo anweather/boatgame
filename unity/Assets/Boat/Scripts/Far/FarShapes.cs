@@ -72,7 +72,7 @@ public class FarShapes : MonoBehaviour
     public int DrawnBeside { get; private set; }
     readonly List<IslandPlan> near = new(), wanted = new();
     readonly List<long> gone = new();
-    int madeFor = int.MinValue, changesSeen = -1, round, cleared;
+    int madeFor = int.MinValue, changesSeen = -1, round, cleared, sourcesSeen;
     Task<List<IslandPlan>> looking;
     int lookingFor;
     Vector2 lookedFrom;
@@ -102,20 +102,20 @@ public class FarShapes : MonoBehaviour
 
     public static long Key(IslandPlan p) => Key(p.centre);
 
-    public static long Key(Vector2 centre) => ((long)Mathf.RoundToInt(centre.x) << 32) ^ (uint)Mathf.RoundToInt(centre.y);
+    public static long Key(Vector2 centre) => FarKeys.Of(centre);
 
     public static bool Beside(Vector2 centre, Mesh shape, Mesh lights, Material lit, float from, float fadesOver, float highest)
     {
         if (Instance == null) return false;
-        var key = Key(centre);
+        var key = FarKeys.Beside(centre);
         Instance.LetGoBeside(key);
         Instance.besides[key] = new Besides { shape = shape, lights = lights, lit = lit, from = from, fadesOver = Mathf.Max(fadesOver, 1f), highest = highest };
         return true;
     }
 
-    public static bool HasBeside(Vector2 centre) => Instance != null && Instance.besides.ContainsKey(Key(centre));
+    public static bool HasBeside(Vector2 centre) => Instance != null && Instance.besides.ContainsKey(FarKeys.Beside(centre));
 
-    public static void NotBeside(Vector2 centre) => Instance?.LetGoBeside(Key(centre));
+    public static void NotBeside(Vector2 centre) => Instance?.LetGoBeside(FarKeys.Beside(centre));
 
     void LetGoBeside(long key)
     {
@@ -226,10 +226,11 @@ public class FarShapes : MonoBehaviour
         round++;
         var islands = FarFaces.Islands;
         int seed = islands.Here ? islands.Seed : 1;
-        if (madeFor != seed)
+        if (madeFor != seed || sourcesSeen != IslandPlan.Sources)
         {
             Clear();
             madeFor = seed;
+            sourcesSeen = IslandPlan.Sources;
         }
         var cam = Camera.main;
         if (cam == null) return;
@@ -260,7 +261,7 @@ public class FarShapes : MonoBehaviour
             Graphics.RenderMesh(rp, f.mesh, 0, Matrix4x4.Translate(at));
             f.drawnAt = round;
             Drawn++;
-            if (besides.TryGetValue(Key(f.plan), out var b)) DrawBeside(b, at, away, handing, left, cam.transform.position, f.plan.half, Mathf.Max(f.highest, b.highest));
+            if (besides.TryGetValue(FarKeys.Beside(f.plan.centre), out var b)) DrawBeside(b, at, away, handing, left, cam.transform.position, f.plan.half, Mathf.Max(f.highest, b.highest));
         }
         DrawThings(cam.transform.position, air);
     }
@@ -334,7 +335,7 @@ public class FarShapes : MonoBehaviour
             return;
         }
         lookingFor = cleared;
-        looking = Task.Run(() =>
+        looking = LowWork.Run(() =>
         {
             var into = new List<IslandPlan>();
             Reach.Wanted(seed, eye, height, new List<IslandPlan>(), into);
@@ -441,7 +442,7 @@ public class FarShapes : MonoBehaviour
         }
     }
 
-    static Task<ForestFar.Shape> Packed(IslandPlan plan, int seed) => Task.Run(() => IslandFar.For(plan, seed).Packed());
+    static Task<ForestFar.Shape> Packed(IslandPlan plan, int seed) => LowWork.Run(() => IslandFar.For(plan, seed).Packed());
 
     static void Raise(Far f, ForestFar.Shape s)
     {

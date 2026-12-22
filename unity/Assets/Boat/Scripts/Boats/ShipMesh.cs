@@ -1,74 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ship drawn (B261), the plan without the engine: every part of her parts list (ShipParts.All) as triangles, gathered a building-kit look at a time so she is drawn in as few pieces as she has looks: a box as six flat faces (a wooden look's box as a plank: one strip of the kit's painted planks along its length, a strip chosen by which strake, board or piece it is, its butts staggered, B302; parts under her waterline in the look's wet colour), a round spar or rope as an eight-sided log with its ends shut, a turned rail post as a six-sided one swelling at its middle, a ring (the wheel, a porthole's frame) as a sixteen-sided band, a cloth (a flag) as a thin box; each face's texture laid by its size in metres. ShipLook makes the meshes; ShipMeshTests (core) prove it.
+// The ship drawn (B261): her hull's half-widths for the sea's cut-out (HullHalves, Inside), which of her parts are wet (under her waterline and WetAbove), and the keys that lay her strakes, wales, ceiling and castle planks each in its own strip of the kit's painted planks; the triangles are the kit's (PartsMesh), handed her keys and her waterline by Build and Add. ShipLook makes the meshes; ShipMeshTests (core) prove it.
 public static class ShipMesh
 {
-    public const int RoundSides = 8, TurnedSides = 6, RingSides = 16;
-    public const float TurnedSwell = 1.25f, RingBand = 0.3f, RingBandMost = 0.08f;
-
-    public sealed class Piece
-    {
-        public readonly List<Vector3> vertices = new List<Vector3>();
-        public readonly List<Vector3> normals = new List<Vector3>();
-        public readonly List<Vector2> uvs = new List<Vector2>();
-        public readonly List<int> triangles = new List<int>();
-        public int Triangles => triangles.Count / 3;
-
-        public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 na, Vector3 nb, Vector3 nc, Vector3 nd, float width, float height)
-        {
-            int i = vertices.Count;
-            vertices.Add(a); vertices.Add(b); vertices.Add(c); vertices.Add(d);
-            normals.Add(na); normals.Add(nb); normals.Add(nc); normals.Add(nd);
-            uvs.Add(new Vector2(0f, 0f)); uvs.Add(new Vector2(width, 0f)); uvs.Add(new Vector2(width, height)); uvs.Add(new Vector2(0f, height));
-            Triangle(i, i + 1, i + 2, na + nb + nc);
-            Triangle(i, i + 2, i + 3, na + nc + nd);
-        }
-
-        void Triangle(int a, int b, int c, Vector3 facing)
-        {
-            bool turned = Vector3.Dot(Vector3.Cross(vertices[b] - vertices[a], vertices[c] - vertices[a]), facing) < 0f;
-            triangles.Add(a);
-            triangles.Add(turned ? c : b);
-            triangles.Add(turned ? b : c);
-        }
-
-        public void Laid(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud, Vector3 outward)
-        {
-            var n = Vector3.Cross(b - a, d - a);
-            n = n.sqrMagnitude > 1e-12f ? n.normalized : outward.normalized;
-            if (Vector3.Dot(n, outward) < 0f) n = -n;
-            int i = vertices.Count;
-            vertices.Add(a); vertices.Add(b); vertices.Add(c); vertices.Add(d);
-            for (int k = 0; k < 4; k++) normals.Add(n);
-            uvs.Add(ua); uvs.Add(ub); uvs.Add(uc); uvs.Add(ud);
-            Triangle(i, i + 1, i + 2, n);
-            Triangle(i, i + 2, i + 3, n);
-        }
-
-        public void Flat(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float width, float height, Vector3 outward)
-        {
-            var n = Vector3.Cross(b - a, d - a);
-            n = n.sqrMagnitude > 1e-12f ? n.normalized : outward.normalized;
-            if (Vector3.Dot(n, outward) < 0f) n = -n;
-            Quad(a, b, c, d, n, n, n, n, width, height);
-        }
-
-        public void Fan(Vector3 middle, Vector3[] rim, Vector3 normal)
-        {
-            int m = vertices.Count;
-            vertices.Add(middle); normals.Add(normal); uvs.Add(new Vector2(0.5f, 0.5f));
-            for (int k = 0; k < rim.Length; k++)
-            {
-                vertices.Add(rim[k]); normals.Add(normal);
-                float a = k * 2f * Mathf.PI / rim.Length;
-                uvs.Add(new Vector2(0.5f + 0.5f * Mathf.Cos(a), 0.5f + 0.5f * Mathf.Sin(a)));
-            }
-            for (int k = 0; k < rim.Length; k++) Triangle(m, m + 1 + k, m + 1 + (k + 1) % rim.Length, normal);
-        }
-    }
-
-    public const int HullAlong = 128, HullUp = 64;
+    public const int HullAlong = 256, HullUp = 64;
     public const float HullSeaMargin = 0.03f;
 
     public static float HullBottom(BoatDesign d) => -d.depth - d.keelDepth;
@@ -80,11 +16,16 @@ public static class ShipMesh
         var halves = new float[HullAlong * HullUp];
         most = 0f;
         float bottom = HullBottom(d), top = HullTop(d);
+        bool planked = d.name == ShipPlan.Lines.name;
+        var skins = new Vector2[HullAlong][];
+        for (int i = 0; i < HullAlong && planked; i++) skins[i] = ShipParts.Skin((i + 0.5f) / HullAlong * d.length - d.length * 0.5f);
         for (int j = 0; j < HullUp; j++)
             for (int i = 0; i < HullAlong; i++)
             {
                 float z = (i + 0.5f) / HullAlong * d.length - d.length * 0.5f, y = bottom + (j + 0.5f) / HullUp * (top - bottom);
                 float half = y > HullPlan.TopAt(d, z) ? HullPlan.HalfWidth(d, z) : HullPlan.HalfWidthAt(d, z, y);
+                float skin = ShipParts.SkinHalf(skins[i], Mathf.Min(y + 0.5f * (top - bottom) / HullUp, ShipParts.Sheer(z)));
+                if (!float.IsNaN(skin)) half = Mathf.Min(half, skin + HullSeaMargin - ShipParts.StrakeThick * 0.5f);
                 halves[j * HullAlong + i] = Mathf.Max(0f, half - HullSeaMargin);
                 most = Mathf.Max(most, half);
             }
@@ -102,151 +43,30 @@ public static class ShipMesh
 
     public const float WetAbove = 0.3f;
 
-    public static bool Wet(ShipParts.Part p) => p.at.y < ShipPlan.Waterline + WetAbove;
+    public static bool Wet(BuiltParts.Part p) => p.at.y < ShipPlan.Waterline + WetAbove;
 
-    public static SortedDictionary<(KitLook look, bool wet), Piece> Build(IEnumerable<ShipParts.Part> parts)
-    {
-        var pieces = new SortedDictionary<(KitLook look, bool wet), Piece>();
-        foreach (var p in parts)
-        {
-            var key = (p.look, Wet(p));
-            if (!pieces.TryGetValue(key, out var piece)) pieces[key] = piece = new Piece();
-            Add(piece, p);
-        }
-        return pieces;
-    }
+    public static SortedDictionary<(KitLook look, bool wet), PartsMesh.Piece> Build(IEnumerable<BuiltParts.Part> parts) => PartsMesh.Build(parts, KeyOf, ShipPlan.Waterline + WetAbove);
 
-    public static int KeyOf(ShipParts.Part p)
+    public static void Add(PartsMesh.Piece piece, BuiltParts.Part p) => PartsMesh.Add(piece, p, KeyOf);
+
+    public static int KeyOf(BuiltParts.Part p)
     {
         int side = p.at.x < 0f ? 0 : 1;
         switch (p.kind)
         {
-            case ShipParts.Kind.Strake:
-            case ShipParts.Kind.Wale:
+            case BuiltParts.Kind.Strake:
+            case BuiltParts.Kind.Wale:
             {
                 float bottom = HullPlan.BottomAt(ShipPlan.Lines, p.at.z), top = ShipParts.Sheer(p.at.z);
                 int k = Mathf.Clamp(Mathf.FloorToInt((p.at.y - bottom) / Mathf.Max(top - bottom, 0.01f) * ShipParts.Strakes), 0, ShipParts.Strakes - 1);
                 return k * 2 + side;
             }
-            case ShipParts.Kind.CastleSide:
+            case BuiltParts.Kind.Ceiling:
+                return 3000 + Mathf.FloorToInt((p.at.y - ShipPlan.LowerDeck) / ShipParts.CastlePlank) * 2 + side;
+            case BuiltParts.Kind.CastleSide:
                 return 100 + Mathf.FloorToInt((p.at.y - ShipParts.Sheer(p.at.z)) / ShipParts.CastlePlank) * 2 + side;
-            case ShipParts.Kind.Board:
-                return 1000 + Mathf.RoundToInt(p.at.x / ShipParts.BoardPitch) + Mathf.RoundToInt(p.at.y * 2f) * 97;
             default:
-                return 5000 + Mathf.RoundToInt(p.at.x * 3f) * 7 + Mathf.RoundToInt(p.at.y * 3f) * 131 + Mathf.RoundToInt(p.at.z * 3f) * 1009;
-        }
-    }
-
-    public static int StripOf(int key, int strips) => Mathf.Min(strips - 1, Mathf.FloorToInt(Seeded.Unit(ShipStrips, key) * strips));
-
-    const int ShipStrips = 268;
-
-    public static void Add(Piece piece, ShipParts.Part p)
-    {
-        switch (p.shape)
-        {
-            case ShipParts.Shape.Round: Log(piece, p, RoundSides, 1f); break;
-            case ShipParts.Shape.Turned: Log(piece, p, TurnedSides, TurnedSwell); break;
-            case ShipParts.Shape.Ring: Ring(piece, p); break;
-            default:
-                if (KitPalette.Strips(p.look) > 0) Planked(piece, p);
-                else Box(piece, p);
-                break;
-        }
-    }
-
-    static void Box(Piece piece, ShipParts.Part p)
-    {
-        var c = p.Corners();
-        float x = p.size.x, y = p.size.y, z = p.size.z;
-        piece.Flat(c[0], c[4], c[6], c[2], z, y, -p.Right);
-        piece.Flat(c[1], c[3], c[7], c[5], y, z, p.Right);
-        piece.Flat(c[0], c[1], c[5], c[4], x, z, -p.Up);
-        piece.Flat(c[2], c[6], c[7], c[3], z, x, p.Up);
-        piece.Flat(c[0], c[2], c[3], c[1], y, x, -p.Forward);
-        piece.Flat(c[4], c[5], c[7], c[6], x, y, p.Forward);
-    }
-
-    static void Planked(Piece piece, ShipParts.Part p)
-    {
-        var c = p.Corners();
-        var sizes = new[] { p.size.x, p.size.y, p.size.z };
-        var dirs = new[] { p.Right, p.Up, p.Forward };
-        int along = 0;
-        for (int k = 1; k < 3; k++) if (sizes[k] > sizes[along]) along = k;
-        int across = along == 0 ? 1 : 0;
-        for (int k = 0; k < 3; k++) if (k != along && sizes[k] > sizes[across]) across = k;
-        int strips = KitPalette.Strips(p.look), key = KeyOf(p), strip = StripOf(key, strips);
-        float length = KitPalette.PlankLength(p.look), shift = Seeded.Unit(ShipStrips + 1, key);
-        Vector2 Uv(Vector3 at)
-        {
-            float u = Vector3.Dot(at, dirs[along]) / length + shift;
-            float v = (strip + 0.5f + Vector3.Dot(at - p.at, dirs[across]) / Mathf.Max(sizes[across], 1e-4f) * KitPalette.StripFill) / strips;
-            return new Vector2(u, v);
-        }
-        void Face(int a, int b, int cc, int d, Vector3 outward) => piece.Laid(c[a], c[b], c[cc], c[d], Uv(c[a]), Uv(c[b]), Uv(c[cc]), Uv(c[d]), outward);
-        Face(0, 4, 6, 2, -p.Right);
-        Face(1, 3, 7, 5, p.Right);
-        Face(0, 1, 5, 4, -p.Up);
-        Face(2, 6, 7, 3, p.Up);
-        Face(0, 2, 3, 1, -p.Forward);
-        Face(4, 5, 7, 6, p.Forward);
-    }
-
-    static Vector3 Around(ShipParts.Part p, int k, int sides, float swell)
-    {
-        float a = k * 2f * Mathf.PI / sides;
-        return p.Right * (Mathf.Cos(a) * p.size.x * 0.5f * swell) + p.Up * (Mathf.Sin(a) * p.size.y * 0.5f * swell);
-    }
-
-    static void Log(Piece piece, ShipParts.Part p, int sides, float swell)
-    {
-        var half = p.Forward * (p.size.z * 0.5f);
-        float round = Mathf.PI * (p.size.x + p.size.y) * 0.5f / sides;
-        var rings = swell > 1f ? new[] { (-1f, 1f), (0f, swell), (1f, 1f) } : new[] { (-1f, 1f), (1f, 1f) };
-        for (int r = 0; r + 1 < rings.Length; r++)
-        {
-            var from = p.at + half * rings[r].Item1;
-            var to = p.at + half * rings[r + 1].Item1;
-            float length = (to - from).magnitude;
-            for (int k = 0; k < sides; k++)
-            {
-                var a0 = Around(p, k, sides, rings[r].Item2);
-                var a1 = Around(p, k + 1, sides, rings[r].Item2);
-                var b0 = Around(p, k, sides, rings[r + 1].Item2);
-                var b1 = Around(p, k + 1, sides, rings[r + 1].Item2);
-                piece.Quad(from + a0, from + a1, to + b1, to + b0, a0.normalized, a1.normalized, b1.normalized, b0.normalized, round, length);
-            }
-        }
-        var back = new Vector3[sides];
-        var front = new Vector3[sides];
-        for (int k = 0; k < sides; k++)
-        {
-            back[k] = p.at - half + Around(p, k, sides, 1f);
-            front[k] = p.at + half + Around(p, k, sides, 1f);
-        }
-        piece.Fan(p.at - half, back, -p.Forward);
-        piece.Fan(p.at + half, front, p.Forward);
-    }
-
-    static void Ring(Piece piece, ShipParts.Part p)
-    {
-        float outer = Mathf.Min(p.size.x, p.size.y) * 0.5f;
-        float inner = outer - Mathf.Min(RingBandMost, outer * RingBand);
-        var half = p.Forward * (p.size.z * 0.5f);
-        Vector3 At(int k, float r)
-        {
-            float a = k * 2f * Mathf.PI / RingSides;
-            return p.Right * (Mathf.Cos(a) * r) + p.Up * (Mathf.Sin(a) * r);
-        }
-        float step = 2f * Mathf.PI * outer / RingSides, band = outer - inner;
-        for (int k = 0; k < RingSides; k++)
-        {
-            Vector3 o0 = At(k, outer), o1 = At(k + 1, outer), i0 = At(k, inner), i1 = At(k + 1, inner);
-            piece.Quad(p.at - half + o0, p.at - half + o1, p.at + half + o1, p.at + half + o0, o0.normalized, o1.normalized, o1.normalized, o0.normalized, step, p.size.z);
-            piece.Quad(p.at - half + i1, p.at - half + i0, p.at + half + i0, p.at + half + i1, -i1.normalized, -i0.normalized, -i0.normalized, -i1.normalized, step, p.size.z);
-            piece.Flat(p.at + half + o0, p.at + half + o1, p.at + half + i1, p.at + half + i0, step, band, p.Forward);
-            piece.Flat(p.at - half + o1, p.at - half + o0, p.at - half + i0, p.at - half + i1, step, band, -p.Forward);
+                return PartsMesh.KeyOf(p);
         }
     }
 }

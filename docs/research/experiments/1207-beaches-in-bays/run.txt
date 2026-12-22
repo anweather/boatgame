@@ -1,0 +1,29 @@
+120 islands from worlds 1, 2, 3, 4, 5 (no grown land), every kind and size the worlds roll; 33 islets under 60 m kept as the game makes them (no bays to read)
+the trial's copy of the game's ground against IslandShape.Natural: 0.000 m apart at worst; its landings differ from IslandCheck.Landings(shape) on 0 islands
+shore read: a point stands out of the chord across its neighbours (scale 0.45 r, 30 to 150 m each side) by more than 0.06 of that past the island's mean, a bay as far in
+the 87 islands from 60 m up:
+Game:
+  beaches' middles: 38% on points, 27% straight, 35% in bays (165 beaches)
+  beach shore:      39% on points, 25% straight, 36% in bays
+  cliff shore:      35% on points, 26% straight, 39% in bays
+  the whole shore:  39% on points, 26% straight, 36% in bays
+  landings 321 (3.69 an island), 0 islands with none (0 of them landable on some rays), 0 with fewer than the game's; making the heights (241 x 241) 29.2 ms an island
+Placed:
+  beaches' middles: 8% on points, 11% straight, 81% in bays (160 beaches)
+  beach shore:      21% on points, 21% straight, 57% in bays
+  cliff shore:      55% on points, 26% straight, 19% in bays
+  the whole shore:  39% on points, 26% straight, 36% in bays
+  landings 368 (4.23 an island), 0 islands with none (0 of them landable on some rays), 18 with fewer than the game's; making the heights (241 x 241) 20.7 ms an island
+HalfHeart:
+  beaches' middles: 9% on points, 10% straight, 81% in bays (160 beaches)
+  beach shore:      21% on points, 21% straight, 57% in bays
+  cliff shore:      55% on points, 26% straight, 19% in bays
+  the whole shore:  39% on points, 26% straight, 36% in bays
+  landings 375 (4.31 an island), 3 islands with none (3 of them landable on some rays), 19 with fewer than the game's; making the heights (241 x 241) 22.7 ms an island
+    none by IslandCheck.Landings, HalfHeart: world 2 (10, -6) Salt pans (salt), Medium Caldera, 289 m x1.4, peak 10 m, 1 beach, cliffs 0.08, reef None; yet 119 of 120 rays are landable
+    none by IslandCheck.Landings, HalfHeart: world 3 (1, -1) Palm isle (palms), Medium Dome, 218 m x1.2, peak 34 m, 1 beach, cliffs 0.04, reef Fringing; yet 119 of 120 rays are landable
+    none by IslandCheck.Landings, HalfHeart: world 5 (-11, -10) Mangrove maze (mangrove), Medium Shelf, 191 m x1.7, peak 4 m, 4 beaches, cliffs 0.00, reef None; yet 119 of 120 rays are landable
+bays: 150 beaches put in bays the outline had, 10 on the most hollow stretch left (no bay to spare)
+half-heart: bay depth over width 0.14 as found, 0.15 bent (median 0.11 to 0.12); the beach's middle stands -0.21 to -0.24 (negative is in a bay)
+half-heart: land area -6.0% on average, worst -21.4%
+reading the shore and finding the bays: 15.8 ms an island

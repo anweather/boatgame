@@ -7,6 +7,9 @@ public sealed class GroundLookStep : RaisingStep
         public GroundPalette palette;
         public Texture2D layers, shade, village, path, kinds;
         public Vector4 layersRect, shadeRect, villageRect, pathRect, grownLook;
+        public VillageGroundMap villageMap;
+        public PathNear pathNear;
+        public bool worked;
     }
 
     static readonly int PalmShadeId = Shader.PropertyToID("_PalmShade"), PalmShadeRectId = Shader.PropertyToID("_PalmShadeRect");
@@ -16,7 +19,17 @@ public sealed class GroundLookStep : RaisingStep
     static readonly int SandId = Shader.PropertyToID("_Sand"), GrassId = Shader.PropertyToID("_Grass"), LushId = Shader.PropertyToID("_Lush"), DryId = Shader.PropertyToID("_Dry");
     static readonly int EarthId = Shader.PropertyToID("_Earth"), RockId = Shader.PropertyToID("_Rock"), WornId = Shader.PropertyToID("_Worn"), WetId = Shader.PropertyToID("_Wet"), ColumnsId = Shader.PropertyToID("_Columns"), GrassLookId = Shader.PropertyToID("_GrassLook"), MadeLookId = Shader.PropertyToID("_MadeLook");
 
+    public override int MakeOrder => 70;
     public override int RaiseOrder => 30;
+
+    public override void Make(RaisedIsland island)
+    {
+        var plan = island.plan;
+        var g = island.Of<Made>();
+        g.villageMap = plan.VillageGround;
+        g.pathNear = PathNear.Of(plan.WornPaths(), plan.centre);
+        g.worked = true;
+    }
 
     public override void Raise(RaisedIsland island)
     {
@@ -45,7 +58,8 @@ public sealed class GroundLookStep : RaisingStep
             shading.SetTexture(PalmShadeId, g.shade);
             shading.SetVector(PalmShadeRectId, g.shadeRect);
         }
-        var village = plan.VillageGround;
+        if (!g.worked) Make(island);
+        var village = g.villageMap;
         if (village != null)
         {
             g.village = RaisedIsland.Map("Village ground", village.width, village.height, TextureFormat.RGBA32);
@@ -55,7 +69,7 @@ public sealed class GroundLookStep : RaisingStep
             shading.SetTexture(VillageId, g.village);
             shading.SetVector(VillageRectId, g.villageRect);
         }
-        var pathNear = PathNear.Of(plan.WornPaths(), plan.centre);
+        var pathNear = g.pathNear;
         if (pathNear != null)
         {
             g.path = RaisedIsland.Map("Near the worn paths", pathNear.wide, pathNear.deep, TextureFormat.RGBA32);
@@ -68,6 +82,10 @@ public sealed class GroundLookStep : RaisingStep
             g.kinds.Apply(false, true);
             PathShade(shading, g);
         }
+        g.villageMap = null;
+        g.pathNear = null;
+        g.worked = false;
+        Lichen(shading);
         foreach (var part in island.near) part.SetPropertyBlock(shading);
         foreach (var part in island.far) part.SetPropertyBlock(shading);
         PathStonesStep.Shade(island);
@@ -79,7 +97,7 @@ public sealed class GroundLookStep : RaisingStep
             island.ground.SetPropertyBlock(made);
             island.Of<GroundStep.Made>().farPart.SetPropertyBlock(made);
             var rocks = island.Of<RocksStep.Made>();
-            if (rocks.near != null) rocks.near.SetPropertyBlock(made);
+            foreach (var piece in rocks.near) piece.SetPropertyBlock(made);
             if (rocks.farPart != null) rocks.farPart.SetPropertyBlock(made);
         }
         var near = island.near.ToArray();
@@ -142,4 +160,13 @@ public sealed class GroundLookStep : RaisingStep
     }
 
     static readonly int LitterId = Shader.PropertyToID("_Litter"), LitterShareId = Shader.PropertyToID("_LitterShare");
+    static readonly int LichenId = Shader.PropertyToID("_Lichen"), LichenPaleId = Shader.PropertyToID("_LichenPale"), LichenBrightId = Shader.PropertyToID("_LichenBright");
+
+    static void Lichen(MaterialPropertyBlock block)
+    {
+        var lichen = FloraPalette.Of(FloraKind.Lichen);
+        block.SetVector(LichenId, lichen.mid);
+        block.SetVector(LichenPaleId, lichen.sunlit);
+        block.SetVector(LichenBrightId, lichen.Form(0f));
+    }
 }

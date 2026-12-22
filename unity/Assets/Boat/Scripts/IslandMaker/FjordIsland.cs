@@ -646,7 +646,7 @@ public sealed class FjordIsland
         int n = Mathf.CeilToInt(2f * Reach / step) + 1;
         var high = new float[n * n];
         var inland = new float[n * n];
-        System.Threading.Tasks.Parallel.For(0, n, j =>
+        LowWork.For(0, n, j =>
         {
             for (int i = 0; i < n; i++)
             {
@@ -833,7 +833,7 @@ public sealed class FjordIsland
         int n = points;
         float start = from;
         var heights = new float[n * n];
-        System.Threading.Tasks.Parallel.For(0, n, j =>
+        LowWork.For(0, n, j =>
         {
             for (int i = 0; i < n; i++) heights[j * n + i] = Height(new Vector2(start + i * step, start + j * step));
         });
@@ -918,7 +918,7 @@ public sealed class FjordIsland
         float half = Mathf.Tan(0.5f * field * Mathf.Deg2Rad);
         var angles = new float[columns];
         var tops = new float[columns];
-        System.Threading.Tasks.Parallel.For(0, columns, i =>
+        LowWork.For(0, columns, i =>
         {
             var way = (forward + right * half * (2f * (i + 0.5f) / columns - 1f)).normalized;
             float best = 0f, top = 0f;

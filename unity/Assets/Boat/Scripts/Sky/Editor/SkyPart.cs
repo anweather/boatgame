@@ -22,6 +22,7 @@ public class SkyPart : ScenePart
         sky.material = skyMat;
         sky.ambientCompute = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Scripts/Sky/Shaders/SkyAmbient.compute");
         sky.fogWall = Shader.Find("Boat/Fog Wall");
+        sky.skyTable = Shader.Find("Hidden/Boat/Sky Table");
         sky.gameObject.AddComponent<Lightning>().boltShader = Shader.Find("Boat/Bolt");
         sky.sun = sun;
         RenderSettings.skybox = skyMat;

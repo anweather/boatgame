@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The crew's chart (H10): what the crew has found and how well, kept once for the whole crew (every eye aboard adds to the same chart, in any order, to the same result) and saved. An island is charted side by side, each of its sixteen sides glimpsed from the deck, seen from aloft (the crow's nest, a hilltop, or close by), landed on or walked; the sea is known where it was sailed over; a place's name is written once learned: heard from a person or read on a sign (NameLearned, which the talk calls), or its settlement visited; an island seen from afar, even landed on, is drawn nameless. The redraws are an event (Redrawn), and the sheet's knotted cord is tied a day's sail apart by the crew's slowest boat (Fleet). Places are kept unwrapped, near where the crew has been, so the chart runs on east and west until the crew has sailed round the world.
+// The crew's chart (H10): what the crew has found and how well, kept once for the whole crew (every eye aboard adds to the same chart, in any order, to the same result) and saved. An island is charted side by side, each of its sixteen sides glimpsed from the deck, seen from aloft (the crow's nest, a hilltop, or close by), landed on or walked; the sea is known where it was sailed over; a place's name is written once learned: heard from a person or read on a sign (NameLearned, which the talk calls), or its settlement visited; an island seen from afar, even landed on, is drawn nameless. The redraws are an event (Redrawn), and the sheet's knotted cord is tied a day's sail apart by the crew's slowest boat (Fleet). Places are kept unwrapped, near what the crew already knows (so two players a world's half apart are drawn where each sailed), so the chart runs on east and west until the crew has sailed round the world.
 public enum Charted : byte
 {
     Unseen,
@@ -100,7 +100,7 @@ public sealed class Chart
     public bool NameLearned(Vector2 where, string name)
     {
         if (whole || string.IsNullOrEmpty(name)) return false;
-        var at = new Vector2(World.Near(where.x, crewX), where.y);
+        var at = new Vector2(NearKnown(where.x), where.y);
         var plan = Under(at, settings.nameWithin);
         if (plan == null) return false;
         long key = KeyOf(plan.centre);
@@ -140,10 +140,22 @@ public sealed class Chart
 
     Vector2 Unwrapped(Vector2 at)
     {
-        var u = new Vector2(World.Near(at.x, crewX), at.y);
+        var u = new Vector2(NearKnown(at.x), at.y);
         crewX = u.x;
         return u;
     }
+
+    float NearKnown(float x)
+    {
+        float byCrew = World.Near(x, crewX);
+        if (round || maxX < minX) return byCrew;
+        float west = World.Near(x, minX), east = west + World.Around;
+        float fromWest = OutsideKnown(west), fromEast = OutsideKnown(east);
+        if (fromWest == fromEast) return byCrew;
+        return fromWest < fromEast ? west : east;
+    }
+
+    float OutsideKnown(float x) => x < minX ? minX - x : x > maxX ? x - maxX : 0f;
 
     public void Look(Vector2 eye, float eyeHeight, float seeMetres)
     {

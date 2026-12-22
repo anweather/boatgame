@@ -4,7 +4,9 @@ Code in `Assets/Boat/Scripts/Measure/`: what the tools drive in a build or in Pl
 measurer (`Probe`), the scripted run (`TourRunner`), the frame meter and the bench (`FrameMeter`, `BenchViews`), the
 game's own pictures (`ViewTaker`, `ViewList`), the island survey (`IslandSurvey`, `SurveyLook`), the ship's check
 (`ShipCheck`), a charm cast by the hands aboard (`CastAboard`, T153), the ears' meter (`SoundMeter`), a beach of loose things (`LooseManyTest`), and the great city's
-measurers (`CityChecks`, `CityWalk`, `CityVisit`, `CityStay`, `CityPassage`, `PassageHelm`, `CityDoorsTwo`). Each
+measurers (`CityChecks`, `CityWalk`, `CityVisit`, `CityStay`, `CityPassage`, `PassageHelm`, `CityDoorsTwo`), the boat
+workbench's eye and fault counts (`WorkbenchRun`, `WorkbenchEye`, `WorkbenchFaults`, `WorkbenchSeaInside`, C179) and
+the start in a module's own small scene (`StartScene`, `-scene <name>`). Each
 tool's use is in `../../../../../tools/CLAUDE.md`.
 
 ## As a module (R25)
@@ -18,7 +20,7 @@ tool's use is in `../../../../../tools/CLAUDE.md`.
   puts its row on the Debug page (`MenuRows.Advanced`), the ears' meter goes on the listener (`SeaSound.EarFound`), and
   the two-player film (`-net-film`, twenty seconds in) is the frame meter's. **May reference:** every game assembly;
   the Input System, Collections and URP's core.
-- **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Measure.Tests`: `BenchViewTests`; its core tests in
+- **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Measure.Tests`: `BenchViewTests`, `ViewSeaTests`; its core tests in
   `core/Tests.Measure/` (`ViewListTests`, `IslandSurveyTests`, `PassageTests`, `PassageHelmTests`).
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`, `node tools/check/tour.mjs quick`
   (its hash), and the tool that drives what changed.
@@ -46,20 +48,28 @@ tool's use is in `../../../../../tools/CLAUDE.md`.
 - **Probe's own stretches:** `BodyTour` (the tour's 10, B19: wrecked before the raft is built, a few seconds each of
   looking down and up standing, running, carrying a log, swimming level, down, up and under, hanging on the raft's
   side, aboard at the tiller looking back over each shoulder, a dive; at twice speed; then back on the beach);
-  `Overboard` (11 and 12, B04: put in the water 3 m off the beam under sail in fair weather, or in the storm with the
-  sail down; the swimmer swims at it, takes hold when the ring is on it and hauls up with both hands; at most a minute,
-  a minute and a half in the storm, at twice speed; `astern` for a test by hand); `Moor` (13, B03: row for the dock's
+  `Overboard` (11 and 12, B04: put in the water 8 m astern in the scripted run, 3 m off the beam unless asked, under
+  sail in fair weather, or in the storm with the sail down; the swimmer swims at it, takes hold when the ring is on it and hauls up with both hands; at most a minute,
+  a minute and a half in the storm, at twice speed); `Moor` (13, B03: row for the dock's
   head until a post is in the painter's reach, make fast, sail up a minute: how far the bow strays; then cast off,
   sail down, rowed out, as a raft leaves the village, where the wind pins it to the shore under sail: how far off 20 s
   later; at eight times, where the raft sails within 3%). The tour's log has where and how each new worst tip came
   (`TILT`, B35).
-- **`TourRunner`'s scenes by number:** 1 the beach walked to the raft's frame, 2 away from the wreck island under
-  sail, 3 away from the village by oar, 5 the open sea before the wind, 6 the storm with a hand on the anchor's post,
-  7 the storm with empty hands, 8 swimming at and under the raft, 10 one's own body in view, 11 and 12 over the side
-  under sail and in the storm, 13 tied at the dock. The raft is laid on the water as it is at that moment: laid at the
+- **`TourRunner`'s scenes by number:** 0 the start aboard, 1 the beach walked to the raft's frame, 2 away from the
+  wreck island under sail, 3 away from the village by oar, 4 under sail, 5 the open sea before the wind, 6 the storm
+  with a hand on the anchor's post, 7 the storm with empty hands, 8 swimming at and under the raft, 9 the first
+  crossing, 10 one's own body in view, 11 and 12 over the side under sail and in the storm, 13 tied at the dock, 14 the
+  new mast from the village (`NewMast`), 15 washed up (`WashedUp`), 16 the open sea before the wind on the raft's own
+  sail and on the woven one. The raft is laid on the water as it is at that moment: laid at the
   sea's level it was put under a crest as often as not and thrown out, the worst tip of the first crossing (20 to 26
   degrees in its first second, B35).
+- **The same every time (B400):** the nightly runs the quick run twice on one build (`tour.mjs quick repeat 2`) and fails
+  if any line but the slowest frame differs; a run the game did not finish ends "cut short" and exits 1. In a scripted
+  run the ears' meter logs each second it measures (`SOUND second ...`: its level and each voice's), so two runs that
+  differ in a sound line can be laid side by side, and work done on a worker is shown at a fixed game time, not on the
+  frame it finished (the chart sheet's drawing, 10 s after it began).
 - **`PolarProbe`:** each boat's crew is one `CrewStub` weighed at the middle of its floor (where a design's mass
   counted it before crew were weighed where they stand, B27); it settles, then measures over the last third, the
   speed made good over the whole measure (the waves' orbits swing a boat about each wave).
 - **`FrameMeter`:** F3 opens its panel.
+- **`FrameWatch` (`-frame-watch`, B504):** every frame over 0.3 s logs `FRAME SLOW <seconds> {before:..._<phase>:<ms>[<our dearest costs>]}|<engine markers>| world= gc= making=` (`FramePhases`); `make/net.mjs`'s `far` and `farswap` pass it and their report lists each machine's.

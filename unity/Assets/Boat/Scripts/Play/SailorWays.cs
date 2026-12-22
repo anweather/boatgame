@@ -23,6 +23,8 @@ public partial class Sailor
 
     abstract class WayOfBeing
     {
+        public readonly string CostName;
+        protected WayOfBeing() => CostName = "Sailor." + GetType().Name;
         public abstract int Order { get; }
         public abstract bool Takes(Sailor s, in Frame f);
         public virtual bool Places(Sailor s, Vector3 headBack) => false;

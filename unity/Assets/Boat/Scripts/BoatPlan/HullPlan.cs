@@ -35,6 +35,35 @@ public static class HullPlan
         return d.sheer * u * u - Draft(d, u);
     }
 
+    public const float SeaWater = 1025f, LoadedBy = 80f;
+
+    public static float VolumeUnder(BoatDesign d, float level)
+    {
+        const int along = 40, up = 24;
+        float volume = 0f, dz = d.length / along;
+        for (int i = 0; i < along; i++)
+        {
+            float z = -d.length * 0.5f + (i + 0.5f) * dz, bottom = BottomAt(d, z), top = Mathf.Min(level, TopAt(d, z));
+            if (top <= bottom) continue;
+            float dy = (top - bottom) / up;
+            for (int j = 0; j < up; j++) volume += 2f * HalfWidthAt(d, z, bottom + (j + 0.5f) * dy) * dy * dz;
+        }
+        return volume;
+    }
+
+    public static float RestLevel(BoatDesign d, float load = LoadedBy)
+    {
+        float want = (d.mass + load) / SeaWater, lo = -d.depth - d.keelDepth, hi = 0f;
+        if (VolumeUnder(d, hi) <= want) return hi;
+        for (int k = 0; k < 30; k++)
+        {
+            float mid = (lo + hi) * 0.5f;
+            if (VolumeUnder(d, mid) < want) lo = mid;
+            else hi = mid;
+        }
+        return (lo + hi) * 0.5f;
+    }
+
     public static float HalfWidthAt(BoatDesign d, float z, float y)
     {
         float u = Mathf.Clamp(z / (d.length * 0.5f), -1f, 1f);

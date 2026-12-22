@@ -60,6 +60,10 @@ public partial class Sky
 
     public static float FogDimmed(float gloom, float murk) => Mathf.Min(Mathf.Pow(UnderDeck(gloom), 1f / 2.2f), Mathf.Lerp(1f, MurkDarkest, murk));
 
+    public const float GradeFrom = 0.3f, GradeFull = 0.9f, ClearNearest = 100f;
+
+    public static float StormGrade(WeatherCells.Local h) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(GradeFrom, GradeFull, h.Dark));
+
     public static float Murk(WeatherCells.Local h) => h.Rain * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(MurkFromSize, MurkFullSize, h.size));
 
     public static float FeltStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f) => WeatherHere.FeltStrength(wind, h, calm);

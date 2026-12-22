@@ -31,66 +31,47 @@ public static class WeatherCells
 {
     public const float MapSize = Sky.MapSize;
 
-    /// <summary>How fast the pressure systems drift the steering way (m/s).</summary>
     public const float SystemSpeed = 20f;
-    /// <summary>The grid of low slots, along and across the steering way (m). Highs sit between them.</summary>
     public const float GridEast = World.Around / SlotsAround, GridNorth = 100000f;
     public const int SlotsAround = 2;
     public const float HomeAlong = 100000f, HomeAcross = 120000f, HomeJitter = 0.12f, HomeKeep = 100000f, HomeFade = World.Half;
-    /// <summary>How long a low slot lives before it's born again (s, about; each slot differs).</summary>
     public const float LowLife = 9000f;
-    /// <summary>How far a front reaches from its low (m).</summary>
     public const float FrontLength = 70000f;
-    // The fronts' angles from the steering way toward the right (deg): the warm sector lies between.
     const float WarmAngle = 55f, ColdAngle = 125f;
-    // Beyond this from a low (m) none of its weather reaches.
     const float Reach = 95000f;
-    // The start's low and tower live only in the clock's first hour.
     const float StartLow = 3600f;
     const float CellSize = 0.75f;
 
-    /// <summary>A low now: where (world x, z), how deep (0..1), and the shape of its fronts.</summary>
     public struct Low
     {
         public Vector2 at;
         public float depth;
-        /// <summary>How far each front's far end lags (m at the front's length), and its wobble's seed.</summary>
         public float bendWarm, bendCold;
         public float wobbleWarm, wobbleCold;
     }
 
-    /// <summary>A high now: where, how strong (0..1), how big (m).</summary>
     public struct High
     {
         public Vector2 at;
         public float strength, radius;
     }
 
-    /// <summary>One cell now: where it is (world x, z), how big, and how far along its life.</summary>
     public struct Cell
     {
         public Vector2 at;
         public float radius;
-        /// <summary>How strong it is now (0 none, 1 a mature storm).</summary>
         public float intensity;
-        /// <summary>How much of a storm it is now (0 building cumulus, 1 a thunderstorm).</summary>
         public float storm;
-        /// <summary>It will become a storm (else it dissipates).</summary>
         public bool fate;
-        /// <summary>How far through its life (0..1).</summary>
         public float age;
+        public int key;
     }
 
-    /// <summary>The weather at a place: how damp the air is (0 clear, 1 cloud everywhere), how stormy,
-    /// how much grey sheet overhead, and how tall a building cell's towers stand there (0..1 of the sky).</summary>
     public struct Local
     {
         public float humidity, storm, overcast, tops;
-        /// <summary>The sheets a front brings (D11), each 0..1: a high milky veil (cirrostratus; thin, it
-        /// breaks into ripples, cirrocumulus), a grey middle veil (altostratus), a thick dark sheet
-        /// that rains (nimbostratus), and a low featureless sheet (stratus; fog near 1).</summary>
         public float high, mid, rainSheet, stratus;
-        public float spreadDeck, spreadRain;
+        public float spreadDeck, spreadRain, spreadAnvil;
 
         public readonly Local Seen
         {
@@ -100,11 +81,10 @@ public static class WeatherCells
                 l.overcast = Mathf.Max(overcast, spreadDeck * Storms.DeckOvercast);
                 l.humidity = Mathf.Max(humidity, spreadDeck * Storms.DeckHumidity);
                 l.rainSheet = Mathf.Max(rainSheet, spreadRain * Storms.DeckRain);
+                l.high = Mathf.Max(high, spreadAnvil * Storms.AnvilVeil);
                 return l;
             }
         }
-        /// <summary>Cirrus streaks thickening, far ahead of a warm front: the first sign (0..1). The sky
-        /// draws cirrus everywhere; this sets how much, from the weather where the camera is.</summary>
         public float cirrus;
         public float size;
 
@@ -113,7 +93,6 @@ public static class WeatherCells
         public readonly float Rain => Mathf.Clamp01((storm - 0.35f) * 2.5f) * Mathf.Lerp(0.5f, 1f, size);
     }
 
-    /// <summary>The systems and cells near a place at a time (Now fills it; At and Wind read it).</summary>
     public sealed class Systems
     {
         public const int MostLows = 48, MostHighs = 48, MostCells = 160;
@@ -121,7 +100,6 @@ public static class WeatherCells
         public readonly High[] highs = new High[MostHighs];
         public readonly Cell[] cells = new Cell[MostCells];
         public int lowCount, highCount, cellCount, leftOut;
-        /// <summary>Where they were gathered round, and the steering way (unit) and its right.</summary>
         public Vector2 around, ahead, right;
         public float radius;
         public Storms.Site[] sites;
@@ -131,22 +109,55 @@ public static class WeatherCells
         public Vector2 homeAt;
         public Local? background;
         public double weatherTime = double.NaN;
+        public float hourShift;
+        public StormLine.Laid line;
+
+        public void CopyFrom(Systems from)
+        {
+            System.Array.Copy(from.lows, lows, from.lowCount);
+            System.Array.Copy(from.highs, highs, from.highCount);
+            System.Array.Copy(from.cells, cells, from.cellCount);
+            lowCount = from.lowCount;
+            highCount = from.highCount;
+            cellCount = from.cellCount;
+            leftOut = from.leftOut;
+            around = from.around;
+            ahead = from.ahead;
+            right = from.right;
+            radius = from.radius;
+            if (from.sites == null) sites = null;
+            else
+            {
+                if (sites == null || sites.Length != from.sites.Length) sites = new Storms.Site[from.sites.Length];
+                System.Array.Copy(from.sites, sites, sites.Length);
+            }
+            siteI0 = from.siteI0;
+            siteJ0 = from.siteJ0;
+            siteNi = from.siteNi;
+            siteNj = from.siteNj;
+            pace = from.pace;
+            homeAt = from.homeAt;
+            background = from.background;
+            weatherTime = from.weatherTime;
+            hourShift = from.hourShift;
+            if (from.line == null) line = null;
+            else (line ??= new StormLine.Laid()).CopyFrom(from.line);
+        }
     }
 
-    /// <summary>The way the systems and the clouds drift (unit, world x z): fixed by the seed, so the
-    /// clouds never jump when the wind turns.</summary>
     public static Vector2 Steering(int seed) => WeatherSteering.Of(seed);
 
-    /// <summary>Gathers the lows, highs and cells that can reach within <paramref name="radius"/> of a
-    /// place at a time.</summary>
     public static void Now(int seed, double time, Vector2 around, Systems into, float radius = 90000f) =>
         Now(seed, time, Pace.Settings, around, into, radius);
 
-    public static void Now(int seed, double time, PaceSettings pace, Vector2 around, Systems into, float radius = 90000f)
+    public static void Now(int seed, double time, PaceSettings pace, Vector2 around, Systems into, float radius = 90000f, float hourShift = 0f)
     {
+        into.hourShift = hourShift;
         double quiet = Storms.QuietSeconds(pace) * pace.weatherPace;
         into.lowCount = into.highCount = into.cellCount = into.leftOut = 0;
         into.background = null;
+        into.line = StormLine.On ? into.line ?? new StormLine.Laid() : null;
+        into.line?.Clear();
         into.weatherTime = time;
         into.around = around;
         into.radius = radius;
@@ -189,9 +200,6 @@ public static class WeatherCells
 
         if (time >= 0.0 && time < StartLow)
         {
-            // The start's low: its warm front's veil is overhead at the start a minute in, its rain about
-            // ten minutes later, its cold front about half an hour in. The start is 27 km out along the
-            // warm front, 12.8 km ahead of it, at clock 60.
             float s = 27000f, d = 12800f, w = WarmAngle * Mathf.Deg2Rad;
             var alongW = ahead * Mathf.Cos(w) + right * Mathf.Sin(w);
             var normalW = ahead * Mathf.Sin(w) - right * Mathf.Cos(w);
@@ -199,7 +207,8 @@ public static class WeatherCells
             float depth = 1f - Mathf.SmoothStep(0f, 1f, (float)(time - 2400.0) / 1200f);
             AddLow(seed, into, new Low { at = at, depth = depth, wobbleWarm = 0f, wobbleCold = 0f, bendWarm = 0f, bendCold = 0f }, time, -1, 0, quiet);
         }
-        Storms.Gather(seed, time, pace, around, radius, into);
+        Storms.Gather(seed, time, pace, around, radius, into, hourShift);
+        if (into.line != null) StormLine.Settle(seed, into);
     }
 
     static float Kept(float x, float homeX, bool home) =>
@@ -251,7 +260,6 @@ public static class WeatherCells
         else into.leftOut++;
     }
 
-    // A low and its cells: two on its cold front, out of step, and one in the warm sector.
     static void AddLow(int seed, Systems into, Low low, double time, int slot, int g, double quietStart)
     {
         if (low.depth <= 0.001f || (low.at - into.around).sqrMagnitude > Sq(into.radius + Reach)) return;
@@ -270,7 +278,6 @@ public static class WeatherCells
         {
             int cs = slot * 3 + k + 1000;
             float period = Mathf.Lerp(1800f, 2400f, Seeded.Cell(seed, k < 2 ? slot * 3 + 1000 : cs, 0, 30));
-            // The two on the cold front are half a life apart, so one storms while the other builds or fades.
             float offset = k == 1 ? Seeded.Cell(seed, slot * 3 + 1000, 0, 31) + 0.5f : Seeded.Cell(seed, cs, 0, 31);
             double t = time + offset * period;
             long cg = (long)System.Math.Floor(t / period);
@@ -280,7 +287,6 @@ public static class WeatherCells
             bool fate;
             if (k < 2)
             {
-                // On the cold front, a little ahead of it, in the warm air it lifts.
                 float s = (k == 0 ? 0.3f : 0.62f) + (Seeded.Cell(seed, cs, cgi, 32) - 0.5f) * 0.16f;
                 at = low.at + alongC * (s * FrontLength) + normalC * 2500f;
                 at -= normalC * (low.bendCold * s * s);
@@ -290,18 +296,12 @@ public static class WeatherCells
             }
             else
             {
-                // In the warm sector, warm damp air: a tower that showers (never a storm, so a low has one
-                // storm at a time; the start's low is the exception).
                 float a = Mathf.Lerp(WarmAngle + 15f, ColdAngle - 15f, Seeded.Cell(seed, cs, cgi, 32)) * Mathf.Deg2Rad;
                 float r = Mathf.Lerp(0.35f, 0.6f, Seeded.Cell(seed, cs, cgi, 34)) * FrontLength;
                 fate = false;
                 at = low.at + (ahead * Mathf.Cos(a) + right * Mathf.Sin(a)) * r;
                 if (slot < 0)
                 {
-                    // The start's low: instead, a tower in sight of the start in the first minutes,
-                    // building already, that becomes a storm. It stands in the clearer air ahead of the
-                    // warm front (45 km along it, 16 km ahead), where a deck can't hide it: the one
-                    // cell born outside unstable air, so a new crew has something to read.
                     float w = WarmAngle * Mathf.Deg2Rad;
                     at = low.at + (ahead * Mathf.Cos(w) + right * Mathf.Sin(w)) * 45000f + (ahead * Mathf.Sin(w) - right * Mathf.Cos(w)) * 16000f;
                     fate = true;
@@ -313,14 +313,25 @@ public static class WeatherCells
             {
                 var cell = Life(at, Mathf.Lerp(8000f, 12000f, Seeded.Cell(seed, cs, cgi, 35)), life, fate, Mathf.Lerp(0.45f, 0.65f, Seeded.Cell(seed, cs, cgi, 36)));
                 cell.intensity *= low.depth;
+                cell.key = CellKey(cs, cgi);
                 cell.storm *= Mathf.Clamp01(low.depth * 1.5f);
                 into.cells[into.cellCount++] = cell;
             }
             else into.leftOut++;
         }
+        if (into.line != null) StormLine.Lay(seed, low, slot, g, alongC, normalC, into);
     }
 
-    // A cell at a point in its life: builds over the first 40%, a storm's peak from 45% to 75%, gone by the end.
+    public const float ColdBandHumidity = 0.92f, ColdBandTops = 0.3f;
+
+    internal static float ColdBand(float acrossKm) => Band(acrossKm, 5f, 2f, -0.5f, -2f);
+
+    internal static float ColdAlong(float alongKm) => S(-10f, 0f, alongKm) * S(FrontLength * 0.001f, FrontLength * 0.001f - 20f, alongKm);
+
+    public const int CellKeysFrom = 0x10000000;
+
+    static int CellKey(int cs, int cgi) => CellKeysFrom | (unchecked(cs * 92821 ^ cgi * 68917) & 0x0fffffff);
+
     static Cell Life(Vector2 at, float radius, float life, bool fate, float showerPeak)
     {
         var c = new Cell { at = at, radius = radius, age = life, fate = fate };
@@ -334,6 +345,7 @@ public static class WeatherCells
     public static void Hold(int seed, Vector2 around, Local background, Systems into, float radius = 90000f)
     {
         into.lowCount = into.highCount = into.cellCount = into.leftOut = 0;
+        into.line?.Clear();
         into.around = around;
         into.radius = radius;
         into.ahead = Steering(seed);
@@ -360,18 +372,14 @@ public static class WeatherCells
         return l;
     }
 
-    /// <summary>The weather at a place, from the systems and cells gathered round it, and the background
-    /// damp drifting with the clouds (the drift, m).</summary>
     public static Local At(int seed, Vector2 xz, Vector2 drift, Systems s)
     {
         if (s.background is { } held) return HeldAt(held, xz, s);
-        // The background: damper and drier regions, moving with the clouds, tens of kilometres across.
         var p = (xz - drift) / MapSize;
         float damp = 0.65f * Lattice(p.x, p.y, 4, seed) + 0.35f * Lattice(p.x, p.y, 8, seed + 1);
         float humidity = Mathf.Clamp01((damp - 0.05f) * 1.6f);
-        float overcast = Mathf.Clamp01((damp - 0.45f) * 3f) * 0.6f; // the damper regions deck over
+        float overcast = Mathf.Clamp01((damp - 0.45f) * 3f) * 0.6f;
 
-        // Highs: dry and fair in the middle, a deck round the rim where the air is damp.
         for (int i = 0; i < s.highCount; i++)
         {
             var h = s.highs[i];
@@ -386,7 +394,7 @@ public static class WeatherCells
         }
 
         var l = new Local();
-        float clearTo = 1f; // behind a cold front the damp is held down to this
+        float clearTo = 1f;
         var ahead = s.ahead;
         var right = s.right;
         for (int i = 0; i < s.lowCount; i++)
@@ -395,18 +403,16 @@ public static class WeatherCells
             var rel = xz - low.at;
             float rr = rel.sqrMagnitude;
             if (rr > Reach * Reach) continue;
-            float r = Mathf.Sqrt(rr) * 0.001f; // km from here on
+            float r = Mathf.Sqrt(rr) * 0.001f;
             Geometry(low, rel, ahead, right, out float sw, out float dw, out float sc, out float dc);
             float depth = low.depth;
             const float km = 0.001f, length = FrontLength * km;
             float x = dw * km, y = dc * km, u = sw * km, v = sc * km;
-            // How much each front is there along its length: from just behind the low to its far end.
             float ww = u > -15f && u < length ? depth * S(-15f, 0f, u) * S(length, length - 20f, u) : 0f;
             float wc = v > -10f && v < length ? depth * S(-10f, 0f, v) * S(length, length - 20f, v) : 0f;
 
             if (ww > 0f && x < 28f && x > -2f)
             {
-                // Ahead of the warm front: cirrus, the high veil, the grey veil, the rain sheet; they end just behind it.
                 l.cirrus = Mathf.Max(l.cirrus, ww * Band(x, 22f, 16f, 4f, 0f));
                 l.high = Mathf.Max(l.high, ww * Band(x, 14f, 10f, 0.5f, -2f));
                 if (x < 9f)
@@ -415,13 +421,11 @@ public static class WeatherCells
                     l.rainSheet = Mathf.Max(l.rainSheet, ww * Band(x, 3.5f, 1.5f, -0.5f, -2f));
                 }
                 l.humidity = Mathf.Max(l.humidity, ww * Band(x, 10f, 3f, -0.5f, -2f) * 0.75f);
-                // Further ahead the low air is drier (a ridge before the low), so the first signs can be seen.
                 if (x > 5f) clearTo = Mathf.Min(clearTo, 1f - ww * Band(x, 28f, 20f, 10f, 5f) * 0.55f);
             }
 
             if (x < 0f && y > 0f && u > -5f && r < length + 10f)
             {
-                // The warm sector: damp and dull, stratus low down and a deck over it, thinning toward the cold front.
                 float sector = depth * S(length + 10f, length - 10f, r) * S(0f, -1.5f, x) * S(0f, 1.5f, y) * S(-5f, 5f, u);
                 l.humidity = Mathf.Max(l.humidity, sector * 0.88f);
                 l.overcast = Mathf.Max(l.overcast, sector * 0.6f);
@@ -431,17 +435,18 @@ public static class WeatherCells
             float behind = 0f;
             if (wc > 0f && y < 5f && y > -40f)
             {
-                // The cold front: a band of heaped cloud (its towers are the cells), then clear air behind.
                 float band = wc * Band(y, 5f, 2f, -0.5f, -2f);
-                l.humidity = Mathf.Max(l.humidity, band * 0.92f);
-                l.tops = Mathf.Max(l.tops, band * 0.3f);
+                if (s.line == null)
+                {
+                    l.humidity = Mathf.Max(l.humidity, band * ColdBandHumidity);
+                    l.tops = Mathf.Max(l.tops, band * ColdBandTops);
+                }
                 behind = wc * Band(y, -1f, -3f, -25f, -40f);
                 clearTo = Mathf.Min(clearTo, 1f - behind * 0.85f);
             }
 
             if (r < 40f)
             {
-                // Round the low itself: the rain shield at its middle, veils and a deck round that.
                 float aroundW = depth * (1f - behind);
                 l.humidity = Mathf.Max(l.humidity, aroundW * S(40f, 15f, r) * 0.82f);
                 l.overcast = Mathf.Max(l.overcast, aroundW * S(30f, 12f, r) * 0.5f);
@@ -457,7 +462,6 @@ public static class WeatherCells
         l.overcast = Mathf.Max(overcast * clearTo, l.overcast);
 
         float sized = 0f, sizes = 0f;
-        // The cells' own cloud: a mass of towers in the middle, taller as it builds, lower as it fades.
         for (int i = 0; i < s.cellCount; i++)
         {
             var c = s.cells[i];
@@ -483,9 +487,6 @@ public static class WeatherCells
         return l;
     }
 
-    /// <summary>The wind at a place (m/s, world x z, the way it blows toward): round the lows and highs
-    /// (along the lines of equal pressure, turned a little in toward the low), sharply turned in the
-    /// trough at each front, and a squall at a cold front.</summary>
     public static Vector2 Wind(int seed, Vector2 xz, Systems s) => Wind(seed, xz, s, out _, out _);
 
     public static Vector2 Wind(int seed, Vector2 xz, Systems s, out float still) => Wind(seed, xz, s, out still, out _);
@@ -500,9 +501,7 @@ public static class WeatherCells
         float px = Pressure(xz + new Vector2(e, 0f), s) - Pressure(xz - new Vector2(e, 0f), s);
         float pz = Pressure(xz + new Vector2(0f, e), s) - Pressure(xz - new Vector2(0f, e), s);
         var g = new Vector2(px, pz) / (2f * e);
-        // Northern hemisphere (the test's latitude): the low on the left with the wind at your back.
         var wind = new Vector2(-g.y, g.x) - 0.35f * g;
-        // A steady breeze under it all, so the sea is never long becalmed.
         float a = Mathf.Atan2(s.ahead.y, s.ahead.x) - 0.5f;
         wind += new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 3f;
         var broad = wind;
@@ -514,7 +513,6 @@ public static class WeatherCells
             var rel = xz - low.at;
             if (rel.sqrMagnitude > Reach * Reach) continue;
             Geometry(low, rel, s.ahead, s.right, out float sw, out float dw, out float sc, out float dc);
-            // The wind rises under the rain sheet ahead of a warm front.
             float ww = low.depth * S(-15000f, 0f, sw) * S(FrontLength, FrontLength - 20000f, sw);
             rise = Mathf.Max(rise, ww * Band(dw * 0.001f, 6f, 2f, -0.5f, -2f));
             float wc = low.depth * S(-10000f, 0f, sc) * S(FrontLength, FrontLength - 20000f, sc);
@@ -526,10 +524,10 @@ public static class WeatherCells
             squalls += normalC * (9f * squall);
         }
         wind *= 1f + 0.7f * rise;
-        float calmed = Calm.Factor(seed, xz, s.weatherTime, s.pace, s, wind.magnitude), fogged = Fog.Eased(seed, xz, s.weatherTime, s.pace);
+        float calmed = Calm.Factor(seed, xz, s.weatherTime, s.pace, s.hourShift, s, wind.magnitude), fogged = Fog.Eased(seed, xz, s.weatherTime, s.pace, s.hourShift);
         calm = Calm.Level(calmed);
         still = Calm.Level(calmed * fogged);
-        if (belted && Belted(seed, s, out var belts)) wind = (belts.Blown(broad, xz, StormAt(xz, s), front) + squalls) * (1f + 0.7f * rise);
+        if (belted && Belted(seed, s, out var belts)) wind = (belts.Blown(broad, xz, StormAt(xz, s), s.pace.HourAt(s.pace.WorldAt(s.weatherTime), s.hourShift, xz), front) + squalls) * (1f + 0.7f * rise);
         return Storms.Calmed(wind * (calmed * fogged), xz, s);
     }
 
@@ -553,7 +551,6 @@ public static class WeatherCells
         return Mathf.Max(storm, Storms.StormAt(xz, s));
     }
 
-    /// <summary>The wind's speed (m/s) as the sea's strength (0 calm .. 6 hurricane; GLOSSARY: Strength).</summary>
     public static float Strength(float speed)
     {
         var at = SeaWeather.Speeds;
@@ -563,8 +560,6 @@ public static class WeatherCells
         return SeaWeather.MaxStrength;
     }
 
-    /// <summary>How far the place is ahead of the nearest warm and cold fronts that reach it (m; positive
-    /// ahead, the front still to come), or NaN where none does: the readout names the signs by these.</summary>
     public static void Fronts(Vector2 xz, Systems s, out float warm, out float cold)
     {
         warm = cold = float.NaN;
@@ -580,14 +575,11 @@ public static class WeatherCells
         }
     }
 
-    // A place relative to a low as distances along and ahead of each front (m). Ahead is positive: for the
-    // warm front into the cold air it's coming to, for the cold front into the warm sector. Each front bends
-    // back toward its far end and wobbles a little along it.
     static void Geometry(Low low, Vector2 rel, Vector2 ahead, Vector2 right, out float sw, out float dw, out float sc, out float dc)
     {
         float a = Vector2.Dot(rel, ahead), c = Vector2.Dot(rel, right);
-        const float cw = 0.5735764f, sw55 = 0.8191520f; // cos, sin 55
-        const float cc = -0.5735764f, sc125 = 0.8191520f; // cos, sin 125
+        const float cw = 0.5735764f, sw55 = 0.8191520f;
+        const float cc = -0.5735764f, sc125 = 0.8191520f;
         sw = a * cw + c * sw55;
         dw = a * sw55 - c * cw;
         sc = a * cc + c * sc125;
@@ -597,7 +589,6 @@ public static class WeatherCells
         dc += low.bendCold * uc * uc + Wobble(uc, low.wobbleCold);
     }
 
-    // The pressure (in m/s of wind it drives per m, times m): highs a dome, lows a bowl, each front a trough.
     static float Pressure(Vector2 xz, Systems s)
     {
         float p = 0f;
@@ -622,8 +613,6 @@ public static class WeatherCells
         return p;
     }
 
-    // A V-shaped trough along a front (its sides slope 1), rounded over half a kilometre and filling in
-    // far from it, so a far front adds nothing.
     static float Trough(float d)
     {
         const float reach = 12000f;
@@ -633,18 +622,15 @@ public static class WeatherCells
 
     static float Sq(float v) => v * v;
 
-    // 0 at a, 1 at b (either way round), smooth.
     static float S(float a, float b, float x)
     {
         float t = Mathf.Clamp01((x - a) / (b - a));
         return t * t * (3f - 2f * t);
     }
 
-    // For a distance ahead x: 0 beyond outerStart, 1 from outerFull in to innerFull, 0 behind innerEnd.
     static float Band(float x, float outerStart, float outerFull, float innerFull, float innerEnd) =>
         S(outerStart, outerFull, x) * S(innerEnd, innerFull, x);
 
-    // 1 in the middle, 0 at r = 1, smooth.
     static float Bump(float r) => r >= 1f ? 0f : (1f - r * r) * (1f - r * r);
 
     static int Slot(long i, long j)
@@ -652,11 +638,9 @@ public static class WeatherCells
         unchecked { return (int)(i * 73856093L ^ j * 19349663L) & 0x3fffffff; }
     }
 
-    // A front's wobble along its length (m), none at the low, up to about 2 km out along it.
-    static float Wobble(float u, float phase) =>
+    internal static float Wobble(float u, float phase) =>
         phase == 0f ? 0f : Mathf.Min(u * 4f, 1f) * (1400f * Mathf.Sin(u * 17f + phase) + 800f * Mathf.Sin(u * 41f + phase * 1.7f));
 
-    // Smooth value noise tiling over [0,1)^2 with n cells.
     static float Lattice(float u, float v, int n, int seed)
     {
         float x = Mathf.Repeat(u, 1f) * n, y = Mathf.Repeat(v, 1f) * n;

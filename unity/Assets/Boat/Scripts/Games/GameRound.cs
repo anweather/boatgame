@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// The game post's round (G1, GLOSSARY: game post, ribbon, notch, round, count-in): a strike ties or unties a ribbon; when every player in holds the post together it knocks three times a second apart and the round plays on the third, a let-go stopping the count; everyone in holding it again in play knocks three falling knocks and calls the round off; the game ends it with its winners, ties allowed, each cut a notch for the session; fewer than two in is no winner.
+// The game post's round (G1, GLOSSARY: game post, ribbon, notch, round, count-in): a strike ties or unties a ribbon; when every player in holds the post together it knocks three times a second apart and the round plays on the third, a let-go stopping the count; everyone in holding it again in play knocks three falling knocks and calls the round off; the game ends it with its winners, ties allowed, each cut a notch for the session; fewer than two in is no winner; the keeper takes out anyone no longer in the session, and a strike unties every ribbon whose owner is more than UntieFrom off before its own.
 public enum RoundPhase { Open, CountIn, Playing, Over }
 
 public enum RoundHeard { None, Knock, Started, FallingKnock, CalledOff, Ended }
@@ -61,6 +61,20 @@ public sealed class GameRound
     {
         if (!In(player)) return;
         TakeOut(player, now);
+    }
+
+    public void KeepOnly(IReadOnlyCollection<int> present, double now)
+    {
+        foreach (int p in players.ToArray())
+            if (!Contains(present, p)) Leave(p, now);
+    }
+
+    public Struck StrikeAmong(int player, System.Func<int, float> apart)
+    {
+        bool untied = false;
+        foreach (int p in players.ToArray())
+            if (Untie(player, p, apart(p))) untied = true;
+        return untied ? Struck.Untied : Strike(player);
     }
 
     public bool Hold(int player, double now)
@@ -186,6 +200,13 @@ public sealed class GameRound
         Version++;
         if (Phase == RoundPhase.CountIn) StopCount();
         if (Phase == RoundPhase.Playing && players.Count < Fewest) End(new List<int>(), double.IsNaN(now) ? StartedAt : now);
+    }
+
+    static bool Contains(IReadOnlyCollection<int> present, int player)
+    {
+        foreach (int p in present)
+            if (p == player) return true;
+        return false;
     }
 
     void StopCount()

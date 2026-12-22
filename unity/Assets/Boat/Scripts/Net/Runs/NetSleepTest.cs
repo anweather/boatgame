@@ -18,7 +18,7 @@ public class NetSleepTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-sleep") < 0) return;
+        if (!CommandLine.Has("-net-test-sleep")) return;
         var go = new GameObject("Net sleep test");
         DontDestroyOnLoad(go);
         go.AddComponent<NetSleepTest>();

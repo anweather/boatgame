@@ -8,7 +8,7 @@ public class ShipPartsTests
 {
     const float Walker = 0.45f, Low = 0.1f, Head = 1.8f, Gap = 0.02f, Drop = 0.5f, RailHigh = 0.9f, Near = 0.35f;
 
-    static IEnumerable<Vector3> Samples(ShipParts.Part p)
+    static IEnumerable<Vector3> Samples(BuiltParts.Part p)
     {
         int nx = Mathf.Max(1, Mathf.CeilToInt(p.size.x / 0.08f)), ny = Mathf.Max(1, Mathf.CeilToInt(p.size.y / 0.08f)), nz = Mathf.Max(1, Mathf.CeilToInt(p.size.z / 0.08f));
         for (int i = 0; i <= nx; i++)
@@ -20,13 +20,13 @@ public class ShipPartsTests
                 }
     }
 
-    static bool Mine(ShipParts.Part p, string place) => place.StartsWith(p.owner) || (p.owner == "the hatch down" && place.StartsWith("the hatch down"));
+    static bool Mine(BuiltParts.Part p, string place) => place.StartsWith(p.owner) || (p.owner == "the hatch down" && place.StartsWith("the hatch down"));
 
     [Test]
     public void NoPartStandsInAWalkwayOrADoorway()
     {
         var bad = new List<string>();
-        var parts = ShipParts.All.Where(p => p.kind != ShipParts.Kind.Board && p.kind != ShipParts.Kind.Waterway && p.kind != ShipParts.Kind.Collar && p.kind != ShipParts.Kind.Beam).ToList();
+        var parts = ShipParts.All.Where(p => p.kind != BuiltParts.Kind.Board && p.kind != BuiltParts.Kind.Waterway && p.kind != BuiltParts.Kind.Collar && p.kind != BuiltParts.Kind.Beam).ToList();
         foreach (var room in ShipPlan.Rooms)
             foreach (var (name, at) in room.places)
                 foreach (var p in parts)
@@ -43,7 +43,7 @@ public class ShipPartsTests
         foreach (var d in ShipPlan.Doors)
             foreach (var p in parts)
             {
-                if (p.owner == d.name && p.kind == ShipParts.Kind.DoorFrame) continue;
+                if (p.owner == d.name && p.kind == BuiltParts.Kind.DoorFrame) continue;
                 if ((p.at - new Vector3(d.x, d.one.floor, d.z)).magnitude > p.size.magnitude + 3f) continue;
                 foreach (var s in Samples(p))
                     if (Mathf.Abs(s.x - d.x) < d.width * 0.5f - 0.01f && s.y > d.one.floor + Low && s.y < d.one.floor + d.high - 0.01f && Mathf.Abs(s.z - d.z) < 0.5f)
@@ -132,7 +132,7 @@ public class ShipPartsTests
         var bad = new List<string>();
         foreach (var f in ShipParts.Floors)
         {
-            var deck = ShipParts.All.Where(p => (p.kind == ShipParts.Kind.Board || p.kind == ShipParts.Kind.Waterway || p.kind == ShipParts.Kind.Collar)
+            var deck = ShipParts.All.Where(p => (p.kind == BuiltParts.Kind.Board || p.kind == BuiltParts.Kind.Waterway || p.kind == BuiltParts.Kind.Collar)
                 && Mathf.Abs(p.at.y + p.size.y * 0.5f - f.y) < 0.03f && p.at.z > f.aft - 1f && p.at.z < f.fore + 1f)
                 .Select(p => Hull(p.Corners().Select(c => new Vector2(c.x, c.z)))).ToList();
             int lines = 0;
@@ -281,7 +281,7 @@ public class ShipPartsTests
         for (float z = ShipParts.SweepFrom; z > ShipPlan.Stern; z -= 0.5f) Assert.That(ShipParts.Sheer(z - 0.5f), Is.GreaterThanOrEqualTo(ShipParts.Sheer(z)));
         foreach (float side in new[] { -1f, 1f })
         {
-            var top = ShipParts.All.Where(p => p.kind == ShipParts.Kind.Strake && Mathf.Sign(p.at.x) == side).GroupBy(p => Mathf.RoundToInt(p.at.z)).ToDictionary(g => g.Key, g => g.Max(p => p.at.y));
+            var top = ShipParts.All.Where(p => p.kind == BuiltParts.Kind.Strake && Mathf.Sign(p.at.x) == side).GroupBy(p => Mathf.RoundToInt(p.at.z)).ToDictionary(g => g.Key, g => g.Max(p => p.at.y));
             Assert.That(top[-13], Is.GreaterThan(top[0] + 1.5f), "the strakes' top higher at the stern than midships");
             Assert.That(top[12], Is.GreaterThan(top[0] + 1f), "the strakes' top higher at the bow than midships");
         }
@@ -291,21 +291,21 @@ public class ShipPartsTests
     public void EveryKindTheLookAsksForIsThereInAKitLook()
     {
         var kinds = ShipParts.CountByKind();
-        foreach (ShipParts.Kind k in System.Enum.GetValues(typeof(ShipParts.Kind))) Assert.That(kinds.ContainsKey(k) || k is ShipParts.Kind.Oar or ShipParts.Kind.Blade, $"{k} made");
-        Assert.That(kinds[ShipParts.Kind.Flag], Is.EqualTo(ShipPlan.Masts.Length));
-        Assert.That(kinds[ShipParts.Kind.Yard], Is.EqualTo(ShipPlan.Masts.Sum(m => m.yards.Length)));
-        Assert.That(kinds[ShipParts.Kind.FurledSail], Is.EqualTo(kinds[ShipParts.Kind.Yard]));
-        Assert.That(kinds[ShipParts.Kind.Window], Is.EqualTo(ShipPlan.SternWindows.Length));
-        Assert.That(kinds[ShipParts.Kind.Porthole], Is.EqualTo(ShipPlan.Portholes.Length));
-        Assert.That(kinds[ShipParts.Kind.OarPort], Is.EqualTo(ShipPlan.OarPorts().Count()));
-        Assert.That(kinds[ShipParts.Kind.Door], Is.EqualTo(ShipPlan.Doors.Length));
-        Assert.That(kinds[ShipParts.Kind.Tread], Is.EqualTo(ShipPlan.Stairs.Sum(s => s.risers - 1)));
+        foreach (BuiltParts.Kind k in System.Enum.GetValues(typeof(BuiltParts.Kind))) Assert.That(kinds.ContainsKey(k) || k is BuiltParts.Kind.Oar or BuiltParts.Kind.Blade, $"{k} made");
+        Assert.That(kinds[BuiltParts.Kind.Flag], Is.EqualTo(ShipPlan.Masts.Length));
+        Assert.That(kinds[BuiltParts.Kind.Yard], Is.EqualTo(ShipPlan.Masts.Sum(m => m.yards.Length)));
+        Assert.That(kinds[BuiltParts.Kind.FurledSail], Is.EqualTo(kinds[BuiltParts.Kind.Yard]));
+        Assert.That(kinds[BuiltParts.Kind.Window], Is.EqualTo(ShipPlan.SternWindows.Length));
+        Assert.That(kinds[BuiltParts.Kind.Porthole], Is.EqualTo(ShipPlan.Portholes.Length));
+        Assert.That(kinds[BuiltParts.Kind.OarPort], Is.EqualTo(ShipPlan.OarPorts().Count()));
+        Assert.That(kinds[BuiltParts.Kind.Door], Is.EqualTo(ShipPlan.Doors.Length));
+        Assert.That(kinds[BuiltParts.Kind.Tread], Is.EqualTo(ShipPlan.Stairs.Sum(s => s.risers - 1)));
         foreach (var p in ShipParts.All)
         {
             Assert.That(p.size.x > 0f && p.size.y > 0f && p.size.z > 0f && !float.IsNaN(p.at.x + p.at.y + p.at.z), $"{p.kind} of {p.owner} has a size and a place");
             Assert.That(System.Enum.IsDefined(typeof(KitLook), p.look));
         }
-        Assert.That(ShipParts.All.Where(p => p.kind == ShipParts.Kind.Strake || p.kind == ShipParts.Kind.Wale).All(p => p.look == KitLook.Tarred), "a dark planked hull");
+        Assert.That(ShipParts.All.Where(p => p.kind == BuiltParts.Kind.Strake || p.kind == BuiltParts.Kind.Wale).All(p => p.look == KitLook.Tarred), "a dark planked hull");
     }
 
     [Test]

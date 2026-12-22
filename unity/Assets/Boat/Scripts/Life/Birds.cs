@@ -20,7 +20,7 @@ public class Birds : MonoBehaviour
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    public Shader shader;
+    public Material material;
     [Tooltip("The world's seed (D2).")]
     public int seed = 1;
     [Tooltip("How far from the view birds are given bodies and drawn (m).")]
@@ -49,12 +49,16 @@ public class Birds : MonoBehaviour
     readonly List<Colony> scratch = new();
     readonly Dictionary<int, Flock> flocks = new();
     readonly List<int> gone = new();
+    readonly List<Vector3> chasers = new();
     readonly Dictionary<BirdKind, Mesh> meshes = new();
     readonly Dictionary<BirdKind, Material> materials = new();
     readonly Matrix4x4[] matrices = new Matrix4x4[1023];
     readonly Vector4[] wings = new Vector4[1023];
     MaterialPropertyBlock block;
     float nextLook;
+    int frame;
+
+    const int UnseenEvery = 8;
 
     static readonly int WingsId = Shader.PropertyToID("_BirdWings"), TopId = Shader.PropertyToID("_Top"), UnderId = Shader.PropertyToID("_Under");
 
@@ -63,11 +67,11 @@ public class Birds : MonoBehaviour
         Instance = this;
         block = new MaterialPropertyBlock();
         Sky.Framed += KeepHour;
-        if (shader == null) return;
+        if (material == null) return;
         foreach (var kind in BirdKind.All)
         {
             meshes[kind] = BirdShape.Build(kind);
-            var m = new Material(shader) { hideFlags = HideFlags.DontSave, enableInstancing = true };
+            var m = new Material(material) { hideFlags = HideFlags.DontSave, enableInstancing = true };
             m.SetColor(TopId, kind.top);
             m.SetColor(UnderId, kind.under);
             materials[kind] = m;
@@ -90,6 +94,8 @@ public class Birds : MonoBehaviour
 
     public static float Hour => SkyInScene.Handed.Here ? SkyInScene.Handed.Hour : 12f;
 
+    public const string Looking = "Birds.Look", Flying = "Birds.Fly", Drawing = "Birds.Draw";
+
     void Update()
     {
         using var cost = Cost.Of("Birds.Update");
@@ -100,11 +106,17 @@ public class Birds : MonoBehaviour
         double clock = GameClock.World;
         if (GameClock.Reached(nextLook))
         {
+            using var looking = Cost.Of(Looking);
             nextLook = GameClock.Next(2f);
             Look(new Vector2(eye.x, eye.z), hour, clock);
         }
-        foreach (var flock in flocks.Values) Fly(flock, eye, hour, clock, dt);
-        Draw();
+        frame++;
+        using (Cost.Of(Flying))
+        {
+            GatherChasers();
+            foreach (var flock in flocks.Values) Fly(flock, eye, hour, clock, dt);
+        }
+        using (Cost.Of(Drawing)) Draw();
     }
 
     void Look(Vector2 eye, float hour, double clock)
@@ -137,6 +149,17 @@ public class Birds : MonoBehaviour
         foreach (int key in gone) flocks.Remove(key);
     }
 
+    void GatherChasers()
+    {
+        chasers.Clear();
+        foreach (var other in flocks.Values)
+        {
+            if (!other.colony.kind.pirate && !other.colony.kind.hunter) continue;
+            for (int j = 0; j < other.colony.count; j++)
+                if (other.live[j]) chasers.Add(other.at[j]);
+        }
+    }
+
     static float Storm(Vector2 xz) => SkyInScene.Handed.Here ? SkyInScene.Handed.WeatherAt(xz).storm : 0f;
 
     void Fly(Flock f, Vector3 eye, float hour, double clock, float dt)
@@ -144,17 +167,19 @@ public class Birds : MonoBehaviour
         var colony = f.colony;
         var kind = colony.kind;
         Vector2? prey = f.robs != null ? f.robs.Ground(clock) : null;
+        var shared = colony.Now(hour, clock, f.storm, prey);
         float within = drawWithin * drawWithin, sea = theSea.Level;
         for (int i = 0; i < colony.count; i++)
         {
-            var plan = colony.At(i, hour, clock, f.storm, prey);
-            f.plan[i] = plan;
             if (f.taken[i] > 0f)
             {
                 f.taken[i] -= dt;
                 f.live[i] = false;
                 continue;
             }
+            if (!f.live[i] && (frame + i) % UnseenEvery != 0) continue;
+            var plan = colony.At(i, hour, clock, f.storm, shared);
+            f.plan[i] = plan;
             float away = (plan.at - eye).sqrMagnitude;
             if (!f.live[i])
             {
@@ -188,7 +213,7 @@ public class Birds : MonoBehaviour
                 if (f.eating[i] > 0f)
                 {
                     f.eating[i] -= dt;
-                    goal = colony.At(i, 0f, clock, 0f).at;
+                    goal = colony.At(i, 0f, clock, 0f, shared).at;
                     to = goal - f.at[i];
                     if (to.sqrMagnitude < 2.5f)
                     {
@@ -266,24 +291,20 @@ public class Birds : MonoBehaviour
             var want = Vector3.ClampMagnitude(to * 0.9f, fastest);
             var push = (want - f.speed[i]) * 2.4f;
             float apart = kind.apart;
-            for (int j = 0; j < colony.count; j++)
+            for (int k = 0, near = Colony.NeighbourCount(colony.count); k < near; k++)
             {
-                if (j == i || !f.live[j] || f.perched[j]) continue;
+                int j = Colony.Neighbour(i, k, colony.count);
+                if (!f.live[j] || f.perched[j]) continue;
                 var d = f.at[i] - f.at[j];
                 float sq = d.sqrMagnitude;
                 if (sq < apart * apart && sq > 1e-4f) push += d * ((apart - Mathf.Sqrt(sq)) / Mathf.Sqrt(sq) * 5f);
             }
             if (!kind.pirate && !kind.hunter)
-                foreach (var other in flocks.Values)
+                foreach (var chaser in chasers)
                 {
-                    if (!other.colony.kind.pirate && !other.colony.kind.hunter) continue;
-                    for (int j = 0; j < other.colony.count; j++)
-                    {
-                        if (!other.live[j]) continue;
-                        var d = f.at[i] - other.at[j];
-                        float sq = d.sqrMagnitude;
-                        if (sq < 40f * 40f && sq > 0.01f) push += d.normalized * (22f * (1f - Mathf.Sqrt(sq) / 40f)) + Vector3.down * 3f;
-                    }
+                    var d = f.at[i] - chaser;
+                    float sq = d.sqrMagnitude;
+                    if (sq < 40f * 40f && sq > 0.01f) push += d.normalized * (22f * (1f - Mathf.Sqrt(sq) / 40f)) + Vector3.down * 3f;
                 }
             f.speed[i] += push * dt;
             f.at[i] += f.speed[i] * dt;

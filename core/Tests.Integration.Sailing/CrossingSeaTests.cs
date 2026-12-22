@@ -1,4 +1,4 @@
-// The crossing's wind and sea in the core are play's (T28): at seed 1, the points and hours tools/measure/sea/crossing-sea.mjs laid the village canoe at in play (the village, a quarter over, the middle, three quarters over, off the forest landing, the clock put on as a 45-minute leg passes them), the wind level and the waves' height as play read them there; and between the knots a crossing reads them at, the sea blends with no step; and the home leg sets off when the out leg ends, as in play (B155).
+// The crossing's wind and sea in the core are play's (T28): at seed 1, the points and hours tools/measure/sea/crossing-sea.mjs laid the village canoe at in play (the village, a quarter over, the middle, three quarters over, off the forest landing, the clock put on as a 45-minute leg passes them), the wind level and the waves' height as play read them there; and between the knots a crossing reads them at, the sea blends with no step; and the home leg sets off when the out leg ends, as in play (B155). The middle's wind is the hour there's since the breezes run by each place's own hour (W21: 0.83 at home's hour, 0.67 at its own, 7 minutes on).
 using NUnit.Framework;
 using UnityEngine;
 
@@ -6,7 +6,7 @@ public class CrossingSeaTests
 {
     [TestCase(21.0, 219f, 334f, 3.06f, 1.96f)]
     [TestCase(695.0, 695f, -1020f, 2.66f, 2.24f)]
-    [TestCase(1370.0, 1176f, -2375f, 0.83f, 2.14f)]
+    [TestCase(1370.0, 1176f, -2375f, 0.67f, 2.14f)]
     [TestCase(2045.0, 1653f, -3729f, 1.26f, 2.25f)]
     [TestCase(2720.0, 1654f, -3729f, 1.69f, 1.96f)]
     public void TheWindAndTheWavesAlongTheCrossingAreAsInPlay(double world, float x, float z, float wind, float waves)

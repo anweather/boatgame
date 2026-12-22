@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Profiling;
 
-// A city's meshes weighed and let go (C68, the study's C65.2 and C65.3): Of counts the meshes under a laid city (the streets, buildings, furniture, doors and furnished rooms; its people's are drawn instanced and are its CityPeople's own), their vertices, triangles and bytes on the graphics card (each vertex stream's stride times its vertices, and the indices) and in memory (as much again for a mesh kept readable, as the drawer keeps them); Memory says the game's whole memory as Unity counts it (the managed heap beside it; the graphics driver's share only in a development build); LetGo destroys every mesh the city made under it (never the engine's own primitives, which its posts, slabs and signs' boards share), so letting the city's objects go gives their memory back; Levels counts its buildings' tiles by level (F47: whole, plain, block), each level's draws (a mesh's parts), triangles and vertex bytes.
+// A city's meshes weighed and let go (C68, the study's C65.2 and C65.3): Of counts the meshes under a laid city (the streets, buildings, furniture, doors and furnished rooms; its people's are drawn instanced and are its CityPeople's own), their vertices, triangles and bytes on the graphics card (each vertex stream's stride times its vertices, and the indices) and in memory (as much again for a mesh kept readable, as the drawer keeps them); Memory says the game's whole memory as Unity counts it (the managed heap beside it; the graphics driver's share only in a development build); Heap the managed heap in use and what is live after a whole collection, and how long that took (a measure's: it collects); LetGo destroys every mesh the city made under it (never the engine's own primitives, which its posts, slabs and signs' boards share), so letting the city's objects go gives their memory back; Levels counts its buildings' tiles by level (F47: whole, plain, block), each level's draws (a mesh's parts), triangles and vertex bytes.
 public static class CityWeighed
 {
     public struct Weight
@@ -47,7 +47,7 @@ public static class CityWeighed
         {
             w.meshes++;
             long bytes = 0;
-            for (int s = 0; s < m.vertexBufferCount; s++) bytes += (long)m.GetVertexBufferStride(s) * m.vertexCount;
+            bytes += VertexBytes(m);
             long indices = 0;
             for (int sub = 0; sub < m.subMeshCount; sub++) indices += m.GetIndexCount(sub);
             bytes += indices * (m.indexFormat == UnityEngine.Rendering.IndexFormat.UInt32 ? 4 : 2);
@@ -83,7 +83,7 @@ public static class CityWeighed
                 var m = f.sharedMesh;
                 draws[level] += m.subMeshCount;
                 for (int sub = 0; sub < m.subMeshCount; sub++) triangles[level] += m.GetIndexCount(sub) / 3;
-                for (int s = 0; s < m.vertexBufferCount; s++) bytes[level] += (long)m.GetVertexBufferStride(s) * m.vertexCount;
+                bytes[level] += VertexBytes(m);
             }
             if (tile) tiles++;
         }
@@ -91,6 +91,23 @@ public static class CityWeighed
         for (int i = 0; i < names.Length; i++) said.AppendFormat(System.Globalization.CultureInfo.InvariantCulture, "; {0} {1:N0} draws, {2:N0} triangles, {3:0.00} MB", names[i].ToLowerInvariant(), draws[i], triangles[i], bytes[i] / 1048576.0);
         return said.ToString();
     }
+
+    static readonly List<UnityEngine.Rendering.VertexAttributeDescriptor> attributes = new();
+
+    public static long VertexBytes(Mesh m)
+    {
+        m.GetVertexAttributes(attributes);
+        long stride = 0;
+        foreach (var a in attributes) stride += (long)FormatBytes(a.format) * a.dimension;
+        return stride * m.vertexCount;
+    }
+
+    static int FormatBytes(UnityEngine.Rendering.VertexAttributeFormat format) => format switch
+    {
+        UnityEngine.Rendering.VertexAttributeFormat.Float32 or UnityEngine.Rendering.VertexAttributeFormat.UInt32 or UnityEngine.Rendering.VertexAttributeFormat.SInt32 => 4,
+        UnityEngine.Rendering.VertexAttributeFormat.UNorm8 or UnityEngine.Rendering.VertexAttributeFormat.SNorm8 or UnityEngine.Rendering.VertexAttributeFormat.UInt8 or UnityEngine.Rendering.VertexAttributeFormat.SInt8 => 1,
+        _ => 2,
+    };
 
     public static int LetGo(Transform under)
     {
@@ -100,6 +117,15 @@ public static class CityWeighed
     }
 
     public static long Allocated => Profiler.GetTotalAllocatedMemoryLong();
+
+    public static string Heap()
+    {
+        long before = System.GC.GetTotalMemory(false);
+        double from = GameClock.RealSeconds;
+        long live = System.GC.GetTotalMemory(true);
+        double took = GameClock.RealSeconds - from;
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "the managed heap {0:0.0} MB in use, {1:0.0} MB live after a whole collection, which took {2:0} ms; Mono's heap {3:0.0} MB", before / 1048576.0, live / 1048576.0, took * 1000.0, Profiler.GetMonoHeapSizeLong() / 1048576.0);
+    }
 
     public static string Memory()
     {

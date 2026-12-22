@@ -34,6 +34,8 @@ public static class Torches
 
     public static Vector3 HeadOf(Vector3 middle, Quaternion turn) => middle + turn * Vector3.forward * (Length * 0.5f);
 
+    public static float Daylight(float hour) => Mathf.Clamp01(Mathf.Min(hour - 6f, 19f - hour) / 2f);
+
     public static bool LitByTheVillage(float hour) => hour < WeatherAhead.FireOut || hour > WeatherAhead.FireLit;
 
     public static float Rained(float flame, float rain, float seconds)

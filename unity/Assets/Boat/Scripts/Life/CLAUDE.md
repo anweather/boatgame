@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Life` (R20): birds, fish, the reef, fishing. Not their shapes (`../Look/`).
 - **Faces:** `FishingGrounds`; the swimmer found by the crew's face (`Crews.Here`). **May reference:** `Boat.World`, `LandPlan`, `Sky`, `Sea`, `Look`, `Land`, `Patches` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** `Shaders/Reef.shader` (the birds' and fish's are the look's). **Tests:** `core/Tests.Life/` (2 files), its Unity tests in `Tests/`, its own test assembly `Boat.Life.Tests` (R26): `BirdTests`, `CryTests`, `FishTests`. **Scene part:** `Editor/LifePart.cs`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
+- **Shaders:** `Shaders/Reef.shader` (the birds' and fish's are the look's). **Tests:** `core/Tests.Life/` (4 files), its Unity tests in `Tests/`, its own test assembly `Boat.Life.Tests` (R26): `BirdTests`, `CryTests`, `FishTests`. **Scene part:** `Editor/LifePart.cs`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`; the golden views. The rest of this file is its detail and its gotchas.
 
 Code in `Assets/Boat/Scripts/Life/`, shapes in `Scripts/Look/`. The decision:
@@ -35,6 +35,10 @@ from its needs and is fixed by the seed, the hour and the clock.
 - **An island's colonies are kept once worked out (`Colony.Of`):** finding a roost walks the island's ground, and asked
   for every island in reach every two seconds it was an 85 ms hitch; an island's colonies never change.
 - `Colony.roost` is in the world, its y the ground's height.
+- **A flock's frame is cheap (B489):** the colony's shared sums (its fishing ground and its hunter's alarm) are worked
+  out once a flock a frame (`Colony.Now`) and handed to `At`, every bird where it was (`core/Tests.Life/ColonySharedSumsTests.cs`
+  holds the sums of before); a flying bird keeps apart from at most five of its colony (`Colony.Neighbour`), not all of
+  it; and a bird not drawn is worked out only every 8th frame, staggered by bird (`Birds.UnseenEvery`).
 - Their cries: `../Sound/CLAUDE.md`.
 
 Check:
@@ -50,6 +54,12 @@ schooling, bolting from hunters and swimmers; `Fish.shader`, `Look/FishShape`).
 `Shoal.home` is in the world, its y the depth the school keeps below the sea's level 0; `range` (how far it wanders) and
 `Square` (the open sea's squares, each of which may hold a school) are metres; `bed` is the ground's world y (far below in
 the open sea); a pack's `every` and `strikeFor` are seconds between strikes and a strike's length.
+
+**Drawn in a build only through a saved material:** fish and birds are drawn by `Graphics.DrawMeshInstanced`, and a
+build strips the instancing variants of a shader no saved material uses (`m_InstancingStripping`), so before
+`bugfix/fish-birds-drawn-in-builds` (found by experiment #1156) no build drew a fish or a bird, only the Editor. The
+scene part saves `Materials/Fish.mat` and `Bird.mat` with instancing on, and `Fish.material` and `Birds.material`
+are copied a kind at a time. A new kind of thing drawn instanced from a run-time material needs the same.
 
 **Which schools are near is found on a worker (B71):** every 2 s `Fish` asks `Shoal.Near` (the island plans' depths
 round each island, 4.5 to 8 ms on the PC, which came every 2 s in every bench view and with the sky's probe made
@@ -70,14 +80,32 @@ and the rock roofs of the tunnels under the reef (`IslandPlan.Tunnels`).
 - `Reef.shader` sways a thing by its uv (x how much, y its own time); the tunnels' roofs are given zero uvs, so they
   stand still.
 
-**A patch's work is spread (T90):** each patch first measures where a tunnel's roof would be (`Reef.RoofHeights`,
-two of the island's heights at each point of a 0.7 m grid, about 15 ms on the PC) on a worker thread, then grows its
-rows, as many a frame as fit `FrameWork` (each row `RowWork` and the points it adds: a row with nothing in it about
-0.15 ms on the PC, and 0.17 ms more a thousand points), then makes its mesh (`ReefShape.Building`) a step a frame: its points, colours and sway;
-its triangles; its normals; its bounds. Before, the roof's grid was measured in the frame the patch began, for every
-patch of an island with tunnels, so aboard off the village about 26 frames a minute took 18 to 22 ms. Under the
-scripted clock (`GameClock.Scripted`) a patch is made as before (`RowsAFrame`, 6 rows a frame, the roof's grid and the
-mesh in one frame each), so a scripted run's lines are the same.
+**An island's schools are worked out once (C174):** `Shoal.Of(plan)` keeps an island's schools and packs (a weak
+table by its plan), so `Shoal.Near` only gathers them: on the grown home it walked the island's depths each time, about
+370 ms a look under the scripted clock. The reef's roof grid (`Reef.RoofHeights`) works its rows across the cores; under
+the scripted clock its parts are named in the cost lines (`Reef.Near`, `Reef.Grow`, `Reef.RoofHeights`, `Reef.Build`).
+
+**A patch's work is spread (T90), its points grown on a worker (B487):** each patch first measures where a tunnel's
+roof would be (`Reef.RoofHeights`, two of the island's heights at each point of a 0.7 m grid, about 15 ms on the PC) on a
+worker thread. Then its points are grown on a worker (`ReefGrowing.Guess`, core, with `Look/ReefShape`): each point's
+draws hang on the bed under the points before it (whether one grows, and how much room it has), and the bed is a ray
+cast down onto whatever is drawn there (the ground, a rock, a tunnel's roof), which only the main thread may ask. So a
+bed not yet known is guessed from the island's plan, the points so guessed are cast together as one batch of
+`RaycastCommand`s on the main thread (`Reef.Cast`, the cost line `Reef.Beds`), and the patch is grown again on the
+worker until nothing is guessed: the same coral, kinds, sizes and colours as casting each bed as it comes
+(`core/Tests.Life/ReefGrowingTests.cs`). Last its mesh is made a step a frame (`ReefMesh.Building`): its points, colours
+and sway; its triangles; its normals; its bounds. Before B487 the points were grown on the main thread, held to 2 ms a
+frame but checked only between rows, so a still view near a reef spent 2.5 to 2.7 ms a frame on it (worst frame 17.8
+ms). Under the scripted clock (`GameClock.Scripted`) a patch is grown on the main thread, each bed cast as it comes
+(`RowsAFrame`, 6 rows a frame, the roof's grid and the mesh in one frame each), so a scripted run's lines are the same; on
+the grown home (C174) one row a frame (`GrownRowsAFrame`: its heights cost about 78 us a point against today's 4).
+
+**The roof's grid only where a tunnel reaches (C174):** `IslandPlan.TunnelsMayReach` says, from the bent bearing alone
+(a tunnel lowers the reef only within 4.65 m / (0.75 reefAt) of its bearing), whether a tunnel may change the ground
+at a point; a patch none of whose points it may reach skips the grid (`Reef.TunnelsMayReach`, on the calling thread),
+the same roofs to the bit (`TunnelsReachTests`: every place a tunnel cuts is caught, seeds 1, 6, 13, today's and grown).
+Before, the grown home's first patch waited 1.2 s in a scripted frame for the grid's rows on a pool busy making the
+island.
 
 ## Other shapes from numbers (`Look/`)
 
@@ -94,8 +122,16 @@ pack whose middle is within 30 m, and 2 more while birds of a colony are fishing
 that water begins a twitch, a chance moment (`ChanceBook`), on a whole 5 s of the world's clock fixed by the seed and
 the line (about every 2 minutes over one school, under 40 s under fishing birds), and after the float has bobbed 6 s it
 is drawn once: 1 in 3 a fish on the hook, else the bait taken. `HaulIn` brings the fish (`LineHaul.Fish`) or a bare
-hook; `Bait` baits it again. Nothing in play trails one yet: the line held or made fast, its float in the wake and the
-bob are the Unity half.
+hook; `Bait` baits it again. In play (`Play/TrailedLines`): a coil on the stern rail of each boat a player stands
+aboard; an empty hand looking at it and closing throws the baited line out (its float `Trails` 14 m astern on the
+sea) or hauls it in: a fish laid on the deck (`LooseKind.Fish`, a made thing every player gets, the kit's shell look
+until a fish has a swatch of its own) or a bare hook. The keeper steps each line against the game's one chance book
+(`World/ChancesInPlay`, shared with the others and saved, `SaveGame.chance`), so every player sees the same float bob;
+another player's haul goes to the keeper (`Shared.Send.HaulLine`). The keeper tells each line's state (out, baited) when
+it changes and again every 5 s (`ToldAgainEvery`, B442), so a friend who joins with a line out sees it within seconds;
+`make/net.mjs <folder> 110 local linelate` (`Net/Runs/NetLineTest`) has the host throw it out alone, the joiner come 40 s
+later, see it out (1.1 s after joining) and pull the coil, hauling it in on both. Filmed by
+`tools/measure/play/bite.mjs`.
 
 ## Fishing on a line (G03)
 
@@ -123,5 +159,5 @@ its last test prints a day's fishing from a raft as a table).
 - `CaughtFish`: counted in seconds of the world's clock (minutes of play, the owner's ruling of 2026-11-25; `GameDay`);
   fresh, going off at 45 minutes, spoiled at `GameDay.FreshFishMinutes` (90); `Salt(ref saltKg, world)` with a quarter
   of its weight keeps it.
-- The game's half reports a landed fish as a deed (`Deed(DeedKind.Caught, kind.name, ...)`): life does not use the
+- The game's half, once it uses these, reports a landed fish as a deed (`Deed(DeedKind.Caught, kind.name, ...)`): life does not use the
   goals module.

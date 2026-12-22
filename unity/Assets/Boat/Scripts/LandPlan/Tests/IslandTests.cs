@@ -37,8 +37,6 @@ public class IslandTests
         Assert.IsTrue(differs, "another seed gave the same islands");
     }
 
-    // The haze hides anything past about 2 km: with 2.5 km of open sea between any two islands' ground,
-    // none is ever seen from another.
     [Test]
     public void IslandsAreFarApart()
     {
@@ -60,8 +58,6 @@ public class IslandTests
         Assert.AreEqual(4, seen.Count);
     }
 
-    // An island's ground ends in deep water on every side (nothing is cut off at the edge of its square
-    // of ground), it has land above the sea, and the land is where it should be for its kind.
     [Test]
     public void EachIslandIsWholeAndStandsInDeepWater()
     {
@@ -93,12 +89,10 @@ public class IslandTests
         Assert.NotNull(home);
         Assert.AreEqual(IslandKind.High, home.kind);
         Assert.AreEqual(new Vector2(0f, 300f), home.centre);
-        // The start itself is in deep water, clear of the reef.
         Assert.Less(home.Height(Vector2.zero), -15f);
         var near = new List<IslandPlan>();
         IslandPlan.Near(1, Vector2.zero, 3000f, near);
         Assert.AreEqual(2, near.Count, "the start should see its island, the wreck island, and no other");
-        // The wreck island: a first crossing away from the village, with its beach and its raft's place.
         var wreck = IslandPlan.Wreck(1);
         Assert.AreEqual(IslandPlan.WreckAway, (wreck.dockFrom - home.DockHead).magnitude, 20f, "the first crossing, from the raft's place to the dock's head");
         Assert.Greater((wreck.centre - home.centre).magnitude, home.half + wreck.half + 20f, "the two islands' grounds do not overlap");

@@ -48,6 +48,7 @@ public class Boat : MonoBehaviour, ILandBoat
     BoatSharing sharing;
     BoatLook look;
     BoatGear gear;
+    BoatHarpoon harpoon;
 
     public BoatAfloat Afloat => afloat ??= new BoatAfloat(this);
     public BoatLashing Lashing => lashing ??= new BoatLashing(this);
@@ -57,6 +58,7 @@ public class Boat : MonoBehaviour, ILandBoat
     public BoatSharing Sharing => sharing ??= new BoatSharing(this);
     public BoatLook Look => look ??= new BoatLook(this);
     public BoatGear Gear => gear ??= new BoatGear(this);
+    public BoatHarpoon Harpoon => harpoon ??= new BoatHarpoon(this);
 
     public BoatStep Step { get; private set; }
     public Sail Sail => Step?.Sail;
@@ -76,6 +78,26 @@ public class Boat : MonoBehaviour, ILandBoat
     public SeaAnchor SeaAnchor => Step?.SeaAnchor;
     public Hull Hull { get; private set; }
     public Rigidbody Body { get; internal set; }
+
+    public BoatKeepings Keepings
+    {
+        get
+        {
+            var k = BoatKeepings.Of(Step, Helm.PegHeading, Helm.PegByWheel, Body != null ? Body.linearVelocity : Vector3.zero, Body != null ? Body.angularVelocity : Vector3.zero);
+            if (Harpoon.Fitted) Harpoon.Into(ref k);
+            return k;
+        }
+    }
+
+    public void Keep(BoatKeepings kept)
+    {
+        kept.Into(Step);
+        Helm.KeepPeg(kept.pegHeading, kept.pegByWheel);
+        if (Harpoon.Fitted) Harpoon.Keep(kept);
+        if (Body == null || Body.isKinematic) return;
+        Body.linearVelocity = kept.going;
+        Body.angularVelocity = kept.spin;
+    }
 
     public Boat LashedTo { get; internal set; }
     public Boat Root => LashedTo != null ? LashedTo : this;
@@ -162,7 +184,7 @@ public class Boat : MonoBehaviour, ILandBoat
         Body = GetComponent<Rigidbody>();
         forces = new UnityBody(Body, transform);
         seaHeightAt = at => theSea.HeightAt(at);
-        bedAt = xz => islands != null ? islands.HeightAt(xz) : -1000f;
+        bedAt = xz => islands != null ? islands.GroundBelow(new Vector3(xz.x, 1f, xz.y)) : -1000f;
         windAt = at => theSea.WindAt(at);
         Hull = GetComponent<Hull>();
         Build();
@@ -218,6 +240,7 @@ public class Boat : MonoBehaviour, ILandBoat
             Oars?.Keep(dt);
             return;
         }
+        Harpoon.Step(dt, sea);
         if (WheelOrders.SailsFrom(design)) Helm.WorkTheWheel(dt);
         if (Afloat.Resting)
         {
@@ -264,7 +287,11 @@ public class Boat : MonoBehaviour, ILandBoat
         }
         if (breaks) Rig.BreakMast();
         Afloat.TakeShoves();
-        if (Afloat.TiedTo != null) Body.AddTorque(Berth.Upright(transform.up, Body.angularVelocity, dt), ForceMode.VelocityChange);
+        if (Afloat.TiedTo != null)
+        {
+            Body.AddTorque(Berth.Upright(transform.up, Body.angularVelocity, dt), ForceMode.VelocityChange);
+            Afloat.KeepWhereSheRested();
+        }
         Afloat.RestWhenStill();
     }
 
@@ -285,6 +312,7 @@ public class Boat : MonoBehaviour, ILandBoat
     {
         using var cost = Cost.Of("Boat.LateUpdate");
         if (Stowed) return;
+        Harpoon.Show();
         if (Afloat.Resting && !remote && Afloat.restShown++ > 5)
         {
             Gear.ShowPainter();
@@ -315,11 +343,15 @@ public class Boat : MonoBehaviour, ILandBoat
     List<Loose> ILandBoat.Cargo => Cargo;
     ISharedBoat ILandBoat.Shared => Sharing.Shared;
     Vector3 ILandBoat.MastFoot => Rig.MastFoot;
-    bool ILandBoat.MastBroken => Rig.MastBroken;
+    bool ILandBoat.MastBroken => Rig.NeedsAMast;
     SailCloth ILandBoat.Cloth => Rig.Cloth;
     Bollard ILandBoat.TiedTo => Afloat.TiedTo;
     void ILandBoat.Spare(bool aboard) => Gear.Spare(aboard);
-    void ILandBoat.BreakMast() => Rig.BreakMast();
+    void ILandBoat.BreakMast()
+    {
+        if (remote && Sharing.Shared is { IsSpawned: true } runner) runner.AskBreakMast();
+        else Rig.BreakMast();
+    }
     void ILandBoat.StepMast() => Rig.StepMast();
     void ILandBoat.Fit(SailCloth cloth) => Rig.Fit(cloth);
     void ILandBoat.TakeInAnchors() => Gear.TakeInAnchors();

@@ -48,9 +48,9 @@ Shader "Boat/Reef"
             {
                 Varyings o;
                 float3 p = input.positionOS.xyz;
-                float t = _Time.y;
-                float along = sin(t * 1.1 + input.uv.y + p.x * 0.35) + 0.4 * sin(t * 2.3 + input.uv.y * 1.7);
-                float across = 0.5 * sin(t * 0.7 + input.uv.y * 2.1 + p.z * 0.3);
+                float t = _EffectTime;
+                float along = sin(t * EffectTurns(1.1) + input.uv.y + p.x * 0.35) + 0.4 * sin(t * EffectTurns(2.3) + input.uv.y * 1.7);
+                float across = 0.5 * sin(t * EffectTurns(0.7) + input.uv.y * 2.1 + p.z * 0.3);
                 p.x += along * input.uv.x * 0.22;
                 p.z += across * input.uv.x * 0.22;
                 o.positionWS = TransformObjectToWorld(p);
@@ -77,7 +77,7 @@ Shader "Boat/Reef"
                 lit *= lerp(0.16, 1.0, smoothstep(-0.7, 0.25, n.y));
                 half3 color = input.color.rgb * lit;
                 if (_SeaUnder > 0.5)
-                    return half4(lerp(UnderWater(normalize(p - _WorldSpaceCameraPos), _Time.y), color, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
+                    return half4(lerp(UnderWater(normalize(p - _WorldSpaceCameraPos), _EffectTime), color, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
                 return half4(Aired(color, p), 1.0);
             }
             ENDHLSL

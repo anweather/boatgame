@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The night sky's plan (D15, H03), with no engine: the stars as Sky.shader scatters them from the seed (its two sheets on a cube), the pole star a little off the sky's pole and a little brighter than its ten nearest stars, three pointer stars on one line that leads to it, and the turn of the sky about the pole by the day and the year. Places are on the stars' own sphere (x east, y up, z north when the sky has not turned); the pole is as high as the latitude, due north.
+// The night sky's plan (D15, H03, W21), with no engine: the stars as Sky.shader scatters them from the seed (its two sheets on a cube), the pole star a little off the sky's pole and a little brighter than its ten nearest stars, three pointer stars on one line that leads to it, and the turn of the sky about the pole by the local hour, once a day and no more (the world spins and does not go round its sun, so there is one star sky everywhere). Places are on the stars' own sphere (x east, y up, z north as seen from home's latitude at midnight's turn of nought); seen from another latitude the whole sphere tips about the east so the pole stands as high as that latitude, due north.
 public static class NightStars
 {
     public struct Star
@@ -34,9 +34,13 @@ public static class NightStars
 
     public static Vector3 Pole(float latitude) => new Vector3(0f, Mathf.Sin(latitude * Mathf.Deg2Rad), Mathf.Cos(latitude * Mathf.Deg2Rad));
 
-    public static float Turned(double days, float yearDays) => (float)((days * (1.0 + 1.0 / yearDays)) % 1.0) * 360f;
+    public const float HomeLatitude = Warmth.HomeLatitude, DegreesAnHour = 360f / Warmth.HoursADay;
 
-    public static Vector3 ToWorld(Vector3 star, double days, float latitude, float yearDays) => Turn(star, Pole(latitude), Turned(days, yearDays));
+    public static float Turned(float localHour) => Mathf.Repeat(localHour * DegreesAnHour, 360f);
+
+    public static Quaternion Tipped(float latitude) => Quaternion.FromToRotation(Pole(HomeLatitude), Pole(latitude));
+
+    public static Vector3 ToWorld(Vector3 star, float localHour, float latitude) => Tipped(latitude) * Turn(star, Pole(HomeLatitude), Turned(localHour));
 
     public static Vector3 Turn(Vector3 v, Vector3 axis, float degrees)
     {
@@ -48,11 +52,11 @@ public static class NightStars
 
     public static float Altitude(Vector3 d) => Mathf.Asin(Mathf.Clamp(d.normalized.y, -1f, 1f)) * Mathf.Rad2Deg;
 
-    public static float Apart(Vector3 a, Vector3 b) => Mathf.Acos(Mathf.Clamp(Vector3.Dot(a.normalized, b.normalized), -1f, 1f)) * Mathf.Rad2Deg;
+    public static float Apart(Vector3 a, Vector3 b) => Mathf.Atan2(Vector3.Cross(a.normalized, b.normalized).magnitude, Vector3.Dot(a.normalized, b.normalized)) * Mathf.Rad2Deg;
 
-    public static Figure Plan(int seed, float latitude)
+    public static Figure Plan(int seed)
     {
-        var pole = Pole(latitude);
+        var pole = Pole(HomeLatitude);
         var poleStar = Away(pole, Seeded.Stars(seed, 1) * 360f, PoleStarOff);
         float line = Seeded.Stars(seed, 2) * 360f;
         var pointers = new Star[PointerAway.Length];
@@ -70,10 +74,10 @@ public static class NightStars
         };
     }
 
-    public static List<Star> All(int seed, float latitude)
+    public static List<Star> All(int seed)
     {
         var all = Scatter(seed);
-        var plan = Plan(seed, latitude);
+        var plan = Plan(seed);
         all.Add(plan.pole);
         all.AddRange(plan.pointers);
         return all;

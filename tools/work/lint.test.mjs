@@ -1,7 +1,7 @@
 // The lint's rules (tools/work/lint.mjs): a test that prints with TestContext.WriteLine is an error, and so is a component's field set from Unity where it is declared (T33) (node --test tools).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { unsafePrints, isTestFile, unityInitializers, unityClasses } from './lint.mjs';
+import { unsafePrints, isTestFile, unityInitializers, unityClasses, clockReadsIn, commentLines } from './lint.mjs';
 
 const file = (body) => `using NUnit.Framework;\npublic class FogTests\n{\n    [Test]\n    public void Prints()\n    {\n${body}\n    }\n}\n`;
 
@@ -68,4 +68,62 @@ test('a class made from one of our MonoBehaviours is one too', () => {
 test('a ScriptableObject and a NetworkBehaviour are checked as a MonoBehaviour is', () => {
   const text = 'public class Kit : ScriptableObject\n{\n    Texture2D t = new Texture2D(4, 4);\n}\npublic class Net : Unity.Netcode.NetworkBehaviour\n{\n    GameObject g = GameObject.Find("x");\n}\n';
   assert.deepEqual(unityInitializers(path, text).map((f) => f.line), [3, 7]);
+});
+
+const game = 'unity/Assets/Boat/Scripts/Sea/Gauge.cs';
+const body = (row) => `public class Gauge\n{\n    void Show()\n    {\n${row}\n    }\n}\n`;
+const clockOn = (row) => clockReadsIn(game, body(row), 'all');
+
+test('a read of the time inside an interpolated string\'s hole is a clock error on a new line', () => {
+  for (const row of [
+    '        label.text = $"{Time.time:0.0} s";',
+    '        var s = $"{(DateTime.Now - began).TotalSeconds}";',
+    '        var s = $@"took {Time.realtimeSinceStartup} s";',
+    '        var s = @$"took {Time.realtimeSinceStartup} s";',
+    '        var s = $"{(ok ? $"at {Time.time}" : "never")}";',
+    '        var s = $"{{literal}} {Time.unscaledTime}";',
+    '        var s = $$"""{{Time.time}} and {not a hole}""";',
+  ]) {
+    const found = clockOn(row);
+    assert.equal(found.errors.length, 1, row);
+    assert.match(found.errors[0], /Gauge\.cs:5: clock: /, row);
+  }
+});
+
+test('DateTimeOffset.Now, DateTimeOffset.UtcNow and DateTime.Today are reads of real time', () => {
+  for (const row of ['        var t = DateTimeOffset.UtcNow;', '        var t = DateTimeOffset.Now;', '        var d = DateTime.Today;']) assert.equal(clockOn(row).errors.length, 1, row);
+});
+
+test('a plain read is still caught, and is a warning on an old line', () => {
+  assert.equal(clockOn('        float t = Time.time;').errors.length, 1);
+  const old = clockReadsIn(game, body('        float t = Time.time;'), new Set());
+  assert.deepEqual([old.errors.length, old.warnings.length], [0, 1]);
+});
+
+test('an interpolated string with no time read, and the time named only in a string\'s text or a format, are not', () => {
+  for (const row of [
+    '        label.text = $"{x} s";',
+    '        label.text = $"Time.time is {x}";',
+    '        label.text = $"{{Time.time}}";',
+    '        label.text = $@"Time.time ""{x}""";',
+    '        label.text = """Time.time""";',
+    '        label.text = $"{x:Time.time}";',
+    '        label.text = $"{(a ? "Time.time" : b)}";',
+  ]) assert.deepEqual(clockOn(row).errors, [], row);
+});
+
+test('TestContext.WriteLine inside a hole is a print', () => {
+  assert.equal(unsafePrints('core/Tests/FogTests.cs', file('        var s = $"{Log(() => TestContext.WriteLine("x"))}";')).length, 1);
+});
+
+test('// inside a string or a hole is not a comment, and a comment inside a hole is', () => {
+  const at = (row) => [...commentLines(body(row), true)];
+  assert.deepEqual(at('        var s = "a // b";'), []);
+  assert.deepEqual(at('        var s = $"{(a ? "//" : "/*")} c";'), []);
+  assert.deepEqual(at('        var s = $@"{x} // b";'), []);
+  assert.deepEqual(at('        var s = $$"""{{x}} // b""";'), []);
+  assert.deepEqual(at("        var c = '\"'; var u = 1; // after"), [5]);
+  assert.deepEqual(at('        var s = $"{(a ? "x" : "y")}"; // after'), [5]);
+  assert.deepEqual(at('        var s = $@"{x /* inside */}";'), [5]);
+  assert.deepEqual(at('        var s = $"{x // inside\n        }";'), [5]);
 });

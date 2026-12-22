@@ -18,7 +18,7 @@ public class NetRaftLog : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int at = System.Array.IndexOf(args, "-net-raft-log");
         if (at < 0 || at + 1 >= args.Length) return;
         var go = new GameObject("Net raft log");

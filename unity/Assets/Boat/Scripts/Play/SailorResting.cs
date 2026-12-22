@@ -11,17 +11,30 @@ public partial class Sailor
 
     public int RestingAt { get; private set; } = -1;
 
+    static readonly List<RestingPlaces.Place> noPlaces = new();
+    static System.Threading.Tasks.Task<List<RestingPlaces.Place>> placesMaking;
+    static int makingSeed;
+    static IVillageHomes makingHomes;
+
     public static IReadOnlyList<RestingPlaces.Place> VillagePlaces
     {
         get
         {
             int seed = Islands.Instance != null ? Islands.Instance.seed : 1;
-            if (villagePlaces == null || seed != placesSeed || placesHomes != VillageHomes.Laid)
+            var homes = VillageHomes.Laid;
+            if (villagePlaces != null && seed == placesSeed && placesHomes == homes) return villagePlaces;
+            if (placesMaking == null || makingSeed != seed || makingHomes != homes)
             {
-                villagePlaces = RestingPlaces.Of(seed);
-                placesSeed = seed;
-                placesHomes = VillageHomes.Laid;
+                makingSeed = seed;
+                makingHomes = homes;
+                placesMaking = System.Threading.Tasks.Task.Run(() => RestingPlaces.Of(seed));
             }
+            if (!placesMaking.IsCompleted) return villagePlaces != null && seed == placesSeed ? villagePlaces : noPlaces;
+            villagePlaces = placesMaking.Status == System.Threading.Tasks.TaskStatus.RanToCompletion ? placesMaking.Result : new List<RestingPlaces.Place>();
+            if (placesMaking.Exception != null) Debug.LogException(placesMaking.Exception.InnerException);
+            placesSeed = seed;
+            placesHomes = homes;
+            placesMaking = null;
             return villagePlaces;
         }
     }
@@ -69,7 +82,7 @@ public partial class Sailor
     void Settle(bool pressed, bool walking, bool free, System.Func<bool> sitHere, System.Func<bool> lieHere)
     {
         bool canLie = Pose == Rest.Pose.Lying || pressed && Pose == Rest.Pose.Sitting && lieHere();
-        var next = Rest.Next(Pose, pressed, walking, Running, free, Carrying == 0, canLie);
+        var next = Knocked.Next(Pose, pressed, walking, Running, free, Carrying == 0, canLie);
         if (next == Pose) return;
         if (next == Rest.Pose.Sitting && !Rest.Seated(Pose))
         {

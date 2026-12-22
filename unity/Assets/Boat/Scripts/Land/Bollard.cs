@@ -5,7 +5,9 @@ using UnityEngine;
 // them in the same order on every machine, so a post's place among the unnumbered ones is the same everywhere:
 // that is how a session and a save name the post a boat is tied to. A great city's quay posts (C75) are laid
 // with their city and carry a number of their own (FirstNumbered and up, the same on every machine that lays it),
-// so a city laid or let go never moves the village's numbers.
+// so a city laid or let go never moves the village's numbers. Every city's posts count from FirstNumbered, so a numbered
+// post asked over the network is found by its number and its place (At(index, top), B452); where its city is not laid,
+// a stand-in post is kept at that place, so a tie is neither dropped nor made to another city's post.
 public class Bollard : MonoBehaviour
 {
     public static readonly List<Bollard> All = new();
@@ -20,6 +22,33 @@ public class Bollard : MonoBehaviour
     public int numbered = -1;
 
     public int Index => numbered >= 0 ? numbered : unnumbered.IndexOf(this);
+
+    public const float SamePostWithin = 2f;
+
+    public bool standIn;
+
+    public static Bollard At(int index, Vector3 top)
+    {
+        if (index < FirstNumbered) return At(index);
+        if (top == Vector3.zero) return null;
+        Bollard laid = null, kept = null;
+        foreach (var b in All)
+        {
+            if (b == null || b.numbered != index || (b.Top - top).sqrMagnitude > SamePostWithin * SamePostWithin) continue;
+            if (b.standIn) kept ??= b;
+            else laid ??= b;
+        }
+        if (laid != null || kept != null || !Application.isPlaying) return laid ?? kept;
+        var go = new GameObject("Quay post " + index + " kept by its place");
+        go.SetActive(false);
+        go.transform.position = top;
+        kept = go.AddComponent<Bollard>();
+        kept.numbered = index;
+        kept.standIn = true;
+        go.SetActive(true);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "POST {0} kept by its place ({1:0.0}, {2:0.0}, {3:0.0}): its city is not laid here", index, top.x, top.y, top.z));
+        return kept;
+    }
 
     public static Bollard At(int index)
     {

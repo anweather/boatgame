@@ -66,6 +66,7 @@ public sealed class Patches
     public IReadOnlyList<Skin> Skins => skins;
     public long Steps { get; private set; }
     public double Seconds { get; private set; }
+    public int Settles { get; private set; }
     public int BurningCount { get; private set; }
     public float StepSeconds => rules[PatchRule.StepSeconds];
 
@@ -459,6 +460,7 @@ public sealed class Patches
     {
         Steps = steps;
         Seconds = seconds;
+        Settles++;
         burningNow.Clear();
         for (int i = 0; i < Count; i++)
             if (burning[i]) burningNow.Add(i);

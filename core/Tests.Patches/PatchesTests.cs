@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
-// The patches' rules (D38, X11): a 3 m deck of dry plank lit at a corner burns by the same steps every time, damp slower and smoking first, soaked never; the same start gives one hash on any thread; a bucket's worth on a burning patch and its eight neighbours puts it out. The step's cost: PatchCostTests (Editor/Tests, timed, so in the Editor's folder).
+// The patches' rules (D38, X11): a 3 m deck of dry plank lit at a corner burns by the same steps every time, damp slower and smoking first, soaked never; the same start gives one hash on any thread; a bucket's worth on a burning patch and its eight neighbours puts it out; a patch catches within a sixteenth of its material's heat, so neighbours differ by an eighth at most (#1411). The step's cost: PatchCostTests (Editor/Tests, timed, so in the Editor's folder).
 public class PatchesTests
 {
     const float Side = 3f, Size = 0.25f;
-    const ulong Kept600 = 0x46fcb4cc2e4bf3d1UL;
+    const ulong Kept600 = 0xb390ce2fa43499e4UL;
 
     static (Patches set, Patches.Skin deck) Deck(float side = Side, float size = Size, PatchMaterial m = null)
     {
@@ -40,6 +40,23 @@ public class PatchesTests
             if (s > 4 * 60 && set.BurningCount == 0) break;
         }
         return (quarter, half, all, smoke);
+    }
+
+    static int CaughtAfterOneStep(float shareOfCatch)
+    {
+        var (set, _) = Deck(4f, 0.25f);
+        for (int i = 0; i < set.Count; i++) set.Heat(i, PatchMaterial.Plank.catchHeat * shareOfCatch);
+        set.Step(0f);
+        return set.CountOf(set.Caught);
+    }
+
+    [Test]
+    public void APatchCatchesWithinASixteenthOfItsMaterialsHeatSoNeighboursDifferByAnEighthAtMost()
+    {
+        Assert.AreEqual(256, CaughtAfterOneStep(1f + 1f / 16f + 0.01f), "heated a sixteenth over plank's catch heat, every patch catches");
+        Assert.AreEqual(0, CaughtAfterOneStep(1f - 1f / 16f - 0.01f), "heated a sixteenth under it, none does");
+        int some = CaughtAfterOneStep(1.01f);
+        Assert.That(some, Is.InRange(64, 192), "heated to plank's own, the front is ragged around it");
     }
 
     static string S(float t) => float.IsPositiveInfinity(t) ? "never" : $"{t:0} s";

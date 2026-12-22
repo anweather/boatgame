@@ -1,4 +1,5 @@
 // A boat's look (R28, out of Boat): the hull faceted or the raft's logs and cross beams, the lid that keeps the sea out, the deck, the water in her drawn, the rudder or steering oar drawn, and the round and square parts every piece is made of.
+using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class BoatLook
@@ -14,6 +15,29 @@ public sealed class BoatLook
     float crossBeamLog;
     const float DeckIn = 0.82f;
 
+    public const float WetAbove = 0.04f, WetFrom = 0.2f;
+
+    static void WetBelow(Mesh mesh, float level)
+    {
+        var v = mesh.vertices;
+        var all = mesh.triangles;
+        var dry = new List<int>();
+        var wet = new List<int>();
+        var inside = new List<int>();
+        for (int i = 0; i < all.Length; i += 3)
+        {
+            Vector3 a = v[all[i]], b = v[all[i + 1]], c = v[all[i + 2]];
+            var middle = (a + b + c) / 3f;
+            var facing = Vector3.Cross(b - a, c - a);
+            bool outside = Vector3.Dot(facing, new Vector3(middle.x, middle.y - WetFrom, 0f)) > 0f;
+            (!outside ? inside : middle.y < level ? wet : dry).AddRange(new[] { all[i], all[i + 1], all[i + 2] });
+        }
+        mesh.subMeshCount = 3;
+        mesh.SetTriangles(dry, 0);
+        mesh.SetTriangles(wet, 1);
+        mesh.SetTriangles(inside, 2);
+    }
+
     internal void Build(Mesh shape)
     {
         var old = Here.Find("Look");
@@ -22,12 +46,20 @@ public sealed class BoatLook
         look.SetParent(Here, false);
 
         if (Design.awash && !Design.carved) Logs(look);
+        else if (Design.awash && Design.carved) PartsDrawn.Draw(look, "Hull", ShipMesh.Build(new[] { SmallBoatParts.FloatLog(Design) }), boat.hullMaterial);
         else
         {
             var hull = new GameObject("Hull").transform;
             hull.SetParent(look, false);
-            hull.gameObject.AddComponent<MeshFilter>().sharedMesh = HullShape.Look(Design);
-            hull.gameObject.AddComponent<MeshRenderer>().sharedMaterial = boat.hullMaterial;
+            var skin = HullShape.Look(Design);
+            hull.gameObject.AddComponent<MeshFilter>().sharedMesh = skin;
+            var drawn = hull.gameObject.AddComponent<MeshRenderer>();
+            drawn.sharedMaterial = Design.carved && BuildingKit.Of(KitLook.Log) is { } hewn ? hewn : boat.hullMaterial;
+            if (Design.carved && BuildingKit.Of(KitLook.Log, KitTheme.Home, true) is { } wet)
+            {
+                WetBelow(skin, HullPlan.RestLevel(Design) + WetAbove);
+                drawn.sharedMaterials = new[] { drawn.sharedMaterial, wet, BuildingKit.Of(KitLook.Adzed) is { } adzed ? adzed : drawn.sharedMaterial };
+            }
         }
 
         if (!Design.awash)
@@ -60,6 +92,11 @@ public sealed class BoatLook
             deck.AddComponent<MeshRenderer>().sharedMaterial = boat.hullMaterial;
         }
 
+        if (Design.carved && !Design.awash)
+        {
+            PartsDrawn.Draw(look, "Rails", ShipMesh.Build(SmallBoatParts.Rails(Design)), boat.trimMaterial);
+            PartsDrawn.Draw(look, "Thwarts", ShipMesh.Build(SmallBoatParts.Thwarts(Design, new[] { -Design.length * 0.24f, Design.length * 0.24f })), boat.trimMaterial);
+        }
         boat.Gear.BuildHandles(look);
         boat.Rig.Build(look);
     }
@@ -83,19 +120,9 @@ public sealed class BoatLook
 
     void Logs(Transform look)
     {
-        var hullMaterial = boat.hullMaterial;
-        int n = Mathf.Max(1, Mathf.RoundToInt(Design.beam / Mathf.Max(Design.depth, 0.1f)));
-        float d = Design.beam / n;
-        for (int i = 0; i < n; i++)
-        {
-            float wobble = Mathf.Sin(i * 2.3f) * 0.04f;
-            Round(look, $"Log {i + 1}", hullMaterial, new Vector3(-Design.beam * 0.5f + d * (i + 0.5f), -Design.depth * 0.5f, wobble * Design.length),
-                d * (0.96f + wobble), Design.length * (1f - Mathf.Abs(wobble)), Quaternion.Euler(90f, 0f, 0f));
-        }
-        crossBeamLog = n > 1 ? d : 0f;
-        for (int i = 0; i < 2 && n > 1; i++)
-            Round(look, "Cross beam", hullMaterial, new Vector3(0f, d * 0.12f, RaftCrossBeams.Middle(i, Design.length)),
-                d * 0.5f, Design.beam * 1.04f, Quaternion.Euler(0f, 0f, 90f));
+        var raft = new RaftParts.Raft(Design.length, Design.beam, Design.depth);
+        PartsDrawn.Draw(look, "Logs", ShipMesh.Build(RaftParts.Hull(raft)), boat.hullMaterial);
+        crossBeamLog = raft.logs > 1 ? raft.Log : 0f;
     }
 
     public Vector3 OffCrossBeams(Vector3 world, float round, Vector3 ahead) => Here.TransformPoint(AwayFromCrossBeams(Here.InverseTransformPoint(world), round, Here.InverseTransformPoint(world + ahead).z));
@@ -173,9 +200,12 @@ public sealed class BoatLook
             float slope = Mathf.Asin(0.27f / (loom - bladeLength * 0.5f)) * Mathf.Rad2Deg;
             var aft = Quaternion.Euler(slope, 180f, 0f);
             var along = aft * Vector3.forward;
-            Round(pivot, "Steering oar", trim, along * (loom * 0.5f), 0.07f, loom, Quaternion.FromToRotation(Vector3.up, along));
-            RudderBlade = Part(pivot, "Steering oar blade", trim, along * (loom - bladeLength * 0.5f), new Vector3(0.04f, bladeHeight, bladeLength));
+            PartsDrawn.Draw(pivot, "Steering oar", ShipMesh.Build(RaftParts.SteeringOar(loom, slope)), trim);
+            RudderBlade = new GameObject("Steering oar blade").transform;
+            RudderBlade.SetParent(pivot, false);
+            RudderBlade.localPosition = along * (loom - bladeLength * 0.5f);
             RudderBlade.localRotation = aft;
+            RudderBlade.localScale = new Vector3(0.04f, bladeHeight, bladeLength);
         }
         else
         {
@@ -203,6 +233,7 @@ public sealed class BoatLook
         go.transform.localPosition = at;
         go.transform.localRotation = turn;
         go.transform.localScale = new Vector3(thickness, length * 0.5f, thickness);
+        go.GetComponent<MeshFilter>().sharedMesh = FittingMeshes.Of(FittingMeshes.ForRound(name));
         go.GetComponent<MeshRenderer>().sharedMaterial = m;
         return go.transform;
     }
@@ -215,6 +246,7 @@ public sealed class BoatLook
         go.transform.SetParent(parent, false);
         go.transform.localPosition = at;
         go.transform.localScale = size;
+        go.GetComponent<MeshFilter>().sharedMesh = FittingMeshes.Of(FittingMeshes.ForPart(name));
         go.GetComponent<MeshRenderer>().sharedMaterial = m;
         return go.transform;
     }

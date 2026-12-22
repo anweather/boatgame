@@ -1,6 +1,7 @@
 using System.Collections.Generic;
+using UnityEngine;
 
-// An ask from the board said aloud (D50): what is wanted and where, made from the ask's own steps (how many of what, given or got at which place, by its kind), by when in the world's own terms (by noon, by dusk, before the next market, within so many days: the latest such moment that is not past the ask's deadline, so the words never promise more time than the board gives), and what it pays in coins and goods, said as words. The asker holds out their city's token while they say it; a hand that takes the token takes the ask.
+// An ask from the board said aloud (D50): what is wanted and where, made from the ask's own steps (how many of what, given or got at which place, by its kind), by when in the world's own terms under the town's own sky (by noon, by dusk, before the next market, within so many days: the latest such moment that is not past the ask's deadline, so the words never promise more time than the board gives), and what it pays in coins and goods, said as words. The asker holds out their city's token while they say it; a hand that takes the token takes the ask.
 public sealed class SpokenAsk
 {
     public Ask ask;
@@ -20,7 +21,7 @@ public sealed class SpokenAsk
     {
         var a = new SpokenAsk { ask = ask, pays = TalkWords.Reward(ask.reward) };
         a.want = Want(ask, town, a);
-        When(a, ask.until, now, s);
+        When(a, ask.until, now, town.centre, s);
         return a;
     }
 
@@ -75,29 +76,30 @@ public sealed class SpokenAsk
         return (ask.words ?? "a hand with something").TrimEnd('.');
     }
 
-    static void When(SpokenAsk a, double until, double now, TalkSettings s)
+    static void When(SpokenAsk a, double until, double now, Vector2 centre, TalkSettings s)
     {
         if (double.IsPositiveInfinity(until) || until > now + 1000.0 * s.daySeconds)
         {
             a.byKey = "none";
             return;
         }
-        double today = s.Day(now);
+        double ahead = s.Here(now, centre) - now;
+        double here = now + ahead, hereUntil = until + ahead;
+        double today = s.Day(here);
         double noon = s.TimeOf(today, s.noonHour), dusk = s.TimeOf(today, s.duskHour);
         double market = s.TimeOf(today, s.marketHour);
-        if (market <= now) market = s.TimeOf(today + 1, s.marketHour);
+        if (market <= here) market = s.TimeOf(today + 1, s.marketHour);
         int days = (int)System.Math.Floor((until - now) / s.daySeconds);
         var marks = new List<(double t, string key)>();
-        if (noon > now) marks.Add((noon, "noon"));
-        if (dusk > now) marks.Add((dusk, "dusk"));
+        if (noon > here) marks.Add((noon, "noon"));
+        if (dusk > here) marks.Add((dusk, "dusk"));
         marks.Add((market, "market"));
-        if (days >= 1) marks.Add((now + days * s.daySeconds, "days"));
+        if (days >= 1) marks.Add((here + days * s.daySeconds, "days"));
         (double t, string key) best = (double.NegativeInfinity, null);
         foreach (var m in marks)
-            if (m.t <= until && m.t > best.t) best = m;
-        if (best.key == null) best = (until, "soon");
-        a.byKey = best.key;
-        a.byTime = best.t;
+            if (m.t <= hereUntil && m.t > best.t) best = m;
+        a.byKey = best.key ?? "soon";
+        a.byTime = best.key != null ? System.Math.Min(best.t - ahead, until) : until;
         a.days = days;
     }
 }

@@ -69,7 +69,7 @@ public sealed class MountainGroundScatter
     {
         int n = Mathf.CeilToInt(MountainGround.Size / Cell);
         var rows = new MountainGroundScatter[n];
-        System.Threading.Tasks.Parallel.For(0, n, j =>
+        LowWork.For(0, n, j =>
         {
             var row = new MountainGroundScatter();
             for (int i = 0; i < n; i++) row.Place(i, j);
@@ -77,7 +77,7 @@ public sealed class MountainGroundScatter
         });
         int t = Mathf.CeilToInt(MountainGround.Size / TreeCell);
         var treeRows = new MountainGroundScatter[t];
-        System.Threading.Tasks.Parallel.For(0, t, j =>
+        LowWork.For(0, t, j =>
         {
             var row = new MountainGroundScatter();
             for (int i = 0; i < t; i++) row.Tree(i, j);

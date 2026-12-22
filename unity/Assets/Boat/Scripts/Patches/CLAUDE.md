@@ -4,12 +4,12 @@
 
 - **Is:** `Boat.Patches` (R17), below.
 - **Faces:** `PatchShare` (what the network sends of a thing's patches). **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none (`PatchCells.compute`, which draws them on the kit, is the land's). **Tests:** `core/Tests.Patches/` (1 file, `PatchesTests`, and `PatchCostTests`: the rules alone); the patches on the real boats, huts and weather in `core/Tests.Integration.Patches/` (T141: `PatchCutTests`, `PatchFireTests`, `PatchPackTests`, `PatchRulesTests`, `PatchWeatherTests`, and `PatchPackCostTests` from `Tests/`); its Unity tests in `Tests/`, its own test assembly `Boat.Patches.Tests` (R26): `PatchCostTests`, `PatchPackCostTests`. **Scene part:** none.
+- **Shaders:** none (`PatchCells.compute`, which draws them on the kit, is the land's). **Tests:** `core/Tests.Patches/` (1 file, `PatchesTests`, and `PatchCostTests`: the rules alone); the patches on the real boats, huts and weather in `core/Tests.Integration.Patches/` (T141: `PatchCutTests`, `PatchFireTests`, `PatchPackTests`, `PatchRulesTests`, `PatchWeatherTests`, `HutFireTests`, `VillageKeptTests`, and `PatchPackCostTests` from `Tests/`); its Unity tests in `Tests/`, its own test assembly `Boat.Patches.Tests` (R26): `PatchCostTests`, `PatchPackCostTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`. The rest of this file is its detail and its gotchas.
 
 The patches' rules, plain C# built in the core (`core/World/World.csproj` takes every file here) and tested there
 (`core/Tests.Patches/PatchesTests.cs`). The `patches` module uses only `world`; it knows nothing of boats or huts, and nothing
-in the game used it before X15 (X13 to X18 wet, light, draw, harm and share them; X16's harm to a boat is `Boats/BoatFire`; X15's drawing is `Boats/PatchesShown`, below). Its tests:
+in the game used it before X15 (X13 to X18 wet, light, draw, harm and share them; X16's harm to a boat is `Boats/BoatFire`; X15's drawing is `Boats/PatchesShown`, below; X18's village is `Land/VillagePatches`: each hut and the dock stepped by its own weather, heated by any lit torch (`Torch.All`) within `TorchReach` of a patch, flames and smoke as the ship's, a hut's roof taken away (`BuildingKit.Unroof`) when half its thatch is burnt and a wall panel drawn charred (the tarred look, laid just outside it) when a third of its patches are; the village fire and the huts' hearths are kept fires outside the patches; X30 shares each building's patches by name as the ship's are shared (`Shared.Send.ThingPatches`, a `HostPatchShare` a building), keeps them in the save, draws the dock's scorch as dark marks of its own on its deck (`VillagePatches.Scorch`, not the kit's patch drawing, which holds the ship alone), puts a roof back that a load finds whole (`BuildingKit.Reroof`), and adds the smokehouse (`Land/SmokehousePlan`), a small hut with the huts' patches). Its tests:
 `PatchesTests`, `PatchRulesTests`, `PatchCutTests`, `PatchWeatherTests`, `PatchFireTests`, `PatchPackTests` (and `PatchCostTests`,
 `PatchPackCostTests` in `Tests/`, timed).
 The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answers: issue #79 and D38.
@@ -64,7 +64,11 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
 ## Wet from the sea and the rain, dried by sun and wind (X13)
 
 - **`PatchWeather(set)`**, on the host, one a thing: `Step(rain, sun, wind)` is one patches step. Rain (0 to 1) wets
-  the patches open to the sky (`OpenToRain`: no patch of another skin over them, sails aside, worked out once), damp
+  the patches open to the sky (`OpenToRain`: no patch of another skin over them, sails aside, or every one over them burnt through or broken: B466; which
+  patches cover which is worked out once, and `Reshelter`, at the start of each step and of the fire's rain, looks again only
+  at the patches that cover another, 7,931 of the ship's 15,708, and counts what still covers each; a load that makes them
+  whole covers again; `HutFireTests.OnceItsThatchIsBurntThroughTheRainPutsOutAndWetsTheWall`,
+  `PatchWeatherTests.ADeckBurntThroughNoLongerKeepsTheRainOffTheDeckUnderItAndAWholeOneDoesAgain`), damp
   after `rainDamps` s of full rain and soaked after `rainSoaks` s more; nothing dries while it rains, and after it
   sun and wind dry by `PatchRules.Drying`.
 - **The water:** `SoakUnder(waterAt)` soaks every patch under the sea (`waterAt(place)`: the sea's height in the
@@ -78,7 +82,8 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
   (SailorHands: past the deck's slip, 9 times the excess m/s, at most 3.5). **Unity's half:** SailorHands multiplies
   its `slipAt` by `GripUnder` at the feet (in the hull's frame), and the ship's walk (`ShipWalk`), which never slides
   now, slides by the same sum; the host's `PatchWeather.Step` takes the weather here (rain, sun, wind) and
-  `SoakUnder` the sea at the hull each step and `SoakUnderLevel` the bilge's level.
+  soaks through `BoatSoak` (Boats): `SoakUnder` the sea at what it can reach, never inside her hull, and `SoakUnderLevel`
+  the bilge's level (B465).
 
 ## What starts a fire and what puts it out (X14)
 
@@ -122,8 +127,13 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
 - **`IPatchShare`** (who works the patches out, and how the others learn; the user: "Host for now, but let's be
   flexible"): `WorksThemOut`, `Due()` each frame (what to send the others, or null), `ForJoiner()`, `Take(message)`.
   **`HostPatchShare(set, host)`** is the one built: the host steps and sends what changed four times a second
-  (`SendsASecond`), the rules and dials when they changed; a guest steps nothing and only takes. A joiner's whole is
-  given after what changed before it is flushed (the next `Due`), so every guest stays on one chain of changes.
+  (`SendsASecond`), the rules and dials when they changed; a guest steps nothing and only takes. The whole set (`ForJoiner`)
+  goes to every crew member (`Shared.Send.Patches`, `ThingPatches`: `SendTo.NotServer`), so it brings them all up to now
+  and what changed since the last send is dropped, not sent after it (B435: a change pack is a difference, and applied on
+  top of the whole it already held it counted twice; `PatchPackTests.AWholeSetSentToEveryCrewMemberIsNotFollowedByTheChangesItAlreadyHolds`).
+  A load on the host (its set taken whole, `Patches.Settles` moved, or its clock gone back) makes the next `Due()` the
+  whole set at once, for every crew member (B464: the clock a load puts back held the sends off until it caught up;
+  `PatchPackTests.AfterTheHostLoadsAnOlderSaveTheNextSendBringsTheGuestToIt`).
   Lockstep would be a second `IPatchShare` whose `WorksThemOut` is true on every machine.
 - **The numbers** (`PatchPackCostTests.TheBytesAndTimesSentAndSaved`, on the PC): the ship's whole set 22 bytes dry, 5,034 with her decks
   soaked, 2,548 with 518 burning (about 0.5 ms to pack or unpack); a fire grown from 1 to 500 burning in two minutes,
@@ -136,20 +146,20 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
   the ship her patches when she is laid (`OwnRafts.Update`). Two players (Mac, `make/net.mjs <folder> 170 local fire`,
   `Net/NetFireTest`): a fire the guest lit, the same hash at the same patch step on both 13 of 13 (again after the guest
   dropped its patches and asked 90 s in); 9.3 kB a second sent while 300 to 800 burned, 38.7 kB a second over two
-  minutes up to 5,538 burning; the whole set 18.5 kB before the fire and 45.6 kB with 3,959 burning. Not yet: the save.
+  minutes up to 5,538 burning; the whole set 18.5 kB before the fire and 45.6 kB with 3,959 burning. The save: `PatchThings` (X30, below).
 - **Unity's half (as planned):** one `HostPatchShare` a thing with patches; the host calls `PatchFire.Step` and sends `Due()` to
   every guest (reliable and in order), and `ForJoiner()` to one who joins; a guest calls `Take` on what comes and
   never steps; a guest's torch, lantern and bucket go to the host as the hands' other deeds do (when `WorksThemOut`
-  is false). The save writes `SaveGame.PatchesSaved` for each thing and loads with `UseDials` then `PatchPack.Load`.
+  is false). The save keeps every thing on `PatchThings` (the ship as `the ship`, each village building as `the village's <name>`), a `SaveGame.PatchesSaved` each by `PatchThings.Kept`, and a load gives each its own by name (`PatchThings.Load`: `UseDials`, then `PatchPack.Load`, then the thing's own redraw); a thing the save has nothing of loads as new (X30; before it nothing wrote them).
 
 ## The fire's pace: about ten minutes for the ship (X20)
 
 The user's ruling (2026-11-26): from the first flame a fire nobody fights takes most of the ship in "About ten
 minutes", like the storm; two with buckets beat a small one; smoke warns first. `ShipFireTests` (long) holds it over
 24 starts (six places, dry and damp wood, a calm and a fresh wind) and the six places in rain: the middle start has
-three quarters of her patches above the sea caught at 10.8 min (8 to 12 held), none before 7.1 (4 held); damp wood
+three quarters of her patches above the sea caught at 11.1 min (8 to 12 held), none before 7.6 (4 held); damp wood
 1.3 to 1.6 times slower; rain never lets half of her burn; where the start is wood, smoke a minute or more before a
-square metre burns. Fought (a bucket every 8 s a sailor): one beats a fire of 2 m2, two of 6 m2; one may start 23 s to
+square metre burns. Fought (a bucket every 8 s a sailor): one beats a fire of 2 m2, two of 6 m2; one may start 38 s to
 1.6 min after the first flame, two 53 s to 2.1 min. The raft is lost in 2 to 4 min and the village canoe in 4 to 5 by
 the same numbers. The tables before and after: `docs/design/studies/fire-X20/README.md`.
 
@@ -166,7 +176,7 @@ the same numbers. The tables before and after: `docs/design/studies/fire-X20/REA
   faster); that would be a rule (the owner's question in X20's report).
 - **The pace dial is steep now:** the fire lives near the heat it needs, so `firePace` 0.5 lets X11's deck go out
   before it is burnt and 1.5 makes the ship's fire several times as quick (`PatchPackTests`' 1,929 patches in two
-  minutes); a curse's `Flammable(2)` takes the ship's course in 23 s, not 113.
+  minutes); a curse's `Flammable(2)` takes the ship's course in 23 s, not 123.
 - `PatchPackCostTests`' bytes and times above were measured on X19's numbers, before X20.
 
 ## Seen on the ship (X15, `Boats/PatchesShown`)
@@ -178,8 +188,8 @@ the same numbers. The tables before and after: `docs/design/studies/fire-X20/REA
 - Drawn by the kit's own material (`../../../../docs/building-kit.md`, "Its own material"): a 3D texture of 55 x 104
   x 116 cells of 25 cm in her frame on the graphics card, each patch owning its cell and the empty cells round it
   (worked out once), and only the cells whose patch changed sent each 0.25 s (`KitPatchCells.Scatter`). Flames at up to
-  90 burning patches and smoke or steam at up to 14 smoking or steaming ones every 0.1 s, a point light at the fire's
-  middle. The sail reads the same cells through the kit's fragment (`Sail.shader`), its patches reaching 3 cells round them as the cloth billows. A burnt edge is a ragged char line across a cell (the cells blended, a noise at the edge). A patch burnt through is cut away where something drawn lies past it (`PatchesShown.Openings`, the cell's alpha 160): a deck above her lower deck opens onto the deck or room below, and a sail's cloth; elsewhere (her lower deck over the hold, her hull, her walls) it is a dark charred void, as the hold and her hull are not drawn from inside, so a hole never shows the sea or its bed (X20, the glossary's patch); the soaked deck at 0.36 of the dry's colour. Flames are stretched along their rise, stirred by a noise, white-yellow to orange to dark red as they burn out, two a burning patch shown, jittered by the patch and the moment (the user: "soft round blobs" before).
+  90 burning patches and smoke or steam at up to 10 smoking or steaming ones every 0.1 s, a point light at the fire's
+  middle. The sail reads the same cells through the kit's fragment (`Sail.shader`), its patches reaching 3 cells round them as the cloth billows. A burnt edge is a ragged char line across a cell (the cells blended, a noise at the edge). A patch burnt through is cut away where something drawn lies past it (`PatchesShown.Openings`, the cell's alpha 160): a deck above her lower deck opens onto the deck or room below, and a sail's cloth; elsewhere (her lower deck over the hold, her hull, her walls) it is a dark charred void, as the hold and her hull are not drawn from inside, so a hole never shows the sea or its bed (X20, the glossary's patch); the soaked deck at 0.36 of the dry's colour. Under the game's fire (B, X38) her flames are the baked sheet, a few big masses over her burning decks (`PatchesShown.Masses`) and small tongues down her sides; how they look: `../Land/CLAUDE.md`, "How fire looks".
 - The debug page: "Light a fire on the ship's deck", "Wet the ship's deck", "Put the ship's fire out". The bench's
   `ship-fire` view (named only) lights 500 patches across her decks and holds the fire still (`LightAcrossDeck`).
 - Costs (Mac, Editor, 500 burning): `PatchesShown.Update` 0.12 ms a frame. In a build at 2560x1440 the ship's view
@@ -201,8 +211,8 @@ the same numbers. The tables before and after: `docs/design/studies/fire-X20/REA
   each mast, as set). Each patch is at its place in the hull's frame (+z forward, +x to starboard, +y up), with its
   column and row on its part (`SpotOf`).
 - **`BuildingPatches`** (`Scripts/Land/`): `Hut(HutPlan.Hut)` (the woven wall round, its doorway open, the thatch from
-  the eaves to the peak) and `Dock(walk, length, head, depth)` (the walk and the head; the piles whole). The village
-  has no smokehouse yet.
+  the eaves to the peak) and `Dock(walk, length, head, depth)` (the walk and the head; the piles whole). The smokehouse is cut as a hut (X30,
+  `VillagePatches`).
 - **`ShapeHash`**: a cut's own hash (its skins, places to the millimetre, links); `PatchCutTests` holds that each cut
   twice is the same, and prints each thing's count.
 

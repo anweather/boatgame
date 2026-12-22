@@ -9,5 +9,6 @@
     <BoatModule Include="patches" />
     <BoatModule Include="materials" />
     <BoatModule Include="paths" />
+    <BoatModule Include="sea" Why="the test file FlotsamFloatTests.cs floats a log on OpenSea.cs" />
   </ItemGroup>
 </Project>

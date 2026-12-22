@@ -129,6 +129,8 @@ public static class GameClock
 
     public static bool Held { get; private set; }
 
+    public static bool FramesFixed => Scripted || Held || frameStep > 0f;
+
     public static readonly float[] Multipliers = { 1f, 2f, 4f, 8f };
 
     public static void SetMultiplier(float times)

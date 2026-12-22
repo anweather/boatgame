@@ -1,6 +1,8 @@
 // The island cache (T124): an island shaped and settled (its sites and its city's plan) is fixed by its recipe, its grant, the city's order and the island maker's code, so it is kept in a file in `Folder` under the code's fingerprint and read back the next time instead of made again. A file of another fingerprint, one that will not read, or none, and the island is made as before and kept; nothing else reads the folder, so deleting it loses nothing.
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using UnityEngine;
@@ -36,10 +38,42 @@ public static class IslandsKept
 
     public static string OfAssemblies()
     {
+        var root = typeof(IslandsKept).Assembly;
+        var loaded = new Dictionary<string, Assembly> { [root.GetName().Name] = root };
         var o = new StringBuilder();
-        foreach (var a in new[] { typeof(IslandsKept).Assembly, typeof(Seeded).Assembly, typeof(Mathf).Assembly })
-            o.Append(a.ManifestModule.ModuleVersionId.ToString("N"));
+        foreach (var name in Reached(root.GetName().Name, n => OursReferencedBy(loaded, n)))
+            o.Append(name).Append(loaded[name].ManifestModule.ModuleVersionId.ToString("N"));
+        o.Append(typeof(Mathf).Assembly.ManifestModule.ModuleVersionId.ToString("N"));
         return Short(o.ToString());
+    }
+
+    static IEnumerable<string> OursReferencedBy(Dictionary<string, Assembly> loaded, string name)
+    {
+        var names = new List<string>();
+        foreach (var r in loaded[name].GetReferencedAssemblies())
+        {
+            if (!IsOurs(r.Name)) continue;
+            if (!loaded.ContainsKey(r.Name)) loaded[r.Name] = Assembly.Load(r);
+            names.Add(r.Name);
+        }
+        return names;
+    }
+
+    static bool IsOurs(string assembly) => assembly.StartsWith("Boat.", StringComparison.Ordinal);
+
+    public static List<string> Reached(string from, Func<string, IEnumerable<string>> referencesOf)
+    {
+        var reached = new SortedSet<string>(StringComparer.Ordinal);
+        var waiting = new Stack<string>();
+        waiting.Push(from);
+        while (waiting.Count > 0)
+        {
+            var name = waiting.Pop();
+            if (!reached.Add(name)) continue;
+            foreach (var r in referencesOf(name))
+                if (IsOurs(r) && !reached.Contains(r)) waiting.Push(r);
+        }
+        return new List<string>(reached);
     }
 
     public static string Short(string text) => Short(Encoding.UTF8.GetBytes(text));

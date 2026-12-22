@@ -72,6 +72,11 @@ public partial class Sailor
                     Anchoring = move.y;
                     anchored = true;
                     break;
+                case Grip.HarpoonGun:
+                    boat.Harpoon.Aim(view.transform.forward);
+                    boat.Harpoon.Wind(GameClock.Step);
+                    anchored = true;
+                    break;
             }
         }
         float turn = portOar && starboardOar ? move.x : 0f;
@@ -97,11 +102,10 @@ public partial class Sailor
         }
         var walked = Vector3.zero;
         var stoodAt = feet;
-        if (!Bailing)
-        {
-            walked = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * RunsBy * Rest.Pace(Pose) * GameClock.Step);
-            feet += walked;
-        }
+        if (!Bailing) walked = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * RunsBy * Rest.Pace(Pose) * GameClock.Step);
+        var pushed = boat.transform.InverseTransformVector(Staggered(GameClock.Step) * GameClock.Step);
+        walked += new Vector3(pushed.x, 0f, pushed.z);
+        feet += walked;
         KeepRoom();
         if (ShipWalk.Walks(d))
         {
@@ -112,7 +116,7 @@ public partial class Sailor
                 Leave(new Vector3(gangway.Side, 0f, 0f), Gangway.OffOnto);
                 return;
             }
-            feet = ShipWalk.Step(stoodAt, feet);
+            feet = ShipWalk.Step(stoodAt, feet, HatchShut);
             return;
         }
         feet = boat.Rig.AwayFromMast(feet, MastRoom);
@@ -198,7 +202,7 @@ public partial class Sailor
         local.y = 0f;
         if (ShipWalk.Walks(d))
         {
-            feet = ShipWalk.Step(feet, feet + Vector3.ClampMagnitude(local, walkSpeed * GameClock.Step));
+            feet = ShipWalk.Step(feet, feet + Vector3.ClampMagnitude(local, walkSpeed * GameClock.Step), HatchShut);
             return;
         }
         feet += Vector3.ClampMagnitude(local, walkSpeed * GameClock.Step);
@@ -278,7 +282,7 @@ public partial class Sailor
         {
             if (!h.isActiveAndEnabled) continue;
             if (!WheelOrders.PlayersTake(b.design, h.grip)) continue;
-            if (h.HeldBy != null && !ReferenceEquals(h.HeldBy, this)) continue;
+            if (h.HeldBy != null && !ReferenceEquals(h.HeldBy, this) || MateHolding(h) != null) continue;
             if (System.Array.IndexOf(Holding, h) >= 0) continue;
             var to = h.transform.position - eye.position;
             if (to.magnitude > reach) continue;
@@ -310,6 +314,36 @@ public partial class Sailor
         scripted.HandsClosed(false, false);
     }
 
+    public static IMate MateHolding(Handle h)
+    {
+        if (h == null) return null;
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c is IMate m && !m.IsOwner && (ReferenceEquals(m.HandleIn(0), h) || ReferenceEquals(m.HandleIn(1), h))) return m;
+        return null;
+    }
+
+    public static bool Free(Handle h) => h != null && h.HeldBy == null && MateHolding(h) == null;
+
+    static int MyNumber()
+    {
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsOwner) return c.Who;
+        return int.MaxValue;
+    }
+
+    void YieldToMates()
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            var h = Holding[i];
+            if (h == null) continue;
+            var mate = MateHolding(h);
+            if (mate == null || mate.Who > MyNumber()) continue;
+            Debug.Log($"NET HANDS let go of the {h.Label}: player {mate.Who} holds it");
+            LetGo(i);
+        }
+    }
+
     public int OarsTakenBy { get; private set; } = -1;
 
     public bool AtTheOars => OarsTakenBy >= 0 && boat != null && Holding[0] != null && Holding[0].grip == Grip.Oar && Holding[1] != null && Holding[1].grip == Grip.Oar;
@@ -319,7 +353,7 @@ public partial class Sailor
         if (boat == null || Holding[0] != null || Holding[1] != null || Laden[0] || Laden[1]) return false;
         var port = boat.Rowing.OarOn(-1);
         var starboard = boat.Rowing.OarOn(1);
-        if (port == null || starboard == null || port.HeldBy != null || starboard.HeldBy != null) return false;
+        if (!Free(port) || !Free(starboard)) return false;
         Grab(0, port);
         Grab(1, starboard);
         OarsTakenBy = by;
@@ -340,6 +374,8 @@ public partial class Sailor
         h.HeldBy = this;
         if (h.grip == Grip.Painter && boat != null && boat.Afloat.TiedTo != null) boat.Afloat.MakeFast(null, 0f);
         if (h.grip == Grip.Peg && h.Boat != null) h.Boat.Sharing.AskPeg();
+        if (h.grip == Grip.Hatch && h.Boat != null) h.Boat.Sharing.AskBatten();
+        if (h.grip == Grip.HarpoonGun) triggerHeld = true;
     }
 
     void LetGo(int i)
@@ -373,7 +409,7 @@ public partial class Sailor
         var eye = view.transform;
         foreach (var b in boat.Root.Craft)
         {
-            if (!b.Rig.MastBroken) continue;
+            if (!b.Rig.NeedsAMast) continue;
             var foot = b.Rig.MastFoot;
             var to = foot - eye.position;
             if (to.magnitude < reach + 1.5f && Vector3.Angle(eye.forward, to) < 25f)

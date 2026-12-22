@@ -689,7 +689,7 @@ public static class CoastalGround
             var h = new float[w * l];
             var stop = new bool[w * l];
             var most = new float[w * l];
-            System.Threading.Tasks.Parallel.For(0, l, j =>
+            LowWork.For(0, l, j =>
             {
                 for (int i = 0; i < w; i++)
                 {

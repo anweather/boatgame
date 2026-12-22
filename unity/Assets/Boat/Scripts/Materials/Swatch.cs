@@ -1,11 +1,11 @@
 using UnityEngine;
 
 // A substance's look as numbers (the material library, M01; GLOSSARY: swatch): its colour, its gloss, the recipe its texture is painted by (Paint), the planks its painting holds across, one a strip, and how long a painted plank is, and whether both its faces are drawn; and a layer over a swatch (a kind, a form, a variant, a theme), which changes only what it sets.
-public enum PaintRecipe { None, Planks, DockPlanks, Grain, HullPlanks, Bark, Cloth, Checker }
+public enum PaintRecipe { None, Planks, DockPlanks, Grain, HullPlanks, Bark, Cloth, Checker, Adzed, Scales }
 
 public enum SwatchForm { Plank, Pole, Bark }
 
-public enum SwatchVariant { Plain, Fresh, Worn, Sealed, Tarred }
+public enum SwatchVariant { Plain, Fresh, Worn, Sealed, Tarred, Adzed }
 
 public readonly struct Swatch
 {

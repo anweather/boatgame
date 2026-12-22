@@ -78,7 +78,7 @@ public static partial class Pace
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void AtStart()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         var p = PaceSettings.Default;
         ReadFrom = "the defaults";
         stormInAtStart = float.NaN;

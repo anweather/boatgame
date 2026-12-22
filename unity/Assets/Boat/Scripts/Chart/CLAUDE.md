@@ -4,12 +4,12 @@
 
 - **Is:** `Boat.Chart` (R18): the crew's chart as plain sums. Not the chart drawn in the hand (`Play/ChartSheet.cs`, `Play/Shaders/ChartSheet.shader`, the player's).
 - **Faces:** none filled by the game. **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Goals` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none. **Tests:** `core/Tests.Chart/` (`ChartTests`), its Unity tests in `Tests/`, its own test assembly `Boat.Chart.Tests` (R26): `BoatPaceTests`. **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Chart/` (`ChartTests`, `GrownHomeChartTests`), its Unity tests in `Tests/`, its own test assembly `Boat.Chart.Tests` (R26): `BoatPaceTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- chart` for the chart's pictures. The rest of this file is its detail and its gotchas.
 
 Plain C# built in the core (`core/World/World.csproj` takes every file here), tested in `core/Tests.Chart/ChartTests.cs`,
-drawn by `core/Islands` (`chart`). The `chart` module uses only `world` (`World`, `Seeded`), `landplan`
-(`IslandPlan`: where the islands are, their size and heights, home, the wreck cay) and `goals` (`AskPace`, `AskBoat`:
+drawn by `core/Islands` (`chart`). The `chart` module uses only `world` (`World`, `Seeded`, `AskBoat`), `landplan`
+(`IslandPlan`: where the islands are, their size and heights, home, the wreck cay) and `goals` (`AskPace`:
 the economy's fair-weather pace of each boat, for the cord's day's sail). The game's half is H11 (below, "In play"). The user, 2026-11-26: "this fills up the entire map that you're looking
 at when you only know a little bit, and then as you know more, the little bit you know is smaller". Their answers of the
 same day (`docs/work/RULINGS.md`), built in H12: each redraw doubles the distance the sheet covers; a knotted cord along
@@ -116,16 +116,16 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
   player about once a second: each one's eyes `Look` (how far: `Air.ReachIn` by the humidity here times ln 5, no further
   than the fog lets one see, `Sky.SeeHere`), `Sailed` aboard any boat, `Landed` on a first step ashore, `Walked` while
   afoot on land, `Visited` the home village within its round. The cord is tied by the crew's slowest boat afloat (`CrewChart.Slowest`:
-  a raft, a canoe, the ship), its fair-weather pace the boats' own data (`Boats/BoatPace`, the world module: the goals'
+  a raft, a canoe, the ship), its fair-weather pace the boats' own data (`World/BoatPace`, the world module: the goals'
   `AskPace` and the player read the same numbers, the curator's ruling). Its text (`ChartSaved`) goes to the crew when
   it changes, at most every 2 s, and again every 10 s for one who joins (`NetWorld.ChartTextRpc`); a crew member's copy
   is that text read back. Saved (`SaveGame.chart`, `PauseMenu`) and loaded when the save keeps it (version 23).
-- **The sheet** (`ChartSheet`): bark cloth on a lectern beside the ship's wheel (`ShipLectern` from `ShipPlan.Helm`,
+- **The sheet** (`ChartSheet`): bark cloth on a lectern at the ship's chart table by her wheel (`ShipPlan.ChartTable`,
   made when she is laid) and one in the village (5 m from the fire, 120 degrees from the way to the sea), both showing
   the crew's chart. An empty hand closed looking at one (anywhere on it, within reach; the aim ring on it) takes it up:
   held before the eyes, 0.6 by 0.45 m at 0.42 m, filling most of the view; a hand closed again stows it. Drawn by
   `ChartDrawing.Draw` on a worker from a copy of the chart's text, at most every 3 s (the whole chart, `Chart.Whole`, while
-  the debug row unlocks it), rows flipped for Unity; at a redraw the new drawing is inked over the old from the middle out
+  the debug row unlocks it; in a scripted run shown 10 s of the game's time after it began, `ScriptedShownAfter`, B400), rows flipped for Unity; at a redraw the new drawing is inked over the old from the middle out
   over the chart's easing time (`Play/Shaders/ChartSheet.shader`, which the building kit carries so a build has it) with a
   soft brush (`Chart: inked`); other changes are swapped in at once. Lit by the daylight. Another player holding it is
   seen holding a sheet before their eyes (`NetSailor`'s chart flag, `Sailor.ChartUp`).

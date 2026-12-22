@@ -22,6 +22,7 @@ assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
 assembly Boat.CityKinds  Scripts/CityKinds/    citykind
 assembly Boat.Chart       Scripts/Chart/        chart
 assembly Boat.SeaSky      Scripts/Sea/          air far sky sea
+assembly Boat.Ice         Scripts/Ice/          ice
 assembly Boat.MadeIslands Scripts/MadeIslands/  +Boat.World +Boat.LandPlan +Boat.IslandMaker +Boat.SeaSky
 assembly Boat.Look        Scripts/Look/         look
 assembly Boat.BoatPlan    Scripts/BoatPlan/     boatplan

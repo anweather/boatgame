@@ -51,7 +51,7 @@ public class TestGroundDrawn : MonoBehaviour
         float size = ground.Size;
         int m = Mathf.RoundToInt(size / LookStep) + 1;
         var fine = new float[m * m];
-        Parallel.For(0, m, j =>
+        LowWork.For(0, m, j =>
         {
             for (int i = 0; i < m; i++) fine[j * m + i] = ground.Height(i * LookStep, j * LookStep);
         });
@@ -59,7 +59,7 @@ public class TestGroundDrawn : MonoBehaviour
         bool rippled = ground.Rippled;
         var shore = rippled ? new Color32[m * m] : null;
         int reach = Mathf.RoundToInt(HollowReach / LookStep);
-        Parallel.For(0, m, j =>
+        LowWork.For(0, m, j =>
         {
             for (int i = 0; i < m; i++)
             {
@@ -135,7 +135,7 @@ public class TestGroundDrawn : MonoBehaviour
         GetComponent<MeshCollider>().sharedMesh = mesh;
         int side = Mathf.RoundToInt(size) + 1, every = Mathf.RoundToInt(1f / LookStep);
         var surface = new float[side * side];
-        Parallel.For(0, side, j =>
+        LowWork.For(0, side, j =>
         {
             for (int i = 0; i < side; i++) surface[j * side + i] = ground.WaterAt(i, j);
         });
@@ -167,13 +167,13 @@ public class TestGroundDrawn : MonoBehaviour
         float from = -Beyond, span = size + 2f * Beyond;
         int n = Mathf.RoundToInt(span / FarStep) + 1;
         var heights = new float[n * n];
-        Parallel.For(0, n, j =>
+        LowWork.For(0, n, j =>
         {
             for (int i = 0; i < n; i++) heights[j * n + i] = ground.Height(from + i * FarStep, from + j * FarStep);
         });
         var colours = new Color32[n * n];
         int reach = Mathf.Max(1, Mathf.RoundToInt(HollowReach / FarStep));
-        Parallel.For(0, n, j =>
+        LowWork.For(0, n, j =>
         {
             for (int i = 0; i < n; i++)
             {
@@ -231,11 +231,11 @@ public class TestGroundDrawn : MonoBehaviour
     static Color32[] Softened(Color32[] colours, int m, int reach)
     {
         var across = new Color32[colours.Length];
-        Parallel.For(0, m, j => Box(colours, across, m, reach, j * m, 1));
+        LowWork.For(0, m, j => Box(colours, across, m, reach, j * m, 1));
         var both = new Color32[colours.Length];
-        Parallel.For(0, m, i => Box(across, both, m, reach, i, m));
+        LowWork.For(0, m, i => Box(across, both, m, reach, i, m));
         var soft = new Color32[colours.Length];
-        Parallel.For(0, m * m, k =>
+        LowWork.For(0, m * m, k =>
         {
             var a = colours[k];
             var b = both[k];
@@ -274,7 +274,7 @@ public class TestGroundDrawn : MonoBehaviour
     static Vector3[] Steadied(Vector3[] normals, int n)
     {
         var steadied = (Vector3[])normals.Clone();
-        System.Threading.Tasks.Parallel.For(0, n, j =>
+        LowWork.For(0, n, j =>
         {
             for (int i = 0; i < n; i++)
             {

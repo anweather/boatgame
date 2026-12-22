@@ -1,4 +1,4 @@
-// The wave groups on rings added to the sea's surface (SeaHeightSources.Draw: D41's meteor ring, X23's rogue wave): for each its middle, the radius of its middle line and its half width, its crests' height, 2 pi over their length, how far they have run and how near a rogue's focus they bend; a rogue's way in, the tan of its sector's half angle and its waist's half width at the focus (a full ring has none; its crests run straight across the waist and bend round its ends beyond it, X23's wide wall), and the depth it dies under, the steepness it breaks over, where its sector's taper starts and its front's share of a wave length (a rogue's steep face, X23: the crest falls to the trough ahead over that share and rises from it over the rest; none is a plain swell). The height added at a place, the normal tipped by its slope, and the white along a rogue's crests (a line of foam along its top, white water pouring down its front where it is steeper than it breaks over).
+// The wave groups on rings added to the sea's surface (SeaHeightSources.Draw: D41's meteor ring, X23's rogue wave): for each its middle, the radius of its middle line and its half width, its crests' height, 2 pi over their length, how far they have run and how near a rogue's focus they bend; a rogue's way in, the tan of its sector's half angle and its waist's half width at the focus (a full ring has none; its crests run straight across the waist and bend round its ends beyond it, X23's wide wall), and the depth it dies under, the steepness it breaks over, where its sector's taper starts and its front's share of a wave length (a rogue's steep face, X23: the crest falls to the trough ahead over that share and rises from it over the rest; none is a plain swell). The height added at a place, the normal tipped by its slope, and the white along a rogue's crests (a line of foam along its top, as white as its white says: a freak wave's odds of breaking while it waits, B490; white water pouring down its front where it is steeper than it breaks over).
 #ifndef BOAT_SEA_RING_WAVES
 #define BOAT_SEA_RING_WAVES
 
@@ -8,6 +8,7 @@ float4 _SeaRingPlaces[SEA_MOST_RINGS];
 float4 _SeaRingCrests[SEA_MOST_RINGS];
 float4 _SeaRingWays[SEA_MOST_RINGS];
 float4 _SeaRingMore[SEA_MOST_RINGS];
+float4 _SeaRingWhite[SEA_MOST_RINGS];
 float _SeaRingCount;
 
 float SeaRingWaves(float2 xz, float depth, inout float3 normal, out float white)
@@ -69,7 +70,7 @@ float SeaRingWaves(float2 xz, float depth, inout float3 normal, out float white)
         if (more.y > 0.0)
         {
             breaksOver = breaksOver > 0.0 ? min(breaksOver, more.y) : more.y;
-            topWhite = max(topWhite, smoothstep(0.8, 0.97, crest) * saturate(stands / (more.y * 0.3)));
+            topWhite = max(topWhite, smoothstep(0.8, 0.97, crest) * saturate(stands / (more.y * 0.3)) * _SeaRingWhite[i].x);
         }
     }
     if (breaksOver > 0.0) white = max(topWhite * 0.85, saturate((steep - breaksOver) / (breaksOver * 0.25)));

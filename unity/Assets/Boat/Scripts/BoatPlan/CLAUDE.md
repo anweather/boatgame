@@ -1,8 +1,8 @@
 # The boats' plain plans (`Boat.BoatPlan`)
 
 What a boat is, as plain C# (R20): the design, the hull's shape and sums (`HullPlan`, `HullShape`, `HullWater` and its tuning `HullWaterParameters`, `Fin`,
-`BoatWeight`), the ship's plan, the lashings, the own rafts' places, the grips, the sail's cloth (`SailCloth`), the boat's
-network face (`ISharedBoat`) and its body (`IBody`). It is not the boats in play (`Scripts/Boats/`, still the game's).
+`BoatWeight`), the ship's plan, the lashings, the own rafts' places, the grips, the pole held in a hand (`HeldPole`), the sail's cloth (`SailCloth`), the strained parts' warnings (`StrainSign`: the mast's creak from 0.55 of its strength, a lashed beam's bend and creak from half, and the strain sent between machines as a byte, B493, B494), the boat's
+network face (`ISharedBoat`), its body (`IBody`) and the boat workbench's plan (`BoatWorkbenchPlan`, C179). It is not the boats in play (`Scripts/Boats/`, still the game's).
 
 - **Faces:** `ISharedBoat` (what the network sends of a boat), `IBody`; the land handles boats through its own face.
 - **May reference:** `Boat.World`, `Boat.LandPlan`. Not the sea (R29): `HullWater` asks the hull's water contract,

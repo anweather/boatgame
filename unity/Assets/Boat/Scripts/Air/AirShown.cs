@@ -1,9 +1,9 @@
 using UnityEngine;
 
-// The air handed to the drawing (R15, unity/docs/sky-and-light.md "The air"): the one writer of the scene's fog, the air every shader draws by (_Air, Air.hlsl), the world's shape (_WorldShape), the fog's look (_FogLook), the storm's murk (_StormMurk) and the far haze's ring (_FarHaze); AirInPlay hands it the air each frame.
+// The air handed to the drawing (R15, unity/docs/sky-and-light.md "The air"): the one writer of the scene's fog, the air every shader draws by (_Air, Air.hlsl), the world's shape (_WorldShape), the fog's look (_FogLook), the storm's murk (_StormMurk), how faint the clouds' shadows in the air are in it (_RaysFaded, B414) and the far haze's ring (_FarHaze); AirInPlay hands it the air each frame.
 public static class AirShown
 {
-    public static readonly int AirId = Shader.PropertyToID("_Air"), FogLookId = Shader.PropertyToID("_FogLook"), StormMurkId = Shader.PropertyToID("_StormMurk"), WorldShapeId = Shader.PropertyToID("_WorldShape"), FarHazeId = Shader.PropertyToID("_FarHaze");
+    public static readonly int AirId = Shader.PropertyToID("_Air"), FogLookId = Shader.PropertyToID("_FogLook"), StormMurkId = Shader.PropertyToID("_StormMurk"), WorldShapeId = Shader.PropertyToID("_WorldShape"), FarHazeId = Shader.PropertyToID("_FarHaze"), RaysFadedId = Shader.PropertyToID("_RaysFaded");
 
     static readonly FarHaze still = new();
 
@@ -22,6 +22,7 @@ public static class AirShown
         Shader.SetGlobalVector(AirId, air.Shaders);
         Shader.SetGlobalVector(FogLookId, air.FogLook);
         Shader.SetGlobalFloat(StormMurkId, air.murk);
+        Shader.SetGlobalFloat(RaysFadedId, 1f - air.RaysCaught);
         Shader.SetGlobalVector(WorldShapeId, worldShape);
         Shader.SetGlobalVectorArray(FarHazeId, Ring(air).ring);
         if (skybox != null) skybox.SetFloat(StormMurkId, air.murk);
@@ -31,5 +32,6 @@ public static class AirShown
     {
         RenderSettings.fogDensity = Air.Clear;
         Shader.SetGlobalVector(AirId, Vector4.zero);
+        Shader.SetGlobalFloat(RaysFadedId, 0f);
     }
 }

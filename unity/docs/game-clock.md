@@ -14,7 +14,7 @@ real time and why: D17, `docs/design/adr/0017-one-game-clock.md`.
 - `Time`, `Step`, `PhysicsStep`, `Frame`: this machine's game time.
 - `Next` and `Reached`: work done every so often on whole steps of game time.
 - `FrameTookSeconds`: a frame's real length, for a measure.
-- Its source: real, the host's, or scripted (`GameClock.Source`).
+- Its source: real, the host's, or scripted (`GameClock.SourceKind`).
 - **Its speed, its `Ahead` and its source have one owner, the clock (R13, D22's one writer):** nobody sets them. A
   module asks with a name and a rank (`GameClock.Rank`: the network's word over the menu's over a measurer's) and
   gives it up: `AskSpeed`/`GiveUpSpeed`, `AskAhead`/`GiveUpAhead`, `AskSource`/`GiveUpSource`. The highest rank's
@@ -24,9 +24,9 @@ real time and why: D17, `docs/design/adr/0017-one-game-clock.md`.
   tools' scripts as measurers. A one-off move of the world's time is `MoveAhead`, `MoveAheadTo` or `MoveWorldTo`
   (a save loaded, a test's hours on). An `Ahead` given up leaves the world's time where it stood, never back.
   The Debug page's time row says who holds the speed (`SpeedHolder`). `ClockAsksTests`.
-- Passing time while resting (L16, `PassingTime`) will hurry `World` alone, as F5 does, up to its fastest pace
-  (30 unless set), stopping on the very moment of dawn or dusk; built in the core, its Unity half not yet
-  (`Assets/Boat/Scripts/Play/CLAUDE.md`).
+- Passing time while resting (L16, `PassingTime`) hurries `World` alone, as F5 does, up to its fastest pace
+  (30 unless set), stopping on the very moment of dawn or dusk: the host's `Hurrying` moves the world's time ahead
+  (`GameClock.MoveAhead`), which every crew machine follows (`Assets/Boat/Scripts/Play/CLAUDE.md`).
 - The multiplier makes the whole game faster, physics too (Shift F5). F4 puts
   both the hurried world and the multiplier back.
 - The weather runs on its own time made from `World` (`Pace.Weather`,
@@ -37,12 +37,12 @@ real time and why: D17, `docs/design/adr/0017-one-game-clock.md`.
 - Game code tells the time by `GameClock` only, and only it sets
   `Time.timeScale` and `Time.captureDeltaTime`.
 - `node tools/work/lint.mjs` (rule `clock`) fails a new direct read. The
-  exceptions are its `clockFree` list: the Editor's own code, the clock
-  itself, the menu (`PauseMenu`, `Settings`), the frame meter and the cost
-  lines, the voices (`NetVoice`), the playtest notes' file names (`HelmHud`,
-  `DateTime.Now`), a test's own timeout (`Probe`'s `asked`), a test's own wall
-  time and report (`TourRunner`'s `began`, `NetSession`'s report a second
-  apart).
+  exceptions are its `clockFree` list: the Editor's own code (and each
+  module's `Editor` and `Tests` folders), the clock itself, the menu's
+  `Settings`, the cost lines (`Cost`) and the island tool's own timings
+  (`core/Islands/`). Everything else that wants real time reads it through
+  the clock: `RealSeconds`, `RealFrameTime`, `FrameTookSeconds`, `WallNow`,
+  `Ticks`, `WorkerSeconds`, `WaitReal`.
 - A tool that wants one moment asks a source (`GameClock.AskSource`) and gives it up.
 - Work done every so often, so it falls on the same physics step at any
   multiplier:
@@ -65,6 +65,20 @@ real time and why: D17, `docs/design/adr/0017-one-game-clock.md`.
   B195's own rule (`Hurry.FrameCarries`, 0.25 s a frame): 7.5 times at 30 frames a second.
 - `GameClock.RealSeconds` is real time since the start, for a measurer's own waits and films.
 
+## The effects' clock (X49, experiment #1164)
+
+Shaders never read Unity's `_Time`: a float of seconds since the scene loaded, which steps visibly after hours of a
+session (the fire's finest noise from about half an hour, the flipbook skipping drawings after a day). They read
+`_EffectTime`, the game's clock (`GameClock.Now`, so two players' fires flicker together) wrapped every
+`EffectClock.Loop` (600 s, a multiple of the small waves' 120 s) in double before it becomes a float, set once a frame
+before anything is drawn by `World/EffectClockShown.cs`, with the loop as `_EffectLoop`. In a shader
+(`World/Shaders/EffectClock.hlsl`) every rate is made whole over the loop so the wrap is seamless: a sine's by
+`EffectTurns`, the flipbook's by `EffectFrames` (whole 64-frame loops), and a noise that moves along time by
+`EffectDrift` and tiled along time by `EffectCells` (each noise's hash takes its cells through `EffectTile`). A rate
+moves by at most about 1% (`EffectClockTests`). The lint refuses `_Time` in our shaders (`tools/work/rules/unitytime.mjs`);
+`dotnet run -c Release --project core/Experiments/E1164 -- --check` measures every term at 24 h and 72 h on the wrapped
+clock. A clock hurried while resting hurries the flames too.
+
 ## Chance moments (D23, B289)
 
 The few things left to chance are settled on the world's time (`World`, which a save keeps and a load puts back),
@@ -77,12 +91,14 @@ kind, the place and the tick (`Seeded.Chance`) against its kind's odds for its s
 of its strength, none under half; a big sea 1 in 15 a minute in a great storm; a bite 1 in 3 a twitch, one draw
 after 6 s). The sign gone, it passes. Every machine settles it the same at the same tick from the moment's start
 alone (`Took`); the save keeps it (`SaveGame.chance`, version 19) and a load draws none of its ticks again
-(`Load`). `ChanceTests` in the core. Nothing in play begins one yet: the four kinds are B290 to B293.
+(`Load`). `ChanceTests` in the core. In play the four kinds begin them: lightning on the mast (`MastLightning`,
+B290), a chafed line (`LineChafe`, B291), a freak wave (`FreakWaves`, B292) and a bite (`FishingLine`, B293), through
+the game's one book (`ChancesInPlay`).
 
 In a session only the host begins moments; a crew member's book follows (`Join` with the host's `ChanceShared` on
 joining, `Heard` with it each time it changes, `Leave` when the session ends). Following, `Begin` refuses, so the kinds
 can call it on every machine. A moment is taken only if it began after the last one taken (`Newer`: its start plus
 `Gap` past the book's quiet), so the host's state heard again, late or twice never draws a settled moment again. Each
-machine draws the moment itself from its own sign; the Unity half of the sharing (an RPC on `NetWorld` carrying the
-moment's kind, place and start and the quiet, sent by the host when its `Shared` changes and to each joiner) is not
-built yet.
+machine draws the moment itself from its own sign; the keeper sends its book (`NetWorld.ChanceRpc`: the moment's kind,
+place and start and the quiet) whenever it changes and every `ChancesInPlay.ResendEvery` (5 s), so one who joins late
+hears it.

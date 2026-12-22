@@ -46,6 +46,11 @@ public sealed class BoatLashing
         }
         foreach (var b in Lashed)
         {
+            if (!b.Lashing.OnRootsBody)
+            {
+                lastPointVelocity.Remove(b);
+                continue;
+            }
             var at = b.transform.TransformPoint(b.Afloat.dryCentre);
             var v = body.GetPointVelocity(at);
             var accel = lastPointVelocity.TryGetValue(b, out var last) ? (v - last) / dt : Vector3.zero;
@@ -77,6 +82,22 @@ public sealed class BoatLashing
     public static (bool done, string said) Lash(Boat a, Boat b)
     {
         if (a == null || b == null || a == b) return (false, "");
+        if (BoatRope.RopedTo(a) == b || BoatRope.RopedTo(b) == a)
+        {
+            var roped = BoatRope.RopedTo(a) == b ? a : b;
+            BoatRope.CastOff(roped, "cast off by a hand");
+            return (true, $"Cast off: the {roped.design.name}'s ropes let go.");
+        }
+        if (a.LashedTo == null && b.LashedTo == null && (LashPlan.Roped(a.design, b.design) || LashPlan.Roped(b.design, a.design)))
+        {
+            var heavy = LashPlan.Roped(a.design, b.design) ? a : b;
+            var light = heavy == a ? b : a;
+            if (BoatRope.RopedTo(light) != null) return (false, $"The {light.design.name} is roped to another already.");
+            var at = heavy.transform.InverseTransformPoint(light.transform.position);
+            if (Mathf.Abs(at.x) > LashPlan.Farthest(heavy.design, light.design) || Mathf.Abs(at.z) > heavy.design.length * 0.6f) return (false, "Too far apart: bring them alongside.");
+            Rope(heavy, light, LashPlan.Placed(heavy.design, light.design, at));
+            return (true, $"Roped alongside: the {light.design.name} rides beside the {heavy.design.name}.");
+        }
         var root = a.Root;
         if (b.Root == root)
         {
@@ -107,6 +128,53 @@ public sealed class BoatLashing
 
     static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z).normalized;
 
+    public static bool Restore(Boat keep, Boat join, int beams)
+    {
+        if (keep == null || join == null || keep == join) return false;
+        if (LashPlan.Roped(keep.design, join.design))
+        {
+            if (BoatRope.RopedTo(join) == keep) return true;
+            if (join.LashedTo != null || join.Lashing.Lashed.Count > 0 || BoatRope.RopedTo(join) != null) return false;
+            var at = keep.transform.InverseTransformPoint(join.transform.position);
+            float reach = LashPlan.Farthest(keep.design, join.design);
+            at.x = Mathf.Clamp(at.x, -reach, reach);
+            Rope(keep, join, LashPlan.Placed(keep.design, join.design, at));
+            return true;
+        }
+        if (join.LashedTo == null)
+        {
+            if (join.Lashing.Lashed.Count > 0 || keep.LashedTo != null) return false;
+            var p = keep.transform.InverseTransformPoint(join.transform.position);
+            float far = LashPlan.Farthest(keep.design, join.design);
+            p.x = Mathf.Clamp(p.x, -far, far);
+            var placed = LashPlan.Placed(keep.design, join.design, p);
+            foreach (var l in keep.Lashing.Lashed)
+                if (Mathf.Sign(l.transform.localPosition.x) == Mathf.Sign(placed.x)) placed.x = -placed.x;
+            keep.Lashing.Take(join, placed);
+        }
+        else if (join.LashedTo != keep) return false;
+        while (keep.Lashing.BeamsTo(join) < Mathf.Min(beams, LashPlan.MostBeams)) keep.Lashing.AddBeam(join);
+        return true;
+    }
+
+    static void Rope(Boat keep, Boat join, Vector3 placed)
+    {
+        keep.Afloat.Stir();
+        join.Afloat.Stir();
+        var at = keep.transform.TransformPoint(placed);
+        var turned = Quaternion.LookRotation(Flat(keep.transform.forward), Vector3.up);
+        join.transform.SetPositionAndRotation(at, turned);
+        if (join.Body != null && !join.Body.isKinematic)
+        {
+            join.Body.position = at;
+            join.Body.rotation = turned;
+            join.Body.linearVelocity = keep.Body != null ? keep.Body.GetPointVelocity(at) : Vector3.zero;
+            join.Body.angularVelocity = Vector3.zero;
+        }
+        join.Sharing.Jump(at, turned);
+        BoatRope.Tie(keep, join, placed);
+    }
+
     void Take(Boat b, Vector3 placed)
     {
         boat.Afloat.Stir();
@@ -127,12 +195,24 @@ public sealed class BoatLashing
         AddBeam(b);
     }
 
+    public const float Thick = 0.12f;
+
     void AddBeam(Boat b)
     {
         int n = BeamsTo(b);
         var at = LashPlan.BeamAt(boat.design, b.design, b.transform.localPosition, n);
         var made = new Beam(boat, b, at.z, LashPlan.Strength(boat.beamStrength, b.design, b.transform.localPosition.x));
-        made.look = BoatLook.Round(boat.transform, "Beam", boat.trimMaterial, at, 0.12f, Mathf.Abs(b.transform.localPosition.x) + 0.6f, Quaternion.Euler(0f, 0f, 90f));
+        float length = Mathf.Abs(b.transform.localPosition.x) + 0.6f;
+        made.look = BoatLook.Round(boat.transform, "Beam", BuildingKit.Of(KitLook.Log) is { } log ? log : boat.trimMaterial, at, Thick, length, Quaternion.Euler(0f, 0f, 90f));
+        var lashings = new GameObject("Lashings").transform;
+        lashings.SetParent(made.look, false);
+        lashings.localScale = new Vector3(1f / Thick, 2f / length, 1f / Thick);
+        var turns = new System.Collections.Generic.List<BuiltParts.Part>();
+        var across = Quaternion.Inverse(made.look.localRotation);
+        float side = Mathf.Sign(b.transform.localPosition.x);
+        foreach (var q in new[] { new Vector3(side * HullShape.HalfWidth(boat.design, at.z), at.y, at.z), new Vector3(b.transform.localPosition.x, at.y, at.z) })
+            BuiltParts.Turns(turns, across * (q - at), Quaternion.Euler(-90f, 0f, 0f), Thick, RaftParts.BeamTurns);
+        PartsDrawn.Draw(lashings, "Lashing", ShipMesh.Build(turns), boat.RopeLook);
         Beams.Add(made);
     }
 
@@ -150,6 +230,14 @@ public sealed class BoatLashing
         else boat.Tell($"A beam snapped! {left} left.");
     }
 
+    public void LetAllGo()
+    {
+        for (int i = Beams.Count - 1; i >= 0; i--)
+            if (Beams[i].look != null) Object.Destroy(Beams[i].look.gameObject);
+        Beams.Clear();
+        for (int i = Lashed.Count - 1; i >= 0; i--) CutLoose(Lashed[i]);
+    }
+
     void CutLoose(Boat b)
     {
         var body = boat.Body;
@@ -160,6 +248,7 @@ public sealed class BoatLashing
         b.LashedTo = null;
         var theirs = b.Lashing;
         if (theirs.heldBody != null) theirs.HoldOwnBody(boat, false);
+        else if (b.TryGetComponent(out Rigidbody own)) b.Body = own;
         else b.Body = b.gameObject.AddComponent<Rigidbody>();
         b.forces = new UnityBody(b.Body, b.transform);
         b.Step.body = b.forces;
@@ -226,8 +315,37 @@ public sealed class BoatLashing
         keel = null;
     }
 
+    public bool OnRootsBody => boat.LashedTo != null && boat.Body == boat.LashedTo.Body;
+
+    public void RunLashed()
+    {
+        var root = boat.LashedTo;
+        if (root == null || OnRootsBody || boat.Body == null) return;
+        HoldOwnBody(root, true);
+        boat.transform.SetLocalPositionAndRotation(LashPlan.Placed(root.design, boat.design, boat.transform.localPosition), Quaternion.identity);
+        KeelUnder(root);
+        boat.Body = root.Body;
+        boat.forces = new UnityBody(root.Body, boat.transform);
+        boat.Step.body = boat.forces;
+        boat.Hull.Attach(root.Body);
+        root.Lashing.Jumped();
+    }
+
+    public void ShowOnly()
+    {
+        var root = boat.LashedTo;
+        if (root == null || heldBody == null) return;
+        var own = heldBody;
+        HoldOwnBody(root, false);
+        own.isKinematic = true;
+        boat.forces = new UnityBody(own, boat.transform);
+        boat.Step.body = boat.forces;
+        boat.Hull.Attach(own);
+    }
+
     internal void ShowLashed(Boat root, int beams)
     {
+        if (heldBody != null && boat.LashedTo != root) ShowOnly();
         if (boat.LashedTo != null && boat.LashedTo != root)
         {
             var was = boat.LashedTo.Lashing;

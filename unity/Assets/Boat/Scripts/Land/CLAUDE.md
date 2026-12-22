@@ -3,9 +3,172 @@
 ## As a module (R25)
 
 - **Is:** `Boat.Land` (R20): the islands raised, the village, the start, loose things, flax, the loom, timber, the canoe's yard, sandcastles, soft sand. Not the islands' plan (`../LandPlan/`) or the boats (they meet it through `LandFaces`).
-- **Faces:** `LandFaces` (every boat, each wearing `ILandBoat`, and the dock's bell; filled in `Boats/LandFacesFilled.cs`), `LandCrew`. **Faces' rules (R31):** **Lifecycle (R31):** each play session begins with the faces reset (`Reset`, `SubsystemRegistration`) and the game fills them once its assemblies load (`Fill`, `AfterAssembliesLoaded`), before any scene or `BeforeSceneLoad` code; the Editor fills them as it loads (`InitializeOnLoadMethod`); `Filled` says whether they are. A test that fills them with its own resets them after and fills the game's again (`LandFacesFilled.Fill()`); `Play/Tests/FacesLifecycleTests` holds it. **Unfilled:** the boats throw, naming the filler: a land that saw no boats would lose the raft at the start and the bell's raft, not be empty. **May reference:** `Boat.World`, `LandPlan`, `Air`, `Far`, `Sky`, `Sea`, `Look`, `Patches`, `Save`, `Games`, `BoatPlan`; Input System, Collections, Mathematics (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** `Shaders/`: `Land.shader`, `PatchCells.compute`, `SandPatch.compute` and `.hlsl`, `Footprint`, `Flame`, `Smoke` (the boats, the city and the meteor use them). **Tests:** `core/Tests.Land/` (7 files), its Unity tests in `Tests/`, its own test assembly `Boat.Land.Tests` (R26): `CanoeBuildTests`, `HaulTests`, `LooseGripsTests`, `FootprintTests`, `GlassSkipTests`, `IslandEyesTests`, `KitPostTests`, `PathTests`, `PlantShapeTests`, `RockTests`, `SandcastleTests`, `TorchTests`, `WashUpTests`, `FlaxTests`, `SaveTests`. **Scene part:** `Editor/`: `IslandsPart`, `SandPart`, `BuildingKitPart` (the kit; its looks are the material library's, `MaterialLibraryPart`, M02), `VillagePart`, `CastawayPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
+- **Faces:** `LandFaces` (every boat, each wearing `ILandBoat`, and the dock's bell; filled in `Boats/LandFacesFilled.cs`), `LandCrew`. **Faces' rules (R31):** **Lifecycle (R31):** each play session begins with the faces reset (`Reset`, `SubsystemRegistration`) and the game fills them once its assemblies load (`Fill`, `AfterAssembliesLoaded`), before any scene or `BeforeSceneLoad` code; the Editor fills them as it loads (`InitializeOnLoadMethod`); `Filled` says whether they are. A test that fills them with its own resets them after and fills the game's again (`LandFacesFilled.Fill()`); `Play/Tests/FacesLifecycleTests` holds it. **Unfilled:** the boats throw, naming the filler: a land that saw no boats would lose the raft at the start and the bell's raft, not be empty. **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Paths`, `Air`, `Far`, `Sky`, `Sea`, `Look`, `Patches`, `Save`, `Games`, `BoatPlan`, `Kit` and `KitDrawn` (it draws the wreck's pieces and the carried things itself from the kit's parts, `WreckParts`, `CarriedParts`, `PartsDrawn`: R41; before, it asked the boats through 8 members of `ILandBoats`); Input System, Collections, Mathematics (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Shaders:** `Shaders/`: `Land.shader`, `CliffRock.shader`, `PatchCells.compute`, `SandPatch.compute` and `.hlsl`, `Footprint`, `Flame`, `FireOptions.hlsl`, `Coals`, `Smoke` (the boats, the city and the meteor use them), `FallsWater`, `FallsMist`. **Tests:** `core/Tests.Land/` (7 files), its Unity tests in `Tests/`, its own test assembly `Boat.Land.Tests` (R26): `CanoeBuildTests`, `HaulTests`, `LooseGripsTests`, `FootprintTests`, `GlassSkipTests`, `IslandEyesTests`, `KitPostTests`, `PathTests`, `PlantShapeTests`, `RockTests`, `SandcastleTests`, `TorchTests`, `WashUpTests`, `FlaxTests`, `SaveTests`, `HomeAheadTests`, `HomeGrownInPlayTests`, `PalmShadowTests`. **Scene part:** `Editor/`: `IslandsPart`, `SandPart`, `BuildingKitPart` (the kit; its looks are the material library's, `MaterialLibraryPart`, M02), `VillagePart`, `CastawayPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
+- **Files by job (R45):** `Village` is one class in four files: `Village.cs` (its fields, `Start`, the levels, `Update`), `VillageDock.cs`
+  (the dock and what stands by it), `VillageHuts.cs` (the huts, the smokehouse, their rooms and light) and `VillageFires.cs` (the fire,
+  sparks, smoke, the torches' glow); `LooseThings` in five: `LooseThings.cs` (keeping: each thing's state, resting, `Tick`, `Burn`),
+  `LooseThingsMade.cs` (making each kind), `LooseThingsTimber.cs` (hauling and towing timber), `LooseThingsHands.cs` (carrying, looking,
+  taking and letting go) and `LooseThingsShared.cs` (`LooseShared`, following the host, the save). A change goes in the file of its job;
+  a new job gets a file of its own, each under 600 lines.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`; the quick scripted run's hash; the golden views (the dock, the hill, a hut). The rest of this file is its detail and its gotchas.
+
+## How fire looks (X31)
+
+The game's fire is B, the baked flipbook (X38 and after, below; `World/FireOption`), and since X39 the only one: the
+village's hearths and its burning buildings (`VillagePatches`, a few big masses on the ship's sheet, as the ship's fire)
+moved onto it, and X31's noise-torn tongues (`_FireMode` 0, `FlameLocal`) taken out of `Shaders/Flame.shader`; what this
+section says of the tongues is their history. Every fire's flames are particles drawn by `Shaders/Flame.shader`, soft
+where they meet the ground or a deck (the scene's depth, over 0.35 m), with a faint shimmer of the air over them within
+70 m (a pass of its own before its light, `_Shimmer`). `_Round 1` keeps the old soft round glow (the village fire's glow
+from afar and through fog, a torch's in fog, every meteor speck). Smoke (`Shaders/Smoke.shader`) is a billowing puff with its own slowly turning billows (from its
+middle, found the same way), darker underneath and soft on the ground; the valley's and the ship's start thick and dark
+at the root and grow paler and thinner as they rise, and the valley's drift with `WindOverLand`. The valley's burnt ground
+(`World/Shaders/ValleyCells.hlsl`, read by `Land.shader` and the grass) is read at a place warped at 7, 2.2 and 0.7 m and
+softened over four taps, so no cell's square or the fire's diamond shows: char with drifts of grey ash, singed tufts left
+near the edge and a singed band beyond it; the grass's edge is torn by the same noise.
+
+Round two (X32). The village's fire is a bonfire: a cone of sticks over its logs, tall tongues (`Bonfire`: 70 a
+second, up to 2.1 m/s), sparks rising and drifting (`Sparks`, the round glow stretched), and its flames and sparks
+simulated even while off screen (`AlwaysSimulate`: an emitting system started out of view kept zero particles before,
+which is why the fire was a hand-high smear). A fire lights what has no Unity light of its own, the ground, its grass
+and the smoke, through `World/FireLights` (eight slots: the village's fire, its three nearest torches, the valley isle's
+front in three places, the ship) read by `World/Shaders/FireLight.hlsl`, each flickering by its own beat; the kit's
+things, the sails and the players keep Unity's point lights. The one great fire away from the village (the ship's, the
+valley's) lights the sea through `FireLooks.Far`, the sea's last `_FireAt`. The valley's front is a wall of low wide
+flames sized to how many burning cells each emitted flame stands for (`ValleyChemShown.FrontWidth`) with a taller
+tongue at about one cell in five, its smoke a pale sheet (`Smoke.shader` `_Sheet`: soft billows, a wide edge, big
+puffs leaning with the wind, faded within a few metres of the eye) lit warm from below, and over it a few tall soft columns rising and leaning downwind from where the front's lights are (`ValleyChemShown.RaiseColumns`, `Smoke.shader` `_Column`: one stretched particle a column, billowing by noise in the shader, faded from 40 m to 14 m from the eye so none walls off the view; at most 90); a valley flame fills at most 4% of the screen (`FlameScreenMost`), so near ones stay tongues; smoke is lit from below in a redder orange than the flames (a yellow light on grey smoke against a blue night reads olive); its burnt ground black where it still burns or smokes, grey ash in
+soft drifts farther back, singed tufts in clumps and embers glowing in the smoking char. The ship's fire grows with how
+much of her burns (`PatchesShown.Grown`, from 600 burning patches to three times at 5400): bigger, longer flames, more
+smoke, a brighter, wider light. Her flames rise from her deck and rails (`PatchesShown.OnTop`, the patches of no hull
+side, mast or sail), gathered into big sheets leaning downwind; down her sides and up her masts only small tongues where a
+plank burns through (`SideTongues`); her smoke dark, lit orange from below. Her burning planks are dark char glowing in
+cracks only in slow-drifting hot zones where a patch burns fiercely (X33) (`KitPatches.hlsl`), plain char between, not lit whole. Films: `tools/views/near/x32-fire-films.txt`.
+
+Round three (X33). A flame's top is soft and ragged, breaking into wisps as it rises and fades (`Flame.shader`: a finer
+octave of its noise and a looser edge, more so as its particle's alpha falls), white-yellow at its core to orange and red
+at its edge; with `_Cover` (`Village.FlameCover`, the valley's own) it darkens a little of what is behind it, so a flame
+by day reads orange, not washed out (premultiplied: `Blend One OneMinusSrcAlpha`, the round glow covers nothing), and fire
+flames draw after the smoke (`FlamesQueue` 3010). The ship's flames shrink and fade sooner late in life, so no detached
+petals float over her; her smoke is soft sheets (`_Sheet`, smaller and fewer (they cost the frame), faded from `SmokeFadesTo` 8 m to 3 m of the eye, `_SheetFrom`/`_SheetTo`),
+not round balls. By day a flame keeps almost none of its halo, its edge crisper, deeper orange. The valley's flames, lights and smoke stand where the ground draws its fire, not at the cell
+itself (`ValleyCellLook.GroundWarp`/`DrawnAt`, the C# copy of `ValleyCells.hlsl`'s warp, inverted), so the flames sit on the
+glowing strip; a fire light has a width (`FireLights.Hold(..., wide)`, `_FireLightSoft`), the valley front's 6 m, so a
+front lights the ground round it evenly; smoke takes the fire's light mostly at night (`Smoke.shader` `Night()`), a column
+most at its foot; the valley's sheet smoke starts above the flames, rises slowly, leans far downwind and swells less, so
+it lies as a ragged bank low over the front and the near ground stays clear (letting it nearer the eye by night stood a
+lit column in front of the eye as an orange wall, round 4, undone); the columns fade from 40 m to 14 m from the eye. A torch's flame is one narrow tongue about twice its head's height, rising from the top of the head (`Torch.FlameAbove`), leaning with the wind and flickering in size, with a
+few sparks and a thin smoke (`Torch`). The burnt ground farther back is mottled grey and black with bare earth and streaks
+the fire spared along the wind (`GroundCells.Wind`, `_ValleyCellsWind`), its embers more and brighter. Views:
+`tools/views/near/x33-fire-views.txt` (X32's and the meadow by night turned toward its front); films
+`tools/views/near/x33-fire-films.txt`.
+
+Round four (X34, the user on the bonfire at 3 m by night: "the fire tongue on the top left"). No flame floats off whole:
+every fire's flame particle is born whole and rooted and only shrinks and fades as it rises (`World/FlameLife`: its
+size over life from whole to nothing, its alpha gone by four fifths of its life; the village's fire and hearths, the
+torches, the ship's patches and the valley's meadow all take it), and a flame fading with age is eaten from its root
+up (`Flame.shader`: the root's fade rises with `fading`), so an old one is its torn tip alone, never a closed teardrop.
+The bonfire's tongues are taller and slower (`Bonfire`) and stand with their roots at the bed (`BonfireRootBelow`, the
+renderer's pivot). Views and the 10 s film at 3 m: `tools/views/near/x34-fire-views.txt`.
+
+The village's smoke (B128, found filming: "from the hilltop a very tall, thick grey column, almost like a waterspout").
+Each puff is carried, not thrown: it leaves the fire with no speed of its own and `Village.Carry` gives it a rise that
+fades as it cools (`SmokeRise` 3 m/s at the fire to a tenth of it, `SmokeRising`) and the wind's drift that grows as it
+leaves the fire's shelter (`SmokeCarried`, 0.8 of the wind, at most `SmokeCarriedMost` 7 m/s, `SmokeDrifting`), so the
+plume rises a few metres, bends downwind and streams with it; the particles' noise (`SmokeStir`) wavers it. It is thick
+at the fire and thins and spreads as it goes (`SmokeSpreads`), gone by three quarters of its 30 s, so it is seen for
+about 20 m of height in a calm and lies along the wind in a breeze. Its puffs are drawn youngest in front, not by
+distance: sorting big overlapping puffs by distance swapped them from frame to frame and the column jumped in
+brightness. The smokehouse's smoke is the same, fewer puffs. Views and films: `tools/views/near/b128-smoke-views.txt`.
+
+Brightness first (X36, the study `docs/design/studies/fire-rendering.md`, step 1). A flame's colour is its heat as a
+hot body glows (`World/FireHeat`: a heat of 0 to 1 is 1000 to 4000 K, climbing slowly, coloured by the blackbody's
+colour; recoloured in X41 so its brightness opens fast from a dim edge to 1.25 at the core, giving a deep red where the
+flame first shows, a bright orange body and a cream core a little past white in red and green, never lemon yellow), read by
+`Flame.shader` from a ramp texture every shader sees (`_FireRamp`, `FireLooks.Ramp`, handed in before the first scene);
+its halo takes the ramp's dull red; by day it is lifted 2.2 times (`DayLift`), as the eye takes in a flame against daylight, so a torch by day still reads orange. Everything past white glows into the air round it: Unity's bloom on the game's
+camera (`Sky/GlowShown`, its numbers `Sky/GlowLook`: threshold 1.2, held where our tone curve puts it, `ToneCurve.GlowFrom`, so a white cloud or sail does not glow; quarter-size
+start), with the camera's post-processing on for it (the game had none). `-no-glow` leaves both off, to measure them.
+
+The fire's experiments (X40, the user: "do a few different options here and experiment"); B is the game's fire since
+X38, and R39 took the others (A, C, D, E and `-fire`) out of the code; what follows says what they were. A is X31's
+tongues. The others gave the bonfire, the torch, the ship and the meadow a
+copy of the flame material with `_FireMode` and the fire's own baked sheet (`Resources/Fire`, X37), billboard particles
+with a stable random and age in `TEXCOORD0.zw` (`FireOption.Streams`), the bonfire few big long-lived particles
+(`FireOption.BonfireFlames`: B and C 3, D 6, E 8) and the torch a few that follow its head (`FireOption.Torch`); the hearths, the
+huts and the meteor stay A. In `Shaders/FireOptions.hlsl`: B the flipbook, two frames slid along their motion and
+blended; C a rising volume marched 20 steps through an ellipsoid inside each particle, carved by rising noise and cut
+by the scene's depth; D domain-warped noise cards (two noises at scales 2 and 4 multiplied, a squashed upward scroll, a
+hard edge and a thin band at a lower level for the sheets, a noise-bent height cut, heat by how far past the edge);
+E the flipbook carved by D's sheets. Views `tools/views/near/x40-fire-views.txt`; sheet `unity/Builds/pictures/X40/`.
+
+B dressed after Red Dead Redemption 2 and Ghost of Tsushima (X38): **the ramp is linear light** (`FireHeat.Light`, the
+seen colour to the power 2.2, `FireHeat.LightRamp`): the ramp had held screen colours used as light, so every colour
+was lifted once more on its way out and orange read yellow. The flame (`FireFlipbook`) has a floor on its heat
+(`EdgeHeat`, a red-orange edge), a steeper heat curve, cooling up the card (`_FireCools`), soot that holds back the
+flame's light and covers it (grey-brown by day, `_Soot` more on the ship), tops torn away up the card (`_Torn`), and a
+second lick layer (`_FireLayer`, `FireOption.Licks`: a few added flames, lighter, faster). Each sheet's hot, cools and
+soot come from `FireOption.Colours`; the dressed material keeps its source's draw order. The bonfire is low and wide,
+its logs and sticks charred with cracks glowing near a coal bed (`Shaders/Coals.shader`, `Village.Burns`; `_Burning`
+by the fire's flicker), fine white-hot sparks and sooty smoke from the flame tips. The torch is wider and taller,
+drawn a little toward the eye (`_TowardEye`) so the head's cut end does not cover its root. The ship's flames are
+ragged heights (`PatchesShown.Masses`), with dark smoke off the tall ones' tops. The meadow's front, under B, is
+X43's below; it does not take
+`FireOption.Masses` (its fade hid them all). Views `tools/views/near/x38-fire-views.txt`; rounds and sheet
+`unity/Builds/pictures/X38/`.
+
+The field's fire (X43, after the study `docs/research/fire/field-fire.md` on the research branch: "a thin, bright,
+ragged line of tall flames on black ground"). The light is in the flames, not the ground: a burning cell's ground glows
+only on the leading edge (`ValleyCells.hlsl`: burning and not yet scorched) at about a fifth of before, and past about
+60 m (`LineFrom`/`LineBy`, by the pixel's size on the ground) as a thin orange-red line on the edge's unburnt side
+(`RimBright`) with no wide glow; behind it a few small red embers die out with the smoke. The meadow's flames stand only
+on edge cells (`ValleyCellLook.PickEdge`: burning beside unburnt ground; every cell in its turn, `Stride`): each a
+tongue of the bonfire's sheet (`FireOption` "blaze", 1 to 1.5 m, up to twice that at the head where the edge runs
+downwind, leaning with the wind, set back into the burning band by up to `TongueDepth`, of varied brightness) and now
+and then a low wide card of the meadow's sheet (`ValleyChemShown.Tongue`). Within `WallNear` of the eye every edge cell has its tongues each emit, so the near front is one wall.
+Grass in a burning cell stands as black stubble in silhouette, and grass within a few metres of one is lit orange
+(`Grass.shader` `NearFireLights`, `ValleyCellsFireNear`); the three front lights are dimmer and narrower. The smoke rises from the line
+in a few big sheets leaning downwind, pale, lit deep orange only within a few metres over the flames
+(`Smoke.shader` `_LitLow`, `FireLight.hlsl` `FireLightUnder`). By day a flipbook flame is cooler and more torn
+(`FireOptions.hlsl` `DayCools`, `DayTorn`), and the sky no longer dims for a fire once the sun is up (`Sky.FireDims`).
+The big fires' heat haze bends the scene behind their upper half out to 70 m (`Flame.shader` `HazeReach`, `HazeBends`).
+Views `tools/views/near/x43-fire-views.txt` (the meadow's eye stood before its front, `front=`); rounds
+`unity/Builds/pictures/X43/`.
+
+The fire's leftovers (X44). Within `WallNear` every edge cell's tongues spread along the edge (`WallSpread` 3.2 m, the
+cells are 1.5 m), so the near front is one wall with no dark gaps where a burning cell has gone out beside grass that
+has not caught. Far off the edge is an iso-line of the leading edge a fixed `RimPixels` wide on the screen
+(`ValleyCellsLead`'s `fwidth`, handed in by `Land.shader`), deep orange-red and kept under white (`RimBright` 1.25: past
+white the tone curve turns it cream), so from 150 m the front is a thin bright thread with its flames on it. Burnt
+ground ages: an ash cell's scorch byte rises from `FreshAsh` (200) to `Ash` (255) over `AshAfter` (60 s) in six steps
+(`ValleyCellLook.Age`, its chunk looked at again each step, the run-ahead too), and the ground draws fresh ash as black
+char and aged ash as grey drifts. A cell smokes about a second after its fire, so its embers die within a cell or two
+of the front. The trees and plants (`ForestTree.shader`) take the fires' light. The beach's driftwood and the fallen
+palms were wound inside out, so the plants' shader lit them as their undersides, black on the sand by night; they face
+out now (`PlantShapeFacesTests`), and beach plants under the open sky take its full light (`PlantStand.OpenSkyFoot`).
+The torch cools more by day (`_DayCools`, `FireOption.TorchDayCools`). Views `tools/views/near/x44-fire-views.txt`
+(with the burn from above after 120 s, and the beach's sticks); rounds `unity/Builds/pictures/X44/`.
+
+The torch by day (X45, after X31's dusk photo `X31/refs/torch-1.jpg`). It read as smooth orange blobs. By day only
+(`_DayTear`, `FireOption.TorchDayTear`, times the sun's light), its flipbook is bitten by rising noise at its edges, never
+added to (`FireOptions.hlsl` `TornByDay`: an added noise grew loose flecks in the air, round 1), so the licks tear; its
+core at the head keeps its full heat (no `_DayCools` there), so it goes pale cream; its cover falls with its heat, so
+the outer tongues are see-through; and its soot no longer covers (it showed as a brown glassy lobe). Its smoke by day is
+dark (`Torch.DaySmoke`, `Torches.Daylight`: 1 from 8 h to 17 h, 0 from 19 h to 6 h) and 2.4 times as much
+(`DaySmokes`), and starts `SmokeAbove` up the stick from the head (it started beside it: the shape's offset was
+along the stick's local up, which is sideways on an upright torch). Night and the bonfire are unchanged. Views
+`tools/views/near/x45-torch-views.txt`; rounds and sheet `unity/Builds/pictures/X45/`.
+
+A volumetric fire (a box marched through, 32 steps of rising noise) was tried on the village's fire at 6 m at night
+(`unity/Builds/pictures/X31/volume-trial/`): smoother, but one lump with no separate licks and a flat top where its box
+ends, a box a fire to place and a march over every pixel it covers; not clearly better than the tongues, so not kept.
+Pictures: `node tools/views/views.mjs tools/views/near/x31-fire-views.txt <folder> --game -views-saved --game 1920x1080`
+and `node tools/measure/boats/boat-fire-look.mjs <folder> [--film 8]`.
+
+The forest island's cliffs (C185): `Raising/CliffsStep` (the model, `-no-cliffs`) and `Raising/CliffRockStep` (the rock
+drawn and solid, streamed near the eye; `Shaders/CliffRock.shader`), checked by `node tools/measure/land/cliffs.mjs`
+(`../../../../docs/islands-and-land.md`, "The forest island's cliffs").
 
 The land asks for this machine's player through its own face, `ILandCrew` (`LandCrew.cs`, R16, D22): an `IHere` with
 the deck stood on (a `Component`), whether it can board, what it looks at, its hands, weariness, sinking and what it
@@ -17,7 +180,7 @@ on the sea, the mast and the sail, its cargo, its tie), and `Boats.BellBrings()`
 the game fills it once its assemblies load, before any scene (`Boats/LandFacesFilled.cs`, R31). A boat held across frames is checked with
 `LandFaces.Gone`, not `== null`, so a destroyed boat reads as gone as it did. The boats' plain plans it uses
 (`BoatDesign`, `HullPlan`, `OwnRaftPlan`, `SailCloth`, `Grips`) are `Boat.BoatPlan`'s, below it. Its scene parts are in
-`Editor/Parts/`.
+`Editor/`.
 
 ## The start: wrecked, the starting wind, the gust, washing up
 
@@ -50,7 +213,7 @@ mast, skip point, wash up, lost.
 
 F6, F7, F8, F9 (or `SkipToRaft`, `SkipToVillage`, `SkipToStorm`,
 `SkipToOpenSea`): the raft built, the village, a storm at sea (a forced storm sky
-and a hurricane's sea by hand, 4 km from land), and the open sea in the
+and by hand (`ForcedStorm`, B515) a great storm's wind over the sea the weather's own greatest storm raises at its heart, about 10 m at 1 in 15, 4 km from land), and the open sea in the
 weather as it is. F9's open sea (B206, `OpenSeaAt`) is out past the home waters, where storms come: 2 km
 (`OpenSeaPastHomeWaters`) past `homeKm` plus `homeFadeKm` from the home island's middle (12 km by default),
 on `StormAt`'s bearing from it, or the first place ring by ring and bearing by bearing from there with no land
@@ -117,7 +280,8 @@ then the wind comes back as it would. `GLASS` lines in the log.
 
 - Blows from the moment you are wrecked, 1.6 straight for the village's dock
   (`IslandPlan.BreezeStrength`, the starting island's `villageWay`), whatever
-  the weather, until you have landed.
+  the weather, until you have landed. 1.6 is what the world's own wind is there in its first six minutes (seed 1:
+  1.4 to 1.7), so the first crossing takes the same six minutes whenever it is made.
 - Landed (B39): the raft tied to a dock post, or one of the crew on the home
   island's ground or the dock (`Castaway.Landed`; `BREEZE let go ... : <how>`
   in the log).
@@ -150,7 +314,7 @@ then the wind comes back as it would. `GLASS` lines in the log.
   (`Sea.shader`'s `Squall`, from `_SeaSquall`, set by `Sky.Gust`), the wind's
   sound rising and the mast creaking (`SeaSound`'s creak, which also creaks at
   a mast strained past 55%).
-- Then the starting wind at `Castaway.GustStrength` (6; 5 before B396, which B362's faster raft outran) for `Sky.GustHolds`
+- Then the starting wind at `Castaway.GustStrength` (5; B398: the mast feels 1.5 of the sail's drive) for `Sky.GustHolds`
   (4 s), breaking a mast with its sail up through the mast's own load; then the
   starting wind at half (`GustLeaves`).
 - The sea's memory does not take the gust in (`Sky.Breeze(..., felt: false)`).
@@ -169,6 +333,12 @@ then the wind comes back as it would. `GLASS` lines in the log.
 - Shared (`NetWorld`: the gust's moment and place, the new mast; `NetBoat`:
   the spare), saved (version 5: the mast broken, the spare, the gust, the new
   mast).
+- Two hands on the new mast at once (B454): the host acts on a mast's put-down or
+  step only from the player its state says holds it (`NetWorld.MastHeldBySender`,
+  `NET refused: ...`), and a host whose own state no longer has it lets go there.
+  `make/net.mjs <folder> 260 local mastrace` (`Net/Runs/NetMastTest`): ten races at
+  one shared moment, the joiner letting go 0.6 s after; 2.5 s on, both machines must
+  agree who holds it, only the holder's copy carrying it.
 
 ### The first landing, checked
 
@@ -211,7 +381,7 @@ then the wind comes back as it would. `GLASS` lines in the log.
   within `WashUp.Reach` (`ShoreReach`, 12 km), on the home island's beach
   nearest its dock's head (B336, `WashUp.OrHome`; before it one was left where
   they were, to be lost again every 90 s; no sea of seed 1 is 12 km from land,
-  so `net.mjs <folder> 140 local washupfar` sets the joiner's reach to 1 m);
+  so `net.mjs <folder> 220 local washupfar` sets the joiner's reach to 1 m);
   what a guest held, if it comes to no island's plan, is dropped where it came
   to on the host, not left held by no one.
 - The hour moves on 3 (`Sky.ShiftHour`) only on the host's machine (alone, or
@@ -258,7 +428,7 @@ Checks:
   (ground, not rock), the sand there, anything it is inside; then saved,
   moved and loaded. `StrewnTests` (core and Editor) holds the rules on every
   island of seed 1.
-- `node tools/make/net.mjs <folder> 140 local washup`: the joiner 900 m off the
+- `node tools/make/net.mjs <folder> 220 local washup`: the joiner 900 m off the
   raft, holding two bundles the host laid on its deck (`Net/NetWashUpTest`,
   a third stays aboard); prints its place going from the sea to the beach on
   both machines, the host's hour, and each machine's bundles at the end, held
@@ -299,6 +469,11 @@ stand-ins leave it out; `-no-small-standins` draws them at every distance as bef
   one a hand (below).
 - sandcastle moulds: ids 60 (by the village's dock) and 61 (by the wreck),
   from 100 after a load, one a hand (below).
+- poles (B294, `Poles`): ids 1010 (a boat hook) and 1011 (a spare oar), lying on the village's dock head (`Poles.SetPlace`
+  in `Village.Dock`), one a hand, held out along the look from the hip (`Poles.Along`, pitched 35° up to 70° down,
+  `Poles.Grip`, `Poles.Middle`); `Loose.Back` is how far the pole slides back in the hand when its tip presses on
+  something (at most `Poles.MostBack`, 0.4 of its length) and `Loose.BackDrawn` the slide it was last drawn with.
+  What it does held is `Boats/PolesHeld`.
 
 A thing is one of:
 
@@ -372,7 +547,7 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   there; `LooseThings.Fit`, `Fits`, `FitWithin`), it is fitted:
   `BoatRig.Fit(SailCloth)` (`BoatRig.Cloth`, `ClothArea`). The woven sail is
   `WovenSailShare`, half again: 18 m2 on the raft, as tall and wider, the yard
-  longer; the rig is rebuilt (`BuildRig`). The village steps it on a mast sized
+  longer; the rig is rebuilt (`BoatRig.Build`). The village steps it on a mast sized
   for it (B183, `BoatDesign.MastStrengthUnder`, `WovenMastHoldsWind`): it holds
   the woven sail stalled square across a wind of 36 m/s, so to wind level 5 in
   its gusts, where the raft's own mast broke under it short of level 4 (and at

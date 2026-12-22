@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// A great storm spreads wide (B135): its deck, grey and rain reach tens of kilometres from its heart, shading out from it, while its wind and the storm's own share of a place (what raises the seas) stay where they were; a light storm's do not spread.
+// A great storm shows where it ends (W30, in place of B135's deck tens of kilometres wide): its dark deck reaches a little past its disc of rain, its rain sheet ends at the disc's edge, and only its anvil, a thin high veil, spreads farther, so a crew sees its edge coming; its wind and the storm's own share of a place (what raises the seas) stay where they were; a light storm's do not spread.
 public class StormSpreadTests
 {
     const int Seed = 1;
@@ -18,22 +18,25 @@ public class StormSpreadTests
     }
 
     [Test]
-    public void AGreatStormsDeckAndRainReachTensOfKilometres()
+    public void AGreatStormsDeckEndsALittlePastItsDisc()
     {
-        var near = At(1f, 3f);
-        var six = At(1f, 6f);
-        var twelve = At(1f, 12f);
-        var twenty = At(1f, 20f);
-        var far = At(1f, 26f);
-        Assert.That(six.overcast, Is.GreaterThan(0.75f), "6 km out, under its deck");
-        Assert.That(twelve.overcast, Is.InRange(0.4f, 0.85f));
-        Assert.That(twelve.rainSheet, Is.GreaterThan(0.2f), "raining 12 km out");
-        Assert.That(twenty.rainSheet, Is.LessThan(0.05f), "its rain ends by 20 km");
-        Assert.That(far.overcast, Is.InRange(0.005f, 0.2f), "its deck thinning out 26 km off");
-        Assert.That(At(1f, 31f).overcast, Is.EqualTo(0f));
-        Assert.That(near.overcast, Is.GreaterThanOrEqualTo(six.overcast));
-        Assert.That(six.overcast, Is.GreaterThan(twelve.overcast));
-        Assert.That(twelve.overcast, Is.GreaterThan(far.overcast), "shading out from its heart");
+        float r = Storms.Radius(1f) / 1000f, deckEnds = r + Storms.DeckBeyond / 1000f;
+        var heart = At(1f, 1f);
+        var inside = At(1f, r - 0.5f);
+        var edge = At(1f, deckEnds - 0.3f);
+        var past = At(1f, deckEnds + 0.1f);
+        var anvil = At(1f, r + 6f);
+        var gone = At(1f, r + Storms.AnvilBeyond / 1000f + 0.5f);
+        TestContext.Out?.WriteLine($"the disc {r:0.0} km across its radius; the deck {inside.overcast:0.00} inside, {edge.overcast:0.00} near its end, {past.overcast:0.00} past it; the anvil's veil {anvil.high:0.00} {r + 6f:0} km off");
+        Assert.That(inside.overcast, Is.GreaterThan(0.75f), "under its deck inside the disc");
+        Assert.That(inside.rainSheet, Is.GreaterThan(0.75f), "raining inside the disc");
+        Assert.That(heart.overcast, Is.GreaterThanOrEqualTo(inside.overcast));
+        Assert.That(edge.overcast, Is.LessThan(inside.overcast));
+        Assert.That(past.overcast, Is.EqualTo(0f), "no deck past the disc's overhang");
+        Assert.That(At(1f, r + 0.5f).rainSheet, Is.EqualTo(0f), "its rain ends at the disc's edge");
+        Assert.That(anvil.overcast + anvil.rainSheet, Is.EqualTo(0f), "6 km past the disc, clear below");
+        Assert.That(anvil.high, Is.GreaterThan(0.2f), "the anvil's thin veil overhead");
+        Assert.That(gone.high, Is.EqualTo(0f), "the anvil ends");
     }
 
     [Test]

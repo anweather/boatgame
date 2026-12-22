@@ -3,6 +3,7 @@ using UnityEngine;
 public partial class Sailor
 {
     System.Func<bool> sitAboard, lieAboard;
+    bool triggerHeld;
 
     void OnDeckFrame(Vector2 move, bool[] hand, bool jump, bool rest)
     {
@@ -18,9 +19,14 @@ public partial class Sailor
             ClimbFrame(move, hand);
             return;
         }
+        int gun = Holding[0] != null && Holding[0].grip == Grip.HarpoonGun ? 0 : Holding[1] != null && Holding[1].grip == Grip.HarpoonGun ? 1 : -1;
+        bool trigger = gun >= 0 && hand[1 - gun] && Holding[1 - gun] == null;
+        if (trigger && !triggerHeld) boat.Harpoon.Trigger();
+        triggerHeld = trigger;
         for (int i = 0; i < 2; i++)
         {
-            if (hand[i] && Holding[i] == null && !Laden[i] && !Reaching && LookingAt != null && LookingAt.HeldBy == null)
+            if (gun >= 0 && i != gun) continue;
+            if (hand[i] && Holding[i] == null && !Laden[i] && !Reaching && Free(LookingAt))
             {
                 if (LookingAt.grip == Grip.Rowing && !boat.design.crewedOars) TakeTheOars(i);
                 else Grab(i, LookingAt);
@@ -28,7 +34,8 @@ public partial class Sailor
             else if (!hand[i] && Holding[i] != null && !(AtTheOars && hand[OarsTakenBy])) LetGo(i);
         }
 
-        bool fixedHand = System.Array.Exists(Holding, h => h != null && h.grip is Grip.Tiller or Grip.Oar or Grip.Rowing or Grip.Sheet or Grip.Halyard or Grip.Anchor);
+        YieldToMates();
+        bool fixedHand = System.Array.Exists(Holding, h => h != null && h.grip is Grip.Tiller or Grip.Oar or Grip.Rowing or Grip.Sheet or Grip.Halyard or Grip.Anchor or Grip.HarpoonGun);
         bool bails = System.Array.Exists(Holding, h => h != null && h.grip == Grip.Bucket) && Mathf.Abs(move.y) > 0.3f;
         Settle(rest, move.magnitude > 0.2f && !fixedHand && !bails, true, sitAboard ??= SitAboard, lieAboard ??= LieAboard);
         if (GustThrows()) return;
@@ -157,7 +164,7 @@ public partial class Sailor
     readonly Vector3[] handsAboard = new Vector3[2];
     readonly bool[] looseAboard = new bool[2];
 
-    Vector3? HandAboard(int i, Vector3 eyes, float heading) => Holding[i] != null || looseAboard[i] ? handsAboard[i] : Pulling != null && held[i] ? Pulling.Eyes + Vector3.up * 0.15f : FreeHand(i, eyes, Quaternion.Euler(0f, heading + Body, 0f));
+    Vector3? HandAboard(int i, Vector3 eyes, float heading) => Holding[i] != null || looseAboard[i] ? handsAboard[i] : Pulling != null && held[i] ? Pulling.Eyes + Vector3.up * 0.15f : FreeHand(i, eyes, Quaternion.Euler(0f, heading + Body, 0f), Quaternion.Euler(pitch, heading + yaw, 0f));
 
     sealed class AboardNow : WayOfBeing
     {

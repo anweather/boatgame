@@ -632,7 +632,7 @@ public static class MountainGround
             var g = new Grid();
             int n = Wide * Wide;
             var h = new float[n];
-            Parallel.For(0, Wide, j =>
+            LowWork.For(0, Wide, j =>
             {
                 for (int i = 0; i < Wide; i++) h[j * Wide + i] = Base(i, j);
             });
@@ -691,7 +691,7 @@ public static class MountainGround
             var bendNow = bend;
             var h = height;
             var carved = new float[h.Length];
-            Parallel.For(0, Wide, j =>
+            LowWork.For(0, Wide, j =>
             {
                 for (int i = 0; i < Wide; i++)
                 {
@@ -755,7 +755,7 @@ public static class MountainGround
             for (int pass = 0; pass < SteadyPasses; pass++)
             {
                 var was = (float[])h.Clone();
-                Parallel.For(1, w - 1, j =>
+                LowWork.For(1, w - 1, j =>
                 {
                     for (int i = 1; i < w - 1; i++)
                     {
@@ -781,7 +781,7 @@ public static class MountainGround
             int w = Wide;
             var start = (float[])h.Clone();
             var most = new float[h.Length];
-            Parallel.For(0, w, j =>
+            LowWork.For(0, w, j =>
             {
                 for (int i = 0; i < w; i++)
                 {

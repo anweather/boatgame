@@ -2,7 +2,7 @@
 # name  hour  place  yaw  pitch  fov  weather  with  near
 #   place: sea:<out>,<up>[,<side>] (from the dock's head, out along the village's way, metres up, to the right);
 #          dock:<along>,<up> (along the dock from its head, negative toward the shore); hill:<toward> (the shrine at the
-#          path's top, so many metres toward the village); hut:<n> (inside hut n, standing); deck (a spare raft, Own raft 1, laid 60 m off the dock,
+#          path's top, so many metres toward the village); hut:<n> (inside hut n, standing); deck (a spare raft, Own raft 1, laid 60 m off the dock and held still there unless the view rocks (#1484),
 #          its sail up, from its stern); palm (7 m inland of the palm nearest the dock); forest:<off>,<up> (off the forest island's
 #          middle toward the village); wreck:<off>,<up> (off the wreck
 #          island's middle toward the village); xyz:<x>,<y>,<z>
@@ -28,12 +28,12 @@ night-north       23    sea:300,1.7      0          25   70  -                  
 sky-overhead      11    sea:300,1.7      out        60   70  -                                 -       -
 grey-day          11    sea:300,1.7      in         0    60  humidity=0.8,overcast=0.8,mid=0.6 -       -
 fog-bank          11    sea:300,1.7      in         0    60  fog=0.6                           -       -
-storm-edge        14    sea:300,1.7      0          4    60  humidity=0.3,storm=12@0:0.8,loose=1.6 -       -
+storm-edge        14    sea:300,1.7      0          4    60  humidity=0.3,storm=6.4@35:0.8,loose=1.6 -       -
 home-from-sea     10    sea:1500,2       in         2    50  -                                 -       -
 village-from-sea  10    sea:120,1.7      in         2    60  -                                 -       -
 forest-far        10    forest:2500,3    island     3    50  -                                 -       -
 forest-trees      10    forest:700,2     island     6    60  -                                 -       -
-wreck-island      10    wreck:1500,2     island     2    60  -                                 -       -
+wreck-island      10    wreck:250,2      island     2    60  -                                 -       -
 beach-sand        10    palm             out        -35  60  -                                 -       -
 whitecaps         11    sea:400,3        out        -6   60  wind=4,loose=1.6                  -       -
 second-player     10    dock:-10,1.7     out+40     -5   60  -                                 beside  0.55,0.1,1,1

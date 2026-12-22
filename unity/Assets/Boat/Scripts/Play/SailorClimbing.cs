@@ -64,7 +64,7 @@ public partial class Sailor
         EaseTheView();
         Climbing = -1;
         feet = onto;
-        feet.y = ShipWalk.FloorUnder(onto + Vector3.up * 0.1f, onto.y);
+        feet.y = ShipWalk.FloorUnder(onto + Vector3.up * 0.1f, onto.y, HatchShut);
         transform.localPosition = feet;
     }
 

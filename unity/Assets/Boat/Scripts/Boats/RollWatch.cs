@@ -47,7 +47,8 @@ public sealed class RollWatch
         aboard[at] = aboardNow / clock;
         at = (at + 1) % squares.Length;
         filled = Mathf.Min(filled + 1, squares.Length);
-        clock = sumSquares = mostNow = aboardNow = 0f;
+        clock -= Each;
+        sumSquares = mostNow = aboardNow = 0f;
         steps = 0;
     }
 

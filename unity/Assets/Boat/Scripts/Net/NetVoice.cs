@@ -56,11 +56,8 @@ public class NetVoice : MonoBehaviour
         get
         {
             if (Problem != null) return Problem;
-            if (Channel == null) return "none (voices need an online session)";
-            string line = Muted ? "<b>muted</b> (M)" : "on (M mutes)";
-            var talking = taps.Values.Where(m => m != null && m.Speaking).Select(m => m.Who).ToList();
-            if (talking.Count > 0) line += " · talking: " + string.Join(", ", talking);
-            return line + $" · {Placed} of {Others} voices placed";
+            if (Channel == null) return NetWords.VoicesOffline;
+            return NetWords.Voices(Muted, taps.Values.Where(m => m != null && m.Speaking).Select(m => m.Who).ToList());
         }
     }
 
@@ -107,7 +104,7 @@ public class NetVoice : MonoBehaviour
         }
         catch (Exception e)
         {
-            Problem = "no voice: " + (e.Message.Length > 100 ? e.Message.Substring(0, 100) + "..." : e.Message);
+            Problem = NetWords.VoicesFailed;
             Debug.LogWarning("NET VOICE didn't start: " + e);
         }
         finally
@@ -155,7 +152,7 @@ public class NetVoice : MonoBehaviour
     {
         using var cost = Cost.Of("NetVoice.Update");
         var kb = UnityEngine.InputSystem.Keyboard.current;
-        if (kb != null && kb.mKey.wasPressedThisFrame) ToggleMute();
+        if (kb != null && !MenuRows.Open && kb.mKey.wasPressedThisFrame) ToggleMute();
         if (Channel == null || GameClock.RealFrameTime < nextMatch) return;
         nextMatch = GameClock.RealFrameTime + 0.5f;
         Match();
@@ -213,7 +210,7 @@ public class NetVoice : MonoBehaviour
             var heard = meter.GetComponent<AudioSource>();
             if (heard != null && heard.volume != Settings.Voices) heard.volume = Settings.Voices;
             meter.Speaking = person.SpeechDetected;
-            meter.Who = "player " + body.OwnerClientId;
+            meter.Who = NetWords.Talker(body.OwnerClientId, Unity.Netcode.NetworkManager.ServerClientId);
             placed++;
         }
         Others = others;

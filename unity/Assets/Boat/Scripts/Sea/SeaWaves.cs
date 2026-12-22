@@ -22,15 +22,11 @@ public sealed partial class SeaWaves
 {
     public const int Bands = OpenBands + SetBands, Ways = 16, BankSize = OpenWaves + SetBands * SetWays;
     public const int OpenBands = 13, SetBands = 11, SetWays = 32, OpenWaves = OpenBands * Ways;
-    /// <summary>The most waves the shader draws, and the most the CPU floats boats on (the highest of them).
-    /// The same: a boat must float on the water that's drawn (D3). Floating on fewer left the hull tens of
-    /// centimetres off the surface.</summary>
     public const int MaxDrawn = 64, MaxWaves = 64;
     const int SwellWaves = 3 + SwellBend.MostIslands * 2 + StormSwell.MostSwells * StormSwell.Bands;
     const float Gravity = 9.81f, FirstLength = 1.6f, BandRatio = 1.55f;
     public const float SetFirstLength = 80f, SetRatio = 1.13f, SetsFrom = 0.3f, SetsTaper = 0.12f, SetsWidth = 0.08f;
 
-    /// <summary>A wave: its way (unit, xz), wavenumber k (2 pi / wavelength), height a (half the crest-to-trough), sharpness Q, angular speed.</summary>
     public struct Wave
     {
         public Vector2 dir;
@@ -39,6 +35,10 @@ public sealed partial class SeaWaves
 
     public SwellBend bend;
     public StormSwell storms;
+
+    public const string DriftFlag = "-sea-drift";
+    public static readonly bool DriftsByDefault = CommandLine.Has(DriftFlag);
+    public bool drifts = DriftsByDefault;
 
     static bool Bent(float tag) => tag > 1.5f && tag < StormSwell.FirstTag - 0.5f;
     double atX, atZ;
@@ -110,7 +110,6 @@ public sealed partial class SeaWaves
         }
     }
 
-    /// <summary>The band a wave of the bank is in.</summary>
     public static int Band(int i) => i < OpenWaves ? i / Ways : OpenBands + (i - OpenWaves) / SetWays;
 
     public static int BandWays(int b) => b < OpenBands ? Ways : SetWays;
@@ -143,9 +142,6 @@ public sealed partial class SeaWaves
 
     public static (Vector2 dir, float k) AroundTheWorld(float length, float angle) => Swells.AroundTheWorld(length, angle);
 
-    /// <summary>The wind sea a steady wind raises: each bank wave's energy (its height squared), adding up to
-    /// the sea's height for the wind's strength. Most is in the waves near the peak length and within about
-    /// 40 degrees of the wind; shorter waves spread wider.</summary>
     public void WindSea(SeaWeather weather, float[] energy)
     {
         var (hs, lp) = ForStrength(weather.SeaStrength);
@@ -171,7 +167,6 @@ public sealed partial class SeaWaves
         }
         if (sets > 0f) GatherSets(energy, lp, sets);
         for (int i = 0; i < BankSize; i++) sum += energy[i];
-        // Significant height Hs = 4 sqrt(sum a^2 / 2): scale the energies (a^2) to it.
         float scale = sum > 1e-9f ? hs * hs / (8f * sum) : 0f;
         for (int i = 0; i < BankSize; i++) energy[i] *= scale;
     }
@@ -240,11 +235,8 @@ public sealed partial class SeaWaves
         }
     }
 
-    /// <summary>The sea as it is for the bank's energies and a swell: the highest waves, to draw and to float on.</summary>
     public void Set(float[] energy, SeaWeather weather)
     {
-        // The swell: long, low, from wherever the far weather is. It can arrive before the wind does (a
-        // storm's sign). A main wave and two near it in length and way, so it comes in sets.
         swellCount = 0;
         if (weather.swellHeight > 0.01f)
         {
@@ -273,7 +265,6 @@ public sealed partial class SeaWaves
                     swell[swellCount - 1].tag = StormSwell.Tag(i, band);
                 }
 
-        // The bank's waves, highest first.
         for (int i = 0; i < BankSize; i++)
         {
             sortKey[i] = -energy[i];
@@ -281,8 +272,6 @@ public sealed partial class SeaWaves
         }
         System.Array.Sort(sortKey, sortIndex);
         int room = MaxDrawn - swellCount, floatRoom = MaxWaves - swellCount;
-        // A wave at the edge of the list is drawn (or floated on) at less than its height, down to nothing
-        // for the first one left out: so the list can change without a step in the sea.
         float drawCut = Mathf.Sqrt(Mathf.Max(0f, -sortKey[room])), floatCut = Mathf.Sqrt(Mathf.Max(0f, -sortKey[floatRoom]));
         drawn = 0;
         float steep = 0f, sumSq = 0f;
@@ -321,9 +310,6 @@ public sealed partial class SeaWaves
         meanToward = Vector2.zero;
         for (int i = 0; i < drawn; i++) if (!Bent(drawnWaves[i].tag)) meanToward += drawnWaves[i].dir * (drawnWaves[i].a * drawnWaves[i].a);
         if (weighed > 1e-9f) meanToward /= weighed;
-        // Sharpness: the same for every wave. Points crowd toward a crest by the sum of Q a k sin f, which
-        // over so many waves is seldom far from nothing: Q makes three times its usual size the chop, so
-        // the highest crests are sharp and fold a little (foam), and almost none loop right over.
         float usual = Mathf.Sqrt(steep * 0.5f);
         float q = usual > 1e-6f ? Mathf.Min(CrestSharpness(weather.SeaStrength) * Chop(significant) / (3f * usual), 4f) : 0f;
         SetSharpness(q);
@@ -341,7 +327,6 @@ public sealed partial class SeaWaves
         for (int i = 0; i < phaseAcross.Length; i++) phaseAcross[i] += by;
     }
 
-    // 1 for a wave well above the cut, falling to 0 at it.
     static float Edge(float a, float cut) => cut <= 0f ? 1f : Mathf.Clamp01((a - cut) / cut);
 
     void AddSwell(float angle, float wavelength, float a, float phase)
@@ -350,7 +335,6 @@ public sealed partial class SeaWaves
         swell[swellCount++] = new Wave { dir = new Vector2(Mathf.Cos(r), Mathf.Sin(r)), k = k, a = a, omega = Mathf.Sqrt(Gravity * k), phase0 = phase * 6.2831853f, tag = SwellBend.OrdinaryWave };
     }
 
-    /// <summary>The sea a steady wind and swell would raise, all at once: for tests and a sea set by hand.</summary>
     public void Build(int seed, SeaWeather weather)
     {
         Bank(seed);
@@ -359,10 +343,6 @@ public sealed partial class SeaWaves
         Set(energy, weather);
     }
 
-    // Significant height (m), peak wavelength (m) and choppiness for each wind strength (GLOSSARY: Strength).
-    // Roughly a fetch-limited sea: smaller than the open ocean's fully grown one, so a gale is frightening, not absurd.
-    // Past a gale the sea is the open ocean's in a storm: a storm's waves stand as high as a house, a
-    // hurricane's as high as a mast and a quarter of a kilometre from crest to crest.
     static readonly float[] SeaHs = { 0.08f, 0.35f, 0.9f, 1.9f, 3.6f, 7.5f, 13f }, SeaLength = { 6f, 13f, 26f, 48f, 80f, 140f, 220f },
         SeaChop = { 0.25f, 0.4f, 0.55f, 0.68f, 0.78f, 0.84f, 0.88f };
 
@@ -380,7 +360,6 @@ public sealed partial class SeaWaves
         for (int i = 0; i < energy.Length; i++) energy[i] *= k;
     }
 
-    // The choppiness of a sea of a significant height: the higher, the sharper its crests.
     static float Chop(float hs)
     {
         if (hs <= SeaHs[0]) return SeaChop[0];
@@ -389,13 +368,11 @@ public sealed partial class SeaWaves
         return SeaChop[SeaHs.Length - 1];
     }
 
-    /// <summary>Each wave's phase at a time (seconds on the shared clock) at an origin (world x, z): in double,
-    /// so a long session and a far place keep their precision. Points are then measured from the origin.</summary>
     public void Advance(double time, double originX = 0.0, double originZ = 0.0)
     {
         atX = originX;
         atZ = originZ;
-        seamEast = originX >= World.West + World.Half;
+        seamEast = originX + World.By.x >= World.West + World.Half;
         double otherX = originX + (seamEast ? -World.Around : World.Around);
         for (int i = 0; i < drawn; i++)
         {
@@ -423,7 +400,7 @@ public sealed partial class SeaWaves
 
     public float SeamShare(double worldX)
     {
-        double u = worldX + (seamEast ? 0.0 : World.Around);
+        double u = worldX + World.By.x + (seamEast ? 0.0 : World.Around);
         double t = (u - (World.East - World.SeamBand)) / (2.0 * World.SeamBand);
         float s = t <= 0.0 ? 0f : t >= 1.0 ? 1f : (float)(t * t * (3.0 - 2.0 * t));
         return seamEast ? s : 1f - s;
@@ -439,7 +416,6 @@ public sealed partial class SeaWaves
 
     public float MeanPeriod => meanPeriod;
 
-    /// <summary>Where the sea moves a point resting at x0 (measured from the origin), as an offset from it (x, height, z).</summary>
     public Vector3 Displacement(Vector2 x0)
     {
         Shares(x0);
@@ -488,7 +464,6 @@ public sealed partial class SeaWaves
         return o;
     }
 
-    /// <summary>The water's own velocity (its orbit) at the surface point that rests at x0.</summary>
     public Vector3 Velocity(Vector2 x0)
     {
         Shares(x0);
@@ -510,11 +485,6 @@ public sealed partial class SeaWaves
         return v;
     }
 
-    /// <summary>
-    /// The sea's surface height at a point (x, z from the origin), and the water's velocity there. The
-    /// waves move points sideways too, so this finds the resting point x0 whose displaced position lands
-    /// on (x, z) (a few fixed-point steps; converges while the waves don't loop over).
-    /// </summary>
     public (float height, Vector3 velocity) Sample(Vector2 xz, int iterations = 4, float rough = 1f)
     {
         Vector2 x0 = xz;
@@ -526,7 +496,38 @@ public sealed partial class SeaWaves
             x0 = xz - new Vector2(d.x, d.z);
         }
         var (height, v) = seamNow <= 0f ? HeightBy(phaseHere, x0) : seamNow >= 1f ? HeightBy(phaseAcross, x0) : Faded(HeightBy(phaseHere, x0), HeightBy(phaseAcross, x0), seamNow);
-        return (height * rough, v * rough);
+        if (!drifts) return (height * rough, v * rough);
+        var flow = seamNow <= 0f ? FlowBy(phaseHere, xz, rough) : seamNow >= 1f ? FlowBy(phaseAcross, xz, rough) : Vector2.LerpUnclamped(FlowBy(phaseHere, xz, rough), FlowBy(phaseAcross, xz, rough), seamNow);
+        return (height * rough, new Vector3(flow.x, v.y * rough, flow.y));
+    }
+
+    Vector2 FlowBy(float[] phase, Vector2 xz, float rough)
+    {
+        float x = 0f, z = 0f;
+        for (int i = 0; i < count; i++)
+        {
+            ref var w = ref drawnWaves[i];
+            float a = floatA[i] * ShareNow(i) * rough;
+            float s = SureTrig.Sin(w.k * (w.dir.x * xz.x + w.dir.y * xz.y) - phase[i]) + StokesShare * a * w.k;
+            x += a * w.dir.x * w.omega * s;
+            z += a * w.dir.y * w.omega * s;
+        }
+        return new Vector2(x, z);
+    }
+
+    public const float StokesShare = 0.5f;
+
+    static Vector2 FlowBy(System.ReadOnlySpan<FlatWave> here, System.ReadOnlySpan<float> phase, Vector2 xz)
+    {
+        float x = 0f, z = 0f;
+        for (int i = 0; i < here.Length && i < phase.Length; i++)
+        {
+            ref readonly var w = ref here[i];
+            float s = SureTrig.Sin(w.k * (w.dirX * xz.x + w.dirZ * xz.y) - phase[i]) + StokesShare * w.up * w.k;
+            x += w.flowX * s;
+            z += w.flowZ * s;
+        }
+        return new Vector2(x, z);
     }
 
     static (float, Vector3) Faded((float h, Vector3 v) a, (float h, Vector3 v) b, float t) => (Mathf.LerpUnclamped(a.h, b.h, t), Vector3.LerpUnclamped(a.v, b.v, t));
@@ -579,6 +580,12 @@ public sealed partial class SeaWaves
             }
             var (h, v) = seamNow <= 0f ? HeightBy(here, phaseNow, x0) : seamNow >= 1f ? HeightBy(here, phaseThere, x0) : Faded(HeightBy(here, phaseNow, x0), HeightBy(here, phaseThere, x0), seamNow);
             height[p] = level + h;
+            if (drifts)
+            {
+                var flow = seamNow <= 0f ? FlowBy(here, phaseNow, xz) : seamNow >= 1f ? FlowBy(here, phaseThere, xz) : Vector2.LerpUnclamped(FlowBy(here, phaseNow, xz), FlowBy(here, phaseThere, xz), seamNow);
+                v.x = flow.x;
+                v.z = flow.y;
+            }
             velocity[p] = v;
         }
     }
@@ -629,11 +636,9 @@ public sealed partial class SeaWaves
         return (height, v);
     }
 
-    /// <summary>How many times as high the sea would stand, in time, in a wind so much stronger (or weaker) than this one.</summary>
     public static float Higher(float strength, float by) =>
         Mathf.Clamp(SeaWeather.Table(SeaHs, Mathf.Clamp(strength + by, 0f, 6f)) / Mathf.Max(SeaWeather.Table(SeaHs, strength), 0.02f), 0.5f, 2f);
 
-    /// <summary>The significant height (m) of the waves boats float on: a little under the sea's as drawn.</summary>
     public float FloatedHeight
     {
         get
@@ -644,7 +649,6 @@ public sealed partial class SeaWaves
         }
     }
 
-    /// <summary>The significant height (m) of the sea as drawn: about the average of the highest third of the waves.</summary>
     public float SignificantHeight => significant;
 
     public static (Vector2 toward, float height, float length) FarSwell(int seed, double weather, float strength) => Swells.Far(seed, weather, strength);

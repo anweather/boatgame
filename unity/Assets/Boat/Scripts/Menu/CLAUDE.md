@@ -5,6 +5,12 @@ page, quit), the Debug page's rows (`DebugMenu`), the debug panel and the hands'
 and the settings put into the engine (`SettingsApplied`). How each works is in `../Play/CLAUDE.md` ("What the screen
 shows", "Saves, settings and playtest notes"), where the player's and the menu's detail have always been.
 
+`PauseMenu` is one class in files by job (R45): `PauseMenu.cs` (open and shut, moving through the pages, the main, Play together
+and Keys pages), `PauseMenuSettings.cs` (the Settings rows), `PauseMenuStart.cs` (the start, continuing on launch, a new game, quitting),
+`PauseMenuCode.cs` (the join code's wheel), `PauseMenuDebug.cs` (the Debug and Advanced pages), `PauseMenuSave.cs` (the save written),
+`PauseMenuLoad.cs` (the save put back) and `PauseMenuArriving.cs` (a save at a great city: made ahead, the dark screen with its name).
+`PauseMenu.cs` names only the save of the other modules; a change goes in the file of its job.
+
 ## As a module (R25)
 
 - **Is:** `Boat.Menu` (R22): the menu, the Debug page, the debug panel, the marks and the settings applied. Not the
@@ -19,11 +25,11 @@ shows", "Saves, settings and playtest notes"), where the player's and the menu's
   `Sea`, `Look`, `Land`, `Life`, `Boats`, `Player`, `Sound`, `Patches`, `Chart`, `IslandMaker`, `City`, `CityScene`,
   `BoatPlan`; the Input System and URP (`SettingsApplied`); never `Boat.Net` (the map turned at the network in R23: the
   network uses the menu).
-- **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Menu.Tests` (R26): `MarksTests`. No core tests.
+- **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Menu.Tests` (R26): `MarksTests`; its core tests in `core/Tests.Menu/` (`MenuWordsTests`: the words that change with what the player does, `MenuWords`).
   **Scene part:** none of its own: the helm's part (`Editor/HelmPart.cs`, the Editor's) puts the menu, the panel and
   the measurers on the helm.
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`, `node tools/check/tests.mjs
-  --only MarksTests`, `node tools/measure/play/debug-menu.mjs`; two players (`make/net.mjs <folder> 40`) for anything
+  --only MarksTests`, `node tools/measure/play/debug-menu.mjs`; two players (`make/net.mjs <folder> 60`) for anything
   in the Play together page or the save.
 - **Gotchas:** the analyzers refuse Unity's `Time` here: the menu reads real time by `GameClock.RealFrameTime`,
   `FrameTookSeconds`, `WaitReal` and `WallNow`. `Peers.Session` is an interface: test it against null, never Unity's

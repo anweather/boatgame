@@ -18,8 +18,8 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/canoe-shunt.md` | The canoe sails both ways like a proa: the shunt ordered from her helm, the design and its questions (B374) |
 | `design/lod-standins.md` | Stand-ins at distance (F46, D53): what is drawn at each distance today, the levels, the order of work, the questions |
 | `design/PROTOTYPES.md` | What to prototype, in what order, and what each answers |
-| `design/paper/` | The paper prototypes' rules and their boats |
-| `design/studies/` | Studies and reviews: the audit of 2026-11-22, the modules, the gameplay loop, the storm sea, the boat in water and weather, the winds and the currents (W14, W15), the belts in play measured again (W16), people who speak (`talk-D50/`), people with days (`people-K31/`), their evening, greens and day's end (`K36/`), the cities' signs, workplaces and yards as the user answered (`cities-C37/`), the crew's chart drawn (`chart-H10/`), sailing to the city: the plan and the estimate (`C65/`), island sizes and shapes by biome (`island-sizes/`), the grown home island going into the game (`home-island-grown/`), three ways of making a village becoming one (`settlements-in-the-world/`, D56) |
+| `design/paper/` | The paper prototypes' rules and their boats; the kits for the experiments only players can answer, P8 to P15 (the song's verses, clues, the dark night, the re-dressed village, flax for a sail or rope, tell-tales, a slower dusk, the wind shadow), their printables in `design/paper/print/` |
+| `design/studies/` | Studies and reviews: the audit of 2026-11-22, the modules, the gameplay loop, the storm sea, the boat in water and weather, the winds and the currents (W14, W15), the belts in play measured again (W16), people who speak (`talk-D50/`), people with days (`people-K31/`), their evening, greens and day's end (`K36/`), the cities' signs, workplaces and yards as the user answered (`cities-C37/`), the crew's chart drawn (`chart-H10/`), sailing to the city: the plan and the estimate (`C65/`), island sizes and shapes by biome (`island-sizes/`), the grown home island going into the game (`home-island-grown/`), three ways of making a village becoming one (`settlements-in-the-world/`, D56), cliffs as they form, for the forest island (`cliffs.md`, C184), warmth, the sun by place, melting ice and the ice hauler (`temperature-and-ice.md`, W08) |
 | `design/reports/` | The first research reports (better water, the sky and weather) and their frame-rate tables |
 | `design/research_notes/` | The research behind those reports, and the first sea and boats model (`sea-core/`) |
 
@@ -34,6 +34,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `work/ROADMAP.md` | The milestones and the questions still open |
 | `work/RULINGS.md` | The curator's rulings and the user's answers that belong to no task |
 | `work/kickoff.md` | The first unattended run's prompt (2026-11-15), kept as it was |
+| `work/reviews/` | Reviews of the whole: the architecture in December 2026 (are the modules still apart, `architecture-2026-12.md`) |
 
 ## `play/`: what playing found
 

@@ -1,13 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// One island's ground from its recipe, as plain arithmetic (D26): how high the ground is at a point and what ground it is, round the island's middle. The shore is a bent ring (two lobes for twins, a bitten ring for a crescent), the landform raises the inside, each beach bends the shore down to a gentle sand slope with shallow water off it, the cliffs stand the rest of the shore up, and a reef rings it with a gap off the first beach. Any thread, no scene.
+// One island's ground from its recipe, as plain arithmetic (D26): how high the ground is at a point and what ground it is, round the island's middle. The shore is a bent ring (two lobes for twins, a bitten ring for a crescent), the landform raises the inside, each beach bends the shore down to a gentle sand slope with shallow water off it, the cliffs stand the rest of the shore up, and a reef rings it with a gap off the first beach. With the recipe's beachesInBays (I40) the beaches lie in the bays its shore already has and the cliffs on its points (IslandShore). Any thread, no scene.
 public sealed class IslandShape
 {
     public const float BeachRise = 0.055f, BeachTop = 0.35f, LandFloor = 0.25f, GapWidth = 28f, LakeBelow = 0.6f, BeachDeep = 34f, CliffDeep = 60f, ShoreShelf = 70f, OpenSlope = 0.15f;
 
     public readonly IslandRecipe recipe;
     public readonly float[] beachBearings;
+    readonly float[] beachHalfArcs;
+    readonly IslandShore shore;
     readonly Vector2 noiseAt;
     readonly Vector2 ridgeWay, bayAt;
     readonly float bayRadius;
@@ -35,6 +37,24 @@ public sealed class IslandShape
         beachBearings = new float[recipe.beaches];
         for (int k = 0; k < recipe.beaches; k++)
             beachBearings[k] = Mathf.Repeat(recipe.beachBearing + k * 360f / recipe.beaches + (k == 0 ? 0f : (P(110 + k) - 0.5f) * 40f), 360f);
+        if (recipe.beachesInBays && recipe.radius >= IslandShore.SmallestRadius)
+        {
+            var read = new IslandShore(p => Inland(p, out _), recipe);
+            read.FindBays(recipe.beaches);
+            if (read.bays.Count > 0)
+            {
+                float share = recipe.cliffs > 0f ? NoisyCliffShare() : 0f;
+                beachBearings = new float[read.bays.Count];
+                beachHalfArcs = new float[read.bays.Count];
+                for (int k = 0; k < read.bays.Count; k++)
+                {
+                    beachBearings[k] = read.bays[k].bearing;
+                    beachHalfArcs[k] = read.bays[k].halfArc;
+                }
+                shore = read;
+                shore.LayShore(share, BeachOnBearing);
+            }
+        }
         if (recipe.form == Landform.Spires)
         {
             int n = 4 + (int)(float)(P(120) * 6f);
@@ -47,6 +67,8 @@ public sealed class IslandShape
     }
 
     float P(int k) => Seeded.Plan(recipe.seed, k);
+
+    public IslandShore Shore => shore;
 
     public bool FieldAt(Vector2 p, out int crop, out bool hedge)
     {
@@ -119,9 +141,18 @@ public sealed class IslandShape
 
     float OwnBeachAt(Vector2 p) => NearTheMiddle(p) ? AroundTheMiddle(p, BeachOnBearing) : BeachOnBearing(Bearing(p));
 
-    float BeachOnBearing(float bearing)
+    public float BeachOnBearing(float bearing)
     {
         float most = 0f;
+        if (beachHalfArcs != null)
+        {
+            for (int k = 0; k < beachBearings.Length; k++)
+            {
+                float inBay = Mathf.Abs(Mathf.DeltaAngle(bearing, beachBearings[k])) / beachHalfArcs[k];
+                most = Mathf.Max(most, 1f - Edge(IslandShore.BeachFrom, 1f, inBay));
+            }
+            return most;
+        }
         foreach (var at in beachBearings)
         {
             float off = Mathf.Abs(Mathf.DeltaAngle(bearing, at)) / (recipe.beachArc * 0.5f);
@@ -166,7 +197,17 @@ public sealed class IslandShape
         return (NearTheMiddle(p) ? AroundTheMiddle(p, CliffOnBearing) : CliffOnBearing(Bearing(p))) * (1f - beach);
     }
 
-    float CliffOnBearing(float bearing)
+    public float CliffOnBearing(float bearing) => shore != null ? shore.CliffOnBearing(bearing) : NoisyCliffOnBearing(bearing);
+
+    float NoisyCliffShare()
+    {
+        int cliffs = 0;
+        for (int b = 0; b < 360; b++)
+            if (NoisyCliffOnBearing(b) > 0.5f) cliffs++;
+        return cliffs / 360f;
+    }
+
+    float NoisyCliffOnBearing(float bearing)
     {
         var d = Compass(bearing);
         float v = (Fbm(d * 2.2f + new Vector2(61f, 13f)) + 1f) * 0.5f;
@@ -304,9 +345,10 @@ public sealed class IslandShape
     {
         inland = Inland(p, out float size);
         lake = false;
-        float beach = OwnBeachAt(p), cliff = OwnCliffAt(p, beach);
+        float beach = OwnBeachAt(p);
         if (inland > 0f)
         {
+            float cliff = OwnCliffAt(p, beach);
             float raised = Raised(p, inland, size);
             float beachH = BeachTop + BeachRise * inland + Mathf.Max(0f, inland - BeachDeep) * 0.5f;
             float h = Mathf.Lerp(raised, Mathf.Min(raised, beachH), beach * (1f - Edge(BeachDeep, BeachDeep * 2.5f, inland)));
@@ -320,7 +362,7 @@ public sealed class IslandShape
             return h;
         }
         float dd = -inland;
-        float slope = Mathf.Lerp(Mathf.Lerp(0.12f, 0.045f, beach), 1.2f, cliff);
+        float slope = shore != null ? Mathf.Lerp(Mathf.Lerp(0.12f, 0.045f, shore.SeaBeach(p)), 1.2f, shore.SeaCliff(p)) : Mathf.Lerp(Mathf.Lerp(0.12f, 0.045f, beach), 1.2f, OwnCliffAt(p, beach));
         slope *= 0.75f + 0.5f * (Noise(p / 90f) * 0.5f + 0.5f);
         float floor = -Mathf.Min(recipe.deep, 0.2f + slope * Mathf.Min(dd, ShoreShelf) + OpenSlope * Mathf.Max(0f, dd - ShoreShelf));
         if (InsideReef(inland)) floor = Mathf.Max(floor, -recipe.lagoon);

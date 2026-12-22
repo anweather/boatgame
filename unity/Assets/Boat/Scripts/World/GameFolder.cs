@@ -43,7 +43,7 @@ public static class GameFolder
     static void Choose()
     {
         if (path != null) return;
-        var asked = SaveFolder.Given(System.Environment.GetCommandLineArgs(), System.Environment.GetEnvironmentVariable(SaveFolder.Variable));
+        var asked = SaveFolder.Given(CommandLine.Given, System.Environment.GetEnvironmentVariable(SaveFolder.Variable));
         given = asked != null;
         path = given ? System.IO.Path.GetFullPath(asked) : Application.isEditor ? EditorOwn : Application.persistentDataPath;
         try { Directory.CreateDirectory(path); }

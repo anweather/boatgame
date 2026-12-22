@@ -13,9 +13,9 @@ public sealed class SkyInScene : ISky
     public Sky InScene => Now != null ? Now : null;
     public bool Here => Now != null;
     public int Seed => Here ? Now.seed : Sky.DefaultSeed;
-    public float Hour => Here ? Now.hour : 0f;
+    public float Hour => Here ? Now.HourHere : 0f;
     public float HourShift => Here ? Now.HourShift : 0f;
-    public float Latitude => Here ? Now.latitude : Sky.DefaultLatitude;
+    public float Latitude => Here ? Now.Latitude : Sky.DefaultLatitude;
     public float CloudBase => Here ? Now.cloudBase : Sky.DefaultCloudBase;
     public bool DrivesSea => Here && Now.driveSea;
     public Vector2 PlaceHere => Here ? Now.PlaceHere : Vector2.zero;
@@ -27,6 +27,7 @@ public sealed class SkyInScene : ISky
     public WeatherCells.Local WeatherHere => Drawn.Here;
     public WeatherHere.FirstBreeze FirstBreezeNow => Drawn.FirstBreezeNow;
     public float HourAt(double world) => Drawn.HourAt(world);
+    public float HourAt(double world, Vector2 place) => Drawn.HourAt(world, place);
     public float StormAt(Vector2 xz) => Drawn.StormAt(xz);
     public WeatherCells.Local WeatherAt(Vector2 xz) => Drawn.WeatherAt(xz);
     public void ShiftHour(float by)

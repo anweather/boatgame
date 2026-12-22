@@ -81,7 +81,9 @@ builds it (none: either).
 - **Take a task** with `node tools/work/backlog.mjs take pc` (or `mac`): it labels
   the first task your machine can start `status:doing` and `by:<you>` on
   its issue, and prints the issue; the other builder sees it at once, with
-  nothing to commit. Read the write-up with `node tools/work/backlog.mjs show <id>`.
+  nothing to commit. Two takes at once cannot both get it: `take` re-reads the issue before writing, adds its
+  `by:` label, reads it back, and when another taker's label is there too the one labelled first keeps it and the
+  other takes its label off and goes on to the next task. Read the write-up with `node tools/work/backlog.mjs show <id>`.
 - **Your machine's numbers are your own.** The scripted run repeats
   exactly on each machine but the two machines differ from each other.
   Judge your change against a run made on your machine, from the tip you
@@ -265,7 +267,7 @@ that faults were closed without having been seen. From now:
    of the batch.
 8. **The scripted run's kept answers and the frame rate's lines move only by the curator's commit**, never in the
    task that moved them: the builder says what moved and why.
-9. **A release:** build, then the guards, the golden views and the horizon set on that build, then the tag.
+9. **A release:** build, then the guards, the golden views and the horizon set on that build, the golden views' sheet for the user (`check/golden.mjs release-sheet <the last release's tag>`, T159), then the tag.
 
 ## The backlog is GitHub's issues (T72, the user, 2026-11-23 and 2026-11-24)
 
@@ -289,6 +291,8 @@ task's issue names the commit that last held its write-up, its log and its pictu
 - **The board** is the GitHub Project "Boat Game" (https://github.com/users/anweather/projects/4): every open task and idea a
   card, in columns by status (Ideas, Later, Waiting on the user, Blocked, Ready, In progress, Done), with its theme and epic
   as fields. `set` and `take` move a task's card; `node tools/work/issues.mjs board` puts every card right.
+  Its Priority field and the label `priority:p1|p2|p3` (the user, 2026-12-19: p1 what a player sees or feels, p2 new play,
+  p3 tools, tidy code and test speed) order the queue: `next` lists and `take` takes p1, p2, p3, then none, each kept in order.
 - **Ideas come in as issues** labelled `idea` and `needs-grooming`: from GitHub (the Idea form, or any new issue given the
   `idea` label) or `node tools/work/issues.mjs idea "<a line>"`. `node tools/work/issues.mjs ideas` lists what waits. Grooming is
   the curator's: an idea becomes one or more tasks under a feature (`backlog.mjs add`, then
@@ -297,7 +301,10 @@ task's issue names the commit that last held its write-up, its log and its pictu
 - **A new task (the curator):** write its write-up in a file (Goal, Build, Done when of at most six lines, Not in this task),
   then `node tools/work/backlog.mjs add <id> "<name>" --size S --who builder --group M1 --feature <the feature's issue>
   [--lane pc] [--needs A,B] [--after <id>] [--status ready|later|decide] [--waits "<what>"] [--chore] --spec <the file>`. It refuses an id
-  already in a title. `--chore` labels it `kind:chore`, so its branch is `chore/` (T142). Its place in the order is after `--after`'s task, or last.
+  already in a title. Two adds of one id at once both make an issue, and the later issue is renamed to the next free id
+  (said on stderr). The issue is made labelled `type:draft-task`, so no one counts it as a task, and becomes `type:task`
+  only once under its feature; an add that fails between says which issue it left, and the same add again finishes it.
+  `--chore` labels it `kind:chore`, so its branch is `chore/` (T142). Its place in the order is after `--after`'s task, or last.
 - **Rulings** that belong to no task (the curator's and the user's) go in `docs/work/RULINGS.md`, a line each with its date.
 - **A session with no `gh`** (a cloud session that can push a branch but not reach GitHub's issues): its report is
   the body of its branch's last commit, under a line `Report:`; the machine that merges the branch puts it on the issue
@@ -342,7 +349,7 @@ Every commit carries what the agent work behind it cost, as trailers, and a repo
 - **One agent at a time in a clone.** Each clone has one Editor and one build folder; the PC has two clones (above).
 - `git status` is clean and you are on `develop`, up to date.
 - Run the baseline once and keep its output: the tests (`node tools/check/tests.mjs`), the scripted run (`tools/check/tour.mjs`),
-  `tools/make/build.mjs`, `tools/make/net.mjs <folder> 30`. If the baseline itself
+  `tools/make/build.mjs`, `tools/make/net.mjs <folder> 60`. If the baseline itself
   fails, fix that first or stop: do not build on a broken base.
 
 ## Sizes, from what tasks have taken (the curator, 2026-11-21)
@@ -402,7 +409,9 @@ the slow ones caught nothing a batch needed to know before it merged. The layers
 **when** each runs.
 
 **1. Each task, while it is built:** its own "Done when", the tests of what it touches, lint. Nothing slow. The core's
-tests of what it touches are its picked set (`node tools/check/picked.mjs --run`, below under "Without Unity").
+tests of what it touches are its picked set (`node tools/check/picked.mjs --run`, below under "Without Unity"),
+and the long tests that name it (T180): `node tools/check/long.mjs --run` on the committed tip, then `long.mjs --check`
+before saying it passed; a plain run's count leaves the long ones out, and its last line names those it skipped.
 
 **2. The batch, before it merges: the regression test, about 15 minutes.** Stack the tasks, then once on the lot:
 
@@ -483,11 +492,11 @@ change touches; the table says which. Say in the log which layers you ran
 | The core tests (`dotnet test core`; a task's own: `check/picked.mjs --run`) | 2.5 min on 4 cores, a test project a module side by side (T104; 6.9 as one project); the long ones (`--settings core/Tests/long.runsettings`) about 28 min on the Mac | the weather's and the sea's numbers, and the game's plain code without Unity | any change to code the core compiles: while working the picked projects (`picked.mjs --run`: a change in the ring of seven modules runs 14 of 18, about 2.5 min; one in goals, ship, sound, net or world's own tests seconds); before a merge, or once for a batch, the whole set; the long ones when the change touches what they test (storms, fog, calms, the weather's kinds, the path), and always in a batch merge and after it is pushed |
 | Tool tests (`node --test "tools/**/*.test.mjs"`) | seconds | the tools | any change under `tools/` |
 | Sailing's quick run without Unity (`node tools/check/sailing.mjs`, T16) | about 1.5 min on 4 cores, no Unity | sailing that got worse before an Editor is opened: the first crossing's time, speed and gust, a calm's coasting, the swell's roll and pitch by heading and the raft's way in it, each beside the Unity run's | any change to the boats, the hulls, the sea's waves or the starting wind; on a cloud builder it stands where the quick scripted run cannot; within 15% of the Unity run's times and speeds is the mark, but for two scenes named by T20 (measured again on 2026-11-21): the calm's coasting (Unity's is the glass skip point's own sea, a 1.56 m swell whose to and fro floors its tail, the core's the scripted run's 1.29 m swell: 10 to 40 s over by 29 to 55%, the first 10 s and the last 20 within 15%) and the way before the wind (B362 made every boat about twice as fast, the same code in both, and Unity's kept numbers were from before it, so the table read the core 102 to 133% over until B376 measured Unity again on the PC on 2026-12-03: Unity's raft makes 1.65 to 1.82 m/s down the wind and ends 1 to 13 degrees off it, the core's 1.92 to 2.07 and 2 to 19 degrees: over by 5 to 22%, the cause in Unity not found; T20's 0.89 to 0.97 against 1.05 to 1.13 were over by 15 to 27%). The table marks those lines "named (T20)". Not a stand-in for the Unity run: no land, dock or players' feet |
-| The quick scripted run (`check/tour.mjs quick`) | under 2 min | play that got worse | any change to play: boats, the player, the sea, the weather, the land, startup. Judge it line by line, not by the hash (T04) |
+| The quick scripted run (`check/tour.mjs quick`) | under 2 min | play that got worse | any change to play: boats, the player, the sea, the weather, the land, startup. Judge it line by line, not by the hash (T04). The nightly runs it twice on one build and fails if the two differ in any line but the slowest frame (`tour.mjs quick repeat 2`, B400) |
 | The full scripted run (`check/tour.mjs`) | about 3 min | the scenes the quick run leaves out (storms, swimming, washed up, the woven sail) | the change touches one of those scenes, or the quick run moved; and as every task's starting baseline, which catches what the task before it let through |
-| Build and two players (`make/build.mjs`, `make/net.mjs <folder> 30`) | 5 to 10 min | a build that will not start, two machines that disagree, saves | the change touches playing together, saves, settings, startup, the scene's builder, or adds a MonoBehaviour or an asset; and when no merge on your machine has run it in the last three merged tasks (the log's "Layers:" lines say) |
+| Build and two players (`make/build.mjs`, `make/net.mjs <folder> 60`) | 5 to 10 min | a build that will not start, two machines that disagree, saves | the change touches playing together, saves, settings, startup, the scene's builder, or adds a MonoBehaviour or an asset; and when no merge on your machine has run it in the last three merged tasks (the log's "Layers:" lines say) |
 | The guards (`check/guards.mjs`, T44) | about 25 min | a playtest problem come back; a proof a task once made that no longer holds | once a batch, and every night (T42); while working, the guards of what the task touches (`check/guards.mjs walk jump`) |
-| The golden views (`check/golden.mjs take`, then `compare`, T43) | about 5 min | a look that changed: the horizon, the fog, the light, a palm | once a batch, and every night; a view that moved goes in the log with its compare picture |
+| The golden views (`check/golden.mjs take`, then `compare`, T43) | about 5 min | a look that changed: the horizon, the fog, the light, a palm | once a batch, and every night; a view that moved goes in the log with its compare picture, a note; only one off the rails (black, blank, far past its limits, or most of the take moved at once) fails (T159) |
 | Frame rate (`measure/bench.mjs`) | 1 to 2 min a view | a slower frame | the change touches drawing or work done every frame: the views it touches, once; three times only if the first is within 7% of the line (the median of three may not be more than 7% below the tip's, nor any view more than 7% under its kept line, `tools/measure/bench-lines.txt`, T55) |
 | The spec's own "Done when" | varies | whether the task does what was asked | always |
 | Eyes and ears (pictures, recordings) | the user | how it looks and sounds | when the spec asks; never a reason to skip the numbers |
@@ -514,14 +523,21 @@ and the quick scripted run if game code came in; of the core's tests only those 
 At 03:00 the PC builds the tip in its own clone (`C:\Users\Andrew\Nightly\boatgame`) and runs the guards, a filmed
 playthrough of the problem areas, the golden views, two players, the frame rate and the logs' errors, when the tip
 has changed outside `docs/` since the last night (`tools/CLAUDE.md`, "The nightly run"). It never touches a builder's
-clone; it waits up to an hour for the graphics lock and otherwise skips the night, saying so in
+clone; it waits up to an hour for the graphics lock and for the PC to be given back (`desktop-lock.txt` empty or gone) and otherwise skips the night, saying so in
 `C:\Users\Andrew\Nightly\summary.md`. Builders: leave nothing holding the lock overnight.
+
+**Where it looks (T178):** the work line, `develop`, named once in `tools/lib/branches.mjs`. The scheduler's
+`C:\Users\Andrew\Nightly\nightly.cmd` (written by `node tools/make/nightly-install.mjs install`) moves the clone to
+`origin/develop` before it starts the clone's own `tools/make/nightly.mjs`, so a clone left on an old line comes back to
+it; a nightly on a retired line, or on a line that has not moved for three days, fails with a plain line in the summary
+(`FAILED: ...`) instead of skipping quietly. From 12-06 to 12-17 it skipped every night on the retired line; after a change to the line or to `nightly.cmd`'s making, run `nightly-install.mjs install` again.
 
 **What to do with a failure (the curator, each morning):** read the summary's last line. For each failure in the
 night's `index.html` (what failed is first): a guard that broke since last night names its task, so reopen that task
 or make a new one with the guard's number and film; a guard that fails as it did (a problem not yet fixed) needs
-nothing; a golden view that moved is shown to the user beside its approved picture, and is either a task or, if the
-user likes it, approved (`check/golden.mjs approve <view>`); two players not agreeing, a frame rate down over 7% (one round:
+nothing; a golden view that moved is the builder's to judge (the user, 2026-12-12): moved by what its task meant to change,
+it re-takes it (`check/golden.mjs approve <view>`, the before and after named in the commit); gone off the rails or
+moved by no change that explains it, it is a task; the user sees the views once a release (`tools/CLAUDE.md`, "The golden views"); two players not agreeing, a frame rate down over 7% (one round:
 measure again before believing it) or an error of ours in a log is a task. Send the user the failing stops' films.
 
 ## The report (in place of the log, T72)

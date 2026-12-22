@@ -9,6 +9,13 @@ public struct BirdAt
     public bool perched, diving;
 }
 
+public struct ColonyNow
+{
+    public Vector2 ground;
+    public Vector2? prey;
+    public float alarm;
+}
+
 public sealed class Colony
 {
     public static float Hour => Pace.HourSeconds;
@@ -158,6 +165,12 @@ public sealed class Colony
         return found;
     }
 
+    public const int Neighbours = 5;
+
+    public static int NeighbourCount(int count) => Mathf.Clamp(count - 1, 0, Neighbours);
+
+    public static int Neighbour(int bird, int k, int count) => (bird + 1 + k * Mathf.Max(1, (count - 1) / Neighbours)) % count;
+
     public const float FlightHours = 2.5f, Slack = 1.1f, CliffLow = 15f, CliffHigh = 70f;
     public const int CliffColony = 3;
 
@@ -189,11 +202,16 @@ public sealed class Colony
         far = kind.pirate ? Mathf.Lerp(nearest, Mathf.Min(nearest + kind.range * 0.12f, furthest), u) : Mathf.Lerp(Mathf.Min(Mathf.Max(nearest, kind.range * 0.4f), furthest), furthest, u);
     }
 
-    public BirdAt At(int bird, float hour, double clock, float storm, Vector2? prey = null)
+    public ColonyNow Now(float hour, double clock, float storm, Vector2? prey = null) =>
+        new() { ground = Fishing(clock, prey), prey = prey, alarm = hunter != null ? hunter.Alarm(hour, clock, storm) : 0f };
+
+    public BirdAt At(int bird, float hour, double clock, float storm, Vector2? prey = null) => At(bird, hour, clock, storm, Now(hour, clock, storm, prey));
+
+    public BirdAt At(int bird, float hour, double clock, float storm, in ColonyNow shared)
     {
-        var now = Round(bird, hour, clock, storm, prey);
+        var now = Round(bird, hour, clock, storm, shared.prey, shared.ground);
         if (hunter == null || now.doing == BirdDoing.Sheltering) return now;
-        float alarm = hunter.Alarm(hour, clock, storm);
+        float alarm = shared.alarm;
         alarm *= Mathf.SmoothStep(0f, 1f, (260f - new Vector2(now.at.x - roost.x, now.at.z - roost.z).magnitude) / 220f);
         if (alarm <= 0.01f) return now;
         float wide = Mathf.Lerp(10f, 38f, Seeded.Unit(seed, bird + 1, 16));
@@ -267,26 +285,26 @@ public sealed class Colony
 
     static float Rise(float up, float distance) => Mathf.Max(Mathf.Min(Mathf.Max(60f, 2f * Mathf.Abs(up)), distance), 1f);
 
-    BirdAt Round(int bird, float hour, double clock, float storm, Vector2? prey)
+    BirdAt Round(int bird, float hour, double clock, float storm, Vector2? prey, Vector2 ground)
     {
         var spot = Spot(bird);
         float leave = Leave(bird), home = Home(bird);
         if (storm > 0.45f) return Sitting(spot, BirdDoing.Sheltering);
         if (hour < leave || hour >= home) return Sitting(spot, BirdDoing.Roosting);
-        if (hourStandsStill) return Held(bird, hour, clock, prey, spot, leave, home);
+        if (hourStandsStill) return Held(bird, hour, clock, prey, ground, spot, leave, home);
         float hours = StreamHours, arrive = leave + hours, depart = Depart(bird);
-        if (hour < arrive) return Leaving(bird, clock, prey, spot, (hour - leave) / hours);
-        if (hour < depart) return Out(bird, hour, (hour - arrive) * (double)Hour, clock, prey, spot);
+        if (hour < arrive) return Leaving(bird, clock, ground, spot, (hour - leave) / hours);
+        if (hour < depart) return Out(bird, hour, (hour - arrive) * (double)Hour, clock, prey, ground, spot);
         double then = clock - (hour - depart) * (double)Hour;
-        var from = Out(bird, depart, (depart - arrive) * (double)Hour, then, prey, spot);
+        var from = Out(bird, depart, (depart - arrive) * (double)Hour, then, prey, kind.hunter ? ground : Fishing(then, prey), spot);
         return Homing(bird, from.at, kind.hunter ? from.at.y : Cruise(bird), spot, Mathf.Clamp01((hour - depart) / Mathf.Max(home - depart, 1e-4f)));
     }
 
-    BirdAt Held(int bird, float hour, double clock, Vector2? prey, Vector3 spot, float leave, float home)
+    BirdAt Held(int bird, float hour, double clock, Vector2? prey, Vector2 ground, Vector3 spot, float leave, float home)
     {
         float hours = StreamHours;
         bool morning = hour < leave + hours, evening = hour >= home - hours;
-        if (kind.hunter || (!morning && !evening)) return Out(bird, hour, clock + 60.0 + U(bird, 6) * (double)Day, clock, prey, spot);
+        if (kind.hunter || (!morning && !evening)) return Out(bird, hour, clock + 60.0 + U(bird, 6) * (double)Day, clock, prey, ground, spot);
         float through = morning ? (hour - leave) / hours : (hour - (home - hours)) / hours;
         if (U(bird, 14) < (morning ? 1f - through : through) * 0.85f) return Sitting(spot, BirdDoing.Roosting);
         float there = FlightSeconds, back = there / Slack;
@@ -300,12 +318,12 @@ public sealed class Colony
             t = 1f - t;
             doing = onward ? BirdDoing.Homing : BirdDoing.Outbound;
         }
-        return new BirdAt { at = Way(bird, spot, Fishing(clock, prey), t), doing = doing };
+        return new BirdAt { at = Way(bird, spot, ground, t), doing = doing };
     }
 
-    BirdAt Leaving(int bird, double clock, Vector2? prey, Vector3 spot, float p)
+    BirdAt Leaving(int bird, double clock, Vector2 ground, Vector3 spot, float p)
     {
-        var at = kind.hunter ? Vector3.Lerp(spot, Patrol(bird, clock), p) : Way(bird, spot, Fishing(clock, prey), p);
+        var at = kind.hunter ? Vector3.Lerp(spot, Patrol(bird, clock), p) : Way(bird, spot, ground, p);
         return new BirdAt { at = at, doing = BirdDoing.Outbound };
     }
 
@@ -341,7 +359,7 @@ public sealed class Colony
         return new Vector3(island.centre.x + Mathf.Cos(circling) * around, over, island.centre.y + Mathf.Sin(circling) * around);
     }
 
-    BirdAt Out(int bird, float hour, double seconds, double clock, Vector2? prey, Vector3 spot)
+    BirdAt Out(int bird, float hour, double seconds, double clock, Vector2? prey, Vector2 ground, Vector3 spot)
     {
         if (kind.hunter)
         {
@@ -354,7 +372,6 @@ public sealed class Colony
             }
             return hunt;
         }
-        var ground = Fishing(clock, prey);
         float height = Cruise(bird);
         if (kind.pirate)
         {

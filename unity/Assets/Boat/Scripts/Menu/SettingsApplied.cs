@@ -6,7 +6,12 @@ public static class SettingsApplied
 {
 #if UNITY_EDITOR
     static float editorScale = -1f;
+    static int editorSamples = -1;
 #endif
+
+    public static int SamplesDrawn => GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp ? urp.msaaSampleCount : 1;
+
+    public static int SamplesFor(bool smoothing) => smoothing ? 4 : 1;
 
     public static void Apply(bool screen = true)
     {
@@ -24,15 +29,21 @@ public static class SettingsApplied
             if (editorScale < 0f)
             {
                 editorScale = urp.renderScale;
+                editorSamples = urp.msaaSampleCount;
                 UnityEditor.EditorApplication.playModeStateChanged += change =>
                 {
                     if (change == UnityEditor.PlayModeStateChange.ExitingPlayMode && GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset back)
+                    {
                         back.renderScale = editorScale;
+                        back.msaaSampleCount = editorSamples;
+                    }
                 };
             }
 #endif
             float scale = Settings.Detail == 0 ? 0.75f : 1f;
             if (!Mathf.Approximately(urp.renderScale, scale)) urp.renderScale = scale;
+            int samples = SamplesFor(Settings.Smoothing);
+            if (urp.msaaSampleCount != samples) urp.msaaSampleCount = samples;
         }
         CloudFeature.FullDetail = Settings.Detail >= 2;
         GrassShells.Few = GrassPlan.FewAt(Settings.Detail);

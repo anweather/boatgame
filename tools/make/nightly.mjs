@@ -1,19 +1,19 @@
 #!/usr/bin/env node
-// The nightly run (T42): unattended on the PC, in its own clone of origin/develop (C:\Users\Andrew\Nightly\boatgame, never a builder's), only when there were changes since the last night (commits touching more than docs/; --force runs it anyway): the clone reset to the tip, its own Editor opened, a build, then the guards, the playthrough of the problem areas filmed, the golden views, two players (three at the dock are a guard), the frame rate and the errors in every game's log, each step with a deadline; a report folder a night (C:\Users\Andrew\Nightly\<date>\index.html: what failed first, each stop's film beside last night's, the views that moved, the numbers against last night's, the commits since) and a line in summary.md. Takes the graphics lock (waiting at most an hour for a builder's work, else the night is skipped and says so) and leaves nothing running.
+// The nightly run (T42): unattended on the PC, in its own clone of origin/develop (C:\Users\Andrew\Nightly\boatgame, never a builder's), only when there were changes since the last night (commits touching more than docs/; --force runs it anyway): the clone reset to the tip, its own Editor opened, a build, then the guards, the playthrough of the problem areas filmed, the golden views, the quick scripted run twice (failing if the two differ, B400), two players (three at the dock are a guard), the frame rate and the errors in every game's log, each step with a deadline; a report folder a night (C:\Users\Andrew\Nightly\<date>\index.html: what failed first, each stop's film beside last night's, the views that moved, the numbers against last night's, the commits since) and a line in summary.md. Takes the graphics lock (waiting at most an hour for a builder's work, else the night is skipped and says so) and leaves nothing running.
 import { execFileSync, spawn } from 'node:child_process';
 import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { holder, stale, lockFile } from '../lib/lock.mjs';
-import { report, summaryLine, nightOf, gitChanges, benchRows, checksOf, bisectPlan, bisectHtml, waitedForLock, editorsOf } from '../lib/nightly.mjs';
+import { report, summaryLine, nightOf, gitChanges, benchRows, checksOf, bisectPlan, bisectHtml, waitedForLock, listedGuards, editorsOf, lineFault, desktopHolder, desktopLockFile } from '../lib/nightly.mjs';
 import { linesFile, loadLines } from '../lib/benchlines.mjs';
 import { developBranch } from '../lib/branches.mjs';
 
-const usage = `node tools/make/nightly.mjs [--force] [--home <folder>] [--only build,guards,playthrough,golden,net,bench] [--no-fetch] [--prepare]
-node tools/make/nightly.mjs --after-batch [--branch <b>] [--only build,core,guards,tour,golden,net,bench] [--guards a,b] [--force] [--fresh]
+const usage = `node tools/make/nightly.mjs [--force] [--home <folder>] [--only build,guards,playthrough,golden,repeat,net,bench] [--no-fetch] [--prepare]
+node tools/make/nightly.mjs --after-batch [--branch <b>] [--only build,editor,core,guards,tour,golden,net,bench] [--guards a,b] [--force] [--fresh]
     the nightly run (T42); started by Windows Task Scheduler at 03:00 (node tools/make/nightly-install.mjs).
-    --after-batch (T64): the slow set on the tip after a batch's push (the core's long set, every guard, the full
+    --after-batch (T64): the slow set on the tip after a batch's push (the Editor's tests, every class, T96; the core's long set, every guard, the full
     scripted run, the golden views, two and three players, and three rounds of the frame rate only when no other
     clone's tool has held the graphics lock in the last ten minutes; no playthrough films), taking the graphics lock a
     step at a time (a guard at a time) so a builder's tools take their turn; names, for each check that fails, the
@@ -72,14 +72,20 @@ function runCommand(label, exe, a, shown, { timeoutMinutes = 30, log = null, cwd
   });
 }
 
+function guardsAsked(named = []) {
+  if (named.length) return named;
+  try { return listedGuards(execFileSync(node, [path.join(clone, 'tools', 'check', 'guards.mjs'), '--list'], { cwd: clone, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })); } catch { return null; }
+}
+
 function readJson(file, d = null) { try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return d; } }
 
 async function lockFree(minutes) {
   const end = Date.now() + minutes * 60000;
   for (;;) {
     const h = holder(lockFile());
-    if (!h || stale(h)) return true;
-    if (Date.now() > end) return `${h.folder} (${h.tool}, pid ${h.pid}) held the graphics lock all ${minutes} min`;
+    const desk = existsSync(desktopLockFile) ? desktopHolder(readFileSync(desktopLockFile, 'utf8')) : null;
+    if ((!h || stale(h)) && !desk) return true;
+    if (Date.now() > end) return desk ? `the PC was lent all ${minutes} min (desktop-lock.txt: ${desk})` : `${h.folder} (${h.tool}, pid ${h.pid}) held the graphics lock all ${minutes} min`;
     await new Promise((r) => setTimeout(r, 30000));
   }
 }
@@ -129,8 +135,8 @@ async function main() {
   if (args.includes('--prepare')) {
     freshClone();
     git('fetch', '--quiet', 'origin', branch);
-    git('reset', '--hard', '--quiet', `origin/${branch}`);
-    say(`the clone ready at ${git('rev-parse', '--short', 'HEAD')}: ${clone}`);
+    git('checkout', '--quiet', '--force', '-B', branch, `origin/${branch}`);
+    say(`the clone ready on ${branch} at ${git('rev-parse', '--short', 'HEAD')}: ${clone}`);
     return 0;
   }
   if (!args.includes('--inside') && afterBatch) return outsideAfterBatch();
@@ -142,6 +148,12 @@ async function main() {
     const last = readJson(lastFile, {});
     const tip = git('rev-parse', `origin/${branch}`);
     const changes = last.commit ? gitChanges(git('log', '--format=%H %s', `${last.commit}..${tip}`, '--', '.', ':(exclude)docs')) : ['(the first night)'];
+    const fault = lineFault({ branch, tipTime: git('log', '-1', '--format=%cI', tip) });
+    if (fault && !changes.length) {
+      appendFileSync(summary, `- ${night}: FAILED: ${fault}\n`);
+      say(`FAILED: ${fault}`);
+      return 1;
+    }
     if (!changes.length && !args.includes('--force')) {
       appendFileSync(summary, `- ${night}: no changes since ${last.commit.slice(0, 7)}, skipped\n`);
       say('no changes since the last night (but in docs/): skipped');
@@ -227,6 +239,7 @@ async function insideAfterBatch() {
     steps.open = await run('the Editor', 'make/reopen.mjs', ['open'], { timeoutMinutes: 60 });
     if (wanted('build')) steps.build = await run('the build', 'make/build.mjs', [], { timeoutMinutes: 40, log: path.join(out, 'build.log') });
     const built = existsSync(path.join(clone, 'unity', 'Builds', 'Windows', 'Boat.exe'));
+    if (wanted('editor')) steps.editor = await run("the Editor's tests, every class and its long tests", 'check/tests.mjs', ['--all', '--quiet'], { timeoutMinutes: 90, log: path.join(out, 'editor.log') });
     if (wanted('core')) steps.corePlain = await runCommand('the core plain set', 'dotnet', ['test', 'core'], 'dotnet test core', { timeoutMinutes: 30, log: path.join(out, 'core-plain.log') });
     if (wanted('core')) steps.faults = await run('the planted faults, each caught by a core test', 'check/faults.mjs', ['--out', path.join(out, 'faults.md')], { timeoutMinutes: 40, log: path.join(out, 'faults.log') });
     if (wanted('core')) steps.core = await run('the core long set, but the classes that passed here on the same inputs', 'check/picked.mjs', ['--all', '--long', '--run', ...(args.includes('--fresh') ? ['--fresh'] : [])], { timeoutMinutes: 90, log: path.join(out, 'core.log') });
@@ -238,7 +251,7 @@ async function insideAfterBatch() {
     }
     await run('the Editor closed', 'make/reopen.mjs', ['close'], { timeoutMinutes: 5 });
     if (wanted('net') && built) {
-      for (const [mode, secs, three] of [['plain', 40, false], ['hands', 120, false], ['plain', 40, true]]) {
+      for (const [mode, secs, three] of [['plain', 60, false], ['hands', 120, false], ['plain', 60, true]]) {
         const key = `net-${mode}${three ? '-three' : ''}`;
         steps[key] = await run(`${three ? 'three' : 'two'} players, ${mode}`, 'make/net.mjs', [path.join(out, 'net', key.slice(4)), String(secs), 'local', ...(mode === 'plain' ? [] : [mode]), ...(three ? ['--three'] : [])], { timeoutMinutes: 8, log: path.join(out, `${key}.log`) });
       }
@@ -259,7 +272,7 @@ async function insideAfterBatch() {
   const allPasses = readJson(passesFile, {});
   const passes = allPasses[branch] ?? {};
   const commits = last.commit ? git('log', '--format=%h %s', `${last.commit}..${tip}`) : git('log', '-10', '--format=%h %s');
-  const r = report({ out, before, night: `${night} (after a batch)`, tip, commits, steps, minutes, clone, branch, lines: loadLines(linesFile(clone)) });
+  const r = report({ out, before, night: `${night} (after a batch)`, tip, commits, steps, minutes, clone, branch, lines: loadLines(linesFile(clone)), asked: steps.guards ? guardsAsked(guardsNamed) : null });
   const plan = bisectPlan(checksOf(r.night), passes, tip);
   const count = (base) => { if (!base) return 'all'; try { return `${git('rev-list', '--count', `${base}..${tip}`)} (${base.slice(0, 7)}..${tip.slice(0, 7)})`; } catch { return `${base.slice(0, 7)}..${tip.slice(0, 7)}`; } };
   for (const p of plan.plans) say(`failed: ${p.check}; since its last pass here: ${count(p.base)}${p.command ? `; bisect: ${p.command}` : '; it has not passed here before: nothing to bisect from'}`);
@@ -293,8 +306,9 @@ async function inside() {
       steps.golden = await run('the golden views compared', 'check/golden.mjs', ['compare', path.join(out, 'golden'), '--out', path.join(out, 'golden', 'compare')], { timeoutMinutes: 5, log: path.join(out, 'golden.log') });
     }
     await run('the Editor closed', 'make/reopen.mjs', ['close'], { timeoutMinutes: 5 });
+    if (wanted('repeat') && built) steps.repeat = await run('the quick scripted run twice, the same both times', 'check/tour.mjs', ['quick', 'repeat', '2'], { timeoutMinutes: 70, log: path.join(out, 'repeat.log') });
     if (wanted('net') && built) {
-      for (const [mode, secs] of [['plain', 40], ['hands', 120]]) {
+      for (const [mode, secs] of [['plain', 60], ['hands', 120]]) {
         steps[`net-${mode}`] = await run(`two players, ${mode}`, 'make/net.mjs', [path.join(out, 'net', mode), String(secs), 'local', ...(mode === 'plain' ? [] : [mode])], { timeoutMinutes: 8, log: path.join(out, `net-${mode}.log`) });
       }
     }
@@ -308,7 +322,7 @@ async function inside() {
   const minutes = (Date.now() - t0) / 60000;
   const before = last.folder && existsSync(last.folder) ? last.folder : null;
   const commits = last.commit ? git('log', '--format=%h %s', `${last.commit}..${tip}`) : git('log', '-10', '--format=%h %s');
-  const r = report({ out, before, night, tip, commits, steps, minutes, clone, branch, lines: loadLines(linesFile(clone)) });
+  const r = report({ out, before, night, tip, commits, steps, minutes, clone, branch, lines: loadLines(linesFile(clone)), asked: steps.guards ? guardsAsked() : null });
   writeFileSync(path.join(out, 'index.html'), r.html);
   writeFileSync(path.join(out, 'night.json'), JSON.stringify(r.night, null, 1));
   appendFileSync(summary, `${summaryLine(r.night, out)}\n`);

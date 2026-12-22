@@ -105,3 +105,13 @@ test("the arrive guard holds the game's own long frames to a sixtieth of a secon
   assert.match(both.lines[0], /the game's own slowest frame 28\.5 ms \(1 of its own over 16\.6 ms\)/);
   assert.ok(Number.isNaN(judged([]).value));
 });
+
+test('a guard last night had and tonight lacks is NOT RUN, not left out (#1391)', () => {
+  const r = compare([{ name: 'a', pass: true, value: 1 }], [{ name: 'a', pass: true, value: 1 }, { name: 'b', task: 'B1', what: 'w', unit: 'm', pass: true, value: 2 }]);
+  assert.deepEqual(r.map((x) => [x.name, x.change, x.pass]), [['a', 'same', true], ['b', 'not run', false]]);
+  assert.equal(r[1].notRun, true);
+  assert.equal(r[1].before, 2);
+  assert.equal(r[1].task, 'B1');
+  const asked = compare([{ name: 'a', pass: true }], [{ name: 'b', pass: true }], ['a', 'c']);
+  assert.deepEqual(asked.map((x) => [x.name, x.change]), [['a', 'new'], ['c', 'not run']]);
+});

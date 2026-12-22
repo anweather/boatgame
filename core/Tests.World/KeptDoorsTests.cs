@@ -35,4 +35,17 @@ public class KeptDoorsTests
         Assert.IsTrue(KeptDoors.SameCity(Mawas, Mawas + new Vector2(KeptDoors.SameCityWithin * 0.7f, KeptDoors.SameCityWithin * 0.7f)));
         Assert.IsFalse(KeptDoors.SameCity(Mawas, Mawas + new Vector2(KeptDoors.SameCityWithin + 1f, 0f)));
     }
+
+    [Test]
+    public void TheHostTellsItsKeptDoorsAgainEveryFewSecondsSoAFriendWhoJoinsLateHasThem()
+    {
+        var kept = new KeptDoors();
+        kept.Keep(Mawas, 4, true, 1);
+        kept.Keep(Mawas + new Vector2(3000f, 0f), 9, false, 2);
+        var told = new System.Collections.Generic.List<int>();
+        Assert.AreEqual(2, kept.TellAgain(0.0, d => told.Add(d.doorway)));
+        Assert.AreEqual(0, kept.TellAgain(KeptDoors.ToldAgainEvery * 0.5, d => told.Add(d.doorway)), "not again so soon");
+        Assert.AreEqual(2, kept.TellAgain(KeptDoors.ToldAgainEvery, d => told.Add(d.doorway)));
+        Assert.AreEqual(new[] { 4, 9, 4, 9 }, told.ToArray());
+    }
 }

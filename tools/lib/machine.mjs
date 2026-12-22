@@ -59,6 +59,8 @@ export function machine(platform = process.platform, home = homedir(), repo = ro
 
 export const here = (() => { try { return machine(); } catch (e) { return new Proxy({}, { get() { throw e; } }); } })();
 
+export const python = process.platform === 'win32' ? 'python' : 'python3';
+
 export const builtHere = (() => { try { machine(); return true; } catch { return false; } })();
 
 export const noBuildHere = builtHere ? false : 'skipped: no build for this machine';
@@ -140,7 +142,9 @@ export function clearStalePsoLibrary(game = here.game, temp = here.gameTemp) {
 export function startGame(args, { game = here.game, saves } = {}) {
   if (!existsSync(game)) throw new Error(`no build at ${game}: node tools/make/build.mjs first`);
   clearStalePsoLibrary(game);
-  return spawn(game, withOwnSaves(args, saves), { stdio: 'ignore' });
+  const more = (process.env.BOAT_GAME_ARGS ?? '').split(/\s+/).filter(Boolean);
+  const fresh = args.includes('-continue') ? args.filter((a) => a !== '-continue') : [...args, '-new-game'];
+  return spawn(game, withOwnSaves([...fresh, ...more], saves), { stdio: 'ignore' });
 }
 
 export function runGame(args, { timeoutSeconds, game = here.game, saves } = {}) {

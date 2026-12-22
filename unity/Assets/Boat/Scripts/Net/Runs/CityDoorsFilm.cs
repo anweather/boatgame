@@ -20,7 +20,7 @@ public static class CityDoorsFilm
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Listen()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         if (System.Array.IndexOf(args, TestFlag) < 0 && System.Array.IndexOf(args, FilmFlag) < 0) return;
         CityScene.Ready -= OnReady;
         CityScene.Ready += OnReady;
@@ -32,7 +32,7 @@ public static class CityDoorsFilm
     {
         if (!c.Arrived || begun) return;
         begun = true;
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), FilmFlag) >= 0) CityWalk.Begin(new List<Vector3>()).StartCoroutine(Timed(c));
+        if (CommandLine.Has(FilmFlag)) CityWalk.Begin(new List<Vector3>()).StartCoroutine(Timed(c));
         else CityWalk.Begin(new List<Vector3>()).StartCoroutine(TwoPlayers(c));
     }
 

@@ -93,13 +93,25 @@ public sealed class FloraStand
 
     static void Meshes()
     {
-        if (meshes != null && meshes[0] != null) return;
+        foreach (var _ in MeshesInParts(double.MaxValue)) { }
+    }
+
+    public static System.Collections.IEnumerable MeshesInParts(double msAFrame)
+    {
         Prepare();
-        meshes = new Mesh[shapes.Length * 2];
+        if (meshes == null || meshes.Length != shapes.Length * 2) meshes = new Mesh[shapes.Length * 2];
+        long from = GameClock.Ticks;
+        double most = msAFrame * GameClock.TicksASecond / 1000.0;
         for (int i = 0; i < shapes.Length; i++)
         {
+            if (meshes[i * 2] != null && meshes[i * 2 + 1] != null) continue;
             meshes[i * 2] = PlantStand.Make(shapes[i].whole, shapes[i].kind + " " + shapes[i].shape);
             meshes[i * 2 + 1] = PlantStand.Make(shapes[i].plain, shapes[i].kind + " " + shapes[i].shape + " plain");
+            if (i + 1 < shapes.Length && GameClock.Ticks - from >= most)
+            {
+                yield return null;
+                from = GameClock.Ticks;
+            }
         }
     }
 

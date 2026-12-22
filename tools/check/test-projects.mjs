@@ -13,6 +13,8 @@ node tools/check/test-projects.mjs --write   core/GameModules.props made again f
 node tools/check/test-projects.mjs --table   each project's modules beyond its own and those the map lets it use, with the reasons`;
 const args = process.argv.slice(2);
 if (!args.length || args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(args.length ? 0 : 1); }
+const unknown = args.filter((a) => !['--check', '--write', '--table', '--help', '-h'].includes(a));
+if (unknown.length) { console.error(`unknown option ${unknown.join(' ')}\n${usage}`); process.exit(1); }
 const ctx = load(root);
 const read = (f) => ctx.now(f);
 const all = { ...ctx, read };

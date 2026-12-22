@@ -32,7 +32,16 @@ public interface ISharedWorld
     void Patches(byte[] message);
     void PatchesAsk();
     void PatchDeed(int deed, Vector3 local, float reach);
+    void ThingPatches(string thing, byte[] message);
+    void ThingPatchesAsk(string thing);
+    void Chance(int kind, long place, double began, double settles, double quietUntil, int bitesHarmless);
+    void LineState(string boat, bool trailed, bool baited, bool hooked);
+    void HaulLine(string boat);
+    void LineChafed(string boat, int mast, float chafe, bool parted, int knots);
+    void KnotLine(string boat, int mast);
     void BellRung(bool brought);
+    void PoleBlow(int kind, Vector3 at, float strength);
+    void IcebergKnock(Vector3 at, float closing, float beam);
     void Switch(int kind);
     void SwitchSound(int kind);
     void Deed(int deed, float hour, Vector2 place);
@@ -82,7 +91,16 @@ public sealed class Alone : ISharedWorld
     public void Patches(byte[] message) { }
     public void PatchesAsk() { }
     public void PatchDeed(int deed, Vector3 local, float reach) { }
+    public void ThingPatches(string thing, byte[] message) { }
+    public void ThingPatchesAsk(string thing) { }
+    public void Chance(int kind, long place, double began, double settles, double quietUntil, int bitesHarmless) { }
+    public void LineState(string boat, bool trailed, bool baited, bool hooked) { }
+    public void HaulLine(string boat) { }
+    public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) { }
+    public void KnotLine(string boat, int mast) { }
     public void BellRung(bool brought) { }
+    public void PoleBlow(int kind, Vector3 at, float strength) { }
+    public void IcebergKnock(Vector3 at, float closing, float beam) { }
     public void Switch(int kind) { }
     public void SwitchSound(int kind) { }
     public void Deed(int deed, float hour, Vector2 place) { }
@@ -103,13 +121,13 @@ public static class Shared
 
     public static bool Joined => Send.Joined;
 
-    public static bool Keeper => !Send.Joined || Send.Host;
+    public static bool Keeper => SharedRoles.Keeper(Send.Joined, Send.Host);
 
     public static int Me => Send.Joined ? Send.Me : 0;
 
-    public static bool Together => Send.Together;
+    public static bool Together => SharedRoles.Together(Send.Joined, Send.Together);
 
-    public static bool Crew => Send.Together && !Send.Host;
+    public static bool Crew => SharedRoles.Crew(Send.Joined, Send.Together, Send.Host);
 
     public static ISharedDoors Doors;
 
@@ -127,14 +145,20 @@ public static class Shared
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY DOOR {0} swung {1} by a crew member at the city by ({2:0}, {3:0}), kept by the host, whose doors there are not made ({4} kept)", doorway, open ? "open" : "shut", city.x, city.y, DoorsKept.Count));
     }
 
+    public static void TellKeptAgain()
+    {
+        if (Together && Keeper) DoorsKept.TellAgain(GameClock.Now, k => Send.DoorSwung(k.city, k.doorway, k.open, k.under));
+    }
+
     public static void DoorShown(Vector2 city, int doorway, bool open, int under)
     {
         if (Doors != null && Doors.Holds(city)) Doors.Shown(doorway, open, under);
         else DoorsKept.Keep(city, doorway, open, under);
     }
 
-    public static System.Func<int> IslandsHere;
-    public static System.Action<int> IslandsFollow;
+    public static System.Func<long> IslandsHere;
+    public static System.Action<long> IslandsFollow;
+    public static System.Action<double, Vector2[], System.Action> LeapTogether;
 }
 
 public enum CharmKind

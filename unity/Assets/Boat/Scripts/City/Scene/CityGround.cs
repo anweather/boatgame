@@ -34,6 +34,7 @@ public static class CityGround
             CityPaving.Surface.Worn => worn,
             CityPaving.Surface.Square => square,
             CityPaving.Surface.Planked => deck,
+            CityPaving.Surface.Wall => wall,
             _ => paved,
         };
     }
@@ -44,18 +45,7 @@ public static class CityGround
 
     static Material MaterialOf(Looks? looks, CityPaving.Surface s, string theme) => looks is { } l ? (Cobbles(theme) && CobblesOf(s) is { } rough ? Cobbled(KitDrawn.Material(l.Of(s)), s, rough) : KitDrawn.Material(l.Of(s))) : Material(LookOf(s));
 
-    public static BoneCobbles.Rough? CobblesOf(CityPaving.Surface s) => s switch
-    {
-        CityPaving.Surface.Paved => BoneCobbles.Street,
-        CityPaving.Surface.Trodden => BoneCobbles.Lane,
-        CityPaving.Surface.Worn => BoneCobbles.Worn,
-        CityPaving.Surface.Square => BoneCobbles.Square,
-        CityPaving.Surface.Path => BoneCobbles.Path,
-        CityPaving.Surface.Green => BoneCobbles.Green,
-        CityPaving.Surface.Bare => BoneCobbles.Bare,
-        CityPaving.Surface.Smooth => BoneCobbles.Smooth,
-        _ => null,
-    };
+    public static BoneCobbles.Rough? CobblesOf(CityPaving.Surface s) => BoneCobbles.Of(s);
 
     public const int CobbleSeed = 151;
     static readonly Dictionary<CityPaving.Surface, Material> cobbled = new();

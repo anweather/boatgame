@@ -58,7 +58,7 @@ public class TestGroundPart : ScenePart
         Object.DestroyImmediate(figure.GetComponent<Collider>());
         figure.transform.position = new Vector3(FigureAt.x, TestGround.Height(FigureAt.x, FigureAt.y) + FigureHigh * 0.5f, FigureAt.y);
         figure.transform.localScale = new Vector3(0.45f, FigureHigh * 0.5f, 0.45f);
-        figure.GetComponent<MeshRenderer>().sharedMaterial = SceneKit.Mat("Workbench figure", SceneKit.Lit(), new Color(0.75f, 0.35f, 0.2f));
+        figure.GetComponent<MeshRenderer>().sharedMaterial = SceneKit.Mat("Workbench figure", SceneKit.Kit(), new Color(0.75f, 0.35f, 0.2f));
         var cam = new GameObject(CameraName).AddComponent<Camera>();
         var eye = new Vector3(200f, TestGround.Height(200f, 120f) + 1.7f, 120f);
         cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(new Vector3(230f, eye.y, 260f) - eye));

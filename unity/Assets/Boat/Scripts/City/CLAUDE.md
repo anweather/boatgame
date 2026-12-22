@@ -1,8 +1,8 @@
 # City: a great city in play
 
 The nine cities are planned in the core (`../IslandMaker/CLAUDE.md`: `CityLayouts.Lay` makes `IslandSites.city`, a
-`CityPlan`; C35 to C37). This folder draws one in play. The `city` module uses `world landplan save sky far sea look land
-islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses it (the Debug page's row); the player's code never names it (the curator's ruling): the city stands the player through `LandCrew`, the face the player fills for the land, and its walker (`CityWalk`) is in the `measure` module (`tools/work/modules.txt`).
+`CityPlan`; C35 to C37). This folder draws one in play. The `city` module uses `world landplan paths save sky air far sea look land
+islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (talk and goals for its people, C57); `menu` uses it (the Debug page's row); the player's code never names it (the curator's ruling): the city stands the player through `LandCrew`, the face the player fills for the land, and its walker (`CityWalk`) is in the `measure` module (`tools/work/modules.txt`).
 
 ## Its own scene first (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first")
 
@@ -76,7 +76,7 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   ground already runs down it) is drawn as an open shed on posts down its bed, each post on its own ground, its roof
   over the head by the ship's height, with the ship's cradle from `shipFrom` to `shipTo` at her keel's heights (keel
   blocks every 2 m, a shore either side every 4 m, the kit's log look; `CityBlocks.Slipway`). A floating yard is drawn
-  as before. `CityScene.LayInYard` lays a boat afloat off the slip's ways, her stern at its foot, heading out along
+  as before. `CityBoats.LayInYard` lays a boat afloat off the slip's ways, her stern at its foot, heading out along
   the slip, when the plan says the slip holds her and the ground as drawn is 2.5 m or more under the sea under all of
   her (`YardDeepest`, `ShallowestUnder`), and says why not otherwise.
 - **Squares and doors (C42):** only the market's square is paved (`CityPaving.Paved`: a `CityArea` of kind
@@ -96,7 +96,7 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   market and on to the place farthest from that (`CityNetwork.Farthest`; 1,652 m apart by the streets, the core's
   `CityPlanTests.TheRouteBetweenTheCitysTwoFarthestPlacesIsItsWalk`).
 
-- The boats at the quay (`city.mjs --boats`, `CityScene.LayAtQuay`; the scene holds the own rafts' part for the ship):
+- The boats at the quay (`city.mjs --boats`, `CityBoats.LayAtQuay`; the scene holds the own rafts' part for the ship):
   the raft, the canoe and the ship each laid alongside the quay's end and stepped ashore from (walked and jumped for the
   quay's deck) 5 of 5; the ship reaches 2.2 m under the sea in water 3.6 m deep at its shallowest along her.
 - The slowest frames, named (not yet held; `CityScene.Watch`, a build started with `-city -city-walk` walks the route by
@@ -127,8 +127,35 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   its middle sagged under the fill's flat top, so the island's road look showed through it. Its texture is tiled by
   the world's metres (`CityPaving.Tiled`, 4 m), not stretched across the street. `city.mjs` prints the solid ground
   against the paving at every street point (0 of 4,769 over it).
+- **The market's square and the open plots (C45, round 2):** their unpaved ground (`Surface.Bare`, C53's worn earth) is
+  trodden shingle and bone grit with broken bone in it (`BoneCobbles.Bare`: 30% earth in its joints, a fifth of its
+  pieces left), not the reddish-brown earth before (80% `Earth`): the whalefall has no soil (`materials.md`).
+  `unity/Builds/pictures/C45/round1/` against `before/`.
 - Pictures: `unity/Builds/pictures/C45/paving-before-after.png`. Left: a thin band at the seaward edge of the main
   street on its fill where the bank shows past the kerb.
+
+## A level street's raised side is a low wall (C93, the user: "low bone walls")
+
+- Where a street laid level (C85's beds, `CityStreet.level`) stands over the ground beside it, each side down to the
+  ground is drawn in its own surface (`CityPaving.Surface.Wall`, the city's wall look, `KitGround.wall`), not as the
+  kerb's or the street's face as before. In the bone city it is a dry-laid retaining wall of coursed vertebrae
+  (`BoneCobbles.Wall`: the kit's own courses, 0.43 m high and 0.62 m long as the oil seller's and the bone store's,
+  tight dark joints, now and then a vertebra end-on), painted from numbers like the setts (`BoneCobbles.Courses`), its
+  courses level whatever the street's slope; the vertebra kerb along the street's edge is its coping. Variations
+  pictured for the user (`unity/Builds/pictures/C93/C93-wall-variations.png`: the kit's courses, bigger drums,
+  end-on, weathered); the kit's courses taken. Mawas: 8,042 m of street side standing 0.3 m or more over its ground
+  (`CityPaving.walled`, printed by `city.mjs`), all drawn as the wall. `CityPavingTests`; pictures from 30 m up, the
+  street and below its side (`city.mjs` views `raised-30m`, `raised-street`, `raised-below` on Kaliduth Street at
+  its highest side, and `market-30m`): `unity/Builds/pictures/C93/C93-before-after.jpg`.
+
+## Ground raised out of the sea looks like ground (C48)
+
+- On an island a city has filled (`IslandShape.banks`), a point of the ground's grid under the sea but within
+  `MadeGround.BankToe` (3 m) of it and beside a point over it takes the beach's look (`MadeGround.BesideLand`), not the
+  sea's: the ground between them rises up to 2.8 m within a 4 m cell, and drawn half in the sea floor's colour, a fill's
+  flank showed washed white beside the main street. Mawas: 183 places (2 m apart) drawn 0.2 m or more over the sea
+  looked like the sea, 0 after (`FilledGroundLookTests`: 85 on the core's grid before). Every other island's coast is
+  as it was. `unity/Builds/pictures/C48/C48-before-after.jpg`.
 
 ## Its hinterland's farmsteads (C96, the user: "Yes, city pieces")
 
@@ -203,19 +230,23 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   street counts (the square is open ground). No colliders. Drawn in 64 m tiles (`Tile`), a mesh a look a tile
   (`KitDrawn`), each tile split by its pieces' size (F51: a piece's longest side, in `SmallLevels.SizeClasses` to
   1, 2 and 4 m), each class dither cross-faded to nothing at its line from the tile's middle (`SmallLevels.LineOf` of
-  the class's top: 150, 300 and 600 m; `SmallStandIns`), a larger piece (the jaw gate, the racks) culled under
-  `CullUnder` of the screen's height as before (a `LODGroup`). `-no-small-standins` draws every class as the largest.
+  the class's top: 150, 300 and 600 m; `SmallStandIns`), a larger piece (the jaw gate, the racks) drawn to
+  `StandIns.CityPlain` (600 m, a `LODGroup`). `-no-small-standins` draws every class as the largest.
 - Seen (Mac, seed 13): 1 jaw gate, 1 censer, 1 harpoon rack, 1 well-head, 12 stalls, 13 bollards, 29 benches, 3
   troughs, 67 lamps in 27 tiles; 26 moved, 55 left out (54 of them lamps and benches that lie within the main street's
   own width as the plan places them: the plan's question, for the core); 0 within a street's width or a doorway after.
-  The walk reaches its end dry. A build at 1280x720: on the main street the middle 18.8 ms, the worst 26.5 (19.0 and
+  The walk reaches its end dry. **Round the market hall (C45, round 2):** the market's hall stands across the main street
+  where the plan's market is (Mawas: 99 m from the quay); a route through it goes round it by its shorter side
+  (`CityBlocks.RoundTheMarket`, its corners `RoundBy` 2 m past `MarketClear`), as a walker would: the scripted walk
+  (`city.mjs --walk`) and the two-player walk (`net.mjs ... citywalk`) were stuck at its side, 121 m in, and now reach
+  their ends (1,802 m; both players at Samer Rib). `CityBlocksTests`. A build at 1280x720: on the main street the middle 18.8 ms, the worst 26.5 (19.0 and
   27.2 before); in the market (a new stand) the middle 11.9, the worst 21.5. Pictures:
   `unity/Builds/pictures/C45/C45-before-after.png`.
 
 ## Its bones (C49, the user: "more curve and more taper")
 
 - **Every bone of every recipe changes together, and no recipe had to:** the drawer (`KitMesh`) draws a box or round
-  post in a bone look (`KitMesh.Bones`: `bone.rib`, `bone.vertebra`) as that bone fitted in it: a rib a rod of 8 sides,
+  post in a bone look (the look's own `CityLook.Bone`, C173: `bone.rib`, `bone.vertebra`) as that bone fitted in it: a rib a rod of 8 sides,
   oval as its box, thick at its lower end and tapering to its tip, its heads swollen and a long one bowed; a vertebra a
   waisted drum with stubs of its two side processes and its spine. `KitParts.Arch` is two ribs, one from each foot, in
   short segments tapering to 0.6 of the foot at the crown, each running a little past it so they meet and cross at their
@@ -238,7 +269,7 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   texture (`KitDrawn.Paletted`). The street furniture's tiles are drawn to 600 m and the street signs to 150 m, faded
   the same way (before: every sign's four draws and the furniture to the island's line). Rik (seed 1): 79 tiles; whole
   1,453 draws, 3.59 M triangles; plain 73 draws, 667,004 triangles; block 73 draws, 6,082 triangles, 0.4 MB
-  (`CITY WEIGHED levels`, logged with every lay). C31's block bar is 30 draws: a draw a 64 m tile is 73; meeting it
+  (`CITY WEIGHED levels`, logged with `-city-weigh` since #1507: summing it was a 20 ms frame on arriving). C31's block bar is 30 draws: a draw a 64 m tile is 73; meeting it
   wants blocks merged by quarter, whose hand-over would then be measured from the quarter, not the tile. Seen (Mac
   build, Rik from the sea toward home, 2560x1440): at 600 m draws 2,150 to 1,050 and triangles 11.3 M to 8.7 M; at
   1.5 km 3,115 to 1,381 and 8.5 M to 6.6 M; frame times within noise (the views are bound by the graphics card, about
@@ -249,7 +280,7 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   at the frame's corner. The bench's city views nearer than about 1 km put the eye under the island's land, so their
   pictures show the sea (before and after alike). Pictures `unity/Builds/pictures/F47/` (not in git).
 - **A shingle roof's facets meet:** each runs on past its upper end toward the bend or the ridge (`KitParts.ShingleRoof`:
-  before, a V gap opened on the outer face at every bend and the ridge; `KitMeshTests.AShingleRoofsFacetsMeetAtEveryBendAndTheRidge`).
+  before, a V gap opened on the outer face at every bend and the ridge; `KitShapesTests.AShingleRoofsFacetsMeetAtEveryBendAndTheRidge`).
 - Pictures: `unity/Builds/pictures/C49/C49-sheet.png` (a rib arch, the stool, the bollard and the jaw gate before and
   after beside the figure; the rib house, kelp hut, workshop and stall after); `kit.mjs --bones`.
 
@@ -258,13 +289,14 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
 | Assembly | Folder | Uses | Who may name it |
 |---|---|---|---|
 | `Boat.World` | `Scripts/World/` (`World`, `Seeded`, `GameClock`, `Cost`, `Every`, `MenuRows`) | nothing | anyone |
-| `Boat.IslandMaker` | `Scripts/IslandMaker/` (the plans, the recipes in `City/`, `KitMesh`) | `Boat.World`, `Boat.Materials` (M04: the cities' looks are the library's) | anyone the module map lets use the island maker |
-| `Boat.CityLook` | `Scripts/City/Look/` (`KitDrawn`, `CityPaving`, `CityBlocks`, `CityFurniture`) | `Boat.World`, `Boat.IslandMaker` | `Scripts/City/` only |
+| `Boat.IslandMaker` | `Scripts/IslandMaker/` (the plans, the recipes in `City/`) | `Boat.World`, `Boat.Paths`, `Boat.Materials` (M04: the cities' looks are the library's), `Boat.CityKindFaces`, `Boat.Kit` | anyone the module map lets use the island maker |
+| `Boat.CityLook` | `Scripts/City/Look/` (`CityPaving`, `CityBlocks`, `CityFurniture`, `CityFronts`) | `Boat.World`, `Boat.IslandMaker`, `Boat.CityKindFaces`, the building kit (`Boat.Kit`, `Boat.KitDrawn`, C164) | `Scripts/City/` only |
 | `Boat.CityFaces` | `Scripts/City/Faces/` (`CityFaces`: the sea, the islands, the crew, the boats) | `Boat.World`, `Boat.IslandMaker` | `Scripts/City/` only |
-| `Boat.CityScene` | `Scripts/City/Scene/` (`CityScene`, `CityGround`, `CityHouses`, `CityStart`) | the four above | `Scripts/City/` and the scene builder and its tests (`Editor/`) |
-| `Boat.City` | `Scripts/City/Game/` (R21: `CityFacesFilled` fills the faces, `CityBoats` the boat code, `CitiesInWorld`, `CityViews`; its shaders in `Game/Shaders/`) | the module's map, the four above and `Boat.MadeIslands` | anyone the module map lets use the city |
+| `Boat.CityScene` | `Scripts/City/Scene/` (`CityScene`, `CityGround`, `CityHouses`, `CityStart`, the test grounds' drawing) | the four above, `Boat.CityKindFaces`, the building kit, `Boat.Materials` | `Scripts/City/` and the scene builder and its tests (`Editor/`) |
+| `Boat.City` | `Scripts/City/Game/` (R21: `CityFacesFilled` fills the faces, `CityBoats` the boat code, `CitiesInWorld`, `CityViews`, the starting village's `HomeVillage*`; its shaders in `Game/Shaders/`) | the module's map, the four above, `Boat.CityKinds` and `Boat.MadeIslands` | anyone the module map lets use the city |
 | `Boat.Parts` | `City/Editor/` (the parts, by `.asmref`, R21) | | the scene builder |
-| the game's (`Assembly-CSharp`) | everything else; the city's side of it: `CityWalk` and the other measurers in `City/` | all | |
+| `Boat.Measure` | `Scripts/Measure/` (`CityWalk`, `CityVisit`, `CityChecks` and the other measurers) | the module map's `measure` row | |
+| the game's (`Assembly-CSharp`) | everything else | all | |
 
 - **The faces (T114):** the city's scene names none of the game's classes; it asks `CityFaces` for the sea's level, the
   islands (only the city's island made, its plan, made, raised, its height and shape), the crew (stand, aboard) and
@@ -281,12 +313,12 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   module; the drawer, the paving, the blocks and the furniture to `City/Look/`. The look's kit paints came from
   `KitPaints` (the scene's copy of the building kit's looks by name) until M04; they come from the material library's
   face now (`KitDrawn.Paint`), so the look still never names the game's `BuildingKit`.
-- **What stopped a cleaner cut:** the city's scene code (`CityScene`, `CityGround`, `CityHouses`, `CityWalk`) stands on
-  the sea, the islands' raising, the player (`LandCrew`), the boats and the kit's parts (`BuildingKit.Post`), so it stays
-  in the game's assembly, and that assembly uses the look; so a change in the look or a recipe still recompiles the
-  game (Unity's own recompile of a change is about 4 s over the 26 s `make/compile.mjs` takes with nothing changed, its
+- **What stopped a cleaner cut at T111** (T114's faces, above, ended it): the city's scene code (`CityScene`, `CityGround`,
+  `CityHouses`, `CityWalk`) stood on the sea, the islands' raising, the player (`LandCrew`), the boats and the kit's parts
+  (`BuildingKit.Post`), so it stayed in the game's assembly, and that assembly used the look; so a change in the look or a
+  recipe recompiled the game (Unity's own recompile of a change is about 4 s over the 26 s `make/compile.mjs` takes with nothing changed, its
   forced reload; the same before and after). The gain is the pictures: a kind's on the workbench in seconds.
-- **The workbench** (`Scenes/Modules/CityWorkbench.unity`, `Editor/WorkbenchPart`): the building kit, a sun as the
+- **The workbench** (`Scenes/Modules/CityWorkbench.unity`, `../Kit/Editor/WorkbenchPart`, the kit's since C164): the building kit, a sun as the
   game's by day and its sky light, a bare pad, a 1.8 m figure, a camera; no sea, sky, weather, islands, boats, player or
   net; not in the build. `tools/measure/city/kit.mjs` draws a kind there in the Editor without Play mode and renders the
   camera: a building type's four variations and five pictures 2.3 s, the whole run with the scene's opening 7 s (46 s in
@@ -368,7 +400,7 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   --biome valley-earthwork`; from above without the Editor `dotnet run --project core/Islands -c Release -- earthwork
   <key> <png> [x0 z0 x1 z1 step]`. Rounds in `unity/Builds/pictures/villages/` (not in git).
 
-- **The fishing quarter and grounding (C145):** `Grounds/FishingQuarter` (plain, `FishingQuarterTests`) plans the
+- **The fishing quarter and grounding (C145):** `Villages/FishingQuarter` (plain, `FishingQuarterTests`) plans the
   valley's poor fishing quarter (`valley-quarter`): a road levelled along the river on 2 m pads, cottages in rows up the
   hill on cut and filled pads, fences, boats, net racks, a landing, clutter and a green; `Grounds/QuarterPieces` builds
   them from the kit's plain parts (the shared looks `kit.rubble`, `kit.thatch`, `kit.net` ...), drawn by
@@ -487,7 +519,7 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
 - Seen (Mac, Editor): the bone city's rib house's four variations (2,448 triangles), its kelp stall, oil lamp, bone
   bollard and jaw gate, each its recipe's shape. The kelp read near black: its colour (0.36, 0.32, 0.16) times the
   kit's thatch paint's bark texture; since, a look's material colour is its entry's colour divided by its paint texture's
-  mean in linear light (`KitDrawn.Under`, the material library's `StandInLooks.MeanOf`), so what is drawn averages the guide's colour and keeps the
+  mean in linear light (the material library's `StandInLooks.Under` and `MeanOf`), so what is drawn averages the guide's colour and keeps the
   texture's grain: the rib house's roof and the kelp stall's awning kelp brown (`unity/Builds/pictures/C45/kelp-sheet.png`).
 
 ## On the ground, fronted (C51)
@@ -645,7 +677,9 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   weather signs stay in the core's `TalkWeather`), its folk and `CityCrowd`, and the game day, on a worker (Mawas, 1,478
   people: about 8 s in the Editor); each later day is prepared on a worker as it begins, the last frame's people shown
   meanwhile (the crowd locks while it prepares). Each frame `Seen` gives the nearest out of doors at the sky's hour of
-  `GameClock.World` (so the pictures' `ShiftHour` moves them), each with a height, build, skin and cloth from its person
+  `GameClock.World` over the city (`CityPlan.Laid`, the plan's centre on its island's world centre, `CityScene.Centre`: the
+  plan's own centre is in its island's frame, and before #1400 Mawas, 100 km east, kept the home island's hours; the
+  doors' `CITY DOORS` line reads that same hour) (so the pictures' `ShiftHour` moves them), each with a height, build, skin and cloth from its person
   by the seed (`Person.U`, salts from `CityPeopleFace.Salt`). The city module uses talk and goals for it.
 - **Drawn** (`Scene/CityPeople`, shapes `../World/PeopleShapes`, in the world's assembly since B368 so the ship's hands are drawn by them too): instanced (`Graphics.RenderMeshInstanced`), a mesh a pose
   frame in four parts (skin; kelp cloth, two shades; baleen dark; bone), about 700 triangles near, a far shape of about
@@ -855,7 +889,10 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   (`CitiesInWorld.DrawnAsItsIsland`: every renderer under the city but the smoke's kept from drawing,
   `forceRenderingOff`, as `Islands` hides an island's own parts; looked again whenever its hierarchy grows while
   hidden), so it comes in under the far shape fading out across the island's hand-over band (F40, 2.5 to 2.0 km for Rik)
-  and never as all its houses in one frame; the smoke still shows from far off. `Islands.Ready` waits for a shown city
+  and never as all its houses in one frame; the smoke still shows from far off. Since B529 the parts are turned on
+  `ShownAFrame` (48) a frame, nearest the eye first, and `Unlaid` holds until all are on: the card's first draw of all
+  of Rik (4.4 M triangles, 1,882 draws) took a 45 ms frame as it came into view on the arrive guard's sail (`-bench-sail
+  "city@-11471,18858"`, PC 1920x1080); the slowest frame there now 20.6 ms. `Islands.Ready` waits for a shown city
   island's city to be laid (`Islands.Unlaid`). Before, the city was drawn from far off the moment it was laid, about
   2.7 km out on the survey's arrival (17 to 19 patches of the survey's grid in one frame, F40's view; T131's arrival
   film at 6.2 s). Seen (Mac build, seed 1, T131's `survey.mjs --arrive` on Rik and F40's 34-degree view, both from
@@ -950,7 +987,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   lights, 4.5 m with no shadow, lit a room's walls through them; the sun's leaks through thin kelp): its light is the
   shader's alone.
 - **Poor, middling, well-off (C69):** a room's pieces are drawn in their stuff by the household's standing
-  (`KitMesh.ByStanding`: a poor household's ` worn`, a well-off one's ` fine`; `WornOf`, `FineOf`): worn bone and rye
+  (`CityIndoorsShown.ByStanding`: a poor household's ` worn`, a well-off one's ` fine`; `WornOf`, `FineOf`, each from the look's own `CityLook.WornTint` and `FineTint` since C173, a look with none the plain default): worn bone and rye
   greyed and dulled, baleen weathered grey; fine bone oiled to honey, rye dyed red-brown, baleen new and black. The guide
   names no dye (`materials.md`): the red-brown rye is the curator's to keep or change. Mawas's poor all live in kelp
   huts; no rib house there is a poor household's.
@@ -990,7 +1027,9 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
 - **Two machines:** each lays the city from the same seed when its own view raises the island; the people need nothing
   sent. The doors are the host's (C64): a push or a swing names a doorway by its number only, so it is lost on a machine
   whose city is not laid (the host's too: a joiner's push at the city while the host is away from it goes nowhere), and a
-  hand's swing is forgotten when the city is let go (the people's day sets every door again on the next lay).
+  hand's swing is forgotten when the city is let go (the people's day sets every door again on the next lay). The raft
+  at the quay is the host's: `CityBoats.LayRaft` lays it on the host alone and ends with the boat's jump, so a joiner's
+  copy snaps with it (B423, `CityBoatsTests`).
   **Since C80** a push names its city too (`CityScene.Centre`, `Shared.Send.Door(city, ...)`): a machine whose doors
   there are not made (its city not laid, or laid but its doors not yet made) keeps the swing (`World/KeptDoors`, plain:
   the last swing of a doorway by its city, `KeptDoorsTests`; `Shared.DoorsKept`, `Shared.DoorAsked`, `DoorShown`), the
@@ -1000,11 +1039,26 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   cityaway` (`CityDoorsTwo`'s `-city-doors-away`): after citytwo's ten rounds the host is carried 6 km off the quay's end
   until its city is let go, the joiner pushes ten more home doors, the host comes back, and both say those doors
   (`reports.cityAway`).
+  Since B453 the host tells every swing its laid city holds again every 5 s (`CityIndoorsShown.SwungToldAgainEvery`,
+  taken quietly where it changes nothing, `CityIndoors.HeldAs`), so one who joins late, or lays the city again after
+  sailing off, has the host's held doors within seconds; and a machine that lets its city go keeps its swings by the city
+  in `Shared.DoorsKept` and takes them back when it lays it again. `make/net.mjs <folder> 260 local citylate`
+  (`Net/Runs/NetCityLateTest`, the city's own scene): the host pushes five home doors alone, the joiner joins 2 minutes
+  later, and the two machines' `CITY DOORS` hashes must agree from 6 s after the joiner's doors are made
+  (`reports.doorsAgreeFrom`); `... 700 local cityawayjoiner` is cityaway with the joiner carried off instead
+  (`-city-doors-away-joiner`, the joiner 90 s late). At B453 it, citytwo and cityaway stopped short on develop: a joiner
+  that starts with the host is dropped as it joins (`ClosedByRemote`), and joining later, round 2 finds no two shut and
+  unlocked home doors left.
 - **Moored at the quay (C75, C81):** once a city laid in the world is laid, `CitiesInWorld.LayPosts` puts a `Bollard` on
   each of its drawn bollards (`CityFurniture.placed` of kind `bollard`, its head `PostHead` 0.85 m over what lies under
   it), numbered from `Bollard.FirstNumbered` (10,000) in that order, so a city laid or let go never moves the village's
   numbers and every machine that lays the city names a post alike. A painter is made fast to them as at the village's
-  dock (`Sailor.FindPost`). Since C81 the plan's bollards on the quay (its six on the quay's middle line, 4 m from either
+  dock (`Sailor.FindPost`). Every city's posts count from 10,000, so over the network a numbered post is named by its
+  number and its place (B452: `AskMoor`'s and `NetBoat`'s `moorAt` carry its head, `Bollard.At(index, top)` takes the one of
+  that number within `SamePostWithin` 2 m); a machine without that city laid keeps a stand-in post at the place
+  (`standIn`, logged `POST ... kept by its place`), so a friend's tie at a city the host is not at is neither dropped
+  nor made to another city's post 30 km off. `QuayPostByPlaceTests`; two players: `node tools/make/net.mjs <folder> 120
+  local quaytie` (`Net/Runs/NetQuayTieTest`). Since C81 the plan's bollards on the quay (its six on the quay's middle line, 4 m from either
   edge, out of a painter's 6 m reach from a boat alongside; the sixth at the quay's very end, its ray past the deck
   finding the sea bed 5.5 m under) are laid instead at both edges, `BollardIn` (0.35 m) in from each, on the deck
   (`QuayBollards`, `OnTheQuay`): at `BollardFirst` (1.5 m) from its landward end, in each gap of its kerb, and at its
@@ -1033,7 +1087,9 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   (`NetWorld`'s `islands`, through `Shared.IslandsHere` and `Shared.IslandsFollow`, which `CitiesInWorld` sets), and a
   crew machine started without them switches to the host's (`MadeIslandsInPlay.Switch`, `CitiesInWorld.FollowTheHost`;
   `ISLANDS made by the island maker, as the host has them`), so a joiner sees the host's world without `-made-islands`
-  or `-sail-in`. Each city laid logs its plan's hash (`CITY plan of ...: hash`, `CitiesInWorld.PlanHash`).
+  or `-sail-in`. The switch is a new source (`IslandWorld.Sources`, `IslandPlan.Sources`), and on one the raised
+  islands (`Islands`) and the far shapes (`FarShapes`) drop what they had for the old and ask again at once (#1397: before,
+  the joiner's old islands stayed drawn and solid until sailed tens of kilometres off). Each city laid logs its plan's hash (`CITY plan of ...: hash`, `CitiesInWorld.PlanHash`).
   `make/net.mjs <folder> 330 local citytwo` (`CityDoorsTwo`, `-city-doors-two`): the host alone started with the
   generated islands and the sail-in to Mawas; at the city each pushes ten home doors by hand, ten rounds, and both say
   what they see of all twenty (`reports.cityTwo`).
@@ -1148,7 +1204,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   physics (about 15 ms), one of 988 ms outside our code. Not yet held: 16.6 ms is the PC's bar; this Mac's graphics
   card keeps most frames just over it at 2560x1440.
 - **Since C43 (1280x720, Mac build):** the city's scene leaves out the boats it has no use for, as the world's start
-  does (`CityScene.LeaveOut`: the motor canoe), and a stowed boat stills every hull under it (`Boat.Stow`: the stowed
+  does (`CityBoats.LeaveOut`, through `CityFaces.Boats`: the motor canoe), and a stowed boat stills every hull under it (`Boat.Stow`: the stowed
   canoe's outrigger float stepped), so one hull steps (the raft's; three before): the hulls' physics 3.4 to 1.3 ms a
   frame, our own code on the main street 9.2 to 6.4 ms a frame (`CITY STAND <place>'s costs`, `Cost.Report`). Standing
   on the main street the middle 19.0 ms, the worst 27.2 (the rest of the frame is this Mac's drawing); 300 m off the
@@ -1157,6 +1213,24 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   second, about 14 ms in one frame and 164 ms the first time, at 10 s: the sky's past weather at 10 lags, cold), a
   `Boat.LateUpdate` of 51 ms once while the raft is carried round, and the arrival's 208 ms frame (our code about 10 ms of
   it; the rest outside our code, likely the city's meshes drawn for the first time).
+- **Since C40's Mac half (2026-12-20, Mac build at 1280x720, `stand.mjs --hitches`, `--heap`):** the scene kept the
+  worker's whole `CitySums` once its meshes were made, so the managed heap stood at about 870 MB live in the city (172
+  MB with its island raised); it lets it go now: 213 MB live standing on the main street (Mono's heap 304 MB, 1 GB
+  before). Our own code on the main street 3.5 ms a frame (`Cost`'s whole now counts a part inside another once; it read
+  12.5 with the sky's region counted twice and its bake still on the main thread before B488). The stand says each
+  place's garbage a frame (the managed heap's growth over frames with no collection; the main street 41 KB, 3
+  collections in 20 s, a whole collection 15 to 17 ms however large the heap) and `--heap` the live heap at each step
+  (`CITY HEAP`, collecting each time). No frame over 61 ms in the stand, which is about the sea's first mix waiting for
+  the plan; the laying's `Lay buildings drawn` 36 to 43 ms. Left for the PC: three quiet rounds against 16.6 ms, the
+  build for the user; the arrival's hulls and people are B529's.
+- **Since C40's garbage and laying (2026-12-22, the same stand, two runs):** the stand's costs list each part's garbage
+  a frame (`Cost.WeighsGarbage`, the most first) and `CITY the longest jobs` the laying's five longest, each saying what
+  it made. The people, doors and windows asked who is seen and each person's fair day with a new set, list, `DaySky`
+  and key each call (`CityCrowd.Seen`, `Folk.Day`); they keep them now: the main street's garbage 41 to 8 KB a frame,
+  0 or 1 collections in 20 s. A paint's first skin read its texture's mean back with `ReadPixels`, waiting on the
+  graphics card 15 to 38 ms; `KitDrawn.WarmLooks` asks them all by `AsyncGPUReadback` as the cities start: the
+  laying's longest job 4.7 ms. The live heap after a whole collection is 217 to 465 MB from run to run on the same
+  build (Mono's collector is conservative and keeps more or less of the let-go sums).
 - **Two players** (`make/net.mjs <folder> 90 local city`): both started with `-city`, the host hosts and the guest joins
   in the city's scene, each sees two players, both stand on the quay, the boats' copies within 0.93 m. Walking to the
   same street (`make/net.mjs <folder> 260 local citywalk`, `-city-walk-street`): both walk the route's first 300 m from

@@ -58,6 +58,8 @@ public sealed class KnockedDown
 
     public Rest.Pose Pose(Rest.Pose otherwise) => Down ? Rest.Pose.Lying : otherwise;
 
+    public Rest.Pose Next(Rest.Pose now, bool pressed, bool walking, bool running, bool free, bool canSit, bool canLie) => Pose(Rest.Next(now, pressed, walking, running, free, canSit, canLie));
+
     public SailorIntent Gate(SailorIntent i) => Down ? Limp(i) : i;
 
     public SailorIntent GateWith(SailorIntent i, Shocked s) => Gate(Gate(i, s));

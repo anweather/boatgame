@@ -1,6 +1,6 @@
 # The material library (`Boat.Materials`)
 
-Every substance a thing is made of (wood, straw, reed, rope, cloth, stone, shell, earth, resin, leaf, a doorway's dark, skin, bone, hair),
+Every substance a thing is made of (wood, straw, reed, rope, cloth, stone, shell, earth, resin, leaf, a doorway's dark, skin, bone, hair, fish),
 defined once, so a change to wood reaches the boat, the houses and the trees (the user, 2026-12-03; the study
 `docs/design/studies/materials/`, round 1 of six built by M01). Words: `docs/design/GLOSSARY.md`, "Substance".
 Round 2 (M02) added its Unity half: the kit's materials made once (`MaterialLibrary`) and handed out through its face
@@ -8,7 +8,7 @@ Round 2 (M02) added its Unity half: the kit's materials made once (`MaterialLibr
 `Substance.Leaf`), the city's doors the kit's doorway, the anchor's stone the kit's stone only (its own grey fallback gone),
 the sail its own swatch, people's skin and bone (`Substance.Skin`, `Bone`, read by the ship's hands and the city's people),
 and the stand-ins' measured means and palette material (`StandInLooks`). Round 4 (M04) put the cities on it: each city look
-(`CityLooks`, in the island maker) is a kit look in its kind or under its city's layer, people's dark is `Substance.Hair`,
+(`CityLooks`, in the building kit since C164) is a kit look in its kind or under its city's layer, people's dark is `Substance.Hair`,
 the city's people's darker skin `SubstanceKind.DarkSkin`, and the face makes a city's materials (`Averaging`, `Coloured`). Since C109 it holds the one material of a part a city's kit does not have yet (the user, 2026-12-04: "see at a glance
 what still needs a material"): `Swatches.Missing` (magenta, no gloss, `PaintRecipe.Checker`), `Paint.Checker` (two checks
 a side, white and black, the corner's check white so a mesh without UVs draws magenta), and `MaterialLibrary.Missing`
@@ -21,9 +21,9 @@ patches' burn numbers (`PatchMaterial`).
 
 - **Is:** `Boat.Materials` (M01), a leaf (the user, 2026-12-03: "make sure the material library doesn't create a
   spiderweb of coupling"): it references no assembly of ours, and only an assembly that names a library type references it,
-  today the look, the land, the boats, the meteor, the player, the scene's parts (`Boat.Parts`), the land's tests, its own,
-  and since M03 the city's look and scene (`Boat.CityLook`, `Boat.CityScene`), since M04 the island maker (`Boat.IslandMaker`,
-  for the cities' looks; 11 of the 24 M01 first gave it). Their module rows in `tools/work/modules.txt` list `materials`, no other. A module never
+  today the look, the land, the boats, the meteor, the player, the measurers (`Boat.Measure`), the scene's parts (`Boat.Parts`),
+  the land's tests, its own, the city (`Boat.City`, `Boat.CityScene`), the island maker (`Boat.IslandMaker`) and the
+  building kit (`Boat.Kit`, `Boat.KitDrawn`, C164). Their module rows in `tools/work/modules.txt` list `materials`, no other. A module never
   reaches another through the library. The lint's `reference` rule (`tools/work/rules/references.mjs`) fails a reference to it,
   or to any of ours, that nothing in the assembly uses.
 - **Faces:** `Swatches.Of(substance, kind, form, variant)`, `KitPalette.SwatchOf(look)` and `SwatchOf(look, kind)` (M04: a kit look in a kind, by its `RecipeOf`), `SubstanceFamily.Of(substance)`,
@@ -37,10 +37,12 @@ patches' burn numbers (`PatchMaterial`).
   Editor loads); read unfilled it throws naming its filler; a scene with no library answers no material. The face is here,
   not in World, since it names the kit's looks and World names nothing above it. `BuildingKit.For` and `Of` ask it. **May reference:** `Boat.World` by its row (it uses none of it yet, so its `.asmdef` names none); the patches only when a round needs them. No DI framework, no shared "Common".
 - **Shaders:** `Shaders/Kit.shader` (`Boat/Kit`) and `KitPatches.hlsl` (moved from the land by M02, their GUIDs kept; the
-  boats' `Sail.shader` includes it), with the one writer of the globals they read, `KitPatches` (`Show`, `Hide`, `Holes`;
+  boats' `Sail.shader` includes it; `KitBent.hlsl` places each lit pass on the screen by the world's bend, F27), with the one writer of the globals they read, `KitPatches` (`Show`, `Hide`, `Holes`;
   moved with them, so the library reaches no module above it; the cells on the graphics card stay the land's, `KitPatchCells`). `KitSunShadow.hlsl` draws the sun's shadow on the kit crisp where it meets its caster and softer the farther that is (a search of the shadow map for the caster's gap, then a filter that wide: `KitSunSpread` metres a metre, `KitSunSharpest` to `KitSunWidest`), added to URP's own sun term as the difference, only where the pipeline has soft shadows (the PC's; C149, the user's wall-shadow pair). `KitGround.hlsl` stains a built thing's foot where a test ground has handed the kit its heights (`KitGroundStain`), and weathers a renderer marked `KitDrawn.Washed` (rendering layer 11: limewash and cob) with streaks, flakes and grime. **Tests:** `Tests/SwatchTests.cs`, run by the core
-  (`core/Tests.Materials/`, its row in `core/Tests.props`) and by the Editor (`Boat.Materials.Tests`), and
-  `Tests/MaterialLibraryTests.cs` (the Editor's: the face's lifecycle, a look made once, the scene's looks from their swatches).
+  (`core/Tests.Materials/`, its row in `core/Tests.props`) and by the Editor (`Boat.Materials.Tests`), the core's own
+  `core/Tests.Materials/MaterialRulesTests.cs` (a layer, a ratio, the missing look, the dyes, the tide line), and
+  `Tests/MaterialLibraryTests.cs` (the Editor's: the face's lifecycle, a look made once, the scene's looks from their swatches),
+  `Tests/StandInLooksTests.cs` (the Editor's: a texture's mean, a look from afar, a stand-in level's material).
   **Scene part:** `Editor/MaterialLibraryPart` (in `Boat.Parts` by `Editor/Boat.Parts.asmref`, order 680, before the
   kit's `BuildingKitPart`): the "Material library" with each look's material from its swatch, put as "materials" for the
   village's, the boats', the castaway's, the robot's and the city's parts. The materials stay in `Assets/Boat/Materials/`.
@@ -58,7 +60,9 @@ patches' burn numbers (`PatchMaterial`).
   pole, bark) and the variants (`SwatchVariant`: fresh, worn, sealed, tarred) are layers, laid in that order by
   `Swatches.Of`, with a kind's bark over the bark form. A form or variant a substance has no layer for leaves it as it is.
 - **Kinds** (`SubstanceKind`): wood's oak, ash, pine and palm; stone's flint, chalk and sarsen (the chalk city's); cloth's
-  flax and wool; skin's dark (the city's people's darker skin, M04). Oak and ash land the downs' tones (`Natures`) on the wood's plank exactly, palm's bark the palm trunk's
+  flax and wool; skin's dark (the city's people's darker skin, M04); fish's six, one a family of the fish the Life module's lines take
+  (`FishFamily`: forage, reef, hunter, bottom, roamer, night; M10), the reef's warm, the bottom's and the night's dark, the hunter the
+  family's own. Oak and ash land the downs' tones (`Natures`) on the wood's plank exactly, palm's bark the palm trunk's
   colour (`IslandsPart`), the stones and wool the chalk city's (`docs/design/cities/chalk/materials.md`); pine and flax are
   the family's own until their numbers are chosen.
 - **The materials** (`MaterialLibrary`, M02): the scene's painted material a look (`looks`, laid by the scene part); a look
@@ -67,9 +71,14 @@ patches' burn numbers (`PatchMaterial`).
   (`core/GameModules.props`).
 - **The kit's looks** (`KitPalette`, moved in from the land): each `KitLook` is a substance in a form and variant
   (`SwatchOf`): WornPlank wood plank worn, FreshPlank fresh, Log bark, Pole pole, Sealed pole sealed, Tarred plank
-  tarred, Thatch straw, Mat reed, Flax leaf, Sail and Cloth cloth (the sail on its own shader). `Strips` and
+  tarred, Adzed plank adzed (the inside of a dugout's hollow: rows of shallow dished adze cuts, `Paint.Adzed`; C176), Thatch straw, Mat reed, Flax leaf, Sail and Cloth cloth (the sail on its own shader). `Strips` and
   `PlankLength` read the swatch. The themes (`KitPalette.Tint`) and wet (`WetBy`) are as they were: ratios over the
   painted colour.
+- **Fish** (M10): `KitLook.Fish` is fish fresh from the sea (the variant `Fresh`, gloss 0.7, its scales catching the sun), drawn on
+  the fish a hauled line lands (`LooseThings.MakeFish`, B293); `Worn` is fish dried on deck, duller and darker. Its painting,
+  `Paint.Scales`, is laid for a Unity sphere's UVs (v up the fish's height): a silver-white belly and flank, an olive-grey back
+  from `BellyTo` to `BackFrom`, a lateral line, and small soft scales in staggered rows. `tools/measure/land/landed-fish.mjs`
+  pictures it on the ship's deck in sun and grey.
 - **The paintings** (`Paint`, moved in from the look, and `PlankStrips`): planks, the dock's and the hull's planks, grain,
   bark, cloth. The palm's own (its bark darkened to its foot, its fronds) stay the look's, `PalmPaint`, since they read
   the palm's plan.
@@ -77,8 +86,8 @@ patches' burn numbers (`PatchMaterial`).
 - **The flora palette** (`FloraKind`, `FloraPalette`, F60): each warm-island plant kind's three leaf greens (sunlit warm
   and light, mid, shade cool and deep), underside, new and dead leaf, flowers, fruit, bark, other leaf forms (red ti, a
   turning almond) and its tint range (a hue turn and a brightness spread a plant takes from its seed), linear colours
-  written as the sRGB hex a painter reads (`FloraPalette.Hex`). Not drawn by the game yet: the PC swaps it in after the
-  user approves it (`docs/design/studies/island-flora/kit/`). Its rules (the three greens step from warm sun to cool shade,
+  written as the sRGB hex a painter reads (`FloraPalette.Hex`). The game's plants take it (`FloraPalette.ShaderTint`, the
+  look's flora shapes; the study `docs/design/studies/island-flora/kit/`). Its rules (the three greens step from warm sun to cool shade,
   undersides paler and greyer, dead leaves warm) are `core/Tests.Materials/FloraPaletteTests.cs`.
 
 ## Gotchas

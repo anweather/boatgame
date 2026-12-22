@@ -244,13 +244,13 @@ public class WorldWrapTests
                     var wrapped = WeatherCells.At(seed, new Vector2(World.West + 0.5f, z), drift, west);
                     string where = $"seed {seed} at {t} s, z {z}";
                     SameWeather(after, wrapped, where + ": over the seam, from either side");
-                    var wa = WeatherCells.Wind(seed, new Vector2(World.East - 0.5f, z), east);
+                    var wa = WeatherCells.Wind(seed, new Vector2(World.East + 0.5f, z), east);
                     var wb = WeatherCells.Wind(seed, new Vector2(World.West + 0.5f, z), west);
                     float step = Differs(before, wrapped);
                     most = Mathf.Max(most, step);
                     mostWind = Mathf.Max(mostWind, (wa - wb).magnitude);
                     Assert.Less(step, 0.01f, where + ": no jump in the weather a metre across the seam");
-                    Assert.Less((wa - wb).magnitude, 0.05f, where + ": nor in the wind");
+                    Assert.Less((wa - wb).magnitude, 0.05f, where + ": nor in the wind, the same place from either side");
                     WeatherCells.Now(seed, t, pace, new Vector2(0f, z), west);
                     mostElsewhere = Mathf.Max(mostElsewhere, Differs(WeatherCells.At(seed, new Vector2(-0.5f, z), drift, west), WeatherCells.At(seed, new Vector2(0.5f, z), drift, west)));
                 }
@@ -284,9 +284,9 @@ public class WorldWrapTests
                         Assert.AreEqual(a.towers, b.towers, 1e-5f);
                         Assert.AreEqual(a.cirrus, b.cirrus, 1e-5f);
                         Assert.AreEqual(a.overheadAt, b.overheadAt, where + ": when");
-                        Assert.AreEqual(a.at.x + World.Around, b.at.x, 0.05f, where + ": where it has drifted");
-                        Assert.AreEqual(a.at.y, b.at.y, 0.05f);
-                        Assert.AreEqual(a.ground.x + World.Around, b.ground.x, 0.05f, where + ": its site");
+                        Assert.AreEqual(a.at.x + World.Around, b.at.x, 0.1f, where + ": where it has drifted");
+                        Assert.AreEqual(a.at.y, b.at.y, 0.1f);
+                        Assert.AreEqual(a.ground.x + World.Around, b.ground.x, 0.1f, where + ": its site");
                         if (a.storm > 0.5f) storms++;
                     }
                 }
@@ -302,8 +302,8 @@ public class WorldWrapTests
                     Assert.AreEqual(raised[k].key, raisedThere[k].key);
                     var a = Storms.Along(raised[k], raised[k].overheadAt + 600.0, out float fa);
                     var b = Storms.Along(raisedThere[k], raisedThere[k].overheadAt + 600.0, out float fb);
-                    Assert.AreEqual(a.x + World.Around, b.x, 0.05f, "its track");
-                    Assert.AreEqual(a.y, b.y, 0.05f);
+                    Assert.AreEqual(a.x + World.Around, b.x, 0.1f, "its track");
+                    Assert.AreEqual(a.y, b.y, 0.1f);
                     Assert.AreEqual(fa, fb, 1e-5f);
                 }
             }

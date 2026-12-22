@@ -90,6 +90,7 @@ public class ShipCheck : MonoBehaviour
     {
         why = null;
         var rows = new List<DebugMenu.Row>(DebugMenu.Rows(() => { }));
+        Debug.Log("SHIP CHECK the Debug page's rows before " + label + ": " + string.Join(" | ", rows.ConvertAll(r => r.label)));
         var row = rows.Find(r => r.label.StartsWith(label));
         if (row == null)
         {

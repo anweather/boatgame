@@ -2,7 +2,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of the hands on what they hold with two players (B208; tools/make/net.mjs <folder> 120 local hands), on both copies (-net-test-hands; NetSession adds it). Both begin aboard the raft at sea; the host lays it upright 70 m off the village's dock and comes aboard. The joiner takes and works, in turn, the tiller, both oars, both oars again from the rowing place (B318), the sheet, the halyard, the anchor's line, the speaking horn and the bucket (bailing, aboard the village canoe the host launches for it); the host watches it. Twice a second of the shared clock each copy logs a NET HANDS line: what the joiner holds, how far each of its hands is from its grip and how fast each went in the boat in real time, on its own body (the joiner) or the body it sees (the host); the host saves a picture of each. Once a second each logs how many times the joiner's bucket dipped, on its own body or the one the host sees (B230).
+// A test of the hands on what they hold with two players (B208; tools/make/net.mjs <folder> 160 local hands), on both copies (-net-test-hands; NetSession adds it). Both begin aboard the raft at sea; the host lays it upright 70 m off the village's dock and comes aboard. The joiner takes and works, in turn, the tiller, both oars, both oars again from the rowing place (B318), the sheet, the halyard, the anchor's line, the speaking horn and the bucket (bailing, aboard the village canoe the host launches for it); the host watches it. Twice a second of the shared clock each copy logs a NET HANDS line: what the joiner holds, how far each of its hands is from its grip and how fast each went in the boat in real time, on its own body (the joiner) or the body it sees (the host); the host saves a picture of each. Once a second each logs how many times the joiner's bucket dipped, on its own body or the one the host sees (B230).
 public class NetHandsTest : MonoBehaviour
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -133,6 +133,41 @@ public class NetHandsTest : MonoBehaviour
     }
 
 
+    void Start() => StartCoroutine(EveryFrameDrawn());
+
+    System.Collections.IEnumerator EveryFrameDrawn()
+    {
+        var drawn = new WaitForEndOfFrame();
+        while (true)
+        {
+            yield return drawn;
+            MeasureAsDrawn();
+        }
+    }
+
+    void MeasureAsDrawn()
+    {
+        var s = Sailor.Mine;
+        var raft = Raft();
+        if (Net == null || !Net.IsListening || s == null || raft == null) return;
+        if (Net.IsServer)
+        {
+            var o = Other();
+            if (o == null || o.Robot == null) return;
+            Went(o.OnBoat != null ? o.OnBoat : raft, o.HandleIn(0) != null ? o.Robot.HandAt(0) : null, o.HandleIn(1) != null ? o.Robot.HandAt(1) : null);
+            string held = Holding(o.HandleIn(0), o.HandleIn(1));
+            if (held == "nothing" || GameClock.Now < nextLog) return;
+            nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
+            Log("host", held, Gap(o.HandleIn(0), o.Robot.HandAt(0)), Gap(o.HandleIn(1), o.Robot.HandAt(1)), Going() + Reached(o.Robot, o.HandleIn(0), o.HandleIn(1)));
+            return;
+        }
+        if (s.Robot == null) return;
+        Went(s.boat != null ? s.boat : raft, s.Holding[0] != null ? s.Robot.HandAt(0) : null, s.Holding[1] != null ? s.Robot.HandAt(1) : null);
+        if (GameClock.Now < nextLog || s.Holding[0] == null && s.Holding[1] == null) return;
+        nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
+        Log("joiner", Holding(s.Holding[0], s.Holding[1]), Gap(s.Holding[0], s.Robot.HandAt(0)), Gap(s.Holding[1], s.Robot.HandAt(1)), Going() + Reached(s.Robot, s.Holding[0], s.Holding[1]));
+    }
+
     void Update()
     {
         using var cost = Cost.Of("NetHandsTest.Update");
@@ -160,18 +195,12 @@ public class NetHandsTest : MonoBehaviour
             string held = Holding(o.HandleIn(0), o.HandleIn(1));
             SeeBucket(raft, o.HandleIn(0), o.HandleIn(1));
             LogDips("host");
-            if (o.Robot != null) Went(o.OnBoat != null ? o.OnBoat : raft, o.HandleIn(0) != null ? o.Robot.HandAt(0) : null, o.HandleIn(1) != null ? o.Robot.HandAt(1) : null);
             if (held != seenHeld)
             {
                 seenHeld = held;
                 seenSince = GameClock.Time;
             }
             if (held == "nothing") return;
-            if (GameClock.Now >= nextLog)
-            {
-                nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
-                if (o.Robot != null) Log("host", held, Gap(o.HandleIn(0), o.Robot.HandAt(0)), Gap(o.HandleIn(1), o.Robot.HandAt(1)), Going());
-            }
             if (!pictured.Contains(held) && GameClock.Time - seenSince > 4f)
             {
                 pictured.Add(held);
@@ -182,14 +211,8 @@ public class NetHandsTest : MonoBehaviour
             }
             return;
         }
-        if (s.Robot != null) Went(s.boat != null ? s.boat : raft, s.Holding[0] != null ? s.Robot.HandAt(0) : null, s.Holding[1] != null ? s.Robot.HandAt(1) : null);
         SeeBucket(raft, s.Holding[0], s.Holding[1]);
         LogDips("joiner");
-        if (GameClock.Now >= nextLog && s.Robot != null && (s.Holding[0] != null || s.Holding[1] != null))
-        {
-            nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
-            Log("joiner", Holding(s.Holding[0], s.Holding[1]), Gap(s.Holding[0], s.Robot.HandAt(0)), Gap(s.Holding[1], s.Robot.HandAt(1)), Going());
-        }
         if (hold == working && !(Bails(hold) && s.Holding[0] == null && s.Holding[1] == null)) return;
         if (hold == working)
         {
@@ -217,7 +240,7 @@ public class NetHandsTest : MonoBehaviour
         Debug.Log("NET HANDS the joiner takes and works " + Name(hold));
     }
 
-    static void Lay(Boat raft)
+    internal static void Lay(Boat raft)
     {
         var home = IslandPlan.Home(Village.Instance.seed);
         var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized;
@@ -233,6 +256,18 @@ public class NetHandsTest : MonoBehaviour
         raft.Body.linearVelocity = raft.Body.angularVelocity = Vector3.zero;
         if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, turn);
         Debug.Log("NET HANDS the host lays the raft upright 70 m off the village's dock and comes aboard");
+    }
+
+    static string Reached(RobotBody robot, Handle left, Handle right)
+    {
+        string Of(int i, Handle h)
+        {
+            if (h == null) return "-";
+            var (a, b, _) = h.Boat != null ? h.Boat.Gear.GripLine(h) : (h.transform.position, h.transform.position, 0f);
+            var shoulder = robot.UpperArmAt(i);
+            return string.Format(CultureInfo.InvariantCulture, "{0:0.00}/{1:0.00}", (Grips.Nearest(a, b, shoulder) - shoulder).magnitude, robot.ArmLength(i));
+        }
+        return "; shoulder to grip over the arm " + Of(0, left) + " and " + Of(1, right) + " m";
     }
 
     static string Gap(Handle h, Vector3 wrist)
@@ -254,7 +289,7 @@ public class NetHandsTest : MonoBehaviour
 
     static string Film()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, "-net-film");
         return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
     }

@@ -16,7 +16,7 @@ public class NetSparTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-spar") < 0) return;
+        if (!CommandLine.Has("-net-test-spar")) return;
         var go = new GameObject("Net spar test");
         DontDestroyOnLoad(go);
         go.AddComponent<NetSparTest>();

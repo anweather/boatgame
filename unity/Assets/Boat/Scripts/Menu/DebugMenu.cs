@@ -27,52 +27,18 @@ public static class DebugMenu
 
     public static (string name, float hour)[] Hours => SwitchPlan.Hours;
 
+    public const int ViewRows = 400;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void PlaceRows() => MenuRows.Place(ViewRows, true, add => add(Settings.ThirdPerson ? "First person" : "Third person", ThirdPersonToggled));
+
     static Vector2 Here(Camera cam) => new Vector2(cam.transform.position.x, cam.transform.position.z);
 
     public static List<Row> Rows(System.Action advanced)
     {
         rows.Clear();
-        var cast = Castaway.Instance;
-        if (cast != null && cast.CanSkip)
-        {
-            Add("Go to the village", cast.SkipToVillage, shuts: true);
-            Add("Go to the forest island", cast.SkipToForest, shuts: true);
-            if (Castaway.ValleyHere(cast.seed)) Add("Go to the valley isle", cast.SkipToValley, shuts: true);
-            Add("Go to the open sea", cast.SkipToOpenSea, shuts: true);
-        }
-        var cities = CitiesInWorld.Instance;
-        if (cast != null && cities != null && cities.isActiveAndEnabled && !cities.SailingIn && GameClock.SourceKind != GameClock.Kind.Host && (cast.CanSkip || !cast.Begun)) Add(cities.SailInLabel(), cities.SailIn, shuts: true);
-        var me = Sailor.Mine;
-        if (me != null) Add(me.Flying ? "Stop flying" : "Fly", () => me.Fly(!me.Flying), shuts: true);
-        Add(Settings.ThirdPerson ? "First person" : "Third person", ThirdPersonToggled, shuts: true);
-        var sky = theSky;
-        if (sky.Here)
-            foreach (var (name, hour) in Hours)
-            {
-                float to = hour;
-                Add("Time: " + name, () => WorldDeeds.Do(WorldDeeds.Deed.TimeTo, to, default), shuts: true);
-            }
-        var cam = Camera.main;
-        if (cam != null && sky.Here)
-        {
-            Add("A storm in 10 minutes", () => WorldDeeds.Do(WorldDeeds.Deed.Storm, 0f, Here(cam)), shuts: true);
-            Add("Send the storm on", () => WorldDeeds.Do(WorldDeeds.Deed.Calm, 0f, Here(cam)), shuts: true);
-        }
-        var berth = OwnRafts.Instance;
-        if (berth != null && berth.ship != null && GameClock.SourceKind != GameClock.Kind.Host)
-            Add("A ship by the dock", berth.ShipForMe, shuts: true);
-        if (PatchesShown.Instance != null)
-        {
-            var ps = PatchesShown.Instance;
-            Add("Light a fire on the ship's deck", () => ps.Deed(PatchesShown.DeedLight, ps.DeckMiddle(), 0.6f), shuts: true);
-            Add("Wet the ship's deck", () => ps.Deed(PatchesShown.DeedWetDeck, Vector3.zero, 0f), shuts: true);
-            Add("Put the ship's fire out", () => ps.Deed(PatchesShown.DeedDouseAll, Vector3.zero, 0f), shuts: true);
-        }
-        if (CrewChart.Instance != null && Shared.Keeper)
-        {
-            bool whole = CrewChart.Instance.Chart.settings.wholeChartUnlocked;
-            Add(whole ? "The chart as found" : "The whole chart", () => CrewChart.Instance.Unlock(!whole), shuts: true);
-        }
+        foreach (var (_, together, placed) in MenuRows.Placed)
+            if (together || !Shared.Together) placed((label, take) => Add(label, take, shuts: true));
         if (!Shared.Together)
             foreach (var row in MenuRows.Debug)
             {

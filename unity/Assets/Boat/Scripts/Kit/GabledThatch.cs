@@ -11,7 +11,7 @@ public sealed class GabledThatch
     public const int ButtLighter = 2;
     public const int ToneFrom = 3, Tones = 2;
     public const float StrandEvery = 0.022f, EaveStrandEvery = 0.03f, StrandFrom = 0.04f, StrandTo = 0.15f, EaveStrandTo = 0.1f, StrandWide = 0.006f, VergeRagged = 0.05f;
-    public const float SodDeep = 0.42f, SodLump = 0.035f, BladesAMetre = 80f, BladeFrom = 0.05f, BladeTo = 0.17f, BladeWide = 0.012f, FringeEvery = 0.018f, FringeTo = 0.24f, TurfLog = 0.085f;
+    public const float SodDeep = 0.42f, SodLump = 0.035f, BladesAMetre = 80f, BladeFrom = 0.05f, BladeTo = 0.17f, BladeWide = 0.012f, FringeEvery = 0.018f, FringeTo = 0.24f, TurfLog = 0.085f, SodHang = 0.13f, SodHangLong = 0.28f, SodTuft = 0.6f;
 
     public readonly List<Vector3> vertices = new(), normals = new();
     public readonly List<Vector2> uvs = new();
@@ -191,6 +191,10 @@ public sealed class GabledThatch
     public static readonly Vector2[] StrawButt = { new(0f, 0f), new(0.03f, -0.035f), new(0.045f, -0.1f), new(0.035f, -Butt), new(-0.03f, -Butt - 0.035f) };
     public static readonly Vector2[] TurfButt = { new(0f, 0f), new(0.04f, -0.06f), new(0.05f, -0.14f), new(0.02f, -0.2f), new(-0.1f, -Butt - SoffitUnder) };
 
+    public static float SodHangAt(float x, int cs) => SodHang * Mathf.Clamp01(0.5f + 0.5f * KitNoise.Noise(x / SodHangLong, 4.1f, cs + 1585) + 0.25f * KitNoise.Hash(Mathf.FloorToInt(x / SodHangLong), cs, 1587));
+
+    static int SodShade(float x, int k, int cs, int tone) => Mathf.Clamp(tone + Mathf.RoundToInt(0.7f * KitNoise.Noise(x / SodTuft, 3.7f + k, cs + 1589)), 0, StrawColumns - 1);
+
     void Eave(Laid l, int side, int columns, System.Func<int, float> xi, Vector3[] lows, Vector3 down, Vector3 outward, int row, int cs, int tone)
     {
         var profile = l.turf ? TurfButt : StrawButt;
@@ -201,11 +205,13 @@ public sealed class GabledThatch
         {
             float x = xi(i);
             float jag = 0.015f * KitNoise.Hash(i, cs, 1561) + ButtBulge * KitNoise.Noise(x * 0.8f, 0.7f, cs + 1583);
+            float hang = l.turf ? SodHangAt(x, cs) : 0f;
             for (int k = 0; k < profile.Length; k++)
             {
                 var p = profile[k];
-                float dd = p.x + (k == 2 || k == 3 ? jag : k == 1 ? 0.5f * jag : 0f);
-                ring[i, k] = lows[i] + down * dd + outward * p.y;
+                float dd = p.x + (k == 2 || k == 3 ? jag : k == 1 ? 0.5f * jag : 0f) + (k >= 1 ? hang * (k == 1 ? 0.6f : 1f) : 0f);
+                float drop = k == 2 ? 0.5f * hang : k == 3 ? 1.4f * hang : 0f;
+                ring[i, k] = lows[i] + down * dd + outward * (p.y - drop);
             }
             ring[i, points - 1] = lows[i] + down * (-soffit) + outward * (-ProudAt(l, 0) - SoffitUnder);
         }
@@ -217,13 +223,14 @@ public sealed class GabledThatch
                 var n = (down * -tp + outward * td).normalized;
                 if (n.sqrMagnitude < 0.5f) n = down;
                 int shade, r;
-                if (k < 2) { shade = Mathf.Clamp(tone + Mathf.RoundToInt(0.9f * KitNoise.Noise(xi(i) * 0.9f, 1.1f, cs + 1563)), 0, StrawColumns - 1); r = row; }
+                if (k < 2 && l.turf) { shade = SodShade(xi(i), k, cs, tone); r = row; }
+                else if (k < 2) { shade = Mathf.Clamp(tone + Mathf.RoundToInt(0.9f * KitNoise.Noise(xi(i) * 0.9f, 1.1f, cs + 1563)), 0, StrawColumns - 1); r = row; }
                 else if (k == 2)
                 {
-                    shade = l.turf ? Mathf.FloorToInt(U(i, cs, 1565) * 2.99f) : Mathf.Clamp(tone + ButtLighter + Mathf.RoundToInt(1.2f * KitNoise.Noise(xi(i) * 0.7f, 2.3f, cs + 1567) + ButtBundles * KitNoise.Hash(i, cs, 1569)), 1, StrawColumns - 1);
+                    shade = l.turf ? SodShade(xi(i), 2, cs, tone) : Mathf.Clamp(tone + ButtLighter + Mathf.RoundToInt(1.2f * KitNoise.Noise(xi(i) * 0.7f, 2.3f, cs + 1567) + ButtBundles * KitNoise.Hash(i, cs, 1569)), 1, StrawColumns - 1);
                     r = l.turf ? row + 1 : row;
                 }
-                else { shade = l.turf ? 0 : 1; r = row + 1; }
+                else { shade = l.turf ? SodShade(xi(i), 3, cs, tone) : 1; r = row + 1; }
                 Quad(ring[i, k], ring[i + 1, k], ring[i + 1, k + 1], ring[i, k + 1], n, Straw(shade, r), Straw(shade, r));
             }
         foreach (int i in new[] { 0, columns })

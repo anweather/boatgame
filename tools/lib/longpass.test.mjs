@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from '../check/picked.mjs';
 import { layout } from './testprojects.mjs';
-import { longClasses, hashed, inputsOf, pending, readTrx, settle, withTrx } from './longpass.mjs';
+import { longClasses, hashed, inputsOf, pending, readTrx, settle, slowest, timesOf, withTrx } from './longpass.mjs';
 
 const ctx = load();
 const L = layout(ctx);
@@ -70,4 +70,19 @@ test('a trx is read by class', () => {
 test('the trx logger goes before the filter', () => {
   assert.deepEqual(withTrx(['test', 'core', '--', 'NUnit.Where=x'], 'd'), ['test', 'core', '--logger', 'trx', '--results-directory', 'd', '--', 'NUnit.Where=x']);
   assert.deepEqual(withTrx(['test', 'core', '--settings', 's'], 'd'), ['test', 'core', '--settings', 's', '--logger', 'trx', '--results-directory', 'd']);
+});
+
+test('a trx gives each test its seconds, and the slowest come first (T122)', () => {
+  const trx = `<TestRun><Results>
+<UnitTestResult executionId="e1" testId="t1" testName="One" duration="00:01:02.5000000" outcome="Passed" />
+<UnitTestResult executionId="e2" testId="t2" testName="Two(3)" duration="00:00:04.0000000" outcome="Failed" />
+<UnitTestResult executionId="e3" testId="t3" testName="Three" outcome="NotExecuted" />
+</Results><TestDefinitions>
+<UnitTest name="One" storage="x.dll" id="t1"><Execution id="e1" /><TestMethod codeBase="x.dll" className="ShipOarsTests" name="One" /></UnitTest>
+<UnitTest name="Two(3)" storage="x.dll" id="t2"><Execution id="e2" /><TestMethod codeBase="x.dll" className="Boat.StormTests" name="Two" /></UnitTest>
+<UnitTest name="Three" storage="x.dll" id="t3"><Execution id="e3" /><TestMethod codeBase="x.dll" className="ShipOarsTests" name="Three" /></UnitTest>
+</TestDefinitions></TestRun>`;
+  const t = timesOf(trx);
+  assert.deepEqual(t, [{ test: 'ShipOarsTests.One', seconds: 62.5, outcome: 'Passed' }, { test: 'StormTests.Two(3)', seconds: 4, outcome: 'Failed' }]);
+  assert.deepEqual(slowest([t, [{ test: 'X.Y', seconds: 9, outcome: 'Passed' }]], 2).map((x) => x.test), ['ShipOarsTests.One', 'X.Y']);
 });

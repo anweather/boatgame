@@ -17,7 +17,7 @@ public class NetMeteorTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-meteor") < 0) return;
+        if (!CommandLine.Has("-net-test-meteor")) return;
         var go = new GameObject("Net meteor test");
         DontDestroyOnLoad(go);
         go.AddComponent<NetMeteorTest>();
@@ -258,7 +258,7 @@ public class NetMeteorTest : MonoBehaviour
 
     static void Picture(string name)
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, "-net-film");
         if (i < 0 || i + 1 >= args.Length) return;
         System.IO.Directory.CreateDirectory(args[i + 1]);

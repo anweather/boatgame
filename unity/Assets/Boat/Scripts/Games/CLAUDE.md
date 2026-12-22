@@ -8,7 +8,7 @@
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`. The rest of this file is its detail and its gotchas.
 
 The rules of the mini games the owner chose (the village set and the fireside games), plain C# built in the core
-(`core/World/World.csproj` takes every file here) and tested there (`core/Tests/`). It uses only the `world`
+(`core/World/World.csproj` takes every file here) and tested there (`core/Tests.Games/`). It uses only the `world`
 module and `core/UnityMath`; the land uses it (`Land/GamePost`, G2 and G3: the map's `land uses ... games`). Nothing here reads the clock, the scene or another
 module: it is told who did what, and the shared clock's time (`GameClock.Now`) each thing was stamped with. Nothing
 in the village set is random. Rounds are not saved. The words: `docs/design/GLOSSARY.md` (game post, ribbon, notch, round, count-in,
@@ -83,7 +83,7 @@ done), `Passed`, `Out` (play the dull thud from that player's drum), `Won`. `Lea
 `Stage` say whose strokes count; others are ignored. A wrong tone, a gap out by more than `GapAllowed` (15% of the
 leader's or 80 ms), or no echo begun within `BeginWithin` (6 s) is out.
 
-### The throw (`Throwing`, G10) and the coconut shy (`CoconutShy`, G11)
+### The throw (`Throwing` in World, shared with the ship's harpoon gun, G10) and the coconut shy (`CoconutShy`, G11)
 
 `Throwing.Share(woundFor)` (over `WindUpFor`, 1 s), `Throws(share)` (under `LeastShare` it is the plain drop),
 `Velocity(share, mass, look)`; `From`, `Fly` and `Lands` step the flight at a fixed step, the same every time. The

@@ -7,7 +7,8 @@ public sealed class PlantStand
     public enum Kind { Vine, SeaGrass, Driftwood, Weed, Shells, Bush, FloweringBush, Screwpine, Fern, Thicket, FallenPalm, RottenPalm }
 
     public const float Square = 48f, Low = TreeLevels.PlantsLowTo, High = TreeLevels.PlantsHighTo;
-    static readonly int TreesId = Shader.PropertyToID("_Trees"), TintId = Shader.PropertyToID("_Tint"), UndersidesId = Shader.PropertyToID("_Undersides"), LeafFlashId = Shader.PropertyToID("_LeafFlash");
+    static readonly int TreesId = Shader.PropertyToID("_Trees"), TintId = Shader.PropertyToID("_Tint"), UndersidesId = Shader.PropertyToID("_Undersides"), LeafFlashId = Shader.PropertyToID("_LeafFlash"), FootLightId = Shader.PropertyToID("_FootLight");
+    public const float OpenSkyFoot = 1f;
     public const float FlashCalm = 0.055f, FlashGale = 0.095f, Glossiest = 0f;
 
     public static Vector4 Flash;
@@ -37,6 +38,8 @@ public sealed class PlantStand
     public int[] Counts { get; } = new int[Kinds];
 
     public static bool Small(Kind k) => k == Kind.Vine || k == Kind.SeaGrass || k == Kind.Weed || k == Kind.Shells || k == Kind.Fern;
+
+    public static bool UnderOpenSky(Kind k) => k <= Kind.Shells;
 
     public static bool Shadowless(Kind k) => Small(k) || k == Kind.Bush || k == Kind.FloweringBush || k == Kind.Thicket;
 
@@ -117,11 +120,26 @@ public sealed class PlantStand
 
     static void Shapes()
     {
-        if (meshes != null && meshes[0] != null) return;
+        foreach (var _ in ShapesInParts(double.MaxValue)) { }
+    }
+
+    public static System.Collections.IEnumerable ShapesInParts(double msAFrame)
+    {
         Prepare();
-        meshes = new Mesh[shapes.Length];
-        for (int k = 0; k < shapes.Length; k++) meshes[k] = Make(shapes[k], Names[k]);
-        gloryClosed = Make(gloryClosedShape, "Vine closed");
+        if (meshes == null || meshes.Length != shapes.Length) meshes = new Mesh[shapes.Length];
+        long from = GameClock.Ticks;
+        double most = msAFrame * GameClock.TicksASecond / 1000.0;
+        for (int k = 0; k < shapes.Length; k++)
+        {
+            if (meshes[k] != null) continue;
+            meshes[k] = Make(shapes[k], Names[k]);
+            if (GameClock.Ticks - from >= most)
+            {
+                yield return null;
+                from = GameClock.Ticks;
+            }
+        }
+        if (gloryClosed == null) gloryClosed = Make(gloryClosedShape, "Vine closed");
     }
 
     internal static Mesh Make(ForestShapes.Shape s, string name)
@@ -203,6 +221,7 @@ public sealed class PlantStand
         block.SetVector(TintId, FloraPalette.ShaderTint(flora));
         block.SetFloat(UndersidesId, flora != null ? 1f : 0f);
         block.SetVector(LeafFlashId, Flash);
+        block.SetFloat(FootLightId, UnderOpenSky((Kind)slot) ? OpenSkyFoot : material.GetFloat(FootLightId));
         var shadows = Shadowless((Kind)slot) ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
         var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
         var mesh = slot == (int)Kind.Vine && !ShoreShapes.GloryOpen(Hour) ? gloryClosed : meshes[slot];

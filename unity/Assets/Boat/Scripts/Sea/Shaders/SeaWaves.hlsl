@@ -1,9 +1,8 @@
+// The sea's waves, the same maths as SeaWaves.cs (D3, D12), measured from the sea mesh's place; Sea.cs
+// sets their globals every frame, each wave's phase worked out on the CPU in double precision.
 #ifndef BOAT_SEA_WAVES_INCLUDED
 #define BOAT_SEA_WAVES_INCLUDED
 
-// The sea's waves, the same maths as SeaWaves.cs (D3, D12). Sea.cs sets these globals every frame; each
-// wave's phase comes from the shared clock, worked out on the CPU in double precision, at the sea
-// mesh's place: points are measured from there (the mesh's own x and z), not from the world's middle.
 #define SEA_MAX_WAVES 64
 float4 _SeaWaveSetA[SEA_MAX_WAVES];
 float4 _SeaWaveSetB[SEA_MAX_WAVES];
@@ -11,23 +10,19 @@ float4 _SeaWaveSeam[SEA_MAX_WAVES];
 float4 _SeaSeam;
 int _SeaWaveCount;
 float _SeaLevel;
-float4 _SeaFine; // fine step, fine half-width, growth
-float _SeaHs; // the sea's significant height (m)
+float4 _SeaFine;
+float _SeaHs;
 
-// The ground under the sea (SeaBed.cs): its height (world y) over a square; deep water off it.
 TEXTURE2D(_SeaBed);
 SAMPLER(sampler_SeaBed);
-float4 _SeaBedRect; // corner x, z, 1 / side, 1 when there is a bed
+float4 _SeaBedRect;
 float _SeaBedShown;
 
-// The sea is rougher under a storm and calmer away from one (Sea.Rough, the same maths): the waves
-// at a place are this many times as high as where the view is. From the weather's storms (Sky's
-// regional weather, a kilometre a texel), against the storm over the view.
 TEXTURE2D(_SeaStorms);
-float4 _SeaStormsRect;  // corner x, z, 1 / side; 1 when there is one
-float4 _SeaRoughHere;   // the storm over the view
-float _SeaRoughBy9[9];  // how many times as high, for a storm 1 less than the view's .. 1 more, by quarters
-float4 _SeaOrigin;      // the sea mesh's place (x, z): the waves are measured from there
+float4 _SeaStormsRect;
+float4 _SeaRoughHere;
+float _SeaRoughBy9[9];
+float4 _SeaOrigin;
 float4 _SeaBend[6];
 float4 _SeaStormBend[18];
 
@@ -289,10 +284,6 @@ float SurfSheet(float4 bed, float2 world, float h0)
     return runUp * rush * reach - 4.0 * max(bed.w, 0.0) - 0.2 * max(-bed.w - 15.0, 0.0);
 }
 
-// Moves a point resting at x0 (xz on the flat sea, from the sea mesh's place) by the waves: its offset, the surface's slope
-// (dy/dx, dy/dz), the Jacobian of the sideways motion (under ~0.4 the crest is folding: foam) and
-// the crest's height as a share of the sea's (for light through the crests). Waves too short for
-// the mesh's spacing there fade out so they don't alias.
 void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal, out float jacobian)
 {
     offset = 0;
@@ -321,7 +312,6 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
         jzz -= qaks * d.y * d.y;
         jxz -= qaks * d.x * d.y;
     }
-    // Rougher or calmer here than where the view is: every wave that many times as high.
     float rough = SeaRough(x0 + _SeaOrigin.xy);
     if (_SeaSurf.w > 0.5) rough *= lerp(1.0, SurfCalm(SeaBedAt(x0 + _SeaOrigin.xy), SurfHeight0(rough) * SurfLee(SeaShoreWayAt(x0 + _SeaOrigin.xy)) * SeaShelterAt(x0 + _SeaOrigin.xy)) * SeaShelterAt(x0 + _SeaOrigin.xy), _SeaBedShown);
     offset *= rough;
@@ -330,7 +320,6 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
     jzz = 1.0 - rough * (1.0 - jzz);
     jxz *= rough;
     jacobian = jxx * jzz - jxz * jxz;
-    // The slope at the moved point: the height's change over the moved position's change.
     float3 dx = float3(jxx, slope.x, jxz);
     float3 dz = float3(jxz, slope.y, jzz);
     normal = normalize(cross(dz, dx));
@@ -371,7 +360,6 @@ float3 SeaSurface(float2 local, float2 restWorld, float spacing, out float3 offs
     return p;
 }
 
-// The mesh's spacing at a point (object space from its middle), as Sea.Stops lays it.
 float4 _SeaFar;
 
 float SeaSpacing(float2 local)

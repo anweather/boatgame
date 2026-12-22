@@ -1,0 +1,5 @@
+# B407: the whitecaps golden view taken three times running in one run, the first straight after the start; the sea the same for all three (a view's wind keeps the swell the view before it left), only the foam built before each differs. Foam stepped by the frame's real time over a frozen sea differed; built from clear in the views' own fixed steps the three are the same (tools/check/guards/foam.mjs)
+# name  hour  place  yaw  pitch  fov  weather  with  near
+whitecaps-a       11    sea:400,3        out        -6   60  wind=4                            -       -
+whitecaps-b       11    sea:400,3        out        -6   60  wind=4                            -       -
+whitecaps-c       11    sea:400,3        out        -6   60  wind=4                            -       -

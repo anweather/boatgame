@@ -30,6 +30,19 @@ using UnityEngine;
 // village, as the sailing test always has (a build too, with -aboard).
 public class Castaway : MonoBehaviour
 {
+    public const int SkipRows = 100;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void PlaceRows() => MenuRows.Place(SkipRows, true, add =>
+    {
+        var cast = Instance;
+        if (cast == null || !cast.CanSkip) return;
+        add("Go to the village", cast.SkipToVillage);
+        add("Go to the forest island", cast.SkipToForest);
+        if (ValleyHere(cast.seed)) add("Go to the valley isle", cast.SkipToValley);
+        add("Go to the open sea", cast.SkipToOpenSea);
+    });
+
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -48,6 +61,8 @@ public class Castaway : MonoBehaviour
     public int LogsPlaced { get; private set; }
     public bool MastPlaced { get; private set; }
     public Vector3 Site { get; private set; }
+
+    public Quaternion SiteTurn => siteTurn;
     public Vector3 Camp { get; private set; }
     public double BreezeUntil { get; private set; } = double.NegativeInfinity;
     public bool Breezing => double.IsPositiveInfinity(BreezeUntil);
@@ -133,7 +148,7 @@ public class Castaway : MonoBehaviour
         Instance = this;
         things = GetComponent<LooseThings>();
         if (things == null) things = gameObject.AddComponent<LooseThings>();
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         Wanted = !Application.isEditor && System.Array.IndexOf(args, "-aboard") < 0 && System.Array.IndexOf(args, "-bench") < 0;
         int spares = System.Array.IndexOf(args, "-gust-spares-lowered");
         GustSparesLowered = spares < 0 || spares + 1 >= args.Length || args[spares + 1] != "0";
@@ -238,7 +253,7 @@ public class Castaway : MonoBehaviour
         return null;
     }
 
-    bool AtHome(Vector3 at) => (new Vector2(at.x, at.z) - home.centre).magnitude < (home.dockFrom - home.centre).magnitude + home.dockLength + 8f;
+    bool AtHome(Vector3 at) => (new Vector2(at.x, at.z) - home.Anchor).magnitude < (home.dockFrom - home.Anchor).magnitude + home.dockLength + 8f;
 
     public void GustFollow(double strikes, Vector2 place)
     {
@@ -343,17 +358,22 @@ public class Castaway : MonoBehaviour
             laid[i].gameObject.SetActive(false);
         }
         for (int i = 0; i < 2; i++)
+        {
             Log("Cross beam", Site + way * ((i == 0 ? -0.3f : 0.3f) * length) + Vector3.up * (thick * 0.55f), Quaternion.LookRotation(side, Vector3.up), 0.13f, thick * Logs + 0.35f).SetParent(frame, true);
+            foreach (int outer in new[] { 0, Logs - 1 })
+            {
+                float x = (outer - (Logs - 1) * 0.5f) * thick, z = (i == 0 ? -0.3f : 0.3f) * length;
+                PartsDrawn.Draw(frame, "Lashing", WreckParts.CrossLashing(new Vector3(x, thick * 0.55f, z), 0.13f, new Vector3(x, 0f, z), thick), BuildingKit.Of(KitLook.Rope));
+            }
+        }
         var post = edge + side * 2.6f;
         post.y = plan.Height(new Vector2(post.x, post.z));
         var spar = Log("Spar in the sand", post + Vector3.up * 1.6f, Quaternion.LookRotation(Vector3.up, way) * Quaternion.Euler(0f, 0f, 4f), 0.09f, 3.6f);
-        var rag = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        rag.name = "Strip of sailcloth";
-        Destroy(rag.GetComponent<Collider>());
-        rag.transform.SetParent(parts, false);
-        rag.transform.SetPositionAndRotation(post + Vector3.up * 3.0f - side * 0.45f, Quaternion.LookRotation(way, Vector3.up));
-        rag.transform.localScale = new Vector3(0.9f, 0.5f, 0.02f);
-        rag.GetComponent<MeshRenderer>().sharedMaterial = cloth;
+        var ragAt = post + Vector3.up * 3.0f - side * 0.45f;
+        var ragSize = new Vector3(0.9f, 0.5f, 0.02f);
+        var strip = PartsDrawn.Draw(parts, "Strip", CarriedParts.ClothStrip(ragSize), BuildingKit.Of(KitLook.Cloth));
+        strip.name = "Strip of sailcloth";
+        strip.SetPositionAndRotation(ragAt, Quaternion.LookRotation(way, Vector3.up));
         var mastAt = Shore(-142f, out var mastAlong) + Vector3.up * 0.13f;
         var mast = Mast("Mast and sail", mastAt, Quaternion.LookRotation(mastAlong, Vector3.up));
         var solid = mast.gameObject.AddComponent<CapsuleCollider>();
@@ -369,13 +389,10 @@ public class Castaway : MonoBehaviour
         {
             var at = edge + side * (9f + i * 0.7f + Hash(i + 20)) - way * (1.5f + Hash(i + 30) * 2.5f);
             at.y = plan.Height(new Vector2(at.x, at.z)) + 0.25f;
-            var plank = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            plank.name = "Wreck's plank";
-            Destroy(plank.GetComponent<Collider>());
+            var plank = new GameObject("Wreck's plank");
             plank.transform.SetParent(parts, false);
             plank.transform.SetPositionAndRotation(at, Quaternion.Euler(Hash(i + 40) * 50f - 10f, Hash(i + 50) * 360f, Hash(i + 60) * 40f - 20f));
-            plank.transform.localScale = new Vector3(0.28f, 0.05f, 1.2f + Hash(i + 70) * 1.4f);
-            plank.GetComponent<MeshRenderer>().sharedMaterial = wood;
+            PartsDrawn.Draw(plank.transform, "Broken plank", WreckParts.BrokenPlank(1.2f + Hash(i + 70) * 1.4f, 0.28f, 0.05f, i), BuildingKit.Of(KitLook.WornPlank));
         }
     }
 
@@ -400,6 +417,13 @@ public class Castaway : MonoBehaviour
         go.transform.SetPositionAndRotation(at, turn * Quaternion.Euler(90f, 0f, 0f));
         go.transform.localScale = new Vector3(thick, length * 0.5f, thick);
         go.GetComponent<MeshRenderer>().sharedMaterial = bark;
+        var drawn = new GameObject("Drawn").transform;
+        drawn.SetParent(go.transform, false);
+        drawn.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+        drawn.localScale = new Vector3(1f / thick, 1f / thick, 2f / length);
+        PartsDrawn.Draw(drawn, "Hewn log", WreckParts.Log(thick, length), BuildingKit.Of(KitLook.Log));
+        DestroyImmediate(go.GetComponent<MeshRenderer>());
+        DestroyImmediate(go.GetComponent<MeshFilter>());
         return go.transform;
     }
 
@@ -408,17 +432,7 @@ public class Castaway : MonoBehaviour
         var mast = new GameObject(name).transform;
         mast.SetParent(parts, false);
         mast.SetPositionAndRotation(at, turn);
-        for (int i = 0; i < 2; i++)
-        {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            go.name = i == 0 ? "Spar" : "Rolled sail";
-            Destroy(go.GetComponent<Collider>());
-            go.transform.SetParent(mast, false);
-            go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            go.transform.localPosition = new Vector3(0f, 0f, i == 0 ? 0f : 0.5f);
-            go.transform.localScale = i == 0 ? new Vector3(0.11f, 2f, 0.11f) : new Vector3(0.26f, 1.1f, 0.26f);
-            go.GetComponent<MeshRenderer>().sharedMaterial = i == 0 ? bark : cloth;
-        }
+        PartsDrawn.Draw(mast, "Spar and rolled sail", WreckParts.RolledSail(0.11f, 0.26f, 2.2f, 0.5f), BuildingKit.Of(KitLook.Log));
         return mast;
     }
 
@@ -772,7 +786,7 @@ public class Castaway : MonoBehaviour
         var sea = theSea;
         var felt = sea.Here ? new Vector3(sea.Weather.windToward.x, 0f, sea.Weather.windToward.y) : Vector3.forward;
         if (!sky.Here || !sky.DrivesSea) return felt;
-        var m = WeatherAhead.At(seed, new Vector2(at.x, at.z), GameClock.World, Pace.Settings, sky.HourShift, sky.Latitude, new WeatherCells.Systems());
+        var m = WeatherAhead.At(seed, new Vector2(at.x, at.z), GameClock.World, Pace.Settings, sky.HourShift, Warmth.Latitude(at.z), new WeatherCells.Systems());
         return m.wind.sqrMagnitude > 0.01f ? new Vector3(m.wind.x, 0f, m.wind.y).normalized : felt;
     }
 
@@ -816,7 +830,7 @@ public class Castaway : MonoBehaviour
         BreezeUntil = double.NegativeInfinity;
         SkipTheGust();
         var sky = theSky;
-        if (sky.Here) sky.ShiftHour(Mathf.Repeat(GlassHours[light] - sky.HourAt(GameClock.World), 24f));
+        if (sky.Here) sky.ShiftHour(Mathf.Repeat(GlassHours[light] - sky.HourAt(GameClock.World, GlassAt), 24f));
         bool calm = found && WeatherAhead.CalmIn(seed, at, -GlassInto);
         CalmWater.Again();
         var sea = theSea;
@@ -856,17 +870,8 @@ public class Castaway : MonoBehaviour
             sky.force = on ? StormSky : (WeatherCells.Local?)null;
             sky.driveSea = !on;
         }
-        if (on && sea.Here && Shared.Keeper)
-        {
-            var w = sea.Weather;
-            w.windStrength = 5.4f;
-            w.gusts = 1f;
-            w.swellHeight = 6f;
-            w.swellLength = 260f;
-            if (w.windToward.sqrMagnitude < 0.01f) w.windToward = new Vector2(-0.6f, -0.8f);
-            w.swellToward = w.windToward;
-            sea.InScene.weather = w;
-        }
+        if (sea.InScene != null) sea.InScene.SeaBelowByHand = on ? ForcedStorm.SeaBelow : 0f;
+        if (on && sea.Here && Shared.Keeper) sea.InScene.weather = ForcedStorm.Over(sea.Weather);
     }
 
     void Put(Vector3 at, Quaternion turned) => Put(raft, at, turned);

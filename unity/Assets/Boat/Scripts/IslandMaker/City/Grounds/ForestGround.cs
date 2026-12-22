@@ -117,7 +117,7 @@ public sealed class ForestGround : ITestGround
     static float[] Made(int which)
     {
         var f = new float[fieldSide * fieldSide];
-        System.Threading.Tasks.Parallel.For(0, fieldSide, j =>
+        LowWork.For(0, fieldSide, j =>
         {
             for (int i = 0; i < fieldSide; i++)
             {

@@ -1,4 +1,4 @@
-// The palms drawn many at a time (F49, PalmStand.cs, PalmStand.hlsl): Boat/Palm's look (URP's Lit, its forward, shadow and depth passes as they are, each corner moved in the wind as a palm's), but no renderer of its own: every palm of a level is one draw a part, its places, shapes and dither bands from buffers, so a palm crossing its line cross-fades between its whole and plain shapes. Kept in a build by Boat/Palm's fallback.
+// The palms drawn many at a time (F49, PalmStand.cs, PalmStand.hlsl): Boat/Palm's look (URP's Lit, its forward, shadow and depth passes as they are, each corner moved in the wind as a palm's), but no renderer of its own: every palm of a level and shape is one draw a part, its places and dither bands from a buffer, so a palm crossing its line cross-fades between its whole and plain shapes. Kept in a build by Boat/Palm's fallback.
 Shader "Boat/Palm Stand"
 {
     Properties
@@ -99,8 +99,7 @@ Shader "Boat/Palm Stand"
             Varyings PalmForwardVertex(PalmInput p)
             {
                 PalmBegin(p.instanceID);
-                PalmCorner c;
-                bool kept = PalmPulled(p.vertexID, c);
+                PalmCorner c = PalmPulled(p);
                 Attributes a = (Attributes)0;
                 a.instanceID = p.instanceID;
                 a.positionOS = float4(PalmSwayedBent(c.position, c.sway, c.crown), 1.0);
@@ -108,7 +107,6 @@ Shader "Boat/Palm Stand"
                 a.tangentOS = float4(1.0, 0.0, 0.0, 1.0);
                 a.texcoord = c.uv;
                 Varyings o = LitPassVertex(a);
-                o.positionCS = PalmOut(o.positionCS, kept);
                 return o;
             }
 
@@ -153,15 +151,13 @@ Shader "Boat/Palm Stand"
             Varyings PalmShadowVertex(PalmInput p)
             {
                 PalmBegin(p.instanceID);
-                PalmCorner c;
-                bool kept = PalmPulled(p.vertexID, c);
+                PalmCorner c = PalmPulled(p);
                 Attributes a = (Attributes)0;
                 a.instanceID = p.instanceID;
                 a.positionOS = float4(PalmSwayed(c.position, c.sway, c.crown), 1.0);
                 a.normalOS = c.normal;
                 a.texcoord = c.uv;
                 Varyings o = ShadowPassVertex(a);
-                o.positionCS = PalmOut(o.positionCS, kept);
                 return o;
             }
 
@@ -196,14 +192,12 @@ Shader "Boat/Palm Stand"
             Varyings PalmDepthVertex(PalmInput p)
             {
                 PalmBegin(p.instanceID);
-                PalmCorner c;
-                bool kept = PalmPulled(p.vertexID, c);
+                PalmCorner c = PalmPulled(p);
                 Attributes a = (Attributes)0;
                 a.instanceID = p.instanceID;
                 a.position = float4(PalmSwayedBent(c.position, c.sway, c.crown), 1.0);
                 a.texcoord = c.uv;
                 Varyings o = DepthOnlyVertex(a);
-                o.positionCS = PalmOut(o.positionCS, kept);
                 return o;
             }
 
@@ -238,8 +232,7 @@ Shader "Boat/Palm Stand"
             Varyings PalmDepthNormalsVertex(PalmInput p)
             {
                 PalmBegin(p.instanceID);
-                PalmCorner c;
-                bool kept = PalmPulled(p.vertexID, c);
+                PalmCorner c = PalmPulled(p);
                 Attributes a = (Attributes)0;
                 a.instanceID = p.instanceID;
                 a.positionOS = float4(PalmSwayedBent(c.position, c.sway, c.crown), 1.0);
@@ -247,7 +240,6 @@ Shader "Boat/Palm Stand"
                 a.texcoord = c.uv;
                 a.normal = c.normal;
                 Varyings o = DepthNormalsVertex(a);
-                o.positionCS = PalmOut(o.positionCS, kept);
                 return o;
             }
 

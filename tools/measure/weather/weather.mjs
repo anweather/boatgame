@@ -125,7 +125,7 @@ string said = playing ? "the pace the game is playing at" : Pace.InFile(out _) ?
 var cam = UnityEngine.Camera.main;
 UnityEngine.Vector2? here = playing && cam != null ? new UnityEngine.Vector2(cam.transform.position.x, cam.transform.position.z) : (UnityEngine.Vector2?)null;
 return WeatherTables.Answer(new string[] { ${words.map((w) => JSON.stringify(String(w))).join(', ')} }, seed, pace, said,
-    sky != null ? sky.latitude : Sky.DefaultLatitude, sky != null ? sky.cloudBase : Sky.DefaultCloudBase, sky != null ? sky.cloudTop : Sky.DefaultCloudTop,
+    Sky.DefaultLatitude, sky != null ? sky.cloudBase : Sky.DefaultCloudBase, sky != null ? sky.cloudTop : Sky.DefaultCloudTop,
     sky != null && playing ? sky.HourShift : 0f, playing ? GameClock.World : 0.0, here);`;
 
 let editorReady = false;
@@ -281,7 +281,7 @@ async function calms() {
     if (list && v[23]) {
       for (const e of v[23].split(';').filter(Boolean)) {
         const [comes, goes, wind, level, storm, narrow, wide, ...before] = e.split(' ');
-        console.log(`      ${Number(comes).toFixed(1).padStart(10)} s (${clock(Number(comes))}) for ${goes === 'NaN' ? 'to the end' : mins(Number(goes) - Number(comes)) + ' min'}, the wind in its middle ${wind} m/s (level ${level})${storm === '1' ? ', MEETS A STORM' : storm === '2' ? ', a storm\'s sign showing' : ''}, ${narrow} to ${wide} km across${before.length ? '; signs before it (min): ' + before.map((b, i) => `${['the wind eases', 'the clouds stand still', 'the wind eases again'][i]} ${mins(b)}`).join(', ') : ''}`);
+        console.log(`      ${Number(comes).toFixed(1).padStart(10)} s (${clock(Number(comes))}) for ${goes === 'NaN' ? 'to the end' : mins(Number(goes) - Number(comes)) + ' min'}, the wind in its middle ${wind} m/s (level ${level})${storm === '1' ? ', MEETS A STORM' : storm === '2' ? ', a storm\'s sign showing' : ''}, ${narrow} to ${wide} km across${before.length ? '; signs before it (min): ' + before.map((b, i) => `${['the wind eases', 'the wind eases again'][i]} ${mins(b)}`).join(', ') : ''}`);
       }
     }
   }

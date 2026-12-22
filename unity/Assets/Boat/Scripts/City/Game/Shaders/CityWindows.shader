@@ -47,7 +47,7 @@ Shader "Boat/City Windows"
             {
                 Varyings o;
                 o.positionWS = TransformObjectToWorld(input.positionOS.xyz);
-                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.positionCS = BentClip(o.positionWS);
                 o.color = input.color;
                 return o;
             }

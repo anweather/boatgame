@@ -1,0 +1,11 @@
+# E1152: the forest island's stream round its stones, from its bank (stream:<m along from its spring>,<eye height>,<m aside>,<m back upstream>). Taken with views.mjs --game -views-saved --game 1920x1080 (the parting it was taken for, #1152, came out in R39).
+# name  hour  place  yaw  pitch  fov  weather  with  near
+stream-60  12  stream:60,1.7,3,2  island  -25  60  humidity=0.25  -  -
+stream-120  12  stream:120,1.7,3,2  island  -25  60  humidity=0.25  -  -
+stream-200  12  stream:200,1.7,-3,2  island  -25  60  humidity=0.25  -  -
+stream-280-overcast  12  stream:280,1.7,3,2  island  -25  60  overcast=1,humidity=0.6  -  -
+stream-120-down  12  stream:120,2.5,1.5,-3  island  -45  50  humidity=0.25  -  -
+stream-150  12  stream:150,1.7,3,2  island  -30  55  humidity=0.25  -  -
+stream-170  12  stream:170,1.7,-3,2  island  -30  55  humidity=0.25  -  -
+stream-230  12  stream:230,1.7,3,2  island  -30  55  humidity=0.25  -  -
+stream-90  12  stream:90,1.7,-3,2  island  -30  55  humidity=0.25  -  -

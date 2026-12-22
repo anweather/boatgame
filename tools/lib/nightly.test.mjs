@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { nightOf, gitChanges, benchRows, benchDrops, lineDrops, goldenHeadline, report, summaryLine, nightData, failures, checksOf, bisectPlan, bisectHtml, waitedForLock, editorsOf } from './nightly.mjs';
+import { nightOf, gitChanges, benchRows, benchDrops, lineDrops, goldenHeadline, report, summaryLine, nightData, failures, checksOf, bisectPlan, bisectHtml, waitedForLock, listedGuards, editorsOf, lineFault, desktopHolder } from './nightly.mjs';
 import { cmdFile } from '../make/nightly-install.mjs';
 
 test("a night's name is its date, with the time when that date has a report already", () => {
@@ -55,7 +55,9 @@ test('the frame rate held to the kept lines, not to last night, and the golden v
   assert.deepEqual(lineDrops({ island: 160, 'fair-sea': 171 }, lines).map((d) => d.view), ['fair-sea']);
   assert.deepEqual(lineDrops({ island: 158 * 0.9 }, lines).map((d) => d.view), ['island']);
   assert.equal(goldenHeadline([{ name: 'a', pass: true, unapproved: true }, { name: 'b', pass: true, unapproved: true }]), 'golden views 0 of 2 as approved, 2 NOT APPROVED');
-  assert.equal(goldenHeadline([{ name: 'a', pass: true }, { name: 'b', pass: false }, { name: 'c', pass: true, unapproved: true }]), 'golden views 1 of 3 as approved, 1 NOT APPROVED, moved: b');
+  assert.equal(goldenHeadline([{ name: 'a', pass: true }, { name: 'b', pass: true, moved: ['sky'] }, { name: 'c', pass: true, unapproved: true }]), 'golden views 1 of 3 as approved, 1 NOT APPROVED, moved: b');
+  assert.equal(goldenHeadline([{ name: 'a', pass: true }, { name: 'b', pass: false, moved: ['sky'], rails: ['sky gone black'] }]), 'golden views 1 of 2 as approved, OFF THE RAILS: b');
+  assert.deepEqual(failures({ build: true, guards: [], golden: [{ name: 'b', pass: true, moved: ['sky'] }, { name: 'c', pass: false, moved: ['sky'], rails: ['sky gone black'] }], net: {}, drops: [], unmeasured: [], stops: [], errors: [], steps: {} }), ['golden view c off the rails (sky gone black)']);
   assert.equal(goldenHeadline([]), 'golden views not taken');
 });
 
@@ -76,18 +78,19 @@ test('a bench that crashed is not held to its lines: each lined view with no row
 
 test('after a batch: each check that fails is bisected from where it last passed, and passing ones move up', () => {
   const n = {
-    steps: { build: { code: 0 }, corePlain: { code: 0 }, faults: { code: 1 }, core: { code: 1 }, tour: { code: 0 }, bench: { code: 0 } },
+    steps: { build: { code: 0 }, corePlain: { code: 0 }, faults: { code: 1 }, core: { code: 1 }, tour: { code: 0 }, repeat: { code: 2 }, bench: { code: 0 } },
     guards: [{ name: 'tied', pass: false, editor: true }, { name: 'arrive', pass: true, build: true }, { name: 'walk', pass: false, editor: true }],
     golden: [{ name: 'dock', pass: true }],
     net: { plain: 0, 'plain-three': 1 },
     drops: [], unmeasured: [],
   };
   const checks = checksOf(n);
-  assert.deepEqual(checks.filter((c) => !c.pass).map((c) => c.name), ['planted faults', 'core long', 'guard tied', 'guard walk', 'net plain-three']);
+  assert.deepEqual(checks.filter((c) => !c.pass).map((c) => c.name), ['planted faults', 'core long', 'tour twice', 'guard tied', 'guard walk', 'net plain-three']);
+  assert.equal(checks.find((c) => c.name === 'tour twice').command, 'node tools/make/build.mjs && node tools/check/tour.mjs quick repeat 2');
   assert.equal(checks.find((c) => c.name === 'core plain').command, 'dotnet test core');
   assert.equal(checks.find((c) => c.name === 'planted faults').command, 'node tools/check/faults.mjs');
   assert.equal(checks.find((c) => c.name === 'guard arrive').command, 'node tools/make/build.mjs && node tools/check/guards.mjs arrive --no-film');
-  assert.equal(checks.find((c) => c.name === 'net plain-three').command, 'node tools/make/build.mjs && node tools/make/net.mjs unity/Builds/bisect-net 40 local --three');
+  assert.equal(checks.find((c) => c.name === 'net plain-three').command, 'node tools/make/build.mjs && node tools/make/net.mjs unity/Builds/bisect-net 60 local --three');
   const { plans, passes } = bisectPlan(checks, { 'guard tied': 'aaaaaaaaaaaa1111', 'core long': 'bbbbbbbbbbbb' }, 'cccccccccccc');
   assert.equal(plans.find((p) => p.check === 'guard tied').command, 'node tools/work/stack.mjs bisect aaaaaaaaaa --unity -- node tools/check/guards.mjs tied --no-film');
   assert.equal(plans.find((p) => p.check === 'core long').command, 'node tools/work/stack.mjs bisect bbbbbbbbbb -- dotnet test core --settings core/Tests/long.runsettings');
@@ -128,4 +131,63 @@ test("the clone's Editor is found among the machine's Unity processes by its pro
   ];
   assert.deepEqual(editorsOf('C:/Users/Andrew/Nightly/boatgame/unity', ps), process.platform === 'win32' ? [21252] : editorsOf('C:/Users/Andrew/Nightly/boatgame/unity', ps));
   if (process.platform === 'win32') assert.deepEqual(editorsOf('C:/Users/Andrew/Development/boatgame/unity/', ps), [31]);
+});
+
+test('a nightly on a retired line, or on one unmoved three days, fails loudly (T178)', () => {
+  const now = new Date('2026-12-17T03:00:00Z');
+  assert.match(lineFault({ branch: ['u1', 'sailing', 'test'].join('-'), tipTime: '2026-12-16T20:00:00Z', now }), /retired/);
+  assert.match(lineFault({ branch: 'develop', tipTime: '2026-12-06T10:00:00Z', now }), /has not moved for 10 days/);
+  assert.equal(lineFault({ branch: 'develop', tipTime: '2026-12-15T10:00:00Z', now }), null);
+});
+
+test("the scheduler's file moves the clone to the work line before it starts the clone's own nightly (T178)", () => {
+  const c = cmdFile({ node: 'C:\\node\\node.exe', script: 'C:\\N\\boatgame\\tools\\make\\nightly.mjs', home: 'C:\\N', pathEnv: 'C:\\a' }).split('\r\n');
+  const checkout = c.findIndex((l) => l.startsWith('git checkout --quiet --force -B develop origin/develop'));
+  assert.ok(c.findIndex((l) => l.startsWith('git fetch --quiet origin develop')) < checkout && checkout >= 0);
+  assert.ok(checkout < c.findIndex((l) => l.includes('nightly.mjs" --home')));
+});
+
+test('the desktop lock: a holder written in desktop-lock.txt keeps the nightly off the screen, an empty file does not (T178)', () => {
+  assert.equal(desktopHolder('elden-drink-day 06:54 (user: keeps the PC today)\n'), 'elden-drink-day 06:54 (user: keeps the PC today)');
+  assert.equal(desktopHolder(''), null);
+  assert.equal(desktopHolder('\r\n  \r\n'), null);
+});
+
+test('guards stopped at their deadline: those never run named and counted, not "1 failures" (#1391)', () => {
+  const home = mkdtempSync(path.join(tmpdir(), 'nightly-'));
+  const last = path.join(home, 'last'), out = path.join(home, 'out');
+  for (const d of [last, out]) mkdirSync(path.join(d, 'guards'), { recursive: true });
+  const names = ['body', 'walk', 'far', 'dock', 'dry', 'arrive'];
+  writeFileSync(path.join(last, 'guards', 'guards.json'), JSON.stringify({ results: names.map((name) => ({ name, pass: true, value: 0 })) }));
+  writeFileSync(path.join(out, 'guards', 'guards.json'), JSON.stringify({ results: [{ name: 'body', pass: true, value: 0 }, { name: 'walk', pass: false, value: 0.5 }] }));
+  const steps = { guards: { code: 1, minutes: 50, text: 'FAIL walk\n(stopped after 50 min)' } };
+  const n = nightData({ out, before: last, night: 'n', tip: 'abcdef1234', steps, minutes: 60 });
+  const f = failures(n);
+  assert.ok(f.includes('4 guards NOT run: the guards step was stopped at its deadline after 2 (far, dock, dry, arrive)'), f.join('\n'));
+  assert.equal(f.filter((l) => /^guard /.test(l)).length, 1);
+  assert.match(summaryLine(n, out), /: 2 failures; guards 1\/6 \(failed: walk; NOT run: 4\)/);
+  assert.deepEqual(checksOf(n).map((c) => c.name), ['guard body', 'guard walk']);
+  const r = report({ out, before: last, night: 'n', tip: 'abcdef1234', commits: '', steps, minutes: 60 });
+  assert.match(r.html, /NOT RUN<\/td><td>far/);
+  const asked = nightData({ out, before: null, night: 'n', tip: 'abcdef1234', steps: { guards: { code: 1, minutes: 9 } }, minutes: 10, asked: ['body', 'walk', 'errors'] });
+  assert.ok(failures(asked).includes('1 guards NOT run: the guards step ended 1 after 2 (errors)'));
+  const ranAll = nightData({ out, before: last, night: 'n', tip: 'abcdef1234', steps: { guards: { code: 1, minutes: 9 } }, minutes: 10, asked: ['body', 'walk'] });
+  assert.deepEqual(failures(ranAll), ['guard walk, broken since last night: 0.5']);
+  const named = nightData({ out, before: last, night: 'n', tip: 'abcdef1234', steps: { guards: { code: 0, minutes: 9 } }, minutes: 10 });
+  assert.equal(named.guards.length, 2);
+});
+
+test('golden views whose compare failed with no compare.json is a failure and a failing check, not "not taken" (#1391)', () => {
+  const out = mkdtempSync(path.join(tmpdir(), 'night-'));
+  const n = nightData({ out, before: null, night: 'n', tip: 'abcdef1234', steps: { goldenTake: { code: 0, minutes: 2 }, golden: { code: 1, minutes: 1 } }, minutes: 5 });
+  assert.deepEqual(failures(n), ['golden views NOT compared: the compare step ended 1 with no results']);
+  assert.match(summaryLine(n, out), /: 1 failures; .*golden views NOT compared/);
+  assert.deepEqual(checksOf(n).filter((c) => c.name === 'golden').map((c) => c.pass), [false]);
+  const skipped = nightData({ out, before: null, night: 'n', tip: 'abcdef1234', steps: {}, minutes: 5 });
+  assert.deepEqual(failures(skipped), []);
+  assert.match(summaryLine(skipped, out), /golden views not taken/);
+});
+
+test("the guards asked are read from guards.mjs --list's lines, a name each (#1391)", () => {
+  assert.deepEqual(listedGuards('body             B241  how deep one\'s own body goes\r\nwalk             B245  the pace\n\n'), ['body', 'walk']);
 });

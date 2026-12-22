@@ -9,7 +9,7 @@ public static class ForestGroundScatter
     {
         int n = Mathf.CeilToInt(TestGround.Size / Cell);
         var rows = new TestGroundScatter[n];
-        System.Threading.Tasks.Parallel.For(0, n, j =>
+        LowWork.For(0, n, j =>
         {
             var row = new TestGroundScatter();
             for (int i = 0; i < n; i++) Lie(g, row, i, j);
@@ -17,7 +17,7 @@ public static class ForestGroundScatter
         });
         int m = Mathf.CeilToInt(TestGround.Size / ForestGround.TreeCell), past = Mathf.CeilToInt(Beyond / ForestGround.TreeCell);
         var stands = new TestGroundScatter[m + 2 * past];
-        System.Threading.Tasks.Parallel.For(-past, m + past, j =>
+        LowWork.For(-past, m + past, j =>
         {
             var row = new TestGroundScatter();
             for (int i = -past; i < m + past; i++) Stand(g, row, i, j);

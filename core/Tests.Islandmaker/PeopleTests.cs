@@ -59,18 +59,23 @@ public class PeopleTests
             var b = Little(v.id);
             var sky = DaySky.Fair();
             sky.signs[15] = TalkSign.Rain;
+            int seen = 0;
             for (float h = 0f; h < 24f; h += 0.75f)
             {
                 var wa = a.Whereabouts(4, h, sky);
                 var wb = b.Whereabouts(4, h, sky);
+                Assert.AreEqual(wa.Count, wb.Count, $"{v.id} at {h}: as many people out");
+                seen += wa.Count;
                 for (int k = 0; k < wa.Count; k++)
                 {
                     Assert.AreEqual(wa[k].at, wb[k].at, $"{v.id} {wa[k].who.name} at {h}");
                     Assert.AreEqual(wa[k].doing, wb[k].doing, $"{v.id} {wa[k].who.name} at {h}");
                 }
             }
+            Assert.Greater(seen, 0, $"{v.id}: someone is out in the day");
             var c = Little(v.id);
             foreach (var p in c.people.AsEnumerable().Reverse()) c.Day(p, 4, sky);
+            Assert.AreEqual(a.people.Count, c.people.Count, $"{v.id}: as many people");
             for (int k = 0; k < a.people.Count; k++) Assert.AreEqual(a.At(a.people[k], 4, 9.3f, sky), c.At(c.people[k], 4, 9.3f, sky), $"{v.id}: any order the same");
             var other = Little(v.id, 2);
             Assert.IsTrue(a.people.Any(p => a.At(p, 4, 9.3f) != other.At(other.people[p.index], 4, 9.3f)), $"{v.id}: another seed, other days");

@@ -37,7 +37,7 @@ Shader "Boat/PersonFade"
                 UNITY_SETUP_INSTANCE_ID(v);
                 Varyings o;
                 o.positionWS = TransformObjectToWorld(v.positionOS.xyz);
-                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.positionCS = BentClip(o.positionWS);
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
                 return o;
             }

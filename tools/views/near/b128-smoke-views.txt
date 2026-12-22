@@ -1,0 +1,13 @@
+# B128: the village's smoke from the home island's hilltop and from the sea, near and far (it must thin and bend, not stand as a waterspout, and still be seen far off), and a sunlit cloud edge close (no dotted pattern). node tools/views/views.mjs tools/views/near/b128-smoke-views.txt <folder> --game -views-saved
+# name  hour  place  yaw  pitch  fov  weather  with  near
+hill-noon        12    xyz:-16,23,356          village  -6   60  -  -  -
+hill-calm        10    xyz:-16,23,356          village  -6   60  wind=1  -  -
+hill-windy       15    xyz:-16,23,356          village  -6   60  wind=8  -  -
+sea-400          10    sea:400,1.7             in       2    60  -  -  -
+sea-2000         10    sea:2000,1.7            in       1    40  -  -  -
+sea-6000         10    sea:6000,1.7            in       0    25  -  -  -
+cloud-edge       16    xyz:-16,23,356          250      22   20  humidity=0.6  -  -
+hill-film        10    xyz:-16,23,356          village  -6   60  wind=4,film=8  -  -
+cloud-film       16    xyz:-16,23,356          250      22   20  humidity=0.6,film=6  -  -
+village-25       10    xyz:90,5.3,317          90       12   60  -  -  -
+village-film     10    xyz:90,5.3,317          90       12   60  film=8  -  -

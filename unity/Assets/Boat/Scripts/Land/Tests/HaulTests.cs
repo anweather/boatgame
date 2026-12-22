@@ -119,4 +119,13 @@ public class HaulTests
         Assert.Less(Haul.Waits(Haul.TimberLength + 1.5f, true), 1f);
         Assert.AreEqual(0.2f, Haul.Waits(Haul.TimberLength + Haul.ApartMost, true), 1e-4f);
     }
+
+    [Test]
+    public void ATowLinePullsTheBoatOnTheMachineThatRunsHerAndTheLogOnItsKeeper()
+    {
+        Assert.AreEqual((true, true), Haul.TowPulls(keeper: true, runsBoat: true), "the host towing with its own boat");
+        Assert.AreEqual((true, false), Haul.TowPulls(keeper: true, runsBoat: false), "the host's copy of a friend's boat: the log alone");
+        Assert.AreEqual((false, true), Haul.TowPulls(keeper: false, runsBoat: true), "a friend running her own boat feels the drag");
+        Assert.AreEqual((false, false), Haul.TowPulls(keeper: false, runsBoat: false));
+    }
 }

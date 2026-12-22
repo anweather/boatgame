@@ -1,25 +1,7 @@
+// The open sea (Sea.cs): a grid that follows the view, moved by the waves of SeaWaves.hlsl, the
+// same waves the CPU floats boats on (D3, D12).
 Shader "Boat/Sea"
 {
-    // The open sea (Sea.cs): a grid that follows the view, moved by the waves of SeaWaves.hlsl, the
-    // same waves the CPU floats boats on (D3, D12). Its surface, near to far:
-    //   - ripples: a tiling texture of small waves (Sea.cs paints it from numbers) laid three sizes
-    //     deep at unrelated scales and turns, drifting with the wind, rougher the harder it blows;
-    //   - the wake's ripples and foam round the view (Wake.cs);
-    //   - seeing into the water: the sea is drawn after everything else and shows what is behind it
-    //     (a hull, an oar, the bed), bent by the ripples. Light dies with the water it crosses, red
-    //     first: down from the sun to the thing (further when the sun is low) and back up to the eye
-    //     (further when you look along the surface than straight down, so the masthead sees deepest).
-    //     Murk and rain on the water cut it short; the sun's glare off rough water and the sky's
-    //     reflection lie over it; foam hides it; in a boat's shadow there is no glare;
-    //   - the sky in the water and the sun's glitter, lit by how rough the water is in each pixel (the
-    //     ripples too far or too glancing to see one by one), and
-    //     its light through the thin tops of the crests;
-    //   - things reflected in the water (an island, its palms, a boat), found on the screen;
-    //   - the weather over each stretch of water (Sky.cs's regional textures): the sea is dark under a
-    //     storm and bright where the sun gets through, rain pocks it, and it is white under a far gale;
-    //   - streaks of foam down the wind when it blows hard;
-    //   - foam where the crests fold (the waves' Jacobian), whitecaps on the highest crests in a
-    //     strong wind, white water over reefs and at the sand.
     Properties
     {
         _Deep ("Deep (not used)", Color) = (0.015, 0.09, 0.14, 1)
@@ -34,8 +16,6 @@ Shader "Boat/Sea"
     }
     SubShader
     {
-        // After everything solid, so the sea can show it through the water (the camera's opaque and
-        // depth textures); it still writes depth, and draws before other see-through things.
         Tags { "RenderType" = "Transparent" "Queue" = "Transparent-100" "RenderPipeline" = "UniversalPipeline" }
 
         Pass
@@ -43,8 +23,7 @@ Shader "Boat/Sea"
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
             ZWrite On
-            Cull Off // (the underside is drawn too: seen from below on a dive)
-            // Not inside an open hull (HullMask.shader marks it).
+            Cull Off
             Stencil
             {
                 Ref 8
@@ -57,8 +36,6 @@ Shader "Boat/Sea"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            // Forward+ finds reflection probes per pixel: without these the sea reads a stale default sky
-            // instead of the sky probe (Sky.cs), and never shows the sunset.
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ SEA_KEPT_OUT
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
@@ -72,52 +49,48 @@ Shader "Boat/Sea"
             #include "../../Sky/Shaders/StarField.hlsl"
             #include "FoamStreaks.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
+            #include "SeaKeptOut.hlsl"
+
+            float4 _IceWall;
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Deep, _Sand, _Foam;
             float _WaterBright, _CrestBright, _ThroughBright;
             float _FoamFold, _Ripple, _Streaks;
-            float _SeaUnder; // 1 when the view is under the water
+            float _SeaUnder;
+            static const float UnderRippled = 0.35, UnderWindowFrom = 0.55, UnderWindowFull = 0.8;
             CBUFFER_END
 
-            // Fires near the water (Land/Village): where each is (xyz) and how bright (w; 0: none), and their colour.
             float4 _FireAt[4];
             float4 _FogLook;
             half4 _FireColor;
 
-            // The small waves (Sea.cs): rg a slope (x, z), b a height (0..1); it tiles.
             TEXTURE2D(_SeaDetail);
             SAMPLER(sampler_SeaDetail);
-            float4 _SeaWind; // the way the wind blows toward (x, z), its strength (0 calm .. 4 gale), its speed (m/s)
-            float4 _SeaDriftA, _SeaDriftB, _SeaDriftC; // how far each layer of ripples has drifted (in tiles)
-            // The small waves (SmallWaves.cs): three tiling squares worked out each frame, for slopes with a
-            // variance of 1. rg the slope (x, z), b the height, a the squeeze (crests).
+            float4 _SeaWind;
+            float4 _SeaDriftA, _SeaDriftB, _SeaDriftC;
             TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
             TEXTURE2D(_SeaSmall1);
             TEXTURE2D(_SeaSmall2);
-            float4 _SeaSmallSize; // each square's side (m); w: 1 when they are there
-            float4 _SeaSmallShiftA, _SeaSmallShiftB; // where the sea's mesh is in each square's repeat (in tiles)
-            float4 _SeaSmallOctaves; // the octaves of wavelength each square holds; w: all of them
-            // Foam that stays (SeaFoam.cs): a square round the view, in the water's resting places.
+            float4 _SeaSmallSize;
+            float4 _SeaSmallShiftA, _SeaSmallShiftB;
+            float4 _SeaSmallOctaves;
             TEXTURE2D(_SeaFoamTex);
-            TEXTURE2D(_SeaLace); // foam's pattern (Sea.cs): r big bubbles, g small; 0 on their walls, 1 in their middles
-            float4 _SeaFoamFold; // foam starts where the Jacobian is under x, full by x - y
-            float _SeaSpeedBy7[7], _SeaFoldBy7[7]; // the wind's speed, and the Jacobian crests break under, at each strength
-            float4 _SeaFoamRect; // its corner from the sea mesh's place (x, z); 1 / its side; 1 when there is one
-            float _SeaDetailKept[10]; // the share of the small waves' slope variance left in each smaller copy of the texture
-            float4x4 _SeaKeptOutToLocal;
-            float4 _SeaKeptOutSize;
-            float _SeaKeptOutHalfMost;
-            TEXTURE2D(_SeaKeptOutHalf); SAMPLER(sampler_SeaKeptOutHalf);
-            float _SeaMurk; // how fast light dies in the water, against clear water's 1
-            float4 _SeaGust[5]; // the gusts' waves (Sea.cs): k x, k z, phase, share
-            float _SeaGusts; // how gusty the wind is, 0 to 1
+            TEXTURE2D(_SeaLace);
+            float4 _SeaFoamFold;
+            float _SeaSpeedBy7[7], _SeaFoldBy7[7];
+            float4 _SeaFoamRect;
+            float _SeaDetailKept[10];
+            float _SeaMurk;
+            float4 _SeaGust[5];
+            float _SeaGusts;
             float4 _SeaSquall, _SeaSquallWay;
             float4 _SeaBreeze4[4], _SeaBreezeWay4[4];
             float4 _SeaFlashAt;
             float4 _SeaFarFlash;
             static const float SharpSkyBelow = 0.03, SharpSkyFade = 0.02, GlassMirrorMost = 0.85, NightMirrorMost = 0.97, NightMirrorPower = 0.6;
             static const float StarSkyWidth = 1.7, StarAside = 2.5, StarsKeptTo = 12.0, StarsGoneAt = 24.0, StarEase = 0.0025, StarSwellShortest = 50.0, StarFoldBy = 2.0, StarSwellShare = 0.5;
+            static const float SwellShown = 0.3, SwellSunShare = 0.5, SwellFlattest = 0.0005, SwellSunUp = 4.0;
             static const float FarFlashBelow = 0.10, FarFlashGone = 0.16, FarFlashCloudInner = 4000.0, FarFlashCloudOuter = 7000.0, FarFlashGlow = 0.1, FarFlashNoBrighter = 1.1;
             static const float ThroughSteepFrom = 0.08, ThroughSteepFull = 0.25, ThroughCrestFrom = 0.25, ThroughCrestFull = 0.75, ThroughGlancingFrom = 0.35, ThroughGlancingFull = 0.12, ThroughBeyondUp = 0.2, ThroughPathThick = 5.0, ThroughPathThin = 1.5, ThroughGain = 1.4, ThroughGrey = 0.4, ThroughFlash = 0.2, ThroughFarKept = 0.3, ThroughSeaFrom = 1.5, ThroughSeaSpan = 2.0;
             static const float3 ThroughGreenAbsorbs = float3(0.05, 0.0, 0.2);
@@ -125,19 +98,16 @@ Shader "Boat/Sea"
             float4 _SeaCalmBy[64];
             float4 _SeaCalm, _SeaCalmWay;
 
-            // The weather by region (Sky.cs): humidity, tops, storm, overcast; and the high veil, the grey
-            // veil, the rain sheet, stratus. A kilometre a texel, round the camera.
             TEXTURE2D(_CloudRegion);
             TEXTURE2D(_CloudRegion2);
-            float4 _CloudRegionRect; // x0, z0, 1 / size
+            float4 _CloudRegionRect;
             float _CloudBase, _StormMurk;
             static const float SunWayAbove = 700.0, SunWayFarthest = 60000.0, SunWayHighFrom = 0.3, SunWayHighTo = 0.4, SunWayMurkGone = 0.6;
 
-            // The wake round the view (Wake.cs): r the ripples' height (m), b foam.
             TEXTURE2D(_WakeTex);
             TEXTURE2D(_WakeBurst);
-            float4 _WakeRect; // the square's corner x, z; 1 / its side; 1 when there is one
-            float4 _WakeTexel; // a texel in uv, and in metres
+            float4 _WakeRect;
+            float4 _WakeTexel;
 
             struct Attributes
             {
@@ -149,15 +119,27 @@ Shader "Boat/Sea"
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
-                float4 surf : TEXCOORD2; // Jacobian, the crest's lift (m), distance from the view (m), depth (m)
+                float4 surf : TEXCOORD2;
                 float airDist : TEXCOORD3;
-                float4 local : TEXCOORD4; // the place from the sea mesh's middle (m): exact far from the world's; zw: where this water rests
+                float4 local : TEXCOORD4;
                 float3 swell : TEXCOORD5;
                 float3 farLook : TEXCOORD6;
+                float swellSteep : TEXCOORD7;
             };
 
-            // A layer of the small waves: tiles of a size (m), turned by an angle (its cos and sin) so
-            // the layers never line up, drifted. Its slope in the world's x and z, and its height.
+            float SwellSteep(float2 x0, float shortest)
+            {
+                float steep = 0.0;
+                for (int i = 0; i < _SeaWaveCount; i++)
+                {
+                    float4 A = _SeaWaveSetA[i];
+                    if (A.z > 6.2831853 / shortest) continue;
+                    float ak = A.w * SeaShare(_SeaWaveSetB[i].w, x0 + _SeaOrigin.xy) * A.z;
+                    steep += ak * ak;
+                }
+                return sqrt(0.5 * steep);
+            }
+
             float3 Detail(float2 xz, float size, float2 turn, float2 drift)
             {
                 float2 uv = float2(xz.x * turn.x - xz.y * turn.y, xz.x * turn.y + xz.y * turn.x) / size + drift;
@@ -165,8 +147,6 @@ Shader "Boat/Sea"
                 return float3(t.x * turn.x + t.y * turn.y, -t.x * turn.y + t.y * turn.x, t.z);
             }
 
-            // How much of the sun reaches the water under the weather (as Sky.cs dims the sun where you
-            // are), and the storm and the rain there.
             float3 Weather(float2 xz)
             {
                 if (_CloudRegionRect.z <= 0.0) return float3(1.0, 0.0, 0.0);
@@ -186,7 +166,6 @@ Shader "Boat/Sea"
                 return max(here, lerp(here, Weather(xz + toSun.xz / level * reach).x, low));
             }
 
-            // How much more or less than its steady speed the wind blows here now (Sea.Gust, the same maths).
             static const float GustsSeenWithin = 500.0, GustsGoneBy = 1200.0, GustsFarAcross = 260.0, GustsFarWarp = 240.0;
 
             float GustHash(float2 c)
@@ -277,16 +256,12 @@ Shader "Boat/Sea"
                 return max((1.0 - glass) * (1.0 - glass), 0.01);
             }
 
-            // Foam streaks along one way: long thin lines of the small waves' texture, stretched.
             float Streaks(float2 xz, float4 way)
             {
                 float2 uv = float2((xz.y * way.x - xz.x * way.y) / 1.7, (xz.x * way.x + xz.y * way.y - way.w) / 38.0);
                 return smoothstep(0.7, 0.84, SAMPLE_TEXTURE2D(_SeaDetail, sampler_SeaDetail, uv).b) * way.z;
             }
 
-            // A layer of the small waves seen from any distance: the further off, the bigger its tiles are
-            // laid (each size 5.3 times the last, one fading into the next), so a tile is never small
-            // enough on the screen for its repeats to show as a grid. Only the nearest size drifts.
             float3 DetailFrom(float2 xz, float size, float2 turn, float2 drift, float level)
             {
                 float whole = floor(level);
@@ -296,7 +271,6 @@ Shader "Boat/Sea"
                 return lerp(near, farther, smoothstep(0.0, 1.0, level - whole));
             }
 
-            // The share of a layer's slope variance a pixel still sees, by which copy of the texture it reads.
             float Kept(float lod)
             {
                 lod = clamp(lod, 0.0, 8.99);
@@ -304,8 +278,6 @@ Shader "Boat/Sea"
                 return lerp(_SeaDetailKept[i], _SeaDetailKept[i + 1], lod - i);
             }
 
-            // The same for a layer laid bigger with distance (DetailFrom): two sizes fading into each other
-            // (a blend of two unrelated pictures has less slope than either).
             float KeptFrom(float lod, float level)
             {
                 float whole = floor(level), f = smoothstep(0.0, 1.0, level - whole);
@@ -322,7 +294,6 @@ Shader "Boat/Sea"
             #include "SeaNear.hlsl"
             #include "SeaFar.hlsl"
 
-            // The foam's holes: three sizes of bubble (Sea.Lace), laid a number of times bigger.
             float Bubbles(float2 at, float bigger)
             {
                 float big = SAMPLE_TEXTURE2D(_SeaLace, sampler_SeaDetail, at / (11.3 * bigger)).r, mid = SAMPLE_TEXTURE2D(_SeaLace, sampler_SeaDetail, at.yx / (3.7 * bigger) + 0.37).r;
@@ -337,6 +308,8 @@ Shader "Boat/Sea"
                 return GustNoise(one) * 0.65 + GustNoise(two) * 0.35;
             }
 
+            #include "SeaWhirlpools.hlsl"
+
             Varyings Vert(Attributes input)
             {
                 Varyings o;
@@ -350,6 +323,7 @@ Shader "Boat/Sea"
                 float ringWhite;
                 p.y += SeaRingWaves(p.xz, bedUnder, n, ringWhite);
                 jacobian -= 1.4 * ringWhite;
+                p.y += WhirlpoolDip(p.xz, n);
                 n = WorldBentNormal(n, p);
                 p = WorldBent(p);
                 float seenFrom = length(p - _WorldSpaceCameraPos);
@@ -357,6 +331,7 @@ Shader "Boat/Sea"
                 o.positionCS = TransformWorldToHClip(p);
                 o.normalWS = n;
                 o.swell = SeaLongSlope(input.positionOS.xz, StarSwellShortest);
+                o.swellSteep = SwellSteep(input.positionOS.xz, StarSwellShortest);
                 o.surf = float4(jacobian, offset.y, seenFrom, bedUnder);
                 o.local = float4(input.positionOS.xz + offset.xz, input.positionOS.xz);
                 o.airDist = o.positionCS.w;
@@ -365,39 +340,32 @@ Shader "Boat/Sea"
                 return o;
             }
 
-            bool InsideAHull(float3 p)
-            {
-                float3 l = mul(_SeaKeptOutToLocal, float4(p, 1.0)).xyz;
-                float2 uv = float2(l.z / _SeaKeptOutSize.x + 0.5, (l.y - _SeaKeptOutSize.y) / (_SeaKeptOutSize.z - _SeaKeptOutSize.y));
-                if (any(uv <= 0.0) || any(uv >= 1.0)) return false;
-                return abs(l.x) < SAMPLE_TEXTURE2D_LOD(_SeaKeptOutHalf, sampler_SeaKeptOutHalf, uv, 0).r * _SeaKeptOutHalfMost;
-            }
-
             half4 Frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
             {
                 float3 p = input.positionWS;
                 #if defined(SEA_KEPT_OUT)
-                if (_SeaKeptOutSize.w > 0.5 && InsideAHull(p)) discard;
+                if (KeptOutOfAHull(p)) discard;
                 #endif
-                // From below (a dive): the sky shows through a round window overhead (light can't leave the
-                // water at a flatter angle than about 48 degrees from straight up, nor come in), rippling
-                // with the waves; outside it the surface is a dim mirror of the water under it.
                 if (_SeaUnder > 0.5)
                 {
                     float3 toEye = GetWorldSpaceNormalizeViewDir(p);
-                    float3 under = normalize(float3(-input.normalWS.x, -abs(input.normalWS.y), -input.normalWS.z));
+                    float2 ripple = 0.0;
+                    if (_SeaSmallSize.w > 0.5)
+                        ripple = (SAMPLE_TEXTURE2D(_SeaSmall0, sampler_SeaSmall0, input.local.xy / _SeaSmallSize.x + _SeaSmallShiftA.xy).xy
+                            + SAMPLE_TEXTURE2D(_SeaSmall1, sampler_SeaSmall0, input.local.xy / _SeaSmallSize.y + _SeaSmallShiftA.zw).xy) * UnderRippled * _Ripple;
+                    float3 under = normalize(float3(-input.normalWS.x + ripple.x, -abs(input.normalWS.y), -input.normalWS.z + ripple.y));
                     float steep = saturate(dot(toEye, under));
-                    float window = smoothstep(0.62, 0.74, steep);
+                    float window = smoothstep(UnderWindowFrom, UnderWindowFull, steep);
                     Light sunlight = GetMainLight();
-                    half3 above = SampleSH(half3(0, 1, 0)) * 1.6 + sunlight.color * 0.5 * pow(saturate(dot(-toEye, sunlight.direction)), 24.0);
-                    half3 mirror = _UnderColor.rgb * 0.7;
-                    half3 from = lerp(mirror, above * half3(0.55, 0.9, 0.95) * exp(-_UnderColor.a / 14.0), window);
-                    // (And the sun's shafts between the eye and the surface.)
-                    // Far off it is lost in the water, as the water looks that way (with its shafts).
-                    return half4(lerp(UnderWater(-toEye, _Time.y), from + _UnderColor.rgb * half3(1.6, 2.0, 1.8) * UnderRays(-toEye, _Time.y) * 0.8, AirSeen(input.airDist)), 1.0);
+                    float3 sunSeen = UnderSunSeen();
+                    float lit = saturate(dot(-under, sunSeen) * 0.5 + 0.5);
+                    float sheen = pow(lit, 6.0);
+                    half3 above = SampleSH(half3(0, 1, 0)) * 1.6 * (0.8 + 0.5 * sheen) + sunlight.color * (0.6 * pow(saturate(dot(-toEye, sunSeen)), 24.0) + 0.25 * sheen);
+                    half3 mirror = _UnderColor.rgb * (0.9 + 1.2 * sheen);
+                    half3 from = lerp(mirror, above * half3(0.5, 0.85, 1.0) * exp(-_UnderColor.a / 14.0), window);
+                    return half4(lerp(UnderWater(-toEye, _EffectTime), from + _UnderColor.rgb * half3(1.6, 2.0, 1.8) * UnderRays(-toEye, _EffectTime) * 0.8, AirSeen(input.airDist)), 1.0);
                 }
                 float far = saturate(input.surf.z / 400.0);
-                // A gust is seen on the water before it is felt: its patch is ruffled and dark, a lull's smooth.
                 float squall = max(Squall(p.xz), BreezeWater(p.xz));
                 float gust = lerp(Gust(p.xz), GustsFar(p.xz), smoothstep(GustsSeenWithin, GustsGoneBy, length(_WorldSpaceCameraPos - p))) + 1.6 * squall;
                 float wind = _SeaWind.w * gust;
@@ -409,21 +377,15 @@ Shader "Boat/Sea"
                 float ruffle = saturate((calmRatio - 1.0) / 3.0);
                 wind *= calmRatio;
 
-                // The weather over this water against the weather over the eye (the sun's light is already
-                // dimmed for there): darker under a storm, brighter where the sun gets through; its rain;
-                // and how hard it blows there (a storm brings its own gale).
                 float3 over = Weather(p.xz), mine = Weather(_WorldSpaceCameraPos.xz);
                 float shade = clamp(over.x / max(mine.x, 0.05), 0.25, 3.0);
                 float rain = over.z;
                 float local = clamp(_SeaWind.z + 2.6 * (over.y - mine.y), 0.0, 5.999);
                 float blow = local * lerp(1.0, gust, 0.8);
-                // (The wind's speed and where crests start to break, at that strength.)
                 int rung = (int)local;
                 wind *= lerp(_SeaSpeedBy7[rung], _SeaSpeedBy7[rung + 1], local - rung) / max(_SeaWind.w, 0.1);
                 float foldsAt = lerp(_SeaFoldBy7[rung], _SeaFoldBy7[rung + 1], local - rung);
 
-                // The old picture of ripples, still read for its heights: they tear the foam's edges (the
-                // slopes come from the small waves below).
                 float level = clamp(log(max(input.surf.z, 1.0) / 40.0) / log(5.3), 0.0, 2.99);
                 float3 a0 = DetailFrom(p.xz, 9.0, float2(1.0, 0.0), _SeaDriftA.xy, level);
                 float3 a1 = DetailFrom(p.xz, 9.0, float2(0.809, 0.588), _SeaDriftA.zw, level);
@@ -432,11 +394,6 @@ Shader "Boat/Sea"
                 float3 c0 = Detail(p.xz, 1.3, float2(0.391, 0.921), _SeaDriftC.xy);
                 c0.z = lerp(0.5, c0.z, 1.0 - saturate(input.surf.z / 70.0));
 
-                // The small waves themselves: three squares of sea, each the sum of thousands of waves running
-                // at their own speeds (SmallWaves.cs). As steep as the wind here makes the sea (Cox and Munk's
-                // slopes; rain pocks it steeper). What a pixel can't see of them (far off, or at a glancing
-                // angle, it reads a blurred copy that has lost the shortest) is lit as roughness instead, so
-                // the far sea is never a mirror; so are the waves smaller than the smallest here.
                 float whole = _Ripple * _Ripple * (0.003 + 0.00512 * wind) * (1.0 + 0.8 * rain) * CalmRough(glass);
                 float2 slope = 0.0;
                 float seen = 0.0, squeeze = 0.0;
@@ -444,7 +401,7 @@ Shader "Boat/Sea"
                 {
                     float2 fx = ddx(input.local.xy), fy = ddy(input.local.xy);
                     float major = max(length(fx), length(fy)), minor = min(length(fx), length(fy));
-                    float lod = log2(max(sqrt(major * max(minor, major / 8.0)) * 256.0, 1e-4)); // for a square a metre wide
+                    float lod = log2(max(sqrt(major * max(minor, major / 8.0)) * 256.0, 1e-4));
                     float4 s0 = SAMPLE_TEXTURE2D(_SeaSmall0, sampler_SeaSmall0, input.local.xy / _SeaSmallSize.x + _SeaSmallShiftA.xy);
                     float4 s1 = SAMPLE_TEXTURE2D(_SeaSmall1, sampler_SeaSmall0, input.local.xy / _SeaSmallSize.y + _SeaSmallShiftA.zw);
                     float4 s2 = SAMPLE_TEXTURE2D(_SeaSmall2, sampler_SeaSmall0, input.local.xy / _SeaSmallSize.z + _SeaSmallShiftB.xy);
@@ -464,7 +421,6 @@ Shader "Boat/Sea"
                 }
                 farCrest = (farCrest * farShare + input.surf.y) / max(_SeaHs * 0.5, 0.1);
 
-                // And the wake: bow waves, rings, the trail astern.
                 float wakeFoam;
                 float2 wake = Wake(p.xz, wakeFoam);
                 float4 bedHere = SeaBedAt(p.xz);
@@ -488,41 +444,24 @@ Shader "Boat/Sea"
 
                 float3 v = GetWorldSpaceNormalizeViewDir(p);
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                // (And each cloud's own shadow, where the weather's broad shade doesn't already speak for a storm.)
                 float cloud = lerp(CloudShadow(p.xz), 1.0, saturate(over.y * 2.0));
                 float sunOver = SunWayLight(p.xz, over.x, light.direction);
                 half3 sun = light.color * (0.35 + 0.65 * light.shadowAttenuation) * clamp(sunOver / max(mine.x, 0.05), 0.25, 3.0) * cloud;
 
-                // The water's own colour: the light that goes down into it and is scattered back up. Water
-                // absorbs red first, then green, then blue, and scatters blue the most, so deep clear water
-                // sends back blue (its colour is what is scattered back over what is absorbed and scattered
-                // back, for each of red, green and blue). Murk (what a rough sea stirs up) scatters every
-                // colour and absorbs blue too: the water turns greener, greyer and brighter. Lit by the sky
-                // and by the sun as it stands over the sea (not by each ripple: the light is gathered under
-                // a wide patch of surface).
                 float depth = input.surf.w;
                 float murk = max(_SeaMurk - 1.0, 0.0);
                 half3 absorbed = half3(0.3, 0.07, 0.045) * _SeaMurk + half3(0.0, 0.01, 0.04) * murk;
                 half3 scattered = half3(0.0015, 0.003, 0.0055) + half3(0.006, 0.006, 0.005) * murk;
                 half3 body = _WaterBright * scattered / (absorbed + scattered) * (1.0 - 0.35 * saturate(gust - 1.0)) * (1.0 - 0.3 * max(squall, ruffle));
-                // (Under a cloud's shadow less light goes down into the water at all: the sea is darker there, seen from any side.)
                 half3 flash = FlashOnWater(p);
                 half3 color = body * (SampleSH(half3(0, 1, 0)) * sqrt(shade) * lerp(1.0, min(cloud, 1.6), 0.55) + sun * light.direction.y * 0.6 + flash * 0.5);
 
-                // What is behind the water, seen through it, bent by the ripples (not onto something that
-                // stands in front of the water). Light crosses the water down from the sun to the thing and
-                // back up along the eye's ray, and dies as above. So sand shows pale turquoise under a metre
-                // or two, green-blue under five, and not at all under twenty; a low sun or a glancing look
-                // reaches less deep.
                 float2 screen = GetNormalizedScreenSpaceUV(input.positionCS);
                 float nearWater = NearWaterShare(input.surf.z);
                 float along = FarWaterAlong;
                 [branch] if (nearWater > 0.0) color = SeenThrough(color, screen, input.positionCS.w, v, n, light, shade, absorbed, rain, squeeze, along);
 
-                // Light through the crests: the sun behind a wave shines through its thin top toward you.
-                // Only the top of a wave is thin enough, the thinner the higher; the light is coloured by
-                // the water it crossed (a metre or two at the tip: pale turquoise; more below: deep green).
-                float tip = saturate(input.surf.y / max(_SeaHs * SeaRough(p.xz) * 0.55, 0.25) - 0.45); // (by the sea's height there)
+                float tip = saturate(input.surf.y / max(_SeaHs * SeaRough(p.xz) * 0.55, 0.25) - 0.45);
                 float toward = pow(saturate(dot(v, -light.direction) * 0.5 + 0.5), 4.0);
                 half3 crossed = exp(-absorbed * lerp(7.0, 1.2, tip)) * (scattered / (scattered + 0.004));
                 color += _CrestBright * crossed * sun * toward * tip * (1.0 - 0.6 * far) * 3.0;
@@ -539,10 +478,6 @@ Shader "Boat/Sea"
                 half3 bottleGreen = lerp(dot(green, half3(0.3, 0.59, 0.11)).xxx, green, 1.0 - ThroughGrey);
                 color += _ThroughBright * bottleGreen * beyondLight * thin * lerp(1.0, ThroughFarKept, far) * ThroughGain;
 
-                // The sky in the water and the sun's glitter, both by how rough the water is (GGX, with the
-                // roughness from the slopes the pixel can't see). A rough sea reflects less at a glancing
-                // angle than a mirror would (the facets you see face you: Bruneton's mean Fresnel), and
-                // what it reflects comes from higher in the sky.
                 float alpha = sqrt(mss);
                 float sigma = sqrt(0.5 * mss);
                 float nv = saturate(dot(n, v));
@@ -575,9 +510,6 @@ Shader "Boat/Sea"
                     }
                     sky = lerp(sky, open.rgb, open.a * sharp * nearWater);
                 }
-                // Things in the water (an island, its palms, a boat), where the water is smooth enough to
-                // show them and looked at glancingly enough to reflect much. (By a calmer surface than the
-                // ripples': each pixel's own tilt would scatter the picture to noise.)
                 if (fresnel > 0.05 && alpha < 0.3 && nearWater > 0.0)
                 {
                     float3 ray = reflect(-v, normalize(lerp(input.normalWS, n, 0.35)));
@@ -591,24 +523,24 @@ Shader "Boat/Sea"
                 float mirrorSeen = pow(saturate(fresnel), lerp(1.0, NightMirrorPower, night * sharp));
                 float mirrorShare = min(mirrorSeen, lerp(1.0, mirrorMost, sharp)) * (1.0 - 0.4 * max(squall, ruffle));
                 color = lerp(color, sky, mirrorShare);
+                float2 swellSlope = input.swell.xy;
+                float swellSteep = max(input.swellSteep, SwellFlattest);
+                float swellDaylight = saturate(light.direction.y * SwellSunUp);
+                float swellToSun = -dot(swellSlope, light.direction.xz) / max(length(light.direction.xz), 1e-4);
+                float swellAway = dot(swellSlope, v.xz) / max(length(v.xz), 1e-4);
+                color *= 1.0 + SwellShown * swellDaylight * clamp((SwellSunShare * swellToSun + (1.0 - SwellSunShare) * swellAway) / swellSteep, -1.0, 1.0);
                 color += points;
                 float3 h = normalize(light.direction + v);
                 float nh = saturate(dot(n, h)), nl = saturate(dot(n, light.direction)), lh = saturate(dot(light.direction, h));
                 float d = nh * nh * (mss - 1.0) + 1.0;
                 float facets = mss / (PI * d * d);
                 float seenBoth = 0.5 / max(nl * (nv * (1.0 - alpha) + alpha) + nv * (nl * (1.0 - alpha) + alpha), 1e-3);
-                // (No glint where the cloud has the sun: only the dimmed light of the sky is left.)
                 float direct = saturate(sunOver * 2.0 - 0.5);
-                // (The sun is far brighter against the sky than the scene's light is: its glitter is scaled up to match.)
-                // On a rough sea the glitter is a wide field of glints too small to see one by one, each
-                // far brighter than the picture can hold: together they read as silver (white, and brighter
-                // than their share of the sun's light alone), not as the water tinted by a dim sun.
                 float wideness = saturate((alpha - 0.12) / 0.2);
-                half3 glint = lerp(sun, dot(sun, half3(0.3, 0.6, 0.1)) * half3(1.0, 1.0, 1.02), 0.7 * wideness);
+                float lowSun = 1.0 - saturate(light.direction.y / 0.1);
+                half3 glint = lerp(sun, dot(sun, half3(0.3, 0.6, 0.1)) * half3(1.0, 1.0, 1.02), 0.7 * wideness * (1.0 - lowSun));
                 color += glint * min(lerp(4.0, 11.0, wideness) * facets * seenBoth * (0.02 + 0.98 * pow(1.0 - lh, 5.0)) * nl, 60.0) * direct;
 
-                // A fire's light on the water: its glitter, as the sun's is, drawn out toward the eye by the
-                // ripples; fainter the further the water is from the fire.
                 for (int f = 0; f < 4; f++)
                 {
                     if (_FireAt[f].w <= 0.0) continue;
@@ -627,37 +559,20 @@ Shader "Boat/Sea"
                     color += _FireColor.rgb * (_FireAt[f].w * shine * 260.0 / (away * away + 120.0) * exp(-fogged * fogged));
                 }
 
-                // Foam: where the crest folds over, torn up by the small waves' heights, and a thinner lace
-                // trailing off it.
                 float lace = saturate(a0.z * b1.z * 2.6 + (b0.z - 0.5) * 0.6);
                 float fold = saturate((_FoamFold - input.surf.x) / 0.35);
                 float foam = saturate(fold * (0.55 + 1.1 * lace) - (1.0 - fold) * 0.1);
-                // Whitecaps: in a strong wind the highest crests break, more of them the harder it blows. On
-                // a big sea the white is in patches tens of metres across (the small waves' texture again,
-                // far bigger), not one sheet over every crest.
                 float white = saturate((blow - 2.0) / 2.0);
                 float top = saturate(input.surf.y / max(_SeaHs * 0.5, 0.1));
                 float patch = smoothstep(0.38, 0.62, SAMPLE_TEXTURE2D(_SeaDetail, sampler_SeaDetail, p.xz / 67.0 + _SeaDriftA.xy * 0.13).b);
-                // (The smallest waves only tear the foam close to: far off their tiles would show as a stipple.)
                 float torn = saturate(lace + (c0.z - 0.5) * 0.5 * (1.0 - saturate(input.surf.z / 45.0)));
                 foam = max(foam, white * saturate((top - 1.05 + 0.5 * white + (torn - 0.45) * 0.7) * 1.6) * (0.3 + 1.0 * torn) * lerp(1.0, 0.35 + 0.65 * patch, saturate(_SeaHs / 4.0 - 0.5)));
-                // Streaks: over a strong wind the foam is blown into long lines down the wind, thickest in a
-                // gale. (Along two fixed ways near the wind's, cross-faded, so a turning wind never swings
-                // the lines round.)
                 float blown = saturate((blow - 2.6) / 1.2);
                 float lines = Streaks(p.xz, _SeaStreakA) + Streaks(p.xz, _SeaStreakB);
-                // (In patches, as the small waves' bigger lumps have it: not a ruled sheet.)
                 foam = max(foam, blown * lines * saturate(a1.z * 2.4 - 0.7) * (0.1 + 0.9 * lace) * 0.7 * _Streaks * (1.0 - far * 0.7) * saturate(input.surf.z / 30.0));
-                // Foam that stays: round the view, the foam is where crests have broken in the last half minute
-                // (SeaFoam.cs), thick where one just has and thinning to lace as it fades: it goes first
-                // from the middles of its bubbles (a fixed pattern in the water, Sea.Lace), leaving strings.
-                // (Pulled about by the old ripple picture, and three sizes of bubble, so it is never a net.)
                 float2 still = input.local.zw + _SeaOrigin.xy;
                 float3 pull = Detail(still, 23.0, float2(0.94, 0.342), 0.0), tug = Detail(still, 6.1, float2(0.5, 0.866), 0.0);
                 float2 laced = still + pull.xy * 1.6 + tug.xy * 0.35;
-                // The further off, the bigger the bubbles are laid (each size 3.3 times the last, one fading
-                // into the next), so a patch far off is still torn into strings and holes that can be seen,
-                // not a flat white sheet; and it whitens the water more by how much foam there is.
                 float reach = clamp(log(max(input.surf.z, 1.0) / 22.0) / log(3.3), 0.0, 2.99);
                 float nearer = pow(3.3, floor(reach));
                 float holes = lerp(Bubbles(laced, nearer), Bubbles(laced, nearer * 3.3), smoothstep(0.0, 1.0, frac(reach)));
@@ -675,7 +590,6 @@ Shader "Boat/Sea"
                     float within = saturate(min(fe.x, fe.y) * 12.0);
                     float2 keptAndFresh = SAMPLE_TEXTURE2D(_SeaFoamTex, sampler_LinearClamp, fuv).rg;
                     float kept = keptAndFresh.x;
-                    // (Thick foam far off is never one flat white: the bubbles still show in it.)
                     kept = min(kept, lerp(1.5, 0.72, saturate((input.surf.z - 15.0) / 70.0)));
                     float stays = saturate((kept * 1.5 - holes * 0.85) * gain) * saturate(kept * 5.0) * (1.0 - 0.3 * holes);
                     float breakingNow = smoothstep(0.05, 0.8, keptAndFresh.y) * broken * 0.9;
@@ -683,20 +597,14 @@ Shader "Boat/Sea"
                     stays = lerp(stays, max(breakingNow, laceLeft * 0.8), farOff);
                     float streak = FoamStreaks(still, _SeaStreakA, _SeaStreakB);
                     stays = max(stays, _SeaFoamFold.z * saturate(kept * 3.0) * streak * streak * saturate(1.0 - holes * 1.2) * 0.8 * saturate((input.surf.z - 4.0) / 12.0) * saturate(2.0 - input.surf.z / 60.0));
-                    // Beyond the square: where the surface is folding now, a little wider (for the patches
-                    // that would be left), torn by the same pattern.
                     float folding = saturate((foldsAt + 0.1 - input.surf.x) / _SeaFoamFold.y) * 0.72;
                     float beyond = saturate((folding * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes) * (1.0 - 0.5 * far);
                     beyond = lerp(beyond, folding * broken * 0.9, farOff);
                     foam = lerp(beyond, stays, within);
                 }
-                // Too far off to see a crest break (the mesh there is too coarse to fold): the sea is as white
-                // as a sea in that wind is (Monahan's whitecap cover, and more of it seen at a glancing
-                // look), in the lumps of the old ripple picture. So the water under a storm some
-                // kilometres off is a pale, streaked band under its dark cloud.
                 float farWhite = FarWhite(wind, a1.z, input.surf.z);
                 [branch] if (farShare > 0.0) farWhite = lerp(farWhite, FarCaps(input.local.zw + _SeaOrigin.xy, _SeaWind.xy, farDx, farDy, FarWhiteCover(wind, 1.0 - smoothstep(0.05, 0.4, v.y)), farCrest), farShare);
-                foam = max(foam, farWhite);
+                foam = max(foam, saturate(farWhite * OnFarCrests(farCrest)));
                 foam *= 1.0 - glass;
                 float breakDepth = max(_SeaHs * 0.9, 0.35);
                 float breaking = saturate((breakDepth - depth) / breakDepth) * saturate(depth * 4.0);
@@ -719,12 +627,16 @@ Shader "Boat/Sea"
                 color *= 1.0 + 0.5 * surfHigh * (1.0 - surfBroken) * lerp(frontA * exp(-behindA * behindA / 0.03), frontB * exp(-behindB * behindB / 0.03), _SeaSurf.z);
                 foam = max(foam, saturate((surf * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes));
                 foam *= 1.0 - far * 0.5;
-                // The wake's foam: churned water at the bow and a trail astern, breaking up as it fades.
                 float churned = saturate((wakeFoam * 1.1 - holes * 0.85) * gain) * saturate(wakeFoam * 5.0) * (1.0 - 0.3 * holes);
                 foam = max(foam, lerp(churned, wakeFoam * broken * 0.9, farOff));
-                // Foam takes the light there is: the sky's, the sun's, a flash's (it doesn't shine by itself).
+                float throat;
+                float pooled = WhirlpoolFoam(p.xz, nearer, pull.xy * 1.6 + tug.xy * 0.35, (pull.z - 0.5) * 0.9 + (tug.z - 0.5) * 0.4, throat);
+                color *= 1.0 - 0.55 * throat;
+                foam = max(foam, pooled);
                 color = lerp(color, _Foam.rgb * (SampleSH(half3(0, 1, 0)) * 1.7 * sqrt(shade) + sun * 0.5 + flash), foam);
 
+                float iceCold = _IceWall.y > 0.0 ? smoothstep(_IceWall.x - _IceWall.y, _IceWall.x - _IceWall.z, p.z) : 0.0;
+                color = lerp(color, dot(color, half3(0.3, 0.5, 0.2)) * half3(0.8, 0.96, 1.02), iceCold * 0.6);
                 half3 drawn = AiredToward(color, p);
                 return half4(WetEdge(screen, drawn, wetShown, nearWater), 1.0);
             }

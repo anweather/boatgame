@@ -24,6 +24,7 @@ Shader "Boat/Test ground water"
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "../../../Air/Shaders/AiredLit.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Shallow;
@@ -46,7 +47,7 @@ Shader "Boat/Test ground water"
             {
                 Varyings o;
                 o.positionWS = TransformObjectToWorld(input.positionOS.xyz);
-                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.positionCS = BentClip(o.positionWS);
                 o.fog = ComputeFogFactor(o.positionCS.z);
                 return o;
             }
@@ -110,7 +111,7 @@ Shader "Boat/Test ground water"
 
                 half glint = pow(saturate(dot(r, sun.direction)), 600.0) * 6.0 + pow(saturate(dot(r, sun.direction)), 60.0) * 0.25;
                 half3 colour = lerp(body, bank, fresnel) + sun.color * glint * shade;
-                colour = MixFog(colour, input.fog);
+                colour = AiredOrSceneFog(colour, input.positionWS, input.fog);
                 return half4(colour, 1);
             }
             ENDHLSL
@@ -125,7 +126,8 @@ Shader "Boat/Test ground water"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            float4 Vert(float4 positionOS : POSITION) : SV_POSITION { return TransformObjectToHClip(positionOS.xyz); }
+            #include "../../../Air/Shaders/Air.hlsl"
+            float4 Vert(float4 positionOS : POSITION) : SV_POSITION { return BentClip(TransformObjectToWorld(positionOS.xyz)); }
             half Frag() : SV_Target { return 0; }
             ENDHLSL
         }

@@ -2,13 +2,15 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The city's own scene (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first"): one great city on its island and the sea round it, with the game's own sky, sea, islands, boats and player, and no other island, no village and no start. On waking it has the game (its faces, CityFaces: T114, the scene an assembly of its own that names none of the game's classes) hand the islands' plan only the city's island on its seed (Seed, the city of bone on seed 13: the core's CityPlanTests' own); first the raft is put just off the island with the player aboard (OffshoreOff past its reach), as the island maker makes only what lies near the view; once its plan is made (asked for each frame until it is) it puts the raft alongside the quay's end and stands the player (CityFaces.Crew) at the quay's middle facing the city, so the island is raised round them; once raised it lays the city from its plan a few streets and plots a frame (CityPaving: streets, squares and the quay; CityBlocks and CityHouses: every building a plain shape, every main and side street's name signs; how much of the buildings lies on a street counted on a worker, OnStreets) and stands the player on the quay again, the quay now under them (Ready says so to anyone listening); and the try-works smoke from its chimney's sooted top (Smoke, C53: the guide's "black smoke leaning off the tail end where the try-works boil", what the city shows from the sea; since C54 grey-brown and thin at the chimney, spreading, paling and fading as it rises and leaning downwind, as a black column read as a mass over the street), in the village fire's smoke shader, leaning downwind. Started by -city (CityStart) or the Debug page's row; another city by -city-at <theme>:<seed> (or BOAT_CITY_AT in the Editor's environment, C61: the inn's evening where it has company). Since C68 its laying stands apart from the scene's start: in the sailing world a CityScene is laid by CitiesInWorld round a great city's island once it is raised (InTheWorld, handed that island's face: nothing seeded or installed, no boat moved or left out, the player never stood), Ready said once it is laid, and let go with its island (LetGo: every mesh it made destroyed, then its object); the scene's start (offshore, alongside, on the quay) runs only in its own scene. -city-weigh logs its meshes and the game's memory as it is laid (CITY WEIGHED, CityWeighed).
+// The city's own scene (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first"): one great city on its island and the sea round it, with the game's own sky, sea, islands, boats and player, and no other island, no village and no start. On waking it has the game (its faces, CityFaces: T114, the scene an assembly of its own that names none of the game's classes) hand the islands' plan only the city's island on its seed (Seed, the city of bone on seed 13: the core's CityPlanTests' own); first the raft is put just off the island with the player aboard (OffshoreOff past its reach), as the island maker makes only what lies near the view; once its plan is made (asked for each frame until it is) it puts the raft alongside the quay's end and stands the player (CityFaces.Crew) at the quay's middle facing the city, so the island is raised round them; once raised it lays the city from its plan a few streets and plots a frame (CityPaving: streets, squares and the quay; CityBlocks and CityHouses: every building a plain shape, every main and side street's name signs; how much of the buildings lies on a street counted on a worker, OnStreets) and stands the player on the quay again, the quay now under them (Ready says so to anyone listening); and the try-works smoke from its chimney's sooted top (Smoke, C53: the guide's "black smoke leaning off the tail end where the try-works boil", what the city shows from the sea; since C54 grey-brown and thin at the chimney, spreading, paling and fading as it rises and leaning downwind, as a black column read as a mass over the street), in the village fire's smoke shader, leaning downwind. Started by -city (CityStart) or the Debug page's row; another city by -city-at <theme>:<seed> (or BOAT_CITY_AT in the Editor's environment, C61: the inn's evening where it has company). Since C68 its laying stands apart from the scene's start: in the sailing world a CityScene is laid by CitiesInWorld round a great city's island once it is raised (InTheWorld, handed that island's face: nothing seeded or installed, no boat moved or left out, the player never stood), Ready said once it is laid, and let go with its island (LetGo: every mesh it made destroyed, then its object); the scene's start (offshore, alongside, on the quay) runs only in its own scene. -city-weigh logs its meshes and the game's memory as it is laid (CITY WEIGHED, CityWeighed). Alone in its own scene, the scene stands shifted from the world round its city (F38: World.ShiftTo by ShiftFor, the city's middle to the whole kilometre, set as the city is found and undone as the scene goes; not with -city-unshifted or BOAT_CITY_UNSHIFTED=1, the measures' before), so nothing near the eye holds a number of 100 km; its Centre is the city's middle in the scene.
 [DefaultExecutionOrder(-900)]
 public class CityScene : MonoBehaviour
 {
     public const int Seed = 13;
     public const float OffshoreOff = 150f, ReadyAfter = 0.5f, FrameLong = 16.6f, LineWithin = 0.05f, HitchOver = 33f;
     public const int HitchesKept = 200;
+    public const float ShiftStep = 1000f;
+    public const string UnshiftedFlag = "-city-unshifted", UnshiftedVariable = "BOAT_CITY_UNSHIFTED";
     public const string SceneName = "City";
     public static string Theme => WorldSites.GameSeedsNearestCity;
 
@@ -37,6 +39,18 @@ public class CityScene : MonoBehaviour
     public CityPlan Plan { get; private set; }
     public Vector2 Centre { get; private set; }
     public bool Laid { get; private set; }
+    public int CopiesLetGo { get; private set; }
+
+    public const double LetGoMsAFrame = 1.0;
+    MeshCopies.Letting letting;
+
+    void LetCopiesGo()
+    {
+        if (letting == null) return;
+        letting.Step(Quickly ? double.MaxValue : LetGoMsAFrame);
+        CopiesLetGo = letting.Let;
+        if (letting.Done) letting = null;
+    }
     public bool Placed { get; private set; }
     public bool Arrived { get; private set; }
     public CityPaving Paving { get; private set; }
@@ -59,9 +73,13 @@ public class CityScene : MonoBehaviour
     public readonly List<string> Hitches = new();
     Transform root;
 
-    public const string AskedFlag = "-city-at", AskedVariable = "BOAT_CITY_AT", WeighFlag = "-city-weigh";
+    public const string AskedFlag = "-city-at", AskedVariable = "BOAT_CITY_AT", WeighFlag = "-city-weigh", HeapFlag = "-city-heap";
 
-    public static bool Weighs => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), WeighFlag) >= 0;
+    public static bool Weighs => CommandLine.Has(WeighFlag);
+
+    public static bool WeighsHeap => CommandLine.Has(HeapFlag);
+
+    string heapAt;
 
     public static void Asked(string[] args, string variable, ref string theme, ref int seed)
     {
@@ -85,9 +103,10 @@ public class CityScene : MonoBehaviour
         Instance = this;
         if (!InWorld)
         {
-            Asked(System.Environment.GetCommandLineArgs(), System.Environment.GetEnvironmentVariable(AskedVariable), ref theme, ref seed);
+            Asked(CommandLine.Given, System.Environment.GetEnvironmentVariable(AskedVariable), ref theme, ref seed);
             Isles = CityFaces.Islands;
             CityHouses.WarmLetters();
+            KitDrawn.WarmLooks();
         }
         if (Isles == null || !Isles.Begin(seed, theme, out var centre, out reach))
         {
@@ -95,7 +114,12 @@ public class CityScene : MonoBehaviour
             return;
         }
         begun = true;
-        Centre = centre;
+        if (!InWorld && !CommandLine.Has(UnshiftedFlag) && System.Environment.GetEnvironmentVariable(UnshiftedVariable) != "1")
+        {
+            global::World.ShiftTo(ShiftFor(centre));
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY the scene stands shifted from the world by ({0:0}, {1:0}), its city's middle at ({2:0}, {3:0}) in it", global::World.By.x, global::World.By.y, centre.x - global::World.By.x, centre.y - global::World.By.y));
+        }
+        Centre = global::World.InScene(centre);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, InWorld ? "CITY the city of {0} on seed {1}: its island at ({2:0}, {3:0}) raised in the sailing world" : "CITY the city of {0} on seed {1}: its island at ({2:0}, {3:0}), the only island", theme, seed, Centre.x, Centre.y));
     }
 
@@ -105,6 +129,7 @@ public class CityScene : MonoBehaviour
         if (Instance != this) return;
         Instance = null;
         if (begun) Isles?.End();
+        if (begun && !InWorld) global::World.ShiftTo(Vector2.zero);
     }
 
     void Update()
@@ -112,6 +137,7 @@ public class CityScene : MonoBehaviour
         using var cost = Cost.Of("CityScene.Update");
         Watch();
         KitLevels.FollowTheView();
+        LetCopiesGo();
         if (!begun) return;
         if (!InWorld && !offshore && GameClock.Time > ReadyAfter)
         {
@@ -154,6 +180,11 @@ public class CityScene : MonoBehaviour
 
     void Watch()
     {
+        if (WeighsHeap && heapAt != Phase)
+        {
+            heapAt = Phase;
+            Debug.Log("CITY HEAP " + heapAt + ": " + CityWeighed.Heap());
+        }
         float ms = GameClock.FrameTookSeconds * 1000f;
         if (RaisedAt >= 0f && !Laid) sinceRaised += GameClock.FrameTookSeconds;
         string parts = Cost.InAFrame(ref costSince, 3, 1.0, true);
@@ -204,6 +235,8 @@ public class CityScene : MonoBehaviour
         return land;
     }
 
+    public static Vector2 ShiftFor(Vector2 centre) => new Vector2(Mathf.Round(centre.x / ShiftStep) * ShiftStep, Mathf.Round(centre.y / ShiftStep) * ShiftStep);
+
     public Vector3 World(Vector3 local) => new Vector3(local.x + Centre.x, local.y, local.z + Centre.y);
 
     public const string LayStreets = "CityScene.Lay streets", LayGround = "CityScene.Lay ground drawn", LayQuay = "CityScene.Lay quay", LayPlots = "CityScene.Lay plots", LayFronts = "CityScene.Lay market, paths and fronts", LayBuildings = "CityScene.Lay buildings drawn", LaySigns = "CityScene.Lay signs", LayFurniture = "CityScene.Lay furniture, lamps and smoke", LayPeople = "CityScene.Lay people begun";
@@ -224,11 +257,11 @@ public class CityScene : MonoBehaviour
         stepping = false;
     }
 
-    public const string LaySums = "CityScene.Lay sums on a worker", LayColliders = "CityScene.Lay colliders baked";
+    public const string LaySums = "CityScene.Lay sums on a worker", LayColliders = "CityScene.Lay colliders baked", LaySaid = "CityScene.Lay said", LayLetting = "CityScene.Lay copies to let go";
     public const float BudgetMs = 4f, LoadingBudgetMs = 50f;
+    public const int CollidersAFrame = 8;
     public const int BlocksAJob = 16;
 
-    public CitySums Sums { get; private set; }
     public int SumFrames { get; private set; }
     public float SumSeconds { get; private set; }
     public int MadeFrames { get; private set; }
@@ -243,16 +276,17 @@ public class CityScene : MonoBehaviour
     {
         public readonly int phase, order;
         public readonly float far;
-        public readonly string part;
+        public readonly string part, what;
         public readonly System.Action make;
 
-        public Job(int phase, int order, float far, string part, System.Action make)
+        public Job(int phase, int order, float far, string part, System.Action make, string what)
         {
             this.phase = phase;
             this.order = order;
             this.far = far;
             this.part = part;
             this.make = make;
+            this.what = what;
         }
     }
 
@@ -267,9 +301,27 @@ public class CityScene : MonoBehaviour
         return cam != null ? cam.transform.position - new Vector3(Centre.x, 0f, Centre.y) : Vector3.zero;
     }
 
-    void Add(int phase, Vector3 at, string part, System.Action make) => jobs.Add(new Job(phase, jobs.Count, (at - eye).sqrMagnitude, part, make));
+    void Add(int phase, Vector3 at, string part, System.Action make, string what = null) => jobs.Add(new Job(phase, jobs.Count, (at - eye).sqrMagnitude, part, make, what));
 
-    void First(string part, System.Action make) => jobs.Add(new Job(-1, jobs.Count, 0f, part, make));
+    void First(string part, System.Action make, string what = null) => jobs.Add(new Job(-1, jobs.Count, 0f, part, make, what));
+
+    public const int LongestKept = 5;
+    readonly List<(float took, string was)> longest = new();
+
+    void Weigh(float took, Job j)
+    {
+        if (longest.Count == LongestKept && took <= longest[LongestKept - 1].took) return;
+        longest.Add((took, j.what != null ? j.part + ": " + j.what : j.part));
+        longest.Sort((a, b) => b.took.CompareTo(a.took));
+        if (longest.Count > LongestKept) longest.RemoveAt(LongestKept);
+    }
+
+    public string LongestJobs()
+    {
+        var said = new System.Text.StringBuilder();
+        foreach (var (took, was) in longest) said.Append(said.Length > 0 ? "; " : "").Append((took * 1000f).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append(" ms ").Append(was);
+        return said.ToString();
+    }
 
     Vector3 eye;
 
@@ -295,7 +347,6 @@ public class CityScene : MonoBehaviour
             Debug.LogError("CITY its sums failed on the worker: " + work.Exception);
             yield break;
         }
-        Sums = sums;
         Paving = sums.paving;
         Blocks = sums.blocks;
         Fronts = sums.fronts;
@@ -336,6 +387,7 @@ public class CityScene : MonoBehaviour
                 j.make();
                 Stepped();
                 took = GameClock.RealSeconds - took;
+                Weigh(took, j);
                 if (took > LongestJob)
                 {
                     LongestJob = took;
@@ -352,7 +404,8 @@ public class CityScene : MonoBehaviour
         while (k < baking.Count)
         {
             float from = GameClock.RealSeconds;
-            while (k < baking.Count && baking[k].baked.IsCompleted && GameClock.RealSeconds - from < Budget)
+            int given = 0;
+            while (k < baking.Count && baking[k].baked.IsCompleted && GameClock.RealSeconds - from < Budget && (Quickly || given++ < CollidersAFrame))
             {
                 var (collider, mesh, _) = baking[k++];
                 collider.cookingOptions = Cooking;
@@ -370,14 +423,22 @@ public class CityScene : MonoBehaviour
         Stepped();
         MadeSeconds = GameClock.RealSeconds - began;
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY made a few a frame: {0} jobs and {1} colliders baked on a worker over {2} frames, {3:0.00} s, within {4:0} ms a frame; the longest job {5:0.0} ms ({6})", Jobs, baking.Count, MadeFrames, MadeSeconds, Budget * 1000f, LongestJob * 1000f, LongestJobWas));
+        Debug.Log("CITY the longest jobs: " + LongestJobs());
         jobs.Clear();
         baking.Clear();
         Done();
+        if (!Quickly) yield return null;
+        Step(LayLetting);
+        letting = new MeshCopies.Letting(transform);
+        Stepped();
+        if (!Quickly) yield return null;
+        Said();
     }
 
     void Queue(CitySums sums)
     {
         jobs.Clear();
+        longest.Clear();
         baking.Clear();
         eye = EyeLocal();
         string theme = Plan.theme.id;
@@ -395,7 +456,7 @@ public class CityScene : MonoBehaviour
             solid = CityHouses.Solids(houses);
             signs = CityHouses.SignsRoot(root);
             street = CityHouses.Child(root, "Street furniture");
-        });
+        }, "the houses' roots and the plain houses");
         foreach (var t in sums.houses.tiles)
         {
             Transform tile = null, wholeRoot = null;
@@ -408,12 +469,12 @@ public class CityScene : MonoBehaviour
                 wholeRoot = KitDrawn.Root(tile, CityHouses.WholeLevel);
                 block = CityHouses.One(KitDrawn.Paletted(tile, CityHouses.BlockLevel, t.block));
                 CityHouses.Lods(tile, null, null, block);
-            });
+            }, "a tile's block shape");
             Add(0, t.at, LayBuildings, () =>
             {
                 plain = CityHouses.One(KitDrawn.Paletted(tile, CityHouses.PlainLevel, t.plain));
                 CityHouses.Lods(tile, null, plain, block);
-            });
+            }, "a tile's plain shape");
             for (int s = 0; s < wholeSkins.Count; s++)
             {
                 var skin = wholeSkins[s];
@@ -426,7 +487,7 @@ public class CityScene : MonoBehaviour
                     if (!last) return;
                     foreach (var n in whole) n.enabled = true;
                     CityHouses.Lods(tile, whole.ToArray(), plain, block);
-                });
+                }, "a tile's whole skin of " + skin.vertices.Count + " vertices" + (last ? ", the last, and its levels" : ""));
             }
             if (t.walkedInto.Triangles > 0)
                 Add(2, t.at, LayBuildings, () =>
@@ -441,13 +502,13 @@ public class CityScene : MonoBehaviour
                         int id = mesh.GetInstanceID();
                         baking.Add((r.gameObject.AddComponent<MeshCollider>(), mesh, System.Threading.Tasks.Task.Run(() => Physics.BakeMesh(id, false, Cooking))));
                     }
-                });
+                }, "a tile's walked-into buildings, " + t.walkedInto.Triangles + " triangles");
         }
         foreach (var (k, boxes) in Blocks.held)
         {
             int at = k;
             var held = boxes;
-            Add(2, Blocks.kits[at].corner, LayBuildings, () => CityHouses.Shell(solid, Blocks, at, held));
+            Add(2, Blocks.kits[at].corner, LayBuildings, () => CityHouses.Shell(solid, Blocks, at, held), "a shell's boxes");
         }
         for (int b = 0; b < Blocks.blocks.Count; b += BlocksAJob)
         {
@@ -455,7 +516,7 @@ public class CityScene : MonoBehaviour
             Add(2, Blocks.blocks[from].centre, LayBuildings, () =>
             {
                 for (int n = from; n < Mathf.Min(from + BlocksAJob, Blocks.blocks.Count); n++) CityHouses.Block(solid, Blocks.blocks[n]);
-            });
+            }, BlocksAJob + " blocks' boxes");
         }
         var named = new System.Text.StringBuilder();
         foreach (var s in sums.signs) named.Append(s.name);
@@ -502,11 +563,17 @@ public class CityScene : MonoBehaviour
         People = gameObject.AddComponent<CityPeople>();
         People.Begin(this);
         Stepped();
+    }
+
+    void Said()
+    {
+        Step(LaySaid);
         Debug.Log("CITY hulls stepping: " + (CityFaces.Boats != null ? CityFaces.Boats.Stepping() : "none"));
         if (Weighs) Debug.Log("CITY WEIGHED laid, " + Plan.name + "'s meshes: " + CityWeighed.Of(transform) + "; " + CityWeighed.Memory());
-        Debug.Log("CITY WEIGHED levels, " + Plan.name + "'s buildings: " + CityWeighed.Levels(transform));
+        if (Weighs) Debug.Log("CITY WEIGHED levels, " + Plan.name + "'s buildings: " + CityWeighed.Levels(transform));
         if (InWorld) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid in the sailing world: {0} of {1} {2:0.0} s after its island was raised ({4:0.0} s of the game's clock), over {3} frames", Plan.name, theme, LaidAfterRaisedReally, LaidFrames, LaidAfterRaised));
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY laid: {0} streets ({1:0} m, {4:0} m of them under the plan's line, {9:0} m laid by the plan over the ground as drawn), the waterfront ({8}), {2} squares, the quay, {5} buildings ({6} open over water, {18} laid with no box of their own: shells, open recipes and those over water) and {7} street signs ({13} moved off another street, {14} left out) over {3} frames; {10} door quays paved; the yard's cradle {11} blocks and {12} shores; the market laid {15:0} m from the plan's middle on ground falling {16:0.0} m under it ({17:0.0} at the plan's middle)", Paving.streets, Paving.metres, Paving.squares, LaidFrames, Paving.wet, Blocks.blocks.Count, Blocks.overWater, SignsLaid, Waterfront, Paving.raised, Paving.doorQuays, Blocks.cradles, Blocks.shores, CityHouses.SignsMoved, CityHouses.SignsLeftOut, (Blocks.marketAt - Plan.market).magnitude, Blocks.marketFall, Blocks.marketFallAtPlan, Blocks.open));
+        Stepped();
     }
 
     public CityFurniture Furniture { get; private set; }

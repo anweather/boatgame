@@ -6,6 +6,7 @@ public partial class Sea
     static readonly float[] BreezeSayAt = { 0f, 30f, 60f, 90f, 100f };
 
     SeaWeather ownWeather;
+    public float SeaBelowByHand { get; set; }
     Sky pastFrom;
     System.Func<double, SeaWeather> pastWeather;
     double breezeSaidFor = double.NaN, breezeNext;
@@ -16,9 +17,9 @@ public partial class Sea
         if (Instance != this) return;
         if (!now.drivesSea)
         {
-            if (weather.seaBelow == 0f) return;
+            if (weather.seaBelow == SeaBelowByHand) return;
             var byHand = weather;
-            byHand.seaBelow = 0f;
+            byHand.seaBelow = SeaBelowByHand;
             weather = byHand;
             return;
         }

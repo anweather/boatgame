@@ -1,0 +1,187 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+// The save written from the world: the raft, the boats, the loose things, the crew's places and every other part kept (SaveGame, PauseMenu).
+public partial class PauseMenu
+{
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
+    public void SaveNow()
+    {
+        if (friendsWorld || Crew)
+        {
+            Say(FriendsWorldNotSaved);
+            Debug.Log("SAVE not written: the world came from a friend's game");
+            return;
+        }
+        if (loading)
+        {
+            Say(StillLoading);
+            Debug.Log("SAVE not written: a load is under way");
+            return;
+        }
+        if (!SavesHere)
+        {
+            Say(NotSavedHere);
+            Debug.Log("SAVE not written: a test scene");
+            return;
+        }
+        try
+        {
+            var s = Sailor.Mine;
+            var cast = Castaway.Instance;
+            var sky = theSky.InScene;
+            var raft = Raft();
+            var save = new SaveGame
+            {
+                game = Application.version, when = GameClock.WallNow.ToString("s"), world = GameClock.World, hourShift = sky != null ? sky.HourShift : 0f, pace = Pace.Settings.Record, weather = Pace.Settings.Kept(),
+                raftThere = raft != null && !raft.Stowed,
+                castaway = cast != null ? cast.Save() : null,
+                chart = CrewChart.SaveText(),
+                islandsSeed = Islands.Instance != null ? Islands.Instance.seed : 0,
+                cityLaid = CitiesInWorld.Instance != null && CitiesInWorld.Instance.LaidHere,
+                homeGrown = IslandWorld.Current.Options.homeGrown,
+                ice = IceBreaks.Text(),
+                chance = ChancesInPlay.Saved,
+                freakWaves = ChancesInPlay.Freaks.Saved(),
+                chafedLines = ChafedSheets.Lines.Saved(),
+            };
+            if (raft != null)
+            {
+                save.raftAt = raft.transform.position;
+                save.raftTurn = raft.transform.rotation;
+                if (raft.Sail != null) { save.sailSet = raft.Sail.set; save.sheet = raft.Sail.sheet; }
+                if (raft.Rudder != null) save.rudder = raft.Rudder.set;
+                save.mastBroken = raft.Rig.NeedsAMast;
+                save.raftCloth = (int)raft.Rig.Cloth;
+                save.spareGone = !raft.Gear.HasSpare;
+            }
+            var mast = VillageMast.Instance;
+            if (mast != null)
+            {
+                save.newMastUsed = mast.Used;
+                save.newMastMoved = mast.Moved;
+                save.newMastAt = mast.transform.position;
+                save.newMastTurn = mast.Turn;
+            }
+            if (LooseThings.Instance != null)
+            {
+                save.loose = LooseThings.Instance.Save(raft, b => BoatKey((Boat)b));
+                save.pulls = new List<FlaxPull>(Flax.Pulls);
+            }
+            if (Loom.Instance != null)
+            {
+                save.loomSince = Loom.Instance.Since;
+                save.loomWoven = Loom.Instance.Woven;
+            }
+            if (CanoeYard.Instance != null)
+            {
+                var yard = CanoeYard.Instance;
+                save.canoeLogs = yard.LogsIn;
+                save.canoeLumps = yard.LumpsIn;
+                save.canoeLogsAt = double.IsNaN(yard.LogsAt) ? SaveGame.NoTime : yard.LogsAt;
+                save.canoeLumpsAt = double.IsNaN(yard.LumpsAt) ? SaveGame.NoTime : yard.LumpsAt;
+            }
+            if (OwnRafts.Instance != null) save.ownRafts = OwnRafts.Instance.Saved();
+            if (OwnRafts.Instance != null) OwnRafts.Instance.SaveShip(save);
+            if (raft != null)
+            {
+                save.tiedTo = OwnRafts.PostNumber(raft.Afloat.TiedTo);
+                save.tieLength = raft.Afloat.TieLength;
+            }
+            if (raft != null && raft.Bilge != null) save.raftWater = raft.Bilge.Water;
+            if (raft != null && raft.Anchor != null)
+            {
+                save.anchorOut = raft.Anchor.Out;
+                save.anchorStone = raft.Anchor.Stone;
+                save.anchorOnBed = raft.Anchor.OnBed;
+            }
+            if (s != null)
+            {
+                save.aboard = s.Aboard && s.boat == raft;
+                save.aboardOwn = OwnRafts.Aboard(s.boat);
+                save.aboardShip = s.boat != null && OwnRafts.Instance != null && s.boat == OwnRafts.Instance.ship;
+                save.aboardBoat = s.Aboard ? BoatKey(s.boat) : "";
+                save.feet = s.Feet;
+                save.standing = s.transform.position;
+                save.yaw = s.Yaw;
+            }
+            if (Peers.Net.Hosting)
+                foreach (var c in Crews.Shared)
+                {
+                    if (!Crews.Alive(c) || c is not IMate o || o.IsOwner) continue;
+                    int own = o.InWater ? -1 : OwnRafts.Aboard(o.OnBoat);
+                    bool onShip = !o.InWater && o.OnBoat != null && OwnRafts.Instance != null && o.OnBoat == OwnRafts.Instance.ship;
+                    string other = !o.InWater && o.OnBoat != null ? BoatKey(o.OnBoat) : "";
+                    bool aboard = (raft != null && o.OnBoat == raft || own >= 0 || onShip || other.Length > 0) && !o.InWater;
+                    save.crew.Add(new SaveGame.CrewPlace { id = CrewId(o), aboard = aboard, feet = aboard ? o.Place : Vector3.zero, standing = aboard ? Vector3.zero : o.Feet, yaw = o.LookYaw, ownRaft = own, onShip = onShip, boat = other });
+                }
+            SaveBoats(save);
+            foreach (var k in PatchThings.Kept()) save.patches.Add(new SaveGame.PatchesSaved { thing = k.thing, state = k.state, dials = k.dials });
+            SaveGame.Write(Store, SaveName, save, Format);
+            notice = updateLine;
+            keeping = true;
+            Say(SaveGame.SavedNow);
+            Debug.Log("SAVE written, " + save.crew.Count + " of the crew");
+        }
+        catch (System.Exception e)
+        {
+            Say(SaveGame.NotSaved(e, GameFolder.Path));
+            Debug.LogWarning("SAVE not written: " + e);
+        }
+    }
+
+    static string CrewId(IMate o) => o.CrewId;
+
+    public static string BoatKey(Boat b) => b != null && !b.Stowed ? b.name : "";
+
+    public static Boat BoatOf(string key)
+    {
+        if (string.IsNullOrEmpty(key)) return null;
+        foreach (var b in Every<Boat>.All)
+            if (b != null && b.name == key && !b.Stowed) return b;
+        return null;
+    }
+
+    static Boat Canoe()
+    {
+        foreach (var b in Every<Boat>.All)
+            if (b != null && b.name == CanoeYard.CanoeName) return b;
+        return null;
+    }
+
+    static void SaveBoats(SaveGame save)
+    {
+        var canoe = Canoe();
+        save.canoeLaid = canoe != null && !canoe.Stowed && (!canoe.remote || Shared.Keeper);
+        if (save.canoeLaid)
+        {
+            save.canoeAt = canoe.Root.transform.position;
+            save.canoeTurn = canoe.Root.transform.rotation;
+            save.canoeTiedTo = OwnRafts.PostNumber(canoe.Afloat.TiedTo);
+            save.canoeTieLength = canoe.Afloat.TieLength;
+            save.canoeWater = canoe.Bilge != null ? canoe.Bilge.Water : 0f;
+            save.canoeAnchorOut = canoe.Anchor != null && !canoe.Gear.ConeOnLine ? canoe.Anchor.Out : 0f;
+            save.canoeAnchorStone = canoe.Anchor != null ? canoe.Anchor.Stone : Vector3.zero;
+            save.canoeAnchorOnBed = canoe.Anchor != null && canoe.Anchor.OnBed;
+        }
+        save.lashings.Clear();
+        foreach (var b in Every<Boat>.All)
+        {
+            if (b == null || b.Stowed || b.LashedTo != null) continue;
+            foreach (var l in b.Lashing.Lashed) save.lashings.Add(new SaveGame.Lashing { keep = b.name, join = l.name, beams = b.Lashing.BeamsTo(l) });
+            if (BoatRope.RopedTo(b) is { } keeper) save.lashings.Add(new SaveGame.Lashing { keep = keeper.name, join = b.name, beams = 1 });
+        }
+    }
+
+    static Boat Raft()
+    {
+        foreach (var b in Every<Boat>.All)
+            if (b.IsTheRaft) return b;
+        return null;
+    }
+}

@@ -20,7 +20,7 @@ public class TourRunner : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void ScriptedFromTheFirstFrame()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         if (System.Array.IndexOf(args, "-tour") < 0) return;
         float times = 1f;
         for (int i = 0; i + 1 < args.Length; i++)
@@ -36,7 +36,7 @@ public class TourRunner : MonoBehaviour
 
     void Start()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "-tour") file = args[i + 1];
         quick = System.Array.IndexOf(args, "-tour-quick") >= 0;
         if (file == null) { enabled = false; return; }
@@ -93,9 +93,9 @@ public class TourRunner : MonoBehaviour
     {
         var sky = SkyInScene.Handed;
         if (!sky.Here) return "";
-        float landed = sky.HourAt(arrived), sunUp = Mathf.Asin(Sky.SunDirection(landed, sky.Latitude).y) * Mathf.Rad2Deg;
+        float landed = sky.HourAt(arrived, sky.PlaceHere), sunUp = Mathf.Asin(Sky.SunDirection(landed, sky.Latitude).y) * Mathf.Rad2Deg;
         return string.Format(System.Globalization.CultureInfo.InvariantCulture, " | set out at {0}, landed at {1}, the sun {2:0} deg up",
-            Clock(sky.HourAt(from)), Clock(landed), sunUp);
+            Clock(sky.HourAt(from, sky.PlaceHere)), Clock(landed), sunUp);
     }
 
     static string Clock(float hour)
@@ -252,7 +252,7 @@ public class TourRunner : MonoBehaviour
         Castaway c = null;
         while (c == null || !c.Begun || c.Waiting || Sailor.Mine == null || Probe.Instance == null) { c = Castaway.Instance; yield return null; }
         double clock = 30.0;
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         for (int i = 0; i + 1 < args.Length; i++)
             if (args[i] == "-tour-from") double.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out clock);
         GameClock.UseScript(clock);

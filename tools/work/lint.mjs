@@ -5,13 +5,17 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writers as globalWriters, findings as globalFindings, list as globalList } from './rules/globals.mjs';
 import { dipFindings } from '../lib/dips.mjs';
-import { farFindings, bendFindings, screenFindings, twiceFindings, MostFarPixelReads } from './rules/far.mjs';
+import { farFindings, bendFindings, unbentFindings, screenFindings, twiceFindings, MostFarPixelReads } from './rules/far.mjs';
 import { readRows, layerOf } from './rules/layers.mjs';
-import { blanked } from './rules/csharp.mjs';
+import { shadowCasterFindings } from './rules/shadowcasters.mjs';
+import { blanked, scanned } from './rules/csharp.mjs';
 import { reachFindings } from './rules/modules.mjs';
 import { sealedFindings, cutFindings, pieceFindings } from './rules/assemblies.mjs';
 import { folderFindings } from './rules/modulefolders.mjs';
 import { handedFindings } from './rules/handed.mjs';
+import { unityTimeFindings } from './rules/unitytime.mjs';
+import { switchFindings, ListFile as switchesListFile } from './rules/switches.mjs';
+import { readMap } from './rules/modules.mjs';
 import { cityIdFindings, byTypeFindings, knownText as cityIdsKnownText, CatalogFile, KnownFile as cityIdsKnownFile, Fails as cityIdsFail } from './rules/cityids.mjs';
 import { referenceRule, knownText as referencesKnownText, KnownFile as referencesKnownFile } from './rules/references.mjs';
 import { materialRule, knownText as materialsKnownText, KnownFile as materialsKnownFile } from './rules/materials.mjs';
@@ -36,8 +40,11 @@ Rules:
                more than it lets (I25)
   comment      no comments in C# or shader code (the game's, unity/Assets/Boat, and the .NET build's, core/), but for
                one at the top of the file, above its first type
-  clock        the game tells the time by GameClock (D17): no direct read of Unity's Time, real time, DateTime.Now
+  clock        the game tells the time by GameClock (D17): no direct read of Unity's Time, real time, DateTime.Now, DateTimeOffset.Now
                or a Stopwatch in game code, but in the places listed as the clock's exceptions (clockFree)
+  unity time   no shader of the game reads Unity's _Time (or _SinTime, _CosTime, _DeltaTime), which steps after hours of a
+               session; each reads _EffectTime, the game's clock wrapped (World/Shaders/EffectClock.hlsl, X49); an error on any
+               line, old or new (tools/work/rules/unitytime.mjs)
   print        a C# test (in a Tests folder, or a file named *Tests.cs) prints with TestContext.Out?.WriteLine, never
                TestContext.WriteLine: it passes in dotnet test but throws in the Editor's runner (tools/check/tests.cs);
                an error on any line, old or new
@@ -47,6 +54,10 @@ Rules:
                the component, and it leaves every other field empty (B209); set it in Awake or OnEnable
   handed       Sea.Instance and Sky.Instance named only in their roots, Scripts/Sea/SeaInScene.cs and Scripts/Sky/SkyInScene.cs,
                which hand them to what uses them (tools/work/rules/handed.mjs, R27); an error on any line, old or new
+  switch       the command line read only in Scripts/World/CommandLine.cs, whose table names every switch the game's code
+               reads (a string "-name" outside the tests) with its owner, its default and its experiment's issue; a switch
+               read and not listed, a listed one nothing reads, or a row with no owner or default fails
+               (tools/work/rules/switches.mjs, R43); an error on any line, old or new
   city id      a great city's id (a city kind's, or its kit's, hinterland's, people's or voice's, read from the catalog
                Scripts/CityKinds/CityKinds.cs) compared, switched on, used as a key or a lone argument, or named by a const,
                only in the catalog and the city's own kit (tools/work/rules/cityids.mjs, C102): an error since C103; and a
@@ -96,20 +107,18 @@ const clockReads = [
   /(?<![\w.])(?:UnityEngine\.)?Time\.\w+/,
   /\brealtimeSinceStartup\w*/,
   /\bunscaled(?:Delta)?Time\w*/,
-  /\bDateTime\.(?:Now|UtcNow)\b/,
+  /\bDateTime(?:Offset)?\.(?:Now|UtcNow|Today)\b/,
   /\bStopwatch\b/,
   /\bWaitForSecondsRealtime\b/,
   /\bEnvironment\.TickCount/,
 ];
-const codeOnly = (row) => row.replace(/@?\$?"(?:[^"\\]|\\.)*"/g, '""').replace(/\/\/.*$/, '');
 export const isTestFile = (path) => path.endsWith('.cs') && (/(^|\/)Tests\//.test(path) || /Tests\.cs$/.test(path));
 export function unsafePrints(path, text) {
   if (!isTestFile(path)) return [];
-  const comments = commentLines(text, true);
+  const rows = text.split('\n');
   const found = [];
-  text.split('\n').forEach((row, i) => {
-    if (comments.has(i + 1) && /^\s*(\/\/|\/\*|\*)/.test(row)) return;
-    if (/\bTestContext\s*\.\s*WriteLine\s*\(/.test(codeOnly(row))) found.push(`${path}:${i + 1}: print: TestContext.WriteLine throws in the Editor's runner; use TestContext.Out?.WriteLine: ${row.trim().slice(0, 90)}`);
+  scanned(text, true).code.split('\n').forEach((code, i) => {
+    if (/\bTestContext\s*\.\s*WriteLine\s*\(/.test(code)) found.push(`${path}:${i + 1}: print: TestContext.WriteLine throws in the Editor's runner; use TestContext.Out?.WriteLine: ${rows[i].trim().slice(0, 90)}`);
   });
   return found;
 }
@@ -191,47 +200,19 @@ function base() {
   return 'HEAD';
 }
 
-export function commentLines(text, csharp) {
-  const lines = new Set();
-  let line = 1, i = 0;
-  const n = text.length;
-  const skipTo = (end) => {
-    const stop = text.indexOf(end, i);
-    const to = stop < 0 ? n : stop + end.length;
-    for (; i < to; i++) if (text[i] === '\n') line++;
-  };
-  while (i < n) {
-    const c = text[i], d = text[i + 1];
-    if (c === '\n') { line++; i++; }
-    else if (c === '/' && d === '/') { lines.add(line); while (i < n && text[i] !== '\n') i++; }
-    else if (c === '/' && d === '*') {
-      const from = line;
-      i += 2;
-      skipTo('*/');
-      for (let l = from; l <= line; l++) lines.add(l);
-    }
-    else if (csharp && c === '"' && d === '"' && text[i + 2] === '"') { i += 3; skipTo('"""'); }
-    else if (csharp && c === '@' && d === '"' || csharp && c === '@' && d === '$' && text[i + 2] === '"' || csharp && c === '$' && d === '@' && text[i + 2] === '"') {
-      i = text.indexOf('"', i) + 1;
-      while (i < n) {
-        if (text[i] === '"' && text[i + 1] === '"') i += 2;
-        else if (text[i] === '"') { i++; break; }
-        else { if (text[i] === '\n') line++; i++; }
-      }
-    }
-    else if (c === '"') {
-      i++;
-      while (i < n && text[i] !== '"' && text[i] !== '\n') i += text[i] === '\\' ? 2 : 1;
-      i++;
-    }
-    else if (csharp && c === "'") {
-      i++;
-      while (i < n && text[i] !== "'" && text[i] !== '\n') i += text[i] === '\\' ? 2 : 1;
-      i++;
-    }
-    else i++;
-  }
-  return lines;
+export const commentLines = (text, csharp) => scanned(text, csharp).comments;
+
+export function clockReadsIn(path, text, mine) {
+  const errors = [], warnings = [];
+  const rows = text.split('\n');
+  scanned(text, path.endsWith('.cs')).code.split('\n').forEach((code, i) => {
+    const read = clockReads.map((r) => r.exec(code)).find((m) => m);
+    if (!read || clockAllowed(path, rows[i])) return;
+    const said = `${path}:${i + 1}: clock: ${read[0]} in ${rows[i].trim().slice(0, 90)}`;
+    if (mine === 'all' || mine?.has(i + 1)) errors.push(said);
+    else warnings.push(said);
+  });
+  return { errors, warnings };
 }
 
 function headerEnds(text, comments, csharp) {
@@ -286,9 +267,15 @@ function main() {
   errors.push(...far.errors);
   for (const w of far.warnings) console.log('warning: ' + w);
   console.log(`the fog colour read outside Air.hlsl: ${far.reads} lines`);
+  const casters = shadowCasterFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
+  errors.push(...casters.errors);
+  console.log(`the game's own shadow passes, each casting for a point light too (X42): ${casters.passes}`);
   const bend = bendFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
   errors.push(...bend.errors);
   console.log(`the world's drop written in the shaders: ${bend.sums} times`);
+  const unbent = unbentFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
+  errors.push(...unbent.errors);
+  console.log(`the game's shaders placing things by the world's bend (F27): ${unbent.shaders}`);
   const layerRows = readRows(readFileSync(join(root, 'tools', 'work', 'layers.txt'), 'utf8'));
   const reach = reachFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor|Shaders)\//.test(p))), readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8'), readFileSync(join(root, 'tools', 'work', 'modules-known.txt'), 'utf8'));
   errors.push(...reach.errors);
@@ -326,8 +313,12 @@ function main() {
   errors.push(...folders.errors);
   console.log(`the modules' own folders (tools/work/rules/modulefolders.mjs, R25): ${folders.counts.claude} of ${folders.modules} with a CLAUDE.md, ${folders.counts.shaders} shaders, ${folders.counts.tests} core tests, ${folders.counts.parts} scene parts and ${folders.counts.unityTests} Unity tests inside them (R26), ${folders.counts.editorTests} Unity tests left in Editor/Tests/ (they name the rest of the game or the Editor); ${folders.errors.length} outside`);
   const handed = handedFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
+  errors.push(...unityTimeFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/'))).errors);
   errors.push(...handed.errors);
   console.log(`the sea and the sky handed (tools/work/rules/handed.mjs, R27): Sea.Instance and Sky.Instance ${handed.inRoots} times in their roots, ${handed.errors.length} outside`);
+  const switches = switchFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')), new Set(readMap(readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8')).uses.keys()));
+  errors.push(...switches.errors);
+  console.log(`the command-line switches (tools/work/rules/switches.mjs, R43): ${switches.listed} listed in ${switchesListFile}, ${switches.read} read, ${switches.readers} file(s) reading the command line; ${switches.errors.length} error(s)`);
   const retired = retiredFindings(namingRetired().map((p) => [p, staged ? git('show', ':' + p) : readFileSync(join(root, p), 'utf8')]));
   errors.push(...retired.errors);
   console.log(`the retired development lines (tools/work/rules/branchnames.mjs, T137): named ${retired.inHistory} times in the history, ${retired.errors.length} outside it`);
@@ -386,15 +377,9 @@ function main() {
       if (mine === 'all' || mine?.has(l)) errors.push(said);
       else { warned++; if (!warnings.has(path)) warnings.set(path, []); warnings.get(path).push(said); }
     }
-    for (let l = 1; l <= rows.length; l++) {
-      if (comments.has(l) && /^\s*(\/\/|\/\*|\*)/.test(rows[l - 1])) continue;
-      const code = codeOnly(rows[l - 1]);
-      const read = clockReads.map((r) => r.exec(code)).find((m) => m);
-      if (!read || clockAllowed(path, rows[l - 1])) continue;
-      const said = `${path}:${l}: clock: ${read[0]} in ${rows[l - 1].trim().slice(0, 90)}`;
-      if (mine === 'all' || mine?.has(l)) errors.push(said);
-      else { clockWarned++; if (!clockWarnings.has(path)) clockWarnings.set(path, []); clockWarnings.get(path).push(said); }
-    }
+    const clock = clockReadsIn(path, text, mine);
+    errors.push(...clock.errors);
+    if (clock.warnings.length) { clockWarned += clock.warnings.length; clockWarnings.set(path, clock.warnings); }
   }
   if (everyWarning) for (const list of warnings.values()) console.log(list.map((w) => 'warning: ' + w).join('\n'));
   else for (const [path, list] of [...warnings].sort((a, b) => b[1].length - a[1].length)) console.log(`warning: ${path}: ${list.length} comment line(s) below the top of the file`);

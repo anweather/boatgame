@@ -15,7 +15,7 @@ public class NetValleyTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-valley") < 0) return;
+        if (!CommandLine.Has("-net-test-valley")) return;
         var go = new GameObject("Net valley test");
         DontDestroyOnLoad(go);
         go.AddComponent<NetValleyTest>();

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Each side's hand buttons move only that side's arm (B319, the user: "L1 and L2 should be with the left arm, and R1 and R2 should move the right arm"): Play mode in the open Editor, aboard the raft off the village with both hands empty, looking up at the sky so nothing is aimed at; a gamepad made by the Input System holds each of the left trigger, the left bumper, the right trigger and the right bumper alone, then each side's two together, and reads both wrists in the raft's frame (the mean of twelve reads, the idle's breathing and the deck's motion moving a wrist 0.025 m between two) against where they were with nothing held. The other arm's wrist must move under 0.02 m, the pressed side's over 0.2 m.
+// Each side's hand buttons move only that side's arm (B319, the user: "L1 and L2 should be with the left arm, and R1 and R2 should move the right arm"): Play mode in the open Editor, aboard the raft off the village with both hands empty, looking up at the sky so nothing is aimed at; a gamepad made by the Input System holds each of the left trigger, the left bumper, the right trigger and the right bumper alone, then each side's two together, and reads both wrists in the player's body's frame (its chest's: the curator, 2026-12-12, as the raft rocks more off the bigger home island and the body sways with it; the mean of every frame over six seconds, MeanSeconds: the idle's breathing and the deck's motion move a wrist 0.025 m between two reads, and on the grown home island's start, less sheltered from the swell (C174), the mean of twelve reads over a third of a second still moved 0.024 m) against where they were with nothing held. The other arm's wrist must move under 0.02 m, the pressed side's over 0.2 m.
 import * as editor from '../../lib/editor.mjs';
 
 const usage = `node tools/measure/play/arms.mjs
@@ -7,11 +7,12 @@ const usage = `node tools/measure/play/arms.mjs
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 
-export const OtherArmMost = 0.02, OwnArmLeast = 0.2;
+export const OtherArmMost = 0.02, OwnArmLeast = 0.2, MeanSeconds = 6;
 
 const pre = `var s = Sailor.Mine; var inv = System.Globalization.CultureInfo.InvariantCulture;
 UnityEngine.InputSystem.Gamepad Pad() { foreach (var d in UnityEngine.InputSystem.InputSystem.devices) if (d.name.StartsWith("ArmsPad")) return (UnityEngine.InputSystem.Gamepad)d; return null; }
-UnityEngine.Vector3 Wrist(int i) { var w = s.Robot != null ? s.Robot.HandAt(i) : s.GetComponentInChildren<Arms>(true).Hand(i).position; return s.boat != null ? s.boat.transform.InverseTransformPoint(w) : w; }`;
+UnityEngine.Vector3 Wrist(int i) { var w = s.Robot != null ? s.Robot.HandAt(i) : s.GetComponentInChildren<Arms>(true).Hand(i).position; return Body().InverseTransformPoint(w); }
+UnityEngine.Transform Body() { var a = s.Robot != null ? s.Robot.GetComponentInChildren<UnityEngine.Animator>(true) : null; var c = a != null ? (a.GetBoneTransform(UnityEngine.HumanBodyBones.UpperChest) ?? a.GetBoneTransform(UnityEngine.HumanBodyBones.Chest)) : null; return c != null ? c : s.transform; }`;
 const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`));
 
 const held = [
@@ -29,16 +30,12 @@ async function hold(fields, button) {
   await editor.seconds(1.5);
 }
 
-const wristsOnce = async () => (await ev('var a = Wrist(0); var b = Wrist(1); return string.Format(inv, "{0},{1},{2},{3},{4},{5}", a.x, a.y, a.z, b.x, b.y, b.z);')).split(',').map(Number);
 const wrists = async () => {
-  const sum = [0, 0, 0, 0, 0, 0];
-  const n = 12;
-  for (let k = 0; k < n; k++) {
-    const w = await wristsOnce();
-    for (let j = 0; j < 6; j++) sum[j] += w[j] / n;
-    await editor.frames(3);
-  }
-  return sum;
+  await ev(`System.AppDomain.CurrentDomain.SetData("arms.mean", null);
+System.Collections.IEnumerator Run() { var sum = new double[6]; int n = 0; float end = UnityEngine.Time.time + ${MeanSeconds}f; while (UnityEngine.Time.time < end) { yield return null; var a = Wrist(0); var b = Wrist(1); sum[0] += a.x; sum[1] += a.y; sum[2] += a.z; sum[3] += b.x; sum[4] += b.y; sum[5] += b.z; n++; } for (int j = 0; j < 6; j++) sum[j] /= System.Math.Max(1, n); System.AppDomain.CurrentDomain.SetData("arms.mean", sum); }
+UnityEngine.Object.FindFirstObjectByType<FrameMeter>().StartCoroutine(Run()); return 1;`);
+  await editor.until('return System.AppDomain.CurrentDomain.GetData("arms.mean") != null;', { seconds: MeanSeconds * 20 + 60, every: 250, what: 'the wrists measured' });
+  return (await ev('var m = (double[])System.AppDomain.CurrentDomain.GetData("arms.mean"); return string.Join(",", System.Array.ConvertAll(m, v => v.ToString("R", inv)));')).split(',').map(Number);
 };
 const apart = (a, b, i) => Math.hypot(a[i * 3] - b[i * 3], a[i * 3 + 1] - b[i * 3 + 1], a[i * 3 + 2] - b[i * 3 + 2]);
 
@@ -47,8 +44,8 @@ try {
   await editor.ready();
   await editor.stopPlay().catch(() => { });
   await editor.openScene();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sailor.Mine != null && Sailor.Mine.boat != null && Islands.Instance != null && Islands.Instance.Ready' });
-  await ev('var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("ArmsPad"); p.MakeCurrent(); typeof(Sailor).GetField("pitch", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(s, -70f); return 1;');
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 10f && Sailor.Mine != null && Sailor.Mine.boat != null && Islands.Instance != null && Islands.Instance.Ready' });
+  await ev(`var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("ArmsPad"); ${editor.padsAside('p')} typeof(Sailor).GetField("pitch", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(s, -70f); return 1;`);
   await editor.seconds(1.5);
   const aims = await ev('return (s.AimsAtSomething ? "aims at something" : "aims at nothing") + ", hands " + (s.Holding[0] == null && s.Holding[1] == null ? "empty" : "holding") + (s.Robot != null ? ", the robot body" : ", plain arms");');
   console.log(`aboard the raft, looking up: ${aims}`);
@@ -64,11 +61,12 @@ try {
     console.log(`${good ? 'ok  ' : 'NOT '} ${name} held: the ${side === 0 ? 'left' : 'right'} wrist moved ${own.toFixed(3)} m (over ${OwnArmLeast}), the ${side === 0 ? 'right' : 'left'} ${other.toFixed(3)} m (under ${OtherArmMost})`);
   }
   await hold(null, null);
-  await ev('var p = Pad(); if (p != null) UnityEngine.InputSystem.InputSystem.RemoveDevice(p); return 1;');
+  await ev(`var p = Pad(); if (p != null) UnityEngine.InputSystem.InputSystem.RemoveDevice(p); ${editor.padsBack} return 1;`);
 } catch (e) {
   ok = false;
   console.log(`failed: ${e.message}`);
 } finally {
+  await editor.evaluate(editor.padsBack + ' return 1;').catch(() => { });
   await editor.stopPlay().catch(() => { });
 }
 console.log(ok ? 'arms: each side its own' : 'arms: NOT each side its own');

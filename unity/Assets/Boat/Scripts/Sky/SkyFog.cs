@@ -61,9 +61,9 @@ public partial class Sky
         Shader.SetGlobalFloat(FogWallBrightId, Mathf.GammaToLinearSpace(WallBright));
         float depth = SkyDepthInFog * FogLook * FogLook * FogLook;
         SunThroughFog = Mathf.Exp(-depth / Mathf.Max(toSun.y, SunLowest));
-        AirHere = global::Air.Of(clear, Here.Dark, Here.rainSheet, Here.humidity, FogDensity, FogLook, depth, hereLook.w, seen);
+        AirHere = global::Air.Of(clear, Here.Dark, Here.rainSheet, Here.humidity, FogDensity, FogLook, depth, hereLook.w, seen).ClearNear(ClearNearest * StormGradeHere);
         if (!Application.isPlaying) return;
-        if (sun != null && sunFelt >= 0f) sun.intensity = sunFelt * SunThroughFog;
+        if (sun != null && sunFelt >= 0f) sun.intensity = sunFelt * SunThroughFog * FireDim;
     }
 
     public float GlowThrough(float far, out float size)
@@ -117,13 +117,13 @@ public partial class Sky
         var cam = Camera.main;
         if (cam == null) return;
         var eye = cam.transform.position;
-        var at = new Vector2(eye.x, eye.z);
+        var at = World.Of(new Vector2(eye.x, eye.z));
         bool ownWeather = heldFog == null && force == null && held == null && !double.IsPositiveInfinity(breezeUntil);
         if (!ownWeather) fogComing = false;
-        else if (GameClock.Reached(nextComing))
+        else if (GameClock.Reached(nextComing) && FogKnown(at, Pace.WeatherNow, Pace.Settings, Fog.BankSeenFrom))
         {
             nextComing = GameClock.Time + ComingEvery;
-            fogComing = Fog.Coming(seed, at, Pace.WeatherNow, Pace.Settings, Fog.BankSeenFrom);
+            fogComing = Fog.Coming(seed, at, Pace.WeatherNow, Pace.Settings, Fog.BankSeenFrom, Shift);
         }
         bool near = ownWeather && (BankHere.haze > 0f || fogComing);
         if (!near && !wallAny) return;
@@ -162,7 +162,8 @@ public partial class Sky
         }
         foreach (float s in WallSteps)
         {
-            float f = Fog.At(seed, at + way * s, now, pace).fog;
+            if (!FogKnown(at + way * s, now, pace, 0f)) return;
+            float f = Fog.At(seed, at + way * s, now, pace, Shift).fog;
             if (f >= 0.5f)
             {
                 wallFar[k] = Mathf.Lerp(from, s, Mathf.Clamp01((0.5f - before) / Mathf.Max(f - before, 1e-4f)));

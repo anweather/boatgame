@@ -14,7 +14,7 @@ public class LooseManyTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-loose-many") < 0) return;
+        if (!CommandLine.Has("-loose-many")) return;
         var go = new GameObject("Loose many test");
         DontDestroyOnLoad(go);
         go.AddComponent<LooseManyTest>();

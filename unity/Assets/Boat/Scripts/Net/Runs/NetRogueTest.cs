@@ -7,6 +7,8 @@ public class NetRogueTest : MonoBehaviour
 {
     const double Begin = 20.0;
 
+    static readonly bool Late = CommandLine.Has("-net-test-rogue-late");
+
     int step, logged, heard;
     float lowest = float.MaxValue, highest = float.MinValue;
     Vector3 aim;
@@ -16,7 +18,7 @@ public class NetRogueTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-rogue") < 0) return;
+        if (!CommandLine.Has("-net-test-rogue")) return;
         var go = new GameObject("Net rogue test");
         DontDestroyOnLoad(go);
         go.AddComponent<NetRogueTest>();
@@ -35,19 +37,19 @@ public class NetRogueTest : MonoBehaviour
         var raft = Raft();
         if (Net == null || !Net.IsListening || raft == null) return;
         bool host = Net.IsServer;
-        if (host && Net.ConnectedClientsIds.Count < 2 && step == 0) return;
+        if (host && Net.ConnectedClientsIds.Count < 2 && step == 0 && !Late) return;
         Report();
         double t = GameClock.Now - Begin;
         if (t < 0) return;
         if (step == 0)
         {
-            if (!host)
+            if (host == Late)
             {
                 var p = raft.transform.position + raft.transform.forward * 60f;
                 Meteors.Here.CastWave(raft.transform.position, new Vector3(p.x, 0f, p.z));
-                Debug.Log("NET ROGUE the joiner casts a rogue wave 60 m off the raft's bow");
+                Debug.Log($"NET ROGUE {(Late ? "the host, alone," : "the joiner")} casts a rogue wave 60 m off the raft's bow");
             }
-            step = 1;
+            step = Late ? 4 : 1;
             return;
         }
         if (step >= 1 && step < 4)

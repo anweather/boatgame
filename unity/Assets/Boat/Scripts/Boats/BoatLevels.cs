@@ -169,23 +169,23 @@ public static class BoatLevels
         {
             switch (p.kind)
             {
-                case global::ShipParts.Kind.Mast:
+                case global::BuiltParts.Kind.Mast:
                     if (plain) s.Box(p.at, p.turn, p.size, paintOf(p.look));
-                    else if (p.shape == global::ShipParts.Shape.Round) Merge(merged, "mast " + p.owner, p, KitLook.Pole);
+                    else if (p.shape == global::BuiltParts.Shape.Round) Merge(merged, "mast " + p.owner, p, KitLook.Pole);
                     break;
-                case global::ShipParts.Kind.FurledSail:
+                case global::BuiltParts.Kind.FurledSail:
                     if (!furled(MastOf(p.owner))) break;
                     if (plain) s.Box(p.at, p.turn, p.size, paintOf(p.look));
                     else Merge(merged, "furled " + p.owner, p, p.look);
                     break;
-                case global::ShipParts.Kind.Yard:
-                case global::ShipParts.Kind.Bowsprit:
-                case global::ShipParts.Kind.Flag:
-                case global::ShipParts.Kind.NestFloor:
+                case global::BuiltParts.Kind.Yard:
+                case global::BuiltParts.Kind.Bowsprit:
+                case global::BuiltParts.Kind.Flag:
+                case global::BuiltParts.Kind.NestFloor:
                     if (plain) s.Box(p.at, p.turn, p.size, paintOf(p.look));
                     break;
-                case global::ShipParts.Kind.NestRim:
-                case global::ShipParts.Kind.Wall:
+                case global::BuiltParts.Kind.NestRim:
+                case global::BuiltParts.Kind.Wall:
                     if (plain && p.at.y > ShipPlan.MainDeck) Merge(merged, p.owner, p, p.look);
                     break;
             }
@@ -193,7 +193,7 @@ public static class BoatLevels
         foreach (var m in merged.Values) s.Bounds(m.min, m.max, paintOf(m.look));
     }
 
-    static void Merge(Dictionary<string, (Vector3 min, Vector3 max, KitLook look)> merged, string key, global::ShipParts.Part p, KitLook look)
+    static void Merge(Dictionary<string, (Vector3 min, Vector3 max, KitLook look)> merged, string key, global::BuiltParts.Part p, KitLook look)
     {
         var corners = p.Corners();
         Vector3 min = corners[0], max = corners[0];

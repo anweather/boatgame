@@ -25,6 +25,7 @@ public class WeatherMapBlend
     public int CornerX { get; private set; }
     public int CornerZ { get; private set; }
     public bool Settled { get; private set; } = true;
+    public bool FromShown { get; private set; }
     public uint[] Weather => shownWeather;
     public uint[] Sheets => shownSheets;
     public uint[] FromWeather => fromWeather;
@@ -49,6 +50,7 @@ public class WeatherMapBlend
         CornerX = cornerX;
         CornerZ = cornerZ;
         began = blended ? now : float.NegativeInfinity;
+        FromShown = blended;
         any = true;
         Settled = false;
     }

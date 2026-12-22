@@ -164,6 +164,26 @@ public class PatchWeatherTests
     }
 
     [Test]
+    public void ADeckBurntThroughNoLongerKeepsTheRainOffTheDeckUnderItAndAWholeOneDoesAgain()
+    {
+        var set = BoatPatches.Ship();
+        var weather = new PatchWeather(set);
+        var lower = Named(set, "lower deck");
+        int under = set.CountOf(i => !weather.OpenToRain(i), lower);
+        Assert.Greater(under, lower.Count / 2, "the decks above keep the rain off most of the lower deck");
+        var burnt = new PatchState(0, Wetness.Soaked, false, true, true, 0, 0, 0, false);
+        var saved = PatchPack.SaveText(set);
+        for (int i = 0; i < set.Count; i++)
+            if (set.SkinOf(i) != lower) set.Put(i, burnt);
+        weather.Step(1f, 0f, 0f);
+        Assert.AreEqual(lower.Count, set.CountOf(weather.OpenToRain, lower), "with everything over it burnt through, the whole lower deck is open to the sky");
+        Assert.IsNull(PatchPack.Load(set, saved));
+        weather.Step(1f, 0f, 0f);
+        Assert.AreEqual(under, set.CountOf(i => !weather.OpenToRain(i), lower), "loaded whole again, the decks above keep the rain off it again");
+        TestContext.Out?.WriteLine($"the ship: {weather.Roofs} of her {set.Count} patches keep the rain off another, {weather.Covers} pairs; {under} of the lower deck's {lower.Count} under them");
+    }
+
+    [Test]
     public void RainOnADeckDampsThenSoaksAndSunDriesAfterAndWettingAgainHoldsOffTheDrying()
     {
         var set = BoatPatches.Raft();

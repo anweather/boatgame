@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A settlement as its people know it (D50, K31): its name, its voice, how many live there, the places in it a person gives directions by and works at (the market, the quay, the great building, the shops by their signs, the works, the fields, the quarters), each in its zone of the plan, its streets with their points, its homes, and the other islands round it with where they lie. Plain data the game (or the tool, from the island maker's plan) fills; the talk knows nothing else of the world.
+// A settlement as its people know it (D50, K31): its name, its voice, where it lies in the world (its sky's hours are read there), how many live there, the places in it a person gives directions by and works at (the market, the quay, the great building, the shops by their signs, the works, the fields, the quarters), each in its zone of the plan, its streets with their points, its homes, and the other islands round it with where they lie. Plain data the game (or the tool, from the island maker's plan) fills; the talk knows nothing else of the world.
 public enum TalkSpotKind
 {
     Market,
@@ -105,6 +105,7 @@ public sealed class TalkNews
 public sealed class TalkTown
 {
     public int seed, place, people;
+    public Vector2 centre = World.HomeCentre;
     public string name, voice;
     public SettlementKind kind;
     public readonly List<TalkSpot> spots = new();

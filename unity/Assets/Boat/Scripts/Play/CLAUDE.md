@@ -8,12 +8,12 @@
 - **Faces:** another machine's player is an `IMate` (`IMate.cs`: on a boat, its save id, pulled aboard, put back),
   which the network's sailor wears and keeps in `Crews.Shared`; the session is `Peers.Net` (`World/Peers.cs`: together,
   hosting, how many); the menu being open is `MenuRows.Open`. It names nothing of the game's assembly (0 upward
-  crossings). **May reference:** `Boat.World`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Life`,
+  crossings). **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Life`,
   `Boats`, `Patches`, `Chart`, `BoatPlan`; the Input System, and the render pipelines' core (`DeviceIntent` turns its
   debug keys off).
 - **Shaders:** `Shaders/ChartSheet.shader` (the building kit carries it so a build has it). **Tests:** `core/Tests.Player/`;
   its Unity tests in `Tests/`, `Boat.Player.Tests` (R26): `BoardingTests`, `FlightTests`, `FootingTests`,
-  `FacesLifecycleTests` (R31: the faces filled before first use, through a scene reload, two test worlds sharing nothing), `FreeHandsTests`, `HurryTests`, `PartsTests`, `RestTests`, `SailorIntentTests`, `ThirdPersonTests`, `ViewClearTests`.
+  `FacesLifecycleTests` (R31: the faces filled before first use, through a scene reload, two test worlds sharing nothing), `FreeHandsTests`, `GustThrowTests`, `HurryTests`, `PartsTests`, `RestTests`, `SailorIntentTests`, `ThirdPersonTests`, `ViewClearTests`.
   **Scene parts:** `Editor/`: `CameraPart`, `RobotKitPart`, `SailorPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`;
   the helm's part is the Editor's (`Assets/Boat/Editor/HelmPart.cs`: it adds the measurers too).
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs
@@ -38,7 +38,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   wading and jumping or `SailorSwimming.cs` swimming, by the water's depth, each with its pose of the arms and legs),
   `SailorAboard.cs` aboard and at a hold (40). `SailorResting.cs` crouching, sitting and lying, which a way settles
   into; `SailorView.cs` the view apart from moving: kept out of the hulls, the head's lean, first and third person;
-  `SailorHands.cs` keeping room, what the held things do, taking hold and letting go. One class (`partial`). What
+  `SailorHands.cs` keeping room, what the held things do, taking hold and letting go; `SailorClimbing.cs` the ship's
+  rope ladders (B264), `SailorEase.cs` the view eased over a step that would snap it (B312), `SailorKnocked.cs` and
+  `SailorSand.cs` (below). One class (`partial`). What
   reaches another module (the network's crew mates, the settings, the menu) stays in `Sailor.cs`.
 - **What the player means, as data** (B170): each frame `Sailor.Update` reads one `SailorIntent` (move, look, each
   hand, jump, rest, running held or toggled, and from a test a thing to take and a place to look at). The keyboard,
@@ -123,10 +125,32 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   and `node tools/measure/play/rest.mjs [--pictures <folder>]` (in play: the raft's roll and middle of weight kneeling,
   sitting and lying; its edge at sea; the tiller sitting; the ground; the water; the dock's end; one's own view
   looking down in each); `make/net.mjs <folder> 90 local rest` with two players.
+- **One handle, one hand across machines** (B439): a handle a crew mate on another machine holds (its index in their
+  `NetSailor` `hands`, read through `IMate.HandleIn`) is not free here: `Sailor.Free` (no `HeldBy` here and no
+  `MateHolding`) gates `FindLookingAt`, the deck's take and `TakeTheOars`. If two take the same handle in one moment,
+  each machine sees the other holding it and the higher player number lets go (`YieldToMates`, each deck frame; the
+  host is 0), logging `NET HANDS let go of the ...`. `HeldByAMateTests`; two players:
+  `node tools/make/net.mjs <folder> 90 local hold` (`Net/Runs/NetHoldTest`: the host holds the tiller hard over and the
+  joiner's hand on it takes nothing; then both grab the speaking horn at once and the joiner lets go).
+- **Players hurting players** (B299, D24; the user, 2026-11-23: off unless the host turns it on): `HostRules.PlayersHurtPlayers`
+  (World) is the host's own `Settings.PlayersHurtPlayers` (kept in the settings, off by default; the Play together
+  page's "Players can hurt players" row, a label on a joiner's) or, on a joiner's machine, the host's word
+  (`NetWorld`'s `playersHurt`, `HostRules.Heard`). A held pole's swing that meets another player's body as this machine
+  shows it (`PlayerBlows.Meets`: a rod from the feet to above the eyes, `BodyRound` 0.28 m; players have no colliders)
+  is a strike on that player (`PolesHeld.StrikesAPlayer`, before the bodies the swing meets): the blow and a push
+  (`PlayerBlows.Stagger`, the tip's rebound shared with an 80 kg body) go to the struck player's machine
+  (`IShared.Struck`, `NetSailor.StruckRpc`), where `Sailor.TakeBlow` pushes the body always (`Stagger`, eased over
+  `StaggerFor`, walking ashore or on deck) and knocks it down only when the host lets players hurt players and the
+  blow is `HeldPole.KnocksFrom` or more. The one rule is `PlayerHarm.Hurts(by, struck, setting)` (World,
+  `core/Tests.World/PlayerHarmTests`, B492): another player's harm only with the setting on, one's own always, the
+  world's always; the hand blow (its sender's client id, `StruckRpc`'s `RpcParams`) and the lightning charm ask it. Boats harm no player either way. `PlayerBlowsTests`; two players:
+  `node tools/make/net.mjs <folder> 70 local strike` (`Net/Runs/NetStrikeTest`, the host chopping an oar through the
+  joiner's body off and then on, through `PolesHeld.TestSwing`).
 - **Knocked down** (B296, D24; `KnockedDown` and `HelpUp`, pure C# in the core; in play by `SailorKnocked.cs`): a blow that
   changes a sailor's speed by `KnocksAt` (4 m/s) or more puts them down (`Blow`, true when the hands must let go):
   lying (`Pose`, Rest's lying pose), the hands holding and taking nothing, no walking and no jump, the eyes still
-  free (`Gate` on the frame's `SailorIntent`). A crewmate's hand held on them `HelpTakes` (2 s) helps them up, the
+  free (`Gate` on the frame's `SailorIntent`); the rest's pose goes through it (`KnockedDown.Next`, from `Settle`: #1357,
+  wading the rest stood a knocked body up and it stood frozen 30 s, which a friend could not help up). A crewmate's hand held on them `HelpTakes` (2 s) helps them up, the
   help starting again if the hand lets go; alone they come to after `ComesToAfter` (30 s); down in the water they
   wash up (`KnockEnd.WashedUp`, for the washed-up start) when alone; with a boat near (`Step`'s `boatNear`, `WashUp`'s
   `BoatWithin`) they float limp, a hand in the water pulling aboard (`PullAboard`) rather than helping up, and come to
@@ -139,11 +163,12 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   `KnockedDownTests`, `HelpUpTests`. **In play** (`SailorKnocked.cs`): the sailor holds one (`Knocked`); a lightning
   charm's or an iceberg's knock (`Shock.Down`) knocks it down, and `KnockDown(seconds)` for any other blow: the hands
   let go, the body lies along its facing (the rest's lying pose, so the network shows it as it shows resting). The
-  helper's aboard frame finds a lying crew mate along its look (`HelpDowned`, `Helping`) and sends `IMate.HelpUp`
+  helper's frame aboard or on its feet ashore (`HelpUp.HelperStands`: not swimming, in the air or digging; #1356, before which only the deck's frame helped) finds a lying crew mate along its look (`HelpDowned`, `Helping`) and sends `IMate.HelpUp`
   every 0.1 s while a free hand is closed; the network's sailor (`NetSailor.HelpedUpRpc`) tells its owner
   (`HeardHelp`). Up, it stands (`LastUp`: helped, came to) or washes up (`WashUp.Lose`). The fall and the getting up are
   the lying pose taken and left, not yet a tumble of their own. Two players: `make/net.mjs <folder> 110 local knock`
-  (`Net/Runs/NetKnockTest.cs`: helped up in about 2 s, alone up after 30 s, the hands empty while down, a film).
+  (`Net/Runs/NetKnockTest.cs`: helped up in about 2 s, alone up after 30 s, the hands empty while down, a film); ashore:
+  `make/net.mjs <folder> 110 local knockashore` (#1356).
 - **Passing time while resting** (L16, `PassingTime`, pure C# built in the core, `PassingTimeTests`; in play by
   `Hurrying` on the host, when no passage is hurried: it counts the players resting, those lying on a bed
   (`Sailor.InBed`, by where each lies against the village's beds, so nothing new is sent) and those aboard a boat not
@@ -163,7 +188,8 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   raft tied at the berth and the canoe still where they lay; by the fire from 18:06 (sitting, 4 times) to dawn in 163 s.
   `node tools/measure/play/resting.mjs [--pictures <folder>] [--film <folder>]`; `make/net.mjs <folder> 100 local sleep`.
 - **Taking a resting place** (L16, `SailorResting.TakesRestingPlace`): afoot with both hands empty and not already
-  resting, a spot of the village's resting places (`Sailor.VillagePlaces`, `RestingPlaces.Of` for the seed) within the
+  resting, a spot of the village's resting places (`Sailor.VillagePlaces`, `RestingPlaces.Of` for the seed, made on a worker
+  for a new seed, none until it is ready, B424) within the
   hand's reach and 35 degrees of the look shows the aim ring; an empty hand closing on it puts you there in its pose,
   facing its way (on an edge the legs over it; on a bed lying, the head toward the wall). Moving the feet stands you
   up as any rest does. A `REST took the <kind>` line in the log.
@@ -231,7 +257,13 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   `WaterAt` 0.02 m3: the raft, which holds none, and the canoe, 0.80 m3, 0.02 m3; the ship, 457 m3, 9.1 m3, about 1,140 buckets; before, 0.02 m3
   for every hull, `HurryWaterTests`), the mast breaking, a sheet parting or a lashing snapping (`Why.Breaking`: the
   craft's broken masts and parted sheets up or its beams down since the last frame), land or a reef (`IslandPlan.Height`
-  over -2 m) within `Hurry.Ahead(speed)` (150 m plus 60 s at the boat's speed) along its way, another boat under way
+  over -2 m) within `Hurry.Ahead(speed)` (150 m plus 60 s at the boat's speed) along its way, and in the same look
+  ahead (`Hurry.DangerAhead` over `HurryDangers`, B496) a solid piece of drifting ice with 10 m round it (`Why.Ice`), the
+  ice wall's face (`Why.Wall`) or a whirlpool's pull, `Whirlpool.Reach` 260 m (`Why.Whirlpool`), and the sea's dangers that come and go (`SeaDangers`, R46:
+  a cast iceberg, half its length and 10 m round it, `Why.Ice`; a rogue wave, as far as it rises beyond its focus and a
+  wave's length more, `Why.Rogue`; `core/Tests.Player/HurryCastDangersTests`, on the strike rules), the ice and the
+  whirlpools gathered every `LandEvery` of game time, or at once when the boat turns past `TurnedOver` (10 degrees), the
+  ice only that within `Corridor` (60 m) of the line ahead, a tenth of it near the wall (`core/Tests.Player/HurryDangersTests`), another boat under way
   (not tied, not stowed, not of this craft, over `Hurrying.UnderWay` 0.3 m/s) within `Hurry.BoatStops` (200 m). A
   reason holds it until the crew stands and sits again. **The top** (`Hurrying.TopFor`, `Hurry.TopFor`, the land looked
   for every `LandEvery` 1 s of game time by `Hurry.LandNear`: 16 rays every 50 m out to `OpenFrom`): `Hurry.OpenSea` (8)
@@ -243,7 +275,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   change of wind (a level or 45 degrees since the last told, the sea's wind looked at each whole `WindEvery` 60 s of
   the shared world clock, `Hurry.NextLook`, so every machine looks at the same moments (C83: before, each looked 60 s on
   from its own first look, and a joiner told a veer its host never saw): `Why.Wind`, `Hurry: wind`, a rising breath), each once as it begins and never from where it stood as the hurry
-  began, by a `HURRY told: <why>` line and its sound at the boat; the hurry goes on. **A crew mate says it (C83, the user: "Wind's backing", "Dawn coming up"):** with its sound a short line in plain words (`HurryLines`, plain, in the core: a sign, dawn, dusk, the wind backing, veering, freshening or easing, two or three lines each, the one said picked by the world's seed, the kind and the world's minute, so every machine seated aboard says the same) is shown low on the screen for `HurryLines.SaidFor` (4 s of real time, fading its last second; `Hurrying.OnGUI`) and logged (`HURRY said by a crew mate`). The only words a hurry puts on the screen.
+  began, by a `HURRY told: <why>` line and its sound at the boat; the hurry goes on. **No words on the screen (B501, the user, 2026-12-16: "it looked goofy"):** what the hurry tells is carried by its sound at the boat and by the thing itself coming into view (land, a storm's sky, ice, a whirlpool). The crew mate's line C83 showed low on the screen for 4 s (`HurryLines`, plain, in the core: a sign, dawn, dusk, the wind backing, veering, freshening or easing, two or three lines each, picked by the world's seed, the kind and the world's minute) is now only logged (`HURRY said by a crew mate`); nothing in play writes words on the screen outside the menu.
   **Measured in a build (C72, `measure/play/passage.mjs --rate --frames <n>`, PC, 1920x1080, open sea 9 km out):** at 60
   frames a second 8.00 world seconds a real second (56 frames a second drawn, a frame's step 0.142 s on the mean): the
   physics' catch-up cap (Maximum Allowed Timestep, 0.1 s, T85) caps the real frame, not the hurried one, so it does not
@@ -267,14 +299,14 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the hands work is shown behind the live world by all but that share (`Hurry.Behind`, kept in `BoatRowing.KeepPace`): an
   oar's or a paddle's sweep (`BoatRowing.ShownStroke`, from `Oars.Strokes`, so slow frames do not alias it) and a line's
   hand over hand (the sheet, the halyard, the anchor's line), so the hands stay on their grips at the plain pace; the
-  oars' dip and pull sounds come from the shown stroke and the bucket's dip from `BoatRowing.ShownBailClock` (B225); the bucket's dip as drawn is `BoatRowing.BailDip`, on one's own body and on another player's as every machine sees it (`NetSailor`, B230; `make/net.mjs <folder> 150 local hands` counts its dips a second on both). The
+  oars' dip and pull sounds come from the shown stroke and the bucket's dip from `BoatRowing.ShownBailClock` (B225); the bucket's dip as drawn is `BoatRowing.BailDip`, on one's own body and on another player's as every machine sees it (`NetSailor`, B230; `make/net.mjs <folder> 160 local hands` counts its dips a second on both; since #1369 it fails a hand over 0.08 m from its grip a second after taking hold, on either copy, as the one-player `hands` guard does, a hold of `reports.handsRun`'s not held a second on both copies, and a joiner that never logged "lets go: done"). The
   tiller and the sheet's length follow the boat as the hold needs. Once anyone stands the shown strokes catch up with
   the live ones over `Hurry.CatchesUp` (0.5 s of real time), with no jump; another player's body steadies its eyes as
   one's own (`NetSailor`, `Rest.Steady`). The handles are laid in `Boat.Update`, before the hands are put on them.
   `node tools/measure/play/hurried-deeds.mjs [--times 4] [--as-before]` counts the dip sounds to each stroke drawn and the bucket's
   dips a second (B225).
   `node tools/measure/play/hands.mjs --times 4 [--as-before] [--film <folder>]` measures it seated at 4 times (each hand's speed in
-  the boat in real time: the oars about 1 m/s hurried and at once, 3 as before); `make/net.mjs <folder> 110 local hands`
+  the boat in real time: the oars about 1 m/s hurried and at once, 3 as before); `make/net.mjs <folder> 160 local hands`
   logs how fast the joiner's hands go (not yet seated at 4 times: see B220's log). `node tools/measure/play/hurry.mjs` (Play mode), `node tools/measure/play/seated.mjs [--film <folder>]` (the view's motion kneeling, sitting and sitting hurried, against the deck's) and `node tools/make/net.mjs <folder> 90 local hurry`.
 
 - **Down at the sand** (B216, `SailorSand`, a part of `Sailor`): crouched or sitting looking down at sand, the
@@ -313,7 +345,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   its motion's pose, half a metre higher than crouched aboard). Another player's body does the same from its
   shared hold (`NetSailor`), and carries a carried thing in its hands. `node tools/measure/play/hands.mjs [--film <folder>]`
   measures each hand's wrist against its grip (within 0.08 m, a hand's length) on the raft and seated in the
-  canoe, and films each hold from one's own eyes and from beside; `make/net.mjs <folder> 120 local hands` with two
+  canoe, and films each hold from one's own eyes and from beside; `make/net.mjs <folder> 160 local hands` with two
   players (the host watches the joiner work each hold and pictures it). Not yet: the hands ashore on the loom,
   the canoe yard, a raft frame's log places and the mast's lashings (B208's spec lists them).
 - **Laying the body each frame:** whoever owns a `RobotBody` calls `Pose` from its own `LateUpdate`, after the
@@ -339,7 +371,12 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   should move the right arm"): a hand's trigger (the left or right mouse button) holds its arm out ahead, its bumper
   (`SailorIntent.upLeft`, `upRight`: the mouse's back side button for the left, the middle or forward side button for
   the right) holds it above the head, and both together out to the side; let go and it falls back. Each arm's pose is
-  its own (`ArmPoses`). Each hand goes to arm's length from its shoulder (`FreeHands.Hand`). The others see it: both
+  its own (`ArmPoses`). Each hand goes to arm's length from its shoulder (`FreeHands.Hand`); held out ahead it lies
+  along the look, in yaw and pitch, not the body's turn, so a crewmate's arm points where they look (B444, experiment
+  #1161: the old arm pointed 7 degrees aside and 3 up; `PointingArmTests` in the core holds its nine cases, and
+  `make/net.mjs <folder> 120 local point`, `Net/Runs/NetPointTest`, measures the drawn arm against a fin 300 m and a
+  reef 1 km off on both machines, within 1.5 degrees, and pictures what the helm sees). The look's pitch rides with
+  every player already (`NetSailor`'s look). The others see it: both
   arms' poses ride in `NetSailor`'s hands bits (`FreeHands.Bits`, four bits). `Sailor.TestFree(pose)` sets both arms
   from a test, `TestFree(ArmPoses)` each. The `arms` guard (`measure/play/arms.mjs`) holds each of the four buttons and
   reads both wrists. Holding, rowing, climbing and steering were already a hand to each trigger; the bumpers do nothing there. The bumpers
@@ -371,6 +408,14 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   shuts the menu first. F2 still opens the panel. A raft of one's own is the dock's bell now (B255). New debug jobs
   (flying, the view) are rows in `DebugMenu.Rows`. `node tools/measure/play/debug-menu.mjs [--film <folder>]` works it with a
   gamepad made by the Input System (`InputSystem.AddDevice<Gamepad>`, no real pad needed) and checks each press.
+- **The menu open keeps the game's keys off (B448, B449):** while `MenuRows.Open` the test helm (`Helm.Update`) reads no
+  keyboard or pad (Backspace sent the raft back to its start, 9 and 0 moved the hour, `.` and `,` took the wind from the
+  weather, all keys a join code or an address is typed with), and M does not mute the voice (`NetVoice.Update`; one join
+  code in four holds an M). `node tools/measure/play/join-keys.mjs` types them on the join code's page and the Play
+  together page with a keyboard made by the Input System and checks nothing moved, then that each works with the menu shut.
+- **Aboard, the test helm's keys are off (#1394):** Tab, the pad's Y, Backspace and the weather keys (`[ ] , . \ 9 0`)
+  work only at the test helm (F1, `Helm.Aboard(false)`); aboard only F5 and F4 remain (`Helm.Hours`). In play Y threw
+  the player onto the stowed canoe and Backspace undid a sinking or a split mast. Tab passes over a stowed boat.
 - **Flying** (B243, B317; the Debug page's "Fly", then "Stop flying", or both sticks clicked together, `SailorIntent.flyToggled`,
   which never also toggles the run; `Sailor.Fly`, `Flight`): a debug way of getting about, never in the game proper. It starts
   where you stand (`at` taken from the body when not aboard; B317 measured 0 m moved on the dock, the wrecked island, the
@@ -392,7 +437,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   Nothing is in the way, not the sea nor the land. Stopping drops you where you are: onto the land on your feet, into the sea to swim. Boarding a boat
   (a skip point) stops it. The others see you where you are (`NetSailor`'s place). `node tools/measure/play/fly.mjs [--film
   <folder>]` flies the village to the forest island with a gamepad and back with a keyboard, both made by the Input
-  System; `make/net.mjs <folder> 50 local fly` has the joiner fly, seen by the host, and drop into the sea.
+  System; `make/net.mjs <folder> 100 local fly` has the joiner fly, seen by the host, and drop into the sea.
 - F10 saves a playtest note (`CLAUDE.md`).
 - **The menu's keys:** a held up or down moves once at the press, again after 0.4 s, then every 0.12 s, in real time
   (alone, the world's time stands still while the menu is open). With a pad in hand the chosen item has a small ring
@@ -449,18 +494,30 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the quit, as before. Not yet: the shaders warmed behind the loading screen, so the fresh library's first frames do
   not compile them (T99's second half). Unity's own switch for one file in place of the
   library (`-force-d3d12-single-pso-disk-cache`) is read only from the command line, not from `boot.config`.
-- `FrameMeter` (`-bench <file>`: the nineteen views of `BenchViews`, each in the weather it names; `glass` and `glass-night` hold the water glass, `CalmWater.held`) and `Cost` (each update's main-thread cost):
+- `FrameMeter` (`-bench <file>`: the views of `BenchViews.All`, 56 today, each in the weather it names; `glass` and `glass-night` hold the water glass, `CalmWater.held`) and `Cost` (each update's main-thread cost):
   `../../../../../tools/CLAUDE.md`, "Frame rate".
 
 ## Saves, settings and playtest notes
 
-Code in `Assets/Boat/Scripts/Play/` (`PauseMenu`, `Settings`, `HelmHud`).
+Code in `Assets/Boat/Scripts/Menu/` (`PauseMenu`, `HelmHud`) and `Scripts/World/Settings.cs`.
 The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` makes it and loads it.
 
 ### Saves (B16)
 
 - `save.json`, from the menu's save and load; written on quitting; a backup
   kept. It holds the anchor and the crew's places among the rest.
+- **Continue on launch (B445, the user's ruling of 2026-12-16):** a build started alone with a save loads it by itself
+  once the start is ready (`PauseMenu.Continuing`, a `SAVE continued on launch` line), so quitting saves the game the
+  player had. **New game** (the menu, alone) is the only thing that starts a fresh world over a save: it asks once
+  ("press again") and starts the game again with `-started-new`, whose world the next save or quit writes. The menu's
+  Quit saves when the run has a save to keep (made, loaded or continued, `keeping`) or when there is no save yet; a game
+  started with `-new-game` (every tool's start, `tools/lib/machine.mjs` `startGame`; `-continue` asks for the continue)
+  and quit leaves the save as it was. The Editor never continues by itself.
+- **No save while a load is under way (B446):** `SaveNow` refuses ("Not saved: your game is still loading."), so the
+  menu's Save and Quit and leaving the game write nothing until the load is done.
+- **No save from a test scene (B447):** a scene with no wreck start (`Castaway`, so the city of bone's own scene from the
+  Debug page) offers no Save, Load or New game and writes nothing ("Not saved: this test scene keeps no save.").
+- `node tools/measure/play/save-guards.mjs` checks the four in a build and the load in the Editor.
 - Leaving the game, however it is left, writes a save only once one has been made or loaded this run
   (`PauseMenu.keeping`; alone or the host): a first-time player who quits in the first minute gets no save they never
   asked for. Load asks once: a second press within three seconds loads. A game saved from the wrecked beginning, loaded
@@ -516,15 +573,21 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     (`LooseSaved.boat`, "" the raft as before) is aboard, a boat named by her object's name (`PauseMenu.BoatKey`,
     `BoatOf`). A crew member the load finds in no save is put beside the host; one on a local network is known by a
     lasting number of its own (`Settings.PlayerNumber`, kept with the settings, shared as `NetSailor.LastingNumber`;
-    "player N" in the save), where before it was "client N", which a new session numbers again.
-  - 20: the game's version that wrote it (B337, `game`, `Application.version`), for the line a refused newer save shows at the start ("Saved by Boat 0.0.13; this is 0.0.12"); a save that will not read is set aside as `save.newer.json` or `save.unread.json`, never deleted (`../Save/CLAUDE.md`). At the start, once the island is ready, the menu opens with that line (`PauseMenu.Notice`); `-notice-picture <file>` pictures it 4 s later.
+    "player N" in the save), where before it was "client N", which a new session numbers again. Online too since B440
+    (`BoatPlan/CrewKeys`): a crew member's place and an own raft's owner are "player N" for the host and the joiner alike,
+    the sign-in id (new every launch online) and the client number only for a player with no number; the host alone
+    and hosting are one owner. A save written before is still read: a crew place under a sign-in id is found by it,
+    the host's old raft key ("client 0") is the host's, and an owner who can never return owns nothing, so the bell
+    brings that raft again (`OWN RAFT ... now no one's`). Two players across a restart: `node tools/make/net.mjs
+    <folder> 80 online crewsave`, then `... 80 online crewload` (`Net/Runs/NetCrewTest`, each copy keeping its folder).
+  - 20: the game's version that wrote it (B337, `game`, `Application.version`), for the line a refused newer save shows at the start ("Your save is from Boat 0.0.13, newer than this one (0.0.12)"); a save that will not read is set aside as `save.newer.json` or `save.unread.json`, never deleted (`../Save/CLAUDE.md`). At the start, once the island is ready, the menu opens with that line (`PauseMenu.Notice`); `-notice-picture <file>` pictures it 4 s later.
   - 21: the chance moment waiting and the budget's quiet (B289, `chance`: `ChanceShared`); an older save loads
-    with none waiting. Its core half only: nothing in play begins one yet.
+    with none waiting. In play a trailed line's bite is one (B293, `World/ChancesInPlay`, `../Life/CLAUDE.md`).
   - 22: each boat's and building's patches (X17, `SaveGame.patches`: a thing's name, `PatchPack.SaveText` of its
     patches and its dials, `Patches.DialsRecord`); an older save, or a thing with none, loads all dry and unburnt
     (`PatchPack.Load` with no text; `../Patches/CLAUDE.md`).
   - 23: the crew's chart (H12, `SaveGame.chart`: `ChartSaved`'s text, `../Chart/CLAUDE.md`); an older save's is empty,
-    a new chart. Its core half only: the menu does not fill or read it yet (H11).
+    a new chart. The menu fills it from `CrewChart.SaveText` and loads it with `CrewChart.Load` (H11).
   - 24: the islands' seed (`islandsSeed`, `Islands.seed`) and whether a great city was laid where it was saved
     (`cityLaid`, `CitiesInWorld.LaidHere`; C75). A load puts the islands and the sky on that seed
     (`CitiesInWorld.PutOnSeed`, as the sail-in does) and, when a city was laid, holds the player at where they stood
@@ -554,7 +617,17 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     `Rose` above the ground it was made on and the place is under it; a place on the kept ground never moves, and a
     lifted loose thing is dropped (moved), not held still in the air (`PauseMenu.LiftOntoTheHome`, after `AtTheCity`;
     `SAVE made on ... places lifted` in the log). On the shape it was made on, nothing moves.
+  - 26: the ice the players broke (W07, `ice`, `IceBreaks.Text`: each meteor's bite out of the ice wall and each piece of
+    drifting ice it shattered, read back by `IceBreaks.Read` as the game loads; an older save's is none). The calvings'
+    own bites are the seed's and the clock's and are not saved.
     `core/Tests.Integration.Save/OldSavesOnTheGrownHomeTests.cs`.
+  - 27: the freak waves met (B292, `freakWaves`), so a reload brings no second one inside the hour; an older save
+    loads with none.
+  - 28: the ship's hatch battened (B417, `shipBattened`); an older save loads with it open (`../Save/CLAUDE.md`).
+  - 31: the bites that came to nothing since the last that took (#1341, `chance.bitesHarmless`, the bite's bag,
+    `-chance-bag`); an older save's is 0 (`../Save/CLAUDE.md`).
+  - 32: each boat's chafed sheets (B512, `chafedLines`, `ChafeSaved`: her name, the mast, the wear, parted, the knots), loaded
+    by `ChafedSheets.Load` and sent to the crew; an older save's sheets are all whole.
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat

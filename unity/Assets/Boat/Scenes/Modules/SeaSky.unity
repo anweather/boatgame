@@ -166,6 +166,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Boat.Sky::Sky
   material: {fileID: 2100000, guid: 876594abbdce13048a2ba461d2439f9b, type: 2}
   ambientCompute: {fileID: 7200000, guid: 32bd5459a0a9c427c8f046df3eef0f9a, type: 3}
+  skyTable: {fileID: 4800000, guid: 2fc41e819cc6bb8408522d369983893f, type: 3}
   sun: {fileID: 5706853706521002}
   seed: 1
   cloudBase: 1500
@@ -180,7 +181,6 @@ MonoBehaviour:
   gustStrength: 0
   gustLeaves: 1
   hour: 15.5
-  latitude: 15
   exposure: 14
   dayByClock: 1
   monthDays: 8
@@ -227,6 +227,11 @@ GameObject:
   - component: {fileID: 4915436364342008}
   - component: {fileID: 4915436364342009}
   - component: {fileID: 4915436364342010}
+  - component: {fileID: 4915436364342011}
+  - component: {fileID: 4915436364342012}
+  - component: {fileID: 4915436364342013}
+  - component: {fileID: 4915436364342014}
+  - component: {fileID: 4915436364342015}
   m_Layer: 0
   m_Name: Sea
   m_TagString: Untagged
@@ -308,12 +313,54 @@ MonoBehaviour:
   m_GameObject: {fileID: 4915436364342000}
   m_Enabled: 1
   m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc763f750bab532429038f3a2c93a957, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Ice::IceWallDrawn
+  shader: {fileID: 4800000, guid: b3d90381cbb33e84ebe74931d55088c4, type: 3}
+  mistShader: {fileID: 4800000, guid: a236246b277f43d4da73e25696cde3e8, type: 3}
+  reflectShader: {fileID: 4800000, guid: bcf7e129e9783bb45932917490ef5990, type: 3}
+  surgeShader: {fileID: 4800000, guid: 6b70a0e83b73400449e33a74990eb978, type: 3}
+--- !u!114 &4915436364342005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4915436364342000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3599f22d99e6bb642bcf59d290e4918f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Ice::IceDriftDrawn
+  shader: {fileID: 4800000, guid: 93f9bd056f4ce5548b65ee594e78865a, type: 3}
+--- !u!114 &4915436364342006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4915436364342000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 818e9f98ae91050438475d902a80bd00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Ice::IceBrashDrawn
+  shader: {fileID: 4800000, guid: 1b8f27c47c427624cb7bfb367e1a9be5, type: 3}
+--- !u!114 &4915436364342007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4915436364342000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 173bb45ce151e99468dbf06050669e08, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Boat.Sea::SmallWaves
   compute: {fileID: 7200000, guid: 492b59c10fdf578469f1f08d63ea6301, type: 3}
   seed: 1
---- !u!114 &4915436364342005
+--- !u!114 &4915436364342008
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -346,7 +393,7 @@ MonoBehaviour:
   streakLasts: 8
   offStreakFades: 3
   drift: 0.03
---- !u!114 &4915436364342006
+--- !u!114 &4915436364342009
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -365,7 +412,7 @@ MonoBehaviour:
   shineLasts: 5
   longest: 1000
   drawn: 1
---- !u!114 &4915436364342007
+--- !u!114 &4915436364342010
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -395,7 +442,29 @@ MonoBehaviour:
   sprayFull: 3
   mistFrom: 12
   mistAll: 25
---- !u!114 &4915436364342008
+--- !u!114 &4915436364342011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4915436364342000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8731eb05b93e84dff913e2a9ac29a88a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Sea::SprayClouds
+  shader: {fileID: 4800000, guid: a0732df7fcde90e45bb2ec2dff4e5f5a, type: 3}
+  cloudsFrom: 3.5
+  cloudsAll: 5.5
+  crestsLooked: 80
+  reach: 150
+  breaksAtLeast: 0.15
+  cliffReach: 700
+  feetWatched: 320
+  plumeFrom: 0.35
+  plumeSea: 1.2
+--- !u!114 &4915436364342012
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -406,9 +475,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b072dff43130677408c5d550b1aedfa2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SeaSound
+  m_EditorClassIdentifier: Boat.Sound::SeaSound
   volume: 0.7
---- !u!114 &4915436364342009
+--- !u!114 &4915436364342013
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -422,10 +491,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Boat.Sea::Underwater
   shader: {fileID: 4800000, guid: e3801ddc63f696f459028de8ed473dfa, type: 3}
   specks: {fileID: 4800000, guid: a0732df7fcde90e45bb2ec2dff4e5f5a, type: 3}
-  water: {r: 0.03, g: 0.2, b: 0.24, a: 1}
-  lightFalls: 8
+  water: {r: 0.012, g: 0.13, b: 0.32, a: 1}
+  lightFalls: 10
   seeFor: 22
---- !u!114 &4915436364342010
+--- !u!114 &4915436364342014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4915436364342000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abeebd2c11a046345811907e4891cb15, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Sea::Waterline
+  shader: {fileID: 4800000, guid: 24dcb565f365a8a4485132f4dfe83c49, type: 3}
+  specks: {fileID: 4800000, guid: a0732df7fcde90e45bb2ec2dff4e5f5a, type: 3}
+--- !u!114 &4915436364342015
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

@@ -15,13 +15,14 @@ public class IslandsPart : ScenePart
         bed.material.SetColor("_Earth", new Color(0.43f, 0.34f, 0.23f));
         bed.fallsWater = Mat("Falls water", Shader.Find("Boat/Falls Water"), Color.white);
         bed.fallsMist = Mat("Falls mist", Shader.Find("Boat/Falls Mist"), Color.white);
+        bed.cliffRock = Mat("Cliff rock", Shader.Find("Boat/Cliff Rock"), Color.white);
         bed.grass = Mat("Grass", Shader.Find("Boat/Grass"), Color.white);
         bed.grass.SetColor("_Lush", new Color(0.09f, 0.22f, 0.07f));
         bed.grass.SetColor("_Dry", new Color(0.52f, 0.5f, 0.27f));
         bed.grass.SetColor("_Earth", new Color(0.43f, 0.34f, 0.23f));
         bed.palmTrunk = Mat("Palm trunk", Palm(), new Color(0.47f, 0.4f, 0.31f), smoothness: 0.05f, texture: Tex(PalmPaint.Bark(), clampUp: true));
         var leaf = Swatches.Of(Substance.Leaf);
-        bed.palmLeaf = Mat("Palm leaf", Lit(), leaf.colour, smoothness: leaf.gloss);
+        bed.palmLeaf = Mat("Palm leaf", Kit(), leaf.colour, smoothness: leaf.gloss);
         bed.palmLeaf.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);
         bed.palmFrond = Mat("Palm frond", Palm(), Color.white, smoothness: 0.25f, texture: Tex(PalmPaint.Frond()));
         bed.palmFrond.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);

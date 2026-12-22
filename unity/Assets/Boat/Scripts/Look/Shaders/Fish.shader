@@ -50,6 +50,8 @@ Shader "Boat/Fish"
                 half height : TEXCOORD2;
             };
 
+            static const float FishBendPerTurn = 0.25, FishBendMost = 0.6;
+
             Varyings Vert(Attributes input)
             {
                 Varyings o;
@@ -58,9 +60,11 @@ Shader "Boat/Fish"
                 float3 p = input.positionOS.xyz;
                 float back = input.color.r;
                 p.x += sin(swim.x - back * 4.5) * swim.y * (0.02 + 0.16 * back * back);
+                float bendAt = back - 0.3;
+                p.x += clamp(swim.z * FishBendPerTurn, -FishBendMost, FishBendMost) * bendAt * bendAt;
                 o.height = input.positionOS.y;
                 float3 world = TransformObjectToWorld(p);
-                o.positionCS = TransformWorldToHClip(world);
+                o.positionCS = BentClip(world);
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.airDist = length(world - _WorldSpaceCameraPos);
                 return o;

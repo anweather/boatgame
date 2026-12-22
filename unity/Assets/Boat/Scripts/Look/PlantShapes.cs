@@ -292,7 +292,7 @@ public static class PlantShapes
                 var mid = (n0 + n1).normalized;
                 var col = ringed && j % 2 == 1 ? ring : body;
                 col = Color.Lerp(col, col * 0.7f, Mathf.Clamp01(-mid.y));
-                s.Quad(n0 + Vector3.forward * z0 + Vector3.up * 0.5f, n0 + Vector3.forward * z1 + Vector3.up * 0.5f, n1 + Vector3.forward * z1 + Vector3.up * 0.5f, n1 + Vector3.forward * z0 + Vector3.up * 0.5f, mid, col);
+                s.Quad(n0 + Vector3.forward * z0 + Vector3.up * 0.5f, n1 + Vector3.forward * z0 + Vector3.up * 0.5f, n1 + Vector3.forward * z1 + Vector3.up * 0.5f, n0 + Vector3.forward * z1 + Vector3.up * 0.5f, mid, col);
             }
         for (int end = -1; end <= 1; end += 2)
             for (int i = 0; i < sides; i++)

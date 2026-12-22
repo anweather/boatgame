@@ -15,14 +15,17 @@ Shader "Boat/Wind Line"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "../../Air/Shaders/Air.hlsl"
+            #include "SeaKeptOut.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
-            struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; float3 positionWS : TEXCOORD1; };
 
             Varyings Vert(Attributes v)
             {
                 Varyings o;
-                o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
+                o.positionWS = TransformObjectToWorld(v.positionOS.xyz);
+                o.positionCS = BentClip(o.positionWS);
                 o.color = v.color;
                 o.uv = v.uv;
                 return o;
@@ -30,6 +33,7 @@ Shader "Boat/Wind Line"
 
             half4 Frag(Varyings i) : SV_Target
             {
+                if (KeptOutOfAHull(i.positionWS)) discard;
                 float across = 1.0 - abs(i.uv.y * 2.0 - 1.0);
                 return half4(i.color.rgb, i.color.a * smoothstep(0.0, 0.8, across));
             }

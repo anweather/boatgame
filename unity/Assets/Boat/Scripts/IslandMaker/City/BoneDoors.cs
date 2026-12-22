@@ -105,12 +105,14 @@ public static class BoneDoors
                 }
                 if (swing > 0) choice.ways.AddRange(single);
                 foreach (float split in Splits)
-                    choice.ways.Add(new[] { Make(1, -half, split * half, shave, at, true), Make(-1, split * half, half, shave, at, false) });
+                    if (ReachedPastTheJamb(half, split)) choice.ways.Add(new[] { Make(1, -half, split * half, shave, at, true), Make(-1, split * half, half, shave, at, false) });
                 if (swing < 0) choice.ways.AddRange(single);
             }
         }
         r.Hang(choice);
     }
+
+    public static bool ReachedPastTheJamb(float half, float split) => (1f - Mathf.Abs(split)) * half * 0.5f > KitRecipe.AtTheDoor + KitLeaf.Gap;
 
     static void Cord(KitLeaf l)
     {

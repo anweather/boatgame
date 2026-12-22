@@ -2,7 +2,7 @@
 // path's middle is, its wear, its half width, the ground it crosses), its verge (PathVerge, PathVerge.cs the same in
 // C#), how much of a place is its earth (PathEarth, past PathFar's distance a soft line of the mean width), and the
 // earth's own colour by the ground it crosses (PathEarthColour: the trodden line, rougher sides, a dark line under
-// the grass's edge, cracks, a rut and damp, PathEarthLook's table). Included by the ground's and the grass's shaders; its noise is the ground's own (GroundLayers.hlsl), so the hill path is as it was.
+// the grass's edge, cracks, a rut and damp, PathEarthLook's table; the cracks' fineness, crackFine, is fwidth(q.x * 3.5) taken by the caller outside any branch). Included by the ground's and the grass's shaders; its noise is the ground's own (GroundLayers.hlsl), so the hill path is as it was.
 #ifndef BOAT_PATH_KIT
 #define BOAT_PATH_KIT
 
@@ -48,10 +48,14 @@ PathHere PathAt(float2 q, float4 rect)
     return here;
 }
 
+static const float PathVergeGrown = 0.4, PathVergeBare = -0.2;
+
 float3 PathVerge(float2 q, float fromPath, float worn)
 {
     float breathe = worn * (1.0 + (PathNoise(q * 0.12 + 6.6) - 0.5) * 0.6);
     float edge = fromPath - breathe - (PathNoise(q * 0.7 + 2.9) - 0.5) * 0.45 - (PathNoise(q * 5.0 + 8.1) - 0.5) * 0.14;
+    if (edge >= PathVergeGrown) return float3(edge, 1.0, 1.0);
+    if (edge <= PathVergeBare) return float3(edge, 0.0, 0.0);
     float cover = smoothstep(0.0, 0.3, edge + (PathNoise(q * 6.0 + 5.5) - 0.5) * 0.2);
     float fringe = smoothstep(0.4, 0.8, PathNoise(q * 4.5 + 1.1)) * smoothstep(-0.2, -0.02, edge);
     float stray = step(0.9, PathNoise(q * 7.3 + 9.3)) * smoothstep(-0.16, -0.08, edge) * step(edge, 0.0);
@@ -74,7 +78,7 @@ float PathEarthFar(PathHere here, float3 verge, float far, float4 look)
     return lerp(PathEarth(verge), band, smoothstep(look.x, look.y, far));
 }
 
-half3 PathEarthColour(float2 q, PathHere here, float3 verge, half3 trodden, half3 worn)
+half3 PathEarthColour(float2 q, PathHere here, float3 verge, half3 trodden, half3 worn, float crackFine)
 {
     half4 tint = LOAD_TEXTURE2D(_PathKinds, int2(here.kind, 0));
     half4 marks = LOAD_TEXTURE2D(_PathKinds, int2(here.kind, 1));
@@ -99,7 +103,7 @@ half3 PathEarthColour(float2 q, PathHere here, float3 verge, half3 trodden, half
             second = d < first ? first : min(second, d);
             first = min(first, d);
         }
-    float crack = (1.0 - smoothstep(0.0, 0.015 + fwidth(crackAt.x) * 1.5, second - first)) * smoothstep(0.62, 0.75, PathNoise(q * 0.4 + 9.1)) * smoothstep(0.35, 0.65, PathNoise(q * 6.0 + 4.2));
+    float crack = (1.0 - smoothstep(0.0, 0.015 + crackFine * 1.5, second - first)) * smoothstep(0.62, 0.75, PathNoise(q * 0.4 + 9.1)) * smoothstep(0.35, 0.65, PathNoise(q * 6.0 + 4.2));
     float rut = (1.0 - smoothstep(0.03, 0.09, abs(here.from - here.halfWide * 0.3765 - (PathNoise(q * 0.5 + 2.2) - 0.5) * 0.15))) * smoothstep(0.45, 0.65, PathNoise(q * 0.25 + 7.7)) * here.wear;
     float damp = smoothstep(0.55, 0.8, PathNoise(q * 0.8 + 3.3)) * marks.b;
     trodden *= 1.0 - (0.2 * crack * tread * marks.r + 0.22 * rut * marks.g + 0.25 * damp) * here.mapped;

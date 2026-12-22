@@ -10,6 +10,13 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   the forest island; every step below raises them as it raises any island (`Scripts/IslandMaker/CLAUDE.md`). What grows on
   them and their trail to a view are planned (I09, `IslandGrowth`, plain, in the core) but not yet raised: that file's
   "What grows and what is laid" and "Not yet".
+- **A made island's landings** (`IslandCheck.Landings`): rays every 3 degrees in from the open sea, a run of landable ones a
+  landing; a shore landable all round but for lone rocky rays is one landing round the island (B486; before, none).
+- **A made island's beaches in its bays** (I40, off by default): the recipe's `beachesInBays` reads the island's shore
+  (`IslandShore`) and puts its beaches in the bays its outline already has, the biggest first, its cliffs on its
+  points at the island's own share of cliff, and the sea floor off the shore by the shore nearest it rather than by
+  bearing; nothing in play turns it on yet. The detail: `../Assets/Boat/Scripts/IslandMaker/CLAUDE.md`, "Beaches in
+  the bays"; pictures `docs/backlog/pictures/I40/`.
 - **A great city in the sailing world** (C68): with the island maker's islands on, a great city is laid round its island
   once the island is raised and let go when it is dropped (`City/Game/CitiesInWorld`, the sailing test's "Cities in the
   world"; `../Assets/Boat/Scripts/City/CLAUDE.md`, "In the sailing world"). Off, nothing is laid.
@@ -19,6 +26,22 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `IslandPlan.Wreck` (the starting island), `IslandPlan.Forest` (the forest island, below), `IslandPlan.Tunnels` (the tunnels
   under the reef), `IslandPlan.BreezeStrength` (the starting wind,
   `../Assets/Boat/Scripts/Land/CLAUDE.md`).
+  - **Its numbers:** lengths in metres; `turn` (the way the island's length lies) and `ridge` (the way its hills'
+    ridge runs) in radians; `stretch` how much longer than wide; `radius` 0 for no land in the middle, `reefAt` 0 for
+    no reef, `reefTop` how far under the surface the reef's top is; `lagoon` the lagoon's depth (or the shelf's, round
+    a shore with no reef), `deep` the open sea's; `gapBearing` the deep way in, in degrees from -z toward +x, not a
+    compass bearing (the home island's 131 is its north-east; `Compass`, `BearingOf` and `WreckBearing` count from +z,
+    north), and `breaks` the shallow breaks besides it; `palms` 1 for the home island's groves; `villageRound` 0 for
+    no village; the dock runs `dockLength` from `dockFrom` along `villageWay`, and `DockHead` is where a boat comes
+    alongside. `Shape` hands back the ground's height (world y, below 0 under the sea), how much it is reef or coral
+    there (0 to 1), how much rock, and how far inside a shore the point is (negative out in the water). `Noise` is
+    smooth value noise of about -0.5 to 0.5, fixed by position.
+  - **The home village's place** (`Settle`): on the shore within 60 degrees of the gap, 40 m in from the water, on the
+    most level ground there, and its dock straight out from it to water 1.8 m deep. Finding it takes some looking, so
+    a seed's home plan is made once and kept (`IslandWorld`).
+  - **The starting island's beach** (`MakeWreck`): you come to on the beach that faces the village, on ground a metre
+    up (`village`), and the raft is built in water a metre deep (`dockFrom`): built in less, it sat on the sand and
+    would not leave it.
 - **The world wraps** (W02, `World`): 40 squares (240 km) around east to west. `IslandPlan.For` gives a square
   past the seam as the square 40 along, `Moved` by `World.Around` (the same island, its ground read from the
   original; `MovedBy`, `Original`), and `Near` finds islands over the seam where they are seen from this side.
@@ -51,12 +74,13 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   fallen palms at 220 m; each over half a second (`FadeSeconds`) by a dither band each place carries in its bottom row
   (`TreeLevels.Banded`, `Scripts/Look/Shaders/StandIn.hlsl`, read by `Boat/Forest Tree`), a square out of the view taking its
   level at once. The palms are no longer a thing and an `LODGroup` each: `PalmStand` draws an island's palms many at a
-  time with `Boat/Palm Stand` (Boat/Palm's Lit look; its corners pulled from the five shapes of a level in one buffer,
-  so a level is one draw for the trunks and one for the fronds), whole within 280 m of each palm's middle
+  time with `Boat/Palm Stand` (Boat/Palm's Lit look; each shape of a level its own mesh, one draw for the trunks and one
+  for the fronds a shape: B409, before it a level's five shapes shared one draw pulling every triangle's corners from
+  buffers, each palm as many as the largest shape's), whole within 180 m of each palm's middle (280 m before the user's ruling of 2026-12-12, C174)
   (`PalmWholeTo`; the old 140 m line as the PC quality's LoD bias of 2 stretched it, Andrew's choice) and plain past it, cross-faded the same way,
   and past 600 m (`PalmPlainTo`, C158) distant (`PalmShape.Detail.Distant`: a short rib and three broad leaflets a side,
   about a fifth of the plain palm's corners; the grown home's 3,791 palms are mostly that far off), the three bands
-  meeting with no gap (`TreeLevels.Plain(shown, whole, distant)`, `Distant`). Only the palms within 80 m of the eye (`ShadowReach`) cast a shadow (B401): one draw is one batch of every palm in it, drawn again into each of the near shadows' four cascades, so before it the whole island's palms within 280 m went into all four, 2.5 to 3 million triangles a frame in the village views; past 80 m no palm's shadow reaches the 50 m the shadows are drawn to. Up to 12 calls a frame (each of the three levels and two parts, shading or not). Home's palms from 959 draws to 4 calls a frame and
+  meeting with no gap (`TreeLevels.Plain(shown, whole, distant)`, `Distant`). Only the palms within 80 m of the eye (`ShadowReach`) cast a shadow (B401): one draw is one batch of every palm in it, drawn again into each of the near shadows' four cascades, so before it the whole island's palms within 280 m went into all four, 2.5 to 3 million triangles a frame in the village views; past 80 m no palm's shadow reaches the 50 m the shadows are drawn to. Up to 60 calls a frame (each of the three levels, five shapes and two parts, shading or not); a square of palms all at their levels and wholly on one side of each line is passed over each frame (B409). The forest's whole trees cast shadows only within the same 80 m (`ForestStand.ShadowReach`, B409; they were drawn into the four cascades to 240 m). Home's palms from 959 draws to 4 calls a frame and
   their shadows (in the Editor, within the frame's noise). `TreeLevels.Off` (`-no-tree-standins`) draws them as before (the palms as things, read when an island is
   raised). `TreeLevelsTests` (core); `node tools/measure/land/tree-standins.mjs <folder> [--film]` pictures and films
   home and the forest island before and after and counts the pops.
@@ -94,6 +118,31 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   making must not make a Unity object off the main thread (`RaisedIsland.Shading` is made at first use). On the Mac
   the grown home is solid 20.3 s from the start, not 28.6 s; today's home is unchanged (10.9 s), its making already
   shorter than the scene's load. `HomeAheadTests` holds the rules.
+- **The grown home's making, more of it across the cores (C174):** the ground's layers (`GroundLayers.Make`: its
+  pixels, its wet grid and its blur's rows and columns) and the grown forest's tries (`GrownForest.Place`: every cell
+  tried on its own slot, then `KeepTheFirst` takes them in cell order up to the caps, so the same trees) run on
+  `GridRows.Each`; the village's laying (`IslandPlan.FineAreasOf`) runs on a worker while the ground's heights are worked
+  out; and a step that reads only the plan (`RaisingStep.MadeFromThePlanAlone`: the palms) is begun on a worker as the
+  making starts and taken in its turn, so the steps after it see what they saw. The same islands to the bit (the quick
+  run's hash unchanged). PC build: the grown home made in 17.3 s (33.8 s before), solid 21.7 s from the start (38.2).
+- **The near ground drawn in tiles (C174):** an island whose ground needs collider tiles (`GroundTiles.Across(n) > 1`:
+  the grown home, 805 by 805 points) draws its near ground as tiles of at most `DrawnGround.Quads` (128) quads a side,
+  cut off the main thread from the packed vertices (`GroundStep.Drawn`), each its own renderer in the island's near
+  level of detail, so a tile out of the view or past a shadow's reach is not drawn: the grown home's triangles a frame
+  at the village at night 16.2 M to 9.1 M (today's island 7.6 M), looking down off the start 9.4 M to 2.2 M (1.2 M),
+  6 to 9% more frames a second. `island.ground` is the first tile (the collider's holder; the sand reads only its
+  place). Coarse far tiles (every 4th point, skirted) were tried and dropped: the GPU's time looking down off the start
+  rose 2.3 to 3.1 ms. What is still dearer than today's island is mostly not the ground (the counts: hurricane 10.1 M
+  triangles against 1.7 M): the palms and plants of the bigger island, left for a task of its own.
+- **What the bigger island's views cost, won back (B409):** a flat tile (the sea's floor round the island,
+  `DrawnGround.Flat`) casts no shadow; the rocks, one mesh for the whole island before (214k triangles on the grown
+  home, drawn into every shadow cascade from anywhere near it), are drawn in squares of `DrawnRocks.Square` (256 m, cut
+  on the worker; the collider keeps the one mesh); together looking down off the start 2.39 M to 1.11 M triangles. The
+  ground's shader works out a path's trodden colour only where the ground is worn (`worn > 0`, the cracks' `fwidth`
+  taken before the branch) and the wet sand's warp only near the wet square (`WetSandNear`); the path kit's verge
+  (`PathVerge`) stops after its first three noises where it is wholly grass or wholly earth; the grass's blades
+  (`Grass.shader`) skip a root that cannot reach the shell before reading its verge, and a fragment where no grass grows
+  at once. Each gives the same picture: only work whose result was thrown away is skipped.
 - **The near ground packed off the main thread (T79):** `GroundStep.Make` (on the island maker's worker) packs the near
   ground's vertices as the mesh holds them (position, normal, colour and the made island's look, one interleaved
   buffer, `GroundStep.Packed`, `PackedLooks`) and its bounds, so `GroundStep.Raise` on the main thread is one copy into
@@ -334,8 +383,8 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   view (and any within 120 m, for their shadows) with `Scripts/Look/Shaders/ForestTree.shader` from a buffer of their places
   (`Graphics.RenderMeshPrimitives`, `_Trees`; no instancing variants, which a build strips when no material asks
   for them): whole within 240 m (casting the canopy's shadows, so it is dim under it with the sun's patches through
-  the gaps), plain past it; drawn only while the island itself is shown (within 1.2 km, `Islands.TallShown`), past
-  that `ForestBeacon's` far shape carries the canopy. The shader: lit by the sun through the shadows and the clouds'
+  the gaps), plain past it; drawn only while the island itself is shown (within 1.2 km, `Reach.TallNear`), past
+  that the island's far shape (`Far/FarShapes`) carries the canopy. The shader: lit by the sun through the shadows and the clouds'
   shadows and by the sky (less low on the trunk: on the forest's own material, `Islands.forestTrunks`, 0.75 of it at the
   foot since L13, `_FootLight`, where 0.35 made a trunk's foot as dark as the floor round it, so under the canopy at
   noon the trees' feet could not be seen; the thatch and the home and wreck islands' plants, drawn with the same
@@ -543,7 +592,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   its sides, a dark line under the grass's edge, a rut, dry cracks in patches of its middle) exactly where the grass
   stops. Its stones are meshes (`PathStones`, plain C#, scattered from the seed, more at the sides, a hand across at
   most; `PathStonesStep`), drawn as rock and casting their shadows. The grass beside the
-  path stands a little taller; a cut bank beside it grows grass. **The village's ways (C149):** the grass's shells read the village's ways' map (`_VillageWays`, set by `GroundLookStep.Shade`) and edge each way as the hill path is (`WayVerge`: `PathVerge` at the way's own distance and half-width), the land's shader drawing its earth to the same edge; the grass keeps off the village's trodden ground but the ways (`VillageGroundMap.grassOff`, `HomeVillageGround.GrassKeptOff`), while the plants and rocks keep off all of it (`bare`). There is no lifted strip of path mesh any more. Hard shadows only, no shadow of its own. `-no-grass` leaves the shells out (to bench
+  path stands a little taller; a cut bank beside it grows grass. **The village's ways (C149, C172):** each way and the trodden ground at every door and seat go to the path kit as worn paths with the hill path (`HomeVillageGround.Paths`, carried by `VillageGroundMap`, `IslandPlan.WornPaths`), so they are edged as the hill path is; the plants and rocks keep off all the trodden ground (`bare`). There is no lifted strip of path mesh any more. Hard shadows only, no shadow of its own; its sky light, as the ground's, takes the screen's shade, a soft pool under logs, stones and wrecks (X46, `World/GroundShade`; `-no-ground-shade` leaves it off). `-no-grass` leaves the shells out (to bench
   without them). At the settings menu's Detail low (`GrassPlan.FewAt`, F64, the user 2026-12-11) the grass is four
   shells each twice as deep (`GrassShells.Few`): about 12% more frames on the grown home's ridge, the near grass a
   little flatter; medium and high draw today's eight (`GrassFewTests`, core; `tools/views/near/f64-grass-settings-views.txt`). `GrassPlanTests` (core). Pictures: `node tools/views/sky.mjs <folder> tools/views/near/grass-views.txt`.
@@ -669,7 +718,15 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `unity command eval "return RockTests.Table(1);" --result-only`;
   `RockTests` checks each one sits on the ground. It is plain C# built in the core (R21): `IslandRocksTests` keeps seed 1's
   home, wreck and forest islands' rocks as a table. `-no-rocks` leaves them out (to
-  compare a bench or a run without them).
+  compare a bench or a run without them). **Lichen on them (F62):** each rock's place gives it an amount
+  (`IslandRocks.LichenOfPlace`: full on the top 25% of the island's height and on the weather shore, where the sea lies
+  within 40 m upwind of `GroundLayers.WeatherFrom`; a fifth elsewhere; less where higher ground stands upwind, the lee;
+  none in the wash below 1.2 m) and a share of the orange kind (`BrightOfPlace`, most by the sea); each face carries it
+  by how far it looks up and into the weather (`LichenOnFace`). The amounts ride in the rock mesh's fourth uv
+  (`Made.lichens`, kept beside the rocks in `Made.lichen` and `Made.bright` so the rocks' table and hashes stay); the
+  land shader's `Lichened` draws grey-green rosettes and blots and orange clumps over it in the library's lichen colours
+  (`FloraKind.Lichen`, set by `GroundLookStep`), the pattern on the plane each face looks along.
+  `RockLichenTests` checks the places and faces.
 - `BeachPlants` (B95; drawn since B212): the plants of the beach, as numbers from the island's
   ground as drawn (its heights grid, `BeachPlants.Heights` or the one `Islands` makes) and its seed, cheap
   enough for the island's worker thread (about 0.1 to 0.2 s for a big island in the core). On a 1.5 m grid:
@@ -834,6 +891,90 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
 - **Views:** `falls:<down>,<up>[,<aside>]` and `fallsbow:<away>,<up>[,<side>]` (the eye placed where the mist stands
   41 degrees from the sun's opposite, for the rainbow), `tools/views/near/b151-falls-views.txt`; bench views
   `falls-pool` and `falls-sea`.
+- **Look round** (C187 round one): the sheet is thin ropes and gaps (`FallsWater.shader` kind 0: rope noise long down the
+  fall, gaps widening lower down, a veil between, lit through with the sun behind it, an even 0.7 from far off), the
+  mist in three groups (`FallsShape.SprayPuffs` at the strike, `DriftPuffs` downstream, the rest a faint veil drifting
+  back into the hollow behind the fall), each puff clumped and faded within 6 m of the eye; the pool dark, churned
+  white at the strike, foam lace carried outward (two phases, so no big coordinates), rippled and mirroring the sky.
+  The rock by the fall (`CliffRock.shader`, the fall's face) is darker when wet, its floors wet gravel with puddles and
+  no ledge moss, its moss in patches only where light reaches (`ForestRock.FallsMossOpen`). Views
+  `tools/views/near/c187-cliff-look-views.txt` (C186's eight and the fall from its pool and from the sea).
+
+## The forest island's cliffs (C184, the model; drawn in C185)
+
+- **What:** the forest island's weather shore and the rock behind its fall, cut once as the island is made by the sea,
+  falling rock, the rain and frost (`docs/design/studies/cliffs.md`), kept as a signed distance beside the height map
+  so it holds notches, overhangs, caves, arches and the hollow behind the fall. Plain C# in `Scripts/LandPlan/`:
+  `CliffBeds` (the lava beds from the seed, pinned at the fall), `IslandFlow` (each ground cell's drained area),
+  `CliffFrame` (along the foot, out to sea, up), `CliffFace` (the rows, the top and floor grids, the fallen blocks, each
+  process a method), `ForestCliffs` (`Of(plan)`: the sea's zone and the fall's, their run, `Distance`, `BedAt`).
+- **Columns** (C185): each columned bed's joints from the seed (`CliffFace.Columns`): colonnade 0.5 to 3 m wide,
+  entablature 0.3 to 1 m, sheeted slabs wider; leaning and curving slowly along the face and twisting in the
+  entablature (`Shift`), each column broken at its own heights with pieces set back (`Break`), and their edges
+  rounded in the field (`FaceAt`). The collapse falls the same columns.
+- **The mesh** (C185, `CliffMesh`): surface nets over `ForestCliffs.Distance` a chunk at a time, each grid edge owned
+  by one chunk so chunks join with no gap, blocks the bounded field shows empty never sampled, each vertex projected
+  onto the surface, its bed kept for the paint. Tests `core/Tests.Landplan/CliffMeshTests.cs`.
+- **In play** (C185, `ForestRock`, plain C#): the ground grid's quads where the cut rock's top leaves the drawn grid by
+  more than `Tolerance` (0.12 m) or the grid is steeper than `Steep`, and a ring of one quad round them, are the hole
+  (`Holds`, joined to the fine skin's hole in `GroundStep`); seed 1's hole is 6,827 quads of 4 m, nearly all of it the
+  face, the platform and the talus. In the hole the field is the cliffs' own (`Field`); within `Blend` (2 m) of its outline
+  it blends to the grid's drawn ground sunk `Sink` (0.1 m and 0.1 a cell) under the grid, and past the outline the
+  chunks run on under the grid by a quad, so there is no gap and nothing pokes through. Under the grid by more than
+  `Below` (1 m) inside the zone the field is the cliffs' (the caves under the plateau). The rock is meshed in chunks of the
+  island's frame (`Key`, `Chunks(level)`, `Mesh(key)`, each overlapping its neighbours by a cell, `Rim`, so chunks of two
+  sizes meet with no crack): `Mid` 2 m cells in 32 m chunks for the whole zone (543 listed, 363 with rock, 263,000
+  triangles, about 0.55 s on all cores as the island is made), `Near` 1 m within 150 m, `Fine` 0.5 m in 16 m chunks within
+  40 m. Each vertex is painted (`Paint`): its part (face, top, floor, fallen block, `CliffFace.PartAt`), how open it is to
+  the sky (the field sampled out along its normal and up), how wet (below a permeable bed's top under the seeps, by the
+  fall's spray) and how green. `GroundBelow(from)` is the rock's first surface down from a point in the hole (NaN
+  elsewhere); `Islands.GroundBelow` asks it and the plan's height elsewhere, and a hull's bed (`Boat.bedAt`) is it from a
+  metre over the still sea, so a boat under an overhang floats over the notch's floor.
+- **The steps** (`Land/Raising/`): `CliffsStep` makes the model from the plan alone on a worker before the ground
+  (`MakeOrder` -1; `-no-cliffs` leaves the island as it was) and the hole with the ground's heights; `CliffRockStep` meshes
+  the mid chunks with the island, raises them in its near LoD (so far off the height map's far ground stands in, its
+  silhouette the same), each solid, and near the eye (`EveryFrame`) makes the finer chunks on workers three at a time, a
+  mesh and a collider baked off the main thread, raised within `SliceMs` (2 ms) a frame, a mid chunk given to its finer
+  ones only once all of them stand and taken back past the let-go lines; `Busy` holds `Islands.Ready` until they stand.
+  The rock's beds, the columns' joints (`_CliffJoints`, a row a bed a face: where each column starts and how wide) and the
+  island's middle go to the shader as globals.
+- **The paint** (`Land/Shaders/CliffRock.shader`): colour by bed (dark colonnade, browner entablature, grey sheeted lava,
+  rusty scoria, red bole, brown tuff), the colonnade's joints where the model's columns stand and their cross breaks,
+  darker where closed to the sky, the waterline's black band with weed under it and lichen over it, wet streaks and moss
+  under the seeps, grass on ledges, the platform's boulders, the blocks paler; the island's own greens from its block.
+- **Touched** (`node tools/measure/land/cliffs.mjs`, Play mode): a walker behind the fall and under an overhang of the sea
+  cliff, and the raft rowed at the face; each on the drawn fine chunk (`ok` lines and "cliffs touched: as meant").
+- **Pictures:** `tools/views/near/c185-cliff-views.txt` (places `seacliff:<along>,<out>,<up>[,<look along>,<look up>]`,
+  `seacliffunder:<near along>,<up>[,<aside>]`, the spot found by `ForestCliffs.UnderOverhang`, and
+  `fallsbehind:<along>,<up>[,<look along>]`), the film `c185-cliff-film-views.txt`. `forest-rock [seed]` in `core/Islands`
+  prints the hole, the chunks, their triangles and cost.
+- **Cost:** about 1.4 to 1.7 s for seed 1 on the PC (timed by `forest-cliffs`; its test counts the rows stepped), made on a worker before the forest island's ground. The talus lies in round cones (`CliffFace.TalusAt`, `ConeShare`) and a fallen block lies on its flattest side, as low as its lowest corner's floor (`Settle`).
+- **Tests** `core/Tests.Landplan/ForestCliffsTests.cs`; pictures `dotnet run --project core/Islands -c Release --
+  forest-cliffs <folder> [seed]` (slices, plan, views).
+- **Look rounds** (C186): the talus cones' size varies along the face (`CliffFace.Spread`, two seeded waves, `ConeLeast`
+  0.1 to `ConeMost` 1.8 of the talus), chipped rubble heaped on them (`Rubble`, about 1,900 blocks of 0.3 to 2.2 m on
+  seed 1), every fallen block cut by two seeded planes (`Chip`); the hollow behind the fall rounded in plan
+  (`RecessRound`); the spot under an overhang (`ForestCliffs.UnderOverhang`) has rock overhead whose lip is seen within
+  `UnderLipMost`, the sea clear ahead and a side open, and looks out along its own part of the face. The paint: colours
+  1.4 times lighter (`RockLift`), sunlight wrapped round rough faces (`Wrap`), light thrown up off the sea onto faces
+  that look down (`Bounce`), a dark band along every joint (`JointDark`), column ends on the roofs (`EndSize`), a finer
+  roughness (`FineBump`) and speckle, softer talus stones without rings. Judged by `python3 tools/views/near/cliff-score.py
+  <views.json> <folder> <round> <scores.json>` (tone chart, colour, detail, clipping, upright grain against reference
+  photos) over `tools/views/near/c186-cliff-look-views.txt` taken full size (`--game -views-saved --game 2560x1440`).
+- **Relief in the faces** (C187 round two): above `CliffFace.ReliefFrom` (12.5 m, over `ReliefOver`; below it the
+  notch's band keeps C185's small set-backs) each column stands out or sits back by up to `ProudColonnade` (0.55 m;
+  entablature 0.2, sheeted 0.35) and a broken piece sits back `SetBackLeast` to `SetBackLeast + SetBackMost` (0.25 to
+  1.35 m) in `SetBackShare` of pieces (`Break`); each column's face is two flat facets meeting at a seeded ridge
+  (`Facet`, slope up to `FacetSlope` 0.58, added to the field's slope bound), so columns meet in a V. The fine 0.5 m
+  mesh is drawn to `CliffRockStep.FineReach` 64 m (let go at 80). The paint shades column faces with the triangles'
+  own flat normals (`FlatFaces`), one turn a facet instead of a rounded one, more grain kept at a distance (`Seen`),
+  darker joints, lighter rock in sun and darker shade.
+- **Roofs, waterline, talus** (C187 round three, `CliffRock.shader`): every face that looks down (all beds) shows column
+  ends from below (`Stones`, cells of 0.7 to 1.4 m, 1.6 times wider in the soft beds, each a dome with a dark joint
+  round it and some sunk), wet drips at their joints; walls closed to the sky run with wet streaks; the splash band at
+  the waterline is near black and shining on the face and blocks; the talus' stones are domes of 0.35 to 1.8 m with
+  dark crevices between, its fine grain and bumps damped. The view `cliff-roof` (the overhang's spot, looking 55
+  degrees up) shows the roof; round two's relief moved the overhang spot, so `cliff-under` now sees mostly sky.
 
 ## The forest island's old shrine (B154)
 
@@ -857,10 +998,12 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
 
 ## The village (`Scripts/Land/`, D6)
 
-**Laid again fresh, not yet in play (C149):** the starting village's new plan, in plain C# in the island maker
+**Laid again fresh (C149):** the starting village's new plan, in plain C# in the island maker
 (`IslandMaker/City/HomeVillage/`), keeps every piece below at its place and replaces the six round huts with nine homes,
-their households, pads, ways, shore and things; its pictures, the exact moves and what the PC must do to swap it in are in
-`docs/design/studies/home-village-new/README.md`. Until then the village is as this section says.
+their households, pads, ways, shore and things; play lays it (`City/Game/HomeVillageLaid`, `HomeVillageDrawn`, filled
+into the land's face `VillageHomes`): its round huts are the huts walked into below, the long houses, the canoe shed and
+the rest drawn round them (`../Assets/Boat/Scripts/Land/CLAUDE.md`, "Resting places"). Left unfilled, `Village` lays the
+six old huts (`HutPlan.Of`). Its pictures and moves: `docs/design/studies/home-village-new/README.md`.
 
 `Village` builds the home village as it looks:
 
@@ -871,9 +1014,9 @@ their households, pads, ways, shore and things; its pictures, the exact moves an
   `dockLength`);
 - the fire and the dock's torches are lit from dusk to dawn by the shared
   hour (the torches are loose things a hand takes, with four spares on a rack
-  by the fire: B83, `Assets/Boat/Scripts/Land/CLAUDE.md`); the fire's smoke stands some 140 m over it day and night (prewarmed, so it is there from the first moment)
-  and leans with the wind, more the higher it has risen, hazed half as much as the land so it is seen over the haze
-  from about two kilometres (`Smoke.shader`, B22, D16); the fire's glow by night is as big to the eye from two
+  by the fire: B83, `Assets/Boat/Scripts/Land/CLAUDE.md`); the fire's smoke rises a few metres day and night (prewarmed, so it is there from the first moment)
+  and streams with the wind, thinning as it goes: about 20 m of height in a calm (B128, `Village.Carry`,
+  `Smoke.shader`); the fire's glow by night is as big to the eye from two
   kilometres as from two hundred metres, and its flicker the same on every machine; the fires show on the
   water (`Sea.shader`'s `_FireAt`);
 - the huts walked into (B234, `HutPlan`, core, `HutTests`): six, 6.5 to 8 m across, the wall 2.45 to 2.6 m, the

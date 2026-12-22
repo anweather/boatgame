@@ -1,0 +1,6 @@
+# name  clock(s)  hour  x  y  z  yaw  pitch      The ice wall close up (W03 rounds four to six): its face from 200, 80 and 40 m, straight on and along it, at 15:30 in fair weather, and along it toward the low sun for the glints on fresh ice.
+at200          4200  15.5   0  3    55760    0  18
+at80           4200  15.5   0  3    55880    0  24
+at80-along     4200  15.5   0  3    55880   35  16
+at40           4200  15.5   0  3    55920   10  30
+at80-sunward   4200  15.5   0  3    55880  -55  12

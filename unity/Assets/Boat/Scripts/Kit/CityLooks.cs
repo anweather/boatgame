@@ -4,12 +4,33 @@ using UnityEngine;
 // The great cities' looks (C31, D18, D37): each a building kit look named for one entry of its own biome (a stone or a plant in Natures, a ground in Biomes, a good the biome trades, or a thing its people make from them: the bone city's split drying fish and soot, the user's 2026-11-27), painted as one of the kit's looks (Paint, a KitLook's name); and the kit's few looks every city shares (a doorway's dark, rope, cloth, sail, the planks and stone). A city builds only from its own looks and the shared ones; a part its kit does not have yet is drawn in Missing (C109: the material library's magenta-and-black checker). Since M04 (round 4 of docs/design/studies/materials/) each look's colour is the material library's: the kit look it is painted as, in its kind where its entry is one (the chalk city's flint, chalk, sarsen, oak, ash and wool, the salt city's date palm), under the city's own layer where the city's colour is not the kit's (a ratio, landing on the entry's colour exactly, so a change to the substance moves the look); the entry's colour in Natures stays, and the look lands on it.
 public enum LookSource { Stone, Ground, Plant, Good, Made }
 
+public readonly struct AgedTint
+{
+    readonly Color colour;
+    readonly bool scales;
+
+    AgedTint(Color colour, bool scales)
+    {
+        this.colour = colour;
+        this.scales = scales;
+    }
+
+    public static AgedTint Times(float r, float g, float b) => new(new Color(r, g, b, 1f), true);
+
+    public static AgedTint To(float r, float g, float b) => new(new Color(r, g, b, 1f), false);
+
+    public Color On(Color c) => scales ? new Color(c.r * colour.r, c.g * colour.g, c.b * colour.b, c.a) : new Color(colour.r, colour.g, colour.b, c.a);
+}
+
 public sealed class CityLook
 {
     public readonly string id, city, biome, entry, paint;
     public readonly LookSource source;
     public readonly SubstanceKind kind;
     public readonly SwatchLayer layer;
+    public KitMesh.Bone Bone { get; private set; }
+    public AgedTint? WornTint { get; private set; }
+    public AgedTint? FineTint { get; private set; }
     Swatch? swatch;
 
     public CityLook(string city, string name, string biome, LookSource source, string entry, string paint, SubstanceKind kind = null, TintRatio? layer = null)
@@ -31,6 +52,24 @@ public sealed class CityLook
     public Swatch Swatch => swatch ??= KitPalette.SwatchOf(Painted, kind).Under(layer);
 
     public Color Colour => Swatch.colour;
+
+    public CityLook DrawnAs(KitMesh.Bone bone)
+    {
+        Bone = bone;
+        return this;
+    }
+
+    public CityLook Worn(AgedTint tint)
+    {
+        WornTint = tint;
+        return this;
+    }
+
+    public CityLook Fine(AgedTint tint)
+    {
+        FineTint = tint;
+        return this;
+    }
 }
 
 public static class CityLooks
@@ -38,9 +77,9 @@ public static class CityLooks
     public const string Opening = "kit.opening", Window = "kit.window", Glow = "kit.glow", SmokeHole = "kit.smokehole", Rope = "kit.rope", Cloth = "kit.cloth", SailLook = "kit.sail";
     public const string WornPlank = "kit.wornplank", Tarred = "kit.tarred", FreshPlank = "kit.freshplank";
     public const string Stone = "kit.stone";
-    public const string Thatch = "kit.thatch", Pole = "kit.pole", Log = "kit.log", Mat = "kit.mat", Plait = "kit.plait", OldPlait = "kit.oldplait", Rubble = "kit.rubble", Net = "kit.net", Damp = "kit.damp", Mossed = "kit.mossed", Dulled = "kit.dulled", Spattered = "kit.splash", Slate = "kit.slate", Turf = "kit.turf", Limewash = "kit.limewash", OldLimewash = "kit.oldlimewash", Cob = "kit.cob", OldThatch = "kit.oldthatch", OldLog = "kit.oldlog", Ember = "kit.ember", EarthFloor = "kit.earthfloor", Lining = "kit.lining", OldPlank = "kit.oldplank", Soot = "kit.soot", Linen = "kit.linen", Madder = "kit.madder", Woad = "kit.woad", Smoked = "kit.smoked";
+    public const string Thatch = "kit.thatch", Pole = "kit.pole", Log = "kit.log", Mat = "kit.mat", Plait = "kit.plait", OldPlait = "kit.oldplait", Rubble = "kit.rubble", Net = "kit.net", Damp = "kit.damp", Mossed = "kit.mossed", Dulled = "kit.dulled", Spattered = "kit.splash", Slate = "kit.slate", Turf = "kit.turf", Limewash = "kit.limewash", OldLimewash = "kit.oldlimewash", Cob = "kit.cob", OldThatch = "kit.oldthatch", OldLog = "kit.oldlog", Ember = "kit.ember", EarthFloor = "kit.earthfloor", Lining = "kit.lining", OldPlank = "kit.oldplank", Soot = "kit.soot", Linen = "kit.linen", Madder = "kit.madder", Woad = "kit.woad", Smoked = "kit.smoked", Stockfish = "kit.stockfish";
     public const string Missing = "kit.missing";
-    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked };
+    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish };
 
     static readonly Dictionary<string, (KitLook paint, TintRatio layer)> shared = new()
     {
@@ -49,7 +88,7 @@ public static class CityLooks
         { Cloth, (KitLook.Cloth, T(0.9247312, 0.95402296, 1)) },
         { SailLook, (KitLook.Sail, T(0.94623655, 0.9655172, 0.972973)) },
         { WornPlank, (KitLook.WornPlank, T(1.0714286, 1.122449, 1.15)) },
-        { Tarred, (KitLook.Tarred, T(1, 1.5000001, 2.1666666)) },
+        { Tarred, (KitLook.Tarred, T(1.3636364, 1.1250001, 1.2380952)) },
         { FreshPlank, (KitLook.FreshPlank, T(1.48, 1.4285715, 1.3125)) },
         { Stone, (KitLook.Stone, T(1.631579, 1.6216217, 1.6)) },
         { Thatch, (KitLook.Thatch, T(0.62, 0.56, 0.46)) },
@@ -80,6 +119,7 @@ public static class CityLooks
         { Madder, (KitLook.Cloth, T(0.95, 0.56, 0.5)) },
         { Woad, (KitLook.Cloth, T(0.62, 0.72, 0.92)) },
         { Smoked, (KitLook.Stone, T(0.6, 0.55, 0.49)) },
+        { Stockfish, (KitLook.Stone, T(1.72, 1.45, 1.02)) },
     };
 
     public static KitLook SharedPaint(string id) => shared[id].paint;
@@ -123,13 +163,13 @@ public static class CityLooks
         L("salt", "saltbush", "salt", Pl, "saltbush", "Mat", null, T(1, 1.28, 1.6969696)),
         L("salt", "pink", "salt", Gd, "pink pigment", "Cloth", null, T(0.9247312, 0.52873564, 0.75675675)),
 
-        L("bone", "rib", "whalefall", St, "rib arches", "Shell", null, T(0.9032258, 0.9318182, 0.925)),
-        L("bone", "vertebra", "whalefall", St, "vertebra boulders", "Stone", null, T(2.1052632, 2.108108, 2)),
+        L("bone", "rib", "whalefall", St, "rib arches", "Shell", null, T(0.9032258, 0.9318182, 0.925)).DrawnAs(KitMesh.Bone.Rib).Fine(AgedTint.Times(0.97f, 0.84f, 0.6f)),
+        L("bone", "vertebra", "whalefall", St, "vertebra boulders", "Stone", null, T(2.1052632, 2.108108, 2)).DrawnAs(KitMesh.Bone.Vertebra).Fine(AgedTint.Times(0.97f, 0.84f, 0.6f)),
         L("bone", "bonesand", "whalefall", St, "bone sand", "Earth", null, T(1.4666666, 1.72, 2.1666665)),
         L("bone", "shingle", "whalefall", St, "grey shingle", "Stone", null, T(1.5789475, 1.5675675, 1.5428572)),
-        L("bone", "baleen", "whalefall", Gd, "baleen", "Mat", null, T(0.23333333, 0.26, 0.36363634)),
-        L("bone", "kelp", "whalefall", Pl, "kelp forest", "Thatch", null, T(0.4864865, 0.516129, 0.4444444)),
-        L("bone", "rye", "whalefall", Pl, "beach rye", "Mat", null, T(1.21666665, 1.34, 1.3636363)),
+        L("bone", "baleen", "whalefall", Gd, "baleen", "Mat", null, T(0.23333333, 0.26, 0.36363634)).Worn(AgedTint.To(0.34f, 0.32f, 0.3f)).Fine(AgedTint.To(0.05f, 0.05f, 0.06f)),
+        L("bone", "kelp", "whalefall", Pl, "kelp forest", "Thatch", null, T(0.4864865, 0.516129, 0.4444444)).Fine(AgedTint.Times(0.8f, 0.85f, 0.7f)),
+        L("bone", "rye", "whalefall", Pl, "beach rye", "Mat", null, T(1.21666665, 1.34, 1.3636363)).Fine(AgedTint.To(0.5f, 0.27f, 0.15f)),
         L("bone", "fish", "whalefall", Md, "split drying fish", "Shell", null, T(0.7956989, 0.86363636, 0.95)),
         L("bone", "soot", "whalefall", Md, "soot", "Earth", null, T(0.08333333, 0.1, 0.13888889)),
 

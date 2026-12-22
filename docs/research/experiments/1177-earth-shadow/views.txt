@@ -1,0 +1,9 @@
+# The eastern sky at dusk (experiment #1177): away from the setting sun over open sea, at sunset and the sun 1 to 6 degrees down, fair dry air. name hour place yaw pitch fov weather with near
+east-17931 17.931 home:2500,2 sun+180 12 60 humidity=0.3,overcast=0,mid=0,high=0 - -
+east-18000 18.000 home:2500,2 sun+180 12 60 humidity=0.3,overcast=0,mid=0,high=0 - -
+east-18069 18.069 home:2500,2 sun+180 12 60 humidity=0.3,overcast=0,mid=0,high=0 - -
+east-18138 18.138 home:2500,2 sun+180 12 60 humidity=0.3,overcast=0,mid=0,high=0 - -
+east-18207 18.207 home:2500,2 sun+180 12 60 humidity=0.3,overcast=0,mid=0,high=0 - -
+east-18276 18.276 home:2500,2 sun+180 12 60 humidity=0.3,overcast=0,mid=0,high=0 - -
+east-18414 18.414 home:2500,2 sun+180 12 60 humidity=0.3,overcast=0,mid=0,high=0 - -
+west-18138 18.138 home:2500,2 sun 12 60 humidity=0.3,overcast=0,mid=0,high=0 - -

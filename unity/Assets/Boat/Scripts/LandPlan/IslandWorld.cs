@@ -44,7 +44,7 @@ public sealed class IslandWorld
     readonly Dictionary<int, KeptSeed> kept = new();
     readonly Queue<int> keptOrder = new();
     readonly List<InlandPlants.Stand> stands = new();
-    int focusSeed = AnySeed, changes, making;
+    int focusSeed = AnySeed, changes, making, sources;
     IIslandSource source;
     IMadeGround valleyGround;
 
@@ -67,8 +67,13 @@ public sealed class IslandWorld
     public IIslandSource Source
     {
         get => Volatile.Read(ref source);
-        set => Volatile.Write(ref source, value);
+        set
+        {
+            if (Interlocked.Exchange(ref source, value) != value) Interlocked.Increment(ref sources);
+        }
     }
+
+    public int Sources => Volatile.Read(ref sources);
 
     public bool SourceAlone { get; set; }
 
@@ -188,6 +193,40 @@ public sealed class IslandWorld
     }
 
     public void Near(int worldSeed, Vector2 xz, float range, List<IslandPlan> into)
+    {
+        NearInWorld(worldSeed, World.Of(xz), range, into);
+        if (World.By == Vector2.zero) return;
+        for (int i = 0; i < into.Count; i++) into[i] = InScene(into[i]);
+    }
+
+    public const int InSceneKept = 256;
+    readonly Dictionary<IslandPlan, IslandPlan> inScene = new(ReferenceComparer.Instance);
+    Vector2 inSceneBy;
+
+    IslandPlan InScene(IslandPlan p)
+    {
+        lock (inScene)
+        {
+            if (inSceneBy != World.By || inScene.Count > InSceneKept)
+            {
+                inScene.Clear();
+                inSceneBy = World.By;
+            }
+            if (!inScene.TryGetValue(p, out var moved)) inScene[p] = moved = p.Moved(-World.By);
+            return moved;
+        }
+    }
+
+    sealed class ReferenceComparer : IEqualityComparer<IslandPlan>
+    {
+        public static readonly ReferenceComparer Instance = new();
+
+        public bool Equals(IslandPlan a, IslandPlan b) => ReferenceEquals(a, b);
+
+        public int GetHashCode(IslandPlan p) => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(p);
+    }
+
+    public void NearInWorld(int worldSeed, Vector2 xz, float range, List<IslandPlan> into)
     {
         into.Clear();
         var from = Source;

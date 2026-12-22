@@ -144,6 +144,33 @@ public sealed class Iceberg
 
     public int Legs => legs.Count;
 
+    public string Afloat()
+    {
+        var c = System.Globalization.CultureInfo.InvariantCulture;
+        var t = new System.Text.StringBuilder();
+        t.Append(string.Format(c, "{0:R} {1:R} {2:R} {3:R} {4} {5} {6}", Cast.FromX, Cast.FromZ, Cast.AimX, Cast.AimZ, Cast.Tick, Cast.Charge, CalvesAt));
+        foreach (var (tick, x, z) in legs) t.Append(string.Format(c, " {0} {1} {2}", tick, x, z));
+        return t.ToString();
+    }
+
+    public static MeteorCast CastOf(string afloat)
+    {
+        var w = afloat.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var c = System.Globalization.CultureInfo.InvariantCulture;
+        return new MeteorCast(double.Parse(w[0], c), double.Parse(w[1], c), double.Parse(w[2], c), double.Parse(w[3], c), long.Parse(w[4], c), int.Parse(w[5], c));
+    }
+
+    public int Take(string afloat)
+    {
+        var w = afloat.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var c = System.Globalization.CultureInfo.InvariantCulture;
+        CalveAt(long.Parse(w[6], c));
+        int blown = 0;
+        for (int i = 7; i + 2 < w.Length; i += 3)
+            if (Blow(long.Parse(w[i], c), long.Parse(w[i + 1], c) / 1000.0, long.Parse(w[i + 2], c) / 1000.0)) blown++;
+        return blown;
+    }
+
     public bool Blow(long tick, double windX, double windZ)
     {
         long x = Mm(windX), z = Mm(windZ);
@@ -244,6 +271,10 @@ public sealed class Iceberg
     public bool Calved(double tick) => tick >= CalvesAt;
 
     public bool Gone(double tick) => tick >= GoneAt;
+
+    public double GoneSeconds => GoneAt / (double)TicksPerSecond;
+
+    public double DangerReach => Math.Max(Length, Width) * 0.5;
 
     public double SinkShare(double tick) => Math.Max(0.0, Math.Min(1.0, (tick - CalvesAt) / Math.Max(1.0, GoneAt - CalvesAt)));
 

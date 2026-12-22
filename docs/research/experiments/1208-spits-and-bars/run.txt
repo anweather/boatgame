@@ -1,0 +1,19 @@
+150 islands of 300 m or less across and 30 twin islands, from worlds 1, 2, 3, 4, 5 (no grown land); the wind is the belt's at each island's place
+spits: 137 of 150 islands have a low shore within 45 degrees of downwind and get one; 13 do not (13 no low shore within 45 degrees of downwind)
+  Islet: 44 of 50
+  Small: 47 of 52
+  Medium: 44 of 46
+  spit length 58 m on average (10 to 227)
+the pale water (shallower than 3 m) as a pointer: the bearing from the island's middle to the middle of its pale water, against downwind
+  today:      84 degrees off on average, within 30 degrees on 22% of the islands
+  with spits: 33 degrees off on average, within 30 degrees on 65%
+  the spit adds pale water 28% of the island's own pale water on average (-1% to 143%)
+  landings with spits: 531 before, 558 after; 4 landings gone, 4 islands left with none; the reef's gap: 40 of 40 still a way in
+    none left: world 2 (-12, -7) Ash garden (ashgarden), Medium Dome, 206 m x1.5, peak 34 m, 4 beaches, cliffs 0.18, reef None; landable rays 120 of 120 before, 118 after; landings before at 0 (360 wide); downwind 225
+    none left: world 3 (-18, -6) Sleeping giant (giant), Small Dome, 109 m x1.7, peak 16 m, 1 beach, cliffs 0.00, reef None; landable rays 120 of 120 before, 118 after; landings before at 0 (360 wide); downwind 224
+    none left: world 3 (18, -7) Sleeping giant (giant), Small Dome, 99 m x1.5, peak 11 m, 3 beaches, cliffs 0.27, reef None; landable rays 120 of 120 before, 119 after; landings before at 0 (360 wide); downwind 225
+    none left: world 3 (-17, 3) Sleeping giant (giant), Small Dome, 125 m x1.1, peak 15 m, 1 beach, cliffs 0.00, reef None; landable rays 120 of 120 before, 119 after; landings before at 0 (360 wide); downwind 70
+bars: 30 twin islands, 30 with water between their lobes (the rest are joined already) get a bar; the bar's middle at -0.09 m on average, 18 of them under water at the middle
+  landings with bars: 149 before, 159 after; 0 landings gone, 0 islands left with none; the reef's gap: 3 of 4 still a way in
+close pairs of placed islands (the water between them under twice the smaller one's radius): 0 in 2729 islands of the five worlds
+making the heights (241 x 241 over the same square): 22.8 ms an island today, 25.4 ms with the spit or bar (+11%)

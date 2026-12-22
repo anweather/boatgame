@@ -68,7 +68,7 @@ Shader "Boat/Palm"
             HLSLPROGRAM
             #pragma target 2.0
             #pragma vertex PalmForwardVertex
-            #pragma fragment LitPassFragment
+            #pragma fragment PalmForwardFragment
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _RECEIVE_SHADOWS_OFF
             #pragma shader_feature_local_fragment _ALPHATEST_ON
@@ -106,6 +106,7 @@ Shader "Boat/Palm"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "PalmSway.hlsl"
+            #include "../../Air/Shaders/AiredLit.hlsl"
 
             struct PalmAttributes
             {
@@ -128,6 +129,45 @@ Shader "Boat/Palm"
                 a.tangentOS = p.tangentOS;
                 a.texcoord = p.texcoord;
                 return LitPassVertex(a);
+            }
+
+            void PalmForwardFragment(
+                Varyings input
+                , out half4 outColor : SV_Target0
+            #ifdef _WRITE_RENDERING_LAYERS
+                , out uint outRenderingLayers : SV_Target1
+            #endif
+            )
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+
+                SurfaceData surfaceData;
+                InitializeStandardLitSurfaceData(input.uv, surfaceData);
+
+            #ifdef LOD_FADE_CROSSFADE
+                LODFadeCrossFade(input.positionCS);
+            #endif
+
+                InputData inputData;
+                InitializeInputData(input, surfaceData.normalTS, inputData);
+                SETUP_DEBUG_TEXTURE_DATA(inputData, UNDO_TRANSFORM_TEX(input.uv, _BaseMap));
+
+            #if defined(_DBUFFER)
+                ApplyDecalToSurfaceData(input.positionCS, surfaceData, inputData);
+            #endif
+
+                InitializeBakedGIData(input, inputData);
+
+                half4 color = UniversalFragmentPBR(inputData, surfaceData);
+                color.rgb = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
+                color.a = OutputAlpha(color.a, IsSurfaceTypeTransparent(_Surface));
+
+                outColor = color;
+
+            #ifdef _WRITE_RENDERING_LAYERS
+                outRenderingLayers = EncodeMeshRenderingLayer();
+            #endif
             }
             ENDHLSL
         }

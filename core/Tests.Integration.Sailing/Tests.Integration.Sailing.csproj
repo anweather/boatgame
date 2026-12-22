@@ -6,7 +6,10 @@
   <ItemGroup>
     <Compile Include="$(Game)Sky/Tests/GreatStormSeas.cs" Link="Tests/%(Filename)%(Extension)" />
     <BoatModule Include="world;landplan;patches;air;far;sky;sea;look;boatplan;land;boats;player;editor" />
+    <BoatModule Include="kit" />
+    <BoatModule Include="citykindfaces" Why="the kit names the city kind's BuildingRole (KitRecipe.cs), and the boats draw with the kit's parts (R41)" />
     <BoatModule Include="materials" />
     <BoatModule Include="paths" />
+    <BoatModule Include="ice" />
   </ItemGroup>
 </Project>

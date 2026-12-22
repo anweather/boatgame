@@ -2,7 +2,8 @@
 
 Code in `Assets/Boat/Editor/`, outside its three folders with assemblies of their own (`Parts/`, `TestKit/`, `Tests/`):
 the scene's builder (`SailingTestBuilder`, **Boat > Build Sailing Test**; `ModuleScenes`, `SceneIds`), the scene parts
-that name the network or the measurers (`NetPart`, `NetBoatsPart`, `HelmPart`) and the module scenes' stand (`StandPart`),
+that name the network or the measurers (`NetPart`, `NetBoatsPart`, `HelmPart`, the boat workbench's eye `WorkbenchEyePart`)
+and the module scenes' stand (`StandPart`), the boat workbench's window (`BoatWorkbenchWindow`, **Boat > Boat Workbench**, C179),
 the Windows build (`WindowsBuild`, `SkyBeforeBuild`), the materials kept as saved (`MaterialColorKept`, `SkyMaterialKept`),
 the sound's checks (`SoundCheck`, for `tools/measure/sound/sound.mjs`) and the surf's compute check (`SurfCheck.compute`).
 
@@ -15,7 +16,7 @@ the sound's checks (`SoundCheck`, for `tools/measure/sound/sound.mjs`) and the s
   by name through `unity command script eval` (`SailingTestBuilder.Build`, `WindowsBuild.Build`, `SoundCheck`).
 - **May reference:** every game assembly, `Boat.Parts`, Netcode (the network's parts lay its manager and objects) and URP
   (`tools/work/modules.txt`'s row); named by nothing but its tests (`Tests/`, `Boat.Tests`).
-- **Tests:** `Tests/` (`Boat.Tests`): `ScenePartTests`, `MaterialColorKeptTests`.
+- **Tests:** `Tests/` (`Boat.Tests`): `ScenePartTests`, `MaterialColorKeptTests`, `TestGroundSceneTests`.
 - **Prove a change:** `node tools/make/compile.mjs build` and the scene unchanged in git; `node tools/check/tests.mjs`;
   `node tools/check/tour.mjs quick` (its hash); `node tools/work/lint.mjs`.
 - **Gotchas:** the analyzers check it as any `Boat.*` assembly. A new scene part that names only cut modules goes in

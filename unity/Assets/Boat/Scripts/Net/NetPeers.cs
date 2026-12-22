@@ -9,6 +9,7 @@ public sealed class NetPeers : IPeers
     public bool Together => Net != null && Net.IsListening;
     public bool Hosting => Net != null && Net.IsServer;
     public int Count => Net != null ? Net.ConnectedClientsIds.Count : 1;
+    public void TakeBoatsBack() => NetDomains.TakeAllBack();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Fill() => Peers.Net = new NetPeers();

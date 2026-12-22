@@ -4,14 +4,14 @@ using System.Globalization;
 using System.IO;
 using UnityEngine;
 
-// The hurried passage measured in a build (C72, a measurer; tools/measure/play/passage.mjs): a game started with the island maker's islands on, aboard, and -passage <folder> jumps the raft (or with -passage-ship the ship, boarded first) off the village's dock head heading for the great city nearest home, its sail set, the player sitting, and sails it there by the Autopilot (its sheet trimmed; its heading at the city's quay's end, or Beat degrees off the wind on the nearer tack when that is to windward; kept off the land by PassageHelm (B365): the other tack when this one runs at land within its look, held TackHeld, else the nearest heading clear of it, looked again every LookEvery; its sails reefed to ReefedTo when the mast's strain passes ReefStrain or it heels past ReefHeel (a hull with sides ReefHeelHull: the ship rolls past 14 degrees in a light sea), as a crew would, and shaken out after ShakeOutAfter of the game's time easy), standing and sitting again as a crew would once a hurry's stop has passed, or once it has held them HeldLongest of real time (water aboard that does not go down); each SaysEvery of real time a PASSAGE line (the real and world minutes, the metres left, the multiplier and its top, the land nearest, the frames a second and the world's seconds a real second), and at the end the real minutes to within Arrived of the quay's end, the world minutes at each top, the stops by their causes and what was told. -passage-rate instead jumps RateOut metres toward the city and measures the world's speed there for RateFor real seconds plain and then hurried at its top (the world's and the physics' seconds a real second, the frames, each frame's step, the boat's way through the water and its largest step against its way), and -passage-film there films FilmFor real seconds hurried, the world moved to FilmLead of the world's time before an ordinary weather's first signs, so one is told and passes (<folder>/film/*.jpg and film.wav). -passage-frames <n> holds the game to n frames a second. Each step a PASSAGE line; then the game quits.
+// The hurried passage measured in a build (C72, a measurer; tools/measure/play/passage.mjs): a game started with the island maker's islands on, aboard, and -passage <folder> jumps the raft (or with -passage-ship the ship, boarded first) off the village's dock head heading for the great city nearest home (-passage-to <n>: the nth nearest, B365), its sail set, the player sitting, and sails it there by the Autopilot (its sheet trimmed; its heading at the city's quay's end, or Beat degrees off the wind on the nearer tack when that is to windward; kept off the land by PassageHelm (B365): the other tack when this one runs at land within its look, held TackHeld, else the nearest heading clear of it, looked again every LookEvery; its sails reefed to ReefedTo when the mast's strain passes ReefStrain or it heels past ReefHeel (a hull with sides ReefHeelHull: the ship rolls past 14 degrees in a light sea), as a crew would, and shaken out after ShakeOutAfter of the game's time easy), standing and sitting again as a crew would once a hurry's stop has passed, or once it has held them HeldLongest of real time (water aboard that does not go down); each SaysEvery of real time a PASSAGE line (the real and world minutes, the metres left, the multiplier and its top, the land nearest, the frames a second and the world's seconds a real second), and at the end the real minutes to within Arrived of the quay's end, the world minutes at each top, the stops by their causes and what was told. -passage-rate instead jumps RateOut metres toward the city and measures the world's speed there for RateFor real seconds plain and then hurried at its top (the world's and the physics' seconds a real second, the frames, each frame's step, the boat's way through the water and its largest step against its way), and -passage-film there films FilmFor real seconds hurried, the world moved to FilmLead of the world's time before an ordinary weather's first signs, so one is told and passes (<folder>/film/*.jpg and film.wav). -passage-frames <n> holds the game to n frames a second. Each step a PASSAGE line; then the game quits.
 public class CityPassage : MonoBehaviour
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    public const string Flag = "-passage", ShipFlag = "-passage-ship", RateFlag = "-passage-rate", FilmFlag = "-passage-film", FramesFlag = "-passage-frames";
+    public const string Flag = "-passage", ShipFlag = "-passage-ship", RateFlag = "-passage-rate", FilmFlag = "-passage-film", FramesFlag = "-passage-frames", ToFlag = "-passage-to";
     public const float StartOff = 250f, Arrived = 300f, QuayOff = 60f, SaysEvery = 60f, LongestReal = 200f * 60f, SitAgainAfter = 3f, Beat = 52f, BeatShip = 60f, TackPast = 12f, LookEvery = 1f, TackHeld = 600f, DriftMost = 35f;
     public const float RateOut = 9000f, RateFor = 60f, PlainFor = 30f, FilmFor = 120f, FilmLead = 400f, FilmEvery = 1f / 15f, FilmAside = 40f, FilmAstern = 25f;
     public const float HeldLongest = 20f, ReefStrain = 0.6f, ReefHeel = 14f, ReefHeelHull = 24f, ShakeOutStrain = 0.3f, ShakeOutShare = 0.5f, ShakeOutAfter = 300f, ReefedTo = 0.5f;
@@ -19,11 +19,12 @@ public class CityPassage : MonoBehaviour
 
     string folder;
     bool ship, rate, film;
+    int nth = 1;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Listen()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, Flag);
         if (i < 0 || CityStart.In) return;
         var p = new GameObject("City passage").AddComponent<CityPassage>();
@@ -31,6 +32,8 @@ public class CityPassage : MonoBehaviour
         p.ship = System.Array.IndexOf(args, ShipFlag) >= 0;
         p.rate = System.Array.IndexOf(args, RateFlag) >= 0;
         p.film = System.Array.IndexOf(args, FilmFlag) >= 0;
+        int to = System.Array.IndexOf(args, ToFlag);
+        if (to >= 0 && to + 1 < args.Length && int.TryParse(args[to + 1], out int n)) p.nth = n;
         int f = System.Array.IndexOf(args, FramesFlag);
         if (f >= 0 && f + 1 < args.Length && int.TryParse(args[f + 1], out int frames))
         {
@@ -59,9 +62,9 @@ public class CityPassage : MonoBehaviour
         if (!cast.Begun) cast.Begin();
         while (GameClock.Time < wait && !cast.CanSkip) yield return null;
         int seed = Islands.Instance.seed;
-        if (!new NearestCity().Find(seed, World.HomeCentre, out var nearest) || made.CityAt(seed, nearest, out string theme) is not { } placed)
+        if (!new NearestCity().Nth(seed, World.HomeCentre, nth, out var nearest) || made.CityAt(seed, nearest, out string theme) is not { } placed)
         {
-            Say("FAILED: no great city on seed " + seed);
+            Say("FAILED: no great city " + nth + " on seed " + seed);
             Quit();
             yield break;
         }

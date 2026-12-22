@@ -5,7 +5,7 @@ backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the re
 
 | Folder | What is in it |
 |---|---|
-| `work/` | the backlog and GitHub's issues, the lint and its hook, the layers and the module map, a batch stacked and bisected, the guards of the repository itself (the player's saves, the tools' paths); `work/rules/` the lint's rules |
+| `work/` | the backlog and GitHub's issues, the lint and its hook, the layers and the module map, a batch stacked and bisected, the curator's merge with its gates, the experiments' board and a builder's clone watched, the guards of the repository itself (the player's saves, the tools' paths); `work/rules/` the lint's rules |
 | `make/` | compiling, building, the release, two players on one machine, the Editor closed and opened, the nightly run and its task |
 | `check/` | what a task or a batch runs to see nothing got worse: the EditMode tests, the scripted run and its kept answers, sailing without Unity, the guards (`check/guards/`), the golden views, the playthrough |
 | `views/` | the game's own pictures, films and contact sheets; the lists of views by layer: `views/near/`, `views/far/`, `views/sky/` |
@@ -16,5 +16,6 @@ backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the re
 | `loop/` | the loop prototype, played by the computer and by hand |
 | `nature/` | the field guide's page |
 | `city/` | a great city's paper map: its island exported (`city/plan-export.mjs`, C131), the planner (`city/planner.html`, C132) and its pictures |
+| `sound/` | the game's sounds with no Unity: rendered to WAVs from the game's own recipes, pictured (pitch against time) and measured, and set beside real recordings (T179) |
 | `telemetry/` | what agent work cost, as commit trailers |
 | `analyzers/` | the game's own Roslyn analyzers, the lint's rules held by Unity's compiler (R17) |

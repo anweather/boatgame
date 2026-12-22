@@ -19,12 +19,12 @@ SAMPLER(sampler_LinearRepeat);
 
 Texture2D<float2> _Prev;
 RWTexture2D<float2> _Next;
-Texture2D<float4> _Small;      // the small waves' biggest square (a: the squeeze)
+Texture2D<float4> _Small;
 
-float4 _Window;  // the square's corner from the sea mesh's place (x, z); a texel (m); texels a side
-float4 _Moved;   // how many texels the square has moved since _Prev (x, z)
-float4 _Foaming; // foam starts where the Jacobian is under x, full by x - y; z: how much a full fold lays this step; w: what is left of old foam
-float4 _SmallAt; // 1 / the small square's side; where the mesh is in its repeat (x, z); how steep the small waves are
+float4 _Window;
+float4 _Moved;
+float4 _Foaming;
+float4 _SmallAt;
 float4 _SeaStreakA;
 float4 _SeaStreakB;
 float4 _Streaking;

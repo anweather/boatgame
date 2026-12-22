@@ -47,7 +47,7 @@ public static class CalmWater
     {
         double now = GameClock.World;
         long slot = (long)System.Math.Floor(now / Step);
-        if (slot != madeFor) Make(sea, slot);
+        if (slot != madeFor) using (Cost.Of("CalmWater.Make")) Make(sea, slot);
         Shader.SetGlobalVectorArray(ById, by);
         Shader.SetGlobalVector(CalmId, new Vector4(Since, 1f / Step, 1f / FrontSpeed, on ? 1f : 0f));
         Shader.SetGlobalVector(WayId, new Vector4(way.x, way.y, 0f, 0f));
@@ -70,9 +70,9 @@ public static class CalmWater
         }
         var s = sky != null ? sky.Systems : null;
         if (sky == null || cam == null || s == null || !sky.driveSea || sky.force != null || double.IsNaN(s.weatherTime)) return;
-        var eye = new Vector2(cam.transform.position.x, cam.transform.position.z);
+        var eye = World.Of(new Vector2(cam.transform.position.x, cam.transform.position.z));
         var pace = s.pace;
-        float now = 1f - Calm.Regional(sky.seed, eye, s.weatherTime, pace);
+        float now = 1f - Calm.Regional(sky.seed, eye, s.weatherTime, pace, s.hourShift);
         if (now > 0.05f) keep = Mathf.Clamp01(sky.CalmHere / now);
         var never = pace;
         never[Calm.CalmDays] = 0f;
@@ -85,7 +85,7 @@ public static class CalmWater
         for (int k = 0; k < Samples; k++)
         {
             double t = gridFrom + k * (double)Step;
-            float f = 1f - (1f - Calm.Regional(sky.seed, eye, pace.Weather(t), pace)) * keep * Shown(sky, t);
+            float f = 1f - (1f - Calm.Regional(sky.seed, eye, pace.Weather(t), pace, s.hourShift)) * keep * Shown(sky, t);
             float level = Mathf.Clamp01(1f - f);
             var wind = LandAndSeaBreeze.Blow(own * f, sky.Here.storm, sky.BreezeHere, level);
             float speed = SeaWeather.Table(SeaWeather.Speeds, Sky.FeltStrength(wind, sky.Here, level));

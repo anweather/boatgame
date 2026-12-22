@@ -67,7 +67,7 @@ public static class CityHouses
             t.kits++;
             if (k.recipe.role == BuildingRole.Furniture && BoneWall.Part(k.recipe.type) == null && k.recipe.type != BoneFieldWall.Name) made.thinned += k.recipe.near.Count;
         }
-        System.Threading.Tasks.Parallel.For(0, made.tiles.Count, i =>
+        LowWork.For(0, made.tiles.Count, i =>
         {
             var t = made.tiles[i];
             foreach (var k in kitsOf[i])

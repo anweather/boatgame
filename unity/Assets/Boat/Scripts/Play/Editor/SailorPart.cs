@@ -12,8 +12,8 @@ public class SailorPart : ScenePart
         var helm = scene.Get<Helm>("helm");
         sailor.view = scene.Get<Camera>("camera");
         sailor.boat = scene.Get<Boat[]>("boats")[0];
-        sailor.handMaterial = Mat("Skin", Lit(), new Color(0.78f, 0.58f, 0.44f), smoothness: 0.3f);
-        sailor.sleeveMaterial = Mat("Sleeve", Lit(), new Color(0.55f, 0.5f, 0.42f), smoothness: 0.1f);
+        sailor.handMaterial = Mat("Skin", Kit(), new Color(0.78f, 0.58f, 0.44f), smoothness: 0.3f);
+        sailor.sleeveMaterial = Mat("Sleeve", Kit(), new Color(0.55f, 0.5f, 0.42f), smoothness: 0.1f);
         helm.sailor = sailor;
         helm.overview = scene.Get<BoatCamera>("overview");
         helm.aboard = true;

@@ -1,0 +1,18 @@
+# X48: the green flash, softened and on by default: the setting sun over open sea west of the home island, a narrow eye on it (fov 8) and wide (40), clear dry air and hazy. name hour place yaw pitch fov weather with near
+gf-1795 17.95 home:-2500,2 sun 0 8 humidity=0.2,overcast=0,mid=0,high=0 - -
+gf-1800 18.00 home:-2500,2 sun 0 8 humidity=0.2,overcast=0,mid=0,high=0 - -
+gf-1804 18.04 home:-2500,2 sun 0 8 humidity=0.2,overcast=0,mid=0,high=0 - -
+gf-1807 18.07 home:-2500,2 sun 0 8 humidity=0.2,overcast=0,mid=0,high=0 - -
+gf-1809 18.09 home:-2500,2 sun 0 8 humidity=0.2,overcast=0,mid=0,high=0 - -
+gf-1810 18.10 home:-2500,2 sun 0 8 humidity=0.2,overcast=0,mid=0,high=0 - -
+gf-18105 18.105 home:-2500,2 sun 0 8 humidity=0.2,overcast=0,mid=0,high=0 - -
+gf-1811 18.11 home:-2500,2 sun 0 8 humidity=0.2,overcast=0,mid=0,high=0 - -
+gf-18115 18.115 home:-2500,2 sun 0 8 humidity=0.2,overcast=0,mid=0,high=0 - -
+gf-1812 18.12 home:-2500,2 sun 0 8 humidity=0.2,overcast=0,mid=0,high=0 - -
+gf-1813 18.13 home:-2500,2 sun 0 8 humidity=0.2,overcast=0,mid=0,high=0 - -
+gf-1814 18.14 home:-2500,2 sun 0 8 humidity=0.2,overcast=0,mid=0,high=0 - -
+gfh-1809 18.09 home:-2500,2 sun 0 8 humidity=0.85,overcast=0,mid=0,high=0.3 - -
+gfh-18105 18.105 home:-2500,2 sun 0 8 humidity=0.85,overcast=0,mid=0,high=0.3 - -
+gfh-18115 18.115 home:-2500,2 sun 0 8 humidity=0.85,overcast=0,mid=0,high=0.3 - -
+gfw-1810 18.10 home:-2500,2 sun 0 40 humidity=0.2,overcast=0,mid=0,high=0 - -
+gfw-18105 18.105 home:-2500,2 sun 0 40 humidity=0.2,overcast=0,mid=0,high=0 - -

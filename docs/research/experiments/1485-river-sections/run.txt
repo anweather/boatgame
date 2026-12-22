@@ -1,0 +1,12 @@
+| island | river m, fall: mean, share under 3% / 6% | cut at head / middle / mouth, width m x depth m: today; by fall; by length | landings today / by fall / by length | new flat land m2, by fall / by length | sites, ways touched by length | river's carving ms, today -> by length |
+|---|---|---|---|---|---|---|
+| pines Twins r 123 m peak 57 m (seed 52595) | 52, 85%, 0% / 0% | 26x4.0; 10x4.0; 14x4.0 / 21x4.0; 21x4.0; 24x4.0 / 21x4.0; 21x4.0; 28x4.0 | 1 / 1 / 1 | 16 / 48 | 1 of 6, 2 of 5 | 1.0 -> 1.0 |
+| jungle Ridge r 177 m peak 98 m (seed 203056) | 162, 58%, 0% / 0% | 10x1.7; 6x2.3; 6x2.3 / 4x0.9; 4x0.9; 28x4.0 / 9x1.7; 9x1.7; 77x4.0 | 5 / 5 / 6 | 0 / 128 | 1 of 10, 1 of 5 | 3.9 -> 3.7 |
+| pines Ridge r 153 m peak 97 m (seed 226813) | 175, 52%, 33% / 42% | 61x4.0; 58x4.0; 61x4.0 / 82x4.0; 90x4.0; 45x4.0 / 54x4.0; 54x4.0; 111x4.0 | 2 / 2 / 2 | 460 / 624 | 2 of 7, 1 of 7 | 2.9 -> 2.9 |
+| moor Dome r 230 m peak 64 m (seed 234732) | 243, 27%, 0% / 0% | 8x1.2; 6x1.8; 6x1.8 / 8x1.3; 8x1.3; 35x4.0 / 9x1.5; 9x1.5; 77x4.0 | 5 / 5 / 5 | 0 / 912 | 1 of 10, 1 of 8 | 4.8 -> 5.1 |
+| jungle Dome r 139 m peak 85 m (seed 377274) | 153, 55%, 0% / 16% | 10x1.6; 6x2.1; 6x2.1 / 41x2.5; 41x2.5; 41x2.5 / 8x1.2; 8x1.2; 110x4.0 | 3 / 3 / 3 | 0 / 1312 | 1 of 8, 1 of 4 | 1.9 -> 2.0 |
+| pines Twins r 181 m peak 71 m (seed 401031) | 133, 54%, 0% / 0% | 18x1.9; 17x1.9; 18x4.0 / 35x4.0; 35x4.0; 35x4.0 / 24x2.2; 24x2.2; 75x4.0 | 5 / 5 / 4 | 0 / 244 | 1 of 7, 1 of 5 | 1.6 -> 1.6 |
+| moor Mesa r 426 m peak 92 m (seed 408950) | 284, 38%, 31% / 38% | 42x4.0; 20x4.0; 20x4.0 / 33x4.0; 29x4.0; 19x4.0 / 45x4.0; 90x4.0; 90x4.0 | 5 / 5 / 5 | 1780 / 1124 | 1 of 11, 0 of 13 | 13.5 -> 13.6 |
+| jungle Dome r 574 m peak 189 m (seed 551492) | 690, 28%, 8% / 16% | 8x1.3; 6x1.9; 6x1.9 / 12x1.6; 12x1.6; 12x1.6 / 9x1.6; 9x1.6; 59x4.0 | 4 / 4 / 4 | 584 / 1524 | 2 of 13, 2 of 9 | 50.0 -> 51.7 |
+tahiti: the largest stream to the sea, 566 cells long, catchment 96.6 km2; 0.15: floor within 10 m of the bed 73 m, rise 300 m out 0.44; 0.50: floor within 10 m of the bed 73 m, rise 300 m out 0.49; 0.85: floor within 10 m of the bed 182 m, rise 300 m out 0.45
+kauai: the largest stream to the sea, 745 cells long, catchment 149.9 km2; 0.15: floor within 10 m of the bed 53 m, rise 300 m out 0.23; 0.50: floor within 10 m of the bed 89 m, rise 300 m out 0.40; 0.85: floor within 10 m of the bed 71 m, rise 300 m out 0.28

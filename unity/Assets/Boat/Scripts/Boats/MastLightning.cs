@@ -17,6 +17,7 @@ public sealed class MastLightning
     public int Strikes { get; private set; }
 
     long lookedTo = long.MinValue;
+    bool spent;
 
     public MastLightning(long place) => this.place = place;
 
@@ -36,7 +37,7 @@ public sealed class MastLightning
         for (int i = 0; s.sites != null && i < Storms.Count(s); i++)
         {
             var site = s.sites[i];
-            if (site.flash > 0f) most = Mathf.Max(most, site.flash * Near(site.at, Storms.CloudRadius, at));
+            if (site.flash > 0f) most = Mathf.Max(most, site.flash * Near(site.at, Storms.Radius(site.size) * Storms.TopsWide, at));
         }
         for (int i = 0; i < s.cellCount; i++)
         {
@@ -60,7 +61,7 @@ public sealed class MastLightning
 
     public bool Waiting(ChanceBook book) => book.IsWaiting && book.Waiting.Kind == ChanceKind.Lightning && book.Waiting.place == place;
 
-    int Tallest(BoatDesign d, Sail[] sails, out float top)
+    public static int Tallest(BoatDesign d, Sail[] sails, out float top)
     {
         int best = -1;
         top = 0f;
@@ -85,24 +86,31 @@ public sealed class MastLightning
         int m = Tallest(d, sails, out float top);
         if (m < 0) return 0f;
         float charge = Charge(flashNear, top);
-        return charge >= GlowFrom && GlowsIn(seed, place, SpellOf(time)) ? charge * TakenIn(sails[m].set) : 0f;
+        return charge >= GlowFrom && (HeldGlow.On || GlowsIn(seed, place, SpellOf(time))) ? charge * TakenIn(sails[m].set) : 0f;
     }
 
     public ChanceEnd Step(ChanceBook book, double now, float flashNear, BoatDesign d, Sail[] sails, PatchFire fire = null)
     {
         Glow = 0f;
-        if (Waiting(book)) return Settle(book, book.Step(now, Sign(book.Seed, now, flashNear, d, sails)), d, sails, now, flashNear, fire);
+        if (Waiting(book)) return Spent(Settle(book, book.Step(now, Sign(book.Seed, now, flashNear, d, sails)), d, sails, now, flashNear, fire));
         long last = ChanceBook.TickOf(now);
-        long from = lookedTo == long.MinValue ? last : lookedTo + 1;
+        long from = System.Math.Max(lookedTo == long.MinValue ? last : lookedTo + 1, ChanceBook.StillSeenFrom(now));
         lookedTo = last;
         for (long k = from; k <= last; k++)
         {
             double began = k * ChanceBook.Tick;
             float sign = Sign(book.Seed, began, flashNear, d, sails);
-            if (sign <= 0f || !book.Begin(ChanceKind.Lightning, place, began, sign)) continue;
-            return Settle(book, book.Step(now, Sign(book.Seed, now, flashNear, d, sails)), d, sails, now, flashNear, fire);
+            if (sign <= 0f) spent = false;
+            if (sign <= 0f || spent || !book.Begin(ChanceKind.Lightning, place, began, sign)) continue;
+            return Spent(Settle(book, book.Step(now, Sign(book.Seed, now, flashNear, d, sails)), d, sails, now, flashNear, fire));
         }
         return ChanceEnd.None;
+    }
+
+    ChanceEnd Spent(ChanceEnd end)
+    {
+        if (HeldGlow.On && end is ChanceEnd.Happened or ChanceEnd.Passed) spent = true;
+        return end;
     }
 
     ChanceEnd Settle(ChanceBook book, ChanceEnd end, BoatDesign d, Sail[] sails, double now, float flashNear, PatchFire fire)
@@ -137,7 +145,7 @@ public sealed class MastLightning
         return skin != null ? fire.Bolt(skin, head, toward, DeckOf(d)) : new PatchFire.BoltMark(0, 0, 0, fire.Strike(head), false);
     }
 
-    public static float TakenIn(float set) => Mathf.Lerp(FurledOdds, 1f, set);
+    public static float TakenIn(float set) => Mathf.Lerp(HeldGlow.On ? HeldGlow.Furled : FurledOdds, 1f, set);
 
     public static bool ThrowsDown(float overDeck) => overDeck > AloftFrom;
 }

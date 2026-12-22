@@ -96,6 +96,8 @@ public class BoatDesign
     public float rudderArea = 0.12f;
     [Tooltip("The sea anchor's cone (m^2): bent on the anchor's line for deep water (B287); 0 for none.")]
     public float seaAnchorArea;
+    [Tooltip("The sea anchor's line (m): a good part of a storm wave's length for a ship, so she and the cone ride the same sea (B415).")]
+    public float seaAnchorLine = 36f;
     [Tooltip("What the wind finds of her above the water from abeam, hull and rigging (m^2, drag coefficient 1; B287, B307): it pushes her downwind as far as her sails are down, since a set sail's push was tuned to the plan's speeds with it in. From ahead or astern it finds windageAhead.")]
     public float windage;
     [Tooltip("What the wind finds of her from ahead or astern (m^2, B307); 0 for the same as from abeam.")]

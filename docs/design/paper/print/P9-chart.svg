@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210" font-family="Helvetica, Arial, sans-serif">
+<rect width="297" height="210" fill="#fff"/>
+<text x="10.00" y="10.00" font-size="5" font-weight="bold">P9 Clues: the chart of the home waters</text>
+<text x="10.00" y="16.00" font-size="3" >A line is a crossing; its number is the hours it takes. Landing at an island, reading its board and seeing its site is 1 hour more.</text>
+<line x1="40" y1="120" x2="95" y2="60" stroke="#7aa" stroke-width="0.6" stroke-dasharray="2,1.5"/>
+<circle cx="67.5" cy="90" r="3.2" fill="#fff" stroke="#7aa" stroke-width="0.4"/>
+<text x="67.50" y="91.20" font-size="3.4" text-anchor="middle" font-weight="bold">1</text>
+<line x1="40" y1="120" x2="110" y2="150" stroke="#7aa" stroke-width="0.6" stroke-dasharray="2,1.5"/>
+<circle cx="75" cy="135" r="3.2" fill="#fff" stroke="#7aa" stroke-width="0.4"/>
+<text x="75.00" y="136.20" font-size="3.4" text-anchor="middle" font-weight="bold">2</text>
+<line x1="40" y1="120" x2="130" y2="190" stroke="#7aa" stroke-width="0.6" stroke-dasharray="2,1.5"/>
+<circle cx="85" cy="155" r="3.2" fill="#fff" stroke="#7aa" stroke-width="0.4"/>
+<text x="85.00" y="156.20" font-size="3.4" text-anchor="middle" font-weight="bold">2</text>
+<line x1="95" y1="60" x2="110" y2="150" stroke="#7aa" stroke-width="0.6" stroke-dasharray="2,1.5"/>
+<circle cx="102.5" cy="105" r="3.2" fill="#fff" stroke="#7aa" stroke-width="0.4"/>
+<text x="102.50" y="106.20" font-size="3.4" text-anchor="middle" font-weight="bold">1</text>
+<line x1="95" y1="60" x2="170" y2="45" stroke="#7aa" stroke-width="0.6" stroke-dasharray="2,1.5"/>
+<circle cx="132.5" cy="52.5" r="3.2" fill="#fff" stroke="#7aa" stroke-width="0.4"/>
+<text x="132.50" y="53.70" font-size="3.4" text-anchor="middle" font-weight="bold">2</text>
+<line x1="110" y1="150" x2="190" y2="120" stroke="#7aa" stroke-width="0.6" stroke-dasharray="2,1.5"/>
+<circle cx="150" cy="135" r="3.2" fill="#fff" stroke="#7aa" stroke-width="0.4"/>
+<text x="150.00" y="136.20" font-size="3.4" text-anchor="middle" font-weight="bold">2</text>
+<line x1="170" y1="45" x2="190" y2="120" stroke="#7aa" stroke-width="0.6" stroke-dasharray="2,1.5"/>
+<circle cx="180" cy="82.5" r="3.2" fill="#fff" stroke="#7aa" stroke-width="0.4"/>
+<text x="180.00" y="83.70" font-size="3.4" text-anchor="middle" font-weight="bold">1</text>
+<line x1="170" y1="45" x2="255" y2="85" stroke="#7aa" stroke-width="0.6" stroke-dasharray="2,1.5"/>
+<circle cx="212.5" cy="65" r="3.2" fill="#fff" stroke="#7aa" stroke-width="0.4"/>
+<text x="212.50" y="66.20" font-size="3.4" text-anchor="middle" font-weight="bold">2</text>
+<line x1="130" y1="190" x2="190" y2="120" stroke="#7aa" stroke-width="0.6" stroke-dasharray="2,1.5"/>
+<circle cx="160" cy="155" r="3.2" fill="#fff" stroke="#7aa" stroke-width="0.4"/>
+<text x="160.00" y="156.20" font-size="3.4" text-anchor="middle" font-weight="bold">2</text>
+<line x1="130" y1="190" x2="255" y2="85" stroke="#7aa" stroke-width="0.6" stroke-dasharray="2,1.5"/>
+<circle cx="192.5" cy="137.5" r="3.2" fill="#fff" stroke="#7aa" stroke-width="0.4"/>
+<text x="192.50" y="138.70" font-size="3.4" text-anchor="middle" font-weight="bold">4</text>
+<line x1="190" y1="120" x2="255" y2="85" stroke="#7aa" stroke-width="0.6" stroke-dasharray="2,1.5"/>
+<circle cx="222.5" cy="102.5" r="3.2" fill="#fff" stroke="#7aa" stroke-width="0.4"/>
+<text x="222.50" y="103.70" font-size="3.4" text-anchor="middle" font-weight="bold">1</text>
+<ellipse cx="40" cy="120" rx="17" ry="9" fill="#e8c98a" stroke="#876" stroke-width="0.4"/>
+<text x="40.00" y="119.50" font-size="3.4" text-anchor="middle" font-weight="bold">Home</text>
+<ellipse cx="95" cy="60" rx="17" ry="9" fill="#d9c48f" stroke="#876" stroke-width="0.4"/>
+<text x="95.00" y="59.50" font-size="3.4" text-anchor="middle" font-weight="bold">Kelp Isle</text>
+<text x="95.00" y="63.60" font-size="2.6" text-anchor="middle">a carved rock</text>
+<ellipse cx="110" cy="150" rx="17" ry="9" fill="#d9c48f" stroke="#876" stroke-width="0.4"/>
+<text x="110.00" y="149.50" font-size="3.4" text-anchor="middle" font-weight="bold">White Cliff</text>
+<text x="110.00" y="153.60" font-size="2.6" text-anchor="middle">a hermit's hut</text>
+<ellipse cx="170" cy="45" rx="17" ry="9" fill="#d9c48f" stroke="#876" stroke-width="0.4"/>
+<text x="170.00" y="44.50" font-size="3.4" text-anchor="middle" font-weight="bold">Two Rivers</text>
+<text x="170.00" y="48.60" font-size="2.6" text-anchor="middle">an empty village</text>
+<ellipse cx="190" cy="120" rx="17" ry="9" fill="#d9c48f" stroke="#876" stroke-width="0.4"/>
+<text x="190.00" y="119.50" font-size="3.4" text-anchor="middle" font-weight="bold">Fire Hill</text>
+<text x="190.00" y="123.60" font-size="2.6" text-anchor="middle">a shrine</text>
+<ellipse cx="130" cy="190" rx="17" ry="9" fill="#d9c48f" stroke="#876" stroke-width="0.4"/>
+<text x="130.00" y="189.50" font-size="3.4" text-anchor="middle" font-weight="bold">Low Cay</text>
+<text x="130.00" y="193.60" font-size="2.6" text-anchor="middle">a wreck</text>
+<ellipse cx="255" cy="85" rx="17" ry="9" fill="#d9c48f" stroke="#876" stroke-width="0.4"/>
+<text x="255.00" y="84.50" font-size="3.4" text-anchor="middle" font-weight="bold">Bird Stack</text>
+<text x="255.00" y="88.60" font-size="2.6" text-anchor="middle">a spring</text>
+</svg>

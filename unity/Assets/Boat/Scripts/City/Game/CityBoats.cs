@@ -82,13 +82,14 @@ public static class CityBoats
     public static void LayRaft(Vector3 at, Quaternion turn)
     {
         var raft = Raft;
-        if (raft == null) return;
+        if (raft == null || raft.remote) return;
         raft.Afloat.MakeFast(null, 0f);
         raft.Body.position = at;
         raft.Body.rotation = turn;
         raft.transform.SetPositionAndRotation(at, turn);
         raft.Body.linearVelocity = Vector3.zero;
         raft.Body.angularVelocity = Vector3.zero;
+        raft.Sharing.Jump(at, turn);
     }
 
     public static string LeaveOut()

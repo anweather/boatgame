@@ -11,7 +11,6 @@ const allowed = {
   'lib/machine.test.mjs': 'checks the refusal',
   'work/own-saves.test.mjs': 'this guard',
   'make/release.mjs': "the release's notes tell the player where F10's notes are",
-  'make/release.sh': "the release's notes tell the player where F10's notes are",
 };
 const naming = /userSaves|persistentDataPath|LocalLow|Application Support|\.saves\b|setAside\(\)|putBack\(/;
 

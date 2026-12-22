@@ -23,12 +23,14 @@ public class MaterialLibraryPart : ScenePart
         library.looks[(int)KitLook.Cloth] = Look(KitLook.Cloth, "Kit cloth", cloth);
         library.looks[(int)KitLook.Sealed] = Look(KitLook.Sealed, "Sealed wood", grain);
         library.looks[(int)KitLook.Tarred] = Look(KitLook.Tarred, "Tarred planks", Tex(Paint.HullPlanks()));
+        library.looks[(int)KitLook.Adzed] = Look(KitLook.Adzed, "Adzed wood", Tex(Paint.Adzed()));
         library.looks[(int)KitLook.Opening] = Look(KitLook.Opening, "Doorway");
         library.looks[(int)KitLook.Sail] = Look(KitLook.Sail, "Kit sail", cloth, Shader.Find("Boat/Sail"));
         library.looks[(int)KitLook.Resin] = Look(KitLook.Resin, "Kit resin");
         library.looks[(int)KitLook.Flax] = Look(KitLook.Flax, "Kit flax");
         library.looks[(int)KitLook.Shell] = Look(KitLook.Shell, "Kit shell");
         library.looks[(int)KitLook.Earth] = Look(KitLook.Earth, "Trodden earth");
+        library.looks[(int)KitLook.Fish] = Look(KitLook.Fish, "Kit fish", Tex(Paint.Scales()));
         scene.Put("materials", library);
     }
 

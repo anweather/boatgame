@@ -1,4 +1,4 @@
-// The palms drawn many at a time (F49, PalmStand.cs, PalmStand.shader): every palm of a level in one draw a part (trunk or fronds), each instance's place, shape and dither band read from _PalmPlaces (the band and the shape in its bottom row), set as the object's matrices before URP's Lit passes run, and its corners pulled from the level's shapes (_PalmVerts by _PalmIndices, the shape's run in _PalmRanges); a corner past its shape's run is put out of the view, so shapes of different sizes share one draw.
+// The palms drawn many at a time (F49, PalmStand.cs, PalmStand.shader): every palm of a level and shape in one draw a part (trunk or fronds), the shape's own mesh, each instance's place and dither band read from _PalmPlaces (the band in its bottom row), set as the object's matrices before URP's Lit passes run.
 #ifndef BOAT_PALM_STAND
 #define BOAT_PALM_STAND
 
@@ -14,17 +14,17 @@ struct PalmCorner
 };
 
 StructuredBuffer<float4x4> _PalmPlaces;
-StructuredBuffer<PalmCorner> _PalmVerts;
-StructuredBuffer<uint> _PalmIndices;
-StructuredBuffer<uint2> _PalmRanges;
 
 static uint palmInstance;
 static float2 palmBand;
-static uint palmShape;
 
 struct PalmInput
 {
-    uint vertexID : SV_VertexID;
+    float3 position : POSITION;
+    float3 normal : NORMAL;
+    float2 uv : TEXCOORD0;
+    float4 sway : TEXCOORD3;
+    float4 crown : TEXCOORD4;
     uint instanceID : SV_InstanceID;
 };
 
@@ -49,7 +49,6 @@ void PalmSetup()
 {
     float4x4 m = _PalmPlaces[palmInstance];
     palmBand = StandInBand(m);
-    palmShape = (uint)(m._m32 + 0.5);
     m._m30_m31_m32_m33 = float4(0.0, 0.0, 0.0, 1.0);
     unity_ObjectToWorld = m;
     unity_WorldToObject = PalmInverse(m);
@@ -61,18 +60,15 @@ void PalmBegin(uint instanceID)
     PalmSetup();
 }
 
-bool PalmPulled(uint vertexID, out PalmCorner c)
+PalmCorner PalmPulled(PalmInput p)
 {
-    uint2 run = _PalmRanges[palmShape];
-    c = (PalmCorner)0;
-    if (vertexID >= run.y) return false;
-    c = _PalmVerts[_PalmIndices[run.x + vertexID]];
-    return true;
-}
-
-float4 PalmOut(float4 positionCS, bool kept)
-{
-    return kept ? positionCS : float4(0.0, 0.0, -2.0, 1.0);
+    PalmCorner c;
+    c.position = p.position;
+    c.normal = p.normal;
+    c.uv = p.uv;
+    c.sway = p.sway;
+    c.crown = p.crown;
+    return c;
 }
 
 #endif

@@ -21,7 +21,7 @@ public class CityVisit : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Listen()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, Flag);
         if (i < 0 || CityStart.In) return;
         var v = new GameObject("City visit").AddComponent<CityVisit>();
@@ -37,7 +37,7 @@ public class CityVisit : MonoBehaviour
 
     void Film()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), FilmFlag) < 0 || !GameClock.Reached(nextFilm)) return;
+        if (!CommandLine.Has(FilmFlag) || !GameClock.Reached(nextFilm)) return;
         nextFilm = GameClock.Time + SailInFilmEvery;
         Directory.CreateDirectory(Path.Combine(folder, "film"));
         ScreenCapture.CaptureScreenshot(Path.Combine(folder, "film", (filmed++).ToString("0000") + ".png"));
@@ -120,7 +120,7 @@ public class CityVisit : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void ListenSailIn()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, SailInFlag);
         if (i < 0 || CityStart.In) return;
         var v = new GameObject("City sail in").AddComponent<CityVisit>();
@@ -144,7 +144,7 @@ public class CityVisit : MonoBehaviour
             yield break;
         }
         Say("SAIL IN begun: " + cities.SailInSaid);
-        bool hurried = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), HurryFlag) >= 0;
+        bool hurried = CommandLine.Has(HurryFlag);
         if (hurried)
         {
             yield return CityPassage.Sit();
@@ -266,7 +266,7 @@ public class CityVisit : MonoBehaviour
         int seed = isles.seed;
         string theme = null;
         PlacedIsland placed = null;
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int at = System.Array.IndexOf(args, AtFlag);
         var asked = at >= 0 && at + 1 < args.Length ? args[at + 1].Split(':') : null;
         if (asked != null && asked.Length == 2 && int.TryParse(asked[1], out int askedSeed))
@@ -403,7 +403,7 @@ public class CityVisit : MonoBehaviour
     static bool Night(out float hour)
     {
         hour = 0f;
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, NightFlag);
         return i >= 0 && i + 1 < args.Length && float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out hour);
     }

@@ -15,18 +15,24 @@ public class Loose : MonoBehaviour
     public Rigidbody Body { get; set; }
     public Collider Solid { get; set; }
     public bool Moved { get; set; }
+    public float Back { get; set; }
+    public float BackDrawn { get; set; }
     public float Taken { get; set; }
+    public float LetGoAt { get; set; } = -100f;
     public float Mass { get; set; }
 
-    public bool OneHanded => Kind == LooseKind.Flax || IsSail || IsTorch || IsMould || IsResin;
+    public bool OneHanded => Kind == LooseKind.Flax || IsSail || IsTorch || IsMould || IsResin || IsFish || IsPole;
     public bool Part => Kind == LooseKind.Log || Kind == LooseKind.Mast;
     public bool IsSail => Kind == LooseKind.OldSail || Kind == LooseKind.WovenSail;
     public bool IsTorch => Kind == LooseKind.Torch;
     public bool IsMould => Kind == LooseKind.Mould;
     public bool IsTimber => Kind == LooseKind.Timber;
     public bool IsResin => Kind == LooseKind.Resin;
+    public bool IsFish => Kind == LooseKind.Fish;
+    public bool IsPole => Kind == LooseKind.Hook || Kind == LooseKind.Oar;
+    public HeldPole Pole => IsPole ? Poles.Of(Kind) : null;
     public SailCloth Cloth => Kind == LooseKind.WovenSail ? SailCloth.Woven : SailCloth.Own;
-    public float Length => IsSail ? LooseThings.RolledSailLength : IsTorch ? Torches.Length : IsMould ? Moulds.Width : IsResin ? Haul.ResinSize : IsTimber ? Haul.TimberLength : Flax.BundleLength;
+    public float Length => IsSail ? LooseThings.RolledSailLength : IsTorch ? Torches.Length : IsMould ? Moulds.Width : IsResin ? Haul.ResinSize : IsFish ? Haul.FishLength : IsPole ? Pole.length : IsTimber ? Haul.TimberLength : Flax.BundleLength;
 
     public Vector3 HandOn(Vector3 from)
     {
@@ -36,8 +42,10 @@ public class Loose : MonoBehaviour
             LooseKind.Mast => (VillageMast.Length, VillageMast.Thick),
             LooseKind.Mould => (Moulds.Height, Moulds.Width * 0.5f),
             LooseKind.Resin => (0f, Haul.ResinSize * 0.4f),
+            LooseKind.Fish => (Haul.FishLength * 0.6f, Haul.FishThick * 0.4f),
             LooseKind.Timber => (Haul.TimberLength, Haul.TimberRadius),
             LooseKind.Torch => (Torches.Length, Torches.Thick * 0.5f),
+            LooseKind.Hook or LooseKind.Oar => (Poles.Of(Kind).length, Poles.Thick * 0.5f),
             LooseKind.Flax => (Flax.BundleLength, Flax.BundleThick * 0.4f),
             _ => (LooseThings.RolledSailLength, LooseThings.RolledSailThick * 0.5f),
         };

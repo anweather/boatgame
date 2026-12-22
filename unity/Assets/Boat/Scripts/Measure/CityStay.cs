@@ -13,7 +13,7 @@ public class CityStay : MonoBehaviour
 
     static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture;
 
-    public static bool Asked => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), SaveFlag) >= 0;
+    public static bool Asked => CommandLine.Has(SaveFlag);
 
     static void Say(string line) => Debug.Log("CITY STAY " + line);
 
@@ -137,7 +137,7 @@ public class CityStay : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Listen()
     {
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int i = System.Array.IndexOf(args, LoadedFlag);
         if (i < 0 || i + 1 >= args.Length || CityStart.In) return;
         new GameObject("City stay loaded").AddComponent<CityStay>().folder = args[i + 1];
@@ -148,7 +148,7 @@ public class CityStay : MonoBehaviour
 
     void Film()
     {
-        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), CityVisit.FilmFlag) < 0 || !GameClock.Reached(nextFilm)) return;
+        if (!CommandLine.Has(CityVisit.FilmFlag) || !GameClock.Reached(nextFilm)) return;
         nextFilm = GameClock.Time + CityVisit.SailInFilmEvery;
         Directory.CreateDirectory(Path.Combine(folder, "film-loaded"));
         ScreenCapture.CaptureScreenshot(Path.Combine(folder, "film-loaded", (filmed++).ToString("0000") + ".png"));
@@ -178,7 +178,7 @@ public class CityStay : MonoBehaviour
         int tied = int.Parse(saved[1], Inv);
         var standing = Read(saved[2]);
         string boatName = saved[3];
-        var args = System.Environment.GetCommandLineArgs();
+        var args = CommandLine.Given;
         int early = System.Array.IndexOf(args, LoadAfterFlag);
         if (early >= 0 && early + 1 < args.Length && float.TryParse(args[early + 1], System.Globalization.NumberStyles.Float, Inv, out float after))
         {

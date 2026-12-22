@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // The building kit's looks and themes (B223; GLOSSARY: building kit), as numbers: the few looks every built thing is made of (worn and fresh plank, a log with its bark, a pole without, coir rope, thatch, a woven mat, stone, cloth, wood sealed dark with resin, the dark of a doorway, a sail's cloth, a lump of resin, a bundle of flax, a shell, trodden earth and a hull's tarred planks, B302), how many planks run across each wooden look's painting, one a strip, and how long a painted plank is (Strips, PlankLength: a plank takes one strip along its length, as the dock's planks do), and each island's people's theme as a tint over them (the home village's pale weathered wood, coral stone, palm thatch and coir rope as the looks are painted; the forest island's dark wood, basalt and bark), so a later island adds a palette, not new parts. Wet below the tide line. In the material library since M01: each look is a substance in a form and a variant (RecipeOf; SwatchOf, the library's Swatches, and in a kind, M04: a city's look in its kind), its strips and plank length its swatch's; BuildingKit makes the materials; KitTests and SwatchTests (core) prove it.
-public enum KitLook { WornPlank, FreshPlank, Log, Pole, Rope, Thatch, Mat, Stone, Cloth, Sealed, Opening, Sail, Resin, Flax, Shell, Earth, Tarred }
+public enum KitLook { WornPlank, FreshPlank, Log, Pole, Rope, Thatch, Mat, Stone, Cloth, Sealed, Opening, Sail, Resin, Flax, Shell, Earth, Tarred, Adzed, Fish }
 
 public enum KitTheme { Home, Forest }
 
@@ -79,6 +79,7 @@ public static class KitPalette
         KitLook.Pole => (Substance.Wood, SwatchForm.Pole, SwatchVariant.Plain),
         KitLook.Sealed => (Substance.Wood, SwatchForm.Pole, SwatchVariant.Sealed),
         KitLook.Tarred => (Substance.Wood, SwatchForm.Plank, SwatchVariant.Tarred),
+        KitLook.Adzed => (Substance.Wood, SwatchForm.Plank, SwatchVariant.Adzed),
         KitLook.Rope => (Substance.Rope, SwatchForm.Plank, SwatchVariant.Plain),
         KitLook.Thatch => (Substance.Straw, SwatchForm.Plank, SwatchVariant.Plain),
         KitLook.Mat => (Substance.Reed, SwatchForm.Plank, SwatchVariant.Plain),
@@ -89,6 +90,7 @@ public static class KitPalette
         KitLook.Flax => (Substance.Leaf, SwatchForm.Plank, SwatchVariant.Plain),
         KitLook.Shell => (Substance.Shell, SwatchForm.Plank, SwatchVariant.Plain),
         KitLook.Earth => (Substance.Earth, SwatchForm.Plank, SwatchVariant.Plain),
+        KitLook.Fish => (Substance.Fish, SwatchForm.Plank, SwatchVariant.Fresh),
         _ => (Substance.Opening, SwatchForm.Plank, SwatchVariant.Plain),
     };
 

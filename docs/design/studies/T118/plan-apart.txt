@@ -24,6 +24,7 @@ assembly Boat.Air         Scripts/Air/          air
 assembly Boat.Far         Scripts/Far/          far
 assembly Boat.Sky         Scripts/Sky/          sky
 assembly Boat.Sea         Scripts/Sea/          sea
+assembly Boat.Ice         Scripts/Ice/          ice
 assembly Boat.MadeIslands Scripts/MadeIslands/  +Boat.World +Boat.LandPlan +Boat.IslandMaker +Boat.Sea
 assembly Boat.Look        Scripts/Look/         look
 assembly Boat.BoatPlan    Scripts/BoatPlan/     boatplan

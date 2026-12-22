@@ -7,29 +7,29 @@ import * as editor from '../../lib/editor.mjs';
 import { here, root } from '../../lib/machine.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/measure/sea/glass.mjs [folder] [--settle 8] [--times 8] [--no-after] [--no-sail] [--reflect] [--moments 1]
+const usage = `node tools/measure/sea/glass.mjs [folder] [--settle 8] [--times 8] [--no-after] [--no-sail] [--reflect] [--moments 1] [--fov 60]
   --settle: seconds of game time after each press before the numbers; --times: how much faster the game runs while waiting for the wind to come back; --no-after: stop after the presses; --no-sail: leave out the raft under sail in the dead wind;
-  --reflect: by day, at dusk and at night only, a level picture each and the reflection measured, and the stars in the water again with the wind back (the night held); --moments: with --reflect, the night's glass measured at that many moments 3 s apart and summed, as the swell's tilt under the view moves the stars up or down the water`;
+  --reflect: by day, at dusk and at night only, a level picture each and the reflection measured, and the stars in the water again with the wind back (the night held); --moments: with --reflect, the night's glass measured at that many moments 3 s apart and summed, as the swell's tilt under the view moves the stars up or down the water, and the water's stars against the sky's in the picture's outer quarters and its middle half (B121: as bright at the sides of a wide view); --fov: the view's height in degrees`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? Number(args[i + 1]) : d; };
 const folder = args[0] && !args[0].startsWith('--') ? path.resolve(args[0]) : null;
 const settle = flag('--settle', 8), times = flag('--times', 8), moments = Math.max(1, flag('--moments', 1));
 const reflect = args.includes('--reflect') && folder;
-const fov = 60;
+const fov = flag('--fov', 60);
 const check = readFileSync(path.join(root, 'tools', 'measure', 'sea', 'calm.cs'), 'utf8');
 const r = async (code) => editor.text(await editor.evaluate(code));
 const meant = { day: [20, 90], dusk: [-6, 3], night: [-90, -18] };
 
 const state = `var inv = System.Globalization.CultureInfo.InvariantCulture; var sky = SkyInScene.Handed.InScene; var c = Castaway.Instance; var raft = UnityEngine.Camera.main.transform.position;
-var sun = UnityEngine.Mathf.Asin(Sky.SunDirection(sky.hour, sky.latitude).y) * UnityEngine.Mathf.Rad2Deg;
+var sun = UnityEngine.Mathf.Asin(Sky.SunDirection(sky.hour, sky.Latitude).y) * UnityEngine.Mathf.Rad2Deg;
 var spells = WeatherKinds.Spells(Calm.Weather, sky.seed, c.GlassAt, GameClock.World - 900.0, 1800.0, Pace.Settings);
 double goes = double.NaN, comes = double.NaN; foreach (var s in spells) if (s.comes <= GameClock.World && s.goes >= GameClock.World) { comes = s.comes; goes = s.goes; }
 return string.Format(inv, "{0:0.00} {1:0.0} {2:0.0} {3:0.0} {4:0.0} {5:0.0} {6:0.0} {7:0.000} {8:0.00}", sky.hour, sun, GameClock.World, comes, goes, raft.x, raft.z, sky.WindHere.magnitude, SeaInScene.Handed.InScene.WindAt(raft).magnitude);`;
 
 async function shoot(name) {
   if (!folder) return;
-  const toward = name.includes('dusk') ? 'var s = Sky.SunDirection(SkyInScene.Handed.InScene.hour, SkyInScene.Handed.InScene.latitude); var d = new UnityEngine.Vector2(s.x, s.z);' : 'var w = SeaInScene.Handed.InScene.weather.windToward; var d = w.sqrMagnitude > 0.01f ? -w : new UnityEngine.Vector2(0f, 1f);';
+  const toward = name.includes('dusk') ? 'var s = Sky.SunDirection(SkyInScene.Handed.InScene.hour, SkyInScene.Handed.InScene.Latitude); var d = new UnityEngine.Vector2(s.x, s.z);' : 'var w = SeaInScene.Handed.InScene.weather.windToward; var d = w.sqrMagnitude > 0.01f ? -w : new UnityEngine.Vector2(0f, 1f);';
   await r(`var cam = UnityEngine.Camera.main; ${toward}
 float yaw = UnityEngine.Mathf.Atan2(d.x, d.y) * UnityEngine.Mathf.Rad2Deg; var at = cam.transform.position;
 cam.transform.SetPositionAndRotation(new UnityEngine.Vector3(at.x, SeaInScene.Handed.InScene.level + 2.5f, at.z), UnityEngine.Quaternion.Euler(4f, yaw, 0f)); return 1;`);
@@ -68,17 +68,27 @@ async function level(name, yawFrom, glassHeld = false) {
   if (night) console.log(`  ${name}, the sky held clear${glassHeld ? ' and the water held glass' : ''}: ${await r(check)}`);
   if (night) await r('SkyInScene.Handed.InScene.held = null; CalmWater.held = -1f; CalmWater.Again(); return 1;');
   let up = 0, down = 0;
+  const sides = { sides: [0, 0], middle: [0, 0] };
   for (const [i, s] of shots.entries()) {
     const at = shots.length > 1 ? `, moment ${i + 1}` : '';
     console.log(`  ${name}${at}: the water against the sky the same angle above it`);
     for (const l of py('bands', s, fov).split('\n')) console.log(`    ${l}`);
+    console.log(`    ${py('dashes', s, fov)}`);
     if (!night) continue;
     const line = py('stars', s, fov, 2, 25);
     const m = /up: (\d+); in the water .* down: (\d+);/.exec(line);
     up += Number(m[1]); down += Number(m[2]);
     console.log(`    ${line}`);
+    for (const l of py('sides', s, fov, 2, 25).split('\n')) {
+      const k = /^(sides|middle): sky (\d+) water (\d+)/.exec(l);
+      if (k) { sides[k[1]][0] += Number(k[2]); sides[k[1]][1] += Number(k[3]); }
+    }
   }
   if (shots.length > 1) console.log(`  ${name}, the ${shots.length} moments together: stars 2 to 25 deg up ${up}, in the water ${down}; water / sky ${(down / Math.max(up, 1)).toFixed(2)}`);
+  if (night) {
+    const share = ([sky, water]) => water / Math.max(sky, 1);
+    console.log(`  ${name}: water / sky at the sides ${share(sides.sides).toFixed(2)} (${sides.sides[1]} of ${sides.sides[0]}), in the middle ${share(sides.middle).toFixed(2)} (${sides.middle[1]} of ${sides.middle[0]}); sides / middle ${(share(sides.sides) / Math.max(share(sides.middle), 1e-6)).toFixed(2)}`);
+  }
 }
 
 async function nearFlash() {
@@ -95,7 +105,7 @@ UnityEngine.Shader.SetGlobalVector("_SeaFlashAt", new UnityEngine.Vector4(f.x, f
 }
 
 const awayFromMoon = 'var m = SkyInScene.Handed.InScene.MoonDirection; var d = new UnityEngine.Vector2(-m.x, -m.z); if (d.sqrMagnitude < 0.01f) d = new UnityEngine.Vector2(0f, 1f);';
-const towardSun = 'var s = Sky.SunDirection(SkyInScene.Handed.InScene.hour, SkyInScene.Handed.InScene.latitude); var d = new UnityEngine.Vector2(s.x, s.z);';
+const towardSun = 'var s = Sky.SunDirection(SkyInScene.Handed.InScene.hour, SkyInScene.Handed.InScene.Latitude); var d = new UnityEngine.Vector2(s.x, s.z);';
 const upwind = 'var w = SeaInScene.Handed.InScene.weather.windToward; var d = w.sqrMagnitude > 0.01f ? -w : new UnityEngine.Vector2(0f, 1f);';
 
 const sailing = `var inv = System.Globalization.CultureInfo.InvariantCulture; var eye = UnityEngine.Camera.main.transform.position; Boat raft = null;

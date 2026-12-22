@@ -15,6 +15,7 @@ public sealed class Folk
     readonly List<Person>[] households;
     readonly bool[] made;
     readonly Dictionary<(int, int, string), PersonDay> days = new();
+    readonly Dictionary<(int, int), PersonDay> fairDays = new();
     readonly object guard = new();
     public System.Func<string, bool> settled;
 
@@ -133,7 +134,18 @@ public sealed class Folk
 
     public PersonDay Day(Person p, int day, DaySky sky = null, Settlement stock = null)
     {
-        sky ??= DaySky.Fair();
+        if (sky == null && stock == null)
+            lock (guard)
+                if (fairDays.TryGetValue((p.index, day), out var fair)) return fair;
+        var made = Made(p, day, sky ?? DaySky.Fair(), stock);
+        if (sky == null && stock == null)
+            lock (guard)
+                fairDays[(p.index, day)] = made;
+        return made;
+    }
+
+    PersonDay Made(Person p, int day, DaySky sky, Settlement stock)
+    {
         var key = (p.index, day, sky.Key + (stock != null ? "s" + stock.place : ""));
         lock (guard)
             if (days.TryGetValue(key, out var d)) return d;
@@ -149,7 +161,11 @@ public sealed class Folk
 
     public void Forget()
     {
-        lock (guard) days.Clear();
+        lock (guard)
+        {
+            days.Clear();
+            fairDays.Clear();
+        }
     }
 
     public Vector2 At(Person p, int day, float hour, DaySky sky = null, Settlement stock = null) => Day(p, day, sky, stock).At(hour);

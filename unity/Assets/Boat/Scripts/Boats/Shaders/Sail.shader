@@ -1,5 +1,5 @@
 // The sail's cloth (B77): URP's Lit, with its colour and depth passes left out where SailSeeThrough.hlsl says the
-// sail is in the way of this player's own view. Its shadow is the whole sail.
+// sail is in the way of this player's own view; each face lit as the side seen, and the sun behind the cloth glowing through it (C181). Its shadow is the whole sail.
 Shader "Boat/Sail"
 {
     Properties
@@ -56,7 +56,7 @@ Shader "Boat/Sail"
 
             HLSLPROGRAM
             #pragma target 3.0
-            #pragma vertex LitPassVertex
+            #pragma vertex KitForwardVertex
             #pragma fragment SailForwardFragment
 
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
@@ -83,11 +83,16 @@ Shader "Boat/Sail"
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
+            #include "../../Materials/Shaders/KitBent.hlsl"
+            KIT_BENT(KitForwardVertex, LitPassVertex, positionOS)
             #include "SailSeeThrough.hlsl"
+            #include "SailCloth.hlsl"
+            #define KIT_SURFACE_HOOK(input, s) ApplySailCloth(input.uv, s)
             #include "../../Materials/Shaders/KitPatches.hlsl"
 
             void SailForwardFragment(
                 Varyings input
+                , bool front : SV_IsFrontFace
                 , out half4 outColor : SV_Target0
             #ifdef _WRITE_RENDERING_LAYERS
                 , out uint outRenderingLayers : SV_Target1
@@ -95,11 +100,13 @@ Shader "Boat/Sail"
             )
             {
                 SailClip(input.positionCS);
+                input.normalWS = front ? input.normalWS : -input.normalWS;
                 KitPassFragment(input, outColor
             #ifdef _WRITE_RENDERING_LAYERS
                     , outRenderingLayers
             #endif
                 );
+                outColor.rgb += SailThrough(input.positionWS, input.normalWS);
             }
             ENDHLSL
         }
@@ -134,11 +141,13 @@ Shader "Boat/Sail"
 
             HLSLPROGRAM
             #pragma target 3.0
-            #pragma vertex DepthOnlyVertex
+            #pragma vertex KitDepthVertex
             #pragma fragment SailDepthFragment
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
+            #include "../../Materials/Shaders/KitBent.hlsl"
+            KIT_BENT(KitDepthVertex, DepthOnlyVertex, position)
             #include "SailSeeThrough.hlsl"
 
             half SailDepthFragment(Varyings input) : SV_TARGET
@@ -158,12 +167,14 @@ Shader "Boat/Sail"
 
             HLSLPROGRAM
             #pragma target 3.0
-            #pragma vertex DepthNormalsVertex
+            #pragma vertex KitDepthNormalsVertex
             #pragma fragment SailDepthNormalsFragment
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"
+            #include "../../Materials/Shaders/KitBent.hlsl"
+            KIT_BENT(KitDepthNormalsVertex, DepthNormalsVertex, positionOS)
             #include "SailSeeThrough.hlsl"
 
             void SailDepthNormalsFragment(

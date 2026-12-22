@@ -1,4 +1,4 @@
-// WeatherHere against Sky's own code before B172, kept here word for word (Old): the felt and sea strengths, the sea's weather for a wind, the first breeze and its gust, the weather a while ago, the readout's words, the weather set by hand, the breeze's log line, bit for bit at places and times round the world of seed 1, storms among them; and the first breeze as QuickRun blows its own wind on the first trip.
+// WeatherHere against Sky's own code before B172, kept here word for word (Old): the felt and sea strengths, the sea's weather for a wind, the first breeze and its gust, the weather a while ago, the readout's words, the weather set by hand, the breeze's log line, bit for bit at places and times round the world of seed 1, storms among them.
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
@@ -410,32 +410,5 @@ public class WeatherHereTests
                 n++;
             }
         TestContext.Out?.WriteLine($"B172 the weather set by hand: {n} places alike, the tallest towers {most:0.000} of the {f.tops:0.0} asked");
-    }
-
-    [Test]
-    [Category("Long")]
-    public void TheFirstBreezeIsQuickRunsWind()
-    {
-        var wreck = IslandPlan.Wreck(Seed);
-        var pace = PaceSettings.Default;
-        var m = All.Find(x => x.name == "wreck");
-        int n = 0;
-        foreach (double strikes in new[] { double.NaN, 400.0, 1234.5 })
-            for (double world = TourClock; world < TourClock + 2400.0; world += 0.5)
-            {
-                var quick = SeaWaves.WithFarSwell(default, Seed, pace.Weather(world), pace[Storms.SwellStrength]);
-                quick.windStrength = IslandPlan.BreezeStrength;
-                quick.windToward = wreck.villageWay.normalized;
-                quick.gusts = 0.15f;
-                quick.still = 0f;
-                quick.seaBelow = 0f;
-                quick.windStrength = StartingWind.Strength(world, strikes, IslandPlan.BreezeStrength, StartingWind.GustStrength, StartingWind.GustLeaves, true);
-
-                var own = WeatherHere.Felt(default, m.wind, m.here, m.still, Seed, pace.Weather(world), pace);
-                var first = new WeatherHere.FirstBreeze { toward = wreck.villageWay, strength = IslandPlan.BreezeStrength, until = double.PositiveInfinity, gustStrikes = strikes, gustStrength = StartingWind.GustStrength, gustLeaves = StartingWind.GustLeaves };
-                Same(quick, WeatherHere.Breeze(own, world, first), $"the first trip's wind at {world}");
-                n++;
-            }
-        TestContext.Out?.WriteLine($"B172 QuickRun's wind is WeatherHere's first breeze: {n} moments alike, the wind's strength, way, gusts and swell bit for bit");
     }
 }

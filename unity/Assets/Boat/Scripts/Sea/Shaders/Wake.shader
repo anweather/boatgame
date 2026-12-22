@@ -18,9 +18,8 @@ Shader "Hidden/Boat/Wake"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "SeaWaves.hlsl"
 
-        float4 _WakeRect; // the square's corner x, z; 1 / its side; 1 when there is one
+        float4 _WakeRect;
 
-        // A place in the square (0..1) to clip space, so that a texel drawn at uv is read back at uv.
         float4 Clip(float2 uv)
         {
             float2 c = uv * 2.0 - 1.0;
@@ -31,7 +30,6 @@ Shader "Hidden/Boat/Wake"
         }
         ENDHLSL
 
-        // 0: a step of the ripples.
         Pass
         {
             Name "Step"
@@ -43,8 +41,8 @@ Shader "Hidden/Boat/Wake"
             TEXTURE2D(_WakeBodies);
             TEXTURE2D(_WakeBurstPrev);
             float4 _WakeStep3;
-            float4 _WakeStep; // how far the square moved (uv); (speed dt / texel)^2; damping a step
-            float4 _WakeStep2; // a texel (uv); a body's push (m); how much foam is kept a step; 1 on a frame's first step
+            float4 _WakeStep;
+            float4 _WakeStep2;
 
             struct Varyings
             {
@@ -73,27 +71,21 @@ Shader "Hidden/Boat/Wake"
 
             Stepped Frag(Varyings input)
             {
-                // Where this water was in the texture before the square moved.
                 float2 pu = input.uv + _WakeStep.xy;
                 bool had = all(pu > 0.0) && all(pu < 1.0);
                 float4 p = had ? SAMPLE_TEXTURE2D_LOD(_WakePrev, sampler_PointClamp, pu, 0) : 0.0;
                 float burstWas = had ? SAMPLE_TEXTURE2D_LOD(_WakeBurstPrev, sampler_PointClamp, pu, 0).r : 0.0;
                 float t = _WakeStep2.x;
                 float around = had ? Height(pu + float2(t, 0)) + Height(pu - float2(t, 0)) + Height(pu + float2(0, t)) + Height(pu - float2(0, t)) : 0.0;
-                // The wave equation: the height carries on as it was going, pulled toward its neighbours'.
                 float h = p.r + (p.r - p.g) * (1.0 - _WakeStep.w) + _WakeStep.z * (around - 4.0 * p.r);
 
                 float4 body = SAMPLE_TEXTURE2D_LOD(_WakeBodies, sampler_PointClamp, input.uv, 0);
-                // A body coming into the water heaps it up; one leaving lets it fall; a splash knocks it down.
                 float change = had ? body.r - p.a : 0.0;
                 h += _WakeStep2.y * change - body.g * _WakeStep2.w;
-                // Under a body the water is held; at the square's edge the ripples die out.
                 h *= 1.0 - 0.3 * body.r;
                 float2 e = min(input.uv, 1.0 - input.uv);
                 h *= saturate(min(e.x, e.y) / (12.0 * t));
 
-                // Foam where a body churns the water and where the ripples are steep; it fades.
-                // (The height is kept within a hand's breadth or two: a thin deep body would else throw up a wall.)
                 h = clamp(h, -0.2, 0.2);
                 float churnedIn = saturate((abs(change) - 0.1) * 0.15);
                 float foam = p.b * _WakeStep2.z + churnedIn * body.a;
@@ -107,7 +99,6 @@ Shader "Hidden/Boat/Wake"
             ENDHLSL
         }
 
-        // 1: a body from above: how far under the sea's surface it reaches.
         Pass
         {
             Name "Body"
@@ -118,8 +109,8 @@ Shader "Hidden/Boat/Wake"
             #pragma vertex Vert
             #pragma fragment Frag
 
-            float _WakeChurn; // how white a hull leaves the water it passes over (by its speed)
-            float _WakeBody; // how much of the water this body counts for (a hull 1, a thin blade less)
+            float _WakeChurn;
+            float _WakeBody;
             float _WakeLasts;
 
             struct Varyings
@@ -134,7 +125,6 @@ Shader "Hidden/Boat/Wake"
                 float3 world = TransformObjectToWorld(positionOS);
                 float3 offset, n;
                 float jacobian;
-                // The sea's height here (the waves' sideways push left out: near enough for a waterline).
                 SeaDisplace(world.xz - _SeaOrigin.xy, 1.0, offset, n, jacobian);
                 o.below = _SeaLevel + offset.y - world.y;
                 o.positionCS = Clip((world.xz - _WakeRect.xy) * _WakeRect.z);
@@ -149,7 +139,6 @@ Shader "Hidden/Boat/Wake"
             ENDHLSL
         }
 
-        // 2: a splash: a round push down.
         Pass
         {
             Name "Splash"
@@ -159,7 +148,7 @@ Shader "Hidden/Boat/Wake"
             #pragma vertex Vert
             #pragma fragment Frag
 
-            float _WakeSplash; // the push at the middle (m)
+            float _WakeSplash;
 
             struct Varyings
             {

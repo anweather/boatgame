@@ -40,12 +40,9 @@ test('sea painted on her floor still fails the dry guard (F31: the views were tu
   assert.ok(v.most > 0.05, `the painted pool is ${v.most} of the view`);
 });
 
-test('seams that shimmer from one frame to the next, where the sea changes nothing, are dry (B391)', { skip: noBuildHere }, () => {
-  assert.equal(judge(seams(0), seams(6)).pass, true);
-});
-
-test('sea painted on her floor in both frames still fails with the frame drawn again (B391)', { skip: noBuildHere }, () => {
-  const v = judge(`${seams(0)}\n${pool}`, `${seams(6)}\n${pool}`);
+test('sea that moves inside the cabin from one frame to the next fails the dry guard (B399: no frame drawn again hides it)', { skip: noBuildHere }, () => {
+  const moved = "ImageDraw.Draw(a).ellipse((60, 40, 140, 90), fill=(38, 92, 110))";
+  const v = judge(pool, moved);
   assert.equal(v.pass, false);
-  assert.ok(v.most > 0.05, `the painted pool is ${v.most} of the view`);
+  assert.ok(v.most > 0.05, `the moving pool is ${v.most} of the view`);
 });

@@ -27,7 +27,7 @@ public static class PsoLibraryKept
                 File.WriteAllText(marker, build);
             }
             stale = PsoLibrary.Stale(exists, size, File.Exists(marker) ? File.ReadAllText(marker) : null, build);
-            var args = System.Environment.GetCommandLineArgs();
+            var args = CommandLine.Given;
             if (PsoLibrary.StartAgain(stale, args) && StartedAgain(file, aside, args, size)) return;
             Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "PSO LIBRARY {0}: {1:0.0} MB, build {2}", exists ? stale ? "stale, deleted after this run" : "kept" : "none, born here", size / 1048576.0, build));
             if (stale) Application.quitting += Remove;

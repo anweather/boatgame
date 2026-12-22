@@ -16,10 +16,20 @@ public sealed class GroundStep : RaisingStep
         public Color[] farColors;
         public Vector4[] farLooks, farOvers;
         public GroundTiles.Tile[] tiles;
+        public DrawnTile[] drawn;
+        public Mesh[] drawnMeshes;
         public Mesh[] solids;
         public Mesh mesh, far, fine;
         public Renderer farPart;
         public FineGround skin;
+    }
+
+    public sealed class DrawnTile
+    {
+        public Packed[] packed;
+        public PackedLooks[] packedLooks;
+        public int[] tris;
+        public Bounds bounds;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -67,6 +77,8 @@ public sealed class GroundStep : RaisingStep
         island.normals = new Vector3[n * n];
         island.colors = new Color[n * n];
         var made = plan.made;
+        var areasOf = IslandPlan.FineAreasOf;
+        var laying = areasOf == null ? null : LowWork.Run(() => areasOf(plan));
         island.looks = made != null ? new Vector4[n * n] : null;
         island.overs = made != null ? new Vector4[n * n] : null;
         void Row(int j)
@@ -90,16 +102,19 @@ public sealed class GroundStep : RaisingStep
             for (int i = 0; i < n; i++) island.normals[j * n + i] = GrassPlan.GroundNormal(island.heights, n, step, i, j);
         });
         var g = island.Of<Made>();
-        var areas = IslandPlan.FineAreasOf?.Invoke(plan);
+        var areas = laying?.Result;
         g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, island.colors, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
         island.fine = g.skin;
-        System.Func<int, int, bool> hole = g.skin == null ? null : g.skin.Holds;
+        System.Func<int, int, bool> fineHole = g.skin == null ? null : g.skin.Holds;
+        var cliffHole = CliffsStep.Hole(island);
+        System.Func<int, int, bool> hole = cliffHole == null ? fineHole : fineHole == null ? cliffHole : (i, j) => fineHole(i, j) || cliffHole(i, j);
         island.colorBytes = new Color32[n * n];
         for (int k = 0; k < n * n; k++) island.colorBytes[k] = island.colors[k];
         g.tris = GroundTiles.Grid(n, n, hole);
         g.tiles = GroundTiles.Across(n) > 1 ? GroundTiles.Cut(island.verts, n, hole) : null;
         Pack(island, g);
+        g.drawn = Drawn(island, g, hole);
         island.layers = GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan));
         int m = (n - 1) / 4 + 1;
         g.farVerts = new Vector3[m * m];
@@ -146,25 +161,69 @@ public sealed class GroundStep : RaisingStep
         }
     }
 
-    static Mesh PackedMesh(string name, Made g)
+    static DrawnTile[] Drawn(RaisedIsland island, Made g, System.Func<int, int, bool> hole)
+    {
+        int n = island.n;
+        if (GroundTiles.Across(n) <= 1) return null;
+        int across = DrawnGround.Across(n);
+        var drawn = new DrawnTile[across * across];
+        GridRows.Each(across * across, k =>
+        {
+            var (i0, i1) = DrawnGround.Span(n, k % across);
+            var (j0, j1) = DrawnGround.Span(n, k / across);
+            int w = i1 - i0 + 1, h = j1 - j0 + 1;
+            var t = new DrawnTile { tris = GroundTiles.Grid(w, h, hole == null ? null : (i, j) => hole(i0 + i, j0 + j)) };
+            if (g.packedLooks != null) t.packedLooks = new PackedLooks[w * h];
+            else t.packed = new Packed[w * h];
+            var low = new Vector3(float.PositiveInfinity, float.PositiveInfinity, float.PositiveInfinity);
+            var high = new Vector3(float.NegativeInfinity, float.NegativeInfinity, float.NegativeInfinity);
+            for (int j = 0; j < h; j++)
+                for (int i = 0; i < w; i++)
+                {
+                    int from = (j0 + j) * n + i0 + i, to = j * w + i;
+                    Vector3 at;
+                    if (t.packedLooks != null)
+                    {
+                        t.packedLooks[to] = g.packedLooks[from];
+                        at = g.packedLooks[from].position;
+                    }
+                    else
+                    {
+                        t.packed[to] = g.packed[from];
+                        at = g.packed[from].position;
+                    }
+                    low = Vector3.Min(low, at);
+                    high = Vector3.Max(high, at);
+                }
+            t.bounds = new Bounds((low + high) * 0.5f, high - low);
+            drawn[k] = t;
+        });
+        g.packed = null;
+        g.packedLooks = null;
+        return drawn;
+    }
+
+    static Mesh PackedMesh(string name, Made g) => PackedMesh(name, g.packed, g.packedLooks, g.tris, g.bounds);
+
+    static Mesh PackedMesh(string name, Packed[] packed, PackedLooks[] packedLooks, int[] tris, Bounds bounds)
     {
         var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
         const MeshUpdateFlags quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
-        if (g.packedLooks != null)
+        if (packedLooks != null)
         {
-            mesh.SetVertexBufferParams(g.packedLooks.Length, LayoutWithLooks);
-            mesh.SetVertexBufferData(g.packedLooks, 0, 0, g.packedLooks.Length, 0, quick);
+            mesh.SetVertexBufferParams(packedLooks.Length, LayoutWithLooks);
+            mesh.SetVertexBufferData(packedLooks, 0, 0, packedLooks.Length, 0, quick);
         }
         else
         {
-            mesh.SetVertexBufferParams(g.packed.Length, Layout);
-            mesh.SetVertexBufferData(g.packed, 0, 0, g.packed.Length, 0, quick);
+            mesh.SetVertexBufferParams(packed.Length, Layout);
+            mesh.SetVertexBufferData(packed, 0, 0, packed.Length, 0, quick);
         }
-        mesh.SetIndexBufferParams(g.tris.Length, IndexFormat.UInt32);
-        mesh.SetIndexBufferData(g.tris, 0, 0, g.tris.Length, quick);
+        mesh.SetIndexBufferParams(tris.Length, IndexFormat.UInt32);
+        mesh.SetIndexBufferData(tris, 0, 0, tris.Length, quick);
         mesh.subMeshCount = 1;
-        mesh.SetSubMesh(0, new SubMeshDescriptor(0, g.tris.Length, MeshTopology.Triangles) { bounds = g.bounds, vertexCount = g.packed != null ? g.packed.Length : g.packedLooks.Length }, quick);
-        mesh.bounds = g.bounds;
+        mesh.SetSubMesh(0, new SubMeshDescriptor(0, tris.Length, MeshTopology.Triangles) { bounds = bounds, vertexCount = packed != null ? packed.Length : packedLooks.Length }, quick);
+        mesh.bounds = bounds;
         return mesh;
     }
 
@@ -172,7 +231,7 @@ public sealed class GroundStep : RaisingStep
     {
         var g = island.Of<Made>();
         var material = island.owner.material;
-        g.mesh = PackedMesh("Island", g);
+        if (g.drawn == null) g.mesh = PackedMesh("Island", g);
         g.solids = Tiles(g);
         if (g.skin != null)
         {
@@ -186,9 +245,26 @@ public sealed class GroundStep : RaisingStep
         }
         g.packed = null;
         g.packedLooks = null;
-        var ground = RaisedIsland.Part(island.root.transform, "Ground", g.mesh, material);
-        island.ground = ground;
-        island.near.Add(ground);
+        if (g.drawn != null)
+        {
+            g.drawnMeshes = new Mesh[g.drawn.Length];
+            for (int k = 0; k < g.drawn.Length; k++)
+            {
+                var t = g.drawn[k];
+                g.drawnMeshes[k] = PackedMesh($"Island, drawn {k + 1} of {g.drawn.Length}", t.packed, t.packedLooks, t.tris, t.bounds);
+                var part = RaisedIsland.Part(island.root.transform, $"Ground {k + 1}", g.drawnMeshes[k], material);
+                if (DrawnGround.Flat(t.bounds.size.y)) part.shadowCastingMode = ShadowCastingMode.Off;
+                if (island.ground == null) island.ground = part;
+                island.near.Add(part);
+            }
+            g.drawn = null;
+        }
+        else
+        {
+            var ground = RaisedIsland.Part(island.root.transform, "Ground", g.mesh, material);
+            island.ground = ground;
+            island.near.Add(ground);
+        }
         island.verts = island.normals = null;
         island.colors = null;
         island.looks = island.overs = null;
@@ -252,6 +328,8 @@ public sealed class GroundStep : RaisingStep
             foreach (var solid in g.solids)
                 if (solid != g.mesh && solid != g.fine) RaisedIsland.Destroy(solid);
         RaisedIsland.Destroy(g.mesh);
+        if (g.drawnMeshes != null)
+            foreach (var m in g.drawnMeshes) RaisedIsland.Destroy(m);
         RaisedIsland.Destroy(g.fine);
         RaisedIsland.Destroy(g.far);
     }

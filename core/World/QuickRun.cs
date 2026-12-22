@@ -82,6 +82,19 @@ public static partial class QuickRun
 
     static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
 
+    public static SeaWeather FirstTripWind(double world, double strikes)
+    {
+        var weather = Swell(world);
+        weather.windToward = IslandPlan.Wreck(Seed).villageWay.normalized;
+        weather.gusts = 0.15f;
+        weather.still = 0f;
+        weather.seaBelow = 0f;
+        weather.windStrength = FirstTripStrength(world, strikes);
+        return weather;
+    }
+
+    static float FirstTripStrength(double world, double strikes) => StartingWind.Strength(world, strikes, IslandPlan.BreezeStrength, StartingWind.GustStrength, StartingWind.GustLeaves, true);
+
     public static Trip FirstTrip(float sailSet = 1f, int gustsSeed = Seed)
     {
         var wreck = IslandPlan.Wreck(Seed);
@@ -90,12 +103,7 @@ public static partial class QuickRun
         var dockHead = new Vector3(home.DockHead.x, 0f, home.DockHead.y);
         var site = new Vector3(wreck.dockFrom.x, 0.02f, wreck.dockFrom.y);
 
-        var weather = Swell(TourClock);
-        weather.windStrength = IslandPlan.BreezeStrength;
-        weather.windToward = wreck.villageWay.normalized;
-        weather.gusts = 0.15f;
-        weather.still = 0f;
-        weather.seaBelow = 0f;
+        var weather = FirstTripWind(TourClock, double.NaN);
         var sea = SeaOf(weather);
         sea.waves.Advance(TourClock);
         site.y = sea.waves.Sample(new Vector2(site.x, site.z)).height + 0.15f;
@@ -143,7 +151,7 @@ public static partial class QuickRun
                 r.brokeFrom = dock;
                 r.brokeInto = world - TourClock;
             }
-            felt.windStrength = StartingWind.Strength(world, strikes, IslandPlan.BreezeStrength, StartingWind.GustStrength, StartingWind.GustLeaves, true);
+            felt.windStrength = FirstTripStrength(world, strikes);
             if (boat.step.MastBroken) boat.row = 1f;
 
             Helm(boat, dockHead, ref track);

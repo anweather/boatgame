@@ -1,14 +1,14 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// The trees' and plants' stand-ins (F49, TreeLevels): the lines stand where the plan put them (the forest whole to 240 m, a palm to 280 m, as the old palms were seen with the LoD bias of 2, the low growth out at 110 m, an island's small plants at 90 m and the rest at 220 m); a share moves to its level over FadeSeconds and no faster, and takes it at once when out of the view; at every share of a cross-fade the whole's band and the plain's meet with no gap and no overlap and together keep what is shown; a palm's three bands (whole, plain and, past 600 m, distant, C158) meet the same way at every pair of shares, even both fading at once; a band rides a place's bottom row without moving any point drawn by it, and a place untouched keeps every pixel.
+// The trees' and plants' stand-ins (F49, TreeLevels): the lines stand where the plan put them (the forest whole to 240 m, a palm to 180 m (the user's, 2026-12-12; 280 m before, as the old palms were seen with the LoD bias of 2), the low growth out at 110 m, an island's small plants at 90 m and the rest at 220 m); a share moves to its level over FadeSeconds and no faster, and takes it at once when out of the view; at every share of a cross-fade the whole's band and the plain's meet with no gap and no overlap and together keep what is shown; a palm's three bands (whole, plain and, past 600 m, distant, C158) meet the same way at every pair of shares, even both fading at once; a band rides a place's bottom row without moving any point drawn by it, and a place untouched keeps every pixel.
 public class TreeLevelsTests
 {
     [Test]
     public void TheLinesStandWhereThePlanPutThem()
     {
         Assert.That(TreeLevels.ForestWholeTo, Is.EqualTo(240f));
-        Assert.That(TreeLevels.PalmWholeTo, Is.EqualTo(280f));
+        Assert.That(TreeLevels.PalmWholeTo, Is.EqualTo(180f));
         Assert.That(TreeLevels.LowGrowthTo, Is.EqualTo(110f));
         Assert.That(TreeLevels.PlantsLowTo, Is.LessThan(TreeLevels.PlantsHighTo));
         Assert.That(TreeLevels.ShrubWholeTo, Is.LessThan(TreeLevels.LowGrowthTo));

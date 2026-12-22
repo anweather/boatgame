@@ -165,23 +165,62 @@ public static class ChartDrawing
 
     static float Grain(int x, int y) => Seeded.Grain(97, x, y);
 
+    static readonly object kept = new();
+    static float[] keptCloth, keptWobble;
+    static int clothW, clothH, wobbleW, wobbleH;
+    static float clothR, clothG, clothB, clothFibre;
+
     static void Cloth(Canvas cv)
     {
         var look = cv.look;
-        for (int y = 0; y < cv.h; y++)
-            for (int x = 0; x < cv.w; x++)
+        float[] cloth;
+        lock (kept)
+        {
+            if (keptCloth == null || clothW != cv.w || clothH != cv.h || clothR != look.clothR || clothG != look.clothG || clothB != look.clothB || clothFibre != look.fibre)
+            {
+                keptCloth = ClothOf(cv.w, cv.h, look);
+                (clothW, clothH, clothR, clothG, clothB, clothFibre) = (cv.w, cv.h, look.clothR, look.clothG, look.clothB, look.fibre);
+            }
+            cloth = keptCloth;
+        }
+        System.Array.Copy(cloth, cv.c, cloth.Length);
+    }
+
+    static float[] ClothOf(int w, int h, ChartLook look)
+    {
+        var c = new float[w * h * 3];
+        LowWork.For(0, h, y =>
+        {
+            for (int x = 0; x < w; x++)
             {
                 float n = Noise(x * 0.012f, y * 0.012f) + 0.5f * Noise(x * 0.05f + 31f, y * 0.05f);
                 float fibre = Noise(x * 0.004f + 7f, y * 0.3f) + 0.5f * Noise(x * 0.01f, y * 0.9f + 3f);
                 float shade = 1f + 0.07f * n + look.fibre * fibre + 0.035f * (Grain(x, y) - 0.5f);
                 if ((x + Mathf.RoundToInt(6f * Noise(y * 0.01f, x * 0.001f))) % 13 == 0) shade -= 0.025f;
-                float edge = Mathf.Min(Mathf.Min(x, cv.w - 1 - x), Mathf.Min(y, cv.h - 1 - y));
+                float edge = Mathf.Min(Mathf.Min(x, w - 1 - x), Mathf.Min(y, h - 1 - y));
                 shade *= 0.86f + 0.14f * Mathf.Clamp01(edge / 70f);
-                int k = (y * cv.w + x) * 3;
-                cv.c[k] = look.clothR * shade;
-                cv.c[k + 1] = look.clothG * shade;
-                cv.c[k + 2] = look.clothB * shade;
+                int k = (y * w + x) * 3;
+                c[k] = look.clothR * shade;
+                c[k + 1] = look.clothG * shade;
+                c[k + 2] = look.clothB * shade;
             }
+        });
+        return c;
+    }
+
+    static float[] Wobble(int w, int h)
+    {
+        lock (kept)
+        {
+            if (keptWobble != null && wobbleW == w && wobbleH == h) return keptWobble;
+            var o = new float[w * h];
+            LowWork.For(0, h, y =>
+            {
+                for (int x = 0; x < w; x++) o[y * w + x] = Noise(x * 0.02f + 11f, y * 0.02f) + 0.5f * Noise(x * 0.06f, y * 0.06f + 5f);
+            });
+            (keptWobble, wobbleW, wobbleH) = (o, w, h);
+            return o;
+        }
     }
 
     static bool SeaAt(Chart chart, int i, int j)
@@ -198,7 +237,8 @@ public static class ChartDrawing
         float cell = chart.settings.seaCell;
         int sub = Mathf.Clamp(Mathf.CeilToInt(mpp / cell), 1, 4);
         var known = new float[cv.w * cv.h];
-        for (int y = 0; y < cv.h; y++)
+        LowWork.For(0, cv.h, y =>
+        {
             for (int x = 0; x < cv.w; x++)
             {
                 float sum = 0f;
@@ -215,14 +255,16 @@ public static class ChartDrawing
                     }
                 known[y * cv.w + x] = sum / (sub * sub);
             }
+        });
         int radius = Mathf.Max(4, cv.w / 90);
         Blur(known, cv.w, cv.h, radius);
         Blur(known, cv.w, cv.h, radius);
+        var wobble = Wobble(cv.w, cv.h);
         for (int y = 0; y < cv.h; y++)
             for (int x = 0; x < cv.w; x++)
             {
                 int k = y * cv.w + x;
-                float v = known[k] + cv.look.wobble * (Noise(x * 0.02f + 11f, y * 0.02f) + 0.5f * Noise(x * 0.06f, y * 0.06f + 5f));
+                float v = known[k] + cv.look.wobble * wobble[k];
                 v = Mathf.Clamp01((v - 0.2f) / 0.6f);
                 known[k] = v * v * (3f - 2f * v);
             }
@@ -355,7 +397,8 @@ public static class ChartDrawing
             var levels = new float[bw * bh];
             float rough = Mathf.Min(look.roughMetres, look.roughShare * island.width);
             float peak = Mathf.Max(plan.Extent.peak, 4f);
-            for (int y = 0; y < bh; y++)
+            LowWork.For(0, bh, y =>
+            {
                 for (int x = 0; x < bw; x++)
                 {
                     var rel = new Vector2((bx0 + x - px) * mpp, -(by0 + y - py) * mpp) / grow;
@@ -371,6 +414,7 @@ public static class ChartDrawing
                     var wob = new Vector2(Noise(q.x + 3.1f, q.y), Noise(q.x, q.y + 7.7f)) * (2f * amp);
                     heights[y * bw + x] = plan.Height(plan.centre + rel + wob);
                 }
+            });
             float top = float.MinValue;
             int topX = 0, topY = 0;
             for (int y = 0; y < bh; y++)

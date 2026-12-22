@@ -42,6 +42,28 @@ public class MastLightningTests
         Assert.Less(half, set);
     }
 
+    [Test]
+    public void ABigClockJumpNeverStrikesUnseen()
+    {
+        var ship = BoatDesign.Ship;
+        int struck = 0, begunStale = 0;
+        for (long place = 0; place < 2000; place++)
+        {
+            var sails = SailsOf(ship);
+            var book = new ChanceBook(Seed);
+            var mast = new MastLightning(place);
+            double now = 1000.0 + place * 13.0;
+            mast.Step(book, now, MastLightning.FlashFull, ship, sails);
+            if (book.IsWaiting) continue;
+            now += 3600.0;
+            var end = mast.Step(book, now, MastLightning.FlashFull, ship, sails);
+            if (end == ChanceEnd.Happened) struck++;
+            if (book.IsWaiting && book.Waiting.began + ChanceBook.Seen <= now) begunStale++;
+        }
+        Assert.AreEqual(0, struck, "an hour's jump of the clock strikes no mast the crew never saw glow");
+        Assert.AreEqual(0, begunStale, "a glow begun on the jump is one the crew can still see");
+    }
+
     static float RateOfGlow(float set)
     {
         var ship = BoatDesign.Ship;
