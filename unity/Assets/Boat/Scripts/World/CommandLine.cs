@@ -254,6 +254,7 @@ public static class CommandLine
         new("-weather-pace", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-weather-start", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-<weather setting>", "sky", "unset: pace.json, else the setting's own (WeatherSetting), one a setting each kind of weather declares", "W01"),
+        new("-wind-shadow", "sea", "off", "#1183"),
     };
 }
 

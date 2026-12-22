@@ -182,6 +182,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
 
     readonly WindGusts windGusts = new WindGusts();
     readonly SwellBend bend = new SwellBend(), bendFound = new SwellBend();
+    readonly WindShadow shadow = new WindShadow();
     readonly float[] bendPacked = new float[SwellBend.MostIslands * SwellBend.NumbersPerIsland * 4];
     readonly Vector4[] bendShown = new Vector4[SwellBend.MostIslands * SwellBend.NumbersPerIsland];
     static readonly int BendId = Shader.PropertyToID("_SeaBend");
@@ -248,6 +249,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         bendView = view;
         var isles = SeaFaces.Islands;
         bendFound.Find(isles.Here ? isles.Seed : seed, view, weather.swellToward);
+        if (WindShadow.On) shadow.Find(isles.Here ? isles.Seed : seed, view);
         if (!bend.Same(bendFound))
         {
             bend.CopyFrom(bendFound);
@@ -271,7 +273,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         return windGusts.At(at, weather.gusts);
     }
 
-    public Vector3 WindAt(Vector3 at) => weather.Wind * Gust(at);
+    public Vector3 WindAt(Vector3 at) => WindShadow.On ? shadow.WindAt(weather.Wind, Gust(at), at) : weather.Wind * Gust(at);
 
     public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity) => SeaSampler.Sample(this, places, n, height, velocity);
 

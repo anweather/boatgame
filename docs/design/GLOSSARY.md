@@ -2602,10 +2602,10 @@ and the sailing word follows once in brackets.
   4 gale, 5 storm, 6 hurricane. A storm's sea stands as high as a house
   (7.5 m), a hurricane's as high as a mast (13 m).
 
-**Wind shadow** (proposed, P15, #1183)
+**Wind shadow** (proposed, P15, #1183; an experiment behind `-wind-shadow`, `Sea/WindShadow.cs`)
 : The **lee** of the wind behind a tall island: downwind of its high ground the wind falls away (to about a third
-  within 5 to 10 island-heights, back by 20 to 30), gusty and turning at the shadow's edges, and the water in it
-  smooth, with no ruffle. Not the **swell's lee**, which is the swell's.
+  from 4 to 10 island-heights, back by 25), gusty and turning at the shadow's edges, and the water in it
+  smooth, with no ruffle (the ruffle not yet built). Not the **swell's lee**, which is the swell's.
 
 **Windfall**
 : A timber tree lying fallen on the forest island's logs' slope above the cove (B150, `ForestTrees`; 3 to 5 from the seed): the logs carried home for the canoe (B152).

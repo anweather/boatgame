@@ -114,6 +114,7 @@ Scripts/Land/PlantStand.cs        middle
 Scripts/Far/Reach.cs             far
 Scripts/Sea/SeaKeptOut.cs        near
 Scripts/Sea/SolidTrunks.cs       middle
+Scripts/Sea/WindShadow.cs        near
 Scripts/Sea/Sea.cs               near,far
 Scripts/Sea/SeaFoam.cs           near
 Scripts/Sea/SeaRings.cs          far

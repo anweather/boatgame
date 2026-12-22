@@ -480,6 +480,7 @@
     <GameModuleFile Include="$(Game)Sea/WaveBank.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/Whirlpools.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/WindLinesFlight.cs"                              Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/WindShadow.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Play/PlanFacesFilled.cs"                             Module="planfaces" />
     <GameModuleFile Include="$(Game)Ice/IceBrash.cs"                                     Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceBreaks.cs"                                    Module="ice" />
