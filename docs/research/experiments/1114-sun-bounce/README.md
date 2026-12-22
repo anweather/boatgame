@@ -54,9 +54,9 @@ turned down over dry sand gets 0.27.
 
 ## How to see it
 
-`tools/views/near/e1114-sun-bounce-views.txt`: a hut on the home beach at noon and at 16:00 (inside its door, up under
+`docs/research/experiments/1114-sun-bounce/views.txt`: a hut on the home beach at noon and at 16:00 (inside its door, up under
 its roof, and the huts close from the path), the raft's sail from beneath at sea at noon (should hardly change), and
 the hut's door under full overcast (should not change). No place kind beaches a boat on sand, so that view is left out.
 
-    node tools/views/views.mjs tools/views/near/e1114-sun-bounce-views.txt <folder>/off
-    node tools/views/views.mjs tools/views/near/e1114-sun-bounce-views.txt <folder>/on --game -sun-bounce
+    node tools/views/views.mjs docs/research/experiments/1114-sun-bounce/views.txt <folder>/off
+    node tools/views/views.mjs docs/research/experiments/1114-sun-bounce/views.txt <folder>/on --game -sun-bounce
