@@ -4,7 +4,11 @@
 clear dawn, tall on a fair afternoon, beaten low before a front) make the smoke a weather sign a crew reads from the
 anchorage?
 
-**Verdict: pending the sheet.**
+**Verdict: not finished, bigger than S (relabelled M). The core's rule is right, but two Unity rounds have not made the particles follow it.**
+
+1. **What the picture showed (`sheet-take2.jpg`, `close-take2.jpg`; 45 s films, off and on):** under the front the smoke now lies low and drifts along the slope, which reads well. But at dawn it still climbs straight past the summit with no lid near 45 m. On the fair afternoon it goes up as thin upright columns, taller than off, with no lean.
+2. **Take 1 had two faults,** fixed in bece8302e: the curve had 9 keys, and the views' `wind` key is a strength, not metres a second. They didn't fix the dawn. So something else in the smoke's particle system still carries it up: its start speed, its own lift or the off curve's top. The next step is to log `heatFastest` and the keys in `RisesByHeat` in play.
+3. **That is a Unity debugging task, not a small experiment.** Stopped here, as the batch's rule says. Not merged; the branch is pushed.
 
 ## What was built
 
