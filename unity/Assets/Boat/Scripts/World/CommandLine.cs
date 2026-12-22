@@ -57,6 +57,7 @@ public static class CommandLine
         new("-city-walk-street", "measure", "off"),
         new("-city-weigh", "city", "off"),
         new("-cloud-fluff", "sky", "off: the heaps as smooth as before (a number after it: the strength, 1 when none)", "#1518"),
+        new("-cloud-gold", "sky", "off: the clouds lit in a low sun as the air gives it (a number after it: the strength, 1 when none)", "#1526"),
         new("-day-minutes", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-detail", "world", "unset: the saved detail"),
         new("-fish-flick", "life", "off", "#1156"),
