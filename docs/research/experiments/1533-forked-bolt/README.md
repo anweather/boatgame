@@ -4,7 +4,29 @@
 branches that stop in the air, as every photograph of a strike shows) read as real lightning from the deck, where now
 a bolt is one smooth line of 18 points wandering sideways?
 
-**Verdict: pending the sheet.**
+**Verdict: the main channel reads better; the branches are too short and faint to read as a fork except close.** The
+sheet is `sheet.jpg` (today's bolt on the left, `-bolt-forked` on the right; Mac, 2026-12-22). `close-1km.jpg` is the
+1 km strike at full size.
+
+- **The main channel:** jagged at two scales, it looks more like the photographs than today's one smooth zigzag. That
+  holds at 1, 3 and 8 km.
+- **The branches:**
+  - At 1 km two show as thin, dim lines off the upper half. They are visible when you look for them, and not at a
+    glance.
+  - At 3 km one or two are a few pixels long.
+  - At 8 km one short stub shows under the cloud.
+  - In the photographs, the branches of a near strike are nearly as bright as the main channel, and as long as a third
+    of it.
+  - To read as forked, they would want to be brighter (0.6 to 0.9 of the main channel, against 0.33 to 0.5 now), wider
+    at their root, and at least one of them longer (to half the bolt's height).
+- **Dusk and night look alike for the 1 and 3 km strikes:** the held flash (`bolt=`) lights the rain and the clouds
+  white, so these views don't show the bolt against a dark night sky. In play a strike lasts a fraction of a second, so
+  a film (`film-weather.mjs`) would judge that better than a held flash.
+- **The 8 km strike** was first set to the west, behind the forest island, where neither take shows it. It was moved to
+  200 degrees, clear of land.
+- **With the switch off**, the bolt is today's (the left column). Today's wandering line is now worked out in
+  `BoltShape.Wandered`, in the core, with the same sums in the same order. That move keeps the sky's share of the core
+  from falling.
 
 ## What was built
 
