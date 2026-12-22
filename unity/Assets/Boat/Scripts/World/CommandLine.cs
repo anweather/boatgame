@@ -246,6 +246,7 @@ public static class CommandLine
         new("-tour-swim", "measure", "off"),
         new("-tour-times", "measure", "unset: 1"),
         new("-tour-wrap", "measure", "off"),
+        new("-under-teal", "sea", "off: the water under the surface as before (a number after it: the strength, 1 when none)", "#1493"),
         new("-update-line", "save", "unset: no update line"),
         new("-views", "measure", "off"),
         new("-views-saved", "measure", "off"),
