@@ -5,6 +5,11 @@ to ask. Read this, then `CLAUDE.md`, `unity/CLAUDE.md` and
 `docs/work/HANDOFF.md`, then the task's write-up (its issue's body: `node tools/work/backlog.mjs show <id>`) and the topic files in
 `unity/docs/` it touches.
 
+**The loop first (the user, 2026-12-22):** the build, measure, learn loop is to be as fast as it can be, and as much of
+the checking as possible moves into plain simulation code that runs with no Unity (the plain C# under `core/`, proved by
+`dotnet test`), not into checks that need the Editor or a build. A new check is written against the plain core first;
+one that needs Unity says why in its tool's first line (`docs/work/prototype-mode.md`).
+
 ## Who does what (the user, 2026-11-16)
 
 - **The curator** (the user's own session, on Fable) keeps the backlog: which
@@ -34,6 +39,7 @@ to ask. Read this, then `CLAUDE.md`, `unity/CLAUDE.md` and
   tools: docs, measurements and baselines, tool upkeep, renames, dependency and workflow upkeep; the curator sets the
   label when filing, `backlog.mjs add --chore`); else `feature/<id>-<name>`; the name is the first six words of the task's name. `node tools/work/backlog.mjs take` and
   `show` print it (`branchFor`). It comes back to `develop` by a merge after its checks pass.
+- **A prototype line** (`look/<issue>-<name>`, #1542) is a branch for an experiment's look rounds: below, "Prototype mode".
 - **A hotfix** (`hotfix/<name>`) is cut from `main` for a fault in a released build, merged into `main` (tagged, a patch
   bump) and back into `develop`. The user's word starts one.
 - **Who merges:** the curator decides what lands in `develop`; the builder (one task) or the batch's merger (several,
@@ -42,13 +48,40 @@ to ask. Read this, then `CLAUDE.md`, `unity/CLAUDE.md` and
 - The lint fails a retired development line named anywhere but the history (`docs/work/RULINGS.md` and
   `docs/design/studies/`): name `develop`.
 
+## Prototype mode (#1542, the user, 2026-12-22: "fast iteration on a look is fine, as long as the tidy-up at the end is never lost")
+
+The whole of it, for a stranger too: `docs/work/prototype-mode.md`. In short:
+
+- **An experiment's look rounds** go on a prototype line, `look/<issue>-<name>` (`backlog.mjs take` and `show` print it for
+  an experiment), cut from `develop`; each round a commit `#<issue> round <n>: <what changed>`, iterated unmerged with a
+  compile, pictures and a sheet.
+- **Two lints:** on a `look/` branch `node tools/work/lint.mjs` runs in prototype mode by itself (its first line says so):
+  the structure rules (`tools/work/rules/structure.mjs`: a switch's value read by a copy of the reader; a class named by an
+  experiment's switch not plain or with no test in its module's `core/Tests.<Module>`; a shader include over 800 lines or
+  grown over 10% on the branch; a shader line over 200 characters; one look's names inside another look's branch) are
+  counted warnings, and it lists the branch's changed files as a plain half with tests, a plain half with no test, or
+  Unity-only, for the tidy-up. Every other rule stays an error: the module walls (assemblies, references, layers, modules,
+  far), the command line read in one file with every switch registered and off by default, GameClock, no comments.
+  Everywhere else the full lint holds the structure rules: an error unless `tools/work/structure-known.txt` lists it (today's
+  offenders, the curator's, only shrinking). `tools/work/merge.mjs` always runs the full lint (`--full`).
+- **What a prototype owes:** a look judged right merges to `develop` with its switch off by default and its line in
+  `tools/work/prototypes.txt` (its switch, its experiment's issue, its tidy-up's issue, the day it began); the lint fails a
+  switch with an experiment's issue and no line (unless `tools/work/prototypes-known.txt` lists it as no prototype), and an
+  owed switch on by default, gone from `World/CommandLine.cs` or with another issue. Only the tidy-up's task takes the line
+  out, and only then may the switch go on by default. The release prints the lines (`node tools/work/prototypes.mjs list`);
+  `node tools/work/prototypes.mjs daily` is the daily report's line.
+- **Round times:** `node tools/work/rounds.mjs [branch]` prints each round's minutes, the median, and flags a round over 30
+  minutes or a median doubled against the first five; with the step log (`unity/Builds/steps.log`, written by the compile,
+  the build, the picture tools, the slow checks and the merge's gates) each round's build, measure and learn. Baseline,
+  2026-12-22 on `look/sky-rounds`: rounds landed 6 to 15 minutes apart (median 11.6, two rounds over 30).
+
 ## GitHub's checks (T140, the user, 2026-12-03: "make them unavoidable")
 
 `.github/workflows/checks.yml` runs on GitHub's own Ubuntu machine, .NET 8 and Node 22, no Unity, on every push to
 `develop` and every pull request into it, the change read since the pull request's base or the push's last tip (a
 branch's first push: where it left `develop`):
 
-1. the lint (`work/lint.mjs --base <base>`: the code's rules, the module map's reaches and the sealed and cut assemblies);
+1. the lint (`work/lint.mjs --full --base <base>`, the full lint whatever the branch, #1542: the code's rules, the module map's reaches and the sealed and cut assemblies);
 2. the test projects (`check/test-projects.mjs --check`);
 3. the tools' tests (`node --test "tools/**/*.test.mjs"`; those that need a build skip, `noBuildHere`, `tools/CLAUDE.md`);
 4. the core's picked set (`check/picked.mjs <base> --run`: `dotnet build core` when it picks none).

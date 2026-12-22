@@ -71,7 +71,7 @@ jobs:
           git log --oneline -20 "$base..HEAD"
 
       - name: Lint (the code's rules, the module map and the assemblies)
-        run: node tools/work/lint.mjs --base "${{ steps.base.outputs.base }}"
+        run: node tools/work/lint.mjs --full --base "${{ steps.base.outputs.base }}"
 
       - name: The test projects
         run: node tools/check/test-projects.mjs --check
