@@ -972,7 +972,7 @@ float3 FarCloudMeltsInto(float3 d, float3 behind, float3 own)
 static const float CloudSeenNowhere = 1.0e7;
 static float CloudSeenAt = CloudSeenNowhere;
 
-static const float3 GoldLight = float3(1.0, 0.47, 0.1);
+static const float3 GoldLight = float3(1.0, 0.5, 0.13);
 static const float GoldShoulder = 0.62, GoldShoulderSpan = 0.3;
 static const float GoldStormFrom = 0.16, GoldStormGone = 0.36, GoldStormyFrom = 0.02, GoldStormyGone = 0.15;
 
