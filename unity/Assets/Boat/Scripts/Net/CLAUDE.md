@@ -300,7 +300,8 @@ stops only this clone's build, by its path, never another clone's.
   B276); before, the host moved at once and the joiner a network tick later, and the check failed 7 runs in 10.
 - `far` (230, B145, B455): the host moves the shared clock to a great storm of seed 1 21 km north of home (world time
   111500 s, its sea growing to 8 m, about 3 m in the run's two minutes, a seeded rogue due 925 m off at 111610 s; the old storm 25 km south was gone once
-  the weather changed) and lays the raft there; both machines log the same `ROGUE storm raised` line, whoever is in
+  the weather changed) and lays the raft there as the game lays a raft (`OwnRafts.Lay`: riding the wave under her, her sail down;
+  B514: laid flat at the sea's mean level she was over in 5 s and lay upside down the whole run); both machines log the same `ROGUE storm raised` line, whoever is in
   it; the joiner holds on aboard in it, the host stands on the village's dock (`farswap`: the other way round).
   `Net/Runs/NetFarTest` adds itself from its own file. Each machine logs `NET FAR` every 5 s for 2 minutes;
   `node tools/make/far-storm.mjs <folder>` sets them side by side: the raft's height, tilt and place as each has it, the
