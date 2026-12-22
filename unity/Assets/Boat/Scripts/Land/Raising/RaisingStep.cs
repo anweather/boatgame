@@ -9,6 +9,7 @@ public abstract class RaisingStep
     public virtual bool MadeFromThePlanAlone => false;
     public virtual int RaiseOrder => 0;
     public virtual int DrawRound => 0;
+    public virtual bool Taken => true;
 
     string raising, later, collide;
     public string Raising => raising ??= GetType().Name + ".Raise";
@@ -39,6 +40,7 @@ public abstract class RaisingStep
         .Where(t => t.IsSubclassOf(typeof(RaisingStep)) && !t.IsAbstract)
         .OrderBy(t => t.FullName, System.StringComparer.Ordinal)
         .Select(t => (RaisingStep)System.Activator.CreateInstance(t))
+        .Where(s => s.Taken)
         .ToArray();
 
     public static readonly RaisingStep[] ByMake = all.OrderBy(s => s.MakeOrder).ToArray();

@@ -24,7 +24,7 @@ lane between tall houses would read deep and shaded. Today the ground there take
     ground and keeps it with the island as an R8 texture (`_SkyOpen`, its place `_SkyOpenRect`). It hands the texture
     to every one of the island's near and far parts (the ground, its tiles and fine skin, the rocks) and to the
     grass's shells (`GrassShells.Shaded`). It destroys the texture when the island is dropped.
-  - Off, nothing is made and no block is touched.
+  - Off, it is left out of the raising steps (`Taken`), so nothing is made, no block is touched and no frame is taken.
 - **The shaders:** `unity/Assets/Boat/Scripts/World/Shaders/SkyOpen.hlsl`.
   - `Land.shader` takes away the share of its sky light (`SampleSH(n)`, after the palm shade and the ground's shade)
     that the place does not see (`SkyClosedOff`).
@@ -59,9 +59,8 @@ lane between tall houses would read deep and shaded. Today the ground there take
   - 3.7% of the valley isle's cells are under 0.9.
 - In play the cost is on the island's worker, never the main thread. On the main thread there is one texture upload.
 - In the shader: one texture read in the ground's fragment and one in the grass's vertex, only with the switch on.
-- With the switch off, the new raising step does nothing. It still takes its turn, so in play an island's raising and
-  collision each take one more frame (two frames in all, about 33 ms later "solid"). A scripted run raises all at once,
-  so its hashes are not moved.
+- With the switch off, the new raising step is not one of the raising steps at all (`RaisingStep.Taken`), so an
+  island is raised, solid and ready on the same frame as before.
 
 ## How to see it
 
