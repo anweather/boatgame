@@ -566,9 +566,9 @@
     <GameModuleFile Include="$(Game)Land/Raising/PathStonesStepMade.cs"                  Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/PlantsStepMade.cs"                      Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/RaisedIslandMade.cs"                    Module="land" />
-    <GameModuleFile Include="$(Game)Land/Raising/SkyOpenStepMade.cs"                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/RaisingStepMade.cs"                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/RocksStepMade.cs"                       Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/SkyOpenStepMade.cs"                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/WaterfallStepMade.cs"                   Module="land" />
     <GameModuleFile Include="$(Game)Land/SandHands.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/SandPatchPlan.cs"                               Module="land" />
