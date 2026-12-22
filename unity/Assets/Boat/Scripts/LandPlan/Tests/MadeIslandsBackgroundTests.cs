@@ -1,16 +1,19 @@
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading;
 using NUnit.Framework;
 using UnityEngine;
 
-// The island maker's islands made off the asker's thread (I12): asked for, an island not yet made is given at once as its recipe's outline, and made by the source's workers, nearest the focus first; then the plan gives the coarse island (I14), and the whole made island within its reach of the focus. The asker's own work is counted, not timed (T125, as ForestTreeTests counts the placing's): no island made on its thread, only the stand-ins handed out, each its peak sampled on its recipe's shape at OutlineSamples squared points (I16); the made island comes after its outline.
+// The island maker's islands made off the asker's thread (I12): asked for, an island not yet made is given at once as its recipe's outline, and made by the source's workers, nearest the focus first; then the plan gives the coarse island (I14), and the whole made island within its reach of the focus. The asker's own work is counted, not timed (T125, as ForestTreeTests counts the placing's): no island made on its thread, only the stand-ins handed out, each its peak sampled on its recipe's shape at OutlineSamples squared points (I16); the made island comes after its outline. The wait for it is counted too (T109): the city is whole within MostJobs jobs begun on the worker, however long a busy machine takes over them; HungSeconds only ends a worker that has stopped, inside the ten quiet minutes the Editor's runner gives a class.
 [Category("Long")]
 [NonParallelizable, NUnit.Framework.Property("Alone", "puts the made islands in place of the hand-made ones (IslandPlan.Source), which every island fixture reads")]
 public class MadeIslandsBackgroundTests
 {
     static readonly ManualResetEventSlim outlinesSeen = new(false);
-    static readonly double WaitSeconds = System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.OSX) ? 240 : 120;
+    const double HungSeconds = 540;
+    const int CityJobs = 2, MostJobs = MadeIslands.Workers + CityJobs;
 
     [TearDown]
     public void Stop()
@@ -26,8 +29,10 @@ public class MadeIslandsBackgroundTests
         outlinesSeen.Reset();
         int asker = Thread.CurrentThread.ManagedThreadId;
         int madeHere = 0, begunBeforeSeen = 0;
+        var begun = new ConcurrentQueue<int>();
         MadeIslands.Making = key =>
         {
+            begun.Enqueue(key);
             if (Thread.CurrentThread.ManagedThreadId == asker) Interlocked.Increment(ref madeHere);
             if (!outlinesSeen.IsSet) Interlocked.Increment(ref begunBeforeSeen);
             outlinesSeen.Wait(System.TimeSpan.FromSeconds(120));
@@ -55,8 +60,10 @@ public class MadeIslandsBackgroundTests
         var clock = Stopwatch.StartNew();
         int changes = IslandPlan.Changes;
         double coarseAt = -1;
-        while (clock.Elapsed.TotalSeconds < WaitSeconds)
+        int CityBegun() => begun.Take(MostJobs).Count(key => (source.CentreOf(1, key) - city).magnitude < 1f);
+        while (clock.Elapsed.TotalSeconds < HungSeconds)
         {
+            if (begun.Count >= MostJobs) Assert.That(CityBegun(), Is.EqualTo(CityJobs), $"the city nearest the focus made coarse and whole within the worker's first {MostJobs} jobs");
             IslandPlan.Near(1, city, 3000f, near);
             var now = near.Find(p => (p.centre - city).magnitude < 1f);
             if (now.coarse && coarseAt < 0)
@@ -72,11 +79,11 @@ public class MadeIslandsBackgroundTests
                 Assert.That(IslandPlan.Changes, Is.GreaterThan(changes));
                 Assert.That(source.Failed, Is.Null);
                 Assert.That(madeHere, Is.EqualTo(0), "every island made on the island maker's worker");
-                TestContext.Out?.WriteLine($"asked {all.Count} islands: {standIns} stand-ins (and {all.Count - sourced.Count} hand-made), {samples} peak samples, none made on the asker's thread; coarse in {coarseAt:0.0} s, whole in {clock.Elapsed.TotalSeconds:0.0} s, {source.Made} made, {source.Waiting} waiting");
+                TestContext.Out?.WriteLine($"asked {all.Count} islands: {standIns} stand-ins (and {all.Count - sourced.Count} hand-made), {samples} peak samples, none made on the asker's thread; coarse in {coarseAt:0.0} s, whole in {clock.Elapsed.TotalSeconds:0.0} s, {source.Made} made, {source.Waiting} waiting, {begun.Count} jobs begun");
                 return;
             }
             System.Threading.Thread.Sleep(100);
         }
-        Assert.Fail($"the city not made in {WaitSeconds:0} s (the Mac waits twice the PC's 120 s, T147: alone its Editor makes the city in about 50 s against the PC core's 39.9 s, and inside the whole Editor set it missed 120 s; {source.Made} made, {source.Waiting} waiting, failed: {source.Failed?.Message})");
+        Assert.Fail($"the island maker's worker hung: the city not made in {HungSeconds:0} s ({begun.Count} jobs begun, {source.Made} made, {source.Waiting} waiting, failed: {source.Failed?.Message})");
     }
 }
