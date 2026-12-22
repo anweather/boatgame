@@ -7,7 +7,7 @@ public static class CloudGold
 
     public const float WholeBelow = 0.12f, GoneAbove = 0.34f, NightBelow = -0.12f, DarkBelow = -0.04f;
 
-    public const float SkyLightKept = 0.3f, SunHarder = 2.8f, Richer = 1f;
+    public const float SkyLightKept = 0.22f, SunHarder = 2.8f, Richer = 1f;
 
     public static float Strength(string[] args)
     {

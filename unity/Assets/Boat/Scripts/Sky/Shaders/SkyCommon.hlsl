@@ -994,13 +994,22 @@ float3 FarCloudMeltsInto(float3 d, float3 behind, float3 own)
 static const float CloudSeenNowhere = 1.0e7;
 static float CloudSeenAt = CloudSeenNowhere;
 
-static const float3 GoldLight = float3(1.0, 0.52, 0.13);
+static const float3 GoldLight = float3(1.0, 0.5, 0.13);
+static const float GoldShoulder = 0.62, GoldShoulderSpan = 0.3;
 static const float GoldStormFrom = 0.16, GoldStormGone = 0.36, GoldStormyFrom = 0.02, GoldStormyGone = 0.15;
 
 float3 Golden(float3 c, float gold)
 {
     float most = max(c.r, max(c.g, c.b));
     return lerp(c, GoldLight * most, _CloudGold.w * gold) * lerp(1.0, _CloudGold.z, gold);
+}
+
+float3 GoldHeld(float3 c, float gold)
+{
+    float most = max(c.r, max(c.g, c.b));
+    if (most <= GoldShoulder) return c;
+    float held = GoldShoulder + GoldShoulderSpan * (1.0 - exp(-(most - GoldShoulder) / GoldShoulderSpan));
+    return c * lerp(1.0, held / most, gold);
 }
 
 float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
@@ -1078,6 +1087,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             }
             float3 l = sunHere * _CloudLight * (sunlit + seep * body * lerp(1.0, _CloudGold.y, gold)) * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y) * (1.0 - breaks)) * (1.0 - MurkSun * _StormMurk) + ambient + FlashInCloud(p)
                 + underGlow * exp(-BreakGlowThrough * od) * saturate(1.0 - local * 3.0);
+            [branch] if (gold > 0.0) l = GoldHeld(l, gold);
             float sigma = dens * _CloudDensity;
             float tr = exp(-sigma * ds);
             light += transmit * l * (1.0 - tr);
