@@ -72,12 +72,12 @@ was not tried here.
 
 ## How to see it
 
-The views file is `tools/views/far/e1544-warped-ground-views.txt`: each island from the deck 2 km off its middle
+The views file is `docs/research/experiments/1544-warped-ground/views.txt`: each island from the deck 2 km off its middle
 (through a narrow lens) and 500 m off it.
 
-    node tools/views/views.mjs tools/views/far/e1544-warped-ground-views.txt <folder>/off --game -made-islands
-    node tools/views/views.mjs tools/views/far/e1544-warped-ground-views.txt <folder>/smooth --game -made-islands --game -warped-ground
-    node tools/views/views.mjs tools/views/far/e1544-warped-ground-views.txt <folder>/cells --game -made-islands --game -warped-ground-cells
+    node tools/views/views.mjs docs/research/experiments/1544-warped-ground/views.txt <folder>/off --game -made-islands
+    node tools/views/views.mjs docs/research/experiments/1544-warped-ground/views.txt <folder>/smooth --game -made-islands --game -warped-ground
+    node tools/views/views.mjs docs/research/experiments/1544-warped-ground/views.txt <folder>/cells --game -made-islands --game -warped-ground-cells
 
 **Verdict: dropped. From the deck the pushed islands read as the same islands, slid a little; the ridges don't bend and the flanks don't crease where it shows.**
 
