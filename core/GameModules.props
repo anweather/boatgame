@@ -416,6 +416,7 @@
     <GameModuleFile Include="$(Game)Far/WorldShapes.cs"                                  Module="far" />
     <GameModuleFile Include="$(Game)Sky/AfternoonStorms.cs"                              Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Calm.cs"                                         Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/CirrusGrid.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudNoise.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Fog.cs"                                          Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FogWallLook.cs"                                  Module="sky" />
