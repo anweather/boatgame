@@ -1,0 +1,32 @@
+# off: node tools/views/views.mjs tools/views/sea/e1127-land-litter-views.txt <folder>/off --size 1920x1080 --game -views-saved --game 1920x1080
+# on:  node tools/views/views.mjs tools/views/sea/e1127-land-litter-views.txt <folder>/on --size 1920x1080 --game -views-saved --game 1920x1080 --game -land-litter
+# Land's litter (experiment #1127): the forest island's litter on seed 1, seen 0.5, 2 and 4 km down the drift from the island's downwind shore, looking back at the
+# island, from a raft's deck (1.9 m over the sea) and the ship's wheel (6.7 m), at wind 1 and 3, in clear air and in the haze before a fog (you see 3 km). The two films
+# (6 s each) are for flicker. No boat stands in the views: the camera is set at its eye's height. Look at the pictures whole, 1920x1080: a smaller copy hides what is asked.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+half-km-raft-w1-clear  12  xyz:2973,1.9,-5036  250  -3  60  overcast=0.2,mid=0,fog=0,wind=1,windto=70  -  -
+half-km-raft-w1-haze   12  xyz:2973,1.9,-5036  250  -3  60  overcast=0.2,mid=0,fog=0.348,wind=1,windto=70  -  -
+half-km-raft-w3-clear  12  xyz:2973,1.9,-5036  250  -3  60  overcast=0.2,mid=0,fog=0,wind=3,windto=70  -  -
+half-km-raft-w3-haze   12  xyz:2973,1.9,-5036  250  -3  60  overcast=0.2,mid=0,fog=0.348,wind=3,windto=70  -  -
+half-km-wheel-w1-clear  12  xyz:2973,6.7,-5036  250  -3  60  overcast=0.2,mid=0,fog=0,wind=1,windto=70  -  -
+half-km-wheel-w1-haze   12  xyz:2973,6.7,-5036  250  -3  60  overcast=0.2,mid=0,fog=0.348,wind=1,windto=70  -  -
+half-km-wheel-w3-clear  12  xyz:2973,6.7,-5036  250  -3  60  overcast=0.2,mid=0,fog=0,wind=3,windto=70  -  -
+half-km-wheel-w3-haze   12  xyz:2973,6.7,-5036  250  -3  60  overcast=0.2,mid=0,fog=0.348,wind=3,windto=70  -  -
+two-km-raft-w1-clear  12  xyz:4383,1.9,-4522  250  -3  60  overcast=0.2,mid=0,fog=0,wind=1,windto=70  -  -
+two-km-raft-w1-haze   12  xyz:4383,1.9,-4522  250  -3  60  overcast=0.2,mid=0,fog=0.348,wind=1,windto=70  -  -
+two-km-raft-w3-clear  12  xyz:4383,1.9,-4522  250  -3  60  overcast=0.2,mid=0,fog=0,wind=3,windto=70  -  -
+two-km-raft-w3-haze   12  xyz:4383,1.9,-4522  250  -3  60  overcast=0.2,mid=0,fog=0.348,wind=3,windto=70  -  -
+two-km-wheel-w1-clear  12  xyz:4383,6.7,-4522  250  -3  60  overcast=0.2,mid=0,fog=0,wind=1,windto=70  -  -
+two-km-wheel-w1-haze   12  xyz:4383,6.7,-4522  250  -3  60  overcast=0.2,mid=0,fog=0.348,wind=1,windto=70  -  -
+two-km-wheel-w3-clear  12  xyz:4383,6.7,-4522  250  -3  60  overcast=0.2,mid=0,fog=0,wind=3,windto=70  -  -
+two-km-wheel-w3-haze   12  xyz:4383,6.7,-4522  250  -3  60  overcast=0.2,mid=0,fog=0.348,wind=3,windto=70  -  -
+four-km-raft-w1-clear  12  xyz:6287,1.9,-3905  250  -3  60  overcast=0.2,mid=0,fog=0,wind=1,windto=70  -  -
+four-km-raft-w1-haze   12  xyz:6287,1.9,-3905  250  -3  60  overcast=0.2,mid=0,fog=0.348,wind=1,windto=70  -  -
+four-km-raft-w3-clear  12  xyz:6287,1.9,-3905  250  -3  60  overcast=0.2,mid=0,fog=0,wind=3,windto=70  -  -
+four-km-raft-w3-haze   12  xyz:6287,1.9,-3905  250  -3  60  overcast=0.2,mid=0,fog=0.348,wind=3,windto=70  -  -
+four-km-wheel-w1-clear  12  xyz:6287,6.7,-3905  250  -3  60  overcast=0.2,mid=0,fog=0,wind=1,windto=70  -  -
+four-km-wheel-w1-haze   12  xyz:6287,6.7,-3905  250  -3  60  overcast=0.2,mid=0,fog=0.348,wind=1,windto=70  -  -
+four-km-wheel-w3-clear  12  xyz:6287,6.7,-3905  250  -3  60  overcast=0.2,mid=0,fog=0,wind=3,windto=70  -  -
+four-km-wheel-w3-haze   12  xyz:6287,6.7,-3905  250  -3  60  overcast=0.2,mid=0,fog=0.348,wind=3,windto=70  -  -
+half-km-raft-film    12  xyz:2973,1.9,-5036  250  -3  60  overcast=0.2,mid=0,fog=0,wind=1,windto=70,film=6,png=1  -  -
+two-km-raft-film     12  xyz:4383,1.9,-4522  250  -3  60  overcast=0.2,mid=0,fog=0,wind=1,windto=70,film=6,png=1  -  -

@@ -1,0 +1,35 @@
+# off: node tools/views/views.mjs tools/views/sea/e1324-slack-weed-views.txt <folder>/off --size 1920x1080 --game -views-saved --game 1920x1080
+# on:  node tools/views/views.mjs tools/views/sea/e1324-slack-weed-views.txt <folder>/on --size 1920x1080 --game -views-saved --game 1920x1080 --game -slack-weed
+# Slack weed (experiment #1324): the slack over the belts' edge 6 km north of home on seed 1, looking north, from 2 km outside the slack's edge (3.5 km from the belts'
+# edge: no weed near), at the slack's edge (1.5 km) and inside, over the belts' edge, from a raft's deck (1.9 m over the sea) and the ship's wheel (6.7 m), at wind 1 and 3, in
+# clear air and in the haze before a fog; then from the crow's nest (14.9 m), and a film (6 s) for flicker. The two places with weed were chosen for a row 60 to 200 m
+# ahead: most of the slack has none so near. No boat stands in the views. Look at the pictures whole, 1920x1080: a smaller copy hides what is asked.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+outside-raft-w1-clear  12  xyz:175,1.9,2854  0  -3  60  overcast=0.2,mid=0,fog=0,wind=1,windto=70  -  -
+outside-raft-w1-haze   12  xyz:175,1.9,2854  0  -3  60  overcast=0.2,mid=0,fog=0.348,wind=1,windto=70  -  -
+outside-raft-w3-clear  12  xyz:175,1.9,2854  0  -3  60  overcast=0.2,mid=0,fog=0,wind=3,windto=70  -  -
+outside-raft-w3-haze   12  xyz:175,1.9,2854  0  -3  60  overcast=0.2,mid=0,fog=0.348,wind=3,windto=70  -  -
+outside-wheel-w1-clear  12  xyz:175,6.7,2854  0  -3  60  overcast=0.2,mid=0,fog=0,wind=1,windto=70  -  -
+outside-wheel-w1-haze   12  xyz:175,6.7,2854  0  -3  60  overcast=0.2,mid=0,fog=0.348,wind=1,windto=70  -  -
+outside-wheel-w3-clear  12  xyz:175,6.7,2854  0  -3  60  overcast=0.2,mid=0,fog=0,wind=3,windto=70  -  -
+outside-wheel-w3-haze   12  xyz:175,6.7,2854  0  -3  60  overcast=0.2,mid=0,fog=0.348,wind=3,windto=70  -  -
+edge-raft-w1-clear  12  xyz:175,1.9,4854  0  -3  60  overcast=0.2,mid=0,fog=0,wind=1,windto=70  -  -
+edge-raft-w1-haze   12  xyz:175,1.9,4854  0  -3  60  overcast=0.2,mid=0,fog=0.348,wind=1,windto=70  -  -
+edge-raft-w3-clear  12  xyz:175,1.9,4854  0  -3  60  overcast=0.2,mid=0,fog=0,wind=3,windto=70  -  -
+edge-raft-w3-haze   12  xyz:175,1.9,4854  0  -3  60  overcast=0.2,mid=0,fog=0.348,wind=3,windto=70  -  -
+edge-wheel-w1-clear  12  xyz:175,6.7,4854  0  -3  60  overcast=0.2,mid=0,fog=0,wind=1,windto=70  -  -
+edge-wheel-w1-haze   12  xyz:175,6.7,4854  0  -3  60  overcast=0.2,mid=0,fog=0.348,wind=1,windto=70  -  -
+edge-wheel-w3-clear  12  xyz:175,6.7,4854  0  -3  60  overcast=0.2,mid=0,fog=0,wind=3,windto=70  -  -
+edge-wheel-w3-haze   12  xyz:175,6.7,4854  0  -3  60  overcast=0.2,mid=0,fog=0.348,wind=3,windto=70  -  -
+inside-raft-w1-clear  12  xyz:1300,1.9,6458  0  -3  60  overcast=0.2,mid=0,fog=0,wind=1,windto=70  -  -
+inside-raft-w1-haze   12  xyz:1300,1.9,6458  0  -3  60  overcast=0.2,mid=0,fog=0.348,wind=1,windto=70  -  -
+inside-raft-w3-clear  12  xyz:1300,1.9,6458  0  -3  60  overcast=0.2,mid=0,fog=0,wind=3,windto=70  -  -
+inside-raft-w3-haze   12  xyz:1300,1.9,6458  0  -3  60  overcast=0.2,mid=0,fog=0.348,wind=3,windto=70  -  -
+inside-wheel-w1-clear  12  xyz:1300,6.7,6458  0  -3  60  overcast=0.2,mid=0,fog=0,wind=1,windto=70  -  -
+inside-wheel-w1-haze   12  xyz:1300,6.7,6458  0  -3  60  overcast=0.2,mid=0,fog=0.348,wind=1,windto=70  -  -
+inside-wheel-w3-clear  12  xyz:1300,6.7,6458  0  -3  60  overcast=0.2,mid=0,fog=0,wind=3,windto=70  -  -
+inside-wheel-w3-haze   12  xyz:1300,6.7,6458  0  -3  60  overcast=0.2,mid=0,fog=0.348,wind=3,windto=70  -  -
+outside-nest-w1-clear  12  xyz:175,14.9,2854  0  -6  60  overcast=0.2,mid=0,fog=0,wind=1,windto=70  -  -
+edge-nest-w1-clear  12  xyz:175,14.9,4854  0  -6  60  overcast=0.2,mid=0,fog=0,wind=1,windto=70  -  -
+inside-nest-w1-clear  12  xyz:1300,14.9,6458  0  -6  60  overcast=0.2,mid=0,fog=0,wind=1,windto=70  -  -
+inside-raft-film     12  xyz:1300,1.9,6458  0  -3  60  overcast=0.2,mid=0,fog=0,wind=1,windto=70,film=6,png=1  -  -
