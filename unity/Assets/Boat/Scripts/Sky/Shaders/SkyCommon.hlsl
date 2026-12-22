@@ -732,7 +732,7 @@ static const float GatherScale = 0.2, GatherShift = 7000.0, GatherTall = 0.5, Ga
 static const float GatherWobble = 700.0, GatherWobbleSize = 2000.0, GatherWobbleTurns = 9.0;
 static const float FluffLightEdge = 1.5, FluffSteps = 5.0, FluffMipMost = 1.0, FluffLightStep = 150.0, FluffTiny = 120.0, FluffTinyTill = 6000.0, FluffEatsFar = 0.7, FluffEatsNear = 5000.0, FluffEatsFarFrom = 22000.0, FluffErodeSharp = 1.0, FluffStride = 2.0;
 static const float FluffMass = 2400.0, FluffMassShare = 0.62, FluffInside = 1.0, FluffEdge = 5.0, FluffFloor = 0.75;
-static const float FluffSharp = 0.5, FluffBulge = 0.4, FluffShade = 0.3, FluffHollow = 0.8, FluffBig = 1500.0, FluffSmall = 300.0, FluffEats = 1.3, FluffSmallTill = 15000.0, FluffBigTill = 80000.0, FluffTower = 0.5, FluffFarErodeKept = 0.3, FluffFarErodeFrom = 8000.0, FluffFarErodeTo = 25000.0;
+static const float FluffSharp = 0.5, FluffBulge = 0.4, FluffShade = 0.3, FluffHollow = 0.8, FluffBig = 1500.0, FluffSmall = 300.0, FluffEats = 1.3, FluffSmallTill = 15000.0, FluffBigTill = 80000.0, FluffTower = 0.5, FluffTowerTaper = 0.75, FluffTowerDome = 1.6, FluffNoonDeepest = 2.5, FluffFarErodeKept = 0.3, FluffFarErodeFrom = 8000.0, FluffFarErodeTo = 25000.0;
 
 float FluffShown(float stepLong, float size)
 {
@@ -908,6 +908,12 @@ float Density(float3 p, float dist, out float local, out float storm)
         side = lerp(side, saturate((side - TallTaper * local * local) / TallSoftSide), tall);
     [branch] if (_CloudSea > 0.0)
         side = lerp(side, saturate((side - SeaDome * local * local) / (1.0 - SeaDome * 0.5)), saturate(_CloudSea) * (1.0 - tall));
+    [branch] if (gather > 0.0 && mountain > 0.0)
+    {
+        float rising = saturate(mountain) * FluffTower * gather * type;
+        side = lerp(side, saturate((side - FluffTowerTaper * local * local) / (1.0 - FluffTowerTaper * 0.5)), rising);
+        roof = lerp(roof, pow(saturate(1.0 - local), FluffTowerDome), rising);
+    }
     float envelope = side * roof * saturate((layer - bottom - curl) / lerp(0.012, BaseSoft, heaped));
     float towerCarved = towerRim > 0.0 ? stormy : 0.0;
     float carve = lerp(lerp(lerp(0.5, 0.8, type), 0.7, tall), lerp(StormCarveLight, 0.7, StormSize(dark)), towerCarved);
@@ -1128,6 +1134,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
         {
             float od = TowardSun(p, sun, inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3);
             od *= 1.0 + FluffShade * saturate(_CloudFluff) * (1.0 - storm) * smoothstep(0.3, 1.5, od);
+            [branch] if (_CloudFluff > 0.0) od = lerp(od, min(od, FluffNoonDeepest), saturate(_CloudFluff) * smoothstep(0.3, 0.7, sun.y) * (1.0 - storm));
             float kept = 1.0 - (1.0 - RimBodyKept) * rim * (1.0 - storm);
             [branch] if (rim > 0.0) od *= 1.0 + RimDeepens * rim * (1.0 - storm);
             float sunlit = max(exp(-od), lerp(0.65, FluffFloor, saturate(_CloudFluff)) * exp(-0.22 * od) * body * kept) * phase;
