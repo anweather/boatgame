@@ -4,7 +4,33 @@
 a narrow city street take less light from the sky by how much of the sky they see? Then a cove under a 40 m face or a
 lane between tall houses would read deep and shaded. Today the ground there takes the whole sky's light.
 
-**Verdict: pending the sheet.** The code is built and tested outside Unity. Nobody has looked at it in a build yet.
+**Verdict: it works where the ground itself makes the walls, but it is slight, and it misses the cliffs that matter most.**
+The sheet is `sheet.jpg` (off on the left, on on the right; the views are `tools/views/near/e1536-sky-open-views.txt`, Mac, 2026-12-22).
+
+| place | the lower half's brightness, on against off |
+|---|---|
+| the valley isle's valley floor (the map 0.5 there), grey sky | -4.7% (west -4.4%) |
+| the same, sun | -3.1% (west -2.8%) |
+| the same valley from 70 m up, grey sky | -9.2% |
+| the same, sun | -6.4% |
+| the forest island's stream gully, grey sky | -6.2% (sun -2.4%) |
+| the forest island's cove, grey sky | -0.5% |
+| the fall's foot under the forest island's cliff, grey sky | -0.2% |
+| under the sea cliff's overhang, and the sea cliff from 50 m off | 0.0% |
+
+- **Where the ground makes the walls** (the valley isle's valley, the gully), the floor darkens by 3 to 9%. The difference
+  pictures show the darkening on the valley's floor and not on its rims. By eye at full size it is just visible side by side,
+  not on its own.
+- That is far less than the map's 0.5 would suggest. Only the sky's share of the light is cut (`SampleSH`); the sun's,
+  the bounce's and the haze's are not. In shade under a grey sky the sky is most of the light, yet the floor still lost
+  only about a tenth.
+- **The forest island's cliffs are not in the ground's heights.** They are cut rock of their own (`CliffRockStep`, C185),
+  with holes cut in the ground for them. The map can't see them, so the cove and the fall's foot under a 40 m face are
+  unchanged. Seeing them would mean adding the cut rock's top to the heights the map reads.
+- **With the switch off**, nothing is made and no picture moves: the off take is the same as before the change.
+- The two `-sun` views under the overhang and of the sea cliff were taken before every far shape was made, in both takes
+  alike.
+- **Not done:** the city street (below). The sea near shore is untouched too.
 
 ## What was built (the issue's small version)
 
