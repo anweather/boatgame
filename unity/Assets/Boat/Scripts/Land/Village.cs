@@ -49,7 +49,7 @@ public partial class Village : MonoBehaviour
     Transform glow;
     Mesh glowMesh, torchGlowMesh;
     MaterialPropertyBlock glowTint;
-    public const float GlowHigh = 4f, ClearGlowHigh = 1f, ClearGlowLeast = 1.2f, ClearGlowWide = 0.0025f, GlowLowInFog = 1.2f, GlowRisesInFog = 0.3f, TorchGlow = 0.5f, TorchGlowWide = 0.6f;
+    public const float GlowHigh = VillageLights.GlowHigh, ClearGlowHigh = VillageLights.ClearGlowHigh, ClearGlowLeast = VillageLights.ClearGlowLeast, ClearGlowWide = VillageLights.ClearGlowWide, GlowLowInFog = VillageLights.GlowLowInFog, GlowRisesInFog = VillageLights.GlowRisesInFog, TorchGlow = 0.5f, TorchGlowWide = 0.6f;
     static readonly int TintId = Shader.PropertyToID("_Tint");
     readonly Color[] glowColors = new Color[4];
     readonly Vector4[] fireAt = new Vector4[4];
@@ -135,13 +135,13 @@ public partial class Village : MonoBehaviour
         var fuel = new List<Transform>();
         for (int i = 0; i < 3; i++)
         {
-            var along = Quaternion.Euler(0f, i * 60f, 72f) * Vector3.up * 0.55f;
-            fuel.Add(BuildingKit.Beam(transform, middle + Vector3.up * 0.22f - along, middle + Vector3.up * 0.22f + along, 0.13f, name: "Fire log"));
+            VillageLights.FireLog(middle, i, out var from, out var to);
+            fuel.Add(BuildingKit.Beam(transform, from, to, 0.13f, name: "Fire log"));
         }
         for (int i = 0; i < FireSticks; i++)
         {
-            var round = Quaternion.Euler(0f, i * 360f / FireSticks + 25f * Hash(40 + i), 0f) * Vector3.forward;
-            fuel.Add(BuildingKit.Beam(transform, middle + round * (0.5f + 0.08f * Hash(50 + i)) + Vector3.up * 0.04f, middle + round * 0.07f + Vector3.up * (0.95f + 0.2f * Hash(60 + i)), 0.075f, name: "Fire stick"));
+            VillageLights.FireStick(seed, FireSticks, middle, i, out var from, out var to);
+            fuel.Add(BuildingKit.Beam(transform, from, to, 0.075f, name: "Fire stick"));
         }
         Burns(middle, fuel);
         for (int i = 0; i < VillageLayout.Logs; i++)
@@ -238,7 +238,7 @@ public partial class Village : MonoBehaviour
         if (fires.Count == 0) return;
         foreach (var (ps, at) in allSmokes) Carry(ps, at);
         float hour = theSky.Here ? theSky.Hour : 12f;
-        bool lit = hour < 6.4f || hour > 17.6f;
+        bool lit = VillageLights.Lit(hour);
         Lit = lit;
         float t = (float)(GameClock.Now % 1000.0);
         var cam = Camera.main;
@@ -292,7 +292,7 @@ public partial class Village : MonoBehaviour
             float flicker = Flicker(t, i + 11);
             light.intensity = (size >= HearthSize ? HearthBright : LampBright) * flicker;
         }
-        float day = Mathf.Clamp01((hour - DaylightFrom) / DaylightRises) * Mathf.Clamp01((DaylightTo - hour) / DaylightRises);
+        float day = VillageLights.Day(hour);
         var eye = cam != null ? cam.transform.position : Fire;
         for (int i = 0; i < daylit.Count; i++)
         {
@@ -306,7 +306,7 @@ public partial class Village : MonoBehaviour
         if (glow != null && cam != null)
         {
             float far = (cam.transform.position - Fire).magnitude;
-            float clear = lit ? Mathf.Clamp01((seenFrom - far) / 400f) * Mathf.Clamp01((far - 80f) / 200f) : 0f;
+            float clear = VillageLights.ClearGlow(lit, seenFrom, far);
             float fogged = 0f, wide = 0f, held = 0f;
             if (sky != null)
             {
@@ -318,11 +318,10 @@ public partial class Village : MonoBehaviour
             glow.gameObject.SetActive(shows > 0.001f);
             if (shows > 0.001f)
             {
-                float k = fogged / Mathf.Max(clear + fogged, 1e-4f);
-                float high = Mathf.Lerp(ClearGlowHigh, GlowHigh, held), across = Mathf.Lerp(Mathf.Max(ClearGlowLeast, far * ClearGlowWide), Mathf.Max(4f, far * 0.022f), held);
-                glow.SetPositionAndRotation(Fire + Vector3.up * Mathf.Lerp(high, Mathf.Max(GlowLowInFog, wide * GlowRisesInFog), k), cam.transform.rotation);
-                glow.localScale = Vector3.one * Mathf.Lerp(across, wide, k);
-                var c = new Color(1f, 0.55f, 0.2f, shows * (0.8f + 0.2f * Mathf.Sin(t * 7.3f)));
+                VillageLights.Glow(clear, fogged, wide, held, far, out float glowUp, out float glowSize);
+                glow.SetPositionAndRotation(Fire + Vector3.up * glowUp, cam.transform.rotation);
+                glow.localScale = Vector3.one * glowSize;
+                var c = VillageLights.GlowColor(shows, t);
                 for (int i = 0; i < 4; i++) glowColors[i] = c;
                 glowMesh.SetColors(glowColors);
             }
@@ -330,8 +329,6 @@ public partial class Village : MonoBehaviour
         if (cam != null && sky != null) TorchGlows(cam.transform, sky);
         Shader.SetGlobalColor(FireColorId, new Color(1f, 0.5f, 0.17f));
     }
-
-    float Hash(int i) => Seeded.Sine(seed * 131 + i);
 
     Transform Round(string name, Material m, Vector3 at, float thickness, float length, Quaternion turn, bool solid)
     {

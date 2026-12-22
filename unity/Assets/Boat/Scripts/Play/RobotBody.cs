@@ -32,7 +32,6 @@ public class RobotBody : MonoBehaviour
     bool swims;
     float moving, phase, tilt;
 
-    const float StrokeSeconds = 1.3f, TreadSeconds = 2.2f, ReachOut = 0.55f, Sweep = 0.45f, Kick = 0.4f, Lean = 58f, Lift = 0.3f;
     readonly Transform[] upperArm = new Transform[2], lowerArm = new Transform[2], hand = new Transform[2];
     readonly Transform[] middle = new Transform[2], index = new Transform[2], little = new Transform[2];
     readonly Transform[] upperLeg = new Transform[2], lowerLeg = new Transform[2], foot = new Transform[2];
@@ -244,29 +243,7 @@ public class RobotBody : MonoBehaviour
 
     static Mesh Tube(float top, float foot, float high, bool inside = true)
     {
-        const int sides = 16;
-        var verts = new Vector3[(sides + 1) * 2];
-        var normals = new Vector3[verts.Length];
-        var uvs = new Vector2[verts.Length];
-        int each = inside ? 12 : 6;
-        var tris = new int[sides * each];
-        for (int i = 0; i <= sides; i++)
-        {
-            float a = i / (float)sides * Mathf.PI * 2f;
-            var round = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-            verts[i * 2] = round * top;
-            verts[i * 2 + 1] = round * foot + Vector3.down * high;
-            normals[i * 2] = normals[i * 2 + 1] = (round + Vector3.up * ((foot - top) / Mathf.Max(high, 0.01f))).normalized;
-            uvs[i * 2] = new Vector2(i / (float)sides * 3f, 1f);
-            uvs[i * 2 + 1] = new Vector2(i / (float)sides * 3f, 0f);
-        }
-        for (int i = 0; i < sides; i++)
-        {
-            int v = i * 2, t = i * each;
-            tris[t] = v; tris[t + 1] = v + 2; tris[t + 2] = v + 1; tris[t + 3] = v + 1; tris[t + 4] = v + 2; tris[t + 5] = v + 3;
-            if (!inside) continue;
-            tris[t + 6] = v; tris[t + 7] = v + 1; tris[t + 8] = v + 2; tris[t + 9] = v + 1; tris[t + 10] = v + 3; tris[t + 11] = v + 2;
-        }
+        BodyPose.Tube(top, foot, high, inside, out var verts, out var normals, out var uvs, out var tris);
         var mesh = new Mesh { name = "Tube", hideFlags = HideFlags.DontSave, vertices = verts, normals = normals, uv = uvs, triangles = tris };
         mesh.RecalculateBounds();
         return mesh;
@@ -288,38 +265,35 @@ public class RobotBody : MonoBehaviour
         onEdge = edge;
         if (Rest.Seated(resting)) speed = 0f;
         float dt = GameClock.Step;
-        pace = Mathf.Lerp(pace, speed, 1f - Mathf.Exp(-dt / 0.15f));
-        float w = swimming ? 0f : Mathf.Clamp01(pace / 2f) * (1f - Mathf.Clamp01((pace - 2f) / 3f)), r = swimming ? 0f : Mathf.Clamp01((pace - 2f) / 3f);
+        pace = BodyPose.Paced(pace, speed, dt);
+        BodyPose.Blend(pace, swimming, out float w, out float r);
         mixer.SetInputWeight(0, 1f - w - r);
         mixer.SetInputWeight(1, w);
         mixer.SetInputWeight(2, r);
         float shows = Rest.Seated(resting) ? Hurry.BodyPace(GameClock.Multiplier) : 1f;
         idle.SetSpeed(shows);
         run.SetSpeed(shows);
-        walk.SetSpeed(Mathf.Clamp(pace / 1.6f, 0.6f, 1.6f) * shows);
+        walk.SetSpeed(BodyPose.WalkSpeed(pace, shows));
 
         var facing = Quaternion.Euler(0f, yaw, 0f);
-        transform.SetPositionAndRotation(eyes - Vector3.up * (EyeHeight - (swimming ? 0f : crouch)) - facing * new Vector3(0f, 0f, back), facing);
+        transform.SetPositionAndRotation(BodyPose.Stood(eyes, EyeHeight, swimming, crouch, facing, back), facing);
         if (Rest.Seated(resting)) KeepOnDeck();
         swims = swimming && !headFirst.HasValue;
         if (headFirst.HasValue)
         {
-            var along = headFirst.Value.normalized;
-            var chestTo = Vector3.ProjectOnPlane(Vector3.down, along);
-            if (chestTo.sqrMagnitude < 1e-3f) chestTo = facing * Vector3.back;
-            var laidOut = Quaternion.LookRotation(chestTo.normalized, along);
-            transform.SetPositionAndRotation(eyes - laidOut * new Vector3(0f, EyeHeight, 0f), laidOut);
-            var across = Vector3.Cross(along, chestTo.normalized);
-            left = flying ? eyes - along * 0.7f - across * 0.5f - chestTo * 0.06f : eyes + along * 0.72f - across * 0.07f;
-            right = flying ? eyes - along * 0.7f + across * 0.5f - chestTo * 0.06f : eyes + along * 0.72f + across * 0.07f;
+            var laidOut = BodyPose.LaidOut(headFirst.Value, facing, out var along, out var chestTo);
+            transform.SetPositionAndRotation(BodyPose.LaidOutAt(eyes, laidOut, EyeHeight), laidOut);
+            BodyPose.HeadFirstHands(eyes, along, chestTo, flying, out var leftHand, out var rightHand);
+            left = leftHand;
+            right = rightHand;
         }
-        moving = Mathf.MoveTowards(moving, swims ? Mathf.Clamp01(pace / 1.2f) : 0f, dt * 2f);
-        tilt = swimming ? Mathf.Clamp(pitch, 0f, 70f) * 0.55f : 0f;
+        moving = BodyPose.Moving(moving, swims, pace, dt);
+        tilt = BodyPose.Tilt(swimming, pitch);
         stride = crouch;
         if (resting == Rest.Pose.Lying)
         {
             var along = facing * Vector3.forward;
-            transform.SetPositionAndRotation(eyes + along * (EyeHeight - LieHead) - Vector3.up * (Rest.LieEyes - Rest.Lies), Quaternion.LookRotation(Vector3.up, -along));
+            transform.SetPositionAndRotation(BodyPose.LyingAt(eyes, along, EyeHeight, LieHead, Rest.LieEyes, Rest.Lies), Quaternion.LookRotation(Vector3.up, -along));
             stride = 0f;
         }
         hands[0] = left;
@@ -362,7 +336,7 @@ public class RobotBody : MonoBehaviour
         }
         var along = middle[i].position - wrist;
         var across = index[i].position - little[i].position;
-        facing = (i == 0 ? -1f : 1f) * Vector3.Cross(along, across).normalized;
+        facing = BodyPose.PalmFacing(i, along, across);
         return wrist + along * PalmAlong;
     }
 
@@ -380,8 +354,8 @@ public class RobotBody : MonoBehaviour
         HeadLeanedBy = Vector3.zero;
         if (swims && chest != null)
         {
-            phase = (phase + GameClock.Step / Mathf.Lerp(TreadSeconds, StrokeSeconds, moving)) % 1f;
-            hips.SetPositionAndRotation(hips.position + Vector3.up * (Lift * moving), Quaternion.AngleAxis(Mathf.Min(Lean * moving + tilt, 100f), transform.right) * hips.rotation);
+            phase = BodyPose.SwimPhase(phase, GameClock.Step, moving);
+            hips.SetPositionAndRotation(hips.position + Vector3.up * BodyPose.HipsLift(moving), Quaternion.AngleAxis(BodyPose.HipsLean(moving, tilt), transform.right) * hips.rotation);
             for (int i = 0; i < 2; i++)
             {
                 float sign = i == 0 ? -1f : 1f;
@@ -446,12 +420,12 @@ public class RobotBody : MonoBehaviour
     {
         if (Deck == null) return at;
         float top = Deck.Look.CrossBeamTopOver(at, ShinRound) + FootOverSole;
-        return top > at.y ? new Vector3(at.x, top, at.z) : at;
+        return BodyPose.Onto(at, top);
     }
 
     public const float CrouchedHipsLowest = 0.32f, SeatedHipsLowest = 0.2f, MostLeanOver = 75f;
 
-    float HipsDown(float wanted, float lowest) => Mathf.Clamp(hips.position.y - (transform.position.y + lowest), 0f, wanted);
+    float HipsDown(float wanted, float lowest) => BodyPose.HipsDown(hips.position.y, transform.position.y, wanted, lowest);
 
     float ReachedOver()
     {
@@ -460,7 +434,7 @@ public class RobotBody : MonoBehaviour
         {
             if (!hands[i].HasValue || upperArm[i] == null) continue;
             var to = hands[i].Value - upperArm[i].position;
-            if (Vector3.Dot(to, transform.forward) > 0f) over = Mathf.Max(over, to.magnitude - ArmLength(i) * ReachUsed);
+            over = BodyPose.ReachedOver(over, to, transform.forward, ArmLength(i), ReachUsed);
         }
         return over;
     }
@@ -470,17 +444,15 @@ public class RobotBody : MonoBehaviour
     void LeanOver(float drop, float reachOver = 0f)
     {
         if (drop <= 0.001f && reachOver <= 0.001f || spine == null || neck == null) return;
-        float tall = Mathf.Max(0.2f, neck.position.y - spine.position.y);
-        float angle = drop > 0.001f ? Mathf.Acos(Mathf.Clamp(1f - drop / tall, -1f, 1f)) * Mathf.Rad2Deg : 0f;
-        if (reachOver > 0.001f) angle = Mathf.Max(angle, Mathf.Asin(Mathf.Clamp01(reachOver / tall)) * Mathf.Rad2Deg);
-        angle = Mathf.Min(angle, MostLeanOver);
+        float tall = BodyPose.Tall(neck.position.y, spine.position.y);
+        float angle = BodyPose.LeanAngle(drop, reachOver, tall, MostLeanOver);
         var headAt = head != null ? head.position : neck.position;
         var chestAt = chest != null ? chest.position : neck.position;
         while (angle > 0f && Deck != null && !(Clear(angle, headAt, HeadRound) && Clear(angle, chestAt, ChestRound) && ShouldersClear(angle)))
             angle -= 5f;
         if (angle <= 0f) return;
         var turn = Quaternion.AngleAxis(angle, transform.right);
-        HeadLeanedBy = spine.position + turn * (headAt - spine.position) - headAt;
+        HeadLeanedBy = BodyPose.Turned(spine.position, turn, headAt) - headAt;
         spine.rotation = turn * spine.rotation;
     }
 
@@ -495,15 +467,13 @@ public class RobotBody : MonoBehaviour
 
     bool Clear(float angle, Vector3 part, float round)
     {
-        var at = spine.position + Quaternion.AngleAxis(angle, transform.right) * (part - spine.position);
+        var at = BodyPose.Turned(spine.position, Quaternion.AngleAxis(angle, transform.right), part);
         return Deck.Rig.IntoMast(at, round) <= 0f && Deck.Look.CrossBeamTopOver(at, round) <= at.y;
     }
 
     void Sit()
     {
-        var ahead = resting == Rest.Pose.Lying ? -transform.up : transform.forward;
-        ahead.y = 0f;
-        ahead.Normalize();
+        var ahead = BodyPose.SitAhead(resting == Rest.Pose.Lying, transform.up, transform.forward);
         var right = Vector3.Cross(Vector3.up, ahead);
         float seat = hips.position.y - transform.position.y;
         for (int i = 0; i < 2; i++)
@@ -511,8 +481,8 @@ public class RobotBody : MonoBehaviour
             if (upperLeg[i] == null) continue;
             float sign = i == 0 ? -1f : 1f;
             var hip = upperLeg[i].position;
-            if (onEdge) Reach(upperLeg[i], lowerLeg[i], foot[i], hip + ahead * ThighOut + Vector3.down * ShinDown + right * (sign * 0.03f), ahead + Vector3.up * 0.5f);
-            else Reach(upperLeg[i], lowerLeg[i], foot[i], OntoBeams(hips.position + ahead * 0.3f - right * (sign * 0.1f) + Vector3.down * Mathf.Max(0f, seat - FootOverSole)), right * sign + Vector3.up * 0.8f + ahead * 0.2f);
+            if (onEdge) Reach(upperLeg[i], lowerLeg[i], foot[i], BodyPose.EdgeFoot(hip, ahead, right, sign, ThighOut, ShinDown), BodyPose.EdgeKnee(ahead));
+            else Reach(upperLeg[i], lowerLeg[i], foot[i], OntoBeams(BodyPose.SeatFoot(hips.position, ahead, right, sign, seat, FootOverSole)), BodyPose.SeatKnee(right, sign, ahead));
         }
     }
 
@@ -521,11 +491,7 @@ public class RobotBody : MonoBehaviour
         var up = chest.up;
         var right = transform.right * sign;
         var front = Vector3.Cross(transform.right, up);
-        var shoulder = upperArm[i].position;
-        float t = phase * Mathf.PI * 2f;
-        var stroke = shoulder + up * (ReachOut * (0.45f + 0.55f * Mathf.Cos(t))) + right * (0.08f + Sweep * Mathf.Max(0f, Mathf.Sin(t))) + front * 0.22f;
-        var tread = shoulder + front * (0.3f + 0.08f * Mathf.Sin(t)) + right * (0.3f + 0.1f * Mathf.Cos(t)) - up * 0.25f;
-        Reach(upperArm[i], lowerArm[i], hand[i], Vector3.Lerp(tread, stroke, moving), right * 0.5f - up * 0.2f - front * 0.1f);
+        Reach(upperArm[i], lowerArm[i], hand[i], BodyPose.SwimArmTo(upperArm[i].position, up, right, front, phase, moving), BodyPose.SwimElbow(right, up, front));
     }
 
     void SwimLeg(int i, float sign)
@@ -533,11 +499,9 @@ public class RobotBody : MonoBehaviour
         var down = -hips.up;
         var right = transform.right * sign;
         var front = Vector3.Cross(transform.right, hips.up);
-        var hip = upperLeg[i].position;
-        float drawn = 0.5f + 0.5f * Mathf.Sin((phase + 0.5f) * Mathf.PI * 2f);
-        float length = Vector3.Distance(upperLeg[i].position, lowerLeg[i].position) + Vector3.Distance(lowerLeg[i].position, foot[i].position);
-        var target = hip + down * (length * 0.97f - Kick * drawn * Mathf.Lerp(0.4f, 1f, moving)) + right * (0.1f + 0.22f * drawn * moving) - front * (0.12f * drawn);
-        Reach(upperLeg[i], lowerLeg[i], foot[i], target, down * 0.4f + right * 0.3f + front * 0.3f);
+        float length = BodyPose.LegLength(upperLeg[i].position, lowerLeg[i].position, foot[i].position);
+        var target = BodyPose.SwimLegTo(upperLeg[i].position, down, right, front, length, phase, moving);
+        Reach(upperLeg[i], lowerLeg[i], foot[i], target, BodyPose.SwimKnee(down, right, front));
     }
 
     static void Reach(Transform upper, Transform lower, Transform end, Vector3 to, Vector3 bend)
@@ -549,10 +513,10 @@ public class RobotBody : MonoBehaviour
             return;
         }
         float a = (lower.position - upper.position).magnitude, b = (end.position - lower.position).magnitude;
-        var joint = Arms.Joint(upper.position, to, bend, a, b);
+        var joint = ArmsAndLegs.Joint(upper.position, to, bend, a, b);
         upper.rotation = Quaternion.FromToRotation(lower.position - upper.position, joint - upper.position) * upper.rotation;
         lower.rotation = Quaternion.FromToRotation(end.position - lower.position, to - lower.position) * lower.rotation;
     }
 
-    static bool Finite(Vector3 v) => float.IsFinite(v.x) && float.IsFinite(v.y) && float.IsFinite(v.z);
+    static bool Finite(Vector3 v) => BodyPose.Finite(v);
 }

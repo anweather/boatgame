@@ -16,7 +16,7 @@ public partial class Sailor
         }
         if (!onGround || rise > 0f)
         {
-            rise = Mathf.Max(rise - 9.81f * dt, -14f);
+            rise = SailorSums.Fallen(rise, dt);
             at.y += rise * dt;
         }
         if (at.y <= nextGround)
@@ -46,14 +46,9 @@ public partial class Sailor
 
     void PoseWalking(Vector3 head, Quaternion facing, Quaternion turned, Vector3[] hand)
     {
-            for (int i = 0; i < 2; i++) hand[i] = Digging ? sandAt[i] : HeldOn(i, head, turned) ?? head + facing * new Vector3(i == 0 ? -0.24f : 0.24f, -0.3f, 0.45f);
-            var hips = head + turned * new Vector3(0f, -0.72f, -0.16f);
+            for (int i = 0; i < 2; i++) hand[i] = Digging ? sandAt[i] : HeldOn(i, head, turned) ?? SailorSums.HandAhead(head, facing, i);
             var feet = feetAfoot;
-            for (int i = 0; i < 2; i++)
-            {
-                float sgn = i == 0 ? -1f : 1f, swing = stroke * 2.6f + i * Mathf.PI;
-                feet[i] = transform.position + turned * new Vector3(sgn * 0.11f, 0.04f + 0.09f * moving * Mathf.Max(0f, Mathf.Cos(swing)), -0.06f + 0.3f * moving * Mathf.Sin(swing));
-            }
+            var hips = SailorSums.WalkPose(head, transform.position, turned, stroke, moving, feet);
             if (arms != null)
             {
                 arms.Pose(head, turned, hand[0], hand[1], facing);

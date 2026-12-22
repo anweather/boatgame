@@ -1,0 +1,58 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// An island's plants made off the main thread, the half the core holds: the zone, shore and garden flora, the beach's and inland plants and the fallen palms laid from the plan and the ground round what already stands, kept out of the grown island's streams; raising and drawing them is PlantsStep.cs.
+public sealed partial class PlantsStep : RaisingStep
+{
+    public sealed partial class Made
+    {
+        public List<BeachPlants.Piece> beach;
+        public List<InlandPlants.Piece> inland;
+        public List<FallenPalms.Log> fallen;
+        public List<FloraPiece> flora;
+    }
+
+    public override int MakeOrder => 50;
+    public override int RaiseOrder => 70;
+    public override int DrawRound => 1;
+
+    public override void Make(RaisedIsland island)
+    {
+        var plan = island.plan;
+        var g = island.Of<Made>();
+        if (plan.tall != null)
+        {
+            g.flora = ZoneFlora.Build(plan, island.heights, island.n, island.step, island.layers, null, island.standing);
+            FloraStand.Prepare();
+            return;
+        }
+        var palms = island.Of<PalmsStep.Made>().palms;
+        g.fallen = FallenPalms.Place(plan, palms, island.heights, island.n, island.step);
+        var stems = new List<Vector2>(island.standing);
+        foreach (var f in g.fallen) stems.Add(f.Middle);
+        g.beach = BeachPlants.Build(plan, island.heights, island.n, island.step, stems);
+        var shade = PalmGroves.Shade(palms);
+        g.flora = ShoreFlora.Build(plan, island.heights, island.n, island.step, island.layers, shade, g.beach, stems);
+        g.flora.AddRange(GardenFlora.Build(plan, island.heights, island.n, island.step, island.layers, shade, stems));
+        g.flora.AddRange(ZoneFlora.ClearOf(ZoneFlora.Build(plan, island.heights, island.n, island.step, island.layers, shade, stems), g.flora));
+        var rounds = new List<InlandPlants.Round>();
+        foreach (var f in g.flora) rounds.Add(new InlandPlants.Round { at = f.Local, reach = f.Reach * FloraClear });
+        foreach (var f in g.fallen)
+            for (int k = -2; k <= 2; k++) rounds.Add(new InlandPlants.Round { at = f.Middle + f.Way * (f.length * 0.25f * k), reach = f.length * 0.15f });
+        g.inland = InlandPlants.Build(plan, island.heights, island.n, island.step, island.layers, shade, g.beach, rounds);
+        PlantStand.Prepare();
+        FloraStand.Prepare();
+        g.inland.AddRange(FallenPalms.Ferns(plan, palms, g.fallen, island.heights, island.n, island.step));
+        if (plan.Grown == null) return;
+        var zones = new GrownForest.Zones(plan);
+        GrownForest.OutOfTheStreams(plan, zones, g.beach, p => new Vector2(p.at.x, p.at.z));
+        GrownForest.OutOfTheStreams(plan, zones, g.flora, p => p.Local);
+        GrownForest.OutOfTheStreams(plan, zones, g.inland, p => new Vector2(p.at.x, p.at.z));
+    }
+
+    public const double MeshesMsAFrame = 4.0;
+    public const string Flora = "PlantsStep.Flora", Plants = "PlantsStep.Plants", Kept = "PlantsStep.Kept", Trunks = "PlantsStep.Trunks";
+
+    public const int SolidScrewpines = 2, SolidFloraTrees = 3;
+    public const float FloraClear = 0.8f;
+}

@@ -3,20 +3,6 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // Sandcastles (B99, GLOSSARY: mound, sandcastle): on a beach, an empty hand held down looking at the sand within reach scoops a mound there a scoop at a time; a mould let go looking at a mound tall enough, or at soft sand heaped as high by hand (SandPatch.PeakNear), stamps a castle on it (LooseThings, Moulds); a player's feet in a castle knock it down to its mound; the sea standing on a heap knocks its castle down and wears the mound away; a castle's foot follows the soft sand under it down (SandPatch.SandUnder) and it slumps past half its tower (L19). The host keeps them (SandcastleBook) and shares them (Net/NetWorld: heaps, ScoopRpc, StampRpc); every machine draws them as one mesh of damp sand. Not saved.
-public struct HeapShared : System.IEquatable<HeapShared>
-{
-    public int id;
-    public Vector3 at;
-    public float height, yaw, sunk;
-    public bool castle, poured;
-
-    public bool Equals(HeapShared o) => id == o.id && at == o.at && height == o.height && yaw == o.yaw && sunk == o.sunk && castle == o.castle && poured == o.poured;
-
-    public static HeapShared Of(in Heap h) => new() { id = h.id, at = h.at, height = h.height, yaw = h.yaw, sunk = h.sunk, castle = h.castle, poured = h.poured };
-
-    public Heap Heap => new() { id = id, at = at, height = height, yaw = yaw, sunk = sunk, castle = castle, poured = poured };
-}
-
 public class Sandcastles : MonoBehaviour
 {
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -204,18 +190,13 @@ public class Sandcastles : MonoBehaviour
     {
         id = -1;
         top = beside = Vector3.zero;
-        float angle = 22f;
-        foreach (var h in Book.heaps)
+        int picked = SandcastleAim.Picked(Book, eye.position, eye.forward, s.ArmsReach + 1.2f);
+        if (picked >= 0)
         {
-            if (!Book.Stamps(h.id)) continue;
-            var to = h.at + Vector3.up * h.height - eye.position;
-            float a = Vector3.Angle(eye.forward, to);
-            if (to.magnitude > s.ArmsReach + 1.2f || a >= angle) continue;
-            angle = a;
+            var h = Book.heaps[picked];
             id = h.id;
             top = h.at + Vector3.up * h.height;
-            var right = Vector3.Cross(Vector3.up, new Vector3(eye.forward.x, 0f, eye.forward.z)).normalized;
-            beside = h.at + right * (SandcastleBook.Radius(h.height) + 0.2f);
+            beside = SandcastleAim.Beside(h.at, eye.forward, h.height);
             float ground = Islands.Instance != null ? Islands.Instance.HeightAt(new Vector2(beside.x, beside.z)) : h.at.y;
             beside.y = Mathf.Max(ground, h.at.y - 0.3f) + Moulds.Height * 0.5f + 0.05f;
         }
@@ -228,12 +209,10 @@ public class Sandcastles : MonoBehaviour
         var soft = SandPatch.Instance;
         if (soft == null || !SandLooked(s, eye, out var at)) return false;
         if (!soft.PeakNear(new Vector2(at.x, at.z), PouredWithin, out top, out float height) || height < SandcastleBook.PouredFrom) return false;
-        var to = top - eye.position;
-        if (to.magnitude > s.ArmsReach + 1.2f || Vector3.Angle(eye.forward, to) >= 22f) return false;
+        if (!SandcastleAim.Looks(top, eye.position, eye.forward, s.ArmsReach + 1.2f)) return false;
         foreach (var h in Book.heaps)
             if (h.castle && SandcastleBook.Flat(h.at, top) < SandcastleBook.Joins) return false;
-        var right = Vector3.Cross(Vector3.up, new Vector3(eye.forward.x, 0f, eye.forward.z)).normalized;
-        beside = top + right * (SandcastleBook.Radius(height) + 0.2f);
+        beside = SandcastleAim.Beside(top, eye.forward, height);
         float ground = Islands.Instance != null ? Islands.Instance.HeightAt(new Vector2(beside.x, beside.z)) : at.y;
         beside.y = ground + Moulds.Height * 0.5f + 0.05f;
         return true;

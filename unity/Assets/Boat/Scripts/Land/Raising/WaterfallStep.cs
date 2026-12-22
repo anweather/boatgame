@@ -1,25 +1,16 @@
 using UnityEngine;
 
 // The forest island's waterfall and stream (B151): the sheet of water leaving the step's lip and falling into its pool, the pool's still water with the white water where the fall strikes it, the stream's water in its bed from the spring to the cove, and the spray and mist thrown up from the pool, in which a low sun behind the eye makes a rainbow; all laid from the island's plan (TallLand), drawn on the world's clock.
-public sealed class WaterfallStep : RaisingStep
+public sealed partial class WaterfallStep : RaisingStep
 {
-    public sealed class Made
+    public sealed partial class Made
     {
-        public FallsShape shape;
         public Mesh sheet, pool, stream, mist;
     }
-
-    public const float DrawnWithin = 4000f;
-
-    public static bool Hidden = CommandLine.Has("-no-falls");
 
     static readonly int ClockId = Shader.PropertyToID("_FallsClock"), FootId = Shader.PropertyToID("_FallsFoot"), KindId = Shader.PropertyToID("_Kind");
 
     Material sheet, pool, stream, mist;
-
-    public override int MakeOrder => 25;
-    public override int RaiseOrder => 55;
-    public override int DrawRound => 1;
 
     public override void Begin(Islands islands)
     {
@@ -37,12 +28,6 @@ public sealed class WaterfallStep : RaisingStep
         var m = new Material(from) { hideFlags = HideFlags.DontSave };
         m.SetFloat(KindId, kind);
         return m;
-    }
-
-    public override void Make(RaisedIsland island)
-    {
-        if (island.plan.tall != null) island.Of<Made>().shape = FallsShape.Of(island.plan, (xz) => Drawn(island, xz));
-        else if (island.plan.Grown != null) island.Of<Made>().shape = FallsShape.OfGrown(island.plan, (xz) => Drawn(island, xz));
     }
 
     public override void Raise(RaisedIsland island)
@@ -78,18 +63,6 @@ public sealed class WaterfallStep : RaisingStep
         foreach (var mesh in new[] { g.sheet, g.pool, g.stream, g.mist })
             RaisedIsland.Destroy(mesh);
         g.sheet = g.pool = g.stream = g.mist = null;
-    }
-
-    public static float Drawn(RaisedIsland island, Vector2 xz)
-    {
-        if (island.heights == null) return island.plan.Height(xz);
-        var local = xz - island.plan.centre;
-        float fx = (local.x + island.plan.half) / island.step, fy = (local.y + island.plan.half) / island.step;
-        int n = island.n;
-        int i = Mathf.Clamp((int)fx, 0, n - 2), j = Mathf.Clamp((int)fy, 0, n - 2);
-        float u = Mathf.Clamp01(fx - i), v = Mathf.Clamp01(fy - j);
-        float a = island.heights[j * n + i], b = island.heights[j * n + i + 1], c = island.heights[(j + 1) * n + i], d = island.heights[(j + 1) * n + i + 1];
-        return IslandPlan.Between(a, b, c, d, u, v);
     }
 }
 

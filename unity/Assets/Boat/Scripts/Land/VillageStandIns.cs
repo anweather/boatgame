@@ -115,40 +115,12 @@ public class VillageStandIns : MonoBehaviour
         FollowTheView();
     }
 
-    static VillageLevels.Shape Local(VillageLevels.Shape world, Matrix4x4 toLocal)
-    {
-        var local = new VillageLevels.Shape();
-        for (int i = 0; i < world.vertices.Count; i++)
-        {
-            local.vertices.Add(toLocal.MultiplyPoint3x4(world.vertices[i]));
-            local.normals.Add(toLocal.MultiplyVector(world.normals[i]).normalized);
-            local.uvs.Add(world.uvs[i]);
-        }
-        local.triangles.AddRange(world.triangles);
-        return local;
-    }
+    static VillageLevels.Shape Local(VillageLevels.Shape world, Matrix4x4 toLocal) => VillageStandInsPlan.Local(world, toLocal);
 
     static void Squared(Mesh mesh, Matrix4x4 at, VillageLevels.Shape into, List<CombineInstance> kept)
     {
         var b = mesh.bounds;
-        var x = at.MultiplyVector(new Vector3(b.extents.x, 0f, 0f));
-        var y = at.MultiplyVector(new Vector3(0f, b.extents.y, 0f));
-        var z = at.MultiplyVector(new Vector3(0f, 0f, b.extents.z));
-        if (!VillageLevels.Kept(new Vector3(x.magnitude, y.magnitude, z.magnitude) * 2f)) return;
-        var centre = at.MultiplyPoint3x4(b.center);
-        switch (mesh.name)
-        {
-            case "Cylinder":
-                into.Round(centre - y, centre + y, x, z, VillageLevels.SidesFor(Mathf.Max(x.magnitude, z.magnitude)));
-                break;
-            case "Cube":
-            case "Sphere":
-                into.Box(centre, x, y, z);
-                break;
-            default:
-                kept.Add(new CombineInstance { mesh = mesh, transform = at });
-                break;
-        }
+        if (VillageStandInsPlan.Squared(mesh.name, b.extents, b.center, at, into) == VillageStandInsPlan.Squaring.Kept) kept.Add(new CombineInstance { mesh = mesh, transform = at });
     }
 
     static string FirstOf(Dictionary<(Material, ShadowCastingMode), string> names, Material look)
@@ -248,9 +220,7 @@ public class VillageStandIns : MonoBehaviour
         if (Mathf.Abs(fov - keptFov) < 0.5f && Mathf.Abs(bias - keptBias) < 0.01f) return;
         keptFov = fov;
         keptBias = bias;
-        float wholeTo = VillageLevels.Share(size, VillageLevels.WholeTo, fov, bias);
-        float plainTo = Mathf.Min(VillageLevels.Share(size, VillageLevels.PlainTo, fov, bias), wholeTo * VillageLevels.Below);
-        float blockTo = Mathf.Min(VillageLevels.Share(size, VillageLevels.BlockTo, fov, bias), plainTo * VillageLevels.Below);
+        VillageStandInsPlan.Levels(size, fov, bias, out float wholeTo, out float plainTo, out float blockTo);
         group.SetLODs(new[]
         {
             new LOD(wholeTo, whole.ToArray()),

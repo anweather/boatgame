@@ -7,13 +7,13 @@ public class StormRoguesComing : MonoBehaviour
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
-    public const float Reach = 1500f;
+    public const float Reach = StormsInPlay.RoguesReach;
 
     double watchedTo = double.NaN;
     readonly List<StormRogues.Rogue> due = new();
     readonly List<Boat> crewed = new();
     readonly List<string> crewedNames = new();
-    readonly Dictionary<Boat, Queue<(double t, Vector3 at)>> track = new();
+    readonly StormsInPlay.Drifts<Boat> track = new();
     readonly List<float> strengths = new();
     readonly List<double> toPeaks = new();
     readonly List<StormRogues.Rogue> found = new();
@@ -23,9 +23,9 @@ public class StormRoguesComing : MonoBehaviour
     readonly SeaWaves farWaves = new();
     readonly float[] energy = new float[SeaWaves.BankSize], scratch = new float[SeaWaves.BankSize];
 
-    public const double DriftOver = 10.0;
+    public const double DriftOver = StormsInPlay.DriftOver;
 
-    public static bool Great(float seaStrength) => seaStrength >= StormRogues.GreatFrom;
+    public static bool Great(float seaStrength) => StormsInPlay.Great(seaStrength);
 
     void Update()
     {
@@ -35,14 +35,7 @@ public class StormRoguesComing : MonoBehaviour
         var cam = Camera.main;
         if (sea == null || cam == null || !theSky.Here) return;
         double now = GameClock.World;
-        if (double.IsNaN(watchedTo) || now < watchedTo || now - watchedTo > 60.0)
-        {
-            watchedTo = now;
-            return;
-        }
-        if (now - watchedTo < 1.0) return;
-        double from = watchedTo;
-        watchedTo = now;
+        if (!StormsInPlay.Watched(ref watchedTo, now, out double from)) return;
         var eye = cam.transform.position;
         Freaks(sea, eye, now);
         eyes.Clear();
@@ -61,9 +54,7 @@ public class StormRoguesComing : MonoBehaviour
             {
                 if (!raised.Add((r.I, r.J, r.N))) continue;
                 var place = new Vector3((float)r.X, 0f, (float)r.Z);
-                var wind = sea.WindAt(place);
-                var way = new Vector2(wind.x, wind.z);
-                if (way.sqrMagnitude < 1e-6f) way = Vector2.up;
+                var way = StormsInPlay.Way(sea.WindAt(place));
                 due.Add(r);
                 meteors.StormRogue(place, way.normalized, hs, StormRogues.RisesAt(r, meteors.TicksPerSecond));
             }
@@ -72,7 +63,7 @@ public class StormRoguesComing : MonoBehaviour
 
     public (float strength, float hs) SeaAt(Sea sea, Vector3 eye, Vector3 at, double now)
     {
-        if (new Vector2(at.x - eye.x, at.z - eye.z).magnitude <= Reach) return (sea.weather.SeaStrength, sea.Waves.SignificantHeight);
+        if (StormsInPlay.Near(at, eye)) return (sea.weather.SeaStrength, sea.Waves.SignificantHeight);
         var sky = theSky.InScene;
         if (sky == null) return (0f, 0f);
         var xz = new Vector2(at.x, at.z);
@@ -95,9 +86,7 @@ public class StormRoguesComing : MonoBehaviour
                 var (strength, seaThere) = SeaAt(sea, eye, b.transform.position, now);
                 strengths.Add(strength);
                 toPeaks.Add(StormRogues.SecondsToPeak(seaThere));
-                if (!track.TryGetValue(b, out var q)) track[b] = q = new Queue<(double, Vector3)>();
-                q.Enqueue((now, b.transform.position));
-                while (q.Count > 1 && now - q.Peek().t > DriftOver) q.Dequeue();
+                track.Keep(b, now, b.transform.position);
             }
         int seed = Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
         var book = ChancesInPlay.Of(seed, now);
@@ -106,9 +95,7 @@ public class StormRoguesComing : MonoBehaviour
         var boat = crewed[crewedNames.IndexOf(hit)];
         float hs = SeaAt(sea, eye, boat.transform.position, now).hs;
         var at = boat.transform.position + Drift(boat) * (float)StormRogues.SecondsToPeak(hs);
-        var wind = sea.WindAt(at);
-        var way = new Vector2(wind.x, wind.z);
-        if (way.sqrMagnitude < 1e-6f) way = Vector2.up;
+        var way = StormsInPlay.Way(sea.WindAt(at));
         var meteors = Meteors.Here;
         long rises = meteors.TickNow;
         var raised = new FreakFate(fate.breaks, rises / (double)meteors.TicksPerSecond, fate.settles, fate.odds);
@@ -118,11 +105,6 @@ public class StormRoguesComing : MonoBehaviour
 
     public Vector3 Drift(Boat boat)
     {
-        if (!track.TryGetValue(boat, out var q) || q.Count < 2) return Vector3.zero;
-        var (t0, p0) = q.Peek();
-        double dt = GameClock.World - t0;
-        if (dt < 1.0) return Vector3.zero;
-        var d = (boat.transform.position - p0) / (float)dt;
-        return new Vector3(d.x, 0f, d.z);
+        return track.Drift(boat, GameClock.World, boat.transform.position);
     }
 }

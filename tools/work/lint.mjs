@@ -23,6 +23,7 @@ import { check as chemistryFindings, piece as chemistryPiece } from '../make/che
 import { check as valleyIsleFindings, folder as valleyIsleFolder } from '../make/valley-isle.mjs';
 import { developBranch, developTip, retiredBranches } from '../lib/branches.mjs';
 import { retiredFindings } from './rules/branchnames.mjs';
+import { measure as coreShares, readKept as readCoreShares, shareFindings as coreShareFindings, KeptFile as coreShareFile } from './core-share.mjs';
 
 export { blanked };
 
@@ -72,6 +73,9 @@ Rules:
                unity/Assets/Boat/ referencing another of ours whose types no file of the assembly names; an error unless
                tools/work/references-known.txt lists it, a list that may only shrink (a listed one gone is a note);
                --references-known writes that list afresh (the curator's)
+  core share   each module's share of C# lines (outside tests and Editor folders) that the plain-C# core compiles
+               (core/World/World.csproj), measured by tools/work/core-share.mjs, falls below its number in
+               tools/work/core-share.txt (R47): an error; the numbers may only rise (--write there keeps a rise)
   module       a reference from one module to another that tools/work/modules.txt does not allow (R01, D22) and that is not
                among the old ones in tools/work/modules-known.txt, or an old one used more times than its line there holds (R20):
                an error wherever it is; one used fewer times is a note; the old ones' count is printed
@@ -281,6 +285,12 @@ function main() {
   errors.push(...reach.errors);
   for (const n of reach.notes) console.log('note: ' + n);
   console.log(`reaches across the module map (tools/work/modules.txt): ${reach.old} old, listed in tools/work/modules-known.txt${reach.gone.length ? `; ${reach.gone.length} listed and gone from the code (the curator takes them out)` : ''}; ${reach.errors.length} new or grown`);
+  const shareRows = coreShares(root, { staged });
+  const shareKept = readCoreShares(readFileSync(join(root, coreShareFile), 'utf8'));
+  const shareFound = coreShareFindings(shareRows, shareKept);
+  errors.push(...shareFound.errors);
+  for (const n of shareFound.notes) console.log('note: ' + n);
+  console.log(`the modules' shares in the plain-C# core (tools/work/core-share.mjs, R47): ${shareRows.length} modules, ${shareFound.errors.length} below their kept number in ${coreShareFile}`);
   const sealed = sealedFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor)\//.test(p))));
   errors.push(...sealed.errors);
   console.log(`the sealed assemblies (tools/work/rules/assemblies.mjs, T111): ${sealed.types} types, ${sealed.errors.length} named from outside`);

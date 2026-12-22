@@ -56,4 +56,29 @@ public static class SeaRings
         stops.AddRange(half);
         return stops;
     }
+
+    public static (Vector3[] positions, int[] triangles, Vector3[] normals) Grid(List<float> stops)
+    {
+        int n = stops.Count;
+        var positions = new Vector3[n * n];
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+                positions[j * n + i] = new Vector3(stops[i], 0f, stops[j]);
+        var triangles = new int[(n - 1) * (n - 1) * 6];
+        int t = 0;
+        for (int j = 0; j + 1 < n; j++)
+            for (int i = 0; i + 1 < n; i++)
+            {
+                int a = j * n + i, b = a + 1, c = a + n, d = c + 1;
+                triangles[t++] = a;
+                triangles[t++] = c;
+                triangles[t++] = b;
+                triangles[t++] = b;
+                triangles[t++] = c;
+                triangles[t++] = d;
+            }
+        var normals = new Vector3[positions.Length];
+        System.Array.Fill(normals, Vector3.up);
+        return (positions, triangles, normals);
+    }
 }
