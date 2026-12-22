@@ -1,15 +1,16 @@
 using UnityEngine;
 
-// The water under the surface teal and lit (experiment, off by default; -under-teal [s], s its strength, 1 when no number follows): the water's own colour drawn toward a brighter blue-green that keeps its green deeper, the glow toward the sun wider and brighter, and the specks adrift more and seen as short streaks; Underwater.cs takes it and hands Underwater.hlsl its strength as _UnderTeal.
+// The water under the surface teal and lit (experiment, off by default; -under-teal [s], s its strength, 1 when no number follows): the water's own colour drawn toward a brighter blue-green that keeps its green deeper, the glow toward the sun wider and brighter, and the specks adrift more and seen as short streaks, a few bubbles always rising; Underwater.cs takes it and hands Underwater.hlsl its strength as _UnderTeal.
 public static class UnderTeal
 {
     public const string Flag = "-under-teal";
 
     public static float Strength = Asked(CommandLine.Given);
 
-    public static readonly Color Water = new(0.01f, 0.2f, 0.3f);
-    public const float GreenFallsSlower = 1.7f;
-    public const int Specks = 320;
+    public static readonly Color Water = new(0.01f, 0.15f, 0.34f);
+    public const float GreenFallsSlower = 1.2f;
+    public const int Specks = 480, RisingBubbles = 18;
+    public const float BubbleLeast = 0.03f, BubbleSpread = 0.05f;
     public const float SpeckAlpha = 0.45f, StreakLength = 9f;
 
     public static float Asked(string[] args)

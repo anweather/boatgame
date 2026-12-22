@@ -162,6 +162,10 @@ public class Underwater : MonoBehaviour, IEyeInWater
         }
         float teal = UnderTeal.Share;
         Streaked(teal);
+        int rising = Mathf.RoundToInt(UnderTeal.RisingBubbles * teal) - bubbles.particleCount;
+        for (int i = 0; i < Mathf.Min(rising, 2); i++)
+            Speck(bubbles, eye.position + new Vector3(Next() - 0.5f, -0.4f - 0.6f * Next(), Next() - 0.5f) * 3f + eye.forward * (1.2f + 2f * Next()),
+                new Vector3(Next() - 0.5f, 0.4f, Next() - 0.5f) * 0.3f, 5f + 4f * Next(), UnderTeal.BubbleLeast + UnderTeal.BubbleSpread * Next(), 0.6f);
         int short_ = Mathf.RoundToInt(Mathf.Lerp(160, UnderTeal.Specks, teal)) - drift.particleCount;
         for (int i = 0; i < Mathf.Min(short_, 12); i++)
             Speck(drift, eye.position + new Vector3(Next() - 0.5f, Next() - 0.5f, Next() - 0.5f) * 16f + eye.forward * 3f,
