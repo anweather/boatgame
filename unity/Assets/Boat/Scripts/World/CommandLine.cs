@@ -208,6 +208,7 @@ public static class CommandLine
         new("-passage-to", "measure", "1: the great city nearest home"),
         new("-pso-started-again", "player", "off"),
         new("-quit-by-menu", "measure", "unset: no quit"),
+        new("-rogues-crossed", "meteor", "off: a great storm's rogue in half of its squares and slots wherever its sea is, its way the wind's", "#1520"),
         new("-sail-in", "city", "off"),
         new("-sail-in-film", "measure", "off"),
         new("-sail-in-hurry", "measure", "off"),

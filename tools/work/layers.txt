@@ -172,6 +172,7 @@ Scripts/Sea/WaveBank.cs          shared
 Scripts/World/Seeded.cs          shared
 Scripts/Sky/StartingWind.cs      shared
 Scripts/Sea/StormSwell.cs        shared
+Scripts/Sea/SeaCrossing.cs       shared
 Scripts/Sky/Storms.cs            shared
 Scripts/Sea/SurfPeriods.cs       shared
 Scripts/Sea/SwellBend.cs         shared

@@ -6,6 +6,7 @@
   <ItemGroup>
     <BoatModule Include="boatplan" Why="the test file WhirlpoolTests.cs uses BoatWeight.cs" />
     <BoatModule Include="sea;world;far;sky;air" />
+    <BoatModule Include="strike" Why="the test file RoguesCrossedTests.cs weighs StormRogues.cs by the crossing (#1520)" />
     <BoatModule Include="landplan" Why="the islands' plan, which the tests read and which fills the faces as the game loads (PlanFacesFilled, R40)" />
     <BoatModule Include="look" Why="far's IslandFar.cs uses PalmGroves.cs" />
     <BoatModule Include="land" Why="landplan's BeachPlants.cs uses FootprintBook.cs" />

@@ -1,13 +1,16 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The watch for a great storm's rogue wave (B163) and its freak wave at a crewed boat (B292, FreakWaves, peaking where the boat will be; raised when its moment begins, its crest's fate foretold and carried with it, B490): once a second of the world's clock, on the keeper (or alone), the rogues the seed puts within Reach of the view in the second just gone (StormRogues) are raised where the sea is a great storm's (its strength GreatFrom and up), their way the wind's there and their size the sea's, through Meteors.StormRogue, which sends each to every peer as a charm's rogue is sent, so every machine floats and draws the same wave.
+// The watch for a great storm's rogue wave (B163) and its freak wave at a crewed boat (B292, FreakWaves, peaking where the boat will be; raised when its moment begins, its crest's fate foretold and carried with it, B490): once a second of the world's clock, on the keeper (or alone), the rogues the seed puts within Reach of the view in the second just gone (StormRogues) are raised where the sea is a great storm's (its strength GreatFrom and up), their way the wind's there and their size the sea's (with -rogues-crossed, #1520, likelier where seas cross, SeaCrossing, and their way between the two seas), through Meteors.StormRogue, which sends each to every peer as a charm's rogue is sent, so every machine floats and draws the same wave.
 public class StormRoguesComing : MonoBehaviour
 {
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
     public const float Reach = StormsInPlay.RoguesReach;
+
+    public const string CrossedFlag = "-rogues-crossed";
+    public static readonly bool Crossed = CommandLine.Has(CrossedFlag);
 
     double watchedTo = double.NaN;
     readonly List<StormRogues.Rogue> due = new();
@@ -22,6 +25,8 @@ public class StormRoguesComing : MonoBehaviour
     readonly WeatherCells.Systems systems = new();
     readonly SeaWaves farWaves = new();
     readonly float[] energy = new float[SeaWaves.BankSize], scratch = new float[SeaWaves.BankSize];
+    SeaCrossing.Ahead crossingAhead;
+    System.Func<StormRogues.Rogue, double> crossedShare;
 
     public const double DriftOver = StormsInPlay.DriftOver;
 
@@ -49,17 +54,21 @@ public class StormRoguesComing : MonoBehaviour
         {
             var (strength, hs) = SeaAt(sea, eye, at, now);
             if (!Great(strength)) continue;
-            StormRogues.Near(theSky.Seed, at.x, at.z, Reach, from, now, found);
+            if (Crossed) StormRogues.NearCrossed(theSky.Seed, at.x, at.z, Reach, from, now, crossedShare ??= rogue => CrossingAt(rogue).share, found);
+            else StormRogues.Near(theSky.Seed, at.x, at.z, Reach, from, now, found);
             foreach (var r in found)
             {
                 if (!raised.Add((r.I, r.J, r.N))) continue;
                 var place = new Vector3((float)r.X, 0f, (float)r.Z);
-                var way = StormsInPlay.Way(sea.WindAt(place));
+                var way = Crossed ? CrossingAt(r).Bisector : StormsInPlay.Way(sea.WindAt(place));
                 due.Add(r);
                 meteors.StormRogue(place, way.normalized, hs, StormRogues.RisesAt(r, meteors.TicksPerSecond));
             }
         }
     }
+
+    SeaCrossing.Crossing CrossingAt(StormRogues.Rogue r) =>
+        SeaCrossing.At(theSky.Seed, new Vector2((float)r.X, (float)r.Z), r.Time, Pace.Settings, crossingAhead ??= new SeaCrossing.Ahead());
 
     public (float strength, float hs) SeaAt(Sea sea, Vector3 eye, Vector3 at, double now)
     {
