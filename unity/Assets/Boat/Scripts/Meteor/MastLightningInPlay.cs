@@ -118,7 +118,7 @@ public class MastLightningInPlay : MonoBehaviour
         }
         glow.SetActive(true);
         if (hum != null && !hum.isPlaying) hum.Play();
-        float shown = Mathf.Clamp01(Bright / ChanceRule.Lightning.most * 2f);
+        float shown = StormsInPlay.MastGlow(Bright);
         var light = glow.GetComponent<Light>();
         if (light != null) light.intensity = 4f * shown;
         var specks = glow.GetComponent<ParticleSystem>();

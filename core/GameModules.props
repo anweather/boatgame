@@ -605,14 +605,22 @@
     <GameModuleFile Include="$(Game)Boats/StoresAboard.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/WheelOrders.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipClimb.cs"                                  Module="ship" />
+    <GameModuleFile Include="$(Game)Meteor/CalvingSlab.cs"                               Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/CharmCasting.cs"                              Module="meteor" />
+    <GameModuleFile Include="$(Game)Meteor/CharmHeld.cs"                                 Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/CharmShelfPlan.cs"                            Module="meteor" />
+    <GameModuleFile Include="$(Game)Meteor/IceStruck.cs"                                 Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/Iceberg.cs"                                   Module="meteor" />
+    <GameModuleFile Include="$(Game)Meteor/IcebergFacets.cs"                             Module="meteor" />
+    <GameModuleFile Include="$(Game)Meteor/IcebergFloat.cs"                              Module="meteor" />
+    <GameModuleFile Include="$(Game)Meteor/IcebergsPlan.cs"                              Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/MeteorAim.cs"                                 Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/MeteorFall.cs"                                Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/MeteorPlay.cs"                                Module="meteor" />
+    <GameModuleFile Include="$(Game)Meteor/MeteorRules.cs"                               Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/MeteorSpell.cs"                               Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/RingRise.cs"                                  Module="meteor" />
+    <GameModuleFile Include="$(Game)Meteor/StormsInPlay.cs"                              Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/StrikePatches.cs"                             Module="meteor" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/TalkWeather.cs"            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CityIndoors.cs"                            Module="city" />

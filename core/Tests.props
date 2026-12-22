@@ -60,6 +60,7 @@
     <BoatTest Include="$(CoreTests)StormRogueNearTests.cs" Project="chemistry" />
     <BoatTest Include="$(CoreTests)MeteorSpellReadTests.cs" Project="chemistry" />
     <BoatTest Include="$(CoreTests)RogueFocusTests.cs" Project="chemistry" />
+    <BoatTest Include="$(CoreTests)MeteorInPlayTests.cs" Project="chemistry" Why="the meteor module's plain rules in play (R47), whose plain code the chemistry project compiles" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Valleychem/ValleyChemistryTests.cs" Project="valleychem" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Valleychem/ValleyCellLookTests.cs" Project="valleychem" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Valleychem/ValleyWarmthTests.cs" Project="valleychem" />

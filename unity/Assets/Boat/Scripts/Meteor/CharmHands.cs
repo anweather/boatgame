@@ -8,7 +8,7 @@ public class CharmHands : MonoBehaviour
 {
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    public const float TakenWithin = 0.6f, LookedWithinDegrees = 12f;
+    public const float TakenWithin = CharmHeld.TakenWithin, LookedWithinDegrees = CharmHeld.LookedWithinDegrees;
 
     public static CharmHands Instance { get; private set; }
 
@@ -23,7 +23,7 @@ public class CharmHands : MonoBehaviour
     public ICharm LookedCharm { get; private set; }
     public int Copies { get; private set; }
 
-    public const float RumbleFor = 0.12f;
+    public const float RumbleFor = CharmHeld.RumbleFor;
 
     public static readonly Dictionary<int, CharmGlow> SeenGathers = new Dictionary<int, CharmGlow>();
 
@@ -70,9 +70,9 @@ public class CharmHands : MonoBehaviour
     {
         var pad = Gamepad.current;
         if (pad == null) return;
-        float low = stage switch { CharmCasting.Stage.Begun => 0.15f, CharmCasting.Stage.Half => 0.35f, CharmCasting.Stage.Full => 0.7f, _ => 0f };
+        float low = CharmHeld.RumbleLow(stage);
         pad.SetMotorSpeeds(low, low * 0.7f);
-        rumbleUntil = low > 0f ? GameClock.Time + RumbleFor * (1f + (int)stage * 0.5f) : -1f;
+        rumbleUntil = CharmHeld.RumbleUntil(stage, low, GameClock.Time);
     }
 
     public static void HeardGather(CharmKind kind, Vector3 hand, int what, int who)
@@ -101,19 +101,12 @@ public class CharmHands : MonoBehaviour
     static Texture2D Round(int n)
     {
         var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
-        var px = new Color32[n * n];
-        for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                float r = new Vector2(x + 0.5f - n * 0.5f, y + 0.5f - n * 0.5f).magnitude / (n * 0.5f);
-                px[y * n + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(1f - r) * Mathf.Clamp01(1f - r));
-            }
-        t.SetPixels32(px);
+        t.SetPixels32(CharmHeld.Disc(n));
         t.Apply(false, true);
         return t;
     }
 
-    public static bool Gives(string kind) => kind == "meteor" || kind == "wave" || kind == "lightning" || kind == "iceberg";
+    public static bool Gives(string kind) => CharmHeld.Gives(kind);
 
     static ICharm Copy(string kind, int hand) => kind switch
     {
@@ -202,12 +195,7 @@ public class CharmHands : MonoBehaviour
 
     static bool Looked(Transform eyes, Vector3 at, float reach, ref float best)
     {
-        var to = at - eyes.position;
-        if (to.magnitude > reach) return false;
-        float angle = Vector3.Angle(eyes.forward, to);
-        if (angle > best) return false;
-        best = angle;
-        return true;
+        return CharmHeld.Looked(eyes.position, eyes.forward, at, reach, ref best);
     }
 
     void LayShelves()
