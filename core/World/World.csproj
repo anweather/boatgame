@@ -359,6 +359,11 @@
     <Compile Include="$(Game)Life/FishFight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/HandLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/CaughtFish.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/AdriftPieces.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/LandLitter.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/LitterRound.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/SlackWeedField.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/AdriftShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Berth.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SwellBend.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/StormSwell.cs" Link="Game/%(Filename)%(Extension)" />

@@ -591,6 +591,8 @@
     <GameModuleFile Include="$(Game)Land/VillagePatchesPlan.cs"                          Module="land" />
     <GameModuleFile Include="$(Game)Land/VillageStandInsPlan.cs"                         Module="land" />
     <GameModuleFile Include="$(Game)Land/WashUpPlan.cs"                                  Module="land" />
+    <GameModuleFile Include="$(Game)Life/AdriftPieces.cs"                                Module="life" />
+    <GameModuleFile Include="$(Game)Life/AdriftShapes.cs"                                Module="life" />
     <GameModuleFile Include="$(Game)Life/BirdDoing.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/CaughtFish.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/Colony.cs"                                      Module="life" />
@@ -599,9 +601,12 @@
     <GameModuleFile Include="$(Game)Life/FishingGrounds.cs"                              Module="life" />
     <GameModuleFile Include="$(Game)Life/FishingLine.cs"                                 Module="life" />
     <GameModuleFile Include="$(Game)Life/HandLine.cs"                                    Module="life" />
+    <GameModuleFile Include="$(Game)Life/LandLitter.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/LineFish.cs"                                    Module="life" />
+    <GameModuleFile Include="$(Game)Life/LitterRound.cs"                                 Module="life" />
     <GameModuleFile Include="$(Game)Life/ReefGrowing.cs"                                 Module="life" />
     <GameModuleFile Include="$(Game)Life/Shoal.cs"                                       Module="life" />
+    <GameModuleFile Include="$(Game)Life/SlackWeedField.cs"                              Module="life" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CoreBoat.cs"               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Anchor.cs"                                     Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Berth.cs"                                      Module="boats" />
