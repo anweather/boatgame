@@ -413,6 +413,19 @@
       "docs/design/adr/0015-the-day-runs-by-the-clock-and-the-night-sky-is-fixed.md"
      ],
      "checked": "built"
+    },
+    {
+     "id": "rainbows",
+     "name": "Rainbows",
+     "what": "The bow opposite the sun in sunlit drops: drawn in the falls' mist (FallsMist.shader), not on the showers at sea (RainWithin in SkyCommon.hlsl).",
+     "level": 1,
+     "why": "The falls' bow has the right angle and order of colours, but it lacks the brighter mist inside, the second bow and the dark band between, and the showers at sea, lit only grey, never show one.",
+     "evidence": [
+      "sky-2026-12-21-physics-explained-rainbows.md",
+      "#1528",
+      "#1529"
+     ],
+     "checked": "read"
     }
    ]
   },
@@ -625,12 +638,14 @@
      "name": "Rain",
      "what": "The drawn rain and the wet it leaves on decks and land (Spray, PatchWeather).",
      "level": 1,
-     "why": "Rain falls through roofs and sails and never wets the land, though decks do wet.",
+     "why": "Rain falls through roofs and sails and never wets the land, though decks do wet. Rain is lit only grey from under the cloud: sunlit rain never shines and never shows a bow.",
      "evidence": [
       "weather-2026-12-15-farcry6-tropical-weather.md",
       "clouds-2026-12-16-xplane12-weather-and-clouds.md",
       "#1110",
-      "#1111"
+      "#1111",
+      "sky-2026-12-21-physics-explained-rainbows.md",
+      "#1528"
      ],
      "checked": "read"
     },
@@ -1057,9 +1072,11 @@
      "name": "Waterfalls",
      "what": "A falling sheet broken into ropes, a churned pool, mist, a rainbow and a roar (B151, C184).",
      "level": 4,
-     "why": "Ahead of what the GTA VI river video shows.",
+     "why": "Ahead of what the GTA VI river video shows. Its rainbow has the right angle and colours but not the brighter inside, second bow or dark band of a real one.",
      "evidence": [
-      "hydrology-2026-12-15-gta6-convincing-river.md"
+      "hydrology-2026-12-15-gta6-convincing-river.md",
+      "sky-2026-12-21-physics-explained-rainbows.md",
+      "#1529"
      ],
      "checked": "read"
     },
