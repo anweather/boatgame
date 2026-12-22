@@ -11,9 +11,9 @@ import { linesFile, loadLines } from '../lib/benchlines.mjs';
 import { developBranch } from '../lib/branches.mjs';
 
 const usage = `node tools/make/nightly.mjs [--force] [--home <folder>] [--only build,guards,playthrough,golden,repeat,net,bench] [--no-fetch] [--prepare]
-node tools/make/nightly.mjs --after-batch [--branch <b>] [--only build,core,guards,tour,golden,net,bench] [--guards a,b] [--force] [--fresh]
+node tools/make/nightly.mjs --after-batch [--branch <b>] [--only build,editor,core,guards,tour,golden,net,bench] [--guards a,b] [--force] [--fresh]
     the nightly run (T42); started by Windows Task Scheduler at 03:00 (node tools/make/nightly-install.mjs).
-    --after-batch (T64): the slow set on the tip after a batch's push (the core's long set, every guard, the full
+    --after-batch (T64): the slow set on the tip after a batch's push (the Editor's tests, every class, T96; the core's long set, every guard, the full
     scripted run, the golden views, two and three players, and three rounds of the frame rate only when no other
     clone's tool has held the graphics lock in the last ten minutes; no playthrough films), taking the graphics lock a
     step at a time (a guard at a time) so a builder's tools take their turn; names, for each check that fails, the
@@ -239,6 +239,7 @@ async function insideAfterBatch() {
     steps.open = await run('the Editor', 'make/reopen.mjs', ['open'], { timeoutMinutes: 60 });
     if (wanted('build')) steps.build = await run('the build', 'make/build.mjs', [], { timeoutMinutes: 40, log: path.join(out, 'build.log') });
     const built = existsSync(path.join(clone, 'unity', 'Builds', 'Windows', 'Boat.exe'));
+    if (wanted('editor')) steps.editor = await run("the Editor's tests, every class and its long tests", 'check/tests.mjs', ['--all', '--quiet'], { timeoutMinutes: 90, log: path.join(out, 'editor.log') });
     if (wanted('core')) steps.corePlain = await runCommand('the core plain set', 'dotnet', ['test', 'core'], 'dotnet test core', { timeoutMinutes: 30, log: path.join(out, 'core-plain.log') });
     if (wanted('core')) steps.faults = await run('the planted faults, each caught by a core test', 'check/faults.mjs', ['--out', path.join(out, 'faults.md')], { timeoutMinutes: 40, log: path.join(out, 'faults.log') });
     if (wanted('core')) steps.core = await run('the core long set, but the classes that passed here on the same inputs', 'check/picked.mjs', ['--all', '--long', '--run', ...(args.includes('--fresh') ? ['--fresh'] : [])], { timeoutMinutes: 90, log: path.join(out, 'core.log') });
