@@ -117,7 +117,7 @@ public partial class Sky
         var cam = Camera.main;
         if (cam == null) return;
         var eye = cam.transform.position;
-        var at = new Vector2(eye.x, eye.z);
+        var at = World.Of(new Vector2(eye.x, eye.z));
         bool ownWeather = heldFog == null && force == null && held == null && !double.IsPositiveInfinity(breezeUntil);
         if (!ownWeather) fogComing = false;
         else if (GameClock.Reached(nextComing) && FogKnown(at, Pace.WeatherNow, Pace.Settings, Fog.BankSeenFrom))

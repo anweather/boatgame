@@ -115,7 +115,7 @@ public static class Whirlpools
         if (DockOffset(worldSeed, at) < VillageClear + Whirlpool.Reach) return false;
         if (CrossingOffset(worldSeed, at) < CrossingClear + Whirlpool.Reach) return false;
         var near = new List<IslandPlan>();
-        IslandPlan.Near(worldSeed, at, Whirlpool.Reach + LandClear, near);
+        IslandPlan.NearInWorld(worldSeed, at, Whirlpool.Reach + LandClear, near);
         foreach (var p in near)
             for (int k = 0; k < 8; k++)
             {
@@ -242,7 +242,8 @@ public sealed class WhirlpoolWaters
         int n = next;
         next = (next + 1) % Places;
         sets[n] ??= new List<Whirlpool>();
-        Whirlpools.Near(worldSeed, xz, Gather, sets[n]);
+        Whirlpools.Near(worldSeed, World.Of(xz), Gather, sets[n]);
+        foreach (var w in sets[n]) w.centre = World.InScene(w.centre);
         seeds[n] = worldSeed;
         gathered[n] = xz;
         pools = sets[n];

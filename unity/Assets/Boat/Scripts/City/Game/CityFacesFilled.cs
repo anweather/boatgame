@@ -71,8 +71,9 @@ public static class CityFacesFilled
         void Find()
         {
             var near = new List<IslandPlan>();
-            IslandPlan.Near(seed, placed.centre, 1f, near);
-            island = near.Find(p => (p.centre - placed.centre).sqrMagnitude < 1f && p.made != null);
+            var at = World.InScene(placed.centre);
+            IslandPlan.Near(seed, at, 1f, near);
+            island = near.Find(p => (p.centre - at).sqrMagnitude < 1f && p.made != null);
         }
 
         public CityPlan PlanOf()
@@ -99,8 +100,9 @@ public static class CityFacesFilled
             {
                 var isles = global::Islands.Instance;
                 if (isles == null || !isles.Ready || placed == null) return false;
+                var at = World.InScene(placed.centre);
                 foreach (var p in isles.Plans)
-                    if ((p.centre - placed.centre).sqrMagnitude < 1f && p.made != null) return true;
+                    if ((p.centre - at).sqrMagnitude < 1f && p.made != null) return true;
                 return false;
             }
         }

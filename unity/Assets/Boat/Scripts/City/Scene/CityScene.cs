@@ -2,13 +2,15 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The city's own scene (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first"): one great city on its island and the sea round it, with the game's own sky, sea, islands, boats and player, and no other island, no village and no start. On waking it has the game (its faces, CityFaces: T114, the scene an assembly of its own that names none of the game's classes) hand the islands' plan only the city's island on its seed (Seed, the city of bone on seed 13: the core's CityPlanTests' own); first the raft is put just off the island with the player aboard (OffshoreOff past its reach), as the island maker makes only what lies near the view; once its plan is made (asked for each frame until it is) it puts the raft alongside the quay's end and stands the player (CityFaces.Crew) at the quay's middle facing the city, so the island is raised round them; once raised it lays the city from its plan a few streets and plots a frame (CityPaving: streets, squares and the quay; CityBlocks and CityHouses: every building a plain shape, every main and side street's name signs; how much of the buildings lies on a street counted on a worker, OnStreets) and stands the player on the quay again, the quay now under them (Ready says so to anyone listening); and the try-works smoke from its chimney's sooted top (Smoke, C53: the guide's "black smoke leaning off the tail end where the try-works boil", what the city shows from the sea; since C54 grey-brown and thin at the chimney, spreading, paling and fading as it rises and leaning downwind, as a black column read as a mass over the street), in the village fire's smoke shader, leaning downwind. Started by -city (CityStart) or the Debug page's row; another city by -city-at <theme>:<seed> (or BOAT_CITY_AT in the Editor's environment, C61: the inn's evening where it has company). Since C68 its laying stands apart from the scene's start: in the sailing world a CityScene is laid by CitiesInWorld round a great city's island once it is raised (InTheWorld, handed that island's face: nothing seeded or installed, no boat moved or left out, the player never stood), Ready said once it is laid, and let go with its island (LetGo: every mesh it made destroyed, then its object); the scene's start (offshore, alongside, on the quay) runs only in its own scene. -city-weigh logs its meshes and the game's memory as it is laid (CITY WEIGHED, CityWeighed).
+// The city's own scene (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first"): one great city on its island and the sea round it, with the game's own sky, sea, islands, boats and player, and no other island, no village and no start. On waking it has the game (its faces, CityFaces: T114, the scene an assembly of its own that names none of the game's classes) hand the islands' plan only the city's island on its seed (Seed, the city of bone on seed 13: the core's CityPlanTests' own); first the raft is put just off the island with the player aboard (OffshoreOff past its reach), as the island maker makes only what lies near the view; once its plan is made (asked for each frame until it is) it puts the raft alongside the quay's end and stands the player (CityFaces.Crew) at the quay's middle facing the city, so the island is raised round them; once raised it lays the city from its plan a few streets and plots a frame (CityPaving: streets, squares and the quay; CityBlocks and CityHouses: every building a plain shape, every main and side street's name signs; how much of the buildings lies on a street counted on a worker, OnStreets) and stands the player on the quay again, the quay now under them (Ready says so to anyone listening); and the try-works smoke from its chimney's sooted top (Smoke, C53: the guide's "black smoke leaning off the tail end where the try-works boil", what the city shows from the sea; since C54 grey-brown and thin at the chimney, spreading, paling and fading as it rises and leaning downwind, as a black column read as a mass over the street), in the village fire's smoke shader, leaning downwind. Started by -city (CityStart) or the Debug page's row; another city by -city-at <theme>:<seed> (or BOAT_CITY_AT in the Editor's environment, C61: the inn's evening where it has company). Since C68 its laying stands apart from the scene's start: in the sailing world a CityScene is laid by CitiesInWorld round a great city's island once it is raised (InTheWorld, handed that island's face: nothing seeded or installed, no boat moved or left out, the player never stood), Ready said once it is laid, and let go with its island (LetGo: every mesh it made destroyed, then its object); the scene's start (offshore, alongside, on the quay) runs only in its own scene. -city-weigh logs its meshes and the game's memory as it is laid (CITY WEIGHED, CityWeighed). Alone in its own scene, the scene stands shifted from the world round its city (F38: World.ShiftTo by ShiftFor, the city's middle to the whole kilometre, set as the city is found and undone as the scene goes; not with -city-unshifted or BOAT_CITY_UNSHIFTED=1, the measures' before), so nothing near the eye holds a number of 100 km; its Centre is the city's middle in the scene.
 [DefaultExecutionOrder(-900)]
 public class CityScene : MonoBehaviour
 {
     public const int Seed = 13;
     public const float OffshoreOff = 150f, ReadyAfter = 0.5f, FrameLong = 16.6f, LineWithin = 0.05f, HitchOver = 33f;
     public const int HitchesKept = 200;
+    public const float ShiftStep = 1000f;
+    public const string UnshiftedFlag = "-city-unshifted", UnshiftedVariable = "BOAT_CITY_UNSHIFTED";
     public const string SceneName = "City";
     public static string Theme => WorldSites.GameSeedsNearestCity;
 
@@ -112,7 +114,12 @@ public class CityScene : MonoBehaviour
             return;
         }
         begun = true;
-        Centre = centre;
+        if (!InWorld && !CommandLine.Has(UnshiftedFlag) && System.Environment.GetEnvironmentVariable(UnshiftedVariable) != "1")
+        {
+            global::World.ShiftTo(ShiftFor(centre));
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY the scene stands shifted from the world by ({0:0}, {1:0}), its city's middle at ({2:0}, {3:0}) in it", global::World.By.x, global::World.By.y, centre.x - global::World.By.x, centre.y - global::World.By.y));
+        }
+        Centre = global::World.InScene(centre);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, InWorld ? "CITY the city of {0} on seed {1}: its island at ({2:0}, {3:0}) raised in the sailing world" : "CITY the city of {0} on seed {1}: its island at ({2:0}, {3:0}), the only island", theme, seed, Centre.x, Centre.y));
     }
 
@@ -122,6 +129,7 @@ public class CityScene : MonoBehaviour
         if (Instance != this) return;
         Instance = null;
         if (begun) Isles?.End();
+        if (begun && !InWorld) global::World.ShiftTo(Vector2.zero);
     }
 
     void Update()
@@ -226,6 +234,8 @@ public class CityScene : MonoBehaviour
             if (GroundLocal(Vector2.Lerp(a, b, (i + 0.5f) / steps)) > sea) land += length / steps;
         return land;
     }
+
+    public static Vector2 ShiftFor(Vector2 centre) => new Vector2(Mathf.Round(centre.x / ShiftStep) * ShiftStep, Mathf.Round(centre.y / ShiftStep) * ShiftStep);
 
     public Vector3 World(Vector3 local) => new Vector3(local.x + Centre.x, local.y, local.z + Centre.y);
 

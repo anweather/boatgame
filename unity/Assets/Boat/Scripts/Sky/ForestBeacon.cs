@@ -80,7 +80,7 @@ public class ForestBeacon : MonoBehaviour
         var cam = Camera.main;
         if (cam == null) return;
         var plan = IslandPlan.Forest(madeFor);
-        plan = plan.Moved(World.Near(plan.centre.x, cam.transform.position.x) - plan.centre.x);
+        plan = plan.Moved(World.Near(plan.centre.x, World.Of(cam.transform.position).x) - plan.centre.x);
         highest = FarShapes.Top(plan, out float top) ? top : plan.tall.highest + CanopyOver;
         var sky = theSky.InScene;
         if (sky == null) return;
@@ -99,7 +99,7 @@ public class ForestBeacon : MonoBehaviour
         if (rain == null || c.rain <= 0.01f) return;
         curtain ??= Curtain(24, rainArc);
         var upwind = -c.downwind;
-        var middle = c.over + upwind * rainUpwind;
+        var middle = World.InScene(c.over) + upwind * rainUpwind;
         var at = new Vector3(middle.x, 0f, middle.y);
         var turn = Quaternion.LookRotation(new Vector3(upwind.x, 0f, upwind.y));
         block ??= new MaterialPropertyBlock();
@@ -128,7 +128,8 @@ public class ForestBeacon : MonoBehaviour
             var size = Vector3.Lerp(capFirst, capLast, k) * grown;
             float along = c.length * 0.85f * k;
             var aside = new Vector3(-way.z, 0f, way.x) * ((Seeded.Unit(salt, i) - 0.5f) * 2f * capAside * size.x);
-            var at = new Vector3(c.over.x, capBase + size.y * (0.1f + 0.3f * Seeded.Unit(salt, i + 50)) - 30f * k, c.over.y) + way * along + aside;
+            var over = World.InScene(c.over);
+            var at = new Vector3(over.x, capBase + size.y * (0.1f + 0.3f * Seeded.Unit(salt, i + 50)) - 30f * k, over.y) + way * along + aside;
             blocks[i].SetVector(FarCapId, new Vector4(c.amount * (1f - 0.75f * k), drift * 0.004f + i * 3.7f, near, 0f));
             var rp = new RenderParams(cap) { worldBounds = FarShapes.Bounds(cam.transform.position, at - Vector3.up * size.y, Mathf.Max(size.x, size.z), size.y * 2f), matProps = blocks[i], shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
             Graphics.RenderMesh(rp, drawn, 0, Matrix4x4.TRS(at, turn, size));

@@ -15,7 +15,7 @@ static const float CurtainsFootLow = 0.001, CurtainsFootHigh = 0.006;
 float2 CurtainsFar(float3 d)
 {
     float2 way = d.xz / max(length(d.xz), 1e-4);
-    return _WorldSpaceCameraPos.xz + way * CurtainsAway + _CloudWind.xz + _CloudWindDir * (max(d.y, 0.0) * CurtainsAway * CurtainsLean);
+    return _WorldSpaceCameraPos.xz + way * CurtainsAway + _CloudWind.xz + _CloudBy.xz + _CloudWindDir * (max(d.y, 0.0) * CurtainsAway * CurtainsLean);
 }
 
 float CurtainsAt(float2 far)

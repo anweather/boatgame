@@ -88,12 +88,12 @@ public sealed class CityPeopleFace : ICityPeople
 
     Vector2 centre;
 
-    int DayAt(double world) => crowd != null ? (int)crowd.folk.talk.Day(world, centre) : (int)new TalkSettings().Day(world, centre);
+    int DayAt(double world) => crowd != null ? (int)crowd.folk.talk.Day(world, global::World.Of(centre)) : (int)new TalkSettings().Day(world, global::World.Of(centre));
 
     public float HourAt(double world)
     {
         var sky = SkyInScene.Handed;
-        return sky.Here ? sky.HourAt(world, centre) : new TalkSettings().HourAt(world, centre);
+        return sky.Here ? sky.HourAt(world, centre) : new TalkSettings().HourAt(world, global::World.Of(centre));
     }
 
     bool DayFor(double world, out int day)

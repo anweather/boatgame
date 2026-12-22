@@ -28,10 +28,11 @@ public sealed class HillPath
     public Vector2 CalmStone => Top - Vector2.right * ShrineAside;
     public float Winds => straight > 0f ? length / straight : 0f;
 
-    public HillPath Moved(float east)
+    public HillPath Moved(Vector2 by)
     {
-        var p = new HillPath { top = top + new Vector3(east, 0f, 0f), grade = grade, length = length, straight = straight, turns = turns, low = low + new Vector2(east, 0f), high = high + new Vector2(east, 0f), across = across, down = down, buckets = buckets };
-        foreach (var point in points) p.points.Add(point + new Vector3(east, 0f, 0f));
+        var flat = new Vector3(by.x, 0f, by.y);
+        var p = new HillPath { top = top + flat, grade = grade, length = length, straight = straight, turns = turns, low = low + by, high = high + by, across = across, down = down, buckets = buckets };
+        foreach (var point in points) p.points.Add(point + flat);
         return p;
     }
 
