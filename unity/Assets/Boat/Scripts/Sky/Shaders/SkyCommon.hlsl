@@ -1246,7 +1246,8 @@ static const float StreakTilt = 0.45, StreakBend = 0.08, StreakBreak = 4000.0, S
 static const float StreakThreadWidth = 0.13;
 static const float VeilAround = 0.15, VeilAlong = 60000.0, VeilAcross = 12000.0, VeilFair = 0.35, VeilFront = 0.55, VeilStrength = 0.3;
 static const float HookShare = 0.4, HookReach = 1.2, HookFrom = 0.68;
-static const float ClumpAlong = 45000.0, ClumpAcross = 9000.0, ClumpFair = 0.2, ClumpFront = 0.2, FlowAlong = 90000.0, FlowReach = 9000.0;
+static const float ClumpAlong = 45000.0, ClumpAcross = 9000.0, ClumpFair = 0.2, ClumpFront = 0.2, FlowAlong = 120000.0, FlowReach = 20000.0;
+static const float CombedLowGlow = 1.6, CombedLowGlowFocus = 1.5, CombedLowLift = 0.5;
 static const float LowSunCover = 0.5, LowSunThin = 0.6, StrokeCore = 0.6, FrayWide = 0.6, FrayVeil = 0.3, ThreadsFrom = 4.0, CombedWhite = 1.45, HeadCrisp = 5.0, StrokeThreads = 0.75;
 
 float4 _CirrusGrid;
@@ -1429,7 +1430,12 @@ float3 Cirrus(float3 d, float3 sun, float3 sky)
     if (cover <= 0.0) return sky;
     float shaded = lerp(CirrusLit, 1.0, saturate(dot(d, sun) * 1.5 - 0.3));
     float3 lit = CirrusSunlight(d, sun) * shaded + _AmbientTop * 0.5;
-    [branch] if (_CirrusCombed > 0.0) lit *= CombedWhite;
+    [branch] if (_CirrusCombed > 0.0)
+    {
+        float lowSun = 1.0 - smoothstep(0.05, 0.3, sun.y);
+        float toward = pow(saturate(dot(normalize(float3(d.x, 0.0, d.z)), normalize(float3(sun.x, 0.0, sun.z))) * 0.5 + 0.5), CombedLowGlowFocus);
+        lit = lit * CombedWhite + CirrusSunlight(d, sun) * lowSun * (CombedLowGlow * toward + CombedLowLift);
+    }
     return lerp(sky, lit, cover);
 }
 
