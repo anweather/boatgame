@@ -50,6 +50,7 @@ public partial class Islands : MonoBehaviour
     void OnEnable()
     {
         Instance = this;
+        if (SunBounce.On) SunBounce.GroundHeight = HeightAt;
         sourcesSeen = IslandPlan.Sources;
         foreach (var s in RaisingStep.ByRaise) s.Begin(this);
         Look(true);
@@ -61,6 +62,7 @@ public partial class Islands : MonoBehaviour
         if (Instance == this)
         {
             Instance = null;
+            if (SunBounce.On) SunBounce.GroundHeight = null;
             IslandPlan.FocusSeed = IslandPlan.AnySeed;
         }
         foreach (var b in built.Values) Drop(b);

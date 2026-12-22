@@ -1,0 +1,14 @@
+# Sunlight thrown back off the ground and the sea into the shade (experiment #1114, -sun-bounce): a hut on the home beach at noon and at 16:00,
+# inside its door and up under its roof, the huts close from the path, the raft's sail from beneath at sea (low albedo: little should change),
+# and the hut's door under full overcast (the sun gone: nothing should change). No place kind beaches a boat on sand, so that view is left out.
+# node tools/views/views.mjs tools/views/near/e1114-sun-bounce-views.txt <folder>/off
+# node tools/views/views.mjs tools/views/near/e1114-sun-bounce-views.txt <folder>/on --game -sun-bounce
+# name             hour  place             yaw      pitch fov weather     with  near
+hut-door-noon      12    hut:2             door     0     70  -           -     -
+hut-door-16        16    hut:2             door     0     70  -           -     -
+hut-roof-noon      12    hut:2             door     35    70  -           -     -
+hut-roof-16        16    hut:2             door     35    70  -           -     -
+huts-close-noon    12    hill:45           village  4     60  -           -     -
+huts-close-16      16    hill:45           village  4     60  -           -     -
+sail-under-noon    12    raft:0.6,1.0,-1.2 bow      40    70  -           -     -
+hut-door-grey      12    hut:2             door     0     70  overcast=1  -     -
