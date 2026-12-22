@@ -25,8 +25,7 @@ public partial class Sailor
         Stagger += stagger;
         staggeredAt = GameClock.Now;
         bool hurts = HostRules.PlayersHurtPlayers, knocks = PlayerBlows.Knocks(blow, by, struck, hurts);
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "BLOW taken from a player: {0:0} J, pushed {1:0.00} m/s, {2} (struck by player {3}, this is player {4})", blow, stagger.magnitude,
-            knocks ? "knocked down" : !hurts ? "not knocked down: players cannot hurt players here" : "not hard enough to knock down", by, struck));
+        Debug.Log(SailorDeeds.Blow(blow, stagger.magnitude, knocks, hurts, by, struck));
         if (knocks) KnockDown(KnockedDown.ComesToAfter);
     }
 
@@ -34,7 +33,7 @@ public partial class Sailor
 
     Vector3 Staggered(float dt)
     {
-        if (GameClock.Now - staggeredAt > PlayerBlows.StaggerFor * 5f) Stagger = Vector3.zero;
+        if (SailorDeeds.StaggerForgotten(GameClock.Now, staggeredAt)) Stagger = Vector3.zero;
         var now = Stagger;
         Stagger = PlayerBlows.Eased(Stagger, dt);
         return now;
@@ -50,7 +49,7 @@ public partial class Sailor
         Pose = Rest.Pose.Lying;
         OnEdge = false;
         RestingAt = -1;
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "KNOCK down for {0:0.0} s", seconds));
+        Debug.Log(SailorDeeds.Knock(seconds));
         return true;
     }
 
@@ -96,7 +95,7 @@ public partial class Sailor
         for (int i = 0; i < 2; i++) free |= HelpUp.HandFree(hand[i], Holding[i] == null && !Laden[i], Knocked.Down);
         if (!free) return;
         Helping = downedMates[k];
-        if (GameClock.Now - helpSent < HelpSentEvery) return;
+        if (!SailorDeeds.HelpSentAgain(GameClock.Now, helpSent, HelpSentEvery)) return;
         helpSent = GameClock.Now;
         Helping.HelpUp();
     }

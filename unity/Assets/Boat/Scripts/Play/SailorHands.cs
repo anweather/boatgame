@@ -5,25 +5,17 @@ public partial class Sailor
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
-    public const float Room = 0.45f, SteppingAside = 1f;
+    public const float Room = SailorSums.Room, SteppingAside = SailorSums.SteppingAside;
 
     void KeepRoom()
     {
         var away = Vector3.zero;
-        void From(Vector3 other)
-        {
-            var d = feet - other;
-            d.y = 0f;
-            float m = d.magnitude;
-            if (m >= Room) return;
-            var dir = m > 1e-3f ? d / m : Quaternion.Euler(0f, yaw + 90f, 0f) * Vector3.forward;
-            away += dir * (Room - m);
-        }
+        void From(Vector3 other) => away = SailorSums.RoomFrom(feet, other, yaw, away);
         foreach (var c in boat.Crew)
             if (!ReferenceEquals(c, this) && !(c is IMate)) From(c.Place);
         foreach (var c in Crews.Shared)
             if (Crews.Alive(c) && c is IMate o && !o.IsOwner && !o.InWater && o.OnBoat == boat) From(o.Place);
-        if (away.sqrMagnitude > 1e-8f) feet += Vector3.ClampMagnitude(away, SteppingAside * GameClock.Step);
+        feet = SailorSums.SteppedAside(feet, away, GameClock.Step);
     }
 
     void Work(Vector2 move)
@@ -47,21 +39,21 @@ public partial class Sailor
                     anchored = true;
                     break;
                 case Grip.Rowing:
-                    OarPort = Mathf.Clamp(move.y + move.x, -1f, 1f);
-                    OarStarboard = Mathf.Clamp(move.y - move.x, -1f, 1f);
+                    OarPort = SailorSums.Oar(move.y, move.x);
+                    OarStarboard = SailorSums.Oar(move.y, -move.x);
                     anchored = true;
                     break;
                 case Grip.Sheet:
                 {
                     var own = boat.SailOf(h.side);
-                    own.sheet = Mathf.Clamp(own.sheet + move.y * 30f * GameClock.Step, own.minBoom, own.maxBoom);
+                    own.sheet = SailorSums.Sheeted(own.sheet, move.y, GameClock.Step, own.minBoom, own.maxBoom);
                     anchored = true;
                     break;
                 }
                 case Grip.Halyard:
                 {
                     var own = boat.SailOf(h.side);
-                    own.set = Mathf.Clamp01(own.set + move.y * 0.35f * GameClock.Step);
+                    own.set = SailorSums.Hoisted(own.set, move.y, GameClock.Step);
                     anchored = true;
                     break;
                 }
@@ -80,8 +72,8 @@ public partial class Sailor
             }
         }
         float turn = portOar && starboardOar ? move.x : 0f;
-        if (portOar) OarPort = Mathf.Clamp(move.y + turn, -1f, 1f);
-        if (starboardOar) OarStarboard = Mathf.Clamp(move.y - turn, -1f, 1f);
+        if (portOar) OarPort = SailorSums.Oar(move.y, turn);
+        if (starboardOar) OarStarboard = SailorSums.Oar(move.y, -turn);
 
         Sliding = false;
         if (anchored)
@@ -102,9 +94,9 @@ public partial class Sailor
         }
         var walked = Vector3.zero;
         var stoodAt = feet;
-        if (!Bailing) walked = Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (walkSpeed * RunsBy * Rest.Pace(Pose) * GameClock.Step);
+        if (!Bailing) walked = SailorSums.Walked(yaw, move, walkSpeed * RunsBy * Rest.Pace(Pose) * GameClock.Step);
         var pushed = boat.transform.InverseTransformVector(Staggered(GameClock.Step) * GameClock.Step);
-        walked += new Vector3(pushed.x, 0f, pushed.z);
+        walked += SailorDeeds.Flat(pushed);
         feet += walked;
         KeepRoom();
         if (ShipWalk.Walks(d))
@@ -121,15 +113,14 @@ public partial class Sailor
         }
         feet = boat.Rig.AwayFromMast(feet, MastRoom);
         var down = boat.transform.InverseTransformDirection(Vector3.down);
-        var slope = new Vector3(down.x, 0f, down.z);
-        float steep = slope.magnitude, slipAt = d.awash ? slipRaft : slipHull;
-        float half = HullShape.HalfWidth(d, Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f)) * (d.awash ? 0.9f : 0.6f);
+        var slope = SailorDeeds.Flat(down);
+        float steep = slope.magnitude, slipAt = AboardSums.SlipsAt(d.awash, slipRaft, slipHull);
+        float half = SailorSums.AboardWidth(HullShape.HalfWidth(d, SailorSums.AlongAboard(feet.z, d.length)), d.awash);
         if (!surefooted && steep > slipAt)
         {
             Sliding = true;
-            feet += slope / steep * (Mathf.Min((steep - slipAt) * 9f, 3.5f) * GameClock.Step);
-            bool past = Mathf.Abs(feet.x) > half || Mathf.Abs(feet.z) > d.length * 0.42f;
-            if (past && steep > Mathf.Max(slipAt + (d.awash ? 0f : 0.14f), TippedOffFrom))
+            feet = SailorSums.Slid(feet, slope, steep, slipAt, GameClock.Step);
+            if (SailorSums.SlidOff(feet, half, d.length, steep, slipAt, d.awash, TippedOffFrom))
             {
                 Sliding = false;
                 Overboard = GameClock.Time;
@@ -137,12 +128,12 @@ public partial class Sailor
                 return;
             }
         }
-        feet.z = Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f);
-        feet.x = Mathf.Clamp(feet.x, -half, half);
+        feet.z = SailorSums.AlongAboard(feet.z, d.length);
+        feet.x = AboardSums.Across(feet.x, half);
         feet.y = Floor(d);
     }
 
-    public static Vector3 Shoulder(Vector3 eyes, Quaternion body, int i) => eyes + body * new Vector3(i == 0 ? -0.2f : 0.2f, -0.24f, -0.04f);
+    public static Vector3 Shoulder(Vector3 eyes, Quaternion body, int i) => SailorSums.Shoulder(eyes, body, i);
 
     Vector3 ShoulderOf(Vector3 eyes, Quaternion body, int i) => robot != null ? robot.Shoulder(i, eyes, Quaternion.Euler(0f, body.eulerAngles.y + Body - yaw, 0f)) : Shoulder(eyes, body, i);
 
@@ -173,14 +164,14 @@ public partial class Sailor
         }
         if (n == 0) return Vector3.zero;
         var swayed = feet + boat.transform.InverseTransformVector(sway / n);
-        var clear = boat.Look.AwayFromCrossBeams(swayed, Rest.Seated(Pose) ? CrossBeamRoomSeated : CrossBeamRoom, feet.z);
+        var clear = boat.Look.AwayFromCrossBeams(swayed, AboardSums.RoomFromBeams(Rest.Seated(Pose), CrossBeamRoomSeated, CrossBeamRoom), feet.z);
         return boat.transform.TransformVector(clear - feet);
     }
 
     void StepToGrips()
     {
         var d = boat.design;
-        var eyes = boat.transform.TransformPoint(feet) + Vector3.up * (EyesAboard - lowered);
+        var eyes = boat.transform.TransformPoint(feet) + Vector3.up * AboardSums.EyesOver(EyesAboard, lowered);
         var body = Quaternion.Euler(0f, Heading(boat) + yaw, 0f);
         var step = Vector3.zero;
         float leans = 0f, gripsAt = 0f;
@@ -191,25 +182,24 @@ public partial class Sailor
             if (h == null || h.carried) continue;
             var shoulder = ShoulderOf(eyes, body, i);
             var hand = h.HandAt(shoulder, ArmReach(i), true);
-            leans = Mathf.Max(leans, Grips.Lean(shoulder.y + (lowered - restLowered), hand.y, ArmReach(i)));
+            leans = Mathf.Max(leans, Grips.Lean(AboardSums.ShoulderOver(shoulder.y, lowered, restLowered), hand.y, ArmReach(i)));
             step += Grips.Step(shoulder, hand, ArmReach(i));
             gripsAt += boat.transform.InverseTransformPoint(hand).z;
             grips++;
         }
         lean = leans;
         if (step.sqrMagnitude < 1e-8f) return;
-        var local = boat.transform.InverseTransformVector(step);
-        local.y = 0f;
+        var stepped = AboardSums.GripStep(boat.transform.InverseTransformVector(step), walkSpeed, GameClock.Step);
         if (ShipWalk.Walks(d))
         {
-            feet = ShipWalk.Step(feet, feet + Vector3.ClampMagnitude(local, walkSpeed * GameClock.Step), HatchShut);
+            feet = ShipWalk.Step(feet, feet + stepped, HatchShut);
             return;
         }
-        feet += Vector3.ClampMagnitude(local, walkSpeed * GameClock.Step);
-        float half = HullShape.HalfWidth(d, Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f)) * (d.awash ? 0.9f : 0.6f);
-        feet.z = Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f);
-        feet.x = Mathf.Clamp(feet.x, -half, half);
-        feet = boat.Rig.AwayFromMast(boat.Look.AwayFromCrossBeams(feet, Rest.Seated(Pose) ? CrossBeamRoomSeated : CrossBeamRoom, grips > 0 ? gripsAt / grips : float.NaN), MastRoom);
+        feet += stepped;
+        float half = SailorSums.AboardWidth(HullShape.HalfWidth(d, SailorSums.AlongAboard(feet.z, d.length)), d.awash);
+        feet.z = SailorSums.AlongAboard(feet.z, d.length);
+        feet.x = AboardSums.Across(feet.x, half);
+        feet = boat.Rig.AwayFromMast(boat.Look.AwayFromCrossBeams(feet, AboardSums.RoomFromBeams(Rest.Seated(Pose), CrossBeamRoomSeated, CrossBeamRoom), AboardSums.GripsAt(gripsAt, grips)), MastRoom);
     }
 
     public const float MastRoom = 0.5f, CrossBeamRoom = 0.3f, CrossBeamRoomSeated = 0.5f;
@@ -222,12 +212,11 @@ public partial class Sailor
     public bool surefooted;
     public bool Sliding { get; private set; }
     public float Overboard { get; private set; } = -100f;
-    public const float GustThrowsFrom = 4f, GustThrowsWithin = 0.5f, GustThrowsOut = 2.5f;
+    public const float GustThrowsFrom = SailorSums.GustThrowsFrom, GustThrowsWithin = SailorSums.GustThrowsWithin, GustThrowsOut = SailorSums.GustThrowsOut;
     public double ThrownBy { get; private set; } = double.NaN;
     double gustJudged = double.NaN;
 
-    public static bool ThrownByGust(float gustStrength, double sinceStrike, bool holding) =>
-        !holding && gustStrength >= GustThrowsFrom && sinceStrike >= 0.0 && sinceStrike < GustThrowsWithin;
+    public static bool ThrownByGust(float gustStrength, double sinceStrike, bool holding) => SailorSums.ThrownByGust(gustStrength, sinceStrike, holding);
 
     public const float ThrownClear = 0.6f;
 
@@ -240,7 +229,7 @@ public partial class Sailor
         return outBy + ThrownClear;
     }
 
-    public static Vector3 Thrown(Vector3 carried, Vector3 downwind) => new Vector3(carried.x, 0f, carried.z) + downwind * GustThrowsOut;
+    public static Vector3 Thrown(Vector3 carried, Vector3 downwind) => SailorSums.Thrown(carried, downwind);
 
     bool GustThrows()
     {
@@ -251,8 +240,7 @@ public partial class Sailor
         gustJudged = sky.gustStrikes;
         bool holding = surefooted || System.Array.Exists(Holding, h => h != null);
         if (!ThrownByGust(sky.gustStrength, since, holding)) return false;
-        var down = sky.breezeToward.sqrMagnitude > 0.01f ? sky.breezeToward.normalized : Vector2.up;
-        var downwind = new Vector3(down.x, 0f, down.y);
+        var downwind = SailorSums.Downwind(sky.breezeToward);
         var local = boat.transform.InverseTransformDirection(downwind);
         local.y = 0f;
         var carried = boat.Body != null ? boat.Body.GetPointVelocity(transform.position) : Vector3.zero;

@@ -1,0 +1,186 @@
+using System.Text;
+using NUnit.Framework;
+using UnityEngine;
+
+// What the player's watchers keep as plain sums (R47): the frame's phases timed from their marks, a broken mast told once, the wind named by where it comes from, a trailed line's place fixed by its name, its float riding the water, a frayed sheet's strands, the helm's keys and the camera kept above the sea, a landing told to the crew's chart, and a storm's arrival written up.
+public class PlayerWatchTests
+{
+    [Test]
+    public void AFramesPhasesAreTimedFromTheirMarks()
+    {
+        const long second = 1000;
+        FramePhases.FrameStarts(1000, second);
+        FramePhases.StepAt(1001);
+        FramePhases.StepAt(1002);
+        FramePhases.MarkAt(4, 1003);
+        FramePhases.FrameStarts(1010, second);
+        Assert.That(FramePhases.Ms, Is.EqualTo(10.0));
+        Assert.That(FramePhases.Steps, Is.EqualTo(2));
+        Assert.That(FramePhases.Phase(0), Is.EqualTo(1.0));
+        Assert.That(FramePhases.Phase(2), Is.EqualTo(2.0));
+        Assert.That(FramePhases.Phase(4), Is.EqualTo(7.0));
+        StringAssert.StartsWith("{before:10.0_steps:2_start:1.0_physics:2.0_update:7.0", FramePhases.Said);
+    }
+
+    [Test]
+    public void AStallIsCountedTwoFramesOn()
+    {
+        FramePhases.StallMs = 5.0;
+        Assert.That(FramePhases.StallUntil(100, 1000), Is.EqualTo(105));
+        Assert.That(FramePhases.StallMs, Is.EqualTo(0.0));
+        FramePhases.FrameStarts(150, 1000);
+        FramePhases.StallCounts();
+        FramePhases.FrameStarts(200, 1000);
+        Assert.That(FramePhases.StepsAfterStall, Is.EqualTo(-1));
+        FramePhases.FrameStarts(204, 1000);
+        Assert.That(FramePhases.MsAfterStall, Is.EqualTo(4.0));
+    }
+
+    [Test]
+    public void ABreakIsToldOnceAndNotOnANewBoat()
+    {
+        var breaks = new HurryWatch.Breaks();
+        object boat = new object(), other = new object();
+        Assert.That(breaks.Broke(boat, 0, 4), Is.False);
+        Assert.That(breaks.Broke(boat, 1, 4), Is.True);
+        Assert.That(breaks.Broke(boat, 1, 4), Is.False);
+        Assert.That(breaks.Broke(boat, 1, 3), Is.True);
+        Assert.That(breaks.Broke(other, 5, 0), Is.False);
+    }
+
+    [Test]
+    public void TheWindIsNamedByWhereItComesFrom()
+    {
+        Assert.That(HurryWatch.WindFrom(new Vector2(0f, -1f)), Is.EqualTo(0f).Within(1e-4f));
+        Assert.That(HurryWatch.WindFrom(new Vector2(-1f, 0f)), Is.EqualTo(90f).Within(1e-4f));
+        Assert.That(HurryWatch.ToldSound(Hurry.Why.Light), Is.EqualTo("Hurry: light"));
+        Assert.That(HurryWatch.Times(2.026f), Is.EqualTo(2.05f).Within(1e-6f));
+        Assert.That(HurryWatch.AllSeated(2, 2, 1), Is.False);
+        Assert.That(HurryWatch.AllSeated(0, 0, 0), Is.False);
+    }
+
+    [Test]
+    public void ASlowBoatSteersByItsBow()
+    {
+        var heading = HurryWatch.Heading(new Vector3(0.1f, 3f, 0f), Vector3.forward, out float speed);
+        Assert.That(speed, Is.EqualTo(0.1f).Within(1e-6f));
+        Assert.That(heading, Is.EqualTo(new Vector2(0f, 1f)));
+        Assert.That(HurryWatch.FlatSpeed(new Vector3(3f, 9f, 4f)), Is.EqualTo(5f));
+    }
+
+    [Test]
+    public void ALinesPlaceIsFixedByItsName()
+    {
+        Assert.That(TrailedLinePlan.PlaceOf("raft"), Is.EqualTo(TrailedLinePlan.PlaceOf("raft")));
+        Assert.That(TrailedLinePlan.PlaceOf("raft"), Is.Not.EqualTo(TrailedLinePlan.PlaceOf("canoe")));
+        Assert.That(TrailedLinePlan.PlaceOf("raft"), Is.GreaterThanOrEqualTo(0L));
+        Assert.That(TrailedLinePlan.FloatShown(1f, false, true, 0f), Is.EqualTo(1f - TrailedLinePlan.FloatSize * 0.8f));
+        Assert.That(TrailedLinePlan.FloatShown(1f, false, false, 0f), Is.EqualTo(1f + TrailedLinePlan.FloatSize * 0.3f));
+        Assert.That(TrailedLinePlan.LooksAgain(10.0, 4.0), Is.True);
+        Assert.That(TrailedLinePlan.LooksAgain(5.0, 4.0), Is.False);
+        Assert.That(TrailedLinePlan.LooksAgain(3.0, 4.0), Is.True);
+        Assert.That(TrailedLinePlan.Thrown("raft", false), Is.EqualTo("BITE raft: the line thrown out, its hook bare"));
+    }
+
+    [Test]
+    public void AFrayedSheetsStrandsSpringFromWhereItRubs()
+    {
+        var at = new Vector3[ChafedSheetsShown.StrandPoints];
+        var from = Vector3.zero;
+        var to = new Vector3(0f, 0f, 10f);
+        ChafedSheetsShown.Strands(from, to, Vector3.up, Vector3.right, false, 0f, at);
+        var rub = new Vector3(0f, 0f, 10f * ChafedSheetsShown.RubsAt);
+        for (int k = 0; k < at.Length; k += 2) Assert.That((at[k] - rub).magnitude, Is.LessThan(1e-5f));
+        for (int k = 1; k < at.Length; k += 2) Assert.That((at[k] - rub).magnitude, Is.GreaterThan(0f).And.LessThan(ChafedSheetsShown.StrandLong * 2f));
+        Assert.That(ChafedSheetsShown.Step(0.0, double.NaN), Is.EqualTo(0f));
+        Assert.That(ChafedSheetsShown.Step(10.0, 1.0), Is.EqualTo(ChafedSheetsShown.StepsAtMost));
+        Assert.That(ChafedSheetsShown.Flogged(Vector3.zero, Vector3.forward, Vector3.right, 4, 5, 0f), Is.EqualTo(Vector3.zero), "the end held at the sail's corner stays there");
+        Assert.That(ChafedSheetsShown.Renewed("raft", 1), Is.EqualTo("CHAFE raft: 1 worn sheet renewed at the village"));
+    }
+
+    [Test]
+    public void TheHelmsKeysSetTheSailOarsAndWind()
+    {
+        Assert.That(HelmKeys.Raised(0f), Is.EqualTo(0.5f));
+        Assert.That(HelmKeys.Raised(0.5f), Is.EqualTo(1f));
+        Assert.That(HelmKeys.Reefed(1f), Is.EqualTo(0.5f));
+        Assert.That(HelmKeys.Reefed(0.5f), Is.EqualTo(0f));
+        Assert.That(HelmKeys.Rowed(true, 1f), Is.EqualTo(0f));
+        Assert.That(HelmKeys.Throttled(true, 2f), Is.EqualTo(1f));
+        Assert.That(HelmKeys.Stronger(SeaWeather.MaxStrength), Is.EqualTo(SeaWeather.MaxStrength));
+        Assert.That(HelmKeys.Weaker(0.4f), Is.EqualTo(0f));
+        Assert.That(HelmKeys.NextUnstowed(0, new[] { false, true, false }), Is.EqualTo(2));
+        Assert.That(HelmKeys.NextUnstowed(1, new[] { true, false, true }), Is.EqualTo(1));
+        var turned = HelmKeys.Turned(new Vector2(1f, 0f), 1f, 3f);
+        Assert.That(Mathf.Atan2(turned.y, turned.x) * Mathf.Rad2Deg, Is.EqualTo(-90f).Within(1e-3f));
+    }
+
+    [Test]
+    public void TheAutopilotSteersTowardItsHeadingAndTheCameraStaysAboveTheSea()
+    {
+        var want = HelmSums.HeadingWanted(new Vector3(0f, 0f, -1f), 90f);
+        Assert.That(want.x, Is.EqualTo(1f).Within(1e-5f));
+        Assert.That(HelmSums.Steered(true, Vector3.forward, want, 0f), Is.EqualTo(1f));
+        Assert.That(HelmSums.Steered(false, Vector3.forward, want, 0f), Is.EqualTo(0f));
+        Assert.That(HelmSums.Bailers(true, 0.5f, 6), Is.EqualTo(2));
+        Assert.That(HelmSums.Bailers(true, 0f, 6), Is.EqualTo(0));
+        Assert.That(HelmSums.OverTheSea(0f, 1f), Is.EqualTo(1.8f));
+        Assert.That(HelmSums.Scrolled(10f, 0f, 4f, 80f), Is.EqualTo(10f));
+        Assert.That(HelmSums.Scrolled(4.2f, 1f, 4f, 80f), Is.EqualTo(4f));
+        float yaw = 0f, pitch = 0f;
+        HelmSums.Looked(new Vector2(0f, -1000f), ref yaw, ref pitch);
+        Assert.That(pitch, Is.EqualTo(HelmSums.HighestLook));
+        Assert.That(HelmSums.Focus(Vector3.zero, Vector3.one, 3f, 10f, 0f), Is.EqualTo(new Vector3(1f, 4f, 1f)));
+    }
+
+    [Test]
+    public void TheChartIsSeenAsFarAsTheAirLetsAndDrawnUpsideDownForTheTexture()
+    {
+        float clear = CrewChartFeed.SeeMetres(false, 0.5f, 10f);
+        Assert.That(CrewChartFeed.SeeMetres(true, 0.5f, 10f), Is.EqualTo(Mathf.Min(clear, 10f)));
+        Assert.That(CrewChartFeed.Slower(null, AskBoat.Ship), Is.EqualTo(AskBoat.Ship));
+        Assert.That(CrewChartFeed.KindOf(new BoatDesign { levels = true }), Is.EqualTo(AskBoat.Ship));
+        Assert.That(CrewChartFeed.KindOf(new BoatDesign { awash = true }), Is.EqualTo(AskBoat.Raft));
+        var kept = new byte[6];
+        Assert.That(ChartSheetPlan.Flipped(new byte[] { 1, 2, 3, 4, 5, 6 }, 1, 2, kept), Is.SameAs(kept).And.EqualTo(new byte[] { 4, 5, 6, 1, 2, 3 }));
+        Assert.That(ChartSheetPlan.Daylight(false, 0f), Is.EqualTo(1f));
+        Assert.That(ChartSheetPlan.Daylight(true, 12f), Is.EqualTo(1f));
+        Assert.That(ChartSheetPlan.Daylight(true, 0f), Is.EqualTo(0.18f));
+        Assert.That(ChartSheetPlan.LookedAt(new Vector3(0f, 0f, 1f), Vector3.zero, Vector3.forward, 2f, 0.45f), Is.True);
+        Assert.That(ChartSheetPlan.LookedAt(new Vector3(0f, 0f, -1f), Vector3.zero, Vector3.forward, 2f, 0.45f), Is.False);
+        Assert.That(ChartSheetPlan.Eased(0.9f, 1f, 2f), Is.EqualTo(1f));
+    }
+
+    [Test]
+    public void ALandingIsAStepAshoreFromABoat()
+    {
+        var feed = new CrewChartFeed();
+        Assert.That(CrewChartFeed.Ashore(false, false, 1f, 0f), Is.True);
+        Assert.That(CrewChartFeed.Ashore(false, false, 0.2f, 0f), Is.False);
+        Assert.That(CrewChartFeed.Ashore(true, false, 1f, 0f), Is.False);
+        Assert.That(feed.Landed(7), Is.False, "a player never seen has not landed");
+        feed.Was(7, false);
+        Assert.That(feed.Landed(7), Is.True);
+        feed.Was(7, true);
+        Assert.That(feed.Landed(7), Is.False);
+        Assert.That(CrewChartFeed.LooksFrom(0.1f, 0f), Is.EqualTo(0.5f));
+    }
+
+    [Test]
+    public void AStormsArrivalIsWrittenUp()
+    {
+        var log = new StormArrivalLog();
+        Assert.That(log.Frame(10f, 100.0, true, false, false, false), Is.False);
+        Assert.That(log.Frame(20f, 200.0, true, true, true, true), Is.True);
+        Assert.That(log.Arrived, Is.EqualTo(200.0));
+        log.Long(StormArrivalLog.LongFrame(100.0, 20f, true, "a b", "{x}"));
+        var sb = new StringBuilder();
+        log.Report(sb, 0.0, 600.0);
+        var said = sb.ToString();
+        StringAssert.Contains("cirrus: from 100 s, 1.7 min before the storm", said);
+        StringAssert.Contains("frames 2, over 16.6 ms 1; the slowest 20.0 ms at 200 s", said);
+        StringAssert.Contains(" 100.0:20.0gca,b{x}", said);
+        Assert.That(StormArrivalLog.Goes(log.Arrived, 250.0, 60.0), Is.True);
+        Assert.That(StormArrivalLog.Goes(log.Arrived, 260.0, 60.0), Is.False);
+    }
+}

@@ -666,22 +666,36 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunSeas.cs"           Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunStorm.cs"          Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunWheel.cs"          Module="player" />
+    <GameModuleFile Include="$(Game)Play/AboardSums.cs"                                  Module="player" />
+    <GameModuleFile Include="$(Game)Play/ArmsAndLegs.cs"                                 Module="player" />
+    <GameModuleFile Include="$(Game)Play/BodyPose.cs"                                    Module="player" />
+    <GameModuleFile Include="$(Game)Play/ChafedSheetsShown.cs"                           Module="player" />
+    <GameModuleFile Include="$(Game)Play/ChartSheetPlan.cs"                              Module="player" />
+    <GameModuleFile Include="$(Game)Play/CrewChartFeed.cs"                               Module="player" />
     <GameModuleFile Include="$(Game)Play/Flight.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/Footing.cs"                                     Module="player" />
+    <GameModuleFile Include="$(Game)Play/FramePhases.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/FreeHands.cs"                                   Module="player" />
+    <GameModuleFile Include="$(Game)Play/HelmKeys.cs"                                    Module="player" />
+    <GameModuleFile Include="$(Game)Play/HelmSums.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/HelpUp.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/Hurry.cs"                                       Module="player" />
     <GameModuleFile Include="$(Game)Play/HurryDangers.cs"                                Module="player" />
     <GameModuleFile Include="$(Game)Play/HurryLines.cs"                                  Module="player" />
+    <GameModuleFile Include="$(Game)Play/HurryWatch.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/KnockedDown.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/PassingTime.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/PsoLibrary.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/Rest.cs"                                        Module="player" />
     <GameModuleFile Include="$(Game)Play/RestingPlaces.cs"                               Module="player" />
+    <GameModuleFile Include="$(Game)Play/SailorDeeds.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/SailorIntent.cs"                                Module="player" />
     <GameModuleFile Include="$(Game)Play/SailorStates.cs"                                Module="player" />
+    <GameModuleFile Include="$(Game)Play/SailorSums.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/ScriptedIntent.cs"                              Module="player" />
+    <GameModuleFile Include="$(Game)Play/StormArrivalLog.cs"                             Module="player" />
     <GameModuleFile Include="$(Game)Play/ThirdPerson.cs"                                 Module="player" />
+    <GameModuleFile Include="$(Game)Play/TrailedLinePlan.cs"                             Module="player" />
     <GameModuleFile Include="$(Game)Play/ViewClear.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Sound/AskedRecipes.cs"                               Module="sound" />
     <GameModuleFile Include="$(Game)Sound/DeedRecipes.cs"                                Module="sound" />

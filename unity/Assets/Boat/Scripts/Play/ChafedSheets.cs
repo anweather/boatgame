@@ -4,7 +4,9 @@ using UnityEngine;
 // The crew's sheets chafing in play (B512, D23, D7): on the keeper each sail's sheet of each crewed boat it runs is the core's ChafedLines, stepped with the sail's push (the sheet's pull) and the game's one chance book (ChancesInPlay), and its parted sheet is written to Sail.SheetParted on every machine, so the sail flogs and drives nothing; each worn line is sent to the others when it changes and every ToldAgainEvery seconds (Shared.Send.LineChafed), and its moment waiting is the book's, shared. Drawn: a frayed sheet shows a tuft of loose strands where it rubs, one springing out and back while its moment waits; a parted sheet's end whips from the sail's corner. An empty hand that looks at a parted sheet's end where it is made fast on deck (BoatRig.SheetMadeFast) and closes knots it (the keeper's; another player's knot goes to it, Shared.Send.KnotLine); a boat tied up at the village has her worn lines renewed. CHAFE lines in the log on every machine.
 public class ChafedSheets : MonoBehaviour
 {
-    public const float Reach = 1.2f, LooksWithin = 12f, RubsAt = 0.35f, StrandLong = 0.09f, StrandWide = 0.008f, SpringsHz = 1.5f, PartedEnd = 1.1f, FlogHz = 2.5f, FlogSwing = 0.35f, ToldAgainEvery = 5f, StepsAtMost = 1f;
+    public const float Reach = ChafedSheetsShown.Reach, LooksWithin = ChafedSheetsShown.LooksWithin, RubsAt = ChafedSheetsShown.RubsAt, StrandLong = ChafedSheetsShown.StrandLong, StrandWide = ChafedSheetsShown.StrandWide, SpringsHz = ChafedSheetsShown.SpringsHz, PartedEnd = ChafedSheetsShown.PartedEnd, FlogHz = ChafedSheetsShown.FlogHz, FlogSwing = ChafedSheetsShown.FlogSwing, ToldAgainEvery = ChafedSheetsShown.ToldAgainEvery, StepsAtMost = ChafedSheetsShown.StepsAtMost;
+
+    static readonly Vector3[] strandsAt = new Vector3[ChafedSheetsShown.StrandPoints];
 
     sealed class Drawn
     {
@@ -58,13 +60,13 @@ public class ChafedSheets : MonoBehaviour
         double now = GameClock.World;
         var book = ChancesInPlay.Of(Seed, now);
         bool keeper = Shared.Keeper;
-        float dt = double.IsNaN(steppedAt) || now < steppedAt ? 0f : Mathf.Min(StepsAtMost, (float)(now - steppedAt));
+        float dt = ChafedSheetsShown.Step(now, steppedAt);
         steppedAt = now;
         if (keeper)
         {
             Keep(book, now, dt);
             Renew(book, now);
-            if (GameClock.Now - toldAgainAt >= ToldAgainEvery || GameClock.Now < toldAgainAt)
+            if (ChafedSheetsShown.ToldAgain(GameClock.Now, toldAgainAt))
             {
                 toldAgainAt = GameClock.Now;
                 foreach (var s in Lines.Saved()) Told(s.boat, s.mast);
@@ -124,7 +126,7 @@ public class ChafedSheets : MonoBehaviour
             if (b == null || b.Stowed || !Lines.Worn(NameOf(b))) continue;
             if (!ChafedLines.RenewsAt(b.transform.position, village.Hearth, b.Afloat.TiedTo != null)) continue;
             int renewed = Lines.Renew(book, NameOf(b), now);
-            Debug.Log($"CHAFE {NameOf(b)}: {renewed} worn sheet{(renewed == 1 ? "" : "s")} renewed at the village");
+            Debug.Log(ChafedSheetsShown.Renewed(NameOf(b), renewed));
             for (int m = 0; m < b.MastCount; m++) Told(NameOf(b), m);
         }
     }
@@ -227,22 +229,8 @@ public class ChafedSheets : MonoBehaviour
 
     static void Strands(LineRenderer strands, LineRenderer sheet, Transform boat, bool straining, float t)
     {
-        var from = sheet.GetPosition(0);
-        var to = sheet.GetPosition(sheet.positionCount - 1);
-        var at = Vector3.Lerp(from, to, RubsAt);
-        var along = (to - from).sqrMagnitude > 1e-6f ? (to - from).normalized : boat.up;
-        var side = Vector3.Cross(along, boat.up);
-        if (side.sqrMagnitude < 1e-6f) side = boat.right;
-        side.Normalize();
-        var up = Vector3.Cross(side, along).normalized;
-        float sprung = straining ? StrandLong * (2f + 2f * Mathf.Sin(t * SpringsHz * 2f * Mathf.PI)) : StrandLong;
-        strands.SetPosition(0, at);
-        strands.SetPosition(1, at + (side + 0.4f * along) * StrandLong);
-        strands.SetPosition(2, at);
-        strands.SetPosition(3, at + (up - 0.3f * along) * StrandLong);
-        strands.SetPosition(4, at);
-        strands.SetPosition(5, at + (-side + up * 0.5f) * sprung);
-        strands.SetPosition(6, at);
+        ChafedSheetsShown.Strands(sheet.GetPosition(0), sheet.GetPosition(sheet.positionCount - 1), boat.up, boat.right, straining, t, strandsAt);
+        for (int k = 0; k < strandsAt.Length; k++) strands.SetPosition(k, strandsAt[k]);
     }
 
     static void Flog(LineRenderer sheet, Transform boat, float t)
@@ -252,9 +240,7 @@ public class ChafedSheets : MonoBehaviour
         var away = boat.TransformDirection(new Vector3(0f, -0.5f, -1f).normalized) * PartedEnd;
         for (int k = 0; k < n; k++)
         {
-            float along = 1f - k / (float)(n - 1);
-            float swing = FlogSwing * along * Mathf.Sin(t * FlogHz * 2f * Mathf.PI + along * 2.5f);
-            sheet.SetPosition(k, clew + away * along + boat.right * swing);
+            sheet.SetPosition(k, ChafedSheetsShown.Flogged(clew, away, boat.right, k, n, t));
         }
     }
 }
