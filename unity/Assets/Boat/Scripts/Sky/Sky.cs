@@ -973,7 +973,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             storm = wasStorm;
             rain = wasRain;
         }
-        WeatherMapBake.Ceilings(tops, storm, rain, cloudBase, cloudTop, MidLayerTop, ceilingShare, ceilingAcross, ceilingPx, CloudSea.Strength > 0f ? CloudSea.CeilingLeast : 0.16f);
+        WeatherMapBake.Ceilings(tops, storm, rain, cloudBase, cloudTop, MidLayerTop, ceilingShare, ceilingAcross, ceilingPx, CloudFluff.Strength > 0f ? CloudFluff.CeilingLeast : CloudSea.Strength > 0f ? CloudSea.CeilingLeast : 0.16f);
         if (ceilings == null)
         {
             ceilings = new Texture2D(CeilingCells, CeilingCells, TextureFormat.RFloat, false, true)

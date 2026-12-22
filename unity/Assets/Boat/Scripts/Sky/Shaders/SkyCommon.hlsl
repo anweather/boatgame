@@ -730,9 +730,9 @@ static const float SeaMountain = 2.0, SeaMountainSize = 24000.0, SeaMountainFrom
 static const float3 FluffShadeTint = float3(0.9, 0.98, 1.12);
 static const float GatherScale = 0.2, GatherShift = 7000.0, GatherTall = 0.5, GatherDome = 0.5, GatherHeaped = 0.7, GatherDense = 1.0, GatherBaseDark = 0.6, GatherFat = 1.8, GatherTopLift = 0.8, FluffCrown = 1.6, FluffTopWhite = 1.0, FluffShadeFloor = 0.15, FluffStrideJitter = 0.4;
 static const float GatherWobble = 700.0, GatherWobbleSize = 2000.0, GatherWobbleTurns = 9.0;
-static const float FluffLightEdge = 1.5, FluffSteps = 5.0, FluffMipMost = 1.0, FluffLightStep = 150.0, FluffTiny = 120.0, FluffTinyTill = 6000.0, FluffEatsFar = 0.35, FluffEatsNear = 5000.0, FluffEatsFarFrom = 22000.0, FluffErodeSharp = 1.0, FluffStride = 2.0;
+static const float FluffLightEdge = 1.5, FluffSteps = 5.0, FluffMipMost = 1.0, FluffLightStep = 150.0, FluffTiny = 120.0, FluffTinyTill = 6000.0, FluffEatsFar = 0.7, FluffEatsNear = 5000.0, FluffEatsFarFrom = 22000.0, FluffErodeSharp = 1.0, FluffStride = 2.0;
 static const float FluffMass = 2400.0, FluffMassShare = 0.62, FluffInside = 1.0, FluffEdge = 5.0, FluffFloor = 0.75;
-static const float FluffSharp = 0.5, FluffBulge = 0.4, FluffShade = 0.3, FluffHollow = 0.8, FluffBig = 1500.0, FluffSmall = 300.0, FluffEats = 1.3, FluffSmallTill = 15000.0, FluffBigTill = 45000.0;
+static const float FluffSharp = 0.5, FluffBulge = 0.4, FluffShade = 0.3, FluffHollow = 0.8, FluffBig = 1500.0, FluffSmall = 300.0, FluffEats = 1.3, FluffSmallTill = 15000.0, FluffBigTill = 80000.0, FluffTower = 0.5, FluffFarErodeKept = 0.3, FluffFarErodeFrom = 8000.0, FluffFarErodeTo = 25000.0;
 
 float FluffShown(float stepLong, float size)
 {
@@ -842,15 +842,16 @@ float Density(float3 p, float dist, out float local, out float storm)
     float core = saturate((rg.b - 0.03) / 0.75) * smoothstep(0.2, 0.6, rg.a);
     storm = max(storm, StormBaseShade * core);
     float mountain = 0.0;
-    [branch] if (_CloudSea > 0.0)
+    float towering = max(saturate(_CloudSea), FluffTower * gather);
+    [branch] if (towering > 0.0)
     {
         mountain = SeaMountains(q.xz + warp * 3000.0);
-        float widen = 1.0 + SeaMountainWide * saturate(mountain) * saturate(_CloudSea);
-        heap = saturate(heap * widen);
-        foot = saturate(foot * widen);
+        float widen = 1.0 + SeaMountainWide * saturate(mountain) * towering;
+        heap = 1.0 - pow(saturate(1.0 - heap), widen);
+        foot = 1.0 - pow(saturate(1.0 - foot), widen);
     }
     float low = lerp((0.03 + 0.06 * cells.g) * (0.55 + 0.45 * small.r), lerp(0.16, GatherTall * (0.6 + 0.4 * heapCells.g), gather), type) * lerp(1.0, 0.015 + 0.985 * pow(heap, lerp(1.35, GatherDome, gather)), type);
-    [branch] if (_CloudSea > 0.0) low *= 1.0 + max(mountain, -0.3) * saturate(_CloudSea) * type;
+    [branch] if (towering > 0.0) low = min(low * (1.0 + max(mountain, -0.3) * towering * type), 0.95);
     float tower = smoothstep(0.0, 0.8, towers) * 0.6 * (0.5 + 0.5 * heads);
     float dark = max(rg.b, wide.b);
     float stormy = smoothstep(0.0, 0.2, max(core, saturate((wide.b - 0.03) / 0.75)));
@@ -941,7 +942,7 @@ float Density(float3 p, float dist, out float local, out float storm)
         if (fine > 0.0)
             dn = lerp(dn, dn * 0.65 + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 150.0 + 0.37, _CloudFluff > 0.0 ? max(log2((25.0 + dist * 0.006) * 32.0 / 150.0) - FluffErodeSharp, 0.0) : 0.0).r * 0.35, fine);
         float erode = lerp(1.0 - dn, dn, saturate(local * 3.0 + tall + SeaBillowed * saturate(_CloudSea)));
-        v -= erode * lerp(lerp(0.3, 0.15, type), 0.15, tall) * detail * (1.0 - (1.0 - SeaErodeKept) * saturate(_CloudSea));
+        v -= erode * lerp(lerp(0.3, 0.15, type), 0.15, tall) * detail * (1.0 - (1.0 - SeaErodeKept) * saturate(_CloudSea)) * lerp(1.0, FluffFarErodeKept, gather * smoothstep(FluffFarErodeFrom, FluffFarErodeTo, dist));
     }
     [branch] if (_CloudSea > 0.0 && detail > 0.0 && v > -SeaLumpEats * 0.5)
         v -= SeaLumps(qd + float3(0, _CloudWind.y, 0), v, local, dist) * (1.0 - deck) * (1.0 - tall);

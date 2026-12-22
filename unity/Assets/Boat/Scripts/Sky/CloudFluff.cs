@@ -19,6 +19,8 @@ public static class CloudFluff
 
     public const float BlendKept = 0.6f;
 
+    public const float CeilingLeast = 1f;
+
     public static float Blended(float blend) => Strength > 0f ? blend * BlendKept : blend;
 
     public static void Set() => Shader.SetGlobalFloat(Id, Strength);
