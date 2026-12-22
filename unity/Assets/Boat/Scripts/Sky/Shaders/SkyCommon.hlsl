@@ -47,6 +47,7 @@ float4 _CloudWind;
 float4 _CloudBy;
 float4 _RainFall;
 float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover, _CirrusCombed, _CloudFluff;
+float4 _CloudGold;
 TEXTURE2D(_CloudCeilings); SAMPLER(sampler_CloudCeilings);
 float _SeaLevel;
 float3 _SunDirection, _SunColor;
@@ -963,6 +964,15 @@ float3 FarCloudMeltsInto(float3 d, float3 behind, float3 own)
 static const float CloudSeenNowhere = 1.0e7;
 static float CloudSeenAt = CloudSeenNowhere;
 
+static const float3 GoldLight = float3(1.0, 0.52, 0.13);
+static const float GoldStormFrom = 0.16, GoldStormGone = 0.36, GoldStormyFrom = 0.02, GoldStormyGone = 0.15;
+
+float3 Golden(float3 c, float gold)
+{
+    float most = max(c.r, max(c.g, c.b));
+    return lerp(c, GoldLight * most, _CloudGold.w * gold) * lerp(1.0, _CloudGold.z, gold);
+}
+
 float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
 {
     CloudSeenAt = CloudSeenNowhere;
@@ -1027,7 +1037,16 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.35 * od) * 0.4;
             float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * lerp(1.0, FluffHollow + (1.0 - FluffHollow) * saturate(local * 1.5), saturate(_CloudFluff)) * lerp(1.0, 0.3, storm * StormShadeBelow(p.y))
                 * (0.45 + 0.55 * exp(-lerp(0.04, 0.1, saturate(_CloudFluff)) * od)) * (p.y < 4000.0 ? lerp(0.5, 1.0, _SunDim) : 1.0) * (1.0 - MurkSkyLight * _StormMurk);
-            float3 l = SunAt(p.y, sun) * _CloudLight * (sunlit + seep * body) * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y) * (1.0 - breaks)) * (1.0 - MurkSun * _StormMurk) + ambient + FlashInCloud(p)
+            float3 sunHere = SunAt(p.y, sun);
+            float gold = _CloudGold.x * (1.0 - smoothstep(GoldStormFrom, GoldStormGone, storm));
+            [branch] if (gold > 0.0) gold *= 1.0 - smoothstep(GoldStormyFrom, GoldStormyGone, RegionWide(p.xz).b);
+            [branch] if (gold > 0.0)
+            {
+                sunHere = Golden(sunHere, gold);
+                ambient *= lerp(1.0, _CloudGold.y, gold);
+                sunlit = max(exp(-od), lerp(0.65, 0.55, saturate(_CloudFluff)) * exp(-0.22 * od) * body * lerp(1.0, _CloudGold.y, gold)) * phase;
+            }
+            float3 l = sunHere * _CloudLight * (sunlit + seep * body * lerp(1.0, _CloudGold.y, gold)) * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y) * (1.0 - breaks)) * (1.0 - MurkSun * _StormMurk) + ambient + FlashInCloud(p)
                 + underGlow * exp(-BreakGlowThrough * od) * saturate(1.0 - local * 3.0);
             float sigma = dens * _CloudDensity;
             float tr = exp(-sigma * ds);

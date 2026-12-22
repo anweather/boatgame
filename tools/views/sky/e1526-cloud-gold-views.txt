@@ -1,0 +1,16 @@
+# #1526: clouds as golden as the reference when a low sun hits them (-cloud-gold). From the sea 300 m off the dock: the sun 2, 5 and 10 degrees up, looking toward it, across it and away from it over fair heaps; the sun 20 degrees up (the gold gone); noon; a front; a storm at a low sun. Seed 1.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+gold-2-toward     17.862  sea:300,1.7   sun       4   60  humidity=0.5,overcast=0.3          - -
+gold-2-across     17.862  sea:300,1.7   sun+90    6   60  humidity=0.5,overcast=0.3          - -
+gold-2-away       17.862  sea:300,1.7   sun+180   6   60  humidity=0.5,overcast=0.3          - -
+gold-5-toward     17.655  sea:300,1.7   sun       5   60  humidity=0.5,overcast=0.3          - -
+gold-5-across     17.655  sea:300,1.7   sun+90    6   60  humidity=0.5,overcast=0.3          - -
+gold-5-away       17.655  sea:300,1.7   sun+180   6   60  humidity=0.5,overcast=0.3          - -
+gold-10-toward    17.31   sea:300,1.7   sun       8   60  humidity=0.5,overcast=0.3          - -
+gold-10-across    17.31   sea:300,1.7   sun+90    6   60  humidity=0.5,overcast=0.3          - -
+gold-10-away      17.31   sea:300,1.7   sun+180   6   60  humidity=0.5,overcast=0.3          - -
+gold-20-across    16.62   sea:300,1.7   sun+90    6   60  humidity=0.5,overcast=0.3          - -
+gold-noon         12      sea:300,1.7   in        6   60  humidity=0.5,overcast=0.2          - -
+gold-front        11      home:2500,2   90        10  60  humidity=0.7,overcast=0.5,mid=0.4  - -
+gold-front-low    17.655  home:2500,2   sun+60    8   60  humidity=0.7,overcast=0.5,mid=0.4  - -
+gold-storm-low    17.655  sea:300,1.7   sun+90    8   60  humidity=0.4,storm=12@0:0.9        - -
