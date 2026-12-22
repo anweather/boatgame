@@ -29,12 +29,13 @@ public class CloudFeature : ScriptableRendererFeature
     public static bool Still;
     const int TracesInEditor = 32;
     const float MovedTooFar = 2000f;
-    const int LinePass = 3;
+    const int LinePass = 3, OverPassIndex = 4;
     public Shader shader;
 
     Material material;
     CloudPass pass;
     NoCloudsPass none;
+    OverPass over;
 
     public override void Create()
     {
@@ -42,6 +43,7 @@ public class CloudFeature : ScriptableRendererFeature
         if (shader != null && material == null) material = CoreUtils.CreateEngineMaterial(shader);
         pass ??= new CloudPass { renderPassEvent = RenderPassEvent.BeforeRenderingSkybox };
         none ??= new NoCloudsPass { renderPassEvent = RenderPassEvent.BeforeRenderingSkybox };
+        over ??= new OverPass { renderPassEvent = RenderPassEvent.AfterRenderingTransparents };
     }
 
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
@@ -51,11 +53,17 @@ public class CloudFeature : ScriptableRendererFeature
         {
             pass.material = material;
             pass.scale = scale;
-            pass.blend = blend;
+            pass.blend = CloudFluff.Blended(blend);
             pass.raysBlend = raysBlend;
             pass.traces = Application.isPlaying ? 1 : TracesInEditor;
             pass.quarter = quarter && !FullDetail;
             renderer.EnqueuePass(pass);
+            if (CloudSea.Strength > 0f)
+            {
+                over.material = material;
+                over.clouds = pass;
+                renderer.EnqueuePass(over);
+            }
         }
         else renderer.EnqueuePass(none);
     }
@@ -319,6 +327,8 @@ public class CloudFeature : ScriptableRendererFeature
             });
         }
 
+        public RTHandle Latest => history[1 - write];
+
         public void Release()
         {
             line?.Release();
@@ -347,6 +357,41 @@ public class CloudFeature : ScriptableRendererFeature
             {
                 ctx.cmd.SetGlobalFloat(FromPassId, 0f);
                 ctx.cmd.SetGlobalFloat(StepScaleId, 0.35f);
+            });
+        }
+    }
+
+    class OverPass : ScriptableRenderPass
+    {
+        public Material material;
+        public CloudPass clouds;
+        static readonly int OverId = Shader.PropertyToID("_CloudsOver");
+        static readonly MaterialPropertyBlock Inputs = new();
+
+        class Data
+        {
+            public Material material;
+            public TextureHandle clouds;
+        }
+
+        public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
+        {
+            var latest = clouds?.Latest;
+            if (latest == null) return;
+            var resources = frameData.Get<UniversalResourceData>();
+            using var builder = renderGraph.AddRasterRenderPass<Data>("Clouds: over the sea", out var data);
+            data.material = material;
+            data.clouds = renderGraph.ImportTexture(latest);
+            builder.UseTexture(data.clouds, AccessFlags.Read);
+            builder.SetRenderAttachment(resources.activeColorTexture, 0, AccessFlags.ReadWrite);
+            builder.SetRenderAttachmentDepth(resources.activeDepthTexture, AccessFlags.Read);
+            builder.AllowPassCulling(false);
+            builder.SetRenderFunc((Data d, RasterGraphContext ctx) =>
+            {
+                var own = Inputs;
+                own.Clear();
+                own.SetTexture(OverId, (Texture)(RTHandle)d.clouds);
+                ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, OverPassIndex, MeshTopology.Triangles, 3, 1, own);
             });
         }
     }

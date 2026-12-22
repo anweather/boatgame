@@ -420,6 +420,7 @@
     <GameModuleFile Include="$(Game)Sky/CirrusGrid.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudGold.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudNoise.cs"                                   Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/CloudRim.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Fog.cs"                                          Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FogWallLook.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ForestCap.cs"                                    Module="sky" />
