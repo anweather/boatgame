@@ -1,0 +1,19 @@
+# Experiment #1536: the ground at the foot of the forest island's cliff, in its cove and up its stream's gully, and in the valley isle's deepest valley (the map 0.5 there, 134 m east and 254 m north of its middle), at noon in sun and under a grey sky, taken without and with -sky-openness.
+# node tools/views/views.mjs tools/views/near/e1536-sky-open-views.txt <folder>/off; node tools/views/views.mjs tools/views/near/e1536-sky-open-views.txt <folder>/on --game -sky-openness
+# name hour place yaw pitch fov weather with near
+foot-sun 12 falls:9,2.5 island 4 70 overcast=0,mid=0 - -
+foot-grey 12 falls:9,2.5 island 4 70 overcast=1,mid=0.8 - -
+under-sun 12 seacliffunder:310,1.6 island 5 75 overcast=0,mid=0 - -
+under-grey 12 seacliffunder:310,1.6 island 5 75 overcast=1,mid=0.8 - -
+cove-sun 12 falls:120,1.7 island 2 60 overcast=0,mid=0 - -
+cove-grey 12 falls:120,1.7 island 2 60 overcast=1,mid=0.8 - -
+gully-sun 14 falls:60,1.7,6 island -4 65 overcast=0,mid=0 - -
+gully-grey 14 falls:60,1.7,6 island -4 65 overcast=1,mid=0.8 - -
+cliff-sun 12 seacliff:380,50,2.5 island 0 60 overcast=0,mid=0 - -
+cliff-grey 12 seacliff:380,50,2.5 island 0 60 overcast=1,mid=0.8 - -
+vale-east-sun 12 valley:134,254,1.7 90 -6 70 as=flown,overcast=0,mid=0 - -
+vale-east-grey 12 valley:134,254,1.7 90 -6 70 as=flown,overcast=1,mid=0.8 - -
+vale-west-sun 12 valley:134,254,1.7 270 -6 70 as=flown,overcast=0,mid=0 - -
+vale-west-grey 12 valley:134,254,1.7 270 -6 70 as=flown,overcast=1,mid=0.8 - -
+vale-above-sun 12 valley:134,180,70 0 -35 70 as=flown,overcast=0,mid=0 - -
+vale-above-grey 12 valley:134,180,70 0 -35 70 as=flown,overcast=1,mid=0.8 - -

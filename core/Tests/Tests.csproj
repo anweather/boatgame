@@ -64,6 +64,7 @@
     <Compile Include="$(Game)Land/Tests/HaulTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Tests/CanoeBuildTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Tests/ForestCapTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/Tests/BoltShapeTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/Tests/ForestFarTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/Tests/IslandFarTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/Tests/ForestShapeTests.cs" Link="Game/%(Filename)%(Extension)" />
