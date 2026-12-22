@@ -218,6 +218,7 @@ public static class CommandLine
         new("-screen-width", "world", "Unity's own: the window as saved"),
         new("-settings-window", "world", "unset: the saved window"),
         new("-ship-check", "measure", "unset: no check"),
+        new("-sky-deep", "sky", "off: the sky drawn as the air gives it (a number after it: the strength, 1 when none)", "#1519"),
         new("-sound-2", "sound", "off: the first recipes (B05)", "#1335"),
         new("-sound-3", "sound", "off: the recipes made from numbers (T181)", "T181"),
         new("-start-hour", "sky", "unset: pace.json, else PaceSettings.Default"),

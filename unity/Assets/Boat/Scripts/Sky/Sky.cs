@@ -208,7 +208,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
     Color sunBase = Color.white;
     bool sunBaseKept;
     float nextAir = -1f, airHour = float.NaN;
-    Vector3 horizonLight, ambientTopLight, ambientBottomLight;
+    Vector3 horizonLight, ambientTopLight, ambientBottomLight, horizonMean;
+
+    public static float DeepStrength = SkyDeep.Strength(CommandLine.Given);
     [System.NonSerialized] FarHaze far;
 
     public FarHaze Far => far ??= new FarHaze();
@@ -244,7 +246,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         BaseId = Shader.PropertyToID("_CloudBase"), TopId = Shader.PropertyToID("_CloudTop"),
         SunDirId = Shader.PropertyToID("_SunDirection"), SunColorId = Shader.PropertyToID("_SunColor"),
         FromPassId = Shader.PropertyToID("_CloudsFromPass"), StepScaleId = Shader.PropertyToID("_CloudStepScale"),
-        HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"),
+        HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"), SkyDeepId = Shader.PropertyToID("_SkyDeep"),
         AmbientTopId = Shader.PropertyToID("_AmbientTop"), AmbientBottomId = Shader.PropertyToID("_AmbientBottom"),
         TransmittanceId = Shader.PropertyToID("_AtmoTransmittance"), MultiId = Shader.PropertyToID("_AtmoMulti");
 
@@ -574,6 +576,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
         SetV(SunColorId, sunLight);
         SetF(ExposureId, exposure * adapt * FireDim);
         SetV(HorizonId, horizonLight * FireDim);
+        var deepNow = SkyDeep.Powers(DeepStrength, dir.y);
+        SetV(SkyDeepId, new Vector4(deepNow.x, deepNow.y, Luminance(Scale(horizonMean, new Vector3(sunLight.x, sunLight.y, sunLight.z))) * exposure * adapt * FireDim, 0f));
         SetV(AmbientTopId, ambientTopLight * FireDim);
         SetV(AmbientBottomId, ambientBottomLight * FireDim);
 
@@ -617,8 +621,14 @@ public partial class Sky : MonoBehaviour, IAirMaker
         {
             float a = i * Mathf.PI / 4f;
             horizonSum += Atmosphere.Sky(new Vector3(Mathf.Cos(a), 0.035f, Mathf.Sin(a)).normalized, dir);
+        }
+        horizonMean = horizonSum / 8f;
+        var deep = SkyDeep.Powers(DeepStrength, dir.y);
+        for (int i = 0; i < 8; i++)
+        {
+            float a = i * Mathf.PI / 4f;
             foreach (float up in new[] { 0.35f, 0.7f, 1.8f })
-                topSum += Atmosphere.Sky(new Vector3(Mathf.Cos(a), up, Mathf.Sin(a)).normalized, dir);
+                topSum += SkyDeep.Deepened(Atmosphere.Sky(new Vector3(Mathf.Cos(a), up, Mathf.Sin(a)).normalized, dir), horizonMean, deep);
         }
         if (noonHorizon < 0f) noonHorizon = Luminance(Atmosphere.Sky(new Vector3(1f, 0.035f, 0f).normalized, SunDirection(12f, DefaultLatitude)));
         adapt = Mathf.Clamp(Mathf.Sqrt(noonHorizon / Mathf.Max(Luminance(horizonSum / 8f), 1e-6f)), 1f, 8f);

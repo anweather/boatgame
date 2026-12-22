@@ -383,12 +383,22 @@ float3 UnderWhite(float3 c)
     return c * (held / most);
 }
 
+float4 _SkyDeep;
+
+float3 SkyDeepened(float3 c)
+{
+    if (_SkyDeep.x <= 0.0 && _SkyDeep.y <= 0.0) return c;
+    float t = saturate(dot(c, Lum) / max(_SkyDeep.z, 1e-6));
+    float3 share = max(c / max(max(c.r, max(c.g, c.b)), 1e-6), 1e-4);
+    return c * pow(t, _SkyDeep.x) * pow(share, _SkyDeep.y * (1.0 - t));
+}
+
 float3 Atmosphere(float3 d, float3 sun, float disc)
 {
     float3 through;
     float3 air = OverTheHorizon(d);
     float3 unheld = AirSkyFromTable(air, sun, through) * _SkyExposure * _SunColor;
-    float3 col = UnderWhite(unheld);
+    float3 col = UnderWhite(SkyDeepened(unheld));
     float low = 1.0 - saturate(sun.y / SunLowFrom);
     float nu = saturate(dot(air, sun));
     col *= lerp(1.0, LowSunWarmth, low * nu * nu * nu * nu);
