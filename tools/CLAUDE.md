@@ -774,8 +774,8 @@ itself (T05): every class with a `[Test]` method in the Editor's test assembly
 (`Boat.Tests`, `Editor/Tests/`, R24; the run fails when it is not loaded) and in each cut module's own test assembly (`Boat.<Module>.Tests` in its `Scripts/<Module>/Tests/`, R26),
 by reflection, so a new test file needs nothing more; it calls each class's `[OneTimeSetUp]` and `[OneTimeTearDown]` once and `[SetUp]` and `[TearDown]` round every test (the tear-downs on a failure too), and runs every `[TestCase]`, `[TestCaseSource]` and `[Values]` case with its arguments (B460; `check/tests-runner.test.mjs` proves it outside Unity); it ends with a count a class and the number of classes.
 
-**Each module's Unity tests in its folder (R26):** a cut module's Unity tests live in its `Tests/` (`Scripts/<Module>/Tests/`,
-the city's look's in `Scripts/City/Look/Tests/`) as an Editor-only test assembly of its own, `Boat.<Module>.Tests`
+**Each module's Unity tests in its folder (R26):** a cut module's Unity tests live in its `Tests/` (`Scripts/<Module>/Tests/`)
+as an Editor-only test assembly of its own, `Boat.<Module>.Tests`
 (`UNITY_INCLUDE_TESTS`, NUnit and Unity's test runner, its module and the modules its tests name, and `Boat.TestKit`), so a
 change to one recompiles that assembly alone. `Boat.TestKit` (`Editor/TestKit/`, Editor only) holds what the tests share
 with the Editor's tools: `WeatherTables`, `StormPasses` and NUnit's `NonParallelizable` stand-in. A core test row

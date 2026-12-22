@@ -167,11 +167,9 @@ assembly Boat.Land.Tests        Scripts/Land/Tests/ +Boat.World +Boat.Materials 
 assembly Boat.Life.Tests        Scripts/Life/Tests/ +Boat.World +Boat.LandPlan +Boat.Sky +Boat.Look +Boat.Life +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Boats.Tests       Scripts/Boats/Tests/ +Boat.World +Boat.Goals +Boat.Save +Boat.Far +Boat.Sky +Boat.Sea +Boat.BoatPlan +Boat.Land +Boat.Boats +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.MadeIslands.Tests Scripts/MadeIslands/Tests/ +Boat.World +Boat.LandPlan +Boat.MadeIslands +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
-assembly Boat.CityLook.Tests    Scripts/City/Look/Tests/ +Boat.World +Boat.CityKindFaces +Boat.IslandMaker +Boat.CityLook +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Player.Tests     Scripts/Play/Tests/ +Boat.World +Boat.LandPlan +Boat.Far +Boat.Sky +Boat.Sea +Boat.BoatPlan +Boat.Land +Boat.Boats +Boat.Player +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Sound.Tests      Scripts/Sound/Tests/ +Boat.World +Boat.Sound +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Menu.Tests       Scripts/Menu/Tests/ +Boat.World +Boat.BoatPlan +Boat.Player +Boat.Menu +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
-assembly Boat.Meteor.Tests     Scripts/Meteor/Tests/ +Boat.World +Boat.LandPlan +Boat.BoatPlan +Boat.Meteor +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Net.Tests        Scripts/Net/Tests/ +Boat.World +Boat.Sound +Boat.Net +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Measure.Tests    Scripts/Measure/Tests/ +Boat.World +Boat.Sky +Boat.Measure +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Materials.Tests  Scripts/Materials/Tests/ +Boat.Materials +UnityEngine.TestRunner +UnityEditor.TestRunner
@@ -210,11 +208,9 @@ place Scripts/Land/Tests/ Boat.Land.Tests
 place Scripts/Life/Tests/ Boat.Life.Tests
 place Scripts/Boats/Tests/ Boat.Boats.Tests
 place Scripts/MadeIslands/Tests/ Boat.MadeIslands.Tests
-place Scripts/City/Look/Tests/ Boat.CityLook.Tests
 place Scripts/Play/Tests/ Boat.Player.Tests
 place Scripts/Sound/Tests/ Boat.Sound.Tests
 place Scripts/Menu/Tests/ Boat.Menu.Tests
-place Scripts/Meteor/Tests/ Boat.Meteor.Tests
 place Scripts/Net/Tests/ Boat.Net.Tests
 place Scripts/Measure/Tests/ Boat.Measure.Tests
 place Scripts/CityKinds/Faces/ Boat.CityKindFaces
@@ -239,11 +235,9 @@ Scripts/Land/Tests/                tests
 Scripts/Life/Tests/                tests
 Scripts/Boats/Tests/               tests
 Scripts/MadeIslands/Tests/         tests
-Scripts/City/Look/Tests/           tests
 Scripts/Play/Tests/                tests
 Scripts/Sound/Tests/               tests
 Scripts/Menu/Tests/                tests
-Scripts/Meteor/Tests/              tests
 Scripts/Net/Tests/                 tests
 Scripts/Measure/Tests/             tests
 Scripts/CityKinds/Tests/           tests
