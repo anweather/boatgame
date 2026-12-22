@@ -612,13 +612,15 @@
      "name": "Storms",
      "what": "Storms as moving discs of rain and wind, their wind, lightning and great storms (Storms, weather-and-storms.md).",
      "level": 2,
-     "why": "Storms now move as discs a crew can see and dodge (taken from the test); their wind still doesn't run out ahead of the rain.",
+     "why": "Storms now move as discs a crew can see and dodge (taken from the test); their wind still doesn't run out ahead of the rain, and their strikes never reach out past the rain under the anvil.",
      "evidence": [
       "weather-2026-12-15-squalls-from-the-deck.md",
       "weather-2026-12-15-farcry6-tropical-weather.md",
       "#1143",
       "#1142",
-      "docs/design/studies/weather-as-discs.md"
+      "docs/design/studies/weather-as-discs.md",
+      "weather-2026-12-22-pecos-hank-how-lightning-works.md",
+      "#1534"
      ],
      "checked": "read"
     },
@@ -633,7 +635,24 @@
       "weather-2026-12-16-mckinley-marine-weather-systems.md",
       "clouds-2026-12-16-talbot-storm-spotting.md",
       "play-2026-12-17-gmtk-two-types-of-random.md",
-      "#1341"
+      "#1341",
+      "weather-2026-12-22-pecos-hank-how-lightning-works.md",
+      "#1534",
+      "#1535"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "lightning",
+     "name": "Lightning",
+     "what": "A storm's flashes in the cloud and its bolts to the sea, their flicker, light and thunder's delay (Sky/Lightning.cs, Sky/Shaders/Bolt.shader, weather-and-storms.md).",
+     "level": 2,
+     "why": "Against storm chasers' high-speed films: level in the thunder's delay by distance, a flash rate by the storm's strength, and a strike's three-stroke flicker; but a bolt is one smooth unbranched line, every strike is the same kind and falls inside the storm, and an in-cloud flash is a glow, never branches crawling under the base.",
+     "evidence": [
+      "weather-2026-12-22-pecos-hank-how-lightning-works.md",
+      "#1533",
+      "#1534",
+      "#1535"
      ],
      "checked": "read"
     },
@@ -2312,12 +2331,13 @@
      "id": "lightning-cast",
      "name": "Lightning",
      "what": "A bolt cast or struck in a storm (Lightnings, Strike/LightningStrike).",
-     "level": 2,
-     "why": "Built; not compared.",
+     "level": 3,
+     "why": "Ahead in what decides a strike, level in its look's timing: it takes the tallest thing standing within reach, as the real upward leader from the tallest object wins, and St Elmo's fire glows on the masthead first, the real corona; its bolt is drawn as the storm's, unbranched (#1533).",
      "evidence": [
-      "unity/Assets/Boat/Scripts/Meteor/CLAUDE.md"
+      "unity/Assets/Boat/Scripts/Meteor/CLAUDE.md",
+      "weather-2026-12-22-pecos-hank-how-lightning-works.md"
      ],
-     "checked": "built"
+     "checked": "read"
     },
     {
      "id": "iceberg-cast",
