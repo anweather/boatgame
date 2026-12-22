@@ -440,11 +440,13 @@
      "name": "How clouds are drawn",
      "what": "Clouds marched through the air at half resolution, their light and noise (CloudFeature, SkyCommon.hlsl).",
      "level": 3,
-     "why": "Level with Horizon's and the AAA methods, and ahead in speed and in being the weather's own clouds.",
+     "why": "Level with Horizon's and the AAA methods (an envelope noise carves, empty air skipped), and ahead in tracing to the horizon with no cards and in being the weather's own clouds; behind a maker's talk in one thing: the edges are never warped into wisps or torn by the wind (#1531).",
      "evidence": [
       "clouds-2026-12-15-simondev-aaa-clouds.md",
       "sky-2026-12-15-hillaire-scalable-atmospheres.md",
-      "clouds-2026-12-16-xplane12-weather-and-clouds.md"
+      "clouds-2026-12-16-xplane12-weather-and-clouds.md",
+      "clouds-2026-12-22-nzgdc-vast-skyscapes.md",
+      "#1531"
      ],
      "checked": "read"
     },
@@ -472,7 +474,8 @@
      "evidence": [
       "clouds-2026-12-15-nws-cloud-types-and-storm-life.md",
       "clouds-2026-12-16-xplane12-weather-and-clouds.md",
-      "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md"
+      "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md",
+      "clouds-2026-12-22-nzgdc-vast-skyscapes.md"
      ],
      "checked": "read"
     },
@@ -593,13 +596,14 @@
      "name": "Seeing the wind",
      "what": "Wind lines, gust patches on the water, grass laid over by the gusts (WindLines, GrassWind.hlsl).",
      "level": 3,
-     "why": "Level with Ghost of Tsushima's guiding wind, without an arrow; but the clouds drift at one speed in a calm and a gale, where a flight simulator's race across the sky in a blow, and inside a fog nothing but the wind's lines shows it.",
+     "why": "Level with Ghost of Tsushima's guiding wind, without an arrow; but the clouds drift at one speed in a calm and a gale, where a flight simulator's race across the sky in a blow, and the heaps keep the same round outline (no wind-torn wisps, #1531), and inside a fog nothing but the wind's lines shows it.",
      "evidence": [
       "weather-2026-12-16-ghost-of-tsushima-wind.md",
       "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md",
       "#1452",
       "weather-2026-12-19-enshrouded-volumetric-fog.md",
-      "#1461"
+      "#1461",
+      "#1531"
      ],
      "checked": "read"
     },
