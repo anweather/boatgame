@@ -2,7 +2,7 @@
 
 Code in `Assets/Boat/Scripts/Measure/`: what the tools drive in a build or in Play mode and the player never meets: the
 measurer (`Probe`), the scripted run (`TourRunner`), the frame meter and the bench (`FrameMeter`, `BenchViews`), the
-game's own pictures (`ViewTaker`, `ViewList`), the island survey (`IslandSurvey`, `SurveyLook`), the ship's check
+game's own pictures (`ViewTaker`, `ViewList`; a view alone is the same picture as in the whole set, T65: the deck view's raft held where it was laid by `ViewHeld`, its sail squared once the view's weather is set and stowed again after, and a storm view's foam built over the minute before its moment, `FoamRunUp`, 600 steps of a tenth), the island survey (`IslandSurvey`, `SurveyLook`), the ship's check
 (`ShipCheck`), a charm cast by the hands aboard (`CastAboard`, T153), the ears' meter (`SoundMeter`), a beach of loose things (`LooseManyTest`), and the great city's
 measurers (`CityChecks`, `CityWalk`, `CityVisit`, `CityStay`, `CityPassage`, `PassageHelm`, `CityDoorsTwo`), the boat
 workbench's eye and fault counts (`WorkbenchRun`, `WorkbenchEye`, `WorkbenchFaults`, `WorkbenchSeaInside`, C179) and

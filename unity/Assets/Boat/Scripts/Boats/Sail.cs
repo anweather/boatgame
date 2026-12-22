@@ -71,6 +71,12 @@ public class Sail
         Burnt = share;
     }
 
+    public void Square()
+    {
+        side = 0f;
+        Boom = 0f;
+    }
+
     public bool Luffing => set > 0.01f && AngleOfAttack < 4f;
 
     public Sail(BoatDesign d)

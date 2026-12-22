@@ -181,7 +181,8 @@ public sealed class BoatRig
     {
         if (sailVisual == null) return;
         var sail = boat.Sail;
-        float flutter = sail.Luffing && !onShipYards ? Mathf.Sin(GameClock.Time * 23f) * 2f + Mathf.Sin(GameClock.Time * 37f) * 1f : 0f;
+        float beat = (float)(GameClock.Now % 1000.0);
+        float flutter = sail.Luffing && !onShipYards ? Mathf.Sin(beat * 23f) * 2f + Mathf.Sin(beat * 37f) * 1f : 0f;
         boomVisual.localRotation = Quaternion.Euler(0f, -(SailShape.Braced(sail.Boom, Design.squareSail, HeldOff(0)) + flutter), 0f);
         sailOwed += GameClock.Step;
         bool shape = SailSeen();
@@ -475,7 +476,8 @@ public sealed class BoatRig
 
     void ShapeOther(int i, OtherRig o, Sail own, float shaped)
     {
-        float flutter = own.Luffing && !onShipYards ? Mathf.Sin(GameClock.Time * 23f + i) * 2f + Mathf.Sin(GameClock.Time * 37f + i) * 1f : 0f;
+        float beat = (float)(GameClock.Now % 1000.0);
+        float flutter = own.Luffing && !onShipYards ? Mathf.Sin(beat * 23f + i) * 2f + Mathf.Sin(beat * 37f + i) * 1f : 0f;
         o.boom.localRotation = Quaternion.Euler(0f, -(SailShape.Braced(own.Boom, Design.squareSail, HeldOff(i + 1)) + flutter), 0f);
         ShapeSail(i + 1, own, o.mesh, o.trim, o.points, o.boom, o.yard, ref o.fill, ref o.shiver, ref o.ahead, shaped);
     }
