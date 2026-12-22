@@ -736,7 +736,8 @@ static const float GatherWobble = 700.0, GatherWobbleSize = 2000.0, GatherWobble
 static const float FluffLightEdge = 1.5, FluffSteps = 5.0, FluffMipMost = 1.0, FluffLightStep = 150.0, FluffTiny = 120.0, FluffTinyTill = 6000.0, FluffEatsFar = 0.7, FluffEatsNear = 5000.0, FluffEatsFarFrom = 22000.0, FluffErodeSharp = 1.0, FluffStride = 2.0;
 static const float FluffLowShade = 1.6, FluffGradeTop = 0.75;
 static const float3 FluffBaseTint = float3(0.66, 0.72, 0.86), FluffBaseLowTint = float3(0.55, 0.5, 0.75);
-static const float3 FluffNestNearWeights = float3(0.25, 0.4, 0.35);
+static const float3 FluffNestNearWeights = float3(0.2, 0.35, 0.45);
+static const float FluffBillowStep = 30.0, FluffBillowShade = 4.0;
 static const float FluffMass = 2400.0, FluffMassShare = 0.62, FluffInside = 4.0, FluffEdge = 5.0, FluffFloor = 0.75;
 static const float FluffSharp = 0.5, FluffBulge = 0.4, FluffShade = 0.3, FluffHollow = 0.8, FluffBig = 1500.0, FluffSmall = 300.0, FluffEats = 1.3, FluffSmallTill = 15000.0, FluffBigTill = 80000.0, FluffTower = 0.5, FluffErodeSolid = 3.0, FluffNestNear = 3000.0, FluffNestFar = 9000.0, FluffMassFar = 0.8, FluffFringe = 0.32, FluffFringeReach = 0.2, FluffTowerTaper = 0.75, FluffTowerDome = 1.6, FluffNoonDeepest = 2.5, FluffFarErodeKept = 0.3, FluffFarErodeFrom = 8000.0, FluffFarErodeTo = 25000.0;
 
@@ -1010,6 +1011,12 @@ float TowardSun(float3 p, float3 sun, int samples)
         if (!AboveEveryCloud(p + sun * t)) depth += Density(p + sun * t, -1.0, l, s) * step * weight;
         step *= 1.9;
         weight *= reachKept;
+    }
+    [branch] if (_CloudFluff > 0.0)
+    {
+        float l, s;
+        float3 q = p + sun * FluffBillowStep;
+        if (!AboveEveryCloud(q)) depth += Density(q, -1.0, l, s) * FluffBillowStep * FluffBillowShade * saturate(_CloudFluff) * (1.0 - s);
     }
     return depth * _CloudDensity;
 }
