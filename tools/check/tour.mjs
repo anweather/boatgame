@@ -6,6 +6,7 @@ import path from 'node:path';
 import { here, root, runGame } from '../lib/machine.mjs';
 import { buildSource, difference, needsBuild, runEnding, runFaults, tourFile } from '../lib/tour.mjs';
 import { take as takeLock } from '../lib/lock.mjs';
+import { onExit } from '../lib/steps.mjs';
 
 const usage = `node tools/check/tour.mjs [quick] [repeat <n>] [from <seconds>] [times <x>] [file to write, default this machine's: tools/check/tour.txt and tools/check/tour-quick.txt on the PC,
                     tools/check/tour.mac.txt and tools/check/tour-quick.mac.txt on the Mac]
@@ -27,6 +28,7 @@ wall time): two runs that agree have the same one. TOUR_ARGS in the environment 
 The old tour, driven step by step through the Editor, is tools/check/tour-editor.mjs.`;
 
 const args = process.argv.slice(2);
+onExit('tour.mjs', 'check');
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const take = (word, n = 1) => { if (args[0] !== word) return null; const v = args.slice(1, 1 + n); args.splice(0, 1 + n); return v; };
 const quick = take('quick', 0) ? ['-tour-quick'] : [];

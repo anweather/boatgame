@@ -3,6 +3,7 @@
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { onExit } from '../lib/steps.mjs';
 import { clearEditorSaves, here, root, runGame, stopGames } from '../lib/machine.mjs';
 import { release as unlock, take as lock } from '../lib/lock.mjs';
 import { waitForEditors } from '../lib/beside.mjs';
@@ -134,6 +135,7 @@ export function filmsOf(folder) {
 }
 
 async function main() {
+  onExit('views.mjs', 'measure');
   const args = process.argv.slice(2);
   if (args[0] === 'compare') {
     const out = path.resolve(args[3] ?? path.join(args[2], 'compare'));

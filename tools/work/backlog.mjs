@@ -7,7 +7,7 @@ import {
   statuses, lanes, people, takers, groups, labelsOf, bodyOf, titleOf, idOfTitle, idOfIssue, gh, api, pause, repo,
   backlog, fetchAll, saveCache, milestones, ensureLabels, setLabels, moveCard, recentIssues, draftLabel,
 } from '../lib/tasks.mjs';
-import { branchFor, developTip } from '../lib/branches.mjs';
+import { branchFor, developTip, isExperiment, lookBranch } from '../lib/branches.mjs';
 
 export { takers };
 const usage = `node tools/work/backlog.mjs <command> [--offline]
@@ -262,6 +262,7 @@ function main() {
     console.log(line(data, t));
     console.log(`  ${url(t)}`);
     console.log(`  its branch: ${branchFor(t)} (from ${developTip})`);
+    if (isExperiment(t)) console.log(`  or, for its rounds, a prototype line: ${lookBranch(t)} (docs/work/prototype-mode.md)`);
     if (t.spec && !t.spec.startsWith('docs/backlog/')) console.log(`  write-up: ${t.spec}`);
     for (const n of t.needs) console.log('  needs: ' + line(data, find(n)));
     for (const x of data.tasks.filter((x) => x.needs.includes(t.id))) console.log('  needed by: ' + line(data, x));
@@ -309,6 +310,7 @@ function main() {
     console.log(line(data, t));
     console.log(`  ${url(t)}  (its write-up: node tools/work/backlog.mjs show ${t.id})`);
     console.log(`  its branch: git switch -c ${branchFor(t)} ${developTip}`);
+    if (isExperiment(t)) console.log(`  or, for its rounds, a prototype line: git switch -c ${lookBranch(t)} ${developTip} (docs/work/prototype-mode.md)`);
   } else if (command === 'report') {
     const t = find(a);
     if (!b) fail(['say the report file: node tools/work/backlog.mjs report <id> <file>']);

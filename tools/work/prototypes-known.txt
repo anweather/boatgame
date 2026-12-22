@@ -1,0 +1,17 @@
+# Switches registered with an issue that owe no tidy-up (#1542): measuring switches, ones already judged and kept, ones that turn a kept thing off.
+# The curator's, only shrinking: a new switch with an experiment's issue gets a line in tools/work/prototypes.txt instead.
+-bench-memory             # a measuring switch (#1277)
+-chance-bag               # a kept choice of how chance moments are drawn (#1341)
+-fish-flick               # a kept look switch from before prototype mode (#1156)
+-frame-watch              # a measuring switch (#1288)
+-glow-held                # a kept choice of the glow's signs (#1343)
+-net-test-city-late-away  # a measuring switch (#1401)
+-net-test-tow-own         # a measuring switch (#1378)
+-no-green-flash           # turns a kept look off (#1176)
+-no-ground-shade          # turns a kept look off (#1145)
+-sea-drift                # a kept look switch from before prototype mode (#1130)
+-sky-deep                 # the deepened sky, taken on by the user on 2026-12-22: its strength (#1519)
+-sky-flat                 # turns the deepened sky off (#1519)
+-sound-2                  # a kept sound switch from before prototype mode (#1335)
+-storm-line               # an experiment's switch from before prototype mode (#1293)
+-storm-line-only          # an experiment's switch from before prototype mode (#1293)
