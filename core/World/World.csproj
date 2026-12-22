@@ -339,6 +339,7 @@
     <Compile Include="$(Game)Land/KitRoofs.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/HeapShared.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/VillageLights.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/SmokeByHeat.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/VillageStandInsPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Pointing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/HutInside.cs" Link="Game/%(Filename)%(Extension)" />

@@ -1,0 +1,9 @@
+# Experiment #1470: the village seen from the anchorage, its fire's and smokehouse's smoke at a calm clear dawn, a fair 15 h and 15 h under a front's grey veil, from 220 m and 120 m off the dock's head, taken without and with -smoke-by-heat.
+# node tools/views/views.mjs tools/views/near/e1470-smoke-by-heat-views.txt <folder>/off; node tools/views/views.mjs tools/views/near/e1470-smoke-by-heat-views.txt <folder>/on --game -smoke-by-heat
+# name hour place yaw pitch fov weather with near
+smoke-dawn-far 6.8 sea:220,2 in 8 60 overcast=0,mid=0,high=0,humidity=0.3,wind=0.5 - -
+smoke-fair-far 15 sea:220,2 in 8 60 overcast=0,mid=0,high=0,humidity=0.3,wind=3 - -
+smoke-front-far 15 sea:220,2 in 8 60 overcast=0.6,mid=0.8,high=0.9,humidity=0.85,wind=8 - -
+smoke-dawn-near 6.8 sea:120,2 in 14 60 overcast=0,mid=0,high=0,humidity=0.3,wind=0.5 - -
+smoke-fair-near 15 sea:120,2 in 14 60 overcast=0,mid=0,high=0,humidity=0.3,wind=3 - -
+smoke-front-near 15 sea:120,2 in 14 60 overcast=0.6,mid=0.8,high=0.9,humidity=0.85,wind=8 - -

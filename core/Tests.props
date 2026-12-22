@@ -299,6 +299,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/RaisingMadeTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/FlotsamFloatTests.cs" Project="land" />
     <BoatTest Include="$(Game)Land/Tests/HaulTests.cs" Project="land" />
+    <BoatTest Include="$(Game)Land/Tests/SmokeByHeatTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/HutTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/VillageLevelsTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/KitTests.cs" Project="land" />

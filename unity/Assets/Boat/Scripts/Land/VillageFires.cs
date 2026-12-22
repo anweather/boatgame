@@ -151,7 +151,7 @@ public partial class Village
     public ParticleSystem BuildingSmoke()
     {
         if (smoke == null) return null;
-        var ps = Smoke("Burning buildings' smoke", transform.position, 0f, 23);
+        var ps = Smoke("Burning buildings' smoke", transform.position, 0f, 23, false);
         var main = ps.main;
         main.maxParticles = BuildingSmokeMost;
         main.prewarm = false;
@@ -165,13 +165,13 @@ public partial class Village
     public const float SmokeFromTips = 1.9f;
     static readonly Color SmokeSooty = new(0.22f, 0.2f, 0.19f);
 
-    ParticleSystem Smoke(string name, Vector3 at, float puffs, int salt)
+    ParticleSystem Smoke(string name, Vector3 at, float puffs, int salt, bool byHeat = true)
     {
         var go = new GameObject(name);
         go.transform.SetParent(transform, false);
         go.transform.position = at;
         var smokes = go.AddComponent<ParticleSystem>();
-        allSmokes.Add((smokes, at));
+        allSmokes.Add((smokes, at, byHeat));
         smokes.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         smokes.useAutoRandomSeed = false;
         smokes.randomSeed = (uint)(seed * 104729 + salt);
@@ -216,12 +216,12 @@ public partial class Village
         r.sharedMaterial = smokeMaterial;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         r.sortMode = ParticleSystemSortMode.YoungestInFront;
-        Carry(smokes, at);
+        Carry(smokes, at, byHeat);
         smokes.Play();
         return smokes;
     }
 
-    readonly List<(ParticleSystem ps, Vector3 at)> allSmokes = new();
+    readonly List<(ParticleSystem ps, Vector3 at, bool byHeat)> allSmokes = new();
 
     public const float SmokeLasts = 30f, SmokeRise = 3f, SmokePuffs = 6.5f, SmokeSpreads = 10f, SmokeThick = 0.38f, SmokeThin = 0.2f, SmokeStir = 0.6f, SmokeCarried = 0.8f, SmokeCarriedMost = 7f;
 
@@ -230,13 +230,38 @@ public partial class Village
     AnimationCurve SmokeRising() => smokeRise ??= new(new Keyframe(0f, 1f), new Keyframe(0.1f, 0.75f), new Keyframe(0.3f, 0.35f), new Keyframe(1f, 0.12f));
     AnimationCurve SmokeDrifting() => smokeDrift ??= new(new Keyframe(0f, 0.08f), new Keyframe(0.12f, 0.35f), new Keyframe(0.35f, 0.85f), new Keyframe(1f, 1f));
 
-    void Carry(ParticleSystem ps, Vector3 at)
+    void Carry(ParticleSystem ps, Vector3 at, bool byHeat)
     {
-        var wind = theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(at) * SmokeCarried, SmokeCarriedMost) : Vector3.zero;
+        var blows = theSea.Here ? theSea.WindAt(at) : Vector3.zero;
+        var wind = Vector3.ClampMagnitude(blows * SmokeCarried, SmokeCarriedMost);
         var carried = ps.velocityOverLifetime;
         carried.x = new ParticleSystem.MinMaxCurve(wind.x, SmokeDrifting());
-        carried.y = new ParticleSystem.MinMaxCurve(SmokeRise, SmokeRising());
+        if (byHeat && SmokeByHeat.On) RisesByHeat(ps, blows.magnitude);
+        else carried.y = new ParticleSystem.MinMaxCurve(SmokeRise, SmokeRising());
         carried.z = new ParticleSystem.MinMaxCurve(wind.z, SmokeDrifting());
+    }
+
+    SmokeByHeat.Air heatAir;
+    AnimationCurve heatRising;
+    float heatFastest, heatSpread = 1f;
+
+    void RisesByHeat(ParticleSystem ps, float wind)
+    {
+        var air = SmokeByHeat.From(theSky.Here ? theSky.Hour : 12f, theSky.Here ? theSky.WeatherHere : default, wind);
+        if (heatRising == null || !SmokeByHeat.Same(air, heatAir))
+        {
+            heatAir = air;
+            var rise = SmokeByHeat.Puff(air);
+            heatFastest = Mathf.Max(rise.fastest, 0.01f);
+            var keys = new Keyframe[rise.speed.Length];
+            for (int i = 0; i < keys.Length; i++) keys[i] = new Keyframe(i / (keys.Length - 1f), rise.speed[i] / heatFastest);
+            heatRising = new AnimationCurve(keys);
+            heatSpread = rise.spread;
+        }
+        var carried = ps.velocityOverLifetime;
+        carried.y = new ParticleSystem.MinMaxCurve(heatFastest, heatRising);
+        var grow = ps.sizeOverLifetime;
+        grow.sizeMultiplier = SmokeSpreads * heatSpread;
     }
 
     static readonly Color SmokePale = new(0.86f, 0.86f, 0.85f);

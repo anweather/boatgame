@@ -577,6 +577,7 @@
     <GameModuleFile Include="$(Game)Land/SandcastleBook.cs"                              Module="land" />
     <GameModuleFile Include="$(Game)Land/Shocked.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/ShrineShape.cs"                                 Module="land" />
+    <GameModuleFile Include="$(Game)Land/SmokeByHeat.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/SmokehousePlan.cs"                              Module="land" />
     <GameModuleFile Include="$(Game)Land/Strewn.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/SwitchPlan.cs"                                  Module="land" />

@@ -236,7 +236,7 @@ public partial class Village : MonoBehaviour
     {
         using var cost = Cost.Of("Village.Update");
         if (fires.Count == 0) return;
-        foreach (var (ps, at) in allSmokes) Carry(ps, at);
+        foreach (var (ps, at, byHeat) in allSmokes) Carry(ps, at, byHeat);
         float hour = theSky.Here ? theSky.Hour : 12f;
         bool lit = VillageLights.Lit(hour);
         Lit = lit;
