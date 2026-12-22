@@ -723,9 +723,9 @@ float Anvil(float3 q, float layer, float2 at, bool fine)
 }
 
 static const float SeaBend = 450.0, SeaBendSize = 1800.0, SeaBendTurns = 7.0, SeaDome = 0.8, SeaEdgeSoft = 0.35, SeaBillowed = 1.0, SeaErodeKept = 0.5;
-static const float GatherScale = 0.4, GatherShift = 7000.0, GatherTall = 0.38, GatherDome = 0.6, GatherHeaped = 0.3, GatherDense = 1.0, GatherBaseDark = 0.6, GatherFat = 1.2;
+static const float GatherScale = 0.2, GatherShift = 7000.0, GatherTall = 0.5, GatherDome = 0.5, GatherHeaped = 0.7, GatherDense = 1.0, GatherBaseDark = 0.6, GatherFat = 1.3, GatherTopLift = 0.4, FluffStrideJitter = 0.4;
 static const float GatherWobble = 700.0, GatherWobbleSize = 2000.0, GatherWobbleTurns = 9.0;
-static const float FluffLightEdge = 1.5, FluffSteps = 5.0, FluffMipMost = 1.0, FluffLightStep = 150.0, FluffTiny = 120.0, FluffTinyTill = 6000.0, FluffEatsFar = 0.35, FluffEatsNear = 5000.0, FluffEatsFarFrom = 22000.0, FluffErodeSharp = 1.0, FluffStride = 1.5;
+static const float FluffLightEdge = 1.5, FluffSteps = 5.0, FluffMipMost = 1.0, FluffLightStep = 150.0, FluffTiny = 120.0, FluffTinyTill = 6000.0, FluffEatsFar = 0.35, FluffEatsNear = 5000.0, FluffEatsFarFrom = 22000.0, FluffErodeSharp = 1.0, FluffStride = 2.0;
 static const float FluffMass = 2000.0, FluffMassShare = 0.5, FluffInside = 1.0, FluffEdge = 5.0, FluffFloor = 0.55;
 static const float FluffSharp = 0.5, FluffBulge = 0.4, FluffShade = 0.6, FluffHollow = 0.75, FluffBig = 800.0, FluffSmall = 300.0, FluffEats = 1.8, FluffSmallTill = 15000.0, FluffBigTill = 45000.0;
 
@@ -814,7 +814,7 @@ float Density(float3 p, float dist, out float local, out float storm)
     float2 small = Footprints(q.xz * 4.0 + warp * 1500.0 + push * 2400.0, 24000.0);
     float sheet = saturate((small.r * 0.85 + cells.r * 0.15 - (1.0 - air * (1.2 + 0.3 * cells.g))) / 0.35);
     float heap = foot;
-    type = saturate(type + GatherHeaped * gather * smoothstep(0.5, 0.7, type));
+    type = saturate(type + GatherHeaped * gather * smoothstep(0.3, 0.6, type));
     foot = lerp(sheet, foot, type);
     float heads = Footprints(q.xz * 0.4 + 5000.0, 24000.0).r;
     float mass = saturate(towers * 2.0) * (0.6 + 0.4 * heads);
@@ -1067,7 +1067,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
         }
         if (t > end || transmit < 0.01) break;
         ds = inFarBand ? farStride : clamp(25.0 + t * 0.006, 25.0, 400.0) * scale;
-        float stride = !inFarBand && empty >= EmptyBeforeStriding ? max(ds, min(ds * (_CloudFluff > 0.0 ? FluffStride : EmptyStride), EmptyStrideMost)) : ds;
+        float stride = !inFarBand && empty >= EmptyBeforeStriding ? max(ds, min(ds * (_CloudFluff > 0.0 ? FluffStride * (1.0 - FluffStrideJitter * 0.5 + FluffStrideJitter * frac(jitter + i * 0.618034)) : EmptyStride), EmptyStrideMost)) : ds;
         float3 pc = o + d * t;
         float3 p = float3(camera.x + d.x * t, length(pc) - Earth, camera.z + d.z * t);
         if (AboveEveryCloud(p))
@@ -1116,6 +1116,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             float3 l = sunHere * _CloudLight * (sunlit + seep * body * lerp(1.0, _CloudGold.y, gold)) * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y) * (1.0 - breaks)) * (1.0 - MurkSun * _StormMurk) + ambient + FlashInCloud(p)
                 + underGlow * exp(-BreakGlowThrough * od) * saturate(1.0 - local * 3.0);
             [branch] if (gold > 0.0) l = GoldHeld(l, gold);
+            [branch] if (_CloudFluff > 0.0) l *= 1.0 + GatherTopLift * saturate(_CloudFluff) * saturate(local * 1.6 - 0.5) * smoothstep(0.25, 0.6, sun.y) * (1.0 - storm);
             float sigma = dens * _CloudDensity;
             float tr = exp(-sigma * ds);
             light += transmit * l * (1.0 - tr);
