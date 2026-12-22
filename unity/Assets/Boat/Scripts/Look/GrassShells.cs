@@ -52,6 +52,12 @@ public sealed class GrassShells
         }
     }
 
+    public void Shaded(System.Action<MaterialPropertyBlock> more)
+    {
+        foreach (var blocks in new[] { shells, few })
+            foreach (var shell in blocks) more(shell);
+    }
+
     void Kept(KeptGround kept, float ragged)
     {
         if (kept == null) return;
