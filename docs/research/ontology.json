@@ -972,11 +972,14 @@
      "name": "Ridges and valleys",
      "what": "A made island's high ground: domes and ridges with noise on top (IslandShape, Raised).",
      "level": 1,
-     "why": "Made islands read as a smooth shape with noise on it: no spurs or side valleys. Ridges grown from the summit were tested and are worth taking.",
+     "why": "Made islands read as a smooth shape with noise on it: no spurs or side valleys, and nothing rains on them. Ridges grown from the summit were tested and are worth taking; coarse-to-fine erosion and a sideways warp are still to try.",
      "evidence": [
       "land-2026-12-15-josh-mountain-generators.md",
       "#1116",
-      "#1117"
+      "#1117",
+      "land-2026-12-22-sidefx-terrain-erosion-passes.md",
+      "#1543",
+      "#1544"
      ],
      "checked": "read"
     },
@@ -989,7 +992,8 @@
      "evidence": [
       "land-2026-12-16-geologyhub-flank-collapse.md",
       "#1300",
-      "#1301"
+      "#1301",
+      "land-2026-12-22-sidefx-terrain-erosion-passes.md"
      ],
      "checked": "read"
     },
@@ -1053,9 +1057,10 @@
      "name": "Rocks and scree",
      "what": "Scree, boulders and blocks at the foot of steep ground (IslandRocks).",
      "level": 3,
-     "why": "Level with Far Cry 5.",
+     "why": "Level with Far Cry 5 and with Houdini's slump and talus.",
      "evidence": [
-      "land-2026-12-15-far-cry-5-procedural-world.md"
+      "land-2026-12-15-far-cry-5-procedural-world.md",
+      "land-2026-12-22-sidefx-terrain-erosion-passes.md"
      ],
      "checked": "read"
     },
