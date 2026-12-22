@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-// The game takes its own pictures of a list of views (T52; ViewList, tools/views/views.mjs): started by "-views <file> <folder>" in a build, or by ViewTaker.Run in the Editor's Play mode, the same code either way. For each view it holds the clock and the weather, puts the camera (or the player, flown) at the place, waits for the islands and far shapes to be made, and saves the game's own frame as a PNG; a near thing can be taken away for a second picture and drawn alone for its outline, the camera can rock as on a raft, a layer (far or near) can be drawn alone, and a view can be filmed at 60 frames a second of the game's time, a survey's drifting slowly across its island and in toward it (T130, IslandSurvey) with what the island is drawn as at each frame (SurveyLook), after its arrival if asked: every island let go and the eye coming in from IslandSurvey.ArriveFrom out, filmed from before the island is raised (T131).
+// The game takes its own pictures of a list of views (T52; ViewList, tools/views/views.mjs): started by "-views <file> <folder>" in a build, or by ViewTaker.Run in the Editor's Play mode, the same code either way. For each view it holds the clock and the weather, puts the camera (or the player, flown) at the place, waits for the islands and far shapes to be made, and saves the game's own frame as a PNG; a near thing can be taken away for a second picture and drawn alone for its outline, the camera can rock as on a raft, a layer (far or near) can be drawn alone, and a view can be filmed at 60 frames a second of the game's time, a survey's drifting slowly across its island and in toward it (T130, IslandSurvey) with what the island is drawn as at each frame (SurveyLook), after its arrival if asked: every island let go and the eye coming in from IslandSurvey.ArriveFrom out, filmed from before the island is raised (T131). A view taken alone is the same picture as in the whole set (T65): a raft laid for a deck view is held where it was laid (ViewHeld) however long the view waits for the islands, its sail squared once the view's weather is set, and a storm view's foam is built over the minute before its moment with the clock run up through it (FoamRunUp), as play would have it.
 public class ViewTaker : MonoBehaviour
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
@@ -38,6 +38,8 @@ public class ViewTaker : MonoBehaviour
     public static double HeldClock(ViewSpec v) => v.clock is float hours ? hours * 3600.0 : Clock;
     public const float SettleSeconds = 3f;
     public const int SettleFrames = 90;
+    public const float FoamRunSeconds = 60f;
+    public const int FoamRunFrames = 600;
     const int OutlineLayer = 31, AloneLayer = 30;
     public static readonly Color SeaAloneOn = new(1f, 0f, 1f);
 
@@ -144,7 +146,8 @@ public class ViewTaker : MonoBehaviour
         public Vector3 eye, island, bow, door, way;
         public Boat raft, ship;
         public Vector3 onRaft, onShip;
-        public bool aroundRaft, held;
+        public bool aroundRaft;
+        public ViewHeld held;
         public float shipHeading;
         public GameObject thing;
         public SurveyStop survey;
@@ -156,7 +159,8 @@ public class ViewTaker : MonoBehaviour
         var sea = theSea.InScene;
         var cam = Camera.main;
         double held = HeldClock(v);
-        GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => held);
+        viewClock = held;
+        GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => viewClock);
         sky.SetHour(v.hour);
         Settings.Detail = v.detail ?? detailAsSet;
         Settings.Fov = v.fov;
@@ -202,7 +206,9 @@ public class ViewTaker : MonoBehaviour
         while (Islands.Instance != null && !Islands.Instance.Ready && GameClock.Time < until) yield return null;
         bool islandsMade = Islands.Instance == null || Islands.Instance.Ready;
         if (theSea.InScene != null) theSea.InScene.LookAfresh();
-        if (SeaFoam.Instance != null) SeaFoam.Instance.Build(SettleFrames, SettleSeconds / SettleFrames);
+        if (w.held != null) w.held.Again();
+        if (SeaFoam.Instance != null && v.storm) yield return FoamRunUp(held);
+        else if (SeaFoam.Instance != null) SeaFoam.Instance.Build(SettleFrames, SettleSeconds / SettleFrames);
         yield return Settle(SettleFrames, SettleSeconds);
         var moments = v.Rocks ? ViewSpec.RockMoments : 1;
         for (int m = 0; m < moments; m++)
@@ -269,7 +275,7 @@ public class ViewTaker : MonoBehaviour
         if (thing != null && thing.name == "View figure") Seen(thing, false);
         if (thing != null && v.with.StartsWith("poles")) Destroy(thing);
         if (w.raft != null && w.raft.Sail != null) w.raft.Sail.set = 1f;
-        if (w.held && w.raft != null) w.raft.Body.isKinematic = false;
+        if (w.held != null) w.held.LetGo();
         if (v.flown && Sailor.Mine != null) { Sailor.Mine.TestLook(() => null); Sailor.Mine.Fly(false); }
         if (v.swimmer && Sailor.Mine != null) { Sailor.Mine.TestLook(() => null); Sailor.Mine.TestDepth(null); }
         if (v.cells != null && ValleyChemShown.Instance is { } shown)
@@ -464,6 +470,19 @@ public class ViewTaker : MonoBehaviour
         return new Vector3(Row(0f), Row(0.5f), Row(1f));
     }
 
+    static double viewClock;
+
+    static IEnumerator FoamRunUp(double held)
+    {
+        SeaFoam.Instance.Build(FoamRunFrames, FoamRunSeconds / FoamRunFrames);
+        for (int n = 1; n <= FoamRunFrames; n++)
+        {
+            viewClock = held - FoamRunSeconds + (double)FoamRunSeconds * n / FoamRunFrames;
+            yield return null;
+        }
+        viewClock = held;
+    }
+
     static IEnumerator Settle(int frames, float seconds)
     {
         float until = GameClock.Time + seconds;
@@ -548,13 +567,12 @@ public class ViewTaker : MonoBehaviour
                     var rafts = OwnRafts.Instance;
                     if (rafts == null || rafts.rafts.Length == 0) { why = "no spare raft"; return false; }
                     w.raft = rafts.rafts[0];
-                    rafts.Lay(w.raft, village.DockHead + way * 60f, Quaternion.LookRotation(way, Vector3.up));
+                    bool stowed = w.raft.Stowed;
+                    var laid = village.DockHead + way * 60f;
+                    var laidTurned = Quaternion.LookRotation(way, Vector3.up);
+                    rafts.Lay(w.raft, laid, laidTurned);
                     if (w.raft.Sail != null) w.raft.Sail.set = v.with == "mast" ? 0f : 1f;
-                    if (!v.Rocks)
-                    {
-                        w.raft.Body.isKinematic = true;
-                        w.held = true;
-                    }
+                    if (!v.Rocks) w.held = ViewHeld.Hold(w.raft, laid, laidTurned.eulerAngles.y, stowed);
                     w.eye = w.raft.transform.position - way * 1.6f;
                     w.eye.y = sea + 1.9f;
                     w.onRaft = (w.raft.transform.Find("Look") ?? w.raft.transform).InverseTransformPoint(w.eye);
