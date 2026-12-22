@@ -723,7 +723,7 @@ float Anvil(float3 q, float layer, float2 at, bool fine)
 }
 
 static const float SeaBend = 450.0, SeaBendSize = 1800.0, SeaBendTurns = 7.0, SeaDome = 0.8, SeaEdgeSoft = 0.35, SeaBillowed = 1.0, SeaErodeKept = 0.5;
-static const float GatherScale = 0.2, GatherShift = 7000.0, GatherTall = 0.5, GatherDome = 0.5, GatherHeaped = 0.7, GatherDense = 1.0, GatherBaseDark = 0.6, GatherFat = 1.6, GatherTopLift = 0.8, FluffCrown = 1.6, FluffStrideJitter = 0.4;
+static const float GatherScale = 0.2, GatherShift = 7000.0, GatherTall = 0.5, GatherDome = 0.5, GatherHeaped = 0.7, GatherDense = 1.0, GatherBaseDark = 0.6, GatherFat = 1.8, GatherTopLift = 0.8, FluffCrown = 1.6, FluffTopWhite = 0.7, FluffShadeFloor = 0.4, FluffStrideJitter = 0.4;
 static const float GatherWobble = 700.0, GatherWobbleSize = 2000.0, GatherWobbleTurns = 9.0;
 static const float FluffLightEdge = 1.5, FluffSteps = 5.0, FluffMipMost = 1.0, FluffLightStep = 150.0, FluffTiny = 120.0, FluffTinyTill = 6000.0, FluffEatsFar = 0.35, FluffEatsNear = 5000.0, FluffEatsFarFrom = 22000.0, FluffErodeSharp = 1.0, FluffStride = 2.0;
 static const float FluffMass = 2400.0, FluffMassShare = 0.62, FluffInside = 1.0, FluffEdge = 5.0, FluffFloor = 0.75;
@@ -1118,6 +1118,12 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             float3 l = sunHere * _CloudLight * (sunlit + seep * body * lerp(1.0, _CloudGold.y, gold)) * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y) * (1.0 - breaks)) * (1.0 - MurkSun * _StormMurk) + ambient + FlashInCloud(p)
                 + underGlow * exp(-BreakGlowThrough * od) * saturate(1.0 - local * 3.0);
             [branch] if (gold > 0.0) l = GoldHeld(l, gold);
+            [branch] if (_CloudFluff > 0.0)
+            {
+                float whiteTop = FluffTopWhite * saturate(_CloudFluff) * saturate(local * 1.4 - 0.2) * smoothstep(0.3, 0.7, sun.y) * (1.0 - storm);
+                l = lerp(l, dot(l, Luminance709) * float3(1.0, 1.0, 1.02), whiteTop);
+                l = max(l, _AmbientTop * FluffShadeFloor * saturate(_CloudFluff) * (1.0 - storm));
+            }
             [branch] if (_CloudFluff > 0.0) l *= 1.0 + GatherTopLift * saturate(_CloudFluff) * saturate(local * 1.6 - 0.5) * smoothstep(0.25, 0.6, sun.y) * (1.0 - storm);
             float sigma = dens * _CloudDensity;
             float tr = exp(-sigma * ds);
