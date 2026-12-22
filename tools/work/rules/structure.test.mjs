@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSettings, readerCopies, switchTests, includeSizes, shaderLines, lookCrossings, structureFindings, stripComments, testsFolderOf } from './structure.mjs';
+import { readSettings, readerCopies, switchTests, includeSizes, shaderLines, lookCrossings, structureFindings, stripComments, testsFolderOf, placedTests } from './structure.mjs';
 
 const settings = readSettings(`# a comment
 code game/
@@ -56,6 +56,16 @@ test('a class named by an experiment switch is plain and named by a test in its 
   assert.match(found[0].said, /is not plain/);
   assert.match(found[1].said, /no test in core\/Tests\.Sky\//);
   assert.equal(testsFolderOf('core/Tests.{Module}/', 'islandmaker'), 'core/Tests.Islandmaker/');
+});
+
+test("a test kept beside the game's code counts for the project that lists it, and for no other", () => {
+  const files = [['game/Sky/Bolt.cs', 'class Bolt { const string Flag = "-bolt"; }'], ['game/Sky/Tests/BoltTests.cs', 'class T { void A() { Bolt.Of(1); } }']];
+  const switches = [{ name: '-bolt', owner: 'sky', issue: '#1533' }];
+  const plain = new Set(['game/Sky/Bolt.cs']);
+  const found = (project) => switchTests({ switches, files, plain, testFiles: placedTests(files, [{ file: 'game/Sky/Tests/BoltTests.cs', project }, { file: 'game/Gone.cs', project: 'sky' }], settings.testsFolder), settings });
+  assert.deepEqual(found('sky'), []);
+  assert.deepEqual(found('sea').map((x) => x.key), ['switch-test game/Sky/Bolt.cs']);
+  assert.deepEqual(placedTests(files, [], settings.testsFolder), []);
 });
 
 test('a shader include over its size, or grown past its share on the branch', () => {
