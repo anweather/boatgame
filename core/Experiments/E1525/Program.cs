@@ -113,12 +113,10 @@ public static class Program
         md.AppendLine("# #1525: the numbers").AppendLine();
         md.AppendLine(string.Format(Inv, "The trial's rule: sprint x{0} power, stroke {1:0.0} s ({2:0} a minute) against the design's; weariness fills in {3:0} s of sprinting, empties in {4:0} s rowing steady or {5:0} s resting; spent, the crew row at 1 - {6} x weariness of their steady power.",
             SprintTrial.Quicken, SprintTrial.SprintPeriod, 60f / SprintTrial.SprintPeriod, SprintTrial.FillsIn, SprintTrial.EmptiesRowing, SprintTrial.EmptiesResting, SprintTrial.SpentCut)).AppendLine();
-        var watch = System.Diagnostics.Stopwatch.StartNew();
         if (what == "all" || what == "rows") Rows(md, folder);
         if (what == "all" || what == "seen") Seen(md, folder);
         File.WriteAllText(Path.Combine(folder, "numbers.md"), md.ToString());
         System.Console.WriteLine(md.ToString());
-        System.Console.WriteLine(string.Format(Inv, "done in {0:0} s", watch.Elapsed.TotalSeconds));
         return 0;
     }
 

@@ -5,7 +5,7 @@ public sealed class SprintTrial
 {
     public const float Quicken = 1.5f, SprintPeriod = 60f / 40f, FillsIn = 90f, EmptiesRowing = 240f, EmptiesResting = 90f, SpentCut = 0.5f;
 
-    static readonly FieldInfo PushAlone = Private("pushAlone"), PowerAlone = Private("powerAlone"), StrokeAlone = Private("strokeAlone"), Time = Private("time");
+    static readonly FieldInfo PushAlone = Private("pushAlone"), PowerAlone = Private("powerAlone"), StrokeAlone = Private("strokeAlone"), Phase = Private("time");
 
     static FieldInfo Private(string name) => typeof(Oars).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance) ?? throw new System.MissingFieldException(nameof(Oars), name);
 
@@ -47,7 +47,7 @@ public sealed class SprintTrial
         }
         else Weary = System.Math.Max(0f, Weary - dt / (rowing ? EmptiesRowing : EmptiesResting));
         float was = oars.period, now = Period;
-        if (was != now) Time.SetValue(oars, (float)Time.GetValue(oars) * now / was);
+        if (was != now) Phase.SetValue(oars, (float)Phase.GetValue(oars) * now / was);
         oars.period = now;
         PushAlone.SetValue(oars, push * Share);
         PowerAlone.SetValue(oars, power * Share);
