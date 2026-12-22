@@ -188,3 +188,31 @@ Rik. If it reads better, the real task would:
 - let the grass and the edge mark share their 4 m reads;
 - add the "wood's edge" to the glossary;
 - carry a test that the tiles are the same in any order and that the trail is unchanged.
+
+## The game half
+
+**Not built: stopped, because the game does not draw these woods.** No switch, no views file, no change to the game.
+Verdict: still open. It cannot be pictured until the woods stand in the game.
+
+This README asks for the rule in `IslandGrowth` behind a flag, then pictures of Rik and Niras. But `IslandGrowth`
+(`unity/Assets/Boat/Scripts/MadeIslands/Growth.cs`) is only a plan. Nothing in the game calls it, only the core's tests and
+this experiment. `unity/docs/islands-and-land.md` says the growth is "planned ... but not yet raised", and
+`IslandMaker/CLAUDE.md` lists raising it under "Not yet" as "Not built". No other code draws the hinterland's woods. In the game
+Rik's and Niras's woods are bare ground, so both pictures, off and on, would be the same.
+
+**What has to come first** is the Unity half of I09 (https://github.com/anweather/boatgame/issues/202; the city
+hinterland's own is C96, https://github.com/anweather/boatgame/issues/845). For this question the trees alone are enough:
+
+- **A raising step** that asks for the island's `IslandGrowth` on its worker, with the plan's own `MadeGround`, and hands
+  every tile's trees to `ForestStand`. The tiles already hold the type it takes (`ForestTrees.Tree`).
+- **A way across the modules.** The raising steps are in `Boat.Land`, which may not name `Boat.MadeIslands`, where the
+  growth is. It needs a face, filled as the game loads.
+- **The trees' cost in a frame.** Niras has over 12,000 canopy trees, where the grown home keeps to 9,000 (`GrownForest.Most`).
+- **The city kept clear,** checked in Unity: the plan clears a site's radius, not a street.
+
+By `docs/work/how-we-work.md`'s sizes that is an **M** (a new system, its drawing and a frame rate to hold), against the S
+this experiment was. The palms, the grass and the worn ways are the rest of I09 and are not needed here.
+
+**After that, this rule is small:** the *wide* rule and its 20 m reach are written and tested here
+(`core/Experiments/E1148/IslandGrowthTrial.cs`). Its laying time is still 25% over today's, against a bar of 10%, until the grass and the
+edge share their reads. That sharing was not tried either.
