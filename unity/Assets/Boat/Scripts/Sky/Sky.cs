@@ -212,6 +212,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public static float DeepStrength = SkyDeep.Strength(CommandLine.Given);
     public static float GoldStrength = CloudGold.Strength(CommandLine.Given);
+    public static float RimStrength = CloudRim.Strength(CommandLine.Given);
     [System.NonSerialized] FarHaze far;
 
     public FarHaze Far => far ??= new FarHaze();
@@ -247,7 +248,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         BaseId = Shader.PropertyToID("_CloudBase"), TopId = Shader.PropertyToID("_CloudTop"),
         SunDirId = Shader.PropertyToID("_SunDirection"), SunColorId = Shader.PropertyToID("_SunColor"),
         FromPassId = Shader.PropertyToID("_CloudsFromPass"), StepScaleId = Shader.PropertyToID("_CloudStepScale"),
-        HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"), SkyDeepId = Shader.PropertyToID("_SkyDeep"), CloudGoldId = Shader.PropertyToID("_CloudGold"),
+        HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"), SkyDeepId = Shader.PropertyToID("_SkyDeep"), CloudGoldId = Shader.PropertyToID("_CloudGold"), CloudRimId = Shader.PropertyToID("_CloudRim"),
         AmbientTopId = Shader.PropertyToID("_AmbientTop"), AmbientBottomId = Shader.PropertyToID("_AmbientBottom"),
         TransmittanceId = Shader.PropertyToID("_AtmoTransmittance"), MultiId = Shader.PropertyToID("_AtmoMulti");
 
@@ -583,6 +584,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         var deepNow = SkyDeep.Powers(DeepStrength, dir.y);
         SetV(SkyDeepId, new Vector4(deepNow.x, deepNow.y, Luminance(Scale(horizonMean, new Vector3(sunLight.x, sunLight.y, sunLight.z))) * exposure * adapt * FireDim, 0f));
         SetV(CloudGoldId, CloudGold.Shown(GoldStrength, dir.y));
+        SetV(CloudRimId, CloudRim.Shown(RimStrength, dir.y));
         SetV(AmbientTopId, ambientTopLight * FireDim);
         SetV(AmbientBottomId, ambientBottomLight * FireDim);
 

@@ -58,6 +58,7 @@ public static class CommandLine
         new("-city-weigh", "city", "off"),
         new("-cloud-fluff", "sky", "off: the heaps as smooth as before (a number after it: the strength, 1 when none)", "#1518"),
         new("-cloud-gold", "sky", "off: the clouds lit in a low sun as the air gives it (a number after it: the strength, 1 when none)", "#1526"),
+        new("-cloud-rim", "sky", "off: no rim on the clouds' thin edges toward a low sun beyond what the light gives (a number after it: the strength, 1 when none)", "#1492"),
         new("-cloud-sea", "sky", "off: no cloud drawn below the horizon, even from above the clouds (a number after it: the strength, 1 when none)", "#1490"),
         new("-day-minutes", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-detail", "world", "unset: the saved detail"),
