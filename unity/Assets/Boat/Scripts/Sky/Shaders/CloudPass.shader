@@ -248,7 +248,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 if (!SeaOfCloudSeen()) discard;
                 float2 uv = i.positionCS.xy / _ScaledScreenParams.xy;
                 float3 d = normalize(ComputeWorldSpacePosition(uv, 0.5, UNITY_MATRIX_I_VP) - _WorldSpaceCameraPos);
-                if (!UnderTheHorizon(d)) discard;
+                if (!UnderTheHorizon(d - float3(0.0, SeaOverReachesUp, 0.0))) discard;
                 float3 o = float3(0.0, Earth + _WorldSpaceCameraPos.y, 0.0);
                 float start, end;
                 if (!CloudLayerAlong(o, d, start, end)) discard;
