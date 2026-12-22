@@ -14,6 +14,7 @@
   Illumination" explainer (yEkryaaAsBU, 144k, 5.8% likes), AI Angel's "How Games are HACKING Color Theory"
   (j68UW21Nx6g, 493k; tonemapping for Unreal, mostly a pitch for a paid preset, its one teaching point the Granger
   rainbow test chart, 5:44), and "Rendering Assassin's Creed Shadows" (yj5pYktC3X8, GDC 2025, 30k).
+- **Tags:** tone-curve, exposure, shade-and-bounce, haze, indoor-light
 
 ## What it teaches
 
