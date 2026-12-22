@@ -1,0 +1,21 @@
+# The structure rules' settings for this game (#1542, tools/work/rules/structure.mjs, docs/work/prototype-mode.md).
+# The game's code the rules read.
+code unity/Assets/Boat/
+# The one shared reader of a switch's value, and what a copy of it looks like (the number after a flag read again).
+reader-home unity/Assets/Boat/Scripts/World/CommandLine.cs
+reader-copy TryParse\(\s*\w+\s*\[\s*\w+\s*\+\s*1\s*\]
+# Where a module's plain tests live ({Module}: the switch's owner, its first letter a capital).
+switch-tests core/Tests.{Module}/
+# A shader include's most lines, and the most it may grow on one branch (a share of its lines at the branch's base).
+include-most 800
+include-grows 0.10
+# An include under this many lines may grow freely.
+include-grows-from 300
+# A line of shader code's most characters.
+shader-line-most 200
+# The sky's looks (#1490, #1491, #1492, #1518, #1526) by the names each is known by in the shaders (Prefix*: any name it begins).
+look fluff _CloudFluff Fluff*
+look sea _CloudSea SeaOfCloudSeen SeaValley*
+look combed _CirrusCombed CombedCirrus Combed*
+look gold _CloudGold Gold* Golden gold
+look rim _CloudRim Rim* rim rimLobe

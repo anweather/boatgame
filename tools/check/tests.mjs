@@ -5,6 +5,7 @@ import path from 'node:path';
 import * as editor from '../lib/editor.mjs';
 import { root, unityDir } from '../lib/machine.mjs';
 import { coreClasses, chosen, pidOf, startedAt, hoursUp, longToo, longLeftOutOn } from '../lib/testset.mjs';
+import { onExit } from '../lib/steps.mjs';
 
 const usage = `node tools/check/tests.mjs [--quiet] [--all] [--only Class,Class]
   default: the classes dotnet test core does not build (from core/Tests/Tests.csproj), long tests left out
@@ -12,6 +13,7 @@ const usage = `node tools/check/tests.mjs [--quiet] [--all] [--only Class,Class]
   --only: the classes named (their long tests too)
   --quiet: only the failures and the counts`;
 const args = process.argv.slice(2);
+onExit('tests.mjs', 'check');
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const all = args.includes('--all');
 const onlyAt = args.indexOf('--only');

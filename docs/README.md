@@ -28,6 +28,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | Path | What it is |
 |---|---|
 | `work/how-we-work.md` | How a task is taken, built, proved and merged; the checks in layers; the backlog as issues |
+| `work/prototype-mode.md` | Prototype mode (#1542): fast rounds on a look branch with the structure rules relaxed, the full lint at merge, what each prototype owes (`tools/work/prototypes.txt`) and round times; written so another repository can take it up |
 | `work/HANDOFF.md` | Where the work stands today |
 | `work/test-projects.md` | The core's tests as a project a module (T104): how they are put together, the ring by project, side by side |
 | `work/test-costs.md` | What a landing's checks cost, before and after the core's tests were picked by module (T97) |
