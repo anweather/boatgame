@@ -38,16 +38,17 @@ public sealed class StiltGround : ITestGround
         new(15f, HarbourBed, 14f, new(240f, 134f), new(247f, 84f), new(233f, 24f), new(238f, -120f)),
         new(4f, -1.3f, 5f, new(206f, 138f), new(194f, 150f), new(193f, 168f), new(203f, 186f), new(216f, 197f), MarketPool),
         new(3.6f, -1.02f, 5f, Arc(-66f, 66f, 54f)),
-        new(4.4f, -1.18f, 6f, Arc(-74f, 74f, 91f)),
+        new(4.4f, -1.18f, 6f, Arc(-88f, 27f, 91f)),
+        new(4f, -1.18f, 6f, At(27f, 91f), new(292f, 246f), new(316f, 256f), new(338f, 246f)),
         new(3f, -1.26f, 5f, MarketPool, new(228f, 222f), new(222f, 240f), TemplePool),
         new(5f, -1.3f, 6f, TemplePool, new(178f, 296f), new(166f, 346f), new(126f, 420f), new(110f, 500f)),
         new(4f, -1.2f, 6f, TemplePool, new(246f, 294f), new(282f, 338f), new(300f, 420f), new(330f, 500f)),
-        new(5f, -1.3f, 6f, new(276f, 136f), new(292f, 146f), new(312f, 176f), new(332f, 214f), new(330f, 250f), new(360f, 300f), new(420f, 340f)),
-        new(6f, -1.4f, 8f, new(194f, 150f), new(160f, 168f), new(132f, 206f), new(120f, 260f), new(60f, 300f), new(-20f, 330f)),
+        new(5f, -1.3f, 6f, new(276f, 134f), new(300f, 138f), new(326f, 160f), new(337f, 200f), new(338f, 246f), new(360f, 300f), new(420f, 340f)),
+        new(6f, -1.4f, 8f, new(206f, 136f), new(166f, 126f), new(146f, 152f), new(132f, 206f), new(120f, 260f), new(60f, 300f), new(-20f, 330f)),
     };
 
     public static readonly TestPalette Colours = new(new Color(0.2f, 0.3f, 0.11f), new Color(0.36f, 0.36f, 0.2f), new Color(0.42f, 0.4f, 0.26f),
-        new Color(0.4f, 0.37f, 0.31f), new Color(0.3f, 0.28f, 0.235f), new Color(0.72f, 0.68f, 0.6f), new Color(0.23f, 0.21f, 0.165f), new Color(0.3f, 0.28f, 0.24f), new Color(0.82f, 0.78f, 0.7f), new Color(0.56f, 0.52f, 0.42f));
+        new Color(0.4f, 0.37f, 0.31f), new Color(0.3f, 0.28f, 0.235f), new Color(0.72f, 0.68f, 0.6f), new Color(0.23f, 0.21f, 0.165f), new Color(0.3f, 0.28f, 0.24f), new Color(0.68f, 0.64f, 0.56f), new Color(0.56f, 0.52f, 0.42f));
 
     readonly float water;
 
@@ -97,6 +98,9 @@ public sealed class StiltGround : ITestGround
         h = Pool(h, p, MarketPool, new Vector2(23f, 15f), -1.0f, wobble);
         h = Pool(h, p, TemplePool, new Vector2(25f, 23f), -1.2f, wobble);
         h = Pool(h, p, new Vector2(240f, 124f), new Vector2(52f, 24f), HarbourBed, wobble);
+        h = Pool(h, p, StiltQuarter.DuckPool, new Vector2(9.5f, 9f), -1.25f, wobble * 0.5f);
+        float beds = Mathf.Max(Mathf.Abs(x - StiltQuarter.Gardens.x) / 18f, Mathf.Abs(z - StiltQuarter.Gardens.y) / 13f) + wobble * 0.05f;
+        if (beds < 1.3f) h = Mathf.Max(h, Mathf.Lerp(0.62f + 0.05f * Noise(x / 3f, z / 3f, 7113), h, Ease((beds - 0.8f) / 0.5f)));
         foreach (var (at, reach, top) in Banks)
         {
             float d = Vector2.Distance(p, at) + wobble * 1.4f;
@@ -114,7 +118,7 @@ public sealed class StiltGround : ITestGround
 
     public static readonly (Vector2 at, float reach, float top)[] Banks =
     {
-        (new(176f, 138f), 19f, 0.32f), (new(199f, 212f), 9f, -0.18f), (new(314f, 146f), 15f, 0.18f), (new(246f, 244f), 10f, -0.1f), (new(151f, 250f), 15f, 0.25f),
+        (StiltQuarter.ShellGreen, 15f, 0.55f), (new(182f, 137f), 12f, 0.3f), (new(199f, 212f), 9f, -0.18f), (new(311f, 154f), 17f, 0.34f), (new(246f, 244f), 10f, -0.1f), (new(151f, 250f), 15f, 0.25f),
     };
 
     static float Off(Vector2[] line, Vector2 p)
@@ -157,12 +161,13 @@ public sealed class StiltGround : ITestGround
         if (z < 128f) belt *= Ease((side + ragged * 0.6f - 92f - (128f - z) * 1.1f) / 16f) * Ease((z - 70f - ragged) / 16f);
         float pool = Ease((Vector2.Distance(p, TemplePool) + ragged * 0.35f - 33f) / 9f);
         float back = Ease((z - 236f + ragged * 0.6f) / 16f) * pool;
-        return Mathf.Max(belt * pool, back);
+        float beds = Ease((Mathf.Max(Mathf.Abs(x - StiltQuarter.Gardens.x) / 19f, Mathf.Abs(z - StiltQuarter.Gardens.y) / 14f) - 0.9f) / 0.2f);
+        return Mathf.Max(belt * pool, back) * beds;
     }
 
     public static readonly (Vector2 at, float high)[] Lone =
     {
-        (new(178f, 134f), 6.4f), (new(173f, 141f), 5.2f), (new(198f, 208f), 6.8f), (new(203f, 214f), 5f), (new(247f, 243f), 7.6f), (new(252f, 248f), 5.6f), (new(241f, 250f), 6f), (new(315f, 146f), 6.2f), (new(308f, 150f), 4.8f), (new(172f, 238f), 7f), (new(226f, 172f), 4.6f), (new(284f, 190f), 6f),
+        (new(172f, 133f), 6.4f), (new(184.4f, 162.4f), 7.6f), (new(198f, 208f), 6.8f), (new(203f, 214f), 5f), (new(247f, 243f), 7.6f), (new(252f, 248f), 5.6f), (new(241f, 250f), 6f), (new(319f, 146f), 6.2f), (new(322f, 152f), 4.8f), (new(172f, 238f), 7f), (new(226f, 172f), 4.6f), (new(284f, 190f), 6f),
     };
 
     TestGroundScatter scatter;

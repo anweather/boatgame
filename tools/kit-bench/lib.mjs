@@ -249,13 +249,68 @@ export function turned(foot, profile, around = 18) {
   return { vertices, triangles };
 }
 
-export function person(foot, n) {
-  const robes = [[0.62, 0.55, 0.42], [0.42, 0.2, 0.14], [0.3, 0.34, 0.3]];
-  return [
-    [turned(foot, [[0, 0.17], [0.05, 0.2], [0.7, 0.15], [1.0, 0.145], [1.32, 0.2], [1.42, 0.17], [1.48, 0.07]]), robes[n % 3]],
-    [turned(foot, [[1.46, 0.055], [1.52, 0.06], [1.57, 0.1], [1.66, 0.115], [1.74, 0.09], [1.78, 0.02]]), [0.42, 0.27, 0.19]],
-    [turned(foot, [[1.68, 0.3], [1.7, 0.31], [1.86, 0.03], [1.87, 0.0]]), [0.66, 0.57, 0.36]],
-  ];
+export function byColour(parts) {
+  const all = new Map();
+  for (const [m, colour] of parts) {
+    const key = colour.join(), one = all.get(key) ?? [{ vertices: [], triangles: [] }, colour], at = one[0].vertices.length / 8;
+    for (const v of m.vertices) one[0].vertices.push(v);
+    for (const i of m.triangles) one[0].triangles.push(i + at);
+    all.set(key, one);
+  }
+  return [...all.values()];
+}
+
+export const poses = ['stand', 'walk', 'sit', 'carry', 'pole', 'give', 'child', 'run', 'swing', 'swim', 'mend'];
+
+function limb(a, b, ra, rb, around = 8) {
+  const vertices = [], triangles = [], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1, y = d.map((v) => v / l);
+  const side = Math.abs(y[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], x = unit([y[1] * side[2] - y[2] * side[1], y[2] * side[0] - y[0] * side[2], y[0] * side[1] - y[1] * side[0]]), z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
+  const rings = [[-ra * 0.55, 0], [-ra * 0.4, ra * 0.7], [0, ra], [l, rb], [l + rb * 0.4, rb * 0.7], [l + rb * 0.55, 0]];
+  for (const [h, r] of rings)
+    for (let j = 0; j <= around; j++) {
+      const t = (2 * Math.PI * j) / around, o = [0, 1, 2].map((k) => x[k] * Math.cos(t) + z[k] * Math.sin(t)), end = h < 0 ? -0.8 : h > l ? 0.8 : 0;
+      vertices.push(...[0, 1, 2].map((k) => a[k] + y[k] * h + o[k] * r), ...unit([0, 1, 2].map((k) => o[k] + y[k] * end)), 0, 0);
+    }
+  for (let i = 0; i + 1 < rings.length; i++)
+    for (let j = 0; j < around; j++) {
+      const p = i * (around + 1) + j, q = p + around + 1;
+      triangles.push(p, q, p + 1, p + 1, q, q + 1);
+    }
+  return { vertices, triangles };
+}
+
+export function person(foot, n, turn = null, pose = 'stand') {
+  const cloths = [[0.66, 0.58, 0.44], [0.42, 0.2, 0.14], [0.33, 0.37, 0.32], [0.55, 0.24, 0.2], [0.72, 0.66, 0.55], [0.46, 0.38, 0.24]], skins = [[0.42, 0.27, 0.19], [0.5, 0.33, 0.22], [0.36, 0.23, 0.16]];
+  const small = ['child', 'run', 'swing', 'swim'].includes(pose), high = small ? 0.62 + 0.06 * (n % 4) : 0.93 + 0.03 * (n % 4), a = ((turn ?? (n * 137) % 360) * Math.PI) / 180;
+  const drop = pose === 'sit' || pose === 'mend' ? -0.42 : pose === 'swing' ? -0.4 : pose === 'swim' ? -0.95 : 0;
+  const P = ([x, y, z]) => [foot[0] + (x * Math.cos(a) + z * Math.sin(a)) * high, foot[1] + (y + drop) * high, foot[2] + (-x * Math.sin(a) + z * Math.cos(a)) * high];
+  const L = (p, q, r, s, c) => [limb(P(p), P(q), r * high, s * high), c];
+  const cloth = cloths[n % 6], wrap = cloths[(n + 2) % 6], skin = skins[n % 3], hair = [0.09, 0.07, 0.06], straw = [0.66, 0.57, 0.36], made = [];
+  const seated = drop < 0 && pose !== 'swim', stride = pose === 'walk' || pose === 'carry' || pose === 'pole' ? 0.2 : pose === 'run' ? 0.34 : 0.04;
+  for (const s of [-1, 1]) {
+    const hip = [0.09 * s, 0.86, 0], knee = seated ? [0.11 * s, 0.84, 0.4] : [0.1 * s, 0.46, 0.06 + stride * s * 0.6], heel = seated ? [0.11 * s, 0.46, 0.44 + (pose === 'swing' ? 0.2 : 0)] : [0.1 * s, 0.07, stride * s - (pose === 'run' && s < 0 ? 0.12 : 0)];
+    made.push(L(hip, knee, 0.085, 0.062, small ? skin : wrap), L(knee, heel, 0.056, 0.042, skin), L(heel, [heel[0], heel[1] - 0.03, heel[2] + 0.13], 0.045, 0.035, skin));
+  }
+  made.push(L([0, 0.84, 0], [0, 0.98, 0], small ? 0.14 : 0.165, 0.145, wrap));
+  if (!small && !seated && n % 2) made.push(L([0, 0.42, 0.02], [0, 0.9, 0], 0.21, 0.155, wrap));
+  made.push(L([0, 0.98, 0], [0, 1.36, 0], 0.135, 0.15, small && n % 2 ? skin : cloth), L([-0.15, 1.38, 0], [0.15, 1.38, 0], 0.07, 0.07, small && n % 2 ? skin : cloth), L([0, 1.4, 0], [0, 1.52, 0.01], 0.05, 0.05, skin));
+  const arms = {
+    walk: [[-0.23, 1.12, 0.1], [-0.2, 0.92, 0.24], [0.23, 1.12, -0.1], [0.22, 0.88, -0.12]], sit: [[-0.23, 1.1, 0.12], [-0.12, 0.94, 0.32], [0.23, 1.1, 0.12], [0.12, 0.94, 0.32]], mend: [[-0.25, 1.12, 0.14], [-0.08, 1.05, 0.38], [0.25, 1.12, 0.14], [0.1, 1.0, 0.36]],
+    carry: [[-0.3, 1.52, 0.04], [-0.17, 1.8, 0.06], [0.24, 1.12, 0.02], [0.22, 0.88, 0.05]], pole: [[-0.26, 1.2, 0.18], [-0.12, 1.42, 0.3], [0.24, 1.12, 0], [0.22, 0.88, 0.05]], give: [[-0.22, 1.14, 0.18], [-0.12, 1.12, 0.46], [0.22, 1.14, 0.18], [0.12, 1.1, 0.46]],
+    run: [[-0.24, 1.16, -0.16], [-0.22, 1.02, -0.36], [0.24, 1.16, 0.18], [0.2, 1.24, 0.4]], swing: [[-0.26, 1.36, 0.12], [-0.27, 1.6, 0.1], [0.26, 1.36, 0.12], [0.27, 1.6, 0.1]], swim: [[-0.36, 1.36, 0.1], [-0.55, 1.3, 0.3], [0.38, 1.5, 0], [0.5, 1.72, 0.1]],
+  }[pose] ?? [[-0.23, 1.12, 0], [-0.21, 0.87, 0.06], [0.23, 1.12, 0], [0.21, 0.87, 0.06]];
+  [0, 2].forEach((k) => made.push(L([k ? 0.18 : -0.18, 1.37, 0], arms[k], 0.052, 0.044, small ? skin : cloth), L(arms[k], arms[k + 1], 0.042, 0.034, skin)));
+  const big = small ? 1.32 : 1;
+  made.push(L([0, 1.57, 0.012], [0, 1.67, 0.012], 0.088 * big, 0.1 * big, skin), L([0, small ? 1.67 : 1.64, small ? -0.045 : -0.022], [0, small ? 1.75 : 1.71, small ? -0.03 : -0.015], 0.103 * big, 0.098 * big, hair));
+  const hat = (y, r) => made.push([turned(P([0, 0, 0]), [[y, r], [y + 0.012, r + 0.01], [y + 0.15, 0.03], [y + 0.16, 0]].map(([h, w]) => [h * high, w * high])), straw]);
+  if (pose === 'carry') {
+    made.push([turned(P([0, 0, 0]), [[1.76, 0.1], [1.8, 0.2], [1.94, 0.22], [2.05, 0.13], [2.12, 0.1], [2.13, 0]].map(([h, w]) => [h * high, w * high])), n % 2 ? [0.62, 0.42, 0.14] : [0.3, 0.24, 0.2]]);
+  } else if (!small && n % 3 !== 1) hat(1.72, 0.27);
+  if (pose === 'pole') {
+    made.push(L([-0.13, 1.45, -0.85], [-0.13, 1.47, 0.85], 0.022, 0.022, straw));
+    for (const e of [-0.8, 0.8]) made.push(L([-0.13, 1.45, e], [-0.13, 0.86, e], 0.008, 0.008, straw), [turned(P([-0.13, 0, e]), [[0.5, 0.13], [0.78, 0.2], [0.8, 0.17], [0.88, 0]].map(([h, w]) => [h * high, w * high])), [0.5, 0.36, 0.18]]);
+  }
+  return made;
 }
 
 const digits = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111'];

@@ -6,7 +6,7 @@ using UnityEngine;
 public static class StiltParts
 {
     public const string Mangrove = "stilt.mangrove", Black = "stilt.blackwood", Nipa = "stilt.nipa", Mud = "stilt.mud", Shell = "stilt.shell", Tannin = "stilt.tannin", Wax = "stilt.wax";
-    public const string GreyNipa = "stilt.greynipa", OldNipa = "stilt.oldnipa", GreyPole = "stilt.greypole", Limed = CityLooks.OldLimewash, Mat = CityLooks.OldPlait, Pale = CityLooks.OldPlank;
+    public const string GreyNipa = "stilt.greynipa", OldNipa = "stilt.oldnipa", GreyPole = "stilt.greypole", Leaf = "stilt.leaf", Young = "stilt.youngleaf", Limed = CityLooks.OldLimewash, Mat = CityLooks.OldPlait, Pale = CityLooks.OldPlank;
     public const float Board = 0.17f, PlankWide = 0.29f;
 
     public static float U(int seed, int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(seed, k, salt);
@@ -630,6 +630,7 @@ public static class StiltParts
             var p = Vector3.Lerp(top, foot, (float)k / n);
             Slat(r, p.y < sea ? Black : BoardLook(seed, k, 0.4f), p - side * 1.05f, p + side * 1.05f, 0.2f, 0.05f, Vector3.up);
         }
+        r.Begin(KitPart.Beam, Mangrove);
     }
 
     public static void Heron(KitRecipe r, Vector3 foot, float high, float turn, string look = Shell)

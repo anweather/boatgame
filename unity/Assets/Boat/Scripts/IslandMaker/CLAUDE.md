@@ -56,7 +56,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `ClearedGround` (the fjord ground to 900 m, its trees off the ways and walls). `FjordTownTests`, `FjordTownKitTests`; tool
   `fjord-town <plan png> [section png]`; pictures without Unity by the kit bench's `scene`. The detail:
   `../../../../docs/building-kit.md`, "A northern timber town's kinds".
-- **The stilt quarter** (2026-12-23): `City/Villages/StiltQuarter` lays the stilt city's landing quarter, 41 buildings on
+- **The stilt quarter** (2026-12-23): `City/Villages/StiltQuarter` lays the stilt city's landing quarter, 55 buildings on
   boardwalks, on the ground it is handed (its marks: `hub`, `temple pool`), beside the old city's `CityLayouts` and `StiltKit`;
   its ground `City/Grounds/StiltGround`, at two states of the tide by two keys (`stilt-quarter`, `stilt-quarter-low`: what floats
   lies on the water or the mud, `StiltQuarterPlan.Afloat`); its kinds `City/StiltQuarterKit` over `City/StiltParts`, its boardwalks,
@@ -64,6 +64,10 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `SettlementKinds` finds the kit that makes a plan's building, the fjord town's or this one. Its rooms: `City/StiltInside` (where each thing stands), `StiltThings`,
   `StiltTrades`, `StiltHeart` (the temple's middle); `StiltInsideTests`. `StiltQuarterTests`; tool
   `stilt-quarter <plan png> [low]`, `stilt-quarter rooms [name]`. The detail: `../../../../docs/building-kit.md`, "The stilt quarter's kinds".
+- **The stilt quarter as a town** (2026-12-23): `City/Villages/StiltTown` reads the quarter's plan as walks: its ways one network (a
+  point every half metre, joined where boards meet at one level: a gap of half a metre is no way), who works where (`Works`), `Used(hour)`,
+  `Table()`, `Lit`, `Seen`; the plan names its `places` (`StiltPlace`: water, greens, works, marks). `StiltTownTests` holds it to
+  `town.md`; tool `stilt-town <folder>`, drawn by `tools/measure/city/town_sheets.py`; study `quarters/stilt/town/`.
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own

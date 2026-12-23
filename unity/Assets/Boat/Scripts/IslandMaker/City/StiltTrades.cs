@@ -59,7 +59,7 @@ public static class StiltTrades
 
     public static KitRecipe Work(string use, int seed)
     {
-        switch (use)
+        switch (Works(use))
         {
             case "stilt driver":
             {
@@ -429,7 +429,7 @@ public static class StiltTrades
 
     public static IEnumerable<KitRecipe> Extras(string use, int seed)
     {
-        switch (use)
+        switch (Works(use))
         {
             case "stilt driver": yield return StiltThings.Leaned(seed, 4, Mangrove, 2.1f, false); yield return StiltThings.Coils(seed, 3); break;
             case "pole cutter": yield return StiltThings.Leaned(seed, 5, Fresh, 2.1f, false); yield return StiltThings.Coils(seed, 2); break;
@@ -500,6 +500,24 @@ public static class StiltTrades
         { "the wide raft", (Form.Drum, Black, "an upturned pot with six pairs of small hand marks") },
         { "the twins' raft", (Form.Doll, CityLooks.Linen, "two dolls tied together at the wrist") },
         { "the last raft", (Form.Float, Wax, "a bottle with a letter in it none of them can read") },
+        { "the pilot's", (Form.Stone, Shell, "a lump of ballast from the first ship the pilot brought in") },
+        { "the letter carver's", (Form.Row, Fresh, "every letter there is, cut small, with one the carver made up") },
+        { "the watch keeper's", (Form.Bell, Tannin, "the cracked bell from before the great flood") },
+        { "the shipwright's", (Form.Bird, Fresh, "a duck of new wood that swims upright") },
+        { "the gardener's", (Form.Plant, CityLooks.Turf, "a cutting that has never flowered, watered every day") },
+        { "the net weaver's", (Form.Star, Mat, "a net the size of a hand, for catching nothing") },
+        { "the duck keeper's raft", (Form.Bird, Wax, "the tamest duck there ever was, in wax") },
+    };
+
+    static string Works(string use) => use switch
+    {
+        "pilot" => "ferry keeper",
+        "letter carver" => "paddle carver",
+        "watch keeper" => "lamp keeper",
+        "shipwright" => "canoe builder",
+        "gardener" => "basket maker",
+        "net weaver" => "net maker",
+        _ => use,
     };
 
     public static string Said(string name) => owns.TryGetValue(name, out var o) ? o.said : null;

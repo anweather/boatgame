@@ -13,7 +13,7 @@ public class StiltInsideTests
 
     static IEnumerable<SettlementBuilding> Of(params string[] kinds) => TestGroundVillages.Stilt.buildings.Select(b => b.building).Where(b => kinds.Contains(b.kit));
 
-    static IEnumerable<SettlementBuilding> Homes => TestGroundVillages.Stilt.buildings.Where(b => b.people > 0).Select(b => b.building);
+    static IEnumerable<SettlementBuilding> Homes => TestGroundVillages.Stilt.buildings.Where(b => b.people > 0 && b.building.kit != StiltTownKit.LongHouse).Select(b => b.building);
 
     sealed class Walk
     {
