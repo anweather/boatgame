@@ -108,7 +108,7 @@ Shader "Boat/Peak Cap"
             {
                 float phase = lerp(Phase(mu, -0.15), Phase(mu, 0.7), 0.45), body = lerp(1.0, LowSunBody, RaysShown(sun));
                 float low = 1.0 - smoothstep(0.1, 0.35, sun.y), high = smoothstep(0.3, 0.7, sun.y);
-                float rim = _CloudRim.x * GlowLeaves() * smoothstep(0.2, 0.9, mu), rimLobe = rim > 0.0 ? GlowLeaves() * CapRimKept * _CloudRim.z * Phase(mu, _CloudRim.y)
+                float rim = _CloudRim.x * GlowLeaves() * smoothstep(0.2, 0.9, mu), rimLobe = rim > 0.0 ? RimComesIn() * GlowLeaves() * CapRimKept * _CloudRim.z * Phase(mu, _CloudRim.y)
                     * smoothstep(0.2, 0.5, mu) : 0.0;
                 od *= 1.0 + FluffShade * smoothstep(0.3, 1.5, od);
                 od = lerp(od, min(od, FluffNoonDeepest), high);

@@ -516,6 +516,7 @@
     <GameModuleFile Include="$(Game)Sky/StormLine.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Storms.cs"                                       Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SunPace.cs"                                      Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/SunsDisc.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SunsetBlue.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Swells.cs"                                       Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ThunderSound.cs"                                 Module="sky" />

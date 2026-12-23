@@ -449,9 +449,17 @@ float3 Atmosphere(float3 d, float3 sun)
     return Atmosphere(d, sun, _SunDisc);
 }
 
+static const float SunSetsWide = 0.0285, SunLastSeen = 0.012;
+
+float3 SunThroughAir(float r, float sunUp)
+{
+    float dip = -sqrt(max(1.0 - AtmoGround * AtmoGround / (r * r), 0.0)), over = sunUp - dip;
+    return AirTransmittance(r, max(sunUp, dip + SunLastSeen)) * smoothstep(-SunSetsWide, SunSetsWide, over);
+}
+
 float3 SunAt(float y, float3 sun)
 {
-    return _SunColor * AirTransmittance(AtmoGround + y * 0.001, sun.y) * (y < 4000.0 ? _SunDim * lerp(1.0, _SunDim, 0.85) : 1.0);
+    return _SunColor * SunThroughAir(AtmoGround + y * 0.001, sun.y) * (y < 4000.0 ? _SunDim * lerp(1.0, _SunDim, 0.85) : 1.0);
 }
 
 float Noise2(float2 xz, float slice)
@@ -945,7 +953,12 @@ static float CloudSeenAt = CloudSeenNowhere;
 #include "CloudGold.hlsl"
 
 static const float SeaValleyDark = 0.35, SeaValleyRise = 1.6, SeaValleyHeight = 1400.0;
-static const float RimBodyKept = 0.3, RimDeepens = 2.5, RimThroughHaze = 0.85;
+static const float RimBodyKept = 0.3, RimDeepens = 2.5, RimThroughHaze = 0.85, RimWholeFrom = 0.5;
+
+float RimComesIn()
+{
+    return smoothstep(0.0, RimWholeFrom, _CloudRim.x);
+}
 
 float HeapSunlit(float od, float body, float kept, float gilded)
 {
@@ -971,7 +984,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float phase = lerp(Phase(mu, -0.15), Phase(mu, 0.7), 0.45);
     float body = lerp(1.0, LowSunBody, RaysShown(sun));
     float rim = _CloudRim.x * GlowLeaves() * smoothstep(0.2, 0.9, mu);
-    float rimLobe = rim > 0.0 ? GlowLeaves() * _CloudRim.z * Phase(mu, _CloudRim.y) * smoothstep(0.2, 0.5, mu) : 0.0;
+    float rimLobe = rim > 0.0 ? RimComesIn() * GlowLeaves() * _CloudRim.z * Phase(mu, _CloudRim.y) * smoothstep(0.2, 0.5, mu) : 0.0;
     float breaks = SunBreaksThrough(sun);
     float3 underGlow = breaks > 0.0 ? SunAt(0.0, sun) * BreakUnderGlow * breaks * lerp(1.0, phase, 0.5) : 0.0;
     float3 lightFrom = sun;
@@ -1114,7 +1127,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             {
                 sunHere = Golden(sunHere, gold);
                 ambient *= lerp(1.0, _CloudGold.y, gold);
-                sunlit = HeapSunlit(od, body, kept, lerp(1.0, _CloudGold.y, gold)) * phase;
+                sunlit = lerp(sunlit, HeapSunlit(od, body, kept, lerp(1.0, _CloudGold.y, gold)) * phase, smoothstep(0.0, GoldTakesOver, gold));
             }
             [branch] if (_CloudFluff > 0.0)
             {
@@ -1166,7 +1179,12 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
                 highIn = lerp(highIn, saturate(form.high + form.puff * 0.5), floorHere);
                 silverIn = lerp(silverIn, form.high, floorHere);
             }
-            [branch] if (_Afterglow.x > 0.0) l = GlowComesIn(l, GlowOnCloud(d, sun, p, t, shaded, highIn, storm, SeaOfCloudSeen()) + flash);
+            float3 glowing = 0.0;
+            [branch] if (_Afterglow.x > 0.0)
+            {
+                glowing = GlowOnCloud(d, sun, p, t, shaded, highIn, storm, SeaOfCloudSeen()) + flash;
+                l = GlowComesIn(l, glowing);
+            }
             [branch] if (_Afterglow.x > 0.0 && _CloudFluff > 0.0 && !SeaOfCloudSeen()) l += BurningEdge(d, sun, p, t, castOd) * (1.0 - storm);
             [branch] if (Silver > 0.0)
             {
@@ -1178,7 +1196,9 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             floorKept = max(floorKept, floorHere);
             [branch] if (farHeap)
             {
-                l = t > FarHeapMelted ? min(behind, FarHeapMeltHeld) : FarHeapLight(p, sun, mu, farLit);
+                l = FarHeapLight(p, sun, mu, farLit);
+                [branch] if (_Afterglow.x > 0.0) l = GlowComesIn(l, glowing);
+                l = t > FarHeapMelted ? min(behind, FarHeapMeltHeld) : l;
                 rimHere = 0.0;
             }
             lit = _CloudFluff > 0.0;

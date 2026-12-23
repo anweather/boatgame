@@ -163,12 +163,12 @@ public partial class Sky : MonoBehaviour, IAirMaker
         SetV(MoonSmallId, new Vector4(small.x, small.y, small.z, r * 0.27f * (Mathf.Sin(round) < 0f ? -1f : 1f)));
         SetV(MoonLightId, (Vector4)(new Color(1f, 0.98f, 0.92f) * Mathf.Lerp(0.3f, 1.1f, Night)));
 
-        float byMoon = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.17f, -0.27f, sunDir.y)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.03f, 0.1f, MoonDirection.y));
-        bool moonlit = sunDir.y < -0.17f && byMoon > 0f;
+        float byMoon = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(MoonTakesOver, -0.27f, sunDir.y)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.03f, 0.1f, MoonDirection.y));
+        bool moonlit = sunDir.y < MoonTakesOver && byMoon > 0f;
         SetF(SunDiscId, moonlit ? 0f : 1f);
         SetF(MoonSilverId, MoonSilver.Shown(MoonSilverStrength, byMoon, MoonLit));
         SetF(FogDriftsId, FogDriftsStrength);
-        light = moonlit ? (Vector4)(MoonTint * (moonBright * MoonLit * byMoon * baseIntensity)) : (Vector4)(sunBase.linear * baseIntensity);
+        light = moonlit ? (Vector4)(MoonTint * (moonBright * MoonLit * byMoon * baseIntensity)) : (Vector4)(sunBase.linear * (baseIntensity * SunKept(sunDir.y, MoonDirection.y)));
         return moonlit ? MoonDirection : sunDir;
     }
 
@@ -448,9 +448,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
         keptColor = sun.color;
         keptIntensity = sun.intensity;
         var h = Here.Seen;
-        var t = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, playedWay.y);
+        var t = SunsDisc.Through(playedWay);
         var above = playedLight / Mathf.Max(playedBase, 1e-4f);
-        sun.transform.rotation = Quaternion.LookRotation(-playedWay);
+        sun.transform.rotation = Quaternion.LookRotation(-SunsDisc.Way(playedWay));
         var warm = SunWarmth(playedWay.y);
         sun.color = (new Color(above.x * t.x * warm.x, above.y * t.y * warm.y, above.z * t.z * warm.z) * shadowWanted).gamma;
         sun.intensity = keptIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.Dark) * Mathf.Lerp(1f, 0.7f, h.overcast) * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus) * SunThroughFog;
@@ -617,8 +617,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
         FarHazeNow(fogColor);
         if (Application.isPlaying && sun != null)
         {
-            sun.transform.rotation = Quaternion.LookRotation(-dir);
-            var t = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, dir.y);
+            sun.transform.rotation = Quaternion.LookRotation(-SunsDisc.Way(dir));
+            var t = SunsDisc.Through(dir);
             var above = lightNow / Mathf.Max(baseIntensity, 1e-4f);
             CloudShadows(at);
             var warm = SunWarmth(dir.y);

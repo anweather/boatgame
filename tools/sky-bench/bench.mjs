@@ -252,7 +252,7 @@ export function skyBegun(seq, textures, folder) {
 
 export function skyReady(seq, reflects, globals) {
   const fluffed = globals._CloudFluff?.[0] > 0 ? [['_CloudFields', 'fields', 1024], ['_CloudWander', 'wander', 256]] : [];
-  for (const [name, pass, side] of [...fluffed, ['_CloudWarp', 'warp', 64], ['_CloudPush', 'push', 64]].filter(([, pass]) => reflects[pass])) {
+  for (const [name, pass, side] of [...fluffed, ['_CloudWarp', 'warp', 64], ['_CloudPush', 'push', 64]].filter(([name, pass]) => reflects[pass] && !seq.known.has(name))) {
     seq.target(name, side, side, 4, 'repeat');
     seq.pass(pass, reflects[pass], { vert: `${pass}.vert.spv`, globals, outputs: [name], images: {} });
     seq.known.add(name);

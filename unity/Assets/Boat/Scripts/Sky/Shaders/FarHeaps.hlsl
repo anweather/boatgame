@@ -16,7 +16,7 @@ static const float3 BodyBySun = float3(0.066, 0.034, 0.034), BodyRound = float3(
 float FarHeapShare(float t)
 {
     if (SeaOfCloudSeen()) return 0.0;
-    return saturate(_CloudRim.x) * saturate(_CloudGold.x) * smoothstep(FarHeapFrom, FarHeapWhole, t) * smoothstep(FarHeapSunGone, FarHeapSunSets, _SunDirection.y) * GlowLeaves();
+    return saturate(_CloudRim.x) * saturate(_CloudGold.x) * smoothstep(FarHeapFrom, FarHeapWhole, t) * smoothstep(FarHeapSunGone, FarHeapSunSets, _SunDirection.y);
 }
 
 float3 FarHeapWay(float3 d, float3 sun, float mu, out float reach, out float across)

@@ -1,25 +1,18 @@
 // A film from a raft's deck, drawn without Unity by the sea bench's own passes: the sky at keys along a day (each a whole sky of the sky bench: clouds kept over many frames, probe, haze, shadows) laid one into the next, and the sea, its waves and the raft drawn anew each frame at its own moment. `node film.mjs <plan.json> <folder> keys|frames <part> <parts>`: plan { width, height, seed, x, z, yaw, pitch, fov, weather, looks, more, sets, cloudFrames, keys: [{ world, hour }], frames: [{ world, key }] }, key a number between two of the keys.
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { Steps, behindOf, compiled, material_, seaDll, smallWaves, spvOf, vec4Picture } from './bench.mjs';
-import { inputs as skyInputs, lookOf, tools } from '../sky-bench/bench.mjs';
-import { camera, linearToRgb, png, toneNumbers } from '../sky-bench/lib.mjs';
-import { ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals } from './lib.mjs';
+import { behindOf, compiled, spvOf } from './bench.mjs';
+import { drawn, seasMade } from './moments.mjs';
+import { inputs as skyInputs, tools } from '../sky-bench/bench.mjs';
+import { linearToRgb, png } from '../sky-bench/lib.mjs';
 
 const [planFile, folderAsked, what, part = '0', parts = '1'] = process.argv.slice(2);
 const plan = JSON.parse(readFileSync(planFile, 'utf8')), folder = resolve(folderAsked), t = tools();
 const mine = (list) => list.map((v, i) => ({ ...v, i })).filter((v) => v.i % Number(parts) === Number(part));
 const skyWeather = plan.weather.split(',').filter((p) => p && !/^(wind|loose)=/.test(p)).join(',');
 const skyOf = (k) => skyInputs(t, { seed: plan.seed, world: k.world.toFixed(2), hour: k.hour.toFixed(4), x: plan.x, z: plan.z, eye: '1.7', weather: skyWeather, looks: plan.looks, month: plan.month ?? '' });
-const cam = camera({ yaw: plan.yaw, pitch: plan.pitch, fov: plan.fov, width: plan.width, height: plan.height });
 
-function seaMany(jobs, tag) {
-  const lines = jobs.map((j) => [j.into, `sky=${j.sky}`, `material=${material_()}`, `seed=${plan.seed}`, `world=${j.world}`, `hour=${j.hour}`, `x=${plan.x}`, `z=${plan.z}`, 'eye=1.7', `yaw=${plan.yaw}`, `weather=${plan.weather}`, 'foam=held', 'foam-seconds=0', ...Object.entries(plan.more).map(([k, v]) => `${k}=${v}`)].join('\t'));
-  const list = join(folder, `many-${tag}.txt`);
-  writeFileSync(list, lines.join('\n') + '\n');
-  execFileSync(t.dotnet, [seaDll, 'many', list], { env: t.env, stdio: ['ignore', 'ignore', 'inherit'] });
-}
+const seaMany = (jobs, tag) => seasMade(t, plan, jobs, join(folder, `many-${tag}.txt`));
 
 mkdirSync(folder, { recursive: true });
 const keyJson = (i) => join(folder, 'keys', `${i}.json`);
@@ -62,41 +55,15 @@ if (what === 'keys') {
     });
     seaMany(jobs, `f${part}`);
     const made = (Date.now() - began) / 1000;
-    const spv = spvOf(key(jobs[0].a).keyword), reflects = compiled(t, key(jobs[0].a).keyword);
-    const seas = jobs.map((j) => JSON.parse(readFileSync(join(j.into, 'sea.json'), 'utf8')));
-    const seq = new Steps(run, spv, { ...seas[0].textures, _CloudRegion: 1, _CloudRegion2: 1 });
-    for (const [name, tex] of Object.entries(seas[0].textures)) seq.texture(name, { ...tex, data: new Float32Array(readFileSync(join(jobs[0].into, tex.file)).buffer.slice(0)) });
-    const k0 = key(jobs[0].a);
-    for (const name of ['_CloudRegion', '_CloudRegion2']) seq.texture(name, { ...k0.sky.textures[name], path: join(k0.skyFolder, k0.sky.textures[name].file) });
-    seq.lines.push('storage ping 256 256 3 1 4 clamp nearest', 'storage pong 256 256 3 1 4 clamp nearest');
-    for (const i of [0, 1, 2]) seq.lines.push(`storage small${i} 256 256 1 9 4 repeat linear`);
-    for (let n = 0; n < jobs.length; n++) {
-      for (const name of ['lit', 'toned']) seq.target(`${name}${n}`, plan.width, plan.height);
-      seq.lines.push(`depth deep${n} ${plan.width} ${plan.height}`);
-    }
+    const toned = drawn(t, plan, run, jobs.map((j) => {
+      const a = key(j.a), b = key(j.a + 1);
+      return {
+        into: j.into, keyword: a.keyword, regions: a.sky.textures, regionsIn: a.skyFolder, globals: { ...mixed(a.sky.globals, b.sky.globals, j.s) }, seen: mixed(a.globals, b.globals, j.s),
+        pictures: Object.fromEntries(['behind', 'probe', 'shadows'].map((n) => [n, picture(a.pictures[n], b.pictures[n], j.s)])),
+      };
+    }));
     jobs.forEach((j, n) => {
-      const a = key(j.a), b = key(j.a + 1), sea = seas[n];
-      seq.texture(`behind${n}`, vec4Picture(plan.width, plan.height, picture(a.pictures.behind, b.pictures.behind, j.s)));
-      seq.texture(`probe${n}`, vec4Picture(ProbeSide * ProbeLevels, ProbeSide, picture(a.pictures.probe, b.pictures.probe, j.s)));
-      seq.texture(`shadows${n}`, vec4Picture(ShadowTexels, ShadowTexels, picture(a.pictures.shadows, b.pictures.shadows, j.s)));
-      const behind = mixed(a.globals, b.globals, j.s), sky = mixed(a.sky.globals, b.sky.globals, j.s), eye = sea.globals._WorldSpaceCameraPos;
-      const sun = sea.globals._BenchSunLight.map((c) => c * behind._CloudShadowHere);
-      const g = { ...sky, ...sea.globals, ...behind, _MainLightColor: sun, ...lookOf(cam, eye, plan.width, plan.height), ...eyeGlobals(cam, eye, plan.width, plan.height), ...toneNumbers(readFileSync(resolve(t.root ?? '.', 'unity/Assets/Boat/Scripts/Sky/ToneCurve.cs'), 'utf8')), ...plan.sets };
-      smallWaves(seq, reflects, g, [0, 1, 2]);
-      for (const m of ['sea', 'raft']) for (const kind of ['vertices', 'triangles']) writeFileSync(join(run, `${m}${n}-${kind}.bin`), readFileSync(join(j.into, `${m}-${kind}.bin`)));
-      seq.lines.push(`mesh sea${n} sea${n}-vertices.bin sea${n}-triangles.bin`, `mesh raft${n} raft${n}-vertices.bin raft${n}-triangles.bin`);
-      seq.step('whole.vert.spv', 'behind', reflects.behind, { globals: g, outputs: [`lit${n}`], images: { _BenchBehind: `behind${n}` } });
-      seq.step('sea.vert.spv', 'sea', reflects.sea, {
-        globals: g, outputs: [`lit${n}`], depth: `deep${n}`, draw: { mesh: `sea${n}`, count: sea.globals._BenchTriangles[0] },
-        images: { _BenchProbe: `probe${n}`, _CloudShadowTex: `shadows${n}`, _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _CameraOpaqueTexture: `behind${n}` },
-      });
-      seq.step('near.vert.spv', 'near', reflects.near, { globals: { ...g, _BenchGround: 0 }, outputs: [`lit${n}`], depth: `deep${n}`, draw: { mesh: `raft${n}`, count: sea.globals._BenchRaft[0] } });
-      seq.step('tone.vert.spv', 'tone', reflects.tone, { globals: g, outputs: [`toned${n}`], images: { _BlitTexture: `lit${n}` } });
-      seq.lines.push(`save toned${n} toned${n}.f32`);
-    });
-    seq.run(t);
-    jobs.forEach((j, n) => {
-      writeFileSync(png0(j.i), png(plan.width, plan.height, linearToRgb(seq.read(`toned${n}.f32`), plan.width, plan.height)));
+      writeFileSync(png0(j.i), png(plan.width, plan.height, linearToRgb(toned[n], plan.width, plan.height)));
       rmSync(j.into, { recursive: true, force: true });
     });
     console.log(`frames ${jobs[0].i} to ${jobs.at(-1).i} in ${((Date.now() - began) / 1000).toFixed(1)} s (inputs ${made.toFixed(1)})`);

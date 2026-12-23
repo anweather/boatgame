@@ -573,7 +573,7 @@ public static class SeaInputs
         Global("_RaysFaded", 1f - air.RaysCaught);
 
         var shine = SunBase.linear;
-        var t = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, sun.y);
+        var t = SunsDisc.Through(sun);
         var warm = Sky.SunWarmth(sun.y);
         var key = sky.GetProperty("_SunDirection");
         bool moonlit = sky.GetProperty("_SunDisc")[0].GetSingle() < 0.5f;
@@ -581,7 +581,7 @@ public static class SeaInputs
         {
             var moon = sky.GetProperty("_SunColor");
             sun = new Vector3(key[0].GetSingle(), key[1].GetSingle(), key[2].GetSingle());
-            t = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, sun.y);
+            t = SunsDisc.Through(sun);
             warm = Sky.SunWarmth(sun.y);
             throughFog = Mathf.Exp(-depth / Mathf.Max(sun.y, WeatherHereNow.SunLowest));
             shine = new Color(moon[0].GetSingle(), moon[1].GetSingle(), moon[2].GetSingle()) * (1f / (SunIntensity * adapt));
@@ -589,7 +589,8 @@ public static class SeaInputs
         var lin = shine;
         float strength = SunIntensity * adapt * Mathf.Lerp(1f, 0.3f, seen.Dark) * Mathf.Lerp(1f, 0.7f, seen.overcast) * veiled * Mathf.Lerp(1f, 0.4f, seen.stratus) * throughFog;
         Global("_BenchSunLight", lin.r * t.x * warm.x * strength, lin.g * t.y * warm.y * strength, lin.b * t.z * warm.z * strength, 1f);
-        Global("_MainLightPosition", sun.x, sun.y, sun.z, 0f);
+        var shines = SunsDisc.Way(sun);
+        Global("_MainLightPosition", shines.x, shines.y, shines.z, 0f);
         float dry = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.75f, seen.humidity));
         float veil = (1f - seen.overcast) * (1f - seen.mid) * (1f - seen.rainSheet) * (1f - seen.stratus) * (1f - 0.5f * seen.high);
         float soon = Mathf.Asin(Mathf.Clamp(Sky.SunDirection(hour + 1f / 60f, Warmth.Latitude(at.y)).y, -1f, 1f));
