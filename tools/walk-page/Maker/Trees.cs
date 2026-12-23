@@ -139,19 +139,30 @@ public static class Trees
         {
             int parts = l == 0 ? 7 : l == 1 ? 4 : 1;
             for (int k = 0; k < parts; k++) Limb(levels[l], On((float)k / parts), On((k + 1f) / parts), 0.2f * (1.3f - 0.6f * k / parts), 0.2f * (1.3f - 0.6f * (k + 1f) / parts), l == 0 ? 7 : 4, bark);
-            int fronds = l == 0 ? 17 : l == 1 ? 12 : 6, pairs = l == 0 ? 11 : l == 1 ? 4 : 1;
+            int fronds = l == 0 ? 17 : l == 1 ? 12 : 6, pairs = l == 0 ? 19 : l == 1 ? 7 : 1;
             for (int f = 0; f < fronds; f++)
             {
                 float a = 6.283f * f * 0.382f + form, up = Mathf.Lerp(1.2f, -0.35f, (float)f / fronds), reach = crown * (0.95f + 0.25f * U(f, form)), light = 0.8f + 0.35f * (1f - (float)f / fronds);
                 int look = Look("frond", f > fronds - 2 ? new Color(0.5f, 0.4f, 0.2f) : new Color(Mathf.Round(24f * light) / 100f, Mathf.Round(42f * light) / 100f, Mathf.Round(12f * light) / 100f));
                 Vector3 out_ = new(Mathf.Cos(a), 0f, Mathf.Sin(a)), side = new(-out_.z, 0f, out_.x);
                 Vector3 Rib(float s) => On(1f) + out_ * (reach * (s - 0.16f * s * s)) + Vector3.up * (reach * (up * s * 0.62f - 0.86f * s * s));
+                for (int k = 0; l == 0 && k < 5; k++)
+                {
+                    Vector3 from = Rib(k / 5f), to = Rib((k + 1f) / 5f), thick = side * (0.034f - 0.006f * k), up_ = Vector3.Cross(to - from, side).normalized;
+                    if (up_.y < 0f) up_ = -up_;
+                    Facing(levels[l], from - thick, from + thick, to, up_, look);
+                }
                 for (int k = 0; k < pairs; k++)
                 {
-                    float s = (l == 1 ? 0.02f : 0.08f) + 0.9f * k / pairs, each = (l == 1 ? 1.25f : 0.92f) / pairs, wide = reach * 0.27f * Mathf.Sin(Mathf.PI * Mathf.Pow(Mathf.Min(1f, s * 0.92f + 0.06f), 0.8f)) + 0.05f;
+                    float s = (l == 1 ? 0.02f : 0.08f) + 0.9f * k / pairs, each = (l == 1 ? 1.05f : 0.92f) / pairs, wide = reach * 0.27f * Mathf.Sin(Mathf.PI * Mathf.Pow(Mathf.Min(1f, s * 0.92f + 0.06f), 0.8f)) + 0.05f;
                     Vector3 p = Rib(s), q = Rib(s + each * 0.85f), n = Vector3.Cross(q - p, side).normalized;
                     if (n.y < 0f) n = -n;
-                    foreach (float e in new[] { -1f, 1f }) Facing(levels[l], p, q, p + side * (e * wide) + (q - p).normalized * (wide * (l == 1 ? 0.95f : 0.55f)) + Vector3.down * (wide * 0.42f), n, look);
+                    if (l < 2)
+                    {
+                        wide = Mathf.Max(wide, reach * 0.11f);
+                        q = p + (q - p).normalized * Mathf.Min((q - p).magnitude, wide * (l == 0 ? 0.26f : 0.6f));
+                    }
+                    foreach (float e in new[] { -1f, 1f }) Facing(levels[l], p, q, p + side * (e * wide) + (q - p).normalized * (wide * (l == 1 ? 0.95f : 0.45f + 1.1f * s)) + Vector3.down * (wide * 0.42f), n, look);
                 }
             }
         }

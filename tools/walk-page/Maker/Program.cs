@@ -137,12 +137,13 @@ public static partial class Program
             Console.WriteLine(JsonSerializer.Serialize(looks));
             return 0;
         }
-        if (PlaceList.Find(key) == null && key != DoorKey) NearIsleGround.Fill();
+        if (PlaceList.Find(key) == null && key != DoorKey && key != CayKey) NearIsleGround.Fill();
         if (PlaceList.Find(key) == null) HomeIslandGround.Fill();
         shipped = key == Greylag;
         villageThin = Said("village", 1f);
         inside = key == DoorKey;
-        var place = inside ? DoorPlace(args.First(a => a.StartsWith("told=")).Substring(5)) : PlaceList.Find(shipped ? HomeVillageMade.Key : key);
+        bool alone = key == CayKey;
+        var place = inside ? DoorPlace(args.First(a => a.StartsWith("told=")).Substring(5)) : alone ? CayPlace(args.First(a => a.StartsWith("told=")).Substring(5)) : PlaceList.Find(shipped ? HomeVillageMade.Key : key);
         if (place == null)
         {
             Console.Error.WriteLine($"no place {key}: one of {string.Join(", ", PlaceList.Keys)}");
@@ -150,7 +151,7 @@ public static partial class Program
         }
         Directory.CreateDirectory(folder);
         var plan = place.Plan;
-        var ground = inside ? place.Ground : TestGrounds.Use(place.key);
+        var ground = inside || alone ? place.Ground : TestGrounds.Use(place.key);
         Took($"the plan of {key}");
         float Floor(float x, float z) => Mathf.Max(plan.DeckAt(new Vector2(x, z)), ground.Height(x, z));
         for (int i = 0; i < plan.pieces.Count; i++)
@@ -188,7 +189,7 @@ public static partial class Program
         var flocks = parts.Where(p => !p.building && p.name == "birds on the air").Select(p => new[] { R(p.corner.x), R(p.corner.y + p.levels[0].corners.Average(c => c.y)), R(p.corner.z), 16f, 14f }).ToArray();
         parts.RemoveAll(p => p.name == "birds on the air" || args.Contains("without=" + p.name));
         parts.AddRange(Rest(place.key, plan, ground));
-        var middle = plan.buildings.Aggregate(Vector2.zero, (sum, b) => sum + b.at) / plan.buildings.Count;
+        var middle = plan.buildings.Count == 0 ? Vector2.one * ground.Size * 0.5f : plan.buildings.Aggregate(Vector2.zero, (sum, b) => sum + b.at) / plan.buildings.Count;
         parts.AddRange(Trees.Of(ground, middle, Said("wood", 260f)).Select(t => new Part { corner = t.foot, turn = Quaternion.Euler(0f, t.turn, 0f), size = t.size, name = "trees", levels = t.levels }));
         if (key == HomeVillageMade.Key) parts.Add(RaftAshore(ground));
         Vista seen = null, coarse = null;
@@ -198,6 +199,11 @@ public static partial class Program
             parts.AddRange(DoorShip());
             (var rocks, seen, coarse) = DoorRocks();
             parts.AddRange(rocks);
+        }
+        if (alone)
+        {
+            (var things, seen) = CayThings(ground);
+            parts.AddRange(things);
         }
         Took($"{parts.Count} things made and thinned");
         File.WriteAllText(Path.Combine(folder, "folk.json"), JsonSerializer.Serialize(Folk(place)));
@@ -251,7 +257,7 @@ public static partial class Program
         for (int l = 0; l < 3; l++) Console.WriteLine($"maker: level {l}: {parts.Sum(p => p.levels[l].Triangles):N0} triangles laid, {parts.GroupBy(p => p.shape).Sum(g => g.First().levels[l].Triangles):N0} sent");
         Took("packed");
 
-        var land = new Land(place, plan, ground, Beyond, shipped ? new Vector2(ShipAt.x + 34f, ShipAt.z) : inside ? door.At("landing") + new Vector2(-26f, 0f) : null, inside, parts.Where(p => p.name is not ("trees" or "stones" or "rock" or "the ship")).Select(p => (p.levels[1], p.corner, p.turn, p.size)));
+        var land = new Land(place, plan, ground, alone ? 78f : Beyond, shipped ? new Vector2(ShipAt.x + 34f, ShipAt.z) : inside ? door.At("landing") + new Vector2(-26f, 0f) : null, inside, parts.Where(p => p.name is not ("trees" or "stones" or "rock" or "the ship")).Select(p => (p.levels[1], p.corner, p.turn, p.size)));
         foreach (var (name, bytes) in land.Parts()) File.WriteAllBytes(Path.Combine(folder, name + ".bin"), bytes);
         Took("the ground");
 

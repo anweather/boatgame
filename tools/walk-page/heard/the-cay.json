@@ -1,0 +1,47 @@
+{
+ "seed": 1804,
+ "feet": {
+  "under": ["sand", "moss", "boards"],
+  "sandUnder": 1.7
+ },
+ "clips": {
+  "reef": {"kbps": 56},
+  "shore": {"kbps": 48},
+  "tern": {"takes": 6, "kbps": 48},
+  "wind": {"kbps": 40},
+  "ropes": {"kbps": 48}
+ },
+ "sounds": [
+  {
+   "name": "the sea on the coral bank",
+   "clip": "reef",
+   "line": [[207, 0.3, 152], [201, 0.3, 144], [196, 0.3, 136], [190, 0.3, 129], [183, 0.3, 124], [174, 0.3, 122], [165, 0.3, 122], [157, 0.3, 122], [149, 0.3, 123], [141, 0.3, 125], [132, 0.3, 127], [126, 0.3, 133], [119, 0.3, 140], [113, 0.3, 148]],
+   "near": 14,
+   "far": 260,
+   "steep": 0.9,
+   "level": 0.5
+  },
+  {
+   "name": "the bay on the sand",
+   "clip": "shore",
+   "line": [[142, 0.3, 186], [160, 0.3, 189], [176, 0.3, 185], [192, 0.3, 174]],
+   "near": 3,
+   "far": 60,
+   "level": 0.34
+  },
+  {
+   "name": "terns on their nests",
+   "clip": "tern",
+   "at": [[126, 2, 169], [131, 3, 166], [123, 2, 172]],
+   "every": 4.5,
+   "loose": 0.9,
+   "near": 7,
+   "far": 120,
+   "level": 0.5,
+   "hours": [[5, 0.2], [6, 0.9], [18, 0.7], [19.5, 0.15]],
+   "pitch": [0.92, 1.12]
+  },
+  {"name": "the wreck's ropes", "clip": "ropes", "at": [[207, 2.4, 165]], "near": 3.5, "far": 46, "level": 0.55},
+  {"name": "wind in the palms", "clip": "wind", "place": "round", "wind": true, "level": 0.06}
+ ]
+}

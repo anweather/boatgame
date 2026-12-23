@@ -115,13 +115,14 @@ async function enter(place) {
       life = town.facts.life ? new Life(folk, town, new Body(solid, town.facts.water)) : null;
       together.enter(place.key, town, folk);
     });
-    Object.assign(state, { sat: null, climb: null, ladder: null, hourTurn: 0 });
+    Object.assign(state, { sat: null, climb: null, ladder: null, hourTurn: 0, wakes: town.facts.wakes });
     key = place.key;
     finds.take(town, solid, Number(kept(`birds ${key}`) ?? 0) & 31);
     company();
     state.high = body.at[1];
     state.yaw = Math.atan2(lx - x, lz - z);
-    state.pitch = town.facts.tilt ?? 0.05;
+    state.pitch = town.facts.wakes ? town.facts.wakes.pitch : town.facts.tilt ?? 0.05;
+    if (state.wakes) Object.assign(state, { yaw: state.wakes.yaw, low: 0.34, rises: null });
     state.t = state.want = town.facts.hour ?? Number(kept('hour') ?? 0.5);
     const sets = town.facts.sets;
     state.evening = sets ? new Evening(sets, Date.now() / 1000) : null;
@@ -134,7 +135,7 @@ async function enter(place) {
     shown('wait', false);
     shown('bar', true);
     shown('birds', true);
-    $('hint').textContent = touch ? 'Left thumb walks, right thumb looks, two fingers wave' : 'W A S D to walk, drag or click to look, Shift to run, Space to jump, F to wave, C to sit';
+    $('hint').textContent = state.wakes ? (touch ? 'Left thumb gets you up, right thumb looks' : 'W A S D gets you up, drag or click to look') : touch ? 'Left thumb walks, right thumb looks, two fingers wave' : 'W A S D to walk, drag or click to look, Shift to run, Space to jump, F to wave, C to sit';
     shown('hint', true);
     setTimeout(() => shown('hint', false), 6000);
   } catch (e) {
@@ -193,7 +194,9 @@ function frame(now) {
     $('hour').value = slid(state.want);
   }
   const stood = shownAt(), low = state.sat ? (state.sat.doing === 'sit' ? 0.82 : state.sat.high + 0.76) : Eye;
-  state.low += (low - state.low) * (1 - Math.exp(-dt * 7));
+  if (state.wakes) state.low = 0.34;
+  else if (state.rises) rising(dt);
+  else state.low += (low - state.low) * (1 - Math.exp(-dt * 7));
   const eye = state.held?.eye ?? [stood[0], stood[1] + state.low, stood[2]], way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
   state.left = drawn.fill(eye, state.held ? 40 : 5, solid);
   const tall = innerHeight > innerWidth, others = together.step(dt);
@@ -244,6 +247,11 @@ together.foundSaid = (mask) => state.walking && noted(finds.together(mask), perf
 
 function moved(dt) {
   const [vx, vz] = wish();
+  if (state.wakes) {
+    if (vx || vz || jumped) Object.assign(state, { wakes: null, rises: { u: 0, pitch: state.pitch } });
+    return;
+  }
+  if (state.rises && state.rises.u < 0.75) return;
   if (state.climb) {
     state.climb.u += dt / 0.6;
     if (state.climb.u >= 1) state.climb = null;
@@ -276,6 +284,14 @@ function moved(dt) {
   if (!state.climb) state.high += (body.at[1] - state.high) * (Math.abs(body.at[1] - state.high) > 3 ? 1 : 1 - Math.exp(-dt * 13));
 }
 
+function rising(dt) {
+  const r = state.rises, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), was = r.u;
+  r.u += dt / 2.6;
+  state.low = 0.34 + (0.8 - 0.34) * soft(r.u * 2.2) + (Eye - 0.8) * soft(r.u * 2.2 - 1.2);
+  state.pitch += (0.02 - r.pitch) * (soft(r.u * 1.7) - soft(was * 1.7));
+  if (r.u >= 1) state.rises = null;
+}
+
 function shownAt() {
   if (state.sat) return [...state.sat.at];
   if (!state.climb) return [body.at[0], state.high, body.at[2]];
@@ -284,12 +300,14 @@ function shownAt() {
 }
 
 function doing() {
+  if (state.wakes) return 'sit';
   if (state.sat) return state.sat.doing;
   if (state.climb || state.ladder || state.steep > 0.6) return 'climb';
   return body.swims ? 'swim' : state.air > 0.1 ? 'air' : 'walk';
 }
 
 function sits() {
+  if (state.wakes) return;
   if (state.sat) return stands();
   if (!body.stands) return;
   const [x, y, z] = body.at, s = Math.sin(state.yaw), c = Math.cos(state.yaw);
@@ -421,7 +439,7 @@ $('sit').addEventListener('click', () => {
 });
 $('same').addEventListener('change', (e) => (state.same = e.target.checked));
 $('back').addEventListener('click', () => {
-  Object.assign(state, { sat: null, climb: null, ladder: null });
+  Object.assign(state, { sat: null, climb: null, ladder: null, wakes: null, rises: null });
   body.back();
   state.high = body.at[1];
   shown('panel', false);

@@ -36,8 +36,9 @@ the first page can say where somebody walks. No names travel.
 ## What is sent and drawn
 
 At 10 Mbit/s the first step comes after 2.4 to 4.8 s (four towns measured): the shapes round the start and every far shape first, the people next,
-the rest of the near shapes last (`later-*.json`). A phone is held to a budget of triangles, the nearest first (`page/draw.js`, `picks`): of 90 eyes
-counted by `count.mjs`, 87 are under 250,000 triangles, all under 111 draws and 36 MB. How fast that runs on a real phone is not known.
+the rest of the near shapes last (`later-*.json`). A phone is held to a budget of triangles, the nearest first (`page/draw.js`, `picks`). The voyage's five places,
+counted at 390 x 844: the cay at most 86,000 triangles and 44 draws, home 192,000 and 91, the landfall 158,000 and 88, the ship 202,000 and 88, the
+Door 216,000 and 88, under 26 MB each; the other towns were last counted on 90 eyes, 87 of them under 250,000 triangles, all under 111 draws. How fast that runs on a real phone is not known.
 
 ## Whose clothes
 
@@ -54,6 +55,7 @@ folder in it, apply `walked-three.patch`, run `make.mjs` there, and copy `build/
 ## The voyage: the isle, the ship and the bay
 
 The first page is the voyage: `places.json` is in the order one would reach the places, each with a `tale` and how one gets there (`leg`).
+It begins on the starting cay, where one wakes on one's back (`wakes` in `places.json`; any step gets one up) and nobody lives (`nobody`).
 A place's people can be set by hand in `cast/<key>.json` (where, at what, a way to walk, a rope to hold; `castOf` in `ways.mjs` says what
 stands in something), each with lines of their own by number under `own` in `Talk/words.json`.
 
@@ -64,7 +66,23 @@ stands in something), each with lines of their own by number under `own` in `Tal
   (its study's README, nine minutes) in `<rock>`: `dotnet build tools/walk-page/Door -c Release -p:Door=<door> -o <bin>`, then
   `dotnet <bin>/doortold.dll <door> <rock> tools/walk-page/build/door-told 24`, then `make.mjs --only evening-door --again` (`Maker/Door.cs`).
 
+- `the-cay` is made from `feature/the-cay` until it is merged: `dotnet build tools/walk-page/Cay -c Release -p:Cay=<clone> -o <bin>`, then
+  `dotnet <bin>/caytold.dll tools/walk-page/build/cay-told`, then `make.mjs --only the-cay --again` (`Maker/Cay.cs`).
+
+**The evening at the Door goes by itself** (`page/evening.js`): from the first step the seconds gone give the hour by `sets.marks` in
+`places.json`; the bell is struck at 421 s, the lamps are lit from 505 to 690 s, the people go to the fire from 560 to 690 s by
+`cast/evening-door.json`, the song begins at 822 s and its last word is sung at about 900 s; then the night stays. The hour turned by hand
+moves the evening there. Friends share the seconds gone; whoever is further along wins, until somebody turns the hour.
+
+**What it sounds like:** `heard/<key>.json` says which sound, where, how far it carries and when. `Heard/` writes the game's own sounds and
+the old song as WAVs (from `feature/1628-song-and-storm-heard` until it is merged), `hear.mjs` makes them the page's small files, and
+`listen.mjs` measures what is heard at a spot and an hour. **Their words** for home's people and the first landfall's come from
+`feature/their-own-words` by `theirs.mjs`; their faces from `cast/who.json`, side by side by `faces.mjs`.
+
 ```sh
+node tools/walk-page/see.mjs evening-door sheet.jpg "fire:948,6.4,618:900,9,634:e850" --draft   # the evening's second 850, half the size
+node tools/walk-page/hear.mjs <WAVs> the-cay,greylag      # the sounds of places
+node tools/walk-page/listen.mjs evening-door "fire:905,6,634:e860:20"             # how loud, and what
 node tools/walk-page/see.mjs greylag sheet.jpg "deck:1394,4,875:1402,3,878:0.8"   # any eyes, in one sheet (--phone)
 node tools/walk-page/make.mjs --only none --looks                                 # the colours alone laid anew in the places already made
 ```
@@ -85,6 +103,8 @@ node tools/walk-page/make.mjs --only none --looks                               
 | `shade.mjs` | the soft shade of rooms and which squares of air each lamp can see |
 | `page/people.js`, `life.js` | a body laid from its acts; the people who live there, by the clock, making way |
 | `page/ropes.js`, `afar.js` | ropes in people's hands; the horizon, a ring of rock, surf and a fall |
+| `page/evening.js`, `cast/`, `heard/` | an evening that goes by itself; who is where in it; what is heard where |
+| `Door/`, `Cay/`, `Heard/` | tell a place or its sounds from a branch not merged yet, in plain files the maker reads |
 | `page/friends.js`, `marks.js` | friends: the room, their motion made smooth, their marks |
 | `page/alive.js`, `finds.js` | breath and swell, birds and lights; the carved birds and the names of houses |
 | `page/sound.js` | what a town sounds like (made by `tools/sound/town.mjs`) |

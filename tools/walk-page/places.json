@@ -3,10 +3,35 @@
  "said": "A voyage from a game about boats, still being made. Go ashore anywhere, and walk.",
  "places": [
   {
+   "key": "the-cay",
+   "balls": true,
+   "open": true,
+   "nobody": true,
+   "told": "build/cay-told",
+   "hour": 0.4,
+   "name": "The Cay",
+   "tale": "One wakes on one's back under a palm, with the sea in one's ears. There is a wreck, a frame for a raft, and a smoke on the horizon.",
+   "line": "Nobody lives here. Somebody did, for forty-seven days, and went.",
+   "views": "docs/design/studies/near-village-made/views.json",
+   "lights": {"noon": {"of": "noon", "sun": "58,205"}, "low": {"of": "low-sun", "sun": "17,96"}, "dusk": {"of": "dusk", "sun": "3,262"}},
+   "eye": [160, null, 181.9],
+   "look": [160, 3, 300],
+   "wakes": {"pitch": 1.02, "yaw": 3.66},
+   "made": {"thin": 0.6, "small": 1, "wood": 200, "first": 60},
+   "picture": "waking",
+   "eyes": [
+    {"name": "wreck", "eye": [191, 2.9, 175], "at": [207, 3, 165]},
+    {"name": "frame", "eye": [158.6, 2.7, 187.2], "at": [160.5, 0.5, 192]},
+    {"name": "smoke", "eye": [165, 4.4, 146.6], "at": [164, 3, 190]},
+    {"name": "camp", "eye": [147, 3.2, 160.3], "at": [144, 1, 153]},
+    {"name": "terns", "eye": [133, 2.8, 172], "at": [126, 1.4, 169]}
+   ]
+  },
+  {
    "key": "home-village",
    "folk": "home",
    "name": "The Home Village",
-   "tale": "It begins here, with a raft on the sand, and an old song nobody has followed to its end.",
+   "tale": "The smoke one saw. The first people, the first fire, and an old song nobody has followed to its end.",
    "line": "Fishers, weavers and their children live here, under the palms where every voyage begins.",
    "views": "docs/design/studies/home-village-made/views.json",
    "lights": {"low": "low-sun"},
@@ -16,7 +41,8 @@
    "picture": "3-dock-foot-low-sun",
    "fewest": 0,
    "walks": [[1322.2, 872.7], [1294, 866.5], [1281, 884.7]],
-   "who": "home"
+   "who": "home",
+   "leg": "A day, on what one has lashed together"
   },
   {
    "key": "near-village",

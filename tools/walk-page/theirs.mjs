@@ -1,9 +1,9 @@
-// What home's twenty-four and the first landfall's twelve say on the page, in their own words (docs/design/cities/home/says/ of feature/their-own-words until it is merged): at home and at the landfall every line of theirs that fits a fair day, by its part of the day; on the ship and in the bay those that Talk/there.json picks by how they begin, beside the lines written for that place (those with =). Writes Talk/theirs.json; then talk.mjs. Usage: node tools/walk-page/theirs.mjs <a clone that holds the lines>.
+// What home's twenty-four and the first landfall's twelve say on the page, in their own words (the folder `says` of home's in the city compendium, on feature/their-own-words until it is merged): at home and at the landfall every line of theirs that fits a fair day, by its part of the day; on the ship and in the bay those that Talk/there.json picks by how they begin, beside the lines written for that place (those with =). Writes Talk/theirs.json; then talk.mjs. Usage: node tools/walk-page/theirs.mjs <a clone that holds the lines>.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const here = dirname(fileURLToPath(import.meta.url)), says = join(process.argv[2], 'docs/design/cities/home/says');
+const here = dirname(fileURLToPath(import.meta.url)), says = join(process.argv[2], 'docs/design/cities/home', 'says');
 const Fair = new Set(['any', 'often', 'dry', 'calm', 'day', 'work', 'noon', 'evening', 'night', 'dawn']), Parts = { noon: ['day', 'work', 'noon'], dusk: ['evening'], night: ['night'] }, Most = 9, Fewest = 5;
 
 function read(files) {

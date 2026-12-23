@@ -89,7 +89,7 @@ export async function packet(folder, place) {
   facts.lookNames = facts.looks.map((l) => l.name);
   const tinted = facts.looks.map((l) => place.looks?.[l.name]);
   facts.looks = looksOf(facts.looks).map((l, i) => tinted[i] ?? l);
-  Object.assign(facts, { name: place.name, line: place.line, eye: place.eye, look: place.look, sees: place.sees ?? null, tilt: place.tilt ?? null, hour: place.hour ?? null, open: place.open ?? null, disc: place.disc ?? null, sets: place.sets ?? null, fall: place.fall ?? null, bounces: place.bounces ?? null });
+  Object.assign(facts, { name: place.name, line: place.line, eye: place.eye, look: place.look, sees: place.sees ?? null, tilt: place.tilt ?? null, hour: place.hour ?? null, open: place.open ?? null, disc: place.disc ?? null, sets: place.sets ?? null, fall: place.fall ?? null, bounces: place.bounces ?? null, wakes: place.wakes ?? null });
   const parts = readdirSync(folder).filter((f) => f.endsWith('.bin')).sort().map((f) => ({ name: f.slice(0, -4), bytes: readFileSync(join(folder, f)) }));
   let at = 0;
   facts.sections = Object.fromEntries(parts.map((p) => {
@@ -104,11 +104,11 @@ export async function packet(folder, place) {
   };
   const later = laid(readdirSync(folder).filter((f) => f.endsWith('.later')).sort().map((f) => ({ name: f.slice(0, -6), bytes: readFileSync(join(folder, f)) }))), whole = new Town(packed());
   whole.more(later);
-  const own = join(here, 'cast', `${place.key}.json`), who = place.who ? JSON.parse(readFileSync(join(here, 'cast/who.json'), 'utf8'))[place.who] : null, dressed = { ...looksOfFolk(place.folk), who }, folk = JSON.parse(readFileSync(join(folder, 'folk.json'), 'utf8')), { noonSaid, duskSaid, ...life } = existsSync(own) ? castOf(whole, folk, JSON.parse(readFileSync(own, 'utf8')), dressed) : lifeOf(whole, folk, looksOfFolk(place.folk), place.fewest);
+  const own = join(here, 'cast', `${place.key}.json`), who = place.who ? JSON.parse(readFileSync(join(here, 'cast/who.json'), 'utf8'))[place.who] : null, dressed = { ...looksOfFolk(place.folk), who }, folk = JSON.parse(readFileSync(join(folder, 'folk.json'), 'utf8')), { noonSaid, duskSaid, ...life } = place.nobody ? { noonSaid: 'nobody', duskSaid: 'nobody' } : existsSync(own) ? castOf(whole, folk, JSON.parse(readFileSync(own, 'utf8')), dressed) : lifeOf(whole, folk, looksOfFolk(place.folk), place.fewest);
   console.log(`make: ${place.key}: noon ${noonSaid}; dusk ${duskSaid}`);
   const shade = await shaded(packed(), later, folder);
   console.log(`make: ${place.key}: ${shade.said}`);
-  facts.life = life;
+  facts.life = place.nobody ? null : life;
   if (who) facts.who = who;
   if (place.sets) facts.sets = { ...place.sets, song: { ...place.sets.song, ...sung('notes') } };
   if (place.hums) facts.hums = { ...place.hums, ...sung('hum') };

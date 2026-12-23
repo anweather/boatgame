@@ -178,7 +178,7 @@ float grained(vec3 p, inout vec3 n, float far, float reach) {
   float close = clamp(1.0 - far / reach, 0.0, 1.0);
   if (close <= 0.0) return 1.0;
   vec3 q = turnA * p, r = turnB * p;
-  float a = noise3(q * 1.7), b = noise3(r * 5.3), c = noise3(q * 14.0 + b * 2.0) * 0.6 + noise3(r * 37.0) * 0.4 * clamp(1.0 - far / (reach * 0.25), 0.0, 1.0), layer = noise(vec2(p.y * 6.5 + 1.6 * a, dot(p.xz, vec2(0.21, 0.17)))), crack = smoothstep(0.03, 0.0, abs(noise3(r * vec3(1.1, 0.8, 1.1) + 9.0) - 0.5)) * smoothstep(0.35, 0.6, a) * step(reach, 100.0);
+  float a = noise3(q * 1.7), b = noise3(r * 5.3), c = noise3(q * 14.0 + b * 2.0) * 0.6 + noise3(r * 37.0) * 0.4 * clamp(1.0 - far / (reach * 0.25), 0.0, 1.0), layer = noise(vec2(p.y * 6.5 + 1.6 * a, dot(p.xz, vec2(0.21, 0.17)))), crack = smoothstep(0.03, 0.0, abs(noise3(r * vec3(1.1, 0.8, 1.1) + 9.0) - 0.5)) * smoothstep(0.35, 0.6, a) * step(reach, 100.0) * step(43.0, reach);
   vec3 tilt = vec3(noise3(r * 5.3 + vec3(0.3, 0.0, 0.0)), noise3(r * 5.3 + vec3(0.0, 0.3, 0.0)), noise3(r * 5.3 + vec3(0.0, 0.0, 0.3))) - b;
   n = normalize(n - transpose(turnB) * tilt * 0.55 * close);
   return mix(1.0, (0.74 + 0.2 * a + 0.16 * b + 0.2 * c + 0.1 * layer) * (1.0 - 0.38 * crack), close);
@@ -354,9 +354,9 @@ void main() {
   float grain = 1.0 + 0.14 * (wide - 0.5) + 0.16 * (mid - 0.5) + 0.12 * (fine - 0.5) * clamp(1.0 - far / 40.0, 0.0, 1.0);
   float bare = (1.0 - own.a) * clamp(1.0 - far / 14.0, 0.0, 1.0);
   if (bare > 0.0) {
-    float speck = noise(at.xz / 0.013), ripple = noise(vec2(at.x * 1.1 + at.z * 5.5 + 1.6 * mid, at.z * 0.7 - at.x * 0.5)), beside = noise(vec2((at.x + 0.05) * 1.1 + (at.z + 0.08) * 5.5 + 1.6 * mid, at.z * 0.7 - at.x * 0.5));
+    float seen = clamp(1.4 - length(fwidth(at.xz)) / 0.016, 0.0, 1.0), speck = mix(0.5, noise(mat2(0.8, 0.6, -0.6, 0.8) * at.xz / 0.013 + 5.0 * fine), seen), ripple = noise(vec2(at.x * 1.1 + at.z * 5.5 + 1.6 * mid, at.z * 0.7 - at.x * 0.5)), beside = noise(vec2((at.x + 0.05) * 1.1 + (at.z + 0.08) * 5.5 + 1.6 * mid, at.z * 0.7 - at.x * 0.5));
     grain *= 1.0 + bare * (0.2 * (speck - 0.5) * clamp(1.0 - far / 5.0, 0.0, 1.0) + 0.1 * (ripple - 0.5)) - bare * 0.35 * smoothstep(0.93, 0.98, noise(at.xz / 0.05 + 40.0));
-    n = normalize(n + bare * vec3((ripple - beside) * 0.07 + (fine - 0.5) * 0.08, 0.0, (ripple - beside) * 0.12 + (mid - 0.5) * 0.08));
+    n = normalize(n + bare * clamp(sunWay.y * 5.0, 0.12, 1.0) * vec3((ripple - beside) * 0.07 + (fine - 0.5) * 0.08, 0.0, (ripple - beside) * 0.12 + (mid - 0.5) * 0.08));
   }
   own.rgb *= grain;
   own.rgb = pow(max(own.rgb, 0.0), vec3(2.2));
