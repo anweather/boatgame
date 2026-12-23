@@ -24,7 +24,7 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
   settlement on its worked test ground from an eye in it (`Meshes/Scene.cs`; x and z the ground's metres, up from the ground
   or the water): whole within 75 m, 15 to 20 s a picture. E.g. the fjord town's street:
   `node tools/kit-bench/bench.mjs scene fjord-town street out/ --eye 375.6,1.7,739 --at 373.6,2.9,800 --fov 62 --sun 34,150`.
-- A scene's light: `--lit 1` lights its lamps (each recipe's glows, the forty nearest) and what glows; `--shade 0.22` is the least of the
+- A scene's light: `--lit 1` lights its lamps (each recipe's glows, the 160 nearest) and what glows; `--shade 0.22` is the least of the
   sky's light left under a broad cap (`KitRecipe.canopies`); `--haze metres,from`; `--high`, `--low` and `--glow` colour the sky from the
   zenith to the horizon and round the sun; `--whole 75` is how far things are drawn whole; `--fine 1` a quick draft.
 - `--smooth` with `draw`: more shadow bias, for grown (smooth) skins such as `village:cap-landing "stem cap house"`.
@@ -51,7 +51,7 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 
 - In a scene, what the game draws by its own shaders: the ground is one colour a face from the core's looks and palette, its
   stones are boxes, its trees a trunk and cards of leaves, the water a glossy face that mirrors nothing, the far air clear;
-  there is no haze unless asked for. The caps' shade and the lamps' light are the bench's own sums: the game has neither yet. Judge the buildings, the street's shape and what stands where; never the ground, the trees or the water.
+  there is no haze unless asked for. Past 33 m a face steeper than 3 in 1 is drawn a step back, so a coarse height map never stands before a cliff drawn over it. The caps' shade and the lamps' light are the bench's own sums: the game has neither yet. Judge the buildings, the street's shape and what stands where; never the ground, the trees or the water.
 - `include/`: the parts of URP the passes call (its BRDF, main light, shadow bias), written small from URP's own sums. A
   shiny face mirrors the sky's fill light, not a picture of the sky.
 - `occlusion.hlsl`: URP's shade in corners, by its sum and the game's settings, with our own taps and blur.

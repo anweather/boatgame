@@ -136,8 +136,15 @@ public static class RookeryParts
         Skin(g, f, low, 0.045f, GrownShown.Whole, Bare, false);
         Skin(g, f, low, 0f, GrownShown.Plain, White, false);
         g.within = true;
-        Skin(g, f, 0f, f.thick + 0.09f, GrownShown.Always, CityLooks.Lining, true);
+        Skin(g, f, 0f, f.thick + 0.13f, GrownShown.Always, CityLooks.Lining, true);
         g.within = false;
+    }
+
+    static void Merged(List<float> at)
+    {
+        at.Sort();
+        for (int k = at.Count - 1; k > 0; k--)
+            if (at[k] - at[k - 1] < 0.006f) at.RemoveAt(k);
     }
 
     static void Skin(Grown g, FrontForm f, float low, float inBy, GrownShown shown, string look, bool turned)
@@ -152,14 +159,13 @@ public static class RookeryParts
             ys.Add(Mathf.Clamp(h.low, low, f.high));
             ys.Add(Mathf.Clamp(h.low + h.high, low, f.high));
         }
-        xs.Sort();
-        ys.Sort();
+        Merged(xs);
+        Merged(ys);
         var was = g.shown;
         g.shown = shown;
         for (int i = 1; i < xs.Count; i++)
             for (int j = 1; j < ys.Count; j++)
             {
-                if (xs[i] - xs[i - 1] < 0.005f || ys[j] - ys[j - 1] < 0.005f) continue;
                 float x = (xs[i] + xs[i - 1]) * 0.5f, y = (ys[j] + ys[j - 1]) * 0.5f;
                 bool open = false;
                 foreach (var h in f.holes) open |= Mathf.Abs(x - h.at) < h.wide * 0.5f && y > h.low && y < h.low + h.high;
@@ -338,11 +344,20 @@ public static class RookeryParts
     {
         const int across = 9, down = 5;
         var out_ = Vector3.Cross((b - a).normalized, Vector3.up);
-        g.Leaf(across, down, (i, j) =>
+        Vector3 P(int i, int j, float proud)
         {
             float t = i / (float)across, v = j / (float)down;
-            return Vector3.Lerp(a, b, t) - Vector3.up * (drop * v * (1f + 0.05f * Mathf.Sin(5f * t + seed)) + 0.06f * Mathf.Sin(Mathf.PI * t)) + out_ * (0.1f * v * Mathf.Sin(7f * t + seed) + 0.1f * v * v);
-        }, look);
+            return Vector3.Lerp(a, b, t) - Vector3.up * (drop * v * (1f + 0.05f * Mathf.Sin(5f * t + seed)) + 0.06f * Mathf.Sin(Mathf.PI * t)) + out_ * (0.1f * v * Mathf.Sin(7f * t + seed) + 0.1f * v * v + proud);
+        }
+        for (int i = 0; i < across; i++)
+            for (int j = 0; j < down; j++)
+                foreach (float s in new[] { 0.02f, -0.02f })
+                {
+                    Vector3 p = P(i, j, s), q = P(i + 1, j, s), r = P(i + 1, j + 1, s), u = P(i, j + 1, s);
+                    if (s > 0f) (q, u) = (u, q);
+                    g.Facet(p, q, r, look);
+                    g.Facet(p, r, u, look);
+                }
     }
 
     public static void Quilt(Grown g, Vector3 a, Vector3 b, float drop, int seed)

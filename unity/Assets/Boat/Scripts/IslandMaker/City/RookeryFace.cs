@@ -46,7 +46,7 @@ public static class RookeryFace
             most = Mathf.Max(most, Smooth((wide - 3.6f) / 1f) * Smooth((up + 2.4f) / 1.4f) * Smooth((8.8f - up) / 2f));
         }
         float x = RookeryCliff.Foot(s).x;
-        most = Mathf.Max(most, 0.92f * Smooth((s - RookeryCliff.FlightFrom + 2.5f) / 2f) * Smooth((RookeryCliff.FlightTo + 2.5f - s) / 2f) * Smooth((49f - y) / 2f) * Smooth((y - 2f) / 2f));
+        most = Mathf.Max(most, 0.92f * Smooth((s - RookeryCliff.FlightFrom + 2.5f + 3f * N(y / 4f, 4f, 8747)) / 2f) * Smooth((RookeryCliff.FlightTo + 2.5f - s + 3f * N(y / 4f, 8f, 8748)) / 2f) * Smooth((49f + 3f * N(s / 4f, 6f, 8749) - y) / 2f) * Smooth((y - 2f) / 2f));
         most = Mathf.Max(most, 0.9f * Smooth((x - 184f) / 2f) * Smooth((204f - x) / 2f) * Smooth((21f - y) / 2f) * Smooth((y - 1.5f) / 2f));
         most = Mathf.Max(most, Smooth((x - 197f) / 5f) * Smooth((294f - x) / 5f) * Smooth((8.5f - y) / 2f));
         return Mathf.Max(most, Smooth((x - 377f) / 4f) * Smooth((412f - x) / 4f) * Smooth((y - 44f) / 1.5f) * Smooth((63f - y) / 2f));

@@ -209,8 +209,14 @@ public static class RookeryLanding
         float drop = !lift ? 1f : h.ledge == CliffLedge.HighGallery ? y - RookeryCliff.Level(Low, s) : y - (h.ledge == Low ? MarketDeck : 3.1f);
         int seed = Mathf.RoundToInt(h.x * 11f) + Mathf.RoundToInt(y * 97f);
         p.buildings.Add(new SettlementBuilding(at, -into, h.wide, deep, y + 0.1f, h.eaves, drop, RookeryParts.White, RookeryParts.Turf, h.lean, h.chimney, seed, new SettlementHousehold(h.use, h.name, h.use is "home" or "inn", h.trade, h.standing), VillageWalling.Rubble, h.kit, U(seed, 9001) < 0.5f));
-        float reach = h.wide * 0.5f / (Vector2.Distance(Flat(Rock(h.ledge, s - 2f, y)), Flat(Rock(h.ledge, s + 2f, y))) / 4f);
-        p.rooms.Add(new RookeryFace.Room(s - reach, s + reach, y, y + h.eaves + 0.45f));
+        float Reach(float way)
+        {
+            var across = new Vector2(into.y, -into.x);
+            float d = 0f;
+            while (d < h.wide && Mathf.Abs(Vector2.Dot(Flat(Rock(h.ledge, s + way * d, y)) - rock, across)) < h.wide * 0.5f) d += 0.05f;
+            return d;
+        }
+        p.rooms.Add(new RookeryFace.Room(s - Reach(-1f), s + Reach(1f), y, y + h.eaves + 0.45f));
     }
 
     static void Hut(RookPlan p, Vector2 at, Vector2 front, float wide, float deep, string name)

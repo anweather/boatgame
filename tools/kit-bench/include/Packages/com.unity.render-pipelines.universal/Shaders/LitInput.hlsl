@@ -33,7 +33,7 @@ float4 _BenchSkyBend;
 float4 _BenchOcclusion;
 float _BenchLayer;
 #define BENCH_CANOPIES 32
-#define BENCH_LAMPS 40
+#define BENCH_LAMPS 160
 float4 _BenchCanopies[BENCH_CANOPIES];
 float4 _BenchLamps[BENCH_LAMPS];
 float4 _BenchLampColours[BENCH_LAMPS];

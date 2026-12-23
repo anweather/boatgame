@@ -106,6 +106,7 @@ public static class RookeryLandingKit
     static void DoorSteps(KitRecipe r, FrontForm f, FrontHole door, Func<Vector2, float> ground)
     {
         float face = f.Z(door.at, 0f) - 0.3f, low = ground(new Vector2(door.at, face - 0.4f));
+        if (low < -1.8f) return;
         int n = Mathf.Clamp(Mathf.CeilToInt((-low - 0.05f) / 0.19f), 0, 9);
         r.Begin(KitPart.Stair, Black);
         for (int k = 0; k < n; k++) r.Box(k % 2 == 0 ? Black : RookeryParts.Deep, new Vector3(door.at - door.wide * 0.5f - 0.2f - 0.05f * k, low - 0.3f, face - 0.32f * (k + 1)), new Vector3(door.at + door.wide * 0.5f + 0.2f + 0.05f * k, -0.17f * (k + 1), face - 0.32f * k + 0.05f));
@@ -523,7 +524,7 @@ public static class RookeryLandingKit
         var head = new Vector3(middle, top, tip);
         foreach (float s in new[] { -1f, 1f })
         {
-            Vector3 footOut = new(middle + s * 1.75f, ground(new Vector2(middle + s * 1.75f, edge)) - 0.3f, edge), kneeIn = new(middle + s * 1.35f, f.high + 0.3f, RookeryParts.Rock - 0.2f), peak = new(middle + s * 0.42f, top + 0.25f, tip - 0.35f);
+            Vector3 footOut = new(middle + s * 1.75f, Mathf.Max(-0.5f, ground(new Vector2(middle + s * 1.75f, edge))) - 0.3f, edge), kneeIn = new(middle + s * 1.35f, f.high + 0.3f, RookeryParts.Rock - 0.2f), peak = new(middle + s * 0.42f, top + 0.25f, tip - 0.35f);
             RookeryParts.Pole(g, footOut, peak, 0.13f, h.seed + (int)s);
             RookeryParts.Pole(g, footOut + new Vector3(s * 0.12f, 0f, 0.5f), new Vector3(middle + s * 0.8f, top - 0.5f, edge - 0.2f), 0.1f, h.seed + 3 + (int)s);
             RookeryParts.Pole(g, kneeIn, peak + new Vector3(0f, -0.15f, 0.5f), 0.1f, h.seed + 5 + (int)s);

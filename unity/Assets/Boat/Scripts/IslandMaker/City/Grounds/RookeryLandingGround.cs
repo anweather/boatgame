@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class RookeryLandingGround : ITestGround
 {
     public const string BareKey = "rookery-landing-bare";
-    public const float Span = 600f, Shy = 1.1f, Under = 0.07f;
+    public const float Span = 600f, Shy = 1.1f, ShyOfFace = 4.4f, Under = 0.07f;
     const int Fine = 2;
 
     public readonly struct Stack
@@ -139,7 +139,7 @@ public sealed class RookeryLandingGround : ITestGround
                         var d = new Vector2(x, z) - s.at;
                         if (d.magnitude > s.round * 1.6f + 3f) continue;
                         float a = Mathf.Atan2(d.y, d.x);
-                        for (float up = s.high - 3f; up > -8f; up -= 0.5f)
+                        for (float up = s.high * 0.72f; up > -8f; up -= 0.5f)
                         {
                             var p = s.On(up, a, -2.4f);
                             if ((new Vector2(p.x, p.z) - s.at).sqrMagnitude < d.sqrMagnitude) continue;
@@ -157,12 +157,14 @@ public sealed class RookeryLandingGround : ITestGround
     static float[] Shied(float[] h, int n)
     {
         var to = new float[h.Length];
-        int reach = Mathf.CeilToInt(Shy * Fine);
         LowWork.For(0, n, j =>
         {
             for (int i = 0; i < n; i++)
             {
                 float y = h[j * n + i], least = y;
+                bool level = true;
+                foreach (var (a, b) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }) level &= Mathf.Abs(h[Mathf.Clamp(j + b, 0, n - 1) * n + Mathf.Clamp(i + a, 0, n - 1)] - y) < 0.45f;
+                int reach = Mathf.CeilToInt((level && y < 60f ? Shy : ShyOfFace) * Fine);
                 if (y > 4.5f)
                     for (int b = -reach; b <= 0; b++)
                         for (int a = -reach; a <= reach; a++)

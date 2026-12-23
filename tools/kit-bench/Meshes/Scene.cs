@@ -31,6 +31,7 @@ public sealed class Scene
 
     public const float WholeAtLeast = 75f;
     const float StonesTo = 90f, BladesTo = 42f;
+    const float CliffFrom = 3f;
     const int Shades = 32;
 
     readonly ITestGround ground;
@@ -128,7 +129,15 @@ public sealed class Scene
                     colours[i - i0, j - j0] = new Color(c.r * grain, c.g * grain, c.b * grain);
                 }
             });
-            Vector3 P(int i, int j) => new(i * step, heights[i - i0 + 1, j - j0 + 1] - under, j * step);
+            float Drawn(int a, int b)
+            {
+                float h = heights[a, b], least = h;
+                if (step < 1f || a < 1 || b < 1 || a >= heights.GetLength(0) - 1 || b >= heights.GetLength(1) - 1) return h;
+                for (int x = -1; x <= 1; x++)
+                    for (int z = -1; z <= 1; z++) least = Mathf.Min(least, heights[a + x, b + z]);
+                return h - least > CliffFrom * step ? least : h;
+            }
+            Vector3 P(int i, int j) => new(i * step, Drawn(i - i0 + 1, j - j0 + 1) - under, j * step);
             Vector3 N(int i, int j)
             {
                 int a = i - i0 + 1, b = j - j0 + 1;

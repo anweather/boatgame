@@ -622,7 +622,7 @@ public static class RookeryLandingWorks
             thing(r, new Grown(r), seed);
             all.Add((r, at, turn));
         }
-        Thing[] home = { Cleit, BasketsOf, Birds, Cistern, BasketsOf, Sacks, Coils }, shore = { NetFrame, Birds, Boulders, Coils, NetFrame, Sacks, BasketsOf }, rock = { Boulders, Birds, Boulders, Sacks, Boulders, BasketsOf, Cleit }, high = { Cleit, Feathers, Birds, BasketsOf, Cistern, Seat };
+        Thing[] home = { Cleit, BasketsOf, Birds, Coils, BasketsOf, Sacks, Coils }, shore = { NetFrame, Birds, Boulders, Coils, NetFrame, Sacks, BasketsOf }, rock = { Boulders, Birds, Boulders, Sacks, Boulders, BasketsOf, Cleit }, high = { Feathers, Cleit, BasketsOf, Seat, Feathers, Birds };
         foreach (var k in new[] { CliffLedge.LowGallery, CliffLedge.HighGallery })
             for (float s = RookeryCliff.AlongAt(196f); s < RookeryCliff.AlongAt(354f); s += 1.15f)
             {
@@ -636,18 +636,18 @@ public static class RookeryLandingWorks
             }
         Thing[] deck = { BasketsOf, BasketsOf, Sacks, Coils, BasketsOf, Birds };
         for (float s = RookeryCliff.AlongAt(RookeryLanding.MarketFrom + 1f); s < RookeryCliff.AlongAt(RookeryLanding.MarketTo - 1f); s += 0.7f)
-            foreach (float o in new[] { 1.75f, 5.55f, RookeryLanding.MarketOut - 0.75f })
+            foreach (float o in new[] { 1.45f, 5.6f, RookeryLanding.MarketOut - 0.75f })
             {
                 int n = Mathf.RoundToInt(s * 9f + o * 100f);
                 var at = Beside(s, o, RookeryLanding.MarketDeck);
-                if (U(n, 1, 9215) < 0.7f && !p.stalls.Exists(q => Vector3.Distance(q.at, at) < 1.75f)) Put(deck[(int)(6f * U(n, 2, 9215))], at, 180f * U(n, 3, 9215), 0.6f, n);
+                if (U(n, 1, 9215) < 0.7f && !p.stalls.Exists(q => Vector3.Distance(q.at, at) < 1.6f)) Put(deck[(int)(6f * U(n, 2, 9215))], at, 180f * U(n, 3, 9215), 0.5f, n);
             }
         for (int i = 0; i < 60; i++)
             for (int j = 0; j < 26; j++)
             {
                 int n = i * 31 + j;
                 float x = 192f + 2.35f * (i + 0.8f * U(n, 1, 9213)), z = 298f + 2.2f * (j + 0.8f * U(n, 2, 9213)), y = RookeryLanding.Height(x, z), cluster = SettlementSums.Noise(x / 7f, z / 7f, 9214);
-                if (y < 1.15f || y > 4.4f || cluster < (x < 250f ? 0.12f : 0.3f) || p.Off(new Vector3(x, y, z)) < 1.6f && x > 262f || Kept(x, z) || z > RookeryCliff.At(RookeryCliff.AlongAt(x), RookeryCliff.Back(RookeryCliff.AlongAt(x), y, 0), 0f).z - 1.2f) continue;
+                if (y < 1.15f || y > 4.4f || cluster < (x < 250f ? 0.12f : z > 317f ? 0.1f : 0.3f) || p.Off(new Vector3(x, y, z)) < 1.6f && x > 262f || Kept(x, z) || z > RookeryCliff.At(RookeryCliff.AlongAt(x), RookeryCliff.Back(RookeryCliff.AlongAt(x), y, 0), 0f).z - 1.2f) continue;
                 if (x > RookeryLanding.MarketFrom - 1f && x < RookeryLanding.MarketTo + 2f && z > 339f) continue;
                 Put((x < 250f ? shore : rock)[(int)(7f * U(n, 3, 9213))], new Vector3(x, y, z), 360f * U(n, 4, 9213), 1.15f, n);
             }
