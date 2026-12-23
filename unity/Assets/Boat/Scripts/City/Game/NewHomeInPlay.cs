@@ -91,6 +91,7 @@ public sealed class NewHomeInPlay : MonoBehaviour
     {
         Deeds = Told(GameClock.World - (day + FirstEvening) * RisingSettings.Default.daySeconds, none);
         changed = true;
+        if (AboardInPlay.Instance != null) AboardInPlay.Instance.AllHome(Deeds.FirstLanding);
         var cast = Castaway.Instance;
         if (cast != null && cast.CanSkip) cast.SkipTo(InTheWorld(OffTheLanding, 0f), Quaternion.Euler(0f, 90f, 0f), false);
         Debug.Log($"NEW HOME on day {day}{(none ? ", no timber brought" : "")}: {Deeds.Text}");

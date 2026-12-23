@@ -33,7 +33,7 @@ public sealed class CameAshore
             came.here[i] = true;
             (came.since[i], came.handed[i]) = (c.Of(i).at, c.Of(i).gate);
         }
-        return Array.Exists(came.here, h => h) || c.Count(CarriedAt.Landing) + c.Count(CarriedAt.Landed) > 0 ? came : null;
+        return came;
     }
 
     public bool Placed => at != null && at.Length >= CarryPlan.People && at[CarryPlan.OldOne] != Vector3.zero;
@@ -69,6 +69,7 @@ public sealed class Landfall
     readonly Func<int, Vector2> firstPlace;
     readonly double first;
     readonly List<Leg>[] legs = new List<Leg>[CarryPlan.Everybody];
+    readonly (int hers, float from, Vector2 at, float turn)[] rolls = new (int, float, Vector2, float)[CarryPlan.Everybody];
     readonly float[] put = new float[CarryPlan.Everybody], took = new float[CarryPlan.Everybody];
 
     public Landfall(HomeVillagePlan plan, NewCamp camp, CameAshore came, VillageRising rising, Vector2 centre, Func<Vector2, Vector2, IReadOnlyList<Vector2>> ways, Func<int, Vector2> firstPlace, Func<int, PersonFrame> frames)
@@ -232,11 +233,23 @@ public sealed class Landfall
     public static List<PersonAct> Acts()
     {
         var all = new List<PersonAct>();
-        foreach (string a in new[] { "carrying the fire, going", "carrying a sail, going", "carrying a chest, going", "a sail on the head, going", "a chest on the head, going", "a pot on the head, going", "giving an arm, going", "on an arm, going", "wading, going", "along a line, going", "down the side, going" }) all.Add(PersonActs.Of(a));
+        foreach (string a in new[] { "carrying the fire, going", "carrying a sail, going", "carrying a chest, going", "a sail on the head, going", "a chest on the head, going", "a pot home on the head, going", "giving an arm, going", "on an arm, going", "wading, going", "along a line, going", "down the side, going" }) all.Add(PersonActs.Of(a));
         foreach (var s in CarryPlan.Saves)
             if (s.Any && s.going != "the pot between two, right hand") all.Add(PersonActs.Of(PersonActs.Has(s.going) ? s.going : s.going + ", going"));
         foreach (string a in new[] { "holding the fire" }) all.Add(VillageLife.ActFor(a, Posture.Stand));
         return all.FindAll(a => !Contained(a));
+    }
+
+    public bool RollLies(int hers, double world, out Vector3 at, out Quaternion turn)
+    {
+        (at, turn) = (default, Quaternion.identity);
+        int k = rising.fromHer.IndexOf(hers), who = System.Array.FindIndex(rolls, r => r.hers == hers + 1);
+        if (k < 0 || who < 0) return false;
+        float t = (float)(world - came.handed[who]);
+        if (t < rolls[who].from || world > rising.sails[k].upAt - VillageRising.RaisesFor) return false;
+        at = Put(rolls[who].at, plan.Ground(rolls[who].at) + 0.14f);
+        turn = Quaternion.Euler(0f, rolls[who].turn, 0f);
+        return true;
     }
 
     static bool Contained(PersonAct act)
@@ -246,7 +259,7 @@ public sealed class Landfall
         return false;
     }
 
-    static string Going(int who) => who == HomeCast.Sano ? "a pot on the head, going" : CarryPlan.Saves[who].Any && Thing(who) != PersonThing.FirePot ? PersonActs.Has(CarryPlan.Saves[who].going) ? CarryPlan.Saves[who].going : CarryPlan.Saves[who].going + ", going" : "walking";
+    static string Going(int who) => who == HomeCast.Sano ? "a pot home on the head, going" : CarryPlan.Saves[who].Any && Thing(who) != PersonThing.FirePot ? PersonActs.Has(CarryPlan.Saves[who].going) ? CarryPlan.Saves[who].going : CarryPlan.Saves[who].going + ", going" : "walking";
 
     void LaysDown(int who)
     {
@@ -334,6 +347,8 @@ public sealed class Landfall
             return;
         }
         var spread = camp.sails.Find(s => s.huts.Contains(rising.sails[rising.fromHer.IndexOf(hand)].huts[0])).at;
+        var ahead = (spread - to).normalized;
+        rolls[who] = (hand + 1, End(who), to + ahead * 0.6f, Mathf.Atan2(ahead.x, ahead.y) * Mathf.Rad2Deg + 90f);
         Stay(who, Mathf.Max(3f, upAt + 3f - End(who)), to, spread, Posture.Own, "hauling");
         if (!CarryPlan.Saves[who].Any) return;
         Go(who, ways(to, sand), "walking", Hurries);

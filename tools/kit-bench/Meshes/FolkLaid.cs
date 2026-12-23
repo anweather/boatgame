@@ -75,6 +75,8 @@ public sealed class FolkLaid
             way.Show(from + seconds[f]);
             for (int i = 0; i < CarryPlan.People; i++)
                 if (way.Lies(i, out var thing, out var at, out var turn)) laid.Lies(f, thing, at, turn);
+            for (int k = 0; k < VillageRising.ShipSails; k++)
+                if (way.RollLies(k, out var rolled, out var by)) laid.Lies(f, PersonThing.SailRoll, rolled, by);
         }
         way.Show(from + seconds[0]);
         Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "landing: {0:0.0} s after they are the new home's, {1:0.00} o'clock; seen: {2}", way.world - way.HandedAt, way.HourNow, string.Join("; ", Enumerable.Range(0, CarryPlan.People).Select(i => $"{HomeCast.All[i].is_} {way.Now(i).act?.name} {way.Now(i).at - new Vector3(village.shift.x, 0f, village.shift.y)}"))));

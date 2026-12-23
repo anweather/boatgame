@@ -25,6 +25,7 @@ public static class ActsAboard
         Loaded("carrying a chest", "CarryInHands", PersonThing.Chest);
         Going("the fire held high", HandJob.PotHigh, PersonThing.FirePot);
         foreach (var (thing, name) in OnTheHead) Going(name, HandJob.Load, thing, 1.8f, FaceShape.Effort);
+        Going("a pot home on the head", HandJob.Jar, PersonThing.CookPot);
         Going("the pot between two, right hand", HandJob.HangRight, PersonThing.CookPot);
         Going("the pot between two, left hand", HandJob.HangLeft);
         Going("a comb held close", HandJob.Hug, PersonThing.Comb);

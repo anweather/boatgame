@@ -59,20 +59,26 @@ it is, shows it and says what is not proved.
   Move something that lies on her decks in `Boats/ShipMade*.cs` and `CarryPlanTests` says who now sits in it.
 - **What is told:** `PeopleCarried`, one text, saved (`SaveGame.carried`, `World/AboardKept`) and sent (`Shared.Send.AboardText`). One machine decides
   (`AboardInPlay`: raised hands, the gangway, `DeckFelt` for the sea, the land about her); every machine makes the same people of it
-  (`AboardAlive`, `CrossingSong`), and `AboardShown` draws them with `VillagePeople`'s own bodies.
+  (`AboardAlive`, `CrossingSong`, `CrossingFaces`, the rope `ShoreLine`), and `AboardShown` draws them with `VillagePeople`'s own bodies.
 - **A gate** is the moment somebody is at the gangway's foot (or over her side), given when their household is asked, two never the same: change a pace and the
   gates stay apart, but `UpTheGangway` must not be so long that `GangwayApart` puts two on one plank step.
 - **How they lean:** `DeckSway`, each machine's own from the ship's turning; only how each body tips differs between machines, never where they are.
 - **While it is begun** the village at home is not drawn (`VillagePeople.Elsewhere`).
 - **Acts** of the crossing are `People/ActsAboard`, `HandsAboard`, kept out of `PersonActs.All` so a village bakes none of them; this one bakes only `AboardCost.Acts()`.
-- **Tests:** `CarryPlanTests`, `CarryingTests`, `ShipWithEverybodyTests` (its sailing long), `core/Tests.Integration.Islands`. **Pictures and films without
+- **The old song's singers** who live with the village are 24 and up (`CarryPlan.Guest`, `PeopleCarried.Of`): they do what the lore keeper's household does, a few steps after her; `SingersShown` draws them.
+- **Tests:** `CarryPlanTests`, `CarryingTests`, `WholeWayTests` (beach to first morning, five worlds, by `core/Islands/WholeWay.cs`), `ShipWithEverybodyTests` (its sailing long), `core/Tests.Integration.Islands`. **Pictures and films without
   Unity:** a ship's key with the word `aboard` and a moment (`tools/kit-bench/Meshes/AboardScene.cs`); `node docs/design/studies/everybody-aboard/film.mjs <folder> [name]`.
 
 ## The new home rising (behind `-new-home` with `-evening-door-rock`, off; #1631)
 
 - **What is kept:** `RisingDeeds` alone (who landed when, the timber brought), one line of text, by the deciding machine (`NewHomeInPlay`): told by
   `Shared.Send.NewHomeText`, saved as `newHome`. All else each machine works out from it and the clock (`VillageRising`).
-- **Who lands the people:** whoever carries them calls `NewHomeKept.Land(second, households)`. Until then the Debug page's rows or `-new-home-day 14` (`-new-home-bare`: no timber).
+- **Who lands the people:** the crossing, once, in the step in which the last who came is on the sand (`PeopleCarried.HandsOver`, `AboardInPlay`: `NewHomeKept.Land(second, households)`);
+  or the Debug page's rows or `-new-home-day 14` (`-new-home-bare`: no timber). They are `CarriedAt.Home` from then on: the ship and the old home have them no more.
+- **From the sand to the camp:** `Landfall`, legs from the second they were handed over, begun where the crossing stood them (`CameAshore`, from the crossing's own text). Two who draw
+  them: `AboardShown` until `NewHomePeople.Shows` them, for `CoversFor` at the most, then only the new home. Change a moment of theirs and `VillageRising`'s settings (`fireHours`,
+  `shipSailHours`, `stackHours`) must agree: a sail is up, a stack lies and the fire burns by those, never by who has arrived.
+- **Her sails:** `VillageRising.fromHer`, `TakenAt`, `YardBare`; `ShipLook.bareYards` hides a furled sail while she lies inside the Evening Door.
 - **What stands:** `NewHomeStands` (a list, a key a thing), a home at its step `RisingHome`, solids `NewHomeSolids`, made on a worker `NewHomeMade`, drawn
   `NewHomeShown`; on the island's drawn ground with no earth moved: `MadeIslands/NewHomeLaid`.
 - **Who lives there:** `NewHomeAlive` (a day from the deeds and the clock), `NewHomePeople`. `NewHomeKept.Where` is where the village is now, for what follows home.

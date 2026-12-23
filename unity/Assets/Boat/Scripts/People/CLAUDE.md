@@ -40,6 +40,8 @@ How it lives, what it costs, and what a builder with Unity does next: `docs/desi
 - **Gotcha:** seat height is the floor's, not the bone's; an idle arm on a low seat goes through it unless the act `KeepsLow`.
 
 - **On a rolling deck** (#1631): a `LiveNow` with `tipped` set stands by that turn and not by its `turn` alone, and `bends` is its back's lean (near bodies only).
+  `mood` and `feels` lay a feeling over the act's own look (near bodies only), `wet` draws them in dark clothes where the drawer has a wet row (`VillagePeople.GetsWet`).
+  An act's `stride`, `stoops` and `leans` are its gait: whoever walks it divides the metres by `stride` too, or the feet slide.
   The crossing's acts are rows of their own (`ActsAboard`, hands `HandsAboard`), in `PersonActs.Of` but not in `All`.
 
 ## Across machines

@@ -328,6 +328,16 @@ public sealed class VillageRising
 
     public bool Housed(int hut) => Landed(hut) && Home(hut) == RisingStage.Whole;
 
+    public const int SailSteps = 5;
+    public const double RaisesFor = 12.0;
+
+    public int SailStep(int sail)
+    {
+        if (SailUp(sail)) return SailSteps;
+        double left = sails[sail].upAt - now;
+        return left <= 0.0 || left > RaisesFor ? 0 : 1 + (int)((RaisesFor - left) / RaisesFor * (SailSteps - 1.001));
+    }
+
     public bool SailUp(int sail)
     {
         if (now < sails[sail].upAt) return false;

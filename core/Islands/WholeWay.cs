@@ -228,5 +228,11 @@ public sealed class WholeWay
 
     public bool AtHomeToo(int who) => home != null && home.came != null && home.came.here[who];
 
+    public bool RollLies(int hers, out Vector3 at, out Quaternion turn)
+    {
+        (at, turn) = (default, Quaternion.identity);
+        return home != null && home.RollLies(hers, (float)(world - homeDay * Day), out at, out turn);
+    }
+
     public IEnumerable<int> Seen => Enumerable.Range(0, CarryPlan.People).Where(i => Now(i).seen);
 }

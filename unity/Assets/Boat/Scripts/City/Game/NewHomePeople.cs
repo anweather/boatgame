@@ -4,7 +4,7 @@ using UnityEngine;
 // The village's twenty-four at their new home in the sailing world (#1631; NewHomeAlive), drawn as they were at the old one (VillagePeople) with its own files of bodies and moves: made for the day from the deeds and the clock, and again when a deed changes them. In the evening they sing at the fire, the one line the crew brought home last (SongInPlay's story; without it the song's last), sung by everybody and once more, at the same second on every machine.
 public sealed class NewHomePeople : VillagePeople
 {
-    public const float HeardWithin = 120f;
+    public const float HeardWithin = 120f, StampEvery = 0.1f;
 
     public NewHomeInPlay play;
 
@@ -14,7 +14,7 @@ public sealed class NewHomePeople : VillagePeople
     int stamp;
     NewHomeAlive alive;
     FireSung sung;
-    float time, began = float.NaN;
+    float nextStamp, time, began = float.NaN;
     int line;
     CameAshore came;
     static NewHomePeople shown;
@@ -37,7 +37,9 @@ public sealed class NewHomePeople : VillagePeople
     {
         get
         {
-            string text = play.Deeds.Text + CameAshore.KeyOf(AboardInPlay.Instance != null ? AboardInPlay.Instance.Told : null) + (AboardInPlay.Instance?.Ground?.landed != null ? " placed" : "");
+            if (told != null && !GameClock.Reached(nextStamp)) return stamp;
+            nextStamp = GameClock.Next(StampEvery);
+            string text = play.Deeds.Text + CameAshore.KeyOf(AboardInPlay.Instance != null ? AboardInPlay.Instance.Told : null) + (AboardInPlay.Instance != null && AboardInPlay.Instance.Placed ? " placed" : "");
             if (text == told) return stamp;
             told = text;
             return ++stamp;
@@ -78,6 +80,8 @@ public sealed class NewHomePeople : VillagePeople
     {
         for (int i = 0; i < HomeCast.Count; i++)
             if (alive != null && alive.Lies(i, time, out var thing, out var at, out var turn)) drawn.Lies(thing, at, turn);
+        for (int k = 0; k < VillageRising.ShipSails; k++)
+            if (alive != null && alive.RollLies(k, time, out var lies, out var by)) drawn.Lies(PersonThing.SailRoll, lies, by);
     }
 
     protected override void Before(LiveVillage village, float t)

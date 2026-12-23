@@ -100,6 +100,12 @@ public sealed class NewHomeAlive : LiveVillage
         return n;
     }
 
+    public bool RollLies(int hers, float t, out Vector3 at, out Quaternion turn)
+    {
+        (at, turn) = (default, Quaternion.identity);
+        return landfall != null && landfall.RollLies(hers, dawn + t, out at, out turn);
+    }
+
     public bool Lies(int who, float t, out PersonThing thing, out Vector3 at, out Quaternion turn)
     {
         (thing, at, turn) = (PersonThing.None, default, Quaternion.identity);

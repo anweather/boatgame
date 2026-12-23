@@ -1986,7 +1986,7 @@ and the sailing word follows once in brackets.
   meteor there. Taken off a **charm shelf**, a copy for each hand that takes one. The wave, lightning and iceberg
   charms are held and cast the same way.
 
-**DeckHours** (a charm's), and **dropping** or **throwing** a charm
+**Gather** (a charm's), and **dropping** or **throwing** a charm
 : The wind-up of a charm's cast (X28; the user, 2026-12-06: "Should have using a charm be more obvious"): the other,
   empty hand closed starts it, and over 1.2 s a glow grows in that hand with a light, a swell and a chime at half
   and at full, the pad rumbling at each, the aim ring widening and the hand's icon (the charm's symbol, low on the
@@ -2447,6 +2447,11 @@ and the sailing word follows once in brackets.
   switch, off; `docs/design/studies/everybody-aboard/README.md`). A raised hand brings a **household**. The **fire's pot** is the
   village's fire, carried, always in somebody's hands and first ashore. The **heap** is how they sleep on deck on a fair night, the
   children on a sail in the middle.
+
+**Handed over** (the village's people), and **bare yards**
+: The one step in which the people who came over in the ship become the new home's (`PeopleCarried.HandsOver`, `NewHomeKept.Land`): when
+  the last of them is on the sand inside the Evening Door. From there `Landfall` has them up to the camp. **Bare yards**: the ship's
+  three yards with no sail on them, for her sails are the camp's roofs until the homes under them are thatched (`VillageRising.YardBare`).
 
 **Sheer**
 : The line of the top of a hull's side seen from the side (B268, `ShipParts.Sheer`): the ship's sweeps up from her

@@ -246,6 +246,15 @@ public sealed class AboardInPlay : MonoBehaviour
         return World.Of(new Vector2(foot.x, foot.z));
     }
 
+    public bool Placed => Ground?.landed != null && Ground.landed[CarryPlan.OldOne] != Vector3.zero;
+
+    public void AllHome(double landed)
+    {
+        if (!Told.begun) return;
+        Moment(CarriedAt.Home);
+        for (int i = 0; i < CarryPlan.People; i++) (Told.people[i].at, Told.people[i].gate) = (landed, landed);
+    }
+
     public bool ComingAshore => Told.begun && Told.Count(CarriedAt.Landing) + Told.Count(CarriedAt.Landed) > 0;
 
     LandedBy Landing(Boat ship)

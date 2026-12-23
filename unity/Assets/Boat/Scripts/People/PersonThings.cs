@@ -218,7 +218,7 @@ public static class PersonThings
     {
         float k = p.frame.share;
         var level = Quaternion.identity;
-        if (a.hands == HandJob.Load) return (p.MarkAt(BodyMark.Crown, 1) + (t == PersonThing.CookPot ? new Vector3(-0.26f, 0.35f, 0f) : new Vector3(0f, t is PersonThing.NetRoll or PersonThing.SailRoll ? 0.11f : t == PersonThing.Chest ? 0.17f : 0.13f, 0f)) * k, t is PersonThing.NetRoll or PersonThing.SailRoll ? PersonTurns.About(Vector3.up, 1.4f) : level);
+        if (a.hands == HandJob.Load || a.hands == HandJob.Jar && t == PersonThing.CookPot) return (p.MarkAt(BodyMark.Crown, 1) + (t == PersonThing.CookPot ? new Vector3(-0.26f, 0.35f, 0f) : new Vector3(0f, t is PersonThing.NetRoll or PersonThing.SailRoll ? 0.11f : t == PersonThing.Chest ? 0.17f : 0.13f, 0f)) * k, t is PersonThing.NetRoll or PersonThing.SailRoll ? PersonTurns.About(Vector3.up, 1.4f) : level);
         switch (t)
         {
             case PersonThing.Cup:

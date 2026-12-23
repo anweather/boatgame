@@ -311,7 +311,7 @@ public sealed class Scene : IScene
         if (newVillage == null) Blades(eye);
         else NewIsland(newVillage, eye, above);
         Glows(eye, reach);
-        if (!float.IsNaN(ask.hour)) Inhabited(from, eye, reach);
+        if (!float.IsNaN(ask.hour) && newVillage == null) Inhabited(from, eye, reach);
         if (folk == null && ask.seconds.Length > 1) throw new ArgumentException($"nobody in {ask.key} lives by the clock: --film has nothing to move");
         People(ask.figures.Select(f => new PlacePerson(In(f.at), f.turn + (within ? made[0].h.Turn : 0f), f.pose, f.number, f.tall)));
         if (lives) Live();
