@@ -70,7 +70,7 @@ public sealed class RockSkin
                     if (f > reach * 1.6f + 0.8f) continue;
                     if (f < -(reach * 1.6f + 0.8f))
                     {
-                        if (gone == null || f < -(RockTree.Deep + reach + 14f)) continue;
+                        if (gone == null || f < -900f) continue;
                         bool any = false;
                         for (int t = 0; t < 27 && !any; t++) any = gone[tree.LeafAt(c + new Vector3(t % 3 - 1, t / 3 % 3 - 1, t / 9 - 1) * (wide * 0.5f))];
                         if (!any) continue;

@@ -109,7 +109,7 @@ public sealed class RockPlace
     public float Old(Vector3 p)
     {
         float f = (p.y - Height(p.x, p.z)) * Scale(p.x, p.z);
-        if (arched && p.y < 110f && p.x < -215f && p.z < 60f && p.z > -80f && DoorIsland.Opening(new Vector2(p.x, p.z), out float under, out float aside) && Mathf.Abs(aside) < 1f) f = Mathf.Max(f, Mathf.Min((under - p.y) * 0.45f, (1f - Mathf.Abs(aside)) * 40f));
+        if (arched && p.y < 110f && p.x < -215f && p.z < 60f && p.z > -80f && DoorIsland.Opening(new Vector2(p.x, p.z), out float under, out float aside) && Mathf.Abs(aside) < 1.4f) f = Mathf.Max(f, Mathf.Abs(aside) < 1f ? Mathf.Min((under - p.y) * 0.45f, (1f - Mathf.Abs(aside)) * 40f) : (1f - Mathf.Abs(aside)) * 40f);
         return f;
     }
 
@@ -164,11 +164,11 @@ public sealed class RockPlace
     static RockPlace Door()
     {
         var land = (DoorIsland)SongIsland.Of("door").Made();
-        var p = new RockPlace { name = "door", arched = true, from = new Vector2(-262f, 26f), to = new Vector2(-158f, 172f), foot = 1f, lo = new Vector3(-345f, -16f, -24f), hi = new Vector3(-82f, 262f, 236f), noonHigh = 68f, noonFrom = 165f, lowHigh = 17f, lowFrom = 86f };
+        var p = new RockPlace { name = "door", arched = true, from = new Vector2(-262f, 26f), to = new Vector2(-158f, 172f), foot = 1f, lo = new Vector3(-392f, -16f, -24f), hi = new Vector3(-82f, 262f, 236f), noonHigh = 68f, noonFrom = 165f, lowHigh = 17f, lowFrom = 86f };
         var way = (p.to - p.from).normalized;
         p.outward = new Vector2(way.y, -way.x);
         p.turn = Mathf.Atan2(p.outward.y, p.outward.x) * Mathf.Rad2Deg;
-        p.Fill(q => DoorIsland.Opening(q, out _, out float aside) && Mathf.Abs(aside) < DoorIsland.StoneTo && q.x > -345f ? land.Whole(q) : land.Surface(q));
+        p.Fill(q => DoorIsland.Opening(q, out _, out float aside) && Mathf.Abs(aside) < DoorIsland.StoneTo && q.x > -520f ? land.Whole(q) : land.Surface(q));
         p.Look(200f);
         return p;
     }

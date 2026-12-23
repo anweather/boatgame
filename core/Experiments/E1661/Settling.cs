@@ -1,6 +1,7 @@
 // What fell, coming to rest (#1661): each piece is a convex body let go from where it broke off, one after another, against the worn face and the pieces already lying there. Its corners are pushed out of what they meet along that face's own plane, with friction and a little bounce; it slides, tips and rolls until it is still, and then it is part of the ground for the next. Seeded and in a fixed order, so the same heap every time. In water it falls slower.
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public sealed class RockPiece
@@ -11,7 +12,7 @@ public sealed class RockPiece
     public Vector3 at;
     public Quaternion turn = Quaternion.identity;
     public float round, volume;
-    public int leaf, winter;
+    public int leaf, winter, fall;
     public bool still, held;
     public Vector3[] stood, ways;
     public float[] past;
@@ -104,6 +105,9 @@ public sealed class Settling
         this.rubs = rubs;
         this.sea = sea;
     }
+
+    public static IEnumerable<RockPiece> OutsideFirst(IEnumerable<RockPiece> pieces, Vector3 outward) =>
+        pieces.OrderBy(p => p.winter).ThenBy(p => p.fall).ThenByDescending(p => Vector3.Dot(p.at, outward) - 0.35f * p.at.y).ThenBy(p => p.at.x).ThenBy(p => p.volume);
 
     static Quaternion One(Quaternion q)
     {
@@ -256,16 +260,18 @@ public sealed class Settling
                     spin -= twist * (rub / turnMass);
                 }
             var move = Vector3.zero;
+            float sunk = 0f;
             for (int i = 0; i < m; i++)
             {
                 float more = touch[i].deep - Slack - Vector3.Dot(move, touch[i].n);
+                sunk = Mathf.Max(sunk, touch[i].deep);
                 if (more > 0f) move += touch[i].n * (more * 0.7f);
             }
             p.at += move;
             spin *= 0.985f;
             p.Stand();
             float still = speed.magnitude + spin.magnitude * p.round;
-            calm = still < 0.3f + 0.15f * Mathf.Min(1f, t / 900f) ? calm + 1 : 0;
+            calm = still < 0.3f + 0.15f * Mathf.Min(1f, t / 900f) && (sunk < 0.09f || t > Longest - 400 && sunk < 0.2f) ? calm + 1 : 0;
             if (calm < 10) continue;
             if (p.at.y > mayLie && kicks++ < 14)
             {

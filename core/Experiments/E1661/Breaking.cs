@@ -13,6 +13,7 @@ public sealed class Breaking
     readonly float foot;
     public readonly List<RockPiece> pieces = new();
     public float fine;
+    int fallen;
 
     public Breaking(RockTree tree, Func<Vector3, float> old, bool[] was, float foot)
     {
@@ -24,9 +25,15 @@ public sealed class Breaking
 
     float U(int a, int b, int c) => Seeded.Unit(tree.seed, 16650 + c, a, b);
 
-    public void Fall(Fallen f) => Down(f.node, f.node, f.winter);
+    public void Fall(Fallen f)
+    {
+        int from = pieces.Count;
+        Down(f.node, f.winter);
+        for (int k = from; k < pieces.Count; k++) pieces[k].fall = fallen;
+        fallen++;
+    }
 
-    void Down(int node, int fall, int winter)
+    void Down(int node, int winter)
     {
         var n = tree.nodes[node];
         bool whole = true, any = false;
@@ -40,8 +47,8 @@ public sealed class Breaking
         float volume = body.Volume(out var middle);
         if (n.under >= 0 && (!whole || !Holds(volume, middle, node, 0)))
         {
-            Down(n.under, fall, winter);
-            Down(n.over, fall, winter);
+            Down(n.under, winter);
+            Down(n.over, winter);
             return;
         }
         body = Faced(body);

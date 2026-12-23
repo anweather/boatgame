@@ -21,7 +21,7 @@ public sealed class CliffState
     public readonly Breaking broken;
     public readonly Rays rays;
     public readonly int winters;
-    public readonly float whole, took, fine;
+    public readonly float whole, took, fine, let;
     public readonly List<(string what, double seconds)> clock = new();
     readonly float[] lies;
     readonly float[] floors;
@@ -64,7 +64,11 @@ public sealed class CliffState
             {
                 bool late = index++ >= recent;
                 float fines = broken.fine;
-                if (late) broken.Fall(f);
+                if (late)
+                {
+                    broken.Fall(f);
+                    let += f.volume;
+                }
                 var n = tree.nodes[f.node];
                 for (int l = n.from; l < n.to; l++) was[l] = true;
                 float loose = late ? broken.fine - fines : f.volume * 0.12f;
@@ -125,8 +129,9 @@ public sealed class CliffState
             System.Threading.Tasks.Parallel.For(0, now.Count, i =>
             {
                 made[i] = new Settling(skin, clear, kind.rubs, 0f, all);
-                foreach (var p in now[i].OrderBy(p => p.winter).ThenBy(p => Seeded.Unit(seed, 16680, p.leaf / 40)).ThenBy(p => p.at.y).ThenBy(p => p.at.x)) Let(made[i], p, seed);
+                foreach (var p in Settling.OutsideFirst(now[i], new Vector3(place.outward.x, 0f, place.outward.y))) Let(made[i], p, seed);
             });
+            foreach (var m in made) m.lying.RemoveAll(p => p.at.x < place.lo.x + 3f || p.at.x > place.hi.x - 3f || p.at.z < place.lo.z + 3f || p.at.z > place.hi.z - 3f);
             all.Joined(made);
             Console.Error.Write($"half {all.steps} ");
         }
@@ -233,11 +238,11 @@ public sealed class CliffState
             rock = rock * (1f - dark * Mathf.Clamp01(1.2f - edge / wide) * Mathf.Clamp01(1.4f - far / 200f));
         }
         float moss = Mathf.Clamp01((n.y - 0.18f) * 1.7f + 0.6f * broad + 0.35f * grain - 0.15f) * (1f - young) * Mathf.Clamp01((at.y - 5f) / 8f) * (kind == RockKind.Chalk ? 0.5f : 1f);
-        rock = Mix(rock, new Glow(0.13f, 0.165f, 0.06f), 0.75f * moss);
+        rock = Mix(rock, new Glow(0.1f, 0.115f, 0.05f), 0.7f * moss);
         float grass = Mathf.Clamp01((n.y - 0.56f + 0.13f * broad + 0.1f * grain) * 6f) * Mathf.Clamp01((at.y - 4f) / 5f) * (1f - 0.92f * young);
         rock = Mix(rock, Grass(s, at, broad, grain), grass);
         return at.y < 1.3f + 0.7f * broad ? Mix(rock, stain * 0.8f, 0.8f) : rock;
     }
 
-    static Glow Grass(float s, Vector3 at, float broad, float grain) => new Glow(0.17f + 0.05f * broad, 0.235f + 0.03f * broad, 0.075f) * (0.85f + 0.3f * grain + 0.2f * N(at.x / 1.9f, at.z / 1.9f, 78));
+    static Glow Grass(float s, Vector3 at, float broad, float grain) => new Glow(0.085f + 0.02f * broad, 0.115f + 0.015f * broad, 0.035f) * (0.85f + 0.3f * grain + 0.2f * N(at.x / 1.9f, at.z / 1.9f, 78));
 }

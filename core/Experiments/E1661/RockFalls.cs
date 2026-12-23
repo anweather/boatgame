@@ -166,12 +166,12 @@ public sealed class RockFalls
                 }
                 if (free) continue;
                 float open = Mathf.Clamp01(s.deep / OpenTo);
-                held += s.area * weak[l] * (0.17f + 0.83f * open * Mathf.Sqrt(open)) * (s.n.y < -0.4f ? 0.35f : 1f);
+                held += s.area * weak[l] * (0.17f + 0.83f * open * Mathf.Sqrt(open)) * (Mathf.Abs(s.n.y) > 0.4f ? 0.3f : 1f);
             }
         }
         if (ways > 0f && stopped > Blocked * (ways + 0.2f * Mathf.Pow(volume, 0.6667f))) return default;
         float under = plan > 0f ? bearing / plan : 0f, slides = plan > 0f ? tipped / plan : 0f;
-        float drive = volume * Weight * (0.2f + 0.8f * (1f - under) + 0.8f * slides);
+        float drive = volume * Weight * (0.2f + 1.1f * (1f - under) + 0.8f * slides);
         return new Asked { load = drive / (Hold * (1f - worn) * held + 1e-3f), volume = volume, middle = middle };
     }
 

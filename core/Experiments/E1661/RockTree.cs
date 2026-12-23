@@ -46,7 +46,7 @@ public sealed class RockTree
             bool softBed = Soft(k);
             at += softBed ? Mathf.Lerp(kind.softLeast, kind.softMost, U(k, 3) * U(k, 5)) : Mathf.Lerp(kind.hardLeast, kind.hardMost, v);
         }
-        Grow(whole, -1, 1, 0, bedAt.Count);
+        Grow(whole, -1, 1, 0, bedAt.Count, 0f);
     }
 
     float U(int k, int what) => Seeded.Unit(seed, Salt + what, k);
@@ -72,7 +72,7 @@ public sealed class RockTree
         }
     }
 
-    int Grow(ConvexRock body, int up, ulong path, int bedFrom, int bedTo)
+    int Grow(ConvexRock body, int up, ulong path, int bedFrom, int bedTo, float slip)
     {
         int me = nodes.Count;
         nodes.Add(new RockNode { up = up, under = -1, over = -1, from = leaves.Count, bed = -1 });
@@ -81,16 +81,24 @@ public sealed class RockTree
         var middle = (lo + hi) * 0.5f;
         float round = (hi - lo).magnitude * 0.5f, f = old(middle);
         bool kept = f < round * 1.3f + 1f && f > -(round * 1.3f + Deep) && (within == null || within(middle, round));
-        Narrow(body, ref bedFrom, ref bedTo);
+        if (slip != 0f && bedTo - bedFrom > 1) (bedFrom, bedTo) = (Mathf.Max(0, bedFrom - 6), Mathf.Min(bedAt.Count, bedTo + 6));
+        Narrow(body, slip, ref bedFrom, ref bedTo);
         if (!kept)
         {
             uncut.Add(true);
             return Leaf(me, bedFrom, bedTo);
         }
-        if (!Choose(body, path, bedFrom, bedTo, out var cut, out bool master)) return Leaf(me, bedFrom, bedTo);
+        if (!Choose(body, path, bedFrom, bedTo, slip, out var cut, out bool master)) return Leaf(me, bedFrom, bedTo);
         ConvexRock a = body.Under(cut), b = body.Under(cut.Turned);
+        if (a == null || b == null || a == body || b == body)
+        {
+            body.Volume(out var heavy);
+            cut = Cut.Through(cut.n, heavy);
+            (a, b) = (body.Under(cut), body.Under(cut.Turned));
+        }
         if (a == null || b == null || a == body || b == body) return Leaf(me, bedFrom, bedTo);
-        int l = Grow(a, me, Down(path, 0), bedFrom, bedTo), r = Grow(b, me, Down(path, 1), bedFrom, bedTo);
+        bool slips = master && Mathf.Abs(cut.n.y) < 0.6f && N(path, 24) < 0.55f;
+        int l = Grow(a, me, Down(path, 0), bedFrom, bedTo, slip), r = Grow(b, me, Down(path, 1), bedFrom, bedTo, slips ? slip + 4.4f * (N(path, 25) - 0.5f) : slip);
         var n = nodes[me];
         n.cut = cut;
         n.under = l;
@@ -113,14 +121,14 @@ public sealed class RockTree
         return me;
     }
 
-    void Narrow(ConvexRock body, ref int from, ref int to)
+    void Narrow(ConvexRock body, float slip, ref int from, ref int to)
     {
         body.Reach(bedUp, out float lo, out float hi);
-        while (to - from > 1 && bedAt[from + 1] <= lo + 0.01f) from++;
-        while (to - from > 1 && bedAt[to - 1] >= hi - 0.01f) to--;
+        while (to - from > 1 && bedAt[from + 1] + slip <= lo + 0.01f) from++;
+        while (to - from > 1 && bedAt[to - 1] + slip >= hi - 0.01f) to--;
     }
 
-    bool Choose(ConvexRock body, ulong path, int bedFrom, int bedTo, out Cut cut, out bool master)
+    bool Choose(ConvexRock body, ulong path, int bedFrom, int bedTo, float slip, out Cut cut, out bool master)
     {
         cut = default;
         body.Reach(bedUp, out float lo, out float hi);
@@ -148,7 +156,7 @@ public sealed class RockTree
             return true;
         }
         float enough = 1.15f + kind.uneven * 1.9f * N(path, 11) * N(path, 12);
-        if (!one && (hi - lo) / (kind.masterApart * (1.1f + 1.6f * N(path, 18))) > most) return Bedded(path, bedFrom, bedTo, out cut);
+        if (!one && (hi - lo) / (kind.masterApart * (1.1f + 1.6f * N(path, 18))) > most) return Bedded(path, bedFrom, bedTo, slip, out cut);
         if (most > enough && (one || most > 1.5f))
         {
             if (one && to - from < 2f * kind.leastPiece) return false;
@@ -162,13 +170,13 @@ public sealed class RockTree
             return true;
         }
         if (one) return false;
-        return Bedded(path, bedFrom, bedTo, out cut);
+        return Bedded(path, bedFrom, bedTo, slip, out cut);
     }
 
-    bool Bedded(ulong path, int bedFrom, int bedTo, out Cut cut)
+    bool Bedded(ulong path, int bedFrom, int bedTo, float slip, out Cut cut)
     {
         int middle = Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(bedFrom, bedTo, 0.3f + 0.4f * N(path, 19))), bedFrom + 1, bedTo - 1);
-        cut = new Cut(bedUp, bedAt[middle]);
+        cut = new Cut(bedUp, bedAt[middle] + slip);
         return true;
     }
 

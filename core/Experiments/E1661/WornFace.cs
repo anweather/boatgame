@@ -26,7 +26,7 @@ public sealed class WornFace
             var body = tree.bodies[slab];
             body.Volume(out var c);
             float runs = Mathf.Clamp01(0.35f + 1.9f * Shaping.Noise((c.x + 0.7f * c.z) / 23f, tree.Bed(l) * 3.7f, 16632));
-            back[l] = runs * soft * (1f - tree.Hardness(tree.Bed(l))) * (0.5f + 1.1f * Seeded.Unit(tree.seed, 16630, tree.Bed(l)));
+            back[l] = runs * soft * 1.4f * Mathf.Max(0f, tree.kind.hard * 0.93f - tree.Hardness(tree.Bed(l))) * (0.5f + 1.1f * Seeded.Unit(tree.seed, 16630, tree.Bed(l)));
             const float e = 0.5f;
             var n0 = new Vector3(old(c + Vector3.right * e) - old(c - Vector3.right * e), old(c + Vector3.up * e) - old(c - Vector3.up * e), old(c + Vector3.forward * e) - old(c - Vector3.forward * e)).normalized;
             Vector3 best = n0;
@@ -40,7 +40,7 @@ public sealed class WornFace
             }
             var way = (n0 + best * 0.9f).normalized;
             var on = c - n0 * old(c);
-            float off = 0.55f * (Seeded.Unit(tree.seed, 16631, slab) - 0.5f) + 0.07f * (Seeded.Unit(tree.seed, 16633, l) - 0.5f);
+            float off = tree.kind.rough * (Seeded.Unit(tree.seed, 16631, slab) - 0.5f) + 0.07f * (Seeded.Unit(tree.seed, 16633, l) - 0.5f);
             flats[l] = new Vector4(way.x, way.y, way.z, Vector3.Dot(way, on) + off);
         });
     }

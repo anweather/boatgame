@@ -69,6 +69,7 @@ public static class E1661Program
         {
             var made = new CliffState(place, kind, state, int.Parse(Given("--seed", "1")), float.Parse(Given("--step", "0.5"), System.Globalization.CultureInfo.InvariantCulture), Given("--drops", "1") == "1");
             Console.WriteLine($"{place.name} {kind.name} {state}: {made.tree.leaves.Count} blocks, {made.falls?.falls.Count ?? 0} falls, {made.took:0} of {made.whole:0} m3, {made.settled?.lying.Count ?? 0} pieces ({made.settled?.restless ?? 0} restless), fine {made.fine:0} m3, {made.skin.tris.Count / 3} triangles; " + string.Join(", ", made.clock.ConvertAll(c => $"{c.what} {c.seconds:0.0}")));
+            if (Given("--measure", "0") == "1") Console.WriteLine("  " + Measured.Say(made));
             foreach (string light in lights.Split(','))
                 foreach (char e in eyes)
                 {
@@ -76,9 +77,15 @@ public static class E1661Program
                     var at = eye.at;
                     if (e >= '2')
                     {
-                        float down = 400f;
-                        int hit = made.rays.Hit(at + Vector3.up * 60f, Vector3.down, ref down);
-                        at.y = Mathf.Max(hit >= 0 ? at.y + 60f - down : 0f, 0f) + 1.65f;
+                        var out3 = new Vector3(place.outward.x, 0f, place.outward.y);
+                        for (int step = 0; step < 14; step++)
+                        {
+                            at = eye.at + out3 * (3f * step);
+                            float down = 400f, clear = 16f;
+                            int hit = made.rays.Hit(at + Vector3.up * 60f, Vector3.down, ref down);
+                            at.y = Mathf.Max(hit >= 0 ? at.y + 60f - down : 0f, 0f) + 1.65f;
+                            if (made.rays.Hit(at, (eye.look - at).normalized, ref clear) < 0) break;
+                        }
                     }
                     var clock = Stopwatch.StartNew();
                     string path = System.IO.Path.Combine(args[4], $"{place.name}-{kind.name}-{state}-{e}-{light}-{look}.png");
