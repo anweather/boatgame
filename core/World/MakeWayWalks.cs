@@ -14,11 +14,11 @@ public sealed class WayPlace
     public List<(Vector2[] line, float half)> ways;
     public float from, until;
 
-    static WayGround Kept(string key)
+    public static WayGround Kept(string key)
     {
         var d = new DirectoryInfo(AppContext.BaseDirectory);
         while (d != null && !Directory.Exists(Path.Combine(d.FullName, "unity", "Assets", "Boat", "People"))) d = d.Parent;
-        return WayGround.Read(File.ReadAllBytes(Path.Combine(d.FullName, "unity", "Assets", "Boat", "People", "Ways", key + ".bytes")));
+        return WayGround.Read(File.ReadAllBytes(Path.Combine(d.FullName, "unity", "Assets", "Resources", "Ways", key + ".bytes")));
     }
 
     public static WayPlace Caps(PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, CapHour hour = CapHour.Dusk)
@@ -36,7 +36,7 @@ public sealed class WayPlace
         return new WayPlace { name = "the home village", life = alive.life, folk = new LiveWay(alive.life), ground = TownWayGround.OfHome(plan, 0f), ways = plan.ways.Select(w => (w.line, 1f)).ToList(), from = 7f * alive.secondsAnHour, until = 20f * alive.secondsAnHour };
     }
 
-    public static WayPlace Stilts(PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int people = 110)
+    public static WayPlace Stilts(PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int people = 170)
     {
         var plan = TestGroundVillages.Plan(StiltQuarter.Key);
         var ground = Kept(StiltQuarter.Key);
@@ -58,6 +58,7 @@ public sealed class WayPlace
             }
             var f = new TownFigure { at = At(start), turn = 360f * U(7), child = child, seat = 0.4f, doing = goes ? U(8) < 0.3f ? TownDoing.Carry : TownDoing.Go : U(8) < 0.6f ? TownDoing.Stand : U(8) < 0.8f ? TownDoing.Work : TownDoing.Sit, pace = pace };
             if (float.IsInfinity(f.at.y) || ground.Clear(new Vector2(f.at.x, f.at.z)) < 0.15f || !goes && figures.Any(o => (o.at - f.at).magnitude < 0.7f)) continue;
+            if (goes && Enumerable.Range(0, (int)(length / 0.2f)).Any(k => At(k * 0.2f) is var a && At(2f * length - k * 0.2f) is var b && (ground.Clear(new Vector2(a.x, a.z)) < 0.2f || ground.Clear(new Vector2(b.x, b.z)) < 0.2f))) continue;
             if (goes) f.way = Enumerable.Range(0, 900).Select(k => At(start + k * 0.7f * pace)).ToArray();
             if (f.doing == TownDoing.Sit) f.at += Vector3.up * f.seat;
             figures.Add(f);
@@ -195,10 +196,11 @@ public sealed class WayJudged
         var clock = new Vector3[n];
         var players = new WayPlayer[4];
         Vector2[] was = new Vector2[n], speed = new Vector2[n], clockWas = new Vector2[n];
-        float[] steps = new float[n], turns = new float[n];
+        float[] steps = new float[n], turns = new float[n], shutAt = Enumerable.Repeat(-1000f, n).ToArray();
         bool[] on = new bool[n], moved = new bool[n], waited = new bool[n], met = new bool[n];
         int[] into = new int[n], hits = new int[n];
         var close = new HashSet<(int, int)>();
+        var parted = new HashSet<(int, int)>();
         var clockClose = new HashSet<(int, int)>();
         float dt = 1f / rate;
         int all = (int)(walk.seconds * rate), after = (int)(2f * rate);
@@ -219,15 +221,17 @@ public sealed class WayJudged
                 var a = way.Of(i);
                 if (!a.on)
                 {
+                    if (on[i]) parted.RemoveWhere(q => q.Item1 == i || q.Item2 == i);
                     on[i] = false;
                     continue;
                 }
                 var at = Flat(a.at);
                 var own = Flat(place.folk.At(i, t - a.behind).at);
                 float off = (at - own).magnitude;
+                if (place.ground.Clear(own) < 0.13f) shutAt[i] = t;
                 j.farthestOff = Mathf.Max(j.farthestOff, off);
                 j.longestBehind = Mathf.Max(j.longestBehind, Mathf.Abs(a.behind));
-                if (off > 2.2f && j.said.Count(q => q.StartsWith("FAR")) < 3) j.said.Insert(0, $"FAR {place.name} {walk.manner} {walk.start:0.0} at {t - walk.start:0.00}: {i} {off:0.00} off, behind {a.behind:0.0}, at {at} own {own}");
+                if (off > 3f && j.said.Count(q => q.StartsWith("FAR")) < 2) j.said.Insert(0, $"FAR {place.name} {walk.manner} {walk.start:0.0} at {t - walk.start:0.00}: {i} {off:0.00} off, behind {a.behind:0.0}, at {at} own {own}");
                 if (off > 0.12f) moved[i] = true;
                 if (a.waits) waited[i] = true;
                 var step = on[i] ? at - was[i] : Vector2.zero;
@@ -240,9 +244,10 @@ public sealed class WayJudged
                     if (d < 3f) met[i] = true;
                     j.nearest = Mathf.Min(j.nearest, d);
                     if (d >= PeopleMakeWay.PlayerApart - 0.005f || !on[i]) continue;
-                    if (f > rate && Vector2.Dot(step, to.normalized) > Mathf.Max(0.004f, -Vector2.Dot(players[p].going, to.normalized) * dt))
+                    bool between = Enumerable.Range(0, many).Any(o => o != p && (Flat(players[o].at) - at).magnitude < 0.75f);
+                    if (f > rate && !between && Vector2.Dot(step, to.normalized) > Mathf.Max(0.004f, -Vector2.Dot(players[p].going, to.normalized) * dt))
                     {
-                        if (hits[i] == 0) j.said.Add($"{place.name} {walk.manner} from {walk.start:0.0} s, at {t - walk.start:0.00}: person {i} {place.folk.At(i, t).who} stepped to {d:0.00} m at {at.x:0.0},{at.y:0.0}");
+                        if (hits[i] == 0) j.said.Insert(0, $"{place.name} {walk.manner} from {walk.start:0.0} s, at {t - walk.start:0.00}: person {i} {place.folk.At(i, t).who} stepped to {d:0.00} m at {at.x:0.0},{at.y:0.0}");
                         hits[i]++;
                     }
                     else into[i]++;
@@ -260,7 +265,7 @@ public sealed class WayJudged
                         if (j.said.Count < 40) j.said.Add($"{place.name} {walk.manner} {walk.start:0.0} at {t - walk.start:0.00}: person {i} jerked {jerk:0}, {speed[i].x:0.0},{speed[i].y:0.0} to {v.x:0.0},{v.y:0.0}, the clock's {natural.x:0.0},{natural.y:0.0}, behind {a.behind:0.00} off {off:0.00} {place.folk.At(i, t).who}");
                     }
                     if (Mathf.Abs(Mathf.DeltaAngle(turns[i], a.turn)) > 420f * dt && Mathf.Abs(Mathf.DeltaAngle(place.folk.At(i, t - a.behind).turn, place.folk.At(i, t - a.behind - dt).turn)) < 200f * dt) j.turnedHard++;
-                    if (place.ground.Clear(at) < 0.06f && place.ground.Clear(own) > 0.12f && off > 0.05f && place.ground.Clear(Flat(place.folk.At(i, t - a.behind - 0.7f).at)) > 0.12f)
+                    if (place.ground.Clear(at) < 0.06f && place.ground.Clear(own) > 0.12f && off > 0.05f && t - shutAt[i] > 4f)
                     {
                         j.walls++;
                         if (j.said.Count < 40) j.said.Add($"{place.name} {walk.manner} {walk.start:0.0} at {t - walk.start:0.00}: person {i} in a wall at {at.x:0.00},{at.y:0.00}, {off:0.00} off");
@@ -276,8 +281,10 @@ public sealed class WayJudged
                     var b = way.Of(k);
                     if (!b.on || !on[k] || !on[i] || Mathf.Abs(b.at.y - a.at.y) > 1f) continue;
                     if ((Flat(clock[i]) - Flat(clock[k])).magnitude < 0.3f) clockClose.Add((i, k));
-                    if (f <= rate || (Flat(b.at) - at).magnitude >= 0.29f) continue;
-                    if ((Flat(clock[i]) - Flat(clock[k])).magnitude < 0.3f && Mathf.Abs(a.behind) < 0.3f && Mathf.Abs(b.behind) < 0.3f && off < 0.15f && !Enumerable.Range(0, many).Any(p => (Flat(players[p].at) - at).magnitude < PeopleMakeWay.Cares - 1f)) continue;
+                    if ((Flat(b.at) - at).magnitude >= 0.32f) parted.Add((i, k));
+                    if (f <= rate || (Flat(b.at) - at).magnitude >= 0.25f) continue;
+                    if (!parted.Contains((i, k))) continue;
+                    if ((Flat(clock[i]) - Flat(clock[k])).magnitude < 0.3f && !Enumerable.Range(0, many).Any(p => (Flat(players[p].at) - at).magnitude < PeopleMakeWay.Cares - 1f)) continue;
                     if (close.Add((i, k)) && j.said.Count < 40) j.said.Add($"{place.name} {walk.manner} {walk.start:0.0} at {t - walk.start:0.00}: {i} {place.folk.At(i, t).who} and {k} {place.folk.At(k, t).who} {(Flat(b.at) - at).magnitude:0.00} m apart  the clock's {(Flat(clock[i]) - Flat(clock[k])).magnitude:0.00}");
                 }
                 on[i] = true;

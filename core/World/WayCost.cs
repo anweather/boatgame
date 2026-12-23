@@ -31,12 +31,12 @@ public sealed class WayCost
             }
         }
 
-        public WayStep At(int i, float t)
+        public WayStood At(int i, float t)
         {
             float u = t * 0.05f + i * 0.13f;
             u -= 2f * (int)(u * 0.5f);
             bool goes = i % 3 != 0;
-            return new WayStep { at = middle[i] + way[i] * MathF.Abs(u - 1f), turn = turn[i] + (u > 1f || !goes ? 0f : 180f), walks = goes, who = who[i] };
+            return new WayStood { at = middle[i] + way[i] * MathF.Abs(u - 1f), turn = turn[i] + (u > 1f || !goes ? 0f : 180f), walks = goes, who = who[i] };
         }
     }
 

@@ -14,9 +14,21 @@ public sealed class WayBody
     {
         this.acting = acting;
         other = new PersonPose(frame);
+        var greet = acting.MoveOf(greets);
+        greeting = g => g is LimbGroup.RightArm or LimbGroup.LeftArm && greet.Owns(g);
     }
 
-    public static float Phase(in LiveNow n, in WayAside aside, PersonFrame frame) => n.actTime + (n.walks ? aside.steps / (VillageLife.StrideMetres * frame.share) * n.act.seconds : 0f);
+    public static LiveNow Now(VillageLife life, LivePerson who, float t, in WayAside aside)
+    {
+        var n = life.Now(who, t - aside.behind);
+        if (!n.seen || !aside.on) return n;
+        n.at = aside.at;
+        n.turn = aside.turn;
+        n.actTime = Phase(n, aside, who.frame);
+        return n;
+    }
+
+    static float Phase(in LiveNow n, in WayAside aside, PersonFrame frame) => n.actTime + (n.walks ? aside.steps / (VillageLife.StrideMetres * frame.share) * n.act.seconds : 0f);
 
     public static float Sign(in WayAside a) => a.sign == WaySign.None ? 0f : PersonTurns.Soft(Mathf.Min(a.signSince, a.signFor - a.signSince) / SignIn);
 
@@ -32,6 +44,7 @@ public sealed class WayBody
     }
 
     static readonly System.Func<LimbGroup, bool> legs = Low, all = _ => true, rightArm = g => g == LimbGroup.RightArm;
+    readonly System.Func<LimbGroup, bool> greeting;
 
     public void Lay(PersonPose p, in LiveNow n, in WayAside a, PersonFrame frame, Vector3? child)
     {
@@ -40,7 +53,7 @@ public sealed class WayBody
         if (n.walks && a.stride < 1f && (a.steps != 0f || a.behind != 0f || a.waits))
         {
             bool full = n.act.thing == PersonThing.None;
-            acting.Lay(other, n.act.thing == PersonThing.Jar ? PersonActs.Of("a jar on the head, standing") : stands, a.signSince);
+            acting.Lay(other, n.act.thing == PersonThing.Jar ? PersonActs.Of("a jar on the head, standing") : stands, 0f);
             Mixed(p, 1f - a.stride, full ? all : legs);
         }
         else if (!n.walks && upright && a.stride > 0.02f)
@@ -62,7 +75,7 @@ public sealed class WayBody
         {
             case WaySign.Greet when rightFree:
                 acting.Lay(other, greets, a.signSince);
-                Mixed(p, w, rightArm);
+                Mixed(p, w, greeting);
                 break;
             case WaySign.Lamp when rightFree:
                 acting.Lay(other, lamp, a.signSince);

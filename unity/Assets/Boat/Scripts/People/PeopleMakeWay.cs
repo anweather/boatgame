@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 // The people of a town who make way for whoever comes (#149). A person's way is the clock's, the same on every machine; what they step aside for is this eye's own, laid on top and let go again: from the players near and the people near, who steps to which side and how early, who waits where the way is too narrow for two, who carries a load and calls instead, who only draws the feet in, and what each shows of having seen you (WayNotice). A person kept waiting is that many seconds behind the clock (behind) and walks a little faster until they are not. Only people within Asks of a player are asked, and nothing is allocated in a frame.
-public struct WayStep
+public struct WayStood
 {
     public Vector3 at;
     public float turn;
@@ -13,7 +13,7 @@ public struct WayStep
 public interface IWayPeople
 {
     int Count { get; }
-    WayStep At(int i, float t);
+    WayStood At(int i, float t);
 }
 
 public struct WayPlayer
@@ -32,20 +32,20 @@ public struct WayAside
 
 public sealed class PeopleMakeWay
 {
-    public const float Asks = 12f, SameFloor = 2.2f, PlayerApart = 0.45f, KeepsOff = 0.52f, PeopleApart = 0.4f, WallApart = 0.2f, Tight = 0.6f, Runs = 2.4f, Stands = 0.3f, CatchesUp = 0.45f, Jumps = 0.5f, Strays = 1.4f, Squeezed = 0.31f, NoRoom = 0.13f, Ahead = 6f, Enough = 0.45f, Cares = 8f, OffFloor = 0.5f, LongBehind = 45f, Beside = 2.5f;
+    public const float Asks = 12f, SameFloor = 2.2f, PlayerApart = 0.45f, KeepsOff = 0.55f, PeopleApart = 0.46f, Shoulders = 0.6f, WallApart = 0.2f, Tight = 0.6f, Runs = 2.4f, Stands = 0.3f, CatchesUp = 0.45f, Jumps = 0.5f, Strays = 1.4f, Squeezed = 0.31f, NoRoom = 0.13f, WithinWall = 0.05f, Ahead = 6f, Enough = 0.45f, Brakes = 5f, Cares = 8f, OffFloor = 0.5f, LongBehind = 45f, Beside = 2.5f;
     public const int MostBeside = 10;
     public const int Salt = 14907;
 
     struct One
     {
-        public bool on, distant, shut, driven, waits, noticed, near, passed, seen;
+        public bool on, distant, shut, blind, cuts, arrives, driven, waits, noticed, near, passed, seen;
         public Vector2 off, vel, dodge, basis, at;
         public float behind, steps, stride, turned, feet, waitFrom, goesUntil, sawAt, metAt, leftAt, round, signFrom, signFor, calledAt, heldUp, clear;
         public int met, player, lastThreat, bends;
         public float blocked, bendUntil, squeeze, room;
         public Vector2 chose, wanted;
         public WaySign sign;
-        public WayStep clock;
+        public WayStood clock;
         public Vector3 looks;
             }
 
@@ -126,7 +126,7 @@ public sealed class PeopleMakeWay
 
     float U(int i, int k) => own[i * Owns + k];
 
-    float Comfort(int i, WayWho who) => (who & WayWho.Loaded) != 0 ? 0.6f : (who & WayWho.Child) != 0 ? 0.62f : 0.72f + 0.16f * U(i, 1);
+    float Comfort(int i, WayWho who) => (who & WayWho.Loaded) != 0 ? 0.6f : (who & WayWho.Child) != 0 ? 0.66f : 0.78f + 0.22f * U(i, 1);
 
     float Horizon(int i, bool walks) => (walks ? 1.7f : 1f) + (walks ? 1.1f : 0.5f) * U(i, 2);
 
@@ -191,17 +191,17 @@ public sealed class PeopleMakeWay
                 least = MathF.Min(least, x * x + z * z);
             }
             bool near = least < Asks * Asks;
-            bool still = seen && s.on && s.behind < LongBehind && (s.behind != 0f || s.off.x != 0f || s.off.y != 0f || s.stride > 0.02f || s.sign != WaySign.None);
+            bool still = seen && s.on && s.behind < LongBehind && (s.behind != 0f || s.off.x != 0f || s.off.y != 0f || s.stride > 0.02f && !s.clock.walks || s.sign != WaySign.None);
             if (near || still)
             {
                 asked[many++] = i;
-                s.distant = least > Cares * Cares && clean && s.turned == 0f && s.stride == 0f && s.sign == WaySign.None && s.feet == 0f && s.round <= 0f;
+                s.distant = least > Cares * Cares && clean && s.turned == 0f && (s.stride == 0f || s.clock.walks) && s.sign == WaySign.None && s.feet == 0f && s.round <= 0f;
                 if (!s.distant) continue;
                 Passing(i, at, dt);
                 continue;
             }
             if (!s.on) continue;
-            s.on = s.distant = s.near = s.noticed = s.waits = s.passed = false;
+            s.on = s.arrives = s.cuts = s.distant = s.near = s.noticed = s.waits = s.passed = false;
             s.off = s.vel = Vector2.zero;
             s.behind = s.steps = s.stride = s.turned = s.feet = s.round = 0f;
             shown[i] = default;
@@ -215,7 +215,7 @@ public sealed class PeopleMakeWay
         var at = Flat(s.clock.at);
         const float ahead = 0.12f;
         s.basis = (Flat(folk.At(i, t - s.behind + ahead).at) - at) / ahead;
-        if (Long(s.basis) > 4f) s.basis = Vector2.zero;
+        if (s.arrives || Long(s.basis) > 6f) s.basis = Vector2.zero;
         if (!s.on)
         {
             s.on = true;
@@ -228,7 +228,11 @@ public sealed class PeopleMakeWay
         s.at = at + s.off;
         s.clear = ground.Clear(s.at);
         s.room = ground.Clear(at);
-        s.shut = s.room < NoRoom;
+        float strayed = Long(s.off);
+        s.cuts = s.cuts ? strayed > 0.3f : s.room < NoRoom && strayed > 1.2f;
+        s.shut = s.cuts || s.room < NoRoom && strayed < 0.3f;
+        s.blind = s.room < NoRoom && !s.shut;
+        if (s.clear < 1f) s.room = MathF.Min(s.room, MathF.Min(ground.Clear(at + s.basis * 0.4f), ground.Clear(at + s.basis * 0.8f)));
         if (Mathf.Abs(ground.Floor(at, s.clock.at.y) - s.clock.at.y) > OffFloor || !s.clock.walks && ground.Clear(at) <= 0f) s.clock.who |= WayWho.Fixed;
     }
 
@@ -394,7 +398,7 @@ public sealed class PeopleMakeWay
         var ahead = pace > 0.05f ? s.basis / pace : Heads(s.clock.turn);
         var wants = Vector2.zero;
         bool clean = s.behind == 0f && s.off.x == 0f && s.off.y == 0f;
-        float catches = s.behind > 0f ? MathF.Min(CatchesUp, 0.06f + s.behind * 0.9f) : s.behind < 0f ? -MathF.Min(CatchesUp, 0.06f - s.behind * 0.9f) : 0f, most = 1.7f, led = s.behind > -Ahead ? MathF.Max(0f, Dot(s.off, ahead)) : 0f, far_ = Long(s.off - ahead * led), keeps = Mathf.Clamp01((Strays - far_) / 0.8f);
+        float catches = s.behind > 0f ? MathF.Min(CatchesUp, 0.06f + s.behind * 0.9f) : s.behind < 0f ? -MathF.Min(CatchesUp, 0.06f - s.behind * 0.9f) : 0f, most = 1.7f, led = s.behind > -Ahead && pace > 0.05f ? MathF.Max(0f, Dot(s.off, ahead)) : 0f, far_ = Long(s.off - ahead * led), keeps = Mathf.Clamp01((Strays - far_) / 0.8f);
         if (threat >= 0)
         {
             var q = players[threat];
@@ -472,15 +476,17 @@ public sealed class PeopleMakeWay
         if (follows) s.vel = s.basis;
         else
         {
-            s.vel += Most(goes - s.vel, (hurried || child ? 9f : 4.5f) * dt);
+            s.vel += Most(goes - s.vel, (most > 2f ? 14f : hurried || child ? 9f : 4.5f) * dt);
             s.vel = Held(i, s.vel, dt, players, count);
         }
         s.at += s.vel * dt;
         float rate = pace > 0.05f ? Mathf.Clamp(Dot(s.vel, s.basis) / (pace * pace) + 3f * led, 0f, s.behind > -Ahead ? 1f + CatchesUp + led : 1f) * (keeps > 0f ? 1f : 0f) : s.behind > 0f ? 3f : s.behind < 0f ? 0f : 1f, was = s.behind;
+        if (s.blind) rate = MathF.Max(rate, 1f);
         s.behind = was + dt * (1f - rate);
         if (was > 0f && s.behind < 0f && led < 0.05f || was < 0f && s.behind > 0f || was == 0f && s.behind < 0f && led < 0.05f) s.behind = 0f;
         var next = folk.At(i, t - s.behind);
-        if (!Moves(next.who) && Long(s.at - Flat(next.at)) > 0.06f)
+        s.arrives = !Moves(next.who) && Long(s.at - Flat(next.at)) > 0.06f;
+        if (s.arrives)
         {
             s.behind = was + dt;
             next = folk.At(i, t - s.behind);
@@ -623,7 +629,7 @@ public sealed class PeopleMakeWay
         float cost = Dot(off, off), moving = Dot(v, v);
         if (moving > 1e-4f && (s.clear < 1f || moving * 0.64f > (s.clear - WallApart) * (s.clear - WallApart)))
         {
-            float least = s.shut ? -1f : MathF.Min(WallApart, MathF.Min(s.clear, s.room));
+            float least = s.shut || s.clear < WithinWall ? -1f : MathF.Min(WallApart, s.blind ? s.clear : MathF.Min(s.clear, s.room));
             for (int k = 0; k < 3; k++)
             {
                 float when = k == 0 ? 0.15f : k == 1 ? 0.4f : 0.8f, clear = ground.Clear(s.at + v * when);
@@ -642,7 +648,7 @@ public sealed class PeopleMakeWay
             if (d < 0.66f) cost += 14f * (0.66f - d) / (0.35f + when);
         }
         if (cost >= most) return cost;
-        float soft = 0.5f - 0.16f * s.squeeze;
+        float soft = Shoulders - 0.26f * s.squeeze;
         for (int a = 0; a < besides[i]; a++)
         {
             int j = beside[i * MostBeside + a];
@@ -673,12 +679,12 @@ public sealed class PeopleMakeWay
             int j = beside[i * MostBeside + a];
             var to = all[j].at - s.at;
             float far2 = Dot(to, to);
-            if (far2 > 0.36f) continue;
+            if (far2 > 0.5f) continue;
             float far = MathF.Sqrt(far2);
             var way = far > 1e-3f ? to / far : Heads(i * 47f);
             float apart = Mathf.Lerp(PeopleApart, Squeezed, MathF.Max(s.squeeze, all[j].squeeze));
-            var held = Without(v, way, far > apart ? (far - apart) / MathF.Max(dt, 1e-3f) * 0.45f : MathF.Max(-0.6f, (far - apart) * 6f));
-            v = far > apart ? held : v + Most(held - v, 9f * dt);
+            var held = Without(v, way, far > apart ? (far - apart) * Brakes * 1.4f : MathF.Max(-0.6f, (far - apart) * 6f));
+            v += Most(held - v, (far > apart ? 15f : 9f) * dt);
         }
         for (int p = 0; p < count; p++)
         {
@@ -689,11 +695,15 @@ public sealed class PeopleMakeWay
             float far = MathF.Sqrt(far2);
             var way = far > 1e-3f ? to / far : Heads(s.clock.turn);
             if (far < KeepsOff && s.driven) v = Without(v, way, 0f);
-            else v = far < KeepsOff ? v + Most(Without(v, way, -MathF.Min(1.6f, (KeepsOff - far) * 14f)) - v, 14f * dt) : Without(v, way, (far - KeepsOff) / MathF.Max(dt, 1e-3f) * 0.5f);
+            else
+            {
+                v = Without(v, way, MathF.Max(0f, far - KeepsOff) * Brakes);
+                if (far < KeepsOff) v += Most(Without(v, way, -MathF.Min(1.6f, (KeepsOff - far) * 14f)) - v, 14f * dt);
+            }
         }
         var next = s.at + v * dt;
         if (s.clear > 1f) return v;
-        float there = ground.Clear(s.at - s.off), least = there < NoRoom ? -1f : MathF.Min(MathF.Min(WallApart, MathF.Max(0.02f, s.clear)), there) - 1e-3f;
+        float least = s.shut ? -1f : s.clear < WithinWall ? s.clear - 1e-3f : MathF.Min(MathF.Min(WallApart, MathF.Max(0.02f, s.clear)), ground.Clear(s.at - s.off)) - 1e-3f;
         if (ground.Clear(next) >= least) return v;
         if (Long(s.off) < 0.02f && Long(v - s.basis) < 0.2f) return s.basis;
         for (int k = 1; k < 7; k++)
@@ -719,7 +729,7 @@ public sealed class PeopleMakeWay
         s.turned = Mathf.DeltaAngle(0f, s.turned + Mathf.Clamp(step, -260f * dt, 260f * dt));
         if (aims == 0f && MathF.Abs(s.turned) < 0.2f) s.turned = 0f;
         float strides = Mathf.Clamp01(speed / 0.5f);
-        s.stride = clean ? 0f : Mathf.MoveTowards(s.stride, strides, dt / 0.22f);
+        s.stride = clean ? walks ? 1f : 0f : Mathf.MoveTowards(s.stride, strides, dt / 0.22f);
         float feet = 0f;
         if ((s.clock.who & WayWho.Sitter) != 0 && s.player >= 0 && s.seen)
         {

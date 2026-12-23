@@ -18,9 +18,9 @@ public sealed class VillagerShown
     public LiveNow Now => live.Now;
     public PersonPose Pose => live.pose;
 
-    public VillagerShown(Transform under, LivePerson who, PersonShape shape, PeopleRows rows, PersonActing acting, Material wholeLook, int seed)
+    public VillagerShown(Transform under, LivePerson who, PersonShape shape, PeopleRows rows, PersonActing acting, Material wholeLook, int seed, bool makesWay = false)
     {
-        live = new LiveBody(who, acting, seed);
+        live = new LiveBody(who, acting, seed) { makesWay = makesWay };
         body = new GameObject(who.name);
         body.transform.SetParent(under, false);
         for (int b = 0; b < bones.Length; b++)
@@ -99,9 +99,9 @@ public sealed class VillagerShown
         if (body.activeSelf != on) body.SetActive(on);
     }
 
-    public void Step(VillageLife village, float t, float dt, Vector3 player, bool hat)
+    public void Step(VillageLife village, float t, float dt, Vector3 player, bool hat, WayAside aside = default, Vector3? child = null)
     {
-        if (!live.Step(village, t, dt, player)) return;
+        if (!live.Step(village, t, dt, player, aside, child)) return;
         body.transform.SetPositionAndRotation(live.Now.at, Quaternion.Euler(0f, live.Now.turn, 0f));
         for (int b = 0; b < bones.Length; b++)
         {

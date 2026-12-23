@@ -81,7 +81,7 @@ public class CapFolkShown : MonoBehaviour
     {
         foreach (var w in walkers)
         {
-            var (at, turn, step) = w.stroll.At(seconds);
+            var (at, turn, step) = CapFolkAside.Of(w.stroll, seconds);
             w.at.localPosition = at;
             w.at.localRotation = Quaternion.Euler(0f, turn, 0f);
             w.shown.sharedMesh = w.steps[Mathf.FloorToInt(Mathf.Repeat(step / (2f * Mathf.PI), 1f) * w.steps.Length) % w.steps.Length];

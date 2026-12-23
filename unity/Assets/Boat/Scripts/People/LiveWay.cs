@@ -11,11 +11,11 @@ public sealed class LiveWay : IWayPeople
 
     public static bool Child(LivePerson p) => p.row.Age == PersonAge.Child;
 
-    public WayStep At(int i, float t)
+    public WayStood At(int i, float t)
     {
         var p = life.people[i];
         var n = life.Where(p, t);
-        return new WayStep { at = n.at, turn = n.turn, walks = n.walks, who = Who(n, Child(p)) };
+        return new WayStood { at = n.at, turn = n.turn, walks = n.walks, who = Who(n, Child(p)) };
     }
 
     public static WayWho Who(in LiveNow n, bool child)

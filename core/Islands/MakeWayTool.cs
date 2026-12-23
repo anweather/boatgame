@@ -26,7 +26,7 @@ public static class MakeWayTool
 
     public static int Run(string[] args) => (args.Length > 1 ? args[1] : "") switch
     {
-        "grounds" => Grounds(args.Length > 2 ? args[2] : Path.Combine(Root, "Ways")),
+        "grounds" => Grounds(args.Length > 2 ? args[2] : Path.Combine(Root, "..", "..", "Resources", "Ways")),
         "walks" => Walks(int.Parse(args[2]), args.Length > 3 ? args[3].Split(',') : new[] { "caps", "stilts", "home" }),
         "cost" => Cost(),
         "at" => At(float.Parse(args[2]), float.Parse(args[3])),
@@ -110,7 +110,7 @@ public static class MakeWayTool
                 all.Add(j);
             }
             foreach (var kv in sum.OrderBy(q => q.Key)) Console.WriteLine($"  {kv.Key.Item1} by {kv.Key.Item2}: {kv.Value}");
-            foreach (var s in sum.Values.SelectMany(j => j.said).Take(90)) Console.WriteLine("    " + s);
+            foreach (var s in sum.Values.SelectMany(j => j.said).OrderBy(q => q.Contains("stepped to") ? 0 : 1).Take(90)) Console.WriteLine("    " + s);
             Console.WriteLine($"  {many} walks in {clock.Elapsed.TotalSeconds:0.0} s");
         }
         return 0;

@@ -60,13 +60,7 @@ public sealed class LiveBody
 
     public bool Step(VillageLife village, float t, float dt, Vector3? player = null, WayAside aside = default, Vector3? child = null)
     {
-        var n = village.Now(who, t - aside.behind);
-        if (n.seen && aside.on)
-        {
-            n.at = aside.at;
-            n.turn = aside.turn;
-            n.actTime = WayBody.Phase(n, aside, who.frame);
-        }
+        var n = WayBody.Now(village, who, t, aside);
         Now = n;
         if (!n.seen) return false;
         if (makesWay) player = null;
