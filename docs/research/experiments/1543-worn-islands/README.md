@@ -78,7 +78,8 @@ in % of the peak:
 
 | ground | pines' ridge | jungle's dome | cone's caldera | joined, from 0.2% of the land |
 |---|---|---|---|---|
-| Moorea; Kauai | 4.4 / 3.2 / 2.0; | 4.2 / 3.4 / 2.4 | | 74%; 57% |
+| real: Moorea | 4.4 / 3.2 / 2.0 | the same | the same | 74% |
+| real: Kauai | 4.2 / 3.4 / 2.4 | the same | the same | 57% |
 | today | 2.1 / 1.2 / 0.6 | 2.6 / 1.1 / 0.5 | 10.2 / 4.8 / 2.0 | 71, 27, 17% |
 | #1117's ridges | 3.4 / 2.7 / 1.8 | 3.5 / 2.6 / 1.6 | 8.8 / 4.7 / 2.1 | 77, 61, 24% |
 | the ridges weighted to the weather side | 3.0 / 2.7 / 1.8 | 3.3 / 2.5 / 1.6 | 9.6 / 5.0 / 2.1 | 74, 52, **11%** |
@@ -124,6 +125,18 @@ settling a whole island 0.5 to 1.6 s against 0.5 to 1.0 s. The largest islands' 
   of its own.
 - **The ridges** take from the machine only the sine and cosine of the island's turn and which cell is the highest. All
   else is the seed's hash and plain sums. This was reasoned, not tried on two machines.
+
+## The tests
+
+- `WornIslandsTests` (8): off, the ground is develop's bit for bit (digests taken from develop's own code); on, the ring
+  does not move, valleys are cut, the same on four threads, twins worn on both pieces, checks passed, kept and read back
+  the same, cities and low islands left alone.
+- The whole plain core set: 2,909 tests in 35 projects, all pass. The long tests of the seeds' islands, the island
+  cache, the ways and the sites: 21, all pass. The other long tests were not run.
+- The tools' tests: 616, none fail (28 skipped). The lint: no errors.
+- **Not checked:** nothing was compiled or pictured in Unity. `WornIslands.cs` uses `Array.Fill`, a `volatile` field and
+  a `switch` expression, which Unity 6 should take. The far shape of a worn island was not looked at. `OutlinePeak`
+  keeps to the unworn ground on purpose, so nothing slows the game's start.
 
 ## The pictures
 
