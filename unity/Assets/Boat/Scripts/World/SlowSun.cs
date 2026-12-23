@@ -6,8 +6,8 @@ public readonly struct SlowSun
     public const float Even = 1f, Asked = 3f, Slowest = 4f, Band = 7.5f, EasesHours = 0.5f;
     const double Quarter = 6.0, Half = 12.0;
 
-    public static readonly SlowSun None = new(Even);
     public static readonly double BandHours = System.Math.Asin(System.Math.Sin(Band * System.Math.PI / 180.0) / System.Math.Cos(Warmth.HomeLatitude * System.Math.PI / 180.0)) * 12.0 / System.Math.PI;
+    public static readonly SlowSun None = new(Even);
 
     public static SlowSun Now { get; private set; } = None;
 
