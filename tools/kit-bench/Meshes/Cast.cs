@@ -1,4 +1,4 @@
-// A city's own people in the bench's pictures of it (BENCH_CAST names a folder of <city>.cast files, written by docs/design/studies/149-figures/people/making/cast.py): each person a place says is given one of the city's twelve, by age, by what they carry and by who stands near already, posed as the place says, painted from one small picture. Without BENCH_CAST the bench's one person is drawn.
+// A city's own people in the bench's pictures of it (BENCH_CAST names a folder of <city>.cast files, written by cast.py, which comes with the nine peoples, feature/149-nine-peoples): each person a place says is given one of the city's twelve, by age, by what they carry and by who stands near already, posed as the place says, painted from one small picture. Without BENCH_CAST the bench's one person is drawn.
 using System;
 using System.Collections.Generic;
 using System.IO;

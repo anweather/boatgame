@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The town in the caps filmed and pictured in the open Editor (no Play mode): the test ground's scene with ground key cap-landing, lit as the kit bench lights it (the shade under each cap, its lamps and its rooms' lights by CapTownShown, a sky of two colours and a glow) at any hour between late afternoon (0) and dusk (1), its people stood where noon or dusk has them. `film <path.csv> <out.mp4>` draws the walk core/Experiments/CapWalk wrote, each frame twice as wide and high and halved, 30 a second, and keeps one frame in every two seconds beside the film (<out>-looked/); `views <folder> [--only landing-low,...]` takes the study's own eyes (docs/design/studies/city-from-ground/quarters/cap/town/views.json), `at <folder> <name> <x,y,z> <x,y,z> <fov> <light> [noon|dusk]` one eye anywhere. --keep leaves the scene open for the next run (seconds instead of half a minute), --draft draws at the film's own size. Takes the graphics lock.
+// The town in the caps filmed and pictured in the open Editor (no Play mode): the test ground's scene with ground key cap-landing, lit as the kit bench lights it (the shade under each cap, its lamps and its rooms' lights by CapTownShown, a sky of two colours and a glow) at any hour between late afternoon (0) and dusk (1), its people stood where noon or dusk has them. `film <path.csv> <out.mp4>` draws the walk core/Experiments/CapWalk wrote, each frame twice as wide and high and halved, 30 a second, and keeps one frame in every two seconds beside the film (<out>-looked/); `views <list.json> <folder> [--only landing-low,...]` takes the eyes of a list ({ views: { name: { eye, at, fov, in } } }), `at <folder> <name> <x,y,z> <x,y,z> <fov> <light> [noon|dusk]` one eye anywhere. --keep leaves the scene open for the next run (seconds instead of half a minute), --draft draws at the film's own size. Takes the graphics lock.
 import { copyFileSync, mkdirSync, readFileSync, rmSync, readdirSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -108,8 +108,8 @@ async function laid() {
   console.log(`the town laid in ${((Date.now() - t) / 1000).toFixed(0)} s: ${editor.text(await editor.evaluate(lay, { timeoutSeconds: 900 }))}; ${((Date.now() - t) / 1000).toFixed(0)} s`);
 }
 
-async function views(folder) {
-  const set = JSON.parse(readFileSync('docs/design/studies/city-from-ground/quarters/cap/town/views.json', 'utf8'));
+async function views(list, folder) {
+  const set = JSON.parse(readFileSync(list, 'utf8'));
   mkdirSync(folder, { recursive: true });
   for (const { name, ...v } of set.views) for (const light of v.lights) {
     if (only && !only.includes(`${name}-${light}`)) continue;
@@ -179,7 +179,7 @@ else {
   try {
     await editor.ready();
     await laid();
-    if (what === 'views') await views(rest[0]);
+    if (what === 'views') await views(rest[0], rest[1]);
     else if (what === 'at') await one(...rest);
     else if (what === 'film') await film(rest[0], rest[1]);
     else throw new Error('cap-walk.mjs film|views|at|join: its first line says how');

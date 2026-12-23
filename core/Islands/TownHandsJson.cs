@@ -1,4 +1,4 @@
-// A town's hands (TownHands) said as plain JSON for the browser page (on the branch feature/walk-in-a-browser): places as [x, y, z] in the town's own metres, turns in degrees, only what a hand can use.
+// A town's hands (TownHands) said as plain JSON for the browser page (the walk page, on feature/walk-in-a-browser): places as [x, y, z] in the town's own metres, turns in degrees, only what a hand can use.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
