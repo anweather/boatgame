@@ -58,7 +58,15 @@ public static class FjordTownKit
     {
         string Of(string look) => look switch
         {
-            CityLooks.WhiteBoard => "white", CityLooks.RedBoard => "red", CityLooks.OchreBoard => "ochre", CityLooks.Tarred => "tarred", CityLooks.WornPlank => "bare boards", CityLooks.Rubble => "dry stone", CityLooks.Turf => "turf roof", CityLooks.Slate => "slate roof", _ => "board roof",
+            CityLooks.WhiteBoard => "white",
+            CityLooks.RedBoard => "red",
+            CityLooks.OchreBoard => "ochre",
+            CityLooks.Tarred => "tarred",
+            CityLooks.WornPlank => "bare boards",
+            CityLooks.Rubble => "dry stone",
+            CityLooks.Turf => "turf roof",
+            CityLooks.Slate => "slate roof",
+            _ => "board roof",
         };
         string more = h.kit == Loft ? LogLoft(h) ? "logs above, " : Galleried(h) ? "a gallery above, " : "boarded above, " : "";
         return $"{h.household.name}: {(more == "logs above, " ? "" : Of(h.wall) + ", ")}{more}{Of(h.roof)}";
