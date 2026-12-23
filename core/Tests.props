@@ -327,6 +327,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/BeamStrengthTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/StrainSignTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/BerthTests.cs" Project="boats" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/AboardAndInHarmTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/AfloatAndLadenTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/CrewAtWorkTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/BlowsTests.cs" Project="boats" />
@@ -381,6 +382,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipLineHandsTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/WhichSeaTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Ship/ShipClimbTests.cs" Project="ship" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Ship/LadderEndsTests.cs" Project="ship" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Ship/ShipOarsSeenTests.cs" Project="ship" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Ship/ShipRolesTests.cs" Project="ship" />
     <BoatTest Include="$(Game)Play/Tests/FlightTests.cs" Project="player" />
