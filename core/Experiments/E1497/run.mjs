@@ -9,7 +9,7 @@ import { longClasses, readTrxFolder } from '../../../tools/lib/longpass.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const out = path.join(root, 'docs/research/experiments/1497-test-map/runs');
-const work = path.join(root, '.cache/e1497');
+const work = path.join(root, process.env.E1497_WORK ?? '.cache/e1497');
 const reader = path.join(root, 'core/Experiments/E1497/bin/Debug/net8.0/e1497.dll');
 const order = ['Measure', 'Life', 'Editor', 'Goals', 'Valleychem', 'Integration.Patches', 'Integration.Sailing', 'Landplan', 'Integration.Islands', 'Sea', 'Sky', 'Islandmaker', 'Boats', 'Ship'];
 const rank = (p) => { const i = order.findIndex((o) => p.endsWith(`Tests.${o}.csproj`)); return i < 0 ? order.length : i; };
@@ -26,7 +26,7 @@ for (const x of classes) {
   const kept = x.start ? path.join(out, '..', 'runs-start', `${x.start}.json`) : path.join(out, `${x.c}.json`);
   mkdirSync(path.dirname(kept), { recursive: true });
   if (existsSync(kept)) continue;
-  rmSync(path.join(root, '.cache/islands'), { recursive: true, force: true });
+  if (!x.start) rmSync(path.join(root, '.cache/islands'), { recursive: true, force: true });
   rmSync(work, { recursive: true, force: true });
   mkdirSync(path.join(work, 'traces'), { recursive: true });
   const began = Date.now();

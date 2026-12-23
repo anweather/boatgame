@@ -12,6 +12,7 @@ import { developTip } from '../../../tools/lib/branches.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const folder = path.join(root, 'docs/research/experiments/1497-test-map');
 const since = process.argv[2] ?? '2026-11-22';
+const until = process.argv[3] ?? '2026-12-22T23:00';
 
 const ctx = load(root);
 const L = layout(ctx);
@@ -62,7 +63,7 @@ for (const r of runs) {
 }
 
 const g = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
-const merges = g('log', '--first-parent', `--since=${since}`, '--format=%H %cs', developTip).split('\n').filter(Boolean).map((l) => l.split(' '));
+const merges = g('log', '--first-parent', `--since=${since}`, `--until=${until}`, '--format=%H %cs', developTip).split('\n').filter(Boolean).map((l) => l.split(' '));
 const byClass = new Map(rows.map((x) => [x.class, x]));
 const ranOf = new Map(runs.map((r) => [r.class, new Set(r.files)]));
 const month = { merges: merges.length, picked: 0, needed: 0, overMinutes: 0, missedRuns: 0, all: 0, perClass: new Map(), perMerge: [] };
