@@ -3,7 +3,7 @@ using UnityEngine;
 // The paint of the dinosaurs' hides (K44), from numbers, in linear light: a ground that is dark above and pale below, as an animal of the wood's floor wears it, and two drawings on it the shader cuts sharp (Beast.shader): dark broken bars that follow the body's own lines, and pale flecks like the sun through leaves. A mark's four numbers are the bars, the flecks, how deep the skin folds there, and what it is made of.
 public static class BeastPaint
 {
-    public const float Skin = 0f, Eye = 1f, Horn = 2f, Coat = 3f, Vane = 4f;
+    public const float Skin = 0f, Coat = 1f, Eye = 2f, Horn = 3f, Vane = 4f;
 
     static float Grain(int seed, int x, int y, int z) => Seeded.Grain(unchecked(seed * 31 + z * 7919), x, y);
 

@@ -52,9 +52,9 @@ public static class BeastProps
             float toes = hind ? 0.07f * Mathf.Max(0f, Mathf.Cos(a * 7f)) * Mathf.Max(0f, Mathf.Cos(a)) : 0f, back = Mathf.Max(0f, -Mathf.Cos(a));
             return hind ? 0.56f * (1f + 0.12f * Mathf.Cos(a) + toes) : 0.5f * (1f - 0.42f * back * back);
         }
-        int around = 30;
-        Disc(m, Rim, new[] { 0f, 0.6f, 0.9f, 1f, 1.1f, 1.3f, 1.62f, 2.05f }, new[] { 0.008f, 0.008f, 0.014f, 0.042f, 0.066f, 0.05f, 0.022f, -0.05f }, around, Wet, Dried, Mud, 0, Vector3.zero);
-        Disc(m, Rim, new[] { 0.02f, 0.5f, 0.965f }, new[] { 0.026f, 0.026f, 0.026f }, around, Pool, Pool, Water, 0, Vector3.zero);
+        int around = hind ? 16 : 14;
+        Disc(m, Rim, new[] { 0.55f, 0.92f, 1.08f, 1.36f, 2.05f }, new[] { 0.008f, 0.016f, 0.066f, 0.045f, -0.05f }, around, Wet, Dried, Mud, 0, Vector3.zero);
+        Disc(m, Rim, new[] { 0.02f, 0.99f }, new[] { 0.026f, 0.026f }, around, Pool, Pool, Water, 0, Vector3.zero);
         return m;
     }
 
@@ -74,7 +74,7 @@ public static class BeastProps
             float a = k * 2.4f, off = k == 0 ? 0f : 0.42f, high = k == 0 ? 0.42f : 0.2f + 0.14f * U(k, 3);
             Disc(m, t => (k == 0 ? 0.55f : 0.34f) * (0.9f + 0.1f * Mathf.Sin(t * 3f + k)), new[] { 0f, 0.4f, 0.75f, 0.95f, 1f }, new[] { high, high * 0.93f, high * 0.68f, high * 0.3f, -0.08f }, 14, Dropped, Dropped * 0.75f, Mud, 0, new Vector3(Mathf.Sin(a) * off, 0f, Mathf.Cos(a) * off));
         }
-        var shell = new Vector4(-1f, -1f, 0f, BeastPaint.Eye + 1f);
+        var shell = new Vector4(-1f, -1f, 0f, BeastPaint.Horn);
         for (int b = 1; b < DungBones; b++)
         {
             m.Ball(new Vector3(0f, 0.022f, 0f), 0.03f, Vector3.up, 1.7f, 3, 7, Beetle, shell, b);

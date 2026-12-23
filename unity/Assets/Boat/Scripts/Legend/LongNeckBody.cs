@@ -5,7 +5,7 @@ using UnityEngine;
 public static class LongNeckBody
 {
     public const int Pelvis = 0, Belly = 1, Chest = 2, Neck = 3, NeckBones = 12, Head = 15, Jaw = 16, Lids = 17, Tail = 18, TailBones = 10, Legs = 28, Count = 40;
-    public const float HighestHead = 26f, BoneLong = 1.6f, FootTall = 0.95f, LiesDown = 3.05f, CalfSize = 0.34f, HeadLong = 2.1f;
+    public const float HighestHead = 26f, BoneLong = 1.6f, FootTall = 0.95f, LiesDown = 3.2f, CalfSize = 0.34f, HeadLong = 2.1f;
     public const int Hide = 5711;
 
     public enum Level
@@ -226,6 +226,7 @@ public static class LongNeckBody
         var b = Bones(calf);
         var m = new BeastMesh();
         float cell = level == Level.Near ? 0.27f : level == Level.Middle ? 0.4f : 0.62f, fine = level == Level.Near ? 0.09f : level == Level.Middle ? 0.16f : 0.3f;
+        if (calf) (cell, fine) = (cell * 1.45f, fine * 1.35f);
         var flesh = Flesh(b, level == Level.Near ? 0.12f : level == Level.Middle ? 0.21f : 0.34f, calf);
         var paint = Painted(b, calf);
         var h = b.rest[Neck + NeckBones - 1];

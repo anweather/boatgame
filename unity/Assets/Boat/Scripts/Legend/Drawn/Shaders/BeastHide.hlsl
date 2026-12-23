@@ -129,23 +129,23 @@ Hide HideAt(float3 rest, float3 n, float4 mark, half3 base, float away, float me
     Hide h;
     if (mark.w < 0.5) return Skinned(rest, n, mark, base, away, metre);
     if (mark.w > 4.5) return Laid(rest, n, mark, base, away, metre);
-    if (mark.w > 2.5 && mark.w < 3.5) return Feathered(rest, n, mark, base, away, metre);
+    if (mark.w < 1.5) return Feathered(rest, n, mark, base, away, metre);
     h.colour = base;
     h.height = 0.0;
     h.open = 1.0;
     h.gloss = 0.12;
     h.tight = 40.0;
     h.thin = 0.0;
-    if (mark.w < 1.5)
+    if (mark.w < 2.5)
     {
         float side = abs(n.x), up = n.y, ahead = n.z - 0.18;
-        float round = sqrt(up * up + ahead * ahead), pupil = smoothstep(0.03, -0.03, length(float2(ahead * 3.1, up)) - 0.55) * step(0.3, side);
+        float round = sqrt(up * up + ahead * ahead), pupil = smoothstep(0.03, -0.03, length(float2(ahead * 1.25, up)) - 0.44) * step(0.3, side);
         float iris = 0.6 + 0.8 * HideNoise(float3(atan2(up, ahead) * 7.0, round * 5.0, 1.0));
         h.colour = lerp(base * iris * lerp(1.6, 0.25, smoothstep(0.45, 0.8, round)), half3(0.004, 0.004, 0.005), pupil);
         h.gloss = 2.2;
         h.tight = 260.0;
     }
-    else if (mark.w < 2.5) h.colour *= 0.7 + 0.6 * HideNoise(float3(rest.x * 30.0, rest.y * 30.0, rest.z * 8.0));
+    else if (mark.w < 3.5) h.colour *= 0.7 + 0.6 * HideNoise(float3(rest.x * 30.0, rest.y * 30.0, rest.z * 8.0));
     else
     {
         float barbs = 0.5 + 0.5 * sin((mark.z * 60.0 - abs(mark.y) * 14.0)), shaft = smoothstep(0.1, 0.02, abs(mark.y));

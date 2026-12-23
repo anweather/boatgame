@@ -98,8 +98,8 @@ public sealed class LongNeckPose
         var hip = b.Moved(trunk, b.rest[up].at);
         var way = new Vector3(Mathf.Sin(footTurn[leg]), 0f, Mathf.Cos(footTurn[leg]));
         var f = foot[leg];
-        var ankle = f + Vector3.up * (LongNeckBody.FootTall + heel[leg] * 0.5f) + way * (heel[leg] * 0.42f);
-        var bend = (hind ? way : -way) + Vector3.right * (side * (0.12f + 0.9f * folded));
+        var ankle = f + Vector3.up * (LongNeckBody.FootTall * (1f - 0.2f * folded) + heel[leg] * 0.5f) + way * (heel[leg] * 0.42f);
+        var bend = (hind ? way : -way) + Vector3.right * (side * (0.12f + 0.3f * folded));
         var knee = BeastBones.Knee(hip, ankle, upper, lower, bend);
         b.Limb(up, low, hip, knee, ankle, bend);
         float spread = load[leg] * (1f - heel[leg]);

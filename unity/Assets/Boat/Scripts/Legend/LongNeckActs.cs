@@ -112,8 +112,8 @@ public sealed class LongNeckActs
                 if (a.lying > 0f)
                 {
                     float tucked = f < 2 ? S(0.25f, 0.95f, a.lying) : S(0f, 0.55f, a.lying);
-                    at += across * (side * (f < 2 ? 1.5f : 0.75f) * size * tucked) + way * ((f < 2 ? 2.1f : -1.7f) * size * tucked);
-                    p.heel[f] = f < 2 ? 0f : 0.9f * tucked;
+                    at += across * (side * (f < 2 ? 1.05f : 0.55f) * size * tucked) + way * ((f < 2 ? 0.7f : -0.5f) * size * tucked);
+                    p.heel[f] = 0.25f * tucked;
                 }
             }
             float rest = Mathf.Clamp(ground(at), here - Reaches * size, here + Reaches * size);

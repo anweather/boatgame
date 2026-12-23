@@ -189,7 +189,7 @@ public sealed class LongNecks
         {
             var to = new Trail[n];
             for (int m = 0; m < n; m++) to[m] = bed ? trails[m, m] ??= Between(ways, from[m], spots[m]) : trails[m, order[m]] ??= Between(ways, from[m], spots[order[m]]);
-            for (int spread = 0; spread < 4 && widest < KeepsApart; spread++)
+            for (int spread = 0; spread < (k == 2 ? 2 : 4) && widest < KeepsApart; spread++)
             {
                 var leaves = new double[n];
                 for (int m = 0; m < n; m++) leaves[m] = System.Math.Max(made[m].legs.Count > 0 ? made[m].legs[made[m].legs.Count - 1].arrives : 0.0, Leaves(k, set, (bed ? order[m] : m) * (1f + 0.7f * spread), to[m]));

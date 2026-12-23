@@ -5,8 +5,8 @@ using UnityEngine;
 public sealed class HerdWays
 {
     public const int MostStands = 6;
-    public const float StreetHalf = 5.4f, ClearRound = 11f, LeastApart = 11f, ExitAt = 24f, BrowseReach = 22f, DrinkReach = 20.5f, TailReach = 15f, Longer = 1.35f, Corner = 2f;
-    const int Easing = 40;
+    public const float StreetHalf = 5.4f, ClearRound = 11f, LeastApart = 17f, ExitAt = 24f, BrowseReach = 22f, DrinkReach = 20.5f, TailReach = 15f, Longer = 1.35f, Corner = 2f;
+    const int Easing = 40, Looks = 44;
 
     public sealed class Place
     {
@@ -120,27 +120,49 @@ public sealed class HerdWays
         return 0;
     }
 
+    static readonly float[] clears = { 9f, 7.5f, 6f, 4f, 0f };
+
     void Stand(Place p, int count)
     {
-        bool water = p == places[0];
-        List<int> cells = null;
-        float apart = -1f;
-        for (int k = 0; k < 4 && apart < LeastApart; k++)
+        bool banks = p == places[0] && stream;
+        int place = places.IndexOf(p), turned = (int)(Seeded.Unit(range.Mix(banks ? 21 : 20), range.key, p.cell) * 97f);
+        var tried = new List<Spot>();
+        var seen = new HashSet<int>();
+        for (int k = 0; k < Looks; k++)
         {
-            var tried = range.Spots(range.wide, p.at, count, (water ? stream ? 14f : 18f : 17f) * (1f + 0.4f * k), water ? 15f : 20f, (water ? 21 : 20) + k * 100, water && stream && k < 3);
-            float least = 1e9f;
-            for (int i = 0; i < tried.Count; i++)
-                for (int j = 0; j < i; j++) least = Mathf.Min(least, (range.wide.At(tried[i]) - range.wide.At(tried[j])).magnitude);
-            if (least <= apart) continue;
-            apart = least;
-            cells = tried;
-        }
-        foreach (int c in cells)
-        {
+            float a = (k + turned) * 2.39996f, r = Mathf.Lerp(banks ? 5f : 12f, 32f, Mathf.Sqrt((k + 0.5f) / Looks));
+            int c = range.wide.NearestOpen(p.at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r, range.wide.cell * 2f);
+            if (c < 0 || banks && !range.wide.Bank(c) || !seen.Add(c)) continue;
             var at = range.wide.At(c);
             var way = range.wide.Route(at, p.at);
-            p.spots.Add(new Spot { at = at, facing = Vector2.up, exits = Exits(places.IndexOf(p), at), toPlace = way == null ? new List<Vector2> { at, p.at } : range.wide.Eased(way) });
+            if (way == null) continue;
+            var spot = new Spot { at = at, facing = Vector2.up, exits = Exits(place, at), toPlace = range.wide.Eased(way) };
+            if (new Trail(spot.toPlace).length < r * 2.5f + 12f) tried.Add(spot);
         }
+        foreach (float clear in clears)
+            foreach (var spot in tried)
+            {
+                if (p.spots.Count >= count) return;
+                bool fits = clear <= 0f || OffWays(spot.at) >= clear;
+                foreach (var o in p.spots) fits &= (o.at - spot.at).magnitude > Mathf.Max(LeastApart * clear / clears[0], 1f) && OffLines(o, spot.at) >= clear && OffLines(spot, o.at) >= clear;
+                if (fits) p.spots.Add(spot);
+            }
+        int nearest = range.wide.NearestOpen(p.at, range.wide.cell * 6f);
+        while (p.spots.Count < count) p.spots.Add(new Spot { at = range.wide.At(nearest), facing = Vector2.up, exits = Exits(place, range.wide.At(nearest)), toPlace = new List<Vector2> { range.wide.At(nearest), p.at } });
+    }
+
+    float OffWays(Vector2 at)
+    {
+        float best = 1e9f;
+        foreach (var way in ways) best = Mathf.Min(best, Off(way, at));
+        return best;
+    }
+
+    static float OffLines(Spot spot, Vector2 at)
+    {
+        float best = 1e9f;
+        foreach (var line in spot.Lines) best = Mathf.Min(best, Off(line, at));
+        return best;
     }
 
     List<Vector2> From(int place, int to)

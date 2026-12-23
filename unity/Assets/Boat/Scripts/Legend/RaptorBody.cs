@@ -161,7 +161,7 @@ public static class RaptorBody
         var b = Bones();
         var m = new BeastMesh();
         bool near = level == LongNeckBody.Level.Near, far = level == LongNeckBody.Level.Far;
-        float cell = near ? 0.027f : far ? 0.055f : 0.036f, fine = near ? 0.0125f : far ? 0.028f : 0.018f;
+        float cell = near ? 0.031f : far ? 0.055f : 0.036f, fine = near ? 0.0145f : far ? 0.028f : 0.018f;
         var flesh = Flesh(b, near ? 0.011f : far ? 0.03f : 0.019f);
         var paint = Painted(b);
         var cut = Vector3.Lerp(b.rest[Neck + 4].at, b.rest[Head].at, 0.5f);
@@ -170,7 +170,7 @@ public static class RaptorBody
         bool Foot(Vector3 p, float over) => p.y < 0.3f + over;
         m.Skin(flesh, Count, cell, 0.03f, p => (Over(p) < cell * 0.6f || p.z < 0.6f) && !Foot(p, -cell * 0.6f), paint, -all, all);
         m.Skin(flesh, Count, fine, 0.012f, p => Over(p) > -cell * 0.7f && p.z > 0.6f, paint, b.rest[Head].at - Vector3.one * 0.2f, b.rest[Head].at + Vector3.one * 0.45f);
-        m.Skin(flesh, Count, near ? 0.0135f : fine, 0.01f, p => Foot(p, cell * 0.6f), paint, new Vector3(-0.4f, -0.1f, -0.4f), new Vector3(0.4f, 0.36f, 0.5f));
+        m.Skin(flesh, Count, near ? 0.016f : fine, 0.01f, p => Foot(p, cell * 0.6f), paint, new Vector3(-0.4f, -0.1f, -0.4f), new Vector3(0.4f, 0.36f, 0.5f));
         m.Skin(JawFlesh(b), Count, fine, 0.012f, _ => true, paint, -all, all);
         if (!far) Eyes(m, b, near);
         Hooks(m, b, near ? 6 : 3);

@@ -63,7 +63,7 @@ public class BeastBodyTests
         foreach (var look in BeastLooks.All)
         {
             var m = BeastLooks.Shape(look);
-            Assert.Greater(m.Tris, 100, look.ToString());
+            Assert.Greater(m.Tris, 80, look.ToString());
             Assert.IsTrue(m.verts.Count == m.normals.Count && m.verts.Count == m.colours.Count && m.verts.Count == m.marks.Count && m.verts.Count == m.bones.Count && m.verts.Count == m.weights.Count, look.ToString());
             Assert.IsTrue(m.tris.All(t => t >= 0 && t < m.verts.Count), look.ToString());
             Assert.IsTrue(m.weights.All(w => Mathf.Abs(w.x + w.y + w.z + w.w - 1f) < 1e-3f), look + ": a corner's shares are one whole");

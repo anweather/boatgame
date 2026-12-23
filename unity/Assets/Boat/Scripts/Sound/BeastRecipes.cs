@@ -34,7 +34,7 @@ public static class BeastRecipes
             m.a += (m.White() - m.a) * 0.035f;
             m.b += (m.White() - m.b) * 0.22f;
             float crush = Mathf.Max(0f, Mathf.Sin(m.t * 190f) * Mathf.Sin(m.t * 73f + 1f)) * Noise.Decay(m.t - 0.02f, 0.11f);
-            return 0.95f * Thud(m.t, 27f, 34f, 0.42f) + 0.5f * Thud(m.t, 52f, 46f, 0.17f) + 0.22f * Thud(m.t - 0.012f, 96f, 50f, 0.07f) + 2.1f * m.a * Noise.Decay(m.t, 0.2f) + 0.14f * (m.White() - m.b) * crush;
+            return 0.95f * Thud(m.t, 27f, 34f, 0.42f) + 0.5f * Thud(m.t, 52f, 46f, 0.17f) + 0.42f * Thud(m.t - 0.012f, 96f, 50f, 0.09f) + 2.1f * m.a * Noise.Decay(m.t, 0.2f) + 0.32f * (m.White() - m.b) * crush;
         })),
         ("Beast", new SoundRecipe("Long-neck: call", 7f, 1637u, (ref Maker m) =>
         {
