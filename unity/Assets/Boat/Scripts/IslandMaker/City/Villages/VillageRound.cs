@@ -4,7 +4,7 @@ using UnityEngine;
 // What a village laid by rules has round its cottages (#1595): the landing's slipway, boat sheds and hard; the better houses up the slope, each with its yard, store and garden on terraces as the hand-made village's are (FjordVillage.House); the cottages' yards; and the walled hay meadows, the first on the flattest ground a walker reaches near the village, each next one against one already laid, or past the stream that breaks the row.
 public sealed partial class VillageMaker
 {
-    public const float HouseSteepest = 1f / 3f, HouseRise = 1.7f, ShedReach = 60f, MeadowsWithin = 85f;
+    public const float HouseSteepest = 0.62f, HouseRise = 1.7f, ShedReach = 60f, MeadowsWithin = 85f;
     public const int HousesMost = 3, MeadowsMost = 6;
 
     static readonly Vector2 MeadowSize = new(24f, 18f), SmallMeadow = new(17f, 13f);

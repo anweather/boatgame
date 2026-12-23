@@ -66,7 +66,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   place at fault. `VillageWalk` is the walker's ground it keeps, on the ways' own 1 m grid: a building is taken only while
   every door's route to the landing is still there. `FjordInletGround` is a fjord island's second inlet as the ground
   handed; `DrawnSettlementGround` any handed ground as a `WorkedGround`'s, so a laid plan's pads are cut, walled and
-  stepped. `ISettlementGround.Weather` is the way the prevailing weather comes from. Not in play. `VillageMakerTests`; tool
+  stepped. The rest of a fishing village (#1596, `VillageWorks`), each by a rule and as many as the hand-made one has: the
+  fish store, smokehouse, sheds, boats, racks and gut heap by the landing, lean-tos and privies, the byre, barns, hay racks
+  and a gate a meadow, the clutter; what the ground will not take goes in `leftOut` with why. `ISettlementGround.Weather` is the way the prevailing weather comes from. Not in play. `VillageMakerTests`; tool
   `village-laid <folder> [quick]` (the hand-made village and four laid, `docs/design/studies/village-maker/`).
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,

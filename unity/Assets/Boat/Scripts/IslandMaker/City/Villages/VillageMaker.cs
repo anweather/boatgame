@@ -117,11 +117,16 @@ public sealed partial class VillageMaker
         walk.Spread();
         Survey();
         heart = Heart();
+        ByTheShore();
         Cottages();
         Houses();
+        GutHeap();
+        Outhouses();
         Yards();
         Meadows();
+        Farmed();
         var net = Ways();
+        Clutter();
         var laid = new LaidVillage { plan = plan, landing = landing, heart = heart, walk = walk, net = net };
         laid.leftOut.AddRange(leftOut);
         Check(laid);

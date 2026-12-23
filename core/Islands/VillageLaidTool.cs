@@ -151,7 +151,7 @@ public static class VillageLaidTool
             SettlementSheet.Eye(new Vector3(from.x, Mathf.Max(worked.Height(from.x, from.y), g.Water) + up, from.y), new Vector3(at.x, worked.Height(at.x, at.y) + lift, at.y), 720, 400, worked.Height, Water, Tint, built, steps, 220f);
         var homes = v.Homes.Select(b => b.pad.centre).ToList();
         var middle = homes.Aggregate((a, b) => a + b) / homes.Count;
-        var busy = v.net.stretches.OrderByDescending(s => s.carried).First();
+        var busy = v.net.stretches.Where(s => s.carried >= 3 && s.Length > 6f).OrderBy(s => Vector2.Distance(s.line[0], middle)).First();
         var better = v.plan.buildings.Where(b => b.use == FjordUse.House).OrderByDescending(b => b.pad.cut).Select(b => (FjordBuilding?)b).FirstOrDefault();
         var hill = better == null ? (from: v.heart, at: middle) : (from: better.Value.pad.centre + better.Value.pad.downhill * 24f, at: better.Value.pad.centre);
         return new[]
