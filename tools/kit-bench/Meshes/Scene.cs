@@ -1,4 +1,4 @@
-// A whole settlement on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it), the ground as the core works it (its heights, looks and palette laid as coloured faces, fine near the eye and coarser out), the grass blades and scattered stones round the eye, and the water as a plane. Stand-ins, no game code: the ground's shading (one colour a face, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves; a mangrove on its prop roots, in the plant kit's own colours for it) and the water (a glossy face with a few standing ripples, how deep it lies under each point beside it).
+// A whole settlement on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it), the ground as the core works it (its heights, looks and palette laid as coloured faces, fine near the eye and coarser out), the grass blades and scattered stones round the eye, and the water as a plane. Stand-ins, no game code: the ground's shading (one colour a face, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves; a palm on its own lean with its fronds, a breadfruit for the home island's forest; a mangrove on its prop roots, in the plant kit's own colours for it) and the water (a glossy face with a few standing ripples, how deep it lies under each point beside it).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -54,8 +54,9 @@ public sealed class Scene
         foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look));
     }
 
-    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast)
+    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast, FolkHour hour = FolkHour.Day)
     {
+        if (key == HomeVillageMade.Key) HomeIslandGround.Fill();
         plan = TestGroundVillages.Plan(key);
         ground = TestGrounds.Use(key);
         SettlementPlan Part(Func<Vector2, bool> holds)
@@ -86,6 +87,14 @@ public sealed class Scene
         Scattered(eye);
         Blades(eye);
         Glows(eye, reach);
+        if (key != HomeVillageMade.Key) return;
+        var site = HomeVillageMade.Plan.site;
+        int n = 0;
+        foreach (var f in HomeVillageFolk.At(hour))
+        {
+            var foot = site.At(f.at.x, f.at.y);
+            new FolkDrawn(Skin, foot.x * 7.3f + n++).Draw(new Vector3(foot.x, FloorAt(foot.x, foot.y) + f.up, foot.y), f.turn + site.Facing, f);
+        }
     }
 
     void Glows(Vector2 eye, float reach)
@@ -129,7 +138,7 @@ public sealed class Scene
 
     void Ground(Vector2 eye)
     {
-        var rings = new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 120f, 1f, 0.03f), (118f, 1200f, 3f, 0.1f) };
+        var rings = new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 120f, 1f, 0.03f), (118f, 420f, 3f, 0.1f), (416f, 1500f, 8f, 0.4f) };
         foreach (var (from, to, step, under) in rings)
         {
             int i0 = Mathf.Max(0, Mathf.FloorToInt((eye.x - to) / step)), i1 = Mathf.Min(Mathf.FloorToInt(ground.Size / step) - 1, Mathf.CeilToInt((eye.x + to) / step));
@@ -228,7 +237,7 @@ public sealed class Scene
         foreach (var t in scatter.trees)
         {
             float far = Vector2.Distance(eye, new Vector2(t.foot.x, t.foot.z));
-            if (far > 700f || t.kind is TestTreeKind.Log or TestTreeKind.Mat) continue;
+            if (far > (t.species == TestSpecies.Breadfruit ? 1500f : 700f) || t.kind is TestTreeKind.Log or TestTreeKind.Mat) continue;
             Tree(t, far);
         }
         if (wood.near.Count == 0) return;
@@ -316,11 +325,90 @@ public sealed class Scene
         }
     }
 
+    void Breadfruit(TestTree t, float far)
+    {
+        int heads = far < 200f ? 6 : far < 600f ? 3 : 1;
+        float light = 0.75f + 0.5f * t.tone;
+        for (int k = 0; k < heads; k++)
+        {
+            float a = 2.4f * k + t.turn, off = heads == 1 ? 0f : t.crown * 0.24f;
+            var at = t.foot + new Vector3(Mathf.Cos(a) * off, t.height * (heads == 1 ? 0.62f : Of(0.52f, 0.78f, k, t, 9611)), Mathf.Sin(a) * off);
+            var size = new Vector3(t.crown, t.height * 0.5f, t.crown) * (heads == 1 ? 0.62f : 0.36f);
+            var c = Shade("canopy", "", new Color(0.13f * light, 0.27f * light, 0.08f * light), 0.05f, true);
+            Ball(c, at, size, far < 200f ? 10 : 6);
+            if (far < 200f) Leaves(Shade("leaf", "", new Color(0.2f * light, 0.37f * light, 0.11f * light), 0.1f, true), at, size * 1.06f, far < 90f ? 420 : 110, far < 90f ? 0.2f : 0.42f, 700 * k);
+        }
+        if (far < 200f) Tapered(Skin("bark", "", new Color(0.62f, 0.6f, 0.55f), 0.05f), t.foot, t.foot + Vector3.up * (t.height * 0.6f), Mathf.Max(0.12f, t.girth * 0.5f), 0.1f, 7);
+    }
+
+    void Palm(TestTree t, float far)
+    {
+        var way = new Vector3(Mathf.Sin(t.turn * Mathf.Deg2Rad), 0f, Mathf.Cos(t.turn * Mathf.Deg2Rad));
+        Vector3 On(float s) => t.foot + way * (t.lean * (1f - (1f - s) * (1f - s))) + Vector3.up * (t.height * s);
+        var bark = Skin("palm bark", "", new Color(0.56f, 0.49f, 0.4f), 0.05f);
+        int parts = far < 60f ? 9 : far < 200f ? 5 : 2;
+        for (int k = 0; k < parts; k++)
+        {
+            float a = (float)k / parts, b = (k + 1f) / parts, round = 0.15f + 0.012f * t.height;
+            Tapered(bark, On(a), On(b), round * (1.35f - 0.75f * Mathf.Sqrt(a)), round * (1.35f - 0.75f * Mathf.Sqrt(b)) * (far < 60f ? 0.92f : 1f), far < 60f ? 9 : 5);
+        }
+        var top = On(1f);
+        int fronds = far < 200f ? 19 : 11, pairs = far < 60f ? 20 : far < 200f ? 9 : 4;
+        for (int f = 0; f < fronds; f++)
+        {
+            float a = 6.283f * (f * 0.382f) + t.tone, up = Mathf.Lerp(1.25f, -0.35f, (float)f / fronds), reach = t.crown * Of(0.95f, 1.2f, f, t, 9621);
+            var out_ = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            var side = new Vector3(-out_.z, 0f, out_.x);
+            Vector3 Rib(float s) => top + out_ * (reach * (s - 0.16f * s * s)) + Vector3.up * (reach * (up * s * 0.62f - 0.86f * s * s));
+            float young = Mathf.Clamp01(1f - (float)f / fronds), light = 0.8f + 0.35f * young;
+            var green = f > fronds - 3 ? new Color(0.5f, 0.4f, 0.2f) : new Color(0.24f * light, 0.42f * light, 0.12f * light);
+            var s0 = Shade("frond", "", green, 0.22f, true);
+            for (int k = 0; k < pairs; k++)
+            {
+                float s = 0.1f + 0.9f * k / pairs, wide = reach * 0.27f * Mathf.Sin(Mathf.PI * Mathf.Pow(Mathf.Min(1f, s * 0.95f + 0.04f), 0.8f)) + 0.05f, each = 0.9f / pairs;
+                Vector3 p = Rib(s), q = Rib(s + each * 0.75f), n = Vector3.Cross(q - p, side).normalized;
+                if (n.y < 0f) n = -n;
+                foreach (float e in new[] { -1f, 1f })
+                {
+                    var tip = p + side * (e * wide) + (q - p).normalized * (wide * 0.55f) + Vector3.down * (wide * 0.42f);
+                    s0.Face(p, q, tip, (n + side * (e * 0.35f)).normalized, (n + side * (e * 0.35f)).normalized, (n + side * (e * 0.6f)).normalized);
+                }
+                if (far < 60f) Tapered(Shade("rib", "", new Color(0.5f, 0.5f, 0.22f), 0.2f), p, Rib(s + each), 0.028f, 0.02f, 4);
+            }
+        }
+        if (far < 120f && t.height > 5f)
+            for (int k = 0; k < 4; k++) Ball(Skin("coconut", "", new Color(0.42f, 0.36f, 0.16f), 0.2f), top + new Vector3(Mathf.Cos(1.7f * k), -0.75f, Mathf.Sin(1.7f * k)) * 0.24f, Vector3.one * 0.14f, 6);
+    }
+
+    public static void Tapered(Plain s, Vector3 a, Vector3 b, float ra, float rb, int sides)
+    {
+        var y = (b - a).normalized;
+        var x = Vector3.Cross(y, Mathf.Abs(y.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
+        var z = Vector3.Cross(x, y);
+        for (int i = 0; i < sides; i++)
+        {
+            float p = 6.2832f * i / sides, q = 6.2832f * (i + 1f) / sides;
+            Vector3 np = x * Mathf.Cos(p) + z * Mathf.Sin(p), nq = x * Mathf.Cos(q) + z * Mathf.Sin(q);
+            s.Face(a + np * ra, b + np * rb, b + nq * rb, np, np, nq);
+            s.Face(a + np * ra, b + nq * rb, a + nq * ra, np, nq, nq);
+        }
+    }
+
     void Tree(TestTree t, float far)
     {
         if (t.species == TestSpecies.Mangrove)
         {
             Mangrove(t, far);
+            return;
+        }
+        if (t.species == TestSpecies.Palm)
+        {
+            Palm(t, far);
+            return;
+        }
+        if (t.species == TestSpecies.Breadfruit)
+        {
+            Breadfruit(t, far);
             return;
         }
         float tone = 0.85f + 0.5f * t.tone;

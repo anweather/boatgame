@@ -167,5 +167,7 @@ public static class TestGroundVillages
 
     public static System.Collections.Generic.IEnumerable<string> Keys => plans.Keys;
 
+    public static void Add(string key, Func<SettlementPlan> plan) => plans[key] = new Lazy<SettlementPlan>(plan);
+
     public static SettlementPlan Plan(string key) => plans[key].Value;
 }

@@ -12,7 +12,7 @@ const boat = join(root, 'unity/Assets/Boat');
 const build = join(here, 'build');
 const kitShaders = join(boat, 'Scripts/Materials/Shaders');
 const ShadowSize = 4096, Sun = 1, Canopies = 32, Lamps = 40;
-const Glows = { 'cap.lantern': 0.5, 'cap.glowmoss': 0.36 };
+const Glows = { 'kit.homeflamelow': 1.5, 'kit.homeflamehigh': 1.2, 'cap.lantern': 0.5, 'cap.glowmoss': 0.36 };
 
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
   if (f.name === 'bin' || f.name === 'obj' || f.name === 'build') return most;
@@ -61,7 +61,7 @@ function meshesOf(t, o, folder) {
     run(t.dotnet, ['build', join(here, 'Meshes'), '-c', 'Release', '-o', join(build, 'kitmeshes')], t.env);
     writeFileSync(dll, readFileSync(dll));
   }
-  if (o.scene) return void run(t.dotnet, [dll, folder, `scene:${o.place}`, o.eye.join(','), o.at.join(','), o.whole ? `${o.reach},${o.whole}` : o.reach, ...o.figures.map((f) => f.join(','))], t.env);
+  if (o.scene) return void run(t.dotnet, [dll, folder, `scene:${o.place}`, o.eye.join(','), o.at.join(','), `${o.reach},${o.whole ?? 75},${['morning', 'day', 'evening'].indexOf(o.hour)}`, ...o.figures.map((f) => f.join(','))], t.env);
   run(t.dotnet, [dll, folder, o.place, o.kind, o.furniture ? 'furniture' : 'type', o.seed, o.count, o.variants ?? '-'], t.env);
 }
 
@@ -118,7 +118,7 @@ function shineOf(scene, o, light) {
   return {
     _BenchCanopies: caps.flat(), _BenchLamps: lamps.flatMap((l) => [...l.at, 4 + 7 * l.size]),
     _BenchLampColours: lamps.flatMap((l) => [...l.colour.map((c) => (0.65 * linear(c) + 0.2) * o.lit * (0.35 + 1.5 * l.size) * (l.look === 'cap.glowmoss' ? 0.55 : 1.4)), 0]),
-    _BenchCounts: [caps.length, lamps.length, o.shade, 0], _BenchHaze: o.air ? [...o.air, 0, 0] : [0, 0, 0, 0],
+    _BenchCounts: [caps.length, lamps.length, o.shade, o.wet ?? 0], _BenchHaze: [...(o.air ?? [0, 0]), ...(o.mist ?? [0, 0])],
     _BenchHigh: [...high.map(linear), 0], _BenchLow: [...low.map(linear), 0], _BenchGlow: [...(light.glow ?? [0, 0, 0]).map(linear), light.high || light.low ? 1 : 0],
   };
 }
@@ -229,7 +229,7 @@ function drawn(o, folder) {
       seq.step('whole.vert.spv', 'open', reflects.open, { globals: eye, outputs: [`open${size}`], images: { _BenchFacings: `facing${size}` } });
       seq.step('whole.vert.spv', 'smooth', reflects.smooth, { globals: eye, outputs: [`smooth${size}`], images: { _BenchFacings: `facing${size}`, _BenchOpen: `open${size}` } });
     }
-    const behind = [...light.behind.map(linear), 1], air = { _BenchHorizon: behind, _BenchZenith: [...(o.zenith ?? light.behind).map(linear), 1], _BenchFlip: [1, o.haze || 1e9, o.lamps ? 1 : 0, 0], _BenchShallow: [0.12, 0.105, 0.075, 0], _BenchDeep: [0.045, 0.065, 0.05, 0] };
+    const behind = [...light.behind.map(linear), 1], air = { _BenchHorizon: behind, _BenchZenith: [...(o.zenith ?? light.behind).map(linear), 1], _BenchFlip: [1, o.haze || 1e9, o.lamps ? 1 : 0, 0], _BenchShallow: o.sea ? [...o.sea.slice(0, 3).map(linear), o.sea[6]] : [0.12, 0.105, 0.075, 1.3], _BenchDeep: o.sea ? [...o.sea.slice(3, 6).map(linear), 0] : [0.045, 0.065, 0.05, 0] };
     const lit = (into, depth, things, globals, open) => things.forEach((s, k) => seq.step('kit.vert.spv', 'kit', reflects.kit, {
       globals: { ...globals, ...s.globals }, outputs: [into], depth, draw: kit.scene && into !== `lit${size}` ? { ...s.draw, cull: false } : s.draw, wipe: k ? [] : [...(kit.scene ? [] : [[into, behind]]), [depth, [0, 0, 0, 0]]],
       images: { _BaseMap: s.base, _MainLightShadowmapTexture: shadows[i].name, _ScreenSpaceOcclusionTexture: open },
@@ -309,6 +309,7 @@ const usage = `usage, from the repository's root:
   node tools/kit-bench/bench.mjs scene <settlement key> <name> <folder> --eye x,up,z --at x,up,z [--figure x,z[,up] ...] [--reach metres]
        [--zenith r,g,b] [--haze metres] [--lamps brightness (the glows themselves, with a bloom)]
        [--lit 1 (its lamps and what glows)] [--shade 0.22 (the least of the sky under a cap)] [--haze metres,from] [--high r,g,b --low r,g,b --glow r,g,b (the sky)] [--whole 75 (metres drawn whole)] [--fine 1 (a draft)]
+       [--hour morning|day|evening (the home village's people)] [--wet 0.8 (after rain)] [--mist high,metres (lying low)] [--sea r,g,b,r,g,b,metres (shallow, deep, how far down it clears)]
        [--size] [--fov] [--sun] and the rest of the light: a whole settlement on its ground (x, z the ground's metres, up from the ground or water)
   node tools/kit-bench/bench.mjs beside <ours.png> <kept picture> <out.png> [--part left,top,right,bottom] [--kept-part left,top,right,bottom]
        (the parts as shares of each picture, 0 to 1)`;
@@ -330,6 +331,12 @@ export function sceneOptions(args) {
     if (v.length === 2) air = v;
     else haze = v.length === 1 ? v[0] : NaN;
   }
+  const taken = (name, usual) => {
+    const i = rest.indexOf(`--${name}`);
+    return i < 0 ? usual : rest.splice(i, 2)[1];
+  };
+  const hour = taken('hour', 'day'), wet = Number(taken('wet', 0)), sea = taken('sea', '').split(',').map(Number), mist = taken('mist', '').split(',').map(Number);
+  if (!['morning', 'day', 'evening'].includes(hour) || !(wet >= 0) || ![1, 7].includes(sea.length) || ![1, 2].includes(mist.length)) throw new Error(usage);
   let lamps = 0;
   const l = rest.indexOf('--lamps');
   if (l >= 0) lamps = Number(rest.splice(l, 2)[1]);
@@ -337,7 +344,7 @@ export function sceneOptions(args) {
   if (rest.length < 3 || figures.some((f) => f.length < 2 || f.length > 3 || f.some((n) => !Number.isFinite(n))) || !(reach > 0)) throw new Error(usage);
   const o = options([rest[0], rest[1], rest[2], ...rest.slice(3)]);
   if (!o.eye) throw new Error('a scene needs --eye x,up,z and --at x,up,z (up from the ground or the water)');
-  return { ...o, scene: true, figures, reach, zenith, haze, air, lamps };
+  return { ...o, scene: true, figures, reach, zenith, haze, air, lamps, hour, wet, sea: sea.length === 7 ? sea : null, mist: mist.length === 2 ? mist : null };
 }
 
 export function options(args) {

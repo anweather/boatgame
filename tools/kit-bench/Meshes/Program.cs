@@ -47,20 +47,21 @@ public static class Program
 
     static int Scened(string folder, string key, float[][] given)
     {
+        if (key == HomeVillageMade.Key) HomeIslandGround.Fill();
         if (!TestGroundVillages.Keys.Contains(key))
         {
             Console.Error.WriteLine($"no settlement {key}: one of {string.Join(", ", TestGroundVillages.Keys)}");
             return 1;
         }
         float[] eye = given[0], at = given[1];
-        var scene = new Scene(key, new Vector2(eye[0], eye[2]), new Vector2(at[0], at[2]), given[2][0], given[2].Length > 1 ? given[2][1] : Scene.WholeAtLeast);
+        var scene = new Scene(key, new Vector2(eye[0], eye[2]), new Vector2(at[0], at[2]), given[2][0], given[2].Length > 1 ? given[2][1] : Scene.WholeAtLeast, given[2].Length > 2 ? (FolkHour)(int)given[2][2] : FolkHour.Day);
         Directory.CreateDirectory(folder);
         float[] Stood(float[] p) => new[] { p[0], scene.FloorAt(p[0], p[2]) + p[1], p[2] };
         Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new
         {
             eye = Stood(eye), at = Stood(at), water = scene.WaterLevel, lo = new[] { scene.lo.x, scene.lo.y, scene.lo.z }, hi = new[] { scene.hi.x, scene.hi.y, scene.hi.z },
             canopies = scene.canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(),
-            lamps = scene.lamps.Select(l => new { at = new[] { l.at.x, l.at.y, l.at.z }, l.size, l.look, colour = new[] { KitMesh.ColourOf(l.look).r, KitMesh.ColourOf(l.look).g, KitMesh.ColourOf(l.look).b } }).ToArray(),
+            lamps = scene.lamps.Select(l => new { at = new[] { l.at.x, l.at.y, l.at.z }, l.size, l.look, colour = l.look == CityLooks.Glow ? new[] { 1f, 0.6f, 0.25f } : new[] { KitMesh.ColourOf(l.look).r, KitMesh.ColourOf(l.look).g, KitMesh.ColourOf(l.look).b } }).ToArray(),
             figures = given.Skip(3).Select(f => new[] { f[0], scene.FloorAt(f[0], f[1]) + (f.Length > 2 ? f[2] : 0f), f[1] }).ToArray(),
         });
         return 0;
@@ -97,6 +98,7 @@ public static class Program
 
     static List<Thing> Houses(string key, string kind, int[] chosen, int count)
     {
+        if (key == HomeVillageMade.Key) HomeIslandGround.Fill();
         SettlementPlan plan;
         try { plan = TestGroundVillages.Plan(key); }
         catch (KeyNotFoundException) { throw new ArgumentException($"no village {key}: one of {string.Join(", ", TestGroundVillages.Keys)}"); }

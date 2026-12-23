@@ -1,0 +1,338 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// What the home village is made of beside its roofs, laid into building kit recipes: poles, lashings, a gourd lamp and a string of them, a jar, a basket, a heap, an old sail strung overhead, a net hung to dry with its floats, a row of split fish, an outrigger canoe, a fire on its stones, a coral boulder and a ring of them, planks, a carved seat; and the plants of its gardens and wall feet (banana, taro, fern, a flowering bush, ti), each a few leaves of the kit's grown skins, both faces drawn.
+public static class HomeParts
+{
+    public static float U(int seed, int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(seed, k, salt);
+
+    public static Vector3 Way(float degrees) => new(Mathf.Sin(degrees * Mathf.Deg2Rad), 0f, Mathf.Cos(degrees * Mathf.Deg2Rad));
+
+    public static void Bar(KitRecipe r, string look, Vector3 a, Vector3 b, float thick, SolidShape shape = SolidShape.Round) => StiltParts.Bar(r, look, a, b, thick, shape);
+
+    public static void Ring(KitRecipe r, string look, HomeRim rim, float y, float thick)
+    {
+        int n = Mathf.Max(14, Mathf.RoundToInt(rim.length / 0.9f));
+        for (int k = 0; k < n; k++) Bar(r, look, rim.At(rim.length * k / n, y), rim.At(rim.length * (k + 1) / n, y), thick);
+    }
+
+    public static void Face(GrownSkin g, Vector3 a, Vector3 b, Vector3 c, Vector3 n)
+    {
+        if (Vector3.Dot(Vector3.Cross(b - a, c - a), n) < 0f) (b, c) = (c, b);
+        int at = g.vertices.Count;
+        foreach (var p in new[] { a, b, c })
+        {
+            g.vertices.Add(p);
+            g.normals.Add(n);
+        }
+        foreach (int i in new[] { 0, 1, 2, 0, 2, 1 }) g.triangles.Add(at + i);
+    }
+
+    public static void Blade(Grown g, string look, Vector3 root, Vector3 way, float length, float wide, float bend, int parts = 4)
+    {
+        var skin = g.Of(look);
+        way = way.normalized;
+        var side = Vector3.Cross(Vector3.up, way);
+        side = side.sqrMagnitude < 1e-4f ? Vector3.right : side.normalized;
+        Vector3 At(float t) => root + way * (length * t) + Vector3.down * (bend * length * t * t);
+        for (int i = 0; i < parts; i++)
+        {
+            float t0 = (float)i / parts, t1 = (i + 1f) / parts;
+            Vector3 a = At(t0), b = At(t1), n = Vector3.Cross(b - a, side).normalized;
+            if (n.y < 0f) n = -n;
+            n = (n + Vector3.up * 0.5f).normalized;
+            float w0 = wide * Mathf.Sin(Mathf.PI * Mathf.Pow(t0 * 0.94f + 0.05f, 0.75f)), w1 = i == parts - 1 ? 0.01f : wide * Mathf.Sin(Mathf.PI * Mathf.Pow(t1 * 0.94f + 0.05f, 0.75f));
+            var fold = Vector3.up * (wide * 0.22f);
+            foreach (float s in new[] { -0.5f, 0.5f })
+            {
+                Face(skin, a, a + side * (s * w0) + fold * (w0 / wide), b, n);
+                Face(skin, b, a + side * (s * w0) + fold * (w0 / wide), b + side * (s * w1) + fold * (w1 / wide), n);
+            }
+        }
+    }
+
+    public static void Banana(KitRecipe r, Vector3 foot, float high, int seed)
+    {
+        r.Begin(KitPart.Post, CityLooks.LeafLight);
+        var g = new Grown(r);
+        var lean = Way(360f * U(seed, 1, 7701)) * (0.12f * high);
+        g.Tube(new[] { foot - Vector3.up * 0.1f, foot + lean * 0.3f + Vector3.up * (high * 0.35f), foot + lean + Vector3.up * (high * 0.72f) }, t => Mathf.Lerp(0.15f, 0.08f, t), 7, (_, j) => j % 2 == 0 ? CityLooks.LeafLight : CityLooks.OldPlait);
+        var top = foot + lean + Vector3.up * (high * 0.7f);
+        int n = 8;
+        for (int k = 0; k < n; k++)
+        {
+            float a = 360f * (k + 0.5f * U(seed, k, 7703)) / n, up = 0.5f + 0.95f * U(seed, k, 7705);
+            Blade(g, U(seed, k, 7707) < 0.5f ? CityLooks.LeafLight : CityLooks.Leaf, top, Way(a) + Vector3.up * up, high * (0.5f + 0.22f * U(seed, k, 7709)), high * 0.15f, 0.42f + 0.3f * U(seed, k, 7711), 6);
+        }
+        if (U(seed, 2, 7701) < 0.55f)
+        {
+            var hang = top + Way(360f * U(seed, 3, 7701)) * 0.28f;
+            Bar(r, CityLooks.LeafLight, top, hang + Vector3.down * 0.15f, 0.06f);
+            for (int k = 0; k < 3; k++) r.Add(SolidShape.Cone, k == 2 ? CityLooks.LeafLight : CityLooks.Saffron, hang + Vector3.down * (0.25f + 0.2f * k), new Vector3(0.36f - 0.05f * k, 0.24f, 0.36f - 0.05f * k), Quaternion.Euler(180f, 40f * k, 0f));
+        }
+    }
+
+    public static void Taro(KitRecipe r, Vector3 foot, float high, int seed)
+    {
+        var g = new Grown(r);
+        r.Begin(KitPart.Post, CityLooks.LeafLight);
+        for (int k = 0; k < 6; k++)
+        {
+            var way = Way(60f * k + 40f * U(seed, k, 7721));
+            float h = high * (0.6f + 0.4f * U(seed, k, 7723));
+            var top = foot + way * (0.24f * high + 0.12f) + Vector3.up * h;
+            Bar(r, CityLooks.LeafLight, foot, top, 0.03f, SolidShape.Box);
+            Blade(g, U(seed, k, 7725) < 0.35f ? CityLooks.LeafLight : U(seed, k, 7725) < 0.8f ? CityLooks.Leaf : CityLooks.LeafDeep, top - way * (0.16f * high), way + Vector3.down * 0.55f, high * 0.72f, high * 0.52f, 0.2f, 4);
+        }
+    }
+
+    public static void Fern(KitRecipe r, Vector3 foot, float high, int seed, string look = null)
+    {
+        var g = new Grown(r);
+        for (int k = 0; k < 9; k++)
+            Blade(g, look ?? (U(seed, k, 7731) < 0.5f ? CityLooks.Leaf : CityLooks.LeafDeep), foot, Way(40f * k + 30f * U(seed, k, 7733)) + Vector3.up * (0.7f + 0.9f * U(seed, k, 7735)), high * (0.9f + 0.4f * U(seed, k, 7737)), high * 0.24f, 0.55f, 3);
+    }
+
+    public static void Ti(KitRecipe r, Vector3 foot, float high, int seed)
+    {
+        r.Begin(KitPart.Post, CityLooks.TreeBark);
+        var top = foot + Vector3.up * (high * 0.5f) + Way(360f * U(seed, 1, 7741)) * 0.08f;
+        Bar(r, CityLooks.TreeBark, foot, top, 0.05f);
+        var g = new Grown(r);
+        for (int k = 0; k < 11; k++)
+            Blade(g, U(seed, k, 7743) < 0.55f ? CityLooks.FlameDeep : U(seed, k, 7743) < 0.8f ? CityLooks.LeafDeep : CityLooks.Flame, top, Way(33f * k * 1.7f) + Vector3.up * (0.4f + 1.2f * U(seed, k, 7745)), high * 0.55f, high * 0.12f, 0.35f, 3);
+    }
+
+    public static void Bush(KitRecipe r, Vector3 foot, Vector3 size, string flower, int seed)
+    {
+        var g = new Grown(r);
+        int n = Mathf.RoundToInt(90f * Mathf.Max(0.6f, size.x * size.y));
+        for (int k = 0; k < n; k++)
+        {
+            float a = 6.283f * U(seed, k, 7751), up = Mathf.Lerp(-0.25f, 1f, U(seed, k, 7753)), c = Mathf.Sqrt(Mathf.Max(0f, 1f - up * up)), deep = 0.7f + 0.35f * U(seed, k, 7755);
+            var way = new Vector3(Mathf.Cos(a) * c, up, Mathf.Sin(a) * c);
+            var at = foot + Vector3.up * (size.y * 0.42f) + Vector3.Scale(way, new Vector3(size.x * 0.5f, size.y * 0.55f, size.z * 0.5f)) * deep;
+            if (at.y < foot.y) at.y = foot.y + 0.03f;
+            float leaf = 0.2f + 0.1f * U(seed, k, 7757);
+            string look = flower != null && deep > 0.92f && U(seed, k, 7759) < 0.55f ? flower : U(seed, k, 7761) < 0.45f ? CityLooks.LeafDeep : U(seed, k, 7761) < 0.85f ? CityLooks.Leaf : CityLooks.LeafLight;
+            Card(g.Of(look), at, (way + Vector3.up * 0.35f).normalized, look == flower ? leaf * 0.75f : leaf, seed * 31 + k);
+        }
+    }
+
+    public static void Card(GrownSkin s, Vector3 at, Vector3 n, float size, int k)
+    {
+        var turn = Quaternion.Euler(360f * U(k, 1, 7771), 360f * U(k, 2, 7771), 360f * U(k, 3, 7771));
+        Vector3 u = turn * Vector3.right * (size * 0.5f), v = turn * Vector3.forward * (size * 0.34f);
+        Face(s, at - u, at + v, at + u, n);
+        Face(s, at - u, at + u, at - v, n);
+    }
+
+    public static void Lamp(KitRecipe r, Vector3 hook, float drop, int seed, float size = 1f)
+    {
+        var at = hook + Vector3.down * drop;
+        r.Begin(KitPart.Lashing, CityLooks.Rope);
+        if (drop > 0.35f * size) Bar(r, CityLooks.Rope, hook, at + Vector3.up * (0.3f * size), 0.022f, SolidShape.Box);
+        var g = new Grown(r);
+        Lathe(g, at, new[] { new Vector2(0.01f, 0.34f), new Vector2(0.035f, 0.3f), new Vector2(0.05f, 0.24f), new Vector2(0.115f, 0.17f), new Vector2(0.15f, 0.1f) }, size, 12, CityLooks.GourdSkin);
+        Lathe(g, at, new[] { new Vector2(0.182f, -0.02f), new Vector2(0.17f, -0.1f), new Vector2(0.11f, -0.17f), new Vector2(0.01f, -0.19f) }, size, 12, CityLooks.GourdSkin);
+        g.Sheet(12, 1, (i, j) => at + Way(30f * i) * ((j == 0 ? 0.182f : 0.15f) * size) + Vector3.up * ((j == 0 ? -0.02f : 0.1f) * size), (_, _) => CityLooks.GourdSkin, true, true, (i, _) => i % 3 != 0);
+        r.Glow(SolidShape.Round, CityLooks.Glow, at + Vector3.up * (0.03f * size), new Vector3(0.2f, 0.2f, 0.2f) * size, Quaternion.identity);
+    }
+
+    public static void Lathe(Grown g, Vector3 at, Vector2[] line, float size, int sides, string look) =>
+        g.Sheet(sides, line.Length - 1, (i, j) => at + Way(360f * i / sides) * (line[j].x * size) + Vector3.up * (line[j].y * size), (_, _) => look, true, line[0].y < line[^1].y);
+
+    public static void Lamps(KitRecipe r, Vector3 a, Vector3 b, float sag, int count, int seed, bool floats = true)
+    {
+        StiltParts.Line(r, a, b, sag, 0.03f, 8);
+        Vector3 P(float t) => Vector3.Lerp(a, b, t) + Vector3.down * (sag * 4f * t * (1f - t));
+        for (int k = 0; k < count; k++) Lamp(r, P((k + 0.5f) / count), 0.3f + 0.25f * U(seed, k, 7791), seed + k, 0.9f);
+        if (!floats) return;
+        int n = count * 3;
+        for (int k = 0; k < n; k++)
+            if (k % 3 != 1) r.Add(SolidShape.Round, U(seed, k, 7793) < 0.4f ? CityLooks.Coral : U(seed, k, 7793) < 0.7f ? CityLooks.Drift : CityLooks.Saffron, P((k + 0.5f) / n) + Vector3.down * 0.08f, new Vector3(0.13f, 0.13f, 0.13f), Quaternion.identity);
+    }
+
+    public static void Jar(KitRecipe r, Vector3 foot, float wide, float high, string look, int seed) => StiltParts.Jar(r, foot, wide, high, look, CityLooks.DarkWood, seed);
+
+    public static void Basket(KitRecipe r, Vector3 foot, float wide, float high, string with, int seed)
+    {
+        r.Begin(KitPart.Tub, CityLooks.Pandanus);
+        r.Add(SolidShape.Cone, CityLooks.Plait, foot + Vector3.up * (high * 0.2f), new Vector3(wide * 1.5f, high * 1.9f, wide * 1.5f), Quaternion.Euler(180f, 40f * U(seed, 1, 7801), 0f));
+        r.Add(SolidShape.Round, CityLooks.Pandanus, foot + Vector3.up * (high * 0.55f), new Vector3(wide, high * 0.9f, wide), Quaternion.Euler(0f, 30f, 0f));
+        r.Add(SolidShape.Round, CityLooks.DarkWood, foot + Vector3.up * high, new Vector3(wide * 1.08f, 0.05f, wide * 1.08f), Quaternion.identity);
+        if (with == null) return;
+        for (int k = 0; k < 7; k++)
+        {
+            var o = Way(51f * k) * (k == 0 ? 0f : wide * 0.27f);
+            r.Add(SolidShape.Dome, with, foot + o + Vector3.up * (high + (k == 0 ? wide * 0.22f : wide * 0.08f)), new Vector3(wide * 0.42f, wide * 0.36f, wide * 0.42f), Quaternion.Euler(12f * (k - 3), 50f * k, 0f));
+        }
+    }
+
+    public static void Coconuts(KitRecipe r, Vector3 foot, int count, int seed)
+    {
+        for (int k = 0; k < count; k++)
+        {
+            float a = 360f * U(seed, k, 7811), ring = k < count * 0.6f ? 0.42f * Mathf.Sqrt(U(seed, k, 7813)) : 0.18f * U(seed, k, 7813);
+            r.Add(SolidShape.Round, U(seed, k, 7815) < 0.3f ? CityLooks.LeafLight : CityLooks.TreeBark, foot + Way(a) * ring + Vector3.up * (k < count * 0.6f ? 0.11f : 0.29f), new Vector3(0.24f, 0.22f, 0.27f), Quaternion.Euler(0f, a, 0f));
+        }
+    }
+
+    public static void Sail(KitRecipe r, Vector3 a, Vector3 b, Vector3 c, float sag, string look, string stripe, int seed)
+    {
+        var g = new Grown(r);
+        const int n = 7;
+        var middle = (a + b + c) / 3f;
+        float wide = (b - a).magnitude;
+        Vector3 P(int i, int j)
+        {
+            float v = (float)j / n, u = (float)i / n;
+            var p = Vector3.Lerp(Vector3.Lerp(a, b, u), c, v);
+            float in_ = 27f * u * (1f - u) * (1f - v) * (1f - v) * (v + 0.12f), flap = 0.05f * wide * KitNoise.Noise(u * 3f + seed, v * 3f, 7821);
+            return p + Vector3.down * (sag * Mathf.Min(1.2f, in_) + flap * (1f - v));
+        }
+        g.Leaf(n, n, P, look);
+        if (stripe != null)
+        {
+            Vector3 Q(int i, float v) => P(i, 0) + (P(i, 1) - P(i, 0)) * (v * n) + Vector3.down * 0.025f;
+            g.Leaf(n, 1, (i, j) => Q(i, j == 0 ? 0.02f : 0.13f), stripe);
+            g.Leaf(1, n - 1, (i, j) => Vector3.Lerp(P(3, j), P(4, j), i == 0 ? 0.25f : 0.75f) + Vector3.down * 0.025f, stripe);
+        }
+        r.Begin(KitPart.Lashing, CityLooks.Rope);
+        for (int i = 0; i < n; i++) Bar(r, CityLooks.Rope, P(i, 0), P(i + 1, 0), 0.035f, SolidShape.Box);
+        for (int j = 0; j < n; j++) foreach (int e in new[] { 0, n }) Bar(r, CityLooks.Rope, P(e, j), P(e, j + 1), 0.03f, SolidShape.Box);
+        _ = middle;
+    }
+
+    public static void Net(KitRecipe r, Vector3 a, Vector3 b, float drop, float sag, int seed, float mesh = 0.3f)
+    {
+        var g = new Grown(r);
+        Vector3 P(float t, float h) => Vector3.Lerp(a, b, t) + Vector3.down * (sag * 4f * t * (1f - t) + h * drop * (0.85f + 0.15f * Mathf.Sin(t * 11f + seed)));
+        float l = Vector3.Distance(a, b);
+        int n = Mathf.Max(3, Mathf.RoundToInt(l / mesh)), m = Mathf.Max(2, Mathf.RoundToInt(drop / mesh));
+        var side = Vector3.Cross(Vector3.up, (b - a).normalized);
+        var skin = g.Of(CityLooks.OldPlait);
+        void Cord(Vector3 p, Vector3 q)
+        {
+            var up = Vector3.Cross(side, (q - p).normalized) * 0.011f;
+            Face(skin, p - up, p + up, q + up, side);
+            Face(skin, p - up, q + up, q - up, side);
+        }
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < m; j++)
+            {
+                float t0 = (float)i / n, t1 = (i + 1f) / n, h0 = (float)j / m, h1 = (j + 1f) / m;
+                Cord(P(t0, h0), P(t1, h1));
+                Cord(P(t1, h0), P(t0, h1));
+            }
+        r.Begin(KitPart.Lashing, CityLooks.Rope);
+        for (int i = 0; i < n; i++) Bar(r, CityLooks.Rope, P((float)i / n, 0f), P((i + 1f) / n, 0f), 0.035f, SolidShape.Box);
+        for (int i = 0; i <= n; i += 2) r.Add(SolidShape.Round, U(seed, i, 7831) < 0.3f ? CityLooks.Saffron : CityLooks.Drift, P((float)i / n, 0f), new Vector3(0.11f, 0.17f, 0.11f), Quaternion.FromToRotation(Vector3.up, (b - a).normalized));
+        for (int i = 1; i <= n; i += 3) r.Add(SolidShape.Dome, CityLooks.OldCoral, P((float)i / n, 1f), new Vector3(0.12f, 0.1f, 0.12f), Quaternion.identity);
+    }
+
+    public static void Fishes(KitRecipe r, Vector3 a, Vector3 b, int count, int seed)
+    {
+        StiltParts.Line(r, a, b, 0.05f, 0.028f, 4);
+        float turn = Mathf.Atan2((b - a).x, (b - a).z) * Mathf.Rad2Deg + 90f;
+        for (int k = 0; k < count; k++)
+        {
+            float t = (k + 0.5f) / count;
+            StiltParts.Fish(r, Vector3.Lerp(a, b, t) + Vector3.down * (0.05f * 4f * t * (1f - t)), 0.34f + 0.16f * U(seed, k, 7841), turn + 24f * (U(seed, k, 7843) - 0.5f), U(seed, k, 7845) < 0.6f ? CityLooks.Stockfish : CityLooks.Coral);
+        }
+    }
+
+    public static void Canoe(KitRecipe r, Vector3 at, float turn, float length, int seed, string band, bool rigged = false, bool float_ = true, float roll = 0f)
+    {
+        StiltParts.Canoe(r, at, turn, length, seed, false, U(seed, 1, 7851) < 0.5f ? CityLooks.TreeBark : CityLooks.DarkWood, true, roll, 0.85f);
+        var by = Quaternion.Euler(0f, turn, 0f);
+        Vector3 P(float x, float y, float z) => at + by * new Vector3(x, y, z);
+        float half = length * 0.5f;
+        if (band != null)
+            foreach (float e in new[] { -1f, 1f })
+            {
+                Bar(r, band, P(0f, 0.72f, e * (half - 0.32f)), P(0f, 1.04f, e * (half + 0.12f)), 0.15f);
+                r.Add(SolidShape.Dome, CityLooks.Coral, P(0f, 1.08f, e * (half + 0.12f)), new Vector3(0.16f, 0.14f, 0.16f), by);
+            }
+        if (float_ && Mathf.Abs(roll) < 20f)
+        {
+            foreach (float z in new[] { -0.2f, 0.2f }) Bar(r, CityLooks.Drift, P(-0.55f, 0.62f, z * length), P(1.75f, 0.42f, z * length), 0.08f);
+            Bar(r, CityLooks.Drift, P(1.62f, 0.12f, -0.36f * length), P(1.62f, 0.12f, 0.34f * length), 0.2f, SolidShape.Smooth);
+            Bar(r, CityLooks.Drift, P(1.62f, 0.12f, 0.34f * length), P(1.62f, 0.34f, 0.42f * length), 0.13f);
+            foreach (float z in new[] { -0.2f, 0.2f }) foreach (float s in new[] { -0.09f, 0.09f }) Bar(r, CityLooks.Rope, P(1.62f + s, 0.15f, z * length), P(1.62f, 0.46f, z * length), 0.03f, SolidShape.Box);
+        }
+        if (!rigged) return;
+        var tack = P(0f, 0.8f, half * 0.62f);
+        Vector3 up = P(0.1f, length * 0.86f, -half * 0.12f), clew = P(0.5f, length * 0.3f, -half * 1.02f);
+        Bar(r, CityLooks.Drift, P(0f, 0.3f, half * 0.12f), P(0.05f, length * 0.62f, half * 0.2f), 0.09f);
+        Bar(r, CityLooks.Drift, tack, up, 0.08f);
+        Bar(r, CityLooks.Drift, tack, clew, 0.07f);
+        Sail(r, up, clew, tack, 0.18f, CityLooks.Pandanus, band, seed);
+    }
+
+    public static void Boulders(KitRecipe r, Func<float, Vector3> at, float length, float size, int seed, string look = null)
+    {
+        var g = new Grown(r);
+        r.Begin(KitPart.Footing, CityLooks.Coral);
+        int k = 0;
+        for (float s = 0f; s < length; k++)
+        {
+            float wide = size * (0.7f + 0.6f * U(seed, k, 7861));
+            var p = at(s + wide * 0.5f);
+            CapGrowth.Boulder(g, p, new Vector3(wide * 0.56f, size * (0.42f + 0.25f * U(seed, k, 7863)), size * 0.42f), 360f * U(seed, k, 7865), seed * 17 + k, look ?? (U(seed, k, 7867) < 0.6f ? CityLooks.Coral : CityLooks.OldCoral));
+            s += wide;
+        }
+    }
+
+    public static void Fire(KitRecipe r, Vector3 at, float wide, int seed, bool burning = true)
+    {
+        Boulders(r, s => at + Way(s / (wide * 0.5f) * Mathf.Rad2Deg) * (wide * 0.5f), Mathf.PI * wide * 0.98f, wide * 0.24f, seed, CityLooks.OldCoral);
+        r.Begin(KitPart.Floor, CityLooks.Soot);
+        r.Add(SolidShape.Dome, CityLooks.Soot, at + Vector3.up * 0.02f, new Vector3(wide * 0.86f, wide * 0.16f, wide * 0.86f), Quaternion.identity);
+        for (int k = 0; k < 6; k++)
+        {
+            var way = Way(60f * k + 30f * U(seed, k, 7871));
+            Bar(r, k % 2 == 0 ? CityLooks.Soot : CityLooks.TreeBark, at + way * (wide * 0.44f) + Vector3.up * 0.1f, at + way * 0.04f + Vector3.up * (wide * 0.34f), wide * 0.09f);
+        }
+        if (!burning) return;
+        var g = new Grown(r);
+        for (int k = 0; k < 9; k++)
+        {
+            float a = 137f * k, high = wide * (0.55f + 0.5f * U(seed, k, 7873)) * (k == 0 ? 1.25f : 1f);
+            var foot = at + Way(a) * (wide * 0.15f * (k == 0 ? 0f : 1f)) + Vector3.up * 0.08f;
+            var bend = Way(a + 70f) * (wide * 0.12f);
+            g.Tube(new[] { foot, foot + Vector3.up * (high * 0.35f) + bend * 0.4f, foot + Vector3.up * (high * 0.7f) - bend * 0.3f, foot + Vector3.up * high + bend * 0.5f }, t => wide * 0.13f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.25f + 0.75f * t)) + 0.004f, 6, (_, j) => j < 2 ? CityLooks.HomeFlameLow : CityLooks.HomeFlameHigh);
+        }
+        r.Glow(SolidShape.Round, CityLooks.Glow, at + Vector3.up * (wide * 0.45f), new Vector3(wide * 0.34f, wide * 0.42f, wide * 0.34f), Quaternion.identity);
+    }
+
+    public static void Seat(KitRecipe r, Vector3 at, float turn, float half, float thick, int seed)
+    {
+        var by = Quaternion.Euler(0f, turn, 0f);
+        r.Begin(KitPart.Plank, CityLooks.Drift);
+        r.Add(SolidShape.Smooth, CityLooks.Drift, at + Vector3.up * (thick * 0.5f), new Vector3(thick, half * 2f, thick), by * Quaternion.Euler(90f, 0f, 0f));
+        foreach (float e in new[] { -1f, 1f })
+        {
+            r.Add(SolidShape.Smooth, CityLooks.HomeStraw, at + by * new Vector3(0f, thick * 0.5f, e * half), new Vector3(thick * 0.86f, 0.04f, thick * 0.86f), by * Quaternion.Euler(90f, 0f, 0f));
+            r.Add(SolidShape.Dome, CityLooks.OldCoral, at + by * new Vector3(0f, 0.02f, e * half * 0.6f), new Vector3(thick * 1.5f, thick * 0.5f, thick * 0.8f), by);
+        }
+        if (U(seed, 1, 7881) < 0.7f) r.Add(SolidShape.Box, U(seed, 2, 7881) < 0.5f ? CityLooks.Pandanus : CityLooks.Saffron, at + by * new Vector3(0f, thick + 0.005f, half * 0.3f * (U(seed, 3, 7881) - 0.5f)), new Vector3(thick * 1.15f, 0.025f, half * 0.8f), by);
+    }
+
+    public static void Deck(KitRecipe r, Vector3 from, Vector3 to, float wide, float thick, int seed)
+    {
+        r.Begin(KitPart.Decking, CityLooks.Drift);
+        var way = to - from;
+        float l = way.magnitude;
+        way /= l;
+        var side = Vector3.Cross(Vector3.up, way);
+        int n = Mathf.RoundToInt(l / 0.27f);
+        for (int k = 0; k < n; k++)
+        {
+            var at = from + way * (l * (k + 0.5f) / n) + Vector3.down * (thick * 0.5f + 0.012f * U(seed, k, 7891));
+            float w = wide * 0.5f + 0.09f * U(seed, k, 7893);
+            StiltParts.Slat(r, U(seed, k, 7895) < 0.18f ? CityLooks.WornPlank : U(seed, k, 7895) < 0.3f ? CityLooks.HomeGrey : CityLooks.Drift, at - side * w, at + side * (wide * 0.5f + 0.09f * U(seed, k, 7897)), l / n * 0.94f, thick, Vector3.up);
+        }
+    }
+}

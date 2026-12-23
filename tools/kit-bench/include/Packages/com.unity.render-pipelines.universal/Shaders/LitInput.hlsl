@@ -281,13 +281,25 @@ half3 BenchAir(float3 way)
 half3 BenchHazed(half3 color, float3 at)
 {
     float3 to = at - _WorldSpaceCameraPos;
-    float far = _BenchHaze.x > 0.0 ? 1.0 - exp(-max(length(to) - _BenchHaze.y, 0.0) / _BenchHaze.x) : 0.0;
+    float away = length(to), far = _BenchHaze.x > 0.0 ? 1.0 - exp(-max(away - _BenchHaze.y, 0.0) / _BenchHaze.x) : 0.0;
+    if (_BenchHaze.z > 0.0)
+    {
+        float a = exp(-max(_WorldSpaceCameraPos.y, 0.0) / _BenchHaze.z), b = exp(-max(at.y, 0.0) / _BenchHaze.z), rise = at.y - _WorldSpaceCameraPos.y;
+        float mean = abs(rise) > 0.05 ? abs((a - b) * _BenchHaze.z / rise) : a;
+        far = 1.0 - (1.0 - far) * exp(-mean * max(away - 4.0, 0.0) / _BenchHaze.w);
+    }
     float3 level = normalize(float3(to.x, abs(to.y) * 0.25 + 0.001, to.z));
     return far > 0.0 ? lerp(color, BenchAir(level), far) : color;
 }
 
 half4 UniversalFragmentPBR(InputData i, SurfaceData s)
 {
+    if (_BenchCounts.w > 0.0)
+    {
+        float up = saturate(i.normalWS.y * 1.3);
+        s.albedo *= lerp(1.0, 0.62, _BenchCounts.w * (0.45 + 0.55 * up));
+        s.smoothness = max(s.smoothness, _BenchCounts.w * (0.35 + 0.5 * up));
+    }
     BRDFData b;
     InitializeBRDFData(s, b);
     AmbientOcclusionFactor ao = CreateAmbientOcclusionFactor(i, s);

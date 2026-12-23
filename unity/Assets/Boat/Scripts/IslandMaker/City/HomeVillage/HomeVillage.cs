@@ -241,6 +241,7 @@ public static class HomeVillage
         var wright = plan.huts[HomeVillageData.Boatwright];
         var shed = plan.huts[HomeVillageData.Shed];
         Lead(plan, HomeWayKind.Shed, "from the boatwright's door to the canoe shed", wright.index, 0.8f, wright.DoorOut, shed.at - shed.Front * (shed.deep * 0.5f + 0.6f));
+        Lead(plan, HomeWayKind.Shore, "Net Lane, from the hill path to the bay", HomeVillageData.FisherFamily, 1f, site.At(-18.3f, -11.6f), site.At(-18.6f, 10.4f));
         foreach (var s in plan.shore)
         {
             if (s.kind != HomeShoreKind.Canoe || s.hut < 0 || s.hut == HomeVillageData.Boatwright) continue;

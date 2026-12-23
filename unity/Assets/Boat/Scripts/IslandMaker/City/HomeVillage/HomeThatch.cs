@@ -1,0 +1,277 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// The island people's roofs and walls as grown skins for the building kit: a rim (a rectangle with rounded corners, a circle when it has no sides) walked by its length, a bell of thatch over it (its eaves flared, its body steep, its top round, its long ridge arched like an upturned hull, a brow lifted over the door) laid in thick ragged courses of palm leaf with a lining, rafters and purlins under them, and a wall of posts with woven mats between, some shut, some rolled up, some propped out.
+public sealed class HomeRim
+{
+    readonly List<(float run, Vector2 share, Vector2 way)> at = new();
+    public readonly float lx, lz, r, length;
+
+    public HomeRim(float halfWide, float halfDeep, float round)
+    {
+        r = Mathf.Min(round, Mathf.Min(halfWide, halfDeep));
+        lx = halfWide - r;
+        lz = halfDeep - r;
+        const int each = 10;
+        float run = 0f;
+        Vector2 was = default;
+        void Put(Vector2 share, float angle)
+        {
+            var way = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle));
+            var p = new Vector2(share.x * lx, share.y * lz) + way * r;
+            if (at.Count > 0) run += (p - was).magnitude;
+            was = p;
+            at.Add((run, share, way));
+        }
+        Put(new Vector2(0f, 1f), 0f);
+        foreach (var (sx, sz, from) in new[] { (1f, 1f, 0f), (1f, -1f, 0.5f), (-1f, -1f, 1f), (-1f, 1f, 1.5f) })
+            for (int k = 0; k <= each; k++) Put(new Vector2(sx, sz), Mathf.PI * (from + 0.5f * k / each));
+        Put(new Vector2(0f, 1f), 2f * Mathf.PI);
+        length = run;
+    }
+
+    public (Vector2 share, Vector2 way) Of(float run)
+    {
+        run = Mathf.Repeat(run, length);
+        int lo = 0, hi = at.Count - 1;
+        while (hi - lo > 1)
+        {
+            int mid = (lo + hi) / 2;
+            if (at[mid].run <= run) lo = mid;
+            else hi = mid;
+        }
+        float t = Mathf.InverseLerp(at[lo].run, at[hi].run, run);
+        return (Vector2.Lerp(at[lo].share, at[hi].share, t), Vector2.Lerp(at[lo].way, at[hi].way, t).normalized);
+    }
+
+    public Vector3 At(float run, float y, float out_ = 0f)
+    {
+        var (share, way) = Of(run);
+        return new Vector3(share.x * lx + way.x * (r + out_), y, share.y * lz + way.y * (r + out_));
+    }
+}
+
+public sealed class HomeRoof
+{
+    static readonly Vector2[] Bell = { new(0f, 0f), new(0.2f, 0.1f), new(0.37f, 0.34f), new(0.56f, 0.64f), new(0.79f, 0.89f), new(1f, 1f) };
+
+    public readonly HomeRim rim;
+    public readonly float eaves, rise, arch, brow, browHalf, age;
+    public readonly int seed;
+
+    public HomeRoof(HomeRim rim, float eaves, float rise, float arch, float brow, float browHalf, float age, int seed)
+    {
+        this.rim = rim;
+        this.eaves = eaves;
+        this.rise = rise;
+        this.arch = arch;
+        this.brow = brow;
+        this.browHalf = browHalf;
+        this.age = age;
+        this.seed = seed;
+    }
+
+    static Vector2 Along(float v)
+    {
+        float f = Mathf.Clamp01(v) * (Bell.Length - 1);
+        int i = Mathf.Min((int)f, Bell.Length - 2);
+        Vector2 a = Bell[Mathf.Max(0, i - 1)], b = Bell[i], c = Bell[i + 1], d = Bell[Mathf.Min(Bell.Length - 1, i + 2)];
+        float t = f - i;
+        return 0.5f * (2f * b + (c - a) * t + (2f * a - 5f * b + 4f * c - d) * (t * t) + (3f * b - a - 3f * c + d) * (t * t * t));
+    }
+
+    public Vector3 At(float run, float v, float proud = 0f)
+    {
+        var (share, way) = rim.Of(run);
+        var p = Along(v);
+        float left = 1f - p.x, lx = rim.lx * Mathf.Lerp(1f, 0.82f, v), reach = rim.r * left + 0.06f;
+        float x = share.x * lx + way.x * reach, z = share.y * rim.lz * left + way.y * reach;
+        float keel = rim.lx > 0.01f ? 1f - Mathf.Pow(Mathf.Clamp01(Mathf.Abs(x) / (rim.lx + rim.r)), 2f) : 0f;
+        float y = eaves + rise * p.y + arch * keel * v;
+        y -= 0.05f * (1f - v) * KitNoise.Noise(run * 0.7f, seed * 1.7f, 7601);
+        if (way.y > 0f) y += brow * Mathf.Exp(-Mathf.Pow(x / browHalf, 4f)) * Mathf.Pow(Mathf.Clamp01(1f - v * 2.2f), 1.5f) * way.y;
+        var up = new Vector3(way.x * 0.75f, 0.66f, way.y * 0.75f);
+        return new Vector3(x, y, z) + up * proud;
+    }
+
+    public float VAt(float reachLeft)
+    {
+        float lo = 0f, hi = 1f;
+        for (int k = 0; k < 16; k++)
+        {
+            float mid = (lo + hi) * 0.5f;
+            if (1f - Along(mid).x > reachLeft) lo = mid;
+            else hi = mid;
+        }
+        return lo;
+    }
+
+    public static float DropOver(float reachLeft, float rise)
+    {
+        float lo = 0f, hi = 1f;
+        for (int k = 0; k < 16; k++)
+        {
+            float mid = (lo + hi) * 0.5f;
+            if (1f - Along(mid).x > reachLeft) lo = mid;
+            else hi = mid;
+        }
+        return Along(lo).y * rise;
+    }
+
+    float U(int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(seed, k, salt);
+
+    string Look(float run, float v, int k)
+    {
+        float patch = 0.5f + 0.5f * KitNoise.Noise(run * 0.45f + seed * 3.1f, v * 4f, 7603) + 0.35f * (U(k, 7605) - 0.5f), old = age + 0.12f * (1f - v);
+        return patch < old - 0.35f ? CityLooks.HomeGrey : patch < old + 0.3f ? CityLooks.HomeThatch : CityLooks.HomeStraw;
+    }
+
+    void Course(Grown g, float v0, float v1, float each, float thick, float ragged, int salt)
+    {
+        int n = Mathf.Max(12, Mathf.RoundToInt(rim.length / each));
+        float slope = Mathf.Max(0.5f, (At(0f, 1f) - At(0f, 0f)).magnitude);
+        Vector3 P(int i, int j)
+        {
+            float run = rim.length * (i % n) / n, down = ragged * U(i % n + salt * 131, 7607) / slope;
+            return j switch
+            {
+                0 => At(run, v0 - down * 0.4f, -0.01f),
+                1 => At(run, v0 - down, thick * (0.75f + 0.5f * U(i % n + salt * 57, 7609))),
+                2 => At(run, Mathf.Lerp(v0, v1, 0.5f), thick * 0.62f),
+                _ => At(run, v1, 0.01f),
+            };
+        }
+        g.Sheet(n, 3, P, (i, j) => j == 0 ? CityLooks.HomeDark : Look(rim.length * i / n, v0, i + salt * 211), true, true);
+    }
+
+    public void Lay(KitRecipe r, float course = 0.34f)
+    {
+        float slope = 0f;
+        for (int i = 0; i < 12; i++) slope += (At(rim.length * 0.25f, (i + 1f) / 12f) - At(rim.length * 0.25f, i / 12f)).magnitude;
+        int rows = Mathf.Max(5, Mathf.RoundToInt(slope / course));
+        r.Begin(KitPart.Pitch, CityLooks.HomeThatch);
+        var whole = new Grown(r) { shown = GrownShown.Whole };
+        for (int c = 0; c < rows; c++) Course(whole, (float)c / rows, Mathf.Min(1f, (c + 1.5f) / rows), 0.2f, c == 0 ? 0.17f : 0.11f, c == 0 ? 0.26f : 0.13f, c);
+        var plain = new Grown(r) { shown = GrownShown.Plain };
+        for (int c = 0; c < 4; c++) Course(plain, c / 4f, Mathf.Min(1f, (c + 1.2f) / 4f), 0.8f, 0.14f, 0.2f, c);
+        Ridge(r);
+        Under(r);
+    }
+
+    void Ridge(KitRecipe r)
+    {
+        var g = new Grown(r);
+        float half = rim.lx * 0.82f + 0.25f, top = At(rim.length * 0.25f, 1f).y;
+        if (rim.lx < 0.3f)
+        {
+            float y = At(0f, 1f).y;
+            g.Tube(new[] { new Vector3(0f, y - 0.25f, 0f), new Vector3(0f, y + 0.12f, 0f), new Vector3(0f, y + 0.42f, 0f), new Vector3(0f, y + 0.6f, 0f) }, t => Mathf.Lerp(0.34f, 0.07f, Mathf.Pow(t, 0.7f)), 9, (_, _) => CityLooks.HomeStraw);
+            foreach (float h in new[] { 0.08f, 0.3f }) r.Add(SolidShape.Round, CityLooks.Rope, new Vector3(0f, y + h, 0f), new Vector3(0.5f - 0.75f * h, 0.07f, 0.5f - 0.75f * h), Quaternion.identity);
+            return;
+        }
+        const int n = 12;
+        var path = new Vector3[n + 1];
+        for (int i = 0; i <= n; i++)
+        {
+            float t = 2f * i / n - 1f, x = t * half;
+            path[i] = new Vector3(x, eaves + rise + arch * (1f - Mathf.Pow(Mathf.Abs(x) / (rim.lx + rim.r), 2f)) + 0.1f + 0.2f * Mathf.Pow(Mathf.Abs(t), 6f), 0f);
+        }
+        g.Tube(path, t => 0.2f + 0.05f * Mathf.Sin(Mathf.PI * t), 8, (_, _) => CityLooks.HomeStraw);
+        r.Begin(KitPart.Lashing, CityLooks.Drift);
+        for (int i = 1; i < n; i++)
+            foreach (float s in new[] { -1f, 1f }) HomeParts.Bar(r, CityLooks.Drift, path[i] + new Vector3(0.06f * s, 0.26f, -0.2f * s), path[i] + new Vector3(-0.05f * s, -0.34f, 0.52f * s), 0.05f);
+        _ = top;
+    }
+
+    void Under(KitRecipe r)
+    {
+        var g = new Grown(r) { within = true, shown = GrownShown.Whole };
+        int n = Mathf.Max(14, Mathf.RoundToInt(rim.length / 0.7f));
+        g.Sheet(n, 9, (i, j) => At(rim.length * (i % n) / n, j / 9f * 0.985f, -0.09f), (i, j) => (i * 5 + j * 3) % 7 < 3 ? CityLooks.HomeStraw : CityLooks.HomeThatch, true);
+        r.Begin(KitPart.Beam, CityLooks.Drift);
+        int rafters = Mathf.Max(10, Mathf.RoundToInt(rim.length / 0.95f));
+        for (int k = 0; k < rafters; k++)
+        {
+            float run = rim.length * k / rafters;
+            Vector3 was = At(run, 0.05f, -0.16f);
+            foreach (float v in new[] { 0.28f, 0.52f, 0.76f, 0.97f })
+            {
+                var next = At(run, v, -0.16f);
+                HomeParts.Bar(r, CityLooks.Drift, was, next, 0.075f);
+                was = next;
+            }
+        }
+        foreach (float v in new[] { 0.2f, 0.42f, 0.66f })
+        {
+            int m = Mathf.Max(12, rafters);
+            for (int k = 0; k < m; k++) HomeParts.Bar(r, CityLooks.DarkWood, At(rim.length * k / m, v, -0.22f), At(rim.length * (k + 1) / m, v, -0.22f), 0.055f);
+        }
+        foreach (float x in rim.lx > 1.2f ? new[] { -0.55f * rim.lx, 0.55f * rim.lx } : new[] { 0f }) r.canopies.Add(new KitCanopy(new Vector3(x, eaves + 0.3f, 0f), (rim.lx > 1.2f ? 1.1f : 1f) * (rim.r + rim.lz)));
+    }
+}
+
+public enum HomeBay { Shut, Rolled, Propped, Open }
+
+public static class HomeWall
+{
+    public static void Lay(KitRecipe r, HomeRim rim, float from, float top, float doorWide, float doorHigh, Func<int, int, HomeBay> bay, string band, int seed)
+    {
+        float left = rim.length - doorWide, half = doorWide * 0.5f;
+        int n = Mathf.Max(4, Mathf.RoundToInt(left / 1.2f));
+        float each = left / n;
+        var g = new Grown(r);
+        void Panel(float a, float b, float lo, float hi, Func<int, string> look, float proud = 0f)
+        {
+            if (hi - lo < 0.03f) return;
+            int m = Mathf.Max(1, Mathf.CeilToInt((b - a) / 0.4f)), rows = Mathf.Max(1, Mathf.RoundToInt((hi - lo) / 0.3f));
+            for (int s = 0; s < 2; s++)
+            {
+                float o = proud + (s == 0 ? 0.02f : -0.02f);
+                g.Sheet(m, rows, (i, j) => rim.At(Mathf.Lerp(a, b, (float)i / m), Mathf.Lerp(lo, hi, (float)j / rows), o), (_, j) => look(j), false, s == 0);
+            }
+        }
+        string Weave(int j) => ((j + seed) & 3) switch { 0 => CityLooks.Plait, 2 => CityLooks.OldPlait, _ => CityLooks.Pandanus };
+        for (int k = 0; k <= n; k++)
+        {
+            float s = half + k * each;
+            bool jamb = k == 0 || k == n;
+            var foot = rim.At(s, from - 0.05f);
+            KitParts.Post(r, CityLooks.Drift, foot, top - from + 0.1f, jamb ? 0.17f : 0.13f);
+            var on = rim.At(s, top - 0.16f);
+            r.Add(SolidShape.Round, CityLooks.Rope, on, new Vector3(0.19f, 0.13f, 0.19f), Quaternion.identity);
+            if (k == n) break;
+            float a = s + 0.04f, b = s + each - 0.04f;
+            var kind = bay(k, n);
+            float knee = kind == HomeBay.Shut ? top - 0.02f : from + (kind == HomeBay.Open ? 0.32f : 0.78f);
+            Panel(a, b, from, knee, Weave);
+            Slab(r, rim, a, b, from + 0.05f, 0.1f, CityLooks.DarkWood);
+            Slab(r, rim, a, b, Mathf.Min(knee, top - 0.45f), 0.07f, CityLooks.Drift);
+            var (_, way) = rim.Of((a + b) * 0.5f);
+            var outward = new Vector3(way.x, 0f, way.y);
+            if (kind == HomeBay.Rolled)
+            {
+                HomeParts.Bar(r, CityLooks.Pandanus, rim.At(a, top - 0.36f, 0.1f), rim.At(b, top - 0.36f, 0.1f), 0.2f);
+                foreach (float t in new[] { 0.25f, 0.75f }) r.Add(SolidShape.Round, CityLooks.Rope, Vector3.Lerp(rim.At(a, top - 0.36f, 0.1f), rim.At(b, top - 0.36f, 0.1f), t), new Vector3(0.23f, 0.05f, 0.23f), Quaternion.FromToRotation(Vector3.up, (rim.At(b, 0f) - rim.At(a, 0f)).normalized));
+            }
+            if (kind == HomeBay.Propped)
+            {
+                Vector3 h0 = rim.At(a, top - 0.3f, 0.06f), h1 = rim.At(b, top - 0.3f, 0.06f), low = outward * 0.62f + Vector3.down * 0.62f;
+                g.Leaf(2, 2, (i, j) => Vector3.Lerp(h0, h1, i / 2f) + low * (j / 2f), CityLooks.Pandanus, CityLooks.OldPlait);
+                HomeParts.Bar(r, CityLooks.Drift, h0 + low, h1 + low, 0.05f);
+                HomeParts.Bar(r, CityLooks.Drift, rim.At((a + b) * 0.5f, knee, 0.03f), (h0 + h1) * 0.5f + low, 0.04f);
+            }
+            if (band != null) Panel(a, b, top - 0.24f, top - 0.04f, _ => band, 0.03f);
+        }
+        float lintel = from + doorHigh;
+        HomeParts.Bar(r, CityLooks.DarkWood, rim.At(-half, lintel + 0.07f, 0.02f), rim.At(half, lintel + 0.07f, 0.02f), 0.15f);
+        if (top - lintel > 0.2f) Panel(-half, half, lintel + 0.12f, top, Weave);
+        HomeParts.Ring(r, CityLooks.Drift, rim, top, 0.12f);
+    }
+
+    static void Slab(KitRecipe r, HomeRim rim, float a, float b, float y, float thick, string look)
+    {
+        int m = Mathf.Max(1, Mathf.CeilToInt((b - a) / 0.7f));
+        for (int i = 0; i < m; i++) HomeParts.Bar(r, look, rim.At(Mathf.Lerp(a, b, (float)i / m), y, 0.02f), rim.At(Mathf.Lerp(a, b, (i + 1f) / m), y, 0.02f), thick);
+    }
+}

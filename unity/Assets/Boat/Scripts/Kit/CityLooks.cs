@@ -80,8 +80,9 @@ public static class CityLooks
     public const string Thatch = "kit.thatch", Pole = "kit.pole", Log = "kit.log", Mat = "kit.mat", Plait = "kit.plait", OldPlait = "kit.oldplait", Rubble = "kit.rubble", Net = "kit.net", Damp = "kit.damp", Mossed = "kit.mossed", Dulled = "kit.dulled", Spattered = "kit.splash", Slate = "kit.slate", Turf = "kit.turf", Limewash = "kit.limewash", OldLimewash = "kit.oldlimewash", Cob = "kit.cob", OldThatch = "kit.oldthatch", OldLog = "kit.oldlog", Ember = "kit.ember", EarthFloor = "kit.earthfloor", Lining = "kit.lining", OldPlank = "kit.oldplank", Soot = "kit.soot", Linen = "kit.linen", Madder = "kit.madder", Woad = "kit.woad", Smoked = "kit.smoked", Stockfish = "kit.stockfish";
     public const string RedBoard = "kit.redboard", OchreBoard = "kit.ochreboard", WhiteBoard = "kit.whiteboard";
     public const string CapSkin = "kit.capskin", CapCrown = "kit.capcrown", CapRim = "kit.caprim", CapGill = "kit.capgill", CapFoot = "kit.capfoot", MilkPool = "kit.milkpool", CapBrown = "kit.capbrown";
+    public const string HomeStraw = "kit.homestraw", HomeThatch = "kit.homethatch", HomeGrey = "kit.homegrey", HomeDark = "kit.homedark", Drift = "kit.drift", DarkWood = "kit.darkwood", Coral = "kit.coral", OldCoral = "kit.oldcoral", Saffron = "kit.saffron", Pandanus = "kit.pandanus", Indigo = "kit.indigo", Flame = "kit.flame", FlameDeep = "kit.flamedeep", FlameGold = "kit.flamegold", Leaf = "kit.leaf", LeafLight = "kit.leaflight", LeafDeep = "kit.leafdeep", TreeBark = "kit.treebark", GourdSkin = "kit.gourdskin", HomeFlameLow = "kit.homeflamelow", HomeFlameHigh = "kit.homeflamehigh";
     public const string Missing = "kit.missing";
-    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown };
+    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, HomeStraw, HomeThatch, HomeGrey, HomeDark, Drift, DarkWood, Coral, OldCoral, Saffron, Pandanus, Indigo, Flame, FlameDeep, FlameGold, Leaf, LeafLight, LeafDeep, TreeBark, GourdSkin, HomeFlameLow, HomeFlameHigh };
 
     static readonly Dictionary<string, (KitLook paint, TintRatio layer)> shared = new()
     {
@@ -131,6 +132,27 @@ public static class CityLooks
         { CapGill, (KitLook.Earth, T(1.28, 1.16, 1.3)) },
         { CapFoot, (KitLook.Earth, T(1.06, 1.04, 1.12)) },
         { CapBrown, (KitLook.Shell, T(0.58, 0.41, 0.29)) },
+        { HomeStraw, (KitLook.Thatch, T(1.08, 1.06, 1.0)) },
+        { HomeThatch, (KitLook.Thatch, T(0.89, 0.855, 0.83)) },
+        { HomeGrey, (KitLook.Thatch, T(0.743, 0.79, 1.055)) },
+        { HomeDark, (KitLook.Thatch, T(0.486, 0.435, 0.47)) },
+        { Drift, (KitLook.Log, T(1.476, 1.697, 2.0)) },
+        { DarkWood, (KitLook.Log, T(0.714, 0.606, 0.54)) },
+        { Coral, (KitLook.Stone, T(2.105, 2.08, 2.0)) },
+        { OldCoral, (KitLook.Stone, T(1.63, 1.65, 1.57)) },
+        { Saffron, (KitLook.Cloth, T(1.0, 0.713, 0.189)) },
+        { Pandanus, (KitLook.Mat, T(1.333, 1.4, 1.485)) },
+        { Indigo, (KitLook.Cloth, T(0.172, 0.276, 0.568)) },
+        { Flame, (KitLook.Cloth, T(1.0, 0.23, 0.095)) },
+        { FlameDeep, (KitLook.Cloth, T(0.796, 0.115, 0.081)) },
+        { FlameGold, (KitLook.Cloth, T(1.054, 0.517, 0.162)) },
+        { Leaf, (KitLook.Flax, T(1.1, 1.05, 1.0)) },
+        { LeafLight, (KitLook.Flax, T(2.0, 1.474, 1.54)) },
+        { LeafDeep, (KitLook.Flax, T(0.5, 0.58, 0.69)) },
+        { TreeBark, (KitLook.Log, T(1.095, 1.24, 1.5)) },
+        { GourdSkin, (KitLook.Resin, T(1.0, 1.11, 2.5)) },
+        { HomeFlameLow, (KitLook.Cloth, T(1.07, 0.9, 0.45)) },
+        { HomeFlameHigh, (KitLook.Cloth, T(1.07, 0.52, 0.12)) },
         { MilkPool, (KitLook.Resin, T(0.8, 1.44, 7.4)) },
     };
 

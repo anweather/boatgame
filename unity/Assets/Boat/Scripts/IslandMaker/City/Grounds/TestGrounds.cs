@@ -59,7 +59,7 @@ public readonly struct TestPalette
 
 public enum TestTreeKind { Conifer, Broadleaf, Snag, Log, Shrub, Mat, Hedge }
 
-public enum TestSpecies { Spruce, Pine, Larch, Oak, Beech, Birch, Alder, Holly, Gorse, Mangrove }
+public enum TestSpecies { Spruce, Pine, Larch, Oak, Beech, Birch, Alder, Holly, Gorse, Mangrove, Palm, Breadfruit }
 
 public readonly struct TestTree
 {
@@ -117,6 +117,8 @@ public static class TestGrounds
     public static ITestGround Current { get; private set; } = all[Valley];
 
     public static IEnumerable<string> Keys => all.Keys;
+
+    public static void Add(string key, ITestGround ground) => all[key] = ground;
 
     public static ITestGround Of(string key) => all.TryGetValue(key, out var g) ? g : null;
 

@@ -50,7 +50,7 @@ float4 BenchWater(Varyings input) : SV_Target
     float facing = saturate(dot(-ray, normalize(float3(normal.x * 0.4, 1.0, normal.z * 0.4))));
     float fresnel = 0.03 + 0.97 * pow(1.0 - facing, 5.0);
     float sun = saturate(_BenchSunWay.y) * 0.6 + 0.25;
-    float3 body = lerp(_BenchShallow.rgb, _BenchDeep.rgb, saturate(deep / 1.3)) * (_BenchSunLight.rgb * sun * 0.7 + _BenchHorizon.rgb * 0.5);
+    float3 body = lerp(_BenchShallow.rgb, _BenchDeep.rgb, saturate(deep / _BenchShallow.w)) * (_BenchSunLight.rgb * sun * 0.7 + _BenchHorizon.rgb * 0.5);
     float edge = saturate(deep / 0.1);
     float3 c = lerp(body, mirrored, saturate(fresnel * 1.15 + 0.1) * lerp(0.6, 1.0, edge));
     return float4(BenchHazed(c, input.positionWS), 1.0);
