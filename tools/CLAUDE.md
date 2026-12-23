@@ -98,7 +98,7 @@ The rest, each in its area's file:
   `measure/sea/surf.cs`: `sea-and-waves.md`.
 - `measure/boats/polar.mjs`, `measure/boats/fast.mjs`, `measure/boats/rudder.mjs`, `measure/boats/sail.mjs` (and `measure/boats/sail.cs`), `measure/boats/dock.mjs`, `measure/boats/aground.mjs`: `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
 - `measure/land/landing.mjs`, `measure/land/washup.mjs`, `measure/sea/glass.mjs`, `measure/land/skip.mjs` (the skip points in a high sea, B37): `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
-- `measure/land/flax.mjs`, `measure/land/loom.mjs`, `measure/land/mast.mjs`, `measure/land/carry.mjs`, `measure/land/torch.mjs`, `measure/land/haul.mjs`, `measure/land/gust.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
+- `measure/land/flax.mjs`, `measure/land/loom.mjs`, `measure/land/mast.mjs`, `measure/land/carry.mjs`, `measure/land/torch.mjs`, `measure/land/haul.mjs`, `measure/land/coconuts.mjs`, `measure/land/gust.mjs`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
 - `measure/land/shrine.mjs`, `views/near/shrine-views.txt`: `../unity/docs/islands-and-land.md`.
 - `measure/land/beach.mjs` (wet sand and footprints): `../unity/docs/islands-and-land.md`.
 - `measure/land/mould-shelf.mjs [--pictures <folder>]` (B231: the shelf of moulds, a mould taken, used and put back, saved and loaded) and `make/net.mjs <folder> 60 local shelf`: `../unity/Assets/Boat/Scripts/Land/CLAUDE.md`.
