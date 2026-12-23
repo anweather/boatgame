@@ -71,6 +71,7 @@ public static class IslandMaker
         shape.floats.Clear();
         shape.banks.Clear();
         shape.gorge = null;
+        shape.riverPass = float.NaN;
         plan.city = null;
         int seed = shape.recipe.seed;
         foreach (var site in plan.sites)
@@ -159,9 +160,18 @@ public static class IslandMaker
             if (site != null) site.type = SiteTypes.Find(NoGorge);
             return;
         }
+        if (ReefPasses.On) PassOffMouth(shape, g);
         if (!g.HasGorge) return;
         shape.gorge = g;
         site.at = (g.bridgeA + g.bridgeB) * 0.5f;
+    }
+
+    static void PassOffMouth(IslandShape shape, GorgePlan g)
+    {
+        var river = g.river.ConvertAll(r => r.at);
+        if (!shape.ReefOffMouth(river, out var at)) return;
+        shape.riverPass = IslandShape.Bearing(at);
+        if (!IslandCheck.Fit(shape)) shape.riverPass = float.NaN;
     }
 
     static void Farmland(IslandShape shape, IslandSites plan)

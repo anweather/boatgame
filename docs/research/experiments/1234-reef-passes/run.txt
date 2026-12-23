@@ -1,0 +1,48 @@
+THE HOME ISLAND (grown, seeds 1 to 20; its ridge, valleys and streams are the same on every seed, only its two shallow breaks move with the seed)
+  3 streams; the village's deep gap at 187 degrees round the island's middle (measured from its long axis)
+  stream 1: 879 m long, weather side, the falls, mouth at 141 degrees; faces the reef 46 m out across the lagoon, at 144 degrees, 609 m from the village's gap
+  stream 2: 713 m long, lee side, mouth at 311 degrees; faces the reef 236 m out across the lagoon, at 298 degrees, 1419 m from the village's gap
+  stream 3: 848 m long, lee side, mouth at 333 degrees; faces the reef 408 m out across the lagoon, at 356 degrees, 1866 m from the village's gap
+  mouths that face the new reef clear of the village's gap: 3; of them, past the reach of the stream's own delta (90 m): 2
+  today: 40 shallow breaks over 20 seeds; the angle from each to the nearest facing stream's reef point: median 15 degrees, 0 to 54; within 3 degrees (about 32 m of reef) on 6 of 40
+    off stream 1's mouth: the reef's crest -0.06 m under the sea at the median of the seeds (-0.48 to -0.06); deeper than 0.9 m for 0 m along the reef (0 to 0)
+    off stream 2's mouth: the reef's crest 0.23 m under the sea at the median of the seeds (0.23 to 0.23); deeper than 0.9 m for 5 m along the reef (5 to 20)
+    off stream 3's mouth: the reef's crest 0.42 m under the sea at the median of the seeds (0.42 to 0.42); deeper than 0.9 m for 0 m along the reef (0 to 0)
+    making the grown home: 898 ms a seed on average (seed 1, which lays the streams: 1030 ms)
+  -reef-passes: 40 shallow breaks over 20 seeds; the angle from each to the nearest facing stream's reef point: median 0 degrees, 0 to 0; within 3 degrees (about 32 m of reef) on 40 of 40
+    off stream 1's mouth: the reef's crest -0.06 m under the sea at the median of the seeds (-0.48 to -0.06); deeper than 0.9 m for 0 m along the reef (0 to 0)
+    off stream 2's mouth: the reef's crest 1.15 m under the sea at the median of the seeds (1.15 to 1.15); deeper than 0.9 m for 18 m along the reef (18 to 18)
+    off stream 3's mouth: the reef's crest 1.15 m under the sea at the median of the seeds (1.15 to 1.15); deeper than 0.9 m for 13 m along the reef (13 to 13)
+    making the grown home: 854 ms a seed on average (seed 1, which lays the streams: 290 ms)
+  today's breaks by seed: 1: 194 and 254; 2: 198 and 257; 3: 168 and 252; 4: 163 and 288; 5: 140 and 304; 6: 198 and 308; 7: 144 and 287; 8: 160 and 305; 9: 152 and 285; 10: 164 and 306; 11: 143 and 296; 12: 181 and 291; 13: 149 and 261; 14: 171 and 286; 15: 146 and 269; 16: 141 and 300; 17: 194 and 263; 18: 178 and 267; 19: 178 and 300; 20: 182 and 292
+  with -reef-passes, every seed: 298 and 356
+
+MADE ISLANDS (worlds 1 to 5, each island with a reef whose recipe wants a river: wetness 0.7 or more and peak 45 m or more; settled with no great site)
+  822 islands with a reef in the five worlds; 28 of those taken (wanting a river and given one) are measured
+  today: the reef's one gap (at the first beach) against the river's mouth: median 65 degrees apart (289 m round the shore), within 20 degrees on 6 of 28
+  the river's mouth faces the reef across the lagoon (and not the gap already) on 22 of 28; the ones that do not: 4 lie by the gap already, 1 run onto land again, 1 look out through no reef
+  with -reef-passes: a second gap off the mouth on 22 of 28; through it a boat comes in to a landing (IslandCheck's ray on the pass's bearing) on 12 of 22 facing (today 2)
+  landings: 220 today, 218 with the passes; islands with more: 4, with fewer: 4; the shore a boat can land on, the landings' arcs summed: 2325 degrees today, 2382 with the passes
+  fitting and settling an island: 745 ms today, 720 ms with -reef-passes
+    world 1 (1, 0) jungle Barrier: the gap at 328, the mouth at 145, the pass at 148, 84 m out, the mouth 127 m from the middle; landings 8 to 7
+    world 1 (5, 0) jungle Barrier: the gap at 152, the mouth at 225, the pass at 225, 106 m out, the mouth 159 m from the middle; landings 9 to 8
+    world 1 (5, 2) palms Fringing: the gap at 133, the mouth at 173, the pass at 176, 32 m out, the mouth 452 m from the middle; landings 6 to 6
+    world 1 (5, 0) jungle Barrier: the gap at 228, the mouth at 273, the pass at 272, 168 m out, the mouth 405 m from the middle; landings 16 to 16
+    world 2 (1, -7) palms Fringing: the gap at 294, the mouth at 209, the pass at 209, 32 m out, the mouth 419 m from the middle; landings 2 to 3
+    world 2 (4, -9) palms Barrier: the gap at 166, the mouth at 140, the pass at 139, 96 m out, the mouth 466 m from the middle; landings 18 to 18
+    world 2 (-2, -9) jungle Barrier: the gap at 130, the mouth at 244, the pass at 245, 112 m out, the mouth 121 m from the middle; landings 12 to 12
+    world 2 (1, -7) palms Barrier: the gap at 97, the mouth at 316, the pass at 316, 90 m out, the mouth 261 m from the middle; landings 13 to 13
+    world 2 (6, -6) jungle Barrier: the gap at 220, the mouth at 275, the pass at 274, 124 m out, the mouth 639 m from the middle; landings 3 to 3
+    world 3 (-15, -8) jungle Barrier: the gap at 254, the mouth at 45, the pass at 45, 100 m out, the mouth 136 m from the middle; landings 8 to 8
+    world 3 (-20, -1) jungle Barrier: the gap at 74, the mouth at 118, the pass at 117, 140 m out, the mouth 493 m from the middle; landings 4 to 4
+    world 3 (-18, -5) jungle Barrier: the gap at 130, the mouth at 47, the pass at 46, 110 m out, the mouth 181 m from the middle; landings 7 to 7
+    world 3 (-18, -5) jungle Barrier: the gap at 24, the mouth at 81, the pass at 81, 72 m out, the mouth 77 m from the middle; landings 3 to 3
+    world 3 (-20, -1) jungle Barrier: the gap at 55, the mouth at 104, the pass at 102, 94 m out, the mouth 145 m from the middle; landings 2 to 2
+    world 3 (-20, -3) jungle Barrier: the gap at 80, the mouth at 228, the pass at 227, 90 m out, the mouth 245 m from the middle; landings 15 to 15
+    world 5 (-6, -10) jungle Barrier: the gap at 67, the mouth at 318, the pass at 318, 84 m out, the mouth 385 m from the middle; landings 6 to 6
+    world 5 (-10, -6) jungle Fringing: the gap at 350, the mouth at 343, the pass at 343, 28 m out, the mouth 719 m from the middle; landings 1 to 2
+    world 5 (-6, -9) jungle Barrier: the gap at 242, the mouth at 324, the pass at 349, 232 m out, the mouth 344 m from the middle; landings 16 to 14
+    world 5 (6, -4) jungle Fringing: the gap at 232, the mouth at 317, the pass at 317, 34 m out, the mouth 262 m from the middle; landings 3 to 4
+    world 5 (-9, -9) jungle Barrier: the gap at 73, the mouth at 27, the pass at 27, 74 m out, the mouth 287 m from the middle; landings 12 to 10
+    world 5 (-9, -9) jungle Barrier: the gap at 235, the mouth at 117, the pass at 108, 76 m out, the mouth 108 m from the middle; landings 7 to 8
+    world 5 (-6, -9) jungle Fringing: the gap at 162, the mouth at 308, the pass at 307, 20 m out, the mouth 310 m from the middle; landings 2 to 2

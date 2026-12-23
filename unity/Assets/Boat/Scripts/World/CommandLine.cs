@@ -208,6 +208,7 @@ public static class CommandLine
         new("-passage-to", "measure", "1: the great city nearest home"),
         new("-pso-started-again", "player", "off"),
         new("-quit-by-menu", "measure", "unset: no quit"),
+        new("-reef-passes", "world", "off", "#1234"),
         new("-sail-in", "city", "off"),
         new("-sail-in-film", "measure", "off"),
         new("-sail-in-hurry", "measure", "off"),

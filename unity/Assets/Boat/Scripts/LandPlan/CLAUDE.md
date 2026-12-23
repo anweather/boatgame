@@ -58,6 +58,10 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
   grown home, whose extent is its true middle, ellipse, reef reach and peak (`ExtentAt`, `Highest`, `HighestAt`); its
   `radius`, `peak` and `reefAt` stay today's for the kept ground. Tests `GrownExtentTests` and a `GrownHome*Tests` in
   each reader's project; `GrownHomeEverySeedTests` and `GrownExtentEverySeedTests` (long) take seeds 1 to 20. Tests `core/Tests.Landplan/GrownHomeTests.cs`; pictures `home-island <folder> [seed]`
+  **Passes off the stream mouths (experiment #1234, off by default; `-reef-passes`, `ReefPasses` in `World/`):** the shallow
+  breaks stand where each stream's mouth meets the reef across the lagoon (`ReefOff`, `Breaks`), not on the seed's bearings;
+  none inside the stream's delta's reach or by the village's gap. `ReefPassesTests` (long);
+  `docs/research/experiments/1234-reef-passes/`.
   (`core/Islands/HomeIslandTool.cs`, the panoramas `HomePanorama.cs`), `docs/design/studies/island-sizes/home/`, with what
   the PC must do to swap it in (`swap.md`).
 - `HomeLift` (C160): a save made on the other home shape, lifted onto the ground it loads on. `HomeLift.For(seed,

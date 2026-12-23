@@ -109,7 +109,7 @@ public sealed class GrownHome
     public GrownStream falls;
     public int fallsLip;
     readonly float[] oldReef = new float[OldReefBearings];
-    readonly float[] breaks;
+    float[] breaks;
     readonly float crestTop;
     float highest = float.NaN;
     Vector2 highestAt;
@@ -181,6 +181,44 @@ public sealed class GrownHome
             }
             fallsLip = shaped.fallsLip;
         }
+        if (ReefPasses.On) breaks = PassesOffMouths();
+    }
+
+    public const float PassLook = 900f, PassStep = 2f, PassApart = 120f, OldFade = 60f;
+
+    public IReadOnlyList<float> Breaks => breaks;
+
+    public float BearingRound(Vector2 xz)
+    {
+        var fromMiddle = xz - centre;
+        return Mathf.Repeat(Mathf.Atan2(fromMiddle.y, fromMiddle.x) * Mathf.Rad2Deg - Mathf.Atan2(along.y, along.x) * Mathf.Rad2Deg, 360f);
+    }
+
+    public float ReefLine(Vector2 xz) => SMin(NewReefDistance(xz), OldReefDistance(xz), JoinRound);
+
+    public bool ReefOff(GrownStream stream, out Vector2 at)
+    {
+        at = stream.mouth;
+        for (float d = 0f; d <= PassLook; d += PassStep)
+        {
+            var p = stream.mouth + stream.outward * d;
+            if (d > Beyond && Grown(p, out _, out _, out _, true, false) > 0f) return false;
+            if (ReefLine(p) < 0f) continue;
+            at = p;
+            return (p - origin).sqrMagnitude >= OldReach * OldReach || NewReefDistance(p) - OldReefDistance(p) <= -OldFade;
+        }
+        return false;
+    }
+
+    float[] PassesOffMouths()
+    {
+        var passes = new List<float>();
+        foreach (var stream in streams)
+        {
+            if (!ReefOff(stream, out var at) || (at - gap).magnitude < ReefSeen + PassApart || (at - stream.mouth).magnitude <= DeltaReach) continue;
+            passes.Add(BearingRound(at));
+        }
+        return passes.ToArray();
     }
 
     static readonly System.Lazy<GrownHome> ShapedHome = new(() => new GrownHome(IslandPlan.MakeHome(Shaped)));
@@ -656,7 +694,7 @@ public sealed class GrownHome
         float reefShape = Mathf.Exp(-Sq(dReef / (reefAcross * 0.5f)));
         float open = 1f;
         var fromMiddle = xz - centre;
-        float bearing = Mathf.Repeat(Mathf.Atan2(fromMiddle.y, fromMiddle.x) * Mathf.Rad2Deg - Mathf.Atan2(along.y, along.x) * Mathf.Rad2Deg, 360f);
+        float bearing = BearingRound(xz);
         foreach (float at in breaks)
             open = Mathf.Min(open, Mathf.Clamp01(Mathf.Abs(Mathf.DeltaAngle(bearing, at)) * Mathf.Deg2Rad * fromMiddle.magnitude / BreakWidth * 2f - 0.6f));
         float crest = Mathf.Max(0.15f, ReefTop + n * 0.35f + IslandPlan.Noise(np * 0.21f) * 0.45f);
