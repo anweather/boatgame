@@ -31,6 +31,18 @@ public class VillageStandIns : MonoBehaviour
         return s;
     }
 
+    public void Again(IReadOnlyList<Transform> leftOut, Vector3 fire)
+    {
+        foreach (var r in parts)
+            if (r != null) r.enabled = true;
+        OnDestroy();
+        if (transform.Find(Named) is { } old) DestroyImmediate(old.gameObject);
+        foreach (var list in new[] { whole, plain, block, apartDrawn, parts, grouped }) list.Clear();
+        Parts = WholeTriangles = PlainTriangles = BlockTriangles = 0;
+        keptFov = -1f;
+        Build(leftOut, System.Array.Empty<Transform>(), new Dictionary<Material, VillageLevels.Shape>(), fire, null, null);
+    }
+
     static bool Under(Transform t, IReadOnlyList<Transform> roots)
     {
         foreach (var root in roots)

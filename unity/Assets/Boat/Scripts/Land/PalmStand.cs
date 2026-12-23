@@ -73,7 +73,7 @@ public sealed partial class PalmStand
     readonly GraphicsBuffer[] buffers;
     readonly MaterialPropertyBlock[] blocks;
     readonly int[] shapeOf;
-    readonly bool[] shading;
+    readonly bool[] shading, felled;
     readonly Plane[] planes = new Plane[6];
     bool[] seen;
     int[] sides;
@@ -107,6 +107,7 @@ public sealed partial class PalmStand
         blocks = new MaterialPropertyBlock[lists];
         middles = new Vector3[palms.Count];
         shading = new bool[palms.Count];
+        felled = new bool[palms.Count];
         whole = new float[palms.Count];
         distant = new float[palms.Count];
         lifted = new Transform[palms.Count];
@@ -181,7 +182,7 @@ public sealed partial class PalmStand
                 if (!seen[i]) continue;
                 foreach (int palm in patches[i].palms)
                 {
-                    if (lifted[palm] != null) continue;
+                    if (lifted[palm] != null || felled[palm]) continue;
                     int quiet = shading[palm] ? 0 : 1, shape = shapeOf[palm], n = shapes.Count;
                     Add(drawn[quiet * n + shape], places[palm], TreeLevels.Whole(1f, whole[palm]));
                     Add(drawn[(2 + quiet) * n + shape], places[palm], TreeLevels.Plain(1f, whole[palm], distant[palm]));
@@ -225,6 +226,20 @@ public sealed partial class PalmStand
             var rp = new RenderParams(shapes.drawn[part]) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
             Graphics.RenderMeshPrimitives(rp, mesh, part, places.Count);
         }
+    }
+
+    public int Fell(System.Predicate<Vector2> falls)
+    {
+        int down = 0;
+        for (int i = 0; i < places.Length; i++)
+        {
+            var foot = places[i].MultiplyPoint3x4(Vector3.zero);
+            bool was = felled[i];
+            felled[i] = falls != null && falls(World.Of(new Vector2(foot.x, foot.z)));
+            stale |= was != felled[i];
+            if (felled[i]) down++;
+        }
+        return down;
     }
 
     public static Transform Lift(Vector3 near, float beyond)

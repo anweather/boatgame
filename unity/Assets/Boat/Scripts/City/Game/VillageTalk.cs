@@ -103,6 +103,7 @@ public sealed class VillageTalk
         }
         Hearers(looks);
         CrewWatched.Step(Book, Seen(), round.WhenAt(now).evening);
+        Stormed(now, round.WhenAt(now).evening);
         if (hearers.Count == 0 && open.Count == 0) return;
         var centre = World.Of(alive.plan.site.middle);
         if (GameClock.Reached(nextSign))
@@ -130,6 +131,19 @@ public sealed class VillageTalk
         if (open.Count == 0 || !Shared.Together || !GameClock.Reached(nextTell)) return;
         nextTell = GameClock.Next(TellsEvery);
         foreach (var s in open.Values) Send(s);
+    }
+
+    static void Stormed(double now, int evening)
+    {
+        if (VillagePeople.Storm?.Invoke() is not { } storm)
+        {
+            if (!RuiningStorm.Begun(Pace.Settings)) return;
+            if (HomeStorm.On && RuiningStorm.SignAt(RuinSign.Swell, Pace.Settings, now) > 0.5f) Book.DoneFirst(CrewWatched.Swell, evening);
+            return;
+        }
+        float since = RuiningStorm.Since(Pace.Settings, now);
+        if (since > storm.LeavesFrom) Book.DoneFirst(CrewWatched.Ruin, evening);
+        else if (RuiningStorm.SignAt(RuinSign.Swell, Pace.Settings, now) > 0.5f) Book.DoneFirst(CrewWatched.Swell, evening);
     }
 
     CrewSeen Seen()

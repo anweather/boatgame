@@ -9,11 +9,13 @@ public sealed class HomeVillageWorks : VillageLayer
     public static readonly Vector2 Tree = new(-8.6f, -13f), Board = new(-3.75f, 27.2f), StallAt = new(5.4f, 22f), OldBench = new(15.1f, -20f), SpringAt = new(0.5f, -15.2f), GreenAt = new(-10.2f, -2.6f), Cook = new(11.1f, 8.8f);
     public static readonly float[] WalkPoles = { 26.4f, 21.6f, 16.6f, 11.4f };
 
-    HomeVillageWorks(HomeVillagePlan plan) : base(plan) { }
+    readonly IReadOnlyList<HomeShore> shore;
 
-    public static List<(KitRecipe recipe, Vector3 corner, float turn)> Of(HomeVillagePlan plan)
+    HomeVillageWorks(HomeVillagePlan plan, IReadOnlyList<HomeShore> shore) : base(plan) => this.shore = shore ?? plan.shore;
+
+    public static List<(KitRecipe recipe, Vector3 corner, float turn)> Of(HomeVillagePlan plan, IReadOnlyList<HomeShore> shore = null)
     {
-        var w = new HomeVillageWorks(plan);
+        var w = new HomeVillageWorks(plan, shore);
         w.Lay();
         return w.all;
     }
@@ -337,7 +339,7 @@ public sealed class HomeVillageWorks : VillageLayer
 
     void Shore()
     {
-        foreach (var s in plan.shore)
+        foreach (var s in shore)
         {
             var r = New(s.name);
             var at = L(s.at);

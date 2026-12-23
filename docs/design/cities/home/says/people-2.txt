@@ -336,8 +336,8 @@ often: Mm. Go on.
 +ship: She is bigger than ours was. Ours was... we were smaller.
 +door since: Under the stone, and the sun going... you have seen it? You have seen it.
 +door since once: That is where they set out for, the first ones. They stopped here for the night.
-+swell: This sea is coming from a long way off. My mother's mother had a word for it, it was...
-+ruin: That canoe over the gate, now. She came in from the sea, and she only wanted to... lie down.
++swell: This sea comes from a long way off. My mother had a word for it, it was...
++ruin: That canoe over the gate, now. She came in, and she only wanted to... lie down.
 once: The rest of it? The rest is that they got tired, and it was nice here.
 once: I am not asleep at all, mostly. You hear better things.
 

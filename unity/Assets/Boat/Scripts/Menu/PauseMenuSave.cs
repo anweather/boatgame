@@ -51,6 +51,7 @@ public partial class PauseMenu
                 rogues = FreakWaves.Running(),
                 spoken = WordsKept.Saved,
                 song = SongKept.Saved,
+                ruin = RuinKept.Saved,
                 chafedLines = ChafedSheets.Lines.Saved(),
             };
             if (raft != null)
