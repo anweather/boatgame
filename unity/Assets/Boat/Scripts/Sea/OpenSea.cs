@@ -42,8 +42,7 @@ public sealed class OpenSea : IWaterSurface, IBreakingWater, ISteadyWater
     public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity)
     {
         waves.SampleMany(places, n, height, velocity, level);
-        if (currents != null)
-            for (int i = 0; i < n; i++) velocity[i] += currents.Flow(places[i]);
+        currents?.AddFlow(places, n, velocity);
         if (whirlpools == null) return;
         for (int i = 0; i < n; i++)
         {

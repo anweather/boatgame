@@ -32,6 +32,55 @@ public class SeaCurrentsTests
         Assert.That(near, Is.InRange(0.1f, 0.8f), "and weaker on the way there");
     }
 
+    static Vector2 WorkedOutAtEverySpot(SeaCurrents c, Vector2 at)
+    {
+        var b = c.belts;
+        var way = new Vector2(1f, (b.Edge(at.x + 200f) - b.Edge(at.x - 200f)) / 400f).normalized;
+        if (b.Trade(at)) way = -way;
+        float fromMiddle = Mathf.Abs(b.Across(at) - b.Band(at) - 0.5f) * b.width;
+        var flow = way * SeaCurrents.StreamSpeed * (1f - Mathf.SmoothStep(0f, 1f, (fromMiddle - SeaCurrents.StreamHalf) / SeaCurrents.StreamFade));
+        foreach (var gap in c.channels)
+        {
+            float share = c.ChannelShare(gap, at, out var through);
+            if (share > 0f) flow += through * gap.speed * share;
+        }
+        return flow;
+    }
+
+    [TestCase(150f), TestCase(20f), TestCase(4000f)]
+    public void ManySpotsAtOnceFlowAsEachWorkedOutAlone(float spread)
+    {
+        var waters = new SeaCurrentWaters();
+        const int Spots = 60;
+        var places = new Vector3[Spots];
+        var flow = new Vector3[Spots];
+        var began = new Vector3(0.3f, -0.2f, 0.7f);
+        int still = 0, streams = 0, looks = 600;
+        for (int look = 0; look < looks; look++)
+        {
+            var middle = new Vector2(Seeded.Unit(1, look, 1) - 0.5f, Seeded.Unit(1, look, 2) - 0.5f) * 60000f;
+            waters.Around(1, middle);
+            for (int i = 0; i < Spots; i++)
+            {
+                places[i] = new Vector3(middle.x + (Seeded.Unit(look, i, 3) - 0.5f) * spread, 1f, middle.y + (Seeded.Unit(look, i, 4) - 0.5f) * spread);
+                flow[i] = began;
+            }
+            waters.AddFlow(places, Spots, flow);
+            bool any = false;
+            for (int i = 0; i < Spots; i++)
+            {
+                var alone = WorkedOutAtEverySpot(waters.now, World.Of(new Vector2(places[i].x, places[i].z)));
+                Assert.That(flow[i], Is.EqualTo(began + new Vector3(alone.x, 0f, alone.y)), $"look {look}, spot {i}");
+                any |= waters.now.StreamShare(new Vector2(places[i].x, places[i].z)) > 0f;
+            }
+            if (any) streams++;
+            else still++;
+        }
+        TestContext.Out?.WriteLine($"spots {spread} m apart: the same at every one, {streams} looks in a stream, {still} out of one");
+        Assert.That(streams, Is.GreaterThan(20));
+        Assert.That(still, Is.GreaterThan(20));
+    }
+
     [Test]
     public void TheWaterRunsThroughANarrowGapFasterThanAWideOneAndIsStillPastItsEnds()
     {

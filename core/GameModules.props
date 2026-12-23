@@ -127,6 +127,7 @@
     <GameModuleFile Include="$(Game)ValleyChem/ValleyCellLook.cs"                        Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyCells.cs"                           Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyChemistry.cs"                       Module="valleychem" />
+    <GameModuleFile Include="$(Game)Patches/PatchChanges.cs"                             Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchFire.cs"                                Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchGrip.cs"                                Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchMaterial.cs"                            Module="patches" />
@@ -766,6 +767,7 @@
     <GameModuleFile Include="$(Game)Boats/SailShape.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/SailTrim.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/SeaAnchor.cs"                                  Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/SeaOverHoles.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipLineHands.cs"                              Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipMesh.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipOars.cs"                                   Module="boats" />
