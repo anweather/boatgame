@@ -7,8 +7,9 @@ import { passProgram, camera, cameraPush, uniformBlock, toneNumbers, linearToRgb
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
-const shaders = join(root, 'unity/Assets/Boat/Scripts/Sky/Shaders');
-const build = join(here, 'build');
+const given = process.argv.slice(2);
+const shaders = resolve(arg(given, 'shaders', join(root, 'unity/Assets/Boat/Scripts/Sky/Shaders')));
+const build = resolve(arg(given, 'build', join(here, 'build')));
 
 function arg(args, name, fallback) {
   const i = args.indexOf(`--${name}`);
@@ -87,12 +88,12 @@ function compile(t) {
 }
 
 function inputs(t, view) {
-  const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}`;
+  const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}-${view.weather}-c${view.ceiling}`;
   const folder = join(build, 'inputs', key);
   if (!existsSync(join(folder, 'inputs.json'))) {
     const dll = join(build, 'skyinputs', 'skyinputs.dll');
     if (!existsSync(dll)) run(t.dotnet, ['build', join(here, 'Inputs'), '-c', 'Release', '-o', join(build, 'skyinputs')], t.env);
-    run(t.dotnet, [dll, folder, view.seed, view.world, view.hour, view.x, view.z, view.eye], t.env);
+    run(t.dotnet, [dll, folder, view.seed, view.world, view.hour, view.x, view.z, view.eye, view.weather, view.ceiling], t.env);
   }
   return folder;
 }
@@ -152,7 +153,7 @@ class Sequence {
 }
 
 const turns = [[0, 0], [1, 1], [1, 0], [0, 1]];
-const cloudScale = 0.5, cloudBlend = 0.15, raysBlend = 0.03, quarterRays = 2.5;
+const cloudScale = 0.5, cloudBlend = 0.15, fluffBlendKept = 0.6, raysBlend = 0.03, quarterRays = 2.5;
 
 function parseSets(list) {
   const out = {};
@@ -171,6 +172,9 @@ export function draw(args) {
     x: arg(args, 'x', '0'), z: arg(args, 'z', '0'), eye: arg(args, 'eye', '1.7'),
     yaw: arg(args, 'yaw', '0'), pitch: Number(arg(args, 'pitch', '10')), fov: Number(arg(args, 'fov', '60')),
   };
+  const fluff = arg(args, 'fluff', '0');
+  view.weather = arg(args, 'weather', '-');
+  view.ceiling = Number(fluff) > 0 ? '1' : '0.16';
   const frames = Number(arg(args, 'frames', '48'));
   const direct = args.includes('--direct');
   const out = resolve(arg(args, 'out', join(build, 'sky.png')));
@@ -179,7 +183,8 @@ export function draw(args) {
   const compiled = (Date.now() - began) / 1000;
   const folder = resolve(arg(args, 'inputs', '') || inputs(t, view));
   const made = JSON.parse(readFileSync(join(folder, 'inputs.json'), 'utf8'));
-  const sets = parseSets(all(args, 'set'));
+  const sets = { _CloudFluff: [Number(fluff)], ...parseSets(all(args, 'set')) };
+  const blend = cloudBlend * (Number(fluff) > 0 ? fluffBlendKept : 1);
   const base = { ...made.globals, ...toneNumbers(readFileSync(join(shaders, '..', 'ToneCurve.cs'), 'utf8')) };
   const seq = new Sequence(join(build, 'run'));
   seq.known = new Set(Object.keys(made.textures));
@@ -234,7 +239,7 @@ export function draw(args) {
       });
       seq.pass('resolve', reflects.resolve, {
         vert: 'resolve.vert.spv',
-        globals: g({ ...frame, _CloudBlend: cloudBlend, _CloudRaysBlend: Math.min(1, raysBlend * quarterRays), _CloudHistoryValid: f > 0 ? 1 : 0, _CloudMoved: [0, 0, 0], _CloudStepScale: 1 }),
+        globals: g({ ...frame, _CloudBlend: blend, _CloudRaysBlend: Math.min(1, raysBlend * quarterRays), _CloudHistoryValid: f > 0 ? 1 : 0, _CloudMoved: [0, 0, 0], _CloudStepScale: 1 }),
         outputs: [`kept${write}`, `raysKept${write}`],
         images: { _CloudTraced: 'traced', _CloudHistory: `kept${1 - write}`, _CloudRaysTraced: 'raysTraced', _CloudRaysHistory: `raysKept${1 - write}` },
       });
@@ -250,6 +255,8 @@ export function draw(args) {
   seq.target('toned', width, height);
   seq.pass('tone', reflects.tone, { vert: 'tone.vert.spv', globals: g({}), outputs: ['toned'], images: { _BlitTexture: 'sky' } });
   seq.lines.push('save toned toned.f32');
+  const cover = arg(args, 'cover', '');
+  if (cover && !direct) seq.lines.push(`save ${clouds._CloudsTex} cover.f32`);
   const drawn = Date.now();
   seq.run(t);
   report.seconds.draw = (Date.now() - drawn) / 1000;
@@ -257,6 +264,7 @@ export function draw(args) {
   report.texturesMissing = [...seq.missing].sort();
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, png(width, height, linearToRgb(seq.read('toned.f32'), width, height)));
+  if (cover && !direct) copyFileSync(join(seq.folder, 'cover.f32'), resolve(cover));
   report.picture = out;
   report.horizon = horizonRow(view.pitch, view.fov);
   report.seconds.all = (Date.now() - began) / 1000;
@@ -296,7 +304,8 @@ export function compare(args) {
 const usage = `usage:
   node tools/sky-bench/bench.mjs draw --out <file.png> [--hour 12] [--yaw 0|sun] [--pitch 10] [--fov 60] [--size 1280x720]
        [--seed 1] [--world 2400] [--x 0] [--z 0] [--eye 1.7] [--set _Name=a,b,c ...] [--inputs <a dump's folder>]
-       [--frames 48] [--direct]
+       [--frames 48] [--direct] [--weather humidity=0.3,overcast=0] [--fluff 1] [--shaders <folder>] [--build <folder>]
+       [--cover <file.f32>]
   node tools/sky-bench/bench.mjs names   (the globals and textures the passes read, for the dumper)
   node tools/sky-bench/bench.mjs compare <ours.png> <golden.jpg> <out folder> [--name <view>] [--horizon <share from the top>]`;
 
