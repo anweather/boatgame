@@ -35,7 +35,7 @@ float4 _Fresh;
 float4 _TornShort;
 float4 _TornSpread;
 
-float FoldOf(float2 x0, float spacing, bool torn)
+float FoldOf(float2 x0, float spacing, bool torn, out float unweighed)
 {
     float2 world = x0 + _SeaOrigin.xy;
     float shares[14];
@@ -45,12 +45,14 @@ float FoldOf(float2 x0, float spacing, bool torn)
     [unroll] for (int t = 0; t < 3; t++) { float lee = SeaStormLee(t, world); shares[8 + 2 * t] = lee; shares[9 + 2 * t] = lee; }
     float other = SeaSeamOther(world);
     float jxx = 1, jzz = 1, jxz = 0;
+    float3 every = float3(1.0, 1.0, 0.0);
     for (int i = 0; i < _SeaWaveCount; i++)
     {
         float4 A = _SeaWaveSetA[i];
         float fade = saturate((6.2831853 / A.z / spacing - 2.0) * 0.5);
+        float plain = fade;
         if (torn) fade *= lerp(_TornShort.x, _TornShort.y, smoothstep(_TornShort.z, _TornShort.w, A.z)) * lerp(1.0, pow(saturate(dot(A.xy, _TornSpread.xy)), 2.0), smoothstep(0.5 * _TornShort.z, _TornShort.z, A.z));
-        if (fade <= 0.0) continue;
+        if (max(fade, plain) <= 0.0) continue;
         float4 B = _SeaWaveSetB[i];
         float f = A.z * dot(A.xy, x0) - B.y;
         float s = sin(f);
@@ -59,12 +61,19 @@ float FoldOf(float2 x0, float spacing, bool torn)
         jxx -= qaks * A.x * A.x;
         jzz -= qaks * A.y * A.y;
         jxz -= qaks * A.x * A.y;
+        if (torn)
+        {
+            float whole = B.x * A.w * plain * shares[min((int)(B.w + 0.5), 13)] * A.z * s;
+            every -= whole * float3(A.x * A.x, A.y * A.y, A.x * A.y);
+        }
     }
     float rough = SeaRough(world);
     if (_SeaSurf.w > 0.5) rough *= lerp(1.0, SurfCalm(SeaBedAt(world), SurfHeight0(rough) * SurfLee(SeaShoreWayAt(world)) * SeaShelterAt(world)) * SeaShelterAt(world), _SeaBedShown);
     jxx = 1.0 - rough * (1.0 - jxx);
     jzz = 1.0 - rough * (1.0 - jzz);
     jxz *= rough;
+    every = float3(1.0 - rough * (1.0 - every.xy), rough * every.z);
+    unweighed = every.x * every.y - every.z * every.z;
     return jxx * jzz - jxz * jxz;
 }
 
@@ -73,7 +82,8 @@ void Step(uint3 id : SV_DispatchThreadID)
 {
     float2 x0 = _Window.xy + (id.xy + 0.5) * _Window.z;
     float spacing = max(_Window.z, SeaSpacing(x0));
-    float jacobian = FoldOf(x0, spacing, false);
+    float unused;
+    float jacobian = FoldOf(x0, spacing, false, unused);
     jacobian -= _Small.SampleLevel(sampler_LinearRepeat, x0 * _SmallAt.x + _SmallAt.yz, 1.5).a * _SmallAt.w * saturate(3.5 / spacing - 1.0);
     float fold = saturate((_Foaming.x - jacobian) / _Foaming.y);
 
@@ -92,7 +102,7 @@ void Step(uint3 id : SV_DispatchThreadID)
 
 Texture2D<float4> _TornPrev;
 RWTexture2D<float4> _TornNext;
-static const float TornFinest = 0.9;
+static const float TornFinest = 0.9, TornBoards = 0.95, TornBoardsFull = 50.0, TornBoardsGone = 110.0;
 float4 _TornLaid;
 float4 _TornNear;
 
@@ -110,9 +120,10 @@ float4 TornBefore(float2 at, int2 from, int n)
 void StepTorn(uint3 id : SV_DispatchThreadID)
 {
     float2 x0 = _Window.xy + (id.xy + 0.5) * _Window.z;
-    float jacobian = FoldOf(x0, TornFinest, true) - _Small.SampleLevel(sampler_LinearRepeat, x0 * _SmallAt.x + _SmallAt.yz, 1.5).a * _SmallAt.w;
+    float boards;
+    float jacobian = FoldOf(x0, TornFinest, true, boards) - _Small.SampleLevel(sampler_LinearRepeat, x0 * _SmallAt.x + _SmallAt.yz, 1.5).a * _SmallAt.w;
     float away = length((id.xy + 0.5 - 0.5 * _Window.w) * _Window.z), breaks = _TornLaid.x + _TornNear.x * (1.0 - smoothstep(_TornNear.y, _TornNear.z, away));
-    float laid = saturate((breaks - jacobian) / _Foaming.y) * _Foaming.z;
+    float laid = saturate(max(breaks - jacobian, (_Foaming.x * TornBoards - boards) * (1.0 - smoothstep(TornBoardsFull, TornBoardsGone, away))) / _Foaming.y) * _Foaming.z;
     float onLine = FoamStreaks(x0 + _SeaOrigin.xy, _SeaStreakA, _SeaStreakB);
     float lasts = lerp(1.0, lerp(_Streaking.z, _Streaking.y, onLine), _Streaking.x);
     int2 from = (int2)id.xy + (int2)_Moved.xy;

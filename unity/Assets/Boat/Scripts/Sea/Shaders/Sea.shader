@@ -614,6 +614,7 @@ Shader "Boat/Sea"
                     float2 square = (input.local.zw - _SeaFoamRect.xy) * _SeaFoamRect.z, edge = min(square, 1.0 - square);
                     float inside = saturate(min(edge.x, edge.y) * 12.0) * step(0.5, _SeaFoamRect.w);
                     float4 laidThere = SAMPLE_TEXTURE2D_LOD(_SeaFoamTex, sampler_LinearClamp, square, 0) * inside * (1.0 - glass);
+                    [branch] if (_SeaRingCount > 0.5) laidThere = max(laidThere, fold * float4(0.6, 0.8, 0.8, 1.0));
                     float2 stillDx = ddx(input.local.zw), stillDy = ddy(input.local.zw);
                     float low = 1.0 - smoothstep(0.06, 0.25, v.y), afar = max(1.0 - inside, TornCapsInside * smoothstep(lerp(TornCapsFrom, TornLowFrom, low), lerp(TornCapsWhole, TornLowWhole, low), input.surf.z)), deepest = max(length(stillDx), length(stillDy)), specks = smoothstep(TornSpecksFrom, TornSpecksWhole, deepest * lerp(1.0, 1.0 / TornSpecksLow, low));
                     float caps = afar * _FoamTorn.y * FarWhiteCover(wind, 1.0 - smoothstep(0.05, 0.4, v.y)) * max(saturate(OnFarCrests(farCrest)), TornOffCrests) * (1.0 - glass);

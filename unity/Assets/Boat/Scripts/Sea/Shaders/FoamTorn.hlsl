@@ -4,7 +4,7 @@
 
 float4 _FoamTorn;
 
-static const half3 TornWhite = half3(0.86, 0.88, 0.9), TornGrey = half3(0.3, 0.42, 0.53), TornStreak = half3(0.55, 0.68, 0.78), TornStain = half3(0.055, 0.27, 0.42);
+static const half3 TornWhite = half3(0.7, 0.73, 0.76), TornGrey = half3(0.3, 0.42, 0.53), TornStreak = half3(0.55, 0.68, 0.78), TornStain = half3(0.055, 0.27, 0.42);
 static const float TornMean = 0.548, TornSpread = 0.218, TornLanesMean = 0.3, TornStormMore = 0.7, TornCapArea = 2.5, TornCrowding = 12.0, TornCapLives = 6.0, TornCapsInside = 0.55, TornCapsFrom = 60.0, TornCapsWhole = 130.0, TornLowFrom = 25.0, TornLowWhole = 60.0, TornSpecksFrom = 1.2, TornSpecksWhole = 3.5, TornSpecksLow = 0.25, TornOffCrests = 0.3, TornAfarFrom = 60.0, TornAfarGone = 140.0, TornAfarMany = 9.0, TornAfarManyLow = 60.0, TornAfarTall = 0.4, TornAfarMost = 7.0;
 
 struct TornPattern
@@ -172,12 +172,12 @@ float3 TornFoam(float2 still, float2 dx, float2 dy, float4 kept, half3 light, ha
     float breaking = smoothstep(0.08, 0.75, kept.w);
     float ragged = 0.45 * thin.height + 0.7 * rags.height + 0.45 * crumbs.height + 1.1 * froth;
     float raggedLost = 0.25 * thin.lost + 0.45 * rags.lost + 0.3 * crumbs.lost;
-    float crest = TornCover(ragged, lerp(1.8, -1.0, breaking), 0.4 + 1.6 * raggedLost) * smoothstep(0.05, 0.3, kept.w);
+    float crest = TornCover(ragged, lerp(1.8, -1.0, breaking), 0.6 + 1.4 * raggedLost) * smoothstep(0.05, 0.3, kept.w);
 
     float soft = 1.0 - (1.0 - old) * (1.0 - streaks) * (1.0 - blown);
     half3 grey = lerp(TornGrey, TornStreak, max(dragged, blown));
     color = lerp(color, grey * light, soft);
-    color = lerp(color, TornWhite * light * (1.0 - 0.3 * saturate(0.4 - 0.7 * froth - 0.2 * rags.height)), crest);
+    color = lerp(color, TornWhite * light * (1.0 - 0.45 * saturate(0.35 - 0.6 * froth - 0.25 * rags.height - 0.25 * thin.height - 0.2 * crumbs.height)), crest);
     return color;
 }
 

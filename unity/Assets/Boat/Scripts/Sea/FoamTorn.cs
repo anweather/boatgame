@@ -5,7 +5,7 @@ public static class FoamTorn
 {
     public const string Flag = "-foam-torn";
 
-    public static readonly float[] BreaksUnder = { -0.1f, 0.03f, 0.13f, 0.107f, 0.205f, 0.11f, 0.185f };
+    public static readonly float[] BreaksUnder = { -0.1f, 0.03f, 0.135f, 0.1f, 0.195f, 0.095f, 0.175f };
 
     public const float LastsFor = 3f, FreshFor = 1.5f, NowFor = 0.22f, StainFor = 2.6f, AlongSpread = 0.8f, StainSpread = 1.6f, MostSpread = 0.2f, LongShare = 0.35f, ShortShare = 2.6f, NearMore = 0.07f, NearFull = 70f, NearGone = 190f, FarShare = 0.6f, ShortFrom = 30f, ShortWhole = 11f;
 
