@@ -54,3 +54,16 @@ In play behind the switch: the singer on the quay, their bundle, the crossing wi
 silences, their life in the village, the save, and the hour the storm is given to the weather. Only a rule with tests: the last voyage
 (`LastVoyage`, about 72 minutes from lamp to lamp over 40 worlds, 70 to 73), and the ruin of the village with the guests counted. How the
 storm looks is another's work.
+
+## To see it in Unity (nobody has yet)
+
+1. `-all-new -song-in-pieces 4 -start-hour 18.4`, a new game, and stand by the village's fire. Within a minute or two the log says
+   `SONG` and they sing: three silences and the last line, about a minute. Old Neth looks at you in each silence. Walk away and it
+   breaks off.
+2. The same with `34`, then `1234`: fewer silences, then none. By day look for the hens, the hive, the bell and the rest.
+3. The log's line `SONG the five cities` names this world's kinds. Start again with `-song-in-pieces -town <a landing of one of them>
+   -town-start -start-hour 17.3` (`stilt-quarter`, `hulk-landing`, `cone-landing`, `giant-landing`, `chalk-quarter` and so on). Follow
+   the singing to the quay, hear a line through, carry the bundle aboard, sail home.
+4. With a second player joined, at the fire and on the quay: the same words, the same bowed heads, at the same moment.
+5. Save and load with the bundle ashore, in a hand, aboard, and in the middle of the song.
+6. With no `-song-in-pieces`: no `SONG` in the log, and the village as it was.
