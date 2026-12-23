@@ -11,7 +11,7 @@ public sealed class Flocks
         public Colony robs;
         public Vector3[] at, speed;
         public Quaternion[] facing;
-        public float[] beat, carrying, hungry, chased, taken, eating;
+        public float[] beat, ahead, carrying, hungry, chased, taken, eating;
         public bool[] live, perched, under;
         public BirdAt[] plan;
         public int[] after;
@@ -24,11 +24,13 @@ public sealed class Flocks
     readonly Dictionary<int, Flock> flocks = new();
     readonly List<int> gone = new();
     readonly List<Vector3> chasers = new();
+    readonly List<GroundBelow> grounds = new();
     readonly System.Func<Vector2, float> storm;
     readonly System.Action<Vector3, float> splash;
     int frame;
 
-    const int UnseenEvery = 8;
+    const int UnseenEvery = 8, LooksEvery = 8;
+    const float OverTheWater = 0.8f, OverTheGround = 1.2f, Headroom = 2.5f, LooksAhead = 1.5f, SettlesWithin = 4f, GoneBeyond = 1.3f, EyeMoves = 200f;
 
     public Flocks(System.Func<Vector2, float> storm, System.Action<Vector3, float> splash)
     {
@@ -38,7 +40,11 @@ public sealed class Flocks
 
     public Dictionary<int, Flock>.ValueCollection All => flocks.Values;
 
-    public void Clear() => flocks.Clear();
+    public void Clear()
+    {
+        flocks.Clear();
+        grounds.Clear();
+    }
 
     public void Fly(Vector3 eye, float drawWithin, float sea, float hour, double clock, float dt)
     {
@@ -60,7 +66,7 @@ public sealed class Flocks
                 int n = colony.count;
                 flocks[colony.seed] = flock = new Flock
                 {
-                    colony = colony, at = new Vector3[n], speed = new Vector3[n], facing = new Quaternion[n], beat = new float[n],
+                    colony = colony, at = new Vector3[n], speed = new Vector3[n], facing = new Quaternion[n], beat = new float[n], ahead = new float[n],
                     carrying = new float[n], hungry = new float[n], chased = new float[n], taken = new float[n], eating = new float[n], live = new bool[n], perched = new bool[n],
                     under = new bool[n], plan = new BirdAt[n], after = new int[n], afterIn = new Flock[n],
                 };
@@ -75,7 +81,35 @@ public sealed class Flocks
             flock.robs = colony.kind.pirate ? Colony.Robbed(seed, colony, hour, clock, storm, scratch, scratchIslands) : null;
         }
         foreach (int key in gone) flocks.Remove(key);
+        KeepGrounds(eye, drawWithin);
     }
+
+    void KeepGrounds(Vector2 eye, float drawWithin)
+    {
+        float within = drawWithin * Mathf.Sqrt(GoneBeyond) + EyeMoves;
+        islands.RemoveAll(island => (island.centre - eye).magnitude > within + island.half * 1.42f);
+        grounds.RemoveAll(ground => !islands.Contains(ground.island));
+        foreach (var island in islands)
+            if (!grounds.Exists(ground => ground.island == island)) grounds.Add(new GroundBelow(island));
+    }
+
+    float Ground(float x, float z, bool landing = false)
+    {
+        float highest = float.NegativeInfinity;
+        for (int i = 0; i < grounds.Count; i++)
+            if (grounds[i].Under(x, z)) highest = Mathf.Max(highest, grounds[i].At(x, z, landing));
+        return highest;
+    }
+
+    Vector3 AboveGround(Vector3 at) => new(at.x, Mathf.Max(at.y, Ground(at.x, at.z) + OverTheGround), at.z);
+
+    float HighestAhead(Vector3 at, Vector3 speed, float toX, float toZ)
+    {
+        float far = Mathf.Sqrt(toX * toX + toZ * toZ), ahead = Mathf.Min(1f, Mathf.Sqrt(speed.x * speed.x + speed.z * speed.z) * LooksAhead / Mathf.Max(far, 1f));
+        return Mathf.Max(Ground(at.x, at.z), Ground(at.x + toX * ahead, at.z + toZ * ahead));
+    }
+
+    static bool Settling(Flock f, int bird) => f.perched[bird] || f.plan[bird].perched;
 
     void GatherChasers()
     {
@@ -84,7 +118,7 @@ public sealed class Flocks
         {
             if (!other.colony.kind.pirate && !other.colony.kind.hunter) continue;
             for (int j = 0; j < other.colony.count; j++)
-                if (other.live[j]) chasers.Add(other.at[j]);
+                if (other.live[j] && !Settling(other, j)) chasers.Add(other.at[j]);
         }
     }
 
@@ -94,7 +128,7 @@ public sealed class Flocks
         var kind = colony.kind;
         Vector2? prey = f.robs != null ? f.robs.Ground(clock) : null;
         var shared = colony.Now(hour, clock, f.storm, prey);
-        float within = drawWithin * drawWithin;
+        float within = drawWithin * drawWithin, turned = 1f - Mathf.Exp(-dt * 6f);
         for (int i = 0; i < colony.count; i++)
         {
             if (f.taken[i] > 0f)
@@ -103,19 +137,20 @@ public sealed class Flocks
                 f.live[i] = false;
                 continue;
             }
-            if (!f.live[i] && (frame + i) % UnseenEvery != 0) continue;
+            if ((!f.live[i] || (f.perched[i] && f.plan[i].perched)) && (frame + i) % UnseenEvery != 0) continue;
             var plan = colony.At(i, hour, clock, f.storm, shared);
             f.plan[i] = plan;
             float away = (plan.at - eye).sqrMagnitude;
-            if (!f.live[i])
+            bool appeared = !f.live[i];
+            if (appeared)
             {
                 if (away > within) continue;
                 f.live[i] = true;
-                f.at[i] = plan.at;
+                f.at[i] = plan.perched ? plan.at : AboveGround(plan.at);
                 f.speed[i] = Vector3.zero;
                 f.perched[i] = plan.perched;
             }
-            else if (away > within * 1.3f)
+            else if (away > within * GoneBeyond)
             {
                 f.live[i] = false;
                 f.after[i] = -1;
@@ -210,17 +245,20 @@ public sealed class Flocks
 
             if (to.sqrMagnitude > 600f * 600f)
             {
-                f.at[i] = goal;
+                f.at[i] = AboveGround(goal);
                 f.speed[i] = Vector3.zero;
                 continue;
             }
+            bool landing = plan.perched && to.x * to.x + to.z * to.z < SettlesWithin * SettlesWithin;
+            if ((frame + i) % LooksEvery == 0 || appeared) f.ahead[i] = HighestAhead(f.at[i], f.speed[i], to.x, to.z);
+            if (!landing) to.y = Mathf.Max(to.y, f.ahead[i] + Headroom - f.at[i].y);
             var want = Vector3.ClampMagnitude(to * 0.9f, fastest);
             var push = (want - f.speed[i]) * 2.4f;
             float apart = kind.apart;
             for (int k = 0, near = Colony.NeighbourCount(colony.count); k < near; k++)
             {
                 int j = Colony.Neighbour(i, k, colony.count);
-                if (!f.live[j] || f.perched[j]) continue;
+                if (!f.live[j] || f.perched[j] || (plan.perched && f.plan[j].perched)) continue;
                 var d = f.at[i] - f.at[j];
                 float sq = d.sqrMagnitude;
                 if (sq < apart * apart && sq > 1e-4f) push += d * ((apart - Mathf.Sqrt(sq)) / Mathf.Sqrt(sq) * 5f);
@@ -230,14 +268,16 @@ public sealed class Flocks
                 {
                     var d = f.at[i] - chaser;
                     float sq = d.sqrMagnitude;
-                    if (sq < 40f * 40f && sq > 0.01f) push += d.normalized * (22f * (1f - Mathf.Sqrt(sq) / 40f)) + Vector3.down * 3f;
+                    if (sq < 40f * 40f && sq > 0.01f) push += d * (22f / Mathf.Sqrt(sq) - 22f / 40f) + Vector3.down * 3f;
                 }
             f.speed[i] += push * dt;
+            var was = f.at[i];
             f.at[i] += f.speed[i] * dt;
-            float floor = sea + (plan.diving ? 0.1f : 0.8f);
+            float floor = Mathf.Max(sea + (plan.diving ? 0.1f : OverTheWater), Ground(f.at[i].x, f.at[i].z, landing) + OverTheGround);
             if (f.at[i].y < floor)
             {
-                f.at[i].y = floor;
+                float climbs = was.y + fastest * dt;
+                f.at[i] = floor <= climbs ? new Vector3(f.at[i].x, floor, f.at[i].z) : new Vector3(was.x, climbs, was.z);
                 f.speed[i].y = Mathf.Max(f.speed[i].y, 0f);
             }
             bool down = plan.diving && f.at[i].y < sea + 0.6f;
@@ -254,7 +294,7 @@ public sealed class Flocks
                 var right = Vector3.Cross(Vector3.up, ahead);
                 float bank = right.sqrMagnitude > 1e-4f ? Mathf.Clamp(Vector3.Dot(push, right.normalized) * -0.05f, -0.9f, 0.9f) : 0f;
                 var look = Quaternion.LookRotation(ahead, Vector3.up) * Quaternion.Euler(0f, 0f, bank * Mathf.Rad2Deg);
-                f.facing[i] = Quaternion.Slerp(f.facing[i], look, 1f - Mathf.Exp(-dt * 6f));
+                f.facing[i] = Quaternion.Slerp(f.facing[i], look, turned);
             }
             f.beat[i] += dt * (kind.pirate ? 3f : kind.hunter ? 9f : kind == BirdKind.Booby ? 17f : 26f) * (0.85f + 0.3f * ((i * 37 % 10) / 10f));
         }

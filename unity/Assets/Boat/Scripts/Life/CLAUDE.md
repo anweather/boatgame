@@ -16,8 +16,8 @@ from its needs and is fixed by the seed, the hour and the clock.
 - `BirdKind`: a kind's numbers (tern, booby, frigatebird).
 - `Colony`: where a bird of an island's colony should be and what it is doing,
   pure arithmetic (`Colony.At`).
-- `Birds`: bodies for the birds near the view: flocking, dives, the
-  frigatebird's chase; drawn many at a time (`Bird.shader`, each with its own
+- `Flocks` (core): bodies for the birds near the view: flocking, dives, the
+  frigatebird's chase. `Birds` steps them and draws them, many at a time (`Bird.shader`, each with its own
   wing beat). `BirdShape` (`Look/`): a bird as a few faces.
 - **The day's round fits a day of any length (B51):**
   - no flight out or home longer than `Colony.FlightHours` (2.5 hours of the
@@ -38,7 +38,7 @@ from its needs and is fixed by the seed, the hour and the clock.
 - **A flock's frame is cheap (B489):** the colony's shared sums (its fishing ground and its hunter's alarm) are worked
   out once a flock a frame (`Colony.Now`) and handed to `At`, every bird where it was (`core/Tests.Life/ColonySharedSumsTests.cs`
   holds the sums of before); a flying bird keeps apart from at most five of its colony (`Colony.Neighbour`), not all of
-  it; and a bird not drawn is worked out only every 8th frame, staggered by bird (`Birds.UnseenEvery`).
+  it; and a bird not drawn is worked out only every 8th frame, staggered by bird (`Flocks.UnseenEvery`), as is one asleep on its perch.
 - **The alarm's circles fly over the hill and the trees (#1590):** a hunted roost's rings are 10 to 38 m wide, each at
   least a tree's height over the highest ground within it (`Colony.RingsOverTheTrees`, worked out once with the colony,
   across the cores; `Treetops` by what grows there: palms, the grown home's forest, a made island's canopy), and a bird
@@ -48,6 +48,13 @@ from its needs and is fixed by the seed, the hour and the clock.
   hunts lies more than 100 m from there (the grown home, 427 m), over that roost, half as wide, and by the highest
   ground under its circle, not the island's peak (`Colony.PatrolBy`). `core/Tests.Life/HawkOverTheRoostTests.cs` flies its
   body as `Birds` does: on 20 seeds it comes within 10 m of the grown home's roost at every stoop (407 m off before).
+- **At dusk every bird reaches its perch (#1673):** two birds both come home to sit do not push each other, a sleeping
+  frigatebird or hawk frightens nobody, and a perch within the two birds' half spans of a bigger bird's is given up for
+  a free one (`Colony.Taken`). No body is under the ground: `Flocks` climbs over what lies 1.5 s ahead and never sinks
+  below 1.2 m over the ground under it (`GroundBelow`: the island's height at the corners of 4 m squares, each asked once;
+  the plan's own height for a bird landing on a steep place). The colony's places (`Colony.At`) still pass through hills;
+  only the bodies go over. `core/Tests.Life/RoostAtNightTests.cs` flies seeds 1 to 5 from 17:30 to 6:00; the picture:
+  `docs/research/terns-on-their-perches/`.
 - Their cries: `../Sound/CLAUDE.md`.
 
 Check:
