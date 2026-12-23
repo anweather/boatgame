@@ -2,11 +2,12 @@
 
 **Verdict: from 5 km partly, from 10 km hardly, from 20 km not at all. One mark on the skyline helps, and is worth a
 task.** Today three islands in five of medium size or more have nothing to know them by from most sides, even from 1 km:
-they are low humps. With a mark each, half of them have something to know them by out to 7 km, and a quarter past 10 km.
+they are low humps. With a mark each, half of them have something to know them by out to 7 km, and a quarter of
+them out to 10 km.
 
 What the marks do **not** do:
 
-- From a quarter of the way round, a crew picks its island out no more often than before.
+- From a quarter of the way round, a crew picks its island out no more often than before, by a sum that reads outlines.
 - Along the sea lanes, two islands that look alike are in sight about as often as before.
 - 20 km stays empty. That is the world's curve, not the islands' shape.
 
@@ -168,10 +169,25 @@ The last two are the lesson. A plain hump is known if it stands alone, and a pla
 - **What it would cost:** a mark needs the island's sites known. The far island is made today in 0.05 to 0.15 s without
   them; settling them takes 0.05 to 2 s more, on the worker.
 
+## Found on the way: #935 and develop do not quite fit together yet
+
+Four plain tests fail on this branch, and fail the same at the bare merge of `origin/feature/935-island-sizes` into
+`develop`, before any of this work. They are #935's merger's to settle, and are left as they are:
+
+- `RaisedTheSameTests.SeedOnesNearIsleIsMadeTheSame`: the kept print is of the old sizes. The merge and this branch both
+  give `6251f5a81581f095`. Its long siblings (the isles and cities of 20 seeds) were not run.
+- `LaneMeetingsTests.ARaftSailingHomesCalmLaneMeetsShips`: on seed 5 a raft on home's calm lane now meets no ship.
+- `IslandSizesTests.AVastIslandIsManyHillsAndValleysNotASmallOneStretched`, for `pines` and `bamboo`: it holds a settled
+  island's ground against a fresh one's, and `develop` now fills hill lakes as an island is settled.
+
+The merge conflicted in eight files, settled by hand. The kept prints of seeds 1, 4, 5, 12 and 13 in `IslandSeedsTests` are
+retaken: the five #1593 had moved on `develop`. The other fifteen are #935's own.
+
 ## What is not done
 
 - No Unity: near looks, climbing, the collider, real trees in the wood, the arch and the great tree near by. `Span` gives
   their far triangles and nothing in the game draws them.
+- A wood over the pale top of an island seems to float from 5 km (21 and 22 on the last sheet).
 - The hill path to the best view (`Growth`) may choose the mark as its highest place. Not checked.
 - Small islands and islets have no mark: 71% of them still have nothing to know them by.
 

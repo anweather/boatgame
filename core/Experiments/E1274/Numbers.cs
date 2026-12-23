@@ -110,7 +110,7 @@ public static class Numbers
         foreach (var group in new (string name, Func<Isle, bool> of)[] { ("all", _ => true), ("medium or larger", Marked), ("smaller", i => !Marked(i)) })
         {
             var f = isles.Where(group.of).Select(i => furthest[i]).ToList();
-            if (f.Count > 0) o.AppendLine($"- {group.name} ({f.Count}): something to know it by from half the ways round or more, out to a median of {Median(f) / 1000f:0.##} km (a quarter past {Median(f, 0.75f) / 1000f:0.##} km); nothing even from 1 km {Pc(f.Count(v => v == 0f) / (double)f.Count)}.");
+            if (f.Count > 0) o.AppendLine($"- {group.name} ({f.Count}): something to know it by from half the ways round or more, out to a median of {Median(f) / 1000f:0.##} km (a quarter of them to {Median(f, 0.75f) / 1000f:0.##} km); nothing even from 1 km {Pc(f.Count(v => v == 0f) / (double)f.Count)}.");
         }
         o.AppendLine();
     }

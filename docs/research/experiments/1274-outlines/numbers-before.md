@@ -34,9 +34,9 @@ Any two of the 159 with a shape from 5 km: likeness median 0.19, ninth tenth 0.6
 | 14 km | 1% | 2% | 0% | 0% | 3% | 21% |
 | 20 km | 0% | 0% | 0% | 0% | 0% | 8% |
 
-- all (300): something to know it by from half the ways round or more, out to a median of 0 km (a quarter past 1.75 km); nothing even from 1 km 65%.
-- medium or larger (193): something to know it by from half the ways round or more, out to a median of 0 km (a quarter past 2.5 km); nothing even from 1 km 62%.
-- smaller (107): something to know it by from half the ways round or more, out to a median of 0 km (a quarter past 1 km); nothing even from 1 km 71%.
+- all (300): something to know it by from half the ways round or more, out to a median of 0 km (a quarter of them to 1.75 km); nothing even from 1 km 65%.
+- medium or larger (193): something to know it by from half the ways round or more, out to a median of 0 km (a quarter of them to 2.5 km); nothing even from 1 km 62%.
+- smaller (107): something to know it by from half the ways round or more, out to a median of 0 km (a quarter of them to 1 km); nothing even from 1 km 71%.
 
 A crew that saw an island from 1 km picks it out by its whole outline, among four (itself and the three islands of the sample nearest its size, of its own seed), seen from within 20 degrees of the same side and from a quarter round; chance is 25%:
 
