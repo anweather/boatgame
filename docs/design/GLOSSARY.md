@@ -2434,6 +2434,12 @@ and the sailing word follows once in brackets.
   **verse** is found on an island and describes warning signs and landmarks,
   and several verses together point the way (D8). What waits there is the **new home**.
 
+**Song in pieces**, its **line**, its **singer** and the **silence**
+: The old **song** as five cities keep it (`SongPieces`; behind a switch, off; `docs/design/studies/ship-to-the-door.md`): all know the
+  tune, and each has the words of one **line**, the first line being kept by the two farthest. A far city's line lives in its
+  **singer**, who asks to come home with the crew. At the village's fire they sing what is known; where a line is lacking they stop for
+  as long as it would have lasted, the **silence**, and that is how a crew knows.
+
 **Sheer**
 : The line of the top of a hull's side seen from the side (B268, `ShipParts.Sheer`): the ship's sweeps up from her
   waist toward the bow and the stern, and her planks follow it.
