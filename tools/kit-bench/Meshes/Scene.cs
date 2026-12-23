@@ -4,7 +4,18 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public sealed class Scene
+public interface IScene
+{
+    List<KitMesh> Built { get; }
+    IEnumerable<Scene.Plain> Plains { get; }
+    Vector3 Lo { get; }
+    Vector3 Hi { get; }
+    List<(Vector3 at, float reach)> Canopies { get; }
+    List<(Vector3 at, float size, string look)> Lamps { get; }
+    float? Mirror { get; }
+}
+
+public sealed class Scene : IScene
 {
     public sealed class Plain
     {
@@ -44,6 +55,12 @@ public sealed class Scene
     public readonly List<(Vector3 at, float size, string look)> lamps = new();
 
     public IEnumerable<Plain> Plains => plain.Values;
+    List<KitMesh> IScene.Built => built;
+    Vector3 IScene.Lo => lo;
+    Vector3 IScene.Hi => hi;
+    List<(Vector3 at, float reach)> IScene.Canopies => canopies;
+    List<(Vector3 at, float size, string look)> IScene.Lamps => lamps;
+    float? IScene.Mirror => null;
 
     void Lit(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored)
     {

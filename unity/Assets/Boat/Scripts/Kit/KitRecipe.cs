@@ -289,6 +289,7 @@ public sealed class KitRecipe
         int first = g.vertices.Count;
         foreach (var v in piece.vertices) g.vertices.Add(to + by * v);
         foreach (var n in piece.normals) g.normals.Add(by * n);
+        for (int i = 0; i < piece.uvs.Count; i++) GrownSkin.Lay(g.uvs, first + i, piece.uvs[i]);
         foreach (int i in piece.triangles) g.triangles.Add(first + i);
     }
 

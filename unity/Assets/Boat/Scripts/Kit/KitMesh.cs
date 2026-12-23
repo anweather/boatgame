@@ -9,6 +9,7 @@ public sealed class KitMesh
         public readonly string look, part;
         public readonly Vector2Int cell;
         public readonly List<Vector3> vertices = new(), normals = new();
+        public readonly List<Vector2> uvs = new();
         public readonly List<int> triangles = new();
 
         public Skin(string look, string part = null, Vector2Int cell = default)
@@ -19,6 +20,10 @@ public sealed class KitMesh
         }
 
         public int Triangles => triangles.Count / 3;
+
+        public bool Painted => uvs.Count > 0;
+
+        public Vector2 UvOf(int vertex) => vertex < uvs.Count ? uvs[vertex] : Vector2.zero;
     }
 
     public readonly List<Skin> skins = new();
@@ -188,6 +193,7 @@ public sealed class KitMesh
                     k.vertices.Add(corner + turn * p);
                     k.normals.Add(turn * n);
                     at[v] = k.vertices.Count;
+                    if (g.uvs.Count > 0) GrownSkin.Lay(k.uvs, at[v] - 1, g.UvOf(v));
                 }
                 k.triangles.Add(at[v] - 1);
             }

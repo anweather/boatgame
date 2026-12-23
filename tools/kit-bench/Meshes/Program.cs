@@ -45,8 +45,24 @@ public static class Program
         return 0;
     }
 
+    static object Seen(IScene scene, float[] eye, float[] at, float[][] figures) => new
+    {
+        eye, at, lo = new[] { scene.Lo.x, scene.Lo.y, scene.Lo.z }, hi = new[] { scene.Hi.x, scene.Hi.y, scene.Hi.z }, mirror = scene.Mirror,
+        canopies = scene.Canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(),
+        lamps = scene.Lamps.Select(l => new { at = new[] { l.at.x, l.at.y, l.at.z }, l.size, l.look, colour = new[] { KitMesh.ColourOf(l.look).r, KitMesh.ColourOf(l.look).g, KitMesh.ColourOf(l.look).b } }).ToArray(),
+        figures,
+    };
+
     static int Scened(string folder, string key, float[][] given)
     {
+        if (ShipScene.Has(key))
+        {
+            var ship = new ShipScene(key, new Vector3(given[0][0], given[0][1], given[0][2]));
+            Directory.CreateDirectory(folder);
+            Write(folder, ship.Built.Select((m, i) => new Thing { what = $"part {i}", mesh = m, door = "" }).ToList(), ship, Seen(ship, given[0], given[1], given.Skip(3).Select(f => new[] { f[0], f.Length > 2 ? f[2] : 0f, f[1] }).ToArray()));
+            Console.WriteLine(ship.Said);
+            return 0;
+        }
         if (!TestGroundVillages.Keys.Contains(key))
         {
             Console.Error.WriteLine($"no settlement {key}: one of {string.Join(", ", TestGroundVillages.Keys)}");
@@ -56,13 +72,7 @@ public static class Program
         var scene = new Scene(key, new Vector2(eye[0], eye[2]), new Vector2(at[0], at[2]), given[2][0], given[2].Length > 1 ? given[2][1] : Scene.WholeAtLeast);
         Directory.CreateDirectory(folder);
         float[] Stood(float[] p) => new[] { p[0], scene.FloorAt(p[0], p[2]) + p[1], p[2] };
-        Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new
-        {
-            eye = Stood(eye), at = Stood(at), lo = new[] { scene.lo.x, scene.lo.y, scene.lo.z }, hi = new[] { scene.hi.x, scene.hi.y, scene.hi.z },
-            canopies = scene.canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(),
-            lamps = scene.lamps.Select(l => new { at = new[] { l.at.x, l.at.y, l.at.z }, l.size, l.look, colour = new[] { KitMesh.ColourOf(l.look).r, KitMesh.ColourOf(l.look).g, KitMesh.ColourOf(l.look).b } }).ToArray(),
-            figures = given.Skip(3).Select(f => new[] { f[0], scene.FloorAt(f[0], f[1]) + (f.Length > 2 ? f[2] : 0f), f[1] }).ToArray(),
-        });
+        Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, Seen(scene, Stood(eye), Stood(at), given.Skip(3).Select(f => new[] { f[0], scene.FloorAt(f[0], f[1]) + (f.Length > 2 ? f[2] : 0f), f[1] }).ToArray()));
         return 0;
     }
 
@@ -151,7 +161,7 @@ public static class Program
         return (y >= x && y >= z ? new Vector2(p.x, p.z) : x >= z ? new Vector2(p.z, p.y) : new Vector2(p.x, p.y)) / period;
     }
 
-    static void Write(string folder, List<Thing> things, Scene scene = null, object seen = null)
+    static void Write(string folder, List<Thing> things, IScene scene = null, object seen = null)
     {
         using var vertices = new BinaryWriter(File.Create(Path.Combine(folder, "vertices.bin")));
         using var triangles = new BinaryWriter(File.Create(Path.Combine(folder, "triangles.bin")));
@@ -181,7 +191,7 @@ public static class Program
             {
                 bool plait = KitMesh.Outdoors(k.look) is CityLooks.Plait or CityLooks.OldPlait, missing = k.look == CityLooks.Missing;
                 Skin(k.look, plait ? "plait" : missing ? "checker" : "", KitMesh.PaintOf(k.look), KitMesh.ColourOf(KitMesh.Outdoors(k.look)), LayersOf(k.look), k.vertices, k.normals, k.triangles,
-                    i => plait ? Metred(k.vertices[i], k.normals[i]) : missing ? Checked(k.vertices[i], k.normals[i]) : Vector2.zero);
+                    i => plait ? Metred(k.vertices[i], k.normals[i]) : missing ? Checked(k.vertices[i], k.normals[i]) : k.UvOf(i));
             }
             var straw = t.mesh.thatch;
             Skin("the thatch", "straw", "Thatch", Color.white, OnDefault, straw.vertices, straw.normals, straw.triangles, i => straw.uvs[i]);

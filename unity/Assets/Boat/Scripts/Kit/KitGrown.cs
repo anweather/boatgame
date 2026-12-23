@@ -23,6 +23,7 @@ public sealed class GrownSkin
     public readonly GrownShown shown;
     public readonly bool within;
     public readonly List<Vector3> vertices = new(), normals = new();
+    public readonly List<Vector2> uvs = new();
     public readonly List<int> triangles = new();
 
     public GrownSkin(string look, GrownShown shown, bool within)
@@ -37,8 +38,18 @@ public sealed class GrownSkin
         var g = new GrownSkin(other, shown, within);
         g.vertices.AddRange(vertices);
         g.normals.AddRange(normals);
+        g.uvs.AddRange(uvs);
         g.triangles.AddRange(triangles);
         return g;
+    }
+
+    public Vector2 UvOf(int vertex) => vertex < uvs.Count ? uvs[vertex] : Vector2.zero;
+
+    public static void Lay(List<Vector2> uvs, int vertex, Vector2 uv)
+    {
+        while (uvs.Count < vertex) uvs.Add(Vector2.zero);
+        if (uvs.Count == vertex) uvs.Add(uv);
+        else uvs[vertex] = uv;
     }
 
     public bool Drawn(bool plain) => shown == GrownShown.Always || (shown == GrownShown.Plain) == plain;
@@ -51,6 +62,7 @@ public sealed class Grown
     public bool within;
     public Vector3 at = Vector3.zero;
     public Quaternion turn = Quaternion.identity;
+    public Func<int, int, Vector2> painted;
 
     public Grown(KitRecipe r) => this.r = r;
 
@@ -99,6 +111,7 @@ public sealed class Grown
             placed[(g, i, j)] = k = g.vertices.Count;
             g.vertices.Add(p[i, j]);
             g.normals.Add(n[i, j]);
+            if (painted != null) GrownSkin.Lay(g.uvs, k, painted(i, j));
             return k;
         }
         void Face(GrownSkin g, (int i, int j) a, (int i, int j) b, (int i, int j) c)

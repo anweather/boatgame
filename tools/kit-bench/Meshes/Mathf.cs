@@ -9,6 +9,9 @@ public static class Mathf
     public static float Clamp(float v, float lo, float hi) => Core.Clamp(v, lo, hi);
     public static float Clamp01(float v) => Core.Clamp01(v);
     public const float Deg2Rad = Core.Deg2Rad;
+    public const float Rad2Deg = Core.Rad2Deg;
+    public static float Round(float v) => Core.Round(v);
+    public static float Min(params float[] v) => System.Linq.Enumerable.Min(v);
     public static int CeilToInt(float v) => Core.CeilToInt(v);
     public static float Cos(float v) => Core.Cos(v);
     public static int Clamp(int v, int lo, int hi) => Core.Clamp(v, lo, hi);

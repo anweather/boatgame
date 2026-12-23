@@ -15,7 +15,9 @@ TEXTURE2D(_BaseMap);
 SAMPLER(sampler_BaseMap);
 TEXTURE2D(_MainLightShadowmapTexture);
 TEXTURE2D(_ScreenSpaceOcclusionTexture);
+TEXTURE2D(_BenchMirror);
 SAMPLER(sampler_PointClamp);
+SAMPLER(sampler_LinearClamp);
 SamplerComparisonState sampler_LinearClampCompare;
 
 float4 _BaseMap_ST;
@@ -42,6 +44,7 @@ float4 _BenchHaze;
 float4 _BenchHigh;
 float4 _BenchLow;
 float4 _BenchGlow;
+float4 _BenchCut;
 
 struct SurfaceData
 {
@@ -292,13 +295,55 @@ half3 BenchHazed(half3 color, float3 at)
     return far > 0.0 ? lerp(color, BenchSky(level), far) : color;
 }
 
+float2 BenchRipple(float2 p, float far)
+{
+    float2 slope = 0.0;
+    float turn = 0.7, long_ = 5.5, high = 0.028;
+    for (int k = 0; k < 7; k++)
+    {
+        float2 way = float2(cos(turn), sin(turn));
+        float at = dot(p, way) * 6.2832 / long_ + 1.7 * sin(dot(p, float2(-way.y, way.x)) * 6.2832 / (long_ * 2.3) + k * 1.9) + k * 2.4;
+        slope += way * cos(at) * high * saturate(long_ * 90.0 / max(far, 1.0));
+        turn += 2.17;
+        long_ *= 0.64;
+        high *= 0.93;
+    }
+    return slope;
+}
+
+half3 BenchWater(InputData i, half3 deep)
+{
+    float3 to = i.positionWS - _WorldSpaceCameraPos;
+    float far = length(to);
+    float2 slope = BenchRipple(i.positionWS.xz, far);
+    float3 n = normalize(float3(-slope.x, 1.0, -slope.y)), eye = i.viewDirectionWS;
+    float facing = saturate(dot(n, eye));
+    float fresnel = 0.03 + 0.97 * pow(1.0 - facing, 5.0);
+    float3 right = normalize(cross(float3(0, 1, 0), -eye));
+    float2 off = float2(dot(float3(n.x, 0, n.z), right) * 0.35, abs(slope.x + slope.y) * 0.22 * saturate(0.3 + 12.0 / far));
+    half3 seen = SAMPLE_TEXTURE2D_LOD(_BenchMirror, sampler_LinearClamp, i.normalizedScreenSpaceUV + off, 0).rgb;
+    half lit = MainLightRealtimeShadow(i.positionWS);
+    half3 body = deep * (_BenchSkyMean.rgb * 1.1 + _BenchSunLight.rgb * lit * saturate(_BenchSunWay.y) * 0.5) + BenchLampLight(i.positionWS, n, deep * 2.0);
+    float glint = pow(saturate(dot(reflect(-eye, n), _BenchSunWay.xyz)), 260.0);
+    return lerp(body, seen, fresnel) + _BenchSunLight.rgb * lit * glint * 1.6;
+}
+
 half4 UniversalFragmentPBR(InputData i, SurfaceData s)
 {
     if (_BenchEmission.w > 0.5) return half4(BenchSky(-i.viewDirectionWS), 1.0);
+    if (_BenchCut.y > 0.5 && i.positionWS.y < _BenchCut.x) discard;
+    if (_BenchEmission.w > 0.2) return half4(BenchHazed(BenchWater(i, s.albedo), i.positionWS), 1.0);
     BRDFData b;
     InitializeBRDFData(s, b);
     AmbientOcclusionFactor ao = CreateAmbientOcclusionFactor(i, s);
     Light sun = GetMainLight(i, half4(1.0, 1.0, 1.0, 1.0), ao);
+    if (_BenchEmission.w > 0.05)
+    {
+        half through = MainLightRealtimeShadow(i.positionWS + _BenchSunWay.xyz * 0.45), facing = dot(i.normalWS, _BenchSunWay.xyz);
+        half3 cloth = b.diffuse * sun.color * through * (saturate(facing) + 0.62 * saturate(-facing)) * lerp(half3(1.0, 1.0, 1.0), half3(1.12, 0.98, 0.8), saturate(-facing * 3.0));
+        cloth += b.diffuse * i.bakedGI * ao.indirectAmbientOcclusion * 1.05 + s.emission + BenchLampLight(i.positionWS, i.normalWS, b.diffuse) + 0.5 * BenchLampLight(i.positionWS, -i.normalWS, b.diffuse);
+        return half4(BenchHazed(cloth, i.positionWS), 1.0);
+    }
     half3 color = GlobalIllumination(b, i.bakedGI, ao.indirectAmbientOcclusion * BenchSkyOpen(i.positionWS, i.normalWS), i.normalWS, i.viewDirectionWS) + s.emission;
     if (IsMatchingLightLayer(sun.layerMask, GetMeshRenderingLayer())) color += LightingPhysicallyBased(b, b, sun, i.normalWS, i.viewDirectionWS, 0.0, false);
     color += BenchLampLight(i.positionWS, i.normalWS, b.diffuse) * ao.indirectAmbientOcclusion;

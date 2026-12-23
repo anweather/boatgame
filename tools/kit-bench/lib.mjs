@@ -148,6 +148,10 @@ export function seenFrom({ eye, at, fov, width, height, near = 0.1 }) {
   return { forward, clip, back };
 }
 
+export function mirrored(clip, level) {
+  return clip.map((v, i) => (i >> 2 === 1 ? -v : i >> 2 === 3 ? v + 2 * level * clip[4 + (i & 3)] : v));
+}
+
 export function seenFromSun(way, lo, hi, size) {
   const { forward, right, up } = basis(way, [0, 0, 0]);
   const middle = lo.map((v, i) => (v + hi[i]) / 2), reach = Math.hypot(...hi.map((v, i) => v - lo[i])) / 2;
