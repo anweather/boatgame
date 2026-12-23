@@ -53,6 +53,8 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Trace
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
+            #pragma multi_compile_fragment _ SKY_RAYS
+            #pragma multi_compile_fragment _ SKY_FLASH
 
             struct Traced
             {
@@ -106,6 +108,7 @@ Shader "Hidden/Boat/Cloud Pass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Resolve
+            #pragma multi_compile_fragment _ SKY_RAYS
 
             TEXTURE2D(_CloudTraced); SAMPLER(sampler_CloudTraced);
             TEXTURE2D(_CloudHistory); SAMPLER(sampler_CloudHistory);
@@ -158,6 +161,7 @@ Shader "Hidden/Boat/Cloud Pass"
 
             float RaysNow(float2 at, float2 size)
             {
+                if (!RaysInIt) return 1.0;
                 float sum = 0.0, weight = 0.0;
                 [unroll] for (int y = -1; y <= 1; y++)
                 [unroll] for (int x = -1; x <= 1; x++)
@@ -202,7 +206,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 [branch] if (_CloudSparse.w > 0.0) kept = lerp(was, kept, HeldWhenSparse);
                 float keptRays = SAMPLE_TEXTURE2D_LOD(_CloudRaysHistory, sampler_CloudRaysHistory, before, 0).r;
                 o.clouds = lerp(kept, traced ? now : clamp(rough, lo, hi), traced ? _CloudBlend : _CloudBlend * (_CloudSparse.w > 0.0 ? _CloudSparse.w : UntracedShareOfBlend));
-                o.rays = traced ? lerp(keptRays, rays, _CloudRaysBlend) : keptRays;
+                o.rays = !RaysInIt ? 1.0 : traced ? lerp(keptRays, rays, _CloudRaysBlend) : keptRays;
                 return o;
             }
             ENDHLSL
@@ -265,6 +269,7 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Line
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
+            #pragma multi_compile_fragment _ SKY_FLASH
             #include "SkyOver.hlsl"
 
             float4 _HazeGrey;

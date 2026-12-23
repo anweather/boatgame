@@ -7,8 +7,6 @@
 #ifndef BOAT_SEA_GLOW_INCLUDED
 #define BOAT_SEA_GLOW_INCLUDED
 
-float4 _SeaGlow;
-
 static const half3 GlowHot = half3(0.13, 0.7, 1.0), GlowBlue = half3(0.012, 0.27, 0.95), GlowDeep = half3(0.004, 0.1, 0.42);
 static const half3 StainAbsorbs = half3(0.06, 0.34, 0.5), StainScatters = half3(0.024, 0.0085, 0.004);
 static const float GlowBright = 0.3, GlowSparkBright = 3.2, GlowHaloBright = 0.05, GlowSparkCell = 0.03, GlowSparkPixels = 5.0, GlowSparksGone = 6.3, GlowFlashes = 1.7;

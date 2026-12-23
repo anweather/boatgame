@@ -5,8 +5,6 @@
 #ifndef BOAT_SEA_SHALLOWS
 #define BOAT_SEA_SHALLOWS
 
-float4 _BeachLook;
-
 static const half3 ShallowClearer = half3(1.05, 0.62, 0.5), ShallowGlow = half3(0.012, 0.088, 0.088);
 static const float StirFrom = 2.0, StirWhole = 4.4, LaceReach = 60.0;
 static const float BendSmoothed = 0.12, BendSoft = 1.6, BendWhole = 4.0, BendBy = 0.125, BendMost = 0.045;
