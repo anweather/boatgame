@@ -1,4 +1,4 @@
-// The sums for a boat's real wake (#1605): the wake's square stepped 60 times a second two ways, a kernel of 13 by 13 texels in place of the four neighbours and a transform to frequencies and back (WakeWaves, the sea's own class), each on several sizes of texel, driven by #1172's push and set beside its exact answer; then the square following the boat, its edge's fade against a wake with no edge, ten minutes of sailing, a step three times as long, and heights kept in half precision. Parts: check, ways, edge, long, and again (the first three minutes of long once more, whose fingerprints must be the same); all with none named.
+// The sums for a boat's real wake (#1605): the wake's square stepped 60 times a second two ways, a kernel of 13 by 13 texels in place of the four neighbours and a transform to frequencies and back (WakeWaves, the sea's own class), each on several sizes of texel, driven by #1172's push and set beside its exact answer; then the square following the boat, its edge's fade against a wake with no edge, ten minutes of sailing, a step three times as long, and heights kept in half precision. Parts: check, lives, ways, edge, long, and again (the first three minutes of long once more, whose fingerprints must be the same); all with none named.
 using System;
 using System.Globalization;
 using System.IO;
@@ -216,6 +216,20 @@ static class Program
         Say("");
     }
 
+    static void Lives()
+    {
+        Say("HOW LONG A WAVE LIVES, from the exact answer (texel 0.25 m): the arms (degrees) and what is left 6 s after the boat stops.");
+        var sq = new ExactWake(512, Span);
+        double boat = Start + ExactWake.Travel;
+        foreach (double life in new[] { 10.0, 12.0, 15.0, 20.0 })
+            foreach (double v in new[] { 4.0, 7.0 })
+            {
+                Complex[] a = Exact(sq, v, 0.0, life), b = Exact(sq, v, After, life);
+                Say("  {0:0} s, {1:0} m/s: arms {2:0.0}, left {3:0}%", life, v, sq.Arms(a, boat).angle, 100 * Rms(sq, i => b[i].Real, boat - 40, boat + 15, 25) / Rms(sq, i => a[i].Real, boat - 40, boat + 15, 25));
+            }
+        Say("");
+    }
+
     static void Ways()
     {
         const int Fine = 1024;
@@ -329,8 +343,8 @@ static class Program
         const double Seconds = 25.0, V = 7.0;
         const int N = 512;
         Say("THE EDGE: the square follows the boat at 7 m/s for {0:0} s (her wake reaches the edge, 64 m behind, in 9 s), beside the exact wake on a square four times as wide.", Seconds);
-        Say("  off: the difference from the wake with no edge, as a share of it, within 40 m of the boat, 6 m or more from the hull; at the edge: the heights in the row of texels at the edge behind her, as a share of the wake with no edge there; in the band's middle, the same; ahead: the heights over the last 20 m before the edge ahead of her, as a share of the wake's 8 to 40 m behind, and what the wake with no edge has there.");
-        Say("{0,-46}{1,8}{2,14}{3,16}{4,12}{5,12}{6,8}{7,10}", "", "off", "at the edge", "band's middle", "ahead", "no edge", "arms", "across");
+        Say("  off: the difference from the wake with no edge, as a share of it, within 40 m of the boat, 6 m or more from the hull; at the edge: the heights in the row of texels at the edge behind her, as a share of the wake with no edge there; in the band's middle, the same; ahead: the heights over the last 20 m before the edge ahead of her, as a share of the wake's 8 to 40 m behind, and what the wake with no edge has there; slope ahead: the same two for the slope, which is all the sea's shader draws.");
+        Say("{0,-46}{1,8}{2,14}{3,16}{4,12}{5,12}{6,8}{7,10}{8,14}{9,10}", "", "off", "at the edge", "band's middle", "ahead", "no edge", "arms", "across", "slope ahead", "no edge");
         double end = V * Seconds;
         var runs = new (string name, float fade, float life, double step, bool half)[]
         {
@@ -366,18 +380,24 @@ static class Program
                     }
                 return Math.Sqrt(s / count);
             }
+            Func<double, double, double> Steep(Func<double, double, double> of) => (x, y) =>
+            {
+                double a = of(x + 0.25, y) - of(x - 0.25, y), b = of(x, y + 0.25) - of(x, y - 0.25);
+                return Math.Sqrt(a * a + b * b) * 2.0;
+            };
             double behind = f.cornerX;
             var here = new ExactWake(N, Span);
             var centred = new Complex[N * N];
             for (int j = 0; j < N; j++)
                 for (int i = 0; i < N; i++)
                     centred[here.At(j * here.Texel + f.cornerY) * N + here.At(i * here.Texel + f.cornerX)] = new Complex(f.waves.height[j * N + i], f.waves.swing[j * N + i]);
-            Say("{0,-46}{1,7:0.0}%{2,13:0.0}%{3,15:0.0}%{4,11:0.00}%{5,11:0.00}%{6,8:0.0}{7,10:0.0}", name,
+            Say("{0,-46}{1,7:0.0}%{2,13:0.0}%{3,15:0.0}%{4,11:0.00}%{5,11:0.00}%{6,8:0.0}{7,10:0.0}{8,13:0.00}%{9,9:0.00}%", name,
                 100 * Over((x, y) => At(x, y) - Free(x, y), -40, 40, 40) / Over(Free, -40, 40, 40),
                 100 * Over(At, behind, behind + 0.1, 40) / Over(Free, behind, behind + 0.1, 40),
                 100 * Over(At, behind + 7, behind + 9, 40) / Over(Free, behind + 7, behind + 9, 40),
                 100 * Over(At, 43, 63, 40) / Over(Free, -40, -8, 25),
-                100 * Over(Free, 43, 63, 40) / Over(Free, -40, -8, 25), here.Arms(centred, 0).angle, Across(here, centred, 0));
+                100 * Over(Free, 43, 63, 40) / Over(Free, -40, -8, 25), here.Arms(centred, 0).angle, Across(here, centred, 0),
+                100 * Over(Steep(At), 43, 62, 40) / Over(Steep(Free), -40, -8, 25), 100 * Over(Steep(Free), 43, 62, 40) / Over(Steep(Free), -40, -8, 25));
         }
         Say("");
     }
@@ -427,7 +447,7 @@ static class Program
     {
         folder = args.Length > 0 ? args[0] : ".";
         Directory.CreateDirectory(folder);
-        foreach (var (name, part) in new (string, Action)[] { ("check", Check), ("ways", Ways), ("edge", EdgeOf), ("long", () => Sailing(10)), ("again", () => Sailing(3)) })
+        foreach (var (name, part) in new (string, Action)[] { ("check", Check), ("lives", Lives), ("ways", Ways), ("edge", EdgeOf), ("long", () => Sailing(10)), ("again", () => Sailing(3)) })
         {
             if (args.Length > 1 && !args.Skip(1).Contains(name)) continue;
             part();
