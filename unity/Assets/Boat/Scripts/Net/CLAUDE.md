@@ -53,6 +53,12 @@ GameObjects, one player hosting.
   host's hitch of half a second left its clock half a second behind the network's; before B386 the crew member ran on
   meanwhile with the raft held at its last place, up to 1.5 m (2.11 m in one X28 run) off the host's at the same shared
   moment, and was then set back by the next anchor.
+- **One world for two friends** (`NetVersion`, `../World/SameWorld.cs`): a joiner sends its version and, when it has any, the switches that make its world;
+  the host refuses another version first, then another world, with one sentence saying what differs, how to start the same, and (after a mark the menu cuts off)
+  the switches themselves. The Play together page then has "Start again like your friend's" (`IPlayTogether.StartsLike`, `PauseMenu.StartLike`): the game saves, starts again with the
+  host's world and its own picture, and joins by the same code. **Why a running game cannot take the host's:** the home island is begun before the scene is there
+  and the switches are read once, as each class wakes. Only the names in `SameWorld.Same` are ever taken from a host. The refusal must stay under Netcode's 1,296 bytes, two a letter
+  (`SameWorld.MostSaid`). The host's made islands and pace need no refusal: they are followed. A reason Netcode writes itself (`[Disconnect Event]...`) is never shown.
 - `NetWorld`: the host's clock, hurried time and hand-set wind, for everyone;
   also the starting wind, the gust's moment and place and the new mast
   (`../Land/CLAUDE.md`), loose things (`LooseShared`, the pulls list and their RPCs)
@@ -284,6 +290,7 @@ stops only this clone's build, by its path, never another clone's.
 - `skips` (130, B336): the host takes each of the Debug page's places in turn, 12 s apart, and says how far the joiner
   is from it after each and the boat each is aboard (`Net/Runs/NetSkipsTest`, which adds itself on `-net-test-skips`); the
   forest island and the crossing take the crew aboard the canoe with the host: a crew member's machine follows a jump onto the boat the host is aboard (`Castaway.Follow`, `FollowTheHost`: it waits up to `FollowWaits`, 1.5 s, for the host's deck to come over), not always onto the raft.
+- `world` (60): the host has `-people -animals-ashore` and the joiner nothing: refused, told what differs and how to start the same, never together (`reports.world`).
 - `version` (60, B336): the joiner says it is another version (`-net-version 0.0.0-older`); the host refuses it with a
   line naming both versions (`NetVersion`, the version sent in the connection's data: `NetSession.GameVersion`,
   `Application.version` unless `-net-version` names another), and both log it as a NET STATUS line. The two never play

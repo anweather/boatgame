@@ -26,7 +26,7 @@ using UnityEngine;
 //   -net-film <folder>     a few pictures of what this machine sees, twenty seconds in
 //   -net-voice-inject <wav> a recording (48 kHz) played into this machine's voice, for a test with no one to speak
 //   -net-test-<name>       a two-player test: each names its own switch in its own file (Net/Runs, RunWhenAsked), which this one starts
-//   -net-version <v>   this machine says it is version v when it joins or hosts (B336: a join on another version is refused)
+//   -net-version <v>   this machine says it is version v when it joins or hosts (B336: a join on another version is refused, and one with other switches that make the world: SameWorld)
 public class NetSession : MonoBehaviour, IPlayTogether
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
@@ -40,11 +40,13 @@ public class NetSession : MonoBehaviour, IPlayTogether
 
     public string Status { get; private set; } = NetWords.Alone;
     public string Code => session?.Code;
+    public string StartsLike { get; private set; }
+    public string JoiningTo => joiningTo;
 
     NetworkManager Net => NetworkManager.Singleton;
     UnityTransport Transport => Net != null ? Net.GetComponent<UnityTransport>() : null;
     ISession session;
-    string joiningTo;
+    string joiningTo, refused;
     bool wasJoined;
     string reportFile;
     string injectWav;
@@ -94,19 +96,20 @@ public class NetSession : MonoBehaviour, IPlayTogether
 
     void Prepare()
     {
-        Net.NetworkConfig.ConnectionData = NetVersion.Data(GameVersion);
+        refused = StartsLike = null;
+        Net.NetworkConfig.ConnectionData = NetVersion.Data(GameVersion, SameWorld.Of(CommandLine.Given));
         Net.NetworkConfig.ClientConnectionBufferTimeout = JoinWait.ApprovalSeconds;
         Transport.DisconnectTimeoutMS = JoinWait.SilenceMs;
         Net.ConnectionApprovalCallback = (request, response) =>
         {
             string theirs = NetVersion.Of(request.Payload);
-            string mismatch = request.ClientNetworkId == Net.LocalClientId ? null : NetVersion.Refusal(GameVersion, theirs);
+            string mismatch = request.ClientNetworkId == Net.LocalClientId ? null : NetVersion.Refusal(GameVersion, SameWorld.Started(CommandLine.Given, IslandsSent.Made(Shared.IslandsHere?.Invoke() ?? 0L)), request.Payload);
             response.Approved = mismatch == null && Net.ConnectedClientsIds.Count < MaxPlayers;
             response.CreatePlayerObject = true;
             response.Reason = response.Approved ? null : mismatch ?? NetWords.Full(MaxPlayers);
             if (mismatch != null)
             {
-                Status = NetWords.VersionRefusedHere(theirs, GameVersion);
+                Status = theirs != GameVersion ? NetWords.VersionRefusedHere(theirs, GameVersion) : NetWords.WorldRefusedHere(SameWorld.Told(mismatch).said);
                 Debug.Log("NET STATUS " + Status);
             }
         };
@@ -118,7 +121,10 @@ public class NetSession : MonoBehaviour, IPlayTogether
     void Gone(ulong id)
     {
         if (Net == null || Net.IsServer || id != Net.LocalClientId) return;
-        Status = NetWords.Gone(wasJoined, joiningTo, Net.DisconnectReason);
+        var told = SameWorld.Told(NetWords.FromTheHost(Net.DisconnectReason));
+        StartsLike = told.hosts;
+        Status = NetWords.Gone(wasJoined, joiningTo, told.said);
+        if (!wasJoined && !string.IsNullOrEmpty(told.said)) refused = Status;
         Debug.Log("NET STATUS " + Status);
     }
 
@@ -195,14 +201,33 @@ public class NetSession : MonoBehaviour, IPlayTogether
             Prepare();
             await SignIn();
             session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code.Trim().ToUpperInvariant());
+            if (await TurnedAway()) return;
             Status = NetWords.Joined(session.Code);
             _ = StartVoice();
         }
         catch (Exception e)
         {
+            if (await TurnedAway()) return;
             Status = NetWords.JoinFailed(code, FailedWhy(e), MaxPlayers);
             Debug.LogWarning("NET STATUS " + Status + " (" + Short(e) + ")");
         }
+    }
+
+    async Task<bool> TurnedAway()
+    {
+        if (refused == null) return false;
+        var left = session;
+        session = null;
+        Status = refused;
+        try
+        {
+            if (left != null) await left.LeaveAsync();
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("NET the session left after a refusal: " + Short(e));
+        }
+        return true;
     }
 
     bool Linked()

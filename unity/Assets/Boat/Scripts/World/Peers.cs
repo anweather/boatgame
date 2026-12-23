@@ -11,6 +11,8 @@ public interface IPlayTogether
 {
     string Status { get; }
     string Voice { get; }
+    string StartsLike { get; }
+    string JoiningTo { get; }
     void Host();
     void HostOnline();
     void Join(string address);

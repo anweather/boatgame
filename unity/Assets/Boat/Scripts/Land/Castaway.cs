@@ -57,6 +57,7 @@ public class Castaway : MonoBehaviour
 
     public bool Begun { get; private set; }
     public bool Waiting { get; private set; }
+    public StartHold Hold { get; } = new();
     public bool Done { get; private set; }
     public int LogsPlaced { get; private set; }
     public bool MastPlaced { get; private set; }
@@ -303,19 +304,32 @@ public class Castaway : MonoBehaviour
             raft.transform.SetPositionAndRotation(Site + Vector3.up * 0.15f, siteTurn);
         }
         float facing = siteTurn.eulerAngles.y;
-        float waited = 0f;
+        bool opensElsewhere = StartPlace.Eye != null;
         while (LandCrew.Mine == null) yield return null;
         do
         {
             LandCrew.Mine.Strand(Camp, facing);
-            waited += GameClock.Step;
             yield return null;
         }
-        while (waited < 30f && (waited < 0.6f || Islands.Instance == null || !Islands.Instance.Ready
-            || !Physics.Raycast(Camp + Vector3.up * 5f, Vector3.down, 12f)));
+        while (Held(opensElsewhere));
         LandCrew.Mine.Strand(Camp, facing);
         BuildParts();
         Waiting = false;
+    }
+
+    bool Held(bool opensElsewhere)
+    {
+        var islands = Islands.Instance;
+        var under = new Vector2(Camp.x, Camp.z);
+        if (islands != null)
+        {
+            var (done, all) = islands.Work;
+            Hold.Worked(done, all);
+        }
+        bool ground = islands != null && islands.SolidAt(under) && Physics.Raycast(Camp + Vector3.up * 5f, Vector3.down, 12f);
+        bool holds = Hold.Step(GameClock.FrameTookSeconds, ground || opensElsewhere, ground && islands.Ready, islands != null && islands.CannotBeMadeAt(under));
+        if (!holds) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "START held for {0:0.0} s while the islands were made{1}", Hold.Seconds, ground && islands.Ready ? "" : opensElsewhere ? ", the game opening elsewhere" : ", the ground there and the rest still coming"));
+        return holds;
     }
 
     void BuildParts()

@@ -1389,6 +1389,18 @@ export function version(logs, texts) {
   return [`version: the host said: ${host.join('; ') || 'nothing'}`, `version: the joiner said: ${joiner.join('; ') || 'nothing'}`, verdict];
 }
 
+export function world(logs, texts) {
+  const said = (text) => linesOf(text).map((l) => /NET STATUS (.*)$/.exec(l)?.[1]).filter(Boolean);
+  const host = said(logs.host), joiner = said(logs.client);
+  const refused = host.some((l) => l.startsWith('A friend could not join: their game was started another way'));
+  const told = joiner.some((l) => l.startsWith('You would not see the same world:') && l.includes('start Boat yourself with -people -animals-ashore'));
+  const together = Object.values(texts ?? {}).some((t) => raftRows(t).some((r) => r.players >= 2));
+  const verdict = refused && told && !together
+    ? 'world: the host refused the friend whose game makes another world, the friend was told what differs and how to start the same, and the two never played together'
+    : `world: FAIL (${[refused ? '' : 'the host never said it refused the friend', told ? '' : 'the friend was never told what differs and how to start the same', together ? 'the two PLAYED TOGETHER in two worlds' : ''].filter(Boolean).join('; ')})`;
+  return [`world: the host said: ${host.join('; ') || 'nothing'}`, `world: the joiner said: ${joiner.join('; ') || 'nothing'}`, verdict];
+}
+
 export function pull(logs) {
   const pulled = linesOf(logs.host).some((l) => l.includes('NET PULL a crew mate out of the water'));
   const aboard = linesOf(logs.client).map((l) => /NET PULLED aboard the (.*)$/.exec(l)?.[1]).find(Boolean);

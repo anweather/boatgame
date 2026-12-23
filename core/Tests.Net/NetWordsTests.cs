@@ -51,4 +51,13 @@ public class NetWordsTests
         StringAssert.DoesNotContain("placed", NetWords.Voices(false, new[] { "the host" }));
         StringAssert.Contains("Talking: the host.", NetWords.Voices(false, new[] { "the host" }));
     }
+
+    [Test]
+    public void NetcodesOwnReasonIsNeverShownToAPlayer()
+    {
+        Assert.IsNull(NetWords.FromTheHost("[Disconnect Event][Client-0][TransportClientId-1][ClosedByRemote] The remote closed."));
+        Assert.IsNull(NetWords.FromTheHost(""));
+        Assert.AreEqual(NetWords.FriendClosed, NetWords.Gone(true, "BCD678", NetWords.FromTheHost("[Disconnect Event][Client-0]")));
+        Assert.AreEqual(NetWords.Full(4), NetWords.Gone(false, "BCD678", NetWords.FromTheHost(NetWords.Full(4))));
+    }
 }

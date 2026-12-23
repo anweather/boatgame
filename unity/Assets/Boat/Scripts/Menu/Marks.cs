@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>What the ring holds inside it (B08): a mark for the kind of thing a hand is about to take.</summary>
-public enum Mark { None, Tiller, Oar, Sheet, Halyard, Bucket, Spar, Horn, Anchor, Side, Hand, Plus, Painter, Peg, Rowing, Hatch, HarpoonGun }
+public enum Mark { None, Tiller, Oar, Sheet, Halyard, Bucket, Spar, Horn, Anchor, Side, Hand, Plus, Painter, Peg, Rowing, Hatch, HarpoonGun, MouseLeft, MouseRight, TriggerLeft, TriggerRight }
 
 public static class Marks
 {
@@ -34,6 +34,15 @@ public static class Marks
         if (s.CouldBoard != null && (s.Swimming || s.HangingOn != null)) return Mark.Side;
         return Mark.None;
     }
+
+    public static Mark Button(HandShown hand, bool byPad) => hand switch
+    {
+        HandShown.Left => byPad ? Mark.TriggerLeft : Mark.MouseLeft,
+        HandShown.Right => byPad ? Mark.TriggerRight : Mark.MouseRight,
+        _ => Mark.None,
+    };
+
+    public static bool Takes(Sailor s) => s != null && !s.TieAt.HasValue && s.Carrying == 0 && (s.LookingAt != null || s.CouldHelp != null || s.LooseAt.HasValue && !s.LoosePuts || s.CouldBoard != null);
 
     public static Mark Held(Sailor s)
     {
@@ -180,6 +189,37 @@ public static class Marks
                 }
                 Line(0.24f, -0.02f, 0.3f, -0.48f, 0.12f);
                 break;
+            case Mark.MouseLeft:
+            case Mark.MouseRight:
+            {
+                float side = m == Mark.MouseLeft ? -1f : 1f;
+                Line(-0.34f, 0.2f, -0.34f, -0.2f, 0.09f);
+                Line(0.34f, 0.2f, 0.34f, -0.2f, 0.09f);
+                for (int i = 0; i < 8; i++)
+                {
+                    float a0 = i / 8f * Mathf.PI, a1 = (i + 1) / 8f * Mathf.PI;
+                    Line(Mathf.Cos(a0) * 0.34f, 0.2f + Mathf.Sin(a0) * 0.32f, Mathf.Cos(a1) * 0.34f, 0.2f + Mathf.Sin(a1) * 0.32f, 0.09f);
+                    Line(Mathf.Cos(a0) * 0.34f, -0.2f - Mathf.Sin(a0) * 0.32f, Mathf.Cos(a1) * 0.34f, -0.2f - Mathf.Sin(a1) * 0.32f, 0.09f);
+                }
+                Line(-0.34f, 0.06f, 0.34f, 0.06f, 0.07f);
+                Line(0f, 0.06f, 0f, 0.5f, 0.07f);
+                Line(side * 0.17f, 0.2f, side * 0.17f, 0.27f, 0.32f);
+                break;
+            }
+            case Mark.TriggerLeft:
+            case Mark.TriggerRight:
+            {
+                float side = m == Mark.TriggerLeft ? -1f : 1f;
+                Line(-0.36f, 0f, 0.36f, 0f, 0.09f);
+                Line(-0.36f, 0f, -0.5f, -0.4f, 0.09f);
+                Line(0.36f, 0f, 0.5f, -0.4f, 0.09f);
+                Line(-0.5f, -0.4f, -0.22f, -0.22f, 0.09f);
+                Line(0.5f, -0.4f, 0.22f, -0.22f, 0.09f);
+                Line(-0.22f, -0.22f, 0.22f, -0.22f, 0.09f);
+                Line(side * 0.32f, 0.2f, side * 0.32f, 0.36f, 0.3f);
+                Line(-side * 0.42f, 0.16f, -side * 0.24f, 0.16f, 0.07f);
+                break;
+            }
             case Mark.Plus:
                 Line(-0.42f, 0f, 0.42f, 0f, 0.17f);
                 Line(0f, -0.42f, 0f, 0.42f, 0.17f);
