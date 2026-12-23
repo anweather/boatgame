@@ -96,14 +96,13 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
   build, and its scene then will not load ("level0 is corrupted").
 - **Every Update, LateUpdate, FixedUpdate and OnGUI of ours** opens with
   `using var cost = Cost.Of("Class.Method");` (it counts the main thread only: on a worker it counts nothing, B469).
-- **New code: the plan in plain C#, the Unity part thin** (T12). The numbers,
-  the placing and the rules go in a plain class that uses only what
-  `core/UnityMath/` gives (`Vector2`, `Vector3`, `Mathf`, `Color`), added to
-  `core/World/World.csproj` with its tests in its module's `core/Tests.<Module>/` (a row in `core/Tests.props`), then
-  `node tools/check/test-projects.mjs --write` makes `core/GameModules.props` again (never by hand), so
-  `dotnet test core` proves it without an Editor; the component, the mesh,
-  the drawing and the physics only call it (`HullPlan` and `HullShape`,
-  `Colony` and `Birds`). The list: `../tools/CLAUDE.md`, ".NET build".
+- **A new behaviour is seen on the page before the Editor is opened** (the user, 2026-12-23):
+  `node tools/make/new-rule.mjs <Name> --in <Module>` lays out the rule in plain C#, its test, the thin component and every
+  row they need, and opens a page where it moves; save the file or turn a slider and the page has it. Open Unity for what
+  the page cannot show, and say what that was. A rule or a shape uses only what `core/UnityMath/` gives; the component hands
+  it what it sees and lays what comes back (`HullPlan` and `HullShape`, `Colony` and `Birds`). By hand instead: the file in
+  `core/World/World.csproj`, its tests in its module's `core/Tests.<Module>/` with a row in `core/Tests.props`, then
+  `node tools/check/test-projects.mjs --write` and `node tools/crossing/crossing.mjs --add <file>`. The lint warns of a component that decides.
 - **A number from the seed comes from `Seeded`** (`Scripts/World/Seeded.cs`,
   B169), never a new private hash; a new variant goes there, with its old
   copy beside it in `core/Tests.World/SeededTests.cs` if it replaces one.

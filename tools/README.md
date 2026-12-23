@@ -6,6 +6,8 @@ backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the re
 | Folder | What is in it |
 |---|---|
 | `work/` | the backlog and GitHub's issues, the lint and its hook, the layers and the module map, a batch stacked and bisected, the curator's merge with its gates, the experiments' board and a builder's clone watched, the guards of the repository itself (the player's saves, the tools' paths); `work/rules/` the lint's rules |
+| `see.mjs` | the one door to every way of seeing or hearing the game without Unity: `node tools/see.mjs` lists them |
+| `rule-page/`, `crossing/` | one rule moving on a page of its own; the plain files that run in the browser, held against .NET |
 | `make/` | compiling, building, the release, two players on one machine, the Editor closed and opened, the nightly run and its task |
 | `check/` | what a task or a batch runs to see nothing got worse: the EditMode tests, the scripted run and its kept answers, sailing without Unity, the guards (`check/guards/`), the golden views, the playthrough |
 | `views/` | the game's own pictures, films and contact sheets; the lists of views by layer: `views/near/`, `views/far/`, `views/sky/` |
