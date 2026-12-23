@@ -12,7 +12,7 @@ STEPS = [
     ('under', '3. Under the arch, from the wheel, looking up: 58 m to spare over her masts in the highest sea'),
     ('opening', '4. The bay opens'),
     ('beach', '5. The beach, from the boat, the first evening\'s sails and fire behind it'),
-    ('fire', '6. The first night: their fire, from under the arch'),
+    ('fire', '6. The first night: their fire, from under the arch (a 22 degree lens)'),
     ('evening', '7. The village whole, a few weeks on, as the sun goes down in the door'),
 ]
 
