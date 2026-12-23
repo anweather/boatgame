@@ -33,22 +33,52 @@ public static class RaftMadeShown
         var anchorsPost = look.Find("Anchor/Post");
         if (anchorsPost != null) anchorsPost.gameObject.SetActive(!dressed.Has(RaftStep.CarvedPost));
         if (dressed.Has(RaftStep.Lamp)) RaftLamp.Hang(root, boat);
+        foreach (var (id, mesh) in Laid(dressed))
+        {
+            var go = new GameObject(id);
+            go.transform.SetParent(root, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = Painted(id);
+        }
+    }
+
+    static List<(string id, Mesh mesh)> laid = new();
+    static int laidSteps = -1;
+    static System.Threading.Tasks.Task<RaftSkins> ahead;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Ahead()
+    {
+        if (!RaftSteps.On) return;
+        var dressed = Dressed;
+        ahead = LowWork.Run(() => Dressing(dressed));
+    }
+
+    static RaftSkins Dressing(RaftDressed dressed)
+    {
         var skins = RaftMade.Logs(dressed);
         skins.Take(RaftMade.Over(dressed));
+        return skins;
+    }
+
+    static List<(string id, Mesh mesh)> Laid(RaftDressed dressed)
+    {
+        if (laidSteps == stepsShown && laid.Count > 0 && laid[0].mesh != null) return laid;
+        laid = new List<(string id, Mesh mesh)>();
+        laidSteps = stepsShown;
+        var skins = ahead != null && stepsShown == RaftSteps.All.Length ? ahead.Result : Dressing(dressed);
         foreach (var (id, piece) in skins.skins)
         {
             if (piece.triangles.Count == 0) continue;
-            var go = new GameObject(id);
-            go.transform.SetParent(root, false);
             var mesh = new Mesh { name = id };
             mesh.SetVertices(piece.vertices);
             mesh.SetNormals(piece.normals);
             mesh.SetUVs(0, piece.uvs);
             mesh.SetTriangles(piece.triangles, 0);
             mesh.RecalculateBounds();
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            go.AddComponent<MeshRenderer>().sharedMaterial = Painted(id);
+            laid.Add((id, mesh));
         }
+        return laid;
     }
 
     public static void Redraw(Boat boat, int steps)
