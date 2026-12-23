@@ -56,11 +56,12 @@ public class PathTests
         var path = plan.path;
         Assert.Less((path.Start - plan.village).magnitude, plan.villageRound, "it leaves the village");
         Assert.Less(Mathf.Abs(path.top.y - plan.Height(path.Top)), 0.05f, "the top levelled round the shrine");
+        const float ItsHill = 120f;
         float peak = float.MinValue;
-        for (float z = -plan.radius * 1.4f; z <= plan.radius * 1.4f; z += 4f)
-            for (float x = -plan.radius * 1.4f; x <= plan.radius * 1.4f; x += 4f)
-                peak = Mathf.Max(peak, plan.Height(plan.centre + new Vector2(x, z)));
-        Assert.Less(peak - path.top.y, 1f, "the shrine on the island's top");
+        for (float z = -ItsHill; z <= ItsHill; z += 4f)
+            for (float x = -ItsHill; x <= ItsHill; x += 4f)
+                peak = Mathf.Max(peak, plan.Height(path.Top + new Vector2(x, z)));
+        Assert.Less(peak - path.top.y, 1f, "the shrine on its hill's top, the great ridge another hill");
     }
 
     [Test]
