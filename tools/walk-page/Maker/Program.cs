@@ -122,6 +122,7 @@ public static partial class Program
         thinSmall = Said("small", 1f);
         figures = args.Where(a => a.StartsWith("figure=")).Select(a => a.Substring(7)).ToArray();
         added = args.Where(a => a.StartsWith("box=")).Select(a => a.Substring(4)).ToArray();
+        things = args.Where(a => a.StartsWith("thing=")).Select(a => a.Substring(6).Split(',')).Select(f => (f[0], Number(f[1]), Number(f[2]), f.Length > 3 ? Number(f[3]) : 0f, f.Length > 4 ? Number(f[4]) : 0f)).ToArray();
         thinRooms = Said("rooms", 1f);
         plainDrops = Said("drops", PlainDrops);
         var clock = Stopwatch.StartNew();
@@ -137,13 +138,15 @@ public static partial class Program
             Console.WriteLine(JsonSerializer.Serialize(looks));
             return 0;
         }
-        if (PlaceList.Find(key) == null && key != DoorKey && key != CayKey) NearIsleGround.Fill();
+        string told = args.FirstOrDefault(a => a.StartsWith("told="))?.Substring(5);
+        bool strange = told != null && File.Exists(Path.Combine(told, "isle.json"));
+        if (PlaceList.Find(key) == null && key != DoorKey && key != CayKey && !strange) NearIsleGround.Fill();
         if (PlaceList.Find(key) == null) HomeIslandGround.Fill();
         shipped = key == Greylag;
         villageThin = Said("village", 1f);
         inside = key == DoorKey;
         bool alone = key == CayKey;
-        var place = inside ? DoorPlace(args.First(a => a.StartsWith("told=")).Substring(5)) : alone ? CayPlace(args.First(a => a.StartsWith("told=")).Substring(5)) : PlaceList.Find(shipped ? HomeVillageMade.Key : key);
+        var place = inside ? DoorPlace(told) : alone ? CayPlace(told) : strange ? IslePlace(key, told) : PlaceList.Find(shipped ? HomeVillageMade.Key : key);
         if (place == null)
         {
             Console.Error.WriteLine($"no place {key}: one of {string.Join(", ", PlaceList.Keys)}");
@@ -151,7 +154,7 @@ public static partial class Program
         }
         Directory.CreateDirectory(folder);
         var plan = place.Plan;
-        var ground = inside || alone ? place.Ground : TestGrounds.Use(place.key);
+        var ground = inside || alone || strange ? place.Ground : TestGrounds.Use(place.key);
         Took($"the plan of {key}");
         float Floor(float x, float z) => Mathf.Max(plan.DeckAt(new Vector2(x, z)), ground.Height(x, z));
         for (int i = 0; i < plan.pieces.Count; i++)
@@ -205,6 +208,11 @@ public static partial class Program
             (var things, seen) = CayThings(ground);
             parts.AddRange(things);
         }
+        if (strange)
+        {
+            parts.AddRange(IsleRocks());
+            parts.AddRange(IsleThings(key, ground));
+        }
         Took($"{parts.Count} things made and thinned");
         File.WriteAllText(Path.Combine(folder, "folk.json"), JsonSerializer.Serialize(Folk(place)));
         Took("the people");
@@ -235,7 +243,7 @@ public static partial class Program
             if (known.TryGetValue(print, out p.shape)) continue;
             known[print] = p.shape = shapes.Count;
             float step = Packed.StepOf(p.levels[0]);
-            bool waits = !early.Contains(p.levels) && p.levels[0].Triangles > 0;
+            bool waits = !early.Contains(p.levels) && p.levels[1].Triangles > 0;
             if (waits)
             {
                 late.Add(p.shape);

@@ -71,6 +71,17 @@ function laid(parts) {
   return Buffer.concat([size, head, ...parts.map((p) => p.bytes)]);
 }
 
+function isled(facts, place, isle, parts) {
+  const { kinds, grain, places: many } = facts.flora, p = parts.find((q) => q.name === 'flora-places').bytes, wide = (k, i) => p[k * many + i] | (p[(k + 3) * many + i] << 8), stood = (want) => kinds.filter((k) => want.test(k.name)).flatMap((k) => Array.from({ length: k.count }, (_, n) => {
+    const i = k.first + n;
+    return [wide(0, i) / grain, wide(1, i) / 200 - 40, wide(2, i) / grain, (p[9 * many + i] / 255) * k.most];
+  })), round = (v) => v.map((x) => Math.round(x * 100) / 100), box = isle.fine, inside = ([x, , z], by = 0) => x > box.x - by && z > box.z - by && x < box.x + (box.wide - 1) * box.step + by && z < box.z + (box.deep - 1) * box.step + by, apart = (list, far) => list.reduce((kept, q) => (kept.some((o) => Math.hypot(o[0] - q[0], o[2] - q[2]) < far) ? kept : [...kept, q]), []);
+  if (place.heats) facts.heat = apart(stood(new RegExp(place.heats.over)).filter((q) => inside(q, 30)), place.heats.apart).map((q) => round([q[0], q[1], q[2], place.heats.wide]));
+  if (place.steams) facts.smokes.push(...apart(stood(new RegExp(place.steams.over)).filter((q) => inside(q, 60)), place.steams.apart).map((q, i) => round([q[0], q[1] + 0.2 * q[3], q[2], 0.32 * q[3], place.steams.high * (0.7 + 0.6 * ((i * 0.618) % 1)), place.steams.leans, place.steams.pale ?? 1, 0])));
+  if (place.canopies) facts.canopies.push(...stood(new RegExp(place.canopies.over)).filter((q) => inside(q, 8)).map((q) => round([q[0], q[1] + place.canopies.up * q[3], q[2], place.canopies.wide * q[3]])));
+  for (const g of place.gleams ?? []) facts.lamps.push(...(g.at ?? apart(stood(new RegExp(g.over)).filter((q) => inside(q)), g.apart)).map((q) => ({ at: round([q[0], q[1] + g.up, q[2]]), size: g.size, colour: g.colour, much: g.much })));
+}
+
 const sung = (which) => ({ notes: JSON.parse(readFileSync(join(here, 'heard-song.json'), 'utf8'))[which] });
 
 export async function packet(folder, place) {
@@ -91,6 +102,12 @@ export async function packet(folder, place) {
   facts.looks = looksOf(facts.looks).map((l, i) => tinted[i] ?? l);
   Object.assign(facts, { name: place.name, line: place.line, eye: place.eye, look: place.look, sees: place.sees ?? null, tilt: place.tilt ?? null, hour: place.hour ?? null, open: place.open ?? null, disc: place.disc ?? null, sets: place.sets ?? null, fall: place.fall ?? null, bounces: place.bounces ?? null, wakes: place.wakes ?? null });
   const parts = readdirSync(folder).filter((f) => f.endsWith('.bin')).sort().map((f) => ({ name: f.slice(0, -4), bytes: readFileSync(join(folder, f)) }));
+  const told = place.told && existsSync(join(here, place.told, 'flora.json')) ? join(here, place.told) : null;
+  if (told) {
+    for (const n of ['flora-shapes', 'flora-places']) parts.push({ name: n, bytes: readFileSync(join(told, `${n}.bin`)) });
+    facts.flora = { ...JSON.parse(readFileSync(join(told, 'flora.json'), 'utf8')), glows: place.glows };
+    isled(facts, place, JSON.parse(readFileSync(join(told, 'isle.json'), 'utf8')), parts);
+  }
   let at = 0;
   facts.sections = Object.fromEntries(parts.map((p) => {
     const from = at;
@@ -161,7 +178,7 @@ async function main() {
     const folder = join(here, 'build', place.key), to = join(out, place.key);
     if (!only || only.includes(place.key)) {
       if (args.includes('--again') && existsSync(folder)) for (const f of readdirSync(folder)) if (/\.(bin|later)$/.test(f)) rmSync(join(folder, f));
-      if (args.includes('--again') || !existsSync(join(folder, 'facts.json'))) console.log(execFileSync('dotnet', [maker, place.key, folder, ...Object.entries(place.made ?? {}).map(([k, v]) => `${k}=${v}`), ...(place.boxes ?? []).map((b) => `box=${b}`), ...(place.without ?? []).map((w) => `without=${w}`), ...(place.lamps ?? []).map((l) => `lamp=${l}`), ...figuresOf(place), ...(place.told ? [`told=${join(here, place.told)}`] : []), `startx=${place.eye[0]}`, `startz=${place.eye[2]}`, 'said'], { encoding: 'utf8' }));
+      if (args.includes('--again') || !existsSync(join(folder, 'facts.json'))) console.log(execFileSync('dotnet', [maker, place.key, folder, ...Object.entries(place.made ?? {}).map(([k, v]) => `${k}=${v}`), ...(place.boxes ?? []).map((b) => `box=${b}`), ...(place.without ?? []).map((w) => `without=${w}`), ...(place.lamps ?? []).map((l) => `lamp=${l}`), ...figuresOf(place), ...(place.things ?? []).map((t) => `thing=${t}`), ...(place.told ? [`told=${join(here, place.told)}`] : []), `startx=${place.eye[0]}`, `startz=${place.eye[2]}`, 'said'], { encoding: 'utf8' }));
       const made = await packet(folder, place), parts = cut(made.first), later = cut(made.later);
       rmSync(to, { recursive: true, force: true });
       mkdirSync(to, { recursive: true });

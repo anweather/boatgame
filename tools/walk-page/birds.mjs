@@ -72,6 +72,7 @@ function hidden(key, town) {
   if (!done.length) said['on the way'] = takes(first(some, (p) => p[3] > 16 && p[3] < 105 && off(p) < 0.5), 1.4, true);
   said['up high'] = takes(tops, 1.3, true);
   said['in a home'] = takes(first(some, inRoom), 1.35, true);
+  if (said['in a home'] === 'NOT FOUND') said['in a home'] = `nobody lives here, so ${takes(first(some, (p) => p[3] > 60 && Math.abs(off(p)) < 14), 1.35, true)}`;
   said['by the water'] = takes(first(some, (p) => p[3] > 25 && wet(p)), 1.2, false);
   said['where nobody goes'] = takes(first(some, (p) => p[3] > 35 && off(p) > 3.5 && !roofed(p) && !inRoom(p)), 1.3, true);
   said.reached = `${reached.length} spots`;

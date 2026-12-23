@@ -92,6 +92,35 @@
    "picture": "market-low"
   },
   {
+   "key": "ash-garden",
+   "open": true,
+   "nobody": true,
+   "told": "build/ash-garden-told",
+   "hour": 0.35,
+   "name": "The Ash Garden",
+   "tale": "One flower, in five colours. Red is where the ground would burn your feet, and violet is where you can sleep.",
+   "line": "Nobody lives here. The flowers say where one may walk.",
+   "leg": "Between two cities, for water; and nobody had said about the flowers",
+   "views": "docs/design/studies/near-village-made/views.json",
+   "lights": {"noon": {"of": "noon", "sun": "58,205", "clouds": "0.34,0.55,0,0"}, "low": {"of": "low-sun", "sun": "17,96", "clouds": "0.32,0.5,3,1"}, "dusk": {"of": "dusk", "sun": "3,262", "clouds": "0.3,0.5,0,0"}},
+   "eye": [788, null, 687],
+   "look": [742, 9, 652],
+   "isle": ["5", "536543184", "box=548,520,848,740", "way=790,688;772,688;760,679;742,664;726,642;702,628;688,612;681,597;677,578;673,561"],
+   "made": {"thin": 0.8, "small": 1, "first": 70},
+   "things": ["raft,799,686,62,0.1", "sandals,666.5,599.6,60,0.03"],
+   "stroll": [[788, 687], [772, 688], [760, 679], [742, 664], [726, 642], [702, 628], [688, 612], [681, 597], [677, 578], [673, 561], [640, 565], [600, 569], [576, 569.5]],
+   "heats": {"over": "^(RingFlower 0|BoneCrust|SulphurVent)", "apart": 6.5, "wide": 4.6},
+   "steams": {"over": "^SulphurVent", "apart": 9, "high": 5, "leans": 0.5, "pale": 2.1},
+   "glows": {"SulphurVent": [1.6, 0.5, 0.12, 0.5], "BoneCrust": [1.8, 0.35, 0.08, 0.55], "WarmPools": [0.7, 1.1, 1.3, 0.8]},
+   "picture": "garden",
+   "eyes": [
+    {"name": "hearth", "eye": [764, 5.2, 692], "at": [757, 3.4, 687]},
+    {"name": "climb", "eye": [702, 24, 629], "at": [660, 27, 612]},
+    {"name": "pools", "eye": [576, 50.6, 571], "at": [567, 49, 563]},
+    {"name": "back", "eye": [580, 50.4, 569], "at": [700, 20, 600]}
+   ]
+  },
+  {
    "key": "cone-landing",
    "folk": "cone",
    "name": "The Smoking Mountain",

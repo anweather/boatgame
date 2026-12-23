@@ -9,13 +9,14 @@ export class Solid {
     this.town = town;
     this.across = town.facts.cell;
     this.by = new Map();
-    this.wide = town.cells.filter((c) => !c.hour);
+    this.wide = [...town.cells.filter((c) => !c.hour), ...(town.flora?.cells ?? [])];
     this.seen = new Uint32Array(0);
     this.stamp = 0;
   }
 
   put(cell, laid) {
     if (cell.solid) return;
+    if (cell.flora) return this.binned(cell, this.town.flora.triangles(cell));
     const at = [];
     for (const l of laid) {
       const n = l.corners, u = new Uint16Array(l.bytes.buffer, l.bytes.byteOffset, n * 6), t = l.tri, [x, y, z] = l.from, v = new Float32Array(t.length * 3);
@@ -27,12 +28,17 @@ export class Solid {
       }
       at.push(v);
     }
-    const count = at.reduce((n, v) => n + v.length, 0), all = new Float32Array(count), bins = new Map();
+    const all = new Float32Array(at.reduce((n, v) => n + v.length, 0));
     let o = 0;
     for (const v of at) {
       all.set(v, o);
       o += v.length;
     }
+    this.binned(cell, all);
+  }
+
+  binned(cell, all) {
+    const count = all.length, bins = new Map();
     for (let t = 0; t < count; t += 9) {
       if (thin(all, t)) continue;
       const x0 = Math.floor(Math.min(all[t], all[t + 3], all[t + 6]) / Bin), x1 = Math.floor(Math.max(all[t], all[t + 3], all[t + 6]) / Bin), z0 = Math.floor(Math.min(all[t + 2], all[t + 5], all[t + 8]) / Bin), z1 = Math.floor(Math.max(all[t + 2], all[t + 5], all[t + 8]) / Bin);

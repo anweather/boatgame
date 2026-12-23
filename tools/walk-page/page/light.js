@@ -24,6 +24,7 @@ export function boxOf(town, step = Square) {
   for (const c of canopies) top = Math.max(top, c[1] + 3);
   for (const l of lamps) top = Math.max(top, l.at[1] + 3);
   const size = [(g.wide - 1) * g.step, top - from[1], (g.deep - 1) * g.step], n = size.map((s) => Math.max(2, Math.ceil(s / step)));
+  if (town.facts.flora) while (n[0] * n[1] * n[2] > 1.1e6) n.forEach((v, i) => (n[i] = Math.max(2, Math.floor(v * 0.94))));
   return (town.airAt = { from, size, n, each: size.map((s, i) => s / n[i]) });
 }
 

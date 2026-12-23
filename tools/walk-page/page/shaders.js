@@ -22,10 +22,11 @@ uniform vec3 discTint;
 uniform float clock, disc, stars, dotted;
 vec3 skyLight(vec3 n) { return max(skyMean + skyRise * n.y + skyBend * (1.5 * n.y * n.y - 0.5), 0.0); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec2 wrapped(vec2 i) { return i - 1021.0 * floor(i / 1021.0); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+  return mix(mix(hash(wrapped(i)), hash(wrapped(i + vec2(1, 0))), f.x), mix(hash(wrapped(i + vec2(0, 1))), hash(wrapped(i + 1.0)), f.x), f.y);
 }
 float fbm(vec2 p) {
   float sum = 0.0, share = 0.5;
@@ -347,7 +348,7 @@ void main() {
   if (at.y < under) discard;
   if (at.x > hole.x && at.z > hole.y && at.x < hole.z && at.z < hole.w) discard;
   vec2 uv = ((at.xz - grid.xy) / grid.z + 0.5) / gridSize;
-  vec2 s = texture(slopes, uv).rg * 6.0 - 3.0;
+  vec2 s = clamp(texture(slopes, uv).rg, -3.0, 3.0);
   vec3 n = normalize(vec3(-s.x, 1.0, -s.y));
   vec4 own = texture(colours, uv);
   float far = length(at - eye), fine = noise(at.xz / 0.09), mid = noise(at.xz / 0.35), wide = noise(at.xz / 3.0);
@@ -884,5 +885,111 @@ void main() {
   vec4 l = lampsAt(at, n);
   vec3 own = vec3(0.42, 0.33, 0.2) * (1.0 - 0.45 * side * side) * (0.85 + 0.3 * sin((at.x + at.y + at.z) * 160.0 + side * 2.0));
   colour = toned(hazed(own * (skyLight(n) * openSky(l.a, n) + sunLight * 0.6 * sunned(at, n) + l.rgb * lamps), at));
+}`,
+};
+
+const planted = `
+uniform mat4 seen;
+uniform float step_, tall, clock;
+layout(location=0) in vec3 corner;
+layout(location=1) in vec3 facing;
+layout(location=2) in vec4 tint;
+layout(location=3) in vec4 foot;
+layout(location=4) in vec4 turn;
+layout(location=5) in float deep;
+layout(location=6) in float gloss;
+vec3 turned_(vec3 v) {
+  vec4 q = vec4(turn.xyz, sqrt(max(0.0, 1.0 - dot(turn.xyz, turn.xyz))));
+  vec3 t = 2.0 * cross(q.xyz, v);
+  return v + q.w * t + cross(q.xyz, t);
+}
+vec3 planted_() {
+  vec3 p = foot.xyz + turned_((corner - 32768.0) * step_ * vec3(foot.w, turn.w, deep));
+  float gust = 0.55 + 0.45 * sin(dot(foot.xz, vec2(0.071, 0.047)) - clock * 0.8), own = clock * (1.4 + 0.6 * fract(foot.x * 3.7)) + foot.x * 1.3 + foot.z;
+  p.xz += tint.x * tall * turn.w * gust * vec2(0.05 + 0.045 * sin(own), 0.035 * cos(own * 0.83));
+  return p;
+}`;
+
+export const flora = {
+  vert: `${planted}
+uniform float lies;
+out vec3 at, normal, own;
+out float shine, low_, salt;
+void main() {
+  at = planted_();
+  normal = turned_(facing / vec3(foot.w, turn.w, deep));
+  own = tint.yzw * tint.yzw * (0.88 + 0.24 * fract(foot.x * 7.31 + foot.z * 3.17));
+  shine = gloss;
+  salt = fract(foot.x * 1.7 + foot.z * 2.3);
+  low_ = lies > 0.5 ? 1.0 : clamp(0.62 + ((corner.y - 32768.0) * step_ * turn.w) * 1.1, 0.62, 1.0);
+  gl_Position = seen * vec4(at, 1.0);
+}`,
+  frag: `${air}${lit}
+in vec3 at, normal, own;
+in float shine, low_, salt;
+uniform float under, lit;
+uniform vec4 glowing_;
+out vec4 colour;
+void main() {
+  if (at.y < under) discard;
+  vec3 n = normalize(normal), to = normalize(eye - at);
+  vec4 l = lampsAt(at, n);
+  float sun_ = sunned(at, n), through = clamp(-dot(n, sunWay), 0.0, 1.0) * 0.3 * (1.0 - shine);
+  float grain = 0.92 + 0.16 * noise(at.xz * 7.0 + at.y * 5.0);
+  vec3 base = own * grain, c = surfaced(base, shine * 0.3, at, n, openSky(l.a, n) * low_, l.rgb * lamps, sun_);
+  c += base * sunLight * through * sun_;
+  float most = max(own.r, max(own.g, own.b)), pure = most > 0.0 ? 1.0 - min(own.r, min(own.g, own.b)) / most : 0.0;
+  if (glowing_.a > 0.0) c += own * glowing_.rgb * glowing_.a * smoothstep(0.25, 0.7, pure) * clamp(lit, 0.0, 1.6) * (0.8 + 0.2 * sin(clock * 0.9 + salt * 40.0));
+  colour = toned(hazed(c, at));
+}`,
+};
+
+export const floraShade = {
+  vert: `${planted}
+void main() { gl_Position = seen * vec4(planted_(), 1.0); }`,
+  frag: `void main() {}`,
+};
+
+export const heat = {
+  vert: `
+uniform mat4 seen;
+uniform vec3 eye;
+uniform float clock;
+layout(location=0) in vec4 spot;
+out vec2 uv, on;
+out float much, salt;
+void main() {
+  uv = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1));
+  vec3 to = eye - spot.xyz;
+  float far = length(to.xz);
+  vec3 across = normalize(vec3(to.z, 0.0, -to.x) + 1e-5);
+  vec3 p = spot.xyz + across * (uv.x - 0.5) * spot.w * 2.0 + vec3(0.0, uv.y * spot.w * 0.85 - 0.1, 0.0);
+  gl_Position = seen * vec4(p, 1.0);
+  on = gl_Position.xy / gl_Position.w * 0.5 + 0.5;
+  much = smoothstep(1.2, 4.0, far) * smoothstep(75.0, 30.0, far) / (1.0 + far * 0.045);
+  salt = spot.x + spot.z;
+}`,
+  frag: `
+precision highp float;
+uniform sampler2D behind;
+uniform vec2 screen;
+uniform float clock;
+in vec2 uv, on;
+in float much, salt;
+out vec4 colour;
+float h_(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n_(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h_(i), h_(i + vec2(1, 0)), f.x), mix(h_(i + vec2(0, 1)), h_(i + vec2(1, 1)), f.x), f.y);
+}
+void main() {
+  float edge = smoothstep(0.0, 0.3, uv.x) * smoothstep(1.0, 0.7, uv.x) * smoothstep(0.0, 0.12, uv.y) * smoothstep(1.0, 0.35, uv.y);
+  vec2 q = vec2(uv.x * 7.0 + salt, uv.y * 4.0 - clock * 1.5), r = vec2(uv.x * 15.0 - salt, uv.y * 8.0 - clock * 2.6);
+  vec2 off = (vec2(n_(q), n_(q + 31.7)) - 0.5) + 0.5 * (vec2(n_(r), n_(r + 17.3)) - 0.5);
+  float strong = edge * much;
+  if (strong < 0.01) discard;
+  vec3 c = texture(behind, clamp(gl_FragCoord.xy / screen + off * vec2(0.016, 0.022) * strong, 0.001, 0.999)).rgb;
+  colour = vec4(c * (1.0 + 0.10 * strong * (off.y + 0.35)), min(1.0, strong * 3.0));
 }`,
 };

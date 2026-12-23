@@ -32,8 +32,9 @@ public sealed class Land
         var at = plan.buildings.Select(b => b.at).DefaultIfEmpty(Vector2.one * ground.Size * 0.5f).ToList();
         float x0 = at.Min(p => p.x) - beyond, x1 = at.Max(p => p.x) + beyond, z0 = at.Min(p => p.y) - beyond, z1 = at.Max(p => p.y) + beyond;
         if (out_ is { } o) (x0, x1, z0, z1) = (Mathf.Min(x0, o.x), Mathf.Max(x1, o.x), Mathf.Min(z0, o.y - 26f), Mathf.Max(z1, o.y + 26f));
+        if (ground is IColoured told) (x0, z0, x1, z1) = told.Box;
         float Down(float v) => Mathf.Clamp(Mathf.Floor(v / Coarse) * Coarse, 0f, ground.Size);
-        grids.Add(Made("fine", Down(x0), Down(z0), Down(x1 + Coarse), Down(z1 + Coarse), Fine));
+        grids.Add(Made("fine", Down(x0), Down(z0), Down(x1 + (ground is IColoured ? 0f : Coarse)), Down(z1 + (ground is IColoured ? 0f : Coarse)), Fine));
         grids.Add(Made("coarse", 0f, 0f, ground.Size, ground.Size, Coarse));
     }
 
@@ -44,7 +45,8 @@ public sealed class Land
         var shade = new int[4][];
         for (int c = 0; c < 4; c++) shade[c] = new int[high.Length];
         _ = ground.Height(x0, z0);
-        _ = TestGrounds.LookAt(ground, x0, z0);
+        var told = ground as IColoured;
+        if (told == null) _ = TestGrounds.LookAt(ground, x0, z0);
         var bed = ground.Palette.bed;
         Parallel.For(0, g.deep, j =>
         {
@@ -52,9 +54,10 @@ public sealed class Land
             {
                 float x = Mathf.Min(x0 + i * step, ground.Size - 0.01f), z = Mathf.Min(z0 + j * step, ground.Size - 0.01f), h = ground.Height(x, z);
                 high[j * g.wide + i] = Mathf.RoundToInt(h / HighStep);
-                var look = h < ground.Water - 1.5f ? default : TestGrounds.LookAt(ground, x, z);
-                var c = h < ground.Water - 1.5f ? bed : ground.Palette.Of(look);
-                float grass = h < ground.Water + 0.05f ? 0f : look.Grass * (0.4f + 0.6f * look.lush);
+                var own = told?.ColourAt(x, z);
+                var look = own.HasValue || h < ground.Water - 1.5f ? default : TestGrounds.LookAt(ground, x, z);
+                var c = own.HasValue ? own.Value.colour : h < ground.Water - 1.5f ? bed : ground.Palette.Of(look);
+                float grass = own.HasValue ? own.Value.grass : h < ground.Water + 0.05f ? 0f : look.Grass * (0.4f + 0.6f * look.lush);
                 int k = j * g.wide + i;
                 shade[0][k] = Of(c.r);
                 shade[1][k] = Of(c.g);

@@ -1,4 +1,6 @@
 // A town as it was sent, read back: fetches its files, opens the gzip, and gives its facts and its shapes; then lays the shapes that stand in one square of the town into corners ready to be drawn, with their normals worked out here (soft over a curved skin, hard at an edge). No drawing here: the page and its tests both use it.
+import { Plants } from './flora.js';
+
 const Curved = 1, Indoors = 2;
 const Band = 50, Large = 17, Small = 2.6, Bulges = 0.75, Bends = 0.985;
 export const Unit = 0.002, Reach = 65.5;
@@ -36,13 +38,14 @@ export class Town {
     const size = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true);
     this.facts = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + size)));
     this.bytes = bytes.subarray(4 + size);
-    if (across) this.facts.cell = across;
+    if (across) this.facts.cell = this.facts.flora ? 66 : across;
     this.shapes = this.facts.shapes.map((step) => ({ step }));
     this.read((name) => this.section(name), this.shapes, [0, 1, 2]);
     for (const i of this.facts.late ?? []) this.shapes[i].late = true;
     this.grids = this.facts.land.map((g) => this.land(g));
     this.cells = this.squares();
     this.wide = this.widened();
+    this.flora = this.facts.flora ? new Plants(this) : null;
   }
 
   section(name) {
@@ -205,6 +208,7 @@ export class Town {
   }
 
   lay(cell, level, within = false, rounds = false) {
+    if (cell.flora) return null;
     const out = new Laid(cell.from);
     for (const i of cell.parts) {
       const roomed = i < this.facts.names.length, p = this.facts.parts[i];
