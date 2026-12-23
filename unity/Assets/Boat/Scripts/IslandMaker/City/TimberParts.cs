@@ -8,12 +8,18 @@ public readonly struct TimberFace
     public readonly Quaternion turn;
     public readonly float length;
 
-    public TimberFace(Vector3 from, float turn, float length)
+    public TimberFace(Vector3 from, float turn, float length) : this(from, Quaternion.Euler(0f, turn, 0f), length)
+    {
+    }
+
+    TimberFace(Vector3 from, Quaternion turn, float length)
     {
         this.from = from;
-        this.turn = Quaternion.Euler(0f, turn, 0f);
+        this.turn = turn;
         this.length = length;
     }
+
+    public TimberFace Proud(float by) => new(At(0f, 0f, -by), turn, length);
 
     public Vector3 At(float x, float y, float z) => from + turn * new Vector3(x, y, z);
 

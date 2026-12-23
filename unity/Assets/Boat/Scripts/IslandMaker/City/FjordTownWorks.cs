@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The fjord town's works that are no building (#1028), each a building kit recipe with the place it is laid at, from the town's plan and its ground: the wharf's quay (a plank deck on a crib of logs filled with stone, piles and mooring posts at the river's edge), a crane at each store row, the timber bridges on their trestles with their rails, and the market's well under its little roof.
+// The fjord town's works that are no building (#1028), each a building kit recipe with the place it is laid at, from the town's plan and its ground: the wharf's quay (a plank deck on a crib of logs filled with stone, piles and mooring posts at the river's edge), a crane at each store row, the timber bridges on their trestles with their rails, the market's well under its little roof, and the mill's race, a trough on posts from the stream to the wheel.
 public static class FjordTownWorks
 {
     public const float PlankWide = 0.26f, CribLog = 0.32f, CribFoot = -2.6f, RailHigh = 1.05f, TrestleEvery = 4.5f;
@@ -39,6 +39,7 @@ public static class FjordTownWorks
         {
             n++;
             if (w.kind == FjordTownWorkKind.Crane) yield return Crane(w, level, n);
+            if (w.kind == FjordTownWorkKind.MillRace) yield return Race(plan, w);
             if (w.kind == FjordTownWorkKind.Well) yield return (Well(w.width, n), new Vector3(w.from.x, plan.ground.Height(w.from.x, w.from.y), w.from.y), 0f);
         }
     }
@@ -148,6 +149,35 @@ public static class FjordTownWorks
         var along = (w.to - w.from).normalized;
         var at = w.to - along * 2.1f + new Vector2(-along.y, along.x) * 2.6f;
         return (r, new Vector3(at.x, level, at.y), Turn(along) + turned);
+    }
+
+    static (KitRecipe, Vector3, float) Race(FjordTownPlan plan, FjordTownWork w)
+    {
+        var mill = plan.buildings.Find(b => b.use == FjordTownUse.Mill);
+        var inward = (mill.pad.centre - w.to).normalized;
+        var upstream = new Vector2(-inward.y, inward.x);
+        if (Vector2.Dot(upstream, w.from - w.to) < 0f) upstream = -upstream;
+        var end = w.to - inward * (FjordTownSteads.WheelOff + FjordTownSteads.WheelWide * 0.5f) + upstream * (FjordTownSteads.WheelAcross * 0.5f - 0.15f);
+        float ends = mill.pad.floor + FjordTownSteads.WheelAxle + 0.55f, starts = Mathf.Max(ends + 0.25f, plan.ground.Height(w.from.x, w.from.y) + 0.1f), wide = 0.62f;
+        var along = (end - w.from).normalized;
+        float length = Vector2.Distance(end, w.from);
+        var r = Recipe("mill race", length, wide, 5);
+        float Level(float x) => Mathf.Lerp(0f, ends - starts, x / length);
+        KitParts.Beam(r, CityLooks.OldPlank, new Vector3(0f, -0.03f, 0f), new Vector3(length, Level(length) - 0.03f, 0f), 0.06f, false);
+        foreach (float s in new[] { -0.2f, 0f, 0.2f }) KitParts.Beam(r, CityLooks.WornPlank, new Vector3(0f, 0f, s * wide * 1.6f), new Vector3(length, Level(length), s * wide * 1.6f), 0.2f, false);
+        foreach (float s in new[] { -1f, 1f })
+            foreach (float up in new[] { 0.12f, 0.27f }) KitParts.Beam(r, CityLooks.WornPlank, new Vector3(0f, up, s * wide * 0.5f), new Vector3(length, Level(length) + up, s * wide * 0.5f), 0.14f, false);
+        KitParts.Beam(r, CityLooks.Opening, new Vector3(0.02f, 0.06f, 0f), new Vector3(length - 0.02f, Level(length) + 0.06f, 0f), 0.24f, false);
+        for (float x = 0.5f; x < length; x += 1.7f)
+        {
+            var p = w.from + along * x;
+            float ground = plan.ground.Height(p.x, p.y) - starts - 0.4f, high = Level(x) - 0.08f - ground;
+            r.Begin(KitPart.Post, CityLooks.OldLog);
+            if (high > 0.45f)
+                foreach (float s in new[] { -1f, 1f }) r.Box(CityLooks.OldLog, new Vector3(x - 0.07f, ground, s * wide * 0.42f - 0.07f), new Vector3(x + 0.07f, Level(x) - 0.08f, s * wide * 0.42f + 0.07f));
+            r.Box(CityLooks.OldLog, new Vector3(x - 0.06f, Level(x) - 0.2f, -wide * 0.7f), new Vector3(x + 0.06f, Level(x) - 0.07f, wide * 0.7f));
+        }
+        return (r, new Vector3(w.from.x, starts, w.from.y), Turn(along));
     }
 
     static KitRecipe Well(float wide, int seed)

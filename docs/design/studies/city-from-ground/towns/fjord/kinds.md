@@ -1,6 +1,6 @@
-# The fjord town's five kinds of building (#1028)
+# The fjord town's eleven kinds of building (#1028)
 
-Drawn from the plan's own buildings by `FjordTownKit` (`unity/Assets/Boat/Scripts/IslandMaker/City/FjordTownKit.cs`), pictured
+Drawn from the plan's own buildings by `FjordTownKit` and `FjordTownSteads` (`unity/Assets/Boat/Scripts/IslandMaker/City/`), pictured
 by the kit bench with no Unity (`tools/kit-bench/README.md`). One sheet a kind in `kinds/`: a corner at eye height beside a
 1.8 m figure, the four sides, four of the plan's own. The town with them in it: `street.jpg`, `back-street.jpg`,
 `from-the-water.jpg` and `quay.jpg` here. Each kind against the guide (`guide.md`), line by line:
@@ -64,10 +64,54 @@ Ours: stone steps that stop a hand short of the wall, so mice cannot cross.
 
 Ours: rollers before the door. No boat lies in it yet.
 
+## 6. The cottage (9; `kinds/cottage.jpg`)
+
+| The guide | Kept |
+|---|---|
+| fishermen's, labourers' and cotters' cottages, 1 storey, eaves about 2.2 m | yes |
+| walls of log, some clad in boards; tarred black or left bare for the poor | yes: tarred boards, bare boards, or the logs themselves with boarded gables |
+| turf on birch bark; a few slate | yes |
+
+Ours: a porch over the door, a lean-to at one end, or neither, by the cottage's own seed.
+
+## 7. The barn (5; `kinds/barn.jpg`, `farm.jpg`)
+
+| The guide | Kept |
+|---|---|
+| a barn in each farm's yard and behind some town houses | yes: three farm barns, two in the street's gardens |
+| stone footings, turf roofs, red paint or left grey | yes |
+
+Ours: the farm barn's stone byre below and its ramp of earth and stone up to the drive doors in the gable (as the hill farms'
+*låvebru*); the street barn's short ramp to its wide doors, a hay door in one gable, slits for air.
+
+## 8. The byre (3; `kinds/byre.jpg`)
+
+Low under turf as the guide has it: two of logs, one of boards on a higher stone foot; hatches to muck out by at the back, a hay
+door in the gable, stalls inside.
+
+## 9. The smithy and the fire houses (1 and 2; `kinds/stone-hearth-house.jpg`)
+
+| The guide | Kept |
+|---|---|
+| the fire houses' walls stone, kept apart from the stores | yes, a hearth and a wide chimney; the plan keeps them apart |
+| the smithy by the bridge | yes: stone, wide doors, a forge with its hood, an anvil on its block |
+
+## 10. The mill and the saw mill (1 and 1; `kinds/mill.jpg`, `mill.jpg`)
+
+| The guide | Kept |
+|---|---|
+| a small mill house by a race taken off the stream, a saw mill below | yes: logs on stone, a wheel, a trough on posts from the stream; the saw mill has an open bay with the saw and a log on its bed |
+
+Ours: an upright wheel, which reads as a mill from far off; the farms' own small mills often had a flat wheel under the floor.
+
+## 11. The shed (14; `kinds/shed.jpg`)
+
+Woodsheds behind the houses, slatted with the wood seen between, or with an open bay of stacked wood; the tar house, tarred; the
+smokehouse, logs with a vent on its ridge. The guide wants the last two downwind at the edge, and the plan has them there.
+
 ## What each costs, and what is not done
 
 - The five kinds whole are 1.02 million triangles, and the turf's grass 1.95 million more; plain (small parts and turf's grass
   left off) 0.53 million. D53's bar for a settlement is 150,000, so the town needs its distance levels before it is played.
-- Barns, byres, woodsheds, the smithy, mills, fire houses, smokehouse, tar house and unpainted cottages are still drawn as the
-  villages' houses are. Rooms are empty: no furniture, no beds.
+- Rooms are empty but for the hearths, the forge, the millstones, the stalls and the stacked wood: no furniture, no beds.
 - The quay, its cranes, the bridges and the well are drawn (`FjordTownWorks`), plain shapes of the same kit.

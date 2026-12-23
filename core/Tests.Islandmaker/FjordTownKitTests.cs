@@ -17,7 +17,7 @@ public class FjordTownKitTests
     static string Named(SettlementBuilding b) => $"{b.household.name} ({b.kit}, {b.wide:0.0} x {b.deep:0.0})";
 
     [Test]
-    public void TheTownIsBuiltOfItsFiveKinds()
+    public void TheTownIsBuiltOfItsElevenKindsAndBorrowsNoVillageHouse()
     {
         foreach (var kind in FjordTownKit.Kinds) TestContext.Out?.WriteLine($"{kind}: {Of(kind).Count}");
         Assert.AreEqual(12, Of(FjordTownKit.WharfStore).Count);
@@ -25,6 +25,13 @@ public class FjordTownKitTests
         Assert.Greater(Of(FjordTownKit.TownHouse).Count, 30);
         Assert.Greater(Of(FjordTownKit.Loft).Count, 8);
         Assert.AreEqual(7, Of(FjordTownKit.Boathouse).Count);
+        Assert.AreEqual(5, Of(FjordTownKit.Barn).Count);
+        Assert.AreEqual(3, Of(FjordTownKit.Byre).Count);
+        Assert.AreEqual(3, Of(FjordTownKit.HearthHouse).Count);
+        Assert.AreEqual(2, Of(FjordTownKit.Mill).Count);
+        Assert.Greater(Of(FjordTownKit.Cottage).Count, 8);
+        Assert.Greater(Of(FjordTownKit.Shed).Count, 10);
+        Assert.IsEmpty(TestGroundVillages.Town.buildings.Select(b => b.name).Where(n => plan.buildings.Any(b => b.household.name == n && b.kit == null && Vector2.Distance(b.at, TestGroundVillages.Town.buildings.First(t => t.name == n).pad.centre) < 0.1f)), "every building of the town has a recipe of its own");
     }
 
     [Test]
@@ -79,11 +86,39 @@ public class FjordTownKitTests
                 deepest = Mathf.Min(deepest, lo.y);
                 Assert.IsTrue(CityLooks.Known(KitMesh.Outdoors(s.look)), $"{Named(b)}: {s.look}");
                 float past = Mathf.Max(Mathf.Max(-lo.x, hi.x - b.wide), Mathf.Max(-lo.z, hi.z - b.deep));
+                if (FjordTownSteads.Ramped(b) && -lo.x == past && lo.z > b.deep * 0.5f - 2f && hi.z < b.deep * 0.5f + 2f)
+                {
+                    Assert.LessOrEqual(past, FjordTownSteads.RampLong + 0.1f, $"{Named(b)}: its ramp");
+                    continue;
+                }
+                if (b.kit == FjordTownKit.Mill && hi.z - b.deep == past)
+                {
+                    Assert.LessOrEqual(past, 2f, $"{Named(b)}: its wheel");
+                    continue;
+                }
                 Assert.LessOrEqual(past, 2.6f, $"{Named(b)}: {s.look} stands {past:0.00} m past its plot");
                 if (lo.y < 1.8f && hi.y > 0.7f && past > 0.35f) Assert.Fail($"{Named(b)}: {s.look} is {past:0.00} m past its plot at a walker's height");
             }
             for (int i = 0; i <= 4; i++)
                 for (int j = 0; j <= 4; j++) Assert.LessOrEqual(deepest, below(new Vector2(b.wide * i / 4f, b.deep * j / 4f)) + 0.01f, $"{Named(b)}: its footing hangs over the ground");
+        }
+    }
+
+    [Test]
+    public void EveryBarnsRampRunsOutOnOpenGround()
+    {
+        foreach (var b in Of(FjordTownKit.Barn))
+        {
+            bool farm = FjordTownSteads.Ramped(b);
+            float half = farm ? FjordTownSteads.RampWide * 0.5f : 1.4f, reach = farm ? FjordTownSteads.RampLong : FjordTownSteads.LowRampLong;
+            for (float outBy = 0.4f; outBy <= reach; outBy += 0.4f)
+                foreach (float side in new[] { -half, 0f, half })
+                {
+                    var w = CottageDress.World(b, farm ? new Vector3(-outBy, 0f, b.deep * 0.5f + side) : new Vector3(b.wide * 0.5f + side, 0f, -outBy));
+                    var at = new Vector2(w.x, w.z);
+                    foreach (var o in TestGroundVillages.Town.buildings) Assert.IsFalse(o.name != b.household.name && o.pad.Holds(at, 0.3f), $"{Named(b)}: {o.name} stands on its ramp");
+                    foreach (var (line, kind) in plan.bounds) Assert.Greater(FjordVillage.ToLine(line, at), 0.1f, $"{Named(b)}: a {kind} crosses its ramp at {at}");
+                }
         }
     }
 
@@ -106,9 +141,9 @@ public class FjordTownKitTests
             all += whole.Triangles;
             far += plain;
         }
-        TestContext.Out?.WriteLine($"the town's five kinds: {all} whole, {far} plain");
+        TestContext.Out?.WriteLine($"the town's eleven kinds: {all} whole, {far} plain");
         Assert.Less(far, all);
-        Assert.Less(all, 1200000, "every kind's building whole, the turf's grass apart");
+        Assert.Less(all, 1450000, "every kind's building whole, the turf's grass apart");
     }
 
     [Test]
@@ -117,7 +152,7 @@ public class FjordTownKitTests
         foreach (var kind in FjordTownKit.Kinds)
         {
             var shown = FjordTownKit.Shown(plan, kind, 4);
-            Assert.AreEqual(kind == FjordTownKit.Church ? 1 : 4, shown.Count, kind);
+            Assert.AreEqual(Mathf.Min(4, Of(kind).Count), shown.Count, kind);
             Assert.AreEqual(shown.Count, shown.Select(i => string.Join("|", FjordTownKit.Features(plan.buildings[i]))).Distinct().Count(), $"{kind}: two shown alike");
             foreach (int i in shown)
             {

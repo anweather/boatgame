@@ -3,18 +3,19 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The fjord town's own kinds of building (#1028; its design guide docs/design/studies/city-from-ground/towns/fjord/guide.md), each a building kit recipe made from the settlement plan's building (its plot's width and depth, its eaves and roof's rise, its boards' paint and roof, its use and seed) and the ground under it: the wharf store (its long side with the gallery on the passage, its gable with the loading doors and the hoist on the quay, at the plot's right end), the town house (long or gable to the street, one storey or two, the poor's low and turfed, the rich one's white with a gabled dormer), the church (nave, chancel and a west tower with its bells and a tall spire, the town's one vertical and a sailor's mark), the loft on posts (a log store under a jettied one) and the boathouse (dry-stone sides, its gable's double door to the water). The front, z = 0, is the side the plan's door stands in the middle of; y = 0 is the plan's floor.
+// The fjord town's own kinds of building (#1028; its design guide docs/design/studies/city-from-ground/towns/fjord/guide.md), each a building kit recipe made from the settlement plan's building (its plot's width and depth, its eaves and roof's rise, its boards' paint and roof, its use and seed) and the ground under it: the wharf store (its long side with the gallery on the passage, its gable with the loading doors and the hoist on the quay, at the plot's right end), the town house (long or gable to the street, one storey or two, the poor's low and turfed, the rich one's white with a gabled dormer), the church (nave, chancel and a west tower with its bells and a tall spire, the town's one vertical and a sailor's mark), the loft on posts (a log store under a jettied one) and the boathouse (dry-stone sides, its gable's double door to the water); the homes and working buildings of bare wood and stone are in FjordTownSteads. The front, z = 0, is the side the plan's door stands in the middle of; y = 0 is the plan's floor.
 public static class FjordTownKit
 {
     public const string Id = "fjord-town", WharfStore = "wharf store", TownHouse = "town house", Church = "church", Loft = "loft on posts", Boathouse = "boathouse";
-    public static readonly string[] Kinds = { WharfStore, TownHouse, Church, Loft, Boathouse };
+    public const string Cottage = "cottage", Barn = "barn", Byre = "byre", HearthHouse = "stone hearth house", Mill = "mill", Shed = "shed";
+    public static readonly string[] Kinds = { WharfStore, TownHouse, Church, Loft, Boathouse, Cottage, Barn, Byre, HearthHouse, Mill, Shed };
     public const float FloorTop = 0.02f, DoorHigh = 2.05f, Storey = 2.6f, GalleryDeep = 1.05f, InFromWall = 0.05f;
 
     static float U(int seed, int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(seed, k, salt);
 
     public static KitRecipe Make(SettlementBuilding h, Func<Vector2, float> below = null)
     {
-        var role = h.kit switch { Church => BuildingRole.Great, TownHouse => BuildingRole.House, _ => BuildingRole.Works };
+        var role = h.kit switch { Church => BuildingRole.Great, TownHouse or Cottage => BuildingRole.House, _ => BuildingRole.Works };
         var r = new KitRecipe(Id, h.kit, role, false, h.wide, h.deep, h.seed) { floor = FloorTop };
         float down = 0f;
         if (below != null)
@@ -28,6 +29,12 @@ public static class FjordTownKit
             case Church: ChurchOf(r, h, down); break;
             case Loft: LoftOf(r, h, down); break;
             case Boathouse: BoathouseOf(r, h, down); break;
+            case Cottage: FjordTownSteads.CottageOf(r, h, down); break;
+            case Barn: FjordTownSteads.BarnOf(r, h, down); break;
+            case Byre: FjordTownSteads.ByreOf(r, h, down); break;
+            case HearthHouse: FjordTownSteads.HearthHouseOf(r, h, down); break;
+            case Mill: FjordTownSteads.MillOf(r, h, down); break;
+            case Shed: FjordTownSteads.ShedOf(r, h, down); break;
             default: throw new ArgumentException($"the fjord town has no kind {h.kit}: one of {string.Join(", ", Kinds)}");
         }
         return r;
@@ -51,6 +58,8 @@ public static class FjordTownKit
         {
             With(h.eaves > (h.kit == Loft ? 5f : 4f), "tall"), With(h.eaves > 7f, "three floors"), With(h.deep > h.wide, "gable to the street"), h.wall, h.roof, With(Ark(h), "ark"), With(LogLoft(h), "logs above"), With(Galleried(h), "gallery"),
             With(h.kit == Boathouse && U(h.seed, 1, 3241) < 0.5f, "tarred"), With(h.household.standing == Standing.High, "rich"), With(h.household.standing == Standing.Low, "poor"),
+            With(FjordTownSteads.Logged(h), "logs"), With(h.kit == Cottage, FjordTownSteads.FormOf(h).ToString()), With(FjordTownSteads.Ramped(h), "ramp to the loft"), With(h.kit == Shed, FjordTownSteads.ShedOf(h).ToString()), With(FjordTownSteads.Smithy(h), "forge"),
+            With(h.kit is Barn or Byre or HearthHouse or Shed or Cottage && FjordTownSteads.AtTheLeft(h), "left-handed"), h.kit is Barn or Shed or HearthHouse ? FjordTownSteads.BoardsOf(h) : "",
         };
     }
 
@@ -69,6 +78,19 @@ public static class FjordTownKit
             _ => "board roof",
         };
         string more = h.kit == Loft ? LogLoft(h) ? "logs above, " : Galleried(h) ? "a gallery above, " : "boarded above, " : "";
+        if (Kinds.Skip(5).Contains(h.kit))
+        {
+            string made = h.kit switch
+            {
+                Cottage => (FjordTownSteads.Logged(h) ? "logs" : Of(h.wall)) + FjordTownSteads.FormOf(h) switch { FjordTownSteads.CottageForm.Porch => ", a porch", FjordTownSteads.CottageForm.Outshot => ", a lean-to", _ => "" },
+                Barn => Of(FjordTownSteads.BoardsOf(h)) + (FjordTownSteads.Ramped(h) ? " on a stone byre, a ramp to the loft" : ", a ramp to its doors"),
+                Byre => FjordTownSteads.Logged(h) ? "logs" : "bare boards",
+                HearthHouse => "stone, " + (FjordTownSteads.Smithy(h) ? "a forge" : "the row's hearth"),
+                Mill => h.wide > 9f ? "bare boards, an open saw bay" : "logs on stone",
+                _ => FjordTownSteads.ShedOf(h) switch { FjordTownSteads.ShedForm.Slatted => "slats", FjordTownSteads.ShedForm.OpenBay => Of(FjordTownSteads.BoardsOf(h)) + ", an open wood bay", FjordTownSteads.ShedForm.Smoke => "logs, a smoke vent", _ => "tarred" },
+            };
+            return $"{h.household.name}: {made}, {Of(h.roof)}";
+        }
         return $"{h.household.name}: {(more == "logs above, " ? "" : Of(h.wall) + ", ")}{more}{Of(h.roof)}";
     }
 
@@ -76,7 +98,7 @@ public static class FjordTownKit
 
     static string FrameOf(string wall) => wall == CityLooks.WornPlank ? CityLooks.OldLimewash : CityLooks.WhiteBoard;
 
-    static void Floored(KitRecipe r, float x0, float z0, float x1, float z1, float top, string look = CityLooks.OldPlank)
+    public static void Floored(KitRecipe r, float x0, float z0, float x1, float z1, float top, string look = CityLooks.OldPlank)
     {
         r.Within = true;
         r.Begin(KitPart.Floor, look);
@@ -84,7 +106,7 @@ public static class FjordTownKit
         r.Within = false;
     }
 
-    static void Ceiled(KitRecipe r, float x0, float z0, float x1, float z1, float y, bool beams = true)
+    public static void Ceiled(KitRecipe r, float x0, float z0, float x1, float z1, float y, bool beams = true)
     {
         r.Within = true;
         r.Begin(KitPart.Decking, CityLooks.OldPlank);
@@ -93,7 +115,7 @@ public static class FjordTownKit
         r.Within = false;
     }
 
-    static void Entered(KitRecipe r, float x0, float z0, float x1, float z1, float door, float wide, float high, float face, float top, float into = 0f)
+    public static void Entered(KitRecipe r, float x0, float z0, float x1, float z1, float door, float wide, float high, float face, float top, float into = 0f)
     {
         float t = TimberParts.Thick + into, b = KitRecipe.Body + InFromWall, leaf = TimberParts.LeafThick + 0.05f;
         r.Door(door, wide, high, face, top);
@@ -106,7 +128,7 @@ public static class FjordTownKit
         for (int i = 0; i < 4; i++) TimberParts.Stone(r, faces[i], inset, faces[i].length - inset, -down, top, TimberParts.Thick, r.seed * 5 + i, 0.2f, 0.05f);
     }
 
-    static void Steps(KitRecipe r, float door, float wide, float face, float top, float down)
+    public static void Steps(KitRecipe r, float door, float wide, float face, float top, float down)
     {
         int n = Mathf.Max(1, Mathf.CeilToInt((top + down - 0.2f) / 0.19f));
         r.Begin(KitPart.Stair, CityLooks.Dulled);
