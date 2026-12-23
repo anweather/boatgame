@@ -7,7 +7,7 @@
   {"name": "under", "yaw": 95, "pitch": -50, "fov": 80, "size": "1280x720", "boat": "1.05,0,0,0.2", "whale": {"whale": 76.5, "company": "old"}},
   {"name": "tail", "yaw": 345, "pitch": 3, "size": "1280x720", "whale": {"whale": 97.5, "company": "old"}},
   {"name": "eye-close", "yaw": 118, "pitch": -30, "fov": 36, "size": "1280x720", "boat": "1.0,1.2,0,0.2", "whale": {"whale": 69, "company": "old"}},
-  {"name": "film-spout", "yaw": 345, "pitch": 3, "fov": 40, "size": "854x480", "world": 2395, "whale": {"whale": 0, "far": "900,345", "company": "cow"}, "film": {"from": 4, "to": 16, "every": 0.125}},
+  {"name": "film-spout", "yaw": 345, "pitch": 3, "fov": 40, "size": "854x480", "world": 2395, "whale": {"whale": 0, "far": "1200,345", "company": "cow"}, "film": {"from": 4, "to": 16, "every": 0.125}},
   {"name": "film-alongside", "yaw": 108, "pitch": -13, "fov": 72, "size": "854x480", "world": 2395, "whale": {"whale": 0, "company": "old"}, "film": {"from": 56, "to": 74, "every": 0.125}},
   {"name": "film-under", "yaw": 80, "pitch": -46, "fov": 82, "size": "854x480", "boat": "1.0,0,0,0.2", "world": 2395, "whale": {"whale": 0, "company": "old"}, "film": {"from": 70, "to": 84, "every": 0.125}},
   {"name": "film-tail", "yaw": 342, "pitch": 2, "fov": 58, "size": "854x480", "world": 2395, "whale": {"whale": 0, "company": "old"}, "film": {"from": 86, "to": 104, "every": 0.125}}

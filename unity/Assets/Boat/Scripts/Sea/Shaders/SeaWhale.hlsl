@@ -94,7 +94,9 @@ float SeaWhaleSlick(float2 xz, float ragged)
         if (length(xz - round_.xy) > round_.z) continue;
         float under, half_, along;
         float off = WhaleNearest(xz, w, under, half_, along) / round_.w;
-        slick = max(slick, WhaleGlassOver * (1.0 - smoothstep(1.5, 3.3, off + (ragged - 0.5) * 0.8)) * smoothstep(-0.25, 0.2, under) * (1.0 - smoothstep(3.0, 7.0, under)) * lerp(1.0, 0.8, smoothstep(0.8, 2.2, under)));
+        float overHer = 1.0 - smoothstep(1.5, 3.3, off + (ragged - 0.5) * 0.8);
+        float byDepth = smoothstep(-0.25, 0.2, under) * (1.0 - smoothstep(3.0, 7.0, under)) * lerp(1.0, 0.8, smoothstep(0.8, 2.2, under));
+        slick = max(slick, WhaleGlassOver * overHer * byDepth);
     }
     return min(slick * WhaleSlickLeft, 0.97);
 }

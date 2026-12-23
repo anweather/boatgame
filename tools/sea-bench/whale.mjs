@@ -1,6 +1,6 @@
-// The whale met on a crossing (#1502) drawn without Unity, from a raft's deck, by the game's own sea, whale and spout shaders: pictures and films from a list of views, many moments in one run of the host. `node tools/sea-bench/whale.mjs <views.json> <folder> [--only name,name] [--fine 1|2] [--every 0.25]`: a view { name, hour, weather, looks, yaw, pitch, fov, eye, size, world, whale: { whale, company, far, side, ... }, boat, film: { from, to, every } }; a film's frames go to <folder>/<name>/ and, with ffmpeg, <name>.mp4 and <name>.gif at its true pace.
+// The whale met on a crossing (#1502) drawn without Unity, from a raft's deck, by the game's own sea, whale and spout shaders: pictures and films from a list of views, many moments in one run of the host. `node tools/sea-bench/whale.mjs <views.json> <folder> [--only name,name] [--fine 1|2] [--every 0.25] [--part 0/1]`: a view { name, hour, weather, looks, yaw, pitch, fov, eye, size, world, whale: { whale, company, far, side, ... }, boat, film: { from, to, every } }; a film's frames go to <folder>/<name>/, those already there kept (`--part 0/4` draws every fourth), to be joined by whale-film.py with the sounds the game gives them.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Steps, behindOf, compiled, inputsBuilt, material_, options, seaDll, smallWaves, spvOf, vec4Picture } from './bench.mjs';
@@ -96,7 +96,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     }
     const { from, to } = view.film, every = Number(after('every', view.film.every ?? 0.125)), into = join(folder, view.name), all = [];
     mkdirSync(into, { recursive: true });
-    for (let i = 0; from + i * every < to - 1e-6; i++) if (i % parts === part) all.push(i);
+    for (let i = 0; from + i * every < to - 1e-6; i++) if (i % parts === part && !existsSync(join(into, `${String(i).padStart(4, '0')}.png`))) all.push(i);
     for (let at = 0; at < all.length; at += 12) {
       const some = all.slice(at, at + 12), { pictures } = drawMoments(view, some.map((i) => from + i * every), folder, fine, `${view.name}-${part}`);
       some.forEach((i, n) => writeFileSync(join(into, `${String(i).padStart(4, '0')}.png`), pictures[n]));

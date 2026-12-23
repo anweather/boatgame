@@ -14,5 +14,5 @@ public static class WhaleSaid
     }
 
     public static string Hour(float hour) =>
-        hour < 5f ? "While you sleep" : hour < 7.5f ? "With the first light" : hour < 10.5f ? "Before the sun is high" : hour < 13.5f ? "When shadows are short" : hour < 16.5f ? "When the sun leans over" : hour < 19f ? "As the lamps are lit" : "After dark. Listen, then";
+        hour < 5f ? "While you sleep" : hour < 7.5f ? "With the first light" : hour < 10.5f ? "Before the sun is high" : hour < 13.5f ? "When shadows are short" : hour < 16.5f ? "When the sun leans over" : hour < 19f ? "As the lamps are lit" : "After dark, so listen";
 }

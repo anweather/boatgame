@@ -33,7 +33,10 @@ Shader "Boat/WhaleSpout"
             float4 _TailWas[TAIL_WAS * 2];
             float4 _Night;
 
-            static const float SpoutFor = 1.15, SpoutFast = 19.0, SpoutStops = 0.5, SpoutSettles = 0.42, SpoutLasts = 6.5, SpoutTailEvery = 0.35, SpoutFarLarger = 3.0;
+            static const float SpoutFor = 1.15, SpoutFast = 19.0, SpoutStops = 0.5, SpoutSettles = 0.42, SpoutLasts = 6.5, SpoutTailEvery = 0.35, SpoutFarLarger = 4.5;
+
+            static const half3 SpoutLuma = half3(0.2126, 0.7152, 0.0722);
+            static const float SpoutPaler = 1.35, SpoutDarker = 0.5;
 
             struct Attributes
             {
@@ -60,7 +63,7 @@ Shader "Boat/WhaleSpout"
                 [branch] if (tail < 0.5)
                 {
                     float began = own.x * own.x * SpoutFor, t = _SpoutAt.w - began, off = length(_SpoutAt.xyz - _WorldSpaceCameraPos);
-                    float scale = _SpoutWay.w * lerp(1.0, SpoutFarLarger, smoothstep(100.0, 1800.0, off));
+                    float scale = _SpoutWay.w * lerp(1.0, SpoutFarLarger, smoothstep(150.0, 1600.0, off));
                     float push = (1.0 - 0.45 * own.x) * (0.35 + 0.65 * sqrt(own.y));
                     float turn = own.z * 6.2831853, wide = (0.05 + 0.16 * own.w) * (1.25 - 0.35 * push);
                     float3 fore = float3(_SpoutWay.x, 0.0, _SpoutWay.z), side = float3(fore.z, 0.0, -fore.x);
@@ -96,7 +99,7 @@ Shader "Boat/WhaleSpout"
                 float away = length(at - _WorldSpaceCameraPos), least = away * _SpoutKind.y;
                 float shown = max(size, least);
                 alpha *= size > 0.0 ? lerp(1.0, saturate(size / shown), 0.5) : 0.0;
-                alpha = lerp(alpha, saturate(alpha * 5.0), saturate((away - 60.0) / 500.0) * (1.0 - heavy));
+                alpha = lerp(alpha, saturate(alpha * 3.5), saturate((away - 60.0) / 500.0) * (1.0 - heavy));
                 float3 toward = normalize(_WorldSpaceCameraPos - at), up = UNITY_MATRIX_V[1].xyz;
                 float speed = length(going);
                 float3 way = normalize(lerp(up, going, saturate(speed * 0.8)));
@@ -131,8 +134,12 @@ Shader "Boat/WhaleSpout"
                 float through = pow(saturate(dot(looks, sun.direction)), 6.0);
                 half3 white = lerp(sun.color, dot(sun.color, half3(0.3, 0.59, 0.11)), 0.55);
                 half3 lit = white * (0.4 + 1.3 * through) + SampleSH(half3(0, 1, 0)) * 1.45;
+                float away = length(input.world - _WorldSpaceCameraPos), told = dot(lit, SpoutLuma);
+                float sky = dot(HazeToward(input.world - _WorldSpaceCameraPos), SpoutLuma);
+                float apart = told < sky * SpoutPaler ? SpoutDarker * sky : told;
+                lit *= lerp(1.0, apart / max(told, 1e-3), smoothstep(150.0, 700.0, away) * (1.0 - heavy));
                 lit = lerp(lit, HazeToward(input.world - _WorldSpaceCameraPos) * 1.25 + sun.color * 0.45, saturate(_Night.x));
-                return half4(AiredBy(lit, length(input.world - _WorldSpaceCameraPos)), alpha);
+                return half4(AiredBy(lit, away), alpha);
             }
             ENDHLSL
         }
