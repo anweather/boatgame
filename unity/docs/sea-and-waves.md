@@ -1075,6 +1075,10 @@ ways), and a **channel** through the gap between two islands whose shores lie un
 across), across the line between them the way the nearer stream runs (`StreamWay`, also where the stream itself has died away, `core/Tests.Sea/SeaCurrentsTests.cs`, #1638), 1.2 m/s at a 1.5 km gap, to 1.9 m/s at 940 m and
 under, 0.7 m/s at 2.5 km and over. They do not turn with the hour.
 
+- **Many spots at once (#1674):** `SeaCurrentWaters.AddFlow` asks once, at the first spot, whether a belt's stream reaches any
+  of them, and works none out where it does not (three quarters of a belt; home on seeds 1 to 5). Within a stream it is
+  still each spot's own, so a hull's water is the same to the bit; one answer for all would be out by up to 0.2 m/s over
+  150 m at a stream's side.
 - **Read by every hull:** `SeaCurrentWaters` gathers the islands within 6 km of a place (`IslandsSeen.NearInWorld`, either
   island source) and their channels, again once the place has moved 1.5 km, the last four gatherings kept, as the
   whirlpools do; the sea's samples add its flow to the water's motion (`SeaSampler.One` and `Finish` in play,
