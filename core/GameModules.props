@@ -331,6 +331,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/ForestVillagePlan.cs"      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/MountainVillage.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/MountainVillageLayout.cs"  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/NearVillage.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/TundraVillage.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/TundraVillageLayout.cs"    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityBare.cs"                             Module="islandmaker" />
@@ -380,6 +381,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/MadeIslandsSwitch.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Nature.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Natures.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/NearIsle.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Places/KeepPlace.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Places/MillPlace.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Places/MillSails.cs"                     Module="islandmaker" />
@@ -410,6 +412,7 @@
     <GameModuleFile Include="$(Game)MadeIslands/Growth.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/HomeLaneFilled.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/MadeIslands.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/NearIsleHanded.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/NearestCity.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/PlannedSettlementGround.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/ValleyIsleDress.cs"                      Module="islandmaker" />

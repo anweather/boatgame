@@ -276,6 +276,21 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   1.1 s on 4 threads). Pictures: `dotnet run --project core/Islands -c Release -- fjord-island <folder> [seed]`, kept in
   `docs/design/studies/settlements-in-the-world/fjord-island/`. Tests `FjordIslandTests`, `SiteGroundTests`. Not in
   `IslandWorld`, not raised: the steps into play are in that folder's README.
+- **The near isle (#1571, D61; GLOSSARY: near isle; the core only, raised by nothing yet).** Its place is
+  `IslandPlan.NearIsleCentre`, 7,400 m at 335 degrees from `World.HomeCentre`, (-3,127, 7,007), kept clear whether its ground
+  is handed in or not (`IslandWorld.HandMade`, `IslandPlan.CrowdsNearIsle`; `NearIsleReach` 330 m, `NearIsleClear` 250 m).
+  `NearIsleHanded.HandIn(world)` (`Scripts/MadeIslands/`) hands in its ground, a `MadeGround` on the plan's own grid; then
+  `IslandWorld.NearIsle(seed)` is its plan and `Near` hands it out, as the valley isle's (I22). Its shape is
+  `NearIsle.Isle.shape` (`Scripts/IslandMaker/NearIsle.cs`): an `IslandShape` from a fixed recipe, whose `site` is the
+  village's ground. **`IslandShape.site`** is any island's site ground: `Height` gives the site's own height inside its
+  kept bounds and blends over its blend, and the ground's look follows the height there; null, an island is as it was.
+  **`IslandRecipe.reefFlat`** is the share of a reef's width that is a level top (0, a ridge, for every rolled island: a
+  boat's landing check can step over one between its samples, so such a reef closes nothing); the near isle's is 0.6,
+  so its one landing is the gap (42 m wide at a raft's draft). The village: `NearIsle.Isle.Village(seed)`, in the site's
+  frame (the fire at the origin, the sea up the page); `NearIsle.Isle.site.ToIsland` takes a place to the isle's frame, and
+  the plan's `centre` more to the world's. Tests `NearIsleTests`, `NearVillageTests`, `NearIslePlaceTests`,
+  `NearVillageTradeTests`; tools `near-isle <folder> [seed]` (its pictures and the sheet) and `near-isle-place [seeds] [reach]`
+  (the search for its place); pictures and the steps into play: `docs/design/studies/settlements-in-the-world/near-isle/`.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as
   `Wreck`): kind `IslandKind.Tall`, its ground made by `TallLand` (the same file), which `Shape` hands it to; no flax
   (`Flax.Grows` wants `High`), no palms, no reef, no land or sea breeze yet (`LandAndSeaBreeze.Share` gives a new kind

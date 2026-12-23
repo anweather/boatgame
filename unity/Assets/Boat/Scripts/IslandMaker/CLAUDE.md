@@ -55,6 +55,11 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own
   inlets, fells, side valleys (`FjordValley`: cirques, tarns, hanging valleys), strandflat and skerries from the seed. Plain, not in play; `../../../../docs/islands-and-land.md`, "The fjord
   island"; `SiteGroundTests`, `FjordIslandTests`; tool `fjord-island <folder> [seed]` (its hillshade, seam, section, three panoramas, one into the second inlet, and two slant views) and `fjord-island place [seeds]`.
+- **The near isle and the near village** (#1571, D61): `NearIsle` (a small palm isle from a fixed recipe, its `shape.site` the
+  village's kept ground, `NearVillageGround`), `NearVillage` (`City/Villages/`: the layout `HomeVillage.Lay` lays there, and
+  `Settlement`, its one settlement plan). The huts' own shapes (round, on stilts, their posts and steps) are in the
+  `HomeVillagePlan`; a `SettlementBuilding` has no round form, so a hut there is its square. `../../../../docs/islands-and-land.md`,
+  "The near isle"; `NearIsleTests`, `NearVillageTests`; tools `near-isle`, `near-isle-place`.
 - **A cliff's relief** (C171): `CliffRelief` (`CliffRock`, `FaceBlock`, `FallenBlock`, `Cleft`) is a cliff face's depth in and
   out of the height map's face from the place on it and the seed, at three sizes, its broken top and the fallen blocks at
   its foot. Plain, not in play; `../../../../docs/islands-and-land.md`, "A cliff's relief"; `CliffReliefTests`; tool

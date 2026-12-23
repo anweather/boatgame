@@ -17,6 +17,7 @@ public sealed class IslandShape
     readonly IslandShape grown;
     readonly Vector2 grownAt, away;
     public CityKeep keep;
+    public SiteGround site;
     public Hinterland hinterland;
 
     public IslandShape(IslandRecipe recipe)
@@ -265,7 +266,7 @@ public sealed class IslandShape
     {
         if (recipe.reef == ReefKind.None) return 0f;
         float beyond = -inland - recipe.reefOut;
-        float ring = Mathf.Clamp01(1f - Mathf.Abs(beyond - recipe.reefWidth * 0.5f) / (recipe.reefWidth * 0.5f));
+        float ring = Mathf.Clamp01((1f - Mathf.Abs(beyond - recipe.reefWidth * 0.5f) / (recipe.reefWidth * 0.5f)) / (1f - recipe.reefFlat));
         if (ring <= 0f) return 0f;
         float across = Mathf.Abs(Mathf.DeltaAngle(Bearing(p), beachBearings[0])) * Mathf.Deg2Rad * p.magnitude;
         return ring * Edge(GapWidth * 0.5f, GapWidth * 0.5f + 8f, across);
@@ -285,6 +286,18 @@ public sealed class IslandShape
     public GorgePlan gorge;
 
     public float Height(Vector2 p, out float inland, out bool lake)
+    {
+        if (site == null || !site.Reaches(p)) return OwnHeight(p, out inland, out lake);
+        float h = site.Keeps(p) ? site.SiteHeight(p) : site.Blended(p, q => OwnHeight(q, out _, out _));
+        inland = Inland(p, out _);
+        inland = h < 0f ? Mathf.Min(inland, -SiteShore) : Mathf.Max(inland, SiteShore);
+        lake = false;
+        return h;
+    }
+
+    public const float SiteShore = 0.01f;
+
+    float OwnHeight(Vector2 p, out float inland, out bool lake)
     {
         float h = Natural(p, out inland, out lake);
         if (works.Count == 0 && ways.Count == 0 && rivers.Count == 0 && banks.Count == 0 && beds.Count == 0) return h;
@@ -400,6 +413,7 @@ public sealed class IslandShape
         banks = from.banks;
         beds = from.beds;
         gorge = from.gorge;
+        site = from.site;
     }
 
     public bool BehindABank(Vector2 p)

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The starting village's plan as plain data (C149): its huts (form, footprint, how each is raised off the ground, its walls, thatch, door and steps, its household and trade), the pads cut and filled for them, the worn ways from doors to the fire, the dock and the water, the shore's canoes, racks and nets, the ground cleared round every footprint, and every household's things inside and out, each sleeping mat a bed play lies on (Beds: its hips, its height, the way its feet point); laid by HomeVillage.Lay on the island's own ground.
-public enum HomeTrade { Grower, Fisher, NetMender, Weaver, Boatwright, Elders }
+public enum HomeTrade { Grower, Fisher, NetMender, Weaver, Boatwright, Elders, Salter, FlaxGrower, RopeMaker, Gleaner, StallKeeper }
 
 public enum HomeForm { Round, Long, Shed }
 
@@ -10,7 +10,7 @@ public enum HomeRaise { Footing, Platform, Stilts }
 
 public enum HomeWalls { Reed, Woven, Open }
 
-public enum HomeWayKind { Door, Landing, Bay, Yard, Shed, Shore }
+public enum HomeWayKind { Door, Landing, Bay, Yard, Shed, Shore, Work }
 
 public enum HomeShoreKind { Canoe, NetRack, Floats }
 
@@ -35,6 +35,11 @@ public sealed class HomeHousehold
         HomeTrade.NetMender => "a net-mender",
         HomeTrade.Weaver => "a weaver of mats and sails",
         HomeTrade.Boatwright => "a boatwright",
+        HomeTrade.Salter => "salters",
+        HomeTrade.FlaxGrower => "growers of flax",
+        HomeTrade.RopeMaker => "makers of rope",
+        HomeTrade.Gleaner => "gleaners of the reef",
+        HomeTrade.StallKeeper => "the keeper of the stall and the board",
         _ => "old folk who plait and grate",
     };
 }
@@ -219,6 +224,7 @@ public sealed class HomeThing
 public sealed class HomeVillagePlan
 {
     public HomeVillageSite site;
+    public HomeVillageLayout layout = HomeVillageLayout.Home;
     public readonly List<HomePiece> pieces = new();
     public readonly List<HomeHut> huts = new();
     public readonly List<HomePad> pads = new();
@@ -244,6 +250,8 @@ public sealed class HomeVillagePlan
     }
 
     public float Ground(float x, float z) => Ground(new Vector2(x, z));
+
+    public bool Has(HomePieceKind kind) => pieces.Exists(p => p.kind == kind);
 
     public HomePiece Piece(HomePieceKind kind) => pieces.Find(p => p.kind == kind);
 

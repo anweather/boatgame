@@ -1,15 +1,16 @@
 // The closed economy (K22) and its holding steady (K28: a chest's reserve, asks within means, upkeep, orders, the ledger; a hundred and three hundred days against the targets, and each rule taken out alone): every coin is counted at every step of a computer crew's 40 hours; the same seed plays the same; buying a village out costs more for the last than the first; a broke village pays what it can; selling back loses; trade ships spend their profit in port; a hundred days of five settlements, and one cut off; and (K27) a crew that spends on provisions, repairs, wages, the village's works and a second ship, each paid into a settlement's chest, with the hundred days before and after.
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using NUnit.Framework;
 
 public class EconomyTests
 {
     public const int CrewShareFloor = 9, CrewShareMost = 33, ShortPaidBeforeK27 = 22325, SecondShipDay = 94;
-    const int Seed = 1, Home = 0, Rik = 1, Downs = 2, Cove = 3, Harbour = 4, MinutesADay = 20, HoldMost = 20, CanoeCoins = 30, ShipCoins = 500;
+    const int Seed = 1, Home = 0, Rik = 1, Downs = 2, Cove = 3, Harbour = 4, Near = 5, MinutesADay = 20, HoldMost = 20, CanoeCoins = 30, ShipCoins = 500;
     const int Yard = Downs, Players = 2, CanoeHands = 1, ShipHands = 4, StoresDays = 4, FloatCoins = 60, FloatAHand = 20, KitDearest = 4, CatchADay = 2, LineEvery = 4, HoleEvery = 9, SailEvery = 15, MastEvery = 30, PoorDivides = 10;
 
-    static readonly (int place, SettlementKind kind, string[] goods, string[] fish, float x, float z)[] Places =
+    static readonly (int place, SettlementKind kind, string[] goods, string[] fish, float x, float z)[] Five =
     {
         (Home, SettlementKind.Village, new[] { "flax", "coconut", "salted fish" }, new[] { "parrotfish", "reef snapper" }, 0f, 0f),
         (Rik, SettlementKind.City, new[] { "coconut", "resin", "salt" }, new[] { "tuna" }, 22f, 0f),
@@ -18,7 +19,18 @@ public class EconomyTests
         (Harbour, SettlementKind.City, new[] { "timber", "pearl", "seal oil" }, new[] { "herring", "cod" }, -30f, 20f),
     };
 
-    static readonly int[] Route = { Home, Cove, Rik, Downs, Harbour };
+    static readonly (int place, SettlementKind kind, string[] goods, string[] fish, float x, float z)[] Six =
+        Five.Append((Near, SettlementKind.SmallVillage, Settlement.NearVillageGoods, Settlement.NearVillageFish, -3.1f, 6.7f)).ToArray();
+
+    enum NearVillage { No, Stands, Called }
+
+    static NearVillage near = NearVillage.No;
+
+    static (int place, SettlementKind kind, string[] goods, string[] fish, float x, float z)[] Places => near == NearVillage.No ? Five : Six;
+
+    static readonly int[] RouteOfFive = { Home, Cove, Rik, Downs, Harbour }, RouteOfSix = { Home, Near, Cove, Rik, Downs, Harbour };
+
+    static int[] Route => near == NearVillage.Called ? RouteOfSix : RouteOfFive;
 
     sealed class Sea : IAskWorld
     {
@@ -49,7 +61,7 @@ public class EconomyTests
     static Economy World(int seed)
     {
         var e = new Economy(seed);
-        foreach (var p in Places) e.Add(p.place == Home ? Settlement.Home(seed, p.place, p.goods, p.fish) : Settlement.Make(seed, p.place, p.kind, p.goods, p.fish));
+        foreach (var p in Places) e.Add(p.place == Home ? Settlement.Home(seed, p.place, p.goods, p.fish) : p.place == Near ? Settlement.Near(seed, p.place) : Settlement.Make(seed, p.place, p.kind, p.goods, p.fish));
         e.At(Home).works = new VillageWorks(Home, Downs);
         if (rules == Rules.K22) e.weaversLeaveDays = 0;
         if (rules < Rules.K28)
@@ -757,7 +769,7 @@ public class EconomyTests
         return run;
     });
 
-    static readonly string[] Names = { "home", "Rik", "the downs", "the cove", "the harbour" };
+    static readonly string[] Names = { "home", "Rik", "the downs", "the cove", "the harbour", "the near village" };
 
     static string Row(string name, IEnumerable<string> cells)
     {
@@ -1247,6 +1259,35 @@ public class EconomyTests
             j.richest = System.Math.Max(j.richest, (int)(r.richest[p.place] * 100 / world));
         }
         return j;
+    }
+
+    [Test]
+    public void TheEconomyHoldsSteadyWithTheNearVillageInIt()
+    {
+        var sb = new StringBuilder();
+        try
+        {
+            foreach (var with in new[] { NearVillage.No, NearVillage.Stands, NearVillage.Called })
+                foreach (int days in new[] { 100, 300 })
+                {
+                    near = with;
+                    var r = Hundred(true, Rules.K28, days);
+                    foreach (var n in r.all) Assert.AreEqual(r.all[0], n, $"{with}, {days} days: every coin kept");
+                    var j = Judge(r);
+                    sb.AppendLine($"{with,-7} {days} days: {j}; its chest at the end {(with == NearVillage.No ? 0 : r.e.At(Near).chest.coins)}, hungry {(with == NearVillage.No ? 0 : r.e.At(Near).hungryDays)} days");
+                    Assert.That(j.shareEnd, Is.InRange(CrewShareFloor, CrewShareMost), $"{with}, {days} days: the crew's share");
+                    if (with != NearVillage.Called) Assert.IsTrue(j.Steady, $"{with}, {days} days: {j}");
+                    Assert.Less(j.climb, 2, $"{with}, {days} days: the crew's share still climbing");
+                    Assert.LessOrEqual(j.poorest, 10, $"{with}, {days} days: a chest under a tenth of its start");
+                    Assert.LessOrEqual(j.richest, 50, $"{with}, {days} days: a chest with over half the world's coins");
+                    Assert.Less(j.shortOfOffer, 10.0, $"{with}, {days} days: asks paid short");
+                }
+        }
+        finally
+        {
+            near = NearVillage.No;
+            TestContext.Out?.WriteLine(sb.ToString());
+        }
     }
 
     static Judged Without(string rule, int days)

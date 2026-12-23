@@ -52,7 +52,8 @@ public static class HomeHouseholds
             foreach (var w in Inside(plan, h)) Lay(plan, h, w, n++);
             foreach (var w in Outside(plan, h)) Lay(plan, h, w, n++);
         }
-        var shed = plan.huts[HomeVillageData.Shed];
+        if (plan.layout.shed < 0) return;
+        var shed = plan.huts[plan.layout.shed];
         int k = 100;
         foreach (var w in ShedThings(plan, shed)) Lay(plan, shed, w, k++);
     }
@@ -129,6 +130,26 @@ public static class HomeHouseholds
             case HomeTrade.Boatwright:
                 yield return new Want { kind = ThingKind.Paddle, at = h.World(new Vector2(-side * (h.wide * 0.5f - 0.2f), h.deep * 0.5f - 0.6f)), turn = h.doorTo + 90f, use = YardUse.Leant, onWall = true, inside = true, why = "a new paddle kept in from the sun" };
                 break;
+            case HomeTrade.Salter:
+                yield return new Want { kind = ThingKind.Basket, at = near - h.Across * (side * 1.6f) + h.Front * 0.5f, turn = h.doorTo, inside = true, why = "a basket of dry salt, kept in out of the damp" };
+                yield return new Want { kind = ThingKind.Basket, at = near - h.Across * (side * 2.2f) + h.Front * 0.4f, turn = h.doorTo + 20f, inside = true, why = "another, covered and tied for a boat to take" };
+                break;
+            case HomeTrade.FlaxGrower:
+                yield return new Want { kind = ThingKind.Basket, at = Round(h, -side * 80f, h.Radius - 0.45f), turn = h.doorTo, inside = true, why = "a basket of hackled flax, soft and pale" };
+                yield return new Want { kind = ThingKind.Basket, at = Round(h, -side * 105f, h.Radius - 0.45f), turn = h.doorTo + 25f, inside = true, why = "a basket of flax seed for the next sowing" };
+                break;
+            case HomeTrade.RopeMaker:
+                yield return new Want { kind = ThingKind.Basket, at = Round(h, -side * 80f, h.Radius - 0.45f), turn = h.doorTo, inside = true, why = "a basket of coiled flax cord" };
+                yield return new Want { kind = ThingKind.Stool, at = near + h.Front * 1.1f - h.Across * (side * 0.9f), turn = h.doorTo + 160f, inside = true, why = "the stool where cord is rolled on the thigh" };
+                break;
+            case HomeTrade.Gleaner:
+                yield return new Want { kind = ThingKind.FishBasket, at = Round(h, -side * 70f, h.Radius - 0.45f), turn = h.doorTo, inside = true, why = "the reef basket, rinsed and hung to dry" };
+                yield return new Want { kind = ThingKind.Mortar, at = near + h.Front * 1.1f - h.Across * (side * 0.8f), turn = h.doorTo, inside = true, why = "the mortar, for shellfish" };
+                break;
+            case HomeTrade.StallKeeper:
+                yield return new Want { kind = ThingKind.Basket, at = near - h.Across * (side * 1.6f) + h.Front * 0.3f, turn = h.doorTo, inside = true, why = "a basket of goods left to be carried on" };
+                yield return new Want { kind = ThingKind.Gourd, at = near - h.Across * (side * 1.2f) + h.Front * 0.9f, turn = h.doorTo + 60f, variation = 3, inside = true, why = "a long gourd of oil taken in trade" };
+                break;
             case HomeTrade.Elders:
                 yield return new Want { kind = ThingKind.CoconutGrater, at = near - h.Across * (side * 1.2f), turn = h.doorTo + 90f * side, inside = true, why = "the grater by the hearth" };
                 yield return new Want { kind = ThingKind.Mortar, at = near + h.Front * 1.1f - h.Across * (side * 0.7f), turn = h.doorTo, inside = true, why = "the mortar, for soft food" };
@@ -194,6 +215,35 @@ public static class HomeHouseholds
                 yield return new Want { kind = ThingKind.Paddle, at = byDoor + h.Front * 1.4f - h.Across * (side * 0.4f), turn = h.doorTo + 65f, use = YardUse.Dropped, why = "a paddle half carved, laid down" };
                 yield return new Want { kind = ThingKind.Paddle, at = h.World(new Vector2(-side * 1.6f, 0.2f)), turn = h.doorTo, under = under, use = YardUse.Dropped, why = "paddle blanks drying under the floor" };
                 yield return new Want { kind = ThingKind.Basket, at = byDoor + h.Across * (side * 0.4f), turn = h.doorTo, why = "a basket of shell scrapers and cord" };
+                break;
+            case HomeTrade.Salter:
+                yield return new Want { kind = ThingKind.Crock, at = byDoor + h.Front * 0.8f, turn = h.doorTo, why = "a crock of strong brine from the pans, settling" };
+                yield return new Want { kind = ThingKind.Crock, at = byDoor + h.Front * 1.5f + h.Across * (side * 0.4f), turn = h.doorTo + 40f, why = "another, half boiled down" };
+                yield return new Want { kind = ThingKind.Basket, at = byDoor + h.Front * 0.9f + h.Across * (side * 0.9f), turn = h.doorTo + 15f, why = "a basket of wet salt draining" };
+                yield return new Want { kind = ThingKind.Woodpile, at = byDoor + h.Front * 1.4f + h.Across * (side * 2.2f), turn = h.doorTo + 90f, why = "driftwood to boil the brine" };
+                yield return new Want { kind = ThingKind.Mortar, at = byDoor + h.Across * (side * 1.4f), turn = h.doorTo, why = "the mortar the lumps are broken in" };
+                break;
+            case HomeTrade.FlaxGrower:
+                yield return new Want { kind = ThingKind.Mortar, at = byDoor + h.Front * 0.9f, turn = h.doorTo, variation = 3, why = "the board the dry flax is beaten on" };
+                yield return new Want { kind = ThingKind.Stool, at = byDoor + h.Front * 0.9f + h.Across * (side * 0.8f), turn = h.doorTo + 200f, use = YardUse.PushedBack, why = "a stool where someone sat to beat it" };
+                yield return new Want { kind = ThingKind.Basket, at = byDoor + h.Across * (side * 0.6f), turn = h.doorTo, why = "a basket of beaten flax" };
+                yield return new Want { kind = ThingKind.Crock, at = lee + h.Across * 1.4f, turn = h.doorTo, why = "a crock of water where stalks lie to soften" };
+                break;
+            case HomeTrade.RopeMaker:
+                yield return new Want { kind = ThingKind.NetFrame, at = byDoor + h.Front * 1.1f, turn = h.doorTo + 90f * side, why = "the frame the strands are stretched on" };
+                yield return new Want { kind = ThingKind.Stool, at = byDoor + h.Front * 0.3f + h.Across * (side * 0.5f), turn = h.doorTo + 90f * side + 180f, why = "the rope-maker's stool, facing it" };
+                yield return new Want { kind = ThingKind.Basket, at = byDoor + h.Front * 1.2f + h.Across * (side * 1.5f), turn = h.doorTo, why = "a basket of flax waiting to be twisted" };
+                break;
+            case HomeTrade.Gleaner:
+                yield return new Want { kind = ThingKind.FishBasket, at = byDoor, turn = h.doorTo, why = "the day's basket of crabs and shells" };
+                yield return new Want { kind = ThingKind.FishTrap, at = byDoor + h.Front * 0.9f + h.Across * (side * 0.6f), turn = h.doorTo + 60f, variation = 3, why = "a crab pot with its bait out" };
+                yield return new Want { kind = ThingKind.FishRack, at = seaSide, turn = h.doorTo + 90f, why = "the rack where the mullet dry" };
+                yield return new Want { kind = ThingKind.Paddle, at = lee + h.Across * 0.9f, turn = h.doorTo + 90f, use = YardUse.Leant, onWall = true, why = "a paddle against the wall" };
+                break;
+            case HomeTrade.StallKeeper:
+                yield return new Want { kind = ThingKind.Basket, at = byDoor, turn = h.doorTo, why = "a basket of flax to go down to the stall" };
+                yield return new Want { kind = ThingKind.Basket, at = byDoor + h.Across * (side * 0.8f), turn = h.doorTo + 30f, why = "a basket of salt to go with it" };
+                yield return new Want { kind = ThingKind.Stool, at = byDoor + h.Front * 1f, turn = h.doorTo + 170f, why = "a stool with a view of the landing" };
                 break;
             case HomeTrade.Elders:
                 yield return new Want { kind = ThingKind.SleepingMat, at = byDoor + h.Front * 1.4f, turn = h.doorTo + 80f, variation = 1, why = "an old mat laid out to sit on in the shade" };

@@ -1130,6 +1130,16 @@ and the sailing word follows once in brackets.
   village's fire and torches glow through it further than shapes are seen;
   and before it comes the **grey wall**, the bank standing on the water.
 
+**Near isle**, the **near village** and its **salt pans**, **flax plot** and **stall**
+: The **near isle** is a small palm isle 7.4 km from home at 335 degrees, the same in every world (D61, #1571;
+  `NearIsle`, `IslandPlan.NearIsleCentre`), with a reef round it and one gap in the reef off the beach that faces home. The
+  **near village** stands on that beach (`NearVillage`): five homes and twelve of the island people, the first other
+  village a raft reaches. Its **salt pans** are shallow clay beds above the beach where sea water dries to salt; its
+  **flax plot** is a fenced patch of flax with a gate; its **stall** is where the village buys and sells, beside its ask
+  board on the way up from the landing. Its trades: a **salter** makes salt, a **gleaner** gathers crabs and shellfish on
+  the reef at low water, a **rope-maker** twists flax into cord. A **village's layout** (`HomeVillageLayout`) is its huts,
+  shore and pieces as one, which the starting village's maker lays on a ground.
+
 **Fjord island**, its **strandflat**, **skerries**, the rock's **grain** and the **blend**
 : The island of the fjord test ground (C168, `FjordIsland`; the island sizes study's fjord island, D56's step 8): fixed
   from home in the cold band as the valley isle is (D55: 50.5 km at 10 degrees from home's middle), a mountain block of

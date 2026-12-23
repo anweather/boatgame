@@ -64,6 +64,11 @@ crew's hoards, and is only moved: `Economy.Coins(crew's hoards)` is the same at 
   village 4, a small village 2, else 1): a village 9 to 12, a small village 7 to 12. The home village (C149, the user's approved plan) holds its plan's 24 people in nine homes (`Settlement.Home`, `HomeVillagePeople`), counted as before (`CountOf`, so its coins, stock and jobs are as they were; `EconomyTests.TheHomeVillageHoldsItsPlansPeopleAndIsCountedAsBefore`, and `HomeVillageTests` holds the plan's households to it). So the
   villages trade exactly as before and the first days play as before; the longhouse brings `LonghouseRoom` 3 people (12
   counted, as before). `new Settlement(place, kind, people, ...)` counts `people x CountsTimes`.
+- **The near village** (`Settlement.Near`, #1571, D61): a small village of its plan's 12 people, salt and flax to spare, mullet to
+  eat, no coconut, salted fish or resin, and `weaves` false (its people weave none, so the flax stays). A raft's load is priced
+  2.7 to 4.6 times home's there and 1.5 or more back, but its chest pays only 36 to 120 coins of one
+  (`NearVillageTradeTests`); `EconomyTests.TheEconomyHoldsSteadyWithTheNearVillageInIt` runs the hundred and three hundred
+  days with it. In a world of the two villages alone a raft's trade dries up after four or five trips.
 - **`Market`**: `Price`, `AsksFor` (what the next unit costs), `Pays` (what the next unit sold fetches), `PriceAt`:
   worth x (a week's need / stock)^1.5, between a quarter and four times the worth, in integers.
 - **`Economy`**: `Add`, `Lane(a, b)` (a `Trader`), `Day()` (each settlement by place: spoil, make, weave, eat, use,

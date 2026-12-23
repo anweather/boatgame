@@ -62,6 +62,8 @@
   2 to 20 retaken and their long test in every batch's regression (T155).
 - **In the core, not drawn yet:** the starting village's 24 people, their day and their own voice (#1556,
   `TalkTowns.Home`; the day's sheet: `docs/design/studies/home-people/`); #1566 draws them, #1567 lets them talk.
+- **Built in the core, raised by nothing yet:** a second village on a small palm isle 7.4 km from home, the first other
+  village a crew will reach (#1571, D61, `NearIsle`, `NearVillage`); it comes before the fjord village.
 - **Built and waiting:** the starting village rebuilt (`feature/C149-home-village`; the user judges it once, on the
   grown island; an independent review on its task's issue found doorways a walker cannot pass and eleven more: all
   nine homes are now walked into and out of by a measure, thatch is in stepped courses, and findings 6 and 9 to 12

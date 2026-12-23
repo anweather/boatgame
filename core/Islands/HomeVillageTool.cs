@@ -29,18 +29,25 @@ public static class HomeVillageTool
         int seed = args.Length > 2 ? int.Parse(args[2], CultureInfo.InvariantCulture) : 1;
         Directory.CreateDirectory(folder);
         var plan = HomeVillage.Lay(Site(seed));
-        Say(plan);
-        Whole(plan, Path.Combine(folder, "plan.png"), 8f);
-        Households(plan, Path.Combine(folder, "households.png"));
-        Trodden(plan, Path.Combine(folder, "ground.png"), 8f);
+        Pictures(plan, folder, "THE STARTING VILLAGE", FromU, FromV, ToU, ToV);
         return 0;
     }
 
-    static void Say(HomeVillagePlan plan)
+    public static List<Picture> Pictures(HomeVillagePlan plan, string folder, string name, float fromU, float fromV, float toU, float toV)
+    {
+        Directory.CreateDirectory(folder);
+        Say(plan, name.ToLowerInvariant());
+        var whole = Whole(plan, name, Path.Combine(folder, "plan.png"), 8f, fromU, fromV, toU, toV);
+        var households = Households(plan, Path.Combine(folder, "households.png"));
+        Trodden(plan, name, Path.Combine(folder, "ground.png"), 8f, fromU, fromV, toU, toV);
+        return new List<Picture> { whole, households };
+    }
+
+    static void Say(HomeVillagePlan plan, string name)
     {
         var c = CultureInfo.InvariantCulture;
         var site = plan.site;
-        Console.WriteLine(string.Format(c, "the starting village, seed {0}: {1} huts, {2} people, {3} pads, {4} ways ({5:0} m), {6} on the shore, {7} things ({8} inside), {9} not laid", site.seed, plan.huts.Count, plan.huts.Sum(h => h.household.People), plan.pads.Count, plan.ways.Count, plan.ways.Sum(w => w.Length), plan.shore.Count, plan.things.Count, plan.things.Count(t => t.inside), plan.missed.Count));
+        Console.WriteLine(string.Format(c, name + ", seed {0}: {1} huts, {2} people, {3} pads, {4} ways ({5:0} m), {6} on the shore, {7} things ({8} inside), {9} not laid", site.seed, plan.huts.Count, plan.huts.Sum(h => h.household.People), plan.pads.Count, plan.ways.Count, plan.ways.Sum(w => w.Length), plan.shore.Count, plan.things.Count, plan.things.Count(t => t.inside), plan.missed.Count));
         foreach (var p in plan.pieces)
         {
             var l = site.Local(p.at);
@@ -83,6 +90,11 @@ public static class HomeVillageTool
         HomeTrade.NetMender => new Color(0.6f, 0.85f, 0.95f),
         HomeTrade.Weaver => new Color(0.95f, 0.6f, 0.75f),
         HomeTrade.Boatwright => new Color(0.95f, 0.6f, 0.3f),
+        HomeTrade.Salter => new Color(0.95f, 0.95f, 0.98f),
+        HomeTrade.FlaxGrower => new Color(0.6f, 0.65f, 0.95f),
+        HomeTrade.RopeMaker => new Color(0.85f, 0.7f, 0.45f),
+        HomeTrade.Gleaner => new Color(0.95f, 0.55f, 0.5f),
+        HomeTrade.StallKeeper => new Color(0.6f, 0.9f, 0.6f),
         _ => new Color(0.8f, 0.75f, 0.95f),
     };
 
@@ -273,31 +285,33 @@ public static class HomeVillageTool
         }
         if (!labels) return;
         foreach (var h in plan.huts) s.Text(h.at + plan.site.toSea * (Mathf.Max(h.wide, h.deep) * 0.5f + 1.5f) - plan.site.Side * 3f, h.name.Replace("the ", ""), Color.white);
-        var lab = new (HomePieceKind kind, float u, float v)[] { (HomePieceKind.Fire, 1f, 1f), (HomePieceKind.Shelter, -6f, -1.5f), (HomePieceKind.Dock, 1.5f, 0f), (HomePieceKind.FlaxRack, -9f, 1f), (HomePieceKind.CanoeYard, -4f, 0f), (HomePieceKind.Landing, 1.5f, -1.5f), (HomePieceKind.Bell, 1f, 1f), (HomePieceKind.Gong, -5f, 1.2f) };
+        var lab = new (HomePieceKind kind, float u, float v)[] { (HomePieceKind.Fire, 1f, 1f), (HomePieceKind.Shelter, -6f, -1.5f), (HomePieceKind.Dock, 1.5f, 0f), (HomePieceKind.FlaxRack, -9f, 1f), (HomePieceKind.CanoeYard, -4f, 0f), (HomePieceKind.Landing, 1.5f, -1.5f), (HomePieceKind.Bell, 1f, 1f), (HomePieceKind.Gong, -5f, 1.2f), (HomePieceKind.AskBoard, -7f, 1.5f), (HomePieceKind.Stall, 2f, 1.5f), (HomePieceKind.SaltPans, -4f, -5.5f), (HomePieceKind.FlaxPlot, -4f, 6.5f) };
         foreach (var (kind, u, v) in lab)
         {
+            if (!plan.Has(kind)) continue;
             var p = plan.Piece(kind);
             s.Text(p.at + plan.site.Side * u + plan.site.toSea * v, p.name.Replace("the ", "").Replace(" at the dock's foot", ""), new Color(1f, 0.85f, 1f));
         }
     }
 
-    static void Whole(HomeVillagePlan plan, string path, float scale)
+    static Picture Whole(HomeVillagePlan plan, string name, string path, float scale, float fromU, float fromV, float toU, float toV)
     {
-        int w = (int)((ToU - FromU) * scale), h = (int)((ToV - FromV) * scale);
+        int w = (int)((toU - fromU) * scale), h = (int)((toV - fromV) * scale);
         var pic = new Picture(w, h + 40);
-        var s = new Sheet(pic, plan.site, FromU, FromV, ToU, ToV, scale, 0, 40);
+        var s = new Sheet(pic, plan.site, fromU, fromV, toU, toV, scale, 0, 40);
         Ground(s, plan, true);
         Draw(s, plan, true);
-        ThingsInteriorTool.Text(pic, 10, 10, $"THE STARTING VILLAGE, NEW PLAN (C149) SEED {plan.site.seed}: SEA UP, 1 M = {scale:0} PX. MAGENTA: GAME PIECES KEPT", 3, Color.white);
+        ThingsInteriorTool.Text(pic, 10, 10, $"{name}, SEED {plan.site.seed}: SEA UP. MAGENTA: KEPT PIECES", 3, Color.white);
         pic.Save(path);
         Console.WriteLine("wrote " + path);
+        return pic;
     }
 
-    static void Trodden(HomeVillagePlan plan, string path, float scale)
+    static void Trodden(HomeVillagePlan plan, string name, string path, float scale, float fromU, float fromV, float toU, float toV)
     {
-        int w = (int)((ToU - FromU) * scale), h = (int)((ToV - FromV) * scale);
+        int w = (int)((toU - fromU) * scale), h = (int)((toV - fromV) * scale);
         var pic = new Picture(w, h + 40);
-        var s = new Sheet(pic, plan.site, FromU, FromV, ToU, ToV, scale, 0, 40);
+        var s = new Sheet(pic, plan.site, fromU, fromV, toU, toV, scale, 0, 40);
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var map = HomeVillageGround.Of(plan);
         Console.WriteLine($"ground map {map.width} x {map.height} at {map.texel} m in {clock.ElapsedMilliseconds} ms");
@@ -322,12 +336,12 @@ public static class HomeVillageTool
             s.Outline(q => hh.Outside(q), hut.at, Mathf.Max(hut.wide, hut.deep), new Color(0.15f, 0.1f, 0.05f), 2f);
         }
         foreach (var t in HomeVillageGround.Tucked(plan)) s.Dot(t.at, t.size * 0.4f, t.kind == HomeVillageGround.TuckKind.Fern ? new Color(0.1f, 0.6f, 0.2f) : t.kind == HomeVillageGround.TuckKind.Flowering ? new Color(0.8f, 0.4f, 0.6f) : new Color(0.35f, 0.7f, 0.1f));
-        ThingsInteriorTool.Text(pic, 10, 10, $"THE STARTING VILLAGE'S GROUND (C149): TRODDEN, WORN, DAMP, DRIP; TUCKED PLANTS GREEN DOTS", 3, Color.white);
+        ThingsInteriorTool.Text(pic, 10, 10, $"{name}'S GROUND: TRODDEN, WORN, DAMP, DRIP; TUCKED PLANTS GREEN DOTS", 3, Color.white);
         pic.Save(path);
         Console.WriteLine("wrote " + path);
     }
 
-    static void Households(HomeVillagePlan plan, string path)
+    static Picture Households(HomeVillagePlan plan, string path)
     {
         const float scale = 26f, span = 15f;
         int cell = (int)(span * scale), cols = 4;
@@ -350,5 +364,6 @@ public static class HomeVillageTool
         }
         pic.Save(path);
         Console.WriteLine("wrote " + path);
+        return pic;
     }
 }
