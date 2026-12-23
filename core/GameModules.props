@@ -93,6 +93,7 @@
     <GameModuleFile Include="$(Game)LandPlan/HomeGrownSwitch.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeLane.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeLift.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/HomePlaces.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/InlandPlants.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandFlow.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandPlan.cs"                              Module="landplan" />
@@ -401,10 +402,10 @@
     <GameModuleFile Include="$(Game)Chart/ChartSaved.cs"                                 Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartSettings.cs"                              Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartSpan.cs"                                  Module="chart" />
+    <GameModuleFile Include="$(Game)Asks/AskPlaces.cs"                                   Module="asks" />
     <GameModuleFile Include="$(Game)Asks/AskToken.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/AsksSaved.cs"                                   Module="asks" />
     <GameModuleFile Include="$(Game)Asks/CrewAsks.cs"                                    Module="asks" />
-    <GameModuleFile Include="$(Game)Asks/HomePlaces.cs"                                  Module="asks" />
     <GameModuleFile Include="$(Game)Asks/HomeSea.cs"                                     Module="asks" />
     <GameModuleFile Include="$(Game)Save/FileSaveStore.cs"                               Module="save" />
     <GameModuleFile Include="$(Game)Save/FlaxPull.cs"                                    Module="save" />
@@ -519,6 +520,7 @@
     <GameModuleFile Include="$(Game)Look/GardenFlora.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/GardenShapes.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/GrassPlan.cs"                                   Module="look" />
+    <GameModuleFile Include="$(Game)Look/GreatTreeShape.cs"                              Module="look" />
     <GameModuleFile Include="$(Game)Look/GroundPalette.cs"                               Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantKit.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantRecipe.cs"                                 Module="look" />
@@ -566,6 +568,7 @@
     <GameModuleFile Include="$(Game)Land/GamePostPlan.cs"                                Module="land" />
     <GameModuleFile Include="$(Game)Land/Haul.cs"                                        Module="land" />
     <GameModuleFile Include="$(Game)Land/HeapShared.cs"                                  Module="land" />
+    <GameModuleFile Include="$(Game)Land/HomePlaceRecipes.cs"                            Module="land" />
     <GameModuleFile Include="$(Game)Land/HutInside.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/HutPlan.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/KitRoofs.cs"                                    Module="land" />

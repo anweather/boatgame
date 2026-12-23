@@ -185,6 +185,8 @@ public sealed class GrownHome
 
     static readonly System.Lazy<GrownHome> ShapedHome = new(() => new GrownHome(IslandPlan.MakeHome(Shaped)));
 
+    public static GrownHome OnTheShapedSeed => ShapedHome.Value;
+
     void Turn(float degrees, out Vector2 way, out Vector2 side)
     {
         float a = degrees * Mathf.Deg2Rad;

@@ -2118,6 +2118,12 @@ and the sailing word follows once in brackets.
   two or three rooms, ruins: 4), a **great** site a set piece (a city with a port, a great tower, a cave network: 12).
   At most one great site an island. Not the same as a **storm site**.
 
+**Home's places**: the **lookout cairn**, the **notched stone**, the **spring**, the **great old tree** and the **old camp**
+: The home island's first five minor sites (#1555, `HomePlaces`), on the same ground on every seed: a man-high heap on the
+  summit with a flat stone laid toward each island in sight; a standing stone on the west peak with the pole star in its slot;
+  a stone basin where the falls' stream rises; a banyan with a room among its roots by that stream; and a fallen frame, a
+  cold hearth and a post of days above the far western beach. Not the hill path's shrine or its calm stone.
+
 **Site profile**: **barren**, **outpost**, **destination**
 : How much an island holds (D28): a barren island only a handful of minor sites, an outpost a major site or more,
   a destination one great site. Every island has a **draw**, the site that is its reason to go there.

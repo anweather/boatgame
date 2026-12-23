@@ -16,7 +16,7 @@ public static class HomeBoardTool
         string folder = args.Length > 1 ? args[1] : "home-board";
         int seed = args.Length > 2 ? int.Parse(args[2]) : 1, days = args.Length > 3 ? int.Parse(args[3]) : 6;
         Directory.CreateDirectory(folder);
-        var sea = new HomeSea(HomePlaces.Of(seed, p => Flax.Stands(p).Count > 0));
+        var sea = new HomeSea(AskPlaces.Of(seed, p => Flax.Stands(p).Count > 0));
         var text = new StringBuilder($"# Home's board, seed {seed}\n\n");
         foreach (var p in sea.Places) text.Append($"- place {p.key}: {sea.KmBetween(HomeSea.Home, p.key):0.0} km, {string.Join(", ", p.goods.Concat(p.fish).DefaultIfEmpty("nothing"))}\n");
         text.Append("\n| day | ask | words | pays | time |\n|---|---|---|---|---|\n");

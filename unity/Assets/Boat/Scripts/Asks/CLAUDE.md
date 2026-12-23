@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Asks`: the one class play calls for home's ask board, its text and what a token shows, as plain C#. Not the rules
   themselves (`../Goals/`), not the board, the mat and the hands in Unity (#1560, `Drawn/`), not who gives an ask (`../Talk/`).
-- **Faces:** none filled by the game; the land hands in where flax grows (`HomePlaces.Of`'s function). **May reference:**
+- **Faces:** none filled by the game; the land hands in where flax grows (`AskPlaces.Of`'s function). **May reference:**
   `Boat.World`, `Boat.LandPlan` (where the islands are), `Boat.Goals`, `Boat.Chart` (what is sighted), `Boat.Kit` (the
   token's parts), `Boat.Materials` (`KitLook`, the parts' looks).
 - **Shaders:** none. **Tests:** `core/Tests.Asks/` (4 files). **Scene part:** none.
@@ -15,7 +15,7 @@
 
 ## Its face
 
-- **`HomePlaces.Of(seed, flaxGrows, reachKm)`**: the places by number: home 1 (as on the chart), the wreck cay 2, the forest island 3, the
+- **`AskPlaces.Of(seed, flaxGrows, reachKm)`**: the places by number: home 1 (as on the chart), the wreck cay 2, the forest island 3, the
   valley isle 4 (12.25 km off, so past the reach today), any other its square's key (`SquareKey`, the same number as the
   island maker's `IslandRecipe.Key`). The game hands in `p => Flax.Stands(p).Count > 0`.
 - **`HomeSea`** (`IAskWorld`): those of the handed places within 8 km. Only home is peopled. `Sighted` and `Charted` read the

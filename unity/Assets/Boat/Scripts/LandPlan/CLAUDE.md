@@ -60,6 +60,17 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   each reader's project; `GrownHomeEverySeedTests` and `GrownExtentEverySeedTests` (long) take seeds 1 to 20. Tests `core/Tests.Landplan/GrownHomeTests.cs`; pictures `home-island <folder> [seed]`
   (`core/Islands/HomeIslandTool.cs`, the panoramas `HomePanorama.cs`), `docs/design/studies/island-sizes/home/`, with what
   the PC must do to swap it in (`swap.md`).
+- `HomePlaces` (#1555, the glossary's home's places): the grown home's five minor sites, each found once on the shape every
+  seed has (`GrownHome.OnTheShapedSeed`, about 1 s the first time) and kept in the island's own frame (`HomePlace.local`), so
+  a moved island carries them; `sights` (the islands the cairn points to) and `starEye` are the seed's own. **Off by
+  default:** `IslandOptions.homePlaces` (`WithHomePlaces`) with the grown home gives `IslandPlan.Places`, else null and
+  nothing changes. What grows and lies there is taken out **after** it is laid (`OffThePlaces`, in `GrownForest.Place`,
+  `IslandRocks.Build`, the palms' and plants' steps), never refused as it is laid: a refusal would let a neighbour in and
+  shift the tables elsewhere. The trees before the pole star go too (`InTheStarsWay`). The trodden ground (`TroddenAt`) is
+  **not** in `IslandPlan.WornPaths`: one near map over places 1.3 km apart would coarsen the hill path's cell from 0.33 m to
+  over 1 m, so each place wants a near map of its own. Built by `../Land/HomePlaceRecipes`; tests
+  `core/Tests.Landplan/HomePlacesTests`, `core/Tests.Integration.Islands/HomePlacesBuiltTests`,
+  `core/Tests.Measure/HomePlacesWalkTests`; pictures `home-places <folder>`, `docs/design/studies/home-places/`.
 - `HomeLift` (C160): a save made on the other home shape, lifted onto the ground it loads on. `HomeLift.For(seed,
   madeGrown, world)` is null on the shape the save was made on (nothing moves); else `Onto(at)` lifts a place to
   `Clear` (0.5 m) above the ground now where that ground rose more than `Rose` (5 cm) above the ground it was made on

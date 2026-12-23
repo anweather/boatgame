@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The places home's asks may name, read from the islands' plan (#1554): home by its dock, the wreck cay, the forest island and the valley isle by a number each, any other island by its square's, with what a hand can bring from there today: coconuts and fish at home, resin on the forest island, flax wherever the land says it grows (handed in, since the land is above this module). No timber: the canoe yard takes the first logs landed.
-public static class HomePlaces
+public static class AskPlaces
 {
     public const int Home = HomeSea.Home, Wreck = 2, Forest = 3, Valley = 4;
     public const string CoconutGood = "coconut", FishGood = "fish", ResinGood = "resin", FlaxGood = "flax";

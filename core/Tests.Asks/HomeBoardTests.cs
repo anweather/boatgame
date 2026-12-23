@@ -11,7 +11,7 @@ public class HomeBoardTests
 
     public static bool FlaxGrows(IslandPlan p) => p.kind == IslandKind.High && p.villageRound <= 0f && p.radius > 0f;
 
-    public static HomeSea SeaOf(int seed, bool flax = true) => new(HomePlaces.Of(seed, flax ? FlaxGrows : null));
+    public static HomeSea SeaOf(int seed, bool flax = true) => new(AskPlaces.Of(seed, flax ? FlaxGrows : null));
 
     public static double At(int day, double minutes = 1.0) => (day * GameDay.Minutes + minutes) * 60.0;
 
@@ -38,7 +38,7 @@ public class HomeBoardTests
             foreach (var a in asks.board)
             {
                 var wanted = a.steps.Single();
-                Assert.That(wanted.need, Is.InRange(1, wanted.what == HomePlaces.FishGood ? CrewAsks.MostFish : CrewAsks.MostEach), a.ToString());
+                Assert.That(wanted.need, Is.InRange(1, wanted.what == AskPlaces.FishGood ? CrewAsks.MostFish : CrewAsks.MostEach), a.ToString());
                 Assert.IsTrue(brought.Contains(wanted.what), a.ToString());
                 Assert.AreEqual(DeedKind.Gave, wanted.kind);
                 Assert.AreEqual(HomeSea.Home, wanted.where);
@@ -84,18 +84,18 @@ public class HomeBoardTests
     [Test]
     public void TheSeaHoldsHomeAndWhatLiesWithinARaftsReach([NUnit.Framework.Range(1, Seeds)] int seed)
     {
-        var all = HomePlaces.Of(seed, FlaxGrows, 20f);
+        var all = AskPlaces.Of(seed, FlaxGrows, 20f);
         var sea = new HomeSea(all);
-        CollectionAssert.IsSubsetOf(new[] { HomePlaces.Home, HomePlaces.Wreck, HomePlaces.Forest }, sea.Places.Select(p => p.key).ToArray());
+        CollectionAssert.IsSubsetOf(new[] { AskPlaces.Home, AskPlaces.Wreck, AskPlaces.Forest }, sea.Places.Select(p => p.key).ToArray());
         Assert.AreEqual(all.Count, all.Select(p => p.key).Distinct().Count());
-        foreach (var p in sea.Places) Assert.LessOrEqual(sea.KmBetween(HomePlaces.Home, p.key), 8f);
+        foreach (var p in sea.Places) Assert.LessOrEqual(sea.KmBetween(AskPlaces.Home, p.key), 8f);
         Assert.Greater(all.Count, sea.Places.Count(), "a far place is left out");
-        CollectionAssert.AreEqual(new[] { HomePlaces.ResinGood }, sea.GoodsOf(HomePlaces.Forest));
+        CollectionAssert.AreEqual(new[] { AskPlaces.ResinGood }, sea.GoodsOf(AskPlaces.Forest));
         Assert.IsFalse(all.Any(p => p.goods.Contains("timber")));
-        var near = sea.Near(HomePlaces.Home, 99);
+        var near = sea.Near(AskPlaces.Home, 99);
         for (int k = 1; k < near.Count; k++) Assert.LessOrEqual(sea.KmBetween(1, near[k - 1]), sea.KmBetween(1, near[k]));
-        Assert.AreEqual(1, sea.Near(HomePlaces.Home, 1).Count);
-        Assert.IsFalse(sea.Peopled(HomePlaces.Forest));
+        Assert.AreEqual(1, sea.Near(AskPlaces.Home, 1).Count);
+        Assert.IsFalse(sea.Peopled(AskPlaces.Forest));
         Assert.IsEmpty(sea.GoodsOf(-7));
     }
 
@@ -103,17 +103,17 @@ public class HomeBoardTests
     public void AnIslandIsSightedAndChartedByTheCrewsChart()
     {
         var chart = new Chart(1);
-        var sea = new HomeSea(HomePlaces.Of(1, null), chart: chart);
-        Assert.IsFalse(sea.Sighted(HomePlaces.Forest));
+        var sea = new HomeSea(AskPlaces.Of(1, null), chart: chart);
+        Assert.IsFalse(sea.Sighted(AskPlaces.Forest));
         var plan = IslandPlan.Forest(1);
         chart.Landed(plan.centre);
-        Assert.IsTrue(sea.Sighted(HomePlaces.Forest));
+        Assert.IsTrue(sea.Sighted(AskPlaces.Forest));
         var island = chart.islands[Chart.KeyOf(plan.centre)];
         island.sides[3] = Charted.Glimpsed;
-        Assert.IsTrue(sea.Sighted(HomePlaces.Forest));
-        Assert.IsFalse(sea.Charted(HomePlaces.Forest));
+        Assert.IsTrue(sea.Sighted(AskPlaces.Forest));
+        Assert.IsFalse(sea.Charted(AskPlaces.Forest));
         for (int s = 0; s < ChartedIsland.Sides; s++) island.sides[s] = Charted.Walked;
-        Assert.IsTrue(sea.Charted(HomePlaces.Forest));
-        Assert.IsTrue(sea.Charted(HomePlaces.Home));
+        Assert.IsTrue(sea.Charted(AskPlaces.Forest));
+        Assert.IsTrue(sea.Charted(AskPlaces.Home));
     }
 }

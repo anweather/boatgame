@@ -60,7 +60,7 @@ public class CrewAsksTests
         int had = asks.Home.Stock("coconut");
         asks.Tell(Gave("coconut", 50, At(0)));
         Assert.AreEqual(had + a.steps[0].need, asks.Home.Stock("coconut"));
-        Assert.AreEqual(0, asks.Tell(new Deed(DeedKind.Gave, "coconut", HomePlaces.Forest, 1, At(0))));
+        Assert.AreEqual(0, asks.Tell(new Deed(DeedKind.Gave, "coconut", AskPlaces.Forest, 1, At(0))));
         Assert.AreEqual(0, asks.Tell(new Deed(DeedKind.Got, "coconut", HomeSea.Home, 1, At(0))));
     }
 

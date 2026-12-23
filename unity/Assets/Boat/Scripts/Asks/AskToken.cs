@@ -77,16 +77,16 @@ public sealed class AskToken
         var middle = At(PictureRight, PictureUp, Face);
         switch (what)
         {
-            case HomePlaces.CoconutGood:
+            case AskPlaces.CoconutGood:
                 Coconut(middle);
                 break;
-            case HomePlaces.FishGood:
+            case AskPlaces.FishGood:
                 Fish(middle);
                 break;
-            case HomePlaces.ResinGood:
+            case AskPlaces.ResinGood:
                 Resin(middle);
                 break;
-            case HomePlaces.FlaxGood:
+            case AskPlaces.FlaxGood:
                 Flax(middle);
                 break;
             default:
