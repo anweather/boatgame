@@ -87,32 +87,30 @@ public class EveningDoorSeenTests
     static float Radius => WorldShapes.NewGameKm * 1000f;
     static float LatitudeThere => Warmth.Latitude(EveningDoorPlace.Centre.y);
 
-    static float SunShown(Vector3 eye, float hour)
+    static float ThroughTheArch(Vector3 eye, float hour)
     {
         var sun = Sky.SunDirection(hour, LatitudeThere);
         var side = Vector3.Cross(Vector3.up, sun).normalized;
         var up = Vector3.Cross(sun, side);
         float dip = -Mathf.Sqrt(2f * Mathf.Max(eye.y, 0.1f) / Radius);
         int seen = 0, all = 0;
-        for (int j = -4; j <= 4; j++)
-            for (int i = -4; i <= 4; i++)
+        for (int j = -6; j <= 6; j++)
+            for (int i = -6; i <= 6; i++)
             {
-                if (i * i + j * j > 17) continue;
+                if (i * i + j * j > 37) continue;
                 all++;
-                var way = (sun + (side * i + up * j) * (SunRadius / 4.2f)).normalized;
-                if (way.y > dip && Isle.Clear(eye, way, Radius)) seen++;
+                var way = (sun + (side * i + up * j) * (SunRadius / 6.1f)).normalized;
+                if (way.y > dip && UnderTheStone(eye, way) && Isle.Clear(eye, way, Radius)) seen++;
             }
         return seen / (float)all;
     }
 
-    static bool InTheArch(Vector3 eye, float hour)
+    static bool UnderTheStone(Vector3 eye, Vector3 way)
     {
-        var sun = Sky.SunDirection(hour, LatitudeThere);
-        var flat = new Vector2(sun.x, sun.z).normalized;
-        float t = (EveningDoorIsle.High.x - eye.x) / flat.x;
+        float t = (EveningDoorIsle.High.x - eye.x) / way.x;
         if (t <= 0f) return false;
-        var p = new Vector2(eye.x, eye.z) + flat * t;
-        return Isle.arch.StoneAt(p, out float under, out _) && eye.y + t * sun.y / new Vector2(sun.x, sun.z).magnitude < under + SunRadius * t;
+        var at = eye + way * t;
+        return Isle.arch.StoneAt(new Vector2(at.x, at.z), out float under, out _) && at.y + t * t / (2f * Radius) < under;
     }
 
     static (float from, float to) Hours(Vector3 eye, float between, float and, float share)
@@ -120,7 +118,7 @@ public class EveningDoorSeenTests
         float from = float.NaN, to = float.NaN;
         for (float h = between; h <= and; h += 0.005f)
         {
-            if (!InTheArch(eye, h) || SunShown(eye, h) < share) continue;
+            if (ThroughTheArch(eye, h) < share) continue;
             if (float.IsNaN(from)) from = h;
             to = h;
         }
@@ -135,17 +133,17 @@ public class EveningDoorSeenTests
         foreach (float off in new[] { 600f, 1000f, 1300f, 2000f, 4000f, 6000f, 8000f, 10000f, 12000f })
         {
             var eye = new Vector3(EveningDoorIsle.High.x - off, DeckEye, EveningDoorIsle.SeawayNorth);
-            var (from, to) = Hours(eye, 5.7f, 7.2f, 0.02f);
+            var (from, to) = Hours(eye, 5.7f, 7.2f, 0.005f);
             float most = 0f, wide = 0f;
             for (float h = 5.8f; h < 7f; h += 0.02f)
-                if (InTheArch(eye, h)) most = Mathf.Max(most, SunShown(eye, h));
+                most = Mathf.Max(most, ThroughTheArch(eye, h));
             for (float aside = 0f; aside <= 800f; aside += 20f)
             {
                 bool any = false;
-                for (float h = 5.9f; h < 6.3f; h += 0.04f) any |= InTheArch(eye + Vector3.forward * aside, h) && SunShown(eye + Vector3.forward * aside, h) > 0.02f && InTheArch(eye - Vector3.forward * aside, h) && SunShown(eye - Vector3.forward * aside, h) > 0.02f;
+                for (float h = 5.9f; h < 6.3f; h += 0.04f) any |= ThroughTheArch(eye + Vector3.forward * aside, h) > 0f && ThroughTheArch(eye - Vector3.forward * aside, h) > 0f;
                 if (any) wide = aside;
             }
-            Say($"{off / 1000f:0.0} km west: the sun in the arch from {from:0.00} to {to:0.00} h there, {(to - from) * hour:0} s of play, at most {most:0.00} of its disc, seen {wide:0} m either side of the line");
+            Say($"{off / 1000f:0.0} km west: the sun in the arch from {from:0.00} to {to:0.00} h there, {(to - from) * hour:0} s of play, at most {most:0.00} of its disc through it, seen {wide:0} m either side of the line");
             Assert.That(from, Is.InRange(5.8f, 6.1f), $"{off}");
             if (off <= 1000f) Assert.That(most, Is.GreaterThan(0.95f), "the whole sun stands in the arch");
         }
@@ -158,10 +156,10 @@ public class EveningDoorSeenTests
         foreach (var (name, at) in new[] { ("the landing", EveningDoorIsle.Landing), ("the camp", EveningDoorIsle.Camp), ("the village's fire", Isle.LaidVillage(1).village.site.middle) })
         {
             var eye = new Vector3(at.x, Isle.Height(at) + 1.6f, at.y);
-            var (from, to) = Hours(eye, 15.5f, 18.4f, 0.02f);
+            var (from, to) = Hours(eye, 15.5f, 18.4f, 0.005f);
             float whole = 0f;
             for (float h = 16f; h < 18.2f; h += 0.02f)
-                if (InTheArch(eye, h)) whole = Mathf.Max(whole, SunShown(eye, h));
+                whole = Mathf.Max(whole, ThroughTheArch(eye, h));
             Say($"from {name}: the sun in the arch from {from:0.00} to {to:0.00} h, {(to - from) * hour:0} s of play, at most {whole:0.00} of its disc");
             Assert.That(whole, Is.GreaterThan(name == "the camp" ? 0.6f : 0.95f), name);
         }

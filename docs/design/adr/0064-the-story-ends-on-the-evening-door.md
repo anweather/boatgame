@@ -33,7 +33,7 @@ yet. Its cliffs' look is #1660.
 - **Why:** the islands the rule finds are good homes but low and plain, too little to end a story on. This one is a first
   sight, a way in and an evening that are one idea, and the song can say it in a line.
 - **Reopen if:** the arch cannot be drawn or walked well; its light is missed because a day is twenty minutes (the sun
-  stands in the arch for 9 seconds of play from 8 km and 24 from 1 km; from the beach 43); a world in play has a city
+  stands in the arch for 12 seconds of play from 8 km and 25 from 1 km; from the beach 43); a world in play has a city
   moved by it that matters.
 - **Amends:** D8 (where the song leads), D26, D55 and D61 (the islands not made from the seed now also name this one),
   D29 and D33 (cities, great sites and lanes keep off its quiet water).

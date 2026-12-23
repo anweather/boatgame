@@ -12,7 +12,7 @@ the plain half. The look of its cliffs is not here (#1660).
 42,000 m due east of home. Over seeds 1 to 60: no island within 3 km of its middle or in the 10 km of sea west of it; no
 city, great site, lane or settler within 18 km. For that 117 islands of about 32,000 are gone and 36 stand a little aside;
 a city stands elsewhere on seeds 6, 22, 33, 34 and 58; the most a lane grows is to 1.17 times its line. On seed 1 three
-small islands go; no city and no other island anywhere moves but one. `evening-door place 1 60` prints the rows, `evening-door chart
+islands go; no city and no other island anywhere moves but one. `evening-door place 1 60` prints the rows, `evening-door chart
 <folder> <seeds>` the charts.
 
 "Nobody has it in sight" is kept to 18 km, where it stands 0.86 degrees high, not to the horizon (40 km), which no place in
@@ -23,14 +23,14 @@ the world could give: 53 of the 60 worlds had a city within 42 km of here. Nobod
 | | |
 |---|---|
 | land, highest | 65 ha, 299 m |
-| landing to camp; to the high place on the arch | 54 m; 13.5 minutes (1,217 m, up 265 m, steepest 0.65 over 8 m) |
+| landing to camp; to the high place on the arch | 54 m; 13.5 minutes (1,216 m, up 266 m, steepest 0.64 over 8 m) |
 | the row; water at her anchor | 203 m; 13 m, with room to swing |
 | fresh water | a fall of 111 m; its stream a minute from the camp |
 | level ground, for the village and as much again | over 90% of each |
 | what grows | about 1,100 palms under 40 m, woods above, an open glade where the village will stand |
 | the arch | 95 m over the water at its crown, at least 73 m of stone over the whole way in, 13 m of water |
 | the ship under it | her truck is 23 m up; in the highest sea the game makes (crests of 12 m) 58 m to spare on the middle line; heeled 35 degrees she may be 25 m off it either side with 5 m to spare |
-| the arch as shells | drawn 65,996 faces; the collider's 43,796, under 0.8 m off it, under 0.4 m where a person walks; far 8,396 |
+| the arch as shells | drawn 65,996 faces; the collider's 43,796, under 0.8 m off it, under 0.3 m where a person walks; far 8,396 |
 
 ## The wind (D2: a sum, with its sign)
 
@@ -49,21 +49,21 @@ hours ahead of home's (D57). A day is twenty minutes, so it is quick:
 
 | from | the sun is in the arch | |
 |---|---|---|
-| 8 km west, on deck | 5.92 to 6.10 h | 9 s of play, at most half its disc; the arch is a bright hole |
-| 2 km | 5.90 to 6.23 h | 17 s |
-| 1 km | 5.90 to 6.39 h | 24 s, the whole sun |
-| the landing | 17.25 to 18.10 h | 43 s, the whole sun |
-| the village's fire | 17.44 to 18.11 h | 33 s, the whole sun |
+| 8 km west, on deck | 5.89 to 6.13 h | 12 s of play; the sun is wider than the arch, which is one bright hole |
+| 2 km | 5.90 to 6.25 h | 18 s, over half the sun |
+| 1 km | 5.90 to 6.41 h | 25 s, the whole sun |
+| the landing | 17.24 to 18.11 h | 43 s, the whole sun |
+| the village's fire | 17.40 to 18.11 h | 35 s, the whole sun |
 
-At dawn it is seen only from a narrow line, 20 to 40 m either side of due west at most distances: a crew must have the arch open
-before them. The sky shows the sun about half of the dawns and two thirds of the evenings. The island itself is over the
+At dawn it is seen only from a lane due west of the arch: 240 m either side of the line at 8 km, 80 m at 2 km, 60 m at 1 km.
+A crew must have the arch open before them. The sky shows the sun about half of the dawns and two thirds of the evenings. The island itself is over the
 sea's edge from 40 km on the clearest day; its opening is a speck at 16 km and plain at 8.
 
 ## The song's four lines
 
 > Sail to the morning until you see / the sun come up inside a stone.
 
-True: due east of home, and the sun does. Two cautions: the crew must be on the line, and it is a matter of seconds.
+True: due east of home, and the sun does. Two cautions: the crew must be in the lane due west of the arch, and it is a matter of seconds.
 
 > Lower no sail: the door is high.
 
