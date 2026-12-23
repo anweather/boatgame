@@ -1,8 +1,8 @@
 # #1661: cliffs worn by a run of falling rock
 
 **Verdict: take it, for the shape. Yes, it reads as real rock from a boat, at anchor and from its foot, and it is the falling that
-does it, not the wear.** The best state is **D, centuries of falls**, in basalt. One bad winter (C), which is the friend's picture,
-is right from the boat; from closer, the stone that has *not* fallen still looks like a slate roof.
+does it, not the wear.** The best state is **D, centuries of falls**, in basalt. **One bad winter (C) reads as rock too**, and is
+the one closest to the friend's picture as the issue describes it: old soft stone, pale flat scars in clusters, a heap along the foot.
 
 The user should see two pictures: `1-now-beside-one-bad-winter.jpg` and `4-centuries.jpg`.
 
@@ -16,14 +16,14 @@ By my eye; the user has not picked blind yet, which is what the issue asks for.
 |---|---|---|---|
 | **A** as now | cloth | cloth | cloth |
 | **B** worn, nothing fallen | bricks | bricks, or a tiled roof | planks |
-| **C** one bad winter | rock | rock where it fell, a slate roof where it did not | the heap is rock, the old wall behind it planks |
+| **C** one bad winter | **rock** | rock; the old stone a little like fingers of clay | rock |
 | **D** centuries | **rock** | **rock** | **rock** |
 
 | rock | |
 |---|---|
 | **basalt** | the best |
-| **chalk** | good in C, its white scars plain from far off; a little too many ledges for chalk |
-| **granite** | does not work in D: sharp boxes, like concrete. Real granite goes round at its edges and nothing here rounds an edge |
+| **chalk** | good in both, its white scars plain from far off |
+| **granite** | fair in C; does not work in D: sharp boxes, like concrete. Real granite goes round at its edges and nothing here rounds an edge |
 
 ![The four states in a low sun](2-the-four-states-low-sun.jpg)
 ![Centuries](4-centuries.jpg)
@@ -35,10 +35,12 @@ The others: `3-the-four-states-grey.jpg` (shape alone), `5-home.jpg`, `6-three-r
 Plain C#, by the seed. What could live in the game is in `unity/Assets/Boat/Scripts/LandPlan/`; **nothing in the game calls it yet**.
 What only the experiment needs (the two walls, the states, the measures, the pictures) is in `core/Experiments/E1661/`.
 
+0. **The big shapes** (`RockPlace.Shaped`, in the experiment): gullies up to 9 m deep and broad hollows, 30 to 50 m apart, before any block is cut
+   (C and D only). They and the breakage die away over 28 m at the ends of the piece and by the arch.
 1. **The rock** (`RockKind`, `RockTree`): a tree of cuts. Great cracks through every bed first, the beds slipping a little across
    some of them, then each bed's own cracks, each stopping at an older one. Every block is convex with exactly flat sides, and any
    branch of the tree is a slab of many blocks. This is why scars are flat and one fall can be large or small.
-2. **The wear** (`WornRock`): soft beds go back under hard ones, and each slab is drawn toward a flat of its own.
+2. **The wear** (`WornRock`): soft beds go back under hard ones, and each slab is drawn toward a flat of its own, more in some stretches than others.
 3. **The falls** (`RockFalls`): a block or slab goes when its weight, less what holds it up from below, is more than its cracks hold. Its
    neighbours are shaken and asked next, which gives the clusters. What is left leaning on nothing comes down too.
 4. **The pieces** (`RockBreaking`, `RockSettling`): a slab breaks along its own cracks, then new ones. Each piece falls, slides and
@@ -58,24 +60,26 @@ Basalt on the Door's inner wall; B, C and D from the same seed.
 
 | | A | C | D | real rock |
 |---|---|---|---|---|
-| the face in flat cracks | 0% | 26% | 78% | |
-| falls: how fast many small gives way to few large (the line's slope) | | 0.64 | 0.64 | 0.5 ± 0.2 [1]; 0.3 to 1.0 [2] |
-| pieces: the same | | 1.26 | 1.18 | a straight line too [3]; I found no figure I could check |
-| the heap's slope | | 27° | 28° | the issue's 32 to 37°; near 35° on natural talus [4] |
-| rock gone | | 27,555 m³ | 192,305 m³ | |
+| the face in flat cracks | 0% | 27% | 70% | |
+| falls: how fast many small gives way to few large (the line's slope) | | 0.83 | 0.66 | 0.5 ± 0.2 [1]; 0.3 to 1.0 [2] |
+| pieces: the same | | 1.39 | 1.23 | a straight line too [3]; I found no figure I could check |
+| the heap's slope | | 34° | 33° | the issue's 32 to 37°; near 35° on natural talus [4] |
+| rock that fell | | 22,346 m³ | 152,948 m³ | |
 | pieces hanging in the air | | 0 | 0 | |
-| pieces with a corner over 15 cm inside another | | 8.3% (deepest 1.3 m) | 5.4% (deepest 1.4 m) | |
-| climbed on foot | | 30% of the heap | 46% | |
+| pieces with a corner over 15 cm inside another | | **19.9%** (deepest 1.4 m) | 0.7% (deepest 0.5 m) | |
+| climbed on foot | | 91% of the heap | 39% | |
 
-- **The falls' sizes are right without being told to be:** 0.36 to 0.64 over the three rocks and both walls.
-- **The Door's heaps lie about 5° too flat.** On home's face they range from 13° to 34°. The measure is rough where a heap is
-  low or pieces are strewn wide, so the low ones say as much about the measure as the heap.
-- **Where the rock went (C):** of 27,555 m³, 72% lies as pieces, 13% is fine stuff packed as a wedge under them, 7% was pieces that
-  never came to rest and were taken away, and 8% is lost in the rounding of pieces cut from a curved face. The wedge is laid a third
-  bigger for its gaps; the gaps among the pieces were not measured.
+- **The falls' sizes come out near real ones without being told to:** 0.39 to 0.83 over the three rocks and both walls. C on the Door is
+  steeper than the first source gives, inside the second's range: a few too many small falls.
+- **The Door's heaps stand as steep as asked.** On home's face they range from 25° to 40°; the measure is rough where pieces are strewn wide.
+- **One piece in five in C lies partly inside another.** I did not see it in the pictures, but it is too many. A likely cause, not checked: the wall is
+  settled in strips side by side to save time, and pieces of two strips can roll into one place.
+- **Where the rock went (C):** of 22,346 m³, 80% lies as pieces, 15% is fine stuff packed as a wedge under them and 8% was pieces that never
+  came to rest and were taken away. That is 3% more than fell, from rounding pieces cut out of a curved face. The wedge is laid a third
+  bigger for its gaps; the gaps among the pieces were not measured. The rock the gullies took is not in any heap: they are taken as old.
 - **In D, 88% of all but the last falls' rock is taken by the sea.** That share is my choice, not a sum.
-- **On foot** is the game's own rule (a grade of 1.5) on a half metre grid from the water, without jumping: the big blocks stop a
-  walker. The foot is reached; the heap needs a jump, or a way made up it.
+- **On foot** is the game's own rule (a grade of 1.5) on a half metre grid from the water, without jumping. The foot is
+  reached in both. C's heap can be climbed; in D the big blocks stop a walker, so it needs a jump, or a way made up it.
 - **The same to the bit** made twice on this machine. Not tried on another kind of processor, where sines could differ.
 - **The arch:** falls are kept out of it by rule (held by a test) and the stone round it is left as it was.
 
@@ -88,19 +92,21 @@ One bad winter on the Door's wall, 4 cores, a cloud machine:
 
 | | |
 |---|---|
-| to make once | about 50 s: cutting 3, wear under 1, what leans on what 2, falls 7, breaking 1, **settling 32**, skin at 1 m 2 |
+| to make once | about 95 s, on 4 cores: cutting up to 11 (with the island itself), what leans on what 8, falls 11, breaking 1, **settling 56**, skin at 1 m 7. Before the big shapes were added it was about 50 |
 | memory while making | 1.6 GB at its peak, with the whole tree held and the pictures' own data |
-| to keep | not built; by count about 0.3 MB: which of 260,000 blocks are gone, and where 10,400 pieces lie |
+| to keep | not built; by count about 0.3 MB: which of 245,000 blocks are gone, and where 9,300 pieces lie |
 
 | the skin's grid | triangles | for |
 |---|---|---|
-| 0.4 m | 3,470,000 | what the pictures show |
-| 1 m | 544,000 | near |
-| 2 m | 139,000 | middle |
-| 4 m | 36,000 | far |
+| 0.4 m | 3,730,000 | what the pictures show |
+| 1 m | 589,000 | near |
+| 2 m | 151,000 | middle |
+| 4 m | 38,000 | far |
 
-These are for the whole box round the wall (310 by 260 m of ground), and the pieces come on top: 288,000 more. Only the 0.4 and
+These are for the whole box round the wall (310 by 260 m of ground), and the pieces come on top: 259,000 more. Only the 0.4 and
 0.5 m skins were looked at; how the coarser ones look is not known.
+
+Most of a scar is flat, so far fewer triangles could draw it; merging flat faces was not tried.
 
 It is too slow and too large to make as a player arrives. **Make it once while building the game and ship the result**; the Door is the same in
 every world, so it suits. A made island, different by seed, would need settling many times faster, or a few faces made beforehand.
@@ -112,13 +118,12 @@ already convex; neither has been tried in Unity.
 
 ## What is still wrong
 
-- **The old face in C is planks and slates.** Every block shows its edge. The friend's picture leaves most of the face soft, so C wants
-  most of its cracks hidden and only some stretches worn.
+- **The old stone between the gullies in C is too smooth and round**, like fingers of clay, where the falls have not reached.
+- **Pieces inside each other in C**, as above.
 - **Rows of small teeth** along some upright cracks, seen at the foot: steps smaller than the skin's grid.
-- **It ends suddenly** where the piece ends: cloth again beside it. The edge needs a fade, or the whole ring done.
-- A few heaps cling too high on the wall, and a speck or two of stone still stands clear of the crest.
+- A few heaps cling too high on the wall. One tall cut by the arch in D stands in a dead straight line.
+- The breakage dies away at its ends, but what it dies into is still cloth: the whole ring must be done.
 - Granite, as above. Grass is a flat green, and the old heap's surface is smooth sand.
-- The heap comes down in one or two great cones; the friend's apron runs along the foot.
 
 ## The rounds
 
@@ -130,14 +135,16 @@ already convex; neither has been tried in Unity.
 6. Cross cracks, heaps measured from the wall's foot. Then chalk and granite: half the chalk never cut, granite like stacked concrete.
 7. Beds that slip across great cracks; chalk no longer slate; heaps near 33° on home's face.
 8. Pieces let go from the outside in (they had been trapped behind each other); the skin closed (slits of sky deep in D).
-9. Weather kept off level and uncut stone: no more slit in the arch's shoulder. The pictures here.
+9. Weather kept off level and uncut stone: no more slit in the arch's shoulder.
+10. Big shapes first, uneven breakage, ends that die away: the slate roof is gone and C reads as rock close by. The pictures here. (A note the
+    curator left on this branch, `docs/design/studies/CURATOR-cliffs.md`, asked for these three.)
 
 ## Next
 
 1. **The user picks blind** from sheets 2 and 3: which reads as rock, and how much falling is right.
-2. If D: do the whole ring of the Door, made beforehand, as the way into #1660. Before that, hide most of the cracks on the old face and
-   try the 1 m skin with the edges painted on.
-3. Leave granite until edges can be rounded.
+2. Then the whole ring of the Door in that state, made beforehand, as the way into #1660, with flat faces merged.
+3. From the curator's note, not done: edges worn round, a notch and a wet band at the water, the heap's biggest stones farthest out, how few
+   triangles merged faces would take, and basalt in standing columns for the arch.
 
 ## Again
 
