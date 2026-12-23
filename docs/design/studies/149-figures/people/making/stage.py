@@ -294,7 +294,15 @@ class Actor:
             e = at + np.array([0, 0, 1]) * (s.b.hipz + (s.b.marks['eye'][1][2] - s.b.hipz) + P[2] * s.b.hipz)
             d = rot((0, 0, 1), -turn) @ (np.array(aim, float) - e)
             want = (np.arctan2(d[0], -d[1]), np.arctan2(d[2], np.hypot(d[0], d[1])))
-        loud = s.voice(s.t) if s.voice else 0.
+        return s.lay(dt, (D, P, face), name, tn, at, turn, want, s.voice(s.t) if s.voice else 0.)
+
+    def step_with(s, dt, want, loud):
+        s.t += dt
+        got, (name, tn) = s.pose_at(s.t)
+        return s.lay(dt, got, name, tn, *s.place(s.t), want, loud)
+
+    def lay(s, dt, got, name, tn, at, turn, want, loud):
+        D, P, face = got
         head, body, f, mouth, shut = s.life.step(dt, want, loud)
         turnhead = lambda a: rot((0, 0, 1), head['look'] * a) @ rot((0, 1, 0), head['tilt'] * a) @ rot((1, 0, 0), head['nod'] * a)
         bodyturn = lambda a: rot((0, 0, 1), body['twist'] * a) @ rot((0, 1, 0), body['side'] * a) @ rot((1, 0, 0), body['bend'] * a)

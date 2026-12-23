@@ -421,6 +421,7 @@
     <Compile Include="$(Game)IslandMaker/City/Things/*.cs" Link="Game/IslandMaker/City/Things/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/City/HomeVillage/*.cs" Link="Game/IslandMaker/City/HomeVillage/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Goals/*.cs" Link="Game/Goals/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)People/*.cs" Link="Game/People/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Patches/*.cs" Link="Game/Patches/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Games/*.cs" Link="Game/Games/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Talk/*.cs" Link="Game/Talk/%(Filename)%(Extension)" />

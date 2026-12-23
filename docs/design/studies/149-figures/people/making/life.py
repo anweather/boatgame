@@ -6,6 +6,7 @@ LIDS = dict(Blink=1., Sad=.27, Tired=.55, Proud=.2, Effort=.55, Laugh=.45, Smile
 MOUTHS = dict(Laugh=.75, Surprise=.7, Afraid=.6, Effort=.5, Cold=.5, Smile=.35, Sad=.3, Worry=.3, Tired=.2)
 MOUTH = dict(opens=30., closes=17., quiet=.10, rise=.05, slide=16., tires=.16, slack=.55, beat=2.4)
 VOICE = dict(floor=.035, fades=.05, gate=.07, wide=.85)
+picks = np.random.default_rng
 EYES = dict(turn=.55, up=.42, share=.62, jump=.045, head=5.5, most=1.15)
 
 
@@ -21,7 +22,7 @@ class Loudness:
 
 class Mouth:
     def __init__(s, seed=0):
-        s.rng = np.random.default_rng(seed)
+        s.rng = picks(seed)
         s.open, s.slow, s.shape, s.w, s.since, s.was = 0., 0., 0, np.zeros(4), 9., False
         s.held = 0.
 
@@ -63,11 +64,11 @@ def voice(seed, spans, seconds, rate=100):
 
 class Life:
     def __init__(s, seed=0, still=1.):
-        s.rng = np.random.default_rng([seed, 5])
+        s.rng = picks([seed, 5])
         s.t = 0.
         s.mouth = Mouth(seed)
         s.still = still
-        s.ph = s.rng.uniform(0, 6.28, 12)
+        s.ph = np.array(s.rng.uniform(0, 6.28, 12))
         s.next, s.blink = s.rng.uniform(.4, 2.2), -9.
         s.jumpat, s.off = s.rng.uniform(.2, 1.), np.zeros(2)
         s.eye, s.head = np.zeros(2), np.zeros(2)
@@ -83,7 +84,7 @@ class Life:
         w = lambda i, f: np.sin(2 * np.pi * f * s.t + s.ph[i])
         aim = np.array(aim if aim is not None else (0., 0.), float)
         if s.t > s.jumpat:
-            s.off = s.rng.normal(0, 1, 2) * [.055, .032]
+            s.off = np.array(s.rng.normal(0, 1, 2)) * [.055, .032]
             s.jumpat = s.t + s.rng.uniform(.45, 1.7)
         goal = np.clip(aim, -EYES['most'], EYES['most'])
         if s.first:

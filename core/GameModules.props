@@ -156,6 +156,15 @@
     <GameModuleFile Include="$(Game)Goals/Trader.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/VillageWorks.cs"                               Module="goals" />
     <GameModuleFile Include="$(Game)Goals/YardOffers.cs"                                 Module="goals" />
+    <GameModuleFile Include="$(Game)People/MovePlayer.cs"                                Module="people" />
+    <GameModuleFile Include="$(Game)People/PersonBones.cs"                               Module="people" />
+    <GameModuleFile Include="$(Game)People/PersonFace.cs"                                Module="people" />
+    <GameModuleFile Include="$(Game)People/PersonFrame.cs"                               Module="people" />
+    <GameModuleFile Include="$(Game)People/PersonLife.cs"                                Module="people" />
+    <GameModuleFile Include="$(Game)People/PersonMouth.cs"                               Module="people" />
+    <GameModuleFile Include="$(Game)People/PersonMove.cs"                                Module="people" />
+    <GameModuleFile Include="$(Game)People/PersonPose.cs"                                Module="people" />
+    <GameModuleFile Include="$(Game)People/PersonTurns.cs"                               Module="people" />
     <GameModuleFile Include="$(Game)Games/BellRace.cs"                                   Module="games" />
     <GameModuleFile Include="$(Game)Games/Cards.cs"                                      Module="games" />
     <GameModuleFile Include="$(Game)Games/Casino.cs"                                     Module="games" />

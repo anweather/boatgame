@@ -19,6 +19,8 @@
 #            sea, its heat and blow on a boat's patches, as plain sums using no other module
 #   meteor   a meteor cast in play (D41): its aim, its fall, the strike's ring in the sea, its splash, steam, burst and
 #            blow on a boat, over the strike's sums and the sea's added heights
+#   people   the people's own bodies as plain sums (#149): a mouth moved by a voice, what a body does by itself, the looks, the moves read from
+#            their files and played, a body laid on the player's own pose, what a body says of what happens to it, who gets which person
 #   goals    the gameplay loop's rules (D25): deeds, asks and their kinds, the board, rewards, cowries and where they are kept, stalls, hirelings
 #   games    the games played with friends: the game post's round and each game's rules
 #   talk     people speaking (D50): who speaks, how talk starts and ends with no button, what they say in their city's voice, asks said aloud, the way; their households, trades and days, and the asks their needs make (K31)
@@ -71,6 +73,7 @@ module valleychem uses world landplan chemistry
 module patches  uses world
 module materials uses world air
 module goals    uses world
+module people   uses world
 module games    uses world
 module talk     uses world goals
 module citykindfaces uses world
@@ -93,7 +96,7 @@ module boats    uses world landplan save sky air far sea ice look land patches b
 module ship     uses world landplan save sky air far sea look land boats patches boatplan kit
 module meteor   uses world landplan save sky air far sea ice look land boats patches strike boatplan materials
 module city     uses world landplan paths save sky air far sea look land islandmaker boats talk goals boatplan citykindfaces citykind materials kit
-module player   uses world landplan save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces
+module player   uses world people landplan save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces
 module sound    uses world landplan sky air far sea land life boats ship player patches boatplan
 module net      uses world landplan save sky air far sea ice look land life boats ship player sound patches chart meteor boatplan menu
 module menu     uses world landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan
@@ -113,6 +116,7 @@ assembly Chemistry        -                     chemistry +Chem.Land
 assembly Boat.Strike      Scripts/Strike/       strike
 assembly Boat.Games       Scripts/Games/        games
 assembly Boat.Goals       Scripts/Goals/        goals
+assembly Boat.People      Scripts/People/       people
 assembly Boat.Patches     Scripts/Patches/      patches
 assembly Boat.Materials   Scripts/Materials/    materials
 assembly Boat.Save        Scripts/Save/         save
@@ -223,6 +227,7 @@ Shaders/                           sea
 
 Scripts/Boats/                     boats
 Scripts/Goals/                     goals
+Scripts/People/                    people
 Scripts/Chart/                     chart
 Scripts/Patches/                   patches
 Scripts/Materials/                 materials
