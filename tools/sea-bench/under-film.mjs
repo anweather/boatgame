@@ -30,7 +30,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.log(e ? `${n}: ${err}` : `${n} ${/in ([\d.]+ s) \(.*\)/.exec(out)[0]}`);
     done(!e);
   }));
-  const failed = await allAtOnce(jobs, Number(value('at-once', '4')), begin);
+  const failed = await allAtOnce(jobs.splice(0, 1), 1, begin);
+  if (!failed.length) failed.push(...await allAtOnce(jobs, Number(value('at-once', '4')), begin));
   if (Array.from({ length: frames }, (_, n) => n).every((n) => existsSync(file(n)))) {
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(rate), '-i', join(folder, '%04d.png'), '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', join(folder, 'film.mp4')], { stdio: 'inherit' });
     execFileSync('python3', [join(here, 'under-sheet.py'), join(folder, 'strip.jpg'), '4', ...Array.from({ length: 24 }, (_, k) => file(Math.round((k * (frames - 1)) / 23)))], { stdio: 'inherit' });

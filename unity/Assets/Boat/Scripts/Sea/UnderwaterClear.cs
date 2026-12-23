@@ -8,7 +8,7 @@ public static class UnderwaterClear
     public static float Shown = Asked(CommandLine.Given);
 
     public const float Lens = 0.2f, Edge = 0.012f, BendWider = 1.3f, BedReach = 14f, OpenBed = 100f, Step = 0.5f;
-    public const float LargerNear = 0.13f, LeastSun = 0.02f, Fades = 0.085f, Thickens = 0.02f;
+    public const float LargerNear = 0.13f, LeastSun = 0.02f, Fades = 0.055f, Thickens = 0.02f;
 
     public const int Over = 0, Under = 1, Cut = 2;
 

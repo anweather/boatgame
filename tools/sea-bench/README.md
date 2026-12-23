@@ -44,6 +44,10 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   still water's line, `--along` it, `--up` over the ground or sea, `--face` degrees from inland. `--set _BeachLook=1` is `-beach`; `--dry` leaves the
   sea out; `--fine 2` draws twice as fine and halves. `beach-views.mjs <folder>` draws `beach-views.txt`'s views before and after in each light;
   `reads.mjs <a.spv>` counts a compiled shader's texture reads and sums. Not drawn: the shell grass, the reef's coral meshes, the forest's trees.
+- **Under water:** `--depth <metres>` puts the eye that far under the surface where it stands (below nothing: over it; 0 is the line itself), with the water, the line's sheet, the reef's own meshes (near
+  `--inland -14` and `-84` on `--beach home`; its lip is at `-90`) and the hull. `--clear 1` is `-under-clear`, `--teal 1` `-under-teal`, `--since-up <s>` how long ago the eye came up, `--sky-still <world>` holds the sky at one moment while `--world` runs.
+  `under-views.mjs <folder> [--only up-2,raft] [--which before,after]` draws `under-views.txt`'s views on one sheet; `under-film.mjs <folder>` films three seconds of going under and coming up. A view of a few seconds once its sky is kept.
+  Not drawn: the bubbles, the specks adrift, the splash's thrown drops, fish.
 - Pixel shaders are compiled with `-fvk-use-dx-position-w`: Vulkan gives them 1/w where Direct3D gives w, and the sea took a metre of shallow
   water for several before (the open sea, with nothing behind it, looked the same).
 - Beside the PNG a `.json` says the view, the weather, the light, the foam's shares (as `tools/measure/sea/foam.cs` counts
@@ -83,4 +87,4 @@ Dusk runs from noon to 20:30 and dawn from 3:30 to noon, so together they hold t
 A run is 2 to 5 minutes, three or four at once on 4 cores with `LP_NUM_THREADS=1`. The game also eases the shade at the eye over 0.4 s, which is not in it. `skyinputs.dll evenings <seeds> <x> <z>`
 lists the skies a seed gives at its first dusks and dawns, to choose others. `film.mjs` draws a film from a plan (`docs/research/a-sunset-one-can-watch/plans.mjs`); both draw through `moments.mjs`.
 
-The tests: `node --test tools/sea-bench/lib.test.mjs tools/sea-bench/steadiness.test.mjs` (with the tools' tests; no GPU, compiler or Unity).
+The tests: `node --test tools/sea-bench/lib.test.mjs tools/sea-bench/steadiness.test.mjs tools/sea-bench/under.test.mjs` (with the tools' tests; no GPU, compiler or Unity).

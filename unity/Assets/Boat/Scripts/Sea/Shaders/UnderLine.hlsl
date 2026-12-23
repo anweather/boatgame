@@ -7,7 +7,7 @@
 
 float4 _UnderLineLook;
 
-static const float ThreadBright = 0.0009, ThreadDark = 0.006, FilmFor = 0.45;
+static const float ThreadBright = 0.0009, ThreadDark = 0.006, FilmFor = 0.45, SkinHigh = 0.02;
 
 float2 UnderScreenAt(float3 far, float3 own, float2 screen)
 {
@@ -81,6 +81,13 @@ half4 UnderSheet(float3 world, float2 uv, float2 screen)
         cover = smoothstep(0.07, 0.004, dir.y);
     }
     half3 day = UnderDayLight(GetMainLight());
+    float grazes = cut && over <= 0.0 ? smoothstep(-SkinHigh * 1.6, -SkinHigh, over) * smoothstep(-0.17, -0.08, normalize(toward).y) * smoothstep(0.004, -0.004, normalize(toward).y) : 0.0;
+    [branch] if (grazes > 0.0)
+    {
+        float3 low = normalize(float3(toward.x, 0.12 * length(toward.xz), toward.z));
+        color = GlossyEnvironmentReflection(low, world, 0.3, 1.0, screen) * 0.2 + day * half3(0.01, 0.026, 0.04);
+        cover = grazes;
+    }
     [branch] if (over <= 0.0 && _UnderLineLook.x > 0.0)
     {
         float since = _UnderLineLook.z, left = _UnderLineLook.x;
@@ -94,12 +101,14 @@ half4 UnderSheet(float3 world, float2 uv, float2 screen)
         seen = normalize(seen);
         half3 sky = GlossyEnvironmentReflection(float3(seen.x, abs(seen.y) + 0.02, seen.z), world, 0.4, 1.0, screen);
         half3 beyond = SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, at, 0).rgb;
-        color = lerp(day * half3(0.03, 0.12, 0.17) + sky * 0.2, beyond, smoothstep(-0.05, 0.03, seen.y));
+        half3 run = lerp(day * half3(0.03, 0.12, 0.17) + sky * 0.2, beyond, smoothstep(-0.05, 0.03, seen.y));
         float rim = dot(drop.xy, drop.xy);
-        color *= lerp(1.0, 0.55, smoothstep(0.4, 1.0, rim) * step(hangs, drop.z));
-        color += day * 0.5 * smoothstep(0.05, 0.0, length(drop.xy - float2(-0.35, 0.4)) - 0.08) * step(0.5, drop.z);
+        run *= lerp(1.0, 0.55, smoothstep(0.4, 1.0, rim) * step(hangs, drop.z));
+        run += day * 0.5 * smoothstep(0.05, 0.0, length(drop.xy - float2(-0.35, 0.4)) - 0.08) * step(0.5, drop.z);
         float ropes = 0.25 + 0.75 * saturate(0.5 + wavy);
-        cover = saturate(max(drop.z * saturate(left * 1.6) * 0.92, hangs * ropes * 0.45));
+        float wet = saturate(max(drop.z * saturate(left * 1.6) * 0.92, hangs * ropes * 0.45));
+        cover = wet + cover * (1.0 - wet);
+        color = lerp(color, run, wet / max(cover, 1e-3));
     }
     [branch] if (cut)
     {
