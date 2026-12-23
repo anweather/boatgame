@@ -7,3 +7,5 @@ Never merged: this branch only holds films, so the game's history does not carry
   market on deck, her hold among the figureheads, and the lookout as the lamps come on over the rigging below.
 - `cliffs.mp4`: a walk through the cliff city of the birds, 100 s: up the quay in the evening as four thousand birds come home, Landing Street, the Gut,
   the grandmother's upper room, the white zigzag, the lookout 58 m up, and the inn's fire.
+- `giant.mp4`: a walk through the city on the sleeping giant, 90 s: at first light on to the open hand, up the Arm between its ropes, the market round
+  the blowhole as he breathes out, the long hall to the one round eye, and the Watch over the sea.
