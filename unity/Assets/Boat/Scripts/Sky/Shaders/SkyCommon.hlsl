@@ -871,7 +871,7 @@ float CastRolls(float2 xz)
     return smoothstep(0.1, 0.75, broad * 0.65 + fine * 0.55 + grain * CastGrain);
 }
 
-static const float FloorBigSize = 12000.0, FloorMidSize = 5000.0, FloorSmallSize = 1500.0, FloorLowest = 230.0, FloorTall = 640.0, FloorSoft = 25.0, FloorMid = 0.22, FloorSmall = 0.1, FloorDense = 1.6, FloorRoundTill = 4000.0, FloorEyeRise = 690.0, FloorSmallFrom = 4000.0, FloorSmallTo = 10000.0;
+static const float FloorBigSize = 12000.0, FloorMidSize = 5000.0, FloorSmallSize = 1500.0, FloorLowest = 230.0, FloorTall = 640.0, FloorSoft = 25.0, FloorMid = 0.18, FloorSmall = 0.07, FloorDense = 1.6, FloorRoundTill = 4000.0, FloorPuffs = 260.0, FloorPuffTiny = 150.0, FloorBulge = 260.0, FloorBulgeSize = 2400.0, FloorBulgeTurns = 0.011, FloorPuffBig = 1200.0, FloorPuffSmall = 400.0, FloorHoleAt = 0.43, FloorHoleSpan = 0.13, FloorEyeRise = 690.0, FloorSmallFrom = 4000.0, FloorSmallTo = 10000.0;
 
 float FloorShare()
 {
@@ -883,9 +883,11 @@ float FloorDome(float cone)
     return 1.0 - (1.0 - cone) * (1.0 - cone);
 }
 
-float2 FloorBent(float2 xz)
+float2 FloorBent(float3 q)
 {
-    return xz + (float2(CastNoise(xz / 12000.0, 0.31), CastNoise(xz / 12000.0, 0.77)) - 0.4) * 1500.0;
+    float2 way = float2(CastNoise(q.xz / 12000.0, 0.31), CastNoise(q.xz / 12000.0, 0.77)) - 0.4;
+    float bulge = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / FloorBulgeSize + 0.13, 0).r - 0.3, turn = q.y * FloorBulgeTurns + way.x * 9.0;
+    return q.xz + way * 1500.0 + float2(cos(turn), sin(turn)) * bulge * FloorBulge;
 }
 
 float FloorCone(float2 at, float size)
@@ -915,15 +917,29 @@ float FloorNear(float2 bent, float dist)
     return FloorHeight(bent, dist, FloorBroad(bent));
 }
 
-float3 FloorLight(float2 xz, float up, float dist, float3 sun, float3 sunHere)
+float FloorPuff(float3 q, float dist)
 {
-    float2 bent = FloorBent(xz);
+    float stepLong = 25.0 + dist * 0.006;
+    float big = FluffRead(q, stepLong, FloorPuffBig, FluffShown(stepLong, FloorPuffBig * 0.5), true) - 0.5;
+    float small = dist < 9000.0 ? FluffRead(q + 130.0, stepLong, FloorPuffSmall, FluffShown(stepLong, FloorPuffSmall) * (1.0 - smoothstep(4000.0, 9000.0, dist)), true) - 0.5 : 0.0;
+    float tiny = dist < 3500.0 ? FluffRead(q + 70.0, stepLong, FloorPuffTiny, FluffShown(stepLong, FloorPuffTiny) * (1.0 - smoothstep(1500.0, 3500.0, dist)), true) - 0.5 : 0.0;
+    return big * 0.62 + small * 0.28 + tiny * 0.1;
+}
+
+float3 Steps3(float3 a, float3 b, float3 c, float at)
+{
+    return at < 0.5 ? lerp(a, b, at * 2.0) : lerp(b, c, at * 2.0 - 1.0);
+}
+
+float3 FloorLight(float3 q, float up, float dist, float3 sun, float3 sunHere)
+{
+    float2 bent = FloorBent(q);
     float flat = max(length(sun.xz), 1e-3), reach = 70.0 + dist * 0.004;
-    float2 way = sun.xz / flat;
+    float2 way = sun.xz / flat, aside = float2(-way.y, way.x);
     float slope = (FloorNear(bent - way * reach, dist) - FloorNear(bent + way * reach, dist)) / (2.0 * reach);
-    float2 aside = float2(-way.y, way.x);
     float across = (FloorNear(bent - aside * reach, dist) - FloorNear(bent + aside * reach, dist)) / (2.0 * reach);
     float facing = (slope * flat + sun.y) / sqrt(1.0 + slope * slope + across * across);
+    float puff = FloorPuff(q, dist), relief = puff - FloorPuff(q + sun * 70.0, dist);
     float high = saturate((up - FloorLowest) / FloorTall);
     float hidden = 0.0;
     [unroll] for (int k = 0; k < 2; k++)
@@ -931,13 +947,14 @@ float3 FloorLight(float2 xz, float up, float dist, float3 sun, float3 sunHere)
         float away = 400.0 + k * 800.0;
         hidden = max(hidden, (FloorNear(bent + way * away, dist) - up) / away - sun.y / flat);
     }
-    float open = 1.0 - smoothstep(0.0, 0.45, hidden);
+    float open = 1.0 - smoothstep(0.0, 0.5, hidden);
     float noon = smoothstep(0.15, 0.4, sun.y);
-    float bodyLit = smoothstep(0.1, 0.8, high) * smoothstep(0.45, 1.0, facing);
-    float crown = smoothstep(0.7, 0.95, high) * smoothstep(0.88, 1.0, facing);
-    float3 day = lerp(float3(0.055, 0.075, 0.12), float3(0.36, 0.4, 0.46), bodyLit) + crown * 0.55;
-    float gilt = smoothstep(-0.1, 0.5, facing) * lerp(0.3, 1.0, open);
-    float3 low = lerp(float3(0.05, 0.04, 0.06), float3(0.72, 0.48, 0.24), gilt * gilt);
+    float lit = saturate(smoothstep(0.15, 0.85, high) * smoothstep(0.45, 1.0, facing) + relief * 0.6 + puff * 0.5);
+    float crown = smoothstep(0.66, 1.0, high + puff * 0.5) * smoothstep(0.86, 0.99, facing + relief * 0.25);
+    float3 day = Steps3(float3(0.045, 0.063, 0.105), float3(0.19, 0.225, 0.29), float3(0.36, 0.4, 0.46), lit) + crown * float3(0.62, 0.6, 0.56);
+    float gilt = saturate(smoothstep(-0.12, 0.7, facing + relief) * lerp(0.35, 1.0, open) + puff * 0.2);
+    float3 shade = lerp(float3(0.045, 0.04, 0.065), float3(0.1, 0.085, 0.125), saturate(high + puff * 0.8));
+    float3 low = Steps3(shade, float3(0.27, 0.18, 0.13), float3(0.8, 0.53, 0.27), gilt);
     return lerp(low, day, noon);
 }
 
@@ -950,15 +967,18 @@ float CastDensity(float3 p, float3 q, float dist, float whole, out float local)
     [branch] if (floorSeen >= 1.0)
     {
         local = 1.0;
-        if (up > FloorLowest + FloorTall) return 0.0;
+        if (up > FloorLowest + FloorTall + FloorPuffs * 0.5) return 0.0;
         float far = abs(dist);
-        float2 bent = FloorBent(q.xz);
+        float2 bent = FloorBent(q);
         float2 broad = far < FloorRoundTill ? FootprintsRound(bent + 3000.0, FloorBigSize) : FloorBroad(bent);
-        if (up > FloorMost(broad) + 60.0) return 0.0;
+        if (up > FloorMost(broad) + FloorPuffs * 0.5) return 0.0;
         float roof = FloorHeight(bent, far, broad);
-        if (up > roof + 60.0) return 0.0;
-        float open = CastCover(q.xz, whole, way) + 2.0 * smoothstep(CastClosesFrom, CastClosesTo, far);
-        roof -= (1.0 - smoothstep(-0.3, 0.8, open)) * 500.0;
+        if (up > roof + FloorPuffs * 0.5) return 0.0;
+        roof += FloorPuff(q, far) * FloorPuffs;
+        way = CastNoise(q.xz / 12000.0, 0.21);
+        float2 torn = q.xz + (float2(way, CastNoise(q.xz / 12000.0, 0.71)) - 0.3) * 2400.0;
+        float open = (FloorHoleAt + (whole - 1.0) * 0.4 - CastNoise(torn / 24000.0, 0.47) * 0.6 - CastNoise(torn / 10000.0, 0.63) * 0.4) / FloorHoleSpan;
+        roof -= (1.0 - smoothstep(-0.3, 0.6, open)) * 500.0;
         local = 0.9;
         float solid = saturate(open * 2.0 + 1.0) * smoothstep(0.0, 160.0, up) * (1.0 - smoothstep(roof - FloorSoft - far * 0.002, roof, up));
         return solid * FloorDense;
@@ -1434,7 +1454,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
                 ambient = lerp(ambient, dot(ambient, Luminance709) * FluffShadeTint, neutral);
             }
             float rimHere = 0.0;
-            [branch] if (rim > 0.0) { rimHere = rimLobe * exp(-_CloudRim.w * od) * (1.0 - storm); sunlit += rimHere; }
+            [branch] if (rim > 0.0) { rimHere = rimLobe * exp(-_CloudRim.w * od) * (1.0 - storm) * (1.0 - floorHere); sunlit += rimHere; }
             float3 l = sunHere * _CloudLight * (sunlit + seep * body * lerp(1.0, _CloudGold.y, gold)) * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y) * (1.0 - breaks)) * (1.0 - MurkSun * _StormMurk) + ambient + FlashInCloud(p)
                 + underGlow * exp(-BreakGlowThrough * od) * saturate(1.0 - local * 3.0);
             [branch] if (modelled > 0.0) l += seaFloor * saturate(1.0 - dot(l, Luminance709) / max(dot(seaFloor, Luminance709) * 2.0, 1e-4));
@@ -1465,7 +1485,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             [branch] if (floorHere > 0.0)
             {
                 float2 lean = _CloudWindDir * (p.y - _CloudBase) / (_CloudTop - _CloudBase) * 2500.0;
-                l = lerp(l, FloorLight(p.xz + _CloudWind.xz + _CloudBy.xz - lean, p.y - _CloudBase, t, sun, sunHere), floorHere);
+                l = lerp(l, FloorLight(float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y), p.y - _CloudBase, t, sun, sunHere), floorHere);
             }
             castSeen = max(castSeen, cast);
             float sigma = dens * _CloudDensity;
