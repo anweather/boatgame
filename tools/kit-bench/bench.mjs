@@ -68,7 +68,7 @@ function meshesBuilt(t) {
 function meshesOf(t, o, folder) {
   const dll = meshesBuilt(t);
   if (o.home) return void run(t.dotnet, [dll, folder, `home:${o.place}:${o.home}`, o.cut ?? 0], t.env);
-  if (o.scene) return void run(t.dotnet, [dll, folder, `scene:${o.place}`, o.eye.join(','), o.at.join(','), `${o.reach},${o.whole ?? 75},${o.hour ?? 0}${o.film ? ',' + o.film.join(',') : ''}`, ...o.figures.map((f) => f.join(','))], t.env);
+  if (o.scene) return void run(t.dotnet, [dll, folder, `scene:${o.place}`, o.eye.join(','), o.at.join(','), `${o.reach},${o.whole ?? 75},${o.hour ?? 0}${o.film ? ',' + o.film.join(',') : ''}`, ...o.figures.map((f) => f.join(',')), ...(o.walk ? [`walk:${o.walk}`] : [])], t.env);
   run(t.dotnet, [dll, folder, o.place, o.kind, o.furniture ? 'furniture' : 'type', o.seed, o.count, o.variants ?? '-'], t.env);
 }
 
@@ -283,7 +283,7 @@ function drawn(o, folder) {
     const view = seen ? { eye: seen.eye, at: seen.at, fov: seen.fov ?? fov, width, height, near: o.home ? 0.05 : 0.1 } : name === 'given' ? { eye: o.eye, at: o.at, fov, width, height } : stand(name, ...framed(first), { fov, width, height });
     if (o.film) for (let f = 0; f < o.film[0]; f++) {
       const title = `${name}-${String(f).padStart(4, '0')}`;
-      scene(view, firstAt, `view-${title}`, f);
+      scene({ ...view, ...kit.scene?.walked?.[f] }, firstAt, `view-${title}`, f);
       views.push({ name: title, view });
     }
     else {
@@ -344,7 +344,7 @@ const usage = `usage, from the repository's root:
   node tools/kit-bench/bench.mjs scene <settlement key> <name> <folder> --eye x,up,z --at x,up,z [--figure x,z[,up] ...] [--reach metres]
        [--zenith r,g,b] [--haze metres] [--lamps brightness (the glows themselves, with a bloom)]
        [--lit 1 (its lamps and what glows)] [--shade 0.22 (the least of the sky under a cap)] [--haze metres,from] [--high r,g,b --low r,g,b --glow r,g,b (the sky)] [--whole 75 (metres drawn whole)] [--fine 1 (a draft)]
-       [--hour morning|day|evening|19.3 (the home village's people)|dawn|noon|dusk (the caps')] [--film frames,a second,from (seconds after the hour)] [--wet 0.8 (after rain)] [--mist high,metres (lying low)] [--sea r,g,b,r,g,b,metres (shallow, deep, how far down it clears)]
+       [--hour morning|day|evening|19.3 (the home village's people)|dawn|noon|dusk (the caps')] [--film frames,a second,from (seconds after the hour)] [--walk <walk.json, or -walk.json for nobody making way> (a film from a player's eyes through the caps, made by core/Islands make-way film)] [--wet 0.8 (after rain)] [--mist high,metres (lying low)] [--sea r,g,b,r,g,b,metres (shallow, deep, how far down it clears)]
        [--size] [--fov] [--sun] and the rest of the light: a whole settlement on its ground (x, z the ground's metres, up from the ground or water)
   node tools/kit-bench/bench.mjs rooms <settlement key> <views file> <folder> [--only <pattern>] [--fine 1]
        (rooms from within, lit as the game lights them; a line a view: name | building's name [+ another ...] | noon, low or night | eye x,up,z | at x,up,z | fov | metres cut open at)
@@ -372,7 +372,7 @@ export function sceneOptions(args) {
     const i = rest.indexOf(`--${name}`);
     return i < 0 ? usual : rest.splice(i, 2)[1];
   };
-  const hours = { morning: 7.3, day: 10.2, evening: 19, dawn: 6.5, noon: 12.5, dusk: 18.6 }, said = taken('hour', args[0] === 'cap-landing' ? '0' : 'day'), hour = hours[said] ?? Number(said), film = taken('film', '').split(',').map(Number), wet = Number(taken('wet', 0)), sea = taken('sea', '').split(',').map(Number), mist = taken('mist', '').split(',').map(Number);
+  const hours = { morning: 7.3, day: 10.2, evening: 19, dawn: 6.5, noon: 12.5, dusk: 18.6 }, said = taken('hour', args[0] === 'cap-landing' ? '0' : 'day'), hour = hours[said] ?? Number(said), walk = taken('walk', null), film = taken('film', '').split(',').map(Number), wet = Number(taken('wet', 0)), sea = taken('sea', '').split(',').map(Number), mist = taken('mist', '').split(',').map(Number);
   if (!(hour >= 0 && hour <= 24) || ![1, 3].includes(film.length) || film.some((n) => !Number.isFinite(n)) || !(wet >= 0) || ![1, 7].includes(sea.length) || ![1, 2].includes(mist.length)) throw new Error(usage);
   let lamps = 0;
   const l = rest.indexOf('--lamps');
@@ -381,7 +381,7 @@ export function sceneOptions(args) {
   if (rest.length < 3 || figures.some((f) => f.length < 2 || f.length > 3 || f.some((n) => !Number.isFinite(n))) || !(reach > 0)) throw new Error(usage);
   const o = options([rest[0], rest[1], rest[2], ...rest.slice(3)]);
   if (!o.eye) throw new Error('a scene needs --eye x,up,z and --at x,up,z (up from the ground or the water)');
-  return { ...o, scene: true, figures, reach, zenith, haze, air, lamps, hour, film: film.length === 3 ? film : null, wet, sea: sea.length === 7 ? sea : null, mist: mist.length === 2 ? mist : null };
+  return { ...o, scene: true, figures, reach, zenith, haze, air, lamps, hour, walk, film: film.length === 3 ? film : null, wet, sea: sea.length === 7 ? sea : null, mist: mist.length === 2 ? mist : null };
 }
 
 const Hours = {

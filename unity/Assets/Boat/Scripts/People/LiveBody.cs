@@ -11,8 +11,10 @@ public sealed class LiveBody
     readonly PersonActing acting;
     readonly PersonPose before;
     readonly PersonLife life;
+    readonly WayBody way;
     readonly float[] felt = new float[PersonFace.InMoves];
     readonly int seed;
+    public bool makesWay;
     float met = -1000f, greeted = -1000f;
     bool near;
 
@@ -30,6 +32,7 @@ public sealed class LiveBody
         pose = new PersonPose(who.frame);
         before = new PersonPose(who.frame);
         life = new PersonLife(this.seed);
+        way = new WayBody(who.frame, acting);
     }
 
     public static float Loud(int seed, float t)
@@ -55,11 +58,18 @@ public sealed class LiveBody
         else if (far > Forgets) near = false;
     }
 
-    public bool Step(VillageLife village, float t, float dt, Vector3? player = null)
+    public bool Step(VillageLife village, float t, float dt, Vector3? player = null, WayAside aside = default, Vector3? child = null)
     {
-        var n = village.Now(who, t);
+        var n = village.Now(who, t - aside.behind);
+        if (n.seen && aside.on)
+        {
+            n.at = aside.at;
+            n.turn = aside.turn;
+            n.actTime = WayBody.Phase(n, aside, who.frame);
+        }
         Now = n;
         if (!n.seen) return false;
+        if (makesWay) player = null;
         Meets(n.at, t, player);
         acting.Lay(pose, n.act, n.actTime, n.seat);
         if (n.share < 1f && n.was != null)
@@ -76,15 +86,17 @@ public sealed class LiveBody
             acting.Lay(pose, welcome, since, n.seat);
             acting.Between(pose, before, Mathf.Clamp01(Mathf.Min(since, GreetSeconds + PersonActing.Eases - since) / PersonActing.Eases));
         }
-        Watches = near && t - met < WatchesFor && !n.walks;
-        var looks = Watches && player is { } seen ? seen : n.looks;
-        var way = Vector2.zero;
+        way.Lay(pose, n, aside, who.frame, child);
+        bool shows = aside.sign != WaySign.None && WayBody.Sign(aside) > 0f;
+        Watches = near && t - met < WatchesFor && !n.walks || shows;
+        var looks = shows ? aside.looks : Watches && player is { } seen ? seen : n.looks;
+        var turn = Vector2.zero;
         if (looks is { } to)
         {
             var d = Quaternion.Euler(0f, -n.turn, 0f) * (to - n.at) - pose.EyesAt;
-            way = new Vector2(Mathf.Atan2(-d.x, d.z), Mathf.Atan2(d.y, Mathf.Sqrt(d.x * d.x + d.z * d.z)));
+            turn = new Vector2(Mathf.Atan2(-d.x, d.z), Mathf.Atan2(d.y, Mathf.Sqrt(d.x * d.x + d.z * d.z)));
         }
-        life.Step(dt, way, n.speaks ? Loud(seed, t) : 0f);
+        life.Step(dt, turn, n.speaks || aside.sign == WaySign.Mind && aside.signSince < 0.9f ? Loud(seed, t) : 0f);
         life.Lay(pose, false);
         acting.Face(welcome ?? n.act, welcome != null ? since : n.actTime, felt, out var gaze);
         if (Watches) felt[(int)FaceShape.Smile] = Mathf.Max(felt[(int)FaceShape.Smile], 0.6f);

@@ -3,9 +3,9 @@ using System.Collections.Generic;
 // What somebody in a village can be seen doing, each by a name and as data: how the body rests (standing, on a seat, on the ground, down on the heels, going), the move laid over it if one of the moves is it, else what the hands do by themselves (PersonHands), what each hand has in it, the look on the face, and whether the eyes are on the work. PersonActing lays one on a body at any second of it; the crowd's baked frames are the same acts (CrowdBake).
 public enum Posture { Stand, Seat, Floor, KneesUp, Squat, Kneel, Own, Go }
 
-public enum HandJob { None, Lap, Knees, Hips, Drink, Eat, Plait, Whittle, Cord, HugKnees, LeanBack, Chin, Cradle, Jar, Ropes, Push, Hang, Dig, Fill, Grate, Cup, Toy, Rub, Mat, Weft }
+public enum HandJob { None, Lap, Knees, Hips, Drink, Eat, Plait, Whittle, Cord, HugKnees, LeanBack, Chin, Cradle, Jar, Ropes, Push, Hang, Dig, Fill, Grate, Cup, Toy, Rub, Mat, Weft, Lamp }
 
-public enum PersonThing { None, Cup, Plate, Basket, Stick, Knife, Cord, Jar, Gourd, Net, Needle, Spoon, Mallet, Broom, Bowl, SmallSpoon, Fish, FullBasket, Log, Toy, Scraper, Leaf, Nut }
+public enum PersonThing { None, Cup, Plate, Basket, Stick, Knife, Cord, Jar, Gourd, Net, Needle, Spoon, Mallet, Broom, Bowl, SmallSpoon, Fish, FullBasket, Log, Toy, Scraper, Leaf, Nut, Lamp }
 
 public sealed class PersonAct
 {
@@ -92,6 +92,7 @@ public static class PersonActs
         Hand("a cup in the hand", HandJob.Cup, PersonThing.Cup, on: new[] { St, Se });
         Hand("on a swing", HandJob.Ropes, look: FaceShape.Laugh, much: 0.7f, on: new[] { Se });
         Hand("pushing a swing", HandJob.Push, seconds: 2.6f, look: FaceShape.Laugh, much: 0.6f, on: new[] { St });
+        Hand("a lamp lifted", HandJob.Lamp, PersonThing.Lamp, look: FaceShape.Squint, much: 0.25f, on: new[] { St });
         Hand("hanging fish", HandJob.Hang, PersonThing.Fish, seconds: 5f, work: true, on: new[] { St });
         Hand("picking fruit", HandJob.Hang, seconds: 4f, work: true, on: new[] { St });
         Hand("hanging mats", HandJob.Mat, PersonThing.Leaf, seconds: 5f, work: true, on: new[] { St });

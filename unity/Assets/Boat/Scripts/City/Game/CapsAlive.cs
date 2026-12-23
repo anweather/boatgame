@@ -2,19 +2,19 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The town in the caps' people at one of its hours brought alive (#149): where its day puts them (CapTown.Folk) gathered into company (CapCompany), those on the move walking their ways as the town's own do (CapStroll), each handed to TownAlive with a bare word for what they do.
+// The town in the caps' people at one of its hours brought alive (#149): where its day puts them (CapTown.Folk) gathered into company (CapCompany), those on the move walking their ways as the town's own do (CapStroll), each handed to TownAlive with a bare word for what they do; given the ground they walk on (WayGround), those on the move go over a brook's stones and not through them.
 public static class CapsAlive
 {
     public const float Every = 0.35f;
 
-    public static VillageLife Of(CapHour hour, IReadOnlyList<PersonRow> rows, IReadOnlyDictionary<string, PersonFrame> frames, float seconds, int seed = 1)
+    public static VillageLife Of(CapHour hour, IReadOnlyList<PersonRow> rows, IReadOnlyDictionary<string, PersonFrame> frames, float seconds, WayGround ground = null, int seed = 1)
     {
         var settlement = TestGroundVillages.Plan(CapLanding.Key);
         var folk = CapCompany.Gathered(new CapTown(CapLanding.Plan, settlement).Folk(hour, settlement), CapLanding.Plan);
-        return TownAlive.Of(seed, Figures(folk, seconds), rows, frames);
+        return TownAlive.Of(seed, Figures(folk, seconds, ground), rows, frames);
     }
 
-    public static List<TownFigure> Figures(IEnumerable<CapFolk> folk, float seconds) => folk.Select(f =>
+    public static List<TownFigure> Figures(IEnumerable<CapFolk> folk, float seconds, WayGround ground = null) => folk.Select(f =>
     {
         var stroll = CapStroll.Of(f, CapLanding.Plan);
         var figure = new TownFigure
@@ -24,7 +24,7 @@ public static class CapsAlive
         };
         if (stroll == null) return figure;
         figure.pace = stroll.pace;
-        figure.way = Enumerable.Range(0, Mathf.CeilToInt(seconds / Every) + 1).Select(k => stroll.At(k * Every).at).ToArray();
+        figure.way = Enumerable.Range(0, Mathf.CeilToInt(seconds / Every) + 1).Select(k => stroll.At(k * Every).at).Select(p => ground == null ? p : new Vector3(p.x, ground.Floor(new Vector2(p.x, p.z), p.y), p.z)).ToArray();
         return figure;
     }).ToList();
 }

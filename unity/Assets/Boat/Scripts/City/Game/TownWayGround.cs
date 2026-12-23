@@ -9,20 +9,22 @@ public static class TownWayGround
     public const float Beside = 5f, Knee = 0.34f, Crown = 1.66f, Shoulder = 0.12f, StepUp = 0.3f, OverWater = 0.05f;
     const float Cell = WayGround.Cell, Fine = 0.1f;
 
-    public static WayGround OfCaps()
+    public static WayGround OfCaps(Func<float, float, float, float> stands = null)
     {
         var ground = TestGrounds.Use(CapLanding.Key);
         var plan = TestGroundVillages.Plan(CapLanding.Key);
         var lines = new List<(Vector2[] line, float half)>();
         foreach (var w in CapLanding.Plan.ways) lines.Add((w.line, w.half));
-        return Of(plan, ground.Height, lines, CapLanding.HeightAt, ground.Water);
+        return Of(plan, ground.Height, lines, Over(CapLanding.HeightAt, stands), ground.Water);
     }
 
-    public static WayGround OfStilts()
+    static Func<float, float, float> Over(Func<float, float, float> floor, Func<float, float, float, float> stands) => stands == null ? floor : (x, z) => stands(x, z, floor(x, z));
+
+    public static WayGround OfStilts(Func<float, float, float, float> stands = null)
     {
         var ground = TestGrounds.Use(StiltQuarter.Key);
         var plan = TestGroundVillages.Plan(StiltQuarter.Key);
-        return Of(plan, ground.Height, plan.ways, (x, z) => plan.DeckAt(new Vector2(x, z)), ground.Water);
+        return Of(plan, ground.Height, plan.ways, Over((x, z) => plan.DeckAt(new Vector2(x, z)), stands), ground.Water);
     }
 
     public static WayGround OfHome(HomeVillagePlan plan, float water)

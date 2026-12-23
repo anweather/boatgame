@@ -203,6 +203,7 @@
     <GameModuleFile Include="$(Game)People/PersonWhole.cs"                               Module="people" />
     <GameModuleFile Include="$(Game)People/TownAlive.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/VillageLife.cs"                               Module="people" />
+    <GameModuleFile Include="$(Game)People/WayBody.cs"                                   Module="people" />
     <GameModuleFile Include="$(Game)People/WayGround.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/WaySigns.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)Games/BellRace.cs"                                   Module="games" />

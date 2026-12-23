@@ -60,7 +60,7 @@ public sealed class Scene
         foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look));
     }
 
-    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast, float clock = 0f, float[] seconds = null, float up = 1.6f, bool home = false)
+    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast, float clock = 0f, float[] seconds = null, float up = 1.6f, bool home = false, string walk = null)
     {
         this.home = home;
         if (key == HomeVillageMade.Key) HomeIslandGround.Fill();
@@ -94,7 +94,8 @@ public sealed class Scene
         Scattered(eye);
         Blades(eye);
         Glows(eye, reach);
-        if (clock > 0f && key == CapLanding.Key) People(eye, clock < 9f ? CapHour.Dawn : clock < 16f ? CapHour.Noon : CapHour.Dusk);
+        if (walk != null) people = FolkLaid.Caps(walk.TrimStart('-'), !walk.StartsWith('-'), clock > 17f, seconds);
+        else if (clock > 0f && key == CapLanding.Key) People(eye, clock < 9f ? CapHour.Dawn : clock < 16f ? CapHour.Noon : CapHour.Dusk);
         if (key == HomeVillageMade.Key) people = FolkLaid.Home(HomeVillageMade.Plan, clock, seconds ?? new[] { 0f }, new Vector3(eye.x, FloorAt(eye.x, eye.y) + up, eye.y));
     }
 
