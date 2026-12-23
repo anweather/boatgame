@@ -19,7 +19,7 @@ public sealed class CountryHulks : HomesHand
     public override PersonDress Dress => PersonDress.Light;
     public override string[] Cloths { get; } = { CityLooks.OldSail, CityLooks.TanSail, CityLooks.Cloth, CityLooks.Madder, CityLooks.OldSail, CityLooks.DarkHide };
     public override PlaceGlow[] Glows { get; } = { new(CityLooks.OiledLamp, 0.5f), new(CityLooks.GutPane, 0.13f, 0.35f, ball: 0f, body: 0.4f), new(CityLooks.OilFlame, 0.34f), new(CityLooks.Ember, 0.15f), new(CityLooks.Glow, 0f, 0f), new(CityLooks.HomeFlameHigh, 0.94f, 0.5f, burns: true) };
-    public override PlaceKit Kit { get; } = new(Kinds, Make, b => $"{b.household.name}: {b.household.use}", b => new[] { b.household.use, b.wall });
+    public override PlaceKit Kit { get; } = Kept(Kinds, Make);
 
     static float U(int seed, int k, int salt) => HomesHands.U(seed, k, salt);
 
@@ -70,8 +70,8 @@ public sealed class CountryHulks : HomesHand
         if (h.kit == HullHouse)
         {
             var own = new SettlementBuilding(h.at, h.front, h.wide, h.deep - Bow, h.floor, h.eaves, h.rise, h.wall, h.roof, h.lean, h.chimney, h.seed, h.household, h.walling, BoneLandingKit.RibHouse);
-            BoneHouses.Make(r, own, (into, f) => Hulled(into, f.shell, f.mid, f.seed, Bow - 0.35f));
-            BoneLight.Of(r, own);
+            BoneHouses.Make(r, own, (into, f) => Hulled(into, f.shell, f.mid, f.seed, Bow - 0.35f), (into, f) => Below(into, f, h));
+            KitRoomed.Burn(r, null, CityLooks.GutPane);
             Hawser(r, h);
         }
         else Halved(r, h);
@@ -119,6 +119,95 @@ public sealed class CountryHulks : HomesHand
             int hand = U(seed, k, 10109) < 0.5f ? -1 : 1;
             float t = 0.3f + 0.3f * U(seed, k, 10111), u = length * (0.15f + 0.55f * U(seed, k, 10113)), wide = 1f + 0.8f * U(seed, k, 10115);
             new Grown(r).Sheet(2, 2, (i, j) => P(hand, t + 0.11f * j, u + wide * i * 0.5f, 0.2f), (_, _) => k == 0 ? CityLooks.TanSail : Plank, false, hand < 0);
+        }
+    }
+
+    static readonly Dictionary<string, string> likeness = new()
+    {
+        ["tar boiler"] = "the caulker's hull",
+        ["wreck picker"] = "the salvage seller's hull",
+        ["rope walker"] = "the rope walker's hull",
+        ["sail patcher"] = "the sail patcher's hull",
+        ["crab catcher"] = "the crab man's half hull",
+        ["cod splitter"] = "the cook's hull",
+        ["lamp trimmer"] = "the lamp trimmer's hull",
+        ["log keeper"] = "the widow's half hull",
+        ["boat patcher"] = "the block maker's stern",
+        ["oar cutter"] = "the oar maker's hull",
+        ["old bosun"] = "the lasher's hull",
+        ["hen keeper"] = "the oakum pickers' half hull",
+    };
+
+    static HulkHousehold Like(string name)
+    {
+        foreach (var (trade, hull) in likeness)
+            if (name.Contains($" {trade}'s")) return HulkHousehold.Of(hull);
+        return HulkHousehold.Of("the lasher's hull");
+    }
+
+    static void Below(KitRecipe r, BoneFrame f, SettlementBuilding h)
+    {
+        var inner = f.shell.In(0.13f);
+        float mid = f.mid, z0 = f.room0, z1 = f.room1, floor = BoneParts.Floor, half = Mathf.Min(inner.HalfAt(0.55f), inner.half) - 0.04f;
+        var who = Like(h.household.name);
+        Strakes(r, f, inner);
+        var room = new HulkRoom(h.household.name, HulkInside.Box(mid - half, z0 + 0.04f, mid + half, z1 - 0.12f), floor, h.eaves - 0.35f, new Vector2(f.door, z0 + 0.5f)) { roof = p => Mathf.Max(0f, inner.HighAt(p.x - mid) - floor - 0.05f) };
+        room.Doorway(f.door, z0, 0.96f);
+        room.Leave(new Vector2(f.door, z0 + 0.55f), Vector2.right, 1.02f, 0.6f);
+        int people = Mathf.Max(1, h.household.people);
+        float s = f.door < mid ? 1f : -1f;
+        room.Stand(HulkThings.Stove(), new Vector2(BoneHouses.FireAt(f).x, BoneHouses.FireAt(f).z), 180f);
+        room.Put(HulkThings.Bunk(who.cover, CityLooks.Linen, people > 1), new Vector2(mid - s * half, z1 - 0.9f));
+        if (people > 2) room.Put(people > 3 ? HulkThings.Stacked(who.cover, who.second, 2) : HulkThings.Bunk(who.second, CityLooks.Linen, false), new Vector2(mid + s * half, z1 - 0.8f));
+        room.Put(HulkThings.Work(who.trade), new Vector2(mid + s * half, z0 + 1.1f));
+        room.Put(HulkThings.Own(who), new Vector2(mid - s * half, z0 + 1.6f), true, false);
+        room.Put(HulkThings.Water(), new Vector2(mid - s * half, z0 + 0.9f), true, false);
+        room.Put(HulkThings.Galley(people), new Vector2(mid + s * 0.3f, z1), true, false);
+        room.Stand(HulkThings.LowTable(people), new Vector2(mid - s * 0.7f, Mathf.Lerp(z0, z1, 0.42f)), 90f, false);
+        room.Put(HulkThings.Chest(Red, h.seed % 5), new Vector2(mid - s * half, z1 - 2.6f), true, false);
+        var lit = HulkInside.Storey(r, room, 0.2f);
+        lit.faces = true;
+        lit.doors.Add(new Vector3(f.door, 1.2f, z0));
+        var g = new Grown(r) { within = true, shown = GrownShown.Whole };
+        HulkInside.Fill(r, g, room, lit, Vector3.down, h.seed, true);
+        HulkInside.Lamps(r, g, room, lit, Vector3.down, new Vector2(mid, Mathf.Lerp(z0, z1, 0.36f)));
+        for (int k = 0; k < lit.small.Count; k++) lit.small[k] = (lit.small[k].at, Mathf.Min(0.7f, (lit.small[k].look == CityLooks.Ember ? 0.09f : 0.5f) * lit.small[k].size), lit.small[k].look);
+        lit.fireMost = 0.8f;
+        r.Room(new Vector3(f.door - 0.34f, floor, z0 + 0.45f), new Vector3(f.door + 0.34f, 2f, z0 + 1.2f));
+    }
+
+    static void Strakes(KitRecipe r, BoneFrame f, BoneShell s)
+    {
+        var g = new Grown(r) { within = true, shown = GrownShown.Whole };
+        int along = Mathf.Max(3, Mathf.RoundToInt((s.back - s.front) / 0.8f));
+        const int up = 14;
+        Vector3 On(int side, float t, float z, float off) => new(f.mid + side * Mathf.Max(0f, s.At(t).x - off * s.Out(t).x), s.At(t).y - off * s.Out(t).y, z);
+        foreach (int side in new[] { -1, 1 })
+        {
+            int hand = side;
+            g.Sheet(along, up, (i, j) => On(hand, j / (float)up, Mathf.Lerp(s.Face(s.At(j / (float)up).y) + 0.02f, s.back, i / (float)along), 0f), (i, j) => U(f.seed + hand, j * 7 + (i + 2 * j) / 4, 10181) is var u && u < 0.06f ? Pale : u < 0.42f ? OldPlank : u < 0.62f ? Plank : Brown, false, side > 0);
+            for (int k = 0; k <= along; k++)
+            {
+                float z = Mathf.Lerp(f.room0 + 0.12f, f.room1 - 0.16f, k / (float)along);
+                for (int j = 0; j < 6; j++) RigShapes.Spar(g, On(side, j / 6f, z, 0.05f), On(side, (j + 1f) / 6f, z, 0.05f), 0.055f, 0.055f, OldTar, 5);
+            }
+        }
+        RigShapes.Spar(g, new Vector3(f.mid, s.high - 0.12f, f.room0 + 0.1f), new Vector3(f.mid, s.high - 0.12f, f.room1 - 0.1f), 0.11f, 0.11f, OldTar, 6);
+        float aft = f.room1 - 0.03f;
+        for (int k = 0; k < 9; k++)
+        {
+            float y0 = s.high * k / 9f, y1 = s.high * (k + 1f) / 9f, w = s.HalfAt(y0);
+            RigShapes.Slab(g, k == 5 ? CityLooks.Woad : k % 3 == 1 ? Plank : OldPlank, new Vector3(f.mid, (y0 + y1) * 0.5f, aft), new Vector3(2f * w, y1 - y0 + 0.02f, k % 2 == 0 ? 0.05f : 0.07f), Quaternion.identity);
+        }
+        float board = s.high * 5.5f / 9f;
+        for (int k = 0; k < 7; k++) RigShapes.Slab(g, CityLooks.OldSail, new Vector3(f.mid - 0.42f + 0.14f * k, board, aft - 0.03f), new Vector3(k % 3 == 0 ? 0.1f : 0.03f, 0.17f, 0.01f), Quaternion.Euler(0f, 0f, 18f * (k % 2)));
+        float y = 2.3f, beam = s.HalfAt(y);
+        if (s.high < y + 0.5f) return;
+        for (int k = 0; k < 2; k++)
+        {
+            float z = Mathf.Lerp(f.room0, f.room1, 0.2f + 0.68f * k);
+            RigShapes.Slab(g, Brown, new Vector3(f.mid, y, z), new Vector3(2f * beam, 0.07f, 0.26f), Quaternion.identity);
+            for (int j = 0; j < 3; j++) g.Tube(new[] { new Vector3(f.mid - 0.55f + 0.42f * j, y + 0.13f, z - 0.3f), new Vector3(f.mid - 0.55f + 0.42f * j, y + 0.13f, z + 0.3f) }, _ => 0.09f, 7, (_, _) => j == 0 ? CityLooks.OldSail : j == 1 ? CityLooks.TanSail : CityLooks.Madder);
         }
     }
 
@@ -227,6 +316,27 @@ public sealed class CountryHulks : HomesHand
         foreach (int s in new[] { -1, 1 }) RigShapes.Line(new Grown(r), new Vector3(0f, high - 0.3f, 0f), new Vector3(0f, -0.05f, s * 1.3f), 0.05f, 0.03f, 3);
     }
 
+    static void Mast(KitRecipe r, int seed)
+    {
+        const float top = 11.5f, up = 3.5f, reach = 5.6f;
+        Vector3 V(float x, float y, float z) => new(x, y, z);
+        var g = new Grown(r);
+        foreach (float a in new[] { 25f, 115f, 205f, 295f }) Slab(r, Brown, Quaternion.Euler(0f, a, 0f) * V(0f, 0.22f, 0.42f), V(0.3f, 0.95f, 0.3f), a);
+        Spar(r, OldTar, V(0f, -0.5f, 0f), V(0.12f, top, -0.1f), 0.19f, 0.1f);
+        Vector3 left = V(-3f, up + 0.25f, reach * 0.86f), right = V(3f, up, reach * 0.86f), back = V(-2.3f, up + 0.6f, -1.7f), aft = V(2.3f, up + 0.5f, -1.7f), head = V(0.1f, top - 1.4f, -0.1f);
+        Spar(r, Pale, back, V(-0.1f, up + 0.7f, 0f), 0.05f, 0.07f);
+        Spar(r, Pale, aft, V(0.1f, up + 0.7f, 0f), 0.05f, 0.07f);
+        Spar(r, Brown, V(-0.1f, up + 0.75f, 0f), left, 0.09f, 0.06f);
+        Spar(r, Brown, V(0.1f, up + 0.75f, 0f), right, 0.09f, 0.06f);
+        RigShapes.Awning(g, back, aft, right, left, 0.3f, seed, CityLooks.TanSail);
+        foreach (var p in new[] { left, right, back, aft }) RigShapes.Line(g, head, p, 0.12f, 0.026f, 3);
+        Spar(r, OldTar, V(-2.1f, 8.4f, -0.1f), V(2.2f, 8.7f, -0.1f), 0.08f, 0.06f);
+        for (int k = 0; k < 7; k++) r.Add(SolidShape.Round, k % 3 == 0 ? CityLooks.OldSail : CityLooks.TanSail, V(-1.7f + 0.56f * k, 8.32f + 0.04f * k, -0.1f), V(0.42f, 0.56f, 0.42f), Quaternion.Euler(0f, 0f, 94f));
+        RigShapes.Bunting(g, V(0.12f, top - 0.1f, -0.1f), right, 0.5f, seed);
+        for (int k = 0; k < 3; k++) RigShapes.Line(g, V(-1.2f + 1.2f * k, up + 0.05f, 3f), V(-1.2f + 1.2f * k, up - 0.55f - 0.2f * (k % 2), 3f), 0f, 0.02f, 1);
+        for (int k = 0; k < 3; k++) r.Add(SolidShape.Round, k == 1 ? Red : CityLooks.Woad, V(-1.2f + 1.2f * k, up - 0.7f - 0.2f * (k % 2), 3f), V(0.3f, 0.34f, 0.3f), Quaternion.identity);
+    }
+
     static void Netted(KitRecipe r, int seed, float length)
     {
         int bays = Mathf.Max(1, Mathf.RoundToInt(length / 2.6f));
@@ -306,6 +416,8 @@ public sealed class CountryHulks : HomesHand
         r.Add(SolidShape.Box, CityLooks.Soot, new Vector3(0f, 0.32f, -0.18f), new Vector3(0.05f, 0.18f, 0.12f), Quaternion.Euler(-35f, 0f, 0f));
     }
 
+    public override HomesOdd Brow => Odd.First(o => o.name == "the crow's nest");
+
     public override IReadOnlyList<HomesOdd> Odd { get; } = new HomesOdd[]
     {
         new() { name = "the crow's nest", told = "a mainmast stepped in the hill with its crow's nest still on it: whoever cannot sleep sits up there, and has called three ships off the rocks", place = HomesPlace.Height, high = 12.5f, reach = 1.7f, make = (r, seed) =>
@@ -354,6 +466,8 @@ public sealed class CountryHulks : HomesHand
         } },
     };
 
+    public override bool Marked => true;
+
     public override void Mark(KitRecipe r, int seed)
     {
         r.Begin(KitPart.Beam, CityLooks.ShipOakDark);
@@ -401,6 +515,8 @@ public sealed class CountryHulks : HomesHand
                 }
         }
         else l.Loose("a bench", laid.houses[0].Door(this) + laid.houses[0].Across * 2.1f + laid.houses[0].front * 0.7f, HomesLaying.Heading(laid.houses[0].front), 0.6f, Bench);
+        var lee = laid.middle + laid.Lee * 3f;
+        l.Loose("the yard's mast", lee, HomesLaying.Heading(laid.middle - lee), 1.5f, Mast, false, false, 160);
         string goods = HomesReason.Of(laid).good.shown;
         var market = farm ? laid.middle + (laid.byTheShore ? (shore - laid.middle).normalized : sea) * 7f : shore - sea * 15f + along * -3f;
         l.Loose("the stall", market, HomesLaying.Heading(farm ? laid.middle - market : sea) + (farm ? 180f : 0f), 1.5f, (r, s) => Stall(r, s, goods), false, true, 60, 0.8f);

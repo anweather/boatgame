@@ -50,7 +50,7 @@ public sealed class HomesLand : IMadeGround, ILaidLand, IWorkedLand
         HomesLand land = null;
         foreach (var home in IslandHomes.On(worldSeed, p, w, shape, sites))
         {
-            if (HomesHands.Of(home.people) == null) continue;
+            if (HomesHands.Of(home.people) is not { InPlay: true }) continue;
             if (land == null)
             {
                 int n = plan.GridPoints(out float step);

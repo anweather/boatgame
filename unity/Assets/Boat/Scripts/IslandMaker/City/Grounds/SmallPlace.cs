@@ -58,9 +58,10 @@ public sealed class SmallPlace
         bool home = r.rooms.Count > 0, smoked = false;
         foreach (var g in r.glows)
         {
-            if (burns.Contains(g.look))
+            if (burns.Contains(g.look) || r.type == LandingLamp && g.look != CityLooks.SmokeHole)
             {
                 bool inside = home && r.rooms.Exists(q => q.Holds(g.at.x, g.at.z));
+                if (r.type == LandingLamp && landing.Count > 0) continue;
                 Hang(r.type == LandingLamp ? landing : inside ? rooms : doors, At(g.at), g.size.x);
             }
             if (g.look != CityLooks.SmokeHole || smoked) continue;
@@ -68,6 +69,7 @@ public sealed class SmallPlace
             if (home) smokes.Add(At(new Vector3(g.at.x, Mathf.Max(g.at.y, Top(r, g.at)), g.at.z)) + Vector3.up * SmokeOver);
         }
         if (home && !smoked && r.storeys.Exists(s => s.fire != null)) smokes.Add(At(Highest(r)) + Vector3.up * SmokeOver);
+        if (r.type == LandingLamp && landing.Count == 0) Hang(landing, At(Highest(r)), 0.4f);
         if (r.type == CommonFire) fires.Add(At(new Vector3(0f, 0.25f, 0f)));
     }
 
@@ -84,7 +86,10 @@ public sealed class SmallPlace
             s.Bounds(out var lo, out var hi);
             if (at.x >= lo.x - SmokeInside * 0.2f && at.x <= hi.x + SmokeInside * 0.2f && at.z >= lo.z - SmokeInside * 0.2f && at.z <= hi.z + SmokeInside * 0.2f) top = Mathf.Max(top, hi.y);
         }
-        return top;
+        foreach (var g in r.grown)
+            foreach (var v in g.vertices)
+                if (Mathf.Abs(v.x - at.x) < SmokeInside * 0.4f && Mathf.Abs(v.z - at.z) < SmokeInside * 0.4f) top = Mathf.Max(top, v.y);
+        return top > float.MinValue ? top : Highest(r).y;
     }
 
     static Vector3 Highest(KitRecipe r)
@@ -95,6 +100,9 @@ public sealed class SmallPlace
             s.Bounds(out var lo, out var hi);
             if (hi.y > best.y) best = new Vector3((lo.x + hi.x) * 0.5f, hi.y, (lo.z + hi.z) * 0.5f);
         }
+        foreach (var g in r.grown)
+            foreach (var v in g.vertices)
+                if (v.y > best.y) best = v;
         return best;
     }
 }
