@@ -11,8 +11,8 @@ designers find? Now a twist loads neither boom.
 - **A safe crossing stops being safe.** Close-hauled at wind level 3 with the float to weather, the aft boom goes from
   0.61 of its strength to 1.03, and snaps.
 - **The twist is not small.** It is about 0.8 of the lift on average, and the waves swing it 2 to 8 times as much as they
-  swing the lift. But about half of what it adds is only the paddler's seat in the stern, and the rest is much the same
-  whichever way she lies.
+  swing the lift. But nearly all of what it adds on average, and about two fifths of what it adds at the largest, is
+  only the paddler's seat in the stern. The rest is much the same whichever way she lies.
 
 There is no game half and no switch: nothing the game runs has changed.
 
