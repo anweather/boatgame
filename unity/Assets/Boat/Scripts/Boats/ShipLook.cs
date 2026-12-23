@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down, and the boat's own cloth and yard for that mast only while it is set; the boat's own masts, plain hull and deck stay hidden after she is unstowed (B361: before, unstowing showed them again, the plain deck over her hatch's stair and a yard lying fore and aft through her). It hands the sea her hull's shape (B301: a table of her half-width by length and height, ShipMesh.HullHalves, and where she lies), so the sea is not drawn inside her. Her 24 oars are drawn out through her ports and posed each frame by the stroke her rowing station gives (ShipOars, B349); her hands at her lines (B363) are drawn as the city's people (PeopleShapes, B368), walking, standing and hauling, with an empty place beside each on her lower deck for a figure; with nobody at her oars and nobody rowing a few seconds, moored or under sail, they lie shipped in a rack along her lower deck's sides (T116, B366). Each mast's yards, their lashings and blocks and its furled sail turn about the mast with the sail's brace (C181, "Yards n"), the cloth hung before them.
+// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down, and the boat's own cloth and yard for that mast only while it is set; the boat's own masts, plain hull and deck stay hidden after she is unstowed (B361: before, unstowing showed them again, the plain deck over her hatch's stair and a yard lying fore and aft through her). It hands the sea her hull's shape (B301: a table of her half-width by length and height, ShipMesh.HullHalves, and where she lies), so the sea is not drawn inside her. Her 24 oars are drawn out through her ports and posed each frame by the stroke her rowing station gives (ShipOars, B349); her hands at her lines (B363) are drawn as the city's people (PeopleShapes, B368), walking, standing and hauling, with an empty place beside each on her lower deck for a figure; with nobody at her oars and nobody rowing a few seconds, moored or under sail, they lie shipped in a rack along her lower deck's sides (T116, B366). Each mast's yards, their lashings and blocks and its furled sail turn about the mast with the sail's brace (C181, "Yards n"), the cloth hung before them. With -ship-made (ShipMade.On) the ship made as a home is drawn in place of the parts list, on the same pivots: her masts, yards, furled sails, wheel, oars and hands move as before.
 [RequireComponent(typeof(Boat))]
 public class ShipLook : MonoBehaviour
 {
@@ -66,7 +66,7 @@ public class ShipLook : MonoBehaviour
         var turning = new List<BuiltParts.Part>();
         var braced = new Dictionary<int, List<BuiltParts.Part>>();
         var standing = new Dictionary<int, List<BuiltParts.Part>>();
-        foreach (var p in ShipParts.All)
+        foreach (var p in ShipMade.On ? new List<BuiltParts.Part>() : ShipParts.All)
         {
             if (p.kind is BuiltParts.Kind.Wheel or BuiltParts.Kind.Spoke) turning.Add(p);
             else if (p.kind == BuiltParts.Kind.FurledSail)
@@ -135,9 +135,23 @@ public class ShipLook : MonoBehaviour
         onAxle.SetParent(wheel, false);
         onAxle.localPosition = -ShipPlan.WheelHub;
         foreach (var (key, piece) in ShipMesh.Build(turning)) Make(onAxle, "Wheel " + key.look, key.look, key.wet, piece);
+        if (ShipMade.On) DrawMade(root, onAxle);
         DrawOars(root);
         DrawHands(root);
         HidePlainHull();
+    }
+
+    void DrawMade(Transform root, Transform onAxle)
+    {
+        foreach (var p in ShipMade.Pieces(new ShipDress { sailsSet = false, oarsDrawn = false }))
+        {
+            var under = p.turns ? yards[p.mast].Find("On the mast") : p.mast >= 0 ? falls[p.mast].Find("Standing") : p.name == ShipMade.WheelPiece ? onAxle : root;
+            var mesh = KitMesh.Of(p.recipe);
+            var drawn = KitDrawn.Draw(under, "Made " + p.name, mesh, false);
+            Triangles += mesh.Triangles;
+            Pieces += mesh.skins.Count;
+            if (p.sail) foreach (var r in drawn.GetComponentsInChildren<Renderer>(true)) furled.Add((p.mast, r));
+        }
     }
 
     void DrawOars(Transform root)

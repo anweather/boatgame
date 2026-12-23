@@ -214,7 +214,7 @@ public sealed class HulkTown
         {
             foreach (var g in r.glows)
             {
-                if (g.look != HulkShapes.Lamp) continue;
+                if (g.look != RigShapes.Lamp) continue;
                 var at = corner + turn * (float.IsNaN(mirror) ? g.at : new Vector3(mirror - g.at.x, g.at.y, g.at.z));
                 if (at.y < 6.2f) lights.Add(new Vector2(at.x, at.z));
             }

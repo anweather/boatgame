@@ -31,10 +31,31 @@ float4 BenchSky(Whole input) : SV_Target
     return float4(BenchAir(ray), 1.0);
 }
 
+float2 BenchRipple(float2 p, float far)
+{
+    float2 slope = 0.0;
+    float turn = 0.7, long_ = 5.5, high = 0.028;
+    for (int k = 0; k < 7; k++)
+    {
+        float2 way = float2(cos(turn), sin(turn));
+        float at = dot(p, way) * 6.2832 / long_ + 1.7 * sin(dot(p, float2(-way.y, way.x)) * 6.2832 / (long_ * 2.3) + k * 1.9) + k * 2.4;
+        slope += way * cos(at) * high * saturate(long_ * 90.0 / max(far, 1.0));
+        turn += 2.17;
+        long_ *= 0.64;
+        high *= 0.93;
+    }
+    return slope;
+}
+
 float4 BenchWater(Varyings input) : SV_Target
 {
     float3 normal = normalize(input.normalWS), to = input.positionWS - _WorldSpaceCameraPos;
     float away = length(to), deep = input.uv.x;
+    if (_BenchFlip.w > 0.0)
+    {
+        float2 slope = BenchRipple(input.positionWS.xz, away) * _BenchFlip.w;
+        normal = normalize(normal + float3(-slope.x, 0.0, -slope.y));
+    }
     float3 ray = to / away;
     float2 uv = input.positionCS.xy / _ScreenParams.xy;
     float2 shaken = uv + float2(normal.x, normal.z) * float2(0.35, 0.9) / (1.0 + away * 0.02);

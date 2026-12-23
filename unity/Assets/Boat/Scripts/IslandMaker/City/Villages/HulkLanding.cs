@@ -144,40 +144,40 @@ public static class HulkLanding
 
     static readonly (string kit, float x, float z, float long_, float beam, char face, string tone, float mast, bool house, bool pipe, string name, string use, CottageTrade trade, Standing standing)[] Hulls =
     {
-        (HulkLandingKit.HighStern, 277f, 192.5f, 25f, 8.2f, 'n', HulkShapes.Tar, 25f, true, true, "the inn", "inn", CottageTrade.Alewife, Standing.High),
-        (HulkLandingKit.HighStern, 305f, 195f, 21f, 7.4f, 'n', HulkShapes.Brown, 21f, false, true, "the berth reeve's stern", "home", CottageTrade.Labourer, Standing.High),
+        (HulkLandingKit.HighStern, 277f, 192.5f, 25f, 8.2f, 'n', RigShapes.Tar, 25f, true, true, "the inn", "inn", CottageTrade.Alewife, Standing.High),
+        (HulkLandingKit.HighStern, 305f, 195f, 21f, 7.4f, 'n', RigShapes.Brown, 21f, false, true, "the berth reeve's stern", "home", CottageTrade.Labourer, Standing.High),
 
-        (HulkLandingKit.Broadside, 283.75f, 229.5f, 27f, 7f, 'e', HulkShapes.Tar, 24f, true, true, "the lamp trimmer's hull", "home", CottageTrade.Labourer, Standing.Middle),
-        (HulkLandingKit.Broadside, 276.45f, 231.25f, 21.5f, 6.8f, 'w', HulkShapes.Brown, 5f, true, false, "the oar maker's hull", "home", CottageTrade.Woodman, Standing.Middle),
-        (HulkLandingKit.Broadside, 267.35f, 230.75f, 24.5f, 6.8f, 'e', HulkShapes.Tar, 19f, true, true, "the sail patcher's hull", "home", CottageTrade.Woodman, Standing.Middle),
-        (HulkLandingKit.HighStern, 259.95f, 230f, 26f, 7.2f, 'n', HulkShapes.Tar, 27f, true, true, "the wreck finder's stern", "home", CottageTrade.Fisher, Standing.High),
-        (HulkLandingKit.Broadside, 296.25f, 231.75f, 22.5f, 7f, 'w', HulkShapes.Bleached, 4.5f, true, true, "the chandler's hull", "shop", CottageTrade.Labourer, Standing.Middle),
-        (HulkLandingKit.HighStern, 303.75f, 229.55f, 26.5f, 7.2f, 'n', HulkShapes.Tar, 22f, true, false, "the ferrywoman's stern", "home", CottageTrade.Fisher, Standing.Middle),
-        (HulkLandingKit.HighStern, 311.35f, 232.4f, 21f, 7.2f, 'n', HulkShapes.Brown, 6f, false, true, "the figure carver's stern", "home", CottageTrade.Woodman, Standing.Middle),
+        (HulkLandingKit.Broadside, 283.75f, 229.5f, 27f, 7f, 'e', RigShapes.Tar, 24f, true, true, "the lamp trimmer's hull", "home", CottageTrade.Labourer, Standing.Middle),
+        (HulkLandingKit.Broadside, 276.45f, 231.25f, 21.5f, 6.8f, 'w', RigShapes.Brown, 5f, true, false, "the oar maker's hull", "home", CottageTrade.Woodman, Standing.Middle),
+        (HulkLandingKit.Broadside, 267.35f, 230.75f, 24.5f, 6.8f, 'e', RigShapes.Tar, 19f, true, true, "the sail patcher's hull", "home", CottageTrade.Woodman, Standing.Middle),
+        (HulkLandingKit.HighStern, 259.95f, 230f, 26f, 7.2f, 'n', RigShapes.Tar, 27f, true, true, "the wreck finder's stern", "home", CottageTrade.Fisher, Standing.High),
+        (HulkLandingKit.Broadside, 296.25f, 231.75f, 22.5f, 7f, 'w', RigShapes.Bleached, 4.5f, true, true, "the chandler's hull", "shop", CottageTrade.Labourer, Standing.Middle),
+        (HulkLandingKit.HighStern, 303.75f, 229.55f, 26.5f, 7.2f, 'n', RigShapes.Tar, 22f, true, false, "the ferrywoman's stern", "home", CottageTrade.Fisher, Standing.Middle),
+        (HulkLandingKit.HighStern, 311.35f, 232.4f, 21f, 7.2f, 'n', RigShapes.Brown, 6f, false, true, "the figure carver's stern", "home", CottageTrade.Woodman, Standing.Middle),
 
-        (HulkLandingKit.Broadside, 293.75f, 267.25f, 22.5f, 7f, 'e', HulkShapes.Brown, 22f, true, true, "the lasher's hull", "home", CottageTrade.Labourer, Standing.Middle),
-        (HulkLandingKit.HighStern, 286.25f, 266.25f, 24.5f, 7.2f, 'n', HulkShapes.Tar, 4f, false, true, "the net mother's stern", "home", CottageTrade.Fisher, Standing.Middle),
-        (HulkLandingKit.Broadside, 278.85f, 266.5f, 24f, 6.8f, 'w', HulkShapes.Tar, 20f, true, true, "the cooper's hull", "home", CottageTrade.Woodman, Standing.Middle),
-        (HulkLandingKit.Broadside, 269.75f, 267.25f, 20.5f, 6.8f, 'e', HulkShapes.Bleached, 0f, true, false, "the bell ringer's hull", "home", CottageTrade.Labourer, Standing.Middle),
-        (HulkLandingKit.HighStern, 262.45f, 265.9f, 25f, 7f, 'n', HulkShapes.Brown, 26f, true, true, "the pilot's stern", "home", CottageTrade.Fisher, Standing.High),
-        (HulkLandingKit.Broadside, 306.25f, 266.25f, 24.5f, 7f, 'w', HulkShapes.Tar, 5.5f, true, true, "the salvage seller's hull", "shop", CottageTrade.Labourer, Standing.Middle),
-        (HulkLandingKit.HighStern, 313.75f, 267.35f, 21.5f, 7.2f, 'n', HulkShapes.Tar, 21f, true, true, "the block maker's stern", "home", CottageTrade.Woodman, Standing.Middle),
-        (HulkLandingKit.Broadside, 321f, 265.5f, 23f, 6.6f, 'e', HulkShapes.Brown, 0f, true, true, "the rope walker's hull", "home", CottageTrade.Labourer, Standing.Middle),
+        (HulkLandingKit.Broadside, 293.75f, 267.25f, 22.5f, 7f, 'e', RigShapes.Brown, 22f, true, true, "the lasher's hull", "home", CottageTrade.Labourer, Standing.Middle),
+        (HulkLandingKit.HighStern, 286.25f, 266.25f, 24.5f, 7.2f, 'n', RigShapes.Tar, 4f, false, true, "the net mother's stern", "home", CottageTrade.Fisher, Standing.Middle),
+        (HulkLandingKit.Broadside, 278.85f, 266.5f, 24f, 6.8f, 'w', RigShapes.Tar, 20f, true, true, "the cooper's hull", "home", CottageTrade.Woodman, Standing.Middle),
+        (HulkLandingKit.Broadside, 269.75f, 267.25f, 20.5f, 6.8f, 'e', RigShapes.Bleached, 0f, true, false, "the bell ringer's hull", "home", CottageTrade.Labourer, Standing.Middle),
+        (HulkLandingKit.HighStern, 262.45f, 265.9f, 25f, 7f, 'n', RigShapes.Brown, 26f, true, true, "the pilot's stern", "home", CottageTrade.Fisher, Standing.High),
+        (HulkLandingKit.Broadside, 306.25f, 266.25f, 24.5f, 7f, 'w', RigShapes.Tar, 5.5f, true, true, "the salvage seller's hull", "shop", CottageTrade.Labourer, Standing.Middle),
+        (HulkLandingKit.HighStern, 313.75f, 267.35f, 21.5f, 7.2f, 'n', RigShapes.Tar, 21f, true, true, "the block maker's stern", "home", CottageTrade.Woodman, Standing.Middle),
+        (HulkLandingKit.Broadside, 321f, 265.5f, 23f, 6.6f, 'e', RigShapes.Brown, 0f, true, true, "the rope walker's hull", "home", CottageTrade.Labourer, Standing.Middle),
 
-        (HulkLandingKit.Broadside, 281.35f, 300f, 24f, 7f, 'e', HulkShapes.Tar, 21f, true, true, "the rope seller's hull", "shop", CottageTrade.Labourer, Standing.Middle),
-        (HulkLandingKit.HighStern, 273.75f, 301f, 24f, 7.4f, 'n', HulkShapes.Bleached, 24f, true, true, "the knot judge's stern", "home", CottageTrade.Labourer, Standing.High),
-        (HulkLandingKit.HighStern, 265.95f, 301f, 24f, 7.4f, 'n', HulkShapes.Tar, 18f, true, true, "the wreck broker's stern", "home", CottageTrade.Labourer, Standing.High),
-        (HulkLandingKit.HighStern, 258.15f, 301.4f, 23f, 7.2f, 'n', HulkShapes.Brown, 23f, false, true, "the old captain's stern", "home", CottageTrade.Fisher, Standing.High),
-        (HulkLandingKit.Broadside, 281.35f, 331.5f, 24f, 7f, 'e', HulkShapes.Brown, 5f, true, true, "the cook's hull", "shop", CottageTrade.Fisher, Standing.Middle),
-        (HulkLandingKit.Broadside, 318.55f, 299.4f, 23f, 6.8f, 'w', HulkShapes.Bleached, 19f, true, true, "the lantern maker's hull", "home", CottageTrade.Labourer, Standing.Middle),
-        (HulkLandingKit.Broadside, 318.55f, 328.5f, 23f, 6.8f, 'w', HulkShapes.Tar, 22f, true, false, "the caulker's hull", "home", CottageTrade.Labourer, Standing.Middle),
+        (HulkLandingKit.Broadside, 281.35f, 300f, 24f, 7f, 'e', RigShapes.Tar, 21f, true, true, "the rope seller's hull", "shop", CottageTrade.Labourer, Standing.Middle),
+        (HulkLandingKit.HighStern, 273.75f, 301f, 24f, 7.4f, 'n', RigShapes.Bleached, 24f, true, true, "the knot judge's stern", "home", CottageTrade.Labourer, Standing.High),
+        (HulkLandingKit.HighStern, 265.95f, 301f, 24f, 7.4f, 'n', RigShapes.Tar, 18f, true, true, "the wreck broker's stern", "home", CottageTrade.Labourer, Standing.High),
+        (HulkLandingKit.HighStern, 258.15f, 301.4f, 23f, 7.2f, 'n', RigShapes.Brown, 23f, false, true, "the old captain's stern", "home", CottageTrade.Fisher, Standing.High),
+        (HulkLandingKit.Broadside, 281.35f, 331.5f, 24f, 7f, 'e', RigShapes.Brown, 5f, true, true, "the cook's hull", "shop", CottageTrade.Fisher, Standing.Middle),
+        (HulkLandingKit.Broadside, 318.55f, 299.4f, 23f, 6.8f, 'w', RigShapes.Bleached, 19f, true, true, "the lantern maker's hull", "home", CottageTrade.Labourer, Standing.Middle),
+        (HulkLandingKit.Broadside, 318.55f, 328.5f, 23f, 6.8f, 'w', RigShapes.Tar, 22f, true, false, "the caulker's hull", "home", CottageTrade.Labourer, Standing.Middle),
 
-        (HulkLandingKit.Loft, 266f, 325.4f, 7.4f, 15f, 's', HulkShapes.Tar, 0f, false, false, "the sail loft", "works", CottageTrade.Woodman, Standing.Middle),
-        (HulkLandingKit.Loft, 339.6f, 321f, 7.4f, 15f, 'w', HulkShapes.OldTar, 0f, false, false, "the net loft", "works", CottageTrade.Fisher, Standing.Middle),
-        (HulkLandingKit.Loft, 300f, 364.4f, 7.4f, 17f, 's', HulkShapes.Tar, 0f, false, false, "the rope walk", "works", CottageTrade.Labourer, Standing.Middle),
-        (HulkLandingKit.CutHull, 353.2f, 262.4f, 13f, 6.4f, 'n', HulkShapes.Tar, 6.4f, false, true, "the tar boiler", "works", CottageTrade.Labourer, Standing.Middle),
-        (HulkLandingKit.CutHull, 361.8f, 263f, 12f, 6f, 'n', HulkShapes.OldTar, 7.6f, true, false, "the smokehouse", "works", CottageTrade.Fisher, Standing.Middle),
-        (HulkLandingKit.Flagship, 300f, 318f, 50f, 13f, 's', HulkShapes.Tar, 38f, true, true, Flag, "hall", CottageTrade.Labourer, Standing.High),
+        (HulkLandingKit.Loft, 266f, 325.4f, 7.4f, 15f, 's', RigShapes.Tar, 0f, false, false, "the sail loft", "works", CottageTrade.Woodman, Standing.Middle),
+        (HulkLandingKit.Loft, 339.6f, 321f, 7.4f, 15f, 'w', RigShapes.OldTar, 0f, false, false, "the net loft", "works", CottageTrade.Fisher, Standing.Middle),
+        (HulkLandingKit.Loft, 300f, 364.4f, 7.4f, 17f, 's', RigShapes.Tar, 0f, false, false, "the rope walk", "works", CottageTrade.Labourer, Standing.Middle),
+        (HulkLandingKit.CutHull, 353.2f, 262.4f, 13f, 6.4f, 'n', RigShapes.Tar, 6.4f, false, true, "the tar boiler", "works", CottageTrade.Labourer, Standing.Middle),
+        (HulkLandingKit.CutHull, 361.8f, 263f, 12f, 6f, 'n', RigShapes.OldTar, 7.6f, true, false, "the smokehouse", "works", CottageTrade.Fisher, Standing.Middle),
+        (HulkLandingKit.Flagship, 300f, 318f, 50f, 13f, 's', RigShapes.Tar, 38f, true, true, Flag, "hall", CottageTrade.Labourer, Standing.High),
     };
 
     static readonly (float x, float z, float faces, float long_, string name)[] Sunk =
@@ -202,7 +202,7 @@ public static class HulkLanding
             Add(p, h.kit, V(h.x, h.z), Faces(h.face), wide, deep, HulkLandingKit.Freeboard(h.kit), h.mast, h.tone, h.house, h.pipe, side && h.face == 'e', new SettlementHousehold(h.use, h.name, h.use != "hall" && h.use != "works", h.trade, h.standing));
         }
         foreach (var (x, z, faces, long_, name) in Sunk)
-            Add(p, HulkLandingKit.HalfSunk, V(x, z), At(faces), 4.4f, long_, HulkLandingKit.Freeboard(HulkLandingKit.HalfSunk), 2f + 5f * U(name, 1), U(name, 2) < 0.5f ? HulkShapes.OldTar : HulkShapes.Brown, U(name, 3) < 0.5f, U(name, 4) < 0.6f, false, new SettlementHousehold("home", name, true, CottageTrade.Labourer, Standing.Low));
+            Add(p, HulkLandingKit.HalfSunk, V(x, z), At(faces), 4.4f, long_, HulkLandingKit.Freeboard(HulkLandingKit.HalfSunk), 2f + 5f * U(name, 1), U(name, 2) < 0.5f ? RigShapes.OldTar : RigShapes.Brown, U(name, 3) < 0.5f, U(name, 4) < 0.6f, false, new SettlementHousehold("home", name, true, CottageTrade.Labourer, Standing.Low));
         Ways(p);
         Doors(p);
         High(p);
@@ -213,7 +213,7 @@ public static class HulkLanding
     static void Add(HulkLandingPlan p, string kit, Vector2 at, Vector2 front, float wide, float deep, float floor, float mast, string tone, bool house, bool pipe, bool mirrored, SettlementHousehold who)
     {
         int seed = Mathf.RoundToInt(at.x * 11f) * 31 + Mathf.RoundToInt(at.y * 11f);
-        p.buildings.Add(new SettlementBuilding(at, front, wide, deep, floor + 0.2f * (U(who.name, 11) - 0.5f), HulkLandingKit.SideOf(kit) + (kit is HulkLandingKit.Broadside or HulkLandingKit.HighStern ? 0.22f + 0.55f * U(who.name, 14) : 0f), mast, tone, U(who.name, 12) < 0.5f ? HulkShapes.Sail : U(who.name, 13) < 0.5f ? HulkShapes.OldSail : HulkShapes.TanSail, house, pipe, seed, who, VillageWalling.Plank, kit, mirrored));
+        p.buildings.Add(new SettlementBuilding(at, front, wide, deep, floor + 0.2f * (U(who.name, 11) - 0.5f), HulkLandingKit.SideOf(kit) + (kit is HulkLandingKit.Broadside or HulkLandingKit.HighStern ? 0.22f + 0.55f * U(who.name, 14) : 0f), mast, tone, U(who.name, 12) < 0.5f ? RigShapes.Sail : U(who.name, 13) < 0.5f ? RigShapes.OldSail : RigShapes.TanSail, house, pipe, seed, who, VillageWalling.Plank, kit, mirrored));
     }
 
     static void Ways(HulkLandingPlan p)

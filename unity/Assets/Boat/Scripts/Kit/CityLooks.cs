@@ -85,8 +85,9 @@ public static class CityLooks
     public const string Hide = "kit.hide", HideDark = "kit.hidedark", HidePale = "kit.hidepale", Dulse = "kit.dulse", PearlLit = "kit.pearllit", OldScale = "kit.oldscale", ScaleEdge = "kit.scaleedge", ScaleInner = "kit.scaleinner", GreatRope = "kit.greatrope", RopeLay = "kit.ropelay", DriedWeed = "kit.driedweed", OldWeed = "kit.oldweed", Bleached = "kit.bleached", DulseWeave = "kit.dulseweave";
     public const string CliffStreak = "kit.cliffstreak", CliffBare = "kit.cliffbare", CliffDeep = "kit.cliffdeep", CliffTurf = "kit.cliffturf", CliffWorn = "kit.cliffworn", Yolk = "kit.yolk", LampFlame = "kit.lampflame", OilPane = "kit.oilpane";
     public const string WetLog = "kit.wetlog", SeaWeed = "kit.seaweed", Barnacle = "kit.barnacle", MarkRed = "kit.markred", MarkBlack = "kit.markblack", WornMat = "kit.wornmat", DeckMat = "kit.deckmat", PalmLeaf = "kit.palmleaf", DryLeaf = "kit.dryleaf", LampGlass = "kit.lampglass", BlackGlass = "kit.blackglass", OldBone = "kit.oldbone", Bronze = "kit.bronze", SaltWhite = "kit.saltwhite", Clay = "kit.clay";
+    public const string ShipTar = "kit.shiptar", ShipOak = "kit.shipoak", ShipOakDark = "kit.shipoakdark", ShipOakPale = "kit.shipoakpale", ShipGrey = "kit.shipgrey", ShipGreyDark = "kit.shipgreydark", ShipCream = "kit.shipcream", BillOrange = "kit.billorange", ShipBeam = "kit.shipbeam", ShipBoard = "kit.shipboard", ShipTrodden = "kit.shiptrodden", ShipCanvas = "kit.shipcanvas", ShipCanvasOld = "kit.shipcanvasold", SunMark = "kit.sunmark", Moss = "kit.moss", Herb = "kit.herb", SaltLamp = "kit.saltlamp", FireGlass = "kit.fireglass", GrownLamp = "kit.grownlamp", WarmPane = "kit.warmpane", Copper = "kit.copper", FireLight = "kit.firelight", Russet = "kit.russet", ScalePearl = "kit.scalepearl", ScaleGrey = "kit.scalegrey", BarkCord = "kit.barkcord", HoneyWax = "kit.honeywax", EggShell = "kit.eggshell", WhiteFeather = "kit.whitefeather";
     public const string Missing = "kit.missing";
-    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, FreshWater, HomeStraw, HomeThatch, HomeGrey, HomeDark, Drift, DarkWood, Coral, OldCoral, Saffron, Pandanus, Indigo, Flame, FlameDeep, FlameGold, Leaf, LeafLight, LeafDeep, TreeBark, GourdSkin, HomeFlameLow, HomeFlameHigh, Tidepool, HullTar, HullOldTar, HullBleached, HullBrown, HullWeed, OldRed, Gilding, OiledLamp, OldSail, TanSail, OldRope, TroddenPlank, Grass, Leafage, Hide, HideDark, HidePale, Dulse, PearlLit, OldScale, ScaleEdge, ScaleInner, GreatRope, RopeLay, DriedWeed, OldWeed, Bleached, DulseWeave, CliffStreak, CliffBare, CliffDeep, CliffTurf, CliffWorn, Yolk, LampFlame, OilPane, WetLog, SeaWeed, Barnacle, MarkRed, MarkBlack, WornMat, DeckMat, PalmLeaf, DryLeaf, LampGlass, BlackGlass, OldBone, Bronze, SaltWhite, Clay };
+    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, FreshWater, HomeStraw, HomeThatch, HomeGrey, HomeDark, Drift, DarkWood, Coral, OldCoral, Saffron, Pandanus, Indigo, Flame, FlameDeep, FlameGold, Leaf, LeafLight, LeafDeep, TreeBark, GourdSkin, HomeFlameLow, HomeFlameHigh, Tidepool, HullTar, HullOldTar, HullBleached, HullBrown, HullWeed, OldRed, Gilding, OiledLamp, OldSail, TanSail, OldRope, TroddenPlank, Grass, Leafage, Hide, HideDark, HidePale, Dulse, PearlLit, OldScale, ScaleEdge, ScaleInner, GreatRope, RopeLay, DriedWeed, OldWeed, Bleached, DulseWeave, CliffStreak, CliffBare, CliffDeep, CliffTurf, CliffWorn, Yolk, LampFlame, OilPane, WetLog, SeaWeed, Barnacle, MarkRed, MarkBlack, WornMat, DeckMat, PalmLeaf, DryLeaf, LampGlass, BlackGlass, OldBone, Bronze, SaltWhite, Clay, ShipTar, ShipOak, ShipOakDark, ShipOakPale, ShipGrey, ShipGreyDark, ShipCream, BillOrange, ShipBeam, ShipBoard, ShipTrodden, ShipCanvas, ShipCanvasOld, SunMark, Moss, Herb, SaltLamp, FireGlass, GrownLamp, WarmPane, Copper, FireLight, Russet, ScalePearl, ScaleGrey, BarkCord, HoneyWax, EggShell, WhiteFeather };
 
     static readonly Dictionary<string, (KitLook paint, TintRatio layer)> shared = new()
     {
@@ -211,6 +212,35 @@ public static class CityLooks
         { Bronze, (KitLook.Stone, T(1.25, 0.88, 0.42)) },
         { SaltWhite, (KitLook.Shell, T(1, 1.05, 1.12)) },
         { Clay, (KitLook.Stone, T(1.45, 0.88, 0.6)) },
+        { ShipTar, (KitLook.Tarred, T(0.95, 0.95, 1.0)) },
+        { ShipOak, (KitLook.Tarred, T(2.15, 2.0, 1.75)) },
+        { ShipOakDark, (KitLook.Tarred, T(1.55, 1.5, 1.4)) },
+        { ShipOakPale, (KitLook.Tarred, T(2.9, 3.0, 2.9)) },
+        { ShipGrey, (KitLook.Tarred, T(1.25, 2.0, 3.1)) },
+        { ShipGreyDark, (KitLook.Tarred, T(0.85, 1.35, 2.1)) },
+        { ShipCream, (KitLook.Tarred, T(3.3, 4.05, 5.2)) },
+        { BillOrange, (KitLook.Tarred, T(3.75, 2.1, 0.75)) },
+        { ShipBeam, (KitLook.Pole, T(0.62, 0.52, 0.42)) },
+        { ShipBoard, (KitLook.WornPlank, T(0.86, 0.8, 0.72)) },
+        { ShipTrodden, (KitLook.WornPlank, T(1.2, 1.18, 1.12)) },
+        { ShipCanvas, (KitLook.Cloth, T(1.12, 1.07, 0.97)) },
+        { ShipCanvasOld, (KitLook.Cloth, T(1.0, 0.94, 0.81)) },
+        { SunMark, (KitLook.Cloth, T(0.92, 0.4, 0.14)) },
+        { Moss, (KitLook.Cloth, T(0.42, 0.52, 0.28)) },
+        { Herb, (KitLook.Cloth, T(0.34, 0.5, 0.22)) },
+        { SaltLamp, (KitLook.Shell, T(1.0, 0.62, 0.52)) },
+        { FireGlass, (KitLook.Shell, T(0.95, 0.3, 0.16)) },
+        { GrownLamp, (KitLook.Shell, T(0.95, 0.85, 0.42)) },
+        { WarmPane, (KitLook.Shell, T(1.0, 0.8, 0.48)) },
+        { ScalePearl, (KitLook.Shell, T(0.98, 1.01, 1.06)) },
+        { ScaleGrey, (KitLook.Shell, T(0.62, 0.72, 0.76)) },
+        { BarkCord, (KitLook.Cloth, T(0.48, 0.28, 0.19)) },
+        { HoneyWax, (KitLook.Resin, T(1.12, 1.44, 3.1)) },
+        { EggShell, (KitLook.Shell, T(0.88, 0.95, 0.92)) },
+        { WhiteFeather, (KitLook.Cloth, T(1.02, 1.09, 1.25)) },
+        { Russet, (KitLook.Cloth, T(0.68, 0.33, 0.24)) },
+        { FireLight, (KitLook.Shell, T(1.02, 0.66, 0.36)) },
+        { Copper, (KitLook.Stone, T(1.5, 1.02, 0.58)) },
     };
 
     public static KitLook SharedPaint(string id) => shared[id].paint;

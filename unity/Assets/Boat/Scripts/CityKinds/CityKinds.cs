@@ -7,15 +7,15 @@ public static class CityKinds
 
     public static readonly CityKind[] All =
     {
-        new CityKind("chalk", "the chalk city", "downs", plan: nameof(CityLayout.StreetAndPlots), kit: "chalk", ground: Terraces + "10m", hinterland: "chalk", people: "chalk", night: WarmWindows, voice: "chalk"),
-        new CityKind("cone", "the terraced cone", "cone", plan: nameof(CityLayout.ContourTerraces), kit: "cone", ground: Terraces + "4.5m", hinterland: "cone", people: "cone", night: WarmWindows, voice: "cone"),
-        new CityKind("grid", "the white grid", "salt", plan: nameof(CityLayout.DikesAndPans), kit: "salt", ground: Level, hinterland: "grid", people: "salt", night: WarmWindows, voice: "salt"),
-        new CityKind("bone", "the bone city", "whalefall", plan: nameof(CityLayout.SpineAndRibs), kit: "bone", ground: Terraces + "3m", hinterland: "bone", people: "bone", night: WarmWindows, voice: "bone"),
-        new CityKind("giant", "the city on the giant's back", "giant", plan: nameof(CityLayout.Girths), kit: "giant", ground: Uncut, hinterland: "giant", people: "giant", night: WarmWindows, voice: "giant"),
-        new CityKind("stilt", "the stilt city", "mangrove", plan: nameof(CityLayout.StiltRings), kit: "stilt", ground: AsItLies, hinterland: "stilt", people: "stilt", night: WarmWindows, voice: "stilt"),
-        new CityKind("caps", "the town in the caps", "fungus", plan: nameof(CityLayout.CapsAndBridges), kit: "cap", ground: AsItLies, hinterland: "caps", people: "cap", night: WarmWindows, voice: "cap"),
-        new CityKind("cliff", "the cliff city of the birds", "birdmount", plan: nameof(CityLayout.CliffGalleries), kit: "rookery", ground: Terraces + "6m", hinterland: "cliff", people: "rookery", night: WarmWindows, voice: "rookery"),
-        new CityKind("hulks", "the city of lashed hulks", null, plan: nameof(CityLayout.Hulks), kit: "hulks", ground: Afloat, hinterland: "hulks", people: "hulks", night: WarmWindows, voice: "hulks"),
+        new CityKind("chalk", "the chalk city", "downs", plan: nameof(CityLayout.StreetAndPlots), kit: "chalk", ground: Terraces + "10m", hinterland: "chalk", people: "chalk", night: WarmWindows, voice: "chalk", keepsake: "bells"),
+        new CityKind("cone", "the terraced cone", "cone", plan: nameof(CityLayout.ContourTerraces), kit: "cone", ground: Terraces + "4.5m", hinterland: "cone", people: "cone", night: WarmWindows, voice: "cone", keepsake: "fireglass"),
+        new CityKind("grid", "the white grid", "salt", plan: nameof(CityLayout.DikesAndPans), kit: "salt", ground: Level, hinterland: "grid", people: "salt", night: WarmWindows, voice: "salt", keepsake: "saltlamp"),
+        new CityKind("bone", "the bone city", "whalefall", plan: nameof(CityLayout.SpineAndRibs), kit: "bone", ground: Terraces + "3m", hinterland: "bone", people: "bone", night: WarmWindows, voice: "bone", keepsake: "ribs"),
+        new CityKind("giant", "the city on the giant's back", "giant", plan: nameof(CityLayout.Girths), kit: "giant", ground: Uncut, hinterland: "giant", people: "giant", night: WarmWindows, voice: "giant", keepsake: "scale"),
+        new CityKind("stilt", "the stilt city", "mangrove", plan: nameof(CityLayout.StiltRings), kit: "stilt", ground: AsItLies, hinterland: "stilt", people: "stilt", night: WarmWindows, voice: "stilt", keepsake: "floats"),
+        new CityKind("caps", "the town in the caps", "fungus", plan: nameof(CityLayout.CapsAndBridges), kit: "cap", ground: AsItLies, hinterland: "caps", people: "cap", night: WarmWindows, voice: "cap", keepsake: "grownlamp"),
+        new CityKind("cliff", "the cliff city of the birds", "birdmount", plan: nameof(CityLayout.CliffGalleries), kit: "rookery", ground: Terraces + "6m", hinterland: "cliff", people: "rookery", night: WarmWindows, voice: "rookery", keepsake: "bird"),
+        new CityKind("hulks", "the city of lashed hulks", null, plan: nameof(CityLayout.Hulks), kit: "hulks", ground: Afloat, hinterland: "hulks", people: "hulks", night: WarmWindows, voice: "hulks", keepsake: "knot"),
     };
 
     public static CityKind Find(string id) => System.Array.Find(All, k => k.id == id);

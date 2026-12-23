@@ -2243,6 +2243,11 @@ and the sailing word follows once in brackets.
   line with the middle tallest, a square sail on each. It is what makes the far islands reachable; the raft stays
   the first boat. For now it is laid off the village dock's head from the menu's Debug page.
 
+**Ship made as a home** (`ShipMade`, `-ship-made`), her **dress**, **keepsake**
+: The ship drawn as the place her crew lives in (#1655, `docs/design/studies/ship-made/`), on the same plan. Her **dress** (`ShipDress`)
+  is which ship she is: new, lived in or on the night before the last voyage; how far built on the slip; her name; whose berth is whose.
+  A **keepsake** is the one thing a great city gives a ship that has called there (`CityKind.keepsake`), hung at its own place aboard.
+
 **Second ship**
 : A second ship commissioned at a great city's yard as the first was (K27, D34), so a crew can sail two boats at
   once; she needs her own hired hands and their wages.

@@ -16,6 +16,7 @@ public static class Mathf
     public static int Min(int a, int b) => Core.Min(a, b);
     public static float Floor(float v) => Core.Floor(v);
     public static int FloorToInt(float v) => Core.FloorToInt(v);
+    public static float Round(float v) => Core.Round(v);
     public static int RoundToInt(float v) => Core.RoundToInt(v);
     public static float InverseLerp(float a, float b, float v) => Core.InverseLerp(a, b, v);
     public static float Lerp(float a, float b, float t) => Core.Lerp(a, b, t);

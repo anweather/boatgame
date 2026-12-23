@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { run, tools } from '../sky-bench/bench.mjs';
 import { linearToRgb, png, toneNumbers } from '../sky-bench/lib.mjs';
-import { Pictures, boat, build, compiled, lightOf, meshesBuilt } from './bench.mjs';
+import { Pictures, boat, build, compiled, lightOf, meshesBuilt, through } from './bench.mjs';
 import { box, linear, materials, painting, readPng, seenFrom, seenFromSun, skyLight, toSun, under } from './lib.mjs';
 
 const ShadowSize = 4096;
@@ -17,8 +17,6 @@ export const lights = {
   dusk: { sun: [3.5, 262], strength: 0.75, colour: [1, 0.55, 0.36], high: [0.1, 0.19, 0.42], low: [0.66, 0.53, 0.5], glow: [0.72, 0.33, 0.12], sky: [0.25, 0.28, 0.42], side: [0.33, 0.28, 0.32], ground: [0.08, 0.1, 0.13], deep: [0.008, 0.026, 0.04], clouds: [0.4, 0.5, 4, 4], haze: [1500, 150], lit: 1 },
   night: { sun: [34, 150], strength: 0.16, colour: [0.62, 0.74, 1], high: [0.055, 0.075, 0.13], low: [0.12, 0.15, 0.21], glow: [0.05, 0.06, 0.08], sky: [0.11, 0.14, 0.22], side: [0.1, 0.12, 0.17], ground: [0.04, 0.05, 0.07], deep: [0.0015, 0.005, 0.009], clouds: [0.25, 0.5, 1, 1], haze: [2500, 200], night: [1, 1.4], lit: 1.25 },
 };
-
-const through = { 'kit.sail': [0.62, 0.54, 0.4, 1], 'kit.markred': [0.45, 0.2, 0.14, 1], 'kit.markblack': [0.1, 0.09, 0.08, 1], 'kit.palmleaf': [0.35, 0.4, 0.15, 1], 'kit.dryleaf': [0.35, 0.28, 0.14, 1], 'kit.stockfish': [0.4, 0.28, 0.16, 1], 'kit.cloth': [0.5, 0.45, 0.35, 1], 'kit.seaweed': [0.4, 0.5, 0.15, 1] };
 
 const Under = { deep: [0.008, 0.115, 0.165], thick: 1 };
 
