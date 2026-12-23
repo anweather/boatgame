@@ -814,7 +814,7 @@ def person(name, strength='half', crew=None, far=False, p=None, morphs=False, lo
     V = d['V'] - vnormals(d['V'], BODY) * pull[:, None]
     skin = Piece(V[:13380], F, skin_colours(p, d, F), mh.W0[:13380], (d['S'] - d['V'])[:13380])
     moves = number_moves(p) if morphs else {}
-    moves.update({n: folk.look(p, n) for n in (folk.LOOKS if morphs else looks)})
+    moves.update({n: folk.look(p, n) for n in ((*folk.LOOKS, *folk.EYES) if morphs else looks)})
     if moves:
         skin.morphs = {n: D[:13380] for n, D in moves.items()}
     skin = skin.only(~(deep > 1)[F].all(1))
@@ -875,12 +875,23 @@ def head_moves(d, a, q, moves):
         gs = [mh.GV[f'helper-{s}-eye'] for s in 'lr']
         left = (q.V[:, 0] > 0)[:, None]
         back = lambda n: np.array([0, d['fr']['eyes'][0][1] * .30, 0]) * (n == 'Blink')
-        return {n: np.where(left, D[gs[0]].mean(0), D[gs[1]].mean(0)) + back(n) for n, D in moves.items()}
+        return {n: glance(d, q.V, n) if n in folk.EYES else np.where(left, D[gs[0]].mean(0), D[gs[1]].mean(0)) + back(n) for n, D in moves.items()}
     at = [full(d).bary(v) for v in q.V]
     at = (np.array([i for i, _ in at]), np.array([w for _, w in at]))
     if a == 'hat':
         return {n: np.tile(ride(at, D).mean(0), (len(q.V), 1)) for n, D in moves.items()}
     return {n: ride(at, D) for n, D in moves.items()}
+
+
+def glance(d, V, name):
+    side, up = folk.EYES[name]
+    out = np.zeros_like(V)
+    half = len(V) // 2
+    for i, (c, r) in enumerate(d['fr']['eyes']):
+        Q = rot((0, 0, 1), side * folk.EYE_TURN[0]) @ rot((1, 0, 0), -up * folk.EYE_TURN[1])
+        X = V[i * half:(i + 1) * half] - c
+        out[i * half:(i + 1) * half] = X @ Q.T - X
+    return out
 
 
 def count(f):
