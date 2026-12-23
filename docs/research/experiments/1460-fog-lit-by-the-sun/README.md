@@ -52,7 +52,7 @@ fog no more than 5% (10%) dimmer than its brightest:
 | 7.5 | 60 | 1.29x | 40 | 61 | 0.15, 1.04 |
 
 - **The glow is wide.** Light scattered many times loses its sharp forward beam, so the fit wants g about 0.2 to 0.25,
-  not 0.7. With 0.7 the glow is a spot too narrow, and up to three times further from the real fog.
+  not 0.7. With 0.7 the glow is a spot too narrow, and three to eight times further from the real fog at depth 3.
 - **A truly thick fog is too even to steer by:** at depth 7.5 the pointing misses the issue's 30 degrees. The game's own
   depth of 3 is the useful one, and it is what the sky already closes over by.
 
