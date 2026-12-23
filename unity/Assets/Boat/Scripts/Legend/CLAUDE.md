@@ -39,6 +39,6 @@ sounds or sends. The other creatures of myth are told of and never met (`Natures
 - A cloud's own place is made in the shader, so `RocIsland.Clear` knows a deck, a veil or a storm, not one fair-weather
   cloud: drawn, the shadow must be lost in a cloud's shade as any shadow is.
 - A track has up to about 1,200 prints, twice `FootprintBook.most`.
-- About one island of dinosaurs in five has no stream on the gentle ground: its herds drink at a wallow
+- About one island of dinosaurs in four has no stream on the gentle ground: its herds drink at a wallow
   (`LongNecks.AtAStream` false), which must be drawn as a pool or they put their heads to dry ground.
 - Change the pace or the hour's shift in play and make them again: both are read once, at making.
