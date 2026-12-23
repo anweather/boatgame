@@ -7,12 +7,7 @@ public static class ShadeKept
 
     public static float Strength = Asked(CommandLine.Given);
 
-    public static float Asked(string[] args)
-    {
-        int at = System.Array.IndexOf(args, Flag);
-        if (at < 0 || at + 1 >= args.Length) return 1f;
-        return float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s) ? Mathf.Clamp01(s) : 1f;
-    }
+    public static float Asked(string[] args) => AllLooks.Strength(args, Flag, off: 1f, judged: 0f, most: 1f);
 
     public static float Of(float kept) => Strength >= 1f ? kept : Mathf.Pow(Mathf.Max(kept, 1f), Strength);
 

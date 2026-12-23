@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -70,8 +71,10 @@ public class CloudNeedsTests
     {
         string folder = TestContext.CurrentContext.TestDirectory;
         while (folder != null && !Directory.Exists(Path.Combine(folder, "unity", "Assets"))) folder = Path.GetDirectoryName(folder);
-        string sky = File.ReadAllText(Path.Combine(folder, "unity/Assets/Boat/Scripts/Sky/Shaders/SkyCommon.hlsl"));
-        Assert.That(File.ReadAllText(Path.Combine(folder, "unity/Assets/Boat/Scripts/Sky/Shaders/ClearAir.hlsl")), Does.Contain("DampMargin = 0.03"));
+        string shaders = Path.Combine(folder, "unity/Assets/Boat/Scripts/Sky/Shaders");
+        string sky = string.Concat(new[] { "HeapShapes.hlsl", "HeapsDensity.hlsl", "PlainHeaps.hlsl" }.Select(f => File.ReadAllText(Path.Combine(shaders, f)))).Replace("\n", " ");
+        while (sky.Contains("  ")) sky = sky.Replace("  ", " ");
+        Assert.That(File.ReadAllText(Path.Combine(shaders, "ClearAir.hlsl")), Does.Contain("DampMargin = 0.03"));
         foreach (string line in new[]
         {
             "float foot = saturate((heapCells.r - (1.0 - air * (0.8 + 0.4 * heapCells.g) * lerp(1.0, GatherFat, gather))) / 0.5);",

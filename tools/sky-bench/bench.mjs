@@ -116,8 +116,8 @@ export function inputs(t, view) {
   const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${view.weather ? `-${view.weather.replace(/[^a-z0-9.]+/gi, '_')}` : ''}${view.looks ? `-${view.looks}` : ''}${view.month ? `-m${view.month}` : ''}`;
   const folder = join(made, key);
   if (!existsSync(join(folder, 'inputs.json'))) {
-    const dll = join(build, 'skyinputs', 'skyinputs.dll');
-    if (!existsSync(dll) || statSync(dll).mtimeMs < newest(join(here, 'Inputs'))) run(t.dotnet, ['build', join(here, 'Inputs'), '-c', 'Release', '-o', join(build, 'skyinputs')], t.env);
+    const plain = join(here, 'build', 'skyinputs'), dll = join(plain, 'skyinputs.dll');
+    if (!existsSync(dll) || statSync(dll).mtimeMs < newest(join(here, 'Inputs'))) run(t.dotnet, ['build', join(here, 'Inputs'), '-c', 'Release', '-o', plain], t.env);
     run(t.dotnet, [dll, folder, view.seed, view.world, view.hour, view.x, view.z, view.eye, view.weather ?? '', view.looks ?? '', view.month ?? ''], t.env);
   }
   return folder;

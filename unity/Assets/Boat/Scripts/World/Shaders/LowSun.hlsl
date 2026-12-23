@@ -1,4 +1,10 @@
-// The low sun on the land (#1644, LowSunLight.cs): late in the day a hill's shadow takes the whole of a village under it from the hour that should be its warmest, and a wood's is a hundred metres long with nothing coming through our solid crowns; so the ground and the trees standing off from the eye are thinned in the shadow map (LowSunThin, in their own shadow passes): gaps too fine to see on one lattice seen from the sun, so what stands behind closes none, _LowSun.x of it at most, from y metres off, whole at z. Huts, posts, palms, boats and people cast as they did, whole and long. _LowSun.w is how much of a low sun a blade of grass catches, standing up in it (LowSunUpright), and the grains and ripples of level ground a share of that (LowSunGrazing), so a long shadow reads on it. The sea takes the sun as it was before the land's was raised (LowSunOnTheSea). All 0, the light is as it was.
+// The low sun on the land (#1644, LowSunLight.cs): late in the day a hill's shadow takes the whole of a village under it from the hour
+// that should be its warmest, and a wood's is a hundred metres long with nothing coming through our solid crowns; so the ground and the
+// trees standing off from the eye are thinned in the shadow map (LowSunThin, in their own shadow passes): gaps too fine to see on one
+// lattice seen from the sun, so what stands behind closes none, _LowSun.x of it at most, from y metres off, whole at z. Huts, posts,
+// palms, boats and people cast as they did, whole and long. _LowSun.w is how much of a low sun a blade of grass catches, standing up in
+// it (LowSunUpright), and the grains and ripples of level ground a share of that (LowSunGrazing), so a long shadow reads on it. The sea
+// takes the sun as it was before the land's was raised (LowSunOnTheSea). All 0, the light is as it was.
 #ifndef BOAT_LOW_SUN_INCLUDED
 #define BOAT_LOW_SUN_INCLUDED
 

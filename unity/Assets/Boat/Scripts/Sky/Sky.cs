@@ -252,7 +252,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         BaseId = Shader.PropertyToID("_CloudBase"), TopId = Shader.PropertyToID("_CloudTop"),
         SunDirId = Shader.PropertyToID("_SunDirection"), SunColorId = Shader.PropertyToID("_SunColor"),
         FromPassId = Shader.PropertyToID("_CloudsFromPass"), StepScaleId = Shader.PropertyToID("_CloudStepScale"),
-        HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"), SkyDeepId = Shader.PropertyToID("_SkyDeep"), CloudGoldId = Shader.PropertyToID("_CloudGold"), CloudRimId = Shader.PropertyToID("_CloudRim"), SunsetBlueId = Shader.PropertyToID("_SunsetBlue"), AfterglowId = Shader.PropertyToID("_Afterglow"),
+        HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"), SkyDeepId = Shader.PropertyToID("_SkyDeep"), CloudFluffId = Shader.PropertyToID("_CloudFluff"), CloudSeaId = Shader.PropertyToID("_CloudSea"), CloudGoldId = Shader.PropertyToID("_CloudGold"), CloudRimId = Shader.PropertyToID("_CloudRim"), SunsetBlueId = Shader.PropertyToID("_SunsetBlue"), AfterglowId = Shader.PropertyToID("_Afterglow"),
         AmbientTopId = Shader.PropertyToID("_AmbientTop"), AmbientBottomId = Shader.PropertyToID("_AmbientBottom"),
         TransmittanceId = Shader.PropertyToID("_AtmoTransmittance"), MultiId = Shader.PropertyToID("_AtmoMulti");
 
@@ -570,8 +570,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
         var dir = NightSky(trueSun, baseIntensity, out var lightNow);
         GreenFlash.Set(Here.Seen, FogLook, HourHere, Latitude, Pace.HourSeconds);
         CirrusCombed.Set();
-        CloudFluff.Set();
-        CloudSea.Set();
+        Shader.SetGlobalFloat(CloudFluffId, CloudFluff.Strength);
+        Shader.SetGlobalFloat(CloudSeaId, CloudSea.Strength);
         LooksDrawn(SkyLooks.Drawn(CloudFluff.Strength, GoldStrength, RimStrength, CloudSea.Strength, CirrusCombed.On, AfterglowStrength, MoonSilverStrength));
         CloudsBaked();
         if (Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))

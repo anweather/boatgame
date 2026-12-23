@@ -1,4 +1,8 @@
-// The slow, wide numbers a look at the clouds asks of the noise at one place on their map, each a flat slice of the noise's volume, drawn side by side into two small textures (#1647, CloudFields.cs, CloudPass.shader's Warp and Push passes): how far the weather is pulled about and how the sheets stray from it (_CloudWarp), the push of the lumps, the kind of cloud and how heavy a deck is (_CloudPush). A pair is one flat read in place of two in the volume, and the texels are the noise's own, read with its own easing, so the numbers come back as the noise gives them and no cloud moves. A change to the noise needs them drawn again (CloudFields.Again).
+// The slow, wide numbers a look at the clouds asks of the noise at one place on their map, each a flat slice of the noise's volume, drawn
+// side by side into two small textures (#1647, CloudFields.cs, CloudPass.shader's Warp and Push passes): how far the weather is pulled
+// about and how the sheets stray from it (_CloudWarp), the push of the lumps, the kind of cloud and how heavy a deck is (_CloudPush). A
+// pair is one flat read in place of two in the volume, and the texels are the noise's own, read with its own easing, so the numbers come
+// back as the noise gives them and no cloud moves. A change to the noise needs them drawn again (CloudFields.Again).
 #ifndef BOAT_CLOUD_BAKES
 #define BOAT_CLOUD_BAKES
 

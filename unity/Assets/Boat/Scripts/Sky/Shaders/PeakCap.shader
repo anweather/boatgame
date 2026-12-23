@@ -1,4 +1,8 @@
-// The cloud cap on an island's peak and its stream downwind (B148), as the same soft stuff as the fair sky's banks (with -cloud-fluff, in place of FarCap's solid heaps, whose own outlines showed as scribbled loops; ForestBeacon draws the one or the other): a heap a seventh the size of the sky's banks (CapScale: the heaps' own body and edge, HeapStuff, read in a world seven times as large), a dome over the peak trailing downwind and parting into shreds, marched through a box round it, lit as the heaps are, drawn at the depth where the look enters it, so nearer land hides it by the depth test and the peak stands in it (no read of the screen, D20), and thinned by the air.
+// The cloud cap on an island's peak and its stream downwind (B148), as the same soft stuff as the fair sky's banks (with -cloud-fluff, in
+// place of FarCap's solid heaps, whose own outlines showed as scribbled loops; ForestBeacon draws the one or the other): a heap a seventh
+// the size of the sky's banks (CapScale: the heaps' own body and edge, HeapStuff, read in a world seven times as large), a dome over the
+// peak trailing downwind and parting into shreds, marched through a box round it, lit as the heaps are, drawn at the depth where the look
+// enters it, so nearer land hides it by the depth test and the peak stands in it (no read of the screen, D20), and thinned by the air.
 Shader "Boat/Peak Cap"
 {
     SubShader
@@ -24,7 +28,9 @@ Shader "Boat/Peak Cap"
 
             float4 _PeakCap, _PeakCapAt, _PeakCapWay, _PeakCapReach;
 
-            static const float CapScale = 7.0, CapNear = 4.0, CapThick = 1.0, CapEnds = 0.02, CapTailWide = 0.7, CapTailTall = 0.5, CapParts = 0.8, CapUnder = 0.25, CapFine = 11.0, CapFineFar = 0.004, CapStride = 3.0, CapRimKept = 0.35, CapUnderCast = 0.92, CapLitThrough = 0.3, CapBegins = 0.8, CapPulled = 0.998;
+            static const float CapScale = 7.0, CapNear = 4.0, CapThick = 1.0, CapEnds = 0.02, CapTailWide = 0.7, CapTailTall = 0.5, CapParts = 0.8, CapUnder = 0.25;
+            static const float CapFine = 11.0, CapFineFar = 0.004, CapStride = 3.0, CapRimKept = 0.35, CapUnderCast = 0.92, CapLitThrough = 0.3, CapBegins = 0.8;
+            static const float CapPulled = 0.998;
             static const float3 CapSkyUnderCast = float3(0.6, 0.5, 0.36);
             static const int CapSteps = 110, CapSunSteps = 5;
 
@@ -72,7 +78,8 @@ Shader "Boat/Peak Cap"
                 float h = q.y / top;
                 if (h >= 1.0) return 0.0;
                 local = saturate(h);
-                return round * (1.0 - local * local * local) * smoothstep(-CapUnder * tall, 0.15 * tall, q.y + lumps * 0.5 * tall) * (1.0 - smoothstep(0.15, 1.0, tail + (0.5 - heaps) * CapParts)) * lerp(0.8, 1.15, _PeakCap.x);
+                return round * (1.0 - local * local * local) * smoothstep(-CapUnder * tall, 0.15 * tall, q.y + lumps * 0.5 * tall)
+                    * (1.0 - smoothstep(0.15, 1.0, tail + (0.5 - heaps) * CapParts)) * lerp(0.8, 1.15, _PeakCap.x);
             }
 
             float CapToSun(float3 q, float3 toSun)
@@ -103,7 +110,8 @@ Shader "Boat/Peak Cap"
                 float gold = _CloudGold.x;
                 float sunlit = max(exp(-od), FluffFloor * exp(-0.22 * od) * body * kept * lerp(1.0, _CloudGold.y, gold)) * phase + rimLobe * exp(-_CloudRim.w * od);
                 float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.35 * od) * 0.4;
-                float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * (FluffHollow + (1.0 - FluffHollow) * saturate(local * 1.5)) * lerp(GatherBaseDark, 1.0, saturate(local * 2.5)) * (0.45 + 0.55 * exp(-0.1 * od)) * lerp(0.5, 1.0, _SunDim);
+                float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * (FluffHollow + (1.0 - FluffHollow) * saturate(local * 1.5))
+                    * lerp(GatherBaseDark, 1.0, saturate(local * 2.5)) * (0.45 + 0.55 * exp(-0.1 * od)) * lerp(0.5, 1.0, _SunDim);
                 ambient *= (SeaValleyDark + (1.0 - SeaValleyDark) * saturate(local * SeaValleyRise)) * lerp(1.0, _CloudGold.y, gold) * shaded.rgb;
                 float3 sunHere = Golden(SunAt(y, sun), gold) * shaded.a;
                 float neutral = FluffTopWhite * high;
@@ -125,7 +133,8 @@ Shader "Boat/Peak Cap"
                 float3 d = normalize(i.trueWS - _WorldSpaceCameraPos), sun = normalize(_SunDirection);
                 float3 along = float3(_PeakCapWay.x, 0.0, _PeakCapWay.y), aside = float3(along.z, 0.0, -along.x), from = _WorldSpaceCameraPos - _PeakCapAt.xyz;
                 float3 o = float3(dot(from, aside), from.y, dot(from, along)), l = float3(dot(d, aside), d.y, dot(d, along)), toSun = float3(dot(sun, aside), sun.y, dot(sun, along));
-                float3 inverse = 1.0 / (abs(l) < 1e-5 ? 1e-5 : l), a = (float3(-_PeakCapReach.x, -_PeakCapReach.y, -_PeakCapReach.z) - o) * inverse, b = (float3(_PeakCapReach.x, _PeakCapReach.w, _PeakCapAt.w) - o) * inverse;
+                float3 inverse = 1.0 / (abs(l) < 1e-5 ? 1e-5 : l), a = (float3(-_PeakCapReach.x, -_PeakCapReach.y, -_PeakCapReach.z) - o) * inverse,
+                    b = (float3(_PeakCapReach.x, _PeakCapReach.w, _PeakCapAt.w) - o) * inverse;
                 float3 near = min(a, b), far = max(a, b);
                 float start = max(max(near.x, max(near.y, near.z)), 0.0);
                 float end = min(far.x, min(far.y, far.z)), begins = -1.0;

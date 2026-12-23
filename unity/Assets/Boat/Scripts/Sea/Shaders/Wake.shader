@@ -102,8 +102,12 @@ Shader "Hidden/Boat/Wake"
                 [branch] if (_WakeStep3.z > 0.0)
                 {
                     float2 wide = float2(2.0 * t, 0.0);
-                    float spread = had ? SAMPLE_TEXTURE2D_LOD(_WakeBurstPrev, sampler_PointClamp, pu + wide, 0).g + SAMPLE_TEXTURE2D_LOD(_WakeBurstPrev, sampler_PointClamp, pu - wide, 0).g + SAMPLE_TEXTURE2D_LOD(_WakeBurstPrev, sampler_PointClamp, pu + wide.yx, 0).g + SAMPLE_TEXTURE2D_LOD(_WakeBurstPrev, sampler_PointClamp, pu - wide.yx, 0).g : 0.0;
-                    float beside = had ? max(max(Pushed(input.uv, pu, 1.5 * wide), Pushed(input.uv, pu, -1.5 * wide)), max(Pushed(input.uv, pu, 1.5 * wide.yx), Pushed(input.uv, pu, -1.5 * wide.yx))) : 0.0;
+                    float spread = had ? SAMPLE_TEXTURE2D_LOD(_WakeBurstPrev, sampler_PointClamp, pu + wide, 0).g
+                        + SAMPLE_TEXTURE2D_LOD(_WakeBurstPrev, sampler_PointClamp, pu - wide, 0).g
+                        + SAMPLE_TEXTURE2D_LOD(_WakeBurstPrev, sampler_PointClamp, pu + wide.yx, 0).g
+                        + SAMPLE_TEXTURE2D_LOD(_WakeBurstPrev, sampler_PointClamp, pu - wide.yx, 0).g : 0.0;
+                    float beside = had ? max(max(Pushed(input.uv, pu, 1.5 * wide), Pushed(input.uv, pu, -1.5 * wide)),
+                        max(Pushed(input.uv, pu, 1.5 * wide.yx), Pushed(input.uv, pu, -1.5 * wide.yx))) : 0.0;
                     float torn = 0.7 * saturate(sqrt(max(abs(change), 0.7 * beside)) - 0.12) + saturate((abs(h) - 0.06) * 8.0) * 0.045 + body.g * _WakeStep2.w * 6.0;
                     stirred = lerp(burstWas.y, 0.25 * spread, 0.12) * _WakeStep3.y + torn * _WakeStep3.z;
                 }

@@ -94,7 +94,9 @@ Shader "Boat/Sea"
             static const float StarSkyWidth = 1.7, StarAside = 2.5, StarsKeptTo = 12.0, StarsGoneAt = 24.0, StarEase = 0.0025, StarSwellShortest = 50.0, StarFoldBy = 2.0, StarSwellShare = 0.5;
             static const float SwellShown = 0.3, SwellSunShare = 0.5, SwellFlattest = 0.0005, SwellSunUp = 4.0;
             static const float FarFlashBelow = 0.10, FarFlashGone = 0.16, FarFlashCloudInner = 4000.0, FarFlashCloudOuter = 7000.0, FarFlashGlow = 0.1, FarFlashNoBrighter = 1.1;
-            static const float ThroughSteepFrom = 0.08, ThroughSteepFull = 0.25, ThroughCrestFrom = 0.25, ThroughCrestFull = 0.75, ThroughGlancingFrom = 0.35, ThroughGlancingFull = 0.12, ThroughBeyondUp = 0.2, ThroughPathThick = 5.0, ThroughPathThin = 1.5, ThroughGain = 1.4, ThroughGrey = 0.4, ThroughFlash = 0.2, ThroughFarKept = 0.3, ThroughSeaFrom = 1.5, ThroughSeaSpan = 2.0;
+            static const float ThroughSteepFrom = 0.08, ThroughSteepFull = 0.25, ThroughCrestFrom = 0.25, ThroughCrestFull = 0.75, ThroughGlancingFrom = 0.35;
+            static const float ThroughGlancingFull = 0.12, ThroughBeyondUp = 0.2, ThroughPathThick = 5.0, ThroughPathThin = 1.5, ThroughGain = 1.4, ThroughGrey = 0.4;
+            static const float ThroughFlash = 0.2, ThroughFarKept = 0.3, ThroughSeaFrom = 1.5, ThroughSeaSpan = 2.0;
             static const float3 ThroughGreenAbsorbs = float3(0.05, 0.0, 0.2);
             float4 _SeaStreakA, _SeaStreakB;
             float4 _SeaCalmBy[64];
@@ -536,7 +538,8 @@ Shader "Boat/Sea"
                 float mirrorMost = lerp(GlassMirrorMost, NightMirrorMost, night);
                 float mirrorSeen = pow(saturate(fresnel), lerp(1.0, NightMirrorPower, night * sharp));
                 float mirrorShare = min(mirrorSeen, lerp(1.0, mirrorMost, sharp)) * (1.0 - 0.4 * max(squall, ruffle));
-                [branch] if (blue > 0.0) mirrorShare = lerp(mirrorShare, BlueMirror(dot(n, v), sigma, into, saturate(dot(normalize(input.normalWS), v)), light.direction.y) * (1.0 - 0.4 * max(squall, ruffle)), blue);
+                [branch] if (blue > 0.0) mirrorShare = lerp(mirrorShare, BlueMirror(dot(n, v), sigma, into, saturate(dot(normalize(input.normalWS), v)),
+                    light.direction.y) * (1.0 - 0.4 * max(squall, ruffle)), blue);
                 [branch] if (blue > 0.0) color *= lerp(1.0, BlueUnderDark(sky, SampleSH(half3(0, 1, 0)), light.direction.y), blueOpen);
                 [branch] if (blue > 0.0) sky = lerp(sky, BlueSky(sky, blueLight, light.direction.y), blue);
                 color = lerp(color, sky, mirrorShare);
@@ -615,14 +618,17 @@ Shader "Boat/Sea"
                     float laceLeft = saturate((min(kept, 0.3) * 1.5 - Bubbles(laced, 1.0) * 0.85) * gain) * saturate(kept * 5.0) * (0.6 + 0.4 * broken);
                     stays = lerp(stays, max(breakingNow, laceLeft * 0.8), farOff);
                     float streak = FoamStreaks(still, _SeaStreakA, _SeaStreakB);
-                    stays = max(stays, _SeaFoamFold.z * saturate(kept * 3.0) * streak * streak * saturate(1.0 - holes * 1.2) * 0.8 * saturate((input.surf.z - 4.0) / 12.0) * saturate(2.0 - input.surf.z / 60.0));
+                    stays = max(stays, _SeaFoamFold.z * saturate(kept * 3.0) * streak * streak * saturate(1.0 - holes * 1.2) * 0.8
+                        * saturate((input.surf.z - 4.0) / 12.0) * saturate(2.0 - input.surf.z / 60.0));
                     float folding = saturate((foldsAt + 0.1 - input.surf.x) / _SeaFoamFold.y) * 0.72;
                     float beyond = saturate((folding * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes) * (1.0 - 0.5 * far);
                     beyond = lerp(beyond, folding * broken * 0.9, farOff);
                     foam = lerp(beyond, stays, within);
                 }
                 float farWhite = FarWhite(wind, a1.z, input.surf.z);
-                [branch] if (farShare > 0.0) farWhite = lerp(farWhite, FarCaps(input.local.zw + _SeaOrigin.xy, _SeaWind.xy, farDx, farDy, FarWhiteCover(wind, 1.0 - smoothstep(0.05, 0.4, v.y)), farCrest), farShare);
+                [branch] if (farShare > 0.0) farWhite =
+                    lerp(farWhite, FarCaps(input.local.zw + _SeaOrigin.xy, _SeaWind.xy, farDx, farDy, FarWhiteCover(wind, 1.0 - smoothstep(0.05, 0.4, v.y)), farCrest),
+                    farShare);
                 foam = max(foam, saturate(farWhite * OnFarCrests(farCrest)));
                 foam *= 1.0 - glass;
                 float glowNight = GlowNight(), glowTorn = 0.0;
@@ -633,7 +639,10 @@ Shader "Boat/Sea"
                     float4 laidThere = SAMPLE_TEXTURE2D_LOD(_SeaFoamTex, sampler_LinearClamp, square, 0) * inside * (1.0 - glass);
                     [branch] if (_SeaRingCount > 0.5) laidThere = max(laidThere, fold * float4(0.6, 0.8, 0.8, 1.0));
                     float2 stillDx = ddx(input.local.zw), stillDy = ddy(input.local.zw);
-                    float low = 1.0 - smoothstep(0.06, 0.25, v.y), afar = max(1.0 - inside, TornCapsInside * smoothstep(lerp(TornCapsFrom, TornLowFrom, low), lerp(TornCapsWhole, TornLowWhole, low), input.surf.z)), deepest = max(length(stillDx), length(stillDy)), specks = smoothstep(TornSpecksFrom, TornSpecksWhole, deepest * lerp(1.0, 1.0 / TornSpecksLow, low));
+                    float low = 1.0 - smoothstep(0.06, 0.25, v.y),
+                        afar = max(1.0 - inside, TornCapsInside * smoothstep(lerp(TornCapsFrom, TornLowFrom, low), lerp(TornCapsWhole, TornLowWhole, low),
+                        input.surf.z)), deepest = max(length(stillDx), length(stillDy)),
+                        specks = smoothstep(TornSpecksFrom, TornSpecksWhole, deepest * lerp(1.0, 1.0 / TornSpecksLow, low));
                     float caps = afar * _FoamTorn.y * FarWhiteCover(wind, 1.0 - smoothstep(0.05, 0.4, v.y)) * max(saturate(OnFarCrests(farCrest)), TornOffCrests) * (1.0 - glass);
                     [branch] if (caps > 0.0 && specks < 1.0) laidThere = max(laidThere, TornCaps(still, stillDx, stillDy, caps) * (1.0 - specks));
                     foam *= 1.0 - _FoamTorn.x;
@@ -643,7 +652,8 @@ Shader "Boat/Sea"
                         float seenAfar = TornCapsAfar(still, stillDx, stillDy, caps, low) * specks * (1.0 - smoothstep(TornAfarFrom, TornAfarGone, deepest));
                         laidThere = max(laidThere, seenAfar * float4(0.3, 0.5, 0.6, 1.0));
                     }
-                    half3 tornLight = SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night) + sun * 0.5 * lerp(1.0, clamp(dot(n, light.direction) / max(light.direction.y, 0.15), 0.3, 1.5), 0.7) + flash;
+                    half3 tornLight = SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night)
+                        + sun * 0.5 * lerp(1.0, clamp(dot(n, light.direction) / max(light.direction.y, 0.15), 0.3, 1.5), 0.7) + flash;
                     color = lerp(color, TornFoam(still, stillDx, stillDy, laidThere, tornLight, color), _FoamTorn.x);
                     glowTorn = GlowTorn(laidThere.y, laidThere.w);
                 }
@@ -676,7 +686,8 @@ Shader "Boat/Sea"
                 foam = max(foam, pooled);
                 color = lerp(color, _Foam.rgb * (SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night) + sun * 0.5 + flash), foam);
 
-                float glowSurf = max(max(breaker * saturate(1.2 - 1.6 * max(lerp(behindA, behindB, _SeaSurf.z), 0.0)), washFoam * rising), 0.8 * breaking * saturate((crest - 0.7) * 4.0)) * _SeaBedShown;
+                float glowSurf = max(max(breaker * saturate(1.2 - 1.6 * max(lerp(behindA, behindB, _SeaSurf.z), 0.0)), washFoam * rising), 0.8 * breaking
+                    * saturate((crest - 0.7) * 4.0)) * _SeaBedShown;
                 [branch] if (glowNight > 0.0) color += glowNight * GlowSeen(p.xz, still, input.local.zw, glowTorn, foam, glowSurf);
 
                 float iceCold = _IceWall.y > 0.0 ? smoothstep(_IceWall.x - _IceWall.y, _IceWall.x - _IceWall.z, p.z) : 0.0;

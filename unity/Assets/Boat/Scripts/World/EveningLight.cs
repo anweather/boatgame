@@ -11,13 +11,7 @@ public static class EveningLight
 
     public static float Strength = Asked(CommandLine.Given);
 
-    public static float Asked(string[] args)
-    {
-        int at = System.Array.IndexOf(args, Flag);
-        if (at < 0) return 0f;
-        if (at + 1 < args.Length && float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s)) return Mathf.Clamp01(s);
-        return 1f;
-    }
+    public static float Asked(string[] args) => AllLooks.Strength(args, Flag, most: 1f);
 
     static float Between(float from, float to, float sunY)
     {

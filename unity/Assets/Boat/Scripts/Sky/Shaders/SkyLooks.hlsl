@@ -1,4 +1,6 @@
-// The new looks of the sky as compiled variants (#1647): the one place that says which looks each keyword draws (SkyLooks.cs sets it once, from the same switches). A look a variant leaves out is a constant 0 here, so the compiler drops every line that asks for it; its number is read only where it is drawn. A pass that draws no look names no keyword and compiles once.
+// The new looks of the sky as compiled variants (#1647): the one place that says which looks each keyword draws (SkyLooks.cs sets it
+// once, from the same switches). A look a variant leaves out is a constant 0 here, so the compiler drops every line that asks for it; its
+// number is read only where it is drawn. A pass that draws no look names no keyword and compiles once.
 #ifndef BOAT_SKY_LOOKS
 #define BOAT_SKY_LOOKS
 

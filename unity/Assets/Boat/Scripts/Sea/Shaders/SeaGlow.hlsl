@@ -1,4 +1,9 @@
-// The sea's own light at night (SeaGlow.cs, -sea-glow, off by default): where the water is torn at this moment (a breaking crest, the surf's front, a hull's, an oar's or a swimmer's stir) it shines blue, a little toward green, and is dark again within about a second. The light is made of points: near the eye single sparks that flash and go out, clustered in shreds along the tear, further off their mean. Fresh foam is lit by it from below and the water round it takes a deep blue halo. It is added to the water's own colour alone: nothing else is lit. By day the same water, where the plankton are thick, is stained red-brown in rows along the wind (SeaStained), the sign of the night to come.
+// The sea's own light at night (SeaGlow.cs, -sea-glow, off by default): where the water is torn at this moment (a breaking crest, the
+// surf's front, a hull's, an oar's or a swimmer's stir) it shines blue, a little toward green, and is dark again within about a second.
+// The light is made of points: near the eye single sparks that flash and go out, clustered in shreds along the tear, further off their
+// mean. Fresh foam is lit by it from below and the water round it takes a deep blue halo. It is added to the water's own colour alone:
+// nothing else is lit. By day the same water, where the plankton are thick, is stained red-brown in rows along the wind (SeaStained), the
+// sign of the night to come.
 #ifndef BOAT_SEA_GLOW_INCLUDED
 #define BOAT_SEA_GLOW_INCLUDED
 
@@ -34,7 +39,8 @@ float GlowSparks(float2 at, float2 dx, float2 dy, float torn)
 {
     float2 pixel = max(abs(dx) + abs(dy), 1e-4);
     float level = max(log2(max(pixel.x, pixel.y) * GlowSparkPixels / GlowSparkCell), 0.0), whole = floor(level), cell = GlowSparkCell * exp2(whole);
-    return lerp(GlowSparksIn(at, pixel, cell, torn, 0.0) + GlowSparksIn(at + 0.37 * cell, pixel, cell * 0.8, torn, 91.0), GlowSparksIn(at, pixel, cell * 2.0, torn, 17.0) + GlowSparksIn(at + 0.61 * cell, pixel, cell * 1.6, torn, 53.0), level - whole) * (1.0 - smoothstep(GlowSparksGone - 1.5, GlowSparksGone, level));
+    return lerp(GlowSparksIn(at, pixel, cell, torn, 0.0) + GlowSparksIn(at + 0.37 * cell, pixel, cell * 0.8, torn, 91.0), GlowSparksIn(at, pixel, cell * 2.0, torn, 17.0)
+        + GlowSparksIn(at + 0.61 * cell, pixel, cell * 1.6, torn, 53.0), level - whole) * (1.0 - smoothstep(GlowSparksGone - 1.5, GlowSparksGone, level));
 }
 
 float GlowRidge(float2 at)

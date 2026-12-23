@@ -7,13 +7,7 @@ public static class MoonSilver
 
     public const float ThinMoon = 0.15f, WholeFrom = 0.5f;
 
-    public static float Strength(string[] args)
-    {
-        int at = System.Array.IndexOf(args, Flag);
-        if (at < 0) return 0f;
-        if (at + 1 < args.Length && float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s)) return Mathf.Clamp01(s);
-        return 1f;
-    }
+    public static float Strength(string[] args) => AllLooks.Strength(args, Flag, most: 1f);
 
     public static float Shown(float strength, float byMoon, float lit) => strength * byMoon * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(ThinMoon, WholeFrom, lit));
 }

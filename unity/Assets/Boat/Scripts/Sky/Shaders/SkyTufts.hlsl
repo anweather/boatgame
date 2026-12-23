@@ -1,9 +1,13 @@
-// The small high clouds as soft tufts under -cloud-fluff (#1546), in place of the thin sheet MidLayer cuts out of a repeating texture (SkyCommon.hlsl): each cell of a grid laid along the wind aloft (_CirrusGrid, whose 360 km every cell's size divides) holds one tuft or none, its place, size, height and thickness its own by the cell's hash, gathered in patches with clear sky between and in faint rows that wander; a tuft is thin at its edge, domed above and flatter below. Three texture reads a sample at most, as the sheet takes.
+// The small high clouds as soft tufts under -cloud-fluff (#1546), in place of the thin sheet MidLayer cuts out of a repeating texture
+// (SkyCommon.hlsl): each cell of a grid laid along the wind aloft (_CirrusGrid, whose 360 km every cell's size divides) holds one tuft or
+// none, its place, size, height and thickness its own by the cell's hash, gathered in patches with clear sky between and in faint rows
+// that wander; a tuft is thin at its edge, domed above and flatter below. Three texture reads a sample at most, as the sheet takes.
 static const float TuftBottom = 5000.0, TuftThick = 350.0, TuftGridPeriod = 360000.0;
 static const float TuftAlong = 480.0, TuftRow = 600.0, TuftStray = 0.45;
 static const float TuftSmallest = 90.0, TuftLargest = 430.0, TuftLonger = 1.15;
 static const float TuftClump = 5000.0, TuftGrain = 12000.0, TuftBow = 15000.0, TuftBowReach = 2400.0, TuftBand = 2000.0, TuftBandWander = 8000.0, TuftBanded = 0.85, TuftFull = 3.2, TuftFades = 5.0;
-static const float TuftWhole = 1.15, TuftTorn = 0.85, TuftFrayed = 0.9, TuftThin = 0.42, TuftPeak = 0.12, TuftBaseLit = 0.22, TuftTopLit = 0.7, TuftPatch = 40000.0, TuftPatchFrom = 0.44, TuftMelt = 0.35;
+static const float TuftWhole = 1.15, TuftTorn = 0.85, TuftFrayed = 0.9, TuftThin = 0.42, TuftPeak = 0.12, TuftBaseLit = 0.22, TuftTopLit = 0.7, TuftPatch = 40000.0;
+static const float TuftPatchFrom = 0.44, TuftMelt = 0.35;
 
 float TuftHash(float2 p)
 {

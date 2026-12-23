@@ -13,13 +13,7 @@ public static class UnderTeal
     public const float BubbleLeast = 0.03f, BubbleSpread = 0.05f;
     public const float SpeckAlpha = 0.45f, StreakLength = 9f;
 
-    public static float Asked(string[] args)
-    {
-        int at = System.Array.IndexOf(args, Flag);
-        if (at < 0) return 0f;
-        if (at + 1 < args.Length && float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s)) return Mathf.Max(0f, s);
-        return 1f;
-    }
+    public static float Asked(string[] args) => CommandLine.Strength(args, Flag, 0f);
 
     public static float Share => Mathf.Clamp01(Strength);
 

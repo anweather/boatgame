@@ -6,7 +6,7 @@ public static class CirrusCombed
 {
     public const string Flag = "-cirrus-combed";
 
-    public static bool On = CommandLine.Has(Flag);
+    public static bool On = AllLooks.Strength(CommandLine.Given, Flag) > 0f;
 
     static readonly int Id = Shader.PropertyToID("_CirrusCombed"), WispsId = Shader.PropertyToID("_CirrusWisps");
     static Task<byte[]> drawing;

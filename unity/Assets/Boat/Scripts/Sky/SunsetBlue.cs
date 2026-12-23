@@ -7,13 +7,7 @@ public static class SunsetBlue
 
     public const float UntintedWhole = 3f, UntintedNone = 12f, Pivot = 0.6f, Deepening = 0.45f, Least = 0.2f, DeepNone = 16f, DeepWhole = 6f, DeepFrom = -1f, DeepGone = -5f;
 
-    public static float Strength(string[] args)
-    {
-        int at = System.Array.IndexOf(args, Flag);
-        if (at < 0) return 0f;
-        if (at + 1 < args.Length && float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s)) return Mathf.Max(0f, s);
-        return 1f;
-    }
+    public static float Strength(string[] args) => AllLooks.Strength(args, Flag);
 
     static float Between(float from, float to, float sunY)
     {

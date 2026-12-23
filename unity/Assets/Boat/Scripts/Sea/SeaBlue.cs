@@ -7,11 +7,5 @@ public static class SeaBlue
 
     public static float Shown = Strength(CommandLine.Given);
 
-    public static float Strength(string[] args)
-    {
-        int at = System.Array.IndexOf(args, Flag);
-        if (at < 0) return 0f;
-        if (at + 1 < args.Length && float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s)) return Mathf.Max(0f, s);
-        return 1f;
-    }
+    public static float Strength(string[] args) => AllLooks.Strength(args, Flag);
 }

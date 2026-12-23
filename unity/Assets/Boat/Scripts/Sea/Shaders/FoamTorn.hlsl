@@ -1,11 +1,19 @@
-// The foam torn from the waves (FoamTorn.cs, -foam-torn, off by default), as the sea's shader draws it from the square SeaFoam.compute's StepTorn keeps (r the foam lying there, g how fresh it is, b the bubbles stirred under it, a what breaks this moment): a crest white along its top in a ragged broken line, soft grey-white streaks dragged from it down the wave's back along the wind and fading along their length, old foam in ragged patches full of holes, and the water round it stained turquoise by the bubbles under it. Every pattern lies still in the water along the two ways nearest the wind's (_SeaStreakA, _SeaStreakB) and turns to soft cover, as much as it would have covered, where a pixel is wider than its pieces.
+// The foam torn from the waves (FoamTorn.cs, -foam-torn, off by default), as the sea's shader draws it from the square SeaFoam.compute's
+// StepTorn keeps (r the foam lying there, g how fresh it is, b the bubbles stirred under it, a what breaks this moment): a crest white
+// along its top in a ragged broken line, soft grey-white streaks dragged from it down the wave's back along the wind and fading along
+// their length, old foam in ragged patches full of holes, and the water round it stained turquoise by the bubbles under it. Every pattern
+// lies still in the water along the two ways nearest the wind's (_SeaStreakA, _SeaStreakB) and turns to soft cover, as much as it would
+// have covered, where a pixel is wider than its pieces.
 #ifndef BOAT_FOAM_TORN_INCLUDED
 #define BOAT_FOAM_TORN_INCLUDED
 
 float4 _FoamTorn;
 
 static const half3 TornWhite = half3(0.7, 0.73, 0.76), TornGrey = half3(0.3, 0.42, 0.53), TornStreak = half3(0.55, 0.68, 0.78), TornStain = half3(0.055, 0.27, 0.42);
-static const float TornMean = 0.548, TornSpread = 0.218, TornLanesMean = 0.3, TornStormMore = 0.7, TornCapArea = 2.5, TornCrowding = 12.0, TornCapLives = 6.0, TornCapsInside = 0.55, TornCapsFrom = 60.0, TornCapsWhole = 130.0, TornLowFrom = 25.0, TornLowWhole = 60.0, TornSpecksFrom = 1.2, TornSpecksWhole = 3.5, TornSpecksLow = 0.25, TornOffCrests = 0.3, TornAfarFrom = 60.0, TornAfarGone = 140.0, TornAfarMany = 9.0, TornAfarManyLow = 60.0, TornAfarTall = 0.4, TornAfarMost = 7.0;
+static const float TornMean = 0.548, TornSpread = 0.218, TornLanesMean = 0.3, TornStormMore = 0.7, TornCapArea = 2.5, TornCrowding = 12.0, TornCapLives = 6.0;
+static const float TornCapsInside = 0.55, TornCapsFrom = 60.0, TornCapsWhole = 130.0, TornLowFrom = 25.0, TornLowWhole = 60.0, TornSpecksFrom = 1.2, TornSpecksWhole = 3.5;
+static const float TornSpecksLow = 0.25, TornOffCrests = 0.3, TornAfarFrom = 60.0, TornAfarGone = 140.0, TornAfarMany = 9.0, TornAfarManyLow = 60.0, TornAfarTall = 0.4;
+static const float TornAfarMost = 7.0;
 
 struct TornPattern
 {
@@ -109,7 +117,8 @@ float TornCapAfarIn(float2 world, float2 deep, float2 level, float depth, float 
         float age = frac(_EffectTime / TornCapLives + GustHash(at + 77.7));
         float ragged = lerp(1.0, smoothstep(0.2, 0.8, GustNoise(float2(across * 1.4 + 5.0, own)) * 0.65 + GustNoise(float2(across * 5.1, own + 0.5)) * 0.35), saturate(1.5 - pixel));
         float edge = saturate(1.0 - across * across / (reach * reach)), rows = high * ragged * sqrt(edge) / pixel;
-        float drawn = saturate((reach - abs(across)) / pixel + 0.5) * saturate(max(rows, 1.0) + 0.2 - abs(away) / depth) * saturate(rows) * lerp(0.25, 0.8, GustHash(at + 91.3)) * smoothstep(0.0, 0.1, age) * (1.0 - smoothstep(0.35 + 0.35 * crowded, 0.6 + 0.35 * crowded, age));
+        float drawn = saturate((reach - abs(across)) / pixel + 0.5) * saturate(max(rows, 1.0) + 0.2 - abs(away) / depth) * saturate(rows)
+            * lerp(0.25, 0.8, GustHash(at + 91.3)) * smoothstep(0.0, 0.1, age) * (1.0 - smoothstep(0.35 + 0.35 * crowded, 0.6 + 0.35 * crowded, age));
         seen = max(seen, drawn);
     }
     return seen;
@@ -142,7 +151,8 @@ float3 TornFoam(float2 still, float2 dx, float2 dy, float4 kept, half3 light, ha
     float froth = 0.0, finest = max(length(dx), length(dy));
     [branch] if (finest < 0.06)
     {
-        float cells = SAMPLE_TEXTURE2D_GRAD(_SeaLace, sampler_SeaDetail, still / 1.7, dx / 1.7, dy / 1.7).g, holes = SAMPLE_TEXTURE2D_GRAD(_SeaLace, sampler_SeaDetail, still.yx / 5.9, dx.yx / 5.9, dy.yx / 5.9).g;
+        float cells = SAMPLE_TEXTURE2D_GRAD(_SeaLace, sampler_SeaDetail, still / 1.7, dx / 1.7, dy / 1.7).g,
+            holes = SAMPLE_TEXTURE2D_GRAD(_SeaLace, sampler_SeaDetail, still.yx / 5.9, dx.yx / 5.9, dy.yx / 5.9).g;
         TornPattern fine = TornAlong(still, dx, dy, float2(0.31, 0.23), 0.57);
         froth = ((0.44 - cells) * 1.1 + (0.44 - holes) * 1.5 + 0.35 * fine.height) * (1.0 - smoothstep(0.02, 0.06, finest));
     }

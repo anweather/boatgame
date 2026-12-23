@@ -9,13 +9,7 @@ public static class FoamTorn
 
     public const float LastsFor = 3f, FreshFor = 1.5f, NowFor = 0.22f, StainFor = 2.6f, AlongSpread = 0.8f, StainSpread = 1.6f, MostSpread = 0.2f, LongShare = 0.35f, ShortShare = 2.6f, NearMore = 0.07f, NearFull = 70f, NearGone = 190f, FarShare = 0.6f, ShortFrom = 30f, ShortWhole = 11f;
 
-    public static float Strength(string[] args)
-    {
-        int at = System.Array.IndexOf(args, Flag);
-        if (at < 0) return 0f;
-        if (at + 1 < args.Length && float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s)) return Mathf.Max(0f, s);
-        return 1f;
-    }
+    public static float Strength(string[] args) => AllLooks.Strength(args, Flag);
 
     static float Left(float dt, float lasts) => Mathf.Pow(1f / 3f, dt / lasts);
 

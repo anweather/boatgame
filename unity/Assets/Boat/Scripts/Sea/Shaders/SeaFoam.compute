@@ -51,7 +51,8 @@ float FoldOf(float2 x0, float spacing, bool torn, out float unweighed)
         float4 A = _SeaWaveSetA[i];
         float fade = saturate((6.2831853 / A.z / spacing - 2.0) * 0.5);
         float plain = fade;
-        if (torn) fade *= lerp(_TornShort.x, _TornShort.y, smoothstep(_TornShort.z, _TornShort.w, A.z)) * lerp(1.0, pow(saturate(dot(A.xy, _TornSpread.xy)), 2.0), smoothstep(0.5 * _TornShort.z, _TornShort.z, A.z));
+        if (torn) fade *= lerp(_TornShort.x, _TornShort.y, smoothstep(_TornShort.z, _TornShort.w, A.z)) * lerp(1.0, pow(saturate(dot(A.xy, _TornSpread.xy)), 2.0),
+            smoothstep(0.5 * _TornShort.z, _TornShort.z, A.z));
         if (max(fade, plain) <= 0.0) continue;
         float4 B = _SeaWaveSetB[i];
         float f = A.z * dot(A.xy, x0) - B.y;
@@ -94,7 +95,8 @@ void Step(uint3 id : SV_DispatchThreadID)
     int n = (int)_Window.w;
     float2 old = 0.0;
     if (from.x >= 1 && from.y >= 1 && from.x < n - 1 && from.y < n - 1)
-        old = _Prev.SampleLevel(sampler_LinearClamp, (from + 0.5 - _Drift.xy) / n, 0) * (1.0 - 4.0 * spread) + spread * (_Prev[from + int2(1, 0)] + _Prev[from - int2(1, 0)] + _Prev[from + int2(0, 1)] + _Prev[from - int2(0, 1)]);
+        old = _Prev.SampleLevel(sampler_LinearClamp, (from + 0.5 - _Drift.xy) / n, 0) * (1.0 - 4.0 * spread)
+            + spread * (_Prev[from + int2(1, 0)] + _Prev[from - int2(1, 0)] + _Prev[from + int2(0, 1)] + _Prev[from - int2(0, 1)]);
     float lasts = lerp(1.0, lerp(_Streaking.z, _Streaking.y, onLine), _Streaking.x);
     float laid = fold * _Foaming.z;
     _Next[id.xy] = float2(min(old.x * pow(abs(_Foaming.w), lasts) + laid, 1.5), min(old.y * _Fresh.x + laid, 1.0));

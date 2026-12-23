@@ -1,4 +1,7 @@
-// The clear air the clouds' march strides through without asking for a cloud (#1647): over a place's highest cloud, between the low clouds' tops and the thin sheet at 5,000 m, and between the heaps where the clouds' map says none can stand in air as damp as it is there (CloudNeeds.cs, the ceilings' third and fourth channels). Every answer errs toward "there may be cloud", and the steps taken stay where they were, so a ray meets the same cloud at the same places and only the asking is saved.
+// The clear air the clouds' march strides through without asking for a cloud (#1647): over a place's highest cloud, between the low
+// clouds' tops and the thin sheet at 5,000 m, and between the heaps where the clouds' map says none can stand in air as damp as it is
+// there (CloudNeeds.cs, the ceilings' third and fourth channels). Every answer errs toward "there may be cloud", and the steps taken stay
+// where they were, so a ray meets the same cloud at the same places and only the asking is saved.
 #ifndef BOAT_CLEAR_AIR
 #define BOAT_CLEAR_AIR
 
@@ -117,7 +120,9 @@ float StepAt(float t, float scale)
 
 float StrideAt(float ds, bool inFarBand, int empty, float jitter, int i)
 {
-    return !inFarBand && empty >= EmptyBeforeStriding ? max(ds, min(ds * (_CloudFluff > 0.0 ? FluffStride * (1.0 - FluffStrideJitter * 0.5 + FluffStrideJitter * frac(jitter + i * 0.618034)) : EmptyStride), EmptyStrideMost)) : ds;
+    return !inFarBand && empty >= EmptyBeforeStriding
+        ? max(ds, min(ds * (_CloudFluff > 0.0 ? FluffStride * (1.0 - FluffStrideJitter * 0.5 + FluffStrideJitter * frac(jitter + i * 0.618034)) : EmptyStride),
+        EmptyStrideMost)) : ds;
 }
 
 float3 AlongRay(float3 o, float3 d, float3 camera, float t)
