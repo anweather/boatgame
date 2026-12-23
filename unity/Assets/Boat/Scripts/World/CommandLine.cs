@@ -237,6 +237,7 @@ public static class CommandLine
         new("-storm-line-only", "sky", "off", "#1293"),
         new("-storm-village", "player", "unset: no storm brought (a lead of 600 s when given)"),
         new("-sunset-blue", "sky", "off: the low sun's sky and darks as before (a number after it: the strength, 1 when none)", "#1549"),
+        new("-moon-silver", "sky", "off: a moonlit night as before (a number after it: the strength from 0 to 1, 1 when none)", "the moonlit night look"),
         new("-torch-rain-out", "land", "60 s (Torches.RainOutDefault)"),
         new("-tour", "measure", "off"),
         new("-tour-from", "measure", "unset: 0"),
