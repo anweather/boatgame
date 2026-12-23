@@ -93,7 +93,7 @@ public static class Program
             eye = A(eye), at = A(at), water = scene.WaterLevel, lo = A(scene.lo), hi = A(scene.hi),
             canopies = scene.canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(),
             lamps = LampsOf(scene.lamps), row = scene.Row, cut = !float.IsNaN(ask.cut),
-            rooms = scene.storeys.Select(r => (r.room, r.world, r.turn, far: Vector3.Distance(r.world((r.room.lo + r.room.hi) * 0.5f), eye))).Where(r => scene.Row || r.far < LitTo).OrderBy(r => r.far).Take(Rooms).Select(r => RoomSaid(r.room, r.world, r.turn)).ToArray(),
+            rooms = scene.storeys.GroupBy(r => r.building).Select(b => (storeys: b.ToList(), far: b.Min(r => Vector3.Distance(r.world((r.room.lo + r.room.hi) * 0.5f), eye)))).Where(b => scene.Row || b.far < LitTo).OrderBy(b => b.far).SelectMany(b => b.storeys).Take(Rooms).Select(r => RoomSaid(r.room, r.world, r.turn)).ToArray(),
         });
         return 0;
     }

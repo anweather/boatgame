@@ -14,7 +14,7 @@ against the guide (`docs/design/cities/stilt/architecture.md`, `materials.md`, `
 | a steep nipa roof, 7.1 m to the ridge | steep, yes; higher: about 8 to 9.5 m from the mud |
 | a porch on some | on all; the household's work is on it |
 | crab pots under one in two, a rain barrel under the eaves | yes; the barrel is a jar with a pole gutter |
-| the inn: the widest, a verandah across its front, a curved roof, its sign a cup | yes; its beds and hearth are not laid yet |
+| the inn: the widest, a verandah across its front, a curved roof, its sign a cup | yes; inside, two beds under nets along the back, the hearth in the middle, tables, the keeper's loft |
 
 Four forms: low or a flight up, gable or long side to the boardwalk. Ours: the sagging ridge, its crossed horns, the propped shutters.
 
@@ -67,7 +67,7 @@ Its door is a cloth, not a leaf. A tall sailor ducks.
 | root stools, a hearth, candles | yes; lamps for the candles |
 | it carries only the heron | yes, on its tip |
 
-Ours: the lookout between its two roofs, and the steep stair to it.
+Ours: the lookout between its two roofs, the well in the deck's middle with the flood post in it, and the stair that winds round it to the lookout (`inside/README.md`).
 
 ## What they cost
 

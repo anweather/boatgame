@@ -1,4 +1,4 @@
-// The stilt quarter's plan drawn without the Editor (docs/design/studies/city-from-ground/quarters/stilt/plan.md): its plan sheet from above on the flats' heights at a state of the tide, the boardwalks by rank, every building tinted by its kind with a white dot at its door's side, and its list: ways, levels, buildings, households, people and any clash. Usage: stilt-quarter <plan png> [low].
+// The stilt quarter's plan drawn without the Editor (docs/design/studies/city-from-ground/quarters/stilt/plan.md): its plan sheet from above on the flats' heights at a state of the tide, the boardwalks by rank, every building tinted by its kind with a white dot at its door's side, and its list: ways, levels, buildings, households, people and any clash. Usage: stilt-quarter <plan png> [low], or stilt-quarter rooms [a name]: every room, what stands in it and where, in its building's own frame.
 using System;
 using System.Linq;
 using UnityEngine;
@@ -8,8 +8,24 @@ public static class StiltQuarterTool
 {
     public const float FromX = 150f, FromZ = 116f, ToX = 336f, ToZ = 288f, Step = 0.2f;
 
+    static int Rooms(string named)
+    {
+        foreach (var (b, _, people) in StiltGround.Plan.buildings)
+        {
+            if (!b.household.name.Contains(named)) continue;
+            var r = SettlementKinds.Make(b, CottageDress.Below(b, StiltGround.HeightAt));
+            var mesh = new KitMesh();
+            mesh.AddInside(r, Vector3.zero, Quaternion.identity);
+            Console.WriteLine($"{b.household.name}: {b.kit}, {b.household.use}, {people} people, at {b.at.x:0.0},{b.at.y:0.0} facing {b.front.x:0.00},{b.front.y:0.00}, {b.wide:0.0} x {b.deep:0.0}{(b.sideOn ? ", side on" : "")}, door at {r.doors[0].at.x:0.00},{r.doors[0].at.z:0.00}, {r.rests.Where(q => q.lying).Sum(q => q.takes)} beds, {mesh.Triangles} triangles{(StiltInside.LeftOut(b).Count > 0 ? ", LEFT OUT: " + string.Join(", ", StiltInside.LeftOut(b)) : "")}");
+            foreach (var l in r.storeys) Console.WriteLine($"    lit {l.lo.x:0.0},{l.lo.y:0.0},{l.lo.z:0.0} to {l.hi.x:0.0},{l.hi.y:0.0},{l.hi.z:0.0}, windows {string.Join(" ", l.windows.Select(q => $"({q.at.x:0.0}, {q.at.y:0.0}, {q.at.z:0.0})"))}, fire {l.fire}, lamp {l.lamp}");
+            if (named != "") foreach (var (type, front, faces) in r.placedAt) Console.WriteLine($"    {type} at {front.x:0.00},{front.y:0.00},{front.z:0.00} facing {faces.x:0},{faces.z:0}");
+        }
+        return 0;
+    }
+
     public static int Run(string[] args)
     {
+        if (args.Length > 1 && args[1] == "rooms") return Rooms(args.Length > 2 ? args[2] : "");
         string into = args.Length > 1 ? args[1] : "stilt-quarter.png", key = args.Length > 2 && args[2] == "low" ? StiltQuarter.LowKey : StiltQuarter.Key;
         var plan = (key == StiltQuarter.Key ? StiltGround.Plan : StiltGround.PlanLow);
         Console.WriteLine($"{plan.buildings.Count} buildings, {plan.buildings.Count(b => b.people > 0)} households, {plan.People} people, {plan.ways.Count} ways, {plan.ways.Sum(w => w.Length):0} m of them");

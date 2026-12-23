@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // The kinds of building the stilt quarter needs to work as a town (docs/design/studies/city-from-ground/quarters/stilt/town/kinds.md), beside StiltQuarterKit and of the same parts (StiltParts): the rain house (a nipa roof turned over like an open hand, its water run down into a staved cistern with spouts and a bench round it), the smokehouse (blind mud walls, a louvred ridge), the bark tannery (vats under a long roof on poles and tall racks of red cloth behind), the canoe yard (a hull on its cradle under a high roof like a hull turned over, open to the water at its back), the watch (a hut on four raking legs with a stair, a shell bell and a beacon) and the long house (three gables over one verandah, the works' crews' home). The front, z = 0, is the side on the boardwalk; y = 0 is the building's own floor, h.floor over the sea at high water.
@@ -441,7 +442,8 @@ public static class StiltTownKit
         foreach (var p in front) StiltParts.Framed(r, true, zf, -1, p, p.y > 0.3f, 20f + 30f * U(seed, (int)(p.x * 7f), 7241), seed);
         foreach (var p in front)
             if (p.y > 0f && p.y < 0.3f) StiltParts.Slat(r, p.x < mid ? Tannin : CityLooks.OldLimewash, new Vector3(p.Middle, p.high, zf - 0.12f), new Vector3(p.Middle, 0.2f, zf - 0.17f), 0.92f, 0.03f, Vector3.back);
-        StiltParts.Daubed(r, true, x0, x1, zb, 1, 0f, top, Mud, 0f, new List<StiltParts.Hole> { new(x0 + bay * 0.5f, 0.9f, 0.9f, 0.8f), new(x1 - bay * 0.5f, 0.9f, 0.9f, 0.8f) }, seed + 1);
+        var back = new List<StiltParts.Hole> { new(x0 + bay * 0.5f, 0.9f, 0.9f, 0.8f), new(x1 - bay * 0.5f, 0.9f, 0.9f, 0.8f) };
+        StiltParts.Daubed(r, true, x0, x1, zb, 1, 0f, top, Mud, 0f, back, seed + 1);
         for (int s = 0; s < 2; s++) StiltParts.Daubed(r, false, zf, zb, s == 0 ? x0 : x1, s == 0 ? -1 : 1, 0f, top, Mud, 0f, new List<StiltParts.Hole> { new((zf + zb) * 0.5f, 0.9f, 0.95f, 0.8f) }, seed + 2 + s);
         for (int s = 0; s < 2; s++)
         {
@@ -488,6 +490,13 @@ public static class StiltTownKit
         float body = KitRecipe.Body + 0.12f;
         Entered(r, mid, 1.05f, Head, zf - 0.07f, new Vector3(x0 + body, 0f, zf + 0.12f + body), new Vector3(x1 - body, Head, zb - body), true);
         TimberParts.Hang(r, CityLooks.WornPlank, mid, zf + 0.08f + TimberParts.LeafThick, 1.05f, Head, 0f, zf - 0.07f, 1, false);
+        var side = new StiltParts.Hole((zf + zb) * 0.5f, 0.9f, 0.95f, 0.8f);
+        var windows = front.Skip(1).Select(o => (StiltRoom.Front, o)).Concat(back.Select(o => (StiltRoom.Back, o))).Append((StiltRoom.Left, side)).Append((StiltRoom.Right, side)).ToList();
+        StiltInside.Furnish(r, h, () =>
+        {
+            StiltInside.Long(r, h, x0, zf, x1, zb, mid, 1.05f, top, windows);
+            return StiltInside.Left();
+        });
         r.Block(SolidShape.Box, Mud, new Vector3(x0, 0f, zf), new Vector3(x1, top, zb));
         for (int b = 0; b < 3; b++) r.Block(SolidShape.Prism, Nipa, new Vector3(x0 + bay * b - 0.1f, top - 0.2f, 0f), new Vector3(x0 + bay * (b + 1f) + 0.1f, top + h.rise, d));
     }

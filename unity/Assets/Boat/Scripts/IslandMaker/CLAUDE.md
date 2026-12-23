@@ -66,8 +66,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   its ground `City/Grounds/StiltGround`, at two states of the tide by two keys (`stilt-quarter`, `stilt-quarter-low`: what floats
   lies on the water or the mud, `StiltQuarterPlan.Afloat`); its kinds `City/StiltQuarterKit` over `City/StiltParts`, its boardwalks,
   boats and life `City/StiltQuarterWorks`. A plan over water gives its walked boards as `SettlementPlan.decks` (`DeckAt`).
-  `SettlementKinds` finds the kit that makes a plan's building, the fjord town's or this one. `StiltQuarterTests`; tool
-  `stilt-quarter <plan png> [low]`. The detail: `../../../../docs/building-kit.md`, "The stilt quarter's kinds".
+  `SettlementKinds` finds the kit that makes a plan's building, the fjord town's or this one. Its rooms: `City/StiltInside` (where each thing stands), `StiltThings`,
+  `StiltTrades`, `StiltHeart` (the temple's middle); `StiltInsideTests`. `StiltQuarterTests`; tool
+  `stilt-quarter <plan png> [low]`, `stilt-quarter rooms [name]`. The detail: `../../../../docs/building-kit.md`, "The stilt quarter's kinds".
 - **The ways feet wear** (#1616, from the trial #1320): `WornNet.Lay(WayField, doors, WayWalker)` (`City/Villages/WornNet.cs`)
   for any maker. `WayField` is what it is handed: the bounds, the height, how hard a place is to go over (`Closed` or a
   multiple), where the ways lead, the walls and fences none crosses and the retaining walls a flight can climb. It gives
