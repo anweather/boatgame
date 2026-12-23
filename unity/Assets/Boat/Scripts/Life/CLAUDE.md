@@ -39,6 +39,11 @@ from its needs and is fixed by the seed, the hour and the clock.
   out once a flock a frame (`Colony.Now`) and handed to `At`, every bird where it was (`core/Tests.Life/ColonySharedSumsTests.cs`
   holds the sums of before); a flying bird keeps apart from at most five of its colony (`Colony.Neighbour`), not all of
   it; and a bird not drawn is worked out only every 8th frame, staggered by bird (`Birds.UnseenEvery`).
+- **The alarm's circles fly over the hill and the trees (#1590):** a hunted roost's rings are 10 to 38 m wide, each at
+  least a tree's height over the highest ground within it (`Colony.RingsOverTheTrees`, worked out once with the colony,
+  across the cores; `Treetops` by what grows there: palms, the grown home's forest, a made island's canopy), and a bird
+  rises faster than it goes out. `core/Tests.Life/RoostCircleTests.cs` holds the ground on 20 seeds and the crowns on 2
+  (the other 18 long).
 - Their cries: `../Sound/CLAUDE.md`.
 
 Check:

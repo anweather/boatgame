@@ -98,7 +98,11 @@ public sealed class Colony
         {
             hunter.quarry = quarry;
             foreach (var c in into)
-                if (c.island == island && !c.kind.hunter) c.hunter = hunter;
+                if (c.island == island && !c.kind.hunter)
+                {
+                    c.hunter = hunter;
+                    c.RingsOverTheTrees();
+                }
         }
     }
 
@@ -214,14 +218,39 @@ public sealed class Colony
         float alarm = shared.alarm;
         alarm *= Mathf.SmoothStep(0f, 1f, (260f - new Vector2(now.at.x - roost.x, now.at.z - roost.z).magnitude) / 220f);
         if (alarm <= 0.01f) return now;
-        float wide = Mathf.Lerp(10f, 38f, Seeded.Unit(seed, bird + 1, 16));
+        float wide = Mathf.Lerp(RingLeast, RingMost, Seeded.Unit(seed, bird + 1, 16));
         float turn = (float)(clock * (kind.speed * 1.2f / wide) % (Mathf.PI * 2.0)) * (Seeded.Unit(seed, bird + 1, 19) < 0.5f ? 1f : -1f) + Seeded.Unit(seed, bird + 1, 17) * Mathf.PI * 2f;
-        var up = new Vector3(roost.x + Mathf.Cos(turn) * wide, roost.y + Mathf.Lerp(8f, 30f, Seeded.Unit(seed, bird + 1, 18)), roost.z + Mathf.Sin(turn) * wide);
+        var up = new Vector3(roost.x + Mathf.Cos(turn) * wide, RingFloor(wide) + Mathf.Lerp(RingLow, RingHigh, Seeded.Unit(seed, bird + 1, 18)), roost.z + Mathf.Sin(turn) * wide);
+        float height = Mathf.Lerp(now.at.y, up.y, alarm * (2f - alarm));
         now.at = Vector3.Lerp(now.at, up, alarm);
+        now.at.y = height;
         now.doing = BirdDoing.Alarmed;
         now.perched = false;
         now.diving = false;
         return now;
+    }
+
+    const float RingLeast = 10f, RingMost = 38f, RingLow = 8f, RingHigh = 30f, RingStep = 4f, RingSample = 5f, CrownReach = 8f, OverTheTrees = 2f;
+
+    float[] highestWithin;
+
+    static float Treetops(IslandPlan island) => island.made != null ? ForestTrees.Tallest : island.Grown != null ? GrownForest.TallTallest : PalmGroves.Tallest * 1.2f;
+
+    float RingFloor(float wide) => Mathf.Max(roost.y, highestWithin[(int)(wide / RingStep)] + Treetops(island) + OverTheTrees - RingLow);
+
+    void RingsOverTheTrees()
+    {
+        int rings = (int)(RingMost / RingStep) + 1, half = Mathf.CeilToInt((rings * RingStep + CrownReach) / RingSample), across = half * 2 + 1;
+        var heights = new float[across * across];
+        Vector2 Off(int k) => new Vector2(k % across - half, k / across - half) * RingSample;
+        GridRows.Each(heights.Length, k =>
+        {
+            if (Off(k).magnitude <= rings * RingStep + CrownReach) heights[k] = island.Height(new Vector2(roost.x, roost.z) + Off(k));
+        });
+        highestWithin = new float[rings];
+        for (int ring = 0; ring < rings; ring++)
+            for (int k = 0; k < heights.Length; k++)
+                if (Off(k).magnitude <= (ring + 1) * RingStep + CrownReach) highestWithin[ring] = Mathf.Max(highestWithin[ring], heights[k]);
     }
 
     public float Hunt => 75f + 45f * Seeded.Unit(seed, 0, 5);
