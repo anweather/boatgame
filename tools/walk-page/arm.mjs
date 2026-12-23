@@ -19,7 +19,7 @@ const rand = (seed) => () => {
 
 export async function peopled(key, page = join(here, 'page')) {
   const from = (f) => import(pathToFileURL(join(resolve(page), f))), textsIn = (folder) => readdirSync(folder).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(readFileSync(join(folder, f), 'utf8')));
-  const { Folk } = await from('people.js'), { Life } = await from('life.js'), manners = await from('manners.js').catch(() => null), place = places.find((p) => p.key === key), town = await townOf(key), shared = await Folk.opened(textsIn(join(here, 'people')));
+  const { Folk } = await from('people.js'), { Life } = await from('life.js'), manners = await from('manners.js'), place = places.find((p) => p.key === key), town = await townOf(key), shared = await Folk.opened(textsIn(join(here, 'people')));
   if (!town?.facts.life) return null;
   const folk = place.folk ? shared.with(...(await Folk.unpacked(textsIn(join(here, 'people', place.folk))))) : shared, ground = groundIn(town), life = new Life(folk, town, ground), free = life.free, floor = ground.floor.bind(ground), kept = ground.held.bind(ground);
   life.free = function (x, y, z) {
@@ -49,7 +49,7 @@ export async function walkedAt(key, many, page) {
     out.tries++;
     body.at = [...from];
     body.kept = body.home = [...from];
-    const pace = how === 'walks' ? 1.4 : how === 'runs' ? 4 : how === 'backs' ? 1.1 : 0, slides = manners ? new manners.Slides() : null, long = how === 'stands' ? 9 : how === 'runs' ? 3 : 5.5;
+    const pace = how === 'walks' ? 1.4 : how === 'runs' ? 4 : how === 'backs' ? 1.1 : 0, slides = new manners.Slides(), long = how === 'stands' ? 9 : how === 'runs' ? 3 : 5.5;
     let clock = clock0, was = [...body.at], least = 9, stuck = 0, way = null, wrong = { wall: 0, water: 0, other: 0 }, went = 0;
     for (let t = 0; t < long; t += dt) {
       clock += dt;
@@ -58,14 +58,10 @@ export async function walkedAt(key, many, page) {
       const wish = [way.x * pace, way.z * pace];
       was = [...body.at];
       p.ground.ready(body.at[0], body.at[2]);
-      body.step(dt, wish[0] * dt, wish[1] * dt, false);
-      const eye = [body.at[0], body.at[1] + 1.6, body.at[2]], plain = [...body.at];
-      if (slides) slides.step(body, eye, wish, dt, life.all, was);
-      else {
-        const off = life.keepsOff(body.at);
-        if (off) body.move(off[0] * Math.min(1, dt * 22), off[1] * Math.min(1, dt * 22));
-      }
-      eye[0] = body.at[0], eye[1] = body.at[1] + 1.6, eye[2] = body.at[2];
+      const by = slides.bent(body, 1.6, wish, dt, life.all), alone = Object.assign(Object.create(Object.getPrototypeOf(body)), body, { at: [...body.at] });
+      alone.step(dt, wish[0] * dt, wish[1] * dt, false);
+      body.step(dt, by[0] * dt, by[1] * dt, false);
+      const eye = [body.at[0], body.at[1] + 1.6, body.at[2]], plain = alone.at;
       const vel = body.at.map((v, i) => (v - was[i]) / dt), shown = life.step(dt, clock, eye, [{ at: [...body.at], vel, low: 1.6 }], 7);
       let close = 9;
       for (const f of shown) {
@@ -77,7 +73,7 @@ export async function walkedAt(key, many, page) {
         if (far < least) least = far;
         if (far < out.least) out.closest = { how, who: f.frame.name, n, t: Number(t.toFixed(1)), at: body.at.map((v) => Number(v.toFixed(1))) };
         if (far < out.least) out.least = far;
-        if (!f.headless && far > (manners ? 0.35 : 0)) out.most = Math.max(out.most, (0.25 * f.size) / (2 * Tall * far));
+        if (!f.headless && far > 0.35) out.most = Math.max(out.most, (0.25 * f.size) / (2 * Tall * far));
       }
       const gone = Math.hypot(body.at[0] - was[0], body.at[2] - was[2]);
       went = pace && gone < pace * dt * 0.15 && close < 1.3 && Math.hypot(plain[0] - was[0], plain[2] - was[2]) > pace * dt * 0.5 && (await opens)(body, wish) ? went + dt : 0;
@@ -94,7 +90,7 @@ export async function walkedAt(key, many, page) {
     }
     out.near.push(Number(least.toFixed(3)));
     out.stuck += stuck;
-    if (slides && [...slides.of.values()].some((o) => o.least < 0)) out.through++;
+    if (slides.least > 1) out.through++;
     for (const k in wrong) out[k] += wrong[k];
     const b = (out.by[how] ??= { tries: 0, least: 9, stuck: 0 });
     b.tries++, (b.least = Math.min(b.least, least)), (b.stuck += stuck);

@@ -36,7 +36,8 @@ await page.evaluate(async ({ rate, lost, many, t, to, begin }) => {
       all.forEach((o, i) => {
         const phase = (now + i * 1.7) % 9, pace = now < 0.6 ? 0 : phase < 5 ? 1.4 : phase < 6.6 && i === 0 ? 3.6 : phase > 8 ? 0 : 1.2, turn = a + 0.35 * Math.sin(now * 0.5 + i * 2);
         for (const c of w.solid.near(o.b.at[0], o.b.at[2], 2.5)) if (!c.solid) w.drawn.near(c, w.solid);
-        o.b.step(part, Math.sin(turn) * pace * part, Math.cos(turn) * pace * part, false);
+        const [bx, bz] = (o.slides ??= new Slides()).bent(o.b, 1.6, [Math.sin(turn) * pace, Math.cos(turn) * pace], part, life.all);
+        o.b.step(part, bx * part, bz * part, false);
         o.yaw = turn + (pace ? 0.3 * Math.sin(now * 1.1 + i) : 1.2 * Math.sin(now * 0.9 + i));
         o.high += (o.b.at[1] - o.high) * (1 - Math.exp(-part * 13));
         if (pace === 0 && !o.greeted) o.greeted = ++o.waves;
@@ -66,11 +67,6 @@ await page.evaluate(async ({ rate, lost, many, t, to, begin }) => {
       eye.step(part, (dx / far) * go * part, (dz / far) * go * part, false);
       life.hour(t > 0.7 ? 'dusk' : 'noon', eye.at, now + 9000);
       w.figures_ = life.step(part, now + 9000, eye.at, [{ at: eye.at, vel: [0, 0, 0] }, ...all.filter((o) => o.f.at).map((o) => ({ at: o.f.at, vel: o.f.vel }))], 90);
-      for (const o of all) {
-        const was = o.stoodAt ?? [...o.b.at];
-        (o.slides ??= new Slides()).step(o.b, [o.b.at[0], o.b.at[1] + 1.6, o.b.at[2]], [(o.b.at[0] - was[0]) / part, (o.b.at[2] - was[2]) / part], part, life.all, was);
-        o.stoodAt = [...o.b.at];
-      }
       w.lens = { mid, high: (w.lens?.high ?? eye.at[1]) + (eye.at[1] - (w.lens?.high ?? eye.at[1])) * 0.12 };
     }
     if (!draw) return;

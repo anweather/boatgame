@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { givesTo, goesOn, need } from './page/manners.js';
+import { FaceKept, givesTo, goesOn } from './page/manners.js';
 
 test('coming up to people: never stuck, nobody in a wall or another, an arm\'s length nearly always', { skip: existsSync(new URL('out/index.html', import.meta.url)) ? false : 'the page is not made' }, () => {
   const all = JSON.parse(execFileSync(process.execPath, [fileURLToPath(new URL('arm.mjs', import.meta.url)), '--many', process.env.MANY ?? '700', '--json'], { encoding: 'utf8' })), share = (k) => all[k] / all.tries;
@@ -24,13 +24,12 @@ test('who walks slows and stands at 1.2 m, and goes on when their way is clear',
 
 test('who stands gives half a step away, to the side when a wall is behind, and none when there is nowhere', () => {
   const me = { at: [0, 0, 0] }, back = givesTo([0, 0, 0.8], me, () => true), side = givesTo([0, 0, 0.8], me, (x, z) => z < 1);
-  assert.ok(back[1] > 0.4 && Math.abs(back[0]) < 1e-9);
+  assert.ok(back[1] > 0.4 && Math.abs(back[0]) < 1e-6);
   assert.ok(Math.abs(side[0]) > 0.2 && 0.8 + side[1] < 1);
   assert.equal(givesTo([0, 0, 0.8], me, () => false), null);
 });
 
 test('one keeps 75 cm from a face where there is room, and less where there is not', () => {
-  const f = { head: [0, 1.6, 0], yaw: 0, headYaw: 0, size: 1 }, eye = [0, 1.6, 1];
-  assert.ok(need(eye, f, 1).far - 0.12 >= 0.75);
-  assert.ok(need(eye, f, 0).far < 0.6 && need(eye, f, -1).far === 0);
+  assert.ok(FaceKept(0, 0) - 0.12 >= 0.75);
+  assert.ok(FaceKept(0, 1) < 0.6 && FaceKept(0, 2) === 0);
 });

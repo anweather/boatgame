@@ -2,9 +2,9 @@
 import { Lettering } from './letters.js';
 import { Cloth } from './cloth.js';
 import { Moments, Rare, Song, sungWords, wordsAt } from './moments.js';
-import { Steps, lastsFor, nameOf } from './words.js';
+import { lastsFor, nameOf } from './words.js';
 import { turnTo } from './friends.js';
-import { CityMurmur$, Murmur$ } from './rules.js';
+import { CityMurmur$, Murmur$, WordsLaid$ } from './rules.js';
 
 const Dozing = { name: 'chin in hand, on a seat', speaks: false };
 const Reach = 5, Leaves = 7, Hears = 14, Answers = 3, Rests = 40, Waits = 10, Every = Math.PI * 2;
@@ -24,7 +24,7 @@ export function syllables(word) {
 }
 
 export function beatsOf(text, m, own, seed = 0) {
-  const made = Murmur$.Beats(text, Object.assign(CityMurmur$.make(), m), m.pitch + own, (n) => unit(seed, n, Murmur$.Salt)), all = text.split(' ').filter(Boolean).map((raw) => ({ raw, s: syllables(raw) })), said = all.filter((w) => w.s.length), seconds = Murmur$.Seconds(made) || m.before;
+  const made = Murmur$.Beats(text, Object.assign(CityMurmur$.fresh(), m), m.pitch + own, (n) => unit(seed, n, Murmur$.Salt)), all = text.split(' ').filter(Boolean).map((raw) => ({ raw, s: syllables(raw) })), said = all.filter((w) => w.s.length), seconds = Murmur$.Seconds(made) || m.before;
   const beats = made.map((b, i) => {
     const { at, seconds, pitch, loud } = b;
     if (b.word < 0) return { at, seconds, pitch, loud, vowel: 'm', head: '', tail: '', through: 0, last: made[i + 1]?.word !== -1 };
@@ -415,7 +415,7 @@ class Talking {
     this.captioned = says;
     at.classList.toggle('on', !!says);
     if (!says) return;
-    at.style.setProperty('--much', Steps[size]);
+    at.style.setProperty('--much', WordsLaid$.Sizes[size]);
     at.children[0].textContent = says.name;
     at.children[1].textContent = says.text;
   }
@@ -450,7 +450,7 @@ class Talking {
     m.over = Infinity;
     this.tells([this.life.now, v.i, line, Math.round(((Date.now() / 1000) % 86400) * 100) / 100]);
     this.makes(v, this.data.lines[line], wait, (made) => {
-      const lasts = lastsFor(made.words, made.seconds);
+      const lasts = lastsFor(this.data.lines[line], made.seconds);
       this.words.says(v, made.page, lasts);
       this.under = { text: this.data.lines[line], name: nameOf(v, window.walk.drawn.town.facts.who?.[v.n]), until: performance.now() + lasts * 1000 };
       this.begins(v, made.seconds, way);

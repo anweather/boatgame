@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The people of a village are solid to the player on foot (-people-make-way, -village-weather), an arm's length off (D50): whoever draws them says where those near this eye stand and where their faces are (Stand), and the player's own step is bent round them (Step). With room it ends no nearer than keeps the eye Arm from a face; where the step then gets nowhere, though there is a way beyond, the room is given up a little at a time, first to Round from middle to middle and at the very last altogether, so that nobody stops the player. It slides along them, never pushes the player about, and is left to the bit as it was when nobody is there.
-public static class SolidFolk
+// The people of a village are solid to the player on foot (-people-make-way, -village-weather), an arm's length off (D50): whoever draws them says where those near this eye stand and where their faces are (Stand), and the player's own step is bent round them (Step). With room it ends no nearer than keeps the eye Arm from a face; where the step then gets nowhere, though there is a way beyond, the room is given up a little at a time, first to Round from middle to middle and at the very last altogether, so that nobody stops the player. It slides along them, never pushes the player about, and is left to the bit as it was when nobody is there. One walker is a SolidWalk; SolidFolk is this machine's own player's.
+public sealed class SolidWalk
 {
     public const float Round = 0.46f, HighApart = 1.4f, Near = 5f, Arm = 0.75f, Nose = 0.12f, Spare = 0.04f, Closest = 0.56f, SlidesLeast = 0.8f;
-    public const float GivesUp = 0.16f, TakesBack = 1.2f, Patience = 0.1f, SlowShare = 0.3f;
+    public const float GivesUp = 0.16f, TakesBack = 1.2f, Patience = 0.1f, SlowShare = 0.3f, BacksOut = 2f;
 
     sealed class Whose
     {
@@ -21,13 +21,13 @@ public static class SolidFolk
         public bool turned, met;
     }
 
-    static readonly Dictionary<object, Whose> stand = new();
-    static Vector3 before, wished;
-    static bool stepped;
+    readonly Dictionary<object, Whose> stand = new();
+    Vector3 before, wished;
+    bool stepped;
 
-    public static bool Any => stand.Count > 0;
+    public bool Any => stand.Count > 0;
 
-    public static void Stand(object whose, List<Vector3> at, List<FaceNear> faces = null)
+    public void Stand(object whose, List<Vector3> at, List<FaceNear> faces = null)
     {
         if (at == null || at.Count == 0)
         {
@@ -40,7 +40,7 @@ public static class SolidFolk
         if (w.room.Length < at.Count) System.Array.Resize(ref w.room, at.Count);
     }
 
-    public static void Forget()
+    public void Forget()
     {
         stand.Clear();
         stepped = false;
@@ -54,7 +54,15 @@ public static class SolidFolk
 
     static float BodyKept(float given) => Round * Mathf.Clamp01(2f - given);
 
-    public static Vector3 Step(Vector3 at, Vector3 step, float dt = 1f / 60f, float eyeUp = 1.6f, System.Func<Vector3, bool> wayBeyond = null)
+    public float Given(object whose)
+    {
+        float most = 0f;
+        if (stand.TryGetValue(whose, out var w))
+            for (int i = 0; i < w.at.Count; i++) most = Mathf.Max(most, w.room[i].given);
+        return most;
+    }
+
+    public Vector3 Step(Vector3 at, Vector3 step, float dt = 1f / 60f, float eyeUp = 1.6f, System.Func<Vector3, bool> wayBeyond = null)
     {
         if (stand.Count == 0) return step;
         float wish = new Vector2(step.x, step.z).magnitude;
@@ -83,20 +91,20 @@ public static class SolidFolk
                     if (w.faces != null)
                     {
                         var f = w.faces[i];
-                        step = About(at, step, f.at, FaceKept(f.at.y - at.y - eyeUp, r.given), ref r);
+                        step = About(at, step, f.at, FaceKept(f.at.y - at.y - eyeUp, r.given), BacksOut * dt, ref r);
                     }
-                    step = About(at, step, w.at[i], BodyKept(r.given), ref r);
+                    step = About(at, step, w.at[i], BodyKept(r.given), BacksOut * dt, ref r);
                 }
         return step;
     }
 
-    static Vector3 About(Vector3 at, Vector3 step, Vector3 body, float round, ref Room r)
+    static Vector3 About(Vector3 at, Vector3 step, Vector3 body, float round, float backs, ref Room r)
     {
         var from = new Vector2(at.x - body.x, at.z - body.z);
         var by = new Vector2(step.x, step.z);
         float was = from.magnitude, along = by.sqrMagnitude;
         if (round <= 0f || along < 1e-10f || Vector2.Dot(from, by) >= 0f) return step;
-        float u = Mathf.Clamp01(-Vector2.Dot(from, by) / along), least = (from + by * u).magnitude, keep = Mathf.Min(round, was);
+        float u = Mathf.Clamp01(-Vector2.Dot(from, by) / along), least = (from + by * u).magnitude, keep = Mathf.Min(round, was + backs);
         if (least >= keep - 1e-5f) return step;
         r.met = true;
         var away = was > 1e-4f ? from / was : -by.normalized;
@@ -107,7 +115,25 @@ public static class SolidFolk
         var to = from + side * slides;
         if (to.magnitude < keep) to = to.normalized * keep;
         var bent = to - from;
-        if (bent.magnitude > pace) bent = bent.normalized * pace;
+        float most = Mathf.Max(pace, was < round ? backs : 0f);
+        if (bent.magnitude > most) bent = bent.normalized * most;
         return new Vector3(bent.x, step.y, bent.y);
     }
+}
+
+public static class SolidFolk
+{
+    public const float Round = SolidWalk.Round, Near = SolidWalk.Near, Arm = SolidWalk.Arm;
+
+    static readonly SolidWalk own = new();
+
+    public static float FaceKept(float up, float given) => SolidWalk.FaceKept(up, given);
+
+    public static bool Any => own.Any;
+
+    public static void Stand(object whose, List<Vector3> at, List<FaceNear> faces = null) => own.Stand(whose, at, faces);
+
+    public static void Forget() => own.Forget();
+
+    public static Vector3 Step(Vector3 at, Vector3 step, float dt = 1f / 60f, float eyeUp = 1.6f, System.Func<Vector3, bool> wayBeyond = null) => own.Step(at, step, dt, eyeUp, wayBeyond);
 }

@@ -5,7 +5,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { Apart, Moments, Rare, Song, sungWords, wordsAt } from './page/moments.js';
-import { Steps, capitalAt, lastsFor, layouts } from './page/words.js';
+import { WordsLaid$ } from './page/rules.js';
+import { capitalAt, lastsFor, lineOf } from './page/words.js';
 import { lights } from './talks.mjs';
 
 const read = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')), made = existsSync(new URL('out/index.html', import.meta.url));
@@ -26,7 +27,7 @@ test('nothing in the world can stand before the letters: they are laid last, wit
 });
 
 test('a capital is 2.6 to 5 in a hundred of the picture at any distance and any setting', () => {
-  for (const tall of [Math.tan(0.55), Math.tan(0.67)]) for (let step = 0; step < Steps.length; step++) for (let far = 0.3; far < 15; far += 0.1) {
+  for (const tall of [Math.tan(0.55), Math.tan(0.67)]) for (let step = 0; step < WordsLaid$.Sizes.length; step++) for (let far = 0.3; far < 15; far += 0.1) {
     const c = capitalAt(far, tall, step);
     assert.ok(c >= 0.026 - 1e-9 && c <= 0.05 + 1e-9, `${far} m, step ${step}: ${c}`);
     assert.ok(step === 0 || c >= capitalAt(far, tall, step - 1) - 1e-9);
@@ -38,11 +39,12 @@ test('every letter is 7 to 1 against anything from black to white, more with a s
 });
 
 test('a line stays a third of a second a word and a second more, and no word is lost however it is broken', () => {
-  const words = 'Take the burnt one. The burnt ones are for friends.'.split(' ').map((text, i) => ({ text, at: i * 0.3 }));
-  assert.ok(Math.abs(lastsFor(words, 2.9) - (2.9 + words.length / 3 + 1)) < 1e-9);
-  for (const l of layouts(words, words.map((w) => w.text.length * 0.5), 0.3, 9)) {
-    assert.deepEqual(l.rows.flatMap((r) => r.words.map((w) => w.i)), words.map((_, i) => i));
-    assert.ok(l.wide <= 9);
+  const text = 'Take the burnt one. The burnt ones are for friends.', words = text.split(' ').map((w) => ({ text: w, wide: w.length * 0.5 })), all = WordsLaid$.Several_Line_Single(lineOf(words, 0.3), 9);
+  assert.ok(Math.abs(lastsFor(text, 2.9) - (2.9 + words.length / 3 + 1)) < 1e-6);
+  assert.ok(all.length > 2);
+  for (const l of all) {
+    assert.deepEqual(l.parts.map((p) => p.word), words.map((_, i) => i));
+    assert.ok(l.parts.every((p) => p.to <= l.rows[p.row] + 1e-6) && l.wide <= 9);
   }
 });
 

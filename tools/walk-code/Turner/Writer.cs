@@ -17,7 +17,19 @@ public sealed partial class Writer
 
     static readonly HashSet<string> taken = new("let function delete export import with yield await var arguments eval typeof super debugger instanceof package implements extends of async enum void Math Map Set Array Number String Object Error Infinity NaN undefined window document".Split(' '));
 
-    static string Local(string name) => taken.Contains(name) ? name + "_" : name;
+    public static bool Shortly;
+
+    static readonly Dictionary<string, string> shorts = new();
+
+    static string Local(string name)
+    {
+        if (!Shortly) return taken.Contains(name) ? name + "_" : name;
+        if (shorts.TryGetValue(name, out var had)) return had;
+        const string all = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        int n = shorts.Count;
+        string made = n < all.Length ? all[n].ToString() : $"{all[n / all.Length - 1]}{all[n % all.Length]}";
+        return shorts[name] = made is "do" or "if" or "in" or "of" or "as" ? made + "_" : made;
+    }
 
     static string TypeName(INamedTypeSymbol t) => t.ContainingType == null ? t.Name : TypeName(t.ContainingType) + "_" + t.Name;
 
@@ -40,8 +52,9 @@ public sealed partial class Writer
 
     static IEnumerable<T> InOrder<T>(IEnumerable<T> all) where T : ISymbol => all.OrderBy(s => s.ToDisplayString(), StringComparer.Ordinal);
 
-    public string Whole(INamedTypeSymbol[] asked)
+    public string Whole(INamedTypeSymbol[] asked, string[] said)
     {
+        shorts.Clear();
         var classes = new List<INamedTypeSymbol>();
         void Class(INamedTypeSymbol t)
         {
@@ -53,8 +66,9 @@ public sealed partial class Writer
         foreach (var t in classes) Body(t);
         foreach (var m in InOrder(reached.methods.Where(m => m.IsStatic))) Function("function " + MethodName(m), m, "");
         Statics();
-        foreach (var t in asked) Handed(t);
-        foreach (var t in InOrder(reached.types)) if (!t.IsStatic && t.TypeKind != TypeKind.Interface && !asked.Contains(t, SymbolEqualityComparer.Default)) Handed(t);
+        for (int i = 0; i < asked.Length; i++) Handed(asked[i], said[i].Contains(':') ? said[i].Split(':')[1].Split(',') : null);
+        foreach (var t in InOrder(reached.types)) if (!t.IsStatic && t.TypeKind != TypeKind.Interface && !asked.Contains(t, SymbolEqualityComparer.Default)) Handed(t, null);
+        if (!Shortly) into.Append($"export const $classes = {{ {string.Join(", ", classes.Select(TypeName))} }};\n");
         string text = into.ToString();
         return Needed(text) + text;
     }
@@ -72,11 +86,11 @@ public sealed partial class Writer
         return string.Concat(parts.Where(p => wanted.Contains(p.name)).Select(p => p.text + "\n"));
     }
 
-    void Handed(INamedTypeSymbol t)
+    void Handed(INamedTypeSymbol t, string[] only)
     {
         var parts = new List<string>();
         foreach (var f in t.GetMembers().OfType<IFieldSymbol>())
-            if (f.IsConst && f.DeclaredAccessibility == Accessibility.Public && !NotHeld(f.Type)) parts.Add($"{f.Name}: {Constant(f.ConstantValue, f.Type, f.DeclaringSyntaxReferences[0].GetSyntax())}");
+            if (f.IsConst && f.DeclaredAccessibility == Accessibility.Public && (only == null || only.Contains(f.Name)) && !NotHeld(f.Type)) parts.Add($"{f.Name}: {Constant(f.ConstantValue, f.Type, f.DeclaringSyntaxReferences[0].GetSyntax())}");
         foreach (var f in reached.fields)
             if (f.IsStatic && f.DeclaredAccessibility == Accessibility.Public && Same(f.ContainingType, t)) parts.Add($"get {f.Name}() {{ return {StaticField(f)}; }}");
         foreach (var p in reached.kept)
@@ -84,11 +98,12 @@ public sealed partial class Writer
         foreach (var m in reached.methods)
         {
             if (!Same(m.ContainingType, t) || (m.MethodKind == MethodKind.Constructor ? m.DeclaredAccessibility : (m.AssociatedSymbol ?? m).DeclaredAccessibility) != Accessibility.Public) continue;
+            if (only != null && !only.Contains(m.MethodKind == MethodKind.Constructor ? "new" + m.Parameters.Length : (m.AssociatedSymbol ?? m).Name)) continue;
             if (m.MethodKind == MethodKind.Constructor) parts.Add($"make{Kinds(m)}: (...a) => new {TypeName(t)}().{MethodName(m)}(...a)");
             else if (m.MethodKind == MethodKind.PropertyGet && m.IsStatic) parts.Add($"get {m.AssociatedSymbol.Name}() {{ return {MethodName(m)}(); }}");
             else if (m.IsStatic && m.MethodKind == MethodKind.Ordinary) parts.Add($"{m.Name + Kinds(m)}: {MethodName(m)}");
         }
-        if (!t.IsStatic && !t.InstanceConstructors.Any(c => !c.IsImplicitlyDeclared)) parts.Add($"make: () => new {TypeName(t)}()");
+        if (!t.IsStatic) parts.Add($"fresh: () => new {TypeName(t)}()");
         into.Append($"export const {TypeName(t)}$ = {{ {string.Join(", ", parts)} }};\n");
     }
 
@@ -144,6 +159,7 @@ public sealed partial class Writer
     void Function(string head, IMethodSymbol m, string end)
     {
         if (!reached.bodies.TryGetValue(m, out var body)) return;
+        temp = 0;
         temps.Push(new());
         string before = "", inside = "";
         switch (body)
@@ -161,6 +177,7 @@ public sealed partial class Writer
 
     void Statics()
     {
+        temp = 0;
         var all = reached.fields.Where(f => f.IsStatic).Cast<ISymbol>().Concat(reached.kept.Where(p => p.IsStatic)).ToArray();
         var done = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
         var doing = new HashSet<ISymbol>(SymbolEqualityComparer.Default);

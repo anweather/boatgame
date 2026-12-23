@@ -13,6 +13,7 @@ public sealed class Reached
     public readonly List<IFieldSymbol> fields = new();
     public readonly List<IPropertySymbol> kept = new();
     public readonly List<INamedTypeSymbol> types = new();
+    public readonly HashSet<ISymbol> asked = new(SymbolEqualityComparer.Default);
     public readonly HashSet<ISymbol> changed = new(SymbolEqualityComparer.Default);
     readonly HashSet<ISymbol> seen = new(SymbolEqualityComparer.Default), changing = new(SymbolEqualityComparer.Default);
     readonly Dictionary<SyntaxTree, SemanticModel> models = new();
@@ -27,10 +28,10 @@ public sealed class Reached
 
     public void Ask(INamedTypeSymbol type, string[] only)
     {
-        foreach (string name in only) if (type.GetMembers(name).Length == 0) throw new Exception($"{type.Name} has no {name}");
+        foreach (string name in only) if (!name.StartsWith("new") && type.GetMembers(name).Length == 0) throw new Exception($"{type.Name} has no {name}");
         foreach (var m in type.GetMembers())
         {
-            if (only.Length > 0 && !only.Contains(m.Name) && m is not IFieldSymbol { IsConst: true } and not IMethodSymbol { MethodKind: MethodKind.Constructor }) continue;
+            if (only.Length > 0 && !only.Contains(m.Name) && !(m is IMethodSymbol { MethodKind: MethodKind.Constructor } c && only.Contains("new" + c.Parameters.Length))) continue;
             if (m.DeclaredAccessibility != Accessibility.Public || m.IsImplicitlyDeclared) continue;
             if (m is IMethodSymbol { MethodKind: MethodKind.Ordinary or MethodKind.Constructor } or IPropertySymbol or IFieldSymbol) Add(m);
         }
@@ -144,7 +145,10 @@ public sealed class Reached
             case IInvalidOperation: refused.Say(o.Syntax, "a name this compile does not know (Unity's own, or a file not given)"); break;
             case IInvocationOperation i: Add(i.TargetMethod); break;
             case IPropertyReferenceOperation p: Add(p.Property); break;
-            case IFieldReferenceOperation f: Add(f.Field); break;
+            case IFieldReferenceOperation f:
+                Add(f.Field);
+                if (f.Field.IsConst) asked.Add(f.Field);
+                break;
             case IMethodReferenceOperation r: Add(r.Method); break;
             case IObjectCreationOperation c: Holds(c.Type); if (c.Constructor is { IsImplicitlyDeclared: false }) Add(c.Constructor); break;
             case IBinaryOperation b: Add(b.OperatorMethod); break;
