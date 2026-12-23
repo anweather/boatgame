@@ -36,8 +36,7 @@ public static class Program
         Game("both, and heeded every other time", r => r.tales = r.halfWay = r.everyOther = true),
         Game("not told, but goes to the nearest shore it sees", r => r.curious = true),
         Game("both, and every five jobs raise the village's next work", r => { r.tales = r.halfWay = true; r.jobsAWork = 5; }),
-        Game("all three", r => r.tales = r.halfWay = r.leads = true),
-        Game("the first ask alone", r => r.leads = true),
+        Game("both, and the greedy crews heed it too", r => r.tales = r.halfWay = r.greedyHeeds = true),
     };
 
     public static int Main(string[] args)

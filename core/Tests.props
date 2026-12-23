@@ -609,7 +609,6 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/IceTradeTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/TradeCargoTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/HalfWayTests.cs" Project="goals" />
-    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/FirstAskLeadsOutTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/LoopPaceTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/MarketRunTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/NearVillageTradeTests.cs" Project="goals" />

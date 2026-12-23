@@ -22,6 +22,8 @@ and paid through `Talker`'s `Journal`, purse and town's chest) and the chart rea
   `day` is the game's day (20 minutes of play: `AskPace.dayMinutes`), its asks offered at `day * DaySeconds`.
   **`IAskWorld`** is what an archetype may know: places near, sighted, charted, and each place's goods, fish,
   beasts, wrecks, distances. The game implements it; `core/Islands/MadeSea.cs` does from the island maker.
+- **`HalfWay.Meets(seed, from, to, km, signs, met)`** (not in play yet; `docs/research/second-evenings/`): what a crew meets half way to a shore
+  it has never walked: that shore's own sign, or one of six small things, each once. `SignOf` is the sign to tell a shore by (`Talk/Tales`).
 - **`Untold`** (S05): an `IAskWorld` with one place left out, so no board, trader or elder can name it (the new home).
 - **`AskPace`** (K17, the user's ruling of 2026-11-25; `AskPace.Default`, every number a field): a job pays
   `Pays(km)`, the minutes the slowest boat that can sail it takes (`SlowestThatCan`: the raft to `raftReachKm` 8, the

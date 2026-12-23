@@ -178,7 +178,6 @@
     <GameModuleFile Include="$(Game)Goals/TradeCargo.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Trader.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Untold.cs"                                     Module="goals" />
-    <GameModuleFile Include="$(Game)Goals/Unwalked.cs"                                   Module="goals" />
     <GameModuleFile Include="$(Game)Goals/VillageWorks.cs"                               Module="goals" />
     <GameModuleFile Include="$(Game)Goals/YardOffers.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/YardQuote.cs"                                  Module="goals" />

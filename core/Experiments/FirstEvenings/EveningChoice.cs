@@ -202,9 +202,7 @@ public sealed partial class EveningCrew
 
     List<Ask> Board()
     {
-        var terms = economy.BoardTerms(at, boat);
-        Terms(terms);
-        var board = BoardTrial.For(e.seed, at, day, sea, terms, rules);
+        var board = BoardTrial.For(e.seed, at, day, sea, economy.BoardTerms(at, boat), rules);
         var asks = new List<Ask>();
         foreach (var a in board)
         {

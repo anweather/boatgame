@@ -199,7 +199,7 @@ The crew has stopped at one village and never leaves it: fish, cheese, sit by th
 
 ## Too long at sea for what was there: world 2, a wandering crew of two, evening 2
 
-The raft goes for the city by a shore in between, is turned by a storm twice, and has two hours of water with one landing in them.
+The raft leaves for the city after an hour, is caught by storm signs three times, and lands once in two hours of water.
 
 - **0:04** The raft came in at the village after 8 minutes (0.5 hours by the sun's clock).
 - **0:05** Paid for bringing 10 resin: 4 bronze and goods worth 1 gold, 1 silver, 8 bronze. The purse holds 1 gold, 9 silver.

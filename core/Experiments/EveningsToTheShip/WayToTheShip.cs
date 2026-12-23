@@ -21,7 +21,6 @@ public sealed partial class EveningCrew
 
     partial void OnTheWay(int to);
     partial void AtSea();
-    partial void Pointed(List<Ask> board);
     partial void AtLast(int to);
     partial void Next(ref bool gone);
     partial void Snapped(Cut cut);
@@ -191,7 +190,6 @@ public sealed partial class EveningCrew
         if (at == Home && way.villageBuilds) board.Insert(0, ForTheNextWork());
         if (at == Home && way.cityCalls && !CityKnown) board.Insert(0, ParcelForTheCity());
         board.RemoveAll(a => a == null);
-        Pointed(board);
     }
 
     readonly SortedDictionary<string, Ask> hung = new(StringComparer.Ordinal);
@@ -320,7 +318,7 @@ public sealed partial class EveningCrew
         }
         e.orderedAt = played;
         finished = !way.playsOn;
-        shipPaid = true;
+        shipPaid = way.playsOn;
     }
 
     void Launched()

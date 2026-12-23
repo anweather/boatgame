@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// The asks a place offers on a day (D25; and since K29 a few more lying close, within a raft's reach: gathering on its own shore, a feast's catch, a fetch or a carry near by), and the crew's journal of the asks they took. The board is a sum of the seed, the place and the day (D2): every machine and every visit that day sees the same asks. It is where the place's people hang their tokens: each ask is one person's need, and the talk (AskGivers, K32) names who gives it in Ask.by. The journal takes the game's deeds, moves the asks along, lets a lapsed one fail, pays a done one into a hoard when the crew is back at the asker's place, hangs a given-up one back, and puts a settled one away with only its standing kept. What nobody can do yet is on no board, and what needs a better boat waits for it (Archetype.Waits, #1641). A board may be laid on terms (AskTerms, #1554): for the boat the crew has, the first asks within its reach, only some kinds, no more than so many of a thing, and each count cut until its giver can pay; and told which shores the crew has walked, its first ask leads to one it has not, if any lies near enough (Unwalked).
+// The asks a place offers on a day (D25; and since K29 a few more lying close, within a raft's reach: gathering on its own shore, a feast's catch, a fetch or a carry near by), and the crew's journal of the asks they took. The board is a sum of the seed, the place and the day (D2): every machine and every visit that day sees the same asks. It is where the place's people hang their tokens: each ask is one person's need, and the talk (AskGivers, K32) names who gives it in Ask.by. The journal takes the game's deeds, moves the asks along, lets a lapsed one fail, pays a done one into a hoard when the crew is back at the asker's place, hangs a given-up one back, and puts a settled one away with only its standing kept. What nobody can do yet is on no board, and what needs a better boat waits for it (Archetype.Waits, #1641). A board may be laid on terms (AskTerms, #1554): for the boat the crew has, the first asks within its reach, only some kinds, no more than so many of a thing, and each count cut until its giver can pay.
 public static class AskBoard
 {
     public const int Slots = 3;
@@ -15,8 +15,7 @@ public static class AskBoard
         var asks = new List<Ask>();
         for (int slot = 0; slot < slots; slot++)
         {
-            var ask = slot == 0 && terms.walked != null ? LeadsOut(all, worldSeed, place, day, world, pace, terms) : null;
-            ask ??= Draw(all, new AskSeed(worldSeed, place, day, slot, pace, reachKm, int.MaxValue, terms.stock), world, terms, x => asks.Exists(y => y.archetype == x.archetype));
+            var ask = Draw(all, new AskSeed(worldSeed, place, day, slot, pace, reachKm, int.MaxValue, terms.stock), world, terms, x => asks.Exists(y => y.archetype == x.archetype));
             if (ask != null) asks.Add(ask);
         }
         var near = new List<Ask>();
@@ -28,9 +27,6 @@ public static class AskBoard
         asks.AddRange(near);
         return asks;
     }
-
-    static Ask LeadsOut(Archetype[] all, int worldSeed, int place, int day, IAskWorld world, AskPace pace, AskTerms terms) =>
-        Draw(all, new AskSeed(worldSeed, place, day, 0, pace, terms.leadsKm, int.MaxValue, terms.stock), new Unwalked(world, terms.walked), terms, x => !x.steps.Exists(s => s.where >= 0 && s.where != place && !terms.walked(s.where)));
 
     static bool Same(Ask a, Ask b) => a.archetype == b.archetype && a.steps.Count > 0 && b.steps.Count > 0 && a.steps[0].what == b.steps[0].what && a.steps[a.steps.Count - 1].where == b.steps[b.steps.Count - 1].where;
 

@@ -42,7 +42,7 @@ public sealed class WayRules
     public EveningRules rules = Played;
     public TriedThing[] things = Array.Empty<TriedThing>();
     public TriedPiece[] pieces = TriedPiece.Whole(ShipPrice.Default);
-    public bool yardKeeps, slowRaft, notTheirOwn, game, inPieces, soldForTheRaft, villageBuilds, saltless, cityCalls, backForThePiece, playsOn, tales, halfWay, curious, everyOther, leads;
+    public bool yardKeeps, slowRaft, notTheirOwn, game, inPieces, soldForTheRaft, villageBuilds, saltless, cityCalls, backForThePiece, playsOn, tales, halfWay, curious, everyOther, greedyHeeds;
     public int jobsAWork;
     public int homeAsksAStanding, homeStandingMost = 4, runShareMilli;
 

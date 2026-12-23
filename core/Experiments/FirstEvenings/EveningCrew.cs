@@ -47,7 +47,6 @@ public sealed partial class EveningCrew
     partial void WentAshore(Isle isle);
     partial void Cares(ref float forCoins, ref int forNew);
     partial void Dares(ref float km);
-    partial void Terms(AskTerms terms);
     partial void Climbs(ref bool climbs);
     partial void Shelters(ref bool heeds);
     partial void CameUp(Isle isle);

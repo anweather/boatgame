@@ -44,19 +44,6 @@ public sealed partial class EveningCrew
         metresASecond = (1f - CrewPace.Default.shipRideOutTimes) * BoatWay.MetresASecond(boat, under, heading);
     }
 
-    partial void Terms(AskTerms terms)
-    {
-        if (!way.leads) return;
-        terms.walked = p => sea.visited.Contains(p) || p == City || Stormy(sea.Of(p));
-        terms.leadsKm = boat == AskBoat.Ship ? 60f : raftReach;
-    }
-
-    partial void Pointed(List<Ask> board)
-    {
-        if (!way.leads || board.Count == 0) return;
-        foreach (var s in board[0].steps.Where(s => s.where >= 0)) sea.sighted.Add(s.where);
-    }
-
     partial void Dares(ref float km)
     {
         if (shipPaid) km = float.PositiveInfinity;
@@ -68,7 +55,7 @@ public sealed partial class EveningCrew
 
     int Known()
     {
-        if (temper.name == "greedy" && !shipPaid) return -1;
+        if (temper.name == "greedy" && !shipPaid && !way.greedyHeeds) return -1;
         if (way.tales)
         {
             var tale = Tales.Next(PlacesFrom(at), boat, boat == AskBoat.Ship ? 60f : 25f, TalkSettings.Default);
