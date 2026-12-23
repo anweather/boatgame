@@ -32,6 +32,19 @@ real time and why: D17, `docs/design/adr/0017-one-game-clock.md`.
 - The weather runs on its own time made from `World` (`Pace.Weather`,
   `weather-and-storms.md`).
 
+## The slow sun (`SlowSun`, `-slow-sun`, off by default)
+
+- `World` always runs evenly. What may linger is the **sky's hour**: within 7.5 degrees of the horizon, over and under, the sun
+  goes at a third of its pace, eased in and out over 25 s, and noon and night go 1.27 times as quick, so a day is 20 minutes
+  and noon, midnight, sunrise and sunset keep their moments. A sunset takes 155 s of play in place of 52.
+- `Scripts/World/SlowSun.cs` has the only sums: `SkyDays` and `ClockDays`, one the other's inverse, on the local day.
+  With a pace in hand ask it (`PaceSettings.HourAt`, `DaysAt`, `Sun`); without one, `SlowSun.Now`, which the pace sets.
+- **Never work an hour out from the world's seconds by hand**, nor an hour into seconds: `Sun.ClockHoursBetween` for a span,
+  `Sun.ClockDays` for a moment, `ShiftBy` to move the hour. `Warmth.LocalHour` turns home's hour into a place's.
+- The setting is the pace's (`SunPace.Slow`): the host's is everyone's, a save keeps it, the debug panel changes it.
+- The zone is laid by home's latitude. By the ice wall, where the sun sinks at a slant, it is 3.9 degrees either way.
+- `core/Tests.World/SlowSunTests.cs`, `core/Tests/SlowSunAgreesTests.cs`.
+
 ## The rule
 
 - Game code tells the time by `GameClock` only, and only it sets

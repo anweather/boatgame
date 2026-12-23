@@ -124,6 +124,15 @@ and the sailing word follows once in brackets.
   rise, how loud, the stress) and the speaker's own pitch. Heard by everyone within hearing; the words are read only by
   the player spoken to.
 
+**Shower**
+: Rain from one heaped cloud on a fair afternoon (`Showers`): the heap grows tall, then a grey veil hangs under it for two
+  to five minutes over a patch 1.8 to 3 km wide that drifts downwind, seen coming over the water and sailed round. Not a
+  **storm**: no gale, no lightning. Fixed by the seed.
+
+**Slow sun**
+: The sun lingering near the horizon (`SlowSun`, `-slow-sun`): a third of its pace within 7.5 degrees of the line, at dawn
+  and dusk, noon and night a little quicker, the day still 20 minutes. Everything that lives by the hour lives by it.
+
 **Stroll**
 : The pace a settlement's people walk at (K32): two thirds of the player's, 2.13 m/s, 107 m a game hour. A person's
   day is kept under about three game hours of it; one too far from their work does it at their own **door** (the net
@@ -1897,7 +1906,7 @@ and the sailing word follows once in brackets.
 **Paddle**
 : The village canoe's oar (B155): held in a hand over the side, it drives the canoe as an oar does a raft (W/S;
   one in each hand, A/D turn). No new button (D7): the hand that holds it paddles. Paddled, the canoe makes the
-  crossing to the forest island against the wind of the first hours, where the raft cannot.
+  crossing to the forest island against the wind; since 2026-12-23 the raft may make it too (D34).
 
 **Passing time** (while resting)
 : When every player in the game is resting (sitting or lying, ashore or aboard a boat made fast; L16,

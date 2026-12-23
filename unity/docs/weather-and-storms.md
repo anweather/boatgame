@@ -128,6 +128,9 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 | `calmSignMinutes` | 4 | how long the wind eases, step by step, before a calm | `-calm-sign-minutes` |
 | `calmKm` | 9 | how far apart the calms' regions' middles are, in km | `-calm-km` |
 | `fairMinutes` | 30 | how long a new world begins fair ("The fair start"); 0: the start's own low, its rain and its grey, as before | `-fair-minutes` |
+| `showers` | 0.9 | the share of the places that have a shower on a showery afternoon ("The showers"); 0: none, the weather as before them | `-showers` |
+| `showerKm` | 3.5 | how far apart those places are, in km | `-shower-km` |
+| `slowSun` | 1 | how many times slower the sun goes near the horizon (`game-clock.md`, "The slow sun"); 1 the even sun | `-slow-sun` (3 with no number) |
 | `fogDays` | 3 (1 before 2026-12-23) | days between fogs over a place; 0 takes them away (B60) | `-fog-days` |
 | `fogLeast`, `fogMost` | 3, 10 | how long a fog lasts at a place, in minutes, at least and at most | `-fog-least`, `-fog-most` |
 | `fogSee` | 40 | how far you can see at a fog's thickest, in metres | `-fog-see` |
@@ -199,6 +202,19 @@ higher one, so no other setting moves).
   `fairMinutes` 0 and `fogDays` 1 and find it to the bit. `core/Tests.Sky/FairStartTests.cs` holds twelve seeds.
 - `first-evenings opening <from> <to> <minutes>` (`core/Experiments/FirstEvenings`) says a world's first minutes one by one.
   The numbers: `docs/research/a-better-mix-of-weather/README.md`.
+
+## The showers (`Showers`, 2026-12-23)
+
+- On four afternoons in five (the seed's), some of the heaped clouds over the sea grow and rain. Each place of a lattice
+  (`showerKm`) has at most one an afternoon, with the chance `showers`; the seed fixes where, when between 12.5 and 17.5 h of
+  that place's own sky, how wide (1.8 to 3 km) and how long (2 to 5 minutes). It drifts with the clouds, 8 m/s downwind.
+- **Its sign:** the heap stands tall a minute or more before the first drop and its grey veil hangs under it from the first; beside it the sea is dry.
+- It uses what the sky already draws: `Local.rainSheet` for the rain and its grey base, `tops` for the heap, `humidity` for
+  its cover; `Local.shower` says how much of the rain is a shower's. The weather map's texel is 940 m, so narrower ones would not show.
+- **Where:** only where the sky has heaped clouds (`Heaped`: damp 0.3 to 0.9, no deck, no front's veil or rain), none born over an
+  island (they may drift over one), none begun in a world's first 30 minutes; the first can come about 45 minutes in.
+- They bring no storm: no lightning, no gale, no stop for the hurry. Fogs and calms are planned without them, so no fog or calm moved.
+- `core/Tests.Sky/ShowersTests.cs`; the numbers: `docs/research/a-sunset-one-can-watch/README.md`. No rainbow is drawn; what it takes is there too.
 
 ## A storm's gust front (`GustFront`, #1601)
 

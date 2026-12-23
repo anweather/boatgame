@@ -249,7 +249,7 @@ the skip if the village has not built it yet, `CanoeYard.LaunchNow`; the raft if
 island's cove, off its landing (`Castaway.ForestLanding`), facing it. Shift F8 (`SkipToCrossing`, "crossing
 (Shift F8)"): the same, halfway from 60 m off the village's dock (`Castaway.CrossingFrom`) to there, facing the
 forest island. Both as the other skip points: the storm and the starting wind gone, the boat laid on the sea.
-The canoe is the way across (D05): a raft makes no way against the wind of the first hours.
+The raft may cross (D34, amended 2026-12-23): nothing holds her back since the canoe was shelved and a world begins fair.
 `node tools/measure/boats/crossing.mjs [--film <folder>] [--boat canoe|raft]` (Play mode) sails the crossing both ways in the
 village canoe, paddled and sailed (the player sitting aboard, the crew's stroke as `Boat.row`; out from 160 m off
 the dock, home from 60 m off the landing out along the cove, `Castaway.ForestOff`), or the raft under the woven sail,

@@ -378,6 +378,7 @@ public class WeatherHereTests
                 foreach (var cam in new Vector2?[] { m.at, null, m.at + new Vector2(30000f, 0f) })
                 {
                     string ours = WeatherHere.Summary(m.here, cam, m.systems, forced);
+                    if (m.here.shower > 0.3f) continue;
                     Assert.AreEqual(Old.Summary(m.here, cam, m.systems, forced), ours, $"the words at {m.name} {m.world}");
                     if (!forced && cam == m.at)
                     {

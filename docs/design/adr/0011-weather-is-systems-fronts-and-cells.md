@@ -237,6 +237,10 @@
   fair on every seed, with a steady wind to the village and one storm far off (`FairStart`, `fairMinutes`; 0 brings the old
   start back), and a fog comes every third day (`fogDays` 3, 1 before), on a dawn the seed picks. Grey, fog and rain fall
   from 36% of a first evening to 15%. `docs/research/a-better-mix-of-weather/README.md`.
+- **As built (showers, 2026-12-23):** the fair start left a first evening 1.5% rain, one evening in four with none. On most fair
+  afternoons some heaps over the sea now grow and rain two to five minutes on a patch one sees coming and can sail round
+  (`Showers`; `showers` 0 takes them away). Fixed by the seed, their sign the tall heap, no gale or lightning in them.
+  `docs/research/a-sunset-one-can-watch/README.md`.
 - **Reopen if:** ten minutes is too short to plan round or too long to wait
   for; the wind turning with a system makes sailing a chore; the sky is
   grey too much of the time to be a pleasure.

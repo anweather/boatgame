@@ -51,6 +51,10 @@ night is)
   the moon's pull (tides, D13's reefs dry at low water); glowing plankton in
   wakes; lamps; clouds lit by the moon from the side as well as they are by
   the sun; the weather's own ten minutes shortened to match.
+- **A switch to look at (`-slow-sun`, 2026-12-23, the user decides):** the sun at a third of its pace within 7.5 degrees of the
+  horizon, over and under, the rest of the day a little quicker; the day keeps its 20 minutes and noon, midnight, sunrise and
+  sunset their moments. A sunset is 70 s in the hand where it was 25. One function (`SlowSun`) that the sun, moon, stars, lamps,
+  birds, people, fogs, calms and afternoon storms ask. `docs/research/a-sunset-one-can-watch/README.md`.
 - **Reopen if:** 48 minutes is too short to make a crossing in daylight (a
   raft takes an hour and a half for 6 km: every crossing has a night in it),
   or the night is too dark to play in on an ordinary screen.

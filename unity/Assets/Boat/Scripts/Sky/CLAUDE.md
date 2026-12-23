@@ -70,6 +70,8 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
 - **The sky's probe** renders a face a frame: all six at once was an 85 ms hitch every 2 s.
 - **A star is never smaller than a pixel or two** (`Sky.shader`): smaller, it flickers as the view turns.
 - **A new world begins fair (`FairStart`, `fairMinutes`):** blue sky with heaped clouds, a steady wind to the village and one storm far off for the first half hour, on every seed; anything that wants the old first hour (a view, a kept number) asks with `-fair-minutes 0 -fog-days 1`. `../../../../docs/weather-and-storms.md`, "The fair start".
+- **The hour (`SunPace`, `World/SlowSun.cs`):** never worked out from the world's seconds by hand; ask the pace (`HourAt`, `DaysAt`, `Sun`). `../../../../docs/game-clock.md`, "The slow sun".
+- **Showers (`Showers`):** rain from single heaps on fair afternoons, laid in `Systems.showers` by `Now`, read by `At` into `rainSheet`, `tops`, `humidity` and `shower`; a plan of weather to come hands `Now` a pace with `showers` 0. `../../../../docs/weather-and-storms.md`, "The showers".
 - **A cell's life (`WeatherCells`):** it builds over the first 40%, is at a storm's peak from 45% to 75% and is gone by
   the end. The start's far storm (or, with `fairMinutes` 0, its tower) is the one cell born outside unstable air, in the clearer air ahead of the warm front
   where no deck hides it, so a new crew has something to read.
