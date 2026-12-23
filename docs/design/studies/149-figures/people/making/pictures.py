@@ -22,7 +22,7 @@ def strengths(which):
         lay(s.dress(f, .2, False), (3 + i * .44, 0, 4 - z), 0, False)
     shot(f'strength_{which}_full', (3.475, -14, 2.2), (.475, 0, .93), (640, 660), ortho=2.0)
     shot(f'strength_{which}_back', (3.475 + 5.95, -14, 2.2), (6.425, 0, .93), (640, 660), ortho=2.0)
-    shot(f'strength_{which}_face', (5.8, -9, 4.58), (3.22, 0, 3.995), (640, 430), ortho=.565)
+    shot(f'strength_{which}_face', (5.8, -9, 4.57), (3.215, 0, 3.985), (640, 430), ortho=.49)
 
 
 def family(part):

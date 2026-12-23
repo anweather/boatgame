@@ -265,7 +265,7 @@ def wrap(p, d, over, colour, rng, far=False, long=.62):
     th = np.linspace(0, span, n, endpoint=not far) - np.pi / 2 + .5
     prev, C0, R_ = None, None, []
     for i, z in enumerate(np.linspace(top, hem, 24)):
-        c, r = ring(P[np.abs(P[:, 2] - z) < .022][:, :2], th, (.012 + .016 * i / 23) * k)
+        c, r = ring(P[np.abs(P[:, 2] - z) < .022][:, :2], th, (.009 + .019 * smooth(.25, 1, i / 23)) * k)
         if prev is not None:
             r = np.maximum(r, prev * (.992 if z > J['thigh_l'][0][2] - .12 * k else 1.001))
             c = c * .25 + C0 * .75
@@ -276,7 +276,7 @@ def wrap(p, d, over, colour, rng, far=False, long=.62):
         zz, c, r = min(R_, key=lambda a: abs(a[0] - z))
         t = j / (rows - 1)
         fold = t * k * (.012 * np.where(np.arange(n) % 2, 1, -1) if not far else 0)
-        lay = .010 * k * smooth(2 * np.pi * .97, 2 * np.pi, th + np.pi / 2 - .5)
+        lay = .010 * k * smooth(.15, .5, t) * smooth(2 * np.pi * .97, 2 * np.pi, th + np.pi / 2 - .5)
         rr = r + fold + lay
         drop = .030 * k * t * smooth(5.4, span, th + np.pi / 2 - .5) * (not far)
         ring_.append(np.c_[c[0] + np.cos(th) * rr, c[1] + np.sin(th) * rr, np.full(n, z) - drop])
