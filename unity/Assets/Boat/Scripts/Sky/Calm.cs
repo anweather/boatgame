@@ -213,12 +213,14 @@ public static class Calm
         if (busy == null || busy.Length < n) busy = new bool[n];
         double from = lo - Look;
         var air = still ??= new WeatherCells.Systems();
+        var dry = pace;
+        dry[Showers.Share] = 0f;
         for (int k = 0; k < n; k++)
         {
             double weather = (from + k * Look) * pace.weatherPace;
             busy[k] = StormNear(seed, site, weather, pace, null, hourShift) > StormFrom;
             if (busy[k] || (k & 1) == 1 && !busy[k - 1]) continue;
-            WeatherCells.Now(seed, weather, pace, site, air, WeatherAhead.Near, hourShift);
+            WeatherCells.Now(seed, weather, dry, site, air, WeatherAhead.Near, hourShift);
             air.weatherTime = double.NaN;
             busy[k] = WeatherCells.Unbelted(seed, site, air).magnitude > WindFrom;
         }

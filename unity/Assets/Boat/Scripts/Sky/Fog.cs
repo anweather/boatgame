@@ -230,6 +230,7 @@ public static class Fog
             this.hourShift = hourShift;
             pace.weatherStart = 0.0;
             pace[Calm.CalmDays] = 0f;
+            pace[Showers.Share] = 0f;
             this.pace = pace;
         }
 
@@ -346,6 +347,7 @@ public static class Fog
             this.hourShift = hourShift;
             pace.weatherStart = 0.0;
             pace[Calm.CalmDays] = 0f;
+            pace[Showers.Share] = 0f;
             this.pace = pace;
         }
 
@@ -402,6 +404,7 @@ public static class Fog
 
     public static float RainAtPlace(int seed, Vector2 xz, double weather, PaceSettings pace, WeatherCells.Systems s, out float storm, out Vector2 own, float hourShift = 0f)
     {
+        pace[Showers.Share] = 0f;
         WeatherCells.Now(seed, weather, pace, xz, s, WeatherAhead.Near, hourShift);
         s.weatherTime = double.NaN;
         own = WeatherCells.Unbelted(seed, xz, s);

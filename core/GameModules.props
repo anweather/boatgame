@@ -497,6 +497,7 @@
     <GameModuleFile Include="$(Game)Sky/NightStars.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceSettings.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SeaWeather.cs"                                   Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/Showers.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyDeep.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyFaces.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyFigures.cs"                                   Module="sky" />

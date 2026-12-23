@@ -93,6 +93,7 @@ public static class WeatherHere
         if (h.storm > 0.15f) return "<color=#ffcc55>a storm close by</color>";
         if (cold > -1500f && cold < 4000f) return "<color=#ffcc55>a cold front: a squall, the wind turning</color>";
         if (cold > 0f && cold < 15000f) return "a line of towers: a cold front coming";
+        if (h.shower > 0.3f) return "a shower: rain from one tall heap, soon past";
         if (h.rainSheet > 0.4f) return "steady rain, the wind rising: a warm front";
         if (h.stratus > 0.8f) return "fog";
         if (h.stratus > 0.4f) return "low grey cloud, damp: behind a warm front";

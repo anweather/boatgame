@@ -75,6 +75,7 @@ public static class WeatherCells
         public float gusty;
         public float blow, blowSize;
         public Vector2 blowToward;
+        public float shower;
 
         public readonly Local Seen
         {
@@ -116,6 +117,8 @@ public static class WeatherCells
         public StormLine.Laid line;
         public GustFront.Blow[] blows;
         public int blowCount;
+        public Showers.Shower[] showers;
+        public int showerCount;
 
         public void CopyFrom(Systems from)
         {
@@ -142,6 +145,12 @@ public static class WeatherCells
                 System.Array.Copy(from.blows, blows, from.blowCount);
             }
             blowCount = from.blowCount;
+            if (from.showerCount > 0)
+            {
+                if (showers == null || showers.Length < from.showerCount) showers = new Showers.Shower[from.showers.Length];
+                System.Array.Copy(from.showers, showers, from.showerCount);
+            }
+            showerCount = from.showerCount;
             siteI0 = from.siteI0;
             siteJ0 = from.siteJ0;
             siteNi = from.siteNi;
@@ -225,6 +234,7 @@ public static class WeatherCells
             AddLow(seed, into, new Low { at = at, depth = depth, wobbleWarm = 0f, wobbleCold = 0f, bendWarm = 0f, bendCold = 0f }, time, -1, 0, quiet);
         }
         Storms.Gather(seed, time, pace, around, radius, into, hourShift);
+        Showers.Gather(seed, time, pace, around, radius, into, hourShift);
         if (into.line != null) StormLine.Settle(seed, into);
     }
 
@@ -368,7 +378,7 @@ public static class WeatherCells
         into.radius = radius;
         into.ahead = Steering(seed);
         into.right = new Vector2(into.ahead.y, -into.ahead.x);
-        into.siteNi = into.siteNj = into.blowCount = 0;
+        into.siteNi = into.siteNj = into.blowCount = into.showerCount = 0;
         into.weatherTime = double.NaN;
         var pace = PaceSettings.Default;
         pace[Storms.HomeShare] = 1f;
@@ -487,6 +497,7 @@ public static class WeatherCells
         }
         l.humidity = Mathf.Max(Mathf.Min(humidity, 0.3f + 0.7f * clearTo), l.humidity);
         l.overcast = Mathf.Max(overcast * clearTo, l.overcast);
+        Showers.Add(xz, s, ref l);
 
         float sized = 0f, sizes = 0f;
         for (int i = 0; i < s.cellCount; i++)
