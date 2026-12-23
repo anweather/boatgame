@@ -182,7 +182,7 @@ public static class HulkLanding
 
     static readonly (float x, float z, float faces, float long_, string name)[] Sunk =
     {
-        (333.2f, 214.2f, 118f, 13.5f, "the ferry boys' half hull"), (334f, 221.9f, 122f, 13.5f, "the widow's half hull"), (333.8f, 231f, 121f, 14f, "the mussel woman's half hull"), (334.8f, 239.2f, 122f, 13.5f, "the eel woman's half hull"),
+        (333.2f, 214.2f, 118f, 13.5f, "the ferry boys' half hull"), (334f, 221.9f, 122f, 13.5f, "the widow's half hull"), (334.3f, 231f, 121f, 14f, "the mussel woman's half hull"), (334.8f, 239.2f, 122f, 13.5f, "the eel woman's half hull"),
         (335.8f, 247.4f, 121f, 14.5f, "the ferryman's half hull"), (336.8f, 255.2f, 124f, 13.5f, "the twins' half hull"),
         (336.4f, 281.2f, 122f, 14f, "the rag sorter's half hull"), (337f, 289.3f, 122f, 13f, "the pump mender's half hull"), (337.2f, 298f, 121f, 14f, "the old pumper's half hull"), (337.2f, 306.6f, 122f, 13f, "the bilge boys' half hull"),
         (337.4f, 344.4f, 126f, 14f, "the crab man's half hull"), (336.4f, 335.6f, 122f, 13f, "the driftwood man's half hull"), (339.2f, 193.6f, 96f, 13.5f, "the oakum pickers' half hull"), (355.4f, 280.2f, 270f, 12.5f, "the fire watcher's half hull"),
@@ -213,7 +213,7 @@ public static class HulkLanding
     static void Add(HulkLandingPlan p, string kit, Vector2 at, Vector2 front, float wide, float deep, float floor, float mast, string tone, bool house, bool pipe, bool mirrored, SettlementHousehold who)
     {
         int seed = Mathf.RoundToInt(at.x * 11f) * 31 + Mathf.RoundToInt(at.y * 11f);
-        p.buildings.Add(new SettlementBuilding(at, front, wide, deep, floor + 0.2f * (U(who.name, 11) - 0.5f), HulkLandingKit.SideOf(kit) + (kit is HulkLandingKit.Broadside or HulkLandingKit.HighStern ? 0.75f * U(who.name, 14) : 0f), mast, tone, U(who.name, 12) < 0.5f ? HulkShapes.Sail : U(who.name, 13) < 0.5f ? HulkShapes.OldSail : HulkShapes.TanSail, house, pipe, seed, who, VillageWalling.Plank, kit, mirrored));
+        p.buildings.Add(new SettlementBuilding(at, front, wide, deep, floor + 0.2f * (U(who.name, 11) - 0.5f), HulkLandingKit.SideOf(kit) + (kit is HulkLandingKit.Broadside or HulkLandingKit.HighStern ? 0.22f + 0.55f * U(who.name, 14) : 0f), mast, tone, U(who.name, 12) < 0.5f ? HulkShapes.Sail : U(who.name, 13) < 0.5f ? HulkShapes.OldSail : HulkShapes.TanSail, house, pipe, seed, who, VillageWalling.Plank, kit, mirrored));
     }
 
     static void Ways(HulkLandingPlan p)
@@ -252,7 +252,7 @@ public static class HulkLanding
         P("the Scuttlebutt", HulkUse.Water, 289.6f, 252f);
         P("the quay butt", HulkUse.Water, 311.6f, 212.8f);
         P("the captains' butt", HulkUse.Water, 256.4f, 319.6f);
-        P("the Ring butt", HulkUse.Water, 308.4f, 355f);
+        P("the Ring butt", HulkUse.Water, 304.9f, 355f);
         P("the low butt", HulkUse.Water, 327.6f, 270.4f);
         P("the washing butt", HulkUse.Water, 331.4f, 314.6f);
         P("the washing raft", HulkUse.Wash, 333.6f, 314.6f);

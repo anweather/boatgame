@@ -27,7 +27,7 @@ public readonly struct HulkLadder
 
     public float Long => new Vector2(head.x - foot.x, head.z - foot.z).magnitude;
 
-    public float HoleFrom => Long * (1f - 2.06f / (head.y - foot.y));
+    public float HoleFrom => Mathf.Max(0.12f, Long * (1f - 2.4f / (head.y - foot.y)));
 }
 
 public static class HulkInside
@@ -78,11 +78,14 @@ public static class HulkInside
         foreach (var (what, u) in room.uses) lit.stands.Add((what, new Vector3(u.x, room.floor, u.y)));
         lit.wanting.AddRange(room.left);
         lit.wanting.AddRange(room.Unreached().Select(u => $"{room.name}: {u}, not reached"));
-        foreach (var c in room.Clear(KitRecipe.HeadRoom + 0.02f))
+        if (rooms && room.entry is { } entry) r.Room(entry.lo, entry.hi);
+        foreach (var c in room.Clear(KitRecipe.HeadRoom + 0.02f, 5))
         {
             lit.clear.Add(c);
             if (rooms) r.Room(c.lo, c.hi);
         }
+        for (int k = r.rooms.Count - 1; rooms && k >= 0; k--)
+            if (!KitShell.Reached(r, r.rooms[k])) r.rooms.RemoveAt(k);
         foreach (var p in room.edge) lit.outline.Add(p);
         int n = 0;
         foreach (var spot in room.placed)
@@ -102,24 +105,25 @@ public static class HulkInside
         g.within = true;
         g.shown = GrownShown.Whole;
         var c = new HulkCraft(g, r, lit, room, plumb, 1);
-        for (int k = 0; k < hooks.Length; k++) c.Lamp(new Vector3(hooks[k].x, room.floor + room.high - 0.08f, hooks[k].y), 0.14f, 0.13f, k == 0, 5f);
+        for (int k = 0; k < hooks.Length; k++) c.Lamp(new Vector3(hooks[k].x, room.floor + room.high - 0.08f, hooks[k].y), Mathf.Clamp(room.high - 2.3f, 0f, 0.14f), 0.13f, k == 0, 5f);
         g.within = was;
         g.shown = shown;
     }
 
     public static void Climb(HulkRoom low, HulkRoom high, HulkLadder l)
     {
-        low.Keep(l.On(l.Long * 0.5f), l.Way, l.Long * 0.5f, HulkLadder.Wide * 0.5f);
-        low.Leave(l.On(-0.42f), l.Way, 0.36f, 0.36f);
-        low.Use("the ladder's foot", l.On(-0.4f));
+        low.Keep(l.On(l.Long * 0.5f - 0.05f), l.Way, l.Long * 0.5f + 0.06f, HulkLadder.Wide * 0.5f + 0.09f);
+        low.Leave(l.On(-0.48f), l.Way, 0.34f, 0.36f);
+        low.Use("the ladder's foot", l.On(-0.46f));
         if (high == null) return;
         high.Keep(l.On((l.HoleFrom + l.Long) * 0.5f - 0.02f), l.Way, (l.Long - l.HoleFrom) * 0.5f, HulkLadder.Wide * 0.5f + 0.08f);
         high.Leave(l.On(l.Long + 0.4f), l.Way, 0.4f, 0.36f);
         high.Use("the ladder's head", l.On(l.Long + 0.4f));
     }
 
-    public static void Ladder(Grown g, HulkLadder l, float thick, bool rail)
+    public static void Ladder(KitRecipe r, Grown g, HulkLadder l, float thick, bool rail)
     {
+        r.ladders.Add((l.foot, l.head, HulkLadder.Wide));
         bool was = g.within;
         var shown = g.shown;
         g.within = true;
@@ -316,7 +320,7 @@ public static class HulkInside
             var at = new Vector2(Mathf.Lerp(x0, x1, U(seed, k, 9481)), Mathf.Lerp(z0, z1, U(seed, k, 9482)));
             if (room.Inside(at) < 0.7f || Vector2.Distance(at, clear) < 1.7f || room.placed.Any(q => q.thing.name.Contains("table") && Vector2.Distance(q.On(0f, q.thing.deep * 0.5f), at) < 1f)) continue;
             var hook = new Vector3(at.x, up, at.y);
-            switch ((hung + Mathf.Abs(seed)) % 6)
+            switch (room.high < 2.6f ? 1 : (hung + Mathf.Abs(seed)) % 6)
             {
                 case 0:
                     for (int j = 0; j < 4; j++) HulkShapes.Fender(g, hook + plumb * (0.26f + 0.02f * j), Vector3.forward, 0.17f, 0.024f, j);

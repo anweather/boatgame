@@ -36,7 +36,8 @@ public static class HulkLandingTown
         On(SeeSaw(), 270.4f, street + 0.05f, 341.6f, 25f);
         On(Wheel(), 256.8f, street + 0.05f, 342.4f, 20f);
         foreach (var (x, z, turn) in new[] { (259.6f, 336f, 0f), (266.4f, 336f, 0f), (253.6f, 339.2f, 90f) }) On(Bench(n++), x, street + 0.05f, z, turn);
-        foreach (var (x, z) in new[] { (263f, 335.8f), (269.8f, 336f), (275.4f, 338f) }) On(Tubs(n++), x, street + 0.05f, z);
+        On(TurnedBoat(), 271f, street + 0.05f, 338.4f, 70f);
+        foreach (var (x, z) in new[] { (263f, 335.8f), (269.8f, 335.6f), (275.4f, 338f), (254.2f, 341.6f), (258.4f, 343f), (266.6f, 343f), (272.6f, 343f) }) On(Tubs(n++), x, street + 0.05f, z);
         On(NetGreen(), 338f, HulkLanding.LowUp + 0.02f, 264.8f);
         On(Washing(), 332.4f, HulkLanding.LowUp - 0.08f, 313f);
         On(Timber(), 346.4f, HulkLanding.LowUp + 0.3f, 212f);
@@ -217,6 +218,17 @@ public static class HulkLandingTown
         foreach (float x in new[] { -1.9f, 0.6f }) HulkShapes.Slab(g, Fresh, V(x, 0.12f, -1.55f), V(1f, 0.2f, 0.4f), Quaternion.identity);
         g.shown = GrownShown.Plain;
         HulkShapes.Slab(g, Bleached, V(0f, 0.35f, 0f), V(6f, 0.6f, 2f), Quaternion.identity);
+        return r;
+    }
+
+    static KitRecipe TurnedBoat()
+    {
+        var r = Recipe("a play thing", 210);
+        var g = new Grown(r) { shown = GrownShown.Whole };
+        var h = new HullForm { length = 4f, beam = 1.5f, side = 0.6f, draw = 0.2f, bowRise = 0.35f, sternRise = 0.15f, flare = 0.3f, tumble = 0f, tuck = 0.45f, sternWide = 0.7f, rake = 0.4f, bluff = 0.45f, stem = V(2f, 0.92f, 0f), fore = Vector3.right, up = Vector3.down, abeam = Vector3.forward, number = 12 };
+        HulkShapes.Strakes(g, h, 0f, 4f, _ => -0.2f, h.Rail, 5, (j, _) => j % 2 == 0 ? CityLooks.Woad : Bleached, null, 0.5f);
+        HulkShapes.Transom(g, h, -0.15f, h.Rail(4f), 3, _ => CityLooks.Woad);
+        HulkShapes.Spar(g, V(-1.9f, 1.14f, 0f), V(1.7f, 1.14f, 0f), 0.12f, 0.1f, OldTar, 6);
         return r;
     }
 

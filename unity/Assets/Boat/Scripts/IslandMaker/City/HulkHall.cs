@@ -33,6 +33,7 @@ public static class HulkHall
         HulkInside.Hold(g, h, from, to, Low, high, HulkLandingKit.CabinPorts(h, Low), HulkInside.Side.Washed, null, false, true, false, gap);
         HulkLandingKit.SternWallOf(g, h, Low);
         var room = new HulkRoom("in the great cabin", HulkInside.Edge(h, from + 0.06f, to, Low + 0.1f, 0.3f), 0.02f, high, new Vector2(xc, 34.2f));
+        room.Doorway(xc, HulkLandingKit.CabinAt + 0.14f, 0.76f);
         room.Leave(new Vector2(xc, 34f), Vector2.right, 0.95f, 0.95f);
         float mid = (HoleFrom + StairHead) * 0.5f;
         room.Keep(new Vector2(StairX(xc), mid), Vector2.up, (StairHead - HoleFrom) * 0.5f + 0.06f, StairWide * 0.5f + 0.1f);
@@ -136,6 +137,7 @@ public static class HulkHall
             foreach (float y in new[] { -3.2f, -1.2f }) HulkShapes.Beam(g, OldTar, V(xc - w, y, z + (z == From ? 0.08f : -0.08f)), V(xc + w, y, z + (z == From ? 0.08f : -0.08f)), 0.08f, 0.2f);
         }
         Stair(g, xc);
+        r.ladders.Add((V(StairX(xc), Floor, StairFoot), V(StairX(xc), 0f, StairHead), StairWide));
         Galleries(g, h, xc);
         var mast = V(xc, Floor, HulkLandingKit.MainAt);
         g.Tube(new[] { mast, mast + Vector3.up * 2f, V(xc, 0f, mast.z) }, _ => 0.6f, 14, (_, j) => j % 2 == 0 ? OldTar : OldPlank);
@@ -155,7 +157,7 @@ public static class HulkHall
             room.Keep(l.On(l.Long * 0.5f), l.Way, l.Long * 0.5f, HulkLadder.Wide * 0.5f + 0.02f);
             room.Leave(l.On(-0.42f), l.Way, 0.36f, 0.36f);
             room.Use("the foot of the gallery's ladder", l.On(-0.42f));
-            HulkInside.Ladder(g, l, 0.12f, false);
+            HulkInside.Ladder(r, g, l, 0.12f, false);
         }
         g.within = true;
         g.shown = GrownShown.Whole;
@@ -168,10 +170,10 @@ public static class HulkHall
         lit.doors.Add(V(StairX(xc), -1.2f, StairFoot + 1.6f));
         g.within = false;
         g.shown = GrownShown.Always;
-        HulkInside.Fill(r, g, room, lit, plumb, 3, true);
+        HulkInside.Fill(r, g, room, lit, plumb, 3, false);
     }
 
-    static HulkLadder Climb(HullForm h, float xc, float s) => new(V(xc + s * (Wall(h, 30f, Gallery) - GalleryWide - 0.1f), Floor + 0.02f, 32.4f), new Vector2(0f, -1f), Gallery - Floor - 0.02f);
+    static HulkLadder Climb(HullForm h, float xc, float s) => new(V(xc + s * (Wall(h, 30.2f, Gallery) - GalleryWide - 2.02f), Floor + 0.02f, 30.2f), new Vector2(s, 0f), Gallery - Floor - 0.02f);
 
     static void Stair(Grown g, float xc)
     {
@@ -198,7 +200,6 @@ public static class HulkHall
                 for (int j = 0; j < 5; j++)
                 {
                     float x = w + 0.1f - (GalleryWide + 0.1f) * (j + 0.5f) / 5f;
-                    if (z1 > Climb(h, xc, s).head.z - 0.1f && j == 4 && z0 > Climb(h, xc, s).head.z - 0.9f) continue;
                     HulkShapes.Slab(g, U(k + 20 * j, s > 0f ? 1 : 2, 9406) < 0.4f ? OldPlank : Plank, V(xc + s * x, Gallery - 0.03f, zm), V((GalleryWide + 0.1f) / 5f - 0.012f, 0.06f, z1 - z0 - 0.008f), Quaternion.Euler(0f, s * Mathf.Atan2(Wall(h, z1, Gallery) - Wall(h, z0, Gallery), z1 - z0) * Mathf.Rad2Deg, 0f));
                 }
                 if (k % 2 == 0) HulkShapes.Beam(g, Brown, V(xc + s * (w + 0.05f), Gallery - 0.14f, zm), V(xc + s * (w - GalleryWide), Gallery - 0.14f, zm), 0.16f, 0.16f);

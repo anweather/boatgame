@@ -83,7 +83,8 @@ public sealed class HulkRoom
     public readonly List<HulkSpot> placed = new();
     public readonly List<string> left = new();
     public readonly List<(string what, Vector2 at)> uses = new();
-    readonly List<Kept> kept = new(), aisles = new();
+    readonly List<Kept> kept = new(), aisles = new(), barred = new();
+    public KitRoom? entry;
     readonly Vector2 from, corner;
     readonly int across, along;
 
@@ -125,6 +126,13 @@ public sealed class HulkRoom
     public void Keep(Vector2 middle, Vector2 way, float half, float deep) => kept.Add(new Kept(middle, way.normalized, half, deep));
 
     public void Leave(Vector2 middle, Vector2 way, float half, float deep) => aisles.Add(new Kept(middle, way.normalized, half, deep));
+
+    public void Doorway(float x, float plane, float wide)
+    {
+        float front = plane + KitRecipe.Body + 0.1f * wide, clear = plane + KitRecipe.Body + 1.04f * wide;
+        barred.Add(new Kept(new Vector2(x, clear * 0.5f + plane * 0.5f), Vector2.right, wide * 0.5f + 0.42f, (clear - plane) * 0.5f));
+        entry = new KitRoom(new Vector3(x - 0.34f, floor, front), new Vector3(x + 0.34f, floor + KitRecipe.HeadRoom + 0.02f, clear + 0.4f), true);
+    }
 
     public void Use(string what, Vector2 at) => uses.Add((what, at));
 
@@ -237,7 +245,7 @@ public sealed class HulkRoom
     {
         var seen = new bool[across, along];
         for (int i = 0; i < across; i++)
-            for (int j = 0; j < along; j++) seen[i, j] = Free(At(i, j), 0.08f) && Over(At(i, j)) >= head;
+            for (int j = 0; j < along; j++) seen[i, j] = Inside(At(i, j)) >= 0.32f && Free(At(i, j), 0.14f) && barred.All(k => k.Off(At(i, j)) >= 0f) && Over(At(i, j)) >= head;
         var found = new List<KitRoom>();
         for (int n = 0; n < most; n++)
         {
