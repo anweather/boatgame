@@ -90,17 +90,29 @@ public static class HomeVillageDrawn
             else if (h.form == HomeForm.Shed) Shed(built, homes, plan, h);
             else LongHouse(built, woven, homes, plan, h);
         }
-        Pads(solid, built, homes, plan);
+        bool again = HomeVillageMadeShown.On;
+        var pads = again ? new KitMesh() : solid;
+        Pads(pads, again ? pads : built, homes, plan);
         foreach (var h in plan.huts) Threshold(homes, plan, h);
         foreach (var s in plan.shore) Shore(things, plan, s);
         Solids(homes, plan);
         Inside(things, plan);
         ThingPieces.Yard(things, plan.Yard(), plan.Ground, seed * 7919 + 149);
         var root = KitDrawn.Root(village, "Home village");
-        KitDrawn.Draw(root, "Homes", built, false);
-        KitDrawn.Draw(root, "Footings and walls", solid, true);
-        KitDrawn.Draw(root, "Woven walls", woven, false);
-        KitDrawn.Draw(root, "Things", things, false);
+        if (again)
+        {
+            KitDrawn.Draw(homes, "Footings", solid, true);
+            HomeVillageMadeShown.Bare(homes);
+            KitDrawn.Draw(root, "Pads and their walls", pads, true);
+            HomeVillageMadeShown.Draw(village, root, plan);
+        }
+        else
+        {
+            KitDrawn.Draw(root, "Homes", built, false);
+            KitDrawn.Draw(root, "Footings and walls", solid, true);
+            KitDrawn.Draw(root, "Woven walls", woven, false);
+            KitDrawn.Draw(root, "Things", things, false);
+        }
         var letGo = root.gameObject.AddComponent<HomeVillageLetGo>();
         letGo.stain = stain;
         letGo.Keep(root);
