@@ -9,19 +9,19 @@ static const half3 BlueLum = half3(0.2126, 0.7152, 0.0722);
 static const half3 BlueDeep = half3(0.0125, 0.074, 0.172), BlueDull = half3(0.011, 0.056, 0.158);
 static const float BlueNoonLight = 1.4, BlueEased = 0.72, BlueGainMost = 4.0;
 static const float BlueSunLow = 0.03, BlueSunHigh = 0.3;
-static const half3 BlueDusk = half3(0.0050, 0.0054, 0.0092);
-static const float BlueMirrorNear = 0.35, BlueMirrorFrom = 0.08, BlueMirrorFull = 0.6, BlueMirrorMost = 0.6, BlueGrazingFull = 0.04, BlueGrazingNone = 0.3, BlueSoft = 0.22;
+static const half3 BlueDusk = half3(0.0050, 0.0054, 0.0092), BlueBacks = half3(0.0, 0.0065, 0.0075);
+static const float BlueMirrorNear = 0.45, BlueMirrorFrom = 0.08, BlueMirrorFull = 0.6, BlueMirrorMost = 0.6, BlueGrazingFull = 0.04, BlueGrazingNone = 0.3, BlueSoft = 0.22;
 static const half3 BlueThin = half3(0.11, 0.43, 0.62);
 static const float BlueThinFrom = 0.3, BlueThinFull = 1.2, BlueThinSteepFrom = 0.07, BlueThinSteepFull = 0.24;
-static const float BlueIntoEye = 2.6, BlueIntoSun = 0.8, BlueIntoLit = 0.3, BlueIntoDark = 0.5;
+static const float BlueIntoEye = 2.6, BlueIntoSun = 0.8, BlueIntoLit = 0.42, BlueIntoDark = 0.62;
 static const half3 BlueIntoTurn = half3(0.3, 0.1, 0.0), BlueStirred = half3(0.009, 0.084, 0.184);
 static const float BlueLiftLow = 0.35, BlueLiftHigh = 0.35;
 static const half3 BlueSkyTint = half3(0.5, 1.01, 1.68), BlueSkyWarm = half3(2.3, 0.86, 0.36);
-static const float BlueSkyGain = 1.6, BlueSkyEased = 0.45, BlueWarmed = 0.7, BlueWarmGain = 2.0, BlueLowFrom = 0.16, BlueLowFull = 0.45, BlueGrazingMore = 1.7;
+static const float BlueSkyGain = 1.75, BlueSkyEased = 0.45, BlueWarmed = 0.7, BlueWarmGain = 2.0, BlueLowFrom = 0.2, BlueLowFull = 0.5, BlueGrazingMore = 1.7;
 static const float BlueSkyTinted = 0.88;
 static const half3 BlueGold = half3(1.3, 0.83, 0.36), BlueCopper = half3(0.36, 0.13, 0.045);
 static const half3 BlueSparkle = half3(0.3, 0.5, 0.58);
-static const float BlueGlintHalf = 2.2, BlueGlintSeen = 0.05, BlueGlintWider = 2.5;
+static const float BlueGlintHalf = 2.2, BlueGlintSeen = 0.05, BlueGlintWider = 3.0, BlueGlintWide = 1.9;
 
 float BlueSunUp(float sunY)
 {
@@ -50,7 +50,7 @@ half3 BlueWater(half3 light, float sunY, float into, float stirred)
     half3 white = lerp(light, level.xxx, 0.6);
     half3 water = lerp(BlueDull, lerp(BlueDeep, BlueStirred, stirred), smoothstep(0.2, 0.7, level / BlueNoonLight)) * (1.0 + into * BlueIntoTurn);
     float seen = 1.0 + into * (into > 0.0 ? BlueIntoLit : BlueIntoDark);
-    return lerp(BlueSeen(BlueDusk * (1.0 + 0.5 * into)), water * white * gain * seen, BlueSunUp(sunY));
+    return lerp(BlueSeen(BlueDusk * (1.0 + 0.5 * into) + BlueBacks * saturate(into)), water * white * gain * seen, BlueSunUp(sunY));
 }
 
 float BlueMirror(float facing, float sigma, float into, float up, float sunY)
@@ -59,7 +59,7 @@ float BlueMirror(float facing, float sigma, float into, float up, float sunY)
     float share = 0.02 + 0.98 * pow(saturate(1.0 - soft), 5.0 * exp(-2.69 * sigma)) / (1.0 + 22.7 * pow(sigma, 1.5));
     float grazing = 1.0 - smoothstep(BlueGrazingFull, BlueGrazingNone, up);
     float day = min(share, BlueMirrorMost) * lerp(lerp(BlueMirrorNear, BlueGrazingMore, grazing), lerp(1.0, BlueGrazingMore, grazing), smoothstep(BlueMirrorFrom, BlueMirrorFull, share)) * (1.0 - 0.5 * max(into, 0.0));
-    float low = share * lerp(0.2, 1.0, smoothstep(BlueLowFrom, BlueLowFull, share));
+    float low = share * lerp(0.06, 1.0, smoothstep(BlueLowFrom, BlueLowFull, share));
     return lerp(low, day, BlueSunUp(sunY));
 }
 
@@ -85,7 +85,7 @@ half3 BlueCrest(half3 color, half3 light, float height, float steep, float into,
 
 float BlueFacets(float nh, float mss, float up)
 {
-    float wide = mss * lerp(1.0, BlueGlintWider, 1.0 - smoothstep(0.02, 0.16, up));
+    float wide = mss * lerp(BlueGlintWide, BlueGlintWider, 1.0 - smoothstep(0.02, 0.16, up));
     float was = nh * nh * (mss - 1.0) + 1.0, is = nh * nh * (wide - 1.0) + 1.0;
     return wide / mss * was * was / (is * is);
 }
