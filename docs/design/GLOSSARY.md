@@ -1651,6 +1651,10 @@ and the sailing word follows once in brackets.
 : A sight is a thing worth seeing; a vantage, the place it is seen from; the approach, how it is reached (a trail, a
   track, or wild); the tell, the sign that gives it away from further than it is seen (D36).
 
+**Tale** and **half way** (proposed, `docs/research/second-evenings/`)
+: A tale is the one shore not walked yet that anybody you land among can tell you of: its way by the sun and the sign it gives (`Tales`).
+  Half way is what a crew meets in the middle of the crossing there: that sign, or one of six small things (`HalfWay`).
+
 **Gorge**, **falls**, **rope bridge** and **rim walk**
 : A gorge is a river cut deep below its falls (D35); a rope bridge spans it rim to rim, and from its middle the
   falls' lip is above you and the river twice as far below; the rim walk is the trail along the gorge's edge to the

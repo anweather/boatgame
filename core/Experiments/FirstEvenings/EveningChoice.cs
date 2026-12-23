@@ -224,6 +224,38 @@ public sealed partial class EveningCrew
         for (int k = 0; k < a.reward.goods.Count; k++) a.reward.goods[k] = new KeyValuePair<string, int>(a.reward.goods[k].Key, (int)Math.Ceiling(a.reward.goods[k].Value * rules.choreShare));
     }
 
+    float ForCoins
+    {
+        get
+        {
+            float coins = 1f;
+            int fresh = temper.novelty;
+            Cares(ref coins, ref fresh);
+            return coins;
+        }
+    }
+
+    int ForNew
+    {
+        get
+        {
+            float coins = 1f;
+            int fresh = temper.novelty;
+            Cares(ref coins, ref fresh);
+            return fresh;
+        }
+    }
+
+    float FarKm
+    {
+        get
+        {
+            float km = temper.farKm;
+            Dares(ref km);
+            return km;
+        }
+    }
+
     int Pay(Ask a) => a.reward.coins + (int)(InKindShare * a.reward.goods.Sum(g => Math.Min(g.Value, (int)(Mathf.Max(0f, Room) / Mathf.Max(0.01f, Goods.Of(g.Key).kg))) * Goods.Value(g.Key)));
 
     void Look()
@@ -237,8 +269,8 @@ public sealed partial class EveningCrew
         {
             var r = Reckon(a);
             double rate = (Pay(a) - r.cost) / Math.Max(LeastMinutes, r.minutes);
-            double score = rate + temper.novelty * r.stops.Count(p => !sea.visited.Contains(p)) / Math.Max(StayFor, r.minutes);
-            if (r.minutes > 0 && r.stops.Any(p => sea.KmBetween(at, p) > temper.farKm)) score *= 0.5;
+            double score = rate * ForCoins + ForNew * r.stops.Count(p => !sea.visited.Contains(p)) / Math.Max(StayFor, r.minutes);
+            if (r.minutes > 0 && r.stops.Any(p => sea.KmBetween(at, p) > FarKm)) score *= 0.5;
             if (!noted.ContainsKey(a.id))
             {
                 var o = noted[a.id] = new Offered { id = a.id, kind = a.archetype, what = What(a), giver = a.giver, to = a.steps[^1].where == a.giver ? a.steps[0].where : a.steps[^1].where, why = r.why, played = played, rate = rate, score = score, pay = Pay(a), coins = a.reward.coins, ownMarket = r.ownMarket };
@@ -253,6 +285,7 @@ public sealed partial class EveningCrew
         if (board.Count > 0) Say($"{Called(at)[..1].ToUpperInvariant()}{Called(at)[1..]}'s board: {string.Join("; ", board.Select(a => Short(a) + (noted[a.id].why == Why.Can ? "" : $" ({Saying(noted[a.id].why)})")))}.");
         bool none = false;
         TakesNone(ref none);
+        Restless(ref none);
         if (none) takeable.Clear();
         foreach (var (a, r, score) in takeable.OrderByDescending(t => t.score).ThenBy(t => t.ask.id, StringComparer.Ordinal))
         {
@@ -261,7 +294,7 @@ public sealed partial class EveningCrew
             if (stops.Count > 0)
             {
                 double marginal = Tour(stops.Union(r.stops).ToList()) - Tour(stops) + r.work;
-                if ((Pay(a) - r.cost) / Math.Max(LeastMinutes, marginal) < temper.leastRate || now + (Tour(stops) * HurryGuess * 60.0 + r.seconds) * temper.slack > a.DueBy(now)) continue;
+                if ((Pay(a) - r.cost) * ForCoins / Math.Max(LeastMinutes, marginal) < temper.leastRate || now + (Tour(stops) * HurryGuess * 60.0 + r.seconds) * temper.slack > a.DueBy(now)) continue;
             }
             if (Reckon(a).why != Why.Can || !journal.Take(a, now)) continue;
             takenAt[a.id] = now;
@@ -662,9 +695,9 @@ public sealed partial class EveningCrew
         {
             if (i.key == at || !sea.sighted.Contains(i.key) || i.people != null && lookedOn.TryGetValue(i.key, out var on) && on == day) continue;
             double m = WayMinutes(at, i.key);
-            if (double.IsInfinity(m) || sea.KmBetween(at, i.key) > temper.farKm && i.key != world.city) continue;
+            if (double.IsInfinity(m) || sea.KmBetween(at, i.key) > FarKm && i.key != world.city) continue;
             double worth = (i.people == null ? 0.0 : rates.TryGetValue(i.key, out var r) ? r : BoardGuess) * StayFor;
-            if (!sea.visited.Contains(i.key)) worth += temper.novelty;
+            if (!sea.visited.Contains(i.key)) worth += ForNew;
             double v = worth / (StayFor + m);
             if (v <= best) continue;
             best = v;

@@ -115,6 +115,9 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   (eight bearings by the sunrise, the sunset and the noon sun), `Past` (a nearer island within `pastDegrees` 12 of the
   way, the seamark) and `Sail` (days in the slowest boat that can reach it, `AskPace.SlowestThatCan`, a game day being
   20 minutes of play).
+- **`Tales.Next(places, boat, reachKm, settings)`** (not in play yet; `docs/research/second-evenings/`): the nearest shore the crew has not
+  walked, outside the stormy seas, and the two sentences that tell it: its way by the sun, the days in the crew's own boat, its sign. The
+  caller hands in the shores that may be spoken of, never the Evening Door's (`Goals/Untold`). Where nobody lives, the view's seat faces it.
 - **`SpokenAsk`**: an ask said aloud: what is wanted from its steps (how many, of what, where), by when (`byKey`: the
   latest of today's noon or dusk, the next market, whole days, that is not past the ask's `until`; `soon` when none is;
   `none` with no deadline), and what it pays (`TalkWords.Reward`).
