@@ -1,4 +1,4 @@
-// How steady a dusk or a dawn is (#1518): one sky as the seed gives it, held still, drawn from a raft's deck at hour after hour, and how far each band of the picture, five of the sky and five of the sea and the raft, moves between two of them. The hours asked are halved until no band moves more than the limit between two neighbours, so a jump cannot hide between them (the stars stand still, for a star that walks from one part to the next is no jump); two neighbours half a second apart that still differ by more are a jump. `node steady.mjs <folder> <sky> dusk|dawn [--limit 6] [--from h --to h] [--looks all] [--size 128x144] [--pictures]`: sky is a name of skies.json (seed, world, x, z), the limit in steps of CIE Lab for a band's mean colour in half a second of the even sun, which is 0.01 hours (the slow sun takes three times as long over it). Prints the worst; the folder's report.json has every part at every hour.
+// How steady a dusk or a dawn is (#1518): one sky as the seed gives it, held still, drawn from a raft's deck at hour after hour, and how far each band of the picture, five of the sky and five of the sea and the raft, moves between two of them. The hours asked are halved until no band moves more than the limit between two neighbours, so a jump cannot hide between them (the stars stand still, for a star that walks from one part to the next is no jump); two neighbours half a second apart that still differ by more are a jump. `node steady.mjs <folder> <sky> dusk|dawn [--limit 6] [--from h --to h [--every h] | --hours h,h] [--looks all] [--size 128x144] [--pictures]`: sky is a name of skies.json (seed, world, x, z), the limit in steps of CIE Lab for a band's mean colour in half a second of the even sun, which is 0.01 hours (the slow sun takes three times as long over it). Prints the worst; the folder's report.json has every part at every hour.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -20,7 +20,7 @@ export function steady(folder, name, when, args) {
     return i < 0 ? otherwise : args.splice(i, 2)[1];
   };
   const flag = (n) => args.includes(`--${n}`) && args.splice(args.indexOf(`--${n}`), 1).length > 0;
-  const limit = Number(taken('limit', '6')), from = Number(taken('from', '-1')), to = Number(taken('to', '99')), batch = Number(taken('batch', '20')), pictures = flag('pictures'), every = Number(taken('every', '0'));
+  const limit = Number(taken('limit', '6')), from = Number(taken('from', '-1')), to = Number(taken('to', '99')), batch = Number(taken('batch', '20')), pictures = flag('pictures'), every = Number(taken('every', '0')), given = taken('hours', '');
   const v = options(['--size', taken('size', '128x144'), '--frames', '6', ...args]), t = tools(), sky = skies[name];
   Object.assign(v, { seed: String(sky.seed), world: sky.world, x: String(sky.x ?? 455.7), z: String(sky.z ?? 372.2), yaw: when === 'dusk' ? -90 : 90, weather: sky.weather ?? '', faceSide: FaceSide });
   v.more = { boat: `0.7,-1.7,${v.yaw},0.2`, aboard: '1', ...v.more };
@@ -28,10 +28,11 @@ export function steady(folder, name, when, args) {
   const seen = new Map(), stars = {};
   let hours = waits[when].filter((h) => h >= from && h <= to);
   if (every > 0) hours = Array.from({ length: Math.floor((to - from) / every + 1.001) }, (_, i) => from + i * every);
+  if (given) hours = given.split(',').map(Number);
   while (hours.length) {
     if (process.env.STEADY_SAYS) console.error(process.uptime().toFixed(0) + ' s',`${hours.length} hours, ${hours[0].toFixed(3)} to ${hours.at(-1).toFixed(3)}`);
     for (let at = 0; at < hours.length; at += batch) look(hours.slice(at, at + batch));
-    hours = every > 0 ? [] : between([...seen.keys()], (a, b) => apart(bands(seen.get(a)), bands(seen.get(b))).most, limit);
+    hours = every > 0 || given ? [] : between([...seen.keys()], (a, b) => apart(bands(seen.get(a)), bands(seen.get(b))).most, limit);
   }
   const all = [...seen.keys()].sort((a, b) => a - b), found = steps(all, (h) => seen.get(h));
   const report = { sky: name, when, looks: v.looks, limit, hours: all.length, worst: found.slice(0, 8), over: found.filter((s) => s.half > limit).length, parts: Object.fromEntries(all.map((h) => [h, seen.get(h)])) };
