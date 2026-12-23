@@ -74,7 +74,7 @@ public static class SeaScenes
         var places = All.Where(p => only == null || p.name.Contains(only)).ToArray();
         var said = new string[places.Length];
         Parallel.For(0, places.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i => said[i] = One(places[i], folder));
-        var lines = new List<string> { "place\tnow dB\tbefore dB\tnew dB\tnew's quietest second\tloudest second\twhat fell due a minute\tthe loops, dB\tmost takes at once\tms a step" };
+        var lines = new List<string> { "place\tnow dB\tbefore dB\tnew dB\tnew's quietest second\tloudest second\twhat fell due a minute\tthe loops, dB\tmost takes at once" };
         lines.AddRange(said);
         File.WriteAllLines(Path.Combine(folder, only == null ? "heard.tsv" : $"heard-{only}.tsv"), lines);
         Console.WriteLine(string.Join("\n", lines));
@@ -125,8 +125,6 @@ public static class SeaScenes
         double from = Clock;
         int total = (int)((Settle + p.seconds) / Step);
         float sinceTurn = 0f;
-        long spent = 0;
-        int steps = 0;
         var trace = new List<string> { "t\tair\tangle\tset\troll\tpitch\tway\tflutter\tgust" };
         for (int i = 0; i < total; i++)
         {
@@ -155,10 +153,7 @@ public static class SeaScenes
                 gustAtEar = GustAt(SeaByEar.GustAsked(ear, drift, SeaByEar.EarsLead)), gustAtRig = GustAt(SeaByEar.GustAsked(ear, drift, SeaByEar.EarsLead + SeaByEar.RigLead)),
                 gustFar = GustAt(SeaByEar.FarGustAsked(ear, wind)),
             };
-            long began = System.Diagnostics.Stopwatch.GetTimestamp();
             ears.Step(felt, sf, b.sea.BreakingMany, b.time, dt);
-            spent += System.Diagnostics.Stopwatch.GetTimestamp() - began;
-            steps++;
             if (t < 0f) continue;
             mix.Hear(ears, ear, b.body.rotation, t, dt);
             var old1 = new OldMix.Felt { air = (wind * GustAt(ear) - b.body.velocity).magnitude, airAhead = (wind * sf.gustAtEar - b.body.velocity).magnitude, gustAhead = sf.gustAtEar, hs = sf.hs, strength = sf.strength, through = felt.through.magnitude, slam = b.step.Slam, luffing = b.step.Sail.Luffing, set = b.step.Sail.set, sailAir = felt.air, mast = felt.mastStrain, mastAt = b.body.TransformPoint(new Vector3(0f, 1.6f, d.mastForward)), ear = ear, facing = b.body.rotation, length = d.length };
@@ -176,7 +171,7 @@ public static class SeaScenes
         File.WriteAllLines(Path.Combine(folder, p.name + ".due.tsv"), mix.due);
         var secs = Enumerable.Range(0, (int)p.seconds).Select(k => n.Db(k, k + 1)).ToArray();
         string counts = string.Join(" ", mix.counts.OrderBy(k => k.Key).Select(k => $"{k.Key}:{k.Value * 60f / p.seconds:0}"));
-        return string.Format(CultureInfo.InvariantCulture, "{0}\t{1:0.0}\t{2:0.0}\t{3:0.0}\t{4:0.0}\t{5:0.0}\t{6}\t{7}\t{8}\t{9:0.000}", p.name, o.Db(), f.Db(), n.Db(), secs.Min(), secs.Max(), counts, mix.Loudest(), mix.Most, 1000.0 * spent / steps / System.Diagnostics.Stopwatch.Frequency);
+        return string.Format(CultureInfo.InvariantCulture, "{0}\t{1:0.0}\t{2:0.0}\t{3:0.0}\t{4:0.0}\t{5:0.0}\t{6}\t{7}\t{8}", p.name, o.Db(), f.Db(), n.Db(), secs.Min(), secs.Max(), counts, mix.Loudest(), mix.Most);
     }
 
     static float WaterlineOf(CoreBoat b) => -b.water.Afloat(b.body.mass);

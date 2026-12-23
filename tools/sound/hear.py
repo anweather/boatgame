@@ -37,7 +37,7 @@ def main(rendered, out):
     for name, place, start, seconds, title, where, listen in HEARD:
         files = ['%s-%s.mp3' % (name, way) for way in ('now', 'before', 'new')]
         jobs += [(os.path.join(rendered, '%s-%s.wav' % (place, way)), start, seconds, os.path.join(out, f)) for way, f in zip(('now', 'before', 'new'), files)]
-        listed.append({'id': 'sea-' + name, 'title': title, 'where': where, 'files': files, 'listen': listen})
+        listed.append({'id': 'sea-' + name, 'title': title, 'stands': where, 'listen': listen, 'files': files, 'what': ['as the game plays it now', 'with -sound-2 and -sound-3', 'the sea by ear (-ears)']})
     with ThreadPoolExecutor(4) as pool:
         for name, loud in pool.map(cut, jobs):
             print('%-18s %.1f LUFS' % (name, loud))
