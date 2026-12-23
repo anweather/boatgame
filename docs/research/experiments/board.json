@@ -1763,5 +1763,50 @@
   "tags": [
    "land-signs"
   ]
+ },
+ {
+  "issue": 1676,
+  "theme": "craft",
+  "question": "can the sky's and the sea's benches draw on a real graphics card with no Unity, so that a lighter version is timed in seconds, where now it takes an Editor and minutes?",
+  "where": "outside",
+  "batch": "",
+  "status": "running",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "frame-bench",
+   "slower-machines"
+  ]
+ },
+ {
+  "issue": 1677,
+  "theme": "craft",
+  "question": "would leaving the lightning, a low sun's rays and the reflection's own cloud march out of the sky's shaders while they are not there speed up the Mac as much as leaving out the unused looks did, with no hitch at the first flash?",
+  "where": "outside",
+  "batch": "",
+  "status": "running",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "slower-machines",
+   "cloud-drawing"
+  ]
+ },
+ {
+  "issue": 1678,
+  "theme": "craft",
+  "question": "would the clouds, worked in 16-bit numbers for all but places and distances, be the same sky to the eye and about a third faster on the Mac?",
+  "where": "outside",
+  "batch": "",
+  "status": "running",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "slower-machines",
+   "cloud-drawing"
+  ]
  }
 ]

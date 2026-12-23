@@ -1716,7 +1716,7 @@
      "name": "The frame-rate bench",
      "what": "Kept frame-rate lines for a set of views, run nightly (T55, T84).",
      "level": 3,
-     "why": "Ahead of Alba's loop and on the worst frames; behind: lines hold frames only, each view looks one way, and none stands in a city, where Beauclair watched its six dearest places. The heaviest islands were checked and are watched.",
+     "why": "Ahead of Alba's loop and on the worst frames; behind: lines hold frames only and never name the shader that takes the time, each view looks one way, and none stands in a city, where Beauclair watched its six dearest places. The heaviest islands were checked and are watched.",
      "evidence": [
       "craft-2026-12-16-alba-performant-open-world.md",
       "craft-2026-12-15-no-mans-sky-continuous-generation.md",
@@ -1724,7 +1724,20 @@
       "#1170",
       "#1171",
       "craft-2026-12-21-sea-of-thieves-automated-testing.md",
-      "building-2026-12-22-witcher-building-beauclair.md"
+      "building-2026-12-22-witcher-building-beauclair.md",
+      "craft-2026-12-23-apple-high-end-games.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "slower-machines",
+     "name": "Running on a slower machine",
+     "what": "How fast the game draws on a modest graphics card (the Mac's M2 Pro), and what low detail gives up there (a three-quarter picture, light clouds, less grass).",
+     "level": 1,
+     "why": "Every kept view on the Mac runs at 16 to 35 frames a second at 2560x1440. The sky's unused looks are left out by the compiler, as Baldur's Gate 3 left out its unused cases, which took a sunset's frame from 54 ms to 32; but the sea still carries its four, nearly half the sky's shader is for lightning and a low sun's rays that are mostly not there, every number is 32 bits wide, and nobody has named the dearest shader.",
+     "evidence": [
+      "craft-2026-12-23-apple-high-end-games.md",
+      "#1647"
      ],
      "checked": "read"
     },
