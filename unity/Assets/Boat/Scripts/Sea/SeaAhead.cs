@@ -4,7 +4,7 @@ using Unity.Mathematics;
 using UnityEngine;
 
 // One hull's sea asked ahead (T85): its corners' heights and its gunwale's breaking scheduled on the worker threads with every other hull's, waited on once a physics step, and handed out when the hull asks for the same places on the same sea; any other ask goes to the sea as before.
-public sealed class SeaAhead : IWaterSurface, IBreakingWater, System.IDisposable
+public sealed class SeaAhead : IHullSea, System.IDisposable
 {
     readonly ISea theSea = SeaInScene.Handed;
 
@@ -114,6 +114,8 @@ public sealed class SeaAhead : IWaterSurface, IBreakingWater, System.IDisposable
         breaking = false;
         theSea.BreakingMany(asked, n, into);
     }
+
+    public Vector3 SteadyFlow(Vector3 place) => theSea.SteadyFlow(place);
 
     public bool Breaks => theSea.Breaks;
     public float Reach => ((IBreakingWater)theSea).Reach;

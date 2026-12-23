@@ -167,7 +167,7 @@ public partial class Sailor
 
         moving = SailorSums.Moving(moving, move, dt);
         if (!Swimming) return WalkStep(dt, water, depth, nextGround);
-        SwimStep(move, dt, water, depth, flow, step);
+        SwimStep(move, dt, water, depth, flow, theSea.SteadyFlow(at), step);
         return false;
     }
 
