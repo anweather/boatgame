@@ -1,5 +1,5 @@
 // The body that walks: a person 0.3 m wide and 1.7 m tall against the triangles that are drawn and the ground under them. It steps up what is no higher than a knee, stops at the edge of a drop taller than itself unless it jumps, is held off by anything between knee and crown, falls where nothing holds it, swims, climbs out on to a low edge, and is set back on the last ground it stood on if it ever drops out of the world. No drawing here, so that its tests can walk it.
-import { BodyState$, OneBody$, OwnWalk$, OwnWalk_Seen$, SailorSums$, TownStride$, Vector2$ } from './rules.js';
+import { BodyState$, ClimbLine$, LadderWalk$, OneBody$, OwnWalk$, OwnWalk_Seen$, SailorSums$, TownStride$, Vector2$ } from './rules.js';
 import { Unit } from './town.js';
 import { at3 } from './words.js';
 
@@ -372,9 +372,21 @@ export class Body {
   }
 }
 
+const Out = ClimbLine$.FeetOut, flat = ([ax, , az], [bx, , bz]) => {
+  const x = bx - ax, z = bz - az, far = Math.hypot(x, z) || 1;
+  return [x / far, 0, z / far];
+};
+const lineOf = ({ stand, foot, head, top }) => {
+  const f = flat(head, top), out = ([x, y, z]) => at3([x + f[0] * Out, y, z + f[2] * Out]);
+  return ClimbLine$.make(out(foot), out(head), at3(f), 0.5, at3(stand), at3(top));
+};
+
 export class Ladder {
   constructor(ladder, down) {
-    Object.assign(this, { ladder, u: down ? 1 : 0, way: down ? -1 : 1, long: Math.hypot(...ladder.head.map((v, i) => v - ladder.foot[i])) });
+    this.walk = LadderWalk$.fresh();
+    this.line = lineOf(ladder);
+    this.walk.TakesHold(this.line, down ? 1000 : 0, down);
+    this.ladder = ladder;
   }
 
   static met(ladders, body, dx, dz) {
@@ -389,15 +401,14 @@ export class Ladder {
     return null;
   }
 
-  step(dt, ahead, body) {
-    const { ladder: l } = this;
-    this.u += (this.way * ahead * dt * 1.15) / this.long;
-    const end = this.u > 1 ? l.top : this.u < 0 ? l.stand : null;
-    if (end) {
-      body.set(end[0], end[1] + 0.2, end[2]);
+  step(dt, ahead, body, pitch = 0) {
+    this.walk.pace = OneBody$.Ladders(Body.felt);
+    const how = this.walk.Climbs(ahead, (-pitch * 180) / Math.PI, 0, false, dt), to = this.walk.Onto(how);
+    if (how !== 0) {
+      body.set(to.x, to.y + 0.2, to.z);
       return true;
     }
-    body.at = l.foot.map((v, i) => v + (l.head[i] - v) * this.u);
+    body.at = [to.x, to.y, to.z];
     Object.assign(body, { up: 0, stands: true, swims: false });
     return false;
   }

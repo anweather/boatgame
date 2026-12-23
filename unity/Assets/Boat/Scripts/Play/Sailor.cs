@@ -95,7 +95,8 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     BodyNumbers numbers;
     readonly BodyState own = new();
-    public BodyNumbers Numbers => numbers ??= OneBody.Numbers(CommandLine.Has(OneBody.Flag));
+    public BodyNumbers Numbers => numbers ??= OneBody.Numbers(Felt);
+    static bool Felt => CommandLine.Has(OneBody.Flag);
     public float standHeight { get => Numbers.eyesHigh; set => Numbers.eyesHigh = value; }
     public float landSpeed => Numbers.walkPace;
     [Header("Off the boat")]

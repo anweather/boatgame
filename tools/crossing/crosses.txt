@@ -331,6 +331,7 @@ Play/HurryLines.cs
 Play/KnockedDown.cs
 Play/LowGrip.cs
 Play/OneBody.cs
+Play/OwnRungs.cs
 Play/OwnWalk.cs
 Play/PlanFacesFilled.cs
 Play/Rest.cs
@@ -407,6 +408,8 @@ World/IceSaved.cs
 World/IslandsSent.cs
 World/KeptDoors.cs
 World/KeptGround.cs
+World/LadderPace.cs
+World/LadderWalk.cs
 World/LaneFaces.cs
 World/OldSong.cs
 World/PlacesTold.cs

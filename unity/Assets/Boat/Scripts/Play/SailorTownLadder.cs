@@ -14,7 +14,7 @@ public partial class Sailor
     bool UpALadder(Vector2 move, Vector3 step, float dt)
     {
         if (TownWalk.Ladders == null && !OnATownLadder) return false;
-        ladder ??= new LadderWalk();
+        ladder ??= new LadderWalk { pace = OneBody.Ladders(Felt) };
         if (!ladder.Climbing)
         {
             if (InAir || !ladder.Takes(TownWalk.LaddersNear(at), at, step, HandsFull, dt)) return false;

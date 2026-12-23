@@ -985,7 +985,6 @@ World/IceMelt.cs
 World/IceSigns.cs
 World/IceStack.cs
 World/IceWeather.cs
-World/LadderWalk.cs
 World/LeafLight.cs
 World/LowWork.cs
 World/NewSounds.cs

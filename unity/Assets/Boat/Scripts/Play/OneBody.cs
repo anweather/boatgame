@@ -23,9 +23,22 @@ public static class OneBody
         n.slidesByStepsAt = f.slidesByStepsAt;
         n.stepsEaseIn = f.stepsEaseIn;
         n.hoistsUp = f.hoistsUp;
+        n.ropeLadderPace = f.ropeLadderPace;
         n.headBobs = f.headBobs;
         n.headBobsRound = f.headBobsRound;
         return n;
+    }
+
+    public static LadderPace Ladders(bool felt)
+    {
+        var p = new LadderPace();
+        if (!felt) return p;
+        var f = new BodyFelt();
+        p.up = f.ladderUp;
+        p.upLaden = f.ladderUpLaden;
+        p.downTimesAsFast = f.ladderDownTimesAsFast;
+        p.pullsAtEachRung = f.ladderPullsAtEachRung;
+        return p;
     }
 
     public static float LeavesAt(float high, float hangs) => 4f * high / hangs;

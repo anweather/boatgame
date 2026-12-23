@@ -206,4 +206,59 @@ public class OwnBodyAsItWasTests
         }
         Assert.That(Math.Min(flew, climbed), Is.GreaterThan(40), $"{flew} steps in the air, {climbed} up on something");
     }
+
+    [Test]
+    public void Ladders_and_the_ships_rungs_are_as_they_were()
+    {
+        var line = new ClimbLine(Vector3.zero, new Vector3(0f, 4.2f, 0.3f), Vector3.forward, 0.5f, new Vector3(0f, 0f, -0.5f), new Vector3(0f, 4.2f, 0.9f));
+        var dice = new Dice(77);
+        int offs = 0, came = 0;
+        for (int k = 0; k < 200; k++)
+        {
+            var w = new LadderWalk { pace = OneBody.Ladders(false) };
+            w.TakesHold(line, dice.In(0f, line.Length), false);
+            float at = w.At, forward = 0f, pitch = 0f;
+            int full = 0;
+            for (int i = 0; i < Steps / 10; i++)
+            {
+                float dt = dice.In(0.004f, 0.05f);
+                if (i % 12 == 0) (forward, pitch, full) = (dice.In(-1f, 1f), dice.In(-60f, 60f), dice.One(3) ? 1 : 0);
+                float goes = Mathf.Abs(forward) < 0.1f ? 0f : pitch > 32f ? -forward : forward;
+                at += goes * (full > 0 ? 0.55f : 0.9f) * dt;
+                bool head = goes > 0f && at >= line.Length, foot = !head && goes < 0f && (at <= 0f || line.FeetAt(at).y <= line.before.y && at < line.Length * 0.5f);
+                at = Mathf.Clamp(at, 0f, line.Length);
+                var how = w.Climbs(forward, pitch, full, false, dt);
+                Same(w.At, at, $"on the ladder, step {i}");
+                Assert.That(how, Is.EqualTo(head ? LadderWalk.Left.AtHead : foot ? LadderWalk.Left.AtFoot : LadderWalk.Left.No));
+                if (!w.Climbing) { offs++; break; }
+            }
+        }
+        var n = OneBody.Numbers(false);
+        for (int ladder = 0; ladder < ShipClimb.Count; ladder++)
+        {
+            var s = new BodyState();
+            float to = 0f, moving = 0f, forward = 0f;
+            for (int i = 0; i < Steps; i++)
+            {
+                float dt = dice.In(0.004f, 0.05f);
+                if (i % 60 == 0) forward = dice.In(-1f, 1f);
+                bool left = !dice.One(9), right = !dice.One(9);
+                var was = OwnRungs.Come.Hangs;
+                if (!left && !right) was = OwnRungs.Come.LetGo;
+                else if (left && right)
+                {
+                    float before = to;
+                    to = Mathf.Clamp(to + forward * 0.7f * dt, 0f, ShipClimb.Top(ladder));
+                    moving = Mathf.Lerp(moving, Mathf.Abs(to - before) > 1e-5f ? 1f : 0f, 1f - Mathf.Exp(-dt / 0.25f));
+                    if (forward > 0.3f && ShipClimb.AtTheTop(ladder, to) && ShipClimb.ToTheNest(ladder)) was = OwnRungs.Come.IntoTheNest;
+                    else if (forward < -0.3f && ShipClimb.AtTheFoot(to)) was = OwnRungs.Come.OntoTheDeck;
+                }
+                Assert.That(OwnRungs.Step(n, s, ShipClimb.Top(ladder), ShipClimb.ToTheNest(ladder), left, right, forward, dt), Is.EqualTo(was), $"ladder {ladder}, step {i}");
+                Same(s.climbedTo, to, $"on the rungs, step {i}");
+                Same(s.moving, moving, $"the limbs, step {i}");
+                if (was is OwnRungs.Come.IntoTheNest or OwnRungs.Come.OntoTheDeck) came++;
+            }
+        }
+        Assert.That(Math.Min(offs, came), Is.GreaterThan(5), $"off a ladder {offs} times, off the rungs {came}");
+    }
 }

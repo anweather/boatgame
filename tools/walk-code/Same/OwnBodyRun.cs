@@ -45,8 +45,28 @@ public static class OwnBodyRun
         }
     }
 
+    static void Climbs(List<float> all, bool felt)
+    {
+        var line = new ClimbLine(new Vector3(3f, 1f, 2f), new Vector3(3.2f, 5.4f, 2.5f), new Vector3(0.3f, 0f, 1f), 0.5f, new Vector3(3f, 1f, 1.4f), new Vector3(3.2f, 5.4f, 3f));
+        var pace = OneBody.Ladders(felt);
+        if (felt) pace.pullsAtEachRung = 0.4f;
+        var w = new LadderWalk { pace = pace };
+        var s = new BodyState();
+        w.TakesHold(line, 1f, false);
+        for (int i = 0; i < 900; i++)
+        {
+            float forward = i % 260 < 200 ? 0.8f : -0.9f;
+            if (w.Climbing) all.Add((float)w.Climbs(forward, i % 100 - 50f, i % 300 > 250 ? 1 : 0, false, 1f / 60f));
+            else w.TakesHold(line, 9f, true);
+            var at = w.Feet;
+            all.Add((float)OwnRungs.Step(OneBody.Numbers(felt), s, 8f, i > 300, i % 50 > 0, i % 7 > 0, forward, 1f / 30f));
+            foreach (float v in new[] { at.x, at.y, at.z, s.climbedTo, s.moving }) all.Add(v);
+        }
+    }
+
     public static void Go(List<float> all)
     {
+        foreach (bool felt in new[] { false, true }) Climbs(all, felt);
         foreach (var n in new[] { OneBody.Numbers(false), OneBody.Numbers(true), Every() }) Walks(all, n);
     }
 }

@@ -280,7 +280,7 @@ function moved(dt) {
   }
   state.ladder ??= Ladder.met(drawn.town.facts.ladders, body, vx, vz);
   if (state.ladder) {
-    const from = [body.at[0], state.high, body.at[2]], left = jumped || state.ladder.step(dt, state.ahead, body);
+    const from = [body.at[0], state.high, body.at[2]], left = jumped || state.ladder.step(dt, state.ahead, body, state.pitch);
     if (jumped) body.stands = false;
     if (left) {
       state.ladder = null;

@@ -16,6 +16,11 @@ public sealed class BodyFelt
     public float slidesByStepsAt = 0.98f;
     public float stepsEaseIn = 0.09f;
     public float hoistsUp = 1.15f;
+    public float ladderUp = 0.9f;
+    public float ladderUpLaden = 0.55f;
+    public float ladderDownTimesAsFast = 1f;
+    public float ladderPullsAtEachRung = 0f;
+    public float ropeLadderPace = 0.7f;
     public float headBobs = 0.02f;
     public float headBobsRound = 0f;
 }
