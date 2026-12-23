@@ -5,5 +5,9 @@ public static class TownWalk
 {
     public static System.Func<Vector3, bool> Here;
 
+    public static System.Func<Vector3, float> Ground;
+
     public static bool At(Vector3 place) => Here != null && Here(place);
+
+    public static float GroundOr(Vector3 place, float elsewhere) => Ground != null && At(place) ? Ground(place) : elsewhere;
 }
