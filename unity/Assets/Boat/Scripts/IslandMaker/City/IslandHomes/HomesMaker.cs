@@ -114,7 +114,7 @@ public sealed class HomesLaid
             l.Put(top.name, brow, HomesLaying.Heading(-seaward), top.make);
         }
         plan.pieces.AddRange(l.pieces);
-        spots.AddRange(l.taken.Where(t => t.what != ""));
+        spots.AddRange(l.taken);
         if (deck is { } d) plan.decks.Add(d);
         return plan;
     }

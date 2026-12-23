@@ -111,7 +111,7 @@ public static class ConeWorkKit
         }
     }
 
-    static void BottleKiln(ConePen p, Vector3 foot, float fat, float high, int seed, bool lit)
+    public static void BottleKiln(ConePen p, Vector3 foot, float fat, float high, int seed, bool lit)
     {
         const int sides = 16;
         bool Hole(int i, int j) => j is 0 or 1 && Mathf.Abs(Mathf.DeltaAngle(360f * (i + 0.5f) / sides, 180f)) < 24f;
@@ -203,7 +203,7 @@ public static class ConeWorkKit
         ConeRooms.Store(p, h, seed, low, well, end);
     }
 
-    static void Dome(ConePen p, Vector3 foot, float reach, float high, int seed, int sides, string crown)
+    public static void Dome(ConePen p, Vector3 foot, float reach, float high, int seed, int sides, string crown)
     {
         const int rows = 8;
         Vector2 L(int j, float thick) { float u = 1.5708f * j / rows; return new Vector2(Mathf.Cos(u) * (reach - thick), Mathf.Sin(u) * (high - thick)); }

@@ -129,7 +129,7 @@ public static class ConeLandingWorks
         Put(plan, "boat", r, s, ashore ? ConeLandingGround.HeightAt(at.x, at.y) + 0.05f : -0.18f, q => q.p.Moved(Vector3.zero, turn, () => Hull(q.p, long_, seed, sail, ashore)));
     }
 
-    static void Hull(ConePen p, float l, int seed, bool sail, bool ashore)
+    public static void Hull(ConePen p, float l, int seed, bool sail, bool ashore)
     {
         float w = l * 0.13f, high = 0.55f + l * 0.05f;
         Vector3 S(float t, float u)
@@ -461,7 +461,7 @@ public static class ConeLandingWorks
         });
     }
 
-    static void Stall(ConePen p, int seed, float wide = 2.6f)
+    public static void Stall(ConePen p, int seed, float wide = 2.6f)
     {
         string[] cloths = { CityLooks.FlameDeep, CityLooks.Saffron, Fern, CityLooks.Indigo, CityLooks.Linen, CityLooks.Madder };
         string a = ConePen.Pick(cloths, seed, 1), b = seed % 2 == 0 ? CityLooks.Linen : Fern;
@@ -537,7 +537,7 @@ public static class ConeLandingWorks
         }
     }
 
-    static void Goat(ConePen p, Vector3 foot, float turn, int seed, bool laden) => p.Moved(foot, turn, () =>
+    public static void Goat(ConePen p, Vector3 foot, float turn, int seed, bool laden) => p.Moved(foot, turn, () =>
     {
         string coat = ConePen.Pick(new[] { CityLooks.Linen, Rust, CityLooks.DarkWood, Ash }, seed, 1);
         new Grown(p.r) { at = p.at, turn = p.turn }.Tube(new[] { V(0f, 0.62f, -0.48f), V(0f, 0.66f, -0.2f), V(0f, 0.63f, 0.2f), V(0f, 0.6f, 0.48f) }, t => 0.12f + 0.1f * Mathf.Sin(Mathf.PI * t), 8, (_, _) => coat);
@@ -832,7 +832,7 @@ public static class ConeLandingWorks
             }
     }
 
-    static void Standing(ConePen p, Vector3 foot, float high, int seed)
+    public static void Standing(ConePen p, Vector3 foot, float high, int seed)
     {
         float w = high * 0.17f;
         p.Moved(foot, 40f * U(seed, 1, 9121) - 20f, () =>

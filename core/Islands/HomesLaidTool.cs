@@ -22,7 +22,7 @@ public static class HomesLaidTool
         Console.WriteLine($"{laid.odd?.told}");
         foreach (var f in laid.faults) Console.WriteLine($"FAULT {f}");
         Console.WriteLine("left out: " + string.Join(", ", laid.leftOut));
-        Console.WriteLine("laid: " + string.Join(", ", laid.spots.GroupBy(s => s.what).Select(g => $"{g.Count()} {g.Key}")));
+        Console.WriteLine("laid: " + string.Join(", ", laid.spots.Where(s => s.what != "").GroupBy(s => s.what).Select(g => $"{g.Count()} {g.Key}")));
         foreach (float hour in new[] { HomesFolk.Dawn, HomesFolk.Noon, HomesFolk.Dusk }) Console.WriteLine($"at {hour}: {HomesFolk.At(laid, hour, hour == HomesFolk.Noon).Count()} of {laid.People} out of doors: {string.Join(", ", HomesFolk.At(laid, hour, hour == HomesFolk.Noon).GroupBy(p => p.pose).Select(g => $"{g.Count()} {g.Key}"))}");
         if (args.Length is 3 or 5) Map(laid).Save(args[^1]);
         return laid.faults.Count;

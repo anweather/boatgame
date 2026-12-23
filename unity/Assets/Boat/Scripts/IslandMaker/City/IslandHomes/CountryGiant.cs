@@ -66,7 +66,7 @@ public sealed class CountryGiant : CountryHand
 
     protected override void Restuffed(KitRecipe r, string biome)
     {
-        if (biome != "giant") Turned(r, biome);
+        if (biome != WorldSites.GiantBiome) Turned(r, biome);
     }
 
     static void Turned(KitRecipe r, string biome)
@@ -105,7 +105,7 @@ public sealed class CountryGiant : CountryHand
         r.block.Clear();
         r.Block(SolidShape.Prism, whole ? GiantGrowth.Scale : GiantGrowth.WornWeed, new Vector3(aside, 0f, Before), new Vector3(h.wide - aside, whole ? h.eaves + h.rise : 3.4f, h.deep));
         string biome = h.wall.StartsWith("country ") ? h.wall.Substring(8) : "";
-        if (biome != "giant") Turned(r, biome);
+        if (biome != WorldSites.GiantBiome) Turned(r, biome);
         return r;
     }
 
