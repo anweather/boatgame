@@ -9,7 +9,9 @@ public sealed class FireSung
 
     public static readonly int[] Eldest = { HomeCast.Neth, HomeCast.Riramu, HomeCast.Zer, HomeCast.Ratasen };
 
-    readonly HomeVillageAlive alive;
+    readonly VillageLife life;
+    readonly int seed;
+    readonly bool village;
     readonly Dictionary<int, LivePause> runs = new();
     readonly Vector3 flames;
     FireSong song;
@@ -17,11 +19,21 @@ public sealed class FireSung
 
     public System.Func<int, Vector3?> SingsAlone = _ => null;
 
-    public FireSung(HomeVillageAlive alive)
+    public System.Func<int, int> BringerOf = _ => -1;
+
+    public FireSung(HomeVillageAlive alive) : this(alive.life, FlamesOf(alive.plan), alive.plan.site.seed) => village = true;
+
+    public FireSung(VillageLife life, Vector3 flames, int seed)
     {
-        this.alive = alive;
-        var at = alive.plan.site.middle;
-        flames = new Vector3(at.x, alive.plan.Ground(at) + FlamesUp, at.y);
+        this.life = life;
+        this.flames = flames;
+        this.seed = seed;
+    }
+
+    public static Vector3 FlamesOf(HomeVillagePlan plan)
+    {
+        var at = plan.site.middle;
+        return new Vector3(at.x, plan.Ground(at) + FlamesUp, at.y);
     }
 
     public Vector3 Flames => flames;
@@ -33,9 +45,9 @@ public sealed class FireSung
         from = at;
         cut = float.PositiveInfinity;
         runs.Clear();
-        for (int i = 0; i < alive.life.people.Count; i++)
+        for (int i = 0; i < life.people.Count; i++)
         {
-            if (alive.life.people[i].StayAt(at) is not { Walks: false } s || s.post.place != "fire") continue;
+            if (life.people[i].StayAt(at) is not { Walks: false } s || s.post.place != "fire") continue;
             runs[i] = new LivePause();
             runs[i].Begin(at);
             runs[i].End(at + sung.Seconds + U(i, 1) * Apart);
@@ -64,7 +76,7 @@ public sealed class FireSung
 
     public bool On(float t) => song != null && t >= from && t < Ends + LetsGo + Apart;
 
-    float U(int person, int k) => Seeded.Unit(alive.plan.site.seed, person, k, Salt);
+    float U(int person, int k) => Seeded.Unit(seed, person, k, Salt);
 
     float Given(int person, float t)
     {
@@ -72,14 +84,14 @@ public sealed class FireSung
         return PersonTurns.Soft(Mathf.Clamp01(Mathf.Min(in_, out_)));
     }
 
-    LiveStay StayOf(int person, float t) => alive.life.people[person].StayAt(Own(person, t));
+    LiveStay StayOf(int person, float t) => life.people[person].StayAt(Own(person, t));
 
     public bool AtTheFire(int person, float t) => StayOf(person, t) is { Walks: false } s && s.post.place == "fire";
 
     public int TheOldest(float t)
     {
         foreach (int who in Eldest)
-            if (AtTheFire(who, t)) return who;
+            if (village && AtTheFire(who, t)) return who;
         return -1;
     }
 
@@ -92,7 +104,7 @@ public sealed class FireSung
     public float? Voice(int person, float t)
     {
         if (!On(t) || !AtTheFire(person, t)) return null;
-        if (song.At(Since(t), out var l) != SongPart.Sung || t >= Ends || l.alone || !Sings(person, t)) return 0f;
+        if (song.At(Since(t), out var l) != SongPart.Sung || t >= Ends || (l.alone ? BringerOf(l.line) != person : !Sings(person, t))) return 0f;
         return FireSong.Mouth(l.line, Since(t) - l.from - 0.12f * U(person, 2)) * (0.8f + 0.2f * U(person, 3));
     }
 
@@ -113,7 +125,7 @@ public sealed class FireSung
     void Quiet(ref LiveNow n, int person, float t, Posture posture, float given)
     {
         float since = Since(t);
-        bool hushes = person == HomeCast.Riramu && since >= HushAt && since < HushAt + HushFor && posture == Posture.Seat;
+        bool hushes = village && person == HomeCast.Riramu && since >= HushAt && since < HushAt + HushFor && posture == Posture.Seat;
         var act = VillageLife.ActFor(hushes ? "hushing" : Still(posture), posture);
         if (act == null) return;
         if (given < 1f || n.share >= 1f || n.was == null)
@@ -148,8 +160,8 @@ public sealed class FireSung
         if (part == SongPart.Sung)
         {
             int beat = Mathf.FloorToInt(since / GlanceEvery + U(person, 4));
-            int to = (int)(U(person, 40 + beat) / GlanceShare * alive.life.people.Count);
-            if (to < alive.life.people.Count && to != person && AtTheFire(to, t) && !StayOf(to, t).post.Rings) return alive.life.Middle(alive.life.people[to], alive.life.Now(alive.life.people[to], Own(to, t)));
+            int to = (int)(U(person, 40 + beat) / GlanceShare * life.people.Count);
+            if (to < life.people.Count && to != person && AtTheFire(to, t) && !StayOf(to, t).post.Rings) return life.Middle(life.people[to], life.Now(life.people[to], Own(to, t)));
         }
         return flames;
     }

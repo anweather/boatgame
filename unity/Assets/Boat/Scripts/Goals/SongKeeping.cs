@@ -87,13 +87,13 @@ public sealed class SongKeeping
             }
             return false;
         }
-        if (Story.Heard.Wanted(s.quay) is not { } k || !QuaySong.At(s.hour)) return false;
+        if (Story.Heard.KeeperAt(s.quay) is not { } k || Story.LivesAtHome(s.quay) || !QuaySong.At(s.hour)) return false;
         if (!told.moments.TryGetValue(s.quay, out var began) || began.does != SingerDoes.SingsOnTheQuay || s.world - began.at > 3600.0)
         {
             Does(s.quay, SingerDoes.SingsOnTheQuay, s.world);
             return true;
         }
-        return Listens(s, k, began.at);
+        return Story.Heard.Wanted(s.quay) != null && Listens(s, k, began.at);
     }
 
     bool Listens(SongSeen s, SongKeeper k, double began)

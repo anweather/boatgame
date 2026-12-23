@@ -74,7 +74,10 @@ public class VillagePeople : MonoBehaviour
         foreach (var b in bodiesNear.Values) b.Dispose();
         bodiesNear.Clear();
         if (unpainted != null) Destroy(unpainted);
+        Gone();
     }
+
+    protected virtual void Gone() { }
 
     protected virtual bool Wanted => CommandLine.Has(PeoplePicked.Flag) && HomeVillageLaid.Made;
 

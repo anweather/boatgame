@@ -74,6 +74,7 @@ public sealed class SongInPlay : MonoBehaviour
             SongKept.Loaded = null;
             Begins(loaded);
         }
+        SingersShown.Begin();
         if (Shared.Keeper) Decide();
         else if (arrived != null && SongTold.TryRead(arrived, Keeping.Story.keepers, out var told)) Keeping = new SongKeeping(told, Between);
         arrived = null;
