@@ -62,6 +62,13 @@ CIE Lab (2 is just seen); the slow sun takes three times as long over each.
 
 Left as it is: by day a patch of sunlight between two cloud shadows may cross the raft in a second or two.
 
+### How slow? Four evenings side by side
+
+[evening-strip.jpg](evening-strip.jpg): the same evening every 15 seconds of the unhurried clock, at today's pace and with the sun two, three and
+four times slower near the line (`-slow-sun 2`, `3`, `4`). Low light (the sun within 8 degrees) is 10%, 19%, 27% and 37% of an evening, counted on 24
+first evenings each; the sunset in the hand is 24 and 70 s as counted before, the other two reckoned from their share.
+[dawn.jpg](dawn.jpg): ten pictures of a dawn with the slow sun, from the film.
+
 ### The hurry, today, and the smallest change (not built)
 
 - **Sailing, everyone seated:** the passage runs 4 times as fast, 8 on open sea. Dusk is told and passed over (`Hurry.Told`: the
