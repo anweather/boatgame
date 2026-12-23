@@ -99,7 +99,8 @@ in % of the peak:
 
 **Many seeds, the ridges as built:**
 
-- **Every high island of seeds 1 to 20** (`run-fit.txt`): FITLINE
+- **Every high island of seeds 1 to 20** (`run-fit.txt`): all 1,696 are fit, from the
+  same recipes as today; 7,215 landings against 7,216, and none without one. Five more hold a city and are left unworn.
 - **One in 12 of them settled whole** (139 islands, `run-settled.txt`):
   - all fit, none without a landing or a way; 642 landings against 647, fewer on 12 islands;
   - the same 1,211 sites, 856 with a way to them against 848;

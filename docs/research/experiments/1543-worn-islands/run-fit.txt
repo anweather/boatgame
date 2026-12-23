@@ -1,0 +1,3 @@
+seeds 1 to 20: 1696 high islands that wear (one in 1, fitted alone), and 5 more that hold a city
+the same recipe fitted on 1696; settled and fit: off 1696, worn 1696; landings off 7216, worn 7215, fewer on 1, none on 0
+the ring within 12 m of the shore moved by 0 m at most; the ground inside by over a metre on 1694 islands; the nearest any grid cell of the tree stands to being land or not: 0.0000005 m
