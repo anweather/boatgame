@@ -64,7 +64,7 @@ public static class CommandLine
         new("-day-minutes", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-detail", "world", "unset: the saved detail"),
         new("-fish-flick", "life", "off", "#1156"),
-        new("-raft-made", "boats", "off: the raft as she leaves the wreck"),
+        new("-raft-made", "boats", "off: the raft as she leaves the wreck (a number from 0 to 8 after it: that many of her steps, all when none)"),
         new("-fog-in", "sky", "unset: the weather's own"),
         new("-frame-watch", "measure", "off: no FRAME SLOW lines", "#1288"),
         new("-gc-slice", "player", "1 ms (Collector.SliceMs)"),
