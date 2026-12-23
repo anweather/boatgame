@@ -253,7 +253,7 @@ public static class SitePlanner
 
     static IslandSite Put(IslandShape shape, Reading g, IslandSites plan, SiteType type, float loose, int salt)
     {
-        if (type.id == SiteTypes.Spring) return AtASpring(shape, plan, type, loose, salt);
+        if (type.id == SiteTypes.Spring && plan.grant != SiteGrant.City) return AtASpring(shape, plan, type, loose, salt);
         var d = g.draft;
         int best = -1;
         float bestScore = float.MinValue;

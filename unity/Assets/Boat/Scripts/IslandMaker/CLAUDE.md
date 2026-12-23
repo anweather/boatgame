@@ -294,7 +294,8 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   (`HillLake`, read again at 2 m), and every other hollow is ground filled to its lip (`Raised`, in `IslandShape.Natural`).
   In a lake `Height` is the flat water, `LakeBed(p)` the ground under it, `LakeOn(p)` the lake; works, rivers and ways never
   cut the water nor the 4 m of bank round it (`Banked`). `HillWater.Springs(shape)` is where springs rise, best first (the
-  lakes' outlets, then the stream heads, none on a crest); on an island with no lakes its flood runs only when a spring is
+  lakes' outlets, then the stream heads, none on a crest), but on a great city's island, whose plan is laid round its
+  sites, they stay on the ground they had; on an island with no lakes its flood runs only when a spring is
   first asked for. The river runs through a lake and leaves over its lip; a lake it misses has `Gorge.Stream`, to the sea or
   into the water it meets. Ways go round (`WayFinder.Find`'s `water`), and one that would end in a lake ends on its shore.
   `Water` is a property so the seeds' prints (`IslandSeedsTests`) move only where the ground, a site or a sight does.

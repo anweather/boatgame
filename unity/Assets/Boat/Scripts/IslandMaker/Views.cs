@@ -468,7 +468,7 @@ public static class Views
         var d = g.draft;
         int n = d.cells;
         var spots = new List<(float key, Vector2 at, float height)>();
-        if (t.id == SightTypes.Spring)
+        if (t.id == SightTypes.Spring && sites.grant != SiteGrant.City)
         {
             foreach (var at in shape.Water.Springs(shape))
                 if (Clear(sites, views, at)) spots.Add((spots.Count, at, shape.Height(at)));
@@ -661,7 +661,7 @@ public static class Views
             if (t.teaser || t.place == SightPlace.Sky || t.place == SightPlace.GorgeFalls || t.place == SightPlace.GorgeWall || t.biomes.Length == 0 || !t.Suits(biome, shape.recipe.strangeness)) continue;
             if (views.sights.Exists(x => x.type == t)) continue;
             float size = Mathf.Max(t.size, 4f), least = Mathf.Max(40f, size * 0.6f), most = Mathf.Min(size / Mathf.Tan(SmallestDegrees * Mathf.Deg2Rad), 1500f);
-            bool spring = t.id == SightTypes.Spring;
+            bool spring = t.id == SightTypes.Spring && sites.grant != SiteGrant.City;
             var rise = spring ? shape.Water.Springs(shape) : null;
             for (int c = 0; c < (spring ? rise.Count : n * n); c++)
             {
