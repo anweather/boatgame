@@ -9,20 +9,22 @@ public sealed class KitThinning
     public const float TallDots = 30f;
     public readonly float from, tolerance, least, thinnest, tall;
     public readonly bool plain, rooms;
+    public readonly float squared;
 
     public static float Pixel(float metres) => metres * 2f * Mathf.Tan(Fov * 0.5f * Mathf.Deg2Rad) / Lines;
 
     KitThinning(KitThinning o, float by)
     {
-        (from, plain, rooms, thinnest, tall) = (o.from, o.plain, o.rooms, o.thinnest, o.tall);
+        (from, plain, rooms, thinnest, tall, squared) = (o.from, o.plain, o.rooms, o.thinnest, o.tall, o.squared);
         tolerance = o.tolerance * Mathf.Pow(by, 0.6f);
         least = o.least * by;
     }
 
     public KitThinning Looser(float by) => new(this, by);
 
-    public KitThinning(float from, float pixels, bool plain, bool rooms, float leastPixels = 3f, float thinnestPixels = 0.45f)
+    public KitThinning(float from, float pixels, bool plain, bool rooms, float leastPixels = 3f, float thinnestPixels = 0.45f, float squared = 0f)
     {
+        this.squared = squared;
         this.from = from;
         this.plain = plain;
         this.rooms = rooms;
@@ -195,10 +197,26 @@ public sealed class KitThinned
 
 public sealed class KitThin
 {
+    readonly struct Facing
+    {
+        public readonly Vector3 way;
+        public readonly Vector2 uv;
+        public readonly string painted;
+
+        public Facing(Vector3 way, Vector2 uv, string painted)
+        {
+            this.way = way;
+            this.uv = uv;
+            this.painted = painted;
+        }
+
+        public bool Is(Facing o) => painted == o.painted && Vector3.Dot(way, o.way) > 0.995f && (uv - o.uv).sqrMagnitude < 1e-7f;
+    }
+
     sealed class Piece
     {
         public Vector3[] points;
-        public List<List<Vector3>> facing;
+        public List<List<Facing>> facing;
         public List<int> triangles = new();
         public List<string> looks = new();
         public Dictionary<string, string> under;
@@ -216,32 +234,34 @@ public sealed class KitThin
     sealed class Net
     {
         readonly List<Vector3> points = new();
-        readonly List<List<Vector3>> facing = new();
+        readonly List<List<Facing>> facing = new();
         readonly Dictionary<(int, int, int), int> at = new();
         readonly List<(int a, int b, int c, string look)> faces = new();
 
-        int Point(Vector3 p, Vector3 n)
+        int Point(Vector3 p, Facing n)
         {
             var key = Place(p);
             if (!at.TryGetValue(key, out int i))
             {
                 at[key] = i = points.Count;
                 points.Add(p);
-                facing.Add(new List<Vector3>(1));
+                facing.Add(new List<Facing>(1));
             }
             foreach (var m in facing[i])
-                if (Vector3.Dot(m, n) > 0.995f) return i;
+                if (m.Is(n)) return i;
             facing[i].Add(n);
             return i;
         }
 
-        public void Face(KitMesh.Skin k, int first, string look = null) => Face(k.vertices, k.normals, k.triangles, first, look ?? k.look);
+        public void Face(KitMesh.Skin k, int first, string look = null) => Face(k.vertices, k.normals, k.uvs, k.triangles, first, look ?? k.look);
 
-        public void Face(List<Vector3> v, List<Vector3> n, List<int> t, int first, string look)
+        public void Face(List<Vector3> v, List<Vector3> n, List<Vector2> uvs, List<int> t, int first, string look)
         {
             Vector3 a = v[t[first]], b = v[t[first + 1]], c = v[t[first + 2]];
             if (float.IsNaN(a.sqrMagnitude + b.sqrMagnitude + c.sqrMagnitude)) return;
-            int i = Point(a, n[t[first]]), j = Point(b, n[t[first + 1]]), k = Point(c, n[t[first + 2]]);
+            string painted = uvs.Count > 0 ? KitMesh.Outdoors(look) : null;
+            Facing At(int corner) => new(n[t[corner]], painted != null && t[corner] < uvs.Count ? uvs[t[corner]] : Vector2.zero, painted);
+            int i = Point(a, At(first)), j = Point(b, At(first + 1)), k = Point(c, At(first + 2));
             if (i != j && j != k && i != k) faces.Add((i, j, k, look));
         }
 
@@ -288,15 +308,17 @@ public sealed class KitThin
     readonly float top;
     readonly List<KitSolid> boxes = new(), within = new();
     readonly KitThinned.Skins shut = new();
+    readonly Func<string, string> as_;
 
-    public KitThin(KitRecipe r, bool plain, Func<Vector3, float> ground = null, KitLeaf.Drawn leaves = KitLeaf.Drawn.Open)
+    public KitThin(KitRecipe r, bool plain, Func<Vector3, float> ground = null, KitLeaf.Drawn leaves = KitLeaf.Drawn.Open, Func<string, string> as_ = null)
     {
+        this.as_ = as_;
         this.r = r;
         this.ground = ground;
         laid.plainBones = laidIn.plainBones = plain;
         laid.LitFor(r);
-        var solids = new List<KitSolid>(r.near);
-        if (!plain) foreach (var l in r.Leaves) solids.AddRange(l.As(leaves));
+        var solids = As(r.near);
+        if (!plain && as_ == null) foreach (var l in r.Leaves) solids.AddRange(l.As(leaves));
         Solids(outside, boxes, laid, solids);
         foreach (var s in boxes)
         {
@@ -304,12 +326,12 @@ public sealed class KitThin
             if (!boxesBy.TryGetValue(cell, out var own)) boxesBy[cell] = own = new List<KitSolid>();
             own.Add(s);
         }
-        Grown(outside, r.grown.FindAll(g => !g.within && g.Drawn(plain)), null);
+        Grown(outside, As(r.grown.FindAll(g => !g.within && g.Drawn(plain))), null);
         foreach (var (p, solid) in outside)
             if (solid == null) Boxlike(p);
         foreach (var g in r.grown)
             foreach (var v in g.vertices) top = Mathf.Max(top, v.y);
-        foreach (var s in ShutOf(r)) Copy(shut, s);
+        if (as_ == null) foreach (var s in ShutOf(r)) Copy(shut, s);
         if (solids.Count > 0 || shut.all.Count > 0)
         {
             var faces = new List<(Vector3, Vector3, Vector3)>();
@@ -332,10 +354,14 @@ public sealed class KitThin
         }
         if (plain) return;
         var doors = KitMesh.DoorsOf(r);
-        Solids(rooms, within, laidIn, r.within.ConvertAll(s => s.Looked(KitMesh.IndoorLook(s.look, KitMesh.FromADoor(doors, s.at)))));
-        if (r.inside.Count > 0) Solids(rooms, within, laidIn, r.inside.ConvertAll(s => s.Looked(KitMesh.IndoorLook(s.look, KitMesh.FromADoor(doors, s.at)))));
-        Grown(rooms, r.grown.FindAll(g => g.within && g.Drawn(plain)), doors);
+        Solids(rooms, within, laidIn, As(r.within).ConvertAll(s => s.Looked(KitMesh.IndoorLook(s.look, KitMesh.FromADoor(doors, s.at)))));
+        if (r.inside.Count > 0) Solids(rooms, within, laidIn, As(r.inside).ConvertAll(s => s.Looked(KitMesh.IndoorLook(s.look, KitMesh.FromADoor(doors, s.at)))));
+        Grown(rooms, As(r.grown.FindAll(g => g.within && g.Drawn(plain))), as_ == null ? doors : null);
     }
+
+    List<KitSolid> As(List<KitSolid> all) => as_ == null ? new List<KitSolid>(all) : all.FindAll(s => as_(s.look) != null).ConvertAll(s => s.Looked(as_(s.look)));
+
+    List<GrownSkin> As(List<GrownSkin> all) => as_ == null ? all : all.FindAll(g => as_(g.look) != null).ConvertAll(g => g.Bare(as_(g.look)));
 
     public const float Much = 0.12f, Fewer = 0.06f;
 
@@ -575,10 +601,10 @@ public sealed class KitThin
                 {
                     nets[home] = net = new Net();
                     order.Add(net);
-                    net.Face(g.vertices, g.normals, g.triangles, i, g.look);
+                    net.Face(g.vertices, g.normals, g.uvs, g.triangles, i, g.look);
                     if (doors != null) net = nets[home] = order[^1] = new Net();
                 }
-                net.Face(g.vertices, g.normals, g.triangles, i, doors == null ? g.look : KitMesh.IndoorLook(g.look, KitMesh.FromADoor(doors, net.First == Vector3.zero ? g.vertices[g.triangles[i]] : net.First)));
+                net.Face(g.vertices, g.normals, g.uvs, g.triangles, i, doors == null ? g.look : KitMesh.IndoorLook(g.look, KitMesh.FromADoor(doors, net.First == Vector3.zero ? g.vertices[g.triangles[i]] : net.First)));
             }
         }
         foreach (var net in order) pieces.Add((net.Made(), null));
@@ -640,7 +666,7 @@ public sealed class KitThin
             if (p.box != null && p.boxOff <= by.tolerance) continue;
             if (solid is { } s && TooSmall(s, by)) made.dropped++;
             else if (!Thinner(p, by, shapes, down)) made.dropped++;
-            else Lay(Home(p.middle, p.round), p, by.rooms);
+            else Lay(Home(p.middle, p.round), p, by);
         }
         foreach (var k in shut.all)
         {
@@ -653,7 +679,7 @@ public sealed class KitThin
         foreach (var s in KitRows.Merged(within, by.tolerance))
             if (!TooSmall(s, by)) Boxed(made, Faced(laidIn, s), made.rooms, by, false, true);
         foreach (var (p, _) in rooms)
-            if (Thinner(p, by, shapes, false)) Lay(made.rooms, p, true);
+            if (Thinner(p, by, shapes, false)) Lay(made.rooms, p, by);
         return made;
     }
 
@@ -734,12 +760,38 @@ public sealed class KitThin
         float tolerance = spar ? 0.5f * thick : Mathf.Max(by.tolerance * 0.5f, Mathf.Min(Mathf.Max(by.tolerance, p.reach * OfItsSize), 0.95f * thick));
         var shape = shapes.Of(p.points, p.triangles, p.looks, p.reach, by.tolerance * 0.5f, r.type, () =>
         {
-            var (whole, painted) = KitCollapse.Filled(p.points, p.triangles, ids, by.tolerance * Bridged);
-            return KitCollapse.Of(p.points, whole, KitCollapse.Repainted(p.points, whole, painted, by.tolerance * Narrow), tolerance);
+            var (whole, looked) = KitCollapse.Filled(p.points, p.triangles, ids, by.tolerance * Bridged);
+            bool painted = names.Exists(l => KitPaintings.Of(l) != null);
+            return KitCollapse.Of(p.points, whole, painted ? looked : KitCollapse.Repainted(p.points, whole, looked, by.tolerance * Narrow), tolerance);
         });
+        if (p.reach < by.squared && shape.Triangles > 12)
+        {
+            Squared(p);
+            return true;
+        }
         p.triangles = shape.triangles;
         p.looks = shape.looks.ConvertAll(i => names[i]);
         return true;
+    }
+
+    static readonly int[] cube = { 0, 2, 3, 0, 3, 1, 4, 5, 7, 4, 7, 6, 0, 1, 5, 0, 5, 4, 2, 6, 7, 2, 7, 3, 0, 4, 6, 0, 6, 2, 1, 3, 7, 1, 7, 5 };
+
+    static void Squared(Piece p)
+    {
+        Vector3 lo = p.points[0], hi = lo;
+        foreach (var q in p.points) (lo, hi) = (Vector3.Min(lo, q), Vector3.Max(hi, q));
+        string look = p.looks[0];
+        p.points = new Vector3[8];
+        p.facing = new List<List<Facing>>();
+        for (int i = 0; i < 8; i++)
+        {
+            p.points[i] = new Vector3((i & 1) == 0 ? lo.x : hi.x, (i & 2) == 0 ? lo.y : hi.y, (i & 4) == 0 ? lo.z : hi.z);
+            p.facing.Add(new List<Facing> { new(Vector3.up, Vector2.zero, null) });
+        }
+        p.triangles = new List<int>(cube);
+        p.looks = new List<string>();
+        for (int i = 0; i < 12; i++) p.looks.Add(look);
+        p.under = null;
     }
 
     const float Slender = 0.03f;
@@ -762,7 +814,7 @@ public sealed class KitThin
     {
         var number = new Dictionary<int, int>();
         var points = new List<Vector3>();
-        var facing = new List<List<Vector3>>();
+        var facing = new List<List<Facing>>();
         var triangles = new List<int>();
         foreach (int v in p.triangles)
         {
@@ -784,29 +836,66 @@ public sealed class KitThin
         (p.middle, p.round, p.reach) = ((lo + hi) * 0.5f, new Vector2(hi.x - lo.x, hi.z - lo.z).magnitude * 0.5f, (hi - lo).magnitude);
     }
 
-    static void Lay(KitThinned.Skins into, Piece p, bool indoors)
+    static bool Wraps(Piece p)
     {
-        var placed = new Dictionary<(string, int, int), int>();
+        foreach (var facing in p.facing)
+            for (int i = 0; i < facing.Count; i++)
+                for (int k = 0; k < i; k++)
+                {
+                    var off = facing[i].uv - facing[k].uv;
+                    if (facing[i].painted == null || facing[i].painted != facing[k].painted || off.sqrMagnitude < 0.25f || Vector3.Dot(facing[i].way, facing[k].way) < 0.9f) continue;
+                    if (Mathf.Abs(off.x - Mathf.Round(off.x)) < 1e-3f && Mathf.Abs(off.y - Mathf.Round(off.y)) < 1e-3f) return true;
+                }
+        return false;
+    }
+
+    static Vector2 Nearest(List<Facing> facing, string painting, Vector3 way, Vector2 by, bool wraps)
+    {
+        var best = by;
+        float least = float.MaxValue;
+        foreach (var f in facing)
+        {
+            if (f.painted != painting) continue;
+            var uv = f.uv;
+            if (wraps) uv -= new Vector2(Mathf.Round(uv.x - by.x), Mathf.Round(uv.y - by.y));
+            float off = (uv - by).sqrMagnitude + 1e-3f * (1f - Vector3.Dot(f.way, way));
+            if (off < least) (best, least) = (uv, off);
+        }
+        return best;
+    }
+
+    static void Lay(KitThinned.Skins into, Piece p, KitThinning by)
+    {
+        var placed = new Dictionary<(string, int, int, Vector2), int>();
         int flat = 0;
+        bool wraps = Wraps(p);
         void Corner(int a, int b, int c, string look)
         {
-            if (!indoors) look = KitMesh.Outdoors(look);
+            if (!by.rooms) look = KitPaintings.SeenFrom(KitMesh.Outdoors(look), by.from);
             var n = Vector3.Cross(p.points[b] - p.points[a], p.points[c] - p.points[a]).normalized;
             var skin = into.Of(look);
+            string painting = KitPaintings.Of(look) != null ? KitMesh.Outdoors(look) : null;
+            var from = Vector2.zero;
             flat--;
             for (int k = 0; k < 3; k++)
             {
                 int v = k == 0 ? a : k == 1 ? b : c, best = -1;
                 var facing = p.facing[v];
-                float most = facing.Count == 1 ? -0.3f : 0.3f;
+                float most = facing.Count == 1 ? -0.3f : 0.3f, own = -2f;
                 for (int i = 0; i < facing.Count; i++)
-                    if (Vector3.Dot(facing[i], n) is var d && d > most) (best, most) = (i, d);
-                var key = (look, v, best < 0 ? flat : best);
+                {
+                    float d = Vector3.Dot(facing[i].way, n);
+                    if (d > most) (best, most) = (i, d);
+                    if (k == 0 && painting != null && facing[i].painted == painting && d > own) (from, own) = (facing[i].uv, d);
+                }
+                var uv = painting == null || k == 0 ? from : Nearest(facing, painting, n, from, wraps);
+                var key = (look, v, best < 0 ? flat : best, uv);
                 if (!placed.TryGetValue(key, out int at))
                 {
                     placed[key] = at = skin.vertices.Count;
                     skin.vertices.Add(p.points[v]);
-                    skin.normals.Add(best < 0 ? n : facing[best]);
+                    skin.normals.Add(best < 0 ? n : facing[best].way);
+                    if (painting != null) GrownSkin.Lay(skin.uvs, at, uv);
                 }
                 skin.triangles.Add(at);
             }

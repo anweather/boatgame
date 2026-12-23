@@ -219,6 +219,7 @@
     <GameModuleFile Include="$(Game)Kit/CarriedParts.cs"                                  Module="kit" />
     <GameModuleFile Include="$(Game)Kit/CityLooks.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/GabledThatch.cs"                                  Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/HullPaint.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitCollapse.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitGrown.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitHidden.cs"                                     Module="kit" />
@@ -226,6 +227,7 @@
     <GameModuleFile Include="$(Game)Kit/KitLeaf.cs"                                       Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitMesh.cs"                                       Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitNoise.cs"                                      Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/KitPaintings.cs"                                  Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitParts.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitRecipe.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitRoomed.cs"                                     Module="kit" />
@@ -235,6 +237,7 @@
     <GameModuleFile Include="$(Game)Kit/KitThin.cs"                                       Module="kit" />
     <GameModuleFile Include="$(Game)Kit/PartsMesh.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/RigShapes.cs"                                     Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/StreetPaint.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/WreckParts.cs"                                    Module="kit" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/IslandsKeptInTheCore.cs"    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Biome.cs"                                 Module="islandmaker" />
@@ -353,6 +356,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/SpoilGround.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/StiltGround.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/TestGrounds.cs"              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/TownFooting.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/TownLight.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/TundraGround.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/TundraGroundScatter.cs"      Module="islandmaker" />
@@ -385,6 +389,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkLandingWorks.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkRoomPlan.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkShapes.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HulkSkin.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkThings.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitBlueprints.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitBuildings.cs"                     Module="islandmaker" />

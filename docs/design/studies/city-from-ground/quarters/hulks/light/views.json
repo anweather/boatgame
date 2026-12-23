@@ -1,0 +1,420 @@
+{
+ "size": "1600x900",
+ "lights": {
+  "noon": {
+   "sun": "58,170",
+   "sun-strength": 1.75,
+   "high": "0.2,0.42,0.72",
+   "low": "0.7,0.8,0.88",
+   "glow": "0.1,0.1,0.08",
+   "haze": "1500,60",
+   "lit": 0.25,
+   "whole": 80
+  },
+  "low": {
+   "sun": "13,250",
+   "sun-colour": "1,0.72,0.46",
+   "sun-strength": 1.95,
+   "high": "0.32,0.42,0.62",
+   "low": "0.95,0.72,0.55",
+   "glow": "0.9,0.5,0.25",
+   "haze": "1000,60",
+   "lit": 0.6,
+   "lamps": 0.7,
+   "whole": 80
+  },
+  "dusk": {
+   "sun": "5,262",
+   "sun-colour": "1,0.55,0.4",
+   "sun-strength": 0.32,
+   "sky": "0.3,0.34,0.5",
+   "side": "0.27,0.27,0.4",
+   "ground": "0.14,0.13,0.17",
+   "high": "0.1,0.13,0.3",
+   "low": "0.62,0.4,0.42",
+   "glow": "0.5,0.24,0.12",
+   "haze": "800,40",
+   "lit": 1.9,
+   "lamps": 2.2,
+   "whole": 80
+  }
+ },
+ "views": [
+  {
+   "name": "from-the-sea",
+   "key": "hulk-landing",
+   "eye": [
+    292,
+    3,
+    -110
+   ],
+   "at": [
+    302,
+    17,
+    290
+   ],
+   "fov": 17,
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ],
+   "figures": [],
+   "reach": 600
+  },
+  {
+   "name": "from-the-lookout",
+   "key": "hulk-landing",
+   "eye": [
+    301.4,
+    20.4,
+    313.4
+   ],
+   "at": [
+    298,
+    2,
+    262
+   ],
+   "fov": 72,
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ],
+   "figures": [],
+   "reach": 300
+  },
+  {
+   "name": "hawser-street",
+   "key": "hulk-landing",
+   "eye": [
+    290.1,
+    2.95,
+    219
+   ],
+   "at": [
+    291.4,
+    4.3,
+    250
+   ],
+   "fov": 66,
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ],
+   "figures": [
+    [
+     289.4,
+     229,
+     1.3
+    ],
+    [
+     291.2,
+     236,
+     1.3
+    ]
+   ],
+   "reach": 300
+  },
+  {
+   "name": "figurehead-row",
+   "key": "hulk-landing",
+   "eye": [
+    318,
+    2.95,
+    247.8
+   ],
+   "at": [
+    285,
+    4.5,
+    247.5
+   ],
+   "fov": 70,
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ],
+   "figures": [
+    [
+     306,
+     247.4,
+     1.3
+    ]
+   ],
+   "reach": 300
+  },
+  {
+   "name": "squeeze",
+   "key": "hulk-landing",
+   "eye": [
+    271.9,
+    2.85,
+    216
+   ],
+   "at": [
+    271.9,
+    3.9,
+    240
+   ],
+   "fov": 72,
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ],
+   "figures": [
+    [
+     271.9,
+     228,
+     1.2
+    ]
+   ],
+   "reach": 300
+  },
+  {
+   "name": "pump-lane",
+   "key": "hulk-landing",
+   "eye": [
+    326.3,
+    2.35,
+    215.5
+   ],
+   "at": [
+    326.6,
+    2.6,
+    240
+   ],
+   "fov": 70,
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ],
+   "figures": [
+    [
+     326.5,
+     224,
+     0.72
+    ],
+    [
+     325.6,
+     233,
+     0.72
+    ]
+   ],
+   "reach": 300
+  },
+  {
+   "name": "flagship",
+   "key": "hulk-landing",
+   "eye": [
+    300.4,
+    3,
+    253.5
+   ],
+   "at": [
+    300.2,
+    7.5,
+    290
+   ],
+   "fov": 62,
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ],
+   "figures": [
+    [
+     299.6,
+     264,
+     1.3
+    ]
+   ],
+   "reach": 300
+  },
+  {
+   "name": "family",
+   "key": "hulk-landing",
+   "eye": [
+    288.2,
+    6.2,
+    258.4
+   ],
+   "at": [
+    285.6,
+    5.1,
+    270
+   ],
+   "fov": 74,
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ],
+   "figures": [],
+   "reach": 300
+  },
+  {
+   "name": "from-the-sea-middle",
+   "key": "hulk-landing",
+   "eye": [
+    279,
+    3,
+    156
+   ],
+   "at": [
+    277,
+    5.5,
+    182
+   ],
+   "fov": 40,
+   "lights": [
+    "low"
+   ],
+   "figures": [],
+   "reach": 300
+  },
+  {
+   "name": "from-the-lookout-middle",
+   "key": "hulk-landing",
+   "eye": [
+    301.4,
+    20.4,
+    313.4
+   ],
+   "at": [
+    281.3,
+    4,
+    300
+   ],
+   "fov": 36,
+   "lights": [
+    "low"
+   ],
+   "figures": [],
+   "reach": 300
+  },
+  {
+   "name": "hawser-street-middle",
+   "key": "hulk-landing",
+   "eye": [
+    290.1,
+    2.95,
+    219
+   ],
+   "at": [
+    292.6,
+    4.6,
+    245
+   ],
+   "fov": 32,
+   "lights": [
+    "low"
+   ],
+   "figures": [],
+   "reach": 300
+  },
+  {
+   "name": "figurehead-row-middle",
+   "key": "hulk-landing",
+   "eye": [
+    318,
+    2.95,
+    247.8
+   ],
+   "at": [
+    294,
+    4.6,
+    250.5
+   ],
+   "fov": 32,
+   "lights": [
+    "low"
+   ],
+   "figures": [],
+   "reach": 300
+  },
+  {
+   "name": "squeeze-middle",
+   "key": "hulk-landing",
+   "eye": [
+    271.9,
+    2.85,
+    216
+   ],
+   "at": [
+    270.6,
+    4.2,
+    240
+   ],
+   "fov": 32,
+   "lights": [
+    "low"
+   ],
+   "figures": [],
+   "reach": 300
+  },
+  {
+   "name": "pump-lane-middle",
+   "key": "hulk-landing",
+   "eye": [
+    326.3,
+    2.35,
+    215.5
+   ],
+   "at": [
+    334.8,
+    2.2,
+    239
+   ],
+   "fov": 32,
+   "lights": [
+    "low"
+   ],
+   "figures": [],
+   "reach": 300
+  },
+  {
+   "name": "flagship-middle",
+   "key": "hulk-landing",
+   "eye": [
+    300.4,
+    3,
+    266
+   ],
+   "at": [
+    300.2,
+    8,
+    292
+   ],
+   "fov": 40,
+   "lights": [
+    "low"
+   ],
+   "figures": [],
+   "reach": 300
+  },
+  {
+   "name": "family-middle",
+   "key": "hulk-landing",
+   "eye": [
+    288.2,
+    6.2,
+    258.4
+   ],
+   "at": [
+    276,
+    5.6,
+    282
+   ],
+   "fov": 32,
+   "lights": [
+    "low"
+   ],
+   "figures": [],
+   "reach": 300
+  }
+ ]
+}

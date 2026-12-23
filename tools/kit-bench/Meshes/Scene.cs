@@ -341,7 +341,7 @@ public sealed class Scene : IScene
                     float round = Balls(g.look);
                     if (round > 0f) Ball(lamps, at, Vector3.Max(g.size * round, Vector3.one * (Vector2.Distance(eye, new Vector2(at.x, at.z)) * LeastSeen)), 8);
                 }
-                else if (Lantern(g))
+                else if (Lantern(g) && g.look == CityLooks.Glow)
                     for (int k = 0; k < 4; k++)
                     {
                         var by = turn * Quaternion.Euler(0f, 90f * k, 0f);

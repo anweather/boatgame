@@ -27,6 +27,8 @@ public static class TownsLightTool
         HomeIslandGround.Fill();
         var all = Recipes(args[1]);
         if (args.Length > 2 && args[2] == "sight") return Sights(args[1]);
+        if (args.Length > 2 && args[2] == "feet") return Feet(args[1]);
+        if (args.Length > 2 && args[2] == "levels") return Levels(all);
         var kinds = new Dictionary<string, int[]>();
         var looks = new Dictionary<string, int[]>();
         void Add(Dictionary<string, int[]> to, string what, int column, int n)
@@ -52,6 +54,50 @@ public static class TownsLightTool
             foreach (var (what, n) in table.OrderByDescending(t => t.Value[1]).Take(28)) Console.WriteLine($"| {what} | {n[0]} | {n[1]:n0} | {n[2]:n0} | {n[3]:n0} |");
             Console.WriteLine($"| all | {table.Values.Sum(n => n[0])} | {table.Values.Sum(n => n[1]):n0} | {table.Values.Sum(n => n[2]):n0} | {table.Values.Sum(n => n[3]):n0} |\n");
         }
+        return 0;
+    }
+
+    static int Feet(string key)
+    {
+        var plan = TestGroundVillages.Plan(key);
+        var feet = new TownFooting(plan, TestGrounds.Of(key).Height);
+        int most = 0;
+        var worst = Vector3.zero;
+        foreach (var b in plan.buildings)
+        {
+            var at = new Vector3(b.at.x, 0f, b.at.y);
+            if (feet.Within(at, 60f) is var n && n > most) (most, worst) = (n, at);
+        }
+        Console.WriteLine($"for feet {feet.cells.Values.Sum(k => k.Triangles):n0} triangles in {feet.cells.Count} cells; most within 60 m {most:n0} at {worst}, within 40 m {plan.buildings.Max(b => feet.Within(new Vector3(b.at.x, 0f, b.at.y), 40f)):n0}");
+        foreach (var g in KitMesh.Gathered(() => QuarterPieces.Village(plan, TestGrounds.Of(key).Height)).gathered.AsParallel().Select(t =>
+        {
+            var made = new KitThin(t.recipe, false, null, KitLeaf.Drawn.Open, TownFooting.As).At(TownFooting.By, new KitShapes());
+            return (t.recipe.type, out_: made.Outside, in_: made.rooms.Triangles);
+        }).GroupBy(t => t.type).OrderByDescending(g => g.Sum(t => t.out_ + t.in_)).Take(16)) Console.WriteLine($"  {g.Key} {g.Count()}: outside {g.Sum(t => t.out_):n0}, rooms {g.Sum(t => t.in_):n0}");
+        return 0;
+    }
+
+    static int Levels(List<(string kind, KitRecipe recipe, Vector3 corner, Quaternion turn, bool mirrored)> all)
+    {
+        var counts = new int[all.Count, 4];
+        var looks = new System.Collections.Concurrent.ConcurrentDictionary<(string kind, string look), int>();
+        System.Threading.Tasks.Parallel.For(0, all.Count, i =>
+        {
+            var thin = new KitThin(all[i].recipe, false);
+            for (int l = 0; l < 3; l++)
+            {
+                var made = thin.At(TownLight.Drawn[l], new KitShapes());
+                counts[i, l] = made.Outside;
+                if (l == 2)
+                    foreach (var (_, _, _, skins) in made.outside)
+                        foreach (var k in skins.all) looks.AddOrUpdate((all[i].kind, k.look), k.Triangles, (_, was) => was + k.Triangles);
+            }
+            counts[i, 3] = new KitThin(all[i].recipe, true).At(TownLight.Skyline, new KitShapes()).Outside;
+        });
+        Console.WriteLine("| thing | how many | near | plain | middle | skyline |\n|---|---|---|---|---|---|");
+        foreach (var g in Enumerable.Range(0, all.Count).GroupBy(i => all[i].kind).OrderByDescending(g => g.Sum(i => counts[i, 1])).Take(40)) Console.WriteLine($"| {g.Key} | {g.Count()} | " + string.Join(" | ", Enumerable.Range(0, 4).Select(l => g.Sum(i => counts[i, l]).ToString("n0"))) + " |");
+        Console.WriteLine("\n| thing, skin | middle |\n|---|---|");
+        foreach (var ((kind, look), n) in looks.OrderByDescending(l => l.Value).Take(45)) Console.WriteLine($"| {kind}, {look} | {n:n0} |");
         return 0;
     }
 

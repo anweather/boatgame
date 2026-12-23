@@ -25,6 +25,16 @@ public sealed class KitMesh
         public bool Painted => uvs.Count > 0;
 
         public Vector2 UvOf(int vertex) => vertex < uvs.Count ? uvs[vertex] : Vector2.zero;
+
+        public void Lay(Skin k, Func<Vector3, Vector3> point = null, Func<Vector3, Vector3> way = null, bool turned = false)
+        {
+            int first = vertices.Count;
+            foreach (var v in k.vertices) vertices.Add(point == null ? v : point(v));
+            foreach (var n in k.normals) normals.Add(way == null ? n : way(n));
+            for (int i = 0; i < k.uvs.Count; i++) GrownSkin.Lay(uvs, first + i, k.uvs[i]);
+            for (int i = 0; i < k.triangles.Count; i += 3)
+                for (int c = 0; c < 3; c++) triangles.Add(first + k.triangles[i + (turned && c > 0 ? 3 - c : c)]);
+        }
     }
 
     public readonly List<Skin> skins = new();
@@ -705,7 +715,7 @@ public sealed class KitMesh
         return look.EndsWith(Far) ? look.Substring(0, look.Length - Far.Length) : look;
     }
 
-    public const string Worn = " worn", Fine = " fine", Sheltered = " sheltered", Sooted = " sooted";
+    public const string Worn = " worn", Fine = " fine", Sheltered = " sheltered", Sooted = " sooted", Afar = " afar";
     public const float ShelteredShade = 0.88f, SootShare = 0.62f;
     public static readonly Color Soot = new(0.07f, 0.055f, 0.045f);
 
@@ -738,10 +748,12 @@ public sealed class KitMesh
             float shade = ShadeOf(look);
             return new Color(c.r * shade, c.g * shade, c.b * shade, c.a);
         }
+        if (look.EndsWith(Afar)) return ColourOf(look.Substring(0, look.Length - Afar.Length));
         if (IsSheltered(look)) return ShelteredOf(look, ColourOf(Unsheltered(look)));
         if (look.EndsWith(Worn)) return WornOf(Unworn(look), ColourOf(Unworn(look)));
         if (look.EndsWith(Fine)) return FineOf(Unworn(look), ColourOf(Unworn(look)));
         if (look == CityLooks.Missing) return Swatches.Missing.colour;
+        if (KitPaintings.Of(look) is { } painting) return painting.Mean;
         if (CityLooks.IsShared(look)) return CityLooks.SharedSwatch(look).colour;
         var l = CityLooks.Of(look);
         return l != null ? l.Colour : new Color(1f, 0f, 1f);
@@ -749,7 +761,9 @@ public sealed class KitMesh
 
     public static string PaintOf(string look)
     {
-        look = Unworn(Unsheltered(Outdoors(look)));
+        look = Outdoors(look);
+        if (look.EndsWith(Afar)) look = look.Substring(0, look.Length - Afar.Length);
+        look = Unworn(Unsheltered(look));
         if (CityLooks.IsShared(look)) return CityLooks.SharedPaint(look).ToString();
         var l = CityLooks.Of(look);
         return l != null ? l.paint : "Stone";
