@@ -1,4 +1,4 @@
-// Experiment #1497: runs each long test class alone (or `Sub=Picked` a subclass the picker knows by its parent's name), the island cache emptied first, with the runtime's method-load events on (EventPipe), and keeps the repository files whose methods ran (E1497's reader, through each assembly's PDB), a JSON file a class.
+// Experiment #1497: runs each long test class alone (or `Sub=Picked` a subclass the picker knows by its parent's name; `--start` each project with no test, what loading and finding the tests runs), the island cache emptied first, with the runtime's method-load events on (EventPipe), and keeps the repository files whose methods ran (E1497's reader, through each assembly's PDB), a JSON file a class.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -19,10 +19,12 @@ const only = process.argv.slice(2);
 const ctx = load(root);
 const all = longClasses(ctx, layout(ctx));
 const under = only.filter((a) => a.includes('=')).map((a) => a.split('=')).map(([c, as]) => ({ ...all.find((x) => x.c === as), c, pickedAs: as }));
-const classes = under.length ? under : all.filter((x) => !only.length || only.includes(x.c)).sort((a, b) => rank(a.p) - rank(b.p) || a.c.localeCompare(b.c));
+const start = only.includes('--start');
+const classes = start ? [...new Set(all.map((x) => x.p))].map((p) => ({ c: 'E1497NoTest', p, file: null, start: p.split('/')[1] })) : under.length ? under : all.filter((x) => !only.length || only.includes(x.c)).sort((a, b) => rank(a.p) - rank(b.p) || a.c.localeCompare(b.c));
 mkdirSync(out, { recursive: true });
 for (const x of classes) {
-  const kept = path.join(out, `${x.c}.json`);
+  const kept = x.start ? path.join(out, '..', 'runs-start', `${x.start}.json`) : path.join(out, `${x.c}.json`);
+  mkdirSync(path.dirname(kept), { recursive: true });
   if (existsSync(kept)) continue;
   rmSync(path.join(root, '.cache/islands'), { recursive: true, force: true });
   rmSync(work, { recursive: true, force: true });
@@ -40,4 +42,4 @@ for (const x of classes) {
   writeFileSync(kept, JSON.stringify({ class: x.c, ...(x.pickedAs ? { pickedAs: x.pickedAs } : {}), project: x.p, file: x.file, seconds, exit: r.status, results, files }, null, 1) + '\n');
   console.log(`${x.c}: ${seconds} s, exit ${r.status}, ${JSON.stringify(results)}, ${Object.keys(files).length} files ran`);
 }
-console.log(`kept ${readdirSync(out).length} of ${classes.length}`);
+console.log(`kept ${readdirSync(path.dirname(path.join(out, '..', start ? 'runs-start' : 'runs', 'x'))).length} of ${classes.length}`);

@@ -1,4 +1,4 @@
-// Experiment #1497: holds each long class's files run (run.mjs's results) against the files a round's picker, the pass record and long.mjs say it reads, and costs the over-picks over the last month's merges into develop.
+// Experiment #1497: holds each long class's files run (run.mjs's results, less what its project's start runs with no test: a file counts when the class ran more of its methods than the start did) against the files a round's picker, the pass record and long.mjs say it reads, and costs the over-picks over the last month's merges into develop.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -33,7 +33,9 @@ function pickOf(changed) {
 }
 const picksClass = (pk, c, p) => pk.all || pk.whole.has(p) || pk.classes.has(c);
 
-const runs = readdirSync(path.join(folder, 'runs')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(path.join(folder, 'runs', f), 'utf8'))).map((r) => ({ ...r, methods: r.files, files: Object.keys(r.files) })).sort((a, b) => a.class.localeCompare(b.class));
+const startDir = path.join(folder, 'runs-start');
+const startOf = (p) => { const f = path.join(startDir, `${p.split('/')[1]}.json`); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).files : {}; };
+const runs = readdirSync(path.join(folder, 'runs')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(path.join(folder, 'runs', f), 'utf8'))).map((r) => ({ ...r, methods: r.files, loaded: Object.keys(r.files), files: Object.keys(r.files).filter((f) => r.files[f] > (startOf(r.project)[f] ?? 0)) })).sort((a, b) => a.class.localeCompare(b.class));
 const empty = runs.filter((r) => !r.results);
 runs.splice(0, runs.length, ...runs.filter((r) => r.results));
 const pickedAs = (r) => r.pickedAs ?? r.class;
