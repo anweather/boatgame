@@ -186,6 +186,10 @@ higher one, so no other setting moves).
   where they come across, by 104, 132 and 160 where they grow overhead, a minute or more before every one of 177. A
   storm's wind blows 10.3% of the time over the open sea (7.4 before), never in the village's waters, where it dies away over their last 300 m.
   `core/Tests.Sky/GustFrontTests.cs`.
+- Sails left up in a great storm's front break the raft's mast 9 times in 9 (17 s after it, in the middle) and one of the
+  ship's in 5 of 9; let down within 10 s none breaks, begun at 20 s 8 of the raft's 9 do.
+- A fog gives way where a gust front blows (`Fog.GateAt`): 39 fogs in 90 days where there were 42 at across40, 41 for 40 at
+  across60, the same as before at the village, the crossing and across20.
 
 ## The land and sea breezes (`LandAndSeaBreeze`, B61)
 
