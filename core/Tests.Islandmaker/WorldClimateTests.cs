@@ -69,9 +69,9 @@ public class WorldClimateTests
     public void AnIslandsBoundsHoldItsReefAndWhatIsGrownRoundIt()
     {
         foreach (var biome in Biomes.All)
-            for (int seed = 1; seed <= 6; seed++)
+            for (int seed = 1; seed <= 12; seed++)
             {
-                var r = IslandRecipe.Of(biome, seed);
+                var r = IslandRecipe.Of(biome, seed, (IslandScale)(1 + seed % 5));
                 Assert.GreaterOrEqual(r.Reach, r.LandReach + (r.reef != ReefKind.None ? r.reefOut + r.reefWidth : 0f), $"{biome.id} {seed}: its reef cut off");
                 Assert.That(r.beaches, Is.GreaterThanOrEqualTo(1), $"{biome.id} {seed} has no beach");
                 if (r.scale == IslandScale.Islet) Assert.LessOrEqual(r.peak, r.radius * 0.6f, $"{biome.id} {seed}: an islet like a needle");
