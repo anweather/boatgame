@@ -6,7 +6,7 @@ public enum Rig { Whole, Jury, JuryAndOars, Rowed, Adrift }
 
 public sealed class JuryTrial
 {
-    public const float Dt = CoreBody.PhysicsStep, Share = 1f / 3f, YardIn = 60f, HoldsWind = 13.5f, AirDensity = 1.225f, Knots = 1.94384f;
+    public const float Dt = CoreBody.PhysicsStep, Share = 1f / 3f, YardIn = 60f, HoldsWind = 13.5f, AirDensity = 1.225f, Hoisting = 20f, Knots = 1.94384f;
     public static readonly string[] Boats = { "the raft", "the village canoe", "the ship" };
     public static readonly float Shorter = Mathf.Sqrt(Share);
 
@@ -62,7 +62,7 @@ public sealed class JuryTrial
         b.time = QuickRun.TourClock + 60.0 * start;
         QuickRun.Gusty(b, w);
         float set = rig == Rig.Whole ? 1f : HasJury(rig) ? Share : 0f;
-        b.step.SetAll(set);
+        b.step.SetAll(0f);
         if (HasJury(rig))
         {
             foreach (var s in b.step.Sails) s.minBoom = YardIn;
@@ -90,6 +90,7 @@ public sealed class JuryTrial
             }
             else b.steer = c;
             QuickRun.Hands(b, b.step.Bilge.Fill > 0.01f ? 1 : 0);
+            b.step.SetAll(set * Mathf.Clamp01(i * Dt / Hoisting));
             bool whole = !b.step.MastBroken;
             b.Tick(Dt);
             if (whole && b.step.MastBroken && brokeAt < 0f) brokeAt = (i + 1) * Dt;
