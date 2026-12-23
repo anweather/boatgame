@@ -1180,7 +1180,7 @@ and the sailing word follows once in brackets.
   (`FrontSqualls`). Its sign needs no eyes, so it holds in the dark and in
   fog: five to eight minutes before it the wind gets up in two steps and turns
   gusty, never past what a raft's mast stands; then it backs round too (turns
-  against the clock), in all but the lightest air. Never a lull, which is a
+  against the clock). Never a lull, which is a
   calm's sign and a fog's. The pace's `frontGetsUp`. Not the **first trip's
   gust** nor a storm's **gust front**.
 

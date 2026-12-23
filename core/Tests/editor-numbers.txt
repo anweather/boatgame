@@ -44,8 +44,8 @@ The weather over (346, 591), seed 1, from 0 s of the world's clock for 3 hours, 
    +19:08    1148.3 s of the world's clock, 05:59: the sun rises (wind level 1.9 from the WSW, storm 0.00)
    +19:30    1170.0 s of the world's clock, 06:26: the village's fires are put out (wind level 1.9 from the WSW, storm 0.00)
    +22:59    1379.2 s of the world's clock, 10:37: the wind falls below wind level 1 (wind level 1.0 from the SW, storm 0.00)
-   +25:59    1559.8 s of the world's clock, 14:13: the wind rises to wind level 1 (wind level 1.0 from the SE, storm 0.00)
-   +26:41    1601.6 s of the world's clock, 15:04: the wind rises to wind level 2 (wind level 2.0 from the E, storm 0.00)
+   +25:44    1544.0 s of the world's clock, 13:54: the wind rises to wind level 1 (wind level 1.0 from the SE, storm 0.00)
+   +26:24    1584.8 s of the world's clock, 14:43: the wind rises to wind level 2 (wind level 2.0 from the ENE, storm 0.00)
    +27:18    1638.2 s of the world's clock, 15:47: the wind rises to wind level 3 (wind level 3.0 from the NE, storm 0.00)
    +28:50    1730.0 s of the world's clock, 17:38: the village's fires are lit (wind level 3.2 from the NE, storm 0.00)
    +29:08    1748.3 s of the world's clock, 18:00: the sun sets (wind level 3.2 from the NE, storm 0.00)
@@ -263,7 +263,7 @@ Every ten minutes (the time from now, the world's clock, the weather's own time,
 1 465da52e c66d42fe 3e2e02ef bcaa503d bc8f99c5 3c397d83 bd9ce1e9 3d471635 3e2e02ef 40a592999999999a 63 63
 2 c71ba6d7 456d5099 3f3f46a8 3e29e8f6 3e204c8b bd6f526e bcb8bb0c 3e997370 3f3f46a8 40b33a999999999a 63 63
 3 45df3345 45b47f95 3e09ce31 3bc5446b bd095691 bd8a3b78 3b40a654 bdb0ff86 3e09ce31 40bbabe666666667 57 57
-4 c59868d9 c6d50ff3 3eb7cf47 bd3ad4fd 3e4be517 bee0bdfe be4556a8 3e1b08ae 3eb7cf47 40c20e999999999a 63 63
+4 c59868d9 c6d50ff3 3eb7e345 bd498cf9 3e4e5017 bee26d0d be41ec3f 3e17a099 3eb7e345 40c20e999999999a 62 62
 5 c6c51465 471c1483 3e29f174 3ddab758 3e8f87da bdc917a3 3e4646da 3c157694 3e29f174 40c6474000000000 43 43
 6 46716dc1 c570dadc 3eae026b 3da1262c 3e0ce249 bd57a1af 3e29a96e 3e12fddf 3eae026b 40ca7fe666666667 56 56
 7 c6f2a96a c6775ee5 3e7297eb 3d065029 3cbfb1fe 3e15e063 3dca4445 bd68a00d 3e7297eb 40ceb88cccccccce 62 62

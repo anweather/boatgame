@@ -1,4 +1,4 @@
-// A cold front's squall gives fair warning with no eyes (#1612), and its wind goes round and stays round (#1608): at open sea the wind gets up or backs round minutes before every squall, never so hard that it would break a raft's mast, blowing up through a fog; the squall at the line and the calms' and fogs' own wind are as without the warning; between a low's fronts and behind its cold front the wind keeps to the weather's own way; and in the home waters it is the belts' as before.
+// A cold front's squall gives fair warning with no eyes (#1612), and its wind goes round and stays round (#1608): at open sea the wind gets up and backs round minutes before every squall, never so hard that it would break a raft's mast, blowing up through a fog; the squall at the line and the calms' and fogs' own wind are as without the warning; between a low's fronts and behind its cold front the wind keeps to the weather's own way; and in the home waters it is the belts' as before.
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -111,8 +111,13 @@ public class FrontSquallsTests
     }
 
     [Test]
-    public void AStrongWindBacksInPlaceOfGettingUp()
+    public void AnyWindBacksAndAStrongOneGetsUpNoFurther()
     {
+        foreach (float speed in new[] { 1.6f, 5f })
+        {
+            var breeze = new Vector2(0f, speed);
+            Assert.That(Vector2.SignedAngle(breeze, FrontSqualls.Warned(breeze, Vector2.zero, FrontSqualls.Ahead(0.8f, 5f), FrontSqualls.GetsUp.byDefault, 1f, Vector2.up)), Is.EqualTo(FrontSqualls.BacksBy).Within(0.5f), $"{speed} m/s");
+        }
         var wind = new Vector2(0f, 11f);
         var turned = FrontSqualls.Warned(wind, Vector2.zero, FrontSqualls.Ahead(0.8f, 5f), FrontSqualls.GetsUp.byDefault, 1f, Vector2.up);
         Assert.That(Vector2.SignedAngle(wind, turned), Is.EqualTo(FrontSqualls.BacksBy).Within(0.5f));
