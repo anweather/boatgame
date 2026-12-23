@@ -109,6 +109,17 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `SitePlanner.Plan(shape)` gives `IslandSites`: size, profile, the sites (`IslandSite`: type, where, rooms, levels,
   parts) and the draw. `SiteRules`: the size bands, majors and minors allowed by size and profile, and
   `Faults(sites)`. A new site is an entry in `SiteTypes.All`; a biome-only one names its biome ids.
+- **Sites built** (#1557): `Places/`: `SitePlaces.Make(id, ground, poleUp)` gives a `SitePlace` by its site's id
+  (`windmill`, `mine`, `ruins`, `observatory`, `keep`), in a square frame twice its kind's radius a side, its middle on the
+  site, its front to -z, its level ground at y 0. `whole` (with its block) and `plain` are `KitRecipe`s; `solids` the boxes a
+  body meets (`PlaceSolid`: a middle, a size, a turn; a stair is a ramp up the middle of its treads); `rooms` by name;
+  `moving` the parts that turn (the mill's cap, and its sails on the cap, `PlaceMoving.Placed`); `pads` the ground it wants
+  (`Ground(fromMiddle, natural)`). One maker a place, told once and laid whole or plain by `PlaceMason` (walls and rings
+  of single stones or of boxes, floors with holes, stairs, columns). `MillSails` is how the cap and sails stand at a moment, a
+  plain sum of the clock and the wind. Three rules a new place keeps, for the sailor's feet look down from 3 m over them
+  (4 m at the top of a jump) and take the highest top: a floor over a floor is 4.2 m up; a stair's hole is as long as the stair;
+  what stands over a way in has its top more than 4 m over it. Tested on the valley isle's ground:
+  `core/Tests.Landplan/ValleyIslePlacesTests`, `PlaceWalk`.
 
 - **The world's great sites** (D29): `WorldSites.Make(seed, holdsIsland)` (the caller says which squares hold an
   island; the maker doesn't know the islands' plan) gives `grants` (`SiteGrant`: `City`, `Great`, `None`; `Own` is an
