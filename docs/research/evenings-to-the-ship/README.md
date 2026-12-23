@@ -1,5 +1,8 @@
 # The evenings from the raft to the ship, played in code
 
+> **Built since:** the mends of #1654 to #1658 are the game's own rules, and these crews have played again on them: [built.md](built.md).
+> What follows is the way as it was before.
+
 **The question:** with a raft and no canoe, does the way to the ship hold up over the 5 to 9 hours it is meant to take
 (D25, D34, K29), and is every evening of it worth playing?
 

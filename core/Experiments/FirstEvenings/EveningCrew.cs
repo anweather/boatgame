@@ -74,6 +74,7 @@ public sealed partial class EveningCrew
         economy.At(Home).works = new VillageWorks(Home, world.city) { wornInDay = false };
         if (rules.homeLane && world.city >= 0) economy.Lane(Home, world.city);
         economy.reserveMilli = rules.reserveMilli;
+        economy.marketCapsPay = rules.marketCapsPay;
         yard = new Shipyard(world.city, rules.price);
         raftReach = rules.pace.raftReachKm;
         if (rules.canoeKitKept)

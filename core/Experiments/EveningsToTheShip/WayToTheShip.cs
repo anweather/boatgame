@@ -14,8 +14,10 @@ public sealed partial class EveningCrew
     public WayTold told_;
     readonly Hoard pile = new(HoardKind.Chest), slip = new(HoardKind.Chest);
     readonly HashSet<string> owned = new();
+    readonly RaftFit raft = new();
     readonly HashSet<int> climbed = new(), nights = new();
-    int piece, homeAsks, homeWords;
+    int piece, homeAsks, homeWords, homeJobs;
+    bool noTimberYet = true;
     bool sailing, setOut, provided;
     double loomReady = double.NaN, lastRunRate = -1.0;
     MarketRun run;
@@ -25,7 +27,7 @@ public sealed partial class EveningCrew
 
     bool CityKnown => sea.visited.Contains(City);
 
-    ShipPiece Piece => way.pieces[Math.Min(piece, way.pieces.Length - 1)];
+    TriedPiece Piece => way.pieces[Math.Min(piece, way.pieces.Length - 1)];
 
     public WayTold PlayToTheShip(WayRules rules)
     {
@@ -42,9 +44,9 @@ public sealed partial class EveningCrew
 
     int NeedInAll(string good) => way.pieces.Sum(p => p.Of(good));
 
-    int NeedLeft(string good) => way.pieces.Skip(piece).Sum(p => p.Of(good));
+    int NeedLeft(string good) => way.game ? yard.StillWanted(good) : way.pieces.Skip(piece).Sum(p => p.Of(good));
 
-    int CoinsLeft => way.pieces.Skip(piece).Sum(p => p.coins);
+    int CoinsLeft => way.game ? yard.pieces.Skip(yard.paidAt.Count).Sum(p => p.coins) : way.pieces.Skip(piece).Sum(p => p.coins);
 
     int StandingWanted => way.pieces[^1].standing;
 
@@ -54,7 +56,7 @@ public sealed partial class EveningCrew
 
     int Lack(string good) => Math.Max(0, NeedLeft(good) - Has(pile, good) - Has(kit, good));
 
-    int CitySells(string good) => way.yardKeeps ? slip.Has(good) : CityKnown ? Math.Max(0, economy.At(City).Stock(good)) : 0;
+    int CitySells(string good) => way.game ? NeedInAll(good) : way.yardKeeps ? slip.Has(good) : CityKnown ? Math.Max(0, economy.At(City).Stock(good)) : 0;
 
     int ToFetch(string good) => Math.Max(0, Lack(good) - CitySells(good));
 
@@ -64,10 +66,12 @@ public sealed partial class EveningCrew
         foreach (var g in ShipGoods)
         {
             int n = Math.Min(Lack(g), CitySells(g));
-            if (n > 0) sum += way.yardKeeps ? n * Goods.Value(g) : Math.Max(0, economy.CostOf(City, g, n));
+            if (n > 0) sum += way.game ? n * yard.price.YardAsks(g) : way.yardKeeps ? n * Goods.Value(g) : Math.Max(0, economy.CostOf(City, g, n));
         }
         return sum;
     }
+
+    bool NextPieceReady => way.backForThePiece && CityKnown && yard.Next != null && journal.Standing(City) >= yard.Next.standing && Held >= yard.Quote(economy, City, journal, kit).Total;
 
     bool CoinsReady => Held >= CoinsLeft + ToBuyCost();
 
@@ -78,6 +82,7 @@ public sealed partial class EveningCrew
     partial void Holds(ref float kg)
     {
         if (way == null) return;
+        if (boat == AskBoat.Raft) kg = raft.HoldKg();
         foreach (var t in way.things)
             if (t.holdKg > 0f && owned.Contains(t.name)) kg = t.holdKg;
         if (run != null) kg -= run.load.goods.Sum(g => g.Value * Goods.Of(g.Key).kg);
@@ -86,7 +91,7 @@ public sealed partial class EveningCrew
     partial void Rigged(ref float v, SeaNow s, Vector2 heading)
     {
         if (way == null || way.slowRaft || boat != AskBoat.Raft || v <= 0f) return;
-        bool Owns(Func<RaftThing, bool> of) => way.things.Any(t => of(t) && owned.Contains(t.name));
+        bool Owns(Func<TriedThing, bool> of) => way.things.Any(t => of(t) && owned.Contains(t.name));
         v = Mathf.Max(RaftSpeeds.Rowed(s.level), RaftSpeeds.MetresASecond(Owns(t => t.sail), Owns(t => t.board), Owns(t => t.oar), Carried > RaftSpeeds.LadenFromKg, s.level, Vector2.Angle(heading, -s.toward)));
     }
 
@@ -136,7 +141,7 @@ public sealed partial class EveningCrew
     partial void TakesNone(ref bool none)
     {
         if (way == null) return;
-        none = CoinsReady && StandingReady || setOut && !CityKnown || at != City && kit.Has(ShipPrice.Timber) > 0;
+        none = CoinsReady && StandingReady || at != City && NextPieceReady || setOut && !CityKnown || at != City && kit.Has(ShipPrice.Timber) > 0;
     }
 
     partial void Began(int to)
@@ -162,13 +167,89 @@ public sealed partial class EveningCrew
 
     partial void Hung(List<Ask> board)
     {
-        if (way == null || !way.notTheirOwn) return;
-        board.RemoveAll(a => a.archetype == "fetch" && a.state == AskState.Offered && economy.At(at).Stock(a.steps[^1].what) - Trader.LeavesStock >= a.steps[^1].need);
+        if (way == null) return;
+        if (way.notTheirOwn) board.RemoveAll(a => a.state == AskState.Offered && economy.SellsItself(a));
+        if (at == Home && way.villageBuilds) board.Insert(0, ForTheNextWork());
+        if (at == Home && way.cityCalls && !CityKnown) board.Insert(0, ParcelForTheCity());
+        board.RemoveAll(a => a == null);
+    }
+
+    readonly SortedDictionary<string, Ask> hung = new(StringComparer.Ordinal);
+
+    Ask Kept(string id, Func<Ask> made)
+    {
+        if (hung.TryGetValue(id, out var a)) return a.state == AskState.Offered || a.state == AskState.Taken ? a : null;
+        a = made();
+        if (a != null) hung[id] = a;
+        return a;
+    }
+
+    int Wants(VillageWorks works, string good) => way.saltless && good == "salt" ? 0 : works.GoodsWanted(works.Next, good);
+
+    Ask ForTheNextWork()
+    {
+        var works = economy.At(Home).works;
+        if (works.Next < 0) return null;
+        foreach (var (good, _) in VillageWorks.Ladder[works.Next].goods)
+        {
+            int n = Math.Min(Wants(works, good), Math.Max(1, (int)(0.8f * Hold / Goods.Of(good).kg)));
+            if (n <= 0 || SourceOf(good, n) is var from && from < 0) continue;
+            return Kept($"work {works.Next} {good} {Wants(works, good)} {day / 4}", () =>
+            {
+                var a = new Ask { id = $"work {works.Next} {good} {Wants(works, good)} {day / 4}", archetype = FetchAsk.Kind, giver = Home, offered = now };
+                a.steps.Add(new AskStep { kind = DeedKind.Gave, what = good, where = Home, need = n });
+                a.reward.coins = FetchAsk.ForGoods(good, n) + rules.pace.Pays(sea.KmBetween(Home, from));
+                a.reward.standing = 1;
+                economy.Offer(a);
+                return a;
+            });
+        }
+        return null;
+    }
+
+    Ask ParcelForTheCity() => Kept($"to the city {day}", () =>
+    {
+        var a = new Ask { id = $"to the city {day}", archetype = "carry", giver = Home, offered = now, onDelivery = true };
+        a.steps.Add(new AskStep { kind = DeedKind.Got, what = Parcel, where = Home, need = 1 });
+        a.steps.Add(new AskStep { kind = DeedKind.Gave, what = Parcel, where = City, need = 1 });
+        a.reward.coins = rules.pace.Pays(sea.KmBetween(Home, City)) + 10;
+        a.reward.standing = 1;
+        economy.Offer(a);
+        return a;
+    });
+
+    void RaisesTheNext()
+    {
+        var s = economy.At(Home);
+        int k = s.works.Next;
+        if (k < 0) return;
+        foreach (var (good, count) in VillageWorks.Ladder[k].goods) s.works.goodsIn[k][good] = count;
+        s.works.coinsIn[k] = VillageWorks.Ladder[k].coins;
+        var raised = s.works.Raise(economy, s);
+        New("work", raised.ToString());
+        Say($"For all you have done for it the village raised its {raised.ToString().ToLowerInvariant()}.");
+    }
+
+    void BuildsWith(Ask a)
+    {
+        var s = economy.At(Home);
+        int k = s.works.Next;
+        var given = new Hoard(HoardKind.Chest);
+        given.Add(a.steps[0].what, a.steps[0].need);
+        s.works.GiveIn(given, a.steps[0].what, a.steps[0].need);
+        if (VillageWorks.Ladder[k].goods.Any(g => Wants(s.works, g.good) > 0)) return;
+        foreach (var (good, count) in VillageWorks.Ladder[k].goods) s.works.goodsIn[k][good] = count;
+        s.works.coinsIn[k] = VillageWorks.Ladder[k].coins;
+        var raised = s.works.Raise(economy, s);
+        New("work", raised.ToString());
+        Say($"With that the village raised its {raised.ToString().ToLowerInvariant()}.");
     }
 
     partial void WorkedOn(Ask a)
     {
         if (way == null) return;
+        if (a.id.StartsWith("work ")) BuildsWith(a);
+        if (way.jobsAWork > 0 && a.giver == Home && ++homeJobs % way.jobsAWork == 0) RaisesTheNext();
         told_.coinsFromAsks += a.reward.coins;
         if (noted.TryGetValue(a.id, out var o) && o.ownMarket) told_.coinsForTheirOwn += a.reward.coins;
         if (way.homeAsksAStanding <= 0 || a.giver != Home || homeWords >= way.homeStandingMost) return;
@@ -183,6 +264,11 @@ public sealed partial class EveningCrew
         if (at == Home) ForTheRaft(s);
         if (at != City) return;
         UnloadRun();
+        if (way.game)
+        {
+            AtTheYard();
+            return;
+        }
         foreach (var g in kit.goods.Keys.ToList())
         {
             if (pile.Has(g) == 0 && g == ShipPrice.Timber) New("ship", "the first timber for the ship");
@@ -192,8 +278,53 @@ public sealed partial class EveningCrew
         Lay(s);
     }
 
+    void AtTheYard()
+    {
+        foreach (var g in kit.goods.Keys.ToList())
+            if (yard.LayByTheSlip(City, kit, g, kit.Has(g)) > 0 && yard.slip.Has(g) > 0 && g == ShipPrice.Timber && noTimberYet)
+            {
+                noTimberYet = false;
+                New("ship", "the first timber for the ship");
+            }
+        while (yard.Left > 0)
+        {
+            var q = yard.Quote(economy, City, journal, kit, way.inPieces ? 1 : yard.Left);
+            int paid = yard.Pay(economy, City, journal, purse, kit, now, q.pieces.Count);
+            if (paid < 0) return;
+            Spent("the ship's goods", q.ForGoods);
+            Spent("the ship", q.building);
+            piece = yard.paidAt.Count;
+            if (way.inPieces) New("ship", q.pieces[0].name);
+            Say($"Paid the yard: {string.Join("; ", q.Said())}.");
+        }
+        e.orderedAt = played;
+        finished = true;
+    }
+
+    void ForTheGamesRaft(Settlement s)
+    {
+        foreach (var t in RaftThings.All)
+        {
+            if (!raft.Offered(t, journal.Standing(Home))) continue;
+            if (purse.coins - t.coins < temper.floatCoins) return;
+            if (t.flax > 0) Pass(Ashore.Gather("flax", t.flax, players), 1.0, "ashore");
+            purse.MoveCoins(s.chest, t.coins);
+            Spent("things for the raft", t.coins);
+            raft.Add(t);
+            raftReach = Mathf.Max(raftReach, raft.ReachKm(rules.pace));
+            told_.things.Add((played, t.name));
+            New("raft", t.name);
+            Say($"The raft has a {t.name}, for {Coins_(t.coins)}{(t.flax > 0 ? $" and {t.flax} flax" : "")}.");
+        }
+    }
+
     void ForTheRaft(Settlement s)
     {
+        if (way.soldForTheRaft)
+        {
+            ForTheGamesRaft(s);
+            return;
+        }
         if (!double.IsNaN(loomReady) && now >= loomReady)
         {
             var sail = way.things.First(t => t.sail);
@@ -217,7 +348,7 @@ public sealed partial class EveningCrew
         }
     }
 
-    void Own(RaftThing t)
+    void Own(TriedThing t)
     {
         owned.Add(t.name);
         if (t.reachKm > raftReach) raftReach = t.reachKm;
@@ -277,7 +408,7 @@ public sealed partial class EveningCrew
     bool TimeForTheCity()
     {
         if (setOut) return true;
-        bool things = way.things.Any(t => !owned.Contains(t.name));
+        bool things = way.things.Any(t => !owned.Contains(t.name)) || way.soldForTheRaft && RaftThings.All.Any(t => !raft.Has(t));
         int before = e.purse.FindLastIndex(p => p.played <= played - Evening.Hour);
         bool thin = played >= Evening.Length && before >= 0 && Held - e.purse[before].coins < ThinPay;
         setOut = thin || Held >= WayTemper.SetsOutWith(temper) && !things || played >= 2 * Evening.Length;
@@ -302,6 +433,7 @@ public sealed partial class EveningCrew
         }
         if (!CityKnown) return ToTheCity();
         bool paid = CoinsReady && StandingReady;
+        if (at != City && NextPieceReady) return ToTheCity();
         if (GatherForTheShip()) return true;
         if (at != City && (HoldsShipGoods() || paid && GoodsReady || !StandingReady)) return ToTheCity();
         if (!paid && (at != City || rates.GetValueOrDefault(City) >= temper.leastRate))
