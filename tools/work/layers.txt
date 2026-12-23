@@ -47,6 +47,7 @@ Scripts/Legend/                  middle
 Scripts/Life/                    middle
 Scripts/Meteor/                  middle
 Scripts/Strike/                  middle
+Scripts/People/                  middle
 Scripts/Look/                    middle
 Scripts/Net/                     shared
 Scripts/Patches/                 shared

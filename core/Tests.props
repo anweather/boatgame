@@ -160,6 +160,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeVillageLaidTests.cs" Project="integration.islands" Why="the starting village (islandmaker) laid on the home island (landplan) as the city's game side lays it in play (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeVillageMadeTests.cs" Project="integration.islands" Why="the home village as made (islandmaker) on the grown home island (landplan) as the city's game side hands it over (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeWoodpileTests.cs" Project="integration.islands" Why="the starting village (islandmaker) laid on the home island (landplan) in its wind belt (sky) as the city's game side lays it in play (city)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeVillageAliveTests.cs" Project="integration.islands" Why="the home village's days (talk) at its places (islandmaker) on the home island (landplan) lived by the people's bodies (people), as the city's game side joins them (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeFineGroundTests.cs" Project="integration.islands" Why="the starting village (islandmaker) 's pad drawn in the home island's (landplan) fine skin as play draws it (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/RaisedTheSameTests.cs" Project="integration.islands" Why="the home island (landplan), a made island and a great city (islandmaker) raised whole (land, look), to the last bit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/PalmShapesTests.cs" Project="landplan" />
@@ -168,6 +169,14 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/AskedOnlyNearTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/PeopleInTheWindTests.cs" Project="integration.islands" Why="a sailor on foot (player) in the great storm's wind (sky) on the home island and its ruined village (landplan, islandmaker)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/GoalsTests.cs" Project="goals" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PersonLifeTests.cs" Project="people" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PersonMoveTests.cs" Project="people" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/BodySaysTests.cs" Project="people" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PersonLayingTests.cs" Project="people" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PeopleRowsTests.cs" Project="people" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PersonActsTests.cs" Project="people" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/CrowdBakeTests.cs" Project="people" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/TownAliveTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/BarterTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/AskKindsTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/BoardWithinReachTests.cs" Project="goals" />
@@ -482,6 +491,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Ship/ShipRolesTests.cs" Project="ship" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/FlightTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/FingerSumsTests.cs" Project="player" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/LowGripTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/FootingTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/FreeHandsTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/HurryTests.cs" Project="player" />

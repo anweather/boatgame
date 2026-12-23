@@ -240,7 +240,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public void BodyIs(int player)
     {
         if (robot == null) return;
-        if (!robot.AsPerson || robot.Figure == PlayerFigures.Of(player))
+        if (!robot.AsPerson || robot.Figure == RobotKit.Instance.PersonOf(player))
         {
             robot.Dye(player);
             return;

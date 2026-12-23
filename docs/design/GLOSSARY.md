@@ -100,6 +100,11 @@ and the sailing word follows once in brackets.
 : The one place a great city is described (C34, `docs/design/cities/`): a folder a city theme with its region,
   materials, architecture, furniture, plan, people, goods, voice and open questions. Written first; the code follows it.
 
+**Look** (a face's), **move** (a body's)
+: A look is one thing a face can show (a smile, worry, cold: `FaceShape`), any two mixed. A move is one thing a body does, a few seconds long
+  (greeting, hauling, dozing: `PersonMove`), with the look that goes with it. What a body **says by itself** is the look, the move and the
+  gaze the game gives it for what happens to it, with no button (`BodySays`, #149).
+
 **Voice** (a people's)
 : How the people of one city speak (C34, a city's `voice.md` and `voice.json`): the rhythm of their sentences, their
   greetings, yes and no, oaths, sayings, own words, tics and the landmarks they give directions by. Words that belong to
@@ -2740,6 +2745,13 @@ and the sailing word follows once in brackets.
   (`TalkTowns.Home`, `CityDays.Villages`, `docs/design/cities/home/`). **The round** is everyone at the fire of an evening,
   on mats laid between its log seats, which are left for the players; **the shade** is the roof over the loom, where the
   old sit at noon.
+
+**The village alive**: an **act**, a **beat**, a **post**, a **circle**, the **near**, **baked** and **plain** (#149)
+: What a village's people do at each moment (`VillageLife`), by the clock and the seed alone. An **act** is one thing a body
+  does (drinking on a seat, mending a net). A **beat** is six seconds, shared by a place: in each, no two there do the same act.
+  A **post** is where one of them is for a part of the day, which way they face and the few acts that belong there. A **circle**
+  is those who talk together: one speaks, the others look at them. They are drawn three ways by distance: **near** a whole
+  body, **baked** one cheap body with its act read from numbers, **plain** the **crowd**'s old shapes.
 
 **Village works**
 : The ladder of six things home builds when a crew pays coins and goods into them, each after the one below (K27,
