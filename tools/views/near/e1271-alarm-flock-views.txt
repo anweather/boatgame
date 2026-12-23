@@ -1,0 +1,12 @@
+# Experiment #1271: a tern roost going up as the hawk stoops on it, filmed from 3 s before the stoop to 18 s into it, as today and as one flock:
+# node tools/views/views.mjs tools/views/near/e1271-alarm-flock-views.txt <folder>/off
+# node tools/views/views.mjs tools/views/near/e1271-alarm-flock-views.txt <folder>/on --game -alarm-flock
+# Where: seed 1's high island 5.9 km west of home (its middle at -5852,-175), whose 54 terns roost at -5892.7,12.1,-173.1 and whose one hawk reaches them (the grown home's never does: it gets no nearer than about 300 m).
+# When: the hawk stoops each time the world's clock is a whole number of 82.5442 s; the 30th begins at 2476.33 s, 3 s into the film. At 17.2 h it still hunts and 35 of the terns are home. All of it, and what each eye sees, by dotnet run -c Release --project core/Experiments/E1271 -- <folder> filming.
+# The eyes: a raft's deck 260 m off the roost at a player's own field of view, the same narrowed to show the birds, a deck 700 m off (does it read from far?), and the beach under the roost.
+# After a catch the hawk sits and eats for 30 s: if a film has no hawk in it, take that view alone (--only beach).
+# name  hour  place  yaw  pitch  fov  weather  with  near
+deck       17.2  xyz:-6150.1,1.9,-209.3  80  9   60  humidity=0.25,overcast=0,mid=0,clock=0.68704,film=21  -  -
+deck-near  17.2  xyz:-6150.1,1.9,-209.3  78  6   26  humidity=0.25,overcast=0,mid=0,clock=0.68704,film=21  -  -
+far        17.2  xyz:-6585.8,1.9,-270.5  82  4   60  humidity=0.25,overcast=0,mid=0,clock=0.68704,film=21  -  -
+beach      17.2  xyz:-5981.0,3.1,-224.1  54  19  62  humidity=0.25,overcast=0,mid=0,clock=0.68704,film=21  -  -

@@ -39,6 +39,14 @@ from its needs and is fixed by the seed, the hour and the clock.
   out once a flock a frame (`Colony.Now`) and handed to `At`, every bird where it was (`core/Tests.Life/ColonySharedSumsTests.cs`
   holds the sums of before); a flying bird keeps apart from at most five of its colony (`Colony.Neighbour`), not all of
   it; and a bird not drawn is worked out only every 8th frame, staggered by bird (`Birds.UnseenEvery`).
+- **The alarm as one flock (experiment #1271, off by default):** with `-alarm-flock` (`AlarmFlock`, plain, in the core,
+  `core/Tests.Life/AlarmFlockTests.cs`) a roost under a stooping hawk flies one lap together in place of a ring a bird:
+  `Colony.Now` works out the lap once a flock a frame (`AlarmLap`: the seconds since the stoop began, the way off, the
+  seaward side) and `Colony.At` puts each bird at its own spot carried along it (`AlarmFlock.Place`), so `Birds` is
+  unchanged and the cries go with the flock. Off, each bird is on its ring to the bit. The experiment also tried it in
+  the bodies, each bird steering by its nearest seven: it reads as well, but for a player who comes near a few seconds
+  after another the flock is some 30 m from where the other sees it.
+  The answer: `docs/research/experiments/1271-alarm-flock/README.md`; the films `tools/views/near/e1271-alarm-flock-views.txt`.
 - Their cries: `../Sound/CLAUDE.md`.
 
 Check:

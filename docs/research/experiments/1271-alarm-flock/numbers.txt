@@ -1,0 +1,177 @@
+== cost
+a frame of 60 birds up, 6.5 s into a stoop, ms of the process's own processor time, the best of 25 rounds of 4000 frames, each way in turn in every round (.NET 8.0.32 on this machine, its load 14.64 before and 20.83 after)
+  the plan, today's rings                        0.0031
+  the plan, the one lap                          0.0035
+  steering, today (5 of the colony each)         0.0015
+  steering, every other bird (before B489)       0.0069
+  steering, the nearest seven by a grid          0.0177
+  steering, the nearest seven from every pair    0.0314
+  steering, on the one lap (today's, unchanged)  0.0015
+  whole: today 0.0046, before B489 0.0100, the nearest seven 0.0207 (+0.0161 on today), the one lap 0.0050 (+0.0004)
+
+== facts
+home: centre -726,192, half 1206 m; the dock's head 159.4,325.2, the village's way 0.99,0.16
+  Islet  at -11336,   840:  11 booby        roost -11334.1,34.8,841.8  no hawk
+  High   at  -5852,  -175:  54 tern         roost -5892.7,12.1,-173.1  hunted
+  High   at  -5852,  -175:   6 frigatebird  roost -5880.2,10.5,-147.0  hunted
+  High   at  -5852,  -175:   1 hawk         roost -5833.0,34.0,-184.1  stoops every 82.544 s on the terns
+  High   at   -726,   192:  46 tern         roost -1144.2,7.8,279.8  hunted
+  High   at   -726,   192:   4 frigatebird  roost -1098.3,11.7,250.6  hunted
+  High   at   -726,   192:   1 hawk         roost -837.3,305.8,320.3  stoops every 88.128 s on the terns
+  Atoll  at   6923,   559:  43 tern         roost 6805.1,1.6,496.1  no hawk
+  Atoll  at   6923,   559:   9 booby        roost 6802.1,1.8,506.8  no hawk
+  Atoll  at   6923,   559:   3 frigatebird  roost 6800.1,1.8,517.7  no hawk
+  Cay    at  -6761,  6386:  31 tern         roost -6757.0,2.1,6386.0  no hawk
+  Cay    at  -6761,  6386:   8 booby        roost -6758.5,2.0,6389.2  no hawk
+  Cay    at    559,   895:  28 tern         roost 560.5,2.3,895.4  no hawk
+  Cay    at    559,   895:  11 booby        roost 559.9,2.3,896.8  no hawk
+  Tall   at   2212, -5313:  96 tern         roost 2071.8,12.5,-5276.1  no hawk
+  Tall   at   2212, -5313:  45 booby        roost 2453.3,66.7,-5340.7  no hawk
+  Tall   at   2212, -5313:   9 frigatebird  roost 2062.8,12.2,-5302.0  no hawk
+the 54 terns at -5893,-173, the birds up at each stoop's top, the day running (20 days):
+  day 0: 8.7 h: 0; 10.4 h: 0; 12.0 h: 0; 13.7 h: 25; 15.3 h: 24;
+  day 1: 7.9 h: 0; 9.5 h: 0; 11.2 h: 0; 12.8 h: 2; 14.5 h: 36; 16.1 h: 26;
+  day 2: 8.6 h: 0; 10.3 h: 0; 11.9 h: 0; 13.6 h: 23; 15.2 h: 24; 16.9 h: 39;
+  day 3: 9.4 h: 0; 11.0 h: 0; 12.7 h: 0; 14.3 h: 35; 16.0 h: 26;
+  a day: 5.6 stoops, 2.6 with any bird up, 2.4 with 10 or more, 2.2 with 20 or more; the birds up when any are: median 27, most 39
+  the hour held, the mean birds up: 7.5 h 23; 8.0 h 18; 8.5 h 12; 9.0 h 9; 9.5 h 9; 10.0 h 9; 10.5 h 9; 11.0 h 9; 11.5 h 9; 12.0 h 9; 12.5 h 9; 13.0 h 9; 13.5 h 9; 14.0 h 9; 14.5 h 9; 15.0 h 9; 15.5 h 12; 16.0 h 15; 16.5 h 22; 17.0 h 32; 17.5 h 39;
+  the hawk's stoop starts 113 m from the roost; its plan moves at up to 46 m/s, its body flies at most 36 m/s; its plan comes to 0 m of the point over the roost, its body to 19 m (mean of 8 stoops)
+the 46 terns at -1144,280, the birds up at each stoop's top, the day running (20 days):
+  day 0: 8.9 h: 0; 10.6 h: 0; 12.4 h: 0; 14.1 h: 0; 15.9 h: 9;
+  day 1: 7.8 h: 0; 9.5 h: 0; 11.3 h: 0; 13.1 h: 0; 14.8 h: 6; 16.6 h: 20;
+  day 2: 8.4 h: 0; 10.2 h: 0; 12.0 h: 0; 13.7 h: 0; 15.5 h: 8;
+  day 3: 9.1 h: 0; 10.9 h: 0; 12.6 h: 0; 14.4 h: 0; 16.2 h: 12;
+  a day: 5.3 stoops, 1.3 with any bird up, 0.5 with 10 or more, 0.2 with 20 or more; the birds up when any are: median 9, most 23
+  the hour held, the mean birds up: 7.0 h 30; 7.5 h 26; 8.0 h 23; 8.5 h 18; 9.0 h 9; 9.5 h 7; 10.0 h 7; 10.5 h 7; 11.0 h 7; 11.5 h 7; 12.0 h 7; 12.5 h 7; 13.0 h 7; 13.5 h 7; 14.0 h 7; 14.5 h 7; 15.0 h 10; 15.5 h 14; 16.0 h 21; 16.5 h 27; 17.0 h 31; 17.5 h 34;
+  the hawk's stoop starts 546 m from the roost; its plan moves at up to 207 m/s, its body flies at most 36 m/s; its plan comes to 0 m of the point over the roost, its body to 304 m (mean of 8 stoops)
+
+== table
+40 birds, all on the roost when the hawk comes, one hawk, 16 stoops; rising is 2 to 4.5 s into the stoop, top 4.5 to 9 s, settling 9 to 16 s
+today: the hawk catches one in 6 of 16 stoops; the last bird is down at 23.5 s; at worst 7 birds alone
+  rising    aligned 0.55, with its nearest seven  0.44, round its middle 0.05; 0.0 alone of 40, 1.1 groups; 37 m wide, 12 m tall, 1 m off the roost, the nearest bird 4.3 m off, 1.6 touching, 0.2 in the ground; the hawk 41 m off
+  top       aligned 0.18, with its nearest seven  0.01, round its middle 0.01; 1.8 alone of 40, 3.9 groups; 65 m wide, 24 m tall, 4 m off the roost, the nearest bird 8.2 m off, 0.1 touching, 1.0 in the ground; the hawk 11 m off
+  settling  aligned 0.19, with its nearest seven -0.00, round its middle 0.01; 1.0 alone of 40, 2.5 groups; 58 m wide, 20 m tall, 3 m off the roost, the nearest bird 7.3 m off, 0.2 touching, 0.5 in the ground; the hawk 44 m off
+  the turn from 5 to 12 s: none shared; whatever its delay, a bird is 67 degrees off the flock's heading
+  the hawk's fright near it turns 35% of the birds, 0% of those never having had it in reach
+one way round: the hawk catches one in 2 of 16 stoops; the last bird is down at 23.3 s; at worst 7 birds alone
+  rising    aligned 0.55, with its nearest seven  0.63, round its middle 0.46; 0.0 alone of 40, 1.0 groups; 36 m wide, 12 m tall, 2 m off the roost, the nearest bird 4.3 m off, 1.6 touching, 0.2 in the ground; the hawk 41 m off
+  top       aligned 0.17, with its nearest seven  0.81, round its middle 0.96; 2.1 alone of 40, 4.1 groups; 65 m wide, 25 m tall, 3 m off the roost, the nearest bird 8.3 m off, 0.0 touching, 0.9 in the ground; the hawk 10 m off
+  settling  aligned 0.20, with its nearest seven  0.81, round its middle 0.96; 1.0 alone of 40, 2.6 groups; 58 m wide, 20 m tall, 3 m off the roost, the nearest bird 7.3 m off, 0.1 touching, 0.5 in the ground; the hawk 47 m off
+  the turn from 5 to 12 s: none shared; whatever its delay, a bird is 49 degrees off the flock's heading
+  the hawk's fright near it turns 32% of the birds, 0% of those never having had it in reach
+seven, round 1: the hawk catches one in 3 of 16 stoops; the last bird is down at 23.6 s; at worst 7 birds alone
+  rising    aligned 0.69, with its nearest seven  0.71, round its middle 0.08; 0.0 alone of 40, 1.0 groups; 34 m wide, 12 m tall, 2 m off the roost, the nearest bird 4.2 m off, 1.1 touching, 0.2 in the ground; the hawk 42 m off
+  top       aligned 0.71, with its nearest seven  0.95, round its middle 0.17; 1.5 alone of 40, 3.7 groups; 75 m wide, 24 m tall, 19 m off the roost, the nearest bird 7.1 m off, 0.0 touching, 2.7 in the ground; the hawk 14 m off
+  settling  aligned 0.75, with its nearest seven  0.89, round its middle 0.22; 0.4 alone of 40, 1.9 groups; 52 m wide, 20 m tall, 25 m off the roost, the nearest bird 4.9 m off, 0.2 touching, 1.9 in the ground; the hawk 55 m off
+  the turn from 5 to 12 s: none shared; whatever its delay, a bird is 26 degrees off the flock's heading
+  the hawk's fright near it turns 84% of the birds, 6% of those never having had it in reach
+seven, round 2: the hawk catches one in 0 of 16 stoops; the last bird is down at 23.5 s; at worst 1 birds alone
+  rising    aligned 0.77, with its nearest seven  0.74, round its middle 0.10; 0.0 alone of 40, 1.0 groups; 29 m wide, 12 m tall, 2 m off the roost, the nearest bird 3.8 m off, 1.2 touching, 0.1 in the ground; the hawk 43 m off
+  top       aligned 0.90, with its nearest seven  0.98, round its middle 0.11; 0.1 alone of 40, 1.4 groups; 52 m wide, 24 m tall, 26 m off the roost, the nearest bird 5.5 m off, 0.0 touching, 2.1 in the ground; the hawk 15 m off
+  settling  aligned 0.85, with its nearest seven  0.96, round its middle 0.20; 0.0 alone of 40, 1.3 groups; 42 m wide, 21 m tall, 38 m off the roost, the nearest bird 4.5 m off, 0.2 touching, 2.1 in the ground; the hawk 56 m off
+  the turn from 5 to 12 s: none shared; whatever its delay, a bird is 18 degrees off the flock's heading
+  the hawk's fright near it turns 94% of the birds, 0% of those never having had it in reach
+seven, round 3: the hawk catches one in 1 of 16 stoops; the last bird is down at 23.5 s; at worst 1 birds alone
+  rising    aligned 0.79, with its nearest seven  0.73, round its middle 0.11; 0.0 alone of 40, 1.0 groups; 26 m wide, 12 m tall, 2 m off the roost, the nearest bird 3.5 m off, 1.4 touching, 0.0 in the ground; the hawk 43 m off
+  top       aligned 0.87, with its nearest seven  0.95, round its middle 0.17; 0.0 alone of 40, 1.1 groups; 24 m wide, 26 m tall, 23 m off the roost, the nearest bird 3.7 m off, 0.0 touching, 2.2 in the ground; the hawk 12 m off
+  settling  aligned 0.88, with its nearest seven  0.97, round its middle 0.17; 0.0 alone of 40, 1.1 groups; 24 m wide, 22 m tall, 32 m off the roost, the nearest bird 3.3 m off, 0.4 touching, 3.0 in the ground; the hawk 57 m off
+  the turn from 5 to 12 s: none shared; whatever its delay, a bird is 19 degrees off the flock's heading
+  the hawk's fright near it turns 87% of the birds, 24% of those never having had it in reach
+seven, round 4: the hawk catches one in 1 of 16 stoops; the last bird is down at 23.2 s; at worst 0 birds alone
+  rising    aligned 0.80, with its nearest seven  0.79, round its middle 0.18; 0.0 alone of 40, 1.0 groups; 26 m wide, 7 m tall, 4 m off the roost, the nearest bird 3.2 m off, 0.9 touching, 0.2 in the ground; the hawk 46 m off
+  top       aligned 0.95, with its nearest seven  0.99, round its middle 0.11; 0.0 alone of 40, 1.0 groups; 23 m wide, 8 m tall, 31 m off the roost, the nearest bird 3.5 m off, 0.0 touching, 1.0 in the ground; the hawk 14 m off
+  settling  aligned 0.95, with its nearest seven  1.00, round its middle 0.10; 0.0 alone of 40, 1.1 groups; 23 m wide, 8 m tall, 42 m off the roost, the nearest bird 3.7 m off, 0.0 touching, 1.3 in the ground; the hawk 59 m off
+  the turn from 5 to 12 s: each bird flies the flock's own turn to within 6 degrees, 90% of them within 0.9 s of each other, so it crosses at 25 m/s
+  the hawk's fright near it turns 55% of the birds, 17% of those never having had it in reach
+one lap: the hawk catches one in 2 of 16 stoops; the last bird is down at 22.8 s; at worst 0 birds alone
+  rising    aligned 1.00, with its nearest seven  1.00, round its middle 0.03; 0.0 alone of 40, 1.0 groups; 21 m wide, 6 m tall, 7 m off the roost, the nearest bird 2.5 m off, 0.5 touching, 0.0 in the ground; the hawk 47 m off
+  top       aligned 0.98, with its nearest seven  1.00, round its middle 0.11; 0.0 alone of 40, 1.0 groups; 34 m wide, 9 m tall, 42 m off the roost, the nearest bird 3.5 m off, 0.0 touching, 0.0 in the ground; the hawk 14 m off
+  settling  aligned 0.98, with its nearest seven  1.00, round its middle 0.11; 0.0 alone of 40, 1.0 groups; 30 m wide, 9 m tall, 23 m off the roost, the nearest bird 3.3 m off, 0.0 touching, 0.0 in the ground; the hawk 42 m off
+  the turn from 5 to 12 s: each bird flies the flock's own turn to within 2 degrees, 90% of them within 1.1 s of each other, so it crosses at 38 m/s
+  the hawk's fright near it turns 4% of the birds, 0% of those never having had it in reach
+
+60 birds, all on the roost when the hawk comes, one hawk, 16 stoops; rising is 2 to 4.5 s into the stoop, top 4.5 to 9 s, settling 9 to 16 s
+today: the hawk catches one in 6 of 16 stoops; the last bird is down at 23.5 s; at worst 6 birds alone
+  rising    aligned 0.53, with its nearest seven  0.45, round its middle 0.06; 0.0 alone of 60, 1.0 groups; 37 m wide, 12 m tall, 1 m off the roost, the nearest bird 3.7 m off, 3.6 touching, 0.4 in the ground; the hawk 41 m off
+  top       aligned 0.15, with its nearest seven  0.03, round its middle 0.07; 0.9 alone of 60, 2.4 groups; 68 m wide, 25 m tall, 3 m off the roost, the nearest bird 7.0 m off, 0.4 touching, 1.7 in the ground; the hawk 10 m off
+  settling  aligned 0.16, with its nearest seven  0.01, round its middle 0.06; 0.4 alone of 60, 1.6 groups; 60 m wide, 20 m tall, 2 m off the roost, the nearest bird 6.2 m off, 0.5 touching, 1.0 in the ground; the hawk 44 m off
+  the turn from 5 to 12 s: none shared; whatever its delay, a bird is 69 degrees off the flock's heading
+  the hawk's fright near it turns 32% of the birds, 0% of those never having had it in reach
+one way round: the hawk catches one in 3 of 16 stoops; the last bird is down at 23.3 s; at worst 5 birds alone
+  rising    aligned 0.53, with its nearest seven  0.65, round its middle 0.45; 0.0 alone of 60, 1.0 groups; 37 m wide, 12 m tall, 1 m off the roost, the nearest bird 3.7 m off, 3.7 touching, 0.4 in the ground; the hawk 41 m off
+  top       aligned 0.15, with its nearest seven  0.85, round its middle 0.96; 1.0 alone of 60, 2.4 groups; 67 m wide, 26 m tall, 3 m off the roost, the nearest bird 7.0 m off, 0.2 touching, 1.8 in the ground; the hawk 9 m off
+  settling  aligned 0.17, with its nearest seven  0.86, round its middle 0.97; 0.3 alone of 60, 1.5 groups; 60 m wide, 21 m tall, 2 m off the roost, the nearest bird 6.2 m off, 0.4 touching, 1.0 in the ground; the hawk 45 m off
+  the turn from 5 to 12 s: none shared; whatever its delay, a bird is 54 degrees off the flock's heading
+  the hawk's fright near it turns 32% of the birds, 0% of those never having had it in reach
+seven, round 4: the hawk catches one in 5 of 16 stoops; the last bird is down at 23.4 s; at worst 0 birds alone
+  rising    aligned 0.75, with its nearest seven  0.78, round its middle 0.14; 0.0 alone of 60, 1.0 groups; 29 m wide, 7 m tall, 4 m off the roost, the nearest bird 2.9 m off, 2.5 touching, 0.8 in the ground; the hawk 45 m off
+  top       aligned 0.89, with its nearest seven  0.98, round its middle 0.18; 0.0 alone of 60, 1.0 groups; 29 m wide, 8 m tall, 27 m off the roost, the nearest bird 3.3 m off, 0.3 touching, 2.5 in the ground; the hawk 15 m off
+  settling  aligned 0.93, with its nearest seven  0.99, round its middle 0.14; 0.0 alone of 60, 1.0 groups; 28 m wide, 8 m tall, 37 m off the roost, the nearest bird 3.4 m off, 0.1 touching, 1.1 in the ground; the hawk 62 m off
+  the turn from 5 to 12 s: each bird flies the flock's own turn to within 11 degrees, 90% of them within 1.5 s of each other, so it crosses at 17 m/s
+  the hawk's fright near it turns 66% of the birds, 21% of those never having had it in reach
+one lap: the hawk catches one in 1 of 16 stoops; the last bird is down at 22.8 s; at worst 0 birds alone
+  rising    aligned 1.00, with its nearest seven  1.00, round its middle 0.03; 0.0 alone of 60, 1.0 groups; 22 m wide, 6 m tall, 7 m off the roost, the nearest bird 2.1 m off, 7.7 touching, 0.0 in the ground; the hawk 46 m off
+  top       aligned 0.98, with its nearest seven  1.00, round its middle 0.12; 0.0 alone of 60, 1.0 groups; 36 m wide, 10 m tall, 43 m off the roost, the nearest bird 3.1 m off, 4.6 touching, 0.0 in the ground; the hawk 13 m off
+  settling  aligned 0.99, with its nearest seven  1.00, round its middle 0.10; 0.0 alone of 60, 1.0 groups; 32 m wide, 9 m tall, 24 m off the roost, the nearest bird 2.8 m off, 4.3 touching, 0.0 in the ground; the hawk 44 m off
+  the turn from 5 to 12 s: each bird flies the flock's own turn to within 2 degrees, 90% of them within 1.1 s of each other, so it crosses at 38 m/s
+  the hawk's fright near it turns 4% of the birds, 0% of those never having had it in reach
+
+== play
+in play, the 54 terns at -5893,-173: the 47 stoops in 20 days with 10 birds or more to frighten (29 of them on average), some of them only now flying home
+today: the hawk catches one in 5 of 47 stoops
+  rising    aligned 0.66, with its nearest seven  0.58, round its middle 0.09; 6.2 alone of 28, 10.6 groups; 220 m wide, 19 m tall, 75 m off the roost, the nearest bird 11.6 m off, 0.1 touching, 3.1 in the ground; the hawk 41 m off
+  top       aligned 0.37, with its nearest seven  0.21, round its middle 0.09; 8.1 alone of 29, 12.9 groups; 233 m wide, 31 m tall, 58 m off the roost, the nearest bird 13.4 m off, 0.1 touching, 2.0 in the ground; the hawk 11 m off
+  settling  aligned 0.26, with its nearest seven  0.13, round its middle 0.10; 7.2 alone of 30, 11.6 groups; 227 m wide, 28 m tall, 56 m off the roost, the nearest bird 12.5 m off, 0.1 touching, 2.1 in the ground; the hawk 45 m off
+today, only the birds within 100 m of the roost:
+  rising    aligned 0.63, with its nearest seven  0.46, round its middle 0.11; 2.2 alone of 19, 4.6 groups; 89 m wide, 13 m tall, 24 m off the roost, the nearest bird 9.8 m off, 0.1 touching, 2.8 in the ground; the hawk 41 m off
+  top       aligned 0.31, with its nearest seven  0.09, round its middle 0.12; 4.3 alone of 22, 7.7 groups; 100 m wide, 24 m tall, 17 m off the roost, the nearest bird 11.8 m off, 0.1 touching, 1.9 in the ground; the hawk 11 m off
+  settling  aligned 0.27, with its nearest seven  0.04, round its middle 0.12; 3.5 alone of 22, 6.4 groups; 95 m wide, 20 m tall, 17 m off the roost, the nearest bird 10.8 m off, 0.1 touching, 1.9 in the ground; the hawk 46 m off
+one way round: the hawk catches one in 8 of 47 stoops
+  rising    aligned 0.65, with its nearest seven  0.60, round its middle 0.09; 6.2 alone of 28, 10.5 groups; 220 m wide, 19 m tall, 75 m off the roost, the nearest bird 11.6 m off, 0.1 touching, 3.1 in the ground; the hawk 41 m off
+  top       aligned 0.37, with its nearest seven  0.47, round its middle 0.17; 8.1 alone of 29, 13.0 groups; 234 m wide, 31 m tall, 58 m off the roost, the nearest bird 13.4 m off, 0.1 touching, 1.9 in the ground; the hawk 12 m off
+  settling  aligned 0.25, with its nearest seven  0.37, round its middle 0.17; 7.1 alone of 30, 11.5 groups; 228 m wide, 28 m tall, 57 m off the roost, the nearest bird 12.5 m off, 0.1 touching, 2.2 in the ground; the hawk 47 m off
+one way round, only the birds within 100 m of the roost:
+  rising    aligned 0.62, with its nearest seven  0.48, round its middle 0.19; 2.1 alone of 19, 4.5 groups; 90 m wide, 13 m tall, 24 m off the roost, the nearest bird 9.8 m off, 0.1 touching, 2.8 in the ground; the hawk 41 m off
+  top       aligned 0.31, with its nearest seven  0.42, round its middle 0.56; 4.3 alone of 22, 7.8 groups; 101 m wide, 24 m tall, 17 m off the roost, the nearest bird 11.9 m off, 0.1 touching, 1.8 in the ground; the hawk 12 m off
+  settling  aligned 0.25, with its nearest seven  0.36, round its middle 0.55; 3.4 alone of 22, 6.3 groups; 94 m wide, 20 m tall, 17 m off the roost, the nearest bird 10.7 m off, 0.1 touching, 2.1 in the ground; the hawk 47 m off
+seven, round 4: the hawk catches one in 3 of 47 stoops
+  rising    aligned 0.46, with its nearest seven  0.83, round its middle 0.12; 5.2 alone of 28, 9.5 groups; 205 m wide, 13 m tall, 85 m off the roost, the nearest bird 10.3 m off, 0.1 touching, 5.2 in the ground; the hawk 48 m off
+  top       aligned 0.64, with its nearest seven  0.87, round its middle 0.13; 3.7 alone of 29, 6.6 groups; 168 m wide, 16 m tall, 102 m off the roost, the nearest bird 9.2 m off, 0.0 touching, 5.2 in the ground; the hawk 18 m off
+  settling  aligned 0.79, with its nearest seven  0.88, round its middle 0.19; 2.8 alone of 30, 4.9 groups; 123 m wide, 16 m tall, 129 m off the roost, the nearest bird 7.5 m off, 0.0 touching, 1.6 in the ground; the hawk 79 m off
+seven, round 4, only the birds within 100 m of the roost:
+  rising    aligned 0.65, with its nearest seven  0.81, round its middle 0.12; 1.4 alone of 18, 3.5 groups; 78 m wide, 7 m tall, 34 m off the roost, the nearest bird 8.1 m off, 0.0 touching, 4.8 in the ground; the hawk 48 m off
+  top       aligned 0.94, with its nearest seven  0.96, round its middle 0.09; 0.5 alone of 17, 1.8 groups; 46 m wide, 8 m tall, 67 m off the roost, the nearest bird 6.9 m off, 0.0 touching, 4.8 in the ground; the hawk 18 m off
+  settling  aligned 0.95, with its nearest seven  0.95, round its middle 0.09; 0.6 alone of 11, 2.1 groups; 46 m wide, 6 m tall, 76 m off the roost, the nearest bird 7.0 m off, 0.0 touching, 2.9 in the ground; the hawk 80 m off
+one lap: the hawk catches one in 8 of 47 stoops
+  rising    aligned 0.77, with its nearest seven  0.86, round its middle 0.26; 5.6 alone of 28, 9.7 groups; 215 m wide, 18 m tall, 76 m off the roost, the nearest bird 10.7 m off, 0.1 touching, 2.6 in the ground; the hawk 44 m off
+  top       aligned 0.77, with its nearest seven  0.80, round its middle 0.31; 5.4 alone of 29, 8.7 groups; 225 m wide, 28 m tall, 62 m off the roost, the nearest bird 10.6 m off, 0.1 touching, 1.2 in the ground; the hawk 15 m off
+  settling  aligned 0.75, with its nearest seven  0.81, round its middle 0.31; 5.3 alone of 30, 8.6 groups; 221 m wide, 26 m tall, 56 m off the roost, the nearest bird 10.0 m off, 0.2 touching, 1.1 in the ground; the hawk 45 m off
+one lap, only the birds within 100 m of the roost:
+  rising    aligned 0.83, with its nearest seven  0.87, round its middle 0.29; 1.7 alone of 19, 3.8 groups; 86 m wide, 10 m tall, 26 m off the roost, the nearest bird 8.5 m off, 0.1 touching, 2.3 in the ground; the hawk 44 m off
+  top       aligned 0.89, with its nearest seven  0.87, round its middle 0.22; 1.6 alone of 22, 3.5 groups; 90 m wide, 16 m tall, 37 m off the roost, the nearest bird 7.8 m off, 0.1 touching, 1.1 in the ground; the hawk 15 m off
+  settling  aligned 0.91, with its nearest seven  0.90, round its middle 0.21; 1.6 alone of 22, 3.4 groups; 87 m wide, 14 m tall, 26 m off the roost, the nearest bird 7.4 m off, 0.2 touching, 1.0 in the ground; the hawk 45 m off
+
+== players
+the same alarm on two machines, 40 birds, 16 stoops, 4.5 to 16 s into each; plan is where the birds should be, the rest where their bodies are
+today: uneven frames: a bird 0.1 m from itself (at worst 0.3), the flock's middle 0.0 m, its heading 0 degrees, the plan 0.00 m; come near at 3 s: a bird 1.4 m from itself (at worst 4.4), the flock's middle 0.6 m, its heading 11 degrees, the plan 0.00 m
+seven, round 4: uneven frames: a bird 1.0 m from itself (at worst 4.0), the flock's middle 0.8 m, its heading 1 degrees, the plan 0.00 m; come near at 3 s: a bird 32.3 m from itself (at worst 100.3), the flock's middle 31.1 m, its heading 52 degrees, the plan 0.00 m
+one lap: uneven frames: a bird 0.1 m from itself (at worst 0.3), the flock's middle 0.1 m, its heading 0 degrees, the plan 0.00 m; come near at 3 s: a bird 0.7 m from itself (at worst 4.2), the flock's middle 0.5 m, its heading 1 degrees, the plan 0.00 m
+
+== ground
+the lowest bird of a whole roost up in alarm over the ground under it, by the plan, 3 to 14 s into 6 stoops, at the 53 hunted roosts within 14 km of home in seeds 1 to 12:
+  today's rings: under the ground at 41 of them, -37 m at the worst; half of them -6 m or lower
+  the one lap: under the ground at 0 of them, 2 m at the worst; half of them 9 m or lower
+
+== filming
+the hawk of the 54 terns at -5892.7,12.1,-173.1 stoops each time the world's clock is a whole number of 82.5442 s
+deck: 21 s at 17.2 h from 2473.34 s, stoop 30 3.0 s into it, 35 birds up; the eye 1.9 m over the sea, 21 m deep, 260 m from the roost
+  in its picture (-1 to 1 each way): today 100% of the birds near the roost, from -0.2 to 0.2 across and -0.2 to 0.0 up, and the hawk 100% of the time; on the one lap 100% of the birds near the roost, from -0.2 to 0.1 across and -0.2 to 0.0 up, and the hawk 100% of the time
+deck-near: 21 s at 17.2 h from 2473.34 s, stoop 30 3.0 s into it, 35 birds up; the eye 1.9 m over the sea, 21 m deep, 260 m from the roost
+  in its picture (-1 to 1 each way): today 100% of the birds near the roost, from -0.4 to 0.5 across and -0.3 to 0.3 up, and the hawk 100% of the time; on the one lap 100% of the birds near the roost, from -0.5 to 0.4 across and -0.3 to 0.3 up, and the hawk 100% of the time
+far: 21 s at 17.2 h from 2473.34 s, stoop 30 3.0 s into it, 35 birds up; the eye 1.9 m over the sea, 28 m deep, 700 m from the roost
+  in its picture (-1 to 1 each way): today 100% of the birds near the roost, from -0.1 to 0.0 across and -0.1 to -0.0 up, and the hawk 100% of the time; on the one lap 100% of the birds near the roost, from -0.1 to 0.0 across and -0.1 to -0.0 up, and the hawk 100% of the time
+beach: 21 s at 17.2 h from 2473.34 s, stoop 30 3.0 s into it, 35 birds up; the eye 1.7 m over ground 1.4 m high, 102 m from the roost
+  in its picture (-1 to 1 each way): today 100% of the birds near the roost, from -0.2 to 0.4 across and -0.5 to 0.3 up, and the hawk 100% of the time; on the one lap 100% of the birds near the roost, from -0.5 to 0.3 across and -0.5 to 0.4 up, and the hawk 100% of the time
+
+== pictures
+
