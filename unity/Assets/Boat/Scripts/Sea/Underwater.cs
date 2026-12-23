@@ -191,11 +191,14 @@ public class Underwater : MonoBehaviour, IEyeInWater
 
     public static float UnderFor(Vector3 eye, ISwimmer sailor)
     {
-        bool own = !SeaFaces.Gone(sailor) && sailor.isActiveAndEnabled && (eye - sailor.transform.position).sqrMagnitude < OwnEyesWithin * OwnEyesWithin;
-        if (own) return sailor.Under;
+        if (OwnEyes(eye, sailor)) return sailor.Under;
         var sea = SeaInScene.Handed.InScene;
         return sea != null ? Mathf.Max(0f, sea.HeightAt(eye) - eye.y) : 0f;
     }
+
+    static bool OwnEyes(Vector3 eye, ISwimmer sailor) => !SeaFaces.Gone(sailor) && sailor.isActiveAndEnabled && (eye - sailor.transform.position).sqrMagnitude < OwnEyesWithin * OwnEyesWithin;
+
+    public static bool DryAboard(Vector3 eye, ISwimmer sailor) => OwnEyes(eye, sailor) && sailor.Aboard && sailor.Under <= 0f;
 
     void Above()
     {
