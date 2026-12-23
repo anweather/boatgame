@@ -78,8 +78,9 @@ public static class CityLooks
     public const string WornPlank = "kit.wornplank", Tarred = "kit.tarred", FreshPlank = "kit.freshplank";
     public const string Stone = "kit.stone";
     public const string Thatch = "kit.thatch", Pole = "kit.pole", Log = "kit.log", Mat = "kit.mat", Plait = "kit.plait", OldPlait = "kit.oldplait", Rubble = "kit.rubble", Net = "kit.net", Damp = "kit.damp", Mossed = "kit.mossed", Dulled = "kit.dulled", Spattered = "kit.splash", Slate = "kit.slate", Turf = "kit.turf", Limewash = "kit.limewash", OldLimewash = "kit.oldlimewash", Cob = "kit.cob", OldThatch = "kit.oldthatch", OldLog = "kit.oldlog", Ember = "kit.ember", EarthFloor = "kit.earthfloor", Lining = "kit.lining", OldPlank = "kit.oldplank", Soot = "kit.soot", Linen = "kit.linen", Madder = "kit.madder", Woad = "kit.woad", Smoked = "kit.smoked", Stockfish = "kit.stockfish";
+    public const string RedBoard = "kit.redboard", OchreBoard = "kit.ochreboard", WhiteBoard = "kit.whiteboard";
     public const string Missing = "kit.missing";
-    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish };
+    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard };
 
     static readonly Dictionary<string, (KitLook paint, TintRatio layer)> shared = new()
     {
@@ -119,6 +120,9 @@ public static class CityLooks
         { Madder, (KitLook.Cloth, T(0.95, 0.56, 0.5)) },
         { Woad, (KitLook.Cloth, T(0.62, 0.72, 0.92)) },
         { Smoked, (KitLook.Stone, T(0.6, 0.55, 0.49)) },
+        { RedBoard, (KitLook.FreshPlank, T(1.22, 0.5, 0.46)) },
+        { OchreBoard, (KitLook.FreshPlank, T(1.66, 1.44, 0.86)) },
+        { WhiteBoard, (KitLook.FreshPlank, T(1.84, 2.13, 2.62)) },
         { Stockfish, (KitLook.Stone, T(1.72, 1.45, 1.02)) },
     };
 

@@ -27,9 +27,13 @@ public sealed class GabledThatch
     {
         public readonly float wide, deep, eaves, rise, eave, verge, vergeHigh;
         public readonly int seed;
-        public readonly bool old, turf;
+        public readonly bool old, turf, stood;
+        public readonly Vector3 stands;
+        public readonly Quaternion turned;
 
-        public Laid(float wide, float deep, float eaves, float rise, float eave, float verge, int seed, bool old, bool turf = false, float vergeHigh = float.NaN)
+        public Laid(float wide, float deep, float eaves, float rise, float eave, float verge, int seed, bool old, bool turf = false, float vergeHigh = float.NaN) : this(wide, deep, eaves, rise, eave, verge, seed, old, turf, vergeHigh, false, Vector3.zero, Quaternion.identity) { }
+
+        Laid(float wide, float deep, float eaves, float rise, float eave, float verge, int seed, bool old, bool turf, float vergeHigh, bool stood, Vector3 stands, Quaternion turned)
         {
             this.wide = wide;
             this.deep = deep;
@@ -41,7 +45,12 @@ public sealed class GabledThatch
             this.seed = seed;
             this.old = old;
             this.turf = turf;
+            this.stood = stood;
+            this.stands = stands;
+            this.turned = turned;
         }
+
+        public Laid Stood(Vector3 at, Quaternion by) => new(wide, deep, eaves, rise, eave, verge, seed, old, turf, vergeHigh, true, at, by);
 
         public float Pitch => Mathf.Atan2(rise, deep * 0.5f);
         public float Slope => (deep * 0.5f + eave) / Mathf.Cos(Pitch);
@@ -330,6 +339,15 @@ public sealed class GabledThatch
         var tip = root + hang;
         Quad(root - across * 0.5f, root + across * 0.5f, tip + across * 0.3f, tip - across * 0.3f, n, rootUv, tipUv);
         Quad(root + across * 0.5f, root - across * 0.5f, tip - across * 0.3f, tip + across * 0.3f, -n, rootUv, tipUv);
+    }
+
+    public static GabledThatch Standing(Laid l, bool fringed = true)
+    {
+        var laid = Of(l, fringed);
+        if (!l.stood) return laid;
+        var moved = new GabledThatch();
+        moved.Add(laid, l.stands, l.turned, float.NaN);
+        return moved;
     }
 
     public void Add(GabledThatch g, Vector3 corner, Quaternion turn, float mirrorFrontage)
