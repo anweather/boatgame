@@ -528,7 +528,7 @@ public static class Program
         sb.Append("{\n");
         sb.Append($"  \"made\": {{ \"seed\": {seed}, \"world\": {F(world)}, \"weather\": {F(now)}, \"hour\": {F(hour)}, \"x\": {F(at.x)}, \"z\": {F(at.y)}, \"eye\": {F(eye)} }},\n");
         sb.Append($"  \"here\": {{ \"humidity\": {F(seen.humidity)}, \"overcast\": {F(seen.overcast)}, \"tops\": {F(seen.tops)}, \"storm\": {F(seen.storm)}, \"high\": {F(seen.high)}, \"mid\": {F(seen.mid)}, \"stratus\": {F(seen.stratus)}, \"rainSheet\": {F(seen.rainSheet)}, \"cirrus\": {F(here.cirrus)} }},\n");
-        sb.Append($"  \"keyword\": \"{LooksAsked}\",\n");
+        sb.Append($"  \"keyword\": \"{SkyLooks.For(LooksAsked, duskSteady)}\",\n");
         sb.Append("  \"textures\": {\n").Append(string.Join(",\n", textures)).Append("\n  },\n");
         sb.Append("  \"globals\": {\n").Append(string.Join(",\n", globals)).Append("\n  }\n}\n");
         return sb.ToString();
