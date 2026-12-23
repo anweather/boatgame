@@ -246,6 +246,8 @@ public sealed class CountryChalk : HomesHand
         for (int i = 0; i < 3; i++) r.Add(SolidShape.Dome, i == 1 ? Straw : Wool, new Vector3(0.1f * KitNoise.Hash(seed, i, 10005), 0.98f, -0.65f + 0.6f * i), new Vector3(1.05f, 0.62f, 0.75f), Quaternion.identity);
     }
 
+    public override HomesOdd Brow => Odd.First(o => o.name == "the little mill");
+
     public override IReadOnlyList<HomesOdd> Odd { get; } = new HomesOdd[]
     {
         new() { name = "the little mill", told = "a post mill no bigger than a cart, set up by a child who is now the oldest there: it grinds pepper, and tells the wind to every boat", place = HomesPlace.Height, high = 8.5f, reach = 2.1f, make = (r, seed) =>

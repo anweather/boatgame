@@ -245,6 +245,8 @@ public sealed class CountryBone : HomesHand
         }
     }
 
+    public override HomesOdd Brow => Odd.First(o => o.name == "the tally rib");
+
     public override IReadOnlyList<HomesOdd> Odd { get; } = new HomesOdd[]
     {
         new() { name = "the jaw seat", told = "two jawbones of a small whale lashed to stand, and a board hung between them: whoever is waited for is watched for from here", place = HomesPlace.Height, high = 6f, reach = 1.9f, make = (r, seed) =>

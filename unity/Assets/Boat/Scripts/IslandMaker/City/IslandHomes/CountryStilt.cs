@@ -8,7 +8,7 @@ public sealed class CountryStilt : CountryHand
 {
     public const string Legs = "country leg house", Raft = "country raft hut", Shed = "country boat roof";
     public static readonly string[] Kinds = { Legs, Raft, Shed };
-    const float Steep = 1.32f, Ladder = 0.55f, RaftUp = 0.5f, RaftStep = 0.75f, TideAt = 1.15f, ShedDoor = 1.25f;
+    const float Steep = 1.32f, Ladder = 0.55f, RaftUp = 0.5f, StepUp = 0.75f, TideAt = 1.15f, ShedDoor = 1.25f;
     const string Mangrove = StiltParts.Mangrove, Black = StiltParts.Black, Nipa = StiltParts.Nipa, Shell = StiltParts.Shell, Tannin = StiltParts.Tannin, Wax = StiltParts.Wax, Grey = StiltParts.GreyPole, Mat = StiltParts.Mat, Pale = StiltParts.Pale, Rope = CityLooks.Rope;
 
     public override string People => "stilt";
@@ -99,9 +99,9 @@ public sealed class CountryStilt : CountryHand
     static KitRecipe OnARaft(SettlementBuilding h)
     {
         var home = new SettlementHousehold("shell picker", "the old man's raft", h.household.lived, CottageTrade.Fisher, Standing.Low, h.household.people);
-        float deep = h.deep - RaftStep;
+        float deep = h.deep - StepUp;
         var own = new SettlementBuilding(h.at, h.front, h.wide, deep, RaftUp, 1.62f, 2.15f, Mat, Nipa, false, false, h.seed, home, h.walling, StiltQuarterKit.Raft);
-        var r = StiltQuarterKit.Make(own, _ => -RaftUp).Shifted(V(0f, RaftUp, RaftStep), h.kit, h.wide, h.deep);
+        var r = StiltQuarterKit.Make(own, _ => -RaftUp).Shifted(V(0f, RaftUp, StepUp), h.kit, h.wide, h.deep);
         float mid = h.wide * 0.5f + 0.075f;
         r.Begin(KitPart.Stair, Black);
         for (int k = 0; k < 2; k++) r.Box(StiltParts.BoardLook(h.seed, k, 0.5f), V(mid - 0.6f, -0.3f, 0.02f + 0.34f * k), V(mid + 0.6f, 0.17f * (k + 1), 0.38f + 0.34f * k));
@@ -164,7 +164,7 @@ public sealed class CountryStilt : CountryHand
         }
         HomesLot Old(int k)
         {
-            var l = new HomesLot { kit = Raft, form = "raft hut", trade = "raft keeper", wide = 4f, deep = 5.1f + RaftStep, high = 1f };
+            var l = new HomesLot { kit = Raft, form = "raft hut", trade = "raft keeper", wide = 4f, deep = 5.1f + StepUp, high = 1f };
             l.old = U(seed, k, 11507) < 0.5f ? 2 : 1;
             return l;
         }

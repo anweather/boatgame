@@ -578,7 +578,7 @@ public sealed class HomesMaker
 
     void Brow()
     {
-        if (laid.byTheShore || hand.Brow is not { } top) return;
+        if (laid.byTheShore || hand.Brow is not { } top || laid.odd?.name == top.name) return;
         const float reach = 260f, step = 9f;
         var eye = laid.landing + laid.seaward * 300f;
         var high = new List<(Vector2 at, float up)>();
