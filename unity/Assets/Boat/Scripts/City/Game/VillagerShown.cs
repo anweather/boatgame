@@ -12,13 +12,14 @@ public sealed class VillagerShown
     readonly int[] shapes = new int[PersonFace.Count];
     readonly LiveBody live;
     readonly Material look;
-    readonly Texture2D colours;
+    readonly Texture2D colours, wetColours;
+    bool wet;
     readonly int seated;
 
     public LiveNow Now => live.Now;
     public PersonPose Pose => live.pose;
 
-    public VillagerShown(Transform under, LivePerson who, PersonShape shape, PeopleRows rows, PersonActing acting, Material wholeLook, int seed)
+    public VillagerShown(Transform under, LivePerson who, PersonShape shape, PeopleRows rows, PersonActing acting, Material wholeLook, int seed, bool getsWet = false)
     {
         live = new LiveBody(who, acting, seed);
         body = new GameObject(who.name);
@@ -31,6 +32,12 @@ public sealed class VillagerShown
         colours = new Texture2D(shape.painted.Count, 1, TextureFormat.RGBA32, false) { name = who.name, filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
         colours.SetPixels32(rows.Squares(who.row, shape));
         colours.Apply(false, true);
+        if (getsWet)
+        {
+            wetColours = new Texture2D(shape.painted.Count, 1, TextureFormat.RGBA32, false) { name = who.name + ", wet", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            wetColours.SetPixels32(rows.Wet(who.row, shape));
+            wetColours.Apply(false, true);
+        }
         look = new Material(wholeLook) { name = "Villager " + who.name };
         look.SetTexture("_BaseMap", colours);
         look.SetFloat("_Cull", 0f);
@@ -105,6 +112,11 @@ public sealed class VillagerShown
     public void Step(LiveNow now, float t, float dt, Vector3 player, bool hat, float? voice = null)
     {
         if (!live.Step(now, t, dt, player, voice)) return;
+        if (wetColours != null && wet != now.wet)
+        {
+            wet = now.wet;
+            look.SetTexture("_BaseMap", wet ? wetColours : colours);
+        }
         body.transform.SetPositionAndRotation(live.Now.at, live.Now.Turned);
         for (int b = 0; b < bones.Length; b++)
         {
@@ -124,5 +136,6 @@ public sealed class VillagerShown
         Object.Destroy(body);
         Object.Destroy(look);
         Object.Destroy(colours);
+        if (wetColours != null) Object.Destroy(wetColours);
     }
 }

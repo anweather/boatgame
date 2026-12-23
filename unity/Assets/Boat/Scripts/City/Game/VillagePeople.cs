@@ -100,6 +100,8 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual void MouthIs(int person, Vector3 at) { }
 
+    protected virtual bool GetsWet => false;
+
     protected virtual bool Away => Elsewhere;
 
     protected virtual IEnumerable<PersonAct> Acts => null;
@@ -181,7 +183,7 @@ public class VillagePeople : MonoBehaviour
             making = null;
             OnLaid(made.alive);
             centre = made.alive.middle;
-            drawn ??= new VillageCrowd(crowdLook, WholeLook, made.far, made.bakes, made.rows, made.alive.life.people);
+            drawn ??= new VillageCrowd(crowdLook, WholeLook, made.far, made.bakes, made.rows, made.alive.life.people, GetsWet);
             foreach (var b in bodiesNear.Values) b.Dispose();
             bodiesNear.Clear();
         }
@@ -230,7 +232,7 @@ public class VillagePeople : MonoBehaviour
             {
                 shownWhole++;
                 wasWhole.Add(people[i].index);
-                if (body == null) bodiesNear[i] = body = new VillagerShown(transform, people[i], made.near[people[i].row.model], made.rows, made.acting, WholeLook, seed);
+                if (body == null) bodiesNear[i] = body = new VillagerShown(transform, people[i], made.near[people[i].row.model], made.rows, made.acting, WholeLook, seed, GetsWet);
                 body.Step(now[i], t, GameClock.Step, eye, hat, made.talk != null && made.talk.shown.Speaking(i, t) ? made.talk.shown.Voice(i, t) : made.sings != null ? made.sings.Voice(i, t) : Voice(i, t));
                 made.talk?.MouthIs(i, body.Mouth);
                 MouthIs(i, body.Mouth);

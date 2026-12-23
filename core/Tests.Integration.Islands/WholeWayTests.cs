@@ -35,27 +35,27 @@ public class WholeWayTests
         frames = PersonFrame.Read(File.ReadAllText(Under("Boat", "People", "bodies.txt")));
     }
 
-    static string Name(int who) => typeof(HomeCast).GetFields().First(f => f.IsLiteral && f.Name != "Count" && (int)f.GetRawConstantValue() == who).Name;
+    static string Name(int who) => CarryPlan.Guest(who) ? $"singer {who - CarryPlan.People}" : typeof(HomeCast).GetFields().First(f => f.IsLiteral && f.Name != "Count" && (int)f.GetRawConstantValue() == who).Name;
 
     static WholeWay Begun(int world, float hour) => new(world, laid, rows, frames, 20 * WholeWay.Day + hour * WholeWay.Hour, EveningDoorPlace.Centre);
 
     sealed class Watched
     {
-        readonly Vector3[] was = new Vector3[CarryPlan.People];
-        readonly bool[] seen = new bool[CarryPlan.People];
+        readonly Vector3[] was = new Vector3[CarryPlan.Everybody];
+        readonly bool[] seen = new bool[CarryPlan.Everybody];
         ShipNow ship;
         public readonly HashSet<string> bad = new(), acts = new();
         public float worst;
 
         public void Look(WholeWay w, double dt)
         {
-            for (int i = 0; i < CarryPlan.People; i++)
+            for (int i = 0; i < CarryPlan.People + w.singers; i++)
             {
                 var n = w.Now(i);
-                bool housed = w.Rising is { } r && r.Housed(HomeCast.All[i].hut);
+                bool housed = !CarryPlan.Guest(i) && w.Rising is { } r && r.Housed(HomeCast.All[i].hut);
                 if (!n.seen)
                 {
-                    if (!housed) bad.Add($"{Name(i)} is nowhere at {w.HourNow:0.00}, {w.told.people[i].where}");
+                    if (!housed) bad.Add($"{Name(i)} is nowhere at {w.HourNow:0.00}, {w.told.Of(i).where}");
                     seen[i] = false;
                     continue;
                 }
@@ -64,7 +64,7 @@ public class WholeWayTests
                 {
                     float jump = Mathf.Min((n.at - was[i]).magnitude, (w.ship.Local(n.at) - ship.Local(was[i])).magnitude);
                     if (jump > worst) worst = jump;
-                    if (jump > (n.pace > 2f ? 3.2f : 2.4f) * dt + 0.22f) bad.Add($"{Name(i)} jumps {jump:0.00} m at {w.HourNow:0.00} doing {n.act.name}, {w.told.people[i].where}, {w.world - (w.deeds.ashore.Count > 0 ? w.deeds.ashore[^1].at : 0):0.0} s after the handing over");
+                    if (jump > (n.pace > 2f ? 3.2f : 2.4f) * dt + 0.22f) bad.Add($"{Name(i)} jumps {jump:0.00} m at {w.HourNow:0.00} doing {n.act.name}, {w.told.Of(i).where}, {w.world - (w.deeds.ashore.Count > 0 ? w.deeds.ashore[^1].at : 0):0.0} s after the handing over");
                 }
                 (seen[i], was[i]) = (true, n.at);
             }
@@ -80,6 +80,7 @@ public class WholeWayTests
     public void FromTheOldBeachToTheFirstMorning(int world, float hour)
     {
         var w = Begun(world, hour);
+        w.singers = world;
         var watched = new Watched();
         double landed = double.NaN, lit = double.NaN;
         bool arch = false, asleep = false;
@@ -125,6 +126,8 @@ public class WholeWayTests
         Assert.AreEqual(3, bareMost, "all her yards bare the first night");
         Assert.IsTrue(asleep || w.deeds.ashore[0].at % WholeWay.Day / WholeWay.Hour is > 0f and < 5f or > 23f, "twenty-four asleep under them the first night");
         Assert.AreEqual(24, w.Seen.Count(), "all there in the morning");
+        Assert.AreEqual(world, w.told.singers);
+        for (int i = 0; i < world; i++) Assert.Less(Off(w.Now(CarryPlan.People + i).at, laid.Plan.camp.fire), 5f, "the singers sit by its fire");
         foreach (string a in new[] { "carrying the fire, going", "giving an arm, going", "carrying a sail, going", "a sail on the head, going", "carrying a chest, going" }) Assert.That(watched.acts, Does.Contain(a));
     }
 

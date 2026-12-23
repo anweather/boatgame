@@ -13,7 +13,7 @@ public sealed class PersonAct
     public Posture posture;
     public HandJob hands;
     public PersonThing thing, other;
-    public float seconds, movesSeat = -1f;
+    public float seconds, movesSeat = -1f, stride = 1f, stoops, leans;
     public FaceShape look = FaceShape.Smile;
     public float much = 0.2f;
     public bool speaks, atWork, child, once;

@@ -65,7 +65,7 @@ public static class HandsAboard
             case HandJob.Asleep:
             {
                 var knees = (p.at[PersonBones.Shin(0)] + p.at[PersonBones.Shin(1)]) * 0.5f;
-                for (int s = 0; s < 2; s++) PersonHands.Put(p, s, knees + V(-Side(s) * 0.05f, 0.07f + 0.03f * s, 0.02f), new Vector3(-Side(s), 0f, 0.15f), Vector3.down, 0.3f, -1f, new Vector3(Side(s), -0.2f, 0.2f));
+                for (int s = 0; s < 2; s++) PersonHands.Put(p, s, knees + V(Side(s) * 0.02f, -0.1f + 0.05f * s, 0.12f), new Vector3(-Side(s), -0.35f, 0.1f), Vector3.back, 0.45f, -1f, new Vector3(Side(s), -0.7f, -0.2f));
                 break;
             }
             case HandJob.Nods:
@@ -106,6 +106,7 @@ public static class HandsAboard
                 break;
             case HandJob.Rungs:
                 for (int s = 0; s < 2; s++) PersonHands.Put(p, s, chest + V(Side(s) * 0.12f, 0.16f + 0.13f * Mathf.Sin(turn + s * Mathf.PI), 0.27f), new Vector3(-Side(s) * 0.3f, 0.5f, 0.8f), Vector3.down, 1.1f);
+                for (int s = 0; s < 2; s++) p.Leg(s, new Vector3(Side(s) * 0.09f * k, p.frame.Ankle(s) + (0.17f - 0.17f * Mathf.Sin(turn + s * Mathf.PI)) * k, 0.16f * k), new Vector3(Side(s) * 0.25f, 0.2f, 1f), PersonTurns.About(Vector3.right, -0.1f));
                 break;
         }
     }

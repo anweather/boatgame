@@ -5,11 +5,11 @@ using UnityEngine;
 // The first evening on the new island, from the sand to the camp (#1631): what the new home is told of those who came out of the ship (CameAshore, from PeopleCarried's own text, so every machine and every save has the same), and what each of them does from the second they are the new home's until they are at its fire, as a list of legs worked out from that second alone. They stand where the ship's people stood, in the same act. Then the fire goes up first, in its pot; the old go on an arm; each lays down what they saved; four go back out along the line for the ship's sails and a fifth for the chest, and come up with them on the shoulder by the moment the plan says each sail is up (VillageRising), then go down once more for what they had left on the sand.
 public sealed class CameAshore
 {
-    public readonly bool[] here = new bool[CarryPlan.People];
-    public readonly double[] since = new double[CarryPlan.People], handed = new double[CarryPlan.People];
+    public readonly bool[] here = new bool[CarryPlan.Everybody];
+    public readonly double[] since = new double[CarryPlan.Everybody], handed = new double[CarryPlan.Everybody];
     public Vector3[] at;
     public float[] turn;
-    public Vector2 shore, inland, foot;
+    public Vector2 shore, inland, foot, bow;
     public int fire, seed;
     public Func<float> sea = () => 0f;
 
@@ -26,17 +26,17 @@ public sealed class CameAshore
     {
         if (c == null || !c.begun) return null;
         var scene = inScene ?? (p => p);
-        var came = new CameAshore { at = (Vector3[])g?.landed?.Clone(), turn = (float[])g?.landedTurn?.Clone(), shore = scene(c.land.shore), inland = c.land.inland, foot = c.land.foot == Vector2.zero ? Vector2.zero : scene(c.land.foot), fire = c.fire, seed = seed };
-        for (int i = 0; i < CarryPlan.People; i++)
+        var came = new CameAshore { at = (Vector3[])g?.landed?.Clone(), turn = (float[])g?.landedTurn?.Clone(), shore = scene(c.land.shore), inland = c.land.inland, foot = c.land.foot == Vector2.zero ? Vector2.zero : scene(c.land.foot), bow = scene(c.land.bow), fire = c.fire, seed = seed };
+        for (int i = 0; i < CarryPlan.Everybody; i++)
         {
-            if (c.people[i].where != CarriedAt.Home) continue;
+            if (!c.Comes(i) || c.Of(i).where != CarriedAt.Home) continue;
             came.here[i] = true;
-            (came.since[i], came.handed[i]) = (c.people[i].at, c.people[i].gate);
+            (came.since[i], came.handed[i]) = (c.Of(i).at, c.Of(i).gate);
         }
         return Array.Exists(came.here, h => h) || c.Count(CarriedAt.Landing) + c.Count(CarriedAt.Landed) > 0 ? came : null;
     }
 
-    public bool Placed => at != null && at.Length == CarryPlan.People && at[CarryPlan.OldOne] != Vector3.zero;
+    public bool Placed => at != null && at.Length >= CarryPlan.People && at[CarryPlan.OldOne] != Vector3.zero;
 }
 
 public sealed class Landfall
@@ -63,26 +63,39 @@ public sealed class Landfall
     readonly NewCamp camp;
     readonly CameAshore came;
     readonly VillageRising rising;
-    readonly VillageLife life;
+    readonly Func<int, PersonFrame> frames;
     readonly Vector2 centre;
     readonly Func<Vector2, Vector2, IReadOnlyList<Vector2>> ways;
     readonly Func<int, Vector2> firstPlace;
     readonly double first;
-    readonly List<Leg>[] legs = new List<Leg>[CarryPlan.People];
-    readonly float[] put = new float[CarryPlan.People], took = new float[CarryPlan.People];
+    readonly List<Leg>[] legs = new List<Leg>[CarryPlan.Everybody];
+    readonly float[] put = new float[CarryPlan.Everybody], took = new float[CarryPlan.Everybody];
 
-    public Landfall(HomeVillagePlan plan, NewCamp camp, CameAshore came, VillageRising rising, VillageLife life, Vector2 centre, Func<Vector2, Vector2, IReadOnlyList<Vector2>> ways, Func<int, Vector2> firstPlace)
+    public Landfall(HomeVillagePlan plan, NewCamp camp, CameAshore came, VillageRising rising, Vector2 centre, Func<Vector2, Vector2, IReadOnlyList<Vector2>> ways, Func<int, Vector2> firstPlace, Func<int, PersonFrame> frames)
     {
         this.plan = plan;
         this.camp = camp;
         this.came = came;
         this.rising = rising;
-        this.life = life;
         this.centre = centre;
         this.ways = ways;
         this.firstPlace = firstPlace;
+        this.frames = frames;
         first = rising.deeds.FirstLanding;
         Everybody();
+    }
+
+    void Singers()
+    {
+        for (int who = CarryPlan.People; who < CarryPlan.Everybody; who++)
+        {
+            if (!came.here[who] || who >= came.at.Length) continue;
+            var with = came.here[CarryPlan.Sings] ? legs[CarryPlan.Sings][0].to : LooksRound;
+            legs[who] = new List<Leg> { new() { from = float.NegativeInfinity, to = with + Apart * (who - CarryPlan.People + 1), at = Sand(who), stays = true } };
+            put[who] = took[who] = float.PositiveInfinity;
+            Vector2 from = Sand(who), to = firstPlace(who);
+            Go(who, ways(from, to), "walking", Pace(who));
+        }
     }
 
     public bool Has(int who) => legs[who] != null;
@@ -174,6 +187,7 @@ public sealed class Landfall
         }
         for (int who = 0; who < CarryPlan.People; who++)
             if (legs[who] != null && legs[who].Count == 1 && !Alone(who)) OnTheArm(who, PeopleCarried.Leads(who));
+        Singers();
     }
 
     static IEnumerable<int> InOrder(int[] household)
@@ -282,13 +296,17 @@ public sealed class Landfall
     void ForHer(int who, int hand, bool chest)
     {
         var out_ = (came.foot - came.shore).normalized;
-        var side = new Vector2(out_.y, -out_.x) * OutOfTheWay;
+        Vector2 side;
         Vector2 sand = Sand(who), wet = Flat(new Vector3(came.shore.x, 0f, came.shore.y)), ladder = Flat(new Vector3(came.foot.x, 0f, came.foot.y));
+        var joins = ShoreLine.Joins(came.bow, came.shore, came.foot) - centre;
+        var line = (wet - joins).normalized;
+        side = new Vector2(line.y, -line.x) * OutOfTheWay;
+        Vector2 joinsOut = joins + side * 0.8f, joinsIn = joins - side * 0.8f;
         float aboard = (float)(rising.TakenAt(hand) - came.handed[who]), upAt = (float)((chest ? rising.ChestAt : rising.sails[rising.fromHer.IndexOf(hand)].upAt) - came.handed[who]);
-        float leaves = legs[who][0].to, over = Length(new[] { sand, wet + side }) / Strides + Length(new[] { wet + side, ladder }) / WadesOut, room = aboard - LadderTakes - leaves;
+        float leaves = legs[who][0].to, over = Length(new[] { sand, wet + side }) / Strides + Length(new[] { wet + side, joinsOut, ladder }) / WadesOut, room = aboard - LadderTakes - leaves;
         float slower = Mathf.Clamp(room / over, 1f / MostStretch, 1.35f);
         Go(who, new[] { sand, wet + side }, "walking", Strides / slower, "wading, going");
-        Go(who, new[] { wet + side, ladder }, "wading, going", WadesOut / slower, "along a line, going");
+        Go(who, new[] { wet + side, joinsOut, ladder }, "wading, going", WadesOut / slower, "along a line, going");
         Climbs(who, ladder, out_, true);
         var deck = ladder + out_ * 1.1f;
         legs[who].Add(new Leg { from = End(who), to = Mathf.Max(End(who) + OnDeck, aboard + OnDeck), at = deck, turn = Mathf.Atan2(out_.x, out_.y) * Mathf.Rad2Deg, posture = Posture.Own, acts = new[] { "hauling" }, onDeck = true });
@@ -306,9 +324,9 @@ public sealed class Landfall
             to = sail.World(0f, sail.deep * 0.5f + 0.75f);
         }
         var land = ways(wet - side, to);
-        float takes = Length(new[] { ladder, wet - side }) / WadesIn + Length(land) / Strides, left = upAt - (chest ? Laying : Raising) - End(who);
+        float takes = Length(new[] { ladder, joinsIn, wet - side }) / WadesIn + Length(land) / Strides, left = upAt - (chest ? Laying : Raising) - End(who);
         slower = Mathf.Clamp(left / takes, 1f / MostStretch, 1.25f);
-        Go(who, new[] { ladder, wet - side }, up, WadesIn / slower, head);
+        Go(who, new[] { ladder, joinsIn, wet - side }, up, WadesIn / slower, head);
         Go(who, land, up, Strides / slower);
         if (chest)
         {
@@ -316,7 +334,7 @@ public sealed class Landfall
             return;
         }
         var spread = camp.sails.Find(s => s.huts.Contains(rising.sails[rising.fromHer.IndexOf(hand)].huts[0])).at;
-        Stay(who, Mathf.Max(3f, upAt + 3f - End(who)), to, spread, Posture.Stand, "hanging mats");
+        Stay(who, Mathf.Max(3f, upAt + 3f - End(who)), to, spread, Posture.Own, "hauling");
         if (!CarryPlan.Saves[who].Any) return;
         Go(who, ways(to, sand), "walking", Hurries);
         took[who] = End(who) + Laying * 0.5f;
@@ -334,11 +352,21 @@ public sealed class Landfall
 
     Vector3 Put(Vector2 p, float high) => new(p.x + centre.x, high, p.y + centre.y);
 
-    float Feet(int who, Vector2 p, float sea) => Mathf.Max(plan.Ground(p), sea - HeadHigh * life.people[who].frame.height);
+    float Feet(int who, Vector2 p, float sea) => Mathf.Max(plan.Ground(p), sea - HeadHigh * frames(who).height);
 
     public const float DeckOverWater = ShipPlan.MainDeck - ShipPlan.Waterline;
 
     public LiveNow Now(int who, double world)
+    {
+        var n = Does(who, world);
+        CrossingFaces.Lay(ref n, who, world < came.handed[who] + LooksRound ? CrossingPart.Ashore : CrossingPart.FirstEvening);
+        n.wet = Wet(who, world);
+        return n;
+    }
+
+    public bool Wet(int who, double world) => who != CarryPlan.OldOne && world < came.since[who] + AboardAlive.StaysWet;
+
+    LiveNow Does(int who, double world)
     {
         float t = (float)(world - came.handed[who]), sea = came.sea();
         var mine = legs[who];
@@ -396,7 +424,7 @@ public sealed class Landfall
     LiveNow Walk(int who, Vector3 at, float turn, float metres, string act, float pace)
     {
         var a = PersonActs.Of(act);
-        return new LiveNow { seen = true, walks = true, share = 1f, pace = pace, act = a, actTime = metres / ((pace > 1.6f ? VillageLife.RunMetres : VillageLife.StrideMetres) * life.people[who].frame.share) * a.seconds, at = at, turn = turn, seat = PersonActing.SeatHigh };
+        return new LiveNow { seen = true, walks = true, share = 1f, pace = pace, act = a, actTime = metres / ((pace > 1.6f ? VillageLife.RunMetres : VillageLife.StrideMetres * a.stride) * frames(who).share) * a.seconds, at = at, turn = turn, seat = PersonActing.SeatHigh };
     }
 
     public double PutAt(int who) => came.handed[who] + put[who];

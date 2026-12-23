@@ -62,6 +62,19 @@ public static class AshoreWay
         var by = at[CarryPlan.GivesTheArm];
         var beside = new Vector2(by.x, by.z) + along * OnTheBack * 0.6f - land.inland * OnTheBack * 0.8f;
         at[CarryPlan.OldOne] = new Vector3(beside.x, ground(beside), beside.y);
+        Singers(at, turn, land.inland, ground);
+    }
+
+    static void Singers(Vector3[] at, float[] turn, Vector2 inland, Func<Vector2, float> ground)
+    {
+        var along = new Vector2(inland.y, -inland.x);
+        for (int who = CarryPlan.People; who < at.Length; who++)
+        {
+            int k = who - CarryPlan.People;
+            var by = new Vector2(at[CarryPlan.Sings].x, at[CarryPlan.Sings].z) + inland * (1.9f + 0.9f * (k % 2)) + along * (0.95f * (k - 2));
+            at[who] = new Vector3(by.x, ground(by), by.y);
+            turn[who] = Mathf.Atan2(-inland.x, -inland.y) * Mathf.Rad2Deg + 25f * Mathf.Sin(who * 1.9f);
+        }
     }
 
     public static void Beach(HomeVillagePlan plan, IReadOnlyList<HomeSheltered> people, Vector3[] at, float[] turn)
@@ -77,6 +90,7 @@ public static class AshoreWay
             at[who] = new Vector3(p.x, HomeVillageAlive.Ground(plan, p), p.y);
             turn[who] = Mathf.Atan2(plan.site.toSea.x, plan.site.toSea.y) * Mathf.Rad2Deg + 40f * Mathf.Sin(who * 2.1f);
         }
+        Singers(at, turn, -plan.site.toSea, p => HomeVillageAlive.Ground(plan, p));
     }
 
     public static Vector3[] ToTheGangway(HomeVillagePlan plan, Vector2 pierFrom, Vector2 pierWay, float pierLong, Vector3 gangwayFoot)

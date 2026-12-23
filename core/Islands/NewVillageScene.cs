@@ -1,4 +1,4 @@
-// The new village on its new home at a moment, as the kit bench can picture it (S09; tools/kit-bench/README.md, scene): key new-village:<seed>:<days since the landing>[:<crew>], a crew of NewVillageTool.Crew's. The ground is the island's own with the pads of the homes begun, its trodden places and its palms (none on what is laid, and fewer about the homes and the way as they rise: felled for these pictures only); the camp, the timber and each home as far as it is raised are the game's own (NewHomeStands). The key new-village:door:<day>@<hour> (they landed at three in the afternoon of day 0; or 3.4@11, as much raised as at that moment of day 3 with its people as at eleven, for a film; or :<days> alone, with nobody there) is the Evening Door with its rock, as the game holds it (NewHomeLaid). The ground's own frame is the island's, moved so that none of it is below nought (Shift).
+// The new village on its new home at a moment, as the kit bench can picture it (S09; tools/kit-bench/README.md, scene): key new-village:<seed>:<days since the landing>[:<crew>], a crew of NewVillageTool.Crew's. The ground is the island's own with the pads of the homes begun, its trodden places and its palms (none on what is laid, and fewer about the homes and the way as they rise: felled for these pictures only); the camp, the timber and each home as far as it is raised are the game's own (NewHomeStands). The key new-village:door:<day>@<hour> (they landed at three in the afternoon of day 0; or 3.4@11, as much raised as at that moment of day 3 with its people as at eleven, for a film; or :<days> alone, with nobody there) is the Evening Door with its rock, as the game holds it (NewHomeLaid). The key new-village:landing:<seconds>@<hour> is so many seconds after (or, less than nought, before) the crossing's people are handed to the new home at that hour, with the ship, the rope and everybody as they come ashore (WholeWay). The ground's own frame is the island's, moved so that none of it is below nought (Shift).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,7 +8,7 @@ using UnityEngine;
 public sealed class NewVillageScene : ITestGround
 {
     public const string Prefix = "new-village:";
-    public const string Door = "door";
+    public const string Door = "door", Landing = "landing";
     const float PalmsWithin = 330f, FringeWide = 0.6f;
 
     public readonly NewHome home;
@@ -22,6 +22,7 @@ public sealed class NewVillageScene : ITestGround
     public static NewVillageScene Of(string key)
     {
         var parts = key.Substring(Prefix.Length).Split(':');
+        if (parts[0] == Landing) return TheyLand(parts[1]);
         if (parts[0] == Door) return OnTheDoor(parts[1], parts.Length > 2 ? parts[2].Replace('_', ' ') : "brings timber");
         return new NewVillageScene(int.Parse(parts[0], CultureInfo.InvariantCulture), double.Parse(parts[1], CultureInfo.InvariantCulture), parts.Length > 2 ? parts[2].Replace('_', ' ') : "brings timber");
     }
@@ -65,9 +66,45 @@ public sealed class NewVillageScene : ITestGround
         return new NewVillageScene(door.Value.laid, days == day ? day + (hour - LandedAt) / 24.0 : days - LandedAt / 24.0, crew, day, hour);
     }
 
+    public readonly WholeWay way;
+
+    static NewVillageScene TheyLand(string when)
+    {
+        int at = when.IndexOf('@');
+        float after = float.Parse(when.Substring(0, at), CultureInfo.InvariantCulture), hour = float.Parse(when.Substring(at + 1), CultureInfo.InvariantCulture);
+        string people = PeopleFolder();
+        string Read(string name) => System.IO.File.ReadAllText(System.IO.Path.Combine(people, name));
+        var rows = new PeopleRows(Read("people.txt"), Read("parts.txt"));
+        var frames = PersonFrame.Read(Read("bodies.txt"));
+        WholeWay Told(double begins, double until, bool keeps)
+        {
+            var w = new WholeWay(5, door.Value.laid, rows, frames, begins, Vector2.one * EveningDoorPlace.Half) { keeps = keeps };
+            w.AboardAlready(WholeWay.AtSea + WholeWay.ThroughTheArch - 1.0);
+            while (keeps ? w.world < until : double.IsInfinity(w.HandedAt)) w.Step(0.1);
+            return w;
+        }
+        double handed = 20 * WholeWay.Day + hour * WholeWay.Hour, begins = handed;
+        for (int k = 0; k < 2; k++) begins += handed - Told(begins, 0.0, false).HandedAt;
+        var way = Told(begins, handed + Math.Max(after, 0f) + 40.0, true);
+        double shown = handed + after;
+        way.Show(shown);
+        return new NewVillageScene(door.Value.laid, way, shown);
+    }
+
+    static string PeopleFolder()
+    {
+        string streaming = Files(EveningDoorHanded.FolderName);
+        return System.IO.Path.Combine(System.IO.Path.GetDirectoryName(System.IO.Path.GetDirectoryName(streaming)), "Boat", "People");
+    }
+
+    NewVillageScene(NewHomeLaid laid, WholeWay way, double shown) : this(laid, (shown - way.HandedAt) / 1200.0, null, (int)(shown / WholeWay.Day), (float)(shown % WholeWay.Day) / WholeWay.Hour, way.deeds)
+    {
+        this.way = way;
+    }
+
     public double Dawn => (day - LandedAt / 24.0) * 1200.0;
 
-    NewVillageScene(NewHomeLaid laid, double days, string crew, int day, float hour) : this(laid.isle.Home(NewHomeLaid.Seed), laid.isle.VillageGround(NewHomeLaid.Seed), days, crew, laid.Plan)
+    NewVillageScene(NewHomeLaid laid, double days, string crew, int day, float hour, RisingDeeds told = null) : this(laid.isle.Home(NewHomeLaid.Seed), laid.isle.VillageGround(NewHomeLaid.Seed), days, crew, laid.Plan, told)
     {
         this.laid = laid;
         this.day = day;
@@ -127,13 +164,13 @@ public sealed class NewVillageScene : ITestGround
     {
     }
 
-    public NewVillageScene(NewHome home, ISettlementGround on, double days, string crew, NewVillagePlan stands = null)
+    public NewVillageScene(NewHome home, ISettlementGround on, double days, string crew, NewVillagePlan stands = null, RisingDeeds told = null)
     {
         this.home = home;
-        var deeds = NewVillageTool.Crew(crew);
+        var deeds = told ?? NewVillageTool.Crew(crew);
         ground = on ?? NewVillage.Ground(home);
         plan = stands ?? NewVillage.Lay(ground, deeds.works);
-        rising = VillageRising.At(days * 1200.0, deeds, null, plan.places);
+        rising = VillageRising.At(told == null ? days * 1200.0 : told.FirstLanding + days * 1200.0, deeds, null, plan.places);
         shift = Vector2.one * (Size * 0.5f) - (V.site.middle + home.landing.shore) * 0.5f;
         var b = home.shape.recipe.biome;
         Color c(IslandGround g) => b.Look(g).colour;

@@ -26,7 +26,7 @@ public sealed class NewHomeAlive : LiveVillage
 
     public VillageRising At(float hour) => VillageRising.At(dawn + SecondsAt(hour), deeds, null, laid.places);
 
-    public NewHomeAlive(NewVillagePlan laid, RisingDeeds deeds, double dawn, Vector2 centre, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, float secondsAnHour, CameAshore came = null)
+    public NewHomeAlive(NewVillagePlan laid, RisingDeeds deeds, double dawn, Vector2 centre, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, float secondsAnHour, CameAshore came = null, IReadOnlyList<PersonFrame> singers = null)
     {
         this.laid = laid;
         this.deeds = deeds;
@@ -48,7 +48,7 @@ public sealed class NewHomeAlive : LiveVillage
         }
         this.came = came;
         life = new VillageLife(NewHomeLaid.Seed * 7919 + 1631, people);
-        if (came is { Placed: true } && !double.IsInfinity(deeds.FirstLanding)) landfall = new Landfall(plan, laid.camp, came, VillageRising.At(deeds.FirstLanding, deeds, null, laid.places), life, centre, Way, who => FlatOf(Fire(who, false, "hands in the lap").Approach));
+        if (came is { Placed: true } && !double.IsInfinity(deeds.FirstLanding)) landfall = new Landfall(plan, laid.camp, came, VillageRising.At(deeds.FirstLanding, deeds, null, laid.places), centre, Way, who => CarryPlan.Guest(who) ? GuestAt(who, false) : FlatOf(Fire(who, false, "hands in the lap").Approach), who => CarryPlan.Guest(who) ? singers?[who - CarryPlan.People] ?? people[HomeCast.Kas].frame : people[who].frame);
         for (int i = 0; i < HomeCast.Count; i++)
         {
             var stays = new List<LiveStay>();
@@ -67,11 +67,37 @@ public sealed class NewHomeAlive : LiveVillage
 
     public bool Arriving(int who, double world) => Lands(who) && world < landfall.Until(who);
 
+    Vector2 GuestAt(int who, bool village)
+    {
+        var fire = village ? plan.site.middle : laid.camp.fire;
+        return fire + HomeVillageSite.Compass((village ? plan.site.Facing : laid.camp.facing) + 24f + 62f * (who - CarryPlan.People)) * 4.4f;
+    }
+
+    static readonly string[] sit = { "arms round the knees", "leaning back", "arms round the knees" }, sleep = { "asleep on the knees" };
+
+    LiveNow Guest(int who, double world, float t)
+    {
+        if (landfall == null || !landfall.Has(who) || world < came.handed[who] - 0.05) return default;
+        double since = landfall.Until(who);
+        if (world < since) return landfall.Now(who, world);
+        bool village = AtTheVillage(At(4f)), night = t < SecondsAt(5.6f) || t > SecondsAt(22.2f) + 20f * (who - CarryPlan.People);
+        var at = GuestAt(who, village);
+        var fire = village ? plan.site.middle : laid.camp.fire;
+        var n = AboardAlive.Rests(came.seed, who, Foot(at), Mathf.Atan2(fire.x - at.x, fire.y - at.y) * Mathf.Rad2Deg, Posture.KneesUp, 0f, night && world > since + 40.0 ? sleep : sit, world);
+        CrossingFaces.Lay(ref n, who, CrossingPart.FirstEvening);
+        return AboardAlive.Upright(n, (float)(world - since), 1.4f);
+    }
+
     public LiveNow Now(int who, float t)
     {
         double world = dawn + t;
+        if (CarryPlan.Guest(who)) return Guest(who, world, t);
         if (!Lives(who) || Lands(who) && world < came.handed[who] - 0.05) return default;
-        return Arriving(who, world) ? landfall.Now(who, world) : life.Now(life.people[who], t);
+        if (Arriving(who, world)) return landfall.Now(who, world);
+        var n = life.Now(life.people[who], t);
+        if (Lands(who) && world < came.handed[who] + StillArriving) CrossingFaces.Lay(ref n, who, CrossingPart.FirstEvening);
+        n.wet = Lands(who) && landfall.Wet(who, world);
+        return n;
     }
 
     public bool Lies(int who, float t, out PersonThing thing, out Vector3 at, out Quaternion turn)

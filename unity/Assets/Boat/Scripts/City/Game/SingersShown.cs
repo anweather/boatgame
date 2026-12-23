@@ -56,6 +56,50 @@ public sealed class SingersShown : VillagePeople
 
     protected override bool Away => false;
 
+    protected override bool GetsWet => AboardInPlay.Instance != null;
+
+    protected override IEnumerable<PersonAct> Acts
+    {
+        get
+        {
+            if (AboardInPlay.Instance == null) return null;
+            var all = new List<PersonAct>(PersonActs.All);
+            foreach (string a in CarriesThem) all.Add(PersonActs.Of(a));
+            return all;
+        }
+    }
+
+    static readonly string[] CarriesThem = { "down the side, going", "along a line, going", "wading, going", "asleep on the knees, knees up", "holding on, knees up" };
+
+    static readonly PersonFrame[] frames = new PersonFrame[CarryPlan.Singers];
+
+    public static PersonFrame[] Frames => instance != null ? frames : null;
+
+    public static int AtHomeNow => instance == null || instance.alive == null || Song?.Told is not { } told ? 0 : Mathf.Min(CarryPlan.Singers, told.story.HomeOn.Count);
+
+    int Carried(int person, SongTold told)
+    {
+        if (!VillagePeople.Elsewhere || !alive.AtHome(person, told)) return -1;
+        int k = SingersAlive.InOrder(told.story).IndexOf(alive.cities[person].place);
+        return k < CarryPlan.Singers ? CarryPlan.People + k : -1;
+    }
+
+    LiveNow Aboard(int who, int person)
+    {
+        var frame = alive.life.people[person].frame;
+        frames[who - CarryPlan.People] = frame;
+        AboardInPlay.Instance.Alive?.Sings(who - CarryPlan.People, frame);
+        return AboardInPlay.Guest(who, NewHomePeople.Shown);
+    }
+
+    public static (Vector3 at, CitySinger who, int line)? First()
+    {
+        if (instance == null || instance.alive == null || Song?.Told is not { } told) return null;
+        var came = SingersAlive.InOrder(told.story);
+        int i = came.Count == 0 ? -1 : instance.alive.IndexOf(came[0]);
+        return i >= 0 && instance.mouths.TryGetValue(i, out var at) ? (at, instance.alive.singers[i], SongPieces.LineOf(told.story.keepers, came[0])) : null;
+    }
+
     protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names) =>
         Made(HomeVillageAlive.Of(IslandPlan.Home(world), people, frames, day, sky, names), world, people, frames, day, sky);
 
@@ -155,7 +199,8 @@ public sealed class SingersShown : VillagePeople
     {
         if (alive == null || Song?.Told is not { } told) return default;
         int place = alive.cities[person].place;
-        n = alive.Now(person, now, GameClock.World, hour, told, place == quay ? stand : null, DeckOf(place), SongInPlay.NearestEyes(alive.Fire.Flames));
+        if (Carried(person, told) is var who && who >= 0) n = Aboard(who, person);
+        else n = alive.Now(person, now, GameClock.World, hour, told, place == quay ? stand : null, DeckOf(place), SongInPlay.NearestEyes(alive.Fire.Flames));
         if (n.seen) mouths[person] = n.at + Vector3.up * (n.act.Seated ? n.seat + 0.75f : alive.life.people[person].frame.height * VillageLife.EyeHigh);
         else mouths.Remove(person);
         return n;
@@ -165,6 +210,7 @@ public sealed class SingersShown : VillagePeople
     {
         foreach (var w in words)
             if (w.person == person && t >= w.from && t < w.from + w.seconds) return MurmurVoice.Loud(w.mouth, t - w.from);
+        if (Song?.Told is { } carried && alive != null && Carried(person, carried) is var who && who >= 0) return AboardInPlay.Instance.Alive?.Voice(who, AboardInPlay.Instance.Told, GameClock.World, AboardInPlay.HourAboard(GameClock.World), AboardShown.LineSung, AboardShown.EveningNow);
         return Song?.Told is { } told && alive != null ? alive.Voice(person, t, GameClock.World, hour, told) : null;
     }
 

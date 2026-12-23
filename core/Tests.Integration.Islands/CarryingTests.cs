@@ -218,6 +218,26 @@ public class CarryingTests
     double lateFrom;
 
     [Test]
+    public void ASingerWhoLivesWithThemSingsAtDuskAndTheLoreKeeperHumsWithTheRest()
+    {
+        var m = Host();
+        AllAboard(m, Begins);
+        float hour = CrossingSong.From + (CrossingSong.Round(2) + 4f) / 50f;
+        float Most(int who, int singers) => Enumerable.Range(0, 60).Max(k => CrossingSong.Mouth(who, hour + k * 0.002f, 50f, 2, 0, singers) ?? 0f);
+        int first = CarryPlan.People;
+        Assert.Greater(Most(CarryPlan.Sings, 0), 0.3f, "with no singer aboard it is hers");
+        Assert.Greater(Most(first, 2), 0.3f);
+        Assert.That(Most(CarryPlan.Sings, 2), Is.InRange(0.01f, Most(first, 2) * 0.5f), "she hums");
+        Assert.Greater(Most(first + 1, 2), 0.01f, "and so does the other");
+        Assert.AreEqual(0f, Most(HomeCast.Kal, 2));
+        m.told.singers = 2;
+        Assert.IsTrue(m.alive.AtSong(first, m.told, Begins));
+        Assert.IsFalse(m.alive.AtSong(first + 2, m.told, Begins), "there are two");
+        Assert.IsTrue(PeopleCarried.TryRead(m.told.Text(), out var read));
+        Assert.AreEqual(2, read.singers);
+    }
+
+    [Test]
     public void SavedWithHalfOfThemAboardItGoesOn()
     {
         var m = Host();

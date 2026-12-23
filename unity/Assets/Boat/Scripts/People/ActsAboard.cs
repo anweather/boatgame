@@ -51,6 +51,26 @@ public static class ActsAboard
         Rest("asleep", HandJob.Curl, PersonThing.None, 5f, FaceShape.Blink, 1f, true, Posture.Curled);
         Rest("asleep on the knees", HandJob.Asleep, PersonThing.None, 5f, FaceShape.Blink, 1f, true, Up);
         Rest("nodding off", HandJob.Nods, PersonThing.None, 5f, FaceShape.Blink, 1f, true, Se);
+        void Gait(string name, float stride, float stoops, float leans)
+        {
+            var a = rows.Find(r => r.name == name + ", " + PersonActs.Word(Go));
+            (a.stride, a.stoops, a.leans) = (stride, stoops, leans);
+        }
+        Gait("carrying the fire", 0.8f, 0.01f, -0.03f);
+        Gait("carrying a bundle", 0.86f, 0.02f, -0.08f);
+        Gait("carrying a bird", 0.95f, 0f, -0.03f);
+        Gait("carrying a net", 0.84f, 0.03f, 0.09f);
+        Gait("carrying a sail", 0.74f, 0.05f, 0.13f);
+        Gait("carrying a chest", 0.7f, 0.05f, -0.1f);
+        Gait("the fire held high", 0.6f, 0.03f, 0f);
+        foreach (var (_, name) in OnTheHead) Gait(name, 0.7f, 0.03f, 0.02f);
+        Gait("the pot between two, right hand", 0.84f, 0.03f, 0.05f);
+        Gait("the pot between two, left hand", 0.84f, 0.03f, 0.05f);
+        Gait("giving an arm", 0.68f, 0f, 0.02f);
+        Gait("on an arm", 0.6f, 0.04f, 0.17f);
+        Gait("bearing somebody", 0.68f, 0.06f, 0.24f);
+        Gait("wading", 0.72f, 0.04f, 0.06f);
+        Gait("along a line", 0.58f, 0.05f, 0.16f);
         return rows;
     }
 }

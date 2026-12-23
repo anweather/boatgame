@@ -23,9 +23,15 @@ public sealed class NewHomePeople : VillagePeople
 
     NewHomeAlive laid;
 
+    public static NewHomePeople Shown => shown;
+
+    public LiveNow Guest(int who) => laid == null ? default : laid.Now(who, time);
+
     protected override bool Wanted => play != null && CommandLine.Has(PeoplePicked.Flag);
 
     protected override bool Talks => false;
+
+    protected override bool GetsWet => true;
 
     protected override int Stamp
     {
@@ -47,7 +53,7 @@ public sealed class NewHomePeople : VillagePeople
         if (came != null) came.sea = () => aboard.Ground?.sea ?? 0f;
     }
 
-    protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names) => new NewHomeAlive(play.Laid.Plan, deeds, dawn, EveningDoorPlace.Centre, people, frames, (float)(PeopleSettings.Default.daySeconds / 24.0), came);
+    protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names) => new NewHomeAlive(play.Laid.Plan, deeds, dawn, EveningDoorPlace.Centre, people, frames, (float)(PeopleSettings.Default.daySeconds / 24.0), came, SingersShown.Frames);
 
     protected override IEnumerable<PersonAct> Acts
     {

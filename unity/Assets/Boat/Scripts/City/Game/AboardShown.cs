@@ -10,7 +10,7 @@ public sealed class AboardShown : VillagePeople
     static AboardAlive kept;
     static int keptSeed;
 
-    readonly Vector3[] stand = new Vector3[CarryPlan.People], local = new Vector3[CarryPlan.People], mouths = new Vector3[CarryPlan.People];
+    readonly Vector3[] stand = new Vector3[CarryPlan.Everybody], local = new Vector3[CarryPlan.Everybody], mouths = new Vector3[CarryPlan.Everybody];
     readonly List<Vector3> crew = new();
     readonly HashSet<int> hidden = new();
     AboardAlive alive;
@@ -41,6 +41,8 @@ public sealed class AboardShown : VillagePeople
 
     protected override bool Talks => false;
 
+    protected override bool GetsWet => true;
+
     protected override bool Away => Now == null || !Now.Told.begun || Now.Ground == null;
 
     protected override IEnumerable<PersonAct> Acts => AboardCost.Acts();
@@ -62,8 +64,13 @@ public sealed class AboardShown : VillagePeople
         alive.taken = who => NewHomePeople.Shows(who) || GameClock.World > Now.Told.people[who].gate + CoversFor;
     }
 
+    public static int LineSung => instance != null ? instance.line : 0;
+
+    public static int EveningNow => instance != null ? instance.evening : 0;
+
     static int Line()
     {
+        if (Now.Told.singers > 0 && SingersShown.First() is { } first) return first.line;
         var heard = SongInPlay.Instance != null ? SongInPlay.Instance.Told?.story.Heard : null;
         for (int l = 0; heard != null && l < SongPieces.Lines; l++)
             if (heard.Knows(l)) return l;
@@ -130,10 +137,12 @@ public sealed class AboardShown : VillagePeople
         if (sung == round) return;
         sung = round;
         var ear = Camera.main;
+        if (told.singers > 0 && SingersShown.First() is { } first && ear != null && (first.at - ear.transform.position).magnitude < HeardWithin)
+            SungHere.Sings(new SungLine { line = line, how = SungAs.Alone, mouth = SingersShown.MouthOf(first.who), old = first.who.age == AgeBand.Old, child = first.who.age == AgeBand.Child, loud = 1f }, () => SingersShown.First()?.at ?? first.at, since);
         for (int i = 0; i < CarryPlan.People; i++)
         {
-            bool sings = i == CarryPlan.Sings;
-            if (!sings && (round == 0 || !CrossingSong.Hums(i, evening)) || !alive.AtSong(i, told, world) || ear == null || (mouths[i] - ear.transform.position).magnitude > HeardWithin) continue;
+            bool sings = i == CrossingSong.Leads(told.singers);
+            if (!sings && (round == 0 || !CrossingSong.HumsIn(i, evening, told.singers)) || !alive.AtSong(i, told, world) || ear == null || (mouths[i] - ear.transform.position).magnitude > HeardWithin) continue;
             int who = i;
             var age = CarryPlan.AgeOf(i);
             bool woman = alive.life.people[i].row.woman;

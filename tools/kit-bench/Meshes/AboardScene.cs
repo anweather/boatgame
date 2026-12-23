@@ -1,4 +1,4 @@
-// The village's people carried in the ship (PeopleCarried, AboardAlive), laid about her in the bench's ship scene (ShipScene, a key with the word aboard and a moment: boarding, deck, evening, night, under, fresh, landing) as the game has them: the crossing told from its first raised hand to the second asked for, then everybody's body at each frame. Boarding has her at her pier with a strand behind it, landing lies her off a beach to starboard; in fresh she rolls and everything of hers with her. Stand-ins: the strand, the beach, the line to the shore.
+// The village's people carried in the ship (PeopleCarried, AboardAlive), laid about her in the bench's ship scene (ShipScene, a key with the word aboard and a moment: boarding, deck, evening, night, under, fresh, landing) as the game has them: the crossing told from its first raised hand to the second asked for, then everybody's body at each frame. Boarding has her at her pier with a strand behind it, landing lies her off a beach to starboard; in fresh she rolls and everything of hers with her. The line to the shore is the game's (ShoreLine). Stand-ins: the strand, the beach.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -178,15 +178,8 @@ public sealed class AboardScene
             return;
         }
         var rope = skin("rope", new Color(0.55f, 0.46f, 0.32f));
-        Vector3 from = AboardAlive.Outside(1) + new Vector3(-0.25f, 0.7f, 0.12f), to_ = On(Shore + 2.5f, -2f) + Vector3.up * 0.9f;
-        for (int k = 0; k < 40; k++)
-        {
-            Vector3 P(float u) => Vector3.Lerp(from, to_, u) + Vector3.down * (1.7f * Mathf.Sin(Mathf.PI * Mathf.Pow(u, 0.55f)));
-            Vector3 a = P(k / 40f), b = P((k + 1) / 40f), up = Vector3.up * 0.022f, side = Vector3.forward * 0.022f;
-            rope.Face(a - side, b - side, b + side, Vector3.up, Vector3.up, Vector3.up);
-            rope.Face(a - side, b + side, a + side, Vector3.up, Vector3.up, Vector3.up);
-            rope.Face(a - up, b - up, b + up, Vector3.forward, Vector3.forward, Vector3.forward);
-            rope.Face(a - up, b + up, a + up, Vector3.forward, Vector3.forward, Vector3.forward);
-        }
+        var (vertices, normals, triangles) = (new List<Vector3>(), new List<Vector3>(), new List<int>());
+        ShoreLine.Tube(ShoreLine.Points(Ship(last).World(ShoreLine.AtTheBow), new Vector2(Shore, -2f), new Vector2(1f, 0f), Water, High), 6, vertices, normals, triangles);
+        rope.Laid(vertices, normals, triangles);
     }
 }

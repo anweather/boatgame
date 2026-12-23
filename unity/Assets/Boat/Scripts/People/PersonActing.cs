@@ -55,6 +55,7 @@ public sealed class PersonActing
         {
             if (a.movesSeat >= 0f) Reseat(p, seat - a.movesSeat * k);
             Reach(p, m, t, false);
+            Gait(p, a);
         }
         else
         {
@@ -141,6 +142,22 @@ public sealed class PersonActing
         p.Solve();
         p.Leg(0, left, leftKnee, leftFoot);
         p.Leg(1, right, rightKnee, rightFoot);
+    }
+
+    static void Gait(PersonPose p, PersonAct a)
+    {
+        if (a.stride == 1f && a.stoops == 0f && a.leans == 0f) return;
+        float k = p.frame.share;
+        Vector3 left = p.at[PersonBones.Foot(0)], right = p.at[PersonBones.Foot(1)], leftKnee = Knee(p, 0), rightKnee = Knee(p, 1);
+        Quaternion leftFoot = p.whole[PersonBones.Foot(0)], rightFoot = p.whole[PersonBones.Foot(1)];
+        float under = p.at[PersonBones.Hips].z;
+        left.z = under + (left.z - under) * a.stride;
+        right.z = under + (right.z - under) * a.stride;
+        p.hips += Vector3.down * (a.stoops * k);
+        p.Solve();
+        if (a.leans != 0f) Lean(p, a.leans, -a.leans * 0.7f);
+        p.Leg(0, left, leftKnee, PersonTurns.Mix(Quaternion.identity, leftFoot, a.stride));
+        p.Leg(1, right, rightKnee, PersonTurns.Mix(Quaternion.identity, rightFoot, a.stride));
     }
 
     static void Grounded(PersonPose p)

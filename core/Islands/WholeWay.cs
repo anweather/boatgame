@@ -21,8 +21,10 @@ public sealed class WholeWay
     public PeopleCarried told = new();
     public RisingDeeds deeds = new();
     public ShipNow ship;
+    public readonly List<(double world, string told, string deeds, DeckSway sway)> kept = new();
+    public bool keeps;
     public double world, sails = double.PositiveInfinity, stills = double.PositiveInfinity;
-    public int landings;
+    public int landings, singers;
     public Func<int, bool> comes = _ => true;
 
     readonly Vector3 pierAt;
@@ -49,7 +51,7 @@ public sealed class WholeWay
         var island = IslandPlan.Home(seed);
         var plan = HomeVillageLaid.PlanOf(island);
         var ruin = HomeVillageRuin.Of(plan, new HomeRuinStorm { way = -plan.site.toSea, wind = RuiningStorm.WindSpeed });
-        ground = new CarryGround { beach = new Vector3[CarryPlan.People], beachTurn = new float[CarryPlan.People], height = p => (p - centre).magnitude < EveningDoorPlace.Half ? laid.Ground(p - centre) : island.Height(p) };
+        ground = new CarryGround { beach = new Vector3[CarryPlan.Everybody], beachTurn = new float[CarryPlan.Everybody], height = p => (p - centre).magnitude < EveningDoorPlace.Half ? laid.Ground(p - centre) : island.Height(p) };
         AshoreWay.Beach(plan, ruin.people, ground.beach, ground.beachTurn);
         var pier = OwnRaftPlan.ShipPier(plan.site.dockFrom, plan.site.toSea, plan.site.dockLength, 2.6f, ShipPlan.Length, ShipPlan.Breadth, ShipPlan.Draft, island.Height, 0f);
         var foot = new Vector3(pier.gangwayFoot.x, OwnRaftPlan.PierHigh, pier.gangwayFoot.y);
@@ -115,11 +117,11 @@ public sealed class WholeWay
         }
         var s = new CarrySeen
         {
-            world = world, hour = HourNow, day = (int)(world / Day), gangway = atThePier ? gangway : 0, raisedTo = new List<int>(), land = still ? land : default, newHome = true,
+            world = world, hour = HourNow, day = (int)(world / Day), gangway = atThePier ? gangway : 0, raisedTo = new List<int>(), land = still ? land : default, newHome = true, singers = singers,
             toTheGangway = i => alive.GangwayMetres(i, ground), toTheirPlace = i => alive.DeckMetres(i, gangway, told.now), toTheSide = i => alive.DeckMetres(i, told.land.side, told.now), toTheShore = i => alive.ShoreSeconds(i, told, ship, ground),
         };
         var foot = ship.World(AboardAlive.Outside(land.there ? land.side : 1));
-        s.foot = new Vector2(foot.x, foot.z);
+        (s.foot, s.bow) = (new Vector2(foot.x, foot.z), AboardAlive.Bow(ship));
         if (hands.Count > 0 && world >= nextHand && (atThePier || still && told.Settled(world)))
         {
             s.raisedTo.Add(hands.Dequeue());
@@ -129,7 +131,7 @@ public sealed class WholeWay
         told.Step(s);
         if (told.land.there && (ground.landed == null || had.shore != told.land.shore))
         {
-            (ground.landed, ground.landedTurn) = (new Vector3[CarryPlan.People], new float[CarryPlan.People]);
+            (ground.landed, ground.landedTurn) = (new Vector3[CarryPlan.Everybody], new float[CarryPlan.Everybody]);
             AshoreWay.Places(told.land, ground.height, ground.landed, ground.landedTurn);
         }
         if (told.Handed != 0)
@@ -138,8 +140,31 @@ public sealed class WholeWay
             landings++;
         }
         if (double.IsInfinity(sails) && hands.Count == 0 && told.Count(CarriedAt.Boarding) == 0 && told.Count(CarriedAt.Aboard) > 0 && world > nextHand) sails = world + 5.0;
+        if (keeps) kept.Add((world, told.Text(), deeds.Text, alive.sway.Kept()));
         Lives();
     }
+
+    public void Show(double at)
+    {
+        int lo = 0, hi = kept.Count - 1;
+        while (lo < hi)
+        {
+            int mid = (lo + hi + 1) / 2;
+            if (kept[mid].world <= at + 1e-6) lo = mid;
+            else hi = mid - 1;
+        }
+        if (at != world)
+        {
+            PeopleCarried.TryRead(kept[lo].told, out told);
+            RisingDeeds.TryRead(kept[lo].deeds, out deeds);
+            alive.sway = kept[lo].sway;
+        }
+        world = at;
+        ship = Sailed();
+        Lives();
+    }
+
+    public double HandedAt => deeds.FirstLanding;
 
     public void AboardAlready(double seconds)
     {
@@ -172,7 +197,7 @@ public sealed class WholeWay
         (world, ship) = (other.world, other.ship);
         if (told.land.there && ground.landed == null)
         {
-            (ground.landed, ground.landedTurn) = (new Vector3[CarryPlan.People], new float[CarryPlan.People]);
+            (ground.landed, ground.landedTurn) = (new Vector3[CarryPlan.Everybody], new float[CarryPlan.Everybody]);
             AshoreWay.Places(told.land, ground.height, ground.landed, ground.landedTurn);
         }
         alive.sway.Step(ship.turn, 0.2f);
@@ -193,13 +218,15 @@ public sealed class WholeWay
 
     public VillageRising Rising => deeds.ashore.Count == 0 ? null : VillageRising.At(world, deeds, null, laid.Plan.places);
 
-    public bool AtHome(int who) => Taken(who) && told.people[who].where == CarriedAt.Home;
+    public bool AtHome(int who) => CarryPlan.Guest(who) ? AtHomeToo(who) : Taken(who) && told.people[who].where == CarriedAt.Home;
 
     public LiveNow Now(int who) => AtHome(who) ? home.Now(who, (float)(world - homeDay * Day)) : alive.Now(who, told, ship, ground, world, HourNow);
 
     public bool OnTheShip(int who) => told.people[who].where is CarriedAt.Aboard or CarriedAt.Landing or CarriedAt.Boarding;
 
     public bool Lies(int who, out PersonThing thing, out Vector3 at, out Quaternion turn) => AtHome(who) ? home.Lies(who, (float)(world - homeDay * Day), out thing, out at, out turn) : alive.Lies(who, told, ship, ground, world, out thing, out at, out turn);
+
+    public bool AtHomeToo(int who) => home != null && home.came != null && home.came.here[who];
 
     public IEnumerable<int> Seen => Enumerable.Range(0, CarryPlan.People).Where(i => Now(i).seen);
 }
