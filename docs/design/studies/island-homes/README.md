@@ -18,7 +18,7 @@ city's stuff. Each people has one idea, and the house, the well, the landing, th
 | chalk | white corners, black flint | a long thatch with a white end | the little mill |
 | lashed ships | the ship is only turned over | an upturned keel, bow to the weather | the crow's nest |
 | giant | they grew up on a back that turns over, so everything is tied down | low shells under girth ropes | the plumb stone |
-| cone | the house is built round its fire | a round cone with a smoke at the top | the kiln |
+| cone | the house is built round its fire | a flat box with a stair up its side, its kiln smoking beside it | the kiln |
 | cliff of birds | there was no cliff here, so they built one | a stack of white ledges with birds on it | the stack they built |
 | caps | one grandmother carried one spore | a cap on a stem | the cap |
 | white grid | everything is measured with one cord | white boxes and one square tower each | the first corner of a store for a thousand |
@@ -120,7 +120,75 @@ young whale's skull the children sit in. The two chalk hamlets: Sus is a lane of
 in thorn scrub, built in the brown island's own stone; Rath is spread along the foot of green downs with its sheep
 fold, black flint and white corners, its stone on the hill above.
 
-WALK
+## The walker and the light
+
+The walker finds 0 wrong at all 35 places. Triangles at the worst sight (the bars: farmstead 20,000, hamlet 60,000,
+small village 110,000):
+
+| | farmstead | hamlet | small village |
+|---|---|---|---|
+| bone | 13,856 and 16,430 | 36,023 | 51,224 |
+| chalk | 9,785 | 14,386 and 22,620 | 19,821 |
+| lashed ships | 15,948 | 25,673 | 44,191 |
+| giant | 16,917 and 16,881 | 50,506 | 95,956 |
+| cone | 12,455 and 15,084 | 27,503 | 43,290 |
+| cliff | 11,755 and 6,439 | 34,789 | 78,396 |
+| caps | 5,903 and 18,149 | 53,415 | 73,388 |
+| grid | 14,440 and 13,659 | 28,479 | 34,244 |
+| stilt | none on these worlds | 55,082 and 53,113 | 85,545 and 82,998 |
+
+`islands home-cost <place>` says what weighs: each kind of house, its heaviest skins, the heaviest things in the yard and the worst sight from every door.
+
+**All of them laid**, worlds 1 to 5: 278 of 286 come out clean.
+
+| people | clean | what is wrong with the rest |
+|---|---|---|
+| giant | 80 of 82 | two farmsteads (world 4, bamboo and pines) have no room for a home |
+| lashed ships | 76 of 77 | a jungle village on world 1 has room for three homes |
+| cone | 45 of 48 | a palms farmstead and a birdmount hamlet on world 2, a glass village on world 3: no room |
+| chalk | 30 of 31 | a pines farmstead on world 2 cannot be walked to |
+| cliff | 18 of 19 | a pines farmstead on world 1 has no path up from its shore |
+| caps | 11 of 11 | |
+| bone | 10 of 10 | |
+| grid | 4 of 4 | |
+| stilts | 4 of 4 | |
+
+## The rounds of the last six
+
+1. Giant. The huts' linings and furniture poked through walls until each took the city's own sizes.
+2. Cone. Every building is now laid round a fire one can see from the door.
+3. Cliff. Stairs nobody could climb, dark rooms, a gap beside the front; the city's own rooms were mended with them.
+4. Caps. A path ran over a gorge: `Road()` refuses ground nobody can walk.
+5. Grid. Its houses stood every which way, which one cord would never allow: they are square to the sea now.
+6. Stilts. The stair was caught by its own rail; the village had room for six homes until its houses were cut shorter.
+7. The hull house's inside: ribs, strakes, a keel overhead, rowing benches for shelves, bunks, a galley stove.
+8. All nine at low sun, side by side. **The lashed ships' were the weakest**: two humps on bare earth, and from the sea only
+   a pole. They have their mast standing in the yard now, her sail spread for a roof.
+
+## What is weak
+
+- The lashed ships' farmstead still can't be told from the sea but by the mast on its hill: its houses are behind it.
+- The giant's houses are low and brown; on thorn or moor they are hard to see from a boat at low sun.
+- An inland farm's thing on the brow shows, but in palms and pines it stands among the crowns and is small from the shore.
+- The grid's hamlet and village are nearly a small city: white and close. The farmstead tells its story better.
+- The stilt farmstead has never been laid: these five worlds have none.
+- The chalk and bone insides are as they were.
+- Yards are plain worn earth between things; the ground is another branch's (`feature/trodden-ground`).
+- Homes are ten to thirteen in most villages where the plan says seven to ten; the economy still counts seven to twelve people there.
+- Whose people an island's are is the nearest city's, not the sea lanes' (`CityRegions`).
+
+## What changed under the first three
+
+`HomesMaker` and `HomesHand` keep their faces; these are new:
+
+- `HomesHand.Brow`: one more thing for a farmstead whose landing is not by its door, laid where a boat sees the skyline
+  (`HomesLaid.browAt`), trees kept off it.
+- `HomesHand.Dark`: every lamp out of doors but the landing's (`HomesHand.SeaLamp`) goes out, so a place shows **one light** from a kilometre.
+- `HomesHand.Squared`: true for the grid, whose houses turn by right angles from the sea.
+- `HomesMaker.Road` refuses a way up nobody can walk.
+- A hull house's rooms are `CountryHulks.Below`, no longer `BoneHomes`; `BoneHouses.Make` takes who furnishes it.
+- `KitRecipe.Shifted` moves a city's building inside a lot, its rooms, leaves and lights with it.
+- `HomesReason` no longer has a place lack what it sells.
 
 ## What a builder with Unity does next
 
@@ -132,7 +200,7 @@ WALK
 4. Hang `HomesReason` on the stall and the talk: what it sells, lacks and knows.
 5. Look at it from the boat at noon, low sun and dusk beside these pictures, and time a frame at the worst sights.
 
-For the user: is one lamp a night the rule even for a village? And do villages keep ten or more homes, so that the economy's count of
+For the user: do villages keep ten or more homes, so that the economy's count of
 people goes up?
 
 ## Making the pictures again

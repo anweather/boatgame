@@ -31,7 +31,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `chalk-quarter`, `-1`, `-3`, `-4`, `-5`, the ship's states): ground, plan, kinds, rooms, works, ship, people, walks. `ChalkQuarterTests`,
   `ChalkWalkTests` (a body walks what is drawn); tool `chalk-quarter <folder>`; `docs/design/studies/city-from-ground/quarters/chalk/`.
 - **The homes of the ordinary islands** (behind `-island-homes`, not yet drawn in the game): `City/IslandHomes/`. `IslandHomes.On(island)` says
-  what the plan puts there, `HomesMaker.Lay` lays it by rule in its people's hand (`CountryBone`, `CountryChalk`, `CountryHulks`), `HomesFolk`
+  what the plan puts there, `HomesMaker.Lay` lays it by rule in its people's hand (`CountryBone`, `CountryChalk`, `CountryHulks`; over the yard of `CountryHand`: `CountryGiant`, `CountryCone`, `CountryCliff`, `CountryCaps`, `CountryGrid`, `CountryStilt`, each wrapping its city's kit by `KitRecipe.Shifted`), `HomesFolk`
   is its people by the hour, `HomesReason` why to stop. `IslandHomesTests`; tools `island-homes`, `homes-laid`, `home-cost`. The study, and
   what a builder with Unity does next: `docs/design/studies/island-homes/README.md`.
 - **The starting village as made to be looked at** (2026-12-23, not yet drawn in the game): `City/HomeVillage/HomeVillageMade.Settlement(plan)`
