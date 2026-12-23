@@ -12,6 +12,7 @@ public sealed class FolkLaid
     const string Painting = "people";
 
     public readonly List<Scene.Plain> frames = new();
+    public readonly List<(Vector3 at, int frame)> lanterns = new();
     public readonly Color[] colours = new Color[Side * Side];
     readonly Dictionary<Color32, int> at = new();
     readonly Dictionary<string, PersonShape> shapes = new();
@@ -55,10 +56,11 @@ public sealed class FolkLaid
         return new Vector2((i % Side + 0.5f) / Side, (i / Side + 0.5f) / Side);
     }
 
-    public static FolkLaid Home(HomeVillagePlan plan, float hour, float[] seconds, Vector3 eye)
+    public static FolkLaid Home(HomeVillagePlan plan, float hour, float[] seconds, Vector3 eye, HomeStorm storm)
     {
         var crowd = HomeVillageAlive.Crowd(TalkTowns.Home(plan, null), plan);
-        var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3);
+        float secondsAnHour = (float)(crowd.folk.settings.daySeconds / 24.0);
+        var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3, null, storm.Any ? new HomeStormDue(hour * secondsAnHour - storm.since, storm.lasts, true) : null);
         var laid = new FolkLaid();
         laid.Lay(alive.life, hour * alive.secondsAnHour, seconds, eye, i => HomeCast.All[i].hat && hour < 17f);
         return laid;
@@ -67,7 +69,7 @@ public sealed class FolkLaid
     public void Lay(VillageLife life, float start, float[] seconds, Vector3 eye, Func<int, bool> hat)
     {
         var acting = new PersonActing(Moves());
-        foreach (float _ in seconds) frames.Add(new Scene.Plain { look = Painting, paint = "", painting = Painting, colour = Color.white, smoothness = 0.16f, twoSided = true });
+        for (int f = 0; f < seconds.Length; f++) frames.Add(new Scene.Plain { frame = f, look = Painting, paint = "", painting = Painting, colour = Color.white, smoothness = 0.16f, twoSided = true });
         foreach (var p in life.people)
         {
             var body = new LiveBody(p, acting, life.seed);
@@ -115,6 +117,7 @@ public sealed class FolkLaid
             var (at, by) = PersonThings.At(t, pose, n.act, other);
             var s = t == PersonThing.Net ? PersonThings.NetOver(pose) : PersonThings.Of(t);
             if (t == PersonThing.Net) (at, by) = (Vector3.zero, Quaternion.identity);
+            if (t == PersonThing.Lantern) lanterns.Add((n.at + turn * at + Vector3.down * 0.28f, frames.IndexOf(to)));
             Put(to, s, n.at + turn * at, turn * by, t == PersonThing.Net ? 1f : pose.frame.share);
         }
         if (n.stay.post is { stool: true } post) Put(to, PersonThings.StoolOf(post.seat), post.at, turn, 1f);

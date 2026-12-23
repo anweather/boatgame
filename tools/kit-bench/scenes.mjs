@@ -24,7 +24,7 @@ const run = (program, args) => new Promise((done, fail) => {
 });
 
 async function taken(v) {
-  const began = Date.now(), light = Object.entries({ ...set.lights[v.light], ...(v.hour ? { hour: v.hour } : {}) }).flatMap(([k, a]) => [`--${k}`, String(a)]);
+  const began = Date.now(), light = Object.entries({ ...set.lights[v.light], ...Object.fromEntries(['hour', 'storm', 'wind', 'sign', 'whole', 'fine'].filter((n) => v[n] !== undefined).map((n) => [n, v[n]])) }).flatMap(([k, a]) => [`--${k}`, String(a)]);
   const args = ['scene', v.key, v.name, work, '--eye', v.eye.join(','), '--at', v.at.join(','), '--fov', v.fov, '--size', set.size, '--reach', v.reach ?? 260, ...light, ...(v.figures ?? []).flatMap((f) => ['--figure', f.join(',')])];
   await run('node', [join(here, 'bench.mjs'), ...args.map(String)]);
   const png = join(work, `${v.key}-${v.name}-given.png`.toLowerCase()), jpg = join(folder, `${v.name}.jpg`);

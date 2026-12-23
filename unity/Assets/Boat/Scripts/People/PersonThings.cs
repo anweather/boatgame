@@ -74,9 +74,9 @@ public sealed class HeldShape
 
 public static class PersonThings
 {
-    static readonly Color32 wood = new(133, 97, 66, 255), pale = new(184, 148, 102, 255), dark = new(92, 66, 46, 255), straw = new(196, 160, 92, 255), leaf = new(120, 140, 66, 255), hemp = new(178, 153, 107, 255), clay = new(168, 100, 66, 255), water = new(96, 142, 150, 255), fish = new(164, 172, 170, 255), iron = new(84, 86, 88, 255), food = new(214, 184, 120, 255), shell = new(226, 216, 196, 255), fruit = new(206, 128, 44, 255);
+    static readonly Color32 wood = new(133, 97, 66, 255), pale = new(184, 148, 102, 255), dark = new(92, 66, 46, 255), straw = new(196, 160, 92, 255), leaf = new(120, 140, 66, 255), hemp = new(178, 153, 107, 255), clay = new(168, 100, 66, 255), water = new(96, 142, 150, 255), fish = new(164, 172, 170, 255), iron = new(84, 86, 88, 255), food = new(214, 184, 120, 255), shell = new(226, 216, 196, 255), fruit = new(206, 128, 44, 255), flame = new(255, 226, 150, 255);
 
-    public static readonly Color32[] Colours = { wood, pale, dark, straw, leaf, hemp, clay, water, fish, iron, food, shell, fruit };
+    public static readonly Color32[] Colours = { wood, pale, dark, straw, leaf, hemp, clay, water, fish, iron, food, shell, fruit, flame };
 
     static readonly Dictionary<PersonThing, HeldShape> made = new();
 
@@ -144,6 +144,20 @@ public static class PersonThings
             case PersonThing.Scraper: return s.Tube(ahead * -0.05f, ahead * 0.13f, 0.015f, 0.015f, 6, pale).Tube(ahead * 0.13f, ahead * 0.17f, 0.045f, 0.05f, 4, iron);
             case PersonThing.Leaf: return s.Tube(right * -0.3f, right * 0.3f, 0.014f, 0.014f, 6, wood).Tube(up * -0.62f, Vector3.zero, 0.3f, 0.3f, 4, straw);
             case PersonThing.Nut: return s.Ball(Vector3.zero, new Vector3(0.06f, 0.055f, 0.06f), dark).Bowl(up * -0.13f, 0.08f, 0.13f, 0.07f, 9, wood, dark, shell, 0.6f);
+            case PersonThing.Bundle:
+                s.Tube(right * -0.26f, right * 0.26f, 0.13f, 0.13f, 7, shell).Tube(right * -0.3f + up * 0.05f, right * 0.22f + up * 0.06f, 0.1f, 0.1f, 6, straw);
+                return s.Tube(right * -0.1f, right * -0.07f, 0.14f, 0.14f, 7, hemp).Tube(right * 0.1f, right * 0.13f, 0.14f, 0.14f, 7, hemp);
+            case PersonThing.Frond:
+                s.Tube(up * -0.5f, up * 1.1f, 0.018f, 0.008f, 4, leaf);
+                for (int i = 0; i < 12; i++)
+                    foreach (float e in new[] { -1f, 1f })
+                    {
+                        Vector3 a = up * (-0.3f + 0.11f * i), b = a + up * 0.07f, tip = a + new Vector3(e * (0.34f - 0.012f * i), 0.18f, -0.06f);
+                        s.Face(a, b, tip, leaf);
+                        s.Face(a, tip, b, leaf);
+                    }
+                return s;
+            case PersonThing.Lantern: return s.Tube(Vector3.zero, up * -0.16f, 0.004f, 0.004f, 3, hemp).Ball(up * -0.29f, new Vector3(0.12f, 0.13f, 0.12f), fruit, 9).Ball(up * -0.27f, new Vector3(0.125f, 0.05f, 0.125f), flame, 9);
             default: return s;
         }
     }
@@ -176,7 +190,10 @@ public static class PersonThings
             case PersonThing.Jar: return (p.MarkAt(BodyMark.Crown, 1) - Vector3.up * 0.008f, PersonTurns.Mix(level, p.whole[PersonBones.Head], 0.35f));
             case PersonThing.Gourd:
             case PersonThing.FullBasket:
+            case PersonThing.Bundle:
             case PersonThing.Nut: return ((p.PalmAt(0) + p.PalmAt(1)) * 0.5f, level);
+            case PersonThing.Lantern: return (Palm(p, 1, 0.012f), level);
+            case PersonThing.Frond:
             case PersonThing.Leaf: return ((Palm(p, 0, 0.014f) + Palm(p, 1, 0.014f)) * 0.5f, level);
             case PersonThing.Cord: return (Palm(p, 0, 0.006f), level);
             case PersonThing.Net: return (Vector3.zero, level);

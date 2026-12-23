@@ -8,7 +8,8 @@ public sealed class Scene
 {
     public sealed class Plain
     {
-        public string look, paint;
+        public string look, paint, air;
+        public int frame = -1;
         public Color colour;
         public float smoothness = -1f;
         public bool twoSided;
@@ -56,8 +57,11 @@ public sealed class Scene
         foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look));
     }
 
-    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast, float clock = 13f, float[] seconds = null, float up = 1.6f)
+    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast, float clock = 13f, float[] seconds = null, float up = 1.6f, HomeStorm storm = null, string sign = "sail", Vector2 wind = default)
     {
+        seconds ??= new[] { 0f };
+        this.storm = storm ?? HomeStorm.Calm;
+        HomeVillageMade.Storm = HomeSigns.Shown(this.storm, sign);
         if (key == HomeVillageMade.Key) HomeIslandGround.Fill();
         plan = TestGroundVillages.Plan(key);
         ground = TestGrounds.Use(key);
@@ -90,10 +94,81 @@ public sealed class Scene
         Blades(eye);
         Glows(eye, reach);
         if (key != HomeVillageMade.Key) return;
-        people = FolkLaid.Home(HomeVillageMade.Plan, clock, seconds ?? new[] { 0f }, new Vector3(eye.x, FloorAt(eye.x, eye.y) + up, eye.y));
+        var stood = new Vector3(eye.x, FloorAt(eye.x, eye.y) + up, eye.y);
+        Burning(stood, reach, seconds);
+        Moving(seconds, sign);
+        Smoking(stood, reach, seconds, sign, wind);
+        people = FolkLaid.Home(HomeVillageMade.Plan, clock, seconds, stood, this.storm);
+        foreach (var (lantern, frame) in people.lanterns)
+        {
+            var glow = new Plain { look = "lamp glow", paint = "", colour = new Color(1f, 0.66f, 0.27f), smoothness = 0f, twoSided = true, frame = frame };
+            Ball(glow, lantern, new Vector3(0.13f, 0.1f, 0.13f), 8);
+            airs.Add(glow);
+            if (frame == 0) lamps.Add((lantern, 0.34f, CityLooks.Glow));
+        }
     }
 
     public FolkLaid people;
+    public readonly List<Plain> airs = new();
+    public readonly List<(KitMesh mesh, int frame, float glow)> moving = new();
+    readonly HomeStorm storm;
+
+    void Moving(float[] seconds, string sign)
+    {
+        for (int f = 0; f < seconds.Length; f++)
+        {
+            var now = new HomeStorm(storm.since + seconds[f], storm.lasts);
+            KitMesh boats = new(), sail = new();
+            foreach (var (recipe, corner, turn) in HomeVillageWorks.Moving(HomeVillageMade.Plan, now, HomeSigns.Sail(sign)).Concat(HomeSigns.Of(HomeVillageMade.Plan, now, sign)))
+            {
+                bool lit = recipe.type == "the storm sail";
+                if (lit && sign is "smoke" or "dark" or "red" or "none") continue;
+                (lit ? sail : boats).Add(recipe, corner, Quaternion.Euler(0f, turn, 0f));
+                if (!lit) Lit(recipe, corner, Quaternion.Euler(0f, turn, 0f), false);
+            }
+            moving.Add((boats, f, 0f));
+            moving.Add((sail, f, 1f - now.Put(HomeStorm.TreeLamps)));
+        }
+    }
+
+    void Smoking(Vector3 eye, float reach, float[] seconds, string sign, Vector2 wind)
+    {
+        for (int f = 0; f < seconds.Length; f++)
+        {
+            var now = new HomeStorm(storm.since + seconds[f], storm.lasts);
+            var hearths = new List<(Vector3 at, float puffs, float since)>();
+            var p = HomeVillageMade.Plan;
+            if (now.Put(HomeStorm.Fire) < 0.5f && !now.Blows) hearths.Add((new Vector3(p.site.middle.x, p.Ground(p.site.middle) + 2.2f, p.site.middle.y), 3f, 1000f));
+            foreach (var h in p.huts)
+                if (h.household.People > 0 && (sign == "smoke" ? now.Any : now.Smokes(h.index))) hearths.Add((new Vector3(h.at.x, h.floor + h.peak * 0.86f, h.at.y), sign == "smoke" ? 6f : 3f, sign == "smoke" ? 1000f : now.SmokesFor(h.index)));
+            if (hearths.Count == 0) continue;
+            var puffs = new Plain { look = "smoke", air = "smoke", paint = "", frame = f };
+            AirLaid.Smoke(puffs, hearths, wind, eye, 1000f + seconds[f]);
+            airs.Add(puffs);
+        }
+    }
+
+    public readonly List<(Vector3 foot, float size)> fires = new();
+    const float FiresTo = 160f, SmokesTo = 1600f, FireWide = 1.7f, GlowOver = 0.6f, GlowUp = 0.55f, GlowSize = 1.5f;
+
+    void Burning(Vector3 eye, float reach, float[] seconds)
+    {
+        foreach (var l in lamps)
+        {
+            if (l.look != CityLooks.HomeFlameHigh) continue;
+            float wide = l.size / GlowSize;
+            var foot = l.at - Vector3.up * (wide * GlowOver + GlowUp);
+            if (Vector3.Distance(foot, eye) < Mathf.Min(reach, FiresTo)) fires.Add((foot, wide / FireWide));
+        }
+        if (fires.Count == 0) return;
+        for (int f = 0; f < seconds.Length; f++)
+        {
+            Plain broad = new() { look = "flames", air = "flame", paint = "", frame = f }, licks = new() { look = "licks", air = "licks", paint = "", frame = f };
+            AirLaid.Flames(broad, licks, fires, eye, seconds[f]);
+            airs.Add(broad);
+            airs.Add(licks);
+        }
+    }
 
     void Glows(Vector2 eye, float reach)
     {

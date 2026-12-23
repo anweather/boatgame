@@ -19,11 +19,13 @@ public static class Program
         public KitMesh mesh;
         public float frontage, depth;
         public string door;
+        public int frame = -1;
+        public float glow;
     }
 
     public static int Main(string[] args)
     {
-        if (args.Length > 1 && args[1].StartsWith(ScenePrefix)) return Scened(args[0], args[1].Substring(ScenePrefix.Length), args.Skip(2).Select(v => v.Split(',').Select(n => float.Parse(n, CultureInfo.InvariantCulture)).ToArray()).ToArray());
+        if (args.Length > 1 && args[1].StartsWith(ScenePrefix)) return Scened(args[0], args[1].Substring(ScenePrefix.Length), args.Skip(2).ToArray());
         if (args.Length != 7)
         {
             Console.Error.WriteLine("kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->");
@@ -45,8 +47,13 @@ public static class Program
         return 0;
     }
 
-    static int Scened(string folder, string key, float[][] given)
+    static int Scened(string folder, string key, string[] said)
     {
+        string Told(string name, string usual) => said.FirstOrDefault(s => s.StartsWith(name + "="))?.Substring(name.Length + 1) ?? usual;
+        float Number(string v) => float.Parse(v, CultureInfo.InvariantCulture);
+        var given = said.Where(s => !s.Contains('=')).Select(v => v.Split(',').Select(Number).ToArray()).ToArray();
+        var storm = Told("storm", "").Split(',');
+        var wind = Told("wind", "0,0").Split(',').Select(Number).ToArray();
         if (key == HomeVillageMade.Key) HomeIslandGround.Fill();
         if (!TestGroundVillages.Keys.Contains(key))
         {
@@ -54,12 +61,14 @@ public static class Program
             return 1;
         }
         float[] eye = given[0], at = given[1];
-        var scene = new Scene(key, new Vector2(eye[0], eye[2]), new Vector2(at[0], at[2]), given[2][0], given[2].Length > 1 ? given[2][1] : Scene.WholeAtLeast, given[2].Length > 2 ? given[2][2] : 13f, given[2].Length > 4 ? Enumerable.Range(0, (int)given[2][3]).Select(i => given[2][5] + i / given[2][4]).ToArray() : null, eye[1]);
+        var scene = new Scene(key, new Vector2(eye[0], eye[2]), new Vector2(at[0], at[2]), given[2][0], given[2].Length > 1 ? given[2][1] : Scene.WholeAtLeast, given[2].Length > 2 ? given[2][2] : 13f, given[2].Length > 4 ? Enumerable.Range(0, (int)given[2][3]).Select(i => given[2][5] + i / given[2][4]).ToArray() : null, eye[1], storm[0] == "" ? null : new HomeStorm(Number(storm[0]), storm.Length > 1 ? Number(storm[1]) : 600f), Told("sign", "sail"), new Vector2(wind[0], wind[1]));
         Directory.CreateDirectory(folder);
         float[] Stood(float[] p) => new[] { p[0], scene.FloorAt(p[0], p[2]) + p[1], p[2] };
-        Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new
+        Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).Concat(scene.moving.Select(m => new Thing { what = "moving", mesh = m.mesh, door = "", frame = m.frame, glow = m.glow })).ToList(), scene, new
         {
             eye = Stood(eye), at = Stood(at), water = scene.WaterLevel, lo = new[] { scene.lo.x, scene.lo.y, scene.lo.z }, hi = new[] { scene.hi.x, scene.hi.y, scene.hi.z },
+            seconds = given[2].Length > 4 ? Enumerable.Range(0, (int)given[2][3]).Select(i => given[2][5] + i / given[2][4]).ToArray() : new[] { 0f },
+            ramp = FireHeat.LightRamp().SelectMany(c => new[] { c.r, c.g, c.b, 1f }).ToArray(),
             canopies = scene.canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(),
             lamps = scene.lamps.Select(l => new { at = new[] { l.at.x, l.at.y, l.at.z }, l.size, l.look, colour = l.look is CityLooks.Glow or CityLooks.HomeFlameHigh ? new[] { 1f, 0.6f, 0.25f } : new[] { KitMesh.ColourOf(l.look).r, KitMesh.ColourOf(l.look).g, KitMesh.ColourOf(l.look).b } }).ToArray(),
             figures = given.Skip(3).Select(f => new[] { f[0], scene.FloorAt(f[0], f[1]) + (f.Length > 2 ? f[2] : 0f), f[1] }).ToArray(),
@@ -166,7 +175,7 @@ public static class Program
                     foreach (float f in new[] { v[i].x, v[i].y, v[i].z, n[i].x, n[i].y, n[i].z, at.x, at.y }) vertices.Write(f);
                 }
                 foreach (int i in tri) triangles.Write(i + vertexAt);
-                skins.Add(new { look, painting, paint, colour = new[] { colour.r, colour.g, colour.b }, layers, first = indexAt, count = tri.Count });
+                skins.Add(new { look, painting, paint, t.frame, t.glow, colour = new[] { colour.r, colour.g, colour.b }, layers, first = indexAt, count = tri.Count });
                 vertexAt += v.Count;
                 indexAt += tri.Count;
             }
@@ -183,14 +192,12 @@ public static class Program
         if (scene != null)
         {
             var skins = new List<object>();
-            int frame = -1;
-            foreach (var p in scene.Plains.Concat(scene.people?.frames ?? new List<Scene.Plain>()))
+            foreach (var p in scene.Plains.Concat(scene.people?.frames ?? new List<Scene.Plain>()).Concat(scene.airs))
             {
-                if (p.painting != null) frame++;
                 for (int i = 0; i < p.vertices.Count; i++)
                     foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.uvs.Count > 0 ? p.uvs[i].x : p.deeps.Count > 0 ? p.deeps[i] : 0f, p.uvs.Count > 0 ? p.uvs[i].y : 0f }) vertices.Write(f);
                 foreach (int i in p.triangles) triangles.Write(i + vertexAt);
-                skins.Add(new { p.look, painting = p.painting ?? (p.paint == "" ? "none" : ""), frame = p.painting != null ? frame : -1, p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
+                skins.Add(new { p.look, painting = p.painting ?? (p.paint == "" ? "none" : ""), p.frame, p.air, p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
                 vertexAt += p.vertices.Count;
                 indexAt += p.triangles.Count;
             }

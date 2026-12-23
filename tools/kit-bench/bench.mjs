@@ -12,6 +12,8 @@ const boat = join(root, 'unity/Assets/Boat');
 const build = join(here, 'build');
 const kitShaders = join(boat, 'Scripts/Materials/Shaders');
 const ShadowSize = 4096, Sun = 1, Canopies = 32, Lamps = 40;
+const Cards = { flame: { shader: 'Flame.shader', index: 1, blend: 1 }, licks: { shader: 'Flame.shader', index: 1, blend: 1 }, smoke: { shader: 'Smoke.shader', index: 0, blend: 2 } };
+const FireCores = 2048;
 const Glows = { 'cap.lantern': 0.5, 'cap.glowmoss': 0.36 };
 
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
@@ -22,8 +24,8 @@ const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((
 
 function compiled(t) {
   const out = join(build, 'spv'), stamp = join(out, 'reflects.json');
-  const read = [kitShaders, join(boat, 'Scripts/World/Shaders'), join(boat, 'Scripts/Air/Shaders'), join(boat, 'Scripts/Sky/Shaders'), join(here, 'include'), join(here, '../sky-bench/include')];
-  const since = Math.max(...read.map(newest), statSync(join(here, 'occlusion.hlsl')).mtimeMs, statSync(join(here, 'water.hlsl')).mtimeMs, statSync(fileURLToPath(import.meta.url)).mtimeMs);
+  const read = [join(boat, 'Scripts/Land/Shaders'), kitShaders, join(boat, 'Scripts/World/Shaders'), join(boat, 'Scripts/Air/Shaders'), join(boat, 'Scripts/Sky/Shaders'), join(here, 'include'), join(here, '../sky-bench/include')];
+  const since = Math.max(...read.map(newest), statSync(join(here, 'occlusion.hlsl')).mtimeMs, statSync(join(here, 'water.hlsl')).mtimeMs, statSync(join(here, 'air.hlsl')).mtimeMs, statSync(fileURLToPath(import.meta.url)).mtimeMs);
   if (existsSync(stamp) && statSync(stamp).mtimeMs > since) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
   const includes = [join(here, 'include'), join(here, '../sky-bench/include'), kitShaders, here].flatMap((i) => ['-I', i]);
@@ -48,10 +50,48 @@ function compiled(t) {
   for (const [name, entry] of [['facing', 'BenchFacing'], ['open', 'Open'], ['smooth', 'Smooth']]) dxc(occlusion, 'ps', entry, `${name}.frag.spv`);
   const water = join(here, 'water.hlsl');
   for (const [name, entry] of [['sky', 'BenchSky'], ['water', 'BenchWater'], ['haze', 'BenchHaze']]) dxc(water, 'ps', entry, `${name}.frag.spv`);
-  for (const name of ['kit', 'tone', 'facing', 'open', 'smooth', 'sky', 'water', 'haze']) reflects[name] = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
+  for (const name of ['flame', 'smoke']) {
+    const src = airProgram(name);
+    writeFileSync(join(out, `${name}.hlsl`), src);
+    dxc(join(out, `${name}.hlsl`), 'vs', 'BenchCard', `${name}.vert.spv`);
+    dxc(join(out, `${name}.hlsl`), 'ps', 'Frag', `${name}.frag.spv`);
+  }
+  for (const name of ['kit', 'tone', 'flame', 'smoke', 'facing', 'open', 'smooth', 'sky', 'water', 'haze']) reflects[name] = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
   reflects.shadow = JSON.parse(run(t.cross, [join(out, 'shadow.vert.spv'), '--reflect'], t.env));
   writeFileSync(stamp, JSON.stringify(reflects));
   return reflects;
+}
+
+function airProgram(name) {
+  const folder = join(boat, 'Scripts/Land/Shaders'), body = passProgram(readFileSync(join(folder, Cards[name].shader), 'utf8'), Cards[name].index).text;
+  const kept = body.replace(/^\s*#include\s+"([^"]+)".*$/gm, (line, file) => (file.startsWith('Packages/') || file.endsWith('Air.hlsl') ? '' : `#include "${join(folder, file)}"`));
+  const colour = name === 'flame' ? 'float4(1.0, 1.0, 1.0, v.numbers.z)' : 'float4(v.numbers.xxx * float3(1.0, 0.99, 0.97), v.numbers.z)', uv = name === 'flame' ? 'float4(v.uv, v.numbers.xy)' : 'v.uv';
+  return `#include "air.hlsl"\n${kept}
+struct Card { float3 positionOS : POSITION; float3 numbers : NORMAL; float2 uv : TEXCOORD0; };
+Varyings BenchCard(Card v)
+{
+    Attributes a;
+    a.positionOS = float4(v.positionOS, 1.0);
+    a.color = ${colour};
+    a.uv = ${uv};
+    return Vert(a);
+}
+`;
+}
+
+function fireSheet(name) {
+  const kept = join(build, `fire-${name || 'heat'}.f32`), from = join(root, 'unity/Assets/Resources/Fire', `Fire bonfire${name ? ` ${name}` : ''}.png`);
+  if (existsSync(kept) && statSync(kept).mtimeMs > statSync(from).mtimeMs) return kept;
+  const p = readPng(readFileSync(from)), each = 3, step = p.width / FireCores, out = new Float32Array(FireCores * FireCores * 2);
+  for (let y = 0; y < FireCores; y++)
+    for (let x = 0; x < FireCores; x++)
+      for (let c = 0; c < 2; c++) {
+        let sum = 0;
+        for (let j = 0; j < step; j++) for (let i = 0; i < step; i++) sum += p.rgb[((p.height - 1 - (y * step + j)) * p.width + x * step + i) * each + c];
+        out[(y * FireCores + x) * 2 + c] = sum / (step * step * 255);
+      }
+  writeFileSync(kept, Buffer.from(out.buffer));
+  return kept;
 }
 
 function meshesOf(t, o, folder) {
@@ -61,13 +101,13 @@ function meshesOf(t, o, folder) {
     run(t.dotnet, ['build', join(here, 'Meshes'), '-c', 'Release', '-o', join(build, 'kitmeshes')], t.env);
     writeFileSync(dll, readFileSync(dll));
   }
-  if (o.scene) return void run(t.dotnet, [dll, folder, `scene:${o.place}`, o.eye.join(','), o.at.join(','), `${o.reach},${o.whole ?? 75},${o.hour}${o.film ? ',' + o.film.join(',') : ''}`, ...o.figures.map((f) => f.join(','))], t.env);
+  if (o.scene) return void run(t.dotnet, [dll, folder, `scene:${o.place}`, o.eye.join(','), o.at.join(','), `${o.reach},${o.whole ?? 75},${o.hour}${o.film ? ',' + o.film.join(',') : ''}`, ...o.figures.map((f) => f.join(',')), ...['storm', 'wind', 'sign'].filter((n) => o[n]).map((n) => `${n}=${o[n]}`)], t.env);
   run(t.dotnet, [dll, folder, o.place, o.kind, o.furniture ? 'furniture' : 'type', o.seed, o.count, o.variants ?? '-'], t.env);
 }
 
 const Samplers = {
   sampler_BaseMap: 'repeat linear', sampler_PointClamp: 'clamp nearest', sampler_point_clamp: 'clamp nearest',
-  sampler_LinearClamp: 'clamp linear', sampler_linear_clamp: 'clamp linear', sampler_LinearClampCompare: 'clamp linear compare',
+  sampler_FireSheet: 'clamp linear', sampler_FireMotion: 'clamp linear', sampler_FireRamp: 'clamp linear', sampler_LinearClamp: 'clamp linear', sampler_linear_clamp: 'clamp linear', sampler_LinearClampCompare: 'clamp linear compare',
 };
 
 class Pictures extends Sequence {
@@ -85,7 +125,7 @@ class Pictures extends Sequence {
     }
     if (depth) this.lines.push(`into ${depth}`);
     for (const [name, colour] of wipe) this.lines.push(`wipe ${name} ${colour.join(' ')}`);
-    if (draw) this.lines.push(`draw ${draw.mesh} ${draw.first} ${draw.count} ${draw.cull ? 1 : 0}`);
+    if (draw) this.lines.push(`draw ${draw.mesh} ${draw.first} ${draw.count} ${draw.cull ? 1 : 0} ${draw.blend ?? 0}`);
   }
 }
 
@@ -110,14 +150,16 @@ export function draw(o) {
   }
 }
 
-function shineOf(scene, o, light) {
+const flicker = (t, i) => 1 + 0.05 * Math.sin(t * 10.7 + i * 2.3) + 0.035 * Math.sin(t * 23.1 + i * 1.1) + 0.03 * Math.sin(t * 4.3 + i * 0.7);
+
+function shineOf(scene, o, light, seconds = 0) {
   const near = [0, 1, 2].map((i) => scene.eye[i] + 0.3 * (scene.at[i] - scene.eye[i])), from = (p) => Math.hypot(...p.map((v, i) => v - near[i]));
   const caps = [...(scene.canopies ?? [])].sort((a, b) => from(a.slice(0, 3)) - a[3] - from(b.slice(0, 3)) + b[3]).slice(0, Canopies);
   const lamps = o.lit ? [...(scene.lamps ?? [])].filter((l) => !(l.look in Glows) || l.size > 0).sort((a, b) => from(a.at) - 6 * a.size - from(b.at) + 6 * b.size).slice(0, Lamps) : [];
   const high = light.high ?? light.behind, low = light.low ?? light.behind;
   return {
     _BenchCanopies: caps.flat(), _BenchLamps: lamps.flatMap((l) => [...l.at, 4 + 7 * l.size]),
-    _BenchLampColours: lamps.flatMap((l) => [...l.colour.map((c) => (0.65 * linear(c) + 0.2) * o.lit * (0.35 + 1.5 * l.size) * (l.look === 'cap.glowmoss' ? 0.55 : 1.4)), 0]),
+    _BenchLampColours: lamps.flatMap((l, n) => [...(l.look === 'kit.homeflamehigh' ? [1, 0.42, 0.13] : l.colour).map((c) => (0.65 * linear(c) + (l.look === 'kit.homeflamehigh' ? 0.05 : 0.2)) * o.lit * (0.35 + 1.5 * l.size) * (l.look === 'cap.glowmoss' ? 0.55 : l.look === 'kit.homeflamehigh' ? 2.6 * flicker(seconds, n) : 1.4)), 0]),
     _BenchCounts: [caps.length, lamps.length, o.shade, o.wet ?? 0], _BenchHaze: [...(o.air ?? [0, 0]), ...(o.mist ?? [0, 0])],
     _BenchHigh: [...high.map(linear), 0], _BenchLow: [...low.map(linear), 0], _BenchGlow: [...(light.glow ?? [0, 0, 0]).map(linear), light.high || light.low ? 1 : 0],
   };
@@ -156,18 +198,26 @@ function drawn(o, folder) {
     return picture ? (paintings[picture] ??= Object.assign(painting(readPng(readFileSync(picture)), { firstRowOnTop: true }), { name: `painting${Object.keys(paintings).length}` })) : null;
   };
   const skins = kit.things.map((thing) => thing.skins.map((skin) => {
-    const glow = skin.look.startsWith('kit.homeflame') ? (skin.look === 'kit.homeflamelow' ? 1.15 : 0.95) : o.lit ? (Glows[Object.keys(Glows).find((k) => skin.look.startsWith(k))] ?? 0) * o.lit : 0;
+    const glow = skin.glow ? 0.022 * skin.glow * (o.lamps ?? 0) : skin.look.startsWith('kit.homeflame') ? (skin.look === 'kit.homeflamelow' ? 1.15 : 0.95) : o.lit ? (Glows[Object.keys(Glows).find((k) => skin.look.startsWith(k))] ?? 0) * o.lit : 0;
     const material = laid[skin.paint] ?? laid.Stone, painted = paintingOf(skin), missing = skin.painting === 'checker';
     const own = ['straw', 'people'].includes(skin.painting) || missing ? skin.colour.map(linear) : under(skin.colour, painted ? painted.mean : [1, 1, 1]);
     return {
       draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: !skin.twoSided && material.cull && skin.painting !== 'straw' },
       base: painted?.name ?? 'white',
       frame: skin.frame ?? -1,
+      air: skin.air,
+      flat: !skin.air && skin.look.startsWith('kit.homeflame'),
       wet: skin.look === 'water',
       lamp: skin.look.endsWith(' glow'),
       globals: { _BaseColor: [...(skin.look.startsWith('kit.homeflame') ? own.map((c) => c * 0.06) : own), 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith(' glow') ? own.map((c) => c * (o.lamps ?? 0) * (skin.look === 'lamp glow' ? 1 : 0.07)) : own.map((c) => c * glow) },
     };
   }));
+  const airs = skins.flat().filter((s) => s.air);
+  skins.forEach((all, i) => (skins[i] = all.filter((s) => !s.air && !(s.flat && airs.some((a) => a.air === 'flame')))));
+  if (airs.some((s) => s.air !== 'smoke')) {
+    for (const [name, sheet] of [['fireSheet', ''], ['fireMotion', 'motion']]) seq.texture(name, { dims: 2, width: FireCores, height: FireCores, depth: 1, mips: 1, channels: 2, wrap: 'clamp', filter: 'linear', path: fireSheet(sheet) });
+    texture('fireRamp', { width: kit.scene.ramp.length / 4, height: 1, mips: 1, data: new Float32Array(kit.scene.ramp) }, 'clamp', 'linear');
+  }
   for (const p of Object.values(paintings)) texture(p.name, p, 'repeat', ['straw', 'people'].includes(p.name) ? 'nearest' : 'linear');
   const stages = { vertices: [], triangles: [] };
   const staged = kit.things.map((thing) => {
@@ -185,6 +235,7 @@ function drawn(o, folder) {
   seq.lines.push('mesh kit vertices.bin triangles.bin', 'mesh stage stage-vertices.bin stage-triangles.bin');
 
   const shone = o.scene ? shineOf(kit.scene, o, light) : {};
+  const fireNumbers = { _FireFps: (64 / 4) * 1.6, _Cover: 0.9, _FireHot: 0.85, _FireCools: 0.6, _Soot: 0.3, _Torn: 0.08, _DayCools: 0.7, _DayTear: 0, _TowardEye: 0 };
   const steady = {
     ...shone,
     _BaseMap_ST: [1, 1, 0, 0], _Surface: 0, _PatchOn: 0, _PatchCells: [1, 1, 1, 0], _KitGroundOn: 0, _KitRooms: 0, _KitIndoorShades: [...kit.indoorShades, 0],
@@ -224,7 +275,7 @@ function drawn(o, folder) {
     }
     shadows[i].cast(frame);
     const seen = seenFrom(view);
-    const eye = { ...steady, unity_MatrixVP: seen.clip, _BenchFromClip: seen.back, _BenchForward: seen.forward, _WorldSpaceCameraPos: view.eye, _ScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h], _MainLightWorldToShadow: shadows[i].map };
+    const eye = { ...steady, ...(kit.scene && frame ? shineOf(kit.scene, o, light, kit.scene.seconds[frame]) : {}), unity_MatrixVP: seen.clip, _BenchFromClip: seen.back, _BenchForward: seen.forward, _WorldSpaceCameraPos: view.eye, _ScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h], _MainLightWorldToShadow: shadows[i].map };
     const all = [...inFrame(skins[i], frame), ...staged[i]], deep = `deep${size}`;
     if (o.occlusion) {
       all.forEach((s, k) => seq.step('facing.vert.spv', 'facing', reflects.facing, { globals: eye, outputs: [`facing${size}`], depth: deep, wipe: k ? [] : [[`facing${size}`, [0, 0, 0, 0]], [deep, [0, 0, 0, 0]]], draw: s.draw }));
@@ -244,6 +295,10 @@ function drawn(o, folder) {
       sky(`lit${size}`, 1);
       lit(`lit${size}`, deep, dry, eye, `smooth${size}`);
       for (const s of wet) seq.step('facing.vert.spv', 'water', reflects.water, { globals: { ...eye, ...air }, outputs: [`lit${size}`], depth: deep, draw: { ...s.draw, cull: false }, images: { _BenchMirror: `mirror${size}` } });
+      for (const s of inFrame(airs, frame)) seq.step(`${s.air === 'smoke' ? 'smoke' : 'flame'}.vert.spv`, s.air === 'smoke' ? 'smoke' : 'flame', reflects[s.air === 'smoke' ? 'smoke' : 'flame'], {
+        globals: { ...eye, _EffectTime: kit.scene.seconds[frame] + 100, _EffectLoop: 0, _Tint: [1, 1, 1, 1], _FogThrough: 0, _FogLook: [0, 0, 0, 0], ...fireNumbers, _FireLayer: s.air === 'licks' ? 1 : 0, _FireFps: fireNumbers._FireFps * (s.air === 'licks' ? 1.35 : 1) },
+        outputs: [`lit${size}`], depth: deep, draw: { ...s.draw, cull: false, blend: Cards[s.air].blend }, images: { _BenchFacings: `facing${size}`, _FireSheet: 'fireSheet', _FireMotion: 'fireMotion', _FireRamp: 'fireRamp' },
+      });
       seq.step('whole.vert.spv', 'haze', reflects.haze, { globals: { ...eye, ...air }, outputs: [`hazed${size}`], images: { _BenchLit: `lit${size}`, _BenchFacings: `facing${size}` } });
     }
     seq.target(name, view.width, view.height);
@@ -319,6 +374,7 @@ const usage = `usage, from the repository's root:
        [--zenith r,g,b] [--haze metres] [--lamps brightness (the glows themselves, with a bloom)]
        [--lit 1 (its lamps and what glows)] [--shade 0.22 (the least of the sky under a cap)] [--haze metres,from] [--high r,g,b --low r,g,b --glow r,g,b (the sky)] [--whole 75 (metres drawn whole)] [--fine 1 (a draft)]
        [--hour morning|day|evening|19.3 (the home village's people)] [--film frames,a second,from (seconds after the hour)] [--wet 0.8 (after rain)] [--mist high,metres (lying low)] [--sea r,g,b,r,g,b,metres (shallow, deep, how far down it clears)]
+       [--storm -300 (the home village so many seconds before a storm's first gust; 700,600: 700 s after it, the wind lasting 600)] [--wind x,z (the smoke's)] [--sign sail|smoke|dark|red|none (the storm signs tried)]
        [--size] [--fov] [--sun] and the rest of the light: a whole settlement on its ground (x, z the ground's metres, up from the ground or water)
   node tools/kit-bench/bench.mjs beside <ours.png> <kept picture> <out.png> [--part left,top,right,bottom] [--kept-part left,top,right,bottom]
        (the parts as shares of each picture, 0 to 1)`;
@@ -344,7 +400,7 @@ export function sceneOptions(args) {
     const i = rest.indexOf(`--${name}`);
     return i < 0 ? usual : rest.splice(i, 2)[1];
   };
-  const hours = { morning: 7.3, day: 10.2, evening: 19 }, said = taken('hour', 'day'), hour = hours[said] ?? Number(said), film = taken('film', '').split(',').map(Number), wet = Number(taken('wet', 0)), sea = taken('sea', '').split(',').map(Number), mist = taken('mist', '').split(',').map(Number);
+  const hours = { morning: 7.3, day: 10.2, evening: 19 }, said = taken('hour', 'day'), hour = hours[said] ?? Number(said), film = taken('film', '').split(',').map(Number), wet = Number(taken('wet', 0)), sea = taken('sea', '').split(',').map(Number), mist = taken('mist', '').split(',').map(Number), storm = taken('storm', ''), wind = taken('wind', ''), sign = taken('sign', '');
   if (!(hour >= 0 && hour <= 24) || ![1, 3].includes(film.length) || film.some((n) => !Number.isFinite(n)) || !(wet >= 0) || ![1, 7].includes(sea.length) || ![1, 2].includes(mist.length)) throw new Error(usage);
   let lamps = 0;
   const l = rest.indexOf('--lamps');
@@ -353,7 +409,7 @@ export function sceneOptions(args) {
   if (rest.length < 3 || figures.some((f) => f.length < 2 || f.length > 3 || f.some((n) => !Number.isFinite(n))) || !(reach > 0)) throw new Error(usage);
   const o = options([rest[0], rest[1], rest[2], ...rest.slice(3)]);
   if (!o.eye) throw new Error('a scene needs --eye x,up,z and --at x,up,z (up from the ground or the water)');
-  return { ...o, scene: true, figures, reach, zenith, haze, air, lamps, hour, film: film.length === 3 ? film : null, wet, sea: sea.length === 7 ? sea : null, mist: mist.length === 2 ? mist : null };
+  return { ...o, scene: true, figures, reach, zenith, haze, air, lamps, hour, storm, wind, sign, film: film.length === 3 ? film : null, wet, sea: sea.length === 7 ? sea : null, mist: mist.length === 2 ? mist : null };
 }
 
 export function options(args) {

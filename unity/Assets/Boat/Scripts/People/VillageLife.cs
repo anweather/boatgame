@@ -28,6 +28,7 @@ public sealed class LiveStay
     public Vector3[] path;
     public float[] along;
     public string going = "walking";
+    public bool backward;
 
     public bool Walks => post == null;
     public float Metres => along == null ? 0f : along[along.Length - 1];
@@ -245,7 +246,7 @@ public sealed class VillageLife
             n.act = PersonActs.Of(stay.going);
             float gone = (t - stay.from) * stay.Pace;
             n.at = Along(stay, gone, out var way);
-            n.turn = Degrees(way);
+            n.turn = Degrees(way) + (stay.backward ? 180f : 0f);
             n.actTime = gone / (StrideMetres * p.frame.share) * n.act.seconds;
             return n;
         }

@@ -63,7 +63,7 @@ typedef struct
     int pipeline, depth, mesh;
     int compute, mipsOf;
     uint32_t groups[3];
-    uint32_t first, count, cull, wipeCount;
+    uint32_t first, count, cull, blend, wipeCount;
     Wipe wipes[MOST_OUTPUTS];
     VkFramebuffer framebuffer;
 } Pass;
@@ -71,7 +71,7 @@ typedef struct
 typedef struct
 {
     char vert[128], frag[128];
-    uint32_t outputCount, width, height, pushSize, cull;
+    uint32_t outputCount, width, height, pushSize, cull, blend;
     int meshed, deep, compute;
     VkFormat formats[MOST_OUTPUTS];
     VkDescriptorSetLayout setLayout;
@@ -347,7 +347,7 @@ static int PipelineFor(Pass *p)
     {
         Pipeline *q = &pipelines[i];
         if (!strcmp(q->vert, p->vert) && !strcmp(q->frag, p->frag) && q->outputCount == p->outputCount && q->width == first->width && q->height == first->height
-            && q->pushSize == p->pushSize && q->meshed == (p->mesh >= 0) && q->deep == (p->depth >= 0) && q->cull == p->cull && q->compute == p->compute && !strcmp(q->layoutKey, key))
+            && q->pushSize == p->pushSize && q->meshed == (p->mesh >= 0) && q->deep == (p->depth >= 0) && q->cull == p->cull && q->blend == p->blend && q->compute == p->compute && !strcmp(q->layoutKey, key))
             return (int)i;
     }
     if (pipelineCount == MOST_PIPELINES) Refuse("too many pipelines", p->frag);
@@ -362,6 +362,7 @@ static int PipelineFor(Pass *p)
     q->meshed = p->mesh >= 0;
     q->deep = p->depth >= 0;
     q->cull = p->cull;
+    q->blend = p->blend;
     q->compute = p->compute;
     VkShaderStageFlags stagesRead = p->compute ? VK_SHADER_STAGE_COMPUTE_BIT : VK_SHADER_STAGE_FRAGMENT_BIT | VK_SHADER_STAGE_VERTEX_BIT;
 
@@ -394,7 +395,8 @@ static int PipelineFor(Pass *p)
         attachments[i] = (VkAttachmentDescription){ 0, q->formats[i], VK_SAMPLE_COUNT_1_BIT, VK_ATTACHMENT_LOAD_OP_LOAD, VK_ATTACHMENT_STORE_OP_STORE,
                                                     VK_ATTACHMENT_LOAD_OP_DONT_CARE, VK_ATTACHMENT_STORE_OP_DONT_CARE, VK_IMAGE_LAYOUT_GENERAL, VK_IMAGE_LAYOUT_GENERAL };
         refs[i] = (VkAttachmentReference){ i, VK_IMAGE_LAYOUT_GENERAL };
-        blends[i] = (VkPipelineColorBlendAttachmentState){ .colorWriteMask = 0xF };
+        blends[i] = (VkPipelineColorBlendAttachmentState){ .blendEnable = p->blend != 0, .srcColorBlendFactor = p->blend == 2 ? VK_BLEND_FACTOR_SRC_ALPHA : VK_BLEND_FACTOR_ONE, .dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA, .colorBlendOp = VK_BLEND_OP_ADD,
+                                                              .srcAlphaBlendFactor = VK_BLEND_FACTOR_ZERO, .dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE, .alphaBlendOp = VK_BLEND_OP_ADD, .colorWriteMask = 0xF };
     }
     uint32_t attached = p->outputCount;
     VkAttachmentReference deep = { attached, VK_IMAGE_LAYOUT_GENERAL };
@@ -412,7 +414,7 @@ static int PipelineFor(Pass *p)
     VkVertexInputAttributeDescription corners[3] = { { 0, 0, VK_FORMAT_R32G32B32_SFLOAT, 0 }, { 1, 0, VK_FORMAT_R32G32B32_SFLOAT, 12 }, { 2, 0, VK_FORMAT_R32G32_SFLOAT, 24 } };
     VkPipelineVertexInputStateCreateInfo vertexInput = { VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO, .vertexBindingDescriptionCount = q->meshed ? 1 : 0, .pVertexBindingDescriptions = &corner,
                                                          .vertexAttributeDescriptionCount = q->meshed ? 3 : 0, .pVertexAttributeDescriptions = corners };
-    VkPipelineDepthStencilStateCreateInfo depthTest = { VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO, .depthTestEnable = q->deep, .depthWriteEnable = q->deep, .depthCompareOp = VK_COMPARE_OP_GREATER_OR_EQUAL };
+    VkPipelineDepthStencilStateCreateInfo depthTest = { VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO, .depthTestEnable = q->deep, .depthWriteEnable = q->deep && !q->blend, .depthCompareOp = VK_COMPARE_OP_GREATER_OR_EQUAL };
     VkPipelineInputAssemblyStateCreateInfo assembly = { VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO, .topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST };
     VkViewport viewport = { 0, 0, (float)q->width, (float)q->height, 0, 1 };
     VkRect2D scissor = { { 0, 0 }, { q->width, q->height } };
@@ -544,7 +546,7 @@ static void ReadManifest(void)
             }
             else if (!strcmp(kind, "draw"))
             {
-                if (sscanf(line, "%*s %63s %u %u %u", name, &p->first, &p->count, &p->cull) != 4) Refuse("bad line", line);
+                if (sscanf(line, "%*s %63s %u %u %u %u", name, &p->first, &p->count, &p->cull, &p->blend) < 4) Refuse("bad line", line);
                 p->mesh = MeshNamed(name);
             }
             else if (p->bindCount + 1 > MOST_BINDS) Refuse("too many binds", line);
