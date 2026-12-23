@@ -19,9 +19,11 @@ public readonly struct AskSeed
     public readonly int worldSeed, place, day, slot, most;
     public readonly AskPace pace;
     public readonly float withinKm;
+    readonly System.Func<string, int> stock;
 
-    public AskSeed(int worldSeed, int place, int day, int slot, AskPace pace = null, float withinKm = float.PositiveInfinity, int most = int.MaxValue)
+    public AskSeed(int worldSeed, int place, int day, int slot, AskPace pace = null, float withinKm = float.PositiveInfinity, int most = int.MaxValue, System.Func<string, int> stock = null)
     {
+        this.stock = stock;
         this.most = most;
         this.withinKm = withinKm;
         this.worldSeed = worldSeed;
@@ -31,7 +33,11 @@ public readonly struct AskSeed
         this.pace = pace ?? AskPace.Default;
     }
 
-    public AskSeed AtMost(int count) => new(worldSeed, place, day, slot, pace, withinKm, count);
+    public AskSeed AtMost(int count) => new(worldSeed, place, day, slot, pace, withinKm, count, stock);
+
+    public int Stock(string good) => stock == null ? 0 : stock(good);
+
+    public bool Lacks(string good) => Stock(good) <= Trader.LeavesStock;
 
     public int Count(int drawn) => System.Math.Max(1, System.Math.Min(most, drawn));
 
@@ -99,10 +105,11 @@ public sealed class FetchAsk : Archetype
 
     public override Ask Make(AskSeed s, IAskWorld w)
     {
-        int from = Elsewhere(s, w, 1, p => w.GoodsOf(p).Length > 0);
+        int from = Elsewhere(s, w, 1, p => System.Array.Exists(w.GoodsOf(p), s.Lacks));
         if (from < 0) return null;
-        string good = s.Pick(w.GoodsOf(from), 2);
+        string good = s.Pick(System.Array.FindAll(w.GoodsOf(from), s.Lacks), 2);
         int n = s.Count(3 + (int)(s.U(3) * 8f));
+        if (n <= s.Stock(good)) return null;
         var a = New(s, $"Bring me {n} {good}.", Goods.Value(good) * n * 3 / 2 + Trip(s, w, s.place, from));
         a.steps.Add(S(DeedKind.Gave, good, s.place, n));
         return a;

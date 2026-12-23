@@ -38,9 +38,10 @@ and paid through `Talker`'s `Journal`, purse and town's chest) and the chart rea
   only at the ask's `PaysAt`: the asker's place, or for a carry or a ferry where it is delivered, K29), `Standing(place)`
   (each paid ask's `standingGot`, its standing times `standingTimes` when paid, and `standingThere` for the place a
   delivery reached, `deliveredStanding`).
-- **`AskTerms`** (#1554, the last argument of `AskBoard.For`): the
+- **`AskTerms`** (#1554, the last argument of `AskBoard.For`; `Economy.BoardTerms(place, boat)` makes a place's): the
   `boat` the crew has (#1641: the first three asks lie within its reach, `AskPace.ReachKm`; told no boat, any distance
-  and a raft's kinds), only these `kinds`, `mostEach` of a thing (`mostOf` a kind), and
+  and a raft's kinds), the place's own `stock` of a good (#1642: it fetches nothing it has more than
+  `Trader.LeavesStock` of, as its stall would sell it), only these `kinds`, `mostEach` of a thing (`mostOf` a kind), and
   `covers`: an ask its giver cannot pay is made again for one fewer, until it can or is not offered. `Economy.paysInKind`
   false: coins alone. `Journal.GiveUp`, and `PutAway` (a settled ask goes, its standing kept in `standings`).
 - **`Hoard`** (`Purse`, `Strongbox`, `Chest`): all-or-nothing moves; `WashedUp()` takes half a purse and returns what

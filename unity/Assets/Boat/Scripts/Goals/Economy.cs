@@ -234,6 +234,8 @@ public sealed class Economy
         return sum;
     }
 
+    public AskTerms BoardTerms(int place, AskBoat boat) => new() { boat = boat, stock = good => At(place)?.Stock(good) ?? 0 };
+
     public int Claim(Journal journal, Ask ask, int at, Hoard into)
     {
         var s = At(ask.giver);
