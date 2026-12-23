@@ -1,0 +1,12 @@
+# #1208: three made islands of seed 1 abeam of the sand the trial lays, from the deck (3 m up) and a ship's wheel (6.7 m up), 300 m and 1 km off it, in a clear sky: the green downs' spit (214 m, running west-south-west, to the left), the singing bamboo's spit (186 m, running east-south-east, to the right) and the small palm twins' bar (88 m, between their two halves).
+# off: node tools/views/views.mjs tools/views/far/e1208-sand-spits-views.txt <folder>/off --game -made-islands
+# on:  node tools/views/views.mjs tools/views/far/e1208-sand-spits-views.txt <folder>/on --game -made-islands --game -sand-spits
+# name  hour  place  yaw  pitch  fov  weather  with  near
+e1208-downs-deck300m  12  xyz:35239,3,11674  340  -1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1208-downs-wheel300m  12  xyz:35239,6.7,11674  340  -1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1208-downs-deck1km  12  xyz:35478,3,11016  340  0  30  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1208-downs-wheel1km  12  xyz:35478,6.7,11016  340  0  30  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1208-downs-wheel300m-evening  17  xyz:35239,6.7,11674  340  -1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1208-bamboo-wheel300m  12  xyz:36291,6.7,-24858  16  -1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1208-twins-deck300m  12  xyz:24215,3,-23829  314  -1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1208-twins-wheel300m  12  xyz:24215,6.7,-23829  314  -1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -

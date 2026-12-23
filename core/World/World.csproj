@@ -242,6 +242,7 @@
     <Compile Include="$(Game)Boats/BoatKeepings.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/BoatStep.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/WaterFaces.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/WindOverLand.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LaneFaces.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/HullWaterParameters.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/OpenSea.cs" Link="Game/%(Filename)%(Extension)" />

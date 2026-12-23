@@ -538,6 +538,7 @@ public sealed class MadeIslands : IIslandSource
                 list.Add(p);
             }
             w.sites = WorldSites.Make(worldSeed, placed);
+            IslandTrials.Ask(worldSeed, placed, w.sites);
             worlds[worldSeed] = w;
             return w;
         }

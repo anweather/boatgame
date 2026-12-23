@@ -105,3 +105,49 @@ one twin with its bar: is the pale tongue seen, and does it say which side is th
 is: behind a recipe flag in `IslandShape`, the spit and the bar as here (the bar only on twins, kept clear of the
 reef's gap), and `IslandCheck.Landings` fixed so a ring landable but for lone rays is one landing. The spit's
 shallows are a grounding danger with its own warning sign, the pale water, as the rules ask.
+
+## The game half
+
+Built on 2026-12-22 behind the switch `-sand-spits` (off by default), with made islands (`-made-islands`).
+
+**The files:**
+- `unity/Assets/Boat/Scripts/IslandMaker/SandSpits.cs`: the spit and the bar as the trial had them, every number from
+  the island's seed.
+- `unity/Assets/Boat/Scripts/IslandMaker/IslandTrials.cs`: which islands are asked. Once a world's islands are placed
+  and its cities chosen, each island of 300 m or less, and each twin island, that is not a city's gets the steady belt
+  wind at its place written in its recipe. An island is fitted as it was first, so it is the same island on or off.
+- `IslandShape.Natural` lays the sand over the island's own ground, `BeachAt` calls it beach. The belt wind reaches the
+  island maker through `WindOverLand.Steady`, filled by `PlanFacesFilled`. It is the wind of the world's seed at the
+  default pace, so every machine in a crew makes the same sand.
+- The island cache needs no tag of its own: its key is made of every number of the recipe, the sand's wind now among
+  them.
+- `core/Tests.Islandmaker/SandSpitsTests.cs` and `core/Tests.Islandmaker/IslandTrialsTests.cs`.
+
+**The landing check's fault is mended already.** The trial met a ring of shore landable but for lone rays that gave no
+landing at all. `IslandCheck.Landings` on develop now gives that ring one landing (B486), so nothing in the check was
+touched and nothing more is needed of it. The sand is still left off an island where it would take away any landing, or
+shut a reef's gap, or fail the checks: with the check as it is now that was 13 landings on 13 of 1,940 islands of
+seeds 1 to 4.
+
+**Numbers**, 12 islands from each of seeds 1 to 20, 240 in all:
+- 197 have a spit and all 24 twins have a bar; 38 are left as they were (most have no low shore downwind).
+- Landings 1,002 before and 1,064 after, none gone. All 57 reef gaps that were a way in still are.
+- The middle of the pale water is 33 degrees off downwind on average, 88 before, and within 30 degrees on 55% of the
+  islands with a spit, 15% before.
+- 40 of the 240 settled whole, those with no sand left out: every one passes its checks, no way is lost to it or over
+  its grade.
+- Off, the ground of every island of seeds 1 to 20 but the grown city islands (10,575 of them, sampled on 25 x 25
+  points: height, shore, beach, cliff, reef, kind of ground) is develop's to the bit. A test holds seed 1's.
+- **Time:** reading an island's ground costs about 5% more. Fitting and settling an island takes about 22% longer (828 ms
+  to 1,013 ms in the tests' slow build): nearly all of it is making and checking the island a second time, once without
+  the sand and once with, which a kept feature could do in one.
+
+**How to see it:** `tools/views/far/e1208-sand-spits-views.txt`, eight views of three islands of seed 1, its two
+commands at its top. `e1208-downs-wheel300m` should show it best: a 214 m spit where the water was 8 m deep.
+`e1208-downs-deck1km` asks the harder question.
+
+**Owed before the switch may go on by default:** the user's word on the pictures; the island made and checked once and
+not twice; the spit's shallows judged as a grounding danger. `tools/work/prototypes.txt` names the experiments' own task
+(#1101) for it as a stand-in, since no tidy-up issue is filed yet.
+
+**Verdict: pending the Mac's pictures.**

@@ -9,6 +9,7 @@ public static class PlanFacesFilled
     {
         IslandsSeen.Fill(new PlanSeen());
         SkyFaces.FillPlan(new SkyPlan());
+        WindOverLand.Steady = (seed, at) => new WindBelts(seed).Wind(at);
     }
 
     static IslandPlan Of(IslandSeen island) => (IslandPlan)island.plan;

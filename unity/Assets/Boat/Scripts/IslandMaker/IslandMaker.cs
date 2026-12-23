@@ -13,6 +13,7 @@ public static class IslandMaker
 
     public static IslandShape Fitted(IslandRecipe recipe, out int tries)
     {
+        if (IslandTrials.Asked(recipe)) return IslandTrials.Fitted(recipe, out tries);
         if (recipe.Grown)
         {
             tries = 1;

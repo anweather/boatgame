@@ -216,6 +216,7 @@ public static class CommandLine
         new("-sail-in-measure", "measure", "off"),
         new("-sail-in-save", "measure", "off"),
         new("-sail-in-ship", "city", "off"),
+        new("-sand-spits", "islandmaker", "off: a made island's sand ends at its outline, no spit off its downwind point and no bar between a twin's lobes", "#1208"),
         new("-save-folder", "world", "unset: BOAT_SAVE_FOLDER, else the game's folder"),
         new("-scene", "measure", "unset: the game's first scene"),
         new("-sea-drift", "sea", "off: the water as before", "#1130"),
