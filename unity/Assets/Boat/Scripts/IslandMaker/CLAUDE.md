@@ -46,6 +46,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `building.At(since)`, `first` as the eye shows it, `racked` (leaning, falls to the second wind), `worseAt`; `palm.second`; people cross to `across` in the
   eye; `late` (`HomeLate`, null on 8 of 60 seeds) is the old one to run for: `run`, `back`, `pace`, `Helped`, `Alone`, `AtFetched(since)`.
   `HomeVillageRuinTests`; tool `home-ruin <folder> [seed]`.
+- **What the storm leaves to be seen** (S10): `HomeVillageAfter.Of(plan, ruin, eye, palms)`: `stood` (each house's recipe less what `HomeBroken` took), `lain`
+  (each torn thing and its house), `Between` (what stands and lies between), `Way` a walk round it; `HomeFallen` how a thing lies, `HomeClear` where it may, `HomeMorning`
+  what each person does. Places `home-village-after`, `home-village-eye`. `HomeVillageAfterTests`.
 
 - **The ground a settlement's maker is handed** (C162, D56's step 2): `ISettlementGround` (`City/Grounds/SettlementGround.cs`:
   the height, the water and its level, where it is wet, its look, a seed, the bounds and the site's marks, `SiteMarks`;

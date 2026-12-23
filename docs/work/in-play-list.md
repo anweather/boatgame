@@ -92,6 +92,15 @@ frames. One piece of work can still be longer than that by itself. If islands co
 4. The voice: the one talked to hears the surf go softer, the other does not.
 5. Save with two, load with two. The save is version 37 (36 keeps what the villagers have said, 37 the ship's story): an older Boat refuses it.
 
+## The great storm over home (`-storm-over-home`, in `-all-new`; seen in no running game yet)
+
+1. Debug page, "The great storm: strikes in 5 minutes": they go up the hill with baskets. Count twenty-four in the lee. Look back from the crest at each flash.
+2. Stay in the village instead: the wind leans, throws, and at the third fall one wakes under the hill.
+3. "The morning after": walk from the spring to the dock. Nothing in the air, nothing through anything; walk in and out of what stands. Raise a hand to Sugon.
+4. Watch for a hitch the day before it strikes, when the village's houses are drawn anew. Read the cost lines before and after.
+5. Save in the signs, in the storm and after, and load each. A friend who joins the morning after sees the same ruin.
+6. Known: the dock's open deck still holds a body on its old planks.
+
 ## In the branch, but nothing to look at yet
 
 - The ordinary islands' farmsteads, hamlets and villages (`-island-homes`): laid and tested, drawn by nothing in the game.
