@@ -285,7 +285,7 @@ public static class HomeParts
         }
     }
 
-    public static void Fire(KitRecipe r, Vector3 at, float wide, int seed, bool burning = true)
+    public static void Fire(KitRecipe r, Vector3 at, float wide, int seed, bool burning = true, float flames = 1f)
     {
         Boulders(r, s => at + Way(s / (wide * 0.5f) * Mathf.Rad2Deg) * (wide * 0.5f), Mathf.PI * wide * 0.98f, wide * 0.24f, seed, CityLooks.OldCoral);
         r.Begin(KitPart.Floor, CityLooks.Soot);
@@ -297,14 +297,14 @@ public static class HomeParts
         }
         if (!burning) return;
         var g = new Grown(r);
-        for (int k = 0; k < 9; k++)
+        for (int k = 0; k < 15; k++)
         {
-            float a = 137f * k, high = wide * (0.55f + 0.5f * U(seed, k, 7873)) * (k == 0 ? 1.25f : 1f);
-            var foot = at + Way(a) * (wide * 0.15f * (k == 0 ? 0f : 1f)) + Vector3.up * 0.08f;
+            float a = 137f * k, high = flames * wide * (0.45f + 0.5f * U(seed, k, 7873)) * (k == 0 ? 1.25f : 1f);
+            var foot = at + Way(a) * (wide * 0.055f * Mathf.Sqrt(k) * (k == 0 ? 0f : 1f)) + Vector3.up * 0.08f;
             var bend = Way(a + 70f) * (wide * 0.12f);
-            g.Tube(new[] { foot, foot + Vector3.up * (high * 0.35f) + bend * 0.4f, foot + Vector3.up * (high * 0.7f) - bend * 0.3f, foot + Vector3.up * high + bend * 0.5f }, t => wide * 0.13f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.25f + 0.75f * t)) + 0.004f, 6, (_, j) => j < 2 ? CityLooks.HomeFlameLow : CityLooks.HomeFlameHigh);
+            g.Tube(new[] { foot, foot + Vector3.up * (high * 0.35f) + bend * 0.4f, foot + Vector3.up * (high * 0.7f) - bend * 0.3f, foot + Vector3.up * high + bend * 0.5f }, t => wide * 0.095f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.25f + 0.75f * t)) + 0.004f, 8, (_, j) => j < 2 ? CityLooks.HomeFlameLow : CityLooks.HomeFlameHigh);
         }
-        r.Glow(SolidShape.Round, CityLooks.Glow, at + Vector3.up * (wide * 0.45f), new Vector3(wide * 0.34f, wide * 0.42f, wide * 0.34f), Quaternion.identity);
+        r.Glow(SolidShape.Round, CityLooks.Glow, at + Vector3.up * (wide * 0.45f * flames), new Vector3(wide * 0.34f, wide * 0.42f * flames, wide * 0.34f), Quaternion.identity);
     }
 
     public static void Seat(KitRecipe r, Vector3 at, float turn, float half, float thick, int seed)

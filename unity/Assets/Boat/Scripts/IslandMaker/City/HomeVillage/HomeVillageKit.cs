@@ -86,6 +86,7 @@ public static class HomeVillageKit
         if (h.raise == HomeRaise.Stilts) Stilts(r, plan, h, rim, under, seed);
         else Stones(r, h, rim, under, seed);
         Within(r, h, rim, roof, seed);
+        HomeInsides.Lay(r, plan, h, rim);
         Finial(r, roof, trade, seed);
         Entry(r, h, rim);
         r.Block(SolidShape.Box, CityLooks.Plait, new Vector3(-w * 0.95f, 0f, -d * 0.95f), new Vector3(w * 0.95f, top, d * 0.95f));
@@ -186,7 +187,7 @@ public static class HomeVillageKit
         r.Begin(KitPart.Beam, CityLooks.DarkWood);
         foreach (float z in new[] { -h.deep * 0.2f, h.deep * 0.2f }) HomeParts.Bar(r, CityLooks.DarkWood, new Vector3(-h.wide * 0.47f, y, z), new Vector3(h.wide * 0.47f, y, z), 0.13f);
         if (h.Round) foreach (float x in new[] { -beam, beam }) HomeParts.Bar(r, CityLooks.DarkWood, new Vector3(x, y + 0.12f, -h.deep * 0.4f), new Vector3(x, y + 0.12f, h.deep * 0.4f), 0.11f);
-        if (h.HasHearth) HomeParts.Fire(r, new Vector3(0f, 0.01f, 0f), 0.72f, seed, true);
+        if (h.HasHearth) HomeParts.Fire(r, new Vector3(0f, 0.01f, 0f), 0.72f, seed, true, 0.5f);
         HomeParts.Lamp(r, new Vector3(h.wide * 0.18f, y, -h.deep * 0.2f), 0.42f, seed, 1f);
         r.Begin(KitPart.Tub, CityLooks.GourdSkin);
         for (int k = 0; k < 3; k++)
@@ -195,22 +196,6 @@ public static class HomeVillageKit
             HomeParts.Bar(r, CityLooks.Rope, hang, hang + Vector3.down * (0.3f + 0.1f * k), 0.02f, SolidShape.Box);
             r.Add(SolidShape.Dome, CityLooks.GourdSkin, hang + Vector3.down * (0.42f + 0.1f * k), new Vector3(0.22f, 0.26f, 0.22f), Quaternion.Euler(180f, 0f, 0f));
             r.Add(SolidShape.Cone, CityLooks.GourdSkin, hang + Vector3.down * (0.36f + 0.1f * k), new Vector3(0.14f, 0.18f, 0.14f), Quaternion.identity);
-        }
-        switch (h.household.trade)
-        {
-            case HomeTrade.Fisher:
-            case HomeTrade.NetMender:
-                HomeParts.Net(r, new Vector3(-h.wide * 0.36f, y - 0.05f, -h.deep * 0.2f), new Vector3(h.wide * 0.1f, y - 0.05f, -h.deep * 0.2f), 0.5f, 0.24f, seed, 0.17f);
-                break;
-            case HomeTrade.Weaver:
-                for (int k = 0; k < 4; k++) StiltParts.Hung(r, new Vector3(-h.wide * 0.38f + 0.5f * k, y + 0.05f, -h.deep * 0.2f), new Vector3(-h.wide * 0.38f + 0.5f * k + 0.38f, y + 0.05f, -h.deep * 0.2f), 0.62f, k % 2 == 0 ? CityLooks.Pandanus : k == 1 ? CityLooks.Saffron : CityLooks.Indigo, seed + k, 0.03f, 3);
-                break;
-            case HomeTrade.Grower:
-                for (int k = 0; k < 5; k++) HomeParts.Bar(r, k % 2 == 0 ? CityLooks.LeafDeep : CityLooks.Saffron, new Vector3(-0.2f + 0.3f * k, y, h.deep * 0.2f), new Vector3(-0.2f + 0.3f * k, y - 0.45f, h.deep * 0.2f), 0.1f, SolidShape.Cone);
-                break;
-            case HomeTrade.Boatwright:
-                foreach (float x in new[] { -0.3f, 0f, 0.3f }) StiltParts.Slat(r, CityLooks.HomeStraw, new Vector3(-h.wide * 0.36f, y + 0.12f, x - 0.1f), new Vector3(h.wide * 0.3f, y + 0.12f, x), 0.14f, 0.04f, Vector3.up);
-                break;
         }
     }
 

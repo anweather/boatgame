@@ -58,6 +58,16 @@
    "wet": 0.75,
    "mist": "2.2,34",
    "sea": "0.42,0.68,0.66,0.12,0.30,0.38,3.4"
+  },
+  "in-noon": {
+   "sun": "60,150",
+   "sun-strength": 1.75,
+   "behind": "0.70,0.82,0.90",
+   "zenith": "0.20,0.44,0.75",
+   "haze": 3200,
+   "shade": 0.72,
+   "sea": "0.30,0.78,0.72,0.03,0.24,0.36,3.4",
+   "lit": 1.1
   }
  },
  "views": [
@@ -74,8 +84,9 @@
     14,
     868.81
    ],
-   "fov": 30,
-   "light": "noon"
+   "fov": 26,
+   "light": "noon",
+   "reach": 470
   },
   {
    "name": "1-from-the-sea-low-sun",
@@ -90,8 +101,9 @@
     14,
     868.81
    ],
-   "fov": 30,
-   "light": "low-sun"
+   "fov": 26,
+   "light": "low-sun",
+   "reach": 470
   },
   {
    "name": "1-from-the-sea-dusk",
@@ -106,8 +118,9 @@
     14,
     868.81
    ],
-   "fov": 30,
-   "light": "dusk"
+   "fov": 26,
+   "light": "dusk",
+   "reach": 470
   },
   {
    "name": "2-coming-in-noon",
@@ -209,240 +222,448 @@
    "name": "4-the-fire-noon",
    "key": "home-village",
    "eye": [
-    1293.44,
+    1294.02,
     1.65,
-    862.5
+    866.54
    ],
    "at": [
-    1281.98,
-    2.0,
-    868.38
+    1282.07,
+    2.5,
+    867.79
    ],
-   "fov": 68,
+   "fov": 70,
    "light": "noon"
   },
   {
    "name": "4-the-fire-low-sun",
    "key": "home-village",
    "eye": [
-    1293.44,
+    1294.02,
     1.65,
-    862.5
+    866.54
    ],
    "at": [
-    1281.98,
-    2.0,
-    868.38
+    1282.07,
+    2.5,
+    867.79
    ],
-   "fov": 68,
+   "fov": 70,
    "light": "low-sun"
   },
   {
    "name": "4-the-fire-dusk",
    "key": "home-village",
    "eye": [
-    1293.44,
+    1294.02,
     1.65,
-    862.5
+    866.54
    ],
    "at": [
-    1281.98,
-    2.0,
-    868.38
+    1282.07,
+    2.5,
+    867.79
    ],
-   "fov": 68,
+   "fov": 70,
    "light": "dusk"
   },
   {
    "name": "5-net-lane-noon",
    "key": "home-village",
    "eye": [
-    1278.41,
+    1281.01,
     1.65,
-    884.52
+    884.73
    ],
    "at": [
-    1291.27,
-    1.8,
-    886.45
+    1291.25,
+    1.75,
+    886.55
    ],
-   "fov": 66,
+   "fov": 70,
    "light": "noon"
   },
   {
    "name": "5-net-lane-low-sun",
    "key": "home-village",
    "eye": [
-    1278.41,
+    1281.01,
     1.65,
-    884.52
+    884.73
    ],
    "at": [
-    1291.27,
-    1.8,
-    886.45
+    1291.25,
+    1.75,
+    886.55
    ],
-   "fov": 66,
+   "fov": 70,
    "light": "low-sun"
   },
   {
    "name": "5-net-lane-dusk",
    "key": "home-village",
    "eye": [
-    1278.41,
+    1281.01,
     1.65,
-    884.52
+    884.73
    ],
    "at": [
-    1291.27,
-    1.8,
-    886.45
+    1291.25,
+    1.75,
+    886.55
    ],
-   "fov": 66,
+   "fov": 70,
    "light": "dusk"
   },
   {
    "name": "6-family-yard-noon",
    "key": "home-village",
    "eye": [
-    1296.71,
+    1293.04,
     1.65,
-    859.78
+    859.91
    ],
    "at": [
-    1291.22,
-    1.3,
-    852.23
+    1296.86,
+    1.35,
+    853.73
    ],
-   "fov": 66,
+   "fov": 68,
    "light": "noon"
   },
   {
    "name": "6-family-yard-low-sun",
    "key": "home-village",
    "eye": [
-    1296.71,
+    1293.04,
     1.65,
-    859.78
+    859.91
    ],
    "at": [
-    1291.22,
-    1.3,
-    852.23
+    1296.86,
+    1.35,
+    853.73
    ],
-   "fov": 66,
+   "fov": 68,
    "light": "low-sun"
   },
   {
    "name": "6-family-yard-dusk",
    "key": "home-village",
    "eye": [
-    1296.71,
+    1293.04,
     1.65,
-    859.78
+    859.91
    ],
    "at": [
-    1291.22,
-    1.3,
-    852.23
+    1296.86,
+    1.35,
+    853.73
    ],
-   "fov": 66,
+   "fov": 68,
    "light": "dusk"
   },
   {
-   "name": "7-inside-noon",
+   "name": "7-inside-growers-in-noon",
    "key": "home-village",
    "eye": [
-    1272.69,
-    1.5,
-    857.39
+    1272.73,
+    1.35,
+    857.09
    ],
    "at": [
-    1278.44,
-    0.9,
-    861.34
+    1278.34,
+    1.0,
+    861.93
    ],
    "fov": 74,
-   "light": "noon"
+   "light": "in-noon"
   },
   {
-   "name": "7-inside-low-sun",
+   "name": "7-inside-growers-low-sun",
    "key": "home-village",
    "eye": [
-    1272.69,
-    1.5,
-    857.39
+    1272.73,
+    1.35,
+    857.09
    ],
    "at": [
-    1278.44,
-    0.9,
-    861.34
+    1278.34,
+    1.0,
+    861.93
    ],
    "fov": 74,
    "light": "low-sun"
   },
   {
-   "name": "7-inside-dusk",
+   "name": "7-inside-growers-dusk",
    "key": "home-village",
    "eye": [
-    1272.69,
-    1.5,
-    857.39
+    1272.73,
+    1.35,
+    857.09
    ],
    "at": [
-    1278.44,
-    0.9,
-    861.34
+    1278.34,
+    1.0,
+    861.93
    ],
    "fov": 74,
+   "light": "dusk"
+  },
+  {
+   "name": "7b-inside-fishers-in-noon",
+   "key": "home-village",
+   "eye": [
+    1286.56,
+    1.55,
+    888.04
+   ],
+   "at": [
+    1283.61,
+    0.95,
+    891.32
+   ],
+   "fov": 76,
+   "light": "in-noon"
+  },
+  {
+   "name": "7b-inside-fishers-dusk",
+   "key": "home-village",
+   "eye": [
+    1286.56,
+    1.55,
+    888.04
+   ],
+   "at": [
+    1283.61,
+    0.95,
+    891.32
+   ],
+   "fov": 76,
+   "light": "dusk"
+  },
+  {
+   "name": "7c-inside-weaver-in-noon",
+   "key": "home-village",
+   "eye": [
+    1300.54,
+    1.5,
+    862.41
+   ],
+   "at": [
+    1302.96,
+    1.0,
+    859.96
+   ],
+   "fov": 76,
+   "light": "in-noon"
+  },
+  {
+   "name": "7c-inside-weaver-dusk",
+   "key": "home-village",
+   "eye": [
+    1300.54,
+    1.5,
+    862.41
+   ],
+   "at": [
+    1302.96,
+    1.0,
+    859.96
+   ],
+   "fov": 76,
+   "light": "dusk"
+  },
+  {
+   "name": "7d-sail-house-in-noon",
+   "key": "home-village",
+   "eye": [
+    1282.13,
+    1.55,
+    862.94
+   ],
+   "at": [
+    1278.52,
+    1.1,
+    867.22
+   ],
+   "fov": 76,
+   "light": "in-noon"
+  },
+  {
+   "name": "7d-sail-house-dusk",
+   "key": "home-village",
+   "eye": [
+    1282.13,
+    1.55,
+    862.94
+   ],
+   "at": [
+    1278.52,
+    1.1,
+    867.22
+   ],
+   "fov": 76,
    "light": "dusk"
   },
   {
    "name": "8-from-the-hill-noon",
    "key": "home-village",
    "eye": [
-    1219.89,
+    1238.92,
     1.65,
-    851.26
+    846.17
    ],
    "at": [
-    1296.31,
-    -6,
-    867.41
+    1302.08,
+    0,
+    869.34
    ],
-   "fov": 58,
+   "fov": 62,
    "light": "noon"
   },
   {
    "name": "8-from-the-hill-low-sun",
    "key": "home-village",
    "eye": [
-    1219.89,
+    1238.92,
     1.65,
-    851.26
+    846.17
    ],
    "at": [
-    1296.31,
-    -6,
-    867.41
+    1302.08,
+    0,
+    869.34
    ],
-   "fov": 58,
+   "fov": 62,
    "light": "low-sun"
   },
   {
    "name": "8-from-the-hill-dusk",
    "key": "home-village",
    "eye": [
-    1219.89,
+    1238.92,
     1.65,
-    851.26
+    846.17
    ],
    "at": [
-    1296.31,
-    -6,
-    867.41
+    1302.08,
+    0,
+    869.34
    ],
-   "fov": 58,
+   "fov": 62,
+   "light": "dusk"
+  },
+  {
+   "name": "10-the-green-noon",
+   "key": "home-village",
+   "eye": [
+    1285.08,
+    1.65,
+    873.12
+   ],
+   "at": [
+    1279.29,
+    1.3,
+    877.67
+   ],
+   "fov": 70,
+   "light": "noon"
+  },
+  {
+   "name": "10-the-green-low-sun",
+   "key": "home-village",
+   "eye": [
+    1285.08,
+    1.65,
+    873.12
+   ],
+   "at": [
+    1279.29,
+    1.3,
+    877.67
+   ],
+   "fov": 70,
+   "light": "low-sun"
+  },
+  {
+   "name": "11-the-spring-noon",
+   "key": "home-village",
+   "eye": [
+    1274.76,
+    1.65,
+    861.57
+   ],
+   "at": [
+    1268.64,
+    1.1,
+    865.66
+   ],
+   "fov": 66,
+   "light": "noon"
+  },
+  {
+   "name": "11-the-spring-low-sun",
+   "key": "home-village",
+   "eye": [
+    1274.76,
+    1.65,
+    861.57
+   ],
+   "at": [
+    1268.64,
+    1.1,
+    865.66
+   ],
+   "fov": 66,
+   "light": "low-sun"
+  },
+  {
+   "name": "12-canoe-yard-noon",
+   "key": "home-village",
+   "eye": [
+    1331.71,
+    1.65,
+    857.42
+   ],
+   "at": [
+    1323.08,
+    1.6,
+    851.8
+   ],
+   "fov": 64,
+   "light": "noon"
+  },
+  {
+   "name": "12-canoe-yard-low-sun",
+   "key": "home-village",
+   "eye": [
+    1331.71,
+    1.65,
+    857.42
+   ],
+   "at": [
+    1323.08,
+    1.6,
+    851.8
+   ],
+   "fov": 64,
+   "light": "low-sun"
+  },
+  {
+   "name": "12-canoe-yard-dusk",
+   "key": "home-village",
+   "eye": [
+    1331.71,
+    1.65,
+    857.42
+   ],
+   "at": [
+    1323.08,
+    1.6,
+    851.8
+   ],
+   "fov": 64,
    "light": "dusk"
   },
   {
