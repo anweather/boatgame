@@ -91,6 +91,9 @@ public static class BoneTownWorks
         Boats(l);
         TownWall(l);
         Lamps(l);
+        Listening(l);
+        Cargo(l);
+        Hearths(l);
         Yards(l);
         Gardens(l);
         Fronts(l);
@@ -454,6 +457,20 @@ public static class BoneTownWorks
                 BoneParts.Basket(r, new Vector3(-0.85f, 0f, -0.65f), 0.5f, 0.36f, seed, kind == 0 ? BoneParts.SplitFish : null);
             }, false);
         }
+        int mats = 0;
+        foreach (var (x, z, turn, goods) in new[] { (262.6f, 190.4f, 24f, "cloth"), (265.4f, 197f, 170f, "combs"), (274.8f, 197.4f, 200f, "ropes"), (275.6f, 190.2f, -20f, "drums"), (263f, 194.6f, 96f, "loaves") })
+        {
+            int kind = mats++;
+            l.Loose("a seller's mat", x, z, turn, 1.05f, (r, seed) =>
+            {
+                BoneParts.Slab(r, kind % 2 == 0 ? BoneParts.Rye : CityLooks.DarkHide, new Vector3(0f, 0.03f, 0f), new Vector3(2f, 0.04f, 1.25f), Quaternion.identity);
+                BoneParts.Slab(r, kind % 2 == 0 ? BoneSkin.Ochre : CityLooks.PaleHide, new Vector3(0f, 0.04f, 0f), new Vector3(1.7f, 0.04f, 0.16f), Quaternion.identity);
+                BoneHomes.Goods(r, new Vector3(0f, 0.06f, 0.28f), goods, seed);
+                BoneHomes.Goods(r, new Vector3(0.05f, 0.06f, -0.3f), goods, seed + 9);
+                BoneParts.Basket(r, new Vector3(-1.2f, 0f, -0.5f), 0.46f, 0.4f, seed, null);
+                BoneSkin.Drum(r, new Vector3(1.25f, 0f, -0.45f), 0.44f, 0.4f, seed + 3);
+            });
+        }
         l.Loose("ambergris censer", 256.4f, 196.6f, 80f, 0.7f, BoneThings.Censer);
     }
 
@@ -711,6 +728,49 @@ public static class BoneTownWorks
             var f = At(h.wide * 0.5f - 0.1f, 4.6f);
             Fence(l, At(-h.wide * 0.5f, 4.9f), f);
         }
+    }
+
+    public static readonly (float x, float z)[] YardFires = { (257.4f, 243.8f), (222f, 190.6f), (297.4f, 249.4f) };
+
+    static void Listening(Laying l)
+    {
+        var hall = BoneLanding.Houses.First(h => h.kit is BoneLandingKit.RibHall);
+        for (int i = 0; i < 11; i++)
+        {
+            float a = (i - 5f) * 0.29f, reach = 13.5f + 1.2f * (i % 2);
+            var p = hall.at - hall.Front * (hall.deep * 0.5f - 8f + reach * Mathf.Cos(a)) + hall.Across * (reach * 1.1f * Mathf.Sin(a));
+            l.Loose("a listener's rib", p.x, p.y, Heading(hall.Front) + a * Mathf.Rad2Deg, 0.7f, (r, seed) =>
+            {
+                float high = 3.4f + 1.9f * U(seed, 1, 9411);
+                BoneSkin.Drum(r, new Vector3(0f, -0.3f, 0f), 0.95f, 0.6f, seed, i % 3 == 0 ? BoneSkin.Moss : null);
+                BoneSkin.Rib(r, new[] { new Vector3(0f, 0f, 0f), new Vector3(0f, high * 0.4f, -0.35f), new Vector3(0f, high * 0.8f, -0.05f), new Vector3(0f, high, 0.55f) }, 0.17f, 0.06f, seed, null, 0.2f);
+                foreach (bool back in new[] { false, true }) new Grown(r).Sheet(2, 4, (u, v) => new Vector3((u / 2f - 0.5f) * 0.42f, high * 0.84f - 0.42f * v, 0.12f + 0.05f * Mathf.Sin(u + v * 1.3f)), (_, v) => v == 1 ? CityLooks.Linen : BoneSkin.Ochre, false, back);
+                if (i % 2 == 0) BoneSkin.Lamp(r, new Vector3(0.62f, 0.32f, 0.3f), 0f, seed, 1f, false, 0.35f);
+            }, false);
+        }
+    }
+
+    static void Cargo(Laying l)
+    {
+        int n = 0;
+        foreach (var (x, z, what) in new[] { (233.6f, 272.4f, "bales"), (235f, 270.8f, "few pots"), (222.6f, 273.4f, "nets"), (221.4f, 270.9f, "baskets"), (237.8f, 273.6f, "ribs"), (239.8f, 267.6f, "baskets"), (185.4f, 267.4f, "bales"), (158f, 268.6f, "baleen"), (176f, 268.4f, "few pots"), (173.6f, 276f, "nets"), (166f, 267.8f, "planks"), (164.6f, 276.4f, "heap") })
+        {
+            int turn = 47 * n++;
+            l.Loose(what, x, z, turn, what is "ribs" ? 1.9f : 0.95f, (r, seed) => Small(r, seed, what));
+        }
+    }
+
+    static void Hearths(Laying l)
+    {
+        foreach (var (x, z) in YardFires)
+            l.Loose("a yard's fire", x, z, 0f, 0.8f, (r, seed) =>
+            {
+                for (int k = 0; k < 7; k++) BoneSkin.Drum(r, new Vector3(0.5f * Mathf.Cos(0.898f * k), -0.05f, 0.5f * Mathf.Sin(0.898f * k)), 0.32f, 0.28f, seed + k, k % 3 == 0 ? CityLooks.Soot : null);
+                BoneHomes.Flame(r, new Vector3(0f, 0.05f, 0f), 0.5f, seed);
+                BoneSkin.Drum(r, new Vector3(0f, 0.52f, 0f), 0.44f, 0.3f, seed + 20, CityLooks.Soot);
+                foreach (float a in new[] { 0.4f, 2.5f, 4.6f }) BoneSkin.Rib(r, new[] { new Vector3(0.75f * Mathf.Cos(a), 0f, 0.75f * Mathf.Sin(a)), new Vector3(0.45f * Mathf.Cos(a), 0.8f, 0.45f * Mathf.Sin(a)), new Vector3(-0.06f * Mathf.Cos(a), 1.5f, -0.06f * Mathf.Sin(a)) }, 0.05f, 0.035f, seed);
+                BoneSkin.Smoke(r, new Vector3(0f, 1.3f, 0f), 0.45f);
+            });
     }
 
     static void Fence(Laying l, Vector2 a, Vector2 b, float tall = 1.15f)

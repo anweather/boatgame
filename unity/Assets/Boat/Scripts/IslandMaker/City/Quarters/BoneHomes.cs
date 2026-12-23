@@ -594,9 +594,24 @@ public static class BoneHomes
             }
     }
 
+    static void Dado(KitRecipe r, BoneFrame f, float floor, float from, float to, int seed)
+    {
+        string mat = U(seed, 1, 8991) < 0.5f ? BoneParts.Rye : BoneParts.OldBaleen, band = U(seed, 2, 8991) < 0.55f ? OldRed : CityLooks.Woad;
+        float[] rises = { 0.04f, 0.42f, 0.84f, 0.9f, 1f, 1.06f };
+        int along = Mathf.Max(2, Mathf.RoundToInt((to - from) / 0.5f));
+        foreach (int side in new[] { -1, 1 })
+            Set(r, Vector3.zero, 0f, p => new Grown(p).Sheet(along, rises.Length - 1, (i, j) =>
+            {
+                float y = floor + rises[j];
+                return new Vector3(f.mid + side * (f.Inner(y) - 0.035f - 0.012f * (i % 2)), y, Mathf.Lerp(from, to, i / (float)along));
+            }, (i, j) => j == 3 ? (i % 2 == 0 ? band : Pale) : j is 2 or 4 ? Dark : i % 2 == 0 ? mat : BoneParts.Rye, false, side > 0));
+    }
+
     public static void Lay(KitRecipe r, BoneFrame f)
     {
         int seed = f.seed;
+        Dado(r, f, BoneParts.Floor, f.room0 + 0.12f, f.room1 - 0.1f, seed);
+        if (f.tall) Dado(r, f, BoneFrame.Level, f.room0 + 0.5f, f.room1 - 0.1f, seed + 1);
         var fire = BoneHouses.FireAt(f);
         Set(r, fire, f.tall ? f.hand * 90f : 180f, p => Hearth(p, seed, !f.tall));
         float x = f.mid + f.hand * (f.shell.half * 0.5f), y = BoneParts.Floor;

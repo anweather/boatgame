@@ -376,6 +376,9 @@ public static class BoneHouses
         }
         new Grown(r) { shown = GrownShown.Plain }.Sheet(9, 4, (i, j) => On(2f * Mathf.PI * (i + 0.5f) / 9f, Y(j / 4f), 0.1f), (_, j) => j == 0 ? BoneSkin.Turf : BoneSkin.DarkKelp, true);
         new Grown(r) { shown = GrownShown.Whole, within = true }.Sheet(round, 7, (i, j) => On(2f * Mathf.PI * i / round, Y(j / 7f) * 0.965f, -0.1f), (_, j) => j < 3 ? home.wall : BoneParts.OldRye, true, true, (i, j) => Under(On(2f * Mathf.PI * (i + 0.5f) / round, Y((j + 0.5f) / 7f), -0.1f), 0.02f));
+        float[] rises = { 0.06f, 0.4f, 0.8f, 0.87f, 0.97f, 1.04f };
+        string woven = U(seed, 5, 8993) < 0.5f ? BoneSkin.Ochre : CityLooks.Woad;
+        new Grown(r) { shown = GrownShown.Whole, within = true }.Sheet(round, 5, (i, j) => On(2f * Mathf.PI * i / round, rises[j], -0.14f), (i, j) => j == 3 ? (i % 2 == 0 ? woven : CityLooks.Linen) : j is 2 or 4 ? BoneSkin.DarkHide : i % 2 == 0 ? BoneParts.Rye : BoneParts.OldRye, true, true, (i, j) => Under(On(2f * Mathf.PI * (i + 0.5f) / round, rises[j], -0.1f), 0.02f));
         BoneSkin.Thatch(r, tunnel, cx, seed + 3, 0.3f, true);
         BoneSkin.Lining(r, tunnel, cx, BoneSkin.DarkHide, BoneSkin.DarkHide, false);
         var f = new BoneFrame { shell = tunnel, mid = cx, door = cx, hand = Hand(seed), seed = seed, home = home, standing = Standing.Low, room0 = z0 + 0.25f, room1 = b.deep - 0.4f };

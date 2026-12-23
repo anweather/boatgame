@@ -231,13 +231,13 @@ public static class BoneGreat
         foreach (int side in new[] { -1, 1 })
         {
             var rim = new List<Vector3>();
-            for (int k = 0; k <= 14; k++)
+            for (int k = 0; k <= 15; k++)
             {
-                float t = 2f * Mathf.PI * k / 14f, a = EyeA + 0.18f * Mathf.Sin(t);
+                float t = 2f * Mathf.PI * (k - 0.5f) / 14f, a = EyeA + 0.18f * Mathf.Sin(t);
                 var p = SkullAt(mid, EyeZ + 1.95f * Mathf.Cos(t), side > 0 ? a : Mathf.PI - a, 0.12f);
                 rim.Add(p);
             }
-            BoneSkin.Rib(r, rim, 0.46f, 0.46f, seed + side, BoneSkin.Honey, 0f, 8, 28);
+            BoneSkin.Rib(r, rim, 0.58f, 0.58f, seed + side, BoneSkin.Honey, 0f, 8, 30);
             var eye = SkullAt(mid, EyeZ + 0.5f, side > 0 ? EyeA : Mathf.PI - EyeA, 1.1f);
             BoneSkin.Drum(r, eye - Vector3.up * 1.3f, 1.35f, 0.5f, seed + side, BoneSkin.Grey);
             BoneSkin.Rib(r, new[] { new Vector3(eye.x - side * 1.4f, Gallery, eye.z + 0.4f), eye - Vector3.up * 1.15f }, 0.2f, 0.16f, seed, BoneSkin.Grey, 0f, 6, 3);
@@ -288,6 +288,12 @@ public static class BoneGreat
         Rail(new Vector3(mid + left + wide * 0.5f + 0.2f, Landing, turnZ + 0.05f), new Vector3(mid + right - wide * 0.5f - 0.2f, Landing, turnZ + 0.05f));
         Rail(new Vector3(mid + right - wide * 0.5f - 0.12f, 0.8f, foot + 1.0f), new Vector3(mid + right - wide * 0.5f - 0.12f, Landing, turnZ));
         Rail(new Vector3(mid + left + wide * 0.5f + 0.12f, Landing, turnZ), new Vector3(mid + left + wide * 0.5f + 0.12f, Gallery, g1 - 0.05f));
+        for (int k = 0; k < 5; k++)
+        {
+            float x = mid - 3.2f + 1.6f * k, long_ = 1.5f + 0.35f * (k % 2);
+            foreach (bool back in new[] { false, true })
+                new Grown(r).Sheet(4, 6, (i, j) => new Vector3(x + (i / 4f - 0.5f) * 0.9f, Gallery - 0.2f - long_ * j / 6f, g1 + 0.06f + 0.05f * Mathf.Sin(i * 1.3f + j * 0.6f + k)), (i, j) => j == 5 || j == 0 ? CityLooks.Linen : j == 2 + k % 2 && i is 1 or 2 ? CityLooks.Soot : k % 2 == 0 ? BoneSkin.Ochre : CityLooks.OldOchre, false, back);
+        }
         Bench(r, new Vector3(mid, Gallery, 18.6f), 0f, 3.2f, seed);
         foreach (int s in new[] { -1, 1 }) Bench(r, new Vector3(mid + s * 5.2f, 0f, 17.6f), 90f - s * 30f, 2.6f, seed + s);
         BoneHomes.Set(r, new Vector3(mid + 2.9f, 0f, 21.6f), 200f, p => BoneHomes.Hearth(p, seed, true), false);

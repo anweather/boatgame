@@ -146,22 +146,23 @@ public static class BoneSkin
         d /= length;
         var turn = Quaternion.LookRotation(Vector3.Cross(d, Vector3.up), Vector3.up);
         var mid = new Vector3((a.x + b.x) * 0.5f, (foot + top) * 0.5f, (a.z + b.z) * 0.5f);
-        BoneParts.Slab(r, U(seed, 1, 8821) < 0.5f ? Grey : Moss, mid, new Vector3(length, top - foot - 0.06f, thick * 0.7f), turn, KitPart.Wall);
+        BoneParts.Slab(r, DarkHide, mid, new Vector3(length, top - foot - 0.06f, thick * 0.7f), turn, KitPart.Wall);
         int rows = Mathf.Max(1, Mathf.RoundToInt((top - foot) / (bone * 0.86f)));
         var g = Of(r, GrownShown.Whole);
         for (int j = 0; j < rows; j++)
         {
-            int n = Mathf.Max(1, Mathf.FloorToInt(length / (bone * 0.98f)) - j % 2);
+            int each = Mathf.Max(1, Mathf.RoundToInt(length / (bone * 0.96f))), n = Mathf.Max(1, each - j % 2);
+            float first = n < each ? 1f : 0.5f;
             for (int i = 0; i < n; i++)
             {
                 int k = seed + j * 131 + i;
-                if (j == rows - 1 && U(k, 3, 8823) < 0.14f) continue;
-                float size = bone * (0.44f + 0.08f * U(k, 4, 8823));
-                var at = new Vector3(a.x, foot + (j + 0.5f) * (top - foot) / rows, a.z) + d * (length * (i + 0.5f) / n);
+                if (j == rows - 1 && U(k, 3, 8823) < 0.06f) continue;
+                float size = bone * (0.47f + 0.07f * U(k, 4, 8823));
+                var at = new Vector3(a.x, foot + (j + 0.5f) * (top - foot) / rows, a.z) + d * (length * (i + first) / each);
                 foreach (float s in bothSides ? new[] { 1f, -1f } : new[] { 1f })
                 {
                     var out_ = turn * Vector3.forward * s;
-                    string look = j == 0 && U(k, 5, 8823) < 0.5f ? Moss : BoneOf(k, 0.34f);
+                    string look = U(k, 5, 8823) < (j == 0 ? 0.4f : 0.08f) ? Moss : BoneOf(k, 0.34f);
                     g.Sheet(8, 3, (u, v) =>
                     {
                         float ang = 2f * Mathf.PI * u / 8f, w = size * (v == 0 ? 0.96f : v == 1 ? 1f : v == 2 ? 0.72f : 0f), o = thick * (v == 0 ? 0.3f : v == 1 ? 0.5f : v == 2 ? 0.5f : 0.42f);
