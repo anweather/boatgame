@@ -175,6 +175,12 @@
     <Compile Include="$(Game)Look/IslandPlantShapesBirds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/IslandPlantShapesPines.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/IslandPlantShapesWarm.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/AshoreKind.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/AshoreBody.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/AshoreShapes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/AshoreShapesBirds.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/AshoreShapesSmall.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/AshoreShapesMarks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/IslandPlantShapesStone.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantRecipe.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantKit.cs" Link="Game/%(Filename)%(Extension)" />
@@ -424,6 +430,18 @@
     <Compile Include="$(Game)Look/BirdKind.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/BirdDoing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Colony.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Ashore/AshoreNow.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Ashore/AshoreTrack.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Ashore/AshoreGround.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Ashore/AshoreTrail.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Ashore/AshoreHerd.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Ashore/AshoreHoles.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Ashore/AshoreWalkers.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Ashore/AshoreFliers.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Ashore/AshoreTable.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Ashore/AshoreHeld.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Ashore/AshoreLife.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Ashore/AshoreSwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/ColonyHush.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Shoal.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/SharkPlace.cs" Link="Game/%(Filename)%(Extension)" />

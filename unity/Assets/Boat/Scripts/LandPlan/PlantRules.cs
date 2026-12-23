@@ -4,7 +4,7 @@ using UnityEngine;
 // The rules each kind of ordinary island is planted by (#202), in the order they are laid, the trees (those with a crown) first; the colours its ground takes in the same drifts are IslandGroundCovers'. A kind with no rules is raised as before.
 public static partial class PlantRules
 {
-    const string ConeBiome = "cone";
+    public const string ConeBiome = "cone";
 
     static readonly Dictionary<string, PlantRule[]> byBiome = new()
     {

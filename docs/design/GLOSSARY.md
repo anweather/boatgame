@@ -2836,6 +2836,11 @@ and the sailing word follows once in brackets.
   **raincup** (palm isle), a leaf like a dish with rain in it; the **cloud harp** (cloud jungle), a bow strung with wet
   threads on the side the clouds come from; and the **tide lily** (mangrove maze), whose cups all open at one height, just
   over the highest water.
+- **Animals ashore:** the twelve that move on a planted island (#246, `-animals-ashore`, off by default): crab, gull, goat, goose,
+  rabbit, puffin, fruit bat, frog, firefly, lark, deer and seal. Each tells a crew something (its **sign**), has one way to
+  safety it flees by, and lives in a **company** (a herd, a warren, a tree of bats) at one place by the hour.
+- **Hush:** all at once nothing sings: a hunter is moving near. Built, and made by nothing until the hunters come.
+- **Roped goat:** the one goat of a herd with a rope's end round its neck, which a hand can take and lead.
 - **Path marks:** what people have left along a planted island's footpath: a **cairn** beside it now and then and a tall one
   at the view it leads to, a **step log** let in across it where it climbs hard, **laid branches** over a wet place.
 - **Wood voices:** how what grows near you sounds in the wind: leaves hiss, needles sigh, fronds clatter, dry grass whispers.

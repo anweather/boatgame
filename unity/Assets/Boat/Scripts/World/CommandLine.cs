@@ -20,6 +20,7 @@ public static class CommandLine
         new("-aboard", "land", "off"),
         new("-afterglow", "sky", "off: the sky and clouds after sunset as before (a number after it: its share, 1 when none)", "#1518"),
         new("-all-looks", "world", "off: each new look of the sky and the sea by its own switch (on, every one of them at the strength it was judged at, but for one given its own switch and number)"),
+        new("-animals-ashore", "life", "off: nothing on an ordinary island moves but its leaves, the sea birds and the people"),
         new("-bench", "measure", "off"),
         new("-bench-arrive", "measure", "unset: no arrival views"),
         new("-bench-city", "measure", "off"),

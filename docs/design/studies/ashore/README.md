@@ -16,3 +16,5 @@ and the palms' gloss, are stand-ins (its README says what else).
 The islands (seed, key): downs 1 536936480, thorn 4 537067536, bird mountain 5 537067536, pine fells 1 537067584, palm isle
 3 537067504, jungle 1 536936432, mangrove 2 536936432, organ pipes 4 537591808, cone 5 536543296, moor 5 536936544, whalefall 4
 536674384. How it works, and what it costs: `unity/docs/islands-and-land.md`, "Ordinary islands planted".
+
+What moves there (#246): `moves/`.

@@ -147,6 +147,8 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   and `node tools/measure/play/rest.mjs [--pictures <folder>]` (in play: the raft's roll and middle of weight kneeling,
   sitting and lying; its edge at sea; the tiller sitting; the ground; the water; the dock's end; one's own view
   looking down in each); `make/net.mjs <folder> 90 local rest` with two players.
+- **A hand and an animal** (#246, `-animals-ashore`): `AnimalsAtHand` puts the aim ring on a crab, the roped goat or a goose's nest (`LooseAt`), as
+  `TrailedLines` does on its coil, and tells the crew when the hand closes and opens; the rules are life's (`AshoreHeld`).
 - **One handle, one hand across machines** (B439): a handle a crew mate on another machine holds (its index in their
   `NetSailor` `hands`, read through `IMate.HandleIn`) is not free here: `Sailor.Free` (no `HeldBy` here and no
   `MateHolding`) gates `FindLookingAt`, the deck's take and `TakeTheOars`. If two take the same handle in one moment,

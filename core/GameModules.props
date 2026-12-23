@@ -628,6 +628,12 @@
     <GameModuleFile Include="$(Game)Ice/IceTaken.cs"                                     Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceWall.cs"                                      Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceWallMake.cs"                                  Module="ice" />
+    <GameModuleFile Include="$(Game)Look/AshoreBody.cs"                                  Module="look" />
+    <GameModuleFile Include="$(Game)Look/AshoreKind.cs"                                  Module="look" />
+    <GameModuleFile Include="$(Game)Look/AshoreShapes.cs"                                Module="look" />
+    <GameModuleFile Include="$(Game)Look/AshoreShapesBirds.cs"                           Module="look" />
+    <GameModuleFile Include="$(Game)Look/AshoreShapesMarks.cs"                           Module="look" />
+    <GameModuleFile Include="$(Game)Look/AshoreShapesSmall.cs"                           Module="look" />
     <GameModuleFile Include="$(Game)Look/BirdKind.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/FallenPalms.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/FireFlow.cs"                                    Module="look" />
@@ -744,6 +750,18 @@
     <GameModuleFile Include="$(Game)Land/VillagePatchesPlan.cs"                          Module="land" />
     <GameModuleFile Include="$(Game)Land/VillageStandInsPlan.cs"                         Module="land" />
     <GameModuleFile Include="$(Game)Land/WashUpPlan.cs"                                  Module="land" />
+    <GameModuleFile Include="$(Game)Life/Ashore/AshoreFliers.cs"                         Module="life" />
+    <GameModuleFile Include="$(Game)Life/Ashore/AshoreGround.cs"                         Module="life" />
+    <GameModuleFile Include="$(Game)Life/Ashore/AshoreHeld.cs"                           Module="life" />
+    <GameModuleFile Include="$(Game)Life/Ashore/AshoreHerd.cs"                           Module="life" />
+    <GameModuleFile Include="$(Game)Life/Ashore/AshoreHoles.cs"                          Module="life" />
+    <GameModuleFile Include="$(Game)Life/Ashore/AshoreLife.cs"                           Module="life" />
+    <GameModuleFile Include="$(Game)Life/Ashore/AshoreNow.cs"                            Module="life" />
+    <GameModuleFile Include="$(Game)Life/Ashore/AshoreSwitch.cs"                         Module="life" />
+    <GameModuleFile Include="$(Game)Life/Ashore/AshoreTable.cs"                          Module="life" />
+    <GameModuleFile Include="$(Game)Life/Ashore/AshoreTrack.cs"                          Module="life" />
+    <GameModuleFile Include="$(Game)Life/Ashore/AshoreTrail.cs"                          Module="life" />
+    <GameModuleFile Include="$(Game)Life/Ashore/AshoreWalkers.cs"                        Module="life" />
     <GameModuleFile Include="$(Game)Life/BirdDoing.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/CaughtFish.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/Colony.cs"                                      Module="life" />
