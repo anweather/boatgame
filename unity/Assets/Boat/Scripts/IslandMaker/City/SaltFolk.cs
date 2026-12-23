@@ -101,7 +101,7 @@ public static class SaltFolk
         yield return O(194f, l + 0.1f, 269.4f, 10f, Pose.Play, "slides down the salt", tall: 1.1f);
         yield return O(189f, l + 0.1f, 270.6f, 30f, Pose.Play, "waits a turn", tall: 1.0f);
         yield return O(197.4f, l + 0.1f, 274.4f, -110f, Pose.Sit, "minds the children");
-        yield return O(312f, l + 0.12f, 173f, 60f, Pose.Play, "hops the squares", tall: 1.15f);
+        yield return O(310.8f, l + 0.24f, 169f, 0f, Pose.Play, "hops the squares", tall: 1.15f);
         yield return O(319f, l + 0.12f, 178.6f, 210f, Pose.Play, "on the swing side", tall: 1.05f);
         yield return O(322.4f, l + 0.12f, 170f, -80f, Pose.Stand, "watches the children");
         yield return O(303.4f, l, 174.6f, 0f, Pose.Bend, "at the trough");

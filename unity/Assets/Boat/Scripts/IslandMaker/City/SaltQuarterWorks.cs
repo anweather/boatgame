@@ -693,9 +693,9 @@ public static class SaltQuarterWorks
     static void Greens(Func<string, float, float, Yard> New, SaltQuarterPlan p)
     {
         const float up = Land + 0.12f;
-        var h = New("hopscotch of salt blocks", 312f, 174f);
+        var h = New("hopscotch of salt blocks", 311f, 168f);
         for (int k = 0; k < 7; k++)
-            foreach (float side in k % 3 == 1 ? new[] { -0.45f, 0.45f } : new[] { 0f }) h.Box(k % 2 == 0 ? Pillar : Rose, 310.4f + side, Land - 0.1f, 168f + 0.95f * k, 311.2f + side, up + 0.12f, 168.8f + 0.95f * k);
+            foreach (float side in k % 3 == 1 ? new[] { -0.45f, 0.45f } : new[] { 0f }) h.Box(k % 2 == 0 ? Pillar : Rose, 310.4f + side, Land - 0.1f, 164.6f + 0.95f * k, 311.2f + side, up + 0.12f, 165.4f + 0.95f * k);
         var s = New("palm swing", 320f, 180f);
         s.r.Begin(KitPart.Beam, Palm);
         foreach (float x in new[] { 317.4f, 322.6f })

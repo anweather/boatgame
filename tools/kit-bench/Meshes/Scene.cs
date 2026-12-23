@@ -53,7 +53,7 @@ public sealed class Scene
     {
         Vector3 W(Vector3 p) => corner + turn * (mirrored ? new Vector3(r.frontage - p.x, p.y, p.z) : p);
         foreach (var c in r.canopies) canopies.Add((W(c.at), c.reach));
-        foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look));
+        foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z) * (r.city == SaltParts.Id && g.shape == SolidShape.Box ? 0.35f : 1f), g.look));
     }
 
     public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast, FolkHour hour = FolkHour.Day)

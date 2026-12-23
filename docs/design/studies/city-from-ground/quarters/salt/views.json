@@ -167,16 +167,16 @@
    "name": "02-the-landing-noon",
    "key": "salt-quarter",
    "eye": [
-    257,
+    280.5,
     1.7,
-    70
+    75.5
    ],
    "at": [
-    238.6,
-    6.4,
-    140
+    241,
+    6.6,
+    97
    ],
-   "fov": 62,
+   "fov": 72,
    "light": "noon",
    "reach": 600
   },
@@ -184,16 +184,16 @@
    "name": "02-the-landing-low-sun",
    "key": "salt-quarter",
    "eye": [
-    257,
+    280.5,
     1.7,
-    70
+    75.5
    ],
    "at": [
-    238.6,
-    6.4,
-    140
+    241,
+    6.6,
+    97
    ],
-   "fov": 62,
+   "fov": 72,
    "light": "low-sun",
    "reach": 600
   },
@@ -201,16 +201,16 @@
    "name": "02-the-landing-dusk",
    "key": "salt-quarter",
    "eye": [
-    257,
+    280.5,
     1.7,
-    70
+    75.5
    ],
    "at": [
-    238.6,
-    6.4,
-    140
+    241,
+    6.6,
+    97
    ],
-   "fov": 62,
+   "fov": 72,
    "light": "dusk",
    "reach": 600
   },
