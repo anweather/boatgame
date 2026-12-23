@@ -174,6 +174,10 @@ was not run and does not ship. Hair, eyes, brows, teeth, lines and hats are our 
 
 ## What a builder with Unity does next
 
+**Steps 1 to 6 are done for the two sailors** behind `-people`: [in play](../in-play/README.md). They were made again with the newer looks
+(`python3 -c "from models import write; write('man', 'out/man.glb')"`), then readied by `python3 unity.py <folder> man woman`: colours on a small
+picture beside each model, so no shader of our own is needed, and the pieces joined. That takes the place of `fbx.py`.
+
 1. **Bring a person in.** Unity does not read `.glb` by itself and the project has no package for it. `python3 fbx.py man` writes an `.fbx`
    to `making/out/fbx/`, with the same bones and shapes. Import it as Humanoid. Import its normals, do not work them out: the flat planes are in them.
 2. **Give it a material that shows the colours on the points**, and draws `Dye` and `Cloth` on both sides. Put `Dye` where `RobotBody.Dye` colours the belt and bands today.

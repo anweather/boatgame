@@ -82,4 +82,36 @@ public class IslandCheckLandingsTests
         var landings = LandingsWhereRocky(ray => ray == 10 || ray == 11 || ray == 70 || ray == 71);
         Assert.AreEqual(2, landings.Count);
     }
+
+    static bool Lands(Func<float, float> bed, IslandGround ground = IslandGround.Beach) =>
+        IslandCheck.Landable(p => bed(p.magnitude), _ => ground, Vector2.up, From, out _);
+
+    static float Beach(float out1) => out1 < Shore ? (Shore - out1) * 0.1f : -(out1 - Shore) * 0.1f;
+
+    [Test]
+    public void ABoatLandsOnAGentleBeachAndOnARoadToTheWaterButNotOnRock()
+    {
+        Assert.IsTrue(IslandCheck.Landable(p => Beach(p.magnitude), _ => IslandGround.Beach, Vector2.up, From, out var shore));
+        Assert.AreEqual(Shore, shore.magnitude, IslandCheck.MarchStep, "where the water meets the sand");
+        Assert.IsTrue(Lands(Beach, IslandGround.Road));
+        Assert.IsFalse(Lands(Beach, IslandGround.Cliff));
+    }
+
+    [Test]
+    public void AReefFarOutShutsABeachUntilAGapIsDeepEnoughForABoat()
+    {
+        float Reef(float r, float over) => r > 200f && r < 215f ? -over : Beach(r);
+        Assert.IsFalse(Lands(r => Reef(r, 0.4f)), "aground on the reef");
+        Assert.IsFalse(Lands(r => Reef(r, 0.7f)), "a boat draws more than that");
+        Assert.IsTrue(Lands(r => Reef(r, 1f)), "over the reef");
+        Assert.IsTrue(Lands(r => r > 110f && r < 120f ? -0.3f : Beach(r)), "shoal water on the last stretch is a beach's own");
+    }
+
+    [Test]
+    public void NoLandingUnderACliffOrOnASandbarWithSeaBehindIt()
+    {
+        Assert.IsFalse(Lands(r => r < Shore ? (Shore - r) * 0.5f : Beach(r)), "five metres up ten metres in is no beach");
+        Assert.IsFalse(Lands(r => r < Shore - 6f ? -1f : Beach(r)), "a bar with the sea behind it");
+        Assert.IsFalse(Lands(_ => -5f), "no land at all");
+    }
 }

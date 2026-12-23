@@ -16,12 +16,13 @@ public interface IAskWorld
 
 public readonly struct AskSeed
 {
-    public readonly int worldSeed, place, day, slot;
+    public readonly int worldSeed, place, day, slot, most;
     public readonly AskPace pace;
     public readonly float withinKm;
 
-    public AskSeed(int worldSeed, int place, int day, int slot, AskPace pace = null, float withinKm = float.PositiveInfinity)
+    public AskSeed(int worldSeed, int place, int day, int slot, AskPace pace = null, float withinKm = float.PositiveInfinity, int most = int.MaxValue)
     {
+        this.most = most;
         this.withinKm = withinKm;
         this.worldSeed = worldSeed;
         this.place = place;
@@ -29,6 +30,10 @@ public readonly struct AskSeed
         this.slot = slot;
         this.pace = pace ?? AskPace.Default;
     }
+
+    public AskSeed AtMost(int count) => new(worldSeed, place, day, slot, pace, withinKm, count);
+
+    public int Count(int drawn) => System.Math.Max(1, System.Math.Min(most, drawn));
 
     public float U(int k) => Seeded.Unit(worldSeed, place, day * 64 + slot * 8 + 1, k);
 
@@ -87,7 +92,7 @@ public sealed class FetchAsk : Archetype
         int from = Elsewhere(s, w, 1, p => w.GoodsOf(p).Length > 0);
         if (from < 0) return null;
         string good = s.Pick(w.GoodsOf(from), 2);
-        int n = 3 + (int)(s.U(3) * 8f);
+        int n = s.Count(3 + (int)(s.U(3) * 8f));
         var a = New(s, $"Bring me {n} {good}.", Goods.Value(good) * n * 3 / 2 + Trip(s, w, s.place, from));
         a.steps.Add(S(DeedKind.Gave, good, s.place, n));
         return a;
@@ -104,7 +109,7 @@ public sealed class GatherAsk : Archetype
         var here = w.GoodsOf(s.place);
         if (here.Length == 0) return null;
         string good = s.Pick(here, 1);
-        int n = 3 + (int)(s.U(2) * 6f);
+        int n = s.Count(3 + (int)(s.U(2) * 6f));
         var a = New(s, $"Our hands are all at the nets. Gather us {n} {good} from our own shore.", Goods.Value(good) * n + (int)(n * s.pace.gatherMinutes * s.pace.bronzeAMinute));
         a.steps.Add(S(DeedKind.Got, good, s.place, n));
         a.steps.Add(S(DeedKind.Gave, good, s.place, n));
@@ -190,7 +195,7 @@ public sealed class CatchAsk : Archetype
         var here = w.FishOf(s.place);
         if (here.Length == 0) return null;
         string fish = s.Pick(here, 1);
-        int n = 2 + (int)(s.U(2) * 6f);
+        int n = s.Count(2 + (int)(s.U(2) * 6f));
         var a = New(s, $"We feast tonight. {n} {fish}, fresh.", Goods.Value(fish) * n * 2);
         a.steps.Add(S(DeedKind.Caught, fish, Deed.Anywhere, n));
         a.steps.Add(S(DeedKind.Gave, fish, s.place, n));

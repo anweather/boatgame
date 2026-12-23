@@ -22,7 +22,7 @@ public sealed class Folk
     public Folk(TalkTown town, PeopleSettings settings = null, TalkSettings talk = null, TownRoutes routes = null, CityDay day = null)
     {
         this.town = town;
-        this.settings = settings ?? PeopleSettings.Default;
+        this.settings = settings ?? town.habits ?? PeopleSettings.Default;
         this.talk = talk ?? TalkSettings.Default;
         customs = day ?? CityDays.Of(town.voice);
         this.routes = routes ?? new TownRoutes(town, this.talk);

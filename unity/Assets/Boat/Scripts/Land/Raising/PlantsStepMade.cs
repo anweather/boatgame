@@ -48,6 +48,10 @@ public sealed partial class PlantsStep : RaisingStep
         GrownForest.OutOfTheStreams(plan, zones, g.beach, p => new Vector2(p.at.x, p.at.z));
         GrownForest.OutOfTheStreams(plan, zones, g.flora, p => p.Local);
         GrownForest.OutOfTheStreams(plan, zones, g.inland, p => new Vector2(p.at.x, p.at.z));
+        HomePlaces.OffThePlaces(plan, g.beach, p => p.Local, p => Mathf.Max(p.size.x, p.size.z) * 0.5f);
+        HomePlaces.OffThePlaces(plan, g.flora, p => p.Local, p => p.Reach);
+        HomePlaces.OffThePlaces(plan, g.inland, p => p.Local, p => p.Reach);
+        HomePlaces.OffThePlaces(plan, g.fallen, f => f.Middle, f => f.length * 0.5f);
     }
 
     public const double MeshesMsAFrame = 4.0;

@@ -23,8 +23,8 @@ public sealed class IslandDraft
             for (int i = 0; i < cells; i++)
             {
                 var p = At(i, j);
-                heights[j * cells + i] = shape.Height(p);
-                grounds[j * cells + i] = shape.GroundAt(p, Mathf.Max(1f, step * 0.5f));
+                float h = heights[j * cells + i] = shape.Height(p, out float inland, out bool lake);
+                grounds[j * cells + i] = shape.GroundAt(p, h, inland, lake, Mathf.Max(1f, step * 0.5f));
             }
     }
 

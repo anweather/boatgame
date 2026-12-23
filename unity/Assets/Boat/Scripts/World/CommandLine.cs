@@ -206,6 +206,7 @@ public static class CommandLine
         new("-passage-rate", "measure", "unset: the passage's own"),
         new("-passage-ship", "measure", "off"),
         new("-passage-to", "measure", "1: the great city nearest home"),
+        new("-people", "player", "off: the players' bodies are the robot", "#149"),
         new("-pso-started-again", "player", "off"),
         new("-quit-by-menu", "measure", "unset: no quit"),
         new("-sail-in", "city", "off"),

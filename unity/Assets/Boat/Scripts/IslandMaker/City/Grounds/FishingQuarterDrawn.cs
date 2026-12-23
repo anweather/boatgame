@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The valley's fishing quarter (FishingQuarter's plan) as the test grounds draw it (C145, C162): its plan laid on the valley's ground once, its pads cut, its houses and plinths built, its road and lanes worn into the ground; key valley-quarter.
+// The valley's fishing quarter (FishingQuarter's plan) as the test grounds draw it (C145, C162): its plan laid on the valley's ground once, its pads cut, its houses and plinths built, its road, its front gardens' paths and its hill ways worn into the ground, a way as wide and as bare as the doors it carries make it; key valley-quarter.
 public static class FishingQuarterDrawn
 {
     public static WorkedGround Make()
@@ -18,7 +18,8 @@ public static class FishingQuarterDrawn
     }
 
     const float WornCell = 0.25f, WornReach = 3f;
-    static float[] wornNear;
+    public const float LaneWear = 0.9f, LaneTrod = 0.5f;
+    static float[] wornNear, wornWear;
     static Vector2 wornFrom;
     static int wornWide, wornDeep;
 
@@ -31,9 +32,9 @@ public static class FishingQuarterDrawn
         if (i < 0 || j < 0 || i >= wornWide || j >= wornDeep) return 0f;
         float lane = wornNear[j * wornWide + i];
         float road = wornNear[wornWide * wornDeep + j * wornWide + i];
-        float trodden = 1f - Mathf.Clamp01((lane - 0.5f - 0.35f * TestGround.Noise(x / 2f, z / 2f, 491)) / 0.7f);
+        float trodden = 1f - Mathf.Clamp01((lane - LaneTrod - 0.35f * TestGround.Noise(x / 2f, z / 2f, 491)) / 0.7f);
         float bank = road > WornReach - 0.01f ? 0f : (1f - Mathf.Clamp01((road + 0.3f - 0.7f * TestGround.Noise(x / 2.5f, z / 2.5f, 493)) / 1.4f)) * 0.95f;
-        return Mathf.Max(trodden * 0.9f, bank);
+        return Mathf.Max(trodden * wornWear[j * wornWide + i], bank);
     }
 
     static void WearIn(QuarterPlan plan)
@@ -42,6 +43,7 @@ public static class FishingQuarterDrawn
         var hi = new Vector2(float.MinValue, float.MinValue);
         foreach (var p in plan.road) { lo = Vector2.Min(lo, p); hi = Vector2.Max(hi, p); }
         foreach (var line in plan.lanes) foreach (var p in line) { lo = Vector2.Min(lo, p); hi = Vector2.Max(hi, p); }
+        foreach (var way in plan.hill) foreach (var p in way.line) { lo = Vector2.Min(lo, p); hi = Vector2.Max(hi, p); }
         lo -= Vector2.one * (WornReach + FishingQuarter.RoadWide);
         hi += Vector2.one * (WornReach + FishingQuarter.RoadWide);
         wornFrom = lo;
@@ -49,7 +51,8 @@ public static class FishingQuarterDrawn
         wornDeep = Mathf.CeilToInt((hi.y - lo.y) / WornCell);
         var near = new float[wornWide * wornDeep * 2];
         for (int k = 0; k < near.Length; k++) near[k] = WornReach;
-        void Stamp(Vector2 a, Vector2 b, int layer, float less)
+        var wears = new float[wornWide * wornDeep];
+        void Stamp(Vector2 a, Vector2 b, int layer, float less, float wear)
         {
             int i0 = Mathf.Max(0, Mathf.FloorToInt((Mathf.Min(a.x, b.x) - WornReach - less - lo.x) / WornCell));
             int i1 = Mathf.Min(wornWide - 1, Mathf.CeilToInt((Mathf.Max(a.x, b.x) + WornReach + less - lo.x) / WornCell));
@@ -64,12 +67,17 @@ public static class FishingQuarterDrawn
                     float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ll);
                     float d = Vector2.Distance(p, a + ab * t) - less;
                     int k = layer * wornWide * wornDeep + j * wornWide + i;
-                    if (d < near[k]) near[k] = Mathf.Max(d, 0f);
+                    if (d >= near[k]) continue;
+                    near[k] = Mathf.Max(d, 0f);
+                    if (layer == 0) wears[k] = wear;
                 }
         }
         foreach (var line in plan.lanes)
-            for (int k = 1; k < line.Length; k++) Stamp(line[k - 1], line[k], 0, 0f);
-        for (int k = 1; k < plan.road.Count; k++) Stamp(plan.road[k - 1], plan.road[k], 1, FishingQuarter.RoadWide * 0.5f);
+            for (int k = 1; k < line.Length; k++) Stamp(line[k - 1], line[k], 0, 0f, LaneWear);
+        foreach (var way in plan.hill)
+            for (int k = 1; k < way.line.Length; k++) Stamp(way.line[k - 1], way.line[k], 0, way.Half - LaneTrod, way.Wear);
+        for (int k = 1; k < plan.road.Count; k++) Stamp(plan.road[k - 1], plan.road[k], 1, FishingQuarter.RoadWide * 0.5f, 1f);
         wornNear = near;
+        wornWear = wears;
     }
 }

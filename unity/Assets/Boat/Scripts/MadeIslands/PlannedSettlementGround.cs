@@ -15,6 +15,7 @@ public sealed class PlannedSettlementGround : ISettlementGround
     public int Seed => plan.seed;
     public SettlementBounds Bounds { get; }
     public float Water => 0f;
+    public Vector2 Weather => WorldSites.WeatherFrom(plan.seed);
     public SiteMarks Marks { get; }
 
     public float Height(float x, float z) => plan.Height(new Vector2(x, z));

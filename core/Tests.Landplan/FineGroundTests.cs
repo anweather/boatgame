@@ -189,4 +189,20 @@ public class FineGroundTests
         var tiles = GroundTiles.Cut(new Vector3[N * N], N, g.Holds);
         Assert.That(tiles[0].tris.Length, Is.EqualTo(tris.Length));
     }
+
+    [Test]
+    public void ATurnedPadLiesAsABuildingTurnedTheSame()
+    {
+        foreach (float turn in new[] { 0f, 30f, 90f, 200f })
+        {
+            var pad = new FineArea(Centre, 10f, 4f, turn);
+            Vector3 along = Quaternion.Euler(0f, turn, 0f) * Vector3.right, back = Quaternion.Euler(0f, turn, 0f) * Vector3.forward;
+            Vector2 Off(float a, float b) => Centre + new Vector2(along.x, along.z) * a + new Vector2(back.x, back.z) * b;
+            Assert.AreEqual(0f, pad.Outside(Off(5f, 0f)), 1e-3f, $"its side, turned {turn}");
+            Assert.AreEqual(3f, pad.Outside(Off(8f, 0f)), 1e-3f, $"3 m past its side, turned {turn}");
+            Assert.AreEqual(3f, pad.Outside(Off(0f, -5f)), 1e-3f, $"3 m past its front, turned {turn}");
+            Assert.AreEqual(5f, pad.Outside(Off(8f, 6f)), 1e-3f, $"off its corner, turned {turn}");
+            Assert.AreEqual(-2f, pad.Outside(Centre), 1e-3f, $"its middle, turned {turn}");
+        }
+    }
 }

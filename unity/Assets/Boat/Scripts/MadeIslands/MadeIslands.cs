@@ -260,8 +260,11 @@ public sealed class MadeGround : IMadeGround
                 made[k] = h;
                 made[k + 3] = inland;
                 made[k + 1] = inland < 0f ? shape.ReefAt(p, inland) : 0f;
-                float beach = beaches[y * Tile + x] = shape.BeachAt(p);
-                made[k + 2] = inland > -10f ? shape.CliffAt(p, beach) * (1f - IslandShape.Edge(20f, 60f, inland)) : 0f;
+                bool rocky = inland > -10f && inland < 60f;
+                if (!rocky && !IslandShape.BeachIsRead(h, inland)) continue;
+                bool grownWins = shape.GrownWins(p);
+                float beach = beaches[y * Tile + x] = shape.BeachAt(p, grownWins);
+                if (rocky) made[k + 2] = shape.CliffAt(p, beach, grownWins) * (1f - IslandShape.Edge(20f, 60f, inland));
             }
         var kinds = new byte[Tile * Tile * 2];
         var sand = new float[Tile * Tile];
@@ -530,7 +533,8 @@ public sealed class MadeIslands : IIslandSource
         {
             if (worlds.TryGetValue(worldSeed, out var w)) return w;
             w = new Laid { seed = worldSeed };
-            var placed = IslandLayout.All(worldSeed, world.HandMade(worldSeed));
+            var handMade = world.HandMade(worldSeed);
+            var placed = IslandLayout.All(worldSeed, handMade);
             foreach (var p in placed)
             {
                 var at = new Vector2Int(p.i, p.j);
@@ -538,6 +542,7 @@ public sealed class MadeIslands : IIslandSource
                 list.Add(p);
             }
             w.sites = WorldSites.Make(worldSeed, placed);
+            w.sites.LayWays(handMade);
             worlds[worldSeed] = w;
             return w;
         }
@@ -656,6 +661,8 @@ public sealed class MadeIslands : IIslandSource
             return s.sites?.city;
         }
     }
+
+    public void TradersNear(int worldSeed, Vector2 at, float within, double time, List<TraderPlace> into) => Of(worldSeed).sites.TradersNear(at, within, time, into);
 
     public Vector2 CentreOf(int worldSeed, int key) => Of(worldSeed).sites.CentreOf(key);
 

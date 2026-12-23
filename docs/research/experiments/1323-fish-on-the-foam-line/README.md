@@ -150,3 +150,14 @@ Groom it beside W18 (#783) and W19 (#784), after the currents are in play:
 
 The note the issue names (`the research note world-2026-12-17-crashcourse-gyres-atlantic-circuit (on chore/T162-video-research)`) isn't in
 `develop` yet, so this answer works from the issue's own summary of it.
+
+## As built (#1619)
+
+`FishGathering` in `Scripts/Life/`, its scale from the belts' width (4.05 on seed 1), its currents gathered a 1 km tile at a
+time. On this experiment's sea, by `... E1323 -- <folder> built`: 20,769 fishing grounds in the open sea against 20,595
+(+0.8%); run A passes 1,060, run C 241 (4.4 times). The same runs in the schools players meet (`Shoal.Near`): 31 and 7, where
+they were 12 and 6. Orange: the open sea's schools; white: the foam lines.
+
+| schools before | schools now |
+|---|---|
+| ![before](schools-before.png) | ![now](schools-now.png) |

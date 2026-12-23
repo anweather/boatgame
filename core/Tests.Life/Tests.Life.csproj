@@ -5,7 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="look" />
-    <BoatModule Include="life;world;landplan;far;sky;air" />
+    <BoatModule Include="life;world;landplan;far;sky;air;sea" />
     <BoatModule Include="islandmaker" Why="the test file FishingTests.cs uses Biomes.cs" />
     <BoatModule Include="goals" Why="the test file FishingTests.cs uses Goods.cs" />
     <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />

@@ -14,7 +14,7 @@ public class ValleyChemistryTests
     public const int Side = 27, Chunked = Side * Side, MostWoken = (2 * ValleyChemistry.WakeChunks + 1) * (2 * ValleyChemistry.WakeChunks + 1);
     public const long MostMakeBytes = 64L << 20;
     public const double MostMakeSeconds = 5;
-    public const string FireGolden = "bfe5cffa";
+    public const string FireGolden = "ef29f24b";
     public static readonly (int x, int y) BroadMeadow = (474, 1258);
 
     static string Find(params string[] rel)
@@ -36,7 +36,18 @@ public class ValleyChemistryTests
 
     static ValleyCells Cells() => cells ??= ValleyCells.Read(IsleFolder());
 
-    static ValleyChemistry Make() => new ValleyChemistry(ValleyChemistry.ReadRules(RulesFolder()), Cells());
+    static float meanHour = -1f;
+
+    public static float MeanHour()
+    {
+        if (meanHour >= 0f) return meanHour;
+        var water = new GrassWater(IslandPlan.ValleyCentre);
+        float hour = Warmth.Coldest;
+        while (water.WetnessOf(water.ClearAt(hour)) != 0) hour += 0.1f;
+        return meanHour = hour;
+    }
+
+    static ValleyChemistry Make() => new ValleyChemistry(ValleyChemistry.ReadRules(RulesFolder()), Cells()) { HomeHour = MeanHour() };
 
     static Vector2 landing;
 

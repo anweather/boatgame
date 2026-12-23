@@ -192,6 +192,11 @@ public static class Program
 
     public static void Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "cost")
+        {
+            BuiltCost();
+            return;
+        }
         string folder = args.Length > 0 ? args[0] : "docs/research/experiments/1157-fish-school";
         Directory.CreateDirectory(folder);
         var runs = new List<Run> { Sail("ours", null) };
@@ -300,6 +305,42 @@ public static class Program
         Say(string.Format(C, "  the most prey Fish gives bodies at once (schools within 70 m of a view at a school's home), over the {0} islands within 4 km of home: {1} schools, {2} fish", isles, schools, fish));
         float share = fish / 90f;
         Say(string.Format(C, "  so there: search {0:0.000} ms, whole step {1:0.000} ms, a third a frame {2:0.000} ms (today's {3:0.000} ms)", searchMs * share, trialMs * share, thirdMs * share, oursMs * share));
+    }
+
+    static void BuiltCost()
+    {
+        var kinds = new[] { FishKind.Bait, FishKind.Bait, FishKind.Reef };
+        var built = Array.ConvertAll(kinds, k => (school: new Schooling(k), at: new Vector3[k.count], going: new Vector3[k.count]));
+        var trial = Array.ConvertAll(kinds, k => (kind: k, bodies: new SchoolBodies(k.count), rules: new NeighbourTrial(Rounds().Find(r => r.name == Herded))));
+        var start = new Vector3(0f, -4f, 0f);
+        foreach (var s in built) s.school.Place(s.at, s.going, start, Vector3.forward, 0f, -200f);
+        foreach (var s in trial) s.bodies.Place(s.kind, start);
+        var jacks = new List<Vector3>();
+        int builtFrame = 0, trialFrame = 0;
+        Vector3 Middle(int frame) => start + Vector3.right * (frame * 0.004f);
+        void Jacks(Vector3 by, bool struck)
+        {
+            jacks.Clear();
+            for (int i = 0; struck && i < 4; i++) jacks.Add(by + new Vector3(3f + i, -2f, 2f));
+        }
+        foreach (bool struck in new[] { false, true })
+        {
+            double builtMs = Best(() =>
+            {
+                Jacks(built[0].at[0], struck);
+                foreach (var s in built) s.school.Swim(s.at, s.going, Middle(++builtFrame), 0f, -200f, jacks, false, default, Dt);
+            });
+            double trialMs = Best(() =>
+            {
+                Jacks(trial[0].bodies.at[0], struck);
+                foreach (var s in trial)
+                {
+                    s.bodies.middle = Middle(++trialFrame);
+                    s.rules.Swim(s.bodies, s.kind, -0.45f, -199.6f, jacks, Dt);
+                }
+            });
+            Console.WriteLine(string.Format(C, "three schools, 216 fish, {0}: Schooling {1:0.000} ms a step, the trial {2:0.000} ms", struck ? "struck" : "calm", builtMs, trialMs));
+        }
     }
 
     static (int, int, int) Crowd()

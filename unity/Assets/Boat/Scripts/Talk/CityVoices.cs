@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// The nine cities' voices (D50), written by tools/work/voices.mjs from the city compendium's voice.json files (docs/design/cities/<id>/voice.json); change the compendium and run the tool again, never this file.
+// The nine cities' voices (D50) and the villages' that have their own (#1556), written by tools/work/voices.mjs from the city compendium's voice.json files (docs/design/cities/<id>/voice.json); change the compendium and run the tool again, never this file.
 public static class CityVoices
 {
     public static readonly CityVoice[] All =
@@ -409,6 +409,55 @@ public static class CityVoices
             trades = new Dictionary<string, string[]> { ["Fisher"] = new[] { "netter@quay", "pot hauler@quay" }, ["Grower"] = new[] { "pot-setter@quay|fields", "hive climber@honey store", "canoe-seller@market" }, ["Weaver"] = new[] { "bark-beater@bark tannery" }, ["Boatwright"] = new[] { "canoe-builder@canoe yards|yard", "stilt driver@canoe yards|yard" }, ["Gatherer"] = new[] { "crab-picker@smokehouse|quay" }, ["Cook"] = new[] { "cook@inn|market", "smoker@smokehouse" }, ["Elder"] = new[] { "mark keeper@tide temple|great", "log-keeper@tide temple|great" }, ["Child"] = new[] { "ladder-child" } },
             reasons = new Dictionary<string, string[]> { ["fire"] = new[] { "A lamp on the deck, a lamp in the water." }, ["asleep"] = new[] { "Lamps lit, eyes shut." }, ["home"] = new[] { "Home to the deck, home to the net." }, ["work"] = new[] { "Work by the water, work by the light." }, ["market"] = new[] { "The water market, the morning's catch." }, ["well"] = new[] { "The rain jars, full jars." }, ["great"] = new[] { "The tide temple, the day's water." }, ["gather"] = new[] { "The inn, a lamp, a talk." }, ["rest"] = new[] { "The heat comes, the nets come down." }, ["watch"] = new[] { "Eyes open, lamps lit." }, ["shelter"] = new[] { "Rain on the nipa, rain in the channel." }, ["storm"] = new[] { "Black water, black sky. The pots wait." }, ["play"] = new[] { "On the deck, not the mud." }, ["errand"] = new[] { "To the rain jars, back up the ladder." }, ["hold"] = new[] { "Still now, still water." }, ["visit"] = new[] { "{name} owes, {name} pays." }, ["hungry"] = new[] { "Empty pot, empty belly." }, ["short"] = new[] { "No {good}, no work." }, ["owed"] = new[] { "{name} owes me, owes me still." }, ["worried"] = new[] { "A slide mark down the mud. Rings on still water." }, ["pots"] = new[] { "First light, first pots." }, ["lamps"] = new[] { "Dusk now, lamps now." } },
             work = new Dictionary<string, string[]> { ["canoe-seller"] = new[] { "Canoe tied, goods out." }, ["netter"] = new[] { "Nets out, nets in." }, ["pot hauler"] = new[] { "Pots up, pots down." }, ["pot-setter"] = new[] { "Pots set, pots baited." }, ["hive climber"] = new[] { "Up the canopy, down with honey." }, ["bark-beater"] = new[] { "Bark beaten, cloth red." }, ["canoe-builder"] = new[] { "A canoe for the hands, a hull for the water." }, ["stilt driver"] = new[] { "A stilt for the house, mud for the stilt." }, ["crab-picker"] = new[] { "Crab picked, crab smoked." }, ["cook"] = new[] { "Pot on, lid on." }, ["smoker"] = new[] { "Slow fire, long smoke." }, ["mark keeper"] = new[] { "The marks cut, the water said." }, ["log-keeper"] = new[] { "Every log has eyes, every log is watched." }, ["innkeeper"] = new[] { "Lamp lit, cup full." } },
+        },
+    };
+
+    public static readonly CityVoice[] Villages =
+    {
+        new CityVoice
+        {
+            id = "home",
+            plan = "home",
+            name = "the starting village",
+            rhythm = "Plain and short: a few words, said once, while the hands go on working. A village of nine homes has little to explain to itself. Proposed for the owner.",
+            murmur = new CityMurmur { syllable = 0.19f, spread = 0.1f, wordGap = 0.05f, sentenceGap = 0.6f, before = 0.15f, pitch = 0.0f, fall = -2.0f, question = 2.0f, loud = 0.5f, second = 0.9f, lead = 0.0f, leadGap = 0.0f, afterNumber = 0.0f, stress = "last" },
+            greetings = new[] { "There you are.", "Sit, if you like.", "You are up." },
+            leaveTakings = new[] { "Go well.", "Come back dry.", "Mind the reef." },
+            yes = new[] { "Yes.", "Good." },
+            no = new[] { "No.", "Not today." },
+            thanks = new[] { "Good. Thank you.", "That helps us." },
+            oaths = new[] { "By the fire." },
+            sayings = new[] { "Eat first.", "A dry net is a good net.", "The reef was here before us.", "Look up before you push off.", "One canoe, two paddles.", "Leave the small ones.", "Noon is for sleeping.", "The fire knows who is missing.", "Mend it while it is small.", "Birds mean land." },
+            neverSaid = new[] { "that someone at sea is late" },
+            token = "a shell on a cord",
+            nod = "a lift of the chin",
+            left = "left",
+            right = "right",
+            sides = "hand",
+            leg = "{toward} by {street} to {mark}",
+            legEnd = "{toward} by {street}",
+            then = ", then ",
+            askAgain = "Ask again at {mark}.",
+            jobs = new Dictionary<string, string> { ["Fisher"] = "fisher", ["Grower"] = "grower", ["Weaver"] = "weaver", ["Boatwright"] = "boatwright", ["Gatherer"] = "gatherer", ["Cook"] = "cook", ["Elder"] = "plaiter", ["Child"] = "child" },
+            places = new Dictionary<string, string> { ["market"] = "the fire", ["quay"] = "the dock", ["great"] = "the fire", ["yard"] = "the canoe yard", ["well"] = "the water gourds", ["gate"] = "the hill path", ["inn"] = "the fire", ["sacred"] = "the shrine" },
+            toward = new Dictionary<string, string> { ["up"] = "toward the fire", ["down"] = "away from the fire", ["along"] = "along" },
+            by = new Dictionary<string, string> { ["noon"] = "by noon", ["dusk"] = "before the fire is lit", ["market"] = "before the next trader", ["days"] = "within {n} days", ["none"] = "when you can", ["soon"] = "soon" },
+            whereILive = new[] { "There. {quarter}.", "In {quarter}." },
+            arrive = new[] { "It is on your {side}.", "Look {side}." },
+            here = new[] { "Here. You are at it." },
+            wayFar = new[] { "{place} is {bearing}{past}. {time}." },
+            unknown = new[] { "I have not been there." },
+            ask = new[] { "{want}, {by}. {pays}." },
+            taken = new[] { "Good." },
+            refused = new[] { "Another day, then." },
+            done = new[] { "{thanks} {pays}." },
+            never = new[] { "late", "drowned", "luck" },
+            weather = new Dictionary<string, string[]> { ["fair"] = new[] { "A good day." }, ["windRising"] = new[] { "Wind is coming. Bring the canoes up." }, ["storm"] = new[] { "Storm. Stay in." }, ["fog"] = new[] { "Fog. Wait for it to lift." }, ["calm"] = new[] { "No wind. You will paddle." }, ["rain"] = new[] { "Rain. The gourds will fill." } },
+            heard = new Dictionary<string, string[]> { ["short"] = new[] { "{place} is short of {good}." }, ["plenty"] = new[] { "{place} has {good} to spare." } },
+            cares = new[] { "everyone home by dark", "dry nets", "the fire", "sound canoes", "enough to eat" },
+            trades = new Dictionary<string, string[]> { ["Fisher"] = new[] { "canoe fisher@canoe", "net drier@net rack", "reef fisher@quay", "net-mender@home|net rack" }, ["Grower"] = new[] { "taro grower@taro ground|fields", "breadfruit grower@breadfruit trees|fields" }, ["Weaver"] = new[] { "weaver@loom", "mat plaiter@home|loom" }, ["Boatwright"] = new[] { "boatwright@canoe shed", "canoe builder@yard" }, ["Gatherer"] = new[] { "gatherer@fields" }, ["Cook"] = new[] { "cook@smokehouse|great" }, ["Elder"] = new[] { "leaf plaiter@home|loom", "coconut grater@home|loom" }, ["Child"] = new[] { "child" } },
+            reasons = new Dictionary<string, string[]> { ["asleep"] = new[] { "Sleep." }, ["home"] = new[] { "Home a while." }, ["work"] = new[] { "Work." }, ["market"] = new[] { "To see what came." }, ["well"] = new[] { "Water." }, ["great"] = new[] { "The fire." }, ["gather"] = new[] { "The fire. Everyone comes." }, ["fire"] = new[] { "A little fire of our own." }, ["rest"] = new[] { "Too hot. Later." }, ["shade"] = new[] { "Shade, till it cools." }, ["dawn"] = new[] { "The fish are up. So are we." }, ["watch"] = new[] { "Someone should watch." }, ["shelter"] = new[] { "Rain. In we go." }, ["storm"] = new[] { "Look at that sky. Home." }, ["play"] = new[] { "Playing." }, ["errand"] = new[] { "Water, then back." }, ["hold"] = new[] { "Wait." }, ["visit"] = new[] { "{name} owes me. I will sit there a while." }, ["hungry"] = new[] { "There is not much to eat." }, ["short"] = new[] { "No {good}. I can do nothing." }, ["owed"] = new[] { "{name} owes me." }, ["worried"] = new[] { "The children stay in today." } },
+            work = new Dictionary<string, string[]> { ["canoe fisher"] = new[] { "Seeing to the canoe." }, ["net drier"] = new[] { "The net dries before it rots." }, ["reef fisher"] = new[] { "The reef feeds us." }, ["net-mender"] = new[] { "There is always a hole." }, ["taro grower"] = new[] { "Taro likes wet feet." }, ["breadfruit grower"] = new[] { "Breadfruit, before the birds." }, ["weaver"] = new[] { "A sail, one thread at a time." }, ["mat plaiter"] = new[] { "A mat. My mother's pattern." }, ["boatwright"] = new[] { "Shaving her down. She will be light." }, ["canoe builder"] = new[] { "Listen to the wood." }, ["cook"] = new[] { "Smoke it today, eat it next week." }, ["leaf plaiter"] = new[] { "Leaf for the roofs." }, ["coconut grater"] = new[] { "For the pot tonight." } },
         },
     };
 }

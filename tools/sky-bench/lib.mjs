@@ -59,7 +59,10 @@ export function uniformBlock(reflect, globals) {
     for (let i = 0; i < count; i++)
       for (let c = 0; c < each; c++) {
         const x = values[i * each + c];
-        if (x !== undefined) bytes.writeFloatLE(x, m.offset + i * stride + c * 4);
+        if (x === undefined) continue;
+        const at = m.offset + i * stride + c * 4;
+        if (m.type === 'int' || m.type === 'uint') bytes.writeInt32LE(x, at);
+        else bytes.writeFloatLE(x, at);
       }
   }
   return { bytes, binding: ubo.binding, unset, unknown: Object.keys(globals).filter((k) => !known.has(k)) };

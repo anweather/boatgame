@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// An island's recipe (D26): the handful of numbers the island maker shapes one island from: its biome, landform, size, how long and ragged, how high, how many beaches (one at least) and how wide, how much of the rest of its shore is cliff, its reef. Rolled from the world's seed and the island's square: warmer to the south (the sand coast), colder to the north (the ice wall), stranger the farther from home.
+// An island's recipe (D26): the handful of numbers the island maker shapes one island from: its biome, landform, size, how long and ragged, how high, how many beaches (one at least) and how wide, how much of the rest of its shore is cliff, its reef (reefFlat the share of its width that is a level top, 0 a ridge). Rolled from the world's seed and the island's square: warmer to the south (the sand coast), colder to the north (the ice wall), stranger the farther from home.
 public enum ReefKind
 {
     None,
@@ -32,7 +32,7 @@ public sealed class IslandRecipe
     public float beachArc = 50f, beachBearing;
     public float cliffs = 0.2f;
     public ReefKind reef = ReefKind.None;
-    public float reefOut = 60f, reefWidth = 18f, reefTop = 0.4f, lagoon = 3f, deep = 30f;
+    public float reefOut = 60f, reefWidth = 18f, reefTop = 0.4f, reefFlat, lagoon = 3f, deep = 30f;
     public float warmth, wetness, strangeness;
     public float grownX, grownY, grownRadius, grownPeak, grownTurn, grownStretch, grownRough, grownLand, awayX, awayY, keepFrom;
     public int grownSeed;

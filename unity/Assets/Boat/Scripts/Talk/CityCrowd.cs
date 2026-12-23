@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The city's people moment by moment (K33): what a scene needs to show them, read from their days (Folk) and never stepped. For a town, a game time and an eye's place, the people within a reach (the nearest CrowdSettings.nearest), each a CrowdFigure: a place on the ground, a heading, a pace and a pose (walking, carrying their trade's thing or what they bought, standing, at work by their trade's place, sitting on a bench or at a door, a child at play on a play green or an open plot, buying or keeping at a market stall, at their home craft before their door (K35: its thing in hand); at home indoors or asleep, and then not shown). A game day is prepared once for the whole town in the people's order, so every machine makes the same from the seed and the time: each stay gets a stand of its own (a cell of a walk grid, cellMetres, no two people in one over the same hours; a bench seat holds every cell whose middle lies within a cell's width of it, Around, so nobody is stood beside a sitter closer than that: C119, two on Tonos at 21:00 0.49 m apart), each walk its way from stand to stand by Folk's streets, kept to the street's side (each person their own distance from the middle), out of a door to the street, through a gate in the wall, and round a building, the wall or the water where the street's way would cross it; a walk's pace is its way's length over Folk's hours for it. The grid's free cells are the dry ground (TownGround's lattice; the streets always) off every building's footprint, the wall and its ditch, by bodyMetres and half a cell's diagonal. Who is near is found from a grid of indexMetres a bucketHours slot.
+// The city's people moment by moment (K33): what a scene needs to show them, read from their days (Folk) and never stepped. For a town, a game time and an eye's place, the people within a reach (the nearest CrowdSettings.nearest), each a CrowdFigure: a place on the ground, a heading, a pace and a pose (walking, carrying their trade's thing or what they bought, standing, at work by their trade's place, sitting on a bench or at a door, a child at play on a play green or an open plot, buying or keeping at a market stall, at their home craft before their door (K35: its thing in hand); at home indoors or asleep, and then not shown). A game day is prepared once for the whole town in the people's order, so every machine makes the same from the seed and the time: each stay gets a stand of its own (a cell of a walk grid, cellMetres, no two people in one over the same hours; a bench seat holds every cell whose middle lies within a cell's width of it, Around, so nobody is stood beside a sitter closer than that: C119, two on Tonos at 21:00 0.49 m apart), each walk its way from stand to stand by Folk's streets, kept to the street's side (each person their own distance from the middle), out of a door to the street, through a gate in the wall, and round a building, the wall or the water where the street's way would cross it; a walk's pace is its way's length over Folk's hours for it. The grid's free cells are the dry ground (TownGround's lattice; the streets always) off every building's footprint, the wall and its ditch, by bodyMetres and half a cell's diagonal. #1556: a village's things are walked round, nobody stands on the ground its town keeps clear (before a door, a mat laid out), its evening sits on the mats round its fire, a household together, and its old work at their craft when CrowdSettings.oldAtTheirCraft says so. Who is near is found from a grid of indexMetres a bucketHours slot.
 public enum CrowdPose
 {
     Walking,
@@ -34,10 +34,11 @@ public sealed class CrowdSettings
 {
     public float cellMetres = 0.5f, bodyMetres = 0.4f, sideShare = 0.5f, sideGive = 0.3f, standSearchMetres = 30f;
     public float doorStepMetres = 1.3f, doorSpreadMetres = 1.8f, workOutMetres = 1.8f, workSpreadMetres = 6f, stallMetres = 1.2f, keeperMetres = 1f;
-    public float innMetres = 25f, cupFromMetres = 1.2f, cupSpreadMetres = 2.5f;
+    public float thingMetres = 0.15f, fireLean = 2.5f, innMetres = 25f, cupFromMetres = 1.2f, cupSpreadMetres = 2.5f;
     public int tableSeats = 3;
     public float benchSeatMetres = 0.55f, benchMetres = 30f, indexMetres = 32f, bucketHours = 0.25f, indexPadMetres = 4f;
     public float swayDegrees = 35f, swaySeconds = 9f, worldPad = 60f, shiftMetres = 3f, shiftShare = 0.15f, strollGive = 1.1f, borrowShare = 0.5f, leastStayHours = 0.02f;
+    public bool oldAtTheirCraft;
     public int nearest = 300, mostSearch = 200000, indexSamples = 6;
 
     public static readonly CrowdSettings Default = new();
@@ -74,7 +75,7 @@ public sealed class CityCrowd
     public readonly CrowdSettings settings;
     public readonly Vector2 origin;
     public readonly int across, up;
-    readonly bool[] free;
+    readonly bool[] free, kept;
     readonly List<(int di, int dj)> spiral = new();
     readonly Dictionary<(float, float), int> nodeAt = new();
     readonly Dictionary<string, CrowdDay> days = new();
@@ -87,7 +88,7 @@ public sealed class CityCrowd
     {
         this.folk = folk;
         town = folk.town;
-        this.settings = settings ?? CrowdSettings.Default;
+        this.settings = settings ?? town.standing ?? CrowdSettings.Default;
         var s = this.settings;
         secondsAnHour = (float)(folk.settings.daySeconds / 24.0);
         var g = town.ground;
@@ -129,6 +130,7 @@ public sealed class CityCrowd
         across = Mathf.Max(1, Mathf.CeilToInt((hi.x - lo.x) / s.cellMetres));
         up = Mathf.Max(1, Mathf.CeilToInt((hi.y - lo.y) / s.cellMetres));
         free = new bool[across * up];
+        kept = new bool[across * up];
         Lay();
         int r = Mathf.CeilToInt(s.standSearchMetres / s.cellMetres);
         for (int dj = -r; dj <= r; dj++)
@@ -175,6 +177,42 @@ public sealed class CityCrowd
             queue.Enqueue(n);
         }
         for (int c = 0; c < free.Length; c++) free[c] = reached[c];
+        if (town.ground != null && town.ground.things.Count > 0) OnePiece();
+    }
+
+    void OnePiece()
+    {
+        var piece = new int[free.Length];
+        var queue = new Queue<int>();
+        int pieces = 0, biggest = 0, most = 0;
+        for (int start = 0; start < free.Length; start++)
+        {
+            if (!free[start] || piece[start] != 0) continue;
+            int id = ++pieces, size = 0;
+            piece[start] = id;
+            queue.Enqueue(start);
+            while (queue.Count > 0)
+            {
+                int c = queue.Dequeue(), i = c % across, j = c / across;
+                size++;
+                if (i > 0) Join(c - 1);
+                if (i < across - 1) Join(c + 1);
+                if (j > 0) Join(c - across);
+                if (j < up - 1) Join(c + across);
+            }
+            if (size > most)
+            {
+                most = size;
+                biggest = id;
+            }
+            void Join(int n)
+            {
+                if (!free[n] || piece[n] != 0) return;
+                piece[n] = id;
+                queue.Enqueue(n);
+            }
+        }
+        for (int c = 0; c < free.Length; c++) free[c] = free[c] && piece[c] == biggest;
     }
 
     public float Pad => settings.bodyMetres + settings.cellMetres * 0.7072f;
@@ -246,6 +284,21 @@ public sealed class CityCrowd
             Box(b.at - Vector2.one * r, b.at + Vector2.one * r, (c, p) =>
             {
                 if (b.Holds(p, pad)) free[c] = false;
+            });
+        }
+        float past = settings.thingMetres + settings.cellMetres * 0.7072f;
+        Mark(g.things, past, free, false);
+        Mark(g.clear, settings.cellMetres * 0.5f, kept, true);
+    }
+
+    void Mark(List<TalkBox> boxes, float pad, bool[] cells, bool to)
+    {
+        foreach (var b in boxes)
+        {
+            float r = Mathf.Sqrt(b.width * b.width + b.depth * b.depth) * 0.5f + pad;
+            Box(b.at - Vector2.one * r, b.at + Vector2.one * r, (c, p) =>
+            {
+                if (b.Holds(p, pad)) cells[c] = to;
             });
         }
     }
@@ -328,7 +381,7 @@ public sealed class CityCrowd
             int i = i0 + di, j = j0 + dj;
             if (i < 0 || j < 0 || i >= across || j >= up) continue;
             int c = j * across + i;
-            if (!free[c] || byTheWall && AcrossTheWall(want, Centre(c))) continue;
+            if (!free[c] || kept[c] || byTheWall && AcrossTheWall(want, Centre(c))) continue;
             if (claims.TryGetValue(c, out var l) && Overlaps(l, from, to)) continue;
             if (l == null) claims[c] = l = new List<(float, float)>();
             l.Add((from, to));
@@ -373,6 +426,31 @@ public sealed class CityCrowd
             }
         }
         return false;
+    }
+
+    bool MatSeat(Person p, TalkSpot fire, float from, float to, out Vector2 at, out Vector2 facing)
+    {
+        at = fire.at;
+        facing = Vector2.up;
+        var g = town.ground;
+        if (g == null || g.mats.Count == 0) return false;
+        var near = p.home != null ? p.home.at : fire.at;
+        int best = -1;
+        float d = float.PositiveInfinity;
+        for (int k = 0; k < g.mats.Count; k++)
+        {
+            var m = g.mats[k].at;
+            int c = Cell(m);
+            float e = (m - near).magnitude + settings.fireLean * (m - fire.at).magnitude;
+            if (e >= d || !Free(m) || claims.TryGetValue(c, out var taken) && Overlaps(taken, from, to)) continue;
+            d = e;
+            best = k;
+        }
+        if (best < 0) return false;
+        at = g.mats[best].at;
+        facing = g.mats[best].facing;
+        foreach (int c in Around(at)) AddClaim(Centre(c), from, to);
+        return true;
     }
 
     sealed class Heap
@@ -530,7 +608,7 @@ public sealed class CityCrowd
             case Doing.Hold:
                 return AtHome(p, part) || part.spot != null && part.spot.kind == TalkSpotKind.Inn ? CrowdPose.Indoors : CrowdPose.Standing;
             case Doing.Work:
-                if (old) return CrowdPose.Sitting;
+                if (old && (part.spot != null || !settings.oldAtTheirCraft)) return CrowdPose.Sitting;
                 if (part.spot == null) return folk.settings.CraftOf(p.job)?.pose ?? CrowdPose.AtWork;
                 return part.spot != null && part.spot.kind == TalkSpotKind.Market && town.ground != null && town.ground.stalls.Count > 0 ? CrowdPose.Keeping : CrowdPose.AtWork;
             case Doing.Market:
@@ -655,6 +733,11 @@ public sealed class CityCrowd
             want = piece.pose == CrowdPose.Keeping ? stall.at - stall.facing * s.keeperMetres : stall.at + stall.facing * s.stallMetres + new Vector2(stall.facing.y, -stall.facing.x) * ((U(p, day, 5) - 0.5f) * 2f);
             toward = stall.at;
         }
+        else if (part.doing == Doing.Work && spot == null && p.home?.craft != null)
+        {
+            want = p.home.craft.at + p.home.craft.facing * s.keeperMetres;
+            toward = p.home.craft.at;
+        }
         else if (part.doing == Doing.Work && spot == null && p.home != null)
         {
             want = DoorStep(p, p.home, part.at, 42) + (p.home.front.sqrMagnitude > 1e-6f ? p.home.front.normalized : Vector2.zero) * 0.6f;
@@ -679,6 +762,13 @@ public sealed class CityCrowd
             var green = folk.PlayPlace(p);
             if (green != null && green.Holds(part.at)) toward = green.at;
             piece.sways = true;
+        }
+        if (part.doing == Doing.Great && spot != null && MatSeat(p, spot, part.from, until, out var mat, out var fireward))
+        {
+            piece.stand = mat;
+            piece.heading = fireward;
+            piece.toward = mat + fireward;
+            return piece;
         }
         if (piece.pose == CrowdPose.Sitting && Seat(want, part.from, until, out var seat, out var facing))
         {
