@@ -196,13 +196,24 @@ public static class BoneSkin
         var g = Of(r, GrownShown.Always);
         foreach (bool back in new[] { false, true })
             g.Sheet(2, 2, (i, j) => at + turn * new Vector3((i - 1f) * wide * 0.5f, (j - 1f) * high * 0.5f, back ? 0.012f : -0.012f - (i == 1 && j == 1 ? 0.03f : 0f)), (_, _) => CityLooks.GutPane, false, back);
-        if (lit) r.Glow(SolidShape.Box, CityLooks.Glow, at + turn * new Vector3(0f, 0f, -0.16f), new Vector3(0.38f, 0.38f, 0.01f), turn);
+        if (lit) r.Glow(SolidShape.Round, CityLooks.HomeFlameHigh, at + turn * new Vector3(0f, -0.4f, -0.8f), new Vector3(0.16f, 0.16f, 0.16f), turn);
         foreach (float s in new[] { -1f, 1f })
             Rib(r, new[] { at + turn * new Vector3(s * (wide * 0.5f + 0.05f), -high * 0.5f - 0.12f, -0.05f), at + turn * new Vector3(s * (wide * 0.5f + 0.09f), 0f, -0.06f), at + turn * new Vector3(s * wide * 0.32f, high * 0.5f + 0.16f, -0.05f) }, 0.055f, 0.035f, seed, Ivory, 0f, 5, 4, false, false);
         Rod(r, Ivory, at + turn * new Vector3(-wide * 0.5f - 0.14f, -high * 0.5f - 0.05f, -0.07f), at + turn * new Vector3(wide * 0.5f + 0.14f, -high * 0.5f - 0.05f, -0.07f), 0.05f);
         if (!ribbed) return;
         Rod(r, DarkHide, at + turn * new Vector3(0f, -high * 0.5f, -0.05f), at + turn * new Vector3(0f, high * 0.5f, -0.05f), 0.02f);
         Rod(r, DarkHide, at + turn * new Vector3(-wide * 0.5f, 0.02f, -0.05f), at + turn * new Vector3(wide * 0.5f, 0.02f, -0.05f), 0.02f);
+    }
+
+    public static void Blade(KitRecipe r, Vector3 at, Quaternion turn, float wide, float high, string look)
+    {
+        foreach (bool back in new[] { false, true })
+            Of(r, back ? GrownShown.Whole : GrownShown.Always).Sheet(8, 2, (i, j) =>
+            {
+                float u = i / 4f - 1f, arc = Mathf.Sqrt(Mathf.Max(0f, 1f - 0.8f * u * u)), v = j / 2f;
+                return at + turn * new Vector3(u * wide * 0.5f * Mathf.Lerp(0.9f, 1f, v), high * arc * v - 0.05f * (1f - arc), (back ? 0.05f : 0f) - 0.07f * v * v - (i == 4 && !back ? 0.05f : 0f));
+            }, (_, _) => look, false, back);
+        Rib(r, new[] { at + turn * new Vector3(-wide * 0.52f, -0.04f, -0.02f), at + turn * new Vector3(0f, 0.02f, -0.05f), at + turn * new Vector3(wide * 0.52f, -0.04f, -0.02f) }, 0.055f, 0.05f, 3, Ivory, 0f, 6, 5, false, false);
     }
 
     public static void Inside(KitRecipe r, Vector3 at, Quaternion turn, float wide, float high)
@@ -248,7 +259,7 @@ public static class BoneSkin
 
     public static string KelpOf(int seed, int k, bool poor)
     {
-        float u = 0.55f * U(seed, k, 8841) + 0.45f * U(seed, k / 3, 8842);
+        float u = 0.6f * U(seed, k, 8841) + 0.4f * U(seed, k / 2, 8842);
         return u < (poor ? 0.32f : 0.2f) ? CityLooks.OldThatch : u > 0.6f ? DarkKelp : Kelp;
     }
 

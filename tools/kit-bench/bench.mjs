@@ -12,7 +12,7 @@ const boat = join(root, 'unity/Assets/Boat');
 const build = join(here, 'build');
 const kitShaders = join(boat, 'Scripts/Materials/Shaders');
 const ShadowSize = 4096, SceneShadowSize = 8192, Sun = 1, Canopies = 32, Lamps = 112, Smokes = 48;
-const Glows = { 'cap.lantern': 0.5, 'cap.glowmoss': 0.36, 'kit.gutpane': 0.26, 'kit.oilflame': 0.6, 'kit.ember': 0.34 };
+const Glows = { 'cap.lantern': 0.5, 'cap.glowmoss': 0.36, 'kit.gutpane': 0.13, 'kit.oilflame': 0.34, 'kit.ember': 0.15 };
 
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
   if (f.name === 'bin' || f.name === 'obj' || f.name === 'build') return most;
@@ -113,7 +113,7 @@ export function draw(o) {
 function smokeOf(scene, o) {
   const away = (s) => Math.hypot(s.at[0] - scene.eye[0], s.at[2] - scene.eye[2]);
   const smokes = [...(scene.smokes ?? [])].sort((a, b) => away(a) - away(b)).slice(0, Smokes).reverse();
-  return { _BenchSmokes: smokes.flatMap((s) => [...s.at, s.black ? -s.strong : s.strong]), _BenchWeather: [smokes.length, o.snow ?? 0, 0, 0] };
+  return { _BenchSmokes: smokes.flatMap((s) => [...s.at, s.black ? -s.strong : s.strong]), _BenchWeather: [smokes.length, o.snow ?? 0, o.soft ?? 0, 0] };
 }
 
 function shineOf(scene, o, light) {
@@ -343,8 +343,8 @@ export function sceneOptions(args) {
     const i = rest.indexOf(`--${name}`);
     return i < 0 ? usual : rest.splice(i, 2)[1];
   };
-  const hour = taken('hour', 'day'), wet = Number(taken('wet', 0)), snow = Number(taken('snow', 0)), sea = taken('sea', '').split(',').map(Number), mist = taken('mist', '').split(',').map(Number);
-  if (!['morning', 'day', 'evening'].includes(hour) || !(wet >= 0) || !(snow >= 0) || ![1, 7].includes(sea.length) || ![1, 2].includes(mist.length)) throw new Error(usage);
+  const hour = taken('hour', 'day'), wet = Number(taken('wet', 0)), snow = Number(taken('snow', 0)), soft = Number(taken('soft', 0)), sea = taken('sea', '').split(',').map(Number), mist = taken('mist', '').split(',').map(Number);
+  if (!['morning', 'day', 'evening'].includes(hour) || !(wet >= 0) || !(snow >= 0) || !(soft >= 0) || ![1, 7].includes(sea.length) || ![1, 2].includes(mist.length)) throw new Error(usage);
   let lamps = 0;
   const l = rest.indexOf('--lamps');
   if (l >= 0) lamps = Number(rest.splice(l, 2)[1]);
@@ -352,7 +352,7 @@ export function sceneOptions(args) {
   if (rest.length < 3 || figures.some((f) => f.length < 2 || f.length > 3 || f.some((n) => !Number.isFinite(n))) || !(reach > 0)) throw new Error(usage);
   const o = options([rest[0], rest[1], rest[2], ...rest.slice(3)]);
   if (!o.eye) throw new Error('a scene needs --eye x,up,z and --at x,up,z (up from the ground or the water)');
-  return { ...o, scene: true, figures, reach, zenith, haze, air, lamps, hour, wet, snow, sea: sea.length === 7 ? sea : null, mist: mist.length === 2 ? mist : null };
+  return { ...o, scene: true, figures, reach, zenith, haze, air, lamps, hour, wet, snow, soft, sea: sea.length === 7 ? sea : null, mist: mist.length === 2 ? mist : null };
 }
 
 export function options(args) {

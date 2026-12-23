@@ -459,6 +459,8 @@ public static class BoneTownWorks
         l.Loose("ambergris censer", 256.4f, 196.6f, 80f, 0.7f, BoneThings.Censer);
     }
 
+    public static readonly Vector2[] Water = { new(219.6f, 169.4f), new(283f, 194.6f), new(171f, 236f), new(223.6f, 268.6f), new(230.6f, 211f), new(301.6f, 239.4f), new(312f, 186.6f), new(150f, 258f) };
+
     static void Wells(Laying l)
     {
         void Well(float x, float z, float size, bool great) => l.Loose("a well", x, z, 20f, great ? 1.7f : 1.15f, (r, seed) =>
@@ -482,12 +484,7 @@ public static class BoneTownWorks
             BoneParts.Slab(r, CityLooks.Slate, new Vector3(reach + 0.75f * size, 0.38f, 0f), new Vector3(0.42f, 0.05f, 1.1f), Quaternion.identity, KitPart.Tub);
             if (great) BoneSkin.Lamp(r, new Vector3(0.2f, 3f * size, 0f), 0.6f, seed, 1.5f, false, 0.55f);
         }, false);
-        Well(BoneLandingWays.WellYard.at.x - 0.4f, BoneLandingWays.WellYard.at.y - 1.6f, 1.25f, true);
-        Well(283f, 194.6f, 1f, false);
-        Well(171f, 236f, 0.9f, false);
-        Well(230.6f, 211f, 0.9f, false);
-        Well(294f, 243.4f, 0.9f, false);
-        Well(223.6f, 268.6f, 1f, false);
+        for (int i = 0; i < Water.Length; i++) Well(Water[i].x, Water[i].y, i == 0 ? 1.25f : i % 2 == 1 ? 1f : 0.9f, i == 0);
         foreach (var (x, z, turn) in new[] { (225.4f, 167.4f, 40f), (215.4f, 171.4f, 100f), (223.4f, 175.9f, 5f) }) l.Loose("jawbone bench", x, z, turn, 0.75f, (r, seed) => BoneGreat.Bench(r, Vector3.zero, 0f, 2.2f, seed));
     }
 

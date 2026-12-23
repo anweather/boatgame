@@ -44,7 +44,7 @@ public static class BoneFolk
         const BonePose S = BonePose.Stand, W = BonePose.Walk, C = BonePose.Carry, T = BonePose.Sit, K = BonePose.Work, P = BonePose.Play;
         var l = new List<BonePerson>();
         l.AddRange(Along(BoneLandingWays.Spine, (9f, 0.4f, true, W, false), (22f, -0.5f, false, C, false), (31f, 0.35f, true, W, false), (32.2f, 0.7f, true, W, true), (44f, -0.4f, false, W, false), (55f, 0.3f, true, C, false), (56.5f, -0.6f, true, S, false), (70f, 0.5f, false, W, false), (81f, -0.2f, true, W, false)));
-        l.AddRange(Along(BoneLandingWays.Comb, (15f, 0.2f, true, W, false), (30f, -0.3f, false, C, false), (41f, 0.3f, true, W, false), (42f, -0.5f, true, W, true), (58f, 0.4f, false, W, false)));
+        l.AddRange(Along(BoneLandingWays.Comb, (21f, 0.3f, true, W, false), (33f, -0.3f, false, C, false), (41f, 0.3f, true, W, false), (42f, -0.5f, true, W, true), (58f, 0.4f, false, W, false)));
         l.AddRange(Along(BoneLandingWays.Newa, (24f, 0.4f, true, C, false), (38f, -0.4f, false, W, false), (52f, 0.2f, true, W, false), (70f, 0.3f, false, W, false)));
         l.AddRange(Along(BoneLandingWays.Well, (9f, 0.3f, true, W, false), (24f, -0.4f, false, W, false)));
         l.AddRange(Along(BoneLandingWays.Stair, (12f, 0.4f, true, W, false), (23f, -0.4f, false, W, false), (31f, 0.2f, true, W, false)));

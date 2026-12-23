@@ -127,9 +127,11 @@ public static class BoneLandingWays
     public static readonly BoneLevel Quay = new("the landing", 230f, 275f, 72f, 17f, 1.6f, 1f), MarketPlace = new("Tava market", 270f, 193f, 33f, 20f, 8.2f, 4f), WellYard = new("the listeners' well", 220f, 171f, 13f, 12f, 12.6f, 5f),
         SkullFloor = new("the skull's floor", 198f, 131f, 19f, 16f, SkullFloorAt, 4f, SkullTurn), HallYard = new("the hall's yard", 211f, 113f, 22f, 22f, 25.8f, 8f), HallFloor = new("the hall's floor", 250f, 88f, 33f, 77f, 25.8f, 5f, HallTurn), Green = new("the drying green", 326f, 246f, 13f, 12f, 3.6f, 4f), NewaGreen = new("the ribs' green", 197f, 221f, 15f, 14f, 6.6f, 4f);
 
+    public static readonly BoneLevel Fields = new("the ground outside the tail gate", 111f, 238f, 7f, 7f, 5f, 3f), Pasture = new("the pasture outside the hill gate", 360f, 126f, 8f, 8f, 22f, 3f);
+
     public static readonly BoneLevel Tail = new("the tail landing", 125f, 281f, 11f, 9f, 1.5f, 4f);
 
-    public static readonly BoneLevel[] Levels = { Quay, MarketPlace, WellYard, SkullFloor, HallYard, HallFloor, Green, NewaGreen, Tail };
+    public static readonly BoneLevel[] Levels = { Quay, MarketPlace, WellYard, SkullFloor, HallYard, HallFloor, Green, NewaGreen, Tail, Fields, Pasture };
 
     public static readonly BoneWay[] All =
     {
@@ -143,6 +145,8 @@ public static class BoneLandingWays
         new(Newa, BoneWayKind.Lane, 1.1f, "the works' people home, and on to the well", (168f, 269f, 1.8f), (167f, 252f, N), (162f, 240f, N), (160f, 228f, N), (164f, 215f, N), (174f, 205f, N), (188f, 196f, N), (204f, 184f, N), (216f, 175f, 12.6f)),
         new("the green path", BoneWayKind.Path, 0.9f, "Newa and Comb lane to the children's green between them", (161f, 224f, 6.1f), (176f, 222.4f, N), (190f, 221f, 6.6f), (204f, 220f, 6.6f), (213f, 214f, N), (221.4f, 209f, 8.5f)),
         new(Pos, BoneWayKind.Lane, 1.3f, "the fishers' houses, down to the drying beach", (254.6f, 231.6f, 5.35f), (268f, 230f, N), (286f, 234f, 5f), (304f, 243f, 4.2f), (318f, 257f, 2.8f), (324f, 268f, 1.9f)),
+        new("the tail path", BoneWayKind.Path, 1.2f, "the works to the tail gate and the kelp fields outside it", (126f, 278f, 1.5f), (122.6f, 262f, N), (123f, 246f, N), (112f, 238.6f, 5f)),
+        new("the hill path", BoneWayKind.Path, 1.2f, "Hata Road to the hill gate and the goose pasture outside it", (337f, 162f, 16.2f), (341.6f, 148f, N), (347.2f, 135.2f, N), (358.6f, 126.6f, 22f)),
         new("the short path", BoneWayKind.Path, 0.8f, "Pos lane to the children's drying green", (308.6f, 247.2f, 3.8f), (321f, 246f, 3.6f)),
         new("the garden path", BoneWayKind.Path, 0.75f, "the well to the rye gardens and the road above", (227f, 169f, 12.6f), (240f, 157.6f, N), (258f, 156.4f, N), (278f, 155f, N), (296f, 150f, N), (314f, 141.8f, 20.7f)),
         new("the drying beach", BoneWayKind.Path, 0.9f, "the drying beach to the landing", (324f, 268f, 1.9f), (304f, 271f, 1.7f), (282f, 272f, 1.7f), (264f, 273f, 1.6f)),

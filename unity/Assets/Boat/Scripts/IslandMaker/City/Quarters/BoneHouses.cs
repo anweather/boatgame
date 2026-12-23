@@ -190,7 +190,7 @@ public static class BoneHouses
         BoneSkin.Rib(r, new[] { new Vector3(f.mid - s.HalfAt(band) + 0.02f, band, s.Face(band) - 0.1f), new Vector3(f.mid, band + 0.1f, s.Face(band) - 0.16f), new Vector3(f.mid + s.HalfAt(band) - 0.02f, band, s.Face(band) - 0.1f) }, 0.085f, 0.075f, seed + 3, BoneSkin.Ivory, 0f, 6, 5);
         BoneParts.Doorway(r, f.door, z, f.room0 + 0.55f, BoneDoors.Stuff.Plates, f.standing, wide, high, z - 0.14f, false);
         string cloth = U(seed, 42, 8901) < 0.42f ? BoneSkin.Ochre : U(seed, 43, 8901) < 0.5f ? BoneSkin.Honey : BoneSkin.Grey;
-        for (int i = 0; i < 3; i++) BoneParts.Slab(r, cloth, new Vector3(f.door + (i - 1) * 0.42f, high + 0.2f + (i == 1 ? 0.08f : 0f), z - 0.26f), new Vector3(0.4f, 0.24f + 0.06f * U(seed, i, 8911), 0.035f), Quaternion.Euler(-9f, 0f, (1 - i) * 9f));
+        BoneSkin.Blade(r, new Vector3(f.door, high + 0.1f, z - 0.2f), Quaternion.Euler(-14f, 0f, 5f * KitNoise.Hash(seed, 3, 8911)), wide * 1.62f, 0.56f, cloth);
         BoneParts.Slab(r, BoneSkin.Grey, new Vector3(f.door, -0.03f, z - 0.32f), new Vector3(wide + 0.35f, 0.16f, 0.5f), Quaternion.Euler(0f, 4f * KitNoise.Hash(seed, 2, 8911), 0f), KitPart.Floor);
         if (f.home.lamp) BoneSkin.Lamp(r, new Vector3(f.door + f.hand * (clear + 0.2f), band + 0.02f, s.Face(band) - 0.42f), 0.24f, seed, 1f);
     }
@@ -243,7 +243,7 @@ public static class BoneHouses
             var line = new List<Vector3>();
             for (int j = 0; j <= 4; j++)
             {
-                float y = Mathf.Lerp(f.tall ? 1.7f : band, top, j / 4f);
+                float y = Mathf.Lerp(band, top, j / 4f);
                 line.Add(new Vector3(f.mid + x * (1f - 0.25f * j / 4f * Mathf.Abs(x) / s.half), y, s.Face(y) - 0.12f));
             }
             BoneSkin.Rib(r, line, 0.075f, 0.045f, seed + i, null, 0f, 6, 6);
