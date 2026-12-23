@@ -38,7 +38,7 @@ Any two of the 159 with a shape from 5 km: likeness median 0.19, ninth tenth 0.6
 - medium or larger (193): something to know it by from half the ways round or more, out to a median of 0 km (a quarter past 2.5 km); nothing even from 1 km 62%.
 - smaller (107): something to know it by from half the ways round or more, out to a median of 0 km (a quarter past 1 km); nothing even from 1 km 71%.
 
-A crew that saw an island from 1 km picks it out among four (itself and the three islands of the sample nearest its size, of its own seed), seen from within 20 degrees of the same side and from a quarter round; chance is 25%:
+A crew that saw an island from 1 km picks it out by its whole outline, among four (itself and the three islands of the sample nearest its size, of its own seed), seen from within 20 degrees of the same side and from a quarter round; chance is 25%:
 
 | from | medium or larger, same side | a quarter round | all, same side |
 |---|---|---|---|
@@ -48,5 +48,17 @@ A crew that saw an island from 1 km picks it out among four (itself and the thre
 | 7 km | 79% | 66% | 71% |
 | 10 km | 62% | 53% | 53% |
 | 14 km | 36% | 36% | 33% |
+| 20 km | 29% | 29% | 28% |
+
+A crew that saw an island from 1 km picks it out by its whole outline and what stands out of it, half and half, among four (itself and the three islands of the sample nearest its size, of its own seed), seen from within 20 degrees of the same side and from a quarter round; chance is 25%:
+
+| from | medium or larger, same side | a quarter round | all, same side |
+|---|---|---|---|
+| 2.5 km | 85% | 72% | 84% |
+| 3.5 km | 86% | 72% | 81% |
+| 5 km | 83% | 69% | 78% |
+| 7 km | 77% | 65% | 70% |
+| 10 km | 61% | 53% | 52% |
+| 14 km | 37% | 36% | 34% |
 | 20 km | 29% | 29% | 28% |
 
