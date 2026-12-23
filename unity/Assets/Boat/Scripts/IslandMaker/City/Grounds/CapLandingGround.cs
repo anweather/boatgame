@@ -117,7 +117,7 @@ public sealed class CapLandingGround : ITestGround
     public float WaterAt(float x, float z) => float.NegativeInfinity;
     public float Folded(float v) => v;
 
-    public static readonly TestPalette Colours = new(new Color(0.34f, 0.4f, 0.2f), new Color(0.5f, 0.45f, 0.29f), new Color(0.78f, 0.72f, 0.6f), new Color(0.52f, 0.42f, 0.39f), new Color(0.43f, 0.24f, 0.19f), new Color(0.55f, 0.48f, 0.5f), new Color(0.44f, 0.4f, 0.44f),
+    public static readonly TestPalette Colours = new(new Color(0.34f, 0.4f, 0.2f), new Color(0.5f, 0.45f, 0.29f), new Color(0.78f, 0.72f, 0.6f), new Color(0.52f, 0.42f, 0.39f), new Color(0.39f, 0.245f, 0.19f), new Color(0.55f, 0.48f, 0.5f), new Color(0.44f, 0.4f, 0.44f),
         new Color(0.5f, 0.44f, 0.4f), new Color(0.86f, 0.86f, 0.88f), new Color(0.72f, 0.64f, 0.72f));
 
     public TestPalette Palette => Colours;
@@ -132,7 +132,7 @@ public sealed class CapLandingGround : ITestGround
         float sand = (1f - rock) * Mathf.Clamp01((1.75f + 0.5f * broken - height) / 0.35f);
         float left = 1f - rock - sand;
         float hill = left * Smooth((height + 3f * broad - HillTurfFrom) / 5f);
-        float damp = Mathf.Clamp01(0.42f + 0.9f * broad + 0.45f * broken + 1.6f * hollow - 0.012f * height);
+        float damp = Mathf.Clamp01(0.5f + 0.95f * broad + 0.45f * broken + 1.6f * hollow - 0.012f * height);
         float litter = (left - hill) * Mathf.Clamp01(1.15f - 1.1f * damp);
         float wear = worn == null ? 0f : Mathf.Clamp01(worn(x, z) * (1f + 0.3f * TestGround.Noise(x / 0.8f, z / 0.8f, 8113))), kept = 1f - wear;
         float dust = wear * sand * 0.45f;

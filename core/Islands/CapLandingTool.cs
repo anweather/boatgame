@@ -28,69 +28,15 @@ public static class CapLandingTool
         _ => new Color(0.78f, 0.32f, 0.24f),
     };
 
-    public static List<string> Faults(CapLandingPlan p)
-    {
-        var said = new List<string>();
-        for (int i = 0; i < p.buildings.Count; i++)
-            for (int k = i + 1; k < p.buildings.Count; k++)
-            {
-                var b = p.buildings[k];
-                for (int c = 0; c < 24; c++)
-                {
-                    float a = 2f * Mathf.PI * c / 24f, x = Mathf.Cos(a), z = Mathf.Sin(a);
-                    float reach = b.kit == CapLandingKit.QueenHall ? b.wide * 0.5f : Mathf.Pow(Mathf.Pow(Mathf.Abs(x) / (b.wide * 0.5f - 0.4f), 3f) + Mathf.Pow(Mathf.Abs(z) / (b.deep * 0.5f - 0.4f), 3f), -1f / 3f);
-                    if (CapLanding.OffPlot(p.buildings[i], b.at + b.Across * (x * reach) + b.front * (z * reach)) >= 0f) continue;
-                    said.Add($"{p.buildings[i].household.name} and {b.household.name} overlap");
-                    break;
-                }
-            }
-        foreach (var w in p.ways)
-        {
-            float length = CapLanding.LengthOf(w.line);
-            foreach (var b in p.buildings)
-            {
-                if (w.kind == CapWay.Door && w.name == $"{b.household.name}'s path") continue;
-                float worst = 9f;
-                for (float s = 0f; s <= length; s += 0.4f) worst = Mathf.Min(worst, CapLanding.OffPlot(b, CapLanding.At(w.line, s, out _)) - w.half);
-                if (worst < 0f) said.Add($"{b.household.name} stands {-worst:0.0} m into {w.name}");
-            }
-            foreach (var c in p.caps.Concat(p.wild))
-                for (float s = 0f; s <= length; s += 0.4f)
-                    if (Vector2.Distance(CapLanding.At(w.line, s, out _), c.at) < c.round * 1.25f + w.half)
-                    {
-                        said.Add($"{c.name}'s stem stands in {w.name}");
-                        break;
-                    }
-        }
-        foreach (var b in p.buildings)
-            foreach (var c in p.caps.Concat(p.wild))
-                if (CapLanding.OffPlot(b, c.at) < c.round * 1.2f) said.Add($"{b.household.name} stands against {c.name}'s stem");
-        return said.Distinct().ToList();
-    }
-
-    public static float Steepest(Vector2[] line, out Vector2 where)
-    {
-        float worst = 0f, length = CapLanding.LengthOf(line);
-        where = line[0];
-        for (float s = 0f; s + 2f <= length; s += 1f)
-        {
-            var a = CapLanding.At(line, s, out _);
-            var b = CapLanding.At(line, s + 2f, out _);
-            float g = Mathf.Abs(CapLandingGround.HeightAt(a.x, a.y) - CapLandingGround.HeightAt(b.x, b.y)) / 2f;
-            if (g > worst) (worst, where) = (g, a);
-        }
-        return worst;
-    }
-
     public static int Run(string[] args)
     {
         var p = CapLanding.Plan;
         foreach (var b in p.buildings) Console.WriteLine($"{b.household.name}: {b.kit}, {b.wide:0.0} by {b.deep:0.0} m at {b.at.x:0.0},{b.at.y:0.0}, floor {b.floor:0.0}");
-        foreach (var w in p.ways.Where(w => w.kind != CapWay.Door)) Console.WriteLine($"{w.name}: {w.kind}, {w.half * 2f:0.0} m wide, {CapLanding.LengthOf(w.line):0} m, steepest 1 in {1f / Mathf.Max(0.001f, Steepest(w.line, out var at)):0.0} at {at}");
+        foreach (var w in p.ways.Where(w => w.kind != CapWay.Door)) Console.WriteLine($"{w.name}: {w.kind}, {w.half * 2f:0.0} m wide, {CapLanding.LengthOf(w.line):0} m, steepest 1 in {1f / Mathf.Max(0.001f, CapLanding.Steepest(w.line, out var at)):0.0} at {at}");
         for (float s = 0f; s < CapLanding.LengthOf(CapLanding.CrawlLine); s += 4f) Console.WriteLine($"the Crawl at {s:0} m: {CapLanding.At(CapLanding.CrawlLine, s, out _)}");
         foreach (var s in p.spans) Console.WriteLine($"bridge {s.from} to {s.to}: {(s.b - s.a).magnitude:0.0} m, {s.a.y:0.0} to {s.b.y:0.0} m up, 1 in {(s.b - s.a).magnitude / Mathf.Max(0.01f, Mathf.Abs(s.a.y - s.b.y)):0.0}");
         Console.WriteLine($"{p.buildings.Count} buildings, {p.stalls.Count} stalls, {p.caps.Count} caps, {p.wild.Count} wild caps");
-        foreach (var f in Faults(p)) Console.WriteLine("FAULT " + f);
+        foreach (var f in CapLanding.Faults(p)) Console.WriteLine("FAULT " + f);
         if (args.Length > 1) Draw(p, args[1]);
         return 0;
     }

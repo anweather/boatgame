@@ -162,6 +162,15 @@ public static class CapLanding
         ("the lookout cap", 292f, 11.4f, -999f, 6.4f, 4.3f, false, true, false, "the lamp feeder's house", CottageTrade.Labourer, Standing.Middle),
     };
 
+    static readonly (float x, float z, float faces, float wide, float eaves, bool balcony, bool flue, string name, CottageTrade trade, Standing standing)[] StreetHouses =
+    {
+        (311.6f, 139.6f, 183f, 7.6f, 2.7f, false, true, "the eel house", CottageTrade.Fisher, Standing.Middle),
+        (284.2f, 175.6f, 4f, 6.4f, 4.4f, true, false, "the lantern seller's house", CottageTrade.Labourer, Standing.High),
+        (331.6f, 219.4f, 150f, 6.4f, 4.3f, false, true, "the baker's house", CottageTrade.Miller, Standing.Middle),
+        (313.6f, 243.6f, -6f, 6.3f, 2.8f, false, true, "the ink maker's house", CottageTrade.Labourer, Standing.Middle),
+        (332.6f, 254.4f, 186f, 6.5f, 4.5f, true, false, "the queen's gatekeeper's house", CottageTrade.Forester, Standing.High),
+    };
+
     static readonly (float along, float side, string name)[] Huts =
     {
         (7.4f, 1f, "the ferryman's hut"), (9f, -1f, "the digger's hut"), (12.2f, 1f, "the widow's hut"), (19.2f, 1f, "the rag picker's hut"), (20f, -1f, "the eel smoker's hut"),
@@ -294,6 +303,7 @@ public static class CapLanding
             float number = CapGrowth.U((int)(at.x * 9f), (int)(at.y * 9f), 8202);
             Build(p, CapLandingKit.CapHouse, at, front, h.wide, 6.3f + 0.5f * number, h.eaves, (h.eaves > 3.4f ? 2f : 1.75f) + 0.5f * number, h.balcony, h.flue, CityLooks.CapSkin, h.name, "home", true, h.trade, h.standing);
         }
+        foreach (var h in StreetHouses) Build(p, CapLandingKit.CapHouse, V(h.x, h.z), Way(h.faces), h.wide, 6.5f, h.eaves, h.eaves > 3.4f ? 2.2f : 1.9f, h.balcony, h.flue, CityLooks.CapSkin, h.name, "home", true, h.trade, h.standing);
         foreach (var (along, side, name) in Huts)
         {
             var on = At(CrawlLine, along, out var way);
@@ -327,7 +337,7 @@ public static class CapLanding
     public static StemForm StemOf(CapTree c)
     {
         float foot = H(c.at);
-        return new StemForm { foot = new Vector3(0f, -0.35f, 0f), top = new Vector3(c.lean.x, c.high + 0.36f * c.dome, c.lean.y), round = c.round, waist = c.round * 0.8f, spread = 0.55f, toes = 1.1f * c.round / 2.2f, number = c.Number, sides = 30, rings = 20 };
+        return new StemForm { foot = new Vector3(0f, -0.35f, 0f), top = new Vector3(c.lean.x, c.high + 0.36f * c.dome, c.lean.y), round = c.round, waist = c.round * 0.8f, spread = 0.55f, toes = 1.1f * c.round / 2.2f, number = c.Number, sides = 46, rings = 22 };
     }
 
     public static (Vector3 at, float round) StemAt(CapTree c, float up)
@@ -404,6 +414,60 @@ public static class CapLanding
                 if (Caps.Any(c => Vector2.Distance(c.at, at) < (c.reach + reach) * 0.72f) || Vector2.Distance(at, QueenAt) < 44f) continue;
                 p.wild.Add(new CapTree("a wild cap", at.x, at.y, high * 0.085f + 0.3f, high, reach, reach * Mathf.Lerp(0.36f, 0.62f, U(n, 8215)), 0f, 3f * (U(n, 8216) - 0.5f), 3f * (U(n, 8217) - 0.5f), false, false));
             }
+    }
+
+    public static List<string> Faults(CapLandingPlan p)
+    {
+        var said = new List<string>();
+        for (int i = 0; i < p.buildings.Count; i++)
+            for (int k = i + 1; k < p.buildings.Count; k++)
+            {
+                var b = p.buildings[k];
+                for (int c = 0; c < 24; c++)
+                {
+                    float a = 2f * Mathf.PI * c / 24f, x = Mathf.Cos(a), z = Mathf.Sin(a);
+                    float reach = b.kit == CapLandingKit.QueenHall ? b.wide * 0.5f : Mathf.Pow(Mathf.Pow(Mathf.Abs(x) / (b.wide * 0.5f - 0.4f), 3f) + Mathf.Pow(Mathf.Abs(z) / (b.deep * 0.5f - 0.4f), 3f), -1f / 3f);
+                    if (OffPlot(p.buildings[i], b.at + b.Across * (x * reach) + b.front * (z * reach)) >= 0f) continue;
+                    said.Add($"{p.buildings[i].household.name} and {b.household.name} overlap");
+                    break;
+                }
+            }
+        foreach (var w in p.ways)
+        {
+            float length = LengthOf(w.line);
+            foreach (var b in p.buildings)
+            {
+                if (w.kind == CapWay.Door && w.name == $"{b.household.name}'s path") continue;
+                float worst = 9f;
+                for (float s = 0f; s <= length; s += 0.4f) worst = Mathf.Min(worst, OffPlot(b, At(w.line, s, out _)) - w.half);
+                if (worst < 0f) said.Add($"{b.household.name} stands {-worst:0.0} m into {w.name}");
+            }
+            foreach (var c in p.caps.Concat(p.wild))
+                for (float s = 0f; s <= length; s += 0.4f)
+                    if (Vector2.Distance(At(w.line, s, out _), c.at) < c.round * 1.25f + w.half)
+                    {
+                        said.Add($"{c.name}'s stem stands in {w.name}");
+                        break;
+                    }
+        }
+        foreach (var b in p.buildings)
+            foreach (var c in p.caps.Concat(p.wild))
+                if (OffPlot(b, c.at) < c.round * 1.2f) said.Add($"{b.household.name} stands against {c.name}'s stem");
+        return said.Distinct().ToList();
+    }
+
+    public static float Steepest(Vector2[] line, out Vector2 where)
+    {
+        float worst = 0f, length = LengthOf(line);
+        where = line[0];
+        for (float s = 0f; s + 2f <= length; s += 1f)
+        {
+            var a = At(line, s, out _);
+            var b = At(line, s + 2f, out _);
+            float g = Mathf.Abs(CapLandingGround.HeightAt(a.x, a.y) - CapLandingGround.HeightAt(b.x, b.y)) / 2f;
+            if (g > worst) (worst, where) = (g, a);
+        }
+        return worst;
     }
 
     public static SettlementPlan Settlement()

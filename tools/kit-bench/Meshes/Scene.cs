@@ -29,7 +29,8 @@ public sealed class Scene
         }
     }
 
-    const float WholeTo = 75f, StonesTo = 90f, BladesTo = 42f;
+    public const float WholeAtLeast = 75f;
+    const float StonesTo = 90f, BladesTo = 42f;
     const int Shades = 32;
 
     readonly ITestGround ground;
@@ -49,7 +50,7 @@ public sealed class Scene
         foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look));
     }
 
-    public Scene(string key, Vector2 eye, Vector2 at, float reach)
+    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast)
     {
         var plan = TestGroundVillages.Plan(key);
         ground = TestGrounds.Use(key);
@@ -66,9 +67,9 @@ public sealed class Scene
             return p;
         }
         float Off(Vector2 p) => Vector2.Distance(p, eye);
-        built.Add(QuarterPieces.Village(Part(p => Off(p) <= WholeTo), ground.Height));
+        built.Add(QuarterPieces.Village(Part(p => Off(p) <= wholeTo), ground.Height));
         var mid = new KitLevel(0f, 0f, QuarterPieces.Furniture, QuarterPieces.Yards, false);
-        built.Add(KitMesh.LaidAs(mid, () => QuarterPieces.Village(Part(p => Off(p) > WholeTo && Off(p) <= reach), ground.Height)));
+        built.Add(KitMesh.LaidAs(mid, () => QuarterPieces.Village(Part(p => Off(p) > wholeTo && Off(p) <= reach), ground.Height)));
         var middle = Vector2.Lerp(eye, at, 0.5f);
         float half = Mathf.Min(reach, 40f + Vector2.Distance(eye, at));
         lo = new Vector3(middle.x - half, -4f, middle.y - half);
@@ -148,10 +149,10 @@ public sealed class Scene
     void Water(Vector2 eye)
     {
         var s = Skin("water", "", new Color(0.17f, 0.25f, 0.28f), 0.9f);
-        foreach (var (from, to, step) in new[] { (0f, 60f, 0.5f), (59f, 1400f, 5f) })
+        foreach (var (from, to, step) in new[] { (0f, 60f, 0.5f), (50f, 1400f, 5f) })
         {
             int n = Mathf.CeilToInt(to / step), ox = Mathf.FloorToInt(eye.x / step), oz = Mathf.FloorToInt(eye.y / step);
-            Vector3 P(int i, int j) => new(i * step, ground.Water, j * step);
+            Vector3 P(int i, int j) => new(i * step, ground.Water - (step > 1f ? 0.03f : 0f), j * step);
             Vector3 N(int i, int j)
             {
                 float x = i * step, z = j * step, d = Vector2.Distance(eye, new Vector2(x, z)), calm = 0.035f / (1f + d / 60f) * Mathf.Clamp01(1.4f - d / 180f);

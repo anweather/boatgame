@@ -9,7 +9,7 @@ public static class CapLandingKit
     public const string Id = "cap-landing", CapHouse = "stem cap house", RootHut = "low root hut", QueenHall = "queen cap", Inn = "cap inn", LanternWorks = "lantern house";
     public static readonly string[] Kinds = { CapHouse, RootHut, QueenHall, Inn, LanternWorks };
     public const float FloorTop = 0.02f, DoorHigh = 2.2f, LeafHigh = 1.99f, WallThick = 0.26f, Upper = 2.55f;
-    public const float QueenHigh = 41f, QueenReach = 37f, QueenLanding = 8f, QueenGallery = 32f, QueenRound = 5.6f;
+    public const float QueenHigh = 45f, QueenReach = 37f, QueenLanding = 8f, QueenGallery = 32f, QueenRound = 5.6f;
     const float Front = -Mathf.PI * 0.5f, Round = 2f * Mathf.PI;
     const string Flesh = CapGrowth.Flesh, Shelf = CapGrowth.Shelf, Puff = CapGrowth.Puff, Moss = CapGrowth.Moss, Tuff = CapGrowth.Tuff, Lilac = CapGrowth.Lilac, Dye = CapGrowth.Dye, Lantern = CapGrowth.Lantern;
 
@@ -86,11 +86,16 @@ public static class CapLandingKit
     static void Entered(KitRecipe r, WallForm w, float wide, float back, float side = 0f, string leaf = null, float high = LeafHigh)
     {
         float x = w.at.x, face = CapGrowth.OnWall(w, Front, 0.3f).z, plane = face + w.thick + 0.02f + TimberParts.LeafThick;
-        float half = wide * 0.5f, inner = 0.72f * (w.across - w.thick) - KitRecipe.Body - 0.05f - side, front = plane + KitRecipe.Body + 0.06f;
+        float half = wide * 0.5f, inner = 0.72f * (w.across - w.thick) - KitRecipe.Body - 0.05f - side, front = plane + (wide < 2f ? KitRecipe.Body + 0.62f * wide : KitRecipe.Body + 0.06f);
         r.Door(x, wide, high, face, FloorTop);
         r.Threshold(new Vector3(x - half + 0.08f, FloorTop, face), new Vector3(x + half - 0.08f, FloorTop + high - 0.06f, front), face);
         r.Room(new Vector3(x - inner, FloorTop, front), new Vector3(x + inner, FloorTop + high, back));
-        if (wide < 2f) TimberParts.Hang(r, leaf ?? Shelf, x, plane, wide - 0.03f, high, FloorTop, face, 1, wide > 1.4f);
+        if (wide > 2f) return;
+        r.Within = true;
+        r.Begin(KitPart.Post, Tuff);
+        foreach (float s in new[] { -1f, 1f }) r.Add(SolidShape.Round, Tuff, new Vector3(x + s * (half + 0.74f * wide), FloorTop + 0.14f, plane + 0.43f * wide), new Vector3(0.1f, 0.28f, 0.1f), Quaternion.identity);
+        r.Within = false;
+        TimberParts.Hang(r, leaf ?? Shelf, x, plane, wide - 0.03f, high, FloorTop, face, 1, wide > 1.4f);
     }
 
     static void Steps(KitRecipe r, float x, float face, float wide, Func<Vector2, float> ground)
@@ -330,7 +335,7 @@ public static class CapLandingKit
             if (k % 2 == 0) r.Glow(SolidShape.Box, Moss, CapGrowth.OnWall(w, a, tall * 0.5f, 0.5f), new Vector3(0.6f, tall, 0.2f), Quaternion.identity);
         }
         var top = w.at + new Vector3(w.lean.x, QueenHigh, w.lean.y);
-        var c = new CapForm { at = top - Vector3.up * 5.6f, reach = QueenReach, high = 17f, droop = 4f, inner = QueenRound * 0.8f, tilt = new Vector2(0.07f, 0.03f), number = h.seed + 1, sides = 96, rings = 26, gills = 132 };
+        var c = new CapForm { at = top - Vector3.up * 5.6f, reach = QueenReach, high = 17f, droop = 4f, inner = QueenRound * 0.8f, tilt = new Vector2(0.07f, 0.03f), number = h.seed + 1, sides = 112, rings = 26, gills = 190 };
         g.shown = GrownShown.Whole;
         CapGrowth.Cap(g, c);
         CapGrowth.Flakes(g, c, 70, CityLooks.CapRim, 1.1f);
@@ -368,7 +373,8 @@ public static class CapLandingKit
         foreach (float s in new[] { -1f, 1f }) Lamp(r, g, CapGrowth.OnWall(w, Front + s * 0.3f, 3.9f, 0.3f), 0.9f, 0.34f);
         float face = CapGrowth.OnWall(w, Front, 0.3f).z;
         Steps(r, w.at.x, face, 3f, ground);
-        Entered(r, w, 3f, w.at.z + 0.9f, -1.4f, null, 3.2f);
+        Entered(r, w, 3f, w.at.z - 5.9f, 1.98f, null, 3.2f);
+        r.Room(new Vector3(w.at.x - 4.6f, FloorTop, w.at.z - 5.9f - KitRecipe.Body), new Vector3(w.at.x + 4.6f, FloorTop + 3.2f, w.at.z + 0.9f));
     }
 
     static void Ring(Grown g, KitRecipe r, SettlementBuilding h, float y, float wide, int number, bool gallery)

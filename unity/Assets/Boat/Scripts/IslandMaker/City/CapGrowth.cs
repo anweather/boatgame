@@ -108,7 +108,7 @@ public static class CapGrowth
             float swing = 0.03f * (U(c.number, k, 7013) - 0.5f);
             Vector3 P(int i, int j)
             {
-                float t = i / (float)along, share = Mathf.Lerp(start, 0.965f, t), deep = hang * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.06f + 0.94f * t)), 0.55f);
+                float t = i / (float)along, share = Mathf.Lerp(start, 0.965f, t), deep = hang * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.06f + 0.94f * t)), 0.75f);
                 float up = UnderAt(c, share) - 0.6f * lip * share + 0.02f - (j == 0 ? 0f : deep);
                 return CapPoint(c, a + swing * Mathf.Sin(5f * t), share, up, share * share * share);
             }
@@ -164,7 +164,7 @@ public static class CapGrowth
         float Tall(int i, int j)
         {
             float v = j / (float)s.rings;
-            return Mathf.Clamp01(Mathf.Pow(v, 1.35f) * (1f + 0.45f * (1f - v) * (1f - v) * Wave(Round * i / s.sides, s.number + 3, 2, 7)));
+            return Mathf.Clamp01(Mathf.Pow(v, 1.35f) * (1f + 0.2f * (1f - v) * (1f - v) * Wave(Round * i / s.sides, s.number + 3, 2, 7)));
         }
         int foot = Mathf.Max(1, Mathf.RoundToInt(s.rings * 0.2f));
         g.Sheet(s.sides, s.rings, (i, j) => OnStem(s, Tall(i, j), Round * i / s.sides), (_, j) => j < foot ? s.footLook ?? CityLooks.CapFoot : s.look ?? Flesh, true, false, open);
@@ -179,17 +179,17 @@ public static class CapGrowth
         }, (_, _) => Moss, true, true);
     }
 
-    public static void MossOn(Grown g, StemForm s, float reach, int runs, float least = 0f)
+    public static void MossOn(Grown g, StemForm s, float reach, int runs, float least = 0f, bool broad = false)
     {
         float high = s.top.y - s.foot.y;
         for (int k = 0; k < runs; k++)
         {
             float a = Round * (k + 0.7f * U(s.number, k, 7031)) / runs, tall = reach * (0.3f + 0.7f * U(s.number, k, 7033));
-            int beads = 3 + (int)(tall / 0.45f);
+            int beads = broad ? 3 : 6 + (int)(tall / 0.2f);
             for (int b = 0; b < beads; b++)
             {
-                float v = b / (float)beads, size = Mathf.Lerp(0.42f, 0.13f, v) * (0.65f + 0.7f * U(s.number, k * 50 + b, 7034)), up = least * high + 0.12f + tall * v;
-                float at = a + (0.5f * (1f - v) + 0.12f) * (U(s.number, k * 50 + b, 7035) - 0.5f);
+                float v = b / (float)beads, size = (broad ? 2.6f : 1f) * Mathf.Lerp(0.29f, 0.1f, v) * (0.55f + 0.9f * U(s.number, k * 50 + b, 7034)), up = least * high + 0.12f + tall * v;
+                float at = a + (0.62f * (1f - v) + 0.14f) * (U(s.number, k * 50 + b, 7035) - 0.5f);
                 Cushion(g, (x, y, proud) => OnStem(s, Mathf.Clamp01((up + y) / high), at - x / RoundAt(s, up / high, at), proud), size, size * 1.35f, 0.05f + 0.16f * size, s.number + k * 50 + b);
             }
         }
@@ -249,14 +249,30 @@ public static class CapGrowth
         (g.at, g.turn) = was;
     }
 
+    public const float LittlePlain = 1.3f;
+
     public static void Little(Grown g, Vector3 at, float high, float reach, int number, string skin = null, bool fine = true)
+    {
+        if (g.shown != GrownShown.Always)
+        {
+            Laid(g, at, high, reach, number, skin, g.shown == GrownShown.Plain ? 0 : fine ? 2 : 1);
+            return;
+        }
+        g.shown = GrownShown.Whole;
+        Laid(g, at, high, reach, number, skin, fine ? 2 : 1);
+        g.shown = GrownShown.Plain;
+        if (high >= LittlePlain) Laid(g, at, high, reach, number, skin, 0);
+        g.shown = GrownShown.Always;
+    }
+
+    static void Laid(Grown g, Vector3 at, float high, float reach, int number, string skin, int detail)
     {
         var lean = new Vector2(0.35f * (U(number, 1, 7041) - 0.5f), 0.35f * (U(number, 2, 7041) - 0.5f));
         float dome = reach * (0.5f + 0.5f * U(number, 3, 7041)), stem = high - dome * 0.8f, round = Mathf.Max(0.012f, reach * (0.16f + 0.1f * U(number, 4, 7041)));
         var top = at + new Vector3(lean.x * stem, stem, lean.y * stem);
-        g.Tube(new[] { at - Vector3.up * 0.08f, at + new Vector3(lean.x * stem * 0.3f, stem * 0.45f, lean.y * stem * 0.3f), top + Vector3.up * dome * 0.3f }, t => round * (1.45f - 0.6f * t), fine ? 7 : 5, (_, _) => skin == Lantern ? CityLooks.CapFoot : Flesh, null, false);
+        g.Tube(new[] { at - Vector3.up * 0.08f, at + new Vector3(lean.x * stem * 0.3f, stem * 0.45f, lean.y * stem * 0.3f), top + Vector3.up * dome * 0.3f }, t => round * (1.45f - 0.6f * t), detail == 2 ? 7 : 4 + detail, (_, _) => skin == Lantern ? CityLooks.CapFoot : Flesh, null, false);
         bool glows = skin == Lantern;
-        Cap(g, new CapForm { at = top, reach = reach, high = dome, droop = 0.1f * reach, inner = round * 0.7f, tilt = lean, number = number, sides = fine ? 14 : 8, rings = fine ? 6 : 3, skin = skin, crown = glows ? Lantern : null, rim = glows ? Puff : null });
+        Cap(g, new CapForm { at = top, reach = reach, high = dome, droop = 0.1f * reach, inner = round * 0.7f, tilt = lean, number = number, sides = detail == 2 ? 14 : 8, rings = detail == 2 ? 6 : 2 + detail, skin = skin, crown = glows ? Lantern : null, rim = glows ? Puff : null });
     }
 
     public static void Crowd(Grown g, Vector3 at, float spread, float tallest, int count, int number, Func<float, float, float> ground, float lit = 0f, Func<Vector3, bool> clear = null)
