@@ -61,15 +61,19 @@ public static class HomeVillageTrodden
             if (w.line is { Length: > 1 }) s.ways.Add(new TroddenWay(w.line, w.wide * 0.5f, Mathf.Clamp01(0.6f + 0.4f * w.worn), w.kind is HomeWayKind.Shed or HomeWayKind.Yard));
         s.ways.Add(new TroddenWay(new[] { plan.site.middle - plan.site.toSea * 1.5f, plan.site.middle + plan.site.toSea * 1.5f }, 4.4f, 0.95f));
         foreach (var c in plan.clearings) s.ways.Add(new TroddenWay(new[] { c.at, c.at + plan.site.Side * 0.3f }, Mathf.Max(c.round, TroddenMap.Yard + 0.1f)));
-        if (!plan.layout.made) return s;
+        if (plan.layout.made) Made(s, plan);
+        TroddenPlaces.Carried(s);
+        return s;
+    }
+
+    static void Made(TroddenSite s, HomeVillagePlan plan)
+    {
         var tree = plan.site.At(HomeVillageWorks.Tree.x, HomeVillageWorks.Tree.y);
         s.Mark(TroddenWork.Petals, tree, Vector2.up, PetalReach, PetalReach);
         var swing = HomeFlameTree.OnLimb(4, 0.88f);
         s.Mark(TroddenWork.Swing, plan.site.At(HomeVillageWorks.Tree.x + swing.x, HomeVillageWorks.Tree.y + swing.z), plan.site.Side, 0.1f, 0.3f);
         s.Mark(TroddenWork.Well, plan.site.At(HomeVillageWorks.SpringAt.x, HomeVillageWorks.SpringAt.y), plan.site.toSea, 0.5f, 0.5f);
         s.Mark(TroddenWork.Stall, plan.site.At(HomeVillageWorks.StallAt.x, HomeVillageWorks.StallAt.y), plan.site.toSea, 1f, 0.8f);
-        TroddenPlaces.Carried(s);
-        return s;
     }
 
     public static Func<Vector2, bool> Closed(HomeVillagePlan plan, Func<Vector2, float> groundAt, float water) => p =>

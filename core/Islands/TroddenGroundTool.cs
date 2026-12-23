@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 
+// What is done on a place's ground, as read from its plan: `trodden-ground <key ...>` prints a place's pieces and houses with where they stand, and which of them mark the ground (TroddenPlaces).
 [PlaceTool("trodden-ground")]
 public static class TroddenGroundTool
 {

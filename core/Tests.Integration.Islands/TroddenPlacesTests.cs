@@ -48,7 +48,7 @@ public class TroddenPlacesTests
             var near = tiles.Where(t => Vector2.Distance(t.middle, eye) < TroddenShapes.SeenTo).ToList();
             worst = (Mathf.Max(worst.triangles, near.Sum(t => t.tris.Count / 3)), Mathf.Max(worst.draws, near.Count));
         }
-        TestContext.WriteLine($"{key}: map {map.wide} x {map.deep}, {map.rgba.Length / 1024} KB; {bits.all.Count} bits; the worst sight, all round: {worst.triangles} triangles in {worst.draws} draws");
+        TestContext.Out?.WriteLine($"{key}: map {map.wide} x {map.deep}, {map.rgba.Length / 1024} KB; {bits.all.Count} bits; the worst sight, all round: {worst.triangles} triangles in {worst.draws} draws");
         Assert.That(worst.triangles, Is.LessThan(TrianglesMost));
         Assert.That(worst.draws, Is.LessThan(DrawsMost));
     }

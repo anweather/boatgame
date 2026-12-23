@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// What is done on a settlement's ground, read from its plan (SettlementPlan) and nothing else: its pieces by their names, its buildings by what they are used for, its ways as they are laid, its walls and fences as they stand.
+// What is done on a settlement's ground, read from its plan (SettlementPlan) and nothing else, with the lanes feet took from each door to the fire and the well (Carried): its pieces by their names, its buildings by what they are used for, its ways as they are laid, its walls and fences as they stand.
 public static class TroddenPlaces
 {
     static readonly (string word, TroddenWork work)[] Pieces =
@@ -22,6 +22,17 @@ public static class TroddenPlaces
     static readonly string[] Bounds = { "fence", "low wall" }, Wheels = { "a barrow", "a cart", "a sledge" };
 
     public const float Afoot = 0.9f, BarrowNear = 7f, WellMost = 1.6f, FireMost = 1.1f;
+
+    public static TroddenColours Dressed(TroddenColours c)
+    {
+        c.wood = KitMesh.ColourOf(CityLooks.FreshPlank);
+        c.bark = KitMesh.ColourOf(CityLooks.Log);
+        c.oldWood = KitMesh.ColourOf(CityLooks.WornPlank);
+        c.straw = KitMesh.ColourOf(CityLooks.Thatch);
+        c.shell = KitMesh.ColourOf(CityLooks.OldLimewash);
+        c.rope = KitMesh.ColourOf(CityLooks.Rope);
+        return c;
+    }
 
     public static TroddenWork? Of(string piece) => Matched(Pieces, piece);
 
@@ -101,7 +112,7 @@ public static class TroddenPlaces
         return s;
     }
 
-    public const float CarriedMost = 24f, CarriedLeast = 3.5f;
+    public const float CarriedMost = 24f, CarriedLeast = 3.5f, LaneHalf = 0.32f;
 
     public static void Carried(TroddenSite s)
     {
@@ -112,6 +123,13 @@ public static class TroddenPlaces
                 foreach (var b in laid.Where(m => m.work == to && Vector2.Distance(m.at, a.at) is > CarriedLeast and < CarriedMost && Clear(s, a.at, m.at)).OrderBy(m => Vector2.Distance(m.at, a.at)).Take(most)) s.Trail(leaves, a.at, b.at);
         }
         Take(TroddenWork.Well, TroddenWork.Door, TroddenWork.Drips, 4);
+        foreach (var door in laid.Where(m => m.work == TroddenWork.Door))
+            foreach (var to in laid.Where(m => m.work is TroddenWork.Fire or TroddenWork.Well && Vector2.Distance(m.at, door.at) is > CarriedLeast and < CarriedMost && Clear(s, door.at, m.at)).OrderBy(m => Vector2.Distance(m.at, door.at)).Take(2))
+            {
+                var ahead = to.at - door.at;
+                float aside = 0.09f * (door.seed % 2 == 0 ? 1f : -1f);
+                s.ways.Add(new TroddenWay(new[] { door.at, door.at + ahead * 0.5f + new Vector2(-ahead.y, ahead.x) * aside, to.at }, LaneHalf));
+            }
         Take(TroddenWork.Straw, TroddenWork.Pen, TroddenWork.Strewn, 1);
         Take(TroddenWork.Straw, TroddenWork.Fowl, TroddenWork.Strewn, 1);
         Take(TroddenWork.Chop, TroddenWork.Door, TroddenWork.Strewn, 1);

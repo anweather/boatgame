@@ -68,6 +68,7 @@ Shader "Boat/Land"
         #include "../../Look/Shaders/GrassWind.hlsl"
         #include "../../Paths/Shaders/PathKit.hlsl"
         #include "../../Paths/Shaders/TroddenGround.hlsl"
+        float4 _TroddenWet;
         #include "../../Air/Shaders/Air.hlsl"
         #include "SandPatch.hlsl"
         #include "../../World/Shaders/ValleyCells.hlsl"
@@ -444,7 +445,8 @@ Shader "Boat/Land"
                     [branch] if (max(troddenMap.r, max(troddenMap.b, troddenMap.a)) > 0.02)
                     {
                         half3 bareEarth = lerp(_Worn.rgb, _Sand.rgb, 0.22) * 1.12, bareStone = lerp(_Rock.rgb, _Sand.rgb, 0.42);
-                        TroddenHere walked = TroddenAt(qm, troddenMap, lerp(color, unwalked, smoothstep(0.02, 0.12, troddenMap.r)), bareEarth, _Sand.rgb * 0.92, bareStone, troddenPixel, n.y);
+                        half3 beneath = lerp(color, unwalked, smoothstep(0.02, 0.12, troddenMap.r));
+                        TroddenHere walked = TroddenAt(qm, troddenMap, beneath, bareEarth, _Sand.rgb * 0.92, bareStone, _TroddenWet.xyz, troddenPixel, n.y);
                         color = walked.color * lerp(1.0, 1.0 - 0.5 * village.a, 0.6);
                         worn = max(worn, walked.over);
                         troddenSlope = walked.slope;

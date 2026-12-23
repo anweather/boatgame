@@ -495,7 +495,7 @@ public sealed class Scene : IScene
         var site = place.trodden?.Invoke() ?? TroddenPlaces.Of(plan, ground is ISettlementGround g ? g.Weather : new Vector2(0f, 1f), Mathf.RoundToInt(plan.buildings.Count > 0 ? plan.buildings[0].at.x * 31f : 1f));
         trodden = TroddenMap.Of(site);
         var p = ground.Palette;
-        var bits = TroddenBits.Of(site, trodden, new TroddenColours { stone = TroddenColours.Stone(p.shingle, p.earth), earth = p.earth, leaf = p.lush, dry = p.dry }, TroddenPlaces.Closed(plan, at => ground.Height(at.x, at.y), ground.Water));
+        var bits = TroddenBits.Of(site, trodden, TroddenPlaces.Dressed(new TroddenColours { stone = TroddenColours.Stone(p.shingle, p.earth), earth = p.earth, leaf = p.lush, dry = p.dry }), TroddenPlaces.Closed(plan, at => ground.Height(at.x, at.y), ground.Water));
         int triangles = 0, tiles = 0;
         foreach (var t in TroddenShapes.Tiles(bits, at => ground.Height(at.x, at.y)))
         {

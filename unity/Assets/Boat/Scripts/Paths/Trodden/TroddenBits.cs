@@ -36,6 +36,7 @@ public sealed class TroddenColours
     }
 
     public Color stone = new(0.52f, 0.48f, 0.42f), earth = new(0.42f, 0.34f, 0.25f), leaf = new(0.27f, 0.36f, 0.13f), dry = new(0.55f, 0.5f, 0.28f);
+    public Color wood, bark, oldWood, straw, shell, rope;
 }
 
 public sealed class TroddenBits
@@ -47,7 +48,7 @@ public sealed class TroddenBits
     readonly Func<Vector2, bool> closed;
     int seed, count;
 
-    static readonly Color Wood = new(0.74f, 0.58f, 0.36f), Bark = new(0.33f, 0.24f, 0.16f), OldWood = new(0.47f, 0.41f, 0.33f), Straw = new(0.76f, 0.63f, 0.33f), Char = new(0.07f, 0.065f, 0.06f), Ash = new(0.6f, 0.58f, 0.55f), Shell = new(0.72f, 0.67f, 0.58f), Rope = new(0.62f, 0.52f, 0.35f), Cork = new(0.62f, 0.42f, 0.24f), Weed = new(0.16f, 0.15f, 0.08f), Red = new(0.66f, 0.13f, 0.06f), Peat = new(0.15f, 0.1f, 0.07f), Feather = new(0.7f, 0.68f, 0.63f), Moss = new(0.24f, 0.34f, 0.1f);
+    static readonly Color Char = new(0.07f, 0.065f, 0.06f), Ash = new(0.6f, 0.58f, 0.55f), Cork = new(0.62f, 0.42f, 0.24f), Weed = new(0.16f, 0.15f, 0.08f), Red = new(0.66f, 0.13f, 0.06f), Peat = new(0.15f, 0.1f, 0.07f), Feather = new(0.7f, 0.68f, 0.63f), Moss = new(0.24f, 0.34f, 0.1f);
 
     TroddenBits(TroddenMap map, TroddenColours colours, Func<Vector2, bool> closed, int seed)
     {
@@ -91,7 +92,7 @@ public sealed class TroddenBits
 
     static float Heading(Vector2 way) => Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg;
 
-    void Chips(TroddenMark m, int n, float to) => Strew(m, n, 0.05f, to, p => Add(TroddenShape.Chip, p, new Vector3(0.035f, 0.012f, 0.085f), Wood));
+    void Chips(TroddenMark m, int n, float to) => Strew(m, n, 0.05f, to, p => Add(TroddenShape.Chip, p, new Vector3(0.035f, 0.012f, 0.085f), colours.wood));
 
     void Strands(TroddenMark m, int n, float to, Color c, float lng) => Strew(m, n, 0f, to, p => Add(TroddenShape.Strand, p, new Vector3(0.009f, 0.004f, lng), c));
 
@@ -112,8 +113,8 @@ public sealed class TroddenBits
                 for (int k = 0; k < 3; k++) Add(TroddenShape.Strand, m.World(new Vector2(0.3f * (U(8) - 0.5f), 1.1f + 0.5f * k)), new Vector3(0.012f, 0.004f, 0.09f), Weed);
                 break;
             case TroddenWork.Well:
-                Add(TroddenShape.Plank, m.World(new Vector2(0.1f, m.half.y + 1.15f)), new Vector3(0.27f, 0.045f, 2.3f), OldWood, 0.02f, along + 8f, 2f);
-                Add(TroddenShape.Plank, m.World(new Vector2(-0.24f, m.half.y + 1.05f)), new Vector3(0.24f, 0.045f, 2f), Toned(OldWood, 0.85f), 0.01f, along - 5f, 2f);
+                Add(TroddenShape.Plank, m.World(new Vector2(0.1f, m.half.y + 1.15f)), new Vector3(0.27f, 0.045f, 2.3f), colours.oldWood, 0.02f, along + 8f, 2f);
+                Add(TroddenShape.Plank, m.World(new Vector2(-0.24f, m.half.y + 1.05f)), new Vector3(0.24f, 0.045f, 2f), Toned(colours.oldWood, 0.85f), 0.01f, along - 5f, 2f);
                 Pebbles(m, 26, 0.15f, 1.7f, 0.1f);
                 for (int k = 0; k < 7; k++) Add(TroddenShape.Tuft, m.World(new Vector2((U(9) - 0.5f) * 0.9f + 0.45f * (k % 2 * 2 - 1), m.half.y + 2f + 0.35f * k)), new Vector3(0.16f, 0.2f, 0.16f), colours.leaf);
                 break;
@@ -121,37 +122,37 @@ public sealed class TroddenBits
                 Strew(m, 34, 0f, 1.3f, p => Add(TroddenShape.Lump, p, new Vector3(0.05f, 0.03f, 0.04f), Char));
                 Strew(m, 7, 0.15f, 1.6f, p => Add(TroddenShape.Log, p, new Vector3(0.05f, 0.05f, 0.34f), Toned(Char, 1.6f)));
                 Strew(m, 14, 0.3f, 1.8f, p => Add(TroddenShape.Lump, p, new Vector3(0.05f, 0.015f, 0.05f), Ash));
-                Strew(m, 16, 0.6f, 2.4f, p => Add(TroddenShape.Chip, p, new Vector3(0.03f, 0.01f, 0.06f), Shell));
-                Strands(m, 18, 2.4f, Bark, 0.2f);
+                Strew(m, 16, 0.6f, 2.4f, p => Add(TroddenShape.Chip, p, new Vector3(0.03f, 0.01f, 0.06f), colours.shell));
+                Strands(m, 18, 2.4f, colours.bark, 0.2f);
                 break;
             case TroddenWork.Tar:
-                Strew(m, 10, 0.1f, 1.2f, p => Add(TroddenShape.Strand, p, new Vector3(0.05f, 0.01f, 0.13f), Bark));
+                Strew(m, 10, 0.1f, 1.2f, p => Add(TroddenShape.Strand, p, new Vector3(0.05f, 0.01f, 0.13f), colours.bark));
                 Strew(m, 8, 0.1f, 1.2f, p => Add(TroddenShape.Lump, p, new Vector3(0.05f, 0.02f, 0.05f), Char));
                 break;
             case TroddenWork.Chop:
                 Chips(m, 90, 2f);
-                Strew(m, 22, 0.05f, 1.5f, p => Add(TroddenShape.Chip, p, new Vector3(0.09f, 0.02f, 0.17f), Bark));
-                Strew(m, 5, 0.2f, 1.3f, p => Add(TroddenShape.Log, p, new Vector3(0.09f, 0.08f, 0.38f), Toned(Wood, 0.8f)));
+                Strew(m, 22, 0.05f, 1.5f, p => Add(TroddenShape.Chip, p, new Vector3(0.09f, 0.02f, 0.17f), colours.bark));
+                Strew(m, 5, 0.2f, 1.3f, p => Add(TroddenShape.Log, p, new Vector3(0.09f, 0.08f, 0.38f), Toned(colours.wood, 0.8f)));
                 break;
             case TroddenWork.Straw:
-                Strands(m, 90, 2.4f, Straw, 0.24f);
+                Strands(m, 90, 2.4f, colours.straw, 0.24f);
                 break;
             case TroddenWork.Strewn:
                 for (float y = -m.half.y; y < m.half.y; y += 0.16f)
                 {
                     count++;
-                    Add(TroddenShape.Strand, m.World(new Vector2(1.1f * (U(22) - 0.5f), y)), new Vector3(0.009f, 0.004f, 0.24f), Straw);
+                    Add(TroddenShape.Strand, m.World(new Vector2(1.1f * (U(22) - 0.5f), y)), new Vector3(0.009f, 0.004f, 0.24f), colours.straw);
                 }
                 break;
             case TroddenWork.Peat:
                 Strew(m, 26, 0f, 1.3f, p => Add(TroddenShape.Lump, p, new Vector3(0.06f, 0.035f, 0.05f), Peat));
                 break;
             case TroddenWork.Fish:
-                Strew(m, 60, 0f, 1.5f, p => Add(TroddenShape.Petal, p, new Vector3(0.028f, 0.004f, 0.028f), Shell));
+                Strew(m, 60, 0f, 1.5f, p => Add(TroddenShape.Petal, p, new Vector3(0.028f, 0.004f, 0.028f), colours.shell));
                 Strew(m, 10, 0.1f, 1.6f, p => Add(TroddenShape.Strand, p, new Vector3(0.022f, 0.006f, 0.15f), Feather));
                 break;
             case TroddenWork.Shells:
-                Strew(m, 90, 0f, 1.6f, p => Add(TroddenShape.Lump, p, new Vector3(0.05f, 0.025f, 0.06f), Shell));
+                Strew(m, 90, 0f, 1.6f, p => Add(TroddenShape.Lump, p, new Vector3(0.05f, 0.025f, 0.06f), colours.shell));
                 break;
             case TroddenWork.Kelp:
                 Strands(m, 55, 1.5f, Weed, 0.32f);
@@ -160,39 +161,39 @@ public sealed class TroddenBits
             case TroddenWork.Net:
                 Strew(m, 9, 0.1f, 1.5f, p => Add(TroddenShape.Float, p, new Vector3(0.1f, 0.06f, 0.1f), Cork));
                 Strew(m, 9, 0.1f, 1.5f, p => Add(TroddenShape.Stone, p, new Vector3(0.07f, 0.06f, 0.06f), Toned(colours.stone, 0.7f)));
-                Strands(m, 30, 1.6f, Rope, 0.28f);
+                Strands(m, 30, 1.6f, colours.rope, 0.28f);
                 break;
             case TroddenWork.Loom:
                 Strands(m, 16, 1.2f, Red, 0.12f);
                 Strands(m, 16, 1.2f, Feather, 0.14f);
-                Strands(m, 10, 1.2f, Straw, 0.14f);
+                Strands(m, 10, 1.2f, colours.straw, 0.14f);
                 break;
             case TroddenWork.Wash:
                 Pebbles(m, 8, 0.1f, 0.8f, 0.05f);
                 break;
             case TroddenWork.Landing:
-                for (int k = 0; k < 4; k++) Add(TroddenShape.Log, m.World(new Vector2(0.4f * (U(10) - 0.5f), m.half.y * (0.55f - 0.42f * k))), new Vector3(0.13f, 0.12f, 1.9f), OldWood, 0f, along + 90f + 14f * (U(11) - 0.5f), 1f);
+                for (int k = 0; k < 4; k++) Add(TroddenShape.Log, m.World(new Vector2(0.4f * (U(10) - 0.5f), m.half.y * (0.55f - 0.42f * k))), new Vector3(0.13f, 0.12f, 1.9f), colours.oldWood, 0f, along + 90f + 14f * (U(11) - 0.5f), 1f);
                 Strands(m, 50, 2.6f, Weed, 0.26f);
-                Strew(m, 26, 0f, 2.6f, p => Add(TroddenShape.Lump, p, new Vector3(0.05f, 0.025f, 0.05f), Shell));
+                Strew(m, 26, 0f, 2.6f, p => Add(TroddenShape.Lump, p, new Vector3(0.05f, 0.025f, 0.05f), colours.shell));
                 break;
             case TroddenWork.Boat:
                 Strands(m, 18, 1.2f, Weed, 0.22f);
-                Strew(m, 10, 0f, 1.2f, p => Add(TroddenShape.Lump, p, new Vector3(0.045f, 0.02f, 0.05f), Shell));
+                Strew(m, 10, 0f, 1.2f, p => Add(TroddenShape.Lump, p, new Vector3(0.045f, 0.02f, 0.05f), colours.shell));
                 Chips(m, 10, 1.3f);
                 break;
             case TroddenWork.Pen:
-                Strands(m, 60, 0.8f, Straw, 0.2f);
-                for (int k = 0; k < 40; k++) Add(TroddenShape.Lump, m.World(new Vector2((U(12) * 2f - 1f) * m.half.x, (U(13) * 2f - 1f) * m.half.y)), new Vector3(0.05f, 0.03f, 0.05f), Bark);
+                Strands(m, 60, 0.8f, colours.straw, 0.2f);
+                for (int k = 0; k < 40; k++) Add(TroddenShape.Lump, m.World(new Vector2((U(12) * 2f - 1f) * m.half.x, (U(13) * 2f - 1f) * m.half.y)), new Vector3(0.05f, 0.03f, 0.05f), colours.bark);
                 break;
             case TroddenWork.Fowl:
                 Strew(m, 9, 0f, 1.4f, p => Add(TroddenShape.Petal, p, new Vector3(0.035f, 0.008f, 0.1f), Feather));
                 Strew(m, 12, 0f, 1.4f, p => Add(TroddenShape.Lump, p, new Vector3(0.025f, 0.015f, 0.03f), Ash));
-                Strands(m, 12, 1.5f, Straw, 0.12f);
+                Strands(m, 12, 1.5f, colours.straw, 0.12f);
                 break;
             case TroddenWork.Stall:
-                Strands(m, 26, 1.6f, Straw, 0.16f);
+                Strands(m, 26, 1.6f, colours.straw, 0.16f);
                 Strew(m, 12, 0.1f, 1.5f, p => Add(TroddenShape.Petal, p, new Vector3(0.06f, 0.008f, 0.1f), colours.leaf));
-                Strew(m, 6, 0.1f, 1.2f, p => Add(TroddenShape.Lump, p, new Vector3(0.05f, 0.025f, 0.05f), Shell));
+                Strew(m, 6, 0.1f, 1.2f, p => Add(TroddenShape.Lump, p, new Vector3(0.05f, 0.025f, 0.05f), colours.shell));
                 break;
             case TroddenWork.Bench:
                 Chips(m, 12, 1f);

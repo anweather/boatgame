@@ -6,6 +6,7 @@ SAMPLER(sampler_LinearClamp);
 
 float4 _BenchGround;
 float4 _TroddenRect;
+float4 _TroddenWet;
 half4 _TroddenEarth;
 half4 _TroddenSand;
 half4 _TroddenStone;
@@ -28,7 +29,7 @@ float4 GroundFace(Varyings input) : SV_Target
         float3 a = TroddenNoise(q * 0.5 + 7.0), b = TroddenNoise(q * 3.3 + 2.0), c = TroddenNoise(q * 19.0), d = TroddenNoise(q * 63.0);
         half3 under = s.albedo * (0.7 + 0.12 * a.x + 0.12 * b.x + 0.16 * c.x * TroddenSeen(0.05, pixel) + 0.24 * d.x * TroddenSeen(0.016, pixel)) * lerp(1.0, 0.62, _TroddenWet.x);
         half4 map = TroddenMapAt(q, _TroddenRect);
-        TroddenHere here = TroddenAt(q, map, under, _TroddenEarth.rgb, _TroddenSand.rgb, _TroddenStone.rgb, pixel, i.normalWS.y);
+        TroddenHere here = TroddenAt(q, map, under, _TroddenEarth.rgb, _TroddenSand.rgb, _TroddenStone.rgb, _TroddenWet.xyz, pixel, i.normalWS.y);
         s.albedo = here.color;
         s.smoothness = max(here.gloss, gleams * 0.5);
         i.normalWS = normalize(i.normalWS + float3(here.slope.x, 0.0, here.slope.y));

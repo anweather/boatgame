@@ -116,7 +116,7 @@ public static class HomeVillageLaid
         g.loose = groundAt =>
         {
             var closed = HomeVillageTrodden.Closed(plan, p => groundAt(p - centre), 0f);
-            return TroddenBits.Of(site, g.trodden, new TroddenColours(), local => closed(local + centre));
+            return TroddenBits.Of(site, g.trodden, TroddenPlaces.Dressed(new TroddenColours()), local => closed(local + centre));
         };
     }
 

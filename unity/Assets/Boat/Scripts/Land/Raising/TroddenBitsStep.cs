@@ -11,7 +11,7 @@ public sealed partial class TroddenBitsStep : RaisingStep
         public readonly List<(Mesh mesh, MeshRenderer drawn, Vector2 middle)> laid = new();
     }
 
-    static readonly int StonesHereId = Shader.PropertyToID("_PathStonesHere"), MadeLookId = Shader.PropertyToID("_MadeLook"), WetId = Shader.PropertyToID("_TroddenWet");
+    static readonly int StonesHereId = Shader.PropertyToID("_PathStonesHere"), MadeLookId = Shader.PropertyToID("_MadeLook");
 
     public override IEnumerable RaiseInParts(RaisedIsland island)
     {
@@ -34,6 +34,8 @@ public sealed partial class TroddenBitsStep : RaisingStep
         }
         g.tiles = null;
     }
+
+    static readonly int WetId = Shader.PropertyToID("_TroddenWet");
 
     public override void EveryFrame(Islands islands)
     {
