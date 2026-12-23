@@ -1175,10 +1175,11 @@ washing up): `../Assets/Boat/Scripts/Land/CLAUDE.md`.
 
 ## Ordinary islands planted (#202, `-island-plants`, off by default)
 
-Ten kinds of the island maker's islands get plants, ground, a footpath and a sound of their own in place of home's shore plants
-on painted ground: green downs, thorn scrub, bird mountain (the three a crew walks most), pine fells, palm isle, cloud jungle,
-mangrove maze, organ pipes, smoking cone and high moor. Every other kind, every great city's island and home are left as they
-were. Every copy of the game in a crew must start alike: the trunks are solid.
+All twenty-two kinds of the island maker's islands get plants, ground, a footpath and a sound of their own in place of home's
+shore plants on painted ground: ten ordinary ones (green downs, thorn scrub, bird mountain, pine fells, palm isle, cloud jungle,
+mangrove maze, organ pipes, smoking cone, high moor) and twelve strange ones (salt, ice, glass, ash garden, lodestone red,
+whalefall, sleeping giant, risen reef, mushroom wood, lantern moss, bamboo, geode). Every great city's island and home are left
+as they were. Every copy of the game in a crew must start alike: the trunks are solid.
 
 - **The plan** (`Scripts/LandPlan/`): `IslandPlanting.Lay` reads what each place is like (`PlantPlace`: slope, shore, hollow, wet,
   lee or weather side, shade, and three fields of drifts, 60, 22 and 7 m wide, `World/PlantFields`), then lays a kind's rules
@@ -1188,6 +1189,19 @@ were. Every copy of the game in a crew must start alike: the trunks are solid.
   the bracken stands on bracken's ground.
 - **Where nothing stands:** ways, landings, sites, rocks, water (but mangroves), rock steeper than 1.3 (`GreenBank`). A bank
   between 0.9 and 1.3 is drawn green, and takes the kinds whose rule says `steepest` that far.
+- **The strange kinds** (`PlantRulesWhite`, `Heat`, `Alive`, `Shade`): each strange thing obeys a rule by where or how it is laid
+  (`LandPlan/`'s file heads say each; `IslandPlantsTests.EachStrangeThingKeepsItsRule` holds most of them). They are only looks:
+  no crust gives way, no cap poisons, no vent burns yet. What glows glows as paint: nothing gives light at night.
+- **Every beach** (`PlantBeaches`): two strewings, one big thing and the dune grass's circles, by the island's kind; thick where the
+  shore faces the weather (`PlantPlace.weather`), about a fifth as thick in the lee. Wide flats lie only 0.3 m up, so a beach is
+  planted from `LowBeach`, 4 m in from the water. **Where it meets `-beach`** (`feature/beach-look`): that switch draws the sand,
+  the wet and the line of weed painted at the water's reach; these are solid things lying on it, from about 1 m in, and
+  `PlantsStep`'s own driftwood, weed and shells still lie on the line. The circles' tone is a guess at the kind's sand
+  (`StrangePalette.Scratched`): if `-beach` gives a kind another sand, change it there.
+- **The steep banks** (`PlantBanks`): from a slope of 0.72 to 2.3, ledges, hanging roots, moss and a streak of water (icicles on
+  the ice; ledges and roots alone on the dry kinds), lying on the bank's own slope. Past 2.3 a face stays bare.
+- **Rests** (`IslandRests`): the strange kinds' great thing and every kind's seat at the view; a hearth, a seat and a wind wall in the
+  lee within 260 m of the first landing. A steep little island may have no ground flat enough for a hearth, and has none.
 - **The footpath** runs from the landing to the island's best view (`PlantedIsland.trodden`, drawn by the path kit) with its marks
   (`PathMarks`).
 - **Cost** (triangles of plants, the dearest of twelve ways looked at five eyes, the island today in brackets; home today 58k near,
@@ -1195,22 +1209,35 @@ were. Every copy of the game in a crew must start alike: the trunks are solid.
 
 | Kind | Standing | Near | Middle | Far |
 |---|---|---|---|---|
-| green downs | 69,110 (2,434) | 28k (57k) | 258k (46k) | 49k (2k) |
-| thorn scrub | 46,551 (5,272) | 14k (64k) | 119k (158k) | 48k (1k) |
-| bird mountain | 17,963 (5,234) | 35k (93k) | 371k (603k) | 16k (1k) |
-| pine fells | 12,221 (712) | 21k (17k) | 203k (192k) | 1k (0) |
-| palm isle | 12,824 (5,164) | 43k (67k) | 319k (219k) | 163k (96k) |
-| cloud jungle | 8,791 (1,449) | 23k (28k) | 188k (97k) | 0 (0) |
-| mangrove maze | 7,144 (4,701) | 15k (171k) | 170k (243k) | 16k (0) |
-| organ pipes | 40,826 (5,918) | 33k (83k) | 296k (514k) | 7k (1k) |
-| smoking cone | 19,014 (2,649) | 22k (26k) | 208k (197k) | 84k (1k) |
-| high moor | 28,701 (626) | 23k (14k) | 315k (116k) | 0 (0) |
+| green downs | 71,906 (2,434) | 30k (57k) | 260k (46k) | 50k (2k) |
+| thorn scrub | 62,858 (5,272) | 27k (64k) | 145k (158k) | 45k (1k) |
+| bird mountain | 19,742 (5,234) | 35k (93k) | 390k (603k) | 21k (1k) |
+| pine fells | 14,365 (712) | 22k (17k) | 263k (192k) | 1k (0k) |
+| palm isle | 17,812 (5,164) | 43k (67k) | 326k (219k) | 149k (96k) |
+| cloud jungle | 12,479 (1,449) | 31k (28k) | 259k (97k) | 0k (0k) |
+| mangrove maze | 10,263 (4,701) | 23k (171k) | 205k (243k) | 16k (0k) |
+| organ pipes | 43,936 (5,918) | 33k (83k) | 326k (514k) | 40k (1k) |
+| smoking cone | 22,047 (2,649) | 22k (26k) | 241k (197k) | 95k (1k) |
+| high moor | 30,698 (626) | 23k (14k) | 346k (116k) | 2k (0k) |
+| salt pans | 66,853 (10,002) | 30k (87k) | 187k (319k) | 174k (1k) |
+| ice-bound skerry | 71,984 (9,787) | 12k (72k) | 212k (394k) | 168k (3k) |
+| glass dunes | 21,118 (4,734) | 21k (154k) | 200k (151k) | 21k (0k) |
+| ash garden | 84,194 (4,681) | 22k (84k) | 385k (133k) | 26k (1k) |
+| lodestone red | 73,836 (3,044) | 21k (126k) | 292k (228k) | 143k (3k) |
+| whalefall | 71,537 (5,486) | 36k (123k) | 278k (229k) | 330k (3k) |
+| sleeping giant | 60,925 (4,317) | 46k (58k) | 323k (98k) | 225k (0k) |
+| risen reef | 37,711 (2,067) | 37k (38k) | 495k (81k) | 329k (1k) |
+| mushroom wood | 30,710 (5,007) | 24k (46k) | 384k (153k) | 187k (2k) |
+| lantern moss | 30,685 (4,425) | 17k (55k) | 259k (127k) | 80k (1k) |
+| singing bamboo | 14,764 (2,481) | 37k (31k) | 329k (213k) | 130k (1k) |
+| geode isle | 43,950 (3,500) | 23k (57k) | 270k (164k) | 144k (1k) |
 
   `core/Tests.Integration.Islands/IslandPlantsTests` holds the island's own plants under home's in every way looked all along the
   footpath. Inside a palm isle's thickest grove the game's own palms, as they are today, take it to 122k near.
 - **Pictures without Unity:** `tools/ashore-bench/`; kept in `docs/design/studies/ashore/`.
 - **What moves on them:** `../Assets/Boat/Scripts/Life/CLAUDE.md`, "The animals ashore" (`-animals-ashore`, off).
-- **Still painted ground:** the kinds with no rules, the wide open beaches, faces steeper than 1.3, and the cities' islands.
+- **Still painted ground:** faces steeper than 2.3, the clearing kept round a landing, the ground kept for a settlement that is not yet built, and the cities'
+  islands.
 
 ## The starting cay made (`-cay-made`, off by default)
 

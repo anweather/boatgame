@@ -1,9 +1,11 @@
 using UnityEngine;
 
-// The drifts an ordinary island's plants and its ground's colours share (#202), so a patch of flowers stands on the ground coloured for it: smooth noise of 0 to 1 at a place, from the island's seed alone, at three widths: a wood or a slope wide (60 m), a glade wide (22 m) and a bed wide (7 m).
+// The drifts an ordinary island's plants and its ground's colours share (#202), so a patch of flowers stands on the ground coloured for it: smooth noise of 0 to 1 at a place, from the island's seed alone, at three widths: a wood or a slope wide (60 m), a glade wide (22 m) and a bed wide (7 m); and two fields of the strange kinds': the ash garden's warmth and the giant's breath.
 public static class PlantFields
 {
-    public const float Wide = 60f, Glade = 22f, Bed = 7f;
+    public const float Wide = 60f, Glade = 22f, Bed = 7f, HeatWide = 44f, BreathWide = 30f;
+    public const int HeatSalt = 9, BreathSalt = 9;
+    public const string ConeBiome = "cone", SaltBiome = "salt", GiantBiome = "giant";
 
     static float Smooth(int seed, Vector2 q)
     {

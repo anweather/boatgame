@@ -1581,9 +1581,9 @@ raising steps (I01): the other sites and the anchorage; the cave mouth needs one
 in the ground step to leave its cut cells out.
 
 **What grows, in play, has a first answer (#202, `-island-plants`, off): not from `IslandGrowth`'s trees but by rules a kind,
-`PlantRules`, laid on the raised grid; `IslandGrowth` gives it only its trail and landings. `IslandGroundCovers` here holds the
-ground's patches and `IslandPlantsSwitch` the switch; `../../../../docs/islands-and-land.md`, "Ordinary islands planted".** The
-kinds with no rules yet still wait for this (I09's Unity half): a raising step that asks `IslandGrowth.For` on the island's worker (with the
+`PlantRules`, laid on the raised grid; `IslandGrowth` gives it only its trail and landings. `IslandGroundCovers` here (and `IslandGroundCoversStrange`) holds the
+ground's patches and `IslandPlantsSwitch` the switch; `../../../../docs/islands-and-land.md`, "Ordinary islands planted".** All
+twenty-two kinds have rules; the great cities' islands still wait for this (I09's Unity half): a raising step that asks `IslandGrowth.For` on the island's worker (with the
 plan's `MadeGround`) and hands each tile's `trees` to `ForestStand` (drawn by `ForestShapes.Of(kind)`, scaled by height
 as the forest island's), its `palms` to `PalmsStep` (made `PalmGroves.Palm`s there: `Drawn` for the shape, size and turn,
 `PalmPlan.CrownReach` for the crown, in place of `PalmGroves.Place` for a made island), its `grass` to `GrassPlan.Near`'s

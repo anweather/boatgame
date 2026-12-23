@@ -3050,7 +3050,17 @@ and the sailing word follows once in brackets.
   ribs grown into a bowl, with eggs in it; the **lampbell** (pine fells), an arch of pale bells in the deepest shade; the
   **raincup** (palm isle), a leaf like a dish with rain in it; the **cloud harp** (cloud jungle), a bow strung with wet
   threads on the side the clouds come from; and the **tide lily** (mangrove maze), whose cups all open at one height, just
-  over the highest water.
+  over the highest water. On the strange kinds the unseen thing keeps a rule too: the **crusted thorn** (salt pans), white
+  flags of salt pointing to where the weather comes from; the **frost fern** (ice), growing only round a breathing hole; the
+  **lightning tree** (glass dunes), only on rises, where lightning comes down; the **ring flower** (ash garden), red where the
+  ground is hottest and violet where it is cold; the **iron beard** (lodestone red), sand in spikes that lean to the stone at
+  the top; **air kelp** (whalefall), standing only where a whale lies; the **breathing hole** (sleeping giant), with bare
+  skin round it; the **sea fan** (risen reef), standing flat to the weather; the **bitten cap** (mushroom wood), safe because
+  snails eat it, and the **whole cap**, which is not; the glowing moss that keeps to the footpath (lantern moss); the
+  **silver culm** (singing bamboo), only on the weather side; and crystals that deepen toward the island's heart (geode).
+- **Hearth:** an old ring of stones, a seat and a **wind wall** on a planted island, always in the lee near a landing: a place
+  for a night ashore.
+- **Great thing:** the one thing of its kind at a strange island's view, set so a climber comes up facing it.
 - **Animals ashore:** the twelve that move on a planted island (#246, `-animals-ashore`, off by default): crab, gull, goat, goose,
   rabbit, puffin, fruit bat, frog, firefly, lark, deer and seal. Each tells a crew something (its **sign**), has one way to
   safety it flees by, and lives in a **company** (a herd, a warren, a tree of bats) at one place by the hour.

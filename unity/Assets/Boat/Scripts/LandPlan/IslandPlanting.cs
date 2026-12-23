@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// An ordinary island planted (#202), from its raised grid, its made ground and its kind's rules (PlantRules), as plain sums of its seed for the island's worker: first what each place is like on an 8 m grid (how sheltered from the weather, how far in a hollow, how near water), then rule by rule, the trees first: each try kept in its own slot across the cores and then taken in order where it has room, so the same island on every machine; the trees' shade is worked out before what grows under them. A bank too steep to call land but drawn green (GreenBank) takes only the kinds whose rule climbs that far. Nothing stands on a way, a landing, a site, a bare cliff, a rock or in water. The home island's (HomePlanted) reads its place's shares, has its hand-laid things put first, and refuses what must stay clear there.
+// An ordinary island planted (#202), from its raised grid, its made ground and its kind's rules (PlantRules), as plain sums of its seed for the island's worker: first what each place is like on an 8 m grid (how sheltered from the weather, how far in a hollow, how near water), then rule by rule, the trees first: each try kept in its own slot across the cores and then taken in order where it has room, so the same island on every machine; the trees' shade is worked out before what grows under them. A bank too steep to call land but drawn green (GreenBank) takes only the kinds whose rule climbs that far, and a steeper one only what holds on banks (PlantBanks). Where a crew may sit and sleep is laid before the plants (IslandRests). Many a beach is a wide flat a hand's breadth over the sea (LowBeach), and it is planted from FlatShore in. Nothing stands on a way, a landing, a site, a bare cliff, a rock or in water. The home island's (HomePlanted) reads its place's shares, has its hand-laid things put first, and refuses what must stay clear there.
 public sealed class IslandPlanting
 {
-    public const float Coarse = 8f, ShadeCell = 4f, Lowest = 0.7f, Deepest = -1.2f, RoomCell = 6f, BeforeWay = 0.15f, CarpetWithin = 0.6f, GreenBank = 1.3f;
+    public const float Coarse = 8f, ShadeCell = 4f, Lowest = 0.7f, Deepest = -1.2f, RoomCell = 6f, BeforeWay = 0.15f, CarpetWithin = 0.6f, GreenBank = 1.3f, HeartWithin = 0.75f, LowBeach = 0.22f, FlatShore = 4f;
     public const int ShelterLooks = 6;
 
     public readonly List<PlantedPiece> pieces = new();
@@ -15,7 +15,8 @@ public sealed class IslandPlanting
     readonly float[] heights;
     readonly int n, m, sm;
     readonly float step, half;
-    readonly float[] sheltered, hollow, wet, shades;
+    readonly float[] sheltered, hollow, wet, shades, weather;
+    readonly List<Vector3> kept = new();
     readonly Dictionary<long, List<Vector3>> taken = new();
 
     IslandPlanting(PlantedIsland planted, IMadeGround made, float[] heights, int n, float step, float half)
@@ -31,6 +32,7 @@ public sealed class IslandPlanting
         sheltered = new float[m * m];
         hollow = new float[m * m];
         wet = new float[m * m];
+        weather = new float[m * m];
         shades = new float[sm * sm];
     }
 
@@ -55,6 +57,12 @@ public sealed class IslandPlanting
             g.pieces.Add(mark);
             if (mark.stem > 0f) g.Take(mark.Local, mark.stem + 0.3f);
         }
+        foreach (var rest in planted.home != null ? new() : IslandRests.Lay(planted, g.At, g.Room, half))
+        {
+            g.pieces.Add(rest.piece);
+            g.Take(rest.piece.Local, rest.room);
+            g.kept.Add(new Vector3(rest.piece.at.x, rest.piece.at.z, rest.room));
+        }
         bool shaded = false;
         for (int r = 0; r < rules.Length; r++)
         {
@@ -77,11 +85,14 @@ public sealed class IslandPlanting
     void Look()
     {
         var from = planted.weatherFrom;
+        var inland = new float[m * m];
         GridRows.Each(m, j =>
         {
             for (int i = 0; i < m; i++)
             {
                 var p = new Vector2(-half + i * Coarse, -half + j * Coarse);
+                if (planted.home != null) inland[j * m + i] = planted.home.Ashore(p);
+                else made.Shape(p, out _, out _, out inland[j * m + i]);
                 float h = Height(p);
                 if (h < Deepest - 1f) continue;
                 float most = -1f;
@@ -97,6 +108,13 @@ public sealed class IslandPlanting
                 if (WaterAt(p)) wet[j * m + i] = 1f;
             }
         });
+        for (int j = 2; j < m - 2; j++)
+            for (int i = 2; i < m - 2; i++)
+            {
+                int k = j * m + i;
+                var seaward = new Vector2(inland[k - 2] - inland[k + 2], inland[k - 2 * m] - inland[k + 2 * m]);
+                if (seaward.sqrMagnitude > 1e-4f) weather[k] = PlantFields.Step(-0.35f, 0.75f, Vector2.Dot(seaward.normalized, from)) * (1f - 0.6f * PlantFields.Step(0.02f, 0.2f, sheltered[k]));
+            }
         for (int turn = 0; turn < 2; turn++)
         {
             var was = (float[])wet.Clone();
@@ -145,6 +163,9 @@ public sealed class IslandPlanting
         at.hollow = Read(hollow, m, Coarse, half, p);
         at.wet = Read(wet, m, Coarse, half, p);
         at.shade = Read(shades, sm, ShadeCell, half, p);
+        at.weather = Read(weather, m, Coarse, half, p);
+        at.heart = 1f - Mathf.Clamp01(p.magnitude / (half * HeartWithin));
+        at.fromTop = planted.view.HasValue ? (planted.view.Value - p).magnitude : p.magnitude;
         at.wide = PlantFields.At(planted.seed, 1, p, PlantFields.Wide);
         at.glade = PlantFields.At(planted.seed, 2, p, PlantFields.Glade);
         at.bed = PlantFields.At(planted.seed, 3, p, PlantFields.Bed);
@@ -220,16 +241,29 @@ public sealed class IslandPlanting
 
     bool Refused(PlantRule rule, PlantedPiece piece) => planted.home != null && planted.home.Refuses(piece.Local, rule.stem, Mathf.Max(rule.crown, rule.room) * piece.size, piece.at.y + rule.tall * piece.high, piece.at.y);
 
-    static bool Suits(PlantRule rule, PlantPlace at) => at.height >= rule.lowest && at.slope <= rule.steepest && at.way > rule.fromAWay + BeforeWay && (rule.room > 0f ? at.round > rule.fromAWay : at.within < CarpetWithin) && (at.Dry || rule.inWater);
+    bool Suits(PlantRule rule, PlantPlace at) => at.height >= (planted.home == null && at.Beach && at.ashore > FlatShore ? Mathf.Min(rule.lowest, LowBeach) : rule.lowest) && at.slope <= rule.steepest && at.way > rule.fromAWay + BeforeWay && (rule.room > 0f ? at.round > rule.fromAWay : at.within < CarpetWithin) && (at.Dry || rule.inWater || rule.onBanks && at.Steep) && !Kept(at.p);
+
+    bool Kept(Vector2 p)
+    {
+        foreach (var k in kept)
+            if ((p.x - k.x) * (p.x - k.x) + (p.y - k.y) * (p.y - k.y) < k.z * k.z) return true;
+        return false;
+    }
 
     Tried Laid(PlantRule rule, int index, PlantPlace at, int i, int j, int k, float smaller)
     {
         float size = Mathf.Lerp(rule.size.x, rule.size.y, R(index, 6 + k * 5, i, j)) * smaller, turn = R(index, 7 + k * 5, i, j) * 360f;
         if (rule.combed) turn = Mathf.Atan2(-planted.weatherFrom.x, -planted.weatherFrom.y) * Mathf.Rad2Deg + (R(index, 7 + k * 5, i, j) - 0.5f) * 24f;
-        if (rule.downhill)
+        if (rule.grained) turn = planted.Grain + (R(index, 7 + k * 5, i, j) - 0.5f) * 20f;
+        if (rule.topward && planted.view.HasValue)
+        {
+            var to = planted.view.Value - at.p;
+            turn = Mathf.Atan2(to.x, to.y) * Mathf.Rad2Deg + (R(index, 7 + k * 5, i, j) - 0.5f) * 16f;
+        }
+        if (rule.downhill || rule.across)
         {
             float dx = Height(at.p - new Vector2(1.5f, 0f)) - Height(at.p + new Vector2(1.5f, 0f)), dz = Height(at.p - new Vector2(0f, 1.5f)) - Height(at.p + new Vector2(0f, 1.5f));
-            if (dx * dx + dz * dz > 1e-4f) turn = Mathf.Atan2(dx, dz) * Mathf.Rad2Deg + (R(index, 7 + k * 5, i, j) - 0.5f) * 40f;
+            if (dx * dx + dz * dz > 1e-4f) turn = Mathf.Atan2(dx, dz) * Mathf.Rad2Deg + (R(index, 7 + k * 5, i, j) - 0.5f) * (rule.across ? 10f : 40f);
         }
         var up = Vector3.up;
         if (rule.withSlope > 0f)

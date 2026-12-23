@@ -156,6 +156,7 @@
     <GameModuleFile Include="$(Game)LandPlan/IslandPlan.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandPlant.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandPlanting.cs"                           Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/IslandRests.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandRocks.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandSource.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandWorld.cs"                              Module="landplan" />
@@ -170,15 +171,21 @@
     <GameModuleFile Include="$(Game)LandPlan/PalmGroves.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PalmPlan.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PathMarks.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlantBanks.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlantBeaches.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRule.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRules.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlantRulesAlive.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesBirds.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesDowns.cs"                          Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlantRulesHeat.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesHome.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesPines.cs"                          Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlantRulesShade.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesStone.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesThorn.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantRulesWarm.cs"                           Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlantRulesWhite.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantedIsland.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockBody.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockBreaking.cs"                             Module="landplan" />
@@ -230,6 +237,7 @@
     <GameModuleFile Include="$(Game)Materials/KitPalette.cs"                              Module="materials" />
     <GameModuleFile Include="$(Game)Materials/PersonPart.cs"                              Module="materials" />
     <GameModuleFile Include="$(Game)Materials/PlankStrips.cs"                             Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/StrangePalette.cs"                          Module="materials" />
     <GameModuleFile Include="$(Game)Materials/Substance.cs"                               Module="materials" />
     <GameModuleFile Include="$(Game)Materials/SubstanceKind.cs"                           Module="materials" />
     <GameModuleFile Include="$(Game)Materials/Swatch.cs"                                  Module="materials" />
@@ -729,6 +737,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/IslandCheck.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandDraft.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandGroundCovers.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/IslandGroundCoversStrange.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandLayout.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandMaker.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandNeck.cs"                            Module="islandmaker" />
@@ -975,14 +984,20 @@
     <GameModuleFile Include="$(Game)Look/GroundPalette.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapes.cs"                            Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesBirds.cs"                       Module="look" />
+    <GameModuleFile Include="$(Game)Look/IslandPlantShapesBone.cs"                        Module="look" />
+    <GameModuleFile Include="$(Game)Look/IslandPlantShapesCaps.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesDowns.cs"                       Module="look" />
+    <GameModuleFile Include="$(Game)Look/IslandPlantShapesGlass.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesHome.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesHomeLow.cs"                     Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesPines.cs"                       Module="look" />
+    <GameModuleFile Include="$(Game)Look/IslandPlantShapesSalt.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesStone.cs"                       Module="look" />
+    <GameModuleFile Include="$(Game)Look/IslandPlantShapesStrand.cs"                      Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesThorn.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesWarm.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantBrush.cs"                                   Module="look" />
+    <GameModuleFile Include="$(Game)Look/PlantBrushTurned.cs"                             Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantKit.cs"                                     Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantRecipe.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantShapes.cs"                                  Module="look" />

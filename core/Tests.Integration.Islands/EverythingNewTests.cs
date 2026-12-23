@@ -149,7 +149,30 @@ public class EverythingNewTests
         Assert.IsNotNull(plan.VillageGround.trodden, "the ground tells nothing");
         LightUnderfoot(island, homes.places[0].home.name);
         AnimalsKeepOut(island, homes);
+        if (pieces != null) Assert.IsEmpty(pieces.Where(p => p.kind is IslandPlant.Hearth or IslandPlant.WindWall or IslandPlant.Seat && homes.Bare(p.Local)).Select(p => $"a {p.kind} in a yard at {p.at}"));
         if (pieces != null) Assert.IsEmpty(pieces.Where(p => p.stem > 0f && homes.Bare(p.Local)).Select(p => $"a {p.kind} at {p.at}"));
+    }
+
+    [TestCase(5, 536543184)]
+    [TestCase(4, 536674384)]
+    public void AStrangeIslandStandsWithEverythingNew(int world, int key)
+    {
+        IslandHomesHanded.Fill();
+        HomesLand.On = true;
+        var source = MadeIslands.Use(IslandWorld.Current);
+        source.Only = key;
+        var placed = IslandLayout.All(world, IslandWorld.Current.HandMade(world)).First(q => q.key == key);
+        var found = new List<IslandPlan>();
+        source.In(world, placed.i, placed.j, found);
+        var plan = found[0];
+        var island = new RaisedIsland(plan, world);
+        foreach (var step in RaisingStep.ByMake) step.Make(island);
+        var g = island.Of<IslandPlantsStep.Made>();
+        var rock = island.Of<BrokenCliffsStep.Made>().rock;
+        var life = new AshoreLife(new AshoreGround(plan.planted, plan.made, island.heights, island.n, island.step, plan.half, plan.radius, g.tall, g.solid, rock), 50f, p => 4f * p.high, null, null);
+        TestContext.Out.WriteLine($"{plan.planted.biome}: {g.planting.pieces.Count} pieces, {(rock as IslandCliffs)?.cliffs.holes ?? 0} holes, {life.herds.Count} kinds of animal");
+        foreach (var p in g.planting.pieces)
+            if (p.stem > 0f) Assert.IsFalse(rock != null && rock.Changed(p.at.x, p.at.z), $"a {p.kind} stands on broken ground at {p.at}");
     }
 
     static void AnimalsKeepOut(RaisedIsland island, HomesLand homes)

@@ -30,6 +30,8 @@ public sealed class PlantedIsland
     public readonly List<List<Vector2>> trodden = new();
     readonly Dictionary<long, List<int>> near = new();
 
+    public float Grain => Seeded.Grain(seed, 3, 17) * 360f;
+
     public const float TroddenHalf = 0.55f, TroddenWear = 0.8f;
 
     public IEnumerable<WornPath> Worn(Vector2 centre)
