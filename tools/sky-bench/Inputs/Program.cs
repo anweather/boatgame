@@ -54,6 +54,8 @@ public static class Program
         AirTables();
 
         var pace = PaceSettings.Default;
+        pace[FairStart.Minutes] = 0f;
+        pace[Fog.FogDays] = 1f;
         double now = pace.Weather(world);
         var toward = WeatherCells.Steering(seed) * 8f;
         var drift = new Vector2((float)(toward.x * Drift * now), (float)(toward.y * Drift * now));

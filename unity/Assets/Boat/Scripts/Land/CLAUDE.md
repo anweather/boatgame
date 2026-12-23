@@ -289,8 +289,8 @@ then the wind comes back as it would. `GLASS` lines in the log.
 
 - Blows from the moment you are wrecked, 1.6 straight for the village's dock
   (`IslandPlan.BreezeStrength`, the starting island's `villageWay`), whatever
-  the weather, until you have landed. 1.6 is what the world's own wind is there in its first six minutes (seed 1:
-  1.4 to 1.7), so the first crossing takes the same six minutes whenever it is made.
+  the weather, until you have landed. The world's own wind blows the same way as hard for its
+  first half hour (`Sky/FairStart`), so the first crossing takes the same six minutes whenever it is made.
 - Landed (B39): the raft tied to a dock post, or one of the crew on the home
   island's ground or the dock (`Castaway.Landed`; `BREEZE let go ... : <how>`
   in the log).

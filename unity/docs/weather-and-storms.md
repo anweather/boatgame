@@ -127,7 +127,8 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 | `calmLeast`, `calmMost` | 4, 8 | how long a calm's dead wind lasts, in minutes, at least and at most | `-calm-least`, `-calm-most` |
 | `calmSignMinutes` | 4 | how long the wind eases, step by step, before a calm | `-calm-sign-minutes` |
 | `calmKm` | 9 | how far apart the calms' regions' middles are, in km | `-calm-km` |
-| `fogDays` | 1 | days between fogs over a place; 0 takes them away (B60) | `-fog-days` |
+| `fairMinutes` | 30 | how long a new world begins fair ("The fair start"); 0: the start's own low, its rain and its grey, as before | `-fair-minutes` |
+| `fogDays` | 3 (1 before 2026-12-23) | days between fogs over a place; 0 takes them away (B60) | `-fog-days` |
 | `fogLeast`, `fogMost` | 3, 10 | how long a fog lasts at a place, in minutes, at least and at most | `-fog-least`, `-fog-most` |
 | `fogSee` | 40 | how far you can see at a fog's thickest, in metres | `-fog-see` |
 | `fogSignMinutes` | 4 | how long before a fog the wind falls light (a haze from two thirds of it) | `-fog-sign-minutes` |
@@ -180,6 +181,24 @@ higher one, so no other setting moves).
   add the file to `core/World/World.csproj` (it lists the game's files one by
   one). `WeatherKindTests` makes one in the tests alone and checks it reaches
   `pace.json`, the command line, the save and `measure/weather/weather.mjs`.
+
+## The fair start (`FairStart`, 2026-12-23)
+
+- For the first `fairMinutes` (30) of a new world's own weather, whole within 25 km of home and gone by 45 km, on every
+  seed: heaped clouds with blue between (the seed's own damp held between 0.4 and 0.48, no deck over 0.08), no calm and no
+  fog, and the world's own wind at 6.4 m/s (level 1.6, as the starting wind) from the starting island to the village
+  (`SkyFaces.Plan.ToTheVillage`). The land and sea breezes still blow on top of it. Over the next 15 minutes it hands over
+  to the seed's own weather.
+- A low that would come within its reach of home in those minutes is left out for its whole life (`Spoils`), so no front
+  fades in over the crew afterwards; the next one comes over the horizon with its signs. The start's own low
+  (`WeatherCells.StartLow`) comes only at `-fair-minutes 0`.
+- One storm (a cell, not a storm site's) goes by 22 km off, on the side of home nearer the first crossing's way: standing
+  in the first minute, storming from about minute 5 to 27, gone by 36. It never nears.
+- The first trip's gust is `Castaway`'s and is as it was: 8 s of dark band, 4 s of gale, now out of a fair sky.
+- Tests written for the weather before it (the front's signs, the first hour's wind, the crossing laid in play) ask with
+  `fairMinutes` 0 and `fogDays` 1 and find it to the bit. `core/Tests.Sky/FairStartTests.cs` holds twelve seeds.
+- `first-evenings opening <from> <to> <minutes>` (`core/Experiments/FirstEvenings`) says a world's first minutes one by one.
+  The numbers: `docs/research/a-better-mix-of-weather/README.md`.
 
 ## A storm's gust front (`GustFront`, #1601)
 
@@ -343,10 +362,10 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   site has one fog a period (`fogDays`), placed at the first moment that
   fits (`Fog.Plan`, kept per site and period, `why`): soon after rain has
   stopped at the site, else in the hour round dawn (5 to 5.7 h, so that it
-  reaches its places round 6 h), else at a moment from the seed. It fits
+  reaches its places round 6 h; of the period's dawns the seed's choice, or the last before it that fits), else at a moment from the seed. It fits
   where the site's own wind stays under 7 m/s (`WindFrom`) from its signs to
   its end and no storm or rain is there while it lies, and not in the quiet
-  start (`quietDays`), so never on the first trip. The hour is the seed's
+  start (`quietDays`) or the fair start, so never on the first trip. The hour is the seed's
   weather's (the clock of the weather, `startHour` and the day): at the
   default pace the sky's dawn; it is fixed against the weather, so `-fog-in`
   and `weatherStart` move a fog with the rest of the weather. The sky's hour
@@ -389,7 +408,7 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   view's held weather or while the starting wind blows.
   `WeatherAhead.Moment.fog`, `.see`, `.still`; the weather ahead says "a fog:
   the grey wall closes in", its signs, and "the fog lifts".
-- Seed 1, 60 hours (`measure/weather/weather.mjs fog`): the village and the crossing 144
+- Seed 1, 60 hours at a fog a day, as it was until 2026-12-23 (`measure/weather/weather.mjs fog`): the village and the crossing 144
   fogs each, 0.80 of the set rate, 94% within an hour of dawn or after rain
   (it rained there at most an hour before the fog's first sign), 3.2 to 10.4
   minutes each, the wind in a fog at most level 1.9; in stormy waters fewer
@@ -409,7 +428,7 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   the save loaded: the fog back. `measure/weather/pace.mjs net <folder> 120 --fog-in 40`:
   two players' fog and distance at the same moment (the report's `fog=` and
   `see=`).
-- `FogTests` (core and Editor, over 20 days of the pace to stay short) hold the rate, the hours, the wind, the
+- `FogTests` (core and Editor, over 120 days of the pace) hold the rate, the hours, the wind, the
   signs, the thickness and the lengths at the five places, none in the quiet
   start or with `fogDays` 0 or in held weather.
 

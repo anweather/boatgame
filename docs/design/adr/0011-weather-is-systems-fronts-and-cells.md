@@ -233,6 +233,10 @@
   out from it a minute and a half or more before its rain, under a storm growing overhead too. Between a low's fronts
   and behind the cold one the wind belts give way, so the wind goes round and stays round. The home waters keep the wind
   they had, but for a cold front's warning. Numbers: `unity/docs/weather-and-storms.md`.
+- **As built (a better mix of weather, 2026-12-23):** a world no longer begins under a low of its own: its first half hour is
+  fair on every seed, with a steady wind to the village and one storm far off (`FairStart`, `fairMinutes`; 0 brings the old
+  start back), and a fog comes every third day (`fogDays` 3, 1 before), on a dawn the seed picks. Grey, fog and rain fall
+  from 36% of a first evening to 15%. `docs/research/a-better-mix-of-weather/README.md`.
 - **Reopen if:** ten minutes is too short to plan round or too long to wait
   for; the wind turning with a system makes sailing a chore; the sky is
   grey too much of the time to be a pleasure.
