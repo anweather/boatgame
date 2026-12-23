@@ -9,8 +9,8 @@ public class WornNetTests
 {
     static readonly WayWalker Walker = new(1f / 8f, 1f / 2.5f, 0.45f);
 
-    static WayGround Ground(Func<float, float, float> height, Func<Vector2, bool> closed = null, IEnumerable<(Vector2 a, Vector2 b)> barriers = null, IEnumerable<(Vector2 a, Vector2 b)> climbs = null) =>
-        new(Vector2.zero, new Vector2(60f, 60f), height, p => closed != null && closed(p) ? WayGround.Closed : 1f, p => p.y < 2f, barriers, climbs);
+    static WayField Ground(Func<float, float, float> height, Func<Vector2, bool> closed = null, IEnumerable<(Vector2 a, Vector2 b)> barriers = null, IEnumerable<(Vector2 a, Vector2 b)> climbs = null) =>
+        new(Vector2.zero, new Vector2(60f, 60f), height, p => closed != null && closed(p) ? WayField.Closed : 1f, p => p.y < 2f, barriers, climbs);
 
     static readonly Lazy<WornNet> Hill = new(() => FishingQuarter.HillWays(SettlementGrounds.Valley, TestGroundVillages.Quarter));
 

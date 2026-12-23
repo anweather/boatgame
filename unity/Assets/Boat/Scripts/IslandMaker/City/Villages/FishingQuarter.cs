@@ -89,12 +89,12 @@ public static class FishingQuarter
         float Going(Vector2 p)
         {
             var ground = works.At(p.x, p.y);
-            float going = Mathf.Max(g.Water, g.WaterAt(p.x, p.y)) > ground.height ? WayGround.Closed : ground.wall && ground.outside < WallTopRoom ? OnAWallTop : 1f;
+            float going = Mathf.Max(g.Water, g.WaterAt(p.x, p.y)) > ground.height ? WayField.Closed : ground.wall && ground.outside < WallTopRoom ? OnAWallTop : 1f;
             foreach (var h in plan.houses)
             {
                 if ((h.pad.centre - p).sqrMagnitude > PadReach * PadReach || !h.pad.Holds(p, HouseRoom)) continue;
                 var l = h.pad.Local(p);
-                if (l.y > -h.pad.deep * 0.5f + Apron - HouseRoom) return WayGround.Closed;
+                if (l.y > -h.pad.deep * 0.5f + Apron - HouseRoom) return WayField.Closed;
                 if (going == 1f) going = OverAPad;
             }
             return going;
@@ -107,7 +107,7 @@ public static class FishingQuarter
                 if (WornNet.Segment(p, plan.road[i - 1], plan.road[i]) < RoadWide * 0.5f) return true;
             return false;
         }
-        return WornNet.Lay(new WayGround(min - Vector2.one * HillReach, max + Vector2.one * HillReach, works.Height, Going, Road, fences, climbs), doors, new WayWalker(easy, StraightSteepest, WalkSteepest));
+        return WornNet.Lay(new WayField(min - Vector2.one * HillReach, max + Vector2.one * HillReach, works.Height, Going, Road, fences, climbs), doors, new WayWalker(easy, StraightSteepest, WalkSteepest));
     }
 
     public const float EasyGrade = 1f / 8f;

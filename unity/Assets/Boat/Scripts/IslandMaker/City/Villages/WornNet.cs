@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ways feet wear in a settlement (#1616, from the trial #1320): any maker hands it a ground (WayGround: its heights, how hard each place is to go over or that it is closed, the walls and fences no way crosses, the retaining walls a way may climb by a flight of steps, and where the ways lead) and its doors, and gets the net of ways worn from them. The farthest door goes first; a step costs its length grown with its slope (WayWalker.easy is the grade that doubles it), dearer again where it is steep enough for steps, and never steeper than WayWalker.steepest but up a wall that can take a flight; ground already worn is cheaper, and a way that meets a worn one joins it and follows it to the end, so the net is a tree. Each stretch counts the doors it carries, which set its width and its wear; its line is straightened where the straight line keeps off what is closed, is no steeper than WayWalker.straight and costs a walker hardly more. No seed: the order and every cost come from the ground and the doors.
+// The ways feet wear in a settlement (#1616, from the trial #1320): any maker hands it a ground (WayField: its heights, how hard each place is to go over or that it is closed, the walls and fences no way crosses, the retaining walls a way may climb by a flight of steps, and where the ways lead) and its doors, and gets the net of ways worn from them. The farthest door goes first; a step costs its length grown with its slope (WayWalker.easy is the grade that doubles it), dearer again where it is steep enough for steps, and never steeper than WayWalker.steepest but up a wall that can take a flight; ground already worn is cheaper, and a way that meets a worn one joins it and follows it to the end, so the net is a tree. Each stretch counts the doors it carries, which set its width and its wear; its line is straightened where the straight line keeps off what is closed, is no steeper than WayWalker.straight and costs a walker hardly more. No seed: the order and every cost come from the ground and the doors.
 public readonly struct WayDoor
 {
     public readonly Vector2 door, step;
@@ -35,7 +35,7 @@ public readonly struct WayWalker
     }
 }
 
-public sealed class WayGround
+public sealed class WayField
 {
     public const float Cell = 1f, Closed = -1f, BarrierRoom = 0.45f;
 
@@ -48,7 +48,7 @@ public sealed class WayGround
     readonly List<(Vector2 a, Vector2 b)> barriers = new(), climbs = new();
     readonly Dictionary<int, List<int>> near = new(), climbsNear = new();
 
-    public WayGround(Vector2 min, Vector2 max, Func<float, float, float> height, Func<Vector2, float> going, Func<Vector2, bool> leads, IEnumerable<(Vector2 a, Vector2 b)> barriers = null, IEnumerable<(Vector2 a, Vector2 b)> climbs = null)
+    public WayField(Vector2 min, Vector2 max, Func<float, float, float> height, Func<Vector2, float> going, Func<Vector2, bool> leads, IEnumerable<(Vector2 a, Vector2 b)> barriers = null, IEnumerable<(Vector2 a, Vector2 b)> climbs = null)
     {
         from = min;
         across = Mathf.CeilToInt((max.x - min.x) / Cell);
@@ -162,7 +162,7 @@ public sealed class WornNet
 {
     public const float WornShare = 0.35f, StraightCostsMost = 1.1f, Stride = 1f, SampleStep = 0.25f, StartSteep = 20f;
 
-    public readonly WayGround ground;
+    public readonly WayField ground;
     public readonly WayWalker walker;
     public readonly List<WornStretch> stretches = new();
     public readonly List<int> unreached = new();
@@ -177,7 +177,7 @@ public sealed class WornNet
         (2, 1, 2.2361f), (1, 2, 2.2361f), (-2, 1, 2.2361f), (-1, 2, 2.2361f), (2, -1, 2.2361f), (1, -2, 2.2361f), (-2, -1, 2.2361f), (-1, -2, 2.2361f),
     };
 
-    WornNet(WayGround ground, WayWalker walker, int doors)
+    WornNet(WayField ground, WayWalker walker, int doors)
     {
         this.ground = ground;
         this.walker = walker;
@@ -191,7 +191,7 @@ public sealed class WornNet
         Array.Fill(next, -1);
     }
 
-    public static WornNet Lay(WayGround ground, IReadOnlyList<WayDoor> doors, WayWalker walker)
+    public static WornNet Lay(WayField ground, IReadOnlyList<WayDoor> doors, WayWalker walker)
     {
         var net = new WornNet(ground, walker, doors.Count);
         var far = net.Far();
@@ -217,7 +217,7 @@ public sealed class WornNet
         for (int dj = -2; dj <= 2; dj++)
             for (int di = -2; di <= 2; di++)
             {
-                int c = ground.CellOf(door.step + new Vector2(di, dj) * WayGround.Cell);
+                int c = ground.CellOf(door.step + new Vector2(di, dj) * WayField.Cell);
                 if (!ground.Open(c) || ground.Barred(ground.At(c), door.door)) continue;
                 float far = Vector2.Distance(ground.At(c), door.step);
                 float steep = Mathf.Max(0f, Steepest(new[] { door.door, ground.At(c) }, ground.height) - walker.straight);
@@ -238,8 +238,8 @@ public sealed class WornNet
             int m = nj * ground.across + ni;
             if (ground.going[m] <= 0f) continue;
             var (first, second) = ground.Rises(k, di, dj);
-            float run = len * WayGround.Cell;
-            bool whole = run < 1.2f * WayGround.Cell;
+            float run = len * WayField.Cell;
+            bool whole = run < 1.2f * WayField.Cell;
             float steepest = whole ? Mathf.Abs(first + second) / run : Mathf.Max(Mathf.Abs(first), Mathf.Abs(second)) / (run * 0.5f);
             if (steepest > walker.steepest && !ground.Climbs(ground.At(k), ground.At(m))) continue;
             if (Mathf.Abs(di) + Mathf.Abs(dj) == 3 && !(ground.going[(j + dj / 2) * ground.across + i + di / 2] > 0f && ground.going[(j + dj - dj / 2) * ground.across + i + di - di / 2] > 0f)) continue;
