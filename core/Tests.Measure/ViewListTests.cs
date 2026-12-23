@@ -29,6 +29,20 @@ public class ViewListTests
     }
 
     [Test]
+    public void AWindThatIsNoLevelIsRefusedByName([Values("8", "6.5", "-1")] string wind)
+    {
+        var refused = Assert.Throws<System.FormatException>(() => ViewList.Parse($"noon-wind 11 sea:300,1.7 in 6 70 humidity=0.4,wind={wind} - -"));
+        Assert.That(refused.Message, Does.Contain("noon-wind").And.Contain(wind).And.Contain("0 to 6"));
+    }
+
+    [Test]
+    public void EveryLevelOfTheWindIsRead([Values(0f, 1.5f, 4f, 6f)] float wind)
+    {
+        var line = System.FormattableString.Invariant($"noon-wind 11 sea:300,1.7 in 6 70 wind={wind} - -");
+        Assert.That(ViewList.Parse(line).Single().wind, Is.EqualTo(wind));
+    }
+
+    [Test]
     public void TheGoldenViewsAre24()
     {
         var views = ViewList.Parse(File.ReadAllText(Path.Combine(Repo(), "tools", "check", "golden-views.txt")));

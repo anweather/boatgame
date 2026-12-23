@@ -64,6 +64,21 @@ public class HomeVillageAliveTests
     }
 
     [Test]
+    public void TheHourReadOffTheirClockIsTheSkysUnderAnySun([Values(1f, 3f)] float times)
+    {
+        SlowSun.Use(times > 1f ? new SlowSun(times) : SlowSun.None);
+        try
+        {
+            foreach (float hour in new[] { 5.5f, 9f, 12f, 17.3f, 18.4f, 19.2f, 20f }) Assert.AreEqual(hour, alive.HourAt(alive.SecondsAt(hour)), 0.01f, $"at {hour}");
+            if (times > 1f) Assert.Greater(Mathf.Abs(alive.SecondsAt(18.4f) / alive.secondsAnHour - 18.4f), 0.3f, "at dusk their clock is not the sky's hour");
+        }
+        finally
+        {
+            SlowSun.Use(SlowSun.None);
+        }
+    }
+
+    [Test]
     public void EverybodyIsOneOfTheFortyOfTheirOwnAgeAndNobodyIsTwoOfThem()
     {
         var cast = HomeCast.Rows(rows);

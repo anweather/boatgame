@@ -7,10 +7,10 @@ public static partial class TalkTowns
 
     public static TalkSign Sign(WeatherHereNow now, WeatherHereNow later)
     {
-        if (now.stormOverhead > StormOverhead || now.nearestStorm.any && now.nearestStorm.km < StormKm || later.nearestStorm.any && later.nearestStorm.km < StormKm * 0.5f) return TalkSign.Storm;
+        if (now.stormOverhead > StormOverhead) return TalkSign.Storm;
         if (now.fog.look > FogLook) return TalkSign.Fog;
         float w = WindLevel(now), w2 = WindLevel(later);
-        if (w2 - w > RisingBy || w2 >= RisingTo && w2 > w) return TalkSign.WindRising;
+        if (later.stormOverhead > StormOverhead || w2 - w > RisingBy || w2 >= RisingTo && w2 > w) return TalkSign.WindRising;
         if (now.rain > RainFrom) return TalkSign.Rain;
         if (w < CalmBelow) return TalkSign.Calm;
         return TalkSign.Fair;

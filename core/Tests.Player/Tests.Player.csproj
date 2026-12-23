@@ -16,5 +16,6 @@
     <BoatModule Include="ship" Why="the ship's ladders are climbed by the rules of every ladder (LadderWalkTests.cs)" />
     <BoatModule Include="planfaces" />
     <BoatModule Include="people" />
+    <Compile Include="../PeoplePosed/GamePose.cs" Link="GamePose.cs" />
   </ItemGroup>
 </Project>

@@ -32,6 +32,8 @@ public partial class RobotBody
 
     public static float Leans(RobotBody body, float shoulderHigh, float handHigh, float reach) => body != null && body.AsPerson ? LowGrip.Lower(shoulderHigh, handHigh, reach) : Grips.Lean(shoulderHigh, handHigh, reach);
 
+    public static float RoomFromABeam(RobotBody body, float stands, float faces) => body != null && body.AsPerson ? LowGrip.RoomFromABeam(body.build, body.posedEyes.y - body.transform.position.y, stands, body.down, faces) : stands;
+
     public void Tell(BodyTell what, float seconds, Vector3? where = null)
     {
         tellsFor[(int)what] = seconds;

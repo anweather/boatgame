@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The town in the caps filmed and pictured in the open Editor (no Play mode): the test ground's scene with ground key cap-landing, lit as the kit bench lights it (the shade under each cap, its lamps and its rooms' lights by CapTownShown, a sky of two colours and a glow) at any hour between late afternoon (0) and dusk (1), its people stood where noon or dusk has them. `film <path.csv> <out.mp4>` draws the walk core/Experiments/CapWalk wrote, each frame twice as wide and high and halved, 30 a second, and keeps one frame in every two seconds beside the film (<out>-looked/); `views <folder> [--only landing-low,...]` takes the study's own eyes (tools/kit-bench/views/cap-landing.json), `at <folder> <name> <x,y,z> <x,y,z> <fov> <light> [noon|dusk]` one eye anywhere. --keep leaves the scene open for the next run (seconds instead of half a minute), --draft draws at the film's own size. Takes the graphics lock.
+// The town in the caps filmed and pictured in the open Editor (no Play mode): the test ground's scene with ground key cap-landing, lit as the kit bench lights it (the shade under each cap, its lamps and its rooms' lights by CapTownShown, a sky of two colours and a glow) at any hour between late afternoon (0) and dusk (1), its people stood where noon or dusk has them. `film <path.csv> <out.mp4>` draws the walk core/Experiments/CapWalk wrote, each frame twice as wide and high and halved, 30 a second, and keeps one frame in every two seconds beside the film (<out>-looked/); `views <folder> [--only landing-low,...]` takes the study's own eyes (docs/design/studies/city-from-ground/quarters/cap/town/views.json), `at <folder> <name> <x,y,z> <x,y,z> <fov> <light> [noon|dusk]` one eye anywhere. --keep leaves the scene open for the next run (seconds instead of half a minute), --draft draws at the film's own size. Takes the graphics lock.
 import { copyFileSync, mkdirSync, readFileSync, rmSync, readdirSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -109,12 +109,12 @@ async function laid() {
 }
 
 async function views(folder) {
-  const set = JSON.parse(readFileSync('tools/kit-bench/views/cap-landing.json', 'utf8'));
+  const set = JSON.parse(readFileSync('docs/design/studies/city-from-ground/quarters/cap/town/views.json', 'utf8'));
   mkdirSync(folder, { recursive: true });
-  for (const [name, v] of Object.entries(set.views)) for (const light of v.in) {
+  for (const { name, ...v } of set.views) for (const light of v.lights) {
     if (only && !only.includes(`${name}-${light}`)) continue;
     if (!(light in studied) || (studied[light] < 0 && !byDay[light])) continue;
-    const [ex, eu, ez] = v.eye.split(',').map(Number), [ax, au, az] = v.at.split(',').map(Number);
+    const [ex, eu, ez] = v.eye, [ax, au, az] = v.at;
     const k = studied[light] >= 0 ? `between(${f(studied[light])})` : `new float[] { ${byDay[light].map(f).join(',')} }`;
     await editor.evaluate(stood(light === 'dusk' ? 'Dusk' : 'Noon'), { timeoutSeconds: 300 });
     await editor.evaluate(`${helpers} System.Func<float, float, float> up = (x, z) => x < 0f || z < 0f || x > TestGrounds.Current.Size || z > TestGrounds.Current.Size ? TestGrounds.Current.Water : UnityEngine.Mathf.Max(TestGrounds.Current.Water, TestGrounds.Current.Height(x, z));
