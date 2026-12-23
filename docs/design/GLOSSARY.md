@@ -1220,7 +1220,18 @@ and the sailing word follows once in brackets.
 : The edge where one mass of air meets another. A **warm front** comes
   slowly: high streaks, a veil, then steady rain. A **cold front** comes
   fast: a wall of towers and storms, a squall, a sudden turn of the wind,
-  then clear air (D11).
+  then clear air (D11). At each the wind goes round and stays round: from a
+  little before the warm front to 30 km behind the cold one the steady wind
+  belts give way to it, and behind the cold front it is gusty (`FrontWind`).
+
+**Front squall**
+: The hard wind at a cold front's line, a kind of weather of its own
+  (`FrontSqualls`). Its sign needs no eyes, so it holds in the dark and in
+  fog: five to eight minutes before it the wind gets up in two steps and turns
+  gusty, never past what a raft's mast stands; then it backs round too (turns
+  against the clock). Never a lull, which is a
+  calm's sign and a fog's. The pace's `frontGetsUp`. Not the **first trip's
+  gust** nor a storm's **gust front**.
 
 **Full of water** and **flipped over** (swamped, capsized)
 : A boat full of water cannot sail; a flipped-over boat is upside down.
@@ -1465,6 +1476,14 @@ and the sailing word follows once in brackets.
 : A gorge is a river cut deep below its falls (D35); a rope bridge spans it rim to rim, and from its middle the
   falls' lip is above you and the river twice as far below; the rim walk is the trail along the gorge's edge to the
   bridge.
+
+**Gust front**
+: A storm's cold wind running out ahead of its rain (`GustFront`, experiment
+  #1142): its edge stands 600 m ahead on the side the storm drifts to, so the
+  wind turns to blow out from the storm and is at its full strength a minute
+  and a half to two and a half before the rain. A storm that grows right
+  overhead sends it out while its towers still build. Kept off the village's
+  waters. The pace's `gustFront`.
 
 **Gust** and **lull**
 : The wind blowing harder or lighter than usual for a few seconds, in

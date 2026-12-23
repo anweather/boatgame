@@ -1,4 +1,4 @@
-// The great storm that ruins the village (S06): never begun, the weather is as it was before it was written, to the bit (the prints taken on the code before it); begun, its signs come in their order and long before it, each growing without a jump, its swell before any wind and before it is in sight; it is overhead when the weather ahead said, with a storm's wind from the sea; past, the weather is as if it had never been; and its text brings it back from any moment.
+// The great storm that ruins the village (S06): never begun, the weather is as it was before it was written, to the bit (the prints taken on code without it, last on the branch of the fronts' warning, #1612); begun, its signs come in their order and long before it, each growing without a jump, its swell before any wind and before it is in sight; it is overhead when the weather ahead said, with a storm's wind from the sea; past, the weather is as if it had never been; and its text brings it back from any moment.
 using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
@@ -7,7 +7,7 @@ using UnityEngine;
 
 public class RuiningStormTests
 {
-    static readonly string[] NeverBegun = { "", "ae67d15b096fdb15", "d6560037b9e99618", "1a8b6891b3837f63" };
+    static readonly string[] NeverBegun = { "", "7903910205fb2f8b", "534c970300cc087c", "ec56613d83107353" };
 
     static string Weather(int seed, PaceSettings pace)
     {

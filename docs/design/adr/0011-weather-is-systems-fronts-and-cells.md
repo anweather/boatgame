@@ -227,6 +227,12 @@
   4 minutes before: the wind falling light (it eases the wind to 0.4, through the same stillness as a calm), a haze, a
   grey wall. Numbers only; the look is B66. At home 0.80 of the set rate, 94% at dawn or after rain; in stormy waters
   0.34 to 0.58, as for calm.
+- **As built (#1612, #1608, #1601, a front's wind and a storm's, 2026-12-23):** every squall now gives a warning that needs
+  no eyes. A cold front's: the wind gets up in two steps and turns gusty five to eight minutes before it, then backs round,
+  held under what a raft's mast stands. A storm's: its gust front, the wind turning to blow
+  out from it a minute and a half or more before its rain, under a storm growing overhead too. Between a low's fronts
+  and behind the cold one the wind belts give way, so the wind goes round and stays round. The home waters keep the wind
+  they had, but for a cold front's warning. Numbers: `unity/docs/weather-and-storms.md`.
 - **Reopen if:** ten minutes is too short to plan round or too long to wait
   for; the wind turning with a system makes sailing a chore; the sky is
   grey too much of the time to be a pleasure.

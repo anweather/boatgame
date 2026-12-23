@@ -48,6 +48,23 @@ This file says where things are and how to set and check them.
   stills the belt). Every reader of the wind takes it: the wind ahead, the sky's wind here, the sea's memory of the
   wind, the breezes on top. A bench view's held weather has none. Seed 1's home lies in a return belt. `WindBeltsTests`
   (core): two machines get the same wind to the bit. The passages with it: `docs/design/studies/W16/README.md`.
+- **The wind as a front goes by** (#1608, `FrontWind`): the belts give way to the weather's own wind from 9 km ahead of a
+  warm front, all through the stretch between the fronts and for 30 km behind the cold one (gone by 36), wherever the
+  low is about half as deep as a full one or more. The blow at the warm front (the wind times up to 1.7 for four
+  minutes) is out; the wind rises evenly by up to 0.3 of itself over the 30 km ahead. Behind the cold front it is gusty
+  (`Local.gusty`). None of it in the home waters, whose wind is as it was. The belts give way 29% of the open sea's
+  hours (4.7% before), so a passage planned on the belts alone is wrong that often.
+  The calms and the fogs, planned on a wind the blow was in, come about as often as before (344 calms and 981 fogs in 60 days
+  at 17 places, seeds 1 and 2, for 341 and 1,000), and none moved at home. The fogs lost are those a storm's gust front
+  would blow through (below).
+- **A cold front's squall and its warning** (#1612, `FrontSqualls`, the kind `front-squalls`): the wind gets up at 8.2
+  and 6.9 km ahead of the line, by `frontGetsUp` levels in all, never past `HarmsNoMast` (3.3: the core's raft under
+  full sail lost no mast in six runs there, one in six at 3.4, five at 3.8), nor past 2.9 in a fog. It
+  backs by 55 degrees too, from 6 km, since a hard wind has little room to rise. A calm stills it. Measured
+  with #1285's crew (`core/Experiments/E1612`), 550 cold fronts: 2 pass with no change of the wind to feel until the last
+  minute. By #1285's stricter rule, which gives a front nothing while a storm, a calm or a fog is at the crew, it is 15% in
+  the dark and 16% in a fog, the middle one's notice 5 to 6 minutes. The backing is 10% of the stretch between the fronts,
+  its last minutes; for the rest of it the wind keeps to the weather's own.
 - **The weather here and now** (R04, `WeatherHereNow`, `Sky.Now`): the sky makes it and reaches into no one. Each
   half second, when it has worked out the weather here, it raises `Sky.Felt`; each frame, after the first trip's gust
   (`_SeaSquall`, `_SeaSquallWay`, its own globals), `Sky.Framed`. The sea takes its wind and its sea from them
@@ -84,6 +101,8 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 | `stormDial` | 1 | scales every storm's size | `-storm-dial` |
 | `swellStrength` | 1 | the swell dial (B119): scales the swell's height, its length kept; 0 takes it away, the sea only as the wind makes it (`sea-and-waves.md`) | `-swell-strength` |
 | `worldRadiusKm` | 2,000 (F01) | the world's radius in the drawing, in km; 0 flat (B175, `islands-and-land.md`) | `-world-radius-km` |
+| `gustFront` | 600 | how far ahead of its rain a storm's wind runs out, in metres (#1601); 0: the wind comes with the rain | `-gust-front` |
+| `frontGetsUp` | 1.6 | how many wind levels the wind gets up by before a cold front's squall (#1612); 0 takes the warning away | `-front-gets-up` |
 | `afternoonShare` | 0.5 (W25) | the share of the hottest high islands' afternoons with a thunderstorm; 0 takes them away ("By heat") | `-afternoon-share` |
 | `seasKm` | 56 (B211; 40 from B101, 25 before) | the stormy seas' middle from the home island, beyond home's horizon and the 44 km where the storms round home come together, so from home only the watched storm stands in sight | `-seas-km` |
 | `seasWideKm` | 12 | the stormy seas across | `-seas-wide-km` |
@@ -135,7 +154,7 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 A kind of weather is one class (`WeatherKind.cs`): storms (`Storms.Overhead`,
 `storms`), the stormy seas (`Storms.StormySeas`, `stormy-seas`), the home
 waters (`Storms.HomeWaters`, `home-waters`) and the breezes
-(`LandAndSeaBreeze.Breezes`, `breezes`), calm (`Calm.Spells`, `calm`, B59) and fog (`Fog.Banks`, `fog`, B60). `WeatherKinds` finds every one in
+(`LandAndSeaBreeze.Breezes`, `breezes`), a cold front's squalls (`FrontSqualls.Passing`, `front-squalls`), calm (`Calm.Spells`, `calm`, B59) and fog (`Fog.Banks`, `fog`, B60). `WeatherKinds` finds every one in
 the game's code by itself and orders them by `Order` (a new kind takes a
 higher one, so no other setting moves).
 
@@ -145,7 +164,7 @@ higher one, so no other setting moves).
   (`PaceSettings.ToJson`, `FromJson`), the command line (`-` and the name,
   dashed: `-storm-days`), `measure/weather/weather.mjs`'s flags (`--storm-days`), the debug
   panel (a row a kind, the settings with a label), the host's share (the pace is
-  sent byte for byte, 48 settings at most: `WeatherDials.Count`) and the save
+  sent byte for byte, 56 settings at most: `WeatherDials.Count`) and the save
   (by name, `SaveGame.weather`, since version 8; an older save's flat names are read). A
   kind a save or a host lacks stays the world's (`Given`, `FilledFrom`); a
   kind a save or `pace.json` names in part takes the defaults for the
@@ -163,6 +182,21 @@ higher one, so no other setting moves).
   add the file to `core/World/World.csproj` (it lists the game's files one by
   one). `WeatherKindTests` makes one in the tests alone and checks it reaches
   `pace.json`, the command line, the save and `measure/weather/weather.mjs`.
+
+## A storm's gust front (`GustFront`, #1601)
+
+- No fog lies in one that blows at wind level 3 or more (`Fog.NotInLevel`): the wind comes before the rain that would
+  clear it, so the fog's gate reads both.
+- The edge of a drifting storm's wind stands `gustFront` metres ahead of its rain on the side it drifts to and closes to
+  the rain behind; a standing storm's (the stormy seas', an afternoon storm's) stands so far out all round. It rises
+  over 100 m and blows out from the storm. Under the rain the wind is as strong as it was.
+- A storm still building sends it out from its middle to its edge in 60 s, reaching the edge as long before the rain
+  begins there as the storm takes to drift the lead: 100 s for a light storm, 150 for a great one.
+- `core/Experiments/E1601` times #1142's storms: the wind comes first by 100, 108 and 140 s (light, middling, great)
+  where they come across, by 104, 132 and 160 where they grow overhead, a minute or more before every one of 177. A
+  storm's wind blows 10.3% of the time over the open sea (7.4 before), never in the village's waters. In a
+  great storm with the sail left up the raft loses her mast in 9 runs of 9 and the ship hers in 5; with the sails down
+  within 10 s neither ever does. `core/Tests.Sky/GustFrontTests.cs`.
 
 ## The land and sea breezes (`LandAndSeaBreeze`, B61)
 

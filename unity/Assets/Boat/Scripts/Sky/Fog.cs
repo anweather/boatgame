@@ -11,7 +11,7 @@ public static class Fog
     public static readonly WeatherSetting FogSignMinutes = new("fogSignMinutes", 4f, 1f, 30f, "how long before a fog the wind falls light, in minutes (a haze from two thirds of it)");
     public static readonly WeatherSetting FogKm = new("fogKm", 6f, 2f, 50f, "how far apart the fog banks' middles are, in km (each bank 1.2 times as wide)");
 
-    public const float Clear = 30000f, HazeSee = 3000f, FogWind = 0.4f, WindFrom = 7f, WindGone = 10f, StormFrom = 0.1f, StormGone = 0.3f, RainAt = 0.2f, Look = 30f, Reach = 0.6f, Rim = 300f, SignRim = 600f, HazeOut = 1200f, EaseOut = 1800f, Apart = 900f, GateCell = 500f, GateLooks = 4f, WallClose = 0.3f,
+    public const float Clear = 30000f, NotInLevel = 3f, HazeSee = 3000f, FogWind = 0.4f, WindFrom = 7f, WindGone = 10f, StormFrom = 0.1f, StormGone = 0.3f, RainAt = 0.2f, Look = 30f, Reach = 0.6f, Rim = 300f, SignRim = 600f, HazeOut = 1200f, EaseOut = 1800f, Apart = 900f, GateCell = 500f, GateLooks = 4f, WallClose = 0.3f,
         Nuclei = 600f, Grows = 12f, Stagger = 10f, Thickens = 20f, Clears = 60f, Eases = 60f, WallSeen = 1000f, BankSeenFrom = 4500f, DawnHour = 6f, AfterRain = 0.3f, DawnFrom = -1f, DawnSpan = 0.7f;
 
     public const float FogUpwind = 15000f, FogDeepest = 3f, HomeWatersFrom = 6000f, HomeWatersTo = 12000f;
@@ -282,6 +282,7 @@ public static class Fog
     {
         var s = gated ??= new WeatherCells.Systems();
         float rain = RainAtPlace(seed, xz, clock * pace.weatherPace, pace, s, out float storm, out var own, hourShift);
+        storm = Mathf.Max(storm, GustFront.At(xz, s, NotInLevel));
         return (1f - S(WindFrom, WindGone, own.magnitude)) * (1f - S(StormFrom, StormGone, storm)) * (1f - S(RainAt, 2f * RainAt, rain));
     }
 

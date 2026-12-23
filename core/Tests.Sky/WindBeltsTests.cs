@@ -66,7 +66,7 @@ public class WindBeltsTests
         Assert.AreEqual(Kept, string.Join(" ", said));
     }
 
-    const string Kept = "15.384,-9.708 -8.455,-5.238 6.650,-3.070 0.000,0.000 11.762,-4.842 13.749,-6.960 -4.698,-1.559 -1.037,0.607 -0.878,-0.386 -0.897,-0.383 -3.775,-2.343 -6.774,-1.176";
+    const string Kept = "15.384,-9.708 -8.455,-5.238 6.650,-3.070 0.000,0.000 11.762,-4.842 13.749,-6.960 -11.643,-1.354 -9.665,0.287 -0.878,-0.386 -0.897,-0.383 -3.775,-2.343 -13.712,-7.773";
 
     const float PassageHeadwind = 45f;
 
@@ -165,7 +165,7 @@ public class WindBeltsTests
         for (int p = 0; p < 12; p++)
         {
             var at = new Vector2(p * 37000f, Warmth.WallLine - 1500f);
-            for (double world = 600.0; world < 3.0 * pace.DaySeconds; world += pace.DaySeconds / 7.0)
+            for (double world = 600.0; world < 12.0 * pace.DaySeconds; world += pace.DaySeconds / 7.0)
             {
                 if (!Belted(at, world, 0f, out float level0) || Mathf.Abs(level0 - kind.Here(Seed, at, world, pace, 0f, s)) > 0.02f || !Belted(at, world, shift, out float level)) continue;
                 float said = kind.Here(Seed, at, world, pace, shift, s);

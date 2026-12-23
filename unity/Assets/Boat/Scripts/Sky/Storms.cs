@@ -85,7 +85,7 @@ public static class Storms
 
         public override int Order => 10;
 
-        public override WeatherSetting[] Settings => new[] { StormDays, StormMinutes, SignMinutes, QuietDays, GreatShare, StormDial, SwellStrength, WorldRadius.Km, AfternoonStorms.Share };
+        public override WeatherSetting[] Settings => new[] { StormDays, StormMinutes, SignMinutes, QuietDays, GreatShare, StormDial, SwellStrength, WorldRadius.Km, AfternoonStorms.Share, GustFront.Lead };
 
         public override WeatherSign[] Signs => signs;
 
@@ -263,7 +263,7 @@ public static class Storms
 
     readonly struct Numbers
     {
-        public readonly float stormMinutes, signMinutes, greatShare, seasGreat, stormDial, seasShare, seasWideKm, homeKm, homeFadeKm, homeShare, homeSightKm, laneKm, laneFadeKm, laneShare;
+        public readonly float stormMinutes, signMinutes, greatShare, seasGreat, stormDial, seasShare, seasWideKm, homeKm, homeFadeKm, homeShare, homeSightKm, laneKm, laneFadeKm, laneShare, gustFront;
         public readonly double period;
 
         public Numbers(PaceSettings pace)
@@ -282,6 +282,7 @@ public static class Storms
             laneKm = pace[LaneKm];
             laneFadeKm = pace[LaneFadeKm];
             laneShare = pace[LaneShare];
+            gustFront = pace[GustFront.Lead];
             period = Period(pace);
         }
     }
@@ -474,6 +475,7 @@ public static class Storms
         into.siteJ0 = j0;
         into.siteNi = ni;
         into.siteNj = nj;
+        into.blowCount = 0;
         double quiet = QuietSeconds(pace);
         var n = new Numbers(pace);
         float earliest = Lead(1f, n);
@@ -510,6 +512,9 @@ public static class Storms
                     float storm = fade * S(-StormRamp, 0f, u) * S(over + StormRamp, over, u);
                     float towers = fade * S(-TowersLead * lead - VeilRamp, 0f, u) * S(over + TowersStay, over, u);
                     float cirrus = fade * S(-lead - CirrusRamp, -lead + 10f, u) * S(over + CirrusStays, over + 60f, u);
+                    float ran = u + GustFront.RunsOutBefore(size, n.gustFront, StormRamp);
+                    if (ran > 0f && u < over + StormRamp)
+                        GustFront.Lay(into, at, Track(seed, ki, kj, g, spot, steering, speed * 0.5f * over, homeAt, guard, n.homeShare, lane, out _) - Track(seed, ki, kj, g, spot, steering, speed * -0.5f * over, homeAt, guard, n.homeShare, lane, out _), size, fade * S(over + StormRamp, over, u), ran);
                     var disc = new Disc
                     {
                         at = at, size = size, storm = storm, towers = towers, cirrus = cirrus,
@@ -531,7 +536,7 @@ public static class Storms
                     site.Own = disc;
                     site.overheadAt = overheadAt;
                 }
-                if (!StormLine.Only) AfternoonStorms.Raise(seed, i, c, j, clock, pace, hourShift, t.together ? 0f : t.kept * (1f - t.seas), n.stormDial, ref site);
+                if (!StormLine.Only) AfternoonStorms.Raise(seed, i, c, j, clock, pace, hourShift, t.together ? 0f : t.kept * (1f - t.seas), n.stormDial, ref site, into);
                 into.sites[b * ni + a] = site;
             }
     }
@@ -719,6 +724,8 @@ public static class Storms
             flash = Flash(size, 1f, 1f),
             key = Key(seed, Column(ci, cj), cj, 0),
         };
+        into.blowCount = 0;
+        GustFront.Lay(into, into.sites[HeldMiddle].at, Vector2.zero, size, 1f, float.MaxValue);
     }
 
     public const int SpreadSites = 4, HeldSites = 2 * SpreadSites + 3, HeldMiddle = HeldSites * HeldSites / 2;
@@ -874,7 +881,7 @@ public static class Storms
 
     public static float HomeClear(float size, PaceSettings pace) => HomeClear(size, new Numbers(pace));
 
-    static float HomeClear(float size, in Numbers n) => n.homeKm * 1000f + Radius(size) + RainEdge;
+    static float HomeClear(float size, in Numbers n) => n.homeKm * 1000f + Radius(size) + RainEdge + n.gustFront;
 
     static Vector2 ClearOfHome(Vector2 spot, Vector2 home, float size, in Numbers n)
     {
