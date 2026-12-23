@@ -113,4 +113,40 @@ public class IceTradeTests
         Assert.That(some, Is.LessThan(iced));
         Assert.That(iced, Is.GreaterThan(70));
     }
+
+    static (int blocks, float kg, int paid) Run(IceStack.Wrap wrap, int most, float toKm)
+    {
+        var stack = new IceStack(new IceBay("the ship's lower deck", Vector3.zero, new Vector3(3.2f, 1.6f, 1.5f), true, true));
+        int blocks = 0;
+        while (blocks < most && stack.Bay.Volume - (blocks + 1) * IceLump.HandMass / IceMelt.Density * (1f + IceStack.ShareOf(wrap)) > 0.1f && stack.Add(new IceLump(IceBody.Block(IceLump.HandSide)))) blocks++;
+        if (wrap != IceStack.Wrap.None)
+        {
+            stack.Pack(wrap, IceStack.Needs(wrap, stack.IceMass));
+            Assert.That(stack.Packed);
+        }
+        const double Step = 30.0;
+        double played = 0.0;
+        for (float km = 0f; km < toKm; km += 20f / 3600f * (float)Step)
+        {
+            stack.Step(new IceWeather(FromWall(km), Mathf.Repeat((float)(24.0 * GameDay.Of(played)), 24f)), Step);
+            played += Step;
+        }
+        float landed = stack.IceMass;
+        return (blocks, landed, IceTrade.Sell(With(FromWall(toKm), SettlementKind.City, out _), Place, stack, new Hoard(HoardKind.Purse)).paid);
+    }
+
+    [Test]
+    public void AWholeRunInTheShipPacksForTheFarPort()
+    {
+        foreach (int most in new[] { 80, 1000 })
+            foreach (float km in new[] { Warmth.HomeFromWall, Warmth.CoastFromWall })
+            {
+                var bare = Run(IceStack.Wrap.None, most, km);
+                var straw = Run(IceStack.Wrap.Straw, most, km);
+                var dust = Run(IceStack.Wrap.Sawdust, most, km);
+                TestContext.Out?.WriteLine($"RUN {km:0} km, blocks, kg landed, bronze: bare {bare}, straw {straw}, sawdust {dust}");
+                if (km > 100f || most == 80) Assert.That(straw.paid, Is.GreaterThan(bare.paid));
+                Assert.That(straw.kg, Is.GreaterThan(0f));
+            }
+    }
 }
