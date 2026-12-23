@@ -397,7 +397,7 @@ public sealed class NewHomeStands
             Put($"shore {own}", s.name, s.at, s.turn, s.lng * 0.5f + 0.5f, canoe, (r, under) =>
             {
                 float half = shore.lng * 0.5f;
-                if (canoe) HomeParts.Canoe(r, new Vector3(0f, shore.upturned ? 0.62f : 0.02f, 0f), 0f, shore.lng, own + 11, own % 3 == 0 ? CityLooks.Indigo : own % 3 == 1 ? CityLooks.FlameDeep : null, false, !shore.upturned && shore.hut != HomeVillageData.Shed, shore.upturned ? 180f : 0f);
+                if (canoe) HomeParts.Canoe(r, new Vector3(0f, shore.upturned ? 0.62f : 0.02f, 0f), 0f, shore.lng, own + 11, shore.upturned ? null : own % 3 == 0 ? CityLooks.Indigo : own % 3 == 1 ? CityLooks.FlameDeep : null, false, !shore.upturned && shore.hut != HomeVillageData.Shed, shore.upturned ? 180f : 0f);
                 else if (shore.kind == HomeShoreKind.NetRack)
                 {
                     foreach (float z in new[] { -half, 0f, half }) KitParts.Post(r, CityLooks.Drift, new Vector3(0f, under(new Vector2(0f, z)) - 0.3f, z), 2.2f, 0.1f);
@@ -405,7 +405,7 @@ public sealed class NewHomeStands
                     HomeParts.Net(r, new Vector3(0.06f, 1.78f, -half), new Vector3(0.06f, 1.78f, half), 1.3f, 0.12f, own);
                 }
                 else
-                    for (int k = 0; k < 9; k++) r.Add(SolidShape.Smooth, k % 3 == 0 ? CityLooks.Saffron : CityLooks.Drift, new Vector3(0.32f * Mathf.Cos(k * 2.4f), 0.1f + 0.1f * (k % 2), 0.32f * Mathf.Sin(k * 2.4f)), Vector3.one * 0.2f, Quaternion.identity);
+                    for (int k = 0; k < 14; k++) r.Add(SolidShape.Round, k % 3 == 0 ? CityLooks.Saffron : CityLooks.Drift, new Vector3(0.11f * Mathf.Sqrt(k) * Mathf.Cos(k * 2.4f), 0.06f + (k < 5 ? 0.1f : 0f), 0.11f * Mathf.Sqrt(k) * Mathf.Sin(k * 2.4f)), new Vector3(0.11f, 0.17f, 0.11f), Quaternion.Euler(90f, 47f * k, 0f));
             });
         }
     }

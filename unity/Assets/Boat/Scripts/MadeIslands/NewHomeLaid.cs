@@ -94,7 +94,7 @@ public sealed class NewHomeLaid
         float most = 0f;
         void At(float outside, float share) => most = Mathf.Max(most, Mathf.Clamp01(1f - outside / FringeWide) * share);
         float days = Mathf.Clamp01((float)rising.DaysSinceLanding / 3f);
-        At((p - Plan.camp.fire).magnitude - 3f, 0.9f * days);
+        At((p - Plan.camp.fire).magnitude - NewCamp.SailsOut - 1.5f, 0.55f + 0.35f * days);
         foreach (var h in v.huts)
             if (rising.Home(h.index) >= RisingStage.Ground) At(h.Outside(p) - 0.8f, 1f);
         bool begun = rising.things[0].Begun;

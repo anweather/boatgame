@@ -52,7 +52,7 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
 - `--time seconds` the place at that moment of its own clock, where it moves by itself; the eye rides what moves, unless `--hovers`.
 - `--rock degrees` what floats, heeled so far.
 - `scene new-village:<seed>:<days since the landing>[:<crew>] ...` the new village on its island (`core/Islands/NewVillageScene.cs`), 15 to 40 s
-  a picture; an eye 14 m up or more is taken as looking from above. `new-village marks <seed>` (core/Islands) says where things stand. Its
+  a picture; an eye 14 m up or more is taken as looking from above. `new-village:door:14@20.2` is the Evening Door as the game holds it, with its rock, the ship and the game's own people at that day and hour (`3.4@11`: raised as at day 3.4). `new-village marks <seed>` (0 the Door; core/Islands) says where things stand. Its
   huts, palms and people are plain stand-ins. `python3 tools/kit-bench/new_village_sheet.py <folder> <out.jpg>` makes the user's sheet.
 
 **The sky and the air**

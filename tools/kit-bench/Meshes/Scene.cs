@@ -246,7 +246,7 @@ public sealed class Scene : IScene
     public Scene(Ask ask, NewVillageScene newVillage = null)
     {
         this.ask = ask;
-        place = newVillage == null ? PlaceList.Find(ask.key) : new MadePlace(ask.key, () => new SettlementPlan(ask.key), () => newVillage);
+        place = newVillage == null ? PlaceList.Find(ask.key) : new MadePlace(ask.key, () => new SettlementPlan(ask.key), () => newVillage) { glows = HomeVillageMade.Places[0].glows };
         plan = place.Plan;
         ground = newVillage ?? TestGrounds.Use(ask.key);
         if (Row)
@@ -299,6 +299,7 @@ public sealed class Scene : IScene
         lo = new Vector3(middle.x - half, within ? from.y - 12f : -4f, middle.y - half);
         hi = new Vector3(middle.x + half, within ? from.y + 26f : Mathf.Max(45f, 5f + plan.pieces.Select(p => p.corner.y).DefaultIfEmpty(0f).Max()), middle.y + half);
         foreach (var b in plan.buildings) _ = TestGrounds.LookAt(ground, b.at.x, b.at.y);
+        if (newVillage != null) plan.pieces.AddRange(newVillage.Pieces);
         foreach (var (r, h, corner, turn) in made) Lit(r, corner, turn, h.mirrored);
         foreach (var (recipe, corner, turn) in plan.pieces) Lit(recipe, corner, Quaternion.Euler(0f, turn, 0f), false);
         if (place.ship is { } ship) Shipped(ship);

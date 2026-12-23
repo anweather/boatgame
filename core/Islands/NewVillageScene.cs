@@ -1,4 +1,4 @@
-// The new village on its new home at a moment, as the kit bench can picture it (S09; tools/kit-bench/README.md, scene): key new-village:<seed>:<days since the landing>[:<crew>], a crew of NewVillageTool.Crew's. The ground is the island's own with the pads of the homes begun, its trodden places and its palms (none on what is laid, and fewer about the homes and the way as they rise: felled for these pictures only); the camp, the timber and each home as far as it is raised are the game's own (NewHomeStands). The key new-village:door:<day>@<hour> (they landed at three in the afternoon of day 0; or :<days> alone, with nobody there) is the Evening Door with its rock, as the game holds it (NewHomeLaid). The ground's own frame is the island's, moved so that none of it is below nought (Shift).
+// The new village on its new home at a moment, as the kit bench can picture it (S09; tools/kit-bench/README.md, scene): key new-village:<seed>:<days since the landing>[:<crew>], a crew of NewVillageTool.Crew's. The ground is the island's own with the pads of the homes begun, its trodden places and its palms (none on what is laid, and fewer about the homes and the way as they rise: felled for these pictures only); the camp, the timber and each home as far as it is raised are the game's own (NewHomeStands). The key new-village:door:<day>@<hour> (they landed at three in the afternoon of day 0; or 3.4@11, as much raised as at that moment of day 3 with its people as at eleven, for a film; or :<days> alone, with nobody there) is the Evening Door with its rock, as the game holds it (NewHomeLaid). The ground's own frame is the island's, moved so that none of it is below nought (Shift).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -59,9 +59,10 @@ public sealed class NewVillageScene : ITestGround
     {
         int at = when.IndexOf('@');
         if (at < 0) return new NewVillageScene(door.Value.laid, double.Parse(when, CultureInfo.InvariantCulture), crew, 0, float.NaN);
-        int day = int.Parse(when.Substring(0, at), CultureInfo.InvariantCulture);
+        double days = double.Parse(when.Substring(0, at), CultureInfo.InvariantCulture);
+        int day = (int)days;
         float hour = float.Parse(when.Substring(at + 1), CultureInfo.InvariantCulture);
-        return new NewVillageScene(door.Value.laid, day + (hour - LandedAt) / 24.0, crew, day, hour);
+        return new NewVillageScene(door.Value.laid, days == day ? day + (hour - LandedAt) / 24.0 : days - LandedAt / 24.0, crew, day, hour);
     }
 
     public double Dawn => (day - LandedAt / 24.0) * 1200.0;
@@ -192,12 +193,14 @@ public sealed class NewVillageScene : ITestGround
 
     static Vector3 Flat(Vector2 p, float y) => new(p.x, y, p.y);
 
-    public List<Stood> Stands() => NewHomeStands.At(plan, rising);
+    List<(KitRecipe recipe, Vector3 corner, float turn)> pieces;
+
+    public List<(KitRecipe recipe, Vector3 corner, float turn)> Pieces => pieces ??= NewHomeStands.At(plan, rising).ConvertAll(s => (s.make(), s.corner + Flat(shift, 0f), s.turn));
 
     public KitMesh Near()
     {
         var mesh = KitMesh.Made();
-        foreach (var s in Stands()) mesh.Add(s.make(), s.corner + Flat(shift, 0f), s.Turn);
+        foreach (var (recipe, corner, turn) in Pieces) mesh.Add(recipe, corner, Quaternion.Euler(0f, turn, 0f));
         return mesh;
     }
 

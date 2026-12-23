@@ -8,7 +8,7 @@ public sealed class NewHomeAlive : LiveVillage
     public const float Ambles = 1.25f, Lifted = 0.03f, Settles = 1f, SongFrom = 19.9f, WaterTo = 18.1f, ComesApart = 3.5f, WallOff = 0.95f, Climbs = 0.55f, OverOpen = 110f, RoundBy = 24f;
     public const int Half = 12;
 
-    static readonly (float from, float to)[] blocks = { (7.3f, 9.5f), (9.55f, 11.8f), (13.7f, 15.1f), (15.15f, 16.5f) };
+    static readonly (float from, float to)[] blocks = { (7.3f, 9.5f), (9.55f, 12.3f), (13.7f, 15.1f), (15.15f, 16.5f) };
     static readonly int[] up = { HomeCast.Kas, HomeCast.Rar, HomeCast.Niloth };
     static readonly int[] hands = { HomeCast.Moralik, HomeCast.Sukir, HomeCast.Zenogok, HomeCast.Viri, HomeCast.Nel, HomeCast.Sano, HomeCast.Nek, HomeCast.Kas, HomeCast.Rar, HomeCast.Niloth };
     static readonly float[] stands = { 24f, -28f, 158f, -156f, 52f, -58f, 180f, 128f, 4f, -126f };
@@ -277,7 +277,7 @@ public sealed class NewHomeAlive : LiveVillage
             for (int b = 0; b < blocks.Length; b++)
             {
                 var (from, to) = blocks[b];
-                if (b == 2) Until(v.Fire(who, AtTheVillage(v.At(12.5f)), "eating"), S(13.5f + 0.2f * U(who, 15)));
+                if (b == 2) Until(v.Fire(who, AtTheVillage(v.At(12.8f)), "eating"), S(13.5f + 0.2f * U(who, 15)));
                 VillageRising begins = v.At(from), ends = v.At(to);
                 if (begins.PeopleAshore == 0) continue;
                 var on = begins.things.Find(t => t.Begun && !t.Whole);

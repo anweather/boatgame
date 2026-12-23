@@ -89,6 +89,8 @@ public static class RisingHome
 
     static float Round(Vector3 p) => Mathf.Repeat(Mathf.Atan2(p.x, p.z) / (2f * Mathf.PI), 1f);
 
+    static bool Beam(KitRecipe c, KitSolid s) => s.part >= 0 && s.part < c.parts.Count && c.parts[s.part] == KitPart.Beam;
+
     static bool Upright(KitSolid s) => s.size.y > 1.2f && Mathf.Abs((s.turn * Vector3.up).y) > 0.97f;
 
     static void House(KitRecipe r, HomeVillagePlan plan, HomeHut h, float share, int step, Func<Vector2, float> under)
@@ -134,7 +136,7 @@ public static class RisingHome
         {
             float peak = h.Round ? roof.At(0f, 1f).y : roof.eaves + roof.rise + roof.arch, cut = Mathf.Lerp(peak - 0.35f, roof.eaves - 0.8f, roofed);
             var c = Piece(k => roof.Lay(k));
-            Taken(r, c, (k, s) => c.parts[s.part] == KitPart.Beam ? s.look != CityLooks.Drift && s.at.y > cut - 0.6f : s.at.y > cut, p => p.y > cut);
+            Taken(r, c, (k, s) => Beam(c, s) ? s.look != CityLooks.Drift && s.at.y > cut - 0.6f : s.at.y > cut, p => p.y > cut);
             if (roofed >= 1f) foreach (var k in c.canopies) r.canopies.Add(k);
             Bundles(r, h, under, 1f - roofed);
         }
@@ -304,11 +306,11 @@ public static class RisingHome
         float share = ShareOf(step), posts = Part(share, 0f, Told.postsTo), frame = Part(share, Told.postsTo, Told.frameTo), roofed = Part(share, Told.frameTo, 1f), peak = 0f;
         foreach (var g in c.grown) foreach (var v in g.vertices) peak = Mathf.Max(peak, v.y);
         float eaves = HomeVillage.ShedEaves(h) - h.floor, cut = Mathf.Lerp(peak, eaves - 0.6f, roofed);
-        int all = c.near.FindAll(Upright).Count, n = 0, beams = c.near.FindAll(s => c.parts[s.part] == KitPart.Beam && !Upright(s)).Count, m = 0;
+        int all = c.near.FindAll(Upright).Count, n = 0, beams = c.near.FindAll(s => Beam(c, s) && !Upright(s)).Count, m = 0;
         Taken(r, c, (_, s) =>
         {
             if (Upright(s)) return n++ < Mathf.CeilToInt(posts * all);
-            if (c.parts[s.part] == KitPart.Beam) return m++ < Mathf.CeilToInt(frame * beams);
+            if (Beam(c, s)) return m++ < Mathf.CeilToInt(frame * beams);
             return roofed > 0f && s.at.y > cut;
         }, p => roofed > 0f && p.y > cut);
         Sticks(r, h, under, Left(h, step));

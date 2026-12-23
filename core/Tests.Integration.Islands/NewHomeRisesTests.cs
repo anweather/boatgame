@@ -137,6 +137,18 @@ public class NewHomeRisesTests
     }
 
     [Test]
+    public void EveryMomentOfFortyDaysCanBeMadeAndTheShedToo()
+    {
+        var shed = Plan.huts[HomeVillageData.Shed];
+        for (int step = 0; step <= RisingHome.Steps; step++) Assert.IsTrue(RisingHome.Make(Plan, shed, step).near.Count > 0, $"the shed at step {step}");
+        foreach (bool timber in new[] { true, false })
+        {
+            NewHomeMade before = null;
+            for (double day = 0.0; day < 16.0; day += 0.13) Assert.DoesNotThrow(() => before = new NewHomeMade(laid.Plan, At(day, Deeds(timber)), before), $"day {day}");
+        }
+    }
+
+    [Test]
     public void WhatHasNotChangedIsNotMadeAgainAndTheCounts()
     {
         var d = Deeds();

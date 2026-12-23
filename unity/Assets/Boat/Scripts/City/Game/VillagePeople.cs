@@ -175,9 +175,10 @@ public class VillagePeople : MonoBehaviour
         var eye = cam.transform.position;
         float t = made.alive.SecondsAt(Hour(world));
         Before(made.alive, t);
-        made.sings?.Step(t);
+        bool gone = made.alive is HomeVillageAlive && NewHomeInPlay.HasLeft(HomeVillageData.Kept);
+        if (!gone) made.sings?.Step(t);
         Everybody(eye, t);
-        made.talk?.Step(t, eye, cam.transform.forward);
+        if (!gone) made.talk?.Step(t, eye, cam.transform.forward);
     }
 
     void Everybody(Vector3 eye, float t)
