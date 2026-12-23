@@ -865,8 +865,6 @@
     <GameModuleFile Include="$(Game)City/Game/TalkTownsHome.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityBlocks.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityPaving.cs"                             Module="city" />
-    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LaneMeetings.cs"           Module="player" />
-    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/Passage.cs"                Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/PassageStudy.cs"           Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRun.cs"               Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunCrests.cs"         Module="player" />
@@ -929,6 +927,8 @@
     <GameModuleFile Include="$(Game)Menu/HelmWords.cs"                                   Module="menu" />
     <GameModuleFile Include="$(Game)Menu/MenuWords.cs"                                   Module="menu" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)Weather/Program.cs"              Module="measure" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LaneMeetings.cs"           Module="measure" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/Passage.cs"                Module="measure" />
     <GameModuleFile Include="$(Game)Measure/IslandSurvey.cs"                             Module="measure" />
     <GameModuleFile Include="$(Game)Measure/PassageHelm.cs"                              Module="measure" />
     <GameModuleFile Include="$(Game)Measure/ViewList.cs"                                 Module="measure" />

@@ -116,16 +116,19 @@ public static class BeastProps
         return m;
     }
 
+    static readonly (float t, float share)[] knuckles = { (0f, 0.3f), (0.035f, 1f), (0.09f, 0.75f), (0.2f, 0.1f), (0.5f, 0f), (0.8f, 0.1f), (0.91f, 0.75f), (0.965f, 1f), (1f, 0.3f) };
+
     static void Rod(BeastMesh m, Vector3 a, Vector3 b, float thick, float knob, Color colour, int sides = 7)
     {
         var way = (b - a).normalized;
         var side = Vector3.Cross(Mathf.Abs(way.y) > 0.9f ? Vector3.forward : Vector3.up, way).normalized;
         var up = Vector3.Cross(way, side);
         int first = m.verts.Count;
-        const int Rings = 7;
-        for (int r = 0; r < Rings; r++)
+        int rings = knuckles.Length;
+        for (int r = 0; r < rings; r++)
         {
-            float t = r / (Rings - 1f), end = Mathf.Abs(t - 0.5f) * 2f, w = r is 0 or Rings - 1 ? knob * 0.55f : Mathf.Lerp(thick, knob, Mathf.Pow(end, 5f));
+            var (t, share) = knuckles[r];
+            float w = Mathf.Lerp(thick, knob, share);
             for (int s = 0; s < sides; s++)
             {
                 float q = s * Mathf.PI * 2f / sides;
@@ -133,7 +136,7 @@ public static class BeastProps
                 Corner(m, Vector3.Lerp(a, b, t) + n * w, n, colour, BeastPaint.Horn, 0);
             }
         }
-        for (int r = 0; r + 1 < Rings; r++)
+        for (int r = 0; r + 1 < rings; r++)
             for (int s = 0; s < sides; s++)
             {
                 int c = first + r * sides + s, d = first + r * sides + (s + 1) % sides;
@@ -154,9 +157,9 @@ public static class BeastProps
         }
         var up = Vector3.up * 0.09f;
         Vector3 P(float x, float z) => on(at + new Vector2(x, z)) + up;
-        Rod(m, P(-0.72f, -0.1f), P(0.42f, 0.4f) + up, 0.045f, 0.1f, Clean);
-        Rod(m, P(0.3f, -0.72f), P(0.1f, 0.62f) + up * 2.2f, 0.036f, 0.08f, Clean * 0.92f);
-        Rod(m, P(-0.5f, -0.55f), P(0.62f, -0.3f) + up * 0.6f, 0.03f, 0.068f, Clean);
+        Rod(m, P(-0.72f, -0.1f), P(0.42f, 0.4f) + up, 0.04f, 0.115f, Clean);
+        Rod(m, P(0.3f, -0.72f), P(0.1f, 0.62f) + up * 2.2f, 0.032f, 0.095f, Clean * 0.92f);
+        Rod(m, P(-0.5f, -0.55f), P(0.62f, -0.3f) + up * 0.6f, 0.027f, 0.08f, Clean);
         for (int k = 0; k < 5; k++)
         {
             var root = P(U(k, 31) - 0.5f, U(k, 32) * 1.6f - 0.8f);

@@ -3,7 +3,7 @@ using UnityEngine;
 // The sounds asked for by name as plain sums (R12, T179), compiled by Unity and the core alike: each one-shot's recipe and the voice group it plays in (the bell, the switches, the peg, the hurry, the charm, the doors, the boat hook, the ice, the chart, a board game); AskedSounds makes their clips, and the thunder's (ThunderSound) beside them.
 public static class AskedRecipes
 {
-    public static readonly (string group, SoundRecipe recipe)[] All =
+    static readonly (string group, SoundRecipe recipe)[] plain =
     {
         ("Bell", new SoundRecipe("Bell: rung", 2.6f, 431u, (ref Maker m) =>
             Noise.Knock(m.t, 392f, 1.1f) + 0.6f * Noise.Knock(m.t, 784f * 1.01f, 0.7f) + 0.35f * Noise.Knock(m.t, 1176f * 1.03f, 0.35f) + 0.2f * Noise.Knock(m.t, 1650f, 0.15f) + 0.3f * m.White() * Noise.Decay(m.t, 0.004f))),
@@ -95,6 +95,8 @@ public static class AskedRecipes
             Noise.Knock(m.t, 410f, 0.09f) + 0.5f * Noise.Knock(m.t, 690f * 1.02f, 0.05f) + 0.3f * m.White() * Noise.Decay(m.t, 0.003f))),
     };
 
+    public static readonly (string group, SoundRecipe recipe)[] All = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(plain, BeastRecipes.All));
+
     public static readonly SoundRecipe[][] KnockTakes =
     {
         Knocked("Door: planks", 0.4f, 457u, new[] { 180f, 330f, 610f, 1050f, 1700f, 2600f }, new[] { 0.05f, 0.035f, 0.02f, 0.012f, 0.008f, 0.004f }, new[] { 1f, 0.9f, 0.8f, 0.6f, 0.4f, 0.25f }, 0.0004f, 0.3f, 0f, 1f),
@@ -122,16 +124,7 @@ public static class AskedRecipes
 
     public static readonly (string group, SoundRecipe recipe)[] All2 = Replaced(Replaced(All, Knocks2), new[] { Gong2 });
 
-    public static (string group, SoundRecipe recipe)[] Played => NewSounds.On ? played2 ??= With(All2) : played ??= With(All);
-
-    static (string group, SoundRecipe recipe)[] played, played2;
-
-    static (string group, SoundRecipe recipe)[] With((string group, SoundRecipe recipe)[] all)
-    {
-        var more = new System.Collections.Generic.List<(string group, SoundRecipe recipe)>(all);
-        more.AddRange(BeastRecipes.All);
-        return more.ToArray();
-    }
+    public static (string group, SoundRecipe recipe)[] Played => NewSounds.On ? All2 : All;
 
     static SoundRecipe[] Knocked(string name, float seconds, uint seed, float[] hz, float[] decays, float[] gains, float hard, float grit, params float[] hits) =>
         SoundRecipe.Takes(name, seed, Knocks, (ref Maker m) =>

@@ -8,7 +8,7 @@ public static class PackAtHand
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!DinosaurSwitch.On) return;
+        if (!Dinosaurs.On) return;
         Dinosaurs.HoldsATorch = mate => TorchBy(mate.Feet);
         Dinosaurs.TorchHere = () => Sailor.Mine != null && TorchBy(Sailor.Mine.Feet);
         Dinosaurs.Knocked -= Knocked;

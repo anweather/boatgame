@@ -102,7 +102,7 @@ module boats    uses world landplan save sky air far sea ice look land patches b
 module ship     uses world landplan save sky air far sea look land boats patches boatplan kit
 module meteor   uses world landplan save sky air far sea ice look land boats patches strike boatplan materials
 module city     uses world landplan paths save sky air far sea look land islandmaker boats talk goals boatplan citykindfaces citykind materials kit
-module player   uses world landplan islandmaker dinosaurs save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces
+module player   uses world landplan dinosaurs save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces
 module sound    uses world landplan sky air far sea land life boats ship player patches boatplan
 module net      uses world landplan save sky air far sea ice look land life boats ship player sound patches chart meteor boatplan menu
 module menu     uses world landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan

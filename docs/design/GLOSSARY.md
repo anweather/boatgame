@@ -2836,6 +2836,11 @@ and the sailing word follows once in brackets.
   **raincup** (palm isle), a leaf like a dish with rain in it; the **cloud harp** (cloud jungle), a bow strung with wet
   threads on the side the clouds come from; and the **tide lily** (mangrove maze), whose cups all open at one height, just
   over the highest water.
+- **The island of dinosaurs in play** (K44, #1634, `-dinosaurs`, off by default): a **herd's street** is the worn way as wide
+  as a street a herd of long-necks keeps to between its water and its **stands** (the places it browses and sleeps); a
+  **stripped tree** is bare as high as a long-neck reaches; a **snag** is one eaten to a pole; the **hunt** is the pack's
+  clicks, silence and rush, run by one machine and **told** to the others; the **camp** is the old crew's fire at a landing,
+  inside the round the pack keeps off.
 - **Animals ashore:** the twelve that move on a planted island (#246, `-animals-ashore`, off by default): crab, gull, goat, goose,
   rabbit, puffin, fruit bat, frog, firefly, lark, deer and seal. Each tells a crew something (its **sign**), has one way to
   safety it flees by, and lives in a **company** (a herd, a warren, a tree of bats) at one place by the hour.

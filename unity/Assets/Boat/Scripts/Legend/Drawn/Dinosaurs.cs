@@ -14,6 +14,8 @@ public class Dinosaurs : MonoBehaviour
     public const float Within = 2600f, RunNoise = 3.4f, JoltMetres = 0.035f, JoltDegrees = 0.45f;
     public const string Putting = "Dinosaurs.Put", Asking = "Dinosaurs.Ask", Hunting = "Dinosaurs.Hunt";
 
+    public static bool On => DinosaurSwitch.On;
+
     public static Dinosaurs Instance { get; private set; }
 
     public static event System.Action<Vector3, float> Knocked;
