@@ -10,6 +10,7 @@ public static class CommandLine
     public static readonly CommandSwitch[] Switches =
     {
         new("-aboard", "land", "off"),
+        new("-beach-fire", "land", "off: no fire can be made on a beach", "#1662"),
         new("-bench", "measure", "off"),
         new("-bench-arrive", "measure", "unset: no arrival views"),
         new("-bench-city", "measure", "off"),
@@ -62,6 +63,7 @@ public static class CommandLine
         new("-cloud-rim", "sky", "off: no rim on the clouds' thin edges toward a low sun beyond what the light gives (a number after it: the strength, 1 when none)", "#1492"),
         new("-cloud-sea", "sky", "off: no cloud drawn below the horizon, even from above the clouds (a number after it: the strength, 1 when none)", "#1490"),
         new("-day-minutes", "sky", "unset: pace.json, else PaceSettings.Default"),
+        new("-deck-voice", "boats", "off: a voice gone at 26 m everywhere", "#1663"),
         new("-detail", "world", "unset: the saved detail"),
         new("-fish-flick", "life", "off", "#1156"),
         new("-fog-in", "sky", "unset: the weather's own"),
@@ -73,6 +75,7 @@ public static class CommandLine
         new("-home-today", "landplan", "off: the grown home"),
         new("-host-local", "net", "off"),
         new("-host-online", "net", "off"),
+        new("-hurry-ashore", "player", "off: a passage hurries only with every player aboard", "#1662"),
         new("-join-address", "net", "unset: no join"),
         new("-join-code", "net", "unset: no join"),
         new("-loose-many", "measure", "off"),
