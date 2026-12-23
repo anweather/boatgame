@@ -228,6 +228,7 @@ export class Figure {
     }
     const h = Head * 3;
     this.head = [place[h], place[h + 1] + 0.1, place[h + 2]];
+    this.hands = [17, 20].map((f) => [0, 1, 2].map((k) => place[f * 3 + k] + (place[f * 3 + k] - place[(f - 1) * 3 + k]) * 0.3));
     this.feet = [4, 8].map((f) => [place[f * 3], place[f * 3 + 1], place[f * 3 + 2]]);
     return this;
   }

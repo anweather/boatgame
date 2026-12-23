@@ -650,3 +650,79 @@ void main() {
   colour.a = much;
 }`,
 };
+
+export const vista = {
+  vert: `
+uniform mat4 seen;
+uniform vec3 eye;
+uniform float nearer;
+layout(location=0) in vec3 place;
+layout(location=1) in vec3 tint;
+out vec3 at, own;
+void main() {
+  at = place;
+  own = pow(tint, vec3(2.2));
+  gl_Position = seen * vec4(eye + (place - eye) * nearer, 1.0);
+}`,
+  frag: `${air}
+in vec3 at, own;
+out vec4 colour;
+void main() {
+  vec3 n = normalize(cross(dFdx(at), dFdy(at))), to = eye - at;
+  if (dot(n, to) < 0.0) n = -n;
+  float grain = 0.86 + 0.28 * noise(at.xz / 7.0 + at.y / 5.0);
+  vec3 c = own * grain * (sunLight * clamp(dot(n, sunWay), 0.0, 1.0) + skyLight(n) * 0.9);
+  colour = toned(hazed(c, at));
+}`,
+};
+
+export const surf = {
+  vert: `
+uniform mat4 seen;
+uniform float level;
+layout(location=0) in vec4 place;
+layout(location=1) in float ends;
+out vec3 at, way;
+void main() {
+  float crest = 1.0 - place.z * place.z;
+  at = vec3(place.x, level + 0.04 + 0.16 * crest, place.y);
+  way = vec3(place.z, place.w, ends);
+  gl_Position = seen * vec4(at, 1.0);
+}`,
+  frag: `${air}
+in vec3 at, way;
+out vec4 colour;
+void main() {
+  float comes = clock * 0.11 + 0.35 * noise(vec2(way.y * 0.05, 3.0)), beat = fract(comes), crest = mix(-0.7, 0.7, beat), off = way.x - crest;
+  float torn = fbm(vec2(way.y * 0.55, way.x * 2.4 - clock * 0.25)), fine = noise(vec2(way.y * 3.1, way.x * 7.0 + clock * 0.6));
+  float front = smoothstep(0.24, 0.0, abs(off)) * sin(beat * 3.1416), wash = smoothstep(0.75, 0.0, abs(way.x)) * 0.55;
+  float much = clamp((front + wash) * smoothstep(0.28, 0.62, torn + 0.22 * fine + 0.2 * front), 0.0, 1.0) * way.z;
+  if (much < 0.02) discard;
+  vec3 c = vec3(0.86, 0.9, 0.9) * (skyLight(vec3(0.0, 1.0, 0.0)) + sunLight * (0.18 + 0.5 * clamp(sunWay.y, 0.0, 1.0)));
+  colour = toned(hazed(c, at));
+  colour.a = much * 0.92;
+}`,
+};
+
+export const rope = {
+  vert: `
+uniform mat4 seen;
+layout(location=0) in vec4 place;
+out vec3 at;
+out float side;
+void main() {
+  at = place.xyz;
+  side = place.w;
+  gl_Position = seen * vec4(at, 1.0);
+}`,
+  frag: `${air}${lit}
+in vec3 at;
+in float side;
+out vec4 colour;
+void main() {
+  vec3 n = normalize(vec3(0.0, 0.8, 0.0) + normalize(eye - at) * 0.6);
+  vec4 l = lampsAt(at, n);
+  vec3 own = vec3(0.42, 0.33, 0.2) * (1.0 - 0.45 * side * side) * (0.85 + 0.3 * sin((at.x + at.y + at.z) * 160.0 + side * 2.0));
+  colour = toned(hazed(own * (skyLight(n) * openSky(l.a, n) + sunLight * 0.6 * sunned(at, n) + l.rgb * lamps), at));
+}`,
+};

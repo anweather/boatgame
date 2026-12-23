@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { Town } from './page/town.js';
 import { shaded } from './shade.mjs';
-import { lifeOf } from './ways.mjs';
+import { castOf, lifeOf } from './ways.mjs';
 import { linear, materials, painting, readPng, skyLight, toSun, under, workbench } from '../kit-bench/lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), boat = join(root, 'unity/Assets/Boat');
@@ -47,7 +47,7 @@ function looksOf(looks) {
       own = under(l.colour, p.mean).map((c, i) => c * p.data[i]);
     }
     if (l.burns) own = own.map((c) => c * Math.max(0.06, 1 - l.glow));
-    return [...own, m.smoothness, l.glow, l.burns ? 1 : 0];
+    return [...own, m.smoothness, l.burns ? l.glow / Math.max(0.06, 1 - l.glow) : l.glow, l.burns ? 1 : 0];
   });
 }
 
@@ -86,9 +86,9 @@ export async function packet(folder, place) {
   }));
   if (!place.balls) facts.shines = facts.shines.filter((s) => s[7] !== 2);
   facts.lookNames = facts.looks.map((l) => l.name);
-  const own = facts.looks.map((l) => place.looks?.[l.name]);
-  facts.looks = looksOf(facts.looks).map((l, i) => own[i] ?? l);
-  Object.assign(facts, { name: place.name, line: place.line, eye: place.eye, look: place.look, sees: place.sees ?? null });
+  const tinted = facts.looks.map((l) => place.looks?.[l.name]);
+  facts.looks = looksOf(facts.looks).map((l, i) => tinted[i] ?? l);
+  Object.assign(facts, { name: place.name, line: place.line, eye: place.eye, look: place.look, sees: place.sees ?? null, tilt: place.tilt ?? null });
   const parts = readdirSync(folder).filter((f) => f.endsWith('.bin')).sort().map((f) => ({ name: f.slice(0, -4), bytes: readFileSync(join(folder, f)) }));
   let at = 0;
   facts.sections = Object.fromEntries(parts.map((p) => {
@@ -103,7 +103,7 @@ export async function packet(folder, place) {
   };
   const later = laid(readdirSync(folder).filter((f) => f.endsWith('.later')).sort().map((f) => ({ name: f.slice(0, -6), bytes: readFileSync(join(folder, f)) }))), whole = new Town(packed());
   whole.more(later);
-  const { noonSaid, duskSaid, ...life } = lifeOf(whole, JSON.parse(readFileSync(join(folder, 'folk.json'), 'utf8')), looksOfFolk(place.folk), place.fewest);
+  const own = join(here, 'cast', `${place.key}.json`), folk = JSON.parse(readFileSync(join(folder, 'folk.json'), 'utf8')), { noonSaid, duskSaid, ...life } = existsSync(own) ? castOf(whole, folk, JSON.parse(readFileSync(own, 'utf8')), looksOfFolk(place.folk)) : lifeOf(whole, folk, looksOfFolk(place.folk), place.fewest);
   console.log(`make: ${place.key}: noon ${noonSaid}; dusk ${duskSaid}`);
   const shade = await shaded(packed(), later, folder);
   console.log(`make: ${place.key}: ${shade.said}`);

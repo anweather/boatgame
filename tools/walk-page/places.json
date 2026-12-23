@@ -3,6 +3,29 @@
  "said": "Towns from a game about boats, still being made. Choose one and walk in it.",
  "places": [
   {
+   "key": "near-village",
+   "folk": "home",
+   "balls": true,
+   "name": "The First Landfall",
+   "line": "Salters, flax growers and a rope maker live here, twelve people on a low green isle a day from home.",
+   "views": "docs/design/studies/near-village-made/views.json",
+   "lights": {
+    "low": "low-sun"
+   },
+   "eye": [349, null, 526.4],
+   "look": [350.2, 8, 505],
+   "tilt": 0.2,
+   "made": {
+    "thin": 0.6,
+    "small": 1,
+    "rooms": 0.8,
+    "wood": 420,
+    "first": 45
+   },
+   "picture": "4-the-beach-low-sun",
+   "eyes": ["4-the-beach-noon", "5-the-web-dusk", "6-the-pans-noon", "7-the-rope-walk-noon", "8b-over-the-village-noon", "10-the-stall-noon", "3b-over-the-lagoon-noon", "15-the-sweet-clam-noon"]
+  },
+  {
    "key": "cap-landing",
    "folk": "cap",
    "name": "The Town in the Caps",

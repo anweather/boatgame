@@ -45,10 +45,18 @@ export class Villager {
     }
     this.kind = Kinds[p.k];
     this.child = b.child;
-    this.figure = new Figure(folk, look.build, wears, { hat: look.own || (!b.child && unit(p.n, 4) < 0.3 && this.kind !== 'carry'), size: 0.95 + 0.1 * unit(p.n, 5) });
+    this.figure = new Figure(folk, look.build, wears, { hat: look.own || (!b.child && unit(p.n, 4) < 0.3 && this.kind !== 'carry'), size: p.z ?? 0.95 + 0.1 * unit(p.n, 5) });
     Object.assign(this, { p, i, n: p.n, stands: p.at, turn: p.t, circle: p.c ?? -1 - i, off: [0, 0], push: [0, 0], behind: 0, glance: 0, seen: -99 });
     this.figure.floats = this.kind === 'swim';
     if (p.p) this.path(p.p, look, b);
+    if (p.w) this.pace = p.w;
+    if (p.g) this.act = p.g;
+  }
+
+  backs(clock) {
+    if (!this.p.b || !this.way) return false;
+    const gone = this.from + (clock - this.behind) * this.pace, s = (((gone % this.long) + this.long) % this.long) / this.long;
+    return s < this.p.b;
   }
 
   path(d, look, b) {
@@ -100,6 +108,11 @@ export class Life {
   }
 
   does(v, beat) {
+    if (v.p.a) {
+      const own = v.p.a, talks = v.round.length > 1 && !v.child && Math.floor(unit(Math.abs(v.circle), beat, 1) * v.round.length) === v.place && Speech[v.kind];
+      if (talks && !v.p.r && unit(v.n, beat, 63) < 0.5) return { name: talks[Math.floor(unit(v.n, beat, 64) * talks.length)], speaks: true };
+      return { name: own[Math.floor(unit(v.n, Math.floor(beat / 3), 62) * own.length)], speaks: false };
+    }
     const c = Math.abs(v.circle) * 2 + (v.circle < 0 ? 1 : 0), speaks = v.round.length > 1 && !v.child && Math.floor(unit(c, beat, 1) * v.round.length) === v.place, said = speaks && Speech[v.kind === 'keep' ? 'stand' : v.kind];
     if (said) return { name: said[Math.floor(unit(c, beat, 2) * said.length)], speaks: true };
     const trade = Trades[v.figure.frame.name]?.[v.kind === 'work' ? 'stand' : v.kind];
@@ -205,7 +218,7 @@ export class Life {
     if (v.way || v.moving > 0.25) {
       const goes = v.moving > 0.2, name = goes ? v.act ?? 'walking' : v.act === 'a jar on the head, going' ? 'a jar on the head, standing' : v.act === 'carrying a basket' ? 'carrying a basket' : 'standing easy', one = acts[name], share = f.frame.share * f.size;
       if (goes && step > 1e-4 && !jump) {
-        const heading = Math.atan2(v.vel[0], v.vel[2]), off = turnTo(f.yaw, heading), back = !v.way && Math.abs(off) > 2;
+        const heading = Math.atan2(v.vel[0], v.vel[2]), off = turnTo(f.yaw, heading), back = v.way ? v.backs(clock) : Math.abs(off) > 2;
         v.phase = (v.phase ?? unit(v.n, 11)) + ((back ? -1 : 1) * step) / ((name === 'chasing' ? RunStride : Stride) * share);
         f.yaw += turnTo(f.yaw, back ? heading + Math.PI : heading) * (was ? 1 - Math.exp(-dt * 8) : 1);
       }
@@ -251,8 +264,20 @@ export class Life {
       f.wasTime += dt;
       f.share = Math.min(1, f.share + dt / Changes);
     }
+    this.holds(v, dt, clock);
     const one = this.folk.acts[f.now];
     f.things = one.thing + one.other * 16;
+  }
+
+  holds(v, dt, clock) {
+    const f = v.figure, pays = v.p.b && v.backs(clock);
+    if (v.p.o) {
+      const over = this.folk.act[v.p.o], on = !v.p.b || pays;
+      f.over = over.i;
+      f.overTime += dt;
+      f.overShare = Math.max(0, Math.min(1, f.overShare + (on ? dt : -dt) * 1.6));
+    }
+    f.rope = v.p.r && (v.p.b ? pays : this.folk.acts[f.now].name === 'hauling') ? { to: v.p.r, sag: v.p.b ? 0.02 * Math.hypot(v.p.r[0] - f.at[0], v.p.r[2] - f.at[2]) ** 0.8 : 0.05 } : null;
   }
 
   keepsOff(at) {

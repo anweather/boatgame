@@ -122,6 +122,7 @@ public static class Program
         var clock = Stopwatch.StartNew();
         void Took(string what) => Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "maker: {0}, {1:0.0} s", what, clock.Elapsed.TotalSeconds));
         string key = args[0], folder = args[1];
+        if (PlaceList.Find(key) == null) NearIsleGround.Fill();
         if (PlaceList.Find(key) == null) HomeIslandGround.Fill();
         var place = PlaceList.Find(key);
         if (place == null)
@@ -214,12 +215,21 @@ public static class Program
         foreach (var (name, bytes) in land.Parts()) File.WriteAllBytes(Path.Combine(folder, name + ".bin"), bytes);
         Took("the ground");
 
+        object vista = null;
+        if (place.afar != null)
+        {
+            var far = Vista.Of(place.afar());
+            foreach (var (name, bytes) in far.Parts()) File.WriteAllBytes(Path.Combine(folder, name + ".bin"), bytes);
+            vista = far.Said;
+            Took($"{far.Triangles} triangles on the horizon");
+        }
+
         var light = new Light(place, plan, parts.Where(p => p.building).Select(p => (p.recipe, p.corner, p.turn, p.mirrored)));
         var facts = new
         {
             key, size = ground.Size, water = ground.Water, looks, shapes, late,
             parts = parts.Select(p => new object[] { p.shape, R(p.corner.x), R(p.corner.y), R(p.corner.z), R(p.turn.x * 10f) / 10f, p.turn.y, R(p.turn.z * 10f) / 10f, p.turn.w, R(p.size) }).ToArray(),
-            land = land.Said, flocks, when, column = place.column is { } k ? A(k.at) : null, light.lamps, light.canopies, light.rooms, light.smokes, light.shines, light.glows, cell = CellAcross,
+            land = land.Said, vista, surf = place.surf?.Invoke().Select(l => new { l.wide, line = l.line.SelectMany(q => new[] { R(q.x), R(q.y) }).ToArray() }).ToArray(), flocks, when, column = place.column is { } k ? A(k.at) : null, light.lamps, light.canopies, light.rooms, light.smokes, light.shines, light.glows, cell = CellAcross,
             names = parts.Where(p => p.building).Select(p => new { p.name, at = A(p.corner + p.turn * new Vector3(p.recipe.frontage * 0.5f, 0f, 0f)) }).ToArray(),
         };
         File.WriteAllText(Path.Combine(folder, "facts.json"), JsonSerializer.Serialize(facts));

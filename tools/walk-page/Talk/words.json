@@ -2090,5 +2090,204 @@
   },
   "way": "{place}: {legs}.",
   "side": "Your {side}, your {side}."
+ },
+ "near-village": {
+  "voice": "home",
+  "spots": {
+   "great": [
+    350,
+    484
+   ],
+   "quay": [
+    350,
+    526
+   ],
+   "yard": [
+    356,
+    497
+   ],
+   "well": [
+    359.4,
+    484.5
+   ]
+  },
+  "placeNames": {
+   "yard": "the stall",
+   "well": "the well"
+  },
+  "out": [],
+  "greet": [
+   "You came through the gap. Good.",
+   "A raft! We counted the logs.",
+   "Sit. The ground will stop moving soon.",
+   "You smell of home. It is the smoke."
+  ],
+  "greetNoon": [
+   "You steered by the fish. Everyone does."
+  ],
+  "greetDusk": [
+   "The bird is lit. So you found us."
+  ],
+  "leave": [
+   "I should finish this.",
+   "The salt will not wait."
+  ],
+  "leaveNoon": [],
+  "leaveDusk": [
+   "The hammocks are strung. Sleep."
+  ],
+  "weather": {
+   "noon": [
+    "A drying wind. The best kind.",
+    "The reef is loud. It is only talking."
+   ],
+   "dusk": [
+    "Home has lit its fire. Look, low on the water.",
+    "The wind goes round to the pans tonight."
+   ]
+  },
+  "at": {
+   "stand": [
+    "Only watching the reef."
+   ],
+   "sit": [
+    "Sitting. The rope can wait."
+   ],
+   "floor": [
+    "The mat is warm still."
+   ],
+   "squat": [
+    "The crabs are nearly red."
+   ],
+   "walk": [
+    "Down to meet you."
+   ],
+   "carry": [
+    "Flax. It weighs nothing, until the hill."
+   ],
+   "old": [
+    "I cannot make the crossing now. I watch it."
+   ]
+  },
+  "child": [
+   "No.",
+   "No. I saw you first.",
+   "No! It bites."
+  ],
+  "asleep": [
+   "Mm... pull...",
+   "...mind the knot..."
+  ],
+  "near": {},
+  "say": [
+   "Salt keeps what the sun would take.",
+   "Never step on a rope.",
+   "The sea lends. We write it down in shells.",
+   "Twelve of us. It is enough for a song."
+  ],
+  "bird": {
+   "0": "Someone sits by the salters' wall and says nothing. It is not salt.",
+   "2": "The far end of the hammock house has a guest. Small, and no trouble."
+  },
+  "way": "{place}: {legs}.",
+  "side": "Look {side}.",
+  "own": {
+   "1": {
+    "any": [
+     "White is ready. Blue is only sea with hopes.",
+     "My sister weaves at home. Tell her I still have the blue mat.",
+     "Rake toward you. Never toward the wind."
+    ],
+    "dusk": [
+     "Salt in the hair, salt in the soup."
+    ]
+   },
+   "2": {
+    "any": [
+     "I lift the sea. A little at a time.",
+     "Seven rows down, and it is salt. The sea never notices.",
+     "Nobody of mine is at home. All of mine is here."
+    ]
+   },
+   "3": {
+    "any": [
+     "No. The white ones are mine to guard.",
+     "No! Grandmother is at home. She has all her teeth but four.",
+     "No, look. I hung a crystal in the door. It makes colours."
+    ]
+   },
+   "4": {
+    "any": [
+     "No. I'm helping.",
+     "No, I'm five. That is nearly a crew.",
+     "No! Lise said I could."
+    ]
+   },
+   "5": {
+    "any": [
+     "Flax flowers in the morning. By noon it has changed its mind.",
+     "Pull it, never cut it. The length is in the root.",
+     "My brother fishes at home. If he still sings, stop him."
+    ]
+   },
+   "6": {
+    "any": [
+     "Dry it, break it, comb it. Then it is soft, and so am I.",
+     "Blue flowers, pale thread. I have never found out where the blue goes.",
+     "The taro is for eating. The flax only looks like food."
+    ]
+   },
+   "7": {
+    "any": [
+     "No. I'm coming with you.",
+     "No! I can tie nine knots. Ask me.",
+     "No, my uncle has a boat at home. I will have two."
+    ]
+   },
+   "8": {
+    "any": [
+     "I walk backward, sixty metres at a time. I know this isle by where I have been.",
+     "One red strand in every rope. Then the sea knows whose it is.",
+     "My uncle mends nets at home. Tell him the red strand held."
+    ],
+    "noon": [
+     "Mind behind me. No one else does."
+    ]
+   },
+   "9": {
+    "any": [
+     "I turn the wheel. My child does the walking now.",
+     "My brother mends nets, a day's sail off. We wave at evening, and neither sees it.",
+     "There is a knot only I know. I am waiting to be asked."
+    ],
+    "dusk": [
+     "I was on the first raft. It was smaller each time I tell it."
+    ]
+   },
+   "10": {
+    "any": [
+     "The reef is knee deep, and it cuts. Slide the foot, never step.",
+     "I grew up on the other reef, at home. This one has better crabs.",
+     "I saw your sail before the birds did."
+    ]
+   },
+   "11": {
+    "any": [
+     "Two lamps at the gap, one under the fish. Keep them in a row.",
+     "The reef broke the raft before yours. We burned it, and it was warm.",
+     "I light the fish at dusk. Someone may still be out."
+    ]
+   },
+   "12": {
+    "any": [
+     "Salt, flax, rope. For coconuts, or for news.",
+     "I came in through the gap alone. Nobody has asked me from where.",
+     "Walk round by the beach. There are four things nobody will tell you of."
+    ],
+    "dusk": [
+     "Six hammocks, and you may choose. The end one creaks."
+    ]
+   }
+  }
  }
 }

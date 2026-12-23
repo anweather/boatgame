@@ -83,6 +83,65 @@ function smoothed(loop) {
   });
 }
 
+export function castOf(town, said, cast, looks) {
+  const body = groundIn(town), water = town.facts.water, life = {}, r = (v) => Math.round(v * 100) / 100, faults = [];
+  const floorAt = (x, z, up, near = 0.6) => {
+    body.ready(x, z);
+    return Math.max(body.floor(x, z, up + near), town.heightAt(x, z));
+  };
+  const lookOf = (name, child, old, taken) => {
+    const fit = looks.looks.map((l, i) => i).filter((i) => (name ? looks.builds[looks.looks[i].build] === name : looks.looks[i].child === !!child && (child || !!looks.looks[i].old === !!old)));
+    if (!fit.length) throw new Error(`nobody looks like ${name}`);
+    return fit.sort((a, b) => (taken.get(a) ?? 0) - (taken.get(b) ?? 0))[0];
+  };
+  for (const hour of ['noon', 'dusk']) {
+    const taken = new Map(), circles = new Map();
+    life[hour] = cast[hour].map((c, i) => {
+      const own = said?.[hour]?.find((p) => p.number + 1 === c.n) ?? {}, kind = c.kind ?? { Sit: 'sit', Swing: 'sit', Mend: 'sit', Floor: 'floor', Squat: 'squat', Work: 'work', Play: 'play', Swim: 'swim', Walk: 'walk', Run: 'run', Carry: 'carry' }[own.pose] ?? 'stand', tall = c.tall ?? own.tall ?? 1.68, child = c.child ?? tall < 1.45;
+      const look = lookOf(c.look, child, c.old ?? own.old, taken), given = c.at ?? own.at, [x, z] = [given[0], given.at(-1)], up = given.length > 2 ? given[1] : Math.max(town.heightAt(x, z), water) + 0.5;
+      taken.set(look, (taken.get(look) ?? 0) + 1);
+      let y = floorAt(x, z, up), seat;
+      if (kind === 'swim') y = water - 1.25;
+      if (kind === 'sit' && !c.floor) {
+        const t = ((c.t ?? own.turn ?? 0) * Math.PI) / 180, under = floorAt(x + Math.sin(t) * 0.42, z + Math.cos(t) * 0.42, up - 0.1, 0.05);
+        seat = up - under > 0.15 && up - under < 0.85 ? up - under : 0.42;
+        y = up - seat;
+      }
+      if (kind === 'stand' || kind === 'work') {
+        const held = body.held(x, y, z);
+        if (held.deep > 0.12) faults.push(`${hour} ${c.who ?? c.n} stands in something by ${held.deep.toFixed(2)} m`);
+      }
+      if (Math.abs(y - up) > 1.2 && kind !== 'swim') faults.push(`${hour} ${c.who ?? c.n} is ${(y - up).toFixed(1)} m off where they were set`);
+      let path;
+      if (c.path) {
+        const at = [];
+        let high = y;
+        const line = c.path.map((p) => (p.length > 2 ? [p[0], p[2], p[1]] : p));
+        for (let k = 1; k < line.length; k++) {
+          const [a, b] = [line[k - 1], line[k]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.4));
+          for (let q = k > 1 ? 1 : 0; q <= n; q++) {
+            const px = a[0] + ((b[0] - a[0]) * q) / n, pz = a[1] + ((b[1] - a[1]) * q) / n;
+            high = floorAt(px, pz, high, 0.5);
+            const held = body.held(px, high, pz);
+            if (held.deep > 0.14) faults.push(`${hour} ${c.who ?? c.n} walks into something at ${px.toFixed(1)}, ${pz.toFixed(1)}`);
+            at.push([held.deep > 0.02 ? held.x : px, high, held.deep > 0.02 ? held.z : pz]);
+          }
+        }
+        path = c.round ? at : [...at, ...at.slice(1, -1).reverse()];
+      }
+      if (c.with) circles.set(c.with, circles.get(c.with) ?? circles.size);
+      return {
+        k: Kinds.indexOf(path && kind !== 'run' && kind !== 'carry' ? 'walk' : kind), n: c.n, l: look, at: [x, y, z].map(r), t: r(((c.t ?? own.turn ?? 0) * Math.PI) / 180), z: r(child ? tall / 1.24 : tall / 1.68),
+        ...(seat ? { s: r(seat) } : {}), ...(c.with ? { c: circles.get(c.with) } : {}), ...(c.acts ? { a: c.acts } : {}), ...(c.goes ? { g: c.goes } : {}), ...(c.pace ? { w: c.pace } : {}), ...(c.back ? { b: c.back } : {}), ...(c.over ? { o: c.over } : {}), ...(c.rope ? { r: c.rope } : {}),
+        ...(path ? { p: path.flatMap((q, k) => q.map((v, d) => Math.round(v * 100) - (k ? Math.round(path[k - 1][d] * 100) : 0))) } : {}),
+      };
+    });
+    life[`${hour}Said`] = `${life[hour].length} people, ${life[hour].filter((p) => p.p).length} on their way, each placed by hand`;
+  }
+  if (faults.length) console.log(`cast: ${town.facts.key}: ${faults.join('\n      ')}`);
+  return life;
+}
+
 export function lifeOf(town, said, looks, fewest = Fewest) {
   const body = groundIn(town), solid = body.solid, life = {}, water = town.facts.water;
   const clear = (x, y, z) => {

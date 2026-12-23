@@ -117,7 +117,7 @@ async function enter(place) {
     company();
     state.high = body.at[1];
     state.yaw = Math.atan2(lx - x, lz - z);
-    state.pitch = 0.05;
+    state.pitch = town.facts.tilt ?? 0.05;
     state.t = state.want = Number(kept('hour') ?? 0.5);
     $('hour').value = state.t;
     state.walking = true;

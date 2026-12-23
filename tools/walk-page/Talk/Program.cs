@@ -39,6 +39,7 @@ public static class Program
     public static int Main(string[] args)
     {
         HomeIslandGround.Fill();
+        NearIsleGround.Fill();
         var folder = args[0];
         var words = JsonDocument.Parse(File.ReadAllText(args[1])).RootElement;
         int faults = 0;
@@ -288,12 +289,15 @@ public static class Program
             p.leave = -1;
             if (p.child)
             {
-                for (int i = 0; i < 5; i++) Says(Least(List(words, "child").Where(l => !p.says.Any(s => lines[s.line] == l)), p, 1 + i));
+                if (words.TryGetProperty("own", out var all) && all.TryGetProperty(p.n.ToString(), out var its))
+                    foreach (string l in List(its, "any").Concat(List(its, hour))) Says(l);
+                for (int i = 0; i < 5 && p.says.Count < 5; i++) Says(Least(List(words, "child").Where(l => !p.says.Any(s => lines[s.line] == l)), p, 1 + i));
                 p.leave = Line("No.");
                 return;
             }
+            string[] own = words.TryGetProperty("own", out var owns) && owns.TryGetProperty(p.n.ToString(), out var mine) ? List(mine, "any").Concat(List(mine, hour)).ToArray() : Array.Empty<string>();
             var greet = voice.greetings.Where(Spoken).Concat(List(words, "greet")).Concat(List(words, "greet" + late)).Where(l => !(hour == "dusk" && l.Contains("morning")));
-            string hello = Least(greet, p, 11), at = Least(At(p, hour), p, 12), first = hello + " " + at;
+            string hello = Least(greet, p, 11), at = own.Length > 0 ? own[0] : Least(At(p, hour), p, 12), first = hello + " " + at;
             bool whole = TalkWords.Sentences(first) <= 2 && first.Length <= LongestFirst;
             if (whole)
             {
@@ -302,6 +306,7 @@ public static class Program
                 p.says.Add((Line(first), -1000));
             }
             else Says(hello);
+            foreach (string l in own.Skip(1)) Says(l);
             var near = words.GetProperty("near");
             var talk = houses.Where(h => (h.P - p.P).magnitude < NearHouse).OrderBy(h => (h.P - p.P).magnitude).SelectMany(h => near.TryGetProperty(h.name, out var l) ? l.EnumerateArray().Select(x => x.GetString()) : Array.Empty<string>()).Take(9).ToList();
             Says(Least(talk, p, 13));
@@ -311,7 +316,7 @@ public static class Program
             if (!whole) Says(at);
             var sky = words.GetProperty("weather").GetProperty(hour).EnumerateArray().Select(x => x.GetString());
             Says(Least(sky, p, 14));
-            Says(Least(talk.Where(l => !p.says.Any(s => lines[s.line] == l)), p, 15));
+            if (own.Length == 0) Says(Least(talk.Where(l => !p.says.Any(s => lines[s.line] == l)), p, 15));
             Says(Least(List(words, "say").Where(l => TalkWords.Sentences(l) <= 2), p, 16));
             if (ways.Count > 1) Says(ways[1].said, ways[1].heading);
             for (int i = 0; i < 4 && p.says.Count < 6; i++) Says(Least(List(words, "say").Where(l => !p.says.Any(s => lines[s.line] == l)), p, 20 + i));

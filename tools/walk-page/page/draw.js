@@ -3,6 +3,8 @@ import { program, linked, told, texture, eyeMatrix, mirrored, sunMatrix, within 
 import { Crowd } from './people.js';
 import { Brook, carved, Flying, Heave, HeaveWide, looksUp } from './alive.js';
 import { nighted, tints, turns } from './nights.js';
+import { Surf, Vista } from './afar.js';
+import { Ropes } from './ropes.js';
 import * as shaders from './shaders.js';
 import { airBox, hourAt, linear, roomsOf } from './light.js';
 
@@ -72,6 +74,9 @@ export class Drawn {
     this.heaveMap = kept(texture(gl, { wide: HeaveWide, deep: HeaveWide, inside: gl.R8, format: gl.RED, type: gl.UNSIGNED_BYTE, data: this.heave.map, filter: gl.LINEAR }));
     this.flying = new Flying(gl, town, place);
     this.brook = f.brook ? new Brook(gl, town, f.brook) : null;
+    this.vista = f.vista ? new Vista(gl, town) : null;
+    this.surf = f.surf ? new Surf(gl, town) : null;
+    this.ropes ??= new Ropes(gl);
     this.birds = this.perched(town);
     this.rooms = roomsOf(town);
     this.patches = this.patched(town);
@@ -93,7 +98,7 @@ export class Drawn {
     for (const c of [...(this.town?.cells ?? []), ...(this.town?.wide ?? [])]) for (const m of c.made ?? []) this.drop(m);
     for (const r of this.rooms ?? []) this.drop(r.made);
     for (const b of this.birds ?? []) this.drop(b.mesh);
-    for (const m of [this.flying?.bird, this.flying?.many, this.flying?.lights]) this.drop(m);
+    for (const m of [this.flying?.bird, this.flying?.many, this.flying?.lights, this.vista, this.surf]) this.drop(m);
     this.drop(this.lamps);
     this.drop(this.smokes);
     this.drop(this.shines);
@@ -523,7 +528,10 @@ export class Drawn {
     this.shone(all);
     if (folks) this.crowd.under(all, this.counted);
     if (folks) this.crowd.draw('person', all, (o) => o.f.inView, this.counted);
+    const held = figures.flatMap((f) => (f.rope && f.hands ? [{ from: f.hands[1], to: f.hands[0], sag: 0.02 }, { from: f.hands[f.rope.hand ?? 0], to: f.rope.to, sag: f.rope.sag ?? 0.1 }, ...(f.rope.falls ? [{ from: f.hands[1], to: f.rope.falls, sag: -0.06 }] : [])] : []));
+    if (held.length) this.ropes.draw(all, eye, held, this.counted);
     this.grassed(all, cam.seen, eye);
+    this.vista?.draw(all, eye, this.counted);
     const s = this.programs.sky;
     gl.useProgram(s.p);
     gl.bindVertexArray(this.empty ??= gl.createVertexArray());
@@ -541,6 +549,7 @@ export class Drawn {
       gl.disable(gl.BLEND);
       this.counted.draws++;
     }
+    this.surf?.draw(all, this.counted);
     this.brook?.draw(all, cam.seen, this.counted);
     this.smoked(all, cam);
     this.flying.draw(all, clock, shared, this.counted);

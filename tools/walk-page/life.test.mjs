@@ -1,6 +1,6 @@
 // The people who live in the page's towns (page/life.js) held against the town as it was sent: two machines at one clock see the same people in the same places; somebody walking straight down the street at 1.4 m a second goes through nobody, and those who step aside neither jump nor leave the ground; everybody who sits, stands or walks is on something and out of the walls. Needs the made page; a town not made is left out.
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { Life } from './page/life.js';
 import { Folk } from './page/people.js';
@@ -13,6 +13,7 @@ const places = JSON.parse(readFileSync(new URL('places.json', import.meta.url), 
 
 for (const place of places) {
   const folk = place.folk ? shared.with(...(await Folk.unpacked(textsIn(new URL(`people/${place.folk}/`, import.meta.url))))) : shared;
+  const placed = new URL(`cast/${place.key}.json`, import.meta.url), fewest = existsSync(placed) ? JSON.parse(readFileSync(placed, 'utf8')).noon.length : 16;
   const town = await townOf(place.key), skip = town?.facts.life ? false : 'the page is not made';
   const lifeIn = () => {
     const body = groundIn(town), life = new Life(folk, town, body);
@@ -32,7 +33,7 @@ for (const place of places) {
       b.step(0.25, 5000 + t, eye, [], 1e4);
     }
     const x = seen(a), y = seen(b), same = x.filter((s, i) => s === y[i]).length;
-    assert.ok(a.all.length > 15, `${a.all.length} people`);
+    assert.ok(a.all.length >= fewest, `${a.all.length} people`);
     assert.ok(same > x.length * 0.93, `${same} of ${x.length} are the same`);
   });
 
