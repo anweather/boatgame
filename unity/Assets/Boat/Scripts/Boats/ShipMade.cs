@@ -45,6 +45,10 @@ public sealed class ShipDress
     public string[] keepsakes = Array.ConvertAll(ShipMade.Keepsakes, k => k.gift);
     public bool sailsSet = true, oarsDrawn = true, oarsOut, hammocksSlung, played;
     public float braced;
+    public bool onSlip, unlaid, wedge;
+    public int done, more, only = -1, greyed;
+
+    public bool InsideSeen => stage < ShipStage.DeckAndMasts;
 
     public bool Has(string gift) => age != ShipAge.New && Array.IndexOf(keepsakes, gift) >= 0;
 
@@ -121,6 +125,7 @@ public static class ShipMade
 
     public static List<ShipMadePiece> Pieces(ShipDress d)
     {
+        if (d.onSlip) return SlipShip.Pieces(d);
         var all = new List<ShipMadePiece>();
         var hull = new ShipWright("the ship's hull");
         ShipMadeHull.Lay(hull, d);

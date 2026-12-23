@@ -150,7 +150,7 @@ public static class ShipMadeDecks
         ShipMadeThings.OnDeck(w, d);
     }
 
-    static void Bulwarks(ShipWright w, ShipDress d)
+    internal static void Bulwarks(ShipWright w, ShipDress d)
     {
         foreach (float side in new[] { -1f, 1f })
             foreach (var (from, to, floor) in new[] { (ShipPlan.Stern + 0.1f, ShipPlan.Break, ShipPlan.WheelDeck), (ShipPlan.Break, ShipPlan.Forecastle, ShipPlan.MainDeck), (ShipPlan.Forecastle, 13.4f, ShipPlan.ForeDeck) })
@@ -175,7 +175,7 @@ public static class ShipMadeDecks
 
     static bool AtGangway(float z) => Mathf.Abs(z - ShipPlan.GangwayPort) < ShipPlan.GangwayPortHalf;
 
-    static void Rails(ShipWright w, ShipDress d)
+    internal static void Rails(ShipWright w, ShipDress d)
     {
         foreach (float side in new[] { -1f, 1f })
             foreach (var (from, to) in new[] { (ShipPlan.Stern + 0.06f, ShipPlan.Break), (ShipPlan.Break, ShipPlan.GangwayPort - ShipPlan.GangwayPortHalf), (ShipPlan.GangwayPort + ShipPlan.GangwayPortHalf, ShipPlan.Forecastle), (ShipPlan.Forecastle, ShipPlan.Bow - 0.45f) })
@@ -286,12 +286,12 @@ public static class ShipMadeDecks
         }
     }
 
-    static void Stairs(ShipWright w, ShipDress d)
+    internal static void Stairs(ShipWright w, ShipDress d)
     {
         foreach (var s in ShipPlan.Stairs) if (s.below != ShipPlan.LowerDeckRoom) Stair(w, d, s);
     }
 
-    static void Breaks(ShipWright w, ShipDress d)
+    internal static void Breaks(ShipWright w, ShipDress d)
     {
         foreach (var (z, floor, ceiling, way) in new[] { (ShipPlan.Break, ShipPlan.MainDeck, ShipPlan.WheelDeck - ShipPlan.DeckThick, 1f), (ShipPlan.Forecastle, ShipPlan.MainDeck, ShipPlan.ForeDeck - ShipPlan.DeckThick, -1f) })
         {
@@ -342,7 +342,7 @@ public static class ShipMadeDecks
         w.g.Tube(new[] { hinge + along * 0.76f + new Vector3(0.05f, 1f, 0f), hinge + along * 0.76f + new Vector3(-0.05f, 1f, 0f) }, _ => 0.05f, 7, (_, _) => CityLooks.Copper);
     }
 
-    static void PinRails(ShipWright w, ShipDress d)
+    internal static void PinRails(ShipWright w, ShipDress d)
     {
         foreach (var m in ShipPlan.Masts)
         {
@@ -396,7 +396,7 @@ public static class ShipMadeDecks
         }
     }
 
-    static void Helm(ShipWright w, ShipDress d)
+    internal static void Helm(ShipWright w, ShipDress d)
     {
         float y = ShipPlan.WheelDeck, z = ShipPlan.WheelAt + 0.12f;
         foreach (float x in new[] { -0.2f, 0.2f })
@@ -446,12 +446,13 @@ public static class ShipMadeDecks
     {
         w.Box(Trodden, new Vector3(0f, y + 0.45f, -13.45f), new Vector3(2.9f, 0.06f, 0.42f));
         foreach (float x in new[] { -1.3f, 0f, 1.3f }) w.Box(Oak, new Vector3(x, y + 0.22f, -13.45f), new Vector3(0.08f, 0.42f, 0.36f));
+        if (d.wedge) w.Bent(CityLooks.ShipOakPale, new[] { new Vector3(1.05f, y + 0.53f, -13.5f), new Vector3(1.2f, y + 0.515f, -13.42f), new Vector3(1.36f, y + 0.49f, -13.34f) }, _ => 0.15f, t => 0.1f - 0.08f * t, Vector3.up);
         if (!d.Worn) return;
         w.Box(CityLooks.Russet, new Vector3(-0.75f, y + 0.52f, -13.45f), new Vector3(0.95f, 0.09f, 0.4f));
         w.Box(CityLooks.Woad, new Vector3(0.4f, y + 0.52f, -13.45f), new Vector3(0.75f, 0.09f, 0.4f));
     }
 
-    static void Lamps(ShipWright w, ShipDress d)
+    internal static void Lamps(ShipWright w, ShipDress d)
     {
         float top = ShipParts.CastleTop(ShipPlan.Stern);
         foreach (var (x, up, size) in new[] { (0f, 1.95f, 0.3f), (-1.9f, 1.05f, 0.2f), (1.9f, 1.05f, 0.2f) })
@@ -473,7 +474,7 @@ public static class ShipMadeDecks
         w.Lantern(new Vector3(0f, 1.62f, 15.35f), 0.12f, 0.15f, CityLooks.Copper);
     }
 
-    static void ForeDeck(ShipWright w, ShipDress d)
+    internal static void ForeDeck(ShipWright w, ShipDress d)
     {
         float y = ShipPlan.ForeDeck;
         w.Box(Oak, new Vector3(-0.95f, y + 0.3f, 10.6f), new Vector3(0.5f, 0.6f, 0.35f));
