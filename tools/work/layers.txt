@@ -135,6 +135,7 @@ Scripts/Sea/SurfShown.cs         middle
 Scripts/Sea/Underwater.cs        near
 Scripts/Sea/Waterline.cs         near
 Scripts/Sea/WaterlinePlan.cs     near
+Scripts/Sea/WakeWaves.cs         near
 Scripts/Sea/Wake.cs              near
 Scripts/Sea/WetSand.cs           middle
 Scripts/Sea/Whirlpools.cs        middle

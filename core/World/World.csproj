@@ -52,6 +52,7 @@
     <Compile Include="$(Game)Air/FarHaze.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaRings.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/WaterlinePlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/WakeWaves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/FarWaves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/Reach.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/FarKeys.cs" Link="Game/%(Filename)%(Extension)" />
