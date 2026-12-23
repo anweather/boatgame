@@ -15,6 +15,9 @@ stilt city. Neither knew of the other. Both came out as the best places in the g
 | the town in the caps (`feature/quarter-cap`) | minute 29 | minute 52 | 5 | 43 |
 | the stilt city (`feature/quarter-stilt`) | minute 23 | minute 61 | 6 | 41 |
 
+Four more came the same evening by the same brief with the rooms and the town in it from the start: the lashed ships, the giant's back, the bird
+cliffs and the home village, each first pictured within the hour and finished, rooms and town included, in one hour to an hour and three quarters.
+
 Before that, from 25 November to 8 December, great cities were made whole, by rules, on many seeds at once, judged mostly from maps seen from
 above, in Unity on one computer. The chalk city's rounds 1 to 5 took two days (4 and 5 December), and at eye height it still looked like
 boxes on flat ground. The guides and the building kit were already there. What changed is below, the most important first. One thing
@@ -45,7 +48,14 @@ more changed that nobody can take apart from the rest: the model that builds is 
    guide's hall was 10 m high, and the maker made the queen cap a living thing of 56 m; the stilt city was given a tide. Where the guide is
    changed, it is said, for the user to decide.
 9. **An example to beat,** named in the brief, with its pictures.
-10. **No slow checks until it is right.** Only the plain tests that keep it honest: nothing overlaps or stands in a way, every door
+10. **Walk it with a body.** The user, 2026-12-22: "Check that things like ladders don't end or start in walls." They did: an inn's stair ran head first
+    into its own lower roof, a loft's stair was stopped at its third step, and one maker had hung a "rope ladder to nowhere" as a joke, which reads as a
+    fault. A person-sized body goes from the quay through every street, in at every door, up every stair, on what is DRAWN and not on what was planned
+    (`core/Experiments/WalkHomes` on `chore/walk-homes` is the rough first one). A stair's foot stands free and its head lands on a floor with room to
+    stand; nobody's head meets a beam; nothing that looks climbable leads nowhere; a door leaf swings into nothing.
+11. **Show it moving.** A walk through at a person's pace, filmed, is what the user asks for next, and it finds what still pictures hide: a bare corner,
+    a wall in the face, a thing that pops.
+12. **No slow checks until it is right.** Only the plain tests that keep it honest: nothing overlaps or stands in a way, every door
     and way is walked to from the quay, no way runs into water or off a cliff, every room is entered. They found real faults (a bridge
     through a market cap, crab pots in five rooms).
 
@@ -75,6 +85,13 @@ places were given none of it; their streets and quarters came out right, and the
 - **It is far too heavy.** 1.4 to 4.7 million triangles whole, where a settlement far off may have 150,000 (D53): distance shapes, and small things drawn
   as copies of one, come next.
 - Ground close to the feet is the plainest thing in every picture.
+
+## For whoever sends the brief
+
+- Rooms, town and walking go in the first brief, not in a note an hour later: added afterwards they cost as much again.
+- A report is not the end of a maker who has a note to read: the ships' maker reported, read the note and went on, and a second maker sent meanwhile did
+  the same work twice. Look whether it is idle before sending another to the same place.
+- One branch joins a town whose rooms and plan were made apart, once, and everybody after takes that one.
 
 ## When it is done
 
