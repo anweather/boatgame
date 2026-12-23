@@ -1,5 +1,7 @@
 # #1692: sailing our own raft on the page
 
+**Since then:** the crossing is inside the walking page, two sail one raft, and the sums are 3.4 ms a frame on the slowed processor: [together/README.md](together/README.md). What stands below is how it was before that.
+
 **The question.** Could one sail our own raft on the walking page, on the game's own sea and by the game's own sums, from the cay to home, on a phone too?
 
 **The answer: yes, it sails, and it is the game's raft to the last bit; take it, but not yet as a promise for slow phones.** Two of

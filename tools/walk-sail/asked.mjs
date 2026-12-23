@@ -1,4 +1,4 @@
-// How far the raft ends from where she would have, when the sea is asked only every second, third, ... step (OpenSea.every): .NET alone, the same wind, sea and helm (Rules/Trial.cs). Usage: node tools/walk-sail/asked.mjs [seconds, 600] [every, 2,3,4,6]
+// How far the raft ends from where she would have, when the sea is asked only every second, third, ... step (OpenSea.every): .NET alone, the same wind, sea and helm (Rules/Trial.cs). Usage: node tools/walk-sail/asked.mjs [seconds, 600] [every, 2,12 (ten more: with a step twice as long, too; 12 is how the page sails her)]
 import { execFile } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { here, told } from './make.mjs';
 
-const [seconds = '600', which = '2,3,4,6'] = process.argv.slice(2), start = JSON.parse(readFileSync(join(here, 'kept/crossing.json'), 'utf8')).told.join(','), folder = mkdtempSync(join(tmpdir(), 'asked-')), run = promisify(execFile);
+const [seconds = '600', which = '2,12'] = process.argv.slice(2), start = JSON.parse(readFileSync(join(here, 'kept/crossing.json'), 'utf8')).told.join(','), folder = mkdtempSync(join(tmpdir(), 'asked-')), run = promisify(execFile);
 const sail = async (every) => {
   const bin = join(folder, `${every}.bin`);
   await run('dotnet', [told, 'trial', start, seconds, bin, String(every)]);

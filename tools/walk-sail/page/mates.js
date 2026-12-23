@@ -80,7 +80,7 @@ export class Mate extends Friend {
       yaw = Math.atan2(p, q);
     }
     if (this.crosses) {
-      this.crosses.u = Math.min(1, this.crosses.u + dt / 0.7);
+      this.crosses.u = Math.min(1, this.crosses.u + (v?.real ?? dt) / 0.7);
       const u = eased(this.crosses.u), { from } = this.crosses;
       if (Math.hypot(...at.map((p, i) => p - from[i])) > 4) this.crosses = null;
       else {

@@ -1,13 +1,13 @@
-// Two browsers side by side on one raft with a bad line between them (150 ms late, one message in ten lost, stopped once for two seconds): one steers, the other has the rope; the oar changes hands; one sits forward and points, falls in and is pulled out; and at last the one who sails her closes the page. Takes a picture from both at the same moments and writes down, frame by frame, where each had her, so that the curves of what lies between them can be drawn. Usage: node tools/walk-sail/pair.mjs <folder> [--good (a line with nothing wrong)] [--phone] [--quiet (no pictures)] [--numbers (nothing drawn, so that both run at sixty frames a second)] [--only board,rope,change,stop,point,fall,close]
+// Two browsers side by side on one raft with a bad line between them (150 ms late, one message in ten lost, stopped once for two seconds): one steers, the other has the rope; the oar changes hands; one sits forward and points, falls in and is pulled out; and at last the one who sails her closes the page. Takes a picture from both at the same moments and writes down, frame by frame, where each had her, so that the curves of what lies between them can be drawn. Usage: node tools/walk-sail/pair.mjs <folder> [--good (a line with nothing wrong)] [--phone] [--quiet (no pictures)] [--numbers (nothing drawn, so that both run at sixty frames a second)] [--fine (sharper pictures, fewer frames)] [--only board,rope,change,stop,point,fall,close]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { aboard, Bad, blind, browsed, facts, lets, shot, steers, until } from './see.mjs';
 
 const args = process.argv.slice(2), flag = (n) => args.includes(`--${n}`) && args.splice(args.indexOf(`--${n}`), 1).length > 0, taken = (n) => (args.includes(`--${n}`) ? args.splice(args.indexOf(`--${n}`), 2)[1] : null);
-const good = flag('good'), phone = flag('phone'), quiet = flag('quiet'), numbers = flag('numbers'), only = taken('only')?.split(','), [folder] = args;
+const good = flag('good'), phone = flag('phone'), quiet = flag('quiet'), numbers = flag('numbers'), fine = flag('fine') ? 0.85 : 0.4, only = taken('only')?.split(','), [folder] = args;
 
-const notes = (page) => page.evaluate(() => {
+export const notes = (page) => page.evaluate(() => {
   const { voyage: v, together } = window.walk, rows = (window.noted = []), was = v.after.bind(v);
   v.after = (dt, now, eye, way) => {
     const f = [...together.friends.values()][0], d = v.row, on = f?.at && f.said?.on === 'raft', local = on ? v.pose.in(f.at) : null, own = v.on === 'raft' ? v.local : null;
@@ -42,7 +42,7 @@ export function curves(d, marks) {
 
 async function main() {
   mkdirSync(folder, { recursive: true });
-  const size = phone ? [390, 844] : [800, 450], b = await browsed(good ? { rate: 30 } : Bad), one = await b.opens({ phone, size, share: 0.4, name: 'one' }), two = await b.opens({ phone, size, share: 0.4, name: 'two' }), marks = [], wants = (n) => !only || only.includes(n);
+  const size = phone ? [390, 844] : [800, 450], b = await browsed(good ? { rate: 30 } : Bad), one = await b.opens({ phone, size, share: fine, name: 'one' }), two = await b.opens({ phone, size, share: fine, name: 'two' }), marks = [], wants = (n) => !only || only.includes(n);
   const both = async (name) => {
     marks.push([name, Date.now() / 1000]);
     if (!quiet && !numbers) await Promise.all([shot(one, join(folder, `${name}-one.png`)), shot(two, join(folder, `${name}-two.png`))]);

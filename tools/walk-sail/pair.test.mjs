@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { apart, notes, summed } from './pair.mjs';
 import { aboard, Bad, blind, browsed, facts, steers, until } from './see.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), made = join(here, 'out'), skip = existsSync(join(made, 'sails.js')) && existsSync(join(made, 'the-cay/0.json')) ? false : 'the page is not made: node tools/walk-sail/make.mjs', o = { size: [480, 270], share: 0.4 };
@@ -36,11 +37,14 @@ test('two on one raft over a bad line', { skip }, async () => {
     assert.ok(await until(two, () => window.walk.voyage.touched && window.walk.voyage.others.size, null, 10000));
     await aboard(two, [-0.4, 0.02, -1]);
     await steers(two);
-    await two.waitForTimeout(6000);
+    await two.waitForTimeout(5000);
+    await Promise.all([notes(one), notes(two)]);
+    await two.waitForTimeout(3000);
+    const [a_, c_] = await Promise.all([one, two].map((p) => p.evaluate(() => window.noted))), lay = summed(apart(a_, c_));
     const [a, c] = await Promise.all([facts(one), facts(two)]);
     assert.deepEqual([a.captain, a.mine, c.captain, c.mine], ['me', { oar: true, sheet: false }, 'other', { oar: false, sheet: true }]);
     assert.ok(c.wrong < 60, `${c.wrong} mm wrong when last told`);
-    assert.ok(Math.hypot(a.at[0] - c.at[0], a.at[2] - c.at[2]) < 2, JSON.stringify([a.at, c.at]));
+    assert.ok(lay.frames > 20 && lay.alongTheWater.worst < 0.5 && lay.upAndDown.worst < 0.15, `at the same moment of the sea's clock: ${JSON.stringify(lay)}`);
     await one.close();
     assert.ok(await until(two, () => window.walk.voyage.crew.captain === window.walk.voyage.me && window.walk.voyage.mine.oar && window.walk.voyage.mine.sheet, null, 9000), JSON.stringify(await facts(two)));
     assert.deepEqual([...new Set(b.said)], []);
