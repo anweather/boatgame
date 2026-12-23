@@ -27,8 +27,8 @@ public sealed class HomeIslandGround : ITestGround
         HomeVillageLaid.Fill();
         made = new HomeIslandGround(IslandPlan.Home(1));
         HomeVillageMade.Hand(() => made.plan, made);
-        var after = new AfterTheStorm(made);
-        HomeVillageAfter.Hand(after.Village, after);
+        var after = new AfterTheStorm(made, false);
+        HomeVillageAfter.Hand(after.Village, after, new AfterTheStorm(made, true));
     }
 
     sealed class AfterTheStorm : ITestGround
@@ -36,20 +36,23 @@ public sealed class HomeIslandGround : ITestGround
         readonly HomeIslandGround was;
         readonly List<TestTree> palms;
 
-        public AfterTheStorm(HomeIslandGround was)
+        readonly bool inTheEye;
+
+        public AfterTheStorm(HomeIslandGround was, bool inTheEye)
         {
             this.was = was;
+            this.inTheEye = inTheEye;
             palms = was.Scatter().trees.FindAll(t => t.species == TestSpecies.Palm);
         }
 
-        public HomeVillageAfter Village(bool inTheEye)
+        public HomeVillageAfter Village(bool eye)
         {
             var standing = palms.ConvertAll(t => (new Vector2(t.foot.x, t.foot.z), t.height));
             var ruin = HomeVillageRuin.Of(was.plan, new HomeRuinStorm { way = RuiningStorm.Way(1), wind = RuiningStorm.WindSpeed }, standing);
-            return HomeVillageAfter.Of(was.plan, ruin, inTheEye, standing);
+            return HomeVillageAfter.Of(was.plan, ruin, eye, standing);
         }
 
-        public string Key => HomeVillageAfter.Key;
+        public string Key => inTheEye ? HomeVillageAfter.EyeKey : HomeVillageAfter.Key;
         public float Size => was.Size;
         public float Water => was.Water;
         public float WaterAt(float x, float z) => was.WaterAt(x, z);
@@ -61,7 +64,8 @@ public sealed class HomeIslandGround : ITestGround
         public TestGroundScatter Scatter()
         {
             var s = was.Scatter();
-            s.trees.RemoveAll(t => t.species == TestSpecies.Palm && (new Vector2(t.foot.x, t.foot.z) - was.plan.site.middle).magnitude < HomeVillageRuin.PalmsWithin);
+            var down = (inTheEye ? HomeVillageAfter.Eye : HomeVillageAfter.Morning).ruin.palms.FindAll(p => !inTheEye || !p.second);
+            s.trees.RemoveAll(t => t.species == TestSpecies.Palm && down.Exists(p => (p.foot - new Vector2(t.foot.x, t.foot.z)).sqrMagnitude < 0.01f));
             return s;
         }
     }

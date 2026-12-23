@@ -41,7 +41,7 @@ public sealed class HomeVillageAfter : VillageLayer
 
     static HomeVillageAfter morning, eye;
     static Func<bool, HomeVillageAfter> from;
-    static ITestGround ground;
+    static ITestGround ground, inEye;
 
     public readonly HomeVillageRuin ruin;
     public readonly bool inTheEye;
@@ -62,14 +62,15 @@ public sealed class HomeVillageAfter : VillageLayer
     static HomeVillageAfter Handed(bool still) => from?.Invoke(still) ?? throw new InvalidOperationException("the village after the storm has been handed no ruin: HomeIslandGround.Fill first");
 
     static MadePlace Place(string key, Func<HomeVillageAfter> of) =>
-        new(key, () => of().Settlement(key), () => ground, new PlaceKit(HomeVillageKit.Kinds.Select(k => KindOf(k, key)).ToArray(), (b, below) => of().Made(b, below), HomeVillageMade.Said, b => new[] { b.household.name })) { ready = () => from != null, people = () => HomeVillageMade.Plan.huts.Sum(h => h.household.People) };
+        new(key, () => of().Settlement(key), () => key == EyeKey ? inEye : ground, new PlaceKit(HomeVillageKit.Kinds.Select(k => KindOf(k, key)).ToArray(), (b, below) => of().Made(b, below), HomeVillageMade.Said, b => new[] { b.household.name })) { ready = () => from != null, people = () => HomeVillageMade.Plan.huts.Sum(h => h.household.People) };
 
     static string KindOf(string kit, string key) => kit + (key == EyeKey ? " in the eye" : Said);
 
-    public static void Hand(Func<bool, HomeVillageAfter> made, ITestGround drawn)
+    public static void Hand(Func<bool, HomeVillageAfter> made, ITestGround drawn, ITestGround drawnInTheEye)
     {
         from = made;
         ground = drawn;
+        inEye = drawnInTheEye;
         morning = eye = null;
     }
 

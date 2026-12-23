@@ -69,7 +69,7 @@ public sealed class HomeFallen
             return P(x, z, (0.1f + 0.24f * Edge(i, j)) * (i == 0 || i == along || j == 0 || j == up ? 0f : 1f) + proud);
         }
         var g = new Grown(r);
-        g.Sheet(along, up, (i, j) => Point(i, j, i % 2 == j % 2 ? 0.03f : 0f), (i, j) => U(seed, i / 2 * 11 + j, 8725) < age ? CityLooks.HomeGrey : U(seed, i * 13 + j, 8727) < 0.7f ? CityLooks.HomeThatch : CityLooks.HomeStraw, false, false, (i, j) => U(seed, i / 2 * 17 + j / 2, 8729) < 0.09f && i > 1 && j > 1 && i < along - 2 && j < up - 2);
+        g.Sheet(along, up, (i, j) => Point(i, j, i % 2 == j % 2 ? 0.03f : 0f), (i, j) => U(seed, i / 2 * 11 + j, 8725) < age ? CityLooks.HomeGrey : U(seed, i * 13 + j, 8727) < 0.94f ? CityLooks.HomeThatch : CityLooks.HomeStraw, false, false, (i, j) => U(seed, i / 2 * 17 + j / 2, 8729) < 0.09f && i > 1 && j > 1 && i < along - 2 && j < up - 2);
         var fine = new Grown(r) { shown = GrownShown.Whole };
         for (int row = 1; row < up; row++)
             for (int i = 0; i < along * 2; i++)
@@ -77,7 +77,7 @@ public sealed class HomeFallen
                 float x = length * ((i + 0.5f) / (along * 2f) - 0.5f) * 0.94f, z = deep * ((float)row / up - 0.5f);
                 int near = Mathf.Clamp(Mathf.RoundToInt((i + 0.5f) / 2f), 1, along - 1);
                 var way = Turned(new Vector2(0.25f * (U(seed, i * 7 + row, 8731) - 0.5f), -1f), turn);
-                HomeParts.Blade(fine, U(seed, i * 5 + row, 8733) < age ? CityLooks.HomeGrey : U(seed, i * 5 + row, 8733) < 0.75f ? CityLooks.HomeStraw : CityLooks.HomeThatch, P(x, z, 0.13f + 0.24f * Edge(near, row)), new Vector3(way.x, 0.06f, way.y), 0.42f + 0.2f * U(seed, i * 3 + row, 8735), 0.17f, 0.16f, 2);
+                HomeParts.Blade(fine, U(seed, i * 5 + row, 8733) < age ? CityLooks.HomeGrey : U(seed, i * 5 + row, 8733) < 0.75f ? CityLooks.HomeStraw : CityLooks.HomeThatch, P(x, z, 0.17f + 0.24f * Edge(near, row)), new Vector3(way.x, 0.06f, way.y), 0.42f + 0.2f * U(seed, i * 3 + row, 8735), 0.17f, 0.16f, 2);
             }
         r.Begin(KitPart.Beam, CityLooks.Drift);
         int rafters = Mathf.RoundToInt(length / 0.85f);
