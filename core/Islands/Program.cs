@@ -66,8 +66,6 @@ public static class Program
         if (what == "forest-rock") return ForestRockTool.Run(args);
         if (what == "cave") return CaveTool.Run(args);
         if (what == "cap-town-keep") return CapTownTool.Keep(args);
-        if (what == "evening-door") return EveningDoorTool.Run(args);
-        if (what == "fjord-town") return FjordTownTool.Run(args);
         if (what == "village-coastal") return CoastalVillageTool.Run(args);
         if (what == "village-field") return FieldVillageTool.Run(args);
         if (what == "village-forest") return ForestVillageTool.Run(args);

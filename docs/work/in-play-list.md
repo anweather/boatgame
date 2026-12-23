@@ -1,4 +1,4 @@
-# Everything new, in one round: what to look at (branch stack/1223-in-play)
+# Everything new, in one round: what to look at (branch stack/1223-story-on-play)
 
 One builder with Unity, about two hours. Nothing here has been seen in Unity by the people who made it, unless it says so.
 The parts that are on and off are said in one line of the log at the start: `NEW PARTS on: ...; off: ...`.
@@ -12,7 +12,8 @@ Boat.exe -all-new -aboard -start-hour 9
 ```
 
 - Leave a part out: `-all-new -not beach`, several: `-not beach talk`. A look too: `-not cloud-gold`. One part alone: its own switch, as before.
-- With nothing switched on the game is develop's. If anything differs then, that is a fault of the joining: say so first.
+- With nothing switched on everything is DRAWN as develop draws it, but the story's rules are always on ("The story's rules", below): other weather, other
+  sizes of islands, empty sea round the Evening Door. Anything else that differs then is a fault of the joining: say so first.
 - Two players: both must start with the same switches. The planted trees, the rock and the islands are solid.
 - Find a fault's part by leaving parts out one at a time (the last column names them).
 
@@ -30,7 +31,7 @@ Boat.exe -all-new -aboard -start-hour 9
 | The village, 12:00 | walk every way from the dock to each door | houses whole, no broken rock across a way, people at their work | `-home-village-made`, `-people` |
 | The village, 17:30 to 21:00 | raise an empty hand to somebody within 5 m, lower it; then to somebody walking | they turn, hum and say a line, the words stand by the head and are not mirrored or black; they walk on; at dusk they go home at their own pace; lamps | `-talk`, `-people`, `-slow-sun` |
 | The same evening, looking west | stand still ten minutes | a slow sunset with no jump and no stripe; the far clouds paler than the near | `-slow-sun`, `-all-looks` |
-| An ordinary island: the jungle, `ground:30237,-5659` | land, follow the footpath to its view | plants of its own, cairns and cut steps, the wood heard in the wind; at its cliffs no tree in the air and none inside a stone | `-island-plants` with `-broken-cliffs` |
+| An ordinary island: the jungle, now bigger: its beach `ground:29328,-6257`, its cliffs' foot `ground:30490,-6232` | land, follow the footpath to its view | plants of its own, cairns and cut steps, the wood heard in the wind; at its cliffs no tree in the air and none inside a stone | `-island-plants` with `-broken-cliffs` |
 | Alongside the ship at her pier, noon | Debug page, "A ship by the dock"; go aboard, down, aft; then full sail | the goose on the sail; no sea through a door; the anchor at the windlass; the stone leaves the bow | `-ship-made` |
 | The ship, 18:12 and 22:00 | from astern, then in each room | four windows and three lanterns; rooms neither black nor glaring. Her 6 lights, the village's 6 and the raft's 1 burn at once here: does any go out | `-ship-made`, the lamps |
 | A great city's quay, any hour | Debug page, sail in; lie still within 150 m | the city's gift hangs aboard, once; save, load, still there | `-ship-made`, the save |
@@ -42,6 +43,19 @@ Pictures without walking: `node tools/views/views.mjs <list> <folder> --game -al
 
 A town by itself: `-all-new -town stilt-quarter -town-start`. Up a ladder out of the water, a door from both sides, a stool, a hammock, a cup taken and
 put back (`-town-hands`). A town is asked for by name; without `-town` this part shows nothing.
+
+## The story's rules (always on, no switch unless one is named)
+
+| Place and hour | Do | Look for | To have it as it was |
+|---|---|---|---|
+| A new world, the first half hour | wake on the wreck cay, sail to the village | blue sky with heaped clouds, one storm far off, a dark band down the wind, the village's smoke; then the seed's own weather by 45 minutes | `-fair-minutes 0 -fog-days 1` |
+| The open sea, 12:30 to 17:30, after the first 45 minutes | look for one tall heap with a grey veil; sail under it | rain only where that cloud stands, a dark base over it, dry sea beside it; with `-all-new` and without | `-showers 0` |
+| A cold front, by day and by night | wait for it on the raft | the wind gets up in two steps five to eight minutes before | |
+| A vast island: `node core/Islands` `sizes chart 1 <picture>` shows where | come in from 12 km, land, walk | no pop as it is made whole at 5 km, frames a second, memory; with `-made-islands` | |
+| The home stall and the first city's yard | look at the board and the yard's quote | the ship is 8 gold; the rack and the shelter are rules without a picture of their own yet | |
+| The great storm (S06), brought on by hand | stay through it | a wall, three pushes, a still eye, the second wind from the other side | |
+
+`-song` lets the old song and the storm's sounds be made, but nothing in play asks for them yet; their 24 sound files are not in the branch.
 
 ## What it costs
 
@@ -73,3 +87,4 @@ frames. One piece of work can still be longer than that by itself. If islands co
 - The ordinary islands' farmsteads, hamlets and villages (`-island-homes`): laid and tested, drawn by nothing in the game.
 - The beach fire, the voice along a deck, the passage hurried from ashore (`-beach-fire`, `-deck-voice`, `-hurry-ashore`): rules only.
 - These four are not in `-all-new`, so its line in the log does not claim them.
+- `-song` is in `-all-new` and heard nowhere yet (above).
