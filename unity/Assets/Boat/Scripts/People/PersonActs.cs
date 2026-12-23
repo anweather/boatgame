@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 
-// What somebody in a village can be seen doing, each by a name and as data: how the body rests (standing, on a seat, on the ground, down on the heels, going), the move laid over it if one of the moves is it, else what the hands do by themselves (PersonHands), what each hand has in it, the look on the face, and whether the eyes are on the work. PersonActing lays one on a body at any second of it; the crowd's baked frames are the same acts (CrowdBake).
-public enum Posture { Stand, Seat, Floor, KneesUp, Squat, Kneel, Own, Go }
+// What somebody in a village can be seen doing, each by a name and as data: how the body rests (standing, on a seat, on the ground, down on the heels, lying asleep, going), the move laid over it if one of the moves is it, else what the hands do by themselves (PersonHands), what each hand has in it, the look on the face, and whether the eyes are on the work. PersonActing lays one on a body at any second of it; the crowd's baked frames are the same acts (CrowdBake).
+public enum Posture { Stand, Seat, Floor, KneesUp, Squat, Kneel, Own, Go, Lying }
 
 public enum HandJob { None, Lap, Knees, Hips, Drink, Eat, Plait, Whittle, Cord, HugKnees, LeanBack, Chin, Cradle, Jar, Ropes, Push, Hang, Dig, Fill, Grate, Cup, Toy, Rub, Mat, Weft }
 
@@ -53,7 +53,7 @@ public static class PersonActs
     static void Own(string name, string move, float seconds, PersonThing thing = PersonThing.None, PersonThing other = PersonThing.None, float seat = -1f, bool work = true, FaceShape look = FaceShape.Smile, float much = 0.1f, bool child = false, Posture posture = Posture.Own) =>
         Add(new PersonAct { name = name, posture = posture, move = move, seconds = seconds, thing = thing, other = other, movesSeat = seat, atWork = work, look = look, much = much, child = child });
 
-    public static string Word(Posture p) => p switch { Posture.Stand => "standing", Posture.Seat => "on a seat", Posture.Floor => "on the ground", Posture.KneesUp => "knees up", Posture.Squat => "on the heels", Posture.Kneel => "kneeling", _ => "going" };
+    public static string Word(Posture p) => p switch { Posture.Stand => "standing", Posture.Seat => "on a seat", Posture.Floor => "on the ground", Posture.KneesUp => "knees up", Posture.Squat => "on the heels", Posture.Kneel => "kneeling", Posture.Lying => "lying", _ => "going" };
 
     static PersonActs()
     {
@@ -124,5 +124,7 @@ public static class PersonActs
         Own("running away", "Flee", 0.6f, work: false, look: FaceShape.Laugh, much: 1f, child: true, posture: Posture.Go);
         Add(new PersonAct { name = "a jar on the head, going", posture = Posture.Go, move = "Walk", hands = HandJob.Jar, thing = PersonThing.Jar, seconds = 1.12f, much = 0.15f });
         Add(new PersonAct { name = "a jar on the head, standing", posture = St, hands = HandJob.Jar, thing = PersonThing.Jar, seconds = Rests, much = 0.25f });
+        Add(new PersonAct { name = "asleep, lying", posture = Posture.Lying, seconds = 8f, look = FaceShape.Blink, much = 1f });
+        Add(new PersonAct { name = "asleep on the side, lying", posture = Posture.Lying, hands = HandJob.HugKnees, seconds = 8f, look = FaceShape.Blink, much = 1f });
     }
 }

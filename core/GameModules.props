@@ -55,6 +55,7 @@
     <GameModuleFile Include="$(Game)World/LadderWalk.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/LaneFaces.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/LowWork.cs"                                     Module="world" />
+    <GameModuleFile Include="$(Game)World/NewHomeKept.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/NewSounds.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/OldSong.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/PaceRecord.cs"                                  Module="world" />
@@ -562,7 +563,11 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/NearVillage/NearVillageMade.cs"      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NearVillage/NearVillageWorks.cs"     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NewVillage/NewCamp.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/NewVillage/NewHomeMade.cs"           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/NewVillage/NewHomeSolids.cs"         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/NewVillage/NewHomeStands.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NewVillage/NewVillage.cs"            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/NewVillage/RisingHome.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NewVillage/SpotFinder.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/NewVillage/VillageRising.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneFolk.cs"                Module="islandmaker" />
@@ -775,6 +780,7 @@
     <GameModuleFile Include="$(Game)MadeIslands/NearIsleLaid.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/NearIslePalms.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/NearestCity.cs"                           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/NewHomeLaid.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/PlannedSettlementGround.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/SongCities.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/TownIsle.cs"                              Module="islandmaker" />
@@ -1177,6 +1183,7 @@
     <GameModuleFile Include="$(Game)City/Game/NearIsleGround.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearIsleMade.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearVillageAlive.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/NewHomeAlive.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/SingersAlive.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/SongWay.cs"                                 Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkHum.cs"                                 Module="city" />

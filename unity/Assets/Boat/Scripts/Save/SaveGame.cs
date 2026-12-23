@@ -98,6 +98,7 @@ public class SaveGame
     public string spoken = "";
     public string shipStory = "";
     public string song = "";
+    public string newHome = "";
 
     [System.Serializable]
     public class Beginning
@@ -252,6 +253,7 @@ public class SaveGame
         spoken ??= "";
         shipStory ??= "";
         song ??= "";
+        newHome ??= "";
         foreach (var c in crew) c.boat ??= "";
         foreach (var l in loose) l.boat ??= "";
         if (version < 7) loomSince = world;
@@ -260,7 +262,7 @@ public class SaveGame
         return this;
     }
 
-    public static string WithNoSong(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"song\":\\s*\"\"", "");
+    public static string WithNoSong(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"(song|newHome)\":\\s*\"\"", "");
 
     public static string BackupOf(string name)
     {

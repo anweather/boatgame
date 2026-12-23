@@ -59,6 +59,17 @@ public sealed class FolkLaid
 
     public static FolkLaid Of(string key, float hour, float[] seconds, Vector3 eye) => key == HomeVillageMade.Key ? Home(HomeVillageMade.Plan, hour, seconds, eye) : null;
 
+    public static FolkLaid NewHome(NewVillageScene village, float[] seconds, Vector3 eye)
+    {
+        var alive = new NewHomeAlive(village.laid.Plan, village.rising.deeds, village.Dawn, village.shift, Rows, Frames, 50f);
+        var laid = new FolkLaid();
+        var fire = new FireSung(alive.life, alive.Flames(village.hour), 1631);
+        fire.Begins(FireSong.OneLine(OldSong.Lines.Length - 1), alive.SecondsAt(NewHomeAlive.SongFrom));
+        bool sings = village.hour >= NewHomeAlive.SongFrom;
+        laid.Lay(alive.life, alive.SecondsAt(village.hour), seconds, eye, i => HomeCast.All[i].hat && village.hour < 17f, (p, t) => sings ? fire.Now(p.index, alive.life.Now(p, fire.Own(p.index, t)), t, eye) : alive.life.Now(p, t), (p, t) => sings ? fire.Voice(p.index, t) : null);
+        return laid;
+    }
+
     static FolkLaid Home(HomeVillagePlan plan, float hour, float[] seconds, Vector3 eye)
     {
         var crowd = HomeVillageAlive.Crowd(TalkTowns.Home(plan, null), plan);

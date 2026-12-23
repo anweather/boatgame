@@ -30,6 +30,7 @@ public interface ISharedWorld
     void BellTolls(int tolls);
     void ChartText(string text);
     void SongText(string text);
+    void NewHomeText(string text);
     void Patches(byte[] message);
     void PatchesAsk();
     void PatchDeed(int deed, Vector3 local, float reach);
@@ -91,6 +92,7 @@ public sealed class Alone : ISharedWorld
     public void BellTolls(int tolls) { }
     public void ChartText(string text) { }
     public void SongText(string text) { }
+    public void NewHomeText(string text) { }
     public void Patches(byte[] message) { }
     public void PatchesAsk() { }
     public void PatchDeed(int deed, Vector3 local, float reach) { }

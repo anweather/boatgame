@@ -318,6 +318,8 @@ public sealed class IslandGrowth
         return clears;
     }
 
+    bool Barred(List<Clear> clears, Vector2 p, float extra = 0f) => Cleared(clears, p, extra) || shape.kept?.clear != null && shape.kept.clear(p);
+
     static bool Cleared(List<Clear> clears, Vector2 p, float extra = 0f)
     {
         foreach (var c in clears)
@@ -371,7 +373,7 @@ public sealed class IslandGrowth
         if (kind.palm) fill *= Mathf.Lerp(1f, 0.5f, IslandShape.Edge(20f, 120f, at.ashore)) * (shape.Noise(p / 45f) > -0.25f ? 1f : 0.3f);
         if (shape.kept != null && shape.kept.treesLeft < 1f && shape.kept.Holds(p)) fill *= shape.kept.treesLeft;
         if (R(3, ci, cj) >= fill) return false;
-        if (Cleared(clears, p) || InAField(p)) return false;
+        if (Barred(clears, p) || InAField(p)) return false;
         float grow = Mathf.Lerp(0.8f, 1.15f, R(4, ci, cj));
         float shore = kind.palm ? 1f : Mathf.Lerp(0.55f, 1f, IslandShape.Edge(0f, 40f, at.ashore));
         height = canopyTall * grow * (1f - 0.4f * exposure) * (1f - 0.25f * IslandShape.Edge(0.4f, 1f, at.slope)) * shore;
@@ -414,7 +416,7 @@ public sealed class IslandGrowth
             {
                 if (R(21, ci, cj) >= LoneFill) return;
                 var at = Read(p);
-                if (!(at.g == IslandGround.Low || at.g == IslandGround.Mid) || at.slope > 0.6f || at.rock > MostRock || Cleared(clears, p) || InAField(p) || Open(p)) return;
+                if (!(at.g == IslandGround.Low || at.g == IslandGround.Mid) || at.slope > 0.6f || at.rock > MostRock || Barred(clears, p) || InAField(p) || Open(p)) return;
                 var kind = growths[lone];
                 float height = Mathf.Lerp(kind.height.x, kind.height.y, R(22, ci, cj)) * (1f - 0.35f * Exposure(p, at.h, at.ashore));
                 float girth = height * Mathf.Lerp(0.09f, 0.13f, R(23, ci, cj));
@@ -431,7 +433,7 @@ public sealed class IslandGrowth
             var at = Read(p);
             if (at.g == IslandGround.Beach)
             {
-                if (shoreKind < 0 || at.h < 1f || at.ashore < 3f || roll >= ShoreFill || Cleared(clears, p)) return;
+                if (shoreKind < 0 || at.h < 1f || at.ashore < 3f || roll >= ShoreFill || Barred(clears, p)) return;
                 AddLow(t, shoreKind, p, at, ci, cj);
                 return;
             }
@@ -443,7 +445,7 @@ public sealed class IslandGrowth
             if (pick < 0) return;
             foreach (var trunk in trunks)
                 if ((new Vector2(trunk.x, trunk.y) - p).sqrMagnitude < (UnderClear + trunk.z) * (UnderClear + trunk.z)) return;
-            if (Cleared(clears, p) || InAField(p) || Tilled(p) || (pick == under && Open(p))) return;
+            if (Barred(clears, p) || InAField(p) || Tilled(p) || (pick == under && Open(p))) return;
             AddLow(t, pick, p, at, ci, cj);
         });
         Hedges(t, clears);
@@ -520,7 +522,7 @@ public sealed class IslandGrowth
                     }
                 if (!on) continue;
                 var at = Read(p);
-                if (at.g != IslandGround.Field || Cleared(clears, p)) continue;
+                if (at.g != IslandGround.Field || Barred(clears, p)) continue;
                 AddLow(t, hedge, p, at, ci, cj);
             }
     }
@@ -534,7 +536,7 @@ public sealed class IslandGrowth
                 var p = t.min + new Vector2((x + 0.5f) * GrassCell, (y + 0.5f) * GrassCell);
                 if (Mathf.Abs(p.x) >= reach || Mathf.Abs(p.y) >= reach || Height(p) < 0.9f) continue;
                 var at = Read(p);
-                if (!Land(at.g) || at.slope > SteepestGrass || at.rock > MostRock || Cleared(clears, p, -1f)) continue;
+                if (!Land(at.g) || at.slope > SteepestGrass || at.rock > MostRock || Barred(clears, p, -1f)) continue;
                 float thick = Mathf.Lerp(0.6f, 1f, shape.Noise(p / 25f) * 0.5f + 0.5f);
                 if (Tilled(p)) continue;
                 if (WoodedAt(p, at.g, at.slope, at.rock)) thick *= 0.25f;

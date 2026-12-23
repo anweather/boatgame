@@ -27,7 +27,7 @@ public class VillagePeople : MonoBehaviour
         public Dictionary<string, CrowdBake> bakes;
         public PersonActing acting;
         public PeopleRows rows;
-        public int day;
+        public int day, stamp;
         public List<LivePost> stools;
         public VillageTalk talk;
         public VillageSings sings;
@@ -87,7 +87,11 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual void Before(LiveVillage village, float t) { }
 
-    protected virtual LiveNow Stands(int person, LiveNow n) => n;
+    protected virtual int Stamp => 0;
+
+    protected virtual void Dawns(double world, float hour) { }
+
+    protected virtual LiveNow Stands(int person, LiveNow n) => made.alive is HomeVillageAlive && NewHomeInPlay.HasLeft(HomeCast.All[person].hut) ? default : n;
 
     protected virtual float? Voice(int person, float t) => null;
 
@@ -111,7 +115,8 @@ public class VillagePeople : MonoBehaviour
         (string name, byte[] data)[] m = Read(moves), c = Read(crowd), w = Read(whole);
         string people = rows.text, pictures = parts.text, frames = bodies.text;
         var was = made;
-        int world = seed;
+        int world = seed, stamp = Stamp;
+        Dawns(GameClock.World, Hour(GameClock.World));
         var sky = Weather?.Invoke(day);
         bool talks = Talks;
         var pace = Pace.Settings;
@@ -119,10 +124,10 @@ public class VillagePeople : MonoBehaviour
         making = Task.Run(() =>
         {
             if (talks) sky ??= TalkTowns.SkyOf(world, World.Of(HomeVillageLaid.PlanOf(IslandPlan.Home(world)).site.middle), day, TalkSettings.Default, pace);
-            if (was != null) return new Made { alive = Living(world, was.rows, was.alive.life.Frames, day, sky, names), far = was.far, near = was.near, bakes = was.bakes, acting = was.acting, rows = was.rows, day = day };
+            if (was != null) return new Made { alive = Living(world, was.rows, was.alive.life.Frames, day, sky, names), far = was.far, near = was.near, bakes = was.bakes, acting = was.acting, rows = was.rows, day = day, stamp = stamp };
             var all = new PersonMoves();
             foreach (var (name, data) in m) all.Add(name, data);
-            var o = new Made { rows = new PeopleRows(people, pictures), acting = new PersonActing(all), far = new(), near = new(), bakes = new(), day = day };
+            var o = new Made { rows = new PeopleRows(people, pictures), acting = new PersonActing(all), far = new(), near = new(), bakes = new(), day = day, stamp = stamp };
             foreach (var (name, data) in c) o.far[name] = new PersonShape(name, data);
             foreach (var (name, data) in w) o.near[name] = new PersonShape(name, data);
             o.alive = Living(world, o.rows, PersonFrame.Read(frames), day, sky, names);
@@ -145,7 +150,7 @@ public class VillagePeople : MonoBehaviour
         using var cost = Cost.Of("VillagePeople.Update");
         double world = GameClock.World;
         int day = Day(world);
-        if (making == null && (made == null || made.day != day)) Begin(day);
+        if (making == null && (made == null || made.day != day || made.stamp != Stamp)) Begin(day);
         if (making is { IsCompleted: true })
         {
             if (making.Exception != null)

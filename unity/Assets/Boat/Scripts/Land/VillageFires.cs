@@ -236,6 +236,20 @@ public partial class Village
 
     readonly List<(ParticleSystem ps, Vector3 at)> allSmokes = new();
 
+    public ParticleSystem SmokeOver(Transform under, Vector3 at, float puffs)
+    {
+        if (smoke == null) return null;
+        var ps = Smoke("Smoke of the new home", at, puffs, 71);
+        ps.transform.SetParent(under, true);
+        return ps;
+    }
+
+    public void NoSmoke(ParticleSystem ps)
+    {
+        allSmokes.RemoveAll(s => s.ps == ps);
+        if (ps != null) Destroy(ps.gameObject);
+    }
+
     public const float SmokeLasts = 30f, SmokeRise = 3f, SmokePuffs = 6.5f, SmokeSpreads = 10f, SmokeThick = 0.38f, SmokeThin = 0.2f, SmokeStir = 0.6f, SmokeCarried = 0.8f, SmokeCarriedMost = 7f;
 
     AnimationCurve smokeRise, smokeDrift;
