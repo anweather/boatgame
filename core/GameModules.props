@@ -351,6 +351,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/CityWall.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityYard.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CliffRelief.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/DinosaurIsland.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Earthwork.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Embankment.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Fields.cs"                               Module="islandmaker" />

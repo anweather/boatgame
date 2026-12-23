@@ -48,7 +48,7 @@ public sealed class SiteType
     public string[] biomes = System.Array.Empty<string>();
     public SiteSize smallest = SiteSize.Tiny;
     public float weight = 1f;
-    public bool lure = true;
+    public bool lure = true, peopled;
     public SiteWork work;
     public Vector2Int mouths;
 
@@ -216,6 +216,8 @@ public static class SiteTypes
         foreach (var id in new[] { "cavenetwork", "crystalcavern" }) Find(id).mouths = new Vector2Int(2, 4);
         foreach (var id in new[] { "cave", "mine", "icehall", "seacave" }) Find(id).mouths = new Vector2Int(1, 1);
         foreach (var id in new[] { "cairn", "stone", "tidepool", "camp", "beacon", "weir", "midden", "boatshed", "well", "saltcairn" }) Find(id).lure = false;
+        foreach (var t in All) t.peopled = t.kind == SiteKind.Settlement;
+        foreach (var id in new[] { "windmill", "lighthouse", "monastery", "observatory", "temple", "library", "sheepfold", "glasscathedral" }) Find(id).peopled = true;
     }
 
     public static SiteType Find(string id)
