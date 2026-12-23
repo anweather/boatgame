@@ -159,7 +159,7 @@ public static class GiantLanding
             Add(girthNames[k], GiantWay.Girth, 1.9f, k == 0 ? Across(x, 297f, 268f).Append(Knot).ToArray() : Across(x, 299f, end));
         }
         Add(NapeName, GiantWay.Nape, 2.1f, Curve(Knot, V(255f, 268.5f), V(241f, 277f), V(228f, 285f), V(217f, 289.5f)));
-        Add(ClimbName, GiantWay.Climb, 1.5f, Curve(V(197f, 291f), V(187f, 289f), V(176f, 284f), V(166f, 275f), V(157f, 267f), Forecourt));
+        Add(ClimbName, GiantWay.Climb, 1.5f, GiantLandingGround.Tendon);
         Add("the forecourt", GiantWay.Climb, 3.4f, V(149.5f, 263f), V(149.5f, 269f));
         Add("the Watch", GiantWay.Climb, 1.1f, Curve(V(149f, 260f), V(143f, 256.5f), V(132f, 256.5f), V(118f, 257f)));
         Add(HighLedge, GiantWay.Ledge, 1.25f, Curve(V(266.4f, 253.5f), V(277f, 253f), V(288f, 254f), V(299f, 256f), V(310f, 257f), V(332f, 257.5f), V(354f, 257f)));
@@ -195,6 +195,7 @@ public static class GiantLanding
         Add("the low rope", GiantRopeKind.Breast, 0.15f, Beside(p.Way(LowLedge).line, -1.35f));
         Add("the fold rope", GiantRopeKind.Breast, 0.17f, Beside(GiantLandingGround.Fold, 4.6f));
         Add("the fold rope", GiantRopeKind.Breast, 0.17f, Beside(GiantLandingGround.Fold, -4.6f));
+        Add("the market girth", GiantRopeKind.Breast, 0.22f, Enumerable.Range(0, 41).Select(k => MarketAt + Toward(9f * k) * (14.6f + 0.4f * CapGrowth.Wave(2f * Mathf.PI * k / 40f, 7, 2, 4))).ToArray());
         foreach (float x in new[] { 114f, 124f, 134f, 144f }) Add("a brow girth", GiantRopeKind.Bare, 0.26f, Across(x, GirthEnds(x, false), 246f));
     }
 
@@ -216,7 +217,7 @@ public static class GiantLanding
         (NapeName, 18f, -1f, 5.4f, 7f, 3, 1.3f, GiantLandingKit.GirthHouse, "the pearl seller's house", CottageTrade.Labourer, Standing.High),
         (NapeName, 34f, -1f, 5f, 6.6f, 0, 1.3f, GiantLandingKit.GirthHouse, "the well-keeper's house", CottageTrade.Labourer, Standing.Middle),
         (SpineName, 34f, -1f, 5.6f, 7.2f, 1, 1.3f, GiantLandingKit.GirthHouse, "the scale seller's house", CottageTrade.Labourer, Standing.High),
-        (SpineName, 88f, -1f, 5.4f, 7f, 2, 1.3f, GiantLandingKit.GirthHouse, "the elder's house", CottageTrade.Labourer, Standing.High),
+        (SpineName, 80.5f, -1f, 5.4f, 7f, 2, 1.3f, GiantLandingKit.GirthHouse, "the elder's house", CottageTrade.Labourer, Standing.High),
         (FoldName, 15f, -1f, 4.2f, 5.4f, 0, 0.9f, GiantLandingKit.FlankHut, "the barnacle breaker's hut", CottageTrade.Fisher, Standing.Low),
         (FoldName, 20.6f, 1f, 4f, 5.2f, 0, 0.9f, GiantLandingKit.FlankHut, "the ferry boy's hut", CottageTrade.Fisher, Standing.Low),
         (FoldName, 28f, -1f, 4.4f, 5.4f, 0, 0.9f, GiantLandingKit.FlankHut, "the widow's hut", CottageTrade.Labourer, Standing.Low),
@@ -323,7 +324,7 @@ public static class GiantLanding
             {
                 float a = 12f * k + 5f;
                 var at = MarketAt + Toward(a) * reach;
-                if (p.Off(at) < 1.15f || p.OffWalls(at) < 1.9f || p.stalls.Any(s => Vector2.Distance(s.at, at) < 3.1f)) continue;
+                if (a < 33f || a > 345f || p.Off(at) < 1.15f || p.OffWalls(at) < 1.9f || p.stalls.Any(s => Vector2.Distance(s.at, at) < 3.1f)) continue;
                 p.stalls.Add((at, a + 180f));
             }
         foreach (var (x, z, turn) in new[] { (283.5f, 138f, 80f), (287.6f, 138.4f, 95f) }) p.stalls.Add((V(x, z), turn));

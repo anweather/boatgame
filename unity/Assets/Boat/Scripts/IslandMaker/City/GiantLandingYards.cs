@@ -127,7 +127,7 @@ public static class GiantLandingYards
         Vector3 At(float t) => new(Mathf.Lerp(-half, half, t), high - 0.6f * t * (1f - t), 0f);
         CapGrowth.Rope(g, At(0f), At(1f), 0.15f, 0.03f, 8);
         int n = Mathf.FloorToInt(half * 2f / 0.95f);
-        for (int k = 0; k < n; k++) CapLandingKit.Cloth(g, At((k + 0.14f) / n), At((k + 0.84f) / n), 0.6f + 0.55f * U(seed, k, 9041), (seed + k) % 5 == 1 ? CityLooks.Dulse : k % 2 == 0 ? CityLooks.Linen : CityLooks.DriedWeed, seed + k);
+        for (int k = 0; k < n; k++) CapLandingKit.Cloth(g, At((k + 0.14f) / n), At((k + 0.84f) / n), 0.6f + 0.55f * U(seed, k, 9041), (seed + k) % 5 == 1 ? CityLooks.DulseWeave : k % 2 == 0 ? CityLooks.Bleached : CityLooks.DriedWeed, seed + k);
         return r;
     }
 
@@ -147,7 +147,7 @@ public static class GiantLandingYards
     static KitRecipe Small(int what, int seed, Func<float, float, float> low)
     {
         var r = Recipe("a yard thing", seed);
-        var g = new Grown(r);
+        var g = new Grown(r) { shown = GrownShown.Whole };
         switch (what)
         {
             case 0:
@@ -182,9 +182,9 @@ public static class GiantLandingYards
                 foreach (float x in new[] { -0.6f, -0.1f }) GiantGrowth.Turns(g, new Vector3(x, 0.62f, 0f), Vector3.right, 0.34f, 2, 0.022f, CityLooks.Dulse);
                 break;
             default:
-                float h = low(0f, 0f);
-                for (int k = 0; k < 7; k++) GiantGrowth.Pole(g, new Vector3(-0.9f, h + 0.08f + 0.1f * (k / 3), -0.2f + 0.14f * (k % 3)), new Vector3(1f, h + 0.08f + 0.1f * (k / 3), -0.2f + 0.14f * (k % 3) + 0.03f), 0.055f, seed + k);
-                foreach (float x in new[] { -0.5f, 0.6f }) GiantGrowth.Turns(g, new Vector3(x, h + 0.16f, -0.05f), Vector3.right, 0.22f, 2, 0.022f);
+                float from = low(-0.9f, 0f), to = low(1f, 0f);
+                for (int k = 0; k < 7; k++) GiantGrowth.Pole(g, new Vector3(-0.9f, from + 0.03f + 0.1f * (k / 3), -0.13f + 0.12f * (k % 3)), new Vector3(1f, to + 0.03f + 0.1f * (k / 3), -0.13f + 0.12f * (k % 3) + 0.03f), 0.055f, seed + k);
+                foreach (float t in new[] { 0.2f, 0.8f }) GiantGrowth.Turns(g, new Vector3(Mathf.Lerp(-0.9f, 1f, t), Mathf.Lerp(from, to, t) + 0.1f, 0f), new Vector3(1.9f, to - from, 0f), 0.17f, 2, 0.022f);
                 break;
         }
         return r;
@@ -199,7 +199,7 @@ public static class GiantLandingYards
         {
             float t = i / 12f, v = j / 4f - 0.5f, wide = 0.75f * Mathf.Sin(Mathf.PI * (0.1f + 0.8f * t));
             return new Vector3(-1.45f + 2.9f * t, 1.5f - 0.85f * Mathf.Sin(Mathf.PI * t) + 0.5f * v * v, wide * v);
-        }, seed % 2 == 0 ? CityLooks.Linen : CityLooks.DriedWeed);
+        }, seed % 2 == 0 ? CityLooks.Bleached : CityLooks.DriedWeed);
         return r;
     }
 
@@ -208,15 +208,17 @@ public static class GiantLandingYards
         var r = Recipe("a back goat", seed);
         var g = new Grown(r);
         float up = low(0f, 0f) + (lying ? 0.28f : 0.62f);
-        string coat = seed % 3 == 0 ? CityLooks.HidePale : seed % 3 == 1 ? CityLooks.Linen : CityLooks.OldLog;
+        string coat = seed % 3 == 0 ? CityLooks.HidePale : seed % 3 == 1 ? CityLooks.Bleached : CityLooks.OldLog;
         g.Tube(new[] { new Vector3(-0.5f, up + 0.06f, 0f), new Vector3(-0.28f, up, 0f), new Vector3(0.12f, up - 0.03f, 0f), new Vector3(0.42f, up + 0.07f, 0f), new Vector3(0.55f, up + 0.22f, 0f) }, t => 0.23f * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.12f + 0.74f * t)), 0.55f), 10, (_, _) => coat, (a, t) => 1f + 0.05f * CapGrowth.Wave(a + 9f * t, seed, 4, 9));
-        var head = new Vector3(0.68f, up + (seed % 2 == 0 && !lying ? -0.22f : 0.42f), 0.04f);
-        g.Tube(new[] { new Vector3(0.46f, up + 0.14f, 0f), Vector3.Lerp(new Vector3(0.5f, up + 0.2f, 0f), head, 0.6f), head }, t => 0.13f - 0.05f * t, 8, (_, _) => coat);
-        g.Tube(new[] { head + new Vector3(-0.06f, 0.04f, 0f), head + new Vector3(0.08f, 0f, 0f), head + new Vector3(0.22f, -0.09f, 0f) }, t => 0.095f - 0.045f * t, 8, (_, j) => j > 2 ? CityLooks.HideDark : coat);
+        var head = new Vector3(0.7f, up + 0.46f + 0.06f * U(seed, 1, 9071), 0.1f * (U(seed, 2, 9071) - 0.5f));
+        g.Tube(new[] { new Vector3(0.36f, up + 0.02f, 0f), new Vector3(0.5f, up + 0.2f, 0f), head + new Vector3(-0.07f, -0.02f, 0f) }, t => 0.155f - 0.07f * t, 8, (_, _) => coat);
+        g.Tube(new[] { head + new Vector3(-0.12f, 0.04f, 0f), head + new Vector3(0f, 0.02f, 0f), head + new Vector3(0.12f, -0.05f, 0f), head + new Vector3(0.2f, -0.1f, 0f) }, t => 0.1f - 0.05f * t, 8, (_, j) => j > 3 ? CityLooks.HideDark : coat);
+        g.Tube(new[] { head + new Vector3(0.1f, -0.1f, 0f), head + new Vector3(0.07f, -0.27f, 0f) }, t => 0.035f * (1.05f - t), 5, (_, _) => coat);
+        g.Tube(new[] { new Vector3(-0.5f, up + 0.12f, 0f), new Vector3(-0.6f, up + 0.22f, 0f) }, t => 0.04f * (1.2f - t), 5, (_, _) => coat);
         foreach (float s in new[] { -1f, 1f })
         {
-            g.Tube(new[] { head + new Vector3(-0.02f, 0.07f, 0.04f * s), head + new Vector3(-0.1f, 0.24f, 0.07f * s), head + new Vector3(-0.26f, 0.3f, 0.12f * s) }, t => 0.024f * (1.1f - t), 5, (_, _) => CityLooks.Stone);
-            g.Leaf(1, 2, (i, j) => head + new Vector3(-0.05f + 0.05f * i, 0.04f - 0.03f * j, s * (0.05f + 0.07f * j)), coat);
+            g.Tube(new[] { head + new Vector3(-0.05f, 0.08f, 0.035f * s), head + new Vector3(-0.12f, 0.27f, 0.07f * s), head + new Vector3(-0.29f, 0.34f, 0.12f * s), head + new Vector3(-0.38f, 0.26f, 0.15f * s) }, t => 0.032f * (1.1f - 0.9f * t), 5, (_, _) => CityLooks.OldLog);
+            g.Leaf(1, 2, (i, j) => head + new Vector3(-0.1f + 0.07f * i, 0.05f - 0.05f * j, s * (0.05f + 0.08f * j)), coat);
         }
         if (lying) return r;
         foreach (float x in new[] { -0.36f, 0.34f }) foreach (float z in new[] { -0.1f, 0.1f }) g.Tube(new[] { new Vector3(x, up - 0.08f, z), new Vector3(x + 0.03f, up - 0.32f, z), new Vector3(x, low(x, z), z) }, t => 0.058f - 0.028f * t, 6, (_, j) => j > 2 ? CityLooks.HideDark : coat);

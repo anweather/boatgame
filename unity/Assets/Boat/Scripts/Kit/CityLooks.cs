@@ -80,9 +80,9 @@ public static class CityLooks
     public const string Thatch = "kit.thatch", Pole = "kit.pole", Log = "kit.log", Mat = "kit.mat", Plait = "kit.plait", OldPlait = "kit.oldplait", Rubble = "kit.rubble", Net = "kit.net", Damp = "kit.damp", Mossed = "kit.mossed", Dulled = "kit.dulled", Spattered = "kit.splash", Slate = "kit.slate", Turf = "kit.turf", Limewash = "kit.limewash", OldLimewash = "kit.oldlimewash", Cob = "kit.cob", OldThatch = "kit.oldthatch", OldLog = "kit.oldlog", Ember = "kit.ember", EarthFloor = "kit.earthfloor", Lining = "kit.lining", OldPlank = "kit.oldplank", Soot = "kit.soot", Linen = "kit.linen", Madder = "kit.madder", Woad = "kit.woad", Smoked = "kit.smoked", Stockfish = "kit.stockfish";
     public const string RedBoard = "kit.redboard", OchreBoard = "kit.ochreboard", WhiteBoard = "kit.whiteboard";
     public const string CapSkin = "kit.capskin", CapCrown = "kit.capcrown", CapRim = "kit.caprim", CapGill = "kit.capgill", CapFoot = "kit.capfoot", MilkPool = "kit.milkpool", CapBrown = "kit.capbrown";
-    public const string Hide = "kit.hide", HideDark = "kit.hidedark", HidePale = "kit.hidepale", Dulse = "kit.dulse", PearlLit = "kit.pearllit", OldScale = "kit.oldscale", ScaleEdge = "kit.scaleedge", ScaleInner = "kit.scaleinner", GreatRope = "kit.greatrope", RopeLay = "kit.ropelay", DriedWeed = "kit.driedweed", OldWeed = "kit.oldweed";
+    public const string Hide = "kit.hide", HideDark = "kit.hidedark", HidePale = "kit.hidepale", Dulse = "kit.dulse", PearlLit = "kit.pearllit", OldScale = "kit.oldscale", ScaleEdge = "kit.scaleedge", ScaleInner = "kit.scaleinner", GreatRope = "kit.greatrope", RopeLay = "kit.ropelay", DriedWeed = "kit.driedweed", OldWeed = "kit.oldweed", Bleached = "kit.bleached", DulseWeave = "kit.dulseweave";
     public const string Missing = "kit.missing";
-    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, Hide, HideDark, HidePale, Dulse, PearlLit, OldScale, ScaleEdge, ScaleInner, GreatRope, RopeLay, DriedWeed, OldWeed };
+    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, Hide, HideDark, HidePale, Dulse, PearlLit, OldScale, ScaleEdge, ScaleInner, GreatRope, RopeLay, DriedWeed, OldWeed, Bleached, DulseWeave };
 
     static readonly Dictionary<string, (KitLook paint, TintRatio layer)> shared = new()
     {
@@ -144,6 +144,8 @@ public static class CityLooks
         { GreatRope, (KitLook.Cloth, T(0.74, 0.68, 0.55)) },
         { DriedWeed, (KitLook.Mat, T(1.02, 1.26, 1.5)) },
         { OldWeed, (KitLook.Mat, T(0.93, 1.15, 1.34)) },
+        { Bleached, (KitLook.Mat, T(1.32, 1.5, 1.95)) },
+        { DulseWeave, (KitLook.Mat, T(0.98, 0.32, 0.46)) },
         { RopeLay, (KitLook.Cloth, T(0.47, 0.42, 0.34)) },
     };
 

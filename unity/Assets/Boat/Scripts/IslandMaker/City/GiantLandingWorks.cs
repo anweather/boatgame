@@ -55,6 +55,7 @@ public static class GiantLandingWorks
         foreach (var (at, turn) in p.stalls) s.Put(Stall(n++, height, at, 90f - turn), at, 90f - turn);
         Lamps(s);
         Hung(s);
+        Garlands(s);
         GiantLandingYards.Lay(p, height, (r, at, turn, room) => s.Lay(r, at, turn, room), (r, at, turn) => s.PutAt(r, at, turn));
         Crust(s);
         return s.all;
@@ -115,8 +116,9 @@ public static class GiantLandingWorks
             var q = root + new Vector2(17f * v + 0.2f * wide * u, 6.5f - 12f * v * v + 0.78f * wide * u);
             return new Vector3(q.x - root.x, Mathf.Max(s.height(q) - foot, -30f) + 0.25f + 2f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(v * 0.9f)) * (0.35f + 0.65f * u * u) + 0.3f * CapGrowth.Wave(3f * u + 5f * v, 6, 2, 4) * v + proud, q.y - root.y);
         }
-        g.Sheet(16, 14, (i, j) => On(-1f + i / 8f, j / 14f, 0.22f), (i, j) => i is 0 or 15 || j == 13 ? CityLooks.HidePale : (i + j) % 7 == 0 ? CityLooks.HidePale : CityLooks.Hide, false, true);
-        g.Sheet(16, 14, (i, j) => On(-1f + i / 8f, j / 14f, -0.2f), (_, _) => CityLooks.HideDark);
+        float Edge(int i, int j) => i is 0 or 16 || j is 0 or 14 ? 0f : 1f;
+        g.Sheet(16, 14, (i, j) => On(-1f + i / 8f, j / 14f, 0.24f * Edge(i, j)), (i, j) => i is 0 or 15 || j == 13 ? CityLooks.HidePale : (i + j) % 7 == 0 ? CityLooks.HidePale : CityLooks.Hide, false, true);
+        g.Sheet(16, 14, (i, j) => On(-1f + i / 8f, j / 14f, -0.2f * Edge(i, j)), (_, _) => CityLooks.Hide);
         s.PutAt(r, s.On(root));
     }
 
@@ -161,8 +163,7 @@ public static class GiantLandingWorks
                 Vector3 On(float d)
                 {
                     var q = CapLanding.At(rope.line, Mathf.Clamp(d, 0f, length), out _);
-                    float sit = 0.06f * Mathf.Cos(Round * d / 3f);
-                    return s.On(q, rope.round * 0.92f + 0.1f + sit) - foot;
+                    return s.On(q, rope.round * 0.92f + 0.1f) - foot;
                 }
                 var path = Enumerable.Range(0, steps + 1).Select(i => On(Mathf.Lerp(a, b, i / (float)steps))).ToArray();
                 bool near = rope.kind != GiantRopeKind.Bare;
@@ -216,7 +217,7 @@ public static class GiantLandingWorks
                 held++;
                 var side = new Vector2(way.y, -way.x);
                 float half = w.half + past;
-                int poles = grade > 0.3f ? 3 : 2;
+                int poles = 2;
                 for (int k = 0; k < poles; k++)
                 {
                     float off = 0.14f * (k - (poles - 1) * 0.5f), jog = 0.12f * (U(n, k, 8911) - 0.5f);
@@ -226,18 +227,19 @@ public static class GiantLandingWorks
                 if (ladder)
                 {
                     g.shown = GrownShown.Whole;
-                    foreach (float e in new[] { -1f, 1f }) GiantGrowth.Turns(g, s.On(on + side * (e * (w.half + GiantLanding.RopeOff)), GiantLanding.GreatRound * 0.92f + 0.1f) - foot, new Vector3(way.x, 0f, way.y), GiantLanding.GreatRound, 3, 0.024f);
+                    foreach (float e in new[] { -1f, 1f }) GiantGrowth.Turns(g, s.On(on + side * (e * (w.half + GiantLanding.RopeOff)), GiantLanding.GreatRound * 0.92f + 0.1f) - foot, new Vector3(way.x, 0f, way.y), GiantLanding.GreatRound * 1.02f, 3, 0.026f);
                     g.shown = GrownShown.Always;
                 }
                 d += every;
             }
         }
-        foreach (var name in new[] { GiantLanding.ClimbName, GiantLanding.FoldName })
+        foreach (var name in new[] { GiantLanding.ClimbName, GiantLanding.FoldName, "the Watch" })
         {
             var w = s.p.Way(name);
+            bool climb = name == GiantLanding.ClimbName, watch = name == "the Watch";
             float length = CapLanding.LengthOf(w.line);
-            foreach (float e in name == GiantLanding.ClimbName ? new[] { -1f, 1f } : new[] { 1f })
-                for (float d = name == GiantLanding.ClimbName ? 1.5f : 4f; d < length - 5f; d += 4f)
+            foreach (float e in climb ? new[] { -1f, 1f } : new[] { watch ? -1f : 1f })
+                for (float d = climb ? 1.5f : watch ? 0.5f : 4f; d < length - 4.2f; d += 4f)
                 {
                     var a = CapLanding.At(w.line, d, out var wa);
                     var b = CapLanding.At(w.line, d + 4f, out var wb);
@@ -251,6 +253,7 @@ public static class GiantLandingWorks
                     GiantGrowth.Turns(g, Vector3.up * 0.95f, Vector3.up, 0.08f, 4, 0.024f);
                     Vector3 from = Vector3.up * 0.95f, to = s.On(b, 0.95f) - foot;
                     CapGrowth.Rope(g, from, to, 0.14f, 0.055f, 8, CityLooks.GreatRope);
+                    g.shown = GrownShown.Whole;
                     for (int k = 1; k < 5; k++)
                     {
                         float t = k / 5f;
@@ -477,8 +480,9 @@ public static class GiantLandingWorks
         GiantGrowth.Pole(g, new Vector3(0f, 0.1f, 0.6f), new Vector3(0.05f, 6.2f, 0.45f), 0.085f, 2);
         Vector3 yardA = new(0.1f, 2.1f, 2.2f), yardB = new(0.1f, 6.5f, -1.3f);
         GiantGrowth.Pole(g, yardA, yardB, 0.055f, 4);
-        for (int k = 0; k < 12; k++) CapGrowth.Boulder(g, Vector3.Lerp(yardA, yardB, 0.06f + 0.08f * k) + new Vector3(0.14f, -0.06f, 0f), new Vector3(0.17f, 0.2f, 0.26f), 0f, k, k % 3 == 1 ? CityLooks.DriedWeed : CityLooks.OldWeed);
-        for (int k = 0; k < 6; k++) GiantGrowth.Turns(g, Vector3.Lerp(yardA, yardB, 0.1f + 0.16f * k) + new Vector3(0.1f, -0.03f, 0f), yardB - yardA, 0.21f, 2, 0.018f, k % 2 == 0 ? CityLooks.Dulse : null);
+        var hung = new Vector3(0.12f, -0.1f, 0f);
+        g.Tube(Enumerable.Range(0, 15).Select(k => Vector3.Lerp(yardA, yardB, 0.02f + 0.066f * k) + hung).ToArray(), t => 0.19f * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.06f + 0.88f * t)), 0.4f), 9, (i, _) => i % 3 == 0 ? CityLooks.OldWeed : CityLooks.DriedWeed, (a, t) => 1f + 0.1f * CapGrowth.Wave(a + 14f * t, number, 2, 5));
+        for (int k = 0; k < 6; k++) GiantGrowth.Turns(g, Vector3.Lerp(yardA, yardB, 0.1f + 0.16f * k) + new Vector3(0.09f, -0.07f, 0f), yardB - yardA, 0.19f, 3, 0.02f, k % 2 == 0 ? CityLooks.Dulse : null);
         CapGrowth.Rope(g, new Vector3(0.05f, 6.1f, 0.45f), Hull(0.5f, 0.97f, 0f) + Vector3.up * 0.5f, 0f, 0.028f, 2);
         foreach (float side in new[] { 0f, 1f }) CapGrowth.Rope(g, new Vector3(0.05f, 6f, 0.45f), Hull(side, -0.25f, 0f), 0f, 0.025f, 2);
         GiantGrowth.KnottedCord(g, new Vector3(0.05f, 6.15f, 0.4f), 0.9f, 4, number);
@@ -520,7 +524,7 @@ public static class GiantLandingWorks
         if (number % 4 != 2)
         {
             g.shown = GrownShown.Whole;
-            GiantGrowth.Woven(g, Shade, 18, 14, 0.03f, number % 2 == 0 ? CityLooks.DriedWeed : CityLooks.OldWeed, number % 2 == 0 ? CityLooks.OldWeed : WornWeed);
+            GiantGrowth.Woven(g, Shade, 18, 14, 0.03f, number % 2 == 0 ? CityLooks.DriedWeed : CityLooks.OldWeed, number % 2 == 0 ? CityLooks.OldWeed : CityLooks.DriedWeed);
             g.shown = GrownShown.Plain;
             g.Leaf(2, 2, (i, j) => Shade(i / 2f, j / 2f), CityLooks.DriedWeed);
             g.shown = GrownShown.Always;
@@ -545,7 +549,7 @@ public static class GiantLandingWorks
                 for (int k = 0; k < 6; k++) GiantGrowth.KnottedCord(g, new Vector3(-0.8f + 0.3f * k, high, 0f), 0.4f + 0.1f * (k % 3), 3, k, k % 2 == 0 ? null : CityLooks.GreatRope);
                 break;
             default:
-                for (int k = 0; k < 4; k++) CapGrowth.Boulder(g, new Vector3(-0.75f + 0.5f * k, board + 0.12f, 0.1f * (k % 2)), new Vector3(0.22f, 0.15f, 0.26f), 30f * k, k, k % 2 == 0 ? CityLooks.Linen : CityLooks.DriedWeed);
+                for (int k = 0; k < 4; k++) CapGrowth.Boulder(g, new Vector3(-0.75f + 0.5f * k, board + 0.12f, 0.1f * (k % 2)), new Vector3(0.22f, 0.15f, 0.26f), 30f * k, k, k % 2 == 0 ? CityLooks.Bleached : CityLooks.DriedWeed);
                 break;
         }
         return r;
@@ -598,6 +602,39 @@ public static class GiantLandingWorks
         }
     }
 
+    static void Garlands(Site s)
+    {
+        var mid = GiantLanding.MarketAt;
+        const int lines = 9;
+        float well = s.p.buildings.Find(b => b.kit == GiantLandingKit.WellHouse).floor + 3.55f;
+        for (int k = 0; k < lines; k++)
+        {
+            float a = Round * (k + 0.5f) / lines;
+            var post = mid + Toward(a) * 13.7f;
+            for (int step = 1; step < 8 && (s.p.Off(post) < 0.35f || s.p.stalls.Any(o => Vector2.Distance(o.at, post) < 1.5f)); step++) post = mid + Toward(a + 0.07f * (step % 2 == 0 ? step : -step)) * 13.7f;
+            var r = Recipe("a garland over the market", 1500 + k);
+            var g = new Grown(r);
+            var foot = s.On(post);
+            GiantGrowth.Pole(g, Vector3.zero, Vector3.up * 3.5f, 0.09f, k);
+            GiantGrowth.Pad(g, Vector3.zero, 0.34f, k);
+            GiantGrowth.Turns(g, Vector3.up * 3.3f, Vector3.up, 0.1f, 5, 0.028f, k % 3 == 0 ? CityLooks.Dulse : null);
+            var at = mid + Toward(a) * 3.9f;
+            Vector3 from = Vector3.up * 3.35f, to = new Vector3(at.x, well, at.y) - foot;
+            const float sag = 0.32f;
+            Vector3 On(float t) => Vector3.Lerp(from, to, t) - Vector3.up * (4f * sag * t * (1f - t));
+            CapGrowth.Rope(g, from, to, sag, 0.05f, 12, CityLooks.GreatRope);
+            for (int i = 1; i < 14; i++)
+            {
+                float t = i / 14f;
+                if (i % 5 == 2) GiantGrowth.Lamp(r, g, On(t), 0.28f, 0.16f);
+                else if ((i + k) % 3 == 0) CapLandingKit.Cloth(g, On(t - 0.025f), On(t + 0.025f), 0.5f + 0.2f * U(k, i, 8957), (i + k) % 2 == 0 ? CityLooks.DulseWeave : CityLooks.Bleached, k * 20 + i);
+                else GiantGrowth.KnottedCord(g, On(t), 0.35f + 0.3f * U(k, i, 8958), 3, k * 20 + i, i % 2 == 0 ? null : CityLooks.GreatRope);
+            }
+            s.taken.Add((post, 0.4f));
+            s.PutAt(r, foot);
+        }
+    }
+
     static void Hung(Site s)
     {
         var line = s.p.Way(GiantLanding.FoldName).line;
@@ -631,7 +668,7 @@ public static class GiantLandingWorks
                 for (int k = 0; k < 4; k++)
                 {
                     float t = 0.12f + 0.2f * k;
-                    CapLandingKit.Cloth(g, At(t), At(t + 0.15f), 0.6f + 0.5f * U(n, 4 + k, 8951), k % 4 == 1 ? CityLooks.Dulse : k % 2 == 0 ? CityLooks.Linen : CityLooks.DriedWeed, n * 5 + k);
+                    CapLandingKit.Cloth(g, At(t), At(t + 0.15f), 0.6f + 0.5f * U(n, 4 + k, 8951), k % 4 == 1 ? CityLooks.DulseWeave : k % 2 == 0 ? CityLooks.Bleached : CityLooks.DriedWeed, n * 5 + k);
                 }
             else
                 for (int k = 0; k < 11; k++) WeedHung(g, At(0.1f + 0.08f * k), 0.7f + 0.5f * U(n, k, 8952), n * 11 + k);

@@ -35,7 +35,7 @@ public static class GiantLandingKit
         return r;
     }
 
-    public static string[] Features(SettlementBuilding h) => new[] { "form" + Form(h), (h.lean ? "+" : "-") + "banded", (h.chimney ? "+" : "-") + "crested", h.household.standing.ToString(), h.wide > 5.1f ? "+wide" : "-wide" };
+    public static string[] Features(SettlementBuilding h) => new[] { "form" + Form(h), (h.lean ? "+" : "-") + "banded", (h.chimney ? "+" : "-") + "crested", h.household.standing.ToString(), h.wide > 5.1f ? "wide" : "narrow" };
 
     public static string Said(SettlementBuilding h) => h.kit != GirthHouse ? h.household.name : $"{h.household.name}: {Form(h) switch { 0 => "a plain hood", 1 => "a shell in two bands", 2 => "a hood with a crest of scales", _ => "two bands and a crest, a weed awning beside" }}";
 
@@ -206,7 +206,7 @@ public static class GiantLandingKit
         Stairs(r, g, step, 1.05f, Gangboard, ground);
         float back = h.deep * 0.66f;
         Entered(r, f, WallAt, back, half - 0.32f - 0.48f, 1f, LeafHigh);
-        Within(r, g, f, back + 0.05f, half - 0.75f);
+        Within(r, g, f, back + 0.3f, half - 0.75f);
         float hook = step < h.wide * 0.5f ? 0.62f : -0.62f;
         var eave = GiantGrowth.OnShell(f, hook, 0.01f);
         GiantGrowth.Lamp(r, g, eave - Vector3.up * 0.1f, 0.34f, 0.16f);
@@ -338,7 +338,7 @@ public static class GiantLandingKit
         Stairs(r, g, cx, 1.8f, 0.45f, ground);
         float back = h.deep * 0.68f;
         Entered(r, f, porch, back, half - 0.95f, 1.2f, LeafHigh);
-        Within(r, g, f, back + 0.05f, half - 1f);
+        Within(r, g, f, back + 0.3f, half - 1f);
         Sign(g, new Vector3(-0.35f, ground(new Vector2(-0.35f, 0.2f)), 0.2f), 3.4f - ground(new Vector2(-0.35f, 0.2f)), "cup", 5);
     }
 
@@ -415,7 +415,7 @@ public static class GiantLandingKit
         }, (_, j) => j == 3 ? CityLooks.HideDark : j == 2 ? CityLooks.HidePale : CityLooks.Hide, true);
         for (int k = 0; k < frames; k++)
         {
-            float a = Round * (k + 0.5f) / frames, next = Round * (k + 1.5f) / frames;
+            float a = Round * (k + 0.25f) / frames, next = Round * (k + 1.25f) / frames;
             foreach (float s in new[] { -0.13f, 0.13f })
             {
                 float foot = Low(a + s, 4.85f);
@@ -439,10 +439,10 @@ public static class GiantLandingKit
             for (int k = 0; k < n; k++)
                 foreach (bool under in new[] { false, true })
                 {
-                    float a = Round * (k + 0.5f * row) / n, off = under ? -0.05f : 0f;
-                    string look = under ? CityLooks.ScaleInner : k % 7 == 3 ? CityLooks.OldScale : k % 3 == 0 ? GiantGrowth.WornScale : Scale;
+                    float a = Round * (k + 0.5f * row) / n, off = under ? -0.05f - 0.07f * row - 0.03f * (k % 2) : 0f;
+                    string look = under ? k % 3 == row ? GiantGrowth.WornScale : Scale : k % 7 == 3 ? CityLooks.OldScale : k % 3 == 0 ? GiantGrowth.WornScale : Scale;
                     if (under) g.Sheet(5, 4, (i, j) => Petal(a + (i / 5f - 0.5f) * 0.36f * Mathf.Sqrt(1f - 0.8f * Mathf.Pow(j / 4f, 3f)), 0.42f * row + 0.62f * j / 4f) + Vector3.up * off, (_, _) => look, false, false);
-                    else GiantGrowth.ScaleOn(g, (u, v) => Petal(-u, v), -a, 0.42f * row, 0.38f, 0.62f, 0.07f, look, CityLooks.ScaleEdge);
+                    else GiantGrowth.ScaleOn(g, (u, v) => Petal(-u, v), -a, 0.42f * row, 0.38f, 0.62f, 0.07f, look, CityLooks.ScaleEdge, true, false);
                 }
         }
         g.shown = GrownShown.Plain;

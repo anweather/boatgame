@@ -24,7 +24,7 @@ public sealed class GiantLandingGround : ITestGround
 
     static readonly Limb[] BodyFrom =
     {
-        new(40f, 250f, 21f, 12.5f, 3f), new(58f, 256f, 31f, 14f, 3.3f), new(76f, 263f, 40f, 15f, 3.5f), new(94f, 270f, 47f, 19f, 3.7f), new(111f, 276f, 53f, 34f, 3.8f), new(130f, 279f, 59f, 38.6f, 3.8f), new(152f, 285f, 58f, 36f, 3.6f), new(178f, 292f, 57f, 23f, 2.9f), new(207f, 297f, 66f, 18f, 2.5f), new(234f, 302f, 82f, 21f), new(264f, 306f, 98f, 27f),
+        new(40f, 250f, 21f, 12.5f, 3f), new(58f, 256f, 31f, 14f, 3.3f), new(76f, 263f, 40f, 15f, 3.5f), new(94f, 270f, 47f, 19f, 3.7f), new(111f, 276f, 53f, 34f, 3.8f), new(130f, 279f, 59f, 38.6f, 3.8f), new(152f, 285f, 58f, 36f, 3.6f), new(178f, 292f, 57f, 27f, 2.7f), new(207f, 297f, 66f, 18f, 2.5f), new(234f, 302f, 82f, 21f), new(264f, 306f, 98f, 27f),
         new(306f, 309f, 104f, 28f), new(356f, 310f, 102f, 27f), new(412f, 304f, 88f, 23f), new(462f, 284f, 62f, 16f), new(502f, 250f, 38f, 12f), new(522f, 208f, 25f, 9.5f), new(516f, 166f, 18f, 8f), new(490f, 136f, 14f, 7f), new(462f, 120f, 12f, 5f),
     };
 
@@ -46,6 +46,7 @@ public sealed class GiantLandingGround : ITestGround
 
     public static readonly Vector2[] Spine = Array.ConvertAll(body, l => l.at);
     public static readonly Vector2[] Fold = Curved(new(268f, 221f), new(258f, 228f), new(247f, 237f), new(238f, 247f), new(231f, 259f), new(222f, 270f), new(215f, 281f));
+    public static readonly Vector2[] Tendon = Curved(new(197f, 291f), new(189f, 293f), new(179f, 294f), new(169f, 289f), new(161f, 279f), new(156f, 269f), new(153.5f, 266f));
     public static readonly Vector2[] Mouth = Curved(new(20f, 246f), new(29f, 235.5f), new(44f, 230.5f), new(62f, 229f), new(79f, 229.5f), new(94f, 228.5f), new(112f, 225.3f), new(130f, 225.5f), new(146f, 231f), new(154f, 240f));
     public static readonly Vector2[] Lid = Curved(new(94f, 238.5f), new(100f, 234.4f), new(108f, 231.7f), new(117f, 231.4f), new(125f, 233.6f), new(131f, 238.2f));
     static readonly Vector2[] browRidge = Curved(new(87f, 241f), new(95f, 245f), new(110f, 245.6f), new(126f, 245.5f), new(139f, 243f));
@@ -156,8 +157,10 @@ public sealed class GiantLandingGround : ITestGround
         foreach (var (line, deep, half) in creases) h -= dry * deep * Ridge(line, p, half);
         h = Mathf.Lerp(h, BrowHigh, 0.94f * Smooth(1.6f - new Vector2((p.x - Brow.x) / 19f, (p.y - Brow.y) / 8f).magnitude));
         float well = Vector2.Distance(p, Blowhole);
-        h = Mathf.Lerp(h, MarketHigh, 0.94f * Smooth((27f - well) / 14f));
+        h = Mathf.Lerp(h, MarketHigh, 0.94f * Smooth((37f - well) / 24f));
         h = Mathf.Lerp(h, HighAt(Lap), 0.85f * Smooth((10.5f - Vector2.Distance(p, Lap)) / 6f));
+        float beside = SettlementSums.Nearest(Tendon, p, out float left);
+        if (beside < 14f) h = Mathf.Lerp(h, Mathf.Lerp(BrowHigh - 0.1f, MarketHigh + 0.4f, Mathf.Clamp01(left / 55f)), 0.95f * Smooth((13f - beside) / 10f));
         h += 0.5f * Mathf.Exp(-Mathf.Pow((well - 4.2f) / 1.1f, 2f)) - 2.4f * Smooth((3.6f - well) / 1.6f);
         h -= dry * 2.7f * FoldDeep(p);
         return Mathf.Max(-11f, h + dry * (0.4f * TestGround.Noise(p.x / 24f, p.y / 24f, 8501) + 0.12f * TestGround.Noise(p.x / 7f, p.y / 7f, 8502)));
@@ -209,14 +212,14 @@ public sealed class GiantLandingGround : ITestGround
     public float Folded(float v) => v;
 
     public static readonly TestPalette Colours = new(new Color(0.3f, 0.37f, 0.23f), new Color(0.45f, 0.46f, 0.31f), new Color(0.55f, 0.5f, 0.36f), new Color(0.55f, 0.51f, 0.47f), new Color(0.225f, 0.215f, 0.21f), new Color(0.47f, 0.455f, 0.44f), new Color(0.3f, 0.33f, 0.31f),
-        new Color(0.385f, 0.38f, 0.385f), new Color(0.7f, 0.6f, 0.56f), new Color(0.6f, 0.575f, 0.51f));
+        new Color(0.385f, 0.38f, 0.385f), new Color(0.62f, 0.555f, 0.535f), new Color(0.6f, 0.575f, 0.51f));
 
     public TestPalette Palette => Colours;
 
     public float Height(float x, float z)
     {
         float h = HeightAt(x, z);
-        return h < -0.5f ? h : h - 0.045f * Cracked(x, z, 0.9f, 8511) - 0.09f * Cracked(x, z, 4.6f, 8521);
+        return h < -0.5f ? h : h + 0.04f - 0.045f * Cracked(x, z, 0.9f, 8511) - 0.09f * Cracked(x, z, 4.6f, 8521);
     }
 
     static float OnFace(float x) => Smooth((166f - x) / 14f);

@@ -64,7 +64,7 @@ public static class GiantGrowth
         axis = axis.normalized;
         var side = Vector3.Cross(axis, Mathf.Abs(axis.y) > 0.8f ? Vector3.right : Vector3.up).normalized;
         var other = Vector3.Cross(axis, side);
-        int each = 9;
+        int each = round > 0.2f ? 16 : 9;
         var path = new Vector3[count * each + 1];
         for (int k = 0; k < path.Length; k++)
         {
@@ -102,7 +102,7 @@ public static class GiantGrowth
             float a = Round * i / 8f, rib = i % 2 == 0 ? 1.08f : 0.9f;
             var (reach, high) = j switch { 0 => (1f, -0.12f), 1 => (0.72f, 0.55f), 2 => (0.46f, 1f), 3 => (0.32f, 0.96f), _ => (0.12f, 0.55f) };
             return at + turn * new Vector3(Mathf.Cos(a) * reach * rib * size, high * size, Mathf.Sin(a) * reach * rib * size);
-        }, (_, j) => j == 3 ? CityLooks.Damp : j == 2 ? Pearl : Barnacle, true);
+        }, (_, j) => j == 3 ? Barnacle + KitMesh.Worn : Barnacle, true);
     }
 
     public static void Pad(Grown g, Vector3 at, float reach, int number)
@@ -131,7 +131,7 @@ public static class GiantGrowth
         if (both) g.Sheet(across, up, (i, j) => P(i, j, 0f), Look, false, true);
     }
 
-    public static void ScaleOn(Grown g, Func<float, float, Vector3> on, float u, float v, float wide, float tall, float lift, string look, string edge, bool fine = true)
+    public static void ScaleOn(Grown g, Func<float, float, Vector3> on, float u, float v, float wide, float tall, float lift, string look, string edge, bool fine = true, bool rim = true)
     {
         int across = fine ? 6 : 2, along = fine ? 4 : 2;
         Vector3 P(int i, int j)
@@ -144,7 +144,7 @@ public static class GiantGrowth
         }
         string Look(int i, int j) => j == along - 1 ? edge : look;
         g.Sheet(across, along, P, Look);
-        if (!fine) return;
+        if (!fine || !rim) return;
         g.Sheet(across, 1, (i, j) => P(i, along) - (P(i, along) - P(i, along - 1)).normalized * (j == 0 ? 0f : 0.03f) - Vector3.up * (j == 0 ? 0f : 0.035f), (_, _) => CityLooks.ScaleInner);
     }
 
@@ -185,7 +185,7 @@ public static class GiantGrowth
         inner.under = true;
         g.shown = GrownShown.Whole;
         g.Sheet(18, 14, (i, j) => OnShell(inner, -1f + i / 9f, j / 14f), (i, j) => (i + j) % 2 == 0 ? WornWeed : CityLooks.HideDark);
-        g.Sheet(18, 14, (i, j) => OnShell(inner, -1f + i / 9f, j / 14f) - Vector3.up * 0.05f, (_, j) => j % 2 == 0 ? CityLooks.OldWeed : WornWeed, false, true);
+        g.Sheet(18, 14, (i, j) => OnShell(inner, -1f + i / 9f, j / 14f) - Vector3.up * 0.05f, (_, j) => j % 2 == 0 ? CityLooks.OldWeed : CityLooks.DriedWeed, false, true);
         for (int j = 0; j < f.rows; j++)
         {
             float v = (j - 0.25f) / f.rows, tall = 1.55f / f.rows;
