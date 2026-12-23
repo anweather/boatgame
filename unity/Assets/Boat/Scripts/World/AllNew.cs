@@ -1,29 +1,23 @@
 using System;
 using System.Collections.Generic;
 
-// Everything new in one game (-all-new): the parts written behind switches of their own, each switch added to the command line as if it had been typed, so that every part reads it as it always did; -not and a part's name leaves that one out (-all-new -not beach talk), also one of the looks -all-looks turns on, and a switch typed with its own number keeps it. Without -all-new the command line is what was typed.
+// Everything new in one game (-all-new): the parts written behind switches of their own, each switch added to the command line as if it had been typed, so that every part reads it as it always did; -not and a part's name leaves that one out (-all-new -not beach talk), also one of the looks -all-looks turns on (AllLooks), and a switch typed with its own number keeps it. Without -all-new the command line is what was typed.
 public static class AllNew
 {
     public const string Flag = "-all-new", Without = "-not";
 
     public static readonly NewPart[] Parts =
     {
-        new(AllLooks.Flag, "the new looks of the sky and the sea"),
-        new("-beach", "the beach and the shallows"),
-        new("-raft-made", "the raft made a home"),
-        new("-ship-made", "the crew's ship as a home"),
-        new("-home-village-made", "the home village as made"),
-        new("-people", "the people"),
-        new("-talk", "the village speaks when a hand is raised"),
-        new("-made-islands", "the made islands"),
-        new("-broken-cliffs", "the islands' cliffs in broken rock"),
-        new("-evening-door-rock", "the Evening Door in broken rock"),
-    };
-
-    public static readonly (string flag, string off)[] Looks =
-    {
-        ("-afterglow", "0"), ("-cirrus-combed", "0"), ("-cloud-fluff", "0"), ("-cloud-gold", "0"), ("-cloud-rim", "0"), ("-cloud-sea", "0"), ("-evening-light", "0"),
-        ("-foam-torn", "0"), ("-fog-drifts", "0"), ("-moon-silver", "0"), ("-sea-blue", "0"), ("-sea-glow", "0"), ("-shade-kept", "1"), ("-sunset-blue", "0"),
+        new("all-looks", "the new looks of the sky and the sea"),
+        new("beach", "the beach and the shallows"),
+        new("raft-made", "the raft made a home"),
+        new("ship-made", "the crew's ship as a home"),
+        new("home-village-made", "the home village as made"),
+        new("people", "the people"),
+        new("talk", "the village speaks when a hand is raised"),
+        new("made-islands", "the made islands"),
+        new("broken-cliffs", "the islands' cliffs in broken rock"),
+        new("evening-door-rock", "the Evening Door in broken rock"),
     };
 
     static bool Typed(string[] args, string flag) => Array.IndexOf(args, flag) >= 0;
@@ -46,8 +40,6 @@ public static class AllNew
         var all = new List<string>(typed);
         foreach (var p in Parts)
             if (!Typed(typed, p.flag) && !left.Contains(p.flag)) all.Add(p.flag);
-        foreach (var (flag, off) in Looks)
-            if (left.Contains(flag) && !Typed(typed, flag)) all.AddRange(new[] { flag, off });
         return all.ToArray();
     }
 
@@ -59,8 +51,9 @@ public static class AllNew
         if (on.Count == 0) return null;
         string said = $"NEW PARTS on: {string.Join(", ", on)}; off: {(off.Count > 0 ? string.Join(", ", off) : "none")}";
         if (!Typed(given, Flag)) return said;
-        var unknown = LeftOut(given).FindAll(n => Array.FindIndex(Parts, p => p.flag == n) < 0 && Array.FindIndex(Looks, l => l.flag == n) < 0);
-        var looks = LeftOut(given).FindAll(n => Array.FindIndex(Looks, l => l.flag == n) >= 0);
+        var others = LeftOut(given).FindAll(n => Array.FindIndex(Parts, p => p.flag == n) < 0);
+        var unknown = others.FindAll(n => Array.FindIndex(CommandLine.Switches, w => w.name == n) < 0);
+        var looks = others.FindAll(n => !unknown.Contains(n));
         if (looks.Count > 0) said += $"; looks left out: {string.Join(", ", looks)}";
         if (unknown.Count > 0) said += $"; {Without} names no part: {string.Join(", ", unknown)}";
         return said;
@@ -71,9 +64,9 @@ public readonly struct NewPart
 {
     public readonly string flag, what;
 
-    public NewPart(string flag, string what)
+    public NewPart(string name, string what)
     {
-        this.flag = flag;
+        flag = "-" + name;
         this.what = what;
     }
 }
