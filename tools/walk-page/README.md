@@ -29,7 +29,7 @@ An address ending in `#debug` shows frames a second, triangles, draws, what was 
 
 ## What people say, and how near they come
 
-The rules are in `docs/design/adr/0050-words-belong-to-the-world.md`. the game's own files have the sums (`docs/work/one-set-of-rules.md`; size, rows, the place beside the head, the
+The rules are in `docs/design/adr/0050-words-belong-to-the-world.md`. The game's own files have the sums (`docs/work/one-set-of-rules.md`; size, rows, the place beside the head, the
 glow's darkness), `page/letters.js` draws by them over the finished picture, `page/cloth.js` is the song's cloth at the Evening Door, and
 `page/moments.js` is the one place that says which moments are on a cloth. Each people's letters are `page/letters-<people>.json`, made by
 `tools/words/letters.py`. How near people come and how one slides round them is the game's too (`page/manners.js` hands it over).
