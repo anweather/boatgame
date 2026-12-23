@@ -1233,10 +1233,11 @@
      "name": "Lanes and paths",
      "what": "The path kit, worn ways from door to gate, a quarter's lanes (Scripts/Paths/).",
      "level": 2,
-     "why": "The path kit works; a quarter's lanes are set at fixed steps, not where feet would go.",
+     "why": "The path kit works, and a city's walks are kept short by a rule and a test, where Beauclair needed testers; a quarter's lanes are set at fixed steps, not where feet would go.",
      "evidence": [
       "building-2026-12-17-grimdream-medieval-town.md",
-      "#1320"
+      "#1320",
+      "building-2026-12-22-witcher-building-beauclair.md"
      ],
      "checked": "read"
     },
@@ -1245,12 +1246,13 @@
      "name": "Houses that suit their place",
      "what": "Houses set to the wind and graded by where they stand.",
      "level": 2,
-     "why": "The test grounds read the wind; the starting village does not, and every house looks the same wherever it stands.",
+     "why": "The test grounds read the wind; the starting village does not, and every house looks the same wherever it stands; Beauclair's grade up the slope, which tells a player the way.",
      "evidence": [
       "building-2026-12-16-coconet-samoan-fale.md",
       "building-2026-12-17-grimdream-medieval-town.md",
       "#1247",
-      "#1319"
+      "#1319",
+      "building-2026-12-22-witcher-building-beauclair.md"
      ],
      "checked": "read"
     },
@@ -1271,12 +1273,13 @@
      "name": "Villages that differ",
      "what": "One hand-made village laid on several islands, re-dressed by the seed.",
      "level": 1,
-     "why": "One hand-made village re-dressed by the seed keeps every shape of its plan; whether players take it for a different village is untested.",
+     "why": "One hand-made village re-dressed by the seed keeps every shape of its plan, and our own drawings found new colours alone not enough; Beauclair restacks the same storeys and gives each house its own tint and wear.",
      "evidence": [
       "building-2026-12-15-spiderman-procedural-manhattan.md",
       "#1154",
       "building-2026-12-20-merrell-graph-grammars.md",
-      "#1495"
+      "#1495",
+      "building-2026-12-22-witcher-building-beauclair.md"
      ],
      "checked": "read"
     },
@@ -1284,12 +1287,14 @@
      "id": "cities",
      "name": "Great cities",
      "what": "The great cities and their kinds (Scripts/City/, Scripts/CityKinds/).",
-     "level": 2,
-     "why": "Built in part and paused by the user (2026-12-08); not compared with a reference beyond the street notes.",
+     "level": 1,
+     "why": "Built in part, its look paused by the user (2026-12-08). Ahead in rooms, detail by distance and short walks, but behind on basics: a landmark shows from 3 of 8 street spots in the one city read so, the bone city was never read, and houses of a kind all wear the same clean colours.",
      "evidence": [
-      "docs/work/HANDOFF.md"
+      "docs/work/HANDOFF.md",
+      "docs/design/studies/chalk-city/README.md",
+      "building-2026-12-22-witcher-building-beauclair.md"
      ],
-     "checked": "built"
+     "checked": "read"
     }
    ]
   },
@@ -1675,14 +1680,15 @@
      "name": "The frame-rate bench",
      "what": "Kept frame-rate lines for a set of views, run nightly (T55, T84).",
      "level": 3,
-     "why": "Ahead of Alba's loop and on the worst frames; behind: lines hold frames only, and each view looks one way. The heaviest islands were checked and are watched.",
+     "why": "Ahead of Alba's loop and on the worst frames; behind: lines hold frames only, each view looks one way, and none stands in a city, where Beauclair watched its six dearest places. The heaviest islands were checked and are watched.",
      "evidence": [
       "craft-2026-12-16-alba-performant-open-world.md",
       "craft-2026-12-15-no-mans-sky-continuous-generation.md",
       "#1128",
       "#1170",
       "#1171",
-      "craft-2026-12-21-sea-of-thieves-automated-testing.md"
+      "craft-2026-12-21-sea-of-thieves-automated-testing.md",
+      "building-2026-12-22-witcher-building-beauclair.md"
      ],
      "checked": "read"
     },
@@ -1703,10 +1709,11 @@
      "name": "Detail by distance",
      "what": "Trees, rocks and villages fading to simpler shapes by distance (TreeLevels, VillageLevels).",
      "level": 3,
-     "why": "Ahead of No Man's Sky's wish, level with Alba.",
+     "why": "Ahead of No Man's Sky's wish and of Beauclair's swaps at 20 and 50 m, hidden behind bends and arches; level with Alba.",
      "evidence": [
       "craft-2026-12-15-no-mans-sky-continuous-generation.md",
-      "craft-2026-12-16-alba-performant-open-world.md"
+      "craft-2026-12-16-alba-performant-open-world.md",
+      "building-2026-12-22-witcher-building-beauclair.md"
      ],
      "checked": "read"
     },
