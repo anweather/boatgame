@@ -102,12 +102,27 @@ public class EarsTests
     {
         Assert.IsFalse(WhichPlays.Starts(Noise.Amplitude(-70f)));
         Assert.IsTrue(WhichPlays.Starts(Noise.Amplitude(-60f)));
-        var playing = Enumerable.Range(0, 40).Select(i => new Playing { loud = 0.1f + 0.01f * i, gone = 0f, lasts = 2f }).ToArray();
+        var playing = Enumerable.Range(0, 40).Select(i => new Playing { loud = 0.1f + 0.01f * i, gone = 0f, lasts = 2f, matters = WhichPlays.Usual }).ToArray();
         playing[17].loud = 0.02f;
         Assert.AreEqual(17, WhichPlays.GivesWay(playing, 40, 0.05f));
         Assert.AreEqual(-1, WhichPlays.GivesWay(playing, 40, 0.01f), "never one louder than what asks");
         playing[30].gone = 1.95f;
         Assert.AreEqual(30, WhichPlays.GivesWay(playing, 40, 0.05f), "one all but over goes before one just begun");
+    }
+
+    [Test]
+    public void WhatOneDoesGivesWayLastAndAnEchoFirst()
+    {
+        int Of(string group) => WhichPlays.Matters(group);
+        Assert.Greater(Of("Steps"), Of("Thunder"));
+        Assert.Greater(Of("Thunder"), Of("Living: talk"));
+        Assert.Greater(Of("Living: talk"), Of("Birds"));
+        Assert.Greater(Of("Birds"), WhichPlays.Echoes);
+        Assert.AreEqual(7, WhichPlays.Matters("Trade", 7), "who asks by name says how much it matters");
+        var playing = Enumerable.Range(0, 40).Select(i => new Playing { loud = 0.3f, gone = 0f, lasts = 2f, matters = Of("Steps") }).ToArray();
+        Assert.AreEqual(-1, WhichPlays.GivesWay(playing, 40, 0.9f, Of("Thunder")), "nothing that only warns cuts what one is doing");
+        playing[4].matters = Of("Birds");
+        Assert.AreEqual(4, WhichPlays.GivesWay(playing, 40, 0.05f, Of("Steps")), "a loud bird goes before a quiet step is lost");
     }
 
     [Test]

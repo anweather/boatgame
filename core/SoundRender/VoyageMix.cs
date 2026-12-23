@@ -143,8 +143,8 @@ public static class VoyageMix
                 for (int i = 0; i < Pool && slot < 0; i++) if (pool[i] == null || pool[i].to <= h.at) slot = i;
                 if (slot < 0)
                 {
-                    var now = Array.ConvertAll(pool, p => new Playing { loud = p.gain, gone = (float)(h.at - p.from), lasts = (float)(p.to - p.from) });
-                    slot = WhichPlays.GivesWay(now, Pool, gain);
+                    var now = Array.ConvertAll(pool, p => new Playing { loud = p.gain, gone = (float)(h.at - p.from), lasts = (float)(p.to - p.from), matters = WhichPlays.Matters(p.of.group) });
+                    slot = WhichPlays.GivesWay(now, Pool, gain, WhichPlays.Matters(h.group));
                     if (slot < 0)
                     {
                         made.cut++;

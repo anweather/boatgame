@@ -154,7 +154,7 @@ public class SeaByEarSound : MonoBehaviour
             ear = eye, wind = wind, crestVelocity = crest, strength = sea.weather.windStrength, hs = sea.Waves.SignificantHeight,
             over = sea.HeightAt(eye) - sea.level, ahead = sea.HeightAt(eye - crest * OpenSeaHeard.ComingAhead) - sea.level,
             gustAtEar = sea.Gust(SeaByEar.GustAsked(eye, drift, SeaByEar.EarsLead)), gustAtRig = sea.Gust(SeaByEar.GustAsked(eye, drift, SeaByEar.EarsLead + SeaByEar.RigLead)),
-            gustFar = sea.Gust(SeaByEar.FarGustAsked(eye, wind)), below = below > 0.002f ? below : 0f, walled = EarsHeard.Now.inside, lee = EarsHeard.Now.Lee, still = EarsHeard.Now.Still, ashore = EarsHeard.Now.SeaHeard, flying = Flying(),
+            gustFar = sea.Gust(SeaByEar.FarGustAsked(eye, wind)), below = below > 0.002f ? below : 0f, walled = EarsHeard.Now.inside, lee = EarsHeard.Now.Lee * Sounds.Stirring, still = EarsHeard.Now.Still, ashore = EarsHeard.Now.SeaHeard, flying = Flying(),
         };
     }
 

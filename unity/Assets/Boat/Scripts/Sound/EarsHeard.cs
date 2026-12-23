@@ -196,13 +196,13 @@ public class EarsHeard : MonoBehaviour
         return EarWants.Placed(Now, ear, Ahead, at, fall, p.longer, p.walled);
     }
 
-    public static void Called(string group, AudioClip clip, Vector3 from, float volume, float pitch)
+    public static void Called(string group, AudioClip clip, Vector3 from, float volume, float pitch, float late)
     {
         var cam = Camera.main;
         var isles = Islands.Instance;
         if (cam == null || isles == null || !EchoBack.Answers(group)) return;
         foreach (var echo in EchoBack.Of(from, cam.transform.position, (p, way) => Face(p, way, isles)))
-            if (coming.Count < 32) coming.Add((GameClock.Time + echo.late, clip, EchoBack.Loud(echo, volume), pitch, echo));
+            if (coming.Count < 32) coming.Add((GameClock.Time + late + echo.late, clip, EchoBack.Loud(echo, volume), pitch, echo));
     }
 
     static EchoBack.Face Face(Vector3 from, Vector2 way, Islands isles)

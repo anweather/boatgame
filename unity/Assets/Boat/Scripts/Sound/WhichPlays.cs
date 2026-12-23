@@ -1,9 +1,10 @@
 using System;
 
-// How many sounds play at once and which gives way (#1436, -ears), as plain sums: a sound that cannot be heard where the ears are never starts; when every voice is busy the quietest at the ears now gives its place up, and never to a sound quieter than itself; one near its end counts for less than one just begun. A loop nobody can hear is put to sleep, and comes back where it would have been.
+// How many sounds play at once and which gives way (#1436, -ears), as plain sums: a sound that cannot be heard where the ears are never starts; when every voice is busy what matters least gives its place up (what one is doing gives last, then what warns, then the crowd, its work, the beasts and birds, an echo first), and among what matters alike the quietest at the ears now, never to a sound quieter than itself; one near its end counts for less than one just begun. A loop nobody can hear is put to sleep, and comes back where it would have been.
 public struct Playing
 {
     public float loud, gone, lasts;
+    public int matters;
 
     public readonly float Now => loud * WhichPlays.Left(gone, lasts);
 }
@@ -23,18 +24,34 @@ public static class WhichPlays
 
     public static bool Starts(float loudAtTheEars) => loudAtTheEars > Silent;
 
-    public static int GivesWay(Playing[] playing, int count, float asks)
+    public const int Usual = 5, Echoes = 1, Does = 10, Warns = 8, Crowds = 4, Works = 3, Fills = 2;
+
+    static readonly (int matters, string[] groups)[] kinds =
     {
-        int quietest = -1;
-        float least = asks / Beats;
+        (Does, new[] { "Steps", "Hands", "Oars", "Body", "Water", "Under", "Anchor", "Landing", "Logs", "Door", "Peg", "Pole", "Chart", "Game" }),
+        (Warns, new[] { "Thunder", "Hurry", "Charm", "Legend", "Bell", "Switch", "Ice", "Hulls" }),
+        (Crowds, new[] { "Living: talk", "Creak", "Hull" }),
+        (Works, new[] { "Living: work", "Sea" }),
+        (Fills, new[] { "Living: beasts", "Birds" }),
+    };
+
+    public static int Matters(string group, int asked = Usual)
+    {
+        if (asked != Usual) return asked;
+        foreach (var (matters, groups) in kinds) if (Array.IndexOf(groups, group) >= 0) return matters;
+        return Usual;
+    }
+
+    public static int GivesWay(Playing[] playing, int count, float asks, int matters = Usual)
+    {
+        int gives = -1;
         for (int i = 0; i < count; i++)
         {
-            float now = playing[i].Now;
-            if (now >= least) continue;
-            least = now;
-            quietest = i;
+            var p = playing[i];
+            if (p.matters > matters || p.matters == matters && p.Now >= asks / Beats) continue;
+            if (gives < 0 || p.matters < playing[gives].matters || p.matters == playing[gives].matters && p.Now < playing[gives].Now) gives = i;
         }
-        return quietest;
+        return gives;
     }
 }
 

@@ -71,6 +71,10 @@ Boat.exe -all-new -aboard -start-hour 9
 | The new home, two players | the host on day 3, both at the half-raised home | the same posts in the same places; saved and loaded, it goes on | the same |
 | Home and a great city by ear, at any hour | with headphones: a log at home's fire from 17:00 to 20:30; then a city's works in the morning and a lane of its homes in the evening; `-ears-voices 1`, `2`, `3` for the three ways people murmur | strokes where hands work, in bouts with rests; talk that ebbs; insects as it darkens; the city known with shut eyes | `-ears`, `-people` |
 
+What one hears now (`docs/design/studies/what-one-hears/listen.html` first): at each place above shut your eyes a minute. On the dinosaurs' island the ground is felt before the step and the
+print's rain shivers; on the birds' hill the murmur stops and the wind is left; frogs by a pool after dark, hushing as you come; seals before you see them; every foot on the gangway's plank, children
+breathing on deck at night, the cable; a mallet that falls with the arm. No warning `SOUND asked for, but none is made` in the log.
+
 Pictures without walking: `node tools/views/views.mjs <list> <folder> --game -all-new`, the lists in `tools/views/near/`:
 `ship-made-views.txt`, `e1660-broken-cliffs-views.txt`, `e1660-door-rock-views.txt`, `1571-near-isle-views.txt`, and `tools/sea-bench/beach-views.txt` for the beach's places.
 

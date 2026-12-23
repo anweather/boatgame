@@ -40,6 +40,8 @@ public static class Voices
     static readonly Dictionary<AudioClip, float[]> data = new();
     static readonly Dictionary<long, AnimationCurve> curves = new();
     static AudioSource[] pool;
+    static bool[] busy;
+    static int[] matters;
     static Transform root;
     static int next, played;
     static Playing[] playing;
@@ -54,6 +56,8 @@ public static class Voices
         pool = new AudioSource[40];
         playing = new Playing[pool.Length];
         places = new (Vector3 at, float near, float far)[pool.Length];
+        busy = new bool[pool.Length];
+        matters = new int[pool.Length];
         for (int i = 0; i < pool.Length; i++)
         {
             var go = new GameObject("Sound: one-shot") { hideFlags = HideFlags.DontSave };
@@ -123,24 +127,21 @@ public static class Voices
         if (clip != null) Object.Destroy(clip);
     }
 
-    static AudioSource Free()
+    static AudioSource Free(int matter)
     {
-        AudioSource s = null;
-        for (int k = 0; k < pool.Length && s == null; k++)
-        {
-            var c = pool[(next + k) % pool.Length];
-            if (!c.isPlaying) s = c;
-        }
-        if (s == null) s = pool[next % pool.Length];
+        for (int k = 0; k < pool.Length; k++) busy[k] = pool[k].isPlaying;
+        int chosen = VoiceRoom.For(busy, matters, next, matter);
+        if (chosen == VoiceRoom.None) return null;
+        matters[chosen] = matter;
         next = (next + 1) % pool.Length;
-        return s;
+        return pool[chosen];
     }
 
     public static void Echo(AudioClip clip, float volume, float pitch, EarWant want)
     {
         if (clip == null || volume <= 1e-4f || !NewSounds.Ears) return;
         MakePool();
-        var s = Gives(volume);
+        var s = Gives(volume, WhichPlays.Echoes);
         if (s == null) return;
         places[System.Array.IndexOf(pool, s)] = default;
         var path = s.GetComponent<EarPathPlayed>();
@@ -156,20 +157,20 @@ public static class Voices
         s.Play();
     }
 
-    static AudioSource Fitted(string group, Vector3? at, ref float volume, ref float pitch, float near, float far)
+    static AudioSource Fitted(string group, Vector3? at, ref float volume, ref float pitch, float near, float far, int matter)
     {
         volume *= Truly.Share(group) * NeverTwice.Jig(group, played, 1);
         pitch *= NeverTwice.Jig(group, played++, 0);
-        var s = Gives(volume * (at.HasValue && Ear.HasValue ? Fall(near, far, (at.Value - Ear.Value).magnitude) : 1f));
+        var s = Gives(volume * (at.HasValue && Ear.HasValue ? Fall(near, far, (at.Value - Ear.Value).magnitude) : 1f), WhichPlays.Matters(group, matter));
         if (s != null) places[System.Array.IndexOf(pool, s)] = (at ?? Vector3.zero, near, at.HasValue ? far : 0f);
         return s;
     }
 
-    public static void Play(string group, AudioClip clip, Vector3? at, float volume, float pitch = 1f, float near = 2f, float far = 120f)
+    public static void Play(string group, AudioClip clip, Vector3? at, float volume, float pitch = 1f, float near = 2f, float far = 120f, int matter = HeardHere.Usual, float late = 0f)
     {
         if (clip == null || volume <= 1e-4f) return;
         MakePool();
-        var s = NewSounds.Ears ? Fitted(group, at, ref volume, ref pitch, near, far) : Free();
+        var s = NewSounds.Ears ? Fitted(group, at, ref volume, ref pitch, near, far, matter) : Free(matter);
         if (s == null) return;
         bool placed = at.HasValue;
         Place(s, near, placed ? far : 0f);
@@ -177,13 +178,14 @@ public static class Voices
         s.clip = clip;
         s.volume = Mathf.Clamp01(volume);
         s.pitch = Mathf.Clamp(pitch * Lift, 0.3f, 2.5f);
-        if (NewSounds.Ears) Started(s, group, clip, at, near, far, pitch);
-        s.Play();
+        if (NewSounds.Ears) Started(s, group, clip, at, near, far, pitch, late);
+        if (late > 0f) s.PlayDelayed(late);
+        else s.Play();
         if (Tracking)
-            Shots.Add(new Shot { group = group, clip = clip, start = GameClock.Time, volume = s.volume, pitch = s.pitch, near = near, far = far, at = placed ? at.Value : Vector3.zero, placed = placed });
+            Shots.Add(new Shot { group = group, clip = clip, start = GameClock.Time + late, volume = s.volume, pitch = s.pitch, near = near, far = far, at = placed ? at.Value : Vector3.zero, placed = placed });
     }
 
-    static AudioSource Gives(float asks)
+    static AudioSource Gives(float asks, int matter)
     {
         if (!WhichPlays.Starts(asks))
         {
@@ -193,13 +195,19 @@ public static class Voices
         for (int i = 0; i < pool.Length; i++)
         {
             var c = pool[i];
-            if (!c.isPlaying) return c;
+            if (!c.isPlaying)
+            {
+                matters[i] = matter;
+                return c;
+            }
             var from = places[i];
-            playing[i] = new Playing { loud = c.volume * (from.far > 0f && Ear.HasValue ? Fall(from.near, from.far, (from.at - Ear.Value).magnitude) : 1f), gone = c.time, lasts = c.clip.length };
+            playing[i] = new Playing { loud = c.volume * (from.far > 0f && Ear.HasValue ? Fall(from.near, from.far, (from.at - Ear.Value).magnitude) : 1f), gone = c.time, lasts = c.clip.length, matters = matters[i] };
         }
-        int gives = WhichPlays.GivesWay(playing, pool.Length, asks);
+        int gives = WhichPlays.GivesWay(playing, pool.Length, asks, matter);
         GaveWay++;
-        return gives < 0 ? null : pool[gives];
+        if (gives < 0) return null;
+        matters[gives] = matter;
+        return pool[gives];
     }
 
     public static void Rested(float dt)
@@ -222,7 +230,7 @@ public static class Voices
         }
     }
 
-    static void Started(AudioSource s, string group, AudioClip clip, Vector3? at, float near, float far, float pitch)
+    static void Started(AudioSource s, string group, AudioClip clip, Vector3? at, float near, float far, float pitch, float late)
     {
         var path = s.GetComponent<EarPathPlayed>();
         path.echoed = false;
@@ -233,7 +241,7 @@ public static class Voices
         path.ofTheBoat = OfTheBoat(group);
         path.Again();
         if (EarsHeard.On) EarsHeard.Instance.Begins(path);
-        if (at is { } from) EarsHeard.Called(group, clip, from, s.volume, pitch);
+        if (at is { } from) EarsHeard.Called(group, clip, from, s.volume, pitch, late);
     }
 
     public static void Lifted(float lift)
