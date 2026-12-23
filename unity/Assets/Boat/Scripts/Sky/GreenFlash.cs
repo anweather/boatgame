@@ -22,7 +22,7 @@ public static class GreenFlash
         const float minute = 1f / 60f;
         float now = Mathf.Asin(Mathf.Clamp(Sky.SunDirection(hour, latitude).y, -1f, 1f));
         float then = Mathf.Asin(Mathf.Clamp(Sky.SunDirection(hour + minute, latitude).y, -1f, 1f));
-        return Mathf.Max(now - then, 0f) / Mathf.Max(hourSeconds * minute, 1e-4f);
+        return SlowSun.Now.Pace(hour) * Mathf.Max(now - then, 0f) / Mathf.Max(hourSeconds * minute, 1e-4f);
     }
 
     public static void Set(WeatherCells.Local here, float fog, float hour, float latitude, float hourSeconds)

@@ -54,13 +54,29 @@ public struct PaceSettings : System.IEquatable<PaceSettings>
 
     public double WorldAt(double weather) => (weather - weatherStart) / weatherPace;
 
-    public double Days(double world, float hourShift) => world / DaySeconds + (startHour + hourShift) / 24.0;
+    public SlowSun Sun => new(this[SunPace.Slow]);
+
+    public double ClockDays(double world, float hourShift) => world / DaySeconds + (startHour + hourShift) / 24.0;
+
+    public double Days(double world, float hourShift) => Sun.SkyDays(ClockDays(world, hourShift));
 
     public float HourAt(double world, float hourShift) => (float)(Days(world, hourShift) % 1.0 * 24.0);
 
-    public double DaysAt(double world, float hourShift, Vector2 place) => Days(world, hourShift) + Warmth.DaysEast(place.x);
+    public double DaysAt(double world, float hourShift, Vector2 place) => Sun.SkyDays(ClockDays(world, hourShift) + Warmth.DaysEast(place.x));
 
-    public float HourAt(double world, float hourShift, Vector2 place) => Warmth.LocalHour(HourAt(world, hourShift), place.x);
+    public float HourAt(double world, float hourShift, Vector2 place)
+    {
+        var sun = Sun;
+        return sun.LocalHour(HourAt(world, hourShift), Warmth.HoursEast(place.x));
+    }
+
+    public float ShiftBy(float skyHours, double world, float hourShift, float x)
+    {
+        var sun = Sun;
+        if (!sun.On) return skyHours;
+        double clock = ClockDays(world, hourShift) + Warmth.DaysEast(x);
+        return (float)((sun.ClockDays(sun.SkyDays(clock) + skyHours / 24.0) - clock) * 24.0);
+    }
 
     public PaceSettings Fit()
     {
@@ -161,12 +177,17 @@ public struct PaceSettings : System.IEquatable<PaceSettings>
     {
         var p = start;
         any = false;
-        for (int i = 0; i + 1 < words.Count; i++)
+        for (int i = 0; i < words.Count; i++)
         {
             string w = words[i];
             if (!w.StartsWith(dash, System.StringComparison.Ordinal) || w.Length <= dash.Length || w[dash.Length] == '-') continue;
-            if (!double.TryParse(words[i + 1], NumberStyles.Float, Inv, out double v)) continue;
-            any |= p.Set(NameOfFlag("-" + w.Substring(dash.Length)), v);
+            string name = NameOfFlag("-" + w.Substring(dash.Length));
+            if (i + 1 >= words.Count || !double.TryParse(words[i + 1], NumberStyles.Float, Inv, out double v))
+            {
+                v = WeatherKinds.ByName(name)?.bare ?? double.NaN;
+                if (double.IsNaN(v)) continue;
+            }
+            any |= p.Set(name, v);
         }
         return p;
     }
@@ -326,6 +347,7 @@ public static partial class Pace
         {
             settings = value;
             WorldShapes.Km = value[WorldRadius.Km];
+            SlowSun.Use(value.Sun);
         }
     }
 

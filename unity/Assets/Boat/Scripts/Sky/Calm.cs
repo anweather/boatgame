@@ -255,8 +255,8 @@ public static class Calm
 
     static double AtNoon(double want, double first, double last, Vector2 site, PaceSettings pace, float hourShift)
     {
-        double east = Warmth.DaysEast(site.x), day = pace.DaySeconds, from = Storms.Clock(pace.Weather(0.0), pace), start = (pace.startHour + hourShift) / 24.0;
-        double noon = from + (System.Math.Round((want - from) / day + start + east - NoonHour / 24.0) + NoonHour / 24.0 - start - east) * day;
+        double east = Warmth.DaysEast(site.x), day = pace.DaySeconds, from = Storms.Clock(pace.Weather(0.0), pace), start = (pace.startHour + hourShift) / 24.0, noonHour = pace.Sun.ClockHour(NoonHour);
+        double noon = from + (System.Math.Round((want - from) / day + start + east - noonHour / 24.0) + noonHour / 24.0 - start - east) * day;
         for (int k = 0; k < 3 && noon < first; k++) noon += day;
         return noon >= first && noon <= last ? noon : want;
     }

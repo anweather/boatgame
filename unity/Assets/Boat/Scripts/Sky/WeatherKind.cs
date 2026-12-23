@@ -35,12 +35,12 @@ public abstract class WeatherKind
 public sealed class WeatherSetting
 {
     public readonly string name, what, shown;
-    public readonly float byDefault, least, most, step;
+    public readonly float byDefault, least, most, step, bare;
     public readonly float[] steps;
     public readonly bool hour;
     internal int slot = -1;
 
-    public WeatherSetting(string name, float byDefault, float least, float most, string what, string shown = null, float step = 0f, float[] steps = null)
+    public WeatherSetting(string name, float byDefault, float least, float most, string what, string shown = null, float step = 0f, float[] steps = null, float bare = float.NaN)
     {
         this.name = name;
         this.byDefault = byDefault;
@@ -50,6 +50,7 @@ public sealed class WeatherSetting
         this.shown = shown;
         this.step = step;
         this.steps = steps;
+        this.bare = bare;
     }
 
     WeatherSetting(string name, float byDefault, string what) : this(name, byDefault, 0f, 24f, what) => hour = true;

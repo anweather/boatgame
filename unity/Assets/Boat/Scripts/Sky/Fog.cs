@@ -320,7 +320,7 @@ public static class Fog
 
     static long Column(long i, long j, float spacing) => World.Column(i, j * 0.5, spacing, World.CellsAround(spacing));
 
-    public static float HourOf(double clock, PaceSettings pace, float hourShift = 0f) => (float)(((clock / pace.DaySeconds + (pace.startHour + hourShift) / 24.0) % 1.0 + 1.0) % 1.0 * 24.0);
+    public static float HourOf(double clock, PaceSettings pace, float hourShift = 0f) => (float)((pace.Sun.SkyDays(clock / pace.DaySeconds + (pace.startHour + hourShift) / 24.0) % 1.0 + 1.0) % 1.0 * 24.0);
 
     public struct Planned
     {
@@ -455,19 +455,23 @@ public static class Fog
             double start = from + k * Look + Seeded.Fog(seed, i, j, g, k, 13) * AfterRain * hour;
             if (Fits(start)) return Made(start, AfterRainStops);
         }
+        var sun = pace.Sun;
+        float After(float dawnHours) => sun.ClockHoursBetween(DawnHour, DawnHour + dawnHours);
+        float opens = sun.On ? After(DawnFrom) : DawnFrom, shuts = sun.On ? After(DawnFrom + DawnSpan) : DawnFrom + DawnSpan;
         double east = Warmth.DaysEast(site.x), dayFrom = (pace.startHour + hourShift) / 24.0;
-        double dawn = (System.Math.Ceiling(lo / pace.DaySeconds + dayFrom + east - DawnHour / 24.0 - DawnFrom / 24.0) + DawnHour / 24.0 - dayFrom - east) * pace.DaySeconds;
-        int dawns = Mathf.Max(0, (int)System.Math.Ceiling((hi - dawn - DawnFrom * hour) / pace.DaySeconds)), first = (int)(Seeded.Fog(seed, i, j, g, 0, 15) * dawns);
+        double dawn = (System.Math.Ceiling(lo / pace.DaySeconds + dayFrom + east - DawnHour / 24.0 - opens / 24.0) + DawnHour / 24.0 - dayFrom - east) * pace.DaySeconds;
+        int dawns = Mathf.Max(0, (int)System.Math.Ceiling((hi - dawn - opens * hour) / pace.DaySeconds)), first = (int)(Seeded.Fog(seed, i, j, g, 0, 15) * dawns);
         double earliest = dawn;
         for (int d = 0; d < dawns; d++)
         {
             dawn = earliest + (first - d + dawns) % dawns * pace.DaySeconds;
-            double start = dawn + (DawnFrom + DawnSpan * Seeded.Fog(seed, i, j, g, (long)System.Math.Round(dawn), 14)) * hour;
+            float drawn = DawnFrom + DawnSpan * Seeded.Fog(seed, i, j, g, (long)System.Math.Round(dawn), 14);
+            double start = dawn + (sun.On ? After(drawn) : drawn) * hour;
             for (int m = 0; m <= 4; m++)
                 foreach (int side in new[] { 1, -1 })
                 {
                     double at = start + side * m * Look * 0.5;
-                    if ((m > 0 || side > 0) && at >= dawn + DawnFrom * hour && at <= dawn + (DawnFrom + DawnSpan) * hour && Fits(at)) return Made(at, AtDawn);
+                    if ((m > 0 || side > 0) && at >= dawn + opens * hour && at <= dawn + shuts * hour && Fits(at)) return Made(at, AtDawn);
                 }
         }
         double want = lo + Seeded.Fog(seed, i, j, g, 0, 12) * (hi - lo);
