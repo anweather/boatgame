@@ -17,6 +17,7 @@ public class VillagePeople : MonoBehaviour
     public Material talkLetters;
 
     public static System.Func<int, DaySky> Weather;
+    public static bool Elsewhere;
 
     public int shownWhole, shownBaked, shownPlain;
 
@@ -93,6 +94,16 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual void MouthIs(int person, Vector3 at) { }
 
+    protected virtual bool Away => Elsewhere;
+
+    protected virtual IEnumerable<PersonAct> Acts => null;
+
+    protected virtual List<CrowdLevel> LevelsOf(IReadOnlyList<float> far) => CrowdCost.Levels(far);
+
+    protected virtual void OnLaid(LiveVillage village) { }
+
+    protected virtual void Also(VillageCrowd drawn) { }
+
     public void Like(VillagePeople other)
     {
         rows = other.rows;
@@ -114,6 +125,7 @@ public class VillagePeople : MonoBehaviour
         int world = seed;
         var sky = Weather?.Invoke(day);
         bool talks = Talks;
+        var acts = Acts;
         var pace = Pace.Settings;
         var names = talks ? PlacesTold.NameOf : null;
         making = Task.Run(() =>
@@ -127,7 +139,7 @@ public class VillagePeople : MonoBehaviour
             foreach (var (name, data) in w) o.near[name] = new PersonShape(name, data);
             o.alive = Living(world, o.rows, PersonFrame.Read(frames), day, sky, names);
             foreach (var p in o.alive.life.people)
-                if (!o.bakes.ContainsKey(p.row.model)) o.bakes[p.row.model] = new CrowdBake(p.frame, o.acting);
+                if (!o.bakes.ContainsKey(p.row.model)) o.bakes[p.row.model] = new CrowdBake(p.frame, o.acting, acts);
             return o;
         });
     }
@@ -160,6 +172,7 @@ public class VillagePeople : MonoBehaviour
             if (SongPieces.InPlay && made.alive is HomeVillageAlive singing) made.sings = new VillageSings(singing, made.talk);
             made.stools = Stools(made.alive.life);
             making = null;
+            OnLaid(made.alive);
             centre = made.alive.middle;
             drawn ??= new VillageCrowd(crowdLook, WholeLook, made.far, made.bakes, made.rows, made.alive.life.people);
             foreach (var b in bodiesNear.Values) b.Dispose();
@@ -169,6 +182,11 @@ public class VillagePeople : MonoBehaviour
         if (made == null || cam == null) return;
         var eye = cam.transform.position;
         float t = made.alive.SecondsAt(Hour(world));
+        if (Away)
+        {
+            foreach (var b in bodiesNear.Values) b.Show(false);
+            return;
+        }
         Before(made.alive, t);
         made.sings?.Step(t);
         Everybody(eye, t);
@@ -189,7 +207,7 @@ public class VillagePeople : MonoBehaviour
             float far = n.seen ? (n.at - eye).magnitude : float.PositiveInfinity;
             metres.Add(wasWhole.Contains(p.index) ? far - Lets : far);
         }
-        var levels = CrowdCost.Levels(metres);
+        var levels = LevelsOf(metres);
         shownWhole = shownBaked = shownPlain = 0;
         wasWhole.Clear();
         drawn.Begin();
@@ -227,6 +245,7 @@ public class VillagePeople : MonoBehaviour
             }
         }
         foreach (var post in made.stools) drawn.Stool(post);
+        Also(drawn);
         drawn.Draw(gameObject.layer);
     }
 }

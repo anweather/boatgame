@@ -90,6 +90,8 @@ puts the world back from it.
   it the book settled the moment "Passed" at the first step after a load), and `rogues`, the rogue waves running in the
   water (`Meteors.Running`'s text, as a friend who joins hears it; through `FreakWaves.Running` and `RaiseAgain`, since
   the menu may not name the meteors); an older save's are none, its waiting wave passes. `FreakWaveSavedTests`.
+- **The village's people carried (`-everybody-aboard`, no version of its own):** `carried`, `PeopleCarried.Text`, through `World/AboardKept`; empty without the switch, and then
+  no line of it, as the song's.
 - **The old song (`-song-in-pieces`, no version of its own):** `song`, `SongStory.Text`, through `World/SongKept`. Empty without the switch, and then no line of
   the save's text at all (`SaveGame.WithNoSong`), so a crew with none of it has the save it had before.
 - **What the villagers have said (#1567, version 36):** `spoken`, the text of the village's `SpokenBook` (its own version, 1; `../Talk/`): which lines

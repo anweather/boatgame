@@ -22,6 +22,7 @@ public static class AllNew
         new("near-isle", "the near isle, its village and its twelve people"),
         new("island-plants", "the ordinary islands planted as places of their own"),
         new("town-nights", "each great city's own night from the sea"),
+        new("everybody-aboard", "the village's people carried over the sea in the ship"),
         new("town-hands", "what hands can do in a town (a town is asked for with -town)"),
     };
 

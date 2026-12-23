@@ -1986,7 +1986,7 @@ and the sailing word follows once in brackets.
   meteor there. Taken off a **charm shelf**, a copy for each hand that takes one. The wave, lightning and iceberg
   charms are held and cast the same way.
 
-**Gather** (a charm's), and **dropping** or **throwing** a charm
+**DeckHours** (a charm's), and **dropping** or **throwing** a charm
 : The wind-up of a charm's cast (X28; the user, 2026-12-06: "Should have using a charm be more obvious"): the other,
   empty hand closed starts it, and over 1.2 s a glow grows in that hand with a light, a swell and a chime at half
   and at full, the pad rumbling at each, the aim ring widening and the hand's icon (the charm's symbol, low on the
@@ -2441,6 +2441,12 @@ and the sailing word follows once in brackets.
   as long as it would have lasted, the **silence**, and that is how a crew knows.
   A singer who comes sits by the boat on their **guest's bundle**: a hand that lays it aboard brings them, and one that takes it off
   again leaves them.
+
+**Everybody aboard**, the **fire's pot**, the **heap**
+: The village's twenty-four carried over the sea to the new home in the crew's ship (`PeopleCarried`, `CarryPlan`, `AboardAlive`; behind a
+  switch, off; `docs/design/studies/everybody-aboard/README.md`). A raised hand brings a **household**. The **fire's pot** is the
+  village's fire, carried, always in somebody's hands and first ashore. The **heap** is how they sleep on deck on a fair night, the
+  children on a sail in the middle.
 
 **Sheer**
 : The line of the top of a hull's side seen from the side (B268, `ShipParts.Sheer`): the ship's sweeps up from her
