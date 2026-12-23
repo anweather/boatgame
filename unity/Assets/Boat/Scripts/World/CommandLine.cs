@@ -294,6 +294,7 @@ public static class CommandLine
         new("-town-hands", "city", "off: a town's doors stand open, its ladders are not climbed and nothing in it can be sat on, struck or taken"),
         new("-town-start", "city", "off: a new game begins wrecked on the small island"),
         new("-town-try", "measure", "unset: no scripted player"),
+        new("-under-clear", "sea", "off: the water under the surface and its line as before (a number after it: any over 0 turns it on, 1 when none)", "#1493"),
         new("-under-teal", "sea", "off: the water under the surface as before (a number after it: the strength, 1 when none)", "#1493"),
         new("-update-line", "save", "unset: no update line"),
         new("-town-nights", "citykind", "off: all nine great cities' nights in the same three oranges", "#1671"),

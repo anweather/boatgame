@@ -304,6 +304,7 @@ Shader "Boat/Sea"
 
             float _MoonSilver;
 
+            #include "UnderClear.hlsl"
             #include "SeaShallows.hlsl"
             #include "SeaNear.hlsl"
             #include "SeaFar.hlsl"
@@ -323,6 +324,7 @@ Shader "Boat/Sea"
                 return GustNoise(one) * 0.65 + GustNoise(two) * 0.35;
             }
 
+            #include "UnderSurface.hlsl"
             #include "SeaWhirlpools.hlsl"
             #include "FoamTorn.hlsl"
             #include "FoamByLowSun.hlsl"
@@ -364,7 +366,17 @@ Shader "Boat/Sea"
                 #if defined(SEA_KEPT_OUT)
                 if (KeptOutOfAHull(p)) discard;
                 #endif
-                if (_SeaUnder > 0.5)
+                bool under = _SeaUnder > 0.5;
+                [branch] if (under && _UnderClear.x > 0.0)
+                {
+                    float3 fromEye = p - _WorldSpaceCameraPos;
+                    bool above = dot(fromEye, input.normalWS) < 0.0;
+                    half3 fromBelow = UnderSurfaceSeen(p, input.normalWS, input.local.xy, input.local.zw, input.surf.w);
+                    under = UnderHere(p);
+                    if (under == above && -mul((float3x3)UNITY_MATRIX_V, fromEye).z < _UnderLine.w) discard;
+                    if (under) return half4(above ? UnderOpen(normalize(fromEye)) : fromBelow, 1.0);
+                }
+                if (under)
                 {
                     float3 toEye = GetWorldSpaceNormalizeViewDir(p);
                     float2 ripple = 0.0;

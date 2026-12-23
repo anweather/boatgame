@@ -29,7 +29,7 @@ export function countedTrace(pass) {
   return swapped(clouds, /return o;(?=\s*\}\s*$)/, 'o.clouds = float4(BenchSteps, BenchLooks, benchClouds, BenchReads); return o;', "the trace's end");
 }
 
-export const skyLooks = ['cloud-fluff', 'cloud-gold', 'cloud-rim', 'cloud-sea', 'cirrus-combed', 'sunset-blue', 'afterglow', 'moon-silver', 'fog-drifts'], seaLooks = ['sea-blue', 'foam-torn', 'sea-glow'], duskAlone = 'slow-sun';
+export const skyLooks = ['cloud-fluff', 'cloud-gold', 'cloud-rim', 'cloud-sea', 'cirrus-combed', 'sunset-blue', 'afterglow', 'moon-silver', 'fog-drifts'], seaLooks = ['sea-blue', 'foam-torn', 'sea-glow', 'under-clear'], duskAlone = 'slow-sun';
 
 export function looksOf(text) {
   const asked = text.split(',').filter(Boolean).flatMap((l) => (l === 'all' ? [...skyLooks, ...seaLooks] : [l])), strange = asked.filter((l) => ![...skyLooks, ...seaLooks, duskAlone].includes(l));
