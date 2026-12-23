@@ -43,7 +43,7 @@ The guide has one flank hut, a lean-to. **The other three are ours, for the user
 
 ## Floors above the ground, and what one climbs
 
-- The big family's loft: a ladder of poles, a rung every 27 cm. A child stands in it; a grown person kneels.
+- The big family's loft: a ladder of poles, a rung every 27 cm. One stands at the ladder's head; further in a grown person kneels.
 - The store's loft, 2.4 m up, 5.4 m long, its goods under nets: a ladder, a rung every 28 cm; one stands upright in it.
 - The watchers' stage in the hall, 1.05 m up: five log steps of 18.5 cm, 1.5 m wide.
 

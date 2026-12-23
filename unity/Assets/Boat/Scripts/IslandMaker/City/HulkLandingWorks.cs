@@ -183,7 +183,8 @@ public static class HulkLandingWorks
                 up[i, j] = g.turn * Vector3.up;
                 uv[i, j] = new Vector2(Mathf.Clamp(0.5f + 0.5f * x / half, 0.004f, 0.996f), (first + boards * j / (float)strips) / StreetPaint.Across);
             }
-        bool Gone(int j) => gaps && U(n, j, 9815) < 0.06f;
+        bool Rotten(int j) => U(n, j, 9815) < 0.045f;
+        bool Gone(int j) => gaps && j > 0 && j < boards - 1 && Rotten(j) && !Rotten(j - 1);
         g.Of(CityLooks.StreetSkin).Painted(p, up, uv, (_, j) => Gone(j));
         var edge = g.Of(OldPlank);
         var down = g.turn * Vector3.down * thick;
