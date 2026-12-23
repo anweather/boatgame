@@ -1324,58 +1324,29 @@ float4 Rain(float3 d, float jitter, float3 air)
 
 static const float CirrusHeight = 11500.0;
 static const float CirrusGridPeriod = 360000.0;
-static const float StreakRow = 1000.0, StreakCell = 15000.0, StreakShortest = 6000.0, StreakLongest = 30000.0, StreakSlimmest = 10.0, StreakStoutest = 40.0;
-static const float StreakFaintRow = 500.0, StreakFaintCell = 10000.0;
-static const float SheetAcross = 3000.0, SheetAlong = 15000.0, SheetBend = 3000.0, SheetBendSize = 60000.0;
-static const float StreaksFair = 0.75, StreaksFront = 1.0, SheetsFair = 0.45, SheetsFront = 0.8;
-static const float StreakNarrowest = 0.1, StreakWidestFair = 0.6, StreakWidestFront = 0.8, StreakPixels = 1.2;
-static const float StreakTilt = 0.45, StreakBend = 0.08, StreakBreak = 4000.0, StreakTuft = 0.9;
-static const float StreakThreadWidth = 0.13;
-static const float VeilAround = 0.15, VeilAlong = 60000.0, VeilAcross = 12000.0, VeilFair = 0.35, VeilFront = 0.55, VeilStrength = 0.3;
-static const float HookShare = 0.4, HookReach = 1.2, HookFrom = 0.68;
-static const float ClumpAlong = 45000.0, ClumpAcross = 9000.0, ClumpFair = 0.2, ClumpFront = 0.15, FlowAlong = 120000.0, FlowReach = 20000.0;
-static const float CoreFibre = 0.8, CombedLitLeast = 0.7, CombedLitMost = 1.6;
-static const float CoreShare = 0.5, CoreBright = 1.4, ThreadNarrowest = 0.06, ThreadWidest = 0.14, ThreadBright = 1.7;
-static const float RowEmpty = 0.25, VeilKind = 0.3, SheetKind = 0.62, ThreadKind = 0.88, Symmetric = 0.4, TuftShort = 0.3, StreakShortestKept = 4000.0;
-static const float CombedLowGlow = 1.6, CombedLowGlowFocus = 1.5, CombedLowLift = 0.5;
-static const float LowSunCover = 0.5, LowSunThin = 0.6, StrokeCore = 0.6, FrayWide = 0.6, FrayVeil = 0.3, ThreadsFrom = 4.0, CombedWhite = 1.45, HeadCrisp = 5.0, StrokeThreads = 0.75;
+static const float2 WispCell = float2(24000.0, 12000.0), SmallCell = float2(12000.0, 6000.0), SheetCell = float2(30000.0, 20000.0);
+static const float2 WispLong = float2(13000.0, 24000.0), SmallLong = float2(5000.0, 12500.0), SheetLong = float2(40000.0, 54000.0);
+static const float WispHead = 0.11, WispMiddle = 0.25, WispSide = 1.0, WispTurn = 0.17, SheetTurn = 0.05;
+static const float WispRaised = 0.38, WispFall = 0.10, SheetFall = 0.03, WispFallBend = 1.4, WispLeanMost = 1.8, WispBend = 0.09;
+static const float2 WispsShown = float2(0.7, 0.45), SmallShown = float2(0.68, 0.25), SheetsShown = float2(0.35, 0.9);
+static const float2 WispStrength = float2(0.6, 1.0), SmallStrength = float2(0.3, 0.85), SheetStrength = float2(0.7, 1.0);
+static const float2 GroupSize = float2(45000.0, 24000.0), GroupFrom = float2(5.0, 4.0);
+static const float GroupLeast = 0.43, FlowAlong = 120000.0, FlowReach = 16000.0;
+static const float CombedWhite = 1.45, CombedShade = 1.0, CombedDeep = 3.0, CombedSunward = 0.03, CombedLingers = 0.6, CombedEvening = 0.62;
+static const float2 WispTiles = float2(2.0, 6.0);
+static const float WispTails = 8.0, WispSheets = 4.0;
 
+TEXTURE2D(_CirrusWisps); SAMPLER(sampler_CirrusWisps);
 float4 _CirrusGrid;
 static float CirrusLit = 1.0;
+static float CombedLowSun = 0.0;
+static float2 CombedToSun = 0.0;
 
 float WispHash(float2 p)
 {
     p = frac(p * float2(0.1031, 0.1030));
     p += dot(p, p.yx + 33.33);
     return frac((p.x + p.y) * p.x);
-}
-
-float WispNoise(float2 p, float salt)
-{
-    float2 i = floor(p), f = p - i, s = f * f * (3.0 - 2.0 * f);
-    float a = WispHash(i + float2(salt, 0.0)), b = WispHash(i + float2(1.0 + salt, 0.0));
-    float c = WispHash(i + float2(salt, 1.0)), e = WispHash(i + float2(1.0 + salt, 1.0));
-    return lerp(lerp(a, b, s.x), lerp(c, e, s.x), s.y);
-}
-
-float WispThreads(float u, float v, float spacing, float px, float salt, float runLength)
-{
-    float t = v / spacing, i = floor(t), f = t - i;
-    float w = max(StreakThreadWidth, 0.6 * px / spacing);
-    float peak = StreakThreadWidth / w;
-    float lit = 0.0;
-    [unroll] for (int k = -1; k <= 1; k++)
-    {
-        float cell = i + k;
-        float h = WispHash(float2(cell, salt));
-        float run = u / (runLength * (0.5 + h)) + h * 17.0;
-        float rj = floor(run), rf = run - rj;
-        float seg = lerp(WispHash(float2(cell + 0.5, rj + salt)), WispHash(float2(cell + 0.5, rj + 1.0 + salt)), rf * rf * (3.0 - 2.0 * rf));
-        float x = (f - k - 0.15 - 0.7 * h) / w;
-        lit += exp(-x * x) * smoothstep(0.35, 0.8, seg) * (0.55 + 0.45 * frac(h * 7.13));
-    }
-    float shown = saturate(spacing / (px * ThreadsFrom) - 0.4);
-    return lerp(0.3, lit * peak, shown);
 }
 
 float ClumpNoise(float2 p, float2 period)
@@ -1389,136 +1360,133 @@ float ClumpNoise(float2 p, float2 period)
     return lerp(lerp(a, b, s.x), lerp(c, e, s.x), s.y);
 }
 
-float SheetHere(float a, float c, float sheets)
-{
-    float n = Noise2(float2(a / (SheetAlong * 4.0), c / (SheetAcross * 4.0)), 0.53);
-    return smoothstep(1.0 - sheets, 1.0 - sheets + 0.2, n);
-}
-
 float2 CellKey(float2 cell, float along, float row)
 {
     float2 n = float2(CirrusGridPeriod / along, CirrusGridPeriod / row);
     return cell - n * floor(cell / n);
 }
 
-float Streak(float a, float c, float2 cell, float row, float along, float chance, float sheets, float faint, float widest, float px, bool fine, float salt, inout float fibre)
+struct WispSeen
 {
-    float2 key = CellKey(cell, along, row);
-    float h0 = WispHash(key + float2(salt, 0.17));
-    if (h0 >= chance) return 0.0;
-    float h1 = WispHash(key + float2(0.31 + salt, 0.6)), h2 = frac(h1 * 13.71 + 0.37), h3 = frac(h1 * 31.17 + 0.71), h4 = frac(h1 * 57.93 + 0.13), h5 = frac(h1 * 89.31 + 0.53);
-    float h6 = frac(h1 * 123.71 + 0.29), h7 = frac(h1 * 211.37 + 0.61);
-    if (WispHash(float2(key.y, salt + 0.93)) < RowEmpty) return 0.0;
-    bool veilKind = h6 < VeilKind, sheetKind = h6 >= VeilKind && h6 < SheetKind, threadKind = h6 >= SheetKind && h6 < ThreadKind, tuftKind = h6 >= ThreadKind;
-    float len = lerp(StreakShortestKept, StreakLongest, h1 * h1) * lerp(1.0, 0.6, faint) * (tuftKind ? TuftShort : 1.0);
-    float wide = row * (veilKind ? lerp(0.6, 1.0, h2) * widest : sheetKind ? lerp(0.3, 0.7, h2) * widest : threadKind ? lerp(ThreadNarrowest, ThreadWidest, h2) : lerp(0.15, 0.35, h2));
-    float2 centre = float2((cell.x + 0.5 + (h4 - 0.5) * 0.8) * along, (cell.y + 0.5 + (h5 - 0.5) * 0.8) * row);
-    float du = a - centre.x;
-    float u = du / len + 0.5;
-    if (u <= 0.0 || u >= 1.0) return 0.0;
-    float bow = (2.0 * u - 1.0);
-    float hookEnd = h4 < 0.5 ? u : 1.0 - u;
-    float hook = (h3 < HookShare || tuftKind) ? pow(saturate((1.0 - hookEnd - HookFrom) / (1.0 - HookFrom)), 2.0) * HookReach * (frac(h3 * 7.7) < 0.5 ? -1.0 : 1.0) : 0.0;
-    float dv = c - centre.y - du * (h3 - 0.5) * StreakTilt - (h2 - 0.5) * StreakBend * len * (bow * bow - 0.33) - hook * wide;
-    bool symmetric = h7 < Symmetric;
-    float swell = pow(sin(3.14159 * pow(u, symmetric ? 1.0 : lerp(0.6, 1.6, h4))), lerp(0.4, 0.9, h7));
-    float head = symmetric ? 0.0 : h4 < 0.5 ? u : 1.0 - u;
-    float fray = (1.0 - swell) * (1.0 - swell) * (1.0 - head);
-    float halfWide = wide * 0.5 * (0.3 + 0.7 * swell) * (1.0 + FrayWide * fray);
-    float seenHalf = max(halfWide, px * StreakPixels);
-    float r = dv / seenHalf;
-    if (abs(r) > 2.6) return 0.0;
-    if (h0 >= chance * SheetHere((cell.x + 0.5) * along, (cell.y + 0.5) * row, sheets)) return 0.0;
-    float clumped = ClumpNoise(float2(centre.x / ClumpAlong, centre.y / ClumpAcross), float2(CirrusGridPeriod / ClumpAlong, CirrusGridPeriod / ClumpAcross));
-    if (clumped < lerp(ClumpFair, ClumpFront, saturate((chance - StreaksFair) / max(StreaksFront - StreaksFair, 1e-3)))) return 0.0;
-    float broken = smoothstep(0.3, 0.55, WispNoise(float2(du / StreakBreak, h5 * 31.0), 4.1 + salt));
-    float tuft = h5 > StreakTuft ? exp(-pow((u - 0.08) * 9.0, 2.0)) * (0.5 + 0.5 * sin(r * 3.0 + du / (wide * 2.0))) : 0.0;
-    float edge = 1.0;
-    float threads = 0.45;
-    if (fine)
+    float2 lean, away, beside;
+    float pixelAway, pixelBeside, blur;
+};
+
+struct WispKind
+{
+    float2 cell, along, from, strength;
+    float shown, group, salt, turn, fall, bend, first, shapes;
+};
+
+WispKind WispsOf(int n, float thick, float front)
+{
+    WispKind k;
+    k.cell = n < 6 ? WispCell : n < 12 ? SmallCell : SheetCell;
+    k.along = n < 6 ? WispLong : n < 12 ? SmallLong : SheetLong;
+    k.from = n < 12 ? float2(0.12, 0.73) : float2(0.25, 0.6);
+    k.strength = n < 6 ? WispStrength : n < 12 ? SmallStrength : SheetStrength * front;
+    k.shown = n < 6 ? lerp(WispsShown.x, WispsShown.y, thick) : n < 12 ? lerp(SmallShown.x, SmallShown.y, thick) : 1.0;
+    k.group = n < 12 ? GroupLeast : 0.0;
+    k.salt = n < 6 ? 1.37 : n < 12 ? 7.41 : 9.7;
+    k.turn = n < 12 ? WispTurn : SheetTurn;
+    k.fall = n < 12 ? WispFall : SheetFall;
+    k.bend = n < 12 ? WispBend : 0.0;
+    k.first = n < 12 ? 0.0 : WispTails;
+    k.shapes = n < 12 ? WispTails : WispSheets;
+    return k;
+}
+
+float WispTexel(float2 place, float shape, float2 x, float2 y)
+{
+    float2 tile = float2(fmod(shape, WispTiles.x), floor(shape / WispTiles.x));
+    float2 uv = (tile + float2(place.x, place.y * 2.0)) / WispTiles;
+    float2 share = float2(1.0, -2.0) / WispTiles;
+    return SAMPLE_TEXTURE2D_GRAD(_CirrusWisps, sampler_CirrusWisps, float2(uv.x, 1.0 - uv.y), x * share, y * share).r;
+}
+
+float Wisp(float2 p, float2 cell, WispKind kind, WispSeen seen, inout float sunlit)
+{
+    float2 key = CellKey(cell, kind.cell.x, kind.cell.y);
+    if (WispHash(key + float2(kind.salt, 0.17)) >= kind.shown) return 0.0;
+    float h1 = WispHash(key + float2(0.31 + kind.salt, 0.6)), h2 = WispHash(key + float2(0.77 + kind.salt, 0.23));
+    float2 head = (cell + float2(kind.from.x + kind.from.y * h2, 0.2 + 0.6 * frac(h1 * 57.93 + 0.13))) * kind.cell;
+    if (ClumpNoise(head / GroupSize + GroupFrom, CirrusGridPeriod / GroupSize) < kind.group) return 0.0;
+    float longs = kind.along.x * pow(kind.along.y / kind.along.x, h1);
+    float s, c;
+    sincos((frac(h2 * 89.31 + 0.53) - 0.5) * 2.0 * kind.turn, s, c);
+    float2 axis = float2(c, s), across = float2(-s, c) * WispSide;
+    float2 at = float2(dot(p - head, axis), dot(p - head, across)) / longs;
+    float2 lean = float2(dot(seen.lean, axis), dot(seen.lean, across));
+    float fall = kind.fall * pow(saturate(at.x), WispFallBend);
+    fall = kind.fall * pow(saturate(at.x - lean.x * fall), WispFallBend);
+    float2 place = at - lean * fall + float2(WispHead, WispMiddle);
+    float past = saturate(place.x - WispHead);
+    place.y -= kind.bend * frac(h1 * 311.7 + 0.41) * past * past;
+    if (place.x <= 0.0 || place.x >= 1.0 || place.y <= 0.0 || place.y >= 0.5) return 0.0;
+    float2 x = float2(dot(seen.away, axis), dot(seen.away, across)) * seen.pixelAway / longs * seen.blur;
+    float2 y = float2(dot(seen.beside, axis), dot(seen.beside, across)) * seen.pixelBeside / longs * seen.blur;
+    float shape = kind.first + floor(frac(h1 * 131.7 + 0.29) * kind.shapes * 0.9999);
+    float here = WispTexel(place, shape, x, y) * lerp(kind.strength.x, kind.strength.y, frac(h2 * 211.37 + 0.61));
+    float shaded = 0.0;
+    [branch] if (here > 0.0 && CombedLowSun > 0.0)
     {
-        float nu = du / wide, nv = dv / wide, npx = px / wide;
-        threads = WispThreads(nu * 0.25, nv, 1.0 / 7.0, npx, 3.1 + salt, 1.2) * 0.65 + WispThreads(nu * 0.35, nv, 1.0 / 13.0, npx, 7.7 + salt, 0.8) * 0.5;
-        edge = 0.75 + 0.5 * WispNoise(float2(du / (wide * 4.0), r * 1.5 + h2 * 9.0), 2.3 + salt);
+        float2 toward = place + float2(dot(CombedToSun, axis), dot(CombedToSun, across)) * CombedSunward;
+        float deep = WispTexel(clamp(toward, float2(0.001, 0.001), float2(0.999, 0.499)), shape, max(abs(x), float2(CombedSunward, 0.0)), max(abs(y), float2(0.0, CombedSunward)));
+        shaded = CombedLowSun * (1.0 - exp(-CombedDeep * deep));
     }
-    bool cored = !veilKind && frac(h1 * 311.13 + 0.07) < CoreShare;
-    float crisp = threadKind ? HeadCrisp : lerp(2.0, HeadCrisp, head * head * swell);
-    float core = cored ? CoreBright : 0.0;
-    float across = exp(-pow(abs(r) * 0.78, crisp) / edge) * (halfWide / seenHalf) * (1.0 + core * exp(-r * r * 4.0) * swell);
-    float bright = lerp(lerp(0.6, 1.0, h5), lerp(0.3, 0.6, h5), faint) * (veilKind ? 0.6 : threadKind ? ThreadBright : 1.0);
-    float shape = across * (swell * swell + FrayVeil * (1.0 - swell * swell) * sqrt(swell)) * max(broken, tuft);
-    threads = veilKind ? lerp(threads, 0.45, 0.7) : threads;
-    fibre = max(fibre, shape * threads + (cored ? exp(-r * r * 8.0) * swell * CoreFibre : 0.0) + (threadKind ? shape * CoreFibre : 0.0));
-    float frayed = lerp(1.0, 1.8, (1.0 - swell) * (1.0 - swell)) * lerp(1.0, 1.5, saturate(abs(r) - 0.4));
-    return saturate(bright * shape * saturate(lerp(1.0, threads * 1.7, saturate(lerp(StrokeThreads, 1.0, 1.0 - head) * frayed))));
+    sunlit += here * (1.0 - shaded);
+    return here;
 }
 
-float RowShift(float rowAt, float row, float salt)
-{
-    float rows = CirrusGridPeriod / row;
-    return WispHash(float2(rowAt - rows * floor(rowAt / rows), salt + 0.41));
-}
-
-float CombedCirrus(float2 xz, float3 d, bool fine)
+float CombedCirrus(float2 eye, float3 d, bool fine)
 {
     if (d.y < 0.03) return 0.0;
-    float2 along = _CirrusGrid.zw;
-    float a = dot(xz, along) + _CirrusGrid.x, c = dot(xz, float2(-along.y, along.x)) + _CirrusGrid.y;
-    float thick = saturate((_CirrusCover - 0.3) / 0.55);
-    float px = abs(CirrusHeight - _WorldSpaceCameraPos.y) * SkyPixelSpread / max(d.y * d.y, 1e-6);
+    float2 along = _CirrusGrid.zw, side = float2(-along.y, along.x);
+    float thick = saturate((_CirrusCover - 0.3) / 0.55), front = smoothstep(SheetsShown.x, SheetsShown.y, thick);
+    float over = abs(CirrusHeight - _WorldSpaceCameraPos.y) * (1.0 + WispRaised) / (d.y + WispRaised);
+    float2 flat = float2(dot(d.xz, along), dot(d.xz, side));
+    float2 p = float2(dot(eye, along), dot(eye, side)) + _CirrusGrid.xy + flat * over;
     float2 flowPeriod = float2(CirrusGridPeriod / FlowAlong, CirrusGridPeriod / FlowAlong);
-    c += (ClumpNoise(float2(a, c) / FlowAlong + 0.5, flowPeriod) - 0.5) * 2.0 * FlowReach;
-    float lowSun = 1.0 - smoothstep(0.05, 0.3, _SunDirection.y);
-    float sheets = lerp(SheetsFair, SheetsFront, thick) * lerp(1.0, LowSunCover, lowSun);
-    float chance = lerp(StreaksFair, StreaksFront, thick);
-    float widest = lerp(StreakWidestFair, StreakWidestFront, thick) * lerp(1.0, LowSunThin, lowSun);
-    chance *= lerp(1.0, LowSunCover, lowSun);
-    float clear = 1.0, fibre = 0.0, most = 0.0;
-    float3 mostAt = float3(0.0, 0.0, -1.0);
-    float2 home = floor(float2(a / StreakCell, c / StreakRow));
-    float side = frac(c / StreakRow) < 0.5 ? -1.0 : 1.0;
-    [unroll] for (int di = -1; di <= 1; di++)
-    [unroll] for (int dj = 0; dj <= 1; dj++)
+    p.y += (ClumpNoise(p / FlowAlong + 0.5, flowPeriod) - 0.5) * 2.0 * FlowReach;
+    WispSeen seen;
+    seen.away = flat / max(length(flat), 1e-4);
+    seen.beside = float2(-seen.away.y, seen.away.x);
+    seen.lean = seen.away * min(length(flat) / (d.y + WispRaised), WispLeanMost);
+    seen.pixelBeside = over * SkyPixelSpread;
+    seen.pixelAway = seen.pixelBeside * (1.0 + WispRaised * d.y) / (d.y + WispRaised);
+    seen.blur = fine ? 1.0 : 4.0;
+    CombedLowSun = 1.0 - smoothstep(0.02, 0.3, _SunDirection.y);
+    float2 sunFlat = float2(dot(_SunDirection.xz, along), dot(_SunDirection.xz, side));
+    CombedToSun = sunFlat / max(length(sunFlat), 1e-4);
+    float clear = 1.0, sunlit = 0.0, all = 0.0;
+    int count = front > 0.0 ? 21 : 12;
+    [loop] for (int n = 0; n < count; n++)
     {
-        float rowAt = home.y + dj * side;
-        float shift = RowShift(rowAt, StreakRow, 0.0) * StreakCell;
-        float2 cell = float2(floor((a + shift) / StreakCell) + di, rowAt);
-        float s = Streak(a + shift, c, cell, StreakRow, StreakCell, chance, sheets, 0.0, widest, px, false, 0.0, fibre);
-        clear *= 1.0 - s;
-        if (s > most) { most = s; mostAt = float3(cell, 0.0); }
+        WispKind kind = WispsOf(n, thick, front);
+        int m = n < 12 ? n % 6 : n - 12;
+        float2 next = n < 12 ? float2(m % 2 - 1, m / 2 - 1) : float2(m % 3 - 2, m / 3 - 1);
+        float one = Wisp(p, floor(p / kind.cell) + next, kind, seen, sunlit);
+        clear *= 1.0 - one;
+        all += one;
     }
-    float2 faintHome = floor(float2(a / StreakFaintCell, c / StreakFaintRow));
-    float faintSide = frac(c / StreakFaintRow) < 0.5 ? -1.0 : 1.0;
-    [unroll] for (int fi = -1; fi <= 1; fi++)
-    [unroll] for (int fj = 0; fj <= 1; fj++)
-    {
-        float rowAt = faintHome.y + fj * faintSide;
-        float shift = RowShift(rowAt, StreakFaintRow, 5.3) * StreakFaintCell;
-        float2 cell = float2(floor((a + shift) / StreakFaintCell) + fi, rowAt);
-        float s = Streak(a + shift, c, cell, StreakFaintRow, StreakFaintCell, chance, sheets, 1.0, widest, px, false, 5.3, fibre);
-        clear *= 1.0 - s;
-        if (s > most) { most = s; mostAt = float3(cell, 1.0); }
-    }
-    if (fine && mostAt.z >= 0.0)
-    {
-        bool faint = mostAt.z > 0.5;
-        fibre = 0.0;
-        float drawn = Streak(a + RowShift(mostAt.y, faint ? StreakFaintRow : StreakRow, faint ? 5.3 : 0.0) * (faint ? StreakFaintCell : StreakCell), c, mostAt.xy, faint ? StreakFaintRow : StreakRow, faint ? StreakFaintCell : StreakCell, chance, sheets, faint ? 1.0 : 0.0, widest, px, true, faint ? 5.3 : 0.0, fibre);
-        clear = clear / max(1.0 - most, 1e-3) * (1.0 - drawn);
-    }
-    float veil = smoothstep(1.0 - lerp(VeilFair, VeilFront, thick), 1.0, Noise2(float2(a / VeilAlong, c / VeilAcross), 0.83)) * VeilStrength;
-    veil *= smoothstep(lerp(ClumpFair, ClumpFront, thick) - VeilAround, lerp(ClumpFair, ClumpFront, thick) + 0.1, ClumpNoise(float2(a / ClumpAlong, c / ClumpAcross), float2(CirrusGridPeriod / ClumpAlong, CirrusGridPeriod / ClumpAcross)));
-    clear *= 1.0 - veil * lerp(1.0, LowSunCover, lowSun);
-    float density = 1.0 - clear;
-    CirrusLit = lerp(CombedLitLeast, CombedLitMost, saturate(fibre * 1.5)) * (1.0 - 0.2 * saturate(density - 0.6));
-    return density * lerp(0.8, 0.9, thick);
+    CirrusLit = all > 0.0 ? sunlit / all : 1.0;
+    return (1.0 - clear) * 0.97;
+}
+
+float3 CirrusSunlight(float3 d, float3 sun);
+
+float3 CombedLight(float3 d, float3 sun)
+{
+    float3 above = float3(sun.x, sun.y < 0.0 ? sun.y * CombedLingers : sun.y, sun.z);
+    float white = CombedWhite * lerp(1.0, CombedEvening, CombedLowSun);
+    return lerp(_AmbientTop * CombedShade, CirrusSunlight(d, above) * white + _AmbientTop * 0.5, CirrusLit);
 }
 
 float CirrusCover(float3 d, bool fine = true)
 {
     if (d.y < 0.01 || _CirrusCover <= 0.0) return 0.0;
     float t = (CirrusHeight - _WorldSpaceCameraPos.y) / d.y;
-    if (_CirrusCombed > 0.0) return CombedCirrus(_WorldSpaceCameraPos.xz + d.xz * t, d, fine) * smoothstep(0.03, 0.25, d.y);
+    if (_CirrusCombed > 0.0) return CombedCirrus(_WorldSpaceCameraPos.xz, d, fine) * smoothstep(0.03, 0.25, d.y);
     float2 xz = _WorldSpaceCameraPos.xz + d.xz * t + _CloudWind.xz * 2.0 + _CloudBy.xz;
     float3 q = float3(xz.x / 30000.0, 0.37, xz.y / 10000.0);
     float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q, SheetLod(CirrusHeight, d, 10000.0 / 64.0)).r * 0.7
@@ -1537,12 +1505,7 @@ float3 Cirrus(float3 d, float3 sun, float3 sky)
     if (cover <= 0.0) return sky;
     float shaded = lerp(CirrusLit, 1.0, saturate(dot(d, sun) * 1.5 - 0.3));
     float3 lit = CirrusSunlight(d, sun) * shaded + _AmbientTop * 0.5;
-    [branch] if (_CirrusCombed > 0.0)
-    {
-        float lowSun = 1.0 - smoothstep(0.05, 0.3, sun.y);
-        float toward = pow(saturate(dot(normalize(float3(d.x, 0.0, d.z)), normalize(float3(sun.x, 0.0, sun.z))) * 0.5 + 0.5), CombedLowGlowFocus);
-        lit = (lit * CombedWhite + CirrusSunlight(d, sun) * lowSun * (CombedLowGlow * toward + CombedLowLift)) * lerp(1.0, CirrusLit, saturate(dot(d, sun) * 1.5 - 0.3));
-    }
+    [branch] if (_CirrusCombed > 0.0) lit = CombedLight(d, sun);
     return lerp(sky, lit, cover);
 }
 
