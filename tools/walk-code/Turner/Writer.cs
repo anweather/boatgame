@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
@@ -33,7 +34,7 @@ public sealed partial class Writer
         return alone ? "" : string.Concat(m.Parameters.Select(p => "_" + Short(p.Type))) + (m.MethodKind == MethodKind.Conversion ? "_to_" + Short(m.ReturnType) : "");
     }
 
-    static string MethodName(IMethodSymbol m) => m.MethodKind == MethodKind.Constructor ? "$new" + Kinds(m) : (m.IsStatic ? TypeName(m.ContainingType) + "_" : "") + m.Name + Kinds(m);
+    public static string MethodName(IMethodSymbol m) => m.MethodKind == MethodKind.Constructor ? "$new" + Kinds(m) : (m.IsStatic ? TypeName(m.ContainingType) + "_" : "") + m.Name + Kinds(m);
 
     static string StaticField(ISymbol f) => TypeName(f.ContainingType) + "_" + f.Name;
 
@@ -41,7 +42,6 @@ public sealed partial class Writer
 
     public string Whole(INamedTypeSymbol[] asked)
     {
-        using (var said = new StreamReader(typeof(Writer).Assembly.GetManifestResourceStream("runtime.js"))) into.Append(said.ReadToEnd()).Append('\n');
         var classes = new List<INamedTypeSymbol>();
         void Class(INamedTypeSymbol t)
         {
@@ -49,13 +49,27 @@ public sealed partial class Writer
             if (t.BaseType != null && Reached.Ours(t.BaseType)) Class(t.BaseType);
             classes.Add(t);
         }
-        foreach (var t in InOrder(reached.types)) if (!t.IsStatic) Class(t);
+        foreach (var t in InOrder(reached.types)) if (!t.IsStatic && t.TypeKind != TypeKind.Interface) Class(t);
         foreach (var t in classes) Body(t);
         foreach (var m in InOrder(reached.methods.Where(m => m.IsStatic))) Function("function " + MethodName(m), m, "");
         Statics();
         foreach (var t in asked) Handed(t);
-        foreach (var t in InOrder(reached.types)) if (!t.IsStatic && !asked.Contains(t, SymbolEqualityComparer.Default)) Handed(t);
-        return into.ToString();
+        foreach (var t in InOrder(reached.types)) if (!t.IsStatic && t.TypeKind != TypeKind.Interface && !asked.Contains(t, SymbolEqualityComparer.Default)) Handed(t);
+        string text = into.ToString();
+        return Needed(text) + text;
+    }
+
+    static string Needed(string text)
+    {
+        using var said = new StreamReader(typeof(Writer).Assembly.GetManifestResourceStream("runtime.js"));
+        var parts = Regex.Split(said.ReadToEnd().Trim(), @"\n+(?=(?:const|class) \$)").Select(p => (name: Regex.Match(p, @"\$\w+").Value, text: p)).ToArray();
+        var wanted = new HashSet<string>();
+        void Read(string from)
+        {
+            foreach (var p in parts) if (!wanted.Contains(p.name) && Regex.IsMatch(from, Regex.Escape(p.name) + @"(?!\w)") && wanted.Add(p.name)) Read(p.text);
+        }
+        Read(text);
+        return string.Concat(parts.Where(p => wanted.Contains(p.name)).Select(p => p.text + "\n"));
     }
 
     void Handed(INamedTypeSymbol t)
@@ -74,10 +88,11 @@ public sealed partial class Writer
             else if (m.MethodKind == MethodKind.PropertyGet && m.IsStatic) parts.Add($"get {m.AssociatedSymbol.Name}() {{ return {MethodName(m)}(); }}");
             else if (m.IsStatic && m.MethodKind == MethodKind.Ordinary) parts.Add($"{m.Name + Kinds(m)}: {MethodName(m)}");
         }
+        if (!t.IsStatic && !t.InstanceConstructors.Any(c => !c.IsImplicitlyDeclared)) parts.Add($"make: () => new {TypeName(t)}()");
         into.Append($"export const {TypeName(t)}$ = {{ {string.Join(", ", parts)} }};\n");
     }
 
-    static bool NotHeld(ITypeSymbol t) => t.SpecialType is SpecialType.System_Int64 or SpecialType.System_UInt64 or SpecialType.System_Decimal;
+    static bool NotHeld(ITypeSymbol t) => t.SpecialType is SpecialType.System_Decimal;
 
     static bool Same(ISymbol a, ISymbol b) => SymbolEqualityComparer.Default.Equals(a, b);
 
@@ -111,6 +126,8 @@ public sealed partial class Writer
 
     static bool Plain(ITypeSymbol t) => !t.IsValueType || t.SpecialType != SpecialType.None || t.TypeKind == TypeKind.Enum || t is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } n && Plain(n.TypeArguments[0]);
 
+    public static bool Lent(ITypeSymbol t) => t is { IsValueType: true, IsTupleType: false } && !Plain(t) && Reached.Ours(t);
+
     static string Temps(List<string> all) => all.Count == 0 ? "" : $"let {string.Join(", ", all)}; ";
 
     string Temp()
@@ -122,7 +139,7 @@ public sealed partial class Writer
 
     string Parameters(IEnumerable<IParameterSymbol> all) => string.Join(", ", all.Select(p => Local(p.Name)));
 
-    string Copied(IEnumerable<IParameterSymbol> all) => string.Concat(all.Where(p => p.RefKind != RefKind.Out && reached.changed.Contains(p) && !Plain(p.Type)).Select(p => $"{Local(p.Name)} = $copy({Local(p.Name)}); "));
+    string Copied(IEnumerable<IParameterSymbol> all) => string.Concat(all.Where(p => p.RefKind == RefKind.None && reached.changed.Contains(p) && !Plain(p.Type)).Select(p => $"{Local(p.Name)} = $copy({Local(p.Name)}); "));
 
     void Function(string head, IMethodSymbol m, string end)
     {
@@ -162,7 +179,8 @@ public sealed partial class Writer
             if (done.Contains(t)) return;
             if (!doing.Add(t)) { refused.Say(t, "statics that wait for each other"); return; }
             var mine = all.Where(f => Same(f.ContainingType, t)).OrderBy(f => f.DeclaringSyntaxReferences[0].SyntaxTree.FilePath, StringComparer.Ordinal).ThenBy(f => f.DeclaringSyntaxReferences[0].Span.Start).ToArray();
-            foreach (var f in mine) if (reached.bodies.TryGetValue(f, out var body)) foreach (var o in Touched(body, new(SymbolEqualityComparer.Default)).ToArray()) if (!Same(o, t)) Type(o);
+            var begin = reached.begins.GetValueOrDefault((INamedTypeSymbol)t);
+            foreach (var f in begin == null ? mine : mine.Append(begin)) if (reached.bodies.TryGetValue(f, out var body)) foreach (var o in Touched(body, new(SymbolEqualityComparer.Default)).ToArray()) if (!Same(o, t)) Type(o);
             foreach (var f in mine)
             {
                 temps.Push(new());
@@ -170,9 +188,16 @@ public sealed partial class Writer
                 string value = reached.bodies.TryGetValue(f, out var body) ? Value(((ISymbolInitializerOperation)body).Value, f) : Default(type, f.DeclaringSyntaxReferences[0].GetSyntax());
                 into.Append($"{Temps(temps.Pop())}let {StaticField(f)} = {value};\n");
             }
+            if (begin != null)
+            {
+                temps.Push(new());
+                string inside = Statement(((IConstructorBodyOperation)reached.bodies[begin]).BlockBody ?? ((IConstructorBodyOperation)reached.bodies[begin]).ExpressionBody);
+                into.Append($"{{ {Temps(temps.Pop())}{inside}}}\n");
+            }
             done.Add(t);
         }
         foreach (var f in InOrder(all)) Type(f.ContainingType);
+        foreach (var t in InOrder(reached.begins.Keys)) Type(t);
     }
 
     string Say(IOperation o, string what)

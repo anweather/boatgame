@@ -118,10 +118,10 @@ public sealed class PeopleMakeWay
     static Vector2 Heads(float turn)
     {
         float a = turn * Mathf.Deg2Rad;
-        return new Vector2(MathF.Sin(a), MathF.Cos(a));
+        return new Vector2(Mathf.Sin(a), Mathf.Cos(a));
     }
 
-    static float Degrees(Vector2 v) => MathF.Atan2(v.x, v.y) * Mathf.Rad2Deg;
+    static float Degrees(Vector2 v) => Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg;
 
     static bool Moves(WayWho w) => (w & (WayWho.Walker | WayWho.Loaded | WayWho.Stander | WayWho.Child)) != 0 && (w & (WayWho.Sitter | WayWho.Worker | WayWho.Fixed)) == 0;
 
@@ -508,7 +508,7 @@ public sealed class PeopleMakeWay
 
     static Vector2 Turned(Vector2 v, float by)
     {
-        float sin = MathF.Sin(by), cos = MathF.Cos(by);
+        float sin = Mathf.Sin(by), cos = Mathf.Cos(by);
         return new Vector2(v.x * cos + v.y * sin, v.y * cos - v.x * sin);
     }
 
@@ -596,7 +596,7 @@ public sealed class PeopleMakeWay
     }
 
     static readonly float[] turns = { 0f, 0.42f, -0.42f, 0.9f, -0.9f, 1.5f, -1.5f, 2.3f, -2.3f, 3.14f };
-    static readonly float[] sines = Array.ConvertAll(turns, MathF.Sin), cosines = Array.ConvertAll(turns, MathF.Cos);
+    static readonly float[] sines = Array.ConvertAll(turns, Mathf.Sin), cosines = Array.ConvertAll(turns, Mathf.Cos);
 
     Vector2 Chosen(int i, Vector2 wants, WayPlayer[] players, int count)
     {
@@ -711,7 +711,7 @@ public sealed class PeopleMakeWay
         for (int k = 1; k < 7; k++)
         {
             float by = 0.26f * k;
-            Vector2 one = Turned(v, by) * MathF.Cos(by), other = Turned(v, -by) * MathF.Cos(by);
+            Vector2 one = Turned(v, by) * Mathf.Cos(by), other = Turned(v, -by) * Mathf.Cos(by);
             bool first = ground.Clear(s.at + one * dt) >= least, second = ground.Clear(s.at + other * dt) >= least;
             if (first && (!second || Dot(one, s.basis) >= Dot(other, s.basis))) return one;
             if (second) return other;
@@ -727,7 +727,7 @@ public sealed class PeopleMakeWay
         if (speed > 0.2f && (walks || s.round > 0f)) aims = Mathf.Clamp(Mathf.DeltaAngle(s.clock.turn, Degrees(s.vel)), s.round > 0f ? -180f : -60f, s.round > 0f ? 180f : 60f) * Mathf.Clamp01((speed - 0.2f) * 2.5f);
         else if (s.player >= 0 && s.seen && (s.waits || Long(s.off) > 0.12f) && Moves(s.clock.who)) aims = Mathf.Clamp(Mathf.DeltaAngle(s.clock.turn, Degrees(Flat(players[s.player].at) - s.at)), -38f, 38f);
         if (walks && pace > 0.05f && Long(s.vel - s.basis) < 0.02f) aims = 0f;
-        float ease = 1f - MathF.Exp(-dt / 0.2f), step = Mathf.DeltaAngle(s.turned, aims) * ease;
+        float ease = 1f - Mathf.Exp(-dt / 0.2f), step = Mathf.DeltaAngle(s.turned, aims) * ease;
         s.turned = Mathf.DeltaAngle(0f, s.turned + Mathf.Clamp(step, -260f * dt, 260f * dt));
         if (aims == 0f && MathF.Abs(s.turned) < 0.2f) s.turned = 0f;
         float strides = Mathf.Clamp01(speed / 0.5f);

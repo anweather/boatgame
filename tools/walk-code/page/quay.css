@@ -1,8 +1,0 @@
-/* The quay's page: the town over the whole window, the plan from above in a corner, one line of words. */
-html, body { margin: 0; height: 100%; overflow: hidden; background: #22303a; color: #f4ecd8; font: 15px/1.4 system-ui, sans-serif; }
-canvas { position: fixed; touch-action: none; }
-#view, #over { inset: 0; width: 100%; height: 100%; }
-#over { pointer-events: none; }
-#above { right: 12px; top: 12px; width: 200px; height: 200px; border-radius: 8px; background: rgba(16, 22, 28, 0.72); }
-#said { position: fixed; left: 12px; bottom: 12px; margin: 0; padding: 6px 10px; border-radius: 6px; background: rgba(16, 22, 28, 0.72); max-width: min(34em, calc(100% - 44px)); }
-#walks { position: fixed; left: 12px; top: 12px; padding: 8px 12px; border: 0; border-radius: 6px; background: #f4ecd8; color: #22303a; font: inherit; }

@@ -26,12 +26,12 @@ public sealed partial class Writer
             case IVariableDeclarationGroupOperation g: return string.Concat(g.Declarations.Select(Statement));
             case IVariableDeclarationOperation d: return string.Concat(d.Declarators.Select(v => Declared(v, d)));
             case ILocalFunctionOperation f:
-                if (f.Symbol.IsGenericMethod || f.Symbol.IsAsync || f.Symbol.Parameters.Any(p => p.RefKind == RefKind.Ref)) return Say(f, "a local function of an odd kind");
+                if (f.Symbol.IsGenericMethod || f.Symbol.IsAsync) return Say(f, "a local function of an odd kind");
                 return $"const {Local(f.Symbol.Name)} = {Arrow(f.Symbol, f.Body)};\n";
-            case IReturnOperation r: return r.ReturnedValue == null ? "return;\n" : $"return {Returned(r.ReturnedValue)};\n";
+            case IReturnOperation r: return r.ReturnedValue == null ? "return;\n" : r.ReturnedValue.Syntax.Parent is RefExpressionSyntax ? $"return {Expression(r.ReturnedValue)};\n" : $"return {Returned(r.ReturnedValue)};\n";
             case IConditionalOperation c: return $"if ({Expression(c.Condition)}) {Block(c.WhenTrue)}{(c.WhenFalse == null ? "" : " else " + Block(c.WhenFalse))}";
             case IForLoopOperation l:
-                Captured(l, l.Syntax, l.Locals);
+                Captured(l, l.Syntax, l.Locals.Where(v => v.DeclaringSyntaxReferences[0].GetSyntax() is not VariableDeclaratorSyntax));
                 return $"{{ {Hoisted(l.Locals)}{string.Concat(l.Before.Select(Statement))}for (; {(l.Condition == null ? "" : Expression(l.Condition))}; {string.Join(", ", l.AtLoopBottom.Select(b => Bare(((IExpressionStatementOperation)b).Operation)))}) {Block(l.Body)}}}\n";
             case IWhileLoopOperation w:
                 Captured(w, w.Syntax, w.Locals);
@@ -54,6 +54,17 @@ public sealed partial class Writer
         if (locals.Any(l => held.Contains(l, SymbolEqualityComparer.Default))) refused.Say(at, "a loop's own variable kept by a lambda");
     }
 
+    string Loan(IOperation from)
+    {
+        if (from is ILocalReferenceOperation { Local.IsRef: true } or IParameterReferenceOperation { Parameter.RefKind: RefKind.Ref } && !Lent(from.Type)) return Expression(from)[..^2];
+        if (from is IInvocationOperation { TargetMethod.ReturnsByRefReadonly: true }) return Expression(from);
+        if (from is not (IArrayElementReferenceOperation or ILocalReferenceOperation or IParameterReferenceOperation or IFieldReferenceOperation)) return Say(from, $"a ref to {from.Kind}");
+        if (Lent(from.Type)) return Expression(from);
+        if (from is IArrayElementReferenceOperation { Indices.Length: 1 } e) return $"$lends({Expression(e.ArrayReference)}, {Expression(e.Indices[0])})";
+        if (from is IFieldReferenceOperation { Field.IsStatic: false } f) return $"$lends({Expression(f.Instance)}, '{Part(f.Field)[1..]}', true)";
+        return $"{{ get v() {{ return {Expression(from)}; }}, set v($q) {{ {Assign(from, "$q")}; }} }}";
+    }
+
     string Returned(IOperation v)
     {
         bool own = v is ILocalReferenceOperation && !Whole(v).DescendantsAndSelf().Any(o => o is IAnonymousFunctionOperation or ILocalFunctionOperation);
@@ -69,8 +80,8 @@ public sealed partial class Writer
     string Declared(IVariableDeclaratorOperation v, IVariableDeclarationOperation d)
     {
         if (v.Symbol.IsConst) return "";
-        if (v.Symbol.IsRef) return Say(v, "a ref local");
         var first = v.Initializer ?? d.Initializer;
+        if (v.Symbol.IsRef) return $"let {Local(v.Symbol.Name)} = {Loan(first.Value)};\n";
         return $"let {Local(v.Symbol.Name)} = {(first == null ? Default(v.Symbol.Type, v.Syntax) : Value(first.Value, v.Symbol))};\n";
     }
 
@@ -86,7 +97,8 @@ public sealed partial class Writer
             case "[]" or "System.Collections.Generic.List<T>" or "System.Collections.Generic.IReadOnlyList<T>": break;
             case "string": from = $"$chars({from})"; break;
             case "System.Collections.Generic.HashSet<T>": from += ".keys()"; break;
-            case "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Generic.Dictionary<TKey, TValue>.ValueCollection" or "System.Collections.Generic.Dictionary<TKey, TValue>.KeyCollection": break;
+            case "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>" or "System.Collections.Generic.SortedDictionary<TKey, TValue>" or "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Generic.Dictionary<TKey, TValue>.ValueCollection" or "System.Collections.Generic.Dictionary<TKey, TValue>.KeyCollection": break;
+            case "System.Collections.Generic.IEnumerable<T>" when over is IPropertyReferenceOperation { Property.Name: "Keys" or "Values", Instance: { } table } && Whose(table.Type) == "Dictionary": break;
             default: return Say(over, $"foreach over {type}");
         }
         string one = null;
@@ -109,6 +121,7 @@ public sealed partial class Writer
 
     string Switch(ISwitchOperation s)
     {
+        if (s.Cases.Any(c => c.Clauses.Any(k => k is IPatternCaseClauseOperation))) return Chosen(s);
         var all = new StringBuilder($"switch ({Expression(s.Value)}) {{ {Hoisted(s.Locals)}\n");
         foreach (var c in s.Cases)
         {
@@ -122,5 +135,24 @@ public sealed partial class Writer
             all.Append($"{{ {Hoisted(c.Locals)}{string.Concat(c.Body.Select(Statement))}}}\n");
         }
         return all.Append("}\n").ToString();
+    }
+
+    string Chosen(ISwitchOperation s)
+    {
+        string held = Temp(), names = string.Join(", ", s.Cases.SelectMany(c => c.Locals).Where(l => !l.IsConst).Select(l => Local(l.Name)).Distinct());
+        var all = new StringBuilder($"{{ {(names == "" ? "" : $"let {names}; ")}{held} = {Expression(s.Value)}; switch (true) {{ {Hoisted(s.Locals)}\n");
+        foreach (var c in s.Cases)
+        {
+            foreach (var k in c.Clauses)
+                all.Append(k switch
+                {
+                    IPatternCaseClauseOperation p => $"case !!({Pattern(p.Pattern, held)}{(p.Guard == null ? "" : $" && {Expression(p.Guard)}")}): ",
+                    ISingleValueCaseClauseOperation v => $"case {held} === {Expression(v.Value)}: ",
+                    IDefaultCaseClauseOperation => "default: ",
+                    _ => Say(k, "a switch of an odd kind"),
+                });
+            all.Append($"{{ {string.Concat(c.Body.Select(Statement))}}}\n");
+        }
+        return all.Append("} }\n").ToString();
     }
 }

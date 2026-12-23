@@ -1,0 +1,4 @@
+/* The sea's own page: one canvas over the whole window, one line of words. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #22303a; color: #f4ecd8; font: 15px/1.4 system-ui, sans-serif; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+#said { position: fixed; left: 12px; bottom: 12px; margin: 0; padding: 6px 10px; border-radius: 6px; background: rgba(16, 22, 28, 0.72); max-width: min(34em, calc(100% - 44px)); }

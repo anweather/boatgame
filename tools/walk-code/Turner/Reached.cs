@@ -17,15 +17,20 @@ public sealed class Reached
     readonly HashSet<ISymbol> seen = new(SymbolEqualityComparer.Default), changing = new(SymbolEqualityComparer.Default);
     readonly Dictionary<SyntaxTree, SemanticModel> models = new();
     readonly Queue<ISymbol> left = new();
+    readonly HashSet<IMethodSymbol> promised = new(SymbolEqualityComparer.Default);
+    public readonly HashSet<ISymbol> lent = new(SymbolEqualityComparer.Default);
+    public readonly Dictionary<INamedTypeSymbol, IMethodSymbol> begins = new(SymbolEqualityComparer.Default);
 
     public Reached(CSharpCompilation all, Refused refused) => (this.all, this.refused) = (all, refused);
 
     public static bool Ours(ISymbol s) => s != null && s.OriginalDefinition.DeclaringSyntaxReferences.Length > 0;
 
-    public void Ask(INamedTypeSymbol type)
+    public void Ask(INamedTypeSymbol type, string[] only)
     {
+        foreach (string name in only) if (type.GetMembers(name).Length == 0) throw new Exception($"{type.Name} has no {name}");
         foreach (var m in type.GetMembers())
         {
+            if (only.Length > 0 && !only.Contains(m.Name) && m is not IFieldSymbol { IsConst: true } and not IMethodSymbol { MethodKind: MethodKind.Constructor }) continue;
             if (m.DeclaredAccessibility != Accessibility.Public || m.IsImplicitlyDeclared) continue;
             if (m is IMethodSymbol { MethodKind: MethodKind.Ordinary or MethodKind.Constructor } or IPropertySymbol or IFieldSymbol) Add(m);
         }
@@ -41,7 +46,17 @@ public sealed class Reached
 
     public void Run()
     {
-        while (left.Count > 0) One(left.Dequeue());
+        do
+        {
+            while (left.Count > 0) One(left.Dequeue());
+            foreach (var m in promised)
+                foreach (var t in types.ToArray())
+                    if (t.TypeKind != TypeKind.Interface && t.FindImplementationForInterfaceMember(m) is IMethodSymbol own)
+                    {
+                        if (Writer.MethodName(own) != Writer.MethodName(m)) refused.Say(own, "an interface's method under another name");
+                        Add(own.AssociatedSymbol ?? own);
+                    }
+        } while (left.Count > 0);
         for (int was = -1; was != changed.Count + changing.Count;)
         {
             was = changed.Count + changing.Count;
@@ -65,11 +80,14 @@ public sealed class Reached
         switch (s)
         {
             case INamedTypeSymbol t:
-                if (t.TypeKind == TypeKind.Interface) { refused.Say(t, "an interface of its own"); return; }
                 if (t.IsRecord) refused.Say(t, "a record");
                 if (t.BaseType != null && Ours(t.BaseType)) Holds(t.BaseType);
                 if (t.BaseType != null && !Ours(t.BaseType) && t.BaseType.SpecialType is not (SpecialType.System_Object or SpecialType.System_ValueType)) refused.Say(t, $"built on {t.BaseType.ToDisplayString()}");
-                if (t.StaticConstructors.Any(c => !c.IsImplicitlyDeclared)) refused.Say(t, "a static constructor");
+                if (t.StaticConstructors.FirstOrDefault(c => !c.IsImplicitlyDeclared) is { } begin)
+                {
+                    begins[t] = begin;
+                    Read(begin, begin.DeclaringSyntaxReferences[0].GetSyntax());
+                }
                 types.Add(t);
                 break;
             case IFieldSymbol f:
@@ -79,7 +97,7 @@ public sealed class Reached
                 if (f.DeclaringSyntaxReferences[0].GetSyntax() is VariableDeclaratorSyntax { Initializer: { } first }) Read(f, first);
                 break;
             case IPropertySymbol p:
-                if (Auto(p))
+                if (p.ContainingType.TypeKind != TypeKind.Interface && Auto(p))
                 {
                     kept.Add(p);
                     if (p.Type.IsValueType) Holds(p.Type);
@@ -93,9 +111,15 @@ public sealed class Reached
                 break;
             case IMethodSymbol m:
                 if (m.AssociatedSymbol is IPropertySymbol own && Auto(own)) { Add(own); return; }
+                if (m.ContainingType.TypeKind == TypeKind.Interface)
+                {
+                    if (m.IsStatic || !m.IsAbstract) refused.Say(m, "an interface's method with a body");
+                    promised.Add(m);
+                    return;
+                }
                 if (m.IsAbstract || m.IsVirtual || m.IsOverride && m.ContainingType.IsReferenceType) { refused.Say(m, "a virtual or abstract method"); return; }
                 if (m.IsAsync) refused.Say(m, "async");
-                if (m.Parameters.Any(p => p.RefKind is RefKind.Ref) || m.RefKind != RefKind.None) { refused.Say(m, "a ref"); return; }
+                if (m.RefKind == RefKind.Ref || m.RefKind == RefKind.RefReadOnly && !Writer.Lent(m.ReturnType)) { refused.Say(m, "a ref handed back"); return; }
                 methods.Add(m);
                 if (m.ReturnType.IsValueType) Holds(m.ReturnType);
                 Read(m, m.DeclaringSyntaxReferences[0].GetSyntax());
@@ -128,6 +152,7 @@ public sealed class Reached
             case ICompoundAssignmentOperation a: Add(a.OperatorMethod); break;
             case IConversionOperation v: Add(v.OperatorMethod); break;
             case IDefaultValueOperation d: Holds(d.Type); break;
+            case ICoalesceAssignmentOperation: break;
             case IVariableDeclaratorOperation l when l.Symbol.Type.IsValueType: Holds(l.Symbol.Type); break;
             case IArrayCreationOperation y when y.Type is IArrayTypeSymbol { ElementType: { IsValueType: true } e }: Holds(e); break;
         }
@@ -139,12 +164,38 @@ public sealed class Reached
         {
             case ISimpleAssignmentOperation a: Inside(owner, a.Target); break;
             case ICompoundAssignmentOperation a: Inside(owner, a.Target); break;
+            case ICoalesceAssignmentOperation a: Inside(owner, a.Target); break;
             case IIncrementOrDecrementOperation a: Inside(owner, a.Target); break;
             case IDeconstructionAssignmentOperation d when d.Target is ITupleOperation t: foreach (var e in t.Elements) Inside(owner, e); break;
             case IArgumentOperation { Parameter.RefKind: RefKind.Out } a: Inside(owner, a.Value); break;
+            case IArgumentOperation { Parameter.RefKind: RefKind.In } a when IsChanged(a.Value): changed.Add(a.Parameter); break;
+            case IArgumentOperation { Parameter.RefKind: RefKind.Ref } a: Lends(owner, a.Value); break;
+            case IVariableDeclaratorOperation { Symbol.IsRef: true, Initializer.Value: { } from } r:
+                Lends(owner, from);
+                changed.Add(r.Symbol);
+                break;
             case IInvocationOperation i when i.Instance?.Type is { IsValueType: true } && changing.Contains(i.TargetMethod): Changed(owner, i.Instance); break;
         }
     }
+
+    void Lends(ISymbol owner, IOperation from)
+    {
+        Inside(owner, from);
+        Changed(owner, from);
+        if (from is IArrayElementReferenceOperation e) lent.Add(all.CreateArrayTypeSymbol(e.Type));
+        else if (from is IFieldReferenceOperation f) lent.Add(f.Field);
+        else if (from is ILocalReferenceOperation l) lent.Add(l.Local);
+        else if (from is IParameterReferenceOperation p) lent.Add(p.Parameter);
+    }
+
+    public bool IsLent(IOperation at) => at switch
+    {
+        IArrayElementReferenceOperation e => lent.Contains(all.CreateArrayTypeSymbol(e.Type)),
+        IFieldReferenceOperation f => lent.Contains(f.Field),
+        ILocalReferenceOperation l => l.Local.IsRef || lent.Contains(l.Local),
+        IParameterReferenceOperation p => p.Parameter.RefKind == RefKind.Ref || lent.Contains(p.Parameter),
+        _ => false,
+    };
 
     void Inside(ISymbol owner, IOperation target)
     {
@@ -162,6 +213,7 @@ public sealed class Reached
                 break;
             case ILocalReferenceOperation l: changed.Add(l.Local); break;
             case IParameterReferenceOperation p: changed.Add(p.Parameter); break;
+            case IInvocationOperation { TargetMethod.ReturnsByRefReadonly: true } i: changed.Add(i.TargetMethod); break;
             case IFieldReferenceOperation f: changed.Add(f.Field.CorrespondingTupleField ?? f.Field); if (f.Instance is { Type.IsValueType: true }) Changed(owner, f.Instance); break;
             case IArrayElementReferenceOperation e: changed.Add(all.CreateArrayTypeSymbol(e.Type)); break;
         }
@@ -176,6 +228,7 @@ public sealed class Reached
         IFieldReferenceOperation f => changed.Contains(f.Field.CorrespondingTupleField ?? f.Field) || f.Instance is { Type.IsValueType: true } && IsChanged(f.Instance),
         IArrayElementReferenceOperation e => changed.Contains(all.CreateArrayTypeSymbol(e.Type)),
         IInstanceReferenceOperation i => changed.Contains(i.Type),
+        IInvocationOperation { TargetMethod.ReturnsByRefReadonly: true } => true,
         IConversionOperation c => IsChanged(c.Operand),
         _ => false,
     };

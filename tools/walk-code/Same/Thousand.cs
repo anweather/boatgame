@@ -108,11 +108,9 @@ public static class Thousand
         for (int n = 0; n < Steps; n++)
         {
             float metres = 0.8f + n * 0.004f;
-            var block = WordsLaid.Of(lines[n % lines.Length], WordsLaid.WideAt(metres), Goes, n % 2 == 1);
+            var block = WordsLaid.Of(lines[n % lines.Length], 6f + n % 13, Goes);
             var last = block.letters[block.letters.Count - 1];
-            var head = new Vector3(n * 0.01f, 1.6f, metres);
-            var (at, turn) = WordsLaid.Stand(head, new Vector3(0.3f, 1.55f, -0.2f), WordsLaid.LeftOf(head, Vector3.up, Vector3.forward), n * 0.005f);
-            foreach (float v in new[] { block.wide, block.high, block.lines, last.x, last.y, last.word, at.x, at.y, at.z, turn.x, turn.y, turn.z, turn.w }) all.Add(v);
+            foreach (float v in new[] { block.wide, block.High, block.lines, block.uneven, last.x, last.row, last.word, WordsLaid.CapitalAt(metres, 0.6f, n % 4), WordsLaid.Lasts(lines[n % lines.Length], metres), WordsLaid.Needs(metres * 0.3f, 0.8f, n % 3) }) all.Add(v);
         }
         return all;
     }
@@ -123,6 +121,8 @@ public static class Thousand
         all.AddRange(Strode());
         all.AddRange(Said());
         all.AddRange(Corners.All());
+        all.AddRange(Learnt.All());
+        all.AddRange(Rules.All());
         return all;
     }
 }

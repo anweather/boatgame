@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 
-// Turns the game's plain C# into one JavaScript module for the page. Usage: turner <repository> <out.js> <type>... [--with <file.cs>]... [--stay]. It reads the very files under unity/Assets/Boat/Scripts and core/UnityMath, writes only what the asked types reach, and refuses, by file and line, whatever it does not know. With --stay it keeps everything read, and turns again for each path of a changed file it is told, a line each.
+// Turns the game's plain C# into one JavaScript module for the page. Usage: turner <repository> <out.js> <type[:member,member]>... [--with <file.cs>]... [--stay]. It reads the very files under unity/Assets/Boat/Scripts and core/UnityMath, writes only what the asked types reach, and refuses, by file and line, whatever it does not know. With --stay it keeps everything read, and turns again for each path of a changed file it is told, a line each.
 var stay = args.Contains("--stay");
 var with = args.Select((a, i) => a == "--with" ? Path.GetFullPath(args[i + 1]) : null).Where(f => f != null).ToArray();
 var rest = args.Where((a, i) => !a.StartsWith("--") && (i == 0 || args[i - 1] != "--with")).ToArray();
@@ -30,8 +30,8 @@ string Turn()
 {
     var refused = new Refused();
     var reached = new Reached(all, refused);
-    var types = asked.Select(a => all.GetTypeByMetadataName(a) ?? throw new Exception($"no type {a} in the files read")).ToArray();
-    foreach (var t in types) reached.Ask(t);
+    var types = asked.Select(a => all.GetTypeByMetadataName(a.Split(':')[0]) ?? throw new Exception($"no type {a} in the files read")).ToArray();
+    for (int i = 0; i < types.Length; i++) reached.Ask(types[i], asked[i].Contains(':') ? asked[i].Split(':')[1].Split(',') : Array.Empty<string>());
     reached.Run();
     string text = new Writer(reached, refused).Whole(types);
     bool fine = refused.all.Count == 0;

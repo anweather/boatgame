@@ -24,6 +24,7 @@ public sealed partial class Writer
             case bool b: return b ? "true" : "false";
             case string s: return JsonSerializer.Serialize(s);
             case char c: return ((int)c).ToString();
+            case long or ulong: return v is < 0L ? $"({v}n)" : $"{v}n";
             case int or uint or byte or sbyte or short or ushort: return Number(Convert.ToDouble(v));
             default:
                 refused.Say(at, $"a {v.GetType().Name} number");
@@ -37,6 +38,7 @@ public sealed partial class Writer
         if (t is INamedTypeSymbol { IsTupleType: true } tuple) return $"[{string.Join(", ", tuple.TupleElements.Select(e => Default(e.Type, at)))}]";
         var k = Kind(t);
         if (k == SpecialType.System_Boolean) return "false";
+        if (Long(k)) return "0n";
         if (k is SpecialType.System_Single or SpecialType.System_Double or SpecialType.System_UInt32 || Small(k)) return "0";
         if (Reached.Ours(t) && t is INamedTypeSymbol { IsGenericType: false } n) return $"new {TypeName(n)}()";
         refused.Say(at, $"a {t.ToDisplayString()}");
@@ -76,8 +78,11 @@ public sealed partial class Writer
         if (o.ConstantValue.HasValue) return Constant(o.ConstantValue.Value, o.Type, o.Syntax);
         switch (o)
         {
-            case ILocalReferenceOperation l: return Local(l.Local.Name);
-            case IParameterReferenceOperation p: return Local(p.Parameter.Name) + (p.Parameter.RefKind == RefKind.Out ? ".v" : "");
+            case ILocalReferenceOperation l: return Local(l.Local.Name) + (l.Local.IsRef && !Lent(l.Type) ? ".v" : "");
+            case IParameterReferenceOperation p: return Local(p.Parameter.Name) + (p.Parameter.RefKind == RefKind.Out || p.Parameter.RefKind == RefKind.Ref && !Lent(p.Type) ? ".v" : "");
+            case IImplicitIndexerReferenceOperation { Argument: IUnaryOperation { OperatorKind: UnaryOperatorKind.Hat } back } x when Whose(x.Instance.Type) is "List" or "string": return $"$back({Expression(x.Instance)}, {Expression(back.Operand)}, {(Whose(x.Instance.Type) == "string" ? "$code" : "$at")})";
+            case IArrayElementReferenceOperation { Indices.Length: 1 } e when e.Indices[0] is IUnaryOperation { OperatorKind: UnaryOperatorKind.Hat } back: return $"$back({Expression(e.ArrayReference)}, {Expression(back.Operand)}, $at)";
+            case ICoalesceAssignmentOperation c: return Twice(c.Target) ? $"({Expression(c.Target)} ?? {Assign(c.Target, Value(c.Value, Target(c.Target)))})" : "null";
             case IInstanceReferenceOperation i: return i.ReferenceKind == InstanceReferenceKind.ImplicitReceiver ? made.Peek() : i.ReferenceKind == InstanceReferenceKind.ContainingTypeInstance ? "this" : Say(o, "a pattern of an odd kind");
             case IFieldReferenceOperation f: return Field(f);
             case IPropertyReferenceOperation p: return Property(p);
@@ -140,7 +145,7 @@ public sealed partial class Writer
     string Handed(IMethodReferenceOperation r)
     {
         if (r.Method.MethodKind == MethodKind.LocalFunction) return Local(r.Method.Name);
-        if (!Reached.Ours(r.Method)) return r.Method.ToDisplayString() == "char.IsLetter(char)" ? "$letter" : Say(r, $"{r.Method.ToDisplayString()} handed on");
+        if (!Reached.Ours(r.Method)) return r.Method.ToDisplayString() == "char.IsLetter(char)" ? "$letter" : r.Method.ContainingType.ToDisplayString() == "System.MathF" && r.Method.Parameters.Length == 1 && sums.Contains(r.Method.Name) ? $"((v) => $f(Math.{r.Method.Name.ToLowerInvariant()}(v)))" : Say(r, $"{r.Method.ToDisplayString()} handed on");
         if (r.Method.IsStatic) return MethodName(r.Method);
         string t = Temp();
         return $"({t} = {Expression(r.Instance)}, {t}.{MethodName(r.Method)}.bind({t}))";
@@ -165,13 +170,14 @@ public sealed partial class Writer
 
     string Assign(IOperation to, string value)
     {
+        if (Lent(to.Type) && reached.IsLent(to)) return $"{Expression(to)}.$set({value})";
         switch (to)
         {
             case ILocalReferenceOperation or IParameterReferenceOperation or IFieldReferenceOperation: return $"({Expression(to)} = {value})";
             case IInstanceReferenceOperation: return $"this.$set({value})";
             case IDeclarationExpressionOperation d: return Assign(d.Expression, value);
             case IDiscardOperation: return value;
-            case IArrayElementReferenceOperation { Indices.Length: 1 } e: return $"$put({Expression(e.ArrayReference)}, {Expression(e.Indices[0])}, {value})";
+            case IArrayElementReferenceOperation { Indices.Length: 1 } e when e.Indices[0].Type.SpecialType == SpecialType.System_Int32: return $"$put({Expression(e.ArrayReference)}, {Expression(e.Indices[0])}, {value})";
             case IPropertyReferenceOperation p:
                 if (!Reached.Ours(p.Property)) return PutElsewhere(p, value);
                 if (Reached.Auto(p.Property)) return p.Property.IsStatic ? $"({StaticField(p.Property)} = {value})" : $"({Expression(p.Instance)}.{p.Property.Name} = {value})";
@@ -181,7 +187,7 @@ public sealed partial class Writer
         }
     }
 
-    static bool Simple(IOperation o) => o == null || o.ConstantValue.HasValue || o is ILocalReferenceOperation or IParameterReferenceOperation or IInstanceReferenceOperation || o is IFieldReferenceOperation f && Simple(f.Instance) || o is IBinaryOperation { OperatorMethod: null } b && Simple(b.LeftOperand) && Simple(b.RightOperand);
+    static bool Simple(IOperation o) => o == null || o.ConstantValue.HasValue || o is IDefaultValueOperation || o is IConversionOperation { OperatorMethod: null } v && Simple(v.Operand) || o is ILocalReferenceOperation or IParameterReferenceOperation or IInstanceReferenceOperation || o is IFieldReferenceOperation f && Simple(f.Instance) || o is IBinaryOperation { OperatorMethod: null } b && Simple(b.LeftOperand) && Simple(b.RightOperand);
 
     bool Twice(IOperation target)
     {
@@ -220,7 +226,7 @@ public sealed partial class Writer
         var type = i.Target.Type;
         string was = alone || !i.IsPostfix ? null : Temp(), from = was ?? Expression(i.Target);
         var wide = Promoted(type);
-        string now = Cast(Sum(i.Kind == OperationKind.Increment ? BinaryOperatorKind.Add : BinaryOperatorKind.Subtract, wide, from, "1", i.Target, null, i.IsChecked, i), wide, type, i);
+        string now = Cast(Sum(i.Kind == OperationKind.Increment ? BinaryOperatorKind.Add : BinaryOperatorKind.Subtract, wide, from, Long(Kind(wide)) ? "1n" : "1", i.Target, null, i.IsChecked, i), wide, type, i);
         return was == null ? Assign(i.Target, now) : $"({was} = {Expression(i.Target)}, {Assign(i.Target, now)}, {was})";
     }
 
@@ -297,6 +303,6 @@ public sealed partial class Writer
         var k = o.Type == null ? SpecialType.System_String : o.Type.SpecialType;
         if (k == SpecialType.System_String) return o.ConstantValue.HasValue ? Expression(o) : $"({Expression(o)} ?? '')";
         if (k == SpecialType.System_Char) return $"$char({Expression(o)})";
-        return k is SpecialType.System_Int32 or SpecialType.System_UInt32 or SpecialType.System_Byte ? $"String({Expression(o)})" : Say(o, $"a {o.Type.ToDisplayString()} written as words");
+        return Long(k) || k is SpecialType.System_Int32 or SpecialType.System_UInt32 or SpecialType.System_Byte ? $"String({Expression(o)})" : Say(o, $"a {o.Type.ToDisplayString()} written as words");
     }
 }
