@@ -82,7 +82,7 @@ public sealed class DayPart
     public Vector2 At(float hour)
     {
         if (!Walking || path == null || path.Count < 2) return at;
-        float t = to > from ? Mathf.Clamp01((hour - from) / (to - from)) : 1f;
+        float begun = WalkedTime.Clock(from), t = to > from ? Mathf.Clamp01((WalkedTime.Clock(hour) - begun) / (WalkedTime.Clock(to) - begun)) : 1f;
         float m = t * Metres;
         int lo = 0, hi = along.Length - 1;
         while (hi - lo > 1)

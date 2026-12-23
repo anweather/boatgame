@@ -4,7 +4,7 @@
 #define BOAT_CLOUD_GOLD
 
 static const float3 GoldLight = float3(1.0, 0.5, 0.13);
-static const float GoldShoulder = 0.62, GoldShoulderSpan = 0.3;
+static const float GoldShoulder = 0.62, GoldShoulderSpan = 0.3, GoldTakesOver = 0.5;
 static const float GoldStormFrom = 0.16, GoldStormGone = 0.36, GoldStormyFrom = 0.02, GoldStormyGone = 0.15;
 
 float3 Golden(float3 c, float gold)

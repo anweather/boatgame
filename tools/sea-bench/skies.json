@@ -1,0 +1,13 @@
+{
+ "film": {"seed": 1, "world": 2732, "weather": "humidity=0.44,wind=1.6", "month": "0.02"},
+ "open": {"seed": 16, "world": 4150},
+ "open-damp": {"seed": 1, "world": 550},
+ "broken": {"seed": 4, "world": 2950},
+ "broken-damp": {"seed": 8, "world": 4150},
+ "grey": {"seed": 13, "world": 2950},
+ "low-grey": {"seed": 18, "world": 4750},
+ "storm": {"seed": 1, "world": 2950},
+ "storm-near": {"seed": 6, "world": 2950},
+ "fog": {"seed": 14, "world": 4150},
+ "rain": {"seed": 9, "world": 4150}
+}
