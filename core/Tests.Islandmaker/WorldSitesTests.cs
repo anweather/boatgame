@@ -252,4 +252,16 @@ public class WorldSitesTests
             Assert.That(FirstCity(seed, 35f), Is.EqualTo(0), $"seed {seed}: the medium island 35 km nearer");
         }
     }
+
+    [Test]
+    public void SquaresApartAreCountedTheShortWayRoundTheWorld()
+    {
+        int Apart(int ax, int ay, int bx, int by) => WorldSites.Apart(new Vector2Int(ax, ay), new Vector2Int(bx, by));
+        Assert.AreEqual(3, Apart(2, 0, 5, 1));
+        Assert.AreEqual(3, Apart(5, 1, 2, 0));
+        Assert.AreEqual(7, Apart(2, -4, 5, 3), "the farther of the two ways");
+        Assert.AreEqual(7, Apart(5, 3, 2, -4));
+        Assert.AreEqual(2, Apart(World.SquaresAround / 2 - 1, 0, 1 - World.SquaresAround / 2, 0), "across the seam");
+        Assert.AreEqual(World.SquaresAround / 2, Apart(0, 0, World.SquaresAround / 2, 0), "the far side of the world");
+    }
 }
