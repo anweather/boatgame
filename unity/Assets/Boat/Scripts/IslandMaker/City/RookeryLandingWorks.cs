@@ -117,54 +117,23 @@ public static class RookeryLandingWorks
             }, 2f * Mathf.PI * t.round, 10 + t.number);
     }
 
-    static void Paved(KitRecipe r, float x0, float x1, float z0, float z1, float y, float thick, int seed, Func<int, int, string> look)
-    {
-        r.Begin(KitPart.Footing, Black);
-        int row = 0;
-        for (float z = z0; z < z1 - 0.05f; row++)
-        {
-            float next = Mathf.Min(z1, z + 0.75f + 0.45f * U(seed, row, 9131));
-            if (z1 - next < 0.4f) next = z1;
-            int n = 0;
-            for (float x = x0; x < x1 - 0.05f; n++)
-            {
-                float to = Mathf.Min(x1, x + 0.7f + 0.9f * U(seed + row, n, 9132));
-                if (x1 - to < 0.45f) to = x1;
-                r.Box(look(row, n), new Vector3(x + 0.012f, y - thick, z + 0.012f), new Vector3(to - 0.012f, y - 0.025f * U(seed + row, n, 9133), next - 0.012f));
-                x = to;
-            }
-            z = next;
-        }
-    }
-
     static void Quay(List<(KitRecipe, Vector3, float)> all)
     {
         const float half = 2.6f, top = RookeryLanding.QuayDeck, length = RookeryLanding.QuayTo - RookeryLanding.QuayFrom, headTo = 6.5f, wing = 5.6f;
         var r = Recipe("the quay", 31);
         var g = new Grown(r);
-        string Look(int row, int n) => U(row * 5, n, 9141) < 0.5f ? Deep : U(row * 5, n, 9141) < 0.86f ? Black : RookeryParts.Bare;
-        void Block(float x0, float x1, float z0, float z1, int seed)
+        void Block(float x0, float x1, float z0, float z1)
         {
-            Paved(r, x0, x1, z0, z1, top, 0.35f, seed, Look);
+            var paved = g.Of(CityLooks.Flagstones);
+            Vector2 Place(float x, float z) => new(z / (RockPaint.FlagRows * RockPaint.FlagRun), (x - x0) / RockPaint.FlagsWide);
+            paved.Painted(new[,] { { new Vector3(x0, top, z0), new Vector3(x0, top, z1) }, { new Vector3(x1, top, z0), new Vector3(x1, top, z1) } }, new[,] { { Vector3.up, Vector3.up }, { Vector3.up, Vector3.up } }, new[,] { { Place(x0, z0), Place(x0, z1) }, { Place(x1, z0), Place(x1, z1) } });
             r.Begin(KitPart.Wall, Black);
-            r.Box(Black, new Vector3(x0 + 0.25f, -5f, z0 + 0.25f), new Vector3(x1 - 0.25f, top - 0.3f, z1));
-            for (int course = 0; course < 4; course++)
-                foreach (var (along, from, to, at, sign) in new[] { (true, z0, z1, x0, -1f), (true, z0, z1, x1, 1f), (false, x0, x1, z0, -1f) })
-                {
-                    int n = 0;
-                    for (float q = from; q < to - 0.05f; n++)
-                    {
-                        float e = Mathf.Min(to, q + 0.8f + 0.8f * U(seed + course * 7 + (int)(at * 3f), n, 9142)), y1 = top - 0.36f - 0.62f * course, jog = 0.06f * U(seed + course, n + (int)at, 9143) + 0.07f * course;
-                        if (to - e < 0.4f) e = to;
-                        string look = y1 < 0.75f ? CityLooks.Soot : U(seed + course, n, 9144) < 0.5f ? Black : Deep;
-                        if (along) r.Box(look, new Vector3(at - (sign < 0f ? jog : 0.35f), y1 - 0.6f, q + 0.01f), new Vector3(at + (sign < 0f ? 0.35f : jog), y1, e - 0.01f));
-                        else r.Box(look, new Vector3(q + 0.01f, y1 - 0.6f, at - jog), new Vector3(e - 0.01f, y1, at + 0.35f));
-                        q = e;
-                    }
-                }
+            r.Box(Deep, new Vector3(x0 - 0.05f, top - 0.33f, z0 - 0.05f), new Vector3(x1 + 0.05f, top - 0.012f, z1));
+            r.Box(CityLooks.QuayStone, new Vector3(x0 - 0.04f, top - 2.9f, z0 - 0.04f), new Vector3(x1 + 0.04f, top - 0.33f, z1));
+            r.Box(CityLooks.Soot, new Vector3(x0 - 0.12f, -5f, z0 - 0.12f), new Vector3(x1 + 0.12f, 0.62f, z1));
         }
-        Block(-half, half, headTo, length + 1.5f, 3);
-        Block(-wing, wing, 0f, headTo, 9);
+        Block(-half, half, headTo, length + 1.5f);
+        Block(-wing, wing, 0f, headTo);
         for (float z = headTo + 1f; z < length - 1f; z += 1.9f)
             foreach (float s in new[] { -1f, 1f }) r.Box(U((int)z, (int)s, 9145) < 0.7f ? White : RookeryParts.Streak, new Vector3(s * half - 0.17f, top - 0.02f, z), new Vector3(s * half + 0.17f, top + 0.17f, z + 1.7f + 0.15f * U((int)z, 3, 9145)));
         foreach (var (x, z) in new[] { (-5.1f, 0.6f), (5.1f, 0.6f), (-5.1f, 5.7f), (5.1f, 5.7f), (-2.15f, 14f), (2.15f, 20f), (-2.15f, 26f), (2.15f, 32f) })
@@ -237,7 +206,7 @@ public static class RookeryLandingWorks
         float Edge(float s) => RookeryLanding.MarketOut + 0.35f * Mathf.Sin(s / 4f);
         int lengths = Mathf.CeilToInt((s1 - s0) / 1.6f);
         float On(int i) => Mathf.Lerp(s0, s1, i / (float)lengths);
-        var laid = g.Of(CityLooks.QuayBoards);
+        var laid = g.Of(CityLooks.MarketBoards);
         void Strip(Func<int, int, Vector3> at, Vector3 way)
         {
             var p = new Vector3[lengths + 1, 2];

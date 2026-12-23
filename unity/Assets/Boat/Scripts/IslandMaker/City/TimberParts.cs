@@ -59,8 +59,8 @@ public enum TimberCladding { Lapped, Standing }
 
 public static class TimberParts
 {
-    public const float Thick = 0.14f, Course = 0.2f, LapOver = 0.025f, Lean = 7f, Casing = 0.12f, CasingProud = 0.075f, Glazing = 0.035f, GlassIn = 0.055f, CornerWide = 0.17f, CornerProud = 0.06f;
-    public const float LeafThick = 0.045f, Verge = 0.35f, Eave = 0.38f, UnderRoof = 0.06f, SlateCourse = 0.36f, LogHigh = 0.26f, LogPast = 0.24f;
+    public const float Thick = 0.14f, Lean = 7f, Casing = 0.12f, CasingProud = 0.075f, Glazing = 0.035f, GlassIn = 0.055f, CornerWide = 0.17f, CornerProud = 0.06f;
+    public const float LeafThick = 0.045f, Verge = 0.35f, Eave = 0.38f, UnderRoof = 0.06f, LogHigh = 0.26f, LogPast = 0.24f;
 
     static float U(int seed, int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(seed, k, salt);
 

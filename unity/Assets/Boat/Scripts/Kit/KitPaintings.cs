@@ -169,6 +169,8 @@ public static class KitPaintings
         { CityLooks.HomeStrands, TidePaint.Leafed("home-strands", CityLooks.HomeStraw, CityLooks.HomeThatch, CityLooks.HomeGrey, 128) },
         { CityLooks.HomeBands, TidePaint.Banded("home-bands", CityLooks.Plait, CityLooks.Pandanus, CityLooks.OldPlait, CityLooks.Pandanus) },
         { CityLooks.DriftBoards, TidePaint.Boards("drift-boards", CityLooks.Drift, CityLooks.WornPlank, 0.18f, CityLooks.HomeGrey, 0.12f, 0.34f) },
+        { CityLooks.QuayStone, RockPaint.DarkBlocks("quay-stone") },
+        { CityLooks.MarketBoards, TidePaint.Boards("market-boards", CityLooks.OldPlank, CityLooks.WornPlank, 0.3f, CityLooks.In("birdmount", "scrub"), 0.2f, 0.3f) },
         { CityLooks.LampPanes, StreetPaint.Panes("lamp-panes") },
     };
 

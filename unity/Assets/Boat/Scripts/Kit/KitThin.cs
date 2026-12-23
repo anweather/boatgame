@@ -924,13 +924,16 @@ public sealed class KitThin
         return by;
     }
 
+    const float OwnWay = 0.6f;
+
     static Vector2 Nearest(List<Facing> facing, string painting, Vector3 way, Vector2 by, List<Vector2> wraps)
     {
         var best = by;
         float least = float.MaxValue;
+        bool own = facing.Exists(f => f.painted == painting && Vector3.Dot(f.way, way) > OwnWay);
         foreach (var f in facing)
         {
-            if (f.painted != painting) continue;
+            if (f.painted != painting || own && Vector3.Dot(f.way, way) <= OwnWay) continue;
             var uv = f.uv;
             foreach (var round in wraps) uv -= round * Mathf.Round(Vector2.Dot(uv - by, round) / round.sqrMagnitude);
             float off = (uv - by).sqrMagnitude + 1e-3f * (1f - Vector3.Dot(f.way, way));

@@ -201,10 +201,6 @@ public static class StiltParts
         public float TAt(float l) => Mathf.Clamp01((l - l0 + before) / (l1 + after - l0 + before));
     }
 
-    static string Lighter(string look) => look == OldNipa ? GreyNipa : look == GreyNipa ? Nipa : GreyNipa;
-
-    static string Darker(string look) => look == Nipa ? GreyNipa : OldNipa;
-
     public static int AgeOf(string look) => look == OldNipa ? 2 : look == GreyNipa ? 1 : 0;
 
     const float Lift = 0.075f;

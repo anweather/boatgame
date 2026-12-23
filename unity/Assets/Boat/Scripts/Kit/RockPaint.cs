@@ -4,7 +4,7 @@ using UnityEngine;
 // Rock, cut and uncut, as paintings (docs/design/studies/city-from-ground/painted/): stones laid in courses, each its own tone, dark between (Coursed, for any wall); the bird cliffs' white blocks with their dark quoins gone grey and streaked; flags of a street in their own shapes; and the cliff itself in its beds, one drawing for every tone it is laid in (Bedded), so the joints and beds run on from bare rock into white.
 public static class RockPaint
 {
-    public const float Across = 10.24f, BlocksHigh = 2.88f, BedAcross = 20.48f, BedHigh = 10.24f, FlagRun = 0.78f;
+    public const float Across = 10.24f, BlocksHigh = 2.88f, BedAcross = 20.48f, BedHigh = 10.24f, FlagRun = 0.78f, FlagsWide = 3.8f;
     public const int Blocks = 8, FlagRows = 12, FlagsAcross = 4, Beds = 7, Joints = 9;
 
     public static readonly KitLaying Walled = new(Across, BlocksHigh, 32);
@@ -57,13 +57,20 @@ public static class RockPaint
         }, laying: Walled);
     }
 
+    public static KitPainting DarkBlocks(string name)
+    {
+        var tones = new Lazy<Color[]>(() => new[] { Of(Bird("basalt")), Of(CityLooks.CliffDeep), Times(Of(Bird("basalt")), 0.92f), Of(CityLooks.CliffDeep) });
+        var deep = new Lazy<Color>(() => Times(Of(CityLooks.Soot), 0.8f));
+        return new KitPainting(name, 2048, 512, (u, v) => Coursed(u, v, tones.Value, deep.Value, 5, 9, BlocksHigh, Across, 9891), laying: Walled);
+    }
+
     public static KitPainting Flagged(string name)
     {
         var tones = new Lazy<Color[]>(() => new[] { Of(CityLooks.CliffDeep), Of(Bird("basalt")), Of(CityLooks.CliffBare), Of(CityLooks.CliffDeep), Of(CityLooks.CliffWorn), Of(CityLooks.CliffDeep), Of(CityLooks.CliffBare) });
         var deep = new Lazy<Color>(() => Times(Of(CityLooks.CliffTurf), 0.45f));
         return new KitPainting(name, 2048, 768, (u, v) =>
         {
-            var c = Coursed(v, u, tones.Value, deep.Value, FlagRows, FlagsAcross, FlagRows * FlagRun, FlagsAcross * 0.95f, 9861);
+            var c = Coursed(v, u, tones.Value, deep.Value, FlagRows, FlagsAcross, FlagRows * FlagRun, FlagsWide, 9861);
             float worn = Weave(u, v, 24, 3, 9862);
             return Times(c, 0.94f + 0.14f * worn);
         });

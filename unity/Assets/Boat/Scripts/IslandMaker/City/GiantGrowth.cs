@@ -159,9 +159,10 @@ public static class GiantGrowth
                 return;
             }
             int wide = Mathf.Max(1, Mathf.CeilToInt(across / 3f)), high = Mathf.Max(1, Mathf.CeilToInt(up / 3f));
-            Vector3 corner = on(0f, 0f), flat = (on(1f, 0f) - corner).sqrMagnitude > 1e-4f ? (on(1f, 0f) - corner).normalized : (on(1f, 1f) - on(0f, 1f)).normalized, rise = on(0.5f, 1f) - on(0.5f, 0f);
-            rise = (rise - flat * Vector3.Dot(rise, flat)).normalized;
-            g.painted = (i, j) => on(i / (float)wide, j / (float)high) - corner is var p ? new Vector2(Vector3.Dot(p, flat) / GrownPaint.WeaveAcross, Vector3.Dot(p, rise) / GrownPaint.WeaveUp) / GrownPaint.Strand : default;
+            var facing = Vector3.Cross(on(1f, 0.5f) - on(0f, 0.5f), on(0.5f, 1f) - on(0.5f, 0f)).normalized;
+            Vector3 rise = Mathf.Abs(facing.y) > 0.8f ? Vector3.forward : (Vector3.up - facing * facing.y).normalized, flat = Vector3.Cross(rise, facing);
+            if (flat.x + flat.z < 0f) flat = -flat;
+            g.painted = (i, j) => on(i / (float)wide, j / (float)high) is var p ? new Vector2(Vector3.Dot(p, flat) / GrownPaint.WeaveAcross, Vector3.Dot(p, rise) / GrownPaint.WeaveUp) / GrownPaint.Strand : default;
             g.Sheet(wide, high, (i, j) => on(i / (float)wide, j / (float)high), (_, _) => laid, false, turned);
             g.painted = null;
         }
