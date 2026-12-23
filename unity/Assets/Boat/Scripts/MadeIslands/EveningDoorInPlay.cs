@@ -1,12 +1,12 @@
 using System.IO;
 using UnityEngine;
 
-// The Evening Door handed to the islands' plan as the game loads (#1660), only when the game is started with -evening-door-rock: its island file and arch and its broken rock are read from StreamingAssets/EveningDoor before the scene loads and set as the world's Evening Door, so it is raised, streamed and seen from far off as any island; without the switch nothing is read and the Door stands in no world. How long it took is logged.
+// The Evening Door handed to the islands' plan as the game loads (#1660), only when the game is started with -evening-door-rock: its island file and arch and its broken rock are read from StreamingAssets/EveningDoor before anything asks for an island (home is made ahead and the made islands put to sea in the step after, BeforeSceneLoad, with the world's options as they then stand) and set as the world's Evening Door, so it is raised, streamed and seen from far off as any island; without the switch nothing is read and the Door stands in no world. How long it took is logged.
 public static class EveningDoorInPlay
 {
     public static string Folder => Path.Combine(Application.streamingAssetsPath, EveningDoorHanded.FolderName);
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
     static void Begin()
     {
         if (!DoorRockSwitch.On(CommandLine.Given)) return;
