@@ -1905,12 +1905,56 @@
   "question": "could one sail our own raft on the walking page, on the game's own sea and by its own sums, on a phone too?",
   "where": "outside",
   "batch": "",
+  "status": "answered",
+  "verdict": "Yes, take it: our own raft sails on a page, the core's raft to the last bit, on a phone's screen too; not yet promised for slow phones",
+  "result": "Ten minutes of sailing in .NET and on the page end in the same place: 96,000 numbers, none different. A stranger with touches alone got from the beach to the smoke in 4 minutes 11. The sums take 13.9 ms a frame on a processor slowed four times, where 4 were hoped, so they run beside the page in a worker. No real phone has been tried, and a friend cannot stand on her yet.",
+  "path": "https://github.com/anweather/boatgame/blob/feature/1692-sail-on-the-page/docs/research/experiments/1692-sail-on-the-page/README.md",
+  "tags": [
+   "walking-climbing"
+  ]
+ },
+ {
+  "issue": 1694,
+  "theme": "boats",
+  "question": "would the raft still be there when a crew comes back from walking an island, left on the sand or on her stone, today and with a tide, and could they have known?",
+  "where": "outside",
+  "batch": "",
   "status": "running",
   "verdict": "",
   "result": "",
   "path": "",
   "tags": [
-   "walking-climbing"
+   "anchoring"
+  ]
+ },
+ {
+  "issue": 1695,
+  "theme": "boats",
+  "question": "would a line that goes ashore in a hand, to a palm or a boulder or with the stone itself, make landing on a wild island a thing two friends do together?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "anchoring",
+   "crew-roles"
+  ]
+ },
+ {
+  "issue": 1696,
+  "theme": "boats",
+  "question": "how far off do the wheel, a mate in the bow and one in the crow's nest each see the pale water over a reef, and is it in time to turn the ship, so that a strange bay needs eyes aloft?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "reading-the-depth",
+   "crew-roles"
   ]
  }
 ]

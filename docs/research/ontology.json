@@ -329,6 +329,19 @@
       "#1525"
      ],
      "checked": "read"
+    },
+    {
+     "id": "anchoring",
+     "name": "Anchoring and tying up",
+     "what": "How a boat is left safe while her crew is ashore: the stone on its line, the rope to a dock's post, a hull run up on the sand (Anchor, Bollard, BoatAfloat).",
+     "level": 2,
+     "why": "The stone and its line work as a real one does, and shelter decides whether it holds, as it should. But it drags without a sign, a boat's rope ties only to a dock's or a quay's post and can't be carried ashore, and nobody has measured whether a raft left at a wild island is still there when her crew comes back.",
+     "evidence": [
+      "boats-2026-12-23-novak-leaving-the-boat-safe.md",
+      "#1694",
+      "#1695"
+     ],
+     "checked": "read"
     }
    ]
   },
@@ -1555,13 +1568,16 @@
      "name": "Working as a crew",
      "what": "Two places drive every boat; one alone can, two do better (D52).",
      "level": 2,
-     "why": "One alone sails any boat and two do better, level with the GDC co-op talk. Behind Big Walk, where one sees and another must do, so friends have to tell each other: in play only the navigator's chart is like that, the lookout and the bosun wait on paper (P7), and but for a few deeds (a log's other end, a mate helped up) two friends work side by side, each alone.",
+     "why": "One alone sails any boat and two do better, level with the GDC co-op talk. Behind Big Walk, where one sees and another must do, so friends have to tell each other: in play only the navigator's chart is like that, the lookout and the bosun wait on paper (P7), and but for a few deeds (a log's other end, a mate helped up) two friends work side by side, each alone. Behind a yacht's crew too: nobody can jump ashore with a line while a mate holds her bow in, and nobody has looked at whether a mate up the mast sees more than the helm.",
      "evidence": [
       "play-2026-12-16-gdc-keep-it-together.md",
       "docs/design/adr/0052-crew-have-roles-not-stations.md",
       "play-2026-12-23-big-walk-needing-each-other.md",
       "#1663",
-      "#1664"
+      "#1664",
+      "boats-2026-12-23-novak-leaving-the-boat-safe.md",
+      "#1695",
+      "#1696"
      ],
      "checked": "read"
     },
@@ -1906,6 +1922,19 @@
       "world-2026-12-15-ted-ed-polynesian-wayfinding.md",
       "#1127",
       "world-2026-12-23-drachinifel-longitude.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "reading-the-depth",
+     "name": "Reading the depth ahead",
+     "what": "How a crew knows how deep the water in front of them is: the bottom's colour seen through it, white water on a reef, the lead line (Sea.shader's near water, D7).",
+     "level": 1,
+     "why": "Sand shows pale and deep water blue by day, as light really crosses water. But nobody has looked at how far off that tells from the wheel, the bow or up the mast, the lookout who should see it waits on paper (P7), and the lead line, in D7's table from the start, is not built.",
+     "evidence": [
+      "boats-2026-12-23-novak-leaving-the-boat-safe.md",
+      "world-2026-12-23-drachinifel-longitude.md",
+      "#1696"
      ],
      "checked": "read"
     },
