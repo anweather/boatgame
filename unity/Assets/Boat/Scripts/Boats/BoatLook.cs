@@ -133,6 +133,8 @@ public sealed class BoatLook
 
     public Vector3 AwayFromCrossBeams(Vector3 local, float roomAft, float roomForward, float toward) => RaftCrossBeams.Away(local, roomAft, roomForward, toward, crossBeamLog, Design.beam, Design.length);
 
+    public (float aft, float fore) EndsAt(float x) => crossBeamLog > 0f ? new RaftParts.Raft(Design.length, Design.beam, Design.depth).EndsAt(x) : (-Design.length * 0.5f, Design.length * 0.5f);
+
     public float CrossBeamTopOver(Vector3 world, float round = 0f)
     {
         if (crossBeamLog <= 0f) return float.NegativeInfinity;

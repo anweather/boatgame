@@ -47,6 +47,8 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   beach plants and a raft in plain colours, two shadow maps, the sea seen through to it all. The eye stands by the beach: `--inland` metres from the
   still water's line, `--along` it, `--up` over the ground or sea, `--face` degrees from inland. `--set _BeachLook=1` is `-beach`; `--dry` leaves the
   sea out; `--fine 2` draws twice as fine and halves. `beach-views.mjs <folder>` draws `beach-views.txt`'s views before and after in each light;
+  `--beach cay` is the made starting cay (`-cay-made`; `Inputs/CayLand.cs`): `--along` and `--inland` are then its own side and ahead, `--stage woken|building|afloat|halfway|gone`
+  how far the raft is; `cay-views.mjs <folder> [--dusk] [--sheet a.jpg]` draws its storyboard, `cay-views.txt`, 30 s to a minute a picture.
   `reads.mjs <a.spv>` counts a compiled shader's texture reads and sums. Not drawn: the shell grass, the reef's coral meshes, the forest's trees.
 - Pixel shaders are compiled with `-fvk-use-dx-position-w`: Vulkan gives them 1/w where Direct3D gives w, and the sea took a metre of shallow
   water for several before (the open sea, with nothing behind it, looked the same).

@@ -106,8 +106,10 @@ public static class PlanFacesFilled
         public List<IslandSeen.Palm> Palms(IslandSeen island, int worldSeed)
         {
             var palms = PalmGroves.Place(Of(island), worldSeed);
+            HomePlanted.Thinned(Of(island), palms);
             var seen = new List<IslandSeen.Palm>(palms.Count);
             foreach (var p in palms) seen.Add(new IslandSeen.Palm { Crown = p.Crown, at = p.at, height = p.height, crown = p.crown });
+            foreach (var t in HomePlanted.FarCrowns(Of(island))) seen.Add(new IslandSeen.Palm { Crown = t.at, at = new Vector3(t.at.x, t.foot, t.at.y), height = t.high, crown = t.crown, dip = t.crown * 0.7f, leaf = t.leaf });
             return seen;
         }
     }

@@ -11,7 +11,7 @@ public sealed class CapHousehold
     public readonly int grown, children;
     public readonly CapWork work;
 
-    CapHousehold(string home, int grown, int children, CapWork work, string own, string cover, string second)
+    public CapHousehold(string home, int grown, int children, CapWork work, string own, string cover, string second)
     {
         this.home = home;
         this.grown = grown;
@@ -84,5 +84,5 @@ public sealed class CapHousehold
 
     static readonly Dictionary<string, CapHousehold> byHome = All.ToDictionary(h => h.home);
 
-    public static CapHousehold Of(string home) => byHome.TryGetValue(home, out var h) ? h : null;
+    public static CapHousehold Of(string home) => byHome.TryGetValue(home, out var h) ? h : CountryCaps.HomeOf(home);
 }

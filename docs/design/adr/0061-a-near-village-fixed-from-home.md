@@ -2,7 +2,7 @@
 
 **Status:** Accepted (the user, 2026-12-22: yes, a second village on an island of its own, near enough for the first raft,
 about ten minutes with time sped up, somewhere to sell coconuts and fish and carry parcels to; it comes before the fjord
-village as the first other village a crew reaches). Built in the core by #1571; nothing raises it in play yet.
+village as the first other village a crew reaches). Built in the core by #1571, and raised in play behind `-near-isle`, off.
 
 - **Decision:**
   - **The near isle is the sixth kind of island in the sea,** fixed from the home island's middle (`World.HomeCentre`) as

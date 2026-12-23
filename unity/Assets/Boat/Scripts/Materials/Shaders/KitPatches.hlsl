@@ -7,6 +7,11 @@
 #include "../../World/Shaders/EffectClock.hlsl"
 #include "KitSunShadow.hlsl"
 #include "../../Air/Shaders/AiredLit.hlsl"
+#include "../../World/Shaders/LeafLight.hlsl"
+
+#define KitLeafLets _ClearCoatMask
+
+static const float KitLeafFarShade = 0.45, KitLeafOwnShade = 0.35;
 
 TEXTURE3D(_PatchTex);
 SAMPLER(sampler_point_clamp);
@@ -202,14 +207,25 @@ void KitPassFragment(
     half indoorSky;
     half3 indoorLit;
     bool indoors = KitIndoors(inputData.positionWS, inputData.normalWS, indoorSky, indoorLit);
-    surfaceData.occlusion *= indoors ? indoorSky : CanopyOpen(inputData.positionWS, inputData.normalWS);
-    indoorLit += CanopyLamps(inputData.positionWS, inputData.normalWS, indoors ? CanopyRoomOf(inputData.positionWS) : 0.0);
+    if (indoors) surfaceData.occlusion *= indoorSky;
+    [branch] if (CanopiesHere())
+    {
+        if (!indoors) surfaceData.occlusion *= CanopyOpen(inputData.positionWS, inputData.normalWS);
+        indoorLit += CanopyLamps(inputData.positionWS, inputData.normalWS, indoors ? CanopyRoomOf(inputData.positionWS) : 0.0);
+    }
     if (_KitGlow.y > 0.0) indoorLit = 0.0;
     surfaceData.emission += surfaceData.albedo * (_KitGlow.x * _CanopyBurns.x + _KitGlow.y * KitEmberBreath(inputData.positionWS));
 
     half4 color = UniversalFragmentPBR(inputData, surfaceData);
     color.rgb += KitSunShadowMend(inputData, surfaceData);
     color.rgb += surfaceData.albedo * indoorLit;
+    [branch] if (KitLeafLets > 0.0 && LeafLit() && LeafSeen(inputData.viewDirectionWS, _MainLightPosition.xyz))
+    {
+        float3 leafToEye = LeafToEye(inputData.normalWS, inputData.viewDirectionWS);
+        half leafFar = lerp(1.0, KitLeafFarShade, GetMainLightShadowFade(inputData.positionWS));
+        half3 leafSun = _MainLightColor.rgb * max(leafShadowKept, KitLeafOwnShade);
+        color.rgb += LeafThrough(surfaceData.albedo, leafSun, SampleSH(-leafToEye), leafToEye, inputData.viewDirectionWS, _MainLightPosition.xyz, KitLeafLets, leafFar);
+    }
     color.rgb = lerp(color.rgb, hole.color * max(dot(SampleSH(inputData.normalWS), half3(0.3, 0.59, 0.11)), 0.02), hole.inside);
     color.rgb = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
     color.a = OutputAlpha(color.a, IsSurfaceTypeTransparent(_Surface));

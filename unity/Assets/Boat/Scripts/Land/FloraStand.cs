@@ -193,6 +193,7 @@ public sealed partial class FloraStand
         block.SetVector(TintId, FloraPalette.ShaderTint(slot.kind));
         block.SetFloat(UndersidesId, 1f);
         block.SetVector(LeafFlashId, PlantStand.Flash);
+        LeafGrowthShown.Put(block, shapes[SlotOf(slot.kind, slot.shape)].whole, LeafGrowth.Of(slot.kind));
         var shadows = IsTree(slot.kind) ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
         var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
         Graphics.RenderMeshPrimitives(rp, level.mesh, 0, list.Count);

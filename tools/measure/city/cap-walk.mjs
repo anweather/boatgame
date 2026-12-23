@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take, release } from '../../lib/lock.mjs';
+import { kept as pipeline } from '../../work/rules/pipeline.mjs';
 
 const args = process.argv.slice(2);
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args.splice(i, 2)[1] : d; };
@@ -86,7 +87,7 @@ const lay = `
   CapTownShown.Show(new CapTownLight(plan, TestGrounds.Current.Height), UnityEngine.Vector3.zero);
   int glowing = 0; foreach (var s in UnityEngine.Object.FindObjectsByType<TestGroundScattered>(UnityEngine.FindObjectsSortMode.None)) glowing += CapTownShown.Glowing(s.transform);
   UnityEngine.RenderSettings.skybox = new UnityEngine.Material(UnityEngine.Shader.Find("Boat/Cap sky")) { name = "Cap sky", hideFlags = UnityEngine.HideFlags.DontSave };
-  var urp = UnityEngine.Rendering.Universal.UniversalRenderPipeline.asset; UnityEditor.SessionState.SetFloat("cap-walk shadows", urp.shadowDistance); urp.shadowDistance = 260f;
+  UnityEngine.Rendering.Universal.UniversalRenderPipeline.asset.shadowDistance = 260f;
   var l = CapTownShown.Light;
   return l.canopies.Count + " caps, " + l.lamps.Count + " lamps, " + l.rooms.Count + " rooms, " + l.grid.crowded + " cells over full, " + glowing + " things that glow";`;
 
@@ -111,10 +112,10 @@ async function laid() {
 async function views(list, folder) {
   const set = JSON.parse(readFileSync(list, 'utf8'));
   mkdirSync(folder, { recursive: true });
-  for (const [name, v] of Object.entries(set.views)) for (const light of v.in) {
+  for (const { name, ...v } of set.views) for (const light of v.lights) {
     if (only && !only.includes(`${name}-${light}`)) continue;
     if (!(light in studied) || (studied[light] < 0 && !byDay[light])) continue;
-    const [ex, eu, ez] = v.eye.split(',').map(Number), [ax, au, az] = v.at.split(',').map(Number);
+    const [ex, eu, ez] = v.eye, [ax, au, az] = v.at;
     const k = studied[light] >= 0 ? `between(${f(studied[light])})` : `new float[] { ${byDay[light].map(f).join(',')} }`;
     await editor.evaluate(stood(light === 'dusk' ? 'Dusk' : 'Noon'), { timeoutSeconds: 300 });
     await editor.evaluate(`${helpers} System.Func<float, float, float> up = (x, z) => x < 0f || z < 0f || x > TestGrounds.Current.Size || z > TestGrounds.Current.Size ? TestGrounds.Current.Water : UnityEngine.Mathf.Max(TestGrounds.Current.Water, TestGrounds.Current.Height(x, z));
@@ -185,7 +186,7 @@ else {
     else throw new Error('cap-walk.mjs film|views|at|join: its first line says how');
   } finally {
     if (!keep) {
-      await editor.tryEvaluate(`CapTownShown.Hide(); TestGrounds.Use("valley"); var urp = UnityEngine.Rendering.Universal.UniversalRenderPipeline.asset; float was = UnityEditor.SessionState.GetFloat("cap-walk shadows", 0f); if (was > 0f) urp.shadowDistance = was; UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${world}", UnityEditor.SceneManagement.OpenSceneMode.Single); return 1;`, { timeoutSeconds: 120 });
+      await editor.tryEvaluate(`CapTownShown.Hide(); TestGrounds.Use("valley"); UnityEngine.Rendering.Universal.UniversalRenderPipeline.asset.shadowDistance = ${pipeline.m_ShadowDistance}f; UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${world}", UnityEditor.SceneManagement.OpenSceneMode.Single); return 1;`, { timeoutSeconds: 120 });
     }
     release();
   }

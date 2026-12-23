@@ -9,6 +9,7 @@ public sealed class Hearer
     public bool handOut, waving, tookToken;
     public string givesToken;
     public Hoard purse;
+    public int called = -1;
 }
 
 public sealed class TalkSaid
@@ -50,6 +51,8 @@ public sealed class Talker
     public TalkMemory memory = new();
     public TalkMood mood = TalkMood.Free;
     public bool mayCall = true;
+    public SpokenBook book;
+    public SpokenWhen when;
 
     public int talkingTo = -1;
     public double talkSince, offerUntil = double.NegativeInfinity;
@@ -59,7 +62,7 @@ public sealed class Talker
     readonly Dictionary<(int hearer, TalkKind kind), double> last = new();
     double lastCall = double.NegativeInfinity, lastWarning = double.NegativeInfinity, lastAsk = double.NegativeInfinity, lastReason = double.NegativeInfinity;
     double heldAt, busyUntil = double.NegativeInfinity;
-    int linesSaid;
+    int linesSaid, ownSaid;
     bool saidAll;
     readonly HashSet<int> told = new(), handsOut = new(), wavesHeld = new();
 
@@ -179,6 +182,8 @@ public sealed class Talker
             talkingTo = waver.id;
             talkSince = heldAt = now;
             linesSaid = 0;
+            ownSaid = 0;
+            book?.Talked(OwnWords.KeyOf(who), when.evening);
             saidAll = false;
             if (s.handHolds) noddedAt[waver.id] = now;
             double day = s.Day(now);
@@ -288,12 +293,23 @@ public sealed class Talker
         if (Speech.Danger(sign) && now - lastWarning >= s.warnAgainSeconds && Fresh(h.id, TalkKind.Weather, now, s)) return Speech.Weather(who, sign, now, s);
         if (Offering && !tokenOut && Fresh(h.id, TalkKind.Ask, now, s)) return Speech.Ask(who, ask, now, s);
         if (news != null && Fresh(h.id, TalkKind.Heard, now, s)) return Speech.Heard(who, news, now, s);
+        if (OwnLine(now, s) is { } own) return own;
         if (!told.Contains(h.id))
         {
             told.Add(h.id);
             return Speech.WhereILive(who, now, s);
         }
         return null;
+    }
+
+    TalkLine OwnLine(double now, TalkSettings s)
+    {
+        if (book == null || ownSaid >= s.ownLines) return null;
+        var line = OwnWords.Pick(who, when, book);
+        if (line == null) return null;
+        ownSaid++;
+        OwnWords.Said(who, line, when, book);
+        return Speech.Own(who, line.index, now, s);
     }
 
     public TalkNeighbour PointedFar(Hearer h, TalkSettings s)

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's skyline (F46, D53, C31's far level): the city as it is drawn from the sea beyond its island's hand-over, beside the island's far shape, made from its plan (CityPlan) and its kit's recipes on a worker once the plan is made, from From (12 km) in, shown more by degrees over its first FadesOver (Shown). Every building a roof quad on its block's height (the recipe's block list, KitRecipe.block, its highest point; a type with no recipe its floors and its roof's rise) and, to stand out of the sea seen from a deck, two crossed walls of its footprint's diagonals from under its lowest ground to that height, its walls' colour below and its roof's above (Crossed: drawn from both sides), the largest buildings first while the triangles last (MostTriangles, C31's bar); its landmarks (the great building and anything LandmarkHigh or higher) as their recipes' block lists, placed as the city places them; its lights (the lamp posts along its major roads, the inns' lamps and fires and the fires of its smoky works) as points, each a place and a colour, and its homes' lit windows (F53, CityWindows) as points gathered a Gathered-metre square each, with the hours after dark each is lit from and until (lightHours; a lamp's are none), each light in its city's night's colour and hours (C111, CityNight); the lights' triangles are taken from the bar before the walls, the windows only while WallsKept of the plain buildings keep theirs. In the island's frame (x and z from its middle, y up), plain data for the Unity half to make the meshes from.
+// A great city's skyline (F46, D53, C31's far level): the city as it is drawn from the sea beyond its island's hand-over, beside the island's far shape, made from its plan (CityPlan) and its kit's recipes on a worker once the plan is made, from From (12 km) in, shown more by degrees over its first FadesOver (Shown). Every building a roof quad on its block's height (the recipe's block list, KitRecipe.block, its highest point; a type with no recipe its floors and its roof's rise) and, to stand out of the sea seen from a deck, two crossed walls of its footprint's diagonals from under its lowest ground to that height, its walls' colour below and its roof's above (Crossed: drawn from both sides), the largest buildings first while the triangles last (MostTriangles, C31's bar); its landmarks (the great building and anything LandmarkHigh or higher) as their recipes' block lists, placed as the city places them; its lights (the lamp posts along its major roads, the inns' lamps and fires and the fires of its smoky works) as points, each a place and a colour, and its homes' lit windows (F53, CityWindows) as points gathered a Gathered-metre square each, with the hours after dark each is lit from and until (lightHours; a lamp's are none), each light in its city's night's colour and hours (C111, CityNight), or, where the night has rows of its own (#1671, CityNightLights), those in place of the lamps and fires, each with how it moves (lightMoves), and all its lights at most CityNightLights.Most; the lights' triangles are taken from the bar before the walls, the windows only while WallsKept of the plain buildings keep theirs. In the island's frame (x and z from its middle, y up), plain data for the Unity half to make the meshes from.
 public sealed class CitySkyline
 {
     public const float From = 12000f, FadesOver = 2000f, LandmarkHigh = KitCityCost.LandmarkHigh, FootUnder = 2f, StoreyHigh = 3f, RoofRise = 0.275f, LightOver = 2f, FireOver = 1.5f, FireOut = 0.6f, WallsKept = 0.6f;
@@ -15,6 +15,7 @@ public sealed class CitySkyline
     public readonly List<Vector3> lights = new();
     public readonly List<Color> lightColours = new();
     public readonly List<Vector2> lightHours = new();
+    public readonly List<Vector4> lightMoves = new();
     public int buildings, crossed, landmarks, windows;
     public float highest;
 
@@ -71,7 +72,8 @@ public sealed class CitySkyline
             standing.Add(Stand(plan, market, plan.market, front, market.width, market.depth, float.NegativeInfinity, false, ground, seaLevel, looks));
         }
         var plain = s.Lay(standing);
-        s.Light(plan, standing, ground, seaLevel, night.look);
+        if (night.look.rows.Length > 0) s.OwnNight(plan, ground, seaLevel, night);
+        else s.Light(plan, standing, ground, seaLevel, night.look);
         if (withWindows) s.Windows(standing, plain.Count, night);
         s.Walls(plain);
         return s;
@@ -234,6 +236,17 @@ public sealed class CitySkyline
         }
     }
 
+    void OwnNight(CityPlan plan, System.Func<Vector2, float> ground, float seaLevel, CityNight night)
+    {
+        foreach (var l in CityNightLights.Of(plan, ground, seaLevel, night))
+        {
+            lights.Add(l.at);
+            lightColours.Add(l.colour);
+            lightHours.Add(l.hours);
+            lightMoves.Add(l.moves);
+        }
+    }
+
     void Light(CityPlan plan, List<Standing> standing, System.Func<Vector2, float> ground, float seaLevel, NightLook look)
     {
         foreach (var f in plan.furniture)
@@ -268,14 +281,19 @@ public sealed class CitySkyline
             cells[key] = (c.sum + At(front, b.floor + CityWindows.PointOver), c.n + 1);
         }
         int room = (MostTriangles - Triangles - Mathf.CeilToInt(plain * WallsKept) * CrossedTriangles) / 2 - lights.Count;
+        bool own = lightMoves.Count > 0;
+        if (own) room = Mathf.Min(room, CityNightLights.Most - lights.Count);
         foreach (var key in order)
         {
             if (room-- <= 0) break;
             var (sum, n) = cells[key];
             int seed = CityWindows.SeedOf(new Vector2(key.Item1, key.Item2) * CityWindows.Gathered);
             lights.Add(sum / n);
-            lightColours.Add(night.look.window);
+            var w = night.look.window;
+            float dim = night.look.farWindows;
+            lightColours.Add(new Color(w.r * dim, w.g * dim, w.b * dim, w.a));
             lightHours.Add(new Vector2(CityWindows.FarFrom(seed), CityWindows.FarUntil(night, seed)));
+            if (own) lightMoves.Add(Vector4.zero);
             windows++;
         }
     }

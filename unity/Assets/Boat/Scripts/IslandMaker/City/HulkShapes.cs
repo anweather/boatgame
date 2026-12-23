@@ -30,6 +30,27 @@ public sealed class HullForm
         return beam * 0.5f * body * section;
     }
 
+    const int Measured = 48;
+    float[] along;
+
+    public float Along(float s)
+    {
+        if (along == null)
+        {
+            var all = new float[Measured + 1];
+            for (int i = 1; i <= Measured; i++)
+            {
+                float a = length * (i - 1f) * (i - 1f) / (Measured * Measured), b = length * i * (float)i / (Measured * Measured);
+                all[i] = all[i - 1] + new Vector2(b - a, Wide(b, side * 0.6f) - Wide(a, side * 0.6f)).magnitude;
+            }
+            along = all;
+        }
+        float t = Mathf.Sqrt(Mathf.Clamp01(s / length)) * Measured;
+        int k = Mathf.Min(Measured - 1, (int)t);
+        float lo = k * (float)k, hi = (k + 1f) * (k + 1f);
+        return Mathf.Lerp(along[k], along[k + 1], (t * t - lo) / (hi - lo));
+    }
+
     public Vector3 On(float s, float y, float across)
     {
         float lean = rake * Mathf.Pow(Mathf.Max(0f, 1f - s / (0.3f * length)), 1.5f) * Mathf.Max(-0.3f, y / side);

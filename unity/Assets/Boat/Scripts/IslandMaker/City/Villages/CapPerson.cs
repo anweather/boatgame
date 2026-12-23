@@ -1,4 +1,4 @@
-// A person of the town in the caps, a stand-in until the town has the game's own people (the kit bench's first figure): a tunic, legs, arms, a head and hair or a cap for a hat, grown as the kit's soft skins are, standing, walking, carrying a jar on the head, sitting, bent to work or at play, a grown one or a child, each coloured by a number.
+// A person of the town in the caps, a stand-in until the town has the game's own people (beside every place's one person, PersonBody): a tunic, legs, arms, a head and hair or a cap for a hat, grown as the kit's soft skins are, standing, walking, carrying a jar on the head, sitting, bent to work or at play, a grown one or a child, each coloured by a number.
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;

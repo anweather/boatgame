@@ -66,6 +66,33 @@ Check:
 prints, at days of 20 and 48 minutes, each kind's share away at 7:00, noon and
 17:00 and home at 18:30, and the largest step any bird's place takes.
 
+## The animals ashore (#246, `-animals-ashore`, off; wants `-island-plants`)
+
+Twelve kinds on the ten planted kinds of island (`Ashore/`, plain, in the core; bodies in `../Look/Ashore*.cs`).
+
+- **Which:** `AshoreTable.Of(biome)`: each kind that may live there, its share and the least island it needs; `Tells`: its
+  sign, how it is learnt and the sound it is to have. `AshoreLife` settles them round the landing first, then the view and the
+  other shores of an island over 200 and 450 m; at least two kinds, three from 100 m. Frogs and fireflies wherever there is
+  fresh water and nowhere else.
+- **Where:** `AshoreHerd.Place(k, clock, now, gone)`, a sum of the seed, the hour and the clock. `AshoreTrail` is a walking
+  herd's line and day (stops in hours, walks between at its own pace, so it fits a day of any length; made again if the pace
+  changes); a goat's line is `AshoreGround.Easiest`. Each animal is one closed line: never add a branch that switches lines
+  in mid air (`AshoreLifeTests.NoneJumpsInAWholeDay` walks a whole day at 0.1 s).
+- **Fleeing:** `gone`, how far along its one line to safety, stepped four times a second of the world's clock from
+  `AshoreTrack` (each of the crew's places for 64 s; stillness counts 0.45, a run 1.7). It heads for a target that depends on
+  the distance smoothly and forgets how it began, so two machines agree without a message: with the crew 0.2 s late and 0.2 m
+  off, 9 in 10 within 0.6 m and 99 in 100 within 2 m (seals and deer 3 m), a taking gull once 9 m
+  (`TwoMachinesHoldNearlyTheSameAnimals` prints it a kind).
+- **The hush:** `AshoreHush` in `AshoreNow.hushes`; every singer asks it (`Voice`, `Quiet`). Nothing makes one yet: the hunters
+  will. `Voice(k, now, alert)` is 0 to 1 for the sound to play; nothing plays it yet.
+- **The hand:** `AshoreHeld`, `AshoreLife.Told`: a crab lifted or nipping, the roped goat led, an egg and its goose. Only
+  taking and letting go are sent (`ISharedWorld.AnimalHand`), by `../Play/AnimalsAtHand`. A fish let lie ashore draws the
+  gulls (`AshoreNow.food`).
+- **Drawn:** `AshoreAnimals` steps, poses and writes all of an island's animals into one mesh on `LowWork` and draws it the
+  frame it is done (one draw and its shadow); the crew, hands and deeds go in on the main thread between two such jobs, never during one. The
+  scene part must be built again once for its material (`Materials/Ashore.mat`), or a build has no shader for it.
+- **Seen without Unity:** `../../../../../tools/ashore-bench/README.md`, `--animals`; `ashorelaid.dll life <seed>:<key>` counts.
+
 ## Fish
 
 The same way: `Shoal` (which schools and packs there are and where each one's

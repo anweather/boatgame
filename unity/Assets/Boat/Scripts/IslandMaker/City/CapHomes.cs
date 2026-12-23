@@ -288,7 +288,7 @@ public static class CapHomes
         float least = float.MaxValue;
         for (int tried = 0; tried < 40; tried++)
         {
-            var next = Lower(home, who, w, x, plane, wide, hinge, upper, flue, annex, windows, seed + tried * 7, Array.IndexOf(CapHousehold.All, who) + tried, poor, ceiling, start);
+            var next = Lower(home, who, w, x, plane, wide, hinge, upper, flue, annex, windows, seed + tried * 7, (Array.IndexOf(CapHousehold.All, who) is var known && known >= 0 ? known : Mathf.Abs(seed) % 89) + tried, poor, ceiling, start);
             float worth = next.left.Count + (Entry(next, start, plane) ? 0f : 0.5f);
             if (worth >= least) continue;
             (room, least) = (next, worth);

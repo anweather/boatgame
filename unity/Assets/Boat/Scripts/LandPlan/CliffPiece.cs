@@ -11,7 +11,7 @@ public sealed class CliffPiece
     public struct Corner
     {
         public Vector3 at;
-        public Color32 way, look;
+        public Color32 look, way;
     }
 
     public sealed class Part

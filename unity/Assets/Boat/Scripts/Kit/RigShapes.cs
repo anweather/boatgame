@@ -60,21 +60,61 @@ public static class RigShapes
     {
         var path = new Vector3[parts + 1];
         for (int i = 0; i <= parts; i++) path[i] = Vector3.Lerp(a, b, i / (float)parts);
+        bool always = g.shown == GrownShown.Always && !g.within;
+        if (always) g.shown = GrownShown.Whole;
         g.Tube(path, t => 0.5f * Mathf.Lerp(thickA, thickB, t), sides, (_, _) => look);
+        if (!always) return;
+        FarSpar(g, a, b, thickA, thickB, look, thickA > 0.3f ? 4 : 3);
+        g.shown = GrownShown.Always;
+    }
+
+    static void FarSpar(Grown g, Vector3 a, Vector3 b, float thickA, float thickB, string look, int sides = 3)
+    {
+        g.shown = GrownShown.Plain;
+        g.Tube(new[] { a, b }, t => 0.58f * Mathf.Lerp(thickA, thickB, t), sides, (_, _) => look, null, false);
     }
 
     public static void Fender(Grown g, Vector3 at, Vector3 axis, float round, float thick, int number, Vector3? hung = null)
     {
         var u = Vector3.Cross(axis, Mathf.Abs(axis.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
         var v = Vector3.Cross(axis, u).normalized;
-        const int parts = 14;
-        g.Sheet(parts, 7, (i, j) =>
-        {
-            float a = Round * i / parts, b = Round * j / 7f, fat = thick * (1f + 0.14f * Mathf.Cos(a * 7f + number));
-            var out_ = u * Mathf.Cos(a) + v * Mathf.Sin(a);
-            return at + out_ * (round + fat * Mathf.Cos(b)) + axis * (fat * Mathf.Sin(b));
-        }, (i, _) => i % 2 == 0 ? Rope : CityLooks.OldRope, true, true);
+        const int parts = 14, sides = 6;
+        var p = new Vector3[parts + 1, sides + 1];
+        var n = new Vector3[parts + 1, sides + 1];
+        var uv = new Vector2[parts + 1, sides + 1];
+        for (int i = 0; i <= parts; i++)
+            for (int j = 0; j <= sides; j++)
+            {
+                float a = Round * (i % parts) / parts, b = Round * (j % sides) / sides, fat = thick * (1f + 0.14f * Mathf.Cos(a * 7f + number));
+                var out_ = u * Mathf.Cos(a) + v * Mathf.Sin(a);
+                p[i, j] = g.at + g.turn * (at + out_ * (round + fat * Mathf.Cos(b)) + axis * (fat * Mathf.Sin(b)));
+                n[i, j] = g.turn * (out_ * Mathf.Cos(b) + axis * Mathf.Sin(b));
+                uv[i, j] = new Vector2(7f * i / parts, j / (float)sides + 0.5f);
+            }
+        g.Of(CityLooks.RopeSkin).Painted(p, n, uv);
         if (hung is { } from) Line(g, from, at + Vector3.up * round, 0f, 0.05f, 1);
+    }
+
+    public static void Wrap(Grown g, Vector3 at, Vector3 axis, float round, float thick, int turns, int around = 8)
+    {
+        axis = axis.normalized;
+        var u = Vector3.Cross(axis, Mathf.Abs(axis.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
+        var v = Vector3.Cross(axis, u).normalized;
+        float half = thick * turns;
+        (float up, float out_, float laid)[] profile = { (-half, 0f, 0f), (-half * 0.92f, thick * 1.6f, 0.2f), (half * 0.92f, thick * 1.6f, turns - 0.2f), (half, 0f, turns) };
+        var p = new Vector3[around + 1, 4];
+        var n = new Vector3[around + 1, 4];
+        var uv = new Vector2[around + 1, 4];
+        for (int i = 0; i <= around; i++)
+            for (int j = 0; j < 4; j++)
+            {
+                float a = Round * (i % around) / around;
+                var out_ = u * Mathf.Cos(a) + v * Mathf.Sin(a);
+                p[i, j] = g.at + g.turn * (at + out_ * (round + profile[j].out_) + axis * profile[j].up);
+                n[i, j] = g.turn * (out_ + axis * (j == 0 ? -0.7f : j == 3 ? 0.7f : 0f)).normalized;
+                uv[i, j] = new Vector2(2f * i / around, profile[j].laid);
+            }
+        g.Of(CityLooks.RopeSkin).Painted(p, n, uv);
     }
 
     public static void Lantern(KitRecipe r, Grown g, Vector3 hook, float drop, float size = 0.17f, string frame = null)
@@ -84,14 +124,14 @@ public static class RigShapes
         var at = hook - Vector3.up * (drop + size);
         if (was == GrownShown.Always) g.shown = GrownShown.Whole;
         if (drop > 0.02f) Line(g, hook, at + Vector3.up * size * 1.5f, 0f, 0.025f, 1);
-        g.Tube(new[] { at - Vector3.up * size, at - Vector3.up * size * 0.3f, at + Vector3.up * size * 0.5f, at + Vector3.up * size }, t => size * (0.62f + 0.2f * Mathf.Sin(Mathf.PI * t)), 8, (_, _) => Lamp);
-        g.Tube(new[] { at + Vector3.up * size * 0.98f, at + Vector3.up * size * 1.12f, at + Vector3.up * size * 1.6f }, t => size * (t < 0.4f ? 0.92f : 0.9f - 0.8f * t), 8, (_, _) => frame);
-        g.Tube(new[] { at - Vector3.up * size * 1.12f, at - Vector3.up * size * 0.98f }, _ => size * 0.8f, 8, (_, _) => frame);
+        g.Tube(new[] { at - Vector3.up * size, at - Vector3.up * size * 0.3f, at + Vector3.up * size * 0.5f, at + Vector3.up * size }, t => size * (0.62f + 0.2f * Mathf.Sin(Mathf.PI * t)), 6, (_, _) => Lamp);
+        g.Tube(new[] { at + Vector3.up * size * 0.98f, at + Vector3.up * size * 1.12f, at + Vector3.up * size * 1.6f }, t => size * (t < 0.4f ? 0.92f : 0.9f - 0.8f * t), 6, (_, _) => frame);
+        g.Tube(new[] { at - Vector3.up * size * 1.12f, at - Vector3.up * size * 0.98f }, _ => size * 0.8f, 6, (_, _) => frame);
         for (int k = 0; k < 4; k++)
         {
             float a = Round * (k + 0.5f) / 4f;
             var out_ = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * size * 0.86f;
-            g.Tube(new[] { at + out_ - Vector3.up * size, at + out_ + Vector3.up * size }, _ => size * 0.07f, 4, (_, _) => frame, null, false);
+            g.Tube(new[] { at + out_ - Vector3.up * size, at + out_ + Vector3.up * size }, _ => size * 0.07f, 3, (_, _) => frame, null, false);
         }
         if (was == GrownShown.Always)
         {
@@ -153,9 +193,10 @@ public static class RigShapes
         const int parts = 14;
         var path = new Vector3[parts + 1];
         for (int i = 0; i <= parts; i++) path[i] = Vector3.Lerp(a, b, i / (float)parts) - Vector3.up * (0.12f * Mathf.Abs(Mathf.Sin(Mathf.PI * 4f * i / parts)));
-        g.Tube(path, t => fat * (0.55f + 0.45f * Mathf.Sin(Mathf.PI * t)) * (0.85f + 0.3f * Mathf.Abs(Mathf.Sin(Mathf.PI * 4f * t))) * (0.9f + 0.2f * U(number, (int)(t * 40f), 9531)), 7, (_, _) => look);
+        FarSpar(g, a, b, fat * 1.7f, fat * 1.7f, look);
         g.shown = GrownShown.Whole;
-        for (int k = 1; k < 8; k++) Fender(g, Vector3.Lerp(a, b, k / 8f), (b - a).normalized, fat * 0.8f, 0.03f, k);
+        g.Tube(path, t => fat * (0.55f + 0.45f * Mathf.Sin(Mathf.PI * t)) * (0.85f + 0.3f * Mathf.Abs(Mathf.Sin(Mathf.PI * 4f * t))) * (0.9f + 0.2f * U(number, (int)(t * 40f), 9531)), 7, (_, _) => look);
+        for (int k = 1; k < 8; k++) Wrap(g, Vector3.Lerp(path[14 * k / 8], path[14 * k / 8 + 1], 14f * k / 8f - 14 * k / 8), b - a, fat * 0.84f, 0.025f, 1, 7);
         g.shown = GrownShown.Always;
     }
 
@@ -163,7 +204,10 @@ public static class RigShapes
     {
         var way = Quaternion.AngleAxis(cock, Vector3.Cross(along, Vector3.up)) * along;
         Vector3 a = mast - way * half, b = mast + way * half;
+        g.shown = GrownShown.Whole;
         g.Tube(new[] { a, mast, b }, t => thick * (0.5f - 0.27f * Mathf.Abs(2f * t - 1f)), 7, (_, _) => OldTar);
+        FarSpar(g, a, b, thick * 0.8f, thick * 0.8f, OldTar);
+        g.shown = GrownShown.Always;
         if (sail) Furled(g, Vector3.Lerp(a, b, 0.08f) + Vector3.up * thick * 0.5f, Vector3.Lerp(a, b, 0.92f) + Vector3.up * thick * 0.5f, thick * 0.95f, number, U(number, 1, 9532) < 0.5f ? Sail : OldSail);
         for (int k = 0; k < lamps; k++)
         {
@@ -181,7 +225,7 @@ public static class RigShapes
         for (float up = 0.5f; up < tall * 0.86f; up += step)
         {
             float t = up / tall;
-            for (int i = 1; i < feet.Count; i++) Line(g, Vector3.Lerp(feet[i - 1], head, t), Vector3.Lerp(feet[i], head, t), 0.02f, 0.026f, 1);
+            for (int i = 1; i < feet.Count; i++) Line(g, Vector3.Lerp(feet[i - 1], head, t), Vector3.Lerp(feet[i], head, t), 0f, 0.026f, 1, null, 3);
         }
         g.shown = GrownShown.Always;
     }
@@ -256,11 +300,53 @@ public static class RigShapes
 
     public static void Cask(Grown g, Vector3 foot, float high, float round, bool lying, float turn, string look, string filled = null)
     {
-        var along = Quaternion.Euler(0f, turn, 0f) * Vector3.right;
-        SmallThings.Barrel(g, lying ? foot + Vector3.up * round - along * high * 0.5f : foot, round * 2f, high, look, Iron, filled, lying ? along : null, OldPlank);
+        const int around = 10, rings = 4;
+        var up = lying ? Quaternion.Euler(0f, turn, 0f) * Vector3.right : Vector3.up;
+        var from = lying ? foot + Vector3.up * round - up * high * 0.5f : foot;
+        Vector3 x = Vector3.Cross(up, lying ? Vector3.up : Vector3.forward).normalized, y = Vector3.Cross(up, x);
+        var skin = g.Of(look is Plank or OldPlank or Fresh ? CityLooks.CaskSkin : CityLooks.CaskSkinDark);
+        void Lathe(int rows, Func<int, (float round, float up, float v)> at, Func<int, float, Vector3> way)
+        {
+            var p = new Vector3[around + 1, rows];
+            var n = new Vector3[around + 1, rows];
+            var uv = new Vector2[around + 1, rows];
+            for (int i = 0; i <= around; i++)
+                for (int j = 0; j < rows; j++)
+                {
+                    float a = Round * (i % around) / around;
+                    var (r, h, v) = at(j);
+                    p[i, j] = g.at + g.turn * (from + up * h + (x * Mathf.Cos(a) + y * Mathf.Sin(a)) * r);
+                    n[i, j] = g.turn * way(j, a);
+                    uv[i, j] = new Vector2(i / (float)around, v);
+                }
+            skin.Painted(p, n, uv);
+        }
+        float Wide(float t) => round * (0.82f + 0.18f * Mathf.Sin(Mathf.PI * t));
+        Lathe(rings + 1, j => (Wide(j / (float)rings), high * j / rings, StreetPaint.SideTo * (0.01f + 0.98f * j / rings)), (j, a) => (x * Mathf.Cos(a) + y * Mathf.Sin(a) + up * (0.35f * (j / (float)rings - 0.5f))).normalized);
+        foreach (float end in new[] { 0f, 1f }) Lathe(2, j => (j == 0 ? Wide(end) : 0f, high * end, j == 0 ? 0.84f : 0.97f), (_, _) => up * (2f * end - 1f));
+        if (filled != null) g.Tube(new[] { from + up * high, from + up * (high + 0.02f) }, _ => round * 0.72f, 8, (_, _) => filled);
     }
 
-    public static void Coil(Grown g, Vector3 at, float round, int turns, float thick = 0.07f) => SmallThings.Coil(g, at, round, turns, thick, Rope, CityLooks.OldRope);
+    public static void Coil(Grown g, Vector3 at, float round, int turns, float thick = 0.07f)
+    {
+        const int around = 12;
+        float tall = thick * 0.78f * turns;
+        (float r, float y, float v, Vector2 way)[] profile = { (round, 0f, 0f, Vector2.right), (round * 1.02f, tall * 0.5f, turns * 0.5f, Vector2.right), (round * 0.96f, tall, turns, new Vector2(0.6f, 0.8f)), (round - 0.6f * thick, tall + 0.3f * thick, turns + 0.5f, Vector2.up), (round - 1.3f * thick, tall * 0.9f, turns + 1f, new Vector2(-0.7f, 0.7f)), (round - 1.4f * thick, 0f, 2f * turns, Vector2.left) };
+        var p = new Vector3[around + 1, profile.Length];
+        var n = new Vector3[around + 1, profile.Length];
+        var uv = new Vector2[around + 1, profile.Length];
+        for (int i = 0; i <= around; i++)
+            for (int j = 0; j < profile.Length; j++)
+            {
+                float a = Round * (i % around) / around, bump = 1f + 0.03f * Mathf.Sin(3f * a + turns);
+                var out_ = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                p[i, j] = g.at + g.turn * (at + out_ * (profile[j].r * bump) + Vector3.up * profile[j].y);
+                n[i, j] = g.turn * (out_ * profile[j].way.x + Vector3.up * profile[j].way.y);
+                uv[i, j] = new Vector2(Mathf.Max(2f, Mathf.Round(round * 9f)) * i / around, profile[j].v);
+            }
+        g.Of(CityLooks.RopeSkin).Painted(p, n, uv);
+        Line(g, at + new Vector3(round * 0.85f, tall, 0f), at + new Vector3(-round * 0.3f, thick * 0.4f, round * 0.35f), -0.05f, thick, 3);
+    }
 
     public static void Cloth(Grown g, Vector3 a, Vector3 b, float drop, int number, string look)
     {

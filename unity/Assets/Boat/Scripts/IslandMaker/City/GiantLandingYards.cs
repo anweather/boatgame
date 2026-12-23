@@ -68,7 +68,7 @@ public static class GiantLandingYards
         CapGrowth.Boulder(g, new Vector3(x, y, z), new Vector3(0.17f, 0.08f, 0.16f), 40f * number, number, GiantGrowth.Barnacle);
     }
 
-    static KitRecipe Curing(int seed, float half, Func<float, float, float> low)
+    public static KitRecipe Curing(int seed, float half, Func<float, float, float> low)
     {
         var r = Recipe("a curing rack", seed);
         var g = new Grown(r) { thrifty = true };
@@ -94,7 +94,7 @@ public static class GiantLandingYards
         return r;
     }
 
-    static KitRecipe Drying(int seed, float half, Func<float, float, float> low, bool fish)
+    public static KitRecipe Drying(int seed, float half, Func<float, float, float> low, bool fish)
     {
         var r = Recipe(fish ? "a fish line" : "a weed line", seed);
         var g = new Grown(r) { thrifty = true };
@@ -112,7 +112,7 @@ public static class GiantLandingYards
         return r;
     }
 
-    static KitRecipe Washing(int seed, float half, Func<float, float, float> low)
+    public static KitRecipe Washing(int seed, float half, Func<float, float, float> low)
     {
         var r = Recipe("a washing line", seed);
         var g = new Grown(r) { thrifty = true };
@@ -138,7 +138,7 @@ public static class GiantLandingYards
         GiantGrowth.Turns(g, Vector3.up * high, Vector3.up, 0.075f, 4, 0.02f);
     }
 
-    static KitRecipe Small(int what, int seed, Func<float, float, float> low)
+    public static KitRecipe Small(int what, int seed, Func<float, float, float> low)
     {
         var r = Recipe("a yard thing", seed);
         var g = new Grown(r) { shown = GrownShown.Whole };
@@ -184,7 +184,7 @@ public static class GiantLandingYards
         return r;
     }
 
-    static KitRecipe Hammock(int seed, Func<float, float, float> low)
+    public static KitRecipe Hammock(int seed, Func<float, float, float> low)
     {
         var r = Recipe("a hammock", seed);
         var g = new Grown(r) { thrifty = true };
@@ -198,7 +198,7 @@ public static class GiantLandingYards
         return r;
     }
 
-    static KitRecipe Goat(int seed, Func<float, float, float> low, bool lying)
+    public static KitRecipe Goat(int seed, Func<float, float, float> low, bool lying)
     {
         var r = Recipe("a back goat", seed);
         var g = new Grown(r) { thrifty = true };
@@ -220,7 +220,7 @@ public static class GiantLandingYards
         return r;
     }
 
-    static KitRecipe Hurdle(int seed, float length, Func<float, float, float> low)
+    public static KitRecipe Hurdle(int seed, float length, Func<float, float, float> low)
     {
         var r = Recipe("a goat hurdle", seed);
         var g = new Grown(r) { thrifty = true };

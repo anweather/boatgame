@@ -41,6 +41,7 @@ public static class PalmGroves
 
     public static bool InTheWay(IslandPlan plan, Vector2 xz)
     {
+        if (plan.laid != null && plan.laid.Bare(xz - plan.centre)) return true;
         if (plan.villageRound > 0f)
         {
             var v = xz - plan.village;
@@ -97,6 +98,8 @@ public static class PalmGroves
 
     public static List<Palm> Place(IslandPlan plan, int worldSeed)
     {
+        if (plan.laid?.Palms(worldSeed) is { } planted) return new List<Palm>(planted);
+        if (plan.cay != null) return OnTheCay(plan, worldSeed);
         var at = new List<Vector2>();
         var palms = Lay(plan, worldSeed, at);
         if (plan.Grown == null) return palms;
@@ -109,6 +112,23 @@ public static class PalmGroves
             var palm = palms[k];
             palm.number = numbers.TryGetValue(at[k], out int number) ? number : count++;
             palms[k] = palm;
+        }
+        return palms;
+    }
+
+    static List<Palm> OnTheCay(IslandPlan plan, int worldSeed)
+    {
+        var palms = new List<Palm>();
+        for (int k = 0; k < CayPlan.Trees.Length; k++)
+        {
+            var tree = CayPlan.Trees[k];
+            var foot = plan.cay.Local(new Vector2(tree.side, tree.ahead));
+            var palm = Make(plan, worldSeed, k, foot, plan.Height(plan.centre + foot), CoastFrom, tree.height, Mathf.Clamp01(tree.height / Tallest), 0);
+            palm.leanTurn = plan.cay.Bearing(tree.swing);
+            palm.lean = tree.height * Mathf.Lerp(0.2f, 0.36f, V(plan, k, 6));
+            palm.number = k;
+            Drawn(ref palm, worldSeed);
+            palms.Add(palm);
         }
         return palms;
     }
@@ -296,6 +316,13 @@ public static class PalmGroves
     }
 
     public static float LeanShare(int worldSeed, int shape) => PalmPlan.Lean(PalmPlan.Seed(worldSeed, shape), 1f);
+
+    public static Palm Barren(Vector3 at, float height, float lean, float leanTurn, float coastal, int number, int worldSeed)
+    {
+        var palm = new Palm { at = at, height = height, lean = lean, leanTurn = Mathf.Repeat(leanTurn, 360f), coastal = coastal, crown = Mathf.Max(PalmPlan.CrownReach(height), 2f), number = number };
+        Drawn(ref palm, worldSeed);
+        return palm;
+    }
 
     static void Drawn(ref Palm p, int worldSeed)
     {

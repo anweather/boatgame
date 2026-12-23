@@ -17,6 +17,20 @@ public static class AskedRecipes
             Noise.Knock(m.t, 180f, 0.06f) + 0.6f * Noise.Knock(m.t, 410f, 0.03f) + 0.4f * m.White() * Noise.Decay(m.t, 0.003f))),
         ("Game", new SoundRecipe("Game: falling knock", 0.5f, 443u, (ref Maker m) =>
             Noise.Knock(m.t, 140f, 0.09f) + 0.5f * Noise.Knock(m.t, 300f, 0.05f) + 0.35f * m.White() * Noise.Decay(m.t, 0.004f))),
+        ("Trade", new SoundRecipe("Trade: coins", 0.55f, 503u, (ref Maker m) =>
+            0.5f * Noise.Knock(m.t, 3150f, 0.05f) + 0.35f * Noise.Knock(m.t, 4730f, 0.035f) + 0.4f * Noise.Knock(m.t - 0.07f, 2870f, 0.06f) + 0.25f * Noise.Knock(m.t - 0.07f, 5210f, 0.03f) + 0.3f * Noise.Knock(m.t - 0.16f, 3390f, 0.05f) + 0.12f * m.White() * Noise.Decay(m.t, 0.002f))),
+        ("Trade", new SoundRecipe("Trade: gull", 1.3f, 509u, (ref Maker m) =>
+        {
+            float cry = 0f;
+            for (int k = 0; k < 3; k++)
+            {
+                float t = m.t - 0.4f * k;
+                if (t < 0f || t > 0.34f) continue;
+                float f = 1150f - 900f * t * (t < 0.08f ? -2f : 1f);
+                cry += Mathf.Sin(Mathf.PI * t / 0.34f) * (0.5f * Mathf.Sin(2f * Mathf.PI * f * t) + 0.3f * Mathf.Sin(4f * Mathf.PI * f * t) + 0.15f * Mathf.Sin(6f * Mathf.PI * f * t));
+            }
+            return 0.7f * cry;
+        })),
         ("Hurry", new SoundRecipe("Hurry: sign", 1f, 463u, (ref Maker m) =>
             0.7f * Noise.Knock(m.t, 220f, 0.35f) + 0.6f * Noise.Knock(m.t - 0.3f, 165f, 0.45f) + 0.2f * m.White() * (Noise.Decay(m.t, 0.004f) + Noise.Decay(m.t - 0.3f, 0.004f)))),
         ("Hurry", new SoundRecipe("Hurry: light", 1.4f, 467u, (ref Maker m) =>

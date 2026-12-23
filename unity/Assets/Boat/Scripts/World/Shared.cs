@@ -37,6 +37,7 @@ public interface ISharedWorld
     void Chance(int kind, long place, double began, double settles, double quietUntil, int bitesHarmless);
     void LineState(string boat, bool trailed, bool baited, bool hooked);
     void HaulLine(string boat);
+    void AnimalHand(long island, int herd, int which, int deed, bool take, int who, Vector2 at, double clock);
     void LineChafed(string boat, int mast, float chafe, bool parted, int knots);
     void KnotLine(string boat, int mast);
     void BellRung(bool brought);
@@ -49,6 +50,8 @@ public interface ISharedWorld
     void DoorSwung(Vector2 city, int doorway, bool open, int under);
     void Charm(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat);
     void Talk(int person, int to, int kind, int about, bool read, double at);
+    void AsksText(string text);
+    void TradeDeed(string deed);
 }
 
 public interface ISharedDoors
@@ -97,6 +100,7 @@ public sealed class Alone : ISharedWorld
     public void Chance(int kind, long place, double began, double settles, double quietUntil, int bitesHarmless) { }
     public void LineState(string boat, bool trailed, bool baited, bool hooked) { }
     public void HaulLine(string boat) { }
+    public void AnimalHand(long island, int herd, int which, int deed, bool take, int who, Vector2 at, double clock) { }
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) { }
     public void KnotLine(string boat, int mast) { }
     public void BellRung(bool brought) { }
@@ -109,6 +113,8 @@ public sealed class Alone : ISharedWorld
     public void DoorSwung(Vector2 city, int doorway, bool open, int under) { }
     public void Charm(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) { }
     public void Talk(int person, int to, int kind, int about, bool read, double at) { }
+    public void AsksText(string text) { }
+    public void TradeDeed(string deed) { }
 }
 
 public static class Shared
@@ -159,6 +165,8 @@ public static class Shared
     }
 
     public static System.Action<(int person, int to, int kind, int about, bool read), double> TalkSaid;
+    public static System.Action<string> AsksTold;
+    public static System.Action<int, string> TradeAsked;
     public static System.Func<long> IslandsHere;
     public static System.Action<long> IslandsFollow;
     public static System.Action<double, Vector2[], System.Action> LeapTogether;

@@ -97,6 +97,7 @@ public static class GiantHuts
                 foreach (bool turned in new[] { false, true }) g.Sheet(3, 7, (i, j) => V(s.cx + side * Off(j), ridge - 0.07f - fall * Off(j), along[i]), (_, j) => j % 2 == 0 ? CityLooks.DriedWeed : CityLooks.OldWeed, false, turned, (i, j) => (i == 1 && j < 6) != inside);
             }
             g.within = false;
+            foreach (bool turned in new[] { false, true }) g.Sheet(1, 6, (i, j) => V(s.cx + side * (half + 0.3f) * j / 6f, ridge - 0.045f - fall * (half + 0.3f) * j / 6f, Mathf.Lerp(0f, h.deep, i)), (_, j) => j % 2 == 0 ? CityLooks.DriedWeed : CityLooks.OldWeed, false, turned);
             g.Sheet(1, 6, (i, j) => V(s.cx + side * (half + 0.3f) * j / 6f, ridge - 0.02f - fall * (half + 0.3f) * j / 6f, Mathf.Lerp(0f, h.deep, i)), (_, _) => WornWeed, false, side < 0f);
             for (int row = 6; row >= 0; row--)
             {

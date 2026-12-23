@@ -49,6 +49,8 @@ public partial class PauseMenu
                 chance = ChancesInPlay.Saved,
                 freakWaves = ChancesInPlay.Freaks.Saved(),
                 rogues = FreakWaves.Running(),
+                spoken = WordsKept.Saved,
+                asks = AsksKept.Saved,
                 chafedLines = ChafedSheets.Lines.Saved(),
             };
             if (raft != null)

@@ -2,9 +2,9 @@
 #ifndef KIT_BENCH_LIT_INPUT
 #define KIT_BENCH_LIT_INPUT
 
-#define UNITY_REVERSED_Z 1
 #define UNITY_SPACE_TRANSFORMS_INCLUDED
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
 #define SAMPLE_TEXTURE2D_SHADOW(tex, smp, at) tex.SampleCmpLevelZero(smp, (at).xy, (at).z)
 #define UNITY_SETUP_INSTANCE_ID(input)
@@ -22,12 +22,15 @@ float4 _BaseMap_ST;
 float4 _BaseColor;
 float4 _BenchEmission;
 float _Smoothness;
+float _ClearCoatMask;
 float _Surface;
 float4x4 _MainLightWorldToShadow[5];
 float4 _ShadowBias;
 float4 _BenchSunWay;
 float4 _BenchSunLight;
 float4 _BenchSkyMean;
+#define _MainLightPosition _BenchSunWay
+#define _MainLightColor _BenchSunLight
 float4 _BenchSkyRise;
 float4 _BenchSkyBend;
 float4 _BenchOcclusion;
@@ -55,6 +58,7 @@ float _BenchSnow;
 TEXTURE2D(_BenchSkyLight);
 float4 _BenchSkyLit;
 float4 _BenchBounce;
+static float BenchOwnWet = 0.0;
 
 struct SurfaceData
 {
@@ -238,7 +242,7 @@ Light GetMainLight(InputData i, half4 shadowMask, AmbientOcclusionFactor ao)
     light.direction = _BenchSunWay.xyz;
     light.color = _BenchSunLight.rgb * ao.directAmbientOcclusion;
     light.distanceAttenuation = 1.0;
-    light.shadowAttenuation = MainLightRealtimeShadow(i.positionWS);
+    light.shadowAttenuation = MainLightShadow(float4(0.0, 0.0, 0.0, 0.0), i.positionWS, half4(1.0, 1.0, 1.0, 1.0), half4(0.0, 0.0, 0.0, 0.0));
     light.layerMask = (uint)_BenchSunLight.w;
     return light;
 }
@@ -416,7 +420,7 @@ half4 UniversalFragmentPBR(InputData i, SurfaceData s)
         i.normalWS = -i.normalWS;
         i.bakedGI = SampleSH(i.normalWS);
     }
-    if (_BenchCounts.w > 0.0 && !BenchIndoors())
+    if (_BenchCounts.w > 0.0 && BenchOwnWet < 0.5 && !BenchIndoors())
     {
         float up = saturate(i.normalWS.y * 1.3);
         s.albedo *= lerp(1.0, 0.62, _BenchCounts.w * (0.45 + 0.55 * up));
