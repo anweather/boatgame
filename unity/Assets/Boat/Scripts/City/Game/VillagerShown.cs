@@ -34,6 +34,7 @@ public sealed class VillagerShown
         look = new Material(wholeLook) { name = "Villager " + who.name };
         look.SetTexture("_BaseMap", colours);
         look.SetFloat("_Cull", 0f);
+        look.SetFloat("_Smoothness", PersonPart.VillagersGloss);
         var made = MeshesOf(shape, who.frame);
         for (int k = 0; k < pieces.Length; k++)
         {

@@ -12,5 +12,7 @@ public static class PeopleLooks
         return m;
     }
 
+    public static Material Unpainted(Material kit) => new(kit.shader) { name = "Villager", hideFlags = HideFlags.DontSave, color = Color.white };
+
     public static void Dye(Material look, int player) => look.color = PersonPart.Over(look.name, player);
 }

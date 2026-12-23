@@ -40,6 +40,8 @@ public static class HomeVillageDrawn
     {
         public bool CoversTheLoom => HomeVillageMadeShown.On;
 
+        public BonfireLight Bonfire => HomeVillageMadeShown.On ? BonfireLight.WholeGathering : BonfireLight.TightPool;
+
         public IReadOnlyList<HutPlan.Hut> Huts(int seed)
         {
             var island = IslandPlan.Home(seed);

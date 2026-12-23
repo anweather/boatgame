@@ -262,14 +262,14 @@ public partial class Village : MonoBehaviour
                 bed.SetFloat(BurningId, lit ? 1f : 0.15f);
             }
             float flicker = Flicker(t, i);
-            light.intensity = size * BonfireBright * flicker;
+            light.intensity = size * bonfire.bright * flicker;
             var p = flames.transform.position;
             if (i < fireAt.Length) fireAt[i] = new Vector4(p.x, p.y, p.z, lit ? size * flicker : 0f);
             if (i == 0)
             {
                 if (lit)
                 {
-                    FireLights.Hold(FireLights.VillageFire, light.transform.position, BonfireReach * Mathf.Sqrt(size), light.color, size * BonfireBright);
+                    FireLights.Hold(FireLights.VillageFire, light.transform.position, bonfire.reach * Mathf.Sqrt(size), light.color, size * bonfire.bright, bonfire.wide);
                     FireLights.ShadowFrom(FireLights.VillageFire, light);
                 }
                 else FireLights.Drop(FireLights.VillageFire);

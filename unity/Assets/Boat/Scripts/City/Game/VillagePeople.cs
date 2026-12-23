@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The home village's people in the sailing world (#149, behind the people's switch; HomeVillageAlive, VillageLife): made on a worker as the world begins and again as each game day does; each frame everybody's act read from the clock, the nearest few as whole bodies (VillagerShown), the rest and every shadow by the baked crowd (VillageCrowd). Nothing is sent. Weather is the day's sky by the hour as the people read it, for whoever knows it to fill; left empty every day is fair.
+// The home village's people in the sailing world (#149, behind the people's switch and the made village's, whose places they stand at; HomeVillageAlive, VillageLife): made on a worker as the world begins and again as each game day does; each frame everybody's act read from the clock, the nearest few as whole bodies (VillagerShown), the rest and every shadow by the baked crowd (VillageCrowd). Nothing is sent. Weather is the day's sky by the hour as the people read it, for whoever knows it to fill; left empty every day is fair.
 public class VillagePeople : MonoBehaviour
 {
     public const float Lets = 1.5f, ThingsTo = 25f;
@@ -11,9 +11,8 @@ public class VillagePeople : MonoBehaviour
     public TextAsset rows, parts, bodies;
     [Tooltip("People/Moves, People/Crowd (the far figures) and People/Whole (the near ones), each named as its file.")]
     public TextAsset[] moves = new TextAsset[0], crowd = new TextAsset[0], whole = new TextAsset[0];
-    [Tooltip("Boat/Crowd Person, for the baked crowd, and the game's lit material for whole bodies and what hands hold.")]
+    [Tooltip("Boat/Crowd Person, for the baked crowd.")]
     public Shader crowdLook;
-    public Material wholeLook;
     [Tooltip("The words of a talk in the air (behind -talk): the street signs' letters, seen through, no depth written.")]
     public Material talkLetters;
 
@@ -43,6 +42,10 @@ public class VillagePeople : MonoBehaviour
         return all;
     }
 
+    Material unpainted;
+
+    Material WholeLook => unpainted != null ? unpainted : unpainted = PeopleLooks.Unpainted(KitDrawn.Paint(KitLook.Cloth));
+
     Made made;
     Task<Made> making;
     VillageCrowd drawn;
@@ -56,7 +59,7 @@ public class VillagePeople : MonoBehaviour
 
     void Start()
     {
-        if (!CommandLine.Has(PeoplePicked.Flag))
+        if (!CommandLine.Has(PeoplePicked.Flag) || !HomeVillageLaid.Made)
         {
             enabled = false;
             return;
@@ -70,6 +73,7 @@ public class VillagePeople : MonoBehaviour
         drawn?.Dispose();
         foreach (var b in bodiesNear.Values) b.Dispose();
         bodiesNear.Clear();
+        if (unpainted != null) Destroy(unpainted);
     }
 
     static (string name, byte[] data)[] Read(TextAsset[] all) => System.Array.ConvertAll(all, a => (a.name, a.bytes));
@@ -130,7 +134,7 @@ public class VillagePeople : MonoBehaviour
             made.stools = Stools(made.alive.life);
             making = null;
             centre = made.alive.plan.site.middle;
-            drawn ??= new VillageCrowd(crowdLook, wholeLook, made.far, made.bakes, made.rows, made.alive.life.people);
+            drawn ??= new VillageCrowd(crowdLook, WholeLook, made.far, made.bakes, made.rows, made.alive.life.people);
             foreach (var b in bodiesNear.Values) b.Dispose();
             bodiesNear.Clear();
         }
@@ -168,7 +172,7 @@ public class VillagePeople : MonoBehaviour
             {
                 shownWhole++;
                 wasWhole.Add(people[i].index);
-                if (body == null) bodiesNear[i] = body = new VillagerShown(transform, people[i], made.near[people[i].row.model], made.rows, made.acting, wholeLook, seed);
+                if (body == null) bodiesNear[i] = body = new VillagerShown(transform, people[i], made.near[people[i].row.model], made.rows, made.acting, WholeLook, seed);
                 body.Step(now[i], t, GameClock.Step, eye, hat, made.talk != null && made.talk.shown.Talks(i) ? made.talk.shown.Voice(i, t) : null);
                 made.talk?.MouthIs(i, body.Mouth);
                 drawn.Shadow(i, now[i], hat);

@@ -9,4 +9,4 @@ From the game on the Mac, at her last step, two people aboard, every look of the
 | [night.jpg](night.jpg) | 22:00, by her own lamp |
 | [steps.jpg](steps.jpg) | her eight steps from the bare raft on, from one place (without the new skies) |
 
-The person at the oar stoops: they are to go down on one knee (`feature/149-villages-alive`). Taken by `tools/measure/boats/raft-made.mjs`.
+The one at the steering oar kneels, and each has their own face and clothes (`feature/149-villages-alive`). Taken by `tools/measure/boats/raft-made.mjs`.

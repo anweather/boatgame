@@ -36,8 +36,13 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
   sky's light left under a broad cap (`KitRecipe.canopies`); `--haze metres,from`; `--high`, `--low` and `--glow` colour the sky from the
   zenith to the horizon and round the sun; `--whole 75` is how far things are drawn whole; `--fine 1` a quick draft.
 - A scene's weather and hour: `--wet 0.8` darkens and shines the ground after rain; `--mist high,metres` lays mist low; `--sea r,g,b,r,g,b,metres` is the
-  sea's colour shallow and deep and how far down it clears; `--hour dawn|noon|dusk` brings the place's own people (`MadePlace.folk`).
-  The home village stands on the real grown island (`HomeIslandGround`), with its own palms.
+  sea's colour shallow and deep and how far down it clears.
+- A place's own people: `--hour dawn|noon|dusk` (7.3, 12 and 19 on the clock) or an hour such as 18.6. In the home village they are its 24 real
+  ones as they live by the clock (`HomeVillageAlive`, `Meshes/FolkLaid.cs`), near the eye in their near bodies with
+  `BENCH_PEOPLE=unity/Assets/Boat/People/Whole`; elsewhere stand-ins at the nearest of the place's three hours (`MadePlace.folk`).
+  `--film frames,a second,from` draws the real ones moving, so many pictures from so many seconds after the hour (five at a time;
+  `docs/design/studies/149-villages-alive/film.mjs` joins them).
+- The home village stands on the real grown island (`HomeIslandGround`), with its own palms.
 - `--smooth` with `draw`: more shadow bias, for grown (smooth) skins such as `village:cap-landing "stem cap house"`.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for
   the user: the corner large, the four sides, the four variations with what each is.
@@ -65,7 +70,7 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 ## What stands in
 
 - In a scene, what the game draws by its own shaders: the ground is a painting a ring of the core's looks and palette (the
-  fjord's walls past it one colour a face), its stones are boxes, its trees a trunk and cards of leaves (a mangrove on its prop roots), its people turned shapes (`Meshes/People.cs`). The
+  fjord's walls past it one colour a face), its stones are boxes, its trees a trunk and cards of leaves (a mangrove on its prop roots), its people turned shapes (`Meshes/People.cs`) but for the home village's, which are the game's own bodies. The
   water mirrors the scene drawn upside down, and the sky, the haze and the lamps' bloom are our own sums (`water.hlsl`). The caps' shade and the lamps' light are the bench's own sums: the game has neither yet. Judge the buildings, the street's shape and what stands where; never the ground, the trees or the water.
 - `include/`: the parts of URP the passes call (its BRDF, main light, shadow bias), written small from URP's own sums. A
   shiny face mirrors the sky's fill light, not a picture of the sky.

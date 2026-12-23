@@ -11,5 +11,7 @@ public static class CloudFluff
 
     public const float CeilingLeast = 1f;
 
+    public static float FreshSoft => Strength > 0f ? 1f : 0f;
+
     public static float Blended(float blend) => Strength > 0f ? blend * BlendKept : blend;
 }

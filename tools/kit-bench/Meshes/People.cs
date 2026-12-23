@@ -1,4 +1,4 @@
-// The one person the kit bench draws, in every place, aboard the raft and from a view's --figure: a stand-in for the game's rigged figure and no game code, its limbs laid from its hips to two hands and two feet by a two-bone reach, in skin, a dyed cloth and a straw hat. Posed gives the joints of each pose (PlacePose) in the person's own frame, at a height of 1.72 m; Body lays them. To judge how many there are, where, how big and at what, never how they look.
+// The one person the kit bench draws, in every place but where its real people live by the clock (FolkLaid.cs), aboard the raft and from a view's --figure: a stand-in for the game's rigged figure and no game code, its limbs laid from its hips to two hands and two feet by a two-bone reach, in skin, a dyed cloth and a straw hat. Posed gives the joints of each pose (PlacePose) in the person's own frame, at a height of 1.72 m; Body lays them. To judge how many there are, where, how big and at what, never how they look.
 using System;
 using System.Collections.Generic;
 using System.Linq;

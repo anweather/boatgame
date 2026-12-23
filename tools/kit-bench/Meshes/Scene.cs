@@ -1,4 +1,4 @@
-// A whole place on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it, its far shapes past that), the ground as the core works it (its heights, fine near the eye and coarser out, under a painting of its looks and palette a ring), the fjord's walls past the ground's edge at a coarse step, its people at an hour (Place.folk) and those a view asks for, the grass blades and scattered stones round the eye, and the water as a plane, lifted by the place's swell. It names no place, but asks by its key whether one stands on the fjord's ground (its walls bare and going on, where another's far cliffs are drawn behind the face laid over them): what is a place's own comes from the list of them (PlaceList). The new village at a moment of its rising (NewVillageScene) is in no list: it brings its own ground, homes, palms and people, has turf of its own, and its ground is laid round what is looked at when the eye is far above. Stand-ins, no game code: the ground's shading (a painting a ring, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves; a palm on its own lean with its fronds, a breadfruit for the home island's forest; a mangrove on its prop roots, in the plant kit's own colours for it), the people (People.cs) and the water (a glossy face with a few standing ripples, how deep it lies under each point and how shut in it is beside it).
+// A whole place on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it, its far shapes past that), the ground as the core works it (its heights, fine near the eye and coarser out, under a painting of its looks and palette a ring), the fjord's walls past the ground's edge at a coarse step, its people at an hour of the clock (its real ones, a film's frames of them too, where they live by it: FolkLaid; else its stand-ins at the nearest of its three hours: Place.folk) and those a view asks for, the grass blades and scattered stones round the eye, and the water as a plane, lifted by the place's swell. It names no place, but asks by its key whether one stands on the fjord's ground (its walls bare and going on, where another's far cliffs are drawn behind the face laid over them): what is a place's own comes from the list of them (PlaceList). The new village at a moment of its rising (NewVillageScene) is in no list: it brings its own ground, homes, palms and people, has turf of its own, and its ground is laid round what is looked at when the eye is far above. Stand-ins, no game code: the ground's shading (a painting a ring, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves; a palm on its own lean with its fronds, a breadfruit for the home island's forest; a mangrove on its prop roots, in the plant kit's own colours for it), the people (People.cs) and the water (a glossy face with a few standing ripples, how deep it lies under each point and how shut in it is beside it).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,9 +20,10 @@ public sealed class Scene : IScene
         public readonly List<Vector3> vertices = new(), normals = new();
         public readonly List<int> triangles = new();
         public readonly List<Vector2> own = new();
-        public GroundPainting painted;
+        public Picture painted;
+        public int frame = -1;
 
-        public Vector2 At(int i) => painted != null ? painted.At(vertices[i]) : own.Count > 0 ? own[i] : Vector2.zero;
+        public Vector2 At(int i) => own.Count > 0 ? own[i] : painted != null ? painted.At(vertices[i]) : Vector2.zero;
 
         public void Laid(List<Vector3> at, List<Vector3> facing, List<int> three)
         {
@@ -43,7 +44,7 @@ public sealed class Scene : IScene
         }
     }
 
-    public sealed class GroundPainting
+    public sealed class Picture
     {
         public string name;
         public Vector2 from;
@@ -59,7 +60,8 @@ public sealed class Scene : IScene
         public string key;
         public Vector3 eye, at;
         public float reach = 400f, whole = 75f, plain = QuarterPieces.MiddleTo;
-        public PlaceHour? hour;
+        public float hour = float.NaN;
+        public float[] seconds = { 0f };
         public string[] rooms = Array.Empty<string>();
         public float cut = float.NaN, rock, time = float.NaN;
         public bool water = true, hovers;
@@ -68,6 +70,7 @@ public sealed class Scene : IScene
 
     const float StonesTo = 90f, BladesTo = 42f, AboveFrom = 14f;
     const float CliffFrom = 3f, CliffPast = 33f;
+    const float NoonFrom = 9.5f, NoonTo = 15.5f;
     const int Shades = 32;
 
     readonly MadePlace place;
@@ -82,7 +85,9 @@ public sealed class Scene : IScene
     public readonly List<(Vector3 at, float size)> smokes = new();
     const float PaneShare = 0.12f, PaneThick = 0.15f;
 
-    public IEnumerable<Plain> Plains => plain.Values;
+    FolkLaid folk;
+
+    public IEnumerable<Plain> Plains => folk == null ? plain.Values : plain.Values.Concat(folk.frames);
 
     public float WaterLevel => ground.Water;
 
@@ -282,9 +287,18 @@ public sealed class Scene : IScene
         if (newVillage == null) Blades(eye);
         else NewIsland(newVillage, eye, above);
         Glows(eye, reach);
-        if (ask.hour is { } hour && place.folk != null) People(place.folk(hour).Where(p => Vector2.Distance(new Vector2(p.at.x, p.at.z), eye) is > 2.2f and var far && far < reach));
+        if (!float.IsNaN(ask.hour)) Inhabited(from, eye, reach);
+        if (folk == null && ask.seconds.Length > 1) throw new ArgumentException($"nobody in {ask.key} lives by the clock: --film has nothing to move");
         People(ask.figures.Select(f => new PlacePerson(In(f.at), f.turn + (within ? made[0].h.Turn : 0f), f.pose, f.number, f.tall)));
         if (lives) Live();
+    }
+
+    void Inhabited(Vector3 from, Vector2 eye, float reach)
+    {
+        folk = FolkLaid.Of(ask.key, ask.hour, ask.seconds, from);
+        if (folk != null || place.folk == null) return;
+        var hour = ask.hour < NoonFrom ? PlaceHour.Dawn : ask.hour < NoonTo ? PlaceHour.Noon : PlaceHour.Dusk;
+        People(place.folk(hour).Where(p => Vector2.Distance(new Vector2(p.at.x, p.at.z), eye) is > 2.2f and var far && far < reach));
     }
 
     void NewIsland(NewVillageScene village, Vector2 eye, bool above)
@@ -344,10 +358,10 @@ public sealed class Scene : IScene
 
     bool Flats(float x, float z) => ground.Palette.wet.g <= ground.Palette.wet.r && ground.Height(x, z) < ground.Water + 0.7f;
 
-    GroundPainting Painting(string name, Vector2 eye, Vector2? way, float from, float to, int size)
+    Picture Painting(string name, Vector2 eye, Vector2? way, float from, float to, int size)
     {
         float x0 = Mathf.Max(0f, eye.x - to), z0 = Mathf.Max(0f, eye.y - to), across = Mathf.Max(Mathf.Min(ground.Size, eye.x + to) - x0, Mathf.Min(ground.Size, eye.y + to) - z0), step = across / size;
-        var p = new GroundPainting { name = name, from = new Vector2(x0, z0), across = across, size = size, pixels = new Color[size * size] };
+        var p = new Picture { name = name, from = new Vector2(x0, z0), across = across, size = size, pixels = new Color[size * size] };
         var bed = ground.Palette.bed;
         System.Threading.Tasks.Parallel.For(0, size, j =>
         {

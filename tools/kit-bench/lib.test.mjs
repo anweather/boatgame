@@ -121,3 +121,14 @@ test('a scene is asked for by its eye, what it looks at, its reach and its figur
   assert.throws(() => sceneOptions(['fjord-town', 'street', 'out', '--eye', '1,2,3', '--at', '4,5,6', '--figure', '7,8,0,0,flying']), /the pose one of/);
   assert.throws(() => sceneOptions(['fjord-town', 'street', 'out', '--eye', '1,2,3', '--at', '4,5,6', '--hour', 'morning']), /dawn, noon, dusk/);
 });
+
+test('a scene\'s people are asked for at an hour by its name or by the clock, and as a film', () => {
+  const asked = (...more) => sceneOptions(['a', 'b', 'c', '--eye', '1,1,1', '--at', '2,1,1', ...more]);
+  assert.deepEqual([asked('--hour', 'dusk').asked.hour, asked('--hour', '18.62').asked.hour, asked('--hour', '0').asked.hour, 'hour' in asked().asked], [19, 18.62, 0, false]);
+  const film = asked('--hour', '18.62', '--film', '5,12,4.5');
+  assert.deepEqual([film.film, film.asked.film, asked().film], [[5, 12, 4.5], '5,12,4.5', null]);
+  for (const wrong of ['25', '-1', 'evening']) assert.throws(() => asked('--hour', wrong), /an hour of the clock such as 18.6/);
+  assert.throws(() => asked('--film', '5,12,0'), /needs an --hour/);
+  for (const wrong of ['0,12,0', '2.5,12,0', '5,0,0']) assert.throws(() => asked('--hour', 'dusk', '--film', wrong), /how many frames/);
+  assert.throws(() => asked('--film', '5,12'), /needs 3 numbers/);
+});

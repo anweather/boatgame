@@ -61,9 +61,6 @@ public static class Program
         if (what == "forest-cliffs") return ForestCliffsTool.Run(args);
         if (what == "forest-rock") return ForestRockTool.Run(args);
         if (what == "cave") return CaveTool.Run(args);
-        if (what == "fjord-town") return FjordTownTool.Run(args);
-        if (what == "stilt-quarter") return StiltQuarterTool.Run(args);
-        if (what == "cap-landing") return CapLandingTool.Run(args);
         if (what == "village-coastal") return CoastalVillageTool.Run(args);
         if (what == "village-field") return FieldVillageTool.Run(args);
         if (what == "village-forest") return ForestVillageTool.Run(args);
@@ -72,7 +69,6 @@ public static class Program
         if (what == "things-kit") return ThingsKitTool.Run(args);
         if (what == "things-interior") return ThingsInteriorTool.Run(args);
         if (what == "things-yard") return ThingsYardTool.Run(args);
-        if (what == "home-village") return HomeVillageTool.Run(args);
         if (what == "home-village-map") return HomeVillageMapTool.Run(args);
         if (what == "people" && args.Length > 1 && args[1] == "home") return HomePeopleTool.Run(args.Length > 2 ? int.Parse(args[2]) : 1, args.Length > 3 ? args[3] : "docs/design/studies/home-people");
         if (what == "home-board") return HomeBoardTool.Run(args);

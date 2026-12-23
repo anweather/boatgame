@@ -166,7 +166,8 @@ export class Sequence {
   }
 
   target(name, width, height, channels = 4, wrap = 'clamp') {
-    this.lines.push(`target ${name} ${width} ${height} ${channels} ${wrap} linear`);
+    const line = `target ${name} ${width} ${height} ${channels} ${wrap} linear`;
+    if (!this.lines.includes(line)) this.lines.push(line);
   }
 
   pass(program, reflect, { vert, globals, push, outputs, images }) {
@@ -290,7 +291,18 @@ export function lookOf(cam, eye, width, height) {
   };
 }
 
-export function skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count }) {
+const seenBefore = ({ cam, eye }, now) => ({
+  _PrevViewRight: cam.right, _PrevViewUp: cam.up, _PrevViewForward: cam.forward, _PrevViewTan: [cam.tanRight, cam.tanUp], _CloudMoved: now.map((v, i) => v - eye[i]),
+});
+
+export function wayMoved({ yaw, pitch, fov, width, height }, eye, { turned = 0, tipped = 0, turns = 0, tips = 0, flies = [0, 0, 0] }, settle, rate = 60) {
+  return (f) => {
+    const since = Math.max(f - settle + 1, 0), t = since / rate, on = since > 0 ? 1 : 0;
+    return { cam: camera({ yaw: yaw - (1 - on) * turned + turns * t, pitch: pitch - (1 - on) * tipped + tips * t, fov, width, height }), eye: eye.map((v, i) => v + flies[i] * t) };
+  };
+}
+
+export function skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count, moves, shown }) {
   const viewGlobals = lookOf(cam, base._WorldSpaceCameraPos, width, height);
   const g = (more) => ({ ...base, ...viewGlobals, ...more, ...sets });
   const how = light ?? { sparse: 2, turns, scale: 1, most: 0, blend: cloudBlend, raysBlend: Math.min(1, raysBlend * quarterRays), untraced: 0 };
@@ -308,26 +320,33 @@ export function skyPasses(seq, reflects, { base, sets, cam, width, height, frame
     const texel = [1 / w, 1 / h, w, h];
     let write = 0;
     for (let f = 0; f < frames; f++) {
-      const turn = how.turns[f % how.turns.length];
-      const frame = { _CloudFrame: f % 1024, _CloudSparse: [turn[0], turn[1], how.sparse, how.untraced], _CloudTexel: texel, _CloudStepScale: how.scale, _CloudStepsMost: how.most };
+      const turn = how.turns[f % how.turns.length], now = moves?.(f), before = moves?.(Math.max(f - 1, 0));
+      const seen = now ? { ...lookOf(now.cam, now.eye, width, height), _WorldSpaceCameraPos: now.eye, ...seenBefore(before, now.eye) } : { _CloudMoved: [0, 0, 0] };
+      const frame = { ...seen, _CloudFrame: f % 1024, _CloudSparse: [turn[0], turn[1], how.sparse, how.untraced], _CloudTexel: texel, _CloudStepScale: how.scale, _CloudStepsMost: how.most };
       seq.pass('trace', reflects.trace, { vert: 'trace.vert.spv', globals: g(frame), outputs: ['traced', 'raysTraced'], images: {} });
       if (count) return { g, clouds };
       seq.pass('resolve', reflects.resolve, {
         vert: 'resolve.vert.spv',
-        globals: g({ ...frame, _CloudBlend: how.blend, _CloudRaysBlend: how.raysBlend, _CloudHistoryValid: f > 0 ? 1 : 0, _CloudMoved: [0, 0, 0], _CloudStepScale: 1 }),
+        globals: g({ ...frame, _CloudBlend: how.blend, _CloudRaysBlend: how.raysBlend, _CloudHistoryValid: f > 0 ? 1 : 0, _CloudFreshSoft: base._CloudFluff?.[0] > 0 ? 1 : 0, _CloudStepScale: 1 }),
         outputs: [`kept${write}`, `raysKept${write}`],
         images: { _CloudTraced: 'traced', _CloudHistory: `kept${1 - write}`, _CloudRaysTraced: 'raysTraced', _CloudRaysHistory: `raysKept${1 - write}` },
       });
       write = 1 - write;
+      shown?.(f, { g: (more) => g({ ...seen, ...more }), clouds: { _CloudsTex: `kept${1 - write}`, _CloudRaysTex: `raysKept${1 - write}` }, cam: now?.cam ?? cam });
     }
     clouds = { _CloudsTex: `kept${1 - write}`, _CloudRaysTex: `raysKept${1 - write}` };
   }
+  const last = moves?.(frames - 1), seen = last ? { ...lookOf(last.cam, last.eye, width, height), _WorldSpaceCameraPos: last.eye } : {}, drawn = { g: (more) => g({ ...seen, ...more }), clouds };
+  skyWithClouds(seq, reflects, drawn, last?.cam ?? cam, width, height, direct);
+  return drawn;
+}
+
+function skyWithClouds(seq, reflects, { g, clouds }, cam, width, height, direct) {
   seq.target('sky', width, height);
   seq.pass('sky', reflects.sky, {
     vert: 'camera.vert.spv', globals: g(direct ? { _CloudsFromPass: 0, _CloudStepScale: 0.35 } : { _CloudsFromPass: 1, _CloudStepScale: 1 }),
     push: cameraPush(cam), outputs: ['sky'], images: clouds,
   });
-  return { g, clouds };
 }
 
 export function cloudsLaidOver(seq, reflects, { g, clouds }, cam, width, height, under = 'sky') {
@@ -398,17 +417,28 @@ export function draw(args) {
   if (args.includes('--line')) return { ways: Array.from({ length: hazeWays }, (_, i) => base._FarHaze.slice(i * 4, i * 4 + 3)) };
   const seq = skyBegun(new Sequence(join(build, runName)), given.textures, folder);
   const light = args.includes('--light') ? lightClouds(readFileSync(join(shaders, '..', 'CloudsLight.cs'), 'utf8')) : null;
-  const drawnSky = skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count });
+  const film = Number(arg(args, 'film', '0')), of = (name) => Number(arg(args, name, '0'));
+  const moved = { turned: of('turned'), tipped: of('tipped'), turns: of('turns'), tips: of('tips'), flies: arg(args, 'flies', '0,0,0').split(',').map(Number) };
+  const moves = Object.values(moved).flat().some((v) => v !== 0) ? wayMoved({ yaw: view.yaw, pitch: view.pitch, fov: view.fov, width, height }, base._WorldSpaceCameraPos, moved, frames - Math.max(film, 1)) : undefined;
+  const toned = (made, camNow, into) => {
+    const seen = capLaidOver(seq, reflects, made.g, camNow, width, height, cloudsLaidOver(seq, reflects, made, camNow, width, height));
+    seq.target(into, width, height);
+    seq.pass('tone', reflects.tone, { vert: 'tone.vert.spv', globals: made.g({}), outputs: [into], images: { _BlitTexture: seen } });
+    seq.lines.push(`save ${into} ${into}.f32`);
+  };
+  const shown = film > 0 ? (f, made) => {
+    if (f < frames - film) return;
+    skyWithClouds(seq, reflects, made, made.cam, width, height, direct);
+    toned(made, made.cam, `film${f - frames + film}`);
+  } : undefined;
+  const drawnSky = skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count, moves, shown });
   if (count) {
     seq.lines.push('save traced counted.f32');
     seq.run(t);
     return { ...counted(seq.read('counted.f32')), here: given.here };
   }
-  const { g, clouds } = drawnSky;
-  const seen = capLaidOver(seq, reflects, g, cam, width, height, cloudsLaidOver(seq, reflects, drawnSky, cam, width, height));
-  seq.target('toned', width, height);
-  seq.pass('tone', reflects.tone, { vert: 'tone.vert.spv', globals: g({}), outputs: ['toned'], images: { _BlitTexture: seen } });
-  seq.lines.push('save toned toned.f32');
+  const { clouds } = drawnSky;
+  toned(drawnSky, moves?.(frames - 1).cam ?? cam, 'toned');
   const masked = args.includes('--mask') && clouds._CloudsTex;
   if (masked) seq.lines.push(`save ${clouds._CloudsTex} clouds.f32`);
   const drawn = Date.now();
@@ -418,6 +448,10 @@ export function draw(args) {
   report.texturesMissing = [...seq.missing].sort();
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, png(width, height, linearToRgb(seq.read('toned.f32'), width, height)));
+  for (let n = 0; n < film; n++) {
+    writeFileSync(out.replace(/\.png$/, `-${String(n).padStart(3, '0')}.png`), png(width, height, linearToRgb(seq.read(`film${n}.f32`), width, height)));
+    rmSync(join(seq.folder, `film${n}.f32`));
+  }
   if (masked) maskWritten(out, seq.read('clouds.f32'), width, height);
   report.picture = out;
   report.horizon = horizonRow(view.pitch, view.fov);
