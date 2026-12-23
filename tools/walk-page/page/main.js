@@ -2,6 +2,7 @@
 import { fetched } from './town.js';
 import { Drawn } from './draw.js';
 import { Body, Eye, Run, Solid, Walk } from './body.js';
+import './sound.js';
 
 const $ = (id) => document.getElementById(id), touch = matchMedia('(pointer: coarse)').matches;
 const small = touch || Math.min(screen.width, screen.height) < 600, debug = location.hash.endsWith('debug');
