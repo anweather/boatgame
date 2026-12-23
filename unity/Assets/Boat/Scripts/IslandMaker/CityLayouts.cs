@@ -53,13 +53,20 @@ public static class CityLayouts
     public static CityPlan Lay(IslandShape shape, IslandSites sites, IslandSite site, CityOrder order)
     {
         var lost = new List<Vector2>();
+        int kept = -1;
         while (true)
         {
             var plan = Lay(shape, sites, site, order, lost, out var great);
-            if (great == null || plan.plots.Contains(great)) return plan;
-            plan.great = null;
-            if (lost.Count == GreatLays) return plan;
-            lost.Add(great.at);
+            bool stands = great != null && plan.plots.Contains(great);
+            if (!stands) plan.great = null;
+            if (great == null || stands && (lost.Count == 0 || lost.Count == kept || FrontsRank(plan, great, RoadRank.Major))) return plan;
+            if (stands && kept < 0) kept = lost.Count;
+            if (lost.Count == GreatLays)
+            {
+                if (stands || kept < 0) return plan;
+                lost.RemoveRange(kept, lost.Count - kept);
+            }
+            else lost.Add(great.at);
         }
     }
 

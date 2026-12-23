@@ -573,7 +573,8 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   streets, or the quay, the market or a gate, see none, gets that building where the most of the blind places see it, up to
   `Most` (4), on an open plot that holds it, else free ground beside a street (`CityLayouts.StandsClear`): no street or house
   moves. Every kit's great building stands `GreatLeast` (15 m; afloat 12). `Lay` lays a city again, its great building
-  on other ground (`GreatElsewhere` 60 m off, `GreatLays` 3 times), where the plan dropped it (Kath, Nelor and Nir had
+  on other ground (`GreatElsewhere` 60 m off, `GreatLays` 3 times, till a major road
+  reaches it), where the plan dropped it (Kath, Nelor and Nir had
   none). Bone's, chalk's, the giant's and the hulks' plans as before. Tool `sights [seed:which ...] [--png <folder>]
   [--table <file>]`; tests `CityLandmarksTests`.
 - **The slip is served last (C94):** `Ensure` gives the works it must keep a major road in the order they were laid but

@@ -44,7 +44,7 @@ none. Black is the great building, dark blue the other landmarks; the ringed dot
 | stilt 5 Kes | 15 m | 15 m | 79% | 10% | 11% | 2 great | great | - |
 | stilt 7 Sagok | 15 m | 15 m | 51% | 17% to **42%** | 32% to **7%** | 2 great | great | - |
 | stilt 26 Taho | 15 m | 15 m | 55% | 25% to **42%** | 20% to **3%** | 2 another | great | - |
-| caps 3 Kath | lost | 16 m | 0% to **93%** | 0% | 100% to **7%** | 2 none to **2 great** | none to **great** | - |
+| caps 3 Kath | lost | 16 m | 0% to **91%** | 0% | 100% to **9%** | 2 none to **2 great** | none to **great** | - |
 | caps 4 Vidukin | 11 m | 16 m | 83% to **93%** | 0% | 17% to **7%** | 2 great | great | - |
 | caps 6 Lolo | 11 m | 16 m | 73% to **78%** | 0% to **15%** | 27% to **7%** | 2 great | great | - |
 | cliff 1 Fan | 9 m | 16 m | 18% to **30%** | 32% to **58%** | 50% to **12%** | 2 another to **2 great** | another to **great** | - |
@@ -60,7 +60,7 @@ none. Black is the great building, dark blue the other landmarks; the ringed dot
 
 1. **No city loses its great building.** Kath (caps), Nelor and Nir (cliff) had none: the ground chosen could not be
    reached by a street, or a street's bed cut it into a cliff, and the plan dropped the building without a word. Now the
-   city is laid again with that building on other ground, up to three times (`CityLayouts.GreatLays`). A city that kept
+   city is laid again with that building on other ground, up to three times (`CityLayouts.GreatLays`), until a major road reaches it. A city that kept
    its building is laid once, as before.
 2. **A great building stands 15 m or more** (`CityLandmarks.GreatLeast`; 12 m afloat), each in its own guide's words: the
    fire temple's pillars, the queen cap's stem, the brow house's watch mast, the gannet hall's stepped white front.
@@ -70,7 +70,8 @@ none. Black is the great building, dark blue the other landmarks; the ringed dot
    blind places see it, up to four of them: on a plot left open, else on free ground by a street. No street, square or
    house moves. The plume watchtower, the rope lift house (raised from 7 to 13 m), the cap tower (in the kit, never laid
    before), and two new recipes: the salt city's cistern tower and the stilt city's spoke bell.
-4. **No street was turned and no house lowered or moved:** the first two steps left no kind but chalk far over the mark.
+4. **No street was turned and no house lowered or moved:** the first two steps brought five kinds of
+   nine under 15% on every seed or all but one; what is left is said below, and a turned street would move whole plans.
 
 ## Not mended
 
@@ -80,3 +81,11 @@ none. Black is the great building, dark blue the other landmarks; the ringed dot
 - **Bone, the city in play, is as it was:** 3 to 12% see none; one gate of three in Rik and in Mawas sees none.
 - **Nir** (cliff 4) wraps round a ring of hills: 24% see none, and its quay's landing. **Kar** (cone 5): 20%, its outer rim.
   **Marith** (giant 3): 19%, its far flank; the giant's guide names nothing tall to add.
+
+## What it costs, and what was proved
+
+Laying a city that adds a landmark takes about 1.5 s more of a worker's time (Kekil 7.8 to 9.5 s, Niri 11.1 to 12.6, the
+whole tool run); one laid again, as Kath, twice as long. The bone city's is unchanged. No kept print changed: the plans
+of Rik, Mawas, Tonos, Sagorith, Per and Magoth (hulks) are the same to the byte (`planexport`). The kinds not yet in the
+game fail 11 of the city tests when `CityPlanTests.ThemesInPlay` lets them in, the same 11 with the same words before
+and after this change.
