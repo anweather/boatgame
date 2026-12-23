@@ -6,6 +6,7 @@
 #define BOAT_SKY_COMMON
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+#include "SkyLooks.hlsl"
 
 TEXTURE3D(_CloudShape); SAMPLER(sampler_CloudShape);
 TEXTURE3D(_CloudDetail); SAMPLER(sampler_CloudDetail);
@@ -46,14 +47,12 @@ float2 _CloudWindDir;
 float4 _CloudWind;
 float4 _CloudBy;
 float4 _RainFall;
-float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover, _CirrusCombed, _CloudFluff, _CloudSea;
+float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover;
 
 bool SeaOfCloudSeen()
 {
     return _CloudSea > 0.0 && _WorldSpaceCameraPos.y > _CloudBase;
 }
-float4 _CloudGold;
-float4 _CloudRim;
 float4 _SunsetBlue;
 TEXTURE2D(_CloudCeilings); SAMPLER(sampler_CloudCeilings);
 float _SeaLevel;
@@ -915,7 +914,7 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
     local = 0.0;
     storm = 0.0;
     float gather = saturate(_CloudFluff);
-    float seaForm = saturate(_CloudSea) * (1.0 - gather);
+    float seaForm = SeaShapesClouds ? saturate(_CloudSea) * (1.0 - gather) : 0.0;
     float layer = (p.y - _CloudBase) / (_CloudTop - _CloudBase);
     if (layer < 0.0 || layer > 1.0) return 0.0;
     float2 lean = _CloudWindDir * layer * 2500.0;

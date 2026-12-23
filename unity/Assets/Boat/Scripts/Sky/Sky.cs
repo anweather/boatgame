@@ -568,6 +568,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         CirrusCombed.Set();
         CloudFluff.Set();
         CloudSea.Set();
+        LooksDrawn(SkyLooks.Drawn(CloudFluff.Strength, GoldStrength, RimStrength, CloudSea.Strength, CirrusCombed.On, AfterglowStrength));
         if (Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
         {
             nextProbe = 0f;
@@ -624,6 +625,19 @@ public partial class Sky : MonoBehaviour, IAirMaker
                 nextShadowsInEditor = GameClock.Next(5f);
                 CloudShadows(at);
             }
+        }
+    }
+
+    [System.NonSerialized] string looksDrawn;
+
+    void LooksDrawn(string keyword)
+    {
+        if (looksDrawn == keyword) return;
+        looksDrawn = keyword;
+        foreach (string k in SkyLooks.Every)
+        {
+            if (k == keyword) Shader.EnableKeyword(k);
+            else Shader.DisableKeyword(k);
         }
     }
 

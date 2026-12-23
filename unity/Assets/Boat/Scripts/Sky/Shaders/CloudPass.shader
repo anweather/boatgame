@@ -52,6 +52,7 @@ Shader "Hidden/Boat/Cloud Pass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Trace
+            #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
 
             struct Traced
             {
@@ -182,6 +183,7 @@ Shader "Hidden/Boat/Cloud Pass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Shadow
+            #pragma multi_compile_fragment _ SKY_FLUFF SKY_SEA SKY_HEAPS SKY_ALL SKY_MIXED
 
             float4 _CloudShadowRect;
 
@@ -208,6 +210,7 @@ Shader "Hidden/Boat/Cloud Pass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Line
+            #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
             #include "SkyOver.hlsl"
 
             float4 _HazeGrey;
@@ -238,6 +241,7 @@ Shader "Hidden/Boat/Cloud Pass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Over
+            #pragma multi_compile_fragment _ SKY_SEA SKY_ALL SKY_MIXED
 
             TEXTURE2D(_CloudsOver); SAMPLER(sampler_CloudsOver);
 
