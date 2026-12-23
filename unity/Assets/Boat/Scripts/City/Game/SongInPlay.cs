@@ -20,7 +20,7 @@ public sealed class SongInPlay : MonoBehaviour
 
     Task<List<SongCity>> finding;
     string arrived;
-    float nextLook, nextTell;
+    float nextLook, nextTell, nextSingers;
     bool changed;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -74,7 +74,11 @@ public sealed class SongInPlay : MonoBehaviour
             SongKept.Loaded = null;
             Begins(loaded);
         }
-        SingersShown.Begin();
+        if (GameClock.Reached(nextSingers))
+        {
+            nextSingers = GameClock.Next(1f);
+            SingersShown.Begin();
+        }
         if (Shared.Keeper) Decide();
         else if (arrived != null && SongTold.TryRead(arrived, Keeping.Story.keepers, out var told)) Keeping = new SongKeeping(told, Between);
         arrived = null;

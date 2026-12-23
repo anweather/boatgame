@@ -18,6 +18,8 @@ public static class HomeGuests
     public const float Rises = 5.9f, WorksFrom = 6.4f, NoonFrom = 12.1f, NoonTo = 13.6f, StaysByTheFireFrom = 16.5f, WorksTo = 17.6f, FireFrom = 18.1f, FireTo = 20.6f, Clear = 0.75f, ThingClear = 0.8f, Beside = 1.25f, Reaches = 22f, Level = 0.45f, DryOver = 0.7f, FogFrom = 5f, FogTo = 21f, Ambles = 1.1f, SitsApart = 0.85f;
     public const int MostInAHut = 2;
 
+    public static Vector3 On(HomeVillagePlan plan, Vector2 at) => new(at.x, HomeVillageAlive.Ground(plan, at), at.y);
+
     static readonly (Vector2 at, float round)[] made =
     {
         (HomeVillageWorks.Tree, 2f), (HomeVillageWorks.Board, 1.2f), (HomeVillageWorks.StallAt, 2.4f), (HomeVillageWorks.OldBench, 1.4f), (HomeVillageWorks.SpringAt, 2.4f), (HomeVillageWorks.GreenAt, 1.6f), (HomeVillageWorks.Cook, 1.6f),
@@ -42,8 +44,15 @@ public static class HomeGuests
         };
     }
 
-    static bool Free(HomeVillagePlan plan, Vector2 p, float r, List<(Vector2 at, float round)> taken, bool byTheFire = false)
+    public static bool InTheSailHouse(HomeVillagePlan plan, Vector2 p, float r)
     {
+        var off = plan.site.Local(p) - plan.site.Local(plan.Piece(HomePieceKind.Loom).at);
+        return Mathf.Abs(off.x) < HomeVillageKit.SailsWide * 0.5f + r && Mathf.Abs(off.y) < HomeVillageKit.SailsDeep * 0.5f + r;
+    }
+
+    static bool Free(HomeVillagePlan plan, Vector2 p, float r, List<(Vector2 at, float round)> taken, bool byTheFire = false, bool atTheLoom = false)
+    {
+        if (!atTheLoom && InTheSailHouse(plan, p, r)) return false;
         foreach (var h in plan.huts)
             if (h.Outside(p) < r + 0.35f || (h.DoorOut - p).magnitude < r + 0.6f) return false;
         foreach (var x in plan.pieces)
@@ -116,9 +125,10 @@ public static class HomeGuests
             full[g.hut] = full.TryGetValue(g.hut, out int n) ? n + 1 : 1;
             g.door = plan.huts[g.hut].DoorOut;
             bool Reached(Vector2 p) => WayIsClear(plan, routes.Walk(g.fire, p, true), 0f) && WayIsClear(plan, routes.Walk(p, g.fire, true), 0f) && WayIsClear(plan, routes.Walk(g.door, p, true), 0f);
-            g.work = Find(near, 1f, p => Free(plan, p, Clear, taken) && Reached(p)) ?? near;
+            bool weaves = g.brings == SingersThing.Reed;
+            g.work = Find(near, 1f, p => Free(plan, p, Clear, taken, false, weaves) && Reached(p)) ?? near;
             taken.Add((g.work, Clear));
-            g.thing = Find(g.work, Beside, p => (p - g.work).magnitude < Beside + 1.2f && Free(plan, p, ThingClear * 0.8f, taken)) ?? g.work + (near - g.work).normalized * Beside;
+            g.thing = Find(g.work, Beside, p => (p - g.work).magnitude < Beside + 1.2f && Free(plan, p, ThingClear * 0.8f, taken, false, weaves)) ?? g.work + (near - g.work).normalized * Beside;
             taken.Add((g.thing, ThingClear));
             g.workTurn = Toward(g.work, g.thing);
             g.thingTurn = Toward(g.thing, g.work);

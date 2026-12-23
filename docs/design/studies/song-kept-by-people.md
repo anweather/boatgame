@@ -29,3 +29,28 @@ the days are the ship's own; both are held to the map in twenty worlds. Nothing 
 - Liluk, on the quay at Kes: *We sing it here, they sing it in Kar.* Then: *Kar, left of the sunrise. Thirteen days by ship, thirteen days by ship.*
 - Liluk again, at your fire that night, names Topath: from home it is the nearer of the two.
 - With the whole song known nobody names a city.
+
+## Seen, without the game running
+
+Made from the game's own rules, bodies and village by the kit bench (`song-kept-by-people/views.json`; `BENCH_SONG`), not in the
+running game. Heard: `docs/research/sound/song-kept-by-people/`, the three evenings at the fire.
+
+| The first evening: a line nobody has | The eldest looks up at the crew |
+|---|---|
+| ![](song-kept-by-people/1-silence.jpg) | ![](song-kept-by-people/2-the-eldest-looks-up.jpg) |
+| **The line they do have** | **Later: three guests among them** |
+| ![](song-kept-by-people/3-the-line-they-know.jpg) | ![](song-kept-by-people/4-the-guests-at-the-fire.jpg) |
+| **Hanoth's hens** | **Liluk's bees** |
+| ![](song-kept-by-people/5-hanoths-hens.jpg) | ![](song-kept-by-people/6-liluks-bees.jpg) |
+| **Pikal's bell, on the dock** | |
+| ![](song-kept-by-people/7-pikals-bell.jpg) | |
+
+The pictures found two faults the tests had not: the bell stood on the sea's bed under the dock, and the hens nested by the loom
+inside the sail house. Both are mended and tested.
+
+## What is in play, and what is only a rule
+
+In play behind the switch: the singer on the quay, their bundle, the crossing with them aboard, the next city named, the fire with its
+silences, their life in the village, the save, and the hour the storm is given to the weather. Only a rule with tests: the last voyage
+(`LastVoyage`, about 72 minutes from lamp to lamp over 40 worlds, 70 to 73), and the ruin of the village with the guests counted. How the
+storm looks is another's work.

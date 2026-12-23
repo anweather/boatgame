@@ -19,8 +19,6 @@ public sealed class GuestThingsShown
         root.SetParent(under, false);
     }
 
-    static float GroundAt(HomeVillagePlan plan, Vector2 at) => plan.Ground(at);
-
     public void Step(SingersAlive alive, SongTold told, int day, DaySky sky, float t, float hour, double world, Vector3 eye)
     {
         var plan = alive.home.plan;
@@ -34,7 +32,7 @@ public sealed class GuestThingsShown
             for (int k = 0; k < came.Count; k++)
             {
                 var g = alive.Places[k];
-                things.Add(Drawn(Singers.Of(g.kind).thing, GuestThings.Of(g.brings, Days(k), hour), new Vector3(g.thing.x, GroundAt(plan, g.thing), g.thing.y), g.thingTurn));
+                things.Add(Drawn(Singers.Of(g.kind).thing, GuestThings.Of(g.brings, Days(k), hour), HomeGuests.On(plan, g.thing), g.thingTurn));
                 if (g.brings == SingersThing.Bell) (bellPlace, founder) = (g, alive.life.people[alive.IndexOf(came[k])]);
                 if (g.brings != SingersThing.Hens) continue;
                 henPlace = g;
@@ -46,7 +44,7 @@ public sealed class GuestThingsShown
         long ring = (long)(world / GuestThings.FogRingsEvery);
         if (ring == rung) return;
         rung = ring;
-        Sounds.Once("Bell: rung", new Vector3(bellPlace.thing.x, GroundAt(plan, bellPlace.thing) + GuestThings.BellHigh, bellPlace.thing.y), BellLoud, BellPitch, BellNear, BellFar);
+        Sounds.Once("Bell: rung", HomeGuests.On(plan, bellPlace.thing) + Vector3.up * GuestThings.BellHigh, BellLoud, BellPitch, BellNear, BellFar);
     }
 
     Transform Drawn(string name, KitRecipe recipe, Vector3 at, float turn)
@@ -66,8 +64,7 @@ public sealed class GuestThingsShown
             if (hens[h].gameObject.activeSelf != near) hens[h].gameObject.SetActive(near);
             if (!near) continue;
             var (off, turn, pecks) = GuestThings.HenAt(h, t, hour);
-            var at = henPlace.thing + off;
-            hens[h].SetPositionAndRotation(new Vector3(at.x, GroundAt(plan, at), at.y), Quaternion.Euler(0f, turn, 0f) * Quaternion.Euler(PecksDown * pecks, 0f, 0f));
+            hens[h].SetPositionAndRotation(HomeGuests.On(plan, henPlace.thing + off), Quaternion.Euler(0f, turn, 0f) * Quaternion.Euler(PecksDown * pecks, 0f, 0f));
         }
     }
 

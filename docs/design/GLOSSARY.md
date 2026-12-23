@@ -2439,6 +2439,8 @@ and the sailing word follows once in brackets.
   tune, and each has the words of one **line**, the first line being kept by the two farthest. A far city's line lives in its
   **singer**, who asks to come home with the crew. At the village's fire they sing what is known; where a line is lacking they stop for
   as long as it would have lasted, the **silence**, and that is how a crew knows.
+  A singer who comes sits by the boat on their **guest's bundle**: a hand that lays it aboard brings them, and one that takes it off
+  again leaves them.
 
 **Sheer**
 : The line of the top of a hull's side seen from the side (B268, `ShipParts.Sheer`): the ship's sweeps up from her

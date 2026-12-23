@@ -38,3 +38,13 @@ its faces (`../Faces/`), its own scene (`../Scene/`) or its measurers (`../../Me
 - **Left open:** asks and tokens (`Talker.ask`, `Hearer.tookToken`; their half in play is #1560), news of other places (`Talker.news`), thanks (said only for an ask done).
 - **Prove a change:** `core/Tests.Islandmaker/TalkRoundTests`, `core/Tests.Integration.Islands/HomeVillageTalksTests`, `core/Tests.People/LivePauseTests`,
   `core/Tests.Sound/HumMadeTests`; `dotnet run --project core/SoundRender -c Release -- murmurs <folder>` for the ear.
+
+## The old song kept by people (behind `-song-in-pieces`, off)
+
+`docs/design/studies/song-kept-by-people.md` says what it is and shows it. `SongInPlay` finds the five cities on a worker, looks at the
+crew, lets `SongKeeping` (Goals) decide on the deciding machine and tells the rest. `VillageSings` and `FireSung` are the home
+village's people at the fire; `SingersShown` and `SingersAlive` the singers on a quay, by the gangway, aboard and at home;
+`SongQuays` where on a quay they sit; `HomeGuests` where each lives and works at home; `GuestThings` and `GuestThingsShown` what
+they brought; `SongWay` their words of the way. With the switch off none of it is made. Tests: `FireSungTests`,
+`HomeGuestsTests`, `SingersAliveTests` (`core/Tests.Integration.Islands`). A picture without Unity: `BENCH_SONG`
+(`tools/kit-bench/README.md`).

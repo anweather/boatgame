@@ -42,3 +42,4 @@
   each keeps one line's words; the first line, which says where to sail, is only in the two farthest; a far city's singer comes
   home with the crew, and the village's fire is silent where a line is lacking (`SongPieces`, `-song-in-pieces`). It would take the
   place of verses scattered an island each. The study, its numbers and what to decide: `docs/design/studies/ship-to-the-door.md`.
+  Built to try, still off and still for the user to say: `docs/design/studies/song-kept-by-people.md`.

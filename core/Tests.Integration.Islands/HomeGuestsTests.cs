@@ -61,6 +61,7 @@ public class HomeGuestsTests
                     Assert.Greater(plan.huts.Min(h => h.Outside(p)), 0.3f, who);
                     Assert.Greater(plan.Ground(p), HomeGuests.DryOver, who);
                 }
+                if (g.brings != SingersThing.Reed) foreach (var p in new[] { g.work, g.thing }) Assert.IsFalse(HomeGuests.InTheSailHouse(plan, p, 0f), who + " in the sail house");
                 Assert.That((g.fire - plan.site.middle).magnitude, Is.InRange(2.3f, 6.5f), who);
                 Assert.Greater(HomePosts.All.Where(h => h.when == HomeWhen.Fire && !h.ring).Min(h => (plan.site.At(h.u, h.v) - g.fire).magnitude), HomeGuests.SitsApart - 0.01f, who);
                 foreach (var o in all.Where(o => o != g)) Assert.Greater((o.fire - g.fire).magnitude, 0.6f, who);
@@ -137,6 +138,15 @@ public class HomeGuestsTests
         Assert.Greater(Loudest(guests, 0, 2), 0.3f, "and with the others in theirs");
         Assert.AreEqual(0f, Loudest(village, HomeCast.Nel, 3));
         Assert.AreEqual(0f, Loudest(guests, 0, 1));
+    }
+
+    [Test]
+    public void TheBellStandsOnTheDocksPlanksAsItsRingerDoes([Values(1, 2, 5)] int seed)
+    {
+        var home = homes[seed];
+        var g = HomeGuests.Places(home, new[] { "cone" })[0];
+        Assert.GreaterOrEqual(HomeGuests.On(home.plan, g.thing).y, HomeVillageSite.DeckUp);
+        Assert.AreEqual(HomeGuests.On(home.plan, g.work).y, HomeGuests.On(home.plan, g.thing).y, 0.35f);
     }
 
     [Test]
