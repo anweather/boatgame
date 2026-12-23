@@ -57,3 +57,6 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
   three levels; colours in the material library's `IslandPlantPalette`. `ReachOf` is the box a plant is culled by:
   `core/Tests.Look/IslandPlantShapesTests` holds every shape inside it. `ForestTree.shader`'s `_LitAlike` (0 but for these) lights
   a leaf's two sides alike; `Grass.shader`'s `_GrassLook.z` lets grass keep a patch's own colour.
+- **How a plant lets light through (#1122):** `LeafGrowth`: a new kind gets its line there (`lets`, `wax`; the default is a tree's leaf). Its crown is measured from the vertices the wind moves by themselves (`sway.y`
+  over 0), so a shape's wood must keep `sway.y` 0. Tree-sized crowns (`LeafStands`, by the size as it stands, for home's shapes are a metre wide and scaled) let some sun by their own lumps and have gaps in their
+  shadow (`LeafGap`), so the sun lies in spots under them and the spots sway with the tree. `core/Tests.Land/LeafGrowthTests`.

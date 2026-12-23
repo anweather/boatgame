@@ -105,6 +105,7 @@
     <Compile Include="$(Game)LandPlan/IslandRocks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PalmPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/VillageGroundMap.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/LeafGrowth.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/TreeLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/FrondPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PalmGroves.cs" Link="Game/%(Filename)%(Extension)" />
@@ -256,6 +257,7 @@
     <Compile Include="$(Game)Sky/SunsetBlue.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Afterglow.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/ShadeKept.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/LeafLight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/EveningLight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/MoonSilver.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/FogDrifts.cs" Link="Game/%(Filename)%(Extension)" />

@@ -20,6 +20,9 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 - `dotnet tools/ashore-bench/build/laid/ashorelaid.dll counts 1:536936480 ...`: a line today and a line planted: what stands
   there, then the plants' triangles near (30 m), middle (300 m), far and all, in the dearest of twelve ways looked, the most of
   the first five eyes. `... home <seed>`: the same at six places on the home island as raised today.
+- The key `home` draws the home island (its forest, gardens and palms; not the village). The eye `palms` stands on its beach under the palms looking toward the sun; `<eye>@sun[@up]` and `<eye>@away[@up]` turn any eye.
+- `--leaf 1`: with `-leaf-light`; `--beside` draws each eye without and with it (`_was`, `_now`). `--looks a,b` as the sky bench's, and `shade-kept` and `evening-light` for the land. `--month 0.03` holds the moon.
+- `--laid <folder>` keeps the island laid between runs, so a round on a shader alone takes seconds; empty it when the C# changes.
 - `--plants`: the island with `-island-plants` on. Without it, as the game raises it today.
 - `--size`, `--fov`, `--hour`, `--weather` (as the sky bench's), `--wind` (m/s), `--clock` (s), `--set _Name=a,b,c`, `--keep`.
 - Beside the pictures a `.json` says what stands on the island, each picture's triangles of plants near (30 m), middle (300 m) and far,
@@ -39,7 +42,7 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 ## What stands in
 
 - The sea is a plain stand-in (`around.hlsl`): judge nothing of it.
-- The palms are drawn by the trees' shader in their own bark's and fronds' colours, without `PalmStand.shader`'s gloss.
-- The sky's light is three colours (above, level, below), not the nine numbers a colour Unity gathers from its sky; no shade in corners (SSAO).
+- The palms are drawn by the trees' shader in their own bark's and fronds' colours, without `PalmStand.shader`'s gloss; their crown for `--leaf` is measured, where the game's is each palm's own.
+- The sky's light is the game's nine numbers a colour, worked out from the bench's own sky; no shade in corners (SSAO).
 - One 4096 shadow map round the eye in place of four cascades, ended at 50 m as the game's; no cloud shadows; each pixel drawn 2 x 2 in place of 4x MSAA.
 - The levels change at a thing's own distance, not a square's, and do not cross-fade. The far shape past the raised island is not drawn.

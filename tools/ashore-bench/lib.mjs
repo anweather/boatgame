@@ -1,13 +1,27 @@
-// The ashore bench's plain parts: its options read from the command line, the sky's light as three colours, and the box round the eye the shadows are drawn in.
+// The ashore bench's plain parts: its options read from the command line, the sky's light as the nine numbers a colour the game gathers from its sky (SkyAmbient.cs, SkyAmbient.compute), and the box round the eye the shadows are drawn in.
 import { resolve } from 'node:path';
 
-export function ambientOf({ top, bottom }) {
-  const side = top.map((v, i) => (v + bottom[i]) / 2);
-  return {
-    _BenchSkyMean: [...side, 0],
-    _BenchSkyRise: [...top.map((v, i) => (v - bottom[i]) / 2), 0],
-    _BenchSkyBend: [0, 0, 0, 0],
-  };
+const Below = 0.15, Scale = [0.282, 0.3256, 0.3256, 0.3256, 0.273, 0.273, 0.0788, 0.273, 0.1365];
+const basis = ([x, y, z]) => [0.282095, 0.488603 * y, 0.488603 * z, 0.488603 * x, 1.092548 * x * y, 1.092548 * y * z, 0.315392 * (3 * z * z - 1), 1.092548 * x * z, 0.546274 * (x * x - y * y)];
+const luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+
+export function harmonicsOf(skyToward, { shade = [1, 1, 1, 0], kept = 1 } = {}) {
+  const sums = Array.from({ length: 9 }, () => [0, 0, 0]), below = [0, 0, 0], round = 96, tall = 48;
+  let weight = 0;
+  for (let j = 0; j < tall; j++) {
+    const y = 1 - (2 * (j + 0.5)) / tall, out = Math.sqrt(1 - y * y);
+    for (let i = 0; i < round; i++) {
+      const a = (2 * Math.PI * (i + 0.5)) / round, way = [Math.sin(a) * out, y, Math.cos(a) * out], seen = skyToward(way), b = basis(way);
+      weight++;
+      seen.forEach((v, c) => {
+        if (y < 0) below[c] += v;
+        b.forEach((n, k) => (sums[k][c] += v * (y < 0 ? Below : 1) * n));
+      });
+    }
+  }
+  const dimmed = sums[0], lost = Math.max(1, luma(dimmed.map((v, c) => v + below[c] * 0.282095 * (1 - Below))) / Math.max(luma(dimmed), 1e-9));
+  const raised = ((4 * Math.PI) / weight) * (kept ? lost : lost ** shade[3]);
+  return sums.map((s, k) => [...s.map((v, c) => v * raised * Scale[k] * shade[c]), 0]);
 }
 
 export function shadowBox(eye, forward, reach) {
@@ -31,13 +45,13 @@ export function options(args) {
   for (let s = value('set'); s; s = value('set')) sets[s.split('=')[0]] = s.split('=')[1].split(',').map(Number);
   const o = {
     eyes: value('eyes', 'landing,in100,wood,top,far').split(','), size: value('size', '960x540').split('x').map(Number), fov: Number(value('fov', 60)), hour: value('hour', '10'), weather: value('weather', 'humidity=0.45'),
-    wind: Number(value('wind', 5)), clock: Number(value('clock', 30)), name: value('name'), plants: flag('plants'), keep: flag('keep'), sets,
+    wind: Number(value('wind', 5)), clock: Number(value('clock', 30)), name: value('name'), looks: value('looks', ''), leaf: Number(value('leaf', 0)), plants: flag('plants'), beside: flag('beside'), laid: value('laid'), month: value('month'), keep: flag('keep'), sets,
   };
   if (o.size.length !== 2 || o.size.some((v) => !(v > 0))) throw new Error('--size is <width>x<height>');
   if (!(o.fov > 0 && o.fov < 170)) throw new Error('--fov is in degrees');
   const strange = rest.find((r) => r.startsWith('--'));
   if (strange) throw new Error(`no option ${strange}`);
-  if (rest.length !== 3 || !(Number(rest[0]) > 0) || !(Number(rest[1]) > 0)) throw new Error('draw needs a seed, an island\'s key and a folder');
-  [o.seed, o.key, o.out] = [Number(rest[0]), Number(rest[1]), resolve(rest[2])];
+  if (rest.length !== 3 || !(Number(rest[0]) > 0) || !(rest[1] === 'home' || Number(rest[1]) > 0)) throw new Error('draw needs a seed, an island\'s key and a folder');
+  [o.seed, o.key, o.out] = [Number(rest[0]), rest[1] === 'home' ? 'home' : Number(rest[1]), resolve(rest[2])];
   return o;
 }

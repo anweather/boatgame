@@ -30,9 +30,10 @@ public static class Program
         var folder = args[1];
         Directory.CreateDirectory(folder);
         int seed = int.Parse(args[2]);
-        var placed = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3]));
+        bool home = args[3] == "home";
+        var placed = home ? default : IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3]));
         var asked = args[4].Split(',');
-        var view = new View { fov = Number(args, "fov", 60f), aspect = Number(args, "aspect", 16f / 9f), wind = Number(args, "wind", 5f), clock = Number(args, "clock", 30f) };
+        var view = new View { fov = Number(args, "fov", 60f), aspect = Number(args, "aspect", 16f / 9f), wind = Number(args, "wind", 5f), clock = Number(args, "clock", 30f), leaf = Number(args, "leaf", 0f), sunUp = Number(args, "sun-up", 1f), home = home, sunWay = new Vector3(Number(args, "sun-x", -1f), Number(args, "sun-up", 1f), Number(args, "sun-z", 0f)) };
         Scene.Write(folder, seed, placed, asked, view, args.Contains("--plants"));
         return 0;
     }
@@ -57,7 +58,9 @@ public static class Program
 
 public sealed class View
 {
-    public float fov, aspect, wind, clock;
+    public float fov, aspect, wind, clock, leaf, sunUp;
+    public bool home;
+    public Vector3 sunWay;
 }
 
 public static class Bytes

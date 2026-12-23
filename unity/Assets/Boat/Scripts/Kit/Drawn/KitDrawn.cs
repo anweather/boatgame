@@ -5,6 +5,7 @@ using UnityEngine;
 public static class KitDrawn
 {
     static readonly Dictionary<string, Material> materials = new();
+    static readonly int LeafLetsId = Shader.PropertyToID("_ClearCoatMask");
 
     public static Transform Draw(Transform parent, string name, KitMesh mesh, bool solid)
     {
@@ -216,6 +217,7 @@ public static class KitDrawn
         var mat = Plaited(look)
             ? MaterialFaces.Materials.Averaging(paint, plait, KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanSide, from.name + " (" + look + ")")
             : MaterialFaces.Materials.Averaging(paint, KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanSide, from.name + " (" + look + ")");
+        if (mat != null && KitLeaves.Lets(look) is > 0f and var lets) mat.SetFloat(LeafLetsId, lets);
         materials[look] = mat;
         return mat;
     }

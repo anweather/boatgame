@@ -15,25 +15,32 @@ public static class Scene
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
         IslandPlantsSwitch.On = plants;
-        var source = MadeIslands.Use();
-        source.Only = placed.key;
-        var into = new List<IslandPlan>();
-        source.In(seed, placed.i, placed.j, into);
-        var plan = into[0];
-        var sites = source.SitesOf(seed, placed.key);
-        var ground = (MadeGround)plan.made;
-        var island = new RaisedIsland(plan, seed);
-        foreach (var step in RaisingStep.ByMake) step.Make(island);
+        IslandPlan plan;
+        RaisedIsland island;
+        List<Stand> stands;
+        IslandGrowth growth = null;
+        if (view.home) stands = Costs.Home(seed, out plan, out island);
+        else
+        {
+            var source = MadeIslands.Use();
+            source.Only = placed.key;
+            var into = new List<IslandPlan>();
+            source.In(seed, placed.i, placed.j, into);
+            plan = into[0];
+            island = new RaisedIsland(plan, seed);
+            foreach (var step in RaisingStep.ByMake) step.Make(island);
+            var ground = (MadeGround)plan.made;
+            growth = IslandGrowth.For(ground.shape, source.SitesOf(seed, placed.key), seed, GroundLayers.WeatherFrom(seed), ground);
+            stands = Stands.Today(island);
+        }
         double made = clock.Elapsed.TotalSeconds;
-        var growth = IslandGrowth.For(ground.shape, sites, seed, GroundLayers.WeatherFrom(seed), ground);
-        var stands = Stands.Today(island);
         var json = new StringBuilder("{");
         void Field(string name, string value) => json.Append(json.Length > 1 ? "," : "").Append('"').Append(name).Append("\":").Append(value);
         string N(params float[] v) => "[" + string.Join(",", v.Select(x => x.ToString("G9", Inv))) + "]";
 
         int n = island.n;
         var corners = new List<float>(n * n * 22);
-        for (int k = 0; k < n * n; k++) Corner(corners, island.verts[k], island.normals[k], island.colors[k], island.looks[k], island.overs[k], Vector4.zero);
+        for (int k = 0; k < n * n; k++) Corner(corners, island.verts[k], island.normals[k], island.colors[k], island.looks != null ? island.looks[k] : Vector4.zero, island.overs != null ? island.overs[k] : Vector4.zero, Vector4.zero);
         var tris = new List<int>(island.Of<GroundStep.Made>().tris);
         Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks);
         int stonesFrom = tris.Count;
@@ -77,7 +84,7 @@ public static class Scene
             Map("_PathKinds", PathNear.Kinds, PathEarthLook.Rows, PathEarthLook.Bytes(), 4, "nearest");
             Global("_PathFarLook", PathFar.From, PathFar.Till, PathFar.Over, PathFar.Soft);
         }
-        var p = GroundPalette.Of(plan.made);
+        var p = plan.made != null ? GroundPalette.Of(plan.made) : GroundPalette.For(plan.kind);
         foreach (var (name, c) in new[] { ("_Sand", p.sand), ("_Grass", p.grass), ("_Lush", p.lush), ("_Dry", p.dry), ("_Earth", p.earth), ("_Rock", p.rock), ("_Worn", p.worn), ("_Litter", p.litter) }) Paint(name, c);
         Paint("_Reef", new Color(0.42f, 0.33f, 0.24f));
         Global("_Wet", p.wet);
@@ -92,7 +99,9 @@ public static class Scene
         Plain("_LichenBright", lichen.Form(0f));
         var grown = GrownGroundLook.Of(plan);
         Global("_GrownLook", grown.x, grown.y, grown.z, grown.w);
-        Global("_MadeLook", 1f);
+        Global("_MadeLook", view.home ? 0f : 1f);
+        var leaf = LeafLight.Shown(view.leaf, view.sunUp);
+        Global("_LeafLight", leaf.x, leaf.y, leaf.z, leaf.w);
         var sway = SwayPlan.At(view.clock, view.wind);
         Global("_SwayBend", sway.Bend.x, sway.Bend.y, sway.Bend.z, 0f);
         Global("_SwayFlap", sway.Flap.x, sway.Flap.y, 0f, 0f);
@@ -109,6 +118,7 @@ public static class Scene
         foreach (var (stand, s) in stands.Select((x, i) => (x, i)))
             for (int l = 0; l < stand.levels.Count; l++)
             {
+                var crown = LeafGrowth.Of(stand.levels[0].shape, stand.leaves.lets, stand.leaves.wax, stand.leaves.twoFaced);
                 var shape = stand.levels[l].shape;
                 var v = new List<float>(shape.verts.Count * 18);
                 var unders = shape.Unders();
@@ -121,10 +131,10 @@ public static class Scene
                 }
                 Bytes.Write(Path.Combine(folder, $"shape-{s}-{l}.bin"), v);
                 Bytes.Write(Path.Combine(folder, $"shape-{s}-{l}-tris.bin"), shape.tris);
-                shapes.Add($"{{\"id\":\"{s}-{l}\",\"name\":\"{stand.name}\",\"tris\":{shape.tris.Count},\"tint\":{N(stand.tint.x, stand.tint.y, stand.tint.z, stand.tint.w)},\"undersides\":{stand.undersides.ToString(Inv)},\"foot\":{stand.foot.ToString(Inv)},\"alike\":{(stand.alike ? 1 : 0)},\"shadow\":{(stand.shadow ? "true" : "false")}}}");
+                shapes.Add($"{{\"id\":\"{s}-{l}\",\"name\":\"{stand.name}\",\"tris\":{shape.tris.Count},\"tint\":{N(stand.tint.x, stand.tint.y, stand.tint.z, stand.tint.w)},\"undersides\":{stand.undersides.ToString(Inv)},\"foot\":{stand.foot.ToString(Inv)},\"crown\":{N(crown.at.x, crown.at.y, crown.at.z, crown.at.w)},\"lets\":{N(crown.lets.x, crown.lets.y, crown.lets.z, crown.lets.w)},\"alike\":{(stand.alike ? 1 : 0)},\"shadow\":{(stand.shadow ? "true" : "false")}}}");
             }
 
-        var eyes = new Eyes(plan, growth, island, stands);
+        var eyes = new Eyes(plan, growth, island, stands, view.sunWay);
         var seen = new List<string>();
         foreach (var name in asked)
         {
@@ -177,7 +187,7 @@ public static class Scene
             {
                 Vector3 a = patch.verts[k], b = patch.normals[k];
                 Color c = patch.colors[k];
-                var m = patch.looks[k];
+                var m = patch.looks != null && patch.looks.Length > k ? patch.looks[k] : Vector4.zero;
                 blades.AddRange(new[] { a.x, a.y, a.z, b.x, b.y, b.z, c.r, c.g, c.b, c.a, m.x, m.y, m.z, m.w });
             }
             Bytes.Write(Path.Combine(folder, id + "-grass.bin"), blades);
@@ -185,7 +195,7 @@ public static class Scene
             int sea = Sea(folder, id, plan, eye);
             seen.Add($"{{\"name\":\"{name}\",\"id\":\"{id}\",\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"grass\":{patch.tris.Length},\"sea\":{sea},\"triangles\":{N(triangles)},\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"drawn\":[{string.Join(",", drawn)}]}}");
         }
-        Field("biome", $"\"{ground.shape.recipe.biome.id}\"");
+        Field("biome", $"\"{(view.home ? "home" : ((MadeGround)plan.made).shape.recipe.biome.id)}\"");
         Field("made", made.ToString("0.0", Inv));
         Field("seconds", clock.Elapsed.TotalSeconds.ToString("0.0", Inv));
         Field("stands", "{" + string.Join(",", stands.GroupBy(s => s.name).Select(g => $"\"{g.Key}\":{g.Sum(s => s.places.Count)}")) + "}");

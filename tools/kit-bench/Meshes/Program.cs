@@ -242,7 +242,7 @@ public static class Program
                     foreach (float f in new[] { v[i].x, v[i].y, v[i].z, n[i].x, n[i].y, n[i].z, at.x, at.y }) vertices.Write(f);
                 }
                 foreach (int i in tri) triangles.Write(i + vertexAt);
-                skins.Add(new { look, painting, paint, colour = new[] { colour.r, colour.g, colour.b }, layers, first = indexAt, count = tri.Count });
+                skins.Add(new { look, painting, paint, colour = new[] { colour.r, colour.g, colour.b }, layers, lets = KitLeaves.Lets(look), first = indexAt, count = tri.Count });
                 vertexAt += v.Count;
                 indexAt += tri.Count;
             }

@@ -2938,6 +2938,8 @@ and the sailing word follows once in brackets.
   over the highest water.
 - **Path marks:** what people have left along a planted island's footpath: a **cairn** beside it now and then and a tall one
   at the view it leads to, a **step log** let in across it where it climbs hard, **laid branches** over a wet place.
+- **Light through the leaves**, **sun's spots**: a leaf between you and the sun glows yellower than its face (`-leaf-light`, #1122); under a tree the sun lies in small
+  spots that sway with it.
 - **Wood voices:** how what grows near you sounds in the wind: leaves hiss, needles sigh, fronds clatter, dry grass whispers.
 
 **The raft made**, a **step**, a **keepsake**, the **rack**, the **shelter**, **loose** and **lashed**
