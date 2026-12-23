@@ -80,6 +80,8 @@ public enum SiteSize
     Small,
     Medium,
     Large,
+    Broad,
+    Vast,
 }
 
 public static class SiteTypes

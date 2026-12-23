@@ -4,7 +4,7 @@ using UnityEngine;
 // The island maker's way in (D26): the island of a square from the world's seed, its recipe rolled and shaped, then checked; one that fails is shaped again from the next seed of the same recipe, and at the last its cliffs and reef are taken away, so every island has a beach to land on. The same square always makes the same island (D2).
 public static class IslandMaker
 {
-    public const int Tries = 6, MostPatches = 7;
+    public const int Tries = 6, MostPatches = 7, LandingsOnBig = 2;
     public const float FarmedLandPerPatch = 120000f, HarbourDepth = 5.5f, RiverWetness = 0.7f, RiverPeak = 45f, BridgeSag = 0.6f, OffALake = 1f, FarthestAshore = 200f;
     public const string NoGorge = "ruins";
     public const float LevelShare = 0.85f, RimShare = 0.45f, CityShore = 1f;
@@ -22,7 +22,7 @@ public static class IslandMaker
         for (tries = 1; tries <= Tries; tries++)
         {
             var shape = new IslandShape(recipe);
-            if (IslandCheck.Fit(shape)) return shape;
+            if (IslandCheck.Fit(shape) && (!IslandRecipe.Big(recipe.scale) || IslandCheck.Landings(shape).Count >= LandingsOnBig)) return shape;
             var next = IslandRecipe.Of(recipe.biome, first + tries * 7919, recipe.scale);
             next.warmth = recipe.warmth;
             next.wetness = recipe.wetness;
@@ -51,6 +51,7 @@ public static class IslandMaker
             var settled = Settled(bare, grant, order);
             shape.TakeWorks(bare);
             if (settled.city != null) shape.keep = CityKeep.Of(bare, settled.city);
+            Streams(shape, shape.GrownShape.Valleys, shape.GrownAt, shape.GrownWins);
             if (settled.city != null) CityWalls.OnTheGroundAsLaid(shape, settled.city.wall);
             return settled;
         }
@@ -106,6 +107,7 @@ public static class IslandMaker
             }
         }
         Rivers(shape, plan);
+        Streams(shape, shape.Valleys, Vector2.zero, _ => true);
         Farmland(shape, plan);
         Ways(shape, plan);
         if (shape.ways.Count > 0 && !IslandCheck.Fit(shape)) shape.ways.Clear();
@@ -181,6 +183,14 @@ public static class IslandMaker
         site.at = (g.bridgeA + g.bridgeB) * 0.5f;
     }
 
+    static void Streams(IslandShape shape, IslandValleys valleys, Vector2 origin, System.Func<Vector2, bool> open)
+    {
+        if (valleys == null) return;
+        int before = shape.rivers.Count;
+        shape.rivers.AddRange(IslandValleys.Works(valleys, origin, shape.Natural, open));
+        if (!IslandCheck.Fit(shape) || (IslandRecipe.Big(shape.recipe.scale) && IslandCheck.Landings(shape).Count < LandingsOnBig)) shape.rivers.RemoveRange(before, shape.rivers.Count - before);
+    }
+
     static void Farmland(IslandShape shape, IslandSites plan)
     {
         var recipe = shape.recipe;
@@ -238,7 +248,7 @@ public static class IslandMaker
         from = Ashore(shape, from, to, off);
         to = Ashore(shape, to, from, off);
         if ((to - from).magnitude < 8f) return true;
-        var way = WayFinder.Find(shape.Height, from, to, kind, 4f, shape.Water);
+        var way = WayFinder.Find(shape.Height, from, to, kind, 4f, shape.Water, IslandRecipe.Big(shape.recipe.scale) ? WayFinder.MostCellsOnBig : WayFinder.MostCells);
         if (way == null || InALake(shape, way)) return false;
         shape.ways.Add(way);
         return true;
