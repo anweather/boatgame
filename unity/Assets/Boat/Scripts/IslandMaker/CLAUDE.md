@@ -260,7 +260,8 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   sub-folder with an assembly of its own left out), and `core/UnityMath`; `IslandsKeptTests` fails when the island maker
   references an assembly the fingerprint misses; `CityPlanTests.Settle`, `CityTool.Settled` and (T128) the core's
   tests and tools that made an island each time read through it (`IslandsKeptInTheCore.For`, `Of`, `Settled`), but three
-  about the making itself (`../../../../../tools/CLAUDE.md`, T128). Mono and .NET lay different cities (Mawas 329 plots in Mono, 331 in .NET), so the two never share a folder.
+  about the making itself (`../../../../../tools/CLAUDE.md`, T128). Mono and .NET lay different cities (Mawas 329 plots in Mono, 331 in .NET), so the two never share a folder: Unity's Mono
+  sums floats in double and .NET in single, so squares, streets and their names part (B382, `docs/design/studies/B382/`).
   `IslandsKeptTests`: a cached Mawas the made one byte for byte and its ground bit for bit, nothing a static holds copied,
   a changed fingerprint or a spoilt file made again. Mawas in the Editor: made 13.0 s, read 0.05 s, 629 KB.
 - **Steps of detail (I14):** a generated island in play comes in three steps, each made on the one worker, nearest first,
