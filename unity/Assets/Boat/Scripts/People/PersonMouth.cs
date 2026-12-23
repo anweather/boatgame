@@ -8,6 +8,13 @@ public sealed class VoiceEar
 
     float most = Floor;
 
+    public static float Level(float[] block)
+    {
+        float sum = 0f;
+        foreach (float v in block) sum += v * v;
+        return block.Length > 0 ? Mathf.Sqrt(sum / block.Length) : 0f;
+    }
+
     public float Step(float level, float dt)
     {
         most = Mathf.Max(level, Mathf.Max(Floor, most * (1f - Fades * dt)));

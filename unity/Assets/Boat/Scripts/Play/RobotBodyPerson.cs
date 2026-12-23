@@ -20,19 +20,22 @@ public partial class RobotBody
     const float AtEase = 20f;
 
     public bool AsPerson { get; private set; }
-    public PlayerFigures.Figure Figure { get; private set; }
+    public PersonRow Figure { get; private set; }
+    Texture2D colours;
 
     static readonly string[] FingerNames = { "Thumb", "Index", "Middle", "Ring", "Little" }, JointNames = { "Proximal", "Intermediate", "Distal" };
 
-    float Tall => AsPerson ? PlayerFigures.Eyes(Figure) : EyeHeight;
+    float Tall => AsPerson ? PlayerFigures.Eyes(Figure.model) : EyeHeight;
 
-    float SeatLowest => AsPerson ? PlayerFigures.Seat(Figure) : SeatedHipsLowest;
+    float SeatLowest => AsPerson ? PlayerFigures.Seat(Figure.model) : SeatedHipsLowest;
 
     public void Grasps(int hand, Grasp what) => asked[hand] = what;
 
     public void GraspsHandle(int hand, Handle h, Vector3 across)
     {
-        if (AsPerson) asked[hand] = Grasp.Bar(h.carried ? across : h.Along, Grasp.Thick(h.grip));
+        if (!AsPerson) return;
+        asked[hand] = Grasp.Bar(h.carried ? across : h.Along, Grasp.Thick(h.grip));
+        askedOf[hand] = h;
     }
 
     public void GraspsLoose(int hand, int who, Vector3 from, Vector3 on)
@@ -52,12 +55,12 @@ public partial class RobotBody
 
     public Vector3 GripAt(int i) => AsPerson && grasped[i].Holds && shutNow[i] != null && hand[i] != null ? hand[i].position + hand[i].rotation * (shutNow[i].centre - handShape[i].palm * grasped[i].round) : HandAt(i);
 
-    void Become(RobotKit kit, bool own, int which)
+    void Become(RobotKit kit, bool own, int which, PersonRow row)
     {
         AsPerson = true;
         FingersFound();
-        Figure = PlayerFigures.Of(which);
-        var colours = kit.ColoursOf(Figure);
+        Figure = row;
+        colours = kit.ColoursOf(row);
         var made = new Dictionary<string, Material>();
         SkinnedMeshRenderer far = null;
         var near = new List<Renderer>();
@@ -101,6 +104,7 @@ public partial class RobotBody
             ownNeck.localScale = Vector3.one * 0.001f;
         }
         HatOn(true);
+        Enliven(kit, which);
     }
 
     Material Look(Material was, Texture2D colours, int which, Dictionary<string, Material> made)
@@ -230,6 +234,8 @@ public partial class RobotBody
     {
         bool lies = resting == Rest.Pose.Lying;
         HatOn(!lies);
+        for (int i = 0; i < 2; i++) (heldOf[i], askedOf[i]) = (hands[i].HasValue ? askedOf[i] : null, null);
+        if (laying != null) return;
         Shape(face, blink, lies ? 100f : 0f);
         Shape(face, smile, AtEase);
     }
@@ -238,5 +244,7 @@ public partial class RobotBody
     {
         foreach (var m in looks) if (m != null) Destroy(m);
         looks.Clear();
+        if (colours != null) Destroy(colours);
+        Leave();
     }
 }

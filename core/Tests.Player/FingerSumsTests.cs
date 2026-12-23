@@ -95,11 +95,14 @@ public class FingerSumsTests
     }
 
     [Test]
-    public void EachPlayerIsOneOfTheTwoAndTheFingersCloseInATenthOfASecond()
+    public void EachModelHasItsOwnMeasuresAndTheFingersCloseInATenthOfASecond()
     {
-        Assert.That(PlayerFigures.Of(0), Is.EqualTo(PlayerFigures.Figure.Man));
-        Assert.That(PlayerFigures.Of(1), Is.EqualTo(PlayerFigures.Figure.Woman));
-        Assert.That(PlayerFigures.Eyes(PlayerFigures.Figure.Man), Is.GreaterThan(PlayerFigures.Eyes(PlayerFigures.Figure.Woman)));
+        Assert.That(PlayerFigures.Measures.Length, Is.EqualTo(16));
+        Assert.That(PlayerFigures.Eyes("man"), Is.EqualTo(1.648f).Within(0.002f));
+        Assert.That(PlayerFigures.Eyes("woman"), Is.EqualTo(1.539f).Within(0.002f));
+        Assert.That(PlayerFigures.NameAfter(new[] { "game", "-people" }), Is.Null);
+        Assert.That(PlayerFigures.NameAfter(new[] { "game", "-people", "-quiet" }), Is.Null);
+        Assert.That(PlayerFigures.NameAfter(new[] { "game", "-people", "Ice-cutter" }), Is.EqualTo("Ice cutter"));
         float closed = 0f;
         for (int n = 0; n < 8; n++) closed = PlayerFigures.Closing(closed, true, 1f / 60f);
         Assert.That(closed, Is.EqualTo(1f));

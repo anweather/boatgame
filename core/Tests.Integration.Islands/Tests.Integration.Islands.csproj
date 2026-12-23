@@ -13,5 +13,6 @@
     <BoatModule Include="planfaces" />
     <BoatModule Include="chart" />
     <BoatModule Include="asks" />
+    <BoatModule Include="people" />
   </ItemGroup>
 </Project>
