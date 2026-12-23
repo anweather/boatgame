@@ -12,7 +12,7 @@ The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) a
 puts the world back from it.
 
 - **`SaveGame`**: what is saved (the fields, in the order they are written), its version
-  (`SaveGame.Version`, 34), the raft's building (`SaveGame.Beginning`, which
+  (`SaveGame.Version`, 35), the raft's building (`SaveGame.Beginning`, which
   `Castaway.Save` makes and `Castaway.Load` takes), the crew's places (`SaveGame.CrewPlace`), each thing's patches (`SaveGame.PatchesSaved`, found by `PatchesOf(thing)`: its name, `state` the patches' text from `PatchPack.SaveText`, and `dials` its `DialsRecord`; 22, X17), the crew's chart (`chart`, `ChartSaved`'s text; 23, H12). `Parse` reads a text: a newer
   version is refused (`Newer`), one that will not read is refused (`WillNotRead`), an older one
   is brought up to today's (missing fields at their defaults; before 7 the loom begins at the
@@ -84,6 +84,10 @@ puts the world back from it.
 - **The ice aboard (W24, version 34):** `iceAboard`, an `IceSaved` for each bay of a boat with ice, straw, sawdust or a cover in it, by her
   name, and `iceTaken`, the drifting pieces blocks were cut from (`IceTakenSaved`); an older save has none (`IceAboardKept`). The menu does not
   fill them yet. `SaveGameTests.TheIceAboardIsKeptAndAnOlderSaveHasNone`.
+- **The freak wave coming (#1582, version 35):** `freakWaves[].sign`, the sign a boat's waiting wave was foretold by (without
+  it the book settled the moment "Passed" at the first step after a load), and `rogues`, the rogue waves running in the
+  water (`Meteors.Running`'s text, as a friend who joins hears it; through `FreakWaves.Running` and `RaiseAgain`, since
+  the menu may not name the meteors); an older save's are none, its waiting wave passes. `FreakWaveSavedTests`.
 - `LooseSaved` (`Save/LooseSaved.cs`) and `FlaxPull` (`Save/FlaxPull.cs`) are in the core too.
 - **An assembly of its own, `Boat.Save` (R17):** on `Boat.World` only. `LooseSaved`, `FlaxPull` (from `Land/`) and
   `OldSaves` (from `Play/`) moved in. `FlaxPull` carries no Netcode marker: the network keeps its list as

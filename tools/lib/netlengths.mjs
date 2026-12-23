@@ -1,4 +1,4 @@
-// How long a two-player run must last (tools/make/net.mjs): the shortest any may be, the shortest each mode may be and why, and the seconds the nightly gives a mode, read from the same place so the two can never differ (#1551).
+// How long a two-player run must last (tools/make/net.mjs), its seconds waited after both copies are started, a late friend's too (#1586): the shortest any may be, the shortest each mode may be and why, and the seconds the nightly gives a mode, read from the same place so the two can never differ (#1551).
 export const ShortestRun = 50;
 export const EverydayRun = 60;
 
@@ -11,6 +11,14 @@ export const ShortestFor = {
   citylate: { seconds: 260, why: 'the friend joins 120 s in and lays the city and its indoors, its doors made about 210 s into the world\'s clock, then both compare them for 6 s and more' },
   hands: { seconds: 160, why: 'the joiner takes seven holds of 8 s from 20 s of the game\'s clock and lets go of the last about 92 s in, and the clock starts about 31 s into the run' },
   lash: { seconds: 230, why: 'the test begins about 24 s into the game\'s clock, which starts about 35 s into the run; the craft is handed to the joiner and back for 45 s (B518), the host loads 130 s after it begins and both look 25 s after that, about 215 s in' },
+  cityawaylate: { seconds: 150, why: 'the friend lays the city and its indoors after it joins, its doors made about 125 s after its start (reckoned from citylate, not measured), then logs the doors held 12 s later and every 10 s' },
 };
 
 export const secondsFor = (mode) => Math.max(EverydayRun, ShortestFor[mode]?.seconds ?? 0);
+
+export function tooShort(mode, run) {
+  if (!(run >= ShortestRun)) return `net.mjs: ${run} s is too short: each copy grows the home island as it starts (about 28 s) and first reports about 40 s in, so a run under ${ShortestRun} s gets no report from one or both; give 60 for the everyday check`;
+  const shortest = ShortestFor[mode];
+  if (shortest && run < shortest.seconds) return `net.mjs: a ${mode} run needs at least ${shortest.seconds} s, not ${run}: ${shortest.why}; a shorter one ends before its last look and fails what it never saw`;
+  return null;
+}

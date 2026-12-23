@@ -908,7 +908,7 @@ Besides the seed's rogues, a great storm aims one at a boat about once an hour, 
 ruling on B490): `FreakWaves` (`Scripts/World/`, the core's) counts each crewed boat's (`Boat.Crew`) time where the
 sea's strength at her is a great storm's (`SeaAt` as above; B455), and after an hour of it since her last (the first
 after a share of an hour fixed by the seed and her name, `FirstAfter`, a quarter to a whole one; saved with the game,
-`SaveGame.freakWaves`, version 33) begins the world's big-sea moment (`ChanceKind.BigSea`) for her. At once
+`SaveGame.freakWaves`, version 33; a wave coming, version 35) begins the world's big-sea moment (`ChanceKind.BigSea`) for her. At once
 `StormRoguesComing` raises the storm's rogue to peak where she will be (her drift over the last 10 s, `Drift`, times
 the rogue's time to peak, about 55 s for a 6 m sea), sent to every peer as `FreakSent` with its fate packed beside it
 (`FreakFate`): its trough and wall are seen coming the whole minute. The only chance is whether its crest breaks aboard
