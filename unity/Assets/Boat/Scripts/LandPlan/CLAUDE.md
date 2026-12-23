@@ -47,6 +47,8 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
   what is left is tried in. `GrownHome.HoldTheTops` keeps the peaks' places: call it again if the axes turn.
   `core/Tests.Integration.Islands/RaisedTheSameTests` holds the home island, a made island and a great city of seeds 1 to
   20, raised whole, to a digest each (seed 1's island plain, the rest long).
+  Seed 1 on a 4-core cloud machine in .NET, before and after (medians of three): the home island raised 7.8 and 5.1 s,
+  three made islands 4.6 and 2.7 s, the bone city 21.2 and 14.2 s, the giant's 12.1 and 5.1 s. Mono not measured.
 - **Still static:** `HomeLane`'s found lanes and finder (registered as the game loads), and the read-only tables
   (`HillPath.Grades` and the like, `IslandPlan.LogAngles`).
 - `GrownHome` (C151): the home island grown, one island with the village on its east point and today's hills the
