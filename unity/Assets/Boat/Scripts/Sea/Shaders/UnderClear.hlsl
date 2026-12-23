@@ -134,7 +134,7 @@ float UnderGathered(float2 xz, float deep, float2 toSun, float pixel)
     float slow = SAMPLE_TEXTURE2D_LOD(_SeaSmall0, sampler_SeaSmall0, at / 37.0, 2.0).a;
     float2 warp = 0.3 * float2(sin(at.y * 1.7 + slow), sin(at.x * 1.3 - slow));
     float nets = lerp(1.0, UnderNets(at + warp, _EffectTime), saturate(1.4 - pixel * 7.0));
-    float strong = 0.75 * saturate(deep * 4.0) * exp(-deep / 9.0) * _UnderClear.z;
+    float strong = 0.8 * saturate(deep * 4.0) * exp(-deep / 7.0) * _UnderClear.z;
     return max(1.0 + (nets - 1.0) * strong + slow * 0.22 * saturate(deep) * exp(-deep / 16.0), 0.2);
 }
 
