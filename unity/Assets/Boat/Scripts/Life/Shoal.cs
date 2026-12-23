@@ -7,6 +7,8 @@ using UnityEngine;
 //   - A hunter needs the prey: a pack lurks off a school and, at its own fixed times, drives through
 //     it. The school breaks round the hunters and closes again behind them. A shark has one school
 //     of its own (bait, SharkPlace), and comes up to the surface on its way in and now and then between.
+//   - Out past an island's waters the schools gather where the currents gather them (FishGathering):
+//     along a stream's line of foam most of all.
 // This is the arithmetic: which schools and packs there are near a place, where each one's middle is
 // now, and whether a pack is striking, and at which school. It is the same for every player whenever
 // they look. The fish themselves (Fish.cs) are bodies near the view that follow it.
@@ -21,39 +23,83 @@ public sealed class Shoal
     public Shoal bait;
     public float runsTo = 1f;
 
-    public const float Square = 420f;
+    public const float Square = 420f, Held = 0.34f;
+    public const float SeaSquare = Square * 0.5f, SeaHeld = Held * 0.25f, OpenRange = 30f, PackRange = 50f, PackOff = 25f;
 
     public static void Near(int worldSeed, Vector2 xz, float within, List<Shoal> into, List<IslandPlan> islands)
     {
         into.Clear();
-        IslandPlan.Near(worldSeed, xz, within + 400f, islands);
+        float sea = within + PackRange + PackOff;
+        IslandPlan.Near(worldSeed, xz, sea + PlanWater.IslandWaters, islands);
         foreach (var plan in islands)
             foreach (var s in Of(plan)) Add(into, xz, within, s);
-        int i0 = Mathf.FloorToInt((xz.x - within) / Square), i1 = Mathf.FloorToInt((xz.x + within) / Square);
-        int j0 = Mathf.FloorToInt((xz.y - within) / Square), j1 = Mathf.FloorToInt((xz.y + within) / Square);
+        IslandWaters(worldSeed, xz, within, into, islands);
+        OpenSea(worldSeed, xz, within, sea, into, islands);
+    }
+
+    static void IslandWaters(int worldSeed, Vector2 xz, float within, List<Shoal> into, List<IslandPlan> islands)
+    {
+        if (islands.Count == 0) return;
+        var from = World.Of(xz);
+        int i0 = Mathf.FloorToInt((from.x - within) / Square), i1 = Mathf.FloorToInt((from.x + within) / Square);
+        int j0 = Mathf.FloorToInt((from.y - within) / Square), j1 = Mathf.FloorToInt((from.y + within) / Square);
         for (int j = j0; j <= j1; j++)
             for (int i = i0; i <= i1; i++)
             {
                 int cell = worldSeed * 7919 + i * 92821 + j * 68917;
-                if (Seeded.Shoal(cell, 1) > 0.34f) continue;
-                var at = new Vector2((i + 0.15f + 0.7f * Seeded.Shoal(cell, 2)) * Square, (j + 0.15f + 0.7f * Seeded.Shoal(cell, 3)) * Square);
-                bool overLand = false;
-                foreach (var plan in islands) overLand |= (plan.centre - at).magnitude < plan.half + 60f;
-                if (overLand) continue;
-                float deep = 2.5f + 5f * Seeded.Shoal(cell, 4);
-                Add(into, xz, within, new Shoal { seed = cell, kind = FishKind.Bait, home = new Vector3(at.x, -deep, at.y), range = 30f, bed = -200f });
-                if (Seeded.Shoal(cell, 5) < 0.33f)
-                    Add(into, xz, within, new Shoal
-                    {
-                        seed = cell + 1,
-                        kind = FishKind.Jack,
-                        home = new Vector3(at.x + 25f, -deep - 2f, at.y),
-                        range = 50f,
-                        bed = -200f,
-                        every = 50f + 40f * Seeded.Shoal(cell, 6),
-                        strikeFor = 20f,
-                    });
+                if (Seeded.Shoal(cell, 1) > Held) continue;
+                var at = World.InScene(Place(cell, i, j, Square));
+                if (!PlanWater.Inside(islands, at) || OverLand(islands, at)) continue;
+                School(cell, at, xz, within, into);
             }
+    }
+
+    static void OpenSea(int worldSeed, Vector2 xz, float within, float sea, List<Shoal> into, List<IslandPlan> islands)
+    {
+        var from = World.Of(xz);
+        FishGathering tile = null;
+        int i0 = Mathf.FloorToInt((from.x - sea) / SeaSquare), i1 = Mathf.FloorToInt((from.x + sea) / SeaSquare);
+        int j0 = Mathf.FloorToInt((from.y - sea) / SeaSquare), j1 = Mathf.FloorToInt((from.y + sea) / SeaSquare);
+        for (int j = j0; j <= j1; j++)
+            for (int i = i0; i <= i1; i++)
+            {
+                int cell = worldSeed * 7919 + i * 92821 + j * 68917 + 1000003;
+                float draw = Seeded.Shoal(cell, 1);
+                if (draw > SeaHeld * FishGathering.MostTimes) continue;
+                var world = Place(cell, i, j, SeaSquare);
+                if ((world - from).sqrMagnitude > sea * sea) continue;
+                var at = World.InScene(world);
+                if (PlanWater.Inside(islands, at)) continue;
+                if (tile == null || !tile.Covers(world)) tile = FishGathering.Of(worldSeed, world);
+                if (draw > SeaHeld * tile.Times(world)) continue;
+                School(cell, at, xz, within, into);
+            }
+    }
+
+    static Vector2 Place(int cell, int i, int j, float square) => new((i + 0.15f + 0.7f * Seeded.Shoal(cell, 2)) * square, (j + 0.15f + 0.7f * Seeded.Shoal(cell, 3)) * square);
+
+    static bool OverLand(List<IslandPlan> islands, Vector2 at)
+    {
+        foreach (var plan in islands)
+            if ((plan.centre - at).magnitude < plan.half + 60f) return true;
+        return false;
+    }
+
+    static void School(int cell, Vector2 at, Vector2 xz, float within, List<Shoal> into)
+    {
+        float deep = 2.5f + 5f * Seeded.Shoal(cell, 4);
+        Add(into, xz, within, new Shoal { seed = cell, kind = FishKind.Bait, home = new Vector3(at.x, -deep, at.y), range = OpenRange, bed = -200f });
+        if (Seeded.Shoal(cell, 5) < 0.33f)
+            Add(into, xz, within, new Shoal
+            {
+                seed = cell + 1,
+                kind = FishKind.Jack,
+                home = new Vector3(at.x + PackOff, -deep - 2f, at.y),
+                range = PackRange,
+                bed = -200f,
+                every = 50f + 40f * Seeded.Shoal(cell, 6),
+                strikeFor = 24f,
+            });
     }
 
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<IslandPlan, List<Shoal>> kept = new();

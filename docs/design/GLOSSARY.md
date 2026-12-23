@@ -906,7 +906,7 @@ and the sailing word follows once in brackets.
   two distant storms: lumpy, pointed waves. It is the warning sign of a
   rogue wave (D12).
 
-**Current** (a sea current; proposed, W15's study, not in play)
+**Current** (a sea current; in play since #783)
 : Water moving through the sea, carrying a boat whatever the wind (W15). A **stream** runs down the middle of each
   **wind belt** with its wind, so the streams of two belts side by side run opposite ways; a **channel current** runs
   through the gap between two islands whose shores lie close, the way the nearer stream runs, faster the narrower the
@@ -1048,6 +1048,12 @@ and the sailing word follows once in brackets.
   only on a **drop-off**. Fixed by the seed and only hidden; it **feeds** at its kind's hours (each family's: dawn
   and dusk for hunters, by day for reef fish, night for squid), a little earlier or later each day, and swims at
   its kind's depth for the hour. Not the **school** of small fish drawn swimming (`Shoal`).
+
+**Gathering place** (of the open sea's fish)
+: Where the currents gather fish, the fishing grounds and the schools alike (#1619, `FishGathering`): along a stream's
+  **foam line**, the line of foam at its edge, most of all; in the **slack patch**, the still water past an island's
+  waters on its down-current side; and past a channel current's outflow. The rest of the open sea is thinner, the total the
+  same. Not the **gather** of a charm.
 
 **Birds working** and **boiling**
 : The signs of a fishing ground that is feeding (G03, `FishSigns`): by day birds dive over small fish fed up to

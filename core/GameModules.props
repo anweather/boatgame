@@ -595,6 +595,7 @@
     <GameModuleFile Include="$(Game)Life/CaughtFish.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/Colony.cs"                                      Module="life" />
     <GameModuleFile Include="$(Game)Life/FishFight.cs"                                   Module="life" />
+    <GameModuleFile Include="$(Game)Life/FishGathering.cs"                               Module="life" />
     <GameModuleFile Include="$(Game)Life/FishSigns.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/FishingGrounds.cs"                              Module="life" />
     <GameModuleFile Include="$(Game)Life/FishingLine.cs"                                 Module="life" />

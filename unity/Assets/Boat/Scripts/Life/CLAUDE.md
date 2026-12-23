@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Life` (R20): birds, fish, the reef, fishing. Not their shapes (`../Look/`).
 - **Faces:** `FishingGrounds`; the swimmer found by the crew's face (`Crews.Here`). **May reference:** `Boat.World`, `LandPlan`, `Sky`, `Sea`, `Look`, `Land`, `Patches` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** `Shaders/Reef.shader` (the birds' and fish's are the look's). **Tests:** `core/Tests.Life/` (4 files), its Unity tests in `Tests/`, its own test assembly `Boat.Life.Tests` (R26): `BirdTests`, `CryTests`, `FishTests`. **Scene part:** `Editor/LifePart.cs`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
+- **Shaders:** `Shaders/Reef.shader` (the birds' and fish's are the look's). **Tests:** `core/Tests.Life/`, its Unity tests in `Tests/`, its own test assembly `Boat.Life.Tests` (R26): `BirdTests`, `CryTests`, `FishTests`. **Scene part:** `Editor/LifePart.cs`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`; the golden views. The rest of this file is its detail and its gotchas.
 
 Code in `Assets/Boat/Scripts/Life/`, shapes in `Scripts/Look/`. The decision:
@@ -52,7 +52,7 @@ The same way: `Shoal` (which schools and packs there are and where each one's
 middle is, pure arithmetic, with `FishKind`) and `Fish` (bodies near the view:
 schooling, bolting from hunters and swimmers; `Fish.shader`, `Look/FishShape`).
 `Shoal.home` is in the world, its y the depth the school keeps below the sea's level 0; `range` (how far it wanders) and
-`Square` (the open sea's squares, each of which may hold a school) are metres; `bed` is the ground's world y (far below in
+`Square` and `SeaSquare` (the open water's squares near an island and past its waters, each of which may hold a school) are metres; `bed` is the ground's world y (far below in
 the open sea); a pack's `every` and `strikeFor` are seconds between strikes and a strike's length.
 
 **A school as one body (`Schooling`, `SchoolGrid`, #1603; core, `Fish` calls it with #1604):** one `Schooling` a school
@@ -73,6 +73,17 @@ knows its school (`Shoal.bait`), so it strikes the same for a player too far off
 while its bait is within 3.5 m of the top; #1618 draws it. `PackMiddle` does not rise by it. Tests:
 `core/Tests.Life/SharkTests.cs`. Not held to the real ground, as before: the baitfish's own middles (89 of 507 pass
 through it) and the jacks' strikes (63 of 247 packs).
+
+**The open sea's fish gather where the currents gather them (`FishGathering`, #1619, core):** thin (0.2) everywhere and up
+to one more along a stream's foam line (2 km off the belt's middle, falling off over 250 m), in the slack water past an
+island's waters down-current, and past a channel's outflow, times one scale from the world's belt width that keeps the
+total. `FishingGrounds.Make` multiplies a kind's share by it (`IFishingWater.Gathering`, 1 in an island's waters, 400 m
+out); `Shoal.Near` asks it in squares of 210 m (`SeaSquare`, a quarter of the old square's odds each) past an island's
+waters, and keeps the old 420 m squares within them. It gathers its own currents, a tile of 1 km at a time from the islands within 5 km of
+the tile's middle (nearer than the boats' 6 km, so it asks for no island they do not), kept behind a lock: any thread may ask, and a place answers the
+same from wherever it is looked at. The squares are the world's, not a shifted scene's. Tests:
+`core/Tests.Life/FishGatheringTests.cs`; charts and counts:
+`dotnet run -c Release --project core/Experiments/E1323 -- <folder> built` (a minute).
 
 **Drawn in a build only through a saved material:** fish and birds are drawn by `Graphics.DrawMeshInstanced`, and a
 build strips the instancing variants of a shader no saved material uses (`m_InstancingStripping`), so before
