@@ -17,6 +17,9 @@ day 12, drawn by the kit bench (`python3 tools/kit-bench/new_village_sheet.py <f
 | 4 | thorn scrub | 116 m | 3, 3, 2 | 0 | 0.22 | 6 of 6 |
 | 5 | green downs | 85 m | 3, 1, 4 | 0.37 m | 0.39 | 6 of 6 |
 
+On 29 made islands with room for a village (`new-village trial 40`) 27 are laid with no fault. The other two: a bird
+mountain with no beach by the landing for the canoe shed, and a thorn island whose only way up is a steep bank. `faults` says so.
+
 ## What rises on which day
 
 A plain sum of the clock and the deeds (`VillageRising`). "Brings timber": 4 a day for six days. "Two crossings": the growers,
