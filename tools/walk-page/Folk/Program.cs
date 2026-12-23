@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using UnityEngine;
 
-// The people of the walk page: ten builds of the game's own crowd (Scripts/People: CrowdMesh, PersonActing) with what they can be seen doing, as numbers the page lays out by itself. `folkmaker <the clone with the people> <folder>` writes folk.json (the builds, the acts with their rows, whose colours are whose) and folk.bin: for each build its points (near and plain), and for each row the turn of twenty-three bones from their parents and where the hips are. Swimming, climbing and leaping are not among the game's acts and are laid here.
+// The people of the walk page: ten builds of the game's own crowd (Scripts/People: CrowdMesh, PersonActing) with what they can be seen doing, as numbers the page lays out by itself. `folkmaker <the clone with the people> <folder>` writes folk.json (the builds, the acts with their rows, whose colours are whose) and folk.bin: for each build its points (whole with its face and fingers, near and plain), and for each row the turn of twenty-three bones from their parents and where the hips are. Swimming, climbing and leaping are not among the game's acts and are laid here. `folkmaker <clone> <folder> <a city> <its near figures' folder>` writes that city's own outfits the same way without rows: each moves by those of the build nearest to it.
 public static class Program
 {
     static readonly string[] Builds = { "man", "woman", "fisher", "cook", "weaver", "grower", "old-man", "old-woman", "boy", "girl" };
@@ -22,13 +22,14 @@ public static class Program
 
     static readonly PersonThing[] Things = { PersonThing.Cup, PersonThing.Plate, PersonThing.Knife, PersonThing.Stick, PersonThing.Gourd, PersonThing.Jar, PersonThing.FullBasket, PersonThing.Broom, PersonThing.Mallet };
 
-    const float Grain = 4096f, SeatGrain = 1000f, Cluster = 0.1f;
+    const float Grain = 1024f, SeatGrain = 400f, Cluster = 0.1f;
+    const float Smiles = 0.5f, Shut = 0.3f;
     const int Bones = CrowdMesh.Bones;
 
     sealed class Points
     {
         public readonly List<Vector3> at = new(), normal = new(), seated = new();
-        public readonly List<int> square = new(), first = new(), second = new(), share = new(), thing = new(), triangles = new();
+        public readonly List<int> square = new(), first = new(), second = new(), share = new(), thing = new(), triangles = new(), hard = new();
     }
 
     static string root;
@@ -39,9 +40,11 @@ public static class Program
     {
         root = args[0];
         Directory.CreateDirectory(args[1]);
+        if (args.Length > 2) return City(args[1], args[2], args[3]);
         var moves = new PersonMoves();
         foreach (var f in Directory.GetFiles(Shipped("Moves"), "*.bytes").OrderBy(f => f, StringComparer.Ordinal)) moves.Add(Path.GetFileNameWithoutExtension(f), File.ReadAllBytes(f));
         var acting = new PersonActing(moves);
+        PersonShape Whole(string name) => new(name, File.ReadAllBytes(Shipped("Whole", name + ".bytes")));
         var frames = PersonFrame.Read(File.ReadAllText(Shipped("bodies.txt")));
         var rows = new PeopleRows(File.ReadAllText(Shipped("people.txt")), File.ReadAllText(Shipped("parts.txt")));
         using var bin = File.Create(Path.Combine(args[1], "folk.bin"));
@@ -54,13 +57,15 @@ public static class Program
             var shape = new PersonShape(name, File.ReadAllBytes(Shipped("Crowd", name + ".bytes")));
             var frame = frames[name];
             var painted = shape.painted.Select(p => (p.colour, part: (int)p.part)).ToList();
-            var near = Near(shape, acting, frame, painted);
+            var whole = Near(Lively(Whole(name), frame), acting, frame, painted);
+            var near = Near(Lively(shape, frame), acting, frame, painted);
             var plain = Plain(near);
             var laid = Laid(acting, frame, out var said);
             acts = said;
             count = laid.Count;
             var model = rows.Model(name);
             int from = (int)bin.Position;
+            Write(w, whole);
             Write(w, near);
             Write(w, plain);
             for (int c = 0; c < Bones * 3 + 4; c++)
@@ -71,16 +76,68 @@ public static class Program
                 foreach (var o in off) w.Write((byte)o);
                 foreach (var o in off) w.Write((byte)(o >> 8));
             }
-            builds.Add(new
-            {
-                name, from, corners = near.at.Count, triangles = near.triangles.Count, plainCorners = plain.at.Count, plainTriangles = plain.triangles.Count, height = frame.height, share = frame.share, eye = frame.EyeHeight, child = frame.child,
-                joints = Enumerable.Range(0, Bones).Select(b => A(frame.joints[b])).ToArray(), painted = painted.Select(p => new[] { p.colour.r, p.colour.g, p.colour.b, p.part }).ToArray(),
-                wears = Worn(model),
-            });
-            Console.WriteLine($"folk: {name}: {near.triangles.Count / 3} triangles near, {plain.triangles.Count / 3} plain, {laid.Count} rows, {painted.Count} colours");
+            builds.Add(Said(name, from, whole, near, plain, frame, painted, Worn(model), -1, 1f));
+            Console.WriteLine($"folk: {name}: {whole.triangles.Count / 3} triangles whole, {near.triangles.Count / 3} near, {plain.triangles.Count / 3} plain, {laid.Count} rows, {painted.Count} colours");
         }
         var looks = rows.All.Where(r => Builds.Contains(r.model)).Select(r => new { build = Array.IndexOf(Builds, r.model), child = r.Age == PersonAge.Child, wears = Worn(r) }).ToArray();
-        File.WriteAllText(Path.Combine(args[1], "folk.json"), JsonSerializer.Serialize(new { bones = Bones, parents = PersonBones.Parents.Take(Bones), rows = count, grain = Grain, seatGrain = SeatGrain, things = Things.Select(t => t.ToString()), builds, acts, looks }));
+        File.WriteAllText(Path.Combine(args[1], "folk.json"), JsonSerializer.Serialize(new { bones = Bones, parents = PersonBones.Parents.Take(Bones), rows = count, grain = Grain, hipGrain = 4096f, seatGrain = SeatGrain, things = Things.Select(t => t.ToString()), builds, acts, looks }));
+        return 0;
+    }
+
+    static object Said(string name, int from, Points whole, Points near, Points plain, PersonFrame frame, List<(Color32 colour, int part)> painted, int[][] wears, int like, float leg) => new
+    {
+        name, from, levels = new[] { whole, near, plain }.Select(l => new[] { l.at.Count, l.triangles.Count }), height = frame.height, share = frame.share, eye = frame.EyeHeight, child = frame.child,
+        joints = Enumerable.Range(0, Bones).Select(b => A(frame.joints[b])).ToArray(), painted = painted.Select(p => new[] { p.colour.r, p.colour.g, p.colour.b, p.part }).ToArray(), wears, like, leg, hat = painted.Any(p => p.part == (int)PersonPiece.Hat),
+    };
+
+    static PersonShape Lively(PersonShape shape, PersonFrame frame)
+    {
+        if (shape.parts.Contains(PersonPiece.Hat)) shape.Moved(shape.points, PersonShape.UnderHat, 1f);
+        shape.Moved(shape.points, "Smile", Smiles);
+        shape.Moved(shape.points, "BrowUp", 0.25f);
+        var pose = new PersonPose(frame);
+        for (int b = PersonBones.FirstFinger; b < PersonBones.Count; b++)
+        {
+            int side = PersonBones.SideOf(b), row = (b - PersonBones.FirstFinger) / 2;
+            pose.turned[b] = PersonTurns.About(Vector3.Cross(frame.points[side], frame.faces[side]).normalized, Shut * (row >= 12 ? 0.35f : row % 3 == 0 ? 1.15f : row % 3 == 1 ? 1.35f : 0.9f));
+        }
+        System.Array.Copy(shape.Laid(pose.Solve(), shape.points), shape.points, shape.points.Length);
+        return shape;
+    }
+
+    static int City(string to, string city, string wholes)
+    {
+        string Own(string name) => File.ReadAllText(Shipped("Cities", name));
+        var moves = new PersonMoves();
+        foreach (var f in Directory.GetFiles(Shipped("Moves"), "*.bytes").OrderBy(f => f, StringComparer.Ordinal)) moves.Add(Path.GetFileNameWithoutExtension(f), File.ReadAllBytes(f));
+        var acting = new PersonActing(moves);
+        var frames = PersonFrame.Read(Own("bodies.txt"));
+        var first = PersonFrame.Read(File.ReadAllText(Shipped("bodies.txt")));
+        var rows = new PeopleRows(Own("people.txt"), "");
+        var models = rows.Models.Where(m => m.name.StartsWith(city + "-")).ToList();
+        using var bin = File.Create(Path.Combine(to, "folk.bin"));
+        using var w = new BinaryWriter(bin);
+        var builds = new List<object>();
+        foreach (var model in models)
+        {
+            var frame = frames[model.name];
+            var shape = new PersonShape(model.name, File.ReadAllBytes(Path.Combine(wholes, model.name + ".bytes")));
+            var far = new PersonShape(model.name, File.ReadAllBytes(Shipped("Cities", model.name + ".bytes")));
+            var painted = shape.painted.Select(p => (p.colour, part: (int)p.part)).ToList();
+            var whole = Near(Lively(shape, frame), acting, frame, painted);
+            var near = Near(Lively(far, frame), acting, frame, painted);
+            var plain = Plain(near);
+            int from = (int)bin.Position;
+            Write(w, whole);
+            Write(w, near);
+            Write(w, plain);
+            var may = Builds.Where(b => first[b].child == frame.child && b.StartsWith("old") == (model.Age == PersonAge.Old));
+            var like = may.OrderBy(b => Mathf.Abs(first[b].hip / first[b].share - frame.hip / frame.share) + Mathf.Abs(first[b].ArmLength(0) / first[b].share - frame.ArmLength(0) / frame.share)).First();
+            builds.Add(Said(model.name, from, whole, near, plain, frame, painted, Worn(model), Array.IndexOf(Builds, like), frame.hip / first[like].hip));
+            Console.WriteLine($"folk: {model.name}: {whole.triangles.Count / 3} triangles whole on {whole.at.Count} points, {near.triangles.Count / 3} near, {plain.triangles.Count / 3} plain, moves as {like}");
+        }
+        var looks = rows.All.Where(r => r.model.StartsWith(city + "-")).Select(r => new { build = models.FindIndex(m => m.name == r.model), child = r.Age == PersonAge.Child, old = r.Age == PersonAge.Old, wears = Worn(r) }).ToArray();
+        File.WriteAllText(Path.Combine(to, "folk.json"), JsonSerializer.Serialize(new { grain = Grain, seatGrain = SeatGrain, builds, looks }));
         return 0;
     }
 
@@ -96,6 +153,13 @@ public static class Program
     {
         var m = new CrowdMesh(shape);
         var p = new Points();
+        var squares = shape.painted.Select(q =>
+        {
+            int i = painted.FindIndex(o => o.part == (int)q.part && o.colour.r == q.colour.r && o.colour.g == q.colour.g && o.colour.b == q.colour.b);
+            if (i >= 0) return i;
+            painted.Add((q.colour, (int)q.part));
+            return painted.Count - 1;
+        }).ToArray();
         var faces = new Dictionary<(int, int, int, int), Vector3>();
         (int, int, int, int) Key(int v) => (Mathf.RoundToInt(m.points[v].x * 2000f), Mathf.RoundToInt(m.points[v].y * 2000f), Mathf.RoundToInt(m.points[v].z * 2000f), (int)m.parts[v]);
         for (int t = 0; t < m.triangles.Length; t += 3)
@@ -107,9 +171,11 @@ public static class Program
         {
             p.at.Add(m.points[v]);
             var soft = faces[Key(v)].normalized;
-            p.normal.Add(Vector3.Dot(soft, m.normals[v]) > 0.35f ? soft : m.normals[v]);
+            bool turns = Vector3.Dot(soft, m.normals[v]) <= 0.35f;
+            p.normal.Add(turns ? m.normals[v] : soft);
+            p.hard.Add(turns ? 1 : 0);
             p.seated.Add(m.seated[v]);
-            p.square.Add(m.squares[v]);
+            p.square.Add(squares[m.squares[v]]);
             p.first.Add(m.first[v]);
             p.second.Add(m.second[v]);
             p.share.Add(Mathf.RoundToInt(m.share[v] * 255f));
@@ -137,6 +203,7 @@ public static class Program
                 p.triangles.Add(p.at.Count);
                 p.at.Add(back * (at + turn * held.points[v] * frame.share - pose.at[bone]) + frame.joints[bone]);
                 p.normal.Add((back * (turn * held.normals[v])).normalized);
+                p.hard.Add(1);
                 p.seated.Add(Vector3.zero);
                 p.square.Add(square);
                 p.first.Add(bone);
@@ -145,14 +212,44 @@ public static class Program
                 p.thing.Add(i + 1);
             }
         }
-        return p;
+        return Welded(p);
+    }
+
+    static Points Welded(Points p)
+    {
+        var w = new Points();
+        var at = new Dictionary<(int, int, int, int, int, int, int, int, int), int>();
+        int R(float v, float by) => Mathf.RoundToInt(v * by);
+        foreach (int v in p.triangles)
+        {
+            var (a, n) = (p.at[v], p.normal[v]);
+            float turns = p.hard[v] * 4f;
+            var key = (R(a.x, 1024f), R(a.y, 1024f), R(a.z, 1024f), R(n.x, turns), R(n.y, turns), R(n.z, turns), p.square[v], p.first[v] + p.hard[v] * 128, p.thing[v]);
+            if (!at.TryGetValue(key, out int i))
+            {
+                at[key] = i = w.at.Count;
+                w.at.Add(new Vector3(key.Item1, key.Item2, key.Item3) / 1024f);
+                w.normal.Add(n);
+                w.hard.Add(p.hard[v]);
+                w.seated.Add(p.seated[v]);
+                w.square.Add(p.square[v]);
+                w.first.Add(p.first[v]);
+                w.second.Add(p.second[v]);
+                w.share.Add(p.share[v]);
+                w.thing.Add(p.thing[v]);
+            }
+            w.triangles.Add(i);
+        }
+        return w;
     }
 
     static Points Plain(Points near)
     {
         var p = new Points();
         var at = new Dictionary<(int, int, int, int, int, int), int>();
-        var many = new List<int>();
+        var many = new Dictionary<(int, int, int, int, int), (Vector3 sum, int count)>();
+        var cellOf = new List<(int, int, int, int, int)>();
+        (int, int, int, int, int) Cell(int v) => (Mathf.RoundToInt(near.at[v].x / Cluster), Mathf.RoundToInt(near.at[v].y / Cluster), Mathf.RoundToInt(near.at[v].z / Cluster), (int)PersonBones.Groups[near.first[v]] + (near.first[v] is >= 2 and <= 5 ? 10 : 0), near.thing[v]);
         int Of(int v)
         {
             var key = (Mathf.RoundToInt(near.at[v].x / Cluster), Mathf.RoundToInt(near.at[v].y / Cluster), Mathf.RoundToInt(near.at[v].z / Cluster), near.first[v], near.thing[v], near.square[v]);
@@ -161,26 +258,27 @@ public static class Program
                 at[key] = i = p.at.Count;
                 p.at.Add(Vector3.zero);
                 p.normal.Add(Vector3.zero);
+                p.hard.Add(0);
                 p.seated.Add(near.seated[v]);
                 p.square.Add(near.square[v]);
                 p.first.Add(near.first[v]);
                 p.second.Add(near.second[v]);
                 p.share.Add(near.share[v]);
                 p.thing.Add(near.thing[v]);
-                many.Add(0);
+                cellOf.Add(Cell(v));
             }
             return i;
         }
         var of = Enumerable.Range(0, near.at.Count).Select(Of).ToArray();
         for (int v = 0; v < of.Length; v++)
         {
-            p.at[of[v]] += near.at[v];
+            var was = many.TryGetValue(Cell(v), out var m) ? m : (Vector3.zero, 0);
+            many[Cell(v)] = (was.Item1 + near.at[v], was.Item2 + 1);
             p.normal[of[v]] += near.normal[v];
-            many[of[v]]++;
         }
         for (int i = 0; i < p.at.Count; i++)
         {
-            p.at[i] /= many[i];
+            p.at[i] = many[cellOf[i]].sum / many[cellOf[i]].count;
             p.normal[i] = p.normal[i].magnitude > 1e-4f ? p.normal[i].normalized : Vector3.up;
         }
         var seen = new HashSet<(int, int, int)>();
@@ -205,13 +303,21 @@ public static class Program
             foreach (var x in v) w.Write((byte)x);
             foreach (var x in v) w.Write((byte)(x >> 8));
         }
-        for (int c = 0; c < 3; c++) Shorts(p.at.Select(v => Mathf.RoundToInt(v[c] * Grain)));
-        for (int c = 0; c < 3; c++) foreach (var v in p.normal) w.Write((sbyte)Mathf.RoundToInt(v[c] * 127f));
+        IEnumerable<int> Steps(IEnumerable<int> all)
+        {
+            int was = 0;
+            foreach (int t in all)
+            {
+                int d = t - was;
+                was = t;
+                yield return (d << 1) ^ (d >> 31);
+            }
+        }
+        for (int c = 0; c < 3; c++) Shorts(Steps(p.at.Select(v => Mathf.RoundToInt(v[c] * 1024f))));
         for (int c = 0; c < 3; c++) foreach (var v in p.seated) w.Write((sbyte)Mathf.Clamp(Mathf.RoundToInt(v[c] * SeatGrain), -127, 127));
-        foreach (var l in new[] { p.first, p.second, p.share, p.thing }) foreach (int v in l) w.Write((byte)v);
+        foreach (var l in new[] { p.first.Select((b, i) => b + p.hard[i] * 128).ToList(), p.second, p.share, p.thing }) foreach (int v in l) w.Write((byte)v);
         Shorts(p.square);
-        int was = 0;
-        Shorts(p.triangles.Select(t => { int d = t - was; was = t; return (d << 1) ^ (d >> 31); }));
+        Shorts(Steps(p.triangles));
     }
 
     static List<short[]> Laid(PersonActing acting, PersonFrame frame, out List<object> said)
@@ -228,7 +334,7 @@ public static class Program
                 float sign = q.w < 0f ? -1f : 1f;
                 for (int c = 0; c < 3; c++) v[b * 3 + c] = (short)Mathf.RoundToInt((c == 0 ? q.x : c == 1 ? q.y : q.z) * sign * 4095f);
             }
-            for (int c = 0; c < 3; c++) v[Bones * 3 + c] = (short)Mathf.RoundToInt(pose.hips[c] * Grain);
+            for (int c = 0; c < 3; c++) v[Bones * 3 + c] = (short)Mathf.RoundToInt(pose.hips[c] * 4096f);
             v[Bones * 3 + 3] = (short)Mathf.RoundToInt(PersonShape.SeatedShare(pose) * 255f);
             laid.Add(v);
         }

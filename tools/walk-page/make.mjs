@@ -51,9 +51,13 @@ function looksOf(looks) {
   });
 }
 
-export function looksOfFolk() {
-  const files = readdirSync(join(here, 'people')).sort(), all = gunzipSync(Buffer.concat(files.map((f) => Buffer.from(JSON.parse(readFileSync(join(here, 'people', f), 'utf8')), 'base64')))), said = JSON.parse(all.subarray(4, 4 + all.readUInt32LE(0)).toString());
-  return { builds: said.builds.map((b) => b.name), looks: said.looks };
+export function folkFiles(city = '') {
+  return readdirSync(join(here, 'people', city)).filter((f) => f.endsWith('.json')).sort();
+}
+
+export function looksOfFolk(city = '') {
+  const all = gunzipSync(Buffer.concat(folkFiles(city).map((f) => Buffer.from(JSON.parse(readFileSync(join(here, 'people', city, f), 'utf8')), 'base64')))), said = JSON.parse(all.subarray(4, 4 + all.readUInt32LE(0)).toString());
+  return { builds: said.builds.map((b) => b.name), looks: said.looks, own: !!city };
 }
 
 export function birdsOf(key) {
@@ -98,7 +102,7 @@ export async function packet(folder, place) {
   };
   const later = laid(readdirSync(folder).filter((f) => f.endsWith('.later')).sort().map((f) => ({ name: f.slice(0, -6), bytes: readFileSync(join(folder, f)) }))), whole = new Town(packed());
   whole.more(later);
-  const { noonSaid, duskSaid, ...life } = lifeOf(whole, JSON.parse(readFileSync(join(folder, 'folk.json'), 'utf8')), looksOfFolk(), place.fewest);
+  const { noonSaid, duskSaid, ...life } = lifeOf(whole, JSON.parse(readFileSync(join(folder, 'folk.json'), 'utf8')), looksOfFolk(place.folk), place.fewest);
   console.log(`make: ${place.key}: noon ${noonSaid}; dusk ${duskSaid}`);
   const shade = await shaded(packed(), later, folder);
   console.log(`make: ${place.key}: ${shade.said}`);
@@ -124,7 +128,7 @@ async function main() {
   const maker = join(here, 'Maker/bin/Release/net8.0/walkmaker.dll');
   if (args.includes('--build') || !existsSync(maker)) execFileSync('dotnet', ['build', join(here, 'Maker'), '-c', 'Release', '-v', 'q', '--nologo'], { stdio: 'inherit' });
   mkdirSync(out, { recursive: true });
-  const people = join(here, 'people'), folk = readdirSync(people).filter((f) => f.endsWith('.json'));
+  const people = join(here, 'people'), folk = folkFiles();
   mkdirSync(join(out, 'people'), { recursive: true });
   copyFileSync(join(here, 'pictures/who.jpg'), join(out, 'who.jpg'));
   for (const f of folk) copyFileSync(join(people, f), join(out, 'people', f));
@@ -142,9 +146,12 @@ async function main() {
       console.log(`make: ${place.key}: ${parts.length + later.length} files, ${([...parts, ...later].reduce((n, p) => n + p.length, 0) / 1e6).toFixed(2)} MB as sent, ${(parts.reduce((n, p) => n + p.length, 0) / 1e6).toFixed(2)} before one can walk`);
     }
     if (!existsSync(to)) continue;
+    const own = place.folk ? folkFiles(place.folk) : [];
+    if (own.length) mkdirSync(join(out, 'people', place.folk), { recursive: true });
+    for (const f of own) copyFileSync(join(people, place.folk, f), join(out, 'people', place.folk, f));
     const picture = join(here, 'pictures', `${place.key}.jpg`), files = readdirSync(to).filter((f) => f.endsWith('.json'));
     if (existsSync(picture)) copyFileSync(picture, join(out, `${place.key}.jpg`));
-    said.push({ key: place.key, name: place.name, line: place.line, parts: files.filter((f) => !f.startsWith('later')).length, later: files.filter((f) => f.startsWith('later')).length, sound: existsSync(join(here, 'page', `sound-${place.key}.json`)), bytes: files.reduce((n, f) => n + statSync(join(to, f)).size, 0), picture: existsSync(picture) ? `${place.key}.jpg` : null });
+    said.push({ key: place.key, name: place.name, line: place.line, parts: files.filter((f) => !f.startsWith('later')).length, later: files.filter((f) => f.startsWith('later')).length, sound: existsSync(join(here, 'page', `sound-${place.key}.json`)), bytes: files.reduce((n, f) => n + statSync(join(to, f)).size, 0), ...(own.length ? { folk: place.folk, folks: own.length } : {}), picture: existsSync(picture) ? `${place.key}.jpg` : null });
   }
   writeFileSync(join(out, 'places.json'), JSON.stringify({ title: list.title, said: list.said, people: folk.length, places: said }, null, 1));
 }

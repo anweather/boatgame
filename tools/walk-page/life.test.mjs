@@ -7,7 +7,7 @@ import { Folk } from './page/people.js';
 import { townOf } from './route.mjs';
 import { groundIn } from './ways.mjs';
 
-const people = new URL('people/', import.meta.url), folk = await Folk.opened(readdirSync(people).sort().map((f) => JSON.parse(readFileSync(new URL(f, people), 'utf8'))));
+const people = new URL('people/', import.meta.url), folk = await Folk.opened(readdirSync(people).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(readFileSync(new URL(f, people), 'utf8'))));
 const places = JSON.parse(readFileSync(new URL('places.json', import.meta.url), 'utf8')).places;
 
 for (const place of places) {

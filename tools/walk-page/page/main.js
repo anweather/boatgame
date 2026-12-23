@@ -103,7 +103,7 @@ async function enter(place) {
     folk = life = null;
     people ??= Folk.fetched(state.people).catch(() => null);
     people.then(() => town.follows?.()).then((bytes) => bytes && drawn.town === town && drawn.comes(bytes)).catch((e) => console.error(e));
-    people.then((came) => {
+    people.then((all) => (all && place.folk ? all.joined(place.folk, place.folks).catch(() => all) : all)).then((came) => {
       if (!came || drawn.town !== town) return;
       folk = came;
       drawn.peopled(folk);

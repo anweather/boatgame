@@ -1,8 +1,8 @@
-// The people of the towns: ten builds of the game's own crowd and what they can be seen doing (made by Folk/, sent once for every town), a body laid from what it does now, what it did before and where it looks, and all of them drawn a build at a draw. The laying (Folk, Figure) needs no browser; the drawing (Crowd) does.
+// The people of the towns: ten builds of the game's own crowd and what they can be seen doing (made by Folk/, sent once for every town), each town's own outfits (sent with the town, moving as the build nearest to them does), a body laid from what it does now, what it did before and where it looks, and all of them drawn a build at a draw. The laying (Folk, Figure) needs no browser; the drawing (Crowd) does.
 import { linked, program, told, within } from './gl.js';
 import * as shaders from './shaders.js';
 
-const Unpacked = 4095, Hidden = 255, Most = 220;
+const Unpacked = 4095, Hidden = 255, Most = 220, Hard = 128;
 export const Neck = 21, Head = 22, Hips = 1, Waist = 10, SeatHigh = 0.42, Stride = 1.01, RunStride = 1.85;
 const soft = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 
@@ -16,18 +16,42 @@ export class Folk {
   }
 
   static async opened(texts) {
+    return new Folk(...(await Folk.unpacked(texts)));
+  }
+
+  static async unpacked(texts) {
     const bytes = texts.map((t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0)));
     const all = new Uint8Array(await new Response(new Blob(bytes).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-    const size = new DataView(all.buffer).getUint32(0, true);
-    return new Folk(JSON.parse(new TextDecoder().decode(all.subarray(4, 4 + size))), all.subarray(4 + size));
+    return Folk.read(all);
+  }
+
+  static sent(count, own = '') {
+    return Promise.all(Array.from({ length: count }, async (_, i) => {
+      const r = await fetch(`people/${own}${i}.json`);
+      if (!r.ok) throw new Error(`the people did not come: ${r.status}`);
+      return r.json();
+    }));
   }
 
   static async fetched(count) {
-    return Folk.opened(await Promise.all(Array.from({ length: count }, async (_, i) => {
-      const r = await fetch(`people/${i}.json`);
-      if (!r.ok) throw new Error(`the people did not come: ${r.status}`);
-      return r.json();
-    })));
+    return Folk.opened(await Folk.sent(count));
+  }
+
+  async joined(city, count) {
+    return this.with(...(await Folk.unpacked(await Folk.sent(count, `${city}/`))));
+  }
+
+  with(said, bytes) {
+    const own = Object.assign(Object.create(Folk.prototype), this, { bytes }), first = this.builds.length;
+    said.builds.forEach((b) => own.open(b));
+    own.builds = [...this.builds, ...said.builds];
+    own.looks = said.looks.map((l) => ({ ...l, build: l.build + first, own: true }));
+    return own;
+  }
+
+  static read(all) {
+    const size = new DataView(all.buffer, all.byteOffset).getUint32(0, true);
+    return [JSON.parse(new TextDecoder().decode(all.subarray(4, 4 + size))), all.subarray(4 + size)];
   }
 
   open(b) {
@@ -43,21 +67,33 @@ export class Folk {
       o += n;
       return out;
     };
-    b.levels = [[b.corners, b.triangles], [b.plainCorners, b.plainTriangles]].map(([n, count]) => {
-      const l = { n, at: [0, 1, 2].map(() => shorts(n)), normal: [0, 1, 2].map(() => small(n, Int8Array)), seated: [0, 1, 2].map(() => small(n, Int8Array)) };
+    const stepped = (n, kind) => {
+      const by = shorts(n), out = new kind(n);
+      for (let i = 0, was = 0; i < n; i++) {
+        const d = by[i] & 0xffff;
+        out[i] = was += (d >>> 1) ^ -(d & 1);
+      }
+      return out;
+    };
+    b.levels = b.levels.map(([n, count]) => {
+      const l = { n, at: [0, 1, 2].map(() => stepped(n, Int16Array)), seated: [0, 1, 2].map(() => small(n, Int8Array)) };
       [l.first, l.second, l.share, l.thing] = [0, 1, 2, 3].map(() => small(n, Uint8Array));
       l.square = shorts(n);
-      const tri = shorts(count);
-      l.tri = new Uint16Array(count);
-      for (let i = 0, was = 0; i < count; i++) {
-        const d = tri[i] & 0xffff;
-        l.tri[i] = was += (d >>> 1) ^ -(d & 1);
-      }
+      l.tri = stepped(count, Uint16Array);
+      l.normal = turnedOf(l);
       return l;
     });
+    b.offsets = b.joints.map((j, i) => (i ? j.map((v, c) => v - b.joints[this.parents[i]][c]) : j));
+    if (b.like >= 0) {
+      b.laid = this.builds[b.like].laid;
+      b.lifts = this.builds[b.like].joints[2][1] - b.joints[2][1];
+      return;
+    }
+    b.leg = 1;
+    b.lifts = 0;
     b.laid = new Float32Array(this.rows * this.wide);
     for (let c = 0; c < this.wide; c++) {
-      const by = c < this.bones * 3 ? 1 / Unpacked : c < this.wide - 1 ? 1 / this.grain : 1 / 255;
+      const by = c < this.bones * 3 ? 1 / Unpacked : c < this.wide - 1 ? 1 / this.hipGrain : 1 / 255;
       for (let r = 0, was = 0; r < this.rows; r++) {
         const d = this.bytes[o + r] | (this.bytes[o + this.rows + r] << 8);
         was += (d >>> 1) ^ -(d & 1);
@@ -65,7 +101,6 @@ export class Folk {
       }
       o += this.rows * 2;
     }
-    b.offsets = b.joints.map((j, i) => (i ? j.map((v, c) => v - b.joints[this.parents[i]][c]) : j));
   }
 
   painted(build, wears) {
@@ -78,6 +113,28 @@ export class Folk {
     });
     return out;
   }
+}
+
+function turnedOf(l) {
+  const own = new Float32Array(l.n * 3), sums = new Map(), key = new Array(l.n), [x, y, z] = l.at, out = [0, 1, 2].map(() => new Int8Array(l.n));
+  for (let v = 0; v < l.n; v++) key[v] = l.first[v] & Hard ? -1 : ((x[v] + 4096) * 8192 + (y[v] + 4096)) * 8192 + (z[v] + 4096) + (l.thing[v] + 1) * 2 ** 40;
+  for (let t = 0; t < l.tri.length; t += 3) {
+    const [a, b, c] = [l.tri[t], l.tri[t + 1], l.tri[t + 2]], ux = x[b] - x[a], uy = y[b] - y[a], uz = z[b] - z[a], vx = x[c] - x[a], vy = y[c] - y[a], vz = z[c] - z[a], n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    for (const v of [a, b, c]) {
+      if (key[v] < 0) for (let k = 0; k < 3; k++) own[v * 3 + k] += n[k];
+      else {
+        const s = sums.get(key[v]);
+        if (s) for (let k = 0; k < 3; k++) s[k] += n[k];
+        else sums.set(key[v], [...n]);
+      }
+    }
+  }
+  for (let v = 0; v < l.n; v++) {
+    const n = key[v] < 0 ? own.subarray(v * 3, v * 3 + 3) : (sums.get(key[v]) ?? [0, 1, 0]), long = Math.hypot(...n) || 1;
+    for (let k = 0; k < 3; k++) out[k][v] = Math.round((n[k] / long) * 127);
+    l.first[v] &= ~Hard;
+  }
+  return out;
 }
 
 function sampled(folk, build, act, t, into) {
@@ -141,7 +198,8 @@ export class Figure {
       if (p < 0) {
         const h = Math.sin(this.yaw / 2), c = Math.cos(this.yaw / 2);
         quatTimes(o, whole, 0, h, 0, c, x, y, z, w);
-        const off = turned(0, h, 0, c, b.joints[0][0] + from_[last], b.joints[0][1] + from_[last + 1] + up / this.size, b.joints[0][2] + from_[last + 2]);
+        const sits = (acts[this.now].seated ? s : 0) + (acts[this.was].seated ? 1 - s : 0), falls = from_[last + 1] * b.leg + sits * (from_[last + 1] * (1 - b.leg) + b.lifts);
+        const off = turned(0, h, 0, c, b.joints[0][0] + from_[last] * b.leg, b.joints[0][1] + falls + up / this.size, b.joints[0][2] + from_[last + 2] * b.leg);
         for (let k = 0; k < 3; k++) place[l + k] = this.at[k] + off[k] * this.size;
         continue;
       }
@@ -185,14 +243,14 @@ function turned(x, y, z, w, a, b, c) {
 }
 
 export class Crowd {
-  constructor(gl, folk) {
+  constructor(gl, folk, programs) {
     Object.assign(this, { gl, folk, bones: new Float32Array(Most * folk.bones * 12), rows: new Map(), count: 0, said: new Float32Array(Most * 8) });
-    this.programs = { person: linked(gl, program(gl, shaders.person)), shade: linked(gl, program(gl, shaders.personShade)), foot: linked(gl, program(gl, shaders.foot)) };
+    this.programs = programs ?? { person: linked(gl, program(gl, shaders.person)), shade: linked(gl, program(gl, shaders.personShade)), foot: linked(gl, program(gl, shaders.foot)) };
     this.picture = this.sheet(folk.bones * 3, Most, gl.RGBA32F, gl.FLOAT);
     this.wide = Math.max(...folk.builds.map((b) => b.painted.length));
     this.colours = this.sheet(this.wide, Most, gl.RGBA8, gl.UNSIGNED_BYTE);
     this.each = gl.createBuffer();
-    this.meshes = folk.builds.map((b) => b.levels.map((l) => this.mesh(l)));
+    this.meshes = folk.builds.map(() => []);
     this.feet = this.discs();
   }
 
@@ -204,8 +262,12 @@ export class Crowd {
     return Object.assign(t, { wide, type });
   }
 
-  mesh(l) {
-    const gl = this.gl, bytes = new ArrayBuffer(l.n * 20), s = new Int16Array(bytes), b = new Uint8Array(bytes), i8 = new Int8Array(bytes), vao = gl.createVertexArray();
+  mesh(build, level) {
+    return (this.meshes[build][level] ??= this.made(this.folk.builds[build].levels[level]));
+  }
+
+  made(l) {
+    const gl = this.gl, corners = gl.createBuffer(), ends = gl.createBuffer(), bytes = new ArrayBuffer(l.n * 20), s = new Int16Array(bytes), b = new Uint8Array(bytes), i8 = new Int8Array(bytes), vao = gl.createVertexArray();
     for (let v = 0; v < l.n; v++) {
       for (let c = 0; c < 3; c++) {
         s[v * 10 + c] = l.at[c][v];
@@ -216,7 +278,7 @@ export class Crowd {
       [l.thing, l.first, l.second, l.share].forEach((from, k) => (b[v * 20 + 16 + k] = from[v]));
     }
     gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bindBuffer(gl.ARRAY_BUFFER, corners);
     gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribIPointer(0, 4, gl.SHORT, 20, 0);
@@ -228,10 +290,10 @@ export class Crowd {
     gl.vertexAttribIPointer(3, 4, gl.UNSIGNED_BYTE, 20, 16);
     gl.enableVertexAttribArray(4);
     gl.vertexAttribDivisor(4, 1);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ends);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, l.tri, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
-    return { vao, count: l.tri.length };
+    return { vao, count: l.tri.length, kept: [corners, ends] };
   }
 
   discs() {
@@ -265,9 +327,21 @@ export class Crowd {
     this.rows.delete(f);
   }
 
-  take(figures, eye, seen, nearTo, most) {
+  gone() {
+    const gl = this.gl;
+    for (const m of this.meshes.flat()) {
+      gl.deleteVertexArray(m.vao);
+      m.kept.forEach((k) => gl.deleteBuffer(k));
+    }
+    gl.deleteTexture(this.picture);
+    gl.deleteTexture(this.colours);
+    gl.deleteBuffer(this.each);
+    gl.deleteVertexArray(this.feet);
+  }
+
+  take(figures, eye, seen, { folkNear: nearTo, folkMost: most, folkWhole: wholeTo, wholeMost }) {
     const gl = this.gl, wide = this.folk.bones * 12, by = new Map();
-    let n = 0;
+    let n = 0, wholes = 0;
     this.clock = (this.clock ?? 0) + 1;
     const all = figures.map((f) => [Math.hypot(f.at[0] - eye[0], f.at[1] - eye[1], f.at[2] - eye[2]), f]).sort((a, b) => a[0] - b[0]);
     this.shown = [];
@@ -281,7 +355,9 @@ export class Crowd {
         f.laidAt = row;
         n = Math.max(n, row + 1);
       }
-      this.shown.push({ f, row, far, near: i < most && far < nearTo });
+      const whole = f.inView && far < wholeTo && wholes < wholeMost;
+      if (whole) wholes++;
+      this.shown.push({ f, row, far, near: i < most && far < nearTo, level: this.only ?? (whole ? 0 : i < most && far < nearTo ? 1 : 2) });
     });
     this.many = n;
     if (!n) return;
@@ -290,18 +366,18 @@ export class Crowd {
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, this.picture.wide, n, gl.RGBA, gl.FLOAT, this.bones, 0);
   }
 
-  draw(kind, all, chosen, told_) {
+  draw(kind, all, chosen, told_, level) {
     const gl = this.gl, s = this.programs[kind], by = new Map();
     for (const o of this.shown ?? []) {
       if (!chosen(o)) continue;
-      const key = o.f.build * 2 + (kind === 'shade' || !o.near ? 1 : 0);
+      const key = o.f.build * 3 + (level ?? o.level);
       if (!by.has(key)) by.set(key, []);
       by.get(key).push(o);
     }
     gl.useProgram(s.p);
     told(gl, s, { ...all, bones: this.picture, colours: this.colours, grain: this.folk.grain, seatGrain: this.folk.seatGrain });
     for (const [key, list] of by) {
-      const m = this.meshes[key >> 1][key & 1];
+      const m = this.mesh(Math.floor(key / 3), key % 3);
       list.forEach(({ f, row }, i) => this.said.set([row, f.laid ?? 0, f.things, f.hat ? 1 : 0], i * 4));
       gl.bindVertexArray(m.vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.each);

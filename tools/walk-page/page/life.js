@@ -26,17 +26,23 @@ export function unit(a, b, c = 0) {
 export class Villager {
   constructor(folk, p, i) {
     const look = folk.looks[p.l], wears = [...look.wears], b = folk.builds[look.build];
-    wears[5] = wears[6] = p.d ?? Dyes[Math.floor(unit(p.n, 3) * Dyes.length)];
-    if (p.d && wears[2]) wears[2] = p.d;
+    if (look.own) {
+      const kin = folk.looks.filter((l) => l.child === look.child && l.old === look.old), like = kin[Math.floor(unit(p.n, 33) * kin.length)];
+      for (const c of [0, 1, 4]) wears[c] = like.wears[c];
+      for (const c of [2, 3]) wears[c] = wears[c]?.map((v) => Math.min(255, v * (0.86 + 0.26 * unit(p.n, 30 + c))));
+    } else {
+      wears[5] = wears[6] = p.d ?? Dyes[Math.floor(unit(p.n, 3) * Dyes.length)];
+      if (p.d && wears[2]) wears[2] = p.d;
+    }
     this.kind = Kinds[p.k];
     this.child = b.child;
-    this.figure = new Figure(folk, look.build, wears, { hat: !b.child && unit(p.n, 4) < 0.3 && this.kind !== 'carry', size: 0.95 + 0.1 * unit(p.n, 5) });
+    this.figure = new Figure(folk, look.build, wears, { hat: look.own || (!b.child && unit(p.n, 4) < 0.3 && this.kind !== 'carry'), size: 0.95 + 0.1 * unit(p.n, 5) });
     Object.assign(this, { p, i, n: p.n, stands: p.at, turn: p.t, circle: p.c ?? -1 - i, off: [0, 0], push: [0, 0], behind: 0, glance: 0, seen: -99 });
     this.figure.floats = this.kind === 'swim';
-    if (p.p) this.path(p.p);
+    if (p.p) this.path(p.p, look, b);
   }
 
-  path(d) {
+  path(d, look, b) {
     const n = d.length / 3, at = [];
     for (let i = 0; i < n; i++) at.push([0, 1, 2].map((c) => d[i * 3 + c] / 100 + (i ? at[i - 1][c] : 0)));
     this.way = [...at, at[0]];
@@ -44,7 +50,7 @@ export class Villager {
     for (let i = 1; i < this.way.length; i++) this.along.push(this.along[i - 1] + Math.hypot(this.way[i][0] - this.way[i - 1][0], this.way[i][2] - this.way[i - 1][2]));
     this.long = this.along.at(-1);
     this.pace = this.kind === 'run' ? 2.7 : (this.child ? 0.95 : 0.9) + 0.35 * unit(this.n, 6);
-    this.act = this.kind === 'run' ? 'chasing' : this.kind === 'carry' ? (unit(this.n, 7) < 0.55 ? 'a jar on the head, going' : 'carrying a basket') : 'walking';
+    this.act = this.kind === 'run' ? 'chasing' : this.kind === 'carry' ? (!(look.own && b.hat) && unit(this.n, 7) < 0.55 ? 'a jar on the head, going' : 'carrying a basket') : 'walking';
     this.from = unit(this.n, 8) * this.long * 0.2;
   }
 

@@ -4,6 +4,7 @@
  "places": [
   {
    "key": "cap-landing",
+   "folk": "cap",
    "name": "The Town in the Caps",
    "line": "Mushroom gatherers live here, under caps as broad as a village green.",
    "views": "docs/design/studies/city-from-ground/quarters/cap/town/views.json",
@@ -19,6 +20,7 @@
   },
   {
    "key": "cone-landing",
+   "folk": "cone",
    "name": "The Smoking Mountain",
    "line": "Glass-blowers and fire-keepers live here, on the terraces under a burning crater.",
    "views": "docs/design/studies/city-from-ground/quarters/cone/views.json",
@@ -40,6 +42,7 @@
   },
   {
    "key": "stilt-quarter",
+   "folk": "stilt",
    "name": "The Town on Stilts",
    "line": "Fishers and boat builders live here, above the tide in the mangroves.",
    "views": "docs/design/studies/city-from-ground/quarters/stilt/town/views.json",
@@ -62,6 +65,7 @@
   },
   {
    "key": "hulk-landing",
+   "folk": "hulks",
    "heave": { "kind": "swell", "high": 0.07, "long": 64, "seconds": 7.5 },
    "name": "The Lashed Ships",
    "line": "Ropemakers and salvagers live here, in old ships tied side by side.",
@@ -81,6 +85,7 @@
   },
   {
    "key": "home-village",
+   "folk": "home",
    "name": "The Home Village",
    "line": "Fishers, weavers and their children live here, under the palms where every voyage begins.",
    "views": "docs/design/studies/home-village-made/views.json",
@@ -104,6 +109,7 @@
   },
   {
    "key": "rookery-landing",
+   "folk": "rookery",
    "name": "The Cliff of Birds",
    "line": "Egg gatherers and climbers live here, on ledges they share with the sea birds.",
    "views": "docs/design/studies/city-from-ground/quarters/rookery/views.json",
@@ -122,6 +128,7 @@
   },
   {
    "key": "giant-landing",
+   "folk": "giant",
    "heave": { "kind": "breath", "rise": 0.8, "x": 292, "wide": 82, "z": 152, "deep": 92, "neck": 176 },
    "name": "The Giant's Back",
    "line": "Scale carvers live here, on a sleeping giant that breathes.",
@@ -144,6 +151,7 @@
   },
   {
    "key": "chalk-quarter",
+   "folk": "chalk",
    "balls": true,
    "name": "The Chalk City",
    "line": "Shepherds, wool weavers and shipwrights live here, under a white horse cut in the hill.",
@@ -163,6 +171,7 @@
   },
   {
    "key": "salt-quarter",
+   "folk": "salt",
    "name": "The White Salt City",
    "line": "Salt rakers and brine keepers live here, in cool white houses over a pink still water.",
    "views": "docs/design/studies/city-from-ground/quarters/salt/views.json",
@@ -181,6 +190,7 @@
   },
   {
    "key": "bone-landing",
+   "folk": "bone",
    "name": "The City of Bone",
    "line": "Whale hunters and bone carvers live here, in houses hung on the ribs of whales.",
    "views": "docs/design/studies/city-from-ground/quarters/bone/views.json",

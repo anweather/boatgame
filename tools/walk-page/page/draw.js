@@ -14,7 +14,7 @@ export class Drawn {
     if (!gl) throw new Error('This browser cannot draw the town (it has no WebGL2).');
     this.canvas = canvas;
     this.small = small;
-    this.can = { nearTo: small ? 26 : 44, plainTo: small ? 95 : 190, roomsTo: small ? 9 : 24, nearMost: small ? 56e3 : 520e3, plainMost: small ? 42e3 : 340e3, patch: small ? 64 : 32, tile: small ? 11 : 6, grassTo: small ? 21 : 36, deep: small ? 16 : 24, shade: small ? 1280 : 4096, near: small ? 1024 : 2048, grass: small ? 0.45 : 1, folk: small ? 512 : 1024, folkNear: small ? 9 : 20, folkMost: small ? 8 : 30, folkTo: small ? 80 : 120, mirror: small ? 0.35 : 0.5 };
+    this.can = { nearTo: small ? 26 : 44, plainTo: small ? 95 : 190, roomsTo: small ? 9 : 24, nearMost: small ? 56e3 : 520e3, plainMost: small ? 42e3 : 340e3, patch: small ? 64 : 32, tile: small ? 11 : 6, grassTo: small ? 21 : 36, deep: small ? 16 : 24, shade: small ? 1280 : 4096, near: small ? 1024 : 2048, grass: small ? 0.45 : 1, folk: small ? 512 : 1024, folkNear: small ? 9 : 20, folkWhole: small ? 4.5 : 12, wholeMost: small ? 2 : 10, folkMost: small ? 5 : 30, folkTo: small ? 80 : 120, mirror: small ? 0.35 : 0.5 };
     this.names = ['town', 'room', 'shade', 'ground', 'grass', 'sky', 'water', 'halo', 'smoke', 'shine'];
     this.programs = Object.fromEntries(this.names.map((n) => [n, program(gl, shaders[n])]));
     gl.enable(gl.DEPTH_TEST);
@@ -33,7 +33,9 @@ export class Drawn {
   }
 
   peopled(folk) {
-    this.crowd ??= new Crowd(this.gl, folk);
+    if (this.crowd?.folk === folk) return;
+    this.crowd?.gone();
+    this.crowd = new Crowd(this.gl, folk, this.crowd?.programs);
   }
 
   take(town, place = '') {
@@ -445,7 +447,7 @@ export class Drawn {
     gl.bindFramebuffer(gl.FRAMEBUFFER, map.into);
     gl.viewport(0, 0, map.size, map.size);
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    this.crowd.draw('shade', { seen: map.seen }, (o) => o.far < FolkHalf * 1.4, this.counted);
+    this.crowd.draw('shade', { seen: map.seen }, (o) => o.far < FolkHalf * 1.4, this.counted, 2);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     this.shadowed.triangles += this.counted.triangles - was.triangles;
     this.counted = was;
@@ -480,7 +482,7 @@ export class Drawn {
     this.seen = cam.seen;
     const folks = this.crowd && figures.length > 0;
     if (folks) {
-      this.crowd.take(figures.filter((f) => Math.hypot(f.at[0] - eye[0], f.at[2] - eye[2]) < this.can.folkTo), eye, cam.seen, this.can.folkNear, this.can.folkMost);
+      this.crowd.take(figures.filter((f) => Math.hypot(f.at[0] - eye[0], f.at[2] - eye[2]) < this.can.folkTo), eye, cam.seen, this.can);
       this.folkShades(h, eye);
     }
     const all = {
@@ -503,7 +505,7 @@ export class Drawn {
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.frontFace(gl.CCW);
       this.stood({ ...all, seen, plainly: 1, under: f.water - 0.02 }, seen, eye, h, 1);
-      if (folks) this.crowd.draw('person', { ...all, seen, plainly: 1, under: f.water - 0.02 }, (o) => o.far < 40 && !o.near, this.counted);
+      if (folks) this.crowd.draw('person', { ...all, seen, plainly: 1, under: f.water - 0.02 }, (o) => o.far < 40 && !o.near, this.counted, 2);
       this.grounded({ ...all, seen, plainly: 1, under: f.water - 0.02 }, seen, eye, this.small ? 3 : 2);
       gl.frontFace(gl.CW);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);

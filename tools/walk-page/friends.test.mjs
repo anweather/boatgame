@@ -9,7 +9,7 @@ import { Folk } from './page/people.js';
 
 const here = dirname(fileURLToPath(import.meta.url)), made = join(here, 'out'), within = { lo: [0, -5, 0], hi: [200, 100, 200] };
 const good = { at: [10, 2, 10], yaw: 1, pitch: 0, s: 4, doing: 'walk', who: 3, waves: 2, high: 0.42, hour: [0.5, 3] };
-const folk = await Folk.opened(readdirSync(join(here, 'people')).sort().map((f) => JSON.parse(readFileSync(join(here, 'people', f), 'utf8'))));
+const folk = await Folk.opened(readdirSync(join(here, 'people')).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(readFileSync(join(here, 'people', f), 'utf8'))));
 
 test('what is whole is believed, and nothing else of it is kept', () => {
   const b = believed({ ...good, name: '<b>me</b>', more: { deep: 1 } }, within);

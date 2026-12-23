@@ -200,7 +200,7 @@ export function lifeOf(town, said, looks, fewest = Fewest) {
       if (j > i && a.kind !== 'swim' && b.kind !== 'swim' && flat(a.at, b.at) < 1.9 && Math.abs(a.at[1] - b.at[1]) < 0.8) circle[root(i)] = root(j);
     }));
     posted.forEach((p, i) => (p.circle = root(i)));
-    const placed = [], used = new Map(), eldest = (l) => /^old/.test(looks.builds[l.build]);
+    const placed = [], used = new Map(), eldest = (l) => l.old ?? /^old/.test(looks.builds[l.build]);
     for (const p of all) {
       let best = 0, most = -1;
       looks.looks.forEach((l, k) => {
@@ -216,7 +216,7 @@ export function lifeOf(town, said, looks, fewest = Fewest) {
     }
     const r = (v) => Math.round(v * 100) / 100;
     life[hour] = all.map((p) => ({
-      k: Kinds.indexOf(p.kind), n: p.n, l: p.look, at: p.at.map(r), t: r(p.turn), ...(p.seat ? { s: r(p.seat) } : {}), ...(p.path ? { p: p.path.flatMap((q, i) => q.map((v, c) => Math.round(v * 100) - (i ? Math.round(p.path[i - 1][c] * 100) : 0))) } : {}), ...(p.circle !== undefined ? { c: p.circle } : {}), ...(p.cloth ? { d: p.cloth.map((v) => Math.round(v * 255)) } : {}),
+      k: Kinds.indexOf(p.kind), n: p.n, l: p.look, at: p.at.map(r), t: r(p.turn), ...(p.seat ? { s: r(p.seat) } : {}), ...(p.path ? { p: p.path.flatMap((q, i) => q.map((v, c) => Math.round(v * 100) - (i ? Math.round(p.path[i - 1][c] * 100) : 0))) } : {}), ...(p.circle !== undefined ? { c: p.circle } : {}), ...(p.cloth && !looks.own ? { d: p.cloth.map((v) => Math.round(v * 255)) } : {}),
     }));
     life[`${hour}Said`] = `${all.length} people, ${all.filter((p) => p.path).length} on their way, ${failed} of ${goes.length} got nowhere`;
   }
