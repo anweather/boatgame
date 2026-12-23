@@ -35,7 +35,7 @@ public struct ShipNow
 
 public sealed class AboardAlive : LiveVillage
 {
-    public const float Clear = 0.58f, StepsAside = 2.4f, MostAside = 0.75f, SeenComing = 0.55f, ActsFrom = 9f, ActsMore = 6f, Changes = 0.6f, HipHigh = 0.17f, Afloat = 0.74f, InWater = 0.62f, AlongTheLine = 0.8f, PortInboard = 2.55f, LadderOut = 0.42f, Points = 11f, LooksAfter = 1.6f, BowlFrom = 11.9f, BowlHolds = 7f, BowlPasses = 1.6f, BackUp = 0.98f, BackBehind = 0.33f, Mounts = 1.6f;
+    public const float Clear = 0.58f, StepsAside = 2.4f, MostAside = 0.75f, SeenComing = 0.55f, ActsFrom = 9f, ActsMore = 6f, Changes = 0.6f, HipHigh = 0.17f, Afloat = 0.74f, InWater = 0.62f, AlongTheLine = 0.8f, PortInboard = 2.55f, LadderOut = 0.42f, Points = 11f, LooksAfter = 1.6f, BowlFrom = 11.9f, BowlHolds = 7f, BowlPasses = 1.6f, BackUp = 0.98f, BackBehind = 0.33f, Mounts = 1.6f, SleepFrom = 21.5f, StaysAwake = 0.2f;
 
     static readonly string[] waits = { "arms round the knees", "leaning back" }, waitsOld = { "hands in the lap", "chin in hand", "hands on the knees" }, ashore = { "listening", "shading the eyes", "hands on the hips", "listening" }, onSand = { "arms round the knees", "leaning back" };
 
@@ -335,6 +335,7 @@ public sealed class AboardAlive : LiveVillage
             return Comes(who, Between(who, c.was, c.now), (since - PeopleCarried.Settles) * PeopleCarried.Moves, c.fire == who ? "carrying the fire, going" : "walking", c, world);
         }
         var n = Sits(who, c, c.now, world);
+        if (c.now == DeckHours.Below && (hour >= SleepFrom || hour < PeopleCarried.DayFrom) && c.fire != who && world > c.fireAt + PeopleCarried.Passing && U(who, 9, 9) > StaysAwake) n = Instead(n, CarryPlan.Below[who].posture == Posture.Seat ? "nodding off" : "asleep on the knees", CarryPlan.Below[who].posture, Changes);
         if (c.now != DeckHours.Day || c.lively || world < c.fireAt + PeopleCarried.Passing) return n;
         n = Bowl(who, n, c, hour);
         return Sight(who, n, c, ship, world);

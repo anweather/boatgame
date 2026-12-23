@@ -17,7 +17,7 @@ afternoon Moralik put his arm out over the water and we all looked, and there wa
 Riramu sang the bit she has, at dusk, the first night, by herself. The second night I found I was humming.
 
 The children sleep on the old sail, all in one heap. Nel, Kas and the old woman sit by them with the pot, and one of the three has it, whoever wakes. When it
-blew up we went down by the hatch without being told, and sat along her side in the lamp with our knees up till it stopped, and went up again.
+blew up we went down by the hatch without being told, and sat along her side in the lamp with our knees up, asleep most of us, till it stopped, and went up again.
 
 Then there was a bay, and she lay still. The fire went first. Nel went down the side with it and held it over her head the whole way, out of her depth on the
 line and then on her feet. Kas had the old woman on his back. When he put her down she sat, there, in the sand, and did not get up. The rest of us stood
@@ -43,4 +43,59 @@ about. Nobody shouted.
 | ![](beach-walks.jpg) | ![](gangway.jpg) |
 | ![](deck-noon.jpg) | ![](dusk-song.jpg) |
 | ![](heap-night.jpg) | ![](below-night.jpg) |
-| ![](fresh-sea.jpg) | ![](landing-sand.jpg) |
+| ![](fresh-sea.jpg) | ![](on-his-back.jpg) |
+
+## What still looks wrong
+
+- Everybody walks at one gait, whatever they carry; on her ladder and along the line the legs still walk.
+- The one asleep on her knees has a hand against her own neck. Pogok's feet, below, are in a sack of somebody's.
+- The pot between two is carried by one hand each on the sand; on the gangway they go in file and it hangs out over the edge.
+- Nobody's clothes are wet when they come out of the water. A hen in a basket, a net on the head and a pot on the head are a few flat faces each.
+- They look stern more often than they are. The village's own listening face does it.
+- The sand, the pier and the line to the shore in the pictures are the bench's. **In the game no line is drawn yet:** they haul themselves along nothing.
+- The singers who came home with the crew (`-song-in-pieces`) are not among the twenty-four: they have no place aboard.
+
+## What two players see
+
+The same people in the same places: the machine that decides sends one text of about 130 to 700 letters when something changes and every three seconds, and each
+machine works out the rest. In the core two machines went through a whole crossing 0.000 m apart, and one that joined half way too. What may differ is how far a body
+leans, for each machine reads its own copy of the ship. Two players who raise a hand to two families bring both; a hand held up asks once.
+
+## The counts
+
+| | |
+|---|---|
+| From the first hand to everybody aboard, a hand every 25 s | 3 min 40 s on the test's beach |
+| From the first hand to everybody ashore | 4 min 30 s |
+| At the Evening Door, the ship lying in 2.1 m | 68 m to the sand: 37 along the line, 32 wading |
+| On home's own beach, worlds 1, 2 and 5 | 44 to 92 m from the farthest place to the gangway, all of it dry |
+| They and what they saved | 1,345 kg; she lies about a centimetre deeper |
+| Her plan's three courses with everybody aboard, 45 minutes sailed on each | 13.3, 14.3 and 14.0 knots against the plan's 13.5, 13.9 and 14.2 (-2, +3, -1%); how she rolls is unchanged |
+| What each wind does | light: nobody holds on; fresh: 14% of the time; strong: always; a gale: below |
+| Five minutes of a strong wind, two players walking blindly through them | nobody through a rail or over the side; nearest somebody sitting 0.26 m from a player's middle; under 0.3 m for 1.4 s in 7,205 lived |
+| Drawn, standing among them on deck | 6 whole and 17 baked, 70,000 triangles, about 31 draws |
+| Drawn on deck when they are below | 9 of them, 26,000 triangles, about 9 draws |
+| Held | 13 builds, 14 MB of baked moves |
+| Worked out | 0.15 ms a frame for all of them on a cloud machine; 4 s once on a worker as the game begins |
+
+## Proved, and not
+
+- **Proved in the core:** every place against what her own look lays on her decks and against the wheel, the ladders, the halyards, the hatch, the doors and the rowing places; a way
+  left for a player on every deck; the crossing on two machines; the save with half of them aboard; a gangway that lifts too soon; where the first came ashore kept for
+  the rest; her sailing. Everything compiles as Unity compiles it.
+- **Not proved:** anything in Unity. Not seen: the bodies' lean in the baked crowd, the things in their hands by day's light, the change from the village's people to these, frames a second.
+  Not heard: the song at sea. Not played by two. The gale that sends them below is the core's ship's; play's may roll otherwise (`DeckFelt`'s four numbers).
+- **Walking past somebody on a stair** can bring a player within 0.11 m of them: there is no room to step aside, and a walker does not stop.
+
+## How it joins the other two
+
+- **The storm over home:** nobody waits for it. When the game's own storm is past (`RuiningStorm.StageAt`), the village is on the beach, at the places the ruin's plan
+  gives each of them. Whoever draws them coming down from the hill hands over by that moment; from then on `VillagePeople.Elsewhere` hides them at home.
+- **The new home:** they come ashore by the nearest beach within the Evening Door and stop there. `PeopleCarried.people[i].where` is `Landed` with the moment it was so, and `fire`
+  says who has the pot, for whoever lights the first fire and moves them up to the camp (`NewCamp`).
+
+## For whoever has Unity
+
+- No scene to lay, no material: the bodies, the crowd's shader and the letters are the village's own. `-everybody-aboard` needs a build only.
+- The line from her rail to the shore wants drawing (a rope of the kit's, `AboardAlive.Outside` to `PeopleCarried.land.shore`).
+- The Debug page has three rows: the beach with the ship at her pier, everybody aboard, everybody aboard off the new home. The round is in `docs/work/in-play-list.md`.
