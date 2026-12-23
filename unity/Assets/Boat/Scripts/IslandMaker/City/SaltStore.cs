@@ -302,14 +302,13 @@ public static class SaltStore
         r.Glow(SolidShape.Round, CityLooks.Glow, c + Vector3.up * (LookOut + 3.4f), Vector3.one * 1.8f, Quaternion.identity);
         float x0 = c.x - half + t, z0 = c.z - half + t;
         r.Begin(KitPart.Floor, Sand);
-        void Ring(float y, bool gap)
+        void Ring(float y)
         {
             r.Box(Sand, V(x0, y - 0.3f, z0), V(x0 + size, y, z0 + wide));
             r.Box(Sand, V(x0 + size - wide, y - 0.3f, z0 + wide), V(x0 + size, y, z0 + size));
-            if (!gap) r.Box(Sand, V(x0, y - 0.3f, z0 + size - wide), V(x0 + size - wide, y, z0 + size));
-            else r.Box(Sand, V(x0 + size - wide - 2f, y - 0.3f, z0 + size - wide), V(x0 + size - wide, y, z0 + size));
-            if (gap) r.Box(Pillar, V(x0 + size - wide - 2.12f, y - 0.3f, z0 + size - wide), V(x0 + size - wide - 2f, y + 0.95f, z0 + size));
-            r.Box(Sand, V(x0, y - 0.3f, z0 + wide), V(x0 + wide, y, z0 + size - wide));
+            r.Box(Sand, V(x0, y - 0.3f, z0 + size - wide), V(x0 + size - wide, y, z0 + size));
+            r.Box(Sand, V(x0, y - 0.3f, z0 + size - wide - 2f), V(x0 + wide, y, z0 + size - wide));
+            r.Box(Pillar, V(x0, y - 0.3f, z0 + size - wide - 2.12f), V(x0 + wide, y + 0.95f, z0 + size - wide - 2f));
             float rail = 0.95f, th = 0.16f;
             r.Box(Pillar, V(x0 + wide - th, y - 0.3f, z0 + wide - th), V(x0 + size - wide + th, y + rail, z0 + wide));
             r.Box(Pillar, V(x0 + wide - th, y - 0.3f, z0 + size - wide), V(x0 + size - wide + th, y + rail, z0 + size - wide + th));
@@ -323,6 +322,6 @@ public static class SaltStore
         foreach (var (ax, az, bx, bz) in new[] { (wide - 0.16f, wide - 0.16f, size - wide + 0.16f, wide), (wide - 0.16f, size - wide, size - wide + 0.16f, size - wide + 0.16f), (size - wide, wide, size - wide + 0.16f, size - wide), (wide - 0.16f, wide, wide, size - wide) })
             r.Box(Pillar, V(x0 + ax, Three - 0.3f, z0 + az), V(x0 + bx, Three + 0.95f, z0 + bz));
         SaltQuarterKit.Wound(r, x0, z0, size, wide, Three, LookOut, Block, false);
-        Ring(LookOut, true);
+        Ring(LookOut);
     }
 }

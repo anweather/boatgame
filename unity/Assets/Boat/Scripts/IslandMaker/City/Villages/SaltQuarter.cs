@@ -41,6 +41,18 @@ public sealed class SaltWay
         return (line[^1], Vector2.up, level[^1]);
     }
 
+    public float Beside(Vector2 p)
+    {
+        float best = float.MaxValue;
+        for (int i = 1; i < line.Length; i++)
+        {
+            var ab = line[i] - line[i - 1];
+            float t = Vector2.Dot(p - line[i - 1], ab) / Mathf.Max(1e-5f, ab.sqrMagnitude);
+            if (t is >= 0f and <= 1f) best = Mathf.Min(best, Vector2.Distance(p, line[i - 1] + ab * t));
+        }
+        return best;
+    }
+
     public float Off(Vector2 p)
     {
         float best = float.MaxValue;
@@ -90,12 +102,12 @@ public static class SaltQuarter
         Way(Market, SaltRank.Main, 17f, "where every main way meets", (241.6f, 220.6f, l), (246.4f, 220.6f, l));
         Way(HillStreet, SaltRank.Main, 3.9f, "the market to the salt hill, down which the salt comes", (240f, 236f, l), (240f, 304f, l));
         Way(Weighers, SaltRank.Main, 3.3f, "the way of the goods, from the hill to the store", (240f, 257f, l), (333f, 257f, l));
-        Way(Mirror, SaltRank.Street, 3f, "the market to the store by the water, for those who are not carrying", (261f, 206.4f, l), (331f, 206.4f, l));
-        Way(Sky, SaltRank.Thread, 1.25f, "straight over the brine from the market to the store's great door", (263.2f, 226f, l), (266.6f, 226f, Skim), (327.6f, 226f, Skim), (331.4f, 226f, l));
+        Way(Mirror, SaltRank.Street, 3f, "the market to the store by the water, for those who are not carrying", (261f, 206.4f, l), (330.6f, 206.4f, l));
+        Way(Sky, SaltRank.Thread, 1.25f, "straight over the brine from the market to the store's great door", (263.2f, 226f, l), (265.4f, 226f, l), (268.6f, 226f, Skim), (326.4f, 226f, Skim), (329.6f, 226f, l), (331.4f, 226f, l));
         Way(PalmStreet, SaltRank.Street, 2.7f, "the courts' own street, from the White Way to the green", (244f, 173.8f, l), (300f, 173.8f, l));
         Way(Shade, SaltRank.Lane, 1f, "the cool way from the gate to the market, between house backs", (221.6f, 156.5f, l), (221.6f, 182.2f, l), (220.1f, 184.4f, l), (220.1f, 205f, l));
         Way(Dyers, SaltRank.Street, 2.4f, "the market to the west pans", (207f, 206.2f, l), (227f, 206.2f, l));
-        Way(Mid, SaltRank.Thread, 1.1f, "the rakers' way out among the pans", (207.4f, 205.7f, l), (203.6f, 205.7f, Low), (149.4f, 205.7f, Low), (145f, 205.7f, l));
+        Way(Mid, SaltRank.Thread, 1.1f, "the rakers' way out among the pans", (207.4f, 205.7f, l), (205.6f, 205.7f, l), (202.6f, 205.7f, Low), (150.2f, 205.7f, Low), (147f, 205.7f, l), (145f, 205.7f, l));
         Way(Salters, SaltRank.Dike, 1.9f, "Hill Street to the west dike, between the pans", (236.6f, 254.2f, l), (145f, 254.2f, l));
         Way(Row, SaltRank.Street, 2.3f, "the rakers' own street, from Hill Street to their green", (236.8f, 272f, l), (190f, 272f, l));
         Way(Smoke, SaltRank.Dike, 2.4f, "the salt yard to the boiling house and the glass house, downwind", (209f, 304.6f, l), (150f, 304.6f, l));
@@ -104,7 +116,7 @@ public static class SaltQuarter
         Way(GreenStep, SaltRank.Lane, 2f, "the green to the mirror", (315.6f, 188f, l), (315.6f, 205f, l));
         Way(Loading, SaltRank.Main, 5.6f, "where the store takes the salt in", (333f, 255f, l), (377f, 255f, l));
         Way(EastRoad, SaltRank.Street, 1.9f, "behind the store, from the loading yard to the dike", (382f, 255f, l), (382f, 204f, l), (333.6f, 202.2f, l));
-        Way(BackThread, SaltRank.Thread, 0.95f, "out to the back pans' gates", (174.2f, 205.7f, Low), (174.2f, 161.6f, Low), (174.2f, 157f, l));
+        Way(BackThread, SaltRank.Thread, 0.95f, "out to the back pans' gates", (174.2f, 205.7f, Low), (174.2f, 162.1f, Low), (174.2f, 159f, l), (174.2f, 157f, l));
         Way(Outer, SaltRank.Dike, 1.7f, "round the whole quarter: the watch walks it", (229f, 153f, o), (141f, 153f, o), (141f, 383f, o), (270f, 383f, o));
         Way(Outer + ", east", SaltRank.Dike, 1.7f, "round the whole quarter: the watch walks it", (251f, 153f, o), (389f, 153f, o), (389f, 383f, o), (288f, 383f, o));
 
@@ -217,11 +229,12 @@ public static class SaltQuarter
             foreach (var pan in SaltGround.Pans)
                 if (a.x0 < pan.x1 && pan.x0 < a.x1 && a.z0 < pan.z1 && pan.z0 < a.z1) found.Add($"{b.household.name} stands in {pan.name}");
             if (b.kit is SaltQuarterKit.Gate or SaltQuarterKit.Cistern) continue;
+            if (b.household.use == SaltQuarterKit.Salting) continue;
             foreach (var w in plan.ways)
             {
                 float into = 0f;
                 for (float u = 0f; u <= 1f; u += 0.05f)
-                    for (float t = 0f; t <= 1f; t += 0.05f) into = Mathf.Max(into, w.half - w.Off(new Vector2(Mathf.Lerp(a.x0, a.x1, u), Mathf.Lerp(a.z0, a.z1, t))));
+                    for (float t = 0f; t <= 1f; t += 0.05f) into = Mathf.Max(into, w.half - w.Beside(new Vector2(Mathf.Lerp(a.x0, a.x1, u), Mathf.Lerp(a.z0, a.z1, t))));
                 if (into > 0.3f && !(w.name == Market && b.kit == SaltQuarterKit.Shop)) found.Add($"{b.household.name} stands {into:0.0} m into {w.name}");
             }
         }

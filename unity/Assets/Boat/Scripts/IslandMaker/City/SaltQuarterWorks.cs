@@ -169,8 +169,9 @@ public static class SaltQuarterWorks
     {
         var (name, x0, z0, x1, z1, pink) = pan;
         int seed = (int)(x0 * 3f + z0);
+        float south = z0 == 208f ? 206.5f : z0 - 0.1f, north = z1 == 203.4f ? 204.9f : z1 + 0.1f;
         var b = New("brine", (x0 + x1) * 0.5f, (z0 + z1) * 0.5f);
-        new SaltParts.Shape(b.r).Face(SaltParts.Pans[pink], Vector3.up, b.W(x0 - 0.1f, 0.03f, z0 - 0.1f), b.W(x1 + 0.1f, 0.03f, z0 - 0.1f), b.W(x1 + 0.1f, 0.03f, z1 + 0.1f), b.W(x0 - 0.1f, 0.03f, z1 + 0.1f));
+        new SaltParts.Shape(b.r).Face(SaltParts.Pans[pink], Vector3.up, b.W(x0 - 0.1f, 0.03f, south), b.W(x1 + 0.1f, 0.03f, south), b.W(x1 + 0.1f, 0.03f, north), b.W(x0 - 0.1f, 0.03f, north));
         void Edge(float ax, float az, float bx, float bz, Vector3 outward)
         {
             float length = Mathf.Abs(bx - ax) + Mathf.Abs(bz - az);
@@ -249,6 +250,7 @@ public static class SaltQuarterWorks
                     SaltParts.Stairs(y.r, y.W(foot.x, Mathf.Min(la, lb), foot.y), down ? -way : way, w.half * 2f + 0.5f, Mathf.Abs(la - lb), length, Block, true, 0.7f);
                     continue;
                 }
+                if (la > Land - 0.1f) continue;
                 int parts = Mathf.Max(1, Mathf.RoundToInt(length / 9f));
                 for (int k = 0; k < parts; k++)
                 {
@@ -393,7 +395,7 @@ public static class SaltQuarterWorks
 
     static void WhiteArches(Func<string, float, float, Yard> New)
     {
-        foreach (var (z, y0, high) in new[] { (172.6f, 4.35f, 2.35f), (188f, 4.35f, 3f), (201.6f, 4.35f, 2.35f) })
+        foreach (var (z, y0, high) in new[] { (166.6f, 4.35f, 2.35f), (185.6f, 4.35f, 3f), (200.4f, 4.35f, 2.35f) })
         {
             var y = New("an arch over the White Way", 240f, z);
             const int n = 16;
@@ -413,14 +415,14 @@ public static class SaltQuarterWorks
             if (high < 2.5f) continue;
             SaltParts.WindTower(y.r, y.W(240f, 0f, z).x, y.W(240f, 0f, z).z, 1.15f, Datum + Over(0.5f) - 0.1f, Datum + Over(0.5f) + 2.9f, 17, false);
         }
-        foreach (var (z0, z1, xa, xb, look, seed) in new[] { (174.4f, 179.6f, 235f, 240.6f, Pink, 1), (190.4f, 196f, 239f, 245f, Deep, 2), (180.6f, 185.6f, 239.6f, 245f, Bush, 3), (196.6f, 200.4f, 235f, 241f, Pink, 5) })
+        foreach (var (z0, z1, xa, xb, look, seed) in new[] { (177f, 182.4f, 235f, 240.6f, Pink, 1), (188.6f, 193.4f, 239f, 245f, Deep, 2), (180.4f, 184.6f, 240.8f, 245f, Bush, 3), (194f, 199f, 235f, 241f, Pink, 5), (160.4f, 164.6f, 240f, 245f, Bush, 6) })
         {
             var y = New("shade over the White Way", (xa + xb) * 0.5f, (z0 + z1) * 0.5f);
             foreach (float z in new[] { z0, z1 }) SaltParts.Bar(y.r, Rope, y.W(234.8f, 5.35f, z), y.W(245.2f, 5.35f, z), 0.035f);
             if (look == Bush) SaltParts.Matting(y.r, y.W(xa, 5.36f, z0), xb - xa, z1 - z0, true, seed, Bush, 0.18f);
             else SaltParts.Awning(y.r, y.W(xa, 5.35f, z0), y.W(xb, 5.35f, z0), y.W(xb, 5.35f, z1), y.W(xa, 5.35f, z1), look, 0.55f, seed, seed == 1 ? Linen : null);
         }
-        foreach (var (x, z, turn) in new[] { (236.2f, 161.9f, 90f), (236f, 193.6f, 90f), (244f, 163f, -90f), (244f, 180.2f, -90f) })
+        foreach (var (x, z, turn) in new[] { (236.2f, 161.9f, 90f), (236f, 189.4f, 90f), (244f, 163f, -90f), (244f, 181f, -90f) })
         {
             var y = New("left by a door", x, z);
             for (int i = 0; i < 3; i++) SaltParts.Jar(y.r, y.W(x + 0.1f * i, Land, z + 0.5f * i), 0.42f + 0.05f * i, 0.55f + 0.08f * i, i == 1 ? Old : Rose, 10, i == 2 ? Blue : null);
@@ -463,8 +465,8 @@ public static class SaltQuarterWorks
         }
     }
 
-    public const float HillReach = 32f, HillHigh = 23f, BenchOne = 5.2f, BenchTwo = 10.4f, BenchThree = 15.6f;
-    static readonly float[] Benches = { 0f, BenchOne, BenchTwo, BenchThree, 19.4f };
+    public const float HillReach = 33f, HillHigh = 27f, BenchOne = 5.9f, BenchTwo = 11.8f, BenchThree = 17.7f;
+    static readonly float[] Benches = { 0f, BenchOne, BenchTwo, BenchThree, 22.4f };
 
     static float Slope(float d) => HillHigh * (1f - d / HillReach) * (1f - 0.1f * Mathf.Clamp01(1f - d / 4f));
 
@@ -664,12 +666,12 @@ public static class SaltQuarterWorks
             p.lamps.Add(new Vector3(x, up + 2.7f, z));
         }
         for (int k = 0; k < 6; k++) Post(k % 2 == 0 ? 236.3f : 243.7f, 87f + 11.4f * k, 1.55f);
-        foreach (var (x, z) in new[] { (246.6f, 80.4f), (259f, 80.6f), (272f, 80.6f), (283f, 72f), (258f, 62.6f), (213f, 80.8f) }) Post(x, z, Quayside);
+        foreach (var (x, z) in new[] { (246.6f, 80.4f), (259f, 80.6f), (272f, 80.6f), (283f, 72f), (258f, 62.6f), (213f, 80.8f), (222.6f, 80.8f), (235.4f, 63f), (201f, 80.8f), (199f, 62.4f) }) Post(x, z, Quayside);
         foreach (var (x, z) in new[]
         {
             (236f, 161.4f), (244.2f, 171.8f), (235.8f, 182.8f), (244.2f, 193f), (235.8f, 202.4f), (227.2f, 208.4f), (244.6f, 222f), (244.8f, 211f), (236.4f, 229.6f), (227.6f, 227.8f), (260.6f, 208.6f), (257f, 228f), (235.6f, 244f), (244.4f, 252f), (236f, 262f), (244.4f, 274f), (235.8f, 285f), (244.4f, 296f),
             (258f, 260.6f), (272f, 253.4f), (287f, 260.6f), (302f, 253.4f), (317f, 260.6f), (331f, 251f), (362f, 260f), (376f, 252f), (265.4f, 208.6f), (281f, 208.8f), (297f, 208.8f), (313f, 208.8f), (329f, 208.6f), (259f, 176f), (285f, 171.4f), (297.6f, 176.2f), (313.6f, 189f), (318.4f, 200f),
-            (208f, 208.8f), (218f, 257f), (196f, 256.6f), (170f, 252.4f), (222f, 270.4f), (206f, 273.6f), (201f, 268.8f), (186f, 274f), (213f, 302f), (229f, 302.4f), (252f, 302.4f), (268f, 302f), (204f, 301.4f), (178f, 301.6f), (158f, 301.8f), (277f, 318f), (281.6f, 344f), (277f, 368f), (384f, 230f), (384f, 208f), (354f, 201f), (334f, 204.4f), (306f, 178f), (322f, 186f),
+            (208f, 208.8f), (218f, 257f), (196f, 256.6f), (170f, 252.4f), (222f, 270.4f), (206f, 273.6f), (201f, 268.8f), (186f, 274f), (213f, 302f), (229f, 302.4f), (252f, 302.4f), (268f, 302f), (204f, 301.4f), (178f, 301.6f), (158f, 301.8f), (277f, 318f), (281.6f, 344f), (277f, 368f), (347.6f, 250.4f), (240f, 312f), (384f, 230f), (384f, 208f), (354f, 201f), (334f, 204.4f), (306f, 178f), (322f, 186f),
         }) Post(x, z);
         foreach (var (x, z) in new[] { (268f, 224.4f), (268f, 227.6f), (326.4f, 224.4f), (326.4f, 227.6f), (203f, 207.3f), (150f, 207.3f), (175.6f, 207.3f) })
         {
@@ -866,7 +868,7 @@ public static class SaltQuarterWorks
             var y = New(k % 2 == 0 ? "glasswort to burn" : "white sand", x, z);
             SaltParts.Heap(y.r, y.W(x, Land, z), 1.3f, 0.9f, k % 2 == 0 ? Bush : Sand, k, false, 12);
         }
-        foreach (var (x, z, turn) in new[] { (176.6f, 311.6f, 90f), (176.6f, 315.2f, 90f), (355f, 262f, 180f), (360f, 262f, 180f), (365f, 262f, 180f), (369.6f, 262f, 180f), (208.8f, 300.8f, 0f) })
+        foreach (var (x, z, turn) in new[] { (176.6f, 311.6f, 90f), (176.6f, 315.2f, 90f), (355f, 262f, 180f), (360f, 262f, 180f), (365f, 262f, 180f), (369.6f, 262f, 180f), (208.8f, 300.8f, 0f), (199.4f, 309.6f, -25f), (164f, 301.2f, 0f), (196.4f, 321f, -90f) })
         {
             var y = New("salt-cone rack", x, z);
             SaltThings.Put(y.r, "salt-cone rack", 0f, Datum + Land, 0f, turn, k =>
@@ -881,6 +883,30 @@ public static class SaltQuarterWorks
             });
             y.r.near.AddRange(y.r.within);
             y.r.within.Clear();
+        }
+        for (int k = 0; k < 9; k++)
+        {
+            float x = 153f + 6.1f * k, z = k % 2 == 0 ? 301.2f : 308.2f;
+            if (k is 2 or 3 or 5 or 6 && z > 305f) continue;
+            var y = New("by the works' road", x, z);
+            switch (k % 4)
+            {
+                case 0:
+                    for (int i = 0; i < 4; i++) SaltParts.Heap(y.r, y.W(x + 1.5f * i, Land, z + 0.3f * (i % 2)), 0.85f + 0.2f * U(k, i, 8891), 0.8f + 0.3f * U(k, i, 8893), i == 2 ? Rose : Pillar, k * 5 + i, false, 10);
+                    break;
+                case 1:
+                    for (int i = 0; i < 7; i++) SaltParts.Barrel(y.r, y.W(x + 0.7f * (i % 4), Land + (i > 5 ? 0.86f : 0f), z + 0.7f * (i / 4 % 2)), 0.64f, 0.86f, i % 3 == 0);
+                    break;
+                case 2:
+                    y.Box(Old, x - 1.6f, Land, z - 0.45f, x + 1.6f, Land + 0.62f, z + 0.45f);
+                    new SaltParts.Shape(y.r).Face(SaltParts.Pans[2], Vector3.up, y.W(x - 1.42f, Land + 0.64f, z - 0.3f), y.W(x + 1.42f, Land + 0.64f, z - 0.3f), y.W(x + 1.42f, Land + 0.64f, z + 0.3f), y.W(x - 1.42f, Land + 0.64f, z + 0.3f));
+                    for (int i = 0; i < 2; i++) y.r.Add(SolidShape.Smooth, Palm, y.W(x + 2.1f + 0.6f * i, Land + 0.2f, z), new Vector3(0.44f, 0.4f, 0.44f), Quaternion.identity);
+                    break;
+                default:
+                    y.r.Begin(KitPart.Beam, Grey);
+                    for (int i = 0; i < 15; i++) SaltParts.Bar(y.r, i % 3 == 0 ? Frond : Grey, y.W(x + 0.25f * (i % 5) + 0.12f * (i / 5 % 2), Land + 0.12f + 0.21f * (i / 5), z - 0.9f), y.W(x + 0.25f * (i % 5) + 0.12f * (i / 5 % 2), Land + 0.12f + 0.21f * (i / 5), z + 0.9f), 0.22f);
+                    break;
+            }
         }
         foreach (var (x, z, turn) in new[] { (357f, 250.6f, 85f), (366f, 253f, -95f), (289f, 254.6f, 90f) }) Sled(New, x, z, turn);
         for (int k = 0; k < 5; k++)

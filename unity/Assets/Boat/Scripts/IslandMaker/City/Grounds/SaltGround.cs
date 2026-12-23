@@ -106,7 +106,7 @@ public sealed class SaltGround : ITestGround
 
     public TestLook Look(float x, float z, float height, float slope, float hollow)
     {
-        float edge = 1f - Ease((Plate(x, z, 1.7f) - 0.05f) / 0.09f), wet = 1f - Ease((height - 0.02f + 0.1f * Noise(x / 2f, z / 2f, 8631)) / 0.22f);
+        float edge = 1f - Ease((Plate(x, z, 1.15f) - 0.03f) / 0.08f), wet = 1f - Ease((height - 0.02f + 0.1f * Noise(x / 2f, z / 2f, 8631)) / 0.22f);
         foreach (var g in Greens)
         {
             float d = -Past(x, z, g.x0, g.z0, g.x1, g.z1) + 1.6f * Noise(x / 2.4f, z / 2.4f, 8633);
@@ -116,7 +116,7 @@ public sealed class SaltGround : ITestGround
         }
         float trod = height > 1.2f ? 0.3f + 0.35f * Noise(x / 5f, z / 5f, 8639) : 0.1f, grey = Ease((slope - 0.35f) / 0.4f) * 0.6f;
         float rest = 1f - wet;
-        float snow = rest * edge * 0.85f;
+        float snow = rest * edge * 0.5f;
         rest -= snow;
         grey *= rest;
         rest -= grey;

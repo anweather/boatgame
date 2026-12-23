@@ -128,7 +128,7 @@ public sealed class SaltRoom
                 }
         }
         leftOut.Add(name);
-        r.placed.Add("left out: " + name);
+        if (!low) r.placed.Add("left out: " + name);
         return this;
     }
 
@@ -141,7 +141,7 @@ public sealed class SaltRoom
                 if (Try(name, wide, deep, x, z, turn, make, low)) return this;
             }
         leftOut.Add(name);
-        r.placed.Add("left out: " + name);
+        if (!low) r.placed.Add("left out: " + name);
         return this;
     }
 

@@ -135,11 +135,11 @@ public static class SaltQuarterKit
             ti = 0.32f;
             front = t + (inn ? 4.1f : shop ? 3.5f : 2.9f);
             court0 = front + ti;
-            back = d - t - (tall ? 4.25f : 3.4f);
+            back = d - t - (tall ? 3.8f : 3.4f);
             court1 = back;
             passage = shop ? 0f : 1.5f;
             stairX = w - t - 0.98f;
-            stairFrom = back - 4.05f;
+            stairFrom = back - 3.62f;
             split = Mathf.Clamp(t + (w - 2f * t) * 0.56f, t + 3.4f, w - t - 2.5f);
             float inside = w - 2f * t - passage;
             kitchen = !shop && inside > 6.4f ? w - t - 2.7f : 0f;
@@ -249,7 +249,7 @@ public static class SaltQuarterKit
 
         if (c.tall)
         {
-            float set = back + 1.25f, roof = upper;
+            float set = back + 1.12f, roof = upper;
             var lip = new SaltWalling { seed = seed + 27, thick = 0.18f, crust = 0f, batter = 0f };
             SaltParts.Wall(r, V(t, 0f, back - 0.02f), V(c.stairX - 0.02f, 0f, back - 0.02f), Roof, Roof + 0.85f, Vector3.back, lip);
             var f = new SaltWalling { seed = seed + 29, thick = 0.28f, crust = 0f };
@@ -346,7 +346,7 @@ public static class SaltQuarterKit
             foreach (float z in new[] { z0 + 0.1f, z1 }) SaltParts.Bar(r, Palm, V(c.t, 2.92f, z), V(c.w - c.t, 2.92f, z), 0.09f);
             SaltParts.Matting(r, V(c.t + 0.1f, 2.99f, z0), c.stairX - c.t - 0.4f, z1 - z0, true, seed);
         }
-        else SaltParts.Washing(r, V(c.t, 2.75f, c.court0 + 0.9f), V(c.w - c.t, 2.85f, c.court0 + 1.2f), seed, Pink, CityLooks.Linen, Bush, Deep);
+        else SaltParts.Washing(r, V(c.t, 3.95f, c.court0 + 0.9f), V(c.w - c.t, 4.05f, c.court0 + 1.2f), seed, Pink, CityLooks.Linen, Bush, Deep);
     }
 
     static void ShopFront(KitRecipe r, SettlementBuilding h, CourtPlan c, int seed)
@@ -601,7 +601,7 @@ public static class SaltQuarterKit
         r.Begin(KitPart.Beam, Palm);
         for (int k = 0; k < 3; k++)
             for (int j = 0; j < 4; j++) SaltParts.Bar(r, Palm, V(w * (0.25f + 0.25f * k), 0f, d * (0.2f + 0.2f * j)), V(w * (0.25f + 0.25f * k), floor - 0.2f, d * (0.2f + 0.2f * j)), k == 1 ? 0.001f : 0.24f);
-        for (int j = 0; j < 4; j++) SaltParts.Bar(r, Grey, V(t, floor - 0.3f, d * (0.2f + 0.2f * j)), V(w - t, floor - 0.3f, d * (0.2f + 0.2f * j)), 0.22f);
+        for (int j = 0; j < 4; j++) SaltParts.Bar(r, Grey, V(t, floor - 0.3f, d * (0.2f + 0.2f * j)), V(j > 1 ? gap.Item1 - 0.05f : w - t, floor - 0.3f, d * (0.2f + 0.2f * j)), 0.22f);
         for (int k = 0; k < 16; k++)
         {
             float x = k < 10 ? t + 0.45f + 0.72f * (k % 2) : w - t - 1.75f, z = k < 10 ? 2.2f + 1.05f * (k / 2) : 1.8f + 0.8f * (k - 10);

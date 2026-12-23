@@ -98,7 +98,7 @@ public static class SaltFolk
         yield return O(212.6f, l, 273.2f, -100f, Pose.Stand, "a neighbour");
         yield return O(211.4f, l, 272.2f, 60f, Pose.Stand, "a neighbour");
         yield return O(224.4f, l, 272.6f, 170f, Pose.Play, "a child in the row", tall: 1.05f);
-        yield return O(194f, l + 0.1f, 266f, 200f, Pose.Play, "slides down the salt", tall: 1.1f);
+        yield return O(194f, l + 0.1f, 269.4f, 10f, Pose.Play, "slides down the salt", tall: 1.1f);
         yield return O(189f, l + 0.1f, 270.6f, 30f, Pose.Play, "waits a turn", tall: 1.0f);
         yield return O(197.4f, l + 0.1f, 274.4f, -110f, Pose.Sit, "minds the children");
         yield return O(312f, l + 0.12f, 173f, 60f, Pose.Play, "hops the squares", tall: 1.15f);
@@ -117,7 +117,7 @@ public static class SaltFolk
         var c = SaltStore.Middle;
         foreach (var (v, turn, pose, what) in new[]
         {
-            (c + new Vector3(-6.6f, 0f, -8.6f), 200f, Pose.Point, "the weigher calls the weight"), (c + new Vector3(-7f, 0f, 1.6f), -90f, Pose.Bend, "fills the great pan"), (c + new Vector3(2f, 0f, -10.6f), 0f, Pose.Carry, "brings salt in"),
+            (c + new Vector3(-6.6f, 0f, -8.6f), 200f, Pose.Point, "the weigher calls the weight"), (c + new Vector3(-10.6f, 0f, 0.7f), 160f, Pose.Bend, "fills the great pan"), (c + new Vector3(2f, 0f, -10.6f), 0f, Pose.Carry, "brings salt in"),
             (c + new Vector3(-1.2f, 2.35f, -5.55f), 0f, Pose.Carry, "up the plank"), (c + new Vector3(5f, 0f, -13f), 90f, Pose.Stand, "waits to be paid"), (c + new Vector3(0.6f, 0f, -17f), 180f, Pose.Walk, "going out"),
             (new Vector3(c.x - 3f, SaltStore.One, c.z - SaltStore.HalfTwo - 2.6f), 100f, Pose.Carry, "up to the second terrace"), (new Vector3(c.x + 13f, SaltStore.One, c.z - SaltStore.HalfTwo - 3f), 180f, Pose.Stand, "rests on the terrace"),
             (new Vector3(c.x - 6f, SaltStore.Two, c.z - SaltStore.HalfThree - 3f), 180f, Pose.Stand, "dries cones"),
@@ -136,7 +136,12 @@ public static class SaltFolk
                 var at = plan.Pool + new Vector3(-1.35f, 0f, 0.55f);
                 var world = CottageDress.World(b, new Vector3(b.mirrored ? b.wide - at.x : at.x, 0f, at.z));
                 yield return O(world.x, world.y, world.z, b.Turn + 90f + 40f * pick, pick < 0.35f ? Pose.Sit : Pose.Stand, "in the court");
-                if (pick < 0.3f) yield return O(world.x + 0.5f, world.y, world.z + 0.75f, b.Turn + 200f, Pose.Play, "a child in the court", tall: 0.98f);
+                if (pick < 0.3f) 
+                {
+                    var by = plan.Pool + new Vector3(0.5f, 0f, 1.3f);
+                    var child = CottageDress.World(b, new Vector3(b.mirrored ? b.wide - by.x : by.x, 0f, by.z));
+                    yield return O(child.x, child.y, child.z, b.Turn + 200f, Pose.Play, "a child in the court", tall: 0.98f);
+                }
             }
         }
     }
