@@ -33,8 +33,9 @@ public readonly struct SettlementBuilding
     public readonly SettlementHousehold household;
     public readonly string kit;
     public readonly bool mirrored;
+    public readonly float doorOff, porch;
 
-    public SettlementBuilding(Vector2 at, Vector2 front, float wide, float deep, float floor, float eaves, float rise, string wall, string roof, bool lean, bool chimney, int seed, SettlementHousehold household = default, VillageWalling? walling = null, string kit = null, bool mirrored = false)
+    public SettlementBuilding(Vector2 at, Vector2 front, float wide, float deep, float floor, float eaves, float rise, string wall, string roof, bool lean, bool chimney, int seed, SettlementHousehold household = default, VillageWalling? walling = null, string kit = null, bool mirrored = false, float doorOff = 0f, float porch = 0f)
     {
         this.walling = walling ?? (wall == CityLooks.WornPlank ? VillageWalling.Plank : wall == CityLooks.Log ? VillageWalling.Log : VillageWalling.Rubble);
         this.at = at;
@@ -52,13 +53,15 @@ public readonly struct SettlementBuilding
         this.household = household;
         this.kit = kit;
         this.mirrored = mirrored;
+        this.doorOff = doorOff;
+        this.porch = porch;
     }
 
     public float Turn => FishingQuarter.Bearing(-front);
 
     public bool AFrame => eaves < CottageDress.AFrameUnder;
 
-    public SettlementBuilding WithEaves(float to) => new(at, front, wide, deep, floor, to, rise, wall, roof, lean, chimney, seed, household, walling, kit, mirrored);
+    public SettlementBuilding WithEaves(float to) => new(at, front, wide, deep, floor, to, rise, wall, roof, lean, chimney, seed, household, walling, kit, mirrored, doorOff, porch);
 
     public Vector2 Across => new(-front.y, front.x);
 }

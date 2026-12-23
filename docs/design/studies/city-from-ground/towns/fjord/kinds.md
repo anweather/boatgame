@@ -26,7 +26,8 @@ by the kit bench with no Unity (`tools/kit-bench/README.md`). One sheet a kind i
 | white for the rich, ochre a step up, red for most, tarred or bare for the poor | yes; the rich also stand higher on their footing, with taller windows and a hood over the door |
 | slate for the better, turf for cottages, boards for the wharf | yes |
 
-Ours, where the guide is silent: the door in the middle, a gabled dormer over it on the biggest houses, the chimney's flat
+Ours, where the guide is silent: the door aside of the middle in some houses, or under a little porch with a bench each side
+(`street-houses.jpg`), a gabled dormer over it on the biggest houses, the chimney's flat
 cap on four stones, the doors' colours.
 
 ## 3. The church (1; `kinds/church.jpg`)
@@ -50,7 +51,7 @@ Ours: the tower in place of a turret, the windows' pointed heads, the ball and c
 |---|---|
 | a two-storey log store on four or six posts | yes, a flat stone on each post's head; the merchant's warehouse has twelve |
 | its upper storey jettied | yes, 0.6 m all round: logs above, or a gallery behind an open rail |
-| board roof; left to weather silver-grey | board roof; the logs are drawn brown, not silver (the kit has no grey log) |
+| board roof; left to weather silver-grey | yes: the kit has a grey log now (`CityLooks.GreyLog`, the material library's weathered wood) |
 
 Ours: stone steps that stop a hand short of the wall, so mice cannot cross.
 

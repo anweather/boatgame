@@ -71,14 +71,14 @@ public sealed class FjordTownLife
 
     static Vector2 Left(Vector2 d) => new(-d.y, d.x);
 
-    public static Vector2 Outward(FjordTownBuilding b) => (b.door - b.pad.centre).normalized;
+    public static Vector2 Outward(FjordTownBuilding b) => b.outward;
 
     public static IEnumerable<(Vector2 at, Vector2 outward, float half, float before)> Doorways(FjordTownPlan plan)
     {
         foreach (var b in plan.buildings)
         {
-            float half = b.use is FjordTownUse.Barn or FjordTownUse.Boathouse or FjordTownUse.Smithy ? 1.4f : DoorHalf;
-            yield return (b.door, Outward(b), half, b.use == FjordTownUse.Barn ? 3.2f : b.use == FjordTownUse.Boathouse ? 4f : DoorBefore);
+            float half = b.use is FjordTownUse.Barn or FjordTownUse.Boathouse or FjordTownUse.Smithy ? 1.4f : b.porch > 0f ? 1.2f : DoorHalf;
+            yield return (b.door, Outward(b), half, b.use == FjordTownUse.Barn ? 3.2f : b.use == FjordTownUse.Boathouse ? 4f : DoorBefore + b.porch);
             if (b.use == FjordTownUse.WharfStore) yield return (b.pad.centre + b.pad.Along * (b.pad.size.x * 0.5f), b.pad.Along, 1.15f, DoorBefore);
             if (b.use == FjordTownUse.Barn && b.eaves > 4f)
             {
@@ -281,7 +281,7 @@ public sealed class FjordTownLife
         if (b.use == FjordTownUse.WharfHouse || b.quarter == FjordTownQuarter.Scree) return;
         if (Unit(b.door, 3723) < 0.55f)
             foreach (float side in new[] { hand, -hand })
-                if (Lay(FjordTownThings.Bench(Seed(b.door)), b.door + s * (side * 1.75f) + f * 0.34f, -s)) break;
+                if (Mathf.Abs(b.DoorOff + side * 1.75f) < wide - 0.75f && Lay(FjordTownThings.Bench(Seed(b.door)), b.door + s * (side * 1.75f) + f * 0.34f, -s)) break;
         if (Unit(b.door, 3725) < 0.8f)
         {
             float pile = Mathf.Min(3.2f, (gable ? deep : wide) * 2f - 1.4f);

@@ -96,8 +96,8 @@ public class FjordTownKitTests
                     Assert.LessOrEqual(past, 2f, $"{Named(b)}: its wheel");
                     continue;
                 }
-                Assert.LessOrEqual(past, 2.6f, $"{Named(b)}: {s.look} stands {past:0.00} m past its plot");
-                if (lo.y < 1.8f && hi.y > 0.7f && past > 0.35f) Assert.Fail($"{Named(b)}: {s.look} is {past:0.00} m past its plot at a walker's height");
+                Assert.LessOrEqual(past, 2.6f + (-lo.z == past ? b.porch : 0f), $"{Named(b)}: {s.look} stands {past:0.00} m past its plot");
+                if (lo.y < 1.8f && hi.y > 0.7f && past > (-lo.z == past ? b.porch : 0f) + 0.35f) Assert.Fail($"{Named(b)}: {s.look} is {past:0.00} m past its plot at a walker's height");
             }
             for (int i = 0; i <= 4; i++)
                 for (int j = 0; j <= 4; j++) Assert.LessOrEqual(deepest, below(new Vector2(b.wide * i / 4f, b.deep * j / 4f)) + 0.01f, $"{Named(b)}: its footing hangs over the ground");

@@ -111,7 +111,7 @@ public class FjordTownTests
             float reach = FjordTown.Reach(plan, b.door, plan.ways.Count);
             if (b.use == FjordTownUse.Boathouse)
             {
-                Assert.IsTrue(ToWater(b.door, (b.door - b.pad.centre).normalized, 12f), $"{b.name}'s doors open to the water");
+                Assert.IsTrue(ToWater(b.door, b.outward, 12f), $"{b.name}'s doors open to the water");
                 continue;
             }
             bool yard = plan.plots.Any(p => p.kind != FjordTownPlotKind.Terrace && p.Holds(b.door));
@@ -256,7 +256,7 @@ public class FjordTownTests
     {
         const float eye = 2.5f, quayEnd = 547f;
         var church = plan.buildings.Single(b => b.use == FjordTownUse.Church);
-        var tower = church.door + (church.pad.centre - church.door).normalized * FjordTownKit.ChurchTowerWide * 0.5f;
+        var tower = church.door - church.outward * FjordTownKit.ChurchTowerWide * 0.5f;
         float bells = church.pad.floor + FjordTownKit.ChurchBelfryTop, tip = bells + FjordTownKit.ChurchSpire;
         foreach (var (outBy, from, to) in new[] { (300f, 330f, 440f), (1000f, 450f, 600f) })
             for (float x = from; x <= to; x += 10f)

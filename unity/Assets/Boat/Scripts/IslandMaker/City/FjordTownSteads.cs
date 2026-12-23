@@ -15,7 +15,7 @@ public static class FjordTownSteads
 
     public enum ShedForm { Slatted, OpenBay, Tar, Smoke }
 
-    public static CottageForm FormOf(SettlementBuilding h) => h.wide < 4.4f ? CottageForm.Plain : h.deep > 5.3f && U(h.seed, 1, 3401) < 0.6f ? CottageForm.Porch : U(h.seed, 2, 3401) < 0.6f && h.wide > 5.8f ? CottageForm.Outshot : CottageForm.Plain;
+    public static CottageForm FormOf(SettlementBuilding h) => h.wide < 4.4f ? CottageForm.Plain : h.deep > 5.3f && U(h.seed, 1, 3401) < 0.6f ? CottageForm.Porch : U(h.seed, 2, 3401) < 0.6f && h.wide > 5.8f && Mathf.Abs(h.doorOff) < 0.1f ? CottageForm.Outshot : CottageForm.Plain;
 
     public static bool Logged(SettlementBuilding h) => h.kit switch
     {
@@ -42,7 +42,7 @@ public static class FjordTownSteads
         _ => h.wall == CityLooks.Rubble ? CityLooks.WornPlank : h.wall,
     };
 
-    static string LogsOf(int seed) => CityLooks.OldLog;
+    static string LogsOf(int seed) => U(seed, 7, 3413) < 0.75f ? CityLooks.GreyLog : CityLooks.OldLog;
 
     static string TrimOf(string wall) => wall == CityLooks.RedBoard ? CityLooks.WhiteBoard : CityLooks.OldPlank;
 
@@ -119,7 +119,7 @@ public static class FjordTownSteads
         var form = FormOf(h);
         int seed = h.seed;
         bool gable = h.deep > h.wide, logged = Logged(h), left = AtTheLeft(h);
-        float wide = h.wide, deep = h.deep, door = wide * 0.5f, lift = 0.18f, top = lift + FloorTop, eaves = h.eaves + lift, porch = form == CottageForm.Porch ? 1.15f : 0f, shot = form == CottageForm.Outshot ? 1.45f : 0f;
+        float wide = h.wide, deep = h.deep, door = wide * 0.5f + h.doorOff, lift = 0.18f, top = lift + FloorTop, eaves = h.eaves + lift, porch = form == CottageForm.Porch ? 1.15f : 0f, shot = form == CottageForm.Outshot ? 1.45f : 0f;
         float x0 = left ? shot : 0f, x1 = wide - (left ? 0f : shot), z0 = porch;
         string wall = h.wall, trim = CityLooks.OldPlank, frame = CityLooks.OldLimewash;
         float rise = gable ? h.rise * (x1 - x0) / wide : h.rise * (deep - z0) / deep, high = Mathf.Min(DoorHigh, eaves - top - 0.14f);
@@ -669,7 +669,7 @@ public static class FjordTownSteads
         for (int i = 0; i < 4; i++) TimberParts.Stone(r, body[i], 0.02f, body[i].length - 0.02f, -down, 0.02f, Thick + 0.05f, seed * 5 + i, 0.24f, 0.06f);
         var entry = new TimberHole(door - x0, FloorTop, gate, high);
         float face = logged ? -0.17f : 0f;
-        if (logged) LogHouse(r, 0f, 0f, wide, deep, 0.02f, eaves, h.rise, gable, LogsOf(seed), CityLooks.WornPlank, new[] { entry }, seed);
+        if (logged) LogHouse(r, 0f, 0f, wide, deep, 0.02f, eaves, h.rise, gable, CityLooks.OldLog, CityLooks.WornPlank, new[] { entry }, seed);
         else
             for (int k = 0; k < 4; k++)
             {
