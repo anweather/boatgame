@@ -35,11 +35,16 @@ public static class KitDrawn
         go.AddComponent<MeshFilter>().sharedMesh = m;
         var drawn = go.AddComponent<MeshRenderer>();
         drawn.sharedMaterial = Material(k.look);
-        if (k.look.EndsWith(KitMesh.Indoors)) drawn.renderingLayerMask = IndoorLayer(k.look);
-        else if (IsWashed(k.look)) drawn.renderingLayerMask |= Washed;
-        else if (k.look == CityLooks.Lining || KitMesh.IsSheltered(k.look)) drawn.renderingLayerMask |= Sheltered;
+        Layered(drawn, k.look);
         if (solid) go.AddComponent<MeshCollider>().sharedMesh = m;
         return drawn;
+    }
+
+    public static void Layered(MeshRenderer drawn, string look)
+    {
+        if (look.EndsWith(KitMesh.Indoors)) drawn.renderingLayerMask = IndoorLayer(look);
+        else if (IsWashed(look)) drawn.renderingLayerMask |= Washed;
+        else if (look == CityLooks.Lining || KitMesh.IsSheltered(look)) drawn.renderingLayerMask |= Sheltered;
     }
 
     public const float PlaitMetres = 0.6f;

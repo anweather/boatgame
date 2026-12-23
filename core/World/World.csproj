@@ -430,6 +430,7 @@
     <Compile Include="$(Game)CityKinds/*.cs" Link="Game/CityKinds/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CityKinds/Faces/*.cs" Link="Game/CityKinds/Faces/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/CapTownNear.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Scene/CapTownLot.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/CapFolkLaid.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/CapFolkMade.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/CapTownHours.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />

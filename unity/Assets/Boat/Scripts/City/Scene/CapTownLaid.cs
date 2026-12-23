@@ -14,6 +14,7 @@ public sealed class CapTownLaid : MonoBehaviour
     readonly List<Object> made = new();
     readonly Dictionary<CapHour, CapFolkShown> folk = new();
     readonly List<(Mesh mesh, Transform on, Task cooked)> cooking = new();
+    static readonly Dictionary<object, (Mesh mesh, Task cooked)> ahead = new();
     Texture2D look;
     Material ground;
     CapTownGrass grass;
@@ -33,7 +34,9 @@ public sealed class CapTownLaid : MonoBehaviour
         Shader.SetGlobalFloat(WetId, 1f);
         CapTownShown.Show(town.light, transform.position);
         Look();
+        Palette(town.looks);
         yield return 0;
+        if (ahead.Count == 0) CookAhead(town);
         SolidsWanted = town.ground.Count + town.cells.Count(c => c.solidTriangles.Length > 0);
         foreach (var p in town.ground.OrderBy(p => (Flat(p.foot) - Flat(eye)).sqrMagnitude))
         {
@@ -96,7 +99,36 @@ public sealed class CapTownLaid : MonoBehaviour
         made.Add(ground);
     }
 
+    public static void CookAhead(CapTownMade town)
+    {
+        foreach (var p in town.ground) ahead[p] = Cooking(Shaped("Town ground", p.vertices, p.normals, p.uvs, p.near));
+        foreach (var c in town.cells)
+            if (c.solidTriangles.Length > 0) ahead[c] = Cooking(Shaped("Town, solid", c.solid, null, null, c.solidTriangles));
+    }
+
+    static (Mesh, Task) Cooking(Mesh mesh)
+    {
+        var id = mesh.GetEntityId();
+        return (mesh, Task.Run(() => Physics.BakeMesh(id, false)));
+    }
+
+    Mesh Cooked(object what, Transform on)
+    {
+        var (mesh, cooked) = ahead[what];
+        ahead.Remove(what);
+        made.Add(mesh);
+        cooking.Add((mesh, on, cooked));
+        return mesh;
+    }
+
     Mesh Meshed(string name, Vector3[] vertices, Vector3[] normals, Vector2[] uvs, int[] triangles)
+    {
+        var m = Shaped(name, vertices, normals, uvs, triangles);
+        made.Add(m);
+        return m;
+    }
+
+    static Mesh Shaped(string name, Vector3[] vertices, Vector3[] normals, Vector2[] uvs, int[] triangles)
     {
         var m = new Mesh { name = name, indexFormat = vertices.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
         m.SetVertices(vertices);
@@ -104,7 +136,7 @@ public sealed class CapTownLaid : MonoBehaviour
         if (uvs != null) m.SetUVs(0, uvs);
         m.SetTriangles(triangles, 0);
         m.RecalculateBounds();
-        made.Add(m);
+        m.hideFlags = HideFlags.DontUnloadUnusedAsset;
         return m;
     }
 
@@ -124,12 +156,10 @@ public sealed class CapTownLaid : MonoBehaviour
         {
             var drawn = new GameObject(levels.Count == 0 ? "Near" : "Far", typeof(MeshFilter), typeof(MeshRenderer));
             drawn.transform.SetParent(at, false);
-            var mesh = Meshed("Town ground", p.vertices, p.normals, p.uvs, triangles);
-            drawn.GetComponent<MeshFilter>().sharedMesh = mesh;
+            drawn.GetComponent<MeshFilter>().sharedMesh = levels.Count == 0 ? Cooked(p, at) : Meshed("Town ground", p.vertices, p.normals, p.uvs, triangles);
             var r = drawn.GetComponent<MeshRenderer>();
             r.sharedMaterial = ground;
-            if (levels.Count == 0) Cook(mesh, at);
-            else r.shadowCastingMode = ShadowCastingMode.Off;
+            if (levels.Count > 0) r.shadowCastingMode = ShadowCastingMode.Off;
             levels.Add(new Renderer[] { r });
         }
         KitLevels.Set(at.gameObject.AddComponent<LODGroup>(), levels.ToArray(), new[] { GroundNearTo, GroundFarTo });
@@ -137,30 +167,23 @@ public sealed class CapTownLaid : MonoBehaviour
 
     void Solid(CapTownMade.CapTownCell c)
     {
-        var mesh = Meshed("Town, solid", c.solid, null, null, c.solidTriangles);
-        Cook(mesh, At("Solid " + c.at.x + "," + c.at.y, c.foot));
+        Cooked(c, At("Solid " + c.at.x + "," + c.at.y, c.foot));
         c.solid = null;
         c.solidTriangles = System.Array.Empty<int>();
-    }
-
-    void Cook(Mesh mesh, Transform on)
-    {
-        var id = mesh.GetEntityId();
-        cooking.Add((mesh, on, LowWork.Run(() => Physics.BakeMesh(id, false))));
     }
 
     IEnumerable<int> Cell(CapTownMade.CapTownCell c)
     {
         var at = At("Cell " + c.at.x + "," + c.at.y, c.foot);
         var whole = new List<Renderer>();
-        foreach (var s in c.near)
+        foreach (var l in c.near)
         {
-            Skin(at, s, whole, true);
+            whole.Add(Lot(at, l, true));
             yield return whole.Count;
         }
-        foreach (var s in c.glows) Skin(at, s, whole, false);
+        foreach (var s in c.glows) whole.Add(Glowing(at, s));
         var glows = new List<Renderer>();
-        foreach (var s in c.farGlows) Skin(at, s, glows, false);
+        foreach (var s in c.farGlows) glows.Add(Glowing(at, s));
         yield return whole.Count;
         var levels = new List<Renderer[]>();
         var to = new List<float>();
@@ -172,18 +195,18 @@ public sealed class CapTownLaid : MonoBehaviour
             to.Add(till);
         }
         Level(whole, NearTo);
-        Level(glows.Append(Plain(at, "Plain", c.plain)), QuarterPieces.MiddleTo);
+        Level(glows.Append(Lot(at, c.plain, true)), QuarterPieces.MiddleTo);
         yield return whole.Count;
-        Level(glows.Append(Plain(at, "Skyline", c.skyline)), QuarterPieces.SkylineTo);
+        Level(glows.Append(Lot(at, c.skyline, true)), QuarterPieces.SkylineTo);
         if (levels.Count > 0) KitLevels.Set(at.gameObject.AddComponent<LODGroup>(), levels.ToArray(), to.ToArray());
         yield return whole.Count;
         if (c.rooms.Count > 0)
         {
             var within = At("Rooms " + c.at.x + "," + c.at.y, c.foot);
             var rooms = new List<Renderer>();
-            foreach (var s in c.rooms)
+            foreach (var l in c.rooms)
             {
-                Skin(within, s, rooms, false);
+                rooms.Add(Lot(within, l, false));
                 yield return rooms.Count;
             }
             KitLevels.Set(within.gameObject.AddComponent<LODGroup>(), new[] { rooms.ToArray() }, new[] { RoomsTo });
@@ -195,33 +218,65 @@ public sealed class CapTownLaid : MonoBehaviour
         c.plain = c.skyline = null;
     }
 
-    void Skin(Transform at, KitMesh.Skin s, List<Renderer> into, bool shades)
+    Renderer Kept(MeshRenderer r, bool shades)
     {
-        var r = KitDrawn.Skin(at, "Town", s, false);
-        if (r == null) return;
         r.shadowCastingMode = shades ? ShadowCastingMode.On : ShadowCastingMode.Off;
         var mesh = r.GetComponent<MeshFilter>().sharedMesh;
         mesh.UploadMeshData(true);
         made.Add(mesh);
-        var glow = CapTownLight.GlowOf(s.look);
-        if (glow != Vector2.zero)
-        {
-            var block = new MaterialPropertyBlock();
-            block.SetVector(GlowId, glow);
-            r.SetPropertyBlock(block);
-        }
-        into.Add(r);
+        return r;
     }
 
-    Renderer Plain(Transform at, string name, KitMesh shapes)
+    Renderer Glowing(Transform at, KitMesh.Skin s)
     {
-        var r = shapes == null ? null : KitDrawn.Paletted(at, name, shapes);
+        var r = KitDrawn.Skin(at, "Town", s, false);
         if (r == null) return null;
-        r.shadowCastingMode = ShadowCastingMode.On;
-        var mesh = r.GetComponent<MeshFilter>().sharedMesh;
-        mesh.UploadMeshData(true);
-        made.Add(mesh);
-        return r;
+        var block = new MaterialPropertyBlock();
+        block.SetVector(GlowId, CapTownLight.GlowOf(s.look));
+        r.SetPropertyBlock(block);
+        return Kept(r, false);
+    }
+
+    readonly Dictionary<string, Material> painted = new();
+    Texture2D palette;
+
+    void Palette(List<string> looks)
+    {
+        palette = new Texture2D(CapTownLot.MostLooks, 1, TextureFormat.RGBA32, false) { name = "The town in the caps' colours", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+        for (int i = 0; i < palette.width; i++) palette.SetPixel(i, 0, i < looks.Count ? KitMesh.ColourOf(looks[i]) : Color.black);
+        palette.Apply(false);
+        made.Add(palette);
+        KitDrawn.Material(CapGrowth.Lantern);
+    }
+
+    Material Painted(string look)
+    {
+        string paint = CapTownLot.PaintOf(look);
+        if (painted.TryGetValue(paint, out var known)) return known;
+        var m = painted[paint] = StandInLooks.Paletted(KitDrawn.Paint(paint), palette, "The town in the caps, " + paint);
+        made.Add(m);
+        return m;
+    }
+
+    Renderer Lot(Transform at, CapTownLot lot, bool shades)
+    {
+        if (lot == null) return null;
+        if (lot.colours.Count == 0) return KitDrawn.Skin(at, "Town", lot.shape, false) is { } woven ? Kept(woven, shades) : null;
+        var go = new GameObject("Town, " + CapTownLot.PaintOf(lot.shape.look), typeof(MeshFilter), typeof(MeshRenderer));
+        go.transform.SetParent(at, false);
+        var uvs = new List<Vector2>(lot.colours.Count);
+        foreach (byte c in lot.colours) uvs.Add(new Vector2((c + 0.5f) / CapTownLot.MostLooks, 0.5f));
+        var m = new Mesh { name = go.name, indexFormat = lot.shape.vertices.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+        m.SetVertices(lot.shape.vertices);
+        m.SetNormals(lot.shape.normals);
+        m.SetUVs(0, uvs);
+        m.SetTriangles(lot.shape.triangles, 0);
+        m.RecalculateBounds();
+        go.GetComponent<MeshFilter>().sharedMesh = m;
+        var r = go.GetComponent<MeshRenderer>();
+        r.sharedMaterial = Painted(lot.shape.look);
+        KitDrawn.Layered(r, lot.shape.look);
+        return Kept(r, shades);
     }
 
     void OnDestroy()

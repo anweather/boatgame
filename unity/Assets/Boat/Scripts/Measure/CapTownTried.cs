@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-// A scripted player in the town in the caps (-cap-town-try <file>): once the town is laid it does what the file says, a line at a time, in the town's own metres (at, go, run, look, keys, jump, hour, wait, shot, fps, say), and writes beside it what came of each: reached or stuck and where (it is then set down where it was going), the frame's time, and the pictures; then it leaves the game. tools/measure/city/cap-town-try.mjs writes such files and reads the answers.
+// A scripted player in the town in the caps (-cap-town-try <file>): once the town is laid it does what the file says, a line at a time, in the town's own metres (at, go, run, look, gaze, keys, turn, jump, wander, hour, wait, shot, fps, say), and writes beside it what came of each: reached or stuck and where (it is then set down where it was going), the frame's time, and the pictures; then it leaves the game. tools/measure/city/cap-town-try.mjs writes such files and reads the answers.
 public sealed class CapTownTried : MonoBehaviour
 {
     public const string Flag = "-cap-town-try";
@@ -112,6 +112,9 @@ public sealed class CapTownTried : MonoBehaviour
             case "fps":
                 yield return Paced(w[1], N(w[2]));
                 break;
+            case "wander":
+                yield return Wandering(s, N(w[1]), int.Parse(w[2]));
+                break;
             case "say":
                 Say(line.Substring(4));
                 break;
@@ -157,6 +160,45 @@ public sealed class CapTownTried : MonoBehaviour
         s.TestRun(false);
         s.TestLook(null);
         Say(line);
+    }
+
+    IEnumerator Wandering(Sailor s, float seconds, int salt)
+    {
+        var from = s.transform.position;
+        var last = from;
+        var anchor = from;
+        float began = GameClock.RealFrameTime, next = began, since = began, low = from.y, high = from.y, jump = 0f, held = 0f, far = 0f;
+        int k = 0, pops = 0;
+        while (GameClock.RealFrameTime - began < seconds)
+        {
+            float now = GameClock.RealFrameTime;
+            if (now >= next)
+            {
+                k++;
+                next = now + Mathf.Lerp(0.35f, 1.4f, Seeded.Unit(salt, k, 1));
+                float yaw = Seeded.Unit(salt, k, 2) * 2f * Mathf.PI;
+                var way = new Vector3(Mathf.Sin(yaw), -0.1f, Mathf.Cos(yaw)) * 20f;
+                s.TestLook(() => s.view.transform.position + way);
+                s.TestRun(Seeded.Unit(salt, k, 3) < 0.4f);
+                s.TestMove(Seeded.Unit(salt, k, 4) < 0.2f ? new Vector2(0f, -1f) : new Vector2(0.4f * (Seeded.Unit(salt, k, 5) - 0.5f), 1f));
+                if (Seeded.Unit(salt, k, 6) < 0.35f) s.TestJump();
+            }
+            yield return null;
+            var p = s.transform.position;
+            if (p.y - last.y > 0.62f)
+            {
+                pops++;
+                Say(string.Format(CultureInfo.InvariantCulture, "POPPED up {0:0.00} m in a frame", p.y - last.y));
+            }
+            if ((p - anchor).magnitude > 0.25f) (anchor, since) = (p, now);
+            held = Mathf.Max(held, now - since);
+            (low, high, last, far) = (Mathf.Min(low, p.y), Mathf.Max(high, p.y), p, Mathf.Max(far, (p - from).magnitude));
+            jump = Mathf.Max(jump, s.JumpTop - p.y);
+        }
+        s.TestMove(Vector2.zero);
+        s.TestRun(false);
+        s.TestLook(null);
+        Say(string.Format(CultureInfo.InvariantCulture, "WANDERED {0:0} s: {1:0.0} m away at most, from {2:0.00} to {3:0.00} m up, held in one place {4:0.0} s at most, {5} pops", seconds, far, low - CapTownInWorld.Corner.y, high - CapTownInWorld.Corner.y, held, pops));
     }
 
     IEnumerator Paced(string name, float seconds)

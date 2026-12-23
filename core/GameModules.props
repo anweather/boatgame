@@ -714,6 +714,7 @@
     <GameModuleFile Include="$(Game)City/Scene/CapFolkMade.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapTownHours.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapTownKept.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/CapTownLot.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapTownMade.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapTownNear.cs"                           Module="city" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/PassageStudy.cs"           Module="player" />

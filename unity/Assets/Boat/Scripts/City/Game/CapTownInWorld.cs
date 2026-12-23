@@ -11,8 +11,8 @@ public sealed class CapTownInWorld : MonoBehaviour
     public const string Flag = "-cap-town", StartFlag = StartPlace.CapTownFlag;
     public const string KeptIn = "CapTown/town.bin", Called = "The town in the caps";
     public const int Rows = 150;
-    public const float LaysMs = 5f, HurriesMs = 28f, NearWithin = 420f, LitEvery = 0.12f, QuayYaw = 0f, RaftYaw = 301f, RopeLong = 1.6f, WaitsFor = 180f, StandsFor = 0.6f, Smooth = 0.06f, SettlesFor = 12f;
-    public static readonly Vector3 QuayStand = new(300f, CapLanding.DeckHigh, 106f), RaftBerth = new(310f, 0.1f, 95.4f), QuayPost = new(306.7f, CapLanding.DeckHigh, 97.35f);
+    public const float LaysMs = 5f, HurriesMs = 28f, NearWithin = 420f, LitEvery = 0.12f, QuayYaw = 0f, RaftYaw = 301f, RopeLong = 2.6f, WaitsFor = 180f, StandsFor = 0.6f, Smooth = 0.06f, SettlesFor = 12f;
+    public static readonly Vector3 QuayStand = new(300f, CapLanding.DeckHigh, 106f), RaftBerth = new(310.9f, 0.1f, 94.9f), QuayPost = new(306.7f, CapLanding.DeckHigh, 97.35f);
 
     public static CapTownInWorld Instance { get; private set; }
     public static bool On => CommandLine.Has(Flag);
@@ -38,10 +38,12 @@ public sealed class CapTownInWorld : MonoBehaviour
         if (StartsHere)
         {
             StartPlace.Eye = Flat(Corner + QuayStand);
+            StartPlace.FairHeld = true;
             Sky.Waking = HoldTheEvening;
         }
         string file = Path.GetFullPath(Path.Combine(Application.dataPath, "..", KeptIn));
         making = File.Exists(file) ? Read(file) : LowWork.Run(() => new CapTownMade(() => GameClock.WorkerSeconds));
+        if (StartsHere && File.Exists(file)) CapTownLaid.CookAhead(making.Result);
         MenuRows.Place(Rows, true, add =>
         {
             if (Instance != null && LandCrew.Mine != null && (Castaway.Instance == null || !Castaway.Instance.Begun || Castaway.Instance.CanSkip)) add("Go to the town in the caps", () => Instance.StartCoroutine(Instance.ToTheQuay()));

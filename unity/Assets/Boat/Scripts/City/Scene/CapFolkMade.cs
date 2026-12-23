@@ -14,17 +14,18 @@ public sealed class CapFolkMade
     }
 
     public readonly CapFolkLaid still;
+    public readonly List<CapFolk> standing = new();
     public readonly List<CapFolkWalker> walkers = new();
 
-    public CapFolkMade(CapFolkLaid still, IEnumerable<CapFolkWalker> walkers)
+    public CapFolkMade(CapFolkLaid still, IEnumerable<CapFolk> standing, IEnumerable<CapFolkWalker> walkers)
     {
         this.still = still;
+        this.standing.AddRange(standing);
         this.walkers.AddRange(walkers);
     }
 
     public CapFolkMade(IEnumerable<CapFolk> folk, IReadOnlyList<Vector4> eyes = null)
     {
-        var standing = new List<CapFolk>();
         foreach (var f in CapCompany.Gathered(folk.ToList(), CapLanding.Plan))
         {
             var stroll = CapStroll.Of(f, CapLanding.Plan);

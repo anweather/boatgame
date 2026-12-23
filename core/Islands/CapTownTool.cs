@@ -20,7 +20,7 @@ public static class CapTownTool
         clock.Restart();
         var opened = new CapTownKept.CapTownOpened(args[1]);
         var again = new CapTownMade(opened, () => clock.Elapsed.TotalSeconds);
-        long Corners(CapTownMade t) => t.cells.Sum(c => c.near.Concat(c.rooms).Concat(c.glows).Concat(c.farGlows).Sum(s => (long)s.vertices.Count));
+        long Corners(CapTownMade t) => t.cells.Sum(c => c.near.Concat(c.rooms).Select(l => l.shape).Concat(c.glows).Concat(c.farGlows).Sum(s => (long)s.vertices.Count));
         Console.WriteLine(FormattableString.Invariant($"read again in {clock.Elapsed.TotalSeconds:0.00} s: {again.took}"));
         float solids = town.cells.Sum(c => c.solidTriangles.Length), kept = again.cells.Sum(c => c.solidTriangles.Length);
         bool same = Corners(town) == Corners(again) && Math.Abs(kept / solids - 1f) < 0.001f && town.light.lamps.Count == again.light.lamps.Count;
