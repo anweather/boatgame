@@ -65,7 +65,7 @@ folder; the log says the path it looked for). A town is asked for by name; witho
 | The open sea, 12:30 to 17:30, after the first 45 minutes | look for one tall heap with a grey veil; sail under it | rain only where that cloud stands, a dark base over it, dry sea beside it; with `-all-new` and without | `-showers 0` |
 | A cold front, by day and by night | wait for it on the raft | the wind gets up in two steps five to eight minutes before | |
 | A vast island: `node core/Islands` `sizes chart 1 <picture>` shows where | come in from 12 km, land, walk | no pop as it is made whole at 5 km, frames a second, memory; with `-made-islands` | |
-| The home stall and the first city's yard | look at the board and the yard's quote | the ship is 8 gold; the rack and the shelter are rules without a picture of their own yet | |
+| The home stall and the first city's yard | look at the board and the yard's quote | the rules say 8 gold for the ship, 60 bronze for the rack, 90 and six flax for the shelter. `-raft-made` draws rack and shelter bought or not, `-ship-made` counts her five pieces by itself: nothing joins either to what was paid yet | |
 | The great storm (S06), brought on by hand | stay through it | a wall, three pushes, a still eye, the second wind from the other side | |
 
 `-song` lets the old song and the storm's sounds be made, but nothing in play asks for them yet; their 24 sound files are not in the branch.
