@@ -35,7 +35,7 @@ public static partial class SeaTakes
 
     static readonly int[] DripPieces = { 5933, 6879, 2065, 2532, 6879 };
 
-    static readonly int[] GroanPieces = { 11098, 22639, 27469, 9349, 28929, 14963, 17479, 11454, 21302, 17525 };
+    static readonly int[] GroanPieces = { 11098, 22639, 27469, 20711, 14635, 14963, 17479, 11454, 21302, 17525 };
 
     static readonly int[] KnockPieces = { 12375, 7783, 8804, 7001, 12391, 9520, 7995 };
 

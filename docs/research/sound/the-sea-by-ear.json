@@ -504,6 +504,7 @@
      "by": "vestibule-door",
      "title": "rope leathery creaking.wav",
      "floor_hz": 80,
+     "top_hz": 2200,
      "count": 3,
      "least_s": 0.4,
      "most_s": 1.3,
