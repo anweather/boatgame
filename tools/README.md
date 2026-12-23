@@ -12,6 +12,7 @@ backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the re
 | `measure/` | the frame rate and its kept lines; the checks in play of one area each: `measure/sea/`, `measure/weather/`, `measure/boats/`, `measure/land/`, `measure/play/` (the player's body, eyes and hands), `measure/sound/` |
 | `lib/` | what the tools share: driving the Editor, the graphics lock, the machine, the reports |
 | `sealook/` | the storm sea's look without Unity, and its bench in a browser |
+| `bench-card/` | what the sky, sea and kit benches share: the program that draws, on the software driver or (`--card`) the machine's own graphics card, its clock (`--time`, `--beside`), films straight into ffmpeg, and the first run on a new machine |
 | `sky-bench/` | the sky's pictures without Unity: the game's own sky shaders compiled to SPIR-V and drawn on a software Vulkan driver, set beside the golden views (#1547) |
 | `kit-bench/` | a building's pictures without Unity: its recipe drawn by the kit's own shader on a software Vulkan driver, four sides, a corner and its variations |
 | `atlas/` | the world's chart in a browser |

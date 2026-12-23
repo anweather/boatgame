@@ -1,11 +1,12 @@
-// A place's whole set of pictures taken again with one command, so every round of a study looks from the same places: reads a list of views (JSON: size, lights by name, views each with its place's key, eye, at, fov, its light or several, and any of a scene's other words) and has the bench draw each, three at a time once the first has built it, as <name>.jpg in the folder (<name>-<light>.jpg for a view in several lights). Usage: node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name] [--size 960x540] [--fine 1].
+// A place's whole set of pictures taken again with one command, so every round of a study looks from the same places: reads a list of views (JSON: size, lights by name, views each with its place's key, eye, at, fov, its light or several, and any of a scene's other words) and has the bench draw each, three at a time once the first has built it, as <name>.jpg in the folder (<name>-<light>.jpg for a view in several lights). Usage: node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name] [--size 960x540] [--fine 1] [--card (on the machine's own graphics card)].
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cardTaken } from '../bench-card/machine.mjs';
 
-const usage = 'usage: node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name] [--size 960x540] [--fine 1] [--thin]';
+const usage = 'usage: node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name] [--size 960x540] [--fine 1] [--thin] [--card]';
 const own = ['name', 'light', 'lights', 'key', 'eye', 'at', 'figures', 'at-once', 'title'];
 
 export function shotsOf(set, only) {
@@ -27,7 +28,7 @@ const run = (program, args) => new Promise((done, fail) => {
 });
 
 async function main() {
-  const args = process.argv.slice(2), more = [], here = dirname(fileURLToPath(import.meta.url));
+  const args = await cardTaken(process.argv.slice(2), 'scenes'), more = [], here = dirname(fileURLToPath(import.meta.url));
   const taken = (name) => {
     const i = args.indexOf(`--${name}`);
     return i < 0 ? undefined : args.splice(i, 2)[1];

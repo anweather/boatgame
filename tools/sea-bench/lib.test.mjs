@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { camera, passProgram, uniformBlock } from '../sky-bench/lib.mjs';
+import { passProgram, uniformBlock } from '../bench-card/lib.mjs';
+import { camera } from '../sky-bench/lib.mjs';
 import { Far, Near, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, halves, lightToward, meanColour, shadowOver, shadowRect, skyLight, smallWaveStages } from './lib.mjs';
 import { looks, options } from './bench.mjs';
 

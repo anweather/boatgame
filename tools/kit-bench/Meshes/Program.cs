@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using UnityEngine;
 
@@ -105,6 +106,7 @@ public static class Program
         if (set["time"].FirstOrDefault() is { } time) ask.time = Number(time);
         ask.hovers = set["hovers"].Any();
         ask.thin = set["thin"].Any();
+        ask.streamed = set["stream"].Any();
         ask.figures.AddRange(set["figure"].Select(Figure));
         var scene = new Scene(ask, newVillage);
         Directory.CreateDirectory(folder);
@@ -116,8 +118,34 @@ public static class Program
             canopies = scene.canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(),
             lamps = LampsOf(scene.lamps), smokes = scene.smokes.Select(k => new[] { k.at.x, k.at.y, k.at.z, k.size }).ToArray(), row = scene.Row, cut = !float.IsNaN(ask.cut), column = scene.Column is { } m ? new[] { m.at.x, m.at.y, m.at.z, m.reach, m.rise, m.lean, m.pale, m.fire } : null,
             rooms = scene.storeys.GroupBy(r => r.building).Select(b => (storeys: b.ToList(), far: b.Min(r => Vector3.Distance(r.world((r.room.lo + r.room.hi) * 0.5f), eye)))).Where(b => scene.Row || b.far < LitTo).OrderBy(b => ask.rooms.Length > 0 && b.storeys[0].building == 1 ? -1f : b.far).SelectMany(b => b.storeys).Take(Rooms).Select(r => RoomSaid(r.room, r.world, r.turn)).ToArray(),
-        }, scene.Shines);
+        }, scene.Shines, scene.Streamed);
+        if (scene.Streamed != null) Stream(scene.Streamed);
         return 0;
+    }
+
+    static void Stream(FolkLaid folk)
+    {
+        Console.Error.WriteLine("laid");
+        using var film = Console.OpenStandardOutput();
+        foreach (var frame in folk.coming)
+        {
+            film.Write(BitConverter.GetBytes(frame.triangles.Count));
+            var numbers = new float[frame.triangles.Count * 8];
+            int n = 0;
+            foreach (int i in frame.triangles)
+            {
+                Vector3 at = frame.vertices[i], way = frame.normals[i];
+                var on = frame.At(i);
+                (numbers[n], numbers[n + 1], numbers[n + 2], numbers[n + 3], numbers[n + 4], numbers[n + 5], numbers[n + 6], numbers[n + 7]) = (at.x, at.y, at.z, way.x, way.y, way.z, on.x, on.y);
+                n += 8;
+            }
+            film.Write(MemoryMarshal.AsBytes(numbers.AsSpan()));
+        }
+    }
+
+    static void Corner(BinaryWriter to, Scene.Plain p, int i)
+    {
+        foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.At(i).x, p.At(i).y }) to.Write(f);
     }
 
     const float LitTo = 40f;
@@ -221,7 +249,7 @@ public static class Program
         return (y >= x && y >= z ? new Vector2(p.x, p.z) : x >= z ? new Vector2(p.z, p.y) : new Vector2(p.x, p.y)) / period;
     }
 
-    static void Write(string folder, List<Thing> things, IScene scene = null, object seen = null, PlaceGlow[] glows = null)
+    static void Write(string folder, List<Thing> things, IScene scene = null, object seen = null, PlaceGlow[] glows = null, FolkLaid streamed = null)
     {
         using var vertices = new BinaryWriter(File.Create(Path.Combine(folder, "vertices.bin")));
         using var triangles = new BinaryWriter(File.Create(Path.Combine(folder, "triangles.bin")));
@@ -262,12 +290,16 @@ public static class Program
             var skins = new List<object>();
             foreach (var p in scene.Plains)
             {
-                for (int i = 0; i < p.vertices.Count; i++)
-                    foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.At(i).x, p.At(i).y }) vertices.Write(f);
+                for (int i = 0; i < p.vertices.Count; i++) Corner(vertices, p, i);
                 foreach (int i in p.triangles) triangles.Write(i + vertexAt);
                 skins.Add(new { p.look, p.frame, painting = p.painted != null ? p.painted.name : p.paint == "" ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
                 vertexAt += p.vertices.Count;
                 indexAt += p.triangles.Count;
+            }
+            if (streamed != null)
+            {
+                var p = FolkLaid.Frame(-1, streamed.Painted());
+                skins.Add(new { p.look, p.frame, moving = true, painting = p.painted.name, p.paint, colour = new[] { 1f, 1f, 1f }, layers = OnDefault, first = 0, count = 3, p.smoothness, p.twoSided });
             }
             said.Add(new { what = "ground", frontage = 0f, depth = 0f, door = "", lo = new float[3], hi = new float[3], triangles = scene.Plains.Sum(p => p.triangles.Count / 3), skins });
         }
@@ -285,6 +317,7 @@ public static class Program
         Pixels("straw", GabledThatch.StrawColumns, GabledThatch.StrawRows, Enumerable.Range(0, GabledThatch.StrawColumns * GabledThatch.StrawRows).Select(i => Straw.Colour(i % GabledThatch.StrawColumns, i / GabledThatch.StrawColumns)).ToArray());
         if (scene != null)
             foreach (var p in scene.Plains.Where(p => p.painted != null).Select(p => p.painted).Distinct()) Pixels(p.name, p.size, p.size, p.pixels);
+        if (streamed != null) Pixels(streamed.Painted().name, FolkLaid.Side, FolkLaid.Side, streamed.colours);
         var missingLook = Swatches.Missing;
         var facts = new
         {

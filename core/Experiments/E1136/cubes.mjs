@@ -1,9 +1,9 @@
 // #1136: the sky the game's reflection probe sees, without Unity: the six faces of its cube drawn by the sky bench (tools/sky-bench) from the home dock at an hour, by the path the probe takes (the skybox marching the clouds itself), before the tone curve, as raw linear floats with a JSON of the globals beside them. Usage: node core/Experiments/E1136/cubes.mjs <out folder> [hours 6.5,8,...] [looks fair,clear,nodisc] [side 128]; fair is the game's sky as it stands, clear the same with no cloud and no cirrus, nodisc clear with the sun's disc not drawn, flat clear with the sky not deepened upward (#1519). HDRIs: node core/Experiments/E1136/cubes.mjs hdris <folder> fetches the measured skies.
-import { spawn } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Sequence, draw, run, tools } from '../../../tools/sky-bench/bench.mjs';
+import { hostStarted, run, tools } from '../../../tools/bench-card/machine.mjs';
+import { Sequence, draw } from '../../../tools/sky-bench/bench.mjs';
 import { camera, cameraPush } from '../../../tools/sky-bench/lib.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -15,7 +15,9 @@ const [out, hours = '6.5,8,10,12,14,16,17,17.5,17.83,18.25', looks = 'fair,clear
 
 function hostRun(t, folder) {
   return new Promise((done, failed) => {
-    const p = spawn(join(build, 'host'), [folder], { env: { ...t.env, LP_NUM_THREADS: '1' }, stdio: ['ignore', 'ignore', 'inherit'] });
+    const p = hostStarted({ ...t, env: { ...t.env, LP_NUM_THREADS: '1' } }, folder);
+    p.stderr.pipe(process.stderr);
+    p.stdout.resume();
     p.on('exit', (code) => (code === 0 ? done() : failed(new Error(`host ${folder}: ${code}`))));
   });
 }
@@ -67,7 +69,7 @@ if (out === 'hdris') {
           seq.pass('sky', reflects.sky, { vert: 'camera.vert.spv', globals, push: cameraPush(camera({ yaw, pitch, fov: 90, width: 1, height: 1 })), outputs: [`face${f}`], images: {} });
           seq.lines.push(`save face${f} face${f}.f32`);
         });
-        for (const n of ['sky.frag.spv', 'table.frag.spv', 'camera.vert.spv']) copyFileSync(join(build, n), join(folder, n));
+        seq.filled();
         writeFileSync(join(folder, 'manifest.txt'), seq.lines.join('\n') + '\n');
         await hostRun(t, folder);
         mkdirSync(kept, { recursive: true });

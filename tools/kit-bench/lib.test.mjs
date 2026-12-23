@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { png, passProgram } from '../sky-bench/lib.mjs';
+import { png, passProgram } from '../bench-card/lib.mjs';
 import { box, capsule, fits, linear, materials, painting, readPng, seenFrom, seenFromSun, skyLight, stand, toSun, under, unit, workbench } from './lib.mjs';
 import { options, sceneOptions } from './bench.mjs';
 

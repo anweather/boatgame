@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
-import { camera, cameraPush, capOnScreen, horizonRow, linearToRgb, looksOf, passProgram, png, seaLooks, skyLooks, srgb, toneNumbers, uniformBlock } from './lib.mjs';
+import { linearToRgb, passProgram, png, srgb, toneNumbers, uniformBlock } from '../bench-card/lib.mjs';
+import { camera, cameraPush, capOnScreen, horizonRow, looksOf, seaLooks, skyLooks } from './lib.mjs';
 import { dumpCode } from './dumper/dump.mjs';
 import { wayMoved } from './bench.mjs';
 

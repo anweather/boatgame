@@ -1,7 +1,7 @@
 # The kit bench: pictures of buildings and places without Unity
 
 What the building kit makes, from its recipe by the game's own plain code, drawn by the kit's own shader on a software Vulkan
-driver (Mesa's lavapipe), through the sky bench's host (`../sky-bench/host.c`). There is one bench: every place is drawn by it, each
+driver (Mesa's lavapipe), or on the machine's own graphics card (`--card`), through `../bench-card/`. There is one bench: every place is drawn by it, each
 thing it can do has one word, and a place's own lights, people and movement are said by the place (`PlaceList`), never by the bench.
 What it can and cannot judge, held against Unity: `docs/research/kit-bench/README.md`. Set up the machine as
 `tools/sky-bench/README.md` says (lavapipe, the Vulkan headers, dxc, spirv-cross, .NET 8).
@@ -28,6 +28,9 @@ node tools/kit-bench/bench.mjs draw village:coastal-village house out/ --count 9
 
 A place's or a kind's wrong name prints the names there are; `core/Islands`'s `places [key ...]` prints every place's counts.
 
+`--card` (every command above but `beside` and the sheets) draws on the machine's own graphics card. `--time` says what the shadows, the corners, the mirror, the kit, the water and the tone curve each take in a frame, and
+`--beside <commit or folder>` does so with another version's shaders by turns: `../bench-card/README.md`. (With a number after it, `--time` is a scene's own moment, as below.)
+
 ## A scene, word by word
 
 x and z are the ground's metres; `up` is from the ground, the water or a boardwalk, whichever is highest. In a list of views each word
@@ -45,6 +48,8 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
   `BENCH_PEOPLE=unity/Assets/Boat/People/Whole`; elsewhere stand-ins at the nearest of the place's three hours (`MadePlace.folk`).
   `--film frames,a second,from` draws the real ones moving, so many pictures from so many seconds after the hour
   (`docs/design/studies/149-villages-alive/film.mjs` joins them).
+  `--movie` with it makes the .mp4 at once, however long, with no pictures between, and says what held it back; `--encoder h264_nvenc` or `h264_videotoolbox` for a
+  card's own encoder.
 - `--figure x,z[,up[,turn[,pose]]]`, as often as wanted, one more; the
   poses are `poses` in `bench.mjs` (a sitter's `up` is the deck's).
 - `--time seconds` the place at that moment of its own clock, where it moves by itself; the eye rides what moves, unless `--hovers`.

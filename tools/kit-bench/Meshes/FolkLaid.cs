@@ -1,8 +1,10 @@
-// The home village's people laid in the kit bench's scenes as the game would draw them (HomeVillageAlive, LiveBody): at a clock's hour, or frame by frame for a film, each with what they hold, painted in their own colours by one small picture. Near the eye the study's near figures if BENCH_PEOPLE names a folder of them (docs/design/studies/149-figures/people/making/crowd_shapes.py near <folder>), else and farther off the small far figures the game ships.
+// The home village's people laid in the kit bench's scenes as the game would draw them (HomeVillageAlive, LiveBody): at a clock's hour, or frame by frame for a film (as each is asked for, so that a long one can be streamed), each with what they hold, painted in their own colours by one small picture. Near the eye the study's near figures if BENCH_PEOPLE names a folder of them (docs/design/studies/149-figures/people/making/crowd_shapes.py near <folder>), else and farther off the small far figures the game ships.
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public sealed class FolkLaid
@@ -11,8 +13,10 @@ public sealed class FolkLaid
     public const float NearTo = 16f, WarmUp = 2.5f, Step = 1f / 30f;
 
     public readonly List<Scene.Plain> frames = new();
+    public IEnumerable<Scene.Plain> coming;
     public readonly Color[] colours = new Color[Side * Side];
-    readonly Dictionary<Color32, int> at = new();
+    readonly ConcurrentDictionary<Color32, int> at = new();
+    bool known;
     readonly Dictionary<string, PersonShape> shapes = new();
     readonly Dictionary<PersonRow, Color32[]> painted = new();
     static readonly string near = Environment.GetEnvironmentVariable("BENCH_PEOPLE");
@@ -46,47 +50,93 @@ public sealed class FolkLaid
 
     Vector2 Uv(Color32 c)
     {
-        if (!at.TryGetValue(c, out int i))
-        {
-            at[c] = i = at.Count;
-            colours[i] = new Color(c.r / 255f, c.g / 255f, c.b / 255f);
-        }
+        int i = at.TryGetValue(c, out int found) ? found : Added(c);
         return new Vector2((i % Side + 0.5f) / Side, (i / Side + 0.5f) / Side);
     }
 
-    public static FolkLaid Of(string key, float hour, float[] seconds, Vector3 eye) => key == HomeVillageMade.Key ? Home(HomeVillageMade.Plan, hour, seconds, eye) : null;
+    int Added(Color32 c)
+    {
+        if (known && coming != null) throw new InvalidOperationException($"a colour of the people's was not named before the film began: {c}");
+        lock (colours)
+        {
+            if (at.TryGetValue(c, out int i)) return i;
+            i = at.Count;
+            colours[i] = new Color(c.r / 255f, c.g / 255f, c.b / 255f);
+            at[c] = i;
+            return i;
+        }
+    }
 
-    static FolkLaid Home(HomeVillagePlan plan, float hour, float[] seconds, Vector3 eye)
+    public static FolkLaid Of(string key, float hour, float[] seconds, Vector3 eye, bool streamed = false) => key == HomeVillageMade.Key ? Home(HomeVillageMade.Plan, hour, seconds, eye, streamed) : null;
+
+    static FolkLaid Home(HomeVillagePlan plan, float hour, float[] seconds, Vector3 eye, bool streamed)
     {
         var crowd = HomeVillageAlive.Crowd(TalkTowns.Home(plan, null), plan);
         var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3);
         var laid = new FolkLaid();
-        laid.Lay(alive.life, hour * alive.secondsAnHour, seconds, eye, i => HomeCast.All[i].hat && hour < 17f);
+        var coming = laid.Lay(alive.life, hour * alive.secondsAnHour, seconds, eye, i => HomeCast.All[i].hat && hour < 17f);
+        if (streamed) laid.coming = coming;
+        else laid.frames.AddRange(coming);
         return laid;
     }
 
-    public void Lay(VillageLife life, float start, float[] seconds, Vector3 eye, Func<int, bool> hat)
+    public static Scene.Plain Frame(int f, Scene.Picture painted) => new() { look = "people", paint = "", painted = painted, frame = f, colour = Color.white, smoothness = 0.16f, twoSided = true };
+
+    public Scene.Picture Painted() => new() { name = "people", size = Side, pixels = colours };
+
+    public IEnumerable<Scene.Plain> Lay(VillageLife life, float start, float[] seconds, Vector3 eye, Func<int, bool> hat)
     {
         var acting = new PersonActing(Moves());
-        var painted = new Scene.Picture { name = "people", size = Side, pixels = colours };
-        for (int f = 0; f < seconds.Length; f++) frames.Add(new Scene.Plain { look = "people", paint = "", painted = painted, frame = f, colour = Color.white, smoothness = 0.16f, twoSided = true });
-        foreach (var p in life.people)
+        var painted = Painted();
+        var bodies = life.people.Select(p => new LiveBody(p, acting, life.seed)).ToArray();
+        Coloured(life, bodies);
+        return Laid(life, bodies, painted, start, seconds, eye, hat);
+    }
+
+    IEnumerable<Scene.Plain> Laid(VillageLife life, LiveBody[] bodies, Scene.Picture painted, float start, float[] seconds, Vector3 eye, Func<int, bool> hat)
+    {
+        float t = start + seconds[0] - WarmUp;
+        for (int n = 0; n < seconds.Length; n++)
         {
-            var body = new LiveBody(p, acting, life.seed);
-            float t = start + seconds[0] - WarmUp;
-            for (int f = 0; f < seconds.Length; f++)
+            int f = n;
+            var frame = Frame(f, painted);
+            float to = start + seconds[f], from = t;
+            var seenOf = new bool[bodies.Length];
+            var each = new Scene.Plain[bodies.Length];
+            for (int i = 0; i < bodies.Length; i++)
             {
-                bool seen = false;
-                float to = start + seconds[f];
-                while (t < to - 1e-4f)
+                for (t = from; t < to - 1e-4f;)
                 {
                     float dt = Mathf.Min(Step, to - t);
                     t += dt;
-                    seen = body.Step(life, t, dt);
+                    seenOf[i] = bodies[i].Step(life, t, dt);
                 }
-                if (seen) Drawn(frames[f], body, (body.Now.at - eye).magnitude < NearTo, hat(p.index));
             }
+            Parallel.For(0, bodies.Length, i =>
+            {
+                each[i] = Frame(f, painted);
+                if (seenOf[i]) Drawn(each[i], bodies[i], (bodies[i].Now.at - eye).magnitude < NearTo, hat(life.people[i].index));
+            });
+            foreach (var one in each) frame.Joined(one);
+            yield return frame;
         }
+    }
+
+    void Coloured(VillageLife life, LiveBody[] bodies)
+    {
+        foreach (var p in life.people)
+            foreach (bool whole in near == null ? new[] { false } : new[] { false, true })
+            {
+                var shape = Shape(p.row.model, whole);
+                for (int f = 0; f < shape.Triangles; f++) Uv(Rows.Recoloured(p.row, shape.parts[f], shape.colours[f]));
+            }
+        foreach (PersonThing t in Enum.GetValues(typeof(PersonThing)))
+            if (t != PersonThing.None && t != PersonThing.Net)
+                foreach (var c in PersonThings.Of(t).colours) Uv(c);
+        foreach (var c in PersonThings.StoolOf(0.4f).colours) Uv(c);
+        if (bodies.Length > 0)
+            foreach (var c in PersonThings.NetOver(bodies[0].pose).colours) Uv(c);
+        known = true;
     }
 
     void Drawn(Scene.Plain to, LiveBody body, bool whole, bool hat)

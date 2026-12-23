@@ -64,4 +64,7 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
 - `../sky-bench/Inputs/HeldWeather.cs`: a held sky's patches use Perlin's noise in place of Unity's.
 - One sample a pixel in place of 4x MSAA; 32-bit targets in place of 16, but for the foam's.
 
+`--card` draws on the machine's own graphics card; `--time` says what the small waves, the foam, the sea and the tone curve each take in a frame (the sky behind is a kept picture there: time it with the
+sky bench), `--beside <commit or folder>` with another version's shaders by turns: `../bench-card/README.md`.
+
 The tests: `node --test tools/sea-bench/lib.test.mjs` (with the tools' tests; no GPU, compiler or Unity).

@@ -23,6 +23,15 @@ public sealed class Scene : IScene
         public Picture painted;
         public int frame = -1;
 
+        public void Joined(Plain other)
+        {
+            int from = vertices.Count;
+            vertices.AddRange(other.vertices);
+            normals.AddRange(other.normals);
+            own.AddRange(other.own);
+            foreach (int i in other.triangles) triangles.Add(from + i);
+        }
+
         public Vector2 At(int i) => own.Count > 0 ? own[i] : painted != null ? painted.At(vertices[i]) : Vector2.zero;
 
         public void Laid(List<Vector3> at, List<Vector3> facing, List<int> three)
@@ -64,7 +73,7 @@ public sealed class Scene : IScene
         public float[] seconds = { 0f };
         public string[] rooms = Array.Empty<string>();
         public float cut = float.NaN, rock, time = float.NaN;
-        public bool water = true, hovers, thin;
+        public bool water = true, hovers, thin, streamed;
         public readonly List<PlacePerson> figures = new();
     }
 
@@ -86,6 +95,8 @@ public sealed class Scene : IScene
     const float PaneShare = 0.12f, PaneThick = 0.15f;
 
     FolkLaid folk;
+
+    public FolkLaid Streamed => folk?.coming != null ? folk : null;
 
     public IEnumerable<Plain> Plains => folk == null ? plain.Values : plain.Values.Concat(folk.frames);
 
@@ -327,7 +338,7 @@ public sealed class Scene : IScene
 
     void Inhabited(Vector3 from, Vector2 eye, float reach)
     {
-        folk = FolkLaid.Of(ask.key, ask.hour, ask.seconds, from);
+        folk = FolkLaid.Of(ask.key, ask.hour, ask.seconds, from, ask.streamed);
         if (folk != null || place.folk == null) return;
         var hour = ask.hour < NoonFrom ? PlaceHour.Dawn : ask.hour < NoonTo ? PlaceHour.Noon : PlaceHour.Dusk;
         People(place.folk(hour).Where(p => Vector2.Distance(new Vector2(p.at.x, p.at.z), eye) is > 2.2f and var far && far < reach));

@@ -1,11 +1,12 @@
-// A short film of a place that moves, as an animated GIF, drawn frame by frame by the kit bench's scene at moments of the place's own clock (--time), four at a time: a views.json (as scenes.mjs reads) may hold "films", each a view with the seconds it runs from and to, its frames and its rate; quiet leaves out the people of the hour. Usage: node tools/kit-bench/film.mjs <views.json> <folder> [--only market-spouts] [--still 3 (one frame alone, for a look)].
+// A short film of a place that moves, as an animated GIF, drawn frame by frame by the kit bench's scene at moments of the place's own clock (--time), four at a time: a views.json (as scenes.mjs reads) may hold "films", each a view with the seconds it runs from and to, its frames and its rate; quiet leaves out the people of the hour. Usage: node tools/kit-bench/film.mjs <views.json> <folder> [--only market-spouts] [--still 3 (one frame alone, for a look)] [--card].
 import { execFile, execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cardTaken } from '../bench-card/machine.mjs';
 import { shotsOf } from './scenes.mjs';
 
-const usage = 'usage: node tools/kit-bench/film.mjs <views.json> <folder> [--only name,name] [--still frame]';
+const usage = 'usage: node tools/kit-bench/film.mjs <views.json> <folder> [--only name,name] [--still frame] [--card]';
 
 export function framesOf(set, only) {
   return (set.films ?? []).filter((f) => !only || only.includes(f.name)).flatMap(({ from, to, frames, rate: _, quiet, ...view }) => {
@@ -15,7 +16,7 @@ export function framesOf(set, only) {
 }
 
 async function main() {
-  const here = dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2);
+  const here = dirname(fileURLToPath(import.meta.url)), args = await cardTaken(process.argv.slice(2), 'film');
   const taken = (name) => {
     const i = args.indexOf(`--${name}`);
     return i < 0 ? undefined : args.splice(i, 2)[1];

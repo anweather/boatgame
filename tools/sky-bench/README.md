@@ -44,6 +44,8 @@ mkdir -p /opt/vksdk && curl -sS https://sdk.lunarg.com/sdk/download/1.4.370.0/li
 # and .NET 8 (dotnet-install.sh --channel 8.0) on the PATH or in /opt/dotnet
 ```
 
+The program that draws, the setting up of a PC and a Mac, and drawing on a real graphics card: `../bench-card/README.md`.
+
 `bench.mjs` finds dxc and spirv-cross under `/opt/vksdk/<version>/x86_64/bin`, on the PATH, or by `SKY_BENCH_DXC` and
 `SKY_BENCH_SPIRV_CROSS`. Everything it makes goes into `tools/sky-bench/build/` (not in git).
 
@@ -75,6 +77,8 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
 - `--count` draws no picture: one frame's trace, and for each of its rays the steps of the march, how many of them looked at the cloud's density, and the texture reads (`countedMarch` and `countedTrace` in `lib.mjs` put the counters into a copy of the shader), as JSON: mean, 99th percentile and worst.
 - `--line` draws no picture: the far haze's ring (`CloudPass.shader`'s Line pass), the colour of its 256 bearings as JSON, their marches averaged as `FarHaze` does. Every picture draws that ring first and hazes by it, as the game does; `--flat-haze` hazes by the air's mean colour alone.
 - `--light` draws the clouds as `CloudsLight.cs` asks (`-clouds-light`); give it `--frames 128`, it gathers slower. `light.mjs take <folder> -- --light --frames 128` does so for every view.
+- `--card` draws on the machine's own graphics card; `--time` says what the clouds, the sky and the tone curve each take in a frame, `--beside <commit or folder>` with another version's shaders by turns
+  (`../bench-card/README.md`).
 - `--define NAME` compiles with a keyword on. `draw` takes the looks' own (`SkyLooks.Drawn`) from the inputs; a look given by `--set`, or a dump, is drawn by `SKY_MIXED`, which leaves none out.
 - `SKY_BENCH_SHADERS` names another checkout's `Sky/Shaders`, `SKY_BENCH_INPUTS` a folder of inputs several builds share.
 - `compare`: the golden views' own sums (`tools/check/golden.py`, CIE76 by region, the horizon from `--horizon`, a
@@ -89,6 +93,8 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
 sunset, dusk, overcast, from above and in a storm; every look off at noon, sunset, night and in a storm) and counts each one's steps and reads; `against <before> <after> [sheet.jpg]`
 prints both side by side, how far each picture moved of 255, and lays before, after and the difference eight times over on a sheet. About 4 minutes for all ten on 4 cores, 1 with
 `--no-pictures`. It counts work, not time: a software driver's milliseconds say nothing of a graphics card's.
+
+`node tools/sky-bench/light.mjs time <folder> --card [--beside <commit or folder>] [--only a,b] [--size 1280x720]` times the same ten views on a real card, one after the other, into one table.
 
 ## A dump from a running game (`dumper/`)
 

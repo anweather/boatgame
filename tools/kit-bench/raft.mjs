@@ -2,8 +2,8 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { run, tools } from '../sky-bench/bench.mjs';
-import { linearToRgb, png, toneNumbers } from '../sky-bench/lib.mjs';
+import { linearToRgb, png, toneNumbers } from '../bench-card/lib.mjs';
+import { cardTaken, run, tools } from '../bench-card/machine.mjs';
 import { Pictures, boat, build, compiled, lightOf, meshesBuilt, through } from './bench.mjs';
 import { box, linear, materials, painting, readPng, seenFrom, seenFromSun, skyLight, toSun, under } from './lib.mjs';
 
@@ -109,7 +109,7 @@ export function picture(name, view, out, fine = 2) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [file, out, ...rest] = process.argv.slice(2), fineAt = rest.indexOf('--fine'), fine = fineAt >= 0 ? Number(rest.splice(fineAt, 2)[1]) : 2;
+  const [file, out, ...rest] = await cardTaken(process.argv.slice(2), 'raft'), fineAt = rest.indexOf('--fine'), fine = fineAt >= 0 ? Number(rest.splice(fineAt, 2)[1]) : 2;
   if (!file || !out) {
     console.error('usage: node tools/kit-bench/raft.mjs <views.json> <folder> [view ...] [--fine 1 (a quick draft)]');
     process.exit(1);

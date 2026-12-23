@@ -1,9 +1,11 @@
-// The clouds' cost and their look, held side by side from one version of the sky's shaders to the next (#1647): ten views drawn by the sky bench, each with the steps and the texture reads a ray takes, then two versions compared picture by picture. Usage: node tools/sky-bench/light.mjs take <folder> [--shaders <a checkout's Sky/Shaders>] [--only a,b] [--no-pictures] [-- <more for every draw>]; node tools/sky-bench/light.mjs against <before> <after> [sheet.jpg]; more in README.md.
+// The clouds' cost and their look, held side by side from one version of the sky's shaders to the next (#1647): ten views drawn by the sky bench, each with the steps and the texture reads a ray takes, then two versions compared picture by picture. Usage: node tools/sky-bench/light.mjs take <folder> [--shaders <a checkout's Sky/Shaders>] [--only a,b] [--no-pictures] [-- <more for every draw>]; node tools/sky-bench/light.mjs time <folder> [--card] [--beside <commit or folder>] [--only a,b] [--size 1280x720]; node tools/sky-bench/light.mjs against <before> <after> [sheet.jpg]; more in README.md.
 import { spawn, execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { availableParallelism } from 'node:os';
+import { cardTaken } from '../bench-card/machine.mjs';
+import { timeTable } from '../bench-card/time.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const every = 'all';
@@ -65,6 +67,21 @@ async function take(args) {
   return counts;
 }
 
+async function time(args) {
+  const [folder, ...own] = await cardTaken(args, 'light'), beside = value(own, 'beside'), rows = {};
+  mkdirSync(resolve(folder), { recursive: true });
+  for (const name of value(own, 'only', Object.keys(views).join(',')).split(',')) {
+    if (!views[name]) throw new Error(`no view ${name}: one of ${Object.keys(views).join(', ')}`);
+    const out = join(resolve(folder), `${name}.png`);
+    await run([...views[name].split(' '), '--size', value(own, 'size', '1280x720'), '--time', ...(beside ? ['--beside', beside] : []), '--out', out], process.env);
+    const { time: taken, moved } = JSON.parse(readFileSync(out.replace(/\.png$/, '.json'), 'utf8'));
+    rows[name] = { ...taken, moved };
+    console.error(`light: ${name} timed`);
+  }
+  writeFileSync(join(resolve(folder), 'times.json'), JSON.stringify(rows, null, 1) + '\n');
+  return timeTable(rows);
+}
+
 export function table(before, after) {
   const n = (v) => Math.round(v);
   const lines = ['| view | steps a ray, mean (worst) | looks at the cloud, mean (worst) | texture reads of the march, mean (worst) | of the whole trace |', '|---|---|---|---|---|'];
@@ -82,13 +99,14 @@ export function table(before, after) {
 const [what, ...rest] = process.argv.slice(2);
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (what === 'take') console.log(table(null, await take(rest)));
+  else if (what === 'time') console.log(await time(rest));
   else if (what === 'against') {
     const [before, after, sheet] = rest;
     const read = (f) => JSON.parse(readFileSync(join(f, 'counts.json'), 'utf8'));
     console.log(table(read(before), read(after)));
     process.stdout.write(execFileSync('python3', [join(here, 'light.py'), before, after, sheet ?? '', ...Object.keys(views)], { encoding: 'utf8' }));
   } else {
-    console.log('usage: light.mjs take <folder> [--shaders <folder>] [--only a,b] [--no-pictures] | against <before> <after> [sheet.jpg]');
+    console.log('usage: light.mjs take <folder> [--shaders <folder>] [--only a,b] [--no-pictures] | time <folder> [--card] [--beside <commit or folder>] [--only a,b] [--size 1280x720] | against <before> <after> [sheet.jpg]');
     process.exit(2);
   }
 }
