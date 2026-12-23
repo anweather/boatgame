@@ -17,11 +17,11 @@ without textures, so stone and leaf look plainer and darker than the game's.
 
 | Place | Where | Walk from the dock (seeds 1 to 20) | What shows of it far off |
 |---|---|---|---|
-| The lookout cairn | on the summit, 314 m up | (CAIRN: being measured) | a speck on the skyline |
-| The notched stone | on the west peak, 275 m up | (STONE: being measured) | nothing: trees stand round it |
-| The spring | at the head of the hanging valley over the falls, 244 m up | (SPRING: being measured) | nothing |
-| The great old tree | on a rise by the falls' stream, 11 m up | (TREE: being measured) | its pale crown at the forest's edge, from the sea off the stream |
-| The old camp | above the far western beach, 5 m up | (CAMP: being measured) | a few specks, from the sea off that beach |
+| The lookout cairn | on the summit, 314 m up | 4.6 to 5.4 min | a speck on the skyline |
+| The notched stone | on the west peak, 275 m up | 6.6 to 7.2 min | nothing: trees stand round it |
+| The spring | at the head of the hanging valley over the falls, 244 m up | 4.0 to 4.8 min | nothing |
+| The great old tree | on a rise by the falls' stream, 11 m up | 2.9 to 3.3 min | its pale crown at the forest's edge, from the sea off the stream |
+| The old camp | above the far western beach, 5 m up | 8.3 to 9.0 min | a few specks, from the sea off that beach |
 
 What to look for:
 
