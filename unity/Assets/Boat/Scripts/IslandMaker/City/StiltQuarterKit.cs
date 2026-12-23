@@ -218,19 +218,15 @@ public static class StiltQuarterKit
     static void Skirt(KitRecipe r, float x0, float x1, float z0, float z1, float low, float high, int seed, float age)
     {
         r.Begin(KitPart.ShingleRoof, Nipa);
-        int n = Mathf.Max(2, Mathf.RoundToInt((x1 - x0) / 0.8f)), rows = Mathf.Max(2, Mathf.RoundToInt(new Vector2(z1 - z0, high - low).magnitude / 0.46f)), k = 0;
+        int n = Mathf.Max(2, Mathf.RoundToInt((x1 - x0) / 1.5f)), rows = Mathf.Max(2, Mathf.RoundToInt(new Vector2(z1 - z0, high - low).magnitude / 0.46f));
         for (int c = 0; c < rows; c++)
-            for (int i = 0; i < n; i++, k++)
-            {
-                float v0 = (float)c / rows, v1 = Mathf.Min(1f, (c + 1.4f) / rows), xa = Mathf.Lerp(x0, x1, (float)i / n), xb = Mathf.Lerp(x0, x1, (i + 1f) / n), m = (xa + xb) * 0.5f;
-                StiltParts.Leafed(r, StiltParts.Thatched(seed, m, c * 0.18f, k, age), new Vector3(m, Mathf.Lerp(low, high, v0), Mathf.Lerp(z0, z1, v0) - 0.08f * U(seed, k, 6133)), new Vector3(m, Mathf.Lerp(low, high, v1), Mathf.Lerp(z0, z1, v1)), new Vector3((xb - xa) * 1.03f, 0f, 0f), seed, k);
-            }
-        int teeth = Mathf.RoundToInt((x1 - x0) / 0.15f);
-        for (int i = 0; i < teeth; i++)
         {
-            float x = Mathf.Lerp(x0, x1, (i + 0.5f) / teeth), drop = 0.1f + 0.2f * U(seed, i, 6135);
-            StiltParts.Slat(r, U(seed, i, 6137) < 0.5f ? StiltParts.OldNipa : StiltParts.GreyNipa, new Vector3(x, low + 0.03f, z0), new Vector3(x, low - drop, z0 - 0.06f), 0.13f, 0.025f, Vector3.back);
+            float v0 = (float)c / rows, v1 = Mathf.Min(1f, (c + 1.12f) / rows);
+            int row = c;
+            StiltParts.Course(r, n, i => (new Vector3(Mathf.Lerp(x0, x1, (float)i / n), Mathf.Lerp(low, high, v0), Mathf.Lerp(z0, z1, v0)), new Vector3(Mathf.Lerp(x0, x1, (float)i / n), Mathf.Lerp(low, high, v1), Mathf.Lerp(z0, z1, v1))), i => StiltParts.AgeOf(StiltParts.Thatched(seed, Mathf.Lerp(x0, x1, (i + 0.5f) / n), row * 0.18f, row * 31 + i, age)), seed, c);
         }
+        StiltParts.Slope(r, 2, rows, (i, v) => new Vector3(Mathf.Lerp(x0, x1, i / 2f), Mathf.Lerp(low, high, v) + 0.06f, Mathf.Lerp(z0, z1, v)), (i, v) => StiltParts.AgeOf(StiltParts.Thatched(seed, i * 3f, v, i, age)), seed);
+        StiltParts.Fringe(r, Mathf.RoundToInt((x1 - x0) / 0.13f), t => new Vector3(Mathf.Lerp(x0, x1, t), low + 0.03f, z0), _ => Vector3.back, 0.07f, 0.22f, age < 0.45f ? 1 : 2, seed);
     }
 
     static void SignOf(KitRecipe r, Vector3 hook, string what, int seed)

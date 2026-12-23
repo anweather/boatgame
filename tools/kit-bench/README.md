@@ -17,6 +17,7 @@ What it can and cannot judge, held against Unity: `docs/research/kit-bench/READM
 | `bench.mjs beside <ours.png> <kept picture> <out.png> [--part l,t,r,b] [--kept-part l,t,r,b]` | a kept picture, ours, and ours half laid over it |
 | `raft.mjs <views.json> <folder> [names] [--fine 1]` | the crew's raft on her sea |
 | `kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` | one kind's pictures on one sheet for the user |
+| `painted_sheet.py <views.json> <out folder> "<title>=<folder>" ... [--pair <view>-<light>]` | a view on one sheet, before beside after, a row a light; with `--pair` two folders' picture of one light at full size |
 | `places_sheet.py <views.json> <folder of its pictures> <out.jpg>` | a list's pictures with their titles on one sheet: every place's |
 | `town-maps.mjs`, `lashed-maps.mjs`, `giant-maps.mjs` | how a town works: its key map, its flow by the hour, every home's walks |
 
@@ -37,7 +38,7 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
 
 - `--reach 400` how far things are drawn at all, in metres; `--whole 75` how far they are drawn whole; `--plain 520` how far plain, their far shapes past
   that (`--whole 0` shows the plain shapes close by, `--whole 0 --plain 0` the far ones).
-- `--thin` the town as it is laid light for play (`TownLight`), its triangles in sight printed. Not with `--in` or `--time`.
+- `--thin` the town as it is laid light for play (`TownLight`), its triangles in sight printed. `scenes.mjs` lays the town once for the whole list. Not with `--in` or `--time`.
 - `--in "a building's name"` a room: eye, `--at` and figures in the building's own frame (x along its front, up from its floor, z
   back). Several joined by `+` stand side by side, cut open. `--cut 2.3`: nothing higher over each floor.
 - `--hour dawn|noon|dusk` (7.3, 12 and 19 on the clock) or an hour such as 18.6: the place's own people then. In the home village they are its real

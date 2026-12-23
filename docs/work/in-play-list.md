@@ -73,6 +73,10 @@ Pictures without walking: `node tools/views/views.mjs <list> <folder> --game -al
 The lashed ships were made light with painted hulls, seen whole only so: `-all-new -town hulk-landing -town-start`: closed planked sides, no slits between boards, the
 figureheads' hall; about twice the draws, 270 at the worst place.
 
+Six more towns are painted now, not built, for everybody and behind no switch: the stilts, the fjord town, the caps, the giant, the cliffs and the home village as made. Their planks, courses, scales and thatch are
+pictures on closed shapes, all of a town's on one sheet (`KitSheet`; `KitDrawn.Sheeted` has never run in Unity: the first thing to look at). Look from 2 m, 25 m and the sea: no gap to see through, no plain sheet, no colour that
+jumps as a wall comes nearer; at home the thatch, the gate and the flame tree's crown from the sea, and in the houses what lies on the floors (drawn only near). `docs/design/studies/city-from-ground/painted/` has before beside after.
+
 A town by itself: `-all-new -town stilt-quarter -town-start`. Up a ladder out of the water, a door from both sides, a stool, a hammock, a cup taken and
 put back (`-town-hands`). The town's file has to be made first: `dotnet run --project core/Islands -c Release -- town-keep all Towns stilt-quarter hulk-landing` (into `unity/Towns`, or `Towns` beside the build's data
 folder; the log says the path it looked for). A town is asked for by name; without `-town` this part shows nothing.

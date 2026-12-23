@@ -57,10 +57,13 @@ public abstract class VillageLayer
 
     protected void Things(bool inside = true)
     {
-        var r = New("the households' things");
+        var out_ = New("the households' things");
+        KitRecipe within = null;
         foreach (var t in plan.things)
         {
             if (t.inside && !inside) continue;
+            if (t.inside && within == null) (within = New("what lies in the houses")).nearOnly = true;
+            var r = t.inside ? within : out_;
             var at = L(t.at);
             var recipe = ThingKit.Make(t.kind, t.variation, t.onWall);
             float turn = Turn(t.turn);

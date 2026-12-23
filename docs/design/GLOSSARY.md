@@ -724,8 +724,9 @@ and the sailing word follows once in brackets.
 
 **Painted look** and **footing** (the building kit's)
 : A look whose skin says where on a painting each of its corners lies, so one closed skin shows a ship's planks, a cask's staves or a
-  rope's strands (`KitPaintings`); past its own distance it is laid in the painting's mean colour. A town's footing is what feet and hands
-  meet of it: its shapes thinned as one stuff (`TownFooting`).
+  rope's strands (`KitPaintings`); past its own distance it is laid in the painting's mean colour. A town's paintings lie on one sheet
+  (`KitSheet`), one picture for the whole town. A town's footing is what feet and hands meet of it: its shapes thinned as one stuff, its
+  hand rails an upright face that stops a body (`TownFooting`).
 
 **Grown skin** and **canopy** (a building kit recipe's)
 : A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals

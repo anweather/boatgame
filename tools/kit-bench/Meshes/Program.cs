@@ -1,4 +1,4 @@
-// The kit bench's meshes: a building kind's recipes made by the game's own plain code (KitBuildings, KitBlueprints, SettlementGrounds, KitMesh) and written as raw vertices and triangles with each skin's look, colour, paint and rendering layers, as KitDrawn (Unity's half) hands them to the kit's shader; the paintings made at run time (the plait, the checker, the straw's palette) beside them. Usage: kitmeshes <folder> scene:<key> eye=x,up,z at=x,up,z [reach=metres] [whole=metres] [plain=metres] [hour=18.6 (on the clock)] [film=frames,a second,from (seconds after the hour)] [in=a building's name[+another ...]] [cut=metres] [rock=degrees] [time=seconds] [hovers=1] [figure=x,z[,up[,turn[,pose]]] ...], a whole place from an eye in it (Scene.cs), the key a place's of the list (PlaceList), a ship's (ShipScene.cs) or the new village's at a moment (new-village:<seed>:<days since the landing>[:<crew>], NewVillageScene), kitmeshes <folder> raft <spec.json>, the raft on her sea (RaftScene.cs), or kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->.
+// The kit bench's meshes: a building kind's recipes made by the game's own plain code (KitBuildings, KitBlueprints, SettlementGrounds, KitMesh) and written as raw vertices and triangles with each skin's look, colour, paint and rendering layers, as KitDrawn (Unity's half) hands them to the kit's shader; the paintings made at run time (the plait, the checker, the straw's palette) beside them. Usage: kitmeshes <folder> scene:<key> eye=x,up,z at=x,up,z [reach=metres] [whole=metres] [plain=metres] [hour=18.6 (on the clock)] [film=frames,a second,from (seconds after the hour)] [in=a building's name[+another ...]] [cut=metres] [rock=degrees] [time=seconds] [hovers=1] [figure=x,z[,up[,turn[,pose]]] ...], a whole place from an eye in it (Scene.cs), the key a place's of the list (PlaceList), a ship's (ShipScene.cs) or the new village's at a moment (new-village:<seed>:<days since the landing>[:<crew>], NewVillageScene), kitmeshes <folder> raft <spec.json>, the raft on her sea (RaftScene.cs), kitmeshes <folder> thin:<key> <eye>:<at> ..., a town laid light once for many eyes (ThinKept.cs), or kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,7 +9,7 @@ using UnityEngine;
 
 public static class Program
 {
-    const string VillagePrefix = "village:", ScenePrefix = "scene:";
+    const string VillagePrefix = "village:", ScenePrefix = "scene:", ThinPrefix = "thin:";
     const float PlaitMetres = 0.6f;
     const uint OnDefault = 1u, UnlitByLamps = 1u << 1, IndoorNear = 1u << 8, IndoorFar = 1u << 9, IndoorFarthest = 1u << 10, Washed = 1u << 11, Sheltered = 1u << 12;
 
@@ -25,6 +25,7 @@ public static class Program
     {
         HomesHand.OneLight = true;
         if (args.Length > 1 && args[1].StartsWith(ScenePrefix)) return Scened(args[0], args[1].Substring(ScenePrefix.Length), args.Skip(2).ToArray());
+        if (args.Length > 2 && args[1].StartsWith(ThinPrefix)) return ThinKept.Made(args[0], args[1].Substring(ThinPrefix.Length), args.Skip(2).Select(a => a.Split(':')).Select(a => (Point(a[0]), Point(a[1]))).ToList(), Handed(args[1].Substring(ThinPrefix.Length)));
         if (args.Length == 3 && args[1] == "raft") return RaftScene.Made(args[0], args[2]);
         if (args.Length != 7)
         {
@@ -122,7 +123,7 @@ public static class Program
             lamps = LampsOf(scene.lamps), smokes = scene.smokes.Select(k => new[] { k.at.x, k.at.y, k.at.z, k.size }).ToArray(), row = scene.Row, cut = !float.IsNaN(ask.cut), column = scene.Column is { } m ? new[] { m.at.x, m.at.y, m.at.z, m.reach, m.rise, m.lean, m.pale, m.fire } : null,
             rooms = scene.storeys.GroupBy(r => r.building).Select(b => (storeys: b.ToList(), far: b.Min(r => Vector3.Distance(r.world((r.room.lo + r.room.hi) * 0.5f), eye)))).Where(b => scene.Row || b.far < LitTo).OrderBy(b => ask.rooms.Length > 0 && b.storeys[0].building == 1 ? -1f : b.far).SelectMany(b => b.storeys).Take(Rooms).Select(r => RoomSaid(r.room, r.world, r.turn)).ToArray(),
             gleams = scene.Gleams, trodden = scene.trodden == null ? null : TroddenSaid(folder, scene),
-        }, scene.Shines);
+        }, scene.Shines, ask.thin);
         return 0;
     }
 
@@ -236,11 +237,12 @@ public static class Program
         return (y >= x && y >= z ? new Vector2(p.x, p.z) : x >= z ? new Vector2(p.z, p.y) : new Vector2(p.x, p.y)) / period;
     }
 
-    static void Write(string folder, List<Thing> things, IScene scene = null, object seen = null, PlaceGlow[] glows = null)
+    static void Write(string folder, List<Thing> things, IScene scene = null, object seen = null, PlaceGlow[] glows = null, bool sheeted = false)
     {
         using var vertices = new BinaryWriter(File.Create(Path.Combine(folder, "vertices.bin")));
         using var triangles = new BinaryWriter(File.Create(Path.Combine(folder, "triangles.bin")));
         int vertexAt = 0, indexAt = 0;
+        var sheet = sheeted ? new KitSheet(things.SelectMany(t => t.mesh.skins).Select(k => k.look).Where(l => KitPaintings.Of(l) != null)) : null;
         var said = new List<object>();
         foreach (var t in things)
         {
@@ -264,6 +266,12 @@ public static class Program
             }
             foreach (var k in t.mesh.skins)
             {
+                if (sheet != null && KitPaintings.Of(k.look) != null)
+                {
+                    var laid = sheet.Laid(new[] { k });
+                    Skin(k.look, "sheet", KitMesh.PaintOf(k.look), Color.white, LayersOf(k.look), laid.vertices, laid.normals, laid.triangles, i => laid.uvs[i]);
+                    continue;
+                }
                 bool plait = KitMesh.Outdoors(k.look) is CityLooks.Plait or CityLooks.OldPlait, missing = k.look == CityLooks.Missing;
                 Skin(k.look, plait ? "plait" : missing ? "checker" : KitPaintings.Of(k.look)?.name ?? "", KitMesh.PaintOf(k.look), KitMesh.ColourOf(KitMesh.Outdoors(k.look)), LayersOf(k.look), k.vertices, k.normals, k.triangles,
                     i => plait ? Metred(k.vertices[i], k.normals[i]) : missing ? Checked(k.vertices[i], k.normals[i]) : k.UvOf(i));
@@ -297,7 +305,8 @@ public static class Program
         }
         Painted("plait", Paint.Plait());
         Painted("checker", Paint.Checker());
-        foreach (string look in KitPaintings.Looks.Where(l => things.Any(t => t.mesh.skins.Any(k => KitMesh.Outdoors(k.look) == l && k.vertices.Count > 0))))
+        if (sheet != null) Pixels("sheet", KitSheet.Width, sheet.height, sheet.Pixels());
+        else foreach (string look in KitPaintings.Looks.Where(l => things.Any(t => t.mesh.skins.Any(k => KitMesh.Outdoors(k.look) == l && k.vertices.Count > 0))))
             if (KitPaintings.Of(look) is { } p) Pixels(p.name, p.width, p.height, p.Pixels());
         Pixels("straw", GabledThatch.StrawColumns, GabledThatch.StrawRows, Enumerable.Range(0, GabledThatch.StrawColumns * GabledThatch.StrawRows).Select(i => Straw.Colour(i % GabledThatch.StrawColumns, i / GabledThatch.StrawColumns)).ToArray());
         if (scene != null)

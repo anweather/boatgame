@@ -1,0 +1,289 @@
+{
+ "size": "1280x720",
+ "lights": {
+  "noon": {
+   "sun": "50,196",
+   "high": "0.33,0.5,0.74",
+   "low": "0.74,0.83,0.9",
+   "haze": "2600,80",
+   "lit": 0.35
+  },
+  "low": {
+   "sun": "14,238",
+   "sun-colour": "1,0.74,0.48",
+   "sun-strength": 1.95,
+   "high": "0.34,0.44,0.64",
+   "low": "0.96,0.76,0.58",
+   "glow": "0.9,0.5,0.25",
+   "haze": "2200,80",
+   "lit": 0.7
+  },
+  "dusk": {
+   "sun": "4,255",
+   "sun-colour": "1,0.5,0.34",
+   "sun-strength": 0.3,
+   "sky": "0.2,0.22,0.36",
+   "side": "0.16,0.17,0.27",
+   "ground": "0.08,0.08,0.11",
+   "high": "0.1,0.13,0.27",
+   "low": "0.5,0.33,0.36",
+   "glow": "0.5,0.2,0.1",
+   "haze": "1800,80",
+   "lit": 1.25
+  }
+ },
+ "views": [
+  {
+   "name": "from-the-sea",
+   "key": "rookery-landing",
+   "eye": [
+    285.0,
+    2.6,
+    2.0
+   ],
+   "at": [
+    332.0,
+    40.15,
+    300.0
+   ],
+   "fov": 38,
+   "reach": 600,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "from-the-sea-middle",
+   "key": "rookery-landing",
+   "eye": [
+    285.0,
+    2.6,
+    2.0
+   ],
+   "at": [
+    332.0,
+    40.15,
+    300.0
+   ],
+   "fov": 16,
+   "reach": 600,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "landing",
+   "key": "rookery-landing",
+   "eye": [
+    284.8,
+    3.73,
+    282.0
+   ],
+   "at": [
+    294.0,
+    13.83,
+    345.0
+   ],
+   "fov": 74,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "landing-middle",
+   "key": "rookery-landing",
+   "eye": [
+    284.8,
+    3.73,
+    282.0
+   ],
+   "at": [
+    294.0,
+    13.83,
+    345.0
+   ],
+   "fov": 31,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "market",
+   "key": "rookery-landing",
+   "eye": [
+    249.61,
+    2.64,
+    353.71
+   ],
+   "at": [
+    263.72,
+    2.59,
+    352.64
+   ],
+   "fov": 76,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "market-middle",
+   "key": "rookery-landing",
+   "eye": [
+    249.61,
+    2.64,
+    353.71
+   ],
+   "at": [
+    263.72,
+    2.59,
+    352.64
+   ],
+   "fov": 32,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "stairfoot",
+   "key": "rookery-landing",
+   "eye": [
+    294.0,
+    1.68,
+    322.0
+   ],
+   "at": [
+    314.84,
+    9.89,
+    341.58
+   ],
+   "fov": 78,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "stairfoot-middle",
+   "key": "rookery-landing",
+   "eye": [
+    294.0,
+    1.68,
+    322.0
+   ],
+   "at": [
+    314.84,
+    9.89,
+    341.58
+   ],
+   "fov": 33,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "low-gallery",
+   "key": "rookery-landing",
+   "eye": [
+    241.65,
+    1.75,
+    358.25
+   ],
+   "at": [
+    262.11,
+    1.67,
+    361.26
+   ],
+   "fov": 70,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "low-gallery-middle",
+   "key": "rookery-landing",
+   "eye": [
+    241.65,
+    1.75,
+    358.25
+   ],
+   "at": [
+    262.11,
+    1.67,
+    361.26
+   ],
+   "fov": 29,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "from-the-lookout",
+   "key": "rookery-landing",
+   "eye": [
+    348.06,
+    18.46,
+    344.25
+   ],
+   "at": [
+    262.0,
+    -1.67,
+    326.0
+   ],
+   "fov": 78,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "from-the-lookout-middle",
+   "key": "rookery-landing",
+   "eye": [
+    348.06,
+    18.46,
+    344.25
+   ],
+   "at": [
+    262.0,
+    -1.67,
+    326.0
+   ],
+   "fov": 33,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  }
+ ]
+}

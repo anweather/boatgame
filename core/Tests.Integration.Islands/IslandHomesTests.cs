@@ -55,7 +55,7 @@ public class IslandHomesTests
 
     static readonly System.Collections.Generic.Dictionary<string, int> Known = new()
     {
-        ["cone-hamlet"] = 4, ["caps-village"] = 1, ["stilt-hamlet"] = 2, ["stilt-hamlet-in-the-mangroves"] = 2, ["stilt-village"] = 2, ["stilt-village-in-the-jungle"] = 4,
+        ["cliff-hamlet"] = 1, ["cone-hamlet"] = 4, ["caps-village"] = 1, ["stilt-hamlet"] = 2, ["stilt-hamlet-in-the-mangroves"] = 2, ["stilt-village"] = 2, ["stilt-village-in-the-jungle"] = 4,
     };
 
     [TestCaseSource(nameof(keys))]

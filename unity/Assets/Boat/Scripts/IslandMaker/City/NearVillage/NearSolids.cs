@@ -64,7 +64,7 @@ public static class NearSolids
 
     static readonly HashSet<string> soft = new()
     {
-        "the households' things", "wall feet", "bananas and taro", "a bed of flax", "the stooks", "the wind's shells", "the sea pans", "a row of pans", "rope to sell", "the hill path's rope", "the hammock no one speaks of", "the well",
+        "the households' things", "what lies in the houses", "wall feet", "bananas and taro", "a bed of flax", "the stooks", "the wind's shells", "the sea pans", "a row of pans", "rope to sell", "the hill path's rope", "the hammock no one speaks of", "the well",
     };
 
     public static List<Box> Of(HomeVillagePlan plan, SettlementPlan made)

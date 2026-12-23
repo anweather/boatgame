@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its door leaves (C62, KitLeaf: each settled on its jamb the first time they are asked for), its rooms (C59: the floor a person stands on inside, walled or open, each reached from a door by its threshold), what is drawn of them only near (within: the floor, the hanging) and, for a kind no one enters, why (shut); its doors on the street side, where one sits or lies, its window parts where its light shows at night (F53, windows: CityWindows) and its glows (F55, glows: a lived-in house's light through its kelp sides, a hut's smoke hole), the light each of its rooms is lit by (KitStorey, storeys: its box, its doorways, its hearth, its lamp, where a fire burns that no shape of it shows (flame), its windows and its small lights, as World/IndoorLight wants them; where a person must be able to stand in it, the floor left clear, the line its wall's inside runs on, and what it should hold and does not, wanting), the stairs grown or carved in it that no part says (KitClimb, climbs: each tread's middle from the foot up, for the body that walks the town, core/Islands/TownWalk.cs), its ladders (foot, head and width), the things in it a hand can strike or take (KitMark, marks: Handled measures whatever is drawn while it runs), and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity. A recipe may say its own plain shapes (Plain: a boarded wall as one box, a window as two) and mark the solids they stand for (Fine to FineTo), which the plain level then leaves out.
+// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its door leaves (C62, KitLeaf: each settled on its jamb the first time they are asked for), its rooms (C59: the floor a person stands on inside, walled or open, each reached from a door by its threshold), what is drawn of them only near (within: the floor, the hanging) and, for a kind no one enters, why (shut); its doors on the street side, where one sits or lies, its window parts where its light shows at night (F53, windows: CityWindows) and its glows (F55, glows: a lived-in house's light through its kelp sides, a hut's smoke hole), the light each of its rooms is lit by (KitStorey, storeys: its box, its doorways, its hearth, its lamp, where a fire burns that no shape of it shows (flame), its windows and its small lights, as World/IndoorLight wants them; where a person must be able to stand in it, the floor left clear, the line its wall's inside runs on, and what it should hold and does not, wanting), the stairs grown or carved in it that no part says (KitClimb, climbs: each tread's middle from the foot up, for the body that walks the town, core/Islands/TownWalk.cs), where a hand rail stands that is too thin to be a shape for feet and must stop them all the same (rails: along its foot, and how high), its ladders (foot, head and width), the things in it a hand can strike or take (KitMark, marks: Handled measures whatever is drawn while it runs), and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity. What gives way to a body unless it is as tall as one (small growth) is soft. A recipe may say its own plain shapes (Plain: a boarded wall as one box, a window as two) and mark the solids they stand for (Fine to FineTo), which the plain level then leaves out.
 public readonly struct KitDoor
 {
     public readonly Vector3 at;
@@ -210,7 +210,7 @@ public sealed class KitRecipe
     public float floor;
     public string sign = "";
     public float waterline = -1f;
-    public bool nearOnly;
+    public bool nearOnly, soft;
     public KitHinge hinge;
     public Vector3 shipLo, shipHi;
     public Vector3? fire;
@@ -421,6 +421,10 @@ public sealed class KitRecipe
 
     public void Door(float x, float wide, float high, float z = 0f, float y = -1f) => doors.Add(new KitDoor(new Vector3(x, y < 0f ? floor : y, z), wide, high));
 
+    public readonly List<(Vector3 from, Vector3 to, float high)> rails = new();
+
+    public void Rail(Vector3 from, Vector3 to, float high = 1f) => rails.Add((from, to, high));
+
     public void Place(KitRecipe piece, float x, float z, float turnY, float y = -1f)
     {
         var by = Quaternion.Euler(0f, turnY, 0f);
@@ -431,6 +435,7 @@ public sealed class KitRecipe
         foreach (var s in piece.near) into.Add(s.Moved(by, to, s.part + first));
         foreach (var g in piece.grown) Grow(g, by, to);
         foreach (var g in piece.glows) glows.Add(g.Moved(by, to, -1));
+        foreach (var l in piece.rails) rails.Add((to + by * l.from, to + by * l.to, l.high));
         if (into == inside) placedInside.Add((piece.type, from, into.Count - from));
         foreach (var r in piece.rests) rests.Add(new KitRest(to + by * r.at, r.facing + turnY, r.pose, r.takes, piece.type));
         foreach (var m in piece.marks) marks.Add(m.Moved(by, to));

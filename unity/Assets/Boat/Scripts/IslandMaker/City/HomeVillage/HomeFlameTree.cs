@@ -101,7 +101,7 @@ public static class HomeFlameTree
         for (int c = 0; c < crown.Count; c++)
         {
             var clump = crown[c];
-            int leaves = 430;
+            int leaves = 285;
             for (int k = 0; k < leaves; k++)
             {
                 int own = c * 1000 + k;
@@ -111,9 +111,9 @@ public static class HomeFlameTree
                 bool flower = up > -0.12f && U(own, 7937) < 0.86f;
                 float pick = U(own, 7939);
                 string look = flower ? pick < 0.58f ? CityLooks.Flame : pick < 0.86f ? CityLooks.FlameDeep : CityLooks.FlameGold : pick < 0.5f ? CityLooks.LeafLight : pick < 0.88f ? CityLooks.Leaf : CityLooks.LeafDeep;
-                HomeParts.Card(whole.Of(look), at, (Vector3.Scale(way, new Vector3(0.7f, 1f, 0.7f)) + Vector3.up * 0.35f).normalized, flower ? 0.46f + 0.26f * U(own, 7941) : 0.6f, own);
+                HomeParts.Card(whole.Of(look), at, (Vector3.Scale(way, new Vector3(0.7f, 1f, 0.7f)) + Vector3.up * 0.35f).normalized, flower ? 0.57f + 0.31f * U(own, 7941) : 0.74f, own);
             }
-            Lump(plain, clump, 1.05f, 9, null, CityLooks.Leaf, c);
+            Lump(plain, clump, 1.05f, 9, c);
         }
         var petals = new Grown(r) { shown = GrownShown.Whole };
         for (int k = 0; k < Petals; k++)
@@ -147,13 +147,16 @@ public static class HomeFlameTree
         return (r, lamps);
     }
 
-    static void Lump(Grown g, Clump c, float share, int sides, string top, string under, int seed)
+    static void Lump(Grown g, Clump c, float share, int sides, int seed)
     {
-        g.Sheet(sides, 5, (i, j) =>
+        Vector3 On(int i, int j)
         {
             float a = 6.283f * i / sides, up = Mathf.Lerp(-1.5708f, 1.5708f, j / 5f), s = share * (0.9f + 0.22f * U(seed * 31 + i % sides * 7 + j, 7981));
             return c.at + new Vector3(Mathf.Cos(a) * Mathf.Cos(up) * c.size.x, Mathf.Sin(up) * c.size.y, Mathf.Sin(a) * Mathf.Cos(up) * c.size.z) * s;
-        }, (i, j) => j < 2 ? under : top ?? (U(seed * 41 + i * 3 + j, 7983) < 0.55f ? CityLooks.Flame : U(seed * 41 + i * 3 + j, 7983) < 0.8f ? CityLooks.FlameDeep : CityLooks.FlameGold), true);
+        }
+        g.painted = (i, j) => On(i, j) is var p ? new Vector2((p.x + 0.7f * p.y) / GrownPaint.CrownWide, (p.z + 0.7f * p.y) / GrownPaint.CrownDeep) : default;
+        g.Sheet(sides, 5, On, (_, j) => j < 2 ? CityLooks.CrownUnder : CityLooks.CrownTop, true);
+        g.painted = null;
     }
 
     static void Floor(KitRecipe r)
