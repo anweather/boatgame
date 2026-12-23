@@ -61,6 +61,14 @@ public static class GustFront
         l.blowToward = way.sqrMagnitude > 1e-8f ? way.normalized : Vector2.zero;
     }
 
+    public static float At(Vector2 xz, WeatherCells.Systems s, float leastLevel)
+    {
+        float most = 0f;
+        for (int i = 0; i < s.blowCount; i++)
+            if (WeatherHere.StormWind(s.blows[i].size) >= leastLevel) most = Mathf.Max(most, Share(s.blows[i], xz, out _, out _));
+        return most;
+    }
+
     public static Vector2 Turned(Vector2 wind, in WeatherCells.Local h)
     {
         if (h.blow <= 0f || h.blowToward.sqrMagnitude < 0.5f) return wind;

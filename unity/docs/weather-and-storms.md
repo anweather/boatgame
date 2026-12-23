@@ -54,8 +54,9 @@ This file says where things are and how to set and check them.
   minutes) is out; the wind rises evenly by up to 0.3 of itself over the 30 km ahead. Behind the cold front it is gusty
   (`Local.gusty`). None of it in the home waters, whose wind is as it was. The belts give way 29% of the open sea's
   hours (4.7% before), so a passage planned on the belts alone is wrong that often.
-  The calms and the fogs, planned on a wind the blow was in, are as many as before (344 calms and 1,004 fogs in 60 days at
-  17 places, seeds 1 and 2, for 341 and 1,000); 8 and 18 of the old ones moved by over a minute, none at home.
+  The calms and the fogs, planned on a wind the blow was in, come about as often as before (344 calms and 981 fogs in 60 days
+  at 17 places, seeds 1 and 2, for 341 and 1,000), and none moved at home. The fogs lost are those a storm's gust front
+  would blow through (below).
 - **A cold front's squall and its warning** (#1612, `FrontSqualls`, the kind `front-squalls`): the wind gets up at 8.2
   and 6.9 km ahead of the line, by `frontGetsUp` levels in all, never past `HarmsNoMast` (3.3: the core's raft under
   full sail lost no mast in six runs there, one in six at 3.4, five at 3.8), nor past 2.9 in a fog. It
@@ -182,6 +183,8 @@ higher one, so no other setting moves).
 
 ## A storm's gust front (`GustFront`, #1601)
 
+- No fog lies in one that blows at wind level 3 or more (`Fog.NotInLevel`): the wind comes before the rain that would
+  clear it, so the fog's gate reads both.
 - The edge of a drifting storm's wind stands `gustFront` metres ahead of its rain on the side it drifts to and closes to
   the rain behind; a standing storm's (the stormy seas', an afternoon storm's) stands so far out all round. It rises
   over 100 m and blows out from the storm. Under the rain the wind is as strong as it was.
