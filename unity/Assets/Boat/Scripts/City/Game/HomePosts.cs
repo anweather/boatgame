@@ -6,7 +6,7 @@ public enum HomeWhen { Morning, After, Noon, Shade, Play, PlayLate, Fire }
 
 public sealed class HomePost
 {
-    public int who;
+    public int who, firstActWith = -1;
     public HomeWhen when;
     public float u, v, up, turn, seat, steady;
     public Posture posture;
@@ -25,6 +25,12 @@ public sealed class HomePost
     {
         seat = high;
         stool = ownStool;
+        return this;
+    }
+
+    public HomePost FirstActWith(int other)
+    {
+        firstActWith = other;
         return this;
     }
 
@@ -158,7 +164,7 @@ public static class HomePosts
         Add(HomeCast.Viri, Mo, "stall", null, 4.9f, 21.2f, 270f, St, 0.3f, "hands on the hips", "shading the eyes", "listening");
         Add(HomeCast.Viri, Af, "stall", null, 4.9f, 21.2f, 270f, St, 0.3f, "hands on the hips", "beckoning", "listening");
         Add(HomeCast.Viri, No, "reefyard", "reefyard", 9f, 10.6f, 110f, Fl, 0.2f, "eating", "leaning back", "drinking");
-        Add(HomeCast.Viri, Fi, "fire", "fire", 0.62f, 2.8f, 190f, Fl, 0.8f, "holding a child", "nodding").Quiet();
+        Add(HomeCast.Viri, Fi, "fire", "fire", 0.62f, 2.8f, 190f, Fl, 0.8f, "holding a child", "nodding", "leaning back", "drinking").Quiet().FirstActWith(HomeCast.Potath);
         Add(HomeCast.Pono, Pl, "reefyard", "reefyard", 10.6f, 5.6f, 200f, Sq, 0.7f, "playing with a canoe", "hands on the knees");
         Add(HomeCast.Pono, La, "reefyard", "reefyard", 10.6f, 5.6f, 200f, Sq, 0.7f, "playing with a canoe", "hands on the knees");
         Add(HomeCast.Pono, No, "reefyard", "reefyard", 9.6f, 9f, 80f, Fl, 0.2f, "eating", "chin in hand", "leaning back");

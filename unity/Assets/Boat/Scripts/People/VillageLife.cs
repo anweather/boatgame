@@ -11,6 +11,7 @@ public sealed class LivePost
     public string[] acts;
     public string place, circle;
     public bool speaks = true, teller, roofed, stool;
+    public int firstActWith = -1;
     public float ringRadius, ringFrom;
     public Vector3 ringAt;
     public bool chaser;
@@ -160,7 +161,7 @@ public sealed class VillageLife
                 }
         }
         var options = new List<List<PersonAct>>();
-        foreach (var (who, stay) in here) options.Add(Options(who, stay.post, beat, stay.post.circle != null && g.speakers.TryGetValue(stay.post.circle, out int s) && s == who.index));
+        foreach (var (who, stay) in here) options.Add(Options(who, stay.post, beat, stay.post.firstActWith >= 0 && !StaysThrough(here, stay.post.firstActWith, from, to), stay.post.circle != null && g.speakers.TryGetValue(stay.post.circle, out int s) && s == who.index));
         var takenBy = new Dictionary<string, int>();
         for (int i = 0; i < here.Count; i++) Match(i, options, takenBy, new HashSet<string>());
         var got = new PersonAct[here.Count];
@@ -185,7 +186,9 @@ public sealed class VillageLife
         return false;
     }
 
-    List<PersonAct> Options(LivePerson who, LivePost post, int beat, bool speaking)
+    static bool StaysThrough(List<(LivePerson who, LiveStay stay)> here, int index, float from, float to) => here.Exists(o => o.who.index == index && o.stay.from <= from && o.stay.to >= to);
+
+    List<PersonAct> Options(LivePerson who, LivePost post, int beat, bool left, bool speaking)
     {
         var scored = new List<(float score, PersonAct act)>();
         void Take(string name, float score, int salt)
@@ -194,7 +197,7 @@ public sealed class VillageLife
         }
         if (speaking)
             for (int i = 0; i < speech.Length; i++) Take(speech[i], i == 0 ? U(who.index, beat, 2) < SpeechShare ? -10f : -8.6f : -9f, i);
-        for (int i = 0; i < post.acts.Length; i++) Take(post.acts[i], i == 0 && post.steady > 0f ? U(who.index, beat, 3) < post.steady ? -5f : 0.9f : 0f, 20 + i);
+        for (int i = left ? 1 : 0; i < post.acts.Length; i++) Take(post.acts[i], i == 0 && post.steady > 0f ? U(who.index, beat, 3) < post.steady ? -5f : 0.9f : 0f, 20 + i);
         for (int i = 0; i < others.Length; i++) Take(others[i], 3f, 60 + i);
         scored.Sort((a, b) => a.score.CompareTo(b.score));
         var acts = new List<PersonAct>(scored.Count);

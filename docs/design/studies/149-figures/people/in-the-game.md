@@ -54,9 +54,9 @@ repository.
   the way of the hair, the clothes' cut and the build are the nearest model's. The baker has the sled maker's plaits.
 - **Your own mouth does not move** in your own third person: your own microphone is not measured. Your friends see it move.
 - **The face's shading does not change with a look:** the shapes carry no normals, to keep the files small.
-- **Villagers and hired hands** have their rows and their pick (`PeoplePicked.Village`, `Hired`), and `MurmurVoice` for their mouths. Nothing draws them yet.
+- **Villagers and hired hands** have their rows and their pick (`PeoplePicked.Village`, `Hired`), and `MurmurVoice` for their mouths. The home village's 24 are drawn behind `-people` (`149-villages-alive/`), not compiled yet; hired hands are not.
 - **A very low grip** (0.2 m) still bends a short-armed person 35 degrees; at 0.3 m it is under 30.
-- The wrap still opens at a raised knee.
+- The wrap is whole over a sitting or kneeling knee now (a `Seated` shape, as the shorts have); its hem is still crumpled on somebody cross-legged.
 
 ## Making it again
 

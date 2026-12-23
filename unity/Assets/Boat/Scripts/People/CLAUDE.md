@@ -1,7 +1,7 @@
 # The people: what makes a body alive (#149)
 
 Code in `Assets/Boat/Scripts/People/`, plain C#; its files in `Assets/Boat/People/`: sixteen models (`.fbx`, `.png`), `Moves/*.bytes`,
-`bodies.txt`, `people.txt`, `parts.txt`. All are written by `docs/design/studies/149-figures/people/making/` (`unity.py`, `ingame.py`), never by
+`bodies.txt`, `people.txt`, `parts.txt`, `Crowd/*.bytes` and `Whole/*.bytes` (the same bodies as plain numbers, far and near, by `crowd_shapes.py`). All are written by `docs/design/studies/149-figures/people/making/` (`unity.py`, `ingame.py`), never by
 hand. How to bring it up in Unity, step by step: `docs/design/studies/149-figures/people/in-the-game.md`.
 
 ## As a module (R25)
@@ -9,11 +9,12 @@ hand. How to bring it up in Unity, step by step: `docs/design/studies/149-figure
 - **Is:** `Boat.People`: sums only. `PersonMouth` (a mouth from how loud a voice is; `VoiceEar`, `MurmurVoice`), `PersonLife` (breath, sway, blinks,
   eyes and head), `PersonFace` (the parts of a moment made one face) and `PersonFeelings` (looks eased), `PersonMove` and `MovePlayer` (the 68
   moves, read and mixed), `PersonPose` (the 53 bones, the two-bone reach), `PersonLaying` (all of it over the game's own pose), `BodySays` (what
-  a body says by itself: the table, and what gives way to what), `PeopleRows` and `PeoplePicked` (people from numbers, and who gets whom). Not
+  a body says by itself: the table, and what gives way to what), `PeopleRows` and `PeoplePicked` (people from numbers, and who gets whom); `PersonKin` (a child from both parents); the
+  villages alive, below. Not
   the body in Unity: that is `../Play/RobotBodyPerson.cs` and `RobotBodyLife.cs`. Not the kneeling: `../Play/LowGrip.cs`.
 - **A module of its own** and not the player's because villagers and hired hands will use it too, and they are not the player's.
 - **Faces:** none; what it needs comes in as arguments. **May reference:** `Boat.World` (for `Seeded`).
-- **Shaders:** none: a person is drawn by the game's own lit shader. **Tests:** `core/Tests.People/`, held to the Python's numbers in
+- **Shaders:** none here: a near person is drawn by the game's own lit shader, the crowd by `../City/Game/Shaders/CrowdPerson.shader`. **Tests:** `core/Tests.People/`, held to the Python's numbers in
   `core/Tests.People/python/` (`making/ingame.py held-moves held-life held-actor held-reach` writes them again). No Unity tests.
 - **Prove a change:** `dotnet test core/Tests.People`, `node tools/work/lint.mjs`; to see it, `making/beside.py` (a film, the Python's and
   this side by side) and `making/on_the_game.py` (the game's own poses).
@@ -25,6 +26,18 @@ hand. How to bring it up in Unity, step by step: `docs/design/studies/149-figure
 `PersonMove.Owns` says which of six groups it is a move of (hips, legs, trunk, head, each arm). `PersonLaying` then takes away what is not its to
 have: an arm whose hand holds something; the hips and legs of a body that walks, sits, kneels or swims. There the back and head bend by as much
 as the move bends them from standing at ease.
+
+## The villages alive
+
+How it lives, what it costs, and what a builder with Unity does next: `docs/design/studies/149-villages-alive/README.md`.
+
+- **What somebody does** is an **act** (`PersonActs`, a row each: how they sit or stand, what each hand is at, what it holds), laid on a body by
+  `PersonActing`, its fingers closed by `PersonHands`, its things from `PersonThings`. A new act is a row; look at it with `making/acts_shown.py`.
+- **Who does which, when:** `VillageLife`, from each one's stays and walks. Six-second **beats** shared by a place; a matching gives no two the same act;
+  one of a **circle** speaks and the others look at them. A town with no posts of its own goes by `TownAlive`. `LiveBody` adds the face, the eyes and the greeting.
+- **What is drawn:** `CrowdCost` says whole, baked or plain by distance; `PersonWhole` (two pieces and a hat), `CrowdMesh` (one a build), `CrowdBake`
+  (each act's bones as numbers a shader reads) and `CrowdDrawn` (a row a person). The numbers are held by `CrowdBakeTests` and `HomeVillageAliveTests`.
+- **Gotcha:** seat height is the floor's, not the bone's; an idle arm on a low seat goes through it unless the act `KeepsLow`.
 
 ## Across machines
 

@@ -2658,6 +2658,13 @@ and the sailing word follows once in brackets.
   on mats laid between its log seats, which are left for the players; **the shade** is the roof over the loom, where the
   old sit at noon.
 
+**The village alive**: an **act**, a **beat**, a **post**, a **circle**, the **near**, **baked** and **plain** (#149)
+: What a village's people do at each moment (`VillageLife`), by the clock and the seed alone. An **act** is one thing a body
+  does (drinking on a seat, mending a net). A **beat** is six seconds, shared by a place: in each, no two there do the same act.
+  A **post** is where one of them is for a part of the day, which way they face and the few acts that belong there. A **circle**
+  is those who talk together: one speaks, the others look at them. They are drawn three ways by distance: **near** a whole
+  body, **baked** one cheap body with its act read from numbers, **plain** the **crowd**'s old shapes.
+
 **Village works**
 : The ladder of six things home builds when a crew pays coins and goods into them, each after the one below (K27,
   D6, `VillageWorks`): the **smokehouse** (smoke by the dock; fresh fish smoked into salted fish), the **loom house**

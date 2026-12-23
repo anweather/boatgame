@@ -62,6 +62,22 @@ public class HomeVillageAliveTests
     }
 
     [Test]
+    public void AMotherHoldsHerChildOnlyWhileTheChildIsThere()
+    {
+        LivePerson viri = alive.life.people[HomeCast.Viri], potath = alive.life.people[HomeCast.Potath];
+        int held = 0, empty = 0;
+        for (float t = At(17f); t < At(21f); t += 0.5f)
+        {
+            LiveNow her = alive.life.Now(viri, t), child = alive.life.Now(potath, t);
+            if (!her.seen || her.walks || her.act.hands != HandJob.Cradle) continue;
+            held++;
+            if (!child.seen || child.walks || child.stay.post.place != "fire") empty++;
+        }
+        Assert.Greater(held, 20);
+        Assert.AreEqual(0, empty);
+    }
+
+    [Test]
     public void AllTwentyFourComeToTheFireAndMostAreOutByDay()
     {
         int Seen(float hour, string place = null) => alive.life.people.Count(p => alive.life.Now(p, At(hour)) is { seen: true } n && (place == null || !n.stay.Walks && n.stay.post.place == place));

@@ -109,7 +109,7 @@ public sealed class HomeVillageAlive
     {
         var at = plan.site.At(h.u, h.v);
         float ground = h.up > 0f ? plan.Ground(at) + h.up : Ground(plan, at);
-        var post = new LivePost { at = new Vector3(at.x, ground, at.y), heading = Ahead(plan, h), seat = h.seat, steady = h.steady, posture = h.posture, acts = h.acts, place = h.place, circle = h.circle, speaks = !h.quiet, teller = h.teller, stool = h.stool, roofed = h.up == HomePosts.SailFloor };
+        var post = new LivePost { at = new Vector3(at.x, ground, at.y), heading = Ahead(plan, h), seat = h.seat, steady = h.steady, posture = h.posture, acts = h.acts, place = h.place, circle = h.circle, speaks = !h.quiet, teller = h.teller, firstActWith = h.firstActWith, stool = h.stool, roofed = h.up == HomePosts.SailFloor };
         if (!h.ring) return post;
         post.ringRadius = HomePosts.RingRadius;
         post.ringAt = post.at;

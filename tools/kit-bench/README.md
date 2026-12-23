@@ -32,7 +32,8 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
   sky's light left under a broad cap (`KitRecipe.canopies`); `--haze metres,from`; `--high`, `--low` and `--glow` colour the sky from the
   zenith to the horizon and round the sun; `--whole 75` is how far things are drawn whole; `--fine 1` a quick draft.
 - A scene's weather and hour: `--wet 0.8` darkens and shines the ground after rain; `--mist high,metres` lays mist low; `--sea r,g,b,r,g,b,metres` is the
-  sea's colour shallow and deep and how far down it clears; `--hour morning|day|evening` picks the home village's people (`HomeVillageFolk`).
+  sea's colour shallow and deep and how far down it clears; `--hour morning|day|evening`, or an hour as 18.6, sets the home village's 24 people (`HomeVillageAlive`), and
+  `--film frames,a second,from` draws it that many times over (five frames at a time; `149-villages-alive/film.mjs` joins them). `BENCH_PEOPLE=unity/Assets/Boat/People/Whole` gives the bodies.
   The home village stands on the real grown island (`HomeIslandGround`), with its own palms.
 - `--smooth` with `draw`: more shadow bias, for grown (smooth) skins such as `village:cap-landing "stem cap house"`.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for
@@ -57,7 +58,7 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 ## What stands in
 
 - In a scene, what the game draws by its own shaders: the ground is one colour a face from the core's looks and palette, its
-  stones are boxes, its trees a trunk and cards of leaves (a mangrove on its prop roots), its people turned shapes 1.8 m tall. The
+  stones are boxes, its trees a trunk and cards of leaves (a mangrove on its prop roots), its people the forty real ones in the home village and turned shapes 1.8 m tall elsewhere. The
   water mirrors the scene drawn upside down, and the sky, the haze and the lamps' bloom are our own sums (`water.hlsl`). The caps' shade and the lamps' light are the bench's own sums: the game has neither yet. Judge the buildings, the street's shape and what stands where; never the ground, the trees or the water.
 - `include/`: the parts of URP the passes call (its BRDF, main light, shadow bias), written small from URP's own sums. A
   shiny face mirrors the sky's fill light, not a picture of the sky.

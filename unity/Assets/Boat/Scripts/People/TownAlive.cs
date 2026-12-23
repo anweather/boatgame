@@ -16,7 +16,7 @@ public struct TownFigure
 
 public static class TownAlive
 {
-    public const float Talks = 1.9f, Hours = 24f * 50f;
+    public const float Talks = 1.9f, Alike = 9f, Hours = 24f * 50f;
     public const int Salt = 14903;
 
     static readonly string[] stands = { "listening", "a cup in the hand", "hands on the hips", "eating", "pointing the way", "shading the eyes", "drinking" };
@@ -32,17 +32,35 @@ public static class TownAlive
         foreach (var r in rows) (r.Age == PersonAge.Child ? children : grown).Add(r);
         var circle = Circles(figures);
         var people = new List<LivePerson>();
-        int g = 0, c = 0;
+        var left = new Dictionary<bool, List<PersonRow>> { [false] = new(grown), [true] = new(children) };
         for (int i = 0; i < figures.Count; i++)
         {
             var f = figures[i];
-            var pool = f.child ? children : grown;
-            var row = pool[(f.child ? c++ : g++) % pool.Count];
+            var pool = left[f.child];
+            if (pool.Count == 0) pool.AddRange(f.child ? children : grown);
+            var row = Unlike(pool, figures, people, i);
+            pool.Remove(row);
             var p = new LivePerson { index = i, name = row.name, row = row, frame = frames[row.model] };
             p.stays.Add(f.way != null && f.way.Length > 1 ? Goes(f, seed, i) : new LiveStay { from = 0f, to = Hours, post = Post(f, circle[i], seed, i) });
             people.Add(p);
         }
         return new VillageLife(seed, people);
+    }
+
+    static PersonRow Unlike(List<PersonRow> pool, IReadOnlyList<TownFigure> figures, List<LivePerson> placed, int i)
+    {
+        PersonRow best = pool[0];
+        float most = -1f;
+        foreach (var row in pool)
+        {
+            float near = Alike;
+            foreach (var p in placed)
+                if (p.row.model == row.model) near = Mathf.Min(near, (figures[p.index].at - figures[i].at).magnitude);
+            if (near <= most) continue;
+            (best, most) = (row, near);
+            if (most >= Alike) break;
+        }
+        return best;
     }
 
     static string[] Circles(IReadOnlyList<TownFigure> f)
