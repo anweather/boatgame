@@ -110,6 +110,7 @@ Scripts/Far/IWorldShape.cs       far
 Scripts/Sky/BoltShape.cs         sky
 Scripts/Sky/Lightning.cs         sky
 Scripts/Sky/NightStars.cs        sky
+Scripts/Sky/StarCompass.cs       sky
 Scripts/Land/PalmStand.cs         middle
 Scripts/Land/PlantStand.cs        middle
 Scripts/Far/Reach.cs             far
