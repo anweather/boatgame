@@ -97,12 +97,7 @@ public partial class PauseMenu
         loading = true;
         var cast = Castaway.Instance;
         if (cast != null && save.castaway != null && save.castaway.begun && !cast.Begun) cast.Begin();
-        float waited = 0f;
-        while (cast != null && cast.Begun && cast.Waiting && waited < 40f)
-        {
-            waited += GameClock.FrameTookSeconds;
-            yield return null;
-        }
+        while (cast != null && cast.Begun && cast.Waiting) yield return null;
         yield return AtTheCity(save);
         if (ArrivingDark > 0f) StartCoroutine(Lifting());
         LiftOntoTheHome(save);
@@ -118,6 +113,7 @@ public partial class PauseMenu
         ChancesInPlay.Load(save.chance, GameClock.World);
         ChancesInPlay.Freaks.Load(save.freakWaves);
         if (save.RoguesKept) FreakWaves.RaiseAgain(save.rogues);
+        HandsLearnt.Mine.Take(save.HandsKnown);
         ChafedSheets.Load(save.chafedLines);
         if (!IceBreaks.Read(save.IceKept ? save.ice : "")) Debug.Log("SAVE the broken ice would not read: none kept");
         else if (save.IceKept && save.ice.Length > 0) Debug.Log($"SAVE the broken ice read: {IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered");

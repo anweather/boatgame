@@ -60,6 +60,7 @@
     <GameModuleFile Include="$(Game)World/PlantFields.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/PlayerHarm.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/RuinSaved.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/SameWorld.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/SaveFolder.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/SharedRoles.cs"                                 Module="world" />
@@ -1007,6 +1008,7 @@
     <GameModuleFile Include="$(Game)Land/Shocked.cs"                                      Module="land" />
     <GameModuleFile Include="$(Game)Land/ShrineShape.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/SmokehousePlan.cs"                               Module="land" />
+    <GameModuleFile Include="$(Game)Land/StartHold.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/Strewn.cs"                                       Module="land" />
     <GameModuleFile Include="$(Game)Land/SwitchPlan.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/ThatchShape.cs"                                  Module="land" />
@@ -1218,6 +1220,7 @@
     <GameModuleFile Include="$(Game)Net/NetVersion.cs"                                    Module="net" />
     <GameModuleFile Include="$(Game)Net/NetWords.cs"                                      Module="net" />
     <GameModuleFile Include="$(Game)Net/TalkPacked.cs"                                    Module="net" />
+    <GameModuleFile Include="$(Game)Menu/HandsLearnt.cs"                                  Module="menu" />
     <GameModuleFile Include="$(Game)Menu/HelmWords.cs"                                    Module="menu" />
     <GameModuleFile Include="$(Game)Menu/MenuWords.cs"                                    Module="menu" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)Weather/Program.cs"               Module="measure" />

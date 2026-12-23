@@ -703,6 +703,18 @@ test('the version run passes only when the host turned the older friend away and
   assert.equal(reports.failing(verdict({ host: '', client: '' }, { host: '', client: '' })), true);
 });
 
+test('the world run passes only when the friend with other switches was turned away and told how to start the same', () => {
+  const alone = 't=40.0 clock=30.00 world=30.00 hour=10.000 | Log raft at (0.00,0.20,0.00) water=0.10 heading=0 rudder=0 roll=0.0 blade=0.0 | player 0 (me) at (0.00,0.90,0.00) on Log raft';
+  const together = `${alone} | player 1 at (0.50,0.90,0.00) on Log raft`;
+  const host = 'NET STATUS A friend could not join: their game was started another way than yours. They were told: You would not see the same world';
+  const client = 'NET STATUS You would not see the same world: your friend\'s game has the people and the animals, and yours has not. To join, choose "Start again like your friend\'s" below, or start Boat yourself with -people -animals-ashore.';
+  const fails = (logs, texts) => reports.failing(reports.world(logs, texts).at(-1));
+  assert.equal(fails({ host, client }, { host: alone, client: '' }), false);
+  assert.equal(fails({ host, client }, { host: together, client: together }), true);
+  assert.equal(fails({ host, client: '' }, { host: alone, client: '' }), true);
+  assert.equal(fails({ host: '', client: '' }, { host: together, client: together }), true);
+});
+
 test('an exception of ours in either log fails the run, one of what is not ours does not (#1370)', () => {
   const ours = ['NET STATUS Joined 127.0.0.1.', 'NullReferenceException: Object reference not set to an instance of an object', '  at Sailor.Update ()', ''].join('\n');
   const theirs = ['InvalidOperationException: x', '  at RobotKit.Awake ()', ''].join('\n');

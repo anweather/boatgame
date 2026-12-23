@@ -60,7 +60,10 @@ public partial class PauseMenu : MonoBehaviour
 
     int heldWay;
     float nextRepeat;
-    bool byPad;
+    static bool byPad;
+
+    public static bool ByPad => byPad;
+
     Rect chosenAt;
     Texture2D ring;
 
@@ -92,11 +95,11 @@ public partial class PauseMenu : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("PauseMenu.Update");
-        if (Crew) friendsWorld = true;
+        if (Crew && Shared.Crew) friendsWorld = true;
         var kb = Keyboard.current;
         var pad = Gamepad.current;
         var mouse = Mouse.current;
-        if (pad != null && (pad.wasUpdatedThisFrame && (pad.leftStick.ReadValue().magnitude > 0.3f || pad.dpad.ReadValue().sqrMagnitude > 0.1f
+        if (pad != null && (pad.wasUpdatedThisFrame && (pad.leftStick.ReadValue().magnitude > 0.3f || pad.dpad.ReadValue().sqrMagnitude > 0.1f || pad.leftTrigger.ReadValue() > 0.4f || pad.rightTrigger.ReadValue() > 0.4f
             || pad.buttonSouth.wasPressedThisFrame || pad.buttonEast.wasPressedThisFrame || pad.buttonWest.wasPressedThisFrame || pad.startButton.wasPressedThisFrame))) byPad = true;
         if (mouse != null && (mouse.delta.ReadValue().sqrMagnitude > 4f || mouse.leftButton.wasPressedThisFrame)) byPad = false;
         if (Open) Cursor.visible = !byPad;
@@ -289,6 +292,7 @@ public partial class PauseMenu : MonoBehaviour
             if (net != null && together) items.Add(("Leave", net.Leave));
             else if (net != null)
             {
+                if (net.StartsLike != null) items.Add((SameWorld.StartAgain, () => StartLike(net.StartsLike, net.JoiningTo)));
                 items.Add(("Host", net.HostOnline));
                 items.Add(("Host on this network", net.Host));
                 items.Add((MenuWords.JoinWithCode, () => { page = Page.Code; aimed = -1; }));

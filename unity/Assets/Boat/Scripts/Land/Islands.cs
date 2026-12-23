@@ -162,6 +162,18 @@ public partial class Islands : MonoBehaviour
         return b != null && b.root != null && b.solid && b.collider != null;
     }
 
+    public bool CannotBeMadeAt(Vector2 xz) => Under(xz)?.making is { IsFaulted: true };
+
+    public (int done, int all) Work
+    {
+        get
+        {
+            int done = 0;
+            foreach (var b in built.Values) done += b.WorkDone;
+            return (done, built.Count * RaisedIsland.WorkInAll);
+        }
+    }
+
     public IslandPlan PlanAt(Vector2 xz) => Under(xz)?.plan;
 
     public bool IsGround(Collider c)
@@ -358,6 +370,7 @@ public partial class Islands : MonoBehaviour
                 if (!more) break;
                 yield return null;
             }
+            b.raisedSteps++;
         }
         b.raising = null;
     }
@@ -433,6 +446,7 @@ public partial class Islands : MonoBehaviour
         {
             using var cost = Cost.Of(s.Colliding);
             foreach (var _ in s.CollideInParts(b)) { }
+            b.collided++;
         }
         b.solid = true;
         Debug.Log(RaisedSaid(b));

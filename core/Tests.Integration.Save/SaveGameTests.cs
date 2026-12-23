@@ -209,6 +209,7 @@ public class SaveGameTests
         }
         if (version >= 35) n.Add("rogues", RoguesRunning);
         if (version >= 36) n.Add("shipStory", HerStory);
+        if (version >= 37) n.Add("handsLearnt", 1);
         return Text(n);
     }
 
@@ -359,6 +360,7 @@ public class SaveGameTests
         }
         if (version >= 35) e.rogues = RoguesRunning;
         if (version >= 36) e.shipStory = HerStory;
+        if (version >= 37) e.handsLearnt = 1;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
