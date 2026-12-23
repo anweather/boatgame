@@ -485,8 +485,12 @@ float2 FootprintsRound(float2 xz, float size)
         + (SAMPLE_TEXTURE2D_LOD(_CloudFoot, sampler_CloudFoot, float2(a.x, b.y), 0).rg * near.x + SAMPLE_TEXTURE2D_LOD(_CloudFoot, sampler_CloudFoot, b, 0).rg * far.x) * far.y;
 }
 
+float4 _CirrusGrid;
+#include "SkyTufts.hlsl"
+
 float MidLayer(float3 p, float3 q, float lod)
 {
+    [branch] if (_CloudFluff > 0.0) return Tufts(p, q, lod);
     const float bottom = 5000.0, thick = 350.0;
     float h = (p.y - bottom) / thick;
     if (h < 0.0 || h > 1.0) return 0.0;
@@ -924,7 +928,7 @@ float Density(float3 p, float dist, out float local, out float storm)
     }
     if (rim < 0.02 || layer >= top)
     {
-        local = 1.0;
+        local = _CloudFluff > 0.0 && sheets > 0.0 ? TuftLit(p.y) : 1.0;
         return sheets * boost;
     }
     float deck = saturate(1.0 - type * 1.6) * (1.0 - saturate((top - 0.25) * 3.0));
@@ -1341,7 +1345,6 @@ static const float RowEmpty = 0.25, VeilKind = 0.3, SheetKind = 0.62, ThreadKind
 static const float CombedLowGlow = 1.6, CombedLowGlowFocus = 1.5, CombedLowLift = 0.5;
 static const float LowSunCover = 0.5, LowSunThin = 0.6, StrokeCore = 0.6, FrayWide = 0.6, FrayVeil = 0.3, ThreadsFrom = 4.0, CombedWhite = 1.45, HeadCrisp = 5.0, StrokeThreads = 0.75;
 
-float4 _CirrusGrid;
 static float CirrusLit = 1.0;
 
 float WispHash(float2 p)
