@@ -820,9 +820,9 @@ float SeaLumps(float3 at, float v, float local, float dist)
     return ((SeaLumpBulge - lumps) * lerp(1.0, SeaNoonLumpsDeeper, noonSea) + (0.5 - tiny) * SeaTinyEats * close) * SeaLumpEats * saturate(_CloudSea) * smoothstep(0.1, 0.5, local) * (1.0 - saturate(v * SeaLumpInside));
 }
 
-static const float CastFrom = 0.2, CastFull = 0.27, CastWhole = 0.5, CastMip = 5.0, CastLowest = 60.0, CastSag = 260.0, CastDeep = 1000.0, CastTearAt = 0.37, CastTearSpan = 0.3, CastClosesFrom = 14000.0, CastClosesTo = 40000.0, CastRagged = 1.3, CastDense = 0.8, CastThins = 0.16, CastBurnFrom = 7000.0, CastBurnTo = 28000.0, CastBurnFar = 0.2, CastBurn = 1.35, CastRollDeep = 0.96, CastGrain = 0.25, CastMeltsFrom = 14000.0, CastMeltsTo = 60000.0, CastFrays = 900.0;
-static const float3 CastStrip = float3(1.17, 1.07, 0.98), CastThrough = float3(1.2, 1.05, 0.88);
-static const float3 CastDark = float3(0.07, 0.125, 0.27), CastPale = float3(1.6, 1.85, 2.25);
+static const float CastFrom = 0.2, CastFull = 0.27, CastWhole = 0.5, CastMip = 5.0, CastLowest = 60.0, CastSag = 260.0, CastDeep = 1000.0, CastTearAt = 0.41, CastTearSpan = 0.3, CastClosesFrom = 9000.0, CastClosesTo = 40000.0, CastRagged = 1.3, CastDense = 0.8, CastThins = 0.16, CastBurnFrom = 6000.0, CastBurnTo = 20000.0, CastBurnFar = 0.12, CastBurn = 1.35, CastRollDeep = 0.96, CastGrain = 0.25, CastMeltsFrom = 18000.0, CastMeltsTo = 80000.0, CastFrays = 900.0;
+static const float3 CastStrip = float3(1.2, 1.12, 1.04), CastThrough = float3(1.2, 1.05, 0.88);
+static const float3 CastDark = float3(0.07, 0.125, 0.27), CastPale = float3(1.4, 1.65, 2.05);
 static float CastHere = 0.0;
 
 float CastShare(float2 xz, out float whole)
@@ -866,9 +866,9 @@ float CastDensity(float3 p, float3 q, float dist, float whole, out float local)
     float deep = CastDeep * smoothstep(-0.4, 2.2, cover);
     float stepLong = dist < 0.0 ? FluffLightStep : 25.0 + dist * 0.006;
     float rag = FluffRead(q + 390.0, stepLong, 2400.0, FluffShown(stepLong, 2400.0), false) - 0.3;
-    if (dist >= 0.0 && dist < 15000.0) rag += (0.5 - FluffRead(q, stepLong, 500.0, FluffShown(stepLong, 500.0), true)) * 0.9;
+    if (dist >= 0.0 && dist < 15000.0) rag += (0.5 - FluffRead(q, stepLong, 750.0, FluffShown(stepLong, 750.0), true)) * 0.75;
     if (dist >= 0.0 && dist < 7000.0) rag += (0.5 - FluffRead(q + 150.0, stepLong, 160.0, FluffShown(stepLong, 160.0) * (1.0 - dist / 7000.0), true)) * 0.6;
-    float bottom = CastLowest + sag, frays = saturate(1.0 - cover * 0.7);
+    float bottom = CastLowest + sag, frays = saturate(1.0 - cover);
     float top = bottom + deep * (1.0 + 0.8 * rag * frays);
     bottom = min(bottom + frays * max(rag + 0.1, 0.0) * CastFrays, top - 0.35 * deep);
     float v = saturate(cover * 1.5 + 0.2 - rag * CastRagged * (1.0 - saturate(cover * 0.6)));
