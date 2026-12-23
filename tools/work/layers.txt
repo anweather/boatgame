@@ -87,6 +87,7 @@ Scripts/Sky/CloudFeature.cs      sky
 Scripts/Sky/CirrusCombed.cs       sky
 Scripts/Sky/CirrusGrid.cs        sky
 Scripts/Sky/CirrusWisps.cs       sky
+Scripts/Sky/CloudFields.cs       sky
 Scripts/Sky/CloudFluff.cs        sky
 Scripts/Sky/CloudGold.cs         sky
 Scripts/Sky/CloudNoise.cs        sky

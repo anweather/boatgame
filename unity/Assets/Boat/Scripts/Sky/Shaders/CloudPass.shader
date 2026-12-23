@@ -191,10 +191,9 @@ Shader "Hidden/Boat/Cloud Pass"
                 if (sun.y < 0.06) return 1.0;
                 float3 p = float3(_CloudShadowRect.x + i.uv.x / _CloudShadowRect.z, 2.0, _CloudShadowRect.y + i.uv.y / _CloudShadowRect.z);
                 float depth = 0.0, height = _CloudBase + 80.0, step = 260.0;
-                for (int j = 0; j < 7; j++)
+                [loop] for (int j = 0; j < 7; j++)
                 {
-                    float l, s;
-                    depth += Density(p + sun * ((height - p.y) / sun.y), -1.0, l, s) * step / sun.y;
+                    depth += DensityAlone(p + sun * ((height - p.y) / sun.y), true) * step / sun.y;
                     height += step;
                     step *= 1.55;
                 }
@@ -223,7 +222,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 float3 night = a.air + (_Night.x > 0.001 ? NightGlowAt(d) : 0.0);
                 float4 c = 0.0;
                 int looks = (int)_HazeLine.z;
-                for (int k = 0; k < looks; k++)
+                [loop] for (int k = 0; k < looks; k++)
                     c += CloudsAndRain(d, sun, float2(i.positionCS.x, k), (k + 0.5) / looks, a.air);
                 c /= looks;
                 return float4(SkySeen(a, d, sun, night, c, 1.0, (half3)_HazeGrey.rgb, RainCurtainsOnTheLine(d)), 1.0);
@@ -256,6 +255,36 @@ Shader "Hidden/Boat/Cloud Pass"
                 float4 c = SAMPLE_TEXTURE2D_LOD(_CloudsOver, sampler_CloudsOver, i.uv, 0);
                 float shown = saturate(_CloudSea);
                 return float4(c.rgb * shown, lerp(1.0, c.a, shown));
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Fields"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Fields
+
+            float4 Fields(Varyings i) : SV_Target
+            {
+                float2 xz = i.uv * FieldsSpan;
+                return float4(FootprintsRound(xz * GatherScale + GatherShift, 24000.0), Swells(xz), 0.0);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Wander"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Wander
+
+            float4 Wander(Varyings i) : SV_Target
+            {
+                float2 xz = i.uv * WanderSpan;
+                return float4(float2(Noise2(xz / 24000.0, 0.21), Noise2(xz / 24000.0, 0.71)) - 0.5, BroadWander(xz));
             }
             ENDHLSL
         }
