@@ -1,0 +1,2094 @@
+{
+ "cap-landing": {
+  "voice": "cap",
+  "spots": {
+   "market": [
+    297,
+    188
+   ],
+   "quay": [
+    300,
+    116
+   ],
+   "great": [
+    318,
+    287
+   ],
+   "inn": [
+    289,
+    134
+   ]
+  },
+  "out": [
+   "And yours, nearly."
+  ],
+  "greet": [
+   "You've come in under the caps, then.",
+   "Dry feet? They won't stay so.",
+   "I thought you were a post, and then you waved."
+  ],
+  "greetNoon": [
+   "You're about in the bright. Brave, in a way."
+  ],
+  "greetDusk": [
+   "The glow's found you, I see.",
+   "Evening, or as near as we get to it."
+  ],
+  "leaveNoon": [],
+  "leaveDusk": [
+   "Follow the lamps, more or less."
+  ],
+  "leave": [
+   "I ought to be getting round.",
+   "Well, the caps won't watch themselves."
+  ],
+  "weather": {
+   "noon": [
+    "The bright is up. The glow will be late tonight.",
+    "Clear over the caps, and dry under them, which won't last.",
+    "Too bright for the snails. They'll be cross by evening.",
+    "The caps like a day like this. They go quite pink with it."
+   ],
+   "dusk": [
+    "The glow's coming on, one cap after another.",
+    "A soft evening. You can hear the stems settle.",
+    "Clear sky, so it'll be a bright glow and a cold drip.",
+    "Listen, the caps creak when the warm goes out of them."
+   ]
+  },
+  "at": {
+   "stand": [
+    "I'm waiting for somebody, or they're waiting for me.",
+    "I came out for a jug and stayed for the talk.",
+    "Just keeping the shade company.",
+    "I was on my way somewhere, a little while back.",
+    "Looking up, mostly. One ought to, here."
+   ],
+   "sit": [
+    "I'm sitting this one out.",
+    "This stool grew here. We only flattened the top.",
+    "I sat down to think, and it's gone rather well.",
+    "Sit too long and the moss starts on your boots."
+   ],
+   "work": [
+    "Nearly done, as I was yesterday.",
+    "The spores come down and I sweep them up. They're winning.",
+    "It wants doing, and I was nearest.",
+    "Talk if you like. My hands know the way."
+   ],
+   "walk": [
+    "Just going round. One doesn't go straight, here.",
+    "I'm late for something soft and warm, I think.",
+    "Over a bridge and back. It does the knees good.",
+    "Following my own feet, and they seem sure of it."
+   ],
+   "carry": [
+    "It's lighter than it looks, and I'd like it to stay that way.",
+    "Mushrooms, if anyone asks. More or less.",
+    "Mind out, it slops.",
+    "From one cap to another. It all comes back in the end."
+   ],
+   "old": [
+    "I knew that cap when it was a button.",
+    "I counted forty rings once. Then I sat down.",
+    "They've moved the far cap again. Or it moved itself."
+   ]
+  },
+  "child": [
+   "No.",
+   "No. It's my stick.",
+   "No, and I'm a snail.",
+   "No! I'm hiding. Go round.",
+   "No, I'm not tired. No.",
+   "No. You're standing on the lava.",
+   "No. I found it, so it's mine.",
+   "No, my mother's not in. No.",
+   "No, I didn't lick it.",
+   "No. Snails don't talk to people."
+  ],
+  "asleep": [
+   "Mmh... not that cap... the other...",
+   "...tell the snail I'm out...",
+   "Mm... it was here yesterday..."
+  ],
+  "near": {
+   "the net maker's house": [
+    "The net maker knots so fine you can't see the holes. The eels can."
+   ],
+   "the harbour keeper's house": [
+    "The harbour keeper waves at every boat. Even the tied ones."
+   ],
+   "the eel catcher's house": [
+    "The eel catcher smells of it. One gets fond of it, in a way."
+   ],
+   "the rope mender's house": [
+    "The rope mender talks to the bridges. They seem steadier for it."
+   ],
+   "the crab woman's house": [
+    "The crab woman lost a ring in a pot once. She's been cheerful to crabs since."
+   ],
+   "the pilot's house": [
+    "The pilot can't swim. It isn't talked about."
+   ],
+   "the dyer's house": [
+    "Look at the dyer's hands and you'll know what the market's wearing."
+   ],
+   "the cloth seller's house": [
+    "The cloth seller says it's blue. I'd call it hopeful."
+   ],
+   "the flour seller's house": [
+    "The flour seller sneezes, and half the market goes white."
+   ],
+   "the miller's house": [
+    "The miller hums to the stones. Don't let on that I told you."
+   ],
+   "the bridge walker's house": [
+    "The bridge walker knocks on every board. Some of them knock back."
+   ],
+   "the sieve maker's house": [
+    "The sieve maker threw out a sieve for having holes. We still laugh."
+   ],
+   "the snail herd's house": [
+    "The snail herd set out for market yesterday. He should be there soon."
+   ],
+   "the moss scraper's house": [
+    "The moss scraper's roof is the mossiest in town. There's a lesson there."
+   ],
+   "the ring keeper's house": [
+    "The ring keeper counts the caps at dawn. He's one out, or the wood is."
+   ],
+   "the baker's house": [
+    "The baker's bread has a lid on. It's the mushroom, I expect."
+   ],
+   "the ink maker's house": [
+    "The ink maker writes long letters, and keeps them."
+   ],
+   "the weaver's house": [
+    "The weaver up there wove a door curtain. Now she can't find the door."
+   ],
+   "the counter's house": [
+    "The counter's at odds with the ring keeper. It's by one, every time."
+   ],
+   "the grandmother's house": [
+    "That grandmother has nineteen of them. She calls them all Pim."
+   ],
+   "the young couple's house": [
+    "The young couple argue about the lamp. Then it goes out, and they don't."
+   ],
+   "the gatherer's house": [
+    "The gatherer knows a place. That's all anybody gets out of her."
+   ],
+   "the lantern maker's house": [
+    "The lantern maker sits in the dark at home. He says it's restful."
+   ],
+   "the boat carver's house": [
+    "The boat carver hollows a cap in a day. Then he sits in it for three."
+   ],
+   "the ferryman's hut": [
+    "The ferryman rows standing. It's the seat, he says, not the pride."
+   ],
+   "the rag picker's hut": [
+    "What you lose, the rag picker finds. What he finds, you'd be glad to lose."
+   ],
+   "the brothers' hut": [
+    "The brothers haven't spoken since the eel. It was a very good eel."
+   ],
+   "the ferry girl's hut": [
+    "The ferry girl swears the root hums at night. I've not said no."
+   ],
+   "the harbour master's house": [
+    "The harbour master lives as far from the harbour as one can."
+   ],
+   "the night listener's house": [
+    "The night listener sleeps all day, with a hat on each ear."
+   ],
+   "the puffball farmer's house": [
+    "The puffball farmer walks very softly. You would, too."
+   ],
+   "the spore sower's house": [
+    "The spore sower planted a row. It came up as a ring, as they do."
+   ],
+   "the dye house": [
+    "Don't lean on the dye house. My brother did, and he's still green."
+   ],
+   "the inn": [
+    "The inn's soup changes with the weather. Today I'd have the bread."
+   ]
+  },
+  "say": [
+   "Under a wide cap, keep your voice small.",
+   "The snail knows the stem better than the stem does.",
+   "Every bridge has two ends, and both are someone's.",
+   "A cap that was there yesterday is a guest today.",
+   "Grown light stays home; struck light goes visiting.",
+   "If you smell almonds, go round. If you smell soup, go in.",
+   "Who walks the rings doesn't ask the way."
+  ],
+  "bird": {
+   "3": "The eel people have a new hand in the pink boat. It's very small, and it doesn't row.",
+   "4": "The little caps on the green had a visitor. It hasn't sung a note, and it hasn't left."
+  },
+  "way": "If it's {place} you're after, {legs}.",
+  "side": "It tends to be on your {side}."
+ },
+ "bone-landing": {
+  "voice": "bone",
+  "spots": {
+   "market": [
+    270,
+    193
+   ],
+   "quay": [
+    210,
+    276
+   ],
+   "great": [
+    223,
+    116
+   ],
+   "well": [
+    220,
+    171
+   ],
+   "inn": [
+    234,
+    260
+   ],
+   "sacred": [
+    203,
+    136
+   ]
+  },
+  "out": [
+   "To the cone. So."
+  ],
+  "greet": [
+   "You waved, so. I saw it.",
+   "Out of the wind, then. Good.",
+   "Stand in the lee. So.",
+   "A new face. The bones will know it by dusk."
+  ],
+  "greetNoon": [
+   "The day is up. So are you."
+  ],
+  "greetDusk": [
+   "The lamps are lit. Come in under them."
+  ],
+  "leave": [
+   "The work waits. So.",
+   "I will go back to it."
+  ],
+  "leaveNoon": [],
+  "leaveDusk": [],
+  "weather": {
+   "noon": [
+    "Clean sky. The singer is quiet.",
+    "Clear to the edge. Nothing blows out there yet.",
+    "A drying wind. The kelp is glad of it."
+   ],
+   "dusk": [
+    "The wind goes down with the sun. Then you hear them.",
+    "A clear night coming. The lamps will burn straight.",
+    "Still. On a night like this the ribs sing a little."
+   ]
+  },
+  "at": {
+   "stand": [
+    "I stand here a while each day. So.",
+    "We were speaking of nothing. Slowly.",
+    "I am out of the smoke here.",
+    "I listen. It is most of the work.",
+    "Waiting on the tide. It knows."
+   ],
+   "sit": [
+    "A jaw makes a good bench. It has done its talking.",
+    "I sit. The bench is older than the house.",
+    "My knees tell the weather. They say sit.",
+    "Warm bone, from the sun. Try it."
+   ],
+   "work": [
+    "Scrape, then rest. Then scrape.",
+    "Old bone first. This is old bone.",
+    "It was begun by my mother. It will be done.",
+    "Slow. A quick cut shows for ever."
+   ],
+   "walk": [
+    "Down to the water and back. So.",
+    "To the well, by the long way. It is quieter.",
+    "Walking. The lane pulls you up it.",
+    "I take the lane at its own pace."
+   ],
+   "carry": [
+    "Oil. Walk behind me, not before.",
+    "Water. The well is up, the house is down.",
+    "Heavy. It gets lighter by telling no one."
+   ],
+   "old": [
+    "I carried the lamp when that rib went up.",
+    "I have counted them home for sixty winters.",
+    "The young ones talk fast. The wind taught them."
+   ]
+  },
+  "child": [
+   "No.",
+   "No. I'm a whale.",
+   "No. Whales don't answer.",
+   "No! It's my bone.",
+   "No, I'm not cold. No.",
+   "No. You're too loud.",
+   "No. We're listening.",
+   "No, I can't come down.",
+   "No. Go and ask Oma."
+  ],
+  "asleep": [
+   "Mm... two... three went by...",
+   "...leave the lamp...",
+   "Mmm... old bone first..."
+  ],
+  "near": {
+   "Vir's fish shop": [
+    "Vir sells the fish and tells you its life. Bring bread, you will be there a while."
+   ],
+   "Mago's baleen shop": [
+    "Mago can split a plate thinner than breath. So Mago says."
+   ],
+   "Ravath's oil shop": [
+    "Ravath's lamps are the clearest. She eats in the dark, to save them."
+   ],
+   "Zehovak's bone shop": [
+    "Zehovak will not sell the big comb. Ask, and he puts it further back."
+   ],
+   "the bell woman's": [
+    "The bell woman has not rung it in nine years. She polishes it every day."
+   ],
+   "Peva's inn": [
+    "Peva's broth. Do not ask what is in it, only how long."
+   ],
+   "Lorrin the pilot's": [
+    "Lorrin finds the harbour in fog by the smell of Peva's pot."
+   ],
+   "Kesh the rib-setter's": [
+    "Kesh set that rib alone. He has told us, once a year."
+   ],
+   "the two Halis'": [
+    "Two people named Hali, one door. Call, and see who comes."
+   ],
+   "Sidra the comb cutter's": [
+    "Sidra cuts the teeth by feel. Her own hair is a nest."
+   ],
+   "Orrec the drum maker's": [
+    "Orrec made a drum so quiet that nobody has heard it. He is proud."
+   ],
+   "Goran the net mender's": [
+    "Goran mends nets for people who tear them on purpose. He is good company."
+   ],
+   "Dara the rope twister's": [
+    "Dara walks backwards all day at the rope. She has never seen the sea coming."
+   ],
+   "Wenna the salter's": [
+    "Wenna's hands are white to the wrist. Her tea is terrible."
+   ],
+   "old Ferro's": [
+    "Old Ferro sits facing the wall. The wall is a rib, and he knew it."
+   ],
+   "the lantern maker's": [
+    "The lantern maker lights one for each of us. Yours is not made yet."
+   ],
+   "the story-keeper's": [
+    "The story-keeper knows forty. She tells the same three."
+   ],
+   "the two Wrens'": [
+    "The two Wrens have one coat. You never see them both in winter."
+   ],
+   "Hald the eel catcher's": [
+    "Hald sings to the eels. They come up to complain."
+   ],
+   "Berrin the tooth-puller's": [
+    "Berrin is a gentle man. Nobody visits him twice."
+   ],
+   "Joss the diver's": [
+    "Joss holds his breath while he thinks. It worries people."
+   ],
+   "the kelp raker's": [
+    "The kelp raker's roof is greener than her garden. She rakes that too."
+   ],
+   "Hanno's": [
+    "Hanno says good morning to the sea. He waits for the answer."
+   ],
+   "the lamp-master's": [
+    "The lamp-master counts his lamps at night. His wife's he counts last."
+   ],
+   "the ambergris widow's": [
+    "The ambergris widow smells of the deep. It is worth more than the house."
+   ],
+   "Teyo the ship's master's": [
+    "Teyo is home from the ice. He still ties his spoon down."
+   ],
+   "Tov's hut": [
+    "Tov built on the sand. Each spring he builds on the sand again."
+   ],
+   "the widow Ikva's hut": [
+    "The widow Ikva feeds everybody's cat. There are no cats."
+   ],
+   "Rusk's hut": [
+    "Rusk has one tooth and a good carving knife. He is making another."
+   ]
+  },
+  "say": [
+   "A quiet night tells more than a loud day.",
+   "Every house has its back to the next rib.",
+   "Smoke goes to the tail.",
+   "The gull argues. The bone waits.",
+   "Kelp keeps out the wind, not the cold.",
+   "Put your ear to the big rib. Then do not tell me.",
+   "The Old One came ashore. We came after, and stayed."
+  ],
+  "bird": {
+   "1": "The kelp raker keeps something on her roof, by the smoke. It has not asked to come down.",
+   "4": "There is a small heap of old bone under three thin ribs. One piece of it looks back at you."
+  },
+  "way": "{place}: {legs}.",
+  "side": "On the {side}, so."
+ },
+ "chalk-quarter": {
+  "voice": "chalk",
+  "spots": {
+   "market": [
+    287,
+    311
+   ],
+   "quay": [
+    298,
+    219
+   ],
+   "great": [
+    352,
+    424
+   ],
+   "yard": [
+    354,
+    214
+   ],
+   "inn": [
+    282,
+    223
+   ],
+   "gate": [
+    333,
+    470
+   ]
+  },
+  "out": [
+   "I don't see why not.",
+   "Good of you to come up the street."
+  ],
+  "greet": [
+   "Morning. Or it was, when I started.",
+   "You'll be off a boat, by the walk of you.",
+   "Well. You found us.",
+   "How do. Mind the kerb."
+  ],
+  "greetNoon": [],
+  "greetDusk": [
+   "Evening. That's the day seen to.",
+   "You're in good time for a pot."
+  ],
+  "leave": [
+   "I'd best get on. It won't do itself."
+  ],
+  "leaveNoon": [],
+  "leaveDusk": [
+   "Well. There's a chair at home with my name on it."
+  ],
+  "weather": {
+   "noon": [
+    "Fair. You could shear in it.",
+    "Dry enough. The thatch has stopped steaming.",
+    "It'll hold till supper. The sheep are lying down.",
+    "A drying day. You can see the horse from the quay."
+   ],
+   "dusk": [
+    "Clear night. There'll be a dew on the wool by morning.",
+    "That's a fair sky for tomorrow, I'd say.",
+    "The sun's gone behind the horse. It does that.",
+    "Cool now. You'll want to be on the inn's side of a door."
+   ]
+  },
+  "at": {
+   "stand": [
+    "Just stood. It's underrated.",
+    "I'm giving my opinion of that roof.",
+    "Waiting on the bell. It's never early.",
+    "We're settling the price of wool. It'll take till harvest.",
+    "I came out to look at the weather. It's still there."
+   ],
+   "sit": [
+    "Sat down, and I'll not pretend otherwise.",
+    "This bench is older than the inn. It's had better company.",
+    "I've earned this sit. Ask anyone but my wife.",
+    "There's room, if you don't mind sheep on the coat.",
+    "One pot, I said. This is it, more or less.",
+    "I'm resting my eyes on the harbour."
+   ],
+   "keep": [
+    "Good wool. I'll not say more than that.",
+    "Feel that. That's off the east side, out of the wind.",
+    "Cheese, or a longer cheese. That's the choice.",
+    "I'd not sell you a bad one. I've only the good ones left."
+   ],
+   "squat": [
+    "Bit of chalk in the hinge. There's chalk in everything.",
+    "Down's the easy part. Ask me again about up.",
+    "Just seeing to this before it's a job.",
+    "Flint in the path again. It grows, I swear."
+   ],
+   "walk": [
+    "Up the street. It's always up the street.",
+    "Down to look at the ship, then back to say what's wrong with it.",
+    "Stretching the dog's legs. The dog stayed in.",
+    "I'm walking off a pie."
+   ],
+   "carry": [
+    "It's only as far as the corner. It was only as far as the last one, too.",
+    "Heavier than it was at the bottom."
+   ],
+   "old": [
+    "I scrubbed that horse as a lad. It was smaller.",
+    "I framed the third ship from the left. She leaks sound.",
+    "It was a longer street when I was courting."
+   ]
+  },
+  "child": [
+   "No.",
+   "No. I'm minding the sheep.",
+   "No, I never touched the tar.",
+   "No. It was like that before.",
+   "No! That's my flint.",
+   "No, I shan't wash. I'm chalk all through.",
+   "No. I'm a ship, and I'm not launched."
+  ],
+  "asleep": [
+   "Mm... that's a sound frame...",
+   "...forty-one... forty-two sheep...",
+   "Mmh. Resting my eyes. Just resting..."
+  ],
+  "near": {
+   "the Fleece and Anchor": [
+    "The Fleece waters nothing but the flowers. That's high praise, from me."
+   ],
+   "the fishwife's": [
+    "The fishwife could call a boat in from past the bar. She has."
+   ],
+   "the chandler's": [
+    "The chandler sells you the rope and tells you how to hang it. No charge for that."
+   ],
+   "the cider house": [
+    "Two cups at the cider house and the horse on the hill starts to trot."
+   ],
+   "the cooper's": [
+    "The cooper's barrels don't leak. The cooper does, about everybody's business."
+   ],
+   "the candle maker's": [
+    "The candle maker's in bed by dark. Saves the stock."
+   ],
+   "the baker's": [
+    "The baker's up before the sun and cross about it till noon."
+   ],
+   "the glover's": [
+    "The glover's got cold hands. You'd think, wouldn't you."
+   ],
+   "the tailor's": [
+    "The tailor made me a coat. There's room in it for the winter."
+   ],
+   "the wool grader's": [
+    "The wool grader grades people too. I'm a second, he tells me."
+   ],
+   "the carter's": [
+    "The carter talks to his horse, and she's the one with the sense."
+   ],
+   "the smith's": [
+    "The smith's quiet at home. He says all he has to at the anvil."
+   ],
+   "the herb woman's": [
+    "The herb woman's tea will cure you of asking for tea."
+   ],
+   "the cheesemonger's": [
+    "The cheesemonger's best one walked off the shelf last week. He misses it."
+   ],
+   "the spinner sisters'": [
+    "The spinner sisters haven't cut a thread or a sentence in thirty years."
+   ],
+   "the net maker's": [
+    "The net maker's cat has never paid for a fish. Nor has the net maker."
+   ],
+   "the lamp lighter's": [
+    "The lamp lighter's on time to the minute. We set the bell by him."
+   ],
+   "the ferryman's": [
+    "The ferryman's been across more times than anyone. He says it's much the same there."
+   ],
+   "the sawyer's": [
+    "The sawyer's got nine fingers and a very straight eye."
+   ],
+   "the apprentices'": [
+    "The apprentices built a boat in the loft. It's still in the loft."
+   ],
+   "the caulker's": [
+    "The caulker's deaf as a keel. He says it's the best of the trade."
+   ],
+   "the steam-box man's": [
+    "The steam-box man's the only one here with no creases."
+   ],
+   "the rope walker's": [
+    "The rope walker's done a thousand miles, all of them in that shed."
+   ],
+   "the shearer's": [
+    "The shearer cut my hair once. I was warm till I wasn't."
+   ],
+   "the weaver's": [
+    "The weaver can tell you the sheep by the cloth. She'll use its name."
+   ],
+   "the shepherd's": [
+    "The shepherd says little. The sheep have heard it."
+   ],
+   "the old captain's": [
+    "The old captain's house has a wheel in the parlour. He's kept it on course."
+   ],
+   "the wool merchant's": [
+    "The wool merchant's rich, but he walks like us, uphill."
+   ],
+   "the crabber's": [
+    "The crabber's pots are full and his boots are empty. You can hear him coming."
+   ],
+   "the horse-scourer's": [
+    "The horse-scourer's never satisfied. That's why it's white."
+   ]
+  },
+  "say": [
+   "Flint breaks true or not at all.",
+   "The horse is white because someone scrubs it.",
+   "Measure at the slip, not at the inn.",
+   "Sheep don't rush, and the grass still gets eaten.",
+   "What's built in a day is mended for a year.",
+   "You can see the horse from the sea, and the sea from the horse.",
+   "No good wool off a wet sheep."
+  ],
+  "bird": {
+   "0": "There's a regular at the Fleece who never buys a pot. Sits by the window, and they've not the heart.",
+   "4": "They've something small on a beam, down under the new ship. The framers won't launch till it's moved on."
+  },
+  "way": "For {place}, {legs}.",
+  "side": "It's on your {side}."
+ },
+ "cone-landing": {
+  "voice": "cone",
+  "spots": {
+   "market": [
+    450,
+    371
+   ],
+   "quay": [
+    450,
+    296
+   ],
+   "great": [
+    450,
+    505
+   ],
+   "yard": [
+    394,
+    318
+   ],
+   "inn": [
+    463,
+    373
+   ]
+  },
+  "placeNames": {
+   "market": "the market",
+   "quay": "the mole",
+   "yard": "the slip"
+  },
+  "out": [
+   "And a long one."
+  ],
+  "greet": [
+   "You were read at dawn. You are on time.",
+   "You will want water. It is a steep place.",
+   "A hand raised. So is mine.",
+   "The mountain sees you. It will not mind."
+  ],
+  "greetNoon": [
+   "You will feel the heat by the third flight."
+  ],
+  "greetDusk": [
+   "The lamps will be lit. Then the mountain."
+  ],
+  "leave": [
+   "The work will not do itself.",
+   "I will be wanted above."
+  ],
+  "leaveNoon": [
+   "Be down before the lamps."
+  ],
+  "leaveDusk": [
+   "Count the arches down."
+  ],
+  "weather": {
+   "noon": [
+    "The plume stands. Fair until dusk.",
+    "The smoke goes straight up. So will the kites.",
+    "It will be hot. The steps will be hotter."
+   ],
+   "dusk": [
+    "The plume is red below. It will be a still night.",
+    "The lean is small. Tomorrow will be fair.",
+    "Look up when it is dark. The mountain keeps a light on."
+   ]
+  },
+  "at": {
+   "stand": [
+    "I read the smoke. It is reading me.",
+    "I will rest here. Then the next flight.",
+    "We will talk until the bell. Then we will talk.",
+    "It is level here. We stand where it is level."
+   ],
+   "sit": [
+    "My feet have told me to sit. They will be obeyed.",
+    "I will get up. Not on this wind.",
+    "The wall is warm. It will be warm all night."
+   ],
+   "keep": [
+    "You will want glass. Everyone does.",
+    "Red is dear. Green will do.",
+    "Hold it to the light. You will buy it.",
+    "It floats. It is stone, and it floats."
+   ],
+   "squat": [
+    "This will be mended by the lamps.",
+    "Ash. It will be back tomorrow.",
+    "I will sweep, and it will fall. We understand each other."
+   ],
+   "walk": [
+    "Up. It will be up again after that.",
+    "Down for water, up with it. My legs will be famous.",
+    "I will not stop. I would have to start."
+   ],
+   "carry": [
+    "Glass. You will step aside.",
+    "It will be heavier at the top. It always is.",
+    "Pumice. It looks strong of me."
+   ],
+   "old": [
+    "I have climbed to the fire ten thousand times. It will be once more.",
+    "I read the great lean. They will ask me again."
+   ]
+  },
+  "child": [
+   "No.",
+   "No. It will be my turn again.",
+   "No! I'm lava.",
+   "No, I'm not coming down.",
+   "No. The goat did it.",
+   "No. I'm reading the smoke. It says no.",
+   "No, it isn't hot. Ow. No."
+  ],
+  "asleep": [
+   "Mm... it will... lean...",
+   "...forty steps... forty-one...",
+   "Mmh. Tomorrow. It will be tomorrow..."
+  ],
+  "near": {
+   "Tolik's inn": [
+    "Tolik's soup will be too hot. It will be worth it."
+   ],
+   "Man's bakery": [
+    "Man bakes on the mountain's own heat. He will tell you it is free."
+   ],
+   "Suho's blade shop": [
+    "Suho's knives will cut a shadow. He has two thumbs left, and is careful of them."
+   ],
+   "the bottle seller's": [
+    "The bottle seller will say it is not cracked. It is art."
+   ],
+   "Kes's sulphur shop": [
+    "You will find Kes by the nose. Kes will not notice."
+   ],
+   "the hot spring": [
+    "The spring will take the climb out of you. It will not give it back."
+   ],
+   "the bath keeper's house": [
+    "The bath keeper has not been cold in thirty years. He will tell you so."
+   ],
+   "the glass-blower's house": [
+    "The glass-blower's cheeks are strong. She will win any argument by one breath."
+   ],
+   "the goat leader's house": [
+    "The goats lead. The goat leader will deny it."
+   ],
+   "the dyer's house": [
+    "The dyer will offer you yellow. He has a great deal of yellow."
+   ],
+   "the callers' house": [
+    "The callers will be heard on the mole. They whisper at home, to rest."
+   ],
+   "the vane maker's house": [
+    "The vane maker's own vane sticks. She will mend it, she has said, for years."
+   ],
+   "the drummer's house": [
+    "The drummer practises on the table. His soup will tell you."
+   ],
+   "the healer's house": [
+    "The healer will say climb less. She lives on the sixth street."
+   ],
+   "the kite maker's house": [
+    "The kite maker will not go up himself. We have asked."
+   ],
+   "the old couple's house": [
+    "The old couple race to the top each spring. She will win."
+   ],
+   "the lamplighter's house": [
+    "The lamplighter ends where he starts. Then it will be dark again."
+   ],
+   "the caller's mother's house": [
+    "The caller's mother is louder than the caller. You will hear."
+   ],
+   "the fish loft": [
+    "The fish loft will be full by noon. You will know the hour by the cats."
+   ],
+   "Sak the tuna fisher's hut": [
+    "Sak will show you how long the fish was. Stand back from his arms."
+   ],
+   "the net-maker's hut": [
+    "The net-maker's daughter will marry a potter. He is not told yet."
+   ],
+   "the diver's hut": [
+    "The diver will come up when he is ready. He likes it down there."
+   ],
+   "the stokers' hut": [
+    "The stokers will sleep through anything but quiet."
+   ],
+   "the potters' house": [
+    "The potters' house has no straight shelf. They will say it is the floor."
+   ],
+   "the great glasshouse": [
+    "Look in at the glasshouse door. Your eyebrows will grow back."
+   ]
+  },
+  "say": [
+   "A level street, a steep life.",
+   "Count arches, not steps.",
+   "A goat knows the Stair better than a captain.",
+   "Stone that floats is still stone.",
+   "Seen coming is half met.",
+   "The fire is kept, not made."
+  ],
+  "bird": {
+   "0": "A small red watchman sits out on the mole, on a post. He will not tell you what he is waiting for.",
+   "1": "Someone stands beside the first arch, up where no one stands. It will not come down for bread."
+  },
+  "way": "{place}: {legs}.",
+  "side": "It will be on your {side}."
+ },
+ "giant-landing": {
+  "voice": "giant",
+  "spots": {
+   "market": [
+    213,
+    291
+   ],
+   "quay": [
+    243,
+    100
+   ],
+   "great": [
+    150,
+    266
+   ],
+   "inn": [
+    280,
+    150
+   ],
+   "yard": [
+    318,
+    243
+   ]
+  },
+  "placeNames": {
+   "market": "the market",
+   "yard": "the curing rack"
+  },
+  "out": [
+   "a slow nod with the eyes closed",
+   "Still here?"
+  ],
+  "greet": [
+   "Did you wave? Softly, wasn't it?",
+   "Do you feel it breathe, under your feet?",
+   "Have you walked on anybody before?",
+   "Is that hand for me?"
+  ],
+  "greetNoon": [],
+  "greetDusk": [
+   "Isn't it quiet, now the lamps are out along the girth?"
+  ],
+  "leave": [
+   "Shouldn't I be getting on?",
+   "Won't my knots be wondering where I am?"
+  ],
+  "leaveNoon": [],
+  "leaveDusk": [
+   "Will you go down by the lamps?"
+  ],
+  "weather": {
+   "noon": [
+    "An easy sky, isn't it?",
+    "Isn't it warm? Do you think it feels the sun on its back?",
+    "No wind to speak of, is there? So whose breath is that?"
+   ],
+   "dusk": [
+    "Isn't it cooler? Do you see its breath, out past the brow?",
+    "Would you call that a fair sky for the morning?",
+    "Can you hear how slow it goes, now the wind's down?"
+   ]
+  },
+  "at": {
+   "stand": [
+    "Would you believe I only came out for cord?",
+    "Aren't we just standing, and is that so bad?",
+    "Do you sway with it? You learn to, don't you?",
+    "Is it my turn, or are we only talking?"
+   ],
+   "sit": [
+    "Why stand, when it does the rising for you?",
+    "Won't you sit, and feel it lift?",
+    "Is there a better chair than one that breathes?"
+   ],
+   "work": [
+    "Tight enough to hold, loose enough to be kind?",
+    "Would you hold that end? Or would you rather talk?",
+    "Isn't there always one more knot?",
+    "Shouldn't it be done softly, and then done again?"
+   ],
+   "walk": [
+    "Along the girth and back, before the hour?",
+    "Do you go up when it breathes in? Isn't it easier?",
+    "Am I walking, or is it?"
+   ],
+   "carry": [
+    "Would you mind the corner? It's softer than it looks, but am I?",
+    "Water, from the blowhole? Who else would I ask?",
+    "Is it far, do you think, with this?"
+   ],
+   "old": [
+    "Didn't I tie that one, before you were born?",
+    "Has it ever turned over? Would I be telling you?",
+    "Do you know it hummed, once? Did anybody believe me?"
+   ]
+  },
+  "child": [
+   "No.",
+   "No? No!",
+   "No. I'm not shouting. No.",
+   "No. Would you?",
+   "No, it isn't ticklish. We tried.",
+   "No. It's my rope, isn't it?",
+   "No, I can't stand still. It moves!",
+   "No. Shh."
+  ],
+  "asleep": [
+   "Mm... is it the hour?",
+   "...did it... turn over...?",
+   "Mmh... whose snore was that...?"
+  ],
+  "near": {
+   "the ropewalker's house": [
+    "Doesn't the ropewalker sleep in a hammock, on a rope, over a rope?"
+   ],
+   "the knot maker's house": [
+    "Hasn't the knot maker tied himself in twice this year?"
+   ],
+   "the scale mender's house": [
+    "Did you know the scale mender polishes the one nobody sees?"
+   ],
+   "the drum maker's house": [
+    "What does a drum maker do, in a place where nobody may drum?"
+   ],
+   "the oldest rider's house": [
+    "Hasn't the oldest rider been up here longer than the moss?"
+   ],
+   "the pearl picker's house": [
+    "Would you play cards with the pearl picker? Would you do it twice?"
+   ],
+   "the goat herd's house": [
+    "Are they his goats, or is he their man?"
+   ],
+   "the twins' house": [
+    "Is that one of the twins? Would the twins know?"
+   ],
+   "the diver's house": [
+    "Hasn't the diver seen its foot? Doesn't he go quiet if you ask?"
+   ],
+   "the basket maker's house": [
+    "Didn't the basket maker weave a hat, and wasn't it a basket?"
+   ],
+   "the last house": [
+    "Who would live in the last house? Somebody who likes the sway?"
+   ],
+   "the pilot's house": [
+    "What does a pilot do, when it goes where it likes?"
+   ],
+   "the boat lasher's house": [
+    "Doesn't the boat lasher tie up his own boots, and then the door?"
+   ],
+   "the fishmonger's house": [
+    "Isn't the fishmonger's cat the only one here who shouts?"
+   ],
+   "the harbour watch's house": [
+    "Doesn't the harbour watch call out in a whisper? Who hears him?"
+   ],
+   "the pearl seller's house": [
+    "Is it a pearl, or did she polish a barnacle? Would she say?"
+   ],
+   "the blowhole cook's house": [
+    "Haven't you tried the blowhole cook's eggs? Aren't they done by one breath?"
+   ],
+   "the breath-counter's house": [
+    "Doesn't the breath-counter lose count, and ask it to begin again?"
+   ],
+   "the widow's hut": [
+    "Doesn't the widow sing to it at night? Doesn't it breathe slower after?"
+   ],
+   "the ferry boy's hut": [
+    "Has the ferry boy ever once come back with both oars?"
+   ],
+   "the big family's house": [
+    "How many live in the big family's house? Have they counted?"
+   ],
+   "the inn": [
+    "Aren't the inn's cups half full, so the breath doesn't spill them?"
+   ],
+   "the net mender's house": [
+    "Isn't the net mender's own shirt mostly holes?"
+   ],
+   "the girth-keeper's house": [
+    "Doesn't the girth-keeper say goodnight to every rope, by name?"
+   ],
+   "the scale-gatherer's house": [
+    "Would you ask the scale-gatherer where he got the blue one?"
+   ],
+   "the goat boy's hut": [
+    "Isn't it the goat boy who smells of goat? Or is it the goat?"
+   ]
+  },
+  "say": [
+   "Would you cut the rope you ride on?",
+   "Who shouts on the brow?",
+   "Is a knot ever finished?",
+   "Does the chart know where we are? Do we?",
+   "Does the sea ask the giant which way?",
+   "Which way is downwind on a turning back?",
+   "Would you wake it to ask its name?"
+  ],
+  "bird": {
+   "2": "Who is the pilot's lodger, the little one by the hammock? Does it ever say goodnight?",
+   "4": "Did you count the posts along the gangway, coming up? Doesn't one of them have a beak?"
+  },
+  "way": "Isn't {place} {legs}, on your {side}?",
+  "side": ""
+ },
+ "home-village": {
+  "voice": "home",
+  "spots": {
+   "great": [
+    1288,
+    867
+   ],
+   "quay": [
+    1328,
+    873
+   ],
+   "yard": [
+    1314,
+    853
+   ]
+  },
+  "placeNames": {
+   "yard": "the canoe yard"
+  },
+  "out": [],
+  "greet": [
+   "Ah. A wave.",
+   "You came back.",
+   "Come into the shade.",
+   "You look hungry."
+  ],
+  "greetNoon": [
+   "Hot, yes."
+  ],
+  "greetDusk": [
+   "In time for the fire."
+  ],
+  "leave": [
+   "I should finish this.",
+   "My hands are waiting."
+  ],
+  "leaveNoon": [],
+  "leaveDusk": [
+   "Eat before you sleep."
+  ],
+  "weather": {
+   "noon": [
+    "A good day.",
+    "Clear. The reef is easy to read.",
+    "Hot. The dogs have more sense than we do."
+   ],
+   "dusk": [
+    "The wind sleeps soon.",
+    "A clear night. Look for the bright one over the reef.",
+    "Tomorrow will be good. The birds went in slowly."
+   ]
+  },
+  "at": {
+   "stand": [
+    "Nothing. It is a good thing to be at.",
+    "Looking at the water. It changes.",
+    "I was going to the dock. Then you waved."
+   ],
+   "sit": [
+    "Sitting. You should try it.",
+    "My mother sat here. Same mat, nearly.",
+    "The knot is the easy part. Then there are the others."
+   ],
+   "floor": [
+    "The ground is cooler.",
+    "Sit down. The sand will not mind.",
+    "We are waiting for the pot."
+   ],
+   "squat": [
+    "The fire wants small sticks.",
+    "Fish, then leaf, then stones. Then we wait.",
+    "This one is not cooked. That one is mine."
+   ],
+   "keep": [
+    "Take a look. No one minds.",
+    "Shells for the children. Rope for you.",
+    "This came from far. I forget where."
+   ],
+   "walk": [
+    "Only to the dock.",
+    "Round the village. It does not take long.",
+    "To see if the canoe is still there. It is."
+   ],
+   "carry": [
+    "Water. It was lighter empty.",
+    "Leaves for the roof. Or for the pot.",
+    "Hold this. No? Good, you are wise."
+   ],
+   "old": [
+    "I paddled to three islands. This one is best.",
+    "My knees say rain. My knees lie.",
+    "I had a canoe before that palm."
+   ]
+  },
+  "child": [
+   "No.",
+   "No. It's my crab.",
+   "No! I'm a canoe.",
+   "No, I had my bath. No.",
+   "No. You're it.",
+   "No, I'm not hungry. What is it?"
+  ],
+  "asleep": [
+   "Mm... noon...",
+   "...pull on the left...",
+   "Mmh... later."
+  ],
+  "near": {
+   "the weaver's hut": [
+    "The weaver talks to the thread. It listens better than we do.",
+    "The weaver has begun a sail. She has begun it since last year."
+   ],
+   "the net-mender's hut": [
+    "The net-mender knows every hole by name.",
+    "Tear your net, and see the net-mender smile."
+   ],
+   "the fishers' long house": [
+    "The fishers snore together. In time, almost.",
+    "Nine in the long house, and one good pillow."
+   ],
+   "the young fishers' house": [
+    "The young fishers got up early once. We still speak of it."
+   ],
+   "the boatwright's house": [
+    "The boatwright taps the hull and listens. Then he says no.",
+    "Ask the boatwright how long. Then double it."
+   ],
+   "the old folk's hut": [
+    "The old ones sleep little. They hear everything.",
+    "The old ones won at shells again. They cheat well."
+   ],
+   "the reef fishers' hut": [
+    "The reef fishers walk home on the coral. Feet like bark."
+   ],
+   "the walk-in hut": [
+    "The hut with no door is for whoever comes. That is you."
+   ],
+   "the sail house over the loom": [
+    "The big mat over the loom was a sail. It crossed the sea twice."
+   ]
+  },
+  "say": [
+   "Eat first.",
+   "Leave the small ones.",
+   "The reef was here before us.",
+   "The fire knows who is missing.",
+   "Mend it while it is small.",
+   "Birds mean land."
+  ],
+  "bird": {
+   "2": "Someone small sleeps on the white stones, under the big sail. We step over.",
+   "4": "The canoe on the beach has a passenger. It sits on the float, and never paddles."
+  },
+  "way": "{place}: {legs}.",
+  "side": "Look {side}."
+ },
+ "hulk-landing": {
+  "voice": "hulks",
+  "spots": {
+   "market": [
+    300,
+    300
+   ],
+   "quay": [
+    290,
+    205
+   ],
+   "inn": [
+    277,
+    209
+   ],
+   "yard": [
+    346,
+    212
+   ]
+  },
+  "placeNames": {
+   "quay": "the quay",
+   "market": "the flagship"
+  },
+  "out": [
+   "Holding, and yours?"
+  ],
+  "greet": [
+   "Hands up like that, and you're either drowning or friendly, and which?",
+   "You're new on the planks, and it shows, and welcome.",
+   "A wave for a wave, and that's us square.",
+   "Come aboard, and wipe your feet, and never mind the feet."
+  ],
+  "greetNoon": [],
+  "greetDusk": [
+   "Lanterns are up, and so are you, and what'll you have?"
+  ],
+  "leave": [
+   "Work's calling, and it's got a louder voice than you.",
+   "Off I go, and you stay tied."
+  ],
+  "leaveNoon": [],
+  "leaveDusk": [
+   "Watch the gaps, and follow the lanterns."
+  ],
+  "weather": {
+   "noon": [
+    "Holding fair, and the deck's steady.",
+    "Sun on the tar, and it's soft, and so are your boots by now.",
+    "Flat sea and a dry deck, and I'd not swap it."
+   ],
+   "dusk": [
+    "Wind's gone to bed, and the ropes have stopped talking, nearly.",
+    "Clear night coming, and a slow swell, and you'll sleep like cargo.",
+    "Still as a plank, and every lantern's got its double in the water."
+   ]
+  },
+  "at": {
+   "stand": [
+    "We're swapping lies, and I'm ahead.",
+    "I'm leaning on it, and that's what's holding it up.",
+    "Taking the air, and it's the only thing here with no price.",
+    "I'm waiting on a rope, and the rope's waiting on a man, and he's in the inn.",
+    "Listening to her creak, and she's telling me things.",
+    "I came for a bucket, and stayed for the row next door."
+   ],
+   "walk": [
+    "Down the row and over the gap, and it's the gap that keeps you young.",
+    "I owe a man at that end, so I'm walking to this one.",
+    "Off to see if my hull's still mine, and mostly it is.",
+    "Ship to ship, and never a wet foot, and that's a skill."
+   ],
+   "carry": [
+    "Mind yourself, it's heavy, and it's only half paid for.",
+    "From her hold to that one, and tomorrow back again, and a cut both ways.",
+    "It's a jar, and I'm not saying of what, and you're not asking."
+   ],
+   "old": [
+    "I came in on that wreck, and I was younger, and so was she.",
+    "I've tied every knot you're standing on, and two of them well."
+   ]
+  },
+  "child": [
+   "No.",
+   "No, and you can't make me, and no.",
+   "No! I'm the captain.",
+   "No, and I'll swap you for it.",
+   "No. I never fell in, I jumped."
+  ],
+  "asleep": [
+   "Mm... and a bucket... and that's fair...",
+   "...tie her... and the other one...",
+   "Mmh... not at that price..."
+  ],
+  "near": {
+   "the inn": [
+    "The inn's ale is off a wreck, and so's the inn, and so's the innkeeper."
+   ],
+   "the berth reeve's stern": [
+    "The berth reeve charges by the foot, and he's got big feet, and he measures with them."
+   ],
+   "the lamp trimmer's hull": [
+    "The lamp trimmer's got no eyebrows, and he'll tell you he never did."
+   ],
+   "the oar maker's hull": [
+    "Buy one oar off the oar maker, and you'll go in circles, and back to buy the other."
+   ],
+   "the sail patcher's hull": [
+    "The sail patcher's breeches used to be a topsail, and they still fill in a wind."
+   ],
+   "the wreck finder's stern": [
+    "The wreck finder smiles at storms, and nobody sits by her, and she buys the drinks."
+   ],
+   "the chandler's hull": [
+    "The chandler's scales are honest, and it's his thumb you want to watch."
+   ],
+   "the ferrywoman's stern": [
+    "The ferrywoman takes you over for a song, and she picks the song, and it's long."
+   ],
+   "the figure carver's stern": [
+    "The figure carver carves his wife on every bow, and she's asked for a cut."
+   ],
+   "the lasher's hull": [
+    "The lasher tied his boy to the mast for safety, and the boy's thirty."
+   ],
+   "the net mother's stern": [
+    "The net mother's brought up nine of us, and she'll clip your ear and feed you."
+   ],
+   "the cooper's hull": [
+    "The cooper sleeps in a barrel, and swears it's for the trade."
+   ],
+   "the bell ringer's hull": [
+    "The bell ringer's deaf on one side, and that's the side to owe him money."
+   ],
+   "the pilot's stern": [
+    "The pilot's put two ships on the rocks, and we live in one, so no hard words."
+   ],
+   "the salvage seller's hull": [
+    "The salvage seller sold me my own hat, and it was a fair price."
+   ],
+   "the knot judge's stern": [
+    "The knot judge says a granny's a crime, and he's got one in his own bootlace."
+   ],
+   "the wreck broker's stern": [
+    "The wreck broker's bidding on ships that haven't gone aground yet, and that's nerve."
+   ],
+   "the old captain's stern": [
+    "The old captain still gives the order to sail, and we say aye, and nobody moves."
+   ],
+   "the cook's hull": [
+    "The cook's stew has been going since spring, and it's older than the baby, and it's good."
+   ],
+   "the lantern maker's hull": [
+    "The lantern maker's cat glows a bit, and we don't ask, and it's handy."
+   ],
+   "the caulker's hull": [
+    "The caulker's house leaks, and don't mention it, and bring your own bucket."
+   ],
+   "the widow's half hull": [
+    "The widow's got half a hull and three suitors, and she's holding out for the other half."
+   ],
+   "the twins' half hull": [
+    "The twins split a hull down the middle, and they still argue over the mast."
+   ],
+   "the old pumper's half hull": [
+    "The old pumper pumps in his sleep, and his wife's never once woken up wet."
+   ],
+   "the crab man's half hull": [
+    "The crab man's got a pinch for a handshake, and he comes by it honest."
+   ],
+   "the oakum pickers' half hull": [
+    "The oakum pickers can pick a rope apart, and a reputation, in the same afternoon."
+   ],
+   "the smokehouse": [
+    "You'll smell the smokehouse, and then you'll smell of it, and then you're local."
+   ]
+  },
+  "say": [
+   "Every wreck is somebody's street.",
+   "Lash it before you love it.",
+   "No plank is wasted, only waiting.",
+   "Rope wears where it rubs.",
+   "Fair swap, no sinking.",
+   "What the sea gives, the yard keeps.",
+   "Bow to the swell and you'll never roll."
+  ],
+  "bird": {
+   "0": "There's a small fellow under the fish at the inn, and he's never bought a cup, and he's never left.",
+   "3": "The wreck finder's got a new lodger by her door, and it's on the coiled rope, and it won't swap."
+  },
+  "way": "{place}'s {legs}, and there she lies, {side}.",
+  "side": ""
+ },
+ "rookery-landing": {
+  "voice": "rookery",
+  "spots": {
+   "market": [
+    266,
+    352
+   ],
+   "quay": [
+    284,
+    296
+   ],
+   "great": [
+    398,
+    292
+   ],
+   "well": [
+    224,
+    350
+   ],
+   "inn": [
+    340,
+    322
+   ],
+   "gate": [
+    287,
+    357
+   ]
+  },
+  "out": [
+   "Dusk.",
+   "Down.",
+   "Ship."
+  ],
+  "greet": [
+   "Hand up. Good.",
+   "New boots.",
+   "Louder!",
+   "You. Hat.",
+   "Wind's up. Hello."
+  ],
+  "greetNoon": [],
+  "greetDusk": [
+   "Dusk. Birds in."
+  ],
+  "leave": [
+   "Work.",
+   "Birds. Later."
+  ],
+  "leaveNoon": [],
+  "leaveDusk": [
+   "Home. Now."
+  ],
+  "weather": {
+   "noon": [
+    "Clear. Birds high.",
+    "Good air. Good rope.",
+    "Dry rock. Climb."
+   ],
+   "dusk": [
+    "Clear. Birds home.",
+    "Wind's gone. Listen.",
+    "Cold soon. Door."
+   ]
+  },
+  "at": {
+   "stand": [
+    "Counting. Lost it.",
+    "Watching. Eggs.",
+    "Resting. Knees.",
+    "Shouting. All day.",
+    "Waiting. Lift.",
+    "White hat. Not paint."
+   ],
+   "walk": [
+    "Up. Again.",
+    "Eggs. Round trip.",
+    "Stairs. Only stairs.",
+    "Late. Hungry."
+   ],
+   "carry": [
+    "Eggs! Mind.",
+    "Guano. Stand back.",
+    "Full. Going up."
+   ],
+   "old": [
+    "Forty years. Both legs.",
+    "Climbed it. All.",
+    "Old rope. Holds."
+   ]
+  },
+  "child": [
+   "No.",
+   "No! Mine.",
+   "No. Gull.",
+   "No, no, no.",
+   "No. My egg."
+  ],
+  "asleep": [
+   "Mm... rope...",
+   "...one in five...",
+   "Mmh. Shoo."
+  ],
+  "near": {
+   "the fishmonger": [
+    "Fishmonger. Thief. Good fish."
+   ],
+   "the egg seller": [
+    "Egg seller. Never cracked one."
+   ],
+   "the feather seller": [
+    "Feather seller. Sneezes. Always."
+   ],
+   "the guano trader": [
+    "Guano trader. Rich. Sits alone."
+   ],
+   "the inn": [
+    "Inn. Egg soup. Only egg."
+   ],
+   "the net mender's house": [
+    "Net mender. Blind. Best knots."
+   ],
+   "the bait girl's house": [
+    "Bait girl. Gulls follow."
+   ],
+   "the salter's house": [
+    "Salter. Bad jokes."
+   ],
+   "the old gutter's house": [
+    "Old gutter. Sharp knife. Sharper tongue."
+   ],
+   "the basket weaver's house": [
+    "Basket weaver. Sat in one. Stuck."
+   ],
+   "the sweeper's house": [
+    "Sweeper. Birds win."
+   ],
+   "the climber's house": [
+    "Climber. Talks to puffins."
+   ],
+   "the egg counter's house": [
+    "Egg counter. Dreams in dozens."
+   ],
+   "the oil woman's house": [
+    "Oil woman. Slippery handshake."
+   ],
+   "the grandmother's house": [
+    "Grandmother. Still climbs. Told off."
+   ],
+   "the seven sisters' house": [
+    "Seven sisters. One mirror."
+   ],
+   "the young couple's house": [
+    "Young couple. One hammock."
+   ],
+   "the harbour watcher's house": [
+    "Harbour watcher. Asleep. Usually."
+   ],
+   "the pilot's house": [
+    "Pilot. Whistles in fog."
+   ],
+   "the rat catcher's hut": [
+    "Rat catcher. No rats. Bored."
+   ],
+   "the brothers' hut": [
+    "Brothers. Four. All called Hak."
+   ],
+   "the ferryman's hut": [
+    "Ferryman. Hates water."
+   ],
+   "the dung diggers' hut": [
+    "Dung diggers. Nice people. Upwind."
+   ],
+   "the wrecker's hut": [
+    "Wrecker. Don't ask."
+   ],
+   "the boat girl's hut": [
+    "Boat girl. Beats the lot."
+   ]
+  },
+  "say": [
+   "Test the rail.",
+   "Every bird comes home.",
+   "White on the rock, bread on the table.",
+   "One egg in five.",
+   "Low door, warm bed.",
+   "The skua eats first.",
+   "Shout once."
+  ],
+  "bird": {
+   "1": "High rail. Red bird. No nest. Odd.",
+   "4": "Black rocks. Under the lift. One's got a beak."
+  },
+  "way": "{place}: {legs}.",
+  "side": "{side}."
+ },
+ "salt-quarter": {
+  "voice": "salt",
+  "spots": {
+   "market": [
+    234,
+    216
+   ],
+   "quay": [
+    240,
+    78
+   ],
+   "great": [
+    327,
+    226
+   ],
+   "well": [
+    250,
+    213
+   ],
+   "gate": [
+    240,
+    147
+   ],
+   "inn": [
+    250,
+    205
+   ]
+  },
+  "placeNames": {
+   "gate": "the sea gate",
+   "well": "the sweet cistern",
+   "quay": "the quay"
+  },
+  "out": [
+   "And the pans full.",
+   "Second day of the dry wind."
+  ],
+  "greet": [
+   "One wave. Counted.",
+   "Two feet, both dry. Good.",
+   "One more than yesterday. Welcome.",
+   "You're white to the knee. That's one day here."
+  ],
+  "greetNoon": [
+   "Noon. No shadow to speak of."
+  ],
+  "greetDusk": [
+   "Pink water. That's the day weighed."
+  ],
+  "leave": [
+   "Nine more to rake.",
+   "The count won't wait."
+  ],
+  "leaveNoon": [],
+  "leaveDusk": [
+   "One lamp to a corner. You'll manage."
+  ],
+  "weather": {
+   "noon": [
+    "Dry wind, second day. Pans will whiten.",
+    "No cloud. Four days to a full crust.",
+    "Hot. One hat, one jar, and stay on the shade side."
+   ],
+   "dusk": [
+    "Clear and dry. The pans will skin over by morning.",
+    "The wind stopped at sundown. It does that to the minute.",
+    "Pink sky, pink water. Same measure of each."
+   ]
+  },
+  "at": {
+   "stand": [
+    "Third in the line. There were two of us.",
+    "One hour off. I have used ten minutes.",
+    "I'm checking his count. He's checking mine.",
+    "Standing on the shade side. One pace wide.",
+    "Waiting for one sack. It was promised at noon."
+   ],
+   "sit": [
+    "One bench, two people. Full measure.",
+    "Twelve sacks this morning. Then the bench.",
+    "A salt bench. One inch lower than when I was young."
+   ],
+   "keep": [
+    "One loaf, one cake of salt. Same weight, watch.",
+    "Six dates to the bronze. Not seven.",
+    "Put it on the beam. The beam doesn't smile."
+   ],
+   "work": [
+    "One stroke, one ridge. Four hundred to a pan.",
+    "Rake in, not out. In.",
+    "Two hands wide. Then the next.",
+    "This is the ninth. The tenth is worse."
+   ],
+   "walk": [
+    "Two hundred paces out, two hundred back.",
+    "To the cistern. One jar, no talk.",
+    "Straight on. Every way here is straight on."
+   ],
+   "carry": [
+    "One sack. It was two, then I learned.",
+    "Full. Not one grain over.",
+    "Forty steps more. Thirty-nine."
+   ],
+   "old": [
+    "Sixty years of salt. I'll keep.",
+    "I raked that hill. All of it, twice."
+   ]
+  },
+  "child": [
+   "No.",
+   "No. That's one no. No.",
+   "No, I didn't lick it. Once.",
+   "No! Eight, nine, ten, coming!",
+   "No. It's my square.",
+   "No, I'm not thirsty. No.",
+   "No. You have to hop."
+  ],
+  "asleep": [
+   "Mm... four hundred and six...",
+   "...one more jar...",
+   "Mmh. Light. That's light..."
+  ],
+  "near": {
+   "the gate keeper's": [
+    "The gate keeper has shut it four times in his life. He tells all four."
+   ],
+   "the lamp maker's": [
+    "The lamp maker has nine lamps and lights one."
+   ],
+   "the water steward's": [
+    "The water steward knows what you drank yesterday. Two jars."
+   ],
+   "the old baker's": [
+    "The old baker's loaves weigh one weight. You could build with them."
+   ],
+   "the rope twister's": [
+    "The rope twister has one joke. It's long."
+   ],
+   "the midwife's": [
+    "The midwife has caught two hundred and twelve of us. She calls us by number."
+   ],
+   "the flock reader's": [
+    "The flock reader counts flamingos. They stand on one leg to spoil it."
+   ],
+   "the mat weaver's": [
+    "The mat weaver's own floor is bare. One day, she says."
+   ],
+   "the chief weigher's": [
+    "The chief weigher put his thumb on the beam once. Once."
+   ],
+   "the teacher's": [
+    "The teacher can count to ten thousand. We've heard it."
+   ],
+   "the tile maker's": [
+    "The tile maker sees one crooked tile and walks round it for a year."
+   ],
+   "the date grower's": [
+    "The date grower climbs twelve palms a day. He takes the stairs at home slowly."
+   ],
+   "the salt carver's": [
+    "The salt carver made a swan. It rained one hour."
+   ],
+   "the pan keeper's": [
+    "The pan keeper sleeps with one window open, to hear the water."
+   ],
+   "the barge captain's": [
+    "The barge captain has one speed. You've seen it, and thought she was moored."
+   ],
+   "the crystal master's": [
+    "The crystal master grew one as big as a dog. He gave it a name."
+   ],
+   "the old weigher's": [
+    "The old weigher guesses you by eye. Don't let him tell you."
+   ],
+   "the inn": [
+    "The inn salts the beer. You drink two."
+   ],
+   "the dyer's": [
+    "The dyer makes one colour. It's a good pink."
+   ],
+   "the date seller's": [
+    "The date seller eats one in ten. Look at him, it's more."
+   ],
+   "the market baker's": [
+    "The market baker's up at the third hour. He's asleep in the bread by noon."
+   ],
+   "the drummers'": [
+    "The drummers beat time for the rakers. Four beats, then lunch."
+   ],
+   "the twins'": [
+    "The twins rake one pan from two ends. They meet and don't speak."
+   ],
+   "the singers'": [
+    "The singers know one song of sixty verses. It's one pan long."
+   ],
+   "the salting house": [
+    "Nine tables at the salting house, and one cat that counts as staff."
+   ],
+   "the salt barn": [
+    "The salt barn is full to the ninth beam. The tenth is for owls."
+   ]
+  },
+  "say": [
+   "Count it twice and carry it once.",
+   "Fish waits for no one; salt waits for everyone.",
+   "The beam doesn't know your name.",
+   "White in, white out.",
+   "Walk the dike, not the pan.",
+   "Salt keeps what the sea gives.",
+   "One jar of water buys four of salt."
+  ],
+  "bird": {
+   "0": "The quay has one post too many this year. The small one by the water, with the red breast.",
+   "2": "The salting house has nine tables of fish. One of them has a bird on it that nobody has salted."
+  },
+  "way": "{place}, {paces} paces: {legs}.",
+  "side": "It's on your {side}."
+ },
+ "stilt-quarter": {
+  "voice": "stilt",
+  "spots": {
+   "market": [
+    236,
+    196
+   ],
+   "quay": [
+    222,
+    142
+   ],
+   "great": [
+    207,
+    248
+   ],
+   "inn": [
+    217,
+    156
+   ],
+   "yard": [
+    288,
+    156
+   ],
+   "well": [
+    230,
+    226
+   ]
+  },
+  "placeNames": {
+   "yard": "the canoe yard",
+   "quay": "the quay",
+   "well": "the rain house"
+  },
+  "out": [],
+  "greet": [
+   "Hand up, hand back.",
+   "New feet, old boards.",
+   "You found the ladder, the ladder found you.",
+   "Come up, come up."
+  ],
+  "greetNoon": [
+   "Sun above, sun below."
+  ],
+  "greetDusk": [
+   "Lamps up, lamps under."
+  ],
+  "leave": [
+   "Pot's on, pot's calling.",
+   "Work waits, water waits."
+  ],
+  "leaveNoon": [],
+  "leaveDusk": [
+   "Lamp to lamp, home to home."
+  ],
+  "weather": {
+   "noon": [
+    "Bright water, bright sky.",
+    "Hot boards, cool mud. Pick one, pick quick.",
+    "No wind up here, no wind down there."
+   ],
+   "dusk": [
+    "One moon up, one moon under.",
+    "Quiet sky, loud frogs.",
+    "Light going, tide coming."
+   ]
+  },
+  "at": {
+   "stand": [
+    "Watching the water, watching the watchers.",
+    "Waiting for the tide, waiting for my tea.",
+    "Bit of talk, bit of shade.",
+    "Dropped a spoon, watching for the spoon.",
+    "Leaning on the rail, trusting the rail."
+   ],
+   "sit": [
+    "Feet up, fish up.",
+    "Sit a little, mend a little.",
+    "Good seat, good gossip.",
+    "Up since the tide, down since the tide."
+   ],
+   "keep": [
+    "Fresh in, fresh out.",
+    "One for you, one for the heron.",
+    "Smell that, buy that.",
+    "Crab here, crab there, crab on your boot."
+   ],
+   "walk": [
+    "Over the planks, back over the planks.",
+    "Quick on the boards, slow on the ladder.",
+    "Going round, coming round."
+   ],
+   "carry": [
+    "Full going, empty coming.",
+    "Heavy on the head, light on the feet.",
+    "Mind the basket, mind the crab."
+   ],
+   "swim": [
+    "Warm on top, cold on the toes.",
+    "In for the pot, in for the fun.",
+    "No boots, no trouble."
+   ],
+   "old": [
+    "Old knees, old boards. We creak, we hold.",
+    "I was a ladder-child, now I'm the ladder.",
+    "Same water, new water."
+   ]
+  },
+  "child": [
+   "No.",
+   "No, and no again.",
+   "No! My ladder.",
+   "No splash, no me. No.",
+   "No. I'm a heron.",
+   "No, I didn't push him. He jumped.",
+   "No crab. What crab? No."
+  ],
+  "asleep": [
+   "Mm... tide in... tide...",
+   "...rock a little... rock...",
+   "Mmh. Two lamps... two..."
+  ],
+  "near": {
+   "the inn": [
+    "Sleep at the inn, sway at the inn."
+   ],
+   "the fishmonger's": [
+    "The fishmonger shouts at the fish, the fish shout back."
+   ],
+   "the honey seller's": [
+    "Honey on the counter, bees in the hat."
+   ],
+   "the tanner's": [
+    "Good leather, bad air."
+   ],
+   "the crab seller's": [
+    "The crab seller has nine toes. The crab had one."
+   ],
+   "the net maker's": [
+    "The net maker caught a husband, then let him go to grow."
+   ],
+   "the old mark keeper's": [
+    "The mark keeper cuts the tide on the post, then argues with the post."
+   ],
+   "the candle maker's": [
+    "The candle maker's up at night, the candles are down by morning."
+   ],
+   "the canoe builder's": [
+    "The canoe builder's first one sank. The second one's his roof."
+   ],
+   "the ferry keeper's": [
+    "The ferry goes over, the ferry keeper goes on. And on."
+   ],
+   "the pot hauler's": [
+    "The pot hauler sings low, the pots come high."
+   ],
+   "the hive climber's": [
+    "The hive climber's never stung, never lets us forget."
+   ],
+   "the weaver's": [
+    "The weaver's blue is river blue. Dries brown, dries brown."
+   ],
+   "the crab smoker's": [
+    "Smoke in the crab, smoke in the curtains."
+   ],
+   "the lamp keeper's": [
+    "The lamp keeper lights them all, then trips in the dark."
+   ],
+   "the ropemaker's": [
+    "The ropemaker talks in loops, and round, and round."
+   ],
+   "the basket maker's": [
+    "The basket maker's baby sleeps in one, wears one."
+   ],
+   "the harbour keeper's": [
+    "The harbour keeper greets the boats, his wife greets him. Louder."
+   ],
+   "the midwife's": [
+    "The midwife counts two feet, two hands, then breathes twice."
+   ],
+   "the eldest sister's": [
+    "Three sisters, three houses, one good pan."
+   ],
+   "the youngest sister's": [
+    "The youngest sister has the pan. The eldest is on her way."
+   ],
+   "the canoe mender's": [
+    "The canoe mender loves a hole, and holes love him."
+   ],
+   "the widow's": [
+    "The widow has two chairs, and sweeps under both."
+   ],
+   "the bark cutter's": [
+    "The bark cutter knows the trees, the trees know the bark cutter."
+   ],
+   "the netter's": [
+    "The netter's asleep, the netter's nets aren't."
+   ],
+   "the old man's raft": [
+    "The old man's raft goes up with the tide. He says he does it."
+   ],
+   "the twins' raft": [
+    "Twins on a raft: one leans, one leans back."
+   ],
+   "the pilot's": [
+    "The pilot knows the channel, the channel moves."
+   ],
+   "the letter carver's": [
+    "The letter carver spells it twice, once each way."
+   ],
+   "the shipwright's": [
+    "The shipwright whistles when it fits, hums when it doesn't. Hum, hum."
+   ],
+   "the smokers' long house": [
+    "The smokers' house: you smell it first, you smell it last."
+   ]
+  },
+  "say": [
+   "Mud gives, mud takes.",
+   "Every lamp has a twin; every log has eyes.",
+   "High water carries, low water shows.",
+   "The heron waits, the heron eats.",
+   "Two roofs see what one roof hides.",
+   "A plank laid, a plank owed.",
+   "Still water, still log: stay on the boards."
+  ],
+  "bird": {
+   "0": "Red post, red bird. One was carved, one was planted, both by the landing.",
+   "3": "Market above, somebody below. On the steps to the water, never wet, never dry."
+  },
+  "way": "{place}: {legs}.",
+  "side": "Your {side}, your {side}."
+ }
+}
