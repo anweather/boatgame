@@ -93,10 +93,10 @@ public static class DayPlanner
         for (int thrift = 0; thrift <= f.settings.mostThrift; thrift++)
         {
             var d = Make(f, p, day, sky, stock, thrift);
-            if (d.WalkHours <= MostWalkHours(f, p)) return d;
+            if (d.WalkHours <= MostWalkHours(f, p)) return WalkedTime.Walked(d);
             if (least == null || d.WalkHours < least.WalkHours - 1e-4f) least = d;
         }
-        return least;
+        return WalkedTime.Walked(least);
     }
 
     static PersonDay Make(Folk f, Person p, int day, DaySky sky, Settlement stock, int thrift)
