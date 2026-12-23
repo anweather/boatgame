@@ -1,10 +1,11 @@
-// The sea's own light at night (SeaGlow.cs, -sea-glow, off by default): where the water is torn at this moment (a breaking crest, the surf's front, a hull's, an oar's or a swimmer's stir) it shines blue, a little toward green, and is dark again within about a second. The light is made of points: near the eye single sparks that flash and go out, clustered in shreds along the tear, further off their mean. Fresh foam is lit by it from below and the water round it takes a deep blue halo. It is added to the water's own colour alone: nothing else is lit.
+// The sea's own light at night (SeaGlow.cs, -sea-glow, off by default): where the water is torn at this moment (a breaking crest, the surf's front, a hull's, an oar's or a swimmer's stir) it shines blue, a little toward green, and is dark again within about a second. The light is made of points: near the eye single sparks that flash and go out, clustered in shreds along the tear, further off their mean. Fresh foam is lit by it from below and the water round it takes a deep blue halo. It is added to the water's own colour alone: nothing else is lit. By day the same water, where the plankton are thick, is stained red-brown in rows along the wind (SeaStained), the sign of the night to come.
 #ifndef BOAT_SEA_GLOW_INCLUDED
 #define BOAT_SEA_GLOW_INCLUDED
 
 float4 _SeaGlow;
 
 static const half3 GlowHot = half3(0.13, 0.7, 1.0), GlowBlue = half3(0.012, 0.27, 0.95), GlowDeep = half3(0.004, 0.1, 0.42);
+static const half3 StainAbsorbs = half3(0.06, 0.34, 0.5), StainScatters = half3(0.024, 0.0085, 0.004);
 static const float GlowBright = 0.3, GlowSparkBright = 3.2, GlowHaloBright = 0.05, GlowSparkCell = 0.03, GlowSparkPixels = 5.0, GlowSparksGone = 6.3, GlowFlashes = 1.7;
 
 float GlowNight()
@@ -49,7 +50,7 @@ float GlowShreds(float2 still, float pixel)
     float broad = GlowRidge(at / 1.15), fine = GlowRidge(float2(at.y, -at.x) / 0.43 + 11.0), hair = GlowRidge(at / 0.17 + 5.0);
     float grain = GustNoise(still / 0.045 + bend * 9.0), beside = 1.0 - smoothstep(0.005, 0.025, pixel);
     float close = 1.0 - smoothstep(0.03, 0.12, pixel), near = 1.0 - smoothstep(0.1, 0.4, pixel), whole = 1.0 - smoothstep(0.3, 1.2, pixel);
-    return lerp(0.33, broad * broad, whole) * lerp(0.6, 0.25 + 0.95 * fine, near) * lerp(0.75, 0.45 + 0.8 * hair * hair, close) * lerp(1.0, 0.25 + 0.75 * grain, beside) * 2.2;
+    return lerp(0.6, broad * broad, whole) * lerp(0.6, 0.25 + 0.95 * fine, near) * lerp(0.75, 0.45 + 0.8 * hair * hair, close) * lerp(1.0, 0.25 + 0.75 * grain, beside) * 2.2;
 }
 
 half3 SeaGlowOf(float torn, float round, float2 still, float2 dx, float2 dy, float foam)
@@ -60,6 +61,15 @@ half3 SeaGlowOf(float torn, float round, float2 still, float2 dx, float2 dy, flo
     float strength = clear + under;
     half3 lit = lerp(GlowBlue, GlowHot, saturate(0.75 * strength * strength + 0.3 * under)) * (strength * GlowBright);
     return lit + GlowHot * (sparks * GlowSparkBright * GlowBright) + GlowDeep * (round * GlowHaloBright * 4.0);
+}
+
+void SeaStained(float2 still, inout half3 absorbed, inout half3 scattered)
+{
+    float2 way = normalize(_SeaStreakA.xy + float2(1e-4, 0.0)), rows = float2(dot(still, way), still.y * way.x - still.x * way.y);
+    float broad = GustNoise(still / 210.0 + 7.7), drawn = GustNoise(rows / float2(95.0, 17.0)) * 0.65 + GustNoise(rows / float2(31.0, 5.0) + 23.0) * 0.35;
+    float stain = _SeaGlow.z * (1.0 - _Night.x) * smoothstep(0.42, 0.68, 0.45 * broad + 0.55 * drawn + 0.2 * _SeaGlow.z);
+    absorbed += stain * StainAbsorbs;
+    scattered += stain * StainScatters;
 }
 
 float2 GlowKept(float2 square)

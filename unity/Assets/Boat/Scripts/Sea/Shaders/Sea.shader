@@ -456,6 +456,7 @@ Shader "Boat/Sea"
                 float murk = max(_SeaMurk - 1.0, 0.0);
                 half3 absorbed = half3(0.3, 0.07, 0.045) * _SeaMurk + half3(0.0, 0.01, 0.04) * murk;
                 half3 scattered = half3(0.0015, 0.003, 0.0055) + half3(0.006, 0.006, 0.005) * murk;
+                [branch] if (_SeaGlow.z * (1.0 - _Night.x) > 0.0) SeaStained(input.local.zw + _SeaOrigin.xy, absorbed, scattered);
                 half3 body = _WaterBright * scattered / (absorbed + scattered) * (1.0 - 0.35 * saturate(gust - 1.0)) * (1.0 - 0.3 * max(squall, ruffle));
                 half3 flash = FlashOnWater(p);
                 half3 color = body * (SampleSH(half3(0, 1, 0)) * sqrt(shade) * lerp(1.0, min(cloud, 1.6), 0.55) + sun * light.direction.y * 0.6 + flash * 0.5);

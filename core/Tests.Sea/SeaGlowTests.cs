@@ -23,6 +23,14 @@ public class SeaGlowTests
     }
 
     [Test]
+    public void OnlyThickWaterIsStainedByDay()
+    {
+        Assert.That(SeaGlow.Shown(1f, 0.4f).z, Is.EqualTo(0f));
+        Assert.That(SeaGlow.Shown(0f, 1f).z, Is.EqualTo(0f));
+        Assert.That(SeaGlow.Shown(1f, 0.95f).z, Is.EqualTo(1f));
+    }
+
+    [Test]
     public void AStirsLightIsGoneInAboutASecondAtAnyFrameRate()
     {
         float slow = 1f, fast = 1f;
