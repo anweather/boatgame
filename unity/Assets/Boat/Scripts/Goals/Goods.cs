@@ -47,7 +47,6 @@ public static class Goods
         new GoodKind { id = "cheese", kg = 2f, food = true },
         new GoodKind { id = "honey", kg = 1f, food = true },
         new GoodKind { id = "bread", value = 2, kg = 0.8f, food = true },
-        new GoodKind { id = "fruit", value = 1, kg = 0.5f, food = true },
         new GoodKind { id = "cup", value = 2, kg = 0.3f },
         new GoodKind { id = "lamp", value = 7, kg = 1f },
         new GoodKind { id = "net float", value = 3, kg = 0.5f },
