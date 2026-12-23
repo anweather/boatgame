@@ -29,7 +29,7 @@ public class CloudFeature : ScriptableRendererFeature
     public static bool Still;
     const int TracesInEditor = 32;
     const float MovedTooFar = 2000f;
-    const int LinePass = 3, OverPassIndex = 4;
+    const int LinePass = 3, OverPassIndex = 4, RaysPass = 9;
     public Shader shader;
 
     Material material;
@@ -106,6 +106,13 @@ public class CloudFeature : ScriptableRendererFeature
             cmd.SetKeyword(Rays, rays);
             cmd.SetKeyword(Flash, flash);
             cmd.DrawProcedural(Matrix4x4.identity, material, pass, MeshTopology.Triangles, 3, 1, own);
+        }
+
+        public static void LowSunRays(RasterCommandBuffer cmd, Material material, bool unseen)
+        {
+            if (unseen) cmd.EnableScissorRect(OnePixel);
+            cmd.DrawProcedural(Matrix4x4.identity, material, RaysPass, MeshTopology.Triangles, 3, 1);
+            if (unseen) cmd.DisableScissorRect();
         }
 
         public static void Skybox(IBaseCommandBuffer cmd, bool fromPass, bool rays)
@@ -252,7 +259,9 @@ public class CloudFeature : ScriptableRendererFeature
                         ctx.cmd.SetGlobalFloat(StepsMostId, d.stepsMost);
                         ctx.cmd.SetGlobalVector(SparseId, d.sparse);
                         ctx.cmd.SetGlobalVector(TexelId, d.texel);
+                        if (d.everyMix) Parts.LowSunRays(ctx.cmd, d.material, true);
                         Parts.Draw(ctx.cmd, d.material, 0, null, d.rays, d.flash, d.everyMix);
+                        if (d.rays) Parts.LowSunRays(ctx.cmd, d.material, false);
                     });
                 }
 
