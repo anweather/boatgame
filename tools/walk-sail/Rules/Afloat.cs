@@ -36,6 +36,7 @@ public sealed class Afloat
     public bool turned, ownSheet;
     public float steerHeard, haulHeard;
     public Vector2 cay, home;
+    Vector2 way;
     readonly int seed;
     readonly SeaWeather first;
     int legLaid;
@@ -161,7 +162,8 @@ public sealed class Afloat
         var to = leg == 0 ? home : cay;
         var at = boat.body.position;
         var v = boat.body.velocity;
-        lain = new Vector2(v.x, v.z).magnitude < Lull.Slow ? lain + dt : 0f;
+        way += (new Vector2(v.x, v.z) - way) * (dt / Lull.Steadies);
+        lain = way.magnitude < Lull.Slow ? lain + dt : 0f;
         if (!Lull.Begins(lain, boat.crew.Count > 0, new Vector2(at.x - to.x, at.z - to.y).magnitude)) return;
         turnsFrom = boat.time;
         lain = 0f;
