@@ -84,6 +84,8 @@ public partial class PauseMenu
     static void LiftOntoTheHome(SaveGame save)
     {
         if (Islands.Instance == null) return;
+        var old = OldWorld.For(save.version, Islands.Instance.seed, IslandWorld.Current);
+        if (old != null) Debug.Log("SAVE from before the forest island moved: " + save.Lifted(old.Person, old.Afloat) + " places carried over");
         var lift = HomeLift.For(Islands.Instance.seed, save.homeGrown, IslandWorld.Current);
         if (lift == null) return;
         int moved = save.Lifted(lift.Onto);
