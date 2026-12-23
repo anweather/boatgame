@@ -5,7 +5,7 @@
 #include <string.h>
 
 #define MOST_IMAGES 128
-#define MOST_PASSES 4096
+#define MOST_PASSES 16384
 #define MOST_BINDS 24
 #define MOST_OUTPUTS 4
 #define MOST_PIPELINES 32

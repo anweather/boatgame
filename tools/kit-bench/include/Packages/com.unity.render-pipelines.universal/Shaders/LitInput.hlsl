@@ -32,6 +32,16 @@ float4 _BenchSkyRise;
 float4 _BenchSkyBend;
 float4 _BenchOcclusion;
 float _BenchLayer;
+#define BENCH_CANOPIES 32
+#define BENCH_LAMPS 40
+float4 _BenchCanopies[BENCH_CANOPIES];
+float4 _BenchLamps[BENCH_LAMPS];
+float4 _BenchLampColours[BENCH_LAMPS];
+float4 _BenchCounts;
+float4 _BenchHaze;
+float4 _BenchHigh;
+float4 _BenchLow;
+float4 _BenchGlow;
 
 struct SurfaceData
 {
@@ -232,15 +242,61 @@ half3 GlobalIllumination(BRDFData b, half3 bakedGI, half occlusion, half3 n, hal
     return (bakedGI * b.diffuse + mirrored * lerp(b.specular, b.grazingTerm.xxx, fresnel) / (b.roughness2 + 1.0)) * occlusion;
 }
 
+float BenchSkyOpen(float3 at, float3 n)
+{
+    float open = 1.0;
+    for (int k = 0; k < (int)_BenchCounts.x; k++)
+    {
+        float3 to = _BenchCanopies[k].xyz - at;
+        float r = _BenchCanopies[k].w;
+        if (to.y < 0.05) continue;
+        float d = dot(to.xz, to.xz), h = to.y * to.y, s = h + d + r * r;
+        float hidden = 0.5 * (1.0 - (h + d - r * r) / sqrt(max(s * s - 4.0 * r * r * d, 1e-4)));
+        open *= 1.0 - saturate(hidden);
+    }
+    return lerp(1.0, lerp(_BenchCounts.z, 1.0, open) * lerp(1.0, 0.4, saturate(-n.y)), saturate(_BenchCounts.x));
+}
+
+float3 BenchLampLight(float3 at, float3 n, float3 albedo)
+{
+    float3 sum = 0.0;
+    for (int k = 0; k < (int)_BenchCounts.y; k++)
+    {
+        float3 to = _BenchLamps[k].xyz - at;
+        float d2 = dot(to, to), reach = _BenchLamps[k].w, edge = saturate(1.0 - d2 * d2 / (reach * reach * reach * reach));
+        if (edge <= 0.0) continue;
+        float facing = saturate(dot(n, to / sqrt(max(d2, 1e-4))) * 0.75 + 0.25);
+        sum += _BenchLampColours[k].rgb * (facing * edge * edge / (d2 + 0.35));
+    }
+    return sum * albedo;
+}
+
+half3 BenchSky(float3 way)
+{
+    float up = saturate(way.y), sun = saturate(dot(way, _BenchSunWay.xyz));
+    half3 sky = lerp(_BenchLow.rgb, _BenchHigh.rgb, pow(up, 0.55));
+    return sky + _BenchGlow.rgb * (0.55 * pow(sun, 6.0) * (1.0 - 0.6 * up) + 0.6 * pow(sun, 60.0));
+}
+
+half3 BenchHazed(half3 color, float3 at)
+{
+    float3 to = at - _WorldSpaceCameraPos;
+    float far = _BenchHaze.x > 0.0 ? 1.0 - exp(-max(length(to) - _BenchHaze.y, 0.0) / _BenchHaze.x) : 0.0;
+    float3 level = normalize(float3(to.x, abs(to.y) * 0.25 + 0.001, to.z));
+    return far > 0.0 ? lerp(color, BenchSky(level), far) : color;
+}
+
 half4 UniversalFragmentPBR(InputData i, SurfaceData s)
 {
+    if (_BenchEmission.w > 0.5) return half4(BenchSky(-i.viewDirectionWS), 1.0);
     BRDFData b;
     InitializeBRDFData(s, b);
     AmbientOcclusionFactor ao = CreateAmbientOcclusionFactor(i, s);
     Light sun = GetMainLight(i, half4(1.0, 1.0, 1.0, 1.0), ao);
-    half3 color = GlobalIllumination(b, i.bakedGI, ao.indirectAmbientOcclusion, i.normalWS, i.viewDirectionWS) + s.emission;
+    half3 color = GlobalIllumination(b, i.bakedGI, ao.indirectAmbientOcclusion * BenchSkyOpen(i.positionWS, i.normalWS), i.normalWS, i.viewDirectionWS) + s.emission;
     if (IsMatchingLightLayer(sun.layerMask, GetMeshRenderingLayer())) color += LightingPhysicallyBased(b, b, sun, i.normalWS, i.viewDirectionWS, 0.0, false);
-    return half4(color, s.alpha);
+    color += BenchLampLight(i.positionWS, i.normalWS, b.diffuse) * ao.indirectAmbientOcclusion;
+    return half4(BenchHazed(color, i.positionWS), s.alpha);
 }
 
 #endif

@@ -148,6 +148,7 @@ public static class TestGroundVillages
     {
         [FjordVillage.Key] = new(() => FjordVillage.Settlement(Fjord)),
         [FjordTown.Key] = new(() => FjordTown.Settlement(Town)),
+        [CapLanding.Key] = new(CapLanding.Settlement),
         [CoastalVillage.Key] = new(() => CoastalVillage.Settlement(Coastal)),
         [FieldVillage.Key] = new(() => FieldVillage.Settlement(Field)),
         [ForestVillage.Key] = new(() => ForestVillage.Settlement(ForestPads)),

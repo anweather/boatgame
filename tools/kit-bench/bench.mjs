@@ -11,7 +11,8 @@ const root = resolve(here, '../..');
 const boat = join(root, 'unity/Assets/Boat');
 const build = join(here, 'build');
 const kitShaders = join(boat, 'Scripts/Materials/Shaders');
-const Fine = 2, ShadowSize = 4096, Sun = 1;
+const ShadowSize = 4096, Sun = 1, Canopies = 32, Lamps = 40;
+const Glows = { 'cap.lantern': 0.9, 'cap.glowmoss': 0.42 };
 
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
   if (f.name === 'bin' || f.name === 'obj' || f.name === 'build') return most;
@@ -107,6 +108,19 @@ export function draw(o) {
   }
 }
 
+function shineOf(scene, o, light) {
+  const near = [0, 1, 2].map((i) => scene.eye[i] + 0.3 * (scene.at[i] - scene.eye[i])), from = (p) => Math.hypot(...p.map((v, i) => v - near[i]));
+  const caps = [...(scene.canopies ?? [])].sort((a, b) => from(a.slice(0, 3)) - a[3] - from(b.slice(0, 3)) + b[3]).slice(0, Canopies);
+  const lamps = o.lit ? [...(scene.lamps ?? [])].filter((l) => !(l.look in Glows) || l.size > 0).sort((a, b) => from(a.at) - 6 * a.size - from(b.at) + 6 * b.size).slice(0, Lamps) : [];
+  const high = light.high ?? light.behind, low = light.low ?? light.behind;
+  return {
+    _BenchCanopies: caps.flat(), _BenchLamps: lamps.flatMap((l) => [...l.at, 4 + 7 * l.size]),
+    _BenchLampColours: lamps.flatMap((l) => [...l.colour.map((c) => linear(c) * o.lit * (0.35 + 1.5 * l.size) * (l.look === 'cap.glowmoss' ? 0.8 : 1.5)), 0]),
+    _BenchCounts: [caps.length, lamps.length, o.shade, 0], _BenchHaze: o.haze ? [...o.haze, 0, 0] : [0, 0, 0, 0],
+    _BenchHigh: [...high.map(linear), 0], _BenchLow: [...low.map(linear), 0], _BenchGlow: [...(light.glow ?? [0, 0, 0]).map(linear), 0],
+  };
+}
+
 function drawn(o, folder) {
   const began = Date.now(), clock = {};
   const lap = (name, since) => (clock[name] = (Date.now() - since) / 1000);
@@ -140,12 +154,13 @@ function drawn(o, folder) {
     return picture ? (paintings[picture] ??= Object.assign(painting(readPng(readFileSync(picture)), { firstRowOnTop: true }), { name: `painting${Object.keys(paintings).length}` })) : null;
   };
   const skins = kit.things.map((thing) => thing.skins.map((skin) => {
+    const glow = o.lit ? (Glows[Object.keys(Glows).find((k) => skin.look.startsWith(k))] ?? 0) * o.lit : 0;
     const material = laid[skin.paint] ?? laid.Stone, painted = paintingOf(skin), missing = skin.painting === 'checker';
     const own = skin.painting === 'straw' || missing ? skin.colour.map(linear) : under(skin.colour, painted ? painted.mean : [1, 1, 1]);
     return {
       draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: !skin.twoSided && material.cull && skin.painting !== 'straw' },
       base: painted?.name ?? 'white',
-      globals: { _BaseColor: [...own, 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : [0, 0, 0] },
+      globals: { _BaseColor: [...own, 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : own.map((c) => c * glow) },
     };
   }));
   for (const p of Object.values(paintings)) texture(p.name, p, 'repeat', p.name === 'straw' ? 'nearest' : 'linear');
@@ -163,7 +178,15 @@ function drawn(o, folder) {
   writeFileSync(join(folder, 'stage-triangles.bin'), Buffer.from(new Uint32Array(stages.triangles).buffer));
   seq.lines.push('mesh kit vertices.bin triangles.bin', 'mesh stage stage-vertices.bin stage-triangles.bin');
 
+  const shone = o.scene ? shineOf(kit.scene, o, light) : {};
+  if (o.scene) {
+    const { vertices, triangles } = box([-1500, -900, -1500].map((v, i) => v + kit.scene.eye[i]), [1500, 1500, 1500].map((v, i) => v + kit.scene.eye[i]));
+    writeFileSync(join(folder, 'sky-vertices.bin'), Buffer.from(new Float32Array(vertices).buffer));
+    writeFileSync(join(folder, 'sky-triangles.bin'), Buffer.from(new Uint32Array(triangles).buffer));
+    seq.lines.push('mesh sky sky-vertices.bin sky-triangles.bin');
+  }
   const steady = {
+    ...shone,
     _BaseMap_ST: [1, 1, 0, 0], _Surface: 0, _PatchOn: 0, _PatchCells: [1, 1, 1, 0], _KitGroundOn: 0, _KitRooms: 0, _KitIndoorShades: [...kit.indoorShades, 0],
     _BenchSunWay: [...sun, 0], _BenchSunLight: [...light.sunColour.map((c) => linear(c) * light.sunStrength), Sun],
     _BenchSkyMean: sky.mean, _BenchSkyRise: sky.rise, _BenchSkyBend: sky.bend, _BenchEmission: [0, 0, 0],
@@ -177,14 +200,14 @@ function drawn(o, folder) {
       if (made) return;
       made = true;
       seq.lines.push(`depth ${name} ${ShadowSize} ${ShadowSize}`);
-      for (const s of [...skins[i], ...staged[i].slice(kit.scene ? 0 : 1)]) seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene ? [-1.2 * seen.texel, -0.75 * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, draw: s.draw });
+      for (const s of [...skins[i], ...staged[i].slice(kit.scene ? 0 : 1)]) seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene || o.smooth ? [-1.2 * seen.texel, -0.75 * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, draw: s.draw });
     };
     return { name, map: seen.map, cast };
   });
   const framed = (thing) => [thing.lo, o.figure ? [thing.hi[0] + 1, Math.max(thing.hi[1], 1.8), thing.hi[2]] : thing.hi];
   const sizes = new Set();
   const scene = (view, i, name) => {
-    const [w, h] = [view.width * Fine, view.height * Fine], size = `${w}x${h}`;
+    const [w, h] = [view.width * o.fine, view.height * o.fine], size = `${w}x${h}`;
     if (!sizes.has(size)) {
       sizes.add(size);
       seq.target(`lit${size}`, w, h);
@@ -207,6 +230,10 @@ function drawn(o, folder) {
       globals: { ...eye, ...s.globals }, outputs: [`lit${size}`], depth: deep, draw: s.draw, wipe: k ? [] : [[`lit${size}`, behind], [deep, [0, 0, 0, 0]]],
       images: { _BaseMap: s.base, _MainLightShadowmapTexture: shadows[i].name, _ScreenSpaceOcclusionTexture: `smooth${size}` },
     }));
+    if (o.scene) seq.step('kit.vert.spv', 'kit', reflects.kit, {
+      globals: { ...eye, _BaseColor: [0, 0, 0, 1], _Smoothness: 0, _BenchLayer: 0, _BenchEmission: [0, 0, 0, 1] }, outputs: [`lit${size}`], depth: deep, draw: { mesh: 'sky', first: 0, count: 36, cull: false }, wipe: [],
+      images: { _BaseMap: 'white', _MainLightShadowmapTexture: shadows[i].name, _ScreenSpaceOcclusionTexture: `smooth${size}` },
+    });
     seq.target(name, view.width, view.height);
     seq.step('tone.vert.spv', 'tone', reflects.tone, { globals: toneNumbers(readFileSync(join(boat, 'Scripts/Sky/ToneCurve.cs'), 'utf8')), outputs: [name], images: { _BlitTexture: `lit${size}` } });
     seq.lines.push(`save ${name} ${name}.f32`);
@@ -266,10 +293,11 @@ function drawn(o, folder) {
 const usage = `usage, from the repository's root:
   node tools/kit-bench/bench.mjs draw <city | village:<key>> "<type>" <folder>
        [--furniture] [--count 4] [--variants a,b,c] [--seed 13] [--which 1] [--sunk metres]
-       [--views street,right,back,left,corner] [--no-sheet] [--no-figure] [--no-occlusion] [--size 1280x720] [--fov 40]
+       [--views street,right,back,left,corner] [--no-sheet] [--no-figure] [--no-occlusion] [--size 1280x720] [--fov 40] [--smooth (grown skins: more shadow bias)]
        [--eye x,y,z --at x,y,z] [--sun high,from] [--sun-strength 1.6] [--sun-colour r,g,b] [--sky r,g,b] [--side r,g,b]
        [--ground r,g,b] [--behind r,g,b] [--set _Name=a,b,c] [--keep]
   node tools/kit-bench/bench.mjs scene <settlement key> <name> <folder> --eye x,up,z --at x,up,z [--figure x,z[,up] ...] [--reach metres]
+       [--lit 1 (its lamps and what glows)] [--shade 0.22 (the least of the sky under a cap)] [--haze metres,from] [--high r,g,b --low r,g,b --glow r,g,b (the sky)] [--fine 1 (a draft)]
        [--size] [--fov] [--sun] and the rest of the light: a whole settlement on its ground (x, z the ground's metres, up from the ground or water)
   node tools/kit-bench/bench.mjs beside <ours.png> <kept picture> <out.png> [--part left,top,right,bottom] [--kept-part left,top,right,bottom]
        (the parts as shares of each picture, 0 to 1)`;
@@ -306,7 +334,7 @@ export function options(args) {
   const light = {};
   const sun = numbers('sun', 2);
   if (sun) [light.sunHigh, light.sunFrom] = sun;
-  for (const [name, key] of [['sun-colour', 'sunColour'], ['sky', 'sky'], ['side', 'side'], ['ground', 'ground'], ['behind', 'behind']]) {
+  for (const [name, key] of [['sun-colour', 'sunColour'], ['sky', 'sky'], ['side', 'side'], ['ground', 'ground'], ['behind', 'behind'], ['high', 'high'], ['low', 'low'], ['glow', 'glow']]) {
     const v = numbers(name, 3);
     if (v) light[key] = v;
   }
@@ -314,12 +342,13 @@ export function options(args) {
   if (strength) [light.sunStrength] = strength;
   const eye = numbers('eye', 3), at = numbers('at', 3);
   if (!eye !== !at) throw new Error('--eye and --at go together');
+  const lit = numbers('lit', 1)?.[0] ?? 0, shade = numbers('shade', 1)?.[0] ?? 0.22, haze = numbers('haze', 2), fine = numbers('fine', 1)?.[0] ?? 2;
   const sets = {};
   for (let s = value('set'); s; s = value('set')) sets[s.split('=')[0]] = s.split('=')[1].split(',').map(Number);
   const o = {
     furniture: flag('furniture'), sheet: !flag('no-sheet'), figure: !flag('no-figure'), occlusion: !flag('no-occlusion'), keep: flag('keep'),
     count: numbers('count', 1)?.[0] ?? 4, variants: value('variants'), seed: numbers('seed', 1)?.[0] ?? 13, sunk: numbers('sunk', 1)?.[0] ?? 0, which: (numbers('which', 1)?.[0] ?? 1) - 1,
-    views: value('views')?.split(',') ?? (eye ? ['given'] : [...sides, 'corner']), size: value('size')?.split('x').map(Number) ?? [1280, 720], fov: numbers('fov', 1)?.[0], eye, at, light, sets,
+    views: value('views')?.split(',') ?? (eye ? ['given'] : [...sides, 'corner']), size: value('size')?.split('x').map(Number) ?? [1280, 720], fov: numbers('fov', 1)?.[0], eye, at, light, sets, lit, shade, haze, fine, smooth: flag('smooth'),
   };
   if (o.size.length !== 2 || o.size.some((n) => !(n > 0))) throw new Error('--size is <width>x<height>');
   const unknown = rest.find((r) => r.startsWith('--'));
