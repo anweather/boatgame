@@ -14,8 +14,8 @@ weather: the sky writes the air's inputs, every shader reads the air through `Ai
   the golden views (`node tools/check/golden.mjs take`, `compare`) and the horizon set's guards (`node tools/check/guards.mjs
   horizon-black horizon-flat horizon-haze horizon-near horizon-block`).
 - **Gotchas:** a rename or move of `Air.hlsl` breaks every include of it; a shader that will not compile draws magenta and
-  says nothing (ask `ShaderUtil.GetShaderMessages`); the numbers typed in both the haze and the sky's shaders are held equal
-  by the lint (F25).
+  says nothing (ask `ShaderUtil.GetShaderMessages`); a number typed in both the haze and the sky's shaders fails
+  the lint (F25: the haze is the sky's own sum, never a copy).
 - **The atmosphere's tables (`Atmosphere`):** heights in km; the transmittance in Bruneton's parametrisation (fine near
   the horizon), multiple scattering as Hillaire's (eq. 5-10: second-order light from every direction, taken as isotropic,
   summed as a geometric series) over a Fibonacci lattice of directions (fixed, no chance).

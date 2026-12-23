@@ -8,7 +8,7 @@ The far field (R19): the world's shape and bend (`IWorldShape`), the far islands
   ice's own module above the sea since R38 (`../Ice/`). `IslandsSeen` (R40): the islands as the far view, the sky and the sea
   read them, each an `IslandSeen` (its centre, size, kind, tall land, grown home, extent as `IslandBounds`, height and shape,
   trees and palms), filled by the game with its islands' plan (`Play/PlanFacesFilled.cs`); the far view, the sky and the sea
-  name nothing of the islands' plan (`core/Tests.Free` builds them on the world and the air alone).
+  name nothing of the islands' plan (`core/Tests.Integration.Free` builds them on the world and the air alone).
 - **Faces' rules (R31):** **Lifecycle (R31):** each play session begins with the faces reset (`Reset`, `SubsystemRegistration`) and the game fills them once its assemblies load (`Fill`, `AfterAssembliesLoaded`), before any scene or `BeforeSceneLoad` code; the Editor fills them as it loads (`InitializeOnLoadMethod`); `Filled` says whether they are. A test that fills them with its own resets them after and fills the game's again (`SeaFacesFilled.Fill()`, `LandFacesFilled.Fill()`); `Play/Tests/FacesLifecycleTests` holds it. **Unfilled:** the islands (and `IslandsSeen`) throw, naming the filler (far shapes made for the wrong
   seed would be wrong, not empty); the water over the eye is null while no eye is under water, its real empty answer,
   set and cleared by the sea's `Underwater` and cleared by the reset.

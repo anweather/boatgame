@@ -3,8 +3,8 @@
 ## As a module (R25)
 
 - **Is:** `Boat.Life` (R20): birds, fish, the reef, fishing. Not their shapes (`../Look/`).
-- **Faces:** `FishingGrounds`; the swimmer found by the crew's face (`Crews.Here`). **May reference:** `Boat.World`, `LandPlan`, `Sky`, `Sea`, `Look`, `Land`, `Patches` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** `Shaders/Reef.shader` (the birds' and fish's are the look's). **Tests:** `core/Tests.Life/` (4 files), its Unity tests in `Tests/`, its own test assembly `Boat.Life.Tests` (R26): `BirdTests`, `CryTests`, `FishTests`. **Scene part:** `Editor/LifePart.cs`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
+- **Faces:** `FishingGrounds`; the swimmer found by the crew's face (`Crews.Here`). **May reference:** `Boat.World`, `LandPlan`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Patches`, `BoatPlan` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Shaders:** `Shaders/Reef.shader` (the birds' and fish's are the look's). **Tests:** `core/Tests.Life/`, its Unity tests in `Tests/`, its own test assembly `Boat.Life.Tests` (R26): `BirdTests`, `CryTests`, `FishTests`. **Scene part:** `Editor/LifePart.cs`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`; the golden views. The rest of this file is its detail and its gotchas.
 
 Code in `Assets/Boat/Scripts/Life/`, shapes in `Scripts/Look/`. The decision:

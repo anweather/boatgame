@@ -22,10 +22,10 @@ and Keys pages), `PauseMenuSettings.cs` (the Settings rows), `PauseMenuStart.cs`
   `MenuRows.Open` (World), which the player reads to keep its hands off the game while the menu is open; a module adds
   a row to the Debug page through `MenuRows.Debug` and to its Advanced page through `MenuRows.Advanced` (the frame meter,
   `Measure/FrameMeter`), never named here. **May reference:** `Boat.World`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`,
-  `Sea`, `Look`, `Land`, `Life`, `Boats`, `Player`, `Sound`, `Patches`, `Chart`, `IslandMaker`, `City`, `CityScene`,
+  `Sea`, `Ice`, `Look`, `Land`, `Life`, `Boats`, `Player`, `Sound`, `Patches`, `Chart`, `IslandMaker`, `City`, `CityScene`,
   `BoatPlan`; the Input System and URP (`SettingsApplied`); never `Boat.Net` (the map turned at the network in R23: the
   network uses the menu).
-- **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Menu.Tests` (R26): `MarksTests`; its core tests in `core/Tests.Menu/` (`MenuWordsTests`: the words that change with what the player does, `MenuWords`).
+- **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Menu.Tests` (R26): `MarksTests`, `MenuHoldTests`, `SmoothingTests`; its core tests in `core/Tests.Menu/` (`MenuWordsTests`: the words that change with what the player does, `MenuWords`).
   **Scene part:** none of its own: the helm's part (`Editor/HelmPart.cs`, the Editor's) puts the menu, the panel and
   the measurers on the helm.
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`, `node tools/check/tests.mjs
