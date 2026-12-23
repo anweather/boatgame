@@ -177,6 +177,8 @@ public sealed class HulkRoom
         return false;
     }
 
+    public bool Hides(Vector2 p, float over) => placed.Any(q => floor + q.thing.high > over && Mathf.Abs(Vector2.Dot(p - q.On(0f, q.thing.deep * 0.5f), q.Along)) < q.thing.wide * 0.5f + 0.2f && Mathf.Abs(Vector2.Dot(p - q.On(0f, q.thing.deep * 0.5f), q.In)) < q.thing.deep * 0.5f + 0.45f);
+
     public IEnumerable<string> Unreached()
     {
         var seen = Walked();

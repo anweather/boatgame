@@ -215,7 +215,7 @@ public static class StiltQuarter
         Hut(33f, -1, "the last raft", 5, true, 4.3f, 4.8f, 2.4f);
 
         var shell = p.Way(ShellWalk);
-        House(ShellWalk, new(169.4f, 171.6f), -1, "pilot", "the pilot's", 6f, 8.6f, true, false, Standing.High, 4);
+        House(ShellWalk, new(169.4f, 171.6f), -1, "pilot", "the pilot's", 5.6f, 8.6f, true, false, Standing.High, 4);
         House(ShellWalk, new(168.6f, 162.2f), -1, "letter carver", "the letter carver's", 7.2f, 7.4f, false, true, Standing.High, 4);
         House(ShellWalk, new(169.4f, 153.8f), -1, "watch keeper", "the watch keeper's", 5.2f, 7.8f, false, false, Standing.High, 4, true);
         Works(shell, new(182.4f, 144.8f), -1, StiltTownKit.Watch, "watch", "the watch", 5.4f, 5.6f, 8.6f, 4.6f, 0, Standing.High);

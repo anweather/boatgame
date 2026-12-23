@@ -222,6 +222,7 @@ public static class CapLandingWorks
         Trap(g, new Vector3(5.9f, top, 1.7f), -40f, 5);
         Coil(g, new Vector3(-3.6f, top, 1.2f), 0.42f);
         Coil(g, new Vector3(1.7f, top, 9f), 0.36f);
+        r.Begin(KitPart.Post, Tuff);
         for (int s = 0; s < 6; s++) r.Box(Tuff, new Vector3(6.98f, top - 0.32f - 0.3f * s, 2.8f), new Vector3(7.3f, top - 0.2f - 0.3f * s, 3.7f));
         return r;
     }

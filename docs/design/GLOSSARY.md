@@ -2931,3 +2931,6 @@ and the sailing word follows once in brackets.
   stone channel beside the main street; the **mould loft** the shipyard's long upper room, on whose white floor a ship's ribs are
   drawn at full size; the **sheer legs** the two great spars lashed at the head that lift her timbers; **the white horse** the
   figure cut through the turf to the chalk on the hill, which sailors steer by, and a **scourer** one of those who keep it white.
+**First walk**
+: A stranger's first quarter of an hour in a town: from the quay to its great building, its best room and its highest place, and back another way
+  (`tools/kit-bench/walks/<town>.json`, `docs/design/studies/walked/`). Every leg of it is proved by a body that walks the town as drawn.

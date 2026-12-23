@@ -80,6 +80,8 @@ street,right,back,left,corner`, `--no-sheet`, `--no-figure`, `--sunk 1` (the gro
 bias, for grown skins), `--behind r,g,b`, and `--eye`, `--at` in the plot's metres.
 
 Cloth lets the sun through by its look: one table, `through` in `bench.mjs`, which `raft.mjs` reads too.
+- `walks/<town>.json`: a town's first walk, its `takes` of `places` (`name`, `at` x and z, `up`, `level` when `up` is from the sea and not the floor, `home` when both are in a
+  building's own frame, `stay` seconds, `say`) and `looks` (from place `from`, the eyes rest on `to`); `dotnet run --project core/Islands -c Release -- route <file>` proves every leg.
 
 ## Adding a place
 

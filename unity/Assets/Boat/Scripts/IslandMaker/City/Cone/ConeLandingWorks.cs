@@ -281,7 +281,7 @@ public static class ConeLandingWorks
     static void Faces(SettlementPlan plan, int k)
     {
         float r = ConeLandingGround.Backs[k];
-        foreach (var (a, b) in Clear(-88f, 88f, 4.6f, s => Built(k, s) || Behind(k, s)))
+        foreach (var (a, b) in Clear(-88f, 88f, 4.6f, s => Built(k, s) || Behind(k, s) || k == 6 && Mathf.Abs(s) < ConeLandingGround.FlightHalf))
         {
             float mid = (a + b) * 0.5f;
             int seed = k * 97 + Mathf.RoundToInt(mid * 3f);

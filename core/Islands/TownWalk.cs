@@ -344,6 +344,91 @@ public sealed class TownWalk
         }
     }
 
+    const float Leans = 0.6f;
+
+    (int x, int z, int span)? Near(Vector3 at, float within, float up)
+    {
+        (int, int, int)? best = null;
+        float least = float.MaxValue;
+        int cx = Of(at.x), cz = Of(at.z), r = Mathf.CeilToInt(within / Cell);
+        for (int x = cx - r; x <= cx + r; x++)
+            for (int z = cz - r; z <= cz + r; z++)
+            {
+                var t = At(x, z);
+                if (t == null) continue;
+                int c = Within(x, z);
+                for (int k = t.first[c] - 1; k < t.first[c + 1]; k++)
+                {
+                    int span = k < t.first[c] ? Bare : k;
+                    float y = span == Bare ? t.ground[c] : t.hi[span];
+                    if (!Took(t, c, span) || Mathf.Abs(y - at.y) > up) continue;
+                    float off = new Vector2((x - cx) * Cell, (z - cz) * Cell).magnitude + Mathf.Abs(y - at.y);
+                    if (off < least) (best, least) = ((x, z, span), off);
+                }
+            }
+        return least <= within + up ? best : null;
+    }
+
+    Vector3 Of((int x, int z, int span) c)
+    {
+        var t = At(c.x, c.z);
+        return new Vector3((c.x + 0.5f) * Cell, c.span == Bare ? t.ground[Within(c.x, c.z)] : t.hi[c.span], (c.z + 0.5f) * Cell);
+    }
+
+    public List<Vector3> Way(Vector3 from, Vector3 to, IReadOnlyList<(Vector3 foot, Vector3 head)> ladders, float within = 0.6f, float up = 0.4f, float most = float.MaxValue)
+    {
+        if (Near(from, within, up) is not { } a || Near(to, within, up) is not { } b) return null;
+        var links = new Dictionary<(int, int, int), List<(int, int, int)>>();
+        foreach (var (foot, head) in ladders)
+        {
+            if (Near(foot, 0.75f, 0.9f) is not { } f || Near(head, 0.75f, 0.55f) is not { } h) continue;
+            foreach (var (p, q) in new[] { (f, h), (h, f) })
+            {
+                if (!links.TryGetValue(p, out var l)) links[p] = l = new List<(int, int, int)>();
+                l.Add(q);
+            }
+        }
+        var cost = new Dictionary<(int, int, int), float> { [a] = 0f };
+        var came = new Dictionary<(int, int, int), (int, int, int)>();
+        var todo = new PriorityQueue<(int x, int z, int span), float>();
+        var goal = Of(b);
+        todo.Enqueue(a, 0f);
+        while (todo.Count > 0)
+        {
+            var c = todo.Dequeue();
+            if (c == b) break;
+            float so = cost[c];
+            var here = Of(c);
+            void Go((int x, int z, int span) n, float more)
+            {
+                if (so + more > most || cost.TryGetValue(n, out float had) && had <= so + more) return;
+                cost[n] = so + more;
+                came[n] = c;
+                var p = Of(n);
+                todo.Enqueue(n, so + more + Leans * new Vector2(p.x - goal.x, p.z - goal.z).magnitude);
+            }
+            if (links.TryGetValue(c, out var far)) foreach (var n in far) Go(n, 2f * Vector3.Distance(here, Of(n)));
+            foreach (var (dx, dz) in Round)
+            {
+                var t = At(c.x + dx, c.z + dz);
+                if (t == null) continue;
+                int k = Within(c.x + dx, c.z + dz);
+                if (t.groundReached[k] && Math.Abs(t.ground[k] - here.y) <= (c.span == Bare ? Cell * Steepest * 1.1f : Step)) Go((c.x + dx, c.z + dz, Bare), Cell);
+                for (int i = t.first[k]; i < t.first[k + 1]; i++)
+                    if (t.reached[i] && Math.Abs(t.hi[i] - here.y) <= Step) Go((c.x + dx, c.z + dz, i), Cell + 0.5f * Math.Abs(t.hi[i] - here.y));
+            }
+        }
+        if (!cost.ContainsKey(b)) return null;
+        var way = new List<Vector3>();
+        for (var c = b; ; c = came[c])
+        {
+            way.Add(Of(c));
+            if (c == a) break;
+        }
+        way.Reverse();
+        return way;
+    }
+
     public readonly struct Spot
     {
         public readonly Vector3 at;

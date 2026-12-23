@@ -57,7 +57,7 @@ public sealed class KitStorey
     public readonly List<Vector3> doors = new();
     public readonly List<(Vector3 at, float size, string look)> windows = new(), small = new();
     public Vector3? fire, lamp, flame;
-    public float fireMost = float.MaxValue;
+    public float fireMost = float.MaxValue, underfoot;
     public bool faces;
     public readonly List<(string what, Vector3 at)> stands = new();
     public readonly List<string> wanting = new();
@@ -77,10 +77,12 @@ public sealed class KitStorey
 public sealed class KitClimb
 {
     public readonly string what;
+    public readonly bool crawled;
     public readonly List<Vector3> treads = new();
 
-    public KitClimb(string what, IEnumerable<Vector3> treads)
+    public KitClimb(string what, IEnumerable<Vector3> treads, bool crawled = false)
     {
+        this.crawled = crawled;
         this.what = what;
         this.treads.AddRange(treads);
     }

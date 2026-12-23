@@ -1,0 +1,378 @@
+{
+ "name": "ships",
+ "key": "hulk-landing",
+ "town": "the city of lashed hulks",
+ "fov": 64,
+ "takes": [
+  {
+   "pace": 1.2,
+   "places": [
+    {
+     "name": "the finger",
+     "at": [290.4, 186],
+     "up": 1.15,
+     "level": true,
+     "stay": 10,
+     "say": "Your boat lies at the finger. Straight ahead, over the roofs of upturned ships, stands the flagship's mast: that is where you are going."
+    },
+    {
+     "name": "the quay",
+     "at": [290.4, 210.6],
+     "up": 1.25,
+     "level": true,
+     "stay": 8,
+     "say": "The quay, afloat like all of it. The inn is the stern on your left."
+    },
+    {
+     "name": "Hawser Street",
+     "at": [290, 216],
+     "up": 1.3,
+     "level": true,
+     "say": "Up Hawser Street, dead ships either side, their sterns turned to you for house fronts."
+    },
+    {
+     "name": "Figurehead Row",
+     "at": [290.2, 247.7],
+     "up": 1.35,
+     "level": true,
+     "stay": 8,
+     "say": "Figurehead Row crosses here; the carver's stern is to the right."
+    },
+    {
+     "name": "the Scuttlebutt",
+     "at": [290.5, 250.6],
+     "up": 1.35,
+     "level": true,
+     "stay": 30,
+     "say": "The Scuttlebutt, the water butt everyone comes to. Stop and listen: the news is told here."
+    },
+    {
+     "name": "the upper street",
+     "at": [300, 252],
+     "up": 1.35,
+     "level": true,
+     "say": "The upper street, and at its end the flagship's bow, the first whole sight of her."
+    },
+    {
+     "name": "the Forefoot",
+     "at": [300, 284.4],
+     "up": 1.4,
+     "level": true,
+     "stay": 15,
+     "say": "The Forefoot, under her bow. Look straight up."
+    },
+    {
+     "name": "the Ring",
+     "at": [313, 290],
+     "up": 1.4,
+     "level": true,
+     "say": "Round her on the Ring, to the gangway."
+    },
+    {
+     "name": "the gangway's foot",
+     "at": [311.6, 296.6],
+     "up": 1.4,
+     "level": true
+    },
+    {
+     "name": "the flagship's market",
+     "at": [300, 309],
+     "up": 5.65,
+     "level": true,
+     "stay": 45,
+     "say": "The great building, and its market on her open deck, under awnings and lanterns."
+    },
+    {
+     "name": "the great cabin",
+     "at": [6.0, 36.5],
+     "home": "the flagship",
+     "up": 0,
+     "stay": 40,
+     "say": "Aft, through the door under the quarterdeck: the great cabin, with its long window over the sea."
+    },
+    {
+     "name": "the hall's gallery",
+     "at": [11.4, 31],
+     "home": "the flagship",
+     "up": -2.3,
+     "stay": 10,
+     "say": "Down the steps in the cabin to the gallery, above a hall you did not know was there."
+    },
+    {
+     "name": "the harbour court",
+     "at": [6.5, 28],
+     "home": "the flagship",
+     "up": -4.45,
+     "stay": 60,
+     "say": "The best room in the city: her whole hold, the figureheads of twelve lost ships down either side, a lamp before each. Walk to the round table."
+    },
+    {
+     "name": "the court's round table",
+     "at": [6.5, 19.5],
+     "home": "the flagship",
+     "up": -4.45,
+     "stay": 20
+    },
+    {
+     "name": "the quarterdeck",
+     "at": [6.0, 35.2],
+     "home": "the flagship",
+     "up": 2.75,
+     "stay": 10,
+     "say": "Back up, and by the steps to the quarterdeck, over the market."
+    },
+    {
+     "name": "the lookout",
+     "at": [7.4, 20.4],
+     "home": "the flagship",
+     "up": 13.0,
+     "stay": 75,
+     "say": "The highest place: sixty two steps round the mast, a rope at your hand, to the lookout. All you walked lies below like a chart; the sea is on every side."
+    },
+    {
+     "name": "the rope seller's deck",
+     "at": [281.4, 297.0],
+     "up": 4.65,
+     "level": true,
+     "stay": 10,
+     "say": "Another way back: over the High Planks, from deck to deck above the streets, a rope either side."
+    },
+    {
+     "name": "the cooper's deck",
+     "at": [278.9, 272],
+     "up": 4.35,
+     "level": true,
+     "stay": 5
+    },
+    {
+     "name": "the lasher's deck",
+     "at": [293.8, 266.6],
+     "up": 4.6,
+     "level": true,
+     "stay": 8,
+     "say": "Across the upper street by its bridge; you walked up it below."
+    },
+    {
+     "name": "the block maker's deck",
+     "at": [313.8, 267],
+     "up": 4.5,
+     "level": true
+    },
+    {
+     "name": "the grass ship",
+     "at": [318.9, 233],
+     "up": 1.55,
+     "level": true,
+     "stay": 45,
+     "say": "Down a ladder through somebody's hull, and to the grass ship: an old hull filled with earth, a meadow, and goats."
+    },
+    {
+     "name": "Pump Lane",
+     "at": [326.2, 229],
+     "up": 0.75,
+     "level": true,
+     "say": "By her plank to Pump Lane, the poor's street, low on the water, every pump going."
+    },
+    {
+     "name": "the quay's end",
+     "at": [323, 210.6],
+     "up": 1.25,
+     "level": true,
+     "say": "And you are at the quay's other end."
+    },
+    {
+     "name": "the finger again",
+     "at": [290.4, 186],
+     "up": 1.15,
+     "level": true
+    }
+   ],
+   "looks": [
+    {
+     "from": 0,
+     "to": {
+      "at": [300, 310],
+      "up": 14,
+      "level": true
+     }
+    },
+    {
+     "from": 1,
+     "to": {
+      "at": [281, 208],
+      "up": 4,
+      "level": true
+     }
+    },
+    {
+     "from": 2,
+     "to": {
+      "at": [291.4, 250],
+      "up": 4.3,
+      "level": true
+     }
+    },
+    {
+     "from": 3,
+     "to": {
+      "at": [308, 243],
+      "up": 4,
+      "level": true
+     }
+    },
+    {
+     "from": 4,
+     "to": {
+      "at": [288, 254],
+      "up": 2,
+      "level": true
+     }
+    },
+    {
+     "from": 5,
+     "to": {
+      "at": [300.2, 292],
+      "up": 9,
+      "level": true
+     }
+    },
+    {
+     "from": 6,
+     "to": {
+      "at": [300, 292],
+      "up": 8,
+      "level": true
+     }
+    },
+    {
+     "from": 7,
+     "to": {
+      "at": [308.7, 308],
+      "up": 5,
+      "level": true
+     }
+    },
+    {
+     "from": 9,
+     "to": {
+      "at": [300, 330],
+      "up": 8,
+      "level": true
+     }
+    },
+    {
+     "from": 10,
+     "to": {
+      "at": [6.8, 46],
+      "up": 1.2,
+      "home": "the flagship"
+     }
+    },
+    {
+     "from": 11,
+     "to": {
+      "at": [5.4, 16],
+      "up": -3.2,
+      "home": "the flagship"
+     }
+    },
+    {
+     "from": 12,
+     "to": {
+      "at": [6.5, 14],
+      "up": -3.1,
+      "home": "the flagship"
+     }
+    },
+    {
+     "from": 13,
+     "to": {
+      "at": [6.5, 14],
+      "up": -2.5,
+      "home": "the flagship"
+     }
+    },
+    {
+     "from": 14,
+     "to": {
+      "at": [6.5, 20],
+      "up": 3,
+      "home": "the flagship"
+     }
+    },
+    {
+     "from": 15,
+     "to": {
+      "at": [290, 230],
+      "up": 1.5,
+      "level": true
+     }
+    },
+    {
+     "from": 16,
+     "to": {
+      "at": [270, 298.6],
+      "up": 5,
+      "level": true
+     }
+    },
+    {
+     "from": 17,
+     "to": {
+      "at": [286, 264],
+      "up": 5,
+      "level": true
+     }
+    },
+    {
+     "from": 18,
+     "to": {
+      "at": [300, 266],
+      "up": 1.4,
+      "level": true
+     }
+    },
+    {
+     "from": 19,
+     "to": {
+      "at": [320, 250],
+      "up": 2,
+      "level": true
+     }
+    },
+    {
+     "from": 20,
+     "to": {
+      "at": [318.5, 226],
+      "up": 2.5,
+      "level": true
+     }
+    },
+    {
+     "from": 21,
+     "to": {
+      "at": [326.6, 214],
+      "up": 2,
+      "level": true
+     }
+    },
+    {
+     "from": 22,
+     "to": {
+      "at": [290, 205],
+      "up": 3,
+      "level": true
+     }
+    },
+    {
+     "from": 23,
+     "to": {
+      "at": [300, 310],
+      "up": 14,
+      "level": true
+     }
+    }
+   ]
+  }
+ ]
+}

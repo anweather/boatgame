@@ -71,7 +71,7 @@ public sealed class TownWalked
             var (corner, turn) = TownWalkMaker.Stands(h, key);
             sources.Add(new Source { name = h.household.name ?? h.kit ?? "a cottage", kind = h.kit ?? "cottage", building = sources.Count, corner = corner, turn = turn, mirrored = h.mirrored });
         }
-        foreach (var (recipe, corner, turn) in plan.pieces) sources.Add(new Source { name = recipe.type, kind = "piece", recipe = recipe, corner = corner, turn = Quaternion.Euler(0f, turn, 0f) });
+        foreach (var (recipe, corner, turn) in plan.pieces) sources.Add(new Source { name = recipe.type, kind = "piece", recipe = recipe, corner = float.IsNaN(corner.y) ? new Vector3(corner.x, ground.Height(corner.x, corner.z), corner.z) : corner, turn = Quaternion.Euler(0f, turn, 0f) });
         sources.Add(new Source { name = "the fences, boats, racks and things", kind = "rest" });
         Parallel.For(0, sources.Count, i => Drawn(sources[i]));
         var trodden = plan.buildings.Select(b => (b.at - Vector2.one * 8f, b.at + Vector2.one * 8f)).ToList();
@@ -182,6 +182,7 @@ public sealed class TownWalked
     {
         public Source on;
         public string kind, name;
+        public bool crawled;
         public List<Vector3> treads;
 
         public Vector3 Foot => treads[0];
@@ -204,7 +205,8 @@ public sealed class TownWalked
         {
             if (s.recipe == null || s.name.StartsWith("children")) continue;
             foreach (var c in s.recipe.climbs)
-                if (c.treads.Count > 1) all.Add(new Climb { on = s, kind = "stair", name = c.what, treads = c.treads.Select(s.World).ToList() });
+                if (c.treads.Count > 1) all.Add(new Climb { on = s, kind = "stair", name = c.what, crawled = c.crawled, treads = c.treads.Select(s.World).ToList() });
+            foreach (var (foot, head, _) in s.recipe.ladders) all.Add(Laddered(s, foot, head));
             var solids = s.recipe.All.Where(o => o.part >= 0).ToLookup(o => o.part);
             for (int p = 0; p < s.recipe.parts.Count; p++)
             {
@@ -241,6 +243,14 @@ public sealed class TownWalked
         return all;
     }
 
+    const float RungsApart = 0.25f;
+
+    static Climb Laddered(Source s, Vector3 foot, Vector3 head)
+    {
+        int n = Mathf.Max(2, Mathf.CeilToInt((head.y - foot.y) / RungsApart));
+        return new Climb { on = s, kind = "stair", name = "a ladder", treads = Enumerable.Range(0, n + 1).Select(i => s.World(Vector3.Lerp(foot, head, i / (float)n))).ToList() };
+    }
+
     bool Wet(Climb c) => c.kind != "bridge" && ground.Height(c.Foot.x, c.Foot.z) < ground.Water - 0.3f && c.Foot.y < ground.Water + 0.6f;
 
     readonly HashSet<Climb> gripped = new();
@@ -275,6 +285,7 @@ public sealed class TownWalked
         foreach (var h in plan.buildings.Where(h => h.kit == null)) Cottage(h);
         foreach (var c in Climbs) Climbed(c);
         foreach (var (name, line, half) in TownWalkMaker.Ways(plan)) Way(name, line, half);
+        foreach (var (name, line, half) in TownWalkMaker.Heights(key)) Through(name, line, half);
         Parallel.For(0, sources.Count, i =>
         {
             found[i] = new List<WalkFault>();
@@ -284,15 +295,20 @@ public sealed class TownWalked
         faults.Sort((a, b) => b.weight.CompareTo(a.weight));
     }
 
+    const float Thick = 0.05f;
+
+    static int Entered(List<(Vector3 lo, Vector3 hi)> floors, KitRecipe r) => floors.Count == 0 || r.doors.Count == 0 ? 0 : Enumerable.Range(0, floors.Count).OrderBy(i => Mathf.Abs(floors[i].lo.y - r.doors[0].at.y)).First();
+
     IEnumerable<TownWalk.Spot> On(Source s, (Vector3 lo, Vector3 hi) floor, float level, float below = 0.12f, float above = 0.14f)
     {
         var corners = new[] { floor.lo, floor.hi, new Vector3(floor.lo.x, 0f, floor.hi.z), new Vector3(floor.hi.x, 0f, floor.lo.z) }.Select(s.World).ToArray();
         var lo = new Vector2(corners.Min(c => c.x), corners.Min(c => c.z));
         var hi = new Vector2(corners.Max(c => c.x), corners.Max(c => c.z));
-        float y = s.World(new Vector3(0f, level, 0f)).y;
-        foreach (var q in walk.Spots(lo, hi, y - below, y + above))
+        var heights = new[] { floor.lo, floor.hi, new Vector3(floor.lo.x, 0f, floor.hi.z), new Vector3(floor.hi.x, 0f, floor.lo.z) }.Select(c => s.World(new Vector3(c.x, level, c.z)).y).ToArray();
+        foreach (var q in walk.Spots(lo, hi, heights.Min() - below - Thick, heights.Max() + above + Thick))
         {
             var p = s.Local(q.at);
+            if (p.y < level - below || p.y > level + above) continue;
             if (p.x >= floor.lo.x && p.x <= floor.hi.x && p.z >= floor.lo.z && p.z <= floor.hi.z) yield return q;
         }
     }
@@ -332,9 +348,10 @@ public sealed class TownWalked
         if (!walk.Near(s.World(d.at + new Vector3(0f, 0f, -1.1f)), 0.9f, 1.2f, 0.4f).Any(q => q.reached)) Say("nobody can come to its door", sill + Vector3.up, 10f);
         else if (!walk.Near(s.World(d.at + new Vector3(0f, 0f, 0.7f)), 0.45f, 0.4f, 0.4f).Any(q => q.reached)) Say("its door is come to but not gone in at", sill + Vector3.up, 9f);
         var floors = TownWalkMaker.Floors(r);
+        int entered = Entered(floors, r);
         for (int i = 0; i < floors.Count; i++)
         {
-            float level = i == 0 ? d.at.y : floors[i].lo.y;
+            float level = i == entered ? d.at.y : floors[i].lo.y;
             int stands = 0, reached = 0;
             foreach (var q in On(s, floors[i], level))
             {
@@ -345,7 +362,7 @@ public sealed class TownWalked
             float a = reached * TownWalk.Cell * TownWalk.Cell, all = stands * TownWalk.Cell * TownWalk.Cell;
             Floors.Add((s.name, i, a, all));
             var mid = s.World(new Vector3((floors[i].lo.x + floors[i].hi.x) * 0.5f, level + 1f, (floors[i].lo.z + floors[i].hi.z) * 0.5f));
-            if (a < Mathf.Min(i == 0 ? RoomLeast : UpperLeast, 0.8f * all) || all < FloorLeast || a < FloorShare * all) Say($"{(i == 0 ? "its floor" : $"its floor {level:0.0} m up")}: {a:0.0} of {all:0.0} m2 reached", mid, i == 0 ? 7f : 8f);
+            if (a < Mathf.Min(i == entered ? RoomLeast : UpperLeast, 0.8f * all) || all < FloorLeast || a < FloorShare * all) Say($"{(i == entered ? "its floor" : $"its floor {level:0.0} m up")}: {a:0.0} of {all:0.0} m2 reached", mid, i == entered ? 7f : 8f);
         }
         Count("home", wrong);
     }
@@ -390,6 +407,8 @@ public sealed class TownWalked
         return s.Look(best);
     }
 
+    const float CrawlHigh = 0.8f, CrawlLeast = 0.6f;
+
     void Climbed(Climb c)
     {
         bool wrong = false;
@@ -402,7 +421,12 @@ public sealed class TownWalked
         if (!Wet(c) && !walk.Near(c.Foot, 0.8f, 0.45f, 0.35f).Any(q => q.reached)) Say(c.kind == "bridge" ? "its one end is not come to" : "its foot is not come to", c.Foot + Vector3.up * 0.5f, 6f);
         var heads = walk.Near(c.Head, 0.95f, c.kind == "bridge" ? 0.35f : 0.12f, 0.5f).Where(q => q.reached).ToList();
         var past = heads.Where(q => c.treads.Take(c.treads.Count - 1).All(t => new Vector2(t.x - q.at.x, t.z - q.at.z).magnitude > 0.2f || Mathf.Abs(t.y - q.at.y) > 0.05f)).ToList();
-        if (heads.Count == 0) Say(c.kind == "bridge" ? "its other end is not come to" : "its head is not come to" + Upto(c), c.Head + Vector3.up * 0.5f, 6.5f);
+        if (c.crawled)
+        {
+            float lies = walk.Near(c.Head, 1.2f, 0.35f, 0.6f).Count(q => q.source >= 0 && q.clear > CrawlHigh) * TownWalk.Cell * TownWalk.Cell;
+            if (lies < CrawlLeast) Say($"no room to crawl in at its head: {lies:0.0} m2", c.Head, 6f);
+        }
+        else if (heads.Count == 0) Say(c.kind == "bridge" ? "its other end is not come to" : "its head is not come to" + Upto(c), c.Head + Vector3.up * 0.5f, 6.5f);
         else if (past.Count * TownWalk.Cell * TownWalk.Cell < HeadLand) Say("no room to stand at its head", c.Head + Vector3.up * 0.5f, 5f);
         if (c.kind != "ladder")
         {
@@ -456,6 +480,33 @@ public sealed class TownWalked
         }
         Close(line[^1]);
         Count("way", wrong);
+    }
+
+    void Through(string name, Vector3[] line, float half)
+    {
+        var ladders = climbs.Where(c => c.ByHand).Select(c => (c.Foot, c.Head)).ToList();
+        float up = TownWalk.Step + 0.3f, within = Mathf.Max(0.5f, half);
+        bool Come(Vector3 a, Vector3 b, float length) => walk.Way(a, b, ladders, within, up, 2.2f * length + 5f) != null;
+        var at = new List<Vector3> { line[0] };
+        float whole = 0f;
+        for (int k = 1; k < line.Length; k++)
+        {
+            float length = Vector3.Distance(line[k - 1], line[k]);
+            whole += length;
+            int n = Mathf.Max(1, Mathf.CeilToInt(length / 1.5f));
+            for (int i = 1; i <= n; i++) at.Add(Vector3.Lerp(line[k - 1], line[k], i / (float)n));
+        }
+        at.RemoveAll(p => walk.Way(p, p, ladders, within, up, 0f) == null);
+        if (at.Count < 2) return;
+        bool cut = false;
+        if (!Come(at[0], at[^1], whole))
+            for (int k = 1; k < at.Count && !cut; k++)
+            {
+                if (Come(at[k - 1], at[k], Vector3.Distance(at[k - 1], at[k]))) continue;
+                cut = true;
+                faults.Add(new WalkFault("through", name, $"no going on along it, from {at[k - 1].x:0.0}, {at[k - 1].y:0.0}, {at[k - 1].z:0.0} to {at[k].x:0.0}, {at[k].y:0.0}, {at[k].z:0.0}", Vector3.Lerp(at[k - 1], at[k], 0.5f) + Vector3.up * 0.8f, 4f));
+            }
+        Count("through", cut);
     }
 
     public sealed class Rays
@@ -568,16 +619,14 @@ public sealed class TownWalked
         }
         (string outside, string inside) Across(Vector3 at, float round, Vector3 from, bool panesOut)
         {
-            var out_ = at - from;
-            out_.y = 0f;
-            out_ = out_.normalized;
-            var side = new Vector3(-out_.z, 0f, out_.x);
+            var out_ = Outward(r, at, from);
+            Vector3 side = out_ == Vector3.up ? Vector3.right : new Vector3(-out_.z, 0f, out_.x), rise = out_ == Vector3.up ? Vector3.forward : Vector3.up;
             int outside = 0, inside = 0, under = 0;
             string first = null, within = null;
             for (int i = -1; i <= 1; i++)
                 for (int j = -1; j <= 1; j++)
                 {
-                    var p = at + side * (0.55f * round * i) + Vector3.up * (0.55f * round * j);
+                    var p = at + side * (0.55f * round * i) + rise * (0.55f * round * j);
                     bool Hard((float far, int source, int triangle) q) => !Soft.Any(sources[q.source].Look(q.triangle).Contains);
                     var o = rays.Hits(s.World(p + out_ * (panesOut ? 0.12f : 0.62f)), s.World(p + out_ * (panesOut ? 0.75f : 1.25f))).Where(Hard).OrderBy(q => q.far).FirstOrDefault();
                     if (o.far > 0f)
@@ -605,7 +654,7 @@ public sealed class TownWalked
         var floors = TownWalkMaker.Floors(r);
         for (int i = 0; i < floors.Count; i++)
         {
-            float level = i == 0 && r.doors.Count > 0 ? r.doors[0].at.y : floors[i].lo.y;
+            float level = i == Entered(floors, r) && r.doors.Count > 0 ? r.doors[0].at.y : floors[i].lo.y;
             var been = On(s, floors[i], level).Where(q => q.reached && q.clear < 90f && q.source == me).Select(q => q.at).ToList();
             if (been.Count == 0) continue;
             var cells = new HashSet<(int, int)>(been.Select(q => (Mathf.FloorToInt(q.x / 0.24f), Mathf.FloorToInt(q.z / 0.24f))));
@@ -626,6 +675,17 @@ public sealed class TownWalked
             for (int i = 0; i < windows; i++) Count("window", i < wrong);
             Count("room", found.Any(f => f.kind == "room" || f.kind == "furniture"));
         }
+    }
+
+    const float ByTheWall = 0.6f, UnderTheTop = 0.4f;
+
+    static Vector3 Outward(KitRecipe r, Vector3 at, Vector3 from)
+    {
+        foreach (var s in r.storeys.Where(s => s.windows.Any(w => w.at == at)))
+            if (Mathf.Min(Mathf.Min(at.x - s.lo.x, s.hi.x - at.x), Mathf.Min(at.z - s.lo.z, s.hi.z - at.z)) > ByTheWall && s.hi.y - at.y < UnderTheTop) return Vector3.up;
+        var out_ = at - from;
+        out_.y = 0f;
+        return out_.normalized;
     }
 
     static string Stopped(Rays rays, Source s, KitLeaf l, Func<int, int, bool> mine)

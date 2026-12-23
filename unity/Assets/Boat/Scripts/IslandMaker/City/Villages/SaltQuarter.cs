@@ -120,7 +120,7 @@ public static class SaltQuarter
         Way(PalmStreet, SaltRank.Street, 2.7f, "the courts' own street, from the White Way to the green", (244f, 173.8f, l), (300f, 173.8f, l));
         Way(Shade, SaltRank.Lane, 1f, "the cool way from the gate to the market, between house backs", (238f, 157.6f, l), (221.6f, 157.6f, l), (221.6f, 182.2f, l), (220.1f, 184.4f, l), (220.1f, 205f, l));
         Way(Dyers, SaltRank.Street, 2.4f, "the market to the west pans", (207f, 206.2f, l), (231f, 206.2f, l));
-        Way(Mid, SaltRank.Thread, 1.1f, "the rakers' way out among the pans", (207.4f, 205.7f, l), (205.6f, 205.7f, l), (202.6f, 205.7f, Low), (150.2f, 205.7f, Low), (147f, 205.7f, l), (145f, 205.7f, l));
+        Way(Mid, SaltRank.Thread, 1.1f, "the rakers' way out among the pans", (207.4f, 205.7f, l), (205.6f, 205.7f, l), (202.6f, 205.7f, Low), (149.7f, 205.7f, Low), (146.5f, 205.7f, l), (145f, 205.7f, l));
         Way(Salters, SaltRank.Dike, 1.9f, "Hill Street to the west dike, between the pans", (236.6f, 254.2f, l), (145f, 254.2f, l));
         Way(Row, SaltRank.Street, 2.3f, "the rakers' own street, from Hill Street to their green", (236.8f, 272f, l), (190f, 272f, l));
         Way(Smoke, SaltRank.Dike, 2.4f, "the salt yard to the boiling house and the glass house, downwind", (209f, 304.6f, l), (150f, 304.6f, l));

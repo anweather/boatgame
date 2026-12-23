@@ -8,7 +8,7 @@ public static class RookeryLandingDrawn
 {
     public static readonly MadePlace[] Places =
     {
-        new(RookeryLanding.Key, RookeryLanding.Settlement, Drawn, new PlaceKit(RookeryLandingKit.Kinds, RookeryLandingKit.Make, RookeryLandingKit.Said, RookeryLandingKit.Features)) { glows = new PlaceGlow[] { new(CityLooks.LampFlame, 1.1f), new(CityLooks.OilPane, 0.55f), new(CityLooks.Ember, 0.1f, burns: true) } },
+        new(RookeryLanding.Key, RookeryLanding.Settlement, Drawn, new PlaceKit(RookeryLandingKit.Kinds, RookeryLandingKit.Make, RookeryLandingKit.Said, RookeryLandingKit.Features)) { heights = () => RookeryLanding.Plan.ways.Select(w => (w.name, w.line, w.halves.Min())), glows = new PlaceGlow[] { new(CityLooks.LampFlame, 1.1f), new(CityLooks.OilPane, 0.55f), new(CityLooks.Ember, 0.1f, burns: true) } },
     };
 
     public static ITestGround Drawn() => new WorkedGround(RookeryLanding.Key, new RookeryLandingGround(Trodden), _ => Array.Empty<EarthPad>(), null, (_, h) => QuarterPieces.Village(TestGroundVillages.Plan(RookeryLanding.Key), h, RookeryLanding.Key), null, null, null, _ => Floors(), null, null);

@@ -1,4 +1,4 @@
-// `dotnet run --project core/Islands -c Release -- walked <settlement key> [folder for the pictures] [pictures at the most, 24, or the numbers of some: 3,7,12]`: a person sent over a whole settlement (TownWalked): how many homes, stairs, ladders, bridges, ways, doors and windows were tried and how many are wrong, each fault in a line, and a small picture of each from where a person would see it. `walked <key> see <eye x,y,z> <at x,y,z> <file.png>` draws one view from an eye.
+// `dotnet run --project core/Islands -c Release -- walked <settlement key> [folder for the pictures] [pictures at the most, 24, or the numbers of some: 3,7,12]`: a person sent over a whole settlement (TownWalked): how many homes, stairs, ladders, bridges, ways, doors and windows were tried and how many are wrong, each fault in a line, and a small picture of each from where a person would see it. `walked <key> see <eye x,y,z> <at x,y,z> <file.png> [and again]` draws views, each from its eye; `walked <key> map <lo x,z> <hi x,z> <from> <to>` prints the ground between two heights: o come to, + could be stood on, . not.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -31,9 +31,14 @@ public static class TownWalkTool
             }
             return 0;
         }
+        if (args.Length > 6 && args[2] == "map")
+        {
+            for (int i = 3; i + 3 < args.Length; i += 4) Console.WriteLine(Map(town, Point(args[i] + ",0"), Point(args[i + 1] + ",0"), float.Parse(args[i + 2], System.Globalization.CultureInfo.InvariantCulture), float.Parse(args[i + 3], System.Globalization.CultureInfo.InvariantCulture)) + "\n");
+            return 0;
+        }
         if (args.Length > 5 && args[2] == "see")
         {
-            Seen(town, Point(args[3]), Point(args[4])).Save(args[5]);
+            for (int i = 3; i + 2 < args.Length; i += 3) Seen(town, Point(args[i]), Point(args[i + 1])).Save(args[i + 2]);
             return 0;
         }
         Console.WriteLine(Table(town));
@@ -72,6 +77,12 @@ public static class TownWalkTool
             best = eye;
         }
         return best;
+    }
+
+    static string Map(TownWalked town, Vector3 lo, Vector3 hi, float from, float to)
+    {
+        var rows = town.walk.Spots(new Vector2(lo.x, lo.y), new Vector2(hi.x, hi.y), from, to).GroupBy(q => q.at.z).OrderByDescending(g => g.Key);
+        return string.Join("\n", rows.Select(row => $"{row.Key:0.00} {string.Concat(row.GroupBy(q => q.at.x).OrderBy(c => c.Key).Select(c => c.Any(q => q.reached) ? 'o' : c.Any(q => q.stands) ? '+' : '.'))}"));
     }
 
     static Vector3 Point(string said)

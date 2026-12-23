@@ -499,7 +499,7 @@ public static class StiltInside
                     over.Set(box, w.x, w.y, 0f);
                 }
             }
-            var attic = new KitStorey { lo = new Vector3(alongZ ? x0 : g0, up + 0.38f, alongZ ? g0 : z0), hi = new Vector3(alongZ ? x1 : g1, lit.hi.y, alongZ ? g1 : z1), faces = true };
+            var attic = new KitStorey { underfoot = 0.38f, lo = new Vector3(alongZ ? x0 : g0, up + 0.38f, alongZ ? g0 : z0), hi = new Vector3(alongZ ? x1 : g1, lit.hi.y, alongZ ? g1 : z1), faces = true };
             attic.Open(alongZ ? (new Vector3(mid, top + 1.3f, z1 + WindowOut), 1.5f) : (new Vector3(o.low ? x0 - WindowOut : x1 + WindowOut, top + 1.3f, mid), 1.5f));
             var open = Q((o.near ? a0 : a1) * 0.4f + mid * 0.6f, o.edge);
             attic.Open((new Vector3(open.x, up + 0.5f, open.y), 1.3f));
@@ -940,7 +940,7 @@ public static class StiltInside
         loft.Keep(new Vector2(m0 - 0.95f, z0 - 0.35f), new Vector2(m0 + 0.95f, z0 + 1.2f));
         loft.Keep(new Vector2(m0 - 0.75f, z0), new Vector2(m0 + 0.75f, z1 + 0.2f));
         loft.Must(new Vector2(m0 - 0.3f, z0 + 0.1f), new Vector2(m0 + 0.3f, z0 + 0.6f));
-        var attic = new KitStorey { lo = new Vector3(x0 - jut, up + 0.38f, z0 - 0.35f), hi = new Vector3(x1 + jut, f.High(1f, 0f) + 0.3f, z1 + 0.2f), faces = true, doors = { new Vector3(m0, up + 1.1f, z0 - 0.35f - DoorOut), new Vector3(m0, up + 1f, z1 + 0.2f + DoorOut) } };
+        var attic = new KitStorey { underfoot = 0.38f, lo = new Vector3(x0 - jut, up + 0.38f, z0 - 0.35f), hi = new Vector3(x1 + jut, f.High(1f, 0f) + 0.3f, z1 + 0.2f), faces = true, doors = { new Vector3(m0, up + 1.1f, z0 - 0.35f - DoorOut), new Vector3(m0, up + 1f, z1 + 0.2f + DoorOut) } };
         attic.Open((new Vector3(m0, up + 1.1f, z0 - 0.35f - WindowOut), 3f));
         Panes(attic, upper.Where(w => w.wall is StiltRoom.Left or StiltRoom.Right).Take(3).ToList(), jut);
         r.storeys.Insert(r.storeys.Count - 1, attic);

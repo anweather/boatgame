@@ -13,6 +13,7 @@ public static class Program
         if (what == "planexport") return PlanExport.Run(args);
         if (what == "buildings") return BuildingSheet.Run(args);
         if (what == "walked") return TownWalkTool.Run(args);
+        if (what == "route") return TownRoute.Run(args);
         if (what == "kind") return KindPicture.Run(args);
         if (what == "rooms") return RoomsTool.Run(args);
         if (what == "furniture") return FurnitureAudit.Run(args);
