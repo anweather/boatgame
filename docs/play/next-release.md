@@ -77,6 +77,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 - Twenty-four people live there. They have work by day, walk home at dusk and sit by the fire in the evening.
 - Raise an empty hand to somebody a few steps away. They hum, and what they say is written beside them. They do not say the same thing twice in an evening.
 - The home island is many times bigger, with a ridge behind the village and cliffs of broken rock. You can walk into every home, and the ground is worn where people work.
+- The path up the hill behind the village is worth the climb: a great breadfruit tree at the first bend, a flat stone to sit on at the top, and a small way back down to the stream.
 
 *Your boats*
 - The raft is a home: a lamp on a pole, a rack, a shelter, a line of drying fish.
@@ -85,6 +86,7 @@ You wake on your back on a small island, with a crab looking at you and a thread
 *Beyond home*
 - Seven kilometres to the north-north-west is a second village on a small palm island, behind a calm lagoon. Twelve people live there. Keep the wooden fish under the wooden tern as you sail in.
 - The other islands are new, each with its own woods, plants and footpaths. On some there are farms and small villages. Children run down to meet a boat, and somebody will tell you one true thing.
+- Some islands are strange: a garden of ash, a wood of mushrooms taller than you, a beach where whales came to rest.
 - Animals live ashore: goats, crabs, bats at dusk, fireflies. Walk at them and they run; creep and they may not.
 - Each great city has its own lights at night, seen from the sea.
 - Far to the east, a very long sail, stands the Evening Door: an arch of stone you can sail through.
