@@ -319,6 +319,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantRooms.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantThings.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/BiomeGrounds.cs"             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/BoneLandingGround.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/CapLandingDrawn.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/CapLandingGround.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/ClearedGround.cs"            Module="islandmaker" />
@@ -398,6 +399,19 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/KitRoomPlan.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitStair.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitWorkshop.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneFolk.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneGreat.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneHomes.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneHouses.cs"              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneLanding.cs"             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneLandingKit.cs"          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneLandingWays.cs"         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneLight.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneParts.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneSkin.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneThings.cs"              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneTownSums.cs"            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneTownWorks.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryBirds.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryFace.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryKit.cs"                       Module="islandmaker" />

@@ -810,7 +810,7 @@ public static class SaltQuarterWorks
         float half = length * 0.5f, beam = length * 0.155f, side = length * 0.075f;
         Vector3 Skin(float u, float v, float grow)
         {
-            float t = Mathf.Abs(u), wide = beam * Mathf.Pow(1f - Mathf.Pow(t, 2.6f), 0.7f) * Mathf.Pow(Mathf.Sin(Mathf.Clamp01(Mathf.Abs(v)) * 1.5708f), 0.62f), sheer = side * (1f + 0.9f * u * u * (u > 0f ? 1.5f : 0.9f));
+            float t = Mathf.Abs(u), wide = beam * Mathf.Pow(1f - Mathf.Pow(t, 2.6f), 0.7f) * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.Clamp01(Mathf.Abs(v)) * 1.5708f)), 0.62f), sheer = side * (1f + 0.9f * u * u * (u > 0f ? 1.5f : 0.9f));
             return L(Mathf.Sign(v) * (wide + grow * 0.3f), Mathf.Lerp(-0.62f, sheer, Mathf.Pow(Mathf.Abs(v), 1.7f)) - grow, u * half * (1f + 0.06f * Mathf.Abs(v)));
         }
         var g = new Grown(y.r);

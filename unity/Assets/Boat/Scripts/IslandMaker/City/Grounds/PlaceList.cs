@@ -146,6 +146,7 @@ public static class PlaceList
         ConeLanding.Places,
         ChalkQuarter.Places,
         SaltGround.Places,
+        BoneLandingGround.Places,
     }.SelectMany(p => p).ToArray();
 
     static readonly Dictionary<string, MadePlace> byKey = All.ToDictionary(p => p.key);

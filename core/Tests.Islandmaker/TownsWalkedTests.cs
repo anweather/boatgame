@@ -4,14 +4,15 @@ using NUnit.Framework;
 
 public class TownsWalkedTests
 {
-    const int WindowsLookedAcross = 21, WallsFaced = 11;
+    const int WindowsLookedAcross = 21, WallsFaced = 11, PanesOnThatch = 8, ThroughTheSlope = 32;
 
-    static void Walked(string key, int homes, int windows)
+    static void Walked(string key, int homes, int windows, int through = 0)
     {
         var town = new TownWalked(key);
         TestContext.Out?.WriteLine(TownWalkTool.Table(town));
-        Assert.IsEmpty(town.faults.Where(f => f.kind != "window").Select(f => f.ToString()));
+        Assert.IsEmpty(town.faults.Where(f => f.kind is not ("window" or "furniture")).Select(f => f.ToString()));
         Assert.LessOrEqual(town.faults.Count(f => f.kind == "window"), windows, "windows with a stair, a loom or the eaves across them: fewer is better, more is not");
+        Assert.LessOrEqual(town.faults.Count(f => f.kind == "furniture"), through, "things that come out through a wall: chimneys through a sloping roof are the ones known");
         Assert.AreEqual(homes, town.counted["home"].walked);
     }
 
@@ -38,6 +39,9 @@ public class TownsWalkedTests
 
     [Test]
     public void APersonWalksAllOfTheSaltCity() => Walked(SaltQuarter.Key, 45, WallsFaced);
+
+    [Test]
+    public void APersonWalksAllOfTheBoneCitysLanding() => Walked(BoneLanding.Key, 61, PanesOnThatch, ThroughTheSlope);
 
     [Test]
     public void APersonWalksAllOfTheFjordTown() => Walked(FjordTown.Key, 111, "cottage 8", "the south house's store");

@@ -525,7 +525,7 @@ public sealed class TownWalked
         public string Name(int s, int t) => $"{town.sources[s].name} ({town.sources[s].Look(t)})";
     }
 
-    static readonly string[] Soft = { "plait", "linen", "cloth", "mat", "net", "rope", "madder", "woad", "tannin", "window" };
+    static readonly string[] Soft = { "plait", "linen", "cloth", "mat", "net", "rope", "madder", "woad", "tannin", "window", "gutpane" };
 
     void Looked(Source s, List<WalkFault> found)
     {
@@ -655,7 +655,9 @@ public sealed class TownWalked
             var out_ = p - mid;
             if (out_.magnitude < 0.5f || panes.Any(q => Vector3.Distance(q.at, p) < q.round + 0.25f)) return;
             Vector3 from = s.World(p), way = s.World(p + out_.normalized) - from;
-            if (rays.Hits(from + way * 0.02f, from + way * 1.5f).Any(h => h.source == s.building)) return;
+            float side = Mathf.Min(p.x - floors[f].lo.x, floors[f].hi.x - p.x), end = Mathf.Min(p.z - floors[f].lo.z, floors[f].hi.z - p.z);
+            var straight = s.World(p + (side < end ? new Vector3(Mathf.Sign(out_.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(out_.z)))) - from;
+            if (new[] { way, straight }.Any(w => rays.Hits(from + w * 0.02f, from + w * 1.5f).Any(h => h.source == s.building))) return;
             float wall = rays.Hits(from - way * 0.03f, from - way * 0.8f).Where(h => h.source == s.building && !s.Look(h.triangle).EndsWith(KitMesh.Indoors) && !s.Look(h.triangle).Contains("flame")).Select(h => h.far).DefaultIfEmpty(0f).Min();
             if (wall < 0.05f) return;
             said.TryGetValue(what, out var o);

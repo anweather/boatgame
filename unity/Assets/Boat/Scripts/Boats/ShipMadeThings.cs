@@ -135,7 +135,7 @@ public static class ShipMadeThings
         var side = Vector3.Cross(Vector3.up, (b - a).normalized);
         Vector3 P(int i, int j, float lift)
         {
-            float t = i / (float)along, s = 2f * j / across - 1f, open = 0.06f + 0.3f * Mathf.Pow(Mathf.Sin(Mathf.PI * t), 0.6f);
+            float t = i / (float)along, s = 2f * j / across - 1f, open = 0.06f + 0.3f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * t)), 0.6f);
             return Vector3.Lerp(inA, inB, t) - Vector3.up * (sag * 0.75f * Mathf.Sin(Mathf.PI * t) - 0.34f * open * s * s * 1.9f - lift * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * 1.1f)) * (1f - s * s)) + side * s * open;
         }
         w.g.Leaf(along, across, (i, j) => P(i, j, 0f), cloth);

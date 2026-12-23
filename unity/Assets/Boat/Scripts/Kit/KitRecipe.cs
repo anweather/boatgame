@@ -170,6 +170,7 @@ public sealed class KitRecipe
     public float floor;
     public string sign = "";
     public float waterline = -1f;
+    public bool nearOnly;
     public KitHinge hinge;
     public Vector3 shipLo, shipHi;
     public Vector3? fire;
@@ -371,7 +372,7 @@ public sealed class KitRecipe
 
     public KitRecipe Restyled(System.Func<string, string> look)
     {
-        var r = new KitRecipe(city, type, role, open, frontage, depth, seed, variant) { floor = floor, sign = sign, waterline = waterline, hinge = hinge, shipLo = shipLo, shipHi = shipHi };
+        var r = new KitRecipe(city, type, role, open, frontage, depth, seed, variant) { floor = floor, sign = sign, waterline = waterline, hinge = hinge, nearOnly = nearOnly, shipLo = shipLo, shipHi = shipHi };
         r.parts.AddRange(parts);
         foreach (var l in partLooks) r.partLooks.Add(look(l));
         foreach (var s in near) r.near.Add(s.Looked(look(s.look)));

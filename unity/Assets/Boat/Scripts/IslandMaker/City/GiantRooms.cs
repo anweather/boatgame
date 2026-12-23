@@ -250,7 +250,7 @@ public static class GiantRooms
         foreach (var (x, z, k) in new[] { (-1.2f, 9.4f, 0), (1.25f, 9.7f, 1), (-1.15f, 11.2f, 2), (1.2f, 11.6f, 3), (0f, 12.9f, 4) })
         {
             CapGrowth.Boulder(g, V(s.cx + x, loft + 0.42f, z), V(0.5f, 0.34f, 0.55f), 25f * k, k, k % 2 == 0 ? CityLooks.DriedWeed : WornWeed);
-            GiantGrowth.Net(g, (u, v) => V(s.cx + x - 0.6f + 1.2f * u, loft + 0.16f + 0.72f * Mathf.Pow(Mathf.Sin(Mathf.PI * v), 0.6f) * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.12f + 0.76f * u)), 0.5f), z - 0.65f + 1.3f * v), 5, 5, 0.014f);
+            GiantGrowth.Net(g, (u, v) => V(s.cx + x - 0.6f + 1.2f * u, loft + 0.16f + 0.72f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * v)), 0.6f) * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.12f + 0.76f * u)), 0.5f), z - 0.65f + 1.3f * v), 5, 5, 0.014f);
         }
         foreach (float y in new[] { 0.5f, 0.95f }) t.Cord(V(s.cx - 0.45f, loft + 0.1f + y, from), V(s.cx + 1.8f, loft + 0.1f + y, from), 0.045f, y > 0.6f ? CityLooks.Dulse : CityLooks.GreatRope, 0.06f);
         Ladder(g, V(s.cx - 0.95f, 0f, ladder), V(s.cx - 0.95f, loft + 1.1f, from + 0.1f), 0.3f, 0.28f, loft);

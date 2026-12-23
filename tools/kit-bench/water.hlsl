@@ -170,6 +170,29 @@ float BenchSmokeOver(float3 ray, float away)
     return 1.0 - exp(-thick * _BenchWind.z);
 }
 
+float BenchFlakes(float2 pixel, float away)
+{
+    float sum = 0.0;
+    for (int k = 0; k < 7; k++)
+    {
+        float deep = 1.2 * pow(1.75, k), cell = _ScreenParams.y * 0.34 / deep + 5.0;
+        if (away < deep) break;
+        float2 p = pixel + float2(pixel.y * (0.18 + 0.05 * k), k * 137.0);
+        float2 c = floor(p / cell), r = frac(sin(float2(dot(c, float2(127.1, 311.7)) + k, dot(c, float2(269.5, 183.3)) + k)) * 43758.5453);
+        float2 d = (frac(p / cell) - 0.2 - 0.6 * r) * cell;
+        float size = max(1.0, _ScreenParams.y * 0.0052 / deep * (0.6 + r.x));
+        sum += (r.y < 0.62 ? 1.0 : 0.0) * saturate(1.6 - length(d * float2(1.0, 0.72)) / size) * (0.85 - 0.06 * k);
+    }
+    return saturate(sum);
+}
+
+float3 BenchSnowing(float3 c, float2 uv, bool within)
+{
+    if (_BenchSnow <= 0.0 || within) return c;
+    float deep = SAMPLE_TEXTURE2D_LOD(_BenchFacings, sampler_PointClamp, uv, 0).w;
+    return lerp(c, _BenchLow.rgb * 1.15, BenchFlakes(uv * _ScreenParams.xy, deep <= 0.0 ? 5000.0 : deep) * saturate(_BenchSnow) * 0.9);
+}
+
 float3 BenchSmoked(float3 c, float2 uv)
 {
     if (_BenchWind.w <= 0.0 && _BenchColumnForm.x <= 0.0) return c;
@@ -186,7 +209,7 @@ float4 BenchBloom(Whole input) : SV_Target
 {
     float2 uv = input.positionCS.xy / _ScreenParams.xy;
     float3 c = SAMPLE_TEXTURE2D_LOD(_BenchLit, sampler_PointClamp, uv, 0).rgb;
-    if (_BenchFlip.z <= 0.0) return float4(BenchSmoked(c, uv), 1.0);
+    if (_BenchFlip.z <= 0.0) return float4(BenchSnowing(BenchSmoked(c, uv), uv, _BenchFlip.y > 0.0), 1.0);
     for (int i = 1; i <= 220; i++)
     {
         float turn = frac(52.9829189 * frac(dot(floor(input.positionCS.xy), float2(0.06711056, 0.00583715))));
@@ -195,5 +218,5 @@ float4 BenchBloom(Whole input) : SV_Target
         float3 there = min(SAMPLE_TEXTURE2D_LOD(_BenchLit, sampler_PointClamp, saturate(to), 0).rgb, 12.0);
         c += max(there - 1.0, 0.0) * (0.024 * exp(-reach * 75.0));
     }
-    return float4(BenchSmoked(c, uv), 1.0);
+    return float4(BenchSnowing(BenchSmoked(c, uv), uv, _BenchFlip.y > 0.0), 1.0);
 }

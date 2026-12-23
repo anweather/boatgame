@@ -134,8 +134,8 @@ public static class ConeLandingWorks
         float w = l * 0.13f, high = 0.55f + l * 0.05f;
         Vector3 S(float t, float u)
         {
-            float z = Mathf.Lerp(-l * 0.5f, l * 0.5f, t), open = Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.03f + 0.94f * t)), 0.62f), a = Mathf.PI * u, sheer = high * (0.72f + 1.15f * Mathf.Pow(Mathf.Abs(t - 0.5f) * 2f, 2.6f));
-            return V(-Mathf.Cos(a) * w * open, sheer - Mathf.Pow(Mathf.Sin(a), 0.7f) * (sheer + 0.32f * open), z * (1f + 0.05f * (sheer / high - 0.7f)));
+            float z = Mathf.Lerp(-l * 0.5f, l * 0.5f, t), open = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.03f + 0.94f * t))), 0.62f), a = Mathf.PI * u, sheer = high * (0.72f + 1.15f * Mathf.Pow(Mathf.Abs(t - 0.5f) * 2f, 2.6f));
+            return V(-Mathf.Cos(a) * w * open, sheer - Mathf.Pow(Mathf.Max(0f, Mathf.Sin(a)), 0.7f) * (sheer + 0.32f * open), z * (1f + 0.05f * (sheer / high - 0.7f)));
         }
         var g = new Grown(p.r) { at = p.at, turn = p.turn };
         g.Leaf(8, 14, (i, j) => S(j / 14f, i / 8f), seed % 3 == 0 ? CityLooks.DarkWood : seed % 3 == 1 ? Clinker : Ohia, Ohia);
@@ -588,7 +588,7 @@ public static class ConeLandingWorks
             q.p.Bar(Ohia, V(0f, up, -4.6f), V(0f, up + 0.25f, 5f), 0.3f);
             for (int k = 0; k < 11; k++)
             {
-                float z = -4.2f + 0.85f * k, wide = 1.45f * Mathf.Pow(Mathf.Sin(Mathf.PI * (k + 1.2f) / 13.4f), 0.6f);
+                float z = -4.2f + 0.85f * k, wide = 1.45f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * (k + 1.2f) / 13.4f)), 0.6f);
                 foreach (float e in new[] { -1f, 1f })
                 {
                     q.p.Bar(Ohia, V(0f, up + 0.05f, z), V(e * wide * 0.8f, up + 0.42f, z), 0.12f);
@@ -599,7 +599,7 @@ public static class ConeLandingWorks
                 for (int row = 0; row < 2; row++)
                     for (int k = 0; k < 10; k++)
                     {
-                        float W(int j) => e * (1.45f * Mathf.Pow(Mathf.Sin(Mathf.PI * (j + 1.2f) / 13.4f), 0.6f) * 0.82f + 0.07f);
+                        float W(int j) => e * (1.45f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * (j + 1.2f) / 13.4f)), 0.6f) * 0.82f + 0.07f);
                         q.p.Both(CityLooks.FreshPlank, V(W(k), up + 0.4f + 0.3f * row, -4.2f + 0.85f * k), V(W(k + 1), up + 0.4f + 0.3f * row, -3.35f + 0.85f * k), V(W(k + 1) + e * 0.06f, up + 0.68f + 0.3f * row, -3.35f + 0.85f * k), V(W(k) + e * 0.06f, up + 0.68f + 0.3f * row, -4.2f + 0.85f * k));
                     }
             foreach (float e in new[] { -1f, 1f }) foreach (float z in new[] { -2.5f, 2f }) q.p.Bar(ConePen.TreeFern, V(e * 2.6f, up - 0.9f, z), V(e * 1.3f, up + 1f, z), 0.16f, SolidShape.Round);

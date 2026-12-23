@@ -6,6 +6,8 @@ public enum PlaceHour { Dawn, Noon, Dusk }
 
 public enum PersonPose { Stand, Walk, Carry, Sit, Floor, Squat, Work, Reach, Wave, Play, Pole, Give, Run, Swing, Swim, Mend }
 
+public enum PersonDress { Light, Robe, Coat }
+
 public readonly struct PlacePerson
 {
     public const float Grown = 1.7f, Child = 1.3f;
@@ -16,8 +18,9 @@ public readonly struct PlacePerson
     public readonly int number;
     public readonly Color? cloth;
     public readonly bool old;
+    public readonly PersonDress dress;
 
-    public PlacePerson(Vector3 at, float turn, PersonPose pose, int number, float tall = Grown, Color? cloth = null, bool old = false)
+    public PlacePerson(Vector3 at, float turn, PersonPose pose, int number, float tall = Grown, Color? cloth = null, bool old = false, PersonDress dress = PersonDress.Light)
     {
         this.at = at;
         this.turn = turn;
@@ -26,6 +29,7 @@ public readonly struct PlacePerson
         this.tall = tall;
         this.cloth = cloth;
         this.old = old;
+        this.dress = dress;
     }
 
     public bool Young => tall < Child;

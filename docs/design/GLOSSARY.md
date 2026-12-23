@@ -698,6 +698,16 @@ and the sailing word follows once in brackets.
   widened crossings with a name. **The watch** is the hut on tall legs with the bell and the beacon. The **marks** are striped posts where the town
   ends, the **sea marks** the two at the way in. A **long house** is three households under three gables. A town's **key map** is its plan in flat
   colours, its **flow** the same with each way as wide as it is walked (`StiltTown`, `tools/measure/city/town_sheets.py`).
+**Landing quarter** (the bone city's), its **Old One**, **Throat**, **sea gate**, **skull**, **ear seat**, **leaning house**, **burrow**, **round hut**, **vault**, **Needle**
+: The first quarter of the bone city a sailor meets, made on its own ground (`City/Quarters/BoneLanding`, key `bone-landing`,
+  its ground `bone-bay`; `docs/design/studies/city-from-ground/quarters/bone/`). The **Old One** is a whale who died on his back:
+  his backbone is the main street and the stair up the hill, his ribs stand along both, and his **skull** at the top is walked through, a
+  fire in it and a lamp in each eye. The **Throat** is his backbone's stretch from the market past the well. The **sea gate** is two
+  jawbones standing in the water, sailed between. The **ear seat** is a whale's ear bone at the rib hall's far end, where one person at a
+  time listens for the ghost whale. A **leaning house** has two floors, the upper leaning over the lane; a **burrow** is a low one half dug
+  in under turf; a **round hut** is ribs leaning together under heaped kelp; a **vault** is walled in whole vertebrae. The **Needle** is
+  the narrowest of the lanes.
+
 **Fjord town** (the fjord ground's town plan), its **holm**, **wharf**, **store rows** and **passages**, **fire house**, **loft**, **back street**, **potato terraces**, **cotter**, **farm yard**, **picket** and **round-pole fences**, **stile** and **steps through a wall**
 : The town of about 480 people on the fjord ground's delta beside the fishing village (C152, `City/Villages/FjordTown`,
   drawn with the village as ground key `fjord-town`; `docs/design/studies/city-from-ground/towns/fjord/`). The **holm**

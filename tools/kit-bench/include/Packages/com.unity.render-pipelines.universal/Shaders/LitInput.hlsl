@@ -51,6 +51,7 @@ float4 _BenchWaterDeep;
 float4 _BenchClouds;
 float4 _BenchNight;
 float4 _BenchThrough;
+float _BenchSnow;
 TEXTURE2D(_BenchSkyLight);
 float4 _BenchSkyLit;
 float4 _BenchBounce;
@@ -430,6 +431,13 @@ half4 UniversalFragmentPBR(InputData i, SurfaceData s)
         float up = saturate(i.normalWS.y * 1.3);
         s.albedo *= lerp(1.0, 0.62, _BenchCounts.w * (0.45 + 0.55 * up));
         s.smoothness = max(s.smoothness, _BenchCounts.w * (0.35 + 0.5 * up));
+    }
+    if (_BenchSnow > 0.0 && !BenchIndoors() && dot(s.emission, 1.0) < 0.05)
+    {
+        float over = MainLightRealtimeShadow(i.positionWS + float3(0.0, 0.05, 0.0)), rough = 0.08 * sin(i.positionWS.x * 7.1 + sin(i.positionWS.z * 5.3) * 1.7) + 0.06 * sin(i.positionWS.z * 11.7 + i.positionWS.x * 3.1);
+        float lies = saturate((i.normalWS.y + rough - 0.34) * 3.4) * over * saturate(_BenchSnow);
+        s.albedo = lerp(s.albedo, half3(0.80, 0.84, 0.90), lies * 0.92);
+        s.smoothness = lerp(s.smoothness, 0.1, lies);
     }
     BRDFData b;
     InitializeBRDFData(s, b);

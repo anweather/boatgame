@@ -96,7 +96,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **The cap landing's rooms:** `City/CapHomes` (a home's floors laid and drawn, its stair) over `City/CapRoomPlan` (what stands where, each place still
   reached), `City/CapHousehold` (who lives in each home, by its name in the plan), `City/CapThings` and `City/CapCraft` (the things, and the hand that
   shapes them), `City/CapInside` (the inn, the lantern works), `City/CapQueenHall`. A new building of the plan needs a line in `CapHousehold.All`. `CapInsideTests` walks every
-  room on its drawn triangles; tool `cap-landing homes [md]` prints each home and what it wants; pictures by the kit bench's `rooms`. Study
+  room on its drawn triangles; tool `cap-landing homes [md]` prints each home and what it wants; pictures by the kit bench's `scene --in` (`tools/kit-bench/README.md`). Study
   `docs/design/studies/city-from-ground/quarters/cap/inside/`.
 - **The stilt quarter as a town** (2026-12-23): `City/Villages/StiltTown` reads the quarter's plan as walks: its ways one network (a
   point every half metre, joined where boards meet at one level: a gap of half a metre is no way), who works where (`Works`), `Used(hour)`,
@@ -114,6 +114,10 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   stands between `City/SaltQuarterWorks`; its people `City/SaltFolk`; its rooms' light `City/SaltLight`. `SaltQuarterTests` walk a body through what is
   drawn; tool `salt-quarter <folder>` (key map, flow map, table of walks). The detail: `../../../../docs/building-kit.md`,
   "The salt quarter's kinds".
+- **The bone city's landing quarter**: `City/Quarters/BoneLanding` (key `bone-landing`) on `Grounds/BoneLandingGround`, 61 buildings
+  (`BoneHouses`, `BoneGreat` the hall and the skull, `BoneLandingKit` the rest; rooms `BoneHomes`; shapes `BoneSkin`), its ways
+  `BoneLandingWays`, all that is no building `BoneTownWorks`, its people `BoneFolk`, how it works as a town `BoneTownSums`; it uses none of the old
+  bone city's recipes but the door leaf and the play things. `BoneLandingTests`, `BoneTownTests`, `TownsWalkedTests` (a body walks all of it on what is drawn); `../../../../docs/building-kit.md`, "The bone city's landing quarter".
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own

@@ -355,7 +355,7 @@ public static class CapLandingTown
                 var arch = Enumerable.Range(0, 17).Select(k =>
                 {
                     float t = k / 16f, x = -2.7f * Mathf.Cos(Mathf.PI * t);
-                    return new Vector3(x, k is 0 or 16 ? G(x, 0f) - 0.4f : 3.5f * Mathf.Pow(Mathf.Sin(Mathf.PI * t), 0.42f) + 0.12f * Mathf.Sin(8f * t), 0.35f * Mathf.Sin(5f * t));
+                    return new Vector3(x, k is 0 or 16 ? G(x, 0f) - 0.4f : 3.5f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * t)), 0.42f) + 0.12f * Mathf.Sin(8f * t), 0.35f * Mathf.Sin(5f * t));
                 }).ToArray();
                 g.Tube(arch, t => 0.17f + 0.15f * Mathf.Pow(Mathf.Abs(2f * t - 1f), 3f), 11, (i, j) => j < 4 || j > 14 || i % 5 == 0 ? CityLooks.CapFoot : Flesh, (a, t) => 1f + 0.07f * CapGrowth.Wave(a + 6f * t, number, 3, 6));
                 foreach (var (x, back) in new[] { (-0.95f, 0.5f), (0.95f, -0.15f) })
@@ -549,7 +549,7 @@ public static class CapLandingTown
         for (int k = 0; k < 9; k++)
         {
             float z = -3.8f + 0.95f * k, wide = (across - 0.2f) * Mathf.Sqrt(Mathf.Max(0.05f, 1f - z * z / (along * along)));
-            var rib = Enumerable.Range(0, 11).Select(i => new Vector3(-Mathf.Cos(Mathf.PI * i / 10f) * wide * 0.96f, 0.2f + (deep + 0.3f) * (1f - Mathf.Pow(Mathf.Sin(Mathf.PI * i / 10f), 0.75f)) * (k is 2 or 6 ? 1.25f : 0.95f), z)).ToArray();
+            var rib = Enumerable.Range(0, 11).Select(i => new Vector3(-Mathf.Cos(Mathf.PI * i / 10f) * wide * 0.96f, 0.2f + (deep + 0.3f) * (1f - Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * i / 10f)), 0.75f)) * (k is 2 or 6 ? 1.25f : 0.95f), z)).ToArray();
             if (k != 4) g.Tube(rib, _ => 0.06f, 6, (_, _) => Shelf);
         }
         g.at = Vector3.zero;

@@ -169,7 +169,7 @@ public static class GiantLandingYards
                 break;
             case 4:
                 for (int k = 0; k < 4; k++) CapGrowth.Boulder(g, new Vector3(0.32f * (k % 2) - 0.16f, low(0f, 0f) + 0.2f + 0.26f * (k / 2), 0.2f * (k / 2) - 0.1f), new Vector3(0.36f, 0.26f, 0.3f), 40f * k, seed + k, k % 2 == 0 ? CityLooks.DriedWeed : CityLooks.OldWeed);
-                GiantGrowth.Net(g, (u, v) => new Vector3(-0.62f + 1.24f * u, low(0f, 0f) + 0.02f + 0.88f * Mathf.Pow(Mathf.Sin(Mathf.PI * v), 0.6f) * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.12f + 0.76f * u)), 0.5f), -0.58f + 1.16f * v), 7, 7, 0.016f);
+                GiantGrowth.Net(g, (u, v) => new Vector3(-0.62f + 1.24f * u, low(0f, 0f) + 0.02f + 0.88f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * v)), 0.6f) * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.12f + 0.76f * u)), 0.5f), -0.58f + 1.16f * v), 7, 7, 0.016f);
                 break;
             case 5:
                 Basket(g, new Vector3(0f, low(0f, 0f), 0f), 0.34f, seed, seed % 2 == 0 ? GiantGrowth.Pearl : CityLooks.Dulse);
