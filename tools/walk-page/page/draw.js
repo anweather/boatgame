@@ -2,6 +2,7 @@
 import { program, linked, told, texture, eyeMatrix, mirrored, sunMatrix, within } from './gl.js';
 import { Crowd } from './people.js';
 import { Brook, carved, Flying, Heave, HeaveWide, looksUp } from './alive.js';
+import { nighted, tints, turns } from './nights.js';
 import * as shaders from './shaders.js';
 import { airBox, hourAt, linear, roomsOf } from './light.js';
 
@@ -14,7 +15,7 @@ export class Drawn {
     if (!gl) throw new Error('This browser cannot draw the town (it has no WebGL2).');
     this.canvas = canvas;
     this.small = small;
-    this.can = { nearTo: small ? 26 : 44, plainTo: small ? 95 : 190, roomsTo: small ? 9 : 24, nearMost: small ? 56e3 : 520e3, plainMost: small ? 42e3 : 340e3, patch: small ? 64 : 32, tile: small ? 11 : 6, grassTo: small ? 21 : 36, deep: small ? 16 : 24, shade: small ? 1280 : 4096, near: small ? 1024 : 2048, grass: small ? 0.45 : 1, folk: small ? 512 : 1024, folkNear: small ? 9 : 20, folkWhole: small ? 4.5 : 12, wholeMost: small ? 2 : 10, folkMost: small ? 5 : 30, folkTo: small ? 80 : 120, mirror: small ? 0.35 : 0.5 };
+    this.can = { nearTo: small ? 26 : 44, plainTo: small ? 95 : 190, roomsTo: small ? 9 : 24, nearMost: small ? 56e3 : 520e3, plainMost: small ? 40e3 : 340e3, patch: small ? 64 : 32, tile: small ? 11 : 6, grassTo: small ? 21 : 36, deep: small ? 16 : 24, shade: small ? 1280 : 4096, near: small ? 1024 : 2048, grass: small ? 0.45 : 1, folk: small ? 512 : 1024, folkNear: small ? 9 : 20, folkWhole: small ? 4.5 : 12, wholeMost: small ? 1 : 10, folkMost: small ? 5 : 30, folkTo: small ? 80 : 120, mirror: small ? 0.35 : 0.5 };
     this.names = ['town', 'room', 'shade', 'ground', 'grass', 'sky', 'water', 'halo', 'smoke', 'shine'];
     this.programs = Object.fromEntries(this.names.map((n) => [n, program(gl, shaders[n])]));
     gl.enable(gl.DEPTH_TEST);
@@ -39,15 +40,17 @@ export class Drawn {
   }
 
   take(town, place = '') {
+    nighted(town, place);
+    this.place = place;
     const gl = this.gl, f = town.facts;
     for (const n of this.names) if (!this.programs[n].at) this.programs[n] = linked(gl, this.programs[n]);
     this.leave();
     this.town = town;
     this.own = [];
-    const painted = [...f.looks, [0.42, 0.075, 0.03, 0.45, 0, 0], [0.7, 0.42, 0.12, 0.4, 0, 0], [0.01, 0.01, 0.01, 0.6, 0, 0]], data = new Float32Array(painted.length * 8);
-    painted.forEach((l, i) => data.set([l[0], l[1], l[2], l[3], l[4], l[5], 0, 0], i * 8));
+    const painted = [...f.looks, [0.42, 0.075, 0.03, 0.45, 0, 0], [0.7, 0.42, 0.12, 0.4, 0, 0], [0.01, 0.01, 0.01, 0.6, 0, 0]], data = new Float32Array(painted.length * 12);
+    painted.forEach((l, i) => data.set([l[0], l[1], l[2], l[3], l[4], l[5], 0, 0, ...(f.nightly?.[i] ?? l.slice(0, 3)), 0], i * 12));
     const kept = (t) => (this.own.push(t), t);
-    this.looks = kept(texture(gl, { wide: 2, deep: painted.length, inside: gl.RGBA32F, format: gl.RGBA, type: gl.FLOAT, data, filter: gl.NEAREST }));
+    this.looks = kept(texture(gl, { wide: 3, deep: painted.length, inside: gl.RGBA32F, format: gl.RGBA, type: gl.FLOAT, data, filter: gl.NEAREST }));
     const box = airBox(town), solid = { wide: box.n[0], deep: box.n[1], high: box.n[2], inside: gl.RGBA8, format: gl.RGBA, type: gl.UNSIGNED_BYTE, filter: gl.LINEAR };
     this.air = { bytes: box.light.length * (this.small ? 1.13 : 2), boxFrom: box.from, boxSize: box.size, lampLight: kept(texture(gl, { ...solid, data: box.light })), lampWay: kept(texture(gl, { ...solid, ...(this.small ? halved(box) : { data: box.way }) })) };
     this.grids = town.grids.map((g) => {
@@ -281,7 +284,7 @@ export class Drawn {
     gl.useProgram(s.p);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    told(gl, s, all);
+    told(gl, s, { ...all, ...tints(this.place, all.lit) });
     gl.bindVertexArray(this.shines.vao);
     gl.drawArrays(gl.TRIANGLES, 0, this.shines.n);
     gl.disable(gl.BLEND);
@@ -306,7 +309,7 @@ export class Drawn {
 
   laid(cell, level) {
     cell.made ??= [];
-    return (cell.made[level] ??= this.mesh(this.town.lay(cell, level)));
+    return (cell.made[level] ??= this.mesh(this.town.lay(cell, level, false, !level && !this.small)));
   }
 
   fill(eye, ms, solid) {
@@ -491,7 +494,7 @@ export class Drawn {
       eye, clock, sunWay: h.sun, sunLight: h.sunLight, skyMean: h.mean, skyRise: h.rise, skyBend: h.bend, high: h.high, low: h.low, glow: h.glow, haze: [...h.haze, 0, 0], clouds: h.clouds,
       farShade: this.shadows.far.picture, nearShade: this.shadows.near.picture, farSun: this.shadows.far.seen, nearSun: this.shadows.near.seen, shadeStep: [1 / this.can.near, 1 / this.can.shade],
       heaveMap: this.heaveMap, heaveAt: this.heave.at, heave: this.heave.now(shared),
-      ...this.air, lamps: h.lit, lit: h.lit, least: h.shade, plainly: this.small ? 1 : 0, looks: this.looks, water: f.water, level: f.water, under: -1e4, back: cam.back,
+      ...this.air, lamps: h.lit, lit: h.lit, turned: turns(h.lit), least: h.shade, plainly: this.small ? 1 : 0, looks: this.looks, water: f.water, level: f.water, under: -1e4, back: cam.back,
     };
     let sea = false;
     let shore = 1e9;

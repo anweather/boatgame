@@ -1,6 +1,6 @@
 // A town as it was sent, read back: fetches its files, opens the gzip, and gives its facts and its shapes; then lays the shapes that stand in one square of the town into corners ready to be drawn, with their normals worked out here (soft over a curved skin, hard at an edge). No drawing here: the page and its tests both use it.
 const Curved = 1, Indoors = 2;
-const Large = 17;
+const Large = 17, Small = 2.6, Bulges = 0.75, Bends = 0.985;
 export const Unit = 0.002, Reach = 65.5;
 
 const read = async (folder, names, told = () => {}) => {
@@ -202,12 +202,13 @@ export class Town {
     return [...by.values()];
   }
 
-  lay(cell, level, within = false) {
+  lay(cell, level, within = false, rounds = false) {
     const out = new Laid(cell.from);
     for (const i of cell.parts) {
       const roomed = i < this.facts.names.length, p = this.facts.parts[i];
       if (within && !roomed) continue;
-      out.part(p, this.cut(this.shapes[p[0]], level), within ? Indoors : 0, !roomed);
+      const shape = this.shapes[p[0]], cut = this.cut(shape, level);
+      out.part(p, rounds && !roomed ? this.rounded(shape, cut) : cut, within ? Indoors : 0, !roomed);
     }
     return out.done();
   }
@@ -227,6 +228,12 @@ export class Town {
     this.shaded(shape, level, made);
     shape.cuts[level] = new WeakRef(made);
     return made;
+  }
+
+  rounded(shape, cut) {
+    const s = this.boundsOf(shape), wide = Math.max(s.hi[0] - s.lo[0], s.hi[1] - s.lo[1], s.hi[2] - s.lo[2]);
+    if (wide > Small || !cut.soft.some((v) => v)) return cut;
+    return (cut.round ??= roundedOf(cut));
   }
 
   shaded(shape, level, cut) {
@@ -314,7 +321,60 @@ function cutOf(shape, level) {
       for (let c = 0; c < 3; c++) mid[o * 3 + c] += (at[tri[f * 3] * 3 + c] + at[tri[f * 3 + 1] * 3 + c] + at[tri[f * 3 + 2] * 3 + c]) / 3;
     }
   for (let k = 0; k < many; k++) for (let c = 0; c < 3; c++) mid[k * 3 + c] /= times[k] || 1;
-  return { corners: many, at: where, mid, facing: Int8Array.from(facing), look: Uint16Array.from(looks), tri: out, kinds, kind: kinds[0] ?? 0, mixed: kinds.some((k) => k !== kinds[0]) };
+  return { corners: many, at: where, mid, facing: Int8Array.from(facing), look: Uint16Array.from(looks), tri: out, soft, kinds, kind: kinds[0] ?? 0, mixed: kinds.some((k) => k !== kinds[0]) };
+}
+
+export function roundedOf(cut) {
+  const at = Array.from(cut.at), facing = Array.from(cut.facing), look = Array.from(cut.look), shade = Array.from(cut.shade ?? new Uint8Array(cut.corners).fill(127)), tri = [], kinds = [], between = new Map(), whole = new Map(), spot = new Array(cut.corners);
+  for (let c = 0; c < cut.corners; c++) {
+    const key = `${Math.round(at[c * 3] * 1000)},${Math.round(at[c * 3 + 1] * 1000)},${Math.round(at[c * 3 + 2] * 1000)}`;
+    if (!whole.has(key)) whole.set(key, [0, 0, 0]);
+    spot[c] = whole.get(key);
+  }
+  const held = new Set();
+  for (let f = 0; f < cut.tri.length / 3; f++) for (let k = 0; k < 3; k++) {
+    const c = cut.tri[f * 3 + k];
+    if (!cut.soft[f]) held.add(spot[c]);
+    for (let x = 0; x < 3; x++) spot[c][x] += facing[c * 3 + x];
+  }
+  for (const n of whole.values()) {
+    const l = Math.hypot(...n) || 1;
+    for (let x = 0; x < 3; x++) n[x] /= l;
+  }
+  const half = (a, b) => {
+    const key = a < b ? a * 1e7 + b : b * 1e7 + a, was = between.get(key);
+    if (was !== undefined) return was;
+    const A = [0, 1, 2].map((c) => at[a * 3 + c]), B = [0, 1, 2].map((c) => at[b * 3 + c]), m = A.map((v, c) => (v + B[c]) / 2), n = [spot[a], spot[b]];
+    let made = -1;
+    if (!(held.has(n[0]) && held.has(n[1])) && n[0][0] * n[1][0] + n[0][1] * n[1][1] + n[0][2] * n[1][2] < Bends) {
+      const [da, db] = [A, B].map((p, k) => n[k].reduce((s, x, c) => s + x * (m[c] - p[c]), 0));
+      made = look.length;
+      for (let c = 0; c < 3; c++) at.push(m[c] - (Bulges * (n[0][c] * da + n[1][c] * db)) / 2);
+      const f = [0, 1, 2].map((c) => facing[a * 3 + c] + facing[b * 3 + c]), l = Math.hypot(...f) || 1;
+      facing.push(...f.map((x) => Math.round((x / l) * 127)));
+      look.push(look[a]);
+      shade.push(Math.round((shade[a] + shade[b]) / 2));
+    }
+    between.set(key, made);
+    return made;
+  };
+  const put = (kind, ...corners) => {
+    tri.push(...corners);
+    kinds.push(kind);
+  };
+  for (let f = 0; f < cut.tri.length / 3; f++) {
+    const [a, b, c] = [cut.tri[f * 3], cut.tri[f * 3 + 1], cut.tri[f * 3 + 2]], k = cut.kinds[f];
+    const [x, y, z] = cut.soft[f] ? [half(a, b), half(b, c), half(c, a)] : [-1, -1, -1];
+    if (x >= 0 && y >= 0 && z >= 0) put(k, a, x, z), put(k, x, b, y), put(k, z, y, c), put(k, x, y, z);
+    else if (x >= 0 && y >= 0) put(k, x, b, y), put(k, a, x, y), put(k, a, y, c);
+    else if (y >= 0 && z >= 0) put(k, y, c, z), put(k, b, y, z), put(k, b, z, a);
+    else if (z >= 0 && x >= 0) put(k, z, a, x), put(k, c, z, x), put(k, c, x, b);
+    else if (x >= 0) put(k, a, x, c), put(k, x, b, c);
+    else if (y >= 0) put(k, b, y, a), put(k, y, c, a);
+    else if (z >= 0) put(k, c, z, b), put(k, z, a, b);
+    else put(k, a, b, c);
+  }
+  return { ...cut, corners: look.length, at: Float32Array.from(at), facing: Int8Array.from(facing), look: Uint16Array.from(look), shade: Uint8Array.from(shade), tri: Uint32Array.from(tri), kinds: Uint8Array.from(kinds), soft: null };
 }
 
 export function placed(p, x, y, z) {

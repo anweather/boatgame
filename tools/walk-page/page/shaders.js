@@ -119,6 +119,7 @@ layout(location=1) in vec4 facing;
 out vec3 at, normal;
 flat out vec4 own;
 flat out vec2 burns;
+flat out vec3 nightly;
 out float open;
 void main() {
   open = facing.w;
@@ -126,14 +127,16 @@ void main() {
   normal = facing.xyz;
   own = texelFetch(looks, ivec2(0, corner.w), 0);
   burns = texelFetch(looks, ivec2(1, corner.w), 0).xy;
+  nightly = texelFetch(looks, ivec2(2, corner.w), 0).rgb;
   gl_Position = seen * vec4(lifted(at), 1.0);
 }`,
   frag: `${air}${lit}
 in vec3 at, normal;
 flat in vec4 own;
 flat in vec2 burns;
+flat in vec3 nightly;
 in float open;
-uniform float lit, under, wakes;
+uniform float lit, under, wakes, turned;
 out vec4 colour;
 void main() {
   if (at.y < under) discard;
@@ -141,7 +144,7 @@ void main() {
   vec4 l = lampsAt(at, n);
   float grain = 0.93 + 0.14 * noise(at.xz * 9.0 + at.y * 7.0);
   vec3 c = surfaced(own.rgb * grain, own.a, at, n, openSky(l.a, n) * shadeOf(open), l.rgb * lamps * mix(1.0, shadeOf(open), 0.75), sunned(at, n) * mix(1.0, shadeOf(open), 0.25));
-  c += glowing(own.rgb, burns.x * (burns.y > 0.5 ? 1.0 : min(lit, 1.0) + 1.6 * lit)) + own.rgb * own.rgb * wakes;
+  c += glowing(mix(own.rgb, nightly, turned), burns.x * (burns.y > 0.5 ? 1.0 : min(lit, 1.0) + 1.6 * lit)) + own.rgb * own.rgb * wakes;
   colour = toned(hazed(c, at));
 }`,
 };
@@ -154,10 +157,12 @@ export const room = {
 in vec3 at, normal;
 flat in vec4 own;
 flat in vec2 burns;
+flat in vec3 nightly;
 in float open;
 uniform int rooms;
 uniform vec4 roomAt[ROOMS], roomSize[ROOMS], roomDoor[8], roomFire[ROOMS], roomLamp[ROOMS], roomPane[16], small[40], smallColour[40];
 uniform vec3 burning;
+uniform float turned;
 out vec4 colour;
 float falls(float d, float reach) { float r = d / reach; r = 1.0 / (1.0 + r * r); return r * r; }
 vec3 warm(vec3 n, vec4 light, float reach, vec3 tint) {
@@ -201,7 +206,7 @@ void main() {
   }
   float grain = 0.93 + 0.14 * noise(at.xz * 9.0 + at.y * 7.0);
   vec3 c = surfaced(own.rgb * grain, own.a, at, n, sky * shadeOf(open), more * mix(1.0, shadeOf(open), 0.8), sunned(at, n));
-  c += own.rgb * burns.x * (burns.y > 0.5 ? 1.0 : burning.x);
+  c += mix(own.rgb, nightly, turned) * burns.x * (burns.y > 0.5 ? 1.0 : burning.x);
   colour = toned(hazed(c, at));
 }`,
 };
@@ -637,10 +642,11 @@ void main() {
 in vec3 at;
 in float pane;
 uniform float lit;
+uniform vec3 lampTint, paneTint;
 out vec4 colour;
 void main() {
   float much = smoothstep(0.12, 0.6, lit);
-  colour = toned(hazed(mix(vec3(1.0, 0.6, 0.23) * 1.7, vec3(1.0, 0.5, 0.17) * 1.05, pane) * (0.6 + 0.4 * much), at));
+  colour = toned(hazed(mix(lampTint, paneTint, pane) * (0.6 + 0.4 * much), at));
   colour.a = much;
 }`,
 };

@@ -17,7 +17,9 @@ node tools/walk-page/standin/serve.mjs                     # the page with a sta
 node tools/walk-page/together.mjs cap-landing out-folder   # films friends walking together, and says how far their feet slid (--rate, --lost)
 node tools/walk-page/count.mjs cap-landing                 # what a phone draws and holds at the town's eyes
 node tools/walk-page/birds.mjs cap-landing                 # hides its five carved birds anew, after its shapes have changed; then make.mjs
-node tools/walk-page/folk.mjs <a clone with Scripts/People> # makes the people anew, once for every town; then who.mjs their pictures
+node tools/walk-page/folk.mjs <a clone with Scripts/People and People/Cities> --near <folder> [--only cap] [--shared]  # makes the people anew: each city's own, and the ten builds of every town; then talk.mjs, who.mjs
+node tools/walk-page/meet.mjs cap-landing out-folder       # six people from 3 m, noon and dusk, in one sheet
+node tools/walk-page/dress.mjs cap sheet.jpg [--face]      # a city's outfits alone, at their three levels
 node tools/walk-page/publish.mjs "what changed"            # out/ on to pages/walk, by force, that branch only
 ```
 
@@ -36,6 +38,18 @@ the first page can say where somebody walks. No names travel.
 At 10 Mbit/s the first step comes after 2.4 to 4.8 s (four towns measured): the shapes round the start and every far shape first, the people next,
 the rest of the near shapes last (`later-*.json`). A phone is held to a budget of triangles, the nearest first (`page/draw.js`, `picks`): of 90 eyes
 counted by `count.mjs`, 87 are under 250,000 triangles, all under 111 draws and 36 MB. How fast that runs on a real phone is not known.
+
+## Whose clothes
+
+`people/` holds the ten builds everybody shares, with what they can be seen doing; `people/<city>/` a city's own seven or eight outfits (#149's
+wardrobes), under 1.1 MB, sent after one can walk. An outfit has no moves of its own: it moves as the build nearest to it. The near figures come from
+that study's `city_game.py near <folder> <cities>` (Python 3.13, `pip install bpy`), about 40 s a city, and are not kept. `page/nights.js` gives each
+town's lamps their colour after dusk.
+
+## The four from another branch
+
+The ships, the giant, the cliffs and the fjord town are made from `chore/walked-three` until it is merged: check it out beside this one, lay this
+folder in it, apply `walked-three.patch`, run `make.mjs` there, and copy `build/<key>` and `out/<key>` back.
 
 ## A new place's page
 
@@ -61,4 +75,4 @@ counted by `count.mjs`, 87 are under 250,000 triangles, all under 111 draws and 
 | `page/body.js` | the body that walks, against the triangles that are drawn |
 
 `made` in `places.json`: `thin` (how far a surface may move, times the usual), `small` (more for low things), `rooms` (more or less for
-those), `drops` (how small a piece goes from the plain shapes), `wood` (metres out to which trees are sent). `boxes` lays plain blocks where a town's own steps are missing: `look,x,y,z,wide,high,deep`.
+those), `stones`, `laid` and `stonesto` (the smallest loose and laid stones kept, and how far from a house), `drops` (how small a piece goes from the plain shapes), `wood` (metres out to which trees are sent). `boxes` lays plain blocks where a town's own steps are missing: `look,x,y,z,wide,high,deep`.
