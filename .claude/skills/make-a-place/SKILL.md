@@ -25,6 +25,9 @@ more changed that nobody can take apart from the rest: the model that builds is 
 1. **See it as a player does, never from above.** Seven or eight views fixed at the start, at a person's eye height: from a boat
    300 m out, on the landing, the market, the narrowest lane, where a family lives, the great building's first sight, out over it all
    from the highest place one can walk to. At noon, in a low sun, and at dusk with its lamps. The plan from above is for the maker.
+   **And from inside:** at the door of a home looking in, from its bed or hearth looking back, upstairs, and the great building's hall. What is not among the views is not
+   made. The first two places had no view from inside, and when the user asked to see the rooms, every home had one table, two seats and a lamp in the same
+   spots, and an upper floor with no stair (2026-12-22).
 2. **A picture in seconds, with no Unity.** The kit bench (`tools/kit-bench`, its `scene`) draws the whole town from any eye. A round of
    twenty pictures takes minutes, so five or six rounds fit in an hour. If a thing cannot be drawn there yet
    (soft grown shapes, lamps, shade, water that mirrors), the maker adds it to the bench that same hour.
@@ -64,7 +67,7 @@ more changed that nobody can take apart from the rest: the model that builds is 
   bench does (the shade under a cap, lamps, haze), and then be looked at again.
 - **It is far too heavy.** 1.4 to 4.7 million triangles whole, where a settlement far off may have 150,000 (D53): distance shapes, and small things drawn
   as copies of one, come next.
-- Ground close to the feet, and rooms, are the plainest things in every picture.
+- Ground close to the feet is the plainest thing in every picture.
 
 ## When it is done
 
