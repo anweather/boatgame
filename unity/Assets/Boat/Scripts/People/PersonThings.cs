@@ -87,13 +87,15 @@ public static class PersonThings
         }
     }
 
+    public static HeldShape StoolOf(float high) => new HeldShape().Tube(Vector3.up * (high - 0.05f), Vector3.up * high, 0.17f, 0.165f, 9, wood).Tube(new Vector3(-0.08f, 0f, -0.08f), new Vector3(-0.06f, high - 0.05f, -0.06f), 0.022f, 0.022f, 5, dark).Tube(new Vector3(0.08f, 0f, -0.08f), new Vector3(0.06f, high - 0.05f, -0.06f), 0.022f, 0.022f, 5, dark).Tube(new Vector3(0f, 0f, 0.1f), new Vector3(0f, high - 0.05f, 0.08f), 0.022f, 0.022f, 5, dark);
+
     static HeldShape Make(PersonThing t)
     {
         var s = new HeldShape();
         Vector3 up = Vector3.up, right = Vector3.right, ahead = Vector3.forward;
         switch (t)
         {
-            case PersonThing.Cup: return s.Bowl(up * -0.055f, 0.036f, 0.05f, 0.115f, 8, pale, dark, water, 0.8f);
+            case PersonThing.Cup: return s.Bowl(up * -0.06f, 0.038f, 0.048f, 0.135f, 8, straw, dark, water, 0.8f);
             case PersonThing.Plate: return s.Tube(up * 0.008f, up * 0.014f, 0.115f, 0.125f, 8, leaf).Ball(new Vector3(0.02f, 0.025f, 0f), new Vector3(0.05f, 0.022f, 0.035f), food).Ball(new Vector3(-0.045f, 0.022f, 0.025f), new Vector3(0.03f, 0.018f, 0.03f), shell);
             case PersonThing.Basket:
                 s.Bowl(Vector3.zero, 0.075f, 0.115f, 0.1f, 11, straw, pale, dark, 0.25f);
@@ -104,9 +106,9 @@ public static class PersonThings
                     s.Tube(o * 0.112f + up * 0.095f, o * (0.15f + 0.02f * (i % 3)) + up * (0.17f + 0.018f * (i * 5 % 4)), 0.006f, 0.002f, 3, i % 2 == 0 ? straw : leaf);
                 }
                 return s;
-            case PersonThing.Stick: return s.Tube(ahead * -0.07f, ahead * 0.3f, 0.012f, 0.009f, 6, pale);
+            case PersonThing.Stick: return s.Tube(ahead * -0.1f, ahead * 0.36f, 0.015f, 0.011f, 6, pale);
             case PersonThing.Knife: return s.Tube(ahead * -0.045f, ahead * 0.05f, 0.012f, 0.012f, 6, dark).Tube(ahead * 0.05f, ahead * 0.14f, 0.011f, 0.002f, 4, shell);
-            case PersonThing.Cord: return s.Tube(ahead * -0.06f, ahead * 0.07f, 0.007f, 0.007f, 5, hemp).Tube(ahead * -0.06f, ahead * -0.1f - up * 0.16f, 0.006f, 0.005f, 4, hemp).Ball(ahead * -0.1f - up * 0.19f, new Vector3(0.05f, 0.03f, 0.05f), hemp);
+            case PersonThing.Cord: return s.Tube(up * 0.05f, up * -0.15f, 0.007f, 0.005f, 5, hemp).Ball(up * -0.18f, new Vector3(0.05f, 0.03f, 0.05f), hemp);
             case PersonThing.Jar:
                 s.Tube(Vector3.zero, up * 0.03f, 0.075f, 0.09f, 10, straw);
                 s.Tube(up * 0.02f, up * 0.13f, 0.07f, 0.155f, 10, clay, true, false);
@@ -174,6 +176,7 @@ public static class PersonThings
             case PersonThing.FullBasket:
             case PersonThing.Nut: return ((p.PalmAt(0) + p.PalmAt(1)) * 0.5f, level);
             case PersonThing.Leaf: return ((Palm(p, 0, 0.014f) + Palm(p, 1, 0.014f)) * 0.5f, level);
+            case PersonThing.Cord: return (Palm(p, 0, 0.006f), level);
             case PersonThing.Net: return (Vector3.zero, level);
             case PersonThing.Log: return (p.at[PersonBones.UpperArm(1)] + new Vector3(-0.03f, 0.115f, 0.02f) * k, PersonTurns.About(Vector3.right, -0.08f) * PersonTurns.About(Vector3.up, -0.05f));
             case PersonThing.Toy: return (p.PalmAt(1) + p.PalmFacing(1) * 0.03f * k, level);

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 // What somebody in a village can be seen doing, each by a name and as data: how the body rests (standing, on a seat, on the ground, down on the heels, going), the move laid over it if one of the moves is it, else what the hands do by themselves (PersonHands), what each hand has in it, the look on the face, and whether the eyes are on the work. PersonActing lays one on a body at any second of it; the crowd's baked frames are the same acts (CrowdBake).
 public enum Posture { Stand, Seat, Floor, KneesUp, Squat, Kneel, Own, Go }
 
-public enum HandJob { None, Lap, Knees, Hips, Drink, Eat, Plait, Whittle, Cord, HugKnees, LeanBack, Chin, Cradle, Jar, Ropes, Push, Hang, Dig, Fill, Grate, Cup, Toy, Rub, Mat }
+public enum HandJob { None, Lap, Knees, Hips, Drink, Eat, Plait, Whittle, Cord, HugKnees, LeanBack, Chin, Cradle, Jar, Ropes, Push, Hang, Dig, Fill, Grate, Cup, Toy, Rub, Mat, Weft }
 
 public enum PersonThing { None, Cup, Plate, Basket, Stick, Knife, Cord, Jar, Gourd, Net, Needle, Spoon, Mallet, Broom, Bowl, SmallSpoon, Fish, FullBasket, Log, Toy, Scraper, Leaf, Nut }
 
@@ -32,6 +32,8 @@ public static class PersonActs
 
     public static PersonAct Of(string name) => all.TryGetValue(name, out var a) ? a : throw new KeyNotFoundException("no act " + name);
 
+    public static bool Has(string name) => all.ContainsKey(name);
+
     static void Add(PersonAct a)
     {
         all[a.name] = a;
@@ -55,7 +57,7 @@ public static class PersonActs
 
     static PersonActs()
     {
-        const Posture St = Posture.Stand, Se = Posture.Seat, Fl = Posture.Floor, Up = Posture.KneesUp, Sq = Posture.Squat, Kn = Posture.Kneel, Go = Posture.Go;
+        const Posture St = Posture.Stand, Se = Posture.Seat, Fl = Posture.Floor, Up = Posture.KneesUp, Sq = Posture.Squat, Kn = Posture.Kneel;
         Move("talking", "Talk", 6f, true, FaceShape.Smile, 0.25f, false, St, Se, Fl);
         Move("telling them no", "No", 0f, true, FaceShape.Stern, 0.3f, true, St, Se, Fl);
         Move("shrugging", "Shrug", 0f, true, FaceShape.Smile, 0.2f, true, St, Se, Fl);
@@ -91,7 +93,9 @@ public static class PersonActs
         Hand("on a swing", HandJob.Ropes, look: FaceShape.Laugh, much: 0.7f, on: new[] { Se });
         Hand("pushing a swing", HandJob.Push, seconds: 2.6f, look: FaceShape.Laugh, much: 0.6f, on: new[] { St });
         Hand("hanging fish", HandJob.Hang, PersonThing.Fish, seconds: 5f, work: true, on: new[] { St });
+        Hand("picking fruit", HandJob.Hang, seconds: 4f, work: true, on: new[] { St });
         Hand("hanging mats", HandJob.Mat, PersonThing.Leaf, seconds: 5f, work: true, on: new[] { St });
+        Hand("weaving at the loom", HandJob.Weft, PersonThing.Needle, seconds: 3f, work: true, look: FaceShape.Listening, much: 0.15f, on: new[] { St });
         Hand("digging", HandJob.Dig, PersonThing.Stick, seconds: 2.2f, work: true, look: FaceShape.Effort, much: 0.15f, on: new[] { Sq });
         Hand("turning fish", HandJob.Dig, PersonThing.Fish, seconds: 5f, work: true, on: new[] { Sq });
         Hand("filling a gourd", HandJob.Fill, PersonThing.Gourd, seconds: 6f, work: true, on: new[] { Sq });
@@ -110,14 +114,15 @@ public static class PersonActs
         Own("scraping a hull", "ScrapeHull", 2.8f, PersonThing.Scraper, look: FaceShape.Effort, much: 0.2f);
         Own("skipping a stone", "SkipStone", 0f, work: false, look: FaceShape.Smile, much: 0.4f, child: true);
         Own("hopping", "Hop", 2.24f, work: false, look: FaceShape.Laugh, much: 0.4f, child: true);
+        Own("getting the breath back", "Winded", 2.4f, work: false, look: FaceShape.Laugh, much: 0.4f);
         Own("hauling", "Haul", 4f, look: FaceShape.Effort, much: 0.5f);
 
-        Own("walking", "Walk", 1.12f, work: false, posture: Go);
-        Own("carrying a basket", "CarryInHands", 1.2f, PersonThing.FullBasket, work: false, posture: Go);
-        Own("carrying a log", "CarryOnShoulder", 1.2f, PersonThing.Log, work: false, posture: Go);
-        Own("chasing", "Chase", 0.6f, work: false, look: FaceShape.Laugh, much: 0.8f, child: true, posture: Go);
-        Own("running away", "Flee", 0.6f, work: false, look: FaceShape.Laugh, much: 1f, child: true, posture: Go);
-        Add(new PersonAct { name = "a jar on the head, going", posture = Go, move = "Walk", hands = HandJob.Jar, thing = PersonThing.Jar, seconds = 1.12f, much = 0.15f });
+        Own("walking", "Walk", 1.12f, work: false, posture: Posture.Go);
+        Own("carrying a basket", "CarryInHands", 1.2f, PersonThing.FullBasket, work: false, posture: Posture.Go);
+        Own("carrying a log", "CarryOnShoulder", 1.2f, PersonThing.Log, work: false, posture: Posture.Go);
+        Own("chasing", "Chase", 0.6f, work: false, look: FaceShape.Laugh, much: 0.8f, child: true, posture: Posture.Go);
+        Own("running away", "Flee", 0.6f, work: false, look: FaceShape.Laugh, much: 1f, child: true, posture: Posture.Go);
+        Add(new PersonAct { name = "a jar on the head, going", posture = Posture.Go, move = "Walk", hands = HandJob.Jar, thing = PersonThing.Jar, seconds = 1.12f, much = 0.15f });
         Add(new PersonAct { name = "a jar on the head, standing", posture = St, hands = HandJob.Jar, thing = PersonThing.Jar, seconds = Rests, much = 0.25f });
     }
 }

@@ -19,6 +19,7 @@ public static class PersonHands
         HandJob.Push => (0.16f, 0f),
         HandJob.Jar => (-0.04f, 0f),
         HandJob.Rub => (0.16f, 0.1f),
+        HandJob.Weft => (0.06f, 0.12f),
         _ => (0f, 0f),
     };
 
@@ -189,6 +190,13 @@ public static class PersonHands
             {
                 float w = 0.02f * Mathf.Sin(turn), wide = a.hands == HandJob.Mat ? 0.24f : 0.1f;
                 for (int s = 0; s < 2; s++) Put(p, s, chest + V(Side(s) * wide + w, 0.34f + Side(s) * w, 0.33f), new Vector3(-Side(s) * 0.2f, 0.85f, 0.5f), new Vector3(-Side(s) * 0.7f, -0.2f, 0.5f), 0.6f);
+                break;
+            }
+            case HandJob.Weft:
+            {
+                float u = Mathf.Sin(turn), beat = Mathf.Max(0f, Mathf.Cos(turn * 2f)) * 0.04f;
+                Put(p, 0, chest + V(-0.2f + 0.05f * u, -0.16f, 0.3f), new Vector3(0.35f, 0.25f, 0.9f), new Vector3(0.4f, -0.8f, 0.2f), 0.45f);
+                Put(p, 1, chest + V(0.06f + 0.17f * u, -0.12f - beat, 0.3f), new Vector3(-0.45f, 0.2f, 0.85f), new Vector3(-0.5f, -0.8f, 0f), 0.95f, 0.007f * k);
                 break;
             }
             case HandJob.Dig:

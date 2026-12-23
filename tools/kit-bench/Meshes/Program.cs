@@ -54,7 +54,7 @@ public static class Program
             return 1;
         }
         float[] eye = given[0], at = given[1];
-        var scene = new Scene(key, new Vector2(eye[0], eye[2]), new Vector2(at[0], at[2]), given[2][0], given[2].Length > 1 ? given[2][1] : Scene.WholeAtLeast, given[2].Length > 2 ? (FolkHour)(int)given[2][2] : FolkHour.Day);
+        var scene = new Scene(key, new Vector2(eye[0], eye[2]), new Vector2(at[0], at[2]), given[2][0], given[2].Length > 1 ? given[2][1] : Scene.WholeAtLeast, given[2].Length > 2 ? given[2][2] : 13f, given[2].Length > 4 ? Enumerable.Range(0, (int)given[2][3]).Select(i => given[2][5] + i / given[2][4]).ToArray() : null, eye[1]);
         Directory.CreateDirectory(folder);
         float[] Stood(float[] p) => new[] { p[0], scene.FloorAt(p[0], p[2]) + p[1], p[2] };
         Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new
@@ -183,12 +183,14 @@ public static class Program
         if (scene != null)
         {
             var skins = new List<object>();
-            foreach (var p in scene.Plains)
+            int frame = -1;
+            foreach (var p in scene.Plains.Concat(scene.people?.frames ?? new List<Scene.Plain>()))
             {
+                if (p.painting != null) frame++;
                 for (int i = 0; i < p.vertices.Count; i++)
-                    foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.deeps.Count > 0 ? p.deeps[i] : 0f, 0f }) vertices.Write(f);
+                    foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.uvs.Count > 0 ? p.uvs[i].x : p.deeps.Count > 0 ? p.deeps[i] : 0f, p.uvs.Count > 0 ? p.uvs[i].y : 0f }) vertices.Write(f);
                 foreach (int i in p.triangles) triangles.Write(i + vertexAt);
-                skins.Add(new { p.look, painting = p.paint == "" ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
+                skins.Add(new { p.look, painting = p.painting ?? (p.paint == "" ? "none" : ""), frame = p.painting != null ? frame : -1, p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
                 vertexAt += p.vertices.Count;
                 indexAt += p.triangles.Count;
             }
@@ -206,6 +208,7 @@ public static class Program
         Painted("plait", Paint.Plait());
         Painted("checker", Paint.Checker());
         Pixels("straw", GabledThatch.StrawColumns, GabledThatch.StrawRows, Enumerable.Range(0, GabledThatch.StrawColumns * GabledThatch.StrawRows).Select(i => Straw.Colour(i % GabledThatch.StrawColumns, i / GabledThatch.StrawColumns)).ToArray());
+        if (scene?.people != null) Pixels("people", FolkLaid.Side, FolkLaid.Side, scene.people.colours);
         var missingLook = Swatches.Missing;
         var facts = new
         {

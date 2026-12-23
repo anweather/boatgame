@@ -15,6 +15,8 @@ public sealed class Scene
         public readonly List<Vector3> vertices = new(), normals = new();
         public readonly List<int> triangles = new();
         public readonly List<float> deeps = new();
+        public readonly List<Vector2> uvs = new();
+        public string painting;
 
         public void Face(Vector3 a, Vector3 b, Vector3 c, Vector3 na, Vector3 nb, Vector3 nc)
         {
@@ -54,7 +56,7 @@ public sealed class Scene
         foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look));
     }
 
-    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast, FolkHour hour = FolkHour.Day)
+    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast, float clock = 13f, float[] seconds = null, float up = 1.6f)
     {
         if (key == HomeVillageMade.Key) HomeIslandGround.Fill();
         plan = TestGroundVillages.Plan(key);
@@ -88,14 +90,10 @@ public sealed class Scene
         Blades(eye);
         Glows(eye, reach);
         if (key != HomeVillageMade.Key) return;
-        var site = HomeVillageMade.Plan.site;
-        int n = 0;
-        foreach (var f in HomeVillageFolk.At(hour))
-        {
-            var foot = site.At(f.at.x, f.at.y);
-            new FolkDrawn(Skin, foot.x * 7.3f + n++).Draw(new Vector3(foot.x, FloorAt(foot.x, foot.y) + f.up, foot.y), f.turn + site.Facing, f);
-        }
+        people = FolkLaid.Home(HomeVillageMade.Plan, clock, seconds ?? new[] { 0f }, new Vector3(eye.x, FloorAt(eye.x, eye.y) + up, eye.y));
     }
+
+    public FolkLaid people;
 
     void Glows(Vector2 eye, float reach)
     {

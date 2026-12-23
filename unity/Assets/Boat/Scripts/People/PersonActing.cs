@@ -144,7 +144,7 @@ public sealed class PersonActing
             case Posture.Seat:
                 HipsTo(p, seat + SeatPad * k, 0f);
                 Lean(p, 0.1f + lean + breath, head - 0.06f);
-                Feet(p, 0.15f, 0.42f, 0.03f, new Vector3(0.16f, 0.5f, 1f));
+                Feet(p, 0.15f, 0.42f, 0.03f, new Vector3(0.16f, 0.5f, 1f), 0f, Mathf.Max(0f, seat / k + SeatPad - p.frame.LegLength(0) / k * 0.52f - p.frame.Ankle(0) / k));
                 break;
             case Posture.Floor:
                 HipsTo(p, FloorPad * k, 0f);

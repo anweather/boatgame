@@ -11,8 +11,8 @@ public sealed class PersonRow
     public bool woman;
     public float age, height, muscle, fat, stoop, lat, tone, curl;
     public readonly float[] build = new float[4], face = new float[16];
-    public Color32 skin, hair, iris;
-    public Color32? upper, lower;
+    public Color32 skin, hair, iris, crew;
+    public Color32? upper, lower, dye;
 
     public PersonAge Age => age < 0f ? PersonAge.Child : age > 0.75f ? PersonAge.Old : PersonAge.Grown;
 }
@@ -46,6 +46,7 @@ public sealed class PeopleRows
             p.iris = Hex(w[18]);
             p.upper = w[19] == "crew" ? null : Hex(w[19]);
             p.lower = w[20] == "crew" ? null : Hex(w[20]);
+            p.crew = Hex(w[21]);
             p.way = w[22];
             p.beard = w[23];
             for (int k = 0; k < 16; k++) p.face[k] = F(w[24 + k]);
@@ -69,6 +70,22 @@ public sealed class PeopleRows
     static byte Two(string s, int at) => byte.Parse(s.Substring(at, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
 
     public float FaceMoved(PersonRow p, int number) => p.face[number] - models[p.model].face[number];
+
+    public Color32 Recoloured(PersonRow p, PersonPiece part, Color32 c)
+    {
+        var model = models[p.model];
+        var (from, to) = part switch
+        {
+            PersonPiece.Skin => (model.skin, p.skin),
+            PersonPiece.Hair => (model.hair, p.hair),
+            PersonPiece.Iris => (model.iris, p.iris),
+            PersonPiece.Upper => (model.upper ?? model.crew, p.upper ?? p.dye ?? p.crew),
+            PersonPiece.Lower => (model.lower ?? model.crew, p.lower ?? p.dye ?? p.crew),
+            PersonPiece.Dye or PersonPiece.Band => (model.crew, p.dye ?? p.crew),
+            _ => (c, c),
+        };
+        return new Color32(Over(c.r, from.r, to.r), Over(c.g, from.g, to.g), Over(c.b, from.b, to.b), 255);
+    }
 
     public Color32[] Painted(PersonRow p)
     {
