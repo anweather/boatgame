@@ -32,11 +32,11 @@ public sealed class TownLight
             return n;
         }
 
-        public int LevelFrom(Vector3 eye, float drawnIn = 1f)
+        public int LevelFrom(Vector3 eye, float drawnIn = 1f, float about = 0f)
         {
-            int whole = over == null ? -1 : over.Far(eye, drawnIn);
+            int whole = over == null ? -1 : over.Far(eye, drawnIn, about);
             if (whole >= 0) return whole;
-            return Mathf.Min(Closer(eye, drawnIn), WiderFrom - 1);
+            return Mathf.Min(Closer(eye, drawnIn, about), WiderFrom - 1);
         }
 
         float Off(Vector3 eye)
@@ -45,15 +45,15 @@ public sealed class TownLight
             return Mathf.Sqrt(off * off + up * up);
         }
 
-        int Closer(Vector3 eye, float drawnIn)
+        int Closer(Vector3 eye, float drawnIn, float about)
         {
-            float far = Off(eye);
+            float far = Off(eye) - about;
             for (int i = 0; i + 1 < To.Length; i++)
                 if (far <= To[i] * drawnIn) return i;
             return To.Length - 1;
         }
 
-        public int Far(Vector3 eye, float drawnIn) => Closer(eye, drawnIn) is var l && l >= WiderFrom ? l : -1;
+        public int Far(Vector3 eye, float drawnIn, float about = 0f) => Closer(eye, drawnIn, about) is var l && l >= WiderFrom ? l : -1;
     }
 
     public readonly struct Sight
@@ -108,7 +108,7 @@ public sealed class TownLight
                 KitThin thin = null;
                 for (int l = 0; l + 1 < count; l++)
                 {
-                    if (thin == null || Drawn[l].plain && !Drawn[l - 1].plain) thin = new KitThin(r, Drawn[l].plain, Under);
+                    if (thin == null || Drawn[l].plain && !Drawn[l - 1].plain && KitThin.PlainIsAlike(r)) thin = new KitThin(r, Drawn[l].plain, Under);
                     made[order[i], l] = thin.At(Drawn[l], shapes[l][n]);
                 }
                 thinner[order[i]] = thin;
@@ -179,12 +179,12 @@ public sealed class TownLight
 
     public bool AsBlock(Vector3 eye) => new Vector2(Mathf.Max(0f, Mathf.Max(lo.x - eye.x, eye.x - hi.x)), Mathf.Max(0f, Mathf.Max(lo.z - eye.z, eye.z - hi.z))).magnitude > SeaTo;
 
-    const float Loosened = 1.35f;
+    const float Loosened = 1.15f;
 
     static KitThinned[] Fitted(KitThin[] thinner, KitThinning by, int most, List<(int from, int to)> lots, List<int> order, List<KitShapes> shapes)
     {
         var made = new KitThinned[thinner.Length];
-        for (int tries = 0; tries < 12; tries++, by = by.Looser(Loosened))
+        for (int tries = 0; tries < 24; tries++, by = by.Looser(Loosened))
         {
             var now = by;
             System.Threading.Tasks.Parallel.For(0, lots.Count, n =>
@@ -268,8 +268,8 @@ public sealed class TownLight
 
     public const float Wide = 16f / 9f;
 
-    public const float Place = 4f, DrawnInLeast = 0.4f, DrawnInStep = 0.1f, EyeHigh = 1.7f;
-    const int Ways = 12;
+    public const float Place = 4f, DrawnInLeast = 0.1f, DrawnInStep = 0.1f, EyeHigh = 1.7f;
+    const int Ways = 16;
     readonly Dictionary<Vector3Place, float> drawnIn = new();
 
     readonly struct Vector3Place : IEquatable<Vector3Place>
@@ -298,13 +298,13 @@ public sealed class TownLight
         for (; by > DrawnInLeast + 0.01f; by -= DrawnInStep)
         {
             int most = 0;
-            for (int w = 0; w < Ways; w++) most = Mathf.Max(most, InSight(place.Middle, Quaternion.Euler(0f, 360f * w / Ways, 0f) * Vector3.forward, by).triangles);
+            for (int w = 0; w < Ways; w++) most = Mathf.Max(most, InSight(place.Middle, Quaternion.Euler(0f, 360f * w / Ways, 0f) * Vector3.forward, by, Place * 0.87f).triangles);
             if (most <= SightMost * Slack) break;
         }
         return drawnIn[place] = by;
     }
 
-    const float Slack = 0.9f;
+    const float Slack = 0.96f;
 
     static bool InView(Vector3 middle, float round, Vector3 eye, Vector3 way)
     {
@@ -319,7 +319,7 @@ public sealed class TownLight
 
     public Sight InSight(Vector3 eye, Vector3 way) => InSight(eye, way, DrawnIn(eye));
 
-    public Sight InSight(Vector3 eye, Vector3 way, float drawnIn)
+    public Sight InSight(Vector3 eye, Vector3 way, float drawnIn, float about = 0f)
     {
         way = way.normalized;
         int seen = 0, around = 0, draws = 0;
@@ -329,21 +329,21 @@ public sealed class TownLight
             int n = g.Triangles(level);
             if (n == 0) return;
             around += n;
-            if (!InView(g.middle, g.round, eye, way)) return;
+            if (!InView(g.middle, g.round + about, eye, way)) return;
             seen += n;
             draws += level == 0 ? g.levels[0].Count : 1;
         }
         foreach (var g in groups)
-            if (g.LevelFrom(eye, drawnIn) is var level && level < WiderFrom) Count(g, level);
+            if (g.LevelFrom(eye, drawnIn, about) is var level && level < WiderFrom) Count(g, level);
         foreach (var g in wider)
-            if (g.Far(eye, drawnIn) is var level && level >= 0) Count(g, level);
+            if (g.Far(eye, drawnIn, about) is var level && level >= 0) Count(g, level);
         foreach (var h in homes)
         {
-            bool open = h.Drawn(eye, drawnIn);
+            bool open = h.Drawn(eye, drawnIn, about);
             int n = h.Triangles(open);
             if (!open && (h.Middle - eye).magnitude > NearTo + Cell) continue;
             around += n;
-            if (!h.Within(eye) && !InView(h.Middle, h.Round, eye, way)) continue;
+            if (!h.Within(eye) && !InView(h.Middle, h.Round + about, eye, way)) continue;
             seen += n;
             draws += open ? h.rooms.Count : 1;
         }

@@ -122,6 +122,7 @@ public static class TownsLightTool
         var town = new TownLight(plan, ground.Height);
         Console.WriteLine($"laid in {clock.Elapsed.TotalSeconds:0.0} s");
         for (int i = 0; i < TownLight.Drawn.Length; i++) Console.WriteLine($"level {i}: {town.groups.Concat(town.wider).Sum(g => g.Triangles(i)):n0}, tolerance {TownLight.Drawn[i].tolerance:0.000}, {town.shapes[i].Sum(s => s.all.Count)} shapes placed {town.shapes[i].Sum(s => s.all.Sum(x => x.placed))}");
+        Console.WriteLine("their own plain shapes not alike: " + string.Join(", ", Recipes(key).GroupBy(r => r.kind).Select(g => (g.Key, n: g.Count(r => !KitThin.PlainIsAlike(r.recipe)), all: g.Count())).Where(g => g.n > 0).Select(g => $"{g.Key} {g.n} of {g.all}")));
         Console.WriteLine($"far block: {town.BlockTriangles:n0}, tolerance {TownLight.Far.tolerance:0.00}, least {TownLight.Far.least:0.0}");
         Console.WriteLine($"rooms {town.homes.Sum(h => h.Triangles(true)):n0} in {town.homes.Count}, shut {town.homes.Sum(h => h.Triangles(false)):n0}; {town.groups.Count} groups in {town.wider.Count}");
         for (int i = 0; i < TownLight.Drawn.Length; i++)

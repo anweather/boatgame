@@ -120,7 +120,7 @@ public static class KitRows
         return new Quaternion(x * by, y * by, z * by, w * by);
     }
 
-    const float Striped = 2f;
+    const float Striped = 2.6f;
 
     static float Middle(Vector3 v)
     {

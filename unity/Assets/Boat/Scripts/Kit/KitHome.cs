@@ -26,19 +26,20 @@ public sealed class KitHome
 
     public float Round => size.magnitude * 0.5f;
 
-    public bool Within(Vector3 eye)
+    public bool Within(Vector3 eye, float about = 0f)
     {
         var p = Quaternion.Inverse(turn) * (eye - corner);
-        return p.x > -Beside && p.z > -Beside && p.x < size.x + Beside && p.z < size.z + Beside;
+        float beside = Beside + about;
+        return p.x > -beside && p.z > -beside && p.x < size.x + beside && p.z < size.z + beside;
     }
 
-    public bool Drawn(Vector3 eye, float drawnIn = 1f)
+    public bool Drawn(Vector3 eye, float drawnIn = 1f, float about = 0f)
     {
-        if (Within(eye)) return true;
+        if (Within(eye, about)) return true;
         foreach (var (at, front) in doors)
         {
             var to = new Vector3(eye.x - at.x, 0f, eye.z - at.z);
-            if (to.magnitude < DoorSeen * drawnIn && Vector3.Dot(to, front) > 0f) return true;
+            if (to.magnitude < DoorSeen * drawnIn + about && Vector3.Dot(to, front) > -about) return true;
         }
         return false;
     }
