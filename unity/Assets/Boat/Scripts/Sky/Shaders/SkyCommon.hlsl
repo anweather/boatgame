@@ -1494,7 +1494,23 @@ float WispTexel(float2 place, float shape, float2 x, float2 y)
     return SAMPLE_TEXTURE2D_GRAD(_CirrusWisps, sampler_CirrusWisps, float2(uv.x, 1.0 - uv.y), x * share, y * share).r;
 }
 
-float Wisp(float2 p, float2 cell, WispKind kind, WispSeen seen, inout float sunlit)
+static const float FallTop = 0.14, FallDrawn = 0.83, FallTall = 2100.0, FallHalfWide = 1250.0;
+static const float3 FallCells = float3(18000.0, 12000.0, 6000.0), FallShown = float3(1.0, 0.7, 0.14), FallLeast = float3(1.3, 0.8, 0.45), FallMost = float3(1.9, 1.3, 0.75);
+static const float2 FallLong = float2(4200.0, 7200.0);
+static const float FallTurned = 0.4, FallFans = 0.46, FallFansEndOn = 0.3, FallShade = 0.85, FallGroupLeast = 0.42, FallHalfHeadSoft = 0.06;
+static const float2 FallTiles = float2(4.0, 3.0), FallStrength = float2(0.8, 1.05);
+static const float2 FallOverhead = float2(0.60, 0.72);
+static const float FallReachesUp = 0.12, LevelReachesDown = 0.30;
+
+TEXTURE2D(_CirrusFalls); SAMPLER(sampler_CirrusFalls);
+
+float UpAt(float away)
+{
+    float k = away / (abs(CirrusHeight - _WorldSpaceCameraPos.y) * (1.0 + WispRaised));
+    return (sqrt(1.0 + k * k * (1.0 - WispRaised * WispRaised)) - k * k * WispRaised) / (1.0 + k * k);
+}
+
+float Wisp(float2 p, float2 eye, float2 cell, WispKind kind, WispSeen seen, inout float sunlit)
 {
     float2 key = CellKey(cell, kind.cell.x, kind.cell.y);
     if (WispHash(key + float2(kind.salt, 0.17)) >= kind.shown) return 0.0;
@@ -1505,6 +1521,8 @@ float Wisp(float2 p, float2 cell, WispKind kind, WispSeen seen, inout float sunl
     float s, c;
     sincos((frac(h2 * 89.31 + 0.53) - 0.5) * 2.0 * kind.turn, s, c);
     float2 axis = float2(c, s), across = float2(-s, c) * WispSide;
+    float level = kind.first > 0.0 ? 1.0 : smoothstep(FallOverhead.x, FallOverhead.y, UpAt(length(head + axis * longs * 0.3 - eye)));
+    if (level <= 0.0) return 0.0;
     float2 at = float2(dot(p - head, axis), dot(p - head, across)) / longs;
     float2 lean = float2(dot(seen.lean, axis), dot(seen.lean, across));
     float fall = kind.fall * pow(saturate(at.x), WispFallBend);
@@ -1516,7 +1534,7 @@ float Wisp(float2 p, float2 cell, WispKind kind, WispSeen seen, inout float sunl
     float2 x = float2(dot(seen.away, axis), dot(seen.away, across)) * seen.pixelAway / longs * seen.blur;
     float2 y = float2(dot(seen.beside, axis), dot(seen.beside, across)) * seen.pixelBeside / longs * seen.blur;
     float shape = kind.first + floor(frac(h1 * 131.7 + 0.29) * kind.shapes * 0.9999);
-    float here = WispTexel(place, shape, x, y) * lerp(kind.strength.x, kind.strength.y, frac(h2 * 211.37 + 0.61));
+    float here = WispTexel(place, shape, x, y) * lerp(kind.strength.x, kind.strength.y, frac(h2 * 211.37 + 0.61)) * level;
     float shaded = 0.0;
     [branch] if (here > 0.0 && CombedLowSun > 0.0)
     {
@@ -1528,15 +1546,6 @@ float Wisp(float2 p, float2 cell, WispKind kind, WispSeen seen, inout float sunl
     return here;
 }
 
-static const float FallTop = 0.14, FallDrawn = 0.83, FallTall = 2100.0, FallHalfWide = 1250.0;
-static const float3 FallCells = float3(18000.0, 12000.0, 6000.0), FallShown = float3(1.0, 0.7, 0.14), FallLeast = float3(1.3, 0.8, 0.45), FallMost = float3(1.9, 1.3, 0.75);
-static const float2 FallLong = float2(4200.0, 7200.0);
-static const float FallTurned = 0.4, FallFans = 0.46, FallFansEndOn = 0.3, FallGroupLeast = 0.42, FallHalfHeadSoft = 0.06;
-static const float2 FallTiles = float2(4.0, 3.0), FallStrength = float2(0.8, 1.05);
-static const float2 FallOverhead = float2(0.60, 0.76);
-
-TEXTURE2D(_CirrusFalls); SAMPLER(sampler_CirrusFalls);
-
 float Falling(float2 cell, float size, int kind, float2 here, float3 d, float2 along, float thick, float blur, inout float sunlit)
 {
     float2 key = CellKey(cell, size, size);
@@ -1547,8 +1556,7 @@ float Falling(float2 cell, float size, int kind, float2 here, float3 d, float2 a
     if (ClumpNoise(head / GroupSize + GroupFrom, CirrusGridPeriod / GroupSize) < FallGroupLeast) return 0.0;
     float2 off = head - here;
     float away = max(length(off), 1.0);
-    float k = away / (abs(CirrusHeight - _WorldSpaceCameraPos.y) * (1.0 + WispRaised));
-    float up = (sqrt(1.0 + k * k * (1.0 - WispRaised * WispRaised)) - k * k * WispRaised) / (1.0 + k * k);
+    float up = UpAt(away);
     float low = 1.0 - smoothstep(FallOverhead.x, FallOverhead.y, up + 0.08 * (h3 - 0.5));
     if (low <= 0.0) return 0.0;
     float2 ahead = off / away, beside = float2(ahead.y, -ahead.x);
@@ -1578,7 +1586,7 @@ float Falling(float2 cell, float size, int kind, float2 here, float3 d, float2 a
     float2 ice = SAMPLE_TEXTURE2D_GRAD(_CirrusFalls, sampler_CirrusFalls, float2(uv.x, 1.0 - uv.y), stepBeside * flip, stepUp * flip).rg;
     float one = min(ice.r, 0.93) * low * lerp(FallStrength.x, FallStrength.y, frac(h3 * 211.7));
     float over = 0.5 + 0.5 * across * slope / (abs(slope) + halfWide);
-    sunlit += one * (1.0 - CombedLowSun * smoothstep(0.12, 0.72, ice.g + 0.45 * over));
+    sunlit += one * (1.0 - CombedLowSun * FallShade * smoothstep(0.05, 1.0, ice.g + 0.45 * over));
     return one;
 }
 
@@ -1618,17 +1626,15 @@ float CombedCirrus(float2 eye, float3 d, bool fine)
     CombedLowSun = 1.0 - smoothstep(0.02, 0.3, _SunDirection.y);
     float2 sunFlat = float2(dot(_SunDirection.xz, along), dot(_SunDirection.xz, side));
     CombedToSun = sunFlat / max(length(sunFlat), 1e-4);
-    float clear = 1.0, sunlit = 0.0, all = 0.0, level = smoothstep(FallOverhead.x, FallOverhead.y, d.y);
-    [branch] if (d.y < FallOverhead.y + 0.12) clear = FallingAll(here, flat, over, d, float2(1.0, 0.0), thick, seen.blur, sunlit, all);
+    float clear = 1.0, sunlit = 0.0, all = 0.0;
+    [branch] if (d.y < FallOverhead.y + FallReachesUp) clear = FallingAll(here, flat, over, d, float2(1.0, 0.0), thick, seen.blur, sunlit, all);
     int count = front > 0.0 ? 21 : 12;
-    [loop] for (int n = level > 0.0 ? 0 : 12; n < count; n++)
+    [loop] for (int n = d.y > LevelReachesDown ? 0 : 12; n < count; n++)
     {
         WispKind kind = WispsOf(n, thick, front);
         int m = n < 12 ? n % 6 : n - 12;
         float2 next = n < 12 ? float2(m % 2 - 1, m / 2 - 1) : float2(m % 3 - 2, m / 3 - 1);
-        float lit = 0.0, share = n < 12 ? level : 1.0;
-        float one = Wisp(p, floor(p / kind.cell) + next, kind, seen, lit) * share;
-        sunlit += lit * share;
+        float one = Wisp(p, here, floor(p / kind.cell) + next, kind, seen, sunlit);
         clear *= 1.0 - one;
         all += one;
     }
