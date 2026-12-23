@@ -232,3 +232,32 @@ public static class ViewList
         return (WeatherCells.Local)sky;
     }
 }
+
+public readonly struct ViewIsland
+{
+    public readonly Vector2 middle, away;
+
+    ViewIsland(Vector2 middle, Vector2 away)
+    {
+        this.middle = middle;
+        this.away = away;
+    }
+
+    public Vector2 Off(float metres) => middle + away * metres;
+
+    public static bool Of(string kind, int seed, IslandPlan home, out ViewIsland island)
+    {
+        ViewIsland Toward(Vector2 middle) => new(middle, (home.village - middle).normalized);
+        ViewIsland Forest(float side) => new(IslandPlan.Forest(seed).centre, IslandPlan.Forest(seed).tall.weather * side);
+        island = kind switch
+        {
+            "home" => new ViewIsland(home.Anchor, home.villageWay),
+            "forest" => Toward(IslandPlan.Forest(seed).centre),
+            "wreck" => Toward(IslandPlan.Wreck(seed).centre),
+            "forest-weather" => Forest(1f),
+            "forest-lee" => Forest(-1f),
+            _ => default,
+        };
+        return island.away != Vector2.zero;
+    }
+}

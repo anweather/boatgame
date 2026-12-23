@@ -183,7 +183,7 @@ public static class Fog
                 float e = rel.magnitude - reach;
                 bool was = then.magnitude < reach;
                 if (e >= EaseOut && !was) continue;
-                float gate = Gate(seed, i, j, g, plan, xz, pace);
+                float gate = Gate(seed, i, j, g, plan, xz, pace, hourShift);
                 if (gate <= 0f) continue;
                 var b = new Bank { arrives = plan.start + Arrive(seed, i, j, g, then), inside = was && gate >= 0.5f, hides = S(reach, reach - SignRim, then.magnitude) * S(0.2f, 0.8f, gate) };
                 if (e < EaseOut)
@@ -227,9 +227,10 @@ public static class Fog
     {
         readonly int seed;
         readonly long i, j, g, x, z;
+        readonly float hourShift;
         readonly PaceSettings pace;
 
-        public Cell(int seed, long i, long j, long g, long x, long z, PaceSettings pace)
+        public Cell(int seed, long i, long j, long g, long x, long z, PaceSettings pace, float hourShift)
         {
             this.seed = seed;
             this.i = i;
@@ -237,49 +238,50 @@ public static class Fog
             this.g = g;
             this.x = x;
             this.z = z;
+            this.hourShift = hourShift;
             pace.weatherStart = 0.0;
             pace[Calm.CalmDays] = 0f;
             pace = RuiningStorm.Without(pace);
             this.pace = pace;
         }
 
-        public bool Equals(Cell o) => seed == o.seed && i == o.i && j == o.j && g == o.g && x == o.x && z == o.z && pace.Equals(o.pace);
+        public bool Equals(Cell o) => seed == o.seed && i == o.i && j == o.j && g == o.g && x == o.x && z == o.z && hourShift == o.hourShift && pace.Equals(o.pace);
 
         public override bool Equals(object o) => o is Cell c && Equals(c);
 
-        public override int GetHashCode() => System.HashCode.Combine(seed, i, j, g, x, z, pace.GetHashCode());
+        public override int GetHashCode() => System.HashCode.Combine(seed, i, j, g, x, z, hourShift, pace.GetHashCode());
     }
 
     static readonly System.Collections.Concurrent.ConcurrentDictionary<Cell, float> gates = new();
     static int gatesMade;
 
-    static float Gate(int seed, long i, long j, long g, Planned plan, Vector2 xz, PaceSettings pace)
+    static float Gate(int seed, long i, long j, long g, Planned plan, Vector2 xz, PaceSettings pace, float hourShift)
     {
         float fx = xz.x / GateCell, fz = xz.y / GateCell;
         long x = (long)System.Math.Floor(fx), z = (long)System.Math.Floor(fz);
         float tx = fx - x, tz = fz - z;
-        float a = Open(seed, i, j, g, plan, x, z, pace), b = Open(seed, i, j, g, plan, x + 1, z, pace);
-        float c = Open(seed, i, j, g, plan, x, z + 1, pace), d = Open(seed, i, j, g, plan, x + 1, z + 1, pace);
+        float a = Open(seed, i, j, g, plan, x, z, pace, hourShift), b = Open(seed, i, j, g, plan, x + 1, z, pace, hourShift);
+        float c = Open(seed, i, j, g, plan, x, z + 1, pace, hourShift), d = Open(seed, i, j, g, plan, x + 1, z + 1, pace, hourShift);
         return Mathf.Lerp(Mathf.Lerp(a, b, tx), Mathf.Lerp(c, d, tx), tz);
     }
 
-    static float Open(int seed, long i, long j, long g, Planned plan, long x, long z, PaceSettings pace)
+    static float Open(int seed, long i, long j, long g, Planned plan, long x, long z, PaceSettings pace, float hourShift)
     {
-        var key = new Cell(seed, i, j, g, x, z, pace);
+        var key = new Cell(seed, i, j, g, x, z, pace, hourShift);
         if (gates.TryGetValue(key, out float found)) return found;
         if (System.Threading.Interlocked.Increment(ref gatesMade) > 65536) { gates.Clear(); gatesMade = 0; }
         var at = new Vector2(x * GateCell, z * GateCell);
         found = 1f;
         for (int k = 0; k <= GateLooks && found > 0f; k++)
-            if (GateAt(seed, at, plan.start + k * (ArriveMost + plan.lasts) / GateLooks, pace) < 0.5f) found = 0f;
+            if (GateAt(seed, at, plan.start + k * (ArriveMost + plan.lasts) / GateLooks, pace, hourShift) < 0.5f) found = 0f;
         gates[key] = found;
         return found;
     }
 
-    static float GateAt(int seed, Vector2 xz, double clock, PaceSettings pace)
+    static float GateAt(int seed, Vector2 xz, double clock, PaceSettings pace, float hourShift)
     {
         var s = gated ??= new WeatherCells.Systems();
-        float rain = RainAtPlace(seed, xz, clock * pace.weatherPace, pace, s, out float storm, out var own);
+        float rain = RainAtPlace(seed, xz, clock * pace.weatherPace, pace, s, out float storm, out var own, hourShift);
         return (1f - S(WindFrom, WindGone, own.magnitude)) * (1f - S(StormFrom, StormGone, storm)) * (1f - S(RainAt, 2f * RainAt, rain));
     }
 
@@ -400,19 +402,19 @@ public static class Fog
     static readonly System.Collections.Concurrent.ConcurrentDictionary<(Key bank, double clock), Sample> samples = new();
     static int samplesKept;
 
-    static Sample Sampled(Key bank, double clock, int seed, Vector2 site, PaceSettings pace, WeatherCells.Systems s)
+    static Sample Sampled(Key bank, double clock, int seed, Vector2 site, PaceSettings pace, WeatherCells.Systems s, float hourShift)
     {
         if (samples.TryGetValue((bank, clock), out var kept)) return kept;
-        float rain = RainAtPlace(seed, site, clock * pace.weatherPace, pace, s, out float storm, out var own);
+        float rain = RainAtPlace(seed, site, clock * pace.weatherPace, pace, s, out float storm, out var own, hourShift);
         var sample = new Sample(own, rain, storm);
         if (System.Threading.Interlocked.Increment(ref samplesKept) > 262144) { samples.Clear(); samplesKept = 0; }
         samples[(bank, clock)] = sample;
         return sample;
     }
 
-    public static float RainAtPlace(int seed, Vector2 xz, double weather, PaceSettings pace, WeatherCells.Systems s, out float storm, out Vector2 own)
+    public static float RainAtPlace(int seed, Vector2 xz, double weather, PaceSettings pace, WeatherCells.Systems s, out float storm, out Vector2 own, float hourShift = 0f)
     {
-        WeatherCells.Now(seed, weather, RuiningStorm.Without(pace), xz, s, WeatherAhead.Near);
+        WeatherCells.Now(seed, weather, RuiningStorm.Without(pace), xz, s, WeatherAhead.Near, hourShift);
         s.weatherTime = double.NaN;
         own = WeatherCells.Unbelted(seed, xz, s);
         var drifted = WeatherCells.Steering(seed) * 8f;
@@ -440,10 +442,10 @@ public static class Fog
             winds = new Vector2[n];
         }
         var s = air ??= new WeatherCells.Systems();
-        var bank = new Key(seed, i, j, 0L, pace, 0f);
+        var bank = new Key(seed, i, j, 0L, pace, hourShift);
         for (int k = 0; k < n; k++)
         {
-            var sample = Sampled(bank, from + k * Look, seed, site, pace, s);
+            var sample = Sampled(bank, from + k * Look, seed, site, pace, s, hourShift);
             winds[k] = sample.own;
             windy[k] = sample.own.magnitude > WindFrom;
             wet[k] = sample.rain > RainAt || sample.storm > StormFrom;

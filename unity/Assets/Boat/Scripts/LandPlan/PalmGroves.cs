@@ -138,13 +138,19 @@ public static class PalmGroves
                     float edge = grove.reach > 0f ? r / grove.reach : 0f;
                     float age = 1f / (1f + Mathf.Exp(-5f * (grove.age * 0.6f + 0.2f + (V(plan, salt, 3) - 0.5f) * 0.8f - 0.3f * edge * edge - 0.35f)));
                     float height = Mathf.Lerp(Shortest, Tallest, age);
-                    tr.palm = Make(plan, worldSeed, salt, xz - plan.centre, h, ashore, height, age, g);
+                    tr.height = height;
+                    tr.h = h;
+                    tr.ashore = ashore;
+                    tr.age = age;
+                    tr.salt = salt;
+                    tr.grove = g;
                     tr.xz = xz;
                 }
                 these[t] = tr;
             }
         });
         int most = MostOf(plan);
+        var stood = new List<Tried>();
         for (int g = 0; g < groves.Count && palms.Count < most; g++)
         {
             var grove = groves[g];
@@ -155,16 +161,23 @@ public static class PalmGroves
                 if (!tr.stands) continue;
                 var xz = tr.xz;
                 var foot = xz - plan.centre;
-                if (!Apart(palms, near, foot, tr.palm.height)) continue;
-                var palm = tr.palm;
-                palm.number = palms.Count;
+                if (!Apart(palms, near, foot, tr.height)) continue;
+                var palm = new Palm { at = new Vector3(foot.x, 0f, foot.y), height = tr.height };
+                stood.Add(tr);
                 Cell(near, palm.Foot).Add(palms.Count);
                 palms.Add(palm);
                 at.Add(xz);
                 made++;
             }
         }
-        return palms;
+        var whole = new Palm[palms.Count];
+        GridRows.Each(whole.Length, k =>
+        {
+            var tr = stood[k];
+            whole[k] = Make(plan, worldSeed, tr.salt, tr.xz - plan.centre, tr.h, tr.ashore, tr.height, tr.age, tr.grove);
+            whole[k].number = k;
+        });
+        return new List<Palm>(whole);
     }
 
     public static bool ByALanding(IslandPlan plan, Vector2 foot, Vector2?[] landings, bool[] looked)
@@ -205,7 +218,8 @@ public static class PalmGroves
     struct Tried
     {
         public Vector2 xz;
-        public Palm palm;
+        public float h, ashore, height, age;
+        public int salt, grove;
         public bool stands;
     }
 

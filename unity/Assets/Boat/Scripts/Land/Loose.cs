@@ -34,21 +34,33 @@ public class Loose : MonoBehaviour
     public SailCloth Cloth => Kind == LooseKind.WovenSail ? SailCloth.Woven : SailCloth.Own;
     public float Length => IsSail ? LooseThings.RolledSailLength : IsTorch ? Torches.Length : IsMould ? Moulds.Width : IsResin ? Haul.ResinSize : IsFish ? Haul.FishLength : IsPole ? Pole.length : IsTimber ? Haul.TimberLength : Flax.BundleLength;
 
+    (float length, float radius) Held => Kind switch
+    {
+        LooseKind.Log => (Castaway.Instance != null ? Castaway.Instance.LogLength : 4f, (Castaway.Instance != null ? Castaway.Instance.LogThick : 0.4f) * 0.5f),
+        LooseKind.Mast => (VillageMast.Length, VillageMast.Thick),
+        LooseKind.Mould => (Moulds.Height, Moulds.Width * 0.5f),
+        LooseKind.Resin => (0f, Haul.ResinSize * 0.4f),
+        LooseKind.Fish => (Haul.FishLength * 0.6f, Haul.FishThick * 0.4f),
+        LooseKind.Timber => (Haul.TimberLength, Haul.TimberRadius),
+        LooseKind.Torch => (Torches.Length, Torches.Thick * 0.5f),
+        LooseKind.Hook or LooseKind.Oar => (Poles.Of(Kind).length, Poles.Thick * 0.5f),
+        LooseKind.Flax => (Flax.BundleLength, Flax.BundleThick * 0.4f),
+        _ => (LooseThings.RolledSailLength, LooseThings.RolledSailThick * 0.5f),
+    };
+
+    public float HeldRound => Held.radius;
+
+    public Vector3 HeldAlong => transform.rotation * LooseGrips.Axis(Kind);
+
+    public Vector3 HeldMiddle(Vector3 from)
+    {
+        var half = HeldAlong * (Held.length * 0.5f);
+        return Grips.Nearest(transform.position - half, transform.position + half, from);
+    }
+
     public Vector3 HandOn(Vector3 from)
     {
-        var (length, radius) = Kind switch
-        {
-            LooseKind.Log => (Castaway.Instance != null ? Castaway.Instance.LogLength : 4f, (Castaway.Instance != null ? Castaway.Instance.LogThick : 0.4f) * 0.5f),
-            LooseKind.Mast => (VillageMast.Length, VillageMast.Thick),
-            LooseKind.Mould => (Moulds.Height, Moulds.Width * 0.5f),
-            LooseKind.Resin => (0f, Haul.ResinSize * 0.4f),
-            LooseKind.Fish => (Haul.FishLength * 0.6f, Haul.FishThick * 0.4f),
-            LooseKind.Timber => (Haul.TimberLength, Haul.TimberRadius),
-            LooseKind.Torch => (Torches.Length, Torches.Thick * 0.5f),
-            LooseKind.Hook or LooseKind.Oar => (Poles.Of(Kind).length, Poles.Thick * 0.5f),
-            LooseKind.Flax => (Flax.BundleLength, Flax.BundleThick * 0.4f),
-            _ => (LooseThings.RolledSailLength, LooseThings.RolledSailThick * 0.5f),
-        };
+        var (length, radius) = Held;
         return LooseGrips.Hand(transform.position, transform.rotation * LooseGrips.Axis(Kind), length, radius, from);
     }
 

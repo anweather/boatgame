@@ -55,24 +55,63 @@ function* transcripts(dir, since) {
   }
 }
 
+export function* linesOf(file, bytes = 1 << 24) {
+  const fd = fs.openSync(file, 'r'), chunk = Buffer.allocUnsafe(bytes);
+  let begun = [];
+  try {
+    for (let n; (n = fs.readSync(fd, chunk, 0, bytes, null)) > 0;) {
+      let from = 0;
+      for (let at = chunk.indexOf(10); at >= 0 && at < n; at = chunk.indexOf(10, from)) {
+        yield begun.length ? Buffer.concat([...begun, chunk.subarray(from, at)]).toString('utf8') : chunk.toString('utf8', from, at);
+        begun = [];
+        from = at + 1;
+      }
+      if (from < n) begun.push(Buffer.from(chunk.subarray(from, n)));
+    }
+    if (begun.length) yield Buffer.concat(begun).toString('utf8');
+  } finally { fs.closeSync(fd); }
+}
+
+const stamp = '"timestamp":"';
+const newerThan = (line, iso) => {
+  for (let at = line.indexOf(stamp); at >= 0; at = line.indexOf(stamp, at + stamp.length)) if (line.slice(at + stamp.length, at + stamp.length + iso.length) > iso) return true;
+  return false;
+};
+
+const needed = (o) => ({
+  isCompactSummary: o.isCompactSummary, subtype: o.subtype, isApiErrorMessage: o.isApiErrorMessage, type: o.type,
+  message: o.message && { id: o.message.id, model: o.message.model, usage: o.message.usage,
+    content: Array.isArray(o.message.content) ? o.message.content.map((c) => ({ type: c.type, id: c.id, tool_use_id: c.tool_use_id, is_error: c.is_error, input: { command: c.input?.command } })) : undefined },
+});
+
+function readSince(files, root, since, now) {
+  const here = new Set(), lines = [], iso = new Date(since).toISOString(), folder = path.basename(path.resolve(root));
+  const told = process.platform === 'win32' ? (l) => l.toLowerCase().includes(folder.toLowerCase()) : (l) => l.includes(folder);
+  for (const file of files) for (const line of linesOf(file)) {
+    const late = newerThan(line, iso);
+    if (!late && !told(line)) continue;
+    let o;
+    try { o = JSON.parse(line); } catch { continue; }
+    if (!o?.sessionId) continue;
+    if (!here.has(o.sessionId) && worksIn(o, root)) here.add(o.sessionId);
+    const t = Date.parse(o.timestamp);
+    if (t > since && t <= now) lines.push({ file, t, session: o.sessionId, o: needed(o) });
+  }
+  return lines.filter((l) => here.has(l.session));
+}
+
 const kindOf = (cmd, kinds) => commandsIn(cmd).map((c) => kinds.find(([, re]) => re.test(c))?.[0]).find(Boolean);
 
 export function measure({ config, root, since, now = Date.now() }) {
   const files = [...transcripts(path.join(config, 'projects'), since)];
-  const parsed = files.map((file) => fs.readFileSync(file, 'utf8').split('\n').map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean));
-  const sessions = new Set();
-  parsed.forEach((lines) => lines.forEach((o) => { if (o.sessionId && worksIn(o, root)) sessions.add(o.sessionId); }));
   const replies = new Map(), calls = new Map(), failed = new Set();
   let compactions = 0, apiErrors = 0;
-  parsed.forEach((lines, i) => lines.forEach((o) => {
-    if (!sessions.has(o.sessionId)) return;
-    const t = Date.parse(o.timestamp);
-    if (!(t > since && t <= now)) return;
+  for (const { file, t, o } of readSince(files, root, since, now)) {
     if (o.isCompactSummary || o.subtype === 'compact_boundary') compactions++;
     if (o.isApiErrorMessage || (o.type === 'system' && /api_error/i.test(o.subtype ?? ''))) apiErrors++;
     const m = o.message;
-    if (o.type === 'assistant' && m?.usage) replies.set(m.id ?? `${files[i]}:${t}`, { t, model: m.model, u: m.usage });
-    if (!Array.isArray(m?.content)) return;
+    if (o.type === 'assistant' && m?.usage) replies.set(m.id ?? `${file}:${t}`, { t, model: m.model, u: m.usage });
+    if (!Array.isArray(m?.content)) continue;
     for (const c of m.content) {
       if (c.type === 'tool_use') calls.set(c.id, { cmd: typeof c.input?.command === 'string' ? c.input.command : '', start: t, end: t });
       if (c.type === 'tool_result') {
@@ -81,7 +120,7 @@ export function measure({ config, root, since, now = Date.now() }) {
         if (c.is_error) failed.add(c.tool_use_id);
       }
     }
-  }));
+  }
   if (!replies.size) return null;
   const sum = { input: 0, write: 0, read: 0, output: 0 };
   const models = new Set();

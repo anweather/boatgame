@@ -11,5 +11,7 @@
     <BoatModule Include="kit" />
     <BoatModule Include="ice" />
     <BoatModule Include="planfaces" />
+    <BoatModule Include="chart" />
+    <BoatModule Include="asks" />
   </ItemGroup>
 </Project>

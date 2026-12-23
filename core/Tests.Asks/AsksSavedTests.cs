@@ -1,6 +1,7 @@
 // Home's asks written and read back (#1554): an ask half done goes on and pays once into the purse of whoever collects it, a lapsed one pays nothing, the same text comes back, the days go on as they would have, the text does not grow with the days, a newer version is refused, a broken one says so and an empty one is a new start.
 using System.Linq;
 using NUnit.Framework;
+using UnityEngine;
 
 public class AsksSavedTests
 {
@@ -96,6 +97,39 @@ public class AsksSavedTests
         Assert.AreEqual(coins, asks.Coins);
         var back = Reread(asks);
         Assert.AreEqual((16, 15, 1), (back.economy.lying.Single().coins, back.Purse("ann").coins, back.economy.lying.Single().Has("woven sail")));
+    }
+
+    [Test]
+    public void TheChestTheStrongboxThePilesAndTheStallAreKept()
+    {
+        var asks = new CrewAsks(1, HomeBoardTests.SeaOf(1));
+        asks.Advance(At(0));
+        asks.Home.chest.MoveCoins(asks.Purse("ann"), 300);
+        var hoards = asks.hoards;
+        hoards.Pour(asks.Purse("ann"), hoards.chest);
+        hoards.Handful(hoards.chest, asks.Purse("ann"));
+        hoards.Pour(asks.Purse("ann"), hoards.strongbox);
+        hoards.ShipLost(new Vector3(1.25f, -30f, 1e-3f));
+        hoards.Handful(hoards.chest, asks.Purse("ann"));
+        hoards.WashedUp("ann", new[] { new Vector3(0.1f, 1f, 2f), new Vector3(5f, 1f, 2f) });
+        asks.stall.Buy(asks.stall.ForSale()[0], "ann");
+        hoards.PickUp(hoards.piles[1], "ann");
+        hoards.Handful(hoards.chest, asks.Purse("bo"));
+        hoards.Pour(asks.Purse("bo"), hoards.strongbox);
+        var back = Reread(asks);
+        Assert.AreEqual((0, 100, 27, 0), (back.hoards.chest.coins, back.hoards.strongbox.coins, back.Purse("ann").coins, back.stall.sails));
+        CollectionAssert.AreEqual(new[] { (1, 100, new Vector3(1.25f, -30f, 1e-3f), true), (3, 25, new Vector3(5f, 1f, 2f), false) }, back.hoards.piles.Select(p => (p.number, p.hoard.coins, p.at, p.Sunk)));
+        Assert.AreEqual(4, back.hoards.WashedUp("ann", new[] { Vector3.zero })[0].number, "a new pile takes no other's number");
+    }
+
+    [Test]
+    public void ATextOfTheFirstVersionReadsWithAnEmptyChestAndTheStallsFirstSail()
+    {
+        const string first = "asks 1\nday 3\nplace 1 880 0 -1\nhas 140 'coconut\npurse 'ann 20\nstanding 1 2\n";
+        Assert.AreEqual(AsksSaved.Read.Read, AsksSaved.Parse(first, 1, HomeBoardTests.SeaOf(1), out var asks));
+        Assert.AreEqual((3, 880, 20), (asks.day, asks.Home.chest.coins, asks.Purse("ann").coins));
+        Assert.AreEqual((0, 0, 0, 1), (asks.hoards.chest.coins, asks.hoards.strongbox.coins, asks.hoards.piles.Count, asks.stall.sails));
+        StringAssert.StartsWith("asks 2\n", AsksSaved.Write(asks));
     }
 
     [Test]

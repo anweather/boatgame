@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The far haze (F02, F25, D20, unity/docs/sky-and-light.md "The far haze"): the colour of the air at the horizon on every bearing, the one answer to "what colour is the far distance" that the sky under the horizon, the far sea, the far islands, their rain and cap, near land and the fog wall all ask (Air.hlsl's FarHaze). It is the sky itself just over the line, drawn on a ring of bearings each frame by the sky's own sum (the cloud pass's Line pass, SkyOver.hlsl: the air, the deck and its haze, the far clouds and the rain, a fog's and a storm's murk toward the weather's grey, with no sun disc, moon or stars) and read back here (Drawn); until it is first drawn, and under the water, it is one colour (Fill). AirInPlay writes the ring to the shaders (_FarHaze) and its mean is the scene's fog colour.
+// The far haze (F02, F25, D20, unity/docs/sky-and-light.md "The far haze"): the colour of the air at the horizon on every bearing, the one answer to "what colour is the far distance" that the sky under the horizon, the far sea, the far islands, their rain and cap, near land and the fog wall all ask (Air.hlsl's FarHaze). It is the sky itself just over the line, drawn on a ring of bearings each frame by the sky's own sum (the cloud pass's Line pass, SkyOver.hlsl: the air, the deck and its haze, the far clouds and the rain, a fog's and a storm's murk toward the weather's grey, with no sun disc, moon or stars; each bearing's CloudLooks marches side by side, a row each) and read back here (DrawnSideBySide, their mean); until it is first drawn, and under the water, it is one colour (Fill). AirInPlay writes the ring to the shaders (_FarHaze) and its mean is the scene's fog colour.
 public sealed class FarHaze
 {
     public const int Ways = 256;
@@ -57,6 +57,21 @@ public sealed class FarHaze
     public void Fill(Vector3 colour)
     {
         for (int i = 0; i < Ways; i++) ring[i] = new Vector4(colour.x, colour.y, colour.z, 1f);
+    }
+
+    readonly Vector4[] mean = new Vector4[Ways];
+
+    public void DrawnSideBySide(System.Collections.Generic.IReadOnlyList<Vector4> looks)
+    {
+        if (looks.Count < Ways * CloudLooks) return;
+        for (int i = 0; i < Ways; i++)
+        {
+            Vector3 sum = Vector3.zero;
+            for (int k = 0; k < CloudLooks; k++) sum += new Vector3(looks[k * Ways + i].x, looks[k * Ways + i].y, looks[k * Ways + i].z);
+            sum /= CloudLooks;
+            mean[i] = new Vector4(sum.x, sum.y, sum.z, 1f);
+        }
+        Drawn(mean);
     }
 
     public void Drawn(System.Collections.Generic.IReadOnlyList<Vector4> line)

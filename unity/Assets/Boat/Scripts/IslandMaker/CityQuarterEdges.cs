@@ -79,7 +79,7 @@ public static class CityQuarterEdges
         if (!built.Exists(o => (o.Building - p).magnitude <= Among + (o.BuildingWidth + o.BuildingDepth) * 0.5f)) return (false, false, default);
         if (!Free(plan, p)) return (false, false, default);
         float lo = shape.Height(p - n * Across), hi = shape.Height(p + n * Across), rise = Mathf.Abs(hi - lo);
-        if (shape.GroundAt(p) == IslandGround.Cliff || rise > StepMost)
+        if (shape.OnACliff(p) || rise > StepMost)
         {
             bank += Step;
             return (false, false, default);
@@ -157,7 +157,7 @@ public static class CityQuarterEdges
         return dir;
     }
 
-    static bool Stands(CityPlan plan, IslandShape shape, float line, List<CityPlot> built, Vector2 p) => Free(plan, p) && shape.GroundAt(p) != IslandGround.Cliff && shape.Height(p) >= line + Above && built.Exists(o => (o.Building - p).magnitude <= Among + (o.BuildingWidth + o.BuildingDepth) * 0.5f);
+    static bool Stands(CityPlan plan, IslandShape shape, float line, List<CityPlot> built, Vector2 p) => Free(plan, p) && !shape.OnACliff(p) && shape.Height(p) >= line + Above && built.Exists(o => (o.Building - p).magnitude <= Among + (o.BuildingWidth + o.BuildingDepth) * 0.5f);
 
     static bool Free(CityPlan plan, Vector2 p) => !CityClear.InTheSquare(plan, p) && !CityClear.OnAWay(plan, p, StreetRoom) && !CityClear.AtADoor(plan, p) && !CityClear.AtAMooring(plan, p) && !CityClear.InABuilding(plan, p) && !CityClear.AtTheWall(plan, p) && CityClear.ClearOfOthers(plan, p);
 

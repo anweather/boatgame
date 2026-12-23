@@ -2,11 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using UnityEngine;
 
-// Home's asks as saved text (#1554), for the save and for a friend, with a version of its own as the chart's is: the day, home's chest and stock, each purse, the coins lying where they fell, the standing kept from asks put away, and each ask of the day's board and the crew's journal with its steps, its pay and who took it. The board is written as it was laid, since what home could pay has moved since. A newer version is refused, a broken text gives a new start and says so, and an empty one (an older save's) is a new start.
+// Home's asks as saved text (#1554), for the save and for a friend, with a version of its own as the chart's is: the day, home's chest and stock, each purse, the crew's chest and strongbox, the coins lying and where they fell, the stall's sail, the standing kept from asks put away, and each ask of the day's board and the crew's journal with its steps, its pay and who took it. The board is written as it was laid, since what home could pay has moved since. A newer version is refused, a broken text gives a new start and says so, and an empty one (an older save's) is a new start. Version 1 had no chest, strongbox or stall: the two read as empty, the stall with its first sail.
 public static class AsksSaved
 {
-    public const int Version = 1;
+    public const int Version = 2;
     public const string Head = "asks";
     const string Nothing = "-";
 
@@ -21,6 +22,10 @@ public static class AsksSaved
     static string D(double v) => double.IsPositiveInfinity(v) ? Nothing : v.ToString("R", CultureInfo.InvariantCulture);
 
     static double D(string s) => s == Nothing ? double.PositiveInfinity : double.Parse(s, CultureInfo.InvariantCulture);
+
+    static string F(float v) => v.ToString("R", CultureInfo.InvariantCulture);
+
+    static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
 
     static int I(string s) => int.Parse(s, CultureInfo.InvariantCulture);
 
@@ -56,9 +61,17 @@ public static class AsksSaved
             Line(sb, "purse").And(Word(p.Key)).And(p.Value.coins).Append('\n');
             Held(sb, p.Value);
         }
+        Line(sb, "chest").And(asks.hoards.chest.coins).Append('\n');
+        Held(sb, asks.hoards.chest);
+        Line(sb, "strongbox").And(asks.hoards.strongbox.coins).Append('\n');
+        Held(sb, asks.hoards.strongbox);
+        Line(sb, "stall").And(asks.stall.sails).Append('\n');
         foreach (var h in asks.economy.lying)
         {
-            Line(sb, "lying").And((int)h.kind).And(h.coins).Append('\n');
+            Line(sb, "lying").And((int)h.kind).And(h.coins);
+            var pile = asks.hoards.PileOf(h);
+            if (pile != null) sb.And(pile.number).And(F(pile.at.x)).And(F(pile.at.y)).And(F(pile.at.z));
+            sb.Append('\n');
             Held(sb, h);
         }
         foreach (var s in asks.journal.standings) Line(sb, "standing").And(s.Key).And(s.Value).Append('\n');
@@ -112,9 +125,19 @@ public static class AsksSaved
                     case "purse":
                         open = Opened(asks.Purse(Unword(w[1])), I(w[2]));
                         break;
+                    case "stall":
+                        asks.stall.sails = I(w[1]);
+                        break;
+                    case "chest":
+                        open = Opened(asks.hoards.chest, I(w[1]));
+                        break;
+                    case "strongbox":
+                        open = Opened(asks.hoards.strongbox, I(w[1]));
+                        break;
                     case "lying":
                         open = Opened(new Hoard((HoardKind)I(w[1])) { ledger = asks.economy.ledger }, I(w[2]));
-                        asks.economy.Lies(open);
+                        if (w.Length > 3) asks.hoards.Lies(new LyingCoins(I(w[3]), open, new Vector3(F(w[4]), F(w[5]), F(w[6]))));
+                        else asks.economy.Lies(open);
                         break;
                     case "has":
                         open.Add(Unword(w[2]), I(w[1]));
@@ -156,8 +179,18 @@ public static class AsksSaved
     {
         var ask = new Ask
         {
-            id = Unword(w[2]), archetype = Unword(w[3]), giver = I(w[4]), state = (AskState)I(w[5]), offered = D(w[6]), until = D(w[7]),
-            inOrder = w[8] == "1", onDelivery = w[9] == "1", standingGot = I(w[12]), standingThere = I(w[13]), by = Unword(w[15]), words = Unword(w[17]),
+            id = Unword(w[2]),
+            archetype = Unword(w[3]),
+            giver = I(w[4]),
+            state = (AskState)I(w[5]),
+            offered = D(w[6]),
+            until = D(w[7]),
+            inOrder = w[8] == "1",
+            onDelivery = w[9] == "1",
+            standingGot = I(w[12]),
+            standingThere = I(w[13]),
+            by = Unword(w[15]),
+            words = Unword(w[17]),
         };
         ask.reward.coins = I(w[10]);
         ask.reward.standing = I(w[11]);

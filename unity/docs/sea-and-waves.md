@@ -140,6 +140,19 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     seen from above are the spindrift and wind lines, not foam.
   - The scene keeps a serialized copy of these numbers; a new default needs
     the scene rebuilt, or (as B124 did with `foldAt`) a new field name.
+  - `-all-looks` turns the sea's looks (`-sea-blue`, `-foam-torn`, `-sea-glow`) on with the sky's ("Every new look at once" in `sky-and-light.md`).
+  - **The foam torn from the waves (`-foam-torn [s]`, off by default; `FoamTorn.cs`, plain, `core/Tests.Sea/FoamTornTests.cs`):**
+    `SeaFoam` lays its square by the kernel `StepTorn` instead of `Step`, in `ARGBHalf` (16 MB for the two, from 8): r the foam lying
+    there (a third left after 3 s), g how fresh it is (1.5 s), b the bubbles stirred under it (2.6 s, spreading round), a what breaks
+    this moment (0.22 s). Every fade and spread goes by the step's time, so the foam is the same at any frame rate. A crest breaks by
+    a sum of all the waves in which short ones count 2.6 and long ones 0.35 and short ones only as far as they run with the wind, so
+    caps are many and lie across it, as thick 250 m off as near; within 110 m a crest that breaks by the hull's own measure
+    (`Breakers`) lays foam too, so water that comes aboard has its white (D2). `Shaders/FoamTorn.hlsl` draws it in one block of
+    `Sea.shader`, after the plain foam: a ragged white top, grey-white streaks along the wind, old rags, a turquoise stain, in a storm
+    combed threads on `FoamStreaks`' lines. Its patterns lie still in the water along `_SeaStreakA/B`'s two ways and turn to soft cover
+    as a pixel outgrows them. Past 60 m (25 m from a deck) and past the square, small caps from the world's cells, each living 6 s, more
+    with the wind. Laid (thin or more) at winds 2 to 6: 1.2, 3.3, 9.8, 19.8, 17.2%; plain, on the same bench: 1.2, 2.7, 9.6, 18.4, 16.6%.
+    Rounds: `docs/research/looks/look-foam-torn/`.
 - `Wake`: ripples and foam round the view from hulls, oar blades, the sailor
   and `Wake.Splash`, and a white track behind a fast hull; for looks only
   (`Wake.shader`: the ripples' step, and bodies and splashes drawn from above).
@@ -278,7 +291,10 @@ there is one; `_CloudRegionRect` and `_SeaBedRect` the same):
   1 less than the view's to 1 more, by quarters; `_SeaOrigin` the sea mesh's place, which the waves are measured from.
 - `SeaFoam.compute`: `_Window` the square's corner from the mesh's place, a texel (m), texels a side; `_Moved` texels
   moved since `_Prev`; `_Foaming` as `_SeaFoamFold`, z how much a full fold lays a step, w what is left of old foam;
-  `_SmallAt` 1 over the small square's side, the mesh's place in its repeat, how steep the small waves are.
+  `_SmallAt` 1 over the small square's side, the mesh's place in its repeat, how steep the small waves are. `StepTorn`: `_TornLaid` the
+  Jacobian a crest breaks under, then what a step leaves of the foam, of what breaks now, of the bubbles; `_TornShort` how much long and
+  short waves count, the wavenumbers between; `_TornNear` how much sooner it breaks near the eye, whole and gone at (m); `_TornSpread`
+  the wind's way, the spread along it, the bubbles' spread round. `_FoamTorn` (`Sea.shader`) the strength, the far caps' share.
 - `SmallWaves.compute`: `_KLow`, `_KHigh` each square's wavenumbers (rad/m); `_Wind` the way (unit), z the least
   wavenumber of all, w the norm; `_SmallTime` the clock within its loop (s); `_Omega0` 2 pi over the loop.
 - `Underwater.hlsl`: `_UnderColor` the water's colour level with the eye, w the eye's depth (m); `_UnderSun` the way
@@ -910,7 +926,7 @@ Besides the seed's rogues, a great storm aims one at a boat about once an hour, 
 ruling on B490): `FreakWaves` (`Scripts/World/`, the core's) counts each crewed boat's (`Boat.Crew`) time where the
 sea's strength at her is a great storm's (`SeaAt` as above; B455), and after an hour of it since her last (the first
 after a share of an hour fixed by the seed and her name, `FirstAfter`, a quarter to a whole one; saved with the game,
-`SaveGame.freakWaves`, version 33) begins the world's big-sea moment (`ChanceKind.BigSea`) for her. At once
+`SaveGame.freakWaves`, version 33; a wave coming, version 35) begins the world's big-sea moment (`ChanceKind.BigSea`) for her. At once
 `StormRoguesComing` raises the storm's rogue to peak where she will be (her drift over the last 10 s, `Drift`, times
 the rogue's time to peak, about 55 s for a 6 m sea), sent to every peer as `FreakSent` with its fate packed beside it
 (`FreakFate`): its trough and wall are seen coming the whole minute. The only chance is whether its crest breaks aboard
@@ -1054,7 +1070,7 @@ The sea runs steadily in two ways, fixed by the seed and the pace's belts (`SeaC
 choice of 2026-11-29): a **stream** down the middle of each wind belt with the belt's wind (0.9 m/s within 1.5 km of
 the belt's middle, gone 1 km beyond; west in a trade belt, east in a return belt, so two side by side run opposite
 ways), and a **channel** through the gap between two islands whose shores lie under 4 km apart (each at least 150 m
-across), across the line between them the way the nearer stream runs, 1.2 m/s at a 1.5 km gap, to 1.9 m/s at 940 m and
+across), across the line between them the way the nearer stream runs (`StreamWay`, also where the stream itself has died away, `core/Tests.Sea/SeaCurrentsTests.cs`, #1638), 1.2 m/s at a 1.5 km gap, to 1.9 m/s at 940 m and
 under, 0.7 m/s at 2.5 km and over. They do not turn with the hour.
 
 - **Read by every hull:** `SeaCurrentWaters` gathers the islands within 6 km of a place (`IslandsSeen.NearInWorld`, either
@@ -1062,7 +1078,7 @@ under, 0.7 m/s at 2.5 km and over. They do not turn with the hour.
   whirlpools do; the sea's samples add its flow to the water's motion (`SeaSampler.One` and `Finish` in play,
   `OpenSea.SampleMany` in the core when its `currents` is given), so a boat drifts with it, the same on every machine.
 - **How fast a boat is carried** (`SeaCurrentDriftTests`, no sail or oars, a still sea, the second minute): in a 0.9
-  m/s stream the ship 52 m a minute of 54, the raft 51; in a 1.8 m/s channel the ship 98 of 108, the raft 107. An
+  m/s stream the ship 52 m a minute of 54, the raft 51; in a 1.8 m/s channel, their bows its way, the ship 98 of 108, the raft 107 (bow on to it the ship 31, the raft 102). An
   awash hull (the raft) is damped against the moving water (`BoatStep.DampedInTheWater` gives back its
   `BoatDesign.LinearDamping` times the steady current at its middle, `ISteadyWater.SteadyFlow`, not the waves' or a
   whirlpool's flow, which move the raft's rowing, its gusts and its whirlpools; the user, 2026-12-21, #1524); before, it held against the

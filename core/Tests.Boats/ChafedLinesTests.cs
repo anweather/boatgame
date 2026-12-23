@@ -108,6 +108,43 @@ public class ChafedLinesTests
         Assert.IsFalse(ChafedLines.RenewsAt(new Vector3(100f + ChafedLines.RenewWithin + 1f, 0f, 50f), hearth, true), "tied elsewhere");
     }
 
+    static ChafeSaved Parted(string boat) => new() { boat = boat, mast = 0, chafe = 1f, parted = true };
+
+    [Test]
+    public void ALoadTellsTheSheetsItMadeWholeSoAFollowersAreWholeToo()
+    {
+        var keeper = new ChafedLines();
+        var follower = new ChafedLines();
+        foreach (var s in keeper.Load(new List<ChafeSaved> { Parted("Raft"), Parted("Ship") })) follower.Shown(s);
+        Assert.IsTrue(follower.Parted("Raft", 0) && follower.Parted("Ship", 0));
+        var told = keeper.Load(new List<ChafeSaved> { Parted("Ship") });
+        foreach (var s in told) follower.Shown(s);
+        Assert.IsFalse(keeper.Parted("Raft", 0));
+        Assert.IsFalse(follower.Parted("Raft", 0), "the load made the raft's sheet whole: whole on the friend's screen too (#1576)");
+        Assert.IsTrue(follower.Parted("Ship", 0), "the ship's is parted in the save");
+        Assert.AreEqual(2, told.Count, "each sheet told once");
+        Assert.AreEqual(1, keeper.Saved().Count, "the whole one is not saved as worn");
+        foreach (var s in keeper.Load(null)) follower.Shown(s);
+        Assert.IsFalse(follower.Parted("Ship", 0), "an older save has every sheet whole");
+    }
+
+    [Test]
+    public void AFriendWhoJoinsLeavesTheSheetsWornPlayingAloneBehind()
+    {
+        var friend = new ChafedLines();
+        friend.Keeps(true);
+        friend.Load(new List<ChafeSaved> { Parted("Raft") });
+        friend.Keeps(true);
+        Assert.IsTrue(friend.Parted("Raft", 0), "alone, its own");
+        friend.Keeps(false);
+        Assert.IsFalse(friend.Parted("Raft", 0), "joined, the host's game's: whole there");
+        friend.Shown(Parted("Ship"));
+        friend.Keeps(false);
+        Assert.IsTrue(friend.Parted("Ship", 0), "what the host tells is kept");
+        friend.Keeps(true);
+        Assert.IsTrue(friend.Parted("Ship", 0), "and kept when the friend plays on alone");
+    }
+
     [Test]
     public void AFollowersLinesAreTheKeepersFromItsRecords()
     {

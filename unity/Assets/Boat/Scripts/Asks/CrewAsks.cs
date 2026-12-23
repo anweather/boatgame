@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-// Home's asks in play (#1554, D25), one a crew, kept by the host: home's closed economy, the crew's journal, a purse a player and the day's board. Advance steps the economy each game day, lets asks lapse and lays the day's board within what home can pay beside all it has promised; Take, GiveUp, Tell and Collect are the hand on a token, the thing on the mat and the coins from home's chest into the purse of whoever collects. A thing given is counted once, to the ask soonest due, and goes into home's chest; for a thing gathered or caught the giving is the whole ask, so it may be laid two at a time and in any order. A day that has turned puts the settled asks away, their standing kept, so what is saved does not grow.
+// Home's asks in play (#1554, D25), one a crew, kept by the host: home's closed economy, the crew's journal, the crew's own coins (CrewHoards), the stall (HomeStall) and the day's board. Advance steps the economy each game day, lets asks lapse and lays the day's board within what home can pay beside all it has promised; Take, GiveUp, Tell and Collect are the hand on a token, the thing on the mat and the coins from home's chest into the purse of whoever collects. A thing given is counted once, to the ask soonest due, and goes into home's chest (a chart shown at the board stays the crew's); for a thing gathered or caught the giving is the whole ask, so it may be laid two at a time and in any order. A day that has turned puts the settled asks away, their standing kept, so what is saved does not grow.
 public sealed class CrewAsks
 {
     public const int ReserveMilli = 250, MostEach = 8, MostFish = 4;
@@ -13,7 +13,8 @@ public sealed class CrewAsks
     public readonly AskPace pace;
     public readonly Economy economy;
     public readonly Journal journal = new();
-    public readonly SortedDictionary<string, Hoard> purses = new(StringComparer.Ordinal);
+    public readonly CrewHoards hoards;
+    public readonly HomeStall stall;
     public readonly List<Ask> board = new();
     public readonly Dictionary<string, string> takers = new(StringComparer.Ordinal);
     public int day = -1;
@@ -27,6 +28,8 @@ public sealed class CrewAsks
         this.sea = sea;
         this.pace = pace ?? AskPace.Default;
         economy = new Economy(worldSeed) { reserveMilli = ReserveMilli, paysInKind = false };
+        hoards = new CrewHoards(economy);
+        stall = new HomeStall(this);
         economy.Add(Settlement.Home(worldSeed, HomeSea.Home, sea.GoodsOf(HomeSea.Home), sea.FishOf(HomeSea.Home)));
         terms = new AskTerms { kinds = Kinds, mostEach = MostEach, covers = Covers };
         terms.mostOf["catch"] = MostFish;
@@ -34,24 +37,11 @@ public sealed class CrewAsks
 
     public Settlement Home => economy.At(HomeSea.Home);
 
-    public Hoard Purse(string player)
-    {
-        player ??= "";
-        if (purses.TryGetValue(player, out var purse)) return purse;
-        purses[player] = purse = new Hoard(HoardKind.Purse);
-        economy.ledger.Name(purse, $"purse {player}");
-        return purse;
-    }
+    public SortedDictionary<string, Hoard> purses => hoards.purses;
 
-    public long Coins
-    {
-        get
-        {
-            var carried = new Hoard[purses.Count];
-            purses.Values.CopyTo(carried, 0);
-            return economy.Coins(carried);
-        }
-    }
+    public Hoard Purse(string player) => hoards.Purse(player);
+
+    public long Coins => economy.Coins(hoards.Kept());
 
     public int DayOf(double world) => (int)Math.Floor(world / pace.DaySeconds);
 
@@ -63,7 +53,11 @@ public sealed class CrewAsks
         if (today <= day) return changed;
         if (day < 0) economy.day = today;
         else
-            while (economy.day < today) economy.Day();
+            while (economy.day < today)
+            {
+                economy.Day();
+                stall.Day();
+            }
         day = today;
         PutAwaySettled();
         LayBoard();
@@ -99,6 +93,16 @@ public sealed class CrewAsks
         var last = ask.steps[ask.steps.Count - 1];
         if (last.kind == DeedKind.Gave && last.where == ask.giver)
             ask.steps.RemoveAll(s => s.what == last.what && (s.kind == DeedKind.Got || s.kind == DeedKind.Caught));
+    }
+
+    public int Unpromised
+    {
+        get
+        {
+            int owed = 0;
+            foreach (var a in Hanging()) owed += a.reward.coins;
+            return Math.Max(0, economy.Spare(Home) - owed);
+        }
     }
 
     public Ask Find(string id) => board.Find(a => a.id == id) ?? journal.asks.Find(a => a.id == id);
@@ -150,7 +154,7 @@ public sealed class CrewAsks
             left -= GivenOf(a, deed) - before;
         }
         int taken = deed.count - left;
-        economy.At(deed.where)?.chest.Add(deed.what, taken);
+        if (deed.what != ChartDeeds.ChartGood) economy.At(deed.where)?.chest.Add(deed.what, taken);
         return taken;
     }
 

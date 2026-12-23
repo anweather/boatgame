@@ -192,7 +192,15 @@ public sealed class Economy
         s.lastHungryDay = day;
     }
 
-    public int Sell(Hoard from, int place, string good, int count)
+    public int PaysFor(int place, string good, int count)
+    {
+        var s = At(place);
+        return s == null || s.barters || count <= 0 ? 0 : Barter.WorthOf(s, good, count);
+    }
+
+    public int Sell(Hoard from, int place, string good, int count) => Sell(from, from, place, good, count);
+
+    public int Sell(Hoard from, Hoard into, int place, string good, int count)
     {
         var s = At(place);
         if (s == null || s.barters) return 0;
@@ -202,7 +210,7 @@ public sealed class Economy
             int price = Market.Pays(s, good);
             if (price <= 0 || Spare(s) < price) break;
             from.MoveGood(s.chest, good, 1);
-            s.chest.MoveCoins(from, price);
+            s.chest.MoveCoins(into, price);
             paid += price;
         }
         return paid;

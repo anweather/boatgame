@@ -12,7 +12,17 @@ public static partial class TalkTowns
 
     public static PeopleSettings Habits() => new()
     {
-        spotSpreadMetres = 2f, straightWalkMetres = 20f, farWalkShare = 1f, crewWalkSpareHours = 0f, homeSpreadMetres = 1.5f, outsideMetres = 5f, outsideSpreadMetres = 2f, lingerMostHours = 0.5f, lingerBenchMetres = 20f, childPlayShare = 1f, playSquareMetres = 8f,
+        spotSpreadMetres = 2f,
+        straightWalkMetres = 20f,
+        farWalkShare = 1f,
+        crewWalkSpareHours = 0f,
+        homeSpreadMetres = 1.5f,
+        outsideMetres = 5f,
+        outsideSpreadMetres = 2f,
+        lingerMostHours = 0.5f,
+        lingerBenchMetres = 20f,
+        childPlayShare = 1f,
+        playSquareMetres = 8f,
         homeCrafts =
         {
             [Job.Weaver] = new HomeCraft { word = "plaiting a mat", thing = "mat" },

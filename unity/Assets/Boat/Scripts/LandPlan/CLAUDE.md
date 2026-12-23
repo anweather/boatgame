@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.LandPlan` (R18), below.
 - **Faces:** `IIslandSource` (`IslandSource`: the island maker's islands handed in), `HomeLane`. **May reference:** `Boat.World`, `Boat.Paths` (C172: the worn paths' lines; its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none (the ground's layers are drawn by the look's `GroundLayers.hlsl`). **Tests:** `core/Tests.Landplan/` (`MadeIslandsOutlineSeenTests`, `MadeLookTests`, `ForestIslandTests`, `InlandPlantTests` and `StrewnTests` in `core/Tests.Integration.Islands/`, T141), with `SeededIslands` (a seed's islands, `core/Tests/SeededIslands.cs`, T141); `BeachPlantTests`, `FallsShapeTests`, `ForestIslandTests`, `ForestTreeTests`, `InlandPlantTests`, `IslandTests`, `MadeIslandsBackgroundTests`, `OldShrineTests`, `PathEverySeedTests` and `StrewnTests` were the Editor's too until #1548; none in Unity. **Scene part:** none.
+- **Shaders:** none (the ground's layers are drawn by the look's `GroundLayers.hlsl`). **Tests:** `core/Tests.Landplan/` (`GroundLayersTests`, `MadeLooksTests`, `HomeLanePlaceTests` and `ForestLandingWayTests` hold plain rules on made-up ground; `MadeIslandsOutlineSeenTests`, `MadeLookTests`, `ForestIslandTests`, `InlandPlantTests` and `StrewnTests` in `core/Tests.Integration.Islands/`, T141), with `SeededIslands` (a seed's islands, `core/Tests/SeededIslands.cs`, T141); `BeachPlantTests`, `FallsShapeTests`, `ForestIslandTests`, `ForestTreeTests`, `InlandPlantTests`, `IslandTests`, `MadeIslandsBackgroundTests`, `OldShrineTests`, `PathEverySeedTests` and `StrewnTests` were the Editor's too until #1548; none in Unity. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; the quick scripted run's hash when an island moves. The rest of this file is its detail and its gotchas.
 
 `Boat.LandPlan` (R18): where the islands, their paths, rocks, trees and plants are, as plain sums of the seed, with no
@@ -46,6 +46,17 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   forest island's 34, 44 and 34, 35; the slowest beach plants 84, 87 and 84, 86; inland 37, 35 and 35, 36; seed 1's trees
   113, 118 and 114, 119 (2.92 and 2.95, 2.83 times the reference loop); `IslandPlan.Near` 3 km round home 1.39 to 1.46 us
   a call and 1.34.
+- **Asked only of what lies near** (chore/faster-raising): four plain helpers leave out work without changing an answer.
+  `LineRuns` (a stream's line in runs of 12 segments with their boxes: `GrownHome.Nearest`, `Valley`), `WithinReach`
+  (stems, wrack, crowns and washing-up places by the 8 m cells their reach touches), `HeightBlocks` and
+  `Laying.CellsBetween` (a plant's search passes by blocks of ground with no height it could stand at) and `LandLook`'s
+  bounds (`NeverGreenUnder`, `AlwaysGreenOver`, `NeverBareFrom`, `HighWaterLowest`, `HighWaterHighest`: change them with
+  the sums they bound). Each skips only what surely fails, with a slack over a float's error, and never changes the order
+  what is left is tried in. `GrownHome.HoldTheTops` keeps the peaks' places: call it again if the axes turn.
+  `core/Tests.Integration.Islands/RaisedTheSameTests` holds the home island, a made island and a great city of seeds 1 to
+  20, raised whole, to a digest each (seed 1's island plain, the rest long).
+  Seed 1 on a 4-core cloud machine in .NET, before and after (medians of three): the home island raised 7.8 and 5.1 s,
+  three made islands 4.6 and 2.7 s, the bone city 21.2 and 14.2 s, the giant's 12.1 and 5.1 s. Mono not measured.
 - **Still static:** `HomeLane`'s found lanes and finder (registered as the game loads), and the read-only tables
   (`HillPath.Grades` and the like, `IslandPlan.LogAngles`).
 - `GrownHome` (C151): the home island grown, one island with the village on its east point and today's hills the

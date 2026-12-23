@@ -1,6 +1,7 @@
 # D16. The game begins wrecked, and finding the way is learned in steps (2026-11-15)
 
-**Status:** Proposed (a first pass of the beginning is built; see "As built")
+**Status:** Accepted (in force: the beginning is built, see "As built", and so are step 2's signs in the sky and the sea;
+steps 3 and 4, a mark you make and a compass you find, are not). Amended by D50 (words that belong to the world)
 
 - **Decision:** the game begins with the crew **wrecked on a small island**,
   with nothing but what the sea threw up after them. They build a raft from

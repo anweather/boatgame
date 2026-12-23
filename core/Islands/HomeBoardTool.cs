@@ -1,4 +1,4 @@
-// Home's ask board drawn from the core (#1554, `home-board <folder> [seed] [days]`): each day's asks as a table (board.md), the tokens on one sheet a day a row with some half given and some of their time gone (tokens.png), the same tokens as large as a 1080-line screen shows them at 3 m (tokens-3m.png, doubled), and how long home can pay a crew that does all it can.
+// Home's ask board drawn from the core (#1554, `home-board <folder> [seed] [days]`): each day's asks as a table (board.md), the tokens on one sheet a day a row with some half given and some of their time gone (tokens.png), the same tokens as large as a 1080-line screen shows them at 3 m (tokens-3m.png, doubled), and how long home can pay a crew that does all it can; with it a palm holding a few sums (palms.png) and the stall's face (stall.png, stall.md: CoinsAndStallSheets).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -44,6 +44,8 @@ public static class HomeBoardTool
         Console.Write(text);
         Sheet(rows, CellWide, CellHigh, 1, 0f, Path.Combine(folder, "tokens.png"));
         Sheet(rows, 64, 92, 2, ScreenLines * 0.5f / Mathf.Tan(ScreenFov * 0.5f * Mathf.Deg2Rad), Path.Combine(folder, "tokens-3m.png"));
+        CoinsAndStallSheets.Palms(Path.Combine(folder, "palms.png"));
+        CoinsAndStallSheets.Stall(seed, sea, folder);
         return 0;
     }
 

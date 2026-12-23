@@ -39,6 +39,15 @@ from its needs and is fixed by the seed, the hour and the clock.
   out once a flock a frame (`Colony.Now`) and handed to `At`, every bird where it was (`core/Tests.Life/ColonySharedSumsTests.cs`
   holds the sums of before); a flying bird keeps apart from at most five of its colony (`Colony.Neighbour`), not all of
   it; and a bird not drawn is worked out only every 8th frame, staggered by bird (`Birds.UnseenEvery`).
+- **The alarm's circles fly over the hill and the trees (#1590):** a hunted roost's rings are 10 to 38 m wide, each at
+  least a tree's height over the highest ground within it (`Colony.RingsOverTheTrees`, worked out once with the colony,
+  across the cores; `Treetops` by what grows there: palms, the grown home's forest, a made island's canopy), and a bird
+  rises faster than it goes out. `core/Tests.Life/RoostCircleTests.cs` holds the ground on 20 seeds and the crowns on 2
+  (the other 18 long).
+- **The hawk circles where it can come down on the roost (#1589):** round its island's middle, or, where the roost it
+  hunts lies more than 100 m from there (the grown home, 427 m), over that roost, half as wide, and by the highest
+  ground under its circle, not the island's peak (`Colony.PatrolBy`). `core/Tests.Life/HawkOverTheRoostTests.cs` flies its
+  body as `Birds` does: on 20 seeds it comes within 10 m of the grown home's roost at every stoop (407 m off before).
 - Their cries: `../Sound/CLAUDE.md`.
 
 Check:
@@ -152,7 +161,7 @@ pack whose middle is within 30 m, and 2 more while birds of a colony are fishing
 that water begins a twitch, a chance moment (`ChanceBook`), on a whole 5 s of the world's clock fixed by the seed and
 the line (about every 2 minutes over one school, under 40 s under fishing birds), and after the float has bobbed 6 s it
 is drawn once: 1 in 3 a fish on the hook, else the bait taken. `HaulIn` brings the fish (`LineHaul.Fish`) or a bare
-hook; `Bait` baits it again. In play (`Play/TrailedLines`): a coil on the stern rail of each boat a player stands
+hook; `Bait` baits it again. In play (`Play/TrailedLines`): a coil at the stern (on a raft's logs, a canoe's aft thwart, a deck) of each boat a player stands
 aboard; an empty hand looking at it and closing throws the baited line out (its float `Trails` 14 m astern on the
 sea) or hauls it in: a fish laid on the deck (`LooseKind.Fish`, a made thing every player gets, the kit's shell look
 until a fish has a swatch of its own) or a bare hook. The keeper steps each line against the game's one chance book

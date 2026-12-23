@@ -94,6 +94,10 @@ public static class SeaInputs
 
         Waves(waves, seed, weather, ox);
         if (Number("surf", 0f) > 0f) Surfs(waves);
+        if (given.GetValueOrDefault("bed", "") == "home") Bed(seed, waves);
+        eye.y += Boat(waves, at2, ox, oz, (int)Number("wake-steps", 480f));
+        Global("_SeaGlow", SeaGlow.Shown(Number("glow", 0f), Number("thick", 1f)));
+        Global("_WakeStep3", Mathf.Exp(-WakeStep / 1.2f), SeaGlow.WakeLeft(WakeStep), 1f, 0f);
         Mesh(eye);
         var detailKept = Textures(seed);
         Global("_SeaDetailKept", detailKept);
@@ -182,6 +186,116 @@ public static class SeaInputs
         Global("_SeaFar", Reach.SeaReach, SeaRings.FarGrowth - Growth, reach, 0f);
         Global("_BenchTriangles", (float)triangles.Length);
         Global("_WorldShape", WorldShapes.Now.ForShaders);
+    }
+
+    const float WakeSpan = 128f, WakeStep = 1f / 60f;
+    const int WakeSide = 1024;
+
+    static float Boat(SeaWaves waves, Vector2 eye, double ox, double oz, int steps)
+    {
+        if (!given.TryGetValue("boat", out var text)) return 0f;
+        var p = Array.ConvertAll(text.Split(','), v => float.Parse(v, CultureInfo.InvariantCulture));
+        float heading = p[2] * Mathf.Deg2Rad, speed = p[3], texel = WakeSpan / WakeSide;
+        var ahead = new Vector2(Mathf.Sin(heading), Mathf.Cos(heading));
+        var beside = new Vector2(ahead.y, -ahead.x);
+        bool aboard = given.GetValueOrDefault("aboard", "0") == "1";
+        var at = aboard ? eye - beside * p[0] - ahead * p[1] : new Vector2(p[0], p[1]);
+        float High(float across, float along) => waves.Sample(at + beside * across + ahead * along - new Vector2((float)ox, (float)oz)).height;
+        float bow = High(0f, 2f), stern = High(0f, -2f), port = High(-1.2f, 0f), starboard = High(1.2f, 0f), middle = (bow + stern + port + starboard) / 4f;
+        var fore = new Vector3(ahead.x * 4f, bow - stern, ahead.y * 4f).normalized;
+        var side = new Vector3(beside.x * 2.4f, starboard - port, beside.y * 2.4f).normalized;
+        var up = Vector3.Cross(fore, side).normalized;
+        var corners = new List<float>();
+        var triangles = new List<int>();
+        void Box(Vector3 c, Vector3 h)
+        {
+            Vector3[] axes = { side, up, fore };
+            float[] half = { h.x, h.y, h.z };
+            var centre = new Vector3(at.x, middle, at.y) + side * c.x + up * c.y + fore * c.z;
+            for (int a = 0; a < 3; a++)
+                foreach (float way in new[] { -1f, 1f })
+                {
+                    Vector3 n = axes[a] * way, u = axes[(a + 1) % 3] * half[(a + 1) % 3], v = axes[(a + 2) % 3] * half[(a + 2) % 3];
+                    int first = corners.Count / 8;
+                    foreach (var (i, j) in new[] { (-1f, -1f), (1f, -1f), (1f, 1f), (-1f, 1f) })
+                    {
+                        var q = centre + n * half[a] + u * i + v * j;
+                        corners.AddRange(new[] { q.x, q.y, q.z, n.x, n.y, n.z, 0f, 0f });
+                    }
+                    triangles.AddRange(new[] { first, first + 1, first + 2, first, first + 2, first + 3 });
+                }
+        }
+        for (int i = 0; i < 8; i++) Box(new Vector3(-1.05f + 0.3f * i, 0.02f, 0.06f * ((i * 5) % 3 - 1)), new Vector3(0.135f, 0.13f, 2f));
+        foreach (float z in new[] { -1.5f, 0f, 1.4f }) Box(new Vector3(0f, 0.2f, z), new Vector3(1.2f, 0.06f, 0.07f));
+        Box(new Vector3(0f, 1.7f, 1.4f), new Vector3(0.06f, 1.6f, 0.06f));
+        if (!aboard)
+        {
+            Box(new Vector3(0f, 3f, 1.35f), new Vector3(1.4f, 0.05f, 0.05f));
+            Box(new Vector3(0f, 2f, 1.38f), new Vector3(1.3f, 0.95f, 0.015f));
+            Box(new Vector3(0.2f, 1f, -1.3f), new Vector3(0.2f, 0.75f, 0.13f));
+            Box(new Vector3(0.2f, 1.88f, -1.3f), new Vector3(0.11f, 0.13f, 0.12f));
+        }
+        Raw("raft-vertices.bin", corners.ToArray());
+        var bytes = new byte[triangles.Count * 4];
+        Buffer.BlockCopy(triangles.ToArray(), 0, bytes, 0, bytes.Length);
+        File.WriteAllBytes(Path.Combine(folder, "raft-triangles.bin"), bytes);
+        Global("_BenchRaft", (float)triangles.Count);
+        var middleAt = new Vector2(Mathf.Round(eye.x / texel) * texel, Mathf.Round(eye.y / texel) * texel);
+        Global("_WakeRect", middleAt.x - WakeSpan * 0.5f, middleAt.y - WakeSpan * 0.5f, 1f / WakeSpan, 1f);
+        Global("_WakeTexel", 1f / WakeSide, texel, 0f, 0f);
+        float run = WakeStep / texel;
+        Global("_WakeStep", 0f, 0f, run * run, 0.9f * WakeStep);
+        Global("_WakeStep2", 1f / WakeSide, 0.035f, Mathf.Exp(-WakeStep / 7f), 0f);
+        Global("_BenchBoat", at.x, at.y, ahead.x, ahead.y);
+        Global("_BenchBoatWay", speed * WakeStep, Mathf.Max(Mathf.Clamp01((speed - 2.5f) / 5f) * 0.9f, Mathf.Clamp01((speed - 0.3f) / 1.5f) * 0.4f), steps, Number("oar", 0f));
+        return aboard ? middle : 0f;
+    }
+
+    static void Bed(int seed, SeaWaves waves)
+    {
+        var plan = IslandPlan.Home(seed);
+        const float step = 2f;
+        int n = Mathf.CeilToInt(2f * plan.half / step);
+        float side = n * step, x0 = plan.centre.x - side * 0.5f, z0 = plan.centre.y - side * 0.5f;
+        var heights = new float[n * n];
+        System.Threading.Tasks.Parallel.For(0, n, j =>
+        {
+            for (int i = 0; i < n; i++) heights[j * n + i] = plan.Height(new Vector2(x0 + (i + 0.5f) * step, z0 + (j + 0.5f) * step));
+        });
+        var (cells, ways) = ShoreField.Make(heights, n, step, plan.reefAt > 0f);
+        float[] bed = new float[n * n * 4], shore = new float[n * n * 4], corners = new float[n * n * 8];
+        for (int k = 0; k < n * n; k++)
+        {
+            (bed[k * 4], bed[k * 4 + 1], bed[k * 4 + 2], bed[k * 4 + 3]) = (cells[k].x, cells[k].y, cells[k].z, cells[k].w);
+            (shore[k * 4], shore[k * 4 + 1], shore[k * 4 + 2]) = (ways[k].x, ways[k].y, ways[k].z);
+            int i = k % n, j = k / n;
+            float slopeX = (heights[j * n + Math.Min(i + 1, n - 1)] - heights[j * n + Math.Max(i - 1, 0)]) / (2f * step), slopeZ = (heights[Math.Min(j + 1, n - 1) * n + i] - heights[Math.Max(j - 1, 0) * n + i]) / (2f * step);
+            var up = new Vector3(-slopeX, 1f, -slopeZ).normalized;
+            new[] { x0 + (i + 0.5f) * step, heights[k], z0 + (j + 0.5f) * step, up.x, up.y, up.z, 0f, 0f }.CopyTo(corners, k * 8);
+        }
+        Texture("_SeaBed", n, n, 1, 4, "clamp", bed);
+        Texture("_SeaShoreWay", n, n, 1, 4, "clamp", shore);
+        Raw("land-vertices.bin", corners);
+        var triangles = new List<int>();
+        for (int j = 0; j + 1 < n; j++)
+            for (int i = 0; i + 1 < n; i++)
+            {
+                int k = j * n + i;
+                if (heights[k] < -0.15f && heights[k + 1] < -0.15f && heights[k + n] < -0.15f) continue;
+                triangles.AddRange(new[] { k, k + n, k + 1, k + 1, k + n, k + n + 1 });
+            }
+        var bytes = new byte[triangles.Count * 4];
+        Buffer.BlockCopy(triangles.ToArray(), 0, bytes, 0, bytes.Length);
+        File.WriteAllBytes(Path.Combine(folder, "land-triangles.bin"), bytes);
+        Global("_BenchLand", (float)triangles.Count);
+        Global("_SeaBedRect", x0, z0, 1f / side, 1f);
+        Global("_SeaBedShown", 1f);
+        double Of(string name) => Convert.ToDouble(typeof(SeaWaves).GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(waves));
+        var toward = (Vector2)typeof(SeaWaves).GetField("meanToward", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(waves);
+        Global("_SeaSurf", (float)Of("surfPeriodA"), (float)Of("surfPeriodB"), (float)Of("surfBlend"), 1f);
+        Global("_SeaSurfPhase", (float)Of("surfPhaseA"), (float)Of("surfPhaseB"), toward.x, toward.y);
+        Global("_SeaSurfWash", (float)Of("surfWashA"), (float)Of("surfWashB"), 0f, 0f);
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "seainputs: home {0:0},{1:0}, its reef {2:0} m out, half {3:0} m", plan.centre.x, plan.centre.y, plan.reefAt, plan.half));
     }
 
     static float[] Textures(int seed)
@@ -378,7 +492,7 @@ public static class SeaInputs
         Global("_Window", cornerX, cornerZ, FoamTexel, FoamSide);
         Global("_Moved", 0f, 0f, 0f, 0f);
         Global("_Foaming", Breakers.FoldAt(strength), Breakers.FoldWidth, FoamRate * dt, Mathf.Pow(1f / 3f, dt / FoamLife));
-        Global("_Fresh", Mathf.Pow(1f / 3f, dt / FoamFresh), 0f, 0f, 0f);
+        if (Number("torn", 0f) <= 0f) Global("_Fresh", Mathf.Pow(1f / 3f, dt / FoamFresh), 0f, 0f, 0f);
         Global("_Streaking", streaking, 1f / StreakLasts, OffStreakFades, 0f);
         var down = weather.windToward.normalized * (FoamDrift * weather.WindSpeed * dt / FoamTexel);
         Global("_Drift", down.x, down.y, 0f, 0f);
@@ -386,6 +500,13 @@ public static class SeaInputs
         Global("_SmallAt", 1f / side, (float)(Mod(ox, side) / side), (float)(Mod(oz, side) / side), FoamSmall * Mathf.Sqrt(0.85f * (0.003f + 0.00512f * weather.WindSpeed) * roughLeft));
         Global("_SeaFoamFold", Breakers.FoldAt(strength), Breakers.FoldWidth, streaking, 0f);
         Global("_SeaFoamRect", cornerX, cornerZ, 1f / (FoamSide * FoamTexel), 1f);
+        float torn = Number("torn", 0f);
+        Global("_FoamTorn", FoamTorn.Shown(torn));
+        Global("_TornLaid", FoamTorn.Laid(strength, dt));
+        Global("_TornNear", FoamTorn.Near);
+        Global("_TornShort", FoamTorn.Short);
+        if (torn > 0f) Global("_Fresh", FoamTorn.Fresh(dt), 0f, 0f, 0f);
+        Global("_TornSpread", FoamTorn.Spread(weather.windToward, dt));
         var moments = new List<string>();
         if (played)
         {
@@ -398,7 +519,7 @@ public static class SeaInputs
                 moments.Add($"    {{ \"_SeaWaveSetB\": {List(Flat(b))}, \"_SeaWaveSeam\": {List(Flat(seam))}, \"_SmallTime\": {F(t % SmallLoop)} }}");
             }
         }
-        return $"{{ \"steps\": {steps}, \"step\": {F(dt)}, \"side\": {FoamSide}, \"played\": {(played ? "true" : "false")}, \"moments\": [\n{string.Join(",\n", moments)}\n  ] }}";
+        return $"{{ \"torn\": {(torn > 0f ? "true" : "false")}, \"steps\": {steps}, \"step\": {F(dt)}, \"side\": {FoamSide}, \"played\": {(played ? "true" : "false")}, \"moments\": [\n{string.Join(",\n", moments)}\n  ] }}";
     }
 
     static void Material()
@@ -447,13 +568,24 @@ public static class SeaInputs
         Global("_StormGrade", grade);
         Global("_RaysFaded", 1f - air.RaysCaught);
 
+        var shine = SunBase.linear;
         var t = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, sun.y);
         var warm = Sky.SunWarmth(sun.y);
-        var lin = SunBase.linear;
+        var key = sky.GetProperty("_SunDirection");
+        bool moonlit = sky.GetProperty("_SunDisc")[0].GetSingle() < 0.5f;
+        if (moonlit)
+        {
+            var moon = sky.GetProperty("_SunColor");
+            sun = new Vector3(key[0].GetSingle(), key[1].GetSingle(), key[2].GetSingle());
+            t = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, sun.y);
+            warm = Sky.SunWarmth(sun.y);
+            throughFog = Mathf.Exp(-depth / Mathf.Max(sun.y, WeatherHereNow.SunLowest));
+            shine = new Color(moon[0].GetSingle(), moon[1].GetSingle(), moon[2].GetSingle()) * (1f / (SunIntensity * adapt));
+        }
+        var lin = shine;
         float strength = SunIntensity * adapt * Mathf.Lerp(1f, 0.3f, seen.Dark) * Mathf.Lerp(1f, 0.7f, seen.overcast) * veiled * Mathf.Lerp(1f, 0.4f, seen.stratus) * throughFog;
         Global("_BenchSunLight", lin.r * t.x * warm.x * strength, lin.g * t.y * warm.y * strength, lin.b * t.z * warm.z * strength, 1f);
         Global("_MainLightPosition", sun.x, sun.y, sun.z, 0f);
-        Global("_Night", Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.04f, -0.2f, sun.y)), 1f, seed, 0f);
         float dry = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.75f, seen.humidity));
         float veil = (1f - seen.overcast) * (1f - seen.mid) * (1f - seen.rainSheet) * (1f - seen.stratus) * (1f - 0.5f * seen.high);
         float soon = Mathf.Asin(Mathf.Clamp(Sky.SunDirection(hour + 1f / 60f, Warmth.Latitude(at.y)).y, -1f, 1f));

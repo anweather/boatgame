@@ -424,6 +424,7 @@ public class Lightning : MonoBehaviour
     }
 
     readonly List<StormAt> storms = new();
+    readonly List<Storms.Disc> flashing = new();
 
     const float CellSize = 0.75f;
 
@@ -444,10 +445,10 @@ public class Lightning : MonoBehaviour
         for (int i = 0; i < systems.cellCount; i++)
             if (systems.cells[i].storm > 0.35f)
                 storms.Add(new StormAt { middle = World.InScene(systems.cells[i].at), radius = systems.cells[i].radius, storm = systems.cells[i].storm, rate = Storms.Flash(CellSize, systems.cells[i].storm, 0f), key = systems.cells[i].key });
-        for (int i = 0; i < Storms.Count(systems); i++)
+        Storms.Flashing(systems, flashing);
+        foreach (var site in flashing)
         {
-            var site = systems.sites[i];
-            if (site.flash > 0f && (World.InScene(site.at) - new Vector2(eye.x, eye.z)).sqrMagnitude < 60000f * 60000f)
+            if ((World.InScene(site.at) - new Vector2(eye.x, eye.z)).sqrMagnitude < 60000f * 60000f)
                 storms.Add(new StormAt { middle = World.InScene(site.at), radius = Storms.Radius(site.size) * Storms.TopsWide, storm = site.size, rate = site.flash, key = site.key });
         }
         var ruin = systems.ruin;
