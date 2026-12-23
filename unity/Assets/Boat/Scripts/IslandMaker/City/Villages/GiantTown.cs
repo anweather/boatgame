@@ -298,7 +298,7 @@ public sealed class GiantTown
         var all = new List<PlacePerson>();
         int n = 0, asked = 0;
         float U(int salt) => CapGrowth.U(++asked, (int)hour, salt);
-        void Put(Vector2 at, float turn, PersonPose pose, bool child = false, float up = 0f, float apart = 0.55f)
+        void Put(Vector2 at, float turn, PlacePose pose, bool child = false, float up = 0f, float apart = 0.55f)
         {
             n++;
             if (all.Any(f => Vector2.Distance(new Vector2(f.at.x, f.at.z), at) < apart)) return;
@@ -327,33 +327,33 @@ public sealed class GiantTown
             Vector2 a = net.at[back ? key.b : key.a], b = net.at[back ? key.a : key.b];
             float turn = Mathf.Atan2(b.x - a.x, b.y - a.y) * Mathf.Rad2Deg;
             var at = Off(Vector2.Lerp(a, b, U(9303)), turn, (back ? -1f : 1f) * way.half * (0.2f + 0.5f * U(9304)), 0f);
-            Put(at, turn, U(9305) < (hour == PlaceHour.Dusk ? 0.15f : 0.4f) ? PersonPose.Carry : PersonPose.Walk, U(9306) < 0.15f, 0.02f, 0.8f);
-            if (U(9307) < 0.35f) Put(Off(at, turn, 0.75f, -0.15f), turn, PersonPose.Walk, U(9308) < 0.4f, 0.02f, 0.5f);
+            Put(at, turn, U(9305) < (hour == PlaceHour.Dusk ? 0.15f : 0.4f) ? PlacePose.Carry : PlacePose.Walk, U(9306) < 0.15f, 0.02f, 0.8f);
+            if (U(9307) < 0.35f) Put(Off(at, turn, 0.75f, -0.15f), turn, PlacePose.Walk, U(9308) < 0.4f, 0.02f, 0.5f);
         }
         return all;
     }
 
-    static (float x, float z, float up, float way, PersonPose pose, bool child)[] Doing(string type, PlaceHour hour)
+    static (float x, float z, float up, float way, PlacePose pose, bool child)[] Doing(string type, PlaceHour hour)
     {
         bool dusk = hour == PlaceHour.Dusk, noon = hour == PlaceHour.Noon;
         return type switch
         {
-            "a hung stall" when !dusk => new[] { (0.4f, -1f, 0f, 0f, PersonPose.Stand, false), (-0.6f, 1.25f, 0f, 170f, PersonPose.Stand, false) },
-            "a hung stall" => new[] { (0.4f, -1f, 0f, 0f, PersonPose.Stand, false), (-0.8f, 1.25f, 0f, 160f, PersonPose.Stand, false), (0.3f, 1.4f, 0f, 200f, PersonPose.Carry, false) },
-            "a water spout" or "a rain scale" when !dusk => new[] { (0.2f, 1.7f, 0f, 180f, PersonPose.Work, false), (1.5f, 1.9f, 0f, 220f, PersonPose.Carry, false), (-1.5f, 1.8f, 0f, 120f, PersonPose.Stand, true) },
-            "an inn table" when dusk => new[] { (-0.9f, 0.62f, 0.42f, 180f, PersonPose.Sit, false), (0.5f, 0.62f, 0.42f, 180f, PersonPose.Sit, false), (0.2f, -0.62f, 0.42f, 0f, PersonPose.Sit, false), (1.9f, 0.2f, 0f, 250f, PersonPose.Stand, false) },
-            "a seat" when !dusk => new[] { (0f, 0f, 0.46f, 0f, PersonPose.Sit, false) },
-            "the rope walk" when !dusk => new[] { (0.4f, 2.2f, 0f, 0f, PersonPose.Work, false), (-0.8f, 13f, 0f, 0f, PersonPose.Walk, false), (0.9f, 22f, 0f, 180f, PersonPose.Work, false), (0.3f, 41.4f, 0f, 180f, PersonPose.Work, false) },
-            "the scale bench" when !dusk => new[] { (-0.6f, 0.75f, 0f, 180f, PersonPose.Work, false), (0.7f, 0.75f, 0f, 180f, PersonPose.Work, false), (0f, -0.8f, 0f, 0f, PersonPose.Work, false) },
-            "the boat in the yard" when !dusk => new[] { (1.7f, 0.4f, 0f, 270f, PersonPose.Work, false), (-1.8f, -1.2f, 0f, 90f, PersonPose.Work, false), (1.6f, 2.8f, 0f, 240f, PersonPose.Carry, false) },
-            "the fish table" when !dusk => new[] { (-0.5f, 0.75f, 0f, 180f, PersonPose.Work, false), (0.7f, 0.75f, 0f, 180f, PersonPose.Work, false) },
-            "the back's watch" => new[] { (0f, 0f, 4.12f, 180f, PersonPose.Stand, false) },
-            "a play thing: swing" when noon => new[] { (0f, 0.1f, 0.62f, 0f, PersonPose.Sit, true), (0f, -1.3f, 0f, 0f, PersonPose.Stand, true) },
-            "a play thing: net" when noon => new[] { (-0.7f, 0.3f, 0.75f, 40f, PersonPose.Play, true), (0.9f, -0.4f, 0.75f, 250f, PersonPose.Play, true) },
-            "a play thing: slide" when noon => new[] { (0f, -0.6f, 1.5f, 0f, PersonPose.Sit, true), (1.2f, 2.6f, 0f, 200f, PersonPose.Play, true) },
-            "a play thing: climb" when noon => new[] { (0.2f, 0f, 1.72f, 90f, PersonPose.Sit, true), (1.5f, 0.6f, 0f, 240f, PersonPose.Play, true) },
-            "a play thing: ladder" when noon => new[] { (0f, -1.2f, 0.4f, 0f, PersonPose.Play, true), (0f, 1.1f, 0.4f, 0f, PersonPose.Play, true) },
-            _ => Array.Empty<(float, float, float, float, PersonPose, bool)>(),
+            "a hung stall" when !dusk => new[] { (0.4f, -1f, 0f, 0f, PlacePose.Stand, false), (-0.6f, 1.25f, 0f, 170f, PlacePose.Stand, false) },
+            "a hung stall" => new[] { (0.4f, -1f, 0f, 0f, PlacePose.Stand, false), (-0.8f, 1.25f, 0f, 160f, PlacePose.Stand, false), (0.3f, 1.4f, 0f, 200f, PlacePose.Carry, false) },
+            "a water spout" or "a rain scale" when !dusk => new[] { (0.2f, 1.7f, 0f, 180f, PlacePose.Work, false), (1.5f, 1.9f, 0f, 220f, PlacePose.Carry, false), (-1.5f, 1.8f, 0f, 120f, PlacePose.Stand, true) },
+            "an inn table" when dusk => new[] { (-0.9f, 0.62f, 0.42f, 180f, PlacePose.Sit, false), (0.5f, 0.62f, 0.42f, 180f, PlacePose.Sit, false), (0.2f, -0.62f, 0.42f, 0f, PlacePose.Sit, false), (1.9f, 0.2f, 0f, 250f, PlacePose.Stand, false) },
+            "a seat" when !dusk => new[] { (0f, 0f, 0.46f, 0f, PlacePose.Sit, false) },
+            "the rope walk" when !dusk => new[] { (0.4f, 2.2f, 0f, 0f, PlacePose.Work, false), (-0.8f, 13f, 0f, 0f, PlacePose.Walk, false), (0.9f, 22f, 0f, 180f, PlacePose.Work, false), (0.3f, 41.4f, 0f, 180f, PlacePose.Work, false) },
+            "the scale bench" when !dusk => new[] { (-0.6f, 0.75f, 0f, 180f, PlacePose.Work, false), (0.7f, 0.75f, 0f, 180f, PlacePose.Work, false), (0f, -0.8f, 0f, 0f, PlacePose.Work, false) },
+            "the boat in the yard" when !dusk => new[] { (1.7f, 0.4f, 0f, 270f, PlacePose.Work, false), (-1.8f, -1.2f, 0f, 90f, PlacePose.Work, false), (1.6f, 2.8f, 0f, 240f, PlacePose.Carry, false) },
+            "the fish table" when !dusk => new[] { (-0.5f, 0.75f, 0f, 180f, PlacePose.Work, false), (0.7f, 0.75f, 0f, 180f, PlacePose.Work, false) },
+            "the back's watch" => new[] { (0f, 0f, 4.12f, 180f, PlacePose.Stand, false) },
+            "a play thing: swing" when noon => new[] { (0f, 0.1f, 0.62f, 0f, PlacePose.Sit, true), (0f, -1.3f, 0f, 0f, PlacePose.Stand, true) },
+            "a play thing: net" when noon => new[] { (-0.7f, 0.3f, 0.75f, 40f, PlacePose.Play, true), (0.9f, -0.4f, 0.75f, 250f, PlacePose.Play, true) },
+            "a play thing: slide" when noon => new[] { (0f, -0.6f, 1.5f, 0f, PlacePose.Sit, true), (1.2f, 2.6f, 0f, 200f, PlacePose.Play, true) },
+            "a play thing: climb" when noon => new[] { (0.2f, 0f, 1.72f, 90f, PlacePose.Sit, true), (1.5f, 0.6f, 0f, 240f, PlacePose.Play, true) },
+            "a play thing: ladder" when noon => new[] { (0f, -1.2f, 0.4f, 0f, PlacePose.Play, true), (0f, 1.1f, 0.4f, 0f, PlacePose.Play, true) },
+            _ => Array.Empty<(float, float, float, float, PlacePose, bool)>(),
         };
     }
 }

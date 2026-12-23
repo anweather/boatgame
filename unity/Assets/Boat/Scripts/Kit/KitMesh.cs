@@ -26,6 +26,16 @@ public sealed class KitMesh
         public bool Painted => uvs.Count > 0;
 
         public Vector2 UvOf(int vertex) => vertex < uvs.Count ? uvs[vertex] : Vector2.zero;
+
+        public void Lay(Skin k, Func<Vector3, Vector3> point = null, Func<Vector3, Vector3> way = null, bool turned = false)
+        {
+            int first = vertices.Count;
+            foreach (var v in k.vertices) vertices.Add(point == null ? v : point(v));
+            foreach (var n in k.normals) normals.Add(way == null ? n : way(n));
+            for (int i = 0; i < k.uvs.Count; i++) GrownSkin.Lay(uvs, first + i, k.uvs[i]);
+            for (int i = 0; i < k.triangles.Count; i += 3)
+                for (int c = 0; c < 3; c++) triangles.Add(first + k.triangles[i + (turned && c > 0 ? 3 - c : c)]);
+        }
     }
 
     public readonly List<Skin> skins = new();
@@ -172,6 +182,7 @@ public sealed class KitMesh
         if (plain && r.nearOnly) return;
         recipes++;
         underLids = r.canopies.Count > 0;
+        sown = r.seed;
         rooms = leavesWithin ? null : r.rooms.FindAll(x => x.walled);
         if (rooms != null && rooms.Count == 0) rooms = null;
         storeys = leavesWithin ? null : r.storeys.FindAll(x => x.faces);
@@ -342,9 +353,11 @@ public sealed class KitMesh
 
     List<KitRoom> rooms;
     List<KitStorey> storeys;
+    int sown;
 
     public void LitFor(KitRecipe r)
     {
+        sown = r?.seed ?? 0;
         rooms = r?.rooms.FindAll(x => x.walled);
         if (rooms != null && rooms.Count == 0) rooms = null;
         storeys = r?.storeys.FindAll(x => x.faces);
@@ -410,7 +423,9 @@ public sealed class KitMesh
         if (!lit.Holds(at, at.y > lit.lo.y + KitRecipe.HeadRoom ? LitRoofSlack : LitSlack)) return false;
         if (at.y < eye) return true;
         var to = new Vector3((lit.lo.x + lit.hi.x) * 0.5f, eye, (lit.lo.z + lit.hi.z) * 0.5f) - at;
-        if (Vector3.Dot(normal, to) > 0f || normal.x * to.x + normal.z * to.z > 0f) return true;
+        if (Vector3.Dot(normal, to) > 0f) return true;
+        if (normal.y > 0.16f && at.y > lit.lo.y + KitRecipe.HeadRoom) return false;
+        if (normal.x * to.x + normal.z * to.z > 0f) return true;
         if (normal.y > 0.16f) return false;
         for (int k = 0; k < 4; k++)
             if (Vector3.Dot(normal, new Vector3(k % 2 == 0 ? lit.lo.x : lit.hi.x, eye, k < 2 ? lit.lo.z : lit.hi.z) - at) > 0f) return true;
@@ -603,6 +618,8 @@ public sealed class KitMesh
         var scaled = new Vector3(Inverse(s.size.x), Inverse(s.size.y), Inverse(s.size.z));
         var inPlot = s.turn * Vector3.Scale(outward ? n : -n, scaled);
         k = Lit(k, s.at + s.turn * Vector3.Scale(mid, s.size), inPlot);
+        var laying = KitPaintings.Of(k.look)?.laying ?? default;
+        var facing = inPlot;
         if (mirrored) inPlot.x = -inPlot.x;
         var normal = (turn * inPlot).normalized;
         bool flip = outward == mirrored;
@@ -613,6 +630,7 @@ public sealed class KitMesh
             if (mirrored) q.x = mirrorFrontage - q.x;
             k.vertices.Add(corner + turn * q);
             k.normals.Add(normal);
+            if (laying.ByTheMetre) GrownSkin.Lay(k.uvs, k.vertices.Count - 1, laying.On(s.at + s.turn * Vector3.Scale(p, s.size), facing, s.turn, sown));
         }
         for (int i = 1; i + 1 < local.Length; i++)
         {
@@ -728,7 +746,7 @@ public sealed class KitMesh
         return look.EndsWith(Far) ? look.Substring(0, look.Length - Far.Length) : look;
     }
 
-    public const string Worn = " worn", Fine = " fine", Sheltered = " sheltered", Sooted = " sooted";
+    public const string Worn = " worn", Fine = " fine", Sheltered = " sheltered", Sooted = " sooted", Afar = " afar";
     public const float ShelteredShade = 0.88f, SootShare = 0.62f;
     public static readonly Color Soot = new(0.07f, 0.055f, 0.045f);
 
@@ -761,10 +779,12 @@ public sealed class KitMesh
             float shade = ShadeOf(look);
             return new Color(c.r * shade, c.g * shade, c.b * shade, c.a);
         }
+        if (look.EndsWith(Afar)) return ColourOf(look.Substring(0, look.Length - Afar.Length));
         if (IsSheltered(look)) return ShelteredOf(look, ColourOf(Unsheltered(look)));
         if (look.EndsWith(Worn)) return WornOf(Unworn(look), ColourOf(Unworn(look)));
         if (look.EndsWith(Fine)) return FineOf(Unworn(look), ColourOf(Unworn(look)));
         if (look == CityLooks.Missing) return Swatches.Missing.colour;
+        if (KitPaintings.Of(look) is { } painting) return painting.Mean;
         if (CityLooks.IsShared(look)) return CityLooks.SharedSwatch(look).colour;
         var l = CityLooks.Of(look);
         return l != null ? l.Colour : new Color(1f, 0f, 1f);
@@ -772,7 +792,9 @@ public sealed class KitMesh
 
     public static string PaintOf(string look)
     {
-        look = Unworn(Unsheltered(Outdoors(look)));
+        look = Outdoors(look);
+        if (look.EndsWith(Afar)) look = look.Substring(0, look.Length - Afar.Length);
+        look = Unworn(Unsheltered(look));
         if (CityLooks.IsShared(look)) return CityLooks.SharedPaint(look).ToString();
         var l = CityLooks.Of(look);
         return l != null ? l.paint : "Stone";

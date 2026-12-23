@@ -44,6 +44,15 @@ public sealed class GrownSkin
         return g;
     }
 
+    public GrownSkin Bare(string other)
+    {
+        var g = new GrownSkin(other, shown, within);
+        g.vertices.AddRange(vertices);
+        g.normals.AddRange(normals);
+        g.triangles.AddRange(triangles);
+        return g;
+    }
+
     public Vector2 UvOf(int vertex) => vertex < uvs.Count ? uvs[vertex] : Vector2.zero;
 
     public static void Lay(List<Vector2> uvs, int vertex, Vector2 uv)
@@ -51,6 +60,36 @@ public sealed class GrownSkin
         while (uvs.Count < vertex) uvs.Add(Vector2.zero);
         if (uvs.Count == vertex) uvs.Add(uv);
         else uvs[vertex] = uv;
+    }
+
+    public void Painted(Vector3[,] p, Vector3[,] n, Vector2[,] uv, Func<int, int, bool> open = null)
+    {
+        int across = p.GetLength(0), up = p.GetLength(1);
+        var at = new int[across, up];
+        int Placed(int i, int j)
+        {
+            if (at[i, j] > 0) return at[i, j] - 1;
+            int k = vertices.Count;
+            vertices.Add(p[i, j]);
+            normals.Add(n[i, j]);
+            Lay(uvs, k, uv[i, j]);
+            at[i, j] = k + 1;
+            return k;
+        }
+        void Face((int i, int j) a, (int i, int j) b, (int i, int j) c)
+        {
+            Vector3 pa = p[a.i, a.j], cross = Vector3.Cross(p[b.i, b.j] - pa, p[c.i, c.j] - pa);
+            if (cross.sqrMagnitude < 1e-12f) return;
+            if (Vector3.Dot(cross, n[a.i, a.j] + n[b.i, b.j] + n[c.i, c.j]) < 0f) (b, c) = (c, b);
+            foreach (var (i, j) in new[] { a, b, c }) triangles.Add(Placed(i, j));
+        }
+        for (int i = 0; i + 1 < across; i++)
+            for (int j = 0; j + 1 < up; j++)
+            {
+                if (open != null && open(i, j)) continue;
+                Face((i, j), (i + 1, j), (i + 1, j + 1));
+                Face((i, j), (i + 1, j + 1), (i, j + 1));
+            }
     }
 
     public bool Drawn(bool plain) => shown == GrownShown.Always || (shown == GrownShown.Plain) == plain;
@@ -67,6 +106,8 @@ public sealed class Grown
     public Func<int, int, Vector2> painted;
 
     public Grown(KitRecipe r) => this.r = r;
+
+    public void Rail(Vector3 from, Vector3 to, float high = 1f) => r.Rail(at + turn * from, at + turn * to, high);
 
     public GrownSkin Of(string look)
     {
@@ -104,11 +145,15 @@ public sealed class Grown
             int J(int j) => j * along / b;
             Both(() => Sheet(across, along, point, look, closed, turned, open), () =>
             {
+                var whole = painted;
+                if (whole != null) painted = (i, j) => whole(I(i), J(j));
                 if (Seen(Enumerable.Range(0, 9).Select(k => point(across * (k % 3) / (closed ? 3 : 2), along * (k / 3) / 2)))) Sheet(a, b, (i, j) => point(I(i), J(j)), (i, j) => look(Mathf.Min(across - 1, (I(i) + I(i + 1)) / 2), (J(j) + J(j + 1)) / 2), closed, turned, open == null ? null : (i, j) => open(Mathf.Min(across - 1, (I(i) + I(i + 1)) / 2), (J(j) + J(j + 1)) / 2));
+                painted = whole;
             });
             return;
         }
-        int rows = along + 1, columns = closed ? across : across + 1;
+        bool ring = closed && painted == null;
+        int rows = along + 1, columns = ring ? across : across + 1;
         var p = new Vector3[columns, rows];
         for (int i = 0; i < columns; i++)
             for (int j = 0; j < rows; j++) p[i, j] = at + turn * point(i, j);
@@ -116,7 +161,7 @@ public sealed class Grown
         for (int i = 0; i < columns; i++)
             for (int j = 0; j < rows; j++)
             {
-                int before = closed ? (i + columns - 1) % columns : Mathf.Max(0, i - 1), after = closed ? (i + 1) % columns : Mathf.Min(columns - 1, i + 1);
+                int before = closed ? (i + across - 1) % across : Mathf.Max(0, i - 1), after = closed ? (i + 1) % across : Mathf.Min(columns - 1, i + 1);
                 var u = p[after, j] - p[before, j];
                 if (u.sqrMagnitude < 1e-8f)
                 {
@@ -142,7 +187,7 @@ public sealed class Grown
             placed[(g, i, j)] = k = g.vertices.Count;
             g.vertices.Add(p[i, j]);
             g.normals.Add(n[i, j]);
-            if (painted != null) GrownSkin.Lay(g.uvs, k, painted(i, j));
+            if (painted != null && KitPaintings.Of(g.look) != null) GrownSkin.Lay(g.uvs, k, painted(i, j));
             return k;
         }
         void Face(GrownSkin g, (int i, int j) a, (int i, int j) b, (int i, int j) c)
@@ -161,7 +206,7 @@ public sealed class Grown
                 string l = look(i, j);
                 if (l == null) continue;
                 var g = Of(l);
-                int e = closed ? (i + 1) % columns : i + 1;
+                int e = ring ? (i + 1) % columns : i + 1;
                 Face(g, (i, j), (e, j), (e, j + 1));
                 Face(g, (i, j), (e, j + 1), (i, j + 1));
             }

@@ -15,6 +15,7 @@ public static class HomeVillageKit
 {
     public const string Round = "round house", Long = "long house", Shed = "canoe shed", Sails = "sail house";
     public static readonly string[] Kinds = { Round, Long, Shed, Sails };
+    public const float PostsFrom = 0.95f, SailsPost = 0.22f;
     public const float DoorWide = 1.05f, DoorHigh = 1.86f, Corner = 1.15f, Overhang = 0.95f, SailsWide = 8.6f, SailsDeep = 5f, SailsFloor = 0.28f;
 
     public static bool Has(string kit) => Array.IndexOf(Kinds, kit) >= 0;
@@ -294,9 +295,9 @@ public static class HomeVillageKit
         int n = 14;
         for (int k = 0; k < n; k++)
         {
-            float s = rim.length * (k + 0.5f) / n;
+            float s = rim.length * (k + PostsFrom) / n;
             var foot = rim.At(s, 0f);
-            KitParts.Post(r, CityLooks.TreeBark, new Vector3(foot.x, -SailsFloor - 0.2f, foot.z), top + SailsFloor + 0.2f, 0.22f);
+            KitParts.Post(r, CityLooks.TreeBark, new Vector3(foot.x, -SailsFloor - 0.2f, foot.z), top + SailsFloor + 0.2f, SailsPost);
             for (int b = 0; b < 3; b++) r.Add(SolidShape.Round, b == 1 ? CityLooks.Saffron : CityLooks.Rope, new Vector3(foot.x, top - 0.28f - 0.11f * b, foot.z), new Vector3(0.28f, 0.09f, 0.28f), Quaternion.identity);
         }
         HomeParts.Ring(r, CityLooks.Drift, rim, top, 0.16f);

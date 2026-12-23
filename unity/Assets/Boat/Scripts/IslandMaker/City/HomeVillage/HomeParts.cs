@@ -29,7 +29,7 @@ public static class HomeParts
         foreach (int i in new[] { 0, 1, 2, 0, 2, 1 }) g.triangles.Add(at + i);
     }
 
-    public static void Blade(Grown g, string look, Vector3 root, Vector3 way, float length, float wide, float bend, int parts = 4)
+    public static void Blade(Grown g, string look, Vector3 root, Vector3 way, float length, float wide, float bend, int parts = 2)
     {
         var skin = g.Of(look);
         way = way.normalized;
@@ -70,7 +70,7 @@ public static class HomeParts
 
     static void Boulder(KitRecipe r, Vector3 at, Vector3 size, float turn, int number, string look)
     {
-        CapGrowth.Boulder(new Grown(r) { shown = GrownShown.Whole }, at, size, turn, number, look);
+        CapGrowth.Boulder(new Grown(r) { shown = GrownShown.Whole }, at, size, turn, number, look, 8, 4);
         Puff(r, at, size * 2f, look, number);
     }
 
@@ -186,10 +186,7 @@ public static class HomeParts
 
     public static void Basket(KitRecipe r, Vector3 foot, float wide, float high, string with, int seed)
     {
-        r.Begin(KitPart.Tub, CityLooks.Pandanus);
-        r.Add(SolidShape.Cone, CityLooks.Plait, foot + Vector3.up * (high * 0.2f), new Vector3(wide * 1.5f, high * 1.9f, wide * 1.5f), Quaternion.Euler(180f, 40f * U(seed, 1, 7801), 0f));
-        r.Add(SolidShape.Round, CityLooks.Pandanus, foot + Vector3.up * (high * 0.55f), new Vector3(wide, high * 0.9f, wide), Quaternion.Euler(0f, 30f, 0f));
-        r.Add(SolidShape.Round, CityLooks.DarkWood, foot + Vector3.up * high, new Vector3(wide * 1.08f, 0.05f, wide * 1.08f), Quaternion.identity);
+        SmallThings.Basket(new Grown(r) { shown = GrownShown.Whole, within = r.Within }, foot, wide, high, CityLooks.Pandanus, CityLooks.DarkWood, with, CityLooks.Plait);
         if (with == null) return;
         for (int k = 0; k < 7; k++)
         {
@@ -239,21 +236,7 @@ public static class HomeParts
         Vector3 P(float t, float h) => Vector3.Lerp(a, b, t) + Vector3.down * (sag * 4f * t * (1f - t) + h * drop * (0.85f + 0.15f * Mathf.Sin(t * 11f + seed)));
         float l = Vector3.Distance(a, b);
         int n = Mathf.Max(3, Mathf.RoundToInt(l / mesh)), m = Mathf.Max(2, Mathf.RoundToInt(drop / mesh));
-        var side = Vector3.Cross(Vector3.up, (b - a).normalized);
-        var skin = g.Of(CityLooks.OldPlait);
-        void Cord(Vector3 p, Vector3 q)
-        {
-            var up = Vector3.Cross(side, (q - p).normalized) * 0.011f;
-            Face(skin, p - up, p + up, q + up, side);
-            Face(skin, p - up, q + up, q - up, side);
-        }
-        for (int i = 0; i < n; i++)
-            for (int j = 0; j < m; j++)
-            {
-                float t0 = (float)i / n, t1 = (i + 1f) / n, h0 = (float)j / m, h1 = (j + 1f) / m;
-                Cord(P(t0, h0), P(t1, h1));
-                Cord(P(t1, h0), P(t0, h1));
-            }
+        SmallThings.Net(g, P, n, m, 0.011f, CityLooks.OldPlait);
         r.Begin(KitPart.Lashing, CityLooks.Rope);
         for (int i = 0; i < n; i++) Bar(r, CityLooks.Rope, P((float)i / n, 0f), P((i + 1f) / n, 0f), 0.035f, SolidShape.Box);
         for (int i = 0; i <= n; i += 2) r.Add(SolidShape.Round, U(seed, i, 7831) < 0.3f ? CityLooks.Saffron : CityLooks.Drift, P((float)i / n, 0f), new Vector3(0.11f, 0.17f, 0.11f), Quaternion.FromToRotation(Vector3.up, (b - a).normalized));
@@ -354,12 +337,8 @@ public static class HomeParts
         float l = way.magnitude;
         way /= l;
         var side = Vector3.Cross(Vector3.up, way);
-        int n = Mathf.RoundToInt(l / 0.27f);
-        for (int k = 0; k < n; k++)
-        {
-            var at = from + way * (l * (k + 0.5f) / n) + Vector3.down * (thick * 0.5f + 0.012f * U(seed, k, 7891));
-            float w = wide * 0.5f + 0.09f * U(seed, k, 7893);
-            StiltParts.Slat(r, U(seed, k, 7895) < 0.18f ? CityLooks.WornPlank : U(seed, k, 7895) < 0.3f ? CityLooks.HomeGrey : CityLooks.Drift, at - side * w, at + side * (wide * 0.5f + 0.09f * U(seed, k, 7897)), l / n * 0.94f, thick, Vector3.up);
-        }
+        r.Add(SolidShape.Box, CityLooks.DriftBoards, (from + to) * 0.5f + Vector3.down * (thick * 0.5f), new Vector3(wide + 0.1f, thick, l), Quaternion.LookRotation(way, Vector3.up));
+        for (float a = 0.3f + 0.9f * U(seed, 0, 7891); a < l - 0.3f; a += 0.8f + 1.4f * U(seed, (int)(a * 10f), 7893))
+            StiltParts.Slat(r, CityLooks.Drift, from + way * a + Vector3.down * (thick * 0.5f + 0.02f) - side * (wide * 0.5f + 0.04f + 0.09f * U(seed, (int)(a * 10f), 7895)), from + way * a + Vector3.down * (thick * 0.5f + 0.02f) + side * (wide * 0.5f + 0.04f + 0.09f * U(seed, (int)(a * 10f), 7897)), 0.25f, thick, Vector3.up);
     }
 }

@@ -118,6 +118,7 @@ public static class CapLandingWorks
     static KitRecipe WildCap(CapTree c, Func<Vector2, float> height)
     {
         var r = Recipe(c.name, c.Number);
+        r.soft = true;
         var g = new Grown(r);
         var s = CapLanding.StemOf(c);
         s.sides = 18;
@@ -142,14 +143,20 @@ public static class CapLandingWorks
         float length = to.magnitude, sag = 0.042f * length;
         var side = Vector3.Cross(Vector3.up, new Vector3(to.x, 0f, to.z).normalized);
         Vector3 At(float t, float out_, float up) => to * t - Vector3.up * (4f * sag * t * (1f - t) * (up > 0.5f ? 0.93f : 1f)) + side * out_ + Vector3.up * up;
-        int boards = Mathf.RoundToInt(length / 0.36f);
+        int spans = Mathf.Max(4, Mathf.RoundToInt(length / 1.4f));
         r.Begin(KitPart.Bridge, Shelf);
-        for (int k = 0; k < boards; k++)
+        for (int k = 0; k < spans; k++)
         {
-            float t = (k + 0.5f) / boards;
-            var way = At(t + 0.01f, 0f, 0f) - At(t - 0.01f, 0f, 0f);
-            var turn = Quaternion.LookRotation(way.normalized, Vector3.up) * Quaternion.Euler(0f, 5f * (U(r.seed, k, 8311) - 0.5f), 4f * (U(r.seed, k, 8312) - 0.5f));
-            r.Add(SolidShape.Box, U(r.seed, k, 8313) < 0.42f ? CapGrowth.WornShelf : Shelf, At(t, 0.05f * (U(r.seed, k, 8314) - 0.5f), 0f), new Vector3(1.32f + 0.14f * U(r.seed, k, 8315), 0.055f, 0.29f), turn);
+            Vector3 p = At(k / (float)spans, 0f, 0f), q = At((k + 1f) / spans, 0f, 0f), up = Vector3.Cross(q - p, side).normalized;
+            if (up.y < 0f) up = -up;
+            r.Add(SolidShape.Box, CityLooks.ShelfBoards, (p + q) * 0.5f, new Vector3(1.36f, 0.06f, (q - p).magnitude + 0.02f), Quaternion.LookRotation(q - p, up));
+            foreach (float w in new[] { -0.73f, 0.73f }) r.Rail(p + side * w, q + side * w, 1.02f);
+        }
+        for (int k = 1; k < length / 1.9f; k++)
+        {
+            float t = (k + 0.5f * (U(r.seed, k, 8311) - 0.5f)) * 1.9f / length;
+            if (t > 0.97f) break;
+            r.Add(SolidShape.Box, U(r.seed, k, 8313) < 0.42f ? CapGrowth.WornShelf : Shelf, At(t, 0.05f * (U(r.seed, k, 8314) - 0.5f), -0.012f), new Vector3(1.5f + 0.14f * U(r.seed, k, 8315), 0.055f, 0.27f), Quaternion.LookRotation((At(t + 0.01f, 0f, 0f) - At(t - 0.01f, 0f, 0f)).normalized, Vector3.up));
         }
         int parts = Mathf.Max(8, Mathf.RoundToInt(length / 1.6f));
         foreach (float w in new[] { -0.62f, 0.62f })
@@ -192,9 +199,7 @@ public static class CapLandingWorks
         r.Begin(KitPart.Decking, Shelf);
         void Deck(float x0, float x1, float z0, float z1)
         {
-            int k = 0;
-            for (float z = z0; z < z1 - 0.05f; z += 0.42f, k++)
-                r.Box(U(k, (int)(x0 * 3f), 8321) < 0.45f ? CapGrowth.WornShelf : Shelf, new Vector3(x0 - 0.12f * U(k, 1, 8322), top - 0.1f - 0.02f * U(k, 2, 8322), z + 0.012f), new Vector3(x1 + 0.12f * U(k, 3, 8322), top - 0.02f * U(k, 4, 8322), Mathf.Min(z1, z + 0.42f) - 0.012f));
+            r.Add(SolidShape.Box, CityLooks.ShelfBoards, new Vector3((x0 + x1) * 0.5f, top - 0.05f, (z0 + z1) * 0.5f), new Vector3(x1 - x0 + 0.12f, 0.1f, z1 - z0), Quaternion.identity);
         }
         Deck(-half, half, 4.4f, end);
         Deck(-7f, 7f, 0f, 4.4f);
@@ -222,6 +227,7 @@ public static class CapLandingWorks
         Trap(g, new Vector3(5.9f, top, 1.7f), -40f, 5);
         Coil(g, new Vector3(-3.6f, top, 1.2f), 0.42f);
         Coil(g, new Vector3(1.7f, top, 9f), 0.36f);
+        r.Begin(KitPart.Post, Tuff);
         for (int s = 0; s < 6; s++) r.Box(Tuff, new Vector3(6.98f, top - 0.32f - 0.3f * s, 2.8f), new Vector3(7.3f, top - 0.2f - 0.3f * s, 3.7f));
         return r;
     }
@@ -245,27 +251,12 @@ public static class CapLandingWorks
 
     public static void Crate(KitRecipe r, Grown g, Vector3 at, float turn, int number)
     {
-        r.Begin(KitPart.Plank, Shelf);
         var q = Quaternion.Euler(0f, turn, 0f);
-        for (int k = 0; k < 4; k++)
-            foreach (float s in new[] { -1f, 1f })
-            {
-                r.Add(SolidShape.Box, k % 2 == 0 ? Shelf : CapGrowth.WornShelf, at + q * new Vector3(0f, 0.08f + 0.15f * k, 0.3f * s), new Vector3(0.78f, 0.13f, 0.035f), q);
-                r.Add(SolidShape.Box, k % 2 == 1 ? Shelf : CapGrowth.WornShelf, at + q * new Vector3(0.37f * s, 0.08f + 0.15f * k, 0f), new Vector3(0.035f, 0.13f, 0.6f), q);
-            }
-        r.Add(SolidShape.Box, CapGrowth.WornShelf, at + Vector3.up * 0.42f, new Vector3(0.7f, 0.02f, 0.56f), q);
+        SmallThings.Crate(g, at, turn, new Vector3(0.78f, 0.6f, 0.64f), k => k % 2 == 0 ? Shelf : CapGrowth.WornShelf, CapGrowth.WornShelf);
         for (int k = 0; k < 5; k++) CapGrowth.Little(g, at + q * new Vector3(-0.24f + 0.12f * k, 0.4f, 0.1f * (k % 2 == 0 ? 1f : -1f)), 0.24f, 0.13f, number * 7 + k, number % 2 == 0 ? Lantern : null, false);
     }
 
-    public static void Sack(Grown g, Vector3 at, float size, int number, string look)
-    {
-        g.Sheet(12, 7, (i, j) =>
-        {
-            float a = Round * i / 12f, v = j / 7f, out_ = v < 0.8f ? Mathf.Sin(Mathf.PI * (0.14f + 0.72f * v)) : v < 0.95f ? 0.3f : 0.4f;
-            return at + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (size * out_ * (1f + 0.06f * CapGrowth.Wave(a, number, 2, 6)) * (j == 0 ? 0.8f : 1f)) + Vector3.up * (size * 2.1f * v);
-        }, (_, _) => look, true);
-        g.Tube(new[] { at + Vector3.up * size * 1.76f, at + Vector3.up * size * 1.84f }, _ => size * 0.36f, 8, (_, _) => CityLooks.Rope);
-    }
+    public static void Sack(Grown g, Vector3 at, float size, int number, string look) => SmallThings.Sack(g, at, size * 2f, size * 2f, size * 2.1f, look, CityLooks.Rope, 40f * number, number);
 
     public static void Trap(Grown g, Vector3 at, float turn, int number)
     {
@@ -283,11 +274,7 @@ public static class CapLandingWorks
         }
     }
 
-    public static void Coil(Grown g, Vector3 at, float reach)
-    {
-        var path = Enumerable.Range(0, 44).Select(i => at + new Vector3(Mathf.Cos(i * 0.6f) * reach * (1f - 0.1f * (i % 7) / 7f), 0.04f + 0.0065f * i, Mathf.Sin(i * 0.6f) * reach * (1f - 0.1f * (i % 5) / 5f))).ToArray();
-        g.Tube(path, _ => 0.032f, 5, (_, _) => CityLooks.Rope);
-    }
+    public static void Coil(Grown g, Vector3 at, float reach) => SmallThings.Coil(g, at, reach, 4, 0.07f, CityLooks.Rope);
 
     static KitRecipe Boat(int number, bool over, bool long_)
     {
@@ -833,6 +820,7 @@ public static class CapLandingWorks
                 if (h < 1.7f || U(n, 3, 8431) > 0.1f + 0.62f * wood * (0.72f + 0.28f * town) || !clear(at, 0.55f) || p.OffWalls(at) < 2.4f || Vector2.Distance(at, CapLandingGround.Pool) < 16f || p.caps.Any(c => Vector2.Distance(c.at, at) < c.round * 1.9f + 0.6f) || p.stalls.Any(s => Vector2.Distance(s.at, at) < 2f)) continue;
                 float roll = U(n, 4, 8431), off = Mathf.Min(p.Off(at), p.OffWalls(at));
                 var r = Recipe("undergrowth", n);
+                r.soft = true;
                 var g = new Grown(r);
                 float Ground(float x, float z) => height(at + new Vector2(x, z)) - h;
                 bool Fits(Vector3 q) => clear(at + new Vector2(q.x, q.z), 0.2f) && p.OffWalls(at + new Vector2(q.x, q.z)) > 0.75f;

@@ -1,0 +1,295 @@
+{
+ "size": "1280x720",
+ "lights": {
+  "noon": {
+   "sun": "52,205",
+   "sun-colour": "1,0.96,0.88",
+   "sun-strength": "1.75",
+   "high": "0.34,0.52,0.78",
+   "low": "0.72,0.82,0.88",
+   "glow": "0.12,0.1,0.06",
+   "haze": "900,60",
+   "lit": "0.25",
+   "hour": "noon"
+  },
+  "low": {
+   "sun": "13,236",
+   "sun-colour": "1,0.72,0.46",
+   "sun-strength": "1.9",
+   "high": "0.32,0.42,0.62",
+   "low": "0.95,0.72,0.55",
+   "glow": "0.9,0.5,0.25",
+   "haze": "700,40",
+   "lit": "0.6",
+   "hour": "noon"
+  },
+  "dusk": {
+   "sun": "4,262",
+   "sun-colour": "0.5,0.42,0.62",
+   "sun-strength": "0.3",
+   "sky": "0.3,0.29,0.44",
+   "side": "0.3,0.26,0.37",
+   "ground": "0.16,0.14,0.17",
+   "high": "0.15,0.17,0.33",
+   "low": "0.46,0.32,0.42",
+   "glow": "0.42,0.2,0.16",
+   "haze": "900,60",
+   "lit": "1.5",
+   "hour": "dusk"
+  }
+ },
+ "views": [
+  {
+   "name": "from-the-sea",
+   "key": "cap-landing",
+   "eye": [
+    300,
+    2.2,
+    -190
+   ],
+   "at": [
+    304,
+    21,
+    250
+   ],
+   "fov": 30,
+   "reach": 600,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "from-the-sea-middle",
+   "key": "cap-landing",
+   "eye": [
+    300,
+    2.2,
+    -190
+   ],
+   "at": [
+    304,
+    21,
+    250
+   ],
+   "fov": 13,
+   "reach": 600,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "landing",
+   "key": "cap-landing",
+   "eye": [
+    299.4,
+    3.15,
+    111.6
+   ],
+   "at": [
+    300,
+    8,
+    165
+   ],
+   "fov": 68,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "landing-middle",
+   "key": "cap-landing",
+   "eye": [
+    299.4,
+    3.15,
+    111.6
+   ],
+   "at": [
+    300,
+    8,
+    165
+   ],
+   "fov": 29,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "market",
+   "key": "cap-landing",
+   "eye": [
+    294.6,
+    1.7,
+    178.6
+   ],
+   "at": [
+    296,
+    3.6,
+    204
+   ],
+   "fov": 70,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "market-middle",
+   "key": "cap-landing",
+   "eye": [
+    294.6,
+    1.7,
+    178.6
+   ],
+   "at": [
+    296,
+    3.6,
+    204
+   ],
+   "fov": 29,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "crawl",
+   "key": "cap-landing",
+   "eye": [
+    241.4,
+    1.65,
+    188.5
+   ],
+   "at": [
+    226,
+    2.7,
+    190.6
+   ],
+   "fov": 66,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "crawl-middle",
+   "key": "cap-landing",
+   "eye": [
+    241.4,
+    1.65,
+    188.5
+   ],
+   "at": [
+    226,
+    2.7,
+    190.6
+   ],
+   "fov": 28,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "queen-cap",
+   "key": "cap-landing",
+   "eye": [
+    323.4,
+    1.7,
+    243
+   ],
+   "at": [
+    318,
+    21,
+    300
+   ],
+   "fov": 74,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "queen-cap-middle",
+   "key": "cap-landing",
+   "eye": [
+    323.4,
+    1.7,
+    243
+   ],
+   "at": [
+    318,
+    21,
+    300
+   ],
+   "fov": 31,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "from-the-gallery",
+   "key": "cap-landing",
+   "eye": [
+    318,
+    35.4,
+    290.6
+   ],
+   "at": [
+    300,
+    16,
+    150
+   ],
+   "fov": 70,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "from-the-gallery-middle",
+   "key": "cap-landing",
+   "eye": [
+    318,
+    35.4,
+    290.6
+   ],
+   "at": [
+    300,
+    16,
+    150
+   ],
+   "fov": 29,
+   "reach": 300,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  }
+ ]
+}

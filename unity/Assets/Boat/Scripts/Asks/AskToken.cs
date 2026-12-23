@@ -49,8 +49,9 @@ public sealed class AskToken
         gold = ask.reward.coins / Coins.Gold;
         silver = ask.reward.coins % Coins.Gold / Coins.Silver;
         bronze = ask.reward.coins % Coins.Silver;
-        hasDeadline = !double.IsPositiveInfinity(ask.until);
-        timeLeft = hasDeadline ? Mathf.Clamp01((float)((ask.until - now) / (ask.until - ask.offered))) : 1f;
+        double due = ask.DueBy(now);
+        hasDeadline = !double.IsPositiveInfinity(due);
+        timeLeft = hasDeadline ? Mathf.Clamp01((float)((due - now) / System.Math.Min(ask.lasts, due - ask.offered))) : 1f;
         Slat();
         Thing();
         Notches();

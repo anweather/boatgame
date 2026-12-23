@@ -121,8 +121,8 @@ public static class CapThings
 
     public static CapThing Nook(int people, string cushion, float ceiling) => new("a table with a bench at the wall", 1.5f, 1.22f, 1f, c =>
     {
-        c.g.Sheet(16, 1, (i, j) => c.OnWall((i / 16f - 0.5f) * 1.44f, 0.44f, j == 0 ? -0.02f : 0.42f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 16f, 0.05f, 0.95f)), 0.3f)), (_, _) => Shelf);
-        c.g.Sheet(16, 2, (i, j) => c.OnWall((i / 16f - 0.5f) * 1.44f, j == 0 ? 0f : j == 1 ? 0.34f : 0.44f, (j == 0 ? 0.24f : 0.42f) * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 16f, 0.05f, 0.95f)), 0.3f)), (_, j) => j == 0 ? Tuff : Puff);
+        c.g.Sheet(16, 1, (i, j) => c.OnWall((i / 16f - 0.5f) * 1.44f, 0.44f, j == 0 ? -0.02f : 0.42f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 16f, 0.05f, 0.95f))), 0.3f)), (_, _) => Shelf);
+        c.g.Sheet(16, 2, (i, j) => c.OnWall((i / 16f - 0.5f) * 1.44f, j == 0 ? 0f : j == 1 ? 0.34f : 0.44f, (j == 0 ? 0.24f : 0.42f) * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 16f, 0.05f, 0.95f))), 0.3f)), (_, j) => j == 0 ? Tuff : Puff);
         for (int k = 0; k < 3; k++) CapGrowth.Boulder(c.g, c.OnWall(-0.45f + 0.45f * k, 0.48f, 0.2f), V(0.19f, 0.06f, 0.15f), 20f * (c.U() - 0.5f), k + c.number, k == 1 ? Puff : cushion);
         c.Seat(V(-0.3f, 0.5f, 0.28f), 0f);
         c.Seat(V(0.3f, 0.5f, 0.28f), 0f);

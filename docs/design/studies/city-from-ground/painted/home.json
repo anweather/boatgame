@@ -1,0 +1,299 @@
+{
+ "size": "1280x720",
+ "lights": {
+  "noon": {
+   "sun": "60,150",
+   "sun-strength": 1.75,
+   "low": "0.70,0.82,0.90",
+   "high": "0.20,0.44,0.75",
+   "haze": 3200,
+   "shade": 0.5,
+   "sea": "0.30,0.78,0.72,0.03,0.24,0.36,3.4",
+   "lit": 0.25
+  },
+  "low": {
+   "sun": "13,128",
+   "sun-strength": 2.0,
+   "sun-colour": "1,0.74,0.44",
+   "low": "0.96,0.78,0.56",
+   "high": "0.34,0.48,0.70",
+   "haze": 1800,
+   "sky": "0.52,0.58,0.72",
+   "side": "0.62,0.55,0.5",
+   "ground": "0.34,0.28,0.2",
+   "shade": 0.5,
+   "sea": "0.30,0.78,0.72,0.03,0.24,0.36,3.4",
+   "lit": 0.5
+  },
+  "dusk": {
+   "sun": "3,262",
+   "sun-strength": 0.3,
+   "sun-colour": "1,0.5,0.32",
+   "low": "0.70,0.44,0.37",
+   "high": "0.08,0.14,0.33",
+   "haze": 4200,
+   "sky": "0.40,0.45,0.64",
+   "side": "0.36,0.33,0.42",
+   "ground": "0.2,0.17,0.2",
+   "lamps": 16,
+   "lit": 2.0,
+   "shade": 0.5,
+   "hour": "dusk",
+   "sea": "0.16,0.34,0.38,0.03,0.10,0.18,3.4"
+  }
+ },
+ "views": [
+  {
+   "name": "from-the-sea",
+   "key": "home-village",
+   "eye": [
+    1640.82,
+    3,
+    897.67
+   ],
+   "at": [
+    1285.96,
+    14,
+    868.81
+   ],
+   "fov": 26,
+   "reach": 470,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "from-the-sea-middle",
+   "key": "home-village",
+   "eye": [
+    1640.82,
+    3,
+    897.67
+   ],
+   "at": [
+    1285.96,
+    14,
+    868.81
+   ],
+   "fov": 11,
+   "reach": 470,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "dock-foot",
+   "key": "home-village",
+   "eye": [
+    1322.2,
+    1.65,
+    872.72
+   ],
+   "at": [
+    1294.11,
+    4.6,
+    868.48
+   ],
+   "fov": 68,
+   "reach": 400,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "dock-foot-middle",
+   "key": "home-village",
+   "eye": [
+    1322.2,
+    1.65,
+    872.72
+   ],
+   "at": [
+    1294.11,
+    4.6,
+    868.48
+   ],
+   "fov": 29,
+   "reach": 400,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "the-fire",
+   "key": "home-village",
+   "eye": [
+    1294.02,
+    1.65,
+    866.54
+   ],
+   "at": [
+    1282.07,
+    2.5,
+    867.79
+   ],
+   "fov": 70,
+   "reach": 400,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "the-fire-middle",
+   "key": "home-village",
+   "eye": [
+    1294.02,
+    1.65,
+    866.54
+   ],
+   "at": [
+    1282.07,
+    2.5,
+    867.79
+   ],
+   "fov": 29,
+   "reach": 400,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "canoe-yard",
+   "key": "home-village",
+   "eye": [
+    1336.13,
+    1.65,
+    855.09
+   ],
+   "at": [
+    1323.32,
+    2.6,
+    863.08
+   ],
+   "fov": 66,
+   "reach": 400,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "canoe-yard-middle",
+   "key": "home-village",
+   "eye": [
+    1336.13,
+    1.65,
+    855.09
+   ],
+   "at": [
+    1323.32,
+    2.6,
+    863.08
+   ],
+   "fov": 28,
+   "reach": 400,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "from-the-hill",
+   "key": "home-village",
+   "eye": [
+    1244.3,
+    1.65,
+    850.57
+   ],
+   "at": [
+    1304.13,
+    -0.5,
+    869.15
+   ],
+   "fov": 62,
+   "reach": 400,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "from-the-hill-middle",
+   "key": "home-village",
+   "eye": [
+    1244.3,
+    1.65,
+    850.57
+   ],
+   "at": [
+    1304.13,
+    -0.5,
+    869.15
+   ],
+   "fov": 26,
+   "reach": 400,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  },
+  {
+   "name": "from-the-look-out",
+   "key": "home-village",
+   "eye": [
+    1273.1,
+    9.4,
+    869.5
+   ],
+   "at": [
+    1302.33,
+    0.6,
+    867.75
+   ],
+   "fov": 70,
+   "reach": 400,
+   "figures": [],
+   "lights": [
+    "noon",
+    "low",
+    "dusk"
+   ]
+  },
+  {
+   "name": "from-the-look-out-middle",
+   "key": "home-village",
+   "eye": [
+    1273.1,
+    9.4,
+    869.5
+   ],
+   "at": [
+    1302.33,
+    0.6,
+    867.75
+   ],
+   "fov": 29,
+   "reach": 400,
+   "figures": [],
+   "lights": [
+    "low"
+   ]
+  }
+ ]
+}

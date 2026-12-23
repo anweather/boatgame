@@ -198,6 +198,21 @@ vec3 surfaced(vec3 own, float smoothness, vec3 p, vec3 n, float sky, vec3 more, 
   return c + own * more;
 }`;
 
+const paint = `
+uniform highp sampler2D sheet;
+uniform float painted;
+uniform vec2 sheetSize;
+in vec2 on;
+flat in vec4 lies, gain;
+vec4 paintOn(vec3 own) {
+  vec2 dx = dFdx(on) * lies.zw, dy = dFdy(on) * lies.zw, x = dx * sheetSize, y = dy * sheetSize;
+  float wide = max(dot(x, x), dot(y, y)), much = painted * (1.0 - smoothstep(9.0, 22.0, sqrt(wide)));
+  if (much <= 0.0) return vec4(own, 1.0);
+  vec3 c = textureGrad(sheet, lies.xy + fract(on) * lies.zw, dx, dy).rgb * gain.rgb;
+  if (gain.w > 0.0) c = own * mix(1.0, dot(c, vec3(1.0)) / max(dot(own, vec3(1.0)), 1e-4), gain.w);
+  return vec4(mix(own, c, much), clamp(mix(1.0, dot(c, vec3(1.0)) / max(dot(own, vec3(1.0)), 1e-4), much), 0.0, 1.0));
+}`;
+
 export const town = {
   vert: `${heaved}
 uniform mat4 seen;
@@ -205,7 +220,11 @@ uniform vec3 from;
 uniform highp sampler2D looks;
 layout(location=0) in uvec4 corner;
 layout(location=1) in vec4 facing;
+layout(location=2) in vec2 place;
+uniform float painted;
 out vec3 at, normal;
+out vec2 on;
+flat out vec4 lies, gain;
 flat out vec4 own;
 flat out vec2 burns;
 flat out vec4 nightly;
@@ -217,9 +236,12 @@ void main() {
   own = texelFetch(looks, ivec2(0, corner.w), 0);
   burns = texelFetch(looks, ivec2(1, corner.w), 0).xy;
   nightly = texelFetch(looks, ivec2(2, corner.w), 0);
+  lies = painted > 0.0 && place.x > -32767.0 ? texelFetch(looks, ivec2(3, corner.w), 0) : vec4(0.0);
+  gain = painted > 0.0 ? texelFetch(looks, ivec2(4, corner.w), 0) : vec4(0.0);
+  on = place / 1024.0;
   gl_Position = seen * vec4(lifted(at), 1.0);
 }`,
-  frag: `${air}${lit}
+  frag: `${air}${lit}${paint}
 in vec3 at, normal;
 flat in vec4 own;
 flat in vec2 burns;
@@ -231,17 +253,17 @@ void main() {
   if (at.y < under) discard;
   vec3 n = normalize(gl_FrontFacing ? normal : -normal);
   vec4 l = lampsAt(at, n);
-  float grain = 0.93 + 0.14 * noise(at.xz * 9.0 + at.y * 7.0);
-  if (nightly.a > 0.5) grain *= grained(at, n, distance(at, eye), 46.0);
-  vec3 c = surfaced(own.rgb * grain, own.a, at, n, openSky(l.a, n) * shadeOf(open), l.rgb * lamps * mix(1.0, shadeOf(open), 0.75) + embered(at, n), sunned(at, n) * mix(1.0, shadeOf(open), 0.25));
-  if (burns.x > 0.0) c += glowing(mix(own.rgb, nightly.rgb, turned), burns.x * (burns.y > 0.5 ? 1.0 : (min(lit, 1.0) + 1.6 * lit) * kindled(at))) + own.rgb * own.rgb * wakes;
+  vec4 skin = lies.z > 0.0 ? paintOn(own.rgb) : vec4(own.rgb * (0.93 + 0.14 * noise(at.xz * 9.0 + at.y * 7.0)), 1.0);
+  if (nightly.a > 0.5) skin.rgb *= grained(at, n, distance(at, eye), 46.0);
+  vec3 c = surfaced(skin.rgb, own.a * skin.a, at, n, openSky(l.a, n) * shadeOf(open) * mix(0.5, 1.0, skin.a), l.rgb * lamps * mix(1.0, shadeOf(open), 0.75) * mix(0.35, 1.0, skin.a) + embered(at, n), sunned(at, n) * mix(1.0, shadeOf(open), 0.25));
+  if (burns.x > 0.0) c += glowing(mix(own.rgb, nightly.rgb, turned) * (lies.z > 0.0 ? skin.a : 1.0), burns.x * (burns.y > 0.5 ? 1.0 : (min(lit, 1.0) + 1.6 * lit) * kindled(at))) + own.rgb * own.rgb * wakes;
   colour = toned(hazed(c, at));
 }`,
 };
 
 export const room = {
   vert: town.vert,
-  frag: `${air}${lit}
+  frag: `${air}${lit}${paint}
 #define ROOMS 4
 #define SMALL 10
 in vec3 at, normal;
@@ -296,9 +318,9 @@ void main() {
     break;
   }
   more += round_ * bounces * clamp(-n.y * 1.3 - 0.2, 0.0, 1.0);
-  float grain = 0.93 + 0.14 * noise(at.xz * 9.0 + at.y * 7.0);
-  vec3 c = surfaced(own.rgb * grain, own.a, at, n, sky * shadeOf(open), more * mix(1.0, shadeOf(open), 0.8), sunned(at, n));
-  c += mix(own.rgb, nightly.rgb, turned) * burns.x * (burns.y > 0.5 ? 1.0 : burning.x);
+  vec4 skin = lies.z > 0.0 ? paintOn(own.rgb) : vec4(own.rgb * (0.93 + 0.14 * noise(at.xz * 9.0 + at.y * 7.0)), 1.0);
+  vec3 c = surfaced(skin.rgb, own.a * skin.a, at, n, sky * shadeOf(open) * mix(0.5, 1.0, skin.a), more * mix(1.0, shadeOf(open), 0.8) * mix(0.35, 1.0, skin.a), sunned(at, n));
+  c += mix(own.rgb, nightly.rgb, turned) * (lies.z > 0.0 ? skin.a : 1.0) * burns.x * (burns.y > 0.5 ? 1.0 : burning.x);
   colour = toned(hazed(c, at));
 }`,
 };

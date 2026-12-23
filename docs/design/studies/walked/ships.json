@@ -1,0 +1,78 @@
+{
+ "size": "1600x900",
+ "key": "hulk-landing",
+ "lights": {
+  "noon": {
+   "sun": "58,170",
+   "sun-strength": 1.75,
+   "high": "0.2,0.42,0.72",
+   "low": "0.7,0.8,0.88",
+   "glow": "0.1,0.1,0.08",
+   "haze": "1500,60",
+   "lit": 0.25,
+   "whole": 80
+  },
+  "low": {
+   "sun": "13,250",
+   "sun-colour": "1,0.72,0.46",
+   "sun-strength": 1.95,
+   "high": "0.32,0.42,0.62",
+   "low": "0.95,0.72,0.55",
+   "glow": "0.9,0.5,0.25",
+   "haze": "1000,60",
+   "lit": 0.6,
+   "lamps": 0.7,
+   "whole": 80
+  }
+ },
+ "views": [
+  {
+   "name": "ships-mast-stair",
+   "light": "low",
+   "eye": [304.6, 7.3, 309.2],
+   "at": [300.2, 12.5, 315],
+   "fov": 84,
+   "reach": 300
+  },
+  {
+   "name": "ships-lookout",
+   "light": "low",
+   "eye": [301.9, 20.25, 314.2],
+   "at": [298.6, 18.7, 315.2],
+   "fov": 86,
+   "reach": 300
+  },
+  {
+   "name": "ships-stern-board",
+   "light": "noon",
+   "eye": [277.9, 6.6, 284.8],
+   "at": [277, 5, 278.4],
+   "fov": 70,
+   "reach": 300
+  },
+  {
+   "name": "ships-loft-door",
+   "light": "noon",
+   "eye": [262.4, 3.05, 316.6],
+   "at": [262.95, 2.2, 322.6],
+   "fov": 64,
+   "reach": 300
+  },
+  {
+   "name": "ships-half-hull",
+   "light": "noon",
+   "eye": [328.4, 2.35, 339.6],
+   "at": [333.4, 1.4, 341.8],
+   "fov": 70,
+   "reach": 300
+  },
+  {
+   "name": "ships-raft-step",
+   "light": "low",
+   "eye": [318.7, 2.95, 248.4],
+   "at": [318.9, 1.6, 242.6],
+   "fov": 66,
+   "reach": 300
+  }
+ ]
+}

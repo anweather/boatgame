@@ -27,11 +27,11 @@ public readonly struct NearPlace
     public readonly int who;
     public readonly Vector2 at;
     public readonly float up, turn;
-    public readonly PersonPose pose;
+    public readonly PlacePose pose;
     public readonly bool wades;
     public readonly string what;
 
-    public NearPlace(int who, float u, float v, float up, float turn, PersonPose pose, string what, bool wades = false)
+    public NearPlace(int who, float u, float v, float up, float turn, PlacePose pose, string what, bool wades = false)
     {
         this.who = who;
         at = new Vector2(u, v);
@@ -65,52 +65,52 @@ public static class NearVillageFolk
 
     static readonly NearPlace[] Dawn =
     {
-        new(Vaea, -32.6f, -6.4f, 0f, 160f, PersonPose.Work, "raking the night's salt"),
-        new(Tovi, -36.4f, 22.6f, 0f, 55f, PersonPose.Reach, "at the dip"),
-        new(Lise, -36.4f, 6f, 0f, 200f, PersonPose.Carry, "carrying a basket of salt down the middle way"),
-        new(Pono, -21.4f, 6.3f, 0f, 130f, PersonPose.Squat, "at the foot of the steps"),
-        new(Hano, 42.6f, -14.6f, 0f, 80f, PersonPose.Work, "pulling flax before the sun is on it"),
-        new(Meri, 9.7f, 1f, 0f, 190f, PersonPose.Reach, "drawing water"),
-        new(Keo, 24.2f, -3f, 0f, 120f, PersonPose.Carry, "carrying hanks to the rack"),
-        new(Ruma, -4f, WalkV, 0f, 90f, PersonPose.Carry, "setting the strands on their posts"),
-        new(Isako, 2.05f, -1.6f, 0.42f, 310f, PersonPose.Sit, "waking the fire"),
-        new(Sina, 21.6f, 30.4f, 0f, 20f, PersonPose.Work, "pushing the canoe down"),
-        new(Fetu, 19.6f, 29f, 0f, 30f, PersonPose.Carry, "with the pots"),
-        new(Maru, 6.4f, 12.9f, 0f, 270f, PersonPose.Stand, "opening the stall"),
+        new(Vaea, -32.6f, -6.4f, 0f, 160f, PlacePose.Work, "raking the night's salt"),
+        new(Tovi, -36.4f, 22.6f, 0f, 55f, PlacePose.Reach, "at the dip"),
+        new(Lise, -36.4f, 6f, 0f, 200f, PlacePose.Carry, "carrying a basket of salt down the middle way"),
+        new(Pono, -21.4f, 6.3f, 0f, 130f, PlacePose.Squat, "at the foot of the steps"),
+        new(Hano, 42.6f, -14.6f, 0f, 80f, PlacePose.Work, "pulling flax before the sun is on it"),
+        new(Meri, 9.7f, 1f, 0f, 190f, PlacePose.Reach, "drawing water"),
+        new(Keo, 24.2f, -3f, 0f, 120f, PlacePose.Carry, "carrying hanks to the rack"),
+        new(Ruma, -4f, WalkV, 0f, 90f, PlacePose.Carry, "setting the strands on their posts"),
+        new(Isako, 2.05f, -1.6f, 0.42f, 310f, PlacePose.Sit, "waking the fire"),
+        new(Sina, 21.6f, 30.4f, 0f, 20f, PlacePose.Work, "pushing the canoe down"),
+        new(Fetu, 19.6f, 29f, 0f, 30f, PlacePose.Carry, "with the pots"),
+        new(Maru, 6.4f, 12.9f, 0f, 270f, PlacePose.Stand, "opening the stall"),
     };
 
     const float WalkV = NearVillageMade.WalkV;
 
     static readonly NearPlace[] Noon =
     {
-        new(Vaea, -32.2f, -6.6f, 0f, 20f, PersonPose.Wave, "looking up from the white pans"),
-        new(Tovi, -36.4f, 22.6f, 0f, 55f, PersonPose.Reach, "at the dip"),
-        new(Lise, 3.3f, 40.6f, 0f, 350f, PersonPose.Wave, "first at the water"),
-        new(Pono, 1.6f, 38.2f, 0f, 10f, PersonPose.Run, "after Lise"),
-        new(Hano, 47.6f, -9.4f, 0f, 320f, PersonPose.Carry, "with a sheaf, in the far flax"),
-        new(Meri, 24.2f, -6.4f, 0f, 90f, PersonPose.Reach, "hanging hanks on the rack"),
-        new(Keo, -3.4f, 41.2f, 0.0f, 15f, PersonPose.Wave, "up to the ankles, wanting to take the rope"),
-        new(Ruma, -10.6f, WalkV - 0.7f, 0f, 90f, PersonPose.Work, "walking backward down the rope walk, paying out flax"),
-        new(Isako, 20.6f, -31f, 0.42f, 270f, PersonPose.Sit, "turning the wheel"),
-        new(Sina, 25.6f, 142.5f, 0f, 20f, PersonPose.Wave, "knee deep on the reef by the gap", true),
-        new(Fetu, -27.4f, 142f, 0f, 200f, PersonPose.Work, "bent over a pool of the reef by the reef raft", true),
-        new(Maru, 0.7f, 33.4f, 0f, 0f, PersonPose.Walk, "coming down under the fish to meet whoever it is"),
+        new(Vaea, -32.2f, -6.6f, 0f, 20f, PlacePose.Wave, "looking up from the white pans"),
+        new(Tovi, -36.4f, 22.6f, 0f, 55f, PlacePose.Reach, "at the dip"),
+        new(Lise, 3.3f, 40.6f, 0f, 350f, PlacePose.Wave, "first at the water"),
+        new(Pono, 1.6f, 38.2f, 0f, 10f, PlacePose.Run, "after Lise"),
+        new(Hano, 47.6f, -9.4f, 0f, 320f, PlacePose.Carry, "with a sheaf, in the far flax"),
+        new(Meri, 24.2f, -6.4f, 0f, 90f, PlacePose.Reach, "hanging hanks on the rack"),
+        new(Keo, -3.4f, 41.2f, 0.0f, 15f, PlacePose.Wave, "up to the ankles, wanting to take the rope"),
+        new(Ruma, -10.6f, WalkV - 0.7f, 0f, 90f, PlacePose.Work, "walking backward down the rope walk, paying out flax"),
+        new(Isako, 20.6f, -31f, 0.42f, 270f, PlacePose.Sit, "turning the wheel"),
+        new(Sina, 25.6f, 142.5f, 0f, 20f, PlacePose.Wave, "knee deep on the reef by the gap", true),
+        new(Fetu, -27.4f, 142f, 0f, 200f, PlacePose.Work, "bent over a pool of the reef by the reef raft", true),
+        new(Maru, 0.7f, 33.4f, 0f, 0f, PlacePose.Walk, "coming down under the fish to meet whoever it is"),
     };
 
     static readonly NearPlace[] Dusk =
     {
-        new(Vaea, -1.75f, -1.95f, 0.4f, 45f, PersonPose.Sit, "on a log"),
-        new(Tovi, 0.9f, -2.6f, 0f, 340f, PersonPose.Squat, "turning crabs on the fire's edge"),
-        new(Lise, 2.5f, 39.6f, 0f, 0f, PersonPose.Wave, "seeing a crew off"),
-        new(Pono, 1.5f, 38.6f, 0f, 5f, PersonPose.Wave, "with Lise"),
-        new(Hano, 2.0f, 1.65f, 0.4f, 225f, PersonPose.Sit, "on a log"),
-        new(Meri, 1.55f, 2.1f, 0.4f, 215f, PersonPose.Sit, "beside Hano"),
-        new(Keo, -2.9f, 0.6f, 0f, 100f, PersonPose.Floor, "on a mat, not listening"),
-        new(Ruma, 2.1f, -1.6f, 0.4f, 315f, PersonPose.Sit, "on a log, splicing"),
-        new(Isako, -1.95f, 1.75f, 0.4f, 135f, PersonPose.Sit, "telling it again"),
-        new(Sina, -2.4f, -1.3f, 0.4f, 50f, PersonPose.Sit, "on a log"),
-        new(Fetu, 1.1f, 35.2f, 0f, 350f, PersonPose.Reach, "seeing to the fish's lamp"),
-        new(Maru, 4.2f, 17.6f, 0f, 60f, PersonPose.Give, "showing the way to the hammocks"),
+        new(Vaea, -1.75f, -1.95f, 0.4f, 45f, PlacePose.Sit, "on a log"),
+        new(Tovi, 0.9f, -2.6f, 0f, 340f, PlacePose.Squat, "turning crabs on the fire's edge"),
+        new(Lise, 2.5f, 39.6f, 0f, 0f, PlacePose.Wave, "seeing a crew off"),
+        new(Pono, 1.5f, 38.6f, 0f, 5f, PlacePose.Wave, "with Lise"),
+        new(Hano, 2.0f, 1.65f, 0.4f, 225f, PlacePose.Sit, "on a log"),
+        new(Meri, 1.55f, 2.1f, 0.4f, 215f, PlacePose.Sit, "beside Hano"),
+        new(Keo, -2.9f, 0.6f, 0f, 100f, PlacePose.Floor, "on a mat, not listening"),
+        new(Ruma, 2.1f, -1.6f, 0.4f, 315f, PlacePose.Sit, "on a log, splicing"),
+        new(Isako, -1.95f, 1.75f, 0.4f, 135f, PlacePose.Sit, "telling it again"),
+        new(Sina, -2.4f, -1.3f, 0.4f, 50f, PlacePose.Sit, "on a log"),
+        new(Fetu, 1.1f, 35.2f, 0f, 350f, PlacePose.Reach, "seeing to the fish's lamp"),
+        new(Maru, 4.2f, 17.6f, 0f, 60f, PlacePose.Give, "showing the way to the hammocks"),
     };
 
     public static IReadOnlyList<NearPlace> At(PlaceHour hour) => hour switch { PlaceHour.Dawn => Dawn, PlaceHour.Noon => Noon, _ => Dusk };

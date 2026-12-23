@@ -51,28 +51,17 @@ public static class FjordTownWorks
         var r = Recipe("quay", length, wide, seed);
         r.Fine();
         r.Begin(KitPart.Decking, CityLooks.WornPlank);
-        int boards = Mathf.RoundToInt(length / PlankWide);
-        for (int k = 0; k < boards; k++)
-        {
-            float x = length * k / boards, past = 0.08f * U(seed * 40 + k, 3301);
-            r.Box(U(seed * 40 + k, 3303) < 0.3f ? CityLooks.OldPlank : CityLooks.WornPlank, new Vector3(x, -0.07f, -half - past), new Vector3(x + length / boards - 0.012f, 0.012f * U(seed * 40 + k, 3305), half + 0.4f));
-        }
-        for (int k = 1; k <= 3; k++)
-            foreach (float x in new[] { -PlankWide * k, length + PlankWide * (k - 1) }) r.Box(CityLooks.WornPlank, new Vector3(x, -0.07f - 0.012f * k, -half), new Vector3(x + PlankWide - 0.012f, -0.012f * k, half + 0.3f));
+        r.Add(SolidShape.Box, CityLooks.QuayBoards, new Vector3(length * 0.5f, -0.03f, 0.22f), new Vector3(2f * half + 0.44f, 0.08f, length), Quaternion.Euler(0f, 90f, 0f));
+        foreach (float end in new[] { -0.39f, length + 0.39f }) r.Add(SolidShape.Box, CityLooks.QuayBoards, new Vector3(end, -0.055f, 0.15f), new Vector3(2f * half + 0.3f, 0.08f, 0.78f), Quaternion.Euler(0f, 90f, 0f));
         string log = CityLooks.OldLog;
         r.Begin(KitPart.Beam, log);
         foreach (float z in new[] { -half + 0.18f, 0f, half - 0.1f }) r.Box(log, new Vector3(0f, -0.33f, z - 0.13f), new Vector3(length, -0.07f, z + 0.13f));
         float foot = CribFoot - level;
         r.Begin(KitPart.Wall, CityLooks.Damp);
-        r.Box(CityLooks.Damp, new Vector3(0f, foot, -half + 0.32f), new Vector3(length, -0.36f, half));
+        r.Box(CityLooks.DryStone, new Vector3(0f, foot, -half + 0.26f), new Vector3(length, -0.36f, half));
         r.Begin(KitPart.Beam, log);
         for (float y = foot + 0.1f; y < -0.4f; y += CribLog * 1.35f)
             r.Add(SolidShape.Smooth, log, new Vector3(length * 0.5f, y, -half + 0.24f), new Vector3(CribLog, length + 0.1f, CribLog), Quaternion.Euler(0f, 0f, 90f));
-        for (int k = 0; k < 9; k++)
-        {
-            float x = length * U(seed * 9 + k, 3307), y = Mathf.Lerp(foot + 0.6f, -0.5f, U(seed * 9 + k, 3309));
-            r.Add(SolidShape.Box, U(seed * 9 + k, 3311) < 0.5f ? CityLooks.Dulled : CityLooks.Rubble, new Vector3(x, y, -half + 0.3f), new Vector3(0.45f, 0.26f, 0.2f), Quaternion.Euler(0f, 0f, 20f * (U(seed * 9 + k, 3313) - 0.5f)));
-        }
         bool moors = seed % 3 == 0;
         r.Begin(KitPart.Post, log);
         r.Add(SolidShape.Smooth, log, new Vector3(0.2f, (foot + (moors ? 0.85f : -0.05f)) * 0.5f, -half + 0.02f), new Vector3(0.3f, (moors ? 0.85f : -0.05f) - foot, 0.3f), Quaternion.identity);
@@ -94,12 +83,14 @@ public static class FjordTownWorks
         var r = Recipe("timber bridge", length, w.width, 3);
         r.Fine();
         string log = CityLooks.OldLog;
-        int boards = Mathf.RoundToInt(length / PlankWide);
         r.Begin(KitPart.Decking, CityLooks.WornPlank);
-        for (int k = 0; k < boards; k++)
+        int parts = Mathf.Max(2, Mathf.RoundToInt(length / 1.5f));
+        for (int k = 0; k < parts; k++)
         {
-            float x = length * k / boards, y = Top(x);
-            r.Box(U(k, 3321) < 0.3f ? CityLooks.OldPlank : CityLooks.WornPlank, new Vector3(x, y - 0.07f, -half - 0.05f * U(k, 3323)), new Vector3(x + length / boards - 0.012f, y, half + 0.05f * U(k, 3325)));
+            Vector3 p = new(length * k / parts, Top(length * k / parts), 0f), q = new(length * (k + 1f) / parts, Top(length * (k + 1f) / parts), 0f);
+            var up = Vector3.Cross(Vector3.back, q - p).normalized;
+            if (up.y < 0f) up = -up;
+            r.Add(SolidShape.Box, CityLooks.QuayBoards, (p + q) * 0.5f - up * 0.035f, new Vector3(2f * half + 0.05f, 0.07f, (q - p).magnitude + 0.01f), Quaternion.LookRotation(q - p, up));
         }
         int spans = Mathf.Max(1, Mathf.RoundToInt(length / TrestleEvery));
         for (int i = 0; i <= spans; i++)
@@ -128,12 +119,14 @@ public static class FjordTownWorks
                 KitParts.Beam(r, log, new Vector3(x, y - 0.15f, z), new Vector3(x1, y1 - 0.15f, z), 0.2f, false);
             if (half <= 1f)
             {
+                r.Rail(new Vector3(x, y, -half), new Vector3(x1, y1, -half));
                 KitParts.Beam(r, CityLooks.Pole, new Vector3(x, y + 0.95f, -half), new Vector3(x1, y1 + 0.95f, -half), 0.08f);
                 KitParts.Beam(r, log, new Vector3(x, y - 0.1f, -half), new Vector3(x, y + 1f, -half), 0.1f);
                 continue;
             }
             foreach (float s in new[] { -1f, 1f })
             {
+                r.Rail(new Vector3(x, y, s * half), new Vector3(x1, y1, s * half), RailHigh);
                 KitParts.Beam(r, CityLooks.WornPlank, new Vector3(x, y + RailHigh, s * half), new Vector3(x1, y1 + RailHigh, s * half), 0.12f, false);
                 KitParts.Beam(r, CityLooks.WornPlank, new Vector3(x, y + 0.55f, s * half), new Vector3(x1, y1 + 0.55f, s * half), 0.08f, false);
             }

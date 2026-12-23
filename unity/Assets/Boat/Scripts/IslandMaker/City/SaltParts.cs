@@ -518,41 +518,11 @@ public static class SaltParts
         }, (_, _) => look, true);
     }
 
-    public static void Jar(KitRecipe r, Vector3 at, float wide, float high, string look, int sides = 10, string band = null, bool lid = false)
-    {
-        var g = new Grown(r) { shown = GrownShown.Whole, within = r.Within };
-        float[] y = { 0f, 0.12f, 0.45f, 0.72f, 0.88f, 1f }, w = { 0.34f, 0.44f, 0.5f, 0.42f, 0.25f, 0.29f };
-        g.Sheet(sides, 5, (i, j) =>
-        {
-            float a = 2f * Mathf.PI * i / sides;
-            return at + new Vector3(Mathf.Cos(a) * w[j] * wide, y[j] * high, Mathf.Sin(a) * w[j] * wide);
-        }, (_, j) => band != null && j == 2 ? band : look, true);
-        r.Begin(KitPart.Tub, look);
-        r.Add(SolidShape.Round, lid ? Palm : CityLooks.Opening, at + Vector3.up * (high * (lid ? 1.01f : 0.96f)), new Vector3(wide * (lid ? 0.58f : 0.46f), 0.03f, wide * (lid ? 0.58f : 0.46f)), Quaternion.identity);
-    }
+    public static void Jar(KitRecipe r, Vector3 at, float wide, float high, string look, int sides = 10, string band = null, bool lid = false) => SmallThings.Jar(new Grown(r) { shown = GrownShown.Whole, within = r.Within }, at, wide, high, look, lid ? Palm : null, band, sides);
 
-    public static void Basket(KitRecipe r, Vector3 at, float wide, float high, string full, int seed)
-    {
-        var g = new Grown(r) { shown = GrownShown.Whole, within = r.Within };
-        g.Sheet(10, 2, (i, j) =>
-        {
-            float a = 2f * Mathf.PI * i / 10f, w = new[] { 0.36f, 0.48f, 0.5f }[j] * wide;
-            return at + new Vector3(Mathf.Cos(a) * w, high * j * 0.5f, Mathf.Sin(a) * w);
-        }, (_, _) => CityLooks.Plait, true);
-        g.Sheet(10, 2, (i, j) =>
-        {
-            float a = 2f * Mathf.PI * i / 10f, w = new[] { 0.47f, 0.28f, 0f }[j] * wide;
-            return at + new Vector3(Mathf.Cos(a) * w, high * 0.86f + (full == null ? -0.3f * high : j * wide * 0.13f), Mathf.Sin(a) * w);
-        }, (_, _) => full ?? CityLooks.OldPlait, true);
-    }
+    public static void Basket(KitRecipe r, Vector3 at, float wide, float high, string full, int seed) => SmallThings.Basket(new Grown(r) { shown = GrownShown.Whole, within = r.Within }, at, wide, high, CityLooks.Plait, CityLooks.OldPlait, full);
 
-    public static void Barrel(KitRecipe r, Vector3 at, float wide, float high, bool open, string full = Block)
-    {
-        r.Begin(KitPart.Tub, Palm);
-        r.Add(SolidShape.Smooth, Palm, at + Vector3.up * (high * 0.5f), new Vector3(wide, high, wide), Quaternion.identity);
-        foreach (float y in new[] { 0.18f, 0.82f }) r.Add(SolidShape.Smooth, CityLooks.Rope, at + Vector3.up * (high * y), new Vector3(wide * 1.05f, 0.05f, wide * 1.05f), Quaternion.identity);
-        r.Add(SolidShape.Smooth, open ? full : GreyPalm, at + Vector3.up * (high + 0.005f), new Vector3(wide * 0.88f, 0.02f, wide * 0.88f), Quaternion.identity);
-    }
+    public static void Barrel(KitRecipe r, Vector3 at, float wide, float high, bool open, string full = Block) => SmallThings.Barrel(new Grown(r) { shown = GrownShown.Whole, within = r.Within }, at, wide, high, Palm, CityLooks.Rope, open ? full : GreyPalm);
 
     public static void Cone(KitRecipe r, Vector3 at, float wide, float high) => r.Add(SolidShape.Cone, Pillar, at + Vector3.up * (high * 0.5f), new Vector3(wide, high, wide), Quaternion.identity);
 

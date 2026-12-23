@@ -1,5 +1,5 @@
 // The body that walks: a person 0.3 m wide and 1.7 m tall against the triangles that are drawn and the ground under them. It steps up what is no higher than a knee, stops at the edge of a drop taller than itself unless it jumps, is held off by anything between knee and crown, falls where nothing holds it, swims, climbs out on to a low edge, and is set back on the last ground it stood on if it ever drops out of the world. No drawing here, so that its tests can walk it.
-import { Unit } from './town.js';
+import { Stride, Unit } from './town.js';
 
 export const Wide = 0.3, Tall = 1.7, Eye = 1.6, Walk = 1.4, Run = 4, Knee = 0.46, Swims = 1.25;
 const Bin = 0.75, Part = 0.05, Falls = 12, Leaps = 4.1, Steep = 1.7, Climbs = 1.75, Hoists = 1.15, Dares = 2.2, Ahead = 0.24;
@@ -19,9 +19,9 @@ export class Solid {
     if (cell.flora) return this.binned(cell, this.town.flora.triangles(cell));
     const at = [];
     for (const l of laid) {
-      const n = l.corners, u = new Uint16Array(l.bytes.buffer, l.bytes.byteOffset, n * 6), t = l.tri, [x, y, z] = l.from, v = new Float32Array(t.length * 3);
+      const n = l.corners, u = new Uint16Array(l.bytes.buffer, l.bytes.byteOffset, (n * Stride) / 2), t = l.tri, [x, y, z] = l.from, v = new Float32Array(t.length * 3);
       for (let i = 0; i < t.length; i++) {
-        const s = t[i] * 6;
+        const s = (t[i] * Stride) / 2;
         v[i * 3] = x + u[s] * Unit;
         v[i * 3 + 1] = y + u[s + 1] * Unit;
         v[i * 3 + 2] = z + u[s + 2] * Unit;

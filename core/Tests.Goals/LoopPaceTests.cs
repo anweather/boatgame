@@ -80,7 +80,10 @@ public class LoopPaceTests
         var ferry = Made(new FerryAsk(), new Sea());
         Assert.AreEqual(2.0 * 6000.0 / 1.7 + 600.0, ferry.until - ferry.offered, 0.01);
         var race = Made(new RaceAsk(), new Sea());
-        Assert.AreEqual(2.0 * 6000.0 / 1.7 * 1.15, race.until - race.offered, 0.01);
+        Assert.IsTrue(double.IsPositiveInfinity(race.until), "a race nobody has taken runs on no clock");
+        double taken = race.offered + 900.0;
+        Assert.IsTrue(new Journal().Take(race, taken));
+        Assert.AreEqual(2.0 * 6000.0 / 1.7 * 2.0, race.until - taken, 0.01, "twice the fair time there and back, from when it is taken");
         Assert.AreEqual(p.Pays(6f) * 2, race.reward.coins);
         Assert.Less((ferry.until - ferry.offered) / 60.0, 150.0, "a ferry's deadline is in minutes of play, not hours");
     }
@@ -93,8 +96,9 @@ public class LoopPaceTests
             for (int day = 0; day < 10; day++)
             {
                 var a = kind.Make(new AskSeed(1, 1, day, 0), sea);
-                if (a == null || double.IsInfinity(a.until)) continue;
-                Assert.Less((a.until - a.offered) / 60.0, 3 * 60.0, $"{a.archetype}: {(a.until - a.offered) / 60.0:0} min");
+                if (a == null || double.IsInfinity(a.DueBy(a.offered))) continue;
+                double minutes = (a.DueBy(a.offered) - a.offered) / 60.0;
+                Assert.Less(minutes, 4 * 60.0, $"{a.archetype}: {minutes:0} min");
             }
     }
 

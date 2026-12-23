@@ -166,7 +166,8 @@ public class StiltQuarterTests
             }
             Assert.AreEqual(b.floor, low[i].building.floor, Named(b));
             var below = CottageDress.Below(b, StiltGround.HeightAt);
-            float deepest = Made(b).near.Min(s => { s.Bounds(out var lo, out _); return lo.y; });
+            var made = Made(b);
+            float deepest = Mathf.Min(made.near.Min(s => { s.Bounds(out var lo, out _); return lo.y; }), made.grown.SelectMany(g => g.vertices).Select(v => v.y).DefaultIfEmpty(0f).Min());
             Assert.LessOrEqual(deepest, below(new Vector2(b.wide * 0.5f, b.deep * 0.5f)) + 0.01f, $"{Named(b)} hangs over the mud");
         }
     }

@@ -29,7 +29,7 @@ public static class CapFolkSaid
 {
     const float ChildTall = 1.45f;
 
-    static CapPose Of(PersonPose p) => p switch { PersonPose.Walk => CapPose.Walk, PersonPose.Carry => CapPose.Carry, PersonPose.Sit => CapPose.Sit, PersonPose.Work => CapPose.Work, PersonPose.Play => CapPose.Play, _ => CapPose.Stand };
+    static CapPose Of(PlacePose p) => p switch { PlacePose.Walk => CapPose.Walk, PlacePose.Carry => CapPose.Carry, PlacePose.Sit => CapPose.Sit, PlacePose.Work => CapPose.Work, PlacePose.Play => CapPose.Play, _ => CapPose.Stand };
 
     public static List<CapFolk> Folk(this CapTown town, CapHour hour, SettlementPlan plan) => town.Folk((PlaceHour)(int)hour, plan).Select(p => new CapFolk(p.at, p.turn, Of(p.pose), p.tall < ChildTall, p.number)).ToList();
 }

@@ -1,0 +1,614 @@
+[
+ {
+  "name": "Stand",
+  "kind": "rest",
+  "seconds": 4.0,
+  "loop": true,
+  "body": "grown",
+  "bytes": 22200,
+  "what": "Standing at ease, the weight on one leg"
+ },
+ {
+  "name": "Greet",
+  "kind": "gesture",
+  "seconds": 2.4,
+  "loop": false,
+  "body": "grown",
+  "bytes": 32728,
+  "what": "A hand up beside the face, brows lifted, a small wave"
+ },
+ {
+  "name": "Hail",
+  "kind": "gesture",
+  "seconds": 3.0,
+  "loop": false,
+  "body": "grown",
+  "bytes": 34072,
+  "what": "The whole arm swung over the head: read from 15 m and more"
+ },
+ {
+  "name": "Nod",
+  "kind": "gesture",
+  "seconds": 1.2,
+  "loop": false,
+  "body": "grown",
+  "bytes": 23104,
+  "what": "One nod: I see you, or agreed"
+ },
+ {
+  "name": "Yes",
+  "kind": "gesture",
+  "seconds": 1.9,
+  "loop": false,
+  "body": "grown",
+  "bytes": 29644,
+  "what": "Two deep nods, an open hand"
+ },
+ {
+  "name": "No",
+  "kind": "gesture",
+  "seconds": 2.0,
+  "loop": false,
+  "body": "grown",
+  "bytes": 29924,
+  "what": "The head shaken, a flat hand cut sideways"
+ },
+ {
+  "name": "Thanks",
+  "kind": "gesture",
+  "seconds": 2.8,
+  "loop": false,
+  "body": "grown",
+  "bytes": 31404,
+  "what": "A hand laid on the heart, a small bow with the eyes shut"
+ },
+ {
+  "name": "Farewell",
+  "kind": "gesture",
+  "seconds": 3.2,
+  "loop": false,
+  "body": "grown",
+  "bytes": 36508,
+  "what": "A high hand whose fingers fold and open, the head to one side"
+ },
+ {
+  "name": "Beckon",
+  "kind": "gesture",
+  "seconds": 2.6,
+  "loop": false,
+  "body": "grown",
+  "bytes": 34676,
+  "what": "The arm goes out open and scoops you in, twice"
+ },
+ {
+  "name": "LookThere",
+  "kind": "gesture",
+  "seconds": 3.2,
+  "loop": false,
+  "body": "grown",
+  "bytes": 34084,
+  "what": "The eyes go first, then the head, then the arm; a look back at you to see that you saw"
+ },
+ {
+  "name": "ThatWay",
+  "kind": "gesture",
+  "seconds": 2.8,
+  "loop": false,
+  "body": "grown",
+  "bytes": 33692,
+  "what": "An open hand laid along the way, chopped twice, and a nod"
+ },
+ {
+  "name": "Shrug",
+  "kind": "gesture",
+  "seconds": 2.0,
+  "loop": false,
+  "body": "grown",
+  "bytes": 32624,
+  "what": "Both palms turned up, the shoulders to the ears, the mouth pulled down"
+ },
+ {
+  "name": "HoldOut",
+  "kind": "gesture",
+  "seconds": 3.2,
+  "loop": false,
+  "body": "grown",
+  "bytes": 35324,
+  "what": "An ask held out: a token on the open palm, the eyes from it to you"
+ },
+ {
+  "name": "Clap",
+  "kind": "gesture",
+  "seconds": 2.8,
+  "loop": false,
+  "body": "grown",
+  "bytes": 33040,
+  "what": "Six claps before the chest"
+ },
+ {
+  "name": "Cheer",
+  "kind": "gesture",
+  "seconds": 2.6,
+  "loop": false,
+  "body": "grown",
+  "bytes": 41456,
+  "what": "Both arms thrown up and two hops: read from across the water"
+ },
+ {
+  "name": "PointSky",
+  "kind": "gesture",
+  "seconds": 3.0,
+  "loop": false,
+  "body": "grown",
+  "bytes": 32748,
+  "what": "The head goes back and the arm up"
+ },
+ {
+  "name": "Hush",
+  "kind": "gesture",
+  "seconds": 2.6,
+  "loop": false,
+  "body": "grown",
+  "bytes": 39092,
+  "what": "A finger at the lips, the other hand pressing the air down, a small crouch"
+ },
+ {
+  "name": "HandOnShoulder",
+  "kind": "gesture",
+  "seconds": 3.0,
+  "loop": false,
+  "body": "grown",
+  "bytes": 31364,
+  "what": "A step in, a hand set on the other's near shoulder and patted twice"
+ },
+ {
+  "name": "HelpUp",
+  "kind": "gesture",
+  "seconds": 3.4,
+  "loop": false,
+  "body": "grown",
+  "bytes": 36040,
+  "what": "A hand held down to one sitting, and a pull"
+ },
+ {
+  "name": "GetUp",
+  "kind": "gesture",
+  "seconds": 3.4,
+  "loop": false,
+  "body": "grown",
+  "bytes": 36488,
+  "what": "Taken by the hand and up from the ground"
+ },
+ {
+  "name": "WarmHands",
+  "kind": "gesture",
+  "seconds": 5.0,
+  "loop": true,
+  "body": "grown",
+  "bytes": 29840,
+  "what": "Palms to the fire, then rubbed together"
+ },
+ {
+  "name": "Shiver",
+  "kind": "gesture",
+  "seconds": 4.0,
+  "loop": true,
+  "body": "grown",
+  "bytes": 27968,
+  "what": "Arms wrapped round, shoulders up, a fast small shake"
+ },
+ {
+  "name": "ShieldEyes",
+  "kind": "gesture",
+  "seconds": 3.4,
+  "loop": false,
+  "body": "grown",
+  "bytes": 33144,
+  "what": "A flat hand over the brow, and a slow look along the horizon"
+ },
+ {
+  "name": "Listen",
+  "kind": "gesture",
+  "seconds": 3.4,
+  "loop": false,
+  "body": "grown",
+  "bytes": 32740,
+  "what": "Everything stops; a hand cupped behind the ear turned to the sound"
+ },
+ {
+  "name": "BoneTruth",
+  "kind": "bone",
+  "seconds": 3.4,
+  "loop": false,
+  "body": "grown",
+  "bytes": 33836,
+  "what": "Bone city: a hand laid flat on the nearest rib before a true thing"
+ },
+ {
+  "name": "StiltSame",
+  "kind": "stilt",
+  "seconds": 3.2,
+  "loop": false,
+  "body": "grown",
+  "bytes": 35556,
+  "what": "Stilt city: two flat hands one over the other, a lamp and its double: as it should be"
+ },
+ {
+  "name": "StiltHeel",
+  "kind": "stilt",
+  "seconds": 1.8,
+  "loop": false,
+  "body": "grown",
+  "bytes": 24612,
+  "what": "Stilt city: a heel tapped twice on the plank: agreed"
+ },
+ {
+  "name": "CapLight",
+  "kind": "cap",
+  "seconds": 4.0,
+  "loop": true,
+  "body": "grown",
+  "bytes": 25848,
+  "what": "Town in the caps: hands cupped as if round a small light, the eyes on the caps and not on you"
+ },
+ {
+  "name": "CapFaceTheWay",
+  "kind": "cap",
+  "seconds": 3.4,
+  "loop": false,
+  "body": "grown",
+  "bytes": 26996,
+  "what": "Town in the caps: never a pointed finger; the whole body turned to face the way"
+ },
+ {
+  "name": "TurnLeft",
+  "kind": "go",
+  "seconds": 1.4,
+  "loop": false,
+  "body": "grown",
+  "bytes": 25884,
+  "what": "A quarter turn: the eyes, the head, then the feet, a step each"
+ },
+ {
+  "name": "TurnRight",
+  "kind": "go",
+  "seconds": 1.4,
+  "loop": false,
+  "body": "grown",
+  "bytes": 25888,
+  "what": "A quarter turn: the eyes, the head, then the feet, a step each"
+ },
+ {
+  "name": "ChalkPlank",
+  "kind": "chalk",
+  "seconds": 3.2,
+  "loop": false,
+  "body": "grown",
+  "bytes": 33352,
+  "what": "Chalk city: an eye along a flat hand, as along a plank, to show the way"
+ },
+ {
+  "name": "ChalkDust",
+  "kind": "chalk",
+  "seconds": 3.2,
+  "loop": false,
+  "body": "grown",
+  "bytes": 30184,
+  "what": "Chalk city: dust rubbed off the fingers while thinking"
+ },
+ {
+  "name": "SaltWeigh",
+  "kind": "salt",
+  "seconds": 3.2,
+  "loop": false,
+  "body": "grown",
+  "bytes": 29956,
+  "what": "Salt city: what is handed over is weighed on the palm before it is looked at"
+ },
+ {
+  "name": "SaltBrush",
+  "kind": "salt",
+  "seconds": 2.6,
+  "loop": false,
+  "body": "grown",
+  "bytes": 32472,
+  "what": "Salt city: salt brushed from the sleeve at the end of a sentence"
+ },
+ {
+  "name": "HulkKnots",
+  "kind": "hulks",
+  "seconds": 4.0,
+  "loop": true,
+  "body": "grown",
+  "bytes": 29184,
+  "what": "City of hulks: a short end of line knotted, pulled tight and undone while they talk, the knees riding a deck that is still"
+ },
+ {
+  "name": "HulkTap",
+  "kind": "hulks",
+  "seconds": 2.2,
+  "loop": false,
+  "body": "grown",
+  "bytes": 30100,
+  "what": "City of hulks: two knocks on the wood: done"
+ },
+ {
+  "name": "ConePlume",
+  "kind": "cone",
+  "seconds": 3.4,
+  "loop": false,
+  "body": "grown",
+  "bytes": 32732,
+  "what": "Cone city: a look up at the plume, then a flat hand tilted as it leans"
+ },
+ {
+  "name": "GiantHush",
+  "kind": "giant",
+  "seconds": 2.8,
+  "loop": false,
+  "body": "grown",
+  "bytes": 33604,
+  "what": "City on the giant: a flat hand laid on the air: softly, it sleeps"
+ },
+ {
+  "name": "GiantThanks",
+  "kind": "giant",
+  "seconds": 2.6,
+  "loop": false,
+  "body": "grown",
+  "bytes": 29496,
+  "what": "City on the giant: a touch to the lashing knot at the throat, the eyes shut as it sleeps"
+ },
+ {
+  "name": "RookChin",
+  "kind": "rookery",
+  "seconds": 2.2,
+  "loop": false,
+  "body": "grown",
+  "bytes": 23556,
+  "what": "City of the rookery: the way shown with the chin, for hands are for holding on"
+ },
+ {
+  "name": "RookKnot",
+  "kind": "rookery",
+  "seconds": 2.4,
+  "loop": false,
+  "body": "grown",
+  "bytes": 36348,
+  "what": "City of the rookery: a thumb pressed down on the other fist: a deal made"
+ },
+ {
+  "name": "RookThanks",
+  "kind": "rookery",
+  "seconds": 2.6,
+  "loop": false,
+  "body": "grown",
+  "bytes": 33096,
+  "what": "City of the rookery: two fingers to the brow, then up at the birds"
+ },
+ {
+  "name": "Walk",
+  "kind": "go",
+  "seconds": 1.12,
+  "loop": true,
+  "body": "grown",
+  "bytes": 27180,
+  "what": "A plain walk, 0.9 m a second"
+ },
+ {
+  "name": "CarryOnShoulder",
+  "kind": "work",
+  "seconds": 1.2,
+  "loop": true,
+  "body": "grown",
+  "bytes": 28060,
+  "what": "A log on the right shoulder, the head leaned away from it"
+ },
+ {
+  "name": "CarryInHands",
+  "kind": "work",
+  "seconds": 1.2,
+  "loop": true,
+  "body": "grown",
+  "bytes": 26592,
+  "what": "A full basket before the body, leaning back from it"
+ },
+ {
+  "name": "MendNet",
+  "kind": "work",
+  "seconds": 4.5,
+  "loop": true,
+  "body": "grown",
+  "bytes": 25828,
+  "what": "Sitting, a net across the knees, the needle drawn through and pulled; now and then a look up"
+ },
+ {
+  "name": "StirPot",
+  "kind": "work",
+  "seconds": 4.0,
+  "loop": true,
+  "body": "grown",
+  "bytes": 27740,
+  "what": "A long spoon round a pot over the fire; a bend to smell it"
+ },
+ {
+  "name": "Weave",
+  "kind": "work",
+  "seconds": 3.0,
+  "loop": true,
+  "body": "grown",
+  "bytes": 27340,
+  "what": "At a low loom: the shuttle from hand to hand, and the weft beaten down"
+ },
+ {
+  "name": "Hammer",
+  "kind": "work",
+  "seconds": 3.0,
+  "loop": true,
+  "body": "grown",
+  "bytes": 30860,
+  "what": "A mallet on a peg: a slow lift, a fast fall, a small bounce"
+ },
+ {
+  "name": "Sweep",
+  "kind": "work",
+  "seconds": 3.2,
+  "loop": true,
+  "body": "grown",
+  "bytes": 30444,
+  "what": "A long broom swept from side to side"
+ },
+ {
+  "name": "ScrapeHull",
+  "kind": "work",
+  "seconds": 2.8,
+  "loop": true,
+  "body": "grown",
+  "bytes": 28808,
+  "what": "The whole back behind a scraper, pushed down the hull"
+ },
+ {
+  "name": "SitByFire",
+  "kind": "rest",
+  "seconds": 6.0,
+  "loop": true,
+  "body": "grown",
+  "bytes": 28448,
+  "what": "Sitting, elbows on the knees; one hand held to the fire a while"
+ },
+ {
+  "name": "Talk",
+  "kind": "rest",
+  "seconds": 6.0,
+  "loop": true,
+  "body": "grown",
+  "bytes": 47012,
+  "what": "Hands that talk: an open hand, both hands, a finger raised for the point"
+ },
+ {
+  "name": "Hark",
+  "kind": "rest",
+  "seconds": 6.0,
+  "loop": true,
+  "body": "grown",
+  "bytes": 25552,
+  "what": "Listening: arms folded, weight from foot to foot, a nod where a nod belongs"
+ },
+ {
+  "name": "Doze",
+  "kind": "rest",
+  "seconds": 8.0,
+  "loop": true,
+  "body": "grown",
+  "bytes": 23604,
+  "what": "The head sinks, and sinks, and jerks up, and sinks"
+ },
+ {
+  "name": "FeedChild",
+  "kind": "rest",
+  "seconds": 4.0,
+  "loop": true,
+  "body": "grown",
+  "bytes": 24748,
+  "what": "A spoon from the bowl to the child, the mouth opening with the child's"
+ },
+ {
+  "name": "Fed",
+  "kind": "child",
+  "seconds": 4.0,
+  "loop": true,
+  "body": "child",
+  "bytes": 23664,
+  "what": "A mouth wide open for the spoon, and chewing"
+ },
+ {
+  "name": "Chase",
+  "kind": "child",
+  "seconds": 0.6,
+  "loop": true,
+  "body": "child",
+  "bytes": 24940,
+  "what": "Tag: running, one hand out to touch"
+ },
+ {
+  "name": "Flee",
+  "kind": "child",
+  "seconds": 0.6,
+  "loop": true,
+  "body": "child",
+  "bytes": 24216,
+  "what": "Tag: running, the head turned back over the shoulder"
+ },
+ {
+  "name": "SkipStone",
+  "kind": "child",
+  "seconds": 3.4,
+  "loop": false,
+  "body": "child",
+  "bytes": 42612,
+  "what": "A flat stone slung low over the water, and a stoop to count the skips"
+ },
+ {
+  "name": "Hop",
+  "kind": "child",
+  "seconds": 2.24,
+  "loop": true,
+  "body": "child",
+  "bytes": 29832,
+  "what": "A hopping game: three on one foot, then both"
+ },
+ {
+  "name": "OnShoulders",
+  "kind": "child",
+  "seconds": 4.48,
+  "loop": true,
+  "body": "child",
+  "bytes": 35564,
+  "what": "Riding on a father's shoulders, holding on to his head, one arm out at what it sees"
+ },
+ {
+  "name": "BearChild",
+  "kind": "child",
+  "seconds": 1.12,
+  "loop": true,
+  "body": "grown",
+  "bytes": 27408,
+  "what": "A child on the shoulders: walking, a hand round each ankle; the child looks about and points"
+ },
+ {
+  "name": "Haul",
+  "kind": "sailor",
+  "seconds": 4.0,
+  "loop": true,
+  "body": "grown",
+  "bytes": 32156,
+  "what": "Hauling: the weight thrown back, the face shut tight on the pull, a breath on the reach"
+ },
+ {
+  "name": "Brace",
+  "kind": "sailor",
+  "seconds": 3.0,
+  "loop": true,
+  "body": "grown",
+  "bytes": 27276,
+  "what": "A great wave coming: knees bent, arms wide, the eyes up at it"
+ },
+ {
+  "name": "Winded",
+  "kind": "sailor",
+  "seconds": 2.4,
+  "loop": true,
+  "body": "grown",
+  "bytes": 24728,
+  "what": "Out of breath: hands on the knees, the back heaving, the mouth open"
+ },
+ {
+  "name": "FishOn",
+  "kind": "sailor",
+  "seconds": 3.0,
+  "loop": true,
+  "body": "grown",
+  "bytes": 29260,
+  "what": "A fish on the line: the line jumps in the hands, a laugh and a strain by turns"
+ }
+]

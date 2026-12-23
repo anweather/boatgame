@@ -3,6 +3,7 @@
 #define BOAT_SKY_OVER
 
 float4 _FogLook;
+#include "FogDrifts.hlsl"
 float4 _SkyHere;
 static const float GloomDims = 0.55, DryDeckHaze = 0.12, MurkDepth = 0.4, LowestRise = 0.02;
 static const float BreakHazeInFront = 0.6, BreakHazePhase = 0.8;
@@ -29,8 +30,11 @@ float CurtainsShade(float2 far, float rain)
     return lerp(1.0 + CurtainsGapLight, 1.0 - CurtainsDark, rain);
 }
 
+#include "RainVeils.hlsl"
+
 float RainCurtains(float3 d)
 {
+    [branch] if (_CloudFluff > 0.0) return SoftCurtains(d);
     float2 far = CurtainsFar(d);
     float rain = smoothstep(0.22, 0.68, CurtainsAt(far));
     float top = lerp(CurtainsTopLow, CurtainsTopHigh, Noise2(far / 2500.0, 0.19));
@@ -45,6 +49,7 @@ float RainCurtains(float3 d)
 
 float RainCurtainsOnTheLine(float3 d)
 {
+    [branch] if (_CloudFluff > 0.0) return SoftCurtains(float3(d.x, 0.0, d.z));
     return lerp(1.0, CurtainsShade(CurtainsFar(d), smoothstep(0.22, 0.68, CurtainsAt(CurtainsFar(d)))), saturate(_SkyHere.y));
 }
 
@@ -83,7 +88,7 @@ half3 SkySeen(SkyAir a, float3 d, float3 sun, float3 night, float4 clouds, float
         float far = MurkDepth * _StormMurk / max(d.y, LowestRise);
         seen = lerp(haze, seen, exp(-far * far));
     }
-    return (half3)seen;
+    return (half3)Silvered(seen);
 }
 
 #endif

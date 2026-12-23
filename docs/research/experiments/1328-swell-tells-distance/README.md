@@ -112,3 +112,8 @@ a few km across:
 Ask about the reading the game already has. Can a crew tell how far off a storm is from how long after the long swell
 the shorter one came? A crew could time it from the first long crests to the first beat: about 15 minutes when the storm
 passes 15 km off, about 30 minutes at 40 km. That needs a play, not new sums.
+
+## Asked again, 2026-12-23
+
+A second brief asked this question after it was answered. The program was run again on develop (570c5117): `numbers.txt` came
+out the same, line for line, so the answer stands: don't.

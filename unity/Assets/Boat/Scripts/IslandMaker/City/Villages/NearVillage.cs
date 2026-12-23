@@ -55,9 +55,9 @@ public static class NearVillage
 
     public static SettlementPlan Settlement(ISettlementGround ground) => Settlement(Lay(ground));
 
-    public static SettlementPlan Settlement(HomeVillagePlan plan)
+    public static SettlementPlan Settlement(HomeVillagePlan plan, string key = Key)
     {
-        var v = new SettlementPlan(Key);
+        var v = new SettlementPlan(key);
         foreach (var p in plan.pads) v.pads.Add(p.pad);
         foreach (var h in plan.huts)
             v.buildings.Add(new SettlementBuilding(h.at, h.Front, h.wide, h.deep, h.floor, h.eaves, h.peak - h.eaves, h.walls == HomeWalls.Reed ? CityLooks.Mat : CityLooks.Plait, CityLooks.Thatch, false, false, plan.site.seed * 131 + h.index,

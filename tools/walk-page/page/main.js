@@ -107,6 +107,7 @@ async function enter(place, came = null) {
     body.home = null;
     body.set(sx, sy, sz);
     folk = life = null;
+    if (town.facts.paint) paint(place.key).then((picture) => drawn.town === town && drawn.paints(picture, performance.now() / 1000)).catch((e) => console.error(e));
     people ??= Folk.fetched(state.people).catch(() => null);
     people.then(() => town.follows?.()).then((bytes) => bytes && drawn.town === town && drawn.comes(bytes)).catch((e) => console.error(e));
     people.then((all) => (all && place.folk ? all.joined(place.folk, place.folks).catch(() => all) : all)).then((came) => {
@@ -147,6 +148,12 @@ async function enter(place, came = null) {
     shown('trouble', true);
     console.error(e);
   }
+}
+
+async function paint(key) {
+  const r = await fetch(`${key}/paint.webp`);
+  if (!r.ok) throw new Error(`the paint did not come: ${r.status}`);
+  return createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
 }
 
 function goesOn(join) {

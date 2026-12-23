@@ -1,4 +1,4 @@
-// The one person the kit bench draws, in every place, aboard the raft and from a view's --figure: a stand-in for the game's rigged figure and no game code, its limbs laid from its hips to two hands and two feet by a two-bone reach, in skin, a dyed cloth and a straw hat. Posed gives the joints of each pose (PersonPose) in the person's own frame, at a height of 1.72 m; Body lays them. To judge how many there are, where, how big and at what, never how they look.
+// The one person the kit bench draws, in every place but where its real people live by the clock (FolkLaid.cs), aboard the raft and from a view's --figure: a stand-in for the game's rigged figure and no game code, its limbs laid from its hips to two hands and two feet by a two-bone reach, in skin, a dyed cloth and a straw hat. Posed gives the joints of each pose (PlacePose) in the person's own frame, at a height of 1.72 m; Body lays them. To judge how many there are, where, how big and at what, never how they look.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -153,11 +153,12 @@ public sealed class Body
         bool coat = dress == PersonDress.Coat;
         if (dress != PersonDress.Light && !own)
         {
-            float hem = seated ? -0.02f : coat ? -0.42f : -0.8f;
+            float hem = seated ? -0.02f : coat ? -0.42f : dress == PersonDress.Tunic ? -0.5f : -0.8f;
             var fall = Quaternion.Euler(0f, yaw, 0f);
             if (coat) s.Turned(top, dyed, hips, trunk, new[] { (0.5f, 0.09f), (0.4f, 0.19f), (0.2f, 0.185f), (0f, 0.2f) }, new Vector3(1.1f, 1f, 0.8f) * size, 14);
             s.Turned(top, dyed, hips, fall, new[] { (0.1f, 0.165f), (0f, 0.195f), (hem * 0.5f, coat ? 0.225f : 0.21f), (hem, coat ? 0.25f : 0.27f), (hem - 0.005f, 0.23f), (hem * 0.5f, 0.19f) }, new Vector3(1.05f, 1f, 0.9f) * size, 16);
             s.Turned(coat ? "person fur" : under, coat ? Fur : wrapped, hips, fall, new[] { (hem + 0.05f, coat ? 0.25f : 0.265f), (hem + 0.03f, coat ? 0.268f : 0.275f), (hem - 0.01f, coat ? 0.262f : 0.275f) }, new Vector3(1.05f, 1f, 0.9f) * size, 16);
+            if (dress == PersonDress.Tunic) s.Turned("person leather", Leather, hips, fall, new[] { (0.09f, 0.172f), (0.085f, 0.178f), (0.045f, 0.186f), (0.04f, 0.18f) }, new Vector3(1.05f, 1f, 0.9f) * size, 14);
             if (seated) s.Tube(top, dyed, new[] { hips, Vector3.Lerp(hips, (footLeft + footRight) * 0.5f + fore * (0.05f * size) + Vector3.up * (0.62f * size), 0.8f) }, _ => 0.2f * size, 12);
         }
         if (skirt && dress == PersonDress.Light) s.Turned(under, wrapped, hips, Quaternion.Euler(0f, yaw, 0f), new[] { (0.1f, 0.15f), (0f, 0.17f), (-0.3f, 0.2f), (-0.66f, 0.245f), (-0.665f, 0.23f), (-0.3f, 0.18f) }, new Vector3(1.05f, 1f, 0.9f) * size, 16);
@@ -218,12 +219,12 @@ public sealed class Body
         }
     }
 
-    public static Body Posed(PlacePerson p)
+    public static Body Posed(PlacePerson p, PersonDress dress = PersonDress.Light)
     {
         float s = p.tall / Tall, big = p.Young ? 1.24f : 1f;
         var by = Quaternion.Euler(0f, p.turn, 0f);
         Vector3 W(float x, float y, float z) => p.at + by * new Vector3(x, y, z) * s;
-        var b = new Body { yaw = p.turn, size = s, young = big, number = p.number, old = p.old, cloth = p.cloth, dress = p.dress, seated = PlacePerson.Seated(p.pose) || p.pose is PersonPose.Floor or PersonPose.Squat, hat = p.dress != PersonDress.Coat && !p.old && !p.Young && Pick(p.number, 4, 5) < 2, headYaw = Pick(p.number, 5, 41) - 20, headPitch = 4f, skirt = !p.Young && p.pose is (PersonPose.Stand or PersonPose.Carry or PersonPose.Reach or PersonPose.Give or PersonPose.Wave) && Pick(p.number, 7, 5) < 2 };
+        var b = new Body { yaw = p.turn, size = s, young = big, number = p.number, old = p.old, cloth = p.cloth, dress = dress, seated = PlacePerson.Seated(p.pose) || p.pose is PlacePose.Floor or PlacePose.Squat, hat = dress != PersonDress.Coat && !p.old && !p.Young && Pick(p.number, 4, 5) < 2, headYaw = Pick(p.number, 5, 41) - 20, headPitch = 4f, skirt = !p.Young && p.pose is (PlacePose.Stand or PlacePose.Carry or PlacePose.Reach or PlacePose.Give or PlacePose.Wave) && Pick(p.number, 7, 5) < 2 };
         void Legs(float hip, float x, float left, float right, float lift = 0f)
         {
             b.hips = W(0f, hip, 0f);
@@ -239,29 +240,29 @@ public sealed class Body
         Hands(new(-0.25f, 0.83f, 0.07f), new(0.25f, 0.84f, 0.1f));
         switch (p.pose)
         {
-            case PersonPose.Walk:
+            case PlacePose.Walk:
                 Legs(0.9f, 0.09f, -0.24f, 0.27f, 0.05f);
                 Hands(new(-0.24f, 0.88f, 0.22f), new(0.24f, 0.86f, -0.16f));
                 b.lean = 4f;
                 break;
-            case PersonPose.Run:
+            case PlacePose.Run:
                 Legs(0.87f, 0.09f, -0.38f, 0.36f, 0.2f);
                 Hands(new(-0.2f, 1.1f, 0.34f), new(0.24f, 1f, -0.22f));
                 b.lean = 12f;
                 break;
-            case PersonPose.Carry:
+            case PlacePose.Carry:
                 Legs(0.9f, 0.09f, -0.18f, 0.2f, 0.04f);
                 Hands(new(-0.24f, 0.86f, 0.08f), new(0.18f, 1.79f, 0.05f));
                 b.hat = false;
                 break;
-            case PersonPose.Sit:
+            case PlacePose.Sit:
                 Legs(0.09f, 0.11f, 0.4f, 0.44f);
                 b.footLeft += Vector3.down * (0.44f * s);
                 b.footRight += Vector3.down * (0.44f * s);
                 Hands(new(-0.12f, 0.17f, 0.32f), new(0.13f, 0.17f, 0.3f));
                 b.lean = 3f;
                 break;
-            case PersonPose.Mend:
+            case PlacePose.Mend:
                 Legs(0.09f, 0.11f, 0.4f, 0.44f);
                 b.footLeft += Vector3.down * (0.44f * s);
                 b.footRight += Vector3.down * (0.44f * s);
@@ -269,49 +270,49 @@ public sealed class Body
                 b.lean = 8f;
                 b.headPitch = 24f;
                 break;
-            case PersonPose.Swing:
+            case PlacePose.Swing:
                 Legs(0.09f, 0.1f, 0.55f, 0.6f);
                 b.footLeft += Vector3.down * (0.36f * s);
                 b.footRight += Vector3.down * (0.36f * s);
                 Hands(new(-0.27f, 0.86f, 0.09f), new(0.27f, 0.86f, 0.09f));
                 break;
-            case PersonPose.Floor:
+            case PlacePose.Floor:
                 Legs(0.1f, -0.1f, 0.3f, 0.36f);
                 b.knees = false;
                 Hands(new(-0.14f, 0.22f, 0.3f), new(0.14f, 0.22f, 0.28f));
                 b.lean = 4f;
                 break;
-            case PersonPose.Squat:
+            case PlacePose.Squat:
                 Legs(0.3f, 0.13f, 0.06f, 0.08f);
                 Hands(new(-0.11f, 0.3f, 0.52f), new(0.11f, 0.28f, 0.54f));
                 b.lean = 24f;
                 b.headPitch = 18f;
                 break;
-            case PersonPose.Work:
+            case PlacePose.Work:
                 Legs(0.88f, 0.12f, -0.12f, 0.16f);
                 Hands(new(-0.13f, 0.78f, 0.62f), new(0.14f, 0.74f, 0.6f));
                 b.lean = 34f;
                 b.headPitch = 28f;
                 break;
-            case PersonPose.Reach:
+            case PlacePose.Reach:
                 Hands(new(-0.14f, 1.72f, 0.3f), new(0.15f, 1.74f, 0.28f));
                 b.headPitch = -16f;
                 break;
-            case PersonPose.Wave:
+            case PlacePose.Wave:
                 b.handRight = W(0.36f, 1.82f, 0.06f);
                 break;
-            case PersonPose.Play:
+            case PlacePose.Play:
                 Legs(0.88f, 0.1f, -0.2f, 0.22f, 0.08f);
                 Hands(new(-0.52f, 1.56f, 0.08f), new(0.52f, 1.5f, 0.1f));
                 break;
-            case PersonPose.Pole:
+            case PlacePose.Pole:
                 Legs(0.9f, 0.09f, -0.2f, 0.22f, 0.04f);
                 Hands(new(-0.13f, 1.46f, 0.32f), new(0.24f, 0.86f, 0.08f));
                 break;
-            case PersonPose.Give:
+            case PlacePose.Give:
                 Hands(new(-0.12f, 1.12f, 0.46f), new(0.12f, 1.1f, 0.46f));
                 break;
-            case PersonPose.Swim:
+            case PlacePose.Swim:
                 Legs(-0.12f, 0.12f, -0.1f, 0.12f);
                 b.footLeft += Vector3.down * (0.8f * s);
                 b.footRight += Vector3.down * (0.8f * s);
@@ -322,19 +323,19 @@ public sealed class Body
         return b;
     }
 
-    public static Skins Drawn(PlacePerson p, Skins into)
+    public static Skins Drawn(PlacePerson p, Skins into, PersonDress dress = PersonDress.Light)
     {
-        var b = Posed(p);
+        var b = Posed(p, dress);
         b.Build(into);
         float s = b.size;
         var by = Quaternion.Euler(0f, p.turn, 0f);
-        if (p.pose == PersonPose.Carry)
+        if (p.pose == PlacePose.Carry)
         {
             bool basket = Pick(p.number, 6, 2) == 0;
             var jar = basket ? new[] { (0f, 0.13f), (0.02f, 0.17f), (0.2f, 0.24f), (0.22f, 0.22f), (0.27f, 0f) } : new[] { (0f, 0.09f), (0.05f, 0.18f), (0.17f, 0.21f), (0.28f, 0.13f), (0.34f, 0.1f), (0.36f, 0.12f), (0.355f, 0f) };
             into.Turned(basket ? "person basket" : "person jar", basket ? new Color(0.72f, 0.58f, 0.34f) : new Color(0.55f, 0.38f, 0.27f), b.Crown, by, jar, Vector3.one * s, 14);
         }
-        if (p.pose != PersonPose.Pole) return into;
+        if (p.pose != PlacePose.Pole) return into;
         Vector3 W(float x, float y, float z) => p.at + by * new Vector3(x, y, z) * s;
         into.Tube("person straw", Straw, new[] { W(-0.13f, 1.43f, -0.85f), W(-0.13f, 1.46f, 0f), W(-0.13f, 1.43f, 0.85f) }, _ => 0.02f * s, 7);
         foreach (float e in new[] { -0.8f, 0.8f })
