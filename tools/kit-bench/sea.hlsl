@@ -81,7 +81,7 @@ float4 SeaFace(Varyings input) : SV_Target
     if (behind > 0.0 && behind < here) { bent = screen; behind = straight; }
     float ratio = far / max(here, 1e-3);
     float thick = behind > 0.0 ? (behind - here) * ratio : 60.0;
-    float shade = MainLightRealtimeShadow(at);
+    float shade = lerp(1.0, MainLightRealtimeShadow(at), saturate(_BenchSunLight.g * 1.1));
     float3 left = exp(-thick * float3(0.42, 0.13, 0.10) * _BenchWaterDeep.w);
     float lift = saturate(at.y * 1.1 + 0.25) * saturate(0.3 + 0.7 * dot(-toEye.xz, _BenchSunWay.xz));
     float3 deep = _BenchWaterDeep.rgb * lerp(0.55, 1.0, shade) * (1.0 + 1.5 * lift);
@@ -95,7 +95,7 @@ float4 SeaFace(Varyings input) : SV_Target
     {
         float3 lamp = _BenchLamps[k].xyz - at;
         float d2 = dot(lamp, lamp);
-        color += _BenchLampColours[k].rgb * pow(saturate(dot(n, normalize(normalize(lamp) + toEye))), 260.0) * 3.0 / (d2 * 0.12 + 1.0);
+        color += _BenchLampColours[k].rgb * pow(saturate(dot(n, normalize(normalize(lamp) + toEye))), 260.0) * 1.8 / (d2 * 0.12 + 1.0);
         color += _BenchLampColours[k].rgb * deep * 2.0 / (d2 + 0.6);
     }
 

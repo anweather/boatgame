@@ -85,7 +85,10 @@ public class RaftMadeTests
             foreach (var (fill, aback) in new[] { (0f, false), (0.5f, false), (1f, false), (0.6f, true) })
             {
                 var sail = RaftKeeps.Sail(boom, fill, aback);
-                foreach (var p in deck)
+                var lo = sail.Aggregate(Vector3.Min) - Vector3.one * 0.05f;
+                var hi = sail.Aggregate(Vector3.Max) + Vector3.one * 0.05f;
+                var near = new RaftRoom(lo, hi);
+                foreach (var p in deck.Where(p => near.Holds(p)))
                     foreach (var v in sail)
                         if ((p - v).sqrMagnitude < 0.05f * 0.05f) Assert.Fail($"something put on her at {p.x:0.00}, {p.y:0.00}, {p.z:0.00} stands in the sail braced to {boom} and {fill} full");
             }

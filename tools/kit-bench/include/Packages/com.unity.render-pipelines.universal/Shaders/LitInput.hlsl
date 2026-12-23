@@ -402,7 +402,7 @@ half4 UniversalFragmentPBR(InputData i, SurfaceData s)
     {
         float deep = _BenchWater.x - i.positionWS.y;
         sun.color *= exp(-deep * float3(0.3, 0.07, 0.055)) * BenchCaustic(i.positionWS.xz - _BenchSunWay.xz / _BenchSunWay.y * i.positionWS.y, deep) * 0.9;
-        color += b.diffuse * _BenchWaterDeep.rgb * (_BenchWater.z > 0.5 ? 4.2 : 1.6) * (1.0 + 0.5 * saturate(-i.normalWS.y));
+        color += b.diffuse * _BenchWaterDeep.rgb * (_BenchWater.z > 0.5 ? 5.4 : 1.6) * (1.0 + 0.5 * saturate(-i.normalWS.y));
     }
     if (_BenchThrough.w > 0.0) color += b.diffuse * _BenchThrough.rgb * sun.color * (saturate(-dot(i.normalWS, sun.direction)) * MainLightRealtimeShadow(i.positionWS + sun.direction * 0.12));
     if (IsMatchingLightLayer(sun.layerMask, GetMeshRenderingLayer())) color += LightingPhysicallyBased(b, b, sun, i.normalWS, i.viewDirectionWS, 0.0, false);

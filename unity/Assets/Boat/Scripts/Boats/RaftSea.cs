@@ -6,7 +6,7 @@ using UnityEngine;
 public static class RaftSea
 {
     public const float BareDraws = 0.09f, KgAMetre = 9111f, Deep = 0.4f;
-    public const float WeedFrom = 2f, WeedOver = 14f, WeedLongest = 0.34f, BarnaclesFrom = 6f, BarnaclesOver = 20f, DiesOver = 2f;
+    public const float WeedFrom = 2f, WeedOver = 14f, WeedLongest = 0.48f, BarnaclesFrom = 6f, BarnaclesOver = 20f, DiesOver = 2f;
     public const int FishMost = 9;
     public const float FishFrom = 1f, FishDays = 3f, FishDeep = 4f, FishCalm = 0.15f;
     public const float MatWears = 15f;

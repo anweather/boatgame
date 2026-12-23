@@ -39,7 +39,7 @@ public static class RaftSteps
     public const float SideIn = 0.69f, SideOut = 1.35f, SideAft = -1.92f, SideFore = -0.34f, ShelfHigh = 0.34f, CargoHigh = 0.88f;
     public const float EavesHigh = 1.24f, CrownHigh = 1.62f, HutIn = 0.56f, HutOut = 1.45f, HutAft = -1.98f, HutFore = -0.27f;
     public const float LampX = 1.1f, LampZ = -1.93f, LampPole = 2.2f, LampHangs = 1.86f, LineHigh = 1.62f, LineX = -0.5f;
-    public const float PostHigh = 0.98f, PostZ = 1.8f, PostRound = 0.17f;
+    public const float PostHigh = 0.42f, PostZ = 1.8f;
 
     static RaftRoom R(float x0, float y0, float z0, float x1, float y1, float z1) => new(new Vector3(x0, y0, z0), new Vector3(x1, y1, z1));
 
@@ -107,8 +107,8 @@ public static class RaftSteps
             earned = "Cut by a carver for a crew that came back: the third time they sail in to the same place.",
             use = "Honestly none. It is the anchor's own post, made worth looking at.",
             lashed = "It takes the place of the anchor's post, between her two middle logs; the anchor's line is still made fast at its waist.",
-            leavesFree = "The anchor's line; the foot of the sail, which passes over and behind it.",
-            rooms = new[] { R(-0.14f, 0f, PostZ - 0.14f, 0.14f, PostHigh, PostZ + 0.36f) },
+            leavesFree = "The anchor's line; the foot of the sail, which sweeps the whole bow as it fills: so the post is cut low, a bird with its neck stretched out ahead.",
+            rooms = new[] { R(-0.14f, 0f, PostZ - 0.14f, 0.14f, PostHigh, PostZ + 0.5f) },
         },
         new()
         {
