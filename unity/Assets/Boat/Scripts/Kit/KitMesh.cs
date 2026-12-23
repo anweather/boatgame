@@ -31,6 +31,7 @@ public sealed class KitMesh
     public readonly List<Vector3> hearths = new();
     readonly Dictionary<string, Skin> byLook = new();
     public int recipes, solids;
+    bool underLids;
     public bool plainBones, leavesWithin, leavesApart, plain;
     public const float PlainLeast = 0.4f, PlainThin = 0.12f;
     public KitLeaf.Drawn leaves = KitLeaf.Drawn.Open;

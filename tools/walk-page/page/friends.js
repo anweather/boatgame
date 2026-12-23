@@ -133,6 +133,7 @@ export class Friend {
     if (!m) return false;
     const was = this.at ?? m.at;
     this.at = m.at;
+    this.vel = m.leapt ? [0, 0, 0] : m.at.map((v, i) => (v - was[i]) / Math.max(dt, 1e-3));
     this.posed(m, m.leapt ? [0, 0, 0] : m.at.map((v, i) => v - was[i]), dt);
     f.at = [...m.at];
     return true;

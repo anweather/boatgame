@@ -3,7 +3,9 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
+import { Town } from './page/town.js';
+import { lifeOf } from './ways.mjs';
 import { linear, materials, painting, readPng, skyLight, toSun, under, workbench } from '../kit-bench/lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), boat = join(root, 'unity/Assets/Boat');
@@ -48,6 +50,11 @@ function looksOf(looks) {
   });
 }
 
+export function looksOfFolk() {
+  const files = readdirSync(join(here, 'people')).sort(), all = gunzipSync(Buffer.concat(files.map((f) => Buffer.from(JSON.parse(readFileSync(join(here, 'people', f), 'utf8')), 'base64')))), said = JSON.parse(all.subarray(4, 4 + all.readUInt32LE(0)).toString());
+  return { builds: said.builds.map((b) => b.name), looks: said.looks };
+}
+
 export function packet(folder, place) {
   const facts = JSON.parse(readFileSync(join(folder, 'facts.json'), 'utf8')), views = JSON.parse(readFileSync(join(root, place.views), 'utf8'));
   const usual = workbench(readFileSync(join(boat, 'Scripts/Kit/Editor/WorkbenchPart.cs'), 'utf8'));
@@ -66,9 +73,15 @@ export function packet(folder, place) {
     at += p.bytes.length;
     return [p.name, [from, p.bytes.length]];
   }));
-  const head = Buffer.from(JSON.stringify(facts)), size = Buffer.alloc(4);
-  size.writeUInt32LE(head.length);
-  return Buffer.concat([size, head, ...parts.map((p) => p.bytes)]);
+  const packed = () => {
+    const head = Buffer.from(JSON.stringify(facts)), size = Buffer.alloc(4);
+    size.writeUInt32LE(head.length);
+    return Buffer.concat([size, head, ...parts.map((p) => p.bytes)]);
+  };
+  const { noonSaid, duskSaid, ...life } = lifeOf(new Town(packed()), JSON.parse(readFileSync(join(folder, 'folk.json'), 'utf8')), looksOfFolk(), place.fewest);
+  console.log(`make: ${place.key}: noon ${noonSaid}; dusk ${duskSaid}`);
+  facts.life = life;
+  return packed();
 }
 
 export function cut(bytes) {

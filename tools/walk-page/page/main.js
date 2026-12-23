@@ -1,9 +1,11 @@
 // The page itself: who one is and the list of places to choose from, the wait while one comes, and the walk: keys and mouse, or two thumbs, moved through the body (body.js) and drawn (draw.js), with whoever else is there (friends.js); one small button for the hour, sitting down, waving, the way back to where one began, and the places.
 import { fetched } from './town.js';
 import { Drawn } from './draw.js';
+import { within } from './gl.js';
 import { Body, Eye, Run, Solid, Walk } from './body.js';
 import { Folk } from './people.js';
 import { Together, Who } from './friends.js';
+import { Life } from './life.js';
 import { Marks } from './marks.js';
 
 const $ = (id) => document.getElementById(id), touch = matchMedia('(pointer: coarse)').matches;
@@ -11,7 +13,7 @@ const small = touch || Math.min(screen.width, screen.height) < 600, debug = loca
 const state = { t: 0.5, want: 0.5, yaw: 0, pitch: 0, keys: new Set(), stick: null, look: null, high: 0, walking: false, who: 0, waves: 0, hourTurn: 0, same: true, sat: null, climb: null, air: 0 };
 const canvas = $('view');
 const together = new Together({ onChange: () => company() }), marks = new Marks($('marks'));
-let drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, key = null;
+let drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, life = null, key = null;
 
 const shown = (id, on) => $(id).classList.toggle('on', on);
 const wait = () => new Promise((r) => setTimeout(r, 0));
@@ -98,6 +100,7 @@ async function enter(place) {
     body.set(sx, sy, sz);
     folk = await people;
     if (folk) drawn.peopled(folk);
+    life = folk && town.facts.life ? new Life(folk, town, new Body(solid, town.facts.water)) : null;
     Object.assign(state, { sat: null, climb: null, hourTurn: 0 });
     key = place.key;
     if (folk) together.enter(key, town, folk);
@@ -168,7 +171,7 @@ function frame(now) {
   state.left = drawn.fill(eye, state.held ? 40 : 5, solid);
   const tall = innerHeight > innerWidth, others = together.step(dt);
   if (key) together.tell({ at: stood.map((v) => Math.round(v * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, s: Math.round(now) / 1000, waves: state.waves, high: state.sat?.high ?? 0.42, hour: [state.want, state.hourTurn] });
-  drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64), t: state.t, clock: now / 1000, still: Math.abs(state.want - state.t) < 1e-3, figures: [...others.map((f) => f.figure), ...(state.figures ?? [])] });
+  drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64), t: state.t, clock: now / 1000, still: Math.abs(state.want - state.t) < 1e-3, figures: [...others.map((f) => f.figure), ...lives(dt, eye, stood, others), ...(state.figures ?? [])] });
   marks.step(others, { eye, seen: drawn.seen, solid, now });
   frames.push(now);
   if (frames.length > 90) frames.shift();
@@ -185,6 +188,15 @@ function frame(now) {
   if (debug && Math.floor(now / 250) !== Math.floor((now - dt * 1000) / 250)) $('debug').textContent = `${rate.toFixed(0)} a second, ${canvas.width} x ${canvas.height}\n${Math.round(drawn.counted.triangles).toLocaleString('en')} triangles, ${drawn.counted.draws} draws (shadows ${Math.round(drawn.shadowed.triangles).toLocaleString('en')})\n${(state.bytes / 1e6).toFixed(2)} MB, ${(state.ready / 1000).toFixed(1)} s to walk, ${state.left} to lay\nat ${eye.map((v) => v.toFixed(1)).join(' ')}`;
 }
 
+function lives(dt, eye, stood, others) {
+  if (!life) return [];
+  const clock = (Date.now() / 1000) % 86400, me = { at: stood, vel: state.stoodAt ? stood.map((v, i) => (v - state.stoodAt[i]) / Math.max(dt, 1e-3)) : [0, 0, 0] };
+  state.stoodAt = stood;
+  life.sees = (at) => within(drawn.seen, [at[0] - 1, at[1], at[2] - 1], [at[0] + 1, at[1] + 2, at[2] + 1]);
+  life.hour(state.t > 0.7 ? 'dusk' : 'noon', eye, clock);
+  return life.step(dt, clock, eye, [me, ...others.map((f) => ({ at: f.at, vel: f.vel ?? [0, 0, 0] }))], drawn.can.folkTo);
+}
+
 function moved(dt) {
   const [vx, vz] = wish();
   if (state.climb) {
@@ -199,6 +211,8 @@ function moved(dt) {
   }
   const was = [...body.at], high = state.high;
   body.step(dt, vx * dt, vz * dt, jumped);
+  const apart = life?.keepsOff(body.at);
+  if (apart && body.stands) body.move(apart[0] * Math.min(1, dt * 22), apart[1] * Math.min(1, dt * 22));
   const up = body.at[1] - was[1], far = Math.hypot(body.at[0] - was[0], body.at[2] - was[2]);
   if (up > 0.5 && up < 3 && far < 1.2) state.climb = { from: [was[0], high, was[2]], u: 0 };
   state.air = body.stands || body.swims ? 0 : state.air + dt;
@@ -394,7 +408,7 @@ async function start() {
   together.start();
 }
 
-window.walk = { state, together, get folk() { return folk; }, get body() { return body; }, get drawn() { return drawn; }, get solid() { return solid; } };
+window.walk = { state, together, get folk() { return folk; }, get life() { return life; }, get body() { return body; }, get drawn() { return drawn; }, get solid() { return solid; } };
 start().catch((e) => {
   $('trouble-said').textContent = e.message;
   shown('trouble', true);

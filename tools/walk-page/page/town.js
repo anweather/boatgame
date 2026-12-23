@@ -130,7 +130,7 @@ export class Town {
   }
 
   squares() {
-    const across = this.facts.cell, by = new Map(), folk = this.facts.folk;
+    const across = this.facts.cell, by = new Map(), folk = this.facts.folk ?? {};
     const hourOf = (i) => Object.keys(folk).find((h) => i >= folk[h][0] && i < folk[h][0] + folk[h][1]) ?? '';
     this.facts.parts.forEach((p, i) => {
       const s = this.boundsOf(this.shapes[p[0]]);

@@ -88,7 +88,7 @@ test('two tabs see each other, wave, share the hour and part', { skip: page, tim
         const o = await others(p);
         if (f(o)) return o;
         await new Promise((r) => setTimeout(r, 250));
-        await (i % 2 ? a : b).bringToFront();
+        await (i % 2 || b.isClosed() ? a : b).bringToFront();
       }
       assert.fail(JSON.stringify(await others(p)));
     };

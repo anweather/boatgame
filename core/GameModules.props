@@ -274,7 +274,6 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeLandingData.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeLandingGround.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeLandingKit.cs"             Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeLandingPlace.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeLandingWorks.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConePen.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeRooms.cs"                  Module="islandmaker" />

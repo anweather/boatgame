@@ -26,9 +26,6 @@ public static class Program
     const float NearShare = 0.006f, NearLeast = 0.0025f, NearMost = 0.014f, SmallThing = 2f;
     const float PlainShare = 0.045f, PlainLeast = 0.03f, PlainMost = 0.11f, PlainDrops = 0.7f;
     const float FarShare = 0.03f, FarLeast = 0.08f, FarMost = 0.16f, FarDrops = 1.6f;
-    const float FolkShare = 0.012f, FolkLeast = 0.006f, FolkMost = 0.02f, FolkPlain = 0.08f, FolkDrops = 0.3f;
-    const int Bodies = 9;
-    const float TallEach = 0.12f;
     const float GlowDrops = 0.45f;
     const float CellAcross = 24f, Beyond = 26f;
 
@@ -74,7 +71,7 @@ public static class Program
         return s.Where(t => (s.kinds[t] & Soup.Indoors) == 0 && sizes[piece[s.triangles[t * 3]]] >= (glows.Contains(s.looks[t]) ? least * GlowDrops : least));
     }
 
-    static float thin = 1f, thinSmall = 1f, thinRooms = 1f, thinFolk = 0.35f;
+    static float thin = 1f, thinSmall = 1f, thinRooms = 1f;
 
     static Soup Near(Soup whole, float k) => Thinner.Thinned(whole, NearShare * k, NearLeast * k, NearMost * Mathf.Sqrt(k));
 
@@ -109,7 +106,6 @@ public static class Program
         figures = args.Where(a => a.StartsWith("figure=")).Select(a => a.Substring(7)).ToArray();
         added = args.Where(a => a.StartsWith("box=")).Select(a => a.Substring(4)).ToArray();
         thinRooms = Said("rooms", 1f);
-        thinFolk = Said("folk", 0.35f);
         var clock = Stopwatch.StartNew();
         void Took(string what) => Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "maker: {0}, {1:0.0} s", what, clock.Elapsed.TotalSeconds));
         string key = args[0], folder = args[1];
@@ -137,7 +133,7 @@ public static class Program
         var middle = plan.buildings.Aggregate(Vector2.zero, (sum, b) => sum + b.at) / plan.buildings.Count;
         parts.AddRange(Trees.Of(ground, middle, Said("wood", 260f)).Select(t => new Part { corner = t.foot, turn = Quaternion.Euler(0f, t.turn, 0f), size = t.size, name = "trees", levels = t.levels }));
         Took($"{parts.Count} things made and thinned");
-        var folk = Folk(place, parts);
+        File.WriteAllText(Path.Combine(folder, "folk.json"), JsonSerializer.Serialize(Folk(place)));
         Took("the people");
 
         var packed = new Packed();
@@ -172,7 +168,7 @@ public static class Program
         {
             key, size = ground.Size, water = ground.Water, looks, shapes,
             parts = parts.Select(p => new object[] { p.shape, R(p.corner.x), R(p.corner.y), R(p.corner.z), R(p.turn.x * 10f) / 10f, p.turn.y, R(p.turn.z * 10f) / 10f, p.turn.w, R(p.size) }).ToArray(),
-            folk, land = land.Said, light.lamps, light.canopies, light.rooms, light.smokes, light.glows, cell = CellAcross,
+            land = land.Said, light.lamps, light.canopies, light.rooms, light.smokes, light.glows, cell = CellAcross,
             names = parts.Where(p => p.building).Select(p => new { p.name, at = A(p.corner + p.turn * new Vector3(p.recipe.frontage * 0.5f, 0f, 0f)) }).ToArray(),
         };
         File.WriteAllText(Path.Combine(folder, "facts.json"), JsonSerializer.Serialize(facts));
@@ -239,24 +235,13 @@ public static class Program
         return made;
     }
 
-    static Dictionary<string, int[]> Folk(MadePlace place, List<Part> parts)
+    static object Folk(MadePlace place)
     {
-        var said = new Dictionary<string, int[]>();
-        if (place.folk == null)
-        {
-            if (figures.Length == 0) return said;
-            var at = Peopled(place, figures);
-            var laid = Drawn(at);
-            foreach (string hour in new[] { "noon", "dusk" }) said[hour] = new[] { parts.Count, laid.Length };
-            parts.AddRange(laid);
-            return said;
-        }
+        var said = new Dictionary<string, object>();
+        List<PlacePerson> own = place.folk == null ? Peopled(place, figures) : null;
         foreach (var hour in new[] { PlaceHour.Noon, PlaceHour.Dusk })
-        {
-            var made = Drawn(place.folk(hour).ToList());
-            said[hour.ToString().ToLowerInvariant()] = new[] { parts.Count, made.Length };
-            parts.AddRange(made);
-        }
+            said[hour.ToString().ToLowerInvariant()] = (own ?? place.folk(hour)).Select(p => new { at = A(p.at), turn = R(p.turn), pose = p.pose.ToString(), tall = R(p.tall), p.number, p.old, cloth = p.cloth is { } c ? new[] { R(c.r), R(c.g), R(c.b) } : null }).ToArray();
+        said["ways"] = place.Ways.Where(w => w.line.Length > 1).Select(w => new { w.name, w.half, line = w.line.SelectMany(v => new[] { R(v.x), R(v.y) }).ToArray() }).ToArray();
         return said;
     }
 
@@ -278,21 +263,5 @@ public static class Program
             all.Add(new PlacePerson(at, f.Length > 3 ? N(3) : n * 137 % 360, pose == "child" ? PersonPose.Stand : Enum.Parse<PersonPose>(pose, true), n, young ? 1.06f + 0.1f * (n % 4) : 1.6f + 0.05f * (n % 4)));
         }
         return all;
-    }
-
-    static Part[] Drawn(List<PlacePerson> folk)
-    {
-        var made = new Part[folk.Count];
-        Parallel.For(0, folk.Count, i =>
-        {
-            var p = folk[i];
-            var skins = new Skins();
-            Body.Drawn(p.cloth == null ? new PlacePerson(Vector3.zero, 0f, p.pose, p.number * 5 % Bodies + 1, Mathf.Round(p.tall / TallEach) * TallEach, null, p.old) : new PlacePerson(Vector3.zero, 0f, p.pose, p.number, p.tall, p.cloth, p.old), skins);
-            var s = new Soup();
-            foreach (var (look, k) in skins.all) s.Add(k.vertices, k.normals, k.triangles, Look($"folk {look} {k.colour.r:0.00} {k.colour.g:0.00} {k.colour.b:0.00}", k.colour), 0);
-            var near = Thinner.Thinned(s, FolkShare * thin * thinFolk, FolkLeast * thin * thinFolk, FolkMost);
-            made[i] = new Part { corner = p.at, turn = Quaternion.Euler(0f, p.turn, 0f), name = "folk", levels = new[] { near, Thinner.Thinned(Dropped(near, FolkDrops), 1f, FolkPlain, FolkPlain), new Soup() } };
-        });
-        return made;
     }
 }

@@ -45,6 +45,5 @@ public static class ConeFolk
             float floor = Mathf.Max(place.Plan.DeckAt(at), Mathf.Max(place.Ground.Water, place.Ground.Height(at.x, at.y))), uphill = FishingQuarter.Bearing(-ConeLandingGround.Out(f.r, f.s));
             yield return new PlacePerson(new Vector3(at.x, floor + f.up, at.y), uphill + f.turn, f.pose, n, f.tall, KitMesh.ColourOf(f.cloth), f.what.Contains("old"));
         }
-        return people;
     }
 }

@@ -13,8 +13,7 @@
    "made": {
     "thin": 4.6,
     "small": 1.35,
-    "rooms": 0.75,
-    "folk": 0.3
+    "rooms": 0.75
    },
    "boxes": ["kit.oldlog,300,1.03,132.05,3.4,0.3,0.44", "kit.oldlog,300,0.78,132.45,3.4,0.32,0.44", "kit.oldlog,300,0.54,132.85,3.4,0.34,0.44", "cap.tuff,318,17.36,287.1,5,0.3,0.42", "cap.tuff,318,17.06,286.7,5,0.3,0.42", "cap.tuff,318,16.76,286.3,5,0.3,0.42", "cap.tuff,318,16.48,285.9,5,0.3,0.42"]
   },
@@ -31,8 +30,7 @@
    "made": {
     "thin": 1.0,
     "small": 1,
-    "rooms": 0.8,
-    "folk": 0.3
+    "rooms": 0.8
    },
    "picture": "2b-the-gate-low-sun",
    "walks": [
@@ -53,8 +51,7 @@
    "made": {
     "thin": 1.8,
     "small": 1,
-    "rooms": 0.8,
-    "folk": 0.3
+    "rooms": 0.8
    },
    "picture": "2-landing-low-sun",
    "walks": [
@@ -72,8 +69,7 @@
    "made": {
     "thin": 1.5,
     "small": 1,
-    "rooms": 0.8,
-    "folk": 0.3
+    "rooms": 0.8
    },
    "picture": "landing-low",
    "walks": [
@@ -94,10 +90,10 @@
    "made": {
     "thin": 1.2,
     "small": 1,
-    "rooms": 0.8,
-    "folk": 0.3
+    "rooms": 0.8
    },
    "picture": "3-dock-foot-low-sun",
+   "fewest": 9,
    "walks": [
     [1322.2, 872.7],
     [1294, 866.5],
@@ -114,8 +110,7 @@
    "made": {
     "thin": 1.5,
     "small": 1,
-    "rooms": 0.8,
-    "folk": 0.3
+    "rooms": 0.8
    },
    "picture": "landing-low",
    "walks": [
@@ -133,8 +128,7 @@
    "made": {
     "thin": 3,
     "small": 1.2,
-    "rooms": 0.8,
-    "folk": 0.3
+    "rooms": 0.8
    },
    "picture": "market-noon",
    "walks": [
