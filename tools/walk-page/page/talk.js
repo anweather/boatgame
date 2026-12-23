@@ -4,12 +4,11 @@ import { Cloth } from './cloth.js';
 import { Moments, Rare, Song, sungWords, wordsAt } from './moments.js';
 import { Steps, lastsFor, nameOf } from './words.js';
 import { turnTo } from './friends.js';
+import { CityMurmur$, Murmur$ } from './rules.js';
 
 const Dozing = { name: 'chin in hand, on a seat', speaks: false };
 const Reach = 5, Leaves = 7, Hears = 14, Answers = 3, Rests = 40, Waits = 10, Every = Math.PI * 2;
 const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v)), soft = (u) => ((u = clamp(u)), u * u * (3 - 2 * u));
-const FallSyllables = 3, RiseSyllables = 2, Unstressed = 0.75, LeadSoftness = 0.5;
-const Numbers = new Set('one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand'.split(' '));
 
 export function unit(a, b = 0, c = 0) {
   let h = Math.imul(a + 1, 374761393) ^ Math.imul(b + 7, 668265263) ^ Math.imul(c + 13, 1442695041);
@@ -17,65 +16,24 @@ export function unit(a, b = 0, c = 0) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-const letters = (w) => w.toLowerCase().replace(/[^a-z]/g, '');
-
 export function syllables(word) {
-  const out = [];
-  for (const part of word.toLowerCase().split('-')) {
-    const bare = letters(part);
-    if (!bare) continue;
-    const runs = part.replace(/[^a-z]/g, '|').match(/[aeiouy]+/g) ?? [], many = runs.length > 1 && bare.endsWith('e') && !bare.endsWith('le') ? runs.length - 1 : runs.length, heads = bare.split(/[aeiouy]+/);
-    for (let k = 0; k < Math.max(1, many); k++) out.push({ vowel: runs[k] ?? 'm', head: heads[k] ?? '', tail: k === Math.max(1, many) - 1 ? heads.slice(k + 1).join('') : '' });
-  }
-  return out;
-}
-
-export function sentences(text) {
-  const all = [];
-  let words = [];
-  for (const raw of text.split(' ')) {
-    if (!raw) continue;
-    const s = syllables(raw);
-    words.push({ raw, s });
-    if (/[.?!]$/.test(raw)) {
-      if (words.some((w) => w.s.length)) all.push({ words, asked: raw.endsWith('?') });
-      words = [];
-    }
-  }
-  if (words.some((w) => w.s.length)) all.push({ words, asked: false });
-  return all;
+  return word.toLowerCase().split('-').flatMap((part) => {
+    const many = Murmur$.Syllables(part), runs = part.replace(/[^a-z]/g, '|').match(/[aeiouy]+/g) ?? [], heads = part.replace(/[^a-z]/g, '').split(/[aeiouy]+/);
+    return Array.from({ length: many }, (_, k) => ({ vowel: runs[k] ?? 'm', head: heads[k] ?? '', tail: k === many - 1 ? heads.slice(k + 1).join('') : '' }));
+  });
 }
 
 export function beatsOf(text, m, own, seed = 0) {
-  const beats = [], words = [], voice = m.pitch + own;
-  let t = m.before, n = 0;
-  const long = () => m.syllable * (1 + m.spread * (2 * unit(seed, n++, 5303) - 1));
-  for (let k = 0; k < m.lead; k++) {
-    const seconds = long();
-    beats.push({ at: t, seconds, pitch: voice, loud: m.loud * LeadSoftness, vowel: 'm', head: '', tail: '', through: 0, last: k === m.lead - 1 });
-    t += seconds;
-  }
-  if (m.lead > 0) t += m.leadGap;
-  const all = sentences(text);
-  all.forEach(({ words: said, asked }, si) => {
-    const total = said.reduce((s, w) => s + w.s.length, 0);
-    let at = 0;
-    said.forEach((w, wi) => {
-      words.push({ text: w.raw, at: t });
-      w.s.forEach((s, k) => {
-        const seconds = long(), stressed = m.stress === 'first' ? k === 0 : m.stress === 'last' ? k === w.s.length - 1 : false, left = total - 1 - at;
-        let pitch = voice;
-        if (asked && left < RiseSyllables) pitch += (m.question * (RiseSyllables - left)) / RiseSyllables;
-        else if (!asked && left < FallSyllables) pitch += (m.fall * (FallSyllables - left)) / FallSyllables;
-        beats.push({ at: t, seconds, pitch, loud: m.loud * (stressed || m.stress === 'even' ? 1 : Unstressed) * (at * 2 >= total ? m.second : 1), stressed, ...s, through: at / Math.max(1, total - 1), first: at === 0, last: left === 0, short: w.s.length === 1 && w.raw.length < 4 });
-        t += seconds;
-        at++;
-      });
-      if (wi < said.length - 1 && w.s.length) t += m.wordGap + (w.raw.split('-').some((p) => Numbers.has(letters(p))) ? m.afterNumber : 0);
-    });
-    if (si < all.length - 1) t += m.sentenceGap;
+  const made = Murmur$.Beats(text, Object.assign(CityMurmur$.make(), m), m.pitch + own, (n) => unit(seed, n, Murmur$.Salt)), all = text.split(' ').filter(Boolean).map((raw) => ({ raw, s: syllables(raw) })), said = all.filter((w) => w.s.length), seconds = Murmur$.Seconds(made) || m.before;
+  const beats = made.map((b, i) => {
+    const { at, seconds, pitch, loud } = b;
+    if (b.word < 0) return { at, seconds, pitch, loud, vowel: 'm', head: '', tail: '', through: 0, last: made[i + 1]?.word !== -1 };
+    const from = made.findIndex((o) => o.sentence === b.sentence), many = made.findLastIndex((o) => o.sentence === b.sentence) - from, { raw, s } = said[b.word], k = i - made.findIndex((o) => o.word === b.word);
+    return { at, seconds, pitch, loud, stressed: b.stressed, ...s[k], through: (i - from) / Math.max(1, many), first: i === from, last: b.ends, short: s.length === 1 && raw.length < 4 };
   });
-  return { beats, words, seconds: t };
+  const begins = said.map((_, k) => made.find((b) => b.word === k).at);
+  let k = 0;
+  return { beats, words: all.map(({ raw, s }) => ({ text: raw, at: begins[s.length ? k++ : k] ?? seconds })), seconds };
 }
 
 export function spoken(beats, seed = 0) {
