@@ -28,7 +28,7 @@ What stands in, and why:
   adaptation, the horizon's and the ambient light, the veil, the gloom): each line names the global it sets.
 - The resolve's history starts empty and the camera holds still, as a golden view's take does after its 90 frames.
 - Render targets are 32-bit floats where the game's are 16.
-- No sea, island, boat or glow is drawn: below the horizon is the haze only, and the sun's glow (bloom) is not added.
+- No sea, island, boat or glow is drawn: below the horizon is the haze only (from above the clouds, see `--looks`), and the sun's glow (bloom) is not added.
 
 What only a running game knows is set by hand from the view (`--hour`, `--x`, `--z`, `--eye`, `--seed`, `--world`)
 or left at zero, and `draw` names every global left at zero. For a fair day those are right at zero but for
@@ -62,6 +62,10 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
 - `--weather humidity=0.5,overcast=0.6`: the weather held by hand, as a view gives it (`Sky.ForcedAt`). Its patches come from
   `Inputs/Perlin.cs`, Perlin's noise standing in for Unity's, never set beside Unity's own numbers: a patch may lie elsewhere
   than the game puts it. `SKY_BENCH_BUILD` names another build folder, so two runs can go side by side.
+- `--looks fluff,sea,gold,rim,blue,combed`: the looks behind their switches, each one's numbers from the game's own files.
+- An eye above the clouds' base with `sea` on: `over.shader` lays the clouds under the horizon over a plain dark blue, which
+  stands in for the sea. The overcast from above (#1518): `--hour 12.5 --x 3000 --z 0 --eye 2500 --yaw sun --pitch -7 --fov 60
+  --weather humidity=0.6,overcast=0.75`, and `--hour 17.55` and `17.85` for the sun 7 and 2 degrees up.
 - `compare`: the golden views' own sums (`tools/check/golden.py`, CIE76 by region, the horizon from `--horizon`, a
   share of the picture from the top) of ours beside a kept picture, and the three-up picture `<name>-compare.jpg`.
 - The golden views' place `sea:<out>,<up>`: `dotnet tools/sky-bench/build/skyinputs/skyinputs.dll sea <out>` prints its x,
