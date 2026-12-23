@@ -34,7 +34,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "downs", name = "Green downs", warmth = 0.64f, wetness = 0.58f, strangeness = 0.03f, reefShare = 0.05f, cliffShare = 0.3f,
+            id = "downs", rock = BiomeRock.Beds, name = "Green downs", warmth = 0.64f, wetness = 0.58f, strangeness = 0.03f, reefShare = 0.05f, cliffShare = 0.3f,
             peak = new Vector2(18f, 70f), radius = new Vector2(150f, 700f), forms = new[] { Landform.Rolling, Landform.Rolling, Landform.Rolling, Landform.Ridge },
             beach = G("pale sand", 0.84f, 0.80f, 0.66f), low = G("meadow", 0.40f, 0.58f, 0.22f), mid = G("sheep pasture", 0.48f, 0.62f, 0.27f),
             high = G("downland turf", 0.58f, 0.64f, 0.34f), cliff = G("white chalk", 0.92f, 0.92f, 0.86f), lake = G("mill pond", 0.22f, 0.40f, 0.42f),
@@ -45,7 +45,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "jungle", name = "Cloud jungle", warmth = 0.85f, wetness = 0.95f, strangeness = 0.15f, reefShare = 0.4f, cliffShare = 0.45f,
+            id = "jungle", rock = BiomeRock.Old, name = "Cloud jungle", warmth = 0.85f, wetness = 0.95f, strangeness = 0.15f, reefShare = 0.4f, cliffShare = 0.45f,
             peak = new Vector2(90f, 260f), radius = new Vector2(220f, 620f), forms = new[] { Landform.Ridge, Landform.Dome, Landform.Mesa },
             beach = G("dark gold sand", 0.66f, 0.56f, 0.36f), low = G("rainforest", 0.10f, 0.32f, 0.10f), mid = G("cloud forest", 0.16f, 0.38f, 0.18f),
             high = G("mossy crags", 0.30f, 0.42f, 0.26f), cliff = G("wet black rock", 0.16f, 0.17f, 0.16f), lake = G("jade pool", 0.18f, 0.46f, 0.38f),
@@ -55,7 +55,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "thorn", name = "Thorn scrub", warmth = 0.9f, wetness = 0.15f, strangeness = 0.1f, reefShare = 0.5f, cliffShare = 0.35f,
+            id = "thorn", rock = BiomeRock.Beds, name = "Thorn scrub", warmth = 0.9f, wetness = 0.15f, strangeness = 0.1f, reefShare = 0.5f, cliffShare = 0.35f,
             peak = new Vector2(15f, 70f), forms = new[] { Landform.Mesa, Landform.Ridge, Landform.Dome },
             beach = G("gold sand", 0.88f, 0.72f, 0.46f), low = G("thorn scrub", 0.52f, 0.46f, 0.26f), mid = G("red earth", 0.62f, 0.38f, 0.22f),
             high = G("sun-baked rock", 0.70f, 0.56f, 0.40f), cliff = G("ochre cliff", 0.66f, 0.42f, 0.24f),
@@ -75,7 +75,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "pines", name = "Pine fells", warmth = 0.35f, wetness = 0.7f, strangeness = 0.1f, reefShare = 0f, cliffShare = 0.45f,
+            id = "pines", rock = BiomeRock.Old, name = "Pine fells", warmth = 0.35f, wetness = 0.7f, strangeness = 0.1f, reefShare = 0f, cliffShare = 0.45f,
             peak = new Vector2(60f, 200f), radius = new Vector2(160f, 520f), forms = new[] { Landform.Ridge, Landform.Dome, Landform.Twins },
             beach = G("shingle", 0.60f, 0.58f, 0.54f), low = G("pine wood", 0.10f, 0.24f, 0.14f), mid = G("fell grass", 0.34f, 0.42f, 0.26f),
             high = G("scree", 0.52f, 0.52f, 0.50f), cliff = G("granite", 0.46f, 0.44f, 0.44f), lake = G("tarn", 0.14f, 0.24f, 0.32f),
@@ -85,7 +85,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "moor", name = "Wind moor", warmth = 0.2f, wetness = 0.85f, strangeness = 0.15f, reefShare = 0f, cliffShare = 0.6f,
+            id = "moor", rock = BiomeRock.Old, name = "Wind moor", warmth = 0.2f, wetness = 0.85f, strangeness = 0.15f, reefShare = 0f, cliffShare = 0.6f,
             peak = new Vector2(30f, 110f), forms = new[] { Landform.Mesa, Landform.Dome, Landform.Ridge },
             beach = G("dark sand", 0.42f, 0.40f, 0.36f), low = G("heather", 0.36f, 0.26f, 0.34f), mid = G("peat bog", 0.30f, 0.26f, 0.18f),
             high = G("moss stone", 0.40f, 0.46f, 0.36f), cliff = G("slate cliff", 0.30f, 0.32f, 0.34f), lake = G("black lochan", 0.10f, 0.14f, 0.16f),
@@ -95,7 +95,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "ice", name = "Ice-bound skerry", warmth = 0.02f, wetness = 0.3f, strangeness = 0.2f, reefShare = 0f, cliffShare = 0.5f,
+            id = "ice", rock = BiomeRock.Old, name = "Ice-bound skerry", warmth = 0.02f, wetness = 0.3f, strangeness = 0.2f, reefShare = 0f, cliffShare = 0.5f,
             peak = new Vector2(10f, 90f), radius = new Vector2(60f, 220f), forms = new[] { Landform.Dome, Landform.Spires, Landform.Shelf },
             beach = G("ice-grey shingle", 0.70f, 0.74f, 0.76f), low = G("snow", 0.90f, 0.92f, 0.95f), mid = G("blue ice", 0.66f, 0.80f, 0.90f),
             high = G("glacier", 0.80f, 0.88f, 0.94f), cliff = G("black rock", 0.20f, 0.20f, 0.22f), lake = G("frozen pool", 0.70f, 0.84f, 0.90f),
@@ -105,7 +105,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "cone", name = "Smoking cone", warmth = 0.6f, wetness = 0.4f, strangeness = 0.35f, reefShare = 0.3f, cliffShare = 0.4f,
+            id = "cone", rock = BiomeRock.Fire, name = "Smoking cone", warmth = 0.6f, wetness = 0.4f, strangeness = 0.35f, reefShare = 0.3f, cliffShare = 0.4f,
             peak = new Vector2(120f, 320f), radius = new Vector2(180f, 500f), forms = new[] { Landform.Caldera, Landform.Dome },
             beach = G("black sand", 0.18f, 0.17f, 0.17f), low = G("fern slope", 0.18f, 0.34f, 0.16f), mid = G("ash", 0.42f, 0.40f, 0.38f),
             high = G("cinder", 0.30f, 0.22f, 0.20f), cliff = G("lava rock", 0.16f, 0.14f, 0.14f), lake = G("crater lake", 0.26f, 0.52f, 0.46f),
@@ -115,7 +115,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "organ", name = "Organ pipes", warmth = 0.45f, wetness = 0.55f, strangeness = 0.45f, reefShare = 0.1f, cliffShare = 0.85f,
+            id = "organ", rock = BiomeRock.Fire, name = "Organ pipes", warmth = 0.45f, wetness = 0.55f, strangeness = 0.45f, reefShare = 0.1f, cliffShare = 0.85f,
             peak = new Vector2(40f, 140f), forms = new[] { Landform.Mesa, Landform.Spires },
             beach = G("basalt pebbles", 0.30f, 0.30f, 0.32f), low = G("sea pink turf", 0.44f, 0.56f, 0.34f), mid = G("column tops", 0.34f, 0.34f, 0.36f),
             high = G("bird-white rock", 0.84f, 0.84f, 0.80f), cliff = G("basalt columns", 0.22f, 0.22f, 0.24f),
@@ -125,7 +125,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "bamboo", name = "Singing bamboo", warmth = 0.7f, wetness = 0.85f, strangeness = 0.4f, reefShare = 0.4f, cliffShare = 0.3f,
+            id = "bamboo", rock = BiomeRock.Old, name = "Singing bamboo", warmth = 0.7f, wetness = 0.85f, strangeness = 0.4f, reefShare = 0.4f, cliffShare = 0.3f,
             forms = new[] { Landform.Ridge, Landform.Twins, Landform.Dome },
             beach = G("pale sand", 0.84f, 0.80f, 0.66f), low = G("bamboo", 0.46f, 0.60f, 0.20f), mid = G("giant bamboo", 0.36f, 0.52f, 0.16f),
             high = G("mossy rock", 0.30f, 0.40f, 0.28f), cliff = G("wet rock", 0.30f, 0.32f, 0.30f), lake = G("clear pool", 0.30f, 0.56f, 0.56f),
@@ -175,7 +175,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "rust", name = "Lodestone red", warmth = 0.6f, wetness = 0.3f, strangeness = 0.8f, reefShare = 0.1f, cliffShare = 0.55f,
+            id = "rust", rock = BiomeRock.Beds, name = "Lodestone red", warmth = 0.6f, wetness = 0.3f, strangeness = 0.8f, reefShare = 0.1f, cliffShare = 0.55f,
             peak = new Vector2(30f, 130f), forms = new[] { Landform.Mesa, Landform.Spires, Landform.Ridge },
             beach = G("red iron sand", 0.56f, 0.24f, 0.16f), low = G("rust scrub", 0.50f, 0.32f, 0.20f), mid = G("iron stone", 0.42f, 0.22f, 0.16f),
             high = G("lodestone tor", 0.24f, 0.18f, 0.18f), cliff = G("red cliff", 0.58f, 0.26f, 0.18f), lake = G("orange pool", 0.70f, 0.40f, 0.16f),
@@ -185,7 +185,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "dryreef", name = "Risen reef", warmth = 0.8f, wetness = 0.4f, strangeness = 0.6f, reefShare = 0.9f, cliffShare = 0.5f,
+            id = "dryreef", rock = BiomeRock.Beds, name = "Risen reef", warmth = 0.8f, wetness = 0.4f, strangeness = 0.6f, reefShare = 0.9f, cliffShare = 0.5f,
             peak = new Vector2(10f, 45f), forms = new[] { Landform.Mesa, Landform.Crescent, Landform.Caldera },
             beach = G("coral rubble", 0.90f, 0.86f, 0.80f), low = G("white coral heath", 0.84f, 0.82f, 0.76f), mid = G("fossil coral", 0.78f, 0.74f, 0.66f),
             high = G("coral tower", 0.92f, 0.90f, 0.86f), cliff = G("undercut coral", 0.70f, 0.66f, 0.60f), lake = G("blue hole", 0.06f, 0.20f, 0.44f),
@@ -195,7 +195,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "geode", name = "Geode isle", warmth = 0.5f, wetness = 0.35f, strangeness = 0.9f, reefShare = 0.2f, cliffShare = 0.6f,
+            id = "geode", rock = BiomeRock.Fire, name = "Geode isle", warmth = 0.5f, wetness = 0.35f, strangeness = 0.9f, reefShare = 0.2f, cliffShare = 0.6f,
             peak = new Vector2(40f, 120f), forms = new[] { Landform.Caldera },
             beach = G("lilac grit", 0.66f, 0.58f, 0.70f), low = G("grey shell rock", 0.52f, 0.50f, 0.52f), mid = G("cracked crust", 0.44f, 0.42f, 0.46f),
             high = G("crystal rim", 0.70f, 0.52f, 0.86f), cliff = G("crystal wall", 0.56f, 0.36f, 0.74f), lake = G("violet lake", 0.36f, 0.22f, 0.52f),
@@ -215,7 +215,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "ashgarden", name = "Ash garden", warmth = 0.55f, wetness = 0.5f, strangeness = 0.5f, reefShare = 0.2f, cliffShare = 0.2f,
+            id = "ashgarden", rock = BiomeRock.Fire, name = "Ash garden", warmth = 0.55f, wetness = 0.5f, strangeness = 0.5f, reefShare = 0.2f, cliffShare = 0.2f,
             forms = new[] { Landform.Caldera, Landform.Dome, Landform.Mesa },
             beach = G("grey ash sand", 0.50f, 0.48f, 0.46f), low = G("fire flowers", 0.78f, 0.36f, 0.24f), mid = G("ash plain", 0.56f, 0.54f, 0.52f),
             high = G("steaming vents", 0.70f, 0.68f, 0.62f), cliff = G("tuff", 0.58f, 0.50f, 0.40f), lake = G("hot spring", 0.40f, 0.64f, 0.66f),
@@ -225,7 +225,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "glowmoss", name = "Lantern moss", warmth = 0.3f, wetness = 0.9f, strangeness = 0.7f, reefShare = 0f, cliffShare = 0.4f,
+            id = "glowmoss", rock = BiomeRock.Old, name = "Lantern moss", warmth = 0.3f, wetness = 0.9f, strangeness = 0.7f, reefShare = 0f, cliffShare = 0.4f,
             forms = new[] { Landform.Ridge, Landform.Dome, Landform.Twins },
             beach = G("pale shell sand", 0.80f, 0.80f, 0.74f), low = G("glow moss", 0.20f, 0.50f, 0.42f), mid = G("moss forest", 0.14f, 0.36f, 0.30f),
             high = G("cloud stone", 0.56f, 0.60f, 0.60f), cliff = G("dripping rock", 0.26f, 0.32f, 0.32f), lake = G("glowing tarn", 0.16f, 0.56f, 0.50f),
@@ -235,7 +235,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "birdmount", name = "Bird mountain", warmth = 0.65f, wetness = 0.25f, strangeness = 0.3f, reefShare = 0.3f, cliffShare = 0.7f,
+            id = "birdmount", rock = BiomeRock.Old, name = "Bird mountain", warmth = 0.65f, wetness = 0.25f, strangeness = 0.3f, reefShare = 0.3f, cliffShare = 0.7f,
             peak = new Vector2(50f, 160f), radius = new Vector2(70f, 200f), forms = new[] { Landform.Spires, Landform.Dome },
             beach = G("guano-white sand", 0.90f, 0.88f, 0.80f), low = G("nesting flats", 0.72f, 0.70f, 0.60f), mid = G("burrow slopes", 0.54f, 0.50f, 0.40f),
             high = G("white crags", 0.92f, 0.92f, 0.88f), cliff = G("streaked cliff", 0.70f, 0.68f, 0.62f),

@@ -72,6 +72,12 @@ public static class Marks
         return (Said(false), Said(true), string.Join(";", Shoal.Of(plan).Select(x => $"{x.kind.name} {x.home.x:0.0} {x.home.y:0.0} {x.home.z:0.0}")));
     }
 
+    public static IslandMark Laid(Isle i, IslandShape settled, MarkKind kind)
+    {
+        var lived = Lives(i.placed, settled);
+        return IslandMarks.Lay(settled, i.sites, kind, WorldSites.WeatherFrom(i.world.seed), () => Lives(i.placed, settled) is var now && now.birds == lived.birds && now.fish == lived.fish);
+    }
+
     public static void Tally(int seed, int count)
     {
         var w = World1.Of(seed);
@@ -82,11 +88,12 @@ public static class Marks
             var shape = i.Settled();
             string before = Print(shape, i.sites);
             var lived = Lives(i.placed, shape);
-            var mark = IslandMarks.Lay(shape, i.sites, w.Given[i.placed.key], WorldSites.WeatherFrom(seed));
-            bool moved = mark != null && Print(shape, i.sites) != before;
+            var mark = Laid(i, shape, w.Given[i.placed.key]);
+            string after = Print(shape, i.sites);
+            bool moved = after != before;
             var lives = mark == null ? lived : Lives(i.placed, shape);
             said.Add((w.Given[i.placed.key], mark != null, moved, lives.birds != lived.birds, lives.hawk != lived.hawk, lives.fish != lived.fish));
-            if (moved) Console.WriteLine($"MOVED {i.Line()} by {mark.kind}");
+            if (moved) Console.WriteLine($"MOVED {i.Line()} by {mark?.kind} {mark?.at}: {string.Join(", ", before.Split('|').Zip(after.Split('|')).Select((x, k) => x.First == x.Second ? null : new[] { "landings", "sites", "ways", "views", "sights" }[k]).Where(x => x != null))}");
         });
         int wanted = w.placed.Count(p => IslandMarks.Wanted(p.recipe) && !w.sites.cityKeys.Contains(p.key));
         Console.WriteLine($"seed {seed}: {w.placed.Count} islands, {wanted} of medium size or more, {w.Given.Count} given a kind; of {said.Count} tried {said.Count(s => s.laid)} laid, {said.Count(s => s.moved)} moved a landing, site, way or view, {said.Count(s => s.birds)} a birds' roost ({string.Join(" ", said.Where(s => s.birds).Select(s => s.kind).Distinct())}), {said.Count(s => s.fish)} a shoal, {said.Count(s => s.hawk)} the hawk's perch ({string.Join(" ", said.Where(s => s.hawk).Select(s => s.kind).Distinct())}); " + string.Join(", ", said.GroupBy(s => s.kind).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count(s => s.laid)}/{g.Count()}")));

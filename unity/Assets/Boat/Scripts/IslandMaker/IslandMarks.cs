@@ -1,67 +1,27 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Which mark each island gets and where it stands (#1274, IslandMark). Give shares the kinds out over a laid world from the recipes alone, the biggest island first: each takes the kind that suits its rock (Rock), its age (AgeOf: the sea and the weather cut stacks, arches and teeth out of old islands, a young one has a flank broken off) and its seed best, of those no island within 15 km has; one left with none stands bare. Lay finds the kind its ground on a settled island: high ground for a tooth, the weather shore for a stack, the lee shoulder for trees, tried from its largest size down; it returns null, and the island is left as it was, when nothing clear holds it.
+// Which mark each island gets and where it stands (#1274, IslandMark). Give shares the kinds out over a laid world from the recipes alone, the biggest island first: each takes the kind that suits its rock (Biome.rock), its age (AgeOf: the sea and the weather cut stacks, arches and teeth out of old islands, a young one has a flank broken off) and its seed best, of those no island within 15 km has; one left with none stands bare. Lay finds the kind its ground on a settled island: high ground for a tooth, the weather shore for a stack, the lee shoulder for trees, tried from its largest size down; it returns null, and the island is left as it was, when nothing clear holds it. Laid, it asks again: a mark that changes a landing, hides a sight, or that the caller says moves something (stands: the birds and the shoals, which this module cannot see) is taken away and a smaller one tried.
 public static class IslandMarks
 {
     public const float ApartKm = 15f, LeastScaleRadius = 150f, LandingBeside = 5f, SiteBeside = 12f, WayBeside = 6f, StreamBeside = 10f, ViewBeside = 14f, ShoreClear = 20f;
     public const float SmallerBy = 0.85f, FarPoints = MadePoints - 1f, MadePoints = 160f, StepsAcross = 1.3f, SeenOver = 0.28f, Tallest = 150f, Slenderest = 2.4f, LowEnough = 80f, LeastFor = 1.4f, OffMiddle = 0.6f;
     public const int Sizes = 7, Looks = 81, Salt = 12740;
 
-    public enum Rock
-    {
-        Fire,
-        Beds,
-        Old,
-        Soft,
-        None,
-    }
-
-    public static Rock RockOf(Biome biome)
-    {
-        switch (biome.id)
-        {
-            case "cone":
-            case "organ":
-            case "ashgarden":
-            case "geode": return Rock.Fire;
-            case "downs":
-            case "dryreef":
-            case "thorn":
-            case "rust": return Rock.Beds;
-            case "pines":
-            case "moor":
-            case "jungle":
-            case "bamboo":
-            case "glowmoss":
-            case "birdmount":
-            case "ice": return Rock.Old;
-            case WorldSites.GiantBiome: return Rock.None;
-            default: return Rock.Soft;
-        }
-    }
-
     public static bool Bare(Biome biome) => biome.id == "downs" || biome.id == "moor" || biome.id == "thorn" || biome.id == "palms" || biome.id == "bamboo" || biome.id == "mangrove" || biome.id == "fungus";
 
     public static float AgeOf(IslandRecipe r)
     {
-        float u = Seeded.Unit(r.seed, Salt);
-        switch (r.biome.id)
-        {
-            case "cone":
-            case "ashgarden": return Mathf.Lerp(0.05f, 0.45f, u);
-            case "jungle":
-            case "palms": return Mathf.Lerp(0.5f, 0.95f, u);
-            default: return Mathf.Lerp(0.25f, 0.9f, u);
-        }
+        float u = Seeded.Unit(r.seed, Salt), wet = r.biome.wetness;
+        return r.biome.rock == BiomeRock.Fire ? Mathf.Lerp(0.05f, 0.6f, u) : Mathf.Lerp(0.2f + 0.3f * wet, 0.8f + 0.15f * wet, u);
     }
 
     public static float Suits(IslandRecipe r, MarkKind kind)
     {
-        var rock = RockOf(r.biome);
-        if (rock == Rock.None) return 0f;
+        var rock = r.biome.rock;
+        if (!Wanted(r)) return 0f;
         float age = AgeOf(r), old = IslandShape.Edge(0.25f, 0.7f, age), young = 1f - old;
-        float Of(float fire, float beds, float hard, float soft) => rock == Rock.Fire ? fire : rock == Rock.Beds ? beds : rock == Rock.Old ? hard : soft;
+        float Of(float fire, float beds, float hard, float soft) => rock == BiomeRock.Fire ? fire : rock == BiomeRock.Beds ? beds : rock == BiomeRock.Old ? hard : soft;
         switch (kind)
         {
             case MarkKind.Tooth: return Of(1f, 0.25f, 0.8f, 0.2f) * (0.4f + 0.6f * old);
@@ -81,7 +41,7 @@ public static class IslandMarks
 
     public static readonly MarkKind[] Kinds = (MarkKind[])System.Enum.GetValues(typeof(MarkKind));
 
-    public static bool Wanted(IslandRecipe r) => r.radius >= LeastScaleRadius && RockOf(r.biome) != Rock.None;
+    public static bool Wanted(IslandRecipe r) => r.radius >= LeastScaleRadius && r.biome.id != WorldSites.GiantBiome;
 
     public static Dictionary<int, MarkKind> Give(int worldSeed, List<PlacedIsland> placed, ICollection<int> cityKeys)
     {
@@ -147,7 +107,7 @@ public static class IslandMarks
         }
     }
 
-    public static IslandMark Lay(IslandShape shape, IslandSites sites, MarkKind kind, Vector2 weatherFrom)
+    public static IslandMark Lay(IslandShape shape, IslandSites sites, MarkKind kind, Vector2 weatherFrom, System.Func<bool> stands = null)
     {
         shape.mark = null;
         if (sites.city != null) return null;
@@ -164,10 +124,18 @@ public static class IslandMarks
             var mark = IslandMark.AtSea(kind) ? OffShore(used, kind, weatherFrom, size, step, highest) : OnLand(used, kind, weatherFrom, size, step, highest, ground, At);
             if (mark == null) continue;
             shape.mark = mark;
-            if (sites.views.Faults(shape).Count <= faults) return mark;
+            if (sites.views.Faults(shape).Count <= faults && (stands == null || stands()) && SameLandings(used.landings, IslandCheck.Landings(shape))) return mark;
             shape.mark = null;
         }
         return null;
+    }
+
+    static bool SameLandings(List<Landing> before, List<Landing> after)
+    {
+        if (before.Count != after.Count) return false;
+        for (int k = 0; k < before.Count; k++)
+            if (before[k].bearing != after[k].bearing || before[k].arc != after[k].arc || before[k].shore != after[k].shore) return false;
+        return true;
     }
 
     const float IslandFarStep = 4f;

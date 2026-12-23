@@ -62,7 +62,7 @@ public sealed class Isle
         shape ??= IslandMaker.Fitted(placed.recipe, out _);
         if (world.Given.TryGetValue(placed.key, out var kind))
         {
-            mark = IslandMarks.Lay(Settled(), sites, kind, WorldSites.WeatherFrom(world.seed));
+            mark = Marks.Laid(this, Settled(), kind);
             shape.mark = mark;
         }
         Draw();
@@ -86,7 +86,7 @@ public sealed class Isle
         standIn = Grid.Of(IslandFar.For(new IslandSeen(outline), world.seed), outline.half);
     }
 
-    public string Line() => $"{id} {Recipe.Line()}";
+    public string Line() => $"{id} {placed.recipe.Line()}";
 }
 
 public sealed class World1
