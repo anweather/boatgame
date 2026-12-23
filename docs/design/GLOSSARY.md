@@ -1234,7 +1234,8 @@ and the sailing word follows once in brackets.
   ends on: a ring of cliffs round a hidden bay, 42 km due east of home in every world. Nobody in the game says its name.
   Its **arch** (`DoorArch`) is the stone 95 m over the way in, which the ship sails under; its **fairway** the clear sea to
   the west from which the sun is seen to rise in the arch; its **quiet water** the 18 km round it with no city, no lane
-  and nobody living.
+  and nobody living. Its **columns** (#1660, `RockColumns`) are the basalt pillars its arch is made of, its **steps** the ones broken
+  off low at the water, its **great gully** the cleft in the north west with a fan of stone at its foot.
 
 **Fore deck** (forecastle)
 : The ship's raised deck at the front, over the cabin, running out to the pole over the bow (the bowsprit) (D21).

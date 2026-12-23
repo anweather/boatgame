@@ -289,6 +289,12 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   sign. `HandIn(world, isle)` hands its ground to the plan; do not call it before the arch is drawn, or the way in is a gap.
   Tests: `EveningDoorTests`, `EveningDoorPlaceTests`, `EveningDoorSeenTests` (the ship, the sun, the wind); tool `evening-door
   place|chart`; study `docs/design/studies/evening-door/`.
+  **Its broken rock** (#1660, drawn by nothing in the game yet): `DoorRock` (`LandPlan/`) reads `rock.bin`, made by
+  `core/Experiments/E1660Door` in about 8.5 minutes and not in git: 48 m cubes of skin at four finenesses, the whole ring once for the far view, the
+  feet's skin, the stones, and the ground's heights where the rock changes them (`Ground(p, out height, out rocky)`; where all four
+  corners are rocky the ground is not drawn). `LevelAt(cube, eye)` says which fineness, `Shell(skin)` gives the mesh with its `curtain`
+  (draw it where a neighbour shows another fineness), `Shows(stone, eye)`, `Ledges()` for plants. Painted by `Land/Shaders/BrokenRock.hlsl`.
+  It takes `arch.bin`'s place. `docs/design/studies/evening-door/rock/`.
 - **The near isle (#1571, D61; GLOSSARY: near isle; the core only, raised by nothing yet).** Its place is
   `IslandPlan.NearIsleCentre`, 7,400 m at 335 degrees from `World.HomeCentre`, (-3,127, 7,007), kept clear whether its ground
   is handed in or not (`IslandWorld.HandMade`, `IslandPlan.CrowdsNearIsle`; `NearIsleReach` 330 m, `NearIsleClear` 250 m).

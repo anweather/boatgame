@@ -3,6 +3,7 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "../../unity/Assets/Boat/Scripts/Air/Shaders/CloudShadow.hlsl"
 #include "../../unity/Assets/Boat/Scripts/Air/Shaders/Air.hlsl"
+#include "../../unity/Assets/Boat/Scripts/Land/Shaders/BrokenRock.hlsl"
 
 TEXTURE2D(_LandSoft);
 TEXTURE2D(_LandCover);
@@ -62,7 +63,7 @@ LandCast CastVert(LandVertex v)
 
 void CastFrag(LandCast i)
 {
-    if (i.kind > 2.5 && i.kind < 4.5 || i.kind > 5.5) discard;
+    if (i.kind > 2.5 && i.kind < 4.5 || i.kind > 5.5 && i.kind < 8.5) discard;
 }
 
 float3 FireLight(float3 p, float3 n)
@@ -158,6 +159,20 @@ float4 LandFrag(LandSeen i, bool front : SV_IsFrontFace) : SV_Target
     float3 color;
     float seenOpen = soft.a;
 
+    if (kind > 8.5)
+    {
+        float mark = floor(i.flatMore.x), lies = saturate((i.more - mark) / 0.9);
+        lies *= lies;
+        float4 look = float4(fmod(mark, 4.0) / 3.0, fmod(floor(mark / 4.0), 8.0) / 7.0, fmod(floor(mark / 32.0), 2.0), mark > 127.5 ? 1.0 : mark > 63.5 ? 0.5 : 0.0);
+        BrokenRock rock = BrokenRockAt(local, n, look, lies, footprint);
+        float3 bent = normalize(n - (rock.bump - n * dot(rock.bump, n)));
+        float seen = SunSeen(p, n), open = saturate(0.78 + 0.3 * n.y) * lerp(0.16, 1.05, lies);
+        half3 bounce = sun * saturate(toSun.y + 0.12) * 0.13 * saturate(0.7 - n.y * 0.6);
+        color = rock.colour * (SampleSH(bent) * open + sun * saturate(dot(bent, toSun)) * saturate(dot(n, toSun) * 6.0) * seen + bounce * lerp(0.4, 1.0, lies) * half3(0.55, 0.47, 0.38) + FireLight(p, bent));
+        float glance = pow(1.0 - saturate(dot(bent, v)), 5.0);
+        color += rock.wet * ((0.02 + 0.16 * glance) * SampleSH(reflect(-v, n)) + sun * seen * 0.05 * pow(saturate(dot(n, normalize(toSun + v))), 24.0));
+        return float4(AiredToward(color, p), 1.0);
+    }
     if (kind > 7.5)
     {
         float hot = 1.0 - i.more * 0.75 + 0.35 * Noise3(local * 5.0);

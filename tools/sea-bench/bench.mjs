@@ -32,7 +32,7 @@ function compiled(t, keyword) {
   const sinceOf = (folders) => Math.max(...folders.map((f) => newest(f, shaderFile)));
   const skySince = sinceOf([skyShaders, join(scripts, 'Air/Shaders'), join(scripts, 'World/Shaders'), here, join(here, '../sky-bench')]);
   const fresh = (file, since) => existsSync(file) && statSync(file).mtimeMs > since;
-  if (fresh(stamp, Math.max(skySince, sinceOf([seaShaders])))) return JSON.parse(readFileSync(stamp, 'utf8'));
+  if (fresh(stamp, Math.max(skySince, sinceOf([seaShaders, join(scripts, 'Land/Shaders')])))) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
   const reflects = fresh(skyStamp, skySince) ? JSON.parse(readFileSync(skyStamp, 'utf8')) : compileSky(t, out, { defines: keyword ? [keyword] : [], more: [['shadow', 'CloudPass.shader', 2], ['grade', 'StormGrade.shader', 0]] });
   writeFileSync(skyStamp, JSON.stringify(reflects));

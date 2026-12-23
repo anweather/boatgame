@@ -1,4 +1,4 @@
-// The drawn skin of what is left (#1661): a grid laid over the rock, a point in every cell the surface passes through, put where the flat planes found on the cell's edges meet (dual contouring, Ju 2002). A crossing between two blocks takes the crack's own plane out of the tree, so a scar is flat and its edges sharp whatever the grid; a crossing within one block takes the old face's slope.
+// The drawn skin of what is left (#1661): a grid laid over a body of rock (IRockBody), a point in every cell the surface passes through, put where the flat planes found on the cell's edges meet (dual contouring, Ju 2002). A crossing between two blocks takes the crack's own plane out of the tree, so a scar is flat and its edges sharp whatever the grid; a crossing within one block takes the old face's slope.
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -10,53 +10,34 @@ public sealed class RockSkin
     public readonly List<Vector3> at = new();
     public readonly List<int> tris = new();
 
-    readonly RockTree tree;
-    readonly Func<Vector3, float> face;
-    readonly bool[] gone;
-    float small;
+    readonly IRockBody body;
 
-    public RockSkin(RockTree tree, bool[] gone, Func<Vector3, float> face)
+    public RockSkin(IRockBody body) => this.body = body;
+
+    public RockSkin(RockTree tree, bool[] gone, Func<Vector3, float> face) : this(new BrokenBody(tree, gone, face))
     {
-        this.tree = tree;
-        this.gone = gone;
-        this.face = face;
     }
 
-    public bool Solid(Vector3 p) => face(p) < 0f && (gone == null || !gone[tree.LeafAt(p)]);
+    public bool Solid(Vector3 p) => body.Solid(p);
 
-    public Vector3 Slope(Vector3 p)
-    {
-        const float e = 0.06f;
-        return new Vector3(face(p + Vector3.right * e) - face(p - Vector3.right * e), face(p + Vector3.up * e) - face(p - Vector3.up * e), face(p + Vector3.forward * e) - face(p - Vector3.forward * e)).normalized;
-    }
+    public Vector3 Slope(Vector3 p) => body.Slope(p);
 
     public void Cross(Vector3 rock, Vector3 air, out Vector3 at, out Vector3 n, int halves = 9)
     {
         for (int k = 0; k < halves; k++)
         {
             var half = (rock + air) * 0.5f;
-            if (Solid(half)) rock = half;
+            if (body.Solid(half)) rock = half;
             else air = half;
         }
         at = (rock + air) * 0.5f;
-        if (tree != null && tree.LeafAt(rock) != tree.LeafAt(air))
-        {
-            if ((gone == null || !gone[tree.LeafAt(air)]) && face(air) < small)
-            {
-                n = Slope(rock);
-                return;
-            }
-            var cut = tree.Between(rock, air);
-            n = Vector3.Dot(cut.n, air - rock) >= 0f ? cut.n : -cut.n;
-            return;
-        }
-        n = Slope(at);
+        n = body.Side(rock, air, at);
     }
 
-    public RockSkin Made(Vector3 lo, Vector3 hi, float step)
+    public RockSkin Made(Vector3 lo, Vector3 hi, float step, Func<Vector3, bool> own = null)
     {
         const int B = 8;
-        small = 0.45f * step;
+        body.Grid(step);
         int nx = Mathf.CeilToInt((hi.x - lo.x) / step / B), ny = Mathf.CeilToInt((hi.y - lo.y) / step / B), nz = Mathf.CeilToInt((hi.z - lo.z) / step / B);
         float wide = B * step, reach = wide * 0.87f;
         var active = new ConcurrentBag<int>();
@@ -66,16 +47,7 @@ public sealed class RockSkin
                 for (int i = 0; i < nx; i++)
                 {
                     var c = lo + new Vector3((i + 0.5f) * wide, (j + 0.5f) * wide, (k + 0.5f) * wide);
-                    float f = face(c);
-                    if (f > reach * 1.6f + 0.8f) continue;
-                    if (f < -(reach * 1.6f + 0.8f))
-                    {
-                        if (gone == null || f < -900f) continue;
-                        bool any = false;
-                        for (int t = 0; t < 27 && !any; t++) any = gone[tree.LeafAt(c + new Vector3(t % 3 - 1, t / 3 % 3 - 1, t / 9 - 1) * (wide * 0.5f))];
-                        if (!any) continue;
-                    }
-                    active.Add((k * ny + j) * nx + i);
+                    if (body.Near(c, reach)) active.Add((k * ny + j) * nx + i);
                 }
         });
         const int S = B + 1;
@@ -177,6 +149,7 @@ public sealed class RockSkin
                     {
                         bool here = s[(z * S + y) * S + x];
                         int gx = i + x, gy = j + y, gz = k + z;
+                        if (own != null && !own(lo + new Vector3(gx * step, gy * step, gz * step))) continue;
                         if (here != s[(z * S + y) * S + x + 1]) Quad(here, Point(gx, gy - 1, gz - 1), Point(gx, gy, gz - 1), Point(gx, gy, gz), Point(gx, gy - 1, gz));
                         if (here != s[(z * S + y + 1) * S + x]) Quad(here, Point(gx - 1, gy, gz - 1), Point(gx - 1, gy, gz), Point(gx, gy, gz), Point(gx, gy, gz - 1));
                         if (here != s[((z + 1) * S + y) * S + x]) Quad(here, Point(gx - 1, gy - 1, gz), Point(gx, gy - 1, gz), Point(gx, gy, gz), Point(gx - 1, gy, gz));

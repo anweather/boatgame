@@ -8,7 +8,7 @@ using UnityEngine;
 
 public sealed class LandDrawn
 {
-    public const float Ground = 0f, Leaf = 1f, Plain = 2f, Falling = 3f, Water = 4f, Bare = 5f, Mist = 6f, Smoke = 7f, Flame = 8f;
+    public const float Ground = 0f, Leaf = 1f, Plain = 2f, Falling = 3f, Water = 4f, Bare = 5f, Mist = 6f, Smoke = 7f, Flame = 8f, Rock = 9f;
     public static readonly Vector2 Centre = new(30000f, 9000f);
     const int BedCells = 600;
 
@@ -17,6 +17,8 @@ public sealed class LandDrawn
     readonly Vector2 flat, toward;
     readonly bool peopled, ship;
     readonly DoorHome lived;
+    readonly DoorRock rock;
+    readonly int rockLevel = -1;
     readonly float high;
     Vector3 fire;
     readonly List<float> vertices = new();
@@ -37,8 +39,16 @@ public sealed class LandDrawn
         peopled = with.Contains("people");
         ship = with.Contains("ship");
         lived = DoorHome.Of(land, with);
+        foreach (var word in with.Split(' '))
+            if (word.StartsWith("rock:"))
+            {
+                var n = word.Substring(5).Split(',');
+                rock = DoorRock.Read(n[0]);
+                if (n.Length > 1) rockLevel = int.Parse(n[1], CultureInfo.InvariantCulture);
+            }
         Grounds();
-        Vault();
+        if (rock == null) Vault();
+        else Rocks();
         Waters();
         Grows();
         if (ship) Ship(with);
@@ -98,9 +108,46 @@ public sealed class LandDrawn
         return Mathf.Clamp(Four(Row(-1), Row(0), Row(1), Row(2), v), low - over, high + over);
     }
 
+    bool Rocky(Vector2 p) => rock != null && rock.Ground(p, out _, out bool rocky) && rocky;
+
+    void Rocks()
+    {
+        var clock = 0;
+        void Put(DoorRockSkin skin)
+        {
+            var shell = DoorRock.Shell(skin);
+            int first = vertices.Count / 8;
+            for (int k = 0; k < shell.vertices.Length; k++) Vertex(shell.vertices[k], shell.normals[k], shell.marks[k] + 0.9f * shell.open[k] / 255f, Rock);
+            foreach (int t in shell.triangles) triangles.Add((uint)(first + t));
+            foreach (int t in shell.curtain) triangles.Add((uint)(first + t));
+            clock += skin.Faces;
+        }
+        if (rockLevel == DoorRock.Levels || rockLevel < 0 && rock.FarOnly(eye)) Put(rock.far);
+        else
+            foreach (var c in rock.cubes)
+            {
+                int level = rockLevel >= 0 ? rockLevel : DoorRock.LevelAt(c, eye);
+                if (c.levels[level].Faces > 0) Put(c.levels[level]);
+            }
+        Console.WriteLine($"rock: {clock} faces");
+        foreach (var s in rock.stones)
+        {
+            if (!DoorRock.Shows(s, eye)) continue;
+            var corners = rock.shapes[s.shape];
+            var faces = rock.shapeFaces[s.shape];
+            float look = (s.fresh ? 3 : 0) + 4 * (int)(7.9f * Shaping.Unit(Mathf.RoundToInt(s.at.x * 9f), Mathf.RoundToInt(s.at.z * 9f), 1211)) + 0.72f;
+            for (int t = 0; t < faces.Length; t += 3)
+            {
+                Vector3 a = s.at + s.turn * corners[faces[t]] * s.size, b = s.at + s.turn * corners[faces[t + 1]] * s.size, c = s.at + s.turn * corners[faces[t + 2]] * s.size, n = Vector3.Cross(b - a, c - a).normalized;
+                Face(Vertex(a, n, look, Rock), Vertex(b, n, look, Rock), Vertex(c, n, look, Rock));
+            }
+        }
+    }
+
     float Drawn(Vector2 p, float step)
     {
         float h = Smooth(land, p);
+        if (rock != null && rock.Ground(p, out float changed, out _)) return changed;
         if (lived != null && lived.Laid(p, out float floor)) return floor;
         if (step > 2.5f) return h;
         float slope = land.Slope(p), stony = Shaping.Between(0.7f, 1.5f, slope);
@@ -140,6 +187,7 @@ public sealed class LandDrawn
                     var middle = new Vector2((i0 + i + 0.5f) * step, (j0 + j + 0.5f) * step);
                     float off = (middle - flat).magnitude;
                     if (off < from || off > to) continue;
+                    if (rock != null && Rocky(new Vector2(i0 + i, j0 + j) * step) && Rocky(new Vector2(i0 + i + 1, j0 + j) * step) && Rocky(new Vector2(i0 + i, j0 + j + 1) * step) && Rocky(new Vector2(i0 + i + 1, j0 + j + 1) * step)) continue;
                     int a = At(i, j), b = At(i + 1, j), c = At(i, j + 1), d2 = At(i + 1, j + 1);
                     if (Mathf.Abs(h[k] - h[k + wide + 1]) < Mathf.Abs(h[k + 1] - h[k + wide]))
                     {
@@ -300,14 +348,25 @@ public sealed class LandDrawn
         foreach (var g in land.Key == "door" ? DoorHome.Grows(land, lived) : Woods.Of(land))
         {
             var p = new Vector2(g.foot.x, g.foot.z);
-            if (!Shown(p, 20f)) continue;
+            if (!Shown(p, 20f) || Rocky(p)) continue;
             float off = (g.foot - eye).magnitude, far = off / Mathf.Max(g.high, 3f);
             if (off < 2.2f + 0.12f * g.high) continue;
             Put(Shapes.Of(g.plant, g.shape, far < (g.plant == Plant.Palm ? 7f : 10f) ? 0 : far < 45f ? 1 : 2), g.foot, g.high, g.turn, g.tone, g.plant == Plant.Stone ? land.Stone : Leafed(g.plant));
         }
+        if (rock != null)
+            foreach (var (at, room) in rock.Ledges())
+            {
+                float u = Shaping.Unit(Mathf.RoundToInt(at.x * 7f), Mathf.RoundToInt(at.z * 7f), 1221), v = Shaping.Unit(Mathf.RoundToInt(at.x * 7f), Mathf.RoundToInt(at.y * 7f), 1222), off = (at - eye).magnitude;
+                float green = Shaping.Rough(new Vector2(at.x + at.y, at.z), 60f, 2, 1223) + 0.2f;
+                if (u > green * Mathf.Min(1f, room / 9f) * (at.y > 60f ? 0.9f : 0.6f) || !Shown(new Vector2(at.x, at.z), 20f) || land.Vaulted(new Vector2(at.x, at.z), out _, out _) && at.y > 120f) continue;
+                bool tree = room > 26f && v < 0.5f;
+                float high = tree ? 6f + 5f * u + 4f * v : 0.7f + 1.5f * v;
+                var plant = tree ? Plant.Broadleaf : Plant.Bush;
+                Put(Shapes.Of(plant, 0, off < 60f ? 0 : off < 300f ? 1 : 2), at - Vector3.up * 0.15f, high, u * 40f, 0.75f + 0.4f * v, Leafed(plant));
+            }
         if (eye.y > 60f + land.Height(flat) || (flat.magnitude > SongIsland.HalfSide)) return;
         foreach (var g in Woods.Under(land, flat, toward))
-            if (lived == null || lived.Wild(new Vector2(g.foot.x, g.foot.z))) Put(Shapes.Of(g.plant, g.shape, (g.foot - eye).magnitude < 34f ? 0 : 1), g.foot, g.high, g.turn, g.tone, Leafed(g.plant));
+            if (!Rocky(new Vector2(g.foot.x, g.foot.z)) && (lived == null || lived.Wild(new Vector2(g.foot.x, g.foot.z)))) Put(Shapes.Of(g.plant, g.shape, (g.foot - eye).magnitude < 34f ? 0 : 1), g.foot, g.high, g.turn, g.tone, Leafed(g.plant));
         Blades();
     }
 
@@ -329,6 +388,7 @@ public sealed class LandDrawn
                 var p = new Vector2(Mathf.Round(flat.x / 0.17f) + i + Shaping.Unit(i + (int)flat.x * 6, j, 701), Mathf.Round(flat.y / 0.17f) + j + Shaping.Unit(i, j + (int)flat.y * 6, 702)) * 0.17f;
                 float off = (p - flat).magnitude;
                 if (off < 0.8f || off > Reach || Shaping.Unit(i, j, 703) < off / Reach * 1.05f - 0.05f || !Shown(p, -150f)) continue;
+                if (Rocky(p)) continue;
                 bool vault = land.Vaulted(p, out _, out float over);
                 float h = vault ? over : Drawn(p, 0.25f);
                 if (h < 2.2f || land.WaterOff(p) < 0.4f || lived != null && lived.scene.Trodden(p) > 0.35f + 0.5f * Shaping.Unit(i, j, 711)) continue;
