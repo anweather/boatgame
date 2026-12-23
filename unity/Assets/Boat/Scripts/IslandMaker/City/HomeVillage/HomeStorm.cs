@@ -50,9 +50,13 @@ public sealed class HomeStorm
     public static readonly HomeStorm Calm = new(float.NegativeInfinity, 1f);
 
     public readonly float since, lasts;
+    readonly Func<string, float> takenIn;
 
-    public HomeStorm(float since, float lasts)
+    public static HomeStorm Shower(Func<string, float> takenIn) => new(float.NegativeInfinity, 1f, takenIn);
+
+    public HomeStorm(float since, float lasts, Func<string, float> takenIn = null)
     {
+        this.takenIn = takenIn;
         this.since = since;
         this.lasts = lasts;
     }
@@ -93,7 +97,8 @@ public sealed class HomeStorm
 
     public float Put(string id)
     {
-        if (!Any || !ById.TryGetValue(id, out var d)) return 0f;
+        if (!Any) return takenIn?.Invoke(id) ?? 0f;
+        if (!ById.TryGetValue(id, out var d)) return 0f;
         if (After >= 0f && d.back != null) return 1f - Mathf.Clamp01((After - d.back.from) / Mathf.Max(0.01f, d.back.to - d.back.from));
         if (d.put == null) return since >= 0f ? 1f : 0f;
         return Mathf.Clamp01((d.put.from - Before) / Mathf.Max(0.01f, d.put.from - d.put.to));

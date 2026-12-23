@@ -93,7 +93,7 @@ public static class PersonActs
         Hand("a cup in the hand", HandJob.Cup, PersonThing.Cup, on: new[] { St, Se });
         Hand("on a swing", HandJob.Ropes, look: FaceShape.Laugh, much: 0.7f, on: new[] { Se });
         Hand("pushing a swing", HandJob.Push, seconds: 2.6f, look: FaceShape.Laugh, much: 0.6f, on: new[] { St });
-        Hand("a lamp lifted", HandJob.Lamp, PersonThing.Lamp, look: FaceShape.Squint, much: 0.25f, on: new[] { St });
+        Hand("a lamp lifted", HandJob.Lamp, PersonThing.Lamp, seconds: 2.4f, look: FaceShape.Squint, much: 0.25f, on: new[] { St });
         Hand("hanging fish", HandJob.Hang, PersonThing.Fish, seconds: 5f, work: true, on: new[] { St });
         Hand("picking fruit", HandJob.Hang, seconds: 4f, work: true, on: new[] { St });
         Hand("hanging mats", HandJob.Mat, PersonThing.Leaf, seconds: 5f, work: true, on: new[] { St });

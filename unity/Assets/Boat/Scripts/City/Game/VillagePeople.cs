@@ -20,6 +20,15 @@ public class VillagePeople : MonoBehaviour
 
     public int shownWhole, shownBaked, shownPlain;
 
+    public static (LiveVillage alive, float t) Home { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Forget() => Home = default;
+
+    protected virtual bool IsHome => true;
+
+    protected virtual HomeStormDue DueNow(int world, int day, double now, PaceSettings pace, bool boatOut) => VillageStormWatch.Due(world, day, now, pace, boatOut);
+
     sealed class Made
     {
         public LiveVillage alive;
@@ -57,6 +66,7 @@ public class VillagePeople : MonoBehaviour
     readonly List<float> metres = new();
     readonly HashSet<int> wasWhole = new();
     readonly Dictionary<int, PersonPose> laid = new();
+    float spoken;
     readonly WayPlayersNear near = new();
     float last = float.NaN;
     bool makesWay;
@@ -70,13 +80,14 @@ public class VillagePeople : MonoBehaviour
             enabled = false;
             return;
         }
-        makesWay = CommandLine.Has(PeopleMakeWay.Flag);
+        makesWay = CommandLine.Has(PeopleMakeWay.Flag) || VillageDay.On;
         centre = Middle;
         seed = Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
     }
 
     void OnDestroy()
     {
+        if (IsHome) Home = default;
         made?.talk?.Dispose();
         drawn?.Dispose();
         foreach (var b in bodiesNear.Values) b.Dispose();
@@ -86,7 +97,7 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual bool Wanted => CommandLine.Has(PeoplePicked.Flag) && HomeVillageLaid.Made;
 
-    protected virtual LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names) => HomeVillageAlive.Of(IslandPlan.Home(world), people, frames, day, sky, names);
+    protected virtual LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names, HomeStormDue due) => HomeVillageAlive.Of(IslandPlan.Home(world), people, frames, day, VillageDay.On ? VillageDay.Dry(sky) : sky, names, due);
 
     protected virtual bool Talks => CommandLine.Has(VillageTalk.Flag);
 
@@ -133,26 +144,62 @@ public class VillagePeople : MonoBehaviour
         var sky = Weather?.Invoke(day);
         bool talks = Talks;
         var pace = Pace.Settings;
+        var storm = due;
+        bool weather = VillageDay.On;
+        var place = World.Of(own ? made.alive.middle : Middle);
         var names = talks ? PlacesTold.NameOf : null;
         Made Make()
         {
             if (talks) sky ??= TalkTowns.SkyOf(world, World.Of(HomeVillageLaid.PlanOf(IslandPlan.Home(world)).site.middle), day, TalkSettings.Default, pace);
             if (was != null)
             {
-                var again = Living(world, was.rows, own ? was.alive.life.Frames : PersonFrame.Read(frames), day, sky, names);
-                return Ways(ways, own ? was.ground : null, new Made { alive = again, far = was.far, near = was.near, bakes = Baked(was.bakes, again, was.acting), acting = was.acting, rows = was.rows, day = day });
+                var again = Living(world, was.rows, own ? was.alive.life.Frames : PersonFrame.Read(frames), day, sky, names, storm);
+                return Weathered(world, day, pace, weather, Ways(ways, own ? was.ground : null, new Made { alive = again, far = was.far, near = was.near, bakes = Baked(was.bakes, again, was.acting), acting = was.acting, rows = was.rows, day = day }));
             }
             var all = new PersonMoves();
             foreach (var (name, data) in m) all.Add(name, data);
             var o = new Made { rows = new PeopleRows(people, pictures), acting = new PersonActing(all), far = new(), near = new(), bakes = new(), day = day };
             foreach (var (name, data) in c) o.far[name] = new PersonShape(name, data);
             foreach (var (name, data) in w) o.near[name] = new PersonShape(name, data);
-            o.alive = Living(world, o.rows, PersonFrame.Read(frames), day, sky, names);
+            o.alive = Living(world, o.rows, PersonFrame.Read(frames), day, sky, names, storm);
             foreach (var p in o.alive.life.people)
                 if (!o.bakes.ContainsKey(p.row.model)) o.bakes[p.row.model] = new CrowdBake(p.frame, o.acting);
-            return Ways(ways, null, o);
+            return Weathered(world, day, pace, weather, Ways(ways, null, o));
         }
         making = Shares ? LowWork.Run(Make) : Task.Run(Make);
+    }
+
+    static Made Weathered(int world, int day, PaceSettings pace, bool on, Made o)
+    {
+        if (!on) return o;
+        VillageDay.Lay(o.alive, VillageSky.Of(world, World.Of(o.alive.middle), day, TalkSettings.Default, pace), o.ground);
+        return o;
+    }
+
+    HomeStormDue due;
+    Task<HomeStormDue> asking;
+    float nextAsk;
+    const float AsksEvery = 20f;
+
+    void Storms(double world, int day)
+    {
+        if (!VillageDay.On || !IsHome) return;
+        if (asking is { IsCompleted: true })
+        {
+            if (asking.Exception != null) Debug.LogException(asking.Exception);
+            else if (making == null && asking.Result is { } comes != (due != null))
+            {
+                due = asking.Result;
+                Begin(day);
+            }
+            asking = null;
+        }
+        if (asking != null || !GameClock.Reached(nextAsk)) return;
+        nextAsk = GameClock.Next(AsksEvery);
+        var pace = Pace.Settings;
+        int of = seed;
+        bool boatOut = VillageStormWatch.BoatOut(made.alive);
+        asking = LowWork.Run(() => DueNow(of, day, world, pace, boatOut));
     }
 
     static Made Ways(bool on, WayGround ground, Made o)
@@ -227,7 +274,13 @@ public class VillagePeople : MonoBehaviour
         var eye = cam.transform.position;
         float t = made.alive.SecondsAt(Hour(world));
         Before(made.alive, t);
+        if (IsHome) Home = (made.alive, t);
+        Storms(world, day);
         Everybody(eye, t);
+        if (made.talk != null && made.alive.weather != null)
+            foreach (var (at, who, words) in made.alive.weather.rain.said)
+                if (at <= t && at > spoken && t - at < 2f) made.talk.Aside(who, words, t, eye);
+        spoken = t;
         made.talk?.Step(t, eye, cam.transform.forward);
     }
 

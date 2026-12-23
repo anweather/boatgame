@@ -6,9 +6,9 @@ using Object = UnityEngine.Object;
 // The home village made again (D56, docs/design/studies/home-village-made/), drawn in play in place of the houses of C149 behind -home-village-made: its ten buildings and what stands between them, each from its own recipe (HomeVillageMade), its lamps (HomeVillageLamps), and from afar the recipes' own blocks, but for the great tree, whose plain crown is drawn. What the village itself makes for hands to use stays the game's own and its recipes are left out (KeptByTheVillage); the old houses stay as walls and floors nobody sees, so doors, beds and fires are where play has them.
 public static class HomeVillageMadeShown
 {
-    public static readonly HashSet<string> KeptByTheVillage = new() { "dock", "round the fire", "canoe yard" };
+    public static HashSet<string> KeptByTheVillage => HomeVillageParts.KeptByTheVillage;
     const string TheTree = "flame tree";
-    public static readonly HashSet<string> Stopping = new() { TheTree, "canoe gate", "sail walk" };
+    public static HashSet<string> Stopping => HomeVillageParts.Stopping;
 
     public static bool On => HomeVillageLaid.Made;
 
@@ -25,29 +25,37 @@ public static class HomeVillageMadeShown
             foreach (var g in recipe.glows)
                 if (g.look == CityLooks.Glow) lamps.Add((corner + way * g.at, g.size.x));
         }
+        var parts = VillageDay.On ? new HomeVillageParts(plan, true) : null;
+        var times = new Dictionary<string, int>();
         foreach (var b in made.buildings)
         {
+            bool changes = parts != null && parts.changes.Contains("house " + b.seed);
             var recipe = SettlementKinds.Make(b, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z))));
             var at = CottageDress.Corner(b);
             var corner = new Vector3(at.x, b.floor, at.y);
             var way = Quaternion.Euler(0f, b.Turn, 0f);
-            (b.kit == HomeVillageKit.Sails ? stops : homes).Add(recipe, corner, way, b.mirrored);
+            if (!changes) (b.kit == HomeVillageKit.Sails ? stops : homes).Add(recipe, corner, way, b.mirrored);
             if (b.seed < 0 || !plan.huts[b.seed].Round) far.AddBlock(recipe, corner, way, b.mirrored);
             Lit(recipe, corner, way);
         }
         foreach (var (recipe, corner, turn) in made.pieces)
         {
+            times.TryGetValue(recipe.type, out int nth);
+            times[recipe.type] = nth + 1;
             if (KeptByTheVillage.Contains(recipe.type)) continue;
             var way = Quaternion.Euler(0f, turn, 0f);
-            (Stopping.Contains(recipe.type) ? stops : between).Add(recipe, corner, way);
+            if (parts == null || !parts.changes.Contains(recipe.type + " " + nth)) (Stopping.Contains(recipe.type) ? stops : between).Add(recipe, corner, way);
             if (recipe.type == TheTree) farTree.Add(recipe, corner, way);
             else if (recipe.block.Count > 0) far.AddBlock(recipe, corner, way);
             Lit(recipe, corner, way);
         }
+        var gong = HomeVillageWorks.TheGong(plan);
+        between.Add(gong.recipe, gong.corner, Quaternion.Euler(0f, gong.turn, 0f));
         HomeVillageLamps.Hang(root, lamps);
         KitDrawn.Draw(root, "Homes made again", homes, false);
         KitDrawn.Draw(root, "Between the homes", between, false);
         KitDrawn.Draw(root, "The tree, the gate, the sail walk and the sail house", stops, true);
+        if (parts != null) HomeVillageWeatherShown.Begin(root, plan, parts);
         foreach (var skin in far.skins) Farther(farther, skin);
         foreach (var skin in farTree.skins) Farther(farther, skin);
     }

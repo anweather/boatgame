@@ -15,9 +15,66 @@ public sealed class HomeVillageAlive : LiveVillage
 
     DaySky sky;
 
-    public override WayGround WaysGround() => TownWayGround.OfHome(plan, 0f);
+    HomeStormDue due;
 
-    public bool WetAt(float hour) => sky != null && sky.At(hour) is TalkSign.Rain or TalkSign.Storm;
+    public override HomeStormDue Due => due;
+
+    public override IReadOnlyList<Vector2> Line(Vector2 a, Vector2 b) => crowd.folk.routes.Walk(a, b, true);
+
+    public override float High(Vector2 p) => Ground(plan, p) + Lifted;
+
+    public override Vector2 DoorOf(int who) => crowd.folk.people[who].home.door;
+
+    public override bool Walled(Vector2 p) => plan.huts.Exists(h => h.Outside(p) < 0.35f);
+
+    public override IReadOnlyList<int> LovesRain => new[] { HomeCast.Vikir, HomeCast.Pogok, HomeCast.Kal, HomeCast.Kemu };
+
+    public override IEnumerable<VillageRain.Roof> Roofs() => HomeVillageRoofs.Of(plan);
+
+    VillageTask Task(int who, string id, float u, float v, float turn, string does, string carries, Posture posture = Posture.Stand) => new()
+    {
+        who = who, id = id, at = plan.site.At(u, v), heading = HomeVillageSite.Compass(turn + plan.site.Facing), does = does, carries = carries, posture = posture,
+    };
+
+    List<VillageTask> tasks;
+
+    public const string LidWords = "Let it shout. I have a lid.";
+
+    public override List<VillageTask> RainTasks
+    {
+        get
+        {
+            if (tasks != null) return tasks;
+            var lid = Task(HomeCast.Ratasen, HomeStorm.Fire, 0.4f, -2f, 350f, "covering the fire", "walking", Posture.Squat);
+            (lid.seconds, lid.backSeconds, lid.backAfter, lid.says) = (7f, 6f, 6f, LidWords);
+            return tasks = new List<VillageTask>
+            {
+                lid,
+                Task(HomeCast.Nel, HomeStorm.Mats, 3.2f, -3f, 330f, "digging", "carrying a bundle", Posture.Squat),
+                Task(HomeCast.Viri, HomeStorm.Washing, 14f, 10.5f, 180f, "taking down", "carrying a bundle"),
+                Task(HomeCast.Loth, HomeStorm.FlaxHung, -4.8f, 31.6f, 90f, "taking down", "carrying a bundle"),
+                Task(HomeCast.Moralik, HomeStorm.FishRacks, -9f, 19.4f, 0f, "hanging fish", "carrying a basket"),
+            };
+        }
+    }
+
+    public override VillageWatch FogWatch
+    {
+        get
+        {
+            var foot = plan.site.BellFoot;
+            var at = foot - plan.site.Side * 0.62f - plan.site.toSea * 0.35f;
+            return new VillageWatch { who = new[] { HomeCast.Rar, HomeCast.Niloth }, at = at, heading = plan.site.toSea, bell = new Vector3(foot.x, High(foot) + 1.4f, foot.y) };
+        }
+    }
+
+    public override WayGround WaysGround()
+    {
+        HomeVillageMade.Handed(plan);
+        return TownWayGround.OfHome(plan, 0f);
+    }
+
+    public bool WetAt(float hour) => weather != null && weather.sky.Wet(SecondsAt(hour)) || sky != null && sky.At(hour) is TalkSign.Rain or TalkSign.Storm;
 
     HomeVillageAlive(HomeVillagePlan plan, CityCrowd crowd, VillageLife life, int day)
     {
@@ -100,7 +157,7 @@ public sealed class HomeVillageAlive : LiveVillage
             folk?.Ready(one, door);
             people.Add(one);
         }
-        return new HomeVillageAlive(plan, crowd, new VillageLife(plan.site.seed, people), day) { sky = sky, late = folk?.late ?? new List<string>() };
+        return new HomeVillageAlive(plan, crowd, new VillageLife(plan.site.seed, people), day) { sky = sky, due = due, late = folk?.late ?? new List<string>() };
     }
 
     public static float Ground(HomeVillagePlan plan, Vector2 p)

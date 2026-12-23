@@ -219,16 +219,7 @@ public sealed class HomeVillageWorks : VillageLayer
                     r.Add(SolidShape.Round, p.kind == HomePieceKind.GamePost ? CityLooks.Indigo : CityLooks.FlameDeep, foot + Vector3.up * 1.25f, new Vector3(0.22f, 0.2f, 0.22f), Quaternion.identity);
                     if (p.kind == HomePieceKind.RaceStake) StiltParts.Hung(r, foot + new Vector3(0.1f, 1.95f, 0f), foot + new Vector3(0.62f, 1.9f, 0f), 0.35f, CityLooks.FlameDeep, 4, 0.03f, 3);
                     break;
-                case HomePieceKind.Gong:
-                    foreach (float z in new[] { -0.56f, 0.56f }) KitParts.Post(r, CityLooks.DarkWood, foot + new Vector3(0f, -0.3f, z), 2.35f, 0.15f);
-                    HomeParts.Bar(r, CityLooks.DarkWood, foot + new Vector3(0f, 2f, -0.68f), foot + new Vector3(0f, 2f, 0.68f), 0.13f);
-                    r.Handled(HandWords.Gong, () =>
-                    {
-                        r.Add(SolidShape.Smooth, CityLooks.GourdSkin, foot + new Vector3(0f, 1.25f, 0f), new Vector3(0.95f, 0.07f, 0.95f), Quaternion.Euler(0f, 0f, 90f));
-                        r.Add(SolidShape.Dome, CityLooks.GourdSkin, foot + new Vector3(0.03f, 1.25f, 0f), new Vector3(0.34f, 0.1f, 0.34f), Quaternion.Euler(0f, 0f, -90f));
-                    });
-                    foreach (float z in new[] { -0.3f, 0.3f }) HomeParts.Bar(r, CityLooks.Rope, foot + new Vector3(0f, 1.98f, z), foot + new Vector3(0f, 1.6f, z), 0.03f, SolidShape.Box);
-                    break;
+                case HomePieceKind.Gong: Gong(r, foot); break;
                 case HomePieceKind.TorchRack:
                     foreach (float x in new[] { -1f, 1f }) KitParts.Post(r, CityLooks.Drift, foot + new Vector3(x, -0.2f, 0f), 1.15f, 0.1f);
                     foreach (float y in new[] { 0.45f, 0.85f }) HomeParts.Bar(r, CityLooks.Drift, foot + new Vector3(-1.1f, y, 0f), foot + new Vector3(1.1f, y, 0f), 0.07f);
@@ -259,6 +250,33 @@ public sealed class HomeVillageWorks : VillageLayer
                 case HomePieceKind.CanoeYard: Yard(foot, at); break;
             }
         }
+    }
+
+    static void Gong(KitRecipe r, Vector3 foot)
+    {
+        foreach (float z in new[] { -0.56f, 0.56f }) KitParts.Post(r, CityLooks.DarkWood, foot + new Vector3(0f, -0.3f, z), 2.35f, 0.15f);
+        HomeParts.Bar(r, CityLooks.DarkWood, foot + new Vector3(0f, 2f, -0.68f), foot + new Vector3(0f, 2f, 0.68f), 0.13f);
+        r.Handled(HandWords.Gong, () =>
+        {
+            r.Add(SolidShape.Smooth, CityLooks.GourdSkin, foot + new Vector3(0f, 1.25f, 0f), new Vector3(0.95f, 0.07f, 0.95f), Quaternion.Euler(0f, 0f, 90f));
+            r.Add(SolidShape.Dome, CityLooks.GourdSkin, foot + new Vector3(0.03f, 1.25f, 0f), new Vector3(0.34f, 0.1f, 0.34f), Quaternion.Euler(0f, 0f, -90f));
+        });
+        foreach (float z in new[] { -0.3f, 0.3f }) HomeParts.Bar(r, CityLooks.Rope, foot + new Vector3(0f, 1.98f, z), foot + new Vector3(0f, 1.6f, z), 0.03f, SolidShape.Box);
+    }
+
+    public static (KitRecipe recipe, Vector3 corner, float turn) TheGong(HomeVillagePlan plan)
+    {
+        var w = new HomeVillageWorks(plan, null);
+        var at = w.L(plan.Piece(HomePieceKind.Gong).at);
+        Gong(w.New("the gong"), w.G(at.x, at.y));
+        return w.all[0];
+    }
+
+    public static (KitRecipe recipe, Vector3 corner, float turn) TheLid(HomeVillagePlan plan)
+    {
+        var w = new HomeVillageWorks(plan, null);
+        w.Covered(w.New("the fire's lid"), new Vector3(0f, w.H(0f, 0f), 0f));
+        return w.all[0];
     }
 
     void Yard(Vector3 foot, Vector2 at)

@@ -18,7 +18,7 @@ public static class TownWayGround
         return Of(HomeVillageMade.Settlement(plan), plan.Ground, lines, (x, z) => HomeVillageAlive.Ground(plan, new Vector2(x, z)), water);
     }
 
-    public static WayGround Of(SettlementPlan plan, Func<float, float, float> height, IReadOnlyList<(Vector2[] line, float half)> ways, Func<float, float, float> floor, float water)
+    public static WayGround Of(SettlementPlan plan, Func<float, float, float> height, IReadOnlyList<(Vector2[] line, float half)> ways, Func<float, float, float> floor, float water, Vector2 shift = default)
     {
         var floors = new Dictionary<(int x, int z), float>();
         var starts = new List<(int x, int z)>();
@@ -44,7 +44,7 @@ public static class TownWayGround
         Parallel.For(0, cells.Length, i => highs[i] = floor((cells[i].x + 0.5f) * Cell, (cells[i].z + 0.5f) * Cell));
         for (int i = 0; i < cells.Length; i++) floors[cells[i]] = highs[i];
         var shut = new HashSet<(int x, int z)>();
-        foreach (var v in Drawn(plan, height)) Shuts(v, floors, shut);
+        foreach (var v in Drawn(plan, height, shift)) Shuts(v, floors, shut);
         var stood = new Dictionary<(int x, int z), float>();
         var open = new Queue<(int x, int z)>();
         bool Free((int x, int z) c, out float y) => floors.TryGetValue(c, out y) && y > water + OverWater && !shut.Contains(c);
@@ -66,13 +66,14 @@ public static class TownWayGround
 
     static (int x, int z) At(Vector2 p) => (Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.y / Cell));
 
-    static IEnumerable<List<Vector3>> Drawn(SettlementPlan plan, Func<float, float, float> height)
+    static IEnumerable<List<Vector3>> Drawn(SettlementPlan plan, Func<float, float, float> height, Vector2 shift)
     {
         var mesh = QuarterPieces.Village(plan, height);
+        var by = new Vector3(shift.x, 0f, shift.y);
         foreach (var s in mesh.skins)
         {
             var v = new List<Vector3>(s.triangles.Count);
-            foreach (int i in s.triangles) v.Add(s.vertices[i]);
+            foreach (int i in s.triangles) v.Add(s.vertices[i] + by);
             yield return v;
         }
     }

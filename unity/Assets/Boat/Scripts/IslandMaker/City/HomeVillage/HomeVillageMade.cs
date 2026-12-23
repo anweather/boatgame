@@ -20,7 +20,33 @@ public static class HomeVillageMade
 
     public static HomeVillagePlan Plan => plan ??= from?.Invoke() ?? throw new InvalidOperationException("the home village has been handed no plan: HomeIslandGround.Fill first");
 
-    public static HomeStorm Storm { get; set; } = HomeStorm.Calm;
+    static HomeStorm storm = HomeStorm.Calm;
+    [ThreadStatic] static HomeStorm here;
+
+    public static HomeStorm Storm
+    {
+        get => here ?? storm;
+        set => storm = value;
+    }
+
+    public static T In<T>(HomeStorm state, Func<T> makes)
+    {
+        var was = here;
+        here = state;
+        try
+        {
+            return makes();
+        }
+        finally
+        {
+            here = was;
+        }
+    }
+
+    public static void Handed(HomeVillagePlan p)
+    {
+        if (plan == null && from == null) plan = p;
+    }
 
     public static void Hand(Func<HomeVillagePlan> laid, ITestGround drawn)
     {

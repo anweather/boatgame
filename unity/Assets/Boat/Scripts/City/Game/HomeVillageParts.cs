@@ -1,0 +1,100 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+// The home village in parts by what the weather does to them (-village-weather): the few of its pieces and houses that a shower or a storm changes (mats taken in, washing down, walls shut, trunks on the roofs), found by making the village in the states it can be in and seeing which recipes differ, so that all the rest stays drawn once as it always was; and one part made in a state. Plain, so what changes is counted without Unity.
+public sealed class HomeVillageParts
+{
+    public struct Part
+    {
+        public string key;
+        public KitRecipe recipe;
+        public Vector3 corner;
+        public Quaternion turn;
+        public bool mirrored, stops;
+        public long sum;
+    }
+
+    public static readonly HashSet<string> KeptByTheVillage = new() { "dock", "round the fire", "canoe yard" };
+    public static readonly HashSet<string> Stopping = new() { "flame tree", "canoe gate", "sail walk" };
+
+    readonly HomeVillagePlan plan;
+    public readonly HashSet<string> changes = new();
+
+    public HomeVillageParts(HomeVillagePlan plan, bool storms)
+    {
+        this.plan = plan;
+        var calm = Made(HomeStorm.Calm).ToDictionary(p => p.key, p => p.sum);
+        var states = new List<HomeStorm> { HomeStorm.Shower(_ => 1f) };
+        if (storms) foreach (float since in new[] { -400f, -2f, 60f }) states.Add(new HomeStorm(since, 50f));
+        foreach (var state in states)
+        {
+            var then = Made(state).ToDictionary(p => p.key, p => p.sum);
+            foreach (var kv in calm)
+                if (!then.TryGetValue(kv.Key, out long sum) || sum != kv.Value) changes.Add(kv.Key);
+            foreach (var key in then.Keys)
+                if (!calm.ContainsKey(key)) changes.Add(key);
+        }
+    }
+
+    public static bool Moves(string key) => key.StartsWith("a boat before the storm") || key.StartsWith("the storm sail");
+
+    public List<Part> Made(HomeStorm state, ICollection<string> only = null) => HomeVillageMade.In(state, () => All(state, only));
+
+    List<Part> All(HomeStorm state, ICollection<string> only)
+    {
+        var all = new List<Part>();
+        var times = new Dictionary<string, int>();
+        foreach (var (recipe, corner, turn) in HomeVillageWorks.Of(plan, state))
+        {
+            times.TryGetValue(recipe.type, out int n);
+            times[recipe.type] = n + 1;
+            string key = recipe.type + " " + n;
+            if (KeptByTheVillage.Contains(recipe.type) || Moves(key) || only != null && !only.Contains(key)) continue;
+            all.Add(new Part { key = key, recipe = recipe, corner = corner, turn = Quaternion.Euler(0f, turn, 0f), stops = Stopping.Contains(recipe.type), sum = Sum(recipe) });
+        }
+        foreach (var b in HomeVillageMade.Settlement(plan).buildings)
+        {
+            string key = "house " + b.seed;
+            if (only != null && !only.Contains(key)) continue;
+            var recipe = SettlementKinds.Make(b, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z))));
+            var at = CottageDress.Corner(b);
+            all.Add(new Part { key = key, recipe = recipe, corner = new Vector3(at.x, b.floor, at.y), turn = Quaternion.Euler(0f, b.Turn, 0f), mirrored = b.mirrored, stops = b.kit == HomeVillageKit.Sails, sum = Sum(recipe) });
+        }
+        return all;
+    }
+
+    static long Sum(KitRecipe r)
+    {
+        long sum = 17;
+        void In(float v) => sum = unchecked(sum * 1000003 + Mathf.RoundToInt(v * 1000f));
+        foreach (var s in r.near)
+        {
+            In(s.at.x);
+            In(s.at.y);
+            In(s.at.z);
+            In(s.size.x + 7f * s.size.y + 13f * s.size.z);
+            sum = unchecked(sum * 31 + s.look.Length * 7 + s.look[^1]);
+        }
+        foreach (var g in r.grown)
+        {
+            sum = unchecked(sum * 31 + g.vertices.Count);
+            if (g.vertices.Count > 0) In(g.vertices[^1].x + 3f * g.vertices[^1].y);
+        }
+        return unchecked(sum * 31 + r.glows.Count);
+    }
+
+    public static string Said(HomeStorm state)
+    {
+        var said = new System.Text.StringBuilder();
+        foreach (string id in HomeStorm.Ids) said.Append((char)('a' + Mathf.FloorToInt(state.Put(id) * 12f + 1e-3f)));
+        said.Append(state.Any ? 's' : 'c').Append(state.Fallen > 0f ? 'f' : 'n');
+        return said.ToString();
+    }
+
+    public static (Vector3 at, Quaternion turn) Stood(HomeVillagePlan plan, HomeBoatNow now, float lng)
+    {
+        var p = plan.site.At(now.at.x, now.at.y);
+        return (new Vector3(p.x, Mathf.Max(-0.2f, plan.Ground(p)), p.y), Quaternion.Euler(0f, now.turn + plan.site.Facing, 0f));
+    }
+}

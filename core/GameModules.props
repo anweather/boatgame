@@ -269,6 +269,7 @@
     <GameModuleFile Include="$(Game)People/LivePause.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)People/LiveWay.cs"                                    Module="people" />
     <GameModuleFile Include="$(Game)People/MovePlayer.cs"                                 Module="people" />
+    <GameModuleFile Include="$(Game)People/NoneThrough.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/PeopleMakeWay.cs"                              Module="people" />
     <GameModuleFile Include="$(Game)People/PeoplePicked.cs"                               Module="people" />
     <GameModuleFile Include="$(Game)People/PeopleRows.cs"                                 Module="people" />
@@ -1190,6 +1191,8 @@
     <GameModuleFile Include="$(Game)City/Game/HomeStormFolk.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageAlive.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageLaid.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/HomeVillageParts.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/HomeVillageRoofs.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomesAlive.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomesCast.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomesTalk.cs"                               Module="city" />
@@ -1210,6 +1213,11 @@
     <GameModuleFile Include="$(Game)City/Game/TownGoodsTaken.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TownStruck.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TownWayGround.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/VillageDay.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/VillageFog.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/VillageLaying.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/VillageRain.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/VillageSky.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/WordsLaid.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityBlocks.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityPaving.cs"                              Module="city" />

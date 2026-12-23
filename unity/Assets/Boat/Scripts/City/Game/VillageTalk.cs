@@ -72,6 +72,14 @@ public sealed class VillageTalk
         return n;
     }
 
+    public const float AsideWithin = 14f;
+
+    public void Aside(int person, string words, float t, Vector3 eyes)
+    {
+        var n = alive.life.Now(alive.life.people[person], t);
+        if (n.seen && (n.at - eyes).magnitude < AsideWithin) shown.Aside(person, words, t, Shared.Me);
+    }
+
     public void MouthIs(int person, Vector3 at) => mouths[person] = at;
 
     Vector3 MouthOf(LiveNow n, int person) => alive.life.Middle(alive.life.people[person], n);
