@@ -843,6 +843,22 @@ public sealed class MadeIslands : IIslandSource
         world.Changed();
     }
 
+    readonly Dictionary<(int, int), KeptLand> keptLand = new();
+
+    public bool KeepFree(int worldSeed, int key, KeptLand land)
+    {
+        var w = Of(worldSeed);
+        lock (w)
+            if (w.made.ContainsKey(key) || w.settled.ContainsKey(key)) return false;
+        lock (keptLand) keptLand[(worldSeed, key)] = land;
+        return true;
+    }
+
+    KeptLand KeptLandOf(int worldSeed, int key)
+    {
+        lock (keptLand) return keptLand.TryGetValue((worldSeed, key), out var land) ? land : null;
+    }
+
     (IslandShape shape, IslandSites sites) Settle(Laid w, PlacedIsland p, out bool wasKept)
     {
         lock (w)
@@ -851,7 +867,7 @@ public sealed class MadeIslands : IIslandSource
                 wasKept = false;
                 return had;
             }
-        return IslandsKept.SettledIn(IslandsKept.Folder, IslandsKept.Fingerprint, w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), out wasKept);
+        return IslandsKept.SettledIn(IslandsKept.Folder, IslandsKept.Fingerprint, w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), out wasKept, KeptLandOf(w.seed, p.key));
     }
 
     IslandPlan Make(Laid w, PlacedIsland p)

@@ -56,6 +56,8 @@ public class FreeOfThePlanTests
         public float CapBase(IslandSeen island) => 0f;
         public Vector2 DockHead(IslandSeen island) => mound.centre + new Vector2(mound.radius, 0f);
         public Vector2 Anchor(IslandSeen island) => DockHead(island);
+        public Vector2 Village(IslandSeen island) => DockHead(island);
+        public Vector2 VillageWay(IslandSeen island) => Vector2.up;
         public IslandBounds Extent(IslandSeen island) => new(mound.centre, mound.radius, 1f, 0f, 0f, 0f, mound.peak);
         public IslandSeen Original(IslandSeen island) => island;
         public float Height(IslandSeen island, Vector2 xz) => mound.peak * (1f - (xz - mound.centre).sqrMagnitude / (mound.radius * mound.radius)) - 2f;

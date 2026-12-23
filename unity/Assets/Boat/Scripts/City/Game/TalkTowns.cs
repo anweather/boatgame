@@ -213,12 +213,12 @@ public static partial class TalkTowns
         return best;
     }
 
-    public static void Neighbours(TalkTown t, Vector2 centre, IEnumerable<(int key, string name, Vector2 centre, bool peopled)> others, int most)
+    public static void Neighbours(TalkTown t, Vector2 centre, IEnumerable<(int key, string name, Vector2 centre, bool peopled)> others, int most, int untold = Untold.None)
     {
         var all = new List<TalkNeighbour>();
         foreach (var o in others)
         {
-            if (o.key == t.place) continue;
+            if (o.key == t.place || o.key == untold) continue;
             all.Add(new TalkNeighbour { place = o.key, name = o.name, offset = World.Offset(centre, o.centre), peopled = o.peopled });
             t.names[o.key] = o.name;
         }

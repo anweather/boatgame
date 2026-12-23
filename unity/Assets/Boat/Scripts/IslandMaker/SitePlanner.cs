@@ -119,7 +119,7 @@ public static class SiteRules
 public static class SitePlanner
 {
     public const int Cells = 121;
-    public const float Tightest = 0.45f;
+    public const float Tightest = 0.45f, WorkReach = 1.6f;
     static readonly float[] Loosening = { 1f, 0.7f, Tightest };
 
     sealed class Reading
@@ -226,7 +226,7 @@ public static class SitePlanner
         foreach (var t in SiteTypes.All)
         {
             k++;
-            if (t.tier != tier || t.work == SiteWork.City || (luresOnly && !t.lure) || !t.Suits(recipe.biome, recipe.strangeness, plan.size)) continue;
+            if (t.tier != tier || t.work == SiteWork.City || (shape.kept != null && t.kind == SiteKind.Settlement) || (luresOnly && !t.lure) || !t.Suits(recipe.biome, recipe.strangeness, plan.size)) continue;
             float w = t.weight * (t.biomes.Length > 0 ? 3f : 1f);
             float u = Mathf.Max(1e-6f, Seeded.Plan(recipe.seed, 400 + saltIndex * 97 + k));
             order.Add((-Mathf.Log(u) / w, t));
@@ -263,7 +263,7 @@ public static class SitePlanner
                 int c = j * d.cells + i;
                 var at = d.At(i, j);
                 float score = Score(type.need, g, c, at);
-                if (score == float.MinValue) continue;
+                if (score == float.MinValue || (shape.kept != null && shape.kept.Touches(at, type.radius * WorkReach))) continue;
                 if (!Clear(plan, type, at, loose)) continue;
                 if (type.need != SiteNeed.Lake && shape.Water.Within(at, Stands(type))) continue;
                 if (type.radius > 15f && LandAround(shape, at, type.radius) < (type.work == SiteWork.City ? 0.6f : Wet(type.need) ? 0.3f : 0.7f)) continue;
