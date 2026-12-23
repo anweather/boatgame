@@ -237,6 +237,20 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         if (boat != null) Board(boat);
     }
 
+    public void BodyIs(int player)
+    {
+        if (robot == null) return;
+        if (!robot.AsPerson || robot.Figure == PlayerFigures.Of(player))
+        {
+            robot.Dye(player);
+            return;
+        }
+        var was = robot;
+        robot = RobotBody.Make("My body", true, player);
+        robot.gameObject.SetActive(was.gameObject.activeSelf);
+        Destroy(was.gameObject);
+    }
+
     void OnEnable()
     {
         Every<Sailor>.Join(this);

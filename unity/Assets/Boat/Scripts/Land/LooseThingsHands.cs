@@ -58,9 +58,8 @@ public partial class LooseThings
         if (mast != null) mast.CarryFor(who, holder.Eyes, holder.LookYaw);
     }
 
-    public bool HandOn(int who, int hand, Vector3 from, out Vector3 on)
+    Loose HeldOf(int who, int hand)
     {
-        on = from;
         Loose held = null;
         if (who == Me) held = mine[hand];
         if (held == null)
@@ -70,6 +69,20 @@ public partial class LooseThings
                 bool hers = x.IsTimber ? x.Who == who || x.Slot == who : x.Who == who && (x.Part || x.Hand == hand || x.Hand < 0);
                 if (hers) { held = x; break; }
             }
+        return held;
+    }
+
+    public bool HandHolds(int who, int hand, Vector3 from, out Vector3 along, out float round, out Vector3 middle)
+    {
+        var held = HeldOf(who, hand);
+        (along, round, middle) = held != null ? (held.HeldAlong, held.HeldRound, held.HeldMiddle(from)) : (Vector3.zero, 0.03f, from);
+        return held != null;
+    }
+
+    public bool HandOn(int who, int hand, Vector3 from, out Vector3 on)
+    {
+        on = from;
+        var held = HeldOf(who, hand);
         if (held != null)
         {
             on = held.IsTimber ? TimberHandOn(held, who, from) : held.HandOn(from);

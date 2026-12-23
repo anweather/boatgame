@@ -275,6 +275,7 @@ public partial class Sailor
         {
             var from = SailorSums.BodyFrom(head, turned, HangingOn != null, Swimming, Diving);
             robot.Deck = null;
+            if (HangingOn != null) for (int i = 0; i < 2; i++) robot.GraspsRung(i, turned * Vector3.right);
             if (Flying) robot.Pose(head, Body, 0f, 0f, true, pitch, null, null, FlightLaid, Rest.Pose.Up, false, true);
             else robot.Pose(from, Body, SailorDeeds.AfootPace(moving, Swimming, swimSpeed, landSpeed, RunsBy, Rest.Pace(Pose)), lowered, Swimming, HangingOn != null ? 0f : pitch, GripAfoot(0, head, turned), GripAfoot(1, head, turned), Diving ? DiveWay : (Vector3?)null, Pose, OnEdge);
         }
@@ -282,9 +283,16 @@ public partial class Sailor
 
     readonly Vector3[] handsAfoot = new Vector3[2];
 
+    Vector3? HeldAfoot(int i, Vector3 head, Quaternion turned)
+    {
+        var on = HeldOn(i, head, turned);
+        if (on.HasValue && robot != null) robot.GraspsLoose(i, LooseThings.Me, LooseGrips.From(ShoulderOf(head, turned, i), turned), on.Value);
+        return on;
+    }
+
     Vector3? GripAfoot(int i, Vector3 head, Quaternion turned) => Digging ? sandAt[i] : HangingOn != null && held[i]
         ? SailorDeeds.HangHand(HangingOn.transform.TransformPoint(HangAt), turned, i)
-        : Swimming ? null : HeldOn(i, head, turned) ?? Touching(i, head, Quaternion.Euler(0f, Body, 0f)) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f), Quaternion.Euler(pitch, yaw, 0f));
+        : Swimming ? null : HeldAfoot(i, head, turned) ?? Touching(i, head, Quaternion.Euler(0f, Body, 0f)) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f), Quaternion.Euler(pitch, yaw, 0f));
 
     sealed class OnItsFeet : WayOfBeing
     {

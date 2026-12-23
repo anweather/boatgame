@@ -154,18 +154,18 @@ public class NetHandsTest : MonoBehaviour
         {
             var o = Other();
             if (o == null || o.Robot == null) return;
-            Went(o.OnBoat != null ? o.OnBoat : raft, o.HandleIn(0) != null ? o.Robot.HandAt(0) : null, o.HandleIn(1) != null ? o.Robot.HandAt(1) : null);
+            Went(o.OnBoat != null ? o.OnBoat : raft, o.HandleIn(0) != null ? o.Robot.GripAt(0) : null, o.HandleIn(1) != null ? o.Robot.GripAt(1) : null);
             string held = Holding(o.HandleIn(0), o.HandleIn(1));
             if (held == "nothing" || GameClock.Now < nextLog) return;
             nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
-            Log("host", held, Gap(o.HandleIn(0), o.Robot.HandAt(0)), Gap(o.HandleIn(1), o.Robot.HandAt(1)), Going() + Reached(o.Robot, o.HandleIn(0), o.HandleIn(1)));
+            Log("host", held, Gap(o.HandleIn(0), o.Robot.GripAt(0)), Gap(o.HandleIn(1), o.Robot.GripAt(1)), Going() + Reached(o.Robot, o.HandleIn(0), o.HandleIn(1)));
             return;
         }
         if (s.Robot == null) return;
-        Went(s.boat != null ? s.boat : raft, s.Holding[0] != null ? s.Robot.HandAt(0) : null, s.Holding[1] != null ? s.Robot.HandAt(1) : null);
+        Went(s.boat != null ? s.boat : raft, s.Holding[0] != null ? s.Robot.GripAt(0) : null, s.Holding[1] != null ? s.Robot.GripAt(1) : null);
         if (GameClock.Now < nextLog || s.Holding[0] == null && s.Holding[1] == null) return;
         nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
-        Log("joiner", Holding(s.Holding[0], s.Holding[1]), Gap(s.Holding[0], s.Robot.HandAt(0)), Gap(s.Holding[1], s.Robot.HandAt(1)), Going() + Reached(s.Robot, s.Holding[0], s.Holding[1]));
+        Log("joiner", Holding(s.Holding[0], s.Holding[1]), Gap(s.Holding[0], s.Robot.GripAt(0)), Gap(s.Holding[1], s.Robot.GripAt(1)), Going() + Reached(s.Robot, s.Holding[0], s.Holding[1]));
     }
 
     void Update()
