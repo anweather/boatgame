@@ -278,11 +278,11 @@ export async function filmed(walkFile, out, { size = [1280, 720], fps = 24, fine
   const file = openSync(join(folder, 'frames.bin'), 'w');
   for (const n of wanted) writeFileSync(file, block(n));
   closeSync(file);
-  const { seconds } = await drawnFrames(t, folder, wanted.length, Math.min(workers, wanted.length), log);
-  log(`${wanted.length} frames in ${seconds.toFixed(0)} s, ${(seconds / wanted.length).toFixed(2)} s a frame`);
+  const { seconds, done } = await drawnFrames(t, folder, wanted.length, Math.min(workers, wanted.length), log);
+  log(`${done} frames in ${seconds.toFixed(0)} s, ${(seconds / Math.max(1, done)).toFixed(2)} s a frame`);
   const bytes = await encoded(folder, part, size, stills ? 2 : fps, out, { crf });
   log(`${out}: ${(bytes / 1e6).toFixed(1)} MB, ${(part.length / fps).toFixed(1)} s`);
-  return { seconds: seconds / wanted.length, bytes };
+  return { seconds: seconds / Math.max(1, done), bytes };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

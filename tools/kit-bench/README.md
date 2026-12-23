@@ -49,7 +49,7 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 
 `node tools/kit-bench/film.mjs tools/kit-bench/walks/caps.json out.mp4` films a walk through a town at 1280 x 720 and 24 frames a second, needing
 ffmpeg besides what the bench needs. The town is made once (`Meshes/Film.cs`, about a minute, kept in `build/film-<name>/` until the town's code
-changes) and stays in memory; only the eye, the light and a boat move, so a frame is 1.8 s on four cores (2.5 s with the mirroring water)
+changes) and stays in memory; only the eye, the light and a boat move, so a frame is 1.6 s on four cores (2 s with the mirroring water)
 where a picture is 20. A worker a core, each about 2.3 GB: draw nothing big beside it on a machine of 16 GB.
 
 - `--check` finds the way and checks it, drawing nothing: a body 0.3 m wide and 1.7 m tall at every frame, a step under its feet, the head no
