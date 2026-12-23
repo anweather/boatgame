@@ -28,7 +28,8 @@ Boat.exe -all-new -aboard -start-hour 9
 | Home's south face from the sea, 12:00 | come in from 1 km to its foot, then walk the foot | stones, leaning trees (too many?), no gap of sky, no pop as the rock gets finer; you are not caught, lifted or dropped | `-broken-cliffs` |
 | The roost, 17:30 to 20:00 | wait by it | birds come in and sit on ledges, one to a place, none in the air or in the hill | the terns with `-broken-cliffs` |
 | The village, 12:00 | walk every way from the dock to each door | houses whole, no broken rock across a way, people at their work | `-home-village-made`, `-people` |
-| The village, 17:30 to 21:00 | raise an empty hand to somebody within 5 m, lower it; then to somebody walking | they turn, hum and say a line, the words stand by the head and are not mirrored or black; they walk on; at dusk they go home at their own pace; lamps | `-talk`, `-people`, `-slow-sun` |
+| The village, 17:30 to 21:00 | raise an empty hand to somebody within 5 m, lower it; then to somebody walking | they turn, hum and say a line of their own (Sugon says no; Moralik is wrong about the weather; nothing twice in an evening), the voice clear over the surf at 2.5 m and the surf a little softer while they talk to you, the words stand by the head and are not mirrored or black; they walk on; at dusk they go home at their own pace; lamps | `-talk`, `-people`, `-slow-sun` |
+| Famer the net-mender, by day, on his stool | look | an old man, at the stool's height, his hands on the net | `-people` |
 | The same evening, looking west | stand still ten minutes | a slow sunset with no jump and no stripe; the far clouds paler than the near | `-slow-sun`, `-all-looks` |
 | The near isle, 7.4 km from home at 335 degrees, noon | sail in by the marks: the fish kept under the wooden tern; the gap at -3009, 6753, heading 335 | the isle's shape from 12 km; any jump at 2 km; the fish readable at 800 m; a calm lagoon; Maru walks down to meet you; tie to a landing post, walk into every home | `-near-isle` |
 | Its fire, 19:00 to 21:00 | stand by it | all twelve round it, lamps, one flame and not two; they come home by the slow sun's hours as home's people do. They do not talk: a raised hand gets nothing here | `-near-isle`, `-slow-sun` |
@@ -36,14 +37,19 @@ Boat.exe -all-new -aboard -start-hour 9
 | Alongside the ship at her pier, noon | Debug page, "A ship by the dock"; go aboard, down, aft; then full sail | the goose on the sail; no sea through a door; the anchor at the windlass; the stone leaves the bow | `-ship-made` |
 | The ship, 18:12 and 22:00 | from astern, then in each room | four windows and three lanterns; rooms neither black nor glaring. Her 6 lights, the village's 6 and the raft's 1 burn at once here: does any go out | `-ship-made`, the lamps |
 | A great city's quay, any hour | Debug page, sail in; lie still within 150 m | the city's gift hangs aboard, once; save, load, still there | `-ship-made`, the save |
+| Two or three great cities, 21:00, from 8, 4 and 1 km | Debug page, sail in, or by the chart | each city's own night, and no two alike; the lamps doubled in calm water stand under their lamps; the change at about 2 km | `-town-nights` |
 | The Evening Door, 15:36 | from `xyz:39000,6,0` sail to the bay; middle at 42000, 300 | the arch open from the horizon; no other island near; under the arch the ship floats | `-evening-door-rock` |
 | The Evening Door, 17:46 | walk the way up from the camp to `ground:42331,276` | the sun in the arch, ground meeting rock, no fall through | `-evening-door-rock`, `-slow-sun` |
 
 Pictures without walking: `node tools/views/views.mjs <list> <folder> --game -all-new`, the lists in `tools/views/near/`:
 `ship-made-views.txt`, `e1660-broken-cliffs-views.txt`, `e1660-door-rock-views.txt`, `1571-near-isle-views.txt`, and `tools/sea-bench/beach-views.txt` for the beach's places.
 
+The lashed ships were made light with painted hulls, seen whole only so: `-all-new -town hulk-landing -town-start`: closed planked sides, no slits between boards, the
+figureheads' hall; about twice the draws, 270 at the worst place.
+
 A town by itself: `-all-new -town stilt-quarter -town-start`. Up a ladder out of the water, a door from both sides, a stool, a hammock, a cup taken and
-put back (`-town-hands`). A town is asked for by name; without `-town` this part shows nothing.
+put back (`-town-hands`). The town's file has to be made first: `dotnet run --project core/Islands -c Release -- town-keep all Towns stilt-quarter hulk-landing` (into `unity/Towns`, or `Towns` beside the build's data
+folder; the log says the path it looked for). A town is asked for by name; without `-town` this part shows nothing.
 
 ## What it costs
 
@@ -83,10 +89,12 @@ frames. One piece of work can still be longer than that by itself. If islands co
 1. Four metres apart in the village: the same person turns to the one who raised a hand; the other hears a hum and reads nothing.
 2. The joiner sees the same ship: her name, her keepsakes, her sail; and the same trees and stones underfoot at the jungle's cliffs.
 3. Two boats an hour apart, each with the chart: two lines, a picture at each end.
-4. Save with two, load with two. The save is version 37 (36 keeps what the villagers have said, 37 the ship's story): an older Boat refuses it.
+4. The voice: the one talked to hears the surf go softer, the other does not.
+5. Save with two, load with two. The save is version 37 (36 keeps what the villagers have said, 37 the ship's story): an older Boat refuses it.
 
 ## In the branch, but nothing to look at yet
 
 - The ordinary islands' farmsteads, hamlets and villages (`-island-homes`): laid and tested, drawn by nothing in the game.
 - The beach fire, the voice along a deck, the passage hurried from ashore (`-beach-fire`, `-deck-voice`, `-hurry-ashore`): rules only.
-- These four are not in `-all-new`, so its line in the log does not claim them.
+- The clothes of the nine cities' people (78 outfits): in the files, worn by nobody yet. The near isle's twelve have lines written, and no talk yet.
+- The four switches above are not in `-all-new`, so its line in the log does not claim them.
