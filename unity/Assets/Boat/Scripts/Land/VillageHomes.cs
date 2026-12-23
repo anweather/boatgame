@@ -10,6 +10,23 @@ public static class VillageHomes
     public static void Reset() => Laid = null;
 }
 
+public readonly struct BonfireLight
+{
+    public readonly float reach, bright, up, wide;
+    public readonly Color colour;
+
+    public BonfireLight(float reach, float bright, float up, float wide, Color colour)
+    {
+        this.reach = reach;
+        this.bright = bright;
+        this.up = up;
+        this.wide = wide;
+        this.colour = colour;
+    }
+
+    public static readonly BonfireLight TightPool = new(8f, 5.5f, 0.7f, 1f, new Color(1f, 0.4f, 0.12f)), WholeGathering = new(18f, 29f, 1.4f, 2.2f, new Color(1f, 0.48f, 0.185f));
+}
+
 public interface IVillageHomes
 {
     IReadOnlyList<HutPlan.Hut> Huts(int seed);
@@ -17,6 +34,8 @@ public interface IVillageHomes
     IReadOnlyList<VillageRoom> Rooms(int seed);
 
     bool CoversTheLoom { get; }
+
+    BonfireLight Bonfire { get; }
 }
 
 public sealed class VillageRoom
