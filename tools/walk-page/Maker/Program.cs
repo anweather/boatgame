@@ -26,7 +26,7 @@ public static partial class Program
     const float NearShare = 0.006f, NearLeast = 0.0025f, NearMost = 0.014f, SmallThing = 2f;
     const float PlainShare = 0.045f, PlainLeast = 0.03f, PlainMost = 0.11f, PlainDrops = 0.7f;
     const float FarShare = 0.03f, FarLeast = 0.08f, FarMost = 0.16f, FarDrops = 1.6f;
-    const float GlowDrops = 0.45f;
+    static readonly System.Text.RegularExpressions.Regex Leafy = new(@"^(kit\.leaf|kit\.dryleaf|stilt\.(young)?leaf|cone\.fern|salt\.(date|grey)palm|salt\.dryfrond)");
     const float CellAcross = 24f, Beyond = 26f;
 
     static readonly Dictionary<string, int> lookOf = new();
@@ -67,14 +67,6 @@ public static partial class Program
         return s;
     }
 
-    static Soup Dropped(Soup s, float least)
-    {
-        var piece = s.Pieces(out var sizes);
-        HashSet<int> glows;
-        lock (lookOf) glows = new HashSet<int>(glowing);
-        return s.Where(t => (s.kinds[t] & Soup.Indoors) == 0 && sizes[piece[s.triangles[t * 3]]] >= (glows.Contains(s.looks[t]) ? least * GlowDrops : least));
-    }
-
     static float stoneLeast = 0.12f, laidLeast, stonesTo, thin = 1f, thinSmall = 1f, thinRooms = 1f, plainDrops = PlainDrops;
 
     static Soup Near(Soup whole, float k) => Thinner.Thinned(whole, NearShare * k, NearLeast * k, NearMost * Mathf.Sqrt(k));
@@ -96,8 +88,10 @@ public static partial class Program
             near.Add(Near(whole.Where(t => (whole.kinds[t] & Soup.Indoors) != 0), thin * thinRooms));
         }
         else near = Near(whole, low ? thin * thinSmall : thin);
-        var plain = Thinner.Thinned(Dropped(near, plainDrops), PlainShare, PlainLeast, PlainMost);
-        var far = Thinner.Thinned(Dropped(plain, FarDrops), FarShare, FarLeast, FarMost);
+        HashSet<int> glows, leaves;
+        lock (lookOf) (glows, leaves) = (new HashSet<int>(glowing), lookOf.Where(l => Leafy.IsMatch(l.Key)).Select(l => l.Value).ToHashSet());
+        var plain = Thinner.Thinned(Panels.Of(near, plainDrops, leaves.Contains, glows.Contains), PlainShare, PlainLeast, PlainMost);
+        var far = Thinner.Thinned(Panels.Of(near, FarDrops, leaves.Contains, glows.Contains, true), FarShare, FarLeast, FarMost);
         return new[] { near.Split(t => Shaded(near, t)), plain, far };
     }
 

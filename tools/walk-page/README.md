@@ -13,6 +13,7 @@ node tools/walk-page/look.mjs cap-landing out-folder --only market-dusk,landing-
 node tools/walk-page/rooms.mjs cap-landing out-folder 0.5 0,12                          # inside its rooms (0 noon, 0.5 low sun, 1 dusk)
 node tools/walk-page/route.mjs cap-landing homes           # can a body walk to every room?
 node --test tools/walk-page/*.test.mjs                     # the walks, the friends and the people held (left out where the page is not made)
+ONLY=cap-wood node --test tools/walk-page/opens.test.mjs   # opens every place (or those) as a phone does: no error, and within the budget
 node tools/walk-page/standin/serve.mjs                     # the page with a stand-in room: two tabs of one browser are two friends (--slow: a bad line)
 node tools/walk-page/together.mjs cap-landing out-folder   # films friends walking together, and says how far their feet slid (--rate, --lost)
 node tools/walk-page/count.mjs cap-landing                 # what a phone draws and holds at the town's eyes
@@ -49,8 +50,50 @@ town's lamps their colour after dusk.
 
 ## The four from another branch
 
-The ships, the giant, the cliffs and the fjord town are made from `chore/walked-three` until it is merged: check it out beside this one, lay this
-folder in it, apply `walked-three.patch`, run `make.mjs` there, and copy `build/<key>` and `out/<key>` back.
+The ships, the giant, the cliffs and the fjord town are made from `chore/walked-three` until it is merged. In a worktree of that branch, never
+pushed: `git merge -X ours <this branch>`, then `git checkout HEAD^1 -- core/Islands`; copy this folder over its own, build the maker there, run
+`make.mjs --only <key> --again`, and copy `out/<key>` back here. (`walked-three.patch` is the older way, for the maker before round three.)
+
+## Seen from some way off
+
+A shape has three levels. The two for far off cannot send each board, slate and leaf, and leaving them out took the walls off a board house 20 m
+away and the crown off a tree. `Maker/Panels.cs` finds the planes the strips lie in and sends each as a few flat panels, windows left open; of
+leaves one in five (in fourteen, farther) is kept and grown. It costs fewer triangles than the boards that used to be kept.
+
+## Between the towns: the strange islands, and home's hill
+
+Four places nobody lives in, planted by the game's own code from branches not merged yet. A teller reads that branch's code and writes plain
+files; the maker lays the ground, rocks and things from them, and the plants go straight to the page.
+
+```sh
+dotnet build tools/walk-page/Isle -c Release -p:Isles=<a clone of feature/202-ashore-strange> -o <bin>
+node tools/walk-page/isle.mjs <bin>/isletold.dll ash-garden        # or cap-wood, whale-bones: the seed and the box are `isle` in places.json
+dotnet build tools/walk-page/Hill -c Release -p:Isles=<a clone of feature/202-home-planted> -o <bin>
+dotnet <bin>/hilltold.dll tools/walk-page/build/home-hill-told 872,650,1310,990
+node tools/walk-page/make.mjs --only ash-garden --again
+dotnet build tools/walk-page/IslesHeard -c Release -p:Isles=<the first clone> -o <bin> && dotnet <bin>/islesheard.dll <wavs>   # the game's own sound recipes
+node tools/walk-page/hear.mjs <wavs> ash-garden                    # what is heard where: heard/<key>.json
+```
+
+| `page/` | What it does | in `places.json` |
+|---|---|---|
+| `flora.js` | the plants, each kind drawn at once wherever it stands, at three levels, held to a phone's budget | `glows`, `through` |
+| `heat.js` | the air that shakes over hot ground, and steam | `heats`, `steams` |
+| `snails.js` | snails on the caps they eat, their trails, their eyes drawn in when one comes near | `snails` |
+| `motes.js` | spores by day, fireflies by night | `motes` |
+| `whale.js` | the living whale offshore, by the clock; the strings between two ribs, which sound in the wind | `whale`, `strings` |
+| `terns.js` | the Cay's terns put up from their nests, by the game's own rule | |
+
+`things` are what somebody left there (`Maker/IsleThings.cs`), `stroll` and `long` the walk the tests take, `canopies` the shade under great caps.
+`joins` ties two places by walking: near `at` in one, one goes on at `eye` in the other, the hour with one (home and its hill).
+
+## Whose words and faces
+
+`theirs.mjs <a clone of feature/their-own-words>` writes `Talk/theirs.json` (home, the landfall) and `Talk/cities.json` (the nine cities' `says.txt`,
+a fair day's lines); `talk.mjs` lays the second beside `Talk/words.json`. The fjord town has no voice in the compendium: its own is `speaks` in
+`Talk/words.json` (they tell you what to do, kindly, and food comes first), with its streets, as no plan of it is on this branch. Home's and the
+landfall's faces are set by hand in `cast/who.json`; everybody else's is their own by their number (`page/life.js`). `cloths` gives a place's people
+other cloth than the outfit's own: the fjord town wears the chalk city's wool in its own dyes.
 
 ## The voyage: the isle, the ship and the bay
 

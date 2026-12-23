@@ -44,10 +44,11 @@ public static class Program
         var words = JsonDocument.Parse(File.ReadAllText(args[1])).RootElement;
         var theirs = args.Length > 2 ? JsonDocument.Parse(File.ReadAllText(args[2])).RootElement : JsonDocument.Parse("{}").RootElement;
         int faults = 0;
-        foreach (var town in words.EnumerateObject())
+        foreach (var town in words.EnumerateObject().OrderBy(t => t.Value.TryGetProperty("speaks", out _)))
         {
             string from = Path.Combine(folder, town.Name + ".json");
             if (!File.Exists(from)) continue;
+            if (town.Value.TryGetProperty("speaks", out var speaks)) CityVoices.Villages[^1] = speaks.Deserialize<CityVoice>(Plain);
             faults += new Baker(town.Name, town.Value, theirs.TryGetProperty(town.Name, out var its) ? its : default, JsonDocument.Parse(File.ReadAllText(from)).RootElement).Bake(folder);
         }
         return faults > 0 ? 1 : 0;
@@ -137,7 +138,8 @@ public static class Program
                 town.spots.Add(spot);
                 if (works) places.Add(spot);
             }
-            foreach (var (name, line, half) in StreetsOf(key))
+            var laid = words.TryGetProperty("streets", out var drawn) ? drawn.EnumerateArray().Select(d => (name: d.GetProperty("name").GetString(), line: d.GetProperty("points").Deserialize<float[][]>().Select(q => new Vector2(q[0], q[1])).ToArray(), half: d.GetProperty("half").GetSingle())).ToArray() : StreetsOf(key);
+            foreach (var (name, line, half) in laid)
             {
                 var st = new TalkStreet { name = name, word = "the path", rank = name == null ? 2 : half >= 1.5f ? 0 : 1, half = half };
                 st.points.AddRange(line);
@@ -332,6 +334,7 @@ public static class Program
             Says(Least(sky, p, 14));
             if (own.Length == 0) Says(Least(talk.Where(l => !p.says.Any(s => lines[s.line] == l)), p, 15));
             Says(Least(List(words, "say").Where(l => TalkWords.Sentences(l) <= 2), p, 16));
+            foreach (int salt in new[] { 26, 27 }) Says(Least(List(words, "say" + late).Concat(List(words, "say")).Where(l => TalkWords.Sentences(l) <= 2 && !p.says.Any(s => lines[s.line] == l)), p, salt));
             if (ways.Count > 1) Says(ways[1].said, ways[1].heading);
             for (int i = 0; i < 4 && p.says.Count < 6; i++) Says(Least(List(words, "say").Where(l => !p.says.Any(s => lines[s.line] == l)), p, 20 + i));
             var after = p.says.Skip(1).Select((s, i) => (s, U(p, 200 + i) + i * 0.22f)).OrderBy(x => x.Item2).Select(x => x.s).ToList();

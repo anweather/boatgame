@@ -40,13 +40,13 @@ function walked(d) {
 }
 
 export class Villager {
-  constructor(folk, p, i, who = null) {
+  constructor(folk, p, i, who = null, cloths = null) {
     const build = who ? folk.builds.findIndex((b) => b.name === who.b) : -1, look = build < 0 ? folk.looks[p.l] : { build, wears: who.w, child: folk.builds[build].child, old: !!who.old, own: true }, wears = [...look.wears], b = folk.builds[look.build];
     if (build >= 0) wears[5] = wears[6] = who.w[5];
     else if (look.own) {
       const kin = folk.looks.filter((l) => l.child === look.child && l.old === look.old), like = kin[Math.floor(unit(p.n, 33) * kin.length)];
       for (const c of [0, 1, 4]) wears[c] = like.wears[c];
-      for (const c of [2, 3]) wears[c] = wears[c]?.map((v) => Math.min(255, v * (0.86 + 0.26 * unit(p.n, 30 + c))));
+      for (const c of [2, 3]) wears[c] = (cloths && wears[c] ? cloths[Math.floor(unit(p.n, 40 + c) * cloths.length)] : wears[c])?.map((v) => Math.min(255, v * (0.86 + 0.26 * unit(p.n, 30 + c))));
     } else {
       wears[5] = wears[6] = p.d ?? Dyes[Math.floor(unit(p.n, 3) * Dyes.length)];
       if (p.d && wears[2]) wears[2] = p.d;
@@ -54,7 +54,7 @@ export class Villager {
     this.kind = Kinds[p.k];
     this.child = b.child;
     this.old = !!look.old || /^old/.test(b.name);
-    this.figure = new Figure(folk, look.build, wears, { hat: who ? !!who.hat : look.own || (!b.child && unit(p.n, 4) < 0.3 && this.kind !== 'carry'), face: who?.f, size: p.z ?? 0.95 + 0.1 * unit(p.n, 5) });
+    this.figure = new Figure(folk, look.build, wears, { hat: who ? !!who.hat : look.own || (!b.child && unit(p.n, 4) < 0.3 && this.kind !== 'carry'), face: who?.f ?? [0.92 + 0.17 * unit(p.n, 61), 0.92 + 0.15 * unit(p.n, 62), 0.97 + 0.08 * unit(p.n, 63)], size: p.z ?? 0.95 + 0.1 * unit(p.n, 5) });
     Object.assign(this, { p, i, n: p.n, stands: p.at, turn: p.t, circle: p.c ?? -1 - i, off: [0, 0], push: [0, 0], behind: 0, glance: 0, seen: -99 });
     this.figure.floats = this.kind === 'swim';
     if (p.p) this.path(p.p, look, b);
@@ -144,7 +144,7 @@ export class Life {
     this.hums = town.facts.hums ?? null;
     this.by = {};
     for (const hour of ['noon', 'dusk']) {
-      const all = (town.facts.life?.[hour] ?? []).map((p, i) => new Villager(folk, p, i, town.facts.who?.[p.n])), circles = new Map();
+      const all = (town.facts.life?.[hour] ?? []).map((p, i) => new Villager(folk, p, i, town.facts.who?.[p.n], town.facts.cloths)), circles = new Map();
       for (const v of all) {
         if (v.way) continue;
         if (!circles.has(v.circle)) circles.set(v.circle, []);

@@ -112,6 +112,8 @@
   },
   {
    "key": "fjord-town",
+   "folk": "chalk",
+   "cloths": [[122, 44, 38], [44, 62, 88], [176, 164, 142], [84, 92, 70], [150, 110, 52], [70, 66, 66], [196, 186, 168], [98, 58, 44]],
    "name": "The Fjord Town",
    "leg": "North, in your own ship",
    "tale": "Red houses between the river and the scree. They feed you first, and ask where from afterwards.",

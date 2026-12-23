@@ -15,6 +15,7 @@ import * as shaders from './shaders.js';
 import { airBox, hourAt, linear, rekindled, roomsOf } from './light.js';
 import { kindledIn } from './evening.js';
 
+const PhoneMost = [245e3, 92];
 const NearHalf = 34, FolkHalf = 20;
 const away = (cell, eye) => Math.hypot(...[0, 1, 2].map((c) => Math.max(cell.lo[c] - eye[c], 0, eye[c] - cell.hi[c])));
 
@@ -24,6 +25,7 @@ export class Drawn {
     if (!gl) throw new Error('This browser cannot draw the town (it has no WebGL2).');
     this.canvas = canvas;
     this.small = small;
+    this.tight = 1;
     this.can = { nearTo: small ? 26 : 44, plainTo: small ? 95 : 190, roomsTo: small ? 9 : 24, nearMost: small ? 56e3 : 520e3, plainMost: small ? 40e3 : 340e3, allMost: small ? 130e3 : Infinity, patch: small ? 64 : 32, tile: small ? 11 : 6, grassTo: small ? 21 : 36, deep: small ? 16 : 24, shade: small ? 1280 : 4096, near: small ? 1024 : 2048, grass: small ? 0.45 : 1, folk: small ? 512 : 1024, folkNear: small ? 9 : 20, folkWhole: small ? 4.5 : 12, wholeMost: small ? 1 : 10, folkMost: small ? 4 : 30, folkTo: small ? 80 : 120, mirror: small ? 0.35 : 0.5, flora: small ? 0.5 : 1, floraTo: small ? 130 : 420, floraAll: small ? 17 : 48, floraFew: small, floraDraws: small ? 19 : 200, floraMost: small ? 112e3 : 2.9e5 };
     this.names = ['town', 'room', 'shade', 'ground', 'grass', 'sky', 'water', 'halo', 'smoke', 'shine'];
     this.programs = Object.fromEntries(this.names.map((n) => [n, program(gl, shaders[n])]));
@@ -430,15 +432,23 @@ export class Drawn {
     this.pickedAt = this.nearWas = null;
   }
 
+  eased() {
+    const { triangles = 0, draws = 0 } = this.counted ?? {}, over = triangles > PhoneMost[0] || draws > PhoneMost[1], was = this.tight;
+    if (over) this.tight = Math.max(0.4, this.tight * 0.85);
+    else if (this.tight < 1 && triangles < PhoneMost[0] * 0.7 && draws < PhoneMost[1] * 0.7 && this.pickedAt !== this.easedAt) this.tight = Math.min(1, this.tight * 1.1);
+    if (over && this.tight !== was) this.pickedAt = null;
+    this.easedAt = this.pickedAt;
+  }
+
   picks(eye) {
     if (this.pickedAt && Math.hypot(...this.pickedAt.map((v, i) => v - eye[i])) < 1.5) return;
     this.pickedAt = [...eye];
     const all = this.town.cells.map((c) => [away(c, eye), c]).sort((a, b) => a[0] - b[0]);
-    for (let least = 1; least > 0.3 && this.pickedIn(all, eye, least) > this.can.allMost; ) least *= 0.7;
+    for (let least = 1; least > 0.3 && this.pickedIn(all, eye, least) > this.can.allMost * this.tight; ) least *= 0.7;
   }
 
   pickedIn(all, eye, share) {
-    let near = this.can.nearMost * share, plain = this.can.plainMost, sum = 0;
+    let near = this.can.nearMost * share, plain = this.can.plainMost * this.tight, sum = 0;
     for (const [far, c] of all) {
       const fine = this.weigh(c, 0);
       c.near = far < this.can.nearTo * (c.wood ? 0.4 : 1) * (c.near ? 1.08 : 1) && (near >= fine || (far < 1 && fine < this.can.nearMost * 1.2));
@@ -448,7 +458,7 @@ export class Drawn {
     }
     for (const w of [...this.town.wide].sort((a, b) => away(a, eye) - away(b, eye))) {
       const bare = w.cells.reduce((n, c) => n + (c.near ? 0 : this.weigh(c, 1)), 0);
-      w.off = !w.cells.some((c) => c.near) && (bare > plain || away(w, eye) > this.can.plainTo * (w.wood ? 0.55 : 1));
+      w.off = !w.cells.some((c) => c.near) && (bare > plain || away(w, eye) > this.can.plainTo * this.tight * (w.wood ? 0.55 : 1));
       for (const c of w.cells) c.plain = !w.off;
       if (!w.off) plain -= bare;
       if (!w.off) sum += bare;
@@ -571,6 +581,7 @@ export class Drawn {
     const keel = this.heave.keel(shared), aboard = this.heave.said?.lean ? this.heave.much(eye[0], eye[2]) : 0, up = aboard ? this.heave.turned([0, 1, 0], aboard, keel) : [0, 1, 0];
     eye = this.heave.moves(eye, shared);
     if (aboard) way = this.heave.turned(way, aboard, keel);
+    if (this.small) this.eased();
     this.counted = { triangles: 0, draws: 0 };
     if (this.box && gone !== null) this.kindles(gone);
     if (!this.sunWas || h.sunLight[0] > 0.004) this.shades(h, eye, still);

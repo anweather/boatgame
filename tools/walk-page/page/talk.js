@@ -234,6 +234,7 @@ const Hands = {
   bone: { font: '600 {} "Hoefler Text", "Palatino Linotype", Georgia, serif', colour: '#f8efd8' },
   chalk: { font: 'small-caps 600 {} Georgia, "Times New Roman", serif', colour: '#ffffff' },
   cone: { font: '700 {} Optima, Candara, "Trebuchet MS", sans-serif', colour: '#ffe6c4' },
+  fjord: { font: '600 {} "Gill Sans", "Trebuchet MS", Verdana, sans-serif', colour: '#ffe9d6' },
   giant: { font: 'italic 600 {} Georgia, "Palatino Linotype", serif', colour: '#e6f4ff' },
   home: { font: '600 {} "Trebuchet MS", Candara, Verdana, sans-serif', colour: '#fff6e0' },
   hulks: { font: '700 {} Rockwell, "Roboto Slab", Georgia, "Times New Roman", serif', colour: '#ffeccb' },

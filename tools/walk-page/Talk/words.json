@@ -2792,5 +2792,824 @@
     ]
    }
   }
+ },
+ "fjord-town": {
+  "voice": "fjord",
+  "speaks": {
+   "id": "fjord",
+   "plan": "fjord",
+   "name": "the fjord town",
+   "sides": "hand",
+   "left": "left",
+   "right": "right",
+   "token": "a birch cup",
+   "nod": "a nod toward the door",
+   "murmur": {
+    "syllable": 0.21,
+    "spread": 0.07,
+    "wordGap": 0.09,
+    "sentenceGap": 0.8,
+    "before": 0.25,
+    "pitch": -3,
+    "fall": 2,
+    "question": 3,
+    "loud": 0.5,
+    "second": 0.85,
+    "lead": 0,
+    "leadGap": 0,
+    "afterNumber": 0,
+    "stress": "first"
+   },
+   "leg": "{toward} {street} to {mark}",
+   "legEnd": "{toward} {street}",
+   "then": ", then ",
+   "askAgain": "Ask there again. Let them feed you.",
+   "greetings": [
+    "Come in out of the weather.",
+    "Sit and eat. Then tell me who you are.",
+    "Put your boots by the stove."
+   ],
+   "leaveTakings": [
+    "Take a piece of bread with you.",
+    "Shut the gate.",
+    "Come back hungry."
+   ],
+   "yes": [
+    "Do."
+   ],
+   "no": [
+    "Leave it."
+   ],
+   "thanks": [
+    "Don't thank me. Eat."
+   ],
+   "oaths": [],
+   "sayings": [],
+   "neverSaid": [
+    "that somebody has had enough"
+   ],
+   "jobs": {
+    "Fisher": "fisherman",
+    "Grower": "farmer",
+    "Weaver": "sailmaker",
+    "Boatwright": "boatwright",
+    "Gatherer": "carter",
+    "Cook": "baker",
+    "Elder": "net maker",
+    "Child": "child"
+   },
+   "places": {
+    "market": "the market",
+    "quay": "the wharf",
+    "great": "the church",
+    "inn": "the inn",
+    "yard": "the boathouses",
+    "well": "the well",
+    "gate": "the river bridge"
+   },
+   "toward": {
+    "up": "up",
+    "down": "down",
+    "along": "along"
+   },
+   "whereILive": [],
+   "arrive": [
+    "Look {side}."
+   ],
+   "here": [
+    "Stop. You're there."
+   ],
+   "wayFar": [],
+   "unknown": [],
+   "ask": [],
+   "taken": [],
+   "refused": [],
+   "done": [],
+   "never": [
+    "beautiful",
+    "starving",
+    "full"
+   ],
+   "weather": {},
+   "heard": {},
+   "cares": [
+    "that everybody has eaten"
+   ],
+   "trades": {
+    "Fisher": [
+     "fisherman@quay|boathouses",
+     "skipper@quay"
+    ],
+    "Grower": [
+     "farmer@fields|gate"
+    ],
+    "Weaver": [
+     "sailmaker@quay"
+    ],
+    "Boatwright": [
+     "boatwright@yard"
+    ],
+    "Gatherer": [
+     "carter@market",
+     "porter@quay"
+    ],
+    "Cook": [
+     "baker@market",
+     "innkeeper@inn"
+    ],
+    "Elder": [
+     "net maker@yard"
+    ],
+    "Child": [
+     "child"
+    ]
+   },
+   "reasons": {},
+   "work": {
+    "fisherman": [
+     "Hold this end. No, tighter. There, you're a fisherman."
+    ],
+    "skipper": [
+     "Count the barrels with me. Lose count, and we start with coffee."
+    ],
+    "farmer": [
+     "Hang the hay high. The rain here comes from the side."
+    ],
+    "sailmaker": [
+     "Sit on that corner of the sail. Good. Stay."
+    ],
+    "boatwright": [
+     "Smell that. That's tar, and it's the best thing about me."
+    ],
+    "carter": [
+     "Stand clear of the wheel. Stand clearer of the horse."
+    ],
+    "porter": [
+     "Take the other handle. Mind, that's herring for sixty."
+    ],
+    "baker": [
+     "Take the burnt one. The burnt ones are for friends."
+    ],
+    "innkeeper": [
+     "Don't look at the price. Look at the plate."
+    ],
+    "net maker": [
+     "Give me your finger. Right there. Now I can tie it."
+    ]
+   }
+  },
+  "spots": {
+   "market": [
+    381,
+    712
+   ],
+   "quay": [
+    398,
+    602
+   ],
+   "great": [
+    341,
+    765
+   ],
+   "inn": [
+    362,
+    724
+   ],
+   "yard": [
+    322,
+    520
+   ],
+   "gate": [
+    438,
+    712
+   ]
+  },
+  "streets": [
+   {
+    "name": "the wharf",
+    "half": 2,
+    "points": [
+     [
+      389.3,
+      547.0
+     ],
+     [
+      393.0,
+      562.0
+     ],
+     [
+      397.0,
+      572.0
+     ],
+     [
+      400.5,
+      587.0
+     ],
+     [
+      401.0,
+      594.5
+     ],
+     [
+      397.5,
+      607.0
+     ],
+     [
+      394.3,
+      619.5
+     ],
+     [
+      392.0,
+      632.0
+     ],
+     [
+      392.5,
+      642.0
+     ],
+     [
+      395.0,
+      649.5
+     ],
+     [
+      393.3,
+      652.0
+     ]
+    ]
+   },
+   {
+    "name": "the holm lane",
+    "half": 1.6,
+    "points": [
+     [
+      364.9,
+      549.5
+     ],
+     [
+      363.6,
+      558.0
+     ],
+     [
+      366.9,
+      573.6
+     ],
+     [
+      371.6,
+      591.1
+     ],
+     [
+      371.6,
+      599.6
+     ],
+     [
+      368.6,
+      608.6
+     ],
+     [
+      364.4,
+      626.1
+     ],
+     [
+      363.6,
+      634.6
+     ]
+    ]
+   },
+   {
+    "name": "the third passage",
+    "half": 1.1,
+    "points": [
+     [
+      401.0,
+      592.0
+     ],
+     [
+      371.6,
+      592.0
+     ]
+    ]
+   },
+   {
+    "name": "the first passage",
+    "half": 1.1,
+    "points": [
+     [
+      391.8,
+      557.0
+     ],
+     [
+      363.6,
+      557.0
+     ]
+    ]
+   },
+   {
+    "name": "the fifth passage",
+    "half": 1.1,
+    "points": [
+     [
+      392.5,
+      627.0
+     ],
+     [
+      364.4,
+      627.0
+     ]
+    ]
+   },
+   {
+    "name": "the holm bridge",
+    "half": 1.5,
+    "points": [
+     [
+      393.3,
+      652.0
+     ],
+     [
+      386.0,
+      688.0
+     ]
+    ]
+   },
+   {
+    "name": "the square",
+    "half": 2.5,
+    "points": [
+     [
+      386.0,
+      688.0
+     ],
+     [
+      386.0,
+      705.0
+     ],
+     [
+      378.0,
+      722.0
+     ],
+     [
+      377.5,
+      732.0
+     ]
+    ]
+   },
+   {
+    "name": "the river way",
+    "half": 1.7,
+    "points": [
+     [
+      386.0,
+      705.0
+     ],
+     [
+      421.5,
+      712.0
+     ],
+     [
+      455.3,
+      712.0
+     ]
+    ]
+   },
+   {
+    "name": "the street",
+    "half": 2.5,
+    "points": [
+     [
+      377.5,
+      732.0
+     ],
+     [
+      376.0,
+      760.0
+     ],
+     [
+      373.0,
+      795.0
+     ],
+     [
+      375.0,
+      830.0
+     ],
+     [
+      381.0,
+      862.0
+     ],
+     [
+      387.0,
+      884.0
+     ]
+    ]
+   },
+   {
+    "name": "the back street",
+    "half": 1.6,
+    "points": [
+     [
+      366.0,
+      703.0
+     ],
+     [
+      365.0,
+      712.5
+     ],
+     [
+      341.0,
+      713.5
+     ],
+     [
+      329.5,
+      723.0
+     ],
+     [
+      329.0,
+      787.0
+     ],
+     [
+      343.5,
+      795.0
+     ],
+     [
+      346.0,
+      850.0
+     ],
+     [
+      350.0,
+      874.0
+     ],
+     [
+      371.0,
+      881.0
+     ],
+     [
+      386.5,
+      883.5
+     ]
+    ]
+   },
+   {
+    "name": "the church path",
+    "half": 0.9,
+    "points": [
+     [
+      376.0,
+      772.5
+     ],
+     [
+      339.0,
+      772.5
+     ],
+     [
+      339.0,
+      765.0
+     ]
+    ]
+   },
+   {
+    "name": "the shore lane",
+    "half": 1.5,
+    "points": [
+     [
+      326.0,
+      537.0
+     ],
+     [
+      323.5,
+      585.0
+     ],
+     [
+      326.5,
+      630.0
+     ],
+     [
+      333.0,
+      664.0
+     ],
+     [
+      350.0,
+      688.0
+     ],
+     [
+      366.0,
+      703.0
+     ],
+     [
+      386.0,
+      705.0
+     ]
+    ]
+   },
+   {
+    "name": "the footbridge",
+    "half": 0.8,
+    "points": [
+     [
+      324.5,
+      604.5
+     ],
+     [
+      369.1,
+      604.5
+     ]
+    ]
+   },
+   {
+    "name": "the farm track",
+    "half": 1.5,
+    "points": [
+     [
+      455.3,
+      712.0
+     ],
+     [
+      459.8,
+      716.0
+     ],
+     [
+      467.3,
+      745.0
+     ],
+     [
+      468.5,
+      772.0
+     ],
+     [
+      461.5,
+      800.0
+     ],
+     [
+      459.0,
+      830.0
+     ],
+     [
+      459.0,
+      874.0
+     ]
+    ]
+   }
+  ],
+  "out": [],
+  "greet": [
+   "Eat first. Then tell me where from.",
+   "Mind the step, and have a waffle.",
+   "Come here. You look like you rowed.",
+   "Give me your wet coat.",
+   "Stand still. Let me see how thin you are.",
+   "Take this, it's hot. Now, good day."
+  ],
+  "greetNoon": [
+   "Come. The soup is on."
+  ],
+  "greetDusk": [
+   "Come to the light. Have you eaten?",
+   "Leave the boat. Sit down."
+  ],
+  "leave": [
+   "Go on, then. Take the cheese.",
+   "Wrap up. It's a long fjord.",
+   "Go before I cook something."
+  ],
+  "leaveNoon": [
+   "Be back for coffee. That's soon."
+  ],
+  "leaveDusk": [
+   "Go in. Shut the door after the cat.",
+   "Sleep in the dry. Ask at the inn."
+  ],
+  "weather": {
+   "noon": [
+    "Look at the wall there. When it's wet it rains, and it's always wet.",
+    "Hang nothing out. That cloud is only resting.",
+    "Enjoy the sun. It has to be on the other side by three.",
+    "Don't trust blue. Keep the hat."
+   ],
+   "dusk": [
+    "Watch the top of the fjord. It stays light there, after we've lit the lamps.",
+    "Smell that. Birch smoke, straight up, so it's dry tomorrow, or less wet.",
+    "Listen, that's the fall across the water. You only hear it when the wind lies down.",
+    "Do up your coat. The cold comes down the mountain about now, on foot."
+   ]
+  },
+  "at": {
+   "stand": [
+    "Don't mind me. I'm waiting for the bread to be late.",
+    "Help me look busy.",
+    "Ask me anything. I've said it all to everybody else.",
+    "Lean here. This wall gets the sun, for one hour.",
+    "Tell me something from out there. We've used up ours.",
+    "Look at that roof. That's a goat, and we say nothing."
+   ],
+   "sit": [
+    "Move up, we'll make room. There.",
+    "Sit. The bench is dry on that end.",
+    "Rest your legs. Somebody will bring something."
+   ],
+   "play": [
+    "Hold the rope. Not like that.",
+    "Watch this. No, now watch this."
+   ],
+   "work": [
+    "Pass me that. The other that.",
+    "Stand there and be some use. Hold the lamp."
+   ],
+   "keep": [
+    "Try the brown cheese. Then make that face. Everybody makes it.",
+    "Take two. One is an insult.",
+    "Feel this wool. It walked down that mountain itself."
+   ],
+   "squat": [
+    "Look under here. That's rot. Tell nobody till I've sold it."
+   ],
+   "walk": [
+    "Walk with me. I talk better downhill.",
+    "Come along. I've got soup on, and nobody watching it.",
+    "Step over that. It's been going to be mended since spring.",
+    "Tell them you saw me hurrying."
+   ],
+   "carry": [
+    "Get the door. Any door.",
+    "Don't help. Well, take the bottom.",
+    "Smell that? That's dinner for the whole back street."
+   ],
+   "old": [
+    "Ask me about the winter of the two ice bears. Go on. Ask.",
+    "Write it down, somebody should. I've told it four ways.",
+    "Count my teeth. That's what the hard bread cost me.",
+    "Take my chair. I only sit in it when I'm looked at."
+   ]
+  },
+  "child": [
+   "No. I ate it.",
+   "No. There's a troll in the boathouse, and he's mine.",
+   "No, that's not our goat. It's on our roof, that's all.",
+   "No, I washed yesterday. It rained on me.",
+   "No. You have to say the password. It's waffle.",
+   "No, I'm not cold. No. A bit.",
+   "No, I'm a herring. We go in a barrel."
+  ],
+  "asleep": [
+   "Mm... leave the pot on...",
+   "...one more... just a small one...",
+   "Mmh. Shut the door..."
+  ],
+  "near": {
+   "the bakery": [
+    "Go by the bakery at first light. She sings to the dough, and stops if she sees you."
+   ],
+   "the inn": [
+    "Don't tell the innkeeper you've eaten. It hurts him."
+   ],
+   "the customs house": [
+    "Wave at the customs man. He's had nothing to count since the salt."
+   ],
+   "the merchant's house": [
+    "Look at the merchant's house from the back. It's only white in front."
+   ],
+   "the merchant's warehouse": [
+    "Ask what's in the warehouse. Watch him say nothing."
+   ],
+   "the smithy": [
+    "Take your knife to the smith. Take a cake to his wife, she tells him whose is first."
+   ],
+   "the smith's house": [
+    "Knock loud at the smith's. No, louder than that."
+   ],
+   "the school": [
+    "Listen, that's the seven times. They've been stuck on eight since autumn.",
+    "Ask the schoolmaster nothing. He'll tell you what it comes from."
+   ],
+   "the rectory": [
+    "Help the priest find his glasses. They're on him."
+   ],
+   "the church": [
+    "Look up at the ball on the spire. My uncle put it there, and came down a quiet man."
+   ],
+   "street house 1": [
+    "Buy the skipper a cup and he'll sail you round the world. He's never been past the point."
+   ],
+   "street house 3": [
+    "Let the carter's horse go first. She knows the street, he doesn't."
+   ],
+   "street house 4": [
+    "Count the boots outside that door. Fifteen people, twenty-nine boots."
+   ],
+   "street house 5": [
+    "Look at that skipper's window. His mother lights that lamp for him, and he's sixty."
+   ],
+   "street house 6": [
+    "Never praise a boat in front of that boatwright. He'll make you take it."
+   ],
+   "street house 7": [
+    "Show the shoemaker your heels. He'll know where you've been, and be sorry for you."
+   ],
+   "street house 8": [
+    "Don't let those two boatwrights hear they agree. They've not spoken since."
+   ],
+   "street house 9": [
+    "Look at the sailmaker's curtains. That was a topsail."
+   ],
+   "street house 10": [
+    "Stand still for the tailor and you'll have a coat. Stand longer and you'll have buttons."
+   ],
+   "street house 12": [
+    "Listen for the cooper. If it rings it's good, if he rings he's hit his thumb."
+   ],
+   "street house 13": [
+    "Go to the tailor with the red door for trousers, and the other for gossip."
+   ],
+   "street house 14": [
+    "Say good day to that tailor twice. She's counting stitches the first time."
+   ],
+   "back street cottage 1": [
+    "Trust the pilot with your boat. Don't trust him with your cup."
+   ],
+   "back street cottage 2": [
+    "Borrow nothing from the carpenter. He remembers a nail from my wedding."
+   ],
+   "back street cottage 3": [
+    "Ask that fisherman where he got it. Look where he points. Then go the other way."
+   ],
+   "back street cottage 5": [
+    "Taste the cooper's barrels, not his beer."
+   ],
+   "back street cottage 6": [
+    "Lodge with the widow. She'll cry when you go, and count the spoons."
+   ],
+   "back street cottage 7": [
+    "Pull on any rope in this town. That's the ropemaker, holding on."
+   ],
+   "back street cottage 9": [
+    "Mind that yard. The carter keeps a goose."
+   ],
+   "boathouse 3": [
+    "Look in at the boathouses. Your own grandfather's boat looks like that."
+   ],
+   "boathouse 6": [
+    "Walk on the rollers and you'll be in the fjord before your hat."
+   ],
+   "the smokehouse": [
+    "Follow your nose to the smokehouse. Follow it back when you've paid."
+   ],
+   "the tar house": [
+    "Don't lean on the tar house. Two of us did, and we're still friends, we had to be."
+   ],
+   "shore cottage 1": [
+    "Give the old man at the first cottage the tide. He'll give it back to the minute."
+   ],
+   "shore cottage 3": [
+    "Don't step on her nets. Don't step near her nets."
+   ],
+   "shore cottage 5": [
+    "Look at that chimney. Three smokes means twins again."
+   ],
+   "the high cotter's house": [
+    "Look up at that cow. She's tied, so she doesn't fall on us."
+   ],
+   "the top cotter's house": [
+    "Shout up to the top cotter. He'll answer Thursday."
+   ],
+   "the south farm's house": [
+    "Eat at the south farm and work at the north one. Never the other way about."
+   ],
+   "the middle farm's house": [
+    "Buy the middle farm's butter. It won a ribbon, and the ribbon's in one of them."
+   ],
+   "the north farm's house": [
+    "Go up to the north farm if you want to be told no by a bull."
+   ],
+   "the first row's lodging": [
+    "Sleep in the first row and you'll wake up smelling of cod. You stop noticing, we don't."
+   ],
+   "the third row's merchant's house": [
+    "Read the names on those barrels. Half of them are places nobody came back to tell about."
+   ],
+   "the fourth row's fire house": [
+    "Cook in the fire house, never by the stores. We've built this wharf three times."
+   ],
+   "the second row's fire house": [
+    "Bring your own spoon to the fire house. Bring two, they're lent for good."
+   ],
+   "the fall's mill": [
+    "Take the mill boat across and stand under the fall. Take somebody dry with you, to laugh."
+   ],
+   "the miller's house": [
+    "Shout at the miller. The water has been shouting at him for years."
+   ]
+  },
+  "say": [
+   "Eat while it's hot, talk while it rains.",
+   "Put another log on. Then ask.",
+   "Never leave a gate the way you'd like to find it. Leave it shut.",
+   "Knock the snow off, even in summer. It's manners.",
+   "Look at the roof. If it needs cutting, so does the hay.",
+   "Paint the front first.",
+   "Keep one boot by the door.",
+   "Row after dinner, pray before it.",
+   "Never ask how deep it is. Ask how cold."
+  ],
+  "bird": {
+   "1": "Look up at the wharf's gables, near the bridge. There's a red bird on one that never minds the rain.",
+   "2": "Go up the street with your eyes low. Somebody left a carved bird, and won't say who."
+  },
+  "way": "Go {legs}. That's {place}.",
+  "side": "Look {side}."
  }
 }

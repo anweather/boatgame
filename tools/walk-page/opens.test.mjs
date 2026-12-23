@@ -19,7 +19,7 @@ test('every place opens and nothing goes wrong', { concurrency: 3 }, async (t) =
           for (let k = 0; k < 8; k++) {
             w.state.yaw += Math.PI / 4;
             w.state.keys.add('KeyW');
-            for (let i = 0; i < 3; i++) await turn();
+            for (let i = 0; i < 6; i++) await turn();
             most[0] = Math.max(most[0], d.counted.triangles);
             most[1] = Math.max(most[1], d.counted.draws);
             const e = d.gl.getError();
@@ -31,7 +31,7 @@ test('every place opens and nothing goes wrong', { concurrency: 3 }, async (t) =
       });
       assert.deepEqual([...said, ...most.wrong], []);
       assert.ok(most.at.every(Number.isFinite), 'one is somewhere');
-      if (place.told) assert.ok(most.most[0] <= 250e3 && most.most[1] <= 92, `${Math.round(most.most[0])} triangles, ${most.most[1]} draws`);
+      assert.ok(most.most[0] <= 250e3 && most.most[1] <= 92, `${Math.round(most.most[0])} triangles, ${most.most[1]} draws`);
     } finally {
       await close();
     }
