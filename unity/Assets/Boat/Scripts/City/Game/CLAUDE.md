@@ -24,6 +24,9 @@ its faces (`../Faces/`), its own scene (`../Scene/`) or its measurers (`../../Me
   crew face, `ILandCrew`).
 - **The crew's book in play:** `CrewBookInPlay` (`-ship-made` or `-raft-made`) opens `CrewBook.Here` on a worker with the nearest city whose yard builds ships, tells friends
   what is in it as the chart is told, and has the Debug page's rows for the rack and the shelter. Only that city's slip ever holds her.
+- **The village's gift:** `VillageGiftInPlay` (`VillageGiftSwitch`: `-trade`, `-somebody-knows` and `-home-village-made`): the cloth on the made village's board
+  (`ClothOnTheBoard`, `../../Asks/GiftCloth`), the hand that takes it (`Shared.ClothTaken`), and what the talk knows of it (`KnownHere.Cloth`, `WhyUnsaid`).
+  Every teller of shores says it first, once a cloth (`Talk/ClothWords`, each people's `cloth` in its `voice.json`).
 - **The crew's ship at the cities:** `ShipAtCities` (`-ship-made`): the keepsake of a city she lies still at, and the pieces of her paid for on its yard's
   slip (`../../Boats/CLAUDE.md`, "The ship made as a home").
 - **Prove a change:** the lint, `node tools/make/compile.mjs build`, `node tools/measure/city/visit.mjs <folder> --sail-in

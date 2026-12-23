@@ -25,6 +25,8 @@ public enum TalkKind
     Shore,
     Echo,
     Whose,
+    Cloth,
+    Why,
 }
 
 public enum TalkSign
@@ -147,6 +149,10 @@ public static class Speech
     public static TalkLine Echo(Person p, double now, TalkSettings s) => new TalkLine { kind = TalkKind.Echo, who = p, moment = s.Moment(now), words = TaleWords.Echo(p.town.voice) };
 
     public static TalkLine Whose(Person p, string words, double now, TalkSettings s) => new TalkLine { kind = TalkKind.Whose, who = p, moment = s.Moment(now), words = words };
+
+    public static TalkLine Cloth(Person p, int gift, double now, TalkSettings s) => new TalkLine { kind = TalkKind.Cloth, who = p, moment = s.Moment(now), about = gift, words = ClothWords.Lies(p.town.voice) };
+
+    public static TalkLine Why(Person p, int gift, double now, TalkSettings s) => new TalkLine { kind = TalkKind.Why, who = p, moment = s.Moment(now), about = gift, words = ClothWords.Why(gift) };
 
     public static TalkLine Unknown(Person p, double now, TalkSettings s) => Make(p, TalkKind.Unknown, s.Moment(now), p.CityVoice.unknown, null);
 

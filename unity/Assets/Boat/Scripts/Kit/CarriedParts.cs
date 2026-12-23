@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The carried things as building-kit parts (B237, D18), each in its own frame with its length along +z and its middle at the origin: a bundle of flax as leaves tied twice, a lump of resin as two lumps run together, a rolled sail as cloth with rope turns round it, and the castaway's strip of sailcloth on its spar. Drawn by the land itself (PartsDrawn, R41; through the boats before); a timber log is the wreck's hewn log (WreckParts.Log).
+// The carried things as building-kit parts (B237, D18), each in its own frame with its length along +z and its middle at the origin: a bundle of flax as leaves tied twice, a lump of resin as two lumps run together, a rolled sail as cloth with rope turns round it (and shorter and thinner a length of cloth, a third of a sail), and the castaway's strip of sailcloth on its spar. Drawn by the land itself (PartsDrawn, R41; through the boats before); a timber log is the wreck's hewn log (WreckParts.Log).
 public static class CarriedParts
 {
-    public const int FlaxAcross = 3, FlaxUp = 3, FlaxTies = 2, RollTies = 3;
-    public const float FlaxTieAt = 0.3f, RollTiesSpan = 0.8f;
+    public const int FlaxAcross = 3, FlaxUp = 3, FlaxTies = 2, RollTies = 3, ClothsASail = 3;
+    public const float FlaxTieAt = 0.3f, RollTiesSpan = 0.8f, ClothLong = 0.62f, ClothThick = 0.13f;
     const int Seed = 1237;
 
     static BuiltParts.Part P(BuiltParts.Kind kind, KitLook look, BuiltParts.Shape shape, Vector3 at, Vector3 size, Quaternion turn) => new(kind, look, shape, at, size, turn, "carried");

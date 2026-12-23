@@ -36,6 +36,9 @@
   `Yard`, `Has(RaftThings.Rack)`), and keeps no count of its own; whoever brings the board, the stall or the yard into play uses
   `CrewBook.Here.Asks` and makes no second `CrewAsks`. `PayAPieceByHand` and `GiveByHand` are the Debug page's: no coin moves. Nobody calls `Advance`
   in play yet, so no day passes in it.
+- **The village gives** (`gift`, `VillageGift`): `VillageGives(now, hour)` asked once a second by the keeper lays the cloth (45 days without a keel, 12 since the
+  last piece; the evening; half of what home's chest has beside its promises at most); `TakeTheCloth(player)`. `GiftCloth` is its shape. A crew given to is
+  vouched for: `BeginOnTheirWord(player, now)` (-1 for one that can pay), `yard.owed`, `SettleWithTheWright(player)`. The slip's bench is to call these two.
 - **`AsksSaved`**: `Write`, `Into`, `Parse` (`Read`, `Empty`, `Newer`, `WillNotRead`), version 3. About 1.4 KB.
 - **`AskToken`**: the numbers, `parts` (kit parts) and `discs` (each a part and its `CoinMetal`; draw it in `ColourOf`, the kit
   having no look for metal). It hangs from the origin, its face to +z, about 14 by 22 cm.

@@ -357,6 +357,7 @@ public partial class LooseThings : MonoBehaviour
         LooseKind.Resin => Haul.ResinSize * 0.375f,
         LooseKind.Fish => Haul.FishThick * 0.4f,
         LooseKind.Timber => Haul.TimberRadius,
+        LooseKind.Cloth => CarriedParts.ClothThick * 0.5f,
         _ => RolledSailThick * 0.5f,
     };
 

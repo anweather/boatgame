@@ -135,6 +135,9 @@ into a settlement's chest; the goods spent are used up.
   yard (`slip`) for pieces not paid yet. The yard builds one after another: `Standing(now)` pieces are up, `Rising(now)` is how far
   the next has come, `DoneAt(k)`, `ReadyAt`. All of it is `paidAt`, `slip` and `launched`, which is what is saved
   (`../Asks/AsksSaved.cs`). `state` is read from them. `PlayedCrew` still pays her whole. Tests: `ShipPiecesTests`.
+- **`VillageGift`** (#1655): when the village lays a cloth with coins on its board, how many, and that whoever took it is trusted at the yard
+  (`Shipyard.vouched`, `Trusts`, `BeginOnTheirWord`, `owed`, `Settle`): one piece at a time; while something is owed no other is paid for; a debt does
+  not hold the launch. Its numbers come from the crews' study (`docs/design/studies/1655-the-village-gives/`). Tests: `VillageGiftTests`.
 - **`YardOffers`** (`YardWork`, `YardOffer`; C37, the user's answers of 2026-11-26): what a great city's yard does, by its
   kind (`CityKinds.Yard(kind)`, C103, by its theme): a shipbuilding city (`YardOffers.Builds`: chalk, cone, bone,
   giant, stilt, caps, cliff) orders, mends and refits; the white grid (`Mends`) mends and refits; the hulks (`Breaks`) mend,

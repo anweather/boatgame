@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The crew's one book (CrewBook) in play: opened on a worker for the world being sailed, with the nearest great city whose yard builds ships (ShipCity, read off the seed's islands), when the ship or the raft is drawn from it (-ship-made, -raft-made); kept and written by the host or a lone player, sent to the others as the chart is, and asked once a second whether the raft's drawing still holds. With neither switch it is never opened, and a save's text goes through it unread. The Debug page's rows for the raft's rack and shelter write it; the ship's row is ShipAtCities'.
+// The crew's one book (CrewBook) in play: opened on a worker for the world being sailed, with the nearest great city whose yard builds ships (ShipCity, read off the seed's islands), when the ship or the raft is drawn from it (-ship-made, -raft-made) or the village may give (VillageGiftSwitch); kept and written by the host or a lone player, sent to the others as the chart is, and asked once a second whether the raft's drawing still holds. With none of them it is never opened, and a save's text goes through it unread. The Debug page's rows for the raft's rack and shelter write it; the ship's row is ShipAtCities'.
 public class CrewBookInPlay : MonoBehaviour
 {
     public const int RaftRows = 215;
@@ -10,7 +10,7 @@ public class CrewBookInPlay : MonoBehaviour
 
     static CrewBookInPlay instance;
 
-    static bool On => ShipMade.On || RaftSteps.On;
+    static bool On => ShipMade.On || RaftSteps.On || VillageGiftSwitch.On;
 
     static CrewBook Book => CrewBook.Here;
 

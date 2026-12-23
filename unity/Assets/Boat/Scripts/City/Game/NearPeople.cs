@@ -16,6 +16,7 @@ public sealed class NearPeople : VillagePeople
     TalkTown town;
     float nextBoats;
     bool met, toldNow;
+    int clothSaid;
 
     protected override bool Wanted => plan != null;
 
@@ -59,7 +60,10 @@ public sealed class NearPeople : VillagePeople
         toldNow = true;
         var one = alive.life.people[who];
         var person = new Person { town = town ??= new TalkTown { seed = plan.site.seed, centre = alive.middle, name = "", voice = Voice, kind = SettlementKind.SmallVillage }, index = who, name = one.name, trade = "", age = AgeBand.Grown };
-        string words = KnownHere.Words(Voice, told);
+        int cloth = KnownHere.ClothFor(World.Of(alive.middle));
+        bool ofTheCloth = cloth != KnownHere.NoCloth && cloth != clothSaid;
+        if (ofTheCloth) clothSaid = cloth;
+        string words = ofTheCloth ? ClothWords.Lies(Voice) : KnownHere.Words(Voice, told);
         Debug.Log($"NEAR ISLE {one.name} said: {words}");
         speaks.Says(new TalkLine { kind = TalkKind.Reason, who = person, words = words, moment = TalkSettings.Default.Moment(GameClock.World) }, one.row, t, now => alive.life.Now(one, now).at + Vector3.up * HomesPeople.MouthUp);
     }

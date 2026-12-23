@@ -22,6 +22,8 @@ public sealed class CrewBook
 
     public string Text => Asks == null || held.Length > 0 && NothingPaid ? held : AsksSaved.Write(Asks);
 
+    public bool Reads => IsOpen && held.Length == 0;
+
     bool NothingPaid => PiecesPaid == 0 && (Yard == null || Yard.launched == 0) && !Array.Exists(RaftThings.All, Has);
 
     public AsksSaved.Read Open(int worldSeed, Func<IslandPlan, bool> flaxGrows, ShipCity city) => Open(worldSeed, new HomeSea(AskPlaces.Of(worldSeed, flaxGrows)), city);

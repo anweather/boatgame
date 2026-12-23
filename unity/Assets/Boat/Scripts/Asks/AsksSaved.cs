@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-// Home's asks as saved text (#1554), for the save and for a friend, with a version of its own as the chart's is: the day, home's chest and stock, each purse, the crew's chest and strongbox, the coins lying and where they fell, the stall's sail, what the raft has from it, the city's yard (when each piece of the ship was paid for, what lies by the slip, the ships launched), the standing kept from asks put away, and each ask of the day's board and the crew's journal with its steps, its pay and who took it. The board is written as it was laid, since what home could pay has moved since. A newer version is refused, a broken text gives a new start and says so, and an empty one (an older save's) is a new start. Version 1 had no chest, strongbox or stall: the two read as empty, the stall with its first sail; version 2 had no yard and nothing for the raft: the slip reads as empty, the raft as bare. A text with the city's yard in it is read only when the same city is handed in.
+// Home's asks as saved text (#1554), for the save and for a friend, with a version of its own as the chart's is: the day, home's chest and stock, each purse, the crew's chest and strongbox, the coins lying and where they fell, the stall's sail, what the village has given and the cloth still on the board, what the raft has from the stall, the city's yard (what is owed the wright, when each piece of the ship was paid for, what lies by the slip, the ships launched), the standing kept from asks put away, and each ask of the day's board and the crew's journal with its steps, its pay and who took it. The board is written as it was laid, since what home could pay has moved since. A newer version is refused, a broken text gives a new start and says so, and an empty one (an older save's) is a new start. Version 1 had no chest, strongbox or stall: the two read as empty, the stall with its first sail; version 2 had no yard and nothing for the raft: the slip reads as empty, the raft as bare. A text with the city's yard in it is read only when the same city is handed in.
 public static class AsksSaved
 {
     public const int Version = 3;
@@ -66,11 +66,13 @@ public static class AsksSaved
         Line(sb, "strongbox").And(asks.hoards.strongbox.coins).Append('\n');
         Held(sb, asks.hoards.strongbox);
         Line(sb, "stall").And(asks.stall.sails).Append('\n');
+        if (asks.gift.given > 0) Line(sb, "gift").And(asks.gift.given).And(D(asks.gift.lastAt)).And(asks.gift.cloth.coins).And(asks.gift.whySaid).Append('\n');
         foreach (string name in asks.raft.Names) Line(sb, "raft").And(Word(name)).Append('\n');
         if (asks.yard != null)
         {
             Line(sb, "yard").And(asks.yard.city).And(asks.yard.launched).Append('\n');
             Held(sb, asks.yard.slip);
+            if (asks.yard.owed > 0) Line(sb, "owed").And(asks.yard.owed).Append('\n');
             foreach (double at in asks.yard.paidAt) Line(sb, "piece").And(D(at)).Append('\n');
         }
         foreach (var h in asks.economy.lying)
@@ -135,6 +137,13 @@ public static class AsksSaved
                     case "stall":
                         asks.stall.sails = I(w[1]);
                         break;
+                    case "gift":
+                        asks.gift.given = I(w[1]);
+                        asks.gift.lastAt = D(w[2]);
+                        asks.gift.cloth.coins = I(w[3]);
+                        asks.gift.whySaid = I(w[4]);
+                        asks.Vouched();
+                        break;
                     case "raft":
                         asks.raft.Add(RaftThings.Find(Unword(w[1])));
                         break;
@@ -142,6 +151,9 @@ public static class AsksSaved
                         if (asks.yard == null || asks.yard.city != I(w[1])) throw new FormatException(lines[n]);
                         asks.yard.launched = I(w[2]);
                         open = asks.yard.slip;
+                        break;
+                    case "owed":
+                        asks.yard.owed = I(w[1]);
                         break;
                     case "piece":
                         asks.yard.paidAt.Add(D(w[1]));

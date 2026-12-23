@@ -48,7 +48,7 @@ public sealed partial class EveningCrew
 
     partial void OnTheirWord()
     {
-        yard.vouched = gift.given > 0 && !gift.Lies || gift.given > 1;
+        yard.vouched = gift.Vouches;
         if (!way.trust || !yard.Trusts(City)) return;
         var piece = yard.Next;
         int owes = yard.BeginOnTheirWord(economy, City, journal, kit, now);

@@ -1,15 +1,19 @@
-// The village gives (#1655): they want the ship as well, for one day they will all sail in her. When no piece of her has been paid for in a long while, an evening comes when a cloth lies on the village's board with small coins in it, some from everybody, out of the village's own chest and never more than it can spare beside what it has promised. It lies there until a hand takes it. Once in a game, twice at most, and never a second before the first is taken and a piece paid for since. Whoever the village has given to the wright trusts (Shipyard.vouched). A sum of the world's clock and the yard's book (D2): no roll, nothing taken away, and nothing said of how long it was.
+// The village gives (#1655): they want the ship as well, for one day they will all sail in her. When no piece of her has been paid for in a long while, an evening comes when a cloth lies on the village's board with small coins in it, some from everybody, out of the village's own chest and never more than it can spare beside what it has promised. It lies there until a hand takes it. Once in a game, twice at most, and never a second before the first is taken and a piece paid for since. Whoever the village has given to the wright trusts, once they have taken it (Vouches, Shipyard.vouched). A sum of the world's clock and the yard's book (D2): no roll, nothing taken away, and nothing said of how long it was.
 public sealed class VillageGift
 {
-    public const int BeforeTheKeel = 45, BetweenPieces = 12, Most = 2, FromEach = 2, LeastCoins = 24;
+    public const int BeforeTheKeel = 45, BetweenPieces = 12, Most = 2, FromEach = 5, LeastCoins = 24;
     public const float FromHour = 18f, ToHour = 22f;
 
     public readonly Hoard cloth = new(HoardKind.Chest);
     public int beforeTheKeel = BeforeTheKeel, betweenPieces = BetweenPieces, most = Most, fromEach = FromEach;
-    public int given;
+    public int given, whySaid;
     public double lastAt;
 
     public bool Lies => cloth.coins > 0;
+
+    public bool Vouches => given > 1 || given == 1 && !Lies;
+
+    public bool WhyUnsaid => whySaid < given;
 
     public static bool Evening(float hour) => hour >= FromHour && hour < ToHour;
 

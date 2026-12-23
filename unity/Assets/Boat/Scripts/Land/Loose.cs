@@ -21,7 +21,7 @@ public class Loose : MonoBehaviour
     public float LetGoAt { get; set; } = -100f;
     public float Mass { get; set; }
 
-    public bool OneHanded => Kind == LooseKind.Flax || IsSail || IsTorch || IsMould || IsResin || IsFish || IsPole;
+    public bool OneHanded => Kind == LooseKind.Flax || IsSail || IsTorch || IsMould || IsResin || IsFish || IsPole || IsCloth;
     public bool Part => Kind == LooseKind.Log || Kind == LooseKind.Mast;
     public bool IsSail => Kind == LooseKind.OldSail || Kind == LooseKind.WovenSail;
     public bool IsTorch => Kind == LooseKind.Torch;
@@ -29,10 +29,11 @@ public class Loose : MonoBehaviour
     public bool IsTimber => Kind == LooseKind.Timber;
     public bool IsResin => Kind == LooseKind.Resin;
     public bool IsFish => Kind == LooseKind.Fish;
+    public bool IsCloth => Kind == LooseKind.Cloth;
     public bool IsPole => Kind == LooseKind.Hook || Kind == LooseKind.Oar;
     public HeldPole Pole => IsPole ? Poles.Of(Kind) : null;
     public SailCloth Cloth => Kind == LooseKind.WovenSail ? SailCloth.Woven : SailCloth.Own;
-    public float Length => IsSail ? LooseThings.RolledSailLength : IsTorch ? Torches.Length : IsMould ? Moulds.Width : IsResin ? Haul.ResinSize : IsFish ? Haul.FishLength : IsPole ? Pole.length : IsTimber ? Haul.TimberLength : Flax.BundleLength;
+    public float Length => IsSail ? LooseThings.RolledSailLength : IsTorch ? Torches.Length : IsMould ? Moulds.Width : IsResin ? Haul.ResinSize : IsFish ? Haul.FishLength : IsPole ? Pole.length : IsTimber ? Haul.TimberLength : IsCloth ? CarriedParts.ClothLong : Flax.BundleLength;
 
     (float length, float radius) Held => Kind switch
     {
@@ -44,6 +45,7 @@ public class Loose : MonoBehaviour
         LooseKind.Timber => (Haul.TimberLength, Haul.TimberRadius),
         LooseKind.Torch => (Torches.Length, Torches.Thick * 0.5f),
         LooseKind.Hook or LooseKind.Oar => (Poles.Of(Kind).length, Poles.Thick * 0.5f),
+        LooseKind.Cloth => (CarriedParts.ClothLong, CarriedParts.ClothThick * 0.5f),
         LooseKind.Flax => (Flax.BundleLength, Flax.BundleThick * 0.4f),
         _ => (LooseThings.RolledSailLength, LooseThings.RolledSailThick * 0.5f),
     };

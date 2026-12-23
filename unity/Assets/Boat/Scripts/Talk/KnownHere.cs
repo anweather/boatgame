@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// What is known where somebody lives, for whoever speaks there (#1567, Tales): the shore the people round a place tell the crew of (From, by a place in the world), the same by its number, for the machine that is only told the number, and whether two at the fire may be overheard of it on an evening (Overheard, Overhears). Handed in by whoever keeps the crew's book (Boat.Crossing, behind -somebody-knows); with nobody there nobody knows anything, and the people talk as they did.
+// What is known where somebody lives, for whoever speaks there (#1567, Tales): the shore the people round a place tell the crew of (From, by a place in the world), the same by its number, for the machine that is only told the number, and whether two at the fire may be overheard of it on an evening (Overheard, Overhears); and which of the village's gifts lies on the board at home, for whoever lives at a place and has heard (Cloth, its number, NoCloth for none), and the one nobody by the home fire has said why of (WhyUnsaid, SaysWhy; filled by the village's gift in play). Handed in by whoever keeps the crew's book (Boat.Crossing, behind -somebody-knows); with nobody there nobody knows anything, and the people talk as they did.
 public static class KnownHere
 {
     public const int Neighbour = 128;
@@ -11,6 +11,9 @@ public static class KnownHere
     public static Func<int> Overheard;
     public static Action<int> Overhears;
     public static Func<Vector2, string> Whose;
+    public static Func<Vector2, int> Cloth;
+    public static Func<int> WhyUnsaid;
+    public static Action<int> SaysWhy;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void Reset()
@@ -20,7 +23,14 @@ public static class KnownHere
         Overheard = null;
         Overhears = null;
         Whose = null;
+        Cloth = null;
+        WhyUnsaid = null;
+        SaysWhy = null;
     }
+
+    public const int NoCloth = 0;
+
+    public static int ClothFor(Vector2 place) => Cloth?.Invoke(place) ?? NoCloth;
 
     public static Vector2 Way(ShoreTold t) => World.Offset(t.at, t.toward);
 
