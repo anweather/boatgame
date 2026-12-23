@@ -2706,3 +2706,9 @@ and the sailing word follows once in brackets.
   until the tidy-up is done; till then its switch may not go on by default nor its code lose its switch. The **loop** is a
   round seen as three parts: **build** (compiling), **measure** (pictures and checks) and **learn** (the wait until the next
   round begins, the looking and deciding); `tools/work/rounds.mjs` times each.
+
+**The Bourne**, **mould loft**, **sheer legs**, **scourer** and **the white horse** (of the chalk city)
+: In the chalk city's harbour quarter (`docs/design/studies/city-from-ground/quarters/chalk/`): **the Bourne** is the spring's stream in its
+  stone channel beside the main street; the **mould loft** the shipyard's long upper room, on whose white floor a ship's ribs are
+  drawn at full size; the **sheer legs** the two great spars lashed at the head that lift her timbers; **the white horse** the
+  figure cut through the turf to the chalk on the hill, which sailors steer by, and a **scourer** one of those who keep it white.

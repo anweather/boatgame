@@ -34,6 +34,8 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 - A scene's weather and hour: `--wet 0.8` darkens and shines the ground after rain; `--mist high,metres` lays mist low; `--sea r,g,b,r,g,b,metres` is the
   sea's colour shallow and deep and how far down it clears; `--hour morning|day|evening` picks the home village's people (`HomeVillageFolk`).
   The home village stands on the real grown island (`HomeIslandGround`), with its own palms.
+- Inside a building: `--in "the baker's"` (a view's `in`) reads the eye and the aim in that building's own metres and draws its rooms by their
+  own light (`KitLit`); `--fire 1` lights the hearth, `--candle 1` the lamps. `quarters/chalk/views.json` has sixteen such views.
 - `--smooth` with `draw`: more shadow bias, for grown (smooth) skins such as `village:cap-landing "stem cap house"`.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for
   the user: the corner large, the four sides, the four variations with what each is.

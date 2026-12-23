@@ -73,3 +73,8 @@ The user, on the great cities: "we can start over if it's faster". One quarter o
 flats: 41 buildings of six kinds on boardwalks round a water market, out to the tide temple, at high and at low water.
 Its plan, its five, its rounds and what is weak: `quarters/stilt/plan.md`; its kinds against the guide: `quarters/stilt/kinds.md`;
 its pictures, taken without Unity: `quarters/stilt/pictures/`.
+
+## The chalk city's harbour quarter (2026-12-23)
+
+The harbour, the shipyard with the ship on her slip in five states, the main street, the wool market and the great hall under a white
+horse: 47 buildings, every home furnished, all of it walked by a test on what is drawn: `quarters/chalk/README.md`.

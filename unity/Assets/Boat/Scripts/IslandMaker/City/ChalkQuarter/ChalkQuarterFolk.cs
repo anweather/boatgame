@@ -195,7 +195,7 @@ public static class ChalkQuarterFolk
         c.In(ChalkQuarter.TheDyes, 3.2f, 0f, 1.9f, 270f, FolkPose.Reach, Wool, "the dyer stirring the blue");
         c.In(ChalkQuarter.TheLoft, 15f, ChalkYardKit.LoftUp + 0.46f, 2.2f, 180f, FolkPose.Seat, Blue, "the mould maker at the bench");
         c.In(ChalkQuarter.TheLoft, 7.6f, ChalkYardKit.LoftUp, 4.4f, 30f, FolkPose.Squat, Wool, "drawing a rib on the white floor");
-        c.In("the baker's", 5.4f, 0f, 2.3f, 90f, FolkPose.Reach, Linen, "the baker at the oven");
+        c.In("the baker's", 2.5f, 0f, 2.9f, 270f, FolkPose.Reach, Linen, "the baker at the oven");
         c.In(ChalkQuarter.TheSmithy, 5.4f, 0f, 3f, 0f, FolkPose.Reach, Grey, "the smith at the anvil");
         c.In(ChalkQuarter.TheTar, 2.4f, 0f, 3.6f, 60f, FolkPose.Reach, Rust, "stirring the tar");
     }
