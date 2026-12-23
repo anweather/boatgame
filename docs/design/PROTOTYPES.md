@@ -25,6 +25,9 @@ built in Unity. Keep the questions apart: "is sailing fun", "is risk fun",
 | P13 | Tell-tales | Would yarns on the sail let a player find the best trim by eye? (#1175) | `paper/P13-tell-tales.md`: mostly not paper; a picture sheet, then a two-build play |
 | P14 | A slower dusk | Would a slower dusk and dawn make twilight a moment a crew notices and uses? (#1178) | `paper/P14-slow-dusk.md`: not paper; a picture strip, then a two-build play |
 | P15 | A tall island's wind shadow | Would a crew read an island's lee on the water, shelter in it and be caught by it? (#1183) | `paper/P15-wind-shadow.md` |
+| P16 | A new home | With one ship, a village of 24 and a storm that shows itself days ahead, does a crew argue over what it does, or only ferry? (#1624, D8) | `paper/P16-a-new-home.md`; to print, `paper/print/P16-a-new-home.html`; ready, not played |
+| P17 | Finding each other again | When a friend wakes on a beach nobody can point at, is the looking good for both, with a fire to make and a passage that may hurry? (#1662, #1663) | `paper/P17-finding-each-other.md` |
+| P17 | The silence in the song | Told of no goal, does a crew with a ship sail for a far city because the song at its own fire falls silent, and is it the song that pulls or the person who sings it? (D8, D25) | `paper/P17-the-silence-in-the-song.md`; to print, `paper/print/P17-chart.svg`; ready, not played |
 | P5 | The village | Does coming home to a village that worked while you were away pull you back out? Are jobs without micromanaging enough to care about? (D6) | not written |
 
 P1 to P3 need: hex paper (or squared paper), pencils, a few tokens, a screen
@@ -35,7 +38,7 @@ P8 to P15 (P40, 2026-12-16) are kits for the research experiments only players c
 its printables (A4, in `paper/print/`), its setup and rules, a one-page record sheet, what would mean take it and
 what would mean don't, and what it can't tell. Each runs in 20 to 30 minutes with two to four people. Where the
 question is how something looks or feels on the screen, the kit says it is not paper and gives the cheapest real
-test instead.
+test instead. P16 (#1624) has the same shape.
 
 P2 and P3 chain: the chart you make in P3 is the one you sail with in P2.
 That's the loop we most want to feel.

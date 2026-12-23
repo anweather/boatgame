@@ -147,8 +147,12 @@ public sealed class CapLandingPlan
     }
 }
 
-public static partial class CapLanding
+public static class CapLanding
 {
+    public static CapLandingPlan Plan => CapLandingDrawn.Plan;
+
+    public static float HeightAt(float x, float z) => Plan.Height(new Vector2(x, z));
+
     public const string Key = "cap-landing", Queen = "the queen cap", QuayName = "the quay", StreetName = "Stem Street", RingName = "the Ring", CrawlName = "the Crawl", MarketName = "the market", HillPathName = "the hill path", LandingJetty = "the eel landing jetty";
     public const string KnollMark = "the knoll", PoolMark = "the pool", InlandMark = "inland";
     public const float LaneRound = 4.4f, LaneHalf = 1.1f, DeckHigh = 1.45f, RingReach = 35f, MarketReach = 10.5f;
@@ -233,7 +237,7 @@ public static partial class CapLanding
         (332.6f, 254.4f, 186f, 6.5f, 4.5f, true, false, "the queen's gatekeeper's house", CottageTrade.Forester, Standing.High),
         (353.4f, 140.4f, 137f, 6.4f, 2.7f, false, true, "the net dryer's house", CottageTrade.Fisher, Standing.Middle),
         (362.8f, 149.4f, 165f, 7.6f, 2.7f, false, true, "the trap maker's house", CottageTrade.Fisher, Standing.Middle),
-        (346.4f, 133.4f, 118f, 6.5f, 4.3f, true, false, "the tide watcher's house", CottageTrade.Fisher, Standing.Middle),
+        (346.4f, 133.4f, 118f, 6.4f, 4.4f, true, false, "the tide watcher's house", CottageTrade.Fisher, Standing.Middle),
     };
 
     static readonly (float along, float side, string name)[] Huts =

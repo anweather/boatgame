@@ -30,6 +30,7 @@
     <Compile Include="../Tests.*/*.cs" Link="Modules/%(RecursiveDir)%(Filename)%(Extension)" />
     <None Include="editor-numbers.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="save-0.0.11-ship-at-pile.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="save-0.0.13-on-the-forest-island.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../World/World.csproj" />

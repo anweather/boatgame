@@ -105,6 +105,10 @@ public sealed class ConeLandingGround : ITestGround
 
     public static float Kept(float s) => 1f - Smooth((Mathf.Abs(s) - Cut) / Fade);
 
+    public const float FlightHalf = 3.4f;
+
+    static float FlightOpen(float s) => Smooth(FlightHalf + 1f - Mathf.Abs(s));
+
     public static float HeightAt(float x, float z)
     {
         var (r, s) = Of(x, z);
@@ -114,7 +118,7 @@ public sealed class ConeLandingGround : ITestGround
         if (r < Backs[^1] - Behind)
         {
             float w = Smooth((13f - Mathf.Abs(s)) / 8f);
-            if (r > 90f) h = Mathf.Lerp(h, FlightLevel(r) - 0.12f, w * Smooth((Backs[^1] - Behind + 0.05f - r) / 0.3f));
+            if (r > 90f) h = Mathf.Lerp(h, FlightLevel(r) - 0.12f, w * Mathf.Max(FlightOpen(s), Smooth((Backs[^1] - Behind + 0.05f - r) / 0.3f)));
             return r > 50f ? Mathf.Lerp(h, Platform, Smooth((PlatformReach + 7f - off) / 7f) * Smooth((r - 50f) / 3f)) : h;
         }
         float kept = Kept(s);

@@ -18,3 +18,8 @@ That someone at sea is late, or drowned. They say "Come back dry."
 ## Their own words
 
 **The round**: everyone at the fire of an evening. **The shade**: the roof over the loom.
+
+## Their own words
+
+What each of the twenty-four says, and a page on who they are: [`says/people-1.txt`](says/people-1.txt), [`says/people-2.txt`](says/people-2.txt), and the first
+landfall's twelve in [`says/near.txt`](says/near.txt). To read them: `docs/design/studies/their-own-words/book.html`. A city's are in its own `says.txt`.

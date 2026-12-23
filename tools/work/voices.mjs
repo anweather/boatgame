@@ -1,11 +1,13 @@
-// Writes the talk module's voices (`unity/Assets/Boat/Scripts/Talk/CityVoices.cs`, D50, its murmur's numbers, K32, and K31's days: what they care about, their trades and where each works, the reasons they give) from the city compendium's voice.json files, so the code says what the compendium says, a village's own voice (#1556, home's) in a list of its own beside the cities'; `--check` writes nothing and fails when the file is not what the compendium would write. Run as `node tools/work/voices.mjs [--check]`.
-import { readFileSync, writeFileSync } from 'node:fs';
+// Writes the talk module's voices (`unity/Assets/Boat/Scripts/Talk/CityVoices.cs`, D50, its murmur's numbers, K32, and K31's days: what they care about, their trades and where each works, the reasons they give; and what they say in their own words, each city's `says.txt`, #1567) from the city compendium's voice.json files, and what each of home's and the first landfall's people say (`PeopleLines.cs`, from `docs/design/cities/home/says/`), so the code says what the compendium says, a village's own voice (#1556, home's) in a list of its own beside the cities'; `--check` writes nothing and fails when the file is not what the compendium would write. Run as `node tools/work/voices.mjs [--check]`.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { root } from '../lib/machine.mjs';
 import { compendium, foldersHere, folderOf, kitsHere, murmurNumbers, themesFile, themesIn, villagesHere } from './cities.mjs';
 
 export const voicesFile = 'unity/Assets/Boat/Scripts/Talk/CityVoices.cs';
+export const ownFile = 'unity/Assets/Boat/Scripts/Talk/PeopleLines.cs';
+export const ownSays = { home: ['home/says/people-1.txt', 'home/says/people-2.txt'], near: ['home/says/near.txt'] };
 const lists = ['greetings', 'leaveTakings', 'yes', 'no', 'thanks', 'oaths', 'sayings', 'neverSaid'];
 const talkWords = ['token', 'nod', 'left', 'right', 'sides', 'leg', 'legEnd', 'then', 'askAgain'];
 const talkMaps = ['jobs', 'places', 'toward', 'by'];
@@ -28,7 +30,9 @@ const book = (o) => `new Dictionary<string, string[]> { ${Object.entries(o).map(
 export function voiceSource(id, plan, v) {
   const t = v.talk;
   const lines = [`id = ${s(id)}`, `plan = ${s(plan)}`, `name = ${s(v.name)}`, `rhythm = ${s(v.rhythm)}`, `murmur = ${murmur(v.murmur)}`];
+  if (v.says) lines.push(`says = ${arr(v.says)}`);
   for (const k of lists) lines.push(`${k} = ${arr(v[k])}`);
+  if (v.mind) lines.push(`mind = ${arr(v.mind)}`);
   for (const k of talkWords) lines.push(`${k} = ${s(t[k])}`);
   for (const k of talkMaps) lines.push(`${k} = ${map(t[k])}`);
   for (const k of talkLists) lines.push(`${k} = ${arr(t[k])}`);
@@ -36,6 +40,66 @@ export function voiceSource(id, plan, v) {
   for (const k of dayLists) lines.push(`${k} = ${arr(v.days[k])}`);
   for (const k of dayBooks) lines.push(`${k} = ${book(v.days[k])}`);
   return `        new CityVoice\n        {\n${lines.map((l) => `            ${l},`).join('\n')}\n        },`;
+}
+
+const linesIn = (text) => text.split('\n').map((l) => l.trim()).filter((l) => l);
+
+export function peopleIn(text) {
+  const all = [];
+  for (const l of linesIn(text)) {
+    if (l.startsWith('== ')) {
+      const [n, name] = l.slice(3).split(' ');
+      all.push({ n: Number(n), name, page: {}, lines: [] });
+    } else if (l.startsWith('@')) {
+      const colon = l.indexOf(':');
+      all.at(-1).page[l.slice(1, colon)] = l.slice(colon + 1).trim();
+    } else {
+      const colon = l.indexOf(':');
+      for (const words of l.slice(colon + 1).split(' | ')) all.at(-1).lines.push(`${l.slice(0, colon)}: ${words.trim()}`);
+    }
+  }
+  return all;
+}
+
+export function called(line, people) {
+  return line.replace(/\{([A-Z][a-z]+)\}/g, (_, name) => {
+    const p = people.find((x) => x.name === name);
+    if (!p) throw new Error(`nobody is called ${name}: ${line}`);
+    return `{${p.n}}`;
+  });
+}
+
+export function peopleHere(cast) {
+  const people = ownSays[cast].flatMap((f) => peopleIn(readFileSync(path.join(root, compendium, f), 'utf8')));
+  people.forEach((p, k) => {
+    if (p.n !== k) throw new Error(`${cast}: ${p.name} is written as ${p.n} and stands at ${k}`);
+  });
+  return people;
+}
+
+export function ownSource(casts) {
+  return `using System.Collections.Generic;
+
+// What each of the starting village's twenty-four and the first landfall's twelve say in their own words (#1567), by their number in the village, each line with its tags before the colon (SpokenLine reads them): written by tools/work/voices.mjs from docs/design/cities/home/says/; change those and run the tool again, never this file.
+public static class PeopleLines
+{
+    public const string Home = "home", Near = "near";
+
+    static readonly Dictionary<string, string[][]> all = new()
+    {
+${casts.map(({ cast, people }) => `        [${s(cast)}] = new[]\n        {\n${people.map((p) => `            new[]\n            {\n${p.lines.map((l) => `                ${s(called(l, people))},`).join('\n')}\n            },`).join('\n')}\n        },`).join('\n')}
+    };
+
+    public static int Count(string cast) => all.TryGetValue(cast, out var people) ? people.Length : 0;
+
+    public static string[] Of(string cast, int person) => all.TryGetValue(cast, out var people) && person >= 0 && person < people.Length ? people[person] : null;
+}
+`;
+}
+
+export function saysOf(id) {
+  const at = path.join(root, compendium, id, 'says.txt');
+  return existsSync(at) ? linesIn(readFileSync(at, 'utf8')) : null;
 }
 
 export function source(voices, villages = []) {
@@ -67,7 +131,7 @@ export function voicesHere() {
     .sort()
     .map((id) => {
       const theme = themes.find((t) => folderOf(t, kits) === id);
-      return { id, plan: theme ? theme.id : id, v: JSON.parse(readFileSync(at(`${compendium}/${id}/voice.json`), 'utf8')) };
+      return { id, plan: theme ? theme.id : id, v: { ...JSON.parse(readFileSync(at(`${compendium}/${id}/voice.json`), 'utf8')), says: saysOf(id) } };
     });
 }
 
@@ -79,23 +143,25 @@ export function villageVoicesHere() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--help')) {
-    console.log('node tools/work/voices.mjs [--check]: writes the talk module\'s CityVoices.cs from the compendium\'s voice.json files; --check fails when it differs');
+    console.log('node tools/work/voices.mjs [--check]: writes the talk module\'s CityVoices.cs and PeopleLines.cs from the compendium\'s voices and says; --check fails when it differs');
     process.exit(0);
   }
-  const text = source(voicesHere(), villageVoicesHere());
-  const file = path.join(root, voicesFile);
-  if (process.argv.includes('--check')) {
-    let now = '';
-    try {
-      now = readFileSync(file, 'utf8');
-    } catch {}
-    if (now !== text) {
-      console.log(`${voicesFile} is not what the compendium writes: run node tools/work/voices.mjs`);
-      process.exit(1);
+  const written = [
+    [voicesFile, source(voicesHere(), villageVoicesHere())],
+    [ownFile, ownSource(Object.keys(ownSays).map((cast) => ({ cast, people: peopleHere(cast) })))],
+  ];
+  for (const [name, text] of written) {
+    const file = path.join(root, name);
+    if (process.argv.includes('--check')) {
+      const now = existsSync(file) ? readFileSync(file, 'utf8') : '';
+      if (now !== text) {
+        console.log(`${name} is not what the compendium writes: run node tools/work/voices.mjs`);
+        process.exit(1);
+      }
+      console.log(`${name} says what the compendium says`);
+    } else {
+      writeFileSync(file, text);
+      console.log(`wrote ${name}`);
     }
-    console.log(`${voicesFile} says what the compendium says`);
-  } else {
-    writeFileSync(file, text);
-    console.log(`wrote ${voicesFile}`);
   }
 }

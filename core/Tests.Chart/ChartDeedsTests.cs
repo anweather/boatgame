@@ -86,10 +86,10 @@ public class ChartDeedsTests
         var chart = new Chart(Seed);
         float y = World.HomeCentre.y + 20000f;
         for (float x = World.East - 3000f; x <= World.East + 3000f; x += 100f) chart.Sailed(new Vector2(World.Wrap(x), y));
-        Assert.Greater(chart.track.Count, 10);
-        for (int k = 1; k < chart.track.Count; k++)
-            Assert.Less(Mathf.Abs(chart.track[k].x - chart.track[k - 1].x), chart.settings.trackEvery * 2f, $"point {k} follows the last");
-        Assert.Greater(chart.track[^1].x, World.East, "kept past the seam, not back at the west");
+        Assert.Greater(chart.tracks[0].Points, 10);
+        for (int k = 1; k < chart.tracks[0].Points; k++)
+            Assert.Less(Mathf.Abs(chart.tracks[0].legs[0][k].x - chart.tracks[0].legs[0][k - 1].x), chart.settings.trackEvery * 2f, $"point {k} follows the last");
+        Assert.Greater(chart.tracks[0].End.x, World.East, "kept past the seam, not back at the west");
         chart.Known(out var box);
         Assert.Less(box.xMax - box.xMin, 10000f, "the sea sailed over is one stretch");
         Assert.IsFalse(chart.round);

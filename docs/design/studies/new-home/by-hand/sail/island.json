@@ -1,0 +1,9 @@
+{
+  "name": "The Standing Sail",
+  "cells": [1200, 1200],
+  "cellMetres": 2,
+  "heightUnit": 0.0625,
+  "highest": 5628,
+  "lowest": -1222,
+  "looks": ["Beach", "Low", "Mid", "High", "Cliff", "Road", "Lake", "River", "Field", "Sea"]
+}

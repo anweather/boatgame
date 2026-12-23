@@ -1,0 +1,504 @@
+== 10 Tarith
+@who: Five, Sano and Moralik's eldest girl, at war with the sea and winning.
+@proud: Her best stone skipped four times. She says nine; she has only just got nine.
+@afraid: That the sea will stop playing.
+@wrong: She thinks the waves are the same ones coming back.
+@cannot: Being picked up while she is busy.
+@never: That she says sorry to the stones before she throws them.
+hello: No. I'm fighting. | No, behind you! ...It went.
+bye: No. You didn't throw one.
+day dry: No, this one's a good stone. You get a bad one.
+day dry: No, it was nine. You weren't counting, you were looking.
+day: No, that wave was here yesterday! I know its face.
+day: No, I'm not wet. The sea's wet, I'm Tarith.
+day dry: No. The sea started it.
+evening dry: No, you can't catch me, I'm a shark! Sharks don't sit.
+evening: No, the sea's not asleep. It's getting more stones.
+night: No... I'm not finished... shouting...
+night: No bed. Is the sea in bed?
+rain: No fair. The sea's up there too.
+wind: No, look how cross it is! I did that.
+storm: No, I only threw little ones. Tell it they were little.
+after: No, it's not sorry. It gave me a stick, though.
+calm: No waves. It's scared of me today.
+any: No, my father says it'll stay fine. We're not allowed to laugh.
+any: No, {Sugon} can hold my stones. He doesn't lose things, he just stops.
+often: No. It started it.
+often: No, nine.
+often: No, I'm a shark.
++catch: No, you sold him? Did he know?
++lamp: No, that was a star. Stars don't go up and down, so was it you?
++back: No, I looked after it for you. I shouted every day.
++nosail: No sail, the sea's got it? I'll get it back.
++rode: No, it hit you, which wave? Show me which.
++door since: No, is there sea there too, the same sea? Does it know me?
++door since once: No, if we go I have to say sorry first. There's a lot of stones in there.
+once: No, listen, I say sorry to each one. Then I throw it.
+once: No... if I stop, will it still come in?
+
+== 11 Kal
+@who: Eight, the lookout. He lives at the end of the dock and has seen everything first.
+@proud: He saw you before anybody. Kas says otherwise and is up a tree, so it does not count.
+@afraid: Looking away at the wrong time.
+@wrong: He is certain the cloud in the west is an island that moves.
+@cannot: Kas, up there, with his height.
+@never: That on the nights you are out he sleeps on the dock, and his mother puts a mat over him.
+hello: No, don't tell me. I saw you coming. | No, I saw you first.
+bye: No, go slowly. I like to watch it get small.
+day dry: No, look, a sail! ...No, it's got wings.
+day: No, that's not a cloud. Clouds don't stay in for lunch.
+day dry: No, don't stand there. You're standing on the sea I'm looking at.
+noon: No, I'm eating it here. Then I only look down half the time.
+evening dry: No, that's not a star, it's too low. It's somebody.
+night: No... tell me if it moves...
+dawn: No, the sun came up over there. I saw it before it was round.
+rain: No, you can see lots in the rain. All of it's rain.
+wind: No, there, white on the water, then dark! Tell them I said it.
+storm: No, nobody's out, I looked at every bit of it. Nobody's out.
+after: No, wait, that's a canoe, upside down! It's ours, it's the old one.
+any: No, {Kas} saw it second. Being higher isn't being first.
+any: No, I'm not lonely. There's the whole of over there.
+any: No, there's an island that moves. {Niloth} says it's weather, and she winked.
+often: No, a sail! ...No.
+often: No, I saw it first.
+often: No. Look there.
++catch: No, I saw you sell it! I saw the fish's face, too.
++lamp: No, that's the best thing you ever did. I can see you twice as far now.
++lamp: No, I'm not up. I just go out when your lamp goes out, and look.
++back: No! No, no, you're back, I saw you, I saw you first!
++back: No, I wasn't on the dock all night. My mat was.
++nosail: No, I didn't know it was you! You had no sail, you looked like wood!
++guest: No, I counted one more than you went out with! They didn't believe me.
++door since: No, how far off can you see it? What do you see first?
++door since once: No. If we all go, who's going to watch for us?
+once: No, don't tell. When you're out I say your names, so I don't mix you up.
+once: No, I looked away once. And that's when you came round.
+
+== 12 Sugon
+@who: Four and a half. He has a small canoe and few words, and he spends them carefully.
+@proud: His canoe. It has a name. He will tell you when he is ready.
+@afraid: Loud. He has Moralik for a father.
+@wrong: Nothing yet. He has not said enough.
+@cannot: Being asked what he is thinking.
+@never: Everything. Then, one evening, something.
+hello: No. | ...No.
+bye: No. ...Bye.
+day: No.
+day: No. Mine.
+day: No, he's sleeping. He's a canoe.
+evening: No. Warm.
+evening: No. I'm listening.
+night: No...
+dawn: No, shh. Everything's sleeping.
+rain: No. Small rain.
+wind: No. He doesn't like it.
+storm: No. Under here.
+after: No, look. A crab.
+calm: No. Good.
+any: No. Two.
+any: No, {Tarith} is loud. I like it.
+any: No. Papa's fish is little.
+any: No. You sit there.
+often: No.
+often: No. Mine.
+often: No. Shh.
++catch: No. Poor fish.
++hut: No. He wants a roof too.
++lamp: No, I saw. It's a little sun.
++back: No. ...Hello.
++nosail: No. It's all right.
++guest: No, that one's sad. Sit here.
++door since once: No, he's coming too. He's the first boat.
+once: His name is Moralik.
+once: No. You can hold him.
+
+== 13 Rar
+@who: The younger canoe fisher. He sings. He is the only one who does not know how.
+@proud: He has a song for every fish and a verse for you.
+@afraid: Being a father, and that he will be somebody's Moralik.
+@wrong: He thinks people leave the fire early because they are tired.
+@cannot: Nobody. It is a real failing; Niloth keeps a list for him.
+@never: That the thing he is carving is a cradle. It is a fish basket.
+hello: Good day, good day! That is the first line. | You! I have a verse about you.
+bye: Go well! I will sing you out.
+work: Haul and breathe, haul and breathe. It goes better with a tune.
+work: I am carving a fish basket. For very small fish.
+evening: {Famer} tells, I sing, and then everybody is so tired.
+evening: The drum is in our house. {Niloth} sat on it, by chance, she says.
+night: A quiet one for the end, listen. ...That was it.
+night: I sing it into the basket, to see how it sounds in there.
+dawn: The birds start, and I join in, and then they go somewhere.
+rain: Rain keeps time. Better than {Moralik}.
+storm: In a storm nobody can hear me. I sing everything.
+fog: I sing in a fog, so they can find us. {Nek} says ships would turn round.
+after: It broke my drying pole. There is a verse in that.
+any: My brother left for the island over there. He said it was for the flax.
+any: Yes, it rocks. Fish like that.
+any: {Niloth} says my singing brings the fish. She says it from quite far off.
+often: That has a verse in it.
+often: It is a fish basket.
+often: I will sing you out.
++catch: You sold a fish, and there is a song for that! It is short, it is long, sit.
++lamp: Your light went by, and I stopped singing. {Niloth} asked if I was ill.
++back: Two days gone! I had got to verse eleven and you were eaten in it.
++nosail: I put your sail in the song. It flies off and becomes a bird, you are welcome.
++rode: You were out in that? What rhymes with it?
++ship: A ship wants a hauling song, and I have begun. Do not tell {Loth}.
++door since once: We will need a song for all of us, four lines. I can do short.
++brother-song since once >brother-answer: Stop him, he said? He taught me, and tell him it goes up at the end!
+once: It is a cradle. Everybody knew, and how long have they known?
+once: What if he is like me, and cannot sing? Oh, he will be loved.
+
+== 14 Niloth
+@who: She dries nets by the shore and is expecting, which nobody has mentioned to anybody.
+@proud: She hears a wind change before Moralik has finished denying it.
+@afraid: That it will come while the canoes are out.
+@wrong: She thinks she has only told Zer.
+@cannot: Smoked fish, since about two months ago.
+@never: That Rar cannot sing. She will take it with her.
+hello: Morning. Slowly. | You smell of fish. It is not your fault.
+bye: Go well. Upwind, please.
+work: Do not make me laugh. I am holding a net.
+noon: I would like something sour. Then something else sour.
+evening: I listen to him sing. You get used to it, like tide.
+evening: {Ratasen} gives me the big bowl. She has not said why, nor have I.
+night: He is singing to the basket. I pretend I am asleep.
+night: Somebody kicked. {Rar} moves about so.
+rain: Good. No one can smell a thing.
+wind: It has gone round. Give {Moralik} a moment, he will say it has not.
+storm: I counted the canoes, all in. Now I can listen to it.
+fog: It is like being told to rest. I have not been told so nicely before.
+calm: Nothing moves. Well, nearly nothing.
+any: {Kal} saw his island again, and I told him it was weather. It was very good weather.
+any: He is carving a fish basket. I said, how lovely, and which fish?
+after: The air is washed. Quick, breathe, before {Ratasen} lights the smokehouse.
+often: Slowly.
+often: Which fish?
+often: Something sour.
++catch: Well sold. Did you wash?
++hut: You can lie down in it, at any time? I am looking at it with new eyes.
++lamp: I was up, and I saw your lamp go out and come back. It was good company.
++back: I heard your paddle before I saw you. You pull to the left.
++swam: You came home without a boat. Sit, I know about carrying too much.
++ship: Is she steady? I am asking for a fish basket.
++guest: Your new one gave me the log. How did a stranger know, when {Rar} does not?
++door since once: He will be born here, or there, or in between. I have told him it is all the same sea.
+once: If it comes when you are here, get {Zer}. If {Rar} sings, take him away.
+once: He cannot sing. There, I said it to one person, and do not ever.
+
+== 15 Sukir
+@who: The boatwright. He shaves hulls and says no.
+@proud: Nothing he built ever sank. He will say it has not sunk yet.
+@afraid: Praise. The last hull he called good hit the reef.
+@wrong: He thinks he sounds hard.
+@cannot: Kas, who loves trees standing up.
+@never: That he goes down at night and puts a hand on whichever hull is out of the water.
+hello: No. ...Oh, it is you. | What did you hit?
+bye: Go well. She will leak.
+work: No. Again.
+work: I take off what is not a boat. It is mostly not a boat.
+work: Do not say she is good. She is listening, and she will stop trying.
+work: One more shaving. That is what I said last month.
+noon: {Kemu} built one this morning, and it went straight down. He is ahead of me.
+evening: I drink by the hulls and look at the fire. Somebody should do it that way round.
+night: I am going down to look at her. No reason.
+night: She creaks when it cools. I know what about.
+rain: Wood drinks. Then it lies about its size.
+wind: Whatever you tied, tie it again. I have seen how you tie.
+storm: I have tied her, and I have tied the roof. I have tied what I tied it to.
+after: Bring them up, one at a time. I will say no to each.
+any: {Loth} tells people soon, and I tell people no. Between us they get a boat.
+any: {Neth} says he built the one over the gate. He held the end.
+any: {Kas} asked a tree if it minded. I had to go for a walk.
+often: No.
+often: She will leak.
+often: What did you hit?
++hut: Who put a house on her? She was already doing her best.
++back: Two days, and dry underneath. I did not look, I happened to be lying there.
++ship: Do not look at her yet. ...What do you think?
++ship: I have told her she is firewood. She must not get ideas.
++afloat: She floats. I am not crying, it is the shavings.
++guest: Your new one ran a hand along her and said nothing. That one may stay.
++door since once: All of us, in one hull of mine. No, ...yes, I will check every peg.
+once: I called one good, out loud, and she was on the reef by dusk. So I say no.
+once: She will not leak. If you ever say I said so, I will build you a bad one.
+
+== 16 Loth
+@who: She builds the canoes and Sukir's wife. She measures with her feet and answers "soon".
+@proud: Every boat that left this beach did so because she pushed it.
+@afraid: The one thing Sukir says no to quietly.
+@wrong: Her "soon". It has been measured, by the village, at eleven days.
+@cannot: People who ask Sukir a question when she was standing right there.
+@never: That she has already drawn the next one, in the sand, below the tide line, every morning.
+hello: Mind the adze. | You have two hands? Good.
+bye: Go well. Bring back the rope.
+work: He says no, I say soon. She gets built in between.
+work: Chips go to {Ratasen}, bark to {Neth}, noise to everybody.
+evening: Yes, soon. You asked at noon, and it is nearer now.
+evening: Look at him, drinking by the hulls. He is happy, it looks like that.
+night: The arms go to bed first. The rest of me is still building.
+dawn: Come early and I will show you a boat. The tide takes it at breakfast.
+rain: Good. Now we will see which of these is a boat and which is a basin.
+wind: Get a rope on that. Then get a rope on {Sukir}.
+storm: She is chocked, roped, and he is sitting in her. So that is safe.
+any: {Kemu} asked me why boats are not round. I built one to show him, and we do not use it.
+any: He told you no? Good, that means he has started thinking about it.
+any: {Kas} wants to know if it hurts them. I said only when he asks.
+after: Free wood, all along the beach. The sea never asks what size.
+often: Soon.
+often: You would do.
+often: Hold, push. Stop.
++nosail: A mast is only a tree with a job. We have trees, so take that end.
++swam: Then she is on the bottom, and what did we learn? Good, soon.
++ship: Yes, soon. This time I do not know what I mean by it either.
++afloat: Did you see her go? Everybody pushed, and I pushed first.
++guest: The new one took the other end without being asked. Marry that one to somebody.
++door since once: {Neth} on the left, {Ratasen} on the right. No, the other way, or she would list.
+once: Every morning I draw one below the tide line. None of them ever leaked.
+once: He said no when I asked him to marry me. Then he checked something, and came back.
+
+== 17 Kemu
+@who: Five, the boatwrights' own. He builds boats that sink and would like to know why, and why that.
+@proud: The stone boat. It went the furthest down.
+@afraid: Running out of why.
+@wrong: He believes his mother can lift the sea.
+@cannot: "Because."
+@never: He says it all. Nobody has yet told him that it is rude.
+hello: No. Why? | No, wait. What are you for?
+bye: No. Why are you going?
+day: No, it didn't sink. It went to look.
+day: No, but why do boats float and stones don't want to?
+evening dry: No, I'm chasing! Why do you run if you want me to catch you?
+evening: No, but who told the whale to stop?
+night: No, but what does the dark do in the day?
+dawn: No, but how does it know where to come up?
+rain: No, but if it's sea water, where's the fish?
+storm: No, but what did we do?
+after: No, that's my boat, on the roof! That one works!
+any: No, my father says no before I ask. So I ask fast.
+any: No, {Vikir} says they're resting. But they never get up.
+any: No, but if {Kas} never fell, why is he flat there?
+often: No, but why?
+often: No, it's meant to do that.
+often: No. Go and look.
++catch: No, but why did they want him if he wasn't theirs?
++lamp: No, but do the fish think it's morning?
++back: No, but where does it go, the place, when you come back from it?
++nosail: No, but how did it know the way, with no sail?
++swam: No, it went down? Mine do that, did you do the hole?
++ship: No, but what if I'm inside when it goes to look?
++door since: No, but where does the sun go, if there's a hole? Does it get wet?
++door since once: No, but if everybody goes, is it still home? Or do we take it?
+once: No, but when {Zer} counts the canoes, what does she do if it's not enough?
+once: No. I don't want to know that one.
+
+== 18 Neth
+@who: The oldest. He plaits leaf, built or did not build the first canoe, and falls asleep in the middle.
+@proud: His mother's mother came in the first canoes. He begins to say from where.
+@afraid: He is not. He has been asked.
+@wrong: He thinks he finished the sentence.
+@cannot: The bench, which is too comfortable.
+@never: The rest of it. Zer knows it.
+hello: Ah, now. You are the one who... | Sit down. I was just about to tell you...
+bye: Go well, and remember the main thing, which is...
+work: This roof will last ten years, if nobody... mm.
+evening: There were nine of us in that canoe, and the ninth...
+evening: That is not how the whale went. It went... mm...
+evening: The fire was in another place then. Over by the... it was warm, too.
+night: Mm. ...and that was the third day.
+dawn: Up before the sun. So it was the sun that... overslept...
+rain: It rained like this the year that... yes. It was wet.
+wind: That is an east wind. You can tell by the way it... hold my leaf.
+storm: The great one was worse. It took the... it took all the...
+fog: Ah. This I can do with my eyes shut.
+after: Still here? So am I, that is two of us.
+any: That canoe over the gate, now, I built that. I built the... front.
+any: {Zer}? She was the prettiest girl on the... and she could...
+any: They say there is a song with a place in it. My mother sang it. It goes...
+any: I am not asleep. I am letting you... go first.
+often: Now, where...
+often: I built that.
+often: Mm. Go on.
++back: You were away? I had just asked you something.
++nosail: No sail. We had no sail. We had a... we had a blanket and nine...
++ship: She is bigger than ours was. Ours was... we were smaller.
++door since: Under the stone, and the sun going... you have seen it? You have seen it.
++door since once: That is where they set out for, the first ones. They stopped here for the night.
+once: The rest of it? The rest is that they got tired, and it was nice here.
+once: I am not asleep at all, mostly. You hear better things.
+
+== 19 Zer
+@who: Neth's wife. She grates the coconut, finishes his sentences, and cheats at shells.
+@proud: Fifty years, and he has not once known what she had in her hand.
+@afraid: The canoe that is not there when she has counted.
+@wrong: She thinks Ratasen likes it coarse.
+@cannot: Famer's whale.
+@never: That she counts the canoes. She says she is looking at the view.
+hello: I heard you three huts ago. | You again. Sit where I can hear you.
+bye: Go well. I will hear you come in.
+work: For the pot. Coarse, so you know you have eaten something.
+noon: He is asleep. What he was going to say is, it was the wind.
+noon: {Riramu} is pretending to doze, I am pretending not to see. We are very busy.
+evening: A round of shells? I will let you win until I do not.
+evening: The ninth was a goat. That is how it ends, and he never gets to the goat.
+evening: There was no whale. There was a log, and two frightened boys.
+night: They are all in. I was only looking at the water.
+dawn: That is {Moralik}, shouting. That is the fish, going.
+rain: I like the rain on this roof. He made it, and he finished that.
+wind: Five canoes, five. You may let it blow.
+storm: Hold his hand, will you? He is not afraid, he wanders.
+fog: Ring the bell, somebody. Not for anything, I like the sound.
+after: Five, good. Now you may tell me about your roof.
+any: Smooth your sleeve, the left. I put a shell in it.
+any: {Niloth} thinks I am the only one she told. I am, and I told the rest.
+any: {Ratasen} says my nut is coarse. She has eaten it for forty years.
+any: {Sukir} goes down to pat them at night. We are not to know.
+often: He means the wind.
+often: I heard.
+often: Come back dry.
++lamp: That is a better light than ours, from my bed. I happened to look.
++back: There. That is all of them, then.
++back: Two days. I looked at the view a good deal.
++nosail: I counted you before I saw there was no sail. That is the right order.
++swam: You came without the boat. A boat is a thing, sit down by me.
++guest: Your new one lost at shells and thanked me. Where do they grow them like that?
++door since once: Then we never arrived. All this time, and it was only the night between.
+once: One evening I counted four. I do not play shells on that day.
+once: When he does wake, he looks for me first. Then he asks where we are.
+
+== 20 Zenogok
+@who: The reef fisher: strong, barefoot, Pono and Potath's mother. She walks to work.
+@proud: Her feet. They are the only boat she has needed.
+@afraid: Fire. She will not say it; she sits where she can see all of it.
+@wrong: She is sure canoes are a fashion.
+@cannot: Moralik, who scares off by shouting what she then has to walk after.
+@never: That she misses her sister Sina every low sun, when they used to race.
+hello: No shoes? Good. | Ho.
+bye: Slide the foot. Never step.
+work: The reef feeds us. You only have to go and stand on it.
+work: Look at that foot. You could shoe a canoe with it.
+work: I heard {Moralik} from the far pool. So did the far pool.
+evening: I sit this side. I like to see all of it.
+evening: He fishes from a chair that floats. Do not tell me it is not a chair.
+night: The reef sleeps standing. So can I.
+rain: The sea was wet already. Come on.
+wind: It breaks white over the third head. Then I stay off, and you should too.
+storm: Off the reef, everyone. The sea wants it back for a night.
+fog: I go by feel. Flat, sharp, sharp, deep, home.
+after: It has moved my stones. New holes, new crabs, good.
+any: My sister lives on the other reef, and says her crabs are better. Hm.
+any: Canoes. They will pass.
+any: {Potath} has a house of leaves, and it is tidier than mine. She has told me.
+often: Slide the foot.
+often: Hm.
+often: I walk.
++hut: You put a hut on it, now it is a bad boat and a bad hut. ...I like the door.
++lamp: Keep it glassed, I mean it. Fire has no manners.
++swam: Over the reef, at night, with no boat? Show me your feet.
++ship: Can one get off her and walk? Then I will think about it.
++guest: Shoes off before the first step. Your new one knows something.
++door since once: I will go if I may walk the last part.
++crabs since once >crabs-answer: Better crabs, she said so? Tell her to bring one, and we will see.
++crabs-answer once: My sister would wade it, if I dared her. Do not dare her.
+once: When I was small our roof burned. That is all, I sit where I can see.
+once: At low sun I race her still, and I say who won. It is always very close.
+
+== 21 Viri
+@who: He keeps the stall, more or less, and carries the small one at the fire. Zenogok's husband.
+@proud: He once sold the same shell to a trader and to that trader's brother.
+@afraid: The end of the day, when he has to tell her.
+@wrong: He thinks the stall is doing well.
+@cannot: The gull. It has one leg and no shame. He calls it the tax.
+@never: That he buys some of it himself, so the children's things do not sit there.
+hello: Welcome, welcome! Look with your hands. | You came to buy? No, no, to look, good.
+bye: Go well! Think about the shell!
+work: Everything here is one of a kind. Some of it twice.
+work: For you, one coin. For anyone else, well, also one.
+work: Here he comes, one leg, straight for the good fish. That is the tax.
+work: Business is very good. You are the first today.
+noon: I shut at noon. So nobody has to not come.
+evening: Shh, no, talk, talk. Only not with your mouth.
+night: I add it all up at night. It is quick.
+dawn: Today is the day, I can feel it. I felt it yesterday, and that was close.
+rain: Come under, come under! ...You need not buy, it is only rain.
+wind: Hold the shells, no, the good ones! No, all right, all of them.
+storm: I took it all in, in two trips. One, really.
+after: The gull is all right, he is up there! That thief, I mean.
+any: {Pono} trades better than I do. She sold me my own hat.
+any: {Riramu} says it is a brave little stall. That is good, is it not?
+any: One of these is a real pearl. I did not mark which.
+often: Business is very good.
+often: Look with your hands.
+often: That is the tax.
++catch: Your first sale, and did they come back? Mine are bound to.
++ship: A whole ship, for trade! I shall need a second shell.
++guest: Your new one bought something! And looked at it afterward!
++door since: A bay with nobody in it, and no customers. ...No other stall.
++door since once: I will leave the board up. In case somebody comes, and wonders.
+once: I buy the children's things myself, at a good price. Do not tell {Pono}.
+once: I feed him, all right? He has one leg, it is a very small tax.
+
+== 22 Pono
+@who: Eight, and the best trader on the beach. Her price is two shells.
+@proud: She has sold her father his own hat. Twice.
+@afraid: Owing.
+@wrong: She thinks everybody else is keeping count too.
+@cannot: "It's a present."
+@never: That there is one shell she will not sell. Her aunt Sina sent it from the other reef.
+hello: No. That's one shell, for hello. | No. Did you bring something?
+bye: No, you still owe me a hello.
+day: No, looking's free. Looking twice isn't.
+day: No, it's not a stone. It's a stone I found.
+evening: No, that seat's taken. One shell and it isn't.
+night: No... two shells... for a dream...
+rain: No, it's a dry place, this. Dry places are two shells.
+storm: No, you can sit here. ...No shells, it's a storm.
+after: No, that's mine, and that's mine. That's {Viri}'s hat, that's mine now.
+any: No, a present's just owing with no number on it.
+any: No, {Kemu}'s boat isn't worth anything. ...I gave him one shell for it.
+any: No, I'm not mean. I know what everybody's got left.
+any: No, {Potath}'s got a house. I hold the ground under it.
+often: No. Two shells.
+often: No, you still owe me.
+often: No, that's not a price.
++catch: No, you sold it for that? Next time come and get me.
++back: No, you've been gone two days. That's two shells, for worrying.
++ship: No, how many shells is a ship? ...No, tell me properly.
++guest: No, new people get one thing free. It's so they come back.
++door since: No, if there's nobody there, who do I sell to? ...Is it all just lying there?
++door since once: No, I'll take less. I'll take what I can carry, and nobody owes me anything.
+once: No, not that one, my aunt sent me that one. It isn't for sale to anybody.
+once: No, here, take it. ...No, I don't want two shells.
+
+== 23 Potath
+@who: Nine, with a house of leaves, a door of leaves, and standards.
+@proud: Her step. She sweeps it, and it is sand.
+@afraid: Being little. At the fire she still climbs on Viri's arm and hopes it is dark.
+@wrong: She thinks the grown ones enjoy it.
+@cannot: Tarith, who comes in through the wall.
+@never: That she is asleep by the second verse, every night.
+hello: No. Wipe your feet. | No, knock. It's a leaf, but knock.
+bye: No, you haven't had your tea. It's sand.
+day: No, not on the bed. Those are the good leaves.
+day: No, you be the baby. You be the baby, and I'll be tired.
+day dry: No, that's not a hole, that's the window. {Tarith} made it.
+day: No, I'm not playing. I've got people coming.
+evening: No, I'm not on his lap. I'm keeping his arm warm.
+evening: No, I'm just closing my eyes to hear it better...
+night: No... who shut the leaf...
+rain: No, it doesn't leak. That's the washing.
+wind: No, that's my wall! Catch my wall!
+storm: No, the house can come in with us. It's only small.
+calm: No wind, so everything stays where I put it. For once.
+after: No, it's not gone, it's just everywhere. Bring me that bit.
+any: No, elbows. ...Yes, on a leaf, it's a table.
+any: No, I'm not little, {Sugon}'s little. I'm just near the ground.
+often: No. Feet.
+often: No, I've got people coming.
+often: No, that's the good leaf.
++hut: No, who does your floor? ...Nobody does your floor?
++back: No, look at you, two days. Sit, no, not there.
++guest: No, your new one can have my house, just tonight. And sweeps.
++door since once: No, I can leave the leaves, I've looked. There are leaves everywhere.
+once: No, it was me that asked for the arm. He'd have put me down.
+once: No, stay a bit. You don't have to be the baby, you can just sit.

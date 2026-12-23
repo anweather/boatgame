@@ -35,7 +35,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the frame to (`SailorWays.cs`: a `WayOfBeing` says by its `Order` and `Takes` whether this frame is its, and by
   `Places` whether it places the eyes and the body; the ways are found by reflection, so a new one is a new file):
   `SailorFlying.cs` (0), `SailorDiving.cs` the dive (10), `SailorHanging.cs` hanging on to a boat's side and hauling
-  aboard (20), `SailorFeet.cs` on its own feet (30: the ground and the water under it, then `SailorWalking.cs` walking,
+  aboard (20), `SailorTown.cs` in a town (`TownWalk`, the rules plain in `TownStride`: `City/Scene/CLAUDE.md`) and `SailorTownLadder.cs` on its ladders (`World/LadderWalk`, `-town-hands`), `SailorFeet.cs` on its own feet (30: the ground and the water under it, then `SailorWalking.cs` walking,
   wading and jumping or `SailorSwimming.cs` swimming, by the water's depth, each with its pose of the arms and legs),
   `SailorAboard.cs` aboard and at a hold (40). `SailorResting.cs` crouching, sitting and lying, which a way settles
   into; `SailorView.cs` the view apart from moving: kept out of the hulls, the head's lean, first and third person;
@@ -67,7 +67,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   `FramePhases` is the core's half (the frame's phases timed from ticks given it); `FramePhasesHooked.cs` hooks it
   into the player loop and reads `GameClock.Ticks`. `HurryWatch` (from `Hurrying`): the weather's signs ahead, a
   break told once, the wind's direction, the HURRY and PASSING lines. `CrewChartFeed` (from `CrewChart`): how far
-  the eyes see, the slowest boat, ashore, a landing, the village visited. `ChartSheetPlan` (from `ChartSheet`): the
+  the eyes see, the slowest boat, ashore, a landing, the village visited, whose way the arrow shows, the boat an old save's track was of. `ChartSheetPlan` (from `ChartSheet`): the
   picture's rows turned, the daylight on the sheet, the village's lectern, a sheet looked at. `ChafedSheetsShown`
   (from `ChafedSheets`): a frayed sheet's strands and a parted one flogging. `TrailedLinePlan` (from
   `TrailedLines`): a line's place by its name, its coil, its float bobbing, the BITE lines. `HelmKeys` (from `Helm`)
@@ -147,6 +147,8 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   and `node tools/measure/play/rest.mjs [--pictures <folder>]` (in play: the raft's roll and middle of weight kneeling,
   sitting and lying; its edge at sea; the tiller sitting; the ground; the water; the dock's end; one's own view
   looking down in each); `make/net.mjs <folder> 90 local rest` with two players.
+- **A hand and an animal** (#246, `-animals-ashore`): `AnimalsAtHand` puts the aim ring on a crab, the roped goat or a goose's nest (`LooseAt`), as
+  `TrailedLines` does on its coil, and tells the crew when the hand closes and opens; the rules are life's (`AshoreHeld`).
 - **One handle, one hand across machines** (B439): a handle a crew mate on another machine holds (its index in their
   `NetSailor` `hands`, read through `IMate.HandleIn`) is not free here: `Sailor.Free` (no `HeldBy` here and no
   `MateHolding`) gates `FindLookingAt`, the deck's take and `TakeTheOars`. If two take the same handle in one moment,
@@ -331,6 +333,10 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the boat in real time: the oars about 1 m/s hurried and at once, 3 as before); `make/net.mjs <folder> 160 local hands`
   logs how fast the joiner's hands go (not yet seated at 4 times: see B220's log). `node tools/measure/play/hurry.mjs` (Play mode), `node tools/measure/play/seated.mjs [--film <folder>]` (the view's motion kneeling, sitting and sitting hurried, against the deck's) and `node tools/make/net.mjs <folder> 90 local hurry`.
 
+- **A mate waiting ashore (#1662, `HurryAshore`, `-hurry-ashore`, off; plain rules only, `Hurrying` does not read it yet):** a mate
+  who sits on a beach counts as one who sits aboard, and the passage keeps the open sea's top until land is 1 km off
+  (`core/Tests.Player/HurryAshoreTests`).
+
 - **Down at the sand** (B216, `SailorSand`, a part of `Sailor`): crouched or sitting looking down at sand, the
   sticks move the hands over it instead of the feet and the eyes, and the hands dig, carry, pour, push and pat it:
   `../Land/CLAUDE.md`, "Hands in the sand". A scripted run moves the right hand with `TestAim` (the look's degrees).
@@ -346,15 +352,24 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   each upper arm in the player's own colour, `RobotBody.Dye`, and a straw hat on the others; the cloth wrap round
   the legs is gone). One's own body is made before the game knows who you are (dye 0); `NetSailor` dyes it to the
   client id's colour when you join, the one the others see you in.
-- **The people in the robot's place (#149, `-people`, off by default):** a player is one of the two sailors, the man for an
-  even player and the woman for an odd (`PlayerFigures`), on the same Humanoid bones and motions. `RobotKit.man` and `woman`
-  are `Assets/Boat/People/*.fbx` with a 32 by 32 picture each: every face is one flat colour, so its UVs point at a texel
-  and URP's own lit shader draws it in the game's light. Their making is in
-  `docs/design/studies/149-figures/people/making/` (`models.py`, then `unity.py <folder> man woman`); the import's settings are
+- **The people in the robot's place (#149, `-people`, off by default):** a player is one of the grown people of
+  `Assets/Boat/People/people.txt`, picked by the world's seed and the player's number (`PlayerFigures`, `PeoplePicked`;
+  `-people Ice-cutter` makes the first player that one), on the same Humanoid bones and motions. `RobotKit.people` are the sixteen
+  models; a person is the nearest model with its face moved and its 32 by 32 picture painted in their own colours (`RobotKit.ColoursOf`;
+  every face is one flat colour, so its UVs point at a texel and URP's own lit shader draws it in the game's light). Their making is in
+  `docs/design/studies/149-figures/people/making/` (`unity.py <folder> [names]`, then `unity_check.py`); the import's settings are
   in their `.meta` (Humanoid, its own normals, no tangents). `RobotBodyPerson.cs` is what is theirs: the pieces' materials
   (`PersonPart`, `PeopleLooks` in the material library: the player's dye on what is named Dye), the hat off, the eyes shut
   lying down, the shorts laid on a raised thigh (the shape `Seated`), the far shape from 35 m (`PlayerFigures.NearTo`).
   One's own head, hair and neck are not drawn; `Shade` casts their shadow.
+- **Their life (`RobotBodyLife.cs`, over `../People/`; written with no Unity, never run in it):** last of all in `LateUpdate`, once the hands
+  are closed, it tells `PersonLaying` what the game knows (`Know`) and puts every bone and the face's shapes back on the model. What it can see
+  for itself: a great wave, the deck's tilt, a pull on a rope or an oar, cold and wet, out of breath, a mate in the water, who speaks, who
+  points, low sun, both arms up, asleep. Land in sight, a fish on, a close scrape, a thing given, pride, a fire and a late hour wait for a call
+  to `RobotBody.Tell`. A friend's mouth is `VoiceMeter.Quick`, measured each block of sound (`Level` is once a second, too slow for a mouth).
+- **Down to a low grip (`LowGrip`, plain, `LowGripTests`; `RobotBodyLife.GetDown`):** a person at a grip under 0.55 m over the deck kneels on
+  one knee, the hips on the heel, the back nearly straight; a rower on a raft sits on both heels. The eyes come down only as far as the arm
+  needs (`LowGrip.Lower`, at most 0.2 m, where the robot's `Grips.Lean` takes 0.45).
 - **Their hands close on what they hold:** whoever poses the body says what each hand has first (`RobotBody.GraspsHandle`,
   `GraspsLoose`, `GraspsRung`: a `Grasp`, the way the bar lies and how thick it is). `FingerSums` (core, `FingerSumsTests`,
   the two sailors' own hands) turns the hand so its knuckles lie along the bar and closes each joint until it touches;

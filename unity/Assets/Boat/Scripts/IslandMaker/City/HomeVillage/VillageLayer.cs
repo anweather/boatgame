@@ -31,14 +31,14 @@ public abstract class VillageLayer
         return r;
     }
 
-    public static void LampPost(KitRecipe r, Vector3 foot, float high, Vector3 toward, int seed)
+    public static void LampPost(KitRecipe r, Vector3 foot, float high, Vector3 toward, int seed, bool lit = true)
     {
         KitParts.Post(r, CityLooks.Drift, foot, high, 0.13f);
         var arm = foot + Vector3.up * (high - 0.1f);
         var end = arm + toward.normalized * 0.6f + Vector3.up * 0.16f;
         HomeParts.Bar(r, CityLooks.Drift, arm - toward.normalized * 0.16f, end, 0.07f);
         HomeParts.Bar(r, CityLooks.Drift, foot + Vector3.up * (high - 0.6f), Vector3.Lerp(arm, end, 0.6f), 0.05f);
-        HomeParts.Lamp(r, end - toward.normalized * 0.05f, 0.45f, seed, 1.1f);
+        if (lit) HomeParts.Lamp(r, end - toward.normalized * 0.05f, 0.45f, seed, 1.1f);
     }
 
     public static void LittleRoof(KitRecipe r, Vector3 at, float turn, float halfWide, float halfDeep, float rise, int seed, float age = 0.35f)
@@ -55,12 +55,14 @@ public abstract class VillageLayer
         foreach (var s in piece.near) into.Add(s.shape, s.look, at + turn * s.at, s.size, turn * s.turn);
     }
 
+    protected virtual bool Skips(HomeThing t) => false;
+
     protected void Things(bool inside = true)
     {
         var r = New("the households' things");
         foreach (var t in plan.things)
         {
-            if (t.inside && !inside) continue;
+            if (t.inside && !inside || Skips(t)) continue;
             var at = L(t.at);
             var recipe = ThingKit.Make(t.kind, t.variation, t.onWall);
             float turn = Turn(t.turn);
@@ -94,6 +96,7 @@ public abstract class VillageLayer
             float t = 0.16f + 0.68f * i / 10f, open = Mathf.Sin(Mathf.PI * i / 10f), u = j / 4f * 2f - 1f;
             return Vector3.Lerp(a, b, t) + Vector3.down * (slack * 3.4f * 0.26f * t * (1f - t) * way.magnitude * 0.35f - 0.16f * u * u * open) + side * (u * (0.08f + 0.4f * open));
         }
+        r.Rest(P(5, 2) + Vector3.up * 0.04f, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, RestPose.Lying);
         g.Leaf(10, 4, P, CityLooks.Pandanus);
         g.Leaf(10, 1, (i, j) => P(i, 2) + side * (0.09f * (j * 2 - 1)) + Vector3.up * 0.015f, stripe);
         foreach (int j in new[] { 0, 2, 4 })

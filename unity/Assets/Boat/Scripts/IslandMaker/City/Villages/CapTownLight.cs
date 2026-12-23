@@ -16,7 +16,7 @@ public sealed class CapTownRoom
 public sealed class CapTownLight
 {
     public const float LeastOpen = 0.22f;
-    static readonly (string look, float lit, float always)[] Glows = { (CapGrowth.Lantern, 0.5f, 0f), (CapGrowth.Moss, 0.36f, 0f), (CityLooks.Ember, 0f, 0.1f) };
+    static readonly (string look, float lit, float always)[] Glows = { (CapGrowth.Lantern, 0.5f, 0f), (CapGrowth.Moss, 0.36f, 0f), (CityLooks.Ember, 0f, 0.035f) };
 
     public readonly List<Vector4> canopies = new();
     public readonly List<CanopyLamp> lamps = new();
@@ -28,7 +28,7 @@ public sealed class CapTownLight
         foreach (var b in plan.buildings.Where(b => b.kit != null))
         {
             var corner = CottageDress.Corner(b);
-            Take(SettlementKinds.Make(b, CottageDress.Below(b, height)), new Vector3(corner.x, b.floor, corner.y), b.Turn, b.mirrored);
+            Take(QuarterPieces.Kinds(b, CottageDress.Below(b, height)), new Vector3(corner.x, b.floor, corner.y), b.Turn, b.mirrored);
         }
         foreach (var (recipe, corner, turn) in plan.pieces) Take(recipe, corner, turn, false);
         canopies.Sort((a, b) => b.w.CompareTo(a.w));

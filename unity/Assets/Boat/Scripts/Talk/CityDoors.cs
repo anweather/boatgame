@@ -141,8 +141,8 @@ public sealed class CityDoors
             var w = pd.parts[k];
             if (!w.Walking) continue;
             if (w.from > hour + PassHours) break;
-            if (k > 0 && Mathf.Abs(hour - w.from) <= PassHours && InHome(pd.parts[k - 1], p)) return true;
-            if (k + 1 < pd.parts.Count && Mathf.Abs(hour - w.to) <= PassHours && InHome(pd.parts[k + 1], p)) return true;
+            if (k > 0 && Mathf.Abs(WalkedTime.Clock(hour) - WalkedTime.Clock(w.from)) <= PassHours && InHome(pd.parts[k - 1], p)) return true;
+            if (k + 1 < pd.parts.Count && Mathf.Abs(WalkedTime.Clock(hour) - WalkedTime.Clock(w.to)) <= PassHours && InHome(pd.parts[k + 1], p)) return true;
         }
         return false;
     }

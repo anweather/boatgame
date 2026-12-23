@@ -3,8 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
-import { passProgram, camera, cameraPush, uniformBlock, toneNumbers, srgb, png, linearToRgb, horizonRow } from './lib.mjs';
+import { camera, cameraPush, capOnScreen, horizonRow, linearToRgb, looksOf, passProgram, png, seaLooks, skyLooks, srgb, toneNumbers, uniformBlock } from './lib.mjs';
 import { dumpCode } from './dumper/dump.mjs';
+import { wayMoved } from './bench.mjs';
 
 const shaders = new URL('../../unity/Assets/Boat/Scripts/Sky/Shaders/', import.meta.url);
 
@@ -96,4 +97,44 @@ test('the dumper\'s code names the folder and every global and texture the passe
   for (const n of ['_SunDirection', '_CloudRegion', '_SkyTable', '_CloudShape', '_FarHaze']) assert.ok(code.includes(n), n);
   assert.match(names, /^global _FarHaze vec4 256$/m);
   assert.match(names, /^texture _CloudShape 3d$/m);
+});
+
+test('all names every look of the sky and the sea, a name is held to them, and the sky is given only its own', () => {
+  assert.deepEqual(looksOf('all'), { sky: skyLooks.join(','), sea: seaLooks });
+  assert.deepEqual(looksOf('sea-blue,cloud-gold'), { sky: 'cloud-gold', sea: ['sea-blue'] });
+  assert.deepEqual(looksOf(''), { sky: '', sea: [] });
+  assert.throws(() => looksOf('fluff'), /no look fluff/);
+});
+
+test('a camera holds still until its film begins, then turns and flies by the second, and a turn asked for is made in the last frame', () => {
+  const view = { yaw: 90, pitch: 0, fov: 60, width: 160, height: 90 }, near = (a, b) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-6, `${a} ${b}`));
+  const film = wayMoved(view, [0, 10, 0], { turns: 60, flies: [6, 0, 0] }, 10);
+  near(film(0).cam.forward, film(9).cam.forward);
+  near(film(9).eye, [0, 10, 0]);
+  near(film(69).cam.forward, camera({ ...view, yaw: 150 }).forward);
+  near(film(69).eye, [6, 10, 0]);
+  const jump = wayMoved(view, [0, 10, 0], { turned: 30 }, 11);
+  near(jump(10).cam.forward, camera({ ...view, yaw: 60 }).forward);
+  near(jump(11).cam.forward, camera(view).forward);
+});
+
+test("the peak's cap is put on the whole screen by its own shader's text, and a changed shader says so", () => {
+  const cap = capOnScreen(passProgram(readFileSync(new URL('PeakCap.shader', shaders), 'utf8')).text);
+  assert.match(cap, /Varyings Vert\(uint corner : SV_VertexID\)/);
+  assert.doesNotMatch(cap, /positionOS/);
+  assert.throws(() => capOnScreen('nothing of it'), /no longer finds the cap's box/);
+});
+
+test('against a low sun the air takes more of a cloud than of an island as far off, and more the farther', () => {
+  const heaps = readFileSync(new URL('../../unity/Assets/Boat/Scripts/Sky/Shaders/FarHeaps.hlsl', import.meta.url), 'utf8');
+  const number = (name) => Number(new RegExp(`${name} = ([\\d.]+)`).exec(heaps)[1]);
+  const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+  assert.match(heaps, /1\.0 - AirSeen\(t \* FarHeapAirMore\)\) \* smoothstep\(FarHeapAirFrom, FarHeapAirWhole, t\)/);
+  for (const reach of [60000, 18000]) {
+    const seen = (d) => Math.exp(-d / reach), cloud = (d) => (1 - seen(d * number('FarHeapAirMore'))) * smooth(number('FarHeapAirFrom'), number('FarHeapAirWhole'), d);
+    for (let d = 1000; d < 90000; d += 1000) {
+      assert.ok(cloud(d + 1000) >= cloud(d), `${d} m`);
+      if (d >= number('FarHeapAirWhole')) assert.ok(cloud(d) >= 1 - seen(d), `${d} m`);
+    }
+  }
 });

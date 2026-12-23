@@ -7,14 +7,7 @@ public static class SkyDeep
 
     public const float Darkening = 0.55f, Richening = 0.45f, SunGoneBelow = -0.1f, SunUpFrom = 0.05f;
 
-    public static float Strength(string[] args)
-    {
-        if (System.Array.IndexOf(args, Flat) >= 0) return 0f;
-        int at = System.Array.IndexOf(args, Flag);
-        if (at < 0) return 1f;
-        if (at + 1 < args.Length && float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s)) return Mathf.Max(0f, s);
-        return 1f;
-    }
+    public static float Strength(string[] args) => System.Array.IndexOf(args, Flat) >= 0 ? 0f : CommandLine.Strength(args, Flag, 1f);
 
     public static float SunShare(float sunY)
     {

@@ -30,6 +30,15 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **The chalk city's harbour quarter** (2026-12-23, not yet drawn in the game): `City/ChalkQuarter/`, `ChalkQuarter.Settlement(state)` (ground keys
   `chalk-quarter`, `-1`, `-3`, `-4`, `-5`, the ship's states): ground, plan, kinds, rooms, works, ship, people, walks. `ChalkQuarterTests`,
   `ChalkWalkTests` (a body walks what is drawn); tool `chalk-quarter <folder>`; `docs/design/studies/city-from-ground/quarters/chalk/`.
+- **The homes of the ordinary islands** (behind `-island-homes`, in play: `unity/docs/islands-and-land.md`, "The ordinary islands' homes in play"): `City/IslandHomes/`. `IslandHomes.On(island)` says
+  what the plan puts there, `HomesMaker.Lay` lays it by rule in its people's hand (`CountryBone`, `CountryChalk`, `CountryHulks`; over the yard of `CountryHand`: `CountryGiant`, `CountryCone`, `CountryCliff`, `CountryCaps`, `CountryGrid`, `CountryStilt`, each wrapping its city's kit by `KitRecipe.Shifted`), `HomesFolk`
+  is its people by the hour, `HomesWalks` the way one walks, `HomesBrow` the mark a farmstead behind its hill shows the sea, `HomesReason` why to
+  stop. Any place's solids for a body are `City/Grounds/PlaceSolids`, all it gives the game `City/Grounds/SmallPlace`. `IslandHomesTests`,
+  `HomesLandTests`; tools `island-homes`, `homes-laid`, `home-cost`, `homes-counted <world> <island ...>` (what they cost). The study, and
+  what a builder with Unity does next: `docs/design/studies/island-homes/README.md`.
+- **What is done on a place's ground** (`-trodden-ground`, off): `City/Trodden/TroddenPlaces.Of(plan)` reads any settlement's plan by its
+  pieces' names, its buildings' uses, ways and fences; `HomeVillageTrodden` the starting village's. A new piece's name wants a row there.
+  `TroddenPlacesTests` holds the worst sight's triangles; tool `trodden-ground <key>`; `../Paths/CLAUDE.md`.
 - **The starting village as made to be looked at** (2026-12-23, not yet drawn in the game): `City/HomeVillage/HomeVillageMade.Settlement(plan)`
   turns that plan into one `SettlementPlan` (ground key `home-village`): the houses `HomeVillageKit` over `HomeThatch` and `HomeInsides`,
   what stands between them `HomeVillageWorks` over `HomeParts`, the tree `HomeFlameTree`, the people by hour `HomeVillageFolk`, the walks
@@ -38,6 +47,16 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **The near village as made to be looked at** (2026-12-23, behind `-near-village-made`, not yet drawn in the game): `City/NearVillage/NearVillageMade.Settlement(plan)` on `NearVillage`'s own plan
   (ground key `near-village`): the homes by `HomeVillageKit.House` in another `HomeStyle`, `NearVillageWorks` and `NearIsleFinds` on `VillageLayer` (home's works stand on it too), `NearTern`, `NearVillageFolk`.
   Its ground is `../City/Game/NearIsleGround`. `NearVillageMadeTests`; tool `near-village-map <folder>`; `docs/design/studies/near-village-made/README.md`.
+
+- **The home village before a storm** (#1153): `HomeStorm` its state by the seconds to the first gust, `HomeStormDeeds` the table (a row a deed: who, what, where, when, and who undoes it),
+  `HomeStormBoats` the boats' ways to ground over the storm's sea. `HomeVillageMade.Storm` is the state the houses and pieces are made in; `HomeVillageWorks.Moving` the boats and the sail.
+  A thing put away needs a row that brings it back, or `BeforeTheStormTests` fails; `docs/design/studies/1153-before-the-storm/README.md`.
+- **The starting village ruined** (S06): `HomeVillageRuin.Of(plan, storm, palms, text)`: each building `Whole`, `Torn`, `Bare` or `Down` with
+  when it goes, what is `strewn`, the `palms` felled, and each of the 24 people's hours and places (`HomeSheltered.At(since)`, seconds from the storm's
+  arrival); `SeaAt(since)`, the sea's reach; `Text`, its line for the save, which wins over the sums. In two halves (#1648):
+  `building.At(since)`, `first` as the eye shows it, `racked` (leaning, falls to the second wind), `worseAt`; `palm.second`; people cross to `across` in the
+  eye; `late` (`HomeLate`, null on 8 of 60 seeds) is the old one to run for: `run`, `back`, `pace`, `Helped`, `Alone`, `AtFetched(since)`.
+  `HomeVillageRuinTests`; tool `home-ruin <folder> [seed]`.
 
 - **The ground a settlement's maker is handed** (C162, D56's step 2): `ISettlementGround` (`City/Grounds/SettlementGround.cs`:
   the height, the water and its level, where it is wet, its look, a seed, the bounds and the site's marks, `SiteMarks`;
@@ -61,13 +80,6 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   step 5). Every plan kept value for value (`SettlementPlansKeptTests`: each read back into the old drawing's shape
   gives the digest kept of the old drawing) and every drawn kit, scatter, footing and earthwork the same
   (`SettlementMeshesKeptTests`, long, digests taken on develop's code before the change).
-- **The fjord town** (C152, #1028): `City/Villages/FjordTown` lays 111 buildings beside the fjord village on the ground it is
-  handed (its marks: `fan stream`), given as one settlement plan with the village in it (key `fjord-town`); its own kinds of
-  building `City/FjordTownKit` and `City/FjordTownSteads` over `City/TimberParts`, its boats, racks, stalls and yard things
-  `City/FjordTownThings` laid by the rules of `City/FjordTownLife`, its quay, cranes, bridges and well `City/FjordTownWorks`; drawn on
-  `ClearedGround` (the fjord ground to 900 m, its trees off the ways and walls). `FjordTownTests`, `FjordTownKitTests`, `FjordTownLifeTests`; tool
-  `fjord-town <plan png> [section png]`; pictures without Unity by the kit bench's `scene`. The detail:
-  `../../../../docs/building-kit.md`, "A northern timber town's kinds".
 - **The stilt quarter** (2026-12-23): `City/Villages/StiltQuarter` lays the stilt city's landing quarter, 55 buildings on
   boardwalks, on the ground it is handed (its marks: `hub`, `temple pool`), beside the old city's `CityLayouts` and `StiltKit`;
   its ground `City/Grounds/StiltGround`, at two states of the tide by two keys (`stilt-quarter`, `stilt-quarter-low`: what floats
@@ -121,6 +133,13 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   (`BoneHouses`, `BoneGreat` the hall and the skull, `BoneLandingKit` the rest; rooms `BoneHomes`; shapes `BoneSkin`), its ways
   `BoneLandingWays`, all that is no building `BoneTownWorks`, its people `BoneFolk`, how it works as a town `BoneTownSums`; it uses none of the old
   bone city's recipes but the door leaf and the play things. `BoneLandingTests`, `BoneTownTests`, `TownsWalkedTests` (a body walks all of it on what is drawn); `../../../../docs/building-kit.md`, "The bone city's landing quarter".
+- **The fjord town** (C152, #1028): `City/Villages/FjordTown` lays 111 buildings beside the fjord village on the ground it is
+  handed (its marks: `fan stream`), given as one settlement plan with the village in it (key `fjord-town`); its own kinds of
+  building `City/FjordTownKit` and `City/FjordTownSteads` over `City/TimberParts`, its boats, racks, stalls and yard things
+  `City/FjordTownThings` laid by the rules of `City/FjordTownLife`, its quay, cranes, bridges and well `City/FjordTownWorks`; drawn on
+  `ClearedGround` (the fjord ground to 900 m, its trees off the ways and walls). `FjordTownTests`, `FjordTownKitTests`, `FjordTownLifeTests`; tool
+  `fjord-town <plan png> [section png]`; pictures without Unity by the kit bench's `scene`. The detail:
+  `../../../../docs/building-kit.md`, "A northern timber town's kinds".
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own
@@ -131,6 +150,10 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `Settlement`, its one settlement plan). The huts' own shapes (round, on stilts, their posts and steps) are in the
   `HomeVillagePlan`; a `SettlementBuilding` has no round form, so a hut there is its square. `../../../../docs/islands-and-land.md`,
   "The near isle"; `NearIsleTests`, `NearVillageTests`; tools `near-isle`, `near-isle-place`.
+- **The near village as made to be looked at** (2026-12-23): `City/NearVillage/NearVillageMade.Settlement(plan)` on `NearVillage`'s own plan
+  (ground key `near-village`): the homes by `HomeVillageKit.House` in another `HomeStyle`, `NearVillageWorks` and `NearIsleFinds` on `VillageLayer`
+  (home's works stand on it too), `NearTern`, `NearVillageFolk`, and what a body meets (`NearSolids`). Drawn in play behind `-near-isle`.
+  `Grounds/TownLight` lays any settlement light by distance (`Kit/KitThin`), `Grounds/TownSeen` says what of it an eye is drawn.
 - **A cliff's relief** (C171): `CliffRelief` (`CliffRock`, `FaceBlock`, `FallenBlock`, `Cleft`) is a cliff face's depth in and
   out of the height map's face from the place on it and the seed, at three sizes, its broken top and the fallen blocks at
   its foot. Plain, not in play; `../../../../docs/islands-and-land.md`, "A cliff's relief"; `CliffReliefTests`; tool
@@ -227,6 +250,30 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   lies within `HomeCityWithinKm` (24, the canoe's reach) of it (K29): when none does, the one nearest home moves to the
   island within reach nearest where it stood, one `HomeCityBeyondKm` (12) or more from home first; `Make(seed, placed,
   float.PositiveInfinity)` is the world before (`WorldSitesTests.TheNearestCityLiesWithinTheCanoesReachOfHome`).
+- **The island of dinosaurs** (K44): `DinosaurIsland.Choose` (called last in `WorldSites.Make`) gives one island a world the
+  grant `SiteGrant.Wild` and `WorldSites.dinosaurKey`: a large jungle, strange 0.5 or more, 6 ha of gentle wooded ground in
+  one piece, an anchorage; else the large strange island whose climate suits the jungle best is made one (its land kept, its
+  recipe before in `asPlaced`). `Wild` plans no site with people (`SiteType.peopled`). What lives there is `../Legend/`'s.
+- **The new home** (S05, D8): `NewHome.Of(seed, avoid)` or `Of(seed, placed, world)`: the island the old song leads to, with its
+  shape, sites, landing, anchorage, `ground` (the village's fire and as much again), water and the rules that `gaveWay`.
+  The rules' numbers are `NewHomeRules`, their order `NewHomeRule` (the first gives way first; water and the landing never).
+  Seconds a world: once, on a worker. `KeptLand` (`IslandShape.kept`, set before `Settle`) keeps its ground free of sites, sights and
+  fields and lets nobody settle on its island; `IslandsKept.SettledIn(..., land)` and `MadeIslands.KeepFree(seed, key, land)` hand it on.
+  Nobody names it: `Untold` (`../Goals/`) for boards and tales, `TalkTowns.Neighbours(..., untold)` for people.
+  `NewHomeTests`; tool `new-home <from seed> <to seed> [folder]`; `../../../../../docs/design/studies/new-home/README.md`.
+- **The Evening Door** (#1625, D64): `EveningDoor/`: `EveningDoorIsle` (the island the story ends on, its ground handed in from its file),
+  `DoorArch` (its arch as data and shells), `../LandPlan/DoorRock` (#1660: the ring's broken rock read from the kept file, its finenesses, curtains and stones;
+  nothing in the game calls it yet), `DoorWind`. `../../../../docs/islands-and-land.md`, "The Evening Door"; `NewHome.Of` is the
+  fallback. `WorldSites.Quiet(p)`: no city, great site, settler or lane within `EveningDoorPlace.Quiet`.
+- **The new village** (S09, D8): `City/NewVillage/`. `NewVillage.Lay(ground, paidWorks)` lays `HomeVillageData`'s households on any
+  `ISettlementGround` with the marks `NearVillage.Fire` and `NearVillage.Landing` (and `SpotFinder.Taken`, how far a place is from what
+  is taken; `NewVillage.Ground(NewHome)` fills all three): `village` (a `HomeVillagePlan` from a layout found by `SpotFinder`, laid again up to 60
+  times without the place at fault), `camp` (`NewCamp`: sails, sleepers, stacks), a place for each work, `leftOut`, `faults`
+  (read them: an island with no beach or a steep one can have some). A layout with a `trail` is a `handed` one: woven houses on stilts, ways off others' pads.
+  `NewHome.On(shape, sites, seed)` finds the landing and fire on a shape handed, for an island made by hand. `VillageRising.At(now, deeds, settings,
+  plan.places)` is what stands then (`Home(hut)`'s `RisingStage`, `SailUp`, the smokes); only `RisingDeeds.Text` is saved.
+  `NewVillageTests`, `VillageRisingTests`; tool `new-village table|trial|rising|marks`; `../../../../../docs/design/studies/new-village/README.md`
+  (its settings, and what reads home's place).
 - **`Earthwork`** (`Level` with terraces, `Crag`, `Harbour`, `Channel`): `IslandShape.works`, applied in `Height` after
   `Natural` (the island's own ground); a city street's `Embankment` (C41) is kept in `IslandShape.banks` (`Banks`, over a
   grid of 16 m cells) and applied after the rivers and before the ways.
@@ -423,8 +470,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **Life** (D37): `Natures.Of(biomeId)` is a biome's `Nature`: its `Plant`s (a `PlantLayer`, a `PlantHabit`, heights, the
   grounds they grow on, the plants they grow `with`, what they give), its `Stone` (`StoneKind`, `StoneShape`,
   `StonePlace`, colour, sharp) and its `Animal`s (a `LifeRole`, a `BodySize`, when `ActiveAt`, ways, what it `eats`, its `tell`,
-  `strangeFrom` for myths). `IslandNature.For(recipe, size)` is an island's own share: by its size (`Nature.RoomFor`)
-  and seed, hunters only with their prey. A new plant, stone or animal is an entry in `Natures.cs`.
+  `strangeFrom` for myths, and `met`: five of the 17 creatures of myth are met, each by a rule of its own, twelve only told
+  of). `IslandNature.For(recipe, size)` is an island's own share: by its size (`Nature.RoomFor`)
+  and seed, hunters only with their prey, and of the myths only the sleeping giant (K43). A new plant, stone or animal is an entry in `Natures.cs`.
 
 - **What grows and what is laid (I09):** `IslandGrowth.For(shape, sites, worldSeed, weatherFrom, ground)` (`Growth.cs`; the
   game is to pass `GroundLayers.WeatherFrom(worldSeed)` and the plan's own `MadeGround`, so it reads the drawn ground; without
@@ -689,6 +737,18 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   chalk draws them. Tonos: 348 pieces, 696 m in 72 runs (10 stubs), 71 m of divide on a bank,
   33 of 34 crossings edged (every major road's). Tool `quarters [seed:which ...] [--png <folder>]`; tests
   `CityQuarterEdgesTests`.
+- **What a crew can steer by (C122, #940; `docs/design/studies/C122/`):** `CitySights.Of(shape, plan)` reads from the quay,
+  just inside each gate, the market and every 25 m of the streets, 1.6 m up, whether the great building shows (2 m of it
+  and half a degree, past the ground as laid, the other buildings' far blocks and the wall) and, if not, another landmark
+  (`CityPlanRules.landmarks`, the guide's); trees and the giant caps are left out. `CityLandmarks.Lay`, in `Lay` after
+  `Gardens`: a city whose rules name a `second` (cone, salt, stilt, caps, cliff) and where over `BlindMost` (15%) of the
+  streets, or the quay, the market or a gate, see none, gets that building where the most of the blind places see it, up to
+  `Most` (4), on an open plot that holds it, else free ground beside a street (`CityLayouts.StandsClear`): no street or house
+  moves. Every kit's great building stands `GreatLeast` (15 m; afloat 12). `Lay` lays a city again, its great building
+  on other ground (`GreatElsewhere` 60 m off, `GreatLays` 3 times, till a major road
+  reaches it), where the plan dropped it (Kath, Nelor and Nir had
+  none). Bone's, chalk's, the giant's and the hulks' plans as before. Tool `sights [seed:which ...] [--png <folder>]
+  [--table <file>]`; tests `CityLandmarksTests`.
 - **The slip is served last (C94):** `Ensure` gives the works it must keep a major road in the order they were laid but
   the shipyard last, so works no road can reach (Rik's bone store and drying racks beside its slip) give their ground
   first and the slip's spur then finds a way through it (`Served`); at 8 m major roads Rik's spine slip was otherwise let
@@ -1511,7 +1571,7 @@ building type is raised from its kit recipe (`BuildingType.kit` in `KitBuildings
   found by luck alone; at most one island in ten has no vantage showing something out of reach; the bridge looks down
   on a cave (`ViewsTests`).
 - Every biome has ground cover (and a canopy and understory where it is wooded), partners that grow in it, stone on
-  its beach and inland, birds and prey; every hunter has prey and a sign; myths only on strange islands; an islet has no
+  its beach and inland, birds and prey; every hunter has prey and a sign; of the myths no island's share but the giant; an islet has no
   large land animals; the same island has the same life (`NatureTests`).
 - Every biome's growth is drawn as a kind the game draws; the forest stands about its canopy and lower to the weather;
   no plant on a cliff, way, river, lake or field but a hedge, none on a beach but a shore plant; every island's trail is
@@ -1529,7 +1589,10 @@ The source is installed in play (I07) and its grounds, colours, ways, fields and
 raising steps (I01): the other sites and the anchorage; the cave mouth needs one hook
 in the ground step to leave its cut cells out.
 
-What grows, in play (I09's Unity half): a raising step that asks `IslandGrowth.For` on the island's worker (with the
+**What grows, in play, has a first answer (#202, `-island-plants`, off): not from `IslandGrowth`'s trees but by rules a kind,
+`PlantRules`, laid on the raised grid; `IslandGrowth` gives it only its trail and landings. `IslandGroundCovers` here (and `IslandGroundCoversStrange`) holds the
+ground's patches and `IslandPlantsSwitch` the switch; `../../../../docs/islands-and-land.md`, "Ordinary islands planted".** All
+twenty-two kinds have rules; the great cities' islands still wait for this (I09's Unity half): a raising step that asks `IslandGrowth.For` on the island's worker (with the
 plan's `MadeGround`) and hands each tile's `trees` to `ForestStand` (drawn by `ForestShapes.Of(kind)`, scaled by height
 as the forest island's), its `palms` to `PalmsStep` (made `PalmGroves.Palm`s there: `Drawn` for the shape, size and turn,
 `PalmPlan.CrownReach` for the crown, in place of `PalmGroves.Place` for a made island), its `grass` to `GrassPlan.Near`'s

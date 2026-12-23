@@ -131,7 +131,9 @@ public sealed class SaltGround : ITestGround
         {
             people = () => Plan.People,
             folk = SaltFolk.At,
+            dress = PersonDress.Robe,
             ways = () => Plan.ways.Select(w => (w.name, w.line, w.half)),
+            heights = () => Plan.ways.Select(w => (w.name, w.line.Select((p, i) => new Vector3(p.x, w.level[i], p.y)).ToArray(), w.half)),
             still = SaltParts.Waters,
             groundFine = 250f,
         },

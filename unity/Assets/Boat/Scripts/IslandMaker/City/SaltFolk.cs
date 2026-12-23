@@ -24,17 +24,17 @@ public static class SaltFolk
         }
     }
 
-    static PersonPose Posed(Pose pose) => pose switch
+    static PlacePose Posed(Pose pose) => pose switch
     {
-        Pose.Walk => PersonPose.Walk,
-        Pose.Carry => PersonPose.Carry,
-        Pose.Rake => PersonPose.Work,
-        Pose.Sit => PersonPose.Sit,
-        Pose.Bend => PersonPose.Work,
-        Pose.Climb => PersonPose.Reach,
-        Pose.Point => PersonPose.Wave,
-        Pose.Play => PersonPose.Play,
-        _ => PersonPose.Stand,
+        Pose.Walk => PlacePose.Walk,
+        Pose.Carry => PlacePose.Carry,
+        Pose.Rake => PlacePose.Work,
+        Pose.Sit => PlacePose.Sit,
+        Pose.Bend => PlacePose.Work,
+        Pose.Climb => PlacePose.Reach,
+        Pose.Point => PlacePose.Wave,
+        Pose.Play => PlacePose.Play,
+        _ => PlacePose.Stand,
     };
 
     static readonly string[] Robes = { CityLooks.Linen, SaltParts.Pink, SaltParts.Bush, SaltParts.Deep, CityLooks.OldLimewash, SaltParts.Rose };
@@ -52,7 +52,7 @@ public static class SaltFolk
         {
             n++;
             float u = SaltParts.U(n, 3, 8701);
-            return new One(new PlacePerson(new Vector3(x, y, z), turn, Posed(pose), n, tall > 0f ? tall : 1.56f + 0.22f * u, KitMesh.ColourOf(Robes[(int)(SaltParts.U(n, 5, 8701) * 5.99f)]), dress: PersonDress.Robe), what, hour, pose is not (Pose.Rake or Pose.Climb));
+            return new One(new PlacePerson(new Vector3(x, y, z), turn, Posed(pose), n, tall > 0f ? tall : 1.56f + 0.22f * u, KitMesh.ColourOf(Robes[(int)(SaltParts.U(n, 5, 8701) * 5.99f)])), what, hour, pose is not (Pose.Rake or Pose.Climb));
         }
         const float l = SaltQuarter.Land, q = SaltQuarter.Quayside, low = SaltQuarter.Low + 0.05f, skim = SaltQuarter.Skim + 0.05f;
         yield return O(243f, q, 88f, 175f, Pose.Point, "waves a boat in");

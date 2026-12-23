@@ -140,6 +140,34 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     seen from above are the spindrift and wind lines, not foam.
   - The scene keeps a serialized copy of these numbers; a new default needs
     the scene rebuilt, or (as B124 did with `foldAt`) a new field name.
+  - `-all-looks` turns the sea's looks (`-sea-blue`, `-foam-torn`, `-sea-glow`) on with the sky's ("Every new look at once" in `sky-and-light.md`).
+  - **The foam torn from the waves (`-foam-torn [s]`, off by default; `FoamTorn.cs`, plain, `core/Tests.Sea/FoamTornTests.cs`):**
+    `SeaFoam` lays its square by the kernel `StepTorn` instead of `Step`, in `ARGBHalf` (16 MB for the two, from 8): r the foam lying
+    there (a third left after 3 s), g how fresh it is (1.5 s), b the bubbles stirred under it (2.6 s, spreading round), a what breaks
+    this moment (0.22 s). Every fade and spread goes by the step's time, so the foam is the same at any frame rate. A crest breaks by
+    a sum of all the waves in which short ones count 2.6 and long ones 0.35 and short ones only as far as they run with the wind, so
+    caps are many and lie across it, as thick 250 m off as near; within 110 m a crest that breaks by the hull's own measure
+    (`Breakers`) lays foam too, so water that comes aboard has its white (D2). `Shaders/FoamTorn.hlsl` draws it in one block of
+    `Sea.shader`, after the plain foam: a ragged white top, grey-white streaks along the wind, old rags, a turquoise stain, in a storm
+    combed threads on `FoamStreaks`' lines. Its patterns lie still in the water along `_SeaStreakA/B`'s two ways and turn to soft cover
+    as a pixel outgrows them. Past 60 m (25 m from a deck) and past the square, small caps from the world's cells, each living 6 s, more
+    with the wind. Laid (thin or more) at winds 2 to 6: 1.2, 3.3, 9.8, 19.8, 17.2%; plain, on the same bench: 1.2, 2.7, 9.6, 18.4, 16.6%.
+    Rounds: `docs/research/looks/look-foam-torn/`.
+  - A spot looked at for spray (`SprayFlecks.Crests`) is dropped first by the most the waves the mesh leaves out could add
+    (`Sea.UndrawnMost`, #1674), and they are summed only where it might still pass: at a tenth or so of the spots, every speck the same (`core/Tests.Sea/SprayThrownTests.cs`).
+  - **The torn foam grows with the wind (#1518, `FoamTorn.hlsl` `TornBlows`, by the wind's strength at the place, so a storm's wall is white
+    before it is reached):** from strength 2.3 to 3.2 (25 knots) small caps come nearer and up to eleven times as many (`TornCapsMore`); from
+    3.2 (`TornGale`) thin threads meander down the wind, whole by 5.6, with a torn sheet between them that lies thicker on the crests than
+    in the troughs (`TornInAGale`), and the crests' tops go white. Read off the pictures from a deck: white 2.5 to about 11% of the water at
+    40 knots, 5.5 to about 67% at 72; under strength 2.3 nothing changes, to the byte. The threads are widened to a pixel and dimmed by as much, and a
+    pattern's tile fades out before its repeat can be counted (`TornUntiled`). Its cost: nothing under 2.3; in a gale two to four more
+    reads of the detail texture a pixel and six value noises, and the torn foam's other reads are paid by every pixel, not only by foam.
+  - **The moon's path (#1518, `SeaBlue.hlsl`, with `-sea-blue`):** the moon's glitter was a hundredth of the sun's and never reached the least
+    the look draws. By night alone it is raised (`BlueMoonGain`), kept as fine as the waves make it, and held about the moon's bearing
+    (`BlueMoonPath`): wide under a low moon, narrow under a high one. No texture reads. The sun's glitter is not touched.
+  - **Spray by night (#1518, no switch):** `Spray.shader` `ByNight`: spray, mist, spray clouds and rain take the haze behind them a quarter
+    brighter, and the moon, in place of the ground's light, which stood the crests' specks near the eye up as pale round discs that
+    seemed to hang over the shore. `core/Tests.Sea/SprayByNightTests.cs`.
 - `Wake`: ripples and foam round the view from hulls, oar blades, the sailor
   and `Wake.Splash`, and a white track behind a fast hull; for looks only
   (`Wake.shader`: the ripples' step, and bodies and splashes drawn from above).
@@ -156,6 +184,9 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   `WakeWaves` (#1605), for the shader to take in #1606.
 - `WindLines`: pale lines in the air round the view that ride the wind, more
   and faster the harder it blows (`WindLine.shader`). Not drawn inside the ship's hull, as the sea is not (B413, `SeaKeptOut.hlsl`, shared with `Sea.shader`): one crossing her lower deck read as a thin line of sea on its floor.
+- **Spray torn (#1518, with `-foam-torn`):** `SprayTorn` (plain, in the core): a crest or a bow throws small drops, each a short streak, and a thin
+  puff torn to rags as it ages (`Spray.shader` `_TORN`), gone in about half a second; the far crests' mist is the same rags. The mist's soft streaks,
+  1 to 2 m wide from 12 m off, were the pale discs seen by day: a streak seen along its flight is a disc. Off, all is as before.
 - `Spray`: spray off crests and bows, rain and its sheets round the view
   (`Spray.shader`). From wind level 4 spindrift is torn off the crests: fine
   streaks 0.1 to 0.3 m wide drawn along their flight (`Spindrift`, its own
@@ -278,7 +309,10 @@ there is one; `_CloudRegionRect` and `_SeaBedRect` the same):
   1 less than the view's to 1 more, by quarters; `_SeaOrigin` the sea mesh's place, which the waves are measured from.
 - `SeaFoam.compute`: `_Window` the square's corner from the mesh's place, a texel (m), texels a side; `_Moved` texels
   moved since `_Prev`; `_Foaming` as `_SeaFoamFold`, z how much a full fold lays a step, w what is left of old foam;
-  `_SmallAt` 1 over the small square's side, the mesh's place in its repeat, how steep the small waves are.
+  `_SmallAt` 1 over the small square's side, the mesh's place in its repeat, how steep the small waves are. `StepTorn`: `_TornLaid` the
+  Jacobian a crest breaks under, then what a step leaves of the foam, of what breaks now, of the bubbles; `_TornShort` how much long and
+  short waves count, the wavenumbers between; `_TornNear` how much sooner it breaks near the eye, whole and gone at (m); `_TornSpread`
+  the wind's way, the spread along it, the bubbles' spread round. `_FoamTorn` (`Sea.shader`) the strength, the far caps' share.
 - `SmallWaves.compute`: `_KLow`, `_KHigh` each square's wavenumbers (rad/m); `_Wind` the way (unit), z the least
   wavenumber of all, w the norm; `_SmallTime` the clock within its loop (s); `_Omega0` 2 pi over the loop.
 - `Underwater.hlsl`: `_UnderColor` the water's colour level with the eye, w the eye's depth (m); `_UnderSun` the way
@@ -786,6 +820,15 @@ From those, the breaking waves:
 - the open sea's own waves a fifth as high in the surf;
 - the broken waves carry things toward the shore.
 
+### The shallows and the wash's lace (`-beach`, off by default)
+
+`Shaders/SeaShallows.hlsl`, called where `_BeachLook.x > 0`; from what `Sea.shader` has read already, no texture read more at a pixel.
+`ShallowSeen` (from `SeaNear.hlsl`'s `SeenThrough`, in place of its own colour): the bottom through water that keeps its blue and green, and the
+light pale sand sends back into the water, growing with depth, so a thin sheet stays clear. `SeaStirred`: sand in the water where waves break,
+from wind level 2 (`StirFrom`), whole at 4.4. `WashLace`: the surf's and the wash's foam as bubbles' round holes at three sizes, denser at the front,
+carried up and back with the wash, within `LaceReach` (60 m); a bright bead at the sheet's edge while it rises (`washEdge`).
+The land's half and the pictures: `islands-and-land.md`, "The beach's own look".
+
 ### One island's surf drawn, coming in by degrees (F45)
 
 The sea's shaders hold one island's bed at a time (`_SeaBed`, `_SeaShoreWay`, `_SeaBedRect`, set by `SurfStep`);
@@ -1057,6 +1100,10 @@ ways), and a **channel** through the gap between two islands whose shores lie un
 across), across the line between them the way the nearer stream runs (`StreamWay`, also where the stream itself has died away, `core/Tests.Sea/SeaCurrentsTests.cs`, #1638), 1.2 m/s at a 1.5 km gap, to 1.9 m/s at 940 m and
 under, 0.7 m/s at 2.5 km and over. They do not turn with the hour.
 
+- **Many spots at once (#1674):** `SeaCurrentWaters.AddFlow` asks once, at the first spot, whether a belt's stream reaches any
+  of them, and works none out where it does not (three quarters of a belt; home on seeds 1 to 5). Within a stream it is
+  still each spot's own, so a hull's water is the same to the bit; one answer for all would be out by up to 0.2 m/s over
+  150 m at a stream's side.
 - **Read by every hull:** `SeaCurrentWaters` gathers the islands within 6 km of a place (`IslandsSeen.NearInWorld`, either
   island source) and their channels, again once the place has moved 1.5 km, the last four gatherings kept, as the
   whirlpools do; the sea's samples add its flow to the water's motion (`SeaSampler.One` and `Finish` in play,

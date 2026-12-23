@@ -40,6 +40,15 @@ public class HomePlacesBuiltTests
     }
 
     [Test]
+    public void OnThePlantedHillKassTreeIsTallerThanTheGreatOldOne()
+    {
+        var plan = IslandPlan.MakeGrownHome(1, true, true);
+        var b = HomePlaceRecipes.Of(plan, HomePlaceKind.GreatOldTree, Drawn);
+        foreach (var s in new[] { b.treeWhole, b.treePlain, b.treeBlock })
+            Assert.That(s.verts.Max(v => v.y), Is.GreaterThan(HomePlaces.ForestHigh).And.LessThan(HomePlanted.TallTree));
+    }
+
+    [Test]
     public void EverySolidIsInItsPlaceAndNoneFloats()
     {
         var plan = Home.Value.plan;

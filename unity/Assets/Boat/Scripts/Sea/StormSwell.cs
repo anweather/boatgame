@@ -69,6 +69,13 @@ public sealed class StormSwell
     {
         toward = r.way;
         from = place - r.way * NearAt;
+        if (r.ruin)
+        {
+            from = r.ground - r.way * RuiningStorm.SwellSource;
+            toward = (place - from).normalized;
+            float off = (place - Storms.Along(r, clock, out _)).magnitude;
+            return Mathf.Lerp(LightHeight, GreatHeight, r.size) * BandShare[band] * RuiningStorm.SwellShare(r, place, clock) * S(GoneAt, FadesFrom, (place - r.ground).magnitude) * S(Under * NearAt, NearAt, off);
+        }
         double born = r.overheadAt - RaisedBefore, age = clock - born;
         if (age <= 0.0) return 0f;
         float cg = GroupSpeed(BandPeriod[band]);

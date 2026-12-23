@@ -184,7 +184,7 @@ public static class RookeryLandingWorks
         all.Add((r, new Vector3(RookeryLanding.QuayX, 0f, RookeryLanding.QuayFrom), 0f));
     }
 
-    static void SignGannet(Grown g, Vector3 at, float size)
+    public static void SignGannet(Grown g, Vector3 at, float size)
     {
         void Both(Vector2 a, Vector2 b, Vector2 c, string look)
         {
@@ -212,12 +212,7 @@ public static class RookeryLandingWorks
         Both(new(-0.05f, 0.52f), new(0f, 0.86f), new(0.05f, 0.52f), RookeryParts.Streak);
     }
 
-    static void Coil(Grown g, Vector3 at, float round)
-    {
-        var path = new List<Vector3>();
-        for (int k = 0; k <= 44; k++) path.Add(at + new Vector3(round * Mathf.Cos(0.57f * k), 0.04f + 0.0075f * k, round * Mathf.Sin(0.57f * k)));
-        g.Tube(path, _ => 0.032f, 5, (_, _) => CityLooks.Rope);
-    }
+    public static void Coil(Grown g, Vector3 at, float round) => g.Handled(round < HandWords.CoilMost ? HandWords.Rope : null, () => SmallThings.Coil(g, at, round, 4, 0.07f, CityLooks.Rope));
 
     static void Log(KitRecipe r, Vector3 at, float length, int seed)
     {
@@ -316,7 +311,7 @@ public static class RookeryLandingWorks
         all.Add((r, c, 0f));
     }
 
-    static KitRecipe StallOf(int n)
+    public static KitRecipe StallOf(int n)
     {
         var r = Recipe(EggStall, n);
         var g = new Grown(r);
@@ -374,7 +369,8 @@ public static class RookeryLandingWorks
             r.Begin(KitPart.Wall, White);
             n = 0;
             const float each = 0.86f;
-            for (float s = s0 + (count ? 0f : 0.1f); s < s1 - each * 0.4f; s += each, n++)
+            float walled = count ? RookeryCliff.AlongAt(RookeryCliff.CountFoot) : s1;
+            for (float s = s0 + (count ? 0f : 0.1f); s < walled - each * 0.4f; s += each, n++)
             {
                 float mid = s + each * 0.5f, y = RookeryCliff.Level(k, mid);
                 Vector3 a = RookeryCliff.On(k, s, wide + 0.16f), b = RookeryCliff.On(k, s + each, wide + 0.16f);
@@ -382,7 +378,7 @@ public static class RookeryLandingWorks
                 var way = new Vector3(b.x - a.x, 0f, b.z - a.z).normalized;
                 var turn = Quaternion.LookRotation(new Vector3(-way.z, 0f, way.x), Vector3.up);
                 for (int row = 0; row < 4; row++)
-                    r.Add(SolidShape.Box, row < 3 ? U(n * 4 + row, (int)k, 9172) < 0.18f ? RookeryParts.Streak : White : n % 3 == 0 ? Black : White, (a + b) * 0.5f - c + Vector3.up * (-0.55f + 0.42f * row), new Vector3(way.magnitude * each * (row == 3 ? 1.0f : 1.04f), 0.41f, 0.32f + (row == 3 ? 0.08f : 0f)), turn * Quaternion.Euler(0f, 0f, slope));
+                    r.Add(SolidShape.Box, row < 3 ? U(n * 4 + row, (int)k, 9172) < 0.18f ? RookeryParts.Streak : White : n % 3 == 0 ? Black : White, (a + b) * 0.5f - c + Vector3.up * (-0.55f + 0.42f * row), new Vector3(new Vector2(b.x - a.x, b.z - a.z).magnitude * (row == 3 ? 1.0f : 1.04f), 0.41f, 0.32f + (row == 3 ? 0.08f : 0f)), turn * Quaternion.Euler(0f, 0f, slope));
                 if (n % 6 == 3) RookeryParts.OilBowl(r, g, (a + b) * 0.5f + Vector3.up * 0.95f, 0.1f, 0.95f);
                 else if (U(n, (int)k, 9173) < 0.3f) RookeryBirds.Standing(g, (a + b) * 0.5f + Vector3.up * 0.92f, 180f + 120f * (U(n, 3, 9174) - 0.5f), 0.82f, n);
             }
@@ -423,6 +419,9 @@ public static class RookeryLandingWorks
         {
             if (Shut(s))
             {
+                float last = s - 1.75f;
+                while (rail.Count > 0 && !Shut(last + 0.1f)) last += 0.1f;
+                if (rail.Count > 0 && last > s - 1.35f) rail.Add(At(last, past - 0.1f, 0.05f));
                 if (rail.Count > 1) RookeryParts.Rail(g, rail, (int)s);
                 rail.Clear();
                 continue;
@@ -441,6 +440,7 @@ public static class RookeryLandingWorks
             if (U((int)(s * 4f), 5, 9183) < 0.2f) RookeryBirds.Standing(g, At(s, past - 0.1f, 1.2f), 180f + 200f * (U((int)s, 5, 9184) - 0.5f), 0.8f, (int)s);
             else if (U((int)(s * 4f), 5, 9183) > 0.86f && rail.Count > 1) RookeryParts.Quilt(g, Vector3.Lerp(rail[^2], rail[^1], 0.1f) + Vector3.up * 1.06f, Vector3.Lerp(rail[^2], rail[^1], 0.9f) + Vector3.up * 1.05f, 0.95f, (int)(s * 2f));
         }
+        if (rail.Count > 0 && !Shut(s1 + 0.5f)) rail.Add(At(s1 + 0.5f, past - 0.1f, 0.05f));
         if (rail.Count > 1) RookeryParts.Rail(g, rail, (int)s0);
         return (r, c, 0f);
     }
@@ -503,7 +503,7 @@ public static class RookeryLandingWorks
         }
     }
 
-    static KitRecipe Boat(int n, bool over)
+    public static KitRecipe Boat(int n, bool over)
     {
         var r = Recipe("an egg boat", n);
         float length = 5.2f + 1.6f * U(n, 1, 9191), beam = 1.6f + 0.35f * U(n, 2, 9191), deep = 0.72f;
@@ -653,7 +653,7 @@ public static class RookeryLandingWorks
             }
     }
 
-    static void Cleit(KitRecipe r, Grown g, int seed)
+    public static void Cleit(KitRecipe r, Grown g, int seed)
     {
         float half = 0.62f, deep = 0.5f;
         r.Begin(KitPart.Wall, Black);
@@ -669,7 +669,7 @@ public static class RookeryLandingWorks
         Hump(g, new Vector3(0f, 1.28f, 0f), 0.86f, 0.74f, 0.55f, seed);
     }
 
-    static void Hump(Grown g, Vector3 at, float x, float z, float high, int seed)
+    public static void Hump(Grown g, Vector3 at, float x, float z, float high, int seed)
     {
         const int sides = 12, rows = 3;
         Vector3 P(int i, int j)
@@ -689,12 +689,12 @@ public static class RookeryLandingWorks
         }
     }
 
-    static void BasketsOf(KitRecipe r, Grown g, int seed)
+    public static void BasketsOf(KitRecipe r, Grown g, int seed)
     {
         for (int k = 0; k < 2 + seed % 3; k++) RookeryParts.Basket(g, new Vector3(0.55f * Mathf.Cos(2.2f * k + seed), 0f, 0.42f * Mathf.Sin(2.2f * k + seed)) * (k == 0 ? 0f : 1f), 0.46f + 0.18f * U(seed, k, 9231), seed + k, U(seed, k, 9232) < 0.6f ? RookeryParts.Egg : U(seed, k, 9232) < 0.8f ? RookeryParts.Feather : null);
     }
 
-    static void Birds(KitRecipe r, Grown g, int seed)
+    public static void Birds(KitRecipe r, Grown g, int seed)
     {
         foreach (float x in new[] { -0.85f, 0.85f })
         {
@@ -707,7 +707,7 @@ public static class RookeryLandingWorks
             else RookeryBirds.Hung(g, new Vector3(-0.7f + 0.28f * k, 1.8f, 0f), 50f * k, 0.95f);
     }
 
-    static void Cistern(KitRecipe r, Grown g, int seed)
+    public static void Cistern(KitRecipe r, Grown g, int seed)
     {
         r.Begin(KitPart.Wall, Black);
         foreach (var (x, z, w, d) in new[] { (0f, -0.45f, 1.2f, 0.2f), (0f, 0.45f, 1.2f, 0.2f), (-0.5f, 0f, 0.2f, 0.75f), (0.5f, 0f, 0.2f, 0.75f) })
@@ -716,7 +716,7 @@ public static class RookeryLandingWorks
         RookeryParts.Pole(g, new Vector3(-0.35f, 0.58f, 0f), new Vector3(0.9f, 1.05f, 0.2f), 0.03f, seed);
     }
 
-    static void Sacks(KitRecipe r, Grown g, int seed)
+    public static void Sacks(KitRecipe r, Grown g, int seed)
     {
         for (int k = 0; k < 4; k++) RookeryParts.Sack(g, new Vector3(0.5f * (k % 3) - 0.5f, k == 3 ? 0.6f : 0f, 0.25f * (k % 2)), 0.6f, seed + k, k % 2 == 0 ? CityLooks.Cloth : CityLooks.Cob);
         Hump0(g, new Vector3(0.1f, 0f, -0.55f), seed);
@@ -733,13 +733,13 @@ public static class RookeryLandingWorks
         RookeryParts.Pole(g, at + new Vector3(0.1f, 0.2f, 0f), at + new Vector3(0.55f, 1.35f, 0.25f), 0.03f, seed);
     }
 
-    static void Coils(KitRecipe r, Grown g, int seed)
+    public static void Coils(KitRecipe r, Grown g, int seed)
     {
         Coil(g, Vector3.zero, 0.34f + 0.1f * U(seed, 1, 9241));
         Coil(g, new Vector3(0.72f, 0f, 0.2f), 0.26f);
     }
 
-    static void Feathers(KitRecipe r, Grown g, int seed)
+    public static void Feathers(KitRecipe r, Grown g, int seed)
     {
         foreach (float x in new[] { -0.8f, 0.8f }) RookeryParts.Pole(g, new Vector3(x, 0f, 0f), new Vector3(x * 0.96f, 1.75f, -0.25f), 0.045f, seed + (int)x);
         foreach (float y in new[] { 0.55f, 1.65f }) RookeryParts.Pole(g, new Vector3(-0.95f, y, -0.12f * y), new Vector3(0.95f, y, -0.12f * y), 0.035f, seed + (int)(y * 5f));
@@ -747,16 +747,17 @@ public static class RookeryLandingWorks
             for (int j = 0; j < 4; j++) RookeryParts.Tuft(g, new Vector3(-0.72f + 0.18f * i, 1.6f - 0.27f * j, -0.17f + 0.02f * j), new Vector3(0.05f * (U(seed + i, j, 9251) - 0.5f), -0.26f, 0.03f), 0.07f, U(seed + i, j, 9252) < 0.85f ? RookeryParts.Feather : Yolk);
     }
 
-    static void Seat(KitRecipe r, Grown g, int seed)
+    public static void Seat(KitRecipe r, Grown g, int seed)
     {
         r.Begin(KitPart.Plank, Black);
         r.Box(Black, new Vector3(-0.75f, 0f, -0.15f), new Vector3(-0.4f, 0.36f, 0.25f));
         r.Box(Black, new Vector3(0.4f, 0f, -0.15f), new Vector3(0.75f, 0.36f, 0.25f));
         r.Box(Deep, new Vector3(-0.95f, 0.36f, -0.24f), new Vector3(0.95f, 0.5f, 0.32f));
         r.Box(Straw, new Vector3(-0.6f, 0.5f, -0.18f), new Vector3(0.1f, 0.58f, 0.26f));
+        r.Rest(new Vector3(0f, 0.55f, -0.05f), 180f, RestPose.Seat, 2);
     }
 
-    static void NetFrame(KitRecipe r, Grown g, int seed)
+    public static void NetFrame(KitRecipe r, Grown g, int seed)
     {
         foreach (float x in new[] { -1.5f, 0f, 1.5f })
         {
@@ -770,7 +771,7 @@ public static class RookeryLandingWorks
         for (int k = 0; k < 5; k++) RookeryParts.Boulder(g, P(0.1f + 0.2f * k, 1f), Vector3.one * 0.14f, k, Scrub);
     }
 
-    static void Boulders(KitRecipe r, Grown g, int seed)
+    public static void Boulders(KitRecipe r, Grown g, int seed)
     {
         for (int k = 0; k < 4; k++)
         {
@@ -914,7 +915,7 @@ public static class RookeryLandingWorks
         }
     }
 
-    static void PlayFrame(KitRecipe r, Grown g, float high, float wide, int seed)
+    public static void PlayFrame(KitRecipe r, Grown g, float high, float wide, int seed)
     {
         foreach (float x in new[] { -wide, wide })
             foreach (float z in new[] { -0.7f, 0.7f }) RookeryParts.Pole(g, new Vector3(x * 1.1f, -0.1f, z), new Vector3(x, high, z * 0.1f), 0.075f, seed + (int)(x * 3f + z));

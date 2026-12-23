@@ -35,15 +35,32 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
 
 **What is drawn**
 
-- `--reach 400` how far things are drawn at all, in metres; `--whole 75` how far they are drawn whole, plain past it.
+- `--storm -300[,600]` the home village so many seconds before a storm's first gust (over 0: after it began), its boats, sail, roofs and doors in
+  that moment's state, and with `--hour` its people at their deeds (`HomeStorm`, #1153).
+- `--weather shower,<seconds>|fog|dry` with `--hour`, the home village: its people living that weather (`VillageDay`), so many seconds since it rains in earnest
+  (`shower,-12` the first drops), its mats, washing and lid as they then are. The sky, the drops and the wetness stay `--rain`, `--rained` and the light's.
+- `--rain now[,x,z]`, `--rained seconds,rain[,dry seconds[,sun,wind]]`, `--clock`, `--lamp-air`, `--wet-lamps`: rain falling and what it has wet
+  (#1110, `docs/design/studies/towns-in-the-rain/`); `node tools/kit-bench/shower.mjs` films a shower coming on.
+- `--reach 400` how far things are drawn at all, in metres; `--whole 75` how far they are drawn whole; `--plain 520` how far plain, their far shapes past
+  that (`--whole 0` shows the plain shapes close by, `--whole 0 --plain 0` the far ones).
 - `--thin` the town as it is laid light for play (`TownLight`), its triangles in sight printed. Not with `--in` or `--time`.
 - `--in "a building's name"` a room: eye, `--at` and figures in the building's own frame (x along its front, up from its floor, z
   back). Several joined by `+` stand side by side, cut open. `--cut 2.3`: nothing higher over each floor.
-- `--hour dawn|noon|dusk` the place's own people at that hour. `--figure x,z[,up[,turn[,pose]]]`, as often as wanted, one more; the
+- `--hour dawn|noon|dusk` (7.3, 12 and 19 on the clock) or an hour such as 18.6: the place's own people then. In the home village they are its real
+  ones as they live by the clock (`HomeVillageAlive`, `Meshes/FolkLaid.cs`), near the eye in their near bodies with
+  `BENCH_PEOPLE=unity/Assets/Boat/People/Whole`; elsewhere stand-ins at the nearest of the place's three hours (`MadePlace.folk`).
+  `BENCH_SONG=4,13.2,0` has them sing the old song (`FireSung`; from 18.6 on the clock): the lines the village has, the second of the
+  song, and the days since their singers came, who are laid too with what they brought; its lines' seconds are printed by the meshes' program.
+  `--film frames,a second,from` draws the real ones moving, so many pictures from so many seconds after the hour
+  (`docs/design/studies/149-villages-alive/film.mjs` joins them).
+- `--figure x,z[,up[,turn[,pose]]]`, as often as wanted, one more; the
   poses are `poses` in `bench.mjs` (a sitter's `up` is the deck's).
 - `--time seconds` the place at that moment of its own clock, where it moves by itself; the eye rides what moves, unless `--hovers`.
 - `--afar` what lies past the place's own sea (`MadePlace.afar`): the near isle's view of home.
 - `--rock degrees` what floats, heeled so far.
+- `scene new-village:<seed>:<days since the landing>[:<crew>] ...` the new village on its island (`core/Islands/NewVillageScene.cs`), 15 to 40 s
+  a picture; an eye 14 m up or more is taken as looking from above. `new-village marks <seed>` (core/Islands) says where things stand. Its
+  huts, palms and people are plain stand-ins. `python3 tools/kit-bench/new_village_sheet.py <folder> <out.jpg>` makes the user's sheet.
 
 **The sky and the air**
 
@@ -67,6 +84,7 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
 **The ground and the water**
 
 - `--snow 0.8` lies where the sun falls (set it overhead, `--sun 86,205`) and falls, but not with `--in`.
+- `--trodden` the ground as `-trodden-ground` draws it (the game's `TroddenGround.hlsl` over the painting, and the loose bits).
 - `--wet 0.8` after rain. `--ripple 1` small waves on water laid flat. `--sea r,g,b,r,g,b,metres` its colour shallow, deep, and how far
   down it clears. The swell, the shut water, and still water
   that is not the sea (a pan of brine, a cistern: a mirror at the sea's level, the sky above it) are the place's own (`MadePlace.swell`, `shut`, `still`), and so are the lines where the sea breaks white (`surf`).
@@ -81,13 +99,15 @@ street,right,back,left,corner`, `--no-sheet`, `--no-figure`, `--sunk 1` (the gro
 bias, for grown skins), `--behind r,g,b`, and `--eye`, `--at` in the plot's metres.
 
 Cloth lets the sun through by its look: one table, `through` in `bench.mjs`, which `raft.mjs` reads too.
+- `walks/<town>.json`: a town's first walk, its `takes` of `places` (`name`, `at` x and z, `up`, `level` when `up` is from the sea and not the floor, `home` when both are in a
+  building's own frame, `stay` seconds, `say`) and `looks` (from place `from`, the eyes rest on `to`); `dotnet run --project core/Islands -c Release -- route <file>` proves every leg.
 
 ## Adding a place
 
 1. The place's own file says itself: `public static readonly MadePlace[] Places` (its key, its plan, its ground, its `PlaceKit`, and what it
    has of `people`, `folk`, `ways` (named, its squares and yards too: the walk goes over them), `glows`, `stands`, `swell`, `shut`, `still`,
    `alive`, `column` (a mountain's smoke), `ship` (the crew's own, on a slip, and how far she is built), `groundFine` (how far the ground is drawn
-   to the metre), `sheer` (far cliffs painted a colour a face)). A person dresses as the place says: light, a long robe or a hooded coat (`PersonDress`).
+   to the metre), `sheer` (far cliffs painted a colour a face)). A person dresses as the place says: light, a tunic, a long robe or a hooded coat (`MadePlace.dress`).
 2. One line in `PlaceList.All` (`unity/Assets/Boat/Scripts/IslandMaker/City/Grounds/PlaceList.cs`): `<Its file's class>.Places`.
 3. New looks go in `CityLooks`, once each; a tool of its own in `core/Islands` takes `[PlaceTool("word")]`.
 4. A `views.json` in its study: `size`, `key`, `lights` by name, `views` (and `films`), in the words above.
@@ -110,6 +130,7 @@ Nothing shared may name a place: `PlaceListTests` reads the grounds, the kinds a
 | the chalk city's harbour | `city-from-ground/quarters/chalk/views.json` |
 | the salt city | `city-from-ground/quarters/salt/views.json` |
 | the bone city | `city-from-ground/quarters/bone/views.json` |
+| the ordinary islands' farmsteads, hamlets and villages | `island-homes/views.json`, written by `islands homes-laid views`; `BENCH_CAST=<folder of .cast files>` gives their people their clothes |
 | the crew's ship | `ship-made/views.json` (keys `ship-...`: `Meshes/ShipScene.cs`) |
 | the crew's raft | `raft-made/views.json`, for `raft.mjs`: its own form, a view its steps, sea, light and who is aboard |
 | every place, a picture each | `city-from-ground/all-places.json` |
@@ -122,20 +143,21 @@ The fjord town, the six villages and the fishing quarter have no list of their o
 |---|---|
 | the forward and shadow passes | `Materials/Shaders/Kit.shader` with `KitPatches`, `KitSunShadow`, `KitGround`, `KitBent`, `KitIndoors`, `Air` |
 | the building | `KitBuildings`, `KitBlueprints`, `BoneWall`, `TestGroundVillages`, `QuarterPieces`, `KitMesh` (core) |
-| each look's gloss and painting | `MaterialLibraryPart.cs`, `Materials/*.mat`, `Textures/*.png`; the plait and the checker by `Paint.cs` |
+| each look's gloss and painting | `MaterialLibraryPart.cs`, `Materials/*.mat`, `Textures/*.png`; the plait and the checker by `Paint.cs`; a painted look by its own function (`KitPaintings`) |
 | the sun, sky, camera, pad and figure | `Kit/Editor/WorkbenchPart.cs` |
 | the tone curve | `ToneCurve.shader`, `ToneCurve.cs` |
 
 ## What stands in
 
-- In a scene, what the game draws by its own shaders: the ground is a painting of the core's looks and palette (`Scene.GroundPainting`), its
-  stones are boxes, its trees a trunk and cards of leaves (a mangrove on its prop roots), its people turned shapes 1.8 m tall. The
+- In a scene, what the game draws by its own shaders: the ground is a painting of the core's looks and palette (`Scene.Picture`), its
+  stones are boxes, its trees a trunk and cards of leaves (a mangrove on its prop roots), its people turned shapes (`Meshes/People.cs`) but for
+  the home village's, which are the game's own bodies. The
   water mirrors the scene drawn upside down, and the sky, the haze and the lamps' bloom are our own sums (`water.hlsl`). The caps' shade and the lamps' light are the bench's own sums: the game has neither yet. Judge the buildings, the street's shape and what stands where; never the ground, the trees or the water.
 - `include/`: the parts of URP the passes call (its BRDF, main light, shadow bias), written small from URP's own sums. A
   shiny face mirrors the sky's fill light, not a picture of the sky.
 - `occlusion.hlsl`: URP's shade in corners, by its sum and the game's settings, with our own taps and blur.
 - The sky's three colours are folded into a smooth light by our own sum; Unity's is not published.
-- One 4096 shadow map round the building in place of four cascades; each pixel drawn 2 x 2 in place of 4x MSAA.
+- One 4096 shadow map round the building (8192 round a scene) in place of four cascades; each pixel drawn 2 x 2 in place of 4x MSAA.
 - `Meshes/Program.cs` and `Straw.cs` say again the few lines of Unity's half that cannot build here: `KitDrawn`'s rendering
   layers and texture coordinates, and `TestGroundScattered`'s straw colours. Change them together.
 

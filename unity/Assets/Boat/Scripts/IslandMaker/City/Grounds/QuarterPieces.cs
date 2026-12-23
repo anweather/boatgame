@@ -21,9 +21,9 @@ public static class QuarterPieces
         mesh.Mark(Houses);
         foreach (var h in plan.houses) House(mesh, h, seeds.Contains(h.seed));
         mesh.Mark(Furniture);
-        if (!mesh.plain) foreach (var l in lived) ThingPieces.Inside(mesh, l, plan.houses.First(h => h.seed == l.cottage.seed).eaves);
+        if (!mesh.leavesWithin) foreach (var l in lived) ThingPieces.Inside(mesh, l, plan.houses.First(h => h.seed == l.cottage.seed).eaves);
         mesh.Mark(Yards);
-        if (!mesh.plain) ThingPieces.Yard(mesh, YardPlan.Lay(YardSites.Of(YardSites.Quarter)), height, YardSites.Quarter.Length * 7919);
+        if (!mesh.leavesWithin) ThingPieces.Yard(mesh, YardPlan.Lay(YardSites.Of(YardSites.Quarter)), height, YardSites.Quarter.Length * 7919);
         mesh.Mark(Bounds);
         for (int i = 0; i < plan.fences.Count; i++) Fence(mesh, plan.fences[i], plan.wattle[i], height, i);
         mesh.Mark(Work);
@@ -36,6 +36,8 @@ public static class QuarterPieces
         mesh.Mark(null);
         return mesh;
     }
+
+    public static KitRecipe Kinds(SettlementBuilding h, Func<Vector2, float> below = null) => SettlementKinds.Make(h, below);
 
     public static KitMesh Village(SettlementPlan v, Func<float, float, float> height, string key = null)
     {
@@ -55,11 +57,11 @@ public static class QuarterPieces
             if (h.kit != null) Kit(h);
             else Dressed(mesh, h, CottageDress.Below(h, height), seeds.Contains(h.seed), v.buildings);
         mesh.Mark(Furniture);
-        if (!mesh.plain) foreach (var l in lived) ThingPieces.Inside(mesh, l, v.buildings.First(h => h.seed == l.cottage.seed).eaves);
+        if (!mesh.leavesWithin) foreach (var l in lived) ThingPieces.Inside(mesh, l, v.buildings.First(h => h.seed == l.cottage.seed).eaves);
         foreach (var (r, corner, turn, mirrored) in furnished) mesh.AddInside(r, corner, turn, mirrored);
         mesh.Mark(Yards);
         string yard = key?.Replace("-village", "");
-        if (!mesh.plain && yard != null && Array.IndexOf(YardSites.All, yard) >= 0) ThingPieces.Yard(mesh, YardPlan.Lay(YardSites.Of(yard)), height, yard.Length * 7919);
+        if (!mesh.leavesWithin && yard != null && Array.IndexOf(YardSites.All, yard) >= 0) ThingPieces.Yard(mesh, YardPlan.Lay(YardSites.Of(yard)), height, yard.Length * 7919);
         mesh.Mark(Bounds);
         int n = 0;
         foreach (var (line, kind) in v.bounds)

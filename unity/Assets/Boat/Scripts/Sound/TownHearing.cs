@@ -327,7 +327,7 @@ public static class TownHearing
             {
                 if (clip.Loops)
                 {
-                    Add(i, spot, null, ShareAt(s.hours, now.hour));
+                    Add(i, spot, null, ShareAt(s.hours, now.hour) * (s.wet != null ? s.wet[0] + (s.wet[1] - s.wet[0]) * now.wet : 1.0));
                     continue;
                 }
                 double lasts = clip.takes.Max(t => t[1]) * 1.3;

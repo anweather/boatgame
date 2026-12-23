@@ -1,17 +1,17 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// The combed cirrus's grid (experiment #1491): laid along the wind aloft, and its drift wrapped so the streaks do not jump when the clouds' drift wraps at the map's 120 km.
+// The combed cirrus's grid (experiment #1491): laid back against the wind aloft, the way the tails trail, and its drift wrapped so the wisps do not jump when the clouds' drift wraps at the map's 120 km.
 public class CirrusGridTests
 {
     const double Map = 120000.0;
 
     [Test]
-    public void TurnedOffTheSteeringWind()
+    public void TheTailsTrailBackAgainstTheWindAloftTurnedOffTheSteeringWind()
     {
         var along = CirrusGrid.Along(new Vector2(3f, 4f));
         Assert.That(along.magnitude, Is.EqualTo(1f).Within(1e-5f));
-        Assert.That(Vector2.Dot(along, new Vector2(0.6f, 0.8f)), Is.EqualTo(Mathf.Cos(CirrusGrid.Sheared)).Within(1e-5f));
+        Assert.That(Vector2.Dot(along, new Vector2(0.6f, 0.8f)), Is.EqualTo(-Mathf.Cos(CirrusGrid.Sheared)).Within(1e-5f));
     }
 
     [Test]
@@ -33,9 +33,9 @@ public class CirrusGridTests
     }
 
     [Test]
-    public void EveryStreakSizeDividesThePeriod()
+    public void EveryWispSizeDividesThePeriod()
     {
-        foreach (float size in new[] { 15000f, 10000f, 1000f, 500f, 60000f, 12000f, 360000f, 4000f })
+        foreach (float size in new[] { 24000f, 12000f, 6000f, 30000f, 20000f, 45000f, 120000f })
             Assert.That(CirrusGrid.Period / size % 1f, Is.EqualTo(0f), size.ToString());
     }
 

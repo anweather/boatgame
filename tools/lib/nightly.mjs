@@ -284,9 +284,17 @@ function video(src) {
   return src ? `<video src="${esc(src)}" controls muted loop preload="none"></video>` : '<div class="none">no film</div>';
 }
 
-export function report({ out, before, commits, branch = developBranch, first = null, verdicts = {}, flakeIssues = [], minutes, night = null, ...rest }) {
+const clockOf = (ms) => new Date(ms).toTimeString().slice(0, 5);
+
+export function lockSaid(spans) {
+  if (!spans) return 'The graphics lock: taken by each tool for itself, a step at a time.';
+  if (!spans.length) return 'The graphics lock: never held.';
+  return `The graphics lock: held ${spans.map((s) => `${clockOf(s.from)} to ${s.to === null ? 'the end' : `${clockOf(s.to)} (${Math.round((s.to - s.from) / 60000)} min)`}`).join(', ')}.`;
+}
+
+export function report({ out, before, commits, branch = developBranch, first = null, verdicts = {}, flakeIssues = [], minutes, night = null, lock = null, ...rest }) {
   const data = first ?? nightData({ out, before, night, minutes, ...rest });
-  const n = { ...data, night: night ?? data.night, minutes: Math.round(minutes ?? data.minutes), verdicts, flakeIssues };
+  const n = { ...data, night: night ?? data.night, minutes: Math.round(minutes ?? data.minutes), verdicts, flakeIssues, lock };
   const tip = n.tip;
   const c = countsOf(n), f = failures(n), unran = didNotRun(n);
   const listed = (items, kind) => (items.length ? `<ul class="${kind}">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>None.</p>');
@@ -320,6 +328,7 @@ video { width: 320px; max-width: 45vw; margin: 2px; background: #000; } img { ma
 <h1>Nightly ${esc(night)}</h1>
 <p>${esc(tip.slice(0, 7))} on ${esc(branch)}, ${n.minutes} min${before ? `; against <a href="${esc(rel(out, path.join(before, 'index.html')))}">${esc(path.basename(before))}</a>` : '; the first night'}.</p>
 <p>${c.passed.length} passed, ${c.red.length} failed, ${c.notRun.length} did not run${c.atRandom.length ? `, ${c.atRandom.length} failed at random` : ''}${c.known.length ? `, ${c.known.length} known already` : ''}.</p>
+<p>${esc(lockSaid(lock))}</p>
 <h2>What failed</h2>
 ${listed(f, 'fail')}
 <h2>What did not run</h2>

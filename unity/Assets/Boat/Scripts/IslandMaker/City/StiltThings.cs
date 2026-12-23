@@ -29,9 +29,12 @@ public static class StiltThings
 
     public static void Bowl(KitRecipe r, Vector3 foot, float wide, string look, string with = null)
     {
-        r.Begin(KitPart.Tub, look);
-        r.Add(SolidShape.Dome, look, foot + Vector3.up * (wide * 0.19f), V(wide, wide * 0.38f, wide), Quaternion.Euler(180f, 0f, 0f));
-        if (with != null) r.Add(SolidShape.Smooth, with, foot + Vector3.up * (wide * 0.37f), V(wide * 0.84f, wide * 0.03f, wide * 0.84f), Quaternion.identity);
+        r.Handled(wide < HandWords.CupMost * 2f ? HandWords.Cup : null, () =>
+        {
+            r.Begin(KitPart.Tub, look);
+            r.Add(SolidShape.Dome, look, foot + Vector3.up * (wide * 0.19f), V(wide, wide * 0.38f, wide), Quaternion.Euler(180f, 0f, 0f));
+            if (with != null) r.Add(SolidShape.Smooth, with, foot + Vector3.up * (wide * 0.37f), V(wide * 0.84f, wide * 0.03f, wide * 0.84f), Quaternion.identity);
+        });
     }
 
     public static void Pot(KitRecipe r, Vector3 foot, float wide, float high, string look, int seed)

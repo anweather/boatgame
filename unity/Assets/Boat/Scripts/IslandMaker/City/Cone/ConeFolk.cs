@@ -5,9 +5,9 @@ using UnityEngine;
 public static class ConeFolk
 {
     const string Red = CityLooks.FlameDeep, Gold = CityLooks.Saffron, Blue = CityLooks.Indigo, Pale = CityLooks.Linen, Rose = CityLooks.Madder, Green = CityLooks.LeafDeep, Black = CityLooks.DarkWood;
-    const PersonPose Stand = PersonPose.Stand, Walk = PersonPose.Walk, Seat = PersonPose.Sit, Floor = PersonPose.Floor, Squat = PersonPose.Squat, Work = PersonPose.Reach, Carry = PersonPose.Carry, Wave = PersonPose.Wave;
+    const PlacePose Stand = PlacePose.Stand, Walk = PlacePose.Walk, Seat = PlacePose.Sit, Floor = PlacePose.Floor, Squat = PlacePose.Squat, Work = PlacePose.Reach, Carry = PlacePose.Carry, Wave = PlacePose.Wave;
 
-    static readonly (float r, float s, float up, float turn, PersonPose pose, float tall, string cloth, string what)[] Always =
+    static readonly (float r, float s, float up, float turn, PlacePose pose, float tall, string cloth, string what)[] Always =
     {
         (309f, 1.6f, 0f, 170f, Stand, 1.72f, Blue, "a sailor on the mole"), (304.5f, -1.8f, 0f, 350f, Carry, 1.66f, Red, "carrying a basket ashore"), (294f, 13.2f, 0f, 60f, Work, 1.75f, Gold, "at the sheer legs"),
         (292.6f, -2f, 0f, 5f, Walk, 1.7f, Pale, "going up from the quay"), (283f, 1.4f, 0f, 8f, Walk, 1.62f, Red, "a stair climber"), (284.2f, 2.3f, 0f, 190f, Carry, 1.68f, Gold, "coming down with bread"),
@@ -27,7 +27,7 @@ public static class ConeFolk
         (80.8f, 2.2f, 0.02f, 30f, Stand, 1.7f, Pale, "in the hall"), (72.4f, -5.4f, 0.02f, 60f, Stand, 1.62f, Red, "in the hall"),
     };
 
-    static readonly (float r, float s, float up, float turn, PersonPose pose, float tall, string cloth, string what)[] AtDusk =
+    static readonly (float r, float s, float up, float turn, PlacePose pose, float tall, string cloth, string what)[] AtDusk =
     {
         (226.2f, 8.6f, 0f, 170f, Stand, 1.7f, Red, "outside the inn"), (227.4f, 9.6f, 0f, 220f, Stand, 1.64f, Pale, "outside the inn"), (227.2f, 13.2f, 0f, 90f, Stand, 1.75f, Blue, "outside the inn"), (227.6f, 14.8f, 0f, 270f, Stand, 1.6f, Gold, "outside the inn"), (226f, 17.8f, 0f, 190f, Stand, 1.68f, Rose, "outside the inn"),
         (268.4f, 0.6f, 0f, 0f, Work, 1.68f, Gold, "the lamplighter"), (243f, -1.6f, 0f, 180f, Walk, 1.7f, Pale, "home from the works"), (244.6f, 1.2f, 0f, 175f, Walk, 1.66f, Rose, "going down"),
@@ -36,7 +36,7 @@ public static class ConeFolk
     public static IEnumerable<PlacePerson> At(PlaceHour hour)
     {
         var place = PlaceList.Find(ConeLanding.Key);
-        var all = new List<(float r, float s, float up, float turn, PersonPose pose, float tall, string cloth, string what)>(Always);
+        var all = new List<(float r, float s, float up, float turn, PlacePose pose, float tall, string cloth, string what)>(Always);
         if (hour == PlaceHour.Dusk) all.AddRange(AtDusk);
         for (int n = 0; n < all.Count; n++)
         {

@@ -19,6 +19,7 @@ public sealed class IslandShape
     public CityKeep keep;
     public SiteGround site;
     public Hinterland hinterland;
+    public KeptLand kept;
 
     public IslandShape(IslandRecipe recipe)
     {
@@ -76,6 +77,7 @@ public sealed class IslandShape
         crop = 0;
         hedge = false;
         if (LakeOn(p) != null) return false;
+        if (kept != null && kept.Holds(p)) return false;
         foreach (var f in fields)
             if (f.Plot(p, out crop, out hedge)) return true;
         return false;
@@ -309,7 +311,7 @@ public sealed class IslandShape
     {
         if (site == null || !site.Reaches(p)) return OwnHeight(p, out inland, out lake);
         float h = site.Keeps(p) ? site.SiteHeight(p) : site.Blended(p, q => OwnHeight(q, out _, out _));
-        inland = Inland(p, out _);
+        inland = site.Inland(p, Inland(p, out _));
         inland = h < 0f ? Mathf.Min(inland, -SiteShore) : Mathf.Max(inland, SiteShore);
         lake = false;
         return h;
@@ -530,6 +532,7 @@ public sealed class IslandShape
     public IslandGround LandAt(Vector2 p, float h, float slope, float beach, bool hinterlandWays = true)
     {
         if (slope > CliffSlope) return IslandGround.Cliff;
+        if (site != null && site.Wet(p)) return IslandGround.River;
         foreach (var r in rivers)
             if (r.InWater(p, h)) return IslandGround.River;
         foreach (var w in ways)
@@ -542,7 +545,7 @@ public sealed class IslandShape
     IslandGround Inland(Vector2 p, float h, float slope)
     {
         foreach (var patch in fields)
-            if ((patch.only != null || slope < FieldPatch.SteepestField) && patch.Holds(p)) return IslandGround.Field;
+            if ((kept == null || !kept.Holds(p)) && (patch.only != null || slope < FieldPatch.SteepestField) && patch.Holds(p)) return IslandGround.Field;
         var own = Rise(h, recipe.peak);
         if (grown == null) return own;
         var grownRise = Rise(h, grown.recipe.peak);

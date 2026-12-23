@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static partial class TalkTowns
 {
-    public const float HomeStreetMetres = 120f, StormKm = 25f, StormOverhead = 0.3f, FogLook = 0.35f, RainFrom = 0.35f, CalmBelow = 0.4f, RisingBy = 0.6f, RisingTo = 3f;
+    public const float HomeStreetMetres = 120f, StormOverhead = 0.3f, FogLook = 0.35f, RainFrom = 0.35f, CalmBelow = 0.4f, RisingBy = 0.6f, RisingTo = 3f;
     public const double RisingSeconds = 600.0;
 
     public static string StreetWord(CityStreetKind kind) => kind switch
@@ -213,12 +213,26 @@ public static partial class TalkTowns
         return best;
     }
 
-    public static void Neighbours(TalkTown t, Vector2 centre, IEnumerable<(int key, string name, Vector2 centre, bool peopled)> others, int most)
+    public const float IslandsTold = 20000f;
+    public const int IslandsKnown = 8;
+
+    public static void Sea(TalkTown t, int seed, System.Func<Vector2, string> nameOf)
+    {
+        if (nameOf == null) return;
+        var near = new List<IslandPlan>();
+        IslandPlan.Near(seed, t.centre, IslandsTold, near);
+        var told = new List<(int key, string name, Vector2 centre, bool peopled)>();
+        for (int k = 0; k < near.Count; k++)
+            if (World.Distance(near[k].centre, t.centre) > near[k].radius + 200f && nameOf(near[k].centre) is { Length: > 0 } name) told.Add((k + 1, name, near[k].centre, false));
+        Neighbours(t, t.centre, told, IslandsKnown);
+    }
+
+    public static void Neighbours(TalkTown t, Vector2 centre, IEnumerable<(int key, string name, Vector2 centre, bool peopled)> others, int most, int untold = Untold.None)
     {
         var all = new List<TalkNeighbour>();
         foreach (var o in others)
         {
-            if (o.key == t.place) continue;
+            if (o.key == t.place || o.key == untold) continue;
             all.Add(new TalkNeighbour { place = o.key, name = o.name, offset = World.Offset(centre, o.centre), peopled = o.peopled });
             t.names[o.key] = o.name;
         }

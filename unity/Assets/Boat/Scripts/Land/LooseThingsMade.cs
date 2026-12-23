@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The loose things made: flax bundles, timber, fish, poles, resin, torches, moulds and rolled sails, each with its shape, weight and line it fades at (LooseThings).
+// The loose things made: flax bundles, timber, fish, poles, resin, coconuts, the raft's next steps rolled up (HandTo makes a thing straight into a player's hand: what is bought), torches, moulds and rolled sails, each with its shape, weight and line it fades at (LooseThings).
 public partial class LooseThings
 {
     public Loose Add(Transform t, LooseKind kind, float mass, float radius, int id)
@@ -17,6 +17,7 @@ public partial class LooseThings
         x.Id = id;
         x.Body = body;
         x.Mass = mass;
+        x.GotAt = GameClock.World;
         x.Solid = t.GetComponent<Collider>();
         All.Add(x);
         FadeBySize(t.gameObject);
@@ -82,9 +83,9 @@ public partial class LooseThings
 
     public Loose MakeNew(LooseKind kind, Vector3 at, Quaternion turn) => MakeThing(kind, nextId++, at, turn);
 
-    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : kind == LooseKind.Fish ? MakeFish(id, at, turn) : kind is LooseKind.Hook or LooseKind.Oar ? MakePole(kind, id, at, turn) : MakeSail(kind, id, at, turn);
+    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : kind == LooseKind.Fish ? MakeFish(id, at, turn) : kind is LooseKind.Hook or LooseKind.Oar ? MakePole(kind, id, at, turn) : kind == LooseKind.Coconut ? MakeCoconut(id, at, turn) : kind is LooseKind.RaftMat or LooseKind.RackPoles or LooseKind.ShelterRoll ? MakeRaftStep(kind, id, at, turn) : kind == LooseKind.GuestsBundle ? MakeGuestsBundle(id, at, turn) : MakeSail(kind, id, at, turn);
 
-    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin || kind == (int)LooseKind.Fish || kind == (int)LooseKind.Hook || kind == (int)LooseKind.Oar;
+    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin || kind == (int)LooseKind.Fish || kind == (int)LooseKind.Hook || kind == (int)LooseKind.Oar || kind >= (int)LooseKind.Coconut && kind <= (int)LooseKind.GuestsBundle;
 
     static Material Wood()
     {
@@ -184,6 +185,18 @@ public partial class LooseThings
         return x;
     }
 
+    public Loose MakeGuestsBundle(int id, Vector3 at, Quaternion turn)
+    {
+        var go = new GameObject("Guest's bundle");
+        go.transform.SetPositionAndRotation(at, turn);
+        go.AddComponent<BoxCollider>().size = new Vector3(GuestsBundle.Wide, GuestsBundle.High, GuestsBundle.Deep);
+        PartsDrawn.Draw(go.transform, "Bundle", CarriedParts.GuestsBundle(GuestsBundle.Wide, GuestsBundle.High, GuestsBundle.Deep), BuildingKit.Of(KitLook.Cloth));
+        var x = Add(go.transform, LooseKind.GuestsBundle, GuestsBundle.Mass, GuestsBundle.High * 0.5f, id);
+        x.Body.isKinematic = true;
+        nextId = Mathf.Max(nextId, FirstBundle);
+        return x;
+    }
+
     public void MakePoles()
     {
         if (!Poles.Placed) return;
@@ -221,18 +234,61 @@ public partial class LooseThings
         return x;
     }
 
+    public Loose MakeCoconut(int id, Vector3 at, Quaternion turn)
+    {
+        var go = new GameObject("Coconut");
+        go.transform.SetPositionAndRotation(at, turn);
+        go.AddComponent<SphereCollider>().radius = CarriedParts.NutSize * 0.44f;
+        PartsDrawn.Draw(go.transform, "Nut", CarriedParts.Coconut(CarriedParts.NutSize), BuildingKit.Of(KitLook.Log));
+        var x = Add(go.transform, LooseKind.Coconut, Haul.NutMass, CarriedParts.NutSize * 0.44f, id);
+        x.Moved = true;
+        nextId = Mathf.Max(nextId, id + 1);
+        return x;
+    }
+
+    public Loose MakeRaftStep(LooseKind kind, int id, Vector3 at, Quaternion turn)
+    {
+        bool mat = kind == LooseKind.RaftMat;
+        float length = mat ? CarriedParts.MatLong : CarriedParts.BundleLong, thick = mat ? CarriedParts.MatThick : CarriedParts.BundleThick * 0.8f;
+        var go = new GameObject(mat ? "Woven mat, rolled" : kind == LooseKind.RackPoles ? "Cargo rack, in poles" : "Shelter, rolled");
+        go.transform.SetPositionAndRotation(at, turn);
+        var solid = go.AddComponent<CapsuleCollider>();
+        solid.direction = 2;
+        solid.radius = thick * 0.5f;
+        solid.height = length;
+        PartsDrawn.Draw(go.transform, "Bundle", mat ? CarriedParts.MatRoll(length) : kind == LooseKind.RackPoles ? CarriedParts.RackPoles(length) : CarriedParts.ShelterRoll(length), BuildingKit.Of(KitLook.Pole));
+        var x = Add(go.transform, kind, mat ? 3f : 12f, thick * 0.5f, id);
+        x.Moved = true;
+        nextId = Mathf.Max(nextId, id + 1);
+        return x;
+    }
+
+    public Loose HandTo(int who, int hand, LooseKind kind, Vector3 at)
+    {
+        var x = MakeNew(kind, at, Quaternion.identity);
+        x.State = LooseState.Held;
+        x.Who = who;
+        x.Hand = hand;
+        x.Taken = GameClock.Time;
+        if (x.Solid != null) x.Solid.enabled = false;
+        x.Body.isKinematic = true;
+        if (who == Me) mine[hand] = x;
+        return x;
+    }
+
     public Loose Gather(long island, int tree, Vector3 at, int who, int hand)
     {
         int stand = Haul.ResinStand(tree);
         if (Flax.Left(island, stand) <= 0) return null;
         Flax.Pulls.Add(new FlaxPull { island = island, stand = stand, at = GameClock.World });
-        var x = MakeResin(nextId++, at, Quaternion.identity);
+        bool nut = Haul.IsNut(stand);
+        var x = nut ? MakeCoconut(nextId++, at, Quaternion.identity) : MakeResin(nextId++, at, Quaternion.identity);
         x.State = LooseState.Held;
         x.Who = who;
         x.Hand = hand;
         if (x.Solid != null) x.Solid.enabled = false;
         x.Body.isKinematic = true;
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "RESIN gathered lump {0} from resin tree {1} at {2:0.0} s of the world's clock by player {3}, {4} left", x.Id, tree, GameClock.World, who, Flax.Left(island, stand)));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, nut ? "NUT gathered coconut {0}, lying place {1}, at {2:0.0} s of the world's clock by player {3}, {4} left" : "RESIN gathered lump {0} from resin tree {1} at {2:0.0} s of the world's clock by player {3}, {4} left", x.Id, nut ? stand - Haul.NutFirst : tree, GameClock.World, who, Flax.Left(island, stand)));
         return x;
     }
 

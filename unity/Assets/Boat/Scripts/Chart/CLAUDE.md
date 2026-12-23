@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Chart` (R18): the crew's chart as plain sums. Not the chart drawn in the hand (`Play/ChartSheet.cs`, `Play/Shaders/ChartSheet.shader`, the player's).
 - **Faces:** none filled by the game. **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Goals` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none. **Tests:** `core/Tests.Chart/` (`ChartTests`, `GrownHomeChartTests`, `BoatPaceTests`, the Editor's too until #1548); none in Unity. **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Chart/` (`ChartTests`, `GrownHomeChartTests`, `BoatPaceTests`, `ChartTracksTests`, the Editor's too until #1548); none in Unity. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- chart` for the chart's pictures. The rest of this file is its detail and its gotchas.
 
 Plain C# built in the core (`core/World/World.csproj` takes every file here), tested in `core/Tests.Chart/ChartTests.cs`,
@@ -44,8 +44,14 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
   chart. A name not learned but needed (the whole chart unlocked) is `ChartNames`' (from the seed and the place).
   `NameOf(island)` and `NameOf(place)` give what is written. The drawing's letters are A to Z; other characters are
   left as a gap.
-- **The sea sailed over**: cells of `seaCell` metres within `seaSeenMetres` of every look and mark; the **track**, a
-  point every `trackEvery` metres.
+- **The sea sailed over**: cells of `seaCell` metres within `seaSeenMetres` of every look and mark.
+- **The tracks** (#1665, `ChartTrack`): a line for each boat (`Sailed(where, boat, kind)`, by her name, a lashed craft by
+  its root's) and one for each person aboard none (`Afoot(where, who)`, by their `CrewKeys` key), a point every
+  `trackEvery` metres of its own way, whoever else is out. A leap past `trackLifts` (800 m: adrift with nobody aboard,
+  lost and laid again at the dock, set down elsewhere) lifts the pen: a new **leg**, nothing drawn over the gap. All
+  lines together keep at most `trackPointsMost` (800) points: past it the longest gives up the point its line misses
+  least, so an evening's straight runs go first. `TrackOf(of, afoot)`; `ChartTrack.Way` is the last two points of the
+  last leg, none until 400 m are made. A person's line that draws nothing yet is not saved or sent.
 - **`ChartSpan`**, the **span** (how much of the world the sheet shows) and its **redrawing**: the span is a
   whole number of **steps** across, `homesAcrossFirst` of the home island's lengths at step 0, each step
   `stepScale` (2) times the last (snapped to `centreSnap` of the span). The first span is the smallest step that holds
@@ -77,11 +83,15 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
   has sailed round the sheet is set by what is known alone, and once joined the cord ends short of the sheet's width.
   A navigator reads "forty-one days' sail along this edge". `ChartPicture` gives `cordKnots`, `knotMetres`,
   `cordMetres`, `cordPixels`.
-- **`ChartSaved`**: the chart as a text of its own, `Version` 2, `Write` and `Parse` (`Read`, `Empty`, `Newer`,
+- **`ChartSaved`**: the chart as a text of its own, `Version` 3, `Write` and `Parse` (`Read`, `Empty`, `Newer`,
   `WillNotRead`); a line for the crew (with its slowest boat), the span (with its day's sail), each island (place,
   half, top, width, sixteen side levels, name known), each place (with its name, escaped, or `-`), each name learned
-  (`name <island key> <escaped name>`), the track, and the sea as runs of cells a row. Version 1 (H10) reads as a
-  raft's day and no names learned. **The save holds it** as `SaveGame.chart`, a string field (version 23, H12;
+  (`name <island key> <escaped name>`), each track (`boat <name> <kind>` or `foot <who>`, a `/` before each leg, its first
+  point whole and each after it as the step from the last), and the sea as runs of cells a row. Version 1 (H10) reads as a
+  raft's day and no names learned. Versions 1 and 2 kept one `track` for the whole crew: it is unpicked into legs (a
+  scribble between two boats over 800 m apart comes out as their two lines) and kept as `ChartTrack.Unnamed` until
+  `GiveUnnamed(boat, kind)` gives it to the boat the crew was last on (`CrewChart.GiveTheOldTrack`, at a load's end).
+  Four boats' lines after four hours: 3.6 KB. **The save holds it** as `SaveGame.chart`, a string field (version 23, H12;
   `SaveGame.ChartKept`): an older save's is empty, which `Parse` reads as `Empty`, a new chart. 0.7 KB at the start,
   12 KB after ten islands, 34 KB for the whole chart.
 - **The whole chart unlocked**: `ChartSettings.wholeChartUnlocked` (a debug setting); `Chart.Shown(chart, ref
@@ -94,8 +104,10 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
   is known; the sea sailed over as a pale wash with wave marks, its edge a soft fog; each island drawn side by side as
   charted (a glimpsed side faint and rough, its coast broken; aloft firmer, with reef stipple and light hatching;
   landed and walked exact, with hatching for heights, contours and a shore line offshore); small islands drawn larger
-  than true (below); a peak mark on islands seen only from afar; the crew's track
-  dotted red; huts for a village visited, more within a wall for a city; names in ink (settlements in red); a wind rose
+  than true (below); a peak mark on islands seen only from afar; each boat's
+  track in red, told apart by the boat (the pictures and why: `docs/design/studies/chart-tracks-1665/`): the raft's dots, a canoe's short strokes, the ship's long
+  ones, a second of a kind's in twos with two marks under her picture; her small picture beside the line's end, clear of
+  islands; a person's footprints; an arrowhead only on the line named to `Draw(chart, arrowOf, afoot)`; huts for a village visited, more within a wall for a city; names in ink (settlements in red); a wind rose
   with the pole star over north, in the north-east corner; a border of teeth; the knotted cord. About 1 s at 1400 x 1050 for a voyage's chart,
   25 s for the whole chart of the island maker's world.
 
@@ -114,7 +126,7 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
 
 - **One chart a crew** (`CrewChart`, made at the scene's load): kept by the host or a lone player and fed by every
   player about once a second: each one's eyes `Look` (how far: `Air.ReachIn` by the humidity here times ln 5, no further
-  than the fog lets one see, `Sky.SeeHere`), `Sailed` aboard any boat, `Landed` on a first step ashore, `Walked` while
+  than the fog lets one see, `Sky.SeeHere`), `Sailed` aboard any boat (hanging on to her side is not aboard), `Afoot` aboard none, `Landed` on a first step ashore, `Walked` while
   afoot on land, `Visited` the home village within its round. The cord is tied by the crew's slowest boat afloat (`CrewChart.Slowest`:
   a raft, a canoe, the ship), its fair-weather pace the boats' own data (`World/BoatPace`, the world module: the goals'
   `AskPace` and the player read the same numbers, the curator's ruling). Its text (`ChartSaved`) goes to the crew when
@@ -129,6 +141,11 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
   over the chart's easing time (`Play/Shaders/ChartSheet.shader`, which the building kit carries so a build has it) with a
   soft brush (`Chart: inked`); other changes are swapped in at once. Lit by the daylight. Another player holding it is
   seen holding a sheet before their eyes (`NetSailor`'s chart flag, `Sailor.ChartUp`).
+- **Whose way the arrow shows** (#1665, `CrewChart.ArrowOf`): the boat of whoever holds the chart, asked once a second on
+  each machine: my own while I hold it or nobody does (a lectern's sheet), else the mate's who holds it (every sheet on a
+  machine shares one drawing, so while I hold mine a mate's sheet shows my arrow too). On a mate's boat it is that
+  boat's. Swimming or ashore it is the holder's own footprints, and none until they have gone 400 m; the boats' pictures
+  still say where each was left.
 - **The debug page:** "The whole chart" and "The chart as found" (`CrewChart.Unlock`).
 - **Shown on the Mac (H11):** taken by hand from the ship's lectern; carried with the raft from 60 m off the village
   to off the forest island, held, 14 islands to 15, two redraws (5.7 km to 11.3 to 22.7 km across), each inked over the
@@ -155,12 +172,14 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
   least size, on a voyage's chart and the whole chart; a name only once learned (the wreck cay walked but nameless,
   home named by its village, a glimpsed island nameless until heard, a name heard of an unseen island written once it
   is seen and never growing the span, a name for open sea naming nothing, any order of hearing the same name); the
-  sheet 4 by 3; the same voyage gives the same saved text twice and the text this voyage gave (a hash, `3E942116E96B6BFD` since W17 moved the forest island to 160 degrees, `A0D6F0CE7F78E837`
+  sheet 4 by 3; the same voyage gives the same saved text twice and the text this voyage gave (a hash, `D3C264F66773D5AD` since #1665 wrote the same points as legs, `3E942116E96B6BFD` since W17 moved the forest island to 160 degrees, `A0D6F0CE7F78E837`
   on Linux in H12; H10's hash was given alike on the PC and on Linux); every eye in any order gives the same chart; a saved
   chart reads back to the same text, box, track and span, with its names learned, an empty one is a new chart, a
   version 1 one reads with a raft's day, a newer one is refused and a broken one will not read; a
   glimpse marks only the sides facing the eye and does not grow the span; sailing round joins the cloth at the
   world's width and not before; the whole chart unlocked has every island walked and named; names are fixed.
+- `dotnet test core/Tests.Chart --filter ChartTracksTests` (#1665): two to four boats each draw the line they draw alone.
+  `... -- chart [seed] fleet [folder] squares` draws three boats' hour and four boats' evening.
 - `dotnet run --project core/Islands -c Release -- chart [seed] [start|crossing|ten|whole|all] [folder] [made|squares]`:
   a scripted voyage (begun on the wreck cay's beach; the first crossing to the village's dock, landed, walked up to
   the village, where a person names the three islands nearest; ten islands, each the nearest not yet landed, sailed to in a straight line with a look from the deck

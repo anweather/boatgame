@@ -13,6 +13,9 @@
     <BoatModule Include="strike;meteor" Why="the hurry is proved on a cast iceberg and rogue wave as the meteor makes them from the strike rules (HurryCastDangersTests.cs)" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
     <BoatModule Include="ice" />
+    <BoatModule Include="ship" Why="the ship's ladders are climbed by the rules of every ladder (LadderWalkTests.cs)" />
     <BoatModule Include="planfaces" />
+    <BoatModule Include="people" />
+    <Compile Include="../PeoplePosed/GamePose.cs" Link="GamePose.cs" />
   </ItemGroup>
 </Project>

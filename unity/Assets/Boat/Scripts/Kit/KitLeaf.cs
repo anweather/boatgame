@@ -30,6 +30,14 @@ public sealed class KitLeaf
         this.store = store;
     }
 
+    public KitLeaf Moved(Vector3 by)
+    {
+        var l = new KitLeaf(leaf, hinge + by, side, swing, wide, high, thick, face + by.z, store) { opens = opens, doorway = doorway };
+        l.cord.AddRange(cord);
+        foreach (var s in bar) l.bar.Add(s.Moved(Quaternion.identity, by, s.part));
+        return l;
+    }
+
     public Quaternion Turn(float degrees) => Quaternion.Euler(0f, -side * swing * degrees, 0f);
 
     public Vector3 Place(Vector3 local, float degrees) => hinge + Turn(degrees) * Mirrored(local);

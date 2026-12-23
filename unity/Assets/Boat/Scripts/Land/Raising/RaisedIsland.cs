@@ -18,7 +18,7 @@ public sealed partial class RaisedIsland
     public readonly List<IslandLods> lods = new();
     public Renderer[] parts;
     public bool shown = true;
-    public IEnumerator later, raising;
+    public IEnumerator later, raising, colliding;
 
     public static Mesh MakeMesh(string name, Vector3[] verts, Vector3[] normals, Color[] colors, int[] tris, Vector4[] looks = null, Vector4[] overs = null, Vector4[] lichens = null)
     {

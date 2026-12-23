@@ -7,6 +7,17 @@ public sealed class RoomForm
 {
     public float x0, x1, z0, z1, y, high;
     public bool stairLeft, stair, open;
+    public FrontForm front;
+
+    public float Front(float x, float up) => front == null ? z0 : Mathf.Max(z0, front.Z(x, y + up) + front.thick + 0.03f);
+
+    public (float from, float to) Across(float z)
+    {
+        float from = x0, to = x1;
+        while (from < Middle && Front(from, 0f) > z) from += 0.05f;
+        while (to > Middle && Front(to, 0f) > z) to -= 0.05f;
+        return (from, to);
+    }
 
     public float Middle => (x0 + x1) * 0.5f;
 }
@@ -14,7 +25,12 @@ public sealed class RoomForm
 public static class RookeryRooms
 {
     const string Black = RookeryParts.Black, Deep = RookeryParts.Deep, Bare = RookeryParts.Bare, White = RookeryParts.White, Streak = RookeryParts.Streak, Scrub = RookeryParts.Scrub, Straw = RookeryParts.Straw, Feather = RookeryParts.Feather, Yolk = RookeryParts.Yolk;
-    public const float StairWide = 0.82f, StairRun = 3.3f, Deepest = 0.95f;
+    public const float StairWide = 0.82f, StairRun = 2.9f, HeadLanding = 1f, OverFoot = 0.5f, HeadPassage = 0.75f, Deepest = 0.95f, StairTread = StairRun / StairSteps;
+    public const int StairSteps = 14;
+
+    public static float StairFoot(RoomForm f) => StairHead(f) - StairRun;
+
+    public static float StairHead(RoomForm f) => f.z1 - HeadLanding;
 
     static float U(int k, int n, int salt) => RookeryParts.U(k, n, salt);
 
@@ -58,7 +74,7 @@ public static class RookeryRooms
         float wide = f.x1 - f.x0, spring = f.high * 0.62f;
         Vector3 P(int i, int j)
         {
-            float t = i / (float)around, z = Mathf.Lerp(f.z0, f.z1, j / (float)along), rough = 0.13f * U(seed + i * 3, j, 9401);
+            float t = i / (float)around, rough = 0.13f * U(seed + i * 3, j, 9401);
             Vector2 q, out_;
             if (t < 0.25f) (q, out_) = (new Vector2(f.x0, spring * t / 0.25f), new Vector2(-1f, 0f));
             else if (t > 0.75f) (q, out_) = (new Vector2(f.x1, spring * (1f - t) / 0.25f), new Vector2(1f, 0f));
@@ -69,7 +85,7 @@ public static class RookeryRooms
                 q = new Vector2(f.Middle + wide * 0.5f * Mathf.Sign(out_.x) * Mathf.Pow(Mathf.Abs(out_.x), 0.55f), spring + (f.high - spring) * Mathf.Pow(Mathf.Max(0f, out_.y), 0.7f));
             }
             q += out_ * rough;
-            return new Vector3(q.x, f.y + q.y, z);
+            return new Vector3(q.x, f.y + q.y, Mathf.Lerp(f.Front(q.x, q.y), f.z1, j / (float)along));
         }
         string Of(int i, int j) => U(seed + i, j / 2, 9402) < 0.55f ? Bare : U(seed + i, j / 2, 9402) < 0.86f ? Streak : White;
         for (int i = 0; i < around; i++)
@@ -97,7 +113,14 @@ public static class RookeryRooms
         r.Begin(KitPart.Floor, look);
         void Slab(float a, float b, float c, float d)
         {
-            if (b - a > 0.02f && d - c > 0.02f) r.Box(look, new Vector3(a, f.y - (f.y < 1f ? 0.2f : thick), c), new Vector3(b, f.y + (f.y < 1f ? RookeryParts.FloorTop : 0f), d));
+            if (b - a < 0.02f || d - c < 0.02f) return;
+            int parts = c > f.z0 + 0.01f || f.front == null ? 1 : Mathf.Max(1, Mathf.CeilToInt((b - a) / 0.45f));
+            for (int k = 0; k < parts; k++)
+            {
+                float from = Mathf.Lerp(a, b, k / (float)parts), to = Mathf.Lerp(a, b, (k + 1f) / parts), near = Mathf.Max(c, Mathf.Max(f.Front(from, 0f), f.Front(to, 0f)));
+                if (c > f.z0 + 0.01f) near = c;
+                if (d - near > 0.02f) r.Box(look, new Vector3(from, f.y - (f.y < 1f ? 0.2f : thick), near), new Vector3(to, f.y + (f.y < 1f ? RookeryParts.FloorTop : 0f), d));
+            }
         }
         if (holeX1 <= holeX0) Slab(f.x0 - 0.2f, f.x1 + 0.2f, f.z0, f.z1 + 0.15f);
         else
@@ -116,11 +139,16 @@ public static class RookeryRooms
         g.within = true;
         r.Begin(KitPart.Stair, Black);
         int steps = Mathf.RoundToInt(rise / 0.2f);
-        float x0 = f.stairLeft ? f.x0 - 0.15f : f.x1 - StairWide, x1 = f.stairLeft ? f.x0 + StairWide : f.x1 + 0.15f, from = f.z1 - 0.1f, run = StairRun / steps, inner = f.stairLeft ? x1 : x0;
-        for (int k = 0; k < steps; k++) r.Box(k % 2 == 0 ? Black : Deep, new Vector3(x0, Mathf.Max(0f, f.y + rise * (k + 1) / steps - 0.42f), from - run * (k + 1)), new Vector3(x1, f.y + rise * (k + 1) / steps, from - run * k));
-        RookeryParts.Pole(g, new Vector3(inner, f.y + 1.05f, from), new Vector3(inner, f.y + rise + 0.95f, from - StairRun), 0.035f, seed);
-        foreach (float z in new[] { from - StairRun, from - StairRun * 0.45f, from }) RookeryParts.Pole(g, new Vector3(inner, f.y + rise, z), new Vector3(inner, f.y + rise + 0.95f, z), 0.04f, seed + (int)(z * 5f));
-        RookeryParts.Pole(g, new Vector3(inner, f.y + rise + 0.92f, from), new Vector3(inner, f.y + rise + 0.92f, from - StairRun), 0.035f, seed + 3);
+        float x0 = f.stairLeft ? f.x0 - 0.15f : f.x1 - StairWide, x1 = f.stairLeft ? f.x0 + StairWide : f.x1 + 0.15f, foot = StairFoot(f), head = StairHead(f), run = StairRun / steps, inner = f.stairLeft ? x1 : x0, wall = f.stairLeft ? f.x0 : f.x1;
+        for (int k = 0; k < steps; k++) r.Box(k % 2 == 0 ? Black : Deep, new Vector3(x0, Mathf.Max(0f, f.y + rise * (k + 1) / steps - 0.42f), foot + run * k), new Vector3(x1, f.y + rise * (k + 1) / steps, foot + run * (k + 1)));
+        const float hand = 0.95f;
+        float held = foot + run * 1.5f, open = foot + OverFoot, top = f.y + rise;
+        RookeryParts.Pole(g, new Vector3(inner, f.y + rise * 2f / steps + hand, held), new Vector3(inner, top + hand, head), 0.035f, seed);
+        RookeryParts.Pole(g, new Vector3(inner, f.y, held), new Vector3(inner, f.y + rise * 2f / steps + hand + 0.08f, held), 0.05f, seed + 1);
+        foreach (float z in new[] { open, Mathf.Lerp(open, head, 0.5f), head }) RookeryParts.Pole(g, new Vector3(inner, top, z), new Vector3(inner, top + hand + 0.05f, z), 0.04f, seed + (int)(z * 5f));
+        RookeryParts.Pole(g, new Vector3(inner, top + hand, open), new Vector3(inner, top + hand, head), 0.035f, seed + 3);
+        RookeryParts.Pole(g, new Vector3(inner, top + hand, open), new Vector3(wall, top + hand, open), 0.035f, seed + 4);
+        r.Begin(KitPart.Beam, Scrub);
         r.Within = false;
         g.within = false;
     }
@@ -130,7 +158,7 @@ public static class RookeryRooms
         r.Within = true;
         int n = 0;
         var walls = list.Split('|');
-        float backFrom = f.x0 + 0.05f + (f.stair && f.stairLeft ? StairWide + 0.1f : 0f), backTo = f.x1 - 0.05f - (f.stair && !f.stairLeft ? StairWide + 0.1f : 0f);
+        float landing = f.stair && f.y > 0f ? StairWide + HeadPassage : 0f, backFrom = f.x0 + 0.05f + (f.stairLeft ? landing : 0f), backTo = f.x1 - 0.05f - (f.stairLeft ? 0f : landing);
         float gap = Pack(walls[0], backTo - backFrom);
         float x = backFrom;
         foreach (var what in walls[0].Split(' ', StringSplitOptions.RemoveEmptyEntries))
@@ -226,9 +254,14 @@ public static class RookeryRooms
     public static void Joists(Grown g, RoomForm f, float y, int seed)
     {
         g.within = true;
-        for (float z = f.z0 + 0.5f; z < f.z1 - StairRun - 0.05f; z += 0.62f) RookeryParts.Pole(g, new Vector3(f.x0 - 0.1f, y - 0.07f, z), new Vector3(f.x1 + 0.1f, y - 0.06f, z), 0.075f, seed + (int)(z * 9f));
-        float from = f.stairLeft ? f.x0 + StairWide + 0.05f : f.x0 - 0.1f, to = f.stairLeft ? f.x1 + 0.1f : f.x1 - StairWide - 0.05f;
-        for (float z = f.z1 - StairRun + 0.25f; z < f.z1; z += 0.62f) RookeryParts.Pole(g, new Vector3(from, y - 0.07f, z), new Vector3(to, y - 0.06f, z), 0.075f, seed + (int)(z * 9f));
+        float open = StairFoot(f) + OverFoot, head = StairHead(f);
+        for (float z = f.z0 + 0.5f; z < f.z1; z += 0.62f)
+        {
+            bool beside = z > open - 0.1f && z < head + 0.1f;
+            var (west, east) = f.Across(z - 0.1f);
+            float from = beside && f.stairLeft ? f.x0 + StairWide + 0.05f : west - 0.1f, to = beside && !f.stairLeft ? f.x1 - StairWide - 0.05f : east + 0.1f;
+            RookeryParts.Pole(g, new Vector3(from, y - 0.07f, z), new Vector3(to, y - 0.06f, z), 0.075f, seed + (int)(z * 9f));
+        }
         for (int k = 0; k < 4; k++)
         {
             var at = new Vector3(Mathf.Lerp(f.Middle - 1.1f, f.Middle + 1.1f, U(seed, k, 9445)), y - 0.13f, f.z0 + 0.5f + 0.62f * (k % 3));
@@ -253,7 +286,12 @@ public static class RookeryRooms
         return n < 2 ? 0.1f : Mathf.Clamp((room - sum) / (n - 1), 0.02f, 0.7f);
     }
 
-    static KitRecipe New(string what, float wide, float deep, int seed) => new(RookeryLandingKit.Id, what, BuildingRole.Furniture, true, wide, deep, seed);
+    static KitRecipe New(string what, float wide, float deep, int seed)
+    {
+        var r = new KitRecipe(RookeryLandingKit.Id, what, BuildingRole.Furniture, true, wide, deep, seed);
+        r.Begin(KitPart.Plank, Scrub);
+        return r;
+    }
 
     static KitRecipe Hook(string what, int seed)
     {
@@ -338,8 +376,11 @@ public static class RookeryRooms
                 r.Add(SolidShape.Box, Black, new Vector3(0.65f, 0.7f, 0.42f), new Vector3(1.3f, 0.1f, 0.8f), Quaternion.Euler(0f, 1.5f, 0.8f));
                 Box(Deep, 0.42f, 0.88f, 0f, 0.65f, 0.3f, 0.72f);
                 g.Tube(new[] { new Vector3(0.35f, 0.75f, 0.35f), new Vector3(0.35f, 0.83f, 0.35f) }, t => 0.11f + 0.05f * t, 9, (_, _) => Scrub);
-                for (int k = 0; k < 3; k++) RookeryParts.EggAt(g, new Vector3(0.3f + 0.07f * k, 0.85f, 0.33f + 0.05f * (k % 2)), 0.05f);
-                g.Tube(new[] { new Vector3(0.95f, 0.75f, 0.45f), new Vector3(0.95f, 0.86f, 0.45f), new Vector3(0.95f, 0.98f, 0.45f) }, t => 0.08f - 0.04f * t, 8, (_, _) => seed % 2 == 0 ? Black : Yolk);
+                for (int k = 0; k < 3; k++) g.Handled(HandWords.Egg, () => RookeryParts.EggAt(g, new Vector3(0.3f + 0.07f * k, 0.85f, 0.33f + 0.05f * (k % 2)), 0.05f));
+                g.Handled(HandWords.Cup, () =>
+                {
+                    g.Tube(new[] { new Vector3(0.95f, 0.75f, 0.45f), new Vector3(0.95f, 0.86f, 0.45f), new Vector3(0.95f, 0.98f, 0.45f) }, t => 0.08f - 0.04f * t, 8, (_, _) => seed % 2 == 0 ? Black : Yolk);
+                });
                 RookeryLandingKit.Fish(g, new Vector3(0.65f, 0.78f, 0.22f), 0.34f, 80f, seed);
                 return r;
             case "seat":
@@ -376,7 +417,7 @@ public static class RookeryRooms
                         float x = Mathf.Lerp(0.2f, 0.95f, (k + 0.5f) / (what == "eggs" ? 7f : 4f));
                         if (what == "eggs")
                         {
-                            RookeryParts.EggAt(g, new Vector3(x, y + 0.05f, 0.14f), 0.065f, U(seed, k + (int)(y * 20f), 9411) < 0.2f ? Streak : RookeryParts.Egg);
+                            g.Handled(HandWords.Egg, () => RookeryParts.EggAt(g, new Vector3(x, y + 0.05f, 0.14f), 0.065f, U(seed, k + (int)(y * 20f), 9411) < 0.2f ? Streak : RookeryParts.Egg));
                             RookeryParts.EggAt(g, new Vector3(x + 0.04f, y + 0.05f, 0.27f), 0.065f);
                         }
                         else if (what == "jars") g.Tube(new[] { new Vector3(x, y, 0.2f), new Vector3(x, y + 0.12f, 0.2f), new Vector3(x, y + 0.22f, 0.2f), new Vector3(x, y + 0.29f, 0.2f) }, t => t < 0.6f ? 0.08f : 0.045f, 8, (_, j) => j > 2 ? Yolk : (k + seed) % 2 == 0 ? Black : CityLooks.Cob);
@@ -455,7 +496,10 @@ public static class RookeryRooms
             case "horn":
                 Start(0.9f, 0.5f);
                 Box(Black, 0.1f, 0.8f, 0f, 0.6f, 0.1f, 0.5f);
-                g.Tube(new[] { new Vector3(0.15f, 0.7f, 0.3f), new Vector3(0.45f, 0.68f, 0.3f), new Vector3(0.75f, 0.8f, 0.3f), new Vector3(0.85f, 0.95f, 0.3f) }, t => 0.025f + 0.09f * t * t, 9, (_, j) => j > 2 ? Yolk : White);
+                g.Handled(HandWords.Horn, () =>
+                {
+                    g.Tube(new[] { new Vector3(0.15f, 0.7f, 0.3f), new Vector3(0.45f, 0.68f, 0.3f), new Vector3(0.75f, 0.8f, 0.3f), new Vector3(0.85f, 0.95f, 0.3f) }, t => 0.025f + 0.09f * t * t, 9, (_, j) => j > 2 ? Yolk : White);
+                });
                 return r;
             case "chart":
                 Start(1.5f, 0.8f);

@@ -99,8 +99,9 @@ ruled away, and every line is read on eye-height stills (C121).
     floors and kind. Districts need room (I28, later). Unproved on stills (C121).
   - *Nodes:* the stills showed weak squares (C118, C119 in hand); nothing makes a node the best lit spot near it (the
     cresset lamp posts run along the major roads only, C106, not built).
-  - *Landmarks:* nothing keeps a view from the market, the gates or the quay to the wool hall clear of tall houses
-    (C122, later); the far side's landmark is the second windmill (C129), but the C121 spots in the poor quarter, in
+  - *Landmarks:* measured (C122, `docs/design/studies/C122/`): the wool hall shows from 53, 47 and 40 % of Wolo's,
+    Sagorith's and Tonos's streets and from every quay and market; 17, 27 and 20 % see no landmark at all, nor do Tonos's gate
+    and two of Sagorith's four. Nothing changed: a third mill or a higher hall is the user's to rule. The far side's landmark is the second windmill (C129), but the C121 spots in the poor quarter, in
     its hollow, do not see it; the white horse and the towers are not built.
 
 ## Major roads, minor streets and lanes

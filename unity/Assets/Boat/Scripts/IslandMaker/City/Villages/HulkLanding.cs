@@ -27,6 +27,26 @@ public sealed class HulkWay
     }
 
     public bool Afloat => kind < HulkWayKind.Door;
+
+    public Vector2 Within(Vector2 p, float inset = 0f)
+    {
+        var best = line[0];
+        float least = float.MaxValue;
+        for (int i = 1; i < line.Length; i++)
+        {
+            var way = (line[i] - line[i - 1]).normalized;
+            var side = new Vector2(-way.y, way.x);
+            float length = Vector2.Distance(line[i], line[i - 1]);
+            var d = p - line[i - 1];
+            var q = line[i - 1] + way * Mathf.Clamp(Vector2.Dot(d, way), Mathf.Min(inset, length * 0.5f), Mathf.Max(length - inset, length * 0.5f)) + side * Mathf.Clamp(Vector2.Dot(d, side), inset - half, half - inset);
+            if (Vector2.Distance(q, p) >= least) continue;
+            least = Vector2.Distance(q, p);
+            best = q;
+        }
+        return best;
+    }
+
+    public float Off(Vector2 p) => Vector2.Distance(Within(p), p);
     public bool High => kind is HulkWayKind.Deck or HulkWayKind.Bridge;
 }
 
@@ -77,6 +97,9 @@ public readonly struct HulkGate
         this.s = s;
         this.hand = hand;
     }
+
+    public bool Astern => hand == 0;
+    public float Along(HullForm h) => Astern ? h.length - 0.55f : s;
 }
 
 public sealed class HulkLandingPlan
@@ -99,6 +122,8 @@ public sealed class HulkLandingPlan
         return best;
     }
 
+    public HulkWay DeckUnder(Vector2 p) => ways.Where(w => w.Afloat).OrderBy(w => w.Off(p)).ThenBy(w => Vector2.Distance(HulkLanding.Nearest(w.line, p, out _), p)).First();
+
     public float OffClear(Vector2 p)
     {
         float best = float.MaxValue;
@@ -120,7 +145,7 @@ public static class HulkLanding
 {
     public const string Key = "hulk-landing", Crest = "hulk-landing-crest", Trough = "hulk-landing-trough";
     public const string QuayName = "the quay", FingerName = "the finger", StreetName = "Hawser Street", RingName = "the Ring", RowName = "Figurehead Row", SternRow = "Sternlight Row", LowName = "Pump Lane", SqueezeName = "the Squeeze", Flag = "the flagship";
-    public const float QuayUp = 1.15f, StreetUp = 1.3f, LowUp = 0.72f, Swept = 262f;
+    public const float QuayUp = 1.15f, StreetUp = 1.3f, LowUp = 0.72f, Swept = 262f, OpenEnd = 0.35f;
     public static readonly (string name, float s, int east)[] Gangways = { ("the gangway", 18.4f, 1), ("the west gangway", 20.8f, -1) };
     public const string ScuttleName = "the Scuttlebutt", GrassName = "the grass ship", BreakersName = "the breakers' float";
     public static readonly Vector2 FlagAt = new(300f, 318f);
@@ -185,7 +210,7 @@ public static class HulkLanding
         (333.2f, 214.2f, 118f, 13.5f, "the ferry boys' half hull"), (334f, 221.9f, 122f, 13.5f, "the widow's half hull"), (334.3f, 231f, 121f, 14f, "the mussel woman's half hull"), (334.8f, 239.2f, 122f, 13.5f, "the eel woman's half hull"),
         (335.8f, 247.4f, 121f, 14.5f, "the ferryman's half hull"), (336.8f, 255.2f, 124f, 13.5f, "the twins' half hull"),
         (336.4f, 281.2f, 122f, 14f, "the rag sorter's half hull"), (337f, 289.3f, 122f, 13f, "the pump mender's half hull"), (337.2f, 298f, 121f, 14f, "the old pumper's half hull"), (337.2f, 306.6f, 122f, 13f, "the bilge boys' half hull"),
-        (337.4f, 344.4f, 126f, 14f, "the crab man's half hull"), (336.4f, 335.6f, 122f, 13f, "the driftwood man's half hull"), (339.2f, 193.6f, 96f, 13.5f, "the oakum pickers' half hull"), (355.4f, 280.2f, 270f, 12.5f, "the fire watcher's half hull"),
+        (337.4f, 344.4f, 126f, 14f, "the crab man's half hull"), (336.6f, 337.2f, 135f, 13f, "the driftwood man's half hull"), (339.2f, 193.6f, 96f, 13.5f, "the oakum pickers' half hull"), (355.4f, 281.1f, 270f, 12.5f, "the fire watcher's half hull"),
     };
 
     static Vector2 Faces(char c) => c switch { 'n' => V(0f, 1f), 's' => V(0f, -1f), 'e' => V(1f, 0f), _ => V(-1f, 0f) };
@@ -237,7 +262,7 @@ public static class HulkLanding
         W("the washing raft", HulkWayKind.Low, 2.3f, 1.1f, LowUp - 0.08f, V(331.2f, 314.4f), V(332.6f, 314.4f));
         W("the net green", HulkWayKind.Low, 1f, 0.6f, LowUp + 0.02f, V(330.6f, 264.8f), V(343f, 264.8f));
         W("the watch raft", HulkWayKind.Quay, 2.4f, 1.1f, QuayUp - 0.05f, V(251f, 204.2f), V(251f, 207.2f));
-        W("the grass ship's step", HulkWayKind.Lane, 0.9f, 0.6f, StreetUp, V(318.9f, 245.4f), V(318.9f, 243.4f));
+        W("the grass ship's step", HulkWayKind.Lane, 0.9f, 0.6f, StreetUp, V(318.9f, 245.4f), V(318.9f, 242.75f));
         W("the grass ship's plank", HulkWayKind.Lane, 0.8f, 0.5f, LowUp + 0.35f, V(325.4f, 229f), V(323f, 229f));
         W(GrassName, HulkWayKind.Deck, 2.7f, 1f, StreetUp + 0.22f, V(318.9f, 242.8f), V(318.9f, 225f));
         W("the hatch joint", HulkWayKind.Lane, 1.1f, 0.6f, StreetUp - 0.1f, V(314.8f, 313.9f), V(328.4f, 313.9f));
@@ -283,6 +308,14 @@ public static class HulkLanding
         return b.at + b.Across * along + b.front * (b.deep * 0.5f - d.y);
     }
 
+    const float Alongside = 0.95f;
+
+    public static bool Abreast(SettlementBuilding b, Vector3 local)
+    {
+        var p = Stand(b, HulkSwell.Calm).World(local);
+        return Plan.buildings.Any(o => o.household.name != b.household.name && OffPlot(o, new Vector2(p.x, p.z)) < Alongside);
+    }
+
     public static Vector2 Nearest(Vector2[] line, Vector2 p, out float along)
     {
         var best = line[0];
@@ -306,15 +339,16 @@ public static class HulkLanding
         {
             if (b.kit == HulkLandingKit.Flagship) continue;
             var door = DoorOf(b);
+            var sill = b.kit == HulkLandingKit.HalfSunk ? b.at + b.front * (b.deep * 0.5f - OpenEnd) : door;
             var best = Vector2.zero;
             float near = float.MaxValue, up = 0f;
             for (int i = 0; i < laid; i++)
             {
-                var q = Nearest(p.ways[i].line, door, out _);
-                float d = Vector2.Distance(q, door) - p.ways[i].half + (Vector2.Dot((q - door).normalized, b.front) < 0.45f ? 9f : 0f);
+                var q = p.ways[i].Afloat ? p.ways[i].Within(sill, Mathf.Min(p.ways[i].half, 1f)) : Nearest(p.ways[i].line, sill, out _);
+                float d = Vector2.Distance(q, sill) + (p.ways[i].Afloat ? 0f : 9f) + (Vector2.Dot((q - sill).normalized, b.front) < 0.45f ? 9f : 0f);
                 if (d < near) (near, best, up) = (d, q, p.ways[i].up[0]);
             }
-            p.ways.Add(new HulkWay($"{b.household.name}'s brow", HulkWayKind.Door, 0.55f, 0.5f, new[] { door, best }, new[] { b.floor, up }));
+            p.ways.Add(new HulkWay($"{b.household.name}'s brow", HulkWayKind.Door, 0.55f, 0.5f, sill == door ? new[] { door, best } : new[] { door, sill, best }, sill == door ? new[] { b.floor, up } : new[] { b.floor, b.floor, up }));
         }
     }
 
@@ -325,7 +359,7 @@ public static class HulkLanding
         Span("the rope seller's hull", 10.4f, -1, "the knot judge's stern", 9.6f, 1);
         Span("the knot judge's stern", 9.6f, -1, "the wreck broker's stern", 9.6f, 1);
         Span("the wreck broker's stern", 9.8f, -1, "the old captain's stern", 9.4f, 1);
-        Span("the rope seller's hull", 3f, -1, "the cooper's hull", 22.6f, -1);
+        Span("the rope seller's hull", 3f, -1, "the cooper's hull", -1.3f, 0);
         Span("the cooper's hull", 10.4f, 1, "the net mother's stern", 10.4f, -1);
         Span("the net mother's stern", 10.4f, 1, "the lasher's hull", 10.4f, -1);
         Span("the lasher's hull", 10.6f, 1, "the salvage seller's hull", 10.6f, -1, 0.75f);
@@ -346,7 +380,7 @@ public static class HulkLanding
         Deck(Flag, 12f, 33f);
         foreach (string n in p.spans.SelectMany(s => new[] { s.from, s.to }).Where(g => g.hull != Flag).Select(g => g.hull).Distinct())
         {
-            var at = p.spans.SelectMany(s => new[] { s.from, s.to }).Where(g => g.hull == n).Select(g => g.s).ToList();
+            var at = p.spans.SelectMany(s => new[] { s.from, s.to }).Where(g => g.hull == n).Select(g => g.Along(HulkLandingKit.FormOf(p.Hull(n)))).ToList();
             Deck(n, at.Min() - 0.8f, at.Max() + 0.8f);
         }
         foreach (var (from, to, half) in p.spans)
@@ -372,8 +406,8 @@ public static class HulkLanding
     {
         var b = p.Hull(g.hull);
         var h = HulkLandingKit.FormOf(b);
-        float y = HulkLandingKit.LevelAt(b, h, g.s);
-        var local = h.Skin(g.s, y, HandOf(b, h, g.hand), -0.25f);
+        float y = HulkLandingKit.LevelAt(b, h, g.Along(h));
+        var local = g.Astern ? h.On(g.Along(h), y, g.s * HandOf(b, h, 1)) : h.Skin(g.s, y, HandOf(b, h, g.hand), -0.25f);
         return Stand(b, swell).World(local);
     }
 
@@ -383,7 +417,7 @@ public static class HulkLanding
         var p = Plan;
         foreach (var (from, to, half) in p.spans)
             foreach (var g in new[] { from, to })
-                if (g.hull == b.household.name) holes.Add(new HullHole(HandOf(b, h, g.hand), g.s, half + 0.12f, HulkLandingKit.LevelAt(b, h, g.s) + 0.02f, 99f));
+                if (g.hull == b.household.name) holes.Add(new HullHole(g.Astern ? 0f : HandOf(b, h, g.hand), g.Astern ? g.s * HandOf(b, h, 1) : g.s, half + 0.12f, HulkLandingKit.LevelAt(b, h, g.Along(h)) + 0.02f, 99f));
         if (b.household.name == Flag)
             foreach (var (_, s, east) in Gangways) holes.Add(new HullHole(HandOf(b, h, east), s, 1.1f, HulkLandingKit.DeckOf(b) - h.stem.y + 0.02f, 99f));
         return holes;

@@ -82,6 +82,8 @@ public static class HomePlaceRecipes
             built.treeWhole = GreatTreeShape.Of(GreatTreeShape.Level.Whole, Under);
             built.treePlain = GreatTreeShape.Of(GreatTreeShape.Level.Plain, Under);
             built.treeBlock = GreatTreeShape.Of(GreatTreeShape.Level.Block, Under);
+            if (plan.planted?.home != null)
+                foreach (var s in new[] { built.treeWhole, built.treePlain, built.treeBlock }) GreatTreeShape.NoTallerThan(s, HomePlanted.OldTreeUnderKass);
             built.stems.AddRange(GreatTreeShape.StrandsOf(Under));
             built.stems.AddRange(GreatTreeShape.PillarsOf(Under));
             return built;
@@ -99,7 +101,7 @@ public static class HomePlaceRecipes
 
     static KitRecipe Made(IslandPlan plan, HomePlaceBuilt built, HomePlaceKind kind, bool whole, System.Func<Vector2, float> high)
     {
-        var r = new KitRecipe("home", kind.ToString(), default(BuildingRole), true, built.plot, built.plot, 1);
+        var r = KitRecipe.Thing("home", kind.ToString(), built.plot, built.plot, 1);
         var g = new Ground { r = r, half = built.plot * 0.5f, at = local => high(local) - built.level };
         r.Begin(KitPart.Footing, CityLooks.Rubble);
         switch (kind)

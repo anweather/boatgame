@@ -143,7 +143,7 @@ public partial class LooseThings
         var saved = new List<LooseSaved>();
         foreach (var x in All)
         {
-            if (x == null || !(x.OneHanded || x.IsTimber)) continue;
+            if (x == null || x.IsGuests || !(x.OneHanded || x.IsTimber)) continue;
             string boat = x.State == LooseState.Aboard && !LandFaces.Gone(x.On) && x.On != raft && keyOf != null ? keyOf(x.On) : null;
             bool aboard = x.State == LooseState.Aboard && !LandFaces.Gone(x.On) && (x.On == raft || !string.IsNullOrEmpty(boat));
             bool towed = !LandFaces.Gone(raft) && TowedBy(x) == raft;
@@ -154,6 +154,7 @@ public partial class LooseThings
                 at = aboard ? x.transform.localPosition : x.transform.position, turn = aboard ? x.transform.localRotation : x.transform.rotation,
                 flame = x.TryGetComponent(out Torch t) ? t.Flame : 0f,
                 boat = aboard ? boat ?? "" : "",
+                gotAt = x.GotAt,
             });
         }
         return saved;
@@ -177,6 +178,7 @@ public partial class LooseThings
             if (!Made(s.kind) || (kind == LooseKind.Torch && !torchesSaved) || (kind == LooseKind.Mould && !mouldsSaved) || (kind == LooseKind.Timber && !timberSaved)) continue;
             var x = MakeThing(kind, nextId++, s.at, s.turn);
             if (x.TryGetComponent(out Torch torch)) torch.Flame = Mathf.Clamp01(s.flame);
+            if (s.gotAt > 0.0) x.GotAt = s.gotAt;
             if (s.state == (int)LooseState.Towed && x.IsTimber)
             {
                 DropAt(x, s.at, s.turn, Vector3.zero);

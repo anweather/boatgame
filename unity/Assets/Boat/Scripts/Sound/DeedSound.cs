@@ -152,7 +152,7 @@ public class DeedSound : MonoBehaviour
         {
             float depth = sea.HeightAt(feet) - feet.y;
             var isles = Islands.Instance;
-            float ground = isles != null ? isles.HeightAt(new Vector2(feet.x, feet.z)) : -100f;
+            float ground = TownWalk.GroundOr(feet, isles != null ? isles.HeightAt(new Vector2(feet.x, feet.z)) : -100f);
             bool wading = depth > 0.05f && !aboard;
             var kind = wading ? WadeAt(depth) : aboard || feet.y > ground + 0.2f ? boards : sand;
             float level = StepLevel * (wading ? Mathf.Lerp(WadeShallow, WadeDeep, Mathf.InverseLerp(0.05f, 1.1f, depth)) : kind == sand ? SandShare : 1f);

@@ -1,0 +1,59 @@
+using System.IO;
+using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
+using NUnit.Framework;
+using UnityEngine;
+
+// A voice along the ship's deck (#1663): off by default and then the fall in play to the letter; on, the bow is heard at the wheel on a fair day and lost in a great storm, nothing heard in a storm changes, and below decks, in a cabin or off the boat it is as it was.
+public class DeckVoiceTests
+{
+    const float Fair = -29.3f, Storm = -19.5f;
+    static readonly Vector3 Bow = new(0f, ShipPlan.ForeDeck, 12.2f), Cabin = new(0f, ShipPlan.MainDeck, 10.6f);
+
+    static float At(bool on, Vector3 a, Vector3 b) =>
+        DeckVoice.HeardDb(DeckVoice.Reach(on, true, DeckVoice.InTheOpen(a) && DeckVoice.InTheOpen(b)), (a - b).magnitude);
+
+    [Test]
+    public void ItIsOffUnlessAskedFor() => Assert.IsFalse(DeckVoice.On);
+
+    [Test]
+    public void TheBowReachesTheWheelOnAFairDayAndNotInAGreatStorm()
+    {
+        Assert.Less(At(false, Bow, ShipPlan.Helm), Fair, "as it is");
+        Assert.Greater(At(true, Bow, ShipPlan.Helm), Fair + 3f);
+        Assert.Less(At(true, Bow, ShipPlan.Helm), Storm - 3f);
+    }
+
+    [Test]
+    public void AStormDrownsWhatItDrowned()
+    {
+        for (float d = 0.5f; d <= DeckVoice.Far * DeckVoice.FadesFrom; d += 0.5f)
+            Assert.AreEqual(DeckVoice.HeardDb(DeckVoice.Far, d), DeckVoice.HeardDb(DeckVoice.AlongADeck, d), 1e-4f, $"{d} m");
+        for (float d = DeckVoice.Far * DeckVoice.FadesFrom; d < 40f; d += 0.5f) Assert.Less(DeckVoice.HeardDb(DeckVoice.AlongADeck, d), Storm, $"{d} m");
+    }
+
+    [Test]
+    public void BelowDecksInACabinOrOffTheBoatNothingChanges()
+    {
+        Assert.IsTrue(DeckVoice.InTheOpen(ShipPlan.Helm));
+        Assert.IsTrue(DeckVoice.InTheOpen(Bow));
+        Assert.IsTrue(DeckVoice.InTheOpen(new Vector3(0f, ShipPlan.NestFloor, ShipPlan.MainMast.z)));
+        Assert.IsFalse(DeckVoice.InTheOpen(Cabin));
+        foreach (var place in ShipPlan.RowingPlaces) Assert.IsFalse(DeckVoice.InTheOpen(place));
+        Assert.AreEqual(At(false, Cabin, ShipPlan.Helm), At(true, Cabin, ShipPlan.Helm));
+        Assert.AreEqual(DeckVoice.Far, DeckVoice.Reach(true, false, true));
+    }
+
+    [Test]
+    public void ItsFallIsTheOneInPlay()
+    {
+        string play = File.ReadAllText(Path.Combine(Here(), "../../unity/Assets/Boat/Scripts/Net/NetVoice.cs"));
+        float Of(string name) => float.Parse(Regex.Match(play, name + @" = ([0-9.]+)f").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.AreEqual(Of(@"\bNear"), DeckVoice.Near);
+        Assert.AreEqual(Of(@"\bFar"), DeckVoice.Far);
+        Assert.AreEqual(Of(@"\bSteep"), DeckVoice.Steep);
+        Assert.AreEqual(Of(@"\bLoudDb"), DeckVoice.LoudDb);
+    }
+
+    static string Here([CallerFilePath] string file = "") => Path.GetDirectoryName(file);
+}

@@ -84,13 +84,13 @@ public sealed class TownSound : MonoBehaviour
         done.Clear();
         (of, town, shape) = (here, null, null);
         if (here == null) return;
-        var file = Resources.Load<TextAsset>(Folder + here.town);
-        if (file == null)
+        string text = here.list ?? Resources.Load<TextAsset>(Folder + here.town)?.text;
+        if (text == null)
         {
             Debug.LogWarning($"TownSound: no {Folder}{here.town}; the town is silent");
             return;
         }
-        var read = TownSounds.Read(file.text);
+        var read = TownSounds.Read(text);
         foreach (var s in read.sounds)
             if (s.walks == null && !clips.ContainsKey(s.clip) && !Cut(s.clip, read.clips[s.clip])) return;
         (town, shape) = (read, ShapeOf(here));

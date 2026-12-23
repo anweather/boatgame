@@ -13,13 +13,15 @@ public sealed class CapTownMade
     {
         public Vector2Int at;
         public Vector3 foot;
-        public readonly List<KitMesh.Skin> near = new(), rooms = new(), glows = new(), farGlows = new();
-        public KitMesh plain, skyline;
+        public readonly List<CapTownLot> near = new(), rooms = new();
+        public readonly List<KitMesh.Skin> glows = new(), farGlows = new();
+        public CapTownLot plain, skyline;
         public Vector3[] solid = Array.Empty<Vector3>();
         public int[] solidTriangles = Array.Empty<int>();
     }
 
     public readonly List<CapTownCell> cells = new();
+    public readonly List<string> looks;
     public readonly List<CapTownGround.CapTownPiece> ground;
     public readonly CapTownLight light;
     public readonly IReadOnlyDictionary<CapHour, CapFolkMade> folk;
@@ -61,21 +63,17 @@ public sealed class CapTownMade
         var gathered = skins.OrderBy(p => p.Key.look, StringComparer.Ordinal).ToArray();
         var whole = new KitMesh.Skin[gathered.Length];
         LowWork.For(0, gathered.Length, i => whole[i] = Gathered(gathered[i].Key.look, gathered[i].Key.cell, gathered[i].Value));
-        var plains = new Dictionary<(CapTownCell, int), KitMesh>();
-        for (int i = 0; i < whole.Length; i++)
+        looks = new List<string>();
+        foreach (var of in Enumerable.Range(0, whole.Length).GroupBy(i => gathered[i].Key.cell))
         {
-            var (cell, level, look) = gathered[i].Key;
-            bool glows = CapTownLight.GlowOf(look) != Vector2.zero;
-            if (level == 0) (glows ? cell.glows : look.EndsWith(KitMesh.Indoors) ? cell.rooms : cell.near).Add(whole[i]);
-            else if (glows)
-            {
-                if (level == 1) cell.farGlows.Add(whole[i]);
-            }
-            else
-            {
-                var into = level == 1 ? cell.plain ??= new KitMesh() : cell.skyline ??= new KitMesh();
-                into.skins.Add(whole[i]);
-            }
+            List<KitMesh.Skin> At(int level, bool glows, bool within = false) => of.Where(i => gathered[i].Key.level == level && glows == (CapTownLight.GlowOf(whole[i].look) != Vector2.zero) && (glows || level > 0 || within == whole[i].look.EndsWith(KitMesh.Indoors))).Select(i => whole[i]).ToList();
+            var cell = of.Key;
+            cell.near.AddRange(CapTownLot.Merged(At(0, false), looks));
+            cell.rooms.AddRange(CapTownLot.Merged(At(0, false, true), looks));
+            cell.glows.AddRange(At(0, true));
+            cell.farGlows.AddRange(At(1, true));
+            cell.plain = CapTownLot.Merged(At(1, false), looks, false).FirstOrDefault();
+            cell.skyline = CapTownLot.Merged(At(2, false), looks, false).FirstOrDefault();
         }
         Took("cells");
         LowWork.For(0, cells.Count, i => Solid(cells[i]));
@@ -101,6 +99,7 @@ public sealed class CapTownMade
         LowWork.For(0, all.Length, i => { all[i] = kept.Cell(i); Solid(all[i]); });
         Took("cells");
         cells.AddRange(all);
+        looks = kept.looks;
         light = lit.Result;
         people.Wait();
         folk = Enumerable.Range(0, made.Length).ToDictionary(k => kept.hours[k], k => made[k]);
@@ -153,7 +152,7 @@ public sealed class CapTownMade
         var ground = CapTownGround.The;
         var corners = new List<Vector3>();
         var triangles = new List<int>();
-        foreach (var s in cell.near.Concat(cell.rooms).Concat(cell.glows).Where(s => Meets(s.look)))
+        foreach (var s in cell.near.Concat(cell.rooms).Select(l => l.shape).Concat(cell.glows).Where(s => Meets(s.look)))
         {
             var at = new int[s.vertices.Count];
             int till = s.soft.Count > 0 ? s.soft[0].from : s.triangles.Count;

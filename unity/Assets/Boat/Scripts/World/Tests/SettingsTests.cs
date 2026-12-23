@@ -79,7 +79,7 @@ public class SettingsTests
         {
             Settings.Reset();
             Settings.Sound = 0.2f; Settings.Voices = 0.4f; Settings.Mouse = 0.5f; Settings.Pad = 2.5f; Settings.InvertY = true;
-            Settings.FullScreen = false; Settings.Width = 1280; Settings.Height = 720; Settings.Detail = 2; Settings.Fov = 85f; Settings.ThirdPerson = true;
+            Settings.FullScreen = false; Settings.Width = 1280; Settings.Height = 720; Settings.Detail = 2; Settings.Fov = 85f; Settings.ThirdPerson = true; Settings.WordsSize = 2; Settings.WordsGlow = 1; Settings.WordsUnder = true;
             Settings.Save();
             Settings.Reset();
             Settings.Load();
@@ -94,6 +94,7 @@ public class SettingsTests
             Assert.AreEqual(2, Settings.Detail);
             Assert.AreEqual(85f, Settings.Fov, 1e-6f);
             Assert.IsTrue(Settings.ThirdPerson);
+            Assert.AreEqual((2, 1, true), (Settings.WordsSize, Settings.WordsGlow, Settings.WordsUnder));
         }
         finally { PutBack(kept); }
     }

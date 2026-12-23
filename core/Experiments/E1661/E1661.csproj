@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e1661</AssemblyName>
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Tests/**" />
+    <ProjectReference Include="../E1625/E1625.csproj" />
+    <ProjectReference Include="../../World/World.csproj" />
+  </ItemGroup>
+</Project>

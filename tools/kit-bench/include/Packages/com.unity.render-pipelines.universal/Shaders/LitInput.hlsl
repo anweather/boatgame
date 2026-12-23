@@ -2,9 +2,9 @@
 #ifndef KIT_BENCH_LIT_INPUT
 #define KIT_BENCH_LIT_INPUT
 
-#define UNITY_REVERSED_Z 1
 #define UNITY_SPACE_TRANSFORMS_INCLUDED
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
 #define SAMPLE_TEXTURE2D_SHADOW(tex, smp, at) tex.SampleCmpLevelZero(smp, (at).xy, (at).z)
 #define UNITY_SETUP_INSTANCE_ID(input)
@@ -17,17 +17,24 @@ TEXTURE2D(_MainLightShadowmapTexture);
 TEXTURE2D(_ScreenSpaceOcclusionTexture);
 SAMPLER(sampler_PointClamp);
 SamplerComparisonState sampler_LinearClampCompare;
+SamplerState sampler_LinearClamp;
 
 float4 _BaseMap_ST;
 float4 _BaseColor;
 float4 _BenchEmission;
 float _Smoothness;
+float _ClearCoatMask;
+float _ClearCoatSmoothness;
+float _BenchWetSky;
+float _DetailNormalMapScale;
 float _Surface;
 float4x4 _MainLightWorldToShadow[5];
 float4 _ShadowBias;
 float4 _BenchSunWay;
 float4 _BenchSunLight;
 float4 _BenchSkyMean;
+#define _MainLightPosition _BenchSunWay
+#define _MainLightColor _BenchSunLight
 float4 _BenchSkyRise;
 float4 _BenchSkyBend;
 float4 _BenchOcclusion;
@@ -55,6 +62,7 @@ float _BenchSnow;
 TEXTURE2D(_BenchSkyLight);
 float4 _BenchSkyLit;
 float4 _BenchBounce;
+static float BenchOwnWet = 0.0;
 
 struct SurfaceData
 {
@@ -107,16 +115,6 @@ struct BRDFData
     half normalizationTerm;
     half roughness2MinusOne;
 };
-
-float3 TransformObjectToWorld(float3 p)
-{
-    return p;
-}
-
-float4 TransformWorldToHClip(float3 p)
-{
-    return mul(unity_MatrixVP, float4(p, 1.0));
-}
 
 uint GetMeshRenderingLayer()
 {
@@ -248,16 +246,20 @@ Light GetMainLight(InputData i, half4 shadowMask, AmbientOcclusionFactor ao)
     light.direction = _BenchSunWay.xyz;
     light.color = _BenchSunLight.rgb * ao.directAmbientOcclusion;
     light.distanceAttenuation = 1.0;
-    light.shadowAttenuation = MainLightRealtimeShadow(i.positionWS);
+    light.shadowAttenuation = MainLightShadow(float4(0.0, 0.0, 0.0, 0.0), i.positionWS, half4(1.0, 1.0, 1.0, 1.0), half4(0.0, 0.0, 0.0, 0.0));
     light.layerMask = (uint)_BenchSunLight.w;
     return light;
 }
+
+half3 BenchAir(float3 way);
 
 half3 GlobalIllumination(BRDFData b, half3 bakedGI, half occlusion, half3 n, half3 toEye)
 {
     half facing = saturate(dot(n, toEye));
     half fresnel = (1.0 - facing) * (1.0 - facing) * (1.0 - facing) * (1.0 - facing);
-    half3 mirrored = SampleSH(reflect(-toEye, n));
+    float3 off = reflect(-toEye, n);
+    half3 mirrored = SampleSH(off);
+    if (_BenchWetSky > 0.0) mirrored = lerp(mirrored, BenchAir(normalize(float3(off.x, max(off.y, 0.0) + b.roughness, off.z))), _BenchWetSky * saturate(1.3 - b.roughness * 3.0) * saturate(off.y * 3.0 + 0.6));
     return (bakedGI * b.diffuse + mirrored * lerp(b.specular, b.grazingTerm.xxx, fresnel) / (b.roughness2 + 1.0)) * occlusion;
 }
 
@@ -426,7 +428,7 @@ half4 UniversalFragmentPBR(InputData i, SurfaceData s)
         i.normalWS = -i.normalWS;
         i.bakedGI = SampleSH(i.normalWS);
     }
-    if (_BenchCounts.w > 0.0 && !BenchIndoors())
+    if (_BenchCounts.w > 0.0 && BenchOwnWet < 0.5 && !BenchIndoors())
     {
         float up = saturate(i.normalWS.y * 1.3);
         s.albedo *= lerp(1.0, 0.62, _BenchCounts.w * (0.45 + 0.55 * up));

@@ -1,0 +1,122 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text.RegularExpressions;
+using NUnit.Framework;
+using UnityEngine;
+
+// The light through a leaf (#1122): nothing unless asked for, nothing away from the sun, the most looking straight toward it, a crown dark within and bright at its rim, the sky behind a leaf only once the sun is down; and the shader's numbers the same as these.
+public class LeafLightTests
+{
+    static float Up(float degrees) => Mathf.Sin(degrees * Mathf.Deg2Rad);
+
+    [Test]
+    public void NothingUnlessAskedFor()
+    {
+        Assert.That(LeafLight.Asked(new[] { "Boat.exe" }), Is.EqualTo(0f));
+        Assert.That(LeafLight.Asked(new[] { "Boat.exe", "-leaf-light" }), Is.EqualTo(1f));
+        Assert.That(LeafLight.Asked(new[] { "Boat.exe", "-leaf-light", "0.5" }), Is.EqualTo(0.5f));
+        foreach (float degrees in new[] { 75f, 7f, -6f, -40f }) Assert.That(LeafLight.Shown(0f, Up(degrees)), Is.EqualTo(Vector4.zero), $"the sun at {degrees}");
+    }
+
+    [Test]
+    public void NothingChangesAwayFromTheSun()
+    {
+        for (float eyeToSun = -1f; eyeToSun <= 0f; eyeToSun += 0.05f)
+            for (float turned = -1f; turned <= 1f; turned += 0.1f) Assert.That(LeafLight.Facing(turned, eyeToSun), Is.EqualTo(0f), $"{turned}, {eyeToSun}");
+        foreach (float degrees in new[] { 75f, 29f, 7f, 3f })
+        {
+            var shown = LeafLight.Shown(1f, Up(degrees));
+            Assert.That(shown.y, Is.EqualTo(0f).Within(1e-6f), $"the sky behind a leaf at {degrees}");
+            Assert.That(shown.w, Is.EqualTo(0f).Within(1e-6f), $"a leaf's share of the sky at {degrees}");
+        }
+    }
+
+    [Test]
+    public void SharpestStraightTowardTheSunAndNoneOnALeafTurnedToIt()
+    {
+        float before = 0f;
+        for (float a = 0.05f; a <= 1f; a += 0.05f)
+        {
+            float here = LeafLight.Toward(a);
+            Assert.That(here, Is.GreaterThan(before));
+            before = here;
+        }
+        Assert.That(LeafLight.Toward(1f), Is.EqualTo(1f).Within(1e-5f));
+        Assert.That(LeafLight.Toward(Mathf.Cos(45f * Mathf.Deg2Rad)), Is.LessThan(0.2f));
+        Assert.That(LeafLight.Facing(-1f, 1f), Is.EqualTo(1f).Within(1e-5f), "the sun square on its back");
+        Assert.That(LeafLight.Facing(0.8f, 1f), Is.EqualTo(0f), "a face the sun lights already");
+    }
+
+    [Test]
+    public void ACrownIsDarkWithinAndBrightAtItsRim()
+    {
+        var sun = new Vector3(1f, 0f, 0f);
+        Assert.That(LeafLight.Crown(new Vector3(1f, 0f, 0f), sun), Is.EqualTo(1f).Within(1e-4f), "the side toward the sun");
+        Assert.That(LeafLight.Crown(new Vector3(0f, 1f, 0f), sun), Is.EqualTo(1f).Within(1e-2f), "the top");
+        Assert.That(LeafLight.Crown(Vector3.zero, sun), Is.InRange(0.2f, 0.35f), "the middle");
+        Assert.That(LeafLight.Crown(new Vector3(-1f, 0f, 0f), sun), Is.LessThan(0.1f), "the far side, behind it all");
+        Assert.That(LeafLight.Crown(new Vector3(0f, 0f, 3f), sun), Is.EqualTo(1f), "beside it");
+    }
+
+    [Test]
+    public void YellowerAndBrighterThanItsFace()
+    {
+        var frond = new Vector3(0.024f, 0.107f, 0.012f);
+        var through = LeafLight.Tint(frond);
+        Assert.That(through.x / through.y, Is.GreaterThan(frond.x / frond.y), "yellower");
+        Assert.That(through.z / through.y, Is.LessThan(frond.z / frond.y), "less blue");
+        Assert.That(through.y, Is.GreaterThan(frond.y), "brighter");
+    }
+
+    [Test]
+    public void TheSkyComesThroughOnceTheSunIsDown()
+    {
+        Assert.That(LeafLight.Dusk(Up(4f)), Is.EqualTo(0f).Within(1e-6f));
+        Assert.That(LeafLight.Dusk(Up(0f)), Is.InRange(0.3f, 0.8f));
+        Assert.That(LeafLight.Dusk(Up(-3f)), Is.EqualTo(1f).Within(1e-6f));
+        Assert.That(LeafLight.Dusk(Up(-40f)), Is.EqualTo(1f).Within(1e-6f), "all night");
+        Assert.That(LeafLight.Spots(Up(7f)), Is.EqualTo(0f).Within(1e-6f), "no spots from a low sun");
+        Assert.That(LeafLight.Spots(Up(60f)), Is.EqualTo(1f).Within(1e-6f));
+    }
+
+    [Test]
+    public void TheShadersNumbersAreThese()
+    {
+        string folder = TestContext.CurrentContext.TestDirectory;
+        while (!Directory.Exists(Path.Combine(folder, "unity/Assets"))) folder = Path.GetDirectoryName(folder);
+        string shader = File.ReadAllText(Path.Combine(folder, "unity/Assets/Boat/Scripts/World/Shaders/LeafLight.hlsl"));
+        var ours = new Dictionary<string, float>
+        {
+            ["Broad"] = LeafLight.Broad, ["Sharp"] = LeafLight.Sharp, ["Edge"] = LeafLight.Edge, ["Turned"] = LeafLight.Turned, ["Bright"] = LeafLight.Bright, ["Yellower"] = LeafLight.Yellower,
+            ["Bluer"] = LeafLight.Bluer, ["Held"] = LeafLight.Held, ["Greener"] = LeafLight.Greener, ["Soft"] = LeafLight.Soft, ["Dense"] = LeafLight.Dense,
+        };
+        foreach (var (name, value) in ours)
+        {
+            var said = Regex.Match(shader, $@"\bLeaf{name} = ([\d.]+)");
+            Assert.That(said.Success, Is.True, name);
+            Assert.That(float.Parse(said.Groups[1].Value, CultureInfo.InvariantCulture), Is.EqualTo(value), name);
+        }
+    }
+
+    static string Script(string at)
+    {
+        string folder = TestContext.CurrentContext.TestDirectory;
+        while (!Directory.Exists(Path.Combine(folder, "unity/Assets"))) folder = Path.GetDirectoryName(folder);
+        return File.ReadAllText(Path.Combine(folder, "unity/Assets/Boat/Scripts", at));
+    }
+
+    [TestCase("LEAF_LIT", "World/LeafLightShown.cs", "Look/Shaders/Palm.shader", "Look/Shaders/PalmStand.shader", "Look/Shaders/ForestTree.shader", "Look/Shaders/Grass.shader", "Land/Shaders/Land.shader", "Materials/Shaders/Kit.shader")]
+    [TestCase("SEA_WHALE", "Sea/SeaBodies.cs", "Sea/Shaders/Sea.shader")]
+    [TestCase("TRODDEN_GROUND", "Land/Raising/TroddenBitsStep.cs", "Land/Shaders/Land.shader")]
+    public void WhatIsOffIsNotCompiledIn(string word, string setBy, params string[] shaders)
+    {
+        Assert.That(Script(setBy), Does.Contain($"\"{word}\""));
+        foreach (string shader in shaders) Assert.That(Script(shader), Does.Match($@"#pragma multi_compile\w* _ {word}\r?\n"), shader);
+    }
+
+    [TestCase("World/Shaders/LeafLight.hlsl", "LEAF_LIT")]
+    [TestCase("Sea/Shaders/SeaWhale.hlsl", "SEA_WHALE")]
+    public void WithoutItsWordTheAnswerIsAConstantNo(string shader, string word) =>
+        Assert.That(Script(shader), Does.Match($@"#ifdef {word}\s+return [^;]+;\s+#else\s+return false;\s+#endif"));
+}

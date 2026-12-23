@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The world's own sounds where they come from (B05): each of the village's fires, a crackle and a low roar by its size, banked low by day; the surf at the nearest water where the open sea's waves break (SurfHeard: a reef's crest even in a calm, never its lagoon), heard from 200 m off in a calm to 700 m in a metre's swell, a wash that crashes and runs out with the breaking waves' period there (Surf, the same numbers the waves are drawn and floated with), sheltered by a great city's land between the ears and it (Sounds.Shelter, S03); and the cries of the birds of a colony near the ears, each bird at moments fixed by the seed and the clock (D2), more often when alarmed and none on the roost at night.
+// The world's own sounds where they come from (B05): each of the village's fires, a crackle and a low roar by its size, banked low by day; the surf at the nearest water where the open sea's waves break (SurfHeard: a reef's crest even in a calm, never its lagoon), heard from 200 m off in a calm to 700 m in a metre's swell, a wash that crashes and runs out with the breaking waves' period there (Surf, the same numbers the waves are drawn and floated with), sheltered by a great city's land between the ears and it (Sounds.Shelter, S03); and the cries of the birds of a colony near the ears, each bird at moments fixed by the seed and the clock (D2), more often when alarmed and none on the roost at night; and on an island planted with -island-plants its wood in the wind (WoodVoices), each voice from where most of it stands, its loop made on another thread the first time a crew comes near one.
 public class WorldSound : MonoBehaviour
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
@@ -22,6 +22,9 @@ public class WorldSound : MonoBehaviour
     bool breaking;
     float nextBreakLook, heardFar;
     AudioClip[] cries;
+    readonly Voice[] wood = new Voice[WoodVoices.Count];
+    readonly WoodVoices.Heard[] woodHeard = new WoodVoices.Heard[WoodVoices.Count];
+    System.Threading.Tasks.Task<float[]>[] woodMade;
     AudioClip fireShared;
     readonly List<Colony> colonies = new();
     readonly List<IslandPlan> islands = new();
@@ -43,6 +46,14 @@ public class WorldSound : MonoBehaviour
     {
         foreach (var f in fires) Voices.Forget(f);
         fires.Clear();
+        for (int v = 0; v < wood.Length; v++)
+        {
+            if (wood[v] == null) continue;
+            if (wood[v].source != null && wood[v].source.clip != null) Destroy(wood[v].source.clip);
+            Voices.Forget(wood[v]);
+            wood[v] = null;
+        }
+        woodMade = null;
         foreach (var v in new[] { falls, stream, surfRun })
         {
             if (v == null) continue;
@@ -69,6 +80,7 @@ public class WorldSound : MonoBehaviour
         Surfing(ear);
         Falls(ear);
         Birds(ear);
+        Wood(ear);
     }
 
     void Fires()
@@ -97,7 +109,7 @@ public class WorldSound : MonoBehaviour
             }
             var (at, size) = village.FireAt(i);
             fires[i].source.transform.position = at;
-            fires[i].source.volume = FireLevel * size * (i >= village.Hearths || village.Lit ? 1f : BankedShare);
+            fires[i].source.volume = FireLevel * size * (i >= village.Hearths || village.Lit ? 1f : BankedShare) * (i == 0 ? Mathf.Lerp(1f, Village.LidHush, Village.Lid) : 1f);
         }
     }
 
@@ -149,12 +161,12 @@ public class WorldSound : MonoBehaviour
         float behindA = Surf.Behind(cell.y, s.periodA, s.phaseA, wobble), behindB = Surf.Behind(cell.y, s.periodB, s.phaseB, wobble);
         float crash = Mathf.Lerp(SurfHeard.Crash(behindA), SurfHeard.Crash(behindB), s.blend);
         surf.source.transform.position = new Vector3(breakAt.x, sea.level + 0.5f, breakAt.y);
-        float want = SurfLevel * SurfHeard.Heard(crash) * sheltered;
+        float want = SurfLevel * SurfHeard.Heard(crash) * sheltered * HumsHeard.Room;
         surf.source.volume = Mathf.Lerp(surf.source.volume, want, k);
         surf.source.pitch = RecordedParts.Pitch(SurfHeard.Pitch(h0));
         if (surfRun == null) return;
         surfRun.source.transform.position = surf.source.transform.position;
-        surfRun.source.volume = Mathf.Lerp(surfRun.source.volume, SurfLevel * Mathf.Lerp(SurfHeard.RunLoud(behindA), SurfHeard.RunLoud(behindB), s.blend) * sheltered, k);
+        surfRun.source.volume = Mathf.Lerp(surfRun.source.volume, SurfLevel * Mathf.Lerp(SurfHeard.RunLoud(behindA), SurfHeard.RunLoud(behindB), s.blend) * sheltered * HumsHeard.Room, k);
         surfRun.source.pitch = SurfHeard.Pitch(h0) * Mathf.Lerp(SurfHeard.RunPitch(behindA), SurfHeard.RunPitch(behindB), s.blend);
     }
 
@@ -184,6 +196,36 @@ public class WorldSound : MonoBehaviour
         var near = FallsHeard.NearestOnStream(t, xz, out float level);
         stream.source.transform.position = new Vector3(near.x, level + 0.2f, near.y);
         stream.source.volume = Mathf.Lerp(stream.source.volume, (near - xz).magnitude < StreamFar ? StreamLevel : 0f, k);
+    }
+
+    void Wood(Vector3 ear)
+    {
+        using var cost = Cost.Of("WorldSound.Wood");
+        var isles = Islands.Instance;
+        var sea = theSea.InScene;
+        if (isles == null || sea == null) return;
+        var xz = new Vector2(ear.x, ear.z);
+        var near = IslandPlantsStep.WoodNear(isles, xz, out var on);
+        if (near == null && woodMade == null) return;
+        woodMade ??= System.Array.ConvertAll(new[] { WoodRecipes.Leaves, WoodRecipes.Needles, WoodRecipes.Fronds, WoodRecipes.Grass }, r => System.Threading.Tasks.Task.Run(() => r.Looped()));
+        float wind = (sea.weather.Wind * sea.Gust(ear)).magnitude;
+        if (near != null) near.At(xz - on.plan.centre, wind, woodHeard);
+        float k = 1f - Mathf.Exp(-GameClock.Step / 0.5f);
+        for (int v = 0; v < wood.Length; v++)
+        {
+            if (wood[v] == null)
+            {
+                if (!woodMade[v].IsCompletedSuccessfully) continue;
+                wood[v] = Voices.Loop("Wood", Noise.Clip(WoodRecipes.Of((WoodVoices.Voice)v).name, woodMade[v].Result), transform, true, WoodVoices.HeardWithin, WoodVoices.HeardWithin * 3f);
+                wood[v].source.volume = 0f;
+            }
+            float want = near != null ? woodHeard[v].loud * WoodRecipes.Level * HumsHeard.Room : 0f;
+            wood[v].source.volume = Mathf.Lerp(wood[v].source.volume, want, k);
+            if (near == null) continue;
+            var from = woodHeard[v].from + on.plan.centre;
+            wood[v].source.transform.position = Vector3.Lerp(wood[v].source.transform.position, new Vector3(from.x, ear.y + 2f, from.y), k);
+            wood[v].source.pitch = WoodRecipes.Pitch(wind);
+        }
     }
 
     static SurfBed Holding(List<SurfBed> beds, Vector2 at)

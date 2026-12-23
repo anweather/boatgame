@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down, and the boat's own cloth and yard for that mast only while it is set; the boat's own masts, plain hull and deck stay hidden after she is unstowed (B361: before, unstowing showed them again, the plain deck over her hatch's stair and a yard lying fore and aft through her). It hands the sea her hull's shape (B301: a table of her half-width by length and height, ShipMesh.HullHalves, and where she lies), so the sea is not drawn inside her. Her 24 oars are drawn out through her ports and posed each frame by the stroke her rowing station gives (ShipOars, B349); her hands at her lines (B363) are drawn as the city's people (PeopleShapes, B368), walking, standing and hauling, with an empty place beside each on her lower deck for a figure; with nobody at her oars and nobody rowing a few seconds, moored or under sail, they lie shipped in a rack along her lower deck's sides (T116, B366). Each mast's yards, their lashings and blocks and its furled sail turn about the mast with the sail's brace (C181, "Yards n"), the cloth hung before them. With -ship-made (ShipMade.On) the ship made as a home is drawn in place of the parts list, on the same pivots: her masts, yards, furled sails, wheel, oars and hands move as before.
+// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down, and the boat's own cloth and yard for that mast only while it is set; the boat's own masts, plain hull and deck stay hidden after she is unstowed (B361: before, unstowing showed them again, the plain deck over her hatch's stair and a yard lying fore and aft through her). It hands the sea her hull's shape (B301: a table of her half-width by length and height, ShipMesh.HullHalves, and where she lies), so the sea is not drawn inside her. Her 24 oars are drawn out through her ports and posed each frame by the stroke her rowing station gives (ShipOars, B349); her hands at her lines (B363) are drawn as the city's people (PeopleShapes, B368), walking, standing and hauling, with an empty place beside each on her lower deck for a figure; with nobody at her oars and nobody rowing a few seconds, moored or under sail, they lie shipped in a rack along her lower deck's sides (T116, B366). Each mast's yards, their lashings and blocks and its furled sail turn about the mast with the sail's brace (C181, "Yards n"), the cloth hung before them. With -ship-made (ShipMade.On) the ship made as a home is drawn in place of the parts list, on the same pivots (ShipMadeShown), dressed by her story (Story): her masts, yards, furled sails, wheel, oars and hands move as before.
 [RequireComponent(typeof(Boat))]
 public class ShipLook : MonoBehaviour
 {
@@ -29,6 +29,41 @@ public class ShipLook : MonoBehaviour
     public const float LampFrom = 17.6f, LampTo = 6.4f, LampBright = 2.6f, LampReach = 7f, DayBelowBright = 0.9f, DayBelowReach = 7f, DayRises = 1.2f;
     public static readonly Color LampColour = new(1f, 0.72f, 0.42f), DayBelowColour = new(0.86f, 0.9f, 1f);
 
+    public const int StoryRows = 710;
+
+    public ShipStory Story { get; } = ShipStory.Asked(CommandLine.Given);
+    ShipMadeShown made;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void PlaceRows() => MenuRows.Place(StoryRows, true, add =>
+    {
+        var ship = ShipMade.On && OwnRafts.Instance != null && OwnRafts.Instance.ship != null ? OwnRafts.Instance.ship.GetComponent<ShipLook>() : null;
+        if (ship == null || ship.boat == null || ship.boat.remote) return;
+        foreach (var k in ShipMade.Keepsakes)
+            if (!Contains(ship.Story.Gifts, k.gift))
+            {
+                add("The ship's next keepsake: " + k.what, () => ship.Story.CallAt(k.gift));
+                break;
+            }
+        add(ship.Story.LastNight ? "Not yet the last voyage" : "The night before the last voyage", () => ship.Story.BeforeTheLastVoyage(!ship.Story.LastNight));
+        add("The ship new from the yard", () => ship.Story.Take(""));
+    });
+
+    public bool CalledAt(string city, string gift)
+    {
+        if (!Story.CallAt(gift)) return false;
+        foreach (var k in ShipMade.Keepsakes)
+            if (k.gift == gift) boat.Tell($"{city} gives the ship {k.what}. It hangs {k.where}.");
+        Debug.Log($"SHIP called at {city}: {gift} aboard");
+        return true;
+    }
+
+    static bool Contains(IReadOnlyList<string> gifts, string gift)
+    {
+        foreach (string g in gifts) if (g == gift) return true;
+        return false;
+    }
+
     readonly List<Light> lamps = new List<Light>(), daysBelow = new List<Light>();
 
     void Start()
@@ -54,6 +89,8 @@ public class ShipLook : MonoBehaviour
     }
 
     void OnDisable() => SeaKeptOut.Off();
+
+    void OnDestroy() => made?.LetGo();
 
     public void Draw()
     {
@@ -143,15 +180,16 @@ public class ShipLook : MonoBehaviour
 
     void DrawMade(Transform root, Transform onAxle)
     {
-        foreach (var p in ShipMade.Pieces(new ShipDress { sailsSet = false, oarsDrawn = false }))
-        {
-            var under = p.turns ? yards[p.mast].Find("On the mast") : p.mast >= 0 ? falls[p.mast].Find("Standing") : p.name == ShipMade.WheelPiece ? onAxle : root;
-            var mesh = KitMesh.Of(p.recipe);
-            var drawn = KitDrawn.Draw(under, "Made " + p.name, mesh, false);
-            Triangles += mesh.Triangles;
-            Pieces += mesh.skins.Count;
-            if (p.sail) foreach (var r in drawn.GetComponentsInChildren<Renderer>(true)) furled.Add((p.mast, r));
-        }
+        made ??= new ShipMadeShown(boat, this, Story);
+        made.Under(root, onAxle, System.Array.ConvertAll(falls, f => f.Find("Standing")), System.Array.ConvertAll(yards, y => y.Find("On the mast")));
+    }
+
+    public void Furled(IEnumerable<(int mast, Renderer drawn)> sails)
+    {
+        furled.Clear();
+        furled.AddRange(sails);
+        Triangles = made.Triangles;
+        Pieces = made.Draws;
     }
 
     void DrawOars(Transform root)
@@ -252,7 +290,7 @@ public class ShipLook : MonoBehaviour
             if (halyard == null) return;
             var line = transform.InverseTransformPoint(halyard.transform.position);
             var sheetLine = sheet != null ? transform.InverseTransformPoint(sheet.transform.position) : line;
-            hands.Place(m, line, sheetLine, line.y - 0.7f);
+            hands.Place(m, line, sheetLine, line.y - 0.7f, ShipMade.On);
         }
         handsPlaced = true;
     }
@@ -300,7 +338,7 @@ public class ShipLook : MonoBehaviour
         for (int i = 0; i < oars.Length; i++)
         {
             if (oars[i] == null) continue;
-            oars[i].localPosition = shipped ? ShipOars.ShippedAt(i) : ShipOars.Ports[i];
+            oars[i].localPosition = shipped ? (ShipMade.On ? ShipMade.OarRacked(i) : ShipOars.ShippedAt(i)) : ShipOars.Ports[i];
             oars[i].localRotation = shipped ? ShipOars.ShippedPose(i) : ShipOars.Pose(i, stroke, ShipOars.Starboard(i) ? o.starboard : o.port, rowed);
         }
     }
@@ -433,7 +471,7 @@ public class ShipLook : MonoBehaviour
                 var rig = boat.Rig.RigOf(m);
                 if (rig == null) continue;
                 foreach (var r in rig.GetComponentsInChildren<Renderer>(true))
-                    if (r.name == "Yard") boat.KeepHidden(r);
+                    if (r.name == "Yard" || ShipMade.On && r.transform.parent.name == "Pennant") boat.KeepHidden(r);
                     else if (r.name != "Mast" && r.name != "Pennant") setSails[m].Add(r);
             }
         }
@@ -447,8 +485,9 @@ public class ShipLook : MonoBehaviour
 
     void LightsBelow()
     {
-        foreach (var hook in ShipParts.Lanterns)
-            lamps.Add(PointLight("Lantern's light", ShipParts.LanternGlow(hook), LampColour, LampReach));
+        if (!ShipMade.On)
+            foreach (var hook in ShipParts.Lanterns)
+                lamps.Add(PointLight("Lantern's light", ShipParts.LanternGlow(hook), LampColour, LampReach));
         foreach (var at in new[] { new Vector3(0f, ShipPlan.LowerDeck + 1.6f, -2f), new Vector3(0f, ShipPlan.LowerDeck + 1.6f, 4f), new Vector3(0f, ShipPlan.MainDeck + 1.5f, 11f) })
             daysBelow.Add(PointLight("Daylight below", at, DayBelowColour, DayBelowReach));
     }
@@ -473,12 +512,14 @@ public class ShipLook : MonoBehaviour
         return !boat.Stowed && Mathf.Abs(local.z) < boat.design.length * 0.5f && Mathf.Abs(local.x) < boat.design.beam * 0.5f && local.y < ShipPlan.WheelDeck - ShipPlan.DeckThick && local.y > ShipMesh.HullBottom(boat.design);
     }
 
+    public static bool NightAt(float hour) => hour > LampFrom || hour < LampTo;
+
     void LightBelow()
     {
         var cam = Camera.main;
         bool near = cam != null && Below(cam.transform.position);
         float hour = boat.theSky.Here ? boat.theSky.Hour : 12f;
-        bool night = hour > LampFrom || hour < LampTo;
+        bool night = NightAt(hour);
         float day = Mathf.Clamp01((hour - LampTo) / DayRises) * Mathf.Clamp01((LampFrom - hour) / DayRises);
         float t = (float)(GameClock.Now % 1000.0);
         for (int i = 0; i < lamps.Count; i++)
@@ -506,6 +547,7 @@ public class ShipLook : MonoBehaviour
         ShowSetSails();
         BraceYards();
         Fall();
+        made?.Step(NightAt(boat.theSky.Here ? boat.theSky.Hour : 12f));
         if (wheel != null) wheel.localRotation = Quaternion.Euler(0f, 0f, boat.Gear.WheelTurn);
         PoseOars();
         PoseHands();

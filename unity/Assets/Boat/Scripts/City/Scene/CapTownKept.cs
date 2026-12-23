@@ -9,8 +9,8 @@ using UnityEngine;
 // The town in the caps kept in a file: making it whole (CapTownMade) takes most of a minute in the game and some seconds outside it, so what was made (its ground, its light, each cell's shapes and its people) is written as parts that can be read apart, a corner's place in sixteen bits on one lattice for every shape, a millimetre apart, so corners that meet still meet, and its normal in eight, and read again on the workers in about a second. The core's `cap-town-keep <file>` writes it.
 public static class CapTownKept
 {
-    public const int Format = 4;
-    public const float Fine = 0.001f, Coarse = 0.002f;
+    public const int Format = 6;
+    public const float Fine = 0.001f, Across = 65000f;
     const string Says = "boat cap town";
 
     public static void Write(CapTownMade town, string file)
@@ -26,6 +26,8 @@ public static class CapTownKept
         to.Write(cells - 2);
         to.Write(town.folk.Count);
         foreach (var hour in town.folk.Keys) to.Write((int)hour);
+        to.Write(town.looks.Count);
+        foreach (string look in town.looks) to.Write(look);
         foreach (var p in parts) to.Write(p.Length);
         foreach (var p in parts) to.Write(p);
         to.Close();
@@ -38,6 +40,7 @@ public static class CapTownKept
         public readonly byte[] all;
         public readonly int cells;
         public readonly CapHour[] hours;
+        public readonly List<string> looks = new();
         readonly int[] from, long_;
 
         public CapTownOpened(string file)
@@ -48,6 +51,7 @@ public static class CapTownKept
             cells = r.ReadInt32();
             hours = new CapHour[r.ReadInt32()];
             for (int i = 0; i < hours.Length; i++) hours[i] = (CapHour)r.ReadInt32();
+            for (int n = r.ReadInt32(); n > 0; n--) looks.Add(r.ReadString());
             long_ = new int[2 + cells + hours.Length];
             from = new int[long_.Length];
             for (int i = 0; i < long_.Length; i++) long_[i] = r.ReadInt32();
@@ -88,15 +92,14 @@ public static class CapTownKept
         {
             using var r = Part(2 + i);
             var c = new CapTownMade.CapTownCell { at = new Vector2Int(r.ReadInt32(), r.ReadInt32()), foot = V(r) };
-            foreach (var into in new[] { c.near, c.rooms, c.glows, c.farGlows }) Skins(r, c.at, into);
-            foreach (int level in new[] { 0, 1 })
-            {
-                var shapes = new KitMesh();
-                Skins(r, c.at, shapes.skins);
-                if (shapes.skins.Count == 0) continue;
-                if (level == 0) c.plain = shapes;
-                else c.skyline = shapes;
-            }
+            Skins(r, c.at, c.glows);
+            Skins(r, c.at, c.farGlows);
+            Lots(r, c.at, c.near);
+            Lots(r, c.at, c.rooms);
+            var far = new List<CapTownLot>();
+            Lots(r, c.at, far);
+            c.plain = far.Find(l => l.shape.part == Plain);
+            c.skyline = far.Find(l => l.shape.part != Plain);
             return c;
         }
 
@@ -104,14 +107,15 @@ public static class CapTownKept
         {
             using var r = Part(2 + cells + i);
             var still = Laid(r);
+            var standing = new CapFolk[r.ReadInt32()];
+            for (int k = 0; k < standing.Length; k++) standing[k] = One(r);
             var walkers = new CapFolkMade.CapFolkWalker[r.ReadInt32()];
             for (int k = 0; k < walkers.Length; k++)
             {
-                var folk = new CapFolk(V(r), r.ReadSingle(), (CapPose)r.ReadInt32(), r.ReadBoolean(), r.ReadInt32());
-                var w = walkers[k] = new CapFolkMade.CapFolkWalker { stroll = CapStroll.Of(folk, CapLanding.Plan), steps = new CapFolkLaid[CapFolkMade.Phases] };
+                var w = walkers[k] = new CapFolkMade.CapFolkWalker { stroll = CapStroll.Of(One(r), CapLanding.Plan), steps = new CapFolkLaid[CapFolkMade.Phases] };
                 for (int s = 0; s < w.steps.Length; s++) w.steps[s] = Laid(r);
             }
-            return new CapFolkMade(still, walkers);
+            return new CapFolkMade(still, standing, walkers);
         }
     }
 
@@ -202,46 +206,86 @@ public static class CapTownKept
         w.Write(c.at.x);
         w.Write(c.at.y);
         V(w, c.foot);
-        foreach (var skins in new[] { c.near, c.rooms, c.glows, c.farGlows, c.plain?.skins ?? new List<KitMesh.Skin>(), c.skyline?.skins ?? new List<KitMesh.Skin>() })
+        Skins(w, c.glows);
+        Skins(w, c.farGlows);
+        Lots(w, c.near, _ => "");
+        Lots(w, c.rooms, _ => "");
+        Lots(w, new[] { c.plain, c.skyline }.Where(l => l != null).ToList(), l => l == c.plain ? Plain : "");
+    }
+
+    const string Plain = "plain";
+
+    static void Lots(BinaryWriter w, List<CapTownLot> lots, Func<CapTownLot, string> level)
+    {
+        w.Write(lots.Count);
+        foreach (var l in lots)
         {
-            w.Write(skins.Count);
-            foreach (var s in skins)
-            {
-                w.Write(s.look);
-                w.Write(s.soft.Count > 0 ? s.soft[0].from : -1);
-                Shape(w, s.vertices, s.normals, s.triangles);
-            }
+            w.Write(level(l));
+            Skin(w, l.shape);
+            Values(w, l.colours);
         }
+    }
+
+    static void Lots(BinaryReader r, Vector2Int at, List<CapTownLot> into)
+    {
+        for (int n = r.ReadInt32(); n > 0; n--)
+        {
+            var lot = new CapTownLot(Skin(r, at, r.ReadString()));
+            lot.colours.AddRange(Values<byte>(r));
+            into.Add(lot);
+        }
+    }
+
+    static void Skins(BinaryWriter w, List<KitMesh.Skin> skins)
+    {
+        w.Write(skins.Count);
+        foreach (var s in skins) Skin(w, s);
+    }
+
+    static void Skin(BinaryWriter w, KitMesh.Skin s)
+    {
+        w.Write(s.look);
+        w.Write(s.soft.Count > 0 ? s.soft[0].from : -1);
+        Shape(w, s.vertices, s.normals, s.triangles);
+    }
+
+    static KitMesh.Skin Skin(BinaryReader r, Vector2Int at, string part = null)
+    {
+        var s = new KitMesh.Skin(r.ReadString(), part, at);
+        int soft = r.ReadInt32();
+        Shape(r, s.vertices, s.normals, s.triangles);
+        if (soft >= 0) s.soft.Add((soft, s.triangles.Count));
+        return s;
     }
 
     static void Skins(BinaryReader r, Vector2Int at, List<KitMesh.Skin> into)
     {
-        int n = r.ReadInt32();
-        for (int i = 0; i < n; i++)
-        {
-            var s = new KitMesh.Skin(r.ReadString(), null, at);
-            int soft = r.ReadInt32();
-            Shape(r, s.vertices, s.normals, s.triangles);
-            if (soft >= 0) s.soft.Add((soft, s.triangles.Count));
-            into.Add(s);
-        }
+        for (int n = r.ReadInt32(); n > 0; n--) into.Add(Skin(r, at));
     }
 
     static void Folk(BinaryWriter w, CapFolkMade folk)
     {
         Laid(w, folk.still);
+        w.Write(folk.standing.Count);
+        foreach (var f in folk.standing) One(w, f);
         w.Write(folk.walkers.Count);
         foreach (var walker in folk.walkers)
         {
-            var f = walker.stroll.folk;
-            V(w, f.at);
-            w.Write(f.turn);
-            w.Write((int)f.pose);
-            w.Write(f.child);
-            w.Write(f.number);
+            One(w, walker.stroll.folk);
             foreach (var step in walker.steps) Laid(w, step);
         }
     }
+
+    static void One(BinaryWriter w, CapFolk f)
+    {
+        V(w, f.at);
+        w.Write(f.turn);
+        w.Write((int)f.pose);
+        w.Write(f.child);
+        w.Write(f.number);
+    }
+
+    static CapFolk One(BinaryReader r) => new(V(r), r.ReadSingle(), (CapPose)r.ReadInt32(), r.ReadBoolean(), r.ReadInt32());
 
     static void Laid(BinaryWriter w, CapFolkLaid laid)
     {
@@ -262,7 +306,8 @@ public static class CapTownKept
         Vector3 lo = corners.Count > 0 ? corners[0] : Vector3.zero, hi = lo;
         foreach (var p in corners) (lo, hi) = (Vector3.Min(lo, p), Vector3.Max(hi, p));
         var span = hi - lo;
-        float apart = Mathf.Max(span.x, Mathf.Max(span.y, span.z)) < Fine * 65000f ? Fine : Coarse;
+        float apart = Fine, widest = Mathf.Max(span.x, Mathf.Max(span.y, span.z));
+        while (widest >= apart * Across) apart *= 2f;
         int Lattice(float v) => Mathf.RoundToInt(v / apart);
         var (x0, y0, z0) = (Lattice(lo.x), Lattice(lo.y), Lattice(lo.z));
         w.Write(apart);

@@ -349,6 +349,7 @@ public static class ShipMadeHull
                             var out_ = Vector3.right * side;
                             Vector3 na = new Vector3(side, 0.05f, -(ShipParts.Half(a + 0.2f) - ShipParts.Half(a - 0.2f)) / 0.4f).normalized, nb = new Vector3(side, 0.05f, -(ShipParts.Half(b + 0.2f) - ShipParts.Half(b - 0.2f)) / 0.4f).normalized;
                             w.Quad(look, P(a, q0, l0), P(b, q0, l0), P(b, q1, l1), P(a, q1, l1), ShipWright.Uv(look, key, a, 0f), ShipWright.Uv(look, key, b, 0f), ShipWright.Uv(look, key, b, 1f), ShipWright.Uv(look, key, a, 1f), out_, na, nb, nb, na);
+                            w.Flat(Tar, P(a, q0, -0.03f), P(b, q0, -0.03f), P(b, q1, -0.03f), P(a, q1, -0.03f), -out_);
                             if (q0 <= f0) w.Quad(look, P(a, q0, l0), P(b, q0, l0), P(b, q0, -0.06f), P(a, q0, -0.06f), Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Vector3.down);
                         }
                         float lo = 2f, hi = -1f;

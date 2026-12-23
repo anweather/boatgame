@@ -132,8 +132,19 @@ public sealed class Folk
         p.owed = settings.owedLeast + (int)(U(p, OwedSalt + 20) * (settings.owedMost - settings.owedLeast + 1));
     }
 
+    float sunOfDays = float.NaN;
+
+    void ForgottenWithTheSun()
+    {
+        float sun = WalkedTime.Sun;
+        if (sunOfDays == sun) return;
+        Forget();
+        sunOfDays = sun;
+    }
+
     public PersonDay Day(Person p, int day, DaySky sky = null, Settlement stock = null)
     {
+        ForgottenWithTheSun();
         if (sky == null && stock == null)
             lock (guard)
                 if (fairDays.TryGetValue((p.index, day), out var fair)) return fair;

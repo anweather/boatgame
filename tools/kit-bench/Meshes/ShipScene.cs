@@ -1,4 +1,4 @@
-// The ship made as a home as one thing for the bench to picture, in her own frame (x to starboard, z forward, y up from her gunwale's middle): ShipMade's pieces laid as the look lays them (her yards braced about their masts), afloat on calm water with a raft beside her, at a pier with her gangway down or under way, or on her slip in a yard; and the people about her (the bench's one person). Stand-ins, no game code: the raft, the pier, the yard's ground and hills, the foam.
+// The ship made as a home as one thing for the bench to picture, in her own frame (x to starboard, z forward, y up from her gunwale's middle): ShipMade's pieces laid as the look lays them (her yards braced about their masts), afloat on calm water with a raft beside her, at a pier with her gangway down or under way, or on her slip in a yard; and the people about her (the bench's one person). With the word played she is as the game draws her (ShipLaid): the rooms the eye sees and the dark in the others' ways, her lighter shape past 40 m, and her sails the game's own cloth with its painted picture. Stand-ins, no game code: the raft, the pier, the yard's ground and hills, the foam.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -53,7 +53,8 @@ public sealed class ShipScene : IScene
             if (d.stage == ShipStage.SailsAndName) d.braced = 0f;
         }
         int outside = 0, inside = 0;
-        foreach (var p in ShipMade.Pieces(d))
+        if (with.Contains("played")) outside = Played(eye);
+        else foreach (var p in ShipMade.Pieces(d))
         {
             outside += p.Triangles(false);
             inside += p.Triangles(true);
@@ -86,6 +87,82 @@ public sealed class ShipScene : IScene
         }
         foreach (string s in words) People(s);
         Peopled();
+    }
+
+    int Played(Vector3 eye)
+    {
+        bool set = d.sailsSet, light = ShipRooms.Light(eye, false);
+        d.sailsSet = d.oarsDrawn = false;
+        d.played = true;
+        var laid = ShipLaid.Of(d);
+        int triangles = 0;
+        foreach (var p in laid.parts)
+        {
+            if (p.sail && set || (p.room >= 0 ? p.shut == ShipRooms.Drawn(p.room, eye) : p.far != light)) continue;
+            Built.Add(Turned(p.skins, p.turns ? ShipPlan.Masts[p.mast].z : 0f, p.turns ? d.braced : 0f));
+            triangles += p.Triangles;
+        }
+        if (set) foreach (var m in ShipPlan.Masts) Built.Add(Turned(PaintedCloth(m), m.z, d.braced));
+        foreach (var l in laid.lamps) Lamps.Add((l.at, l.size, l.look));
+        return triangles;
+    }
+
+    static KitMesh Turned(IEnumerable<KitMesh.Skin> skins, float mast, float braced)
+    {
+        var mesh = new KitMesh();
+        var foot = new Vector3(0f, 0f, mast);
+        var turn = Quaternion.Euler(0f, braced, 0f);
+        foreach (var k in skins)
+        {
+            var into = mesh.Of(k.look);
+            foreach (var v in k.vertices) into.vertices.Add(foot + turn * (v - foot));
+            foreach (var n in k.normals) into.normals.Add(turn * n);
+            into.uvs.AddRange(k.uvs);
+            into.triangles.AddRange(k.triangles);
+        }
+        return mesh;
+    }
+
+    List<KitMesh.Skin> PaintedCloth(ShipPlan.Mast m)
+    {
+        const int fine = 5;
+        var points = new Vector3[SailShape.Points];
+        SailShape.Shape(points, true, 0.75f, 0f, 0.4f, 3f, SailShape.ShipHang(new SailShape.Hang(), m, 1f, m.diameter * 0.225f), false, 0.6f);
+        var square = Quaternion.Euler(0f, -90f, 0f);
+        var faces = ShipSailPaint.Faces(d, m);
+        faces.Reverse();
+        var looks = new Dictionary<string, KitMesh.Skin>();
+        int across = SailShape.Across * fine, up = SailShape.Up * fine;
+        Vector3 At(int i, int j)
+        {
+            int a = Mathf.Min(i / fine, SailShape.Across - 1), b = Mathf.Min(j / fine, SailShape.Up - 1);
+            float u = i / (float)fine - a, v = j / (float)fine - b;
+            Vector3 P(int x, int y) => points[y * (SailShape.Across + 1) + x];
+            return new Vector3(0f, 0f, m.z) + square * Vector3.Lerp(Vector3.Lerp(P(a, b), P(a + 1, b), u), Vector3.Lerp(P(a, b + 1), P(a + 1, b + 1), u), v);
+        }
+        static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
+        bool In(ShipSailPaint.Face f, Vector2 p)
+        {
+            float x = Cross(f.b - f.a, p - f.a), y = Cross(f.c - f.b, p - f.b), z = Cross(f.a - f.c, p - f.c);
+            return x >= 0f && y >= 0f && z >= 0f || x <= 0f && y <= 0f && z <= 0f;
+        }
+        for (int j = 0; j < up; j++)
+            for (int i = 0; i < across; i++)
+            {
+                var uv = new Vector2((i + 0.5f) / across, (j + 0.5f) / up);
+                var met = faces.Find(f => In(f, uv));
+                string look = met.look ?? CityLooks.ShipCanvas;
+                if (!looks.TryGetValue(look, out var k)) looks[look] = k = new KitMesh.Skin(look);
+                Vector3 a = At(i, j), b = At(i + 1, j), c = At(i + 1, j + 1), e = At(i, j + 1), n = Vector3.Cross(b - a, e - a).normalized;
+                foreach (float side in new[] { 1f, -1f })
+                {
+                    int first = k.vertices.Count;
+                    k.vertices.AddRange(new[] { a, b, c, e });
+                    for (int x = 0; x < 4; x++) k.normals.Add(n * side);
+                    k.triangles.AddRange(side > 0f ? new[] { first, first + 1, first + 2, first, first + 2, first + 3 } : new[] { first, first + 2, first + 1, first, first + 3, first + 2 });
+                }
+            }
+        return looks.Values.ToList();
     }
 
     void Lay(KitMesh mesh, KitRecipe r, Vector3 corner, Quaternion turn)
@@ -269,12 +346,12 @@ public sealed class ShipScene : IScene
 
     readonly List<PlacePerson> people = new();
 
-    void Person(Vector3 foot, float facing, PersonPose pose, float tall = 1.7f, bool old = false) => people.Add(new PlacePerson(pose == PersonPose.Sit ? foot + Vector3.up * SeatHigh : foot, facing, pose, people.Count + 1, tall, null, old));
+    void Person(Vector3 foot, float facing, PlacePose pose, float tall = 1.7f, bool old = false) => people.Add(new PlacePerson(pose == PlacePose.Sit ? foot + Vector3.up * SeatHigh : foot, facing, pose, people.Count + 1, tall, null, old));
 
     void Peopled()
     {
-        var made = new Skins();
-        foreach (var p in people) Body.Drawn(p, made);
+        var made = new PersonSkins();
+        foreach (var p in people) PersonBody.Drawn(p, made);
         foreach (var (look, k) in made.all) Skin(look, "", k.colour, 0.15f, true).Laid(k.vertices, k.normals, k.triangles);
     }
 
@@ -284,57 +361,57 @@ public sealed class ShipScene : IScene
         switch (set)
         {
             case "raft":
-                Person(RaftAt + new Vector3(0.1f, 0.22f, 0.3f), -105f, PersonPose.Stand, 1.74f);
+                Person(RaftAt + new Vector3(0.1f, 0.22f, 0.3f), -105f, PlacePose.Stand, 1.74f);
                 break;
             case "crew":
-                Person(ShipPlan.Helm, 0f, PersonPose.Work);
-                Person(new Vector3(1.6f, main, 4.4f), 170f, PersonPose.Carry);
-                Person(new Vector3(0.6f, main, 1.5f), 200f, PersonPose.Work);
-                Person(new Vector3(0.9f, fore, 11.6f), 30f, PersonPose.Stand);
-                Person(new Vector3(0.3f, ShipPlan.NestFloor, ShipPlan.MastForward + 0.65f), 10f, PersonPose.Stand);
+                Person(ShipPlan.Helm, 0f, PlacePose.Work);
+                Person(new Vector3(1.6f, main, 4.4f), 170f, PlacePose.Carry);
+                Person(new Vector3(0.6f, main, 1.5f), 200f, PlacePose.Work);
+                Person(new Vector3(0.9f, fore, 11.6f), 30f, PlacePose.Stand);
+                Person(new Vector3(0.3f, ShipPlan.NestFloor, ShipPlan.MastForward + 0.65f), 10f, PlacePose.Stand);
                 break;
             case "deckhands":
-                Person(new Vector3(-1.35f, main, -0.2f), 165f, PersonPose.Carry);
-                Person(new Vector3(-2.88f, main, -2.75f), 90f, PersonPose.Sit);
-                Person(new Vector3(1.5f, main, -3.3f), 80f, PersonPose.Floor);
-                Person(new Vector3(0.2f, main, 7.3f), 175f, PersonPose.Stand);
+                Person(new Vector3(-1.35f, main, -0.2f), 165f, PlacePose.Carry);
+                Person(new Vector3(-2.88f, main, -2.75f), 90f, PlacePose.Sit);
+                Person(new Vector3(1.5f, main, -3.3f), 80f, PlacePose.Floor);
+                Person(new Vector3(0.2f, main, 7.3f), 175f, PlacePose.Stand);
                 break;
             case "pier":
-                Person(new Vector3(-5.7f, ShipPlan.Waterline + 2f, 0.6f), 40f, PersonPose.Carry);
-                Person(new Vector3(-1.5f, main, 0.9f), -60f, PersonPose.Stand);
+                Person(new Vector3(-5.7f, ShipPlan.Waterline + 2f, 0.6f), 40f, PlacePose.Carry);
+                Person(new Vector3(-1.5f, main, 0.9f), -60f, PlacePose.Stand);
                 break;
             case "below":
-                Person(new Vector3(1.05f, low, -7.3f), 110f, PersonPose.Work);
-                Person(new Vector3(-1.45f, low, 2.5f), -90f, PersonPose.Floor);
-                Person(new Vector3(-0.35f, low + 0.04f, 4.85f), 180f, PersonPose.Sit);
-                Person(new Vector3(-2.05f, low + 0.02f, -1.05f), 90f, PersonPose.Sit);
-                Person(new Vector3(2.0f, low + 0.02f, 3.4f), -90f, PersonPose.Sit);
-                Person(new Vector3(1.2f, low, 1.8f), 20f, PersonPose.Carry);
+                Person(new Vector3(1.05f, low, -7.3f), 110f, PlacePose.Work);
+                Person(new Vector3(-1.45f, low, 2.5f), -90f, PlacePose.Floor);
+                Person(new Vector3(-0.35f, low + 0.04f, 4.85f), 180f, PlacePose.Sit);
+                Person(new Vector3(-2.05f, low + 0.02f, -1.05f), 90f, PlacePose.Sit);
+                Person(new Vector3(2.0f, low + 0.02f, 3.4f), -90f, PlacePose.Sit);
+                Person(new Vector3(1.2f, low, 1.8f), 20f, PlacePose.Carry);
                 break;
             case "home":
-                Person(new Vector3(0.12f, main + 0.02f, 11.35f), 0f, PersonPose.Sit);
+                Person(new Vector3(0.12f, main + 0.02f, 11.35f), 0f, PlacePose.Sit);
                 break;
             case "table":
-                Person(new Vector3(0.82f, main, -11.9f), -90f, PersonPose.Sit);
-                Person(new Vector3(-0.82f, main, -11.2f), 90f, PersonPose.Sit);
-                Person(new Vector3(-0.82f, main, -12.0f), 90f, PersonPose.Sit);
+                Person(new Vector3(0.82f, main, -11.9f), -90f, PlacePose.Sit);
+                Person(new Vector3(-0.82f, main, -11.2f), 90f, PlacePose.Sit);
+                Person(new Vector3(-0.82f, main, -12.0f), 90f, PlacePose.Sit);
                 break;
             case "guests":
-                foreach (var (x, y, z, f, how) in new[] { (0.95f, main, 2.75f, 215f, PersonPose.Floor), (-0.9f, main, 2.9f, 140f, PersonPose.Floor), (-1.0f, main, 1.6f, 60f, PersonPose.Floor), (0.35f, main, 3.35f, 185f, PersonPose.Floor), (1.45f, main, 2.2f, 265f, PersonPose.Floor), (-1.4f, main, 5.2f, 200f, PersonPose.Stand), (1.5f, main, 4.6f, 230f, PersonPose.Stand), (-1.7f, main, 3.7f, 150f, PersonPose.Stand), (-1.5f, main, -2.4f, 90f, PersonPose.Stand), (-1.3f, main, -3.4f, 20f, PersonPose.Carry), (0f, wheel, -8.95f, 0f, PersonPose.Stand), (0.9f, fore, 8.8f, 180f, PersonPose.Stand) })
+                foreach (var (x, y, z, f, how) in new[] { (0.95f, main, 2.75f, 215f, PlacePose.Floor), (-0.9f, main, 2.9f, 140f, PlacePose.Floor), (-1.0f, main, 1.6f, 60f, PlacePose.Floor), (0.35f, main, 3.35f, 185f, PlacePose.Floor), (1.45f, main, 2.2f, 265f, PlacePose.Floor), (-1.4f, main, 5.2f, 200f, PlacePose.Stand), (1.5f, main, 4.6f, 230f, PlacePose.Stand), (-1.7f, main, 3.7f, 150f, PlacePose.Stand), (-1.5f, main, -2.4f, 90f, PlacePose.Stand), (-1.3f, main, -3.4f, 20f, PlacePose.Carry), (0f, wheel, -8.95f, 0f, PlacePose.Stand), (0.9f, fore, 8.8f, 180f, PlacePose.Stand) })
                     Person(new Vector3(x, y, z), f, how, people.Count % 4 == 1 ? 1.15f : 1.68f, people.Count % 5 == 3);
                 break;
             case "guestsbelow":
-                foreach (var (x, z, f, how) in new[] { (1.2f, -4.4f, -90f, PersonPose.Floor), (-1.25f, -2.9f, 90f, PersonPose.Floor), (-1.2f, 0.3f, 60f, PersonPose.Floor), (1.25f, 0.4f, -60f, PersonPose.Floor), (0.9f, -7.2f, 110f, PersonPose.Work) })
+                foreach (var (x, z, f, how) in new[] { (1.2f, -4.4f, -90f, PlacePose.Floor), (-1.25f, -2.9f, 90f, PlacePose.Floor), (-1.2f, 0.3f, 60f, PlacePose.Floor), (1.25f, 0.4f, -60f, PlacePose.Floor), (0.9f, -7.2f, 110f, PlacePose.Work) })
                     Person(new Vector3(x, low, z), f, how, people.Count % 3 == 1 ? 1.1f : 1.66f, people.Count % 4 == 3);
                 break;
             case "wrights":
                 float y0 = ShipMadeSlip.Ground;
-                Person(new Vector3(-3.4f, y0, 8.2f), 60f, PersonPose.Work);
-                Person(new Vector3(-6.9f, y0, -2.2f), -90f, PersonPose.Work);
-                Person(new Vector3(4.2f, y0, 13f), -120f, PersonPose.Stand);
-                Person(new Vector3(6.4f, y0, 2f), 0f, PersonPose.Carry);
-                if (d.stage == ShipStage.Planks) foreach (float z in new[] { 5f, -1f, 7.4f }) Person(new Vector3(-4.85f, y0 + 4.02f, z), 90f, PersonPose.Work);
-                if (d.stage == ShipStage.Ribs) foreach (float z in new[] { 5f, -4f }) Person(new Vector3(-4.85f, y0 + 1.97f, z), 90f, PersonPose.Work);
+                Person(new Vector3(-3.4f, y0, 8.2f), 60f, PlacePose.Work);
+                Person(new Vector3(-6.9f, y0, -2.2f), -90f, PlacePose.Work);
+                Person(new Vector3(4.2f, y0, 13f), -120f, PlacePose.Stand);
+                Person(new Vector3(6.4f, y0, 2f), 0f, PlacePose.Carry);
+                if (d.stage == ShipStage.Planks) foreach (float z in new[] { 5f, -1f, 7.4f }) Person(new Vector3(-4.85f, y0 + 4.02f, z), 90f, PlacePose.Work);
+                if (d.stage == ShipStage.Ribs) foreach (float z in new[] { 5f, -4f }) Person(new Vector3(-4.85f, y0 + 1.97f, z), 90f, PlacePose.Work);
                 break;
         }
     }

@@ -1,0 +1,30 @@
+hello: Hands up like that, and you're either drowning or friendly, and which?
+hello: You're new on the planks, and it shows, and welcome.
+hello: A wave for a wave, and that's us square.
+day: We're swapping lies, and I'm ahead.
+day: I'm leaning on it, and that's what's holding it up.
+day: I came for a bucket, and stayed for the row next door.
+day: It's a jar, and I'm not saying of what, and you're not asking.
+day dry: Sun on the tar, and it's soft, and so are your boots by now.
+evening: Lanterns are up, and so are you, and what'll you have?
+night: You'll sleep like cargo, and wake like it, and that's fair.
+wind: She's pulling left and he's pulling right, and that's a marriage, and that's a street.
+storm: Hold that rope, and I'll hold this one, and we'll talk about the money after.
+fog: You can't see the gap, and the gap can't see you, and you're still the one to watch it.
+after: There's a new wreck on the bar, and that's somebody's kitchen by spring.
+any: The figure carver carves his wife on every bow, and she's asked for a cut.
+any: The lasher tied his boy to the mast for safety, and the boy's thirty.
+any: The old captain still gives the order to sail, and we say aye, and nobody moves.
+any: The widow's got half a hull and three suitors, and she's holding out for the other half.
+any: The salvage seller sold me my own hat, and it was a fair price.
+any: The bell ringer's deaf on one side, and that's the side to owe him money.
+any: The cook's stew has been going since spring, and it's older than the baby, and it's good.
+often: No plank is wasted, only waiting.
+often: Watch the gap.
+old: I've tied every knot you're standing on, and two of them well.
+old: I came in on that wreck, and I was younger, and so was she.
+child: No! I'm the captain.
+child: No, and I'll swap you for it.
+child: No. I never fell in, I jumped.
+child: No, and you can't make me, and no.
+child night: No... and a bucket... and that's fair...

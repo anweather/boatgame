@@ -97,14 +97,14 @@ public static class BoneFolk
 
     static readonly string[] coats = { CityLooks.BoneHide, CityLooks.DarkHide, CityLooks.PaleHide, CityLooks.OldOchre, CityLooks.Woad, CityLooks.BoneHide, CityLooks.Ochre };
 
-    static PersonPose Posed(BonePose pose) => pose switch
+    static PlacePose Posed(BonePose pose) => pose switch
     {
-        BonePose.Walk => PersonPose.Walk,
-        BonePose.Carry => PersonPose.Carry,
-        BonePose.Sit => PersonPose.Sit,
-        BonePose.Work => PersonPose.Work,
-        BonePose.Play => PersonPose.Play,
-        _ => PersonPose.Stand,
+        BonePose.Walk => PlacePose.Walk,
+        BonePose.Carry => PlacePose.Carry,
+        BonePose.Sit => PlacePose.Sit,
+        BonePose.Work => PlacePose.Work,
+        BonePose.Play => PlacePose.Play,
+        _ => PlacePose.Stand,
     };
 
     public static IEnumerable<PlacePerson> Of(System.Func<Vector2, float> level)
@@ -112,7 +112,7 @@ public static class BoneFolk
         foreach (var f in All)
         {
             float tall = f.child ? 0.95f + 0.3f * U(f.number, 1) : 1.6f + 0.17f * U(f.number, 1), up = float.IsNaN(f.level) ? Mathf.Max(level(f.at), 0f) : f.level;
-            yield return new PlacePerson(new Vector3(f.at.x, up, f.at.y), f.turn, Posed(f.pose), f.number, tall, KitMesh.ColourOf(coats[(int)(U(f.number, 4) * 6.99f)]), dress: PersonDress.Coat);
+            yield return new PlacePerson(new Vector3(f.at.x, up, f.at.y), f.turn, Posed(f.pose), f.number, tall, KitMesh.ColourOf(coats[(int)(U(f.number, 4) * 6.99f)]));
         }
     }
 }

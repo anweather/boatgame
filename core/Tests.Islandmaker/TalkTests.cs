@@ -73,6 +73,7 @@ public class TalkTests
         yield return Speech.Done(p, ask, now, S);
         yield return Speech.Heard(p, new TalkNews { kind = NewsKind.Short, good = "resin", place = 2 }, now, S);
         yield return Speech.Heard(p, new TalkNews { kind = NewsKind.Plenty, good = "salt", place = 3 }, now, S);
+        for (int k = 0; k < OwnWords.Of(p).Length; k += 7) yield return Speech.Own(p, k, now, S);
         yield return Speech.Reason(p, Reasons.Line(p, new DayPart { why = "market", doing = Doing.Market }, 1), now, S);
     }
 
@@ -219,6 +220,16 @@ public class TalkTests
         public float KmBetween(int a, int b) => (At[a] - At[b]).magnitude / 1000f;
     }
 
+    const int BoardDays = 60, WaitingDays = 60;
+
+    static List<Ask> BoardOrWaiting(int place, int day)
+    {
+        var sea = new LittleSea();
+        if (day < BoardDays) return AskBoard.For(1, place, day, sea);
+        var waiting = System.Array.FindAll(Archetype.All, k => !k.DoneBy(AskBoat.Raft));
+        return new List<Ask> { waiting[day % waiting.Length].Make(new AskSeed(1, place, day, 0), sea) };
+    }
+
     [Test]
     public void AnAskSpokenIsTheBoardsAsk()
     {
@@ -226,8 +237,8 @@ public class TalkTests
         t.names[5] = "Westisle";
         var people = Townsfolk.Of(t);
         var kinds = new HashSet<string>();
-        for (int day = 0; day < 60; day++)
-            foreach (var ask in AskBoard.For(1, t.place, day, new LittleSea()))
+        for (int day = 0; day < BoardDays + WaitingDays; day++)
+            foreach (var ask in BoardOrWaiting(t.place, day))
             {
                 kinds.Add(ask.archetype);
                 double now = ask.offered + 0.3 * S.daySeconds;
@@ -248,8 +259,8 @@ public class TalkTests
                     foreach (int n in said.numbers) StringAssert.Contains(TalkWords.Number(n), line.words.ToLowerInvariant(), $"{v.id}: {ask}");
                     if (ask.steps.Count > 0 && (ask.archetype == "fetch" || ask.archetype == "gather" || ask.archetype == "catch" || ask.archetype == "supply")) CollectionAssert.Contains(said.numbers, ask.steps[0].need, $"{ask}");
                     StringAssert.Contains(TalkWords.Reward(ask.reward), line.words.ToLowerInvariant(), $"{v.id}: {ask}");
-                    Assert.That(said.byTime, Is.LessThanOrEqualTo(ask.until), $"{v.id}: said {said.byKey}, by {said.byTime:0} past the ask's {ask.until:0}: {ask}");
-                    if (double.IsPositiveInfinity(ask.until)) Assert.AreEqual("none", said.byKey);
+                    Assert.That(said.byTime, Is.LessThanOrEqualTo(ask.DueBy(now)), $"{v.id}: said {said.byKey}, by {said.byTime:0} past the ask's {ask.DueBy(now):0}: {ask}");
+                    if (double.IsPositiveInfinity(ask.DueBy(now))) Assert.AreEqual("none", said.byKey);
                     StringAssert.Contains(said.By(v), line.words.ToLowerInvariant().Replace("?", ""), $"{v.id}: {ask}");
                     StringAssert.Contains(v.token, line.gesture);
                     var done = Speech.Done(p, ask, now, S);
@@ -267,9 +278,9 @@ public class TalkTests
         t.people = 120;
         var folk = new Folk(t);
         var kinds = new Dictionary<string, int>();
-        for (int day = 0; day < 60; day++)
+        for (int day = 0; day < BoardDays + WaitingDays; day++)
         {
-            var board = AskBoard.For(1, t.place, day, new LittleSea());
+            var board = BoardOrWaiting(t.place, day);
             var given = AskGivers.Board(folk, board, day, DaySky.Fair(), null);
             var own = folk.Asks(day, DaySky.Fair(), null);
             Assert.AreEqual(board.Count + own.Count, given.Count, "no ask without a giver");

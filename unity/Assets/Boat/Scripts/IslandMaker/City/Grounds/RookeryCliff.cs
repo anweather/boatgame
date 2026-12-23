@@ -8,7 +8,7 @@ public enum CliffLedge { FirstFlight, LowGallery, SecondFlight, HighGallery, Thi
 public static class RookeryCliff
 {
     public const int Ledges = 9;
-    public const float Deepest = -7f, FlightWide = 2.7f, HallHigh = 46f, RibOut = 13f, Cell = 0.5f;
+    public const float Deepest = -7f, FlightWide = 2.7f, HallHigh = 46f, RibOut = 13f, Cell = 0.5f, CountFoot = 375.5f, NestFoot = 199.6f;
 
     static readonly Vector2[] FootPoints =
     {
@@ -75,7 +75,7 @@ public static class RookeryCliff
         void Ledge(CliffLedge k, float level, float wide) => (levels[(int)k][i], widths[(int)k][i]) = (level, wide);
         bool west = x < 206f;
         float lower = Mathf.Clamp01((x - 188.6f) / 10.8f), upper = Mathf.Clamp01((x - 188.6f) / 13.4f);
-        Ledge(CliffLedge.FirstFlight, west ? Mathf.Lerp(low, 2.75f, lower) : Mathf.Lerp(3.4f, low, q), FlightWide * (west ? Smooth((x - 185.5f) / 1.5f) * Smooth((202.6f - x) / 1.4f) : flights));
+        Ledge(CliffLedge.FirstFlight, west ? x > NestFoot ? Mathf.Lerp(2.75f, 2.08f, (x - NestFoot) / 2.4f) : Mathf.Lerp(low, 2.75f, lower) : Mathf.Lerp(3.4f, low, q), FlightWide * (west ? Smooth((x - 185.5f) / 1.5f) * Smooth((202.6f - x) / 1.4f) : flights));
         Ledge(CliffLedge.LowGallery, low, Keyed(x, (183.5f, 0f), (186.5f, 3.4f), (192.5f, 3.4f), (196.5f, 5f), (225.5f, 5f), (229f, 2.7f), (237f, 2.7f), (243f, 5.4f), (287f, 5.2f), (296f, 3f), (328f, 3f), (331.5f, 5.7f), (350f, 5.6f), (355f, 0f)));
         Ledge(CliffLedge.SecondFlight, west ? Mathf.Lerp(low, high, upper) : Mathf.Lerp(high, low, q), FlightWide * (west ? Smooth((x - 185.5f) / 1.5f) * Smooth((205f - x) / 1.4f) : flights));
         Ledge(CliffLedge.HighGallery, high, Keyed(x, (199.5f, 0f), (202.5f, 4.4f), (210f, 8.6f), (232f, 8.6f), (239f, 2.6f), (246f, 2.6f), (250.5f, 4.9f), (284f, 4.9f), (293f, 2.8f), (328f, 3f), (331.5f, 5f), (352f, 5f), (357f, 0f)));

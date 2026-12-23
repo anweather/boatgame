@@ -42,6 +42,8 @@ public class Oars
         powerAlone = d.placePower;
         placePower = powerAlone * Powers;
         wet = new float[blades.Length];
+        bladesSea = new float[blades.Length];
+        bladesAt = new Vector3[blades.Length];
         floor = d.oarsFloor * HullWater.Swiftness / Knots;
     }
 
@@ -133,10 +135,11 @@ public class Oars
         Stroke = time / period % 1f;
     }
 
-    readonly float[] wet;
+    readonly float[] wet, bladesSea;
+    readonly Vector3[] bladesAt;
     bool caught;
 
-    public void ApplyBlades(IBody body, float dt, System.Func<Vector3, float> seaHeightAt, Vector3 water)
+    public void ApplyBlades(IBody body, float dt, System.Func<Vector3, float> seaHeightAt, Vector3 water, System.Action<Vector3[], int, float[]> seaHeightsAt = null)
     {
         Pull = 0f;
         if (!manned || (Mathf.Abs(port) < 0.01f && Mathf.Abs(starboard) < 0.01f))
@@ -148,16 +151,21 @@ public class Oars
         }
         time += dt;
         Stroke = time / period % 1f;
-        bool drive = Stroke < Drive;
+        if (Stroke >= Drive)
+        {
+            caught = false;
+            return;
+        }
         bool middle = Stroke >= Drive * 0.5f;
         Vector3 ahead = Vector3.ProjectOnPlane(body.Forward, Vector3.up).normalized;
         for (int i = 0; i < blades.Length; i++)
         {
-            Vector3 at = body.TransformPoint(blades[i]);
-            float deep = seaHeightAt(at) - at.y;
-            wet[i] = Mathf.Clamp01(deep / bladeHigh + 0.5f);
+            bladesAt[i] = body.TransformPoint(blades[i]);
+            if (seaHeightsAt == null) bladesSea[i] = seaHeightAt(bladesAt[i]);
         }
-        if (drive && middle && !caught)
+        seaHeightsAt?.Invoke(bladesAt, blades.Length, bladesSea);
+        for (int i = 0; i < blades.Length; i++) wet[i] = Mathf.Clamp01((bladesSea[i] - bladesAt[i].y) / bladeHigh + 0.5f);
+        if (middle && !caught)
         {
             caught = true;
             foreach (var w in wet)
@@ -165,11 +173,6 @@ public class Oars
                 Catches++;
                 if (w > 0.5f) Dips++;
             }
-        }
-        if (!drive)
-        {
-            caught = false;
-            return;
         }
         SideBlades(body, -1f, port, ahead, water);
         SideBlades(body, 1f, starboard, ahead, water);

@@ -48,7 +48,7 @@ upper room; water within 100 m of every home; nothing left lying in a way or doo
 3. **Streets.** Flags, yards, returns joining each front to the cliff. The stair still could not be seen from the quay: the rib was as white as its cheeks.
 4. **The stair.** The rock round stairs and homes scraped bare: the white zigzag became the city's sign. Basalt columns, the weighing beam.
 5. **Life.** Goods on the market's deck, birds and quilts hung, finer thatch, the lookout's rail to lean on.
-6. **Inside, and as a town** (the curator's note, `docs/design/studies/CURATOR-rookery.md`). Every home its own furniture and a real stair; water, two greens, the inn's fire, the
+6. **Inside, and as a town** (the curator's note). Every home its own furniture and a real stair; water, two greens, the inn's fire, the
    fish slip. The flow map found that no one could step from the Gut up to the market; the walks found the west cut off: the west steps and the Nest Stair.
 7. **Faults seen at full size.** The lift's and the hall's door steps filled down the cliff to the shelf; sky beside the hall; a slit of light in the front walls; the stairs' lamps
    lit out at sea. All mended, and the whole set taken again.

@@ -93,20 +93,26 @@ public static class GiantLandingKit
         float z = -out_, y = 0f;
         bool ladder = -ground(new Vector2(x, z - 0.4f)) > 1.75f;
         float rise = ladder ? 0.27f : 0.2f, run = ladder ? 0.1f : 0.29f;
+        var treads = new List<Vector3> { new(x, -0.02f, z + 0.15f) };
         for (int k = 0; k < 26; k++)
         {
             float land = ground(new Vector2(x, z - 0.2f));
             if (y - land < 0.24f) break;
             y -= Mathf.Min(rise, y - land - 0.04f);
             z -= run;
+            treads.Add(new Vector3(x, y + 0.016f, z + 0.13f));
             foreach (float off in ladder ? new[] { 0f } : new[] { -0.07f, 0.07f }) g.Tube(new[] { new Vector3(x - wide * 0.55f, y - 0.05f, z + 0.13f + off), new Vector3(x + wide * 0.55f, y - 0.05f, z + 0.13f + off) }, _ => 0.066f, 6, (_, _) => k % 2 == 0 ? Thicket : WornThicket);
         }
+        if (ladder && y < -0.6f) r.Ladder(new Vector3(x, y, z + 0.13f), new Vector3(x, 0f, -out_), wide);
         foreach (float side in new[] { -1f, 1f })
         {
             float low = ground(new Vector2(x + side * wide * 0.42f, z + 0.05f));
             g.Tube(new[] { new Vector3(x + side * wide * 0.42f, -0.14f, 0f), new Vector3(x + side * wide * 0.42f, -0.14f, -out_), new Vector3(x + side * wide * 0.42f, Mathf.Min(low, y) - 0.02f, z + 0.05f) }, _ => 0.055f, 6, (_, _) => WornThicket);
             GiantGrowth.Pad(g, new Vector3(x + side * wide * 0.42f, low, z + 0.05f), 0.2f, 7 + (int)side);
+            if (ladder || treads.Count > RopedFrom) CapGrowth.Rope(g, new Vector3(x + side * wide * 0.56f, 0.85f, 0f), new Vector3(x + side * wide * 0.56f, Mathf.Min(low, y) + 0.95f, z - 0.1f), 0.05f, 0.03f, 8, CityLooks.GreatRope);
         }
+        treads.Reverse();
+        if (treads.Count > 2) r.climbs.Add(new KitClimb(ladder ? "its ladder of poles" : "its steps", treads));
         return z;
     }
 
@@ -179,7 +185,7 @@ public static class GiantLandingKit
         var g = new Grown(r) { thrifty = true };
         int form = Form(h);
         float inset = form == 3 ? 0.55f : 0f, half = h.wide * 0.5f - 0.12f - inset * 0.5f, cx = h.wide * 0.5f + (form == 3 ? -inset * 0.5f : 0f);
-        var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves + 0.15f * U(h.seed, 1, 8811), rise = h.rise + 0.35f * U(h.seed, 2, 8811), front = 0.75f, wall = WallAt, back = h.deep - 0.05f, lip = 0.75f + 0.45f * U(h.seed, 3, 8811), droop = 0.42f + 0.16f * U(h.seed, 4, 8811), close = 0.88f, number = Mathf.Abs(h.seed) % 1000, bands = (form & 1) == 1 ? 2 : 1, rows = 11, across = 11, crest = (form & 2) == 2, patched = h.household.standing == Standing.Middle };
+        var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves + 0.15f * U(h.seed, 1, 8811), rise = h.rise + 0.35f * U(h.seed, 2, 8811), front = 0.75f, wall = WallAt, ends = h.deep - 0.75f, back = h.deep - 0.05f, lip = 0.75f + 0.45f * U(h.seed, 3, 8811), droop = 0.42f + 0.16f * U(h.seed, 4, 8811), close = 0.88f, number = Mathf.Abs(h.seed) % 1000, bands = (form & 1) == 1 ? 2 : 1, rows = 11, across = 11, crest = (form & 2) == 2, patched = h.household.standing == Standing.Middle };
         Raft(r, g, h, ground, cx - half + 0.22f, cx + half - 0.22f, 0f, h.deep - 0.9f);
         GiantGrowth.Shell(g, f);
         var shape = Shape(f, WallAt, h.deep - 0.75f, 0.36f);
@@ -221,7 +227,19 @@ public static class GiantLandingKit
         }
     }
 
-    static float StepAt(SettlementBuilding h, Func<Vector2, float> ground) => ground(new Vector2(h.wide - 0.75f, -0.5f)) >= ground(new Vector2(0.75f, -0.5f)) ? h.wide - 0.75f : 0.75f;
+    public static float OffSteps(SettlementBuilding b, Vector2 p, Func<Vector2, float> height)
+    {
+        if (b.kit is WellHouse or BrowHouse) return float.MaxValue;
+        float x = b.kit is Inn or Store ? b.wide * 0.5f : StepAt(b, CottageDress.Below(b, (u, v) => height(new Vector2(u, v))));
+        var along = Quaternion.Euler(0f, b.Turn, 0f) * Vector3.right;
+        var head = CottageDress.Corner(b) + new Vector2(along.x, along.z) * x;
+        return SettlementSums.Nearest(new[] { head, head + b.front * StepsReach }, p, out _);
+    }
+
+    const float StepsReach = 3.4f;
+    const int RopedFrom = 8;
+
+    static float StepAt(SettlementBuilding h, Func<Vector2, float> ground) => h.sideOn || ground(new Vector2(h.wide - 0.75f, -0.5f)) >= ground(new Vector2(0.75f, -0.5f)) ? h.wide - 0.75f : 0.75f;
 
     static void Hut(KitRecipe r, SettlementBuilding h, Func<Vector2, float> ground)
     {
@@ -244,7 +262,7 @@ public static class GiantLandingKit
             return new Vector3(x, Roof(z) + 0.12f + 0.16f * Mathf.Sin(Mathf.PI * u) - 0.1f * Mathf.Sin(Mathf.PI * v) + 0.03f * CapGrowth.Wave(5f * u + 7f * v, h.seed, 1, 4), z + rag);
         }
         g.shown = GrownShown.Whole;
-        GiantGrowth.Woven(g, Mat, 30, 26, 0.045f, WornWeed, CityLooks.OldWeed, within: new Vector3(cx, 0.5f, 3f));
+        GiantGrowth.Woven(g, Mat, 30, 26, 0.045f, WornWeed, CityLooks.OldWeed, within: new Vector3(cx, 0.5f, 3f), indoors: p => p.x > x0 && p.x < x1 && p.z > z0 && p.z < z1);
         for (int k = 0; k < 9; k++)
         {
             float u = 0.12f + 0.76f * U(h.seed, k, 8821), v = 0.06f + 0.5f * U(h.seed, k, 8822);
@@ -296,7 +314,7 @@ public static class GiantLandingKit
         Entered(r, s.cx, s.z0, 0.94f, 1.95f);
         int leaf = -TimberParts.FirstHinge(h.seed);
         var room = GiantRooms.Lit(r, s, 0.94f, 3.4f);
-        float x = -leaf * Mathf.Min(1.15f, 0.5f * (0.56f + s.half(s.z0)));
+        float x = -leaf * Mathf.Min(h.sideOn ? 0.92f : 1.15f, 0.5f * (0.56f + s.half(s.z0)));
         GiantGrowth.Pane(g, new Vector3(s.cx + x, 1.4f, s.z0 - 0.04f), 0.17f, CityLooks.PearlLit);
         GiantGrowth.Turns(g, new Vector3(s.cx + x, 1.4f, s.z0 - 0.03f), Vector3.forward, 0.17f, 1, 0.03f, Thicket);
         room.windows.Add((new Vector3(s.cx + x, 1.4f, s.z0 + 0.4f), 0.2f, CityLooks.PearlLit));
@@ -322,7 +340,7 @@ public static class GiantLandingKit
     {
         var g = new Grown(r) { thrifty = true };
         float cx = h.wide * 0.5f, half = cx - 0.15f, porch = 2.6f;
-        var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves, rise = h.rise, front = porch - 0.6f, wall = porch, back = h.deep - 0.05f, lip = 1.2f, droop = 0.4f, close = 0.86f, number = 77, bands = 3, rows = 15, across = 13, crest = true };
+        var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves, rise = h.rise, front = porch - 0.6f, wall = porch, ends = h.deep - 0.8f, back = h.deep - 0.05f, lip = 1.2f, droop = 0.4f, close = 0.86f, number = 77, bands = 3, rows = 15, across = 13, crest = true };
         Raft(r, g, h, ground, 0.3f, h.wide - 0.3f, 0f, h.deep - 0.9f);
         GiantGrowth.Shell(g, f);
         var shape = Shape(f, porch, h.deep - 0.8f, 0.38f);
@@ -383,8 +401,8 @@ public static class GiantLandingKit
         g.shown = GrownShown.Whole;
         foreach (float side in new[] { -1f, 1f })
         {
-            GiantGrowth.Woven(g, (u, v) => Side(side, u, v), 80, 30, 0.04f, CityLooks.OldWeed, CityLooks.DriedWeed, within: new Vector3(cx, 0.5f, 6f));
-            GiantGrowth.Woven(g, (u, v) => Side(side, u, 0.97f) - new Vector3(side * 0.12f * v, 0.6f * v, 0f), 80, 5, 0.02f, CityLooks.OldWeed, CityLooks.DriedWeed, within: new Vector3(cx, -0.3f, 6f));
+            GiantGrowth.Woven(g, (u, v) => Side(side, u, v), 80, 30, 0.04f, CityLooks.OldWeed, CityLooks.DriedWeed, within: new Vector3(cx, 0.5f, 6f), indoors: p => p.y > 0f && p.z > z0 + 0.6f && p.z < h.deep - 0.4f);
+            GiantGrowth.Woven(g, (u, v) => Side(side, u, 0.97f) - new Vector3(side * 0.12f * v, 0.6f * v, 0f), 80, 5, 0.02f, CityLooks.OldWeed, CityLooks.DriedWeed, within: new Vector3(cx, -0.3f, 6f), indoors: _ => false);
             GiantGrowth.Net(g, (u, v) => Side(side, 0.05f + 0.9f * u, 0.42f + 0.56f * v) + new Vector3(side * 0.16f, 0.12f, 0f), 20, 6, 0.022f);
         }
         GiantGrowth.Woven(g, (u, v) => { float t = Mathf.Lerp(0.002f, 0.998f, u), x = -0.42f + 0.84f * v; return Side(Mathf.Sign(x), t, Mathf.Abs(x) / (cx - 0.15f)) + new Vector3(0f, 0.05f, 0f); }, 60, 4, 0.02f);
@@ -470,16 +488,17 @@ public static class GiantLandingKit
             CapGrowth.Rope(g, On(a, 3.3f, h.eaves), On(a, 2.5f, 0.15f), 0f, 0.03f, 2);
             CapGrowth.Boulder(g, On(a, 2.5f, -0.1f), new Vector3(0.2f, 0.3f, 0.2f), 0f, k, WornWeed);
         }
-        r.Threshold(new Vector3(mid.x - 0.5f, FloorTop, 0f), new Vector3(mid.x + 0.5f, FloorTop + 1.95f, 0.45f), 0f);
-        r.Room(new Vector3(mid.x - 0.45f, FloorTop, 0.05f), new Vector3(mid.x + 0.45f, FloorTop + 1.95f, 0.7f), false);
-        r.Door(mid.x, 1.1f, 2.1f, 0f, FloorTop);
+        float lipTop = Low(-Mathf.PI * 0.5f, 4.6f) + 0.47f;
+        r.Threshold(new Vector3(mid.x - 0.5f, lipTop, 0f), new Vector3(mid.x + 0.5f, lipTop + 1.95f, 0.85f), 0f);
+        r.Room(new Vector3(mid.x - 0.45f, lipTop, 0.68f), new Vector3(mid.x + 0.45f, lipTop + 1.95f, 1.3f), false);
+        r.Door(mid.x, 1.1f, 2.1f, 0f, lipTop);
     }
 
     static void Brow(KitRecipe r, SettlementBuilding h, Func<Vector2, float> ground)
     {
         var g = new Grown(r) { thrifty = true };
         float cx = h.wide * 0.5f, half = cx - 0.55f, wall = 3f, back = h.deep - 1f;
-        var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves, rise = h.rise, front = 1.2f, wall = wall, back = h.deep - 0.1f, lip = 1.9f, droop = 0.3f, close = 0.8f, number = 41, bands = 7, rows = 35, across = 17, crest = true };
+        var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves, rise = h.rise, front = 1.2f, wall = wall, ends = back, back = h.deep - 0.1f, lip = 1.9f, droop = 0.3f, close = 0.8f, number = 41, bands = 7, rows = 35, across = 17, crest = true };
         GiantGrowth.Shell(g, f);
         Walls(r, g, f, wall, back, 0.5f, 2.6f, 2.75f, false);
         Hoop(g, f, 0.006f, 0.15f, 2.7f, 3);
@@ -508,7 +527,7 @@ public static class GiantLandingKit
         Eye(r, g, f, h);
         Entered(r, cx, wall, 2.6f, 2.68f, true);
         var shape = Shape(f, wall, back, 0.55f);
-        var room = GiantRooms.Lit(r, shape, 2.6f, 9f);
+        var room = GiantRooms.Lit(r, shape, 2.6f, 9f, false);
         GiantRooms.Hall(r, g, room, shape, 20.5f, h.eaves * 0.98f);
         foreach (float side in new[] { -1f, 1f })
         {
@@ -562,24 +581,27 @@ public static class GiantLandingKit
 
     public static void Drum(Grown g, Vector3 foot, float size)
     {
-        foreach (float s in new[] { -1f, 1f })
+        g.Handled(HandWords.Drum, () =>
         {
-            GiantGrowth.Pole(g, foot + new Vector3(s * size * 0.75f, 0f, 0.12f), foot + new Vector3(s * size * 0.62f, size * 1.55f, 0f), 0.05f * size + 0.02f, 3 + (int)s);
-            GiantGrowth.Pad(g, foot + new Vector3(s * size * 0.75f, 0f, 0.12f), 0.2f * size, 4);
-        }
-        GiantGrowth.Pole(g, foot + new Vector3(-size * 0.8f, size * 1.42f, 0f), foot + new Vector3(size * 0.8f, size * 1.42f, 0f), 0.05f * size, 2);
-        var at = foot + Vector3.up * size * 0.78f;
-        for (int k = 0; k < 4; k++)
-        {
-            float a = Round * (k + 0.5f) / 4f;
-            CapGrowth.Rope(g, at + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * size * 0.45f, foot + new Vector3(Mathf.Sign(Mathf.Cos(a)) * size * 0.68f, size * (Mathf.Sin(a) > 0f ? 1.4f : 0.2f), 0f), 0f, 0.03f, 1);
-        }
-        g.Sheet(20, 4, (i, j) =>
-        {
-            float a = Round * i / 20f, v = j / 4f;
-            return at + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * (size * 0.45f * (1f + 0.12f * Mathf.Sin(Mathf.PI * v))) + Vector3.forward * (size * 0.34f * (v - 0.5f));
-        }, (i, j) => j is 0 or 3 ? CityLooks.Dulse : i % 5 == 0 ? CityLooks.Rope : CityLooks.OldScale, true, true);
-        foreach (float s in new[] { -1f, 1f })
-            g.Sheet(20, 2, (i, j) => at + new Vector3(Mathf.Cos(Round * i / 20f), Mathf.Sin(Round * i / 20f), 0f) * (size * 0.45f * (1f - j / 2f)) + Vector3.forward * (s * size * 0.17f), (_, j) => j == 0 ? GiantGrowth.Pearl : CityLooks.HidePale, true, s > 0f);
+            foreach (float s in new[] { -1f, 1f })
+            {
+                GiantGrowth.Pole(g, foot + new Vector3(s * size * 0.75f, 0f, 0.12f), foot + new Vector3(s * size * 0.62f, size * 1.55f, 0f), 0.05f * size + 0.02f, 3 + (int)s);
+                GiantGrowth.Pad(g, foot + new Vector3(s * size * 0.75f, 0f, 0.12f), 0.2f * size, 4);
+            }
+            GiantGrowth.Pole(g, foot + new Vector3(-size * 0.8f, size * 1.42f, 0f), foot + new Vector3(size * 0.8f, size * 1.42f, 0f), 0.05f * size, 2);
+            var at = foot + Vector3.up * size * 0.78f;
+            for (int k = 0; k < 4; k++)
+            {
+                float a = Round * (k + 0.5f) / 4f;
+                CapGrowth.Rope(g, at + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * size * 0.45f, foot + new Vector3(Mathf.Sign(Mathf.Cos(a)) * size * 0.68f, size * (Mathf.Sin(a) > 0f ? 1.4f : 0.2f), 0f), 0f, 0.03f, 1);
+            }
+            g.Sheet(20, 4, (i, j) =>
+            {
+                float a = Round * i / 20f, v = j / 4f;
+                return at + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * (size * 0.45f * (1f + 0.12f * Mathf.Sin(Mathf.PI * v))) + Vector3.forward * (size * 0.34f * (v - 0.5f));
+            }, (i, j) => j is 0 or 3 ? CityLooks.Dulse : i % 5 == 0 ? CityLooks.Rope : CityLooks.OldScale, true, true);
+            foreach (float s in new[] { -1f, 1f })
+                g.Sheet(20, 2, (i, j) => at + new Vector3(Mathf.Cos(Round * i / 20f), Mathf.Sin(Round * i / 20f), 0f) * (size * 0.45f * (1f - j / 2f)) + Vector3.forward * (s * size * 0.17f), (_, j) => j == 0 ? GiantGrowth.Pearl : CityLooks.HidePale, true, s > 0f);
+        });
     }
 }

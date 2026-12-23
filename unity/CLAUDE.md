@@ -52,11 +52,13 @@ beside this file.
 | `Scripts/Games/` | the games played with friends: the game post's round, the race, hide and seek, the sandcastle contest, tug of war, echo, the throw, the shy; an assembly of its own, `Boat.Games` (R17) | `Assets/Boat/Scripts/Games/CLAUDE.md` |
 | `Scripts/Talk/` | people who speak: who they are, how talk starts and ends with no button, their lines in their city's voice, asks said aloud, the way (D50); their households, trades and days hour by hour with reasons, and the asks their needs make (K31); an assembly of its own, `Boat.Talk` (R17) | `Assets/Boat/Scripts/Talk/CLAUDE.md` |
 | `Scripts/Life/` | birds, fish, the reef's growth; `Boat.Life` (R20) | `Assets/Boat/Scripts/Life/CLAUDE.md` |
+| `Scripts/Legend/` | the three creatures of legend that are met (K43 to K45): the giant bird's shadow, the one island's dinosaurs, the unicorn's tracks, as plain sums; an assembly of its own, `Boat.Legend`; the dinosaurs drawn, heard and hunting in play by `Drawn/` (`Boat.LegendDrawn`, `-dinosaurs`, off), the other two not yet | `Assets/Boat/Scripts/Legend/CLAUDE.md` |
 | `Scripts/Look/` | shapes and textures from numbers, the birds' and fish's kinds; `Boat.Look` (R20; the players' body is in `Play/`) | `Assets/Boat/Scripts/Look/CLAUDE.md` |
 | `Scripts/Sound/` | every sound, made from numbers: `Boat.Sound` (R22; its meter is `Measure/SoundMeter`) | `Assets/Boat/Scripts/Sound/CLAUDE.md` |
 | `Scripts/Net/` | playing together, the voices: `Boat.Net` (R23), sealed, the game reaching it only through its faces (`Peers`, `IMate`, `Shared`, `ISharedBoat`); the two-player runs in `Runs/` (`Boat.NetRuns`), each registered by its flag | `Assets/Boat/Scripts/Net/CLAUDE.md`, `Assets/Boat/Scripts/Net/Runs/CLAUDE.md` |
 | `Analyzers/` | the game's own Roslyn analyzers (R17): `Boat.Checks.dll`, built from `../tools/analyzers/`, checking the `Boat.*` assemblies, each of which references `Boat.Analyzers` | `Assets/Boat/Analyzers/CLAUDE.md`, `../tools/CLAUDE.md`, "The analyzers" |
 | `Scripts/Meteor/` | a meteor cast in play: its aim, fall, splash, steam, ring wave and blow (D41), over `Scripts/Strike/`; the rogue wave (X23) and the lightning bolt (X24); the charms and the charm shelves, boards with pegs (X22) | `Assets/Boat/Scripts/Meteor/CLAUDE.md` |
+| `Scripts/People/` | what makes a person's body alive as plain sums (#149): the mouth, blinks, breath, eyes, looks, moves, what a body says by itself, people from numbers; `Boat.People`, its files in `Assets/Boat/People/` | `Assets/Boat/Scripts/People/CLAUDE.md` |
 | `Scripts/Strike/` | a cast's strike as plain sums: where a meteor lands, its ring wave, a bolt, a rogue wave (D41); `Boat.Strike` (R23), a leaf that names nothing of the game | `Assets/Boat/Scripts/Strike/CLAUDE.md` |
 | `Scripts/<Module>/Shaders/` | every module's shaders in its own folder (R25; the chart in the hand's `Scripts/Play/Shaders/ChartSheet.shader`) | the module's file |
 | `Editor/` | the Editor's own code, `Boat.Editor` (R24): `SailingTestBuilder` (**Boat > Build Sailing Test**), which lays the scene parts each module keeps in its own `Editor` folder (R02; a cut module's join `Boat.Parts`, `Editor/Parts/`, by an `.asmref`, R25), the build, the sound's checks; its tests `Boat.Tests` (`Editor/Tests/`). Nothing of ours is left in `Assembly-CSharp` | `docs/editor-driving.md`, `Assets/Boat/Editor/CLAUDE.md`, `Assets/Boat/Editor/Parts/CLAUDE.md` |
@@ -74,6 +76,9 @@ node tools/work/lint.mjs             # ends "no errors"
 node tools/check/tour.mjs [quick]     # the scripted run against this machine's kept numbers
 node tools/make/build.mjs; node tools/make/net.mjs <folder> 60   # the build starts, two players
 ```
+
+With no Unity on the machine, or none open: `node tools/check/unity-compile.mjs` compiles all of it as Unity does (the
+Editor, a Windows and a Mac player), and `--shaders` every shader too; run it before a push that touches `unity/`.
 
 Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
 

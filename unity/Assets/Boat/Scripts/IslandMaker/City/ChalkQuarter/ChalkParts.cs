@@ -432,33 +432,11 @@ public static class ChalkParts
         TwoSided(g, folds, 2, P, look);
     }
 
-    public static void Sack(KitRecipe r, Vector3 at, float wide, float high, float deep, string look, float turn, int seed)
-    {
-        var g = new Grown(r) { shown = GrownShown.Whole, at = at, turn = Quaternion.Euler(0f, turn, 0f), within = r.Within };
-        g.Sheet(8, 4, (i, j) =>
-        {
-            float a = 6.283f * i / 8f + 0.39f, t = j / 4f, s = j == 0 ? 0.72f : j == 4 ? 0.05f : 1f + 0.08f * Mathf.Sin(3f * a + seed);
-            return new Vector3(Mathf.Cos(a) * wide * 0.62f * s, high * (j == 4 ? 1f : t * 1.12f), Mathf.Sin(a) * deep * 0.62f * s);
-        }, (_, _) => look, true);
-        r.Begin(KitPart.Tub, look);
-        r.Add(SolidShape.Box, look, at + Vector3.up * high * 0.42f, new Vector3(wide * 0.8f, high * 0.8f, deep * 0.8f), Quaternion.Euler(0f, turn, 0f));
-    }
+    public static void Sack(KitRecipe r, Vector3 at, float wide, float high, float deep, string look, float turn, int seed) => SmallThings.Sack(new Grown(r) { shown = GrownShown.Whole, within = r.Within }, at, wide * 1.24f, deep * 1.24f, high, look, CityLooks.Rope, turn, seed);
 
-    public static void Barrel(KitRecipe r, Vector3 foot, float wide, float high, string look = Oak)
-    {
-        r.Begin(KitPart.Tub, look);
-        r.Add(SolidShape.Round, look, foot + Vector3.up * high * 0.5f, new Vector3(wide * 0.86f, high, wide * 0.86f), Quaternion.identity);
-        r.Add(SolidShape.Round, look, foot + Vector3.up * high * 0.5f, new Vector3(wide, high * 0.5f, wide), Quaternion.identity);
-        foreach (float t in new[] { 0.2f, 0.8f }) r.Add(SolidShape.Round, Iron, foot + Vector3.up * high * t, new Vector3(wide * 0.97f, high * 0.06f, wide * 0.97f), Quaternion.identity);
-    }
+    public static void Barrel(KitRecipe r, Vector3 foot, float wide, float high, string look = Oak) => SmallThings.Barrel(new Grown(r) { shown = GrownShown.Whole, within = r.Within }, foot, wide, high, look, Iron);
 
-    public static void Basket(KitRecipe r, Vector3 foot, float wide, float high, string full = null)
-    {
-        r.Begin(KitPart.Tub, Ash);
-        r.Add(SolidShape.Round, Ash, foot + Vector3.up * high * 0.5f, new Vector3(wide, high, wide), Quaternion.identity);
-        r.Add(SolidShape.Round, DarkOak, foot + Vector3.up * high * 0.93f, new Vector3(wide * 1.07f, high * 0.14f, wide * 1.07f), Quaternion.identity);
-        if (full != null) r.Add(SolidShape.Dome, full, foot + Vector3.up * high * 1.08f, new Vector3(wide * 0.92f, high * 0.4f, wide * 0.92f), Quaternion.identity);
-    }
+    public static void Basket(KitRecipe r, Vector3 foot, float wide, float high, string full = null) => r.Handled(wide < HandWords.CarriedMost ? HandWords.Basket : null, () => SmallThings.Basket(new Grown(r) { shown = GrownShown.Whole, within = r.Within }, foot, wide, high, Ash, DarkOak, full));
 
     public static void TwoSided(Grown g, int across, int along, Func<int, int, Vector3> point, string look, float thick = 0.04f)
     {
@@ -495,6 +473,7 @@ public static class ChalkParts
 
     public static float Flight(KitRecipe r, Vector3 foot, Vector3 head, float wide, string tread = Oak, string side = DarkOak, bool solid = false, float thick = 0.06f)
     {
+        r.ladders.Add((foot, head, wide));
         r.Begin(KitPart.Stair, tread);
         float rise = head.y - foot.y;
         int n = Mathf.Max(2, Mathf.CeilToInt(rise / 0.205f));

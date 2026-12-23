@@ -16,8 +16,8 @@ from its needs and is fixed by the seed, the hour and the clock.
 - `BirdKind`: a kind's numbers (tern, booby, frigatebird).
 - `Colony`: where a bird of an island's colony should be and what it is doing,
   pure arithmetic (`Colony.At`).
-- `Birds`: bodies for the birds near the view: flocking, dives, the
-  frigatebird's chase; drawn many at a time (`Bird.shader`, each with its own
+- `Flocks` (core): bodies for the birds near the view: flocking, dives, the
+  frigatebird's chase. `Birds` steps them and draws them, many at a time (`Bird.shader`, each with its own
   wing beat). `BirdShape` (`Look/`): a bird as a few faces.
 - **The day's round fits a day of any length (B51):**
   - no flight out or home longer than `Colony.FlightHours` (2.5 hours of the
@@ -38,7 +38,7 @@ from its needs and is fixed by the seed, the hour and the clock.
 - **A flock's frame is cheap (B489):** the colony's shared sums (its fishing ground and its hunter's alarm) are worked
   out once a flock a frame (`Colony.Now`) and handed to `At`, every bird where it was (`core/Tests.Life/ColonySharedSumsTests.cs`
   holds the sums of before); a flying bird keeps apart from at most five of its colony (`Colony.Neighbour`), not all of
-  it; and a bird not drawn is worked out only every 8th frame, staggered by bird (`Birds.UnseenEvery`).
+  it; and a bird not drawn is worked out only every 8th frame, staggered by bird (`Flocks.UnseenEvery`), as is one asleep on its perch.
 - **The alarm's circles fly over the hill and the trees (#1590):** a hunted roost's rings are 10 to 38 m wide, each at
   least a tree's height over the highest ground within it (`Colony.RingsOverTheTrees`, worked out once with the colony,
   across the cores; `Treetops` by what grows there: palms, the grown home's forest, a made island's canopy), and a bird
@@ -48,12 +48,50 @@ from its needs and is fixed by the seed, the hour and the clock.
   hunts lies more than 100 m from there (the grown home, 427 m), over that roost, half as wide, and by the highest
   ground under its circle, not the island's peak (`Colony.PatrolBy`). `core/Tests.Life/HawkOverTheRoostTests.cs` flies its
   body as `Birds` does: on 20 seeds it comes within 10 m of the grown home's roost at every stoop (407 m off before).
+- **A colony hushed (K43):** `Colony.Now(..., hush)` with a `ColonyHush` (three moments on the world's clock: silent, flat,
+  rises) has every bird that was within reach of its place come down (`BirdDoing.Silent`), lie there (`Flat`) and rise again;
+  one far out over the fish goes on. It beats the hunter's alarm, a storm's shelter beats it. Nothing in play hands one in
+  yet; when it does, `WorldSound` must let no `Silent` or `Flat` bird cry.
+- **At dusk every bird reaches its perch (#1673):** two birds both come home to sit do not push each other, a sleeping
+  frigatebird or hawk frightens nobody, and a perch within the two birds' half spans of a bigger bird's is given up for
+  a free one (`Colony.Taken`). No body is under the ground: `Flocks` climbs over what lies 1.5 s ahead and never sinks
+  below 1.2 m over the ground under it (`GroundBelow`: the island's height at the corners of 4 m squares, each asked once;
+  the plan's own height for a bird landing on a steep place). The colony's places (`Colony.At`) still pass through hills;
+  only the bodies go over. `core/Tests.Life/RoostAtNightTests.cs` flies seeds 1 to 5 from 17:30 to 6:00; the picture:
+  `docs/research/terns-on-their-perches/`.
 - Their cries: `../Sound/CLAUDE.md`.
 
 Check:
 `unity command script eval --result-only -- --code 'return BirdTests.Report();'`
 prints, at days of 20 and 48 minutes, each kind's share away at 7:00, noon and
 17:00 and home at 18:30, and the largest step any bird's place takes.
+
+## The animals ashore (#246, `-animals-ashore`, off; wants `-island-plants`)
+
+Twelve kinds on the ten planted kinds of island (`Ashore/`, plain, in the core; bodies in `../Look/Ashore*.cs`).
+
+- **Which:** `AshoreTable.Of(biome)`: each kind that may live there, its share and the least island it needs; `Tells`: its
+  sign, how it is learnt and the sound it is to have. `AshoreLife` settles them round the landing first, then the view and the
+  other shores of an island over 200 and 450 m; at least two kinds, three from 100 m. Frogs and fireflies wherever there is
+  fresh water and nowhere else.
+- **Where:** `AshoreHerd.Place(k, clock, now, gone)`, a sum of the seed, the hour and the clock. `AshoreTrail` is a walking
+  herd's line and day (stops in hours, walks between at its own pace, so it fits a day of any length; made again if the pace
+  changes); a goat's line is `AshoreGround.Easiest`. Each animal is one closed line: never add a branch that switches lines
+  in mid air (`AshoreLifeTests.NoneJumpsInAWholeDay` walks a whole day at 0.1 s).
+- **Fleeing:** `gone`, how far along its one line to safety, stepped four times a second of the world's clock from
+  `AshoreTrack` (each of the crew's places for 64 s; stillness counts 0.45, a run 1.7). It heads for a target that depends on
+  the distance smoothly and forgets how it began, so two machines agree without a message: with the crew 0.2 s late and 0.2 m
+  off, 9 in 10 within 0.6 m and 99 in 100 within 2 m (seals and deer 3 m), a taking gull once 9 m
+  (`TwoMachinesHoldNearlyTheSameAnimals` prints it a kind).
+- **The hush:** `AshoreHush` in `AshoreNow.hushes`; every singer asks it (`Voice`, `Quiet`). Nothing makes one yet: the hunters
+  will. `Voice(k, now, alert)` is 0 to 1 for the sound to play; nothing plays it yet.
+- **The hand:** `AshoreHeld`, `AshoreLife.Told`: a crab lifted or nipping, the roped goat led, an egg and its goose. Only
+  taking and letting go are sent (`ISharedWorld.AnimalHand`), by `../Play/AnimalsAtHand`. A fish let lie ashore draws the
+  gulls (`AshoreNow.food`).
+- **Drawn:** `AshoreAnimals` steps, poses and writes all of an island's animals into one mesh on `LowWork` and draws it the
+  frame it is done (one draw and its shadow); the crew, hands and deeds go in on the main thread between two such jobs, never during one. The
+  scene part must be built again once for its material (`Materials/Ashore.mat`), or a build has no shader for it.
+- **Seen without Unity:** `../../../../../tools/ashore-bench/README.md`, `--animals`; `ashorelaid.dll life <seed>:<key>` counts.
 
 ## Fish
 
@@ -200,3 +238,17 @@ its last test prints a day's fishing from a raft as a table).
   of its weight keeps it; `Chill(from, to)` is time on ice, which counts for a quarter (`IceKeeps`, W24).
 - The game's half, once it uses these, reports a landed fish as a deed (`Deed(DeedKind.Caught, kind.name, ...)`): life does not use the
   goals module.
+
+## Whales (`-whales`, off, #1502)
+
+`Whales/`, plain but for `Whales` itself: `WhaleRoads` (the roads, who is on them and when), `WhaleGroup`, `WhaleRound` (190 s: four breaths,
+the deep dive), `WhaleVisit` (turning aside to a boat, by sightings), `WhalePose` (her backbone at a moment), `WhaleShape` (her body), `WhaleWater`
+and `WhaleWave` (what she does to the sea, drawn and felt), `WhaleDrops` (breath and tail water, moved in the shader), `WhaleFollowers`, `WhaleSaid`.
+Shaders: `Whale.shader`, `WhaleSkin.hlsl` (hangs `WhaleShape`'s points on the joints), `WhaleSpout.shader`. What it looks like, how often, what it
+costs: `docs/design/studies/whale-met/README.md`. Tests: `core/Tests.Life/WhalesTests.cs`; pictures: `tools/sea-bench/whale.mjs`.
+
+- **A whale is a sum of the seed, the clock and the sightings:** never step her. The keeper asks `WhaleVisit.Would` as a round begins and sends each
+  sighting (`Shared.Send.WhaleTurned`); a machine that hears them late draws her within half a metre after `Eases`.
+- **Gotchas:** her places are the world's, the water she hands over the scene's (`WhaleWater.origin`). `WhaleWater`'s numbers are said again in
+  `SeaWhale.hlsl`, `WhaleShape`'s shoulder in `WhaleSkin.hlsl`: change both. `Whales` is laid by `Editor/LifePart.cs`, so the scene must be built again
+  before the switch does anything.

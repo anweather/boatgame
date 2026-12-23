@@ -40,12 +40,34 @@ public static class ThingPieces
     public static void Put(KitRecipe r, ThingRecipe t, Vector3 at, Quaternion turn, string kept = "")
     {
         r.Begin(KitPart.Floor, CityLooks.OldPlank + kept);
-        foreach (var p in t.parts)
+        r.Handled(Taken(t.kind), () =>
         {
-            string look = Look(p);
-            r.Add(Shape(p.shape), look == CityLooks.Ember ? look : look + kept, at + turn * p.at, p.size, turn * p.turn);
-        }
+            foreach (var p in t.parts)
+            {
+                string look = Look(p);
+                r.Add(Shape(p.shape), look == CityLooks.Ember ? look : look + kept, at + turn * p.at, p.size, turn * p.turn);
+            }
+        });
+        Rested(r, t, at, turn);
     }
+
+    static string Taken(ThingKind kind) => kind switch
+    {
+        ThingKind.NetFloat => HandWords.Float,
+        ThingKind.FishBasket or ThingKind.Basket => HandWords.Basket,
+        ThingKind.CarvedBowl => HandWords.Cup,
+        _ => null,
+    };
+
+    static void Rested(KitRecipe r, ThingRecipe t, Vector3 at, Quaternion turn)
+    {
+        float faces = KitRest.Bearing(turn);
+        string piece = ThingKinds.Words(t.kind);
+        if (t.kind == ThingKind.BoxBed) r.rests.Add(new KitRest(at + turn * (Vector3.up * BedHigh), faces + 90f, RestPose.Lying, 1, piece));
+        else if (t.HasSeat) r.rests.Add(new KitRest(at + turn * (Vector3.up * t.seat), faces, RestPose.Seat, t.kind == ThingKind.Bench ? 2 : 1, piece));
+    }
+
+    public const float BedHigh = 0.5f;
 
     public const float SootReach = 1.5f, PartitionBoard = 0.24f;
 

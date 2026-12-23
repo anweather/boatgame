@@ -4,17 +4,80 @@ The great cities as the game has them (R21): the cities in the sailing world (`C
 raised, the sail-in jump), the city's boats (`CityBoats`), its doors and rooms shown (`CityIndoors`, `CityIndoorsShown`), its
 lit windows (`CityWindowsShown`), its people's face (`CityPeopleFace`), the talk's towns (`TalkTowns`), where the views stand
 in its scene (`CityViews`), the one file where the city's faces are filled (`CityFacesFilled`), and the starting village laid and drawn on the home island (C149:
-`HomeVillageLaid`, `HomeVillageDrawn`, `HomeVillageLetGo`; #1556: `TalkTowns.Home`, `TalkTownsHome.cs`, the village as the talk's town with its 24 people). Not its look (`../Look/`),
+`HomeVillageLaid`, `HomeVillageDrawn`, `HomeVillageLetGo`; #1556: `TalkTowns.Home`, `TalkTownsHome.cs`, the village as the talk's town with its 24 people;
+#149: the 24 alive, `HomeCast` who is who, `HomePosts` a row a place, `HomeVillageAlive` their day joined; #1153: `HomeStormFolk` the 24 through the hour before a storm and the hours after, `HomeStormComes` which storm; `CapCast` the town in the caps; drawn behind `-people` by
+`VillagePeople`, `VillagerShown` and `VillageCrowd`, and only where the made village stands: `docs/design/studies/149-villages-alive/README.md`; the home village made again,
+behind `-home-village-made`: `HomeVillageMadeShown` draws it from its recipes over the old houses' unseen walls and floors, `HomeVillageLamps` its gourd lamps, `HomeVillageLaid.Made` which plan is laid: `docs/design/studies/home-village-made/README.md`;
+#1571: the near isle and its village in play behind `-near-isle`: `NearIsleInWorld`, `NearIsleMade`, `NearVillageShown`, `NearPeople`,
+`NearVillageAlive`, `NearCast`, `NearDays`: `unity/docs/islands-and-land.md`, "The near isle in play"; `NearIsleGround` is the kit bench's; and making way for the players behind `-people-make-way`, never compiled either:
+`TownWayGround`, `CapTownAlive`, `CapFolkWay`, `WayPlayersNear`, `CapTownMakeWay`: `docs/design/studies/149-make-way/README.md`;
+the ordinary islands' homes in play behind `-island-homes`: `HomesInWorld`, `SmallPlaceShown` (any small place drawn and stood on), `SmallPlaceSmokes`,
+`HomesPeople` living `HomesAlive` with `HomesCast`, `HomesTalk` what they say: `unity/docs/islands-and-land.md`, "The ordinary islands' homes in play"). Not its look (`../Look/`),
 its faces (`../Faces/`), its own scene (`../Scene/`) or its measurers (`../../Measure/`: `CityWalk`, `CityVisit`, `CityChecks`, `PassageHelm`, in `Boat.Measure`).
 
 - **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Paths`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `IslandMaker`, `Boats`,
-  `Talk`, `Goals`, `BoatPlan`, `CityKindFaces`, `CityKinds`, `CityLook`, `CityFaces`, `CityScene`, `MadeIslands`, `Kit`, `KitDrawn`; no package (its `.asmdef`, held to
+  `Talk`, `Goals`, `BoatPlan`, `CityKindFaces`, `CityKinds`, `CityLook`, `CityFaces`, `CityScene`, `MadeIslands`, `Kit`, `KitDrawn`, `People`; no package (its `.asmdef`, held to
   `tools/work/modules.txt` by the lint). It names nothing of the game's assembly (0 upward crossings).
-- **Shaders:** `Shaders/`: `DoorwayDark`, `CityWindows`, `FarLights`, `PersonFade` (the city's scene draws with them too,
+- **Shaders:** `Shaders/`: `DoorwayDark`, `CityWindows`, `FarLights`, `PersonFade`, `CrowdPerson` (#149, the crowd's baked bodies) (the city's scene draws with them too,
   found by name), and the test grounds' `TestGround`, `TestGroundWater` (`TestGroundSurface.hlsl`). **Tests:** the city's core tests are the island maker's (`core/Tests.Islandmaker/`), `CityBlocksTests`
   among them (the look's Unity tests until #1548); its own, `Tests/` (`Boat.City.Tests`): `CityBoatsTests` (B423). **Scene parts:** `../Editor/`: `CitiesPart`,
-  `CityPart`, `TestGroundPart`, in `Boat.Parts` by `../Editor/Boat.Parts.asmref` (the workbench's, `WorkbenchPart`, is the kit's, `../../Kit/Editor/`) (`CityPart` stands the player by the land's
+  `CityPart`, `TestGroundPart`, `VillagePeoplePart`, in `Boat.Parts` by `../Editor/Boat.Parts.asmref` (the workbench's, `WorkbenchPart`, is the kit's, `../../Kit/Editor/`) (`CityPart` stands the player by the land's
   crew face, `ILandCrew`).
+- **A start near the Evening Door:** `SailToTheDoor` (`-door-start` with `-evening-door-rock`, and the Debug page's row "Sail to the Evening Door"): the ship 1,500 m west of the
+  Door's middle under sail, a fair afternoon and its wind held, the hour `-start-hour` names told there and not at home.
+- **The crew's ship at the cities:** `ShipAtCities` (`-ship-made`): the keepsake of a city she lies still at, and the pieces of her paid for on its yard's
+  slip (`../../Boats/CLAUDE.md`, "The ship made as a home").
 - **Prove a change:** the lint, `node tools/make/compile.mjs build`, `node tools/measure/city/visit.mjs <folder> --sail-in
   bone:13`, `node tools/measure/city/city.mjs`.
 - **Doc:** `../CLAUDE.md`.
+
+## A village in all weathers (`-village-weather`, off; compiled, never seen in Unity)
+
+- **One word for five things:** it turns on `-people-make-way`, `-towns-in-the-rain`, `-town-sound` and `-trodden-ground` too, and is a part of `-all-new`. Study and pictures:
+  `docs/design/studies/village-weather/README.md`. Home needs `-home-village-made -people`; the near isle and the ordinary islands' homes take it with their own switches.
+- **Plain, on a worker with the day** (`VillageDay.Lay`): `VillageSky` reads the day's showers and fogs ahead (the seed's, so nothing is sent), `VillageRain` and `VillageFog` lay them into
+  the people's stays by `VillageLaying`, and last `People/NoneThrough` parts whoever would stand in anybody. What a village has of its own (roofs, who does what, who watches in fog) are `LiveVillage`'s virtuals.
+- **Before a storm:** `VillageStormWatch` asks each 20 s which storm is due; the day is laid again with it (`HomeStormFolk`). `HomeStormGrips` and `HomeStormHands`: a crew's own hand on a rope or a canoe's side,
+  by `Crews.Here` as at the dock's bell. The boats go at their people's pace whether helped or not, so every machine sees the same haul; the help and its thanks are this machine's own.
+- **Drawn:** `HomeVillageParts` says which pieces a shower changes (3: they always stand alone) and which only a storm does (30 more: joined in two meshes until one is due). `HomeVillageWeatherShown` makes
+  a changed piece again on a worker and stands one a frame. `VillageWet` and `VillageWetShown` wet one village at a time, the one this eye is in.
+- **Heard:** `HomeVillageHeard` writes the home village's list of sounds as the caps' is written, for `Sound/TownHearing`.
+- **Prove a change:** `VillageWeatherTests`, `HomeVillageHeardTests`, `BeforeTheStormTests` (`core/Tests.Integration.Islands`); `village-weather shower|through|spells|cost` of `core/Islands`; the bench's `--weather`.
+- **Gotcha:** `HomeVillageLaid.PlanOf` lays the old houses unless `HomeVillageLaid.Made` is set: a test or a tool of the made village sets it first, and puts it back.
+
+## The village talks (#1567, `-talk` with `-people`; off by default, not compiled by Unity yet)
+
+- **Who decides:** the host, five times a second (`VillageTalk`): `Talk/TalkRound` picks whom a raised hand is meant for and what is said, and
+  gives `TalkSent`s: who, to whom, what kind, what about, read or not, when. Only those are sent (`Shared.Send.Talk`, `Net/TalkPacked`).
+- **What each machine shows** from them: `TalkShown` (who stands and turns, `People/LivePause`; what body and face do; the mouth by the murmur's
+  beats; the words for this player alone), `WordsLaid`, `WordsRoom` and `WordsShown` (below), `TalkHum` (the line as notes and
+  the person's mouth, to `World/Hums`, heard by `Sound/HumsHeard`).
+- **Put down or not:** `TalkShown.KeepsAt`: a pot, fish on the fire, the loom and anything done sitting go on; the rest waits.
+- **Gotchas:** a leave-taking is still being said when the talk has ended, so ask `Speaking`, not `Talks`. A walker's own time is held, never their place.
+- **Left open:** asks and tokens (`Talker.ask`, `Hearer.tookToken`; their half in play is #1560), news of other places (`Talker.news`), thanks (said only for an ask done).
+- **Prove a change:** `core/Tests.Islandmaker/TalkRoundTests`, `core/Tests.Integration.Islands/HomeVillageTalksTests`, `core/Tests.People/LivePauseTests`,
+  `core/Tests.Sound/HumMadeTests`; `dotnet run --project core/SoundRender -c Release -- murmurs <folder>` for the ear.
+
+## The old song kept by people (behind `-song-in-pieces`, in `-all-new`)
+
+`docs/design/studies/song-kept-by-people.md` says what it is and shows it. `SongInPlay` finds the five cities on a worker, looks at the
+crew, lets `SongKeeping` (Goals) decide on the deciding machine and tells the rest. `VillageSings` and `FireSung` are the home
+village's people at the fire; `SingersShown` and `SingersAlive` the singers on a quay, by the gangway, aboard and at home;
+`SongQuays` where on a quay they sit; `HomeGuests` where each lives and works at home; `GuestThings` and `GuestThingsShown` what
+they brought; `SongWay` their words of the way. With the switch off none of it is made. Tests: `FireSungTests`,
+`HomeGuestsTests`, `SingersAliveTests` (`core/Tests.Integration.Islands`). A picture without Unity: `BENCH_SONG`
+(`tools/kit-bench/README.md`).
+
+## Words that stand out and are never hidden (D50, 2026-12-23; compiled, never seen in Unity)
+
+- **The sums, plain:** `WordsLaid` (a capital 2.6 to 5 in a hundred of the picture's height, rows, when a word comes, how long a line stays, how dark the glow
+  must be), `WordsRoom` (where a line stands: on no face, no other line, inside the picture, kept for the whole line), `WordsCloth` (ten peoples' weaves,
+  the unrolling, the wind), `SpecialMoments` (the one place that says which moments are on a cloth: once in ten minutes, never two at once).
+- **Drawn over the finished picture:** `WordsShown` lays meshes in the eye's space into `Sky/OverPicture`, a pass after the post-processing that is put in only
+  while something is said; it first makes two small pictures of the brightest that is behind, from which `Shaders/WordsInAir.shader` takes the glow.
+- **Faces:** whoever draws people that talk says where their faces are (`World/FacesNear`); `VillagePeople` does. Friends' come from `Crews.Shared`.
+- **Letters:** `Assets/Resources/Lettering/<a voice's id>.ttf`, made by `tools/words/letters.py`; `CREDITS.md` and each licence beside them.
+- **The player's settings:** `Settings.WordsSize`, `WordsGlow`, `WordsUnder` (drawn by the menu's `WordsUnderShown`).
+- **An arm's length:** `World/SolidFolk` bends the player's step (75 cm from a face with room, 46 from middle to middle with none, through at the last);
+  `Scene/FolkSolid` tells it a kept town's people; `VillagerShown` leaves out a head the eye is in. The kept towns' people cannot step back: one mesh.
+- **Prove a change:** `WordsInAirTests`, `WalkedUpToTests` (`core/Tests.Integration.Islands`), `SolidFolkTests` (`core/Tests.World`).

@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 public class BoatStandIns : MonoBehaviour
 {
     public const string Named = "Stand-ins", OffFlag = "-no-boat-standins";
-    public const float LookEvery = 0.25f, CountEvery = 1f, SmallestPart = 0.5f, YawStep = 4f, SetStep = 0.1f, FarFrom = 0.97f, Below = 0.999f;
+    public const float LookEvery = 0.25f, CountEvery = 1f, SmallestPart = 0.5f, YawStep = 4f, SetStep = 0.1f, FarFrom = 0.97f, Below = 0.999f, MadeShipWholeTo = 450f;
     public const int PaletteSize = 64, MeanSide = 16;
 
     public static bool Off = CommandLine.Has(OffFlag);
@@ -216,11 +216,15 @@ public class BoatStandIns : MonoBehaviour
         var turn = Quaternion.Inverse(transform.rotation) * b.transform.rotation;
         if (b.GetComponent<ShipLook>() != null)
         {
-            var paint = new BoatLevels.Paints { hull = Kit(KitLook.Tarred, false), wet = Kit(KitLook.Tarred, true), deck = Kit(KitLook.WornPlank, false), waterline = ShipPlan.Waterline };
+            bool made = ShipMade.On;
+            int Look(string look) => PaintOf(KitDrawn.Material(look));
+            int Rigged(KitLook l) => !made ? Kit(l, false) : l == KitLook.Pole ? Look(CityLooks.Pole) : l == KitLook.Sail ? Look(CityLooks.ShipCanvas) : l == KitLook.Tarred ? Look(CityLooks.ShipGrey) : l is KitLook.WornPlank or KitLook.FreshPlank ? Look(CityLooks.ShipGrey) : Kit(l, false);
+            var paint = made ? new BoatLevels.Paints { hull = Look(CityLooks.ShipOak), wet = Look(CityLooks.ShipTar), deck = Look(CityLooks.ShipTrodden), waterline = ShipPlan.Waterline }
+                : new BoatLevels.Paints { hull = Kit(KitLook.Tarred, false), wet = Kit(KitLook.Tarred, true), deck = Kit(KitLook.WornPlank, false), waterline = ShipPlan.Waterline };
             BoatLevels.ShipHull(plain, true, paint);
             BoatLevels.ShipHull(block, false, paint);
-            BoatLevels.ShipRig(plain, true, l => Kit(l, false), m => Furled(b, m));
-            BoatLevels.ShipRig(block, false, l => Kit(l, false), m => Furled(b, m));
+            BoatLevels.ShipRig(plain, true, Rigged, m => Furled(b, m));
+            BoatLevels.ShipRig(block, false, Rigged, m => Furled(b, m));
             return;
         }
         var d = b.design;
@@ -298,7 +302,7 @@ public class BoatStandIns : MonoBehaviour
         if (Mathf.Abs(fov - keptFov) < 0.5f && Mathf.Abs(bias - keptBias) < 0.01f) return;
         keptFov = fov;
         keptBias = bias;
-        float wholeTo = BoatLevels.Share(size, BoatLevels.WholeTo, fov, bias);
+        float wholeTo = BoatLevels.Share(size, boat.design.wheel && ShipMade.On ? MadeShipWholeTo : BoatLevels.WholeTo, fov, bias);
         float plainTo = Mathf.Min(BoatLevels.Share(size, BoatLevels.PlainTo, fov, bias), wholeTo * Below);
         float blockTo = Mathf.Min(BoatLevels.Share(size, BoatLevels.BlockTo, fov, bias), plainTo * Below);
         group.SetLODs(new[]

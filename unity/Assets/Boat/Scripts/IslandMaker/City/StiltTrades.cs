@@ -559,10 +559,13 @@ public static class StiltTrades
         {
             case Form.Heron: StiltParts.Heron(r, c, 0.46f, 70f, o.look); break;
             case Form.Float:
-                r.Add(SolidShape.Dome, o.look, c + Vector3.up * 0.16f, V(0.24f, 0.12f, 0.24f), Quaternion.identity);
-                r.Add(SolidShape.Dome, o.look, c + Vector3.up * 0.05f, V(0.24f, 0.1f, 0.24f), Quaternion.Euler(180f, 0f, 0f));
-                StiltThings.Disc(r, Rope, c + Vector3.up * 0.09f, 0.255f, 0.025f);
-                Bar(r, Rope, c + Vector3.up * 0.22f, c + Vector3.up * 0.3f, 0.02f);
+                r.Handled(o.said.Contains("net float") ? HandWords.Float : null, () =>
+                {
+                    r.Add(SolidShape.Dome, o.look, c + Vector3.up * 0.16f, V(0.24f, 0.12f, 0.24f), Quaternion.identity);
+                    r.Add(SolidShape.Dome, o.look, c + Vector3.up * 0.05f, V(0.24f, 0.1f, 0.24f), Quaternion.Euler(180f, 0f, 0f));
+                    StiltThings.Disc(r, Rope, c + Vector3.up * 0.09f, 0.255f, 0.025f);
+                    Bar(r, Rope, c + Vector3.up * 0.22f, c + Vector3.up * 0.3f, 0.02f);
+                });
                 break;
             case Form.Stone: r.Add(SolidShape.Dome, o.look, c + Vector3.up * 0.09f, V(0.28f, 0.2f, 0.18f), Quaternion.Euler(0f, 25f, 6f)); break;
             case Form.Tail:
@@ -574,9 +577,12 @@ public static class StiltTrades
                 }
                 break;
             case Form.Drum:
-                StiltThings.Disc(r, o.look, c, 0.27f, 0.2f);
-                StiltThings.Disc(r, CityLooks.Linen, c + Vector3.up * 0.2f, 0.28f, 0.02f);
-                for (int k = 0; k < 8; k++) Bar(r, Rope, c + V(0.137f * Mathf.Cos(0.785f * k), 0.02f, 0.137f * Mathf.Sin(0.785f * k)), c + V(0.137f * Mathf.Cos(0.785f * k + 0.4f), 0.2f, 0.137f * Mathf.Sin(0.785f * k + 0.4f)), 0.012f);
+                r.Handled(HandWords.Drum, () =>
+                {
+                    StiltThings.Disc(r, o.look, c, 0.27f, 0.2f);
+                    StiltThings.Disc(r, CityLooks.Linen, c + Vector3.up * 0.2f, 0.28f, 0.02f);
+                    for (int k = 0; k < 8; k++) Bar(r, Rope, c + V(0.137f * Mathf.Cos(0.785f * k), 0.02f, 0.137f * Mathf.Sin(0.785f * k)), c + V(0.137f * Mathf.Cos(0.785f * k + 0.4f), 0.2f, 0.137f * Mathf.Sin(0.785f * k + 0.4f)), 0.012f);
+                });
                 break;
             case Form.Mask:
                 r.Add(SolidShape.Dome, o.look, c + V(0f, 0.2f, 0.06f), V(0.26f, 0.12f, 0.36f), Quaternion.Euler(-90f, 0f, 0f));
@@ -615,9 +621,12 @@ public static class StiltTrades
                 Bar(r, Mangrove, c, c + Vector3.up * 0.09f, 0.02f);
                 break;
             case Form.Bell:
-                r.Add(SolidShape.Cone, o.look, c + Vector3.up * 0.2f, V(0.24f, 0.3f, 0.24f), Quaternion.identity);
-                StiltThings.Disc(r, o.look, c + Vector3.up * 0.04f, 0.27f, 0.04f);
-                StiltThings.Disc(r, Rope, c + Vector3.up * 0.34f, 0.07f, 0.05f, SolidShape.Round);
+                r.Handled(o.said.Contains("horn") ? HandWords.Horn : HandWords.Bell, () =>
+                {
+                    r.Add(SolidShape.Cone, o.look, c + Vector3.up * 0.2f, V(0.24f, 0.3f, 0.24f), Quaternion.identity);
+                    StiltThings.Disc(r, o.look, c + Vector3.up * 0.04f, 0.27f, 0.04f);
+                    StiltThings.Disc(r, Rope, c + Vector3.up * 0.34f, 0.07f, 0.05f, SolidShape.Round);
+                });
                 break;
             case Form.Coins:
                 for (int k = 0; k < 7; k++) r.Add(SolidShape.Dome, o.look, c + V(-0.24f + 0.08f * k, 0.035f + 0.008f * k, 0.02f), V(0.05f + 0.008f * k, 0.07f + 0.016f * k, 0.06f + 0.01f * k), Quaternion.Euler(0f, 30f * k, 0f));
@@ -634,8 +643,11 @@ public static class StiltTrades
                 }
                 break;
             case Form.Cup:
-                r.Add(SolidShape.Dome, o.look, c + Vector3.up * 0.13f, V(0.2f, 0.16f, 0.2f), Quaternion.Euler(180f, 0f, 0f));
-                StiltThings.Disc(r, o.look, c, 0.12f, 0.05f);
+                r.Handled(HandWords.Cup, () =>
+                {
+                    r.Add(SolidShape.Dome, o.look, c + Vector3.up * 0.13f, V(0.2f, 0.16f, 0.2f), Quaternion.Euler(180f, 0f, 0f));
+                    StiltThings.Disc(r, o.look, c, 0.12f, 0.05f);
+                });
                 break;
             case Form.Eel:
                 for (int k = 0; k < 9; k++)

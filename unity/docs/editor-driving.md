@@ -103,6 +103,9 @@ all of it the GPU's (2.00 ms against 2.08; the main thread the same); `flax` the
   `Application.isPlaying` first (`measure/boats/polar.mjs` does).
 - **A gamepad left plugged in drifts** and moves the player in the Editor
   (`Sailor.TestLook`, `../Assets/Boat/Scripts/Play/CLAUDE.md`).
+- **A picture gone wholly black in play** (the sky, the boats, everything; the ambient light 0, `Sky.SunThroughHere` 0.000 where its floor with every look
+  on is 0.2, and 140 frames a second) is this Editor's graphics broken down, not the game: it happened with a built game filming beside it. Close
+  the Editor and open it again. The view taker's pictures can still have come out right just before.
 - **On the Mac** the Editor first opens on an untitled scene; a tool that
   starts Play mode opens `Scenes/SailingTest.unity` when no scene is open.
 - Shader gotchas (an array keeps its first size, magenta when it will not

@@ -1,12 +1,12 @@
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The crew's chart as a sheet in the world (H11; the user: "an item on the ship and in the village, held up to read"): a bark-cloth sheet lying on a lectern beside the ship's wheel and another in the village, both showing the crew's chart; an empty hand closed looking at one takes it up and holds it before the eyes in both hands, 4 by 3, filling most of the view; a hand closed again stows it. The picture is ChartDrawing.Draw's, drawn on a worker from a copy of the chart's text when it changes (in a scripted run shown ScriptedShownAfter of the game's time after it began, waited for then if not done, so the run is the same every time, B400), at most every DrawsEvery (the whole chart, Chart.Whole, when the debug row unlocks it); at a redraw the new drawing is inked over the last from the middle out over the chart's easing time, with a soft brush heard, and any other change is swapped in at once. Another player holding it is seen holding it (NetSailor's chart flag).
+// The crew's chart as a sheet in the world (H11; the user: "an item on the ship and in the village, held up to read"): a bark-cloth sheet lying on a lectern beside the ship's wheel and another in the village, both showing the crew's chart; an empty hand closed looking at one takes it up and holds it before the eyes in both hands, 4 by 3, filling most of the view; a hand closed again stows it. The picture is ChartDrawing.Draw's, drawn on a worker from a copy of the chart's text when it changes (in a scripted run shown ScriptedShownAfter of the game's time after it began, waited for then if not done, so the run is the same every time, B400), at most every DrawsEvery (the whole chart, Chart.Whole, when the debug row unlocks it); at a redraw the new drawing is inked over the last from the middle out over the chart's easing time, with a soft brush heard, and any other change is swapped in at once. The arrow is the way of whoever holds it (CrewChart.ArrowOf, asked every ArrowsEvery). Another player holding it is seen holding it (NetSailor's chart flag).
 public class ChartSheet : MonoBehaviour
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
-    public const float DrawsEvery = 3f, ScriptedShownAfter = 10f, Wide = 0.6f, High = 0.45f, HeldAt = 0.42f, HeldDown = 0.03f, Reach = 1.4f, LecternHigh = 1.05f, LecternTilt = 25f, VillageOut = 5f, VillageTurn = 120f;
+    public const float DrawsEvery = 3f, ArrowsEvery = 1f, ScriptedShownAfter = 10f, Wide = 0.6f, High = 0.45f, HeldAt = 0.42f, HeldDown = 0.03f, Reach = 1.4f, LecternHigh = 1.05f, LecternTilt = 25f, VillageOut = 5f, VillageTurn = 120f;
 
     public static ChartSheet Instance { get; private set; }
 
@@ -20,7 +20,8 @@ public class ChartSheet : MonoBehaviour
     Texture2D older, newer;
     Task<ChartPicture> task;
     int drawnChange = -1, redrawsHeard;
-    float nextDraw, shownAt;
+    float nextDraw, nextArrow, shownAt;
+    (string of, bool afoot) arrow, drawnArrow;
     float blend = 1f;
     Transform village, ship, held;
     Boat shipBoat;
@@ -61,10 +62,16 @@ public class ChartSheet : MonoBehaviour
         var chart = CrewChart.Instance;
         if (material == null || chart == null) return;
         Lecterns();
-        if (task == null && chart.Changes != drawnChange && (GameClock.Reached(nextDraw) || chart.Redraws != redrawsHeard))
+        if (GameClock.Reached(nextArrow))
+        {
+            nextArrow = GameClock.Next(ArrowsEvery);
+            arrow = chart.ArrowOf();
+        }
+        if (task == null && (chart.Changes != drawnChange || arrow != drawnArrow) && (GameClock.Reached(nextDraw) || chart.Redraws != redrawsHeard))
         {
             nextDraw = GameClock.Next(DrawsEvery);
             drawnChange = chart.Changes;
+            var way = drawnArrow = arrow;
             string text = chart.Text;
             int seed = chart.Chart.worldSeed;
             var settings = chart.Chart.settings;
@@ -74,7 +81,7 @@ public class ChartSheet : MonoBehaviour
                 Chart copy;
                 if (whole) copy = Chart.Whole(seed, settings);
                 else ChartSaved.Parse(text, seed, settings, out copy);
-                return copy != null ? ChartDrawing.Draw(copy) : null;
+                return copy != null ? ChartDrawing.Draw(copy, way.of, way.afoot) : null;
             };
             task = Task.Run(draw);
             shownAt = GameClock.Time + ScriptedShownAfter;

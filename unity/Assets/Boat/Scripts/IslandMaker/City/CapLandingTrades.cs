@@ -136,7 +136,7 @@ public static partial class CapLandingKit
             for (int k = 0; k < 17; k++)
             {
                 float z = 1.75f + 0.24f * k, long_ = 0.5f + 0.2f * U(h.seed, k, 7222);
-                if (Mathf.Abs(z - w.at.z) < 0.45f) continue;
+                if (Mathf.Abs(z - w.at.z) < 0.5f) continue;
                 g.Leaf(2, 3, (i, j) => new Vector3(xr + 0.05f * Mathf.Sin(2f * j + k), y - 0.03f - long_ * j / 3f, z + 0.075f * (i - 1f)), k % 3 == 0 ? CityLooks.CapFoot : CityLooks.CapRim);
             }
         }

@@ -33,6 +33,7 @@ public sealed class BoneLandingGround : ITestGround
     {
         new(BoneLanding.Key, BoneLanding.Settlement, () => VillageGround.Make(new BoneLandingGround(), () => TestGroundVillages.Plan(BoneLanding.Key), BoneLanding.Key, false), Kit)
         {
+            dress = PersonDress.Coat,
             people = () => BoneTownSums.Homes.Sum(h => h.home.grown + h.home.children),
             folk = _ => BoneFolk.Of(p => TestGrounds.Of(BoneLanding.Key).Height(p.x, p.y)),
             ways = () => BoneLandingWays.All.Select(w => (w.name, w.line, w.half)).Concat(new[] { BoneLandingWays.MarketPlace, BoneLandingWays.WellYard, BoneLandingWays.HallYard, BoneLandingWays.HallFloor, BoneLandingWays.SkullFloor, BoneLandingWays.Tail, BoneLandingWays.Green, BoneLandingWays.NewaGreen }.Select(l => (l.name, l.Middle, l.wide * 0.5f - 1f))),

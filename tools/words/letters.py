@@ -14,7 +14,7 @@ def shown(clone, path):
 
 
 def made(clone, people, face):
-    font = TTFont(io.BytesIO(shown(clone, face['file'])))
+    font = TTFont(io.BytesIO(shown(clone, face['file'])), recalcTimestamp=False)
     if 'fvar' in font:
         font = instancer.instantiateVariableFont(font, {'wght': face['weight']})
     options = subset.Options(drop_tables=['Silt', 'Silf', 'Glat', 'Gloc', 'Feat', 'Sill', 'FFTM', 'DSIG'], layout_features=['kern', 'lnum'], hinting=False, name_IDs=[0, 1, 2, 3, 4, 5, 6, 13, 14], notdef_outline=True)
@@ -46,10 +46,10 @@ def main():
         by = licence.split('\n')[0]
         credits.append(f"| {people} | {face['font']} | {by} |")
         high, em = font['glyf'][font.getBestCmap()[ord('H')]].yMax, font['head'].unitsPerEm
-        for at in [folder] + ([game] if game else []):
+        for at in [folder] + ([game] if game and people != 'fjord' else []):
             with open(os.path.join(at, f'{people}-OFL.txt'), 'w', newline='\n') as f:
                 f.write(licence)
-        if game:
+        if game and people != 'fjord':
             font.flavor = None
             font.save(os.path.join(game, f'{people}.ttf'))
         font.flavor = 'woff2'

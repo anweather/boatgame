@@ -1,0 +1,40 @@
+THE SHIP: 143000 kg, 7.0 m wide; its wreck 21.0 m long, 0.65 m thick, 181 m2 of sail, 4006 kg dry, on 5 m of line
+The trial checked in still water, its sail dragging: left alone on its line the pull is 0 N; towed at 1 m/s it settles at 12673 N, where the drag of its sail and of its spar end on is 11247 N.
+Each row the mean of 2 starts, the minute from the break. turned: how far her head has gone from where it was at the break, after 10, 30 and 60 s (size only). off: her mean angle from the course she was on, 20 to 60 s. speed: over the ground, 20 to 60 s. pull: the line's, mean and most. touch: the share of the time it lies against her. knocks: a minute, the hardest's closing speed and energy, and when the first comes. heel: the most.
+  wind   way     crew        wreck        turned 10/30/60   off   speed        pull N  touch  knocks   m/s       J  first s  heel
+  fresh  across  helm let go as now                3/9/14    13    4.72           0/0   0.00     0.0   0.0       0     -1.0    24
+  fresh  across  helm let go limp                15/37/43    42    1.14  17279/275554   0.13    13.5   1.3    7133     13.5    20
+  fresh  across  helm let go dragging            34/54/60    59    0.36  20780/302411   0.10     7.5   1.7   15350     19.1    25
+  fresh  across  helm held   as now                 0/1/3     2    4.42           0/0   0.00     0.0   0.0       0     -1.0    26
+  fresh  across  helm held   limp                 5/15/20    17    0.98  16444/257005   0.30    15.5   1.9   15132      8.1    23
+  fresh  across  helm held   dragging            21/26/38    32    0.26  19202/322820   0.21    13.0   1.4    9333     13.9    26
+  fresh  across  rowed       as now                 0/2/1     3    5.02           0/0   0.00     0.0   0.0       0     -1.0    26
+  fresh  across  rowed       limp                  5/11/9    12    2.06  23856/280035   0.47    18.5   1.8   13122      8.1    28
+  fresh  across  rowed       dragging            20/16/14    17    1.88  56683/303160   0.71     5.0   0.9    4525     12.3    26
+  fresh  before  helm let go as now                 2/4/5     4    4.72           0/0   0.00     0.0   0.0       0     -1.0     7
+  fresh  before  helm let go limp                13/27/43    31    1.15  13820/219431   0.04     5.0   0.9    3476     21.8    12
+  fresh  before  helm let go dragging            27/63/96    73    0.31  18010/273043   0.00     0.0   0.0       0     -1.0    17
+  fresh  before  helm held   as now                 2/1/1     1    4.50           0/0   0.00     0.0   0.0       0     -1.0     7
+  fresh  before  helm held   limp                 8/10/16    12    1.16  13673/220008   0.25     6.5   1.0    4339     12.6     8
+  fresh  before  helm held   dragging            19/42/60    51    0.23  17057/273559   0.00     0.5   0.7    2280     14.0    15
+  fresh  before  rowed       as now                 2/1/2     1    7.63           0/0   0.00     0.0   0.0       0     -1.0     6
+  fresh  before  rowed       limp                 8/11/11    10    2.16  22860/213651   0.61     3.5   0.5     915     12.5     8
+  fresh  before  rowed       dragging            19/20/17    18    1.84  56656/262507   0.57     4.5   0.6    1699     15.4    13
+  strong across  helm let go as now               6/17/27    21    5.91           0/0   0.00     0.0   0.0       0     -1.0    28
+  strong across  helm let go limp                20/43/50    47    0.81  24806/345453   0.25    16.5   2.0   17586      9.3    23
+  strong across  helm let go dragging            46/69/80    73    0.48  34455/456393   0.15     9.5   1.1    6347     19.2    28
+  strong across  helm held   as now                 1/5/5     3    4.68           0/0   0.00     0.0   0.0       0     -1.0    32
+  strong across  helm held   limp                 8/19/13    18    0.58  22979/372171   0.32    16.0   2.8   33340      5.8    28
+  strong across  helm held   dragging            25/38/39    40    0.39  30837/452071   0.38    16.0   1.2    7118     10.9    28
+  strong across  rowed       as now                 1/6/3     3    5.09           0/0   0.00     0.0   0.0       0     -1.0    32
+  strong across  rowed       limp                 8/16/18    17    2.09  31289/376880   0.59    15.0   1.7   12863      5.8    28
+  strong across  rowed       dragging            25/29/32    30    1.34  56506/455194   0.62     8.5   2.6   32650     10.0    28
+  strong before  helm let go as now                 3/4/9     4    9.04           0/0   0.00     0.0   0.0       0     -1.0    10
+  strong before  helm let go limp                13/36/48    37    1.17  21670/259696   0.02     2.0   0.9    3391     17.3    15
+  strong before  helm let go dragging            36/65/72    65    0.31  29107/347642   0.00     0.0   0.0       0     -1.0    25
+  strong before  helm held   as now                 1/2/5     2    7.64           0/0   0.00     0.0   0.0       0     -1.0     8
+  strong before  helm held   limp                 9/15/14    13    1.17  21423/275905   0.22     9.0   0.8    3024      9.7    14
+  strong before  helm held   dragging            26/52/69    55    0.31  27294/322193   0.00     0.5   0.9    4304      5.6    24
+  strong before  rowed       as now                 1/2/2     1    7.41           0/0   0.00     0.0   0.0       0     -1.0     9
+  strong before  rowed       limp                 9/16/13    12    2.20  30898/250798   0.45     7.0   1.2    5919      9.7    14
+  strong before  rowed       dragging            26/19/19    17    1.84  64024/337415   0.45     7.5   1.1    6148     12.7    24

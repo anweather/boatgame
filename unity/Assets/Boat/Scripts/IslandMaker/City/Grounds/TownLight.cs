@@ -78,8 +78,9 @@ public sealed class TownLight
     public readonly List<Group> groups = new(), wider = new();
     public readonly List<KitHome> homes = new();
     public readonly List<KitShapes>[] shapes;
-    readonly int sightMost;
     const int Together = 48;
+
+    public readonly int sightMost;
 
     public TownLight(SettlementPlan plan, Func<float, float, float> height, int sightMost = SightMost)
     {
@@ -103,7 +104,7 @@ public sealed class TownLight
         var thinner = new KitThin[things.Count];
         foreach (var t in things) _ = t.recipe.Leaves;
         if (things.Count > 0) _ = height(things[0].corner.x, things[0].corner.z);
-        System.Threading.Tasks.Parallel.For(0, lots.Count, n =>
+        LowWork.For(0, lots.Count, n =>
         {
             for (int l = 0; l < count; l++) shapes[l][n] = new KitShapes();
             for (int i = lots[n].from; i < lots[n].to; i++)
@@ -123,9 +124,9 @@ public sealed class TownLight
                 thinner[order[i]] = thin;
             }
         });
-        var sea = Fitted(thinner, Drawn[count - 1], SeaLevelMost, lots, order, shapes[count - 1]);
+        var sea = Fitted(thinner, Drawn[count - 1], SeaLevelMost * sightMost / SightMost, lots, order, shapes[count - 1]);
         for (int i = 0; i < things.Count; i++) made[i, count - 1] = sea[i];
-        var far = Fitted(thinner, Far, FarMost, lots, order, new List<KitShapes>(new KitShapes[lots.Count]));
+        var far = Fitted(thinner, Far, FarMost * sightMost / SightMost, lots, order, new List<KitShapes>(new KitShapes[lots.Count]));
         for (int i = 0; i < things.Count; i++)
         {
             var (r, corner, turn, mirrored, _) = things[i];
@@ -205,7 +206,7 @@ public sealed class TownLight
         for (int tries = 0; tries < 24; tries++, by = by.Looser(Loosened))
         {
             var now = by;
-            System.Threading.Tasks.Parallel.For(0, lots.Count, n =>
+            LowWork.For(0, lots.Count, n =>
             {
                 shapes[n] = new KitShapes();
                 for (int i = lots[n].from; i < lots[n].to; i++) made[order[i]] = thinner[order[i]].At(now, shapes[n]);
@@ -228,11 +229,7 @@ public sealed class TownLight
     static void Put(KitMesh.Skin into, KitMesh.Skin k, Vector3 corner, Quaternion turn, float mirrorFrontage)
     {
         bool mirrored = !float.IsNaN(mirrorFrontage);
-        int first = into.vertices.Count;
-        foreach (var v in k.vertices) into.vertices.Add(corner + turn * (mirrored ? new Vector3(mirrorFrontage - v.x, v.y, v.z) : v));
-        foreach (var n in k.normals) into.normals.Add(turn * (mirrored ? new Vector3(-n.x, n.y, n.z) : n));
-        for (int i = 0; i < k.triangles.Count; i += 3)
-            for (int c = 0; c < 3; c++) into.triangles.Add(first + k.triangles[i + (mirrored && c > 0 ? 3 - c : c)]);
+        into.Lay(k, v => corner + turn * (mirrored ? new Vector3(mirrorFrontage - v.x, v.y, v.z) : v), n => turn * (mirrored ? new Vector3(-n.x, n.y, n.z) : n), mirrored);
     }
 
     static void Bound(Group g, float cell)
@@ -256,14 +253,7 @@ public sealed class TownLight
     public KitMesh Seen(Vector3 eye)
     {
         var all = new KitMesh();
-        void Take(KitMesh.Skin k)
-        {
-            var into = all.Of(k.look);
-            int first = into.vertices.Count;
-            into.vertices.AddRange(k.vertices);
-            into.normals.AddRange(k.normals);
-            foreach (int i in k.triangles) into.triangles.Add(first + i);
-        }
+        void Take(KitMesh.Skin k) => all.Of(k.look).Lay(k);
         if (AsBlock(eye))
         {
             foreach (var k in block) Take(k);
@@ -349,7 +339,7 @@ public sealed class TownLight
             around += n;
             if (!InView(g.middle, g.round + about, eye, way)) return;
             seen += n;
-            draws += level == 0 ? g.levels[0].Count : 1;
+            draws += level == 0 ? g.levels[0].Count : KitPaintings.Draws(g.Laid(level));
         }
         foreach (var g in groups)
             if (!g.Whole(eye, drawnIn, about)) Count(g, g.LevelFrom(eye, drawnIn, about));

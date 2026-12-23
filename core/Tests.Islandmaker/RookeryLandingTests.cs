@@ -123,7 +123,7 @@ public class RookeryLandingTests
         Assert.AreEqual(homes.Count, homes.Select(b => string.Join(",", Made(b).placed)).Distinct().Count(), "no two alike");
         foreach (var b in homes.Where(RookeryLandingKit.Tall))
         {
-            int steps = Made(b).within.Count(s => s.shape == SolidShape.Box && Mathf.Abs(s.size.z - RookeryRooms.StairRun / 14f) < 0.02f && s.size.x > 0.8f);
+            int steps = Made(b).within.Count(s => s.shape == SolidShape.Box && Mathf.Abs(s.size.z - RookeryRooms.StairTread) < 0.02f && s.size.x > 0.8f);
             Assert.GreaterOrEqual(steps, 12, $"{b.household.name}: a stair to its upper room");
         }
     }

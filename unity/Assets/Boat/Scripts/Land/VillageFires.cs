@@ -4,15 +4,28 @@ using UnityEngine;
 // The village's fire: the flames, the sparks, the burning wood under them, the smoke carried by the wind, the torches' glow in fog and the nearest fires handed to the sea (Village).
 public partial class Village
 {
+    BonfireLight bonfire = BonfireLight.TightPool;
+
     void AddFire(Vector3 at, float size)
     {
-        var (light, ps) = Flames("Fire", at, size, BonfireLightUp);
-        light.color = new Color(1f, 0.4f, 0.12f);
-        light.range = BonfireReach * Mathf.Sqrt(size);
+        bonfire = VillageHomes.Laid?.Bonfire ?? BonfireLight.TightPool;
+        var (light, ps) = Flames("Fire", at, size, bonfire.up);
+        light.color = bonfire.colour;
+        light.range = bonfire.reach * Mathf.Sqrt(size);
         FireShadow.Cast(light);
         licks = FireOption.Licks(transform, at - Vector3.up * FireOption.BonfireLow, flameMaterial, "bonfire", size, (uint)(seed * 3571 + 7));
         sparks = Sparks(at + Vector3.up * 0.4f, size);
         fires.Add((light, ps, size));
+    }
+
+    public (Light light, ParticleSystem flames, ParticleSystem licks) GatheringFire(Transform under, Vector3 at, float size)
+    {
+        var how = BonfireLight.WholeGathering;
+        var (light, ps) = Flames("Fire", at, size, how.up, under);
+        light.color = how.colour;
+        light.range = how.reach * Mathf.Sqrt(size);
+        FireShadow.Cast(light);
+        return (light, ps, FireOption.Licks(under, at - Vector3.up * FireOption.BonfireLow, flameMaterial, "bonfire", size, (uint)(seed * 3571 + 71)));
     }
 
     Material wood0, bed;
@@ -43,7 +56,7 @@ public partial class Village
 
     public const float FlameCover = 0.35f;
     public const int FlamesQueue = 3010;
-    public const float BonfireReach = 8f, BonfireBright = 5.5f, BonfireLightUp = 0.7f, SparksRate = 60f, EmberLeast = 0.012f, EmberMost = 0.028f;
+    public const float SparksRate = 60f, EmberLeast = 0.012f, EmberMost = 0.028f;
 
     public static float Flicker(float t, int i) => VillageLights.Flicker(t, i);
 
@@ -99,10 +112,10 @@ public partial class Village
         return ps;
     }
 
-    (Light light, ParticleSystem flames) Flames(string name, Vector3 at, float size, float lightUp = 0f)
+    (Light light, ParticleSystem flames) Flames(string name, Vector3 at, float size, float lightUp = 0f, Transform under = null)
     {
         var go = new GameObject(name);
-        go.transform.SetParent(transform, false);
+        go.transform.SetParent(under != null ? under : transform, false);
         go.transform.position = at;
         var lit = new GameObject(name + " light");
         lit.transform.SetParent(go.transform, false);

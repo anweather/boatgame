@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How talk starts and ends with no button and no prompt (D50, as the owner answered on 2026-11-26, K32): a player opens talk by waving at a person within reach (an open hand raised toward them; the nearest waver, the lower number on a tie) and ends it by waving again, or by walking off; a look alone gets at most a nod. Talked to, a person greets them once a game day and nods after, then says what is on their mind (a warning first when the weather shows a danger, then their ask with its token held out, which stays out while they are talked to, then what they heard, then where they live); an empty hand held out toward a place asks the way to it (to the market when it points at nothing); a hand that closes on the held-out token takes the ask, and walking off with it not taken refuses it; the token given back with the ask done is thanked and paid from the town's chest into the player's purse, the thanks naming what the chest paid (#1364), a delivery's token sent on by its giver to where it pays and taken there by anyone, and a token already paid thanked without the pay. Unasked, a person calls out a warning or their ask to the nearest player within call, and now and then says why they are about as they pass a player. Every player within hearing hears the murmur; only the player spoken to reads the words (a reason said in passing, only when they pass close). Nothing repeats to the same player within TalkSettings.repeatSeconds but the way, asked again; a reason's words are kept for each player across every person (TalkMemory).
+// How talk starts and ends with no button and no prompt (D50, as the owner answered on 2026-11-26, K32): a player opens talk by waving at a person within reach (an open hand raised toward them; the nearest waver, the lower number on a tie) and ends it by waving again, or by walking off; a look alone gets at most a nod. Talked to, a person greets them once a game day and nods after, then says what is on their mind (a warning first when the weather shows a danger, then their ask with its token held out, which stays out while they are talked to, then what they heard, then where they live); an empty hand held out toward a place asks the way to it (to the market when it points at nothing); a hand that closes on the held-out token takes the ask, and walking off with it not taken refuses it; the token given back with the ask done is thanked and paid from the town's chest into the player's purse, the thanks naming what the chest paid (#1364), a delivery's token sent on by its giver to where it pays and taken there by anyone, and a token already paid thanked without the pay. Unasked, a person calls out a warning or their ask to the nearest player within call, and now and then says why they are about as they pass a player. Every player within hearing hears the murmur; only the player spoken to reads the words (a reason said in passing, only when they pass close). In play (TalkSettings.handHolds, #1567) the hand kept up is the talk: lowered, it ends once the line is out; a child and somebody laden end it themselves after a line or two; a hand held out toward an island none of the town's places stands before asks the way over the sea. Nothing repeats to the same player within TalkSettings.repeatSeconds but the way, asked again; a reason's words are kept for each player across every person (TalkMemory).
 public sealed class Hearer
 {
     public int id;
@@ -9,6 +9,7 @@ public sealed class Hearer
     public bool handOut, waving, tookToken;
     public string givesToken;
     public Hoard purse;
+    public int called = -1;
 }
 
 public sealed class TalkSaid
@@ -17,10 +18,12 @@ public sealed class TalkSaid
     public int to = -1;
     public readonly List<int> heard = new(), words = new(), murmur = new();
 
-    public List<MurmurBeat> Beats => Murmur.Of(line);
+    public List<MurmurBeat> Beats => Murmur.Said(line);
 
     public override string ToString() => $"{line.who.name} to {to}: {line}";
 }
+
+public enum TalkMood { Free, Child, Working, Laden, Asleep, Hurrying, Away }
 
 public sealed class TalkMemory
 {
@@ -46,6 +49,10 @@ public sealed class Talker
     public StreetGraph graph;
     public string reason;
     public TalkMemory memory = new();
+    public TalkMood mood = TalkMood.Free;
+    public bool mayCall = true;
+    public SpokenBook book;
+    public SpokenWhen when;
 
     public int talkingTo = -1;
     public double talkSince, offerUntil = double.NegativeInfinity;
@@ -54,6 +61,9 @@ public sealed class Talker
     readonly Dictionary<int, double> lookSince = new(), greetedDay = new(), noddedAt = new();
     readonly Dictionary<(int hearer, TalkKind kind), double> last = new();
     double lastCall = double.NegativeInfinity, lastWarning = double.NegativeInfinity, lastAsk = double.NegativeInfinity, lastReason = double.NegativeInfinity;
+    double heldAt, busyUntil = double.NegativeInfinity;
+    int linesSaid, ownSaid;
+    bool saidAll;
     readonly HashSet<int> told = new(), handsOut = new(), wavesHeld = new();
 
     public Talker(Person who, Vector2 at)
@@ -107,6 +117,11 @@ public sealed class Talker
             else said.murmur.Add(h.id);
         }
         if (to >= 0) last[(to, line.kind)] = now;
+        if (s.handHolds)
+        {
+            busyUntil = now + Murmur.Seconds(Murmur.Said(line)) + s.breathSeconds;
+            linesSaid++;
+        }
         if (spoken)
             foreach (int id in said.words) memory.Note(id, line.words, now);
         return said;
@@ -133,7 +148,7 @@ public sealed class Talker
             else wavesHeld.Remove(h.id);
             if (waves && far <= s.waveMetres && Looks(h, s))
             {
-                if (h.id == talkingTo) talkerWaved = true;
+                if (h.id == talkingTo) talkerWaved = !s.handHolds;
                 else if (Nearer(h, waver, far, waver != null ? Far(waver) : 0f)) waver = h;
             }
             if (looking && now - lookSince[h.id] >= s.lookSeconds && Nearer(h, looker, far, looker != null ? Far(looker) : 0f)) looker = h;
@@ -143,6 +158,12 @@ public sealed class Talker
         {
             var h = Find(hearers, talkingTo);
             bool gone = h == null || Far(h) > s.leaveMetres;
+            if (s.handHolds && !gone)
+            {
+                if (h.waving || h.handOut) heldAt = now;
+                bool enough = mood == TalkMood.Child && linesSaid >= s.childLines || mood == TalkMood.Laden && linesSaid >= s.ladenLines || mood is TalkMood.Child or TalkMood.Laden && saidAll;
+                talkerWaved = now >= busyUntil && (enough || now - heldAt >= s.lowerSeconds);
+            }
             if (gone || talkerWaved)
             {
                 if (tokenOut)
@@ -159,7 +180,12 @@ public sealed class Talker
         if (talkingTo < 0 && waver != null)
         {
             talkingTo = waver.id;
-            talkSince = now;
+            talkSince = heldAt = now;
+            linesSaid = 0;
+            ownSaid = 0;
+            book?.Talked(OwnWords.KeyOf(who), when.evening);
+            saidAll = false;
+            if (s.handHolds) noddedAt[waver.id] = now;
             double day = s.Day(now);
             bool greeted = greetedDay.TryGetValue(waver.id, out var d) && d == day;
             greetedDay[waver.id] = day;
@@ -186,14 +212,23 @@ public sealed class Talker
             bool asks = h.handOut && !handsOut.Contains(h.id);
             if (h.handOut) handsOut.Add(h.id);
             else handsOut.Remove(h.id);
-            if (asks && graph != null)
+            if (asks && s.handHolds && PointedFar(h, s) is { } far)
             {
-                out_.Add(Say(Speech.Way(who, graph, at, Pointed(h, s), now, s), h.id, now, hearers, s));
+                out_.Add(Say(Speech.WayFar(who, far, now, s), h.id, now, hearers, s));
+                out_[^1].line.about = who.town.neighbours.IndexOf(far);
                 return out_;
             }
-            if (now - talkSince >= s.followSeconds)
+            if (asks && graph != null)
+            {
+                var to = Pointed(h, s);
+                out_.Add(Say(Speech.Way(who, graph, at, to, now, s), h.id, now, hearers, s));
+                out_[^1].line.about = who.town.spots.IndexOf(to);
+                return out_;
+            }
+            if (now - talkSince >= s.followSeconds && now >= busyUntil)
             {
                 var line = OnMind(h, now, s);
+                saidAll = line == null;
                 if (line != null)
                 {
                     out_.Add(Say(line, h.id, now, hearers, s));
@@ -214,7 +249,7 @@ public sealed class Talker
         Hearer near = null;
         foreach (var h in hearers)
             if (Far(h) <= s.callMetres && Nearer(h, near, Far(h), near != null ? Far(near) : 0f)) near = h;
-        if (near != null && now - lastCall >= s.callGapSeconds)
+        if (near != null && mayCall && now - lastCall >= s.callGapSeconds)
         {
             if (Speech.Danger(sign) && now - lastWarning >= s.warnAgainSeconds)
             {
@@ -237,7 +272,7 @@ public sealed class Talker
             out_.Add(Say(Speech.Nod(who, now, s), looker.id, now, hearers, s));
             return out_;
         }
-        if (!string.IsNullOrEmpty(reason) && now - lastReason >= s.reasonEverySeconds)
+        if (mayCall && !string.IsNullOrEmpty(reason) && now - lastReason >= s.reasonEverySeconds)
         {
             Hearer passing = null;
             foreach (var h in hearers)
@@ -258,12 +293,45 @@ public sealed class Talker
         if (Speech.Danger(sign) && now - lastWarning >= s.warnAgainSeconds && Fresh(h.id, TalkKind.Weather, now, s)) return Speech.Weather(who, sign, now, s);
         if (Offering && !tokenOut && Fresh(h.id, TalkKind.Ask, now, s)) return Speech.Ask(who, ask, now, s);
         if (news != null && Fresh(h.id, TalkKind.Heard, now, s)) return Speech.Heard(who, news, now, s);
+        if (OwnLine(now, s) is { } own) return own;
         if (!told.Contains(h.id))
         {
             told.Add(h.id);
             return Speech.WhereILive(who, now, s);
         }
         return null;
+    }
+
+    TalkLine OwnLine(double now, TalkSettings s)
+    {
+        if (book == null || ownSaid >= s.ownLines) return null;
+        var line = OwnWords.Pick(who, when, book);
+        if (line == null) return null;
+        ownSaid++;
+        OwnWords.Said(who, line, when, book);
+        return Speech.Own(who, line.index, now, s);
+    }
+
+    public TalkNeighbour PointedFar(Hearer h, TalkSettings s)
+    {
+        foreach (var sp in who.town.spots)
+            if (sp.kind != TalkSpotKind.Quarter && (sp.at - h.at).magnitude >= s.pointBeyondMetres && Vector2.Angle(h.facing, sp.at - h.at) < s.pointDegrees) return null;
+        TalkNeighbour best = null;
+        float angle = s.farPointDegrees;
+        foreach (var n in who.town.neighbours)
+        {
+            float a = Vector2.Angle(h.facing, n.offset);
+            if (n.Km > s.farMostKm || a >= angle) continue;
+            angle = a;
+            best = n;
+        }
+        return best;
+    }
+
+    public void Broken()
+    {
+        talkingTo = -1;
+        tokenOut = false;
     }
 
     public TalkSpot Pointed(Hearer h, TalkSettings s)

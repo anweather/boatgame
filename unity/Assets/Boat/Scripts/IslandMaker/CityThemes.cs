@@ -165,26 +165,35 @@ public static class CityThemes
     {
         var list = new List<BuildingType>();
         foreach (var n in KitBuildings.Of(t.kit).Needs)
-        {
-            if (!n.laid) continue;
-            list.Add(new BuildingType(n.name, n.role, n.frontage, n.depth, n.floors)
-            {
-                zone = n.zone,
-                sign = n.sign,
-                word = n.word,
-                trade = n.trade,
-                berth = n.berth,
-                smoky = n.smoky,
-                noisy = n.noisy,
-                water = n.water,
-                wades = n.wades,
-                floating = n.floating,
-                kit = n.name,
-                kitCity = t.kit,
-                workshop = n.name == Workshop,
-            });
-        }
+            if (n.laid) list.Add(TypeOf(t, n));
         return list.ToArray();
+    }
+
+    static BuildingType TypeOf(CityTheme t, KitNeed n) => new BuildingType(n.name, n.role, n.frontage, n.depth, n.floors)
+    {
+        zone = n.zone,
+        sign = n.sign,
+        word = n.word,
+        trade = n.trade,
+        berth = n.berth,
+        smoky = n.smoky,
+        noisy = n.noisy,
+        water = n.water,
+        wades = n.wades,
+        floating = n.floating,
+        kit = n.name,
+        kitCity = t.kit,
+        workshop = n.name == Workshop,
+    };
+
+    public static BuildingType Second(CityTheme t)
+    {
+        if (t.Rules.second == null) return null;
+        var laid = System.Array.Find(t.buildings, b => b.name == t.Rules.second);
+        if (laid != null) return laid;
+        foreach (var n in KitBuildings.Of(t.kit).Needs)
+            if (n.name == t.Rules.second) return TypeOf(t, n);
+        return null;
     }
 
     public static KitCity KitOf(CityTheme t) => KitBuildings.City(t.kit);

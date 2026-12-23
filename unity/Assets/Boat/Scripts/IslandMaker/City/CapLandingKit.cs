@@ -226,7 +226,7 @@ public static partial class CapLandingKit
         string Pane(int k) => U(h.seed, k, 7132) < 0.62f ? Lantern : Puff;
         var holes = new List<WallHole> { new() { angle = Front, half = 0.5f, low = 0f, high = DoorHigh, frame = Shelf } };
         var windows = new List<(float angle, float y, float half)>();
-        var stair = tall ? CapHomes.StairOf(w, Hinge(h.seed), Upper) : default;
+        var stair = tall ? CapHomes.StairOf(w, Hinge(h.seed), annex, Upper) : default;
         void Eye(float a, float y, float round, int k)
         {
             if (tall && y < Upper && stair.Covers(a, y - round, y + round, round / Mathf.Min(across, deep))) return;
@@ -650,6 +650,21 @@ public static partial class CapLandingKit
             if (k % 6 == 0) Lamp(r, g, p + Vector3.up * 1.35f, 0.3f, 0.17f);
             if (k % 6 == 0) g.Tube(new[] { p + Vector3.up, p + Vector3.up * 1.42f }, _ => 0.035f, 5, (_, _) => Shelf);
         }
+        foreach (float b in ways ?? Array.Empty<float>())
+            foreach (int hand in new[] { -1, 1 }) BesideTheBridge(g, c, round + wide - 0.16f, b, hand, posts);
+    }
+
+    const float BridgeHalf = 0.76f, MostRope = 3.2f;
+
+    static void BesideTheBridge(Grown g, Vector3 c, float reach, float bridge, int hand, List<(Vector3 at, bool open)> posts)
+    {
+        float a = bridge + hand * BridgeHalf / reach;
+        var p = c + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * reach;
+        float Past(Vector3 at) => Mathf.Repeat(hand * (Mathf.Atan2(at.z - c.z, at.x - c.x) - a), Round) * reach;
+        var next = posts.Where(q => !q.open).OrderBy(q => Past(q.at)).FirstOrDefault().at;
+        if (Past(next) > MostRope) return;
+        g.Tube(new[] { p - Vector3.up * 0.1f, p + Vector3.up * 1.05f }, _ => 0.05f, 6, (_, _) => Shelf);
+        foreach (float y in new[] { 0.5f, 0.95f }) CapGrowth.Rope(g, p + Vector3.up * y, next + Vector3.up * y, 0.05f, 0.035f, 4);
     }
 
     public const float StepRise = 0.2f, StepRun = 0.3f, StepOut = 1.15f;

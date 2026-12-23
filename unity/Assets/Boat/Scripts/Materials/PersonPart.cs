@@ -3,6 +3,8 @@ using UnityEngine;
 // What a person's pieces are made of (#149), by the names their model gives them: Plain (skin, hair, straw), Eye, Cloth, and Dye, which takes the player's own. How each shines, whether its back is drawn, and its colour over the figure's own small picture.
 public static class PersonPart
 {
+    public const float VillagersGloss = 0.16f;
+
     public const string Plain = "Plain", Eye = "Eye", Cloth = "Cloth", Dye = "Dye";
 
     public const float SkinGloss = 0.18f, EyeGloss = 0.75f;

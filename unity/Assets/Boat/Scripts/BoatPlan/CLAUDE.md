@@ -23,4 +23,6 @@ network face (`ISharedBoat`), its body (`IBody`) and the boat workbench's plan (
 - **The stowage (`Stowage.Of(design)`, W24):** the bays ice is stowed in: the ship's on her lower deck (3.2 x 1.6 x 1.5 m between two
   rowing places) and her main deck, an open boat's bottom, the raft's logs; a float has none. `core/Tests.Boats/IceAboardTests.cs` holds them
   clear of her masts, stores and ways, and each boat afloat with them full.
+- **A voice along the deck (`DeckVoice`, #1663, `-deck-voice`, off; plain, `NetVoice` does not read it yet):** between two in the open
+  on one boat a voice fades out at 40 m, not 26. `core/Tests.Boats/DeckVoiceTests.cs` holds its numbers to `NetVoice`'s.
 - **Doc:** `../Boats/CLAUDE.md`.

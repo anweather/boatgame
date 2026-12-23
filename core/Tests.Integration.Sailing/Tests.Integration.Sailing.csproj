@@ -12,5 +12,7 @@
     <BoatModule Include="paths" />
     <BoatModule Include="ice" />
     <BoatModule Include="planfaces" />
+    <BoatModule Include="people" />
+    <BoatModule Include="islandmaker" Why="the near isle and its two leading marks, sailed in by (NearIsleMarksTests)" />
   </ItemGroup>
 </Project>

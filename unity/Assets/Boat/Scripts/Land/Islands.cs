@@ -16,7 +16,7 @@ public partial class Islands : MonoBehaviour
 
     public static Islands Instance { get; private set; }
 
-    public static System.Func<IslandPlan, bool> Unlaid;
+    public static System.Func<IslandPlan, bool> Unlaid, UnlaidIsle;
 
     public const float LodsFollowWithin = 1f;
     float lodsFor = 60f;
@@ -152,7 +152,7 @@ public partial class Islands : MonoBehaviour
 
     RaisedIsland Under(Vector2 xz) => IslandPlan.GroundUnder(built.Values, b => b.plan, xz);
 
-    public float HeightAt(Vector2 xz) => Under(xz)?.plan.Height(xz) ?? -100f;
+    public float HeightAt(Vector2 xz) => Under(xz)?.plan.Standing(xz) ?? -100f;
 
     public Renderer GroundPartAt(Vector2 xz) => Under(xz)?.ground;
 
@@ -186,7 +186,7 @@ public partial class Islands : MonoBehaviour
         {
             if (outlineNear) return false;
             foreach (var b in built.Values)
-                if (b.root == null || b.raising != null || !b.solid || b.later != null || b.shown != ShouldShow(b) || b.shown && Unlaid != null && Unlaid(b.plan)) return false;
+                if (b.root == null || b.raising != null || !b.solid || b.later != null || b.shown != ShouldShow(b) || b.shown && (Unlaid != null && Unlaid(b.plan) || UnlaidIsle != null && UnlaidIsle(b.plan))) return false;
             foreach (var b in built.Values)
                 foreach (var s in RaisingStep.ByRaise)
                     if (s.Busy(b)) return false;
@@ -271,11 +271,8 @@ public partial class Islands : MonoBehaviour
     public static void Eyes(List<Vector2> into)
     {
         into.Clear();
-        if (Application.isPlaying && StartPlace.Eye is { } start)
-        {
-            into.Add(start);
-            return;
-        }
+        if (Application.isPlaying && StartPlace.Eye is { } start) into.Add(start);
+        if (into.Count > 0) return;
         var main = Camera.main;
         if (Application.isPlaying || main != null) into.Add(main != null ? new Vector2(main.transform.position.x, main.transform.position.z) : Vector2.zero);
 #if UNITY_EDITOR
@@ -370,8 +367,10 @@ public partial class Islands : MonoBehaviour
         foreach (var b in built.Values)
         {
             if (b.root == null || b.raising == null) continue;
+            if (!FrameShare.Now.Begin("Islands.GoOnRaising", GameClock.Frame, GameClock.WorkerSeconds)) return;
             b.raising.MoveNext();
             if (b.raising == null) RaisingDone(b, false);
+            FrameShare.Now.End(GameClock.WorkerSeconds);
             return;
         }
     }
@@ -406,9 +405,12 @@ public partial class Islands : MonoBehaviour
         var steps = RaisingStep.ByRaise;
         if (b.collided < steps.Length)
         {
-            var s = steps[b.collided++];
+            var s = steps[b.collided];
+            b.colliding ??= s.CollideInParts(b).GetEnumerator();
             using var cost = Cost.Of(s.Colliding);
-            s.Collide(b);
+            if (b.colliding.MoveNext()) return;
+            b.colliding = null;
+            b.collided++;
         }
         if (b.collided >= steps.Length)
         {
@@ -430,7 +432,7 @@ public partial class Islands : MonoBehaviour
         foreach (var s in RaisingStep.ByRaise)
         {
             using var cost = Cost.Of(s.Colliding);
-            s.Collide(b);
+            foreach (var _ in s.CollideInParts(b)) { }
         }
         b.solid = true;
         Debug.Log(RaisedSaid(b));
@@ -477,7 +479,7 @@ public partial class Islands : MonoBehaviour
     static void Drop(RaisedIsland b)
     {
         RaisedIsland.Destroy(b.root);
-        b.raising = null;
+        b.raising = b.colliding = null;
         if (b.owner != null)
             foreach (var s in RaisingStep.ByRaise) s.Drop(b);
         b.root = null;

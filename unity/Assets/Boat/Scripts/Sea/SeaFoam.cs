@@ -39,13 +39,15 @@ public class SeaFoam : MonoBehaviour
 
     RenderTexture now, next;
     int step;
+    float torn;
     long atX, atZ;
     bool placed;
 
     static readonly int PrevId = Shader.PropertyToID("_Prev"), NextId = Shader.PropertyToID("_Next"), SmallId = Shader.PropertyToID("_Small"),
         WindowId = Shader.PropertyToID("_Window"), MovedId = Shader.PropertyToID("_Moved"), FoamingId = Shader.PropertyToID("_Foaming"),
         SmallAtId = Shader.PropertyToID("_SmallAt"), StreakingId = Shader.PropertyToID("_Streaking"), DriftId = Shader.PropertyToID("_Drift"), FreshId = Shader.PropertyToID("_Fresh"),
-        StreakAId = Shader.PropertyToID("_SeaStreakA"), StreakBId = Shader.PropertyToID("_SeaStreakB"), TexId = Shader.PropertyToID("_SeaFoamTex"), FoldId = Shader.PropertyToID("_SeaFoamFold"), RectId = Shader.PropertyToID("_SeaFoamRect");
+        StreakAId = Shader.PropertyToID("_SeaStreakA"), StreakBId = Shader.PropertyToID("_SeaStreakB"), TexId = Shader.PropertyToID("_SeaFoamTex"), FoldId = Shader.PropertyToID("_SeaFoamFold"), RectId = Shader.PropertyToID("_SeaFoamRect"),
+        TornPrevId = Shader.PropertyToID("_TornPrev"), TornNextId = Shader.PropertyToID("_TornNext"), TornLaidId = Shader.PropertyToID("_TornLaid"), TornNearId = Shader.PropertyToID("_TornNear"), TornShortId = Shader.PropertyToID("_TornShort"), TornSpreadId = Shader.PropertyToID("_TornSpread"), TornId = Shader.PropertyToID("_FoamTorn");
 
     public static SeaFoam Instance { get; private set; }
 
@@ -62,7 +64,8 @@ public class SeaFoam : MonoBehaviour
         if (compute == null || !SystemInfo.supportsComputeShaders) { enabled = false; return; }
         Instance = this;
         smallWaves = GetComponent<SmallWaves>();
-        step = compute.FindKernel("Step");
+        torn = FoamTorn.Strength(CommandLine.Given);
+        step = compute.FindKernel(torn > 0f ? "StepTorn" : "Step");
         now = Make("Sea foam A");
         next = Make("Sea foam B");
         placed = false;
@@ -70,7 +73,7 @@ public class SeaFoam : MonoBehaviour
 
     RenderTexture Make(string name)
     {
-        var t = new RenderTexture(size, size, 0, RenderTextureFormat.RGHalf, RenderTextureReadWrite.Linear)
+        var t = new RenderTexture(size, size, 0, torn > 0f ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.RGHalf, RenderTextureReadWrite.Linear)
         {
             name = name, enableRandomWrite = true, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave,
         };
@@ -142,7 +145,7 @@ public class SeaFoam : MonoBehaviour
         compute.SetVector(WindowId, new Vector4(corner.x, corner.y, texel, size));
         compute.SetVector(MovedId, new Vector4(movedX, movedZ, 0f, 0f));
         compute.SetVector(FoamingId, new Vector4(FoldAt(strength), foldWidth, rate * dt, Mathf.Pow(1f / 3f, dt / life)));
-        compute.SetVector(FreshId, new Vector4(Mathf.Pow(1f / 3f, dt / freshFor), 0f, 0f, 0f));
+        compute.SetVector(FreshId, new Vector4(Mathf.Pow(1f / 3f, dt / (torn > 0f ? FoamTorn.FreshFor : freshFor)), 0f, 0f, 0f));
         compute.SetVector(StreakingId, new Vector4(Streaking(strength), 1f / streakLasts, offStreakFades, 0f));
         var downwind = sea.weather.windToward.normalized * (drift * sea.weather.WindSpeed * dt / texel);
         compute.SetVector(DriftId, new Vector4(downwind.x, downwind.y, 0f, 0f));
@@ -153,12 +156,20 @@ public class SeaFoam : MonoBehaviour
         float steep = square != null ? small * Mathf.Sqrt(0.85f * CalmWater.SlopeVariance(sea.weather.WindSpeed, 0f, CalmWater.GlassHere)) : 0f;
         compute.SetVector(SmallAtId, new Vector4(1f / side, (float)(Mod(origin.x, side) / side), (float)(Mod(origin.z, side) / side), steep));
         compute.SetTexture(step, SmallId, square != null ? square : Texture2D.blackTexture);
-        compute.SetTexture(step, PrevId, now);
-        compute.SetTexture(step, NextId, next);
+        compute.SetTexture(step, torn > 0f ? TornPrevId : PrevId, now);
+        compute.SetTexture(step, torn > 0f ? TornNextId : NextId, next);
+        if (torn > 0f)
+        {
+            compute.SetVector(TornLaidId, FoamTorn.Laid(strength, dt));
+            compute.SetVector(TornShortId, FoamTorn.Short);
+            compute.SetVector(TornNearId, FoamTorn.Near);
+            compute.SetVector(TornSpreadId, FoamTorn.Spread(sea.weather.windToward, dt));
+        }
         WetSand.BindSeaTextures(compute, step);
         compute.Dispatch(step, size / 8, size / 8, 1);
         (now, next) = (next, now);
 
+        Shader.SetGlobalVector(TornId, FoamTorn.Shown(torn));
         Shader.SetGlobalVector(FoldId, new Vector4(FoldAt(strength), foldWidth, Streaking(strength), 0f));
         Shader.SetGlobalTexture(TexId, now);
         Shader.SetGlobalVector(RectId, new Vector4(corner.x, corner.y, 1f / (size * texel), 1f));

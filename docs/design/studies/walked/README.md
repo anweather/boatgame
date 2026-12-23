@@ -13,15 +13,15 @@ Wrong first as each town came, then as it is now.
 | Town | Homes | Stairs and ladders | Bridges | Doors | Windows | Now |
 |---|---|---|---|---|---|---|
 | The caps | 58, 2 not entered | 41, 8 wrong | 16, 10 wrong | 57, 54 wrong | 264, 19 blocked | 0 wrong |
-| The stilts | 55, 5 wrong | 72, 15 wrong | (its 20 ways, 0) | 44, 0 | 173, 0 | 0 wrong, on `chore/walked-stilts` |
+| The stilts | 55, 5 wrong | 72, 15 wrong | (its 20 ways, 0) | 44, 0 | 173, 0 | 0 wrong |
 | The fjord town | 111, 31 wrong | 42, 24 wrong | (its 108 ways, 1) | 126, 0 | - | 0 wrong, but 2 doors of the old village |
-| The lashed ships | 44, 15 wrong | not named, see below | (95 ways, 9) | 45, 30 wrong | - | the list is on its branch |
-| The giant | 39, 4 wrong | - | (64 ways, 0) | 40, 4 wrong | - | the list is on its branch |
-| The bird cliffs | 38, 0 | 25, 16 wrong | (70 ways, 1) | 45, 21 wrong | - | the list is on its branch |
+| The lashed ships | 44, 17 wrong | 33, 5 wrong | (95 ways, 10) | 45, 17 wrong | 363, 61 blocked | 0 wrong |
+| The giant | 39, 4 wrong | 34, 3 wrong | (64 ways, 0) | 40, 4 wrong | 113, 2 blocked | 0 wrong |
+| The bird cliffs | 38, 0 | 25, 16 wrong | (71 ways, 2) | 45, 21 wrong | - | 0 wrong |
 | The home village | 10, 0 | - | (20 ways, 0) | - | - | 0 wrong |
 
 The stilts' numbers are from after its two halves were put together; before that most ladders of the one half led to houses the other half had redrawn. A row that says "-" was not counted:
-the branch's recipes don't say it. A ladder on the ships is walked only once its recipe names it a ladder, so some of their 13 places cut off may have one.
+the recipes don't say it.
 
 The old villages' cottages have no rooms the body can judge, so only their ways and front doors were walked, and nobody was asked to mend them:
 
@@ -53,9 +53,68 @@ The old villages' cottages have no rooms the body can judge, so only their ways 
 
 ![A fence in a cottage](fence-in-a-cottage.jpg)
 
+## The ships, the giant and the bird cliffs
+
+Each left before, right after, from the same eye (`ships.json`, `giant.json`, `cliffs.json` are the views, `node tools/kit-bench/scenes.mjs`). Every fault: the quarters' `WALKED.md`.
+
+**The ships' lookout: flags across the stair and a hole too small for a head; now open, with a rope round it.**
+
+![The ships' lookout: flags across the stair and a hole too small for a head; now open, with a rope round it](ships-lookout.jpg)
+
+**The stair round the mast, the flags lifted off it.**
+
+![The stair round the mast, the flags lifted off it](ships-mast-stair.jpg)
+
+**A High Plank that ended against a stern board.**
+
+![A High Plank that ended against a stern board](ships-stern-board.jpg)
+
+**Every loft had a post in its doorway.**
+
+![Every loft had a post in its doorway](ships-loft-door.jpg)
+
+**The half hulls' brows went to a side with no door.**
+
+![The half hulls' brows went to a side with no door](ships-half-hull.jpg)
+
+**Rafts joined by a step.**
+
+![Rafts joined by a step](ships-raft-step.jpg)
+
+**The cliffs' house stair: its foot in the back wall, turned about for every house.**
+
+![The cliffs' house stair: its foot in the back wall, turned about for every house](cliffs-house-stair.jpg)
+
+**The Count Stair's foot, walled off.**
+
+![The Count Stair's foot, walled off](cliffs-count-stair-foot.jpg)
+
+**The Nest Stair's foot, 0.6 m above its lane.**
+
+![The Nest Stair's foot, 0.6 m above its lane](cliffs-nest-stair-foot.jpg)
+
+**The giant's hut ladders: washing across them, no hand rope.**
+
+![The giant's hut ladders: washing across them, no hand rope](giant-hut-ladder.jpg)
+
+**Back walls whose last rib was never drawn.**
+
+![Back walls whose last rib was never drawn](giant-back-of-a-room.jpg)
+
+**A loft's ladder, and the rib behind it.**
+
+![A loft's ladder, and the rib behind it](giant-family-ladder.jpg)
+
+## A first walk
+
+A **first walk** is a stranger's first quarter of an hour in a town: from the quay to the great building, the best room, the highest place, and back another way
+(`tools/kit-bench/walks/ships.json`, `giant.json`, `cliffs.json`: places by name in the ground's metres, how high, where to look, what a guide would say).
+`dotnet run --project core/Islands -c Release -- route <file>` walks it and prints each leg's metres and climb; a leg with no way is a fault. Measuring the legs found
+what the points had missed: a lane walked at both ends and shut in its middle. So every way is now walked from end to end too.
+
 ## Held
 
-`TownsWalkedTests` walks the caps and the fjord town whole (and the stilts on their branch), and `.claude/skills/make-a-place/town.md` says a place is not done until a person walks all of it.
+`TownsWalkedTests` walks all six new towns whole, each in under a minute, and follows the first walks of the ships, the giant and the cliffs, and `.claude/skills/make-a-place/town.md` says a place is not done until a person walks all of it.
 
 ## What it doesn't see
 

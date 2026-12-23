@@ -98,8 +98,9 @@ public sealed class BoatLook
             PartsDrawn.Draw(look, "Thwarts", ShipMesh.Build(SmallBoatParts.Thwarts(Design, new[] { -Design.length * 0.24f, Design.length * 0.24f })), boat.trimMaterial);
         }
         boat.Gear.BuildHandles(look);
-        RaftMadeShown.Draw(look, Design);
+        RaftMadeShown.Draw(look, boat);
         boat.Rig.Build(look);
+        RaftMadeShown.Rigged(look, boat);
     }
 
     static Mesh DeckUp(Mesh lid)
@@ -122,13 +123,15 @@ public sealed class BoatLook
     void Logs(Transform look)
     {
         var raft = new RaftParts.Raft(Design.length, Design.beam, Design.depth);
-        PartsDrawn.Draw(look, "Logs", ShipMesh.Build(RaftParts.Hull(raft)), boat.hullMaterial);
+        if (!RaftMadeShown.Dresses(Design)) PartsDrawn.Draw(look, "Logs", ShipMesh.Build(RaftParts.Hull(raft)), boat.hullMaterial);
         crossBeamLog = raft.logs > 1 ? raft.Log : 0f;
     }
 
     public Vector3 OffCrossBeams(Vector3 world, float round, Vector3 ahead) => Here.TransformPoint(AwayFromCrossBeams(Here.InverseTransformPoint(world), round, Here.InverseTransformPoint(world + ahead).z));
 
-    public Vector3 AwayFromCrossBeams(Vector3 local, float room, float toward = float.NaN) => RaftCrossBeams.Away(local, room, toward, crossBeamLog, Design.beam, Design.length);
+    public Vector3 AwayFromCrossBeams(Vector3 local, float room, float toward = float.NaN) => AwayFromCrossBeams(local, room, room, toward);
+
+    public Vector3 AwayFromCrossBeams(Vector3 local, float roomAft, float roomForward, float toward) => RaftCrossBeams.Away(local, roomAft, roomForward, toward, crossBeamLog, Design.beam, Design.length);
 
     public float CrossBeamTopOver(Vector3 world, float round = 0f)
     {

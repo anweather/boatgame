@@ -3,7 +3,9 @@
 A crew spends its first ten hours on the raft, and nothing on her says whose she is. Here she grows by eight steps, each earned, each with its
 place; the sea grows on her too. Drawn without Unity on the kit bench, in five rounds. Behind `-raft-made`, off.
 
-**See first:** [bow-aft-noon.jpg](bow-aft-noon.jpg) (a friend at the helm, everything aboard), [night-off.jpg](night-off.jpg) (by her own lamp),
+**In play, with two people aboard (2026-12-23):** [in-play/](in-play/README.md): noon, a low sun, and the night by her lamp.
+
+**See first, from the bench:** [bow-aft-noon.jpg](bow-aft-noon.jpg) (a friend at the helm, everything aboard), [night-off.jpg](night-off.jpg) (by her own lamp),
 [steps.jpg](steps.jpg) (how she grows, from one place).
 
 ## Her eight steps
@@ -66,28 +68,37 @@ All in `RaftSea`, with nothing left to chance. A day is the game's, 20 minutes.
 tiller, a sheet or the sail (ten trims, three fills, and aback); room to row, to steer, to walk and for the logs' bay; the helm's sight; each step
 inside the room it says it takes; the sea's rules; under 25,000 triangles (23,900 as pictured, 24,500 at most seen).
 
+## Seen in play on the Mac, 2026-12-23
+
+`-raft-made` (with `-people` for the crew). `node tools/measure/boats/raft-made.mjs <folder>` takes all of it again: each step from one
+place, then all of her by noon, low sun and night, from the helm, the bow, the water, under her, 40 and 60 m off, and in a gale.
+
+- **She reads at every step,** and from 40 m. From the helm the rack and the shelter's post stand at the edges of the view, not in it. The
+  tiller, both oars and the sheets are taken as before.
+- **Her weight:** 28,430 triangles aboard. Her logs and lashings are the lighter ones of `RaftMade.Logs`, in place of the game's own.
+- **The lamp lights the deck** from dusk to dawn (`RaftLamp`), and its glow is seen from 60 m.
+- **The mark is in the cloth:** `RaftMark` draws the strokes once, the sail's shader soaks them in, so the paint bends, glows against the sun and
+  is seen through as the cloth is.
+- **No sea comes over her deck.** In 17 and 26 m/s of wind she rode every wave; the sea came to 10 cm under her logs' tops at most. So what `RaftSea`
+  says of a wet mat and things sliding would not happen in the game's sea as it is.
+- **A mast that breaks** (it did, in the 17 m/s) falls forward over the starboard bow, clear of the rack, the shelter and the lamp.
+
 ## What is weak
 
-- **Nothing here has been compiled or seen in Unity.** `RaftMadeShown` is written blind.
-- **The sea, sky, rain, fish and people are the bench's stand-ins.** They flatter her.
-- **From under water** she is the plainest: dark logs, simple fish.
+- Under water she is the plainest: dark logs, simple fish. The fish and the weed do not move.
 - Close to, posts and ropes show their few sides, and the mat is flat.
 - With the sail across, a friend at the bow cannot see the helm. That is so today.
-- Broken mast over the side (#1645): it falls clear by its sweep, but this was reasoned, not tested.
 - The shelter is 0.66 m wide: room for one to sit, barely to lie.
+- Every step is shown at once: nothing is earned yet, or kept in the save.
 
-## What a builder with Unity does next
+## What is left to do
 
-1. Compile, run with `-raft-made`: every step is laid over the raft at once. Look from the helm, the bow and the water.
-2. **Bring her weight down.** The raft's rope lashings alone are 17,000 triangles today; the 23,900 counts the lighter ones in `RaftMade.Logs`. Use
-   those in `BoatLook` or she will be well over 35,000.
-3. Paint the crew's mark into the sail's cloth: `RaftMade.Marks` are strokes in a unit square. The overlay leaves it out, for the cloth moves.
-4. Join steps 2 and 3 to `RaftThings` once that branch is in, and keep the rest in the save.
-5. Give the lamp its light, the shelter its shade from rain (inside `RaftSteps.HutIn` to `HutOut`), the blind a hand to let it down.
-6. Drive `RaftSea` from the game's sea and the days afloat. Let the fish be the game's own.
-7. Decide whether rack and shelter stop feet. They are only drawn; the clear middle and both sides forward of the oars are where one climbs aboard.
-8. **The switch has no line in `tools/work/prototypes.txt`.** That list wants a tidy-up issue of its own and none was made: #1656 is a task to build,
-   not an experiment. The curator makes one if this is to be kept as a prototype.
+1. Join steps 2 and 3 to `RaftThings` once that branch is in, and keep the rest in the save.
+2. The shelter's shade from rain (inside `RaftSteps.HutIn` to `HutOut`), and the blind a hand to let it down.
+3. Drive `RaftSea` from the game's sea and the days afloat. Let the fish be the game's own.
+4. Decide whether rack and shelter stop feet. They are only drawn; the clear middle and both sides forward of the oars are where one climbs aboard.
+5. The switch has no line in `tools/work/prototypes.txt`: #1656 is a task to build, not an experiment. The curator makes one if this is to be kept
+   as a prototype.
 
 ## For the user to decide
 

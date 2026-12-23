@@ -173,6 +173,10 @@ machine with .NET 8 or later and git but no Unity can work on them.
   (linked, not copied) with stand-ins for Unity's maths (`core/UnityMath/`),
   and runs the Editor's pure tests (storms, weather, islands) and checks the
   Editor's own answers (`core/Tests/editor-numbers.txt`).
+- **Before a push that touches `unity/`, run `node tools/check/unity-compile.mjs`**, with `--shaders` when a `.shader`,
+  `.hlsl` or `.compute` changed: it compiles the game as Unity does with no Unity on the machine, and must end "all N
+  assemblies compile" (and "all N shaders compile"). What it cannot know is in `tools/CLAUDE.md`; the Editor still
+  compiles before a merge.
 - **The long ones (T17):** a test or class marked `[Category("Long")]` (and the slow questions in
   `EditorNumbersTests`' `LongQuestions`) is skipped by the plain `dotnet test core`
   (`core/Tests/default.runsettings`; about 4 minutes on the Mac since T39 as one project, 2.5 on 4 cores as a project a
@@ -182,16 +186,19 @@ machine with .NET 8 or later and git but no Unity can work on them.
   it fast. The Editor's runner (`tools/check/tests.cs`) ignores the category and runs every test.
 - **Which long tests a round runs (T122, the user, 2026-11-29: "Isn't an hour long test suite a smell?"):** a round (a
   task's proof, a batch before it merges) runs `node tools/check/picked.mjs <base> --long --run`: of the picked projects,
-  only the long test classes that read a changed file. A class reads its own file, the test and core files it names
-  (followed through them), and the modules of the game files those name with every module those may use by
-  `tools/work/modules.txt` (a module that uses `*`, the Editor's and the measurers', is followed file by file like a test
-  file); a change to how the tests are built (a `.csproj`, `.props`, `.targets`, `.runsettings`) runs every long test of
-  the picked projects, and a picked line that says everything runs the whole long set. So a change in the city's plan
-  (the island maker) runs the 24 long classes of the cities, islands and passage and none of the boats' or the weather's; a
-  change in the boats runs the boats', the ships' and the patches' and none of the cities' plans. A long test that reads a
-  module only through a reach the map does not allow is missed by a round and caught by the whole long set, which runs
-  after the merge (the after-batch run, the nightly, `make/nightly.mjs`) and on `picked.mjs --all --long`; a failure there
-  is bisected over the batch.
+  only the long test classes that read a changed file (`tools/lib/longreads.mjs`). A class reads, of the files its test
+  project compiles, its own file and those its types reach, a file at a time (not every file of their modules, #1659), and
+  what no name shows: a `[SetUpFixture]` run before every test of the project with what it hands over (the sky's tests are
+  handed the nearest great city, so a change to the island maker or a city's kit runs the weather's long tests), a face
+  filled as the game loads (`PlanFacesFilled`), a type found by reflection, a type's other partial files, every stand-in
+  for Unity (`core/UnityMath/`: a change there runs every long class), a vendored package its project builds, and the data
+  files it names. A class is long by its own name: a subclass marked `[Category("Long")]`, a long test case. A change to
+  how the tests are built (a `.csproj`, `.props`, `.targets`, `.runsettings`) runs every long test of the picked projects,
+  and a picked line that says everything runs the whole long set; an experiment's code (`core/Experiments/`), which no
+  project compiles, runs none (the few files a test project does compile, the wind study's, run as its helpers). **A picked class that runs no test fails the round** and is never recorded as a pass. A long
+  test that reaches a file some other way is missed by a round, and by the pass record too, which goes by the same files:
+  only `picked.mjs --all --long --fresh` runs it. A failure in the whole long set after the merge (the after-batch run, the
+  nightly, `make/nightly.mjs`) is bisected over the batch.
 - **A city-plan change retakes the seeds it moves (B381, 2026-12-05):** `IslandSeedsTests` pins every seed's islands,
   and a chalk plan change moved seeds 4 and 9 over four merges (C107, C112, C114, C129) with nobody retaking them. A task
   that changes a city's plan runs the long seeds test (`IslandSeedsTests`) and, where a seed moved by its intent, retakes
@@ -199,17 +206,12 @@ machine with .NET 8 or later and git but no Unity can work on them.
 - **A long class that passed on the same inputs is not run again (T128, the user, 2026-11-29: "Why not work on test
   optimizations more?"):** `picked.mjs --long` (a round, and `--all --long`, the after-batch run's long step) keeps a
   **pass record** in `.cache/long-passed.json` (`tools/lib/longpass.mjs`, never committed): for each long class a hash of
-  what it reads (its own file, the test, core and game files it names followed through them, every file of the modules
-  those reach by `tools/work/modules.txt`, the data files named in them by a quoted file name, its project, the build's
-  `.props`, `.targets` and `.runsettings`, and the .NET version) and its last pass. A class whose hash passed is skipped
+  what it reads (the same files a round picks it by, above, its project, the build's `.props`, `.targets` and
+  `.runsettings`, and the .NET version) and its last pass. A class whose hash passed is skipped
   and named with when it passed (`long: N of M classes skipped ...`); with `--run` each class's result is read from the
   run's trx files (`.cache/long-runs/`) and recorded, a failed one taken out. `--fresh` reads no record (`--all --long
-  --fresh` runs everything; `make/nightly.mjs --after-batch --fresh`). A line added to `Scripts/Boats/Oars.cs` runs 31 of
-  the 63 long classes (the boats', the ship's, the patches', two of the sea's, the quick run's and the weather here, and
-  the five city classes that reach a boat: the passage, the walls, the crowd, the people and the talk) and skips the
-  storms', the fog's, the calm's, the islands' plans and the other cities' (`tools/lib/longpass.test.mjs`). What it does not see:
-  a file a test reads by a folder and not by its name, and a reach the survey's names miss (as a round's picking); the
-  nightly's clone keeps `.cache` through its clean, so the record and the island cache last from night to night there.
+  --fresh` runs everything; `make/nightly.mjs --after-batch --fresh`). The nightly's clone keeps `.cache` through its
+  clean, so the record and the island cache last from night to night there.
 - **The cities are laid once a run (T122):** every city test lays its city by `CityPlanTests.Settle(seed, which)`, kept
   for the run by seed and island (so `(1, "3")` and `(1, "bone")`, both Rik, are laid once) and shared by every class; a
   test that changes the city it is given (undoes its earthworks, strips its quays) lays its own with `CityPlanTests.Lay`.
@@ -263,6 +265,9 @@ play). If all pass, push the lot. If something fails, **bisect**: drop half the 
 and so on until the one at fault is found; merge the rest and hand that one back to the curator. A batch
 waits for no new branch once its checks have started. A failure the merger can fix in a line or two (a
 test that fails only in the Editor's runner, a csproj listing) is fixed in its own commit, not bisected.
+**Lay the scene before the checks:** a branch made without Unity that adds a scene part, or gives one a new field, cannot
+bring the scene that holds it. `node tools/make/compile.mjs build`, then commit the scenes with the materials and `.meta`
+files it made, so that what is checked is what is pushed (2026-12-23: the talk and the broken cliffs would have done nothing).
 Core tests print with `TestContext.Out?.WriteLine`, never `TestContext.WriteLine` (it throws in the
 Editor's runner, `tools/check/tests.cs`, but passes in `dotnet test`; `node tools/work/lint.mjs` fails it).
 
@@ -461,7 +466,7 @@ before saying it passed; a plain run's count leaves the long ones out, and its l
 | middle: the golden views (`check/golden.mjs take`, `compare`) | about 2 min |
 | near: the `body` and `hands` guards | about 4 min |
 | the network, saves, startup, the scene's builder, a new MonoBehaviour or asset: build and two players | 5 to 10 min |
-| any change the core compiles: the long tests that read it (`node tools/check/picked.mjs <base> --long --run`, T122: a long class runs when a changed file is in a module it reads; the whole long set only after the merge) | minutes |
+| any change the core compiles: the long tests that read it (`node tools/check/picked.mjs <base> --long --run`, T122: a long class runs when it reads a changed file; the whole long set only after the merge) | minutes |
 
 Frame rate is one round against the kept lines; three rounds (`measure/bench.mjs --rounds 3`) only for a view that lands
 within 7% under its line. A check that fails at random is not run again and again: say so in the log, name its
@@ -558,7 +563,8 @@ playthrough of the problem areas, the golden views, the quick scripted run twice
 players, the frame rate, the core's plain and long sets, the planted faults and the logs' errors, when the tip
 has changed outside `docs/` since the last night (`tools/CLAUDE.md`, "The nightly run"). It never touches a builder's
 clone; it waits up to an hour for the graphics lock and for the PC to be given back (`desktop-lock.txt` empty or gone) and otherwise skips the night, saying so in
-`C:\Users\Andrew\Nightly\summary.md`. Builders: leave nothing holding the lock overnight.
+`C:\Users\Andrew\Nightly\summary.md`. It lets the lock go once its frame rate step has ended, before its hours of core tests (#1669), so pictures
+can be taken from then. Builders: leave nothing holding the lock overnight.
 
 **Where it looks (T178):** the work line, `develop`, named once in `tools/lib/branches.mjs`. The scheduler's
 `C:\Users\Andrew\Nightly\nightly.cmd` (written by `node tools/make/nightly-install.mjs install`) moves the clone to

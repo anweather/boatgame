@@ -92,20 +92,28 @@ public sealed class MadePlace
     public Func<bool> ready = () => true;
     public Func<int> people;
     public Func<PlaceHour, IEnumerable<PlacePerson>> folk;
+    public PersonDress dress;
     public PlaceGlow[] glows = Array.Empty<PlaceGlow>();
     public Func<SettlementBuilding, float, (Vector3 corner, Quaternion turn)> stands = (h, _) => Upright(h);
     public Func<IEnumerable<(string name, Vector2[] line, float half)>> ways;
+    public Func<IEnumerable<(string name, Vector3[] line, float half)>> heights;
     public PlacePool[] still = Array.Empty<PlacePool>();
     public PlaceColumn? column;
     public PlaceShip? ship;
     public float groundFine = 120f;
-    public int sight = TownLight.SightMost;
+    public Func<TroddenSite> trodden;
+    public int sightMost = TownLight.SightMost;
     public bool sheer;
-    public Func<float, float> swell;
-    public Func<Vector2, float> shut;
     public Func<IEnumerable<(Vector2[] line, float wide)>> surf;
     public Func<IEnumerable<(Vector3 a, Vector3 b, Vector3 c, Color colour)>> afar;
+    public Func<float, float> swell;
+    public Func<Vector2, float> shut;
     public Func<float, IReadOnlyList<Vector3>, PlaceMoment> alive;
+    public Func<string, bool> meets = _ => true;
+    public float tall = float.PositiveInfinity, doorLamps;
+    public Action<PlacePerson, PersonSkins, float> body;
+    public Vector2? quay;
+    public bool wholeUnderfoot;
 
     readonly Lazy<SettlementPlan> plan;
     readonly Lazy<ITestGround> ground;
@@ -116,11 +124,14 @@ public sealed class MadePlace
         this.kit = kit;
         this.plan = new Lazy<SettlementPlan>(plan);
         this.ground = new Lazy<ITestGround>(ground);
+        body = (p, into, step) => PersonBody.Drawn(p, into, step, dress);
     }
 
     public static (Vector3 corner, Quaternion turn) Upright(SettlementBuilding h) => (new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f));
 
     public IEnumerable<(string name, Vector2[] line, float half)> Ways => ways != null ? ways() : Plan.ways.Select((w, i) => ($"way {i}", w.line, w.half));
+
+    public IEnumerable<(string name, Vector3[] line, float half)> Heights => heights != null ? heights() : Ways.Select(w => (w.name, w.line.Select(p => new Vector3(p.x, Ground.Height(p.x, p.y), p.y)).ToArray(), w.half));
 
     public SettlementPlan Plan => plan.Value;
     public ITestGround Ground => ground.Value;
@@ -128,7 +139,7 @@ public sealed class MadePlace
 
 public static class PlaceList
 {
-    static MadePlace Village(string key, Func<SettlementPlan> plan, Func<ITestGround> bare) => new(key, plan, () => VillageGround.Make(bare(), () => TestGroundVillages.Plan(key), key));
+    static MadePlace Village(string key, Func<SettlementPlan> plan, Func<ITestGround> bare) => new(key, plan, () => VillageGround.Make(bare(), () => TestGroundVillages.Plan(key), key)) { doorLamps = 0.16f };
 
     public static readonly MadePlace[] All = new[]
     {
@@ -150,6 +161,7 @@ public static class PlaceList
         ChalkQuarter.Places,
         SaltGround.Places,
         BoneLandingGround.Places,
+        IslandHomePlaces.Places,
         NearVillageMade.Places,
     }.SelectMany(p => p).ToArray();
 

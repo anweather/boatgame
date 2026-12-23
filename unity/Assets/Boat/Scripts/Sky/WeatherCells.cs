@@ -111,6 +111,7 @@ public static class WeatherCells
         public double weatherTime = double.NaN;
         public float hourShift;
         public StormLine.Laid line;
+        public RuiningStorm.Now ruin;
 
         public void CopyFrom(Systems from)
         {
@@ -140,6 +141,7 @@ public static class WeatherCells
             background = from.background;
             weatherTime = from.weatherTime;
             hourShift = from.hourShift;
+            ruin = from.ruin;
             if (from.line == null) line = null;
             else (line ??= new StormLine.Laid()).CopyFrom(from.line);
         }
@@ -208,6 +210,7 @@ public static class WeatherCells
             AddLow(seed, into, new Low { at = at, depth = depth, wobbleWarm = 0f, wobbleCold = 0f, bendWarm = 0f, bendCold = 0f }, time, -1, 0, quiet);
         }
         Storms.Gather(seed, time, pace, around, radius, into, hourShift);
+        into.ruin = RuiningStorm.At(seed, time, pace, around);
         if (into.line != null) StormLine.Settle(seed, into);
     }
 
@@ -357,6 +360,7 @@ public static class WeatherCells
         into.pace = pace;
         into.homeAt = World.HomeCentre;
         into.background = background;
+        into.ruin = default;
     }
 
     static Local HeldAt(Local held, Vector2 xz, Systems s)
@@ -526,9 +530,9 @@ public static class WeatherCells
         wind *= 1f + 0.7f * rise;
         float calmed = Calm.Factor(seed, xz, s.weatherTime, s.pace, s.hourShift, s, wind.magnitude), fogged = Fog.Eased(seed, xz, s.weatherTime, s.pace, s.hourShift);
         calm = Calm.Level(calmed);
-        still = Calm.Level(calmed * fogged);
+        still = RuiningStorm.Stills(Calm.Level(calmed * fogged), xz, s.ruin);
         if (belted && Belted(seed, s, out var belts)) wind = (belts.Blown(broad, xz, StormAt(xz, s), s.pace.HourAt(s.pace.WorldAt(s.weatherTime), s.hourShift, xz), front) + squalls) * (1f + 0.7f * rise);
-        return Storms.Calmed(wind * (calmed * fogged), xz, s);
+        return RuiningStorm.Blown(Storms.Calmed(wind * (calmed * fogged), xz, s), xz, s.ruin);
     }
 
     public static bool Belted(int seed, Systems s, out WindBelts belts)

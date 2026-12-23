@@ -532,19 +532,36 @@ public static class RaftMade
         return points;
     }
 
+    const float MarkSize = 2.15f, MarkHigh = 0.53f;
+
     static void Mark(RaftSkins s, RaftDressed d)
     {
         var sail = RaftKeeps.Sail(d.boom, d.fill);
         const int across = SailShape.Across, up = SailShape.Up;
-        const float size = 2.15f, high = 0.53f;
-        Vector3 On(Vector2 m)
+        Vector3 On(Vector2 at)
         {
-            float u = Mathf.Clamp(0.5f + m.x * size / RaftKeeps.Wide, 0f, 0.9999f) * across, v = Mathf.Clamp(high + m.y * size / RaftKeeps.Tall, 0f, 0.9999f) * up;
+            float u = at.x * across, v = at.y * up;
             int i = (int)u, j = (int)v;
             Vector3 a = sail[j * (across + 1) + i], b = sail[j * (across + 1) + i + 1], c = sail[(j + 1) * (across + 1) + i], e = sail[(j + 1) * (across + 1) + i + 1];
             return Vector3.Lerp(Vector3.Lerp(a, b, u - i), Vector3.Lerp(c, e, u - i), v - j);
         }
-        var marks = Marks[Mathf.Abs(d.mark) % Marks.Length];
+        var n = RaftKeeps.SailTurn(d.boom) * Vector3.right;
+        foreach (var (look, p, q, r, t) in MarkOnSail(d.mark))
+        {
+            Vector3 a = On(p), b = On(q), c = On(r), e = On(t);
+            foreach (int face in new[] { -1, 1 })
+            {
+                var off = n * (0.018f * face);
+                s.Triangle(look, a + off, b + off, c + off, n * face);
+                s.Triangle(look, a + off, c + off, e + off, n * face);
+            }
+        }
+    }
+
+    public static IEnumerable<(string look, Vector2 a, Vector2 b, Vector2 c, Vector2 e)> MarkOnSail(int mark)
+    {
+        static Vector2 On(Vector2 m) => new(Mathf.Clamp(0.5f + m.x * MarkSize / RaftKeeps.Wide, 0f, 0.9999f), Mathf.Clamp(MarkHigh + m.y * MarkSize / RaftKeeps.Tall, 0f, 0.9999f));
+        var marks = Marks[Mathf.Abs(mark) % Marks.Length];
         for (int k = 0; k < marks.Length; k++)
         {
             var (line, wide, ends, red) = marks[k];
@@ -562,14 +579,7 @@ public static class RaftMade
                     return new Vector2(-way.y, way.x) * (Mathf.Lerp(wide, ends, n / (points.Count - 1f)) * 0.5f * end * (1f + 0.09f * Off(k * 100 + (closed && n == last ? 0 : n), 60)));
                 }
                 Vector2 s0 = Side(i), s1 = Side(i + 1);
-                Vector3 a = On(points[i] - s0), b = On(points[i] + s0), c = On(points[i + 1] + s1), e = On(points[i + 1] - s1);
-                var n = RaftKeeps.SailTurn(d.boom) * Vector3.right;
-                foreach (int face in new[] { -1, 1 })
-                {
-                    var off = n * (0.018f * face);
-                    s.Triangle(look, a + off, b + off, c + off, n * face);
-                    s.Triangle(look, a + off, c + off, e + off, n * face);
-                }
+                yield return (look, On(points[i] - s0), On(points[i] + s0), On(points[i + 1] + s1), On(points[i + 1] - s1));
             }
         }
     }

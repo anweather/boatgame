@@ -1,0 +1,6 @@
+# #1490 with -cloud-fluff: its heaps reach 5 km, so the eye is lifted to 6 km to look down on them. Seed 1, a heaped fair sky.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+high-sun7-into    17.55  sea:3000,6000  sun      -12  70  as=flown,humidity=0.8,overcast=0.25  - -
+high-sun7-across  17.55  sea:3000,6000  sun+90   -14  70  as=flown,humidity=0.8,overcast=0.25  - -
+high-sun2-into    17.85  sea:3000,6000  sun      -10  70  as=flown,humidity=0.8,overcast=0.25  - -
+high-noon         12.5   sea:3000,6000  sun+180  -16  70  as=flown,humidity=0.8,overcast=0.25  - -

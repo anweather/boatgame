@@ -42,6 +42,20 @@ public class AsksSavedTests
     }
 
     [Test]
+    public void HowLongAnAskLastsOnceTakenIsKeptAndAnOlderTextWithoutItReads()
+    {
+        var asks = new CrewAsks(1, HomeBoardTests.SeaOf(1));
+        asks.Advance(At(0));
+        var a = asks.board[0];
+        a.lasts = 1234.5;
+        string text = AsksSaved.Write(asks);
+        Assert.AreEqual(1234.5, Reread(asks).Find(a.id).lasts);
+        var older = string.Join("\n", System.Array.ConvertAll(text.Split('\n'), l => l.StartsWith("ask ") ? l.Substring(0, l.LastIndexOf(' ')) : l));
+        Assert.AreEqual(AsksSaved.Read.Read, AsksSaved.Parse(older, 1, HomeBoardTests.SeaOf(1), out var back));
+        Assert.IsTrue(double.IsPositiveInfinity(back.Find(a.id).lasts));
+    }
+
+    [Test]
     public void ALapsedOneReadBackPaysNothing()
     {
         var asks = new CrewAsks(1, HomeBoardTests.SeaOf(1));
@@ -129,7 +143,7 @@ public class AsksSavedTests
         Assert.AreEqual(AsksSaved.Read.Read, AsksSaved.Parse(first, 1, HomeBoardTests.SeaOf(1), out var asks));
         Assert.AreEqual((3, 880, 20), (asks.day, asks.Home.chest.coins, asks.Purse("ann").coins));
         Assert.AreEqual((0, 0, 0, 1), (asks.hoards.chest.coins, asks.hoards.strongbox.coins, asks.hoards.piles.Count, asks.stall.sails));
-        StringAssert.StartsWith("asks 2\n", AsksSaved.Write(asks));
+        StringAssert.StartsWith($"asks {AsksSaved.Version}\n", AsksSaved.Write(asks));
     }
 
     [Test]

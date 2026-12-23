@@ -54,6 +54,7 @@ Material:
     - _LitterShare: 0
     - _MadeLook: 0
     - _PathStonesHere: 0
+    - _WaysWorn: 0
     - _Wet: 0
     m_Colors:
     - _Dry: {r: 0.52, g: 0.5, b: 0.27, a: 1}
