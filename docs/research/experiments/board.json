@@ -285,9 +285,9 @@
   "question": "would sunlight showing through leaves and fronds when the sun is behind them make the islands' palms and trees read as living leaves, where now a leaf is lit only on its face?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
+  "status": "answered",
+  "verdict": "Yes, take it: the leaves between you and a low sun turn green-gold, and plants no longer go black when it sets",
+  "result": "A leaf between the eye and the sun lets the light through, yellower and brighter than its face, most toward the sun itself, dark deep in its crown. Dusk had made plants black for two reasons, both mended: a face turned down got a tenth of the light, and the shade meant for a wood's foot fell on every plant off the beach. No new texture is read; a tree costs a sixth more sums only where it is looked at against the light. Off, not a pixel moves. Judged by eye: no photograph could be fetched to set beside it, and nobody has seen it run in the game yet.",
   "path": "",
   "tags": [
    "leaves-light"
@@ -903,7 +903,7 @@
   "question": "would a tall island cast a wind shadow (the wind falling off downwind of its high ground, gusty at the edges, the water there smooth), so a crew reads the lee on the water, shelters in it and is caught by it?",
   "where": "players",
   "batch": "",
-  "status": "queued",
+  "status": "running",
   "verdict": "",
   "result": "",
   "path": "",
