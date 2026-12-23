@@ -216,6 +216,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public static float RimStrength = CloudRim.Strength(CommandLine.Given);
     public static float MoonSilverStrength = MoonSilver.Strength(CommandLine.Given);
     public static float SunsetBlueStrength = SunsetBlue.Strength(CommandLine.Given);
+    public static float AfterglowStrength = Afterglow.Strength(CommandLine.Given);
     [System.NonSerialized] FarHaze far;
 
     public FarHaze Far => far ??= new FarHaze();
@@ -251,7 +252,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         BaseId = Shader.PropertyToID("_CloudBase"), TopId = Shader.PropertyToID("_CloudTop"),
         SunDirId = Shader.PropertyToID("_SunDirection"), SunColorId = Shader.PropertyToID("_SunColor"),
         FromPassId = Shader.PropertyToID("_CloudsFromPass"), StepScaleId = Shader.PropertyToID("_CloudStepScale"),
-        HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"), SkyDeepId = Shader.PropertyToID("_SkyDeep"), CloudGoldId = Shader.PropertyToID("_CloudGold"), CloudRimId = Shader.PropertyToID("_CloudRim"), SunsetBlueId = Shader.PropertyToID("_SunsetBlue"),
+        HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"), SkyDeepId = Shader.PropertyToID("_SkyDeep"), CloudGoldId = Shader.PropertyToID("_CloudGold"), CloudRimId = Shader.PropertyToID("_CloudRim"), SunsetBlueId = Shader.PropertyToID("_SunsetBlue"), AfterglowId = Shader.PropertyToID("_Afterglow"),
         AmbientTopId = Shader.PropertyToID("_AmbientTop"), AmbientBottomId = Shader.PropertyToID("_AmbientBottom"),
         TransmittanceId = Shader.PropertyToID("_AtmoTransmittance"), MultiId = Shader.PropertyToID("_AtmoMulti");
 
@@ -564,7 +565,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
         if (dayByClock && Application.isPlaying) hour = Warmth.LocalHour((float)(Days % 1.0 * 24.0), at.x);
         this.now.hourByHand = !(dayByClock && Application.isPlaying);
         float baseIntensity = sun != null ? (sunIntensity >= 0f ? sunIntensity : sun.intensity) : 1f;
-        var dir = NightSky(SunDirection(HourHere, Latitude), baseIntensity, out var lightNow);
+        var trueSun = SunDirection(HourHere, Latitude);
+        float sunUp = trueSun.y;
+        var dir = NightSky(trueSun, baseIntensity, out var lightNow);
         GreenFlash.Set(Here.Seen, FogLook, HourHere, Latitude, Pace.HourSeconds);
         CirrusCombed.Set();
         CloudFluff.Set();
@@ -573,11 +576,10 @@ public partial class Sky : MonoBehaviour, IAirMaker
         {
             nextProbe = 0f;
         }
-        if (GameClock.Reached(nextAir) || Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour)) Air(dir, lightNow);
+        if (GameClock.Reached(nextAir) || Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour)) Air(dir, sunUp, lightNow);
         var eye = Camera.main;
         FireDim = Application.isPlaying && eye != null ? FireDims(FireLights.AtEye(eye.transform.position), SunDirection(HourHere, Latitude).y) : 1f;
         float shadeLost = ambient != null ? ambient.ShadeLost : 1f;
-        float sunUp = SunDirection(HourHere, Latitude).y;
         landRaised = EveningLight.Sun(sunUp);
         float shadeRaised = EveningLight.Shade(shadeLost, sunUp);
         LowSunLight.Set(landRaised, EveningLight.SunThrough(sunUp), EveningLight.ThroughFrom, EveningLight.ThroughWhole, EveningLight.BladesCatch(sunUp));
@@ -591,12 +593,13 @@ public partial class Sky : MonoBehaviour, IAirMaker
         SetF(ExposureId, exposure * adapt * FireDim);
         SetV(HorizonId, horizonLight * FireDim);
         var deepNow = SkyDeep.Powers(DeepStrength, dir.y);
-        float untinted = SunsetBlue.Untinted(SunsetBlueStrength, dir.y);
+        float untinted = SunsetBlue.Untinted(SunsetBlueStrength, sunUp);
         SetV(SkyDeepId, new Vector4(deepNow.x, deepNow.y, Luminance(Scale(horizonMean, SunsetBlue.Tint(new Vector3(sunLight.x, sunLight.y, sunLight.z), untinted))) * exposure * adapt * FireDim, 0f));
-        SetV(SunsetBlueId, new Vector4(untinted, SunsetBlue.Deepened(SunsetBlueStrength, dir.y), SunsetBlue.Pivot, SunsetBlue.Least));
+        SetV(SunsetBlueId, new Vector4(untinted, SunsetBlue.Deepened(SunsetBlueStrength, sunUp) * Afterglow.DarksLeft(AfterglowStrength, sunUp), SunsetBlue.Pivot, SunsetBlue.Least));
+        SetV(AfterglowId, Afterglow.Shown(AfterglowStrength, sunUp, FireDim));
         SetF(LandOverId, SkyFaces.SeaLevel);
-        SetV(CloudGoldId, CloudGold.Shown(GoldStrength, dir.y));
-        SetV(CloudRimId, CloudRim.Shown(RimStrength, dir.y));
+        SetV(CloudGoldId, CloudGold.Shown(GoldStrength, sunUp));
+        SetV(CloudRimId, CloudRim.Shown(RimStrength, sunUp));
         SetV(AmbientTopId, ambientTopLight * FireDim);
         SetV(AmbientBottomId, ambientBottomLight * FireDim);
 
@@ -631,7 +634,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
     }
 
-    void Air(Vector3 dir, Vector4 sunLight)
+    void Air(Vector3 dir, float sunUp, Vector4 sunLight)
     {
         nextAir = GameClock.Next(0.5f);
         airHour = HourHere;
@@ -655,7 +658,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         s *= adapt;
         var glow = (Vector4)(NightGlow * (Night * (1f + 2f * MoonLit * Mathf.Clamp01(MoonDirection.y * 3f))));
         horizonLight = Scale(horizonSum / 8f * exposure, s) + new Vector3(glow.x, glow.y, glow.z);
-        ambientTopLight = Scale(topSum / 24f * (exposure * adapt) * 1.6f, SunsetBlue.Tint(s, SunsetBlue.Untinted(SunsetBlueStrength, dir.y))) + new Vector3(glow.x, glow.y, glow.z) * 0.8f;
+        ambientTopLight = Scale(topSum / 24f * (exposure * adapt) * 1.6f, SunsetBlue.Tint(s, SunsetBlue.Untinted(SunsetBlueStrength, sunUp))) + new Vector3(glow.x, glow.y, glow.z) * 0.8f;
         var sea = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, dir.y) * Mathf.Max(dir.y, 0f) * 0.06f;
         ambientBottomLight = ambientTopLight * 0.4f + Scale(sea, s);
     }

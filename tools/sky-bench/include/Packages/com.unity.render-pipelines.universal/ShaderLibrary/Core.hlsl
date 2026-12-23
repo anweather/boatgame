@@ -11,8 +11,6 @@
 #define SAMPLE_TEXTURE2D_LOD(tex, smp, uv, lod) tex.SampleLevel(smp, uv, lod)
 #define SAMPLE_TEXTURE2D_GRAD(tex, smp, uv, dx, dy) tex.SampleGrad(smp, uv, dx, dy)
 #define UNITY_MATRIX_I_VP unity_MatrixInvVP
-#define UNITY_MATRIX_I_V unity_MatrixInvV
-#define UNITY_MATRIX_P unity_MatrixP
 #define SAMPLE_TEXTURE3D_LOD(tex, smp, uvw, lod) tex.SampleLevel(smp, uvw, lod)
 
 float3 _WorldSpaceCameraPos;
@@ -22,8 +20,22 @@ float4 unity_FogColor;
 float4 _ScaledScreenParams;
 float4x4 unity_MatrixVP;
 float4x4 unity_MatrixInvVP;
-float4x4 unity_MatrixInvV;
-float4x4 unity_MatrixP;
+
+float3 BenchColumn(int n) { return float3(unity_MatrixInvVP[0][n], unity_MatrixInvVP[1][n], unity_MatrixInvVP[2][n]); }
+
+float4x4 BenchToWorld()
+{
+    float3 right = normalize(BenchColumn(0)), down = -normalize(BenchColumn(1)), back = _WorldSpaceCameraPos - BenchColumn(3);
+    return float4x4(right.x, down.x, back.x, 0.0, right.y, down.y, back.y, 0.0, right.z, down.z, back.z, 0.0, 0.0, 0.0, 0.0, 1.0);
+}
+
+float4x4 BenchLens()
+{
+    return float4x4(1.0 / length(BenchColumn(0)), 0.0, 0.0, 0.0, 0.0, 1.0 / length(BenchColumn(1)), 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);
+}
+
+#define UNITY_MATRIX_I_V BenchToWorld()
+#define UNITY_MATRIX_P BenchLens()
 
 float4 GetFullScreenTriangleVertexPosition(uint vertexID)
 {

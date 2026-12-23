@@ -366,6 +366,15 @@ static void ReadManifest(void)
                 p->outputs[p->outputCount++] = Named(o);
             }
         }
+        else if (!strcmp(kind, "image") || !strcmp(kind, "sampler"))
+        {
+            if (!p) Refuse("a binding before any pass", line);
+            char name[64];
+            uint32_t binding;
+            if (sscanf(line, "%*s %u %63s", &binding, name) != 2) Refuse("bad line", line);
+            if (p->bindCount + 1 > MOST_BINDS) Refuse("too many textures in a pass", line);
+            p->binds[p->bindCount++] = (Bind){ binding, Named(name), kind[0] == 's' };
+        }
         else if (!strcmp(kind, "bind"))
         {
             if (!p) Refuse("a bind before any pass", line);
