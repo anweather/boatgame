@@ -75,7 +75,8 @@ public static class HomesLaidTool
             Vector2 sea = laid.seaward, along = new(-sea.y, sea.x), middle = laid.middle;
             var heart = laid.byTheShore ? middle : laid.landing - sea * 20f;
             string[] all = { "noon", "low", "dusk" };
-            View("1-from-the-sea", laid.landing + sea * 300f, 3f, heart, 6f, kind == HomesKind.Farmstead ? 22f : 26f, all, 620);
+            int seaReach = Mathf.Max(620, (int)(480f + Vector2.Distance(laid.landing, middle)));
+            View("1-from-the-sea", laid.landing + sea * 300f, 3f, heart, laid.browAt == null ? 6f : 16f, kind == HomesKind.Farmstead ? 22f : 26f, all, seaReach);
             View("2-coming-in", laid.landing + sea * 42f + along * 5f, 1.7f, heart, 2.2f, 58f, new[] { "noon", "low" }, 420);
             float aside = Vector2.Dot((heart - laid.landing).normalized, along);
             View("3-landing", laid.landing + sea * 0.6f + along * (Mathf.Abs(aside) > 0.5f ? -3f * Mathf.Sign(aside) : 1.6f), 1.65f, Vector2.Lerp(laid.landing, heart, 0.8f), 1.7f, 66f, all, 360);
@@ -110,7 +111,7 @@ public static class HomesLaidTool
             for (int a = 0; a < 360; a += 10)
             {
                 var p = middle + IslandShape.Compass(a) * off;
-                if (laid.level(p) < 0.5f || toward == null && Vector2.Distance(p, laid.landing) < 13f || laid.houses.Any(h => h.Outside(p) < 2.2f) || laid.spots.Any(s => Vector2.Distance(s.at, p) < s.reach + 1.1f)) continue;
+                if (laid.level(p) < 0.5f || toward == null && Vector2.Distance(p, laid.landing) < 13f || laid.houses.Any(h => h.Outside(p) < 2.2f) || laid.spots.Any(s => Vector2.Distance(s.at, p) < s.reach + 1.9f)) continue;
                 var to = toward ?? middle;
                 var way = (to - p).normalized;
                 bool Clear(Vector2 q) => Enumerable.Range(1, 24).All(k => laid.houses.All(h => h.Outside(Vector2.Lerp(p, q, k / 25f)) > 0.3f));

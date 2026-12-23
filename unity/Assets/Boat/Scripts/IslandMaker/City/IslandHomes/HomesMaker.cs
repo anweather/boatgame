@@ -676,6 +676,19 @@ public sealed class HomesMaker
         return line.ToArray();
     }
 
+    const float RoadSteepest = 0.95f;
+
+    bool Walked(Vector2 a, Vector2 b)
+    {
+        int n = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(a, b) / 1.5f));
+        for (int k = 0; k < n; k++)
+        {
+            Vector2 p = Vector2.Lerp(a, b, k / (float)n), q = Vector2.Lerp(a, b, (k + 1f) / n);
+            if (Mathf.Abs(g.Height(p.x, p.y) - g.Height(q.x, q.y)) > RoadSteepest * Mathf.Max(0.4f, Vector2.Distance(p, q))) return false;
+        }
+        return true;
+    }
+
     Vector2[] Road()
     {
         var at = new List<Vector2>();
@@ -688,7 +701,7 @@ public sealed class HomesMaker
             {
                 at.Add(r[k]);
                 beside.Add(new List<int>());
-                if (k == 0) continue;
+                if (k == 0 || !Walked(r[k - 1], r[k])) continue;
                 beside[^1].Add(at.Count - 2);
                 beside[^2].Add(at.Count - 1);
             }
@@ -697,7 +710,7 @@ public sealed class HomesMaker
         for (int a = 0; a < roads.Count; a++)
             foreach (int end in new[] { first[a], first[a] + roads[a].Length - 1 })
                 for (int k = 0; k < at.Count; k++)
-                    if ((k < first[a] || k >= first[a] + roads[a].Length) && Vector2.Distance(at[end], at[k]) < 5f)
+                    if ((k < first[a] || k >= first[a] + roads[a].Length) && Vector2.Distance(at[end], at[k]) < 5f && Walked(at[end], at[k]))
                     {
                         beside[end].Add(k);
                         beside[k].Add(end);

@@ -80,7 +80,7 @@ public static class CapLandingTown
             }
     }
 
-    static KitRecipe Barrow(int number)
+    public static KitRecipe Barrow(int number)
     {
         var r = Recipe("a barrow", 6200 + number);
         var g = new Grown(r);
@@ -202,7 +202,7 @@ public static class CapLandingTown
         return r;
     }
 
-    static void Basin(KitRecipe r, Grown g, float round, float high, int number)
+    public static void Basin(KitRecipe r, Grown g, float round, float high, int number)
     {
         var w = new WallForm { at = Vector3.zero, across = round, deep = round, square = 2f, low = 0f, high = high, thick = 0.26f, number = number, flare = 0.06f };
         CapGrowth.Stones(r, w, -0.35f, high, 0.12f, number);
@@ -211,7 +211,7 @@ public static class CapLandingTown
         g.Leaf(28, 1, (i, j) => Way(Round * i / 28f) * ((round - 0.22f) * (1f - j)) + Vector3.up * (high - 0.2f), CityLooks.FreshWater);
     }
 
-    static void Crook(KitRecipe r, Grown g, Vector3 foot, float high, Vector3 way, float reach, float size)
+    public static void Crook(KitRecipe r, Grown g, Vector3 foot, float high, Vector3 way, float reach, float size)
     {
         var top = foot + Vector3.up * high;
         g.Tube(new[] { foot - Vector3.up * 0.3f, foot + Vector3.up * high * 0.5f - way * 0.06f, top - Vector3.up * 0.25f, top + way * reach * 0.35f + Vector3.up * 0.06f, top + way * reach * 0.8f, top + way * reach - Vector3.up * 0.18f }, t => 0.105f - 0.065f * t, 9, (_, j) => j < 2 ? CityLooks.CapFoot : Flesh);
@@ -733,7 +733,7 @@ public static class CapLandingTown
         return r;
     }
 
-    static KitRecipe InnTable(int number)
+    public static KitRecipe InnTable(int number)
     {
         var r = Recipe("an inn table", 6100 + number);
         var g = new Grown(r);
