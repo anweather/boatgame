@@ -32,11 +32,11 @@ function moved(body, from, dx, dz) {
   body.up = 0;
   body.ready();
   const long = Math.hypot(dx, dz);
-  for (let s = 0; s < 6; s++) {
+  for (let s = 0; s < 22; s++) {
     const lx = from[0] + dx - body.at[0], lz = from[2] + dz - body.at[2], left = Math.hypot(lx, lz);
     if (left < 0.03) break;
-    const k = Math.min(1, 0.07 / left);
-    body.step(0.05, lx * k, lz * k, false);
+    const k = Math.min(1, 0.0234 / left);
+    body.step(1 / 60, lx * k, lz * k, false);
     if (body.swims) return null;
   }
   for (let s = 0; !body.stands && s < 20; s++) body.step(0.04, 0, 0, false);
