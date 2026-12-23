@@ -5,7 +5,7 @@ using UnityEngine;
 // The light of a building's rooms said from what its recipe already holds, for a kit that says its rooms (KitRecipe.rooms) and its glows but no storeys: a storey a floor, its box the rooms' with a body's width given back to the walls and as high as the next floor or the block's top, daylight in at its doors and at each glow of the look a kit marks its openings with (taken out of the glows), and of the glows inside it the greatest flame its fire, the greatest plain lamp its lamp, a glow in a coloured pane's look a window, and the rest its small lights.
 public static class KitRoomed
 {
-    const float ToTheWall = KitRecipe.Body + 0.15f, DoorUp = 1.1f, Slack = 0.6f, LeastHigh = 2.4f;
+    const float ToTheWall = KitRecipe.Body + 0.15f, DoorUp = 1.1f, Slack = 0.6f, LeastHigh = 2.4f, Pane = 0.15f;
 
     public static void Light(KitRecipe r, string daylight = null, params string[] panes)
     {
@@ -21,6 +21,11 @@ public static class KitRoomed
             foreach (var d in r.doors.Where(d => Mathf.Abs(d.at.y - lo.y) < 0.6f)) s.doors.Add(d.at + Vector3.up * DoorUp);
             r.storeys.Add(s);
         }
+        Burn(r, daylight, panes);
+    }
+
+    public static void Burn(KitRecipe r, string daylight = null, params string[] panes)
+    {
         var burning = new List<KitSolid>();
         foreach (var g in r.glows.Where(g => g.look != CityLooks.SmokeHole).OrderByDescending(g => g.size.x).ToList())
         {
@@ -31,6 +36,7 @@ public static class KitRoomed
                 if (s.doors.All(d => Vector3.Distance(d, g.at) > 1.5f)) s.Open((g.at, Mathf.Min(1f, g.size.x)));
                 burning.Add(g);
             }
+            else if (g.shape == SolidShape.Box && Mathf.Min(g.size.x, g.size.z) < Pane) s.Open((g.at, Mathf.Min(1f, Mathf.Max(g.size.x, g.size.z))));
             else if (panes.Contains(g.look)) s.windows.Add((g.at, g.size.x, g.look));
             else if (g.look.StartsWith(CityLooks.HomeFlameHigh) && s.fire == null) s.fire = g.at;
             else if (g.look == CityLooks.Glow && s.lamp == null) s.lamp = g.at;

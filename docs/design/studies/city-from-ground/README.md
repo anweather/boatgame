@@ -94,3 +94,16 @@ its pictures, taken without Unity: `quarters/stilt/pictures/`. Its rooms, who li
 
 The landing, the one stair and the fire temple of the city on the smoking cone, on its own hand-shaped mountain: 49 buildings of eight kinds with their rooms, walked by a person from the quay
 into every one: `quarters/cone/README.md`, its plan `quarters/cone/plan.md`, its kinds `quarters/cone/kinds.md`, its pictures `quarters/cone/pictures/`.
+
+## The chalk city's harbour quarter (2026-12-23)
+
+The harbour, the shipyard with the ship on her slip in five states, the main street, the wool market and the great hall under a white
+horse: 47 buildings, every home furnished, all of it walked by a test on what is drawn: `quarters/chalk/README.md`.
+**`towns-light/`:** the towns laid light by the kit's general step: what each costs at each distance, before and after pictures, and what a person could notice.
+## The salt city's landing quarter (2026-12-23)
+
+One quarter of the white salt city laid fresh on its own ground: 45 buildings of seven kinds round a market, white walls
+between pink pans that the tide fills, a low walk over the brine to a great stepped store, and a hill of salt. Furnished
+inside, and walked by a test from the quay to every room, roof and bed. What to look at first, what a builder with Unity
+does next and what is the user's to decide: `quarters/salt/README.md`; its plan, maps, rounds and what is weak: `quarters/salt/plan.md`;
+its kinds against the guide: `quarters/salt/kinds.md`; its pictures: `quarters/salt/pictures/`.

@@ -101,6 +101,7 @@ public static class Program
         if (set["hour"].FirstOrDefault() is { } hour) ask.hour = Enum.Parse<PlaceHour>(hour, true);
         if (set["time"].FirstOrDefault() is { } time) ask.time = Number(time);
         ask.hovers = set["hovers"].Any();
+        ask.thin = set["thin"].Any();
         ask.figures.AddRange(set["figure"].Select(Figure));
         var scene = new Scene(ask);
         Directory.CreateDirectory(folder);
@@ -112,7 +113,7 @@ public static class Program
             canopies = scene.canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(),
             lamps = LampsOf(scene.lamps), smokes = scene.smokes.Select(k => new[] { k.at.x, k.at.y, k.at.z, k.size }).ToArray(), row = scene.Row, cut = !float.IsNaN(ask.cut), column = scene.Column is { } m ? new[] { m.at.x, m.at.y, m.at.z, m.reach, m.rise, m.lean, m.pale, m.fire } : null,
             rooms = scene.storeys.GroupBy(r => r.building).Select(b => (storeys: b.ToList(), far: b.Min(r => Vector3.Distance(r.world((r.room.lo + r.room.hi) * 0.5f), eye)))).Where(b => scene.Row || b.far < LitTo).OrderBy(b => ask.rooms.Length > 0 && b.storeys[0].building == 1 ? -1f : b.far).SelectMany(b => b.storeys).Take(Rooms).Select(r => RoomSaid(r.room, r.world, r.turn)).ToArray(),
-        });
+        }, scene.Ship ? ShipScene.Glows : null);
         return 0;
     }
 
@@ -292,6 +293,7 @@ public static class Program
             paintings,
             things = said,
             scene = seen,
+            stills = PlaceList.All.SelectMany(p => p.still).GroupBy(w => w.look).ToDictionary(g => g.Key, g => new { colour = new[] { g.First().colour.r, g.First().colour.g, g.First().colour.b }, g.First().deep }),
             glows = (glows ?? Array.Empty<PlaceGlow>()).Concat(PlaceList.All.SelectMany(p => p.glows)).GroupBy(g => g.look).ToDictionary(g => g.Key, g => new { g.First().share, g.First().lights, g.First().body, g.First().burns }),
         };
         File.WriteAllText(Path.Combine(folder, "kit.json"), JsonSerializer.Serialize(facts));

@@ -57,6 +57,34 @@ public readonly struct PlaceColumn
     }
 }
 
+public readonly struct PlaceShip
+{
+    public readonly Vector3 at;
+    public readonly Quaternion turn;
+    public readonly int stage;
+
+    public PlaceShip(Vector3 at, Quaternion turn, int stage)
+    {
+        this.at = at;
+        this.turn = turn;
+        this.stage = stage;
+    }
+}
+
+public readonly struct PlacePool
+{
+    public readonly string look;
+    public readonly Color colour;
+    public readonly float deep;
+
+    public PlacePool(string look, Color colour, float deep)
+    {
+        this.look = look;
+        this.colour = colour;
+        this.deep = deep;
+    }
+}
+
 public sealed class MadePlace
 {
     public readonly string key;
@@ -67,8 +95,11 @@ public sealed class MadePlace
     public PlaceGlow[] glows = Array.Empty<PlaceGlow>();
     public Func<SettlementBuilding, float, (Vector3 corner, Quaternion turn)> stands = (h, _) => Upright(h);
     public Func<IEnumerable<(string name, Vector2[] line, float half)>> ways;
+    public PlacePool[] still = Array.Empty<PlacePool>();
     public PlaceColumn? column;
+    public PlaceShip? ship;
     public float groundFine = 120f;
+    public bool sheer;
     public Func<float, float> swell;
     public Func<Vector2, float> shut;
     public Func<float, IReadOnlyList<Vector3>, PlaceMoment> alive;
@@ -113,6 +144,8 @@ public static class PlaceList
         GiantLandingGround.Places,
         RookeryLandingDrawn.Places,
         ConeLanding.Places,
+        ChalkQuarter.Places,
+        SaltGround.Places,
     }.SelectMany(p => p).ToArray();
 
     static readonly Dictionary<string, MadePlace> byKey = All.ToDictionary(p => p.key);

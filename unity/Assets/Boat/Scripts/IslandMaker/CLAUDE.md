@@ -27,6 +27,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   woven walls, rafters, a ridge bundle and horns, a plank floor and mat, a hearth or a lamp; their rooms and beds handed
   to the land through `VillageHomes`); its ways and the trodden ground at its doors handed to the path kit as worn paths (`HomeVillageGround.Paths`, `IslandPlan.WornPaths`, C172); the study's rounds in
   `docs/design/studies/home-village-new/README.md` and `unity/Builds/pictures/home-village/`.
+- **The chalk city's harbour quarter** (2026-12-23, not yet drawn in the game): `City/ChalkQuarter/`, `ChalkQuarter.Settlement(state)` (ground keys
+  `chalk-quarter`, `-1`, `-3`, `-4`, `-5`, the ship's states): ground, plan, kinds, rooms, works, ship, people, walks. `ChalkQuarterTests`,
+  `ChalkWalkTests` (a body walks what is drawn); tool `chalk-quarter <folder>`; `docs/design/studies/city-from-ground/quarters/chalk/`.
 - **The starting village as made to be looked at** (2026-12-23, not yet drawn in the game): `City/HomeVillage/HomeVillageMade.Settlement(plan)`
   turns that plan into one `SettlementPlan` (ground key `home-village`): the houses `HomeVillageKit` over `HomeThatch` and `HomeInsides`,
   what stands between them `HomeVillageWorks` over `HomeParts`, the tree `HomeFlameTree`, the people by hour `HomeVillageFolk`, the walks
@@ -105,6 +108,12 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   swell. Not in play. Its rooms: who lives where `City/HulkHousehold`, a floor laid out
   `HulkRoomPlan`, furniture `HulkThings`, hulls and ladders `HulkInside`, the flagship `HulkHall`; as a town: `HulkLandingTown`, `Villages/HulkTown`.
   `HulkLandingTests`, `HulkInsideTests`, `HulkTownTests`; tools `hulk-landing <plan png>`, `hulk-landing rooms`, `hulk-town <folder>`; `../../../../../docs/design/studies/city-from-ground/quarters/hulks/`.
+- **The salt quarter** (2026-12-23): `City/Villages/SaltQuarter` lays the white salt city's landing quarter, 45 buildings round
+  a market and pink pans; its ground `City/Grounds/SaltGround` reads the plan's pans and heights, never the other way; its kinds
+  `City/SaltQuarterKit` and `City/SaltStore`, their rooms `City/SaltRooms` over `City/SaltThings`, all over `City/SaltParts`; what
+  stands between `City/SaltQuarterWorks`; its people `City/SaltFolk`; its rooms' light `City/SaltLight`. `SaltQuarterTests` walk a body through what is
+  drawn; tool `salt-quarter <folder>` (key map, flow map, table of walks). The detail: `../../../../docs/building-kit.md`,
+  "The salt quarter's kinds".
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own

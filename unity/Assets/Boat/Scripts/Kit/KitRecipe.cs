@@ -66,6 +66,11 @@ public sealed class KitStorey
 
     public void Open((Vector3 at, float size) window) => windows.Add((window.at, window.size, null));
 
+    public void Windowed(System.Func<float, float> size)
+    {
+        for (int k = 0; k < windows.Count; k++) windows[k] = (windows[k].at, size(windows[k].size), windows[k].look);
+    }
+
     public bool Holds(Vector3 p, float slack = 0f) => p.x >= lo.x - slack && p.x <= hi.x + slack && p.y >= lo.y - slack && p.y <= hi.y + slack && p.z >= lo.z - slack && p.z <= hi.z + slack;
 }
 

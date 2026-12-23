@@ -620,6 +620,15 @@ and the sailing word follows once in brackets.
   well** is the round hole in the temple's deck with the water under it, and the **flood post** the black post that stands in it with
   every great flood's mark; a home's **loft** is its floor under the ridge, its **water door** the back one to the ladder.
 
+**Salt quarter** (the white salt city's landing quarter laid fresh), its **pans**, **threads**, **Sky Walk**, **White Way**, **wind tower**, **sweet cistern**, **salt hill**, **great salt store**, **tide gate**, **water tile**
+: One quarter of the white salt city on its own hand-shaped ground, beside the old city's plan (`City/Villages/SaltQuarter`, ground
+  key `salt-quarter`; `docs/design/studies/city-from-ground/quarters/salt/`). The **pans** are its square pools of pink brine, level
+  with the sea, which a **tide gate** in the outer dike lets in. A **thread** is a low walk a hand above the brine; the **Sky Walk** is the
+  one from the market to the store. The **White Way** is the main street in from the sea gate. A **wind tower** is the guide's
+  windcatcher. The **sweet cistern** is the blue-domed house over the market's pool of drinking water. The **salt hill** is the harvest
+  heaped 27 m high, with ladders and shoots; the **great salt store** the stepped white building it is carried to. A **water tile** is
+  the blue jug by a door: that home's share of sweet water. Blue means sweet water and nothing else here.
+
 **Cap landing** (the town in the caps' landing quarter), its **great caps**, **Stem Street**, the **Ring**, the **Crawl**, **stem's yard**, **landing** and **gallery**
 : The 43-building quarter on a ground of its own (`City/Villages/CapLanding`, ground key `cap-landing`;
   `docs/design/studies/city-from-ground/quarters/cap/`). A **great cap** is a giant mushroom named in the plan, houses round its
@@ -673,6 +682,10 @@ and the sailing word follows once in brackets.
   quay to the egg market; the **Gut** is the narrow lane between the foot houses and the huts. The **rib** is the bare spur the zigzag stair climbs, past the
   two galleries, to **Hath Ledge** and the hall; the **Nest Stair** is the western way up; the **Count Stair** goes on to the **lookout**, where the dusk flight is
   counted. A **drawn face** is a cliff's rock drawn over its height map from the same shape.
+
+**Thinned** and **far block** (a town's)
+: A thing made of the building kit's parts drawn with fewer triangles by one rule for all (`KitThin`), as far as a player at that distance would
+  not see it; a town's far block is the whole of it thinned to one mesh for the open sea (`TownLight`).
 
 **Grown skin** and **canopy** (a building kit recipe's)
 : A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals
@@ -2903,3 +2916,8 @@ and the sailing word follows once in brackets.
   quarter, the lamp, the fish line, the painted sail, the carved post and the small things. A **keepsake** is one of those small things
   (`RaftGift`), given by a city or a friend. A thing on her deck is **lashed**, and no sea takes it, or **loose**, and it slides once
   before a later sea takes it (`RaftSea`).
+**The Bourne**, **mould loft**, **sheer legs**, **scourer** and **the white horse** (of the chalk city)
+: In the chalk city's harbour quarter (`docs/design/studies/city-from-ground/quarters/chalk/`): **the Bourne** is the spring's stream in its
+  stone channel beside the main street; the **mould loft** the shipyard's long upper room, on whose white floor a ship's ribs are
+  drawn at full size; the **sheer legs** the two great spars lashed at the head that lift her timbers; **the white horse** the
+  figure cut through the turf to the chalk on the hill, which sailors steer by, and a **scourer** one of those who keep it white.

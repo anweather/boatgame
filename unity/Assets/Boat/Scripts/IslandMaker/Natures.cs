@@ -686,6 +686,18 @@ public static class Natures
         Made("mangrove", "garden leaf", 0.21f, 0.36f, 0.14f);
         Made("mangrove", "young garden leaf", 0.42f, 0.57f, 0.25f);
         Made("whalefall", "soot", 0.05f, 0.05f, 0.05f);
+        Made("salt", "weathered salt block", 0.779f, 0.7585f, 0.784f);
+        Made("salt", "salt block stained by brine", 0.874f, 0.6882f, 0.69299996f);
+        Made("salt", "blue glazed tile", 0.06975f, 0.2376f, 0.624f);
+        Made("salt", "weathered palm wood", 0.4746f, 0.39600003f, 0.324f);
+        Made("salt", "dry palm fronds", 0.67200005f, 0.56f, 0.363f);
+        Made("salt", "cloth twice dyed in the pink", 0.7068f, 0.2088f, 0.3404f);
+        Made("salt", "glass of glasswort ash", 0.558f, 0.7568f, 0.75200003f);
+        Made("salt", "new brine", 0.9114f, 0.704f, 0.688f);
+        Made("salt", "rose brine", 0.9021f, 0.5632f, 0.6f);
+        Made("salt", "pink brine", 0.8835f, 0.44f, 0.52f);
+        Made("salt", "old brine", 0.837f, 0.3168f, 0.432f);
+        Made("salt", "sweet water over blue tile", 0.1488f, 0.44f, 0.76f);
         Good("giant", "giant's scale", 0.58f, 0.63f, 0.61f);
         Good("giant", "barnacle pearl", 0.91f, 0.89f, 0.85f);
         Good("mangrove", "tannin bark", 0.45f, 0.24f, 0.14f);

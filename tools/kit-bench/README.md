@@ -34,9 +34,19 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 - A scene's light, by itself or with the above: `--lit 1` lights its lamps (each recipe's glows, the forty nearest) and what glows; `--shade 0.22` is the least of the
   sky's light left under a broad cap (`KitRecipe.canopies`); `--haze metres,from`; `--high`, `--low` and `--glow` colour the sky from the
   zenith to the horizon and round the sun; `--whole 75` is how far things are drawn whole; `--fine 1` a quick draft.
+- A scene's soft sky: `--skies 48` cuts the sky into that many lights, each with its own shadows (`skylight.hlsl`), so a court or a narrow lane is as
+  dark as it is (`--skies 48,gain,metres,share`: the share given to rooms, none without); `--bounce r,g,b,share` is what the ground throws back. For a
+  white place. The game has nothing like it: judge shapes and shade by it, and how the game will look without it. About 10 s more a picture.
+- Still water that is not the sea (a pan of brine, a cistern) is a skin whose look the place names (`MadePlace.still`): a mirror at the sea's level, the sky's
+  reflection above it. A column of smoke (`MadePlace.column`) and the ship on a slip (`MadePlace.ship`) are the place's to say too.
 - A scene's weather and hour: `--wet 0.8` darkens and shines the ground after rain; `--mist high,metres` lays mist low; `--sea r,g,b,r,g,b,metres` is the
   sea's colour shallow and deep and how far down it clears; `--hour morning|day|evening` picks the home village's people (`HomeVillageFolk`).
   The home village stands on the real grown island (`HomeIslandGround`), with its own palms.
+- A scene's soft sky light: `--skies 48` cuts the sky into that many lights, each with its own shadows (`skylight.hlsl`), so a room, a court or a
+  narrow lane is as dark as it is; with it `--sky-gain`, `--sky-reach metres`, `--bounce r,g,b` (what the ground throws back) and `--indoors 0.16` (its share
+  where no sky is seen). The game has nothing like it: use it to judge shapes and shade, not how the game will look. The salt quarter's
+  `views.json` sets them. Its people are drawn from `SaltFolk` by `Meshes/SaltFolkDrawn.cs`, and its brine is a still mirror (`salt.brine*`, `salt.sweetwater`).
+- `scenes.mjs --draft` takes the set small and rough; `"whole": 30` on a view is how far that view is drawn whole.
 - `--smooth` with `draw`: more shadow bias, for grown (smooth) skins such as `village:cap-landing "stem cap house"`.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for
   the user: the corner large, the four sides, the four variations with what each is.

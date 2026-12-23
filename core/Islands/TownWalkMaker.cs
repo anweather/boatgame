@@ -18,16 +18,19 @@ public static class TownWalkMaker
 
     const float OpenWindow = 0.3f;
 
-    public static IEnumerable<(Vector3 at, float round, Vector3 from, bool outside)> Windows(KitRecipe r)
+    public static IEnumerable<(Vector3 at, float round, Vector3[] from, bool outside)> Windows(KitRecipe r)
     {
         foreach (var s in r.storeys)
-            foreach (var (at, size, look) in s.windows) yield return (at, look == null ? OpenWindow : size, s.faces ? Inward(s, at) : (s.lo + s.hi) * 0.5f, !s.Holds(new Vector3(at.x, s.lo.y, at.z)));
+            foreach (var (at, size, look) in s.windows) yield return (at, look == null ? Mathf.Min(OpenWindow, size * 0.45f) : size, s.faces ? Inward(s, at) : new[] { (s.lo + s.hi) * 0.5f }, !s.Holds(new Vector3(at.x, s.lo.y, at.z)));
     }
 
-    static Vector3 Inward(KitStorey s, Vector3 at)
+    static Vector3[] Inward(KitStorey s, Vector3 at)
     {
         var quarter = (s.hi - s.lo) * 0.25f;
-        return new Vector3(Mathf.Clamp(at.x, s.lo.x + quarter.x, s.hi.x - quarter.x), (s.lo.y + s.hi.y) * 0.5f, Mathf.Clamp(at.z, s.lo.z + quarter.z, s.hi.z - quarter.z));
+        float side = Mathf.Min(at.x - s.lo.x, s.hi.x - at.x), end = Mathf.Min(at.z - s.lo.z, s.hi.z - at.z);
+        float x = Mathf.Clamp(at.x, s.lo.x + quarter.x, s.hi.x - quarter.x), z = Mathf.Clamp(at.z, s.lo.z + quarter.z, s.hi.z - quarter.z);
+        float y = (s.lo.y + s.hi.y) * 0.5f;
+        return new[] { new Vector3(side < end ? x : at.x, y, side < end ? at.z : z), new Vector3(x, y, z) };
     }
 
     public static IEnumerable<(string name, Vector2[] line, float half)> Ways(SettlementPlan plan) => PlaceList.Find(plan.key).Ways;

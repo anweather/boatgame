@@ -4,6 +4,17 @@ using NUnit.Framework;
 
 public class TownsWalkedTests
 {
+    const int WindowsLookedAcross = 21, WallsFaced = 11;
+
+    static void Walked(string key, int homes, int windows)
+    {
+        var town = new TownWalked(key);
+        TestContext.Out?.WriteLine(TownWalkTool.Table(town));
+        Assert.IsEmpty(town.faults.Where(f => f.kind != "window").Select(f => f.ToString()));
+        Assert.LessOrEqual(town.faults.Count(f => f.kind == "window"), windows, "windows with a stair, a loom or the eaves across them: fewer is better, more is not");
+        Assert.AreEqual(homes, town.counted["home"].walked);
+    }
+
     static void Walked(string key, int homes, params string[] knownElsewhere)
     {
         var town = new TownWalked(key);
@@ -21,6 +32,12 @@ public class TownsWalkedTests
 
     [Test]
     public void APersonWalksAllOfTheTownOnTheCone() => Walked(ConeLanding.Key, 46);
+
+    [Test]
+    public void APersonWalksAllOfTheChalkCitysHarbour() => Walked(ChalkQuarter.Key, 47, WindowsLookedAcross);
+
+    [Test]
+    public void APersonWalksAllOfTheSaltCity() => Walked(SaltQuarter.Key, 45, WallsFaced);
 
     [Test]
     public void APersonWalksAllOfTheFjordTown() => Walked(FjordTown.Key, 111, "cottage 8", "the south house's store");
