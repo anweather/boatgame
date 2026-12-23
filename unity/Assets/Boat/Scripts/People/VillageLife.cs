@@ -15,6 +15,7 @@ public sealed class LivePost
     public float ringRadius, ringFrom;
     public Vector3 ringAt;
     public bool chaser;
+    public Vector3? gaze;
 
     public bool Rings => ringRadius > 0f;
 
@@ -28,6 +29,7 @@ public sealed class LiveStay
     public Vector3[] path;
     public float[] along;
     public string going = "walking";
+    public bool backward, rides;
 
     public bool Walks => post == null;
     public float Metres => along == null ? 0f : along[along.Length - 1];
@@ -83,6 +85,11 @@ public sealed class VillageLife
     {
         this.seed = seed;
         this.people = people;
+        Places();
+    }
+
+    void Places()
+    {
         foreach (var p in people)
             foreach (var s in p.stays)
             {
@@ -90,6 +97,15 @@ public sealed class VillageLife
                 if (!places.TryGetValue(s.post.place, out var l)) places[s.post.place] = l = new List<(LivePerson, LiveStay)>();
                 l.Add((p, s));
             }
+    }
+
+    public void Instead(LivePerson who, IReadOnlyList<LiveStay> stays)
+    {
+        who.stays.Clear();
+        who.stays.AddRange(stays);
+        places.Clear();
+        given.Clear();
+        Places();
     }
 
     public IReadOnlyDictionary<string, PersonFrame> Frames
@@ -221,6 +237,8 @@ public sealed class VillageLife
 
     static Vector3 Level(Vector2 v) => new(v.x, 0f, v.y);
 
+    static float Faces(LiveStay s, Vector2 way) => Degrees(s.backward ? -way : way);
+
     static float Degrees(Vector2 v) => Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg;
 
     public Vector3 Middle(LivePerson p, LiveNow n) => n.at + Vector3.up * (n.walks || n.act.posture is Posture.Stand or Posture.Own or Posture.Go && n.act.movesSeat < 0f ? p.frame.height * EyeHigh : p.frame.height * (n.act.Seated ? 0.44f : 0.4f) + (n.act.Seated ? n.seat : 0f));
@@ -228,8 +246,8 @@ public sealed class VillageLife
     public LiveNow Now(LivePerson p, float t)
     {
         var n = Body(p, t);
-        if (!n.seen || n.walks) return n;
-        n.looks = Looks(p, n, t);
+        if (!n.seen || n.walks || n.stay.Walks) return n;
+        n.looks = n.stay.post.gaze ?? Looks(p, n, t);
         return n;
     }
 
@@ -240,13 +258,13 @@ public sealed class VillageLife
         var n = new LiveNow { seen = true, stay = stay, share = 1f, seat = PersonActing.SeatHigh };
         if (stay.Walks)
         {
-            n.walks = true;
-            n.pace = stay.Pace;
+            n.walks = !stay.rides;
+            n.pace = stay.rides ? 0f : stay.Pace;
             n.act = PersonActs.Of(stay.going);
             float gone = (t - stay.from) * stay.Pace;
             n.at = Along(stay, gone, out var way);
-            n.turn = Degrees(way);
-            n.actTime = gone / (StrideMetres * p.frame.share) * n.act.seconds;
+            n.turn = Faces(stay, way);
+            n.actTime = stay.rides ? t : (stay.backward ? stay.Metres - gone : gone) / (StrideMetres * p.frame.share) * n.act.seconds;
             return n;
         }
         var post = stay.post;
@@ -281,7 +299,7 @@ public sealed class VillageLife
         if (walked != null)
         {
             Along(walked, into < out_ ? walked.Metres : 0f, out var way);
-            n.turn = Mathf.LerpAngle(Degrees(way), n.turn, PersonTurns.Soft(u * 1.6f));
+            n.turn = Mathf.LerpAngle(Faces(walked, way), n.turn, PersonTurns.Soft(u * 1.6f));
         }
         n.speaks = false;
         return n;

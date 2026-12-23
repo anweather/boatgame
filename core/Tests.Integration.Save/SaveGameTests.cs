@@ -84,6 +84,7 @@ public class SaveGameTests
     const string ShipPatches = "AQGEegAAAAAAAAAA_patches-as-PatchPack-writes-them";
     const string CrewChart = "chart 2\ncrew 120.5 0 0 0\nspan 2 100 -50 0 1 2040\ntrack\n";
     const string HerStory = "1;GREYLAG;bells,knot;0;0;", CrewsAsks = "asks 3\nday 4\nraft 'cargo%20rack\nyard 4711 0\npiece 120.5\n";
+    const string ShoresTold = "shores 1\ntold 1 3 9 0 0 4000 100 4 1 0 downs smoke from farm chimneys\nthing 4 1 3 9 2000 50 12 \n";
     const long Island = 528280977412L;
     static readonly Vector3 RaftAt = new(101.5f, 0.25f, -42.75f), Feet = new(0.3f, 0.02f, -0.4f), Standing = new(5f, 1f, 6f);
     static readonly Vector3 AnchorStone = new(9f, -3f, 10f), CrewStanding = new(11f, 1f, 12f), CrewFeet = new(0.2f, 0.02f, 0.6f), NewMastAt = new(20f, 1f, 30f);
@@ -208,8 +209,10 @@ public class SaveGameTests
             n.Add("iceTaken", new object[] { new Node().Add("piece", IcePiece).Add("blocks", 2) });
         }
         if (version >= 35) n.Add("rogues", RoguesRunning);
+        if (version >= 38) n.Add("spoken", SpokenLines);
         if (version >= 36) n.Add("shipStory", HerStory);
-        if (version >= 38) n.Add("asks", CrewsAsks);
+        if (version >= 39) n.Add("asks", CrewsAsks);
+        if (version >= 43) n.Add("shores", ShoresTold);
         return Text(n);
     }
 
@@ -359,8 +362,10 @@ public class SaveGameTests
             e.iceTaken = new List<IceTakenSaved> { new IceTakenSaved { piece = IcePiece, blocks = 2 } };
         }
         if (version >= 35) e.rogues = RoguesRunning;
+        if (version >= 38) e.spoken = SpokenLines;
         if (version >= 36) e.shipStory = HerStory;
-        if (version >= 38) e.asks = CrewsAsks;
+        if (version >= 39) e.asks = CrewsAsks;
+        if (version >= 43) e.shores = ShoresTold;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -488,7 +493,7 @@ public class SaveGameTests
     }
 
     const float ChafeWorn = 0.75f, FreakSign = 1.25f;
-    const string RoguesRunning = "120.5 8.25 -40 0.6 0 0.8 24690 -31 2064385";
+    const string RoguesRunning = "120.5 8.25 -40 0.6 0 0.8 24690 -31 2064385", SpokenLines = "spoken 1\ndeed back 4\nsaid home/6#00ab12 3\n";
 
     [Test]
     public void TheChafedSheetsAreKeptAndAnOlderSavesAreAllWhole()

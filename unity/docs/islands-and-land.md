@@ -295,7 +295,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   corners are rocky the ground is not drawn). `LevelAt(cube, eye)` says which fineness, `Shell(skin)` gives the mesh with its `curtain`
   (draw it where a neighbour shows another fineness), `Shows(stone, eye)`, `Ledges()` for plants. Painted by `Land/Shaders/BrokenRock.hlsl`.
   It takes `arch.bin`'s place. `docs/design/studies/evening-door/rock/`.
-- **The near isle (#1571, D61; GLOSSARY: near isle; the core only, raised by nothing yet).** Its place is
+- **The near isle (#1571, D61; GLOSSARY: near isle; raised in play behind `-near-isle`, off).** Its place is
   `IslandPlan.NearIsleCentre`, 7,400 m at 335 degrees from `World.HomeCentre`, (-3,127, 7,007), kept clear whether its ground
   is handed in or not (`IslandWorld.HandMade`, `IslandPlan.CrowdsNearIsle`; `NearIsleReach` 330 m, `NearIsleClear` 250 m).
   `NearIsleHanded.HandIn(world)` (`Scripts/MadeIslands/`) hands in its ground, a `MadeGround` on the plan's own grid; then
@@ -310,6 +310,32 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   the plan's `centre` more to the world's. Tests `NearIsleTests`, `NearVillageTests`, `NearIslePlaceTests`,
   `NearVillageTradeTests`; tools `near-isle <folder> [seed]` (its pictures and the sheet) and `near-isle-place [seeds] [reach]`
   (the search for its place); pictures and the steps into play: `docs/design/studies/settlements-in-the-world/near-isle/`.
+- **The near isle in play (`-near-isle`, off; written and compiled against Unity's assemblies, not yet seen).** `NearIsleInWorld`
+  (`City/Game/`) hands in `NearIsleLaid` (`MadeIslands/`) before the scene loads: the isle's shape, and nothing else until one
+  is near. `NearIsleLaid` is the plan's ground and its **laid land** (`ILaidLand`, `IslandPlan.laid`): the village's trodden
+  ground, its worn ways, its palms (`NearIslePalms`, none with nuts) and where nothing wild grows, so the raising steps dress
+  it with no step of its own. The village is laid on the grid's own heights, in the isle's frame. Within 12 km `NearIsleMade`
+  is made on a worker (the light step's levels, the far block, lamps, solids); the block and lamps stand beside the far shape
+  (`FarShapes.Beside`, now with a night of its own, `litBy`); once the isle is raised `NearVillageShown` draws `TownSeen`'s
+  levels, lays `NearSolids`, hangs the lamps, lights the fire and makes the landing's two posts. Its people are `NearPeople` (a
+  `VillagePeople`) living `NearVillageAlive`: `NearCast`, `NearDays`, the gleaners' raft, Maru's coming down (`Meet`). The
+  stall's rules are `Asks/NearStall`, called by nothing yet, as home's. Tests `NearIsleLaidTests` (a body walks to every door),
+  `NearIsleMadeTests`, `NearIsleInTheSeaTests`, `NearVillageAliveTests`, `NearStallTests`, `NearIsleMarksTests` (the core's raft
+  in by the leading marks); pictures `tools/views/near/1571-near-isle-views.txt`.
+- **The ordinary islands' homes in play (`-island-homes`, off; needs the made islands; compiled against Unity's assemblies, not yet seen).**
+  One way for any **small place** on an island. *Laid:* as an island is made whole (within 5 km, on the maker's low worker) `HomesLand` lays its
+  farmstead, hamlet or small village (`HomesMaker`) on the very grid the game draws, works the pads into the ground, and is the plan's `made`,
+  `laid` and `bare`: trodden yards (`VillageGroundMap`), worn ways, nothing wild in them, and a fine skin over every pad and bed
+  (`IWorkedLand.Fine`, the made ground's looks carried on it). A place with a fault is left out and named. *Drawn:* within 4.4 km `HomesInWorld` makes
+  each place's plain half on a low worker (`SmallPlace`: `TownLight`'s levels, one far block, solids, lamps, hearths); then its homes smoke
+  (`SmallPlaceSmokes`, one draw) and its block and its landing's one lamp stand beside the far shape (`FarShapes.Beside`). While the island is raised
+  `SmallPlaceShown` draws the levels, 2.5 ms a frame at most, lays the solids, 40 a frame, and hangs the lamps: the landing's always, the
+  doors' within 300 m, the rooms' within 45 m. *Lived in:* within 650 m `HomesPeople` (a `VillagePeople`; the bodies' files read once for all) lives
+  `HomesAlive`: `HomesFolk`'s places by the hour, `HomesWalks` between; a boat within 300 m of the landing brings the children running and a
+  grown one behind; 40 s after she lands they go back. *Asked:* `HomesTalk.Said` is raised once a visit with what the place knows; the
+  stall's rules are `Asks/HomesStall`, called by nothing yet, as home's. **The near isle can stand on it:** give `SmallPlace` its settlement
+  plan and ground and hand that to `SmallPlaceShown`; its `ILaidLand`, its people and its raft stay its own. `HomesLandTests`,
+  `HomesAliveTests`, `HomesStallTests`; counts `islands homes-counted`; pictures `tools/views/near/island-homes-views.txt`.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as
   `Wreck`): kind `IslandKind.Tall`, its ground made by `TallLand` (the same file), which `Shape` hands it to; no flax
   (`Flax.Grows` wants `High`), no palms, no reef, no land or sea breeze yet (`LandAndSeaBreeze.Share` gives a new kind
@@ -1184,3 +1210,17 @@ were. Every copy of the game in a crew must start alike: the trunks are solid.
   footpath. Inside a palm isle's thickest grove the game's own palms, as they are today, take it to 122k near.
 - **Pictures without Unity:** `tools/ashore-bench/`; kept in `docs/design/studies/ashore/`.
 - **Still painted ground:** the kinds with no rules, the wide open beaches, faces steeper than 1.3, and the cities' islands.
+
+## The starting cay made (`-cay-made`, off by default)
+
+- `CayPlan` (`LandPlan/`) is its shape, palms and places in the cay's own frame, `side` and `ahead`, ahead being the way the
+  starting wind blows, to the smoke. `IslandPlan.MakeWreck(seed, home, made)` gives the plan its `cay`; `IslandOptions.cayMade`
+  and `IslandWorld.MakeTheCay` choose it, `HomeGrownInPlay.Begin` reads the switch (`CaySwitch`). Off, `cay` is null and nothing changes.
+  Everybody in a crew starts with the same switch: its ground and trunks are solid.
+- `PalmGroves.Place` lays `CayPlan.Trees`; `PlantsStep` keeps plants off its places and the line of sight to the smoke (`CayPlan.Kept`);
+  `GroundPalette.Cay` is its paler, drier grass.
+- `Land/CayWreck`, `CayCamp`, `CayShore` and `CayTerns` are its things, laid through `CayLaid` as building kit recipes; `CayStep` makes them on
+  the worker and raises them. The wreck and her rag are drawn as far as the cay; the rest near.
+- `Castaway` puts the raft's logs, mast and the mould by `CayPlan` (`Dry` moves one up the beach where the wash would reach it) and wakes
+  the player lying down (`ILandCrew.WakeLying`): any step gets up, as from any rest.
+- Tests: `core/Tests.Integration.Islands/CayMadeTests.cs`. Pictures: `tools/sea-bench/cay-views.mjs`; the study: `docs/design/studies/the-cay/`.

@@ -153,14 +153,16 @@ public static class HulkLandingKit
     {
         int count = Mathf.RoundToInt((h.side + 0.1f) / strake);
         g.shown = GrownShown.Whole;
-        HulkShapes.Strakes(g, h, 0f, to, _ => -h.draw, _ => 0.02f, 1, (_, _) => Weed, null, 1.4f, false);
-        HulkShapes.Strakes(g, h, 0f, to, _ => 0f, h.Rail, count, Tones(tone, h.number, count, striped), holes);
-        HulkShapes.Strakes(g, h, 0f, to, s => h.Rail(s) - deck - 0.05f, h.Rail, 2, (_, _) => tone == Tar ? OldTar : OldPlank, holes, 1.6f, false, 0.12f);
+        HulkSkin.Sides(g, h, 0f, to, _ => -h.draw, h.Rail, HulkSkin.Of(tone), 0f, count, 0f, holes);
+        if (holes != null) HulkSkin.Lip(g, h, holes.Where(o => o.hi > h.Rail(o.at)).ToList(), 0.13f, OldPlank);
+        string lining = tone == Tar ? HulkSkin.Of(OldTar) : CityLooks.DeckSkin;
+        HulkSkin.Lining(g, h, 0f, to, s => h.Rail(s) - deck - 0.05f, h.Rail, 0.12f, holes, 1.6f, lining);
+        if (striped) HulkShapes.Ribbon(g, h, 0f, to, s => h.Rail(s) * (count - 3f) / count, strake * 0.96f, 0.02f, Bleached, holes, 1.8f);
         HulkShapes.Ribbon(g, h, 0f, to, s => h.Rail(s) - deck - 0.24f, 0.22f, 0.11f, wale ?? (tone == Tar ? OldTar : Tar), holes);
         HulkShapes.Ribbon(g, h, 0f, to, s => 0.9f + 0.35f * (h.Rail(s) - h.side), 0.2f, 0.1f, wale ?? (tone == Tar ? OldTar : Tar), holes);
         g.shown = GrownShown.Plain;
-        HulkShapes.Strakes(g, h, 0f, to, _ => -0.5f, h.Rail, 3, (j, _) => j == 2 && striped ? Bleached : tone, null, h.length / 7f, false);
-        HulkShapes.Strakes(g, h, 0f, to, s => h.Rail(s) - deck, h.Rail, 1, (_, _) => tone, null, h.length / 5f, false, 0.12f);
+        HulkSkin.Sides(g, h, 0f, to, _ => -0.5f, h.Rail, HulkSkin.Of(tone), 0f, count, 0f, null, 2.4f, 2.4f);
+        HulkSkin.Lining(g, h, 0f, to, s => h.Rail(s) - deck, h.Rail, 0.12f, null, 2.4f, lining);
         g.shown = GrownShown.Always;
         HulkShapes.Ribbon(g, h, 0f, to, s => h.Rail(s), 0.1f, 0.09f, Plank, holes, 1.6f, 0.17f);
         HulkShapes.Stem(g, h, tone == Tar ? OldTar : Tar, 0.45f);
@@ -169,21 +171,22 @@ public static class HulkLandingKit
     static void Decked(Grown g, HullForm h, float from, float to, Func<float, float> level, HulkGap? gap = null)
     {
         g.shown = GrownShown.Whole;
-        HulkShapes.Deck(g, h, from, to, level, 0.27f, (k, i) => DeckTone(h.number, k, i), 0.06f, 1.6f, true, gap);
+        HulkSkin.Deck(g, h, from, to, level, 0.06f, 1.6f, gap);
         g.shown = GrownShown.Plain;
-        HulkShapes.Deck(g, h, from, to, level, h.beam * 0.25f, (_, _) => Plank, 0.06f, 4f);
+        HulkSkin.Deck(g, h, from, to, level, 0.06f, 4f);
         g.shown = GrownShown.Always;
     }
 
     static void Port(KitRecipe r, Grown g, HullForm h, float s, float y, float hand, float half, float high, string lid, bool open, bool lit = true)
     {
-        Vector3 at = h.Skin(s, y, hand), n = h.Out(s, y, hand), along = h.fore, up = Vector3.Cross(n, along).normalized;
+        Vector3 at = h.Skin(s, y, hand), n = h.Out(s, y, hand), up = Vector3.Cross(n, h.fore).normalized;
         if (up.y < 0f) up = -up;
+        var along = Vector3.Cross(up, n).normalized;
         var turn = Quaternion.LookRotation(n, up);
         g.shown = GrownShown.Whole;
         if (open)
         {
-            RigShapes.Plug(g.Of(Lamp), at + up * 0.02f - n * 0.1f, along, up, n, 2f * half, high - 0.04f);
+            RigShapes.Plug(g.Of(Lamp), at - up * 0.12f - n * 0.17f, along, up, n, 2f * half + 0.36f, high + 0.24f);
             foreach (float x in new[] { -half * 0.33f, half * 0.33f }) RigShapes.Slab(g, OldTar, at + along * x + up * high * 0.5f - n * 0.08f, new Vector3(0.045f, high, 0.05f), turn);
             RigShapes.Slab(g, OldTar, at + up * high * 0.5f - n * 0.08f, new Vector3(2f * half, 0.045f, 0.05f), turn);
             foreach (float x in new[] { -half - 0.05f, half + 0.05f }) RigShapes.Slab(g, OldPlank, at + along * x + up * high * 0.5f + n * 0.02f, new Vector3(0.1f, high + 0.18f, 0.2f), turn);
@@ -198,6 +201,7 @@ public static class HulkLandingKit
         else
         {
             RigShapes.Slab(g, lid, at + up * high * 0.5f + n * 0.05f, new Vector3(2f * half, high, 0.1f), turn);
+            RigShapes.Plug(g.Of(lid), at - up * 0.1f - n * 0.12f, along, up, n, 2f * half + 0.26f, high + 0.2f);
             foreach (float x in new[] { -half * 0.6f, half * 0.6f }) RigShapes.Slab(g, Iron, at + along * x + up * high * 0.72f + n * 0.11f, new Vector3(0.06f, high * 0.5f, 0.03f), turn);
         }
         g.shown = GrownShown.Plain;
@@ -351,7 +355,7 @@ public static class HulkLandingKit
         var head = foot + Vector3.up * high + lean;
         RigShapes.Spar(g, foot - Vector3.up * 0.2f, head, thick, whole ? thick * 0.42f : thick * 0.86f, whole ? OldTar : OldPlank, 9, 3);
         g.shown = GrownShown.Whole;
-        for (int k = 0; k < 3; k++) RigShapes.Fender(g, foot + Vector3.up * (0.7f + 0.09f * k), Vector3.up, thick * 0.5f, 0.045f, k);
+        RigShapes.Wrap(g, foot + Vector3.up * 0.8f, Vector3.up, thick * 0.49f, 0.045f, 3);
         g.shown = GrownShown.Always;
         var across = h.abeam;
         if (!whole)
@@ -421,10 +425,9 @@ public static class HulkLandingKit
     static void PlainStern(Grown g, HullForm h, string tone, float top, IReadOnlyList<HullHole> holes)
     {
         g.shown = GrownShown.Whole;
-        int count = Mathf.RoundToInt(top / 0.35f);
-        HulkShapes.Transom(g, h, -0.4f, top, count, j => U(h.number, j, 9661) is var u && j < 2 ? Weed : u < 0.2f ? OldPlank : tone, holes);
+        HulkSkin.Stern(g, h, -0.4f, top, HulkSkin.Of(tone), 0f, top / HullPaint.Strake, 0f, holes);
         g.shown = GrownShown.Plain;
-        HulkShapes.Transom(g, h, -0.4f, top, 2, _ => tone);
+        HulkSkin.Stern(g, h, -0.4f, top, HulkSkin.Of(tone), 0f, top / HullPaint.Strake, 0f, null, 0f, 9f);
         g.shown = GrownShown.Always;
         Quarters(g, h, top, tone == Tar ? OldTar : OldPlank);
     }
@@ -522,7 +525,7 @@ public static class HulkLandingKit
                 }
                 else if (pick < 0.6f && y > low + 1.5f)
                 {
-                    for (int j = 0; j < 3; j++) RigShapes.Fender(g, at + n * (0.05f + 0.04f * j) + up * (0.05f * j), n, 0.2f + 0.03f * j, 0.03f, j);
+                    RigShapes.Fender(g, at + n * 0.09f + up * 0.05f, n, 0.22f, 0.06f, k);
                     RigShapes.Spar(g, at - n * 0.05f + up * 0.24f, at + n * 0.22f + up * 0.28f, 0.05f, 0.04f, Iron, 5);
                 }
                 else if (pick < 0.78f && y > low + 1.5f)
@@ -654,13 +657,18 @@ public static class HulkLandingKit
         }
         foreach (var (x, y, half, high) in panes) holes.Add(new HullHole(0f, x, half, y, y + high));
         if (low != null) holes.AddRange(low);
-        int count = Mathf.RoundToInt((Top(h.length) - Mathf.Max(0f, foot)) / 0.32f);
+        string upper = HulkSkin.Of(tone == Tar ? OldTar : tone);
+        float over = Top(h.length), wale = Mathf.Clamp(h.Rail(h.length), foot, over), rowsUp = (top - h.side) / 0.34f;
+        void Skinned(IReadOnlyList<HullHole> ports, IReadOnlyList<HullHole> panes, float step, float every)
+        {
+            HulkSkin.Sides(g, h, from, h.length, h.Rail, Top, upper, Raised, rowsUp, float.NaN, ports, step, every);
+            HulkSkin.Stern(g, h, foot, wale, HulkSkin.Of(tone), foot > 0f ? Raised : 0f, (wale - Mathf.Max(foot, 0f)) / HullPaint.Strake, Mathf.Max(foot, 0f), panes, 0f, every);
+            HulkSkin.Stern(g, h, wale, over, upper, Raised, (over - wale) / 0.34f, wale, panes, 0f, every);
+        }
         g.shown = GrownShown.Whole;
-        HulkShapes.Strakes(g, h, from, h.length, h.Rail, Top, Mathf.Max(3, Mathf.RoundToInt((top - h.side) / 0.36f)), (j, k) => U(h.number + j, k, 9691) is var u && u < 0.18f ? OldPlank : u < 0.24f ? Fresh : tone == Tar ? j % 4 == 2 ? Brown : OldTar : tone, CastlePorts(h, from, cabin));
-        HulkShapes.Transom(g, h, foot, Top(h.length), count, j => j < 2 && foot < 0f ? Weed : U(h.number, j, 9692) is var u && u < 0.16f ? OldPlank : j * 0.32f > h.side ? tone == Tar ? OldTar : tone : tone, holes);
+        Skinned(CastlePorts(h, from, cabin), holes, 1.1f, HulkSkin.RowsEvery);
         g.shown = GrownShown.Plain;
-        HulkShapes.Strakes(g, h, from, h.length, h.Rail, Top, 1, (_, _) => tone == Tar ? OldTar : tone, null, 4f, false);
-        HulkShapes.Transom(g, h, foot, Top(h.length), 3, _ => tone);
+        Skinned(null, null, 2.4f, 9f);
         g.shown = GrownShown.Always;
         var way = -h.fore;
         var facing = Quaternion.LookRotation(way, Vector3.up);
@@ -671,10 +679,11 @@ public static class HulkLandingKit
             RigShapes.Plug(g.Of(Lamp), at - way * 0.06f, h.abeam, (Vector3.up + way * 0.16f), way, 2f * half, high);
             foreach (float d in new[] { -half - 0.03f, 0f, half + 0.03f }) RigShapes.Beam(g, trim, at + h.abeam * d + way * 0.02f, at + h.abeam * d + Vector3.up * high + way * (0.02f + 0.16f * high), d == 0f ? 0.05f : 0.09f, 0.1f);
             foreach (float v in new[] { -0.03f, 0.5f * high, high + 0.03f }) RigShapes.Slab(g, trim, at + Vector3.up * v + way * (0.02f + 0.16f * v), new Vector3(2f * half + 0.16f, v > 0f && v < high ? 0.04f : 0.09f, 0.1f), facing);
-            g.shown = GrownShown.Plain;
-            RigShapes.Slab(g, Lamp, at + Vector3.up * high * 0.5f + way * 0.14f, new Vector3(2f * half, high, 0.1f), facing);
             g.shown = GrownShown.Always;
         }
+        g.shown = GrownShown.Plain;
+        foreach (float y in rows) HulkSkin.Panes(g, h, y, 1.05f, h.Wide(h.length, y) - 0.3f, across);
+        g.shown = GrownShown.Always;
         foreach (float y in rows) r.Glow(SolidShape.Box, Lamp, h.On(h.length, y + 0.5f, 0f) + way * 0.9f, new Vector3(h.beam * 0.3f, 1f, h.beam * 0.3f), Quaternion.identity);
         foreach (var o in CastlePorts(h, from, cabin)) Port(r, g, h, o.at, o.lo, o.hand, o.half, o.hi - o.lo, (int)(o.at * 3f) % 2 == 0 ? OldTar : Plank, shut == null || !shut(o), o.at < from + 1.5f);
         Decked(g, h, from, Mathf.Min(decked, h.length), s => Top(s) - 0.02f);
@@ -723,7 +732,7 @@ public static class HulkLandingKit
         if (pipe is { } p) Pipe(r, g, new Vector3(p.x, h.stem.y + Top(from), p.y), 1.7f, 0.11f, smoke);
     }
 
-    const float CabinDoor = 0.9f;
+    const float CabinDoor = 0.9f, Raised = 5f;
 
     static List<HullHole> CastlePorts(HullForm h, float from, float cabin, Func<HullHole, bool> shut = null)
     {
@@ -908,9 +917,8 @@ public static class HulkLandingKit
                 holes.Add(new HullHole(hand, h.length - gone * 0.5f, gone * 0.5f, h.side * j / count - 0.02f, h.side * (j + 1) / count + (j == count - 1 ? 3f : 0f)));
             }
         g.shown = GrownShown.Whole;
-        HulkShapes.Strakes(g, h, 0f, h.length, _ => -h.draw, _ => 0.02f, 1, (_, _) => Weed, null, 1.4f, false);
-        HulkShapes.Strakes(g, h, 0f, h.length, _ => 0f, h.Rail, count, (j, k) => U(b.seed + 13 * j, k, 9702) is var u && j == 0 ? Weed : u < 0.18f ? Fresh : u < 0.4f ? OldPlank : u < 0.55f ? Plank : b.wall, holes, 0.9f);
-        HulkShapes.Strakes(g, h, 0f, h.length - 1.2f, _ => 0.4f, h.Rail, 1, (_, _) => OldPlank, null, 1.6f, false, 0.1f);
+        HulkSkin.Sides(g, h, 0f, h.length, _ => -h.draw, h.Rail, HulkSkin.Of(b.wall), 0f, count, 0f, holes, 0.9f, 0.5f);
+        HulkSkin.Lining(g, h, 0f, h.length - 1.2f, _ => 0.4f, h.Rail, 0.1f);
         for (int k = 0; k < 5; k++)
             foreach (float hand in new[] { -1f, 1f })
             {
@@ -918,7 +926,7 @@ public static class HulkLandingKit
                 g.Tube(new[] { h.Skin(s, 0.2f, hand, -0.12f), h.Skin(s, h.side * 0.6f, hand, -0.1f), h.Skin(s, h.side + 0.35f * U(b.seed, k, 9703) + 0.1f, hand, -0.06f) }, _ => 0.07f, 5, (_, _) => OldTar);
             }
         g.shown = GrownShown.Plain;
-        HulkShapes.Strakes(g, h, 0f, h.length - 0.8f, _ => -0.4f, h.Rail, 1, (_, _) => b.wall, null, 2.4f, false);
+        HulkSkin.Sides(g, h, 0f, h.length - 0.8f, _ => -0.4f, h.Rail, HulkSkin.Of(b.wall), 0f, count, 0f, null, 2.4f, 9f);
         g.shown = GrownShown.Always;
         HulkShapes.Ribbon(g, h, 0f, h.length - 2.4f, h.Rail, 0.09f, 0.07f, OldPlank, null, 1.6f, 0.14f);
         HulkShapes.Stem(g, h, OldTar, 0.5f);
@@ -1020,15 +1028,15 @@ public static class HulkLandingKit
         foreach (float z in new[] { 0.25f, d * 0.5f, d - 0.25f }) RigShapes.Beam(g, OldTar, new Vector3(0f, -0.25f, z), new Vector3(w, -0.25f, z), 0.3f, 0.3f);
         int count = 9;
         g.shown = GrownShown.Whole;
-        HulkShapes.Strakes(g, h, 0f, h.length, _ => -h.draw + 0.001f, h.Rail, count, (j, k) => U(b.seed + 11 * j, k, 9713) is var u && u < 0.08f ? Fresh : u < 0.24f ? OldTar : u < 0.34f ? Brown : j < 3 ? Weed : b.wall, null, 1.1f, true);
-        HulkShapes.Deck(g, h, 0.3f, h.length, _ => -h.draw + 0.14f, 0.3f, (k, _) => k % 2 == 0 ? OldPlank : Brown, 0f, 1.6f, true, null, 0f);
-        HulkShapes.Transom(g, h, -h.draw * 0.8f, h.Rail(h.length), 6, j => j % 2 == 0 ? OldTar : b.wall);
-        HulkShapes.Strakes(g, h, 0.2f, h.length, _ => -h.draw + 0.12f, h.Rail, 4, (_, _) => OldPlank, null, 2f, false, 0.12f);
+        HulkSkin.Sides(g, h, 0f, h.length, _ => -h.draw + 0.001f, h.Rail, HulkSkin.Of(b.wall), 3f, count, float.NaN, null, 1.1f, 0.5f);
+        HulkShapes.Deck(g, h, 0.3f, h.length, _ => -h.draw + 0.14f, 0.9f, (k, _) => k % 2 == 0 ? OldPlank : Brown, 0f, 1.6f, true, null, 0f);
+        HulkSkin.Stern(g, h, -h.draw * 0.8f, h.Rail(h.length), HulkSkin.Of(OldTar), 3f, 6f, -h.draw * 0.8f);
+        HulkSkin.Lining(g, h, 0.2f, h.length, _ => -h.draw + 0.12f, h.Rail, 0.12f);
         for (float s = 1.4f; s < h.length - 0.6f; s += 1.5f)
             foreach (float hand in new[] { -1f, 1f }) g.Tube(Enumerable.Range(0, 6).Select(i => h.Skin(s, Mathf.Lerp(-h.draw + 0.1f, h.Rail(s), i / 5f), hand, -0.17f)).ToArray(), _ => 0.07f, 5, (_, _) => Plank);
         g.shown = GrownShown.Plain;
-        HulkShapes.Strakes(g, h, 0f, h.length, _ => -h.draw + 0.02f, h.Rail, 4, (_, _) => b.wall, null, 2.2f, false);
-        HulkShapes.Transom(g, h, -h.draw * 0.8f, h.Rail(h.length), 1, _ => b.wall);
+        HulkSkin.Sides(g, h, 0f, h.length, _ => -h.draw + 0.02f, h.Rail, HulkSkin.Of(b.wall), 3f, count, float.NaN, null, 2.2f, 1f);
+        HulkSkin.Stern(g, h, -h.draw * 0.8f, h.Rail(h.length), HulkSkin.Of(OldTar), 3f, 6f, -h.draw * 0.8f);
         g.shown = GrownShown.Always;
         g.Tube(new[] { h.On(0.2f, -h.draw * 0.35f, 0f) + Vector3.right * 0.2f, h.On(1.2f, -h.draw - 0.02f, 0f), h.On(h.length * 0.5f, -h.draw - 0.06f, 0f), h.On(h.length, -h.draw, 0f) }, _ => 0.24f, 6, (_, _) => OldTar);
         RigShapes.Slab(g, OldTar, h.On(h.length - 0.7f, -h.draw - 0.35f, 0f), new Vector3(1.5f, 0.75f, 0.12f), Quaternion.identity);
@@ -1223,7 +1231,7 @@ public static class HulkLandingKit
                 if (U(number, k, 9731) < 0.12f) continue;
                 var at = Vector3.Lerp(a, b, k / (float)n) + Vector3.up * (up - 0.03f);
                 float l = 0.42f + 0.14f * U(number, k, 9732);
-                foreach (float s in new[] { -0.035f, 0.035f }) g.Leaf(1, 3, (i, j) => at + (b - a).normalized * ((i - 0.5f) * (j == 0 ? 0.03f : j == 1 ? 0.13f : j == 2 ? 0.11f : 0.02f)) + out_ * (s * (0.5f + j)) - Vector3.up * (l * j / 3f), CityLooks.Stockfish);
+                foreach (float s in new[] { -0.035f, 0.035f }) g.Leaf(1, 2, (i, j) => at + (b - a).normalized * ((i - 0.5f) * (j == 0 ? 0.03f : j == 1 ? 0.15f : 0.02f)) + out_ * (s * (0.5f + 1.5f * j)) - Vector3.up * (l * j / 2f), CityLooks.Stockfish);
             }
         }
     }
@@ -1340,7 +1348,8 @@ public static class HulkLandingKit
         Decked(g, h, 10.4f, CabinAt + 0.4f, _ => deck);
         float foreTop = low + 1.95f;
         g.shown = GrownShown.Whole;
-        HulkShapes.Strakes(g, h, 1.2f, 10.5f, h.Rail, s => Mathf.Max(h.Rail(s) + 0.05f, foreTop + 0.85f), 2, (_, k) => k % 3 == 0 ? Brown : OldTar);
+        HulkSkin.Sides(g, h, 0f, 10.5f, h.Rail, s => Mathf.Max(h.Rail(s) + 0.05f, foreTop + 0.85f), HulkSkin.Of(OldTar), Raised, 2f);
+        HulkSkin.Lining(g, h, 0f, 10.5f, h.Rail, s => Mathf.Max(h.Rail(s) + 0.05f, foreTop + 0.85f), 0.1f);
         g.shown = GrownShown.Always;
         Decked(g, h, 0.8f, 10.5f, _ => foreTop);
         Bulkhead(g, h, 10.5f, deck, foreTop, OldPlank);
@@ -1461,7 +1470,7 @@ public static class HulkLandingKit
         var foot = new Vector3(xc, 0f, MainAt);
         var head = foot + new Vector3(0f, 36f, 0.5f);
         g.Tube(new[] { foot - Vector3.up * 0.2f, foot + Vector3.up * 6f, foot + Vector3.up * TopHigh, foot + Vector3.up * (TopHigh + 0.4f), foot + Vector3.up * 22f, head }, t => t < 0.45f ? 0.56f : t < 0.65f ? 0.42f : 0.36f - 0.25f * (t - 0.65f) / 0.35f, 12, (_, j) => j % 2 == 0 ? OldTar : OldPlank);
-        for (int k = 0; k < 6; k++) RigShapes.Fender(g, foot + Vector3.up * (1.6f + 2.1f * k), Vector3.up, 0.56f, 0.09f, k);
+        for (int k = 0; k < 6; k++) RigShapes.Wrap(g, foot + Vector3.up * (1.6f + 2.1f * k), Vector3.up, 0.54f, 0.06f, 3, 12);
         var top = foot + Vector3.up * TopHigh;
         int steps = Mathf.RoundToInt(TopHigh / 0.21f);
         float turns = 2.6f, end = -0.5f * Mathf.PI;

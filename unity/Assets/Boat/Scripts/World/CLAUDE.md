@@ -14,6 +14,8 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   chemistry shows them, the ground and the grass read them), the wind over the land (`WindOverLand`, I33: the sea's wind,
   filled by `SeaFacesFilled`; the valley isle's chemistry asks, its fire running downwind), the rogue waves
   running (`FreakWaves.Running` and `RaiseAgain`, #1582: the meteors' module fills them, the menu saves and loads through them).
+- **Whales (#1502):** `GreatBacks` (a harpoon asks whether it struck a great creature; life answers), `WhaleHeard` (their sounds' names, loudness and lateness), `Shared.WhaleTurnedTold` and `WhaleStruckTold` (the network tells, life hears).
+- **Shores told of (`-somebody-knows`):** `ShoresKept` (the crew's book as text, for the save), `ViewSeats` (the seats at the views, for the sailor), `Shared.ShoresTold` and `ShoreDone` (the network tells, the crossing hears).
 - **May reference:** nothing but `Boat.Analyzers`. Everything references it, so a change to its public face recompiles every
   assembly.
 - **Shaders:** `Shaders/KitIndoors.hlsl` (the rooms' light, which the material library's `Kit.shader` and the boats' `Sail.shader` reach by

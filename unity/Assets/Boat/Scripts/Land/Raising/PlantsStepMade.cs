@@ -57,6 +57,13 @@ public sealed partial class PlantsStep : RaisingStep
         PlantStand.Prepare();
         FloraStand.Prepare();
         g.inland.AddRange(FallenPalms.Ferns(plan, palms, g.fallen, island.heights, island.n, island.step));
+        if (plan.cay != null)
+        {
+            g.beach.RemoveAll(p => !BeachPlants.IsWrack(p.kind) && plan.cay.Kept(p.Local, p.size.z * 0.8f));
+            plan.cay.OffThePlaces(g.flora, p => p.Local, p => p.Reach);
+            plan.cay.OffThePlaces(g.inland, p => new Vector2(p.at.x, p.at.z), p => p.Reach);
+            plan.cay.OffThePlaces(g.fallen, f => f.Middle, f => f.length * 0.5f);
+        }
         if (plan.Grown == null) return;
         var zones = new GrownForest.Zones(plan);
         GrownForest.OutOfTheStreams(plan, zones, g.beach, p => new Vector2(p.at.x, p.at.z));

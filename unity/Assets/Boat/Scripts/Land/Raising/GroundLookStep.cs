@@ -22,7 +22,7 @@ public sealed partial class GroundLookStep : RaisingStep
         var plan = island.plan;
         var g = island.Of<Made>();
         var shading = island.Shading;
-        g.palette = plan.made != null ? GroundPalette.Of(plan.made) : GroundPalette.OwnColours(plan.kind) ? GroundPalette.For(plan.kind) : null;
+        g.palette = plan.made != null ? GroundPalette.Of(plan.made) : plan.cay != null ? GroundPalette.Cay : GroundPalette.OwnColours(plan.kind) ? GroundPalette.For(plan.kind) : null;
         if (g.palette != null) Colour(shading, g.palette, true);
         if (BeachLook.Shown > 0f) shading.SetColor(SandId, BeachSands.For(plan));
         g.greenAnywhere = IslandPlantsStep.Plants(plan) ? 1f : 0f;

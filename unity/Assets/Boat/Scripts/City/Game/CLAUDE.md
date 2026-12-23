@@ -7,7 +7,11 @@ in its scene (`CityViews`), the one file where the city's faces are filled (`Cit
 `HomeVillageLaid`, `HomeVillageDrawn`, `HomeVillageLetGo`; #1556: `TalkTowns.Home`, `TalkTownsHome.cs`, the village as the talk's town with its 24 people;
 #149: the 24 alive, `HomeCast` who is who, `HomePosts` a row a place, `HomeVillageAlive` their day joined; `CapCast` the town in the caps; drawn behind `-people` by
 `VillagePeople`, `VillagerShown` and `VillageCrowd`, and only where the made village stands: `docs/design/studies/149-villages-alive/README.md`; the home village made again,
-behind `-home-village-made`: `HomeVillageMadeShown` draws it from its recipes over the old houses' unseen walls and floors, `HomeVillageLamps` its gourd lamps, `HomeVillageLaid.Made` which plan is laid: `docs/design/studies/home-village-made/README.md`). Not its look (`../Look/`),
+behind `-home-village-made`: `HomeVillageMadeShown` draws it from its recipes over the old houses' unseen walls and floors, `HomeVillageLamps` its gourd lamps, `HomeVillageLaid.Made` which plan is laid: `docs/design/studies/home-village-made/README.md`;
+#1571: the near isle and its village in play behind `-near-isle`: `NearIsleInWorld`, `NearIsleMade`, `NearVillageShown`, `NearPeople`,
+`NearVillageAlive`, `NearCast`, `NearDays`: `unity/docs/islands-and-land.md`, "The near isle in play"; `NearIsleGround` is the kit bench's;
+the ordinary islands' homes in play behind `-island-homes`: `HomesInWorld`, `SmallPlaceShown` (any small place drawn and stood on), `SmallPlaceSmokes`,
+`HomesPeople` living `HomesAlive` with `HomesCast`, `HomesTalk` what they say: `unity/docs/islands-and-land.md`, "The ordinary islands' homes in play"). Not its look (`../Look/`),
 its faces (`../Faces/`), its own scene (`../Scene/`) or its measurers (`../../Measure/`: `CityWalk`, `CityVisit`, `CityChecks`, `PassageHelm`, in `Boat.Measure`).
 
 - **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Paths`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `IslandMaker`, `Boats`,
@@ -25,6 +29,12 @@ its faces (`../Faces/`), its own scene (`../Scene/`) or its measurers (`../../Me
 - **Prove a change:** the lint, `node tools/make/compile.mjs build`, `node tools/measure/city/visit.mjs <folder> --sail-in
   bone:13`, `node tools/measure/city/city.mjs`.
 - **Doc:** `../CLAUDE.md`.
+
+## A shore told of (`-somebody-knows`, `../../Crossing/`)
+
+- `KnownHere` hands the shore; `ShowsTheWay` turns the teller so that the arm of the move lies along the way and sets their eyes on the horizon; `LiveVillage.Telling` does
+  it for an island's people (`HomesPeople`, `NearPeople`; `OneSpeaks` hums and writes the line), `TalkShown` for home's. One who sits points only within 45 degrees.
+- `CityTells`: a great city's people say it in words alone, once a visit and to a raised hand; its crowd has no bodies to point with yet.
 
 ## The village talks (#1567, `-talk` with `-people`; off by default, not compiled by Unity yet)
 

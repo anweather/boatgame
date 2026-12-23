@@ -5,7 +5,7 @@ using UnityEngine;
 // The murmurs of people talking as the ears have them (#1567, HumMade): each line made on a worker, then played from the speaker's mouth wherever it goes, full at arm's length and gone at fourteen metres, dulled and quieter when something solid stands between; a person's next line cuts off their last, softly.
 public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer
 {
-    public const float Near = 1.2f, Far = 14f, Volume = 0.8f, Eases = 0.08f, Looks = 0.25f, Open = 9000f, Behind = 750f, BehindLoud = 0.5f;
+    public const float Near = HumRoom.Near, Far = HumRoom.Far, Volume = HumRoom.Volume, Eases = 0.08f, Looks = 0.25f, Open = 9000f, Behind = 750f, BehindLoud = 0.5f;
 
     sealed class Playing
     {
@@ -20,6 +20,9 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer
 
     static HumsHeard instance;
     readonly List<Playing> all = new();
+    float softened;
+
+    public static float Room => instance != null ? HumRoom.Share(instance.softened) : 1f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Answer()
@@ -40,6 +43,7 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer
     void Update()
     {
         using var cost = Cost.Of("HumsHeard.Update");
+        softened = HumRoom.Step(softened, Hums.TalkedTo, GameClock.Step);
         for (int i = all.Count - 1; i >= 0; i--)
             if (!Step(all[i])) all.RemoveAt(i);
     }

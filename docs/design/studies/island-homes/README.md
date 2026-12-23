@@ -2,8 +2,9 @@
 
 A crew passes 136 of 600 minutes on or beside islands that have people by the plan and nobody in play. This is
 those people: a farmstead, a hamlet and a small village laid by rule on the island's own ground, for three peoples.
-Everything is behind `-island-homes`, off. **It is not yet drawn in the game**: these are the kit bench's pictures,
-whose sea, sky and woods are stand-ins.
+Everything is behind `-island-homes`, off. **It is in the game now** (2026-12-23: `unity/docs/islands-and-land.md`, "The ordinary islands' homes in
+play"), compiled but not yet seen in Unity: these are the kit bench's pictures, whose sea, sky and woods are stand-ins. In the game a place is
+laid on the grid that is drawn, so a house may stand a few metres from where these show it.
 
 ![beside the home village and the city in the caps](pictures/beside-the-home-village-and-the-caps.jpg)
 
@@ -112,8 +113,7 @@ room for three homes, and a pines farmstead on world 2 has no room at all.
 
 - Three of nine peoples. The giant's (82 settlements) and the cone's (48) are the next two, then the cliff's.
 - Beside the home village the middles are bare: big yards of plain worn earth, and no great thing overhead like its flame tree.
-- A bone farmstead inland can't be seen from the sea by day, only its landing's post and boat.
-- By night from a kilometre most show two to five lamps, where the brief asks for one: the landing's and the door lamps.
+- The pictures were taken before the mark on the brow, and show the door lamps that the game now lights only within 300 m.
 - Inside, a hull house is a bone house with other wares: the same painted walls. It wants its own inside.
 - The lashed ships' hamlet stands 100 m from its boats, and its farmstead across a hill from them.
 - Homes are ten to thirteen in most villages where the plan says seven to ten; a few on tight ground get fewer, one only five. The
@@ -123,13 +123,15 @@ room for three homes, and a pines farmstead on world 2 has no room at all.
 
 ## What a builder with Unity does next
 
-1. Open the project so the new scripts and their `.meta` files import, and see that it compiles: no Unity has seen this.
-2. Draw them: where a made island's site of these kinds is raised, with `-island-homes`, ask `IslandHomes.On(island)`
-   and `HomesMaker.Lay`, and build the `SettlementPlan` the way a made town's is built; its pads and ways go into the
-   island's ground before the grass, and `ground.kept` keeps trees and stones off it.
-3. Set out `HomesFolk.At(laid, hour, sail)` as people, `sail` when a crew's boat is within some 300 m of the landing.
-4. Hang `HomesReason` on the stall and the talk: what it sells, lacks and knows.
-5. Look at it from the boat at noon, low sun and dusk beside these pictures, and time a frame at the worst sights.
+`tools/views/near/island-homes-views.txt` has the views, and its head the start line. Five places to stand, and the picture to hold each beside:
+
+1. **3 km off Tas by day** (`tas-3km-noon`): one thin smoke over the hill and, on its brow, two tall ribs with a red hide between them. No picture.
+2. **Off Ras by night at 3 km and at 200 m** (`ras-3km-night`, `ras-200m-night`): one light, then the doors' too. `bone-village-7-a-kilometre-off-dusk.jpg` (which has the doors lit too soon).
+3. **On the water off Ras's landing at noon** (`ras-landing-noon`): children running down, a hand up. `hulks-village-3-landing-noon.jpg`.
+4. **In the middle of Ras at dusk** (`ras-middle-dusk`): the fire, people on the benches, smoke, no gap under a wall. `hulks-village-4-middle-low.jpg`.
+5. **Before the door at Tas** (`tas-door-low`), then walk in: `bone-farmstead-4-middle-low.jpg`, `bone-farmstead-8-inside-door.jpg`.
+
+Then a chalk cottage on another world (world 4, Sus): up its stair and under its loft. Time a frame at Ras.
 
 For the user: is one lamp a night the rule even for a village? And do villages keep ten or more homes, so that the economy's count of
 people goes up?

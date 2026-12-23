@@ -115,6 +115,11 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   (eight bearings by the sunrise, the sunset and the noon sun), `Past` (a nearer island within `pastDegrees` 12 of the
   way, the seamark) and `Sail` (days in the slowest boat that can reach it, `AskPace.SlowestThatCan`, a game day being
   20 minutes of play).
+- **`Tales.Next(places, boat, reachKm, hour, settings)`** (`-somebody-knows`; `../Crossing/`, `docs/research/second-evenings/`): the nearest shore the
+  crew has not walked, outside the stormy seas, with the sign it shows at that hour. `TaleWords.Say` puts it in a people's own words (`shore`, `shoreWaits`
+  and `shoreEcho` in each city's `voice.json`; two sentences at most): the way in hands, a fist at arm's length, from where the sun comes up, stands or goes
+  down. `KnownHere` is the face that hands it to whoever speaks: a raised hand (`TalkKind.Shore`), and two at the fire, once an evening, when a player is
+  near enough to overhear (`TalkRound.ByTheFire`; the one spoken to is `KnownHere.Neighbour` + their number). Never the Evening Door's.
 - **`SpokenAsk`**: an ask said aloud: what is wanted from its steps (how many, of what, where), by when (`byKey`: the
   latest of today's noon or dusk, the next market, whole days, that is not past the ask's `until`; `soon` when none is;
   `none` with no deadline), and what it pays (`TalkWords.Reward`).
@@ -132,6 +137,14 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
 - **`TalkRound`** (#1567): a whole place's talks: whom a raised hand is meant for (`Meant`), a `Talker` each, one voice at a time calling out, and
   `TalkSent`, from which any machine makes the same line (`Said`). `Murmur.Said` is how a line is played: `Of`'s beats leaned (stress longer, small words
   shorter, a sentence's last drawn out) in the same time.
+- **Own words** (#1567): what people say of themselves, each other, the hour, the weather and what the crew has done. The text is the compendium's:
+  `docs/design/cities/home/says/` (home's 24 in `people-1.txt` and `people-2.txt`, the first landfall's 12 in `near.txt`) and each city's `says.txt`; `node tools/work/voices.mjs`
+  writes `PeopleLines.cs` and `CityVoice.says` from them. A line is `tags: words` (`SpokenLine`): `dawn work noon evening night day`, `dry calm wind storm fog rain after`, `hello bye`,
+  `often` (the three everybody knows), `once` (ever), `+hut` (only when the crew has, within 3 evenings; `since`, for good), `>blue-mat` (gives the crew a word to carry), and in a
+  city `child old` or a job. A name is `{Nel}`, by the person's place in the village, since the seed names them. `OwnWords.Pick` chooses (its head says how), a talk has at most
+  `TalkSettings.ownLines` (2), and `TalkKind.Own` sends the line's number. `SpokenBook` remembers (in the save, `SaveGame.spoken`, by `World/WordsKept`); `CrewWatched` turns what
+  is seen of the crew into deeds. `TalkTown.cast` says whose lines a town's people have. A new deed goes in `CrewWatched.Deeds` first. Tests: `OwnWordsTests`; to read them all:
+  `dotnet run --project core/Islands -c Release -- spoken-book` (`docs/design/studies/their-own-words/book.html`).
 - **`TalkWords`**: numbers and coins as words, a frame's `{slots}` filled, sentences begun with a capital and counted.
 - **`TalkSettings`**: every number (`TalkSettings.Default`).
 

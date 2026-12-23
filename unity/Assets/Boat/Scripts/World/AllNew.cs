@@ -11,6 +11,7 @@ public static class AllNew
         new("all-looks", "the new looks of the sky and the sea"),
         new("slow-sun", "the slow sun at dusk and dawn"),
         new("beach", "the beach and the shallows"),
+        new("cay-made", "the island one wakes on, with the camp somebody left"),
         new("raft-made", "the raft made a home"),
         new("ship-made", "the crew's ship as a home"),
         new("home-village-made", "the home village as made"),
@@ -20,8 +21,12 @@ public static class AllNew
         new("made-islands", "the made islands"),
         new("broken-cliffs", "the islands' cliffs in broken rock"),
         new("evening-door-rock", "the Evening Door in broken rock"),
+        new("near-isle", "the near isle, its village and its twelve people"),
         new("island-plants", "the ordinary islands planted as places of their own"),
         new("song", "the old song and the great storm's sounds, which nothing in play asks for yet"),
+        new("island-homes", "the farmsteads, hamlets and small villages of the ordinary islands lived in"),
+        new("town-nights", "each great city's own night from the sea"),
+        new("somebody-knows", "somebody always knows a shore not walked, and something lies half way"),
         new("town-hands", "what hands can do in a town (a town is asked for with -town)"),
     };
 

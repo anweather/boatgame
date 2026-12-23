@@ -50,6 +50,8 @@
   `Answers(now)`, `Sell(answer, player, now)` (the numbers of the things sold, none when refused). Hand back the offer the hand
   saw: it is refused if another hand has traded in that kind since or the coins have moved. What lies on the mat is not saved
   here: lay the loose things again after a load.
+- **`NearStall(economy)`** (#1571): the near village's stall by `Settlement.Near` (place `AskPlaces.Near`, 5, there once its isle is in the sea):
+  `Settle(economy, seed)` puts the village in the crew's economy; `ForSale`, `Buy`, `Answer(good, count)`, `Sell`. Called by nothing yet.
 - **`ChartDeeds(chart)`** (#228), one beside the crew's chart, made anew whenever the chart is (a load): `Landed(at)` where the
   chart's own `Landed` is called, `Look(now)` after each feed gives the deeds for `CrewAsks.Tell`, `ChartShown(place, now, out
   gave)` and `ChartPutAway()` for the chart held up at a board. `ShoreDrawn(island)` is what of a shore is drawn already.

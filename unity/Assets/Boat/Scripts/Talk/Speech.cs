@@ -21,6 +21,10 @@ public enum TalkKind
     Done,
     Heard,
     Reason,
+    Own,
+    Shore,
+    Echo,
+    Whose,
 }
 
 public enum TalkSign
@@ -88,11 +92,26 @@ public static class Speech
         return d;
     }
 
-    public static TalkLine Greeting(Person p, double now, TalkSettings s) => Make(p, TalkKind.Greeting, s.Moment(now), p.CityVoice.greetings, null);
+    public static TalkLine Greeting(Person p, double now, TalkSettings s) => Make(p, TalkKind.Greeting, s.Moment(now), With(OwnWords.Hellos(p), p, p.CityVoice.greetings), null);
+
+    static string[] With(string[] own, Person p, string[] theirs)
+    {
+        if (own.Length == 0) return theirs;
+        if (OwnWords.HasTheirOwn(p)) return own;
+        var all = new List<string>(theirs);
+        all.AddRange(own);
+        return all.ToArray();
+    }
+
+    public static TalkLine Own(Person p, int index, double now, TalkSettings s)
+    {
+        var lines = OwnWords.Of(p);
+        return new TalkLine { kind = TalkKind.Own, who = p, moment = s.Moment(now), about = index, words = index >= 0 && index < lines.Length ? OwnWords.Words(p, lines[index]) : "" };
+    }
 
     public static TalkLine Nod(Person p, double now, TalkSettings s) => new TalkLine { kind = TalkKind.Nod, who = p, moment = s.Moment(now), gesture = p.CityVoice.nod };
 
-    public static TalkLine LeaveTaking(Person p, double now, TalkSettings s) => Make(p, TalkKind.LeaveTaking, s.Moment(now), p.CityVoice.leaveTakings, null);
+    public static TalkLine LeaveTaking(Person p, double now, TalkSettings s) => Make(p, TalkKind.LeaveTaking, s.Moment(now), With(OwnWords.Byes(p), p, p.CityVoice.leaveTakings), null);
 
     public static TalkLine Yes(Person p, double now, TalkSettings s) => Make(p, TalkKind.Yes, s.Moment(now), p.CityVoice.yes, null);
 
@@ -122,6 +141,12 @@ public static class Speech
     }
 
     public static TalkLine Reason(Person p, string words, double now, TalkSettings s) => new TalkLine { kind = TalkKind.Reason, who = p, moment = s.Moment(now), words = words ?? "" };
+
+    public static TalkLine Shore(Person p, ShoreTold told, double now, TalkSettings s) => new TalkLine { kind = TalkKind.Shore, who = p, moment = s.Moment(now), about = told.number, words = KnownHere.Words(p.town.voice, told) };
+
+    public static TalkLine Echo(Person p, double now, TalkSettings s) => new TalkLine { kind = TalkKind.Echo, who = p, moment = s.Moment(now), words = TaleWords.Echo(p.town.voice) };
+
+    public static TalkLine Whose(Person p, string words, double now, TalkSettings s) => new TalkLine { kind = TalkKind.Whose, who = p, moment = s.Moment(now), words = words };
 
     public static TalkLine Unknown(Person p, double now, TalkSettings s) => Make(p, TalkKind.Unknown, s.Moment(now), p.CityVoice.unknown, null);
 

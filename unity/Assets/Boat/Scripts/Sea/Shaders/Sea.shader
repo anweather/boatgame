@@ -47,6 +47,7 @@ Shader "Boat/Sea"
             #define SEA_LEE_COMPILED
             #include "SeaWaves.hlsl"
             #include "SeaRingWaves.hlsl"
+            #include "SeaWhale.hlsl"
             #include "../../Air/Shaders/CloudShadow.hlsl"
             #include "Underwater.hlsl"
             #include "../../Sky/Shaders/StarField.hlsl"
@@ -351,6 +352,7 @@ Shader "Boat/Sea"
                 p.y += SeaRingWaves(p.xz, bedUnder, n, ringWhite);
                 jacobian -= 1.4 * ringWhite;
                 p.y += WhirlpoolDip(p.xz, n);
+                p.y += SeaWhaleWaves(p.xz, n);
                 n = WorldBentNormal(n, p);
                 p = WorldBent(p);
                 float seenFrom = length(p - _WorldSpaceCameraPos);
@@ -451,6 +453,15 @@ Shader "Boat/Sea"
                 {
                     slope += FarWaves(input.local.zw, farDx, farDy, input.farLook, SeaLeeLowered(lee), farCrest, farSlopes) * farShare;
                     mss = max(mss - farSlopes * farShare * farShare, mss * FarRoughKept);
+                }
+                float whaleHoles = 0.0;
+                [branch] if (_SeaWhales.x + _SeaWhales.y > 0.5)
+                {
+                    whaleHoles = saturate(a0.z * 0.55 + b1.z * 0.45);
+                    float slick = SeaWhaleSlick(p.xz, saturate(b0.z * 0.6 + a1.z * 0.4));
+                    slope *= 1.0 - slick;
+                    softSlope *= 1.0 - slick;
+                    mss = lerp(mss, min(mss, 0.0006), slick);
                 }
                 farCrest = (farCrest * farShare + input.surf.y) / max(_SeaHs * 0.5, 0.1);
 
@@ -731,6 +742,7 @@ Shader "Boat/Sea"
                 foam *= 1.0 - far * 0.5;
                 float churned = saturate((wakeFoam * 1.1 - holes * 0.85) * gain) * saturate(wakeFoam * 5.0) * (1.0 - 0.3 * holes);
                 foam = max(foam, lerp(churned, wakeFoam * broken * 0.9, farOff));
+                [branch] if (_SeaWhales.x > 0.5) foam = max(foam, SeaWhaleWash(p.xz, a1.z, saturate(holes * 0.75 + whaleHoles * 0.25)));
                 float throat;
                 float pooled = WhirlpoolFoam(p.xz, nearer, pull.xy * 1.6 + tug.xy * 0.35, (pull.z - 0.5) * 0.9 + (tug.z - 0.5) * 0.4, throat);
                 color *= 1.0 - 0.55 * throat;

@@ -1,0 +1,19 @@
+# name hour place yaw pitch fov weather with near
+# the near isle and its village raised in play (#1571, D61), seed 1, from the sea to a bed; take them with --game -near-isle. Home lies behind you: 335 is in by the gap, 155 out again
+12km-noon 12 xyz:1958,3,-3900 335 -1 8 - - -
+3km-noon 12 xyz:-1803,3,4166 335 -1 30 - - -
+3km-night 21 xyz:-1803,3,4166 335 -1 30 - - -
+2km-handover 12 xyz:-2225,3,5073 335 -1 30 - - -
+800m-noon 12 xyz:-2732,3,6160 335 -2 50 - - -
+800m-dusk 18.2 xyz:-2732,3,6160 335 -2 50 - - -
+gap-noon 12 xyz:-3009,1.9,6753 335 -8 65 - - -
+gap-low-sun 17.4 xyz:-2997,1.9,6726 335 0 60 - - -
+lagoon-noon 12 xyz:-3032,1.9,6802 335 -8 65 - - -
+landing-morning 9 ground:-3053,6846,1.7 335 0 70 - - -
+fire-dusk 19 ground:-3067,6871,1.7 320 -5 70 - - -
+fire-night 21 ground:-3067,6871,1.7 320 -5 70 - - -
+pans-morning 8 ground:-3039,6877,1.7 330 5 70 - - -
+rope-walk 8 ground:-3098,6904,1.7 65 0 65 - - -
+salters-door 12 ground:-3043,6880,1.7 335 -5 70 - - -
+hammocks-dusk 18.5 ground:-3072,6866,1.7 155 0 70 - - -
+over-the-village 12 ground:-3119,6982,1.7 155 12 70 - - -

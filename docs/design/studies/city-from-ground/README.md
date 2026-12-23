@@ -87,6 +87,7 @@ yet in the game's world. All were pictured without Unity by one bench; every pla
 ## And beside them
 
 The fjord town, 150 buildings with its old village, by day the largest of all: `towns/fjord/plan.md`, `towns/fjord/kinds.md`, `towns/fjord/guide.md`.
+**`quarters/hulks/light/`:** the lashed ships made light with one painted skin a hull: eight views, whole, light before and light now.
 **`towns-light/`:** the towns laid light by the kit's general step: what each costs at each distance, before and after pictures, and what a person could notice.
 The small villages are in `villages/`, the grounds in `grounds/`, the things people own in `things/`.
 

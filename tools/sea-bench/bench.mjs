@@ -34,7 +34,7 @@ export function compiled(t, keyword) {
   const out = spvOf(keyword), stamp = join(out, 'reflects.json'), skyStamp = join(out, 'sky-reflects.json');
   const sinceOf = (folders) => Math.max(...folders.map((f) => newest(f, shaderFile)));
   const skySince = sinceOf([skyShaders, join(scripts, 'Air/Shaders'), join(scripts, 'World/Shaders'), here, join(here, '../sky-bench')]);
-  const landSince = sinceOf(['Land', 'Look', 'Paths'].map((m) => join(scripts, m, 'Shaders')));
+  const landSince = sinceOf(['Land', 'Look', 'Paths', 'Life', 'Crossing'].map((m) => join(scripts, m, 'Shaders')));
   const fresh = (file, since) => existsSync(file) && statSync(file).mtimeMs > since;
   if (fresh(stamp, Math.max(skySince, landSince, sinceOf([seaShaders])))) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
@@ -60,6 +60,18 @@ export function compiled(t, keyword) {
   for (const [name, entry] of [['near', 'Lit'], ['bodies', 'Bodies']]) {
     dxc(near, 'ps', entry, `${name}.frag.spv`);
     reflects[name] = reflect(`${name}.frag.spv`);
+  }
+  const met = join(here, 'crossing.hlsl');
+  dxc(met, 'vs', 'MetVert', 'met.vert.spv');
+  dxc(met, 'ps', 'MetFrag', 'met.frag.spv');
+  reflects.met = reflect('met.frag.spv');
+  for (const [name, file, module] of [['whale', 'Whale.shader', 'Life'], ['spout', 'WhaleSpout.shader', 'Life'], ['sign', 'ShoreSign.shader', 'Crossing']]) {
+    const from = join(scripts, module, 'Shaders'), made = passProgram(readFileSync(join(from, file), 'utf8'), 0);
+    writeFileSync(join(out, `${name}-pass.hlsl`), made.text);
+    dxc(join(out, `${name}-pass.hlsl`), 'vs', made.vertex, `${name}.vert.spv`, ['-I', from]);
+    dxc(join(out, `${name}-pass.hlsl`), 'ps', made.fragment, `${name}.frag.spv`, ['-I', from]);
+    reflects[name] = reflect(`${name}.vert.spv`);
+    reflects[`${name}Seen`] = reflect(`${name}.frag.spv`);
   }
   const spray = passProgram(readFileSync(join(seaShaders, 'Spray.shader'), 'utf8'), 0);
   writeFileSync(join(out, 'spray-pass.hlsl'), `${spray.text}\n${readFileSync(join(here, 'spray.hlsl'), 'utf8')}`);
@@ -145,7 +157,7 @@ export class Steps extends Sequence {
 
 export const vec4Picture = (width, height, data) => ({ dims: 2, width, height, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data });
 
-function inputsBuilt(t) {
+export function inputsBuilt(t) {
   const plain = join(here, 'build/seainputs'), dll = join(plain, 'seainputs.dll');
   const since = Math.max(newest(join(here, 'Inputs'), codeFile), newest(join(here, '../sky-bench/Inputs'), codeFile), newest(scripts, codeFile), newest(join(root, 'core/World'), codeFile));
   if (!existsSync(dll) || statSync(dll).mtimeMs < since) {
@@ -281,7 +293,7 @@ export function draw(v) {
   try {
     const t = tools();
     let since = Date.now();
-    const beach = v.beach && beachMade(run, t, inputsBuilt(t), build, v.beach, v.seed);
+    const beach = v.beach && beachMade(run, t, inputsBuilt(t), build, v.beach, v.seed, { ...v.stood, stage: v.stage });
     if (beach) Object.assign(v, standing(beach, v.stood), { afloat: beach.globals._BenchAfloat.join(',') });
     if (beach && v.facing !== undefined) v.yaw = v.facing;
     const skyFolder = skyInputs(t, { ...v, weather: v.weather.split(',').filter((p) => p && !/^(wind|loose)=/.test(p)).join(',') });
@@ -385,6 +397,7 @@ export function draw(v) {
       seq.step('whole.vert.spv', 'behind', reflects.behind, { globals: g, outputs: ['solid'], images: { _BenchBehind: 'behind' } });
       for (const [into, deep] of [['solid', 'solidDeep'], ['lit', 'deep']]) shore.draw(reflects, g, into, deep, solid);
       shore.prints(reflects, g, 'lit', 'deep', 'solid');
+      shore.smoke(reflects, g, 'lit', 'deep', 'solid');
     }
     const before = new Set(seq.missing);
     seq.unset.clear();
@@ -468,6 +481,7 @@ export function options(args) {
   for (const [n, otherwise] of Object.entries({ seed: '1', world: '2400', x: '455.7', z: '372.2', eye: '1.7', hour: '12', weather: '', month: '', looks: '', yaw: '81', foam: 'played' })) v[n] = value(n) ?? look[n] ?? otherwise;
   for (const [n, otherwise] of Object.entries({ pitch: 0, fov: 60, frames: 48, still: 0, fine: 1 })) v[n] = Number(value(n) ?? look[n] ?? otherwise);
   v.beach = value('beach');
+  v.stage = value('stage');
   if (v.beach) {
     if (rest.includes('--yaw') || v.yaw === 'sun') v.facing = v.yaw;
     v.stood = Object.fromEntries(Object.entries({ along: 0, inland: 6, up: 1.6, face: 180 }).map(([n, otherwise]) => [n, Number(value(n) ?? otherwise)]));

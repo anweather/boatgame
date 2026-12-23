@@ -313,6 +313,7 @@ GARMENT = {'jersey': (jersey_field, lambda p, d, L: shirt_on(p, d, L, .017, .014
            'robe': (robe_field, lambda p, d, L: shirt_on(p, d, L, .014, .018, .2, (1.30, .020)), dict(third=1000, half=470, two=300, far=230)),
            'vest': (vest_field, lambda p, d, L: shirt_on(p, d, L, .038, .046, .1, None, .026), dict(third=600, half=300, two=200, far=120)),
            'trousers': (lambda d: shorts_field(d, .62), lambda p, d, L: shorts_on(p, d, L, .74), dict(third=500, half=260, two=180, far=130)),
+           'slops': (lambda d: shorts_field(d, .40), lambda p, d, L: shorts_on(p, d, L, 1.42), dict(third=500, half=240, two=180, far=120)),
            'boots': (boots_field, boots_on, dict(third=500, half=300, two=200, far=110)),
            'shirt': (shirt_field, shirt_on, dict(third=900, half=400, two=240, far=190)), 'shorts': (shorts_field, shorts_on, dict(third=360, half=170, two=110, far=90))}
 _cloth = {}
@@ -370,12 +371,15 @@ def wrap(p, d, over, colour, rng, far=False, long=.62, robe=False):
     knee, foot = J['calf_l'][0][2], J['foot_l'][0][2]
     hem = knee + (foot - knee) * (long - .5)
     zs = np.linspace(top, hem, rows)
+    if far and p.get('hemmed'):
+        zs[1] = top + .80 * (hem - top)
     shut = far or robe
     span = 2 * np.pi * (1.0 if shut else 1.13)
     th = np.linspace(0, span, n, endpoint=not shut) - np.pi / 2 + .5
     prev, C0, R_ = None, None, []
     for i, z in enumerate(np.linspace(top, hem, 24)):
-        c, r = ring(P[np.abs(P[:, 2] - z) < .022][:, :2], th, (.009 + .019 * smooth(.25, 1, i / 23)) * k)
+        near = np.abs(P[:, 2] - z)
+        c, r = ring(P[near < max(.022, np.partition(near, 6)[6])][:, :2], th, (.009 + .019 * smooth(.25, 1, i / 23)) * k)
         if prev is not None:
             r = np.maximum(r, prev * (.992 if z > J['thigh_l'][0][2] - .12 * k else 1.001))
             c = c * .25 + C0 * .75
@@ -529,7 +533,7 @@ def tucked(piece, d):
     return L @ h['tilt'].T + h['pv']
 
 
-LEGS = ('shorts', 'trousers')
+LEGS = ('shorts', 'trousers', 'slops')
 TOPS = {'shirt': shirt_field, 'jersey': jersey_field, 'robe': robe_field}
 
 
@@ -546,7 +550,7 @@ def covered(p):
     legs = sum(wsum(mh.W0, ['thigh_' + q, 'calf_' + q, 'pelvis']) for q in 'lr') > .9
     knee, foot = J['calf_l'][0][2], J['foot_l'][0][2]
     hem = knee + (foot - knee) * (p.get('long', .62) - .5)
-    w = np.where(legs & (V[:, 2] < J['pelvis'][0][2] + .05), (V[:, 2] - hem) / .17, -1)
+    w = np.where(legs & (V[:, 2] < J['pelvis'][0][2] + .05), np.minimum((V[:, 2] - hem) / .17, (V[:, 2] - knee + .10) / .06 if p.get('hemmed') is not None else 9), -1)
     return np.maximum(deep, w)
 
 
@@ -814,7 +818,7 @@ def person(name, strength='half', crew=None, far=False, p=None, morphs=False, lo
     lower = worn(p['wear'], p, d, col(low_c), rng, cut) if p['wear'] in LEGS else wrap(p, d, [shirt], col(low_c), rng, far, p.get('long', .62), top == 'robe')
     if p['wear'] not in LEGS:
         import sitting
-        sitting.give(p, d, lower)
+        sitting.give(p, d, lower, p.get('clear', sitting.CLEAR))
     deep = covered(p)
     pull = .016 * p['height'] / 1.76 * smooth(-.05, .4, deep) * (1 - .6 * (FACE > .1))
     V = d['V'] - vnormals(d['V'], BODY) * pull[:, None]

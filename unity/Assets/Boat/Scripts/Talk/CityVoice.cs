@@ -5,8 +5,9 @@ public sealed class CityVoice
 {
     public string id, plan, name, rhythm;
     public CityMurmur murmur;
+    public string[] says;
     public string[] greetings, leaveTakings, yes, no, thanks, oaths, sayings, neverSaid;
-    public string token, nod, left, right, sides, leg, legEnd, then, askAgain;
+    public string token, nod, left, right, sides, leg, legEnd, then, askAgain, shore, shoreWaits, shoreEcho;
     public Dictionary<string, string> jobs, places, toward, by;
     public string[] whereILive, arrive, here, wayFar, unknown, ask, taken, refused, done, never;
     public Dictionary<string, string[]> weather, heard;

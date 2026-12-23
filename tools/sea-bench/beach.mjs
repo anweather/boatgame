@@ -1,21 +1,22 @@
-// A beach of the game's own islands in the sea bench's picture (--beach home|coral|black): the land made by Inputs/BeachLand.cs and kept by what made it, the eye stood by the beach's own frame (metres along it, inland of the still water's line, over the ground or the sea), Land.shader compiled as it stands for the ground, its rocks and the soft sand, Footprint.shader for the prints, WetSand.compute for how long ago the sea left each place, and two shadow maps of all that stands there.
+// A beach of the game's own islands in the sea bench's picture (--beach home|coral|black|cay): the land made by Inputs/BeachLand.cs and kept by what made it, the eye stood by the beach's own frame (metres along it, inland of the still water's line, over the ground or the sea), Land.shader compiled as it stands for the ground, its rocks and the soft sand, Footprint.shader for the prints, WetSand.compute for how long ago the sea left each place, and two shadow maps of all that stands there.
 import { existsSync, linkSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { passProgram } from '../sky-bench/lib.mjs';
 import { seenFromSun } from '../kit-bench/lib.mjs';
 
-export const beaches = ['home', 'coral', 'black'];
+export const beaches = ['home', 'coral', 'black', 'cay'];
 const ShadowSide = 2048, NearSpan = 22, FarSpan = 170, WetSide = 512, WetTexel = 0.3, WetLongest = 1000;
 const Dries = 75, ShineLasts = 5;
 
-export function beachMade(run, t, dll, build, place, seed) {
+export function beachMade(run, t, dll, build, place, seed, stood = {}) {
+  const more = place === 'cay' ? [stood.stage ?? 'woken', String(Math.round(stood.along + 4 * Math.sin((stood.face * Math.PI) / 180))), String(Math.round(stood.inland + 4 * Math.cos((stood.face * Math.PI) / 180)))] : [];
   if (!beaches.includes(place)) throw new Error(`no beach ${place}: one of ${beaches.join(', ')}`);
   const key = createHash('sha1').update(readFileSync(dll)).update(readFileSync(dll.replace(/seainputs\.dll$/, 'Boat.World.dll'))).digest('hex').slice(0, 12);
-  const folder = join(build, 'beach', `${place}-${seed}-${key}`);
+  const folder = join(build, 'beach', [place, seed, key, ...more].join('-'));
   if (!existsSync(join(folder, 'beach.json'))) {
     const making = `${folder}-${process.pid}`;
-    run(t.dotnet, [dll, 'beach', making, place, String(seed)], t.env);
+    run(t.dotnet, [dll, 'beach', making, place, String(seed), ...more], t.env);
     if (existsSync(folder)) rmSync(making, { recursive: true });
     else renameSync(making, folder);
   }
@@ -23,6 +24,11 @@ export function beachMade(run, t, dll, build, place, seed) {
 }
 
 export function standing(beach, { along, inland, up, face }) {
+  if (beach.place === 'cay') {
+    const heights = new Float32Array(new Uint8Array(readFileSync(join(beach.folder, 'own-heights.bin'))).buffer), side = 340, [ax, az] = beach.inland;
+    const i = Math.min(Math.max(Math.round(along * 2) + side / 2, 0), side - 1), j = Math.min(Math.max(Math.round(inland * 2) + side / 2, 0), side - 1);
+    return { x: beach.shore[0] + ax * inland + az * along, z: beach.shore[1] + az * inland - ax * along, eye: Math.max(heights[j * side + i], 0) + up, yaw: (Math.atan2(ax, az) * 180) / Math.PI + face };
+  }
   const [ix, iz] = beach.inland, place = [beach.shore[0] + ix * inland + iz * along, beach.shore[1] + iz * inland - ix * along];
   const at = Math.min(Math.max(inland / 1, -30), 40) + 30, k = Math.min(Math.floor(at), beach.profile.length - 2);
   const ground = beach.profile[k] + (beach.profile[k + 1] - beach.profile[k]) * (at - k);
@@ -45,6 +51,9 @@ export function compileBeach({ dxc, reflect, out, here, scripts, seaShaders, ref
   const own = join(here, 'beach.hlsl');
   dxc(own, 'vs', 'BenchVert', 'grown.vert.spv', ['-D', 'BENCH_SHADOWS']);
   dxc(own, 'ps', 'BenchFrag', 'grown.frag.spv', ['-D', 'BENCH_SHADOWS']);
+  dxc(own, 'vs', 'SmokeVert', 'smoke.vert.spv', ['-D', 'BENCH_SMOKE']);
+  dxc(own, 'ps', 'SmokeFrag', 'smoke.frag.spv', ['-D', 'BENCH_SMOKE']);
+  reflects.smoke = reflect('smoke.frag.spv');
   dxc(own, 'vs', 'CastVert', 'cast.vert.spv', []);
   dxc(own, 'ps', 'CastFrag', 'cast.frag.spv', []);
   dxc(join(seaShaders, 'WetSand.compute'), 'cs', 'Step', 'wet.comp.spv', ['-fspv-use-unknown-image-format']);
@@ -115,6 +124,9 @@ export function beachIn(seq, beach, { sun, eye, forward, afloat, look }) {
       seq.step('soft.vert.spv', 'soft', reflects.soft, { globals: { ...g, unity_ObjectToWorld: still }, outputs: [into], depth: deep, draw: { mesh: 'soft', count: count('soft') }, images: all });
       for (const mesh of ['grown', 'weed']) if (count(mesh)) seq.step('grown.vert.spv', 'grown', reflects.grown, { globals: g, outputs: [into], depth: deep, draw: { mesh, count: count(mesh) }, images: all });
       seq.step('grown.vert.spv', 'grown', reflects.grown, { globals: { ...g, _BenchGrownMoved: [0, afloat, 0, 0] }, outputs: [into], depth: deep, draw: { mesh: 'raft', count: count('raft') }, images: all });
+    },
+    smoke(reflects, g, into, deep, under) {
+      if (beach.place === 'cay') seq.step('smoke.vert.spv', 'smoke', reflects.smoke, { globals: g, outputs: [into], depth: deep, draw: { mesh: 'soft', count: 6 }, images: { _BenchUnder: under } });
     },
     prints(reflects, g, into, deep, under) {
       if (count('prints')) seq.step('prints.vert.spv', 'prints', reflects.prints, { globals: { ...g, unity_ObjectToWorld: still, _PrintNow: 1, _PrintLife: 300, _PrintFades: 60, _PrintWashes: 1.2 }, outputs: [into], depth: deep, draw: { mesh: 'prints', count: count('prints') }, images: { _BenchUnder: under } });

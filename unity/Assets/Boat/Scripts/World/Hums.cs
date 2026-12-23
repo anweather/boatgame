@@ -67,6 +67,8 @@ public static class Hums
 
     static IAnswer answer;
 
+    public static bool TalkedTo { get; set; }
+
     public static void AnsweredBy(IAnswer by) => answer = by;
 
     public static void Said(HumLine line, System.Func<Vector3> mouth, float since = 0f) => answer?.Said(line, mouth, since);
