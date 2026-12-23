@@ -175,7 +175,7 @@ public sealed class CliffPiece
         return piece;
     }
 
-    public static readonly float[] StonesFrom = { 1.6f, 0.9f, 0f, 0f };
+    public static readonly float[] StonesFrom = { 1.6f, 0.9f, 0f, 0.22f };
 
     public static List<CliffStone> StonesDrawn(BrokenCliffs of, CliffKey key)
     {

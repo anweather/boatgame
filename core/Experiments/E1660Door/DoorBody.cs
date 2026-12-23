@@ -136,7 +136,7 @@ public sealed class DoorBody : IRockBody
     public byte Look(Vector3 at, Vector3 n)
     {
         var into = at - n * 0.16f;
-        if (Heap(into) < 0.1f && !Stone(into)) return (byte)(128 | DoorHeaps.StoneAt(into).tone << 2);
+        if (Heap(into) < 0.1f && !Stone(into)) return 128 | 3 << 2;
         if (Zone(into, out var drum))
         {
             float broken = columns.Own(drum, 0) * columns.Own(drum, 5);

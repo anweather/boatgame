@@ -25,7 +25,7 @@ public static class CliffStones
 {
     public const float Square = 3.4f, Small = 0.85f, Room = 1.1f, Solid = 0.45f, Bedded = 0.34f, Out = 20f;
     public const int PlainFrom = Shapes + Drums;
-    const int Salt = 16650, Shapes = 14, Drums = 4, Plain = 8, PlainCuts = 3;
+    const int Salt = 16650, Shapes = 14, Drums = 4, Plain = 8, PlainCuts = 2;
 
     public static readonly ConvexRock[] Cut = Made();
 
