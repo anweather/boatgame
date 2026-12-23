@@ -21,8 +21,16 @@ public static class HomeVillageMadeShown
             var corner = CottageDress.Corner(b);
             homes.Add(SettlementKinds.Make(b, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z)))), new Vector3(corner.x, b.floor, corner.y), Quaternion.Euler(0f, b.Turn, 0f), b.mirrored);
         }
+        var lamps = new List<(Vector3, float)>();
         foreach (var (recipe, corner, turn) in made.pieces)
-            if (!KeptByTheVillage.Contains(recipe.type)) (Stopping.Contains(recipe.type) ? stops : between).Add(recipe, corner, Quaternion.Euler(0f, turn, 0f));
+        {
+            if (KeptByTheVillage.Contains(recipe.type)) continue;
+            var way = Quaternion.Euler(0f, turn, 0f);
+            (Stopping.Contains(recipe.type) ? stops : between).Add(recipe, corner, way);
+            if (recipe.type != "by the fire")
+                foreach (var g in recipe.glows) lamps.Add((corner + way * g.at, g.size.x));
+        }
+        HomeVillageLamps.Hang(root, lamps);
         KitDrawn.Draw(root, "Homes made again", homes, false);
         KitDrawn.Draw(root, "Between the homes", between, false);
         KitDrawn.Draw(root, "The tree, the gate and the sail walk", stops, true);
