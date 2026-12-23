@@ -27,6 +27,9 @@ Shader "Boat/Reef"
             float _SeaLevel, _SeaUnder;
             TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
             TEXTURE2D(_SeaSmall1);
+            #include "../../Sea/Shaders/UnderClear.hlsl"
+            float4 _UnderSurge[3];
+            static const float SurgeLeans = 1.5, SurgeMost = 0.55, FlutterKept = 0.3;
 
             struct Attributes
             {
@@ -51,6 +54,17 @@ Shader "Boat/Reef"
                 float t = _EffectTime;
                 float along = sin(t * EffectTurns(1.1) + input.uv.y + p.x * 0.35) + 0.4 * sin(t * EffectTurns(2.3) + input.uv.y * 1.7);
                 float across = 0.5 * sin(t * EffectTurns(0.7) + input.uv.y * 2.1 + p.z * 0.3);
+                [branch] if (_SeaUnder > 0.5 && _UnderClear.x > 0.0)
+                {
+                    float2 off = TransformObjectToWorld(p).xz - _WorldSpaceCameraPos.xz, surge = 0.0;
+                    [unroll] for (int k = 0; k < 3; k++) surge += normalize(_UnderSurge[k].xy + 1e-6) * (_UnderSurge[k].w * cos(dot(_UnderSurge[k].xy, off) + _UnderSurge[k].z));
+                    float2 leans = surge * SurgeLeans * input.uv.x;
+                    leans *= SurgeMost / (SurgeMost + length(leans));
+                    p.xz += leans;
+                    p.y -= dot(leans, leans) * 0.6;
+                    along *= FlutterKept;
+                    across *= FlutterKept;
+                }
                 p.x += along * input.uv.x * 0.22;
                 p.z += across * input.uv.x * 0.22;
                 o.positionWS = TransformObjectToWorld(p);
@@ -64,10 +78,16 @@ Shader "Boat/Reef"
             {
                 float3 p = input.positionWS;
                 float3 n = normalize(input.normalWS) * (front ? 1.0 : -1.0);
+                bool under = _SeaUnder > 0.5;
+                [branch] if (under && _UnderClear.x > 0.0)
+                {
+                    under = UnderHere(p);
+                    [branch] if (under) return half4(UnderSeen(UnderLitThing(input.color.rgb, p, n, lerp(0.35, 1.0, smoothstep(-0.7, 0.25, n.y)), fwidth(p.x) + fwidth(p.z)), p), 1.0);
+                }
                 Light light = GetMainLight();
                 float sunHere = CloudShadow(p.xz);
                 float deep = _SeaLevel - p.y;
-                if (_SeaUnder > 0.5 && deep > 0.0)
+                if (under && deep > 0.0)
                 {
                     float squeeze = SAMPLE_TEXTURE2D(_SeaSmall0, sampler_SeaSmall0, p.xz / 37.0).a + SAMPLE_TEXTURE2D(_SeaSmall1, sampler_SeaSmall0, p.xz / 7.3).a;
                     float gathered = clamp(1.0 + squeeze * 0.4 * saturate(deep / 0.7) * exp(-deep / 6.0), 0.75, 1.6);
@@ -76,7 +96,7 @@ Shader "Boat/Reef"
                 half3 lit = light.color * ((saturate(dot(n, light.direction)) * 0.55 + 0.3) * sunHere) + SampleSH(n) * 1.1;
                 lit *= lerp(0.16, 1.0, smoothstep(-0.7, 0.25, n.y));
                 half3 color = input.color.rgb * lit;
-                if (_SeaUnder > 0.5)
+                if (under)
                     return half4(lerp(UnderWater(normalize(p - _WorldSpaceCameraPos), _EffectTime), color, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
                 return half4(Aired(color, p), 1.0);
             }

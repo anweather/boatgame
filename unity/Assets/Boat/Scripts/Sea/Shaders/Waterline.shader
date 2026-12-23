@@ -19,6 +19,11 @@ Shader "Boat/Waterline"
             #include "../../Air/Shaders/Air.hlsl"
             #include "Underwater.hlsl"
 
+            float _SeaLevel, _SeaUnder;
+            TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
+            #include "UnderClear.hlsl"
+            #include "UnderLine.hlsl"
+
             float4 _Waterline;
             float4 _WaterlineLook;
             static const float EdgeWide = 0.0012, EdgeBright = 0.55, WobbleHigh = 0.012, WobbleLong = 0.09, WobbleRate = 1.7;
@@ -55,6 +60,7 @@ Shader "Boat/Waterline"
 
             half4 Frag(Varyings i) : SV_Target
             {
+                [branch] if (_UnderClear.x > 0.0) return UnderSheet(i.world, i.uv, GetNormalizedScreenSpaceUV(i.positionCS));
                 float3 dir = normalize(i.world - _WorldSpaceCameraPos);
                 float below = WaterAt(i.world) - i.world.y;
                 float px = max(fwidth(below), 1e-5);

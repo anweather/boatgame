@@ -138,6 +138,8 @@ Scripts/Sea/SeaBlue.cs                       near far
 Scripts/Sea/BeachLook.cs                     near middle
 Scripts/Sea/SeaGlow.cs                       near
 Scripts/Sea/UnderTeal.cs                     near
+Scripts/Sea/UnderwaterClear.cs                    near
+Scripts/Sea/UnderSurge.cs                    near
 Scripts/Sea/SeaRings.cs          far
 Scripts/Sea/FarWaves.cs          far
 Scripts/Sea/ShoreField.cs        middle

@@ -312,6 +312,8 @@
     <Compile Include="$(Game)Sea/FoamTorn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaGlow.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/UnderTeal.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/UnderwaterClear.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/UnderSurge.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaPublished.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/WindLinesFlight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SprayThrown.cs" Link="Game/%(Filename)%(Extension)" />

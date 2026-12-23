@@ -94,6 +94,7 @@ public static class BeachLand
         Ground(island, plan, shore);
         Grown(island, plan, shore, inland, along, seed, High);
         Prints(plan, shore, inland, along, High);
+        Reefs(plan, shore, inland, High);
         Bed(island, plan);
         Maps(island, plan);
         var at = plan.centre + shore;
@@ -236,6 +237,38 @@ public static class BeachLand
         raft.Write("raft");
         weed.Write("weed");
         mesh.Write("grown");
+    }
+
+    const float ReefPatch = 28f, ReefWithin = 36f, ReefThick = 0.85f;
+
+    static void Reefs(IslandPlan plan, Vector2 shore, Vector2 inland, Func<Vector2, float> high)
+    {
+        var mesh = new Built();
+        var shape = new ReefShape(0);
+        Vector2[] stood = { shore - inland * 14f, shore - inland * 84f };
+        int reach = Mathf.CeilToInt(plan.half / ReefPatch);
+        for (int z = -reach; z <= reach; z++)
+            for (int x = -reach; x <= reach; x++)
+            {
+                var local = new Vector2(x, z) * ReefPatch;
+                if (Array.TrueForAll(stood, s => (local + Vector2.one * (ReefPatch * 0.5f) - s).magnitude > ReefWithin)) continue;
+                var growing = new ReefGrowing(plan, plan.centre + local, ReefPatch, ReefThick, x, z);
+                var rows = growing.Rows(shape, (Vector2 at, float guess, out float height) => { height = high(at - plan.centre); return true; });
+                while (rows.MoveNext()) { }
+                var normals = new Vector3[shape.verts.Count];
+                for (int t = 0; t < shape.tris.Count; t += 3)
+                {
+                    int a = shape.tris[t], b = shape.tris[t + 1], c = shape.tris[t + 2];
+                    var n = Vector3.Cross(shape.verts[b] - shape.verts[a], shape.verts[c] - shape.verts[a]);
+                    normals[a] += n;
+                    normals[b] += n;
+                    normals[c] += n;
+                }
+                int first = mesh.corners.Count / 8;
+                for (int k = 0; k < normals.Length; k++) mesh.Corner(shape.verts[k], normals[k].normalized, Packed(shape.colors[k].linear), Mathf.Floor(shape.sway[k].x * 100f) + Mathf.Clamp(shape.sway[k].y / 7f, 0f, 0.99f));
+                foreach (int t in shape.tris) mesh.tris.Add(first + t);
+            }
+        mesh.Write("reef");
     }
 
     static void Prints(IslandPlan plan, Vector2 shore, Vector2 inland, Vector2 along, Func<Vector2, float> high)
