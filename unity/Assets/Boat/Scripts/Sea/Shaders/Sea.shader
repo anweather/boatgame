@@ -476,8 +476,9 @@ Shader "Boat/Sea"
                 half3 color = body * (SampleSH(half3(0, 1, 0)) * sqrt(shade) * lerp(1.0, min(cloud, 1.6), 0.55) + sun * light.direction.y * 0.6 + flash * 0.5);
                 float blue = saturate(_SeaBlue) * (1.0 - FogTakesBlue * saturate(_FogDrifts * _FogLook.x)), blueOpen = blue * smoothstep(BlueShoal, BlueOpen, depth);
                 float into = blue > 0.0 ? BlueInto(-n.xz / max(n.y, 0.2), v, light.direction) : 0.0;
+                float sunward = blue > 0.0 ? BlueSunward(-v, light.direction) : 0.0;
                 half3 blueLight = SampleSH(half3(0, 1, 0)) * sqrt(shade) + sun * light.direction.y * 0.6 + flash * 0.5;
-                [branch] if (blue > 0.0) color = lerp(color, BlueWater(blueLight, light.direction.y, into, saturate((_SeaHs * SeaRough(p.xz) - 1.3) / 1.6), max(_StormMurk, over.y * 1.5)), blueOpen);
+                [branch] if (blue > 0.0) color = lerp(color, lerp(BlueOverSand, 1.0, blueOpen / blue) * BlueWater(blueLight, light.direction.y, into, saturate((_SeaHs * SeaRough(p.xz) - 1.3) / 1.6), max(_StormMurk, over.y * 1.5), sunward), max(blueOpen, blue * BlueShoalKept));
 
                 float2 screen = GetNormalizedScreenSpaceUV(input.positionCS);
                 float nearWater = NearWaterShare(input.surf.z);
@@ -509,7 +510,7 @@ Shader "Boat/Sea"
                 float3 mirrored = reflect(-v, n);
                 mirrored.y = abs(mirrored.y);
                 mirrored = normalize(mirrored + float3(0.0, 1.0, 0.0) * 2.5 * alpha * (1.0 - nv));
-                [branch] if (blue > 0.0) mirrored = normalize(lerp(mirrored, BlueMirrored(mirrored, into, light.direction.y), blue));
+                [branch] if (blue > 0.0) mirrored = normalize(lerp(mirrored, BlueMirrored(mirrored, into, light.direction.y, sunward), blue));
                 float2 starSwell = input.swell.xy * StarSwellShare * saturate(v.y * v.y / (StarFoldBy * input.swell.z * max(_WorldSpaceCameraPos.y - p.y, 0.5) + 1e-6));
                 float3 starRay = reflect(-v, normalize(float3(-starSwell.x, 1.0, -starSwell.y)));
                 starRay.y = abs(starRay.y);
@@ -548,9 +549,9 @@ Shader "Boat/Sea"
                 float mirrorSeen = pow(saturate(fresnel), lerp(1.0, NightMirrorPower, night * sharp));
                 float mirrorShare = min(mirrorSeen, lerp(1.0, mirrorMost, sharp)) * (1.0 - 0.4 * max(squall, ruffle));
                 [branch] if (blue > 0.0) mirrorShare = lerp(mirrorShare, BlueMirror(dot(n, v), sigma, into, saturate(dot(normalize(input.normalWS), v)),
-                    light.direction.y) * (1.0 - 0.4 * max(squall, ruffle)), blue);
+                    light.direction.y, sunward) * (1.0 - 0.4 * max(squall, ruffle)), blue);
                 [branch] if (blue > 0.0) color *= lerp(1.0, BlueUnderDark(sky, SampleSH(half3(0, 1, 0)), light.direction.y), blueOpen);
-                [branch] if (blue > 0.0) sky = lerp(sky, BlueSky(sky, blueLight, light.direction.y), blue);
+                [branch] if (blue > 0.0) sky = lerp(sky, BlueSky(sky, blueLight, light.direction.y, sunward), blue);
                 sky *= 1.0 - FogWaterShown * _FogDrifts * _FogLook.x * (1.0 - smoothstep(FogWaterNear, FogWaterFar, input.surf.z));
                 color = lerp(color, sky, mirrorShare);
                 float2 swellSlope = input.swell.xy;
