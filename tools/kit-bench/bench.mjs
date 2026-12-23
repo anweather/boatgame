@@ -129,7 +129,7 @@ function indoorsOf(rooms, o, light) {
 function shineOf(scene, o, light) {
   const near = [0, 1, 2].map((i) => scene.eye[i] + 0.3 * (scene.at[i] - scene.eye[i])), from = (p) => Math.hypot(...p.map((v, i) => v - near[i]));
   const caps = [...(scene.canopies ?? [])].sort((a, b) => from(a.slice(0, 3)) - a[3] - from(b.slice(0, 3)) + b[3]).slice(0, Canopies);
-  const rooms = (scene.rooms ?? []).slice(0, Rooms), inside = indoorsOf(rooms, o, light).slice(0, Lamps - 12);
+  const rooms = (scene.rooms ?? []).slice(0, Rooms), seen = o.given?.[0]?.eye ?? scene.eye, inside = indoorsOf(rooms, o, light).sort((a, b) => Math.hypot(...a.at.map((v, i) => v - seen[i])) - Math.hypot(...b.at.map((v, i) => v - seen[i]))).slice(0, Lamps - 12);
   const lamps = o.lit ? [...(scene.lamps ?? [])].filter((l) => !(l.look in Glows) || l.size > 0).sort((a, b) => from(a.at) - 6 * a.size - from(b.at) + 6 * b.size).slice(0, Lamps - inside.length) : [];
   const high = light.high ?? light.behind, low = light.low ?? light.behind;
   const none = [0, 0, 0, 0], four = (list) => (list.length ? list.flat() : none);

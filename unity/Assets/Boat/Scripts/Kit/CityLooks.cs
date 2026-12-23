@@ -144,7 +144,7 @@ public static class CityLooks
         { OldSail, (KitLook.Cloth, T(0.7, 0.68, 0.66)) },
         { TanSail, (KitLook.Cloth, T(0.68, 0.52, 0.4)) },
         { TroddenPlank, (KitLook.Stone, T(1.5, 1.42, 1.26)) },
-        { Grass, (KitLook.Thatch, T(0.52, 0.66, 0.3)) },
+        { Grass, (KitLook.Thatch, T(0.4, 0.47, 0.25)) },
         { Leafage, (KitLook.Thatch, T(0.34, 0.5, 0.24)) },
         { OldRope, (KitLook.Stone, T(0.92, 0.76, 0.57)) },
     };

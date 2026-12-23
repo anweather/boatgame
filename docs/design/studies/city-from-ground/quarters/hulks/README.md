@@ -3,6 +3,9 @@
 Made fresh beside the old city code, which is untouched. `plan.md`: the quarter in plain words, its five, its rounds and what is
 weak. `kinds.md`: the six kinds of building against the guide. The pictures stand here, the kinds' sheets in `kinds/`.
 
+**The second pass (2026-12-23):** its rooms, `inside/README.md`; how it works as a town, before and now, `town/README.md`. The pictures in this folder are the first pass's;
+the plan sheet is of now.
+
 - **Code** (all in `unity/Assets/Boat/Scripts/`): the plan `IslandMaker/City/Villages/HulkLanding.cs`, the ground
   `IslandMaker/City/Grounds/HulkLandingGround.cs`, the kinds `IslandMaker/City/HulkLandingKit.cs`, what stands between them
   `HulkLandingWorks.cs`, a hull's planks, rails, ropes and sails `HulkShapes.cs`. Ground keys `hulk-landing` (calm water),
@@ -18,8 +21,8 @@ weak. `kinds.md`: the six kinds of building against the guide. The pictures stan
    both can ride the game's own waves. The crest and trough are two still poses; the brows and deck planks are proved to reach in both.
 3. Give the game what the bench stands in for: the lamps (`KitRecipe.glows`), dark water between the hulls, the smokehouse's smoke.
 4. Walk it: brows, the gangway, the deck planks, the stair round the mast and the ladders have no colliders of their own yet.
-5. Distance levels: 1.59 million triangles whole and 176,000 plain, against 150,000 for a settlement (D53). The street rafts (310,000)
-   and the things in the streets (299,000) come first: both are a few shapes over and over and want instancing.
+5. Distance levels: 1.87 million triangles whole out of doors, 597,000 more within (drawn only near), and 125,000 plain, under the 150,000 for a
+   settlement (D53). The street rafts (396,000) and the things in the streets (341,000) want instancing.
 
 ## For the user to decide (the guide is not changed)
 

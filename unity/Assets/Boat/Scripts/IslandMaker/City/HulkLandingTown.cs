@@ -150,7 +150,7 @@ public static class HulkLandingTown
             return h.On(s, Ground(s, x), x);
         }
         g.shown = GrownShown.Whole;
-        g.Sheet(10, 30, (i, j) => On(Mathf.Lerp(0.5f, length - 0.05f, j / 30f), i / 10f), (i, j) => i is 4 or 5 && j > 4 && U(i, j, 9923) < 0.72f ? Earth : U(i, j, 9924) < 0.2f ? CityLooks.Mossed : Turf);
+        g.Sheet(10, 30, (i, j) => On(Mathf.Lerp(0.5f, length - 0.05f, j / 30f), i / 10f), (i, j) => i is 4 or 5 && j > 4 && U(i, j, 9923) < 0.72f ? Earth : U(i, j, 9924) < 0.25f ? CityLooks.Turf : Turf);
         for (int k = 0; k < 190; k++)
         {
             float s = Mathf.Lerp(1.2f, length - 0.4f, U(k, 1, 9925)), t = U(k, 2, 9925);

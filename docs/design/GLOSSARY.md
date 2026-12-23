@@ -600,12 +600,17 @@ and the sailing word follows once in brackets.
   shelf the bridges come to; the **gallery** is the high one under the queen cap's gills.
 
 **Hulk landing** (the city of lashed hulks' landing quarter), its **Hawser Street**, **Ring**, **Squeeze**, **Pump Lane**, **High Planks**, **brow**, **Forefoot**, **fire float**, **mark sail** and **lookout**
-: The 39-hull quarter on a water of its own (`City/Villages/HulkLanding`, ground key `hulk-landing`;
+: The 44-hull quarter on a water of its own (`City/Villages/HulkLanding`, ground key `hulk-landing`;
   `docs/design/studies/city-from-ground/quarters/hulks/`). **Hawser Street** runs from the quay between the ships' sides to the **Forefoot**,
   the raft under the flagship's bow, and the **Ring** round her. The **Squeeze** is the narrow lane between two hulls, **Pump Lane** the low
   one along the half-sunk hulls. The **High Planks** go from deck to deck over the streets. A **brow** is the short plank from a street
   to a hull's door. The **fire float** carries the tar boiler and the smokehouse and can be cut loose. The **mark sail** is the flagship's patched
   topsail with the city's mark; her **lookout** is the maintop, up the stair round the mast.
+
+**Scuttlebutt**, **grass ship**, **captains' green**, **net green**, **Windward Walk**, **lifting plank**
+: What the hulk landing has as a town (`City/HulkLandingTown`): a tun of rain under a funnel of sail with its dipper and bench, where water and talk are
+  had; the children's three greens (a hulk filled with earth; a boat full of water for toy boats; nets slung over the water); the walk joining the
+  rows' west ends; the plank to the island that can be raised.
 
 **Grown skin** and **canopy** (a building kit recipe's)
 : A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals

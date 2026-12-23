@@ -65,7 +65,10 @@ skin faces out and is cut at her door; the same twice; triangles counted.
 5. **From above.** The boards of the rows were found laid the wrong way with gaps, seen only from the lookout, and put right; the flagship's
    stern windows lit and her name carved; washing and pots on the poor hulls. The whole set taken again.
 
-## What is weak
+6. **The second pass.** Rooms, water, greens, the works moved downwind, a second gangway, smoke and mirrored water: `inside/`, `town/`. Of the list below the smoke,
+   the water, the open poor lane, the bare rooms and the shut upper doors are mended.
+
+## What was weak after the first pass
 
 - **No smoke.** The guide's first sign of the city is smoke downwind; the bench cannot draw it, so the tower stands cold.
 - **The water is a stand-in** and mirrors no hull or lantern: dark, close water is half of this place, and only the game can show it.

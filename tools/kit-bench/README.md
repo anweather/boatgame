@@ -27,6 +27,11 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 - A scene's light: `--lit 1` lights its lamps (each recipe's glows, the seventy-two nearest) and what glows; `--shade 0.22` is the least of the
   sky's light left under a broad cap (`KitRecipe.canopies`); `--haze metres,from`; `--high`, `--low` and `--glow` colour the sky from the
   zenith to the horizon and round the sun; `--whole 75` is how far things are drawn whole; `--fine 1` a quick draft.
+- Water mirrors the scene, drawn upside down under it (`water.hlsl`, from the stilt quarter), but not smoke. `--lamps 2` draws the lamps' own glow with a bloom; `--smoke 1` and
+  `--wind x,z` the smoke of every glow whose look is `CityLooks.SmokeHole`: 22 soft puffs a plume along a bending path, torn by noise, laid over the finished
+  picture by depth, the 24 largest.
+- `rooms <key> <views file> <folder>`: rooms from within, lit as the game lights them (a recipe's `storeys`); `scenes.mjs <views.json> <folder>`: a whole set again;
+  `lashed-maps.mjs`: the hulk landing's town maps.
 - `scene hulk-landing-crest` and `scene hulk-landing-trough` are `hulk-landing` with the swell lifting and dropping hulls, rafts and water.
 - `--smooth` with `draw`: more shadow bias, for grown (smooth) skins such as `village:cap-landing "stem cap house"`.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for
@@ -51,7 +56,7 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 ## What stands in
 
 - In a scene, what the game draws by its own shaders: the ground is one colour a face from the core's looks and palette, its
-  stones are boxes, its trees a trunk and cards of leaves, the water a glossy face that mirrors nothing, the far air clear;
+  stones are boxes, its trees a trunk and cards of leaves, the far air clear;
   there is no haze unless asked for. The caps' shade and the lamps' light are the bench's own sums: the game has neither yet. Judge the buildings, the street's shape and what stands where; never the ground, the trees or the water.
 - `include/`: the parts of URP the passes call (its BRDF, main light, shadow bias), written small from URP's own sums. A
   shiny face mirrors the sky's fill light, not a picture of the sky.
