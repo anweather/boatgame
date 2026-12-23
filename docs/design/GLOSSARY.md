@@ -2825,6 +2825,11 @@ and the sailing word follows once in brackets.
   is those who talk together: one speaks, the others look at them. They are drawn three ways by distance: **near** a whole
   body, **baked** one cheap body with its act read from numbers, **plain** the **crowd**'s old shapes.
 
+**A city's wardrobe**, an **outfit**, its **rare colour**, **blown** (#149)
+: What the people of one great city wear: a **wardrobe** is its seven or eight **outfits** (one for a trade or an age: cut,
+  colours, hat, feet, what hangs at the belt and what is carried), in `wardrobes.json` of #149's figures. The **rare colour** is the
+  one few there wear. **Blown** is the shape of a skirt, a cape or a plume in a wind from the front, as **seated** is its shape on a seat.
+
 **Village works**
 : The ladder of six things home builds when a crew pays coins and goods into them, each after the one below (K27,
   D6, `VillageWorks`): the **smokehouse** (smoke by the dock; fresh fish smoked into salted fish), the **loom house**
