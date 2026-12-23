@@ -4,7 +4,7 @@ using UnityEngine;
 public sealed class CaveField
 {
     public const float Join = 0.8f, Corner = 0.2f, Springs = 0.45f, Bound = 1.8f;
-    public const float Broad = 0.13f, BroadCell = 2.4f, Fine = 0.05f, FineCell = 0.8f, Beds = 0.06f, BedHigh = 0.85f, Sand = 0.05f, SandCell = 1.6f;
+    public const float Broad = 0.13f, BroadCell = 2.4f, Fine = 0.05f, FineCell = 0.8f, Beds = 0.06f, BedHigh = 0.75f, Undercut = 0.25f, Sand = 0.05f, SandCell = 1.6f;
     public const float Rough = Broad + Fine + Beds, FarOff = 1.5f, Beside = 0.5f, StepRun = 0.2f, Margin = 1.5f, BlockRough = 0.08f;
 
     public readonly CavePlan plan;
@@ -36,7 +36,7 @@ public sealed class CaveField
         if (hollow > FarOff) return -(hollow - Rough) / Bound;
         var xz = new Vector2(p.x, p.z);
         float under = floor - p.y;
-        if (hollow > under - Rough - Sand - Corner) hollow += Broad * Noise(p, BroadCell, 1) + Fine * Noise(p, FineCell, 2) + Beds * Mathf.Sin((p.y + 0.6f * Noise(p, 5f, 3)) * Mathf.PI * 2f / BedHigh);
+        if (hollow > under - Rough - Sand - Corner) hollow += Broad * Noise(p, BroadCell, 1) + Fine * Noise(p, FineCell, 2) + Beds * Ledge((p.y + 0.6f * Noise(p, 5f, 3)) / BedHigh);
         if (under > hollow - Sand - Corner) floor += Sand * Noise(new Vector3(xz.x, 0f, xz.y), SandCell, 4);
         float d = SMax(hollow, floor - p.y, Corner);
         foreach (var block in plan.blocks)
@@ -46,6 +46,12 @@ public sealed class CaveField
         }
         d = SMin(d, Box(plan.shelf, p, 0.15f), 0.1f);
         return -d / Bound;
+    }
+
+    static float Ledge(float beds)
+    {
+        float t = beds - Mathf.Floor(beds);
+        return t < Undercut ? 1f - 2f * Ease(t / Undercut) : -1f + 2f * (t - Undercut) / (1f - Undercut);
     }
 
     float Hollow(Vector3 p, out float floor)

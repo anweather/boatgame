@@ -46,13 +46,14 @@ public sealed class CaveWalk
     List<float> StandsAt(Vector2 xz)
     {
         var all = new List<float>();
-        float floor = float.NaN;
-        for (float y = low; y <= high + Rise; y += Rise)
+        float floor = float.NaN, was = low;
+        for (float y = low; y <= high + Rise;)
         {
-            bool air = field(new Vector3(xz.x, y, xz.y)) > 0f;
+            float d = field(new Vector3(xz.x, y, xz.y));
+            bool air = d > 0f;
             if (air && float.IsNaN(floor))
             {
-                float a = y - Rise, b = y;
+                float a = was, b = y;
                 for (int k = 0; k < 8; k++)
                 {
                     float m = (a + b) * 0.5f;
@@ -63,9 +64,11 @@ public sealed class CaveWalk
             }
             else if (!air && !float.IsNaN(floor))
             {
-                if (y - Rise - floor >= Tall && Fits(xz, floor)) all.Add(floor);
+                if (was - floor >= Tall && Fits(xz, floor)) all.Add(floor);
                 floor = float.NaN;
             }
+            was = y;
+            y += Mathf.Max(Rise, Mathf.Abs(d));
         }
         return all;
     }
@@ -87,10 +90,15 @@ public sealed class CaveWalk
     {
         if (to - from > StepMost) return false;
         if (to - from <= 0f) return true;
+        return Gentle(from, to, x + dx, z + dz, dx, 0) && Gentle(from, to, x + dx, z + dz, 0, dz) && Gentle(from, to, x + dx, z + dz, dx, dz);
+    }
+
+    bool Gentle(float from, float to, int x, int z, int dx, int dz)
+    {
+        if (dx == 0 && dz == 0 || !stands.TryGetValue((x - dx * SlopeCells, z - dz * SlopeCells), out var behind)) return true;
         float most = SlopeMost * SlopeCells * Cell * (dx != 0 && dz != 0 ? 1.4142f : 1f);
-        if (stands.TryGetValue((x - dx * (SlopeCells - 1), z - dz * (SlopeCells - 1)), out var behind))
-            foreach (float was in behind)
-                if (from - was < Tall && to - was > most) return false;
+        foreach (float was in behind)
+            if (from - was < Tall && to - was > most) return false;
         return true;
     }
 

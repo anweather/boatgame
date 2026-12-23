@@ -10,7 +10,7 @@ using UnityEngine;
 public static class CaveTool
 {
     public const float PlanPixel = 0.05f, PlanHalf = 21f, CutPixel = 0.05f, CutBelow = 3f, CutAbove = 27f;
-    public const int ViewWide = 840, ViewHigh = 520, Gap = 10;
+    public const int ViewWide = 840, ViewHigh = 520, StripHigh = 230, Gap = 10;
 
     public static int Run(string[] args)
     {
@@ -60,9 +60,13 @@ public static class CaveTool
         {
             picture.Torch(inside, Eye(entry.line[^1]) + Vector3.down * 0.3f, ViewWide, ViewHigh),
             picture.Torch(Eye(outer.middle - Up(outer.along) * 1.6f), Eye(narrow.line[0]) + Vector3.down * 0.3f, ViewWide, ViewHigh),
-            picture.Torch(Eye(inner.middle - Up(inner.along) * 2f - Up(plan.shelf.along) * 0.9f), Eye(inner.middle + Up(inner.along) * 1.6f + Up(plan.shelf.along) * 1.3f) + Vector3.down * 0.45f, ViewWide, ViewHigh),
+            picture.Torch(Eye(inner.middle - Up(inner.along) * 2.3f - Up(plan.shelf.along) * 1.1f), Eye(inner.middle + Up(inner.along) * 1.2f + Up(plan.shelf.along) * 0.6f) + Vector3.down * 0.7f, ViewWide, ViewHigh),
             picture.Day(Outside(cave), cave.door.at + Vector3.up * 1.6f, ViewWide, ViewHigh),
         };
+        var hands = plan.things.Where(t => t.kind <= CaveThingKind.RightHand).Select(t => t.at).ToList();
+        var among = hands.Aggregate(Vector3.zero, (sum, at) => sum + at) / hands.Count;
+        var close = picture.Torch(among - Up(inner.along) * 1.7f + Vector3.up * 0.1f, among, ViewWide, StripHigh);
+        close.Save(Path.Combine(folder, "cave-view-hands.png"));
         var names = new[] { "cave-view-way-in.png", "cave-view-outer.png", "cave-view-inner.png", "cave-view-door.png" };
         for (int k = 0; k < views.Length; k++) views[k].Save(Path.Combine(folder, names[k]));
 
@@ -71,6 +75,7 @@ public static class CaveTool
         Array.Fill(sheet.rgb, (byte)255);
         Paste(sheet, floor, 0, 0);
         Paste(sheet, section, floor.width + Gap, 0);
+        Paste(sheet, close, floor.width + Gap, section.height + Gap);
         for (int k = 0; k < views.Length; k++) Paste(sheet, views[k], (k % 2) * (ViewWide + Gap), top + Gap + (k / 2) * (ViewHigh + Gap));
         sheet.Save(Path.Combine(folder, "cave-sheet.png"));
         return 0;
@@ -82,8 +87,8 @@ public static class CaveTool
 
     static Vector3 Outside(HomeCave cave)
     {
-        var at = cave.door.World(new Vector2(-2.5f, -7.5f));
-        return new Vector3(at.x, Mathf.Max(cave.Drawn(at) + 1.7f, cave.door.at.y + 0.6f), at.y);
+        var at = cave.door.World(new Vector2(3f, -9f));
+        return new Vector3(at.x, Mathf.Max(cave.Drawn(at) + 1.7f, cave.door.at.y + 1.2f), at.y);
     }
 
     static List<Vector2> WayIn(CavePlan plan)
@@ -108,7 +113,7 @@ public static class CaveTool
         for (int j = 0; j < size; j++)
             for (int i = 0; i < size; i++) heights[j * size + i] = cave.Drawn(corner + new Vector2(i, j) * PlanPixel);
         var picture = new Picture(size, size);
-        var light = new Vector3(-0.6f, 0.7f, 0.4f).normalized;
+        var light = new Vector3(0.45f, 0.8f, -0.4f).normalized;
         Parallel.For(0, size, j =>
         {
             for (int i = 0; i < size; i++)

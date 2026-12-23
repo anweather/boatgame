@@ -94,9 +94,9 @@ public sealed class CavePicture
             bool hollow = p.y < Ground(p.x, p.z) - 0.15f;
             float into = cave.plan.door.Local(new Vector2(p.x, p.z)).y > 0f ? field.InFrom(new Vector2(p.x, p.z)) : 0f;
             float sky = hollow ? CaveMesh.Daylight(into) * 0.45f : 1f;
-            var grass = Vector3.Lerp(new Vector3(0.2f, 0.32f, 0.1f), new Vector3(0.3f, 0.27f, 0.23f), Mathf.Clamp01((0.75f - n.y) * 5f)) * (0.8f + 0.4f * Grain(p, 0.5f));
+            var grass = Vector3.Lerp(new Vector3(0.2f, 0.32f, 0.1f), new Vector3(0.24f, 0.23f, 0.21f), Mathf.Clamp01((0.6f - n.y) * 4f)) * (0.8f + 0.4f * Grain(p, 0.5f));
             var c = hollow ? Skin(p, n) : grass;
-            float light = 0.75f * sky * (0.6f + 0.4f * n.y) + (Vector3.Dot(n, Sun) > 0f ? 1.3f * Vector3.Dot(n, Sun) * Shade(p + n * 0.06f, Sun, 25f) : 0f);
+            float light = 0.4f * sky * (0.6f + 0.4f * n.y) + (Vector3.Dot(n, Sun) > 0f ? 0.75f * Vector3.Dot(n, Sun) * Shade(p + n * 0.06f, Sun, 25f) : 0f);
             return c * light;
         }, new Vector3(0.45f, 0.62f, 0.85f));
     }
@@ -184,16 +184,15 @@ public sealed class CavePicture
             float r = hand.turn * Mathf.Deg2Rad, a = Vector3.Dot(off, side), b = off.y;
             var q = new Vector2(a * Mathf.Cos(r) + b * Mathf.Sin(r), b * Mathf.Cos(r) - a * Mathf.Sin(r)) / hand.size;
             if (hand.kind == CaveThingKind.RightHand) q.x = -q.x;
-            float shape = Hand(q);
-            float blown = Mathf.Clamp01(1.15f - Mathf.Max(0f, shape) * 3.2f - 0.5f * Grain(p, 0.03f)) * (shape > 0f ? 1f : 0f);
-            c = Vector3.Lerp(c, new Vector3(0.5f, 0.12f, 0.05f), blown);
+            float pressed = Mathf.Clamp01(-Hand(q) / 0.03f) * (0.65f + 0.35f * Grain(p, 0.02f));
+            c = Vector3.Lerp(c, new Vector3(0.5f, 0.09f, 0.04f), pressed);
         }
         return c;
     }
 
     static float Hand(Vector2 q)
     {
-        float d = new Vector2(q.x, (q.y + 0.12f) * 0.9f).magnitude - 0.24f;
+        float d = new Vector2(q.x, (q.y + 0.12f) * 0.9f).magnitude - 0.22f;
         for (int k = 0; k < 5; k++)
         {
             float a = (k == 0 ? -62f : -24f + 16f * (k - 1)) * Mathf.Deg2Rad, reach = k == 0 ? 0.45f : k == 4 ? 0.52f : k == 2 ? 0.68f : 0.62f;

@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.LandPlan` (R18), below.
 - **Faces:** `IIslandSource` (`IslandSource`: the island maker's islands handed in), `HomeLane`. **May reference:** `Boat.World`, `Boat.Paths` (C172: the worn paths' lines; its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none (the ground's layers are drawn by the look's `GroundLayers.hlsl`). **Tests:** `core/Tests.Landplan/` (29 files; `MadeIslandsOutlineSeenTests` and `MadeLookTests` in `core/Tests.Integration.Islands/`, T141), its Unity tests in `Tests/`, its own test assembly `Boat.LandPlan.Tests` (R26), which names the sky, the sea, the land and the player: `BeachPlantTests`, `FallsShapeTests`, `ForestIslandTests`, `ForestTreeTests`, `InlandPlantTests` (the player's footing), `IslandTests`, `MadeIslandsBackgroundTests`, `OldShrineTests`, `PathEverySeedTests`, `StrewnTests`, with `SeededIslands` (a seed's islands, `Tests/SeededIslands.cs`, T141). **Scene part:** none.
+- **Shaders:** none (the ground's layers are drawn by the look's `GroundLayers.hlsl`). **Tests:** `core/Tests.Landplan/` (34 files; `MadeIslandsOutlineSeenTests` and `MadeLookTests` in `core/Tests.Integration.Islands/`, T141), its Unity tests in `Tests/`, its own test assembly `Boat.LandPlan.Tests` (R26), which names the sky, the sea, the land and the player: `BeachPlantTests`, `FallsShapeTests`, `ForestIslandTests`, `ForestTreeTests`, `InlandPlantTests` (the player's footing), `IslandTests`, `MadeIslandsBackgroundTests`, `OldShrineTests`, `PathEverySeedTests`, `StrewnTests`, with `SeededIslands` (a seed's islands, `Tests/SeededIslands.cs`, T141). **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; the quick scripted run's hash when an island moves. The rest of this file is its detail and its gotchas.
 
 `Boat.LandPlan` (R18): where the islands, their paths, rocks, trees and plants are, as plain sums of the seed, with no
@@ -101,3 +101,17 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
   chunks at three distances, the paint, `GroundBelow`; C185);
   `../../../../docs/islands-and-land.md`, "The forest island's cliffs", and `docs/design/studies/cliffs.md`. Tests
   `core/Tests.Landplan/ForestCliffsTests.cs`, `CliffMeshTests.cs`, `ForestRockTests.cs`.
+- `HomeCave` (#211): the home island's cave, in the island's own frame (from its middle) and not yet in the game (#210 opens
+  the ground). `HomeCave.Of(plan)` finds its **door** on the ground as drawn beside the pool (`FallsShape.GrownPoolAt`), dry,
+  the ground before it climbable, and lays `CavePlan` behind it; one cave for every world seed. A cave anywhere else is
+  `CavePlan.Lay(CaveNumbers, seed, CaveDoor, ground)`: each try with less than `RockOver` (2 m) over any hollow further than
+  `DoorFree` (3 m) from the door, or a way no body fits, is laid again bent the other way, then deeper (`Deeper` a time), then
+  refused (null). `CavePlan` holds the chambers, passages, blocks, the shelf and the things left in it (`things`: hands, hearth,
+  pots; a place, a way it faces, a size).
+  `CaveField.Distance` is the cliffs' sign (positive in the hollow) and never more than the true distance (`Bound` divides it: a
+  new bump in it needs its steepness covered, `CaveTests.TheFieldIsNeverMoreThanTheTrueDistance`); its way in runs `DoorOut`
+  (2.5 m) out past the door, so the hill less the hollow is `Mathf.Max(hill, Distance)`. `CaveMesh.Of(plan, cell)` is the rock
+  from inside, closed but for a loop across the door, painted as `ForestRock.Paint` is (red open and daylit, green wet, blue
+  green growth, alpha the part) with `inward` the metres in from the door; `CaveWalk` walks a body through any field. Tests
+  `core/Tests.Landplan/CaveTests.cs`; pictures `cave <folder> [seed]` (`core/Islands/CaveTool.cs`),
+  `docs/design/studies/home-cave/`.

@@ -91,7 +91,7 @@ public readonly struct CaveThing
 public sealed class CavePlan
 {
     public const float RockOver = 2f, DoorFree = 3f, DoorOut = 2.5f, StraightIn = 3.5f, Overlap = 0.7f, Deeper = 1.5f, Column = 0.5f, PassEvery = 0.25f;
-    public const int DeeperTries = 4, Hands = 7, Pots = 4, OuterBlocks = 3;
+    public const int DeeperTries = 4, Hands = 7, HandTries = 5, Pots = 4, OuterBlocks = 3;
     public const float ShelfHigh = 0.9f, ShelfWide = 2.2f, ShelfDeep = 0.7f, ShelfTall = 0.8f, HearthRound = 0.45f, HandHigh = 1.45f;
 
     public readonly int seed;
@@ -227,9 +227,8 @@ public sealed class CavePlan
         {
             float turn = (k - (Hands - 1) * 0.5f) * 9f + (Draw() - 0.5f) * 5f, up = (Draw() - 0.5f) * 0.7f;
             var way = Turned(room.along, turn);
-            var start = eye + Vector3.up * up;
-            var wall = field.Wall(start, Up(way, 0f), room.length);
-            things.Add(new CaveThing(Draw() < 0.7f ? CaveThingKind.LeftHand : CaveThingKind.RightHand, wall, field.Outward(wall), Mathf.Lerp(0.14f, 0.2f, Draw()), (Draw() - 0.5f) * 50f));
+            var (wall, facing) = Flattest(eye + Vector3.up * up, Up(way, 0f), room.length);
+            things.Add(new CaveThing(Draw() < 0.7f ? CaveThingKind.LeftHand : CaveThingKind.RightHand, wall, facing, Mathf.Lerp(0.16f, 0.22f, Draw()), (Draw() - 0.5f) * 50f));
         }
         var hearth = middle - room.along * 0.3f - shelf.along * 0.7f;
         things.Add(new CaveThing(CaveThingKind.Hearth, field.Floor(hearth, room.middle.y + 1.2f), Vector3.up, HearthRound, 0f));
@@ -240,6 +239,23 @@ public sealed class CavePlan
             var at = Flat(shelf.middle) + side + shelf.along * (0.1f + (Draw() - 0.5f) * 0.12f);
             things.Add(new CaveThing(kinds[k], field.Floor(at, shelf.middle.y), Vector3.up, Mathf.Lerp(0.14f, 0.2f, Draw()), Draw() * 360f));
         }
+    }
+
+    (Vector3 wall, Vector3 facing) Flattest(Vector3 eye, Vector3 way, float far)
+    {
+        Vector3 wall = eye, facing = -way;
+        float least = float.MaxValue;
+        for (int k = -HandTries; k <= HandTries; k++)
+        {
+            var at = field.Wall(eye + Vector3.up * (k * 0.08f), way, far);
+            var out3 = field.Outward(at);
+            float lean = Mathf.Abs(out3.y) + 0.02f * Mathf.Abs(k);
+            if (lean >= least) continue;
+            least = lean;
+            wall = at;
+            facing = out3;
+        }
+        return (wall, facing);
     }
 
     public float FromDoor(Vector2 xz)

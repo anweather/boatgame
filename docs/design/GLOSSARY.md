@@ -736,6 +736,11 @@ and the sailing word follows once in brackets.
   star) and thirteen ranks, 1 to 13, by notches cut along the edge in fives, as a tally is kept; read without
   words. Played at a game board: Casino and Goofspiel (`Scripts/Games/Cards.cs`). Not the chart, nor a sea chart.
 
+**Cave**: **door**, **way in**, **chamber**
+: A hollow in a hill, planned as **chambers** joined by ways (#211, `CavePlan`): its **door** is where it opens on the
+  hillside, the **way in** the passage behind the door, bent so that past the bend only a flame shows the walls. Two metres
+  of rock or more lie over all of it but the door. The home island's is by the pool under the falls (`HomeCave`).
+
 **Cave mouth**: **cut**, **collar**, **throat**
 : Where a cave meets the ground with no gap (D29): the **cut** is the whole cells of the ground's grid taken out,
   the **collar** the one loop of the grid's own corners round the cut, at the ground's heights, and the **throat**
