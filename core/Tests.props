@@ -297,6 +297,7 @@
     <BoatTest Include="$(Game)Land/Tests/CanoeBuildTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/DockDeckTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/RaisingMadeTests.cs" Project="land" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/SkyOpenStepTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/FlotsamFloatTests.cs" Project="land" />
     <BoatTest Include="$(Game)Land/Tests/HaulTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/HutTests.cs" Project="land" />
@@ -406,6 +407,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Menu/HelmWordsTests.cs" Project="menu" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Menu/MenuWordsTests.cs" Project="menu" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Measure/ViewListTests.cs" Project="measure" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Measure/WalkerReachTests.cs" Project="measure" />
     <BoatTest Include="$(CoreTests)EditorNumbersTests.cs" Project="editor" />
     <BoatTest Include="$(CoreTests)SceneIdsTests.cs" Project="editor" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Games/BellRaceTests.cs" Project="games" />

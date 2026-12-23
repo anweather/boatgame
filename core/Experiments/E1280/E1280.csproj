@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e1280</AssemblyName>
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../World/World.csproj" />
+    <Compile Include="../../Islands/Png.cs" Link="Png.cs" />
+    <Compile Include="../E1207/Shore.cs" Link="Shore.cs" />
+    <Compile Include="$(Game)Sea/ShoreField.cs" Link="Game/ShoreField.cs" />
+    <Compile Include="$(Game)Sea/Surf.cs" Link="Game/Surf.cs" />
+    <Compile Include="$(Game)Sea/SurfPeriods.cs" Link="Game/SurfPeriods.cs" />
+  </ItemGroup>
+</Project>

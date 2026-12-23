@@ -7,6 +7,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { judgeCore, judgeLint, judgeTests, mergeAndPush, messageFor, parseArgs, trailersEnv } from './merge.mjs';
 
+process.env.BOAT_STEPS_LOG = 'off';
+
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const configure = (cwd) => {
   git(cwd, 'config', 'user.name', 'Merge Test');
@@ -70,6 +72,17 @@ test('every gate passing: one --no-ff merge a branch, in order, with the trailer
     const body = git(w.origin, 'log', '-1', '--format=%B', 'develop');
     for (const t of trailers) assert.ok(body.includes(t), t);
     assert.deepEqual(set, [`T1 done ${r.head}`]);
+  } finally { w.done(); }
+});
+
+test("each gate's seconds go to the step log as a check (#1542)", () => {
+  const w = world();
+  try {
+    const steps = [];
+    const r = mergeAndPush({ cwd: w.clone, trailers, log: quiet, dryRun: true, gates: [passing('a'), passing('b')], merges: [{ branch: 'feature/T1-one', message: 'one' }], step: (s) => steps.push(s) });
+    assert.equal(r.ok, true);
+    assert.deepEqual(steps.map((s) => [s.tool, s.part]), [['merge:a', 'check'], ['merge:b', 'check']]);
+    assert.ok(steps.every((s) => s.seconds >= 0));
   } finally { w.done(); }
 });
 

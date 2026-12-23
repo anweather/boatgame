@@ -1,0 +1,5 @@
+# The lull before a great storm's rogue (#1521, -rogue-lull): films a minute long in a great storm (the wind from the north), a rogue raised to peak 50 s in, so the film runs from 50 s before its peak (no lull yet) through the lull (40 to 28 s before it comes on, full from 28 s) to the wall and 10 s past it. Off against on: at 10 s in the sea is the same, at 25 s, 38 s and 50 s in (25, 12 and 0 s before the peak) the long waves round it stand at half their height. From the raft's deck with it peaking at the raft, looking upwind and down the wind, and from 20 m over the sea with it peaking 150 m ahead.
+# name              hour  place        yaw  pitch fov weather                                                        with  near
+lull-deck-upwind    15.5  deck         0    2     70  wind=5.5,storm=0@0:1,waves=1,rogue=50,film=60                 -     -
+lull-deck-downwind  15.5  deck         180  2     70  wind=5.5,storm=0@0:1,waves=1,rogue=50,film=60                 -     -
+lull-sea            15.5  sea:400,20   0    -4    70  wind=5.5,storm=0@0:1,waves=1,rogue=50,rogueahead=150,film=60  -     -

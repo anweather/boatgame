@@ -55,6 +55,18 @@ test('the lint gate runs the clone\'s own lint and passes only on its last words
   }
 });
 
+test('the lint gate always runs the full lint, whatever the branch (#1542)', () => {
+  const c = clone({ 'tools/work/lint.mjs': "if (!process.argv.includes('--full')) { console.error('error: run in prototype mode'); process.exit(1); } console.log('no errors');" });
+  try { assert.equal(gate('lint').run(c.dir).ok, true); } finally { c.done(); }
+});
+
+test("the merge's checks are counted by whether they need the engine (#1542)", async () => {
+  const { checksOf } = await import('./merge.mjs');
+  const checks = checksOf();
+  assert.deepEqual(checks.map((x) => x.name), ['test-projects', 'lint', 'tools-tests', 'core-tests']);
+  assert.ok(checks.every((x) => !x.needsEngine && x.tool === `merge:${x.name}`));
+});
+
 function outsideTheRunner(f) {
   const was = process.env.NODE_TEST_CONTEXT;
   delete process.env.NODE_TEST_CONTEXT;
