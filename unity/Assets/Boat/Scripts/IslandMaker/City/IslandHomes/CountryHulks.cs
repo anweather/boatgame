@@ -316,6 +316,27 @@ public sealed class CountryHulks : HomesHand
         foreach (int s in new[] { -1, 1 }) RigShapes.Line(new Grown(r), new Vector3(0f, high - 0.3f, 0f), new Vector3(0f, -0.05f, s * 1.3f), 0.05f, 0.03f, 3);
     }
 
+    static void Mast(KitRecipe r, int seed)
+    {
+        const float top = 11.5f, up = 3.5f, reach = 5.6f;
+        Vector3 V(float x, float y, float z) => new(x, y, z);
+        var g = new Grown(r);
+        foreach (float a in new[] { 25f, 115f, 205f, 295f }) Slab(r, Brown, Quaternion.Euler(0f, a, 0f) * V(0f, 0.22f, 0.42f), V(0.3f, 0.95f, 0.3f), a);
+        Spar(r, OldTar, V(0f, -0.5f, 0f), V(0.12f, top, -0.1f), 0.19f, 0.1f);
+        Vector3 left = V(-3f, up + 0.25f, reach * 0.86f), right = V(3f, up, reach * 0.86f), back = V(-2.3f, up + 0.6f, -1.7f), aft = V(2.3f, up + 0.5f, -1.7f), head = V(0.1f, top - 1.4f, -0.1f);
+        Spar(r, Pale, back, V(-0.1f, up + 0.7f, 0f), 0.05f, 0.07f);
+        Spar(r, Pale, aft, V(0.1f, up + 0.7f, 0f), 0.05f, 0.07f);
+        Spar(r, Brown, V(-0.1f, up + 0.75f, 0f), left, 0.09f, 0.06f);
+        Spar(r, Brown, V(0.1f, up + 0.75f, 0f), right, 0.09f, 0.06f);
+        RigShapes.Awning(g, back, aft, right, left, 0.3f, seed, CityLooks.TanSail);
+        foreach (var p in new[] { left, right, back, aft }) RigShapes.Line(g, head, p, 0.12f, 0.026f, 3);
+        Spar(r, OldTar, V(-2.1f, 8.4f, -0.1f), V(2.2f, 8.7f, -0.1f), 0.08f, 0.06f);
+        for (int k = 0; k < 7; k++) r.Add(SolidShape.Round, k % 3 == 0 ? CityLooks.OldSail : CityLooks.TanSail, V(-1.7f + 0.56f * k, 8.32f + 0.04f * k, -0.1f), V(0.42f, 0.56f, 0.42f), Quaternion.Euler(0f, 0f, 94f));
+        RigShapes.Bunting(g, V(0.12f, top - 0.1f, -0.1f), right, 0.5f, seed);
+        for (int k = 0; k < 3; k++) RigShapes.Line(g, V(-1.2f + 1.2f * k, up + 0.05f, 3f), V(-1.2f + 1.2f * k, up - 0.55f - 0.2f * (k % 2), 3f), 0f, 0.02f, 1);
+        for (int k = 0; k < 3; k++) r.Add(SolidShape.Round, k == 1 ? Red : CityLooks.Woad, V(-1.2f + 1.2f * k, up - 0.7f - 0.2f * (k % 2), 3f), V(0.3f, 0.34f, 0.3f), Quaternion.identity);
+    }
+
     static void Netted(KitRecipe r, int seed, float length)
     {
         int bays = Mathf.Max(1, Mathf.RoundToInt(length / 2.6f));
@@ -478,6 +499,8 @@ public sealed class CountryHulks : HomesHand
                 }
         }
         else l.Loose("a bench", laid.houses[0].Door(this) + laid.houses[0].Across * 2.1f + laid.houses[0].front * 0.7f, HomesLaying.Heading(laid.houses[0].front), 0.6f, Bench);
+        var lee = laid.middle + laid.Lee * 3f;
+        l.Loose("the yard's mast", lee, HomesLaying.Heading(laid.middle - lee), 1.5f, Mast, false, false, 160);
         string goods = HomesReason.Of(laid).good.shown;
         var market = farm ? laid.middle + (laid.byTheShore ? (shore - laid.middle).normalized : sea) * 7f : shore - sea * 15f + along * -3f;
         l.Loose("the stall", market, HomesLaying.Heading(farm ? laid.middle - market : sea) + (farm ? 180f : 0f), 1.5f, (r, s) => Stall(r, s, goods), false, true, 60, 0.8f);

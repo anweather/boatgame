@@ -15,7 +15,8 @@ public sealed class RoomForm
 public static class RookeryRooms
 {
     const string Black = RookeryParts.Black, Deep = RookeryParts.Deep, Bare = RookeryParts.Bare, White = RookeryParts.White, Streak = RookeryParts.Streak, Scrub = RookeryParts.Scrub, Straw = RookeryParts.Straw, Feather = RookeryParts.Feather, Yolk = RookeryParts.Yolk;
-    public const float StairWide = 0.82f, StairRun = 3.75f, StairFoot = 0.75f, Deepest = 0.95f;
+    public const float StairWide = 0.82f, StairRun = 3.75f, StairFoot = 0.75f, StairTread = (StairRun - StairFoot + 0.1f) / StairSteps, Deepest = 0.95f;
+    public const int StairSteps = 14;
 
     static float U(int k, int n, int salt) => RookeryParts.U(k, n, salt);
 
