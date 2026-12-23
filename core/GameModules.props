@@ -197,6 +197,7 @@
     <GameModuleFile Include="$(Game)People/PersonShape.cs"                               Module="people" />
     <GameModuleFile Include="$(Game)People/PersonThings.cs"                              Module="people" />
     <GameModuleFile Include="$(Game)People/PersonTurns.cs"                               Module="people" />
+    <GameModuleFile Include="$(Game)People/TownAlive.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/VillageLife.cs"                               Module="people" />
     <GameModuleFile Include="$(Game)Games/BellRace.cs"                                   Module="games" />
     <GameModuleFile Include="$(Game)Games/Cards.cs"                                      Module="games" />
@@ -787,6 +788,7 @@
     <GameModuleFile Include="$(Game)Meteor/StormsInPlay.cs"                              Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/StrikePatches.cs"                             Module="meteor" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/TalkWeather.cs"            Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/CapCast.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CityIndoors.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeCast.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeIslandGround.cs"                       Module="city" />

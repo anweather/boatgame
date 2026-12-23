@@ -4,7 +4,7 @@ using UnityEngine;
 public static class PersonKin
 {
     public const int Salt = 1497;
-    public const float Own = 0.18f;
+    public const float Own = 0.18f, Apart = 0.4f;
 
     public static PersonRow Named(PeopleRows rows, string name)
     {
@@ -32,6 +32,18 @@ public static class PersonKin
         o.upper = Hex(upper);
         o.lower = Hex(lower);
         o.dye = Hex(dye);
+        return o;
+    }
+
+    public static PersonRow Another(PersonRow p, int seed)
+    {
+        var o = Copy(p);
+        float Side(int k) => Seeded.Unit(seed, k, Salt) * 2f - 1f;
+        for (int i = 0; i < o.face.Length; i++) o.face[i] = Mathf.Clamp(o.face[i] + Apart * Side(i), -1.05f, 1.15f);
+        float light = 1f + 0.1f * Side(30);
+        byte Lit(byte c) => (byte)Mathf.Clamp(Mathf.RoundToInt(c * light), 0, 255);
+        o.skin = new Color32(Lit(o.skin.r), Lit(o.skin.g), Lit(o.skin.b), 255);
+        o.height *= 1f + 0.03f * Side(31);
         return o;
     }
 
