@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as editor from '../../lib/editor.mjs';
 import { take, release } from '../../lib/lock.mjs';
+import { kept as pipeline } from '../../work/rules/pipeline.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const usage = 'node tools/measure/city/ground.mjs <folder> [--views <file>] [--only a,b] [--hours noon,golden] [--size 1600x900] [--film] [--film-only] [--film-hour golden|noon] [--no-sheet] [--no-figure] [--game-shadows] [--levels-off] [--biome valley|forest|...]';
@@ -84,7 +85,7 @@ const useGround = (key) => `TestGrounds.Use("${key}"); TestGroundScattered.Level
   var water = UnityEngine.GameObject.Find("Test ground water").transform; water.position = new UnityEngine.Vector3(water.position.x, TestGrounds.Current.Water, water.position.z);
   return 1;`;
 
-const shadows = (metres) => `var urp = UnityEngine.Rendering.Universal.UniversalRenderPipeline.asset; float was = urp.shadowDistance; urp.shadowDistance = ${f(metres)}; return was.ToString(System.Globalization.CultureInfo.InvariantCulture);`;
+const shadows = (metres) => `var urp = UnityEngine.Rendering.Universal.UniversalRenderPipeline.asset; urp.shadowDistance = ${f(metres)}; return 1;`;
 
 async function main() {
   const { views, walk } = readViews(readFileSync(viewsFile, 'utf8'));
@@ -92,12 +93,13 @@ async function main() {
   mkdirSync(folder, { recursive: true });
   await take('ground.mjs');
   const t0 = Date.now();
-  let kept = null;
+  let moved = false;
   try {
     await editor.ready();
     if (await editor.playing()) await editor.stopPlay();
     await editor.evaluate(`UnityEditor.ShaderUtil.allowAsyncCompilation = false; UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${scene}"); return 1;`, { timeoutSeconds: 900 });
-    kept = editor.text(await editor.evaluate(shadows(gameShadows ? 0 : 300).replace('urp.shadowDistance = 0.000f;', '')));
+    moved = true;
+    await editor.evaluate(shadows(gameShadows ? Number(pipeline.m_ShadowDistance) : 300));
     if (biome !== 'valley') {
       const drawFrom = Date.now();
       await editor.evaluate(useGround(biome), { timeoutSeconds: 900 });
@@ -177,8 +179,8 @@ async function main() {
       if (made.status === 0) rmSync(frames, { recursive: true, force: true });
     }
   } finally {
-    if (kept !== null) {
-      await editor.tryEvaluate(shadows(Number(kept)));
+    if (moved) {
+      await editor.tryEvaluate(shadows(Number(pipeline.m_ShadowDistance)));
       await editor.tryEvaluate(`${hold('noon', 0, 1)} return 1;`);
       const redraw = levelsOff;
       levelsOff = false;
