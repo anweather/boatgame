@@ -65,6 +65,7 @@ public sealed class Scene : IScene
         public string[] rooms = Array.Empty<string>();
         public float cut = float.NaN, rock, time = float.NaN;
         public bool water = true, hovers, thin;
+        public string trade;
         public readonly List<PlacePerson> figures = new();
     }
 
@@ -247,6 +248,7 @@ public sealed class Scene : IScene
     {
         this.ask = ask;
         place = newVillage == null ? PlaceList.Find(ask.key) : new MadePlace(ask.key, () => new SettlementPlan(ask.key), () => newVillage);
+        TradeScene.Bare(ask.trade != null);
         plan = place.Plan;
         ground = newVillage ?? TestGrounds.Use(ask.key);
         if (Row)
@@ -270,6 +272,7 @@ public sealed class Scene : IScene
         bool lives = place.alive != null && !float.IsNaN(ask.time);
         var then = lives ? place.alive(ask.time, Array.Empty<Vector3>()) : null;
         var pieces = plan.pieces.Select(p => (recipe: then?.piece(p.recipe) ?? p.recipe, p.corner, p.turn)).ToList();
+        if (ask.trade != null) pieces.AddRange(TradeScene.Of(ask.trade));
         SettlementPlan Part(Func<Vector2, bool> holds, bool kits)
         {
             var p = new SettlementPlan(ask.key);

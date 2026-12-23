@@ -140,7 +140,7 @@ public sealed class NearVillageWorks : VillageLayer
             r.Add(SolidShape.Cone, CityLooks.SaltWhite, on + Vector3.up * (0.2f + 0.03f * k), new Vector3(0.34f, 0.42f + 0.06f * k, 0.34f), Quaternion.identity);
             r.Add(SolidShape.Smooth, CityLooks.Pandanus, on + Vector3.up * 0.02f, new Vector3(0.44f, 0.05f, 0.44f), Quaternion.identity);
         }
-        for (int k = 0; k < 4; k++) HomeParts.Bar(r, k % 2 == 0 ? CityLooks.HomeStraw : CityLooks.Linen, at + new Vector3(-0.9f, 0.9f + 0.1f * (k / 2), 0.2f + 0.17f * (k % 2)), at + new Vector3(-0.42f, 0.9f + 0.1f * (k / 2), 0.2f + 0.17f * (k % 2)), 0.15f);
+        for (int k = 0; k < 4 && !HomeVillageWorks.Traded; k++) HomeParts.Bar(r, k % 2 == 0 ? CityLooks.HomeStraw : CityLooks.Linen, at + new Vector3(-0.9f, 0.9f + 0.1f * (k / 2), 0.2f + 0.17f * (k % 2)), at + new Vector3(-0.42f, 0.9f + 0.1f * (k / 2), 0.2f + 0.17f * (k % 2)), 0.15f);
         for (int k = 0; k < 2; k++) NearInsides.Coil(r, at + new Vector3(-0.68f, 0.83f, 0.78f + 0.46f * k), 0.19f, 0.05f + 0.012f * k, 4, k == 0 ? CityLooks.Linen : CityLooks.Rope, Quaternion.identity, 10);
         for (int k = 0; k < 5; k++) NearInsides.Hank(r, at + new Vector3(-0.98f, 2.12f, -1.15f + 0.5f * k), 0.5f, 0.17f, k % 2 == 0 ? CityLooks.HomeStraw : CityLooks.Linen, 50 + k);
         HomeParts.Bar(r, CityLooks.DarkWood, at + new Vector3(-1f, 2.18f, 1.35f), at + new Vector3(-1.75f, 2.36f, 1.35f), 0.07f);

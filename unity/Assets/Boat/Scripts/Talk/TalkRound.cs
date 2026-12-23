@@ -120,7 +120,7 @@ public sealed class TalkRound
             bool talks = meant.TryGetValue(h.id, out int whom) && talkers[whom].talkingTo == h.id;
             if (raised && !talks)
             {
-                meant[h.id] = whom = Meant(h, stands);
+                meant[h.id] = whom = h.called >= 0 && h.called < stands.Count && Answers(stands[h.called].mood) && talkers[h.called].talkingTo < 0 ? h.called : Meant(h, stands);
                 if (whom < 0) meant.Remove(h.id);
                 else if (stands[whom].mood == TalkMood.Asleep)
                 {

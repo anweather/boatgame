@@ -17,6 +17,7 @@ public class VillagePeople : MonoBehaviour
     public Material talkLetters;
 
     public static System.Func<int, DaySky> Weather;
+    public static System.Func<LiveVillage, int, Vector3?> Watches;
 
     public int shownWhole, shownBaked, shownPlain;
 
@@ -171,6 +172,7 @@ public class VillagePeople : MonoBehaviour
         foreach (var p in people)
         {
             var n = made.talk != null ? made.talk.Now(p.index, t, eye) : made.alive.life.Now(p, t);
+            if (n.seen && !n.walks && Watches != null && Watches(made.alive, p.index) is { } watched) n.looks = watched;
             now.Add(n);
             float far = n.seen ? (n.at - eye).magnitude : float.PositiveInfinity;
             metres.Add(wasWhole.Contains(p.index) ? far - Lets : far);

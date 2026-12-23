@@ -19,6 +19,7 @@ public static class HomeVillageLaid
         IslandPlan.FineAreasOf = FineAreas;
         IslandPlan.VillageWorksDrawnFine = WorkedDrawnFine;
         IslandPlan.VillageReachOf = ReachOf;
+        HomeVillageWorks.Traded = Trades;
         IslandPlan.VillageStandsOn = Made ? StandsOn : null;
     }
 
@@ -31,7 +32,13 @@ public static class HomeVillageLaid
         if ((xz - plan.site.At(HomeVillageWorks.Tree.x, HomeVillageWorks.Tree.y)).magnitude < TreeRoom) return true;
         foreach (var h in plan.huts)
             if (h.Outside(xz) < PlantsOff) return true;
-        return false;
+        return Trades && OnATrade(plan, xz);
+    }
+
+    static bool OnATrade(HomeVillagePlan plan, Vector2 xz)
+    {
+        var p = plan.site.Local(xz);
+        return Mathf.Abs(p.x - (HomeVillageWorks.Board.x + 1f)) < 1.6f && Mathf.Abs(p.y - (HomeVillageWorks.Board.y + 0.5f)) < 1.6f || Mathf.Abs(p.x - (HomeVillageWorks.StallAt.x - 0.6f)) < 2f && Mathf.Abs(p.y - HomeVillageWorks.StallAt.y) < 2.1f;
     }
 
     static float ReachOf(IslandPlan island)
@@ -66,6 +73,10 @@ public static class HomeVillageLaid
     public const string MadeFlag = "-home-village-made";
 
     public static bool Made = CommandLine.Has(MadeFlag);
+
+    public const string TradeFlag = "-trade";
+
+    public static bool Trades = Made && CommandLine.Has(TradeFlag);
 
     public static HomeVillagePlan PlanOf(IslandPlan island)
     {

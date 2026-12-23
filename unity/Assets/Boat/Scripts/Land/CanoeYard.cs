@@ -151,7 +151,7 @@ public class CanoeYard : MonoBehaviour
         for (int i = things.All.Count - 1; i >= 0; i--)
         {
             var x = things.All[i];
-            if (x == null || x.State != LooseState.Free) continue;
+            if (x == null || x.State != LooseState.Free || LooseThings.SpokenFor != null && LooseThings.SpokenFor(x.transform.position)) continue;
             if (x.IsTimber && LogsIn < CanoeBuild.Logs && things.Landed(x.Id))
             {
                 things.Remove(x);

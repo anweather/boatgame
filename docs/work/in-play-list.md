@@ -90,7 +90,11 @@ frames. One piece of work can still be longer than that by itself. If islands co
 2. The joiner sees the same ship: her name, her keepsakes, her sail; and the same trees and stones underfoot at the jungle's cliffs.
 3. Two boats an hour apart, each with the chart: two lines, a picture at each end.
 4. The voice: the one talked to hears the surf go softer, the other does not.
-5. Save with two, load with two. The save is version 37 (36 keeps what the villagers have said, 37 the ship's story): an older Boat refuses it.
+5. Save with two, load with two. The save is version 37 (36 keeps what the villagers have said, 37 the ship's story, 38 the asks, coins and what the raft has earned): an older Boat refuses it.
+
+## Coins (`-trade`, in `-all-new`; with it the raft begins bare and earns its steps)
+
+The board, the stall and the first coin: the list step by step is in `docs/design/studies/1560-first-coin/README.md`.
 
 ## In the branch, but nothing to look at yet
 

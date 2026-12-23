@@ -1,0 +1,14 @@
+{
+    "name": "Boat.Trade",
+    "rootNamespace": "",
+    "references": ["Boat.World", "Boat.LandPlan", "Boat.Goals", "Boat.Kit", "Boat.KitDrawn", "Boat.Materials", "Boat.Asks", "Boat.IslandMaker", "Boat.Sky", "Boat.Land", "Boat.Boats", "Boat.Talk", "Boat.City", "Boat.Analyzers"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

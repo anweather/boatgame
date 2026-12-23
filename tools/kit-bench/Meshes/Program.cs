@@ -106,6 +106,7 @@ public static class Program
         if (set["time"].FirstOrDefault() is { } time) ask.time = Number(time);
         ask.hovers = set["hovers"].Any();
         ask.thin = set["thin"].Any();
+        ask.trade = set["trade"].FirstOrDefault();
         ask.figures.AddRange(set["figure"].Select(Figure));
         var scene = new Scene(ask, newVillage);
         Directory.CreateDirectory(folder);
