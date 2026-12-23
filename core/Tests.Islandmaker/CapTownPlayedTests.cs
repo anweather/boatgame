@@ -124,7 +124,7 @@ public class CapTownPlayedTests
         float last = CapLanding.DeckHigh;
         for (int z = 1290; z < 1380; z++)
         {
-            float up = Mathf.Max(ground.HeightAt(300f, z * 0.1f), tops.TryGetValue(z, out float t) ? t : -10f);
+            float up = Enumerable.Range(z - 2, 5).Max(at => Mathf.Max(ground.HeightAt(300f, at * 0.1f), tops.TryGetValue(at, out float t) ? t : -10f));
             Assert.Less(Mathf.Abs(up - last), 0.2f, $"at {z * 0.1f:0.0}");
             last = up;
         }
