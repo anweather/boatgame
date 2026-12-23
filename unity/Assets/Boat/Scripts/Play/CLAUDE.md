@@ -658,6 +658,7 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     `-chance-bag`); an older save's is 0 (`../Save/CLAUDE.md`).
   - 32: each boat's chafed sheets (B512, `chafedLines`, `ChafeSaved`: her name, the mast, the wear, parted, the knots), loaded
     by `ChafedSheets.Load` and sent to the crew; an older save's sheets are all whole.
+  - 33: when a chance moment waiting settles and each boat's time in a great storm (B490; `../Save/CLAUDE.md`).
   - 34: the ice each boat carries and the drifting pieces cut (W24, `iceAboard`, `iceTaken`); an older save has none. Not yet filled or
     loaded by the menu.
   - 35: the freak wave coming (#1582): the sign it was foretold by (`freakWaves[].sign`) and the rogue waves running in the
