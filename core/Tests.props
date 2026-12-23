@@ -205,6 +205,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Citykind/CityKindsTests.cs" Project="citykind" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/MadeIslandsSwitchTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/NatureTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/DinosaurIslandTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/ShipAccessTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/SiteGroundTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/SettlementPlansKeptTests.cs" Project="islandmaker" />
@@ -363,6 +364,11 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/HawkOverTheRoostTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/BirdFlightTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/ColonySharedSumsTests.cs" Project="life" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/ColonyHushTests.cs" Project="life" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/RocTests.cs" Project="legend" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/UnicornTests.cs" Project="legend" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/DinosaurTests.cs" Project="legend" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Legend/PackRushTests.cs" Project="legend" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/HandLineDropTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/FishSignsOrderTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/CaughtFishSaltTests.cs" Project="life" />

@@ -138,7 +138,7 @@ public static class SitePlanner
         var plan = new IslandSites { land = g.draft.LandArea, grant = grant };
         plan.size = SiteRules.SizeOf(shape.recipe.EstimatedLand);
         plan.profile = SiteRules.ProfileOf(shape.recipe);
-        if (grant == SiteGrant.None && plan.profile == IslandProfile.Destination) plan.profile = IslandProfile.Outpost;
+        if ((grant == SiteGrant.None || grant == SiteGrant.Wild) && plan.profile == IslandProfile.Destination) plan.profile = IslandProfile.Outpost;
         if (grant == SiteGrant.Great || grant == SiteGrant.City) plan.profile = IslandProfile.Destination;
         var biome = shape.recipe.biome;
 
@@ -226,7 +226,7 @@ public static class SitePlanner
         foreach (var t in SiteTypes.All)
         {
             k++;
-            if (t.tier != tier || t.work == SiteWork.City || (luresOnly && !t.lure) || !t.Suits(recipe.biome, recipe.strangeness, plan.size)) continue;
+            if (t.tier != tier || t.work == SiteWork.City || (t.peopled && plan.grant == SiteGrant.Wild) || (luresOnly && !t.lure) || !t.Suits(recipe.biome, recipe.strangeness, plan.size)) continue;
             float w = t.weight * (t.biomes.Length > 0 ? 3f : 1f);
             float u = Mathf.Max(1e-6f, Seeded.Plan(recipe.seed, 400 + saltIndex * 97 + k));
             order.Add((-Mathf.Log(u) / w, t));
