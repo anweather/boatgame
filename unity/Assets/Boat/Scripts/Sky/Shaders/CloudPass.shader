@@ -115,7 +115,9 @@ Shader "Hidden/Boat/Cloud Pass"
             float _CloudRaysBlend;
             float _CloudHistoryValid;
             float3 _CloudMoved;
+            float _CloudFreshSoft;
             static const float UntracedShareOfBlend = 0.33, HeldWhenSparse = 0.1;
+            static const float FreshReach = 0.7, FreshOwnDepth = 4.0;
 
             float2 Before(float2 uv, float2 block, float2 size, out bool inside)
             {
@@ -123,6 +125,23 @@ Shader "Hidden/Boat/Cloud Pass"
                 float3 d = ViewDirection(uv);
                 float3 was = seen < CloudSeenNowhere * 0.5 ? d * seen + _CloudMoved : d;
                 return ViewUV(normalize(was), _PrevViewRight, _PrevViewUp, _PrevViewForward, _PrevViewTan, inside);
+            }
+
+            float4 Fresh(float2 at, float2 size)
+            {
+                float here = SAMPLE_TEXTURE2D_LOD(_CloudRaysTraced, sampler_CloudRaysTraced, at / size, 0).g;
+                float2 home = floor(at) + 0.5;
+                float4 sum = 0.0;
+                float weight = 0.0;
+                [loop] for (int k = 0; k < 25; k++)
+                {
+                    float2 texel = home + float2(k % 5, k / 5) - 2.0, off = texel - at, uv = texel / size;
+                    float away = SAMPLE_TEXTURE2D_LOD(_CloudRaysTraced, sampler_CloudRaysTraced, uv, 0).g;
+                    float w = exp(-FreshReach * dot(off, off) - FreshOwnDepth * abs(away - here) / max(min(away, here), 1e-3)) + 1e-4;
+                    sum += w * SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, uv, 0);
+                    weight += w;
+                }
+                return sum / weight;
             }
 
             struct Resolved
@@ -157,10 +176,14 @@ Shader "Hidden/Boat/Cloud Pass"
                 float rays = RaysNow(smooth, size);
                 o.clouds = rough;
                 o.rays = rays;
-                if (_CloudHistoryValid < 0.5) return o;
-                bool inside;
-                float2 before = Before(i.uv, block, size, inside);
-                if (!inside) return o;
+                bool inside = false;
+                float2 before = 0.0;
+                [branch] if (_CloudHistoryValid > 0.5) before = Before(i.uv, block, size, inside);
+                [branch] if (!inside)
+                {
+                    [branch] if (_CloudFreshSoft > 0.0) o.clouds = Fresh(smooth, size);
+                    return o;
+                }
                 float4 lo = now, hi = now;
                 [unroll] for (int y = -1; y <= 1; y++)
                 [unroll] for (int x = -1; x <= 1; x++)

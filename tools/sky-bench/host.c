@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define MOST_IMAGES 128
+#define MOST_IMAGES 256
 #define MOST_PASSES 16384
 #define MOST_STEPS_A_SUBMIT 512
 #define MOST_BINDS 48

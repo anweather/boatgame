@@ -87,7 +87,7 @@ public class CloudFeature : ScriptableRendererFeature
         StepScaleId = Shader.PropertyToID("_CloudStepScale"), StepsMostId = Shader.PropertyToID("_CloudStepsMost"),
         RaysId = Shader.PropertyToID("_CloudRaysTex"), RaysTracedId = Shader.PropertyToID("_CloudRaysTraced"),
         HazeLineId = Shader.PropertyToID("_HazeLine"),
-        RaysHistoryId = Shader.PropertyToID("_CloudRaysHistory"), RaysBlendId = Shader.PropertyToID("_CloudRaysBlend"), MovedId = Shader.PropertyToID("_CloudMoved");
+        RaysHistoryId = Shader.PropertyToID("_CloudRaysHistory"), RaysBlendId = Shader.PropertyToID("_CloudRaysBlend"), MovedId = Shader.PropertyToID("_CloudMoved"), FreshSoftId = Shader.PropertyToID("_CloudFreshSoft");
 
     struct View
     {
@@ -251,6 +251,7 @@ public class CloudFeature : ScriptableRendererFeature
                         own.SetFloat(RaysBlendId, d.raysBlend);
                         own.SetFloat(ValidId, d.valid);
                         own.SetVector(MovedId, d.moved);
+                        own.SetFloat(FreshSoftId, CloudFluff.FreshSoft);
                         ctx.cmd.SetGlobalFloat(FromPassId, 1f);
                         ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, 1, MeshTopology.Triangles, 3, 1, own);
                     });
