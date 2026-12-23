@@ -1,0 +1,15 @@
+# name hour place yaw pitch fov weather with near
+# islands' cliffs in broken rock (#1660), seed 1: home's south face and the jungle island 30 km east; take them with --game -broken-cliffs --game -made-islands, and again without it to see today's cliffs from the same eyes
+home-260-noon 12 xyz:-978,3,-635 0 8 60 - - -
+home-45-noon 12 ground:-978,-420,1.7 0 25 75 - - -
+home-foot-noon 12 ground:-978,-381,1.7 0 20 75 - - -
+home-260-low 18.3 xyz:-978,3,-635 0 8 60 - - -
+home-45-night 0 ground:-978,-420,1.7 0 25 75 - - -
+home-45-fog 12 ground:-978,-420,1.7 0 15 75 fog=120 - -
+home-1km 12 xyz:-978,3,-1375 0 3 40 - - -
+home-2km 12 xyz:-978,3,-2375 0 2 25 - - -
+home-3km 12 xyz:-978,3,-3375 0 1 20 - - -
+jungle-260-noon 12 xyz:30390,3,-5811 315 6 60 - - -
+jungle-45-noon 12 xyz:30237.6,1.7,-5659.2 315 25 75 - - -
+jungle-foot-low 18.3 xyz:30210,1.9,-5631.7 315 25 75 - - -
+jungle-2km 12 xyz:31620,3,-7042 315 1 25 - - -
