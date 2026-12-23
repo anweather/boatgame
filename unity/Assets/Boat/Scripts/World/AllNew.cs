@@ -27,6 +27,7 @@ public static class AllNew
         new("island-plants", "the ordinary islands planted as places of their own"),
         new("island-homes", "the farmsteads, hamlets and small villages of the ordinary islands lived in"),
         new("animals-ashore", "twelve kinds of animal on the planted islands"),
+        new("village-animals", "the animals of the home village and of the nine peoples' farms"),
         new("town-nights", "each great city's own night from the sea"),
         new("town-hands", "what hands can do in a town (a town is asked for with -town)"),
     };

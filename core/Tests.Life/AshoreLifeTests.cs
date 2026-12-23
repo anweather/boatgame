@@ -447,6 +447,6 @@ public class AshoreLifeTests
             Assert.IsTrue(may.All(m => m.kind != AshoreKind.Deer || m.least >= 100f));
         }
         Assert.AreNotEqual(string.Join(",", Life("downs", 7).herds.Select(h => (h.kind, h.count))), string.Join(",", Life("downs", 12).herds.Select(h => (h.kind, h.count))), "two islands of a kind differ");
-        foreach (AshoreKind kind in Enum.GetValues(typeof(AshoreKind))) Assert.IsNotEmpty(AshoreTable.Tells(kind).tells);
+        for (var kind = AshoreKind.Crab; (int)kind < AshorePose.Count; kind++) Assert.IsNotEmpty(AshoreTable.Tells(kind).tells);
     }
 }

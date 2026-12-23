@@ -5,6 +5,11 @@ public static class AskedRecipes
 {
     public static readonly (string group, SoundRecipe recipe)[] All =
     {
+        ("Animals", new SoundRecipe("Cock: crow", 2.2f, 601u, (ref Maker m) => BeastRecipes.Crow(ref m))),
+        ("Animals", new SoundRecipe("Hen: talk", 1.5f, 607u, (ref Maker m) => BeastRecipes.HenTalk(ref m))),
+        ("Animals", new SoundRecipe("Hen: squawk", 0.9f, 613u, (ref Maker m) => BeastRecipes.Squawk(ref m))),
+        ("Animals", new SoundRecipe("Dog: bark", 0.45f, 617u, (ref Maker m) => BeastRecipes.Bark(ref m))),
+        ("Animals", new SoundRecipe("Dog: claws", 0.12f, 619u, (ref Maker m) => BeastRecipes.Claws(ref m))),
         ("Bell", new SoundRecipe("Bell: rung", 2.6f, 431u, (ref Maker m) =>
             Noise.Knock(m.t, 392f, 1.1f) + 0.6f * Noise.Knock(m.t, 784f * 1.01f, 0.7f) + 0.35f * Noise.Knock(m.t, 1176f * 1.03f, 0.35f) + 0.2f * Noise.Knock(m.t, 1650f, 0.15f) + 0.3f * m.White() * Noise.Decay(m.t, 0.004f))),
         ("Chart", new SoundRecipe("Chart: inked", 0.9f, 449u, (ref Maker m) =>

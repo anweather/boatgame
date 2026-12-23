@@ -92,13 +92,21 @@ public static class HomeVillageKit
         return roof;
     }
 
+    public static HomeRoof RoofOf(HomeHut h) => RoofOf(h, Style);
+
+    static HomeRoof RoofOf(HomeHut h, HomeStyle style) => RoofOver(RimOf(h), WallTop(h), Overhang, h.Round ? 0.9f : 0.92f, h.Round ? 0f : 0.62f, h.raise == HomeRaise.Stilts ? 0.1f : 0.3f, style.age(h), h.index * 7 + 3, style.lined);
+
+    static HomeRim RimOf(HomeHut h) => new(h.wide * 0.5f, h.deep * 0.5f, h.Round ? h.wide * 0.5f : Mathf.Min(Corner, h.deep * 0.5f));
+
+    static float WallTop(HomeHut h) => h.Round ? 2.3f : 2.22f;
+
     static void HouseOf(KitRecipe r, HomeVillagePlan plan, HomeHut h, Func<Vector2, float> under, HomeStyle style)
     {
         int seed = h.index * 7 + 3;
         var trade = h.household.trade;
-        float w = h.wide * 0.5f, d = h.deep * 0.5f, top = h.Round ? 2.3f : 2.22f;
-        var rim = new HomeRim(w, d, h.Round ? w : Mathf.Min(Corner, d));
-        var roof = RoofOver(rim, top, Overhang, h.Round ? 0.9f : 0.92f, h.Round ? 0f : 0.62f, h.raise == HomeRaise.Stilts ? 0.1f : 0.3f, style.age(h), seed, style.lined);
+        float w = h.wide * 0.5f, d = h.deep * 0.5f, top = WallTop(h);
+        var rim = RimOf(h);
+        var roof = RoofOf(h, style);
         roof.Lay(r);
         style.roofed?.Invoke(r, roof);
         bool elders = trade == HomeTrade.Elders;

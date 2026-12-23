@@ -425,6 +425,7 @@ const usage = `usage, from the repository's root:
        [--skies 48[,gain[,metres[,share]]] (the sky's light by that many shadows: a court, a lane, a doorway as dark as they are; the share of it given to rooms, 0 without, for a white hall; the game has none of it)] [--bounce r,g,b,share (what the ground throws back, and its share where no sky is seen)]
        [--trodden (the ground as -trodden-ground draws it: Paths/Shaders/TroddenGround.hlsl over the painting, and what lies loose)]
        [--trade asked+sold (a board and a stall in use: asked, paid, sold, gull, joined by +)]
+       [--beasts 1 (the home village's animals by the hour, with its people; or words joined by +: sail, known, rain<hour>, wind<hour>, fish:u:v, hold, alone)]
        [--wet 0.8 (after rain)] [--snow 0.8 (falling, and lying where the sun, set overhead, falls)] [--ripple 1 (small waves on water laid flat)] [--sea r,g,b,r,g,b,metres (shallow, deep, how far down it clears)] [--size] [--fov] [--sun] and the rest of the light
   node tools/kit-bench/bench.mjs beside <ours.png> <kept picture> <out.png> [--part left,top,right,bottom] [--kept-part left,top,right,bottom]
        (the parts as shares of each picture, 0 to 1)`;
@@ -457,6 +458,8 @@ export function sceneOptions(args) {
   if (sunIn >= 0) rest.splice(sunIn, 1);
   const trade = taken('trade');
   if (trade) asked.trade = trade;
+  const beasts = taken('beasts');
+  if (beasts) asked.beasts = beasts;
   if (within) asked.in = within;
   if (cut) asked.cut = cut[0];
   if (rock) asked.rock = rock[0];

@@ -54,22 +54,82 @@ public sealed class FolkLaid
         return new Vector2((i % Side + 0.5f) / Side, (i / Side + 0.5f) / Side);
     }
 
-    public static FolkLaid Of(string key, float hour, float[] seconds, Vector3 eye) => key == HomeVillageMade.Key ? Home(HomeVillageMade.Plan, hour, seconds, eye) : null;
+    public static FolkLaid Of(string key, float hour, float[] seconds, Vector3 eye, string beasts = null, Vector3 at = default) => key == HomeVillageMade.Key ? Home(HomeVillageMade.Plan, hour, seconds, eye, beasts, at) : null;
 
-    static FolkLaid Home(HomeVillagePlan plan, float hour, float[] seconds, Vector3 eye)
+    static FolkLaid Home(HomeVillagePlan plan, float hour, float[] seconds, Vector3 eye, string beasts, Vector3 at)
     {
         var crowd = HomeVillageAlive.Crowd(TalkTowns.Home(plan, null), plan);
-        var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3);
+        var words = beasts?.Split('+') ?? Array.Empty<string>();
+        var sky = beasts == null ? null : DaySky.Fair();
+        foreach (var w in words)
+        {
+            if (w.StartsWith("rain", StringComparison.Ordinal)) sky.signs[int.Parse(w[4..])] = TalkSign.Rain;
+            if (w.StartsWith("wind", StringComparison.Ordinal)) sky.signs[int.Parse(w[4..])] = TalkSign.WindRising;
+        }
+        var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3, sky);
         var laid = new FolkLaid();
-        laid.Lay(alive.life, hour * alive.secondsAnHour, seconds, eye, i => HomeCast.All[i].hat && hour < 17f);
+        var with = beasts == null ? null : new VillageBeasts(alive);
+        float start = hour * alive.secondsAnHour;
+        if (!words.Contains("alone")) laid.Lay(alive.life, start, seconds, eye, i => HomeCast.All[i].hat && hour < 17f, with);
+        else laid.Frames_(seconds.Length);
+        if (with != null) laid.Beasts(with, words, plan, start, seconds, eye, at);
         return laid;
     }
 
-    public void Lay(VillageLife life, float start, float[] seconds, Vector3 eye, Func<int, bool> hat)
+    void Frames_(int many)
+    {
+        var painted = new Scene.Picture { name = "people", size = Side, pixels = colours };
+        for (int f = 0; f < many; f++) frames.Add(new Scene.Plain { look = "people", paint = "", painted = painted, frame = f, colour = Color.white, smoothness = 0.16f, twoSided = true });
+    }
+
+    void Beasts(VillageBeasts with, string[] words, HomeVillagePlan plan, float start, float[] seconds, Vector3 eye, Vector3 at)
+    {
+        var body = new AshoreBody();
+        var looks = (at - eye).normalized;
+        var feet = eye - Vector3.up * 1.65f;
+        var crew = new List<BeastCrew> { new() { who = 0, feet = feet, hand = eye + new Vector3(looks.x, 0f, looks.z).normalized * 0.75f + Vector3.down * 0.38f, known = words.Contains("known") } };
+        float t = start + seconds[0] - 14f, from = start + float.Parse(words.FirstOrDefault(w => w.StartsWith("at", StringComparison.Ordinal))?[2..] ?? "0", System.Globalization.CultureInfo.InvariantCulture);
+        bool done = false;
+        for (int f = 0; f < seconds.Length; f++)
+        {
+            for (float to = start + seconds[f]; t < to; t = Mathf.Min(to, t + 0.25f))
+            {
+                if (t >= from && !done)
+                {
+                    done = true;
+                    with.sail = words.Contains("sail");
+                    foreach (var w in words.Where(w => w.StartsWith("fish:", StringComparison.Ordinal)))
+                    {
+                        var p = w.Split(':').Skip(1).Select(n => float.Parse(n, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+                        Console.WriteLine($"the fish: {with.Fish(plan.site.At(p[0], p[1]), t)?.name ?? "nobody"} comes");
+                        fish = with.big.On(plan.site.At(p[0], p[1])) + Vector3.up * 0.03f;
+                    }
+                    if (words.Contains("hold")) Console.WriteLine($"held: {with.Told(with.all.IndexOf(with.hens.OrderBy(h => (h.day.At(t).at - eye).magnitude).First()), 0, true, default, t)}");
+                }
+                with.Step(5000.0 + t, t, crew, null);
+            }
+            with.Step(5000.0 + t, t, crew, null);
+            body.Clear();
+            var seen = with.Draw(body, Vector3.zero, eye, looks, -1f, t);
+            if (f == 0) Console.WriteLine($"beasts: {seen.bodies} bodies, {seen.triangles} triangles all round");
+            if (fish is { } lies)
+                for (int k = 0; k < 4; k++) body.Bead(lies + new Vector3(0.07f * k - 0.1f, 0f, 0f), 0.05f - 0.008f * k, new Color(0.3f, 0.34f, 0.36f, 0f));
+            for (int i = 0; i < body.indices; i += 3)
+            {
+                int a = body.tris[i], b = body.tris[i + 1], c = body.tris[i + 2];
+                Color x = body.colours[a], y = body.colours[b], z = body.colours[c], mean = new((x.r + y.r + z.r) / 3f, (x.g + y.g + z.g) / 3f, (x.b + y.b + z.b) / 3f);
+                byte Of(float much) => (byte)(Mathf.RoundToInt(Mathf.Pow(Mathf.Clamp01(much), 1f / 2.2f) * 63f) * 4);
+                Face(frames[f], body.verts[a], body.verts[b], body.verts[c], body.normals[a], body.normals[b], body.normals[c], Uv(new Color32(Of(mean.r), Of(mean.g), Of(mean.b), 255)));
+            }
+        }
+    }
+
+    Vector3? fish;
+
+    public void Lay(VillageLife life, float start, float[] seconds, Vector3 eye, Func<int, bool> hat, VillageBeasts with = null)
     {
         var acting = new PersonActing(Moves());
-        var painted = new Scene.Picture { name = "people", size = Side, pixels = colours };
-        for (int f = 0; f < seconds.Length; f++) frames.Add(new Scene.Plain { look = "people", paint = "", painted = painted, frame = f, colour = Color.white, smoothness = 0.16f, twoSided = true });
+        Frames_(seconds.Length);
         foreach (var p in life.people)
         {
             var body = new LiveBody(p, acting, life.seed);
@@ -82,7 +142,9 @@ public sealed class FolkLaid
                 {
                     float dt = Mathf.Min(Step, to - t);
                     t += dt;
-                    seen = body.Step(life, t, dt);
+                    var n = life.Now(p, t);
+                    with?.Seen(p.index, ref n, t);
+                    seen = body.Step(n, t, dt);
                 }
                 if (seen) Drawn(frames[f], body, (body.Now.at - eye).magnitude < NearTo, hat(p.index));
             }

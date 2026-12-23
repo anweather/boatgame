@@ -73,6 +73,9 @@ the switch the loops' pitches bend a quarter as far (`RecordedParts.Pitch`), the
 and what only the ear can settle: `../../../../../docs/research/sound/T181.md`. Cost: the banks 4.8 MB in the build;
 362 s of loops as floats (32 MB) once made. `core/Tests.Sound/PartsMixerTests`.
 
+**The animals people keep (#99):** `BeastRecipes`: the crow, the hen's talk and squawk, the dog's one bark, claws on planks; asked for by name
+(`BeastSounds`, the city's). Judged by number only (`core/Tests.Sound/BeastVoicesTests`).
+
 ## As a module (R25)
 
 - **Is:** `Boat.Sound` (R22): every sound, the voices, the sea's, the deeds', the world's, under water. Not the ears'

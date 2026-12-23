@@ -208,7 +208,10 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.Server)]
     public void HaulLineRpc(string boat) => TrailedLines.HauledHere(boat);
-    [Rpc(SendTo.Everyone)] public void AnimalHandRpc(long island, int herd, int which, int deed, bool take, int who, Vector2 at, double clock) => AnimalsAtHand.Heard(island, herd, which, deed, take, who, at, clock);
+    [Rpc(SendTo.Everyone)] public void AnimalHandRpc(long island, int herd, int which, int deed, bool take, int who, Vector2 at, double clock)
+    {
+        if (Shared.AnimalSaid?.Invoke(island, herd, which, deed, take, who, at, clock) != true) AnimalsAtHand.Heard(island, herd, which, deed, take, who, at, clock);
+    }
 
     [Rpc(SendTo.NotServer)]
     public void LineChafedRpc(string boat, int mast, float chafe, bool parted, int knots) => ChafedSheets.Shown(new ChafeSaved { boat = boat, mast = mast, chafe = chafe, parted = parted, knots = knots });

@@ -65,7 +65,7 @@ public sealed class Scene : IScene
         public string[] rooms = Array.Empty<string>();
         public float cut = float.NaN, rock, time = float.NaN;
         public bool water = true, hovers, thin, trodden;
-        public string trade;
+        public string trade, beasts;
         public readonly List<PlacePerson> figures = new();
     }
 
@@ -331,7 +331,7 @@ public sealed class Scene : IScene
 
     void Inhabited(Vector3 from, Vector2 eye, float reach)
     {
-        folk = FolkLaid.Of(ask.key, ask.hour, ask.seconds, from);
+        folk = FolkLaid.Of(ask.key, ask.hour, ask.seconds, from, ask.beasts, In(ask.at));
         if (folk != null || place.folk == null) return;
         var hour = ask.hour < NoonFrom ? PlaceHour.Dawn : ask.hour < NoonTo ? PlaceHour.Noon : PlaceHour.Dusk;
         People(place.folk(hour).Where(p => Vector2.Distance(new Vector2(p.at.x, p.at.z), eye) is > 2.2f and var far && far < reach));

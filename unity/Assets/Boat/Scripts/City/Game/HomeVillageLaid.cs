@@ -20,6 +20,7 @@ public static class HomeVillageLaid
         IslandPlan.VillageWorksDrawnFine = WorkedDrawnFine;
         IslandPlan.VillageReachOf = ReachOf;
         HomeVillageWorks.Traded = Trades;
+        HomesLaying.BeastsGoAbout = VillageAnimals.On;
         Coconuts.Gathered = Trades;
         IslandPlan.VillageStandsOn = Made ? StandsOn : null;
     }

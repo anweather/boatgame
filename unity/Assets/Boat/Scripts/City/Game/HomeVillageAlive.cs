@@ -14,6 +14,8 @@ public sealed class HomeVillageAlive : LiveVillage
 
     DaySky sky;
 
+    public TalkSign SignAt(float hour) => sky != null ? sky.At(hour) : TalkSign.Fair;
+
     public bool WetAt(float hour) => sky != null && sky.At(hour) is TalkSign.Rain or TalkSign.Storm;
 
     HomeVillageAlive(HomeVillagePlan plan, CityCrowd crowd, VillageLife life, int day)

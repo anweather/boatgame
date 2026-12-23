@@ -165,6 +165,7 @@ public static class Shared
     }
 
     public static System.Action<(int person, int to, int kind, int about, bool read), double> TalkSaid;
+    public static System.Func<long, int, int, int, bool, int, Vector2, double, bool> AnimalSaid;
     public static System.Action<string> AsksTold;
     public static System.Action<int, string> TradeAsked;
     public static System.Func<long> IslandsHere;
