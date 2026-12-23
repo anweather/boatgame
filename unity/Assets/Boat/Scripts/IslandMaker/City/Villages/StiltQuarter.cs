@@ -130,7 +130,7 @@ public static class StiltQuarter
                 _ => level + (tall ? StiltQuarterKit.TallStep : StiltQuarterKit.LowStep),
             };
             int seed = 7001 + Mathf.RoundToInt(centre.x * 13f) * 31 + Mathf.RoundToInt(centre.y * 7f);
-            var household = new SettlementHousehold(use, name, people > 0, use == "farmer" ? CottageTrade.Farmer : use == "pole cutter" ? CottageTrade.Woodman : CottageTrade.Fisher, standing);
+            var household = new SettlementHousehold(use, name, people > 0, use == "farmer" ? CottageTrade.Farmer : use == "pole cutter" ? CottageTrade.Woodman : CottageTrade.Fisher, standing, people);
             p.buildings.Add((new SettlementBuilding(centre, -n, wide, deep, floor, eaves, rise, wall, StiltParts.Nipa, false, false, seed, household, VillageWalling.Limewash, kit, mirrored, sideOn), way.name, people));
         }
         void House(string way, Vector2 near, int side, string use, string name, float wide, float deep, bool tall, bool sideOn, Standing standing, int people, bool mirrored = false)
@@ -161,10 +161,10 @@ public static class StiltQuarter
         House(LampRing, R(31.5f), 1, "pole cutter", "the pole cutter's", 5.4f, 7.6f, false, false, Standing.Middle, 5, true);
         House(LampRing, R(37.4f), 1, "smoker", "the crab smoker's", 6.6f, 7.2f, false, true, Standing.Low, 6);
         House(LampRing, R(45.2f), 1, "lamp keeper", "the lamp keeper's", 5f, 8.2f, true, false, Standing.Middle, 4);
-        House(LampRing, R(42.6f), -1, "ropemaker", "the ropemaker's", 5.2f, 7.2f, false, false, Standing.Low, 6, true);
+        House(LampRing, R(42.6f), -1, "ropemaker", "the ropemaker's", 5.2f, 7.8f, false, false, Standing.Low, 6, true);
         House(LampRing, R(-41f), -1, "dyer", "the dyer's", 6.8f, 6.8f, false, true, Standing.Middle, 5, true);
         House(LampRing, R(-50f), -1, "basket maker", "the basket maker's", 4.9f, 7f, false, false, Standing.Middle, 4);
-        House(LampRing, R(24f), -1, "shell burner", "the shell burner's", 5f, 7.4f, true, false, Standing.Middle, 5);
+        House(LampRing, R(24f), -1, "shell burner", "the shell burner's", 5f, 8.2f, true, false, Standing.Middle, 5);
         House(LampRing, R(33f), -1, "paddle carver", "the paddle carver's", 7f, 6.8f, false, true, Standing.Middle, 6);
         House(Kettle, R(-49f, Inner), 1, "harbour keeper", "the harbour keeper's", 5.6f, 7.8f, true, false, Standing.High, 4);
         House(Kettle, R(46f, Inner), 1, "midwife", "the midwife's", 5.2f, 7.6f, false, false, Standing.Middle, 4, true);
@@ -172,10 +172,10 @@ public static class StiltQuarter
         var lane = p.Way(Needle);
         void Lane(StiltWay way, float s, int side, string use, string name, float wide, float deep, bool tall, bool sideOn, Standing standing, int people, bool mirrored = false) => House(way.name, way.At(s).at, side, use, name, wide, deep, tall, sideOn, standing, people, mirrored);
         Lane(lane, 12.8f, -1, "fisher", "the eldest sister's", 5f, 7f, false, false, Standing.Middle, 6);
-        Lane(lane, 21f, -1, "fisher", "the second sister's", 5.2f, 7.4f, true, false, Standing.Middle, 7, true);
+        Lane(lane, 21f, -1, "fisher", "the second sister's", 5.2f, 8.1f, true, false, Standing.Middle, 7, true);
         Lane(lane, 5.2f, 1, "canoe mender", "the canoe mender's", 4.8f, 6.4f, false, false, Standing.Middle, 5);
         Lane(lane, 14.9f, 1, "fisher", "the youngest sister's", 6.8f, 6.6f, false, true, Standing.Middle, 5);
-        Lane(lane, 21.9f, 1, "widow", "the widow's", 4.6f, 7.2f, true, false, Standing.Low, 3);
+        Lane(lane, 21.9f, 1, "widow", "the widow's", 4.6f, 7.8f, true, false, Standing.Low, 3);
         Lane(lane, 29f, 1, "bark cutter", "the bark cutter's", 5.4f, 6.8f, false, false, Standing.Middle, 6, true);
         Lane(p.Way(NetLane), 14f, -1, "netter", "the netter's", 5f, 7f, false, false, Standing.Middle, 6);
         var raft = p.Way(RaftLane);

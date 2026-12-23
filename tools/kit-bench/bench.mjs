@@ -11,7 +11,20 @@ const root = resolve(here, '../..');
 const boat = join(root, 'unity/Assets/Boat');
 const build = join(here, 'build');
 const kitShaders = join(boat, 'Scripts/Materials/Shaders');
-const Fine = 2, ShadowSize = 4096, Sun = 1;
+const Fine = 2, ShadowSize = 4096, Sun = 1, IndoorDay = 0.9;
+
+export function indoors(rooms, o, shades, kitDrawnCs) {
+  if (!rooms) return {};
+  if (o.within?.cut) return { _KitIndoorShades: [1, 1, 1, 1] };
+  const number = (name) => Number(new RegExp(`\\b${name} = ([\\d.]+)f`).exec(kitDrawnCs)[1]);
+  const bright = (all, by) => all.map((v, i) => (i % 4 === 3 ? v * by : v));
+  return {
+    _KitRooms: rooms.count, _KitPanes: 1, _KitIndoorShades: [...shades, number('DeepestSky')],
+    _KitIndoorReach: ['DoorReach', 'FireReach', 'LampReach', 'DoorLight'].map(number), _KitHearthGlow: [...['GlowReach', 'GlowShare', 'GlowMost'].map(number), 0],
+    _KitRoomAt: rooms.at, _KitRoomSize: rooms.size, _KitRoomDoor: rooms.door, _KitRoomDoorTwo: rooms.doorTwo, _KitRoomPane: rooms.panes,
+    _KitRoomFire: rooms.fire.map((v, i) => (i % 4 === 3 ? Math.min(v, v ? o.fire ?? IndoorDay : 0) : v)), _KitRoomLamp: bright(rooms.lamp, o.candle ?? 0),
+  };
+}
 
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
   if (f.name === 'bin' || f.name === 'obj' || f.name === 'build') return most;
@@ -60,7 +73,7 @@ function meshesOf(t, o, folder) {
     run(t.dotnet, ['build', join(here, 'Meshes'), '-c', 'Release', '-o', join(build, 'kitmeshes')], t.env);
     writeFileSync(dll, readFileSync(dll));
   }
-  if (o.scene) return void run(t.dotnet, [dll, folder, `scene:${o.place}`, o.eye.join(','), o.at.join(','), o.reach, ...o.figures.map((f) => f.join(','))], t.env);
+  if (o.scene) return void run(t.dotnet, [dll, folder, `scene:${o.place}`, o.eye.join(','), o.at.join(','), o.reach, ...Object.entries(o.within).map(([k, v]) => `${k}=${v}`), ...o.figures.map((f) => f.join(','))], t.env);
   run(t.dotnet, [dll, folder, o.place, o.kind, o.furniture ? 'furniture' : 'type', o.seed, o.count, o.variants ?? '-'], t.env);
 }
 
@@ -148,8 +161,8 @@ function drawn(o, folder) {
       draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: !skin.twoSided && material.cull && skin.painting !== 'straw' },
       base: painted?.name ?? 'white',
       wet: skin.look === 'water',
-      lamp: skin.look.endsWith(' glow'),
-      globals: { _BaseColor: [...own, 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith(' glow') ? own.map((c) => c * (o.lamps ?? 0) * (skin.look === 'lamp glow' ? 1 : 0.07)) : [0, 0, 0] },
+      lamp: skin.look.endsWith(' glow') && skin.look !== 'fire glow',
+      globals: { _BaseColor: [...own, 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look === 'fire glow' ? own.map((c) => c * 1.7) : skin.look.endsWith(' glow') ? own.map((c) => c * (o.lamps ?? 0) * (skin.look === 'lamp glow' ? 1 : 0.07)) : [0, 0, 0] },
     };
   }));
   for (const p of Object.values(paintings)) texture(p.name, p, 'repeat', p.name === 'straw' ? 'nearest' : 'linear');
@@ -169,9 +182,10 @@ function drawn(o, folder) {
   seq.lines.push('mesh kit vertices.bin triangles.bin', 'mesh stage stage-vertices.bin stage-triangles.bin');
 
   const steady = {
-    _BaseMap_ST: [1, 1, 0, 0], _Surface: 0, _PatchOn: 0, _PatchCells: [1, 1, 1, 0], _KitGroundOn: 0, _KitRooms: 0, _KitIndoorShades: [...kit.indoorShades, 0],
+    _BaseMap_ST: [1, 1, 0, 0], _Surface: 0, _PatchOn: 0, _PatchCells: [1, 1, 1, 0], _KitGroundOn: 0, _KitRooms: 0, _KitPanes: 0, _KitIndoorShades: [...kit.indoorShades, 0],
     _BenchSunWay: [...sun, 0], _BenchSunLight: [...light.sunColour.map((c) => linear(c) * light.sunStrength), Sun],
     _BenchSkyMean: sky.mean, _BenchSkyRise: sky.rise, _BenchSkyBend: sky.bend, _BenchEmission: [0, 0, 0],
+    ...indoors(kit.scene?.rooms, o, kit.indoorShades, readFileSync(join(boat, 'Scripts/Kit/Drawn/KitDrawn.cs'), 'utf8')),
     _BenchOcclusion: [o.occlusion ? 1 : 0, 0.25, 0, 0], _BenchReach: [0.8, 0.4, 0, 0], ...o.sets,
   };
   const shadows = kit.things.map((thing, i) => {
@@ -290,6 +304,7 @@ const usage = `usage, from the repository's root:
        [--eye x,y,z --at x,y,z] [--sun high,from] [--sun-strength 1.6] [--sun-colour r,g,b] [--sky r,g,b] [--side r,g,b]
        [--ground r,g,b] [--behind r,g,b] [--set _Name=a,b,c] [--keep]
   node tools/kit-bench/bench.mjs scene <settlement key> <name> <folder> --eye x,up,z --at x,up,z [--figure x,z[,up] ...] [--reach metres]
+       [--in <a building's name>: eye, at and figures in its own frame] [--whole metres] [--cut metres: nothing higher over each floor] [--rock degrees: the rafts] [--fire 0.9] [--candle 0]
        [--zenith r,g,b] [--haze metres] [--lamps brightness] [--size] [--fov] [--sun] and the rest of the light: a whole settlement on its ground (x, z the ground's metres, up from the ground or water)
   node tools/kit-bench/bench.mjs beside <ours.png> <kept picture> <out.png> [--part left,top,right,bottom] [--kept-part left,top,right,bottom]
        (the parts as shares of each picture, 0 to 1)`;
@@ -309,11 +324,20 @@ export function sceneOptions(args) {
   let lamps = 0;
   const l = rest.indexOf('--lamps');
   if (l >= 0) lamps = Number(rest.splice(l, 2)[1]);
+  const within = {}, burning = {};
+  for (const name of ['in', 'whole', 'cut', 'rock']) {
+    const i = rest.indexOf(`--${name}`);
+    if (i >= 0) within[name] = rest.splice(i, 2)[1];
+  }
+  for (const name of ['fire', 'candle']) {
+    const i = rest.indexOf(`--${name}`);
+    if (i >= 0) burning[name] = Number(rest.splice(i, 2)[1]);
+  }
   if (!(lamps >= 0) || zenith && (zenith.length !== 3 || zenith.some((n) => !Number.isFinite(n))) || !(haze >= 0)) throw new Error(usage);
   if (rest.length < 3 || figures.some((f) => f.length < 2 || f.length > 3 || f.some((n) => !Number.isFinite(n))) || !(reach > 0)) throw new Error(usage);
   const o = options([rest[0], rest[1], rest[2], ...rest.slice(3)]);
   if (!o.eye) throw new Error('a scene needs --eye x,up,z and --at x,up,z (up from the ground or the water)');
-  return { ...o, scene: true, figures, reach, zenith, haze, lamps };
+  return { ...o, scene: true, figures, reach, zenith, haze, lamps, within, ...burning };
 }
 
 export function options(args) {

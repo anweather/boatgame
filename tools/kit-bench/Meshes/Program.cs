@@ -1,4 +1,4 @@
-// The kit bench's meshes: a building kind's recipes made by the game's own plain code (KitBuildings, KitBlueprints, SettlementGrounds, KitMesh) and written as raw vertices and triangles with each skin's look, colour, paint and rendering layers, as KitDrawn (Unity's half) hands them to the kit's shader; the paintings made at run time (the plait, the checker, the straw's palette) beside them. Usage: kitmeshes <folder> scene:<key> <eye x,up,z> <at x,up,z> <reach> [<a figure x,z[,up]> ...], a whole settlement from an eye in it (Scene.cs), or kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->.
+// The kit bench's meshes: a building kind's recipes made by the game's own plain code (KitBuildings, KitBlueprints, SettlementGrounds, KitMesh) and written as raw vertices and triangles with each skin's look, colour, paint and rendering layers, as KitDrawn (Unity's half) hands them to the kit's shader; the paintings made at run time (the plait, the checker, the straw's palette) beside them. Usage: kitmeshes <folder> scene:<key> <eye x,up,z> <at x,up,z> <reach> [in=<a building's name>] [whole=<metres>] [cut=<metres>] [rock=<degrees>] [<a figure x,z[,up]> ...], a whole settlement from an eye in it (Scene.cs; with in= the eye, the look and the figures are in that building's own frame, x along its front, up from its floor, z back), or kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -23,7 +23,7 @@ public static class Program
 
     public static int Main(string[] args)
     {
-        if (args.Length > 1 && args[1].StartsWith(ScenePrefix)) return Scened(args[0], args[1].Substring(ScenePrefix.Length), args.Skip(2).Select(v => v.Split(',').Select(n => float.Parse(n, CultureInfo.InvariantCulture)).ToArray()).ToArray());
+        if (args.Length > 1 && args[1].StartsWith(ScenePrefix)) return Scened(args[0], args[1].Substring(ScenePrefix.Length), args.Skip(2).Where(v => !v.Contains('=')).Select(v => v.Split(',').Select(Number).ToArray()).ToArray(), args.Skip(2).Where(v => v.Contains('=')).ToDictionary(v => v.Split('=')[0], v => v.Split('=')[1]));
         if (args.Length != 7)
         {
             Console.Error.WriteLine("kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->");
@@ -45,7 +45,9 @@ public static class Program
         return 0;
     }
 
-    static int Scened(string folder, string key, float[][] given)
+    static float Number(string n) => float.Parse(n, CultureInfo.InvariantCulture);
+
+    static int Scened(string folder, string key, float[][] given, Dictionary<string, string> set)
     {
         if (!TestGroundVillages.Keys.Contains(key))
         {
@@ -53,13 +55,20 @@ public static class Program
             return 1;
         }
         float[] eye = given[0], at = given[1];
-        var scene = new Scene(key, new Vector2(eye[0], eye[2]), new Vector2(at[0], at[2]), given[2][0]);
+        string named = set.GetValueOrDefault("in");
+        float Set(string what, float or) => set.TryGetValue(what, out var v) ? Number(v) : or;
+        var scene = new Scene(key, new Vector3(eye[0], eye[1], eye[2]), new Vector3(at[0], at[1], at[2]), given[2][0], named, Set("whole", 75f), Set("cut", float.NaN), Set("rock", 0f));
         Directory.CreateDirectory(folder);
-        float[] Stood(float[] p) => new[] { p[0], scene.FloorAt(p[0], p[2]) + p[1], p[2] };
-        Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new
+        float[] Stood(float[] p)
+        {
+            if (named == null) return new[] { p[0], scene.FloorAt(p[0], p[2]) + p[1], p[2] };
+            var w = scene.In(new Vector3(p[0], p[1], p[2]));
+            return new[] { w.x, w.y, w.z };
+        }
+        Write(folder, scene.built.Select((m, i) => new Thing { what = i < 2 ? "near" : i == 2 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new
         {
             eye = Stood(eye), at = Stood(at), water = scene.WaterLevel, lo = new[] { scene.lo.x, scene.lo.y, scene.lo.z }, hi = new[] { scene.hi.x, scene.hi.y, scene.hi.z },
-            figures = given.Skip(3).Select(f => new[] { f[0], scene.FloorAt(f[0], f[1]) + (f.Length > 2 ? f[2] : 0f), f[1] }).ToArray(),
+            figures = given.Skip(3).Select(f => Stood(new[] { f[0], f.Length > 2 ? f[2] : 0f, f[1] })).ToArray(), rooms = scene.Indoors,
         });
         return 0;
     }

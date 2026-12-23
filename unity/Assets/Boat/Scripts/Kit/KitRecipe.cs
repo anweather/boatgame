@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its door leaves (C62, KitLeaf: each settled on its jamb the first time they are asked for), its rooms (C59: the floor a person stands on inside, walled or open, each reached from a door by its threshold), what is drawn of them only near (within: the floor, the hanging) and, for a kind no one enters, why (shut); its doors on the street side, where one sits or lies, its window parts where its light shows at night (F53, windows: CityWindows) and its glows (F55, glows: a lived-in house's light through its kelp sides, a hut's smoke hole), and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity.
+// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its door leaves (C62, KitLeaf: each settled on its jamb the first time they are asked for), its rooms (C59: the floor a person stands on inside, walled or open, each reached from a door by its threshold), what is drawn of them only near (within: the floor, the hanging) and, for a kind no one enters, why (shut); its doors on the street side, where one sits or lies, its window parts where its light shows at night (F53, windows: CityWindows) and its glows (F55, glows: a lived-in house's light through its kelp sides, a hut's smoke hole), the house's seeded variety, and the volumes lit from within (lits, KitLit: a room or a loft as a box with its doorways, windows, hearth and lamp, as World's IndoorLight wants them, the box handed over Out wider so a wall's own face lies in it, its fire never brighter than fireMost). Unity's kit draws what it lists; the recipe knows nothing of Unity.
 public readonly struct KitDoor
 {
     public readonly Vector3 at;
@@ -34,6 +34,23 @@ public readonly struct KitRoom
     public Vector3 Middle => new Vector3((lo.x + hi.x) * 0.5f, lo.y, (lo.z + hi.z) * 0.5f);
 
     public bool Holds(float x, float z, float slack = 0f) => x >= lo.x - slack && x <= hi.x + slack && z >= lo.z - slack && z <= hi.z + slack;
+}
+
+public sealed class KitLit
+{
+    public readonly Vector3 lo, hi;
+    public const float Out = 0.08f;
+    public Vector3? door, doorTwo, fire, lamp;
+    public float fireMost = float.MaxValue;
+    public readonly List<Vector4> panes = new();
+
+    public KitLit(Vector3 lo, Vector3 hi)
+    {
+        this.lo = lo;
+        this.hi = hi;
+    }
+
+    public bool Holds(Vector3 p, float slack = 0f) => p.x >= lo.x - slack && p.x <= hi.x + slack && p.y >= lo.y - slack && p.y <= hi.y + slack && p.z >= lo.z - slack && p.z <= hi.z + slack;
 }
 
 public sealed class KitHinge
@@ -134,6 +151,7 @@ public sealed class KitRecipe
     public float waterline = -1f;
     public KitHinge hinge;
     public Vector3 shipLo, shipHi;
+    public Vector3? fire;
 
     public bool HoldsShip => shipHi.z > shipLo.z;
 
@@ -151,6 +169,7 @@ public sealed class KitRecipe
     public readonly List<KitSolid> near = new(), block = new(), inside = new(), within = new(), windows = new(), glows = new();
     public readonly List<GabledThatch.Laid> thatches = new();
     public readonly List<KitRoom> rooms = new(), thresholds = new();
+    public readonly List<KitLit> lits = new();
     readonly List<KitLeaf> leaves = new();
     readonly List<KitLeaf.Choice> choices = new();
 
@@ -288,6 +307,7 @@ public sealed class KitRecipe
         foreach (var s in within) r.within.Add(s.Looked(look(s.look)));
         r.rooms.AddRange(rooms);
         r.thresholds.AddRange(thresholds);
+        r.lits.AddRange(lits);
         foreach (var l in Leaves) r.leaves.Add(l.Looked(look));
         r.doorways = doorways;
         r.shut = shut;
