@@ -55,7 +55,7 @@ export function drawn(t, plan, run, moments) {
   return moments.map((_, n) => seq.read(`toned${n}.f32`));
 }
 
-const fromTheSea = ['_HazeGrey', '_Air', '_FogLook', '_StormMurk', '_RaysFaded', '_WorldShape', '_GreenFlash'];
+const fromTheSea = ['_HazeGrey', '_Air', '_AirAloft', '_FogLook', '_StormMurk', '_RaysFaded', '_WorldShape', '_GreenFlash'];
 
 function namedApart(seq, tag, lay) {
   const before = seq.lines, known = seq.known, targets = new Set();

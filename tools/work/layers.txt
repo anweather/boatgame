@@ -100,6 +100,7 @@ Scripts/Sky/CloudRim.cs                      sky
 Scripts/Sky/CloudSea.cs                      sky
 Scripts/Sky/CloudsLight.cs                   sky
 Scripts/Sky/MoonSilver.cs                    sky
+Scripts/Sky/FogAloft.cs                      sky
 Scripts/Sky/FogDrifts.cs                     sky
 Scripts/Sky/SkyDeep.cs                       sky
 Scripts/Sky/SkyLooks.cs                      sky

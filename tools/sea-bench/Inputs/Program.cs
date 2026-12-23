@@ -651,7 +651,7 @@ public static class SeaInputs
         var bank = forced || held.IsStorm || double.IsPositiveInfinity(first.until) ? default : Fog.At(seed, at, weatherNow, pace);
         float see = Fog.SeeFar(bank, pace), thick = Mathf.Clamp(pace[Fog.FogSee], 1f, Fog.Clear);
         float share = Mathf.Clamp01(Mathf.Log(Fog.Clear / Mathf.Clamp(see, thick, Fog.Clear)) / Mathf.Log(Fog.Clear / thick));
-        float look = Mathf.Pow(share, WeatherHereNow.FogShapeOfLook), fogSeen = Fog.DrawnSee(look, WeatherHereNow.FogTold / Air.Clear, thick);
+        float look = given.ContainsKey("fog") ? Number("fog", 0f) : Mathf.Pow(share, WeatherHereNow.FogShapeOfLook), fogSeen = Fog.DrawnSee(look, WeatherHereNow.FogTold / Air.Clear, thick);
         float density = look > 0f ? WeatherHereNow.FogTold / fogSeen : 0f, depth = WeatherHereNow.SkyDepthInFog * look * look * look;
         float throughFog = Mathf.Exp(-depth / Mathf.Max(sun.y, WeatherHereNow.SunLowest));
         var horizon = new Color(h[0].GetSingle(), h[1].GetSingle(), h[2].GetSingle()).gamma;
@@ -662,6 +662,11 @@ public static class SeaInputs
         var air = Air.Of(Air.Clear, here.Dark, here.rainSheet, here.humidity, density, look, depth, murk, fogColour).ClearNear(Sky.ClearNearest * grade);
         Global("_Air", air.Shaders);
         Global("_FogLook", air.FogLook);
+        var litBy = sky.GetProperty("_SunDirection");
+        var litFrom = new Vector3(litBy[0].GetSingle(), litBy[1].GetSingle(), litBy[2].GetSingle());
+        var line = Vector3.zero;
+        for (int i = 0; i < 8; i++) line += Atmosphere.Sky(new Vector3(Mathf.Cos(i * Mathf.PI / 4f), 0.035f, Mathf.Sin(i * Mathf.PI / 4f)).normalized, litFrom) / 8f;
+        Global("_AirAloft", FogAloft.Of(sky.GetProperty("_FogDrifts")[0].GetSingle(), air.Added, line, FogAloft.Over(litFrom, line, SkyDeep.Powers(SkyDeep.Strength(Array.Empty<string>()), litFrom.y)), Mathf.Max(Mathf.Max(seen.overcast, seen.stratus), Mathf.Max(seen.Dark, seen.rainSheet))));
         Global("_StormMurk", murk);
         Global("_StormGrade", grade);
         Global("_RaysFaded", 1f - air.RaysCaught);

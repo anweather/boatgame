@@ -165,7 +165,7 @@ function setsOfTheSky(reflects, sets) {
 
 export function behindOf(t, reflects, spv, v, sky, sea, skyFolder, folder) {
   const sets = setsOfTheSky(reflects, v.sets);
-  const skyOnly = Object.fromEntries(['_HazeGrey', '_Air', '_FogLook', '_StormMurk', '_RaysFaded', '_WorldShape', '_GreenFlash'].map((k) => [k, sea.globals[k]]));
+  const skyOnly = Object.fromEntries(['_HazeGrey', '_Air', '_AirAloft', '_FogLook', '_StormMurk', '_RaysFaded', '_WorldShape', '_GreenFlash'].map((k) => [k, sea.globals[k]]));
   const base = { ...sky.globals, ...skyOnly };
   const cam = camera({ yaw: v.yaw, pitch: v.pitch, fov: v.fov, width: v.width, height: v.height });
   const key = createHash('sha1').update(JSON.stringify([base, 'stars kept out of the probe by the moon', cam, v.width, v.height, v.frames, v.looks, v.shadeKept, sets, compiledHash(spv, [...skyPrograms.filter((n) => reflects[n]), 'behind', 'probe'].map((n) => `${n}.frag.spv`))])).digest('hex').slice(0, 16);
@@ -470,7 +470,7 @@ export function options(args) {
   const sets = {};
   for (let s = value('set'); s; s = value('set')) sets[s.split('=')[0]] = s.split('=')[1].split(',').map(Number);
   const more = {};
-  for (const n of ['breeze', 'wind-to', 'foam-seconds', 'foam-step', 'torn', 'drifted', 'detail', 'glow', 'thick', 'boat', 'aboard', 'oar', 'bed', 'wake-steps', 'spray', 'depth', 'since-up', 'clear', 'teal', 'wet-seconds']) {
+  for (const n of ['breeze', 'wind-to', 'foam-seconds', 'foam-step', 'torn', 'drifted', 'detail', 'glow', 'thick', 'boat', 'aboard', 'oar', 'bed', 'wake-steps', 'spray', 'depth', 'since-up', 'clear', 'teal', 'wet-seconds', 'fog']) {
     const x = value(n);
     if (x !== undefined) more[n] = x;
   }

@@ -9,6 +9,7 @@ public struct Air
     public Color colour;
     public FarHaze far;
     public bool under;
+    public Vector4 aloft;
     public Color underColour;
     public float underDensity, underFades;
 
@@ -107,6 +108,15 @@ public struct Air
         a.far = ring;
         return a;
     }
+
+    public Air Lying(Vector4 aloft)
+    {
+        var a = this;
+        a.aloft = aloft;
+        return a;
+    }
+
+    public Vector4 Aloft => under ? Vector4.zero : aloft;
 
     public Air Under(Color water, float density, float fades = 0f)
     {

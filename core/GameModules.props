@@ -860,6 +860,7 @@
     <GameModuleFile Include="$(Game)Sky/CloudSea.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudsLight.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Fog.cs"                                           Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/FogAloft.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FogDrifts.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FogWallLook.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ForestCap.cs"                                     Module="sky" />

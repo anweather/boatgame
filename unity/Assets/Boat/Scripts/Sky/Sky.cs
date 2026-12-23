@@ -211,7 +211,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     Color sunBase = Color.white;
     bool sunBaseKept;
     float nextAir = -1f, airHour = float.NaN;
-    Vector3 horizonLight, ambientTopLight, ambientBottomLight, horizonMean;
+    Vector3 horizonLight, ambientTopLight, ambientBottomLight, horizonMean, aloftMean;
 
     public static float DeepStrength = SkyDeep.Strength(CommandLine.Given);
     public static float GoldStrength = CloudGold.Strength(CommandLine.Given);
@@ -642,6 +642,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
     }
 
+    static float Lid(WeatherCells.Local l) => Mathf.Max(Mathf.Max(l.overcast, l.stratus), Mathf.Max(l.Dark, l.rainSheet));
+
     static string LooksAsked => SkyLooks.Drawn(CloudFluff.Strength, GoldStrength, RimStrength, CloudSea.Strength, CirrusCombed.On, AfterglowStrength, MoonSilverStrength, FogDriftsStrength);
 
     static bool DuskSteady => SunsDisc.Steady(Pace.Settings.Sun.On, LooksAsked, SunsetBlueStrength);
@@ -678,6 +680,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             foreach (float up in new[] { 0.35f, 0.7f, 1.8f })
                 topSum += SkyDeep.Deepened(Atmosphere.Sky(new Vector3(Mathf.Cos(a), up, Mathf.Sin(a)).normalized, dir), horizonMean, deep);
         }
+        aloftMean = FogAloft.Over(dir, horizonMean, deep);
         if (noonHorizon < 0f) noonHorizon = Luminance(Atmosphere.Sky(new Vector3(1f, 0.035f, 0f).normalized, SunDirection(12f, DefaultLatitude)));
         adapt = Mathf.Clamp(Mathf.Sqrt(noonHorizon / Mathf.Max(Luminance(horizonSum / 8f), 1e-6f)), 1f, 8f);
         s *= adapt;
@@ -708,7 +711,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         SetV(SkyHereId, new Vector4(hereLook.z, Mathf.Clamp01(Mathf.Max(Here.Dark, Here.Seen.rainSheet) / WetDeckHazeFull), 0f, 0f));
         if (!Far.IsDrawn) Far.Fill(horizonLight);
         var mean = Far.Mean;
-        AirHere = AirHere.Hazed(new Color(mean.x, mean.y, mean.z).gamma, Far);
+        AirHere = AirHere.Hazed(new Color(mean.x, mean.y, mean.z).gamma, Far).Lying(FogAloft.Of(FogDriftsStrength, FogAdded, horizonMean, aloftMean, Lid(Here.Seen)));
     }
 
     void SetF(int id, float v)
