@@ -82,8 +82,9 @@ public static class Scene
         Paint("_Reef", new Color(0.42f, 0.33f, 0.24f));
         Global("_Wet", p.wet);
         Global("_Columns", p.columns);
-        Global("_LitterShare", p.litterShare);
         bool own = IslandPlantsStep.Plants(plan);
+        Global("_WaysWorn", own ? 1f : 0f);
+        Global("_LitterShare", p.litterShare);
         Global("_GrassLook", p.grassTall * (own ? PlantRules.GrassTall(plan.planted.biome) : 1f), p.grassCover, own ? 1f : 0f, 0f);
         var lichen = FloraPalette.Of(FloraKind.Lichen);
         Plain("_Lichen", lichen.mid);

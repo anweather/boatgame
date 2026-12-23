@@ -133,6 +133,7 @@
     <GameModuleFile Include="$(Game)LandPlan/VillageGroundMap.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WeatherSteering.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WithinReach.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/WoodVoices.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)ValleyChem/CellWarmth.cs"                            Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/GrassByHour.cs"                           Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/GrassWater.cs"                            Module="valleychem" />
@@ -876,6 +877,7 @@
     <GameModuleFile Include="$(Game)Sound/RecordedPieces.cs"                             Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SeaRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SurfHeard.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/WoodRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WorldRecipes.cs"                               Module="sound" />
     <GameModuleFile Include="$(Game)Net/Domains.cs"                                      Module="net" />
     <GameModuleFile Include="$(Game)Net/HandoverEase.cs"                                 Module="net" />

@@ -74,7 +74,7 @@ public sealed class IslandPlan
     Vector2 noiseAt;
     IslandPlan of;
     public IMadeGround made;
-    public PlantedIsland planted;
+    public PlantedIsland planted { get; set; }
     public System.Func<Vector2, bool> bare;
     public static System.Func<IslandPlan, Vector2, float, float> VillageWorks;
     public static System.Func<IslandPlan, VillageGroundMap> VillageGroundOf;

@@ -1,4 +1,4 @@
-// The inputs of the ashore bench: a made island raised by the game's own raising steps (their made halves, in the core), and what is before each eye on it: the ground's and the rocks' corners as the game's meshes hold them, the maps its shaders read, the grass's patch round the eye, and where every plant in view stands, each at the level its distance shows. Usage: ashorelaid find <seeds> | lay <folder> <seed> <key> <eyes> [options]; tools/ashore-bench/README.md.
+// The inputs of the ashore bench: a made island raised by the game's own raising steps (their made halves, in the core), and what is before each eye on it: the ground's and the rocks' corners as the game's meshes hold them, the maps its shaders read, the grass's patch round the eye, and where every plant in view stands, each at the level its distance shows. Usage: ashorelaid find <seeds> | lay <folder> <seed> <key> <eyes> [options] | home <seed> | counts <seed>:<key> ... (today and planted: things standing, then the dearest triangles near, middle, far and all of five eyes); tools/ashore-bench/README.md.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -19,6 +19,12 @@ public static class Program
         if (args[0] == "home")
         {
             Costs.HomeSaid(int.Parse(args[1]));
+            return 0;
+        }
+        if (args[0] == "counts")
+        {
+            foreach (string one in args.Skip(1))
+                foreach (bool plants in new[] { false, true }) Costs.IslandSaid(int.Parse(one.Split(':')[0]), int.Parse(one.Split(':')[1]), plants);
             return 0;
         }
         var folder = args[1];

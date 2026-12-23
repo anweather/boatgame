@@ -60,6 +60,33 @@ public static class Costs
         return (sums[best, 0], sums[best, 1], sums[best, 2]);
     }
 
+    public static void IslandSaid(int seed, int key, bool plants)
+    {
+        IslandPlantsSwitch.On = plants;
+        MadeIslands.Stop();
+        var source = MadeIslands.Use();
+        source.Only = key;
+        var placed = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == key);
+        var into = new List<IslandPlan>();
+        source.In(seed, placed.i, placed.j, into);
+        var island = new RaisedIsland(into[0], seed);
+        foreach (var step in RaisingStep.ByMake) step.Make(island);
+        var ground = (MadeGround)into[0].made;
+        var growth = IslandGrowth.For(ground.shape, source.SitesOf(seed, key), seed, GroundLayers.WeatherFrom(seed), ground);
+        var stands = Stands.Today(island);
+        var eyes = new Eyes(into[0], growth, island, stands);
+        var most = new float[4];
+        foreach (string eye in new[] { "landing", "in100", "wood", "top", "far" })
+        {
+            var c = At(stands, eyes.Of(eye).eye, 60f, 16f / 9f);
+            most[0] = Mathf.Max(most[0], c.near);
+            most[1] = Mathf.Max(most[1], c.middle);
+            most[2] = Mathf.Max(most[2], c.far);
+            most[3] = Mathf.Max(most[3], c.near + c.middle + c.far);
+        }
+        Console.WriteLine($"{placed.recipe.biome.id}\t{(plants ? "planted" : "today")}\t{stands.Sum(s => s.places.Count)}\t{most[0] / 1000f:0}k\t{most[1] / 1000f:0}k\t{most[2] / 1000f:0}k\t{most[3] / 1000f:0}k");
+    }
+
     public static void HomeSaid(int seed)
     {
         var stands = Home(seed, out var plan, out var island);

@@ -8,6 +8,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
     {
         public IslandPlanting planting;
         public IslandPlantStand.Laid laid;
+        public WoodVoices wood;
     }
 
     public const float RockRoom = 0.42f;
@@ -36,6 +37,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
         var shade = PalmGroves.Shade(palms);
         shade.AddRange(g.planting.shade);
         if (shade.Count > 0) island.shade = PalmPlan.Map(shade);
+        g.wood = WoodVoices.From(g.planting.pieces);
         g.laid = IslandPlantStand.Lay(g.planting.pieces);
         IslandPlantStand.Prepare(g.planting.pieces);
     }

@@ -69,7 +69,7 @@ public static partial class IslandPlantShapes
         _ => Carpet,
     };
 
-    public static float ReachOf(IslandPlant k) => LevelsOf(k).far >= Tree.far ? 7f : LevelsOf(k).far >= Small.far ? 4f : 2.5f;
+    public static float ReachOf(IslandPlant k) => LevelsOf(k).far >= Tree.far ? 12f : LevelsOf(k).far >= Small.far ? 5f : 3f;
 
     public static int ShapesOf(IslandPlant k) => k switch
     {

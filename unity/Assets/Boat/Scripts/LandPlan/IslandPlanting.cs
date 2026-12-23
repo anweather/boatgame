@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// An ordinary island planted (#202), from its raised grid, its made ground and its kind's rules (PlantRules), as plain sums of its seed for the island's worker: first what each place is like on an 8 m grid (how sheltered from the weather, how far in a hollow, how near water), then rule by rule, the trees first: each try kept in its own slot across the cores and then taken in order where it has room, so the same island on every machine; the trees' shade is worked out before what grows under them. Nothing stands on a way, a landing, a site, a cliff, a rock or in water.
+// An ordinary island planted (#202), from its raised grid, its made ground and its kind's rules (PlantRules), as plain sums of its seed for the island's worker: first what each place is like on an 8 m grid (how sheltered from the weather, how far in a hollow, how near water), then rule by rule, the trees first: each try kept in its own slot across the cores and then taken in order where it has room, so the same island on every machine; the trees' shade is worked out before what grows under them. A bank too steep to call land but drawn green (GreenBank) takes only the kinds whose rule climbs that far. Nothing stands on a way, a landing, a site, a bare cliff, a rock or in water.
 public sealed class IslandPlanting
 {
-    public const float Coarse = 8f, ShadeCell = 4f, Lowest = 0.7f, Deepest = -1.2f, RoomCell = 6f, BeforeWay = 0.15f, CarpetWithin = 0.6f;
+    public const float Coarse = 8f, ShadeCell = 4f, Lowest = 0.7f, Deepest = -1.2f, RoomCell = 6f, BeforeWay = 0.15f, CarpetWithin = 0.6f, GreenBank = 1.3f;
     public const int ShelterLooks = 6;
 
     public readonly List<PlantedPiece> pieces = new();
@@ -83,7 +83,7 @@ public sealed class IslandPlanting
                 float round = 0f;
                 for (int k = 0; k < 8; k++) round += Mathf.Max(Height(p + new Vector2(Mathf.Cos(k * 0.7854f), Mathf.Sin(k * 0.7854f)) * 18f), 0f);
                 hollow[j * m + i] = Mathf.Clamp((round / 8f - h) / 3f, -1f, 1f);
-                if (MadeLooks.Water(made.GroundAt(p))) wet[j * m + i] = 1f;
+                if (MadeLooks.Water(made.GroundAt(p)) || MadeLooks.Water(made.UnderAt(p, out _))) wet[j * m + i] = 1f;
             }
         });
         for (int turn = 0; turn < 2; turn++)
@@ -116,6 +116,7 @@ public sealed class IslandPlanting
         made.Shape(p, out _, out _, out at.ashore);
         at.look = made.GroundAt(p);
         at.high = Mathf.Clamp01(at.height / planted.peak);
+        if (at.look == MadeLook.Cliff && at.slope < GreenBank) at.look = made.UnderAt(p, out _);
         float shelter = Read(sheltered, m, Coarse, half, p);
         at.sheltered = PlantFields.Step(0.02f, 0.2f, shelter);
         at.exposed = Mathf.Clamp01(PlantFields.Step(0.02f, -0.12f, shelter) * 0.7f + 0.5f * PlantFields.Step(0.55f, 1f, at.high));

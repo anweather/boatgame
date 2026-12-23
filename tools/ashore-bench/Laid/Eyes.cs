@@ -171,6 +171,14 @@ public sealed class Eyes
                 }
                 return Standing(trail.view, away * 100f);
             }
+            case "road":
+            {
+                var roads = plan.planted?.lines.Where(l => l.half > PlantedIsland.TroddenHalf && (l.b - l.a).magnitude > 1f).ToList();
+                if (roads == null || roads.Count == 0) return Of("in100");
+                var on = roads.Where(l => plan.made.GroundAt(l.a + new Vector2((l.b - l.a).y, (l.a - l.b).x).normalized * (l.half + 4f)) != MadeLook.Beach).DefaultIfEmpty(roads[0]).OrderBy(l => Mathf.Abs((l.a - trail.landing).magnitude - 160f)).First();
+                var along = (on.b - on.a).normalized;
+                return (new Vector3(on.a.x, Ground(on.a) + Up, on.a.y), new Vector3(on.a.x + along.x * 14f, Ground(on.a + along * 14f) + 0.8f, on.a.y + along.y * 14f));
+            }
             case "sea":
             {
                 var p = trail.landing + trail.landing.normalized * 180f;

@@ -36,6 +36,24 @@ public sealed partial class IslandPlantsStep : RaisingStep
         g.planting = null;
     }
 
+    public static WoodVoices WoodNear(Islands islands, Vector2 xz, out RaisedIsland on)
+    {
+        on = null;
+        WoodVoices nearest = null;
+        float best = float.MaxValue;
+        foreach (var b in islands.Raised)
+        {
+            if (b.owner == null) continue;
+            var wood = b.Of<Made>().wood;
+            float away = (xz - b.plan.centre).magnitude - b.plan.half * 1.5f;
+            if (wood == null || away > WoodVoices.HeardWithin || away >= best) continue;
+            best = away;
+            nearest = wood;
+            on = b;
+        }
+        return nearest;
+    }
+
     public override void Draw(RaisedIsland island, Camera eye)
     {
         if (!island.shown) return;
