@@ -70,7 +70,8 @@ public static class GiantRooms
         void Side(float side, float z, float reach, Action draw)
         {
             t.number++;
-            t.In(V(s.cx + side * (s.Least(z + from - reach, z + from + reach) - 0.05f), 0f, z + from), side < 0f ? 90f : -90f, draw);
+            float at = Mathf.Min(z + from, end - reach);
+            t.In(V(s.cx + side * (s.Least(at - reach, at + reach) - 0.05f), 0f, at), side < 0f ? 90f : -90f, draw);
         }
         void Back(Action draw)
         {
