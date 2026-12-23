@@ -196,11 +196,12 @@ public class SaveGameTests
         if (version >= 24) n.Add("islandsSeed", 13).Add("cityLaid", true);
         if (version >= 25) n.Add("homeGrown", true);
         if (version >= 26) n.Add("ice", IceText);
-        if (version >= 27) n.Add("freakWaves", new object[] { version >= 33 ? new Node().Add("boat", "Ship").Add("at", FreakMet).Add("stormed", FreakStormed) : new Node().Add("boat", "Ship").Add("at", FreakMet) });
+        if (version >= 27) n.Add("freakWaves", new object[] { version >= 34 ? new Node().Add("boat", "Ship").Add("at", FreakMet).Add("stormed", FreakStormed).Add("sign", FreakSign) : version >= 33 ? new Node().Add("boat", "Ship").Add("at", FreakMet).Add("stormed", FreakStormed) : new Node().Add("boat", "Ship").Add("at", FreakMet) });
         if (version >= 28) n.Add("shipBattened", true);
         if (version >= 29) n.Add("shipHoled", ShipHoled);
         if (version >= 30) n.Add("canoeTiedTo", CanoeTiedTo).Add("canoeTieLength", CanoeTieLength).Add("canoeWater", CanoeWater).Add("canoeAnchorOut", CanoeAnchorOut).Add("canoeAnchorStone", V3(CanoeAnchorStone)).Add("canoeAnchorOnBed", true);
         if (version >= 32) n.Add("chafedLines", new object[] { new Node().Add("boat", "Ship").Add("mast", 1).Add("chafe", ChafeWorn).Add("parted", true).Add("knots", 2) });
+        if (version >= 34) n.Add("rogues", RoguesRunning);
         return Text(n);
     }
 
@@ -331,7 +332,7 @@ public class SaveGameTests
         }
         if (version >= 25) e.homeGrown = true;
         if (version >= 26) e.ice = IceText;
-        if (version >= 27) e.freakWaves = new List<FreakWaves.Met> { new FreakWaves.Met { boat = "Ship", at = FreakMet, stormed = version >= 33 ? FreakStormed : 0.0 } };
+        if (version >= 27) e.freakWaves = new List<FreakWaves.Met> { new FreakWaves.Met { boat = "Ship", at = FreakMet, stormed = version >= 33 ? FreakStormed : 0.0, sign = version >= 34 ? FreakSign : 0f } };
         if (version >= 28) e.shipBattened = true;
         if (version >= 29) e.shipHoled = ShipHoled;
         if (version >= 30)
@@ -344,6 +345,7 @@ public class SaveGameTests
             e.canoeAnchorOnBed = true;
         }
         if (version >= 32) e.chafedLines = new List<ChafeSaved> { new ChafeSaved { boat = "Ship", mast = 1, chafe = ChafeWorn, parted = true, knots = 2 } };
+        if (version >= 34) e.rogues = RoguesRunning;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -449,7 +451,8 @@ public class SaveGameTests
         Assert.IsTrue(again.canoeAnchorOnBed);
     }
 
-    const float ChafeWorn = 0.75f;
+    const float ChafeWorn = 0.75f, FreakSign = 1.25f;
+    const string RoguesRunning = "120.5 8.25 -40 0.6 0 0.8 24690 -31 2064385";
 
     [Test]
     public void TheChafedSheetsAreKeptAndAnOlderSavesAreAllWhole()

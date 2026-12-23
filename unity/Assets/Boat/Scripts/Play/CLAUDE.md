@@ -657,6 +657,9 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     `-chance-bag`); an older save's is 0 (`../Save/CLAUDE.md`).
   - 32: each boat's chafed sheets (B512, `chafedLines`, `ChafeSaved`: her name, the mast, the wear, parted, the knots), loaded
     by `ChafedSheets.Load` and sent to the crew; an older save's sheets are all whole.
+  - 33: when a chance moment waiting settles and each boat's time in a great storm (B490; `../Save/CLAUDE.md`).
+  - 34: the freak wave coming (#1582): the sign it was foretold by (`freakWaves[].sign`) and the rogue waves running in the
+    water (`rogues`), raised again after the load; an older save has none.
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat

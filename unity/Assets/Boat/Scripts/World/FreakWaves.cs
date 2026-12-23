@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-// A freak wave at a boat in a great storm (B292, D23; the wave seen coming, the user's ruling on B490): the keeper counts each crewed boat's time in a great storm (the sea's strength GreatFrom and up), and after an hour of it since her last (the first after a share of an hour fixed by the seed and her name) begins the world's big-sea chance moment for her and raises the storm's rogue at her at once, its trough and wall seen about a minute ahead (Meteors.Freak); the only chance is whether its crest breaks aboard or rolls under her, drawn SettlesBefore its peak, its odds the sea's strength over a great storm's, foretold when it begins (FreakFate) so every machine draws the crest's white the same and shows the end when it comes. Each boat's last wave and her storm time since are saved with the game, so a reload brings no second one inside the hour.
+// A freak wave at a boat in a great storm (B292, D23; the wave seen coming, the user's ruling on B490): the keeper counts each crewed boat's time in a great storm (the sea's strength GreatFrom and up), and after an hour of it since her last (the first after a share of an hour fixed by the seed and her name) begins the world's big-sea chance moment for her and raises the storm's rogue at her at once, its trough and wall seen about a minute ahead (Meteors.Freak); the only chance is whether its crest breaks aboard or rolls under her, drawn SettlesBefore its peak, its odds the sea's strength over a great storm's, foretold when it begins (FreakFate) so every machine draws the crest's white the same and shows the end when it comes. Each boat's last wave and her storm time since are saved with the game, so a reload brings no second one inside the hour; saved with them are the sign her waiting moment was foretold by, so it settles after a load as before it, and, through Running and RaiseAgain (the meteors' module fills them), the waves running in the water (#1582).
 public sealed class FreakWaves
 {
     public const double Hour = 3600.0;
@@ -17,6 +17,7 @@ public sealed class FreakWaves
         public string boat;
         public double at;
         public double stormed;
+        public float sign;
     }
 
     sealed class Kept
@@ -26,6 +27,9 @@ public sealed class FreakWaves
     }
 
     readonly Dictionary<string, Kept> kept = new();
+
+    public static Func<string> Running = () => "";
+    public static Action<string> RaiseAgain = _ => { };
 
     public static float Sign(float seaStrength) => seaStrength < GreatFrom ? 0f : seaStrength / GreatFrom;
 
@@ -109,7 +113,7 @@ public sealed class FreakWaves
     public List<Met> Saved()
     {
         var all = new List<Met>();
-        foreach (var kv in kept) all.Add(new Met { boat = kv.Key, at = kv.Value.at, stormed = kv.Value.stormed });
+        foreach (var kv in kept) all.Add(new Met { boat = kv.Key, at = kv.Value.at, stormed = kv.Value.stormed, sign = kv.Value.sign });
         return all;
     }
 
@@ -117,7 +121,7 @@ public sealed class FreakWaves
     {
         kept.Clear();
         if (saved == null) return;
-        foreach (var m in saved) if (!string.IsNullOrEmpty(m.boat)) kept[m.boat] = new Kept { at = m.at, stormed = m.stormed };
+        foreach (var m in saved) if (!string.IsNullOrEmpty(m.boat)) kept[m.boat] = new Kept { at = m.at, stormed = m.stormed, sign = m.sign };
     }
 }
 
