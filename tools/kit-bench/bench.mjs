@@ -1,5 +1,6 @@
 // A building kind pictured without Unity: its recipe made by the game's plain code (Meshes/), drawn by the kit's own shader (Kit.shader's forward and shadow passes as they stand) on a software Vulkan driver through the sky bench's host, under the city workbench's sun, sky and camera (WorkbenchPart.cs) and the game's tone curve: four sides, a corner at a person's height and a sheet of its variations; and a picture set beside a kept one. Usage: tools/kit-bench/README.md.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { execFile } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Sequence, run, tools } from '../sky-bench/bench.mjs';
@@ -11,8 +12,8 @@ const root = resolve(here, '../..');
 const boat = join(root, 'unity/Assets/Boat');
 const build = join(here, 'build');
 const kitShaders = join(boat, 'Scripts/Materials/Shaders');
-const ShadowSize = 4096, Sun = 1, Canopies = 40, Lamps = 72;
-const Glows = { 'cap.lantern': 0.5, 'cap.glowmoss': 0.36 };
+const ShadowSize = 4096, Sun = 1, Canopies = 40, Lamps = 72, Rooms = 8;
+const Glows = { 'cap.lantern': 0.5, 'cap.glowmoss': 0.36, 'kit.ember': 0.1 };
 
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
   if (f.name === 'bin' || f.name === 'obj' || f.name === 'build') return most;
@@ -52,13 +53,19 @@ function compiled(t) {
   return reflects;
 }
 
-function meshesOf(t, o, folder) {
+function meshesBuilt(t) {
   const dll = join(build, 'kitmeshes/kitmeshes.dll');
   const since = Math.max(newest(join(here, 'Meshes')), newest(join(boat, 'Scripts')), newest(join(root, 'core/World')), newest(join(root, 'core/Islands')));
   if (!existsSync(dll) || statSync(dll).mtimeMs < since) {
     run(t.dotnet, ['build', join(here, 'Meshes'), '-c', 'Release', '-o', join(build, 'kitmeshes')], t.env);
     writeFileSync(dll, readFileSync(dll));
   }
+  return dll;
+}
+
+function meshesOf(t, o, folder) {
+  const dll = meshesBuilt(t);
+  if (o.home) return void run(t.dotnet, [dll, folder, `home:${o.place}:${o.home}`, o.cut ?? 0], t.env);
   if (o.scene) return void run(t.dotnet, [dll, folder, `scene:${o.place}`, o.eye.join(','), o.at.join(','), `${o.reach},${o.whole ?? 75},${o.hour ?? 0}`, ...o.figures.map((f) => f.join(','))], t.env);
   run(t.dotnet, [dll, folder, o.place, o.kind, o.furniture ? 'furniture' : 'type', o.seed, o.count, o.variants ?? '-'], t.env);
 }
@@ -103,20 +110,35 @@ export function draw(o) {
   try {
     return drawn(o, folder);
   } finally {
-    if (o.keep) console.log(`kit-bench: the run is kept in ${folder}`);
+    if (o.shared) o.shared = folder;
+    else if (o.keep) console.log(`kit-bench: the run is kept in ${folder}`);
     else rmSync(folder, { recursive: true });
   }
+}
+
+function indoorsOf(rooms, o, light) {
+  const day = light.side.map((c, i) => linear(c) + 0.35 * linear(light.sky[i]) + 0.05 * linear(light.sunColour[i]) * light.sunStrength);
+  return rooms.flatMap((r, i) => [
+    ...r.windows.map((w) => ({ at: w.at, reach: 3 + 3 * w.size, room: i + 1, colour: w.colour.map((c, k) => (0.7 * linear(c) + 0.12) * day[k] * o.indoors[2] * 24 * w.size) })),
+    ...r.small.map((w) => ({ at: w.at, reach: 2 + 5 * w.size, room: i + 1, colour: w.colour.map((c) => (0.8 * linear(c) + 0.08) * o.indoors[3] * w.size * 9) })),
+  ]);
 }
 
 function shineOf(scene, o, light) {
   const near = [0, 1, 2].map((i) => scene.eye[i] + 0.3 * (scene.at[i] - scene.eye[i])), from = (p) => Math.hypot(...p.map((v, i) => v - near[i]));
   const caps = [...(scene.canopies ?? [])].sort((a, b) => from(a.slice(0, 3)) - a[3] - from(b.slice(0, 3)) + b[3]).slice(0, Canopies);
-  const lamps = o.lit ? [...(scene.lamps ?? [])].filter((l) => !(l.look in Glows) || l.size > 0).sort((a, b) => from(a.at) - 6 * a.size - from(b.at) + 6 * b.size).slice(0, Lamps) : [];
+  const rooms = (scene.rooms ?? []).slice(0, Rooms), inside = indoorsOf(rooms, o, light);
+  const lamps = o.lit ? [...(scene.lamps ?? [])].filter((l) => !(l.look in Glows) || l.size > 0).sort((a, b) => from(a.at) - 6 * a.size - from(b.at) + 6 * b.size).slice(0, Lamps - inside.length) : [];
   const high = light.high ?? light.behind, low = light.low ?? light.behind;
+  const none = [0, 0, 0, 0], four = (list) => (list.length ? list.flat() : none);
+  const door = (r, i) => (r.doors[i] ? [...r.doors[i], i ? 1 : 9] : none), burning = (at, k) => (at ? [...at, k] : none);
   return {
-    _BenchCanopies: caps.flat(), _BenchLamps: lamps.flatMap((l) => [...l.at, 4 + 7 * l.size]),
-    _BenchLampColours: lamps.flatMap((l) => [...l.colour.map((c) => (0.65 * linear(c) + 0.2) * o.lit * (0.35 + 1.5 * l.size) * (l.look === 'cap.glowmoss' ? 0.55 : 1.4)), 0]),
-    _BenchCounts: [caps.length, lamps.length, o.shade, 0], _BenchHaze: o.haze ? [...o.haze, 0, 0] : [0, 0, 0, 0],
+    _KitRoomAt: four(rooms.map((r) => r.at)), _KitRoomSize: four(rooms.map((r) => r.size)), _KitRoomDoor: four(rooms.map((r) => door(r, 0))), _KitRoomDoorTwo: four(rooms.map((r) => door(r, 1))),
+    _KitRoomFire: four(rooms.map((r) => burning(r.fire, o.indoors[0]))), _KitRoomLamp: four(rooms.map((r) => burning(r.lamp, o.indoors[1]))), _KitRooms: rooms.length,
+    _BenchRoomAt: four(rooms.map((r) => r.at)), _BenchRoomSize: four(rooms.map((r) => r.size)),
+    _BenchCanopies: caps.flat(), _BenchLamps: [...inside.flatMap((l) => [...l.at, l.reach]), ...lamps.flatMap((l) => [...l.at, 4 + 7 * l.size])],
+    _BenchLampColours: [...inside.flatMap((l) => [...l.colour, l.room]), ...lamps.flatMap((l) => [...l.colour.map((c) => (0.65 * linear(c) + 0.2) * o.lit * (0.35 + 1.5 * l.size) * (l.look === 'cap.glowmoss' ? 0.55 : 1.4)), 0])],
+    _BenchCounts: [caps.length, lamps.length + inside.length, o.shade, rooms.length], _BenchHaze: o.haze ? [...o.haze, 0, 0] : [0, 0, 0, 0],
     _BenchHigh: [...high.map(linear), 0], _BenchLow: [...low.map(linear), 0], _BenchGlow: [...(light.glow ?? [0, 0, 0]).map(linear), 0],
   };
 }
@@ -128,12 +150,17 @@ function drawn(o, folder) {
   const reflects = compiled(t);
   let since = Date.now();
   lap('compile', began);
-  meshesOf(t, o, folder);
+  if (!o.made) meshesOf(t, o, folder);
   const kit = JSON.parse(readFileSync(join(folder, 'kit.json'), 'utf8'));
   if (o.scene) {
     const all = kit.things, { lo, hi } = kit.scene;
     kit.things = [{ ...all[0], what: o.place, lo, hi, triangles: all.reduce((n, a) => n + a.triangles, 0), skins: all.flatMap((a) => a.skins) }];
-    [o.eye, o.at, o.views, o.sheet] = [kit.scene.eye, kit.scene.at, ['given'], false];
+    [o.eye, o.at, o.sheet] = [kit.scene.eye, kit.scene.at, false];
+    const c = kit.scene, placed = ([x, y, z]) => [0, 1, 2].map((i) => c.corner[i] + c.across[i] * x + (i === 1 ? y : 0) + c.back[i] * z);
+    const from = c.frontage ? [0, 1, 2].map((i) => c.corner[i] - c.across[i] * c.frontage) : c.corner;
+    if (o.home) Object.assign(c, { corner: from });
+    o.given = o.home ? o.given.map((v) => ({ ...v, eye: placed(v.eye), at: placed(v.at) })) : [{ name: 'given', eye: o.eye, at: o.at, fov: o.fov }];
+    o.views = o.given.map((v) => v.name);
   }
   lap('meshes', since);
   since = Date.now();
@@ -154,7 +181,7 @@ function drawn(o, folder) {
     return picture ? (paintings[picture] ??= Object.assign(painting(readPng(readFileSync(picture)), { firstRowOnTop: true }), { name: `painting${Object.keys(paintings).length}` })) : null;
   };
   const skins = kit.things.map((thing) => thing.skins.map((skin) => {
-    const glow = o.lit ? (Glows[Object.keys(Glows).find((k) => skin.look.startsWith(k))] ?? 0) * o.lit : 0;
+    const glows = Object.keys(Glows).find((k) => skin.look.startsWith(k)), glow = glows === 'kit.ember' ? Glows[glows] : o.lit ? (Glows[glows] ?? 0) * (o.home ? Math.max(o.lit, o.indoors[3] * 0.9) : o.lit) : 0;
     const material = laid[skin.paint] ?? laid.Stone, painted = paintingOf(skin), missing = skin.painting === 'checker';
     const own = skin.painting === 'straw' || missing ? skin.colour.map(linear) : under(skin.colour, painted ? painted.mean : [1, 1, 1]);
     return {
@@ -178,7 +205,6 @@ function drawn(o, folder) {
   writeFileSync(join(folder, 'stage-triangles.bin'), Buffer.from(new Uint32Array(stages.triangles).buffer));
   seq.lines.push('mesh kit vertices.bin triangles.bin', 'mesh stage stage-vertices.bin stage-triangles.bin');
 
-  const shone = o.scene ? shineOf(kit.scene, o, light) : {};
   if (o.scene) {
     const { vertices, triangles } = box([-1500, -900, -1500].map((v, i) => v + kit.scene.eye[i]), [1500, 1500, 1500].map((v, i) => v + kit.scene.eye[i]));
     writeFileSync(join(folder, 'sky-vertices.bin'), Buffer.from(new Float32Array(vertices).buffer));
@@ -186,9 +212,8 @@ function drawn(o, folder) {
     seq.lines.push('mesh sky sky-vertices.bin sky-triangles.bin');
   }
   const steady = {
-    ...shone,
-    _BaseMap_ST: [1, 1, 0, 0], _Surface: 0, _PatchOn: 0, _PatchCells: [1, 1, 1, 0], _KitGroundOn: 0, _KitRooms: 0, _KitIndoorShades: [...kit.indoorShades, 0],
-    _BenchSunWay: [...sun, 0], _BenchSunLight: [...light.sunColour.map((c) => linear(c) * light.sunStrength), Sun],
+    _BaseMap_ST: [1, 1, 0, 0], _Surface: 0, _PatchOn: 0, _PatchCells: [1, 1, 1, 0], _KitGroundOn: 0, _KitRooms: 0, _KitIndoorShades: [...kit.indoorShades, kit.indoorDeepest], _KitIndoorReach: kit.indoorReach, _KitHearthGlow: kit.hearthGlow, ...(o.scene ? shineOf(kit.scene, o, light) : {}),
+    _BenchSunWay: [...sun, 0], _BenchSunLight: [...light.sunColour.map((c) => linear(c) * light.sunStrength), kit.scene?.rooms ? Sun | 2 : Sun],
     _BenchSkyMean: sky.mean, _BenchSkyRise: sky.rise, _BenchSkyBend: sky.bend, _BenchEmission: [0, 0, 0],
     _BenchOcclusion: [o.occlusion ? 1 : 0, 0.25, 0, 0], _BenchReach: [0.8, 0.4, 0, 0], ...o.sets,
   };
@@ -242,7 +267,8 @@ function drawn(o, folder) {
   const [width, height] = o.size, fov = o.fov ?? light.fov, views = [];
   const first = kit.things[o.which] ?? kit.things[0], firstAt = kit.things.indexOf(first);
   for (const name of o.views) {
-    const view = name === 'given' ? { eye: o.eye, at: o.at, fov, width, height } : stand(name, ...framed(first), { fov, width, height });
+    const seen = o.given?.find((v) => v.name === name);
+    const view = seen ? { eye: seen.eye, at: seen.at, fov: seen.fov ?? fov, width, height, near: o.home ? 0.05 : 0.1 } : name === 'given' ? { eye: o.eye, at: o.at, fov, width, height } : stand(name, ...framed(first), { fov, width, height });
     scene(view, firstAt, `view-${name}`);
     views.push({ name, view });
   }
@@ -267,7 +293,7 @@ function drawn(o, folder) {
   mkdirSync(o.out, { recursive: true });
   const stem = join(o.out, `${o.place.replace(/[^a-z0-9]+/gi, '-')}-${o.kind.replace(/[^a-z0-9]+/gi, '-')}`.toLowerCase());
   const pictures = views.map(({ name }) => {
-    const file = `${stem}-${name}.png`;
+    const file = o.home ? join(o.out, `${name}.png`) : `${stem}-${name}.png`;
     writeFileSync(file, png(width, height, linearToRgb(seq.read(`view-${name}.f32`), width, height)));
     return file;
   });
@@ -286,7 +312,7 @@ function drawn(o, folder) {
   clock.all = (Date.now() - began) / 1000;
   const report = { place: o.place, kind: o.kind, pictures, seconds: clock, light, views, unset: [...seq.unset].sort(),
     things: kit.things.map((thing) => ({ what: thing.what, plot: [thing.frontage, thing.depth], built: thing.hi.map((v, i) => Number((v - thing.lo[i]).toFixed(2))), door: thing.door, triangles: thing.triangles, looks: thing.skins.map((s) => s.look) })) };
-  writeFileSync(`${stem}.json`, JSON.stringify(report, null, 1) + '\n');
+  if (!o.home) writeFileSync(`${stem}.json`, JSON.stringify(report, null, 1) + '\n');
   return report;
 }
 
@@ -299,6 +325,8 @@ const usage = `usage, from the repository's root:
   node tools/kit-bench/bench.mjs scene <settlement key> <name> <folder> --eye x,up,z --at x,up,z [--figure x,z[,up] ...] [--reach metres]
        [--lit 1 (its lamps and what glows)] [--shade 0.22 (the least of the sky under a cap)] [--haze metres,from] [--high r,g,b --low r,g,b --glow r,g,b (the sky)] [--whole 75 (metres drawn whole)] [--fine 1 (a draft)] [--hour dawn|noon|dusk (its people, where the town's day puts them)]
        [--size] [--fov] [--sun] and the rest of the light: a whole settlement on its ground (x, z the ground's metres, up from the ground or water)
+  node tools/kit-bench/bench.mjs rooms <settlement key> <views file> <folder> [--only <pattern>] [--fine 1]
+       (rooms from within, lit as the game lights them; a line a view: name | building's name [+ another ...] | noon, low or night | eye x,up,z | at x,up,z | fov | metres cut open at)
   node tools/kit-bench/bench.mjs beside <ours.png> <kept picture> <out.png> [--part left,top,right,bottom] [--kept-part left,top,right,bottom]
        (the parts as shares of each picture, 0 to 1)`;
 
@@ -313,6 +341,55 @@ export function sceneOptions(args) {
   const o = options([rest[0], rest[1], rest[2], ...rest.slice(3)]);
   if (!o.eye) throw new Error('a scene needs --eye x,up,z and --at x,up,z (up from the ground or the water)');
   return { ...o, scene: true, figures, reach };
+}
+
+const Hours = {
+  noon: ['--sun', '58,170', '--lit', '0.3', '--indoors', '0.9,0.8,1,0.7'],
+  low: ['--sun', '13,236', '--sun-colour', '1,0.72,0.46', '--sun-strength', '1.9', '--high', '0.32,0.42,0.62', '--low', '0.95,0.72,0.55', '--glow', '0.9,0.5,0.25', '--haze', '700,40', '--lit', '0.6', '--indoors', '1.4,1.8,0.8,0.85'],
+  night: ['--sun', '30,120', '--sun-colour', '0.6,0.72,1', '--sun-strength', '0.05', '--sky', '0.1,0.13,0.22', '--side', '0.08,0.1,0.17', '--ground', '0.05,0.06,0.08', '--high', '0.02,0.03,0.08', '--low', '0.1,0.12,0.22', '--lit', '1', '--indoors', '2.4,3.6,0,1'],
+};
+
+export function roomRuns(text, only) {
+  const runs = new Map();
+  for (const line of text.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))) {
+    const [name, home, hour, eye, at, fov, cut] = line.split('|').map((v) => v.trim());
+    if (!Hours[hour]) throw new Error(`${name}: no hour ${hour}: one of ${Object.keys(Hours).join(', ')}`);
+    if (only && !new RegExp(only).test(name)) continue;
+    const three = (v) => {
+      const n = v.split(',').map(Number);
+      if (n.length !== 3 || n.some((k) => !Number.isFinite(k))) throw new Error(`${name}: a place is x,up,z in the building's own frame, not ${v}`);
+      return n;
+    };
+    const key = `${home}|${hour}|${cut ?? ''}`;
+    if (!runs.has(key)) runs.set(key, { home, hour, cut: Number(cut || 0), given: [] });
+    runs.get(key).given.push({ name, eye: three(eye), at: three(at), fov: Number(fov || 72) });
+  }
+  return [...runs.values()];
+}
+
+async function rooms(args) {
+  const [key, list, out, ...rest] = args, i = rest.indexOf('--only'), only = i >= 0 ? rest.splice(i, 2)[1] : null;
+  if (!key || !list || !out) throw new Error(usage);
+  const k = rest.indexOf('--run');
+  const all = roomRuns(readFileSync(list, 'utf8'), only);
+  const homes = [...new Set(all.map((r) => `${r.home}|${r.cut}`))];
+  if (k >= 0) {
+    const mine = homes[Number(rest.splice(k, 2)[1])], hours = all.filter((r) => `${r.home}|${r.cut}` === mine);
+    return hours.flatMap((r, i) => draw({ ...options([key, r.home, out, '--size', '1600x900', ...Hours[r.hour], ...rest]), home: r.home, scene: true, figures: [], given: r.given, cut: r.cut, made: i > 0, shared: i < hours.length - 1 }).pictures);
+  }
+  if (!all.length) throw new Error(`no view of ${list} is asked for`);
+  meshesBuilt(tools());
+  compiled(tools());
+  let next = 0;
+  const pictures = [];
+  await Promise.all(Array.from({ length: Math.min(4, homes.length) }, async () => {
+    while (next < homes.length) {
+      const mine = next++;
+      const said = await new Promise((done, fail) => execFile(process.execPath, [fileURLToPath(import.meta.url), 'rooms', key, list, out, '--run', String(mine), ...(only ? ['--only', only] : []), ...rest], { maxBuffer: 1 << 26 }, (e, o, err) => (e ? fail(new Error(err || e.message)) : done(o))));
+      pictures.push(...said.trim().split('\n'));
+    }
+  }));
+  return pictures;
 }
 
 export function options(args) {
@@ -349,7 +426,7 @@ export function options(args) {
   const o = {
     furniture: flag('furniture'), sheet: !flag('no-sheet'), figure: !flag('no-figure'), occlusion: !flag('no-occlusion'), keep: flag('keep'),
     count: numbers('count', 1)?.[0] ?? 4, variants: value('variants'), seed: numbers('seed', 1)?.[0] ?? 13, sunk: numbers('sunk', 1)?.[0] ?? 0, which: (numbers('which', 1)?.[0] ?? 1) - 1,
-    views: value('views')?.split(',') ?? (eye ? ['given'] : [...sides, 'corner']), size: value('size')?.split('x').map(Number) ?? [1280, 720], fov: numbers('fov', 1)?.[0], eye, at, light, sets, lit, shade, haze, fine, whole, hour, smooth: flag('smooth'),
+    views: value('views')?.split(',') ?? (eye ? ['given'] : [...sides, 'corner']), size: value('size')?.split('x').map(Number) ?? [1280, 720], fov: numbers('fov', 1)?.[0], eye, at, light, sets, lit, shade, indoors: numbers('indoors', 4) ?? [0.9, 0, 1, 1], haze, fine, whole, hour, smooth: flag('smooth'),
   };
   if (o.size.length !== 2 || o.size.some((n) => !(n > 0))) throw new Error('--size is <width>x<height>');
   const unknown = rest.find((r) => r.startsWith('--'));
@@ -378,6 +455,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (what === 'beside') {
       const r = beside(args);
       console.log(`kit-bench: ${r.picture}: the kept picture, ours, and ours half laid over it`);
+      process.exit(0);
+    }
+    if (what === 'rooms') {
+      console.log((await rooms(args)).join('\n'));
       process.exit(0);
     }
     if (what !== 'draw' && what !== 'scene') throw new Error(usage);

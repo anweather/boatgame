@@ -580,15 +580,37 @@ public static class CapLandingWorks
         }
     }
 
+    public const float RootReach = 6.6f;
+
+    static IEnumerable<float> Rooted(CapLandingPlan p)
+    {
+        float Clear(float s)
+        {
+            var on = CapLanding.At(CapLanding.CrawlLine, s, out var way);
+            var side = new Vector2(way.y, -way.x);
+            float least = float.MaxValue;
+            for (int k = 0; k <= 32; k++)
+            {
+                float t = k / 32f, x = -Mathf.Cos(Mathf.PI * t) * RootReach;
+                if (Mathf.Abs(x) > 2.6f) least = Mathf.Min(least, p.OffWalls(on + side * x + way * (1.6f * (t - 0.5f))));
+            }
+            return least;
+        }
+        var taken = new List<float>();
+        foreach (float s in Enumerable.Range(4, 74).Select(k => k * 0.5f).OrderByDescending(Clear))
+            if (taken.Count < 3 && Clear(s) > 0.45f && taken.All(o => Mathf.Abs(o - s) > 6f)) taken.Add(s);
+        return taken.OrderBy(s => s);
+    }
+
     static void Overhead(CapLandingPlan p, List<(KitRecipe, Vector3, float)> all, Func<Vector2, float> height)
     {
         var huts = p.buildings.Where(b => b.kit == CapLandingKit.RootHut).ToList();
         int n = 0;
-        foreach (float s in new[] { 11.5f, 21f, 30f })
+        foreach (float s in Rooted(p))
         {
             var on = CapLanding.At(CapLanding.CrawlLine, s, out var way);
             var side = new Vector2(way.y, -way.x);
-            float up = height(on), reach = 6.6f;
+            float up = height(on), reach = RootReach;
             var r = Recipe("a root over the Crawl", 1300 + (int)s);
             var path = new List<Vector3>();
             for (int k = 0; k <= 16; k++)
@@ -599,7 +621,7 @@ public static class CapLandingWorks
                 path.Add(new Vector3(q.x, y, q.y));
             }
             var g = new Grown(r);
-            g.Tube(path, t => 0.62f - 0.28f * t + 0.3f * Mathf.Pow(Mathf.Abs(2f * t - 1f), 5f), 12, (i, j) => j < 4 || j > 14 || i % 6 == 0 ? CityLooks.CapFoot : Flesh, (a, t) => 1f + 0.07f * CapGrowth.Wave(a + 6f * t, (int)s, 3, 6));
+            g.Tube(path, t => 0.55f - 0.2f * t + 0.1f * Mathf.Pow(Mathf.Abs(2f * t - 1f), 5f), 12, (i, j) => j < 4 || j > 14 || i % 6 == 0 ? CityLooks.CapFoot : Flesh, (a, t) => 1f + 0.07f * CapGrowth.Wave(a + 6f * t, (int)s, 3, 6));
             for (int k = 4; k < 13; k += 2) CapGrowth.Puffball(g, path[k] + Vector3.up * 0.36f, 0.2f + 0.14f * U((int)s, k, 8395), k, Moss);
             r.Glow(SolidShape.Dome, Moss, path[8] - Vector3.up * 0.7f, Vector3.one * 0.7f, Quaternion.identity);
             all.Add((r, new Vector3(on.x, up, on.y), 0f));
@@ -676,7 +698,7 @@ public static class CapLandingWorks
         Line(p, all, height, new Vector2(261f, 283.6f), new Vector2(267.4f, 278.4f), 2.6f, 41);
         Line(p, all, height, new Vector2(247.6f, 279.4f), new Vector2(249.4f, 268.6f), 2.7f, 42);
         Line(p, all, height, new Vector2(337.2f, 199f), new Vector2(334f, 188.6f), 3f, 43);
-        Line(p, all, height, new Vector2(331f, 205.6f), new Vector2(337.4f, 201.4f), 3f, 44);
+        Line(p, all, height, new Vector2(334.2f, 204.4f), new Vector2(339.6f, 201.6f), 3f, 44);
         foreach (var (x, z, what) in new[] { (308f, 130f, 5), (309.4f, 132.5f, 6), (311.5f, 129f, 0), (292.4f, 129.6f, 6), (291f, 131f, 7), (314f, 133f, 5), (322f, 131.5f, 0) })
             if (Free(new Vector2(x, z), 0.3f)) put(Thing(what, (int)(x * 3f), Standing.Middle), new Vector2(x, z), 40f * x);
     }
