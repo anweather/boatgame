@@ -148,7 +148,7 @@ public sealed class IslandGrowth
     public const float WayClear = 2f, TrailClear = 2.5f, LandingClear = 18f, ViewClearing = Views.Clearing, SiteClear = 0.9f, MostRock = 0.3f, SteepestTree = Views.SteepestWood, SteepestUnder = 1f, SteepestGrass = 0.7f;
     public const float CanopyFill = 0.85f, LoneFill = 0.1f, ForestUnder = 0.18f, ForestGround = 0.18f, OpenUnder = 0.06f, ScrubUnder = 0.2f, OpenGround = 0.08f, ShoreFill = 0.25f, HedgeFill = 0.5f, UnderClear = ForestTrees.UnderClear;
     public const int GrassCells = (int)(TileSize / GrassCell), SeaBearings = 72, LeastSeaBearings = 6, ViewLooks = 60;
-    public const float PalmCoastFrom = 4f, PalmCoastTo = 34f, PalmSink = 0.15f;
+    public const float PalmCoastFrom = 4f, PalmCoastTo = 34f, PalmSink = 0.15f, PalmHighest = 40f;
     public const float ViewApart = 40f, SeaLooksPast = 400f, LandingsApart = 60f, TrailClimbCost = 6f, TrailOnWays = 0.6f, StraightMost = 40f, WalkEvery = 0.5f, LaneLeast = 12f, LaneMost = 30f, LaneUnder = 0.5f;
 
     public readonly IslandShape shape;
@@ -347,6 +347,7 @@ public sealed class IslandGrowth
             }
         if (first < 0) return growths.FindIndex(x => x.role == GrowthRole.Lone);
         if (second < 0) return first;
+        if (growths[first].palm != growths[second].palm && h > PalmHighest) return growths[first].palm ? second : first;
         bool hard = exposure > 0.35f || h / Mathf.Max(shape.recipe.peak, 1f) > ForestTrees.RidgeFrom;
         return hard || shape.Noise(p / 70f + new Vector2(311f, 77f)) < 0f ? first : second;
     }

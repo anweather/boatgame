@@ -1,4 +1,4 @@
-// The village raised on the new island (S09): on made islands of several kinds, on the near isle's ground and (long) on the new homes of seeds 1 to 5, the starting village's own households are all there with a home and a mat each, on dry ground over the storm's reach and off one another; the camp by the landing has a dry sleeping place for each of the 24 with their household round them; every home, the board, the stall and the loom's shelter are walked to from the landing on the ground as it lies; no way goes through a wall; a second laying is the same; and which works were paid for moves nothing but the ways.
+// The village raised on the new island (S09): on made islands of several kinds, on the near isle's ground, on the Evening Door in five worlds (#1625) and (long) on the new homes of seeds 1 to 5, the starting village's own households are all there with a home and a mat each, on dry ground over the storm's reach and off one another; the camp by the landing has a dry sleeping place for each of the 24 with their household round them; every home, the board, the stall and the loom's shelter are walked to from the landing on the ground as it lies; no way goes through a wall; a second laying is the same; and which works were paid for moves nothing but the ways.
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -7,7 +7,7 @@ using UnityEngine;
 
 public class NewVillageTests
 {
-    static readonly (string biome, int seed)[] Made = { ("palms", 4116), ("thorn", 4103), ("downs", 4117), ("jungle", 4110), ("mangrove", 4112), ("near isle", 1) };
+    static readonly (string biome, int seed)[] Made = { ("palms", 4116), ("thorn", 4103), ("downs", 4117), ("jungle", 4110), ("mangrove", 4112), ("near isle", 1), ("evening door", 1), ("evening door", 2), ("evening door", 3), ("evening door", 4), ("evening door", 5) };
     static readonly Dictionary<string, (ISettlementGround ground, NewVillagePlan plan)> laid = new();
 
     static NewHome HomeOn(string biome, int seed)
@@ -24,7 +24,7 @@ public class NewVillageTests
         {
             string key = $"{biome} {seed}";
             if (laid.TryGetValue(key, out var known)) return known;
-            var ground = biome == "near isle" ? NearIsle.Isle.VillageGround(seed) : NewVillage.Ground(HomeOn(biome, seed));
+            var ground = biome == "near isle" ? NearIsle.Isle.VillageGround(seed) : biome == "evening door" ? EveningDoorTests.Isle.VillageGround(seed) : NewVillage.Ground(HomeOn(biome, seed));
             return laid[key] = (ground, NewVillage.Lay(ground));
         }
     }

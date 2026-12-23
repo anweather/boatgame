@@ -10,9 +10,9 @@ public static class IslandHeld
 {
     public const float Unit = 0.0625f;
 
-    public static (string header, byte[] rows) Of(SongIsland land)
+    public static (string header, byte[] rows) Of(SongIsland land, int cells = SongIsland.Cells)
     {
-        int n = SongIsland.Cells;
+        int n = cells, edge = (SongIsland.Cells - cells) / 2;
         var rows = new byte[n * n * 3];
         var heights = new short[n * n];
         Parallel.For(0, n, y =>
@@ -20,8 +20,8 @@ public static class IslandHeld
             for (int x = 0; x < n; x++)
             {
                 int k = y * n + x;
-                var p = SongIsland.Middle(x, n - 1 - y);
-                heights[k] = (short)Mathf.RoundToInt(land.heights[(n - 1 - y) * n + x] / Unit);
+                var p = SongIsland.Middle(edge + x, edge + n - 1 - y);
+                heights[k] = (short)Mathf.RoundToInt(land.heights[(edge + n - 1 - y) * SongIsland.Cells + edge + x] / Unit);
                 rows[2 * k] = (byte)(heights[k] & 0xff);
                 rows[2 * k + 1] = (byte)((heights[k] >> 8) & 0xff);
                 rows[2 * n * n + k] = (byte)Looks.Made(land, p);
@@ -40,10 +40,10 @@ public static class IslandHeld
         return most;
     }
 
-    public static void Write(SongIsland land, string folder)
+    public static void Write(SongIsland land, string folder, int cells = SongIsland.Cells)
     {
         Directory.CreateDirectory(folder);
-        var (header, rows) = Of(land);
+        var (header, rows) = Of(land, cells);
         File.WriteAllText(Path.Combine(folder, IsleFileGround.HeaderName), header);
         File.WriteAllBytes(Path.Combine(folder, IsleFileGround.RowsName), rows);
         var read = IsleFileGround.Read(folder);
