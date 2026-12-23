@@ -312,6 +312,15 @@ public static class ChalkRooms
         }
         Try(up.Append(ground), ChalkThings.Hutch(seed + 5, 1f), up[0].Mid, true);
         if (h.kit == ChalkQuarterKit.House && !inn) Try(new[] { ground }.Concat(up), ChalkThings.Dresser(seed + 6, 1.1f), away, true);
+        string[] more = { "heap:baskets", "heap:pots", "heap:sacks", "rack:coats", "heap:chest", "rack:hams" };
+        for (int k = 0; k < (h.kit == ChalkQuarterKit.House ? 5 : 2); k++) Try(k % 2 == 0 ? new[] { ground } : up.Concat(new[] { ground }), Thing(more[(k + seed) % more.Length], seed + 40 + k), k % 2 == 0 ? new Vector2(floors[0].x0, floors[0].z1) : new Vector2(floors[0].x1, floors[0].z0), true);
+        foreach (var room in up.Where(q => !q.Floor.loft))
+        {
+            Try(new[] { room }, ChalkThings.Hutch(seed + 8, 0.9f), new Vector2(room.Floor.x1, room.Mid.y), true);
+            Try(new[] { room }, Thing(more[(seed + 3) % 2 * 4], seed + 51), new Vector2(room.Mid.x, room.Floor.z1), true);
+            Try(new[] { room }, ChalkThings.Table(seed + 52, 0.8f, 0.5f), new Vector2(room.Floor.x0, room.Mid.y), true);
+            Try(new[] { room }, ChalkThings.Stool(seed + 53), new Vector2(room.Floor.x0, room.Mid.y), true);
+        }
         for (int k = 0; k < Mathf.Min(3, people); k++) ground.Free(ChalkThings.Stool(seed + k), Vector2.Lerp(ground.Mid, fire, 0.4f + 0.1f * k) + new Vector2(0.5f - 0.5f * k, 0.6f * (k % 2)), 0.1f, 90f * k, false);
 
         void Try(IEnumerable<ChalkRoom> where, KitRecipe thing, Vector2 wish, bool may = false)
@@ -330,7 +339,7 @@ public static class ChalkRooms
         foreach (var room in rooms)
         {
             var f = room.Floor;
-            for (int k = 0; f.lit != null && k < f.lit.panes.Count; k++) f.lit.panes[k] = new Vector4(f.lit.panes[k].x, f.lit.panes[k].y, f.lit.panes[k].z, f.lit.panes[k].w * 2.3f);
+            for (int k = 0; f.lit != null && k < f.lit.panes.Count; k++) f.lit.panes[k] = new Vector4(f.lit.panes[k].x, f.lit.panes[k].y, f.lit.panes[k].z, f.lit.panes[k].w * 3.2f);
             float x = room.Mid.x, z = room.Mid.y, head = f.under ? (roof.alongZ ? roof.Under(x, z) : roof.Under(z, x)) - 0.35f : f.y + f.high;
             float drop = f.under ? Mathf.Max(0.4f, head - f.y - 2.35f) : 0.18f;
             r.Within = true;
@@ -341,8 +350,8 @@ public static class ChalkRooms
                 f.lit.lamp = at;
                 r.lits.Add(f.lit);
             }
-            if (f == floors[0] && !inn) room.Put(ChalkThings.Rug(seed, 1.5f, 1f), Mathf.Lerp(room.Mid.x, fire.x, 0.42f), Mathf.Lerp(room.Mid.y, fire.y, 0.42f), 90f, 0.002f);
-            else room.Put(ChalkThings.Rug(seed + 9, 1.3f, 0.9f), room.Mid.x, room.Mid.y, 90f * (seed % 2), 0.002f);
+            if (f == floors[0] && !inn) room.Put(ChalkThings.Rug(seed, 2.1f, 1.5f), Mathf.Lerp(room.Mid.x, fire.x, 0.42f), Mathf.Lerp(room.Mid.y, fire.y, 0.42f), 90f, 0.002f);
+            else room.Put(ChalkThings.Rug(seed + 9, f.loft ? 1.3f : 2f, f.loft ? 0.9f : 1.35f), room.Mid.x, room.Mid.y, 90f * (seed % 2), 0.002f);
         }
         leftOut[h.household.name] = rooms.SelectMany(q => q.left).ToList();
     }
@@ -449,19 +458,24 @@ public static class ChalkRooms
             Set(r, ChalkThings.Loom(seed + 9, ChalkParts.Blue), T + 3.6f, d - T - 1f, 0f, 0f);
             Set(r, ChalkThings.Wheel(seed), T + 5.6f, d - T - 0.5f, 0f, 0f);
             Set(r, ChalkThings.Heap(seed, "fleeces"), T + 6.8f, d - T - 0.5f, 0f, 0f);
+            Set(r, ChalkThings.Table(seed + 4, 2.2f, 0.9f, ""), w * 0.5f, d * 0.5f, 0f, 0f);
+            for (int k = 0; k < 4; k++) r.Box(new[] { ChalkParts.Blue, ChalkParts.Gold, ChalkParts.Wool, ChalkParts.PaleBlue }[k], new Vector3(w * 0.5f - 0.95f + 0.48f * k, 0.76f, d * 0.5f - 0.36f), new Vector3(w * 0.5f - 0.55f + 0.48f * k, 0.88f + 0.09f * (k % 3), d * 0.5f + 0.36f));
+            Set(r, ChalkThings.Heap(seed + 5, "baskets"), w * 0.5f - 1.9f, d * 0.5f, 0f, 0f);
+            Set(r, ChalkThings.Bales(seed, 1, 1), w - T - 0.9f, d * 0.45f, 90f, 0f);
         }
         string[] cloths = { ChalkParts.PaleBlue, ChalkParts.Wool, ChalkParts.Blue, ChalkParts.Gold, ChalkParts.Linen };
         int rows = Mathf.RoundToInt((w - 3f) / 1.7f);
         for (int k = 0; k < rows; k++)
         {
-            float x = 1.4f + 1.7f * k, z0 = 1.6f, z1 = x > stair.x0 - 0.6f ? stair.z0 - 0.5f : d - 1.8f;
+            float x = 1.4f + 1.7f * k, z0 = 1.6f, z1 = x > stair.x0 - 1.2f ? stair.z0 - 0.5f : d - 1.8f;
             r.Within = true;
-            ChalkParts.Bar(r, ChalkParts.Ash, new Vector3(x, top - 0.4f, 0.2f), new Vector3(x, top - 0.4f, d - 0.2f), 0.07f, SolidShape.Box);
+            ChalkParts.Bar(r, ChalkParts.Ash, new Vector3(x, top - 0.4f, z0 - 0.2f), new Vector3(x, top - 0.4f, z1 + 0.2f), 0.07f, SolidShape.Box);
+            foreach (float z in new[] { z0, z1 }) ChalkParts.Bar(r, ChalkParts.Rope, new Vector3(x, top - 0.4f, z), new Vector3(x, top + 0.9f, z), 0.03f);
             r.Within = false;
             var g = new Grown(r) { shown = GrownShown.Whole, within = true };
             float drop = Mathf.Min(top - 0.45f - up - 0.35f, 1.6f + U(seed, k, 8811));
             int salt = k;
-            g.Leaf(4, 2, (i, j) => new Vector3(x + 0.07f * Mathf.Sin(i * 1.9f + salt + j), top - 0.42f - drop * j / 2f, Mathf.Lerp(z0, z1, i / 4f)), cloths[(k + (dyes ? 2 : 0)) % cloths.Length]);
+            ChalkParts.TwoSided(g, 4, 2, (i, j) => new Vector3(x + 0.07f * Mathf.Sin(i * 1.9f + salt + j), top - 0.42f - drop * j / 2f, Mathf.Lerp(z0, z1, i / 4f)), cloths[(k + (dyes ? 2 : 0)) % cloths.Length]);
         }
         var loft = new KitLit(new Vector3(0.1f, up, 0.1f), new Vector3(w - 0.1f, top + 6f, d - 0.1f)) { door = new Vector3(w * 0.3f, up + 1.2f, -0.6f), doorTwo = new Vector3(w * 0.7f, up + 1.2f, d + 0.6f) };
         foreach (var (x, z) in new[] { (0.2f, -0.5f), (0.8f, -0.5f), (0.25f, d + 0.5f), (0.75f, d + 0.5f) }) loft.panes.Add(new Vector4(w * x, up + 1.3f, z, 2.6f));
@@ -584,7 +598,7 @@ public static class ChalkRooms
         r.Add(SolidShape.Pyramid, ChalkParts.Oak, new Vector3(x + 0.35f, y + 1.7f, z - 0.35f), new Vector3(0.9f, 0.7f, 0.9f), Quaternion.Euler(180f, 0f, 0f));
         r.Within = false;
         Set(r, ChalkThings.Heap(seed, "sacks"), x1 - 0.55f, z0 + 0.8f, 90f, y);
-        Set(r, ChalkThings.Heap(seed + 1, "sacks"), x0 + 0.55f, z0 + 1.5f, 270f, y);
+        Set(r, ChalkThings.Heap(seed + 1, "sacks"), x0 + 0.55f, z1 - 0.75f, 270f, y);
     }
 
     public static void Watch(KitRecipe r, float w, float up, int seed)
@@ -651,7 +665,7 @@ public static class ChalkRooms
                 var g = new Grown(r) { shown = GrownShown.Whole, within = true };
                 int salt = k * 3 + s;
                 float x = mid + s * 2.55f, wide = 1.15f, drop = k == 4 ? 4.4f : 3.2f + 0.8f * U(seed, salt, 8821);
-                g.Leaf(4, 3, (i, j) => new Vector3(x + wide * (i / 4f - 0.5f) * 2f, 10.88f - drop * j / 3f, z + 0.1f * Mathf.Sin(i * 1.4f + j * 0.9f + salt)), hung[(k + (s > 0 ? 3 : 0)) % hung.Length]);
+                ChalkParts.TwoSided(g, 4, 3, (i, j) => new Vector3(x + wide * (i / 4f - 0.5f) * 2f, 10.88f - drop * j / 3f, z + 0.1f * Mathf.Sin(i * 1.4f + j * 0.9f + salt)), hung[(k + (s > 0 ? 3 : 0)) % hung.Length]);
             }
             foreach (int s in new[] { -1, 1 })
             {

@@ -64,6 +64,25 @@ public static class ChalkQuarterFolk
         }
     }
 
+    static void AtHome(Crowd c, bool evening)
+    {
+        string[] wear = { Wool, Blue, Rust, Pale, Gold, Grey, Linen };
+        foreach (var h in ChalkQuarter.Plan.buildings.Where(h => h.people > 0))
+        {
+            var b = h.building;
+            var r = SettlementKinds.Make(b, CottageDress.Below(b, ChalkQuarter.HeightAt));
+            bool inn = b.household.use == "inn";
+            int want = inn ? evening ? 9 : 2 : evening ? Mathf.Max(1, h.people - 1) : h.people >= 4 ? 2 : h.people >= 3 ? 1 : b.seed % 2, n = 0;
+            foreach (var q in r.rests.Where(q => !q.lying && q.at.y < 1f))
+                for (int k = 0; k < Mathf.Max(1, q.takes) && n < want; k++)
+                {
+                    float off = q.takes > 1 ? (k - 0.5f * (q.takes - 1)) * 0.62f : 0f, a = q.facing * Mathf.Deg2Rad;
+                    c.In(b.household.name, q.at.x + Mathf.Cos(a) * off, q.at.y, q.at.z - Mathf.Sin(a) * off, q.facing, FolkPose.Seat, wear[(b.seed + n * 3) % wear.Length], inn ? "at the inn's fire" : $"at home at {b.household.name}", !inn && n >= 2 ? 1.05f + 0.12f * (n % 3) : 0f);
+                    n++;
+                }
+        }
+    }
+
     static void Shipwrights(Crowd c, int state)
     {
         void Aboard(float s, float side, float up, float facing, FolkPose pose, string cloth, string what) => c.Yard(ChalkShip.Foot + s, -side, facing, pose, cloth, what, up);
@@ -114,6 +133,7 @@ public static class ChalkQuarterFolk
     static void ByDay(Crowd c, int state)
     {
         Shipwrights(c, state);
+        AtHome(c, false);
         const string fleece = ChalkQuarter.Fleece, climb = ChalkQuarter.Climb;
         c.At(294.6f, 219.4f, 150f, FolkPose.Stand, Blue, "the harbour keeper looking who comes in");
         c.At(309.4f, 217.6f, 200f, FolkPose.Reach, Wool, "a quay hand at the crane's wheel");
@@ -142,7 +162,7 @@ public static class ChalkQuarterFolk
         c.On(climb, 30f, -1f, 178f, FolkPose.Carry, Wool, "a girl with a basket on her head", 1.5f);
         c.On(climb, 44f, 1.1f, 0f, FolkPose.Walk, Rust, "a sailor climbing to the hall");
         c.On(climb, 62f, -0.6f, 182f, FolkPose.Walk, Gold, "a merchant coming down");
-        c.On(ChalkQuarter.Thread, 12f, 0.1f, 184f, FolkPose.Walk, Wool, "the thread seller in her lane");
+        c.On(ChalkQuarter.Thread, 24f, 0.1f, 184f, FolkPose.Walk, Wool, "the thread seller in her lane");
         c.On(ChalkQuarter.Thread, 31f, -0.2f, 0f, FolkPose.Walk, Blue, "a boy running up it", 1.2f);
         c.On(ChalkQuarter.Rows, 22f, 0.4f, 180f, FolkPose.Walk, Grey, "the sawyer going down to work");
         c.On(ChalkQuarter.Rows, 30f, -1f, 60f, FolkPose.Squat, Pale, "a child with chalk on the stones", 1.05f);
@@ -175,12 +195,14 @@ public static class ChalkQuarterFolk
         c.In(ChalkQuarter.TheDyes, 3.2f, 0f, 1.9f, 270f, FolkPose.Reach, Wool, "the dyer stirring the blue");
         c.In(ChalkQuarter.TheLoft, 15f, ChalkYardKit.LoftUp + 0.46f, 2.2f, 180f, FolkPose.Seat, Blue, "the mould maker at the bench");
         c.In(ChalkQuarter.TheLoft, 7.6f, ChalkYardKit.LoftUp, 4.4f, 30f, FolkPose.Squat, Wool, "drawing a rib on the white floor");
+        c.In("the baker's", 5.4f, 0f, 2.3f, 90f, FolkPose.Reach, Linen, "the baker at the oven");
         c.In(ChalkQuarter.TheSmithy, 5.4f, 0f, 3f, 0f, FolkPose.Reach, Grey, "the smith at the anvil");
         c.In(ChalkQuarter.TheTar, 2.4f, 0f, 3.6f, 60f, FolkPose.Reach, Rust, "stirring the tar");
     }
 
     static void InTheEvening(Crowd c, int state)
     {
+        AtHome(c, true);
         c.Yard(60.4f, 9.8f, 230f, FolkPose.Stand, Blue, "the master framer looking at the day's work");
         if (state == 5) Shipwrights(c, state);
         foreach (var (x, z, t, k) in new[] { (279f, 220.4f, 0f, Wool), (280.2f, 220.4f, 0f, Gold), (279.4f, 221.95f, 180f, Blue), (283.6f, 220.4f, 0f, Rust), (284.6f, 220.4f, 0f, Pale), (284f, 221.95f, 180f, Grey) }) c.At(x, z, t, FolkPose.Seat, k, "at the inn's tables", 0f, 0.47f);

@@ -186,10 +186,11 @@ public static class ChalkYardKit
         t.Lay(r, seed, true);
         ChalkParts.Gable(r, t, f0, White, null, 0.12f);
         ChalkParts.Gable(r, t, fb, White, null, 0.12f);
-        ChalkParts.Flight(r, new Vector3(cx, 0f, 0.15f), new Vector3(cx, MillUp, z0 - 0.62f), 0.95f);
+        float footing = below(new Vector2(cx, 0f));
+        ChalkParts.Flight(r, new Vector3(cx, footing, 0.15f), new Vector3(cx, MillUp, z0 - 0.62f), 0.95f);
         r.Begin(KitPart.Floor, Oak);
         r.Box(Oak, new Vector3(cx - 0.8f, MillUp - 0.12f, z0 - 0.66f), new Vector3(cx + 0.8f, MillUp, z0 + 0.02f));
-        foreach (float x in new[] { cx - 0.55f, cx + 0.55f }) ChalkParts.Rail(r, new Vector3(x, 0f, 0.15f), new Vector3(x, MillUp, z0 - 0.62f), 0.92f, Ash, 1.2f, false);
+        foreach (float x in new[] { cx - 0.55f, cx + 0.55f }) ChalkParts.Rail(r, new Vector3(x, footing, 0.15f), new Vector3(x, MillUp, z0 - 0.62f), 0.92f, Ash, 1.2f, false);
         ChalkParts.Hung(r, ChalkParts.PaleBlue, door, z0, 0.12f);
         var hub = new Vector3(cx, top - 0.9f, z1 + 0.62f);
         r.Add(SolidShape.Round, Dark, hub, new Vector3(0.6f, 1.4f, 0.6f), Quaternion.Euler(90f, 0f, 0f));
@@ -202,11 +203,11 @@ public static class ChalkYardKit
             for (int j = 0; j < 9; j++) ChalkParts.Bar(r, Ash, from + way * (1.5f + j * 0.66f), from + way * (1.5f + j * 0.66f) + off * sail, 0.055f, SolidShape.Box);
             foreach (float o in new[] { sail * 0.5f, sail }) ChalkParts.Bar(r, Ash, from + way * 1.5f + off * o, from + way * 6.8f + off * o, 0.055f, SolidShape.Box);
             var g = new Grown(r);
-            g.Leaf(2, 6, (i, j) => from + way * (1.45f + 5.4f * j / 6f) + off * (0.12f + (sail - 0.12f) * i / 2f) + new Vector3(0f, 0f, 0.07f + (i == 1 ? 0.13f : 0f)), k == 2 ? ChalkParts.Linen : ChalkParts.Wool);
+            ChalkParts.TwoSided(g, 2, 6, (i, j) => from + way * (1.45f + 5.4f * j / 6f) + off * (0.12f + (sail - 0.12f) * i / 2f) + new Vector3(0f, 0f, 0.07f + (i == 1 ? 0.13f : 0f)), k == 2 ? ChalkParts.Linen : ChalkParts.Wool);
         }
         r.Door(cx, door.wide, door.high, z0, MillUp);
         r.Threshold(new Vector3(door.Lo + 0.05f, MillUp, z0), new Vector3(door.Hi - 0.05f, MillUp + 1.95f, z0 + 0.9f), z0);
-        r.Room(new Vector3(x0 + 0.5f, MillUp, z0 + 0.5f), new Vector3(x1 - 0.5f, MillUp + 2f, cz), false);
+        r.Room(new Vector3(x0 + 0.5f, MillUp, z0 + 0.9f), new Vector3(x1 - 0.5f, MillUp + 2f, cz), false);
         var lit = new KitLit(new Vector3(x0 + 0.1f, MillUp, z0 + 0.1f), new Vector3(x1 - 0.1f, top + 2.9f, z1 - 0.1f)) { door = new Vector3(cx, MillUp + 1f, z0 - 0.5f) };
         foreach (int s in new[] { 0, 1 }) lit.panes.Add(new Vector4(s == 0 ? x0 - 0.3f : x1 + 0.3f, MillUp + 1.5f, cz, 1.5f));
         r.lits.Add(lit);

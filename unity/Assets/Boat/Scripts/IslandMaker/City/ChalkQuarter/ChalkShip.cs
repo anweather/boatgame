@@ -84,7 +84,7 @@ public static class ChalkShip
         {
             float s = Mathf.Lerp(0.3f, 26.6f, k / (n - 1f)), over = Castle(s) + 0.9f;
             if (state >= 3 && k % 2 == 1) continue;
-            string look = k % 5 == 3 ? Fresh : k % 3 == 1 ? Dark : Oak;
+            string look = k % 4 == 3 ? Oak : k % 3 == 1 ? Ash : Fresh;
             for (int side = -1; side <= 1; side += 2)
             {
                 Vector3 last = At(s, side, 0.02f);
@@ -216,12 +216,12 @@ public static class ChalkShip
             foreach (var (y, w) in new[] { (low, wide), (up, narrow) }) ChalkParts.Bar(r, Ash, On(-w * 0.5f, deck + y, z), On(w * 0.5f, deck + y, z), 0.26f);
             var g = new Grown(r);
             float foot = s == 14.75f ? 3.4f : 3.8f;
-            g.Leaf(6, 4, (i, j) =>
+            ChalkParts.TwoSided(g, 6, 4, (i, j) =>
             {
                 float t = j / 4f, a = i / 6f * 2f - 1f;
                 return On(a * Mathf.Lerp(wide, wide * 1.02f, t) * 0.47f, deck + Mathf.Lerp(low - 0.1f, foot, t) + 0.5f * a * a * t, z - 0.2f - 1.1f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, t * 0.9f)) * (1f - a * a * 0.6f));
             }, Linen);
-            g.Leaf(6, 3, (i, j) =>
+            ChalkParts.TwoSided(g, 6, 3, (i, j) =>
             {
                 float t = j / 3f, a = i / 6f * 2f - 1f;
                 return On(a * Mathf.Lerp(narrow, wide * 0.94f, t) * 0.47f, deck + Mathf.Lerp(up - 0.1f, low + 0.5f, t), z - 0.2f - 0.8f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, t * 0.9f)) * (1f - a * a * 0.6f));

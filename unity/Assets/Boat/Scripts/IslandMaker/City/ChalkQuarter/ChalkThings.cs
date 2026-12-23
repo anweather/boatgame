@@ -52,7 +52,7 @@ public static class ChalkThings
         }
     }
 
-    static readonly Vector2[][] Mark =
+    static readonly Vector2[][] Strokes =
     {
         new Vector2[] { new(-66, 4), new(-46, 21), new(-33, 23), new(-16, 19), new(2, 18), new(15, 23), new(25, 31), new(38, 44) },
         new Vector2[] { new(37, 44), new(45, 42), new(57, 31) }, new Vector2[] { new(34, 45), new(36, 54) }, new Vector2[] { new(39, 45), new(44, 53) },
@@ -64,10 +64,10 @@ public static class ChalkThings
     {
         r.Begin(KitPart.Panel, look);
         var n = Vector3.Cross(across, Vector3.up).normalized;
-        for (int s = 0; s < Mark.Length; s++)
-            for (int i = 1; i < Mark[s].Length; i++)
+        for (int s = 0; s < Strokes.Length; s++)
+            for (int i = 1; i < Strokes[s].Length; i++)
             {
-                Vector2 a = Mark[s][i - 1], b = Mark[s][i];
+                Vector2 a = Strokes[s][i - 1], b = Strokes[s][i];
                 ChalkParts.Slat(r, look, at + (across * a.x + Vector3.up * a.y) * scale - Vector3.up * scale * 20f, at + (across * b.x + Vector3.up * b.y) * scale - Vector3.up * scale * 20f, (s == 0 ? 6.4f : 3.2f) * scale, thick, n);
             }
     }

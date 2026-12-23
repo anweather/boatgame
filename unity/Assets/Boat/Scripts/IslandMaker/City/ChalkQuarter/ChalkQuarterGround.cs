@@ -124,6 +124,7 @@ public sealed class ChalkQuarterGround : ITestGround
         bool core = Mathf.Abs(v) < SlipHalf && u > SlipFrom && u < SlipHead;
         if (core && u < 2f) return level;
         float beside = (-SlipHalf - v) * Ease((u - 45f) / 7f) - 0.01f, past = Mathf.Max(u - SlipHead, Mathf.Max(beside, 0f)) + (rough + 0.4f) * Ease((Mathf.Max(u - SlipHead, beside) + 1f) / 2f), up = Mathf.Max(0f, v - YardHalf);
+        if (u < 1f && v > SlipHalf - 3f && v < 24f && u > -9f) h = Mathf.Min(h, 1.7f);
         if (u < 0f) return core ? level : h;
         float wall = level + 5.5f * Mathf.Max(0f, past) + 0.55f * up;
         float cut = v < -SlipHalf && u < 45f ? Mathf.Min(h, level - 0.2f + 0.3f * rough) : Mathf.Min(h, wall);
@@ -193,6 +194,12 @@ public sealed class ChalkQuarterGround : ITestGround
                 var p = at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
                 if (Plan.Free(p, 2.5f) && Bare(p.x, p.y) > 2f) Tree(p, 6f + 5f * U(k, 3, 8333), 6f + 3.6f * U(k, 4, 8333), k);
             }
+        foreach (var (at, rows, along) in Garths)
+            for (int i = 0; i < rows * along; i++, k++)
+            {
+                var p = at + new Vector2(6.2f * (i % along) + 0.8f * U(k, 7, 8337), 6f * (i / along) + 0.8f * U(k, 8, 8337));
+                if (Plan.Free(p, 2f)) Tree(p, 3.6f + 0.8f * U(k, 9, 8337), 4.2f, k);
+            }
         foreach (var (at, high) in Lone) Tree(at, high, high * 0.95f, k++);
         for (int i = 0; i < 150; i++)
         {
@@ -208,6 +215,8 @@ public sealed class ChalkQuarterGround : ITestGround
     {
         (new(478f, 396f), 14, 22f), (new(500f, 250f), 16, 24f), (new(150f, 420f), 26, 34f), (new(110f, 270f), 12, 20f), (new(390f, 540f), 24, 30f), (new(470f, 500f), 20, 26f), (new(330f, 545f), 10, 16f), (new(160f, 235f), 7, 14f),
     };
+
+    static readonly (Vector2 at, int rows, int along)[] Garths = { (new(330f, 340f), 4, 4), (new(272f, 396f), 2, 6), (new(224f, 304f), 3, 2), (new(372f, 352f), 4, 4) };
 
     static readonly (Vector2 at, float high)[] Lone = { (new(262f, 350f), 9.5f), (new(300.5f, 325.5f), 7.5f), (new(344f, 440f), 8.4f), (new(214f, 300f), 8f), (new(431f, 402f), 7f), (new(328f, 330f), 7.6f), (new(228f, 398f), 9f) };
 }

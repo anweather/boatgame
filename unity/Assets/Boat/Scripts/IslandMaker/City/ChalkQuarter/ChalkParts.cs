@@ -222,6 +222,7 @@ public static class ChalkParts
             f.Box(r, frame, a, a + 0.2f, h.y, h.y + h.high, -0.05f, 0.06f);
         }
         f.Box(r, DarkOak, h.Lo - 0.3f, h.Hi + 0.3f, h.y + h.high, h.y + h.high + 0.2f, -0.08f, 0.1f);
+        f.Box(r, Sarsen, h.Lo, h.Hi, h.y - 0.2f, h.y - 0.004f, -0.44f, 0f);
     }
 
     public readonly struct Eyebrow
@@ -428,7 +429,7 @@ public static class ChalkParts
             float s = (float)i / folds, t = j / 2f, p = 6.283f * U(seed, 1, 8421);
             return a + along * s + Vector3.down * (drop * t + sag * Mathf.Sin(Mathf.PI * s)) + out_ * (wind * t * (0.4f + Mathf.Sin(s * 7f + p + t * 1.7f)));
         }
-        g.Leaf(folds, 2, P, look);
+        TwoSided(g, folds, 2, P, look);
     }
 
     public static void Sack(KitRecipe r, Vector3 at, float wide, float high, float deep, string look, float turn, int seed)
@@ -459,21 +460,36 @@ public static class ChalkParts
         if (full != null) r.Add(SolidShape.Dome, full, foot + Vector3.up * high * 1.08f, new Vector3(wide * 0.92f, high * 0.4f, wide * 0.92f), Quaternion.identity);
     }
 
+    public static void TwoSided(Grown g, int across, int along, Func<int, int, Vector3> point, string look, float thick = 0.04f)
+    {
+        int i = across / 2, j = along / 2;
+        var u = point(Mathf.Min(across, i + 1), j) - point(Mathf.Max(0, i - 1), j);
+        var v = point(i, Mathf.Min(along, j + 1)) - point(i, Mathf.Max(0, j - 1));
+        var back = Vector3.Cross(v, u).normalized * -thick;
+        g.Sheet(across, along, point, (_, _) => look);
+        g.Sheet(across, along, (p, q) => point(p, q) + back, (_, _) => look, false, true);
+    }
+
     public static void Bush(KitRecipe r, Vector3 at, Vector3 size, int seed, bool flowers = false)
     {
-        var g = new Grown(r);
-        const int around = 9, up = 4;
-        g.Sheet(around, up, (i, j) =>
+        const int around = 7, up = 3;
+        new Grown(r).Sheet(around, up, (i, j) =>
         {
-            float a = 6.2832f * i / around, t = j / (float)up, ring = Mathf.Cos(t * 1.5f - 0.25f), lump = 1f + 0.26f * (U(seed, i * 5 + j, 8431) - 0.5f) * (j == up ? 0f : 1f) + 0.12f * Mathf.Sin(3f * a + seed + 2f * t);
-            return at + new Vector3(Mathf.Cos(a) * ring * lump * size.x * 0.5f * (j == up ? 0.1f : 1f), Mathf.Sin(t * 1.5f) * size.y * (0.86f + 0.14f * lump), Mathf.Sin(a) * ring * lump * size.z * 0.5f * (j == up ? 0.1f : 1f));
-        }, (i, j) => U(seed, i * 3 + j * 7, 8432) + 0.12f * j < 0.62f ? CityLooks.LeafDeep : CityLooks.Leaf, true);
-        if (!flowers) return;
-        for (int k = 0; k < 9; k++)
+            float a = 6.2832f * i / around, t = j / (float)up, ring = j == up ? 0.05f : Mathf.Cos(t * 1.4f - 0.2f) * (0.72f + 0.16f * U(seed, i * 5 + j, 8431));
+            return at + new Vector3(Mathf.Cos(a) * ring * size.x * 0.5f, Mathf.Sin(t * 1.5f) * size.y * 0.78f, Mathf.Sin(a) * ring * size.z * 0.5f);
+        }, (_, _) => CityLooks.LeafDeep, true);
+        int leaves = Mathf.Clamp(Mathf.RoundToInt(80f * size.x * (size.y + size.z)), 40, 190);
+        for (int k = 0; k < leaves; k++)
         {
-            float a = 6.2832f * U(seed, k, 8433), t = 0.35f + 0.6f * U(seed, k, 8434), ring = Mathf.Cos(t * 1.3f);
-            Vector3 p = at + new Vector3(Mathf.Cos(a) * ring * size.x * 0.53f, Mathf.Sin(t * 1.5f) * size.y, Mathf.Sin(a) * ring * size.z * 0.53f), n = new Vector3(Mathf.Cos(a) * ring, 0.6f, Mathf.Sin(a) * ring).normalized, u = Vector3.Cross(n, Vector3.up).normalized * 0.06f, v = Vector3.Cross(n, u.normalized) * 0.06f;
-            Quad(r, k % 3 == 0 ? Linen : PaleBlue, p - u - v, p + u - v, p + u + v, p - u + v, n, GrownShown.Whole);
+            float a = 6.2832f * U(seed, k, 8433), t = U(seed, k, 8434), ring = Mathf.Cos(t * 1.4f - 0.15f), big = 0.06f + 0.07f * U(seed, k, 8435);
+            var way = new Vector3(Mathf.Cos(a) * ring, Mathf.Sin(t * 1.5f), Mathf.Sin(a) * ring);
+            Vector3 p = at + new Vector3(way.x * size.x * 0.5f, way.y * size.y * 0.93f, way.z * size.z * 0.5f), n = (way + new Vector3(U(seed, k, 8436) - 0.5f, U(seed, k, 8437) * 0.6f, U(seed, k, 8438) - 0.5f) * 0.9f).normalized;
+            var u = Vector3.Cross(n, Mathf.Abs(n.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
+            var v = Vector3.Cross(n, u);
+            float spin = 6.2832f * U(seed, k, 8439);
+            Vector3 e = u * Mathf.Cos(spin) + v * Mathf.Sin(spin), f = Vector3.Cross(n, e);
+            bool bloom = flowers && k % 5 == 0;
+            Quad(r, bloom ? k % 2 == 0 ? Linen : PaleBlue : k % 3 == 0 ? CityLooks.LeafDeep : CityLooks.Leaf, p - e * big, p + f * big * 0.6f, p + e * big, p - f * big * 0.6f, n, GrownShown.Whole);
         }
     }
 

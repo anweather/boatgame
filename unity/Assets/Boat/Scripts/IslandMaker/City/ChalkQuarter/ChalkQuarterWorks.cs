@@ -62,6 +62,7 @@ public static class ChalkQuarterWorks
         MarketPlace(l);
         Greens(l);
         HallYard(l);
+        Pasture(l);
         Lamps(l);
         Bank(l);
         Cliffs(l);
@@ -129,7 +130,7 @@ public static class ChalkQuarterWorks
         Along(ChalkQuarter.Watch, 25f, 14f, 0.2f);
         Along(ChalkQuarter.GateLane, 15f, 8f, 0.1f);
         foreach (float x in new[] { 270.6f, 286f, 303.5f, 320f, 332.6f }) Post(l, new Vector2(x, 214.7f), 180f, 3.1f, 1.4f);
-        foreach (float a in new[] { 20f, 120f, 170f, 225f, 305f }) { var s = l.plan.Square(ChalkQuarter.Market); var p = s.Edge(a, -1.3f); var d = p - s.at; Post(l, p, Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg, 3.1f, 1.4f); }
+        foreach (float a in new[] { 20f, 120f, 170f, 225f, 305f }) { var s = l.plan.Square(ChalkQuarter.MarketHill); var p = s.Edge(a, -1.3f); var d = p - s.at; Post(l, p, Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg, 3.1f, 1.4f); }
         foreach (float a in new[] { 20f, 150f, 200f, 300f }) { var s = l.plan.Square(ChalkQuarter.HallYard); var p = s.Edge(a, -0.8f); var d = p - s.at; Post(l, p, Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg, 3.1f, 1.4f); }
     }
 
@@ -610,7 +611,7 @@ public static class ChalkQuarterWorks
 
     static void MarketPlace(Laid l)
     {
-        var s = l.plan.Square(ChalkQuarter.Market);
+        var s = l.plan.Square(ChalkQuarter.MarketHill);
         Vector2 P(float x, float z) => s.at + new Vector2(x, z);
         l.Piece("market house", new Vector3(s.at.x + 3.4f, s.Level(P(8f, 2f)), s.at.y - 1.6f), 0f, r =>
         {
@@ -651,12 +652,12 @@ public static class ChalkQuarterWorks
         l.Piece("standing sarsen", l.On(P(-1.4f, -4.8f)), 20f, r =>
         {
             var g = new Grown(r);
-            g.Sheet(9, 6, (i, j) =>
+            float[] wide = { 1.02f, 0.94f, 1f, 1.08f, 0.96f, 0.6f, 0.04f };
+            g.Sheet(8, 6, (i, j) =>
             {
-                float a = 6.2832f * i / 9f, t = j / 6f, wide = j == 0 ? 1.12f : j == 6 ? 0.05f : 1f - 0.34f * t * t - (j == 5 ? 0.16f : 0f), lump = 1f + 0.22f * (U(i * 7 + j * 3, 9072) - 0.5f);
-                return new Vector3(Mathf.Cos(a) * 0.78f * wide * lump + 0.16f * t, -0.2f + 3.9f * t - (j == 6 ? 0.12f : 0f), Mathf.Sin(a) * 0.46f * wide * lump);
-            }, (i, j) => U(i * 5 + j, 9073) < 0.75f ? Sarsen : ChalkParts.OldLime, true);
-            for (int k = 0; k < 6; k++) r.Add(SolidShape.Box, White, new Vector3(Mathf.Cos(k * 1.05f) * 1.05f, 0.06f, Mathf.Sin(k * 1.05f) * 0.75f), new Vector3(0.5f, 0.24f, 0.34f), Quaternion.Euler(8f, -60f * k, 12f));
+                float a = 6.2832f * (i + 0.5f) / 8f, t = Mathf.Min(1f, j / 5f), square = 1f / Mathf.Max(Mathf.Abs(Mathf.Cos(a)), Mathf.Abs(Mathf.Sin(a))) * 0.86f, lump = 1f + 0.13f * (U(i * 7 + j * 3, 9072) - 0.5f);
+                return new Vector3(Mathf.Cos(a) * 0.86f * wide[j] * square * lump + 0.24f * t, -0.3f + 3.5f * t + (j >= 5 ? 0.42f * Mathf.Cos(a) * wide[j] : 0f), Mathf.Sin(a) * 0.36f * wide[j] * square * lump);
+            }, (i, j) => U(i * 5 + j, 9073) < 0.8f ? Sarsen : ChalkParts.OldLime, true);
         });
         (float x, float z, float turn, string trade, string awning)[] stalls = { (-10.4f, -5f, 235f, "cheesemonger", Blue), (-12f, 5.6f, 300f, "tailor", Pale), (-3f, 10f, 0f, "glover", Gold), (2.6f, 9.6f, 10f, "herb woman", Blue), (5.4f, -9.6f, 170f, "baker", Pale), (-5.6f, -10.2f, 195f, "tailor", Wool) };
         int n = 0;
@@ -673,7 +674,7 @@ public static class ChalkQuarterWorks
                     ChalkParts.Bar(r, Ash, new Vector3(a, -0.2f, 1.6f), new Vector3(a, 2.75f, 1.62f), 0.08f);
                 }
                 var g = new Grown(r);
-                g.Leaf(6, 3, (i, j) => { float t = Mathf.Min(1f, j / 2f), a = -0.15f + 3.1f * i / 6f; return j == 3 ? new Vector3(a, 1.98f + (i % 2 == 0 ? 0f : 0.1f), -0.3f) : new Vector3(a, Mathf.Lerp(2.8f, 2.24f, t) - 0.12f * Mathf.Sin(Mathf.PI * i / 6f) - 0.06f * Mathf.Sin(Mathf.PI * t), Mathf.Lerp(1.8f, -0.28f, t)); }, awning);
+                ChalkParts.TwoSided(g, 6, 3, (i, j) => { float t = Mathf.Min(1f, j / 2f), a = -0.15f + 3.1f * i / 6f; return j == 3 ? new Vector3(a, 1.98f + (i % 2 == 0 ? 0f : 0.1f), -0.3f) : new Vector3(a, Mathf.Lerp(2.8f, 2.24f, t) - 0.12f * Mathf.Sin(Mathf.PI * i / 6f) - 0.06f * Mathf.Sin(Mathf.PI * t), Mathf.Lerp(1.8f, -0.28f, t)); }, awning);
                 ChalkThings.Wares(r, trade, 0.2f, 2.6f, 0.86f, 0.5f, 50 + k);
                 ChalkParts.Basket(r, new Vector3(0.4f, 0f, 1.3f), 0.5f, 0.4f, Wool);
                 ChalkParts.Lamp(r, new Vector3(1.4f, 2.3f, 0.3f), 0.25f, 0.8f);
@@ -770,6 +771,29 @@ public static class ChalkQuarterWorks
             });
     }
 
+    static readonly (float x, float z, int count)[] Flocks = { (372f, 330f, 9), (398f, 312f, 6), (330f, 372f, 5), (288f, 414f, 8), (442f, 296f, 7), (232f, 288f, 6), (402f, 400f, 6), (300f, 474f, 7) };
+
+    static void Pasture(Laid l)
+    {
+        int n = 0;
+        foreach (var (x, z, count) in Flocks)
+            for (int k = 0; k < count; k++, n++)
+            {
+                float a = 6.283f * U(n, 9101), r = 7f * Mathf.Sqrt(U(n, 9102));
+                var p = new Vector2(x + Mathf.Cos(a) * r, z + Mathf.Sin(a) * r);
+                if (!l.plan.Free(p, 1f)) continue;
+                int salt = n;
+                l.Piece("a grazing ewe", l.On(p, 0.02f), 360f * U(n, 9103), q => Sheep(q, Vector3.zero, 0f, salt * 2 + (salt % 4 == 0 ? 0 : 1)));
+            }
+        foreach (var (x, z) in new[] { (384f, 296f), (300f, 426f), (218f, 276f), (424f, 420f) })
+            l.Piece("hay rick", l.On(new Vector2(x, z), -0.1f), 20f * x, r =>
+            {
+                var g = new Grown(r);
+                g.Sheet(10, 5, (i, j) => { float a = 0.6283f * i, t = j / 5f, wide = new[] { 1.7f, 1.95f, 2.05f, 1.7f, 0.9f, 0.05f }[j]; return new Vector3(Mathf.Cos(a) * wide, 4.4f * t, Mathf.Sin(a) * wide); }, (i, j) => (i * 3 + j) % 4 == 0 ? ChalkParts.OldStraw : CityLooks.HomeStraw, true);
+                ChalkParts.Bar(r, Ash, new Vector3(1.4f, 0f, 1.4f), new Vector3(0.7f, 3.6f, 0.7f), 0.09f);
+            });
+    }
+
     static void HallYard(Laid l)
     {
         var s = l.plan.Square(ChalkQuarter.HallYard);
@@ -794,7 +818,7 @@ public static class ChalkQuarterWorks
                 r.Box(Sarsen, new Vector3(-0.4f, -0.4f, -0.4f), new Vector3(0.4f, 0.4f, 0.4f));
                 ChalkParts.Bar(r, Ash, Vector3.zero, new Vector3(0f, 9.4f, 0f), 0.2f);
                 var g = new Grown(r);
-                g.Leaf(3, 6, (i, j) => new Vector3(0.16f + 1.1f * i / 3f + 0.1f * Mathf.Sin(j * 0.9f), 9.2f - 0.9f * j, 0.16f * Mathf.Sin(i * 1.3f + j)), k == 0 ? Red : Blue);
+                ChalkParts.TwoSided(g, 3, 6, (i, j) => new Vector3(0.16f + 1.1f * i / 3f + 0.1f * Mathf.Sin(j * 0.9f), 9.2f - 0.9f * j, 0.16f * Mathf.Sin(i * 1.3f + j)), k == 0 ? Red : Blue);
                 ChalkParts.Bar(r, Ash, new Vector3(0f, 9.25f, 0f), new Vector3(1.4f, 9.25f, 0f), 0.08f);
             });
         }

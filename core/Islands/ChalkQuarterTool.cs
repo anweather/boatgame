@@ -46,8 +46,72 @@ public static class ChalkQuarterTool
         Vector2 left = ChalkQuarterGround.OnSlip(ChalkShip.Foot, 0f), head = ChalkQuarterGround.OnSlip(ChalkShip.Foot + ChalkShip.Length, 0f);
         sheet.Line(left, head, 7f, new Color(0.45f, 0.3f, 0.15f), 0.8f);
         sheet.pic.Save(Path.Combine(folder, "plan.png"));
+        Town(folder);
         Weigh();
         return clashes.Count == 0 ? 0 : 1;
+    }
+
+    static void Town(string folder)
+    {
+        var plan = ChalkQuarter.Plan;
+        var town = new ChalkTown(plan);
+        var sea = new Color(0.62f, 0.76f, 0.8f);
+        FjordTownTool.Sheet Blank()
+        {
+            var s = new FjordTownTool.Sheet(FromX, FromZ, ToX, ToZ, Step);
+            for (int j = 0; j < s.h; j++)
+                for (int i = 0; i < s.w; i++)
+                {
+                    float x = FromX + (i + 0.5f) * Step, z = FromZ + (j + 0.5f) * Step, y = ChalkQuarter.HeightAt(x, z);
+                    var c = y < 0f ? sea : ChalkHorse.Cut(new Vector2(x, z)) > 0f ? Color.white : new Color(0.86f, 0.88f, 0.8f);
+                    s.pic.Set(i, s.h - 1 - j, c.r, c.g, c.b);
+                }
+            return s;
+        }
+        void Houses(FjordTownTool.Sheet s, Func<ChalkQuarterPlan.House, Color> tint)
+        {
+            foreach (var h in plan.buildings)
+            {
+                var b = h.building;
+                Vector2 a = b.Across * (b.wide * 0.5f), f = b.front * (b.deep * 0.5f);
+                s.Fill(new[] { b.at - a - f, b.at + a - f, b.at + a + f, b.at - a + f }, tint(h), 1f);
+            }
+        }
+        Color Quarter(ChalkQuarterPlan.House h) => h.building.kit is ChalkQuarterKit.Loft or ChalkQuarterKit.Shed or ChalkQuarterKit.Works or ChalkQuarterKit.Store ? new Color(0.45f, 0.42f, 0.5f) : h.building.kit is ChalkQuarterKit.Hall or ChalkQuarterKit.Mill or ChalkQuarterKit.Tower ? new Color(0.85f, 0.2f, 0.2f) : h.way switch
+        {
+            ChalkQuarter.Climb => new Color(0.62f, 0.45f, 0.75f), ChalkQuarter.Rows or ChalkQuarter.YardLane or ChalkQuarter.Thread => new Color(0.62f, 0.42f, 0.25f), ChalkQuarter.Fishers => new Color(0.25f, 0.5f, 0.75f), ChalkQuarter.Cloth => new Color(0.4f, 0.65f, 0.4f), _ => new Color(0.95f, 0.65f, 0.25f),
+        };
+        var key = Blank();
+        foreach (var w in plan.ways.OrderByDescending(w => (int)w.rank))
+            for (int i = 1; i < w.line.Length; i++) key.Line(w.line[i - 1], w.line[i], w.half * 2f, w.rank switch { ChalkRank.Main => new Color(1f, 1f, 1f), ChalkRank.Quay => new Color(1f, 1f, 1f), ChalkRank.Street => new Color(0.95f, 0.86f, 0.62f), ChalkRank.Lane => new Color(0.8f, 0.7f, 0.5f), ChalkRank.Stair => new Color(0.9f, 0.6f, 0.5f), _ => new Color(0.72f, 0.72f, 0.6f) }, 1f);
+        foreach (var s in plan.squares) key.Fill(s.Ring(), new Color(1f, 0.93f, 0.55f), 1f);
+        foreach (var s in plan.greens) key.Fill(s.Ring(), new Color(0.45f, 0.78f, 0.35f), 1f);
+        for (int i = 1; i < plan.bank.Length; i++) key.Line(plan.bank[i - 1], plan.bank[i], 3f, new Color(0.25f, 0.4f, 0.2f), 1f);
+        foreach (var t in plan.towers) key.Dot(t, 3f, new Color(0.15f, 0.15f, 0.2f));
+        Houses(key, Quarter);
+        key.Line(ChalkQuarterGround.OnSlip(ChalkShip.Foot, 0f), ChalkQuarterGround.OnSlip(ChalkShip.Foot + ChalkShip.Length, 0f), 7f, new Color(0.85f, 0.2f, 0.2f), 1f);
+        foreach (var (r, c, turn) in TestGroundVillages.Plan(ChalkQuarter.Key).pieces)
+            if (r.type == "cresset post") key.Dot(new Vector2(c.x, c.z), 0.9f, new Color(1f, 0.8f, 0f));
+        foreach (var p in ChalkTown.Water) key.Dot(p, 1.9f, new Color(0f, 0.35f, 0.95f));
+        key.pic.Save(Path.Combine(folder, "key.png"));
+        foreach (var hour in new[] { FolkHour.Morning, FolkHour.Day, FolkHour.Evening })
+        {
+            var s = Blank();
+            Houses(s, _ => new Color(0.7f, 0.68f, 0.62f));
+            var used = town.Flow(hour);
+            float most = used.Max();
+            var tint = hour switch { FolkHour.Morning => new Color(0.2f, 0.45f, 0.8f), FolkHour.Day => new Color(0.85f, 0.45f, 0.1f), _ => new Color(0.5f, 0.2f, 0.6f) };
+            for (int i = 0; i < used.Length; i++) if (used[i] > 0f) s.Dot(town.at[i], 0.45f + 4.2f * Mathf.Sqrt(used[i] / most), tint);
+            s.pic.Save(Path.Combine(folder, $"flow-{(hour == FolkHour.Morning ? "dawn" : hour == FolkHour.Day ? "noon" : "dusk")}.png"));
+            foreach (var g in Enumerable.Range(0, used.Length).GroupBy(i => town.on[i])) Console.WriteLine($"FLOW {hour} {g.Key}: {g.Max(i => used[i]):0}");
+        }
+        var walks = town.Walks().ToList();
+        var text = new System.Text.StringBuilder("| Home | Water | Green | Market | Work | Landing |\n|---|---|---|---|---|---|\n");
+        string M(float v) => v < 0.5f ? "at home" : $"{v:0} m";
+        foreach (var w in walks) text.Append($"| {w.home.household.name} | {M(w.water)} | {M(w.green)} | {M(w.market)} | {M(w.work)} | {M(w.landing)} |\n");
+        string Of(Func<(SettlementBuilding home, float water, float green, float market, float work, float landing), float> of, bool worst) { var v = walks.Select(of).Where(x => x > 0.5f).OrderBy(x => x).ToList(); return $"{(worst ? v[^1] : v[v.Count / 2]):0} m"; }
+        foreach (bool worst in new[] { false, true }) text.Append($"| **{(worst ? "the farthest" : "the middle one")}** | {Of(w => w.water, worst)} | {Of(w => w.green, worst)} | {Of(w => w.market, worst)} | {Of(w => w.work, worst)} | {Of(w => w.landing, worst)} |\n");
+        File.WriteAllText(Path.Combine(folder, "walks.md"), text.ToString());
     }
 
     static void Weigh()

@@ -73,6 +73,7 @@ public static class ChalkHall
         r.Room(new Vector3(mid - Nave + 0.8f, 0f, 1.6f), new Vector3(mid + Nave - 0.8f, 2.4f, d - 2f), false);
         r.sign = "white horse";
 
+        r.Box(Sarsen, new Vector3(door.Lo, -0.2f, 0f), new Vector3(door.Hi, -0.004f, inner + 0.02f));
         ChalkQuarterKit.Floored(r, Sarsen, inner, inner, w - inner, d - inner, 0f, 0.14f, null, false);
         Inside(r, w, d, top, h.rise, t, seed, side, over);
         for (int k = 0; k < 4; k++)

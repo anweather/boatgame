@@ -164,7 +164,7 @@ public sealed class Scene
     void Glows(Vector2 eye, float reach)
     {
         var lamps = Skin("lamp glow", "", new Color(1f, 0.66f, 0.27f), 0f, true);
-        var panes = Skin("window glow", "", new Color(1f, 0.6f, 0.25f), 0f, true);
+        var panes = Skin("window glow", "", plan.key.StartsWith(ChalkQuarter.Key) ? new Color(1f, 0.76f, 0.42f) : new Color(1f, 0.6f, 0.25f), 0f, true);
         void Lit(KitRecipe r, Vector3 corner, Quaternion turn, float mirror, bool own = false)
         {
             foreach (var g in r.glows)

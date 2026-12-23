@@ -7,8 +7,8 @@ using UnityEngine;
 public static class ChalkQuarter
 {
     public const string Key = "chalk-quarter", BareKey = "chalk-downs";
-    public const string Quay = "the Quay", Fleece = "Fleece Street", Climb = "the Climb", Cloth = "Cloth Street", Thread = "Thread Lane", Rows = "Adze Row", YardLane = "Yard Lane", Fishers = "Fishers' Steps", GreenLane = "Green Lane", CutStair = "the Cut Stair", Brow = "Brow Path", Watch = "Watch Path", MillPath = "Mill Path", GateLane = "Gate Lane", HorsePath = "the Horse Path";
-    public const string Harbour = "Harbour Square", Market = "the Wool Market", HallYard = "Hall Yard", ClothGreen = "Cloth Green", RowsGreen = "Chip Green", DownGate = "Down Gate", MillGate = "Mill Gate";
+    public const string Quay = "the Quay", Fleece = "Fleece Street", Climb = "the Climb", Cloth = "Cloth Street", Thread = "Thread Lane", Rows = "Adze Row", YardLane = "Yard Lane", Fishers = "Fishers' Steps", GreenLane = "Green Lane", CutStair = "the Cut Stair", Brow = "Brow Path", Watch = "Watch Path", MillPath = "Mill Path", ChipSteps = "Chip Steps", GreenGap = "Green Gap", GateLane = "Gate Lane", HorsePath = "the Horse Path";
+    public const string Harbour = "Harbour Square", MarketHill = "the Wool Market", HallYard = "Hall Yard", ClothGreen = "Cloth Green", RowsGreen = "Chip Green", DownGate = "Down Gate", MillGate = "Mill Gate";
     public const string TheHall = "the wool hall", TheLoft = "the mould loft", TheTar = "the tar house", TheSmithy = "the yard smithy", TheLooms = "the loom house", TheDyes = "the dye house", TheStore = "the long store", TheInn = "the Fleece and Anchor", TheMill = "the windmill", TheWatch = "the harbour watch";
     public const int States = 5, Standing = 2;
 
@@ -27,20 +27,22 @@ public static class ChalkQuarter
         Way(Climb, ChalkRank.Main, 3.2f, (296f, 322f, 10.3f), (306f, 335f, 12f), (311f, 350f, 13.9f), (306.5f, 365f, 15.8f), (303f, 380f, 17.7f), (310f, 395f, 19.8f), (324f, 407f, 22f), (341f, 418f, 24f));
         Way(Cloth, ChalkRank.Street, 2.5f, (270f, 311f, 9.7f), (254f, 312f, 11.2f), (238f, 319f, 13f), (227f, 332f, 14.8f), (221f, 350f, 16.6f), (226f, 367f, 18.1f), (240f, 380f, 19f), (260f, 386f, 19.2f), (282f, 384f, 18.6f), (302f, 380.5f, 17.7f));
         Way(GreenLane, ChalkRank.Lane, 1.25f, (275f, 323f, 10.3f), (268f, 333f, 12f), (264f, 345f, 14f), (264f, 358f, 15.7f), (262f, 372f, 17.6f), (260f, 385f, 19.2f));
-        Way(Fishers, ChalkRank.Lane, 1.4f, (271f, 219f, 1.7f), (263f, 228f, 2.6f), (257f, 241f, 4.6f), (254.5f, 257f, 7f), (257f, 273f, 9f), (263f, 288f, 9.6f), (271f, 299f, 9.5f));
+        Way(Fishers, ChalkRank.Lane, 1.4f, (271f, 219f, 1.7f), (263f, 228f, 2.6f), (257f, 241f, 4.6f), (254.5f, 257f, 7f), (257f, 273f, 9f), (263f, 288f, 9.6f), (273.5f, 301.5f, 9.6f));
         Way(Thread, ChalkRank.Lane, 0.95f, (282f, 268.6f, 6.3f), (291f, 270.6f, 6.4f), (303f, 269f, 6.3f), (315f, 271f, 6.3f), (327f, 270f, 6.3f), (337f, 272f, 6.2f));
         Way(YardLane, ChalkRank.Street, 2.4f, (332f, 219.5f, 1.7f), (336f, 230f, 2.1f), (341f, 244f, 2.9f), (352f, 256.5f, 4.1f), (367f, 262.5f, 5.4f), (383f, 260f, 6.3f), (393f, 252f, 6.7f));
         Way(Rows, ChalkRank.Lane, 1.6f, (342f, 246f, 3f), (340.5f, 258f, 4.6f), (337.5f, 271f, 6.2f), (331f, 285f, 7.9f), (320f, 298f, 9.2f), (305f, 309f, 9.8f));
         Way(CutStair, ChalkRank.Stair, 1.1f, (391f, 252f, 6.7f), (400f, 259f, 7.4f), (410f, 268f, 11.6f), (417f, 279f, 16f), (420f, 290f, 18.9f));
-        Way(Brow, ChalkRank.Path, 1.1f, (420f, 290f, 18.9f), (416f, 312f, 20f), (406f, 340f, 21.6f), (392f, 368f, 22.8f), (374f, 392f, 23.6f), (358f, 411f, 24.1f));
+        Way(Brow, ChalkRank.Path, 1.1f, (420f, 290f, 18.9f), (416f, 312f, 20f), (406f, 340f, 21.6f), (392f, 368f, 22.8f), (374f, 392f, 23.6f), (354.5f, 415f, 24.1f));
         Way(Watch, ChalkRank.Path, 1.1f, (420f, 290f, 18.9f), (428f, 264f, 18.8f), (431f, 234f, 18.2f), (436f, 206f, 17f), (438f, 184f, 15.8f));
+        Way(ChipSteps, ChalkRank.Stair, 1f, (366f, 263.5f, 5.4f), (367.4f, 269.5f, 6.9f), (361.5f, 275.5f, 8.1f));
+        Way(GreenGap, ChalkRank.Lane, 1f, (264f, 351f, 14.8f), (259.5f, 350.4f, 15.2f), (255f, 350f, 15.3f));
         Way(MillPath, ChalkRank.Path, 1f, (406f, 340f, 21.6f), (424f, 350f, 22.3f), (444f, 356f, 22.6f), (462f, 358f, 22.8f), (478f, 360f, 23f));
         Way(GateLane, ChalkRank.Street, 1.9f, (346f, 434f, 24.2f), (341f, 449f, 25f), (338f, 463f, 25.8f), (333f, 475f, 26.6f));
-        var climb = new[] { new Vector2(333f, 475f), new Vector2(329f, 489f), new Vector2(337f, 501f), new Vector2(325f, 511f), new Vector2(334f, 522f), new Vector2(321f, 531f), new Vector2(328f, 542f), new Vector2(315f, 548f), new Vector2(303f, 535f) };
-        Way(HorsePath, ChalkRank.Path, 0.9f, climb.Select((c, i) => (c.x, c.y, i == 0 ? 26.6f : ChalkQuarterGround.Bare(c.x, c.y))).ToArray());
+        var climb = new[] { new Vector2(333f, 475f), new Vector2(336.5f, 481f), new Vector2(344f, 492f), new Vector2(350f, 504f), new Vector2(356f, 516f), new Vector2(361f, 531f), new Vector2(364.5f, 540.5f), new Vector2(360f, 545f), new Vector2(348f, 541f), new Vector2(339f, 538f), new Vector2(330f, 535f), new Vector2(320f, 532.5f), new Vector2(310f, 533f), new Vector2(303f, 535f) };
+        Way(HorsePath, ChalkRank.Path, 0.9f, climb.Select((c, i) => (c.x, c.y, Mathf.Min(ChalkQuarterGround.Bare(c.x, c.y), 26.6f + 0.42f * Mathf.Max(0f, Enumerable.Range(0, i).Sum(k => Vector2.Distance(climb[k], climb[k + 1])) - 6f)))).ToArray());
 
         p.squares.Add(new ChalkSquare(Harbour, new Vector2(299f, 226.5f), new Vector2(9.5f, 7f), 1.8f, new Vector2(0f, 0.012f)));
-        p.squares.Add(new ChalkSquare(Market, new Vector2(286.5f, 310.5f), new Vector2(16.5f, 13.4f), 9.75f, new Vector2(0.004f, 0.045f)));
+        p.squares.Add(new ChalkSquare(MarketHill, new Vector2(286.5f, 310.5f), new Vector2(16.5f, 13.4f), 9.75f, new Vector2(0.004f, 0.045f)));
         p.squares.Add(new ChalkSquare(HallYard, new Vector2(350f, 425f), new Vector2(12.5f, 12f), 24.2f, new Vector2(0.01f, 0f)));
         p.greens.Add(new ChalkSquare(ClothGreen, new Vector2(247f, 347f), new Vector2(12.5f, 15f), 15.4f, new Vector2(-0.03f, 0.06f)));
         p.greens.Add(new ChalkSquare(RowsGreen, new Vector2(361f, 281f), new Vector2(12f, 8f), 8.6f, new Vector2(0.03f, 0.09f)));
@@ -84,11 +86,11 @@ public static class ChalkQuarter
         On(Fleece, 30.6f, -1, House, "glover", "the glover's", 6.6f, 11f, 7.5f, 5.4f, Bands, Mid, 4);
         On(Fleece, 53.4f, -1, House, "carter", "the carter's", 7.2f, 9.6f, 5f, 5.8f, Flint, Mid, 6, false, true);
 
-        Facing(Market, 1f, Works, "loom house", TheLooms, 14f, 9.4f, 5.6f, 6.2f, Limed, High, 0, true);
-        Facing(Market, 66f, House, "smith", "the smith's", 7.6f, 9.4f, 5f, 5.8f, Flint, Mid, 5);
-        Facing(Market, 143f, House, "cheesemonger", "the cheesemonger's", 7.2f, 9.4f, 5.2f, 5.8f, Chequer, Mid, 4, false, true);
+        Facing(MarketHill, 1f, Works, "loom house", TheLooms, 14f, 9.4f, 5.6f, 6.2f, Limed, High, 0, true);
+        Facing(MarketHill, 66f, House, "smith", "the smith's", 7.6f, 9.4f, 5f, 5.8f, Flint, Mid, 5);
+        Facing(MarketHill, 143f, House, "cheesemonger", "the cheesemonger's", 7.2f, 9.4f, 5.2f, 5.8f, Chequer, Mid, 4, false, true);
         On(Fleece, 62.6f, 1, House, "wool grader", "the wool grader's", 6.4f, 9.4f, 7.5f, 5.6f, Diaper, High, 4);
-        Facing(Market, 290f, House, "herb woman", "the herb woman's", 6f, 8.6f, 5f, 5.2f, Limed, Mid, 2, false, true, 0.9f);
+        Facing(MarketHill, 290f, House, "herb woman", "the herb woman's", 6f, 8.6f, 5f, 5.2f, Limed, Mid, 2, false, true, 0.9f);
 
         On(Climb, 16.2f, -1, House, "shipmaster", "the shipmaster's", 7.2f, 10.6f, 7.7f, 6f, Chequer, High, 4);
         On(Climb, 25.4f, -1, House, "wool merchant", "the wool merchant's", 8.4f, 11.6f, 7.9f, 6.8f, Diaper, High, 6);
@@ -96,7 +98,7 @@ public static class ChalkQuarter
         On(Climb, 38.6f, 1, House, "bell keeper", "the bell keeper's", 6.4f, 9f, 5.2f, 5.4f, Limed, Mid, 2);
         On(Climb, 48f, 1, House, "map maker", "the map maker's", 6.2f, 9.4f, 7.6f, 5.4f, Flint, High, 1, false, true);
         On(Climb, 75f, 1, House, "old captain", "the old captain's", 7.4f, 9.4f, 5.2f, 6f, Chequer, High, 2);
-        On(Climb, 62.5f, -1, House, "cloth merchant", "the cloth merchant's", 7.8f, 11.4f, 7.8f, 6.4f, Flint, High, 5);
+        On(Climb, 67.5f, -1, House, "cloth merchant", "the cloth merchant's", 7.8f, 11.4f, 7.8f, 6.4f, Flint, High, 5, false, false, 0.5f);
 
         On(Cloth, 12f, 1, Cottage, "spinner", "the spinner sisters'", 7f, 5.8f, 2.6f, 4.2f, Limed, Mid, 3, true);
         On(Cloth, 30f, 1, House, "weaver", "the weaver's", 6.8f, 9.4f, 5.2f, 5.6f, Bands, Mid, 6);
