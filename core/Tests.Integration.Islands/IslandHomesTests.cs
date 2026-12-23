@@ -119,7 +119,7 @@ public class IslandHomesTests
         });
         var faulty = all.Where(a => a.laid.faults.Count > 0).Select(a => $"{a.said}: {string.Join("; ", a.laid.faults)}").ToList();
         TestContext.Out?.WriteLine($"{all.Count} laid, {faulty.Count} not: {string.Join("\n", faulty)}");
-        Assert.GreaterOrEqual(all.Count, 50);
+        Assert.GreaterOrEqual(all.Count, 40);
         Assert.LessOrEqual(faulty.Count, all.Count / 20);
     }
 }

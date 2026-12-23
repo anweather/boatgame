@@ -59,16 +59,19 @@ in a village). If a door can't be reached, that house is struck out and it is la
 | place | world, island | shape | homes | people | sells | lacks | knows | the odd thing |
 |---|---|---|---|---|---|---|---|---|
 | `bone-farmstead` | 1, Tas (Green downs) | green | 1 | 4 | baleen combs | salt | the resin for the ship's seams is boiled on Sal, 7 km south-east | the tally rib |
-| `bone-farmstead-in-the-pines` | 1, Sal (Pine fells) | green | 1 | 3 | goose-fat candles | flax | flax for the ship's sails is grown on Ponol, 4 km east | the little skull |
+| `bone-farmstead-in-the-pines` | 1, Sal (Pine fells) | green | 1 | 3 | goose-fat candles | flax | flax for the ship's sails is grown on Kano, 4 km east | the little skull |
 | `bone-hamlet` | 3, Woloris (Whalefall) | knots | 5 | 11 | skin buckets | timber | Lokil lies 7 km west; you know it by a smell of pine offshore | the tally rib |
-| `bone-village` | 3, Nimer (Smoking cone) | knots | 11 | 27 | skin buckets | wool | the wool sails are woven on Manemu, 18 km north | the boat that is a roof |
-| `chalk-farmstead` | 2, Sas (Green downs) | green | 2 | 5 | flint knives | timber | Tadu lies 7 km north; you know it by a roar of birds | the promise stone |
+| `bone-village` | 3, Nimer (Smoking cone) | knots | 12 | 30 | skin buckets | wool | the wool sails are woven on Manemu, 18 km north | the boat that is a roof |
+| `chalk-farmstead` | 2, Zerimek (Green downs) | green | 2 | 5 | cheese | salt | the wool sails are woven on Zepath, 8 km south-east | the little mill |
 | `chalk-hamlet` | 4, Sus (Thorn scrub) | lane | 6 | 22 | cheese | flax | flax for the ship's sails is grown on Ran, 6 km west | the promise stone |
-| `chalk-hamlet-on-the-downs` | 4, Rath (Green downs) | knots | 5 | 17 | flint knives | coconut | never sleep ashore on Pepal, 12 km north: the wolf is there | the promise stone |
-| `chalk-village` | 5, Nihon (Green downs) | lane | 11 | 28 | spun wool | timber | Maser lies 12 km north-west; you know it by every bird at sea flies here at dusk | the fog bell |
+| `chalk-hamlet-on-the-downs` | 3, Kasek (Green downs) | lane | 5 | 17 | cheese | resin | never sleep ashore on Pone, 30 km north-west: the wolf is there | the bee wall |
+| `chalk-village` | 5, Sugos (Cloud jungle) | lane | 11 | 30 | tallow candles | flax | the wool sails are woven on Hagoth, 17 km north | the promise stone |
 | `hulks-farmstead` | 1, Mame (Palm isle) | green | 2 | 5 | patched sailcloth | wool | the wool sails are woven on Suhol, 5 km north-west | the crow's nest |
-| `hulks-hamlet` | 1, Tanoth (Thorn scrub) | knots | 5 | 14 | mended blocks | flax | Tota lies 2 km south-east; you know it by dust on the wind | the lady of the shore |
-| `hulks-village` | 1, Ras (Mangrove maze) | lane | 12 | 30 | caulking tar | timber | never sleep ashore on Ken, 2 km north: the salt-water crocodile is there | the lady of the shore |
+| `hulks-hamlet` | 1, Tanoth (Thorn scrub) | knots | 5 | 14 | mended blocks | flax | Niri lies 5 km north; you know it by pink light under the clouds | the lady of the shore |
+| `hulks-village` | 1, Ras (Mangrove maze) | lane | 12 | 30 | caulking tar | timber | never sleep ashore on Worun, 8 km south-east: the sand viper is there | the lady of the shore |
+
+The mix of island sizes (D63) gave three of the chalk places other islands (2026-12-23): `chalk-farmstead`, `chalk-hamlet-on-the-downs`
+and `chalk-village` are now others of their kind; their pictures and plans here are still of the first ones.
 
 Plans from above are in `plans/` (red a home, grey a shed, green a bed, blue the well, pink the odd thing, red dot the
 landing). What each knows is true of its world: the parts, dangers and bearings are read from it.

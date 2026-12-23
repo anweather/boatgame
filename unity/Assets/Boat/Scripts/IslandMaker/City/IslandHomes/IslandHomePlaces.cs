@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The few ordinary homes that stand in the list of places (PlaceList), each a farmstead, a hamlet or a small village as its own world lays it on its own island, so that the kit bench draws them, the walker walks them and the tests hold them: the bone people's first, the people of the islands a crew reaches first on the game's own world, then the chalk people's, first on worlds 2, 4 and 5, then the people of the lashed ships, whose islands are the most of the game's own world.
+// The few ordinary homes that stand in the list of places (PlaceList), each a farmstead, a hamlet or a small village as its own world lays it on its own island, so that the kit bench draws them, the walker walks them and the tests hold them: the bone people's first, the people of the islands a crew reaches first on the game's own world, then the chalk people's, first on worlds 2 to 5, then the people of the lashed ships, whose islands are the most of the game's own world.
 public static class IslandHomePlaces
 {
     public const int FarmsteadSight = 20000, HamletSight = 60000, VillageSight = 110000;
@@ -16,10 +16,10 @@ public static class IslandHomePlaces
         ("bone-farmstead-in-the-pines", "bone", 1, 537460772, HomesKind.Farmstead),
         ("bone-hamlet", "bone", 3, 536150096, HomesKind.Hamlet),
         ("bone-village", "bone", 3, 536543280, HomesKind.Village),
-        ("chalk-farmstead", "chalk", 2, 537329680, HomesKind.Farmstead),
+        ("chalk-farmstead", "chalk", 2, 536805344, HomesKind.Farmstead),
         ("chalk-hamlet", "chalk", 4, 537067536, HomesKind.Hamlet),
-        ("chalk-hamlet-on-the-downs", "chalk", 4, 537591840, HomesKind.Hamlet),
-        ("chalk-village", "chalk", 5, 537198560, HomesKind.Village),
+        ("chalk-hamlet-on-the-downs", "chalk", 3, 537460704, HomesKind.Hamlet),
+        ("chalk-village", "chalk", 5, 536543088, HomesKind.Village),
         ("hulks-farmstead", "hulks", 1, 537460672, HomesKind.Farmstead),
         ("hulks-hamlet", "hulks", 1, 538247136, HomesKind.Hamlet),
         ("hulks-village", "hulks", 1, 537722784, HomesKind.Village),
