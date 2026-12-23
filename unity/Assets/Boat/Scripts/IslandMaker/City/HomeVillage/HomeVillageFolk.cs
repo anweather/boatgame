@@ -44,7 +44,7 @@ public static class HomeVillageFolk
         new(Grow, -3.6f, -9.6f, 0f, 300f, FolkPose.Reach, 1.2f, Blue, "another pushing it"),
         new(Fish, -16.4f, 11.6f, 0f, 320f, FolkPose.Reach, 1.7f, Blue, "a fisher hanging split fish"),
         new(Fish, -19f, 5.2f, 0f, 20f, FolkPose.Walk, 1.6f, Red, "a fisher coming up Net Lane"),
-        new(Fish, -10.2f, -0.2f, 0.42f, 80f, FolkPose.Walk, 1.05f, Gold, "a child walking the beam on the green"),
+        new(Fish, -11.7f, -1.3f, 0.6f, 77f, FolkPose.Walk, 1.05f, Gold, "a child walking the beam on the green"),
         new(Fish, 0.6f, 53.2f, 0f, 20f, FolkPose.Wave, 1.15f, Gold, "a child waving on the dock's head"),
         new(Fish, -1.4f, 53.4f, 0f, 350f, FolkPose.Wave, 0.98f, Blue, "the smallest one waving too"),
         new(Pair, -4.6f, 44.2f, -0.55f, 90f, FolkPose.Seat, 1.72f, Pale, "a young fisher in the canoe at the dock"),

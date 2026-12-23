@@ -326,7 +326,7 @@ public static class HomeParts
             g.Tube(new[] { foot, foot + Vector3.up * (high * 0.35f) + bend * 0.4f, foot + Vector3.up * (high * 0.7f) - bend * 0.3f, foot + Vector3.up * high + bend * 0.5f }, t => wide * 0.095f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.25f + 0.75f * t)) + 0.004f, 8, (_, j) => j < 2 ? CityLooks.HomeFlameLow : CityLooks.HomeFlameHigh);
         }
         r.Glow(SolidShape.Round, CityLooks.Glow, at + Vector3.up * (wide * 0.45f * flames), new Vector3(wide * 0.34f, wide * 0.42f * flames, wide * 0.34f), Quaternion.identity);
-        r.Glow(SolidShape.Round, CityLooks.HomeFlameHigh, at + Vector3.up * (wide * 0.75f), Vector3.one * (wide * 1.7f), Quaternion.identity);
+        r.Glow(SolidShape.Round, CityLooks.HomeFlameHigh, at + Vector3.up * (wide * 0.6f + 0.55f), Vector3.one * (wide * 1.5f), Quaternion.identity);
     }
 
     public static void Seat(KitRecipe r, Vector3 at, float turn, float half, float thick, int seed)

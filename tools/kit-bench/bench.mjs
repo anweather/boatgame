@@ -156,7 +156,7 @@ function drawn(o, folder) {
     return picture ? (paintings[picture] ??= Object.assign(painting(readPng(readFileSync(picture)), { firstRowOnTop: true }), { name: `painting${Object.keys(paintings).length}` })) : null;
   };
   const skins = kit.things.map((thing) => thing.skins.map((skin) => {
-    const glow = skin.look.startsWith('kit.homeflame') ? (skin.look === 'kit.homeflamelow' ? 1.3 : 1.1) : o.lit ? (Glows[Object.keys(Glows).find((k) => skin.look.startsWith(k))] ?? 0) * o.lit : 0;
+    const glow = skin.look.startsWith('kit.homeflame') ? (skin.look === 'kit.homeflamelow' ? 0.8 : 0.72) : o.lit ? (Glows[Object.keys(Glows).find((k) => skin.look.startsWith(k))] ?? 0) * o.lit : 0;
     const material = laid[skin.paint] ?? laid.Stone, painted = paintingOf(skin), missing = skin.painting === 'checker';
     const own = skin.painting === 'straw' || missing ? skin.colour.map(linear) : under(skin.colour, painted ? painted.mean : [1, 1, 1]);
     return {

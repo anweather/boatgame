@@ -189,6 +189,14 @@ public static class HomeVillageKit
         if (h.Round) foreach (float x in new[] { -beam, beam }) HomeParts.Bar(r, CityLooks.DarkWood, new Vector3(x, y + 0.12f, -h.deep * 0.4f), new Vector3(x, y + 0.12f, h.deep * 0.4f), 0.11f);
         if (h.HasHearth) HomeParts.Fire(r, new Vector3(0f, 0.01f, 0f), 0.72f, seed, true, 0.5f);
         HomeParts.Lamp(r, new Vector3(h.wide * 0.18f, y, -h.deep * 0.2f), 0.42f, seed, 1f);
+        if (!h.Round)
+        {
+            HomeParts.Lamp(r, new Vector3(-h.wide * 0.28f, y, h.deep * 0.2f), 0.4f, seed + 1, 1f);
+            var mat = new Vector3(h.wide * 0.24f, 0.02f, h.deep * 0.06f);
+            new Grown(r).Leaf(3, 2, (i, j) => mat + new Vector3(-0.75f + 0.5f * i, 0.01f * ((i + j) % 2), -0.5f + 0.5f * j), h.household.trade == HomeTrade.Fisher && h.household.children > 0 ? CityLooks.Saffron : CityLooks.Indigo);
+            for (int k = 0; k < h.household.People + 1; k++) r.Add(SolidShape.Dome, k == 0 ? CityLooks.GourdSkin : CityLooks.DarkWood, mat + (k == 0 ? Vector3.zero : HomeParts.Way(360f * k / h.household.People) * 0.42f) + Vector3.up * 0.07f, new Vector3(k == 0 ? 0.42f : 0.24f, k == 0 ? 0.18f : 0.11f, k == 0 ? 0.42f : 0.24f), Quaternion.Euler(180f, 0f, 0f));
+            r.Add(SolidShape.Dome, CityLooks.Coral, mat + Vector3.up * 0.13f, new Vector3(0.32f, 0.16f, 0.32f), Quaternion.identity);
+        }
         r.Begin(KitPart.Tub, CityLooks.GourdSkin);
         for (int k = 0; k < 3; k++)
         {

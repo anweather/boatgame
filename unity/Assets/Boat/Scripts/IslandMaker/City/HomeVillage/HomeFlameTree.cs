@@ -4,7 +4,7 @@ using UnityEngine;
 // The home village's flame tree, the one thing to steer home by: a great spreading tree in scarlet flower over the fire and the sail house, its trunk on spread roots, its limbs forking three times out to an umbrella of flower and leaf, a gourd lamp hung for every crew at sea, a swing and a rope ladder up to a look-out floor in its fork, and its fallen petals on the ground; whole as petals and leaves, plain as the same clumps in lumps. Its frame is its foot at the ground, y up.
 public static class HomeFlameTree
 {
-    public const float High = 21f, Reach = 15.5f, Fork = 4.6f, TrunkRound = 1.35f, Under = 9.5f, LookOut = 4.75f;
+    public const float High = 21f, Reach = 15.5f, Fork = 4.6f, TrunkRound = 1.35f, Under = 9.5f, LookOut = 7.4f;
     public const int Limbs = 7, Clumps = 78, Petals = 1500;
 
     static float U(int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(149, k, salt);
@@ -125,6 +125,7 @@ public static class HomeFlameTree
             var b = branches[k % Limbs];
             float t = 0.45f + 0.17f * (k / Limbs);
             var at = Vector3.Lerp(Vector3.Lerp(b.from, b.mid, t), Vector3.Lerp(b.mid, b.to, t), t);
+            if (at.x > 0f && at.z > -1f && k % 3 != 0) continue;
             lamps.Add((at, at.y - (2.7f + 3.6f * U(k, 7971))));
         }
         foreach (var (at, drop) in lamps) HomeParts.Lamp(r, at, drop, (int)(at.x * 31f + at.z * 17f), 1.25f);
@@ -154,13 +155,13 @@ public static class HomeFlameTree
             StiltParts.Slat(r, k % 4 == 1 ? CityLooks.HomeGrey : CityLooks.Drift, new Vector3(1.1f, LookOut + 0.3f, z), new Vector3(1.1f + half * 1.6f, LookOut + 0.3f, z), 0.28f, 0.06f, Vector3.up);
         }
         foreach (float z in new[] { -0.9f, 1.1f }) HomeParts.Bar(r, CityLooks.Drift, new Vector3(0.5f, LookOut + 0.2f, z), new Vector3(4.1f, LookOut + 0.2f, z), 0.13f);
-        foreach (float z in new[] { -1f, 1.2f }) HomeParts.Bar(r, CityLooks.Drift, new Vector3(3.7f, LookOut + 0.2f, z), new Vector3(1f, 2.6f, z * 0.3f), 0.12f);
+        foreach (float z in new[] { -1f, 1.2f }) HomeParts.Bar(r, CityLooks.Drift, new Vector3(3.7f, LookOut + 0.2f, z), new Vector3(1f, 4.4f, z * 0.3f), 0.12f);
         for (int k = 0; k < 4; k++) KitParts.Post(r, CityLooks.Drift, new Vector3(3.85f, LookOut + 0.3f, -1.1f + 0.75f * k), 0.85f, 0.07f);
         HomeParts.Bar(r, CityLooks.Rope, new Vector3(3.85f, LookOut + 1.1f, -1.2f), new Vector3(3.85f, LookOut + 1.1f, 1.25f), 0.05f);
         for (int s = 0; s < 2; s++) StiltParts.Line(r, new Vector3(3.2f, LookOut + 0.3f, 1.25f + 0.02f), new Vector3(3.2f + 0.5f * (s == 0 ? -0.55f : 0.55f), 0f, 2.05f), 0f, 0.04f, 3);
-        for (int k = 1; k < 14; k++)
+        for (int k = 1; k < 22; k++)
         {
-            float t = k / 14f, half = Mathf.Lerp(0.02f, 0.27f, t) + 0.05f;
+            float t = k / 22f, half = Mathf.Lerp(0.02f, 0.27f, t) + 0.05f;
             var at = Vector3.Lerp(new Vector3(3.2f, LookOut + 0.3f, 1.27f), new Vector3(3.2f, 0f, 2.05f), t);
             HomeParts.Bar(r, CityLooks.Drift, at - Vector3.right * half, at + Vector3.right * half, 0.05f);
         }

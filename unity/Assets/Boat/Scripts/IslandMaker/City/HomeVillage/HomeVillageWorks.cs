@@ -513,7 +513,7 @@ public sealed class HomeVillageWorks
             var p = G(GreenAt.x, GreenAt.y) + HomeParts.Way(a) * (0.7f + 0.2f * k);
             HomeParts.Stone(r, G(p.x, p.z, 0.02f), new Vector3(0.25f, 0.16f + 0.025f * k, 0.22f), a, 420 + k, k % 2 == 0 ? CityLooks.Coral : CityLooks.OldCoral);
         }
-        Vector3 one = G(GreenAt.x - 2.6f, GreenAt.y + 1.7f, 0.42f), two = G(GreenAt.x + 1f, GreenAt.y + 2.7f, 0.5f);
+        Vector3 one = G(GreenAt.x - 3.2f, GreenAt.y + 0.9f, 0.42f), two = G(GreenAt.x + 0.2f, GreenAt.y + 1.7f, 0.5f);
         HomeParts.Bar(r, CityLooks.TreeBark, one, two, 0.26f);
         foreach (var e in new[] { one, two }) foreach (float s in new[] { -0.3f, 0.3f }) HomeParts.Bar(r, CityLooks.Drift, new Vector3(e.x + s, e.y - 0.6f, e.z), new Vector3(e.x - s * 0.6f, e.y + 0.15f, e.z), 0.09f);
         for (int k = 0; k < 2; k++) HomeParts.Bar(r, CityLooks.Drift, G(GreenAt.x + 2.2f + 0.2f * k, GreenAt.y - 0.6f, 0.05f), G(GreenAt.x + 1f + 0.2f * k, GreenAt.y - 2f, 0.07f), 0.055f);

@@ -64,7 +64,7 @@ public static class HomeVillageData
         new("the boatwright's house", HomeForm.Long, HomeWalls.Woven, 19.5f, 26.5f, 8f, 4.2f, 0f, HomeTrade.Boatwright, 2, 0, 1, "the boatwright's family"),
         new("the canoe shed", HomeForm.Shed, HomeWalls.Open, 24.5f, 37f, 3.6f, 8.6f, 0f, HomeTrade.Boatwright, 0, 0, 0, "the boatwright's"),
         new("the old folk's hut", HomeForm.Round, HomeWalls.Reed, 13.5f, -24.5f, 6f, 6f, 0f, HomeTrade.Elders, 0, 2, 0, "an old couple"),
-        new("the reef fishers' hut", HomeForm.Round, HomeWalls.Reed, 15.4f, 4f, 6.4f, 6.4f, 0f, HomeTrade.Fisher, 2, 0, 2, "a family who fish the reef on foot"),
+        new("the reef fishers' hut", HomeForm.Round, HomeWalls.Reed, 15f, 4.5f, 6.4f, 6.4f, 0f, HomeTrade.Fisher, 2, 0, 2, "a family who fish the reef on foot"),
     };
 
     public static readonly HomeShorePlace[] Shore =

@@ -236,13 +236,13 @@ public static class HomeVillage
         Rooted(plan, along, HomeWayKind.Yard, "the way to the canoe yard", -1, 1f, yard.at + (fire - yard.at).normalized * (HomeVillageSite.YardRadius - 0.5f));
         var doors = new List<HomeHut>(plan.huts.FindAll(h => h.form != HomeForm.Shed));
         doors.Sort((a, b) => (a.DoorOut - fire).sqrMagnitude.CompareTo((b.DoorOut - fire).sqrMagnitude));
-        foreach (var h in doors) Rooted(plan, along, HomeWayKind.Door, $"the way from {h.name}", h.index, 0.8f, h.DoorOut);
+        foreach (var h in doors) Rooted(plan, along, HomeWayKind.Door, $"the way from {h.name}", h.index, 0.8f, h.DoorOut, h.index == HomeVillageData.NetMender ? site.At(-6.4f, -0.9f) : null);
         var water = bay;
         for (int k = 0; k < 80 && plan.Ground(water) > WaterEdge; k++) water += Downhill(plan, water) * 0.25f;
         Lead(plan, HomeWayKind.Shore, "the way on down to the water's edge", -1, 1f, bay, water);
         var wright = plan.huts[HomeVillageData.Boatwright];
         var shed = plan.huts[HomeVillageData.Shed];
-        Lead(plan, HomeWayKind.Shed, "from the boatwright's door to the canoe shed", wright.index, 0.8f, wright.DoorOut, shed.at - shed.Front * (shed.deep * 0.5f + 0.6f), site.At(14.6f, 32f));
+        Lead(plan, HomeWayKind.Shed, "from the boatwright's door to the canoe shed", wright.index, 0.8f, wright.DoorOut, shed.at - shed.Front * (shed.deep * 0.5f + 0.6f), site.At(15.6f, 30.8f));
         Lead(plan, HomeWayKind.Shore, "Net Lane, from the hill path to the bay", HomeVillageData.FisherFamily, 1f, site.At(-18.3f, -11.6f), site.At(-18.6f, 10.4f));
         foreach (var s in plan.shore)
         {
