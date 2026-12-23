@@ -442,8 +442,9 @@ public static class Views
         return false;
     }
 
-    static bool Clear(IslandSites sites, IslandViews views, Vector2 p)
+    static bool Clear(IslandShape shape, IslandSites sites, IslandViews views, Vector2 p)
     {
+        if (shape.kept != null && shape.kept.Holds(p)) return false;
         foreach (var s in views.sights)
             if ((s.at - p).magnitude < Apart) return false;
         foreach (var s in sites.sites)
@@ -468,7 +469,7 @@ public static class Views
         int n = d.cells;
         var spots = new List<(float, int)>();
         for (int c = 0; c < n * n; c++)
-            if (Fits(g, shape, t.place, c) && Clear(sites, views, d.At(c % n, c / n))) spots.Add((Seeded.Plan(seed + c, 1500), c));
+            if (Fits(g, shape, t.place, c) && Clear(shape, sites, views, d.At(c % n, c / n))) spots.Add((Seeded.Plan(seed + c, 1500), c));
         spots.Sort((a, b) => a.Item1.CompareTo(b.Item1));
         int tried = 0;
         foreach (var (_, c) in spots)
@@ -659,7 +660,7 @@ public static class Views
             {
                 var at = d.At(c % n, c / n);
                 float dist = (at - v.At).magnitude;
-                if (dist < least || dist > most || !Fits(g, shape, t.place, c) || !Clear(sites, views, at) || Near(g, at)) continue;
+                if (dist < least || dist > most || !Fits(g, shape, t.place, c) || !Clear(shape, sites, views, at) || Near(g, at)) continue;
                 var top = Top(t, at, d.heights[c]);
                 if (!LooksDown(t, v.eye, top) || !g.Sees(v.eye, top) || !g.Exactly(shape, v.eye, top)) continue;
                 return new Sight { type = t, at = at, top = top, approach = ApproachKind.Wild };

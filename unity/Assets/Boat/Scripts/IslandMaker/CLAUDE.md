@@ -117,6 +117,13 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   lies within `HomeCityWithinKm` (24, the canoe's reach) of it (K29): when none does, the one nearest home moves to the
   island within reach nearest where it stood, one `HomeCityBeyondKm` (12) or more from home first; `Make(seed, placed,
   float.PositiveInfinity)` is the world before (`WorldSitesTests.TheNearestCityLiesWithinTheCanoesReachOfHome`).
+- **The new home** (S05, D8): `NewHome.Of(seed, avoid)` or `Of(seed, placed, world)`: the island the old song leads to, with its
+  shape, sites, landing, anchorage, `ground` (the village's fire and as much again), water and the rules that `gaveWay`.
+  The rules' numbers are `NewHomeRules`, their order `NewHomeRule` (the first gives way first; water and the landing never).
+  Seconds a world: once, on a worker. `KeptLand` (`IslandShape.kept`, set before `Settle`) keeps its ground free of sites, sights and
+  fields and lets nobody settle on its island; `IslandsKept.SettledIn(..., land)` and `MadeIslands.KeepFree(seed, key, land)` hand it on.
+  Nobody names it: `Untold` (`../Goals/`) for boards and tales, `TalkTowns.Neighbours(..., untold)` for people.
+  `NewHomeTests`; tool `new-home <from seed> <to seed> [folder]`; `../../../../../docs/design/studies/new-home/README.md`.
 - **`Earthwork`** (`Level` with terraces, `Crag`, `Harbour`, `Channel`): `IslandShape.works`, applied in `Height` after
   `Natural` (the island's own ground); a city street's `Embankment` (C41) is kept in `IslandShape.banks` (`Banks`, over a
   grid of 16 m cells) and applied after the rivers and before the ways.

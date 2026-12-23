@@ -154,6 +154,7 @@
     <GameModuleFile Include="$(Game)Goals/Shipyard.cs"                                   Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Stall.cs"                                      Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Trader.cs"                                     Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/Untold.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/VillageWorks.cs"                               Module="goals" />
     <GameModuleFile Include="$(Game)Goals/YardOffers.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Games/BellRace.cs"                                   Module="games" />
@@ -369,9 +370,11 @@
     <GameModuleFile Include="$(Game)IslandMaker/IslandShore.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandsKept.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/KeptGraph.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/KeptLand.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/MadeIslandsSwitch.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Nature.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Natures.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/NewHome.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/ShipAccess.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Sights.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SiteGround.cs"                           Module="islandmaker" />
