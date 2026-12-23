@@ -28,6 +28,10 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   to the land through `VillageHomes`); its ways and the trodden ground at its doors handed to the path kit as worn paths (`HomeVillageGround.Paths`, `IslandPlan.WornPaths`, C172); the study's rounds in
   `docs/design/studies/home-village-new/README.md` and `unity/Builds/pictures/home-village/`.
 
+- **The starting village ruined** (S06): `HomeVillageRuin.Of(plan, storm, palms, text)`: each building `Whole`, `Torn`, `Bare` or `Down` with
+  when it goes, what is `strewn`, the `palms` felled, and each of the 24 people's hours and places (`HomeSheltered.At(since)`, seconds from the storm's
+  arrival); `SeaAt(since)`, the sea's reach; `Text`, its line for the save, which wins over the sums. `HomeVillageRuinTests`; tool `home-ruin <folder> [seed]`.
+
 - **The ground a settlement's maker is handed** (C162, D56's step 2): `ISettlementGround` (`City/Grounds/SettlementGround.cs`:
   the height, the water and its level, where it is wet, its look, a seed, the bounds and the site's marks, `SiteMarks`;
   `SettlementSums` the sums the makers share). Every maker under `City/Villages/` (the six test-ground villages and the

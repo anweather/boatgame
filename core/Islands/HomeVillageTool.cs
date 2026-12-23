@@ -96,7 +96,7 @@ public static class HomeVillageTool
         _ => new Color(0.95f, 0.95f, 0.95f),
     };
 
-    sealed class Sheet
+    internal sealed class Sheet
     {
         public readonly Picture pic;
         public readonly HomeVillageSite site;
@@ -187,7 +187,7 @@ public static class HomeVillageTool
         }
     }
 
-    static void Ground(Sheet s, HomeVillagePlan plan, bool bare)
+    internal static void Ground(Sheet s, HomeVillagePlan plan, bool bare)
     {
         for (int y = 0; y < s.h; y++)
             for (int x = 0; x < s.w; x++)
