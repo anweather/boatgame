@@ -419,6 +419,15 @@ public sealed class IslandShape
         return LandAt(p, h, slope, slope <= CliffSlope && h < BeachBelow ? BeachAt(p) : 0f, hinterlandWays);
     }
 
+    public bool OnACliff(Vector2 p, float step = 2f)
+    {
+        float h = Height(p, out float inland, out bool lake);
+        if (lake || (h < 0f && inland <= 0f)) return false;
+        float gx = Height(p + new Vector2(step, 0f)) - Height(p - new Vector2(step, 0f));
+        float gz = Height(p + new Vector2(0f, step)) - Height(p - new Vector2(0f, step));
+        return Mathf.Sqrt(gx * gx + gz * gz) / (2f * step) > CliffSlope;
+    }
+
     public void TakeWorks(IslandShape from)
     {
         works.Clear();

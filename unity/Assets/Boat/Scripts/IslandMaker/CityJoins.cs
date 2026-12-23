@@ -190,7 +190,7 @@ public static class CityJoins
                     float bestOff = float.MaxValue;
                     foreach (var b in plan.streets)
                     {
-                        if (b == a || !Drawn(b)) continue;
+                        if (b == a || !Drawn(b) || new LineBox(b.way.points).Beyond(e, CityStreetSurface.HalfOf(b) + CityStreetSurface.GapReach)) continue;
                         float off = CityStreetSurface.Nearest(Flat(b), e, out _, out _) - CityStreetSurface.HalfOf(b);
                         if (off > CityStreetSurface.GapReach) continue;
                         bool nearer = off < bestOff - RankSlack || off < bestOff + RankSlack && best != null && b.rank < best.rank || off < bestOff && best != null && b.rank == best.rank;
@@ -375,9 +375,10 @@ public static class CityJoins
             if (b == a || !Drawn(b) || Cutter(a, b, firsts) != a || a.rank == RoadRank.Major && b.rank == RoadRank.Major) continue;
             var lb = Flat(b);
             float hb = CityStreetSurface.HalfOf(b);
+            var box = new LineBox(lb);
             for (int k = 0; k < pts.Count; k++)
             {
-                if (inside[k]) continue;
+                if (inside[k] || box.Beyond(pts[k], hb + ha + AlongBeside)) continue;
                 float d = CityStreetSurface.Nearest(lb, pts[k], out int seg, out var foot);
                 if (d > hb + ha + AlongBeside) continue;
                 if ((foot - lb[0]).magnitude <= ha + hb || (foot - lb[lb.Count - 1]).magnitude <= ha + hb) continue;
