@@ -548,16 +548,19 @@ public static partial class CapLandingKit
         Landing(g, r, c, round, wide, number, gallery ? null : Array.Empty<float>(), gallery ? 0.62f : 1.05f);
     }
 
-    public static void Landing(Grown g, KitRecipe r, Vector3 c, float round, float wide, int number, float[] ways, float gap = 0.5f, float stair = 0.4f)
+    public static void Landing(Grown g, KitRecipe r, Vector3 c, float round, float wide, int number, float[] ways, float gap = 0.5f, float stair = 0.4f, (float from, float to)? well = null)
     {
         const int sides = 44;
-        Vector3 On(int i, float v, float y)
+        Vector3 On(float i, float v, float y)
         {
             float a = Round * i / sides;
             return c + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (round - 0.3f + (wide + 0.3f) * v * (1f + 0.03f * CapGrowth.Wave(a, number, 5, 11))) + Vector3.up * y;
         }
-        g.Sheet(sides, 5, (i, j) => On(i, 1f - j / 5f, j == 0 ? -0.08f : 0f), (i, j) => j == 0 ? Puff : (j + i / 11) % 2 == 0 ? Shelf : CapGrowth.WornShelf, true);
-        g.Sheet(sides, 4, (i, j) => On(i, j / 4f, -0.1f - 0.75f * Mathf.Pow(1f - j / 4f, 1.6f)), (_, _) => CityLooks.CapGill, true);
+        int first = well is { } w ? Mathf.FloorToInt(w.from / Round * sides) : 0, last = well is { } e ? Mathf.FloorToInt(e.to / Round * sides) : 0;
+        bool Open(int i) => (i - first + 4 * sides) % sides < last - first;
+        g.Sheet(sides, 5, (i, j) => On(i, 1f - j / 5f, j == 0 ? -0.08f : 0f), (i, j) => j == 0 ? Puff : (j + i / 11) % 2 == 0 ? Shelf : CapGrowth.WornShelf, true, false, (i, j) => j >= 2 && Open(i));
+        g.Sheet(sides, 4, (i, j) => On(i, j / 4f, -0.1f - 0.75f * Mathf.Pow(1f - j / 4f, 1.6f)), (_, _) => CityLooks.CapGill, true, false, (i, j) => j < 3 && Open(i));
+        if (last > first) CapStemStair.Well(g, first, last, On);
         int n = Mathf.RoundToInt(Round * (round + wide) / 1.5f);
         var posts = new List<(Vector3 at, bool open)>();
         for (int k = 0; k < n; k++)

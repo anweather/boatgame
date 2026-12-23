@@ -331,6 +331,37 @@ public sealed class IslandPlan
 
     public static IslandPlan Valley(int worldSeed) => IslandWorld.Current.Valley(worldSeed);
 
+    public const float CapsIsleHalf = 300f, CapsIsleClear = 250f, CapsIsleRound = 205f, CapsIsleStep = 1.034f;
+
+    public static readonly Vector2 CapsIsleCentre = new Vector2(-3500f, -3500f);
+
+    public static IslandPlan MakeCapsIsle(int worldSeed, IMadeGround ground)
+    {
+        var p = new IslandPlan
+        {
+            kind = IslandKind.Islet,
+            seed = worldSeed * 61 + 37,
+            centre = CapsIsleCentre,
+            radius = CapsIsleRound,
+            hills = 1,
+            peak = ground.Peak,
+            reefAt = 0f,
+            breaks = 0,
+            palms = 0f,
+            rocks = 0,
+            made = ground,
+            bare = _ => true,
+        };
+        p.Finish();
+        p.half = CapsIsleHalf;
+        p.GridStep = CapsIsleStep;
+        return p;
+    }
+
+    public static bool CrowdsCapsIsle(IslandPlan p) => (p.centre - CapsIsleCentre).magnitude - p.half - CapsIsleHalf < CapsIsleClear;
+
+    public static IslandPlan CapsIsle(int worldSeed) => IslandWorld.Current.CapsIsle(worldSeed);
+
     public const float ValleyShoreStep = 1f, ValleyOff = 300f, ValleyApproachNear = 40f, ValleyApproachDepth = 1.6f, ValleyApproachMost = 60f;
 
     public static Vector2 ValleyShore(IslandPlan valley)

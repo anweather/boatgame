@@ -56,6 +56,7 @@ public static class Program
         if (what == "fjord-town") return FjordTownTool.Run(args);
         if (what == "cap-landing") return CapLandingTool.Run(args);
         if (what == "cap-town") return CapTownTool.Run(args);
+        if (what == "cap-town-keep") return CapTownTool.Keep(args);
         if (what == "village-coastal") return CoastalVillageTool.Run(args);
         if (what == "village-field") return FieldVillageTool.Run(args);
         if (what == "village-forest") return ForestVillageTool.Run(args);

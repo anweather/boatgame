@@ -33,6 +33,14 @@ public sealed class CanopyLampGrid
     public readonly float[] cells;
     public readonly int crowded;
 
+    public CanopyLampGrid(Vector2 corner, int across, int along, float[] cells)
+    {
+        this.corner = corner;
+        this.across = across;
+        this.along = along;
+        this.cells = cells;
+    }
+
     public CanopyLampGrid(IReadOnlyList<CanopyLamp> lamps)
     {
         Vector2 lo = Vector2.zero, hi = Vector2.zero;

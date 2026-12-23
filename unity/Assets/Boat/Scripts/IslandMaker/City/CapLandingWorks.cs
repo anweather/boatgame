@@ -90,9 +90,9 @@ public static class CapLandingWorks
             return Mathf.Atan2(e.z - c.at.y - mid.z, e.x - c.at.x - mid.x);
         }).ToArray();
         if (p.All(CapUse.Watch).Any(o => o.at == c.at)) ways = ways.Append(CapLandingTown.LookoutTurn * Mathf.Deg2Rad).ToArray();
-        float ends = c.stair ? Mathf.Repeat(ways[0] + 1.1f, Round) : 99f;
-        CapLandingKit.Landing(g, r, mid, round, CapLanding.LandingWide, c.Number, ways, 0.95f, c.stair ? ends + 0.18f : ways[0]);
-        if (c.stair) CapLandingKit.Spiral(g, r, y => CapLanding.StemAt(c, y), 0f, c.landing, ends, 1f);
+        float head = CapStemStair.Head(ways);
+        CapLandingKit.Landing(g, r, mid, round, CapLanding.LandingWide, c.Number, ways, 0.95f, ways[0], c.stair ? CapStemStair.WellOf(head) : null);
+        if (c.stair) CapStemStair.Lay(g, r, c, head);
         return r;
     }
 

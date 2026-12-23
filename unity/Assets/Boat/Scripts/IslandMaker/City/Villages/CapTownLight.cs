@@ -35,6 +35,14 @@ public sealed class CapTownLight
         grid = new CanopyLampGrid(lamps);
     }
 
+    public CapTownLight(IEnumerable<Vector4> canopies, IEnumerable<CanopyLamp> lamps, IEnumerable<CapTownRoom> rooms, CanopyLampGrid grid)
+    {
+        this.canopies.AddRange(canopies);
+        this.lamps.AddRange(lamps);
+        this.rooms.AddRange(rooms);
+        this.grid = grid;
+    }
+
     public static Vector2 GlowOf(string look)
     {
         foreach (var (l, lit, always) in Glows)

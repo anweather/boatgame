@@ -252,9 +252,12 @@ public partial class Sky : MonoBehaviour, IAirMaker
         AmbientTopId = Shader.PropertyToID("_AmbientTop"), AmbientBottomId = Shader.PropertyToID("_AmbientBottom"),
         TransmittanceId = Shader.PropertyToID("_AtmoTransmittance"), MultiId = Shader.PropertyToID("_AtmoMulti");
 
+    public static System.Action<Sky> Waking;
+
     void OnEnable()
     {
         Instance = this;
+        if (Application.isPlaying) Waking?.Invoke(this);
         AirInPlay.Maker = this;
         if (material == null) return;
         if (shape == null) shape = Noise3D("Cloud shape", CloudNoise.ShapeSize, CloudNoise.Shape);

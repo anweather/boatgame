@@ -1,0 +1,9 @@
+using UnityEngine;
+
+// Where one walks as in a town: close walls, doors, stairs one over another and ceilings, on which the open land's feet would climb through a floor. Who lays such a town says where it is (CapTownInWorld), and the sailor's feet ask (SailorTown).
+public static class TownWalk
+{
+    public static System.Func<Vector3, bool> Here;
+
+    public static bool At(Vector3 place) => Here != null && Here(place);
+}

@@ -15,6 +15,8 @@ public sealed class CapFolkLaid
 
     public static Color ColourAt(int i) => CapPerson.Colours[Looks[i]];
 
+    public CapFolkLaid() { }
+
     public CapFolkLaid(IEnumerable<CapFolk> folk, float step)
     {
         foreach (var f in folk)
