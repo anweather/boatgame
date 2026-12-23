@@ -12,7 +12,7 @@ static const float3 ClearLost = float3(0.3, 0.075, 0.045), ShoalLost = float3(0.
 static const float3 ClearFalls = float3(0.24, 0.048, 0.026), ShoalFalls = float3(0.15, 0.046, 0.034);
 static const float3 ClearSent = float3(0.004, 0.056, 0.17), ShoalSent = float3(0.022, 0.17, 0.29);
 static const float ShoalReach = 14.0, ShoalFades = 6.0, OpenReach = 400.0;
-static const float SkyEnters = 0.93, SunBent = 1.333, SunEnters = 1.15, SkySent = 1.5;
+static const float SkyEnters = 0.93, SunBent = 1.333, SunEnters = 0.9, SkySent = 1.9;
 static const float LeastAlong = 0.008;
 
 struct UnderWay

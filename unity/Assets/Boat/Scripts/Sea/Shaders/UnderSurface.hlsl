@@ -2,7 +2,7 @@
 #ifndef BOAT_UNDER_SURFACE
 #define BOAT_UNDER_SURFACE
 
-static const float WindowFaces = 0.6614, UnderUnseenKept = 0.85, WindowBright = 1.7778, MirrorDeep = 0.68;
+static const float WindowFaces = 0.6614, UnderUnseenKept = 0.85, WindowBright = 2.6, MirrorDeep = 0.68;
 
 half3 UnderSurfaceSeen(float3 p, float3 waveNormal, float2 local, float2 rest, float bedUnder)
 {
