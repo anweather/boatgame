@@ -77,6 +77,9 @@ node tools/check/tour.mjs [quick]     # the scripted run against this machine's 
 node tools/make/build.mjs; node tools/make/net.mjs <folder> 60   # the build starts, two players
 ```
 
+With no Unity on the machine, or none open: `node tools/check/unity-compile.mjs` compiles all of it as Unity does (the
+Editor, a Windows and a Mac player), and `--shaders` every shader too; run it before a push that touches `unity/`.
+
 Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
 
 ## Always
