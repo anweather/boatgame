@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-// The home village made again (D56, docs/design/studies/home-village-made/), drawn in play in place of the houses of C149 behind -home-village-made: its ten buildings and what stands between them, each from its own recipe (HomeVillageMade), its lamps (HomeVillageLamps), and from afar the recipes' own blocks, the great tree among them. What the village itself makes for hands to use stays the game's own and its recipes are left out (KeptByTheVillage); the old houses stay as walls and floors nobody sees, so doors, beds and fires are where play has them.
+// The home village made again (D56, docs/design/studies/home-village-made/), drawn in play in place of the houses of C149 behind -home-village-made: its ten buildings and what stands between them, each from its own recipe (HomeVillageMade), its lamps (HomeVillageLamps), and from afar the recipes' own blocks, but for the great tree, whose plain crown is drawn. What the village itself makes for hands to use stays the game's own and its recipes are left out (KeptByTheVillage); the old houses stay as walls and floors nobody sees, so doors, beds and fires are where play has them.
 public static class HomeVillageMadeShown
 {
     public static readonly HashSet<string> KeptByTheVillage = new() { "dock", "round the fire", "canoe yard" };
-    public static readonly HashSet<string> Stopping = new() { "flame tree", "canoe gate", "sail walk" };
-    const string TheFire = "by the fire";
+    const string TheTree = "flame tree";
+    public static readonly HashSet<string> Stopping = new() { TheTree, "canoe gate", "sail walk" };
 
     public static bool On => HomeVillageLaid.Made;
 
@@ -18,11 +18,12 @@ public static class HomeVillageMadeShown
             if (child.name == "Hut") Bare(child);
         HomeVillageMade.Hand(() => plan, null);
         var made = HomeVillageMade.Settlement(plan);
-        KitMesh homes = KitMesh.Made(), between = KitMesh.Made(), stops = KitMesh.Made(), far = new();
+        KitMesh homes = KitMesh.Made(), between = KitMesh.Made(), stops = KitMesh.Made(), far = new(), farTree = new() { plain = true };
         var lamps = new List<(Vector3, float)>();
         void Lit(KitRecipe recipe, Vector3 corner, Quaternion way)
         {
-            foreach (var g in recipe.glows) lamps.Add((corner + way * g.at, g.size.x));
+            foreach (var g in recipe.glows)
+                if (g.look == CityLooks.Glow) lamps.Add((corner + way * g.at, g.size.x));
         }
         foreach (var b in made.buildings)
         {
@@ -39,14 +40,16 @@ public static class HomeVillageMadeShown
             if (KeptByTheVillage.Contains(recipe.type)) continue;
             var way = Quaternion.Euler(0f, turn, 0f);
             (Stopping.Contains(recipe.type) ? stops : between).Add(recipe, corner, way);
-            if (recipe.block.Count > 0) far.AddBlock(recipe, corner, way);
-            if (recipe.type != TheFire) Lit(recipe, corner, way);
+            if (recipe.type == TheTree) farTree.Add(recipe, corner, way);
+            else if (recipe.block.Count > 0) far.AddBlock(recipe, corner, way);
+            Lit(recipe, corner, way);
         }
         HomeVillageLamps.Hang(root, lamps);
         KitDrawn.Draw(root, "Homes made again", homes, false);
         KitDrawn.Draw(root, "Between the homes", between, false);
         KitDrawn.Draw(root, "The tree, the gate, the sail walk and the sail house", stops, true);
         foreach (var skin in far.skins) Farther(farther, skin);
+        foreach (var skin in farTree.skins) Farther(farther, skin);
     }
 
     static void Farther(Func<Material, VillageLevels.Shape> farther, KitMesh.Skin skin)
