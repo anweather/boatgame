@@ -63,6 +63,22 @@ public sealed class SongHeard
 
     bool Wants(SongKeeper k) => !known[k.line] && !aboard.ContainsKey(k.line);
 
+    public SongKeeper? KeeperAt(int place)
+    {
+        foreach (var k in keepers)
+            if (k.place == place) return k;
+        return null;
+    }
+
+    public SongKeeper? Wanted(int place) => KeeperAt(place) is { } k && Wants(k) ? k : null;
+
+    public bool StaysBehind(int place)
+    {
+        foreach (var a in aboard)
+            if (a.Value == place) return aboard.Remove(a.Key);
+        return false;
+    }
+
     public SongKeeper? Heard(int place)
     {
         foreach (var k in keepers)

@@ -1,0 +1,111 @@
+// One crew's whole story of the old song (docs/design/studies/ship-to-the-door.md), behind SongPieces.Flag, off: which lines it has (SongHeard), who sits on their bundle by its gangway, who came home with it and on which day, whether it has stood at the Evening Door, how often it has been home since the song was whole, and which evening the village last sang and how much of it. The machine that decides changes it and hands the others its Text, which is the save's too; an older save has none and reads as a crew that has heard nothing.
+using System.Collections.Generic;
+using System.Globalization;
+
+public sealed class SongStory
+{
+    public const string First = "song1";
+    public const int Nobody = -1;
+    const char Between = ';';
+
+    public readonly List<SongKeeper> keepers;
+    readonly SortedDictionary<int, int> homeOn = new();
+
+    public SongHeard Heard { get; private set; }
+    public int Waits { get; private set; } = Nobody;
+    public bool SeenTheDoor { get; private set; }
+    public int CallsWithItWhole { get; private set; }
+    public int SungOn { get; private set; } = Nobody;
+    public int SungLines { get; private set; }
+
+    public SongStory(List<SongKeeper> keepers)
+    {
+        this.keepers = keepers;
+        Heard = new SongHeard(keepers);
+    }
+
+    public IReadOnlyDictionary<int, int> HomeOn => homeOn;
+
+    public bool LivesAtHome(int place) => homeOn.ContainsKey(place);
+
+    public bool SingsAt(int place) => Heard.Wanted(place) != null;
+
+    public SongKeeper? HeardThrough(int place)
+    {
+        if (Heard.Wanted(place) is not { } k) return null;
+        if (k.comesHome) Waits = place;
+        else Heard.Heard(place);
+        return k;
+    }
+
+    public bool BundleAboard(int place)
+    {
+        if (Heard.Wanted(place) is not { comesHome: true }) return false;
+        Heard.Heard(place);
+        if (Waits == place) Waits = Nobody;
+        return true;
+    }
+
+    public bool BundleAshore(int place)
+    {
+        if (!Heard.StaysBehind(place)) return false;
+        Waits = place;
+        return true;
+    }
+
+    public void CrewLeft() => Waits = Nobody;
+
+    public List<int> LandsAtHome(int day)
+    {
+        var came = new List<int>(Heard.Aboard.Values);
+        Heard.CameHome();
+        foreach (int place in came) homeOn[place] = day;
+        if (Heard.Whole) CallsWithItWhole++;
+        return came;
+    }
+
+    public void LandsAtTheDoor() => SeenTheDoor = true;
+
+    public int VoiceOf(int line)
+    {
+        foreach (var k in keepers)
+            if (k.line == line && (k.comesHome ? homeOn.ContainsKey(k.place) : Heard.Knows(line))) return k.place;
+        return Nobody;
+    }
+
+    public bool SingsTonight(int evening) => Heard.Known > 0 && (evening != SungOn || Heard.Known > SungLines);
+
+    public void Sang(int evening)
+    {
+        SungOn = evening;
+        SungLines = Heard.Known;
+    }
+
+    static string Say(int v) => v.ToString(CultureInfo.InvariantCulture);
+
+    public string Text()
+    {
+        var home = new List<string>();
+        foreach (var h in homeOn) home.Add($"{Say(h.Key)}@{Say(h.Value)}");
+        return string.Join(Between.ToString(), First, Heard.Text(), string.Join(" ", home), Say(Waits), SeenTheDoor ? "1" : "0", Say(CallsWithItWhole), Say(SungOn), Say(SungLines));
+    }
+
+    public static bool TryRead(string text, List<SongKeeper> keepers, out SongStory story)
+    {
+        story = new SongStory(keepers);
+        if (string.IsNullOrEmpty(text)) return true;
+        var parts = text.Split(Between);
+        if (parts.Length != 8 || parts[0] != First || !Number(parts[3], out int waits) || !Number(parts[5], out int calls) || !Number(parts[6], out int sungOn) || !Number(parts[7], out int sungLines)) return false;
+        var read = new SongStory(keepers) { Heard = SongHeard.Read(parts[1], keepers), Waits = waits, SeenTheDoor = parts[4] == "1", CallsWithItWhole = calls, SungOn = sungOn, SungLines = sungLines };
+        foreach (var part in parts[2].Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries))
+        {
+            var at = part.Split('@');
+            if (at.Length != 2 || !Number(at[0], out int place) || !Number(at[1], out int day)) return false;
+            read.homeOn[place] = day;
+        }
+        story = read;
+        return true;
+    }
+
+    static bool Number(string text, out int v) => int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out v);
+}

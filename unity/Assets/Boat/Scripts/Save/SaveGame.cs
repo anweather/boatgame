@@ -97,6 +97,7 @@ public class SaveGame
     public string rogues = "";
     public string spoken = "";
     public string shipStory = "";
+    public string song = "";
 
     [System.Serializable]
     public class Beginning
@@ -250,6 +251,7 @@ public class SaveGame
         rogues ??= "";
         spoken ??= "";
         shipStory ??= "";
+        song ??= "";
         foreach (var c in crew) c.boat ??= "";
         foreach (var l in loose) l.boat ??= "";
         if (version < 7) loomSince = world;
@@ -257,6 +259,8 @@ public class SaveGame
         if (version < 8) weather.AddRange(PaceRecord.NamedIn(PaceRecord.Inside(json, "pace")));
         return this;
     }
+
+    public static string WithNoSong(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"song\":\\s*\"\"", "");
 
     public static string BackupOf(string name)
     {
