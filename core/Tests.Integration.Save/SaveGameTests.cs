@@ -83,7 +83,7 @@ public class SaveGameTests
     const double ChanceSettles = 1265.0;
     const string ShipPatches = "AQGEegAAAAAAAAAA_patches-as-PatchPack-writes-them";
     const string CrewChart = "chart 2\ncrew 120.5 0 0 0\nspan 2 100 -50 0 1 2040\ntrack\n";
-    const string HerStory = "1;GREYLAG;bells,knot;0;0;";
+    const string HerStory = "1;GREYLAG;bells,knot;0;0;", CrewsAsks = "asks 3\nday 4\nraft 'cargo%20rack\nyard 4711 0\npiece 120.5\n";
     const long Island = 528280977412L;
     static readonly Vector3 RaftAt = new(101.5f, 0.25f, -42.75f), Feet = new(0.3f, 0.02f, -0.4f), Standing = new(5f, 1f, 6f);
     static readonly Vector3 AnchorStone = new(9f, -3f, 10f), CrewStanding = new(11f, 1f, 12f), CrewFeet = new(0.2f, 0.02f, 0.6f), NewMastAt = new(20f, 1f, 30f);
@@ -209,6 +209,7 @@ public class SaveGameTests
         }
         if (version >= 35) n.Add("rogues", RoguesRunning);
         if (version >= 36) n.Add("shipStory", HerStory);
+        if (version >= 38) n.Add("asks", CrewsAsks);
         return Text(n);
     }
 
@@ -359,6 +360,7 @@ public class SaveGameTests
         }
         if (version >= 35) e.rogues = RoguesRunning;
         if (version >= 36) e.shipStory = HerStory;
+        if (version >= 38) e.asks = CrewsAsks;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }

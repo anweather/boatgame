@@ -7,7 +7,7 @@
 - **Faces:** none filled by the game; the land hands in where flax grows (`AskPlaces.Of`'s function). **May reference:**
   `Boat.World`, `Boat.LandPlan` (where the islands are), `Boat.Goals`, `Boat.Chart` (what is sighted), `Boat.Kit` (the
   token's parts), `Boat.Materials` (`KitLook`, the parts' looks).
-- **Shaders:** none. **Tests:** `core/Tests.Asks/` (7 files). **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Asks/` (8 files). **Scene part:** none.
 - **Prove a change:** `dotnet test core/Tests.Asks core/Tests.Goals`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`;
   `dotnet run --project core/Islands -c Release -- home-board <folder> [seed] [days]` for the boards as a table and the tokens
   on a sheet, close up and as seen at 3 m.
@@ -31,6 +31,11 @@
   goods, fish and yard's offer, read by the game off the seed's islands. With it the city is in the crew's economy and
   `CrewAsks.yard` builds the ship: `Quote(player, count)`, `PayTheYard(player, now, count)`, and `yard.LayByTheSlip`, `Standing`,
   `Rising` for the slip. **Hand in the same city for a load:** a text with a yard in it will not read against none or another.
+- **`CrewBook.Here`**: the crew's one book in play, this module's `CrewAsks` opened for the world being sailed (`City/Game/CrewBookInPlay`: the yard is the
+  nearest great city's whose yard builds ships), saved (`SaveGame.asks`) and told to friends. **What draws a thing paid for asks here** (`PiecesPaid`,
+  `Yard`, `Has(RaftThings.Rack)`), and keeps no count of its own; whoever brings the board, the stall or the yard into play uses
+  `CrewBook.Here.Asks` and makes no second `CrewAsks`. `PayAPieceByHand` and `GiveByHand` are the Debug page's: no coin moves. Nobody calls `Advance`
+  in play yet, so no day passes in it.
 - **`AsksSaved`**: `Write`, `Into`, `Parse` (`Read`, `Empty`, `Newer`, `WillNotRead`), version 3. About 1.4 KB.
 - **`AskToken`**: the numbers, `parts` (kit parts) and `discs` (each a part and its `CoinMetal`; draw it in `ColourOf`, the kit
   having no look for metal). It hangs from the origin, its face to +z, about 14 by 22 cm.

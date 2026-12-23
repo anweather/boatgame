@@ -2386,7 +2386,7 @@ and the sailing word follows once in brackets.
 : The ship drawn as the place her crew lives in (#1655, `docs/design/studies/ship-made/`), on the same plan. Her **dress** (`ShipDress`)
   is which ship she is: new, lived in or on the night before the last voyage; how far built on the slip; her name; whose berth is whose.
   A **keepsake** is the one thing a great city gives a ship that has called there (`CityKind.keepsake`), hung at its own place aboard.
-  Her **story** (`ShipStory`) is what has become of her in this crew's game: name, keepsakes, the last night, pieces paid for. Her
+  Her **story** (`ShipStory`) is what has become of her in this crew's game: name, keepsakes, the last night; what is paid for of her is in the crew's asks (`CrewBook`). Her
   **ways** in are the door, the hatch and the ports one sees a room through (`ShipRooms`); her **ground tackle** is what she lies at anchor
   by, worked at the **windlass** on the fore deck, the stone hanging from the **cathead**, a beam out over the bow (`ShipGround`).
 

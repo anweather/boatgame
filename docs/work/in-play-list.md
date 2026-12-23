@@ -53,7 +53,7 @@ put back (`-town-hands`). A town is asked for by name; without `-town` this part
 | The open sea, 12:30 to 17:30, after the first 45 minutes | look for one tall heap with a grey veil; sail under it | rain only where that cloud stands, a dark base over it, dry sea beside it; with `-all-new` and without | `-showers 0` |
 | A cold front, by day and by night | wait for it on the raft | the wind gets up in two steps five to eight minutes before | |
 | A vast island: `node core/Islands` `sizes chart 1 <picture>` shows where | come in from 12 km, land, walk | no pop as it is made whole at 5 km, frames a second, memory; with `-made-islands` | |
-| The home stall and the first city's yard | look at the board and the yard's quote | the rules say 8 gold for the ship, 60 bronze for the rack, 90 and six flax for the shelter. `-raft-made` draws rack and shelter bought or not, `-ship-made` counts her five pieces by itself: nothing joins either to what was paid yet | |
+| The home stall and the first city's yard | look at the board and the yard's quote | the rules say 8 gold for the ship, 60 bronze for the rack, 90 and six flax for the shelter. One book counts what is paid, and the drawing asks it: `-raft-made` draws rack and shelter only once bought, `-ship-made` her pieces on the slip of the nearest city whose yard builds ships, no other. Until the stall and the yard are in play, buy and pay on the Debug page, which writes the same book; save and load, still there | |
 | The great storm (S06), brought on by hand | stay through it | a wall, three pushes, a still eye, the second wind from the other side | |
 
 `-song` lets the old song and the storm's sounds be made, but nothing in play asks for them yet; their 24 sound files are not in the branch.
@@ -81,7 +81,7 @@ frames. One piece of work can still be longer than that by itself. If islands co
 1. Four metres apart in the village: the same person turns to the one who raised a hand; the other hears a hum and reads nothing.
 2. The joiner sees the same ship: her name, her keepsakes, her sail; and the same trees and stones underfoot at the jungle's cliffs.
 3. Two boats an hour apart, each with the chart: two lines, a picture at each end.
-4. Save with two, load with two. The save is version 36: an older Boat refuses it.
+4. Save with two, load with two. The save is version 38: an older Boat refuses it. Pay for a piece and buy the rack on the host's Debug page first: the other sees both within some seconds, and both are there after the load.
 
 ## In the branch, but nothing to look at yet
 
