@@ -249,9 +249,11 @@ function eyeOf(dt) {
 
 function coaches(speed) {
   const { said } = state, wait_ = (state.coached ?? 0) > state.clock;
-  if (me.on !== 'raft' || !me.holds || wait_) return;
+  if (me.on !== 'raft' || !me.holds || (wait_ && !(aground() && !state.beached))) return;
+  state.beached = aground();
   const off = said[17] - said[29], dock = Math.hypot(said[0] - crossing.home.dockHead[0], said[2] - crossing.home.dockHead[1]);
-  if (dock < 60) says(touch ? 'Come alongside the dock. To slow down, let the sail out until it shakes; <b>two quick taps</b> let go, and you walk off.' : 'Come alongside the dock. <b>Click</b> lets go of the oar and the rope; then walk off.', 10, 'dock');
+  if (aground()) says(touch ? 'She is ashore. <b>One tap</b> lets go; then walk off.' : 'She is ashore. <b>Click</b> to let go; then walk off.', 10);
+  else if (dock < 60) says(touch ? 'Come alongside the dock, or run her up the beach beside it. Hauling the sail in slows her. <b>Two quick taps</b> let go.' : 'Come alongside the dock, or run her up the beach beside it. Hauling the sail in slows her. <b>Click</b> to let go.', 10, 'dock');
   else if (said[21] > 0.55) says(touch ? 'The sail shakes: haul it in, <b>right thumb down</b>, or turn away from the wind' : 'The sail shakes: haul it in, <b>S</b>, or turn away from the wind', 5);
   else if (off < -14 && speed < 2.2) says(touch ? 'It is hauled in hard for this wind: let it out, <b>right thumb up</b>' : 'It is hauled in hard for this wind: let it out, <b>W</b>', 5, 'out');
   else return;
@@ -388,10 +390,12 @@ addEventListener('pointermove', (e) => {
     Object.assign(t, { x: e.clientX, y: e.clientY });
   }
 });
+const aground = () => state.said[24] > 0.5 && Math.hypot(state.said[0] - crossing.home.dockHead[0], state.said[2] - crossing.home.dockHead[1]) < 80 && Math.hypot(state.said[7], state.said[9]) < 0.6;
+
 function twice(at) {
   const was = state.tapped ?? -1e9;
   state.tapped = at;
-  return me.holds && at - was < 450;
+  return me.holds && (at - was < 700 || aground());
 }
 
 const lifted = (e) => {
