@@ -73,6 +73,7 @@ Shader "Hidden/Boat/Cloud Pass"
             Traced Trace(Varyings i)
             {
                 Traced o;
+                Silver = _MoonSilver;
                 float2 block = floor(i.uv * TracedSize());
                 float2 whole = block * _CloudSparse.z + _CloudSparse.xy;
                 float3 d = ViewDirection((whole + 0.5) * _CloudTexel.xy);
@@ -216,11 +217,12 @@ Shader "Hidden/Boat/Cloud Pass"
 
             float4 Line(Varyings i) : SV_Target
             {
+                Silver = _MoonSilver;
                 float way = floor(i.uv.x * _HazeLine.x) * (2.0 * PI / _HazeLine.x);
                 float3 d = JustOverTheLine(way, _HazeLine.y);
                 float3 sun = normalize(_SunDirection);
                 SkyAir a = SkyAirAt(d, sun, 0.0);
-                float3 night = a.air + (_Night.x > 0.001 ? NightGlowAt(d) : 0.0);
+                float3 night = SilverSky(d, sun, a.air + (_Night.x > 0.001 ? NightGlowAt(d) : 0.0));
                 float4 c = 0.0;
                 int looks = (int)_HazeLine.z;
                 for (int k = 0; k < looks; k++)
@@ -246,18 +248,14 @@ Shader "Hidden/Boat/Cloud Pass"
             {
                 depth = i.positionCS.z;
                 if (!SeaOfCloudSeen()) discard;
-                float2 uv = i.positionCS.xy / _ScaledScreenParams.xy;
-                float3 d = normalize(ComputeWorldSpacePosition(uv, 0.5, UNITY_MATRIX_I_VP) - _WorldSpaceCameraPos);
-                if (!UnderTheHorizon(d)) discard;
+                float3 d = ViewDirection(i.uv);
+                if (!UnderTheHorizon(d - float3(0.0, SeaOverReachesUp, 0.0))) discard;
                 float3 o = float3(0.0, Earth + _WorldSpaceCameraPos.y, 0.0);
                 float start, end;
                 if (!CloudLayerAlong(o, d, start, end)) discard;
                 float4 entered = TransformWorldToHClip(_WorldSpaceCameraPos + d * max(start, 1.0));
                 depth = entered.z / entered.w;
-                bool inside;
-                float2 at = ViewUV(d, _CloudViewRight, _CloudViewUp, _CloudViewForward, _CloudViewTan, inside);
-                if (!inside) discard;
-                float4 c = SAMPLE_TEXTURE2D_LOD(_CloudsOver, sampler_CloudsOver, at, 0);
+                float4 c = SAMPLE_TEXTURE2D_LOD(_CloudsOver, sampler_CloudsOver, i.uv, 0);
                 float shown = saturate(_CloudSea);
                 return float4(c.rgb * shown, lerp(1.0, c.a, shown));
             }

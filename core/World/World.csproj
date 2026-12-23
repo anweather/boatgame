@@ -211,7 +211,10 @@
     <Compile Include="$(Game)Sky/CloudGold.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/BoltShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/CloudRim.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/SunsetBlue.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/MoonSilver.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/CirrusGrid.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/CirrusWisps.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/FogWallLook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherHere.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherHereNow.cs" Link="Game/%(Filename)%(Extension)" />
@@ -271,6 +274,7 @@
     <Compile Include="$(Game)Sea/SeaTextures.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaMemory.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaDrift.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/UnderTeal.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaPublished.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/WindLinesFlight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SprayThrown.cs" Link="Game/%(Filename)%(Extension)" />

@@ -6,7 +6,7 @@ using System.Reflection;
 using System.Text;
 using UnityEngine;
 
-// The sky bench's inputs from the game's own plain code (#1547): the clouds' noise volumes and footprints (CloudNoise), the air's two tables (Atmosphere), the weather map round the eye baked from the seed's weather (WeatherCells, WeatherMapBake) and the globals that plain sums give (the islands' own clouds, the sun's way, the sky's light on the clouds, the deepening, the cirrus's grid, the drift), written as raw floats and inputs.json for tools/sky-bench/bench.mjs. Usage: skyinputs <folder> [seed] [world seconds] [hour] [x] [z] [eye height]; skyinputs sea <metres out> [seed] prints the golden views' place that far out from the dock's head along the village's way, and that way's bearing.
+// The sky bench's inputs from the game's own plain code (#1547): the clouds' noise volumes and footprints (CloudNoise), the air's two tables (Atmosphere), the weather map round the eye baked from the seed's weather (WeatherCells, WeatherMapBake) and the globals that plain sums give (the islands' own clouds, the sun's way, the sky's light on the clouds, the deepening, the cirrus's grid, the drift, the moon, its small moon and the stars), written as raw floats and inputs.json for tools/sky-bench/bench.mjs. Usage: skyinputs <folder> [seed] [world seconds] [hour] [x] [z] [eye height] [held weather, humidity=0.5,overcast=0.6 as a view gives it] [the month held, 0 a full moon to 1 the next, the clock's own when empty]; skyinputs sea|home <metres out> [seed] prints the golden views' place that far out from the dock's head along the village's way, and that way's bearing.
 public static class Program
 {
     const float SunIntensity = 1.25f, Exposure = 14f, Drift = 1f, StepScale = 0.35f;
@@ -18,13 +18,13 @@ public static class Program
 
     public static int Main(string[] args)
     {
-        if (args.Length >= 2 && args[0] == "sea")
+        if (args.Length >= 2 && (args[0] == "sea" || args[0] == "home"))
         {
             PlanFacesFilled.Fill();
             int s = args.Length > 2 ? int.Parse(args[2], CultureInfo.InvariantCulture) : 1;
             var home = IslandPlan.Home(s);
             var way = home.villageWay.normalized;
-            var place = home.DockHead + way * Number(args[1]);
+            var place = (args[0] == "home" ? home.centre : home.DockHead) + way * Number(args[1]);
             float yaw = Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg;
             Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0} {1} {2}", place.x, place.y, (yaw + 360f) % 360f));
             return 0;
@@ -40,6 +40,8 @@ public static class Program
         float hour = args.Length > 3 ? Number(args[3]) : 12f;
         var at = new Vector2(args.Length > 4 ? Number(args[4]) : 0f, args.Length > 5 ? Number(args[5]) : 0f);
         float eye = args.Length > 6 ? Number(args[6]) : 1.7f;
+        held = args.Length > 7 && args[7] != "" ? Held(args[7]) : null;
+        float month = args.Length > 8 && args[8] != "" ? Number(args[8]) : float.NaN;
         Directory.CreateDirectory(folder);
         PlanFacesFilled.Fill();
         IslandPlan.FocusSeed = seed;
@@ -47,6 +49,8 @@ public static class Program
         Volume("_CloudShape", CloudNoise.ShapeSize, CloudNoise.Shape);
         Volume("_CloudDetail", CloudNoise.DetailSize, CloudNoise.Detail);
         Footprints();
+        Wisps("_CirrusWisps", CirrusWisps.Texture(), CirrusWisps.Columns * CirrusWisps.Wide, CirrusWisps.Rows * CirrusWisps.High, 1);
+        FallsWhereBuilt();
         AirTables();
 
         var pace = PaceSettings.Default;
@@ -55,13 +59,12 @@ public static class Program
         var drift = new Vector2((float)(toward.x * Drift * now), (float)(toward.y * Drift * now));
         var systems = new WeatherCells.Systems();
         WeatherCells.Now(seed, now, pace, at, systems);
-        var here = WeatherCells.At(seed, at, drift, systems);
+        var here = held ?? WeatherCells.At(seed, at, drift, systems);
         WeatherMap(seed, at, drift, systems);
 
-        var sun = Sky.SunDirection(hour, Warmth.Latitude(at.y));
-        var lin = SunBase.linear * SunIntensity;
-        var sunLight = new Vector3(lin.r, lin.g, lin.b);
-        Light(sun, sunLight);
+        var trueSun = Sky.SunDirection(hour, Warmth.Latitude(at.y));
+        var sun = NightSky(trueSun, hour, Warmth.Latitude(at.y), pace.Days(world, 0f), month, seed, out var sunLight, out var glow);
+        Light(sun, sunLight, glow);
 
         float mapSize = WeatherCells.MapSize;
         var moved = new Vector2((float)(toward.x * Drift * now % mapSize), (float)(toward.y * Drift * now % mapSize));
@@ -84,18 +87,70 @@ public static class Program
         Global("_SkyTableSize", 192f, 108f);
 
         var seen = here.Seen;
-        Global("_CirrusCover", Mathf.Lerp(0.3f, 0.85f, here.cirrus));
+        Global("_CirrusCover", held != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, here.cirrus));
         Global("_SunDim", Mathf.Lerp(1f, 0.85f, seen.high) * Mathf.Lerp(1f, 0.35f, seen.mid) * Mathf.Lerp(1f, 0.5f, seen.rainSheet));
         float gloom = Mathf.Max(Mathf.Max(seen.Dark, seen.overcast * 0.6f), Mathf.Max(seen.rainSheet * 0.8f, seen.stratus * 0.7f));
         Global("_SkyHere", gloom, Mathf.Clamp01(Mathf.Max(seen.Dark, seen.rainSheet) / 0.3f), 0f, 0f);
         LandClouds(at, hour, here.storm, pace);
-        Global("_TrueSun", sun.x, sun.y, sun.z);
         Global("_SunDirection", sun.x, sun.y, sun.z);
-        Global("_SunDisc", 1f);
 
         File.WriteAllText(Path.Combine(folder, "inputs.json"), Json(seed, world, now, hour, at, eye, here));
         Console.WriteLine($"skyinputs: seed {seed}, world {world} s, weather {now:0} s, hour {hour}, at {at.x},{at.y}: humidity {seen.humidity:0.00}, overcast {seen.overcast:0.00}, tops {seen.tops:0.00}, storm {seen.storm:0.00}, cirrus {here.cirrus:0.00}");
         return 0;
+    }
+
+    const float MonthDays = 8f, SmallMoonDays = 2.6f, MoonBright = 0.02f, MoonRadius = 1.1f;
+    static readonly Color MoonTint = new(0.62f, 0.74f, 1f), NightGlow = new(0.010f, 0.014f, 0.026f);
+
+    static Vector3 NightSky(Vector3 sun, float hour, float latitude, double days, float monthHeld, int seed, out Vector3 light, out Vector3 glow)
+    {
+        float month = float.IsNaN(monthHeld) ? (float)(days / MonthDays % 1.0) : monthHeld;
+        var moon = Sky.SunDirection(hour - 12f - month * 24f, latitude + 14f * Mathf.Sin(month * 2f * Mathf.PI * 1.07f + 1f));
+        float lit = 0.5f * (1f - Vector3.Dot(moon, sun));
+        float night = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.04f, -0.2f, sun.y));
+
+        float round = (float)(days / SmallMoonDays % 1.0) * 2f * Mathf.PI, r = MoonRadius * Mathf.Deg2Rad;
+        var side = Vector3.Cross(moon, Vector3.up).normalized;
+        var up = Vector3.Cross(side, moon);
+        var small = (moon + (side * Mathf.Cos(round) + up * (0.35f * Mathf.Sin(round))) * (r * 4.2f)).normalized;
+
+        var fromStars = Quaternion.Inverse(Quaternion.AngleAxis(-NightStars.Turned(hour), NightStars.Pole(NightStars.HomeLatitude)) * Quaternion.Inverse(NightStars.Tipped(latitude)));
+        Global("_StarTurnX", Three(fromStars * Vector3.right));
+        Global("_StarTurnY", Three(fromStars * Vector3.up));
+        Global("_StarTurnZ", Three(fromStars * new Vector3(0f, 0f, 1f)));
+        var figure = NightStars.Plan(seed);
+        Global("_PoleStar", Star(figure.pole));
+        for (int i = 0; i < 3; i++) Global($"_StarPointer{i}", i < figure.pointers.Length ? Star(figure.pointers[i]) : new float[4]);
+        Global("_Night", night, 1f - 0.5f * lit * Mathf.Clamp01(moon.y * 4f), seed, 0f);
+        var over = NightGlow * (1f + 2f * lit * Mathf.Clamp01(moon.y * 3f));
+        Global("_NightGlow", over.r, over.g, over.b);
+        Global("_TrueSun", sun.x, sun.y, sun.z);
+        Global("_MoonDir", moon.x, moon.y, moon.z, r);
+        Global("_MoonSmall", small.x, small.y, small.z, r * 0.27f * (Mathf.Sin(round) < 0f ? -1f : 1f));
+        var shine = new Color(1f, 0.98f, 0.92f) * Mathf.Lerp(0.3f, 1.1f, night);
+        Global("_MoonLight", shine.r, shine.g, shine.b);
+        glow = new Vector3(over.r, over.g, over.b) * night;
+
+        float byMoon = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.17f, -0.27f, sun.y)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.03f, 0.1f, moon.y));
+        bool moonlit = sun.y < -0.17f && byMoon > 0f;
+        Global("_SunDisc", moonlit ? 0f : 1f);
+        var c = moonlit ? MoonTint * (MoonBright * lit * byMoon * SunIntensity) : SunBase.linear * SunIntensity;
+        light = new Vector3(c.r, c.g, c.b);
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "skyinputs: month {0:0.000}, the moon {1:0.0} degrees up on bearing {2:0.0}, {3:0.00} lit; the light {4}", month, NightStars.Altitude(moon), NightStars.Bearing(moon), lit, moonlit ? "the moon's" : "the sun's"));
+        return moonlit ? moon : sun;
+    }
+
+    static float[] Three(Vector3 v) => new[] { v.x, v.y, v.z };
+
+    static float[] Star(NightStars.Star s) => new[] { s.place.x, s.place.y, s.place.z, s.peak };
+
+    static void FallsWhereBuilt()
+    {
+        var falls = typeof(CirrusWisps).Assembly.GetType("CirrusFalls");
+        if (falls == null) return;
+        int Of(string name) => (int)falls.GetField(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
+        var bytes = (byte[])falls.GetMethod("Texture", BindingFlags.Public | BindingFlags.Static).Invoke(null, null);
+        Wisps("_CirrusFalls", bytes, Of("Columns") * Of("Wide"), Of("Rows") * Of("High"), Of("Channels"));
     }
 
     const float LandCloudTops = 0.75f, LandCloudReach = 1400f, LandCloudsMargin = 1000f;
@@ -106,7 +161,7 @@ public static class Program
             * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeTo] - 2.5f, pace[LandAndSeaBreeze.SeaBreezeTo] - 0.5f, hour))) * LandAndSeaBreeze.Stilled(storm);
         var lands = new List<IslandSeen>();
         int islands = IslandsSeen.FocusSeed;
-        if (islands != IslandsSeen.AnySeed && day > 0f) IslandsSeen.Near(islands, at, Sky.LandCloudsGather + LandCloudsMargin, lands);
+        if (islands != IslandsSeen.AnySeed && held == null && day > 0f) IslandsSeen.Near(islands, at, Sky.LandCloudsGather + LandCloudsMargin, lands);
         var apart = new float[Math.Max(lands.Count, 1)];
         for (int i = 0; i < lands.Count; i++) apart[i] = (lands[i].centre - at).magnitude;
         var nearest = new int[Sky.LandCloudsDrawn + 1];
@@ -126,9 +181,26 @@ public static class Program
         Global("_CloudLand4", v);
     }
 
+    static WeatherCells.Local? held;
+
+    static WeatherCells.Local Held(string weather)
+    {
+        object sky = new WeatherCells.Local();
+        foreach (var pair in weather.Split(','))
+        {
+            var kv = pair.Split('=');
+            var field = typeof(WeatherCells.Local).GetField(kv[0]) ?? throw new FormatException($"no such weather: {kv[0]}");
+            field.SetValue(sky, Number(kv[1]));
+        }
+        return (WeatherCells.Local)sky;
+    }
+
+    static WeatherCells.Local ForcedAt(WeatherCells.Local f, Vector2 xz, int seed) =>
+        WeatherHere.ForcedAt(f, xz, seed, Perlin.Noise(WeatherHere.ForcedRentX(xz, seed), WeatherHere.ForcedRentY(xz)));
+
     static float Number(string s) => float.Parse(s, CultureInfo.InvariantCulture);
 
-    static void Light(Vector3 sun, Vector3 sunLight)
+    static void Light(Vector3 sun, Vector3 sunLight, Vector3 glow)
     {
         Vector3 horizonSum = Vector3.zero, topSum = Vector3.zero;
         for (int i = 0; i < 8; i++)
@@ -147,8 +219,8 @@ public static class Program
         float noonHorizon = Luminance(Atmosphere.Sky(new Vector3(1f, 0.035f, 0f).normalized, Sky.SunDirection(12f, Sky.DefaultLatitude)));
         float adapt = Mathf.Clamp(Mathf.Sqrt(noonHorizon / Mathf.Max(Luminance(horizonMean), 1e-6f)), 1f, 8f);
         var s = sunLight * adapt;
-        var horizonLight = Scale(horizonMean * Exposure, s);
-        var top = Scale(topSum / 24f * (Exposure * adapt) * 1.6f, s);
+        var horizonLight = Scale(horizonMean * Exposure, s) + glow;
+        var top = Scale(topSum / 24f * (Exposure * adapt) * 1.6f, s) + glow * 0.8f;
         var sea = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, sun.y) * Mathf.Max(sun.y, 0f) * 0.06f;
         var bottom = top * 0.4f + Scale(sea, s);
         Global("_SunColor", s.x, s.y, s.z);
@@ -214,6 +286,30 @@ public static class Program
         Texture("_CloudFoot", 2, n, n, 1, 1, 2, "repeat", "linear", px);
     }
 
+    static void Wisps(string name, byte[] bytes, int wide, int high, int channels)
+    {
+        var level = new float[bytes.Length];
+        for (int i = 0; i < bytes.Length; i++) level[i] = bytes[i] / 255f;
+        var all = new List<float>(level);
+        int w = wide, h = high, mips = 1;
+        while (w > 1 || h > 1)
+        {
+            int nw = Math.Max(1, w / 2), nh = Math.Max(1, h / 2);
+            var next = new float[nw * nh * channels];
+            for (int y = 0; y < nh; y++)
+                for (int x = 0; x < nw; x++)
+                    for (int c = 0; c < channels; c++)
+                    {
+                        int x0 = Math.Min(2 * x, w - 1), x1 = Math.Min(2 * x + 1, w - 1), y0 = Math.Min(2 * y, h - 1), y1 = Math.Min(2 * y + 1, h - 1);
+                        next[(y * nw + x) * channels + c] = (level[(y0 * w + x0) * channels + c] + level[(y0 * w + x1) * channels + c] + level[(y1 * w + x0) * channels + c] + level[(y1 * w + x1) * channels + c]) / 4f;
+                    }
+            all.AddRange(next);
+            (level, w, h) = (next, nw, nh);
+            mips++;
+        }
+        Texture(name, 2, wide, high, 1, mips, channels, "clamp", "aniso", all.ToArray());
+    }
+
     static void AirTables()
     {
         var type = typeof(Atmosphere);
@@ -246,7 +342,8 @@ public static class Program
         float z0 = Mathf.Floor((at.y - WeatherCells.MapSize * 0.5f) / texel) * texel;
         var bake = new WeatherMapBake();
         bake.Begin(seed, x0, z0, texel, drift, systems);
-        bake.Bake();
+        bake.Rows(0, n, held, ForcedAt);
+        bake.Gathered();
         Packed("_CloudRegion", bake.weather, n);
         Packed("_CloudRegion2", bake.sheets, n);
         const int cells = WeatherMapBake.CeilingCells * WeatherMapBake.CeilingCells;

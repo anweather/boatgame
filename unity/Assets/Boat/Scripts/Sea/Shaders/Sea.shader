@@ -59,6 +59,7 @@ Shader "Boat/Sea"
             float _FoamFold, _Ripple, _Streaks;
             float _SeaUnder;
             static const float UnderRippled = 0.35, UnderWindowFrom = 0.55, UnderWindowFull = 0.8;
+            static const half3 TealMirrorTint = half3(0.9, 0.95, 1.08), TealWindowTint = half3(0.45, 1.0, 1.1);
             CBUFFER_END
 
             float4 _FireAt[4];
@@ -361,8 +362,9 @@ Shader "Boat/Sea"
                     float lit = saturate(dot(-under, sunSeen) * 0.5 + 0.5);
                     float sheen = pow(lit, 6.0);
                     half3 above = SampleSH(half3(0, 1, 0)) * 1.6 * (0.8 + 0.5 * sheen) + sunlight.color * (0.6 * pow(saturate(dot(-toEye, sunSeen)), 24.0) + 0.25 * sheen);
-                    half3 mirror = _UnderColor.rgb * (0.9 + 1.2 * sheen);
-                    half3 from = lerp(mirror, above * half3(0.5, 0.85, 1.0) * exp(-_UnderColor.a / 14.0), window);
+                    float teal = saturate(_UnderTeal);
+                    half3 mirror = _UnderColor.rgb * lerp(0.9 + 1.2 * sheen, (0.5 + 1.6 * sheen) * TealMirrorTint, teal);
+                    half3 from = lerp(mirror, above * lerp(half3(0.5, 0.85, 1.0), TealWindowTint, teal) * exp(-_UnderColor.a / 14.0), window);
                     return half4(lerp(UnderWater(-toEye, _EffectTime), from + _UnderColor.rgb * half3(1.6, 2.0, 1.8) * UnderRays(-toEye, _EffectTime) * 0.8, AirSeen(input.airDist)), 1.0);
                 }
                 float far = saturate(input.surf.z / 400.0);

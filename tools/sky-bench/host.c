@@ -16,7 +16,7 @@
 typedef struct
 {
     char name[64], file[256];
-    uint32_t dims, width, height, depth, mips, channels, repeat, nearest, target, deep;
+    uint32_t dims, width, height, depth, mips, channels, repeat, nearest, aniso, target, deep;
     VkFormat format;
     VkImage image;
     VkDeviceMemory memory;
@@ -253,7 +253,8 @@ static void MakeImage(Image *t)
     VkFilter filter = t->nearest ? VK_FILTER_NEAREST : VK_FILTER_LINEAR;
     VkSamplerCreateInfo sampler = { VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO, .magFilter = filter, .minFilter = filter,
                                     .mipmapMode = t->nearest ? VK_SAMPLER_MIPMAP_MODE_NEAREST : VK_SAMPLER_MIPMAP_MODE_LINEAR,
-                                    .addressModeU = wrap, .addressModeV = wrap, .addressModeW = wrap, .maxLod = (float)t->mips };
+                                    .addressModeU = wrap, .addressModeV = wrap, .addressModeW = wrap, .maxLod = (float)t->mips,
+                                    .anisotropyEnable = t->aniso, .maxAnisotropy = 8.0f };
     CHECK(vkCreateSampler(device, &sampler, NULL, &t->sampler));
 }
 
@@ -437,6 +438,7 @@ static void ReadManifest(void)
             }
             t->repeat = !strcmp(wrap, "repeat");
             t->nearest = !strcmp(filter, "nearest");
+            t->aniso = !strcmp(filter, "aniso");
             MakeImage(t);
         }
         else if (!strcmp(kind, "depth"))
@@ -554,7 +556,8 @@ int main(int argc, char **argv)
     fprintf(stderr, "sky-bench host: drawing on %s\n", props.deviceName);
     float priority = 1.0f;
     VkDeviceQueueCreateInfo queueInfo = { VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO, .queueFamilyIndex = 0, .queueCount = 1, .pQueuePriorities = &priority };
-    VkDeviceCreateInfo deviceInfo = { VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, .queueCreateInfoCount = 1, .pQueueCreateInfos = &queueInfo };
+    VkPhysicalDeviceFeatures wanted = { .samplerAnisotropy = VK_TRUE };
+    VkDeviceCreateInfo deviceInfo = { VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, .queueCreateInfoCount = 1, .pQueueCreateInfos = &queueInfo, .pEnabledFeatures = &wanted };
     CHECK(vkCreateDevice(physical, &deviceInfo, NULL, &device));
     vkGetDeviceQueue(device, 0, 0, &queue);
     VkCommandPoolCreateInfo poolInfo = { VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO, .queueFamilyIndex = 0 };
