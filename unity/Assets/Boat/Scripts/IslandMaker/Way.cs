@@ -196,12 +196,12 @@ public static class WayFinder
 
     public const int MostCells = 170;
     public const float MostCut = 3f, MostFill = 2.5f, TrackCut = 0.3f, Wander = 0.6f, MeanderScale = 40f, TurnCost = 30f;
-    public const float Lowest = 0.2f, SteepCost = 900f, ClimbCost = 6f;
+    public const float Lowest = 0.2f, SteepCost = 900f, ClimbCost = 6f, LakeshoreCost = 20f, WideOfALake = 1.2f;
 
     static readonly int[] Dx = { 1, -1, 0, 0, 1, 1, -1, -1, 2, 2, -2, -2, 1, 1, -1, -1 };
     static readonly int[] Dy = { 0, 0, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 2, -2, 2, -2 };
 
-    public static Way Find(System.Func<Vector2, float> height, Vector2 from, Vector2 to, WayKind kind, float leastStep = 4f)
+    public static Way Find(System.Func<Vector2, float> height, Vector2 from, Vector2 to, WayKind kind, float leastStep = 4f, HillWater water = null)
     {
         int seed = (int)(from.x * 13f) ^ (int)(to.y * 7f);
         float span = (to - from).magnitude;
@@ -214,6 +214,8 @@ public static class WayFinder
         var h = new float[nx * ny];
         for (int j = 0; j < ny; j++)
             for (int i = 0; i < nx; i++) h[j * nx + i] = height(lo + new Vector2(i * step, j * step));
+        float bank = Way.HalfWidthOf(kind), room = Mathf.Min(bank + step * WideOfALake, HillLake.Clear * 0.99f);
+        bool lakes = water != null && water.lakes.Count > 0;
         int Cell(Vector2 p) => Mathf.Clamp(Mathf.RoundToInt((p.y - lo.y) / step), 0, ny - 1) * nx + Mathf.Clamp(Mathf.RoundToInt((p.x - lo.x) / step), 0, nx - 1);
         int start = Cell(from), goal = Cell(to);
         float limit = GradeOf(kind);
@@ -240,6 +242,12 @@ public static class WayFinder
                 if (x < 0 || y < 0 || x >= nx || y >= ny) continue;
                 int o = y * nx + x;
                 if (h[o] < Lowest && o != goal) continue;
+                float near = 0f;
+                if (lakes && water.Within(lo + new Vector2(x * step, y * step), room))
+                {
+                    if (o != goal && water.Within(lo + new Vector2(x * step, y * step), bank)) continue;
+                    near = LakeshoreCost;
+                }
                 float len = Mathf.Sqrt(Dx[k] * Dx[k] + Dy[k] * Dy[k]) * step;
                 float g = Mathf.Abs(h[o] - h[c]) / len;
                 float over = Mathf.Max(0f, g - limit);
@@ -249,7 +257,7 @@ public static class WayFinder
                     int px = cx - came[c] % nx, py = cy - came[c] / nx;
                     turn = 1f - (px * Dx[k] + py * Dy[k]) / (Mathf.Sqrt(px * px + py * py) * Mathf.Sqrt(Dx[k] * Dx[k] + Dy[k] * Dy[k]));
                 }
-                float next = cost[c] + len * (1f + ClimbCost * g + SteepCost * over * over + Wander * Meander(seed, (lo.x + x * step) / MeanderScale, (lo.y + y * step) / MeanderScale)) + TurnCost * turn * turn;
+                float next = cost[c] + len * (1f + near + ClimbCost * g + SteepCost * over * over + Wander * Meander(seed, (lo.x + x * step) / MeanderScale, (lo.y + y * step) / MeanderScale)) + TurnCost * turn * turn;
                 if (next >= cost[o]) continue;
                 cost[o] = next;
                 came[o] = c;

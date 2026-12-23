@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.IslandMaker` (T111): islands from recipes and biomes, and the great cities' plans (`City/`), knowing nothing of the game. Its game-facing files are `../MadeIslands/` (`Boat.MadeIslands`).
 - **Faces:** none: the game takes its islands through `../MadeIslands/`. **May reference:** `Boat.World`, `Boat.Paths` (the worn paths it hands), `Boat.Materials` (M04: each city look is the material library's, in its kind or under its city's layer, `CityLooks`), `Boat.CityKindFaces`, `Boat.Kit` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none (the city's are in `Assets/Boat/Shaders/` until the city is cut). **Tests:** `core/Tests.Islandmaker/` (92 files), its Unity tests in `Tests/`, its own test assembly `Boat.IslandMaker.Tests` (R26): `MadeIslandStepsCostTests`, `IslandGrowthTests`, `MadeIslandsAsChartedTests`. **Scene part:** none.
+- **Shaders:** none (the city's are in `Assets/Boat/Shaders/` until the city is cut). **Tests:** `core/Tests.Islandmaker/` (93 files), its Unity tests in `Tests/`, its own test assembly `Boat.IslandMaker.Tests` (R26): `MadeIslandStepsCostTests`, `IslandGrowthTests`, `MadeIslandsAsChartedTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- <census|sheet|city ...>` (`../../../../../tools/CLAUDE.md`). The rest of this file is its detail and its gotchas.
 
 Plain C# built in the core (`core/World/World.csproj` takes every file here), and in Unity its own assembly,
@@ -287,6 +287,19 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   (`IslandShape.rivers`; `IslandGround.River` where the water is); `Gorge.Sees`, `Eye`, `Lip`, `Pool` for the
   views. `WayFinder.Span` is a rope bridge (`WayKind.Bridge`, never touching the ground), `WayFinder.Along` a way
   along a given line (the rim walk).
+
+- **Hill lakes and springs** (#1593): `SitePlanner.Plan` first calls `HillWater.Lay(shape, full)`, so every island planned has
+  `IslandShape.Water`. On a wet, high island (`HillWater.Wants`, as its river) that is no city's it runs the `Flood` on the
+  island's own ground: the hollows over 1 m deep and 2,000 m2, the five largest at most and none by a landing, are `lakes`
+  (`HillLake`, read again at 2 m), and every other hollow is ground filled to its lip (`Raised`, in `IslandShape.Natural`).
+  In a lake `Height` is the flat water, `LakeBed(p)` the ground under it, `LakeOn(p)` the lake; works, rivers and ways never
+  cut the water nor the 4 m of bank round it (`Banked`). `HillWater.Springs(shape)` is where springs rise, best first (the
+  lakes' outlets, then the stream heads, none on a crest); on an island with no lakes its flood runs only when a spring is
+  first asked for. The river runs through a lake and leaves over its lip; a lake it misses has `Gorge.Stream`, to the sea or
+  into the water it meets. Ways go round (`WayFinder.Find`'s `water`), and one that would end in a lake ends on its shore.
+  `Water` is a property so the seeds' prints (`IslandSeedsTests`) move only where the ground, a site or a sight does.
+  `HillWaterTests`; `dotnet run --project core/Islands -c Release -- water <folder> [trial|springs]` draws the twenty
+  islands of #1119 and #1316 from above.
 
 - **Views** (D36): `SightTypes.All` (`SightType`: where it stands as `SightPlace`, its size, how far it is seen, its
   `tell`, when it `shows`, the `VantageKind`s it is seen from, its biomes; `flat` ones seen only from above); a biome's

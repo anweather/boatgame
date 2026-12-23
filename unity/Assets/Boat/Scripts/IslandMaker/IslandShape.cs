@@ -74,6 +74,7 @@ public sealed class IslandShape
     {
         crop = 0;
         hedge = false;
+        if (LakeOn(p) != null) return false;
         foreach (var f in fields)
             if (f.Plot(p, out crop, out hedge)) return true;
         return false;
@@ -283,16 +284,30 @@ public sealed class IslandShape
     public Banks banks = new();
     public StreetBeds beds = new();
     public GorgePlan gorge;
+    HillWater water;
+
+    public HillWater Water
+    {
+        get => water;
+        set => water = value;
+    }
 
     public float Height(Vector2 p, out float inland, out bool lake)
     {
         float h = Natural(p, out inland, out lake);
         if (works.Count == 0 && ways.Count == 0 && rivers.Count == 0 && banks.Count == 0 && beds.Count == 0) return h;
+        float own = h;
         foreach (var w in works) h = w.Apply(p, h);
+        if (lake && own > 0f)
+        {
+            if (h <= own) return own;
+            lake = false;
+        }
         foreach (var r in rivers) h = r.Apply(p, h);
         h = banks.Apply(p, h);
         foreach (var w in ways) h = w.Apply(p, h);
         h = beds.Apply(p, h);
+        if (water != null) h = water.Banked(p, own, h);
         if (h >= LandFloor) lake = false;
         return h;
     }
@@ -302,6 +317,16 @@ public sealed class IslandShape
     public float Natural(Vector2 p, out float inland, out bool lake)
     {
         float own = OwnNatural(p, out inland, out lake);
+        if (water != null)
+        {
+            own = water.Raised(p, own);
+            var on = water.LakeAt(p, own);
+            if (on != null)
+            {
+                own = on.surface;
+                lake = true;
+            }
+        }
         if (grown == null) return own;
         float h = GrownNatural(p, out float grownInland, out bool grownLake);
         if (h <= own) return own;
@@ -309,6 +334,12 @@ public sealed class IslandShape
         lake = grownLake;
         return h;
     }
+
+    public float Dry(Vector2 p) => OwnNatural(p, out _, out _);
+
+    public float LakeBed(Vector2 p) => water == null ? Dry(p) : water.Raised(p, Dry(p));
+
+    public HillLake LakeOn(Vector2 p) => water == null || water.lakes.Count == 0 ? null : water.LakeAt(p, LakeBed(p));
 
     public const float KeepDrop = 400f, KeepFade = 40f, CutFade = 60f, CutBend = 80f, CutBendEvery = 160f;
 
@@ -400,6 +431,7 @@ public sealed class IslandShape
         banks = from.banks;
         beds = from.beds;
         gorge = from.gorge;
+        water = from.water;
     }
 
     public bool BehindABank(Vector2 p)
@@ -423,9 +455,10 @@ public sealed class IslandShape
 
     public float Unworked(Vector2 p)
     {
-        float h = Natural(p);
+        float own = Natural(p, out _, out bool lake), h = own;
+        if (lake && own > 0f) return own;
         foreach (var r in rivers) h = r.Apply(p, h);
-        return h;
+        return water == null ? h : water.Banked(p, own, h);
     }
 
     public float UnworkedSlope(Vector2 p, float step)

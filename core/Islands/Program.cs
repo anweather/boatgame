@@ -15,6 +15,7 @@ public static class Program
         if (what == "rooms") return RoomsTool.Run(args);
         if (what == "furniture") return FurnitureAudit.Run(args);
         if (what == "shore") return ShoreTool.Run(args);
+        if (what == "water") return WaterTool.Run(args);
         if (what == "bays") return BaysTool.Run(args);
         if (what == "yards") return YardTool.Run(args);
         if (what == "furnishing") return FurnishingTool.Run(args);
