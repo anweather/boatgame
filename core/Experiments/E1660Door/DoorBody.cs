@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed class DoorBody : IRockBody
 {
-    public const float Reach = 134f, WestTo = -432f, EastTo = -196f, StubsReach = 14f, StubsUnder = 14f, DeepestCut = 5.6f, ProudestLean = 2.6f, BuriesGround = 6f;
+    public const float Reach = 134f, WestTo = -432f, EastTo = -196f, StubsReach = 14f, StubsUnder = 14f, DeepestCut = 5.6f, ProudestLean = 2.6f, BuriesGround = 6f, PlainFrom = 82f;
 
     struct Cast
     {
@@ -12,6 +12,7 @@ public sealed class DoorBody : IRockBody
         public Vector2 at;
         public Vector3 along;
         public float endOn, facesOut;
+        public bool plain;
     }
 
     readonly DoorField field;
@@ -95,9 +96,10 @@ public sealed class DoorBody : IRockBody
     Cast Thrown(Vector3 p)
     {
         var c = new Cast { frame = RockColumns.FrameAt(p) };
+        c.plain = plain || c.frame.set == ColumnSet.Tangle && p.y > PlainFrom + 14f * Of(c.frame.clump, 3, 7);
         var q = RockColumns.Laid(c.frame, p);
-        c.column = plain ? new RockColumn(c.frame.set, c.frame.clump, 0, 0) : RockColumns.At(c.frame, q);
-        c.at = plain ? new Vector2(q.x, q.z) : RockColumns.Place(c.column);
+        c.column = c.plain ? new RockColumn(c.frame.set, c.frame.clump, 0, 0) : RockColumns.At(c.frame, q);
+        c.at = c.plain ? new Vector2(q.x, q.z) : RockColumns.Place(c.column);
         var n = field.Out(p, 2.5f);
         c.along = (RockColumns.Back(c.frame, q + Vector3.up * 0.5f) - RockColumns.Back(c.frame, q - Vector3.up * 0.5f)).normalized;
         float e = Mathf.Clamp01((Mathf.Abs(Vector3.Dot(n, c.along)) - 0.3f) / 0.4f);
@@ -112,15 +114,15 @@ public sealed class DoorBody : IRockBody
         if (inside > 0f) return inside;
         var q = RockColumns.Laid(c.frame, p);
         var k = c.column;
-        Vector2 off = plain ? Vector2.zero : new Vector2(q.x - c.at.x, q.z - c.at.y);
-        float wide = RockColumns.WideOf(k.set), r = off.magnitude / (0.5f * wide), u = plain ? 0.5f : RockColumns.Own(k, 0), v = plain ? 0.5f : RockColumns.Own(k, 1), w = plain ? 0.5f : RockColumns.Own(k, 2);
+        Vector2 off = c.plain ? Vector2.zero : new Vector2(q.x - c.at.x, q.z - c.at.y);
+        float wide = RockColumns.WideOf(k.set), r = off.magnitude / (0.5f * wide), u = c.plain ? 0.5f : RockColumns.Own(k, 0), v = c.plain ? 0.5f : RockColumns.Own(k, 1), w = c.plain ? 0.5f : RockColumns.Own(k, 2);
         float slant = Mathf.Lerp(0.09f, 0.55f, v * v), way = 6.2832f * w, end = slant * (off.x * Mathf.Cos(way) + off.y * Mathf.Sin(way)) + 0.05f * (u < 0.35f ? -1f : 1f) * r * r;
-        var axis = plain ? p : RockColumns.Back(c.frame, new Vector3(c.at.x, q.y, c.at.y));
-        float middle = Cloth(axis), here = plain ? middle : Cloth(p);
+        var axis = c.plain ? p : RockColumns.Back(c.frame, new Vector3(c.at.x, q.y, c.at.y));
+        float middle = Cloth(axis), here = c.plain ? middle : Cloth(p);
         var bundle = Bundle(c.at, k.set == ColumnSet.Tangle ? 3.1f : k.set == ColumnSet.Vault ? 7.5f : 5.6f);
         int bi = bundle.i + 131 * k.clump, bj = bundle.j + 1000 * (int)k.set + (c.frame.side > 0f ? 500 : 0);
         float drops = Of(bi, bj, 0), deep = 0f;
-        float side = plain ? here + 0.1f : Mathf.Max(Lengths(c, q.y + end, v, w, axis), here - 0.55f), ends = middle + end + 1.05f * u * u;
+        float side = c.plain ? here + 0.1f : Mathf.Max(Lengths(c, q.y + end, v, w, axis), here - 0.55f), ends = middle + end + 1.05f * u * u;
         if (k.set == ColumnSet.Leg)
         {
             side += 0.35f * Mathf.Clamp01((RockColumns.LegTop(axis.x, axis.z - DoorIsland.DoorNorth) - p.y) / 4f) * c.facesOut;
@@ -140,7 +142,7 @@ public sealed class DoorBody : IRockBody
         }
         else
         {
-            deep = (plain ? 0.8f : 1.5f) * drops * drops + 0.8f * u * v;
+            deep = (c.plain ? 0.8f : 1.5f) * drops * drops + 0.4f * u * v;
             float hangs = 1.5f * c.facesOut * Mathf.Clamp01((p.y - RockColumns.LegTop(p.x, p.z - DoorIsland.DoorNorth)) / 5f);
             side += deep - hangs;
             ends += deep - hangs;
@@ -148,7 +150,7 @@ public sealed class DoorBody : IRockBody
         float f = Mathf.Lerp(side, ends, c.endOn);
         if (p.y < StubsUnder && k.set == ColumnSet.Leg && middle < StubsReach + 2f)
         {
-            if (plain) u = RockColumns.Own(RockColumns.At(c.frame, q), 0);
+            if (c.plain) u = RockColumns.Own(RockColumns.At(c.frame, q), 0);
             f = Mathf.Min(f, Stub(c, p, axis, middle, end, bi, bj, u));
         }
         return f;
@@ -156,7 +158,7 @@ public sealed class DoorBody : IRockBody
 
     float Lengths(in Cast c, float along, float v, float w, Vector3 axis)
     {
-        float tall = c.column.set == ColumnSet.Tangle ? 1.4f + 2.2f * v : 3.5f + 5f * v, t = along / tall + 9f * w, piece = Mathf.Floor(t), own = RockColumns.Low(RockColumns.Hash(c.column.i, c.column.j, c.column.Salt + 0x100000 * 9 + (int)piece));
+        float tall = c.column.set == ColumnSet.Tangle ? 2.4f + 3f * v : 3.5f + 5f * v, t = along / tall + 9f * w, piece = Mathf.Floor(t), own = RockColumns.Low(RockColumns.Hash(c.column.i, c.column.j, c.column.Salt + 0x100000 * 9 + (int)piece));
         return Cloth(RockColumns.Back(c.frame, new Vector3(c.at.x, (piece + 0.5f - 9f * w) * tall, c.at.y))) + 0.12f * own;
     }
 

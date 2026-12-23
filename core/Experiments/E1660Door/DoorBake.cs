@@ -28,6 +28,7 @@ public sealed class DoorBake
 {
     public const float Tile = 96f, Margin = 24f, Fine = 0.4f;
     public const int Seed = 1660, Winters = 40, Fresh = 220, LengthsFrom = 90000000;
+    const float LengthMost = 2.8f;
     static readonly Vector3 lo = new(-640f, -24f, -640f), hi = new(640f, 360f, 640f);
 
     public readonly DoorField field;
@@ -334,11 +335,13 @@ public sealed class DoorBake
         {
             float U(int what) => Seeded.Unit(Seed, 17100 + what, s.key);
             var shape = DoorStones.Shape(s.key);
-            var p = DoorStones.Of(shape, s.volume);
+            bool column = body.Zone(s.at);
+            if (column) shape += 2 - shape % 3;
+            var p = DoorStones.Of(shape, column ? Mathf.Min(s.volume, LengthMost) : s.volume);
             p.leaf = shape;
             p.winter = s.winter;
             p.at = s.at;
-            if (s.key >= LengthsFrom) p.turn = Quaternion.AngleAxis(360f * U(7), Vector3.up) * Quaternion.AngleAxis(84f, Vector3.right);
+            if (s.key >= LengthsFrom || column) p.turn = Quaternion.AngleAxis(360f * U(7), Vector3.up) * Quaternion.AngleAxis(84f, Vector3.right);
             var way = field.Out(s.at, 3f);
             way = new Vector3(way.x, 0f, way.z).normalized;
             for (int k = 0; k < 30 && s.key < 50000000 && field.Old(p.at) < p.round * 0.8f; k++) p.at += way * 0.6f + Vector3.up * 0.1f;

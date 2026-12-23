@@ -42,7 +42,7 @@ public readonly struct ColumnFrame
 
 public static class RockColumns
 {
-    public const float North = -10f, Wide = 1.16f, ThinWide = 0.95f, Loose = 0.8f, Row = 0.866f, Clump = 8f;
+    public const float North = -10f, Wide = 1.16f, ThinWide = 0.95f, Uneven = 0.8f, Row = 0.866f, Clump = 8f;
 
     public static uint Hash(int i, int j, int k)
     {
@@ -148,7 +148,7 @@ public static class RockColumns
     static Vector2 Place(int salt, float wide, int i, int j)
     {
         uint h = Hash(i, j, salt);
-        return new Vector2(i + 0.5f * (j & 1) + Loose * (Low(h) - 0.5f), (j + Loose * (High(h) - 0.5f)) * Row) * wide;
+        return new Vector2(i + 0.5f * (j & 1) + Uneven * (Low(h) - 0.5f), (j + Uneven * (High(h) - 0.5f)) * Row) * wide;
     }
 
     public static Vector2 Place(in RockColumn c) => Place(c.Salt, WideOf(c.set), c.i, c.j);

@@ -5,7 +5,7 @@
 #ifndef BOAT_ROCK_COLUMNS
 #define BOAT_ROCK_COLUMNS
 
-static const float ColumnsNorth = -10.0, ColumnWide = 1.16, ColumnThinWide = 0.95, ColumnLoose = 0.8, ColumnRow = 0.866, ColumnClump = 8.0;
+static const float ColumnsNorth = -10.0, ColumnWide = 1.16, ColumnThinWide = 0.95, ColumnUneven = 0.8, ColumnRow = 0.866, ColumnClump = 8.0;
 static const int ColumnLeg = 0, ColumnVault = 1, ColumnTangle = 2;
 
 struct ColumnFrame
@@ -140,7 +140,7 @@ ColumnFrame ColumnFrameAt(float3 p)
 float2 ColumnPlace(int salt, float wide, int i, int j)
 {
     uint h = ColumnHash(i, j, salt);
-    return float2(i + 0.5 * (j & 1) + ColumnLoose * (ColumnLow(h) - 0.5), (j + ColumnLoose * (ColumnHigh(h) - 0.5)) * ColumnRow) * wide;
+    return float2(i + 0.5 * (j & 1) + ColumnUneven * (ColumnLow(h) - 0.5), (j + ColumnUneven * (ColumnHigh(h) - 0.5)) * ColumnRow) * wide;
 }
 
 ColumnHere ColumnAt(float3 world)

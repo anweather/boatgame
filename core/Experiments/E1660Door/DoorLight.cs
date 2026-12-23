@@ -9,8 +9,8 @@ using UnityEngine;
 
 public sealed class DoorLight
 {
-    const int FarFaces = 15000;
-    const float FeetError = 0.2f, ColumnsError = 0.14f, StubsUnder = 14f;
+    const int FarFaces = 15000, MostFaces = 6100;
+    const float FeetError = 0.2f, ColumnsError = 0.23f, TangleEased = 3f, MostError = 0.6f, StubsUnder = 14f;
 
     readonly (Vector3[] at, int[] tris) feet;
     readonly byte[] feetLook;
@@ -35,7 +35,9 @@ public sealed class DoorLight
                 looks.Add(p.look[t]);
             }
         var skin = Joined(pieces, say);
-        Taken(skin, 0, say);
+        skin.Crumbs(0.8f);
+        skin.Down(DoorRock.Errors[0]);
+        Taken(Fit(skin, say), 0, say);
         skin.Down(FeetError);
         feet = skin.Now();
         feetLook = Looked(feet.at, feet.tris, 1);
@@ -55,6 +57,29 @@ public sealed class DoorLight
         say($"to {DoorRock.Errors[k]} m: {own.Length / 3} faces");
     }
 
+    static LightSkin Fit(LightSkin skin, Action<string> say)
+    {
+        for (float error = 0.24f; ; error *= 1.2f)
+        {
+            var (at, tris) = skin.Now();
+            var faces = new Dictionary<(int, int, int), int>();
+            for (int t = 0; t < tris.Length; t += 3)
+            {
+                var cube = CubeOf((at[tris[t]] + at[tris[t + 1]] + at[tris[t + 2]]) / 3f);
+                faces[cube] = faces.GetValueOrDefault(cube) + 1;
+            }
+            int heavy = faces.Values.Count(n => n > MostFaces);
+            if (heavy == 0 || error > MostError) return skin;
+            say($"{heavy} cubes of more than {MostFaces} faces made lighter, to {error:0.00} m");
+            skin = new LightSkin(at, tris, null, DoorRock.Cube, DoorRock.Under, p => faces.GetValueOrDefault(CubeOf(p)) > MostFaces ? 1f : 1e-6f);
+            skin.Down(error);
+        }
+    }
+
+    static (int, int, int) CubeOf(Vector3 p) => (Mathf.FloorToInt(p.x / DoorRock.Cube), Mathf.FloorToInt((p.y + DoorRock.Under) / DoorRock.Cube), Mathf.FloorToInt(p.z / DoorRock.Cube));
+
+    static float Eased(Vector3 p) => RockColumns.FrameAt(p).set == ColumnSet.Tangle ? TangleEased : 1f;
+
     static LightSkin Joined(IReadOnlyList<DoorPiece> pieces, Action<string> say)
     {
         var first = new (Vector3[] at, int[] tris)[pieces.Count];
@@ -69,7 +94,7 @@ public sealed class DoorLight
             }
             var edge = new bool[p.at.Length];
             foreach (var (a, b) in once.Keys) edge[a] = edge[b] = true;
-            var light = new LightSkin(p.at, p.tris, v => edge[v]);
+            var light = new LightSkin(p.at, p.tris, v => edge[v], eased: p.fine ? Eased : null);
             light.Down(p.fine ? ColumnsError : 0.6f * DoorRock.Errors[0]);
             first[k] = light.Now();
         });
@@ -320,7 +345,7 @@ public sealed class DoorLight
         {
             var m = (s.at[s.tris[3 * t]] + s.at[s.tris[3 * t + 1]] + s.at[s.tris[3 * t + 2]]) / 3f;
             if (kept != null && !kept(m)) continue;
-            var key = (Mathf.FloorToInt(m.x / DoorRock.Cube), Mathf.FloorToInt((m.y + DoorRock.Under) / DoorRock.Cube), Mathf.FloorToInt(m.z / DoorRock.Cube));
+            var key = CubeOf(m);
             if (!cubes.TryGetValue(key, out var c)) cubes[key] = c = (new List<int>(), new List<byte>());
             for (int k = 0; k < 3; k++) c.Item1.Add(s.tris[3 * t + k]);
             c.Item2.Add(s.look[t]);

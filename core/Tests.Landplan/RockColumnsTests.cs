@@ -95,7 +95,7 @@ public class RockColumnsTests
         Assert.That(Shader("ColumnTangled"), Is.EquivalentTo(Plain("Tangled")));
         Assert.That(Shader("ColumnLaid"), Is.EquivalentTo(Plain("Laid", "Fanned", "Leant")));
         Assert.That(Shader("ColumnPlace"), Is.EquivalentTo(Plain("Place")));
-        foreach (var (plain, shader, value) in new[] { ("North", "ColumnsNorth", RockColumns.North), ("Wide", "ColumnWide", RockColumns.Wide), ("ThinWide", "ColumnThinWide", RockColumns.ThinWide), ("Loose", "ColumnLoose", RockColumns.Loose), ("Row", "ColumnRow", RockColumns.Row), ("Clump", "ColumnClump", RockColumns.Clump) })
+        foreach (var (plain, shader, value) in new[] { ("North", "ColumnsNorth", RockColumns.North), ("Wide", "ColumnWide", RockColumns.Wide), ("ThinWide", "ColumnThinWide", RockColumns.ThinWide), ("Uneven", "ColumnUneven", RockColumns.Uneven), ("Row", "ColumnRow", RockColumns.Row), ("Clump", "ColumnClump", RockColumns.Clump) })
             Assert.That(float.Parse(Regex.Match(hlsl, $@"\b{shader} = (-?[\d.]+)").Groups[1].Value, CultureInfo.InvariantCulture), Is.EqualTo(value), plain);
     }
 }
