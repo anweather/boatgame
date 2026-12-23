@@ -255,6 +255,8 @@ public sealed class KitRecipe
     public void Hang(KitLeaf.Choice choice) => choices.Add(choice);
 
     public int Hung => leaves.Count + choices.Count;
+
+    public bool AllHung => choices.Count == 0;
     public string shut;
 
     public const float Body = 0.3f, HeadRoom = 1.9f, AtTheDoor = 0.2f;
