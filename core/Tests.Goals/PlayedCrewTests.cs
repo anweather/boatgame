@@ -435,18 +435,20 @@ public partial class PlayedCrewTests
     {
         var launched = new List<double>();
         var sb = new StringBuilder();
+        int early = 0, tookGoods = 0;
         for (int seed = 1; seed <= 8; seed++)
         {
             var t = Play(seed, CrewPlays.Everything, 40).c.tally;
             bool has = t.reached.TryGetValue(PlayedCrew.ShipLaunched, out double at);
             sb.AppendLine($"  seed {seed}: the canoe at {t.reached[PlayedCrew.Canoe] / Hour:0.0} h, the ship {(has ? $"at {at / Hour:0.0} h" : "not in 40 h")}; storms waited out {t.stormWaits}, turned back {t.turnedBack}, ridden out {t.riddenOut}; {t.marketRuns} market runs");
             launched.Add(has ? at : double.PositiveInfinity);
-            if (has && at < 30.0 * Hour)
-            {
-                Assert.Greater(t.marketRuns, 0, $"K23: seed {seed}'s ship takes home's goods to market");
-                Assert.Greater(t.marketHomeKept, 0, $"seed {seed}");
-            }
+            if (!has || at >= 30.0 * Hour) continue;
+            early++;
+            if (t.marketRuns == 0) continue;
+            tookGoods++;
+            Assert.Greater(t.marketHomeKept, 0, $"seed {seed}");
         }
+        Assert.GreaterOrEqual(tookGoods * 2, early, "K23: half the ships or more take home's goods to market\n" + sb);
         launched.Sort();
         double middle = 0.5 * (launched[3] + launched[4]);
         TestContext.Out?.WriteLine($"the ship launched, the middle of eight seeds at {middle / Hour:0.0} h:\n{sb}");

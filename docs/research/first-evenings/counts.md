@@ -1,6 +1,7 @@
 # The counts in full
 
-What `first-evenings kept` printed on 2026-12-23: seeds 1 to 200, the rules as built, then each changed rule.
+What `first-evenings kept` printed on 2026-12-23: seeds 1 to 200, the rules as built, then each changed rule. The game has
+changed since (#1640 to #1643): the README's "Mended since" has the counts after.
 
 1200 evenings
 

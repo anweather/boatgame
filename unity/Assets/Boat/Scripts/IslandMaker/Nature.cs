@@ -177,6 +177,8 @@ public sealed class IslandNature
     public readonly List<Stone> stones = new();
     public readonly List<Animal> animals = new();
 
+    public string[] Beasts => System.Array.FindAll(Biomes.Find(of.biome).hunts, name => animals.Exists(a => a.name == name));
+
     public IEnumerable<Animal> Predators => animals.FindAll(a => a.Hunts);
 
     public static IslandNature For(IslandRecipe recipe, SiteSize size)

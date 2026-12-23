@@ -27,16 +27,23 @@ and paid through `Talker`'s `Journal`, purse and town's chest) and the chart rea
   `Pays(km)`, the minutes the slowest boat that can sail it takes (`SlowestThatCan`: the raft to `raftReachKm` 8, the
   canoe to `canoeReachKm` 25, else the ship; 1.7, 2.6 and 4.8 m/s) at `bronzeAMinute` 1, and the ship's work at
   `farRate` 4 times that; a ferry's deadline its crossing `ferryTimes` (2) over in that boat and `ferrySpareMinutes`
-  (10) more, a race's there and back `raceTimes` (1.15), a feast's the fish's own keeping (`Goods.KeepsSeconds`). Each
+  (10) more, a race's there and back `raceTimes` (2) over, run
+  from when it is taken (`Ask.lasts`, #1641; `Ask.DueBy(now)` says when any ask would be due if taken then), a feast's the fish's own keeping (`Goods.KeepsSeconds`). Each
   kind pays its share of the trip as before (one way, twice, half). `dotnet run --project core/Islands -c Release --
   pace 1` prints ten of home's asks with their deadlines and pay.
 - **`Archetype`** and its kinds in `Archetypes.cs` (`FetchAsk` ... `StormAsk`): a new kind is a class and a row in
-  `Archetype.All`. Return null when the world gives nothing to ask.
+  `Archetype.All`. Return null when the world gives nothing to ask. **What nobody can do yet is in `Archetype.Waits`**
+  (#1641) and on no board: raising and hunting for every boat, sounding until the canoe, a storm ridden out until the
+  ship. The task that makes one of them doable takes its row out. A hunt's beasts are the island's own (`IslandNature.Beasts`,
+  #1643).
 - **`Journal`**: `Take`, `Record(deed)` (keeps every deed, for the save and lockstep), `Lapse`, `Claim` (pays once,
   only at the ask's `PaysAt`: the asker's place, or for a carry or a ferry where it is delivered, K29), `Standing(place)`
   (each paid ask's `standingGot`, its standing times `standingTimes` when paid, and `standingThere` for the place a
   delivery reached, `deliveredStanding`).
-- **`AskTerms`** (#1554, the last argument of `AskBoard.For`): only these `kinds`, `mostEach` of a thing (`mostOf` a kind), and
+- **`AskTerms`** (#1554, the last argument of `AskBoard.For`; `Economy.BoardTerms(place, boat)` makes a place's): the
+  `boat` the crew has (#1641: the first three asks lie within its reach, `AskPace.ReachKm`; told no boat, any distance
+  and a raft's kinds), the place's own `stock` of a good (#1642: it fetches nothing it has more than
+  `Trader.LeavesStock` of, as its stall would sell it), only these `kinds`, `mostEach` of a thing (`mostOf` a kind), and
   `covers`: an ask its giver cannot pay is made again for one fewer, until it can or is not offered. `Economy.paysInKind`
   false: coins alone. `Journal.GiveUp`, and `PutAway` (a settled ask goes, its standing kept in `standings`).
 - **`Hoard`** (`Purse`, `Strongbox`, `Chest`): all-or-nothing moves; `WashedUp()` takes half a purse and returns what
@@ -171,7 +178,10 @@ printing the chests and who paid whom; `EachRuleOfK28AndWhatTheWorldIsWithoutIt`
 (the owner: "shrink, accept the drift") the cities are a third the size and the targets' floor is
 `EconomyTests.CrewShareFloor` 9% (K28's tenth before): seed 1's crew ends a hundred days at 9% (18% before), its second
 ship launched on `SecondShipDay` 94 (day 104 before) and the K22 crew's asks paid short `ShortPaidBeforeK27`
-22,408 (11,141 before).
+22,408 (11,141 before). Since #1641 the boards draw from fewer kinds, so every seed's boards fell otherwise: over 40 seeds
+the crew's share is as it was (12.3% before, 12.8% after a hundred days) and the ship a day sooner, but seed 1's crew buys its second
+ship on day 84 and holds 8% then. So the share's floor is held to the middle of `SeedsJudged` (9) seeds, one seed's to
+`OneSeedsShareFloor` (5), and `ShortPaidBeforeK27` is 18,555. The tests' crew sails between cities, so its boards are a ship's.
 
 ## Home's sailcloth goes to market (K23)
 

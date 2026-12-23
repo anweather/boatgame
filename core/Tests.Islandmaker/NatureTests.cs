@@ -1,4 +1,4 @@
-// What makes an island alive (D37): every biome's plants come in layers (a ground layer always; a canopy and an understory where it is wooded) and name partners that grow in it too; its stone and sand cover the beach and more; its animals hold birds and prey, every hunter has prey in the same biome and a sign that warns of it, and of the creatures of myth no island's share holds any but the sleeping giant, five being met in ways of their own and twelve only told of; an islet carries no large land animals, every hunter an island keeps has prey there, and the same island always has the same life.
+// What makes an island alive (D37): every biome's plants come in layers (a ground layer always; a canopy and an understory where it is wooded) and name partners that grow in it too; its stone and sand cover the beach and more; its animals hold birds and prey, every hunter has prey in the same biome and a sign that warns of it, the beasts a hunt can name are among them (#1643), and of the creatures of myth no island's share holds any but the sleeping giant, five being met in ways of their own and twelve only told of; an islet carries no large land animals, every hunter an island keeps has prey there, and the same island always has the same life.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -79,6 +79,43 @@ public class NatureTests
                 if (a.role == LifeRole.Myth && a.name != "the giant") Assert.GreaterOrEqual(a.strangeFrom, 0.5f, $"{b.id}: {a.name} only on strange islands");
             }
         }
+    }
+
+    [Test]
+    public void ABiomesBeastsLiveThereAndHaveASign()
+    {
+        int beasts = 0;
+        foreach (var b in Biomes.All)
+            foreach (var name in b.hunts)
+            {
+                beasts++;
+                var a = Natures.Of(b.id).Animal(name);
+                Assert.IsNotNull(a, $"{b.id}: a hunt can name the {name}, and no {name} lives there");
+                Assert.IsTrue(a.Hunts, $"{b.id}: the {name} hunts");
+                Assert.IsNotEmpty(a.tell, $"{b.id}: the {name} has a sign (D2)");
+            }
+        Assert.GreaterOrEqual(beasts, 7);
+    }
+
+    [Test]
+    public void AHuntNamesOnlyABeastOfTheIslandsOwnLife()
+    {
+        int named = 0, none = 0;
+        foreach (var b in Biomes.All)
+            for (int k = 0; k < 40; k++)
+            {
+                var r = IslandRecipe.Of(b, 500 + k * 37);
+                var life = IslandNature.For(r, (SiteSize)(k % 4));
+                foreach (var name in life.Beasts)
+                {
+                    named++;
+                    Assert.IsTrue(life.animals.Exists(a => a.name == name && a.Hunts), $"{b.id} {(SiteSize)(k % 4)}: {name}");
+                    CollectionAssert.Contains(b.hunts, name);
+                }
+                if (b.hunts.Length > 0 && life.Beasts.Length == 0) none++;
+            }
+        Assert.Greater(named, 40);
+        Assert.Greater(none, 40, "an islet of a tiger's biome holds no tiger, so no hunt names one there");
     }
 
     [Test]
