@@ -282,19 +282,5 @@ public static class GiantGrowth
         g.Tube(new[] { at - Vector3.up * drop, at - Vector3.up * (drop + 0.12f) }, t => 0.012f + 0.03f * t, 5, (_, _) => look ?? CityLooks.Dulse);
     }
 
-    public static void Net(Grown g, Func<float, float, Vector3> on, int across, int up, float thick = 0.014f, string look = null)
-    {
-        for (int k = -up; k < across; k++)
-            foreach (bool back in new[] { false, true })
-            {
-                var path = new List<Vector3>();
-                for (int j = 0; j <= up; j++)
-                {
-                    float i = back ? across - k - j : k + j;
-                    if (i < 0f || i > across) continue;
-                    path.Add(on(i / across, j / (float)up));
-                }
-                if (path.Count > 1) g.Tube(path, _ => thick, 4, (_, _) => look ?? CityLooks.Rope, null, false);
-            }
-    }
+    public static void Net(Grown g, Func<float, float, Vector3> on, int across, int up, float thick = 0.014f, string look = null) => SmallThings.Net(g, on, across, up, thick, look ?? CityLooks.Rope);
 }

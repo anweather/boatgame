@@ -92,6 +92,7 @@ public sealed class MadePlace
     public Func<bool> ready = () => true;
     public Func<int> people;
     public Func<PlaceHour, IEnumerable<PlacePerson>> folk;
+    public PersonDress dress;
     public PlaceGlow[] glows = Array.Empty<PlaceGlow>();
     public Func<SettlementBuilding, float, (Vector3 corner, Quaternion turn)> stands = (h, _) => Upright(h);
     public Func<IEnumerable<(string name, Vector2[] line, float half)>> ways;

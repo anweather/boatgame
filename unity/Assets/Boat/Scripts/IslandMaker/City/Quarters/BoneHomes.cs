@@ -197,16 +197,7 @@ public static class BoneHomes
 
     static void Netted(KitRecipe p, Vector3 a, Vector3 b, float drop, int seed)
     {
-        int n = 7;
-        var d = (b - a) / n;
-        for (int i = 0; i <= n; i++)
-            foreach (int s in new[] { -1, 1 })
-            {
-                int to = i + s * 3;
-                Vector3 p0 = a + d * i, p1 = a + d * Mathf.Clamp(to, 0, n) + Vector3.down * drop * Mathf.Min(1f, Mathf.Abs(Mathf.Clamp(to, 0, n) - i) / 3f);
-                if ((p1 - p0).magnitude > 0.1f) BoneParts.Cord(p, p0, p1, 0.02f);
-            }
-        for (int k = 1; k < 4; k++) BoneParts.Cord(p, a + Vector3.down * (drop * k / 4f), b + Vector3.down * (drop * k / 4f + 0.05f * U(seed, k, 8949)), 0.018f);
+        SmallThings.Net(new Grown(p), (u, v) => Vector3.Lerp(a, b, u) + Vector3.down * (drop * v + 0.12f * Mathf.Sin(Mathf.PI * u) * v), 7, 6, 0.012f, CityLooks.Rope);
         for (int i = 0; i < 5; i++) BoneSkin.Drum(p, Vector3.Lerp(a, b, (i + 0.5f) / 5f) + Vector3.down * drop, 0.13f, 0.09f, seed + i);
     }
 
@@ -359,11 +350,7 @@ public static class BoneHomes
         }
     }
 
-    static void Coil(KitRecipe p, Vector3 at, float reach, int seed) => new Grown(p).Sheet(10, 4, (i, j) =>
-    {
-        float a = 2f * Mathf.PI * i / 10f, b = 2f * Mathf.PI * j / 4f, k = reach * (0.72f + 0.28f * Mathf.Cos(b));
-        return at + new Vector3(Mathf.Cos(a) * k, 0.08f + 0.08f * Mathf.Sin(b), Mathf.Sin(a) * k);
-    }, (_, _) => CityLooks.Rope, true);
+    static void Coil(KitRecipe p, Vector3 at, float reach, int seed) => SmallThings.Coil(new Grown(p) { shown = GrownShown.Whole }, at, reach, 2 + seed % 2, reach * 0.3f, CityLooks.Rope);
 
     static void Creel(KitRecipe p, Vector3 at, int seed)
     {
@@ -655,7 +642,7 @@ public static class BoneHomes
                 case "fish": BoneParts.Slab(r, BoneParts.SplitFish, p + Vector3.up * 0.03f, new Vector3(0.17f, 0.05f, 0.5f), Quaternion.Euler(0f, 14f * KitNoise.Hash(seed, i, 8975), 0f)); break;
                 case "teeth": BoneSkin.Rib(r, new[] { p + Vector3.back * 0.1f, p + Vector3.up * 0.14f, p + new Vector3(0.04f, 0.3f, 0f) }, 0.055f, 0.012f, seed + i, i % 3 == 1 ? Red : BoneSkin.Ivory, 0f, 5, 4, false, false); break;
                 case "combs": BoneParts.Slab(r, i % 2 == 0 ? BoneParts.Baleen : BoneSkin.Ivory, p + Vector3.up * 0.16f, new Vector3(0.16f, 0.3f, 0.03f), Quaternion.Euler(14f, 0f, 0f)); break;
-                case "loaves": Mound(r, CityLooks.OchreBoard, p, new Vector3(0.25f, 0.15f, 0.32f), seed + i, 0.8f); break;
+                case "loaves": SmallThings.Loaf(new Grown(r) { shown = GrownShown.Whole, within = r.Within }, p, new Vector3(0.25f, 0.13f, 0.32f), CityLooks.OchreBoard, 40f * i); break;
                 case "lamps" or "casks": BoneSkin.Lamp(r, p + Vector3.up * 0.13f, 0f, seed + i, 0.85f, false, i == 2 ? 0.45f : 0.05f); break;
                 case "drums": DrumOf(r, p, 0.24f, 0.18f, seed + i); break;
                 case "ropes": Coil(r, p, 0.12f, seed + i); break;

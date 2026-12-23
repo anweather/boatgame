@@ -20,7 +20,7 @@ public static class ChalkQuarter
 
     static MadePlace Built(int state) => new(KeyOf(state), () => Settlement(state), () => Drawn(state), Kit)
     {
-        people = () => Plan.People, folk = hour => ChalkQuarterFolk.At(hour, state), ways = Walked, ship = ChalkShip.Stands(state), groundFine = 190f, sheer = true,
+        people = () => Plan.People, folk = hour => ChalkQuarterFolk.At(hour, state), ways = Walked, ship = ChalkShip.Stands(state), dress = PersonDress.Tunic, groundFine = 190f, sheer = true,
     };
 
     static IEnumerable<(string, Vector2[], float)> Walked() => Plan.ways.Select(w => (w.name, w.line, w.half)).Concat(Plan.squares.Concat(Plan.greens).Select(q => (q.name, new[] { q.at - new Vector2(0f, q.reach.y - 1f), q.at + new Vector2(0f, q.reach.y - 1f) }, q.reach.x)));

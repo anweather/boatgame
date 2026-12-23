@@ -13,11 +13,7 @@ public static class GiantLandingYards
 
     static KitRecipe Recipe(string what, int seed) => new(GiantLandingKit.Id, what, BuildingRole.Street, true, 0f, 0f, seed);
 
-    public static void Coil(Grown g, Vector3 at, float reach, string look = null)
-    {
-        var path = Enumerable.Range(0, 60).Select(i => at + new Vector3(Mathf.Cos(i * 0.52f) * reach * (1f - 0.12f * (i % 7) / 7f), 0.045f + 0.0062f * i, Mathf.Sin(i * 0.52f) * reach * (1f - 0.12f * (i % 5) / 5f))).ToArray();
-        g.Tube(path, _ => 0.045f, 5, (_, _) => look ?? CityLooks.GreatRope);
-    }
+    public static void Coil(Grown g, Vector3 at, float reach, string look = null) => SmallThings.Coil(g, at, reach, 4, 0.09f, look ?? CityLooks.GreatRope);
 
     public static void Stack(Grown g, Vector3 at, int count, int number, float size = 0.8f)
     {
@@ -43,16 +39,11 @@ public static class GiantLandingYards
 
     public static void Basket(Grown g, Vector3 at, float reach, int number, string holds)
     {
-        g.Sheet(14, 4, (i, j) =>
+        SmallThings.Basket(g, at, reach * 2f, reach * 1.05f, CityLooks.DriedWeed, Thicket, holds, CityLooks.OldWeed);
+        for (int k = 0; k < 7; k++)
         {
-            float a = Round * i / 14f, v = j / 4f;
-            return at + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (reach * (0.72f + 0.3f * Mathf.Sin(1.7f * v))) + Vector3.up * (reach * 1.05f * v) * 1f;
-        }, (i, j) => (i + j) % 2 == 0 ? CityLooks.DriedWeed : CityLooks.OldWeed, true);
-        g.Tube(Enumerable.Range(0, 15).Select(i => at + new Vector3(Mathf.Cos(Round * i / 14f) * reach, reach * 1.05f, Mathf.Sin(Round * i / 14f) * reach)).ToArray(), _ => 0.022f, 5, (_, _) => Thicket, null, false);
-        for (int k = 0; k < 12; k++)
-        {
-            float a = 2.4f * k, off = reach * 0.8f * Mathf.Sqrt(k / 12f);
-            CapGrowth.Puffball(g, at + new Vector3(Mathf.Cos(a) * off, reach * (1f + 0.16f * (1f - k / 12f)), Mathf.Sin(a) * off), reach * (0.2f + 0.08f * U(number, k, 9011)), number + k, holds);
+            float a = 2.4f * k, off = reach * 0.8f * Mathf.Sqrt(k / 7f);
+            CapGrowth.Puffball(g, at + new Vector3(Mathf.Cos(a) * off, reach * (1f + 0.16f * (1f - k / 7f)), Mathf.Sin(a) * off), reach * (0.2f + 0.08f * U(number, k, 9011)), number + k, holds);
         }
     }
 

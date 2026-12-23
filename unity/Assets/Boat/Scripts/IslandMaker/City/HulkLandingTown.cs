@@ -268,14 +268,7 @@ public static class HulkLandingTown
     static KitRecipe Bench(int n)
     {
         var r = Recipe("a bench", n);
-        var g = new Grown(r) { shown = GrownShown.Whole };
-        RigShapes.Beam(g, Plank, V(-0.95f, 0.45f, 0f), V(0.95f, 0.45f, 0f), 0.4f, 0.07f);
-        RigShapes.Beam(g, OldPlank, V(-0.95f, 0.8f, 0.24f), V(0.95f, 0.8f, 0.24f), 0.05f, 0.2f);
-        foreach (float x in new[] { -0.72f, 0.72f })
-        {
-            RigShapes.Slab(g, OldTar, V(x, 0.21f, 0f), V(0.1f, 0.42f, 0.36f), Quaternion.identity);
-            RigShapes.Beam(g, OldTar, V(x, 0.3f, 0.18f), V(x, 0.92f, 0.28f), 0.08f, 0.06f);
-        }
+        SmallThings.Bench(r, Vector3.zero, 0f, 1.9f, Plank, OldTar, OldPlank);
         return r;
     }
 

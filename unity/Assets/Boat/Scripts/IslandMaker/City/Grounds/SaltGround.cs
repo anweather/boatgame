@@ -131,6 +131,7 @@ public sealed class SaltGround : ITestGround
         {
             people = () => Plan.People,
             folk = SaltFolk.At,
+            dress = PersonDress.Robe,
             ways = () => Plan.ways.Select(w => (w.name, w.line, w.half)),
             still = SaltParts.Waters,
             groundFine = 250f,

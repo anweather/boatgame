@@ -468,22 +468,7 @@ public static class BoneParts
         else r.Add(SolidShape.Round, CityLooks.Opening, foot + Vector3.up * (high + 0.002f), new Vector3(wide * 0.52f, 0.012f, wide * 0.52f), Quaternion.identity);
     }
 
-    public static void Basket(KitRecipe r, Vector3 foot, float wide, float high, int seed, string filled = null)
-    {
-        r.Begin(KitPart.Tub, Rye);
-        r.Add(SolidShape.Round, U(seed, 1, 7185) < 0.5f ? Rye : OldRye, foot + Vector3.up * (high * 0.5f), new Vector3(wide, high, wide), Quaternion.identity);
-        r.Add(SolidShape.Round, OldRye, foot + Vector3.up * (high * 0.93f), new Vector3(wide * 1.08f, high * 0.16f, wide * 1.08f), Quaternion.identity);
-        if (filled == null)
-        {
-            r.Add(SolidShape.Round, CityLooks.Opening, foot + Vector3.up * (high + 0.012f), new Vector3(wide * 0.86f, 0.012f, wide * 0.86f), Quaternion.identity);
-            return;
-        }
-        for (int i = 0; i < 6; i++)
-        {
-            float a = 60f * i + 40f * U(seed, i, 7187);
-            r.Add(SolidShape.Box, filled, foot + new Vector3(Mathf.Cos(a) * wide * 0.2f, high + 0.03f + 0.02f * i, Mathf.Sin(a) * wide * 0.2f), new Vector3(wide * 0.62f, 0.05f, wide * 0.18f), Quaternion.Euler(12f * U(seed, i, 7189), 67f * i, 8f));
-        }
-    }
+    public static void Basket(KitRecipe r, Vector3 foot, float wide, float high, int seed, string filled = null) => SmallThings.Basket(new Grown(r) { shown = GrownShown.Whole, within = r.Within }, foot, wide, high, U(seed, 1, 7185) < 0.5f ? Rye : OldRye, OldRye, filled);
 
     public static void Split(KitRecipe r, Vector3 hang, float size, float turn, int seed)
     {

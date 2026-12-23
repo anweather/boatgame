@@ -253,7 +253,7 @@ public sealed class CapCraft
         }, (_, j) => j is 1 or 3 ? band : look, true));
     }
 
-    public void Loaf(Vector3 at, float size) => CapGrowth.Boulder(g, at + Vector3.up * size * 0.3f, new Vector3(size, size * 0.62f, size * 0.7f), 180f * U(), number + n++, WornPuff);
+    public void Loaf(Vector3 at, float size) => SmallThings.Loaf(g, at, new Vector3(size * 1.9f, size * 0.95f, size * 1.35f), WornPuff, 180f * U(), Puff);
 
     public void Eel(Vector3 a, Vector3 b, float round, string look = CityLooks.Smoked)
     {

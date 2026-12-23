@@ -518,7 +518,7 @@ public static class SaltThings
             case "loaves":
                 Box(k, Palm, -0.9f, 0.7f, 0.05f, 0.9f, 0.76f, 0.65f);
                 foreach (float x in new[] { -0.7f, 0.7f }) Box(k, Block, x - 0.12f, 0f, 0.12f, x + 0.12f, 0.7f, 0.55f);
-                for (int i = 0; i < 9; i++) k.Add(SolidShape.Dome, CityLooks.OchreBoard, new Vector3(-0.72f + 0.29f * (i % 5) + (i > 4 ? 0.14f : 0f), 0.81f + (i > 4 ? 0.09f : 0f), 0.2f + 0.26f * (i % 2)), new Vector3(0.27f, 0.11f, 0.24f), Id);
+                for (int i = 0; i < 9; i++) SmallThings.Loaf(new Grown(k) { shown = GrownShown.Whole, within = k.Within }, new Vector3(-0.72f + 0.29f * (i % 5) + (i > 4 ? 0.14f : 0f), 0.76f + (i > 4 ? 0.09f : 0f), 0.2f + 0.26f * (i % 2)), new Vector3(0.27f, 0.12f, 0.24f), CityLooks.OchreBoard, 25f * i);
                 SaltParts.Jar(k, new Vector3(-0.25f, 0f, 0.35f), 0.5f, 0.6f, Pillar);
                 break;
             case "tiles":

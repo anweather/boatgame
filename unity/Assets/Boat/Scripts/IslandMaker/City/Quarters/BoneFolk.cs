@@ -112,7 +112,7 @@ public static class BoneFolk
         foreach (var f in All)
         {
             float tall = f.child ? 0.95f + 0.3f * U(f.number, 1) : 1.6f + 0.17f * U(f.number, 1), up = float.IsNaN(f.level) ? Mathf.Max(level(f.at), 0f) : f.level;
-            yield return new PlacePerson(new Vector3(f.at.x, up, f.at.y), f.turn, Posed(f.pose), f.number, tall, KitMesh.ColourOf(coats[(int)(U(f.number, 4) * 6.99f)]), dress: PersonDress.Coat);
+            yield return new PlacePerson(new Vector3(f.at.x, up, f.at.y), f.turn, Posed(f.pose), f.number, tall, KitMesh.ColourOf(coats[(int)(U(f.number, 4) * 6.99f)]));
         }
     }
 }

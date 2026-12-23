@@ -491,25 +491,9 @@ public static class StiltParts
         Lamp(r, end - toward.normalized * 0.05f, 0.55f, seed);
     }
 
-    public static void Basket(KitRecipe r, Vector3 foot, float wide, float high, string with, int seed)
-    {
-        r.Begin(KitPart.Tub, Mat);
-        r.Add(SolidShape.Round, U(seed, 1, 5201) < 0.5f ? CityLooks.Plait : Mat, foot + Vector3.up * (high * 0.5f), new Vector3(wide, high, wide), Quaternion.Euler(0f, 90f * U(seed, 2, 5201), 0f));
-        r.Add(SolidShape.Round, Mangrove, foot + Vector3.up * (high * 0.94f), new Vector3(wide * 1.08f, high * 0.12f, wide * 1.08f), Quaternion.identity);
-        if (with == null) return;
-        r.Add(SolidShape.Dome, with, foot + Vector3.up * (high + wide * 0.1f), new Vector3(wide * 0.88f, wide * 0.3f, wide * 0.88f), Quaternion.identity);
-    }
+    public static void Basket(KitRecipe r, Vector3 foot, float wide, float high, string with, int seed) => SmallThings.Basket(new Grown(r) { shown = GrownShown.Whole, within = r.Within }, foot, wide, high, U(seed, 1, 5201) < 0.5f ? CityLooks.Plait : Mat, Mangrove, with);
 
-    public static void Jar(KitRecipe r, Vector3 foot, float wide, float high, string look, string lid, int seed)
-    {
-        r.Begin(KitPart.Tub, look);
-        var turn = Quaternion.Euler(0f, 22f * U(seed, 1, 5203), 0f);
-        r.Add(SolidShape.Dome, look, foot + Vector3.up * (high * 0.25f), new Vector3(wide, high * 0.5f, wide), turn * Quaternion.Euler(180f, 0f, 0f));
-        r.Add(SolidShape.Dome, look, foot + Vector3.up * (high * 0.68f), new Vector3(wide, high * 0.4f, wide), turn);
-        r.Add(SolidShape.Smooth, look, foot + Vector3.up * (high * 0.86f), new Vector3(wide * 0.52f, high * 0.16f, wide * 0.52f), turn);
-        r.Add(SolidShape.Smooth, look, foot + Vector3.up * (high * 0.05f), new Vector3(wide * 0.56f, high * 0.1f, wide * 0.56f), turn);
-        r.Add(SolidShape.Smooth, lid, foot + Vector3.up * (high * 0.95f), new Vector3(wide * 0.64f, high * 0.07f, wide * 0.64f), turn);
-    }
+    public static void Jar(KitRecipe r, Vector3 foot, float wide, float high, string look, string lid, int seed) => SmallThings.Jar(new Grown(r) { shown = GrownShown.Whole, within = r.Within }, foot, wide, high, look, lid, null, 7);
 
     public static void CrabPot(KitRecipe r, Vector3 at, float wide, float turn, int seed)
     {

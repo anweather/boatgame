@@ -212,12 +212,7 @@ public static class RookeryLandingWorks
         Both(new(-0.05f, 0.52f), new(0f, 0.86f), new(0.05f, 0.52f), RookeryParts.Streak);
     }
 
-    static void Coil(Grown g, Vector3 at, float round)
-    {
-        var path = new List<Vector3>();
-        for (int k = 0; k <= 44; k++) path.Add(at + new Vector3(round * Mathf.Cos(0.57f * k), 0.04f + 0.0075f * k, round * Mathf.Sin(0.57f * k)));
-        g.Tube(path, _ => 0.032f, 5, (_, _) => CityLooks.Rope);
-    }
+    static void Coil(Grown g, Vector3 at, float round) => SmallThings.Coil(g, at, round, 4, 0.07f, CityLooks.Rope);
 
     static void Log(KitRecipe r, Vector3 at, float length, int seed)
     {

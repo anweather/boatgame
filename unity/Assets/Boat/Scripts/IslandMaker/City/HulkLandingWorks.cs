@@ -466,18 +466,7 @@ public static class HulkLandingWorks
         return r;
     }
 
-    static void Crate(Grown g, Vector3 at, float turn, float size, int n)
-    {
-        var q = Quaternion.Euler(0f, turn, 0f);
-        for (int k = 0; k < 3; k++)
-            foreach (float s in new[] { -0.5f, 0.5f })
-            {
-                string look = U(n, k, 9881) < 0.2f ? Fresh : k == 1 ? OldPlank : Plank;
-                RigShapes.Slab(g, look, at + q * new Vector3(0f, (0.12f + 0.24f * k) * size, 0.76f * s * size), new Vector3(size, 0.21f * size, 0.04f), q);
-                RigShapes.Slab(g, look, at + q * new Vector3(0.98f * s * size, (0.12f + 0.24f * k) * size, 0f), new Vector3(0.04f, 0.21f * size, 0.74f * size), q);
-            }
-        RigShapes.Slab(g, OldPlank, at + Vector3.up * 0.6f * size, new Vector3(0.94f * size, 0.04f, 0.72f * size), q);
-    }
+    static void Crate(Grown g, Vector3 at, float turn, float size, int n) => SmallThings.Crate(g, at, turn, new Vector3(size, 0.71f * size, 0.76f * size), k => U(n, k, 9881) < 0.2f ? Fresh : k == 1 ? OldPlank : Plank, OldPlank);
 
     public static void Pot(Grown g, Vector3 at, float size, float turn)
     {
