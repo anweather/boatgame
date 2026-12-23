@@ -723,7 +723,7 @@ public sealed class MadeIslands : IIslandSource
 
     public static float OutlinePeak(IslandRecipe r)
     {
-        var shape = new IslandShape(r);
+        var shape = new IslandShape(r, false);
         float highest = 0f, reach = r.Reach;
         for (int j = 0; j < OutlineSamples; j++)
             for (int i = 0; i < OutlineSamples; i++)

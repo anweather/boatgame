@@ -1,0 +1,12 @@
+# #1543: three made islands of seed 1 with high ground (the pine fells' ridge 537198688, the jungle's dome 537591808, the cone's caldera 536674192) from the deck off their weather side, 2 km from their middles through a narrow lens and 500 m from their shores, in a clear sky, two of them again in the morning's light; off, then worn into ridges and valleys:
+# node tools/views/views.mjs tools/views/far/e1543-worn-islands-views.txt <folder>/off --game -made-islands
+# node tools/views/views.mjs tools/views/far/e1543-worn-islands-views.txt <folder>/worn --game -made-islands --game -worn-islands
+# name  hour  place  yaw  pitch  fov  weather  with  near
+e1543-ridge-2km  15.5  xyz:13459,3,35505  293  1  27  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1543-ridge-deck500m  15.5  xyz:12446,3,35942  293  3  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1543-ridge-2km-morning  9  xyz:13459,3,35505  293  1  27  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1543-dome-2km  15.5  xyz:31471,3,-533  293  1  27  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1543-dome-deck500m  15.5  xyz:30482,3,-105  293  3  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1543-dome-2km-morning  9  xyz:31471,3,-533  293  1  27  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1543-caldera-2km  15.5  xyz:-10358,3,-43399  293  1  18  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1543-caldera-deck500m  15.5  xyz:-11585,3,-42868  293  4  45  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -

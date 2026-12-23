@@ -47,7 +47,7 @@ public static class IslandMaker
     {
         if (shape.recipe.Grown)
         {
-            var bare = new IslandShape(shape.recipe.Bare());
+            var bare = new IslandShape(shape.recipe.Bare(), false);
             var settled = Settled(bare, grant, order);
             shape.TakeWorks(bare);
             if (settled.city != null) shape.keep = CityKeep.Of(bare, settled.city);

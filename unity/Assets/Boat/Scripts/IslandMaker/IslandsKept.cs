@@ -26,7 +26,7 @@ public static class IslandsKept
     {
         get
         {
-            lock (gate) return fingerprint ??= OfAssemblies();
+            lock (gate) return fingerprint ??= OfAssemblies() + WornIslands.FingerprintTag;
         }
         set { lock (gate) fingerprint = value; }
     }

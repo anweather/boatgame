@@ -16,15 +16,18 @@ public sealed class IslandShape
     readonly List<Vector3> spires = new();
     readonly IslandShape grown;
     readonly Vector2 grownAt, away;
+    readonly bool wears;
+    volatile WornIslands worn;
     public CityKeep keep;
     public Hinterland hinterland;
 
-    public IslandShape(IslandRecipe recipe)
+    public IslandShape(IslandRecipe recipe, bool mayWear = true)
     {
         this.recipe = recipe;
+        wears = mayWear && WornIslands.Wears(recipe);
         if (recipe.Grown)
         {
-            grown = new IslandShape(recipe.GrownLand());
+            grown = new IslandShape(recipe.GrownLand(), false);
             grownAt = recipe.GrownAt;
             away = recipe.Away;
         }
@@ -67,6 +70,26 @@ public sealed class IslandShape
     }
 
     float P(int k) => Seeded.Plan(recipe.seed, k);
+
+    WornIslands Worn
+    {
+        get
+        {
+            if (worn == null)
+                lock (beachBearings) worn ??= new WornIslands(new IslandShape(recipe, false));
+            return worn;
+        }
+    }
+
+    public Vector2 Spine
+    {
+        get
+        {
+            var q = new Vector2(ridgeWay.x * recipe.stretch, ridgeWay.y);
+            float c = Mathf.Cos(recipe.turn), s = Mathf.Sin(recipe.turn);
+            return new Vector2(q.x * c - q.y * s, q.x * s + q.y * c).normalized;
+        }
+    }
 
     public IslandShore Shore => shore;
 
@@ -256,6 +279,7 @@ public sealed class IslandShape
                 h = peak * Edge(0f, 1f, u);
                 break;
         }
+        if (wears) h *= Worn.Share(this, p, inland);
         return h + peak * 0.1f * Fbm(q / 40f) * u;
     }
 
