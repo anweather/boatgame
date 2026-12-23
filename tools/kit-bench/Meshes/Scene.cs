@@ -4,7 +4,12 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public sealed class Scene
+public interface IScene
+{
+    IEnumerable<Scene.Plain> Plains { get; }
+}
+
+public sealed class Scene : IScene
 {
     public sealed class Plain
     {
@@ -18,6 +23,11 @@ public sealed class Scene
         public GroundPainting painted;
 
         public Vector2 At(int i) => painted != null ? painted.At(vertices[i]) : own.Count > 0 ? own[i] : Vector2.zero;
+
+        public void Laid(List<Vector3> at, List<Vector3> facing, List<int> three)
+        {
+            for (int i = 0; i < three.Count; i += 3) Face(at[three[i]], at[three[i + 1]], at[three[i + 2]], facing[three[i]], facing[three[i + 1]], facing[three[i + 2]]);
+        }
 
         public void Face(Vector3 a, Vector3 b, Vector3 c, Vector3 na, Vector3 nb, Vector3 nc)
         {
@@ -274,15 +284,7 @@ public sealed class Scene
     {
         var made = new Skins();
         foreach (var p in people) Body.Drawn(p, made);
-        foreach (var (look, k) in made.all)
-        {
-            var s = Skin(look, "", k.colour, 0.15f, true);
-            for (int i = 0; i < k.triangles.Count; i += 3)
-            {
-                int a = k.triangles[i], b = k.triangles[i + 1], c = k.triangles[i + 2];
-                s.Face(k.vertices[a], k.vertices[b], k.vertices[c], k.normals[a], k.normals[b], k.normals[c]);
-            }
-        }
+        foreach (var (look, k) in made.all) Skin(look, "", k.colour, 0.15f, true).Laid(k.vertices, k.normals, k.triangles);
     }
 
     public const string OwnFlame = "kit.homeflame";

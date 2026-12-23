@@ -14,6 +14,13 @@ public class CityKindsTests
     }
 
     [Test]
+    public void EachKindGivesACrewsShipAKeepsakeOfItsOwn()
+    {
+        foreach (var k in CityKinds.All) Assert.IsNotEmpty(k.keepsake, k.id);
+        Assert.AreEqual(CityKinds.All.Length, CityKinds.All.Select(k => k.keepsake).Distinct().Count());
+    }
+
+    [Test]
     public void EveryPartsIdIsFoundWhereThatPartLivesToday()
     {
         foreach (var k in CityKinds.All)

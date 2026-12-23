@@ -27,17 +27,17 @@ public sealed class HulkCraft
 
     public float Ceiling => room.high;
 
-    public float U(int k, int salt) => HulkShapes.U(seed, k, salt);
+    public float U(int k, int salt) => RigShapes.U(seed, k, salt);
 
     public static Vector3 V(float x, float y, float z) => new(x, y, z);
 
     public Vector3 Out(Vector3 p) => g.at + g.turn * p;
 
-    public void Box(string look, Vector3 at, Vector3 size, Quaternion? turn = null) => HulkShapes.Slab(g, look, at, size, turn ?? Quaternion.identity);
+    public void Box(string look, Vector3 at, Vector3 size, Quaternion? turn = null) => RigShapes.Slab(g, look, at, size, turn ?? Quaternion.identity);
 
-    public void Spar(string look, Vector3 a, Vector3 b, float thick, int sides = 6) => HulkShapes.Spar(g, a, b, thick, thick * 0.92f, look, sides);
+    public void Spar(string look, Vector3 a, Vector3 b, float thick, int sides = 6) => RigShapes.Spar(g, a, b, thick, thick * 0.92f, look, sides);
 
-    public void Rope(Vector3 a, Vector3 b, float sag = 0f, float thick = 0.022f, string look = null) => HulkShapes.Line(g, a, b, sag, thick, sag > 0f ? 5 : 1, look, 4);
+    public void Rope(Vector3 a, Vector3 b, float sag = 0f, float thick = 0.022f, string look = null) => RigShapes.Line(g, a, b, sag, thick, sag > 0f ? 5 : 1, look, 4);
 
     public Vector3 Hang(Vector3 hook, float drop) => hook + Down * drop;
 
@@ -45,17 +45,17 @@ public sealed class HulkCraft
     {
         Vector3 at = Hang(hook, drop + size), way = -Down;
         if (drop > 0.02f) Rope(hook, at + way * size * 1.5f, 0f, 0.016f);
-        g.Tube(new[] { at - way * size, at - way * size * 0.3f, at + way * size * 0.5f, at + way * size }, t => size * (0.62f + 0.2f * Mathf.Sin(Mathf.PI * t)), 8, (_, _) => HulkShapes.Lamp);
-        g.Tube(new[] { at + way * size * 0.98f, at + way * size * 1.6f }, t => size * (0.92f - 0.8f * t), 8, (_, _) => HulkShapes.Iron);
-        g.Tube(new[] { at - way * size * 1.12f, at - way * size * 0.98f }, _ => size * 0.8f, 8, (_, _) => HulkShapes.Iron);
+        g.Tube(new[] { at - way * size, at - way * size * 0.3f, at + way * size * 0.5f, at + way * size }, t => size * (0.62f + 0.2f * Mathf.Sin(Mathf.PI * t)), 8, (_, _) => RigShapes.Lamp);
+        g.Tube(new[] { at + way * size * 0.98f, at + way * size * 1.6f }, t => size * (0.92f - 0.8f * t), 8, (_, _) => RigShapes.Iron);
+        g.Tube(new[] { at - way * size * 1.12f, at - way * size * 0.98f }, _ => size * 0.8f, 8, (_, _) => RigShapes.Iron);
         for (int k = 0; k < 4; k++)
         {
-            float a = HulkShapes.Round * (k + 0.5f) / 4f;
+            float a = RigShapes.Round * (k + 0.5f) / 4f;
             var out_ = V(Mathf.Cos(a), 0f, Mathf.Sin(a)) * size * 0.86f;
-            HulkShapes.Spar(g, at + out_ - way * size, at + out_ + way * size, 0.012f, 0.012f, HulkShapes.Iron, 3);
+            RigShapes.Spar(g, at + out_ - way * size, at + out_ + way * size, 0.012f, 0.012f, RigShapes.Iron, 3);
         }
         if (first && lit.lamp == null) lit.lamp = Out(at);
-        lit.small.Add((Out(at), shine, HulkShapes.Lamp));
+        lit.small.Add((Out(at), shine, RigShapes.Lamp));
     }
 
     public void Fire(Vector3 at) => lit.fire ??= Out(at);
@@ -71,7 +71,7 @@ public sealed class HulkCraft
     public void Bowl(Vector3 at, float round, string look, string filled = null)
     {
         g.Tube(new[] { at, at + Vector3.up * round * 0.25f, at + Vector3.up * round * 0.6f }, t => round * (0.5f + 0.5f * t), 9, (_, _) => look, null, false);
-        g.Tube(new[] { at + Vector3.up * round * 0.44f, at + Vector3.up * round * 0.46f }, _ => round * 0.84f, 9, (_, _) => filled ?? HulkShapes.OldTar);
+        g.Tube(new[] { at + Vector3.up * round * 0.44f, at + Vector3.up * round * 0.46f }, _ => round * 0.84f, 9, (_, _) => filled ?? RigShapes.OldTar);
     }
 
     public void Roll(string look, Vector3 a, Vector3 b, float round, int sides = 7) => g.Tube(new[] { a, Vector3.Lerp(a, b, 0.06f), Vector3.Lerp(a, b, 0.94f), b }, t => round * (t < 0.02f || t > 0.98f ? 0.72f : 1f), sides, (_, _) => look);
