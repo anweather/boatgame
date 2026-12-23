@@ -13,7 +13,53 @@ public static class IslandCheck
 {
     public const float BearingStep = 3f, MarchStep = 2f, Draft = 0.8f, LastStretch = 40f, InlandLook = 10f, HighestBeach = 2.8f, MostlyRock = 900f;
 
-    public static List<Landing> Landings(IslandShape shape) => Landings(shape.Height, p => shape.GroundAt(p), shape.recipe.Reach);
+    [ThreadStatic] static LandingsHeld held;
+
+    public static List<Landing> Landings(IslandShape shape)
+    {
+        if (held != null && held.Holds(shape)) return new List<Landing>(held.found);
+        var found = Landings(shape.Height, p => shape.GroundAt(p), shape.recipe.Reach);
+        held = LandingsHeld.Of(shape, found);
+        return new List<Landing>(found);
+    }
+
+    sealed class LandingsHeld
+    {
+        public List<Landing> found;
+        WeakReference<IslandShape> of;
+        float[] laid;
+
+        public static LandingsHeld Of(IslandShape shape, List<Landing> found) => shape.StreetsLaid ? null : new LandingsHeld { found = found, of = new WeakReference<IslandShape>(shape), laid = Laid(shape) };
+
+        public bool Holds(IslandShape shape)
+        {
+            if (shape.StreetsLaid || !of.TryGetTarget(out var was) || was != shape) return false;
+            return new ReadOnlySpan<float>(laid).SequenceEqual(Laid(shape));
+        }
+
+        static float[] Laid(IslandShape shape)
+        {
+            var all = new List<float> { shape.recipe.Reach, shape.works.Count, shape.rivers.Count, shape.ways.Count };
+            foreach (var w in shape.works) all.AddRange(new[] { (float)w.kind, w.at.x, w.at.y, w.to.x, w.to.y, w.radius, w.rim, w.level, w.depth, w.terrace, w.shore, w.terraces, w.seed >> 16, w.seed & 0xffff });
+            foreach (var r in shape.rivers)
+            {
+                all.Add(r.plan.river.Count);
+                all.Add(r.plan.falls);
+                foreach (var p in r.plan.river) all.AddRange(new[] { p.at.x, p.at.y, p.bed, p.halfWidth, p.wall });
+            }
+            foreach (var w in shape.ways)
+            {
+                all.AddRange(new[] { (float)w.kind, w.laid ? 1f : 0f, w.halfWidth, w.points.Count });
+                foreach (var p in w.points)
+                {
+                    all.Add(p.x);
+                    all.Add(p.y);
+                    all.Add(p.z);
+                }
+            }
+            return all.ToArray();
+        }
+    }
 
     public static List<Landing> Landings(Func<Vector2, float> height, Func<Vector2, IslandGround> ground, float from)
     {
@@ -88,7 +134,21 @@ public static class IslandCheck
         return faults;
     }
 
-    public static bool Fit(IslandShape shape) => Fit(shape, out _);
+    public static bool Fit(IslandShape shape) => Landings(shape).Count > 0 && LandEnough(shape, 97);
+
+    static bool LandEnough(IslandShape shape, int cells)
+    {
+        float reach = shape.recipe.Reach, step = 2f * reach / (cells - 1);
+        int land = 0;
+        for (int j = 0; j < cells; j++)
+            for (int i = 0; i < cells; i++)
+            {
+                float h = shape.Height(new Vector2(-reach + i * step, -reach + j * step), out float inland, out _);
+                if (h > 0f && (i == 0 || j == 0 || i == cells - 1 || j == cells - 1)) return false;
+                if (h >= 0f || inland > 0f) land++;
+            }
+        return land * (step * step) >= MostlyRock;
+    }
 
     public static bool Fit(IslandShape shape, out List<string> faults)
     {
