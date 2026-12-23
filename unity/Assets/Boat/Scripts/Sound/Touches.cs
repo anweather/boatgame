@@ -48,12 +48,12 @@ public static class Touches
         new(TouchSet.Straw, TouchSet.Straw, 3500f, 0.4f, 2f, 0.2f),
         new(TouchSet.Flesh, TouchSet.ClothRub, 1600f, 0.45f, 1f, 0.12f),
         new(TouchSet.Cloth, TouchSet.RopeRub, 2600f, 0.45f, 1f, 0.15f),
-        new(TouchSet.Basket, TouchSet.Basket, 5000f, 0.6f, 1f, 0.18f),
+        new(TouchSet.Basket, TouchSet.Basket, 9000f, 1.3f, 1f, 0.4f),
         new(TouchSet.Coin, TouchSet.Coin, 11000f, 0.5f, 0.01f, 0.1f),
         new(TouchSet.Sand, TouchSet.SandRub, 1800f, 0.5f, 5f, 0.3f),
     };
 
-    public const float PlainBlow = 0.5f, Softest = 0.03f, Loudest = 1.6f;
+    public const float PlainBlow = 0.5f, UnderShare = 0.5f, Softest = 0.03f, Loudest = 1.6f;
 
     public static float Heavier(float a, float b) => a * b / Mathf.Max(a + b, 1e-4f);
 
@@ -72,9 +72,9 @@ public static class Touches
         float hit = Loud(Heavier(a.kilos, b.kilos), speed) * loud;
         if (hit < Softest) return;
         float cut = Cut(a.stuff, b.stuff, speed);
-        One(into, a, hit, cut, count, at);
+        One(into, a, hit * (a.kilos > 4f * b.kilos ? UnderShare : 1f), cut, count, at);
         if (b.stuff == a.stuff && Mathf.Abs(a.kilos - b.kilos) < 0.2f * a.kilos) return;
-        One(into, b, hit, cut, count + 31, at + 0.002f);
+        One(into, b, hit * (b.kilos > 4f * a.kilos ? UnderShare : 1f), cut, count + 31, at + 0.002f);
     }
 
     static void One(List<TouchLaid> into, TouchBlow x, float hit, float cut, int count, float at)
@@ -102,11 +102,14 @@ public static class Touches
 
     static readonly TouchBlow hand = new(TouchStuff.Flesh, HandKilos, true);
 
+    static bool Gives(TouchStuff stuff) => stuff is TouchStuff.Basket or TouchStuff.Thatch or TouchStuff.Cloth or TouchStuff.Rope;
+
     public static void TakeHold(List<TouchLaid> into, TouchStuff stuff, float kilos, float speed, int count)
     {
         speed = Mathf.Clamp(speed, 0.3f, 2f);
-        Knock(into, hand, new TouchBlow(stuff, Mathf.Min(kilos, 6f), true), speed, count);
-        Rub(into, stuff, 0.4f * speed, 0.3f, 0.12f, count, 0.03f);
+        bool gives = Gives(stuff);
+        Knock(into, hand, gives ? hand : new TouchBlow(stuff, Mathf.Min(kilos, 6f), true), speed, count, 0f, gives ? 0.4f : 1f);
+        Rub(into, stuff, (gives ? 0.9f : 0.4f) * speed, gives ? 0.8f : 0.3f, gives ? 0.4f : 0.12f, count, 0.03f);
         if (kilos > 0.3f) Rub(into, TouchStuff.Cloth, 0.3f, 0.35f, 0.25f, count, 0.08f);
     }
 
@@ -116,8 +119,13 @@ public static class Touches
     {
         var thing = new TouchBlow(stuff, kilos);
         var under = new TouchBlow(on, 40f);
+        if (Gives(stuff))
+        {
+            Knock(into, thing, under, 0.6f * speed, count, 0f, 0.4f);
+            Rub(into, stuff, Mathf.Clamp(speed, 0.6f, 1.5f), 1f, 0.45f, count, 0.01f);
+            return;
+        }
         Knock(into, thing, under, speed, count);
-        if (stuff is TouchStuff.Cloth or TouchStuff.Thatch or TouchStuff.Rope) return;
         float rocks = 0.05f + 0.05f * TouchMixer.Share(count, 53);
         Knock(into, thing, under, 0.45f * speed, count + 1, rocks);
         Knock(into, thing, under, 0.22f * speed, count + 2, rocks * 1.7f);
@@ -129,10 +137,10 @@ public static class Touches
 
     public static void Hauled(List<TouchLaid> into, float pull, int count)
     {
-        Knock(into, hand, new TouchBlow(TouchStuff.Rope, 1f, true), 0.8f + 0.4f * pull, count);
-        Rub(into, TouchStuff.Rope, 0.5f + 0.5f * pull, 0.8f, 0.42f, count, 0.09f + 0.03f * TouchMixer.Jig(count, 59));
+        Knock(into, hand, new TouchBlow(TouchStuff.Rope, 1f, true), 0.6f + 0.3f * pull, count, 0f, 0.6f);
+        Rub(into, TouchStuff.Rope, 0.6f + 0.6f * pull, 1.9f, 0.5f, count, 0.09f + 0.03f * TouchMixer.Jig(count, 59));
         Rub(into, TouchStuff.Cloth, 0.4f, 0.5f, 0.35f, count, 0.05f);
-        Knock(into, hand, new TouchBlow(TouchStuff.Rope, 1f, true), 0.6f, count + 1, 0.55f + 0.05f * TouchMixer.Jig(count, 61), 0.8f);
+        Knock(into, hand, new TouchBlow(TouchStuff.Rope, 1f, true), 0.6f, count + 1, 0.6f + 0.05f * TouchMixer.Jig(count, 61), 0.5f);
     }
 
     public static void Knotted(List<TouchLaid> into, int count)
@@ -159,8 +167,8 @@ public static class Touches
         for (int i = 0; i < heard; i++)
         {
             int k = count + i;
-            into.Add(new TouchLaid(TouchSet.Coin, TouchMixer.Take(TouchSet.Coin, k), at, 0.5f * (0.55f + 0.45f * TouchMixer.Share(k, 71)) * Mathf.Pow(0.88f, i), 0.82f + 0.2f * TouchMixer.Share(k, 73), 7000f, FootPart.Whole, 0.12f));
-            at += 0.045f + 0.11f * TouchMixer.Share(k, 79);
+            into.Add(new TouchLaid(TouchSet.Coin, TouchMixer.Take(TouchSet.Coin, k), at, 0.85f * (0.5f + 0.5f * TouchMixer.Share(k, 71)) * Mathf.Pow(0.86f, i), 0.92f + 0.14f * TouchMixer.Share(k, 73)));
+            at += 0.05f + 0.14f * TouchMixer.Share(k, 79);
         }
     }
 
@@ -172,15 +180,14 @@ public static class Touches
 
     public static void TorchLit(List<TouchLaid> into, int count)
     {
-        into.Add(new TouchLaid(TouchSet.Kindle, TouchMixer.Take(TouchSet.Kindle, count), 0f, 0.8f, 0.85f, 5000f));
-        Crackles(into, 6, 0.25f, 1.1f, count);
+        into.Add(new TouchLaid(TouchSet.Kindle, TouchMixer.Take(TouchSet.Kindle, count), 0f, 1f, 0.9f));
+        Crackles(into, 3, 0.7f, 1.1f, count);
     }
 
     public static void Poked(List<TouchLaid> into, int count)
     {
-        Knock(into, new TouchBlow(TouchStuff.Oak, 0.5f, true), new TouchBlow(TouchStuff.Oak, 3f), 0.8f, count);
-        Rub(into, TouchStuff.Oak, 0.4f, 0.35f, 0.3f, count, 0.05f);
-        Crackles(into, 9, 0.08f, 0.9f, count);
+        Knock(into, new TouchBlow(TouchStuff.Oak, 0.5f, true), new TouchBlow(TouchStuff.Oak, 3f), 0.4f, count, 0f, 0.35f);
+        Crackles(into, 18, 0.05f, 1.4f, count);
     }
 
     static void Crackles(List<TouchLaid> into, int many, float from, float within, int count)
@@ -189,7 +196,7 @@ public static class Touches
         {
             int k = count * 13 + i;
             float when = TouchMixer.Share(k, 97);
-            into.Add(new TouchLaid(TouchSet.Ember, TouchMixer.Take(TouchSet.Ember, k), from + within * when * when, 0.6f * (0.3f + 0.7f * TouchMixer.Share(k, 101)), 0.85f + 0.35f * TouchMixer.Share(k, 103)));
+            into.Add(new TouchLaid(TouchSet.Ember, TouchMixer.Take(TouchSet.Ember, k), from + within * when * when, 0.9f * (0.2f + 0.8f * TouchMixer.Share(k, 101) * TouchMixer.Share(k, 105)), 0.85f + 0.35f * TouchMixer.Share(k, 103)));
         }
     }
 

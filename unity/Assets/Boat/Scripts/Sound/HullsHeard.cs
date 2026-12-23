@@ -18,15 +18,18 @@ public static class HullsHeard
     {
         float hard = Hard(closing, tonnes), deep = Mathf.Clamp(Mathf.Pow(Mathf.Max(tonnes, 0.1f), -0.1f), 0.68f, 1.15f) * (1f + 0.05f * TouchMixer.Jig(count, 301)), open = 0.5f + 0.5f * Mathf.Clamp01(hard);
         void Add(TouchSet set, float at, float loud, float pitch, float cut, int salt) => into.Add(new TouchLaid(set, TouchMixer.Take(set, count + salt), at, loud * hard, pitch * deep, cut * open));
-        Add(TouchSet.Thump, 0f, what == HullMeets.Sand ? 0.55f : 1f, 0.8f, what == HullMeets.Sand ? 300f : 900f, 0);
+        Add(TouchSet.Thump, 0f, what == HullMeets.Sand ? 0.3f : what == HullMeets.Rock ? 0.6f : 1f, 0.8f, what == HullMeets.Sand ? 260f : 900f, 0);
         switch (what)
         {
             case HullMeets.Sand:
-                Add(TouchSet.SandRub, 0.01f, 0.7f, 0.8f, 5000f, 1);
-                Add(TouchSet.SandRub, 0.24f, 0.5f, 0.72f, 3500f, 2);
+                Add(TouchSet.SandRub, 0f, 1f, 0.75f, 7000f, 1);
+                Add(TouchSet.SandRub, 0.2f, 0.85f, 0.66f, 5500f, 2);
+                Add(TouchSet.SandRub, 0.5f, 0.6f, 0.6f, 4000f, 3);
+                Add(TouchSet.WadeKnee, 0.03f, 0.4f, 0.85f, 4000f, 4);
                 break;
             case HullMeets.Rock:
-                Add(TouchSet.Stone, 0f, 0.8f, 0.6f, 6500f, 1);
+                Add(TouchSet.Stone, 0f, 1f, 0.62f, 9000f, 1);
+                Add(TouchSet.StoneRub, 0.05f, 0.7f, 0.65f, 8000f, 5);
                 Add(TouchSet.Oak, 0.004f, 0.8f, 0.62f, 4000f, 2);
                 Add(TouchSet.Oak, 0.09f + 0.04f * TouchMixer.Share(count, 303), 0.4f, 0.7f, 2600f, 3);
                 Add(TouchSet.WoodRub, 0.06f, 0.45f, 0.7f, 4200f, 4);

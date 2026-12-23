@@ -114,7 +114,7 @@ public class HandsAndFeetTests
         Assert.AreEqual(1f, StepsHeard.OverBeam(0f), 1e-4f);
         Assert.AreEqual(0f, StepsHeard.OverBeam(0.5f * StepsHeard.BeamEach), 1e-4f);
         Assert.AreEqual(1f, StepsHeard.OverBeam(-StepsHeard.BeamEach), 1e-4f);
-        float Hollow(float beam) => Loudest(l => StepsHeard.Lay(l, new Footfall { on = FootOn.Deck, speed = 1.4f, beam = beam }), TouchSet.Thump);
+        float Hollow(float beam) => Loudest(l => StepsHeard.Lay(l, new Footfall { on = FootOn.Deck, speed = 1.4f, beam = beam }), TouchSet.DeckUnder);
         Assert.Greater(Hollow(0f), 3f * Hollow(1f));
     }
 

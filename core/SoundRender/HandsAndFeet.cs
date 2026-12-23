@@ -134,11 +134,14 @@ public static class HandsAndFeet
     static double Walk(Ears e, double from, double until, FootOn on, float speed, ref int count, float depth = 0f, float kilos = 0f, Func<double, float> depths = null)
     {
         float stride = speed > 2.5f ? DeedRecipes.RunStride : DeedRecipes.Stride, along = 0f;
-        for (double at = from; at < until; at += stride / speed, along += stride)
+        for (double at = from; at < until;)
         {
             int k = count++;
+            float gone = e.Way == Way.New ? StepsGait.Stride(speed, k) : stride;
             bool boards = on is FootOn.Deck or FootOn.Floor;
             Step(e, at, new Footfall { on = on, speed = speed, count = k, kilos = kilos, depth = depths != null ? depths(at) : depth, beam = boards ? StepsHeard.OverBeam(along) : 0f, creak = boards ? StepsHeard.CreakOf(7, new Vector2(0.2f + 0.1f * (k % 2), along)) : 0f });
+            at += gone / speed;
+            along += gone;
         }
         if (e.Way == Way.New && speed > 0.7f) Step(e, until + 0.12, new Footfall { on = on, speed = StepsGait.StopSpeed, count = count++, depth = depths != null ? depths(until) : depth });
         return until;

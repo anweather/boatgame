@@ -134,8 +134,8 @@ def cut_set(raw, spec):
     share = spec['keep'] / len(spec['from'])
     for i, source in enumerate(spec['from']):
         x = cleaned(decode(os.path.join(raw, source + '.mp3')), spec['low'])
-        cands = [dict(y=x[a:b], over=over, shape=shape(x[a:b]), source=source, at=a / RATE) for a, b, over in found(x, cut, longest) if b - a > 200 and not (cut == 'step' and voiced(x[a:b]))]
-        loud = [c for c in cands if c['over'] >= LEAST_OVER]
+        cands = [dict(y=x[a:b], over=over, shape=shape(x[a:b]), source=source, at=a / RATE) for a, b, over in found(x, cut, longest) if b - a > 200 and not (cut == 'step' and not spec.get('rings') and voiced(x[a:b]))]
+        loud = [c for c in cands if c['over'] >= spec.get('over', LEAST_OVER)]
         cands = loud if len(loud) >= 3 else cands
         want = min(int(round(share * (i + 1))) + (0 if i else spec.get('more', 0)) - len(kept), len(cands)) if i < len(spec['from']) - 1 else spec['keep'] - len(kept)
         kept += picked(cands, max(want, 0)) if want > 0 else []

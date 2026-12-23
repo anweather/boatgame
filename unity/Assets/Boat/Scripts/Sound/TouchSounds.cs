@@ -6,7 +6,7 @@ public static class TouchSounds
 {
     public const string Bank = "SoundParts/touch", LongGroup = "Touch: long", ShortGroup = "Touch";
     public const float Short = 1f;
-    const int Shorts = 18, Longs = 8;
+    const int Shorts = 18, Longs = 8, QuietEnd = 600;
 
     static float[] bank, brief, lasting;
     static AudioClip[] shorts, longs;
@@ -20,14 +20,16 @@ public static class TouchSounds
             if (bank != null) return true;
             if (failed || !NewSounds.Ears) return false;
             var clip = Resources.Load<AudioClip>(Bank);
-            failed = clip == null || clip.channels != 1 || clip.frequency != Noise.Rate || clip.samples < TouchPieces.Length || !clip.LoadAudioData();
+            failed = clip == null || clip.channels != 1 || clip.frequency != Noise.Rate || clip.samples < TouchPieces.Length - QuietEnd || !clip.LoadAudioData();
             if (failed)
             {
                 Debug.LogWarning($"TouchSounds: no mono {Noise.Rate} Hz bank {Bank} of {TouchPieces.Length} samples; the sounds made from numbers play");
                 return false;
             }
-            bank = new float[clip.samples];
-            clip.GetData(bank, 0);
+            var read = new float[clip.samples];
+            clip.GetData(read, 0);
+            bank = read;
+            if (bank.Length < TouchPieces.Length) System.Array.Resize(ref bank, TouchPieces.Length);
             Resources.UnloadAsset(clip);
             brief = new float[(int)(Short * Noise.Rate)];
             lasting = new float[(int)(TouchMixer.Longest * Noise.Rate)];

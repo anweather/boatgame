@@ -1,0 +1,122 @@
+[
+ {
+  "id": "hands-beach",
+  "title": "Barefoot on the beach, and into the sea",
+  "stands": "on the sand, waves breaking off to the right; walk, run, stop, wet sand, then wading deeper",
+  "listen": "Your own bare feet? Do two steps ever sound the same?",
+  "files": [
+   "beach-now.mp3",
+   "beach-before.mp3",
+   "beach-new.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "with -sound-2",
+   "from real recordings (-ears)"
+  ]
+ },
+ {
+  "id": "hands-raft",
+  "title": "On the raft's deck",
+  "stands": "on a raft in a breeze: slowly, briskly, running, a jump down, then with a load",
+  "listen": "Bare feet on wood, or something else?",
+  "files": [
+   "raft-now.mp3",
+   "raft-before.mp3",
+   "raft-new.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "with -sound-2",
+   "from real recordings (-ears)"
+  ]
+ },
+ {
+  "id": "hands-hill",
+  "title": "Up the hill path",
+  "stands": "earth, grass, leaves, bare rock, shingle, a mat, straw, five seconds each",
+  "listen": "Can you name each ground with your eyes shut?",
+  "files": [
+   "hill-now.mp3",
+   "hill-before.mp3",
+   "hill-new.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "with -sound-2",
+   "from real recordings (-ears)"
+  ]
+ },
+ {
+  "id": "hands-oars",
+  "title": "Two people rowing",
+  "stands": "at the oars on a calm sea, one to the left, one to the right",
+  "listen": "Blades in water? Hear them come into time together?",
+  "files": [
+   "oars-now.mp3",
+   "oars-before.mp3",
+   "oars-new.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "with -sound-2",
+   "from real recordings (-ears)"
+  ]
+ },
+ {
+  "id": "hands-hands",
+  "title": "What hands do, by the fire",
+  "stands": "by the fire at home: pot, stones, basket, coins, knife, poker, torch, rope, knot, bamboo, shells, iron, oar",
+  "listen": "Which can you name? Which sound like nothing real?",
+  "files": [
+   "hands-now.mp3",
+   "hands-new.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "from real recordings (-ears)"
+  ]
+ },
+ {
+  "id": "hands-hulls",
+  "title": "A boat touching things",
+  "stands": "aboard: sand, a dock, another hull, a rock, each softly and then hard",
+  "listen": "Would you know what she hit without looking?",
+  "files": [
+   "hulls-now.mp3",
+   "hulls-new.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "from real recordings (-ears)"
+  ]
+ },
+ {
+  "id": "hands-behind-you",
+  "title": "Somebody behind you on the deck",
+  "stands": "standing still on deck: one person walks behind you, then two, then a crowd in front",
+  "listen": "Where is the first one? Does the crowd stay soft?",
+  "files": [
+   "behind-you-now.mp3",
+   "behind-you-new.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "from real recordings (-ears)"
+  ]
+ },
+ {
+  "id": "hands-breath",
+  "title": "Out of breath, then cold and windy",
+  "stands": "after climbing a ladder; then rain, and a cloak in rising wind",
+  "listen": "Is it your own breath? Too loud, or welcome?",
+  "files": [
+   "breath-now.mp3",
+   "breath-new.mp3"
+  ],
+  "what": [
+   "as the game plays it now",
+   "from real recordings (-ears)"
+  ]
+ }
+]

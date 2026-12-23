@@ -3,15 +3,17 @@ using UnityEngine;
 // When a foot falls (223, -ears): from how far a body has gone on what it stands on, how fast, which way it turns and how fast it goes down, the moment of each step and how it is made; one soft step more when it stops, the other foot brought beside the first; and the hands' and feet's turn on each rung of a ladder.
 public sealed class StepsGait
 {
-    public const float RungEach = 0.3f, StopsAfter = 0.16f, StillUnder = 0.15f, StopSpeed = 0.45f;
+    public const float RungEach = 0.3f, StopsAfter = 0.16f, StillUnder = 0.15f, StopSpeed = 0.45f, StrideUneven = 0.13f;
 
     float walked, still, yaw, rose;
     bool going, known;
+    int steps;
 
     public float Speed { get; private set; }
     public float Turning { get; private set; }
     public float Sinking { get; private set; }
-    public int Count { get; set; }
+
+    public static float Stride(float speed, int count) => Stride(speed) * (1f + StrideUneven * TouchMixer.Jig(count, 21));
 
     public static float Stride(float speed) => Mathf.Lerp(0.55f, DeedRecipes.RunStride, Mathf.InverseLerp(0.4f, StepsHeard.Runs, speed));
 
@@ -46,8 +48,9 @@ public sealed class StepsGait
             speed = StopSpeed;
             return brought;
         }
-        if (walked < Stride(Speed)) return false;
+        if (walked < Stride(Speed, steps)) return false;
         walked = 0f;
+        steps++;
         return true;
     }
 

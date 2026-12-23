@@ -38,7 +38,7 @@ public sealed class BodyHeard
         bool goes = outgoing;
         outgoing = !outgoing;
         if (loud <= 0f) return false;
-        into.Add(new TouchLaid(TouchSet.Breath, TouchMixer.Take(TouchSet.Breath, breaths), 0f, (goes ? 0.8f : 0.4f) * loud, (goes ? 0.92f : 1.12f) + 0.05f * TouchMixer.Jig(breaths, 403), goes ? 3200f : 5200f, FootPart.Whole, 0.8f * each * 0.55f));
+        into.Add(new TouchLaid(TouchSet.Breath, TouchMixer.Take(TouchSet.Breath, breaths), 0f, (goes ? 0.8f : 0.4f) * loud, (goes ? 0.98f : 1.05f) + 0.03f * TouchMixer.Jig(breaths, 403), goes ? 8000f : 9500f));
         breaths++;
         return true;
     }

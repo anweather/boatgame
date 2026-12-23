@@ -5,53 +5,39 @@ Every one is under CC0 1.0: no credit is owed, and it is given gladly. `touch.og
 
 ## Sand
 
-- "Human_Steps_Sand_Dry_Thickererer.wav" by LamaMakesMusic, https://freesound.org/s/403604/ (CC0 1.0)
-- "Footsteps on sand.wav" by Daphne_in_Wonderland, https://freesound.org/s/383490/ (CC0 1.0)
-- "Foot steps on sand FF661.aif" by martinimeniscus, https://freesound.org/s/164459/ (CC0 1.0)
+- "walking on sand.wav" by wniebelski, https://freesound.org/s/695981/ (CC0 1.0)
 
 ## WetSand
 
 - "footsteps in wet coarse sand.wav" by bruno.auzet, https://freesound.org/s/539175/ (CC0 1.0)
-- "footsteps-wet-sand.wav" by audioninja001, https://freesound.org/s/455062/ (CC0 1.0)
-- "wet sand.wav" by squashy555, https://freesound.org/s/244247/ (CC0 1.0)
 
 ## Deck
 
-- "Shed Floor" by LampEight, https://freesound.org/s/277162/ (CC0 1.0)
-- "heavy barefoot on wood_bip.wav" by iggy1345, https://freesound.org/s/76932/ (CC0 1.0)
-- "Human_Steps_Barefoot_Wood.wav" by LamaMakesMusic, https://freesound.org/s/403600/ (CC0 1.0)
+- "Bare feet on wood floor.wav" by treblemaker69, https://freesound.org/s/565609/ (CC0 1.0)
 
 ## Floor
 
-- "Bare feet on wood floor.wav" by treblemaker69, https://freesound.org/s/565609/ (CC0 1.0)
-- "FOOTSTEPSHuman-INT_Barefoot Footsteps On Laminated Wooden Floors_ZT_NONE_24BIT48KHz-STEREO" by puZZelZ, https://freesound.org/s/538596/ (CC0 1.0)
+- "Barefoot_walking_footsteps_wooden_floor.wav" by EricsSoundschmiede, https://freesound.org/s/396055/ (CC0 1.0)
 
 ## Earth
 
-- "Soil Steps" by Phil25, https://freesound.org/s/208102/ (CC0 1.0)
 - "footsteps land.aif" by Snstro, https://freesound.org/s/614053/ (CC0 1.0)
-- "bare foot on a summer path" by bruno.auzet, https://freesound.org/s/720441/ (CC0 1.0)
 
 ## Grass
 
-- "Footsteps on grass" by ChloePieterse, https://freesound.org/s/764531/ (CC0 1.0)
 - "Footsteps grass.wav" by emilgasi, https://freesound.org/s/685286/ (CC0 1.0)
 
 ## Leaves
 
 - "Footsteps on dry leaves" by eqavox, https://freesound.org/s/683958/ (CC0 1.0)
-- "Soft walking through very dry leaves and twigs.wav" by Alex_hears_things, https://freesound.org/s/636844/ (CC0 1.0)
 
 ## Rock
 
-- "Walking barefoot" by vicleb, https://freesound.org/s/712858/ (CC0 1.0)
 - "Barefoot walking on tiles" by johnnydekk, https://freesound.org/s/614628/ (CC0 1.0)
-- "Footsteps, barefoot on wet tile.wav" by SpliceSound, https://freesound.org/s/338106/ (CC0 1.0)
 
 ## Shingle
 
-- "Walking on stony beach.wav" by BonnyOrbit, https://freesound.org/s/442547/ (CC0 1.0)
-- "footsteps - gravel pavement.wav" by soundmary, https://freesound.org/s/117627/ (CC0 1.0)
+- "Footsteps_Mountain_Boots_Gravel_Mono.wav" by Nox_Sound, https://freesound.org/s/556002/ (CC0 1.0)
 
 ## Mat
 
@@ -60,17 +46,14 @@ Every one is under CC0 1.0: no credit is owed, and it is given gladly. `touch.og
 ## Straw
 
 - "steps_dry_grass.wav" by Mystikuum, https://freesound.org/s/377323/ (CC0 1.0)
-- "Straw bush rustling.wav" by BonginkosiMakhubu190225, https://freesound.org/s/542690/ (CC0 1.0)
 
 ## WadeAnkle
 
 - "Splashing Footsteps Shallow Water" by ChristopherJngs, https://freesound.org/s/861369/ (CC0 1.0)
-- "Footsteps Water 01" by aglinder, https://freesound.org/s/265582/ (CC0 1.0)
 
 ## WadeKnee
 
 - "Wading in Shallow Water.wav" by ryansitz, https://freesound.org/s/342932/ (CC0 1.0)
-- "Footsteps in shallow beach water" by nickcase, https://freesound.org/s/553159/ (CC0 1.0)
 
 ## WadeWaist
 
@@ -172,8 +155,8 @@ Every one is under CC0 1.0: no credit is owed, and it is given gladly. `touch.og
 
 ## Kindle
 
-- "Tumbleweed Firestarter Torch Ignite Denoised 01" by loganzsound, https://freesound.org/s/872959/ (CC0 1.0)
 - "Torch - Ignite flame on soft" by ldezem, https://freesound.org/s/386385/ (CC0 1.0)
+- "Tumbleweed Firestarter Torch Ignite Denoised 01" by loganzsound, https://freesound.org/s/872959/ (CC0 1.0)
 
 ## OarCatch
 
@@ -197,9 +180,7 @@ Every one is under CC0 1.0: no credit is owed, and it is given gladly. `touch.og
 
 ## Breath
 
-- "Breathing man with tired puff" by SPAudiobooks, https://freesound.org/s/776564/ (CC0 1.0)
 - "Male breathing" by Iwiploppenisse, https://freesound.org/s/268869/ (CC0 1.0)
-- "Female exhale_JLD" by jladuca, https://freesound.org/s/710369/ (CC0 1.0)
 
 ## Shiver
 
@@ -214,3 +195,7 @@ Every one is under CC0 1.0: no credit is owed, and it is given gladly. `touch.og
 ## Ember
 
 - "Campfire Close Crackling Sticks.mp3" by FunWithSound, https://freesound.org/s/588401/ (CC0 1.0)
+
+## DeckUnder
+
+- "Human_Steps_Barefoot_Wood.wav" by LamaMakesMusic, https://freesound.org/s/403600/ (CC0 1.0)

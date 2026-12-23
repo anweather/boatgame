@@ -13,7 +13,7 @@ public struct Footfall
 
 public static class StepsHeard
 {
-    public const float Walks = 1.4f, Runs = 3.2f, BoardWide = 0.42f, CreakyShare = 0.11f, BeamEach = 1.3f, BeamHalf = 0.16f, LandsFrom = 1.2f;
+    public const float Walks = 1.4f, Runs = 3.2f, BoardWide = 0.42f, CreakyShare = 0.11f, BeamEach = 1.3f, BeamHalf = 0.16f, Uneven = 0.38f, OtherFoot = 0.86f, Hollow = 0.25f, LandsFrom = 1.2f;
 
     static readonly (TouchSet set, float loud, float pitch, float toe)[] grounds =
     {
@@ -73,7 +73,7 @@ public static class StepsHeard
         bool wet = f.on == FootOn.Wade;
         float running = Mathf.InverseLerp(0.6f * Runs, Runs, f.speed), slow = Mathf.InverseLerp(1.1f, 0.5f, f.speed), laden = Mathf.Clamp01(f.kilos / 40f);
         float beam = Boarded(f.on) ? f.beam : 0f;
-        loud *= level * (1f + 0.25f * laden) * (1f + 0.16f * TouchMixer.Jig(count, 1));
+        loud *= level * (1f + 0.25f * laden) * (1f + Uneven * TouchMixer.Jig(count, 1)) * (count % 2 == 0 ? 1f : OtherFoot);
         pitch *= (1f + 0.055f * TouchMixer.Jig(count, 2)) * (1f - 0.06f * laden) * (1f + 0.05f * beam) * (wet ? 1f - 0.08f * Mathf.Clamp01(f.depth) : 1f);
         float cut = Mathf.Lerp(9500f, 4200f, slow);
         if (wet)
@@ -88,7 +88,7 @@ public static class StepsHeard
         into.Add(new TouchLaid(set, TouchMixer.Take(set, count + 4), at + toe, loud * soles, pitch * (1.03f + 0.04f * TouchMixer.Jig(count, 6)), cut, FootPart.Toe));
         into.Add(new TouchLaid(set, TouchMixer.Take(set, count + 7), at + PushAfter(f.speed) * (1f + 0.08f * TouchMixer.Jig(count, 7)), loud * toes * Mathf.Lerp(0.24f, 0.4f, running), pitch * 1.1f, 3800f, FootPart.Toe, 0.2f));
         if (f.on == FootOn.Deck)
-            into.Add(new TouchLaid(TouchSet.Thump, TouchMixer.Take(TouchSet.Thump, count), at + 0.004f, loud * 0.5f * (1f - 0.8f * beam) * (1f + 0.5f * laden), 0.92f * pitch, 260f, FootPart.Whole, 0.22f));
+            into.Add(new TouchLaid(TouchSet.DeckUnder, TouchMixer.Take(TouchSet.DeckUnder, count), at + 0.003f, loud * Hollow * (1f - 0.8f * beam) * (1f + 0.4f * laden), pitch, 700f));
         if (f.on == FootOn.Rung)
         {
             into.Add(new TouchLaid(TouchSet.Flesh, TouchMixer.Take(TouchSet.Flesh, count), at, loud * 0.8f, 0.85f, 1500f));
