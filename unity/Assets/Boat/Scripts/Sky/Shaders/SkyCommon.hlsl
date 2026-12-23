@@ -410,12 +410,12 @@ float3 SkyTinted(float3 d, float3 sun)
     return lerp(_SunColor.rgb, dot(_SunColor.rgb, Lum), _SunsetBlue.x * (1.0 - toward * toward));
 }
 
-static const float OpenLow = 0.7, OpenGlow = 2.6, HeapsLow = 1.0, LowFrom = 0.3, LowWhole = 0.08;
+static const float OpenLow = 0.7, OpenGlow = 2.6, HeapsLow = 1.0, LowFrom = 0.3, LowWhole = 0.08, LowLeaves = -0.07, LowGone = -0.13;
 float OpenHere(float up);
 
 float LowSunHere(float3 sun)
 {
-    return _SunDisc * smoothstep(LowFrom, LowWhole, sun.y);
+    return _SunDisc * smoothstep(LowFrom, LowWhole, sun.y) * smoothstep(LowGone, LowLeaves, sun.y);
 }
 
 
