@@ -1839,5 +1839,65 @@
    "hearing-where",
    "sound-in-space"
   ]
+ },
+ {
+  "issue": 1684,
+  "theme": "craft",
+  "question": "could the walking page run the game's own C# code, so that how people move, stop and speak is tuned in the browser and is then in Unity without being written twice?",
+  "where": "outside",
+  "batch": "",
+  "status": "running",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "people",
+   "walking-climbing"
+  ]
+ },
+ {
+  "issue": 1685,
+  "theme": "water",
+  "question": "could a crew see a rip in our surf, a gap in the white line, from the sand, from a raft outside the breakers and from a rise?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "rip-currents",
+   "surf"
+  ]
+ },
+ {
+  "issue": 1686,
+  "theme": "water",
+  "question": "would surf that carries things in where the waves break, and out through a gap, make a crew read a beach before they launch or land, and teach a swimmer to go aside instead of straight back?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "rip-currents",
+   "surf"
+  ]
+ },
+ {
+  "issue": 1687,
+  "theme": "water",
+  "question": "would something that floats, thrown to a mate in the water and held on to, keep them from being lost until the boat is back?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "overboard",
+   "finding-each-other"
+  ]
  }
 ]

@@ -109,11 +109,27 @@
      "name": "Surf on the shore",
      "what": "Waves slowing, steepening and breaking on each island's bed, and the wash up the sand (Surf, ShoreField).",
      "level": 3,
-     "why": "Crests bend and break by depth as the wave science says, and the surf is ahead of Atlas's flat shore; but the surf is not bigger on the points and smaller in the bays.",
+     "why": "Crests bend and break by depth as the wave science says, and the surf is ahead of Atlas's flat shore; bigger surf on the points was tested and isn't worth it. But its water only swings to and fro: it carries almost nothing ashore, and nothing back out (rip currents, a tag of their own).",
      "evidence": [
       "water-2026-12-16-meldahl-wave-refraction.md",
       "water-2026-12-16-atlas-wakes-and-lighting.md",
-      "#1280"
+      "#1280",
+      "water-2026-12-23-noaa-rip-currents.md",
+      "#1685",
+      "#1686"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "rip-currents",
+     "name": "Rip currents",
+     "what": "The water that breaking waves push up a beach running back out to sea through a gap in the breakers, or along the rocks at its end: a way out for a raft, a danger for a swimmer.",
+     "level": 0,
+     "why": "Not in the game: the surf's water goes nowhere on average, and the bed off a beach is a smooth slope, so the white line has no gap to read. The surf is ready for one: by its own sums a gap in the bed stays dark.",
+     "evidence": [
+      "water-2026-12-23-noaa-rip-currents.md",
+      "#1685",
+      "#1686"
      ],
      "checked": "read"
     },
@@ -1567,10 +1583,12 @@
      "name": "A mate overboard",
      "what": "A swimmer tiring and the crew judging the reach.",
      "level": 1,
-     "why": "Only the swimmer sees they are tiring; the crew can't.",
+     "why": "Only the swimmer sees they are tiring; the crew can't. Nor can a mate help except by bringing the boat back: lifeguards throw something that floats, and here nothing thrown keeps a swimmer from being lost.",
      "evidence": [
       "play-2026-12-16-gdc-keep-it-together.md",
-      "#1162"
+      "#1162",
+      "water-2026-12-23-noaa-rip-currents.md",
+      "#1687"
      ],
      "checked": "read"
     },
