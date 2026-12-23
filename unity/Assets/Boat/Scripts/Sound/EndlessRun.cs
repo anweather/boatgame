@@ -1,15 +1,21 @@
 using System;
 
-// One clip's samples read as a run that never ends (NeverTwice, -ears), handed out a block at a time to whoever plays it, on the audio thread: two stretches at most laid over each other, no memory asked for, the same from the same seed.
+// One clip's samples read as a run that never ends (NeverTwice, -ears), handed out a block at a time to whoever plays it, on the audio thread: two stretches at most laid over each other, no memory asked for, the same from the same seed; the clip kept packed in sixteen bits, half the memory of what a mixer reads.
 public sealed class EndlessRun
 {
-    readonly float[] clip;
+    const float Whole = 1f / 32767f;
+
+    public static short[] Packed(float[] samples) => Array.ConvertAll(samples, x => (short)Math.Round(Math.Clamp(x, -1f, 1f) * 32767f));
+
+    public static float[] Unpacked(short[] samples) => Array.ConvertAll(samples, x => x * Whole);
+
+    readonly short[] clip;
     readonly int rate;
     readonly NeverTwice places;
     HeardStretch now, before;
     long at;
 
-    public EndlessRun(float[] clip, int rate, int seed)
+    public EndlessRun(short[] clip, int rate, int seed)
     {
         this.clip = clip;
         this.rate = rate;
@@ -36,6 +42,6 @@ public sealed class EndlessRun
     float At(in HeardStretch s, double t)
     {
         double since = t - s.at;
-        return clip[(int)(((long)((s.from + since) * rate)) % clip.Length)] * NeverTwice.Share(since, s.lasts);
+        return clip[(int)(((long)((s.from + since) * rate)) % clip.Length)] * Whole * NeverTwice.Share(since, s.lasts);
     }
 }

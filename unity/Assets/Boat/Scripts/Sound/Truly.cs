@@ -37,11 +37,9 @@ public static class Truly
 
     public const float SurfNear = 18f;
 
-    public const float GustShares = 0.8f, RoofDb = -4f, RoofHz = 2600f, SungLufs = -16f, BreathLufs = -36f;
+    public static float RainOnThings => NewSounds.Unlifted;
 
-    public static float RoofGain(float indoors) => Noise.Amplitude(RoofDb * Mathf.Clamp01(indoors));
-
-    public static float RoofCutoff(float indoors) => Muffle.OpenHz * Mathf.Pow(RoofHz / Muffle.OpenHz, Mathf.Clamp01(indoors));
+    public const float GustShares = 0.8f, SungLufs = -16f, BreathLufs = -36f;
 
     static readonly (string clip, float share)[] evened = { ("sea", 0.65f), ("wind", 0.35f), ("Hull", 0.3f) };
 

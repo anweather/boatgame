@@ -265,9 +265,11 @@ public static class Voyage
             return t => held[Math.Clamp((int)(t * per), 0, held.Length - 1)];
         }
 
+        static float RoofGain(float indoors) => Noise.Amplitude(-4f * Mathf.Clamp01(indoors));
+
         public void Lay()
         {
-            float roof = NewSounds.Ears ? Truly.RoofGain(p.indoors) : Muffle.Gain(p.indoors), indoorsGain = Muffle.Gain(p.indoors), breaking = SeaRecipes.Breaking(Strength(Air(0.0)));
+            float roof = NewSounds.Ears ? RoofGain(p.indoors) : Muffle.Gain(p.indoors), indoorsGain = Muffle.Gain(p.indoors), breaking = SeaRecipes.Breaking(Strength(Air(0.0)));
             var gust = Eased(t => Gust(t));
             Func<double, float> rain = p.rainAt ?? (_ => p.rain), through = p.throughAt ?? (_ => p.through);
             Loop("Wind", clips.Get("wind"), Eased(t => Mathf.Clamp01(SeaRecipes.WindLoud(Air(t) * gust(t)) * indoorsGain) * SeaVolume), Eased(t => RecordedParts.Pitch(SeaRecipes.WindPitch(Air(t) * gust(t)))), true).indoors = p.indoors;
@@ -288,8 +290,8 @@ public static class Voyage
         {
             float far = SurfHeard.Far(Mathf.Max(p.surfWaves, p.waves));
             float Behind(double t) => (float)(t / p.surfPeriod % 1.0) - 0.3f;
-            var surf = Loop("Surf", clips.Get("surf"), Eased(t => SurfHeard.Volume(SurfHeard.Crash(Behind(t)), p.surfWaves) * p.sheltered * (NewSounds.Ears ? Muffle.Gain(p.indoors) : 1f), 0.08), _ => RecordedParts.Pitch(SurfHeard.Pitch(p.surfWaves)), true);
-            (surf.near, surf.far, surf.steep, surf.bearing, surf.distance, surf.distanceAt) = (SurfHeard.FullWithin, far, SurfHeard.Steep, p.surfBearing, p.surfAt, p.surfAtAt);
+            var surf = Loop("Surf", clips.Get("surf"), Eased(t => (NewSounds.Ears ? SurfHeard.Volume(SurfHeard.Crash(Behind(t)), p.surfWaves) : WorldRecipes.SurfLevel * SurfHeard.Heard(SurfHeard.Crash(Behind(t)))) * p.sheltered * (NewSounds.Ears ? Muffle.Gain(p.indoors) : 1f), 0.08), _ => RecordedParts.Pitch(SurfHeard.Pitch(p.surfWaves)), true);
+            (surf.near, surf.far, surf.steep, surf.bearing, surf.distance, surf.distanceAt) = (NewSounds.Ears ? Truly.SurfNear : SurfHeard.Near, far, SurfHeard.Steep, p.surfBearing, p.surfAt, p.surfAtAt);
             if (NewSounds.Ears) surf.indoors = p.indoors;
             if (p.id == "reef") surf.bearingAt = t => (float)(Math.Atan2(-60.0, 420.0 - 8.5 * t) * 180.0 / Math.PI);
             if (!NewSounds.On || NewSounds.Recorded) return;

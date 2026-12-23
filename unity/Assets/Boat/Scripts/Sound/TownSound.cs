@@ -98,6 +98,7 @@ public sealed class TownSound : MonoBehaviour
         {
             var v = Voices.Loop(Group, null, transform, false, 1f, Lasts);
             v.fall = _ => 1f;
+            v.workedOut = true;
             v.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, AnimationCurve.Constant(0f, 1f, 1f));
             slots.Add(new Slot { voice = v, dulls = v.source.gameObject.AddComponent<AudioLowPassFilter>() });
         }
@@ -163,7 +164,7 @@ public sealed class TownSound : MonoBehaviour
                 if (slot == null) continue;
                 Start(slot, h, key, now.clock);
             }
-            slot.loud = (float)h.loud;
+            slot.loud = Loud(h);
             slot.cutoff = (float)TownHearing.Cutoff(h.dull);
             slot.wet = (float)h.wet;
             slot.at = of.corner + new Vector3((float)h.at[0], (float)h.at[1], (float)h.at[2]);
@@ -179,6 +180,7 @@ public sealed class TownSound : MonoBehaviour
         var source = slot.voice.source;
         var clip = clips[h.clip][h.take];
         slot.key = key;
+        slot.loud = Loud(h);
         slot.stroke = h.stroke;
         source.Stop();
         source.clip = clip;
@@ -196,10 +198,12 @@ public sealed class TownSound : MonoBehaviour
         }
         done[key] = h.start + clip.length * 1.4;
         double late = clock - h.start;
-        source.volume = late > 0.05 ? 0f : (float)h.loud;
+        source.volume = late > 0.05 ? 0f : slot.loud;
         source.timeSamples = Mathf.Clamp((int)(late * h.pitch * clip.frequency), 0, clip.samples - 1);
         source.PlayDelayed((float)System.Math.Max(0.0, -late));
     }
+
+    static float Loud(TownVoice h) => (float)h.loud * Truly.Share(Group);
 
     static void Let(Slot s)
     {

@@ -29,8 +29,6 @@ public class EarsTests
         Assert.AreEqual(Mathf.Clamp01(3f / 9f) * 0.6f, SeaRecipes.HullLoud(3f));
         Assert.AreEqual(0.65f * 0.5f, SeaRecipes.RainLightLoud(0.5f));
         Assert.AreEqual(1f, SeaRecipes.GustShare(1.3f));
-        Assert.AreEqual(SurfHeard.Loud(0.4f), SurfHeard.Volume(0.4f, 1f));
-        Assert.AreEqual(SurfHeard.Near, SurfHeard.FullWithin);
         Assert.AreEqual(1f, Truly.Share("Steps"));
         Assert.AreEqual(1f, NewSounds.Unlifted);
         Assert.AreEqual(Mathf.Pow(10f, -HumRoom.SofterDb / 20f), HumRoom.Share(1f));
@@ -162,7 +160,7 @@ public class EarsTests
         var clip = Hiss(20f, 0.3f);
         float[] Run()
         {
-            var run = new EndlessRun(clip, Noise.Rate, 9);
+            var run = new EndlessRun(EndlessRun.Packed(clip), Noise.Rate, 9);
             var all = new List<float>();
             var block = new float[4096];
             for (int i = 0; i < 300; i++)

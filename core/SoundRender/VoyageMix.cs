@@ -18,7 +18,7 @@ public sealed class Heard
     public void Under(float roof)
     {
         indoors = roof;
-        hz = NewSounds.Ears && roof > 0f ? Truly.RoofCutoff(roof) : 0f;
+        hz = NewSounds.Ears && roof > 0f ? Muffle.OpenHz * Mathf.Pow(2600f / Muffle.OpenHz, roof) : 0f;
     }
 
     public float Loud(double t) => loudAt != null ? loudAt(t) : loud;

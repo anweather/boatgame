@@ -1,4 +1,4 @@
-// The switches to the second sounds, -sound-2 (E1335, E1338), to the sounds made from real recordings, -sound-3 (T181), to the old song and the great storm heard, -song (#1628), to the sounds of a town laid in the world, -town-sound, and to the whole of the new sound, worked over by six and joined into one, -ears (a part of -all-new: it brings the choice of the second sounds and the recorded ones with it), all off by default: read by the sound's recipes and by the sky's thunder alike.
+// The switches to the second sounds, -sound-2 (E1335, E1338), to the sounds made from real recordings, -sound-3 (T181), to the old song and the great storm heard, -song (#1628), to the sounds of a town laid in the world, -town-sound, and to the whole of the new sound, worked over by six and joined into one, -ears (a part of -all-new: it brings the choice of the second sounds and the recorded ones with it; the word speakers after it: no lag between the two ears), all off by default: read by the sound's recipes and by the sky's thunder alike.
 public static class NewSounds
 {
     public const string Flag = "-sound-2";
@@ -13,6 +13,8 @@ public static class NewSounds
     public const float LiftDb = 14f;
 
     public static bool Ears = CommandLine.Has(EarsFlag);
+
+    public static bool EarsOnSpeakers = CommandLine.After(EarsFlag) == "speakers";
 
     public static float Unlifted => Ears ? (float)System.Math.Pow(10.0, -LiftDb / 20.0) : 1f;
 
