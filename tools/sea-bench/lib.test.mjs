@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { camera, passProgram, uniformBlock } from '../sky-bench/lib.mjs';
-import { Far, Near, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, lightToward, meanColour, shadowOver, shadowRect, skyLight, smallWaveStages } from './lib.mjs';
+import { Far, Near, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, lightToward, meanColour, shadowOver, shadowRect, skyLight, smallWaveStages } from './lib.mjs';
 import { looks, options } from './bench.mjs';
 
 const scripts = new URL('../../unity/Assets/Boat/Scripts/', import.meta.url);
@@ -112,4 +112,14 @@ test('a look gives its hour and weather, and what is asked beside it wins', () =
   assert.equal(v.width, 640);
   assert.throws(() => options(['--look', 'none']), /no look none/);
   assert.throws(() => options(['--wave', '3']), /no option/);
+});
+
+test('the foam is counted as tools/measure/sea/foam.cs counts it', () => {
+  const told = foamShares(new Float32Array([1, 0, 0.3, 1, 0.1, 0, 0, 0]));
+  assert.equal(told.thick, 0.25);
+  assert.equal(told.thin, 0.5);
+  assert.ok(Math.abs(told.mean - 0.35) < 1e-6);
+  const measured = readFileSync(new URL('../measure/sea/foam.cs', import.meta.url), 'utf8');
+  assert.match(measured, /v > 0\.6f\) thick/);
+  assert.match(measured, /v > 0\.15f\) thin/);
 });

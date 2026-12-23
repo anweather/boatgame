@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Sequence, compile as compileSky, inputs as skyInputs, run, skyPasses, tools } from '../sky-bench/bench.mjs';
 import { camera, cameraPush, horizonRow, linearToRgb, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
-import { FaceSide, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, lightToward, meanColour, shadowOver, shadowRect, skyLight, smallWaveStages } from './lib.mjs';
+import { FaceSide, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, lightToward, meanColour, shadowOver, shadowRect, skyLight, smallWaveStages } from './lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -240,7 +240,7 @@ export function draw(v) {
     const graded = g._StormGrade[0] >= 1 / 255;
     if (graded) seq.step('grade.vert.spv', 'grade', reflects.grade, { globals: g, outputs: ['graded'], images: { _BlitTexture: 'lit' } });
     seq.step('tone.vert.spv', 'tone', reflects.tone, { globals: g, outputs: ['toned'], images: { _BlitTexture: graded ? 'graded' : 'lit' } });
-    seq.lines.push('save toned toned.f32');
+    seq.lines.push('save toned toned.f32', `save ${now} foam.f32`);
     lap('ready', since);
     since = Date.now();
     seq.run(t);
@@ -250,7 +250,7 @@ export function draw(v) {
     lap('all', began);
     const { width, height, ...view } = v;
     const report = {
-      picture: v.out, view: { ...view, size: [width, height] }, horizon: horizonRow(v.pitch, v.fov), weather: sea.weather, foam: { steps: sea.foam.steps, step: sea.foam.step, played: sea.foam.played, still: v.still }, skyKept: !!behind.kept, seconds,
+      picture: v.out, view: { ...view, size: [width, height] }, horizon: horizonRow(v.pitch, v.fov), weather: sea.weather, foam: { steps: sea.foam.steps, step: sea.foam.step, played: sea.foam.played, still: v.still, ...foamShares(seq.read('foam.f32')) }, skyKept: !!behind.kept, seconds,
       light: { sunWay: sea.globals._MainLightPosition, sun, skyUp: lightToward(behind.globals, [0, 1, 0]), haze: behind.globals.unity_FogColor, throughCloud: behind.globals._CloudShadowHere },
       unset, texturesMissing: missing, skyUnset: [...new Set(behind.unset)].sort(),
     };
@@ -299,7 +299,7 @@ export function options(args) {
 const usage = `usage, from the repository's root:
   node tools/sea-bench/bench.mjs draw --out <file.png> [--look noon|low|overcast|gale] [--hour 12] [--weather wind=4 | humidity=0.8,overcast=0.8]
        [--yaw 81|sun] [--pitch 0] [--fov 60] [--eye 1.7] [--x 455.7] [--z 372.2] [--seed 1] [--world 2400] [--size 1280x720] [--wind-to 60]
-       [--foam played|held] [--foam-seconds 30] [--foam-step 0.1] [--still 0] [--breeze 1] [--set _Name=a,b,c ...] [--keep]
+       [--foam played|held] [--foam-seconds 20] [--foam-step 0.1] [--still 0] [--breeze 1] [--set _Name=a,b,c ...] [--keep]
   node tools/sea-bench/bench.mjs compare <ours.png> <golden.jpg> <out.jpg> [--from <share from the top>] [--without left,top,right,bottom ...]`;
 
 export function compare(args) {
@@ -317,6 +317,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       const r = draw(options(rest)), s = r.seconds;
       console.log(`sea-bench: ${r.picture} in ${s.all.toFixed(1)} s (shaders ${s.compile.toFixed(1)}, inputs ${s.inputs.toFixed(1)}, sky ${s.sky.toFixed(1)}${r.skyKept ? ' kept' : ''}, sea ${(s.ready + s.sea).toFixed(1)})`);
       console.log(`sea-bench: the sea ${JSON.stringify(r.weather)}`);
+      console.log(`sea-bench: foam round the eye: thick ${(100 * r.foam.thick).toFixed(1)}%, thin or more ${(100 * r.foam.thin).toFixed(1)}%, mean ${r.foam.mean.toFixed(3)}`);
       console.log(`sea-bench: globals the sea reads and nothing set (left 0): ${r.unset.join(', ') || 'none'}`);
       console.log(`sea-bench: textures the sea reads and nothing made (left black): ${r.texturesMissing.join(', ') || 'none'}`);
     } else if (what === 'compare') console.log(JSON.stringify(compare(rest)));

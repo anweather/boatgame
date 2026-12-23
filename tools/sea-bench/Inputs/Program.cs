@@ -99,6 +99,7 @@ public static class SeaInputs
         float stormHere = StormsMap(seed, at2, drifted, systems, held.Everywhere);
         var (glass, calmOn) = Calmed(seed, at2, world, weather, systems, here, breezeOver, drivesSea && held.Everywhere == null && !held.IsStorm, first);
         Wind(seed, world, weather, stormHere);
+        BreezeWater(at2, hour, ownWind, here.storm, pace, held.Everywhere != null);
         Whirls(seed, ox, oz, world);
         SmallWavesGlobals(seed, world, weather, ox, oz);
         string foam = Foam(waves, eye, world, weather, glass, ox, oz);
@@ -293,6 +294,30 @@ public static class SeaInputs
         Global("_SeaStreakB", streakB);
     }
 
+    static void BreezeWater(Vector2 at, float hour, Vector2 ownWind, float storm, PaceSettings pace, bool forced)
+    {
+        float sea = LandAndSeaBreeze.SeaShape(hour, pace) * (pace[LandAndSeaBreeze.SeaBreeze] > 0f ? 1f : 0f), land = LandAndSeaBreeze.LandShape(hour, pace) * (pace[LandAndSeaBreeze.LandBreeze] > 0f ? 1f : 0f);
+        float front = pace[LandAndSeaBreeze.BreezeKm] * 1000f * (sea >= land
+            ? LandAndSeaBreeze.Front(hour, pace[LandAndSeaBreeze.SeaBreezeFrom], pace[LandAndSeaBreeze.SeaBreezeMost], pace[LandAndSeaBreeze.SeaBreezeTo])
+            : LandAndSeaBreeze.Front(hour, pace[LandAndSeaBreeze.LandBreezeFrom], pace[LandAndSeaBreeze.LandBreezeMost], pace[LandAndSeaBreeze.LandBreezeTo]));
+        float k = LandAndSeaBreeze.Yields(WeatherCells.Strength(ownWind.magnitude)) * LandAndSeaBreeze.Stilled(storm) * Mathf.Max(sea, land);
+        Vector4[] places = new Vector4[4], ways = new Vector4[4];
+        var islands = new List<IslandSeen>();
+        if (k > 0f && !forced) IslandsSeen.Near(IslandsSeen.FocusSeed, at, 9000f, islands);
+        islands.Sort((a, b) => (a.centre - at).sqrMagnitude.CompareTo((b.centre - at).sqrMagnitude));
+        int n = 0;
+        foreach (var plan in islands)
+        {
+            float share = LandAndSeaBreeze.Share(plan.kind);
+            if (share <= 0f || n >= 4) continue;
+            var extent = plan.Extent;
+            places[n] = new Vector4(extent.centre.x, extent.centre.y, extent.ShoreRadius, front);
+            ways[n++] = new Vector4(Mathf.Cos(extent.turn), Mathf.Sin(extent.turn), extent.stretch, share * k);
+        }
+        Global("_SeaBreeze4", places);
+        Global("_SeaBreezeWay4", ways);
+    }
+
     static void Whirls(int seed, double ox, double oz, double world)
     {
         const int most = 4;
@@ -335,7 +360,7 @@ public static class SeaInputs
     static string Foam(SeaWaves waves, Vector3 eye, double world, SeaWeather weather, float glass, double ox, double oz)
     {
         bool played = given.GetValueOrDefault("foam", "played") == "played";
-        float dt = Number("foam-step", played ? 0.1f : 3f / 90f), seconds = Number("foam-seconds", played ? 30f : 3f);
+        float dt = Number("foam-step", played ? 0.1f : 3f / 90f), seconds = Number("foam-seconds", played ? 20f : 3f);
         int steps = Mathf.RoundToInt(seconds / dt);
         long x = (long)Math.Floor(eye.x / FoamTexel), z = (long)Math.Floor(eye.z / FoamTexel);
         float cornerX = (float)((x - FoamSide / 2) * (double)FoamTexel - ox), cornerZ = (float)((z - FoamSide / 2) * (double)FoamTexel - oz);

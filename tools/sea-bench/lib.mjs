@@ -86,3 +86,15 @@ export function smallWaveStages(stages = 8) {
     for (let stage = 0; stage < stages; stage++) out.push({ _Stage: stage, _Vertical: vertical, _First: stage === 0 ? 1 : 0 });
   return out;
 }
+
+export function foamShares(texels) {
+  let thick = 0, thin = 0, sum = 0;
+  const n = texels.length / 2;
+  for (let i = 0; i < n; i++) {
+    const kept = texels[i * 2];
+    sum += kept;
+    if (kept > 0.6) thick++;
+    if (kept > 0.15) thin++;
+  }
+  return { thick: thick / n, thin: thin / n, mean: sum / n };
+}
