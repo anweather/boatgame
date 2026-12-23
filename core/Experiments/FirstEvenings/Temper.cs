@@ -50,7 +50,7 @@ public sealed class EveningRules
     public AskPace pace = AskPace.Default;
     public ShipPrice price = ShipPrice.Default;
     public PaceSettings weather = PaceSettings.Default;
-    public bool stormsStopTheHurry, homeLane, canoeKitKept, oneSomewhereNew, withinReach;
+    public bool stormsStopTheHurry, homeLane, canoeKitKept, shipOnly, oneSomewhereNew, withinReach;
     public float landShare = 1f, choreShare = 1f;
     public string[] notOffered = System.Array.Empty<string>();
     public int daysApart, reserveMilli = Economy.ReserveMilli;

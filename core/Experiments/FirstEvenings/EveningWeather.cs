@@ -28,8 +28,10 @@ public readonly struct SeaNow
 
 public sealed class EveningWeather
 {
-    public const float Cell = 500f, WindCell = 1000f, TowerSeen = 12000f;
-    public const double Every = 120.0, WindEvery = 240.0;
+    public const float WindCell = 1000f, TowerSeen = 12000f;
+    public const double WindEvery = 240.0;
+    public static float Cell = 500f;
+    public static double Every = 120.0;
 
     public readonly int seed;
     readonly PaceSettings pace;
@@ -97,23 +99,34 @@ public static class BoatWay
         {
             float[] Row(int l) => all.Skip((b * Levels.Length + l) * offs.Length).Take(offs.Length).ToArray();
             var rows = Enumerable.Range(0, Levels.Length).Select(Row).ToArray();
-            return PassageStudy.MadeGoodTabled((level, off) =>
-            {
-                if (level < Levels[0]) return Passage.Between(offs, rows[0], off) * Mathf.Max(0f, level);
-                for (int l = 1; l < Levels.Length; l++)
-                    if (level <= Levels[l]) return Mathf.Lerp(Passage.Between(offs, rows[l - 1], off), Passage.Between(offs, rows[l], off), level - Levels[l - 1]);
-                return Passage.Between(offs, rows[^1], off);
-            });
+            return MadeGood(rows);
         }).ToArray();
+    }
+
+    public static Func<float, float, float> MadeGood(float[][] rows)
+    {
+        var offs = QuickRun.ReachOffs;
+        return PassageStudy.MadeGoodTabled((level, off) =>
+        {
+            if (level < Levels[0]) return Passage.Between(offs, rows[0], off) * Mathf.Max(0f, level);
+            for (int l = 1; l < Levels.Length; l++)
+                if (level <= Levels[l]) return Mathf.Lerp(Passage.Between(offs, rows[l - 1], off), Passage.Between(offs, rows[l], off), level - Levels[l - 1]);
+            return Passage.Between(offs, rows[^1], off);
+        });
     }
 
     public static float MetresASecond(AskBoat boat, SeaNow sea, Vector2 heading)
     {
         if (sea.level >= Gale) return 0f;
-        float off = Vector2.Angle(heading, -sea.toward);
+        return Mathf.Max(Rowed(boat, sea), Sailed(boat, sea, heading));
+    }
+
+    public static float Rowed(AskBoat boat, SeaNow sea)
+    {
         var oars = OarsKnots[(int)boat];
         int l = Mathf.Min((int)Mathf.Max(0f, sea.level), oars.Length - 2);
-        float rowed = Mathf.Lerp(oars[l], oars[l + 1], sea.level - l) * Passage.MetresAKnot;
-        return Mathf.Max(rowed, sails.Value[(int)boat](sea.level, off));
+        return Mathf.Lerp(oars[l], oars[l + 1], sea.level - l) * Passage.MetresAKnot;
     }
+
+    public static float Sailed(AskBoat boat, SeaNow sea, Vector2 heading) => sails.Value[(int)boat](sea.level, Vector2.Angle(heading, -sea.toward));
 }
