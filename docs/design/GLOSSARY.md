@@ -2836,6 +2836,12 @@ and the sailing word follows once in brackets.
 : What the people of one great city wear: a **wardrobe** is its seven or eight **outfits** (one for a trade or an age: cut,
   colours, hat, feet, what hangs at the belt and what is carried), in `wardrobes.json` of #149's figures. The **rare colour** is the
   one few there wear. **Blown** is the shape of a skirt, a cape or a plume in a wind from the front, as **seated** is its shape on a seat.
+**Making way**: **aside**, **behind**, a **sign**, the **way's ground** (#149)
+: What a town's people do for a player who comes near (`PeopleMakeWay`), worked out by each machine for its own eye and laid over the
+  clock's place for them. **Aside** is how far they have stepped off their way; **behind** is how many seconds they are late on it, having
+  waited, and they walk a little faster until they are not. A **sign** is what they show of having seen you (a glance, a nod, a look back,
+  a hand on a child's head, a lamp lifted, a call), a few at a time in a whole place (`WaySigns`). The **way's ground** is where they can
+  stand to do it: the town's ground in small squares, each knowing how far the nearest wall or edge is (`WayGround`).
 
 **Village works**
 : The ladder of six things home builds when a crew pays coins and goods into them, each after the one below (K27,

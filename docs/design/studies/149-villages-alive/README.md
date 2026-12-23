@@ -79,7 +79,7 @@ made village stands, for they stand at its places, and their look is made from t
 - **Sixteen builds** for everybody. Faces, skin and cloth differ; haircuts repeat. In a town no two of a build stand side by side while others are left.
 - **Hands on the baked crowd are open** and do not close on things. It is seen past 11 m only.
 - **A wrap** on somebody sitting cross-legged is still crumpled at the hem, and a speck of knee can show.
-- **Nothing gets out of anybody's way:** a child at tag runs through a player who stands on the ring.
+- **Nothing gets out of anybody's way** without `-people-make-way`: see [149-make-way](../149-make-way/README.md).
 - **The child on the swing does not swing.** The stall, the board and the dock have people, but they do no trade yet.
 
 ## Making it again

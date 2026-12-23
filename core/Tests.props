@@ -184,6 +184,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/IslandHomesTests.cs" Project="integration.islands" Why="the ordinary islands' homes (islandmaker) laid on the made islands of whole worlds, whose hand-made islands the islands' plan (landplan) gives through the city's game side (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeWoodpileTests.cs" Project="integration.islands" Why="the starting village (islandmaker) laid on the home island (landplan) in its wind belt (sky) as the city's game side lays it in play (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeVillageAliveTests.cs" Project="integration.islands" Why="the home village's days (talk) at its places (islandmaker) on the home island (landplan) lived by the people's bodies (people), as the city's game side joins them (city)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/MakeWayWalksTests.cs" Project="integration.islands" Why="seeded walks through the people (people) of the caps, the stilts and the home village (islandmaker) as the city's game side brings them alive (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeFineGroundTests.cs" Project="integration.islands" Why="the starting village (islandmaker) 's pad drawn in the home island's (landplan) fine skin as play draws it (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/RaisedTheSameTests.cs" Project="integration.islands" Why="the home island (landplan), a made island and a great city (islandmaker) raised whole (land, look), to the last bit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/IslandPlantsTests.cs" Project="integration.islands" Why="a made island (islandmaker, landplan) planted and raised (land) with its plants' shapes and levels (look)" />
@@ -203,6 +204,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/CrowdBakeTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/CityPeoplesTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/TownAliveTests.cs" Project="people" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/PeopleMakeWayTests.cs" Project="people" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.People/WayBodyTests.cs" Project="people" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/BarterTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/AskKindsTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/BoardWithinReachTests.cs" Project="goals" />

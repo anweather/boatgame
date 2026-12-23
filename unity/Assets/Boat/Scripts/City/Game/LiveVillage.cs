@@ -9,6 +9,8 @@ public class LiveVillage
     public Vector2 middle;
     public IReadOnlyList<bool> hats;
 
+    public virtual WayGround WaysGround() => null;
+
     public float SecondsAt(float skyHour) => WalkedTime.Clock(skyHour) * secondsAnHour;
 
     public float HourAt(float seconds) => WalkedTime.Sky(seconds / secondsAnHour);

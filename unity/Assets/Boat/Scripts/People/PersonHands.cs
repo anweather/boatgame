@@ -169,6 +169,9 @@ public static class PersonHands
                 Put(p, 0, lap + V(-0.02f, 0.1f, 0.16f), new Vector3(1f, 0f, 0.1f), Vector3.back, 0.3f, -1f, new Vector3(-1f, -0.4f, 0f));
                 Put(p, 1, lap + V(0.03f, 0.16f, 0.15f), new Vector3(-1f, 0f, 0.1f), Vector3.back, 0.3f, -1f, new Vector3(1f, -0.4f, 0f));
                 break;
+            case HandJob.Lamp:
+                Put(p, 1, p.EyesAt + V(0.2f, 0.07f, 0.3f), new Vector3(-0.25f, 0.55f, 0.8f), new Vector3(-0.75f, 0f, -0.35f), 1.1f, 0.012f * k, new Vector3(0.8f, -0.7f, 0f));
+                break;
             case HandJob.Jar:
             {
                 var crown = p.MarkAt(BodyMark.Crown, 1);

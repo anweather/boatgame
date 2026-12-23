@@ -14,6 +14,8 @@ public sealed class HomeVillageAlive : LiveVillage
 
     DaySky sky;
 
+    public override WayGround WaysGround() => TownWayGround.OfHome(plan, 0f);
+
     public bool WetAt(float hour) => sky != null && sky.At(hour) is TalkSign.Rain or TalkSign.Storm;
 
     HomeVillageAlive(HomeVillagePlan plan, CityCrowd crowd, VillageLife life, int day)
