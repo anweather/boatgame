@@ -28,14 +28,14 @@ public readonly struct FjordTownBuilding
     public readonly FjordTownUse use;
     public readonly FjordTownQuarter quarter;
     public readonly FjordPad pad;
-    public readonly float eaves, pitch;
+    public readonly float eaves, pitch, porch;
     public readonly FjordTownRoof roof;
     public readonly FjordTownPaint paint;
     public readonly int floors, households, people, age;
     public readonly string household, trade;
-    public readonly Vector2 door;
+    public readonly Vector2 door, outward;
 
-    public FjordTownBuilding(string name, FjordTownUse use, FjordTownQuarter quarter, FjordPad pad, float eaves, FjordTownRoof roof, float pitch, FjordTownPaint paint, int floors, int age, string household, string trade, int households, int people, Vector2 door)
+    public FjordTownBuilding(string name, FjordTownUse use, FjordTownQuarter quarter, FjordPad pad, float eaves, FjordTownRoof roof, float pitch, FjordTownPaint paint, int floors, int age, string household, string trade, int households, int people, Vector2 door, Vector2 outward, float porch = 0f)
     {
         this.name = name;
         this.use = use;
@@ -52,11 +52,25 @@ public readonly struct FjordTownBuilding
         this.households = households;
         this.people = people;
         this.door = door;
+        this.outward = outward;
+        this.porch = porch;
     }
+
+    public FjordTownBuilding Doored(Vector2 at) => new(name, use, quarter, pad, eaves, roof, pitch, paint, floors, age, household, trade, households, people, at, outward, porch);
 
     public float Ridge => eaves + Mathf.Tan(pitch * Mathf.Deg2Rad) * Mathf.Min(pad.size.x, pad.size.y) * 0.5f;
 
     public bool Home => households > 0;
+
+    public Vector2 Side => new(-outward.y, outward.x);
+
+    public float HalfDeep => Mathf.Abs(Vector2.Dot(outward, pad.Along)) > 0.7f ? pad.size.x * 0.5f : pad.size.y * 0.5f;
+
+    public float HalfWide => Mathf.Abs(Vector2.Dot(outward, pad.Along)) > 0.7f ? pad.size.y * 0.5f : pad.size.x * 0.5f;
+
+    public Vector2 Front => pad.centre + outward * HalfDeep;
+
+    public float DoorOff => Vector2.Dot(door - pad.centre, Side);
 }
 
 public readonly struct FjordTownWay

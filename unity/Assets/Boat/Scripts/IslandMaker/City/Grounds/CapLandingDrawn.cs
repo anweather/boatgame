@@ -18,7 +18,7 @@ public static class CapLandingDrawn
 
     public static readonly MadePlace[] Places =
     {
-        new(CapLanding.Key, () => CapLanding.Settlement(Plan), Drawn, new PlaceKit(CapLandingKit.Kinds, CapLandingKit.Make, CapLandingKit.Said, CapLandingKit.Features)) { people = () => Town.homes.Sum(h => h.works.Length + h.children), folk = hour => Town.Folk(hour, TestGroundVillages.Plan(CapLanding.Key)), glows = new PlaceGlow[] { new(CapGrowth.Lantern, 0.5f), new(CapGrowth.Moss, 0.36f, 0.55f), new(CityLooks.Ember, 0.1f, burns: true) }, meets = look => !look.StartsWith(CapGrowth.Moss), tall = 14.5f, body = Bodied, quay = new Vector2(300f, 106f) },
+        new(CapLanding.Key, () => CapLanding.Settlement(Plan), Drawn, new PlaceKit(CapLandingKit.Kinds, CapLandingKit.Make, CapLandingKit.Said, CapLandingKit.Features)) { people = () => Town.homes.Sum(h => h.works.Length + h.children), ways = () => Plan.ways.Select(w => (w.name, w.line, w.half)), folk = hour => Town.Folk(hour, TestGroundVillages.Plan(CapLanding.Key)), glows = new PlaceGlow[] { new(CapGrowth.Lantern, 0.5f), new(CapGrowth.Moss, 0.36f, 0.55f), new(CityLooks.Ember, 0.1f, burns: true) }, meets = look => !look.StartsWith(CapGrowth.Moss), tall = 14.5f, body = Bodied, quay = new Vector2(300f, 106f) },
     };
 
     static void Bodied(PlacePerson p, PersonSkins into, float step)

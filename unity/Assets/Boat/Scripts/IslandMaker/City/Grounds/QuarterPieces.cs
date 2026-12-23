@@ -74,7 +74,7 @@ public static class QuarterPieces
             }
         foreach (var (at, along, half, kind) in v.gates) Gate(mesh, at, along, half, kind, height, n++, v.bounds);
         mesh.Mark(Work);
-        foreach (var (recipe, corner, turn) in v.pieces) mesh.Add(recipe, corner, Quaternion.Euler(0f, turn, 0f));
+        foreach (var (recipe, corner, turn) in v.pieces) mesh.Add(recipe, float.IsNaN(corner.y) ? new Vector3(corner.x, height(corner.x, corner.z), corner.z) : corner, Quaternion.Euler(0f, turn, 0f));
         foreach (var (at, heading, over) in v.boats) Boat(mesh, at, heading, over, height, n++);
         foreach (var (from, to) in v.racks) Rack(mesh, from, to, height, n++, key == TundraVillage.Key);
         foreach (var (kind, at, turn) in v.things) Thing(mesh, kind, at, turn, height, n++);

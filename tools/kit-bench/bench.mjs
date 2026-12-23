@@ -159,6 +159,7 @@ function shineOf(scene, glows, o, light, sun) {
   return {
     ...airOf(o, light, sun), _BenchCanopies: caps.flat(), _BenchLamps: [...small.flatMap((l) => [...l.at, l.reach]), ...out.flatMap((l) => [...l.at, 4 + 7 * l.size])],
     _BenchLampColours: [...small.flatMap((l) => [...l.colour, l.room]), ...out.flatMap((l) => [...l.colour.map((c) => (0.65 * linear(c) + 0.2) * o.lit * l.much * (0.35 + 1.5 * l.size) * (glowOf(glows, l.look)?.lights ?? 1.4)), 0])],
+    ...(scene.column ? { _BenchColumn: scene.column.slice(0, 4), _BenchColumnForm: [...scene.column.slice(4, 7), scene.column[7] * (0.25 + 0.95 * (o.lamps ? 1 : 0))] } : { _BenchColumnForm: [0, 0, 0, 0] }),
     _BenchSmokes: smokes.flat(), _BenchWind: [...(o.wind ?? [1, 0.25]), o.smoke ?? 0, smokes.length],
     _BenchCounts: [caps.length, small.length + out.length, o.shade, o.wet],
   };
@@ -206,7 +207,7 @@ function drawn(o, folder) {
       base: painted?.name ?? 'white',
       wet: skin.look === 'water',
       lamp: skin.look.endsWith(' glow') && !skin.look.endsWith('fire glow'),
-      globals: { _BaseColor: [...(flame ? own.map((c) => c * Math.max(0.06, 1 - gleam.share)) : own), 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchThrough: lets || [0, 0, 0, 0], _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith('fire glow') ? own.map((c) => c * 0.8) : skin.look.endsWith(' glow') ? own.map((c) => c * o.lamps * (skin.look === 'lamp glow' ? 1 : 0.07)) : own.map((c) => c * glow) },
+      globals: { _BaseColor: [...(flame ? own.map((c) => c * Math.max(0.06, 1 - gleam.share)) : gleam ? own.map((c) => c * gleam.body) : own), 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchThrough: lets || [0, 0, 0, 0], _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith('fire glow') ? own.map((c) => c * 0.8) : skin.look.endsWith(' glow') ? own.map((c) => c * o.lamps * (skin.look === 'lamp glow' ? 1 : 0.07)) : own.map((c) => c * glow) },
     };
   }));
   for (const p of Object.values(paintings)) texture(p.name, p, 'repeat', p.name === 'straw' ? 'nearest' : 'linear');

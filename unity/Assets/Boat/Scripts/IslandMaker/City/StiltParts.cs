@@ -630,6 +630,7 @@ public static class StiltParts
             var p = Vector3.Lerp(top, foot, (float)k / n);
             Slat(r, p.y < sea ? Black : BoardLook(seed, k, 0.4f), p - side * 1.05f, p + side * 1.05f, 0.2f, 0.05f, Vector3.up);
         }
+        r.Begin(KitPart.Beam, Mangrove);
     }
 
     public static void Heron(KitRecipe r, Vector3 foot, float high, float turn, string look = Shell)

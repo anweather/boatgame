@@ -387,4 +387,39 @@ public class KitRulesTests
             CollectionAssert.AreEqual(Enumerable.Repeat(6, counted.Length), counted, "round " + round);
         }
     }
+
+    [Test]
+    public void ARecipesOwnPlainShapesStandForItsFineSolidsAtADistance()
+    {
+        var r = new KitRecipe("plain", "wall", BuildingRole.House, false, 4f, 1f, 1);
+        r.Fine();
+        for (int k = 0; k < 10; k++) r.Box(CityLooks.WornPlank, new Vector3(0f, 0.3f * k, 0f), new Vector3(4f, 0.3f * k + 0.28f, 0.2f));
+        r.FineTo();
+        r.Box(CityLooks.Stone, new Vector3(1f, 3f, 0f), new Vector3(2f, 5f, 1f));
+        int Laid(KitLevel level) => KitMesh.LaidAs(level, () => { var m = KitMesh.Made(); m.Add(r, Vector3.zero, Quaternion.identity); return m; }).Triangles;
+        var near = new KitLevel(0f, 0f, null, null, false);
+        var plain = new KitLevel(0f, 0f, null, null, true);
+        var far = new KitLevel(0f, 0f, null, null, true, 1.6f);
+        Assert.AreEqual(11 * 12, Laid(plain), "with no plain shape of its own every large solid is kept");
+        r.PlainBox(CityLooks.WornPlank, Vector3.zero, new Vector3(4f, 3f, 0.2f));
+        Assert.AreEqual(11 * 12, Laid(near), "whole, it is as it was");
+        Assert.AreEqual(2 * 12, Laid(plain), "plain, one box stands for the boards and the chimney stays");
+        r.Block(SolidShape.Box, CityLooks.WornPlank, Vector3.zero, new Vector3(4f, 3f, 1f));
+        Assert.AreEqual(12, Laid(far), "far, its block alone");
+        Assert.AreEqual(2 * 12, KitMesh.LaidAs(plain, () => { var m = KitMesh.Made(); m.Add(r.Restyled(l => l), Vector3.zero, Quaternion.identity); return m; }).Triangles, "a recipe restyled keeps them");
+    }
+
+    [Test]
+    public void ATurfLaidAsALawnIsTheSameRoofOnFewerTriangles()
+    {
+        var turf = new GabledThatch.Laid(9f, 6f, 2.4f, 2f, 0.45f, 0.3f, 5, false, true);
+        GabledThatch whole = GabledThatch.Of(turf), lawn = GabledThatch.Of(turf.Lawn());
+        Assert.Less(lawn.triangles.Count, whole.triangles.Count / 5);
+        Assert.IsFalse(new GabledThatch.Laid(9f, 6f, 2.4f, 2f, 0.45f, 0.3f, 5, false).Lawn().lawn, "straw is no lawn");
+        foreach (System.Func<Vector3, float> of in new System.Func<Vector3, float>[] { v => v.x, v => v.y, v => v.z })
+        {
+            Assert.AreEqual(whole.vertices.Max(of), lawn.vertices.Max(of), 0.2f);
+            Assert.AreEqual(whole.vertices.Min(of), lawn.vertices.Min(of), 0.2f);
+        }
+    }
 }

@@ -176,6 +176,13 @@ public sealed class KitMesh
         storeys = leavesWithin ? null : r.storeys.FindAll(x => x.faces);
         if (storeys != null && storeys.Count == 0) storeys = null;
         doorsAt = rooms == null && storeys == null ? null : DoorsOf(r);
+        if (plain && leavesWithin && r.plain.Count > 0)
+        {
+            PlainAs(r, corner, turn, mirrored ? r.frontage : float.NaN);
+            rooms = null;
+            storeys = null;
+            return;
+        }
         foreach (var s in r.near) Add(s, corner, turn, mirrored ? r.frontage : float.NaN);
         foreach (var g in r.grown)
             if (!g.within && g.Drawn(plain && !grownWhole)) Grow(g, corner, turn, mirrored ? r.frontage : float.NaN);
@@ -229,6 +236,16 @@ public sealed class KitMesh
     }
 
     bool underLids;
+
+    void PlainAs(KitRecipe r, Vector3 corner, Quaternion turn, float mirrorFrontage)
+    {
+        bool far = least > PlainLeast;
+        if (!far)
+            for (int i = 0; i < r.near.Count; i++)
+                if (!r.FineIn(i)) Add(r.near[i], corner, turn, mirrorFrontage);
+        foreach (var s in far && r.block.Count > 0 ? r.block : r.plain)
+            if (!far || r.block.Count > 0 || !Small(s, least)) Add(s, corner, turn, mirrorFrontage, true);
+    }
 
     void Thatched(GabledThatch.Laid t, Vector3 corner, Quaternion turn, float mirrorFrontage)
     {
@@ -292,10 +309,10 @@ public sealed class KitMesh
         _ => shape,
     };
 
-    public void Add(KitSolid s, Vector3 corner, Quaternion turn, float mirrorFrontage = float.NaN)
+    public void Add(KitSolid s, Vector3 corner, Quaternion turn, float mirrorFrontage = float.NaN, bool given = false)
     {
-        if (plain && Small(s, least)) return;
-        if (plain && !leavesWithin && (s.shape is SolidShape.Round or SolidShape.Smooth)) s = new KitSolid(s.shape, s.look, s.part, s.at, new Vector3(s.size.x * RoundUnderfoot, s.size.y, s.size.z * RoundUnderfoot), s.turn, s.tris, s.course, s.bone);
+        if (plain && !given && Small(s, least)) return;
+        if (plain && !given && !leavesWithin && (s.shape is SolidShape.Round or SolidShape.Smooth)) s = new KitSolid(s.shape, s.look, s.part, s.at, new Vector3(s.size.x * RoundUnderfoot, s.size.y, s.size.z * RoundUnderfoot), s.turn, s.tris, s.course, s.bone);
         if (!inRecipe || perSolid) Place(corner + turn * s.at);
         solids++;
         var k = Of(s.look);
