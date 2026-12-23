@@ -1709,6 +1709,9 @@ static const float2 WispCell = float2(24000.0, 12000.0), SmallCell = float2(1200
 static const float2 WispLong = float2(13000.0, 24000.0), SmallLong = float2(5000.0, 12500.0), SheetLong = float2(40000.0, 54000.0);
 static const float WispHead = 0.11, WispMiddle = 0.25, WispViews = 7.0, WispBundles = 10.0, WispSheets = 4.0;
 static const float2 WispTilt = float2(0.98058, 0.19612), WispReach = float2(-3400.0, 600.0), WispAlong = float2(0.86, 0.10);
+static const float2 PartedWithin = float2(21000.0, 13500.0);
+static const float2 PartedNarrow = float2(0.32, 0.60), PartedLong = float2(0.50, 1.0), PartedBack = float2(-0.03, 0.27);
+static const float PartedApart = 0.085, PartedTurn = 0.13, PartedBody = 0.62;
 static const float WispAcross = 0.17, WispLowest = 0.05, WispTurn = 0.5, WispOwnTurn = 0.25, WispTurnSize = 90000.0;
 static const float2 WispLow = float2(0.05, 0.17), SmallLow = float2(0.16, 0.30), WispEndOn = float2(0.08, 0.30);
 static const float SheetRaised = 0.38, SheetTurn = 0.05, SheetFall = 0.03, SheetFallBend = 1.4, SheetLeanMost = 1.8;
@@ -1780,6 +1783,27 @@ float2 WispMoved(float3 by, float3 ray, float2 facing, float toward)
     return float2(p.x, p.z * facing.x - p.y * facing.y);
 }
 
+float WispParted(float2 place, float kind, float first, float next, float parted, float h2, float2 x, float2 y, float2 sunward, float shows, inout float2 lit)
+{
+    float clear = 1.0;
+    [loop] for (int k = 0; k < 3; k++)
+    {
+        float side = k == 0 ? 0.0 : k * 2.0 - 3.0;
+        float3 own = frac(h2 * float3(97.3, 41.7, 173.9) + k * float3(0.381966, 0.618034, 0.271828));
+        float narrow = lerp(1.0, lerp(PartedNarrow.x, PartedNarrow.y, own.x), parted), whole = lerp(1.0, k == 0 ? 1.0 : lerp(PartedLong.x, PartedLong.y, own.y), parted);
+        float past = place.x - WispHead - (k == 0 ? 0.0 : parted * lerp(PartedBack.x, PartedBack.y, own.z));
+        float beside = place.y - WispMiddle - parted * (side * PartedApart * (0.7 + 0.8 * own.z) + (own.y - 0.5) * PartedTurn * past);
+        float2 at = float2(WispHead + past / whole, WispMiddle + beside / narrow), size = float2(1.0 / whole, 1.0 / narrow);
+        if (at.x <= 0.0 || at.x >= 1.0 || at.y <= 0.0 || at.y >= 0.5) continue;
+        float slice = fmod(kind + k * 3.0, WispBundles) * WispViews + first;
+        float here = lerp(WispTexel(at, slice, x * size, y * size), WispTexel(at, slice + 1.0, x * size, y * size), next) * shows * (k == 0 ? 1.0 : parted * lerp(0.6, 1.0, own.x));
+        here = lerp(here, PartedBody * here * sqrt(max(here, 0.0)), parted * smoothstep(-0.02, 0.13, past));
+        lit += here * float2(1.0 - (here > 0.0 ? WispShaded(at, sunward, slice + round(next), x * size, y * size) : 0.0), 1.0);
+        clear *= 1.0 - here;
+    }
+    return 1.0 - clear;
+}
+
 float Wisp(float2 cell, bool small, WispRay ray, float shown, inout float2 lit)
 {
     float2 size = small ? SmallCell : WispCell, longs = small ? SmallLong : WispLong, strength = small ? SmallStrength : WispStrength;
@@ -1813,9 +1837,11 @@ float Wisp(float2 cell, bool small, WispRay ray, float shown, inout float2 lit)
         y.y = -y.y;
     }
     float view = clamp(around * (WispViews - 1.0), 0.0, WispViews - 1.001), first = floor(view);
-    float slice = floor(frac(h1 * 131.7 + 0.29) * WispBundles * 0.9999) * WispViews + first, next = smoothstep(0.15, 0.85, view - first);
-    float here = lerp(WispTexel(place, slice, x, y), WispTexel(place, slice + 1.0, x, y), next) * lerp(strength.x, strength.y, frac(h2 * 211.37 + 0.61));
-    here *= smoothstep(WispEndOn.x, WispEndOn.y, sqrt(saturate(1.0 - d.x * d.x))) * (small ? smoothstep(SmallLow.x, SmallLow.y, ray.d.z) : 1.0);
+    float kind = floor(frac(h1 * 131.7 + 0.29) * WispBundles * 0.9999), slice = kind * WispViews + first, next = smoothstep(0.15, 0.85, view - first);
+    float shows = lerp(strength.x, strength.y, frac(h2 * 211.37 + 0.61)) * smoothstep(WispEndOn.x, WispEndOn.y, sqrt(saturate(1.0 - d.x * d.x))) * (small ? smoothstep(SmallLow.x, SmallLow.y, ray.d.z) : 1.0);
+    float parted = small ? 0.0 : smoothstep(PartedWithin.x, PartedWithin.y, length(float2(off, max(to.x, max(-to.x - 0.6 * whole, 0.0)))));
+    [branch] if (parted > 0.0) return WispParted(place, kind, first, next, parted, h2, x, y, sunward, shows, lit);
+    float here = lerp(WispTexel(place, slice, x, y), WispTexel(place, slice + 1.0, x, y), next) * shows;
     lit += here * float2(1.0 - (here > 0.0 ? WispShaded(place, sunward, slice + round(next), x, y) : 0.0), 1.0);
     return here;
 }

@@ -8,7 +8,7 @@ public static class CirrusWisps
     public const float Head = 0.11f, Middle = 0.25f, Tilt = 0.2f;
 
     const int PlumeSteps = 170, TailSteps = 620, Margin = 20, Strands = 90, Singles = 2200, FallSteps = 420;
-    const float Lean = 0.13f, Ink = 26f, SheetInk = 36f, Thick = 1.7f, SheetThick = 1.0f, BodyMost = 0.66f, CoreThick = 1.0f, FallBend = 0.52f, TailFull = 0.72f, Golden = 0.618034f;
+    const float Lean = 0.13f, Ink = 26f, SheetInk = 36f, Thick = 1.7f, SheetThick = 0.72f, BodyMost = 0.66f, CoreThick = 1.0f, FallBend = 0.52f, TailFull = 0.72f, Golden = 0.618034f;
 
     readonly struct Kind
     {
@@ -90,19 +90,19 @@ public static class CirrusWisps
         var draws = new Draws(which + 9);
         var ink = new float[Wide * High];
         var gaps = new Grain(5, 2, ref draws);
-        float wave = draws.Between(0f, 6f), sweep = draws.Between(0.20f, 0.28f);
+        float wave = draws.Between(0f, 6f), sweep = draws.Between(0.22f, 0.30f);
         for (int n = 0; n < Strands; n++)
         {
-            float x = draws.Between(0.03f, 0.72f), lit = MathF.Exp(0.7f * draws.Bell()) * 1.3f, down = draws.Between(0.24f, 0.36f), along = sweep * draws.Between(0.8f, 1.25f), wide = draws.Between(0.002f, 0.010f), high = draws.Bell() * 0.02f;
+            float x = draws.Between(0.03f, 0.72f), lit = MathF.Exp(0.7f * draws.Bell()) * 1.3f, down = draws.Between(0.025f, 0.065f), along = sweep * draws.Between(0.7f, 1.15f), wide = draws.Between(0.002f, 0.010f), high = draws.Between(-0.03f, 0.25f);
             for (int k = 22; k > 0; k--) Fall(ink, x + draws.Bell() * wide, high + draws.Bell() * 0.012f, down * draws.Between(0.85f, 1.1f), along * draws.Between(0.93f, 1.07f), lit, wave, gaps, ref draws);
         }
-        for (int n = 0; n < Singles; n++) Fall(ink, draws.Between(0.02f, 0.76f), draws.Bell() * 0.035f, draws.Between(0.12f, 0.36f), sweep * draws.Between(0.6f, 1.3f), MathF.Exp(0.6f * draws.Bell()), wave, gaps, ref draws);
+        for (int n = 0; n < Singles; n++) Fall(ink, draws.Between(0.02f, 0.76f), draws.Between(-0.05f, 0.30f), draws.Between(0.015f, 0.06f), sweep * draws.Between(0.5f, 1.15f), MathF.Exp(0.6f * draws.Bell()), wave, gaps, ref draws);
         for (int i = 0; i < ink.Length; i++) ink[i] /= SheetInk;
         var fine = Blurred(ink, 0.8f);
         var soft = Blurred(ink, 2.6f);
         var wider = Blurred(ink, 12f);
         for (int i = 0; i < ink.Length; i++) ink[i] = SheetThick * (0.42f * fine[i] + 0.5f * soft[i] + 0.6f * wider[i]);
-        return Ragged(ink, 0.0016f, 0.022f, 6, ref draws);
+        return Ragged(ink, 0.0012f, 0.005f, 3, ref draws);
     }
 
     static float Top(float x, float wave) => 0.095f + 0.028f * MathF.Sin(5f * x + wave) + 0.012f * MathF.Sin(13f * x + 2.3f * wave);
