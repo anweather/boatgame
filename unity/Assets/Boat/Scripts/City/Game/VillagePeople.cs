@@ -20,12 +20,11 @@ public class VillagePeople : MonoBehaviour
 
     sealed class Made
     {
-        public HomeVillageAlive alive;
+        public LiveVillage alive;
         public Dictionary<string, PersonShape> far, near;
         public Dictionary<string, CrowdBake> bakes;
         public PersonActing acting;
         public PeopleRows rows;
-        public PersonRow[] cast;
         public int day;
         public List<LivePost> stools;
     }
@@ -56,7 +55,7 @@ public class VillagePeople : MonoBehaviour
 
     void Start()
     {
-        if (!CommandLine.Has(PeoplePicked.Flag) || !HomeVillageLaid.Made)
+        if (!Wanted)
         {
             enabled = false;
             return;
@@ -72,6 +71,23 @@ public class VillagePeople : MonoBehaviour
         if (unpainted != null) Destroy(unpainted);
     }
 
+    protected virtual bool Wanted => CommandLine.Has(PeoplePicked.Flag) && HomeVillageLaid.Made;
+
+    protected virtual LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky) => HomeVillageAlive.Of(IslandPlan.Home(world), people, frames, day, sky);
+
+    protected virtual void Before(LiveVillage village, float t) { }
+
+    public void Like(VillagePeople other)
+    {
+        rows = other.rows;
+        parts = other.parts;
+        bodies = other.bodies;
+        moves = other.moves;
+        crowd = other.crowd;
+        whole = other.whole;
+        crowdLook = other.crowdLook;
+    }
+
     static (string name, byte[] data)[] Read(TextAsset[] all) => System.Array.ConvertAll(all, a => (a.name, a.bytes));
 
     void Begin(int day)
@@ -83,15 +99,13 @@ public class VillagePeople : MonoBehaviour
         var sky = Weather?.Invoke(day);
         making = Task.Run(() =>
         {
-            var island = IslandPlan.Home(world);
-            if (was != null) return new Made { alive = HomeVillageAlive.Of(island, was.rows, was.alive.life.Frames, day, sky), far = was.far, near = was.near, bakes = was.bakes, acting = was.acting, rows = was.rows, cast = was.cast, day = day };
+            if (was != null) return new Made { alive = Living(world, was.rows, was.alive.life.Frames, day, sky), far = was.far, near = was.near, bakes = was.bakes, acting = was.acting, rows = was.rows, day = day };
             var all = new PersonMoves();
             foreach (var (name, data) in m) all.Add(name, data);
             var o = new Made { rows = new PeopleRows(people, pictures), acting = new PersonActing(all), far = new(), near = new(), bakes = new(), day = day };
             foreach (var (name, data) in c) o.far[name] = new PersonShape(name, data);
             foreach (var (name, data) in w) o.near[name] = new PersonShape(name, data);
-            o.alive = HomeVillageAlive.Of(island, o.rows, PersonFrame.Read(frames), day, sky);
-            o.cast = HomeCast.Rows(o.rows).ToArray();
+            o.alive = Living(world, o.rows, PersonFrame.Read(frames), day, sky);
             foreach (var p in o.alive.life.people)
                 if (!o.bakes.ContainsKey(p.row.model)) o.bakes[p.row.model] = new CrowdBake(p.frame, o.acting);
             return o;
@@ -123,7 +137,7 @@ public class VillagePeople : MonoBehaviour
             made = making.Result;
             made.stools = Stools(made.alive.life);
             making = null;
-            centre = made.alive.plan.site.middle;
+            centre = made.alive.middle;
             drawn ??= new VillageCrowd(crowdLook, WholeLook, made.far, made.bakes, made.rows, made.alive.life.people);
             foreach (var b in bodiesNear.Values) b.Dispose();
             bodiesNear.Clear();
@@ -132,6 +146,7 @@ public class VillagePeople : MonoBehaviour
         if (made == null || cam == null) return;
         var eye = cam.transform.position;
         float t = Hour(world) * made.alive.secondsAnHour;
+        Before(made.alive, t);
         Everybody(eye, t);
     }
 
@@ -156,7 +171,7 @@ public class VillagePeople : MonoBehaviour
             bool near = now[i].seen && levels[i] == CrowdLevel.Whole;
             if (bodiesNear.TryGetValue(i, out var body)) body.Show(near);
             if (!now[i].seen || levels[i] == CrowdLevel.None) continue;
-            bool hat = HomeCast.All[i].hat && t < 17f * made.alive.secondsAnHour;
+            bool hat = made.alive.hats[i] && t < 17f * made.alive.secondsAnHour;
             if (near)
             {
                 shownWhole++;

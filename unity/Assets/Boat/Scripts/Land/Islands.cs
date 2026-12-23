@@ -16,7 +16,7 @@ public partial class Islands : MonoBehaviour
 
     public static Islands Instance { get; private set; }
 
-    public static System.Func<IslandPlan, bool> Unlaid;
+    public static System.Func<IslandPlan, bool> Unlaid, UnlaidIsle;
 
     public const float LodsFollowWithin = 1f;
     float lodsFor = 60f;
@@ -186,7 +186,7 @@ public partial class Islands : MonoBehaviour
         {
             if (outlineNear) return false;
             foreach (var b in built.Values)
-                if (b.root == null || b.raising != null || !b.solid || b.later != null || b.shown != ShouldShow(b) || b.shown && Unlaid != null && Unlaid(b.plan)) return false;
+                if (b.root == null || b.raising != null || !b.solid || b.later != null || b.shown != ShouldShow(b) || b.shown && (Unlaid != null && Unlaid(b.plan) || UnlaidIsle != null && UnlaidIsle(b.plan))) return false;
             foreach (var b in built.Values)
                 foreach (var s in RaisingStep.ByRaise)
                     if (s.Busy(b)) return false;

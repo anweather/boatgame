@@ -86,6 +86,8 @@ public static class CommandLine
         new("-gust-spares-lowered", "land", "1: on"),
         new("-home-grown", "landplan", "on: every run raises the grown home"),
         new("-home-today", "landplan", "off: the grown home"),
+        new("-near-isle", "islandmaker", "off: no near isle in the sea, its place kept clear (D61)"),
+        new("-near-village-made", "islandmaker", "off: the near village as laid before (D61)"),
         new("-home-village-made", "city", "off: the starting village as laid and drawn before (C149)"),
         new("-host-local", "net", "off"),
         new("-host-online", "net", "off"),

@@ -28,6 +28,8 @@ public partial class Village : MonoBehaviour
     public float seenFrom = 2700f;
 
     public static Village Instance { get; private set; }
+
+    public static bool FireHeldElsewhere;
     public static System.Func<Transform, int, System.Func<Material, VillageLevels.Shape>, Transform> HomesDrawn;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -265,7 +267,7 @@ public partial class Village : MonoBehaviour
             light.intensity = size * bonfire.bright * flicker;
             var p = flames.transform.position;
             if (i < fireAt.Length) fireAt[i] = new Vector4(p.x, p.y, p.z, lit ? size * flicker : 0f);
-            if (i == 0)
+            if (i == 0 && !FireHeldElsewhere)
             {
                 if (lit)
                 {
