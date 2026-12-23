@@ -245,7 +245,7 @@ public static class Voyage
             var mouth = HumMouth.Of(who, woman, child, old);
             var line = new TalkLine { kind = TalkKind.Heard, who = new Person { town = new TalkTown { seed = Seed, place = 0, name = voice, voice = voice }, index = who, name = "somebody", age = old ? AgeBand.Old : AgeBand.Grown }, moment = (long)(at * 10), words = words };
             var hum = TalkHum.Of(line, mouth);
-            Once("Murmur", "talk", HumMade.Of(hum), at, HumRoom.Volume, 1f, bearing, distance, HumRoom.Near, HumRoom.Far);
+            Once("Murmur", "talk: " + words, HumMade.Of(hum), at, HumRoom.Volume, 1f, bearing, distance, HumRoom.Near, HumRoom.Far);
             return at + hum.Seconds;
         }
 
@@ -476,7 +476,7 @@ public static class Voyage
                 var h = s.Loop("Town", part, s.Eased(t => t >= a && t < b ? loud : 0f, 0.12), null, true);
                 (h.near, h.far, h.bearing, h.distance, h.indoors) = (9000f, 10000f, bearing, 1f, dull);
             }
-            else if (N(3) >= 0.0 && N(3) < s.p.seconds) s.Once("Town", "town " + c[1], part, N(3), (float)N(7), (float)N(9), bearing, 1f, 9000f, 10000f).indoors = dull;
+            else if (N(3) >= 0.0 && N(3) < s.p.seconds) s.Once("Town", $"town {c[1]} {from}", part, N(3), (float)N(7), (float)N(9), bearing, 1f, 9000f, 10000f).indoors = dull;
         }
     }
 

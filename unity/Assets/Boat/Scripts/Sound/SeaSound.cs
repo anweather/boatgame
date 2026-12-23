@@ -163,7 +163,7 @@ public class SeaSound : MonoBehaviour
     void Set(Voice voice, float loud, float pitch, float dt)
     {
         float k = 1f - Mathf.Exp(-dt / 0.15f);
-        voice.source.volume = Mathf.Lerp(voice.source.volume, Mathf.Clamp01(loud) * volume * Truly.Share(voice.group), k);
+        voice.source.volume = Mathf.Lerp(voice.source.volume, Mathf.Clamp01(loud) * volume * Truly.LoopShare(voice.group), k);
         float heard = voice.source.pitch;
         LoopPitch.Ease(ref heard, ref voice.written, ref voice.ownPitch, pitch, dt, Voices.Lift);
         voice.source.pitch = heard;

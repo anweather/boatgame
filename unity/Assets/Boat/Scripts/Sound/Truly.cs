@@ -25,7 +25,7 @@ public static class Truly
 
     public static float Wash(float waves, float breaking) => Mathf.Clamp(By(50f, waves, 28f) + 5f * breaking, 26f, 84f);
 
-    public static float Hull(float through) => through < 0.15f ? 0f : Mathf.Clamp(By(64f, through / 3f, 36f), 26f, 84f);
+    public static float Hull(float through) => through < 0.15f ? 0f : Mathf.Clamp(By(62f, through / 3f, 36f), 26f, 84f);
 
     public static float Rain(float falling) => falling < 0.01f ? 0f : Mathf.Clamp(By(77f, falling, 34f), 30f, 77f);
 
@@ -86,10 +86,10 @@ public static class Truly
 
     static readonly (string group, float db)[] shares =
     {
-        ("Steps", 0f), ("Logs", 6f), ("Oars", 4f), ("Sail", 3f), ("Fire", -5f), ("Birds", 12f), ("Landing", 3f), ("Thunder", 12f), ("Creak", 6f), ("Wood", -3f), ("Door", 3f), ("Song", 3f),
+        ("Steps", 0f), ("Logs", 6f), ("Oars", 4f), ("Sail", 3f), ("Fire", -3f), ("Birds", 12f), ("Landing", 3f), ("Thunder", 12f), ("Creak", 6f), ("Wood", -3f), ("Door", 3f), ("Song", 3f),
     };
 
-    static readonly string[] byTheirOwnClip = { "Wind", "Sea", "Hull", "Rain", "Surf" };
+    static readonly string[] byTheirOwnClip = { "Wind", "Sea", "Hull", "Rain" };
 
     public static float ShareDb(string group)
     {
@@ -97,5 +97,7 @@ public static class Truly
         return -SoftCeiling.LiftDb;
     }
 
-    public static float Share(string group) => NewSounds.Ears && Array.IndexOf(byTheirOwnClip, group) < 0 ? Noise.Amplitude(ShareDb(group)) : 1f;
+    public static float Share(string group) => NewSounds.Ears ? Noise.Amplitude(ShareDb(group)) : 1f;
+
+    public static float LoopShare(string group) => Array.IndexOf(byTheirOwnClip, group) < 0 ? Share(group) : 1f;
 }
