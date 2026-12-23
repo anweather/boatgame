@@ -207,8 +207,12 @@ void KitPassFragment(
     half indoorSky;
     half3 indoorLit;
     bool indoors = KitIndoors(inputData.positionWS, inputData.normalWS, indoorSky, indoorLit);
-    surfaceData.occlusion *= indoors ? indoorSky : CanopyOpen(inputData.positionWS, inputData.normalWS);
-    indoorLit += CanopyLamps(inputData.positionWS, inputData.normalWS, indoors ? CanopyRoomOf(inputData.positionWS) : 0.0);
+    if (indoors) surfaceData.occlusion *= indoorSky;
+    [branch] if (CanopiesHere())
+    {
+        if (!indoors) surfaceData.occlusion *= CanopyOpen(inputData.positionWS, inputData.normalWS);
+        indoorLit += CanopyLamps(inputData.positionWS, inputData.normalWS, indoors ? CanopyRoomOf(inputData.positionWS) : 0.0);
+    }
     if (_KitGlow.y > 0.0) indoorLit = 0.0;
     surfaceData.emission += surfaceData.albedo * (_KitGlow.x * _CanopyBurns.x + _KitGlow.y * KitEmberBreath(inputData.positionWS));
 
