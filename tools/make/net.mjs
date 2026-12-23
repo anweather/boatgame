@@ -38,7 +38,7 @@ function crewFolder(who, fresh) {
 }
 
 const CityHour = '19';
-const turnedAway = 'the joiner is turned away';
+const turnedAway = 'the joiner is turned away', farApart = 'the joiner is 3 km off throughout';
 const modes = {
   undefined: { joiner: ['-net-test-tiller'], hoster: [], aboard: true },
   pull: { joiner: ['-net-test-overboard'], hoster: ['-net-test-pull'], aboard: true },
@@ -52,7 +52,7 @@ const modes = {
   strain: { joiner: ['-net-test-strain'], hoster: ['-net-test-strain'], aboard: true },
   mastlightning: { joiner: ['-net-test-mast-lightning'], hoster: ['-net-test-mast-lightning'], aboard: true },
   chafe: { joiner: ['-net-test-chafe'], hoster: ['-net-test-chafe'], aboard: true },
-  chafefar: { joiner: ['-net-test-chafe', '-net-test-chafe-far'], hoster: ['-net-test-chafe', '-net-test-chafe-far'], aboard: true, apart: true },
+  chafefar: { joiner: ['-net-test-chafe', '-net-test-chafe-far'], hoster: ['-net-test-chafe', '-net-test-chafe-far'], aboard: true, apart: farApart },
   washup: { joiner: ['-net-test-washup'], hoster: ['-net-test-still', '-net-test-washup-host'], aboard: true },
   flax: { joiner: ['-net-test-flax'], hoster: ['-net-test-flax'], aboard: false },
   sail: { joiner: ['-net-test-sail'], hoster: ['-net-test-sail'], aboard: false },
@@ -213,7 +213,7 @@ try {
   const r = reports.compare(texts.host, texts.client);
   for (const l of r.lines) say(flags.apart ? `(${typeof flags.apart === 'string' ? flags.apart : 'the session is hurried and then ended'}: not judged) ${l}` : l);
   if (!r.ok && !flags.apart) code = 1;
-  if (flags.apart !== turnedAway) for (const l of reports.pennant(texts.host, texts.client).lines) say(l);
+  if (flags.apart !== turnedAway && flags.apart !== farApart) for (const l of reports.pennant(texts.host, texts.client).lines) say(l);
   if (three) {
     const r2 = reports.compare(texts.host, texts.client2);
     for (const l of r2.lines) say(`the second joiner: ${l}`);

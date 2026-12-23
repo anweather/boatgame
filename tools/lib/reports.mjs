@@ -2036,7 +2036,7 @@ export function chafeFar(logs) {
 const reefRows = (log, who) => linesOf(log).map((l) => new RegExp(`NET REEF ${who} world=([\\d.]+) step=\\w+ runs=(here|there) strikes=(\\d+) broken=(\\d+) leak=([\\d.]+) water=([\\d.]+)`).exec(l)).filter(Boolean)
   .map((m) => ({ world: +m[1], here: m[2] === 'here', strikes: +m[3], broken: +m[4], leak: +m[5], water: +m[6] }));
 
-const ReefWaterRises = 0.05, ReefWaterWithin = 0.15, ReefWatched = 12;
+const ReefWaterRises = 0.02, ReefWaterWithin = 0.15, ReefWatched = 12;
 
 export function reef(logs) {
   const host = reefRows(logs.host, 'host'), joiner = reefRows(logs.client, 'joiner');
