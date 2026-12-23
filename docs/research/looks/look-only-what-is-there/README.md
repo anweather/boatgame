@@ -22,30 +22,30 @@ variant only loses branches, they can go up (the reflection's skybox).
 
 | looks | when | what draws | instructions | texture reads | registers (of 256; fewer, more pixels at once) | spilled | cycles |
 |---|---|---|---|---|---|---|---|
-| today, no look | noon | the clouds' trace | 14640 to 7776 | 352 to 193 | 128 to 96 | 33 to 19 | 93072 to 64968 |
-| today, no look | noon | the player's skybox | 11492 to 2915 | 279 to 72 | 128 to 48 | 20 to 0 | 63453 to 8753 |
-| today, no look | noon | the reflection's skybox | 11492 to 9317 | 279 to 225 | 128 to 128 | 20 to 18 | 63453 to 70012 |
-| today, no look | noon | the sea | 13280 to 6983 | 119 to 94 | 168 to 128 | 0 to 0 | 19499 to 13607 |
-| today, no look | low sun | the clouds' trace | 14640 to 12877 | 352 to 312 | 128 to 96 | 33 to 33 | 93072 to 83465 |
-| today, no look | low sun | the player's skybox | 11492 to 3282 | 279 to 85 | 128 to 48 | 20 to 0 | 63453 to 10262 |
-| today, no look | low sun | the reflection's skybox | 11492 to 9317 | 279 to 225 | 128 to 128 | 20 to 18 | 63453 to 70012 |
-| today, no look | low sun | the sea | 13280 to 6983 | 119 to 94 | 168 to 128 | 0 to 0 | 19499 to 13607 |
-| today, no look | storm | the clouds' trace | 14640 to 9539 | 352 to 233 | 128 to 128 | 33 to 18 | 93072 to 74990 |
-| today, no look | storm | the player's skybox | 11492 to 2915 | 279 to 72 | 128 to 48 | 20 to 0 | 63453 to 8753 |
-| today, no look | storm | the reflection's skybox | 11492 to 9317 | 279 to 225 | 128 to 128 | 20 to 18 | 63453 to 70012 |
-| today, no look | storm | the sea | 13280 to 6983 | 119 to 94 | 168 to 128 | 0 to 0 | 19499 to 13607 |
-| every look | noon | the clouds' trace | 29309 to 15417 | 619 to 336 | 256 to 168 | 99 to 73 | 122462 to 87490 |
-| every look | noon | the player's skybox | 22655 to 5206 | 487 to 101 | 256 to 96 | 98 to 0 | 86521 to 12922 |
-| every look | noon | the reflection's skybox | 22655 to 18735 | 487 to 394 | 256 to 256 | 98 to 73 | 86521 to 98966 |
-| every look | noon | the sea | 13280 to 13280 | 119 to 119 | 168 to 168 | 0 to 0 | 19499 to 19499 |
-| every look | low sun | the clouds' trace | 29309 to 25890 | 619 to 540 | 256 to 256 | 99 to 75 | 122462 to 112407 |
-| every look | low sun | the player's skybox | 22655 to 5573 | 487 to 114 | 256 to 96 | 98 to 0 | 86521 to 14432 |
-| every look | low sun | the reflection's skybox | 22655 to 18735 | 487 to 394 | 256 to 256 | 98 to 73 | 86521 to 98966 |
-| every look | low sun | the sea | 13280 to 13280 | 119 to 119 | 168 to 168 | 0 to 0 | 19499 to 19499 |
-| every look | storm | the clouds' trace | 29309 to 18836 | 619 to 415 | 256 to 256 | 99 to 97 | 122462 to 97544 |
-| every look | storm | the player's skybox | 22655 to 5206 | 487 to 101 | 256 to 96 | 98 to 0 | 86521 to 12922 |
-| every look | storm | the reflection's skybox | 22655 to 18735 | 487 to 394 | 256 to 256 | 98 to 73 | 86521 to 98966 |
-| every look | storm | the sea | 13280 to 13280 | 119 to 119 | 168 to 168 | 0 to 0 | 19499 to 19499 |
+| today, no look | noon | the clouds' trace | 14639 to 7775 | 352 to 193 | 128 to 96 | 33 to 19 | 93072 to 64968 |
+| today, no look | noon | the player's skybox | 11491 to 2915 | 279 to 72 | 128 to 48 | 20 to 0 | 63453 to 8753 |
+| today, no look | noon | the reflection's skybox | 11491 to 9316 | 279 to 225 | 128 to 128 | 20 to 18 | 63453 to 70012 |
+| today, no look | noon | the sea | 14195 to 6983 | 123 to 94 | 168 to 128 | 0 to 0 | 19835 to 13607 |
+| today, no look | low sun | the clouds' trace | 14639 to 12876 | 352 to 312 | 128 to 96 | 33 to 33 | 93072 to 83465 |
+| today, no look | low sun | the player's skybox | 11491 to 3282 | 279 to 85 | 128 to 48 | 20 to 0 | 63453 to 10262 |
+| today, no look | low sun | the reflection's skybox | 11491 to 9316 | 279 to 225 | 128 to 128 | 20 to 18 | 63453 to 70012 |
+| today, no look | low sun | the sea | 14195 to 6983 | 123 to 94 | 168 to 128 | 0 to 0 | 19835 to 13607 |
+| today, no look | storm | the clouds' trace | 14639 to 9538 | 352 to 233 | 128 to 128 | 33 to 18 | 93072 to 74990 |
+| today, no look | storm | the player's skybox | 11491 to 2915 | 279 to 72 | 128 to 48 | 20 to 0 | 63453 to 8753 |
+| today, no look | storm | the reflection's skybox | 11491 to 9316 | 279 to 225 | 128 to 128 | 20 to 18 | 63453 to 70012 |
+| today, no look | storm | the sea | 14195 to 6983 | 123 to 94 | 168 to 128 | 0 to 0 | 19835 to 13607 |
+| every look | noon | the clouds' trace | 29354 to 15462 | 619 to 336 | 256 to 168 | 99 to 73 | 122676 to 87675 |
+| every look | noon | the player's skybox | 22700 to 5206 | 487 to 101 | 256 to 96 | 98 to 0 | 86495 to 12922 |
+| every look | noon | the reflection's skybox | 22700 to 18780 | 487 to 394 | 256 to 256 | 98 to 73 | 86495 to 98919 |
+| every look | noon | the sea | 14195 to 14195 | 123 to 123 | 168 to 168 | 0 to 0 | 19835 to 19835 |
+| every look | low sun | the clouds' trace | 29354 to 25935 | 619 to 540 | 256 to 256 | 99 to 75 | 122676 to 112617 |
+| every look | low sun | the player's skybox | 22700 to 5573 | 487 to 114 | 256 to 96 | 98 to 0 | 86495 to 14432 |
+| every look | low sun | the reflection's skybox | 22700 to 18780 | 487 to 394 | 256 to 256 | 98 to 73 | 86495 to 98919 |
+| every look | low sun | the sea | 14195 to 14195 | 123 to 123 | 168 to 168 | 0 to 0 | 19835 to 19835 |
+| every look | storm | the clouds' trace | 29354 to 18881 | 619 to 415 | 256 to 256 | 99 to 97 | 122676 to 97731 |
+| every look | storm | the player's skybox | 22700 to 5206 | 487 to 101 | 256 to 96 | 98 to 0 | 86495 to 12922 |
+| every look | storm | the reflection's skybox | 22700 to 18780 | 487 to 394 | 256 to 256 | 98 to 73 | 86495 to 98919 |
+| every look | storm | the sea | 14195 to 14195 | 123 to 123 | 168 to 168 | 0 to 0 | 19835 to 19835 |
 
 The resolve and the haze line are left out of the table for being small or drawn over 1,024 pixels only. The sea with every look on is as it was: all its looks are in it, at noon the two
 that show only at night too.
@@ -53,6 +53,8 @@ that show only at night too.
 ## The pictures
 
 The variant the game would pick, beside the shaders before this work, on the sky and sea benches: 64 of 64 pictures the same to the byte.
+The table is of the shaders with the first minute's mends (#1518) merged in; after that merge 30 of the pictures were drawn again beside that branch's own, the same to the byte. And 29 were drawn with
+parts in that the moment did not need (rays and lightning in every sky, every look in the sea with one or none on): the same to the byte too, so a change of variant is not seen.
 
 - Ten skies at 1280x720 (`light.mjs`: noon, sunset, dusk, overcast, from above, night, storm, with no look or every look).
 - The sun at ten heights, 24, 21, 19, 15, 6 and 1 degrees up and 3, 5.5, 7 and 9 under, looking at it, with no look and with every look.
