@@ -823,6 +823,7 @@
     <GameModuleFile Include="$(Game)Asks/ChartDeeds.cs"                                   Module="asks" />
     <GameModuleFile Include="$(Game)Asks/CoinsLaid.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/CrewAsks.cs"                                     Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/CrewBook.cs"                                     Module="asks" />
     <GameModuleFile Include="$(Game)Asks/CrewHoards.cs"                                   Module="asks" />
     <GameModuleFile Include="$(Game)Asks/HomeSea.cs"                                      Module="asks" />
     <GameModuleFile Include="$(Game)Asks/HomeStall.cs"                                    Module="asks" />
@@ -887,6 +888,7 @@
     <GameModuleFile Include="$(Game)Sky/SkyFaces.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyFigures.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyLooks.cs"                                      Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/SkyParts.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StarCompass.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StartingWind.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StormLine.cs"                                     Module="sky" />
@@ -905,6 +907,7 @@
     <GameModuleFile Include="$(Game)Sky/WeatherMapBlend.cs"                               Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WindBelts.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WindGusts.cs"                                     Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/WindShadow.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WorldRadius.cs"                                   Module="sky" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)SeaLook/Measure.cs"               Module="sea" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)SeaLook/Program.cs"               Module="sea" />
@@ -924,6 +927,7 @@
     <GameModuleFile Include="$(Game)Sea/SeaDrift.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaGlow.cs"                                       Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaHeightSources.cs"                              Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SeaLooks.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaMemory.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaOfWeatherAhead.cs"                             Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaPublished.cs"                                  Module="sea" />

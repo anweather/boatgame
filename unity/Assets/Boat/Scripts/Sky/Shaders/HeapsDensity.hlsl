@@ -9,7 +9,7 @@ static const float WanderSpan = 24000.0, FieldsSpan = 120000.0;
 static const float SheetFrom = 5000.0, SheetTo = 5350.0;
 static bool FairHere = false;
 
-float HeapsDensity(float3 p, float dist, out float local, out float storm)
+float HeapsDensity(float3 p, float dist, float thin, out float local, out float storm)
 {
     local = 0.0;
     storm = 0.0;
@@ -52,7 +52,7 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
     float rainSheet = front.b;
     float sheetBase = 0.2 * (1.0 - smoothstep(0.12, 0.75, rainSheet));
     storm = max(max(rg.b * lerp(0.35, 1.0, saturate(max(towers, rg.a - 0.5))), over * 0.5), rainSheet * sqrt(rainSheet) * 0.8);
-    float sheets = max(MidLayer(p, q, MarchLod(p, dist, MidLayerTexel)) * saturate(1.0 - front.g * 1.6), Anvil(q, layer, p.xz - lean + warp * StormWobble, dist >= 0.0));
+    float sheets = max(thin * saturate(1.0 - front.g * 1.6), Anvil(q, layer, p.xz - lean + warp * StormWobble, dist >= 0.0));
     float boost = 1.0 + 1.5 * storm;
 
     float air = saturate(max(rg.r * _CloudCoverage, over * 1.4));

@@ -7,6 +7,37 @@ using NUnit.Framework;
 public class SkyLooksTests
 {
     [Test]
+    public void ASteadyDuskWithNoLookIsDrawnByTheMixAndNothingAskedByNone()
+    {
+        Assert.That(SkyLooks.For(SkyLooks.None, false), Is.EqualTo(SkyLooks.None));
+        Assert.That(SkyLooks.For(SkyLooks.None, true), Is.EqualTo(SkyLooks.Mixed));
+        foreach (string look in SkyLooks.Every) Assert.That(SkyLooks.For(look, SunsDisc.Steady(false, look, 0f)), Is.EqualTo(look));
+    }
+
+    [Test]
+    public void EveryLooksVariantHasTheSteadyDuskCompiledInAndTheBareOneHasNotAWordOfIt()
+    {
+        var d = new System.IO.DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+        string At(System.IO.DirectoryInfo from) => System.IO.Path.Combine(from.FullName, "unity", "Assets", "Boat", "Scripts", "Sky", "Shaders", "SkyLooks.hlsl");
+        while (!System.IO.File.Exists(At(d))) d = d.Parent;
+        string text = System.IO.File.ReadAllText(At(d));
+        int steady = text.IndexOf("static const float _DuskSteady = 1.0;"), bare = text.IndexOf("static const float _DuskSteady = 0.0;");
+        Assert.That(steady, Is.GreaterThan(0).And.LessThan(bare));
+        string asks = text.Substring(0, steady);
+        asks = asks.Substring(asks.LastIndexOf("#if", System.StringComparison.Ordinal));
+        foreach (string look in SkyLooks.Every) Assert.That(asks, Does.Contain($"defined({look})"));
+    }
+
+    [Test]
+    public void ABuildWithoutTheSingleLooksDrawsThemByTheMixAndLeavesOnlyTheirOwnOut()
+    {
+        foreach (string look in SkyLooks.NeedSingleLooks) Assert.That(SkyLooks.For(look, true, false), Is.EqualTo(SkyLooks.Mixed), look);
+        foreach (string kept in new[] { SkyLooks.All, SkyLooks.Mixed }) Assert.That(SkyLooks.For(kept, true, false), Is.EqualTo(kept));
+        Assert.That(SkyLooks.For(SkyLooks.None, false, false), Is.EqualTo(SkyLooks.None));
+        Assert.That(new[] { SkyLooks.None, SkyLooks.All, SkyLooks.Mixed }.Concat(SkyLooks.NeedSingleLooks), Is.EquivalentTo(SkyLooks.Every.Append(SkyLooks.None)));
+    }
+
+    [Test]
     public void NoLookNoKeyword() => Assert.That(SkyLooks.Drawn(0f, 0f, 0f, 0f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.None));
 
     [Test]
@@ -60,6 +91,6 @@ public class SkyLooksTests
         foreach (string k in SkyLooks.Every) Assert.That(known, Does.Contain($"defined({k})"), k);
         foreach (string file in new[] { "Sky.shader", "CloudPass.shader", "PeakCap.shader" })
             foreach (Match line in Regex.Matches(File.ReadAllText(Path.Combine(shaders, file)), @"multi_compile(?:_fragment)? (.*)"))
-                Assert.That(line.Groups[1].Value.Split(' ').Where(k => k != "_"), Is.SubsetOf(SkyLooks.Every));
+                Assert.That(line.Groups[1].Value.Split(' ').Where(k => k != "_"), Is.SubsetOf(SkyLooks.Every.Concat(SkyParts.Every)));
     }
 }

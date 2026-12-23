@@ -1069,8 +1069,8 @@ holds her plan's sum, her triangles (60,000 outside, 40,000 inside, whatever she
 
 **In play** (compiled against Unity's own assemblies, not yet seen in Unity; `core/Tests.Boats/ShipInPlayTests.cs`):
 
-- **Her story** (`ShipStory`, `ShipLook.Story`): her name, the keepsakes of the cities she has called at, the last night, the pieces paid
-  for and at whose yard. New until her first call, lived in after it. One line of text, saved (`SaveGame.shipStory`, version 37) and shared
+- **Her story** (`ShipStory`, `ShipLook.Story`): her name, the keepsakes of the cities she has called at, the last
+  night. What is paid for of her is not here: `CrewBook` (`Asks/`) counts it. New until her first call, lived in after it. One line of text, saved (`SaveGame.shipStory`, version 36) and shared
   (`NetBoat`'s `story`, through `BoatSharing`); any change draws her again. The Debug page has rows for the next keepsake,
   the last night and new; `-ship-made lived-in` or `-ship-made last-night` starts her there, for the tools.
 - **Laid and drawn:** `ShipLaid` (a worker) parts her pieces by what they move with and her insides by room; `ShipMadeShown` makes the meshes 8
@@ -1083,7 +1083,8 @@ holds her plan's sum, her triangles (60,000 outside, 40,000 inside, whatever she
 - **Ground tackle on the fore deck** (`ShipGround`): the hand, the coil, the cone, the painter and the stone at the port cathead. Only the look and
   the handles moved: `Anchor.cleat`, `SeaAnchor.stem` and `PainterCleat`, where they pull at her, are as they were.
 - **Lamps:** `ShipLampLights` picks the six nearest that can be seen, `ShipLampsShown` lights them and hangs a glow on every one.
-- **At a city:** `City/Game/ShipAtCities` gives the keepsake when she lies still by the quay (`ShipCalls`) and stands her paid pieces on the yard's slip.
+- **At a city:** `City/Game/ShipAtCities` gives the keepsake when she lies still by the quay (`ShipCalls`) and stands her paid pieces (`CrewBook.Here.PiecesPaid`) on the yard's slip. The raft's rack and shelter
+  are drawn once bought: `RaftMadeShown.Bought`, filled by `City/Game/CrewBookInPlay` from the same book, `Follow` laying her again; a script's `Redraw` shows the steps it asks for.
 - **As the game draws her, without Unity:** a bench scene's key with the word `played` (`ship-played-port-way`).
 
 ## The ship sized to the player (B360)

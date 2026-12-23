@@ -167,6 +167,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         bool moonlit = sunDir.y < MoonTakesOver && byMoon > 0f;
         SetF(SunDiscId, moonlit ? 0f : 1f);
         SetF(DuskSteadyId, DuskSteady ? 1f : 0f);
+        SkyParts.RaysNow = SkyParts.RaysIn(sunDir.y, moonlit);
         SetF(MoonSilverId, MoonSilver.Shown(MoonSilverStrength, byMoon, MoonLit));
         SetF(FogDriftsId, FogDriftsStrength);
         light = moonlit ? (Vector4)(MoonTint * (moonBright * MoonLit * byMoon * baseIntensity)) : (Vector4)(sunBase.linear * (baseIntensity * SunKept(sunDir.y, MoonDirection.y, DuskSteady)));
@@ -254,7 +255,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         CirrusId = Shader.PropertyToID("_CirrusCover"), SeaFlashId = Shader.PropertyToID("_SeaFlash"), DensityId = Shader.PropertyToID("_CloudDensity"),
         BaseId = Shader.PropertyToID("_CloudBase"), TopId = Shader.PropertyToID("_CloudTop"),
         SunDirId = Shader.PropertyToID("_SunDirection"), SunColorId = Shader.PropertyToID("_SunColor"),
-        FromPassId = Shader.PropertyToID("_CloudsFromPass"), StepScaleId = Shader.PropertyToID("_CloudStepScale"),
+        StepScaleId = Shader.PropertyToID("_CloudStepScale"),
         HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"), SkyDeepId = Shader.PropertyToID("_SkyDeep"), CloudFluffId = Shader.PropertyToID("_CloudFluff"), CloudSeaId = Shader.PropertyToID("_CloudSea"), CloudGoldId = Shader.PropertyToID("_CloudGold"), CloudRimId = Shader.PropertyToID("_CloudRim"), SunsetBlueId = Shader.PropertyToID("_SunsetBlue"), AfterglowId = Shader.PropertyToID("_Afterglow"),
         AmbientTopId = Shader.PropertyToID("_AmbientTop"), AmbientBottomId = Shader.PropertyToID("_AmbientBottom"),
         TransmittanceId = Shader.PropertyToID("_AtmoTransmittance"), MultiId = Shader.PropertyToID("_AtmoMulti");
@@ -365,7 +366,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     {
         using var cost = Cost.Of("Sky.Update");
         if (material == null) return;
-        Shader.SetGlobalFloat(FromPassId, 0f);
+        CloudsNotFromPass();
         Shader.SetGlobalFloat(StepScaleId, 0.35f);
         Apply();
         using (Cost.Of("Sky.Table")) FillTable();
@@ -393,7 +394,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     {
         if (Application.isPlaying || material == null || noAmbient) return;
         nextEnvironment = GameClock.Next(5f);
-        Shader.SetGlobalFloat(FromPassId, 0f);
+        CloudsNotFromPass();
         Shader.SetGlobalFloat(StepScaleId, 0.35f);
         DynamicGI.UpdateEnvironment();
         if (probe == null || noProbe) return;
@@ -547,7 +548,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             }
             CalmHere = calm;
             StillHere = still;
-            windHere = LandAndSeaBreeze.Blow(OwnWindHere, Here.storm, BreezeHere, still);
+            windHere = LandAndSeaBreeze.Blow(OwnWindHere, RuiningStorm.Hushes(Here.storm, at, systems.ruin), BreezeHere, still);
             Fog.Amounts bank;
             using (Cost.Of("Sky.Fog")) bank = heldFog ?? (force != null || held != null || double.IsPositiveInfinity(breezeUntil) ? default : FogNow(at, now));
             BankHere = bank;
@@ -578,7 +579,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         CirrusCombed.Set();
         Shader.SetGlobalFloat(CloudFluffId, CloudFluff.Strength);
         Shader.SetGlobalFloat(CloudSeaId, CloudSea.Strength);
-        LooksDrawn(LooksAsked);
+        LooksDrawn(SkyLooks.For(LooksAsked, DuskSteady));
         CloudsBaked();
         if (Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
         {
@@ -644,14 +645,22 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     static string LooksAsked => SkyLooks.Drawn(CloudFluff.Strength, GoldStrength, RimStrength, CloudSea.Strength, CirrusCombed.On, AfterglowStrength, MoonSilverStrength, FogDriftsStrength);
 
-    static bool DuskSteady => SunsDisc.Steady(Pace.Settings.Sun.On, LooksAsked, SunsetBlueStrength);
+    public static bool DuskSteady => SunsDisc.Steady(Pace.Settings.Sun.On, LooksAsked, SunsetBlueStrength);
+
+    static void CloudsNotFromPass()
+    {
+        Shader.DisableKeyword(SkyParts.Kept);
+        Shader.DisableKeyword(SkyParts.KeptRays);
+    }
 
     [System.NonSerialized] string looksDrawn;
 
     void LooksDrawn(string keyword)
     {
         if (looksDrawn == keyword) return;
+        if (AllLooks.DrawnByTheMix(LooksAsked, keyword) is string said) Debug.Log(said);
         looksDrawn = keyword;
+        SkyLooks.Shown = keyword;
         foreach (string k in SkyLooks.Every)
         {
             if (k == keyword) Shader.EnableKeyword(k);

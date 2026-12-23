@@ -55,6 +55,7 @@ public static class SeaInputs
         PlanFacesFilled.Fill();
         int seed = (int)Number("seed", 1f);
         IslandPlan.FocusSeed = seed;
+        if (Number("grown", 0f) > 0f) IslandWorld.Current.GrowHome(true);
         double world = double.Parse(given.GetValueOrDefault("world", "2400"), CultureInfo.InvariantCulture);
         float hour = Number("hour", 12f), yaw = Number("yaw", 0f) * Mathf.Deg2Rad;
         var eye = new Vector3(Number("x", 0f), Number("eye", 1.7f), Number("z", 0f));
@@ -97,6 +98,7 @@ public static class SeaInputs
         var storms = new StormSwell();
         if (drivesSea) storms.Find(seed, weatherNow, pace, at2);
         waves.storms = storms.count > 0 ? storms : null;
+        Lee(waves, seed, world, weather, at2);
         var energy = new float[SeaWaves.BankSize];
         if (drivesSea)
         {
@@ -189,6 +191,23 @@ public static class SeaInputs
         Global("_SeaHs", w.SignificantHeight);
         Global("_SeaMurk", SeaDrift.Murk(ClearMurk, w.SignificantHeight));
         Global("_SeaLevel", 0f);
+    }
+
+    static void Lee(SeaWaves w, int seed, double world, SeaWeather weather, Vector2 at)
+    {
+        var shadow = new WindShadow();
+        bool on = Number("lee", 0f) > 0f;
+        if (on)
+        {
+            shadow.Gather(seed, at);
+            shadow.Blow(weather.windToward, weather.windStrength, 1f, world);
+        }
+        w.windShadow = on && shadow.count > 0 ? shadow : null;
+        var hills = new Vector4[WindShadow.MostShown * WindShadow.NumbersPerHill];
+        shadow.Pack(hills);
+        Global("_SeaWindLee", shadow.Shown(w.windShadow != null));
+        Global("_SeaWindLeeWay", shadow.Way);
+        Global("_SeaWindLeeHills", hills);
     }
 
     static void Mesh(Vector3 eye)
@@ -300,7 +319,7 @@ public static class SeaInputs
     static void Bed(int seed, SeaWaves waves)
     {
         var plan = IslandPlan.Home(seed);
-        const float step = 2f;
+        float step = plan.Grown != null ? 5f : 2f;
         int n = Mathf.CeilToInt(2f * plan.half / step);
         float side = n * step, x0 = plan.centre.x - side * 0.5f, z0 = plan.centre.y - side * 0.5f;
         var heights = new float[n * n];

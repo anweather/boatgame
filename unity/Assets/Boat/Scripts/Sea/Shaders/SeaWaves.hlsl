@@ -3,6 +3,8 @@
 #ifndef BOAT_SEA_WAVES_INCLUDED
 #define BOAT_SEA_WAVES_INCLUDED
 
+#include "SeaLee.hlsl"
+
 #define SEA_MAX_WAVES 64
 float4 _SeaWaveSetA[SEA_MAX_WAVES];
 float4 _SeaWaveSetB[SEA_MAX_WAVES];
@@ -69,9 +71,9 @@ float SeaBendBent(int i, float side, float2 world)
     return 0.5 * round * off * fall * fade;
 }
 
-float SeaShare(float tag, float2 world)
+float SeaShare(float tag, float2 world, float low)
 {
-    if (tag < 0.5) return 1.0;
+    if (tag < 0.5) return low;
     if (tag < 1.5) return SeaBendLee(0, world) * SeaBendLee(1, world) * SeaBendLee(2, world);
     if (tag > 7.5) return SeaStormLee(min((int)(tag + 0.5) - 8, 5) / 2, world);
     int n = (int)(tag + 0.5) - 2;
@@ -290,7 +292,7 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
     float2 slope = 0;
     float jxx = 1, jzz = 1, jxz = 0;
     float2 world = x0 + _SeaOrigin.xy;
-    float other = SeaSeamOther(world);
+    float other = SeaSeamOther(world), low = SeaLeeWaves(world);
     for (int i = 0; i < _SeaWaveCount; i++)
     {
         float4 A = _SeaWaveSetA[i];
@@ -299,7 +301,7 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
         float k = A.z;
         float wavelength = 6.2831853 / k;
         float fade = saturate((wavelength / spacing - 2.0) * 0.5);
-        float a = A.w * fade * SeaShare(B.w, world);
+        float a = A.w * fade * SeaShare(B.w, world, low);
         float q = B.x;
         float f = k * dot(d, x0) - B.y;
         float c = cos(f), s = sin(f);
@@ -328,12 +330,13 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
 float3 SeaLongSlope(float2 x0, float shortest)
 {
     float3 slopeAndBend = 0;
+    float low = SeaLeeWaves(x0 + _SeaOrigin.xy);
     float other = SeaSeamOther(x0 + _SeaOrigin.xy);
     for (int i = 0; i < _SeaWaveCount; i++)
     {
         float4 A = _SeaWaveSetA[i];
         if (A.z > 6.2831853 / shortest) continue;
-        float a = A.w * SeaShare(_SeaWaveSetB[i].w, x0 + _SeaOrigin.xy);
+        float a = A.w * SeaShare(_SeaWaveSetB[i].w, x0 + _SeaOrigin.xy, low);
         float f = A.z * dot(A.xy, x0) - _SeaWaveSetB[i].y;
         float c = cos(f), s = 0.0;
         if (other > 0.0)

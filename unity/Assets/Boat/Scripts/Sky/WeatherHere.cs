@@ -25,6 +25,16 @@ public static class WeatherHere
         return Mathf.Clamp(Mathf.Lerp(own, Mathf.Max(own, front), h.blow), 0.5f * (1f - calm), SeaWeather.MaxStrength);
     }
 
+    public static float Shadowed(Vector2 own, Vector2 wind, WeatherCells.Local h, LandAndSeaBreeze.Here breeze, float hushed, float calm)
+    {
+        float thermal = LandAndSeaBreeze.ShareIn(own, hushed, breeze, calm);
+        if (thermal <= 0f) return 1f;
+        var unblown = h;
+        unblown.storm = unblown.blow = 0f;
+        float before = SeaWeather.Table(SeaWeather.Speeds, FeltStrength(wind, unblown, calm)), felt = SeaWeather.Table(SeaWeather.Speeds, FeltStrength(wind, h, calm));
+        return 1f - thermal * (1f - h.blow) * Mathf.Min(1f, before / Mathf.Max(felt, 1e-4f));
+    }
+
     static readonly float[] StormSizes = { 0f, 1f / 3f, 0.55f, 0.75f, 0.8f, 1f }, StormWinds = { 2.6f, 3f, 3.8f, 5.05f, 5.5f, 5.9f },
         StormSeaWinds = { 2.6f, 3f, 3.8f, 5.05f, 5.05f, 5.83f };
 
@@ -62,6 +72,13 @@ public static class WeatherHere
 
     public static float BreezeNow(double time, FirstBreeze b, bool felt) =>
         StartingWind.Strength(time, b.gustStrikes, b.strength, b.gustStrength, b.gustLeaves, felt);
+
+    public static float PastTheFirstBreeze(double time, FirstBreeze b)
+    {
+        if (b.strength <= 0f || b.toward.sqrMagnitude < 0.01f) return 1f;
+        double since = time - b.until;
+        return since <= 0.0 ? 0f : Mathf.SmoothStep(0f, 1f, (float)System.Math.Min(since / BreezeFades, 1.0));
+    }
 
     public static SeaWeather Breeze(SeaWeather w, double time, FirstBreeze b, bool felt = true)
     {

@@ -65,12 +65,11 @@ public class SandPatch : MonoBehaviour
         TexId = Shader.PropertyToID("_SandPatchTex"), RectId = Shader.PropertyToID("_SandPatchRect"), DrawRectId = Shader.PropertyToID("_SandDrawRect"), OriginId = Shader.PropertyToID("_SandIslandOrigin"),
         SeaBedId = Shader.PropertyToID("_SeaBed"), SeaBedRectId = Shader.PropertyToID("_SeaBedRect"), WetSandTexId = Shader.PropertyToID("_WetSandTex"), WetSandRectId = Shader.PropertyToID("_WetSandRect");
     static readonly int[] TileIds = { Shader.PropertyToID("_Tile00"), Shader.PropertyToID("_Tile10"), Shader.PropertyToID("_Tile01"), Shader.PropertyToID("_Tile11") };
-    const string Keyword = "_SAND_PATCH";
     static UnityEngine.Rendering.GlobalKeyword patchKeyword;
 
     void OnEnable()
     {
-        patchKeyword = UnityEngine.Rendering.GlobalKeyword.Create(Keyword);
+        patchKeyword = UnityEngine.Rendering.GlobalKeyword.Create(SandPatchPlan.PatchKeyword);
         if (compute == null || !SystemInfo.supportsComputeShaders) { enabled = false; return; }
         Instance = this;
         block = new MaterialPropertyBlock();
@@ -292,7 +291,7 @@ public class SandPatch : MonoBehaviour
         {
             if (overlay != null) DestroyImmediate(overlay);
             overlay = new Material(material) { name = "Soft sand", hideFlags = HideFlags.DontSave };
-            overlay.EnableKeyword("_SAND_OVERLAY");
+            overlay.EnableKeyword(SandPatchPlan.OverlayKeyword);
             overlayOf = material;
         }
         ground.GetPropertyBlock(block);

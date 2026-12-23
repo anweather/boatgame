@@ -54,7 +54,7 @@ public class StormRoguesComing : MonoBehaviour
             {
                 if (!raised.Add((r.I, r.J, r.N))) continue;
                 var place = new Vector3((float)r.X, 0f, (float)r.Z);
-                var way = StormsInPlay.Way(sea.WindAt(place));
+                var way = StormsInPlay.Way(sea.weather.Wind);
                 due.Add(r);
                 meteors.StormRogue(place, way.normalized, hs, StormRogues.RisesAt(r, meteors.TicksPerSecond));
             }
@@ -95,7 +95,7 @@ public class StormRoguesComing : MonoBehaviour
         var boat = crewed[crewedNames.IndexOf(hit)];
         float hs = SeaAt(sea, eye, boat.transform.position, now).hs;
         var at = boat.transform.position + Drift(boat) * (float)StormRogues.SecondsToPeak(hs);
-        var way = StormsInPlay.Way(sea.WindAt(at));
+        var way = StormsInPlay.Way(sea.weather.Wind);
         var meteors = Meteors.Here;
         long rises = meteors.TickNow;
         var raised = new FreakFate(fate.breaks, rises / (double)meteors.TicksPerSecond, fate.settles, fate.odds);

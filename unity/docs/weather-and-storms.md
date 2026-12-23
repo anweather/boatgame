@@ -259,6 +259,27 @@ higher one, so no other setting moves).
   up, nobody rowing, and sailing in at 14 h, minute by minute. `pace.mjs
   save` checks the breezes' settings and the breeze at the dock through a save.
 
+## The wind shadow (`WindShadow`, #1183, off by default: `-wind-shadow`)
+
+- What a hill does to the wind, as plain sums of the islands' plan, the wind's way and the clock: nothing is kept. Every
+  island with a hill over 8 m casts one (whole from 20 m); atolls and cays none. Distances are in heights from its top.
+- Down to 0.3 of the wind from 4.5 to 10 heights downwind, back by 26. Its half-width is half the shore's across the
+  wind, at most `WidestLee` (300 m: oars leave any lee in under four minutes). `Least`: never under a quarter.
+- The edges widen as they run, with patches 420 and 270 m long going by at 7 m/s: 0.45 either way, turned up to 34 degrees.
+- Beside the hill up to 1.3 of the wind; two hills' sides over a gap add, to 1.6 at most.
+- Falling gusts: hills of 60 m and more, steep to the lee, from wind level 2.4 (whole at 3.4); 1.2 of the open wind.
+- Only the weather's own wind is shadowed: the share of it that is a land or sea breeze (`LandAndSeaBreeze.ShareIn`) is not,
+  nor is the first breeze (`WeatherHere.PastTheFirstBreeze`), so the first trip is as it was.
+- What a front (`blow`) or a storm adds is never the land's breeze: `WeatherHere.Shadowed` (`WeatherHereNow.Shadowed`) gives the whole of a
+  squall its shadow though a sea breeze blew before it, and the great storm hushes the breezes first (`RuiningStorm.Hushes`), in its eye too.
+  A rogue wave's way is the open wind's (`StormRoguesComing`): a hill's lee does not turn a sea raised over tens of kilometres.
+- `Sea.WindAt` and `Sea.Gust` both carry it, so all that asks either has the same answer, and nothing multiplies the one by the other; the shaders by `SeaLee.hlsl`,
+  the same sums, whose numbers `core/Tests.Sky/WindShadowTests.cs` holds to the C#. The sea, its foam and the wet sand have it compiled in
+  only with the switch (`SEA_LEE`); the grass, the trees and the wake ask its number once a vertex.
+- The waves the wind raises lie down to 0.35 as high in it (`SeaWaves.windShadow`), the surface, the hulls, the foam
+  and the crests that come aboard alike; the far swell has its own lee (`SwellBend`).
+- `core/Experiments/E1183`, `docs/research/experiments/1183-lee-of-a-high-island/`.
+
 ## By heat (W23, D57)
 
 The breezes, the calms and the fog read the world's warmth (`World/Warmth`), outside home's waters only: within

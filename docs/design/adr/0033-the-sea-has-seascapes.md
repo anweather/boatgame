@@ -1,6 +1,6 @@
 # D33. The sea has seascapes: open ocean, scattered seas and archipelagos (2026-11-23)
 
-**Status:** Accepted by the user, 2026-11-23; its shares and sizes amended by D63 (proposed, 2026-12-23). The world radius is 2,000 km (the user, 2026-11-24, K01;
+**Status:** Accepted by the user, 2026-11-23; its shares and sizes amended by D63 (accepted, 2026-12-23). The world radius is 2,000 km (the user, 2026-11-24, K01;
 `WorldShapes.NewGameKm`) and the world 240 by 120 km (W02). First proposed (the user, 2026-11-23: "I'm wondering if we
 have too many islands ... what's the visual distance that we see? I don't want to have just like 1 million islands on the horizon at all places, maybe it's
 an archipelago area that has more density of islands")
