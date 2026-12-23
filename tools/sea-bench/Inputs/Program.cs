@@ -588,7 +588,6 @@ public static class SeaInputs
     {
         string asked = given.GetValueOrDefault("puffs", "");
         if (asked == "") return "";
-        IslandWorld.Current.GrowHome(true);
         float pitch = Number("pitch", 0f) * Mathf.Deg2Rad;
         var ahead = new Vector3(Mathf.Sin(yaw) * Mathf.Cos(pitch), Mathf.Sin(pitch), Mathf.Cos(yaw) * Mathf.Cos(pitch));
         var laid = new List<PuffsLaid.Mesh>();

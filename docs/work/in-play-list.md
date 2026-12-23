@@ -109,6 +109,8 @@ frames. One piece of work can still be longer than that by itself. If islands co
 4. The voice: the one talked to hears the surf go softer, the other does not.
 5. Save with two, load with two. The save is version 38 (36 keeps what the villagers have said, 37 the ship's story, 38 the asks, the coins and what is earned): an older Boat refuses it.
 6. One takes a slip, the other lays the nuts, either is paid; both close a hand on the stall at once, ten times: ten sales. A purse is one player's.
+7. In an online session (voices need it), both with `-deck-voice` typed too: one at the ship's wheel, one in her bow. A call is heard on a
+   still and a fair day and lost in a great storm; from the cabin it is as it was.
 
 ## Coins (`-trade`, in `-all-new`; with it the raft begins bare and earns its steps)
 
@@ -116,6 +118,6 @@ The board, the stall and the first coin: the list step by step is in `docs/desig
 
 ## In the branch, but nothing to look at yet
 
-- The beach fire, the voice along a deck, the passage hurried from ashore (`-beach-fire`, `-deck-voice`, `-hurry-ashore`): rules only.
+- The beach fire, the passage hurried from ashore (`-beach-fire`, `-hurry-ashore`): rules only.
 - The clothes of the nine cities' people (78 outfits): in the files, worn by nobody yet. The near isle's twelve have lines written, and no talk yet.
-- The three switches above are not in `-all-new`, so its line in the log does not claim them.
+- The two switches above and `-deck-voice` are not in `-all-new`, so its line in the log does not claim them.

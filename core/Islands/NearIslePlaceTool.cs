@@ -24,7 +24,7 @@ public static class NearIslePlaceTool
     static Seen Look(int seed)
     {
         var s = new Seen { seed = seed };
-        var world = new IslandWorld(new IslandOptions(homeGrown: true));
+        var world = new IslandWorld();
         s.islands.Add((world.Home(seed).centre, world.Home(seed).half, "home"));
         s.islands.Add((world.Wreck(seed).centre, world.Wreck(seed).half, "the wreck cay"));
         s.islands.Add((world.Forest(seed).centre, world.Forest(seed).half, "the forest island"));

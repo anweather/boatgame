@@ -16,7 +16,7 @@ public class PeopleInTheWindTests
     [OneTimeSetUp]
     public void TheIsland()
     {
-        var grown = new IslandWorld(new IslandOptions(homeGrown: true));
+        var grown = new IslandWorld();
         var island = grown.Home(1);
         var palms = PalmGroves.Place(island, 1).Select(p => (island.centre + p.Foot, p.height)).ToList();
         var plan = HomeInTheStorm.Village(island, 1);

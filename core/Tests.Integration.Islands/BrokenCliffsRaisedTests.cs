@@ -27,7 +27,7 @@ public class BrokenCliffsRaisedTests
     {
         var (works, ground, areas, fine, reach) = (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf);
         asWere = () => (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf) = (works, ground, areas, fine, reach);
-        before = IslandWorld.Use(new IslandWorld(new IslandOptions(homeGrown: true)));
+        before = IslandWorld.Use(new IslandWorld());
         HomeVillageLaid.Fill();
         CliffsAnswered.Fill();
         BrokenCliffsStep.Folder = Folder();

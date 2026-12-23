@@ -224,23 +224,6 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   over the ground; `tools/views/near/valley-isle-views.txt`), and the bench `-bench-isles` (the valley isle and the
   forest island each 1 km off its landing, on its beach and 400 m inland). The sites the dress lays are in its plan
   only: like a made island's minor and major sites, nothing draws them in play yet.
-- **A cliff's relief (C171, the core only; GLOSSARY: cliff relief, cleft, ledge, fallen block).** `CliffRelief`
-  (`Scripts/IslandMaker/CliffRelief.cs`, plain sums, nothing in the game calls it yet) is one function of a place on a cliff
-  face and the seed: `new CliffRelief(rock, seed, length, height)` for a face `length` metres along and `height` up from
-  its foot, `CliffRock` `Bedded` (level beds 1 to 2 m thick, `BedThinnest`, `BedThickest`, some soft and set back, a few
-  proud as ledges, upright joints breaking each run of beds into blocks), `Granite` (sheet joints curving across the face,
-  `SheetAt`, a few open cross joints) or `Basalt` (columns about a metre wide in flows 8 to 14 m thick, the flow tops
-  set back). `Depth(along, up)` is how far the face lies in (positive) or out of the height map's face there, at three
-  sizes: `Form` (the headland's form, `FormReach` 1 m over `FormWave` 90 m, and the `Panel` between two clefts set in or
-  out up to `PanelReach`), `Blocks` (the beds, joints and blocks) with `CleftCut` (a few deep upright clefts, `clefts`,
-  28 to 75 m apart, 4 to 10 m wide, cut 2.8 to 3.8 m back, some from part way up), and `Grain` (`GrainReach`, 5 cm);
-  `Relief` is the blocks and clefts alone. It stays within `MostIn` 5 m in and `MostOut` 2.5 m out, and fades to the
-  height map's face over `EndBlend` (12 m) at each end, so no step over `EndStep` (0.5 m) where it meets it. `Top(along)`
-  is its broken top edge (whole beds gone in runs, notched over each cleft; granite's rounded), `BlockAt` the block a place
-  lies in (between its joints, and its bed's or sheet's or crack's bottom and top), `fallen` the blocks at its foot
-  (`FallenBlock`: where it came from, where it lies along and out, its turn, its size from that block's joints, at most
-  `BlockLongest`), more under the clefts. `CliffReliefTests`; tool `cliff-relief <folder> [seed]` (core/Islands); study
-  `docs/design/studies/cliff-relief/`. The cliff skin, its paint and its distance levels in Unity are C171's other half.
 - **The fjord island (C168, the core only; GLOSSARY: fjord island, site ground).** `FjordIsland.For(seed)`
   (`Scripts/IslandMaker/`, plain sums, not in the game): fixed from home as the valley isle is (D55's way), its middle
   `FjordIsland.Centre`, `Away` 50.5 km at `Bearing` 10 degrees from `World.HomeCentre`, in the cold band; the place clearest
@@ -505,7 +488,8 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 - **How far things are drawn (B168; GLOSSARY: far shape, hand-over).** One place for the world's distances, `Reach`
   (plain C#, in the core): the earth's radius, the sea's least reach (`SeaReach`, 6 km; its mesh goes on past the horizon, `SeaRings.ReachFor`), where far shapes are
   drawn nearer (`DrawnAt`, 7 km; their bounds from `BoundsShrunkFrom`, 6.5 km), each island's hand-over from itself to
-  its far shape (`NearWithin`: `TallNear` 1.2 km from the forest island's middle, `LowNear` 2 km from every other's),
+  its far shape (`NearWithin`: `TallNear` 1.2 km from the forest island's middle, `LowNear` 2 km from every other's,
+  measured in three dimensions from the eye, `Away`, so straight above an island hands over too, #20),
   building and dropping (`BuildWithin` 3.2 km, `DropBeyond` 4.6 km), and the near ground and palms' detail
   (`GroundNear` 1.6 km, `SmallLevels.RocksNearTo`, the metres the game draws it at with the LoD bias taken out, F51; and with the trees' stand-ins off `PalmNear` 140 m and the coarse palms to `PalmsSimpleTo`
   2.52 km, the coarse ground to `NearDrawnTo` 4.2 km) as shares of the screen worked out for the camera's own field of view (`Share`; `Islands`
@@ -861,7 +845,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   shells, 120 bushes and 54 flowering, 4 screwpines, 76 ferns in the hollows and 718 under the palms, 32 thickets,
   20 fallen palms (5 rotting). `GroveFloorTests` (core).
 - `HillPath` (B81; GLOSSARY: hill path): the home island's path from the village to its top, in its plan
-  (`IslandPlan.path`, found once when the plan is made, `IslandPlan.MakeHome`). It leaves the clearing between
+  (`IslandPlan.path`, found once when the plan is made, `IslandPlan.MakeKeptHome`). It leaves the clearing between
   two huts and walks toward the top at a slant (`Swing`, 50 degrees off the straight line), turning back each
   leg (20 to 38 m, longer on steep ground, `LegsApart`) and never climbing the natural ground faster than its
   grade (0.15, else 0.12, 0.18, 0.1, 0.21: the first that winds at least 1.5 times the straight line and is
@@ -897,9 +881,9 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 ## The home island grown (C151; in every game since C174)
 
 The starting island grown west into a ridge of about 300 m, 1.71 by 1.11 km on seed 1 (the island sizes study, section
-3; the 2026-12-10 ruling), as plain sums in `LandPlan/GrownHome.cs`; every run raises it (`HomeGrownInPlay`)
-but one started with `-home-today`; the Editor out of play and the core's tests get today's island unless they ask. With
-`IslandOptions.homeGrown` on, `IslandWorld.Home` hands `IslandPlan.MakeGrownHome(seed)`: today's plan (its village, dock,
+3; the 2026-12-10 ruling), as plain sums in `LandPlan/GrownHome.cs`; it is the only home there is, in play, in the Editor and in the
+core's tests (#1023; `IslandPlan.MakeKeptHome` is the small island it was grown from, for its kept ground and old saves). With
+no switch, `IslandWorld.Home` hands `IslandPlan.MakeHome(seed)`: today's plan (its village, dock,
 hill path, radius and reef numbers unchanged) whose `Shape` is the grown island's, whose `centre` and `half` cover it and
 whose grid stays at 3 m on today's points (805² on seed 1, about 44 MB of mesh, four collider tiles).
 
@@ -1243,7 +1227,7 @@ as they were. Every copy of the game in a crew must start alike: the trunks are 
 
 - `CayPlan` (`LandPlan/`) is its shape, palms and places in the cay's own frame, `side` and `ahead`, ahead being the way the
   starting wind blows, to the smoke. `IslandPlan.MakeWreck(seed, home, made)` gives the plan its `cay`; `IslandOptions.cayMade`
-  and `IslandWorld.MakeTheCay` choose it, `HomeGrownInPlay.Begin` reads the switch (`CaySwitch`). Off, `cay` is null and nothing changes.
+  and `IslandWorld.MakeTheCay` choose it, `IslandsAsked.Begin` reads the switch (`CaySwitch`). Off, `cay` is null and nothing changes.
   Everybody in a crew starts with the same switch: its ground and trunks are solid.
 - `PalmGroves.Place` lays `CayPlan.Trees`; `PlantsStep` keeps plants off its places and the line of sight to the smoke (`CayPlan.Kept`);
   `GroundPalette.Cay` is its paler, drier grass.

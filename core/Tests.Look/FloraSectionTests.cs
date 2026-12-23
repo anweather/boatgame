@@ -4,7 +4,7 @@ using NUnit.Framework;
 // The flora's section of the starting island (F60, FloraZones and FloraSection): the walk starts in open water beyond the reef and ends on the hilltop; its zones come in the island's order from the sea up; every plant stands in its own zone or one it also grows in, none of the kinds the home island lacks; every home kind whose zone the walk crosses stands on it at least once; and the same seed gives the same section.
 public class FloraSectionTests
 {
-    static FloraSection Of(int seed) => FloraSection.Of(IslandPlan.MakeHome(seed));
+    static FloraSection Of(int seed) => FloraSection.Of(IslandPlan.MakeKeptHome(seed));
 
     [Test]
     public void TheWalkRunsFromBeyondTheReefToTheHilltop()

@@ -5,8 +5,8 @@
 - **Who builds:** the PC and the Mac each run an Opus builder in Unity (started by the curator); cloud builders do work
   that needs no Editor and never merge. GitHub Actions' checks are off since 2026-12-13 (the user): the local checks before each merge
   are the gate.
-- **In the game since 2026-12-10:** the bigger grown home island is the island a new game starts on (C174; `-home-today`
-  keeps the old one) with the rebuilt starting village (C149), its hill path made by the path kit (C172) and the grass laid
+- **In the game since 2026-12-10:** the bigger grown home island is the island a new game starts on (C174; the only one
+  since #1023) with the rebuilt starting village (C149), its hill path made by the path kit (C172) and the grass laid
   over a root mat (F63); the cool blue shade (C149); the beach grass (F65), cheaper grass at Detail low (F64), lichen on the
   rocks (F62); the forest island's cliffs and their waterfall (C184 to C187); whirlpools drawn and heard (B162), a storm's
   own light (B159), a great storm's rain curtains (B408); the boats rebuilt from kit parts, sails in panels, the ship's oak

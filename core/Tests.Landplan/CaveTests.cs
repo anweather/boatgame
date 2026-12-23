@@ -10,7 +10,7 @@ public class CaveTests
 {
     const int Seeds = 20;
 
-    static readonly Lazy<IslandPlan> Island = new(() => IslandPlan.MakeGrownHome(1));
+    static readonly Lazy<IslandPlan> Island = new(() => IslandPlan.MakeHome(1));
     static readonly Lazy<HomeCave> Home = new(() => HomeCave.Of(Island.Value));
     static readonly Lazy<HomeCave[]> Caves = new(() => Enumerable.Range(1, Seeds).Select(seed => HomeCave.Of(Island.Value, CaveNumbers.Home, seed)).ToArray());
 
@@ -300,7 +300,7 @@ public class CaveTests
     [Test]
     public void EveryWorldsHomeHasTheSameCave()
     {
-        var other = HomeCave.Of(IslandPlan.MakeGrownHome(13));
+        var other = HomeCave.Of(IslandPlan.MakeHome(13));
         Assert.Less((other.door.at - Home.Value.door.at).magnitude, 0.01f);
         Assert.Less((other.plan.Innermost.middle - Home.Value.plan.Innermost.middle).magnitude, 0.01f);
     }

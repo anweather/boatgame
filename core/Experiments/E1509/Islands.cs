@@ -28,7 +28,7 @@ public sealed class Island
 
     public static Island Home(int seed, bool grown)
     {
-        var p = grown ? IslandPlan.MakeGrownHome(seed) : IslandPlan.MakeHome(seed);
+        var p = grown ? IslandPlan.MakeHome(seed) : IslandPlan.MakeKeptHome(seed);
         return Of(grown ? "home (grown, as played)" : "home (today's shape)", p, true, grown ? p.half : p.reefAt * 1.6f + 80f, 40f);
     }
 

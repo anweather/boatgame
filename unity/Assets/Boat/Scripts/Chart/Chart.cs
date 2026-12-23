@@ -305,7 +305,7 @@ public sealed class Chart
         float nearest = float.MaxValue;
         foreach (var plan in near)
         {
-            float d = World.Distance(plan.centre, at) - WidthOf(plan) * 0.5f;
+            float d = OffShore(plan, at);
             if (d < nearest)
             {
                 nearest = d;
@@ -313,6 +313,22 @@ public sealed class Chart
             }
         }
         return nearest <= within ? best : null;
+    }
+
+    float OffShore(IslandPlan plan, Vector2 at)
+    {
+        var e = plan.Extent;
+        float round = World.Distance(plan.centre, at) - WidthOf(plan) * 0.5f;
+        var from = World.Offset(e.centre, at);
+        float along = e.Local(e.centre + from).magnitude;
+        return along <= e.ShoreRadius ? Mathf.Min(round, 0f) : Mathf.Min(round, from.magnitude * (1f - e.ShoreRadius / along));
+    }
+
+    public bool LandedOn(Vector2 where, out long key)
+    {
+        var plan = Under(Unwrapped(where), settings.landedWithin);
+        key = plan != null ? KeyOf(plan.centre) : 0L;
+        return plan != null && islands.ContainsKey(key);
     }
 
     public float WidthOf(IslandPlan plan)

@@ -55,7 +55,6 @@ public static class FirstHourTool
         string folder = args.Length > 1 ? args[1] : "first-hour";
         double began = args.Length > 2 ? double.Parse(args[2]) : 600.0;
         Directory.CreateDirectory(folder);
-        IslandWorld.Current.GrowHome(true);
         HomeVillageLaid.Made = true;
         HomeVillageLaid.Fill();
         var text = new StringBuilder("# The first hour with the board and the stall\n");

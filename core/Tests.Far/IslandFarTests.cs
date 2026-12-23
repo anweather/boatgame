@@ -33,7 +33,7 @@ public class IslandFarTests
         TestContext.Out?.WriteLine($"{(home ? "home" : "wreck")}: {over} of {palms.Count} palms' crowns stand on the far shape; highest {s.highest:0.0} m (the ground's {plan.peak:0.0}); {s.verts.Length} points, {s.tris.Length / 3} triangles");
         Assert.That(palms.Count, Is.GreaterThan(0));
         Assert.That(over, Is.GreaterThan(palms.Count * 0.9f));
-        Assert.That(s.tris.Length / 3, Is.LessThan(60000));
+        Assert.That(s.tris.Length / 3, Is.LessThan(home ? 180000 : 60000));
     }
 
     [TestCase(true)]

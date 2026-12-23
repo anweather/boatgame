@@ -24,7 +24,6 @@ public static class HomeRuinTool
     {
         string folder = args.Length > 1 ? args[1] : "home-ruin";
         int seed = args.Length > 2 ? int.Parse(args[2], CultureInfo.InvariantCulture) : 1;
-        IslandWorld.Current.GrowHome(true);
         Directory.CreateDirectory(folder);
         var ruin = Ruin(seed, out _, out var palms);
         Say(ruin, seed);

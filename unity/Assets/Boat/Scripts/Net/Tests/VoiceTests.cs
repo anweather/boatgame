@@ -13,6 +13,27 @@ public class VoiceTests
     }
 
     [Test]
+    public void AlongADeckAVoiceIsTheSameNearAndCarriesFurther()
+    {
+        const float reach = 40f;
+        var plain = Source(false);
+        var deck = Source(false);
+        NetVoice.Configure(deck, false, reach);
+        try
+        {
+            for (float d = NetVoice.Near; d <= NetVoice.Far * 0.6f; d += 0.5f)
+                Assert.AreEqual(NetVoice.Gain(plain, d), NetVoice.Gain(deck, d), 0.02f, $"nothing changes near (at {d} m)");
+            Assert.AreEqual(Voices.Fall(NetVoice.Near, reach, 24f, NetVoice.Steep), NetVoice.Gain(deck, 24f), 0.02f, "the bow, from the wheel");
+            Assert.AreEqual(0f, NetVoice.Gain(deck, reach + 1f), 1e-4f, "gone past its reach");
+        }
+        finally
+        {
+            Object.DestroyImmediate(plain.gameObject);
+            Object.DestroyImmediate(deck.gameObject);
+        }
+    }
+
+    [Test]
     public void AVoiceIsLouderTheNearerAndTheHornCarries()
     {
         var plain = Source(false);

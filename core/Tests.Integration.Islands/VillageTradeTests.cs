@@ -12,7 +12,6 @@ public class VillageTradeTests
     public void Traded()
     {
         (wasMade, wasTraded, wasTrades) = (HomeVillageLaid.Made, HomeVillageWorks.Traded, HomeVillageLaid.Trades);
-        IslandWorld.Current.GrowHome(true);
         HomeVillageLaid.Made = HomeVillageLaid.Trades = true;
         HomeVillageLaid.Fill();
     }

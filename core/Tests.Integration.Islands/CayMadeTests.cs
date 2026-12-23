@@ -8,7 +8,7 @@ public class CayMadeTests
 {
     const int RaftLogs = 6, AtStart = 2, Seeds = 12, Heaviest = 42000;
     const float EyeHigh = 1.62f;
-    static readonly IslandWorld Made = new(new IslandOptions(homeGrown: true, cayMade: true));
+    static readonly IslandWorld Made = new(new IslandOptions(cayMade: true));
 
     static RaisedIsland Raised(int seed)
     {
@@ -24,10 +24,10 @@ public class CayMadeTests
     [Test]
     public void OffTheCayIsTheSandbankOfBefore()
     {
-        var plan = new IslandWorld(new IslandOptions(homeGrown: true)).Wreck(1);
+        var plan = new IslandWorld(new IslandOptions()).Wreck(1);
         Assert.IsNull(plan.cay);
         Assert.IsFalse(new IslandOptions().cayMade);
-        Assert.IsTrue(new IslandOptions().WithCayMade(true).WithHomeGrown(true).WithRocksHidden(true).cayMade, "the switch survives the others");
+        Assert.IsTrue(new IslandOptions().WithCayMade(true).WithRocksHidden(true).cayMade, "the switch survives the others");
         Assert.IsFalse(CaySwitch.On(new[] { "Boat.exe" }));
         Assert.IsTrue(CaySwitch.On(new[] { "Boat.exe", CaySwitch.Flag }));
         var island = new RaisedIsland(plan, 1);

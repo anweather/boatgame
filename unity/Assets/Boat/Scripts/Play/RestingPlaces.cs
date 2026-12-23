@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Resting places (L16; GLOSSARY: resting place; the user: "sit on little stones, maybe sleep on a bed in a hut and pass time"): the places the village already lays that a player can sit or lie on, worked out from the village's and the huts' own recipes (the four logs round the fire, two sitters on each, all facing the same way round, the bench by the shelter, the three sleeping mats in each hut and every mat in the village's other rooms (C149: the long houses, VillageHomes), the dock's edges and its head's end) and a boat's thwarts from its design: where each is, which way one faces on it, sitting or lying, and how many it takes. The same for the same seed (D2). An empty hand that meets one in reach settles you on its nearest free spot; moving the feet stands you up as it always did (Rest). Village lays the logs, the bench and the mats by the same numbers (Land/VillageLayout); RestingPlacesTests (core) proves it.
+// Resting places (L16; GLOSSARY: resting place; the user: "sit on little stones, maybe sleep on a bed in a hut and pass time"): the places the village already lays that a player can sit or lie on, worked out from the village's and the huts' own recipes (the four logs round the fire, two sitters on each, all facing the same way round, the bench by the shelter, the three sleeping mats in each hut and every mat in the village's other rooms (C149: the long houses, VillageHomes), the dock's edges and its head's end, and the flat stones by the fire and on the beach where the village's homes are laid, #638) and a boat's thwarts from its design: where each is, which way one faces on it, sitting or lying, and how many it takes. The same for the same seed (D2). An empty hand that meets one in reach settles you on its nearest free spot; moving the feet stands you up as it always did (Rest). Village lays the logs, the bench and the mats by the same numbers (Land/VillageLayout); RestingPlacesTests (core) proves it.
 public static class RestingPlaces
 {
-    public enum Kind { FireLog, Bench, Bed, DockEdge, DockHead, Thwart }
+    public enum Kind { FireLog, Bench, Bed, DockEdge, DockHead, Thwart, Stone }
 
-    public const float BedHips = 0.2f, EdgeApart = 1f, PostClear = 0.6f, BellClear = 0.7f, HeadCorner = 0.6f;
+    public const float BedHips = 0.2f, EdgeApart = 1f, PostClear = 0.6f, BellClear = 0.7f, HeadCorner = 0.6f, StoneFlat = 0.8f;
     public const float ThwartsApart = 1.4f, ThwartsShare = 0.6f;
     public const float Apart = 0.7f, Room = 0.45f, Reach = 2f, LooksWithin = 35f;
 
@@ -74,8 +74,12 @@ public static class RestingPlaces
                 foreach (var (at, way) in rooms[k].beds)
                     places.Add(new Place(Kind.Bed, at, way, Rest.Pose.Lying, 1, huts.Count + k));
         Dock(places, plan, deck, dockWide, toSea, facing);
+        if (VillageHomes.Laid?.Stones(seed) is { } stones)
+            foreach (var s in stones) places.Add(OnStone(s));
         return places;
     }
+
+    public static Place OnStone(SeatStone s) => new(Kind.Stone, s.top + s.Way * (s.along * StoneFlat - Rest.EdgeIn), s.facing, Rest.Pose.Sitting, 1);
 
     static void FireLogs(List<Place> places, Vector3 middle, float facing)
     {

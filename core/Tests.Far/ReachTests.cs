@@ -36,6 +36,25 @@ public class ReachTests
     }
 
     [Test]
+    public void StraightAboveAnIslandItHandsOverAtTheSameDistanceAsAcrossTheSea()
+    {
+        foreach (var p in new[] { IslandsSeen.Home(Seed), IslandsSeen.Forest(Seed) })
+        {
+            float within = Reach.NearWithin(p), from = Reach.ShownFrom(p);
+            foreach (float up in new[] { 0f, 30f, 60f, 90f })
+            {
+                float a = up * Mathf.Deg2Rad;
+                float At(float away) => Reach.Away(p.centre, p.centre + new Vector2(Mathf.Cos(a) * away, 0f), Mathf.Sin(a) * away);
+                Assert.IsTrue(Reach.ShownNear(p, At(from - 1f)), $"{p.kind} from {up} degrees up");
+                Assert.IsFalse(Reach.ShownNear(p, At(from + 1f)), $"{p.kind} from {up} degrees up");
+                Assert.AreEqual(0.5f, Reach.FarLeft(p, At((within + from) * 0.5f)), 1e-3f);
+            }
+            var deck = p.centre + new Vector2(within, 0f);
+            Assert.AreEqual(within, Reach.Away(p.centre, deck, 15f), 0.1f, "from a deck or a mast it is where it was");
+        }
+    }
+
+    [Test]
     public void TheFarShapeFadesOutAcrossTheHandOver()
     {
         foreach (var p in new[] { IslandsSeen.Home(Seed), IslandsSeen.Forest(Seed) })

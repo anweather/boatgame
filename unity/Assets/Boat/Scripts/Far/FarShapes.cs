@@ -248,7 +248,7 @@ public class FarShapes : MonoBehaviour
             var centre = World.Near(f.plan.centre, eye);
             float away = (centre - eye).magnitude;
             bool handing = islands != null && islands.ShowsNear(f.plan);
-            float left = handing ? Reach.FarLeft(f.plan, away) : 1f;
+            float left = handing ? Reach.FarLeft(f.plan, Reach.Away(centre, eye, height)) : 1f;
             if (left <= 0f || handing && handingOver == null) continue;
             if (away - f.plan.half > Reach.SeenTo(f.plan, air, height, f.highest)) continue;
             var at = new Vector3(centre.x, 0f, centre.y);
