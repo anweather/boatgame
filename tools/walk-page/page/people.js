@@ -78,9 +78,14 @@ export class Folk {
     b.levels = b.levels.map(([n, count]) => {
       const l = { n, at: [0, 1, 2].map(() => stepped(n, Int16Array)), seated: [0, 1, 2].map(() => small(n, Int8Array)) };
       [l.first, l.second, l.share, l.thing] = [0, 1, 2, 3].map(() => small(n, Uint8Array));
-      if (b.name === 'home-grower') for (let v = 0; v < n; v++) if (!l.thing[v] && (l.first[v] & 127) === Head && l.at[1][v] / this.grain > b.height - 0.012) l.thing[v] = Hidden;
       l.square = shorts(n);
+      if (b.name === 'home-grower') for (let v = 0; v < n; v++) if (!l.thing[v] && l.at[1][v] / this.grain > b.height - 0.03 && (b.painted[l.square[v]]?.[3] !== 2 || Math.hypot(l.at[0][v], l.at[2][v] - b.joints[Head][2] * this.grain) > 0.16 * this.grain)) l.thing[v] = Hidden;
+      l.held = b.name === 'home-grower';
       l.tri = stepped(count, Uint16Array);
+      if (l.held) for (let t = 0; t < count; t += 3) {
+        const hidden = [0, 1, 2].filter((k) => l.thing[l.tri[t + k]] === Hidden).length;
+        if (hidden === 1 || hidden === 2) l.tri[t + 1] = l.tri[t + 2] = l.tri[t];
+      }
       l.normal = turnedOf(l);
       return l;
     });

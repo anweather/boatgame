@@ -152,7 +152,7 @@ vec4 lampsAt(vec3 p, vec3 n) {
   if (hearth.w > 0.0) {
     vec3 to = hearth.xyz - p;
     float d2 = dot(to, to), leaps = 0.88 + 0.12 * sin(clock * 9.1 + 2.0 * sin(clock * 5.3)) * sin(clock * 3.7);
-    l.rgb = sqrt(l.rgb * l.rgb + vec3(1.0, 0.42, 0.13) * (hearth.w * leaps * clamp(dot(n, to / sqrt(d2)) * 0.68 + 0.32, 0.0, 1.0) / (d2 + 2.5) / max(8.0 * max(lamps, 0.1) * clamp(dot(n, way) * 0.75 + 0.25, 0.08, 1.0), 0.2)));
+    l.rgb = sqrt(l.rgb * l.rgb + vec3(1.0, 0.42, 0.13) * (hearth.w * leaps * clamp(dot(n, to / sqrt(d2)) * 0.68 + 0.32, 0.0, 1.0) / (d2 + 13.0) / max(8.0 * max(lamps, 0.1) * clamp(dot(n, way) * 0.75 + 0.25, 0.08, 1.0), 0.2)));
   }
   float facing = max(clamp(dot(n, way) * 0.75 + 0.25, 0.08, 1.0), bounces * clamp(-n.y, 0.0, 1.0));
   return vec4(l.rgb * l.rgb * 8.0 * facing, l.a);
@@ -260,12 +260,12 @@ vec3 warm(vec3 n, vec4 light, float reach, vec3 tint) {
   return tint * (light.w * falls(d, reach) * clamp((dot(n, to / max(d, 1e-3)) + 0.35) / 1.35, 0.0, 1.0));
 }
 void main() {
-  vec3 n = normalize(gl_FrontFacing ? normal : -normal), more = vec3(0.0);
+  vec3 n = normalize(gl_FrontFacing ? normal : -normal), more = vec3(0.0), round_ = vec3(0.0);
   float sky = 0.35;
   for (int i = 0; i < rooms; i++) {
     vec3 d = at - roomAt[i].xyz;
     vec2 way = vec2(roomAt[i].w, roomSize[i].w);
-    if (abs(dot(d.xz, way)) > roomSize[i].x + 0.3 || abs(d.z * way.x - d.x * way.y) > roomSize[i].z + 0.3 || d.y < -0.4 || d.y > roomSize[i].y) continue;
+    if (abs(dot(d.xz, way)) > roomSize[i].x + 0.3 || abs(d.z * way.x - d.x * way.y) > roomSize[i].z + 0.3 || d.y < -0.4 || d.y > roomSize[i].y + (bounces > 0.0 ? 0.5 : 0.0)) continue;
     sky = 0.025;
     for (int k = 0; k < 2; k++) {
       vec4 door = roomDoor[i * 2 + k];
@@ -289,10 +289,12 @@ void main() {
       if (l.w <= 0.0) break;
       vec3 to = l.xyz - at;
       float d2 = dot(to, to), edge = clamp(1.0 - d2 * d2 / (l.w * l.w * l.w * l.w), 0.0, 1.0);
+      round_ += smallColour[i * SMALL + k].rgb * (edge / (d2 + 1.2));
       more += smallColour[i * SMALL + k].rgb * (max(clamp(dot(n, to / sqrt(max(d2, 1e-4))) * 0.58 + 0.42, 0.0, 1.0), 0.24) * edge * edge / (d2 + 0.35));
     }
     break;
   }
+  more += round_ * bounces * clamp(-n.y * 1.3 - 0.2, 0.0, 1.0);
   float grain = 0.93 + 0.14 * noise(at.xz * 9.0 + at.y * 7.0);
   vec3 c = surfaced(own.rgb * grain, own.a, at, n, sky * shadeOf(open), more * mix(1.0, shadeOf(open), 0.8), sunned(at, n));
   c += mix(own.rgb, nightly.rgb, turned) * burns.x * (burns.y > 0.5 ? 1.0 : burning.x);

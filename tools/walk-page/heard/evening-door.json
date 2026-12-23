@@ -14,7 +14,7 @@
   "village": {"whole": true, "kbps": 72}
  },
  "sounds": [
-  {"name": "the waterfall", "clip": "falls", "at": [[762, 8, 826]], "near": 22, "far": 420, "steep": 1.05, "level": 0.7},
+  {"name": "the waterfall", "clip": "falls", "at": [[762, 8, 826]], "near": 30, "far": 420, "steep": 1.05, "level": 0.8},
   {
    "name": "the stream",
    "clip": "stream",

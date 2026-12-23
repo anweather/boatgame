@@ -138,10 +138,10 @@
    "acts": ["standing easy", "shading the eyes, standing", "hands on the hips, standing"],
    "evening": {
     "goes": 590,
-    "path": [[869.4, 640.2], [884.0, 642.0], [905.0, 634.0], [925.0, 630.5], [933.0, 628.5], [934.2, 627.55], [935.75, 627.14]],
+    "path": [[869.4, 640.2], [884.0, 642.0], [905.0, 634.0], [925.0, 630.5], [933.0, 628.5], [934.81, 627.49], [936.35, 627.05]],
     "kind": "floor",
-    "at": [935.75, 627.14],
-    "t": 105,
+    "at": [936.35, 627.05],
+    "t": 106,
     "with": "fire",
     "acts": ["hands in the lap, on the ground", "arms round the knees, knees up"]
    },
@@ -157,10 +157,10 @@
    "acts": ["pointing the way, standing", "shading the eyes, standing", "standing easy"],
    "evening": {
     "goes": 690,
-    "path": [[866.4, 636.6], [884.06, 642.2], [905.06, 634.2], [925.06, 630.7], [933.06, 628.7], [935.58, 630.9], [936.65, 629.72]],
+    "path": [[866.4, 636.6], [884.06, 642.2], [905.06, 634.2], [925.06, 630.7], [933.06, 628.7], [935.32, 628.7], [935.93, 628.35]],
     "kind": "floor",
-    "at": [936.65, 629.72],
-    "t": 138,
+    "at": [935.93, 628.35],
+    "t": 120,
     "with": "fire",
     "acts": ["arms round the knees, knees up", "hands in the lap, on the ground"]
    },
@@ -175,10 +175,10 @@
    "acts": ["standing easy", "shading the eyes, standing"],
    "evening": {
     "goes": 607,
-    "path": [[864.4, 652.4], [884.15, 642.5], [905.15, 634.5], [925.15, 631.0], [933.15, 629.0], [933.9, 626.0], [935.5, 626.0]],
+    "path": [[864.4, 652.4], [884.15, 642.5], [905.15, 634.5], [925.15, 631.0], [933.15, 629.0], [934.93, 627.55], [936.65, 627.02], [936.6, 626.06]],
     "kind": "floor",
-    "at": [935.5, 626.0],
-    "t": 90,
+    "at": [936.6, 626.06],
+    "t": 91,
     "with": "fire",
     "acts": ["hands in the lap, on the ground", "arms round the knees, knees up"]
    }
@@ -192,10 +192,10 @@
    "acts": ["listening, standing", "standing easy", "shading the eyes, standing"],
    "evening": {
     "goes": 604,
-    "path": [[865.6, 650.6], [883.85, 641.5], [904.85, 633.5], [924.85, 630.0], [932.85, 628.0], [934.29, 624.15], [935.82, 624.64]],
+    "path": [[865.6, 650.6], [883.85, 641.5], [904.85, 633.5], [924.85, 630.0], [932.85, 628.0], [933.48, 624.95], [935.52, 622.98], [937.02, 623.99], [936.64, 625.04]],
     "kind": "floor",
-    "at": [935.82, 624.64],
-    "t": 72,
+    "at": [936.64, 625.04],
+    "t": 74,
     "with": "fire",
     "acts": ["hands in the lap, on the ground", "arms round the knees, knees up"]
    }
@@ -209,10 +209,10 @@
    "acts": ["arms round the knees, knees up", "hands in the lap, on the ground"],
    "evening": {
     "goes": 598,
-    "path": [[871.6, 633.4], [883.79, 641.3], [904.79, 633.3], [924.79, 629.8], [932.79, 627.8], [933.62, 624.29], [935.25, 621.42], [938.07, 619.69], [941.27, 620.03], [940.94, 621.6]],
+    "path": [[871.6, 633.4], [883.79, 641.3], [904.79, 633.3], [924.79, 629.8], [932.79, 627.8], [933.65, 624.21], [935.37, 621.29], [938.32, 619.62], [941.4, 620.78], [941.04, 622.14]],
     "kind": "floor",
-    "at": [940.94, 621.6],
-    "t": 348,
+    "at": [941.04, 622.14],
+    "t": 345,
     "with": "fire",
     "acts": ["hands in the lap, on the ground", "arms round the knees, knees up"]
    }
@@ -226,10 +226,10 @@
    "acts": ["arms round the knees, knees up", "hands in the lap, on the ground"],
    "evening": {
     "goes": 594,
-    "path": [[872.4, 634.6], [884.18, 642.6], [905.18, 634.6], [925.18, 631.1], [933.18, 629.1], [933.41, 625.69], [934.27, 622.72], [936.39, 620.47], [939.34, 619.73], [939.51, 621.33]],
+    "path": [[872.4, 634.6], [884.18, 642.6], [905.18, 634.6], [925.18, 631.1], [933.18, 629.1], [933.41, 625.64], [934.33, 622.62], [936.54, 620.38], [939.62, 620.61], [939.72, 622.01]],
     "kind": "floor",
-    "at": [939.51, 621.33],
-    "t": 6,
+    "at": [939.72, 622.01],
+    "t": 4,
     "with": "fire",
     "acts": ["hands in the lap, on the ground", "arms round the knees, knees up"]
    }
@@ -244,10 +244,10 @@
    "acts": ["standing easy", "hopping", "shading the eyes, standing"],
    "evening": {
     "goes": 612,
-    "path": [[868.8, 642.4], [883.94, 641.8], [904.94, 633.8], [924.94, 630.3], [932.94, 628.3], [933.53, 624.71], [934.99, 621.7], [937.98, 620.46], [938.53, 621.96]],
+    "path": [[868.8, 642.4], [883.94, 641.8], [904.94, 633.8], [924.94, 630.3], [932.94, 628.3], [933.54, 624.63], [935.09, 621.59], [938.33, 620.86], [938.89, 622.58]],
     "kind": "floor",
-    "at": [938.53, 621.96],
-    "t": 20,
+    "at": [938.89, 622.58],
+    "t": 18,
     "with": "fire",
     "acts": ["arms round the knees, knees up", "hands in the lap, on the ground"]
    },
@@ -267,7 +267,7 @@
    "acts": ["stirring a pot"],
    "evening": {"goes": 640, "path": [[943.6, 622.4], [942.2, 624.7]], "kind": "sit", "at": [942.2, 5, 624.7], "t": 302, "with": "fire", "acts": ["hands on the knees, on a seat", "nodding, on a seat"]}
   },
-  {"n": 22, "who": "Viri", "kind": "sit", "at": [938.4, 5, 627.5], "t": 132, "with": "fire"},
+  {"n": 22, "who": "Viri", "kind": "sit", "at": [938.45, 5, 627.3], "t": 130, "with": "fire"},
   {
    "n": 24,
    "who": "Potath",
@@ -282,8 +282,8 @@
    "n": 4,
    "who": "Pogok",
    "kind": "sit",
-   "at": [941.9, 5, 628],
-   "t": 224,
+   "at": [941.6, 5, 628.15],
+   "t": 217,
    "child": true,
    "acts": ["elbows on the knees", "hands on the knees, on a seat"],
    "tall": 1.38,
@@ -305,7 +305,7 @@
    "kind": "stand",
    "at": [945.4, 628.4],
    "t": 250,
-   "evening": {"goes": 625, "path": [[945.4, 628.4], [942.12, 631.83], [941.57, 630.32]], "kind": "floor", "at": [941.57, 630.32], "t": 200, "with": "fire", "acts": ["hands in the lap, on the ground", "arms round the knees, knees up"]},
+   "evening": {"goes": 625, "path": [[945.4, 628.4], [941.67, 631.14], [941.21, 629.71]], "kind": "floor", "at": [941.21, 629.71], "t": 198, "with": "fire", "acts": ["hands in the lap, on the ground", "arms round the knees, knees up"]},
    "with": "talk"
   },
   {
@@ -314,7 +314,7 @@
    "kind": "stand",
    "at": [944.4, 629.4],
    "t": 60,
-   "evening": {"goes": 628, "path": [[944.4, 629.4], [938.96, 631.91], [939.24, 630.33]], "kind": "floor", "at": [939.24, 630.33], "t": 170, "with": "fire", "acts": ["hands in the lap, on the ground", "arms round the knees, knees up"]},
+   "evening": {"goes": 628, "path": [[944.4, 629.4], [938.33, 631.14], [938.79, 629.71]], "kind": "floor", "at": [938.79, 629.71], "t": 162, "with": "fire", "acts": ["hands in the lap, on the ground", "arms round the knees, knees up"]},
    "with": "talk"
   },
   {
@@ -324,7 +324,7 @@
    "at": [935.2, 620.6],
    "t": 45,
    "acts": ["standing easy", "hands on the hips, standing"],
-   "evening": {"goes": 650, "path": [[935.2, 620.6], [935.18, 620.65], [936.25, 621.84]], "kind": "floor", "at": [936.25, 621.84], "t": 42, "with": "fire", "acts": ["hands in the lap, on the ground", "arms round the knees, knees up"]}
+   "evening": {"goes": 650, "path": [[935.2, 620.6], [936.98, 621.52], [937.54, 622.35]], "kind": "floor", "at": [937.54, 622.35], "t": 34, "with": "fire", "acts": ["hands in the lap, on the ground", "arms round the knees, knees up"]}
   },
   {
    "n": 10,
@@ -333,7 +333,7 @@
    "at": [949.5, 633.5],
    "t": 250,
    "acts": ["listening, standing", "standing easy"],
-   "evening": {"goes": 560, "path": [[949.5, 633.5], [948.2, 630], [945.75, 623.68], [944.27, 624.28]], "kind": "floor", "at": [944.27, 624.28], "t": 292, "with": "fire", "acts": ["hands in the lap, on the ground", "arms round the knees, knees up"]}
+   "evening": {"goes": 560, "path": [[949.5, 633.5], [948.2, 630], [945.9, 624.08], [943.71, 624.79]], "kind": "floor", "at": [943.71, 624.79], "t": 288, "with": "fire", "acts": ["hands in the lap, on the ground", "arms round the knees, knees up"]}
   },
   {
    "n": 6,
@@ -342,7 +342,7 @@
    "at": [926.6, 637.2],
    "t": 140,
    "acts": ["weaving at the loom, standing", "standing easy"],
-   "evening": {"goes": 600, "path": [[926.6, 637.2], [929.5, 633], [934, 632.6], [940.56, 632.38], [940.41, 630.68]], "kind": "floor", "at": [940.41, 630.68], "t": 185, "with": "fire", "acts": ["hands in the lap, on the ground", "arms round the knees, knees up"]}
+   "evening": {"goes": 600, "path": [[926.6, 637.2], [929.5, 633], [934, 632.6], [940.0, 632.4], [940.0, 629.7]], "kind": "floor", "at": [940.0, 629.7], "t": 180, "with": "fire", "acts": ["hands in the lap, on the ground", "arms round the knees, knees up"]}
   },
   {
    "n": 11,
@@ -356,10 +356,10 @@
    "tall": 1.05,
    "evening": {
     "goes": 575,
-    "path": [[912, 630], [925, 629.5], [933, 629], [936, 632.4], [942, 633], [945.52, 627.79], [943.8, 627.24]],
+    "path": [[912, 630], [925, 629.5], [933, 629], [936, 632.4], [942, 633], [945.63, 627.4], [943.49, 626.87]],
     "kind": "floor",
-    "at": [943.8, 627.24],
-    "t": 252,
+    "at": [943.49, 626.87],
+    "t": 256,
     "with": "fire",
     "acts": ["arms round the knees, knees up", "hands in the lap, on the ground"]
    }
@@ -376,10 +376,10 @@
    "tall": 1.3,
    "evening": {
     "goes": 560,
-    "path": [[912, 631], [925, 630.5], [933, 630], [936.4, 633.2], [943, 633.4], [946.0, 626.21], [944.3, 626.15]],
+    "path": [[912, 631], [925, 630.5], [933, 630], [936.4, 633.2], [943, 633.4], [946.0, 625.79], [943.6, 625.87]],
     "kind": "floor",
-    "at": [944.3, 626.15],
-    "t": 268,
+    "at": [943.6, 625.87],
+    "t": 272,
     "with": "fire",
     "acts": ["arms round the knees, knees up", "hands in the lap, on the ground"]
    }
@@ -388,8 +388,8 @@
    "n": 23,
    "who": "Pono",
    "kind": "floor",
-   "at": [935.6, 626.4],
-   "t": 95,
+   "at": [937.6, 629.9],
+   "t": 149,
    "child": true,
    "acts": ["arms round the knees, knees up", "hands in the lap, on the ground"],
    "tall": 1.28

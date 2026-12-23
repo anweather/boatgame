@@ -188,7 +188,10 @@ function frame(now) {
   if (evening && !state.held) state.want = evening.hour(second);
   state.t += Math.max(-dt * 0.6, Math.min(dt * 0.6, state.want - state.t));
   state.gone = !evening ? null : state.held ? (state.heldAt ?? goneAt(evening.sets, state.t)) : evening.gone(second);
-  if (evening && !state.held && Math.floor(second) !== Math.floor(second - dt) && !$('panel').matches(':active')) $('hour').value = slid(state.want);
+  if (evening && !state.held && !(now - state.slidAt < 700) && document.activeElement !== $('hour')) {
+    state.slidAt = now;
+    $('hour').value = slid(state.want);
+  }
   const stood = shownAt(), low = state.sat ? (state.sat.doing === 'sit' ? 0.82 : state.sat.high + 0.76) : Eye;
   state.low += (low - state.low) * (1 - Math.exp(-dt * 7));
   const eye = state.held?.eye ?? [stood[0], stood[1] + state.low, stood[2]], way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
@@ -403,6 +406,7 @@ $('button').addEventListener('click', () => {
 });
 $('hour').addEventListener('input', (e) => {
   state.want = hourOf(Number(e.target.value));
+  e.target.blur();
   if (state.evening) return state.evening.turned(state.want, Date.now() / 1000);
   state.hourTurn++;
   kept('hour', e.target.value);

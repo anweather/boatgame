@@ -137,19 +137,19 @@ export function castOf(town, said, cast, looks) {
       }
       let later;
       if (c.evening) {
-        const e = c.evening, at = [], [ex, ez] = [e.at[0], e.at.at(-1)], eup = e.at.length > 2 ? e.at[1] : Math.max(town.heightAt(ex, ez), water) + 0.5;
+        const e = c.evening, at = [], [ex, ez] = [e.at[0], e.at.at(-1)], eup = e.at.length > 2 ? e.at[1] : Math.max(town.heightAt(ex, ez), water) + 0.15;
         let high = y;
         for (let k = 1; k < e.path.length; k++) {
           const [a, b] = [e.path[k - 1], e.path[k]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.5));
           for (let q = k > 1 ? 1 : 0; q <= n; q++) {
             const px = a[0] + ((b[0] - a[0]) * q) / n, pz = a[1] + ((b[1] - a[1]) * q) / n;
-            high = floorAt(px, pz, high, 0.5);
+            high = floorAt(px, pz, Math.max(town.heightAt(px, pz), water), 0.4);
             const held = body.held(px, high, pz);
             if (held.deep > 0.14) faults.push(`${hour} ${c.who ?? c.n} walks into something of an evening at ${px.toFixed(1)}, ${pz.toFixed(1)}`);
             at.push([held.deep > 0.02 ? held.x : px, high, held.deep > 0.02 ? held.z : pz]);
           }
         }
-        let ey = floorAt(ex, ez, eup), es;
+        let ey = floorAt(ex, ez, eup, 0.1), es;
         if (e.kind === 'sit') {
           const t = (e.t * Math.PI) / 180, under = floorAt(ex + Math.sin(t) * 0.42, ez + Math.cos(t) * 0.42, eup - 0.1, 0.05);
           es = eup - under > 0.15 && eup - under < 0.85 ? eup - under : 0.42;

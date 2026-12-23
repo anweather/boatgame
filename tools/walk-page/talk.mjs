@@ -9,12 +9,12 @@ import { townOf } from './route.mjs';
 const here = dirname(fileURLToPath(import.meta.url)), folder = join(here, 'build/talk'), tool = join(here, 'Talk/bin/Release/net8.0/walktalk.dll');
 if (process.argv.includes('--build') || !existsSync(tool)) execFileSync('dotnet', ['build', join(here, 'Talk'), '-c', 'Release', '-v', 'q', '--nologo'], { stdio: 'inherit' });
 mkdirSync(folder, { recursive: true });
-const aged = (own, look, folk) => (own ? { child: /boy|girl|child/.test(own), old: /^old|elder/.test(own) } : { child: look.child, old: look.old ?? /^old/.test(folk.builds[look.build]) });
+const aged = (own, look, folk) => (own ? { child: /boy|girl|child/.test(own.b), old: !!own.old } : { child: look.child, old: look.old ?? /^old/.test(folk.builds[look.build]) });
 const words = JSON.parse(readFileSync(join(here, 'Talk/words.json'), 'utf8')), places = JSON.parse(readFileSync(join(here, 'places.json'), 'utf8')).places, made = [];
 await Promise.all(places.map(async ({ key, folk: folkOf }) => {
   const town = await townOf(key);
   if (!town?.facts.life || !words[key]) return;
-  const { facts } = town, folk = looksOfFolk(folkOf), people = (hour) => facts.life[hour].map((p) => ({ n: p.n, k: p.k, at: p.at, ...aged(facts.who?.[p.n]?.b, folk.looks[p.l], folk) }));
+  const { facts } = town, folk = looksOfFolk(folkOf), people = (hour) => facts.life[hour].map((p) => ({ n: p.n, k: p.k, at: p.at, ...aged(facts.who?.[p.n], folk.looks[p.l], folk) }));
   writeFileSync(join(folder, `${key}.json`), JSON.stringify({ name: facts.name, names: facts.names, birds: facts.birds, noon: people('noon'), dusk: people('dusk'), ...(facts.sets ? { night: people('dusk') } : {}) }));
   made.push(key);
 }));

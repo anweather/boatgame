@@ -212,7 +212,7 @@
     {"name": "dock", "eye": [1342, 2.4, 874.6], "at": [1390, 4, 878]}
    ],
    "who": "home",
-   "bounces": 1.5,
+   "bounces": 0.3,
    "hums": {"who": 15, "every": 62, "long": 13, "from": 0.78}
   },
   {

@@ -41,7 +41,7 @@ function walked(d) {
 
 export class Villager {
   constructor(folk, p, i, who = null) {
-    const build = who ? folk.builds.findIndex((b) => b.name === who.b) : -1, look = build < 0 ? folk.looks[p.l] : { build, wears: who.w, child: folk.builds[build].child, old: /old-|elder/.test(who.b), own: true }, wears = [...look.wears], b = folk.builds[look.build];
+    const build = who ? folk.builds.findIndex((b) => b.name === who.b) : -1, look = build < 0 ? folk.looks[p.l] : { build, wears: who.w, child: folk.builds[build].child, old: !!who.old, own: true }, wears = [...look.wears], b = folk.builds[look.build];
     if (build >= 0) wears[5] = wears[6] = who.w[5];
     else if (look.own) {
       const kin = folk.looks.filter((l) => l.child === look.child && l.old === look.old), like = kin[Math.floor(unit(p.n, 33) * kin.length)];
