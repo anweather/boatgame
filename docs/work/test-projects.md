@@ -183,7 +183,10 @@ Each project builds alone (`dotnet build core/Tests.<Module>`, from no `bin` or 
   other projects running beside it on a loaded machine read 638 ms and failed, twice. Since T125 it counts instead (the
   user: the order and the work done, not a clock): the island maker's worker held until the test has seen the outlines,
   no island made on the asking thread, every island asked for a stand-in and none made or coarsened before them; then the
-  coarse island before the whole one. Its `NonParallelizable` keeps it alone only in its own project.
+  coarse island before the whole one. Its `NonParallelizable` keeps it alone only in its own project. Its wait for the
+  made island (120 s of the clock) is counted too since T109: the city is coarse and whole within the worker's first
+  `MostJobs` jobs, and the 540 s left only ends a worker that has hung. On 2026-12-23, 10 of 10 on a 4-core cloud machine
+  with five copies at once beside four busy loops (load 12 to 18): 29 to 39 s each against 14 s alone, 2 jobs begun every time.
 
 ## Merging with the integration line (now `develop`)
 
