@@ -47,7 +47,7 @@ public class SeaFoam : MonoBehaviour
         WindowId = Shader.PropertyToID("_Window"), MovedId = Shader.PropertyToID("_Moved"), FoamingId = Shader.PropertyToID("_Foaming"),
         SmallAtId = Shader.PropertyToID("_SmallAt"), StreakingId = Shader.PropertyToID("_Streaking"), DriftId = Shader.PropertyToID("_Drift"), FreshId = Shader.PropertyToID("_Fresh"),
         StreakAId = Shader.PropertyToID("_SeaStreakA"), StreakBId = Shader.PropertyToID("_SeaStreakB"), TexId = Shader.PropertyToID("_SeaFoamTex"), FoldId = Shader.PropertyToID("_SeaFoamFold"), RectId = Shader.PropertyToID("_SeaFoamRect"),
-        TornPrevId = Shader.PropertyToID("_TornPrev"), TornNextId = Shader.PropertyToID("_TornNext"), TornLaidId = Shader.PropertyToID("_TornLaid"), TornShortId = Shader.PropertyToID("_TornShort"), TornSpreadId = Shader.PropertyToID("_TornSpread"), TornId = Shader.PropertyToID("_FoamTorn");
+        TornPrevId = Shader.PropertyToID("_TornPrev"), TornNextId = Shader.PropertyToID("_TornNext"), TornLaidId = Shader.PropertyToID("_TornLaid"), TornNearId = Shader.PropertyToID("_TornNear"), TornShortId = Shader.PropertyToID("_TornShort"), TornSpreadId = Shader.PropertyToID("_TornSpread"), TornId = Shader.PropertyToID("_FoamTorn");
 
     public static SeaFoam Instance { get; private set; }
 
@@ -162,6 +162,7 @@ public class SeaFoam : MonoBehaviour
         {
             compute.SetVector(TornLaidId, FoamTorn.Laid(strength, dt));
             compute.SetVector(TornShortId, FoamTorn.Short);
+            compute.SetVector(TornNearId, FoamTorn.Near);
             compute.SetVector(TornSpreadId, FoamTorn.Spread(sea.weather.windToward, dt));
         }
         WetSand.BindSeaTextures(compute, step);

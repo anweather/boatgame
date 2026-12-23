@@ -379,6 +379,7 @@ public static class SeaInputs
         float torn = Number("torn", 0f);
         Global("_FoamTorn", FoamTorn.Shown(torn));
         Global("_TornLaid", FoamTorn.Laid(strength, dt));
+        Global("_TornNear", FoamTorn.Near);
         Global("_TornShort", FoamTorn.Short);
         if (torn > 0f) Global("_Fresh", FoamTorn.Fresh(dt), 0f, 0f, 0f);
         Global("_TornSpread", FoamTorn.Spread(weather.windToward, dt));

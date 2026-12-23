@@ -615,11 +615,12 @@ Shader "Boat/Sea"
                     float inside = saturate(min(edge.x, edge.y) * 12.0) * step(0.5, _SeaFoamRect.w);
                     float4 laidThere = SAMPLE_TEXTURE2D_LOD(_SeaFoamTex, sampler_LinearClamp, square, 0) * inside * (1.0 - glass);
                     float covered;
-                    half3 tornLight = SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night) + sun * 0.5 + flash;
+                    half3 tornLight = SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night) + sun * 0.5 * lerp(1.0, clamp(dot(n, light.direction) / max(light.direction.y, 0.15), 0.3, 1.5), 0.7) + flash;
                     color = lerp(color, TornFoam(still, laidThere, tornLight, color, covered), _FoamTorn.x);
                     float2 capDx = ddx(input.local.zw), capDy = ddy(input.local.zw);
-                    [branch] if (inside < 1.0) foam = lerp(foam, TornCaps(still, capDx, capDy, TornFarShare * FarWhiteCover(wind, 1.0 - smoothstep(0.05, 0.4, v.y))) * saturate(OnFarCrests(farCrest)) * (1.0 - glass), _FoamTorn.x);
-                    foam *= 1.0 - _FoamTorn.x * inside;
+                    float afar = max(1.0 - inside, TornCapsInside * smoothstep(TornCapsFrom, TornCapsWhole, input.surf.z));
+                    foam *= 1.0 - _FoamTorn.x;
+                    [branch] if (afar > 0.0) foam = max(foam, _FoamTorn.x * TornCaps(still, capDx, capDy, afar * _FoamTorn.y * FarWhiteCover(wind, 1.0 - smoothstep(0.05, 0.4, v.y))) * saturate(OnFarCrests(farCrest)) * (1.0 - glass));
                 }
                 float breakDepth = max(_SeaHs * 0.9, 0.35);
                 float breaking = saturate((breakDepth - depth) / breakDepth) * saturate(depth * 4.0);

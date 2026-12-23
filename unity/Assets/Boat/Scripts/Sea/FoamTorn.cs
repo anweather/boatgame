@@ -5,9 +5,9 @@ public static class FoamTorn
 {
     public const string Flag = "-foam-torn";
 
-    public static readonly float[] BreaksUnder = { 0.05f, 0.2f, 0.275f, 0.265f, 0.3f, 0.3f, 0.3f };
+    public static readonly float[] BreaksUnder = { -0.1f, 0.03f, 0.145f, 0.125f, 0.225f, 0.225f, 0.225f };
 
-    public const float LastsFor = 3f, FreshFor = 1.6f, NowFor = 0.4f, StainFor = 2.6f, AlongSpread = 0.8f, StainSpread = 1.6f, MostSpread = 0.2f, LongShare = 0.5f, ShortShare = 1.9f, ShortFrom = 30f, ShortWhole = 11f;
+    public const float LastsFor = 3f, FreshFor = 1.6f, NowFor = 0.4f, StainFor = 2.6f, AlongSpread = 0.8f, StainSpread = 1.6f, MostSpread = 0.2f, LongShare = 0.35f, ShortShare = 2.6f, NearMore = 0.06f, NearFull = 25f, NearGone = 100f, FarShare = 0.6f, ShortFrom = 30f, ShortWhole = 11f;
 
     public static float Strength(string[] args)
     {
@@ -23,6 +23,8 @@ public static class FoamTorn
 
     public static readonly Vector4 Short = new Vector4(LongShare, ShortShare, 2f * Mathf.PI / ShortFrom, 2f * Mathf.PI / ShortWhole);
 
+    public static readonly Vector4 Near = new Vector4(NearMore, NearFull, NearGone, 0f);
+
     public static float Fresh(float dt) => Left(dt, FreshFor);
 
     public static Vector4 Spread(Vector2 windToward, float dt)
@@ -31,5 +33,5 @@ public static class FoamTorn
         return new Vector4(way.x, way.y, Mathf.Min(AlongSpread * dt, MostSpread), Mathf.Min(StainSpread * dt, MostSpread));
     }
 
-    public static Vector4 Shown(float strength) => new Vector4(Mathf.Clamp01(strength), 0f, 0f, 0f);
+    public static Vector4 Shown(float strength) => new Vector4(Mathf.Clamp01(strength), FarShare, 0f, 0f);
 }
