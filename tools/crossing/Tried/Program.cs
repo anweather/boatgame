@@ -42,7 +42,7 @@ var readOne = typeof(Reached).GetMethod("One", Inner) ?? throw new Exception("Re
         while (!toTheEnd && left.Count > 0 && refused.all.Count == 0) one(left.Dequeue());
         if (refused.all.Count > 0 && !toTheEnd) return (null, refused.all.Select(r => $"{r.at} {r.what}").ToArray());
         reached.Run();
-        string text = new Writer(reached, refused).Whole(types.Select(t => t.type).ToArray());
+        string text = new Writer(reached, refused).Whole(types.Select(t => t.type).ToArray(), asked.Select(a => a.only.Length > 0 ? $"{a.type}:{string.Join(",", a.only)}" : a.type).ToArray());
         return (text, refused.all.Select(r => $"{r.at} {r.what}").ToArray());
     }
     catch (Exception e) { return (null, new[] { "the turner fell over: " + e.Message.Split('\n')[0] }); }

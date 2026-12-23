@@ -43,7 +43,7 @@ export async function serve(name, port = 8160, card = cards().find((c) => c.name
     tell();
     done();
   }));
-  watchFile(file, { interval: 100 }, (now, was) => { if (now.mtimeMs !== was.mtimeMs && existsSync(file)) { saved = now.mtimeMs; stays.stdin.write(`${file}\n`); } });
+  watchFile(file, { interval: 100 }, (now, was) => { if (now.mtimeMs !== was.mtimeMs && existsSync(file)) { saved = now.mtimeMs; stays.stdin.write(`${JSON.stringify({ read: [file] })}\n`); } });
   const server = createServer((q, r) => {
     const url = new URL(q.url, 'http://x');
     const says = (what, type = 'application/json') => r.writeHead(200, { 'content-type': type, 'cache-control': 'no-store', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'" }).end(what);

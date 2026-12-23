@@ -19,7 +19,7 @@ test('each door runs a tool that is there, and says what it shows and what it do
 
 test('every bench has a door', () => {
   const used = doors.flatMap(runsOf).flat().join(' ');
-  for (const bench of readdirSync(join(root, 'tools')).filter((f) => /-(bench|page)$/.test(f))) assert.ok(used.includes(`tools/${bench}/`) || bench === 'rule-page', `${bench} has no door in tools/see.mjs`);
+  for (const bench of readdirSync(join(root, 'tools')).filter((f) => /-(bench|page)$/.test(f))) assert.ok(used.includes(`tools/${bench}/`) || ['rule-page', 'walk-page'].includes(bench), `${bench} has no door in tools/see.mjs`);
 });
 
 test('a name alone finds its door, an unknown word none, and what is missing is said', () => {

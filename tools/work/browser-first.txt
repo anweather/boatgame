@@ -5,7 +5,7 @@ asks 11.2
 boatplan 20.6
 boats 25.2
 chart 4.2
-city 8.9
+city 9.4
 citykind 0.0
 citykindfaces 70.0
 far 55.4
@@ -26,7 +26,7 @@ meteor 28.4
 net 35.2
 patches 4.7
 paths 80.1
-people 32.9
+people 33.1
 planfaces 100.0
 player 46.6
 save 5.9
@@ -38,4 +38,4 @@ strike 14.2
 talk 24.2
 trade 100.0
 valleychem 0.0
-world 39.9
+world 40.8

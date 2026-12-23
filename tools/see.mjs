@@ -27,11 +27,10 @@ export const doors = [
       if (file) return { also: `${file} has no page of its own yet; whether it runs in the browser, and the lines that stop it:`, runs: [node('tools/crossing/crossing.mjs', file)] };
       return { cannot: `no rule ${name ?? ''}; on the page are: ${cards().map((c) => c.name).join(', ') || 'none yet'}. A new one: node tools/make/new-rule.mjs <Name> --in <Module>` };
     } },
-  { name: 'town', say: 'town <place>', shows: 'a town, a village or an isle to walk in with its people, their talk and its sounds, on a page: ' + places().map((p) => p.key).join(', '), not: 'the game\'s own shaders and controller, weather, boats under way, frame time',
+  { name: 'town', say: 'town <place>', shows: 'a town, a village or an isle to walk in with its people, their talk and its sounds, on a page run by the game\'s own files, their numbers on sliders: ' + places().map((p) => p.key).join(', '), not: 'the game\'s own shaders and controller, weather, boats under way, frame time',
     needs: [Net], is: (w) => places().some((p) => p.key === w), run: ([key, ...more]) => {
       if (!places().some((p) => p.key === key)) return { cannot: `no place ${key ?? ''}; there are: ${places().map((p) => p.key).join(', ')}` };
-      const made = existsSync(join(root, 'tools/walk-page/out', key));
-      return { also: `the page opens at http://127.0.0.1:8140/#${key}${made ? ' (made before; add --again to make it anew)' : ' once the place is made'}`, runs: [...(made && !more.includes('--again') ? [] : [node('tools/walk-page/make.mjs', '--build', '--only', key, ...(more.includes('--again') ? ['--again'] : []))]), node('tools/walk-page/standin/serve.mjs')] };
+      return [node('tools/walk-code/serve.mjs', key, ...more)];
     } },
   { name: 'sky', say: 'sky [--hour 11 --yaw 81 --pitch 20 ...]', shows: 'a picture of the sky by the game\'s own sky and cloud shaders, 20 s', not: 'the sea, land, glow round the sun, anything moving; a graphics card\'s cost',
     needs: [Net, Drawer], picture: 'sky.png', run: (more) => [node('tools/sky-bench/bench.mjs', 'draw', '--out', `${Out}/sky.png`, ...more)] },

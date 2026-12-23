@@ -6,10 +6,10 @@ document.title = card.name;
 document.querySelector('h1').textContent = card.name;
 document.querySelector('#see').textContent = card.see;
 
-const vector = (x, y, z) => { const v = game[`${card.name}_State$`].make().at; v.x = x; v.y = y; v.z = z; return v; };
+const vector = (x, y, z) => { const v = game[`${card.name}_State$`].fresh().at; v.x = x; v.y = y; v.z = z; return v; };
 
 function begin() {
-  seen = game[`${card.name}_Seen$`].make();
+  seen = game[`${card.name}_Seen$`].fresh();
   seen.who = vector(...Start);
   state = rule.Begin(vector(...Home));
 }
