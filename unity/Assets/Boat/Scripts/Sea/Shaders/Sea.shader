@@ -66,6 +66,8 @@ Shader "Boat/Sea"
 
             float4 _FireAt[4];
             float4 _FogLook;
+            float _FogDrifts;
+            static const float FogWaterShown = 0.35, FogWaterNear = 6.0, FogWaterFar = 28.0;
             half4 _FireColor;
 
             TEXTURE2D(_SeaDetail);
@@ -545,6 +547,7 @@ Shader "Boat/Sea"
                     light.direction.y) * (1.0 - 0.4 * max(squall, ruffle)), blue);
                 [branch] if (blue > 0.0) color *= lerp(1.0, BlueUnderDark(sky, SampleSH(half3(0, 1, 0)), light.direction.y), blueOpen);
                 [branch] if (blue > 0.0) sky = lerp(sky, BlueSky(sky, blueLight, light.direction.y), blue);
+                sky *= 1.0 - FogWaterShown * _FogDrifts * _FogLook.x * (1.0 - smoothstep(FogWaterNear, FogWaterFar, input.surf.z));
                 color = lerp(color, sky, mirrorShare);
                 float2 swellSlope = input.swell.xy;
                 float swellSteep = max(input.swellSteep, SwellFlattest);

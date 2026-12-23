@@ -8,7 +8,7 @@ public sealed class CloudNeeds
     public const int PlainCells = 512, PlainNear = 1, PlainWide = 9, GatheredCells = 512, GatheredNear = 1, GatheredWide = 4;
     const int PlainSamples = 2048, GatheredSamples = 2048, FieldTexels = 1024;
     const int Shape = CloudNoise.ShapeSize, Foot = CloudNoise.FootprintSize;
-    const float GatherScale = 0.2f, GatherShift = 7000f, GatherFat = 1.8f, GatherTall = 0.5f, Tower = 0.5f, Wobble = 1600f;
+    const float GatherScale = 0.2f, GatherShift = 7000f, GatherFat = 1.8f, GatherTall = 0.5f, SplitScale = 0.6f, SplitShift = 15000f, SplitShare = 0.5f, Tower = 0.5f, Wobble = 1600f;
     const int WobbleMip = 3;
 
     public readonly float span;
@@ -112,7 +112,8 @@ public sealed class CloudNeeds
     static (float need, float tall) FieldAt(byte[] footR, byte[] footG, float x, float z)
     {
         float r = Rounded(footR, x * GatherScale + GatherShift, z * GatherScale + GatherShift), g = Rounded(footG, x * GatherScale + GatherShift, z * GatherScale + GatherShift);
-        return ((1f - r) / ((0.8f + 0.4f * g) * GatherFat), GatherTall * (0.6f + 0.4f * g) * (1f + Mathf.Max(Swells(footG, x, z), -0.3f) * Tower));
+        float split = Rounded(footR, x * SplitScale + SplitShift, z * SplitScale + SplitShift), most = Mathf.Max(r, Mathf.Lerp(r, split, SplitShare));
+        return ((1f - most) / ((0.8f + 0.4f * g) * GatherFat), GatherTall * (0.6f + 0.4f * g) * (1f + Mathf.Max(Swells(footG, x, z), -0.3f) * Tower));
     }
 
     public static (float need, float tall) GatheredAt(byte[] footR, byte[] footG, float x, float z, Vector2 wobble)

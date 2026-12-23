@@ -76,6 +76,7 @@ public static class CommandLine
         new("-detail", "world", "unset: the saved detail"),
         new("-evening-light", "world", "off: the land's light late in the day as before (a number after it: the strength, 1 when none)", "#1644"),
         new("-fish-flick", "life", "off", "#1156"),
+        new("-fog-drifts", "sky", "off: the inside of a fog one flat grey, as before (a number after it: the strength from 0 to 1, 1 when none)", "#1518"),
         new("-foam-torn", "sea", "off: the foam as before (a number after it: the strength, 1 when none)", "#1518"),
         new("-fog-in", "sky", "unset: the weather's own"),
         new("-frame-watch", "measure", "off: no FRAME SLOW lines", "#1288"),

@@ -414,6 +414,8 @@ float3 SkyTinted(float3 d, float3 sun)
     return lerp(_SunColor.rgb, dot(_SunColor.rgb, Lum), _SunsetBlue.x * (1.0 - toward * toward));
 }
 
+#include "OpenSkies.hlsl"
+
 static const float3 HazeNeutral = float3(0.8, 0.86, 0.93);
 static const float HazeNeutralShare = 0.9, HazeNeutralTo = 0.16;
 
@@ -428,7 +430,10 @@ float3 Atmosphere(float3 d, float3 sun, float disc)
     float low = 1.0 - saturate(sun.y / SunLowFrom);
     float nu = saturate(dot(air, sun));
     col *= lerp(1.0, LowSunWarmth, low * nu * nu * nu * nu);
-    [branch] if (_Afterglow.x > 0.0) col = lerp(col, GlowSky(air, sun), GlowSkyShare());
+    float lowHere = _CloudFluff > 0.0 ? LowSunHere(sun) : 0.0, opened = 0.0;
+    [branch] if (lowHere > 0.0) opened = OpenHere(air.y);
+    col *= 1.0 + OpenLow * opened * lowHere;
+    [branch] if (_Afterglow.x > 0.0) col = lerp(col, GlowSky(air, sun) * (1.0 + OpenGlow * opened), GlowSkyShare());
     float edge = lerp(0.99955, SunLowEdge, low);
     float shape = smoothstep(edge, lerp(0.9998, SunLowEdge + 0.00004, low), dot(d, sun)) * disc;
     float3 high = _SunColor * through * 20.0 * lerp(1.0, SunLowBright, low);
@@ -977,7 +982,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float3 rimSeen = 0.0;
     int empty = EmptyBeforeStriding;
     float castSeen = 0.0, castTill = -1.0, floorKept = 0.0;
-    float3 lightLast = 0.0, rimLast = 0.0;
+    float3 roundFrom = 0.0, roundTo = 0.0, lightLast = 0.0, rimLast = 0.0;
     bool lit = false;
     CastKnown = _CloudFluff > 0.0;
     CastShareNow = 0.0;
@@ -1012,8 +1017,11 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
         [branch] if (CastKnown && t > castTill)
         {
             CastShareNow = CastShare(p.xz, CastWholeNow);
+            roundFrom = float3(DampRound, OpensHere, GreyRound);
+            roundTo = RoundOf(RegionAt(p.xz + d.xz * CastShareEvery, RoundMip));
             castTill = t + CastShareEvery;
         }
+        [branch] if (CastKnown) RoundIs(lerp(roundFrom, roundTo, saturate(1.0 - (castTill - t) / CastShareEvery)));
         [branch] if (air.room <= 0.0) air = BetweenHeaps(p, air);
         [branch] if (air.room > 0.0)
         {
@@ -1140,7 +1148,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             [branch] if (_CloudFluff > 0.0) l *= 1.0 + GatherTopLift * saturate(_CloudFluff) * saturate(local * 1.6 - 0.5) * smoothstep(0.25, 0.6, sun.y) * (1.0 - storm);
             [branch] if (cast > 0.0)
             {
-                float3 shade = dot(_AmbientTop, Luminance709) * lerp(CastDark, CastPale, (1.0 - CastRollDeep * CastRolls(p.xz + _CloudWind.xz + _CloudBy.xz)) / (1.0 + CastThins * castOd));
+                float3 shade = dot(_AmbientTop, Luminance709) * CastShade(p.xz + _CloudWind.xz + _CloudBy.xz, castOd);
                 l = lerp(l, dot(sunHere, Luminance709) * _CloudLight * exp(-castOd * CastThrough) * max(phase, 0.8) * CastBurn
                     * lerp(CastBurnLeast, 1.0, castWay) / max(_SunDim, 0.5) * lerp(1.0, CastBurnFar, smoothstep(CastBurnFrom, CastBurnTo, t)) + shade, cast);
             }
@@ -1156,11 +1164,13 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
                 silverIn = lerp(silverIn, form.high, floorHere);
             }
             [branch] if (_Afterglow.x > 0.0) l = GlowComesIn(l, GlowOnCloud(d, sun, p, t, shaded, highIn, storm, SeaOfCloudSeen()) + flash);
+            [branch] if (_Afterglow.x > 0.0 && _CloudFluff > 0.0 && !SeaOfCloudSeen()) l += BurningEdge(d, sun, p, t, castOd) * (1.0 - storm);
             [branch] if (Silver > 0.0)
             {
                 float3 moonlight = SunAt(p.y, sun) * _CloudLight * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y));
                 l = lerp(l, SilverCloud(mu, shaded, silverIn, dens, moonlight), Silver);
             }
+            [branch] if (_CloudFluff > 0.0) l *= 1.0 + HeapsLow * HeapsSplit() * LowSunHere(sun) * (1.0 - storm);
             castSeen = max(castSeen, cast);
             floorKept = max(floorKept, floorHere);
             [branch] if (farHeap)

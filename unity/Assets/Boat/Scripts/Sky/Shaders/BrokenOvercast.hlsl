@@ -14,14 +14,19 @@ static const float CastClears = 3.0, CastGathers = 1.2;
 static const float LandCapFrom = 0.12, LandCapGone = 0.3;
 static const float CastWall = 1.2, CastWedge = 3.5, CastBurnLeast = 0.5, CastRough = 1.6;
 static float CastHere = 0.0, CastWay = 0.0, CastOver = 0.0;
+static const float CastRoundFrom = 0.12, CastRoundFull = 0.24, GreyBent = 0.3, GreyRollDeep = 0.8;
+static const float3 GreyDark = float3(0.42, 0.48, 0.58), GreyPale = float3(2.6, 2.8, 3.1);
 
 float CastShare(float2 xz, out float whole)
 {
     whole = 0.0;
+    RoundIs(0.0);
     if (_CloudFluff <= 0.0) return 0.0;
-    float4 broad = RegionAt(xz, CastMip);
+    float4 broad = RegionAt(xz, CastMip), round = RegionAt(xz, RoundMip);
+    RoundIs(RoundOf(round));
     whole = smoothstep(CastFull, CastWhole, broad.a);
-    return saturate(_CloudFluff) * smoothstep(CastFrom, CastFull, broad.a) * (1.0 - smoothstep(0.02, 0.1, max(broad.b, broad.g)));
+    return saturate(_CloudFluff) * smoothstep(CastFrom, CastFull, broad.a) * smoothstep(CastRoundFrom, CastRoundFull, round.a)
+        * (1.0 - smoothstep(0.02, 0.1, max(round.b, round.g)));
 }
 
 float CastNoise(float2 xz, float slice)
@@ -37,13 +42,19 @@ float CastCover(float2 xz, float whole, out float way)
     return (CastTearAt + whole * 0.4 - tear) / CastTearSpan;
 }
 
-float CastRolls(float2 xz)
+float CastRolls(float2 xz, float grey)
 {
-    float2 bent = xz + (float2(CastNoise(xz / 12000.0, 0.11), CastNoise(xz / 12000.0, 0.87)) - 0.3) * float2(2600.0, 1900.0);
+    float2 bent = xz + (float2(CastNoise(xz / 12000.0, 0.11), CastNoise(xz / 12000.0, 0.87)) - 0.3) * float2(2600.0, 1900.0) * lerp(1.0, GreyBent, grey);
     bent = float2(bent.x + bent.y, bent.y - bent.x);
     float broad = FootprintsRound(bent * 0.5 + 9000.0, 24000.0).r, fine = CastNoise(bent / 12000.0, 0.57);
     float grain = CastNoise(bent / 5000.0, 0.35) * 0.6 + CastNoise(bent / 2000.0, 0.93) * 0.4 - 0.25;
-    return smoothstep(0.1, 0.75, broad * 0.65 + fine * 0.55 + grain * CastGrain);
+    return lerp(smoothstep(0.1, 0.75, broad * 0.65 + fine * 0.55 + grain * CastGrain), smoothstep(0.0, 1.0, broad * 0.75 + fine * 0.35 + grain * CastGrain), grey);
+}
+
+float3 CastShade(float2 xz, float od)
+{
+    float pale = (1.0 - lerp(CastRollDeep, GreyRollDeep, GreyRound) * CastRolls(xz, GreyRound)) / (1.0 + CastThins * od);
+    return lerp(lerp(CastDark, GreyDark, GreyRound), lerp(CastPale, GreyPale, GreyRound), pale);
 }
 
 #include "OvercastFloor.hlsl"
