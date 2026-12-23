@@ -1,0 +1,333 @@
+// The body that walks: a person 0.3 m wide and 1.7 m tall against the triangles that are drawn and the ground under them. It steps up what is no higher than a knee, stops at the edge of a drop taller than itself unless it jumps, is held off by anything between knee and crown, falls where nothing holds it, swims, climbs out on to a low edge, and is set back on the last ground it stood on if it ever drops out of the world. No drawing here, so that its tests can walk it.
+import { Unit } from './town.js';
+
+export const Wide = 0.3, Tall = 1.7, Eye = 1.6, Walk = 1.4, Run = 4, Knee = 0.46, Swims = 1.25;
+const Bin = 0.75, Part = 0.05, Falls = 12, Leaps = 4.1, Steep = 1.7, Climbs = 1.75, Hoists = 1.15, Dares = 2.2, Ahead = 0.24;
+
+export class Solid {
+  constructor(town) {
+    this.town = town;
+    this.across = town.facts.cell;
+    this.by = new Map();
+    this.wide = town.cells.filter((c) => !c.hour);
+    this.seen = new Uint32Array(0);
+    this.stamp = 0;
+  }
+
+  put(cell, laid) {
+    if (cell.solid) return;
+    const at = [];
+    for (const l of laid) {
+      const n = l.corners, u = new Uint16Array(l.bytes.buffer, l.bytes.byteOffset, n * 6), t = l.tri, [x, y, z] = l.from, v = new Float32Array(t.length * 3);
+      for (let i = 0; i < t.length; i++) {
+        const s = t[i] * 6;
+        v[i * 3] = x + u[s] * Unit;
+        v[i * 3 + 1] = y + u[s + 1] * Unit;
+        v[i * 3 + 2] = z + u[s + 2] * Unit;
+      }
+      at.push(v);
+    }
+    const count = at.reduce((n, v) => n + v.length, 0), all = new Float32Array(count), bins = new Map();
+    let o = 0;
+    for (const v of at) {
+      all.set(v, o);
+      o += v.length;
+    }
+    for (let t = 0; t < count; t += 9) {
+      if (thin(all, t)) continue;
+      const x0 = Math.floor(Math.min(all[t], all[t + 3], all[t + 6]) / Bin), x1 = Math.floor(Math.max(all[t], all[t + 3], all[t + 6]) / Bin), z0 = Math.floor(Math.min(all[t + 2], all[t + 5], all[t + 8]) / Bin), z1 = Math.floor(Math.max(all[t + 2], all[t + 5], all[t + 8]) / Bin);
+      for (let i = x0; i <= x1; i++)
+        for (let j = z0; j <= z1; j++) {
+          const key = i * 65536 + j;
+          let l = bins.get(key);
+          if (!l) bins.set(key, (l = []));
+          l.push(t);
+        }
+    }
+    cell.solid = { all, bins, seen: new Uint32Array(count / 9) };
+  }
+
+  ready(x, z) {
+    return this.near(x, z).every((c) => c.solid);
+  }
+
+  near(x, z, r = 1) {
+    return this.wide.filter((c) => c.lo[0] < x + r && c.hi[0] > x - r && c.lo[2] < z + r && c.hi[2] > z - r);
+  }
+
+  each(x, z, r, lo, hi, told) {
+    const stamp = ++this.stamp, i0 = Math.floor((x - r) / Bin), i1 = Math.floor((x + r) / Bin), j0 = Math.floor((z - r) / Bin), j1 = Math.floor((z + r) / Bin);
+    for (const c of this.near(x, z, r)) {
+      if (!c.solid) continue;
+      const { all, bins, seen } = c.solid;
+      for (let i = i0; i <= i1; i++)
+        for (let j = j0; j <= j1; j++) {
+          const l = bins.get(i * 65536 + j);
+          if (!l) continue;
+          for (const t of l) {
+            if (seen[t / 9] === stamp) continue;
+            seen[t / 9] = stamp;
+            if (Math.min(all[t + 1], all[t + 4], all[t + 7]) > hi || Math.max(all[t + 1], all[t + 4], all[t + 7]) < lo) continue;
+            told(all, t);
+          }
+        }
+    }
+  }
+
+  over(x, z, from, to) {
+    let best = -Infinity;
+    this.each(x, z, 0.01, from, to, (a, t) => {
+      const y = through(a, t, x, z);
+      if (y >= from && y <= to && y > best) best = y;
+    });
+    return best;
+  }
+
+  between(a, b) {
+    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], long = Math.hypot(d[0], d[2]), n = Math.max(1, Math.ceil(long / 0.5)), lo = Math.min(a[1], b[1]), hi = Math.max(a[1], b[1]);
+    let met = false;
+    for (let i = 0; i <= n && !met; i++) {
+      const u = i / n;
+      this.each(a[0] + d[0] * u, a[2] + d[2] * u, 0.26, lo, hi, (all, t) => (met ||= pierced(all, t, a, d)));
+    }
+    return met;
+  }
+
+  under(x, z, from, to) {
+    let best = Infinity;
+    this.each(x, z, 0.01, from, to, (a, t) => {
+      const y = through(a, t, x, z);
+      if (y >= from && y <= to && y < best) best = y;
+    });
+    return best;
+  }
+}
+
+function pierced(m, t, a, d) {
+  const e1x = m[t + 3] - m[t], e1y = m[t + 4] - m[t + 1], e1z = m[t + 5] - m[t + 2], e2x = m[t + 6] - m[t], e2y = m[t + 7] - m[t + 1], e2z = m[t + 8] - m[t + 2];
+  const px = d[1] * e2z - d[2] * e2y, py = d[2] * e2x - d[0] * e2z, pz = d[0] * e2y - d[1] * e2x, det = e1x * px + e1y * py + e1z * pz;
+  if (Math.abs(det) < 1e-9) return false;
+  const sx = a[0] - m[t], sy = a[1] - m[t + 1], sz = a[2] - m[t + 2], u = (sx * px + sy * py + sz * pz) / det;
+  if (u < 0 || u > 1) return false;
+  const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, v = (d[0] * qx + d[1] * qy + d[2] * qz) / det, k = (e2x * qx + e2y * qy + e2z * qz) / det;
+  return v >= 0 && u + v <= 1 && k > 0.02 && k < 0.98;
+}
+
+function thin(a, t) {
+  const ux = a[t + 3] - a[t], uy = a[t + 4] - a[t + 1], uz = a[t + 5] - a[t + 2], vx = a[t + 6] - a[t], vy = a[t + 7] - a[t + 1], vz = a[t + 8] - a[t + 2];
+  return (uy * vz - uz * vy) ** 2 + (uz * vx - ux * vz) ** 2 + (ux * vy - uy * vx) ** 2 < 1e-11;
+}
+
+function through(a, t, x, z) {
+  const x0 = a[t], z0 = a[t + 2], x1 = a[t + 3] - x0, z1 = a[t + 5] - z0, x2 = a[t + 6] - x0, z2 = a[t + 8] - z0, d = x1 * z2 - x2 * z1;
+  if (Math.abs(d) < 1e-7) return NaN;
+  const u = ((x - x0) * z2 - (z - z0) * x2) / d, v = ((z - z0) * x1 - (x - x0) * z1) / d;
+  if (u < -1e-4 || v < -1e-4 || u + v > 1.0001) return NaN;
+  return a[t + 1] + u * (a[t + 4] - a[t + 1]) + v * (a[t + 7] - a[t + 1]);
+}
+
+const near_ = [0, 0, 0];
+function nearest(a, t, px, py, pz) {
+  const ax = a[t], ay = a[t + 1], az = a[t + 2], abx = a[t + 3] - ax, aby = a[t + 4] - ay, abz = a[t + 5] - az, acx = a[t + 6] - ax, acy = a[t + 7] - ay, acz = a[t + 8] - az;
+  const apx = px - ax, apy = py - ay, apz = pz - az, d1 = abx * apx + aby * apy + abz * apz, d2 = acx * apx + acy * apy + acz * apz;
+  const set = (u, v) => {
+    near_[0] = ax + abx * u + acx * v;
+    near_[1] = ay + aby * u + acy * v;
+    near_[2] = az + abz * u + acz * v;
+  };
+  if (d1 <= 0 && d2 <= 0) return set(0, 0);
+  const bpx = apx - abx, bpy = apy - aby, bpz = apz - abz, d3 = abx * bpx + aby * bpy + abz * bpz, d4 = acx * bpx + acy * bpy + acz * bpz;
+  if (d3 >= 0 && d4 <= d3) return set(1, 0);
+  const vc = d1 * d4 - d3 * d2;
+  if (vc <= 0 && d1 >= 0 && d3 <= 0) return set(d1 / (d1 - d3), 0);
+  const cpx = apx - acx, cpy = apy - acy, cpz = apz - acz, d5 = abx * cpx + aby * cpy + abz * cpz, d6 = acx * cpx + acy * cpy + acz * cpz;
+  if (d6 >= 0 && d5 <= d6) return set(0, 1);
+  const vb = d5 * d2 - d1 * d6;
+  if (vb <= 0 && d2 >= 0 && d6 <= 0) return set(0, d2 / (d2 - d6));
+  const va = d3 * d6 - d5 * d4;
+  if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
+    const w = (d4 - d3) / (d4 - d3 + (d5 - d6));
+    return set(1 - w, w);
+  }
+  const s = 1 / (va + vb + vc);
+  set(vb * s, vc * s);
+}
+
+export class Body {
+  constructor(solid, water) {
+    this.solid = solid;
+    this.water = water;
+    this.at = [0, 0, 0];
+    this.up = 0;
+    this.stands = true;
+    this.swims = false;
+    this.kept = null;
+    this.home = null;
+  }
+
+  set(x, y, z) {
+    y ??= Math.max(this.ground(x, z), this.water) + 2.5;
+    const floor = this.floor(x, z, y + 1.2);
+    this.at = [x, Math.abs(floor - y) < 2.5 ? floor : y, z];
+    this.up = 0;
+    this.kept = [...this.at];
+    this.home ??= [...this.at];
+  }
+
+  ground(x, z) {
+    return this.solid.town.heightAt(x, z);
+  }
+
+  floor(x, z, most) {
+    let best = Math.max(this.ground(x, z) <= most ? this.ground(x, z) : -Infinity, this.solid.over(x, z, -60, most));
+    for (const [i, j] of [[0.09, 0], [-0.09, 0], [0, 0.09], [0, -0.09]]) best = Math.max(best, this.solid.over(x + i, z + j, best, most));
+    return best;
+  }
+
+  held(x, y, z) {
+    const r = Wide / 2;
+    let px = x, pz = z, deep = 0;
+    for (let turn = 0; turn < 4; turn++) {
+      let mx = 0, mz = 0, most = 0;
+      this.solid.each(px, pz, r, y + Knee, y + Tall, (a, t) => {
+        for (let h = Knee + r; h <= Tall - r + 0.01; h += 0.2) {
+          nearest(a, t, px, y + h, pz);
+          const dx = px - near_[0], dy = y + h - near_[1], dz = pz - near_[2], d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+          if (!(d < r)) continue;
+          const flat = Math.hypot(dx, dz), in_ = r - d;
+          if (in_ <= most) continue;
+          most = in_;
+          if (flat > 1e-5) {
+            const need = Math.sqrt(Math.max(r * r - dy * dy, 0)) - flat;
+            mx = (dx / flat) * need;
+            mz = (dz / flat) * need;
+          } else mx = mz = 0;
+        }
+      });
+      deep = most;
+      if (most < 0.002) break;
+      px += mx * 1.001;
+      pz += mz * 1.001;
+    }
+    return { x: px, z: pz, deep };
+  }
+
+  tried(x, z) {
+    const [ox, oy, oz] = this.at, stepped = this.stands || this.swims;
+    const to = this.held(x, oy, z);
+    if (to.deep > 0.02 || Math.hypot(to.x - ox, to.z - oz) > Part * 2.4) return false;
+    const floor = this.floor(to.x, to.z, oy + (stepped ? Knee : 0.12)), away = Math.hypot(to.x - ox, to.z - oz);
+    const ground = this.ground(to.x, to.z);
+    if (ground > oy + (stepped ? Knee : 0.12) || (away > 1e-4 && stepped && ground > floor - 0.02 && ground - this.ground(ox, oz) > Steep * away + 0.01 && ground > oy + 0.02)) return false;
+    if (this.stands && oy - Math.max(floor, floor < this.water - 0.2 ? this.water - 0.6 : floor) > Dares) return false;
+    if (floor > oy + 0.02) {
+      const roof = this.solid.under(to.x, to.z, floor + 0.5, floor + Tall - 0.12);
+      if (roof < Infinity) return false;
+      const high = this.held(to.x, floor, to.z);
+      if (high.deep > 0.02) return false;
+    }
+    this.at[0] = to.x;
+    this.at[2] = to.z;
+    if (this.stands && floor > oy - Knee && floor > -Infinity) this.at[1] = floor;
+    else if (floor > oy) this.at[1] = floor;
+    return true;
+  }
+
+  mounts(dx, dz) {
+    if (!this.stands) return false;
+    const far = Math.hypot(dx, dz), [ox, oy, oz] = this.at, x = ox + (dx / far) * Ahead, z = oz + (dz / far) * Ahead, floor = this.floor(x, z, oy + Knee);
+    if (floor < oy + 0.05 || this.ground(x, z) > floor - 0.02) return false;
+    const to = this.held(ox + dx, floor, oz + dz);
+    if (to.deep > 0.02 || Math.hypot(to.x - ox, to.z - oz) > Part * 2.4 || this.solid.under(to.x, to.z, floor + 0.5, floor + Tall - 0.12) < Infinity) return false;
+    this.at = [to.x, floor, to.z];
+    this.lifted = floor;
+    return true;
+  }
+
+  move(dx, dz) {
+    const far = Math.hypot(dx, dz), parts = Math.max(1, Math.ceil(far / Part)), sx = dx / parts, sz = dz / parts;
+    let stopped = 0;
+    for (let i = 0; i < parts; i++) {
+      const [x, , z] = this.at;
+      if (this.tried(x + sx, z + sz) || this.mounts(sx, sz)) continue;
+      if (this.tried(x + sx, z) || this.tried(x, z + sz)) continue;
+      const a = 0.7071;
+      if (this.tried(x + (sx - sz) * a * 0.7, z + (sz + sx) * a * 0.7) || this.tried(x + (sx + sz) * a * 0.7, z + (sz - sx) * a * 0.7)) continue;
+      stopped++;
+    }
+    return stopped < parts;
+  }
+
+  climbs(dx, dz, most = this.water + Climbs) {
+    const far = Math.hypot(dx, dz);
+    if (far < 1e-6) return false;
+    const [x, y, z] = this.at;
+    for (const ahead of [0.3, 0.45, 0.65]) {
+      const tx = x + (dx / far) * ahead, tz = z + (dz / far) * ahead, floor = this.floor(tx, tz, most);
+      if (floor < y + (this.swims ? 0.1 : Knee) || this.held(tx, floor, tz).deep > 0.03) continue;
+      if (this.solid.under(tx, tz, floor + 0.5, floor + Tall - 0.1) < Infinity) continue;
+      this.at = [tx, floor, tz];
+      this.up = 0;
+      this.swims = false;
+      this.stands = true;
+      return true;
+    }
+    return false;
+  }
+
+  step(dt, dx, dz, leaps) {
+    const swam = this.swims;
+    if (dx || dz) {
+      const went = this.move(dx * (swam ? 0.7 : 1), dz * (swam ? 0.7 : 1));
+      if (swam && (!went || leaps)) this.climbs(dx, dz);
+      else if (!swam && !this.stands && this.up > 0 && !went) this.climbs(dx, dz, this.leapt + Hoists);
+    }
+    const [x, y, z] = this.at;
+    const far = Math.hypot(dx, dz), propped = this.stands && this.lifted === y && (!far || this.floor(x + (dx / far) * Ahead, z + (dz / far) * Ahead, y + 0.05) > y - 0.03), floor = propped ? y : this.floor(x, z, y + 0.1), wet = this.water - Swims;
+    if (leaps && this.stands && !this.swims) {
+      this.up = Leaps;
+      this.leapt = y;
+      this.stands = false;
+    }
+    if (floor < wet && y <= wet + 0.02) {
+      this.swims = true;
+      this.stands = false;
+      this.up = 0;
+      this.at[1] += (wet - y) * Math.min(1, dt * 4);
+    } else if (this.stands && y - floor < Knee && floor > -Infinity) {
+      this.at[1] = floor;
+      this.swims = false;
+    } else {
+      this.stands = this.swims = false;
+      this.up -= Falls * dt;
+      let to = y + this.up * dt;
+      if (this.up > 0) {
+        const roof = this.solid.under(x, z, y + Knee, y + Tall + this.up * dt);
+        if (roof < Infinity) {
+          this.up = 0;
+          to = y;
+        }
+      }
+      const land = this.up <= 0 ? this.floor(x, z, y + 0.1) : -Infinity;
+      if (to <= land) {
+        to = land;
+        this.up = 0;
+        this.stands = true;
+      }
+      this.at[1] = to;
+      if (to < wet && floor < wet) {
+        this.up *= 0.8;
+        this.swims = to < wet;
+      }
+    }
+    if (this.stands) this.kept = [...this.at];
+    if (!Number.isFinite(this.at[0] + this.at[1] + this.at[2]) || this.at[1] < this.water - 8) this.back(this.kept ?? this.home);
+  }
+
+  back(to = this.home) {
+    this.at = [...to];
+    this.up = 0;
+    this.stands = true;
+    this.swims = false;
+  }
+}

@@ -1,0 +1,254 @@
+// The people who live in a town, alive: where each is and what they do at any second is worked out from the clock alone (facts.life, made by ways.mjs), so that friends see the same people at the same corner with nothing sent; time goes in beats of six seconds, in each of which everybody in a circle does something else, one of them speaks and the rest look there. On top of that, and for these eyes only, they make way: they see somebody coming, step to the side that is free or wait, look at whoever comes near, and nobody is walked through.
+import { Figure, RunStride, SeatHigh, Stride } from './people.js';
+import { turnTo } from './friends.js';
+
+const Beat = 6, Changes = 0.5, Near = 24, Body_ = 0.42;
+const Dyes = [[153, 60, 42], [51, 80, 115], [92, 99, 69], [178, 128, 56], [102, 115, 87], [120, 78, 56], [142, 108, 62], [84, 62, 104]];
+const Acts = {
+  stand: ['standing easy', 'listening, standing', 'a cup in the hand, standing', 'hands on the hips, standing', 'eating, standing', 'standing easy', 'shading the eyes, standing', 'drinking, standing', 'nodding, standing'],
+  keep: ['beckoning, standing', 'hands on the hips, standing', 'pointing the way, standing', 'standing easy', 'listening, standing'],
+  sit: ['hands on the knees, on a seat', 'eating, on a seat', 'drinking, on a seat', 'chin in hand, on a seat', 'elbows on the knees', 'whittling, on a seat', 'hands in the lap, on a seat', 'a cup in the hand, on a seat', 'nodding, on a seat'],
+  floor: ['hands in the lap, on the ground', 'eating, on the ground', 'drinking, on the ground', 'arms round the knees, knees up'],
+  squat: ['hands on the knees, on the heels', 'digging, on the heels', 'filling a gourd, on the heels', 'rubbing the hands, on the heels'],
+  work: ['sweeping', 'hammering', 'filling a gourd, on the heels', 'digging, on the heels'],
+  play: ['hopping', 'clapping, standing', 'cheering, standing', 'standing easy', 'hands on the hips, standing', 'listening, standing'],
+  swim: ['treading water'],
+};
+const Speech = { stand: ['talking, standing', 'talking, standing', 'shrugging, standing', 'telling them no, standing', 'pointing the way, standing'], sit: ['talking, on a seat', 'talking, on a seat', 'shrugging, on a seat', 'telling them no, on a seat'], floor: ['talking, on the ground'] };
+const Kinds = ['stand', 'sit', 'floor', 'squat', 'work', 'play', 'swim', 'keep', 'walk', 'carry', 'run'];
+
+export function unit(a, b, c = 0) {
+  let h = Math.imul(a + 1, 374761393) ^ Math.imul(b + 7, 668265263) ^ Math.imul(c + 13, 2147483647 / 3);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+export class Villager {
+  constructor(folk, p, i) {
+    const look = folk.looks[p.l], wears = [...look.wears], b = folk.builds[look.build];
+    wears[5] = wears[6] = p.d ?? Dyes[Math.floor(unit(p.n, 3) * Dyes.length)];
+    if (p.d && wears[2]) wears[2] = p.d;
+    this.kind = Kinds[p.k];
+    this.child = b.child;
+    this.figure = new Figure(folk, look.build, wears, { hat: !b.child && unit(p.n, 4) < 0.3 && this.kind !== 'carry', size: 0.95 + 0.1 * unit(p.n, 5) });
+    Object.assign(this, { p, i, n: p.n, stands: p.at, turn: p.t, circle: p.c ?? -1 - i, off: [0, 0], push: [0, 0], behind: 0, glance: 0, seen: -99 });
+    this.figure.floats = this.kind === 'swim';
+    if (p.p) this.path(p.p);
+  }
+
+  path(d) {
+    const n = d.length / 3, at = [];
+    for (let i = 0; i < n; i++) at.push([0, 1, 2].map((c) => d[i * 3 + c] / 100 + (i ? at[i - 1][c] : 0)));
+    this.way = [...at, at[0]];
+    this.along = [0];
+    for (let i = 1; i < this.way.length; i++) this.along.push(this.along[i - 1] + Math.hypot(this.way[i][0] - this.way[i - 1][0], this.way[i][2] - this.way[i - 1][2]));
+    this.long = this.along.at(-1);
+    this.pace = this.kind === 'run' ? 2.7 : (this.child ? 0.95 : 0.9) + 0.35 * unit(this.n, 6);
+    this.act = this.kind === 'run' ? 'chasing' : this.kind === 'carry' ? (unit(this.n, 7) < 0.55 ? 'a jar on the head, going' : 'carrying a basket') : 'walking';
+    this.from = unit(this.n, 8) * this.long * 0.2;
+  }
+
+  spot(gone) {
+    const s = ((gone % this.long) + this.long) % this.long, a = this.along;
+    let lo = 0, hi = a.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (a[mid] <= s) lo = mid;
+      else hi = mid;
+    }
+    const p = this.way[lo], q = this.way[hi], u = (s - a[lo]) / Math.max(1e-6, a[hi] - a[lo]);
+    return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, p[2] + (q[2] - p[2]) * u];
+  }
+
+  at(clock) {
+    return this.way ? this.spot(this.from + (clock - this.behind) * this.pace) : this.stands;
+  }
+}
+
+export class Life {
+  constructor(folk, town, body) {
+    this.folk = folk;
+    this.body = body;
+    this.water = town.facts.water;
+    this.by = {};
+    for (const hour of ['noon', 'dusk']) {
+      const all = (town.facts.life?.[hour] ?? []).map((p, i) => new Villager(folk, p, i)), circles = new Map();
+      for (const v of all) {
+        if (v.way) continue;
+        if (!circles.has(v.circle)) circles.set(v.circle, []);
+        circles.get(v.circle).push(v);
+      }
+      for (const [c, list] of circles) list.forEach((v, k) => Object.assign(v, { round: list, place: k, beatOff: unit(Math.abs(c), 9) * Beat }));
+      this.by[hour] = all;
+    }
+    this.all = [];
+  }
+
+  does(v, beat) {
+    const c = Math.abs(v.circle) * 2 + (v.circle < 0 ? 1 : 0), speaks = v.round.length > 1 && !v.child && Math.floor(unit(c, beat, 1) * v.round.length) === v.place, said = speaks && Speech[v.kind === 'keep' ? 'stand' : v.kind];
+    if (said) return { name: said[Math.floor(unit(c, beat, 2) * said.length)], speaks: true };
+    const list = Acts[v.kind], slow = v.kind === 'work' || v.kind === 'squat' ? Math.floor(beat / 5) : v.kind === 'floor' ? Math.floor(beat / 3) : beat - (unit(v.n, beat, 5) < 0.45 ? 1 : 0);
+    return { name: list[(Math.floor(unit(c, slow, 3) * list.length) + v.place * (list.length > 5 ? 2 : 1)) % list.length], speaks: false };
+  }
+
+  hour(name, eye, seconds) {
+    if (this.now !== name) {
+      const first = this.now === undefined;
+      this.now = name;
+      this.since = seconds;
+      if (first) return void (this.all = [...this.by[name]]);
+    }
+    if (this.settled === name) return;
+    const waits = seconds - this.since, want = new Set(this.by[name]), have = new Set(this.all), far = (v) => {
+      const a = v.figure.at[0] || v.figure.at[2] ? v.figure.at : v.stands;
+      return Math.hypot(a[0] - eye[0], a[2] - eye[2]);
+    };
+    const unseen = (v) => far(v) > 45 || (!v.figure.inView && far(v) > 5) || (waits > 9 && far(v) > 14) || waits > 25;
+    this.all = this.all.filter((v) => want.has(v) || !unseen(v));
+    for (const v of this.by[name]) if (!have.has(v) && (this.sees ? !this.sees(v.stands) || far(v) > 45 || (waits > 9 && far(v) > 14) || waits > 25 : true)) this.all.push(v);
+    if (this.all.length === this.by[name].length && this.all.every((v) => want.has(v))) this.settled = name;
+  }
+
+  step(dt, clock, eye, comers, reach) {
+    const out = [];
+    for (const v of this.all) {
+      const b = v.at(clock), d = Math.hypot(b[0] - eye[0], b[2] - eye[2]);
+      if (d > reach) continue;
+      if (d < Near) this.makesWay(v, b, dt, clock, comers);
+      else {
+        v.off = [v.off[0] * Math.exp(-dt), v.off[1] * Math.exp(-dt)];
+        v.behind = v.behind > 0.01 ? v.behind * Math.exp(-dt * 0.1) : 0;
+      }
+      this.laid(v, dt, clock, eye, comers);
+      out.push(v.figure);
+    }
+    return out;
+  }
+
+  free(x, y, z) {
+    const h = this.body.held(x, y, z);
+    if (h.deep > 0.05 || Math.hypot(h.x - x, h.z - z) > 0.06) return false;
+    const f = this.body.floor(x, z, y + 0.4);
+    return Math.abs(f - y) < 0.4 && f > this.water;
+  }
+
+  makesWay(v, base, dt, clock, comers) {
+    if (v.kind === 'swim') return;
+    const ahead = v.way ? v.at(clock + 0.5) : base, hx = ahead[0] - base[0], hz = ahead[2] - base[2], hl = Math.hypot(hx, hz) || 1, ux = v.way ? hx / hl : Math.sin(v.turn), uz = v.way ? hz / hl : Math.cos(v.turn), px = base[0] + v.off[0], pz = base[2] + v.off[1];
+    let wx = 0, wz = 0, waits = false;
+    const others = v.way ? [...comers, ...this.near(v, px, pz)] : comers;
+    for (const c of others) {
+      const dx = px - c.at[0], dz = pz - c.at[2], d = Math.hypot(dx, dz);
+      if (d > 4.2 || Math.abs(base[1] - c.at[1]) > 1.6) continue;
+      const vx = (v.way ? ux * v.pace : 0) - c.vel[0], vz = (v.way ? uz * v.pace : 0) - c.vel[2], sp = vx * vx + vz * vz, soon = sp > 0.04 ? Math.max(0, Math.min(2.4, -(dx * vx + dz * vz) / sp)) : 0, mx = dx + vx * soon, mz = dz + vz * soon, miss = Math.hypot(mx, mz), need = v.way ? 0.85 : c.person ? 0 : 0.7;
+      if (miss > need) continue;
+      const right = v.side ?? (v.side = Math.abs(mx * uz - mz * ux) > 0.12 ? Math.sign(mx * uz - mz * ux) : c.person ? 1 : v.n % 2 ? 1 : -1), much = (need - miss) + 0.15;
+      wx += uz * right * much;
+      wz += -ux * right * much;
+      v.clears = clock + 0.8;
+      if (v.way && d < 1.15 && dx * ux + dz * uz < -0.35) waits = !c.person || v.i > c.person.i;
+    }
+    if (clock > (v.clears ?? 0)) v.side = undefined;
+    if (v.kind === 'sit' || v.kind === 'floor' || v.kind === 'squat' || v.kind === 'work') wx = wz = 0;
+    let tx = clock > (v.clears ?? 0) ? 0 : v.off[0] + wx, tz = clock > (v.clears ?? 0) ? 0 : v.off[1] + wz;
+    const l = Math.hypot(tx, tz), most = v.way ? 1.1 : 0.8;
+    if (l > most) [tx, tz] = [(tx / l) * most, (tz / l) * most];
+    const go = Math.min(1, (v.way ? 1.1 : 0.9) * dt / Math.max(0.02, Math.hypot(tx - v.off[0], tz - v.off[1]))), nx = v.off[0] + (tx - v.off[0]) * Math.min(go, dt * 3.5), nz = v.off[1] + (tz - v.off[1]) * Math.min(go, dt * 3.5);
+    if (Math.hypot(nx - v.off[0], nz - v.off[1]) > 1e-4) {
+      if (this.free(base[0] + nx, base[1], base[2] + nz)) v.off = [nx, nz];
+      else if (wx || wz) {
+        v.side = v.side ? -v.side : undefined;
+        waits = !!v.way;
+      } else v.off = [v.off[0] * Math.exp(-dt * 2), v.off[1] * Math.exp(-dt * 2)];
+    }
+    if (!v.way) return;
+    v.slow = (v.slow ?? 0) + ((waits ? 1 : 0) - (v.slow ?? 0)) * (1 - Math.exp(-dt * 7));
+    v.behind += dt * v.slow;
+    if (!waits && v.behind > 0) v.behind = Math.max(0, v.behind - dt * 0.18);
+  }
+
+  near(v, x, z) {
+    const out = [];
+    for (const o of this.all) {
+      if (o === v || !o.last || Math.abs(o.last[0] - x) > 3 || Math.abs(o.last[2] - z) > 3) continue;
+      out.push({ at: o.last, vel: o.vel ?? [0, 0, 0], person: o });
+    }
+    return out;
+  }
+
+  laid(v, dt, clock, eye, comers) {
+    const f = v.figure, acts = this.folk.act, base = v.at(clock), at = [base[0] + v.off[0], base[1], base[2] + v.off[1]], was = v.last, step = was ? Math.hypot(at[0] - was[0], at[2] - was[2]) : 0, jump = step > 1.5;
+    if (was && Math.abs(at[1] - was[1]) < 1.5) at[1] = was[1] + (at[1] - was[1]) * (1 - Math.exp(-dt * 11));
+    v.vel = was && !jump && dt > 0 ? [(at[0] - was[0]) / dt, 0, (at[2] - was[2]) / dt] : [0, 0, 0];
+    const pace = was && !jump ? step / Math.max(dt, 1e-3) : 0;
+    v.moving = (v.moving ?? pace) + (pace - (v.moving ?? pace)) * (1 - Math.exp(-dt * 9));
+    v.last = at;
+    f.at = at;
+    let look = null;
+    if (v.way || v.moving > 0.25) {
+      const goes = v.moving > 0.2, name = goes ? v.act ?? 'walking' : v.act === 'a jar on the head, going' ? 'a jar on the head, standing' : v.act === 'carrying a basket' ? 'carrying a basket' : 'standing easy', one = acts[name], share = f.frame.share * f.size;
+      if (goes && step > 1e-4 && !jump) {
+        const heading = Math.atan2(v.vel[0], v.vel[2]), off = turnTo(f.yaw, heading), back = !v.way && Math.abs(off) > 2;
+        v.phase = (v.phase ?? unit(v.n, 11)) + ((back ? -1 : 1) * step) / ((name === 'chasing' ? RunStride : Stride) * share);
+        f.yaw += turnTo(f.yaw, back ? heading + Math.PI : heading) * (was ? 1 - Math.exp(-dt * 8) : 1);
+      }
+      f.does(name, (v.phase ?? 0) * one.seconds);
+      if (one.posture === 'Go') f.time = (v.phase ?? 0) * one.seconds;
+      else f.time += dt;
+    } else {
+      const t = clock + v.beatOff, beat = Math.floor(t / Beat), into = t - beat * Beat;
+      if (v.beat !== beat) {
+        const first = v.beat === undefined, now = this.does(v, beat);
+        v.beat = beat;
+        v.speaks = now.speaks;
+        f.does(now.name, acts[now.name].loops ? unit(v.n, 12) * 5 + clock % 60 : 0, v.p.s ?? SeatHigh);
+        if (first) Object.assign(f, { share: 1, yaw: v.turn });
+        else if (acts[now.name].i !== f.now) f.share = 0;
+      }
+      f.time += dt;
+      const speaker = v.round.find((o) => o.speaks);
+      if (speaker && speaker !== v) look = speaker.figure.head;
+      else if (speaker === v) look = v.round[(v.place + 1 + (into > 3 ? 1 : 0)) % v.round.length]?.figure.head;
+      if (look === f.head) look = null;
+      if (v.kind !== 'sit' && v.kind !== 'floor') f.yaw += turnTo(f.yaw, v.turn) * (1 - Math.exp(-dt * 3));
+    }
+    const comer = comers.find((c) => Math.hypot(c.at[0] - at[0], c.at[2] - at[2]) < 3.4 && Math.abs(c.at[1] - at[1]) < 2);
+    if (comer && clock - v.seen > 14) {
+      v.seen = clock;
+      v.glance = 1.6 + unit(v.n, Math.floor(clock), 6) * 1.8;
+    }
+    if (comer && v.glance > 0) look = [comer.at[0], comer.at[1] + 1.55, comer.at[2]];
+    v.glance -= dt;
+    let yaw = 0, pitch = 0;
+    if (look && f.head) {
+      const dx = look[0] - f.head[0], dy = look[1] - f.head[1], dz = look[2] - f.head[2];
+      yaw = turnTo(f.yaw, Math.atan2(dx, dz));
+      pitch = Math.max(-0.5, Math.min(0.5, Math.atan2(dy, Math.hypot(dx, dz))));
+      if (Math.abs(yaw) > 1.9) yaw = pitch = 0;
+      yaw = Math.max(-1.15, Math.min(1.15, yaw));
+    }
+    const ease = 1 - Math.exp(-dt * 6);
+    f.headYaw += (yaw - f.headYaw) * ease;
+    f.headPitch += (pitch - f.headPitch) * ease;
+    if (f.share < 1) {
+      f.wasTime += dt;
+      f.share = Math.min(1, f.share + dt / Changes);
+    }
+    const one = this.folk.acts[f.now];
+    f.things = one.thing + one.other * 16;
+  }
+
+  keepsOff(at) {
+    let x = 0, z = 0;
+    for (const v of this.all) {
+      const o = v.last;
+      if (!o || Math.abs(o[1] - at[1]) > 1.4 || v.kind === 'swim') continue;
+      const dx = at[0] - o[0], dz = at[2] - o[2], d = Math.hypot(dx, dz);
+      if (d >= Body_ || d < 1e-4) continue;
+      x += (dx / d) * (Body_ - d);
+      z += (dz / d) * (Body_ - d);
+    }
+    return x || z ? [x, z] : null;
+  }
+}
+

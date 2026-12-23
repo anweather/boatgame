@@ -1,0 +1,107 @@
+{
+ "title": "Walk in the towns",
+ "said": "Towns from a game about boats, still being made. Choose one and walk in it.",
+ "people": 2,
+ "places": [
+  {
+   "key": "cap-landing",
+   "name": "The Town in the Caps",
+   "line": "Mushroom gatherers live here, under caps as broad as a village green.",
+   "parts": 4,
+   "later": 5,
+   "sound": true,
+   "bytes": 7898466,
+   "picture": "cap-landing.jpg"
+  },
+  {
+   "key": "cone-landing",
+   "name": "The Smoking Mountain",
+   "line": "Glass-blowers and fire-keepers live here, on the terraces under a burning crater.",
+   "parts": 2,
+   "later": 3,
+   "sound": false,
+   "bytes": 3990042,
+   "picture": "cone-landing.jpg"
+  },
+  {
+   "key": "stilt-quarter",
+   "name": "The Town on Stilts",
+   "line": "Fishers and boat builders live here, above the tide in the mangroves.",
+   "parts": 4,
+   "later": 4,
+   "sound": false,
+   "bytes": 7476024,
+   "picture": "stilt-quarter.jpg"
+  },
+  {
+   "key": "hulk-landing",
+   "name": "The Lashed Ships",
+   "line": "Ropemakers and salvagers live here, in old ships tied side by side.",
+   "parts": 3,
+   "later": 3,
+   "sound": false,
+   "bytes": 4984600,
+   "picture": "hulk-landing.jpg"
+  },
+  {
+   "key": "home-village",
+   "name": "The Home Village",
+   "line": "Fishers, weavers and their children live here, under the palms where every voyage begins.",
+   "parts": 2,
+   "later": 1,
+   "sound": false,
+   "bytes": 2784754,
+   "picture": "home-village.jpg"
+  },
+  {
+   "key": "rookery-landing",
+   "name": "The Cliff of Birds",
+   "line": "Egg gatherers and climbers live here, on ledges they share with the sea birds.",
+   "parts": 3,
+   "later": 3,
+   "sound": false,
+   "bytes": 4669328,
+   "picture": "rookery-landing.jpg"
+  },
+  {
+   "key": "giant-landing",
+   "name": "The Giant's Back",
+   "line": "Scale carvers live here, on a sleeping giant that breathes.",
+   "parts": 3,
+   "later": 3,
+   "sound": false,
+   "bytes": 4682892,
+   "picture": "giant-landing.jpg"
+  },
+  {
+   "key": "chalk-quarter",
+   "name": "The Chalk City",
+   "line": "Shepherds, wool weavers and shipwrights live here, under a white horse cut in the hill.",
+   "parts": 3,
+   "later": 3,
+   "sound": false,
+   "bytes": 4463216,
+   "picture": "chalk-quarter.jpg"
+  },
+  {
+   "key": "salt-quarter",
+   "name": "The White Salt City",
+   "line": "Salt rakers and brine keepers live here, in cool white houses over a pink still water.",
+   "parts": 2,
+   "later": 2,
+   "sound": false,
+   "bytes": 2288044,
+   "picture": "salt-quarter.jpg"
+  },
+  {
+   "key": "bone-landing",
+   "name": "The City of Bone",
+   "line": "Whale hunters and bone carvers live here, in houses hung on the ribs of whales.",
+   "parts": 3,
+   "later": 3,
+   "sound": false,
+   "bytes": 5225256,
+   "picture": "bone-landing.jpg"
+  }
+ ]
+}
