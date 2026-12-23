@@ -42,14 +42,17 @@ The turner says the file and the line and changes nothing. It knows most of C# 9
 
 | Refused | Write |
 |---|---|
-| a virtual or abstract method, a record, a generic type or method of one's own | an interface, a delegate, a plain class |
+| a record; .NET's own methods in other words (`ToString`, `Equals`); a name used again by a class built on another | a plain class; another name |
+| a generic whose empty value is told (`default`, a field, a new row) and that is given both numbers and things; a generic's own static for two kinds | one generic a kind |
 | `object`, `is SomeType`, `as`, `typeof`, reflection | the type itself, or an enum that says which |
 | `decimal`, a `checked` sum, sums of numbers that may be missing (`int? + 1`) | `float`, `int`, `long`; `is { } v` first |
 | Linq, but for `Any`, `Max`, `OrderBy`, `ThenBy`, `Take`, `ToList` on lists | a `foreach` |
 | a number written to a format (`{v:0.0}`), `float` as words | words are the caller's |
-| `T[,]`, `stackalloc`, `Span`, `async`, `yield`, `try` | a plain array; nothing |
+| `T[,]`, `stackalloc`, `Span`, `async`, `yield`, `catch` | a plain array; nothing |
 | a list or table compared or keyed by floats or by one's own type | keys of whole numbers, strings, or a pair of them |
 | files, `Resources`, `Debug`, the clock | the caller reads, and hands over what was read |
+
+Threads are not refused: `LowWork.For`, `LowWork.Run` and `Task.Run` do the work at once, a `lock` is walked through.
 
 To teach it a new thing: `tools/walk-code/Turner/`, and a corner of it in `Same/Learnt.cs`.
 

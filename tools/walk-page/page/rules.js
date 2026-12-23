@@ -6,7 +6,7 @@ const $rem=(a,b)=>(b===0?$throw('DivideByZeroException'):(a % b)|0);
 const $at=(a,i)=>(i>=0&&i<a.length?a[i]:$throw('ArgumentOutOfRangeException'));
 const $put=(a,i,v)=>(i>=0&&i<a.length?(a[i]=v):$throw('ArgumentOutOfRangeException'));
 const $made=(n,one)=>{const a=new Array(n);for(let i=0;i<n;i++)a[i]=one();return a;};
-const $copy=(o)=>(Array.isArray(o)?o.slice():o===null?null:o.$copy());
+const $copy=(o)=>(Array.isArray(o)?o.slice():o?.$copy?o.$copy():o);
 const $char=String.fromCharCode;
 const $chars=(s)=>{const a=new Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;};
 const $text=(a)=>{let s='';for(const c of a)s +=String.fromCharCode(c);return s;};

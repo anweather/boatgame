@@ -40,6 +40,8 @@ public sealed partial class Writer
             case IForEachLoopOperation e: return Each(e);
             case IBranchOperation { BranchKind: BranchKind.Break or BranchKind.Continue } b: return b.BranchKind == BranchKind.Break ? "break;\n" : "continue;\n";
             case IEmptyOperation: return "";
+            case ILockOperation l: return $"{Expression(l.LockedValue)};\n{Block(l.Body)}";
+            case ITryOperation { Catches.Length: 0, Finally: { } last } t: return $"try {Block(t.Body)} finally {Block(last)}";
             case ISwitchOperation s: return Switch(s);
             case IThrowOperation t: return Expression(t) + ";\n";
             case IFieldInitializerOperation or IPropertyInitializerOperation: return "";
@@ -105,7 +107,7 @@ public sealed partial class Writer
         if (e.LoopControlVariable is IVariableDeclaratorOperation v)
         {
             name = Local(v.Symbol.Name);
-            if (type == "[]" && !Plain(of) && reached.changed.Contains(reached.all.CreateArrayTypeSymbol(of))) first = $"{name} = $copy({name}); ";
+            if (type == "[]" && !Plain(of) && reached.RowChanged(of)) first = $"{name} = $copy({name}); ";
         }
         else if ((e.LoopControlVariable is IDeclarationExpressionOperation d ? d.Expression : e.LoopControlVariable) is ITupleOperation t)
         {

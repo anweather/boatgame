@@ -10,7 +10,7 @@ const $at = (a, i) => (i >= 0 && i < a.length ? a[i] : $throw('ArgumentOutOfRang
 const $put = (a, i, v) => (i >= 0 && i < a.length ? (a[i] = v) : $throw('ArgumentOutOfRangeException'));
 const $made = (n, one) => { const a = new Array(n); for (let i = 0; i < n; i++) a[i] = one(); return a; };
 const $val = (v) => (v === null || v === undefined ? $throw('InvalidOperationException') : v);
-const $copy = (o) => (Array.isArray(o) ? o.slice() : o === null ? null : o.$copy());
+const $copy = (o) => (Array.isArray(o) ? o.slice() : o?.$copy ? o.$copy() : o);
 const $char = String.fromCharCode;
 const $chars = (s) => { const a = new Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
 const $text = (a) => { let s = ''; for (const c of a) s += String.fromCharCode(c); return s; };
@@ -105,6 +105,10 @@ const $sorts = (a, less, items = null, from = 0, n = a.length) => {
   n -= at - from;
   if (n > 1) sort(at, n, 2 * (32 - Math.clz32(n)));
 };
+
+const $turns = (from, to, does) => { let wrong = null; for (let i = from; i < to; i++) try { does(i); } catch (e) { wrong ??= e; } if (wrong) $throw(`AggregateException: ${wrong.message}`); };
+const $ran = (does) => { try { return { done: true, wrong: false, value: does() }; } catch (e) { return { done: true, wrong: true, value: e }; } };
+const $result = (t) => ($val(t).wrong ? $throw(`AggregateException: ${t.value.message}`) : t.value);
 
 class $Keyed {
   constructor(by) { this.by = by; this.of = new Map(); }
