@@ -188,7 +188,9 @@ Shader "Boat/Peak Cap"
                 depth = front.z / front.w;
                 float shown = saturate((1.0 - transmit) / (1.0 - CapEnds)), dist = length(i.trueWS - _WorldSpaceCameraPos);
                 float kept = (0.4 + 0.6 * AirSeen(dist)) * (_PeakCap.z > 0.0 ? smoothstep(_PeakCap.z * 0.5, _PeakCap.z * 2.0, distance(_PeakCapAt.xyz, _WorldSpaceCameraPos)) : 1.0);
-                return half4(AiredToward(light / max(1.0 - transmit, 1e-4), i.trueWS), 1.0) * shown * kept;
+                float3 seen = AiredToward(light / max(1.0 - transmit, 1e-4), i.trueWS);
+                [branch] if (StarlitShare() > 0.0) seen = Starlit(seen, Atmosphere(d, sun) + NightGlowAt(d));
+                return half4(seen, 1.0) * shown * kept;
             }
             ENDHLSL
         }

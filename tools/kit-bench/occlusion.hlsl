@@ -21,7 +21,9 @@ Whole BenchWhole(uint id : SV_VertexID)
 
 float4 BenchFacing(Varyings input) : SV_Target
 {
-    return float4(normalize(input.normalWS), dot(input.positionWS - _WorldSpaceCameraPos, _BenchForward.xyz));
+    float3 facing = normalize(input.normalWS);
+    if (_BenchThrough.w > 0.0 && dot(facing, _WorldSpaceCameraPos - input.positionWS) < 0.0) facing = -facing;
+    return float4(facing, dot(input.positionWS - _WorldSpaceCameraPos, _BenchForward.xyz));
 }
 
 float4x4 _BenchFromClip;

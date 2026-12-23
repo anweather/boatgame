@@ -153,6 +153,19 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     as a pixel outgrows them. Past 60 m (25 m from a deck) and past the square, small caps from the world's cells, each living 6 s, more
     with the wind. Laid (thin or more) at winds 2 to 6: 1.2, 3.3, 9.8, 19.8, 17.2%; plain, on the same bench: 1.2, 2.7, 9.6, 18.4, 16.6%.
     Rounds: `docs/research/looks/look-foam-torn/`.
+  - **The torn foam grows with the wind (#1518, `FoamTorn.hlsl` `TornBlows`, by the wind's strength at the place, so a storm's wall is white
+    before it is reached):** from strength 2.3 to 3.2 (25 knots) small caps come nearer and up to eleven times as many (`TornCapsMore`); from
+    3.2 (`TornGale`) thin threads meander down the wind, whole by 5.6, with a torn sheet between them that lies thicker on the crests than
+    in the troughs (`TornInAGale`), and the crests' tops go white. Read off the pictures from a deck: white 2.5 to about 11% of the water at
+    40 knots, 5.5 to about 67% at 72; under strength 2.3 nothing changes, to the byte. The threads are widened to a pixel and dimmed by as much, and a
+    pattern's tile fades out before its repeat can be counted (`TornUntiled`). Its cost: nothing under 2.3; in a gale two to four more
+    reads of the detail texture a pixel and six value noises, and the torn foam's other reads are paid by every pixel, not only by foam.
+  - **The moon's path (#1518, `SeaBlue.hlsl`, with `-sea-blue`):** the moon's glitter was a hundredth of the sun's and never reached the least
+    the look draws. By night alone it is raised (`BlueMoonGain`), kept as fine as the waves make it, and held about the moon's bearing
+    (`BlueMoonPath`): wide under a low moon, narrow under a high one. No texture reads. The sun's glitter is not touched.
+  - **Spray by night (#1518, no switch):** `Spray.shader` `ByNight`: spray, mist, spray clouds and rain take the haze behind them a quarter
+    brighter, and the moon, in place of the ground's light, which stood the crests' specks near the eye up as pale round discs that
+    seemed to hang over the shore. `core/Tests.Sea/SprayByNightTests.cs`.
 - `Wake`: ripples and foam round the view from hulls, oar blades, the sailor
   and `Wake.Splash`, and a white track behind a fast hull; for looks only
   (`Wake.shader`: the ripples' step, and bodies and splashes drawn from above).

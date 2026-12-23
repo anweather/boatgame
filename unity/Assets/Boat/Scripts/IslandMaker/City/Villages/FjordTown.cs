@@ -849,7 +849,7 @@ public static class FjordTown
         float rise = Mathf.Min(wide, deep) * 0.5f * Mathf.Tan(b.pitch * Mathf.Deg2Rad);
         bool fire = b.Home || b.use is FjordTownUse.FireHouse or FjordTownUse.Smithy or FjordTownUse.Smokehouse;
         var household = new SettlementHousehold(b.use.ToString(), b.name, b.Home, TradeOf(b.trade), StandingOf(b));
-        return new SettlementBuilding(pad.centre, front, wide, deep, pad.floor, b.eaves, rise, WallOf(b), RoofOf(b.roof), false, fire, seed, household, WallingOf(b), KitOf(b), b.use == FjordTownUse.WharfStore && front.y > 0f, b.DoorOff, b.porch);
+        return new SettlementBuilding(pad.centre, front, wide, deep, pad.floor, b.eaves, rise, WallOf(b), RoofOf(b.roof), false, fire, seed, household, WallingOf(b), KitOf(b), b.use == FjordTownUse.WharfStore && front.y > 0f, doorOff: b.DoorOff, porch: b.porch);
     }
 
     static string KitOf(FjordTownBuilding b) => b.use switch
