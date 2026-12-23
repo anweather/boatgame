@@ -2023,7 +2023,7 @@ public static class CityLayouts
         if (plan.wall != null && plan.wall.Stands && (CityWalls.Crowds(plan.wall, q) || !plan.wall.Inside(q.at))) return false;
         if (!plan.streets.Exists(s => s.rank == RoadRank.Major && s.kind != CityStreetKind.Bridge && s.way.Nearest(q.at, out _) <= MajorWalk)) return false;
         if (CityYard.OverWater(w.shape, plan, q)) return false;
-        return !plan.furniture.Exists(t => Within(q, t.at) || AtItsDoor(q, t.at)) && !plan.signs.Exists(t => Within(q, t.at)) && !plan.areas.Exists(a => a.kind != "cap" && OnTheArea(a, q));
+        return !plan.furniture.Exists(t => Within(q, t.at) || AtItsDoor(q, t.at)) && !plan.signs.Exists(t => Within(q, t.at)) && !plan.areas.Exists(a => !plan.caps.Contains(a.at) && OnTheArea(a, q));
     }
 
     static bool Keeps(CityWork w, BuildingType b, CityPlot p)
