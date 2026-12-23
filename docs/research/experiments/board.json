@@ -1742,12 +1742,26 @@
   "question": "on a dark night, would a crew know which of the nine towns they have raised by its lights alone, each lit as its own guide says (rings of lamps up the black cone with a fire on top, an amber grid on the salt, every lamp doubled among the stilts), where now all nine burn the same three oranges?",
   "where": "outside",
   "batch": "",
-  "status": "running",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Yes: with a night of its own each town is known out to 8 km in clear air; today no two can be told apart",
+  "result": "Of 36 pairs none is alike in clear, calm air (22 to 36 today), four in haze from 5 km. Colour does most of the work, so players who do not tell colours apart need the movement too. One draw and 300 lights a town, as now. Behind -town-nights, off.",
+  "path": "docs/research/experiments/1671-town-lights/README.md",
   "tags": [
    "harbour-lights"
+  ]
+ },
+ {
+  "issue": 1675,
+  "theme": "world",
+  "question": "how far off does an island tell a crew it is there before they see it, and would a standing cloud, smoke and a lagoon's green carry that further?",
+  "where": "outside",
+  "batch": "",
+  "status": "answered",
+  "verdict": "Yes: with three signs half the islands speak from 15 to 20 km by day; today one in five from 15",
+  "result": "19% of islands give a crew anything from 15 km today, 9% from 20, 1% from 30; with a standing cloud, smoke and a lagoon's green 51, 48 and 27%. Smoke and the green read at a glance, the cloud only by watching. By night 6%. Rules only, off; nothing draws them yet.",
+  "path": "docs/research/experiments/1671-land-signs/README.md",
+  "tags": [
+   "land-signs"
   ]
  }
 ]
