@@ -26,20 +26,20 @@ On the way between places (each great site and city to its three nearest, 79 leg
 
 ## After
 
-seeds 1 to 20: 313 islands a world, 266.4 km2 of land; in archipelagos 38% of the islands, 5% of the land
+seeds 1 to 20: 329 islands a world, 256.1 km2 of land; in archipelagos 42% of the islands, 6% of the land
 | class | a world | share of islands | share of land | land ha: least, middle, most | breadth m | walk across | walk round | hills | sea not in sight |
 |---|---|---|---|---|---|---|---|---|---|
-| Islet | 53.0 | 17% | 0% | 0.2, 0.7, 1.9 | 121 | 1 min | 4 min | 1 | 0% |
-| Small | 55.9 | 18% | 1% | 0.8, 4.1, 16.5 | 302 | 3 min | 10 min | 1 | 0% |
-| Medium | 64.7 | 21% | 4% | 5.9, 17.1, 62.1 | 601 | 7 min | 20 min | 1 | 2% |
-| Large | 60.8 | 20% | 14% | 20.3, 65.1, 223.0 | 1213 | 13 min | 39 min | 1 | 3% |
-| Huge | 45.7 | 15% | 27% | 87.5, 233.0, 472.4 | 2238 | 25 min | 75 min | 4 | 10% |
-| Broad | 20.3 | 7% | 31% | 212.6, 376.5, 610.7 | 2530 | 28 min | 87 min | 8 | 12% |
-| Vast | 7.2 | 2% | 23% | 506.8, 767.3, 1077.6 | 3688 | 41 min | 2.2 h | 18 | 22% |
+| Islet | 61.1 | 19% | 0% | 0.1, 0.7, 1.9 | 121 | 1 min | 4 min | 1 | 0% |
+| Small | 63.0 | 19% | 1% | 0.8, 4.2, 16.5 | 302 | 3 min | 10 min | 1 | 0% |
+| Medium | 70.3 | 22% | 5% | 5.9, 17.7, 62.1 | 611 | 7 min | 20 min | 1 | 2% |
+| Large | 60.7 | 19% | 15% | 20.3, 66.1, 223.0 | 1191 | 13 min | 39 min | 1 | 3% |
+| Huge | 43.7 | 13% | 27% | 87.5, 228.5, 472.4 | 2238 | 25 min | 76 min | 4 | 11% |
+| Broad | 18.9 | 6% | 30% | 222.5, 371.9, 610.7 | 2529 | 28 min | 87 min | 8 | 12% |
+| Vast | 6.8 | 2% | 22% | 509.3, 775.9, 1074.9 | 3689 | 41 min | 2.2 h | 19 | 22% |
 
 On the way between places (each great site and city to its three nearest, 97 legs a world, the middle one 16.4 km, 1.5 h at 3 m/s):
-  7% of the way is through archipelagos; islands in sight from the deck in clear air: middle 14, a tenth of the time 4 or fewer, a tenth 45 or more
-  the widest island in sight fills 21 degrees of the horizon in the middle look, 55 in the widest tenth; 53% of the way has one over 20 degrees
+  8% of the way is through archipelagos; islands in sight from the deck in clear air: middle 14, a tenth of the time 4 or fewer, a tenth 46 or more
+  the widest island in sight fills 21 degrees of the horizon in the middle look, 54 in the widest tenth; 52% of the way has one over 20 degrees
 
 ## The cities' islands, after (195 ha before, but the hulks' and those short of room)
 
@@ -72,7 +72,7 @@ On the way between places (each great site and city to its three nearest, 97 leg
 | 5 | Kar | cone | 97.3 | 359 | 2562 | 6 | 16% | 84 min |
 | 6 | Sumer | giant | 121.8 | 360 | 2843 | 1 | 2% | 83 min |
 | 6 | Hahoth | cone | 109.8 | 360 | 2648 | 8 | 15% | 84 min |
-| 6 | Tonos | chalk | 18.9 | 361 | 2505 | 8 | 14% | 84 min |
+| 6 | Tonos | chalk | 18.9 | 360 | 2504 | 8 | 14% | 84 min |
 | 6 | Mahogo | hulks | 33.2 | 34 | 800 | 1 | 26% | 25 min |
 | 6 | Lolo | caps | 112.3 | 361 | 2398 | 7 | 7% | 81 min |
 | 7 | Moth | giant | 112.5 | 360 | 2765 | 1 | 3% | 84 min |
@@ -127,7 +127,7 @@ On the way between places (each great site and city to its three nearest, 97 leg
 | 16 | Wos | hulks | 69.1 | 142 | 1537 | 2 | 19% | 53 min |
 | 17 | Maneth | giant | 118.4 | 362 | 2561 | 1 | 0% | 82 min |
 | 17 | Pelir | caps | 49.5 | 360 | 2505 | 3 | 2% | 86 min |
-| 17 | Sus | chalk | 21.7 | 361 | 2416 | 1 | 24% | 81 min |
+| 17 | Sus | chalk | 21.7 | 360 | 2413 | 1 | 24% | 81 min |
 | 17 | Fapa | cliff | 40.6 | 361 | 2498 | 7 | 14% | 82 min |
 | 17 | Fan | cone | 88.0 | 360 | 2403 | 11 | 16% | 84 min |
 | 18 | Morar | giant | 116.6 | 360 | 3039 | 1 | 2% | 89 min |
@@ -148,28 +148,28 @@ On the way between places (each great site and city to its three nearest, 97 leg
 
 ## By sea from home to the nearest city, before and after
 
-| seed | nearest city | straight km | by sea km |  by sea km |
+| seed | nearest city | straight km | by sea km | by sea km |
 |---|---|---|---|---|
-| 1 | Rik | 21.8 | 21.3 |  21.3 |
-| 2 | Wolo | 23.7 | 25.2 |  25.1 |
-| 3 | Niri | 20.2 | 20.2 |  20.2 |
-| 4 | Ran | 6.2 | 6.0 |  6.0 |
-| 5 | Sagorith | 23.4 | 24.2 |  24.1 |
-| 6 | Tonos | 18.9 | 18.8 |  18.8 |
-| 7 | Wovaner | 22.0 | 22.4 |  22.4 |
-| 8 | Zer | 13.1 | 13.0 |  13.0 |
-| 9 | Sus | 7.1 | 8.1 |  7.8 |
-| 10 | Malok | 17.8 | 18.4 |  18.4 |
-| 11 | Ken | 18.5 | 18.7 |  18.7 |
-| 12 | Sukil | 18.4 | 18.4 |  18.4 |
-| 13 | Rar | 22.6 | 23.4 |  23.3 |
-| 14 | Sal | 17.2 | 17.5 |  17.5 |
-| 15 | Rik | 21.8 | 21.6 |  21.6 |
-| 16 | Rar | 21.2 | 21.1 |  21.1 |
-| 17 | Sus | 21.7 | 22.3 |  22.3 |
-| 18 | Wovaner | 22.3 | 23.7 |  23.5 |
-| 19 | Tonos | 18.4 | 19.1 |  19.1 |
-| 20 | Tal | 23.6 | 23.3 |  23.3 |
+| 1 | Rik | 21.8 | 21.3 | 21.3 |
+| 2 | Wolo | 23.7 | 25.2 | 25.1 |
+| 3 | Niri | 20.2 | 20.2 | 20.2 |
+| 4 | Ran | 6.2 | 6.0 | 6.0 |
+| 5 | Sagorith | 23.4 | 24.2 | 24.1 |
+| 6 | Tonos | 18.9 | 18.8 | 18.8 |
+| 7 | Wovaner | 22.0 | 22.4 | 22.4 |
+| 8 | Zer | 13.1 | 13.0 | 13.0 |
+| 9 | Sus | 7.1 | 8.1 | 7.8 |
+| 10 | Malok | 17.8 | 18.4 | 18.4 |
+| 11 | Ken | 18.5 | 18.7 | 18.7 |
+| 12 | Sukil | 18.4 | 18.4 | 18.4 |
+| 13 | Rar | 22.6 | 23.4 | 23.3 |
+| 14 | Sal | 17.2 | 17.5 | 17.5 |
+| 15 | Rik | 21.8 | 21.6 | 21.6 |
+| 16 | Rar | 21.2 | 21.1 | 21.1 |
+| 17 | Sus | 21.7 | 22.3 | 22.3 |
+| 18 | Wovaner | 22.3 | 23.7 | 23.5 |
+| 19 | Tonos | 18.4 | 19.1 | 19.1 |
+| 20 | Tal | 23.6 | 23.3 | 23.3 |
 
 ## What making one costs (one thread of a 4-core cloud machine)
 
@@ -177,41 +177,49 @@ Before, seed 1's largest and its cities:
 
 | island | land ha | half m | grid | shape s | coarse s | sites s | ground s | whole s | ground held MB | made MB |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Huge bamboo | 185 | 2528 | 1265 at 4.0 m | 0.22 | 0.07 | 3.83 | 2.44 | 6.50 | 34 | 91 |
-| Huge cone | 177 | 1312 | 657 at 4.0 m | 0.05 | 0.05 | 1.04 | 0.76 | 1.85 | 9 | 27 |
-| Huge glowmoss | 147 | 1224 | 613 at 4.0 m | 0.05 | 0.04 | 0.81 | 0.52 | 1.38 | 9 | 23 |
-| cone ashgarden | 195 | 1584 | 793 at 4.0 m | 0.00 | 0.20 | 7.82 | 4.39 | 12.21 | 13 | 278 |
-| hulks downs | 78 | 1032 | 517 at 4.0 m | 0.05 | 0.05 | 5.59 | 0.63 | 6.27 | 6 | 670 |
-| giant giant | 195 | 1760 | 881 at 4.0 m | 0.00 | 0.23 | 4.71 | 4.79 | 9.50 | 17 | 413 |
-| bone downs | 195 | 1680 | 841 at 4.0 m | 0.00 | 0.21 | 10.69 | 6.03 | 16.72 | 16 | 1260 |
-| cliff organ | 195 | 1488 | 745 at 4.0 m | 0.00 | 0.21 | 5.63 | 4.78 | 10.41 | 12 | 448 |
+| Huge bamboo | 185 | 2528 | 1265 at 4.0 m | 0.21 | 0.06 | 3.94 | 2.38 | 6.52 | 34 | 91 |
+| Huge cone | 177 | 1312 | 657 at 4.0 m | 0.04 | 0.03 | 0.88 | 0.68 | 1.60 | 9 | 27 |
+| Huge glowmoss | 147 | 1224 | 613 at 4.0 m | 0.04 | 0.03 | 0.86 | 0.52 | 1.43 | 9 | 23 |
+| cone ashgarden | 195 | 1584 | 793 at 4.0 m | 0.00 | 0.18 | 6.91 | 4.88 | 11.79 | 13 | 278 |
+| hulks downs | 78 | 1032 | 517 at 4.0 m | 0.05 | 0.05 | 7.02 | 0.58 | 7.65 | 6 | 670 |
+| giant giant | 195 | 1760 | 881 at 4.0 m | 0.00 | 0.21 | 4.68 | 5.19 | 9.87 | 17 | 413 |
+| bone downs | 195 | 1680 | 841 at 4.0 m | 0.00 | 0.20 | 13.44 | 5.55 | 18.99 | 16 | 1260 |
+| cliff organ | 195 | 1488 | 745 at 4.0 m | 0.00 | 0.22 | 5.71 | 4.63 | 10.34 | 12 | 448 |
 
 After, seed 1's three largest and its cities, then seed 4's two largest and its cities:
 
 | island | land ha | half m | grid | shape s | coarse s | sites s | ground s | whole s | ground held MB | made MB |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Vast rust | 976 | 2696 | 1349 at 4.0 m | 0.12 | 0.10 | 3.91 | 4.66 | 8.69 | 40 | 92 |
-| Vast fungus | 971 | 2888 | 1445 at 4.0 m | 0.12 | 0.08 | 3.88 | 3.50 | 7.50 | 45 | 110 |
-| Vast fungus | 874 | 2888 | 1445 at 4.0 m | 0.11 | 0.08 | 3.32 | 3.46 | 6.89 | 45 | 107 |
-| cone ashgarden | 360 | 2424 | 1213 at 4.0 m | 0.00 | 0.12 | 6.61 | 6.06 | 12.68 | 31 | 312 |
-| hulks downs | 78 | 1032 | 517 at 4.0 m | 0.04 | 0.03 | 3.67 | 0.34 | 4.05 | 6 | 669 |
-| giant giant | 361 | 2536 | 1269 at 4.0 m | 0.00 | 0.08 | 3.74 | 5.16 | 8.90 | 34 | 447 |
-| bone downs | 361 | 2248 | 1125 at 4.0 m | 0.00 | 0.13 | 12.38 | 6.22 | 18.61 | 28 | 1282 |
-| cliff organ | 361 | 2304 | 1153 at 4.0 m | 0.00 | 0.16 | 6.76 | 5.24 | 12.01 | 29 | 480 |
-| island | land ha | half m | grid | shape s | coarse s | sites s | ground s | whole s | ground held MB | made MB |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Vast bamboo | 915 | 2656 | 1329 at 4.0 m | 0.10 | 0.09 | 2.92 | 4.17 | 7.19 | 38 | 88 |
-| Vast downs | 892 | 2920 | 1461 at 4.0 m | 0.11 | 0.08 | 4.51 | 3.64 | 8.26 | 45 | 109 |
-| caps fungus | 362 | 2328 | 1165 at 4.0 m | 0.00 | 0.13 | 6.90 | 4.99 | 11.88 | 29 | 375 |
-| cone cone | 361 | 2680 | 1341 at 4.0 m | 0.00 | 0.11 | 6.12 | 7.42 | 13.54 | 38 | 357 |
-| chalk downs | 360 | 2744 | 1373 at 4.0 m | 0.00 | 0.08 | 12.67 | 5.19 | 17.86 | 40 | 937 |
-| giant giant | 361 | 2808 | 1405 at 4.0 m | 0.00 | 0.09 | 3.03 | 5.75 | 8.78 | 42 | 353 |
-| cliff geode | 361 | 2624 | 1313 at 4.0 m | 0.00 | 0.13 | 5.63 | 6.38 | 12.02 | 38 | 328 |
+| Vast rust | 976 | 2696 | 1349 at 4.0 m | 0.15 | 0.12 | 3.62 | 4.34 | 8.11 | 40 | 94 |
+| Vast fungus | 971 | 2888 | 1445 at 4.0 m | 0.19 | 0.10 | 4.67 | 4.28 | 9.13 | 45 | 112 |
+| Vast fungus | 874 | 2888 | 1445 at 4.0 m | 0.17 | 0.08 | 4.21 | 4.66 | 9.04 | 45 | 109 |
+| cone ashgarden | 360 | 2424 | 1213 at 4.0 m | 0.00 | 0.17 | 8.33 | 5.98 | 14.30 | 31 | 312 |
+| hulks downs | 78 | 1032 | 517 at 4.0 m | 0.04 | 0.03 | 3.64 | 0.37 | 4.04 | 6 | 669 |
+| giant giant | 361 | 2536 | 1269 at 4.0 m | 0.00 | 0.11 | 4.22 | 5.36 | 9.58 | 34 | 447 |
+| bone downs | 361 | 2248 | 1125 at 4.0 m | 0.00 | 0.12 | 12.44 | 6.54 | 18.98 | 28 | 1282 |
+| cliff organ | 361 | 2304 | 1153 at 4.0 m | 0.00 | 0.16 | 5.71 | 6.44 | 12.16 | 29 | 480 |
+| Vast bamboo | 915 | 2656 | 1329 at 4.0 m | 0.14 | 0.09 | 3.13 | 3.72 | 6.99 | 38 | 89 |
+| Vast downs | 892 | 2920 | 1461 at 4.0 m | 0.16 | 0.08 | 5.09 | 3.96 | 9.22 | 45 | 111 |
+| caps fungus | 362 | 2328 | 1165 at 4.0 m | 0.00 | 0.14 | 7.96 | 6.10 | 14.05 | 29 | 375 |
+| cone cone | 361 | 2680 | 1341 at 4.0 m | 0.00 | 0.15 | 5.93 | 6.69 | 12.61 | 38 | 357 |
+| chalk downs | 360 | 2744 | 1373 at 4.0 m | 0.00 | 0.12 | 13.19 | 5.92 | 19.11 | 40 | 937 |
+| giant giant | 361 | 2808 | 1405 at 4.0 m | 0.00 | 0.07 | 4.15 | 6.67 | 10.83 | 42 | 353 |
+| cliff geode | 361 | 2624 | 1313 at 4.0 m | 0.00 | 0.12 | 5.12 | 5.80 | 10.92 | 38 | 328 |
 
-The largest is 8.7 s against 6.5 (1.3 times) and 45 MB of ground against 34 (1.3 times); a city's island takes about what
-it did, though it is nearly twice the land, but holds up to 42 MB of ground where it held 16. Two savings paid for it: the far sea's
+The dearest is 9.2 s against 6.5 (1.4 times) and 45 MB of ground against 34 (1.3 times), measured against the dearest
+there was, seed 1's long bamboo twins; an ordinary huge island was 1.6 s and 9 MB. A city's island takes about what it did,
+though it is nearly twice the land, but holds up to 42 MB of ground where it held 17 at most. Two savings paid for it: the far sea's
 floor, which is flat, is not worked out, and whether a city's own or its grown ground stands higher is asked once a point.
 Laying a world out (its sites and cities) takes about 5.5 s against 3.3 with the tool's start, once a session.
+
+## The crews' economy (the played crew's long tests)
+
+The first try took small islands away within the canoe's reach of home: on seed 8 the crew then had its canoe at 16 hours, not
+2, for the stepping stones it crossed by were gone. So the waters within 12 km of home stay as they were laid and no cluster
+within 24 km is thinned: the canoe comes when it did and the ship, the middle of eight seeds, at 11.4 hours (11.2 before). One
+target is still missed: on seed 5, with a barter village, the crew's share of the coins climbs 3 points over the last 30 of 150
+hours' days where under 2 is asked (it ends lower than before, 12% against 15%). Its test,
+`TheEconomysTargetsHoldAtAHundredAndFiftyHoursWithABarterVillageAndHomesMarketRuns`, fails on this branch.
 
 ## Checked
 

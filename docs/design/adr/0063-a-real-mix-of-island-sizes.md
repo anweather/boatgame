@@ -26,15 +26,18 @@ is). Built in the island maker; not yet seen in the game.
 - **What stays:** home, the forest island, the wreck cay and the valley isle; the five cities of every seed, where they
   stood, their own ground cell for cell; the way by sea from home to the nearest city (no longer on any of 20 seeds);
   no big island within 400 m of the straight way there.
-- **What came of it (seeds 1 to 20):** 313 islands a world; 35% islets or small; 20 broad and 7 vast a world; 38% of
-  the islands and 7% of the way sailed between places in archipelagos (74% and 27%); a middle count of 14 in sight;
-  over half the way has an island filling 20 degrees of the horizon or more (30% before). Making the
-  largest takes 8.7 s against 6.5 and holds 45 MB of ground against 34. The numbers and pictures:
-  `docs/design/studies/935-mix-of-sizes/`.
+- **Home's waters:** within 12 km of home (the raft's reach) no island changes, and within 24 km (the canoe's) no cluster
+  is thinned: the first boats are paced by those stepping stones, and taking them away cost a crew its canoe for 14 hours.
+- **What came of it (seeds 1 to 20):** 329 islands a world; 38% islets or small; 19 broad and 7 vast a world; 42% of
+  the islands and 8% of the way sailed between places in archipelagos (74% and 27%); a middle count of 14 in sight;
+  over half the way has an island filling 20 degrees of the horizon or more (30% before). Making the dearest takes 9.2 s
+  against 6.5 and holds 45 MB of ground against 34. The numbers and pictures: `docs/design/studies/935-mix-of-sizes/`.
 - **Why the cities are chosen first:** the choice reads every island's size, so sizes given before it would have moved
   every seed's cities, their plans and the voyage to the nearest one.
 - **Open (the user's):** a city is now 5 to 7% of its island, where C95 asked about 10% "in most cases"; whether the
-  hulks' island should have a floor too; whether seven vast islands a world is right.
+  hulks' island should have a floor too; whether seven vast islands a world is right; whether the waters
+  round home should hold a big island too, which the pace of the first hours was tuned without; the economy's one missed
+  target on seed 5 (the study).
 - **Reopen if:** the frame time on a vast island, or its far stand-in, cannot be held (then fewer or smaller, or the
   ground in parts); a big island feels empty between its sites; the sea feels crowded with land in the big lands.
 - **Built by:** `Scripts/IslandMaker/IslandSizes.cs`, `IslandValleys.cs`, `IslandLayout.cs`, `CityIslands.cs`;

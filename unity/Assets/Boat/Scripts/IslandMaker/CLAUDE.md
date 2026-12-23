@@ -150,6 +150,8 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   not change between the two: the island first picked and then passed over for one nearer home (`WorldSites.passedOver`) is
   left as laid too. A resized island keeps inside its square, `Apart` from the hand-made ones, `CityRoom` from a city and
   `WayClear` off the straight way from home to the nearest city, or takes the next class down.
+  **Home's waters** (`HomeWaters`, 12 km) are left as laid, and a crowded square within the canoe's 24 km stays an
+  archipelago: small islands there are the crews' stepping stones (`PlayedCrewTests`, long, falls when they go).
 - **A big island's ground** (D63, `IslandRecipe.Big`: broad and vast): `Landform.Valleys`, whose heights are
   `IslandValleys`: hills of a hill's own size (`HillEvery` one to so much land), the rain led to the sea by a priority
   flood, valleys cut where `StreamFrom` or more runs, streams that join, on a 25 m grid read as a smooth sheet, worked out
