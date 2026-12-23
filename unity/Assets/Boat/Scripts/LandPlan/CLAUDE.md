@@ -112,3 +112,17 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   chunks at three distances, the paint, `GroundBelow`; C185);
   `../../../../docs/islands-and-land.md`, "The forest island's cliffs", and `docs/design/studies/cliffs.md`. Tests
   `core/Tests.Landplan/ForestCliffsTests.cs`, `CliffMeshTests.cs`, `ForestRockTests.cs`.
+- `HomeCave` (#211): the home island's cave, in the island's own frame (from its middle) and not yet in the game (#210 opens
+  the ground). `HomeCave.Of(plan)` finds its **door** on the ground as drawn beside the pool (`FallsShape.GrownPoolAt`), dry,
+  the ground before it climbable, and lays `CavePlan` behind it; one cave for every world seed. A cave anywhere else is
+  `CavePlan.Lay(CaveNumbers, seed, CaveDoor, ground)`: each try with less than `RockOver` (2 m) over any hollow further than
+  `DoorFree` (3 m) from the door, or a way no body fits, is laid again bent the other way, then deeper (`Deeper` a time), then
+  refused (null). `CavePlan` holds the chambers, passages, blocks, the shelf and the things left in it (`things`: hands, hearth,
+  pots; a place, a way it faces, a size).
+  `CaveField.Distance` is the cliffs' sign (positive in the hollow) and never more than the true distance (`Bound` divides it: a
+  new bump in it needs its steepness covered, `CaveTests.TheFieldIsNeverMoreThanTheTrueDistance`); its way in runs `DoorOut`
+  (2.5 m) out past the door, so the hill less the hollow is `Mathf.Max(hill, Distance)`. `CaveMesh.Of(plan, cell)` is the rock
+  from inside, closed but for a loop across the door, painted as `ForestRock.Paint` is (red open and daylit, green wet, blue
+  green growth, alpha the part) with `inward` the metres in from the door; `CaveWalk` walks a body through any field. Tests
+  `core/Tests.Landplan/CaveTests.cs`; pictures `cave <folder> [seed]` (`core/Islands/CaveTool.cs`),
+  `docs/design/studies/home-cave/`.
