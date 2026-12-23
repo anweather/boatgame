@@ -122,7 +122,16 @@ public static class AskedRecipes
 
     public static readonly (string group, SoundRecipe recipe)[] All2 = Replaced(Replaced(All, Knocks2), new[] { Gong2 });
 
-    public static (string group, SoundRecipe recipe)[] Played => NewSounds.On ? All2 : All;
+    public static (string group, SoundRecipe recipe)[] Played => NewSounds.Song ? WithSong(NewSounds.On ? All2 : All) : NewSounds.On ? All2 : All;
+
+    static (string group, SoundRecipe recipe)[] WithSong((string group, SoundRecipe recipe)[] all)
+    {
+        var song = SongRecipes.All;
+        var made = new (string group, SoundRecipe recipe)[all.Length + song.Length];
+        all.CopyTo(made, 0);
+        for (int i = 0; i < song.Length; i++) made[all.Length + i] = (SongRecipes.Group, song[i]);
+        return made;
+    }
 
     static SoundRecipe[] Knocked(string name, float seconds, uint seed, float[] hz, float[] decays, float[] gains, float hard, float grit, params float[] hits) =>
         SoundRecipe.Takes(name, seed, Knocks, (ref Maker m) =>
