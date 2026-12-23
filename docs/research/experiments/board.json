@@ -1808,5 +1808,36 @@
    "slower-machines",
    "cloud-drawing"
   ]
+ },
+ {
+  "issue": 1679,
+  "theme": "sound",
+  "question": "would a wind heard more in one ear than the other, and alike in both when you face it, let a crew find the wind by ear and steer by it on a black night?",
+  "where": "outside",
+  "batch": "",
+  "status": "running",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "hearing-where",
+   "sea-and-wind-sound",
+   "seeing-the-wind"
+  ]
+ },
+ {
+  "issue": 1680,
+  "theme": "sound",
+  "question": "on a black night, can a crew hear whether the surf on a reef is ahead or astern, where now both sound the same, and would ears made from numbers mend it?",
+  "where": "outside",
+  "batch": "",
+  "status": "running",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "hearing-where",
+   "sound-in-space"
+  ]
  }
 ]

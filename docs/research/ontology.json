@@ -601,14 +601,16 @@
      "name": "Seeing the wind",
      "what": "Wind lines, gust patches on the water, grass laid over by the gusts (WindLines, GrassWind.hlsl).",
      "level": 3,
-     "why": "Level with Ghost of Tsushima's guiding wind, without an arrow; but the clouds drift at one speed in a calm and a gale, where a flight simulator's race across the sky in a blow, and the heaps keep the same round outline (no wind-torn wisps, #1531), and inside a fog nothing but the wind's lines shows it.",
+     "why": "Level with Ghost of Tsushima's guiding wind, without an arrow; but the clouds drift at one speed in a calm and a gale, where a flight simulator's race across the sky in a blow, and the heaps keep the same round outline (no wind-torn wisps, #1531), and inside a fog nothing but the wind's lines shows it. On a moonless night the wind's lines are down to a tenth of their brightness, and nothing is heard of where it blows from (#1679).",
      "evidence": [
       "weather-2026-12-16-ghost-of-tsushima-wind.md",
       "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md",
       "#1452",
       "weather-2026-12-19-enshrouded-volumetric-fog.md",
       "#1461",
-      "#1531"
+      "#1531",
+      "sound-2026-12-23-mit-how-ears-place-a-sound.md",
+      "#1679"
      ],
      "checked": "read"
     },
@@ -2101,7 +2103,7 @@
      "name": "The sea and the wind",
      "what": "The sea's sound, the surf heard, the wind (Sound/SeaSound, SurfHeard).",
      "level": 1,
-     "why": "What plays by default is still the first look's: a low rumble with no breaking hiss, a hole at 300 Hz to 3 kHz, loops repeating every 4 to 9 s. Behind switches nobody has listened to yet, the sea's middle is filled with noise, the loops run 31 to 40 s, the wind swells with the game's gusts, or loops are mixed from recordings (T181). Against a sound designer's synthetic water: our rain is one mix wherever the ears are, where his is a patter of drops near a hard surface and a hiss over open water. The wind in the ears takes no notice of shelter or height outdoors (#1445). Against a sound designer's island ambience (McGee): our wind already swells with the gusts as his does, but ashore the trees and palms sway in silence where his leaves rustle on each gust (#1514).",
+     "why": "What plays by default is still the first look's: a low rumble with no breaking hiss, a hole at 300 Hz to 3 kHz, loops repeating every 4 to 9 s. Behind switches nobody has listened to yet, the sea's middle is filled with noise, the loops run 31 to 40 s, the wind swells with the game's gusts, or loops are mixed from recordings (T181). Against a sound designer's synthetic water: our rain is one mix wherever the ears are, where his is a patter of drops near a hard surface and a hiss over open water. The wind in the ears takes no notice of shelter or height outdoors (#1445). Against a sound designer's island ambience (McGee): our wind already swells with the gusts as his does, but ashore the trees and palms sway in silence where his leaves rustle on each gust (#1514). The wind plays the same in both ears whichever way a crew looks, where a sailor finds it by turning until both ears hear it alike (#1679).",
      "evidence": [
       "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
       "#1335",
@@ -2112,7 +2114,9 @@
       "sound-2026-12-19-spiderman-city-soundscape.md",
       "#1445",
       "sound-2026-12-21-mcgee-ambient-sounds.md",
-      "#1514"
+      "#1514",
+      "sound-2026-12-23-mit-how-ears-place-a-sound.md",
+      "#1679"
      ],
      "checked": "read"
     },
@@ -2140,7 +2144,7 @@
      "name": "Sounds of the world",
      "what": "Birds, fires, a waterfall's roar, whirlpools (WorldSound).",
      "level": 1,
-     "why": "Pictured against real recordings: stream and waterfall have the same hole as the sea and loop audibly, thunder is one boom that fades where real thunder builds and rolls; the fire's crackle and the tern's pitch are right. Behind switches the stream is already many tiny events and the waterfall broad shaped noise, as a sound designer makes them from scratch; but one stream clip plays at every point, where his rule makes rough water noisier and slow water more distinct gurgles. Against Insomniac's New York (Spider-Man): their city is a bed with nothing to catch, one-shots on top and every vent and window a sound; ours has only its fires and birds placed in the world. Against McGee's island ambience: our birds are heard from real birds at seeded moments where his are made up round the player; but nothing marks a wood from a beach by ear, no leaves rustling on a gust (#1514).",
+     "why": "Pictured against real recordings: stream and waterfall have the same hole as the sea and loop audibly, thunder is one boom that fades where real thunder builds and rolls; the fire's crackle and the tern's pitch are right. Behind switches the stream is already many tiny events and the waterfall broad shaped noise, as a sound designer makes them from scratch; but one stream clip plays at every point, where his rule makes rough water noisier and slow water more distinct gurgles. Against Insomniac's New York (Spider-Man): their city is a bed with nothing to catch, one-shots on top and every vent and window a sound; ours has only its fires and birds placed in the world. Against McGee's island ambience: our birds are heard from real birds at seeded moments where his are made up round the player; but nothing marks a wood from a beach by ear, no leaves rustling on a gust (#1514). Thunder and a whirlpool's roar come from nowhere, the same in both ears, though the game knows where each one is.",
      "evidence": [
       "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
       "#1335",
@@ -2151,7 +2155,8 @@
       "sound-2026-12-19-spiderman-city-soundscape.md",
       "#1444",
       "sound-2026-12-21-mcgee-ambient-sounds.md",
-      "#1514"
+      "#1514",
+      "sound-2026-12-23-mit-how-ears-place-a-sound.md"
      ],
      "checked": "read"
     },
@@ -2172,7 +2177,7 @@
      "name": "How sounds carry",
      "what": "How a sound changes on its way to the ears: falling off with distance, dulled by the air, echoing off walls and cliffs, blocked or sheltered by land (Voices.Fall, Sounds.LandBetween).",
      "level": 1,
-     "why": "Against Tears of the Kingdom: our sounds only grow quieter with distance, each by its own hand-set near and far, where theirs lose their highs to the air and all follow one loudness rule; nothing echoes anywhere (no cave, street or cliff); only the surf in a city is sheltered by land between. Each voice keeps one stereo spread at every distance, where a far sound narrows to a point. Against Spider-Man's New York: their alleys and courtyards each have a reverb and mix generated from the buildings, and the player's height turns the whole mix; outdoors our wind and sea sound the same in a lane, under trees or on a summit, only a hut dulling them. Against McGee's shore: our surf is one voice set straight onto the nearest breaking water every half second, the nearest-point-on-a-line he warns of, so off a headland or a bay's mouth it leaps from one ear to the other (#1512).",
+     "why": "Against Tears of the Kingdom: our sounds only grow quieter with distance, each by its own hand-set near and far, where theirs lose their highs to the air and all follow one loudness rule; nothing echoes anywhere (no cave, street or cliff); only the surf in a city is sheltered by land between. Each voice keeps one stereo spread at every distance, where a far sound narrows to a point. Against Spider-Man's New York: their alleys and courtyards each have a reverb and mix generated from the buildings, and the player's height turns the whole mix; outdoors our wind and sea sound the same in a lane, under trees or on a summit, only a hut dulling them. Against McGee's shore: our surf is one voice set straight onto the nearest breaking water every half second, the nearest-point-on-a-line he warns of, so off a headland or a bay's mouth it leaps from one ear to the other (#1512). The surf is at its full from 200 m in, so over the last stretch nothing in its sound says how near the reef is (told to #1414).",
      "evidence": [
       "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
       "sound-2026-12-17-zelda-totk-physics-and-sound.md",
@@ -2182,7 +2187,22 @@
       "sound-2026-12-19-spiderman-city-soundscape.md",
       "#1445",
       "sound-2026-12-21-mcgee-ambient-sounds.md",
-      "#1512"
+      "#1512",
+      "sound-2026-12-23-mit-how-ears-place-a-sound.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "hearing-where",
+     "name": "Telling where a sound is",
+     "what": "What each ear is given to place a sound by: left and right, ahead and astern, and which sounds have a bearing at all (Voices.Place, the listener on the look).",
+     "level": 1,
+     "why": "Against the science of two ears (MIT's lecture on sound localization): each guiding sound comes from where the thing is, and left from right is plain enough to steer by; but ahead and astern sound the same, so surf alike in both ears on a black night is dead ahead or safely astern (#1680), and the wind (#1679), thunder and a whirlpool's roar have no bearing at all.",
+     "evidence": [
+      "sound-2026-12-23-mit-how-ears-place-a-sound.md",
+      "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
+      "#1679",
+      "#1680"
      ],
      "checked": "read"
     },
