@@ -37,12 +37,13 @@ public static class CityKinds
 
     public static CityDay People(CityKind kind) => System.Array.Find(CityDays.All, d => d.id == kind.people);
 
-    public static NightLook Night(CityKind kind) => CityNights.Of(kind.night);
+    public static NightLook Night(CityKind kind) => CityNights.OwnNights ? CityNights.OwnOf(kind.id) : CityNights.Of(kind.night);
 
-    public static CityNight NightOf(CityKind kind)
+    public static CityNight NightOf(CityKind kind) => NightOf(kind, kind != null ? Night(kind) : null);
+
+    public static CityNight NightOf(CityKind kind, NightLook look)
     {
         var day = kind != null ? People(kind) : null;
-        var look = kind != null ? Night(kind) : null;
         return day == null || look == null ? CityNights.Unlit : new CityNight(look, day.lit.from, day.lit.to, day.lightsOut.from, day.lightsOut.to);
     }
 
