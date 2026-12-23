@@ -20,6 +20,8 @@ public sealed class HomeVillageAlive
 
     public float SecondsAt(float skyHour) => WalkedTime.Clock(skyHour) * secondsAnHour;
 
+    public float HourAt(float seconds) => WalkedTime.Sky(seconds / secondsAnHour);
+
     HomeVillageAlive(HomeVillagePlan plan, CityCrowd crowd, VillageLife life, int day)
     {
         this.plan = plan;
