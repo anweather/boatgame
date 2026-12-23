@@ -171,4 +171,67 @@ public class ChartKeptAndSeenTests
         Assert.AreEqual(chart.DaySail, back.span.daySail);
         Assert.AreEqual(ChartSaved.Read.Newer, ChartSaved.Parse("chart 3\n", Seed, null, out _), "one version past ours");
     }
+
+    [Test]
+    public void ASideWalkedThatWasOnlyLandedOnIsAChangeToSave()
+    {
+        var forest = IslandPlan.Forest(Seed);
+        var chart = new Chart(Seed);
+        chart.Landed(forest.centre + Vector2.down * forest.radius);
+        var text = new StringBuilder();
+        char[] room = null;
+        ChartSaved.Into(chart, text);
+        string before = text.ToString();
+        var island = chart.islands[Chart.KeyOf(forest.centre)];
+        island.sides[Chart.SideOf(Vector2.down)] = Charted.Walked;
+        ChartSaved.Into(chart, text);
+        Assert.AreEqual(before.Length, text.Length, "one figure changed, as long as before");
+        Assert.IsFalse(ChartSaved.Same(text, before, ref room));
+    }
+
+    [Test]
+    public void FromTwelveMetresUpAnIslandFiveKilometresOffIsChartedAsFromAloftAndFromEightNot()
+    {
+        var forest = IslandPlan.Forest(Seed);
+        Charted From(float height)
+        {
+            var chart = new Chart(Seed);
+            chart.Look(forest.centre + new Vector2(0f, -5000f), height, 60000f);
+            return chart.islands[Chart.KeyOf(forest.centre)].Best;
+        }
+        Assert.AreEqual(Charted.Aloft, From(12f));
+        Assert.AreEqual(Charted.Glimpsed, From(8f));
+    }
+
+    [Test]
+    public void ANameHeardFiveHundredMetresOffAShoreIsThatIslandsAndAtSevenHundredNobodys()
+    {
+        var forest = IslandPlan.Forest(Seed);
+        var chart = new Chart(Seed);
+        var shore = forest.centre + Vector2.down * (chart.WidthOf(forest) * 0.5f);
+        Assert.IsFalse(chart.NameLearned(shore + Vector2.down * 700f, "Taveka"));
+        Assert.IsTrue(chart.NameLearned(shore + Vector2.down * 500f, "Taveka"));
+        Assert.AreEqual("Taveka", chart.learned[Chart.KeyOf(forest.centre)]);
+    }
+
+    [Test]
+    public void ARedrawnSheetSlidesFromWhereItsMiddleWas()
+    {
+        var chart = new Chart(Seed);
+        var at = World.HomeCentre + new Vector2(0f, 30000f);
+        chart.Sailed(at);
+        bool redrawn = false;
+        chart.Redrawn += _ => redrawn = true;
+        float x = 0f, y = 0f;
+        for (int k = 1; k < 4000 && !redrawn; k++)
+        {
+            (x, y) = (chart.span.centreX, chart.span.centreY);
+            chart.Sailed(at + new Vector2(k * 100f, k * 100f));
+        }
+        Assert.IsTrue(redrawn);
+        chart.span.Drawn(chart.settings, out _, out float drawnX, out float drawnY);
+        Assert.AreEqual(x, drawnX, 0.5f);
+        Assert.AreEqual(y, drawnY, 0.5f);
+        Assert.AreNotEqual(y, chart.span.centreY);
+    }
 }
