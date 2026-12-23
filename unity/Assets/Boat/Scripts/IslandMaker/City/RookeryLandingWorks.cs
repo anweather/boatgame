@@ -235,11 +235,25 @@ public static class RookeryLandingWorks
         r.Begin(KitPart.Decking, CityLooks.OldPlank);
         int n = 0;
         float Edge(float s) => RookeryLanding.MarketOut + 0.35f * Mathf.Sin(s / 4f);
-        for (float s = s0; s < s1; s += 0.27f, n++)
+        int lengths = Mathf.CeilToInt((s1 - s0) / 1.6f);
+        float On(int i) => Mathf.Lerp(s0, s1, i / (float)lengths);
+        var laid = g.Of(CityLooks.QuayBoards);
+        void Strip(Func<int, int, Vector3> at, Vector3 way)
         {
-            Vector3 a = Beside(s, 0.9f, y), b = Beside(s, Edge(s) + 0.2f * U(n, 1, 9161), y);
-            float roll = U(n, 2, 9161);
-            r.Add(SolidShape.Box, roll < 0.5f ? CityLooks.OldPlank : roll < 0.8f ? CityLooks.WornPlank : Scrub, (a + b) * 0.5f - c - Vector3.up * (0.05f + 0.015f * U(n, 3, 9161)), new Vector3(0.255f, 0.07f, (b - a).magnitude), Quaternion.LookRotation((b - a).normalized, Vector3.up));
+            var p = new Vector3[lengths + 1, 2];
+            var ways = new Vector3[lengths + 1, 2];
+            var uv = new Vector2[lengths + 1, 2];
+            for (int i = 0; i <= lengths; i++)
+                foreach (int e in new[] { 0, 1 }) (p[i, e], ways[i, e], uv[i, e]) = (at(i, e) - c, way, new Vector2(On(i) / (TidePaint.Planks * TidePaint.Plank), (e == 0 ? 0.9f : Edge(On(i))) / TidePaint.PlankRun));
+            laid.Painted(p, ways, uv);
+        }
+        Strip((i, e) => Beside(On(i), e == 0 ? 0.9f : Edge(On(i)), y), Vector3.up);
+        Strip((i, e) => Beside(On(i), e == 0 ? 0.9f : Edge(On(i)), y - 0.09f), Vector3.down);
+        Strip((i, e) => Beside(On(i), Edge(On(i)), y - 0.09f * e), Beside(On(0), 9f, 0f) - Beside(On(0), 8f, 0f));
+        for (float s = s0 + 0.3f; s < s1 - 0.3f; s += 0.9f + 1.6f * U(n, 1, 9161), n++)
+        {
+            Vector3 a = Beside(s, 1.4f, y), b = Beside(s, Edge(s) + 0.06f + 0.16f * U(n, 3, 9161), y);
+            r.Add(SolidShape.Box, U(n, 2, 9161) < 0.6f ? CityLooks.OldPlank : CityLooks.WornPlank, (a + b) * 0.5f - c - Vector3.up * 0.05f, new Vector3(0.255f, 0.07f, (b - a).magnitude), Quaternion.LookRotation(b - a, Vector3.up));
         }
         for (float s = s0 + 0.4f; s < s1; s += 2.35f)
         {
@@ -451,44 +465,35 @@ public static class RookeryLandingWorks
         {
             bool high = w.kind is RookWay.Gallery || w.name == "the hall's terrace", street = w.kind == RookWay.Street && !high;
             if (!high && !street && w.name != "the lift's landing" && w.name != RookeryLanding.GutName) continue;
-            const float each = 0.78f;
-            float gone = 0f;
-            (KitRecipe r, Vector3 c) laid = default;
-            int n = 0, inOne = 0;
+            var at = new List<(Vector3 on, float half, float s)>();
+            float walked = 0f;
             for (int i = 1; i < w.line.Length; i++)
             {
-                Vector3 a = w.line[i - 1], b = w.line[i];
-                float l = (b - a).magnitude;
-                for (; gone < l; gone += each, n++)
-                {
-                    float t = gone / l, half = Mathf.Lerp(w.halves[i - 1], w.halves[i], t) + (street ? 0.1f : 0.12f);
-                    var q = Vector3.Lerp(a, b, t);
-                    if (laid.r == null || inOne > 24)
-                    {
-                        if (laid.r != null) all.Add((laid.r, laid.c, 0f));
-                        laid = (Recipe("flags", n), q);
-                        laid.r.Begin(KitPart.Footing, Black);
-                        inOne = 0;
-                    }
-                    inOne++;
-                    var way = Vector3.Scale(b - a, new Vector3(1f, 0f, 1f)).normalized;
-                    var side = new Vector3(way.z, 0f, -way.x);
-                    int k = 0;
-                    for (float x = -half; x < half - 0.1f; k++)
-                    {
-                        float to = Mathf.Min(half, x + 0.55f + 0.75f * U(n, k, 9321)), roll = U(n, k, 9322), edge = Mathf.Min(x + half, half - to);
-                        if (half - to < 0.35f) to = half;
-                        float jog = edge < 0.05f ? 0.25f * (U(n, k, 9323) - 0.5f) : 0f;
-                        var at = q + side * ((x + to) * 0.5f + jog);
-                        float y = high ? q.y + 0.03f : RookeryLanding.Height(at.x, at.z) + 0.045f;
-                        if (!(roll > 0.93f && !street))
-                            laid.r.Add(SolidShape.Box, street && edge < 0.05f ? roll < 0.8f ? White : RookeryParts.Streak : roll < 0.42f ? Deep : roll < 0.62f ? Black : roll < 0.9f ? RookeryParts.Bare : CityLooks.CliffWorn, new Vector3(at.x, y - 0.06f + 0.018f * roll, at.z) - laid.c, new Vector3(to - x - 0.03f, 0.12f, each - 0.03f), Quaternion.LookRotation(way, Vector3.up) * Quaternion.Euler(1.2f * (roll - 0.5f), 3f * (U(n, k, 9324) - 0.5f), 0f));
-                        x = to;
-                    }
-                }
-                gone -= l;
+                float l = (w.line[i] - w.line[i - 1]).magnitude;
+                int parts = Mathf.Max(1, Mathf.CeilToInt(l / 1.56f));
+                for (int k = i == 1 ? 0 : 1; k <= parts; k++) at.Add((Vector3.Lerp(w.line[i - 1], w.line[i], k / (float)parts), Mathf.Lerp(w.halves[i - 1], w.halves[i], k / (float)parts) + (street ? 0.1f : 0.12f), walked + l * k / parts));
+                walked += l;
             }
-            if (laid.r != null) all.Add((laid.r, laid.c, 0f));
+            const int across = 4, run = 12;
+            for (int from = 0; from + 1 < at.Count; from += run)
+            {
+                int n = Mathf.Min(run, at.Count - 1 - from), first = from;
+                var middle = at[from + n / 2].on;
+                var r = Recipe("flags", from);
+                var g = new Grown(r);
+                Vector3 On(int i, int j)
+                {
+                    var (on, half, _) = at[first + j];
+                    Vector3 way = Vector3.Scale(at[Mathf.Min(at.Count - 1, first + j + 1)].on - at[Mathf.Max(0, first + j - 1)].on, new Vector3(1f, 0f, 1f)).normalized, side = new(way.z, 0f, -way.x);
+                    float x = Mathf.Clamp(2f * (i - 1f) / across - 1f, -1f, 1f) * (half + (i is 0 or across + 2 ? 0.04f : 0f)), jog = Mathf.Abs(x) > half * 0.9f ? 0.12f * (U(first + j, i, 9323) - 0.5f) : 0f;
+                    var p = on + side * (x + jog);
+                    float y = high ? on.y + 0.05f : RookeryLanding.Height(p.x, p.z) + 0.06f;
+                    return new Vector3(p.x, i is 0 or across + 2 ? y - 0.14f : y, p.z) - middle;
+                }
+                g.painted = (i, j) => new Vector2(at[first + j].s / (RockPaint.FlagRows * RockPaint.FlagRun), Mathf.Clamp((0.5f + (i - 1f - across * 0.5f) / across * Mathf.Min(1f, at[first + j].half / 1.9f)), 0.01f, 0.99f));
+                g.Sheet(across + 2, n, On, (_, _) => CityLooks.Flagstones, false, false);
+                all.Add((r, middle, 0f));
+            }
         }
     }
 

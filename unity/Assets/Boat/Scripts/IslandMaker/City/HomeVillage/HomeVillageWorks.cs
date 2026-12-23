@@ -434,9 +434,12 @@ public sealed class HomeVillageWorks
 
     void Things()
     {
-        var r = New("the households' things");
+        var out_ = New("the households' things");
+        var within = New("what lies in the houses");
+        within.nearOnly = true;
         foreach (var t in plan.things)
         {
+            var r = t.inside ? within : out_;
             var at = L(t.at);
             var recipe = ThingKit.Make(t.kind, t.variation, t.onWall);
             float turn = Turn(t.turn);

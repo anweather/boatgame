@@ -673,8 +673,11 @@ public static class CapLandingTown
         float Bed(float x, float z) => height(origin + new Vector2(x, z)) - foot;
         float Deck(float z) => Mathf.Lerp(top - foot, Bed(0f, end) + 0.1f, Mathf.Clamp01((z - 21f) / (end - 21f)));
         r.Begin(KitPart.Decking, Shelf);
-        int k = 0;
-        for (float z = 0f; z < end; z += 0.4f, k++) r.Box(U(k, 1, 8595) < 0.45f ? CapGrowth.WornShelf : Shelf, new Vector3(-1.2f - 0.12f * U(k, 2, 8595), Deck(z) - 0.1f, z + 0.012f), new Vector3(1.2f + 0.12f * U(k, 3, 8595), Deck(z) - 0.02f * U(k, 4, 8595), z + 0.39f));
+        foreach (var (z0, z1) in new[] { (0f, 21f), (21f, end) })
+        {
+            Vector3 p = new(0f, Deck(z0), z0), q = new(0f, Deck(z1), z1), up = Vector3.Cross(q - p, Vector3.right).normalized;
+            r.Add(SolidShape.Box, CityLooks.ShelfBoards, (p + q) * 0.5f - up * 0.05f, new Vector3(2.52f, 0.1f, (q - p).magnitude), Quaternion.LookRotation(q - p, up));
+        }
         for (float z = 0.4f; z < 23f; z += 3.7f)
             foreach (float x in new[] { -1.15f, 1.15f })
             {

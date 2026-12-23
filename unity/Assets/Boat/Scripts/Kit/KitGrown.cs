@@ -145,11 +145,15 @@ public sealed class Grown
             int J(int j) => j * along / b;
             Both(() => Sheet(across, along, point, look, closed, turned, open), () =>
             {
+                var whole = painted;
+                if (whole != null) painted = (i, j) => whole(I(i), J(j));
                 if (Seen(Enumerable.Range(0, 9).Select(k => point(across * (k % 3) / (closed ? 3 : 2), along * (k / 3) / 2)))) Sheet(a, b, (i, j) => point(I(i), J(j)), (i, j) => look(Mathf.Min(across - 1, (I(i) + I(i + 1)) / 2), (J(j) + J(j + 1)) / 2), closed, turned, open == null ? null : (i, j) => open(Mathf.Min(across - 1, (I(i) + I(i + 1)) / 2), (J(j) + J(j + 1)) / 2));
+                painted = whole;
             });
             return;
         }
-        int rows = along + 1, columns = closed ? across : across + 1;
+        bool ring = closed && painted == null;
+        int rows = along + 1, columns = ring ? across : across + 1;
         var p = new Vector3[columns, rows];
         for (int i = 0; i < columns; i++)
             for (int j = 0; j < rows; j++) p[i, j] = at + turn * point(i, j);
@@ -157,7 +161,7 @@ public sealed class Grown
         for (int i = 0; i < columns; i++)
             for (int j = 0; j < rows; j++)
             {
-                int before = closed ? (i + columns - 1) % columns : Mathf.Max(0, i - 1), after = closed ? (i + 1) % columns : Mathf.Min(columns - 1, i + 1);
+                int before = closed ? (i + across - 1) % across : Mathf.Max(0, i - 1), after = closed ? (i + 1) % across : Mathf.Min(columns - 1, i + 1);
                 var u = p[after, j] - p[before, j];
                 if (u.sqrMagnitude < 1e-8f)
                 {
@@ -183,7 +187,7 @@ public sealed class Grown
             placed[(g, i, j)] = k = g.vertices.Count;
             g.vertices.Add(p[i, j]);
             g.normals.Add(n[i, j]);
-            if (painted != null) GrownSkin.Lay(g.uvs, k, painted(i, j));
+            if (painted != null && KitPaintings.Of(g.look) != null) GrownSkin.Lay(g.uvs, k, painted(i, j));
             return k;
         }
         void Face(GrownSkin g, (int i, int j) a, (int i, int j) b, (int i, int j) c)
@@ -202,7 +206,7 @@ public sealed class Grown
                 string l = look(i, j);
                 if (l == null) continue;
                 var g = Of(l);
-                int e = closed ? (i + 1) % columns : i + 1;
+                int e = ring ? (i + 1) % columns : i + 1;
                 Face(g, (i, j), (e, j), (e, j + 1));
                 Face(g, (i, j), (e, j + 1), (i, j + 1));
             }

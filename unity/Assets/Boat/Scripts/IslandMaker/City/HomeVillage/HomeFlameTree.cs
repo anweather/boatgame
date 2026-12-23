@@ -101,7 +101,7 @@ public static class HomeFlameTree
         for (int c = 0; c < crown.Count; c++)
         {
             var clump = crown[c];
-            int leaves = 430;
+            int leaves = 285;
             for (int k = 0; k < leaves; k++)
             {
                 int own = c * 1000 + k;
@@ -111,7 +111,7 @@ public static class HomeFlameTree
                 bool flower = up > -0.12f && U(own, 7937) < 0.86f;
                 float pick = U(own, 7939);
                 string look = flower ? pick < 0.58f ? CityLooks.Flame : pick < 0.86f ? CityLooks.FlameDeep : CityLooks.FlameGold : pick < 0.5f ? CityLooks.LeafLight : pick < 0.88f ? CityLooks.Leaf : CityLooks.LeafDeep;
-                HomeParts.Card(whole.Of(look), at, (Vector3.Scale(way, new Vector3(0.7f, 1f, 0.7f)) + Vector3.up * 0.35f).normalized, flower ? 0.46f + 0.26f * U(own, 7941) : 0.6f, own);
+                HomeParts.Card(whole.Of(look), at, (Vector3.Scale(way, new Vector3(0.7f, 1f, 0.7f)) + Vector3.up * 0.35f).normalized, flower ? 0.57f + 0.31f * U(own, 7941) : 0.74f, own);
             }
             Lump(plain, clump, 1.05f, 9, null, CityLooks.Leaf, c);
         }

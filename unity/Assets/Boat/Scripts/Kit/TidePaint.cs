@@ -4,7 +4,8 @@ using UnityEngine;
 // The stilt city's surfaces as paintings (docs/design/studies/city-from-ground/painted/): its walks' and decks' black planks laid across, each its own age, the gaps between them, their grain and pegs, the pale lanes' the same in old boards; its roofs' folded palm leaf, a row a course, four rows fresh, four grey and four old, each course's leaves of their own length over the dark of the course under it; its posts with what the tide leaves on them (Tide is where high water stands on the painting: weed and mussels under it, a crust of oysters at it, bare grained wood over it, running on for as long as the post is); its walls of burnt shell lime worn back to the mud at their foot, and of bare mud; and its plaited gables.
 public static class TidePaint
 {
-    const string Black = CityLooks.BlackMangrove, Mangrove = CityLooks.RedMangrove, Grey = CityLooks.GreyMangrove, Nipa = CityLooks.FreshNipa, GreyNipa = CityLooks.GreyedNipa, OldNipa = CityLooks.AgedNipa, Mud = CityLooks.TideMud, Shell = CityLooks.OysterShell;
+    const string Shore = "mangrove";
+    static readonly string Black = CityLooks.In(Shore, "blackwood"), Mangrove = CityLooks.In(Shore, "mangrove"), Grey = CityLooks.In(Shore, "greypole"), Nipa = CityLooks.In(Shore, "nipa"), GreyNipa = CityLooks.In(Shore, "greynipa"), OldNipa = CityLooks.In(Shore, "oldnipa"), Mud = CityLooks.In(Shore, "mud"), Shell = CityLooks.In(Shore, "shell");
     public const int Planks = 35, Rows = 12, Ages = 3, Courses = 4, Leaves = 32, Posts = 8;
     public const float Plank = 0.29f, PlankRun = 2.56f, LeafRun = 7.68f, PostHigh = 2.56f, Tide = 0.74f, WallAcross = 10.24f, WallHigh = 3.2f, MudUp = 0.45f;
 
@@ -60,10 +61,11 @@ public static class TidePaint
 
     public static float LeafUp(int age, int course, float up) => (age * Courses + Wrapped(course, Courses) + Mathf.Clamp(up, 0.004f, 0.996f)) / Rows;
 
-    public static KitPainting Leafed(string name)
+    public static KitPainting Leafed(string name) => Leafed(name, Nipa, GreyNipa, OldNipa, Leaves);
+
+    public static KitPainting Leafed(string name, string fresh, string grey, string old, int Leaves)
     {
-        string[] looks = { Nipa, GreyNipa, OldNipa };
-        var tones = new Lazy<Color[]>(() => new[] { Of(Nipa), Of(GreyNipa), Of(OldNipa) });
+        var tones = new Lazy<Color[]>(() => new[] { Of(fresh), Of(grey), Of(old) });
         Color Blade(int row, int leaf, int salt)
         {
             int age = row / Courses;
@@ -185,6 +187,25 @@ public static class TidePaint
     {
         var mud = new Lazy<Color>(() => Of(Mud));
         return new KitPainting(name, 2048, 640, (u, v) => Clay(mud.Value, u, v), laying: Walled);
+    }
+
+    public const float BandAcross = 4.8f, BandHigh = 1.2f;
+
+    public static KitPainting Banded(string name, params string[] bands)
+    {
+        var tones = new Lazy<Color[]>(() => System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(bands, Of)));
+        int across = 80, up = 5 * bands.Length;
+        Color At(float u, float v)
+        {
+            float x = u * across, y = v * up;
+            int i = (int)x, j = Mathf.Min((int)y, up - 1);
+            bool level = (i + j) % 2 == 0;
+            float a = level ? y - j : x - i, b = level ? x - i : y - j;
+            float fibre = level ? Weave(u, v, across * 2, up * 7, 9706) : Weave(u, v, across * 7, up * 2, 9707);
+            var c = Times(tones.Value[j / 5], (0.94f + 0.14f * U(level ? j : i, level ? i / 5 : j / 5, 9708)) * (0.78f + 0.28f * Mathf.Sin(Mathf.PI * b)) * (0.88f + 0.22f * fibre));
+            return Times(c, 1f - 0.55f * Ease(0.12f, 0.02f, Mathf.Min(a, 1f - a)));
+        }
+        return new KitPainting(name, 1024, 256, At, KitPainting.MetredTo);
     }
 
     public static KitPainting Plaited(string name)

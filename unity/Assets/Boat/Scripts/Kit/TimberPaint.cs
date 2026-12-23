@@ -124,29 +124,11 @@ public static class TimberPaint
         return new KitPainting(name, 2048, 512, At, laying: Slated, like: CityLooks.Slate);
     }
 
-    public static Color Coursed(float u, float v, Color[] stones, Color deep, int rows, int across, float high, float wide, int salt)
-    {
-        float y = v * rows + 0.24f * (Weave(u, v, 23, rows, salt) - 0.5f);
-        int row = Mathf.FloorToInt(y), r = (row % rows + rows) % rows;
-        float f = y - row, x = Mathf.Repeat(u + U(r, 0, salt + 1), 1f) * across + 0.12f * (Weave(u, v, across * 2, rows * 2, salt + 2) - 0.5f);
-        int k = Mathf.FloorToInt(x);
-        float Edge(int i) => i + 0.66f * (U(r, ((i % across) + across) % across, salt + 3) - 0.5f);
-        if (x < Edge(k)) k--;
-        else if (x >= Edge(k + 1)) k++;
-        int own = ((k % across) + across) % across;
-        float left = (x - Edge(k)) * wide / across, right = (Edge(k + 1) - x) * wide / across, low = f * high / rows, top = (1f - f) * high / rows;
-        float beside = Mathf.Min(left, right), under = Mathf.Min(low, top), corner = 0.045f, edge = beside < corner && under < corner ? corner - Mathf.Sqrt((corner - beside) * (corner - beside) + (corner - under) * (corner - under)) : Mathf.Min(beside, under);
-        float fine = Weave(u, v, 300, 72, salt + 4), patch = Weave(u, v, 80, 20, salt + 5), joint = 0.009f + 0.01f * U(r, own, salt + 6);
-        var c = Times(stones[Mathf.Min(stones.Length - 1, (int)(stones.Length * U(r, own, salt + 7)))], (0.82f + 0.34f * U(r, own, salt + 8)) * (0.86f + 0.16f * fine + 0.14f * patch));
-        c = Times(c, 1f + 0.14f * Ease(0.05f, 0.015f, top) - 0.26f * Ease(0.07f, 0.01f, low) - 0.1f * Ease(0.04f, 0.01f, beside));
-        return Color.Lerp(c, deep, Ease(joint + 0.006f, joint - 0.006f, edge));
-    }
-
     public static KitPainting Stone(string name)
     {
         var tones = new Lazy<Color[]>(() => new[] { Of(CityLooks.Dulled), Of(CityLooks.Damp), Of(CityLooks.Rubble), Of(CityLooks.Dulled), Times(Of(CityLooks.Mossed), 1.02f) });
         var deep = new Lazy<Color>(() => Times(Of(CityLooks.Damp), 0.3f));
-        return new KitPainting(name, 2048, 512, (u, v) => Coursed(u, v, tones.Value, deep.Value, Stones, 28, StoneHigh, Across, 9751), laying: Stoned);
+        return new KitPainting(name, 2048, 512, (u, v) => RockPaint.Coursed(u, v, tones.Value, deep.Value, Stones, 28, StoneHigh, Across, 9751), laying: Stoned);
     }
 
     public static KitPainting Ends(string name)

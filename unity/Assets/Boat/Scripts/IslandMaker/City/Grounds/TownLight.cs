@@ -139,7 +139,7 @@ public sealed class TownLight
             float across = mirrored ? r.frontage : float.NaN;
             for (int l = 0; l < count; l++)
             {
-                if (l > 1 && (part == QuarterPieces.Furniture || part == QuarterPieces.Yards)) continue;
+                if (l > 1 && (part == QuarterPieces.Furniture || part == QuarterPieces.Yards) || l > 0 && r.nearOnly) continue;
                 foreach (var (middle, great, high, skins) in made[i, l].outside)
                 {
                     var key = great ? (high ? 2 * i + 2 : 2 * i + 1, default(Vector2Int)) : (0, KitMesh.CellAt(corner + turn * (mirrored ? new Vector3(across - middle.x, middle.y, middle.z) : middle), Cell));

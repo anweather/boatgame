@@ -54,6 +54,8 @@ public sealed class KitPainting
         this.at = at;
     }
 
+    public int Stacked => height <= 128 ? 1024 / height : 1;
+
     public Color At(float u, float v) => Evened(at(u - Mathf.Floor(u), v - Mathf.Floor(v)));
 
     Color Evened(Color c)
@@ -151,6 +153,22 @@ public static class KitPaintings
         { CityLooks.DryStone, TimberPaint.Stone("dry-stone") },
         { CityLooks.QuayBoards, TidePaint.Boards("quay-boards", CityLooks.WornPlank, CityLooks.OldPlank, 0.3f, CityLooks.OldPlank, 0f, 0.25f) },
         { CityLooks.LogEnds, TimberPaint.Ends("log-ends") },
+        { CityLooks.GillSkin, GrownPaint.Gilled("gills") },
+        { CityLooks.TuffCourses, GrownPaint.Tuff("tuff") },
+        { CityLooks.ScaleSkin, GrownPaint.Scaled("scales") },
+        { CityLooks.WovenWeed, GrownPaint.Woven("woven-weed", CityLooks.DriedWeed, CityLooks.OldWeed, CityLooks.OldWeed) },
+        { CityLooks.WovenGreen, GrownPaint.Woven("woven-green", CityLooks.In("giant", "weed") + KitMesh.Worn, CityLooks.OldWeed, CityLooks.OldWeed) },
+        { CityLooks.LaidRope, GrownPaint.Laid("laid-rope") },
+        { CityLooks.ShelfBoards, TidePaint.Boards("shelf-boards", CityLooks.In("fungus", "shelf") + KitMesh.Worn, CityLooks.In("fungus", "shelf"), 0.2f, CityLooks.OldPlank, 0.2f, 0.28f) },
+        { CityLooks.WhiteBlocks, RockPaint.WhiteBlocks("white-blocks") },
+        { CityLooks.Flagstones, RockPaint.Flagged("flagstones") },
+        { CityLooks.BedsWhite, RockPaint.Bedded("beds-white", CityLooks.In("birdmount", "guano"), 0.55f) },
+        { CityLooks.BedsStreak, RockPaint.Bedded("beds-streak", CityLooks.CliffStreak, 0.2f) },
+        { CityLooks.BedsBare, RockPaint.Bedded("beds-bare", CityLooks.CliffBare, 0.35f) },
+        { CityLooks.BedsDeep, RockPaint.Bedded("beds-deep", CityLooks.CliffDeep, 0.2f) },
+        { CityLooks.HomeStrands, TidePaint.Leafed("home-strands", CityLooks.HomeStraw, CityLooks.HomeThatch, CityLooks.HomeGrey, 128) },
+        { CityLooks.HomeBands, TidePaint.Banded("home-bands", CityLooks.Plait, CityLooks.Pandanus, CityLooks.OldPlait, CityLooks.Pandanus) },
+        { CityLooks.DriftBoards, TidePaint.Boards("drift-boards", CityLooks.Drift, CityLooks.WornPlank, 0.18f, CityLooks.HomeGrey, 0.12f, 0.34f) },
         { CityLooks.LampPanes, StreetPaint.Panes("lamp-panes") },
     };
 

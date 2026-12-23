@@ -29,7 +29,7 @@ public static class HomeParts
         foreach (int i in new[] { 0, 1, 2, 0, 2, 1 }) g.triangles.Add(at + i);
     }
 
-    public static void Blade(Grown g, string look, Vector3 root, Vector3 way, float length, float wide, float bend, int parts = 4)
+    public static void Blade(Grown g, string look, Vector3 root, Vector3 way, float length, float wide, float bend, int parts = 2)
     {
         var skin = g.Of(look);
         way = way.normalized;
@@ -64,7 +64,7 @@ public static class HomeParts
 
     static void Boulder(KitRecipe r, Vector3 at, Vector3 size, float turn, int number, string look)
     {
-        CapGrowth.Boulder(new Grown(r) { shown = GrownShown.Whole }, at, size, turn, number, look);
+        CapGrowth.Boulder(new Grown(r) { shown = GrownShown.Whole }, at, size, turn, number, look, 8, 4);
         Puff(r, at, size * 2f, look, number);
     }
 
@@ -331,12 +331,8 @@ public static class HomeParts
         float l = way.magnitude;
         way /= l;
         var side = Vector3.Cross(Vector3.up, way);
-        int n = Mathf.RoundToInt(l / 0.27f);
-        for (int k = 0; k < n; k++)
-        {
-            var at = from + way * (l * (k + 0.5f) / n) + Vector3.down * (thick * 0.5f + 0.012f * U(seed, k, 7891));
-            float w = wide * 0.5f + 0.09f * U(seed, k, 7893);
-            StiltParts.Slat(r, U(seed, k, 7895) < 0.18f ? CityLooks.WornPlank : U(seed, k, 7895) < 0.3f ? CityLooks.HomeGrey : CityLooks.Drift, at - side * w, at + side * (wide * 0.5f + 0.09f * U(seed, k, 7897)), l / n * 0.94f, thick, Vector3.up);
-        }
+        r.Add(SolidShape.Box, CityLooks.DriftBoards, (from + to) * 0.5f + Vector3.down * (thick * 0.5f), new Vector3(wide + 0.1f, thick, l), Quaternion.LookRotation(way, Vector3.up));
+        for (float a = 0.3f + 0.9f * U(seed, 0, 7891); a < l - 0.3f; a += 0.8f + 1.4f * U(seed, (int)(a * 10f), 7893))
+            StiltParts.Slat(r, CityLooks.Drift, from + way * a + Vector3.down * (thick * 0.5f + 0.02f) - side * (wide * 0.5f + 0.04f + 0.09f * U(seed, (int)(a * 10f), 7895)), from + way * a + Vector3.down * (thick * 0.5f + 0.02f) + side * (wide * 0.5f + 0.04f + 0.09f * U(seed, (int)(a * 10f), 7897)), 0.25f, thick, Vector3.up);
     }
 }

@@ -91,9 +91,10 @@ public static class CityLooks
     public const string BoneIvory = "kit.boneivory", BoneHoney = "kit.bonehoney", BoneGrey = "kit.bonegrey", BoneMoss = "kit.bonemoss", Ochre = "kit.ochre", OldOchre = "kit.oldochre", BoneHide = "kit.bonehide", DarkHide = "kit.darkhide", PaleHide = "kit.palehide", GutPane = "kit.gutpane", OilFlame = "kit.oilflame", BoneTurf = "kit.boneturf", KelpThatch = "kit.kelpthatch", DarkKelp = "kit.darkkelp", Fur = "kit.fur";
     public const string StiltBoards = "kit.stiltboards", StiltBoardsPale = "kit.stiltboardspale", StiltLeaf = "kit.stiltleaf", StiltPost = "kit.stiltpost", StiltLime = "kit.stiltlime", StiltLimeFresh = "kit.stiltlimefresh", StiltMudWall = "kit.stiltmudwall", StiltPlait = "kit.stiltplait";
     public const string LappedWhite = "kit.lappedwhite", LappedRed = "kit.lappedred", LappedOchre = "kit.lappedochre", LappedTar = "kit.lappedtar", LappedWorn = "kit.lappedworn", StoodRed = "kit.stoodred", StoodTar = "kit.stoodtar", StoodWorn = "kit.stoodworn", StoodOld = "kit.stoodold", StoodWhite = "kit.stoodwhite", StoodOchre = "kit.stoodochre", LogWallFresh = "kit.logwallfresh", LogWallOld = "kit.logwallold", LogWallGrey = "kit.logwallgrey", SlateRoof = "kit.slateroof", DryStone = "kit.drystone", QuayBoards = "kit.quayboards", LogEnds = "kit.logends";
+    public const string GillSkin = "kit.gillskin", TuffCourses = "kit.tuffcourses", ScaleSkin = "kit.scaleskin", WovenWeed = "kit.wovenweed", WovenGreen = "kit.wovengreen", LaidRope = "kit.laidrope", ShelfBoards = "kit.shelfboards", WhiteBlocks = "kit.whiteblocks", Flagstones = "kit.flagstones", BedsWhite = "kit.bedswhite", BedsStreak = "kit.bedsstreak", BedsBare = "kit.bedsbare", BedsDeep = "kit.bedsdeep";
+    public const string HomeStrands = "kit.homestrands", HomeBands = "kit.homebands", DriftBoards = "kit.driftboards";
     public const string Missing = "kit.missing";
-    public const string RedMangrove = "stilt.mangrove", BlackMangrove = "stilt.blackwood", GreyMangrove = "stilt.greypole", FreshNipa = "stilt.nipa", GreyedNipa = "stilt.greynipa", AgedNipa = "stilt.oldnipa", TideMud = "stilt.mud", OysterShell = "stilt.shell";
-    public static readonly string[] Shared = { Opening, LappedWhite, LappedRed, LappedOchre, LappedTar, LappedWorn, StoodRed, StoodTar, StoodWorn, StoodOld, StoodWhite, StoodOchre, LogWallFresh, LogWallOld, LogWallGrey, SlateRoof, DryStone, QuayBoards, LogEnds, StiltBoards, StiltBoardsPale, StiltLeaf, StiltPost, StiltLime, StiltLimeFresh, StiltMudWall, StiltPlait, HullSkinTar, HullSkinOldTar, HullSkinBrown, HullSkinBleached, DeckSkin, StreetSkin, CaskSkin, CaskSkinDark, RopeSkin, LampPanes, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, FreshWater, GreyLog, FarTurf, HomeStraw, HomeThatch, HomeGrey, HomeDark, Drift, DarkWood, Coral, OldCoral, Saffron, Pandanus, Indigo, Flame, FlameDeep, FlameGold, Leaf, LeafLight, LeafDeep, TreeBark, GourdSkin, HomeFlameLow, HomeFlameHigh, Tidepool, HullTar, HullOldTar, HullBleached, HullBrown, HullWeed, OldRed, Gilding, OiledLamp, OldSail, TanSail, OldRope, TroddenPlank, Grass, Leafage, Hide, HideDark, HidePale, Dulse, PearlLit, OldScale, ScaleEdge, ScaleInner, GreatRope, RopeLay, DriedWeed, OldWeed, Bleached, DulseWeave, CliffStreak, CliffBare, CliffDeep, CliffTurf, CliffWorn, Yolk, LampFlame, OilPane, WetLog, SeaWeed, Barnacle, MarkRed, MarkBlack, WornMat, DeckMat, PalmLeaf, DryLeaf, LampGlass, BlackGlass, OldBone, Bronze, SaltWhite, Clay, ShipTar, ShipOak, ShipOakDark, ShipOakPale, ShipGrey, ShipGreyDark, ShipCream, BillOrange, ShipBeam, ShipBoard, ShipTrodden, ShipCanvas, ShipCanvasOld, SunMark, Moss, Herb, SaltLamp, FireGlass, GrownLamp, WarmPane, Copper, FireLight, Russet, ScalePearl, ScaleGrey, BarkCord, HoneyWax, EggShell, WhiteFeather, LavaSheen, LavaRust, AshStone, PumiceWarm, Travertine, BreadCrust, GlassBlue, GlassGreen, GlassAmber, GlassRuby, GlassClear, SpringWater, BoneIvory, BoneHoney, BoneGrey, BoneMoss, Ochre, OldOchre, BoneHide, DarkHide, PaleHide, GutPane, OilFlame, BoneTurf, KelpThatch, DarkKelp, Fur };
+    public static readonly string[] Shared = { Opening, HomeStrands, HomeBands, DriftBoards, GillSkin, TuffCourses, ScaleSkin, WovenWeed, WovenGreen, LaidRope, ShelfBoards, WhiteBlocks, Flagstones, BedsWhite, BedsStreak, BedsBare, BedsDeep, LappedWhite, LappedRed, LappedOchre, LappedTar, LappedWorn, StoodRed, StoodTar, StoodWorn, StoodOld, StoodWhite, StoodOchre, LogWallFresh, LogWallOld, LogWallGrey, SlateRoof, DryStone, QuayBoards, LogEnds, StiltBoards, StiltBoardsPale, StiltLeaf, StiltPost, StiltLime, StiltLimeFresh, StiltMudWall, StiltPlait, HullSkinTar, HullSkinOldTar, HullSkinBrown, HullSkinBleached, DeckSkin, StreetSkin, CaskSkin, CaskSkinDark, RopeSkin, LampPanes, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, FreshWater, GreyLog, FarTurf, HomeStraw, HomeThatch, HomeGrey, HomeDark, Drift, DarkWood, Coral, OldCoral, Saffron, Pandanus, Indigo, Flame, FlameDeep, FlameGold, Leaf, LeafLight, LeafDeep, TreeBark, GourdSkin, HomeFlameLow, HomeFlameHigh, Tidepool, HullTar, HullOldTar, HullBleached, HullBrown, HullWeed, OldRed, Gilding, OiledLamp, OldSail, TanSail, OldRope, TroddenPlank, Grass, Leafage, Hide, HideDark, HidePale, Dulse, PearlLit, OldScale, ScaleEdge, ScaleInner, GreatRope, RopeLay, DriedWeed, OldWeed, Bleached, DulseWeave, CliffStreak, CliffBare, CliffDeep, CliffTurf, CliffWorn, Yolk, LampFlame, OilPane, WetLog, SeaWeed, Barnacle, MarkRed, MarkBlack, WornMat, DeckMat, PalmLeaf, DryLeaf, LampGlass, BlackGlass, OldBone, Bronze, SaltWhite, Clay, ShipTar, ShipOak, ShipOakDark, ShipOakPale, ShipGrey, ShipGreyDark, ShipCream, BillOrange, ShipBeam, ShipBoard, ShipTrodden, ShipCanvas, ShipCanvasOld, SunMark, Moss, Herb, SaltLamp, FireGlass, GrownLamp, WarmPane, Copper, FireLight, Russet, ScalePearl, ScaleGrey, BarkCord, HoneyWax, EggShell, WhiteFeather, LavaSheen, LavaRust, AshStone, PumiceWarm, Travertine, BreadCrust, GlassBlue, GlassGreen, GlassAmber, GlassRuby, GlassClear, SpringWater, BoneIvory, BoneHoney, BoneGrey, BoneMoss, Ochre, OldOchre, BoneHide, DarkHide, PaleHide, GutPane, OilFlame, BoneTurf, KelpThatch, DarkKelp, Fur };
 
     static readonly Dictionary<string, (KitLook paint, TintRatio layer)> shared = new()
     {
@@ -195,6 +196,22 @@ public static class CityLooks
         { DryStone, (KitLook.Stone, T(0.721, 0.724, 0.643)) },
         { QuayBoards, (KitLook.WornPlank, T(1.038, 1.079, 1.099)) },
         { LogEnds, (KitLook.Stone, T(1.11, 0.904, 0.672)) },
+        { GillSkin, (KitLook.Stone, T(2.021, 1.568, 1.337)) },
+        { TuffCourses, (KitLook.Stone, T(1.632, 1.514, 1.429)) },
+        { ScaleSkin, (KitLook.Stone, T(1.233, 1.371, 1.399)) },
+        { WovenWeed, (KitLook.Stone, T(1.443, 1.526, 1.255)) },
+        { WovenGreen, (KitLook.Stone, T(1.104, 1.183, 0.963)) },
+        { LaidRope, (KitLook.Stone, T(1.414, 1.261, 0.927)) },
+        { ShelfBoards, (KitLook.Stone, T(1.229, 1.013, 0.802)) },
+        { WhiteBlocks, (KitLook.Stone, T(2.079, 2.08, 1.993)) },
+        { Flagstones, (KitLook.Stone, T(1.159, 1.107, 1.03)) },
+        { BedsWhite, (KitLook.Stone, T(2.368, 2.378, 2.286)) },
+        { BedsStreak, (KitLook.Stone, T(1.98, 1.96, 1.86)) },
+        { BedsBare, (KitLook.Stone, T(1.3, 1.24, 1.14)) },
+        { BedsDeep, (KitLook.Stone, T(0.98, 0.95, 0.92)) },
+        { HomeStrands, (KitLook.Stone, T(1.521, 1.304, 0.878)) },
+        { HomeBands, (KitLook.Stone, T(1.685, 1.458, 1.011)) },
+        { DriftBoards, (KitLook.Stone, T(1.675, 1.556, 1.395)) },
         { HullSkinTar, (KitLook.Stone, T(0.397, 0.358, 0.31)) },
         { HullSkinOldTar, (KitLook.Stone, T(0.637, 0.55, 0.455)) },
         { HullSkinBrown, (KitLook.Stone, T(0.844, 0.718, 0.574)) },
@@ -424,6 +441,8 @@ public static class CityLooks
     }
 
     public static CityLook Of(string id) => byId.TryGetValue(id, out var l) ? l : null;
+
+    public static string In(string biome, string name) => System.Array.Find(All, l => l.biome == biome && l.Name == name)?.id ?? throw new System.ArgumentException($"the {biome} has no look {name}");
 
     public static bool IsShared(string id) => System.Array.IndexOf(Shared, id) >= 0;
 

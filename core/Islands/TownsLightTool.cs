@@ -71,7 +71,7 @@ public static class TownsLightTool
         Console.WriteLine($"for feet {feet.cells.Values.Sum(k => k.Triangles):n0} triangles in {feet.cells.Count} cells; most within 60 m {most:n0} at {worst}, within 40 m {plan.buildings.Max(b => feet.Within(new Vector3(b.at.x, 0f, b.at.y), 40f)):n0}");
         foreach (var g in KitMesh.Gathered(() => QuarterPieces.Village(plan, TestGrounds.Of(key).Height)).gathered.AsParallel().Select(t =>
         {
-            var made = new KitThin(t.recipe, false, null, KitLeaf.Drawn.Open, TownFooting.As).At(TownFooting.By, new KitShapes());
+            var made = new KitThin(t.recipe, false, null, KitLeaf.Drawn.Open, TownFooting.As).At(TownFooting.For(t.recipe), new KitShapes());
             return (t.recipe.type, out_: made.Outside, in_: made.rooms.Triangles);
         }).GroupBy(t => t.type).OrderByDescending(g => g.Sum(t => t.out_ + t.in_)).Take(16)) Console.WriteLine($"  {g.Key} {g.Count()}: outside {g.Sum(t => t.out_):n0}, rooms {g.Sum(t => t.in_):n0}");
         return 0;

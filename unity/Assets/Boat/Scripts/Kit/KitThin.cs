@@ -2,28 +2,29 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The general step that makes any building kit recipe light (docs/building-kit.md, "Thinned"): what it is drawn from laid once, rows of alike boxes laid as one (KitRows), what is too small to see at its distance left out, what nobody can see left out (KitHidden: into a closed wall, under the ground, and from outside what stands in a room), and every skin left drawn with as few triangles as keep its shape within the distance's tolerance (KitCollapse). It comes out in three parts: the outside, the rooms, and what stands in a doorway or an open window in the rooms' place while they are not drawn. Skins alike but for a stretch, a lean or a turn are worked out once and counted as one shape placed many times (KitShapes). KitThinning is a level's numbers, all from the distance it is first seen from.
+// The general step that makes any building kit recipe light (docs/building-kit.md, "Thinned"): what it is drawn from laid once, rows of alike boxes laid as one (KitRows), what is too small to see at its distance left out, what nobody can see left out (KitHidden: into a closed wall, under the ground, and from outside what stands in a room), and every skin left drawn with as few triangles as keep its shape within the distance's tolerance (KitCollapse). It comes out in three parts: the outside, the rooms, and what stands in a doorway or an open window in the rooms' place while they are not drawn. A tree's loose leaves (leafy) are left fewer with the distance, each larger by as much, so its crown covers what it covered. Skins alike but for a stretch, a lean or a turn are worked out once and counted as one shape placed many times (KitShapes). KitThinning is a level's numbers, all from the distance it is first seen from.
 public sealed class KitThinning
 {
     public const float Lines = 1440f, Fov = 60f;
     public const float TallDots = 30f;
     public readonly float from, tolerance, least, thinnest, tall;
     public readonly bool plain, rooms;
-    public readonly float squared;
+    public readonly float squared, overhead;
 
     public static float Pixel(float metres) => metres * 2f * Mathf.Tan(Fov * 0.5f * Mathf.Deg2Rad) / Lines;
 
     KitThinning(KitThinning o, float by)
     {
-        (from, plain, rooms, thinnest, tall, squared) = (o.from, o.plain, o.rooms, o.thinnest, o.tall, o.squared);
+        (from, plain, rooms, thinnest, tall, squared, overhead) = (o.from, o.plain, o.rooms, o.thinnest, o.tall, o.squared, o.overhead);
         tolerance = o.tolerance * Mathf.Pow(by, 0.6f);
         least = o.least * by;
     }
 
     public KitThinning Looser(float by) => new(this, by);
 
-    public KitThinning(float from, float pixels, bool plain, bool rooms, float leastPixels = 3f, float thinnestPixels = 0.45f, float squared = 0f)
+    public KitThinning(float from, float pixels, bool plain, bool rooms, float leastPixels = 3f, float thinnestPixels = 0.45f, float squared = 0f, float overhead = 0f)
     {
+        this.overhead = overhead;
         this.squared = squared;
         this.from = from;
         this.plain = plain;
@@ -225,6 +226,7 @@ public sealed class KitThin
         public bool worked;
         public KitSolid? box;
         public float boxOff;
+        public int leaf = -1;
 
         public int Faces => looks.Count;
 
@@ -327,8 +329,13 @@ public sealed class KitThin
             own.Add(s);
         }
         Grown(outside, As(r.grown.FindAll(g => !g.within && g.Drawn(plain))), null);
+        int loose = 0;
         foreach (var (p, solid) in outside)
-            if (solid == null) Boxlike(p);
+        {
+            if (solid != null) continue;
+            Boxlike(p);
+            if (as_ == null && p.Faces is 2 or 4 && p.points.Length == 4 && leafy.Contains(p.looks[0])) p.leaf = loose++;
+        }
         foreach (var g in r.grown)
             foreach (var v in g.vertices) top = Mathf.Max(top, v.y);
         var faces = new List<(Vector3, Vector3, Vector3)>();
@@ -695,6 +702,12 @@ public sealed class KitThin
         foreach (var (p, solid) in outside)
         {
             if (p.box != null && p.boxOff <= by.tolerance) continue;
+            if (p.leaf >= 0)
+            {
+                if (Leafed(p, by) is { } leaf) Lay(Home(leaf.middle, leaf.round), leaf, by);
+                else made.dropped++;
+                continue;
+            }
             if (solid is { } s && TooSmall(s, by)) made.dropped++;
             else if (!Thinner(p, by, shapes, down)) made.dropped++;
             else Lay(Home(p.middle, p.round), p, by);
@@ -712,6 +725,23 @@ public sealed class KitThin
         foreach (var (p, _) in rooms)
             if (Thinner(p, by, shapes, false)) Lay(made.rooms, p, by);
         return made;
+    }
+
+    static readonly HashSet<string> leafy = new() { CityLooks.Flame, CityLooks.FlameDeep, CityLooks.FlameGold, CityLooks.Leaf, CityLooks.LeafLight, CityLooks.LeafDeep, CityLooks.Leafage };
+    public const float HalfFrom = 7f, ThirdFrom = 20f, LeafLeast = 0.18f;
+
+    static Piece Leafed(Piece p, KitThinning by)
+    {
+        int of = by.from >= ThirdFrom || by.from < HalfFrom ? 3 : 2, kept = by.from < HalfFrom ? 2 : 1;
+        if (p.leaf % of >= kept) return null;
+        if (!p.worked)
+        {
+            p.worked = true;
+            Tidied(p);
+        }
+        if (p.reach < Mathf.Min(LeafLeast, by.least)) return null;
+        float grown = Mathf.Sqrt(of / (float)kept);
+        return new Piece { points = Array.ConvertAll(p.points, q => p.middle + (q - p.middle) * grown), facing = p.facing, triangles = p.triangles, looks = p.looks, under = p.under, middle = p.middle, round = p.round * grown, reach = p.reach * grown, worked = true };
     }
 
     KitSolid Snug(KitSolid s)
@@ -792,10 +822,11 @@ public sealed class KitThin
             ids.Add(i);
         }
         float tolerance = spar ? 0.5f * thick : Mathf.Max(by.tolerance * 0.5f, Mathf.Min(Mathf.Max(by.tolerance, p.reach * OfItsSize), 0.95f * thick));
+        if (by.overhead > 0f && FootOf(p.points) > Aloof) tolerance = Mathf.Max(tolerance, Mathf.Min(by.overhead, 0.95f * thick));
         var shape = shapes.Of(p.points, p.triangles, p.looks, p.reach, by.tolerance * 0.5f, r.type, () =>
         {
             var (whole, looked) = KitCollapse.Filled(p.points, p.triangles, ids, by.tolerance * Bridged);
-            bool painted = names.Exists(l => KitPaintings.Of(l) != null);
+            bool painted = names.Exists(l => KitPaintings.Of(KitPaintings.SeenFrom(KitMesh.Outdoors(l), by.from)) != null);
             return KitCollapse.Of(p.points, whole, painted ? looked : KitCollapse.Repainted(p.points, whole, looked, by.tolerance * Narrow), tolerance);
         });
         if (p.reach < by.squared && shape.Triangles > 12)
@@ -828,7 +859,14 @@ public sealed class KitThin
         p.under = null;
     }
 
-    const float Slender = 0.03f;
+    const float Slender = 0.03f, Aloof = 3.4f;
+
+    static float FootOf(Vector3[] points)
+    {
+        float lo = float.MaxValue;
+        foreach (var q in points) lo = Mathf.Min(lo, q.y);
+        return lo;
+    }
 
     static float High(Vector3[] points)
     {

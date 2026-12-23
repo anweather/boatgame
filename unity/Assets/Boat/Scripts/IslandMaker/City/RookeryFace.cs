@@ -242,10 +242,36 @@ public static class RookeryFace
                     if (open) continue;
                     int at = Mathf.RoundToInt(before / step);
                     string look = floor ? Floor(before, a.ledge, j, rows, at) : LookAt(before, y, a.top && d.top, a.y < d.y && !a.top && d.top == false && c.under == false && a.under, at, j);
-                    g.Facet(a.at, c.at, b.at, look);
-                    g.Facet(a.at, d.at, c.at, look);
+                    float before_ = at_[i - 1], u0 = before_ / RockPaint.BedAcross, u1 = s / RockPaint.BedAcross;
+                    Vector2 Place(Row o, float u) => new(u, (o.y + (o.at.z - a.at.z) * (floor ? 1f : 0f)) / RockPaint.BedHigh);
+                    Bedded(g, a.at, b.at, c.at, d.at, look, Place(a, u0), Place(b, u1), Place(c, u1), Place(d, u0));
                 }
             last = rows;
+        }
+    }
+
+    static string Rock(string look) => look switch { White => CityLooks.BedsWhite, Streak => CityLooks.BedsStreak, Bare => CityLooks.BedsBare, Deep => CityLooks.BedsDeep, _ => null };
+
+    static void Bedded(Grown g, Vector3 a, Vector3 b, Vector3 c, Vector3 d, string look, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud)
+    {
+        if (Rock(look) is not { } rock)
+        {
+            g.Facet(a, c, b, look);
+            g.Facet(a, d, c, look);
+            return;
+        }
+        var skin = g.Of(rock);
+        foreach (var (p, q, o, up, uq, uo) in new[] { (a, c, b, ua, uc, ub), (a, d, c, ua, ud, uc) })
+        {
+            var n = g.turn * Vector3.Cross(q - p, o - p);
+            if (n.sqrMagnitude < 1e-10f) continue;
+            foreach (var (at, uv) in new[] { (p, up), (q, uq), (o, uo) })
+            {
+                skin.triangles.Add(skin.vertices.Count);
+                GrownSkin.Lay(skin.uvs, skin.vertices.Count, uv);
+                skin.vertices.Add(g.at + g.turn * at);
+                skin.normals.Add(n.normalized);
+            }
         }
     }
 
@@ -302,8 +328,9 @@ public static class RookeryFace
                             int e = (i + 1) % sides;
                             float s = t.round * round * i / sides, run = N(s / 0.9f + 50f * t.number, y / 14f, 8791), rag = N(s / 2.2f, y / 1.5f + 9f * t.number, 8792);
                             string look = y < 3.4f + 2.2f * rag ? Black : v == 0.8f ? Bare : t.high < 20f && run + rag < 0.1f ? Bare : run + 0.3f * rag > -0.42f ? White : Streak;
-                            g.Facet(before[i], ring[i], ring[e], look);
-                            g.Facet(before[i], ring[e], before[e], look);
+                            float u0 = s / RockPaint.BedAcross, u1 = u0 + t.round * round / sides / RockPaint.BedAcross;
+                            Bedded(g, before[i], ring[e], ring[i], ring[i], look, new Vector2(u0, before[i].y / RockPaint.BedHigh), new Vector2(u1, y / RockPaint.BedHigh), new Vector2(u0, y / RockPaint.BedHigh), new Vector2(u0, y / RockPaint.BedHigh));
+                            Bedded(g, before[i], before[e], ring[e], ring[e], look, new Vector2(u0, before[i].y / RockPaint.BedHigh), new Vector2(u1, before[i].y / RockPaint.BedHigh), new Vector2(u1, y / RockPaint.BedHigh), new Vector2(u1, y / RockPaint.BedHigh));
                         }
                     before = ring;
                 }

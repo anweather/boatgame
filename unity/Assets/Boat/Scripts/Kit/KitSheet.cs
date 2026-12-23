@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// A town's paintings laid on one taller picture, so all its painted looks, and the looks that are one plain colour, are one draw in each cell of it (docs/building-kit.md, "One sheet a town"): each painting a band as wide as the sheet, set side by side with itself where it is narrower, with Pad rows of itself again above and below, so it never blurs into the next; under them a row of swatches, one a plain look. Along a band a painting repeats by itself; up it, a face that runs on past the painting's top is cut there (Cut), so every triangle lies on one band.
+// A town's paintings laid on one taller picture, so all its painted looks, and the looks that are one plain colour, are one draw in each cell of it (docs/building-kit.md, "One sheet a town"): each painting a band as wide as the sheet, set side by side with itself where it is narrower, with Pad rows of itself again above and below, so it never blurs into the next; under them a row of swatches, one a plain look. A low one is laid several times over in its band (Stacked), so a rope's few turns need no cut. Along a band a painting repeats by itself; up it, a face that runs on past the painting's top is cut there (Cut), so every triangle lies on one band.
 public sealed class KitSheet
 {
     public const int Width = 2048, Pad = 16, Swatch = 8;
@@ -27,7 +27,7 @@ public sealed class KitSheet
             if (Width % p.width != 0) throw new ArgumentException($"{p.name} is {p.width} wide: a sheet of {Width} takes only what goes into it evenly");
             bandOf[look] = bands.Count;
             bands.Add((p, up + Pad));
-            up += p.height + 2 * Pad;
+            up += p.height * p.Stacked + 2 * Pad;
         }
         swatches = up;
         up += Swatch * Mathf.CeilToInt(plain.Count / (float)(Width / Swatch));
@@ -42,7 +42,7 @@ public sealed class KitSheet
         if (bandOf.TryGetValue(look, out int b))
         {
             var (p, from) = bands[b];
-            return new Vector2(uv.x * p.width / Width, (from + Mathf.Clamp01(uv.y - strip) * p.height) / height);
+            return new Vector2(uv.x * p.width / Width, (from + Mathf.Clamp(uv.y - strip, 0f, p.Stacked) * p.height) / height);
         }
         int s = swatchOf[look], across = Width / Swatch;
         return new Vector2((s % across + 0.5f) * Swatch / Width, (swatches + (s / across + 0.5f) * Swatch) / height);
@@ -54,7 +54,7 @@ public sealed class KitSheet
         foreach (var (p, from) in bands)
         {
             var own = p.Pixels();
-            for (int y = -Pad; y < p.height + Pad; y++)
+            for (int y = -Pad; y < p.height * p.Stacked + Pad; y++)
                 for (int x = 0; x < Width; x++) all[(from + y) * Width + x] = own[(y + p.height) % p.height * p.width + x % p.width];
         }
         for (int s = 0; s < plain.Count; s++)
@@ -69,21 +69,22 @@ public sealed class KitSheet
 
     const float Slight = 1e-3f;
 
-    static int StripOf(KitMesh.Skin k, int first)
+    static int StripOf(KitMesh.Skin k, int first, int stacked)
     {
         float middle = 0f;
         for (int c = 0; c < 3; c++) middle += k.UvOf(k.triangles[first + c]).y / 3f;
-        return Mathf.FloorToInt(middle);
+        return Mathf.FloorToInt(middle / stacked) * stacked;
     }
 
     public static KitMesh.Skin Cut(KitMesh.Skin k)
     {
-        if (KitPaintings.Of(k.look) == null || !k.Painted) return k;
+        if (KitPaintings.Of(k.look) is not { } painting || !k.Painted) return k;
+        int stacked = painting.Stacked;
         bool whole = true;
         for (int f = 0; f < k.triangles.Count && whole; f += 3)
         {
-            int strip = StripOf(k, f);
-            for (int c = 0; c < 3; c++) whole &= k.UvOf(k.triangles[f + c]).y is var v && v > strip - Slight && v < strip + 1 + Slight;
+            int strip = StripOf(k, f, stacked);
+            for (int c = 0; c < 3; c++) whole &= k.UvOf(k.triangles[f + c]).y is var v && v > strip - Slight && v < strip + stacked + Slight;
         }
         if (whole) return k;
         var made = new KitMesh.Skin(k.look, k.part, k.cell);
@@ -106,7 +107,7 @@ public sealed class KitSheet
         {
             var left = new List<int> { k.triangles[f], k.triangles[f + 1], k.triangles[f + 2] };
             float most = left.Max(v => made.uvs[v].y);
-            for (int line = Mathf.FloorToInt(left.Min(v => made.uvs[v].y) + Slight) + 1; line < most - Slight; line++)
+            for (int line = (Mathf.FloorToInt((left.Min(v => made.uvs[v].y) + Slight) / stacked) + 1) * stacked; line < most - Slight; line += stacked)
             {
                 List<int> under = new(), over = new();
                 for (int c = 0; c < left.Count; c++)
@@ -141,11 +142,11 @@ public sealed class KitSheet
         foreach (var whole in skins)
         {
             var k = Cut(whole);
-            bool painted = KitPaintings.Of(k.look) != null;
+            var painting = KitPaintings.Of(k.look);
             var placed = new Dictionary<(int, int), int>();
             for (int f = 0; f < k.triangles.Count; f += 3)
             {
-                int strip = painted ? StripOf(k, f) : 0;
+                int strip = painting != null ? StripOf(k, f, painting.Stacked) : 0;
                 for (int c = 0; c < 3; c++)
                 {
                     int v = k.triangles[f + c];
