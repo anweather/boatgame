@@ -1,86 +1,84 @@
-// One made island as the game makes it, with what its broken cliffs must spare (#1660): its grid, its ways, sites, landings, water, fields and trees.
+// One island as the game makes it, with what its broken cliffs must spare (#1660): a made island by its key, the birds' cliff city, or the home island.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class Isle
 {
-    public readonly int seed, key, n;
+    public readonly int seed, n;
     public readonly float step, half;
     public readonly IslandPlan plan;
     public readonly MadeGround ground;
     public readonly IslandShape shape;
-    public readonly IslandSites sites;
+    public readonly Biome biome;
     public readonly float[] heights;
-    public readonly List<KeptRound> kept = new();
+    public readonly List<KeptRound> kept;
     public readonly List<ForestTrees.Tree> trees = new();
     public readonly List<GrownPalm> palms = new();
-
-    public string Name => $"s{seed}-{shape.recipe.biome.id}-{key}";
+    public readonly string name;
 
     static readonly object making = new();
 
-    public Isle(int seed, int key)
+    public int RockSeed => shape != null ? shape.recipe.seed : 1660;
+
+    public string Rock => name.Contains("home") ? "chalk" : CliffsKept.RockOf(biome.id);
+
+    public Isle(string which)
     {
-        this.seed = seed;
-        this.key = key;
+        seed = int.Parse(which.Split(':')[0]);
+        string key = which.Split(':')[1];
+        IslandSites sites = null;
         lock (making)
         {
-            var source = MadeIslands.Use(new IslandWorld());
-            source.Only = key;
-            var found = new List<IslandPlan>();
-            foreach (var p in IslandLayout.All(seed, source.InWorld.HandMade(seed)))
-                if (p.key == key) source.In(seed, p.i, p.j, found);
-            plan = found[0];
-            sites = source.SitesOf(seed, key);
+            if (key == "home")
+            {
+                plan = IslandPlan.MakeGrownHome(seed);
+                biome = Array.Find(Biomes.All, b => b.id == "palms");
+            }
+            else
+            {
+                var source = MadeIslands.Use(new IslandWorld());
+                PlacedIsland placed = key == "birds" ? source.CityOf(seed, "cliff") : null;
+                if (placed == null)
+                    foreach (var p in IslandLayout.All(seed, source.InWorld.HandMade(seed)))
+                        if (p.key.ToString() == key) placed = p;
+                source.Only = placed.key;
+                var found = new List<IslandPlan>();
+                source.In(seed, placed.i, placed.j, found);
+                plan = found[0];
+                sites = source.SitesOf(seed, placed.key);
+                ground = (MadeGround)plan.made;
+                shape = ground.shape;
+                biome = shape.recipe.biome;
+            }
         }
-        ground = (MadeGround)plan.made;
-        shape = ground.shape;
+        name = $"s{seed}-{(key == "home" ? "" : biome.id + "-")}{key}";
         half = plan.half;
         n = plan.GridPoints(out step);
         heights = new float[n * n];
         System.Threading.Tasks.Parallel.For(0, n, j =>
         {
-            for (int i = 0; i < n; i++) heights[j * n + i] = ground.Shape(new Vector2(i * step - half, j * step - half), out _, out _, out _);
+            for (int i = 0; i < n; i++) heights[j * n + i] = plan.Shape(plan.centre + new Vector2(i * step - half, j * step - half), out _, out _, out _);
         });
-        var grown = IslandGrowth.For(shape, sites, seed, WorldSites.WeatherFrom(seed), ground);
-        foreach (var t in grown.Every())
+        if (shape == null)
+        {
+            trees.AddRange(GrownForest.Place(plan, heights, n, step));
+            kept = CliffsKept.OfHome(plan, trees, heights, n, step);
+            return;
+        }
+        foreach (var t in IslandGrowth.For(shape, sites, seed, WorldSites.WeatherFrom(seed), ground).Every())
         {
             trees.AddRange(t.trees);
             palms.AddRange(t.palms);
         }
-        Spared();
+        var bare = plan.bare;
+        kept = CliffsKept.Of(ground, sites, trees, palms, bare == null ? null : p => bare(p), n, step);
     }
 
-    void Spared()
+    public IslandGround GroundAt(Vector2 local, float up, float level, out float sand)
     {
-        void Round(Vector2 at, float whole, float fades) => kept.Add(new KeptRound(new Vector3(at.x, Read(at), at.y), whole, fades));
-        foreach (var w in shape.ways)
-            for (int k = 1; k < w.points.Count; k++)
-            {
-                Vector2 a = new(w.points[k - 1].x, w.points[k - 1].z), b = new(w.points[k].x, w.points[k].z);
-                int parts = Mathf.CeilToInt((b - a).magnitude / 2f);
-                for (int t = 0; t <= parts; t++) Round(Vector2.Lerp(a, b, t / (float)Mathf.Max(1, parts)), w.halfWidth + 1.5f, 4f);
-            }
-        foreach (var site in sites.sites) Round(site.at, site.type.radius + 2f, 6f);
-        foreach (var l in IslandCheck.Landings(shape)) Round(l.shore, 25f, 12f);
-        foreach (var t in trees) Round(t.Local, 1.3f, 0.6f);
-        foreach (var t in palms) Round(new Vector2(t.foot.x, t.foot.z), 1.3f, 0.6f);
-        for (int j = 0; j < n; j++)
-            for (int i = 0; i < n; i++)
-            {
-                var at = new Vector2(i * step - half, j * step - half);
-                var g = MadeGround.GroundOf(ground.GroundAt(at));
-                if (g is IslandGround.Road or IslandGround.River or IslandGround.Lake or IslandGround.Field) Round(at, step * 0.75f, 4f);
-            }
+        if (ground != null) return MadeGround.GroundOf(ground.UnderAt(local, out sand));
+        sand = up < 2.2f ? 1f : -1f;
+        return level < 0.7f ? IslandGround.Cliff : up < 60f ? IslandGround.Low : IslandGround.Mid;
     }
-
-    float Read(Vector2 p) => ground.Shape(p, out _, out _, out _);
-
-    public static string RockFor(string biome) => biome switch
-    {
-        "downs" => "chalk",
-        "thorn" => "sandstone",
-        _ => "basalt",
-    };
 }

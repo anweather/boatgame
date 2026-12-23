@@ -50,9 +50,9 @@ public static class Timed
 
     public static int Run(string walls, string which)
     {
-        var isle = new Isle(int.Parse(which.Split(':')[0]), int.Parse(which.Split(':')[1]));
-        var set = Baking.Set(walls, Isle.RockFor(isle.shape.recipe.biome.id));
-        BrokenCliffs Plan() => new(isle.heights, isle.n, isle.step, isle.half, isle.shape.recipe.seed, set, isle.kept);
+        var isle = new Isle(which);
+        var set = Baking.Set(walls, isle.Rock);
+        BrokenCliffs Plan() => new(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, set, isle.kept);
         Plan();
         long before = GC.GetTotalMemory(true);
         var clock = Stopwatch.StartNew();
@@ -77,7 +77,7 @@ public static class Timed
             all += s * isle.step * isle.step;
             if (x >= x0 && z >= z0 && x < x0 + 500f && z < z0 + 500f) wall += s * isle.step * isle.step;
         }
-        Console.WriteLine($"{isle.Name}: the plan {plan:0.00} s; the steepest 500 m square holds {wall:0} m2 of wall as risen, the island {all:0}");
+        Console.WriteLine($"{isle.name}: the plan {plan:0.00} s; the steepest 500 m square holds {wall:0} m2 of wall as risen, the island {all:0}");
         foreach (float cell in new[] { 4f, 2f, 1f, 0.5f })
         {
             float size = BrokenSkin.Size(cell);

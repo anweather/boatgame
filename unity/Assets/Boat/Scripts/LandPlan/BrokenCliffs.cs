@@ -24,7 +24,7 @@ public readonly struct KeptRound
 public sealed class BrokenCliffs
 {
     public const int Unit = WallPiece.Unit;
-    public const float Steep = 1.43f, Joins = 1.1f, Gentle = 0.85f, Least = 6f, Under = -4f, Reach = 12f, Lattice = 4f, Far = 17f, Rest = 0.675f, Sunk = 0.12f, Gully = 4f, HeldDown = 12f, HeldFades = 4f, HeldSpread = 0.34f, HeldBed = 5.3f, HeldOver = 3f, KeptWide = 16f, FanWide = 14f;
+    public const float Steep = 1.43f, Joins = 1.1f, Gentle = 0.85f, Least = 6f, Under = -4f, Reach = 12f, Lattice = 4f, Far = 17f, Rest = 0.675f, Sunk = 0.12f, Gully = 4f, HeldDown = 12f, HeldFades = 4f, HeldSpread = 0.34f, HeldBed = 5.3f, HeldOver = 3f, CalmMost = 4.5f, KeptWide = 16f, FanWide = 14f;
     const int Block = 8, CellWide = 40, Fine = 128;
     const int Salt = 16620;
 
@@ -47,7 +47,7 @@ public sealed class BrokenCliffs
     {
         public int x, z;
         public int ox, oz;
-        public int pick, wide, lift, mirror, scale;
+        public int pick, wide, lift, mirror, scale, large;
     }
 
     public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default)
@@ -513,15 +513,16 @@ public sealed class BrokenCliffs
         float U(int k) => Seeded.Unit(seed, i, j, Salt + k);
         float x = (i + 0.5f + 0.6f * (U(1) - 0.5f)) * CellWide, z = (j + 0.5f + 0.6f * (U(2) - 0.5f)) * CellWide;
         double sx = 0.0, sz = 0.0;
-        float scale = 0f;
-        int q = n - 1, around = Mathf.CeilToInt(26f / step), ci = Mathf.FloorToInt((x + half) / step), cj = Mathf.FloorToInt((z + half) / step);
+        float scale = 0f, low = float.MaxValue, top = float.MinValue;
+        int q = n - 1, around = Mathf.CeilToInt(40f / step), ci = Mathf.FloorToInt((x + half) / step), cj = Mathf.FloorToInt((z + half) / step);
         for (int b = Mathf.Max(0, cj - around); b <= Mathf.Min(q - 1, cj + around); b++)
             for (int a = Mathf.Max(0, ci - around); a <= Mathf.Min(q - 1, ci + around); a++)
                 for (int t = 0; t < 2; t++)
                 {
                     int k = b * q + a;
                     if (!steep[2 * k + t]) continue;
-                    scale = Mathf.Max(scale, reach[k]);
+                    Range(a, b, ref low, ref top);
+                    if (Mathf.Abs(a - ci) * step < 26f && Mathf.Abs(b - cj) * step < 26f) scale = Mathf.Max(scale, reach[k]);
                     Corners(k, t == 1, out var p, out var u, out var v);
                     double dx = (p.x + u.x + v.x) / 3.0 - x, dz = (p.z + u.z + v.z) / 3.0 - z, w = Math.Max(0.0, 1.0 - (dx * dx + dz * dz) / 676.0);
                     sx -= (t == 1 ? p.y - v.y : u.y - p.y) * w * w;
@@ -529,11 +530,12 @@ public sealed class BrokenCliffs
                 }
         double l = Math.Sqrt(sx * sx + sz * sz);
         if (l < 1e-6) (sx, sz, l) = (1.0, 0.0, 1.0);
+        float large = Mathf.Max(0.4f, scale) * (scale < 1f ? 1f : 1f + 0.9f * Mathf.Clamp01((top - Mathf.Max(low, Under) - 45f) / 90f)) * (0.85f + 0.4f * U(7));
         int pick = ((i * 5 + j * 7 + (int)(U(3) * 2f) * 6) % 12 + 12) % 12;
         var cell = new Cell
         {
             x = Mathf.FloorToInt(x * Unit), z = Mathf.FloorToInt(z * Unit), ox = (int)Math.Floor(sx / l * 1024.0 + 0.5), oz = (int)Math.Floor(sz / l * 1024.0 + 0.5),
-            pick = pick, scale = Mathf.Max(410, Mathf.FloorToInt(scale * 1024f)), wide = Mathf.FloorToInt((0.82f + 0.4f * U(4)) * Mathf.Max(0.4f, scale) * 1024f), lift = Mathf.FloorToInt(U(5) * WallPiece.Tall) * Unit, mirror = U(6) < 0.5f ? -1 : 1,
+            pick = pick, scale = Mathf.Max(410, Mathf.FloorToInt(scale * 1024f)), wide = Mathf.FloorToInt((0.85f + 0.3f * U(4)) * large * 1024f), large = Mathf.FloorToInt(large * 1024f), lift = Mathf.FloorToInt(U(5) * WallPiece.Tall) * Unit, mirror = U(6) < 0.5f ? -1 : 1,
         };
         lock (cells) cells[key] = cell;
         return cell;
@@ -543,7 +545,7 @@ public sealed class BrokenCliffs
     {
         public RockSide side;
         public WallPiece piece;
-        public int leaf, s, y, deep, ox, oz, turn, wide, scale;
+        public int leaf, s, y, deep, ox, oz, turn, wide, scale, large;
         public long cell;
         public int cx, cz;
     }
@@ -561,11 +563,11 @@ public sealed class BrokenCliffs
         if (up < heaped) return place.side = heaped < ground + 0.03f && up > heaped - 0.6f && up > ground - 0.6f ? RockSide.Ground : RockSide.Heap;
         if (up >= ground) return place.side = RockSide.Air;
         int deep = seen.DeepAt(this, x, y, z, out _);
-        deep += (int)(Holds(spares, up) * Reach * Unit) - (int)(back * Unit);
+        deep += (int)(Holds(spares, up) * Reach * Unit) - (int)((back - Calm(x, y, z)) * Unit);
         if (deep >= (int)((Reach + Gully) * Unit)) return place.side = RockSide.Ground;
         ref var c = ref seen.CellAt(this, x, z, out int edge, out int other);
         long dx = x - c.x, dz = z - c.z;
-        int s = (int)((dx * -c.oz + dz * c.ox) / c.wide) * c.mirror, tall = (int)((long)y * 1024 / c.scale) + c.lift + 1024 * Unit, stack = tall / (WallPiece.Tall * Unit);
+        int s = (int)((dx * -c.oz + dz * c.ox) / c.wide) * c.mirror, tall = (int)((long)y * 1024 / c.large) + c.lift + 1024 * Unit, stack = tall / (WallPiece.Tall * Unit);
         int both = c.pick + other + stack * 5;
         int gully = both % 3 == 0 ? 0 : (both % 7 + 2) * (int)Gully * Unit / 8, across = (3 + both % 5) * Unit;
         if (edge < across) deep -= (int)((long)gully * (across - edge) / across * (across - edge) / across);
@@ -583,10 +585,17 @@ public sealed class BrokenCliffs
         place.turn = c.mirror;
         place.wide = c.wide;
         place.scale = c.scale;
+        place.large = c.large;
         (place.cx, place.cz) = (c.x, c.z);
         place.cell = Key(c.x, stack, c.z);
         place.leaf = piece.LeafAt(s, place.y, deep);
         return place.side = Gone(place) ? RockSide.Air : RockSide.Wall;
+    }
+
+    float Calm(int x, int y, int z)
+    {
+        float along = (x + 0.7f * z) / (Unit * 70f), up = (y - 0.3f * x + 0.2f * z) / (Unit * 55f);
+        return CalmMost * Mathf.Clamp01(1.7f * Noise(along + seed % 997, up, 5) + 0.7f * Noise(along * 2.7f, up * 2.7f, 6) - 0.1f);
     }
 
     static bool Gone(in Place p)
@@ -607,7 +616,7 @@ public sealed class BrokenCliffs
     public Vector3 InWorld(in Place p, Vector3 n, Vector3 inward)
     {
         float s = n.x * p.turn * 1024f / p.wide;
-        return new Vector3(-p.oz / 1024f * s, n.y * 1024f / p.scale, p.ox / 1024f * s) + inward * (n.z * 1024f / p.scale);
+        return new Vector3(-p.oz / 1024f * s, n.y * 1024f / p.large, p.ox / 1024f * s) + inward * (n.z * 1024f / p.scale);
     }
 
     public Vector3 Inward(int x, int y, int z, Seen seen)

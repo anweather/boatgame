@@ -22,7 +22,7 @@ public sealed class Scene
         this.isle = isle;
         this.broken = broken;
         this.kind = kind;
-        tint = isle.shape.recipe.biome.Look(IslandGround.Cliff).colour;
+        tint = isle.biome.Look(IslandGround.Cliff).colour;
     }
 
     public void Lay(Vector3 middle, float finest, float fineWithin)
@@ -158,17 +158,16 @@ public sealed class Scene
             float bright = Mathf.Max(0.05f, (c.r + c.g + c.b) / 3f);
             Glow of = c * Mathf.Clamp(0.95f, 0.08f / bright, 0.45f / bright);
             of = of * (0.8f + 0.75f * Seeded.Unit(isle.seed, 16660, mark) + 0.2f * grain);
-            return at.y < 1.1f + 0.5f * broad ? of * 0.45f : Mix(of, Linear(isle.shape.recipe.biome.Look(IslandGround.Mid).colour) * 0.5f, Mathf.Clamp01((n.y - 0.8f) * 4f) * Mathf.Clamp01(broad + 0.2f));
+            return at.y < 1.1f + 0.5f * broad ? of * 0.45f : Mix(of, Linear(isle.biome.Look(IslandGround.Mid).colour) * 0.5f, Mathf.Clamp01((n.y - 0.8f) * 4f) * Mathf.Clamp01(broad + 0.2f));
         }
-        if (mark == TreeMark) return Linear(isle.shape.recipe.biome.Look(IslandGround.Low).colour) * (0.45f + 0.1f * broad);
+        if (mark == TreeMark) return Linear(isle.biome.Look(IslandGround.Low).colour) * (0.45f + 0.1f * broad);
         var cliff = Linear(tint);
         if (mark == GroundMark || faces[mark - SkinFrom].side == RockSide.Ground && n.y > 0.7f)
         {
-            var under = isle.ground.UnderAt(new Vector2(at.x, at.z), out float sand);
-            var g = MadeGround.GroundOf(under);
+            var g = isle.GroundAt(new Vector2(at.x, at.z), at.y, n.y, out float sand);
             if (g == IslandGround.Cliff && mark != GroundMark) g = IslandGround.Mid;
             if (n.y < 0.7f && at.y > 0f) g = IslandGround.Cliff;
-            var c = sand > 0f && n.y > 0.8f ? Linear(isle.shape.recipe.biome.Look(IslandGround.Beach).colour) : Linear(isle.shape.recipe.biome.Look(g).colour);
+            var c = sand > 0f && n.y > 0.8f ? Linear(isle.biome.Look(IslandGround.Beach).colour) : Linear(isle.biome.Look(g).colour);
             return c * (0.62f + 0.14f * grain + 0.12f * broad);
         }
         var f = faces[mark - SkinFrom];
@@ -179,7 +178,7 @@ public sealed class Scene
         {
             var fill = Mix(old, fresh, 0.35f) * (0.85f + 0.35f * grain);
             float green = Mathf.Clamp01((at.y - 3.2f) / 2f + broad + 0.5f * grain) * Mathf.Clamp01((n.y - 0.6f) * 6f) * 0.7f;
-            return Mix(at.y < 1f ? Mix(fill, stain, 0.6f) : fill, Linear(isle.shape.recipe.biome.Look(IslandGround.Mid).colour) * 0.5f, green);
+            return Mix(at.y < 1f ? Mix(fill, stain, 0.6f) : fill, Linear(isle.biome.Look(IslandGround.Mid).colour) * 0.5f, green);
         }
         float run = N((at.x + at.z) / 2.1f, at.y / 34f, 74) + 0.6f * N((at.x + at.z) / 0.7f, at.y / 15f, 75);
         float young = f.scar ? f.young / 4f : 0f;
@@ -187,7 +186,7 @@ public sealed class Scene
         rock = Mix(rock, stain, Mathf.Clamp01(0.32f + 0.75f * run + 0.3f * broad) * Mathf.Clamp01(1f - Mathf.Abs(n.y)) * 0.72f * (1f - young));
         rock = Mix(rock, fresh * (0.9f + 0.18f * grain + 0.07f * broad), young * 0.8f);
         float grass = Mathf.Clamp01((n.y - 0.66f + 0.13f * broad + 0.1f * grain) * 6f) * Mathf.Clamp01((at.y - 4f) / 5f) * (1f - 0.9f * young);
-        rock = Mix(rock, Linear(isle.shape.recipe.biome.Look(IslandGround.High).colour) * (0.55f + 0.2f * grain), grass * 0.85f);
+        rock = Mix(rock, Linear(isle.biome.Look(IslandGround.High).colour) * (0.55f + 0.2f * grain), grass * 0.85f);
         return at.y < 1.3f + 0.7f * broad ? Mix(rock, stain * 0.8f, 0.8f) : rock;
     }
 

@@ -34,15 +34,15 @@ public static class E1660Program
         foreach (string one in args[3].Split(','))
         {
             var clock = Stopwatch.StartNew();
-            var isle = new Isle(int.Parse(one.Split(':')[0]), int.Parse(one.Split(':')[1]));
-            string rock = Given("--rock", Isle.RockFor(isle.shape.recipe.biome.id));
+            var isle = new Isle(one);
+            string rock = Given("--rock", isle.Rock);
             var set = Given("--coarse", "0") == "0" ? Baking.Set(args[1], rock) : Timed.CoarseSet(rock, Number("--coarse", "0"), isle.seed);
             double made = clock.Elapsed.TotalSeconds;
             clock.Restart();
-            var broken = new BrokenCliffs(isle.heights, isle.n, isle.step, isle.half, isle.shape.recipe.seed, set, isle.kept, WorldSites.WeatherFrom(isle.seed));
+            var broken = new BrokenCliffs(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, set, isle.kept, WorldSites.WeatherFrom(isle.seed));
             double plan = clock.Elapsed.TotalSeconds;
             var face = Scene.Face(isle, broken);
-            Console.WriteLine($"{isle.Name}: island {made:0.0} s, plan {plan:0.00} s, {isle.n}^2 at {isle.step} m, hole {broken.holes * isle.step * isle.step:0} m2, {isle.trees.Count + isle.palms.Count} trees; face {face.tall:0} m tall at {face.foot}");
+            Console.WriteLine($"{isle.name}: island {made:0.0} s, plan {plan:0.00} s, {isle.n}^2 at {isle.step} m, hole {broken.holes * isle.step * isle.step:0} m2, {isle.trees.Count + isle.palms.Count} trees; face {face.tall:0} m tall at {face.foot}");
             var eyes = Scene.Eyes(broken, face);
             foreach (char state in Given("--states", "ab"))
             {
@@ -52,7 +52,7 @@ public static class E1660Program
                 Console.WriteLine($"  {state}: laid in {clock.Elapsed.TotalSeconds:0.0} s, {scene.triangles} triangles of rock");
                 float bearing = Mathf.Atan2(face.outward.x, face.outward.z) * Mathf.Rad2Deg;
                 foreach (string light in Given("--light", "noon").Split(','))
-                    foreach (char e in Given("--eyes", "123")) scene.Draw(eyes[e - '0'], light == "low", bearing, Path.Combine(args[2], $"{isle.Name}-{e}-{light}-{state}.png"), int.Parse(Given("--wide", "900")));
+                    foreach (char e in Given("--eyes", "123")) scene.Draw(eyes[e - '0'], light == "low", bearing, Path.Combine(args[2], $"{isle.name}-{e}-{light}-{state}.png"), int.Parse(Given("--wide", "900")));
                 Console.WriteLine($"  drawn, {clock.Elapsed.TotalSeconds:0.0} s");
             }
         }

@@ -1,0 +1,78 @@
+// What an island's broken cliffs leave as it is (#1660): the ground under every way, site, landing, stream, lake, field, city and tree of a made island, and the home island's village, path, streams and trees; and which rock an island's cliffs are.
+using System.Collections.Generic;
+using UnityEngine;
+
+public static class CliffsKept
+{
+    public const float WayBeside = 1.5f, WayFades = 4f, SiteBeside = 2f, SiteFades = 6f, LandingRound = 25f, LandingFades = 12f, TreeRound = 1.3f, TreeFades = 0.6f;
+
+    public static string RockOf(string biome) => biome switch
+    {
+        "downs" => "chalk",
+        "thorn" => "sandstone",
+        _ => "basalt",
+    };
+
+    public static List<KeptRound> Of(MadeGround ground, IslandSites sites, IEnumerable<ForestTrees.Tree> trees, IEnumerable<GrownPalm> palms, System.Func<Vector2, bool> built, int n, float step)
+    {
+        var kept = new List<KeptRound>();
+        var shape = ground.shape;
+        float half = ground.reach;
+        void Round(Vector2 at, float whole, float fades) => kept.Add(new KeptRound(new Vector3(at.x, ground.Shape(at, out _, out _, out _), at.y), whole, fades));
+        foreach (var w in shape.ways) Line(w.points, w.halfWidth + WayBeside, Round);
+        if (sites != null)
+            foreach (var site in sites.sites) Round(site.at, site.type.radius + SiteBeside, SiteFades);
+        foreach (var l in IslandCheck.Landings(shape)) Round(l.shore, LandingRound, LandingFades);
+        foreach (var t in trees) Round(t.Local, TreeRound, TreeFades);
+        foreach (var p in palms) Round(p.Foot, TreeRound, TreeFades);
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+            {
+                var at = new Vector2(i * step - half, j * step - half);
+                var g = MadeGround.GroundOf(ground.GroundAt(at));
+                if (g == IslandGround.Road || g == IslandGround.River || g == IslandGround.Lake || g == IslandGround.Field || (built != null && built(at))) Round(at, step * 0.75f, WayFades);
+            }
+        return kept;
+    }
+
+    public static List<KeptRound> OfHome(IslandPlan plan, IEnumerable<ForestTrees.Tree> trees, float[] heights, int n, float step)
+    {
+        var kept = new List<KeptRound>();
+        float half = plan.half;
+        float High(Vector2 at) => heights[Mathf.Clamp(Mathf.RoundToInt((at.y + half) / step), 0, n - 1) * n + Mathf.Clamp(Mathf.RoundToInt((at.x + half) / step), 0, n - 1)];
+        void Round(Vector2 at, float whole, float fades) => kept.Add(new KeptRound(new Vector3(at.x, High(at), at.y), whole, fades));
+        foreach (var path in plan.WornPaths())
+        {
+            var line = new List<Vector3>();
+            foreach (var p in path.line) line.Add(new Vector3(p.x, 0f, p.y));
+            Line(line, path.halfWide[0] + WayBeside, Round);
+        }
+        foreach (var t in trees) Round(t.Local, TreeRound, TreeFades);
+        if (plan.Places != null)
+            foreach (var place in plan.Places.all) Round(place.local, 14f, SiteFades);
+        if (plan.Grown == null) return kept;
+        foreach (var s in plan.Grown.streams)
+        {
+            var line = new List<Vector3>();
+            foreach (var p in s.at) line.Add(new Vector3(p.x - plan.centre.x, 0f, p.y - plan.centre.y));
+            Line(line, 5f, Round);
+        }
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+            {
+                var at = new Vector2(i * step - half, j * step - half);
+                if (plan.Grown.KeptWeight(at + plan.centre) < 1f) Round(at, step * 0.75f, WayFades);
+            }
+        return kept;
+    }
+
+    static void Line(List<Vector3> points, float whole, System.Action<Vector2, float, float> round)
+    {
+        for (int k = 1; k < points.Count; k++)
+        {
+            Vector2 a = new(points[k - 1].x, points[k - 1].z), b = new(points[k].x, points[k].z);
+            int parts = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / 2f));
+            for (int t = 0; t <= parts; t++) round(Vector2.Lerp(a, b, t / (float)parts), whole, WayFades);
+        }
+    }
+}

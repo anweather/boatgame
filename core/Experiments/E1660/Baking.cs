@@ -11,7 +11,7 @@ public static class Baking
     public static WallPiece[] Set(string folder, string rock)
     {
         string path = Path.Combine(folder, rock + ".walls");
-        if (File.Exists(path)) return Read(path);
+        if (File.Exists(path)) return WallSets.Of(folder, rock);
         var kind = RockKind.Of(rock);
         var set = new WallPiece[Each];
         var clock = Stopwatch.StartNew();
@@ -22,20 +22,8 @@ public static class Baking
             Console.WriteLine($"  {rock} {k}: {blocks} blocks, {took:0} m3 fell, {set[k].Cuts} cuts and {set[k].Leaves} leaves kept, {one.Elapsed.TotalSeconds:0.0} s");
         });
         Directory.CreateDirectory(folder);
-        using (var w = new BinaryWriter(File.Create(path)))
-        {
-            w.Write(Each);
-            foreach (var p in set) p.Write(w);
-        }
+        using (var file = File.Create(path)) WallSets.Write(file, set);
         Console.WriteLine($"{rock}: {new FileInfo(path).Length / 1024} KB in {clock.Elapsed.TotalSeconds:0} s");
-        return set;
-    }
-
-    static WallPiece[] Read(string path)
-    {
-        using var r = new BinaryReader(File.OpenRead(path));
-        var set = new WallPiece[r.ReadInt32()];
-        for (int k = 0; k < set.Length; k++) set[k] = WallPiece.Read(r);
         return set;
     }
 }
