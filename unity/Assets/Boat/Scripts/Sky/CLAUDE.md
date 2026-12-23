@@ -51,7 +51,7 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   - **Separate heaps at the common dampness:** `SkyCommon.hlsl` `HeapsAir` holds back a heap's air where the damp round about (`DampRound`, the weather map's 7.5 km mean) is past `OpensFrom`, and lets it close again from `OpensTill`; `HeapsSplit` cuts the great footprints with a finer one (`_CloudFields`' fourth channel, `SplitScale`) and lowers them. More damp is still more cloud. Neither where it is grey (`OpensGreyFrom`), nor seen from over the cloud (`OpensAbove`): flying up through it the heaps grow together.
   - **The torn sheet only where it is grey here:** `CastShare` asks the 7.5 km mean too (`CastRoundFrom`), since the 30 km one laid the sheet over a fair place with a grey one beside it.
   - **The grey day:** where that mean is past `GreyFrom` the sheet's rolls are broad, straighter and pale (`GreyDark`, `GreyPale`, `GreyRollDeep`).
-  - **The low sun:** with `-afterglow` the open sky between split heaps is brighter (`OpenGlowHere`) and their thin edges burn (`BurningEdge`).
+  - **The low sun:** the open sky between split heaps, and the heaps, are brighter (`OpenHere`, `LowSunHere`), and under `-afterglow` their thin edges burn (`BurningEdge`).
   - **The Milky Way** (`Sky.shader` `MilkyWay`): broader and brighter, with a dark lane.
   - **Rain curtains** (`SkyOver.hlsl` `SoftCurtains`): broad and soft; the old ones' noise was finer than a pixel at 15 km and stood as torn ticks on the line.
   - **The water of a moonlit night** (`-moon-silver`, `MoonSilver.hlsl`): `Sea.shader` gives the water the sky's own curve from ink to silver.

@@ -75,13 +75,17 @@ Shader "Boat/Sky"
 
             static const float WayBright = 0.13, WayWide = 0.035, WayHeart = 0.006, WayDust = 0.8;
 
+            float InStars(float3 s, float often, float apart)
+            {
+                return SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, s * often + apart, 1.0).r;
+            }
+
             float3 MilkyWay(float3 s, float band)
             {
-                float2 along = float2(s.x * 1.7 + s.z * 0.6, s.y * 1.3 - s.x * 0.4);
-                float cloudy = Noise2(along * 1.1 + 0.3, 0.37) * 0.6 + Noise2(along * 3.1, 0.71) * 0.4;
-                float off = band + (Noise2(along * 0.9, 0.13) - 0.5) * 0.12;
-                float dust = exp(-off * off / WayHeart) * smoothstep(0.35, 0.7, Noise2(along * 2.3 + 4.0, 0.59));
-                float glow = exp(-band * band / WayWide) * (0.25 + 1.1 * cloudy) * (1.0 - WayDust * dust);
+                float cloudy = InStars(s, 0.45, 0.31) * 0.6 + InStars(s, 1.3, 0.73) * 0.4;
+                float off = band + (InStars(s, 0.35, 0.13) - 0.4) * 0.12;
+                float dust = exp(-off * off / WayHeart) * smoothstep(0.3, 0.6, InStars(s, 0.9, 0.59));
+                float glow = exp(-band * band / WayWide) * (0.25 + 1.3 * cloudy) * (1.0 - WayDust * dust);
                 return lerp(float3(0.62, 0.72, 1.0), float3(1.0, 0.88, 0.75), saturate(exp(-band * band / 0.008) * cloudy)) * WayBright * glow;
             }
 

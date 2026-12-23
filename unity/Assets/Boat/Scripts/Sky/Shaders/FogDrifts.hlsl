@@ -4,8 +4,8 @@
 
 float _FogDrifts;
 static const float FogNearDrift = 55.0, FogFarDrift = 150.0, FogNearSize = 300.0, FogFarSize = 1200.0, FogWindShare = 0.25;
-static const float FogAway = 0.74, FogSunward = 1.3, FogLobe = 2.5, FogOverhead = 0.2, FogDriftDeep = 0.75, FogByNight = 0.4;
-static const float3 FogWarm = float3(1.05, 1.0, 0.93), FogCool = float3(0.965, 1.0, 1.045);
+static const float FogAway = 0.74, FogSunward = 1.24, FogLobe = 2.5, FogOverhead = 0.2, FogDriftDeep = 0.75, FogByNight = 0.4;
+static const float3 FogWarm = float3(1.04, 1.0, 0.94), FogCool = float3(0.975, 1.0, 1.02);
 
 float FogThicker(float3 d)
 {

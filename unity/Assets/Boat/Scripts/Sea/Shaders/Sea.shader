@@ -65,6 +65,8 @@ Shader "Boat/Sea"
 
             float4 _FireAt[4];
             float4 _FogLook;
+            float _FogDrifts;
+            static const float FogWaterShown = 0.35, FogWaterNear = 6.0, FogWaterFar = 28.0;
             half4 _FireColor;
 
             TEXTURE2D(_SeaDetail);
@@ -525,6 +527,7 @@ Shader "Boat/Sea"
                 float mirrorMost = lerp(GlassMirrorMost, NightMirrorMost, night);
                 float mirrorSeen = pow(saturate(fresnel), lerp(1.0, NightMirrorPower, night * sharp));
                 float mirrorShare = min(mirrorSeen, lerp(1.0, mirrorMost, sharp)) * (1.0 - 0.4 * max(squall, ruffle));
+                sky *= 1.0 - FogWaterShown * _FogDrifts * _FogLook.x * (1.0 - smoothstep(FogWaterNear, FogWaterFar, input.surf.z));
                 color = lerp(color, sky, mirrorShare);
                 [branch] if (_MoonSilver > 0.0) color = MoonlitWater(color, WaterKept);
                 float2 swellSlope = input.swell.xy;
