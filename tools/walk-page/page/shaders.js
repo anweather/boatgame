@@ -133,7 +133,7 @@ in vec3 at, normal;
 flat in vec4 own;
 flat in vec2 burns;
 in float open;
-uniform float lit, under;
+uniform float lit, under, wakes;
 out vec4 colour;
 void main() {
   if (at.y < under) discard;
@@ -141,7 +141,7 @@ void main() {
   vec4 l = lampsAt(at, n);
   float grain = 0.93 + 0.14 * noise(at.xz * 9.0 + at.y * 7.0);
   vec3 c = surfaced(own.rgb * grain, own.a, at, n, openSky(l.a, n) * shadeOf(open), l.rgb * lamps * mix(1.0, shadeOf(open), 0.75), sunned(at, n) * mix(1.0, shadeOf(open), 0.25));
-  c += glowing(own.rgb, burns.x * (burns.y > 0.5 ? 1.0 : min(lit, 1.0) + 1.6 * lit));
+  c += glowing(own.rgb, burns.x * (burns.y > 0.5 ? 1.0 : min(lit, 1.0) + 1.6 * lit)) + own.rgb * own.rgb * wakes;
   colour = toned(hazed(c, at));
 }`,
 };
@@ -377,6 +377,44 @@ void main() {
   c += sunLight * pow(max(dot(flipped, sunWay), 0.0), 700.0) * 3.0;
   colour = toned(hazed(c, at));
   colour.a = mix(0.72, 1.0, clamp(deep / 0.5, 0.0, 1.0));
+}`,
+};
+
+export const brook = {
+  vert: `
+uniform mat4 seen;
+layout(location=0) in vec4 place;
+layout(location=1) in vec4 told;
+out vec3 at;
+out vec4 way;
+void main() {
+  at = place.xyz;
+  way = vec4(place.w, told.xyz);
+  gl_Position = seen * vec4(at, 1.0);
+}`,
+  frag: `${air}
+in vec3 at;
+in vec4 way;
+uniform vec3 body, stain;
+out vec4 colour;
+void main() {
+  float side = way.y, far = distance(at, eye), quick = 0.55 + 0.75 * way.z, s = way.x - clock * quick;
+  float bank = 0.86 + 0.14 * noise(vec2(way.x * 1.3, side * 2.0 + 9.0)) - abs(side);
+  if (bank < 0.0) discard;
+  float fades = clamp(14.0 / max(far, 1.0), 0.0, 1.0);
+  vec2 k = vec2(s * 1.6 + 0.8 * noise(vec2(way.x * 0.7, side * 3.0)), side * 5.0 + 0.6 * sin(way.x * 0.9));
+  float a = noise(k), b = noise(k + vec2(0.18, 0.0)), c = noise(k + vec2(0.0, 0.18)), fine = noise(k * vec2(2.7, 1.9) + 5.0);
+  vec3 n = normalize(vec3((a - b) * 1.5 * fades, 1.0, (a - c) * 1.5 * fades)), ray = (at - eye) / far, flipped = reflect(ray, n);
+  flipped.y = abs(flipped.y);
+  float facing = clamp(dot(-ray, n), 0.0, 1.0), fresnel = 0.05 + 0.95 * pow(1.0 - facing, 4.0);
+  vec3 own = mix(body, stain, way.w * (0.45 + 0.4 * noise(vec2(s * 0.5, side * 2.5)))) * (0.8 + 0.3 * a);
+  vec3 lit = own * (skyLight(vec3(0.0, 1.0, 0.0)) + sunLight * clamp(sunWay.y, 0.0, 1.0) * 0.6);
+  lit = mix(lit, airOf(flipped), clamp(fresnel, 0.0, 0.85));
+  lit += sunLight * pow(max(dot(flipped, sunWay), 0.0), 220.0) * 1.6;
+  float foam = smoothstep(0.62, 0.86, a * 0.6 + fine * 0.5) * (0.25 + 0.75 * way.z) + smoothstep(0.14, 0.02, bank) * smoothstep(0.35, 0.7, fine);
+  lit = mix(lit, vec3(0.86) * (skyLight(vec3(0.0, 1.0, 0.0)) + sunLight * 0.45), clamp(foam, 0.0, 1.0) * 0.6);
+  colour = toned(hazed(lit, at));
+  colour.a = clamp(bank / 0.12, 0.0, 1.0) * 0.94;
 }`,
 };
 

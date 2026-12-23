@@ -1,7 +1,7 @@
 // Draws a town: its squares near, plain or far by how far off they stand, its rooms when one is close, the ground in patches, grass round the eye, people of the hour, the water with the town upside down in it, the sky, and halos round the lamps. The sun's shadows are two pictures, one of the whole town and a sharp one round the eye, drawn again only when the sun or the eye has moved.
 import { program, linked, told, texture, eyeMatrix, mirrored, sunMatrix, within } from './gl.js';
 import { Crowd } from './people.js';
-import { carved, Flying, Heave, HeaveWide } from './alive.js';
+import { Brook, carved, Flying, Heave, HeaveWide, looksUp } from './alive.js';
 import * as shaders from './shaders.js';
 import { airBox, hourAt, linear, roomsOf } from './light.js';
 
@@ -68,6 +68,7 @@ export class Drawn {
     this.heave = new Heave(town, f.heave);
     this.heaveMap = kept(texture(gl, { wide: HeaveWide, deep: HeaveWide, inside: gl.R8, format: gl.RED, type: gl.UNSIGNED_BYTE, data: this.heave.map, filter: gl.LINEAR }));
     this.flying = new Flying(gl, town, place);
+    this.brook = f.brook ? new Brook(gl, town, f.brook) : null;
     this.birds = this.perched(town);
     this.rooms = roomsOf(town);
     this.patches = this.patched(town);
@@ -474,7 +475,7 @@ export class Drawn {
     const gl = this.gl, town = this.town, f = town.facts, h = hourAt(f.hours, t), fete = this.flying.much(clock), own = this.flying.fete, { width, height } = this.canvas;
     if (fete && own.lamps) h.lit = Math.max(h.lit, h.lit + (own.lamps - Math.min(h.lit, own.lamps) * 0.5) * fete);
     this.heave.deep = 1 + 0.6 * (own.eye ? fete : 0);
-    this.open = fete > 0.3 && !!own.eye;
+    this.open = !!own.eye && (fete > 0.3 || looksUp(shared));
     eye = [eye[0], eye[1] + this.heave.lift(eye[0], eye[2], shared), eye[2]];
     this.counted = { triangles: 0, draws: 0 };
     this.shades(h, eye, still);
@@ -537,6 +538,7 @@ export class Drawn {
       gl.disable(gl.BLEND);
       this.counted.draws++;
     }
+    this.brook?.draw(all, cam.seen, this.counted);
     this.smoked(all, cam);
     this.flying.draw(all, clock, shared, this.counted);
     if (h.lit > 0.4) {
@@ -576,6 +578,7 @@ export class Drawn {
       const far = away(c, eye);
       if (c.hour ? false : c.wide.far) continue;
       const m = c.made?.[Math.max(least, c.near ? 0 : 1)] ?? c.made?.[1] ?? c.made?.[0];
+      if (m && c.hour === 'open') m.wakes = true;
       if (m) list.push([far, m]);
     }
     if (!rough) for (const b of this.birds) {
@@ -588,7 +591,7 @@ export class Drawn {
     gl.useProgram(s.p);
     told(gl, s, all);
     for (const [, m] of list) {
-      told(gl, s, { from: m.from });
+      told(gl, s, { from: m.from, wakes: m.wakes ? 1.1 : 0 });
       this.call(m);
     }
   }

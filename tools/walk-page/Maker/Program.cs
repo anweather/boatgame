@@ -71,7 +71,7 @@ public static class Program
         return s.Where(t => (s.kinds[t] & Soup.Indoors) == 0 && sizes[piece[s.triangles[t * 3]]] >= (glows.Contains(s.looks[t]) ? least * GlowDrops : least));
     }
 
-    static float thin = 1f, thinSmall = 1f, thinRooms = 1f, plainDrops = PlainDrops;
+    static float stoneLeast = 0.12f, laidLeast, stonesTo, thin = 1f, thinSmall = 1f, thinRooms = 1f, plainDrops = PlainDrops;
 
     static Soup Near(Soup whole, float k) => Thinner.Thinned(whole, NearShare * k, NearLeast * k, NearMost * Mathf.Sqrt(k));
 
@@ -111,6 +111,9 @@ public static class Program
         }
         float Said(string name, float usual) => args.Where(a => a.StartsWith(name + "=")).Select(a => float.Parse(a.Substring(name.Length + 1), CultureInfo.InvariantCulture)).DefaultIfEmpty(usual).First();
         thin = Said("thin", 1f);
+        stoneLeast = Said("stones", stoneLeast);
+        laidLeast = Said("laid", 0f);
+        stonesTo = Said("stonesto", 0f);
         thinSmall = Said("small", 1f);
         figures = args.Where(a => a.StartsWith("figure=")).Select(a => a.Substring(7)).ToArray();
         added = args.Where(a => a.StartsWith("box=")).Select(a => a.Substring(4)).ToArray();
@@ -130,6 +133,17 @@ public static class Program
         var plan = place.Plan;
         var ground = TestGrounds.Use(key);
         Took($"the plan of {key}");
+        float Floor(float x, float z) => Mathf.Max(plan.DeckAt(new Vector2(x, z)), ground.Height(x, z));
+        for (int i = 0; i < plan.pieces.Count; i++)
+        {
+            var (recipe, corner, turn) = plan.pieces[i];
+            if (float.IsNaN(corner.y)) plan.pieces[i] = (recipe, new Vector3(corner.x, Floor(corner.x, corner.z), corner.z), turn);
+        }
+        foreach (string lamp in args.Where(a => a.StartsWith("lamp=")))
+        {
+            var f = lamp.Substring(5).Split(',').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+            plan.pieces.Add((LampPost(), new Vector3(f[0], f.Length > 2 ? f[2] : Floor(f[0], f[1]), f[1]), 0f));
+        }
         var parts = Parts(place, plan, ground);
         Parallel.ForEach(parts.OrderByDescending(p => p.recipe.grown.Sum(g => g.triangles.Count)), p =>
         {
@@ -140,7 +154,7 @@ public static class Program
             p.levels = Levels(s, p.building, s.corners.All(c => c.y < SmallThing));
         });
         var flocks = parts.Where(p => !p.building && p.name == "birds on the air").Select(p => new[] { R(p.corner.x), R(p.corner.y + p.levels[0].corners.Average(c => c.y)), R(p.corner.z), 16f, 14f }).ToArray();
-        parts.RemoveAll(p => p.name == "birds on the air");
+        parts.RemoveAll(p => p.name == "birds on the air" || args.Contains("without=" + p.name));
         parts.AddRange(Rest(key, plan, ground));
         var middle = plan.buildings.Aggregate(Vector2.zero, (sum, b) => sum + b.at) / plan.buildings.Count;
         parts.AddRange(Trees.Of(ground, middle, Said("wood", 260f)).Select(t => new Part { corner = t.foot, turn = Quaternion.Euler(0f, t.turn, 0f), size = t.size, name = "trees", levels = t.levels }));
@@ -223,16 +237,29 @@ public static class Program
         }
         foreach (var (recipe, corner, turn) in plan.pieces) parts.Add(new Part { recipe = recipe, corner = corner, turn = Quaternion.Euler(0f, turn, 0f), name = recipe.type });
         string[] stones = { CityLooks.Damp, CityLooks.Dulled, CityLooks.Rubble };
-        foreach (var cell in ground.Scatter().stones.Where(s => s.laid || s.size > 0.12f).GroupBy(s => KitMesh.CellAt(s.at, CellAcross)))
+        foreach (var cell in ground.Scatter().stones.Where(s => (s.laid ? s.size > laidLeast : s.size > stoneLeast) && (stonesTo <= 0f || plan.buildings.Any(b => (b.at - new Vector2(s.at.x, s.at.z)).sqrMagnitude < stonesTo * stonesTo))).GroupBy(s => KitMesh.CellAt(s.at, CellAcross)))
         {
             var r = new KitRecipe("plain", "scatter", BuildingRole.Street, true, 1f, 1f, 1);
             var foot = cell.First().at;
             foreach (var s in cell)
-                r.near.Add(new KitSolid(s.laid ? SolidShape.Box : SolidShape.Dome, stones[Mathf.Clamp((int)(s.tone * 3f), 0, 2)], -1, s.at - foot + Vector3.up * (s.laid ? 0f : s.size * s.flat * 0.25f), new Vector3(s.size, s.size * s.flat, s.size * (s.deep > 0f ? s.deep : 0.85f)), Quaternion.Euler(s.tilt, s.turn, 0f), 0));
+                r.near.Add(new KitSolid(s.laid ? SolidShape.Box : SolidShape.Dome, stones[Mathf.Clamp((int)(s.tone * 3f), 0, 2)], -1, s.at - foot + Vector3.up * (s.laid ? 0f : s.size * s.flat * 0.25f), new Vector3(s.size, s.size * s.flat, s.size * (s.deep > 0f ? s.deep : 0.85f)) * (s.laid && laidLeast > 0f ? 1.35f : 1f), Quaternion.Euler(s.tilt, s.turn, 0f), 0));
             parts.Add(new Part { recipe = r, corner = foot, turn = Quaternion.identity, name = "stones" });
         }
         parts.AddRange(Added());
         return parts;
+    }
+
+    static KitRecipe LampPost()
+    {
+        var r = new KitRecipe("plain", "a lamp post", BuildingRole.Street, true, 0.3f, 0.3f, 1);
+        void Box(string look, float up, float wide, float high) => r.near.Add(new KitSolid(SolidShape.Box, look, -1, Vector3.up * up, new Vector3(wide, high, wide), Quaternion.identity, 0));
+        Box(CityLooks.Log, 1.25f, 0.1f, 2.5f);
+        Box(CityLooks.OiledLamp, 2.68f, 0.2f, 0.3f);
+        Box(CityLooks.Tarred, 2.51f, 0.28f, 0.04f);
+        Box(CityLooks.Tarred, 2.86f, 0.32f, 0.06f);
+        Box(CityLooks.Tarred, 2.92f, 0.16f, 0.06f);
+        r.glows.Add(new KitSolid(SolidShape.Box, CityLooks.OiledLamp, -1, Vector3.up * 2.68f, new Vector3(0.2f, 0.3f, 0.2f), Quaternion.identity, 0));
+        return r;
     }
 
     static string[] added = Array.Empty<string>();

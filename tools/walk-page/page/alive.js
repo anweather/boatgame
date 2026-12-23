@@ -51,6 +51,63 @@ export class Heave {
 }
 export const HeaveWide = Wide;
 
+const Looks = 150, LooksFor = 24;
+export const looksUp = (clock) => clock % Looks < LooksFor;
+
+export function brookOf(town, said) {
+  const { line, wide, stained } = said, at = [], P = (i) => line[Math.max(0, Math.min(line.length - 1, i))];
+  for (let i = 0; i < line.length - 1; i++)
+    for (let k = 0; k < 24; k++) {
+      const u = k / 24, [a, b, c, d] = [P(i - 1), P(i), P(i + 1), P(i + 2)];
+      at.push([0, 1].map((x) => 0.5 * (2 * b[x] + (c[x] - a[x]) * u + (2 * a[x] - 5 * b[x] + 4 * c[x] - d[x]) * u * u + (3 * b[x] - a[x] - 3 * c[x] + d[x]) * u * u * u)));
+    }
+  const sides = [-1, -0.5, 0, 0.5, 1], water = town.facts.water, rows = at.map((p, i) => {
+    const q = at[Math.min(at.length - 1, i + 1)], o = at[Math.max(0, i - 1)], l = Math.hypot(q[0] - o[0], q[1] - o[1]) || 1, x = (q[1] - o[1]) / l, z = -(q[0] - o[0]) / l;
+    return sides.map((s) => {
+      const w = wide * (0.25 + 0.75 * Smooth(i / 14)), px = p[0] + x * s * w, pz = p[1] + z * s * w;
+      return [px, town.heightAt(px, pz), pz];
+    });
+  });
+  const up = rows.map((r) => Math.max(water, r[2][1], (r[1][1] + r[3][1]) / 2) + 0.05);
+  for (let i = up.length - 2; i >= 0; i--) up[i] = Math.max(up[i], up[i + 1]);
+  const out = [], push = (i, k, run) => out.push(rows[i][k][0], k === 0 || k === 4 ? Math.min(up[i], Math.max(water, rows[i][k][1]) + 0.03) : Math.max(up[i], rows[i][k][1] + 0.03), rows[i][k][2], run[i], sides[k], Math.min(1, Math.max(0, (up[Math.max(0, i - 3)] - up[Math.min(up.length - 1, i + 3)]) * 1.4)), stained ? Smooth((i / at.length - stained) * 5) : 0, 0), run = [0];
+  for (let i = 1; i < at.length; i++) run.push(run[i - 1] + Math.hypot(at[i][0] - at[i - 1][0], at[i][1] - at[i - 1][1]));
+  for (let i = 0; i < at.length - 1; i++) for (let k = 0; k < 4; k++) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]]) push(i + a, k + b, run);
+  return new Float32Array(out);
+}
+
+export class Brook {
+  constructor(gl, town, said) {
+    const corners = brookOf(town, said);
+    Object.assign(this, { gl, said, s: linked(gl, program(gl, shaders.brook)), vao: gl.createVertexArray(), count: corners.length / 8 });
+    gl.bindVertexArray(this.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, corners, gl.STATIC_DRAW);
+    for (const i of [0, 1]) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16);
+    }
+    gl.bindVertexArray(null);
+  }
+
+  draw(all, seen, counted) {
+    const { gl, s, said } = this;
+    gl.useProgram(s.p);
+    told(gl, s, { ...all, seen, body: said.body, stain: said.stain ?? said.body });
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    gl.disable(gl.CULL_FACE);
+    gl.bindVertexArray(this.vao);
+    gl.drawArrays(gl.TRIANGLES, 0, this.count);
+    gl.bindVertexArray(null);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    counted.draws++;
+    counted.triangles += this.count / 3;
+  }
+}
+
 const chance = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 export class Flying {

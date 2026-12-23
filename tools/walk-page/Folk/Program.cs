@@ -18,9 +18,10 @@ public static class Program
         "digging, on the heels", "filling a gourd, on the heels", "rubbing the hands, on the heels", "beckoning, standing", "hopping", "cheering, standing", "talking, standing", "talking, on a seat", "talking, on the ground",
         "shrugging, standing", "shrugging, on a seat", "nodding, standing", "nodding, on a seat", "telling them no, standing", "telling them no, on a seat", "hands in the lap, on a seat", "hands in the lap, on the ground",
         "a jar on the head, going", "a jar on the head, standing", "carrying a basket", "sweeping", "hammering", "warming the hands, standing", "eating, on the ground", "drinking, on the ground", "running away",
+        "twisting cord, on a seat", "twisting cord, on the ground", "plaiting a basket, on a seat", "plaiting a basket, on the ground", "scraping a hull", "hanging fish, standing", "hauling", "weaving at the loom, standing", "stirring a pot",
     };
 
-    static readonly PersonThing[] Things = { PersonThing.Cup, PersonThing.Plate, PersonThing.Knife, PersonThing.Stick, PersonThing.Gourd, PersonThing.Jar, PersonThing.FullBasket, PersonThing.Broom, PersonThing.Mallet };
+    static readonly PersonThing[] Things = { PersonThing.Cup, PersonThing.Plate, PersonThing.Knife, PersonThing.Stick, PersonThing.Gourd, PersonThing.Jar, PersonThing.FullBasket, PersonThing.Broom, PersonThing.Mallet, PersonThing.Cord, PersonThing.Basket, PersonThing.Scraper, PersonThing.Fish, PersonThing.Needle, PersonThing.Spoon };
 
     const float Grain = 1024f, SeatGrain = 400f, Cluster = 0.1f;
     const float Smiles = 0.5f, Shut = 0.3f;

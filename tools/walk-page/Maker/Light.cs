@@ -14,7 +14,7 @@ public sealed class Light
     public readonly Dictionary<string, object> glows;
     int building;
 
-    static float R(float v) => Mathf.Round(v * 1000f) / 1000f;
+    static float R(float v) => float.IsFinite(v) ? Mathf.Round(v * 1000f) / 1000f : 0f;
 
     static float[] A(Vector3 p) => new[] { R(p.x), R(p.y), R(p.z) };
 
@@ -82,6 +82,7 @@ public sealed class Light
         var across = turn * Vector3.right;
         foreach (var l in r.storeys)
         {
+            if (!float.IsFinite(l.lo.x + l.hi.x + l.lo.y + l.hi.y + l.lo.z + l.hi.z)) continue;
             float wide = l.faces ? KitStorey.Out : 0f, high = l.faces ? KitStorey.OutUp : 0f;
             rooms.Add(new
             {

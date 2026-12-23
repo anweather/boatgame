@@ -14,6 +14,15 @@ const Acts = {
   play: ['hopping', 'clapping, standing', 'cheering, standing', 'standing easy', 'hands on the hips, standing', 'listening, standing'],
   swim: ['treading water'],
 };
+const rope = { stand: ['hauling', 'hammering', 'hauling'], sit: ['twisting cord, on a seat', 'whittling, on a seat'], floor: ['twisting cord, on the ground'] };
+const looks = { stand: ['shading the eyes, standing', 'pointing the way, standing', 'standing easy', 'shading the eyes, standing'], sit: ['twisting cord, on a seat'], floor: ['arms round the knees, knees up'] };
+const basket = { stand: ['sweeping', 'standing easy'], sit: ['plaiting a basket, on a seat'], floor: ['plaiting a basket, on the ground'] };
+const fish = { stand: ['hanging fish, standing', 'hauling'], sit: ['twisting cord, on a seat'], floor: ['twisting cord, on the ground'] };
+const Trades = {
+  'hulks-lasher': rope, 'hulks-breaker': { ...rope, stand: ['hammering', 'scraping a hull'] }, 'hulks-tar-boiler': { ...rope, stand: ['stirring a pot', 'scraping a hull'] }, 'hulks-fire-watch': looks, 'hulks-pumper': { ...rope, stand: ['hauling'] }, 'hulks-net-seller': fish, 'hulks-elder': { ...rope, stand: ['sweeping', 'standing easy'] },
+  'rookery-climber': { ...rope, stand: ['hauling', 'shading the eyes, standing'] }, 'rookery-egg-taker': basket, 'rookery-lift-keeper': { ...rope, stand: ['hauling'] }, 'rookery-down-sorter': basket, 'rookery-guano-digger': { ...basket, stand: ['sweeping', 'digging, on the heels'] }, 'rookery-skua-watcher': { ...looks, stand: ['shading the eyes, standing', 'hailing, standing', 'cheering, standing'] }, 'rookery-elder': looks,
+  'home-fisher': fish, 'home-reef-fisher': fish, 'home-weaver': { ...basket, stand: ['weaving at the loom, standing'] }, 'home-boatwright': { ...rope, stand: ['hammering', 'scraping a hull'] }, 'home-grower': basket, 'home-elder': basket,
+};
 const Speech = { stand: ['talking, standing', 'talking, standing', 'shrugging, standing', 'telling them no, standing', 'pointing the way, standing'], sit: ['talking, on a seat', 'talking, on a seat', 'shrugging, on a seat', 'telling them no, on a seat'], floor: ['talking, on the ground'] };
 const Kinds = ['stand', 'sit', 'floor', 'squat', 'work', 'play', 'swim', 'keep', 'walk', 'carry', 'run'];
 
@@ -93,6 +102,8 @@ export class Life {
   does(v, beat) {
     const c = Math.abs(v.circle) * 2 + (v.circle < 0 ? 1 : 0), speaks = v.round.length > 1 && !v.child && Math.floor(unit(c, beat, 1) * v.round.length) === v.place, said = speaks && Speech[v.kind === 'keep' ? 'stand' : v.kind];
     if (said) return { name: said[Math.floor(unit(c, beat, 2) * said.length)], speaks: true };
+    const trade = Trades[v.figure.frame.name]?.[v.kind === 'work' ? 'stand' : v.kind];
+    if (trade && unit(v.n, 61) < 0.6) return { name: trade[Math.floor(unit(v.n, Math.floor(beat / 6), 62) * trade.length)], speaks: false };
     const list = Acts[v.kind], slow = v.kind === 'work' || v.kind === 'squat' ? Math.floor(beat / 5) : v.kind === 'floor' ? Math.floor(beat / 3) : beat - (unit(v.n, beat, 5) < 0.45 ? 1 : 0);
     return { name: list[(Math.floor(unit(c, slow, 3) * list.length) + v.place * (list.length > 5 ? 2 : 1)) % list.length], speaks: false };
   }

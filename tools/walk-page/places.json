@@ -9,6 +9,8 @@
    "line": "Mushroom gatherers live here, under caps as broad as a village green.",
    "views": "docs/design/studies/city-from-ground/quarters/cap/town/views.json",
    "picture": "landing-low",
+   "without": ["the brook", "the dye in the brook"],
+   "brook": { "line": [[243.5, 211], [246, 204], [248, 172], [262, 150], [262, 134], [258, 112], [256.5, 104]], "wide": 1.5, "stained": 0.42, "body": [0.1, 0.17, 0.17], "stain": [0.16, 0.05, 0.24] },
    "eye": [299.6, 1.45, 108.5],
    "look": [300, 8, 165],
    "made": {
@@ -202,6 +204,25 @@
     "rooms": 0.8
    },
    "picture": "03-landing-low"
+  },
+  {
+   "key": "fjord-town",
+   "name": "The Fjord Town",
+   "line": "Skippers, coopers and net makers live here, in red wooden houses between the river and the scree.",
+   "views": "docs/design/studies/city-from-ground/towns/fjord/views.json",
+   "looks": { "kit.opening": [0.05, 0.026, 0.009, 0.5, 11, 0] },
+   "lamps": ["391.2,558", "389.5,574", "391.2,592", "389.8,609", "391.5,626", "389.8,643", "394,664", "390,682", "379,704", "393,711", "383,722", "372,714", "380.5,738", "374.5,757", "380.5,776", "374,796", "380,816", "374,836", "366,766", "412,711", "432,709.5", "330,566", "333,600", "334,634"],
+   "eye": [386, null, 698],
+   "look": [378, 5, 760],
+   "made": {
+    "thin": 2.1,
+    "stones": 0.9,
+    "laid": 0.4,
+    "stonesto": 30,
+    "small": 1,
+    "rooms": 0.8
+   },
+   "picture": "market-low"
   }
  ]
 }
