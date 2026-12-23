@@ -121,7 +121,7 @@ public static class BoneLandingWays
 {
     const float N = float.NaN;
 
-    public const string Spine = "Kevak Spine", Stair = "the Old One's stair", Brow = "the brow stair", Strand = "Salok strand", Newa = "Newa lane", Well = "the Throat", Comb = "Comb lane", Pos = "Pos lane", Road = "Hata Road", Needle = "the Needle", Fish = "Fish steps";
+    public const string Spine = "Kevak Spine", Stair = "the Old One's stair", Brow = "the brow stair", Strand = "Salok strand", Newa = "Newa lane", Well = "the Throat", Comb = "Comb lane", Pos = "Pos lane", Road = "Hata Road", Needle = "the Needle", FishSteps = "Fish steps";
     public const float SkullTurn = 30f, SkullFloorAt = 22.2f, HallTurn = 312f;
 
     public static readonly BoneLevel Quay = new("the landing", 230f, 275f, 72f, 17f, 1.6f, 1f), MarketPlace = new("Tava market", 270f, 193f, 33f, 20f, 8.2f, 4f), WellYard = new("the listeners' well", 220f, 171f, 13f, 12f, 12.6f, 5f),
@@ -150,7 +150,7 @@ public static class BoneLandingWays
         new("the short path", BoneWayKind.Path, 0.8f, "Pos lane to the children's drying green", (308.6f, 247.2f, 3.8f), (321f, 246f, 3.6f)),
         new("the garden path", BoneWayKind.Path, 0.75f, "the well to the rye gardens and the road above", (227f, 169f, 12.6f), (240f, 157.6f, N), (258f, 156.4f, N), (278f, 155f, N), (296f, 150f, N), (314f, 141.8f, 20.7f)),
         new("the drying beach", BoneWayKind.Path, 0.9f, "the drying beach to the landing", (324f, 268f, 1.9f), (304f, 271f, 1.7f), (282f, 272f, 1.7f), (264f, 273f, 1.6f)),
-        new(Fish, BoneWayKind.Lane, 0.95f, "Pos lane to the market", (285f, 233f, 5f), (287f, 218f, N), (283f, 201f, 8.2f)),
+        new(FishSteps, BoneWayKind.Lane, 0.95f, "Pos lane to the market", (285f, 233f, 5f), (287f, 218f, N), (283f, 201f, 8.2f)),
         new(Comb, BoneWayKind.Lane, 1f, "the short way up to the well, between houses that lean together", (237f, 249f, 3.4f), (228f, 238f, N), (222f, 224f, N), (221.5f, 207f, N), (225f, 191f, N), (226f, 177f, 12.6f)),
         new(Needle, BoneWayKind.Lane, 0.8f, "from the Spine through to Comb lane, under hides", (254.4f, 226.4f, 5.75f), (244f, 222f, N), (233f, 218.6f, N), (222f, 217.4f, 7.35f)),
     };

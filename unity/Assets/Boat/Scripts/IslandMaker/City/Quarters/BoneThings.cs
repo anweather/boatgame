@@ -101,7 +101,7 @@ public static class BoneThings
                 if (!fish) BoneParts.Fronds(r, new Vector3(x + s * 0.04f, y, 0f), new Vector3(x + s * 0.04f, y, length), y > high ? 1.3f : 1.05f, seed + (int)(s * 3f + y * 7f), Standing.Middle, 0.84f);
                 else
                     for (int i = 0; i < length / 0.3f; i++)
-                        if (U(seed, i + (int)(s * 50f + y * 90f), 7601) < 0.82f) BoneParts.Split(r, new Vector3(x, y - 0.03f, 0.15f + 0.3f * i), 0.55f + 0.2f * U(seed, i, 7603), 90f, seed + i);
+                        if (U(seed, i + (int)(s * 50f + y * 90f), 7601) < 0.82f) BoneSkin.Fish(r, new Vector3(x, y - 0.03f, 0.15f + 0.3f * i), 0.55f + 0.2f * U(seed, i, 7603), 90f, seed + i);
             }
     }
 
@@ -237,7 +237,7 @@ public static class BoneThings
             {
                 float at = s * (new BoneHump(1.6f, 2.7f).HalfAt(y) - 0.12f);
                 BoneParts.Bowed(r, BoneParts.OldRib, new Vector3(at, y, 12.3f), new Vector3(at, y, 18.1f), Vector3.zero, 0.035f, 0.03f, 2, KitPart.Beam);
-                if (y > 2f || s < 0f) for (int i = 0; i < 15; i++) if (U(seed, i + (int)(y * 9f + s * 40f), 7521) < 0.8f) BoneParts.Split(r, new Vector3(at, y - 0.03f, 12.6f + 0.36f * i), 0.62f + 0.16f * U(seed, i, 7523), 90f, seed + i);
+                if (y > 2f || s < 0f) for (int i = 0; i < 15; i++) if (U(seed, i + (int)(y * 9f + s * 40f), 7521) < 0.8f) BoneSkin.Fish(r, new Vector3(at, y - 0.03f, 12.6f + 0.36f * i), 0.62f + 0.16f * U(seed, i, 7523), 90f, seed + i);
             }
         BoneLandingKit.Counter(r, new Vector3(-1f, 0f, 8.2f), 90f, 2.2f, seed);
         for (int i = 0; i < 6; i++) BoneParts.Slab(r, BoneParts.SplitFish, new Vector3(-1f, 0.88f + 0.02f * i, 7.4f + 0.3f * i), new Vector3(0.5f, 0.06f, 0.14f), Quaternion.Euler(0f, 24f * KitNoise.Hash(seed, i, 7525), 0f));

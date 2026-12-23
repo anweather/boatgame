@@ -352,7 +352,7 @@ public static class BoneHomes
                 }
                 break;
             case "fish":
-                foreach (float z in new[] { 0.2f, 0.55f }) Hanging(p, new Vector3(-0.62f, 1.7f, z), new Vector3(0.62f, 1.72f, z), 5, (at, i) => BoneParts.Split(p, at, 0.5f + 0.12f * U(seed, i, 8961), 0f, seed + i));
+                foreach (float z in new[] { 0.2f, 0.55f }) Hanging(p, new Vector3(-0.62f, 1.7f, z), new Vector3(0.62f, 1.72f, z), 5, (at, i) => BoneSkin.Fish(p, at, 0.5f + 0.12f * U(seed, i, 8961), 0f, seed + i));
                 BoneSkin.Drum(p, new Vector3(-0.3f, 0f, 0.4f), 0.52f, 0.56f, seed, null, false, 1.06f);
                 BoneSkin.Drum(p, new Vector3(0.32f, 0f, 0.35f), 0.44f, 0.4f, seed + 1, null, false, 1.06f);
                 break;
@@ -457,7 +457,7 @@ public static class BoneHomes
                 BoneSkin.Rod(p, CityLooks.OldLog, new Vector3(-0.8f, 1.5f, 0.12f), new Vector3(0.6f, 1.62f, 0.12f), 0.024f);
                 p.near.Add(new KitSolid(SolidShape.Pyramid, BoneSkin.Ivory, p.parts.Count - 1, new Vector3(0.74f, 1.63f, 0.12f), new Vector3(0.1f, 0.3f, 0.03f), Quaternion.Euler(0f, 0f, -85f), 6));
                 break;
-            case "fish": Hanging(p, new Vector3(-0.65f, 1.85f, 0.14f), new Vector3(0.65f, 1.85f, 0.14f), 6, (at, i) => BoneParts.Split(p, at, 0.5f, 0f, seed + i)); break;
+            case "fish": Hanging(p, new Vector3(-0.65f, 1.85f, 0.14f), new Vector3(0.65f, 1.85f, 0.14f), 6, (at, i) => BoneSkin.Fish(p, at, 0.5f, 0f, seed + i)); break;
             case "herbs": Hanging(p, new Vector3(-0.65f, 1.85f, 0.14f), new Vector3(0.65f, 1.85f, 0.14f), 7, (at, i) => Bunch(p, at, seed + i)); break;
             case "chart":
                 foreach (bool back in new[] { false, true }) new Grown(p).Sheet(6, 3, (u, v) => new Vector3((u / 6f - 0.5f) * 1.2f, 1.85f - 0.28f * v, 0.1f + 0.015f * Mathf.Sin(u * 2f)), (_, _) => Pale, false, back);
@@ -527,7 +527,7 @@ public static class BoneHomes
         Set(r, new Vector3(f.mid - f.hand * (f.tall ? 0.8f : 0f), high, z), 0f, p => Hanging(p, new Vector3(-0.6f, 0f, 0f), new Vector3(0.6f, 0.02f, 0f), 6, (at, i) =>
         {
             if ((seed + i / 3) % 3 == 0) Bunch(p, at, seed + i);
-            else if ((seed + i / 3) % 3 == 1) BoneParts.Split(p, at, 0.38f, 0f, seed + i);
+            else if ((seed + i / 3) % 3 == 1) BoneSkin.Fish(p, at, 0.38f, 0f, seed + i);
             else BoneSkin.Drum(p, at - Vector3.up * 0.24f, 0.15f, 0.12f, seed + i, i % 2 == 0 ? CityLooks.Soot : null);
         }));
     }

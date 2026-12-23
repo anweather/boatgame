@@ -144,13 +144,6 @@ public class BoneWalkTests
             return !Clear(Column(x, z), Level(at.y + Knee), Level(at.y + Tall));
         }
 
-        public string Told(Vector3 at)
-        {
-            int x = Mathf.FloorToInt(at.x / Cell), z = Mathf.FloorToInt(at.z / Cell);
-            var said = Floors(x, z, Level(at.y), 8).Select(y => $"{Lowest + y * Rise - at.y:0.00}{(reached.Contains((x, z, y)) ? " REACHED" : Stands(x, z, y) ? " stands" : " no: " + string.Join("/", disc.Where(d => !Clear(Column(x + d.x, z + d.z), y + 7, y + 34)).Select(d => $"{d.x},{d.z}:" + string.Join(",", Column(x + d.x, z + d.z).Where(v => v >= y + 7 && v < y + 34).Select(v => $"{(v - y) * Rise:0.00}")))))}");
-            return string.Join(" | ", said);
-        }
-
         public string Why(Vector3 at)
         {
             int x = Mathf.FloorToInt(at.x / Cell), z = Mathf.FloorToInt(at.z / Cell);
@@ -231,44 +224,6 @@ public class BoneWalkTests
             }
         }
         foreach (var g in new[] { BoneLandingWays.NewaGreen, BoneLandingWays.Green, BoneLandingWays.WellYard, BoneLandingWays.MarketPlace, BoneLandingWays.HallYard, BoneLandingWays.Tail }) To(g.name, new Vector3(g.at.x, worked.Height(g.at.x, g.at.y), g.at.y), 2.5f);
-        string look = Environment.GetEnvironmentVariable("BONE_LOOK");
-        if (look != null)
-        {
-            var h = BoneLanding.Houses.First(o => o.name == look);
-            float level = float.Parse(Environment.GetEnvironmentVariable("BONE_LEVEL") ?? "0", System.Globalization.CultureInfo.InvariantCulture);
-            for (float z = -1.4f; z < h.deep; z += 0.2f)
-                TestContext.Out?.WriteLine($"{z,5:0.0} " + string.Concat(Enumerable.Range(0, (int)(h.wide / 0.1f)).Select(i =>
-                {
-                    var p = h.at + h.Across * (i * 0.1f - h.wide * 0.5f) + h.Front * (h.deep * 0.5f - z);
-                    var at = new Vector3(p.x, BoneLanding.FloorOf(h) + level, p.y);
-                    return town.Came(at, 0f, 0.15f) ? "o" : town.High(at) ? "#" : ".";
-                })));
-        }
-        if (look != null)
-        {
-            var h = BoneLanding.Houses.First(o => o.name == look);
-            foreach (var (r, corner, turn) in plan.pieces)
-            {
-                r.Footprint(out var lo, out var hi);
-                foreach (var g in r.grown) foreach (var v in g.vertices) { lo = Vector3.Min(lo, v); hi = Vector3.Max(hi, v); }
-                var by = Quaternion.Euler(0f, turn, 0f);
-                var o = h.Door + h.Front * 0.7f;
-                var near = Quaternion.Euler(0f, -turn, 0f) * (new Vector3(o.x, corner.y, o.y) - corner);
-                if (near.x > lo.x - 0.4f && near.x < hi.x + 0.4f && near.z > lo.z - 0.4f && near.z < hi.z + 0.4f) TestContext.Out?.WriteLine($"NEAR {r.type} at {corner} turned {turn:0}, from its floor {corner.y - BoneLanding.FloorOf(h):0.00}, {lo} to {hi}");
-            }
-        }
-        if (look != null && Environment.GetEnvironmentVariable("BONE_LEVEL") != "0")
-        {
-            var h = BoneLanding.Houses.First(o => o.name == look);
-            var f = BoneHouses.FrameOf(BoneLanding.Building(h));
-            for (float z = 4f; z < 6f; z += 0.1f)
-            {
-                var p = h.at + h.Across * (f.StairX - h.wide * 0.5f) + h.Front * (h.deep * 0.5f - z);
-                float y = Mathf.Min(BoneFrame.Level, (z - f.stairFrom) / BoneFrame.StairRun * BoneFrame.Level);
-                var at = new Vector3(p.x, BoneLanding.FloorOf(h) + y, p.y);
-                TestContext.Out?.WriteLine($"DBG {z:0.0} up {y:0.00}: {town.Told(at)}");
-            }
-        }
         Assert.IsEmpty(not, $"{not.Count} places not come to:\n" + string.Join("\n", not.Take(60)));
     }
 

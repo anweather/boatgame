@@ -326,7 +326,7 @@ public static class BoneHouses
             bool inside = y < out_ + 0.1f;
             BoneSkin.Drum(r, new Vector3(x + 0.03f * KitNoise.Hash(f.seed, k, 8925), y, at.z), wide * (1f - 0.012f * k), 0.43f, f.seed + k * 3, y + 0.5f > top ? CityLooks.Soot : null, inside);
         }
-        if (top - out_ > 0.8f) BoneParts.Slab(r, BoneSkin.Grey, new Vector3(x, (out_ + 0.5f + top) * 0.5f, at.z), new Vector3(wide * 0.72f, top - out_ - 0.5f, wide * 0.72f), Quaternion.identity, KitPart.Tower);
+        if (top - out_ > 0.8f) BoneParts.Slab(r, BoneSkin.Grey, new Vector3(x, (out_ + 0.5f + top) * 0.5f, at.z), new Vector3(wide * 0.5f, top - out_ - 0.5f, wide * 0.5f), Quaternion.identity, KitPart.Tower);
         BoneSkin.Smoke(r, new Vector3(x, top + 0.45f, at.z), f.long_ ? 1.3f : 0.8f);
     }
 

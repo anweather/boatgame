@@ -236,7 +236,7 @@ public static class BoneTownWorks
                 bool broken = U((int)(at * 13f) + side, 1, 9121) < 0.13f;
                 l.Put("the Old One's ribs", q.x, q.y, Heading(along), (r, seed) =>
                 {
-                    float low = l.High(q) - level, own = high * (0.92f + 0.16f * U(seed, 2, 9121));
+                    float own = high * (0.92f + 0.16f * U(seed, 2, 9121));
                     Vector3 P(float x, float y, float z) => new(-side * x, y, z);
                     var line = broken
                         ? new[] { P(0f, -0.6f, 0f), P(-0.45f, own * 0.2f, 0f), P(-0.4f, own * 0.42f, 0.1f), P(0.1f, own * 0.58f, 0.15f) }
@@ -244,7 +244,6 @@ public static class BoneTownWorks
                     BoneSkin.Rib(r, line, thick, thick * 0.34f, seed, null, 0.18f, 8, broken ? 8 : 14);
                     BoneSkin.Drum(r, new Vector3(0f, -0.25f, 0f), thick * 3f, 0.6f, seed + 1, U(seed, 3, 9121) < 0.5f ? BoneSkin.Moss : BoneSkin.Grey);
                     if (!near && !broken && U(seed, 4, 9121) < 0.7f) BoneSkin.Lamp(r, P(foot * 0.42f * reach, own * 0.85f, 0.2f), own * 0.85f - 3.5f, seed, 1.7f, false, 0.55f);
-                    _ = low;
                 }, level: l.High(q));
             }
         }
@@ -297,7 +296,7 @@ public static class BoneTownWorks
                     for (int i = 0; i < 6; i++)
                     {
                         var at = Vector3.Lerp(a, b, (i + 0.7f) / 6.4f) + Vector3.down * 0.13f;
-                        if (kind == 0) BoneParts.Split(r, at, 0.5f + 0.12f * U(seed, i, 9135), 0f, seed + i);
+                        if (kind == 0) BoneSkin.Fish(r, at, 0.5f + 0.12f * U(seed, i, 9135), 0f, seed + i);
                         else if (kind == 1) BoneParts.Slab(r, i % 2 == 0 ? BoneParts.Kelp : BoneParts.NewKelp, at + Vector3.down * 0.3f, new Vector3(0.17f, 0.6f + 0.2f * U(seed, i, 9137), 0.02f), Quaternion.Euler(3f, 12f * i, 0f));
                         else if (i % 2 == 0) foreach (bool back in new[] { false, true }) new Grown(r).Sheet(3, 2, (u, v) => at + new Vector3((u / 3f - 0.5f) * 0.55f, -0.36f * v, 0.05f * Mathf.Sin(u * 2f + v)), (_, _) => i == 2 ? BoneSkin.Ochre : CityLooks.Linen, false, back);
                     }
@@ -309,7 +308,7 @@ public static class BoneTownWorks
         Over(BoneLandingWays.Spine, 30f, 84f, 6.4f, 0.72f, 5f);
         Over(BoneLandingWays.Pos, 12f, 45f, 5f, 0.7f, 3.9f);
         Over(BoneLandingWays.Newa, 18f, 60f, 6f, 0.5f, 3.1f);
-        Over(BoneLandingWays.Fish, 3f, 30f, 4f, 0.7f, 3.8f);
+        Over(BoneLandingWays.FishSteps, 3f, 30f, 4f, 0.7f, 3.8f);
     }
 
     static float Wall(Vector2 p, Vector2 way, BoneWay own)
@@ -351,7 +350,7 @@ public static class BoneTownWorks
 
     static void Footings(Laying l)
     {
-        foreach (var h in BoneLanding.Houses.Where(h => h.kit is BoneLandingKit.RibHouse))
+        foreach (var h in BoneLanding.Houses.Where(h => h.kit is BoneLandingKit.RibHouse or BoneLandingKit.KelpHut))
         {
             float floor = BoneLanding.FloorOf(h), w = h.wide * 0.5f + 0.36f, d = h.deep * 0.5f;
             foreach (var (a, b, out_) in new[] { (h.at + h.Across * w - h.Front * (d + 0.6f), h.at + h.Across * w + h.Front * (d - 0.4f), h.Across), (h.at - h.Across * w - h.Front * (d + 0.6f), h.at - h.Across * w + h.Front * (d - 0.4f), -h.Across), (h.at - h.Across * w - h.Front * (d + 0.72f), h.at + h.Across * w - h.Front * (d + 0.72f), -h.Front) })
@@ -378,7 +377,7 @@ public static class BoneTownWorks
     {
         foreach (var h in BoneLanding.Houses.Where(h => h.kit is BoneLandingKit.RibHouse or BoneLandingKit.KelpHut or BoneLandingKit.Vault))
         {
-            float floor = BoneLanding.FloorOf(h), run = 0f;
+            float floor = BoneLanding.FloorOf(h);
             var out_ = h.Door + h.Front * 0.75f;
             float fall = floor - l.High(out_);
             if (Mathf.Abs(fall) < 0.24f) continue;
@@ -391,7 +390,6 @@ public static class BoneTownWorks
                     BoneParts.Slab(r, i % 2 == 0 ? BoneSkin.Grey : BoneSkin.Honey, new Vector3(0f, y - 0.3f, 0.32f + deep * i), new Vector3(1.4f, 0.6f, deep + 0.06f), Quaternion.identity, KitPart.Stair);
                 }
             }, level: floor, up: 0.02f);
-            _ = run;
         }
     }
 
@@ -699,7 +697,7 @@ public static class BoneTownWorks
                 for (int i = 0; i < 7; i++)
                 {
                     var at = new Vector3(-1.2f + 0.4f * i, 1.96f, 0f);
-                    if (kind == 0) BoneParts.Split(r, at, 0.6f, 0f, seed + i);
+                    if (kind == 0) BoneSkin.Fish(r, at, 0.6f, 0f, seed + i);
                     else if (kind == 1 && i % 2 == 0)
                         foreach (bool back in new[] { false, true }) new Grown(r).Sheet(3, 3, (u, v) => at + new Vector3((u / 3f - 0.5f) * 0.7f, -0.36f * v, 0.05f * Mathf.Sin(u * 2f + v + i)), (_, _) => i == 2 ? BoneSkin.Ochre : i == 4 ? CityLooks.Woad : CityLooks.Linen, false, back);
                     else if (kind >= 2) BoneParts.Slab(r, i % 2 == 0 ? BoneParts.Kelp : BoneParts.OldKelp, at + Vector3.down * 0.45f, new Vector3(0.22f, 0.9f + 0.25f * U(seed, i, 9181), 0.03f), Quaternion.Euler(3f, 20f * i, 0f));

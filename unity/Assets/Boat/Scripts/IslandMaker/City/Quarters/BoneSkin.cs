@@ -205,6 +205,14 @@ public static class BoneSkin
         Rod(r, DarkHide, at + turn * new Vector3(-wide * 0.5f, 0.02f, -0.05f), at + turn * new Vector3(wide * 0.5f, 0.02f, -0.05f), 0.02f);
     }
 
+    public static void Fish(KitRecipe r, Vector3 hang, float size, float turn, int seed)
+    {
+        var by = Quaternion.Euler(0f, turn + 20f * KitNoise.Hash(seed, 1, 8885), 0f);
+        float[] wide = { 0.05f, 0.13f, 0.17f, 0.14f, 0.06f, 0.16f }, down = { 0f, 0.14f, 0.38f, 0.64f, 0.86f, 1f };
+        foreach (bool back in new[] { false, true })
+            Of(r, GrownShown.Whole).Sheet(2, 5, (i, j) => hang + by * new Vector3((i - 1f) * wide[j] * size, -down[j] * size, i == 1 && j is > 0 and < 5 ? (back ? 0.045f : -0.02f) * size : 0f), (_, j) => j == 4 ? CityLooks.Slate : j == 0 ? Honey : BoneParts.SplitFish, false, back);
+    }
+
     public static void Blade(KitRecipe r, Vector3 at, Quaternion turn, float wide, float high, string look)
     {
         foreach (bool back in new[] { false, true })
