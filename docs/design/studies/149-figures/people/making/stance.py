@@ -292,6 +292,7 @@ def laid(f, what='stand', seed=0, smile=.25, wind=0., load=True, stool=True, loo
     low = min(X[:, 2].min() for a, q, X, N in items if a in ('skin', 'feet', 'soles')) if what not in ('climb', 'floor') else 0
     items = [(a, q, X - [0, 0, low], N) for a, q, X, N in items]
     for q in props:
+        righted(q)
         items.append(('held', q, q.V - [0, 0, low], np.repeat(group_normals(q.V, q.F, np.arange(len(q.F)))[:, None], 3, 1)))
     if seat and stool:
         y = f['d']['J']['thigh_l'][0][1]

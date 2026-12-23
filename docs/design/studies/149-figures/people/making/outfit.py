@@ -40,7 +40,7 @@ def crowned(d, rows, colours, n, gap, turn, low=.52, start=0., shut=True, centre
     for a, h, o in rows:
         h, o = np.broadcast_to(h, n), np.broadcast_to(o, n)
         X.append(np.c_[c[0] + np.cos(th) * (r * a + o * k), c[1] + np.sin(th) * (r * a + o * k), zb + h * high])
-    F = bars(len(rows), n)
+    F = [f[::-1] for f in bars(len(rows), n)]
     for i in range(len(rows) - 1):
         for j in range(n):
             q = np.asarray(colours[i], float)
@@ -55,8 +55,6 @@ def crowned(d, rows, colours, n, gap, turn, low=.52, start=0., shut=True, centre
     X = pv + (X - pv) @ tilt.T
     d['hat'] = dict(c=c, r=r.min(), zb=zb, H=high * .98, tilt=tilt, pv=pv)
     F = np.array(F)
-    if (np.cross(X[F[-1][1]] - X[F[-1][0]], X[F[-1][2]] - X[F[-1][0]]))[2] < 0:
-        F = F[:, ::-1]
     return X, F, np.array(C), dict(th=th, c=c, r=r, zb=zb, high=high, k=k, pv=pv, tilt=tilt, top=top)
 
 
@@ -362,12 +360,12 @@ def canoe(p, d, band, rng, far=False):
     n = 8 if far else 16
     th = np.linspace(0, 2 * np.pi, n, endpoint=False) + FRONT
     fore = np.abs(np.cos(th - FRONT))
-    long, wide = p.get('hat long', .33), p.get('hat wide', .135)
-    half = 1 / ((fore / long) ** 1.25 + (np.abs(np.sin(th - FRONT)) / wide) ** 1.25) ** (1 / 1.25)
-    out = half - .080
-    lift = -.45 + 1.15 * fore ** 5
+    long, wide = p.get('hat long', .33) * 1.12, p.get('hat wide', .150)
+    half = 1 / (fore / long + np.abs(np.sin(th - FRONT)) / wide)
+    out = np.maximum(half - .080, .034)
+    lift = -.55 + 1.75 * fore ** 7
     ridge = lambda a, b: np.array([a if j % 2 else b for j in range(n)])
-    rows = [(1, -.02, 0), (1, lift, out), (1, lift + .10, out), (1, .45 + .62 * fore ** 4, out * .52), (.98, .95 + .55 * fore ** 4, .010 + out * .16 * fore ** 3), (.45, 1.42, 0)]
+    rows = [(1, -.02, 0), (1, lift, out), (1, lift + .10, out), (1, .42 + .90 * fore ** 5, .012 + out * .40 * fore ** 2), (.94, .98 + .55 * fore ** 4, .006 + out * .12 * fore ** 4), (.42, 1.40, 0)]
     X, F, C, q = crowned(d, rows, [under, band, ridge(leaf, leaf * .88), ridge(leaf * 1.05, leaf * .93), leaf, leaf * 1.05], n, .013, -.08, start=FRONT)
     return on_head(X, F, C)
 
@@ -894,6 +892,64 @@ def names(city):
     return c
 
 
+def patched(d, cloth, colours, rng, k):
+    from fig import Skin
+    out = []
+    for g in cloth:
+        sk = Skin(g.V, g.F)
+        lo, hi = g.V[:, 2].min(), g.V[:, 2].max()
+        for c in colours:
+            for _ in range(20):
+                z = lo + (hi - lo) * rng.uniform(.16, .62)
+                a = rng.uniform(0, 2 * np.pi)
+                P = g.V[np.abs(g.V[:, 2] - z) < .08 * k]
+                mid = np.array([np.sign(np.cos(a)) * .085 * k if g is not cloth[0] else 0, P[:, 1].mean(), z])
+                way = np.array([np.cos(a), np.sin(a), 0])
+                at, n = sk.ray(mid + way * .6, -way)
+                if at is not None and np.abs(at[0]) < .19 * k:
+                    break
+            else:
+                continue
+            side = nrm(np.cross([0, 0, 1.], n))
+            up = np.cross(n, side)
+            w, h, t = rng.uniform(.035, .055) * k, rng.uniform(.040, .065) * k, rng.uniform(-.25, .25)
+            X = []
+            for v in (-1, 0, 1):
+                for u in (-1, 0, 1):
+                    p = at + side * (u * w * np.cos(t) - v * h * np.sin(t)) + up * (u * w * np.sin(t) + v * h * np.cos(t))
+                    q, m, _, _ = sk.near(p)
+                    X.append(q + m * .006 * k)
+            X = np.array(X)
+            F = [f for i in (0, 1) for j in (0, 1) for f in ((i * 3 + j, i * 3 + j + 1, i * 3 + j + 4), (i * 3 + j, i * 3 + j + 4, i * 3 + j + 3))]
+            W = np.array([g.W[((g.V - x) ** 2).sum(1).argmin()] for x in X])
+            p = Piece(X, outward_(X, F, mid), shaded(c, rng, 8, .06), W, mat='cloth')
+            p.morphs = {'Seated': np.array([g.morphs['Seated'][((g.V - x) ** 2).sum(1).argmin()] if 'Seated' in g.morphs else np.zeros(3) for x in X])}
+            out.append(p)
+    return join(out)
+
+
+def righted(q):
+    of = np.arange(len(q.V))
+    while True:
+        low = of[q.F].min(1)
+        new = of.copy()
+        for j in range(3):
+            np.minimum.at(new, q.F[:, j], low)
+        if (new == of).all():
+            break
+        of = new
+    lab = of[q.F[:, 0]]
+    F = q.F.copy()
+    for l in np.unique(lab):
+        on = lab == l
+        T = q.V[q.F[on]]
+        T = T - T.reshape(-1, 3).mean(0)
+        if (np.cross(T[:, 0], T[:, 1]) * T[:, 2]).sum() < -1e-9:
+            F[on] = F[on][:, ::-1]
+    q.F = F
+    return q
+
+
 def dressed(p, city, o, far=False, looks=(), parts=None):
     names(city)
     own = lambda c: c if c is None or ':' in c else f'{city}:{c}'
@@ -946,14 +1002,8 @@ def dressed(p, city, o, far=False, looks=(), parts=None):
     if o.get('yoke'):
         J = d['J']
         painted(shirt, lambda M, C: np.where((M[:, 2] > J['upperarm_l'][0][2] - .055 * k)[:, None], tint(o['yoke']) * rng.uniform(.96, 1.04, (len(C), 1)), C), shirt.V)
-    for a in ('shirt', 'lower'):
-        if o.get('patches'):
-            g = ps[a]
-            for j, c in enumerate(o['patches']):
-                M = g.V[g.F].mean(1)
-                at = M[rng.integers(len(M))]
-                on = np.linalg.norm(M - at, axis=1) < rng.uniform(.060, .105) * k
-                g.C[on] = tint(c) * rng.uniform(.95, 1.05)
+    if o.get('patches') and not far:
+        ps['patches'] = patched(d, [shirt, lower], [tint(c) for c in o['patches']], rng, k)
     if skirt:
         import sitting
         s = wrap(q, d, [shirt], tint(skirt['cloth']), rng, far, skirt.get('long', .55), not skirt.get('open'))
@@ -1006,7 +1056,9 @@ def dressed(p, city, o, far=False, looks=(), parts=None):
         ps['load'] = on_top(q, d, kind, tint(c), tint(c2), rng)
     new = {'skirt': LOWER, 'cape': UPPER}
     for a, g in ps.items():
-        if a in ('skirt', 'soles', 'wraps', 'quilt', 'apron', 'belt', 'cape', 'shingles', 'coil', 'back', 'load'):
+        if a in ('patches', 'skirt', 'soles', 'wraps', 'quilt', 'apron', 'belt', 'cape', 'shingles', 'coil', 'back', 'load'):
+            if a in ('soles', 'belt', 'coil', 'back', 'load'):
+                righted(g)
             g.cut(4)
             g.dye = 0.
             g.part = np.full(len(g.F), new.get(a, REST_))

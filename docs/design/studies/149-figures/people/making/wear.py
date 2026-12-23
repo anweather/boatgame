@@ -550,7 +550,7 @@ def covered(p):
     legs = sum(wsum(mh.W0, ['thigh_' + q, 'calf_' + q, 'pelvis']) for q in 'lr') > .9
     knee, foot = J['calf_l'][0][2], J['foot_l'][0][2]
     hem = knee + (foot - knee) * (p.get('long', .62) - .5)
-    w = np.where(legs & (V[:, 2] < J['pelvis'][0][2] + .05), (V[:, 2] - hem) / .17, -1)
+    w = np.where(legs & (V[:, 2] < J['pelvis'][0][2] + .05), np.minimum((V[:, 2] - hem) / .17, (V[:, 2] - knee + .10) / .06 if p.get('hemmed') is not None else 9), -1)
     return np.maximum(deep, w)
 
 

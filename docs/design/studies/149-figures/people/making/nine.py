@@ -6,8 +6,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 PAPER, INK = (251, 250, 246), (25, 28, 30)
 font = lambda size, bold=False: ImageFont.truetype(f'/usr/share/fonts/truetype/dejavu/DejaVuSans{"-Bold" if bold else ""}.ttf', size)
-ORDER = ['salt', 'bone', 'rookery', 'hulks', 'home', 'chalk', 'cone', 'giant', 'stilt', 'cap']
-SCALE, WIDE = 200, 5.05
+ORDER = ['home', 'salt', 'bone', 'rookery', 'hulks', 'chalk', 'cone', 'giant', 'stilt', 'cap']
+SCALE, WIDE = 180, 5.6
 SHOTS = os.path.join(folk.OUT, 'nine')
 os.makedirs(SHOTS, exist_ok=True)
 GO = {3: 'run', 1: 'talk', 7: 'walk', 10: 'walk', 5: 'walk'}
@@ -37,7 +37,7 @@ def picture(city):
     s = Q.Scene('studio')
     step(s, -3, 8)
     rank(city, s)
-    h = 3.30
+    h = 3.45
     mid = 2.25
     im = s.shot((mid + 1.2, -16, 3.1), (mid, .4, h / 2 - .06), (int(WIDE * SCALE), int(h * SCALE)), ortho=h, centre=(mid, .4, 1.2), radius=4.2, ss=2, skies=48, sunmap=3072)
     im.save(os.path.join(SHOTS, f'rank_{city}.png'))
@@ -47,7 +47,7 @@ def sheet(path):
     w, h = ims[0].size
     out = Image.new('RGB', (w * len(ims), h + 118), PAPER)
     d = ImageDraw.Draw(out)
-    d.text((18, 10), 'Who lives in the nine cities, and at home: twelve of each, at one scale', font=font(34, True), fill=INK)
+    d.text((18, 10), 'Who lives in the nine cities, and at home (first): twelve of each, at one scale', font=font(34, True), fill=INK)
     for i, (c, im) in enumerate(zip(ORDER, ims)):
         out.paste(im, (i * w, 118))
         d.text((i * w + 18, 66), BOOK[c]['name'], font=font(30, True), fill=INK)
@@ -106,6 +106,43 @@ def moves(city, who):
     print(city, [x for x in said if float(x.split(' ')[-1].split('cm')[0]) > .8])
 
 
+def glance(path):
+    w, rows = 190, []
+    out = Image.new('RGB', (len(ORDER) * w, 1010), PAPER)
+    d = ImageDraw.Draw(out)
+    for n, c in enumerate(ORDER):
+        who = [0, 2, 3, 7]
+        s = Q.Scene('sand')
+        for j, i in enumerate(who):
+            items, _, _ = laid(made(c, i), ('stand', 'walk', 'stand', 'walk')[j], i * 7 + 1)
+            s.items(placed(items, (-1.05 + j * .70, .3 * (j % 2), 0), (.5, -.6, .3, -.4)[j]))
+        view = lambda far, h, at, fov=60: s.shot((0, -far, 1.65), at, (w, h), fov=fov, centre=(0, 0, .9), radius=2.4, ss=3)
+        a = view(25, 128, (0, 0, 1.0), 2 * np.degrees(np.arctan(np.tan(np.radians(30)) * 128 / 1080)))
+        b = view(8, 300, (0, 0, 1.0), 2 * np.degrees(np.arctan(np.tan(np.radians(30)) * 300 / 1080)))
+        s2 = Q.Scene('sand')
+        items, _, _ = laid(made(c, who[0]), 'stand', 1, load=False)
+        s2.items(placed(items, (0, 0, 0), .25))
+        z = made(c, who[0])['d']['fr']['e'][2]
+        e = s2.shot((0, -3, 1.65), (0, 0, z - .22), (w, 460), fov=2 * np.degrees(np.arctan(np.tan(np.radians(30)) * 460 / 1080)), centre=(0, 0, .9), radius=1.3, ss=3)
+        x = n * w
+        out.paste(a, (x, 60))
+        out.paste(b, (x, 220))
+        out.paste(e, (x, 550))
+        d.text((x + 6, 6), dict(rookery='The cliff city', hulks='The lashed hulks', giant='The giant\'s back').get(c, BOOK[c]['name']), font=font(12, True), fill=INK)
+    for y, t in ((38, 'From 25 m, as large as on a 1080 screen: which city'), (198, 'From 8 m: what they do'), (528, 'From 3 m: who it is')):
+        d.text((6, y), t, font=font(14), fill=INK)
+    out.save(path, quality=93)
+
+
+def words(path):
+    out = ['# The wardrobes, city by city', '', 'Written from [`wardrobes.json`](../149-figures/people/making/wardrobes.json) by `making/nine.py words`; change them there.', '']
+    for c in ORDER[1:] + ORDER[:1]:
+        b = BOOK[c]
+        out += [f'## {b["name"]}', '', b['why'], '', f'Rare colour: {b["rare"]}. By night: {b["lamp"]}.', '', '| Who | Why so |', '|---|---|']
+        out += [f'| **{n[0].upper() + n[1:]}** ({o["who"]}) | {o["why"]} |' for n, o in b['outfits'].items()] + ['']
+    open(path, 'w').write('\n'.join(out).rstrip() + '\n')
+
+
 if __name__ == '__main__':
     what, *rest = sys.argv[1:]
     if what == 'rank':
@@ -117,3 +154,28 @@ if __name__ == '__main__':
             moves(a, [int(x) for x in w.split(',')])
     if what == 'sheet':
         sheet(rest[0])
+    if what == 'words':
+        words(rest[0])
+    if what == 'glance':
+        glance(rest[0])
+    if what == 'sizes':
+        most, wide, high, laden = [], [], [], []
+        for c in BOOK:
+            for i in range(12):
+                f = made(c, i)
+                points = 0
+                for a, q in f['parts'].items():
+                    key = np.c_[q.F.ravel(), np.repeat(q.g, 3), np.repeat(np.round(q.C * 255).astype(int) @ [65536, 256, 1], 3)]
+                    points += len(np.unique(key, axis=0))
+                most.append((sum(len(q.F) for q in f['parts'].values()), points, c, i))
+                items, _, _ = laid(f, 'walk', 3)
+                name = f'{c} {BOOK[c]["people"][i][0]}'
+                hat = [X for a, q, X, N in items if a == 'hat']
+                if hat:
+                    wide.append((round(float(np.ptp(hat[0][:, 0])), 2), name))
+                    high.append((round(float(hat[0][:, 2].max()), 2), name))
+                for a, q, X, N in items:
+                    if a == 'load':
+                        laden.append((round(float(X[:, 2].max()), 2), round(float(np.ptp(X[:, 0])), 2), name))
+        print('near: most triangles', max(most)[:2], 'middle', np.median([m[0] for m in most]), 'most points', max(m[1] for m in most), 'middle', np.median([m[1] for m in most]))
+        print('widest hats', sorted(wide)[::-1][:5], 'tallest', sorted(high)[::-1][:6], 'head loads', sorted(laden)[::-1])
