@@ -251,7 +251,7 @@ function frame(now) {
   last = now;
   sized();
   const at = body.at;
-  voyage?.before(dt);
+  voyage?.before(dt, now);
   for (const c of solid.near(at[0], at[2], 2.5)) if (!c.solid) drawn.near(c, solid);
   if (!state.held) moved(dt);
   jumped = false;
@@ -301,7 +301,7 @@ function lives(dt, eye, stood, others) {
   if (!life) return [];
   const clock = (Date.now() / 1000) % 86400, me = { at: stood, low: state.low, vel: state.stoodAt ? stood.map((v, i) => (v - state.stoodAt[i]) / Math.max(dt, 1e-3)) : [0, 0, 0] };
   state.stoodAt = stood;
-  life.sees = (at) => within(drawn.seen, [at[0] - 1, at[1], at[2] - 1], [at[0] + 1, at[1] + 2, at[2] + 1]);
+  life.sees = (at) => !drawn.seen || within(drawn.seen, [at[0] - 1, at[1], at[2] - 1], [at[0] + 1, at[1] + 2, at[2] + 1]);
   life.gone = state.gone;
   life.hour(state.t > 0.7 ? 'dusk' : 'noon', eye, clock, state.t);
   return life.step(dt, clock, eye, [me, ...others.map((f) => ({ at: f.at, vel: f.vel ?? [0, 0, 0] }))], drawn.can.folkTo);

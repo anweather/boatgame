@@ -2,7 +2,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { aboard, Bad, browsed, facts, lets, shot, steers, until } from './see.mjs';
+import { aboard, Bad, blind, browsed, facts, lets, shot, steers, until } from './see.mjs';
 
 const args = process.argv.slice(2), flag = (n) => args.includes(`--${n}`) && args.splice(args.indexOf(`--${n}`), 1).length > 0, taken = (n) => (args.includes(`--${n}`) ? args.splice(args.indexOf(`--${n}`), 2)[1] : null);
 const good = flag('good'), phone = flag('phone'), quiet = flag('quiet'), numbers = flag('numbers'), only = taken('only')?.split(','), [folder] = args;
@@ -15,8 +15,6 @@ const notes = (page) => page.evaluate(() => {
     return was(dt, now, eye, way);
   };
 });
-
-const blind = (page) => page.evaluate(() => (window.walk.drawn.constructor.prototype.frame = function () {}));
 
 export function apart(a, b) {
   const at = (rows, s) => {
@@ -102,6 +100,7 @@ async function main() {
     await pause(1500);
   }
   if (wants('point')) {
+    await lets(one);
     await one.evaluate(() => {
       const { voyage: v } = window.walk;
       if (v.works) v.uses();
@@ -118,27 +117,40 @@ async function main() {
     await pause(1500);
   }
   if (wants('fall')) {
-    await one.evaluate(() => {
-      const { voyage: v } = window.walk;
-      Object.assign(v, { local: [1.02, 0.02, 0.2], how: 0 });
-      const x = v.pose.axes[0];
-      v.falls(x[0], x[2]);
-    });
+    await lets(one);
+    await lets(two);
     await two.evaluate(() => {
       const { voyage: v } = window.walk;
       if (v.works) v.uses();
-      v.local = [0.7, 0.02, 0.1];
+      v.local = [0.75, 0.02, 0.1];
+      window.reaches = setInterval(() => {
+        const f = [...window.walk.together.friends.values()][0], at = v.feet(), to = f?.at ?? v.pose.out([4, 0, 0]);
+        Object.assign(window.walk.state, { yaw: Math.atan2(to[0] - at[0], to[2] - at[2]), pitch: v.on === 'raft' && f?.said?.on === 'sea' ? -0.5 : -0.15 });
+        if (v.reachable() && window.mayReach) v.uses(), (window.mayReach = false);
+      }, 60);
     });
-    await pause(900);
-    await looks(two, 1.5, -0.7);
-    await looks(one, -1.5, 0.1);
-    await pause(700);
+    await pause(5000);
+    await one.evaluate(() => {
+      const { voyage: v, state } = window.walk;
+      Object.assign(v, { local: [1.02, 0.02, 0.9], how: 0 });
+      const x = v.pose.axes[0];
+      v.falls(x[0], x[2]);
+      window.swims = setInterval(() => {
+        const at = v.feet(), to = v.pose.out([0.7, 0, -0.3]);
+        Object.assign(state, { yaw: Math.atan2(to[0] - at[0], to[2] - at[2]), pitch: 0.12 });
+        const local = v.pose.in(at), near = Math.abs(local[0]) < 1.9 && Math.abs(local[2]) < 1.9;
+        if (v.on === 'sea' && near && !window.mayClimb) return void state.keys.delete('KeyW');
+        v.on === 'sea' ? state.keys.add('KeyW') : (state.keys.clear(), clearInterval(window.swims));
+      }, 60);
+    });
+    await pause(1500);
     await both('fall');
-    const there = await two.evaluate(() => window.walk.voyage.reachable());
-    if (there) await two.evaluate(() => window.walk.voyage.uses());
-    await pause(500);
+    await two.evaluate(() => (window.mayReach = true));
+    await until(two, () => window.walk.voyage.pulls, null, 6000);
+    await one.evaluate(() => (window.mayClimb = true));
     await both('hand');
-    await pause(1200);
+    console.log('pulled out:', await until(one, () => window.walk.voyage.on === 'raft', null, 12000));
+    await pause(1500);
     await both('out');
   }
   const [a, c] = await Promise.all([one, two].map((p) => p.evaluate(() => window.noted)));
@@ -149,10 +161,10 @@ async function main() {
   if (wants('close')) {
     const sails = await one.evaluate(() => window.walk.voyage.crew.captain === window.walk.voyage.me), [gone, stays] = sails ? [one, two] : [two, one], before = await facts(stays);
     await gone.close();
-    await stays.waitForTimeout(1500);
+    await stays.waitForTimeout(4500);
     console.log('the one who sailed her has gone\n  before', JSON.stringify(before), '\n  after ', JSON.stringify(await facts(stays)));
   }
-  if (b.said.length) console.log(b.said.join('\n').slice(0, 2500));
+  for (const e of new Set(b.said)) console.log('trouble', e.slice(0, 400));
   await b.close();
 }
 

@@ -1,7 +1,7 @@
 // The crossing inside the walk: the raft that lies off the cay, the sea she is sailed on by the game's own sums (worker.js), the two places it lies between, of which the second comes in piece by piece while one sails, and whoever is aboard with one. The walk (walk-page's main.js) asks it each frame where one stands when that is not on land, and what is to be drawn besides the town. What is allowed, who has the oar and which raft is one's own is worked out by the rules (crew.js, made from Rules/).
 import { fetched } from './town.js';
 import { Drawn } from './draw.js';
-import { Body, Eye, Run, Solid, Walk } from './body.js';
+import { Body, Eye, Solid } from './body.js';
 import { believed } from './friends.js';
 import { Frame, Pose } from './frames.js';
 import { FarIsle, isleOf } from './farisle.js';
@@ -44,7 +44,7 @@ export class Voyage {
   constructor(page) {
     Object.assign(this, {
       page, places: {}, on: null, local: [0, Level, 0], sea: null, keys: page.state.keys, thumbs: new Thumbs(), heard: new Heard(), crew: Crew$.fresh(), fleet: new Map(), others: new Map(), words: [], heights: new Map(), taught: new Set(), hints: [],
-      me: 1 + Math.floor(Math.random() * (2 ** 31 - 2)), raft: 0, touched: false, works: false, how: Stands, sits: 0, lean: 0, leant: 0, held: 0, climb: null, stood: null, pulls: 0, clock: 0, owes: 0, waits: true, sheeted: false, spent: 0, late: 0, sound: null, told_: -9, term: 0, arrived: false,
+      me: 1 + Math.floor(Math.random() * (2 ** 31 - 2)), raft: 0, touched: false, works: false, how: Stands, sits: 0, lean: 0, leant: 0, held: 0, climb: null, stood: null, pulls: 0, clock: 0, owes: 0, waits: true, sheeted: false, spent: 0, late: 0, sound: null, told_: -9, term: 0, arrived: false, course: 0,
     });
     this.crew.me = this.me;
   }
@@ -103,7 +103,7 @@ export class Voyage {
     const key = this.otherKey, first = this.here, { page } = this, place = page.list().find((p) => p.key === key), town = await fetched(key, place.parts, () => {}, page.small ? 36 : 0, place.later);
     await wait();
     const cay = key === 'the-cay' ? town : first.town, turn = ((this.frames[key].turn - first.frame.turn) * 180) / Math.PI, { facts } = town;
-    facts.hours = Object.fromEntries(Object.entries(first.town.facts.hours).map(([k, h]) => [k, { ...h, sunFrom: (h.sunFrom - turn + 720) % 360 }]));
+    facts.hours = Object.fromEntries(Object.entries(first.town.facts.hours).map(([k, h]) => [k, { ...h, sunFrom: h.sunFrom - turn }]));
     if (key === 'the-cay') facts.vista = null;
     else if (cay.facts.column) {
       const [x, , z] = cay.facts.column, smoke = this.frames[key].here(...first.frame.world(x, z));
@@ -221,8 +221,10 @@ export class Voyage {
     return this.how === AtTheOar ? SeatHigh : this.how === Sits ? BeamHigh : Eye;
   }
 
-  before(dt) {
-    this.clock += dt;
+  before(dt, now) {
+    this.real = Math.max(dt, Math.min(0.2, (now - (this.began ?? now)) / 1000));
+    this.began = now;
+    this.clock += this.real;
     if (!this.row) return;
     const { row, page: { state } } = this;
     if (this.on) this.chosen();
@@ -231,6 +233,7 @@ export class Voyage {
       if (this.yawWas != null) state.yaw += around(this.pose.yaw - this.yawWas);
       this.yawWas = this.pose.yaw;
     } else this.yawWas = null;
+    this.steadies(dt);
     this.fleets(dt);
     this.counts();
   }
@@ -350,7 +353,8 @@ export class Voyage {
     return [...this.others.values()].filter(({ said: s, at }) => s.raft === this.raft && this.touched && s.on === 'raft' && performance.now() / 1000 - at < Crew$.Quiet);
   }
 
-  moves(dt, vx, vz, jumped, body, high) {
+  moves(_, vx, vz, jumped, body, high) {
+    const dt = this.real;
     if (!this.pose) return false;
     if (!this.on) return this.steps(vx, vz, body, high);
     if (this.climb) {
@@ -404,7 +408,7 @@ export class Voyage {
   lands(vx, vz) {
     const { body, solid, drawn, town, key } = this.here, l = Math.hypot(vx, vz) || 1, at = this.pose.out(this.local);
     for (const c of solid.near(at[0], at[2], 4)) if (!c.solid) drawn.near(c, solid);
-    for (const far of [0.45, 0.7, 0.95, 1.2]) {
+    for (const far of [0.45, 0.7, 0.95, 1.2, 1.45]) {
       const x = at[0] + (vx / l) * far, z = at[2] + (vz / l) * far, floor = body.floor(x, z, at[1] + 1.7);
       if (floor < at[1] - 1.3 || floor < town.facts.water - 1.1 || body.held(x, floor, z).deep > 0.03) continue;
       body.set(x, floor + 0.05, z);
@@ -442,8 +446,8 @@ export class Voyage {
   }
 
   swims(dt, vx, vz) {
-    const { pose, here } = this, slow = Deck$.Swims / Walk, m = Math.min(1, Run / (Math.hypot(vx, vz) || 1)), [wx, wz] = this.frame.wayOut(vx * slow * m, vz * slow * m), goes = (this.goes = this.goes.map((g) => g * Math.exp(-dt / Deck$.Carried))), drift = [goes[0] + this.row[10] * 0.012, goes[1] + this.row[12] * 0.012];
-    this.sea = [this.sea[0] + (wx * Math.min(1, 1.35 / (Math.hypot(wx, wz) || 1)) + drift[0]) * dt, this.sea[1] + (wz * Math.min(1, 1.35 / (Math.hypot(wx, wz) || 1)) + drift[1]) * dt];
+    const { pose, here } = this, goes = (this.goes = this.goes.map((g) => g * Math.exp(-dt / Deck$.Carried))), pace = Math.hypot(vx, vz) || 1, [wx, wz] = this.frame.wayOut((vx / pace) * Deck$.Swims * Math.min(1, pace), (vz / pace) * Deck$.Swims * Math.min(1, pace));
+    this.sea = [this.sea[0] + (wx + goes[0] + this.row[10] * 0.012) * dt, this.sea[1] + (wz + goes[1] + this.row[12] * 0.012) * dt];
     const [x, z] = this.frame.here(...this.sea), local = pose.in([x, pose.at[1], z]), way = pose.in([x + vx, pose.at[1], z + vz]), toward = (vx || vz) && Deck$.Boards(flat(local), { x: way[0] - local[0], y: way[2] - local[2] }, 0.5);
     const inside = Math.abs(local[0]) < Deck$.HalfWide + 0.2 && Math.abs(local[2]) < Deck$.HalfLong + 0.2;
     if (inside) {
@@ -466,7 +470,8 @@ export class Voyage {
       return;
     }
     const { town, body } = here, ground = town.heightAt(x, z);
-    if (ground > town.facts.water - SeaDeep + 0.05) {
+    const { dockHead } = this.crossing.home, byTheDock = here.key === 'home-village' && Math.hypot(this.sea[0] - dockHead[0], this.sea[1] - dockHead[1]) < 9 && !Deck$.HoldsTheRope(flat(local)) && !this.held;
+    if (ground > town.facts.water - SeaDeep + 0.05 || byTheDock) {
       body.set(x, Math.max(ground, town.facts.water - SeaDeep), z);
       return this.leaves(this.feet());
     }
@@ -496,9 +501,13 @@ export class Voyage {
   eye(dt, stood, low) {
     if (this.on !== 'raft') return null;
     const { pose, row, page: { state } } = this, aside = around(state.yaw - pose.yaw), seated = this.how === AtTheOar;
+    if (this.page.touch && this.works && !this.climb) {
+      if (state.look) this.lookedAt = this.clock;
+      state.yaw = pose.yaw + Deck$.LooksAhead(aside, this.course, this.lean, this.clock - (this.lookedAt ?? 0), dt);
+    }
     let lean = 0;
     if (seated || this.how === Sits) {
-      const looks = soft(1 - (Math.abs(aside) - 0.5) / 0.6), way = this.heads();
+      const looks = soft(1 - (Math.abs(aside) - 0.5) / 0.6), way = this.course;
       lean = looks * Deck$.LeanFor({ x: this.local[0], y: this.local[2] }, { x: Math.sin(way), y: Math.cos(way) }, { x: 0, y: Deck$.MastZ }, row[18], 1.73, this.lean) * (this.page.tall() || !seated ? 1 : 0.62);
       if (Math.abs(aside) > 0.5) lean += 0.35 * Math.sign(aside) * (1 - looks);
     }
@@ -507,11 +516,9 @@ export class Voyage {
     return { eye: [stood[0] + side[0] * this.lean + pose.axes[1][0] * low, stood[1] + side[1] * this.lean + low - 0.12 * Math.abs(this.lean), stood[2] + side[2] * this.lean + pose.axes[1][2] * low], roll: up.map((v) => v / l) };
   }
 
-  heads() {
-    const { row, pose } = this, speed = Math.hypot(row[7], row[9]);
-    if (speed < 0.6) return 0;
-    const [x, z] = this.frame.way(row[7], row[9]);
-    return Math.max(-0.4, Math.min(0.4, around(Math.atan2(x, z) - pose.yaw)));
+  steadies(dt) {
+    const { row, pose } = this, [x, z] = this.frame.way(row[7], row[9]), now = Math.hypot(x, z) < 0.6 ? 0 : Math.max(-0.4, Math.min(0.4, around(Math.atan2(x, z) - pose.yaw)));
+    this.course += (now - this.course) * (1 - Math.exp(-dt / 5));
   }
 
   uses() {
@@ -572,10 +579,16 @@ export class Voyage {
     for (const t of [this.thumbs.oar, this.thumbs.sheet]) {
       if (t?.id !== id) continue;
       t.far += Math.abs(x - t.x) + Math.abs(y - t.y);
+      if (t === this.thumbs.sheet) this.turnsBy(x - t.x);
       Object.assign(t, { x, y });
       return true;
     }
     return false;
+  }
+
+  turnsBy(dx) {
+    this.page.state.yaw += dx * 0.0052;
+    if (Math.abs(dx) > 0) this.lookedAt = this.clock;
   }
 
   up(id, ended, at) {

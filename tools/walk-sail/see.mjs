@@ -26,6 +26,15 @@ export async function browsed(line = null) {
     const kind = `${phone}${size}${scale}`, context = contexts.get('one') ?? (await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone, deviceScaleFactor: scale }));
     contexts.set('one', context);
     const page = await context.newPage();
+    await page.addInitScript(() => {
+      const g = WebGL2RenderingContext.prototype;
+      for (const k of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'clear']) {
+        const real = g[k];
+        g[k] = function (...a) {
+          return window.blind ? undefined : real.apply(this, a);
+        };
+      }
+    });
     page.kind = kind;
     page.on('console', (m) => m.type() === 'error' && said.push(`${name}: ${m.text()}`));
     page.on('pageerror', (e) => said.push(`${name}: ${e.message} ${e.stack?.split('\n')[1] ?? ''}`));
@@ -54,6 +63,8 @@ export const steers = (page, to = 'home') => page.evaluate(([f, to]) => {
   clearInterval(window.steering);
   window.steering = setInterval(() => by(to), 50);
 }, [helm.toString(), to]);
+
+export const blind = (page, on = true) => page.evaluate((v) => void (window.blind = v), on);
 
 export const lets = (page) => page.evaluate(() => (clearInterval(window.steering), window.walk.voyage.keys.clear()));
 

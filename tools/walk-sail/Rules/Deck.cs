@@ -4,7 +4,7 @@ using UnityEngine;
 public static class Deck
 {
     public const float HalfWide = 1.02f, HalfLong = 1.82f, MastZ = 1.4f, MastRound = 0.24f, SeatX = 0.6f, SeatZ = -1.42f, MateX = -0.62f, BeamX = 0.95f, BeamZ = 1.12f;
-    public const float SeatNear = 1.9f, Edge = 0.45f, Reach = 0.85f, Swims = 1.15f, Carried = 1.3f, Rope = 7f, RopeWide = 1.15f, RopeHauls = 0.9f, Climbs = 1.6f, Pulls = 0.7f, PullReach = 2.1f, PullStands = 1.6f, Washed = 140f, Elbow = 0.5f;
+    public const float SeatNear = 1.9f, Edge = 0.8f, Reach = 0.85f, Swims = 1.5f, Carried = 1.3f, Rope = 7f, RopeWide = 1.15f, RopeHauls = 0.9f, Climbs = 1.6f, Pulls = 0.7f, PullReach = 2.1f, PullStands = 1.6f, Washed = 140f, Elbow = 0.5f;
 
     public static bool NearTheOar(Vector2 at) => (at - new Vector2(SeatX, SeatZ)).magnitude < SeatNear || (at - new Vector2(MateX, SeatZ)).magnitude < SeatNear;
 
@@ -68,7 +68,14 @@ public static class Deck
 
     public static bool WashesUp(Vector2 at) => Gap(at) > Washed;
 
-    public const float LeansMost = 1.15f, LooksPast = 0.13f, EyeHigh = 1.02f;
+    public const float LeansMost = 1.4f, LooksPast = 0.13f, LooksBackAfter = 2.2f, LooksBack = 1.8f, LooksOpen = 0.1f;
+
+    public static float LooksAhead(float yaw, float way, float lean, float idle, float dt)
+    {
+        if (idle < LooksBackAfter) return yaw;
+        float to = way + LooksOpen * Mathf.Clamp(lean, -1f, 1f);
+        return to + (yaw - to) * Mathf.Exp(-LooksBack * dt);
+    }
 
     public static float LeanFor(Vector2 eye, Vector2 way, Vector2 mast, float turn, float half, float now)
     {
@@ -83,7 +90,7 @@ public static class Deck
         }
         float right = Past(eye, way, starboard, 1f), left = Past(eye, way, port, -1f);
         if (right <= 0f || left >= 0f) return 0f;
-        bool goesRight = now > 0.05f ? right < -left + 0.5f : now < -0.05f ? right < -left - 0.5f : right <= -left;
+        bool goesRight = now > 0.05f ? right < -left + 1.2f : now < -0.05f ? right < -left - 1.2f : right <= -left;
         return Mathf.Clamp(goesRight ? right : left, -LeansMost, LeansMost);
     }
 
