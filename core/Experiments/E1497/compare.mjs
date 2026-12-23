@@ -33,9 +33,9 @@ function pickOf(changed) {
 }
 const picksClass = (pk, c, p) => pk.all || pk.whole.has(p) || pk.classes.has(c);
 
-const runs = readdirSync(path.join(folder, 'runs')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(path.join(folder, 'runs', f), 'utf8'))).map((r) => ({ ...r, lines: r.files, files: Object.keys(r.files) })).sort((a, b) => a.class.localeCompare(b.class));
+const runs = readdirSync(path.join(folder, 'runs')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(path.join(folder, 'runs', f), 'utf8'))).map((r) => ({ ...r, methods: r.files, files: Object.keys(r.files) })).sort((a, b) => a.class.localeCompare(b.class));
 const isFiller = (f) => /RuntimeInitializeOnLoadMethod/.test(read(f) ?? '');
-const kind = (f, r) => f.startsWith('core/UnityMath/') ? 'the stand-ins for Unity' : isFiller(f) ? `a start-up filler, ${r.lines[f]} lines run` : `${r.lines[f]} lines run`;
+const kind = (f) => f.startsWith('core/UnityMath/') ? 'a stand-in for Unity' : isFiller(f) ? 'a start-up filler' : 'used';
 const gameFiles = [...ctx.s.units].filter(([, u]) => u.game).map(([f]) => f);
 
 const byRun = new Map(runs.map((r) => [r.class, r]));
@@ -85,27 +85,27 @@ for (const [sha, day] of merges) {
 }
 
 const mins = (s) => (s / 60).toFixed(1);
+const grouped = (list) => Object.entries(Object.groupBy(list, (m) => m.f)).sort(([a], [b]) => a.localeCompare(b));
 const out = [];
 out.push(`${runs.length} long classes measured; ${merges.length} first-parent commits on develop since ${since}.`, '');
-out.push('| class | project | run s | tests | game files run | other files run | game files the picker gives | misses | only by whole project | over-picks | pass record misses | long.mjs misses |', '|---|---|---|---|---|---|---|---|---|---|---|---|');
-for (const x of rows) out.push(`| ${x.class} | ${x.project.split('/')[1]} | ${x.seconds} | ${x.results ? `${x.results.passed}/${x.results.failed}/${x.results.skipped}` : '?'} | ${x.ranGame} | ${x.ranOther} | ${x.pickedGame} | ${x.misses.length} | ${x.wholeOnly.length} | ${x.overPicks.length} | ${x.recordMisses.length} | ${x.namedMisses} |`);
-out.push('', '## Misses: a file the class runs whose change would not pick it', '');
-const missList = rows.flatMap((x) => x.misses.map((f) => ({ f, c: x.class, k: kind(f, byRun.get(x.class)) })));
-for (const [f, cs] of Object.entries(Object.groupBy(missList, (m) => m.f)).sort()) out.push(`- \`${f}\` (${isFiller(f) ? 'a start-up filler' : f.startsWith('core/UnityMath/') ? 'a stand-in for Unity' : 'used'}): ${cs.map((m) => `${m.c} (${m.k.replace(/^.*?(\d+ lines run)$/, '$1')})`).join(', ')}`);
+out.push('| class | project | s | tests passed/failed/skipped | game files run | game files the picker gives it | misses | over-picks | pass record misses |', '|---|---|---|---|---|---|---|---|---|');
+for (const x of rows) out.push(`| ${x.class} | ${x.project.split('/')[1]} | ${x.seconds} | ${x.results ? `${x.results.passed}/${x.results.failed}/${x.results.skipped}` : 'none ran'} | ${x.ranGame} | ${x.pickedGame} | ${x.misses.length} | ${x.overPicks.length} | ${x.recordMisses.length} |`);
+const missList = rows.flatMap((x) => x.misses.map((f) => ({ f, c: x.class, n: byRun.get(x.class).methods[f] })));
+out.push('', `## Misses: a file the class runs whose change alone would not pick it (${missList.length})`, '');
+const stand = missList.filter((m) => kind(m.f) === 'a stand-in for Unity');
+if (stand.length) out.push(`- the stand-ins for Unity, \`core/UnityMath/\` (${[...new Set(stand.map((m) => m.f.split('/').pop()))].join(', ')}): ${new Set(stand.map((m) => m.c)).size} classes`);
+for (const [f, cs] of grouped(missList.filter((m) => kind(m.f) !== 'a stand-in for Unity'))) out.push(`- \`${f}\` (${kind(f)}): ${cs.map((m) => `${m.c} (${m.n} methods)`).join(', ')}`);
 if (!missList.length) out.push('none');
-out.push('', '## Pass record misses: a file the class runs that its hash leaves out', '');
 const recList = rows.flatMap((x) => x.recordMisses.map((f) => ({ f, c: x.class })));
-for (const [f, cs] of Object.entries(Object.groupBy(recList, (m) => m.f)).sort()) out.push(`- \`${f}\`: ${cs.map((m) => m.c).join(', ')}`);
+out.push('', `## Pass record misses: a file the class runs that its hash leaves out (${recList.length})`, '');
+for (const [f, cs] of grouped(recList)) out.push(`- \`${f}\` (${kind(f)}): ${cs.map((m) => m.c).join(', ')}`);
 if (!recList.length) out.push('none');
-out.push('', `## The month: ${month.merges} commits, ${month.all} ran everything`, '');
-out.push(`- class runs the picker asked for: ${month.picked}; class runs the coverage map would ask for: ${month.needed}`);
-out.push(`- over-picked minutes (as measured here, under the collector): ${month.overMinutes.toFixed(1)} in the month, ${(month.overMinutes / Math.max(1, month.merges - month.all)).toFixed(1)} a commit that did not run everything`);
-out.push(`- class runs missed by the picker that the map would have asked for: ${month.missedRuns}`, '');
-out.push('| class | over-picked in merges | minutes |', '|---|---|---|');
+out.push('', `## The month: ${month.merges} commits, ${month.all} of them ran everything`, '');
+out.push(`- long class runs the picker asked for: ${month.picked}; the map of what ran would have asked for: ${month.needed}`);
+out.push(`- over-picked: ${month.overMinutes.toFixed(1)} minutes in the month (the classes' times here), ${(month.overMinutes / Math.max(1, month.merges - month.all)).toFixed(1)} a commit that did not run everything`);
+out.push(`- class runs the map would have asked for and the picker did not: ${month.missedRuns}`, '');
+out.push('| class | commits it was over-picked in | minutes |', '|---|---|---|');
 for (const [c, v] of [...month.perClass].sort((a, b) => b[1].seconds - a[1].seconds)) out.push(`| ${c} | ${v.merges} | ${mins(v.seconds)} |`);
-out.push('', '| commit | day | over-picked minutes | classes missed |', '|---|---|---|---|');
-for (const m of month.perMerge) out.push(`| ${m.sha} | ${m.day} | ${m.all ? 'everything' : m.overMinutes} | ${m.all ? '' : m.missed.join(', ')} |`);
 writeFileSync(path.join(folder, 'table.md'), out.join('\n') + '\n');
 writeFileSync(path.join(folder, 'compared.json'), JSON.stringify({ rows, month: { ...month, perClass: Object.fromEntries(month.perClass) } }, null, 1) + '\n');
-console.log(out.slice(0, rows.length + 4).join('\n'));
-console.log(`misses ${missList.length}, pass record misses ${recList.length}, over-picked minutes ${month.overMinutes.toFixed(1)}`);
+console.log(out.join('\n'));
