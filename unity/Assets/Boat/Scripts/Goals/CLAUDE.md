@@ -43,7 +43,7 @@ and paid through `Talker`'s `Journal`, purse and town's chest) and the chart rea
 - **`Coins`**: bronze, silver, gold (1, 10, 100 bronze); every sum is an int of bronze; `Coins.Say(sum)`.
 - **`Goods`**: value, weight, spoiling minutes of play (`spoilsAfterMinutes`: fresh fish `FreshFishMinutes`, 90; glow moss
   270, lantern caps 180; K17), `Spoiled(id, gotAt, now)`; an unlisted good is worth `Goods.Default`.
-- **`Stall`**: `Pays`, `AsksFor`, `Sell`, `Buy`; local goods at `Plenty`, others up to `Wanted` by the seed; a glut
+- **`Stall`** (the older one, which makes coins from nothing; home's in play is `HomeStall`, `../Asks/`): `Pays`, `AsksFor`, `Sell`, `Buy`; local goods at `Plenty`, others up to `Wanted` by the seed; a glut
   of `GlutStep` a unit, halving each day.
 - **`Crewing`** and **`Hireling`**: `ForHire(seed, place, day, slot)`, `Hire`, `PayDay(strongbox, now, port)` returns
   who left; with a `port` (its chest) the wages go there, without one they leave the world (the old, open way);

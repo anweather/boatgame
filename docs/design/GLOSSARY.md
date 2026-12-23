@@ -885,7 +885,7 @@ and the sailing word follows once in brackets.
 
 **Coin**: **bronze**, **silver**, **gold**
 : The money (D25): metal coins minted by the great cities, ten bronze to a silver and ten silver to a gold; every
-  sum is counted in bronze. Kept in a **purse**, the **strongbox** or the **chest** (see **Hoard**).
+  sum is counted in bronze. Kept in a **purse**, the **strongbox** or the **crew's chest** (see **Hoard**).
 
 **Crew** and **jobs**
 : The players on one boat. Each one's job is what their hands are holding:
@@ -940,7 +940,8 @@ and the sailing word follows once in brackets.
 **Deed**
 : One plain fact the game reports for the goals module (D25): got, gave, reached, sighted, charted, caught, raised,
   hunted, escaped, weathered or sounded; with who, what, where, how many and when. Asks count deeds; nothing else
-  in the game knows about asks.
+  in the game knows about asks. The crew's chart tells sighted and charted (#228, `ChartDeeds`): charted in hundredths
+  of an island's shore, each of its sixteen sides seen from aloft or better a sixteenth of it.
 
 **Domain** (of the sea)
 : The sea round a player or a crew together, and the boats on it (D19). Players far apart each have their own;
@@ -1521,9 +1522,15 @@ and the sailing word follows once in brackets.
 : The worn earth path from the home village up the island's hill to the **shrine** at its top (B81): it
   winds, across the slope in long legs with hairpin bends, never straight up, with rocks beside it.
 
-**Hoard**: **purse**, **strongbox**, **chest**
-: Where coins and goods are kept (D25). A **purse** is on a player and half of it is lost when they wash up; the
-  ship's **strongbox** goes down with the ship and lies in its wreck; the village's **chest** is safe.
+**Hoard**: **purse**, **strongbox**, **crew's chest**, **village's chest**
+: Where coins and goods are kept (D25). A **purse** is on a player, and half of it falls out where they wash up and lies
+  there in at most three **piles**; the ship's **strongbox** goes down with the ship and lies in its wreck; the **crew's
+  chest** stands at home and is safe. The **village's chest** is not the crew's: it holds the village's own coins and
+  stock, pays its asks and is paid at its **stall**. "Chest" alone is the crew's.
+
+**Handful** (of coins)
+: What an empty hand closed on an open purse, the crew's chest or the strongbox takes (#1561): a gold's worth, or all
+  there is when there is less.
 
 **Hold**
 : How much water a boat can take in before it is full of water.
@@ -2145,6 +2152,12 @@ and the sailing word follows once in brackets.
 **Stall** and **glut**
 : Where a place buys and sells goods for coins (D25). It pays little for what its island has plenty of and much
   for what it lacks; every unit sold to it makes the next pay less (a **glut**), wearing off over days.
+  Home's (#1562, `HomeStall`) sells only what home makes itself and holds beyond a week of its need, and one woven sail.
+
+**Trading mat** and the **stall's answer**
+: How a trade is made with no button and no word (#1562): lay a thing on the trading mat and the stall lays its answer
+  beside it, the coins it would give for all of that kind lying there. Close a hand on the answer and the trade is made;
+  take the thing back and the answer goes. Where home cannot pay or does not want the thing there is no answer.
 
 **Stand-in** and its levels: **whole**, **plain**, **block**, **far**
 : A thing's cheaper shape for drawing it at distance, made by the same recipe as its whole shape, never by hand (D53,

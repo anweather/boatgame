@@ -1,4 +1,4 @@
-# Home's asks in play (#1554, D25)
+# Home's asks, coins and stall in play (#1554, #1561, #1562, #228, D25)
 
 ## As a module (R25)
 
@@ -7,7 +7,7 @@
 - **Faces:** none filled by the game; the land hands in where flax grows (`HomePlaces.Of`'s function). **May reference:**
   `Boat.World`, `Boat.LandPlan` (where the islands are), `Boat.Goals`, `Boat.Chart` (what is sighted), `Boat.Kit` (the
   token's parts), `Boat.Materials` (`KitLook`, the parts' looks).
-- **Shaders:** none. **Tests:** `core/Tests.Asks/` (4 files). **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Asks/` (7 files). **Scene part:** none.
 - **Prove a change:** `dotnet test core/Tests.Asks core/Tests.Goals`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`;
   `dotnet run --project core/Islands -c Release -- home-board <folder> [seed] [days]` for the boards as a table and the tokens
   on a sheet, close up and as seen at 3 m.
@@ -28,7 +28,28 @@
 - **`AskToken`**: the numbers, `parts` (kit parts) and `discs` (each a part and its `CoinMetal`; draw it in `ColourOf`, the kit
   having no look for metal). It hangs from the origin, its face to +z, about 14 by 22 cm.
 
+- **`CrewHoards`** (`CrewAsks.hoards`, #1561): `Purse(player)`, `chest` (the crew's, at home; not the village's), `strongbox`,
+  `piles`. `Handful(from, purse)`, `Pour(purse, into)`, `WashedUp(player, places)` (the places from `Strewn.Places`, three asked
+  for), `ShipLost(where)`, `PickUp(pile, player)`, `Pile(number)` for a pile named over the network. Each says how much moved,
+  0 when nothing may. Whether a friend's purse is open is play's to say.
+- **`CoinsLaid(sum)`** (#1561): the coins to draw for any sum, lying on the origin, +y up, +z away from the one who looks; each
+  disc in `AskToken.ColourOf`. The same for a palm, a dish, a chest, a pile and a price.
+- **`HomeStall`** (`CrewAsks.stall`, #1562): `ForSale()`, `Buy(offer, player)`; `Lay(thing, good, gotAt)`, `TakeBack(thing)`,
+  `Answers(now)`, `Sell(answer, player, now)` (the numbers of the things sold, none when refused). Hand back the offer the hand
+  saw: it is refused if another hand has traded in that kind since or the coins have moved. What lies on the mat is not saved
+  here: lay the loose things again after a load.
+- **`ChartDeeds(chart)`** (#228), one beside the crew's chart, made anew whenever the chart is (a load): `Landed(at)` where the
+  chart's own `Landed` is called, `Look(now)` after each feed gives the deeds for `CrewAsks.Tell`, `ChartShown(place, now, out
+  gave)` and `ChartPutAway()` for the chart held up at a board. `ShoreDrawn(island)` is what of a shore is drawn already.
+
 ## Gotchas
+
+- **The chart cannot tell a second landing** (a side landed on stays so), and a find or a race ends with a landing at home: so
+  `ChartDeeds.Landed` is told, not read off the chart.
+- **A shore drawn before a chart ask is taken is not told again**, so an ask for all of it would never end: whoever lets the
+  chart kind onto the board (#1568) starts its count from `ShoreDrawn`.
+- **What home has promised its asks is not the stall's to spend** (`CrewAsks.Unpromised`): an answer goes when it would eat into it.
+- **Food can be bought and given to an ask**: a coconut costs 1 at the stall and a gather pays 3 each, a fish 3 or 4 and a feast 8.
 
 - **The giving is the whole ask.** The goals' gather and catch are two steps in order (Got five, then Gave five), so a nut laid
   before the fifth was picked counted for nothing, and two hands carry two. `CrewAsks` drops the getting: only Gave at

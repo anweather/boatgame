@@ -395,9 +395,13 @@
     <GameModuleFile Include="$(Game)Chart/ChartSpan.cs"                                  Module="chart" />
     <GameModuleFile Include="$(Game)Asks/AskToken.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/AsksSaved.cs"                                   Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/ChartDeeds.cs"                                  Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/CoinsLaid.cs"                                   Module="asks" />
     <GameModuleFile Include="$(Game)Asks/CrewAsks.cs"                                    Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/CrewHoards.cs"                                  Module="asks" />
     <GameModuleFile Include="$(Game)Asks/HomePlaces.cs"                                  Module="asks" />
     <GameModuleFile Include="$(Game)Asks/HomeSea.cs"                                     Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/HomeStall.cs"                                   Module="asks" />
     <GameModuleFile Include="$(Game)Save/FileSaveStore.cs"                               Module="save" />
     <GameModuleFile Include="$(Game)Save/FlaxPull.cs"                                    Module="save" />
     <GameModuleFile Include="$(Game)Save/Grisu.cs"                                       Module="save" />

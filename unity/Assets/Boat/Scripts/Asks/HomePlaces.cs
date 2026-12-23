@@ -11,26 +11,32 @@ public static class HomePlaces
 
     public static int SquareKey(int i, int j) => (i + SquaresHalf) * SquaresKeyed + j + SquaresHalf;
 
+    public static int SquareKeyOf(long island)
+    {
+        var centre = Chart.CentreOf(island);
+        return SquareKey(Mathf.RoundToInt(centre.x / IslandPlan.Square), Mathf.RoundToInt(centre.y / IslandPlan.Square));
+    }
+
+    public static Dictionary<long, int> Named(int worldSeed) => new()
+    {
+        [Chart.KeyOf(IslandPlan.Home(worldSeed).centre)] = Home,
+        [Chart.KeyOf(IslandPlan.Wreck(worldSeed).centre)] = Wreck,
+        [Chart.KeyOf(IslandPlan.Forest(worldSeed).centre)] = Forest,
+        [Chart.KeyOf(IslandPlan.ValleyCentre)] = Valley,
+    };
+
     public static List<AskPlace> Of(int worldSeed, Func<IslandPlan, bool> flaxGrows, float reachKm = 8f)
     {
         var home = IslandPlan.Home(worldSeed);
         var places = new List<AskPlace> { new(Home, home.DockHead, new[] { CoconutGood }, new[] { FishGood }, Chart.KeyOf(home.centre)) };
-        var named = new Dictionary<long, int>
-        {
-            [Chart.KeyOf(home.centre)] = Home,
-            [Chart.KeyOf(IslandPlan.Wreck(worldSeed).centre)] = Wreck,
-            [Chart.KeyOf(IslandPlan.Forest(worldSeed).centre)] = Forest,
-            [Chart.KeyOf(IslandPlan.ValleyCentre)] = Valley,
-        };
+        var named = Named(worldSeed);
         var near = new List<IslandPlan>();
         IslandPlan.NearInWorld(worldSeed, home.DockHead, reachKm * 1000f, near);
-        var used = new HashSet<int> { Home };
         foreach (var plan in near)
         {
             long island = Chart.KeyOf(plan.centre);
-            if (!named.TryGetValue(island, out int key)) key = SquareKey(Mathf.RoundToInt(plan.centre.x / IslandPlan.Square), Mathf.RoundToInt(plan.centre.y / IslandPlan.Square));
+            if (!named.TryGetValue(island, out int key)) key = SquareKeyOf(island);
             if (key == Home) continue;
-            while (!used.Add(key)) key += SquaresKeyed * SquaresKeyed;
             var goods = new List<string>();
             if (key == Forest) goods.Add(ResinGood);
             if (flaxGrows != null && flaxGrows(plan)) goods.Add(FlaxGood);
