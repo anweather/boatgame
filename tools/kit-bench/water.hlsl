@@ -9,6 +9,8 @@ float4x4 _BenchFromClip;
 float4 _BenchForward;
 float4 _BenchShallow, _BenchDeepest;
 float4 _BenchFlip;
+float4 _BenchStill;
+float _BenchStillIn;
 #define BENCH_SMOKES 24
 float4 _BenchSmokes[BENCH_SMOKES];
 float4 _BenchWind;
@@ -122,6 +124,13 @@ float4 BenchWater(Varyings input) : SV_Target
     float3 body = lerp(_BenchShallow.rgb, _BenchDeepest.rgb, saturate(deep / _BenchShallow.w)) * (_BenchSunLight.rgb * sun * 0.7 + _BenchLow.rgb * 0.5);
     float edge = saturate(deep / 0.1), shut = saturate(input.uv.y);
     float3 c = lerp(body * lerp(1.0, 0.2, shut), mirrored, saturate(fresnel * 1.15 + 0.1) * lerp(0.6, 1.0, edge) * lerp(1.0, 0.55, shut));
+    if (_BenchStill.w > 0.0)
+    {
+        float lit = 0.5 + 0.5 * MainLightRealtimeShadow(input.positionWS);
+        float2 stir = float2(sin(input.positionWS.x * 2.1 + input.positionWS.z * 0.9), sin(input.positionWS.z * 2.7 - input.positionWS.x * 0.8)) * float2(0.0005, 0.0011);
+        float3 over = abs(input.positionWS.y - _BenchStillIn) < 0.5 ? SAMPLE_TEXTURE2D_LOD(_BenchMirror, sampler_PointClamp, saturate(uv + stir), 0).rgb : BenchAir(reflect(ray, float3(normal.x * 0.3, 1.0, normal.z * 0.3))) * 0.9;
+        c = lerp(_BenchStill.rgb * (_BenchSunLight.rgb * sun * lit + _BenchLow.rgb * 0.42), over, saturate(fresnel * 1.25 + 0.13));
+    }
     return float4(BenchHazed(c, input.positionWS), 1.0);
 }
 

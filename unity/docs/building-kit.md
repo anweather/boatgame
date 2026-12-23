@@ -345,3 +345,16 @@ A town's recipes are drawn light by one step, with nothing said in the recipes. 
 - **Not drawn by it:** a recipe's `thatches` (the turf and straw), left to `KitMesh`; colliders.
 - **See it:** `towns-light <key> [sight | rows]` (core/Islands); `bench.mjs scene ... --thin`. **Tests:** `KitThinTests`, `TownLightTests`
   (every town with kinds of its own is held to its budget as soon as it is in `PlaceList`).
+
+## The salt quarter's kinds (2026-12-23, plain C# in the core)
+
+- **`SaltParts`** (`IslandMaker/City/`): parts for a city of salt block, which bears weight and never bends. `Wall` (a
+  `SaltWalling`: leaning in, crusted at its foot, odd blocks let in, cut round its arched `Hole`s), `Vault` and `EndWall` on the
+  same hung-chain curve, `Domed`, `Drum`, `WindTower`, `Stairs`, `Ladder`, `Lantern` (its glow a box as wide as deep), `LampPost`,
+  `Awning`, `Matting`, `Washing`, `Heap`, `Jar`, `BlueTile`.
+- **`SaltThings`** and its `SaltRoom`: a room's things set along its walls, keeping its door, stair and ladder clear; what found no
+  place is listed in `KitRecipe.placed` as `left out: ...`, which the tests refuse.
+- **`SaltRooms`**: each household's work and the one thing only it has (`Trades`, `Rakers`), and the furnishing of every kind.
+- **`SaltQuarterKit.Make`**: court house, raker's vault, market arcade, salt works, wind gate, sweet cistern, great salt store (`SaltStore`).
+- The city's twelve new looks are `salt.*` in `CityLooks`, each an entry of the salt biome's made things in `Natures`. Tests:
+  `SaltQuarterTests`; sheets: `docs/design/studies/city-from-ground/quarters/salt/kinds.md`.

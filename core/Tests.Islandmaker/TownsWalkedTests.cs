@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 public class TownsWalkedTests
 {
-    const int WindowsLookedAcross = 34;
+    const int WindowsLookedAcross = 21, WallsFaced = 11;
 
     static void Walked(string key, int homes, int windows)
     {
@@ -35,6 +35,9 @@ public class TownsWalkedTests
 
     [Test]
     public void APersonWalksAllOfTheChalkCitysHarbour() => Walked(ChalkQuarter.Key, 47, WindowsLookedAcross);
+
+    [Test]
+    public void APersonWalksAllOfTheSaltCity() => Walked(SaltQuarter.Key, 45, WallsFaced);
 
     [Test]
     public void APersonWalksAllOfTheFjordTown() => Walked(FjordTown.Key, 111, "cottage 8", "the south house's store");

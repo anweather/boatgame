@@ -346,6 +346,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/RookeryLandingDrawn.cs"      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/RookeryLandingGround.cs"     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/RookeryShelf.cs"             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/SaltGround.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/SettlementGround.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/SettlementGrounds.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/SettlementPlan.cs"           Module="islandmaker" />
@@ -400,7 +401,15 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryLandingWorks.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryParts.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryRooms.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltFolk.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltKit.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltLight.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltParts.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltQuarterKit.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltQuarterWorks.cs"                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltRooms.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltStore.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/SaltThings.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SettlementKinds.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ShipBerth.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltHeart.cs"                       Module="islandmaker" />
@@ -464,6 +473,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/NearVillage.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/RookeryLanding.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/RookeryWalks.cs"            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/SaltQuarter.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/StiltQuarter.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/StiltTown.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/TundraVillage.cs"           Module="islandmaker" />

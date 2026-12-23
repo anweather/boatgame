@@ -620,6 +620,15 @@ and the sailing word follows once in brackets.
   well** is the round hole in the temple's deck with the water under it, and the **flood post** the black post that stands in it with
   every great flood's mark; a home's **loft** is its floor under the ridge, its **water door** the back one to the ladder.
 
+**Salt quarter** (the white salt city's landing quarter laid fresh), its **pans**, **threads**, **Sky Walk**, **White Way**, **wind tower**, **sweet cistern**, **salt hill**, **great salt store**, **tide gate**, **water tile**
+: One quarter of the white salt city on its own hand-shaped ground, beside the old city's plan (`City/Villages/SaltQuarter`, ground
+  key `salt-quarter`; `docs/design/studies/city-from-ground/quarters/salt/`). The **pans** are its square pools of pink brine, level
+  with the sea, which a **tide gate** in the outer dike lets in. A **thread** is a low walk a hand above the brine; the **Sky Walk** is the
+  one from the market to the store. The **White Way** is the main street in from the sea gate. A **wind tower** is the guide's
+  windcatcher. The **sweet cistern** is the blue-domed house over the market's pool of drinking water. The **salt hill** is the harvest
+  heaped 27 m high, with ladders and shoots; the **great salt store** the stepped white building it is carried to. A **water tile** is
+  the blue jug by a door: that home's share of sweet water. Blue means sweet water and nothing else here.
+
 **Cap landing** (the town in the caps' landing quarter), its **great caps**, **Stem Street**, the **Ring**, the **Crawl**, **stem's yard**, **landing** and **gallery**
 : The 43-building quarter on a ground of its own (`City/Villages/CapLanding`, ground key `cap-landing`;
   `docs/design/studies/city-from-ground/quarters/cap/`). A **great cap** is a giant mushroom named in the plan, houses round its

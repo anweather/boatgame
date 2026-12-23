@@ -110,8 +110,10 @@ public sealed class Scene : IScene
         Vector3 W(Vector3 p) => corner + turn * (mirrored ? new Vector3(r.frontage - p.x, p.y, p.z) : p);
         foreach (var c in r.canopies) canopies.Add((W(c.at), c.reach));
         foreach (var g in r.glows.Where(g => g.look == CityLooks.SmokeHole)) smokes.Add((W(g.at), g.size.x));
-        foreach (var g in r.glows.Where(g => g.look != CityLooks.SmokeHole)) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look, g.shape == SolidShape.Box && g.look == CityLooks.Glow ? PaneShare : 1f));
+        foreach (var g in r.glows.Where(g => g.look != CityLooks.SmokeHole)) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look, g.shape == SolidShape.Box && g.look == CityLooks.Glow && !Lantern(g) ? PaneShare : 1f));
     }
+
+    static bool Lantern(KitSolid g) => Mathf.Abs(g.size.x - g.size.z) < 0.001f;
 
     void Flames(Vector3 at, int seed)
     {
@@ -329,7 +331,7 @@ public sealed class Scene : IScene
         {
             foreach (var g in r.glows)
             {
-                if (g.look.StartsWith(OwnFlame) || own && g.shape == SolidShape.Box) continue;
+                if (g.look.StartsWith(OwnFlame) || own && g.shape == SolidShape.Box && !Lantern(g)) continue;
                 var at = g.at;
                 if (!float.IsNaN(mirror)) at.x = mirror - at.x;
                 at = corner + turn * at;
@@ -339,6 +341,14 @@ public sealed class Scene : IScene
                     float round = Balls(g.look);
                     if (round > 0f) Ball(lamps, at, Vector3.Max(g.size * round, Vector3.one * (Vector2.Distance(eye, new Vector2(at.x, at.z)) * LeastSeen)), 8);
                 }
+                else if (Lantern(g))
+                    for (int k = 0; k < 4; k++)
+                    {
+                        var by = turn * Quaternion.Euler(0f, 90f * k, 0f);
+                        Vector3 n = by * Vector3.forward, up = Vector3.up * (g.size.y * 0.5f), side = by * Vector3.right * (g.size.x * 0.5f), mid = at + n * (g.size.z * 0.5f);
+                        lamps.Face(mid - side - up, mid + side - up, mid + side + up, n, n, n);
+                        lamps.Face(mid - side - up, mid + side + up, mid - side + up, n, n, n);
+                    }
                 else if (Mathf.Min(g.size.x, g.size.z) < PaneThick)
                 {
                     Vector3 up = Vector3.up * (g.size.y * 0.5f), side = turn * (g.size.x > g.size.z ? Vector3.right * (g.size.x * 0.5f) : Vector3.forward * (g.size.z * 0.5f)), n = Vector3.Cross(side, up).normalized;

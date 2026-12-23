@@ -293,6 +293,7 @@ public static class Program
             paintings,
             things = said,
             scene = seen,
+            stills = PlaceList.All.SelectMany(p => p.still).GroupBy(w => w.look).ToDictionary(g => g.Key, g => new { colour = new[] { g.First().colour.r, g.First().colour.g, g.First().colour.b }, g.First().deep }),
             glows = (glows ?? Array.Empty<PlaceGlow>()).Concat(PlaceList.All.SelectMany(p => p.glows)).GroupBy(g => g.look).ToDictionary(g => g.Key, g => new { g.First().share, g.First().lights, g.First().body, g.First().burns }),
         };
         File.WriteAllText(Path.Combine(folder, "kit.json"), JsonSerializer.Serialize(facts));

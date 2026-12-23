@@ -566,7 +566,7 @@ public sealed class TownWalked
                 }
             if (hit != null) found.Add(new WalkFault("door", s.name, hit, where, 3.5f));
         }
-        foreach (var (at, round, from, panesOut) in TownWalkMaker.Windows(r))
+        (string outside, string inside) Across(Vector3 at, float round, Vector3 from, bool panesOut)
         {
             var out_ = at - from;
             out_.y = 0f;
@@ -593,8 +593,13 @@ public sealed class TownWalked
                         within ??= rays.Name(n.source, n.triangle);
                     }
                 }
-            if (outside >= 5 && under >= 2) found.Add(new WalkFault("window", s.name, $"{first} stands across its window outside", s.World(at), 2f));
-            if (inside >= 4) found.Add(new WalkFault("window", s.name, $"{within} stands across its window inside", s.World(at), 2f));
+            return (outside >= 5 && under >= 2 ? first : null, inside >= 4 ? within : null);
+        }
+        foreach (var (at, round, from, panesOut) in TownWalkMaker.Windows(r))
+        {
+            var seen = from.Select(f => Across(at, round, f, panesOut)).ToList();
+            if (seen.All(o => o.outside != null)) found.Add(new WalkFault("window", s.name, $"{seen[0].outside} stands across its window outside", s.World(at), 2f));
+            if (seen.All(o => o.inside != null)) found.Add(new WalkFault("window", s.name, $"{seen[0].inside} stands across its window inside", s.World(at), 2f));
         }
         var strangers = new Dictionary<int, (int n, Vector3 at)>();
         var floors = TownWalkMaker.Floors(r);
@@ -632,6 +637,8 @@ public sealed class TownWalked
         return "nothing";
     }
 
+    const float InTheWall = 0.5f;
+
     void Through(Source s, List<(Vector3 lo, Vector3 hi)> floors, Rays rays, List<WalkFault> found)
     {
         if (floors.Count == 0) return;
@@ -640,7 +647,9 @@ public sealed class TownWalked
         var panes = TownWalkMaker.Windows(r).ToList();
         void Try(string what, Vector3 p)
         {
-            int f = floors.FindLastIndex(q => p.y > q.lo.y + 0.12f && p.y < q.lo.y + 1.9f);
+            bool High((Vector3 lo, Vector3 hi) q) => p.y > q.lo.y + 0.12f && p.y < q.lo.y + 1.9f;
+            int f = floors.FindLastIndex(q => High(q) && p.x > q.lo.x - InTheWall && p.x < q.hi.x + InTheWall && p.z > q.lo.z - InTheWall && p.z < q.hi.z + InTheWall);
+            if (f < 0) f = floors.FindLastIndex(High);
             if (f < 0) return;
             var mid = new Vector3((floors[f].lo.x + floors[f].hi.x) * 0.5f, p.y, (floors[f].lo.z + floors[f].hi.z) * 0.5f);
             var out_ = p - mid;

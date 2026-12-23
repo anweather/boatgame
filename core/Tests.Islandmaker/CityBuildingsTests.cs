@@ -136,10 +136,9 @@ public class CityBuildingsTests
             var used = new HashSet<string>();
             foreach (var t in c.types) used.UnionWith(KitBuildings.Make(c, t, 1).Looks);
             foreach (var f in c.furniture) used.UnionWith(KitBuildings.Furniture(c.id, f.name).Looks);
-            if (c.id == StiltQuarterKit.Id)
+            foreach (var place in PlaceList.All.Where(p => p.kit != null && p.ready() && SettlementKinds.Make(p.Plan.buildings.First(b => b.kit != null)).city == c.id))
             {
-                foreach (var b in TestGroundVillages.Plan(StiltQuarter.Key).buildings) used.UnionWith(SettlementKinds.Make(b).Looks);
-                foreach (var (recipe, _, _) in TestGroundVillages.Plan(StiltQuarter.Key).pieces) used.UnionWith(recipe.Looks);
+                foreach (var r in place.Plan.buildings.Where(b => b.kit != null).Select(b => SettlementKinds.Make(b)).Concat(place.Plan.pieces.Select(p => p.recipe))) used.UnionWith(r.Looks.Concat(r.grown.Select(g => g.look)));
             }
             foreach (var l in CityLooks.For(c.id)) Assert.IsTrue(used.Contains(l.id), $"{l.id} is never used");
         }

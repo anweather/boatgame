@@ -1,0 +1,1431 @@
+{
+ "size": "1600x900",
+ "lights": {
+  "noon": {
+   "sun": "58,215",
+   "sun-strength": 1.12,
+   "sun-colour": "1,0.97,0.9",
+   "behind": "0.74,0.84,0.90",
+   "haze": "2600,25",
+   "sea": "0.42,0.78,0.76,0.05,0.30,0.42,3.0",
+   "high": "0.20,0.42,0.74",
+   "skies": "48,0.8",
+   "bounce": "0.30,0.275,0.26,0.2",
+   "hour": "noon"
+  },
+  "low-sun": {
+   "sun": "11,262",
+   "sun-strength": 1.12,
+   "sun-colour": "1,0.66,0.38",
+   "behind": "0.98,0.72,0.55",
+   "haze": "1500,25",
+   "sea": "0.44,0.66,0.66,0.08,0.24,0.34,3.0",
+   "lamps": 0.9,
+   "lit": 0.35,
+   "high": "0.36,0.46,0.70",
+   "skies": "48,0.8",
+   "bounce": "0.22,0.17,0.17,0.2",
+   "hour": "dusk"
+  },
+  "dusk": {
+   "sun": "2,275",
+   "sun-strength": 0.3,
+   "sun-colour": "1,0.5,0.28",
+   "behind": "0.70,0.47,0.52",
+   "haze": "2600,25",
+   "sea": "0.2,0.32,0.38,0.04,0.10,0.18,3.0",
+   "lamps": 4.5,
+   "lit": 1.7,
+   "high": "0.09,0.14,0.36",
+   "skies": "48,0.9",
+   "bounce": "0.09,0.07,0.1,0.25",
+   "hour": "dusk"
+  },
+  "in-noon": {
+   "sun": "58,215",
+   "sun-strength": 1.5,
+   "sun-colour": "1,0.97,0.9",
+   "behind": "0.74,0.84,0.90",
+   "haze": "2600,25",
+   "sea": "0.42,0.78,0.76,0.05,0.30,0.42,3.0",
+   "high": "0.20,0.42,0.74",
+   "skies": "48,3.0,26,0.7",
+   "bounce": "1.0,0.84,0.7,0.42",
+   "hour": "noon",
+   "indoors": "0.9,0,1,0.3"
+  },
+  "in-low-sun": {
+   "sun": "11,262",
+   "sun-strength": 1.12,
+   "sun-colour": "1,0.66,0.38",
+   "behind": "0.98,0.72,0.55",
+   "haze": "1500,25",
+   "sea": "0.44,0.66,0.66,0.08,0.24,0.34,3.0",
+   "lamps": 2.5,
+   "lit": 0.7,
+   "high": "0.36,0.46,0.70",
+   "skies": "48,1.6,26,0.8",
+   "bounce": "0.56,0.42,0.37,0.46",
+   "hour": "dusk",
+   "indoors": "1.4,1.2,0.6,0.9"
+  },
+  "in-dusk": {
+   "sun": "2,275",
+   "sun-strength": 0.3,
+   "sun-colour": "1,0.5,0.28",
+   "behind": "0.70,0.47,0.52",
+   "haze": "2600,25",
+   "sea": "0.2,0.32,0.38,0.04,0.10,0.18,3.0",
+   "lamps": 5,
+   "lit": 0.9,
+   "high": "0.09,0.14,0.36",
+   "skies": "48,1.3,26,0.6",
+   "bounce": "0.2,0.15,0.17,0.5",
+   "hour": "dusk",
+   "indoors": "2.4,3.6,0,1"
+  },
+  "in-high-noon": {
+   "sun": "88.9,200",
+   "sun-strength": 2.6,
+   "sun-colour": "1,0.97,0.9",
+   "behind": "0.74,0.84,0.90",
+   "haze": "2600,25",
+   "sea": "0.42,0.78,0.76,0.05,0.30,0.42,3.0",
+   "lit": 1.3,
+   "lamps": 2,
+   "high": "0.20,0.42,0.74",
+   "skies": "48,2.4,34,0.7",
+   "bounce": "1.0,0.84,0.7,0.5",
+   "hour": "noon",
+   "indoors": "0.9,0,1,0.3"
+  }
+ },
+ "views": [
+  {
+   "name": "01-from-the-sea-noon",
+   "key": "salt-quarter",
+   "eye": [
+    180,
+    2.6,
+    -112
+   ],
+   "at": [
+    268,
+    14,
+    240
+   ],
+   "fov": 33,
+   "light": "noon",
+   "reach": 600
+  },
+  {
+   "name": "01-from-the-sea-low-sun",
+   "key": "salt-quarter",
+   "eye": [
+    180,
+    2.6,
+    -112
+   ],
+   "at": [
+    268,
+    14,
+    240
+   ],
+   "fov": 33,
+   "light": "low-sun",
+   "reach": 600
+  },
+  {
+   "name": "01-from-the-sea-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    180,
+    2.6,
+    -112
+   ],
+   "at": [
+    268,
+    14,
+    240
+   ],
+   "fov": 33,
+   "light": "dusk",
+   "reach": 600
+  },
+  {
+   "name": "02-the-landing-noon",
+   "key": "salt-quarter",
+   "eye": [
+    280.5,
+    1.7,
+    75.5
+   ],
+   "at": [
+    241,
+    6.6,
+    97
+   ],
+   "fov": 72,
+   "light": "noon",
+   "reach": 600
+  },
+  {
+   "name": "02-the-landing-low-sun",
+   "key": "salt-quarter",
+   "eye": [
+    280.5,
+    1.7,
+    75.5
+   ],
+   "at": [
+    241,
+    6.6,
+    97
+   ],
+   "fov": 72,
+   "light": "low-sun",
+   "reach": 600
+  },
+  {
+   "name": "02-the-landing-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    280.5,
+    1.7,
+    75.5
+   ],
+   "at": [
+    241,
+    6.6,
+    97
+   ],
+   "fov": 72,
+   "light": "dusk",
+   "reach": 600
+  },
+  {
+   "name": "03-the-causeway-noon",
+   "key": "salt-quarter",
+   "eye": [
+    239,
+    1.7,
+    114
+   ],
+   "at": [
+    240.3,
+    6.4,
+    180
+   ],
+   "fov": 56,
+   "light": "noon",
+   "reach": 600
+  },
+  {
+   "name": "03-the-causeway-low-sun",
+   "key": "salt-quarter",
+   "eye": [
+    239,
+    1.7,
+    114
+   ],
+   "at": [
+    240.3,
+    6.4,
+    180
+   ],
+   "fov": 56,
+   "light": "low-sun",
+   "reach": 600
+  },
+  {
+   "name": "03-the-causeway-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    239,
+    1.7,
+    114
+   ],
+   "at": [
+    240.3,
+    6.4,
+    180
+   ],
+   "fov": 56,
+   "light": "dusk",
+   "reach": 600
+  },
+  {
+   "name": "04-white-way-noon",
+   "key": "salt-quarter",
+   "eye": [
+    242.3,
+    1.7,
+    163.5
+   ],
+   "at": [
+    238.8,
+    4.8,
+    240
+   ],
+   "fov": 62,
+   "light": "noon",
+   "reach": 600
+  },
+  {
+   "name": "04-white-way-low-sun",
+   "key": "salt-quarter",
+   "eye": [
+    242.3,
+    1.7,
+    163.5
+   ],
+   "at": [
+    238.8,
+    4.8,
+    240
+   ],
+   "fov": 62,
+   "light": "low-sun",
+   "reach": 600
+  },
+  {
+   "name": "04-white-way-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    242.3,
+    1.7,
+    163.5
+   ],
+   "at": [
+    238.8,
+    4.8,
+    240
+   ],
+   "fov": 62,
+   "light": "dusk",
+   "reach": 600
+  },
+  {
+   "name": "05-market-noon",
+   "key": "salt-quarter",
+   "eye": [
+    229.0,
+    1.7,
+    205.6
+   ],
+   "at": [
+    256,
+    4.4,
+    236
+   ],
+   "fov": 70,
+   "light": "noon",
+   "reach": 600
+  },
+  {
+   "name": "05-market-low-sun",
+   "key": "salt-quarter",
+   "eye": [
+    229.0,
+    1.7,
+    205.6
+   ],
+   "at": [
+    256,
+    4.4,
+    236
+   ],
+   "fov": 70,
+   "light": "low-sun",
+   "reach": 600
+  },
+  {
+   "name": "05-market-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    229.0,
+    1.7,
+    205.6
+   ],
+   "at": [
+    256,
+    4.4,
+    236
+   ],
+   "fov": 70,
+   "light": "dusk",
+   "reach": 600
+  },
+  {
+   "name": "06-shade-lane-noon",
+   "key": "salt-quarter",
+   "eye": [
+    221.5,
+    1.7,
+    160.5
+   ],
+   "at": [
+    221.3,
+    2.7,
+    184
+   ],
+   "fov": 62,
+   "light": "noon",
+   "reach": 600
+  },
+  {
+   "name": "06-shade-lane-low-sun",
+   "key": "salt-quarter",
+   "eye": [
+    221.5,
+    1.7,
+    160.5
+   ],
+   "at": [
+    221.3,
+    2.7,
+    184
+   ],
+   "fov": 62,
+   "light": "low-sun",
+   "reach": 600
+  },
+  {
+   "name": "06-shade-lane-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    221.5,
+    1.7,
+    160.5
+   ],
+   "at": [
+    221.3,
+    2.7,
+    184
+   ],
+   "fov": 62,
+   "light": "dusk",
+   "reach": 600
+  },
+  {
+   "name": "07-sky-walk-noon",
+   "key": "salt-quarter",
+   "eye": [
+    270,
+    1.7,
+    225.6
+   ],
+   "at": [
+    331,
+    12,
+    226
+   ],
+   "fov": 60,
+   "light": "noon",
+   "reach": 600
+  },
+  {
+   "name": "07-sky-walk-low-sun",
+   "key": "salt-quarter",
+   "eye": [
+    270,
+    1.7,
+    225.6
+   ],
+   "at": [
+    331,
+    12,
+    226
+   ],
+   "fov": 60,
+   "light": "low-sun",
+   "reach": 600
+  },
+  {
+   "name": "07-sky-walk-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    270,
+    1.7,
+    225.6
+   ],
+   "at": [
+    331,
+    12,
+    226
+   ],
+   "fov": 60,
+   "light": "dusk",
+   "reach": 600
+  },
+  {
+   "name": "08-back-to-the-market-noon",
+   "key": "salt-quarter",
+   "eye": [
+    326,
+    1.7,
+    226.4
+   ],
+   "at": [
+    250,
+    7,
+    226
+   ],
+   "fov": 56,
+   "light": "noon",
+   "reach": 600
+  },
+  {
+   "name": "08-back-to-the-market-low-sun",
+   "key": "salt-quarter",
+   "eye": [
+    326,
+    1.7,
+    226.4
+   ],
+   "at": [
+    250,
+    7,
+    226
+   ],
+   "fov": 56,
+   "light": "low-sun",
+   "reach": 600
+  },
+  {
+   "name": "08-back-to-the-market-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    326,
+    1.7,
+    226.4
+   ],
+   "at": [
+    250,
+    7,
+    226
+   ],
+   "fov": 56,
+   "light": "dusk",
+   "reach": 600
+  },
+  {
+   "name": "09-hill-noon",
+   "key": "salt-quarter",
+   "eye": [
+    242.4,
+    1.7,
+    271
+   ],
+   "at": [
+    239,
+    9.4,
+    338
+   ],
+   "fov": 60,
+   "light": "noon",
+   "reach": 600
+  },
+  {
+   "name": "09-hill-low-sun",
+   "key": "salt-quarter",
+   "eye": [
+    242.4,
+    1.7,
+    271
+   ],
+   "at": [
+    239,
+    9.4,
+    338
+   ],
+   "fov": 60,
+   "light": "low-sun",
+   "reach": 600
+  },
+  {
+   "name": "09-hill-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    242.4,
+    1.7,
+    271
+   ],
+   "at": [
+    239,
+    9.4,
+    338
+   ],
+   "fov": 60,
+   "light": "dusk",
+   "reach": 600
+  },
+  {
+   "name": "10-rakers-row-noon",
+   "key": "salt-quarter",
+   "eye": [
+    233,
+    1.7,
+    271
+   ],
+   "at": [
+    196,
+    3,
+    273
+   ],
+   "fov": 62,
+   "light": "noon",
+   "reach": 600
+  },
+  {
+   "name": "10-rakers-row-low-sun",
+   "key": "salt-quarter",
+   "eye": [
+    233,
+    1.7,
+    271
+   ],
+   "at": [
+    196,
+    3,
+    273
+   ],
+   "fov": 62,
+   "light": "low-sun",
+   "reach": 600
+  },
+  {
+   "name": "10-rakers-row-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    233,
+    1.7,
+    271
+   ],
+   "at": [
+    196,
+    3,
+    273
+   ],
+   "fov": 62,
+   "light": "dusk",
+   "reach": 600
+  },
+  {
+   "name": "11-the-pans-noon",
+   "key": "salt-quarter",
+   "eye": [
+    158,
+    1.7,
+    205.6
+   ],
+   "at": [
+    232,
+    6,
+    222
+   ],
+   "fov": 60,
+   "light": "noon",
+   "reach": 600
+  },
+  {
+   "name": "11-the-pans-low-sun",
+   "key": "salt-quarter",
+   "eye": [
+    158,
+    1.7,
+    205.6
+   ],
+   "at": [
+    232,
+    6,
+    222
+   ],
+   "fov": 60,
+   "light": "low-sun",
+   "reach": 600
+  },
+  {
+   "name": "11-the-pans-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    158,
+    1.7,
+    205.6
+   ],
+   "at": [
+    232,
+    6,
+    222
+   ],
+   "fov": 60,
+   "light": "dusk",
+   "reach": 600
+  },
+  {
+   "name": "12-from-the-store-top-noon",
+   "key": "salt-quarter",
+   "eye": [
+    351.4,
+    35.7,
+    226.6
+   ],
+   "at": [
+    240,
+    3,
+    224
+   ],
+   "fov": 66,
+   "light": "noon",
+   "reach": 600
+  },
+  {
+   "name": "12-from-the-store-top-low-sun",
+   "key": "salt-quarter",
+   "eye": [
+    351.4,
+    35.7,
+    226.6
+   ],
+   "at": [
+    240,
+    3,
+    224
+   ],
+   "fov": 66,
+   "light": "low-sun",
+   "reach": 600
+  },
+  {
+   "name": "12-from-the-store-top-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    351.4,
+    35.7,
+    226.6
+   ],
+   "at": [
+    240,
+    3,
+    224
+   ],
+   "fov": 66,
+   "light": "dusk",
+   "reach": 600
+  },
+  {
+   "name": "13-the-green-noon",
+   "key": "salt-quarter",
+   "eye": [
+    300.6,
+    1.7,
+    169.6
+   ],
+   "at": [
+    322,
+    3.2,
+    179
+   ],
+   "fov": 66,
+   "light": "noon",
+   "reach": 600
+  },
+  {
+   "name": "13-the-green-low-sun",
+   "key": "salt-quarter",
+   "eye": [
+    300.6,
+    1.7,
+    169.6
+   ],
+   "at": [
+    322,
+    3.2,
+    179
+   ],
+   "fov": 66,
+   "light": "low-sun",
+   "reach": 600
+  },
+  {
+   "name": "13-the-green-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    300.6,
+    1.7,
+    169.6
+   ],
+   "at": [
+    322,
+    3.2,
+    179
+   ],
+   "fov": 66,
+   "light": "dusk",
+   "reach": 600
+  },
+  {
+   "name": "14-the-works-noon",
+   "key": "salt-quarter",
+   "eye": [
+    184.5,
+    1.7,
+    301.6
+   ],
+   "at": [
+    167.5,
+    3.2,
+    313
+   ],
+   "fov": 66,
+   "light": "noon",
+   "reach": 600
+  },
+  {
+   "name": "14-the-works-low-sun",
+   "key": "salt-quarter",
+   "eye": [
+    184.5,
+    1.7,
+    301.6
+   ],
+   "at": [
+    167.5,
+    3.2,
+    313
+   ],
+   "fov": 66,
+   "light": "low-sun",
+   "reach": 600
+  },
+  {
+   "name": "14-the-works-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    184.5,
+    1.7,
+    301.6
+   ],
+   "at": [
+    167.5,
+    3.2,
+    313
+   ],
+   "fov": 66,
+   "light": "dusk",
+   "reach": 600
+  },
+  {
+   "name": "20-in-at-the-door-noon",
+   "key": "salt-quarter",
+   "eye": [
+    234.25,
+    1.8,
+    171.9
+   ],
+   "at": [
+    226.0,
+    1.43,
+    173.4
+   ],
+   "fov": 76,
+   "light": "in-noon",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "20-in-at-the-door-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    234.25,
+    1.8,
+    171.9
+   ],
+   "at": [
+    226.0,
+    1.43,
+    173.4
+   ],
+   "fov": 76,
+   "light": "in-dusk",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "21-the-great-room-noon",
+   "key": "salt-quarter",
+   "eye": [
+    297.5,
+    1.73,
+    194.4
+   ],
+   "at": [
+    297.3,
+    1.18,
+    190.0
+   ],
+   "fov": 82,
+   "light": "in-noon",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "21-the-great-room-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    297.5,
+    1.73,
+    194.4
+   ],
+   "at": [
+    297.3,
+    1.18,
+    190.0
+   ],
+   "fov": 82,
+   "light": "in-dusk",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "22-from-the-cushions-noon",
+   "key": "salt-quarter",
+   "eye": [
+    296.0,
+    1.28,
+    190.6
+   ],
+   "at": [
+    297.4,
+    1.68,
+    201.0
+   ],
+   "fov": 78,
+   "light": "in-noon",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "22-from-the-cushions-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    296.0,
+    1.28,
+    190.6
+   ],
+   "at": [
+    297.4,
+    1.68,
+    201.0
+   ],
+   "fov": 78,
+   "light": "in-dusk",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "23-the-pan-keeper-noon",
+   "key": "salt-quarter",
+   "eye": [
+    269.8,
+    1.78,
+    200.0
+   ],
+   "at": [
+    271.4,
+    0.88,
+    202.8
+   ],
+   "fov": 82,
+   "light": "in-noon",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "23-the-pan-keeper-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    269.8,
+    1.78,
+    200.0
+   ],
+   "at": [
+    271.4,
+    0.88,
+    202.8
+   ],
+   "fov": 82,
+   "light": "in-dusk",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "24-up-on-the-roof-noon",
+   "key": "salt-quarter",
+   "eye": [
+    291.6,
+    5.13,
+    193.2
+   ],
+   "at": [
+    297.6,
+    4.38,
+    189.8
+   ],
+   "fov": 76,
+   "light": "in-noon",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "24-up-on-the-roof-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    291.6,
+    5.13,
+    193.2
+   ],
+   "at": [
+    297.6,
+    4.38,
+    189.8
+   ],
+   "fov": 76,
+   "light": "in-dusk",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "25-upstairs-noon",
+   "key": "salt-quarter",
+   "eye": [
+    267.6,
+    5.13,
+    192.0
+   ],
+   "at": [
+    272.7,
+    4.38,
+    190.0
+   ],
+   "fov": 84,
+   "light": "in-noon",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "25-upstairs-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    267.6,
+    5.13,
+    192.0
+   ],
+   "at": [
+    272.7,
+    4.38,
+    190.0
+   ],
+   "fov": 84,
+   "light": "in-dusk",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "26-a-rakers-vault-noon",
+   "key": "salt-quarter",
+   "eye": [
+    221.73,
+    1.78,
+    276.7
+   ],
+   "at": [
+    222.13,
+    1.58,
+    282.9
+   ],
+   "fov": 84,
+   "light": "in-noon",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "26-a-rakers-vault-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    221.73,
+    1.78,
+    276.7
+   ],
+   "at": [
+    222.13,
+    1.58,
+    282.9
+   ],
+   "fov": 84,
+   "light": "in-dusk",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "27-in-the-loft-noon",
+   "key": "salt-quarter",
+   "eye": [
+    226.74,
+    3.93,
+    280.8
+   ],
+   "at": [
+    226.74,
+    1.78,
+    275.9
+   ],
+   "fov": 84,
+   "light": "in-noon",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "27-in-the-loft-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    226.74,
+    3.93,
+    280.8
+   ],
+   "at": [
+    226.74,
+    1.78,
+    275.9
+   ],
+   "fov": 84,
+   "light": "in-dusk",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "28-the-store-hall-high-noon",
+   "key": "salt-quarter",
+   "eye": [
+    339.2,
+    1.88,
+    224.6
+   ],
+   "at": [
+    357.0,
+    6.68,
+    227.5
+   ],
+   "fov": 86,
+   "light": "in-high-noon",
+   "reach": 400,
+   "whole": 45
+  },
+  {
+   "name": "28-the-store-hall-low-sun",
+   "key": "salt-quarter",
+   "eye": [
+    339.2,
+    1.88,
+    224.6
+   ],
+   "at": [
+    357.0,
+    6.68,
+    227.5
+   ],
+   "fov": 86,
+   "light": "in-low-sun",
+   "reach": 400,
+   "whole": 45
+  },
+  {
+   "name": "28-the-store-hall-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    339.2,
+    1.88,
+    224.6
+   ],
+   "at": [
+    357.0,
+    6.68,
+    227.5
+   ],
+   "fov": 86,
+   "light": "in-dusk",
+   "reach": 400,
+   "whole": 45
+  },
+  {
+   "name": "29-under-the-shaft-high-noon",
+   "key": "salt-quarter",
+   "eye": [
+    348.0,
+    1.88,
+    217.0
+   ],
+   "at": [
+    357.0,
+    8.98,
+    227.0
+   ],
+   "fov": 92,
+   "light": "in-high-noon",
+   "reach": 400,
+   "whole": 45
+  },
+  {
+   "name": "29-under-the-shaft-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    348.0,
+    1.88,
+    217.0
+   ],
+   "at": [
+    357.0,
+    8.98,
+    227.0
+   ],
+   "fov": 92,
+   "light": "in-dusk",
+   "reach": 400,
+   "whole": 45
+  },
+  {
+   "name": "30-down-the-shaft-high-noon",
+   "key": "salt-quarter",
+   "eye": [
+    352.9,
+    36.18,
+    225.6
+   ],
+   "at": [
+    355.6,
+    2.18,
+    226.0
+   ],
+   "fov": 92,
+   "light": "in-high-noon",
+   "reach": 400,
+   "whole": 45
+  },
+  {
+   "name": "31-the-cistern-noon",
+   "key": "salt-quarter",
+   "eye": [
+    249.3,
+    1.85,
+    217.6
+   ],
+   "at": [
+    254.4,
+    1.2,
+    224
+   ],
+   "fov": 92,
+   "light": "in-noon",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "31-the-cistern-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    249.3,
+    1.85,
+    217.6
+   ],
+   "at": [
+    254.4,
+    1.2,
+    224
+   ],
+   "fov": 92,
+   "light": "in-dusk",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "32-the-salting-house-noon",
+   "key": "salt-quarter",
+   "eye": [
+    229.0,
+    1.98,
+    69.6
+   ],
+   "at": [
+    210.6,
+    2.18,
+    68.6
+   ],
+   "fov": 76,
+   "light": "in-noon",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "32-the-salting-house-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    229.0,
+    1.98,
+    69.6
+   ],
+   "at": [
+    210.6,
+    2.18,
+    68.6
+   ],
+   "fov": 76,
+   "light": "in-dusk",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "33-the-boiling-house-noon",
+   "key": "salt-quarter",
+   "eye": [
+    172.1,
+    1.88,
+    309.2
+   ],
+   "at": [
+    169.5,
+    1.28,
+    316.2
+   ],
+   "fov": 82,
+   "light": "in-noon",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "33-the-boiling-house-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    172.1,
+    1.88,
+    309.2
+   ],
+   "at": [
+    169.5,
+    1.28,
+    316.2
+   ],
+   "fov": 82,
+   "light": "in-dusk",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "34-the-glass-house-noon",
+   "key": "salt-quarter",
+   "eye": [
+    188.7,
+    1.88,
+    310.0
+   ],
+   "at": [
+    188.9,
+    1.68,
+    316.0
+   ],
+   "fov": 86,
+   "light": "in-noon",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "34-the-glass-house-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    188.7,
+    1.88,
+    310.0
+   ],
+   "at": [
+    188.9,
+    1.68,
+    316.0
+   ],
+   "fov": 86,
+   "light": "in-dusk",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "35-the-inn-noon",
+   "key": "salt-quarter",
+   "eye": [
+    247.0,
+    1.78,
+    201.6
+   ],
+   "at": [
+    257.6,
+    1.28,
+    199.0
+   ],
+   "fov": 82,
+   "light": "in-noon",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "35-the-inn-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    247.0,
+    1.78,
+    201.6
+   ],
+   "at": [
+    257.6,
+    1.28,
+    199.0
+   ],
+   "fov": 82,
+   "light": "in-dusk",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "36-the-dyer-noon",
+   "key": "salt-quarter",
+   "eye": [
+    215.4,
+    1.78,
+    212.6
+   ],
+   "at": [
+    222.0,
+    2.38,
+    214.6
+   ],
+   "fov": 84,
+   "light": "in-noon",
+   "reach": 400,
+   "whole": 30
+  },
+  {
+   "name": "36-the-dyer-dusk",
+   "key": "salt-quarter",
+   "eye": [
+    215.4,
+    1.78,
+    212.6
+   ],
+   "at": [
+    222.0,
+    2.38,
+    214.6
+   ],
+   "fov": 84,
+   "light": "in-dusk",
+   "reach": 400,
+   "whole": 30
+  }
+ ]
+}
