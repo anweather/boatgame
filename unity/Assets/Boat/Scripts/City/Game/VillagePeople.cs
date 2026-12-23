@@ -208,6 +208,7 @@ public class VillagePeople : MonoBehaviour
         shownWhole = shownBaked = shownPlain = 0;
         wasWhole.Clear();
         drawn.Begin();
+        made.talk?.NobodysHands();
         for (int i = 0; i < people.Count; i++)
         {
             bool near = now[i].seen && levels[i] == CrowdLevel.Whole;
@@ -221,6 +222,7 @@ public class VillagePeople : MonoBehaviour
                 if (body == null) bodiesNear[i] = body = new VillagerShown(transform, people[i], made.near[people[i].row.model], made.rows, made.acting, WholeLook, seed);
                 body.Step(now[i], t, GameClock.Step, eye, hat, made.talk != null && made.talk.shown.Speaking(i, t) ? made.talk.shown.Voice(i, t) : null);
                 made.talk?.MouthIs(i, body.Mouth);
+                made.talk?.HandIs(i, body);
                 drawn.Shadow(i, now[i], hat);
                 drawn.Things(body.Now, body.Pose);
             }

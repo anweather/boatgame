@@ -1,19 +1,23 @@
 using System.Collections.Generic;
 
-// One line of somebody's own words (#1567), read from the compendium's text (docs/design/cities/<id>/says.txt for a city, docs/design/cities/home/says/ for each of home's twenty-four and of the first landfall's twelve): the words, and by the plain tags before the colon what must be so for it to be said: the part of the day, the weather, who is speaking, what the crew has done ("+hut"; within a few days, or "since" for good), whether it is said once ever, whether it is one everybody knows they say, and a word it gives the crew to carry (">blue-mat"). A line that names a part of the day and no weather is not said in rain or storm; {4} is the name of the town's fifth person.
+// One line of somebody's own words (#1567), read from the compendium's text (docs/design/cities/<id>/says.txt for a city, docs/design/cities/home/says/ for each of home's twenty-four and of the first landfall's twelve): the words, and by the plain tags before the colon what must be so for it to be said: the part of the day, the weather, who is speaking, what the crew has done ("+hut"; within a few days, or "since" for good), whether it is said once ever, whether it is one everybody knows they say, a word it gives the crew to carry (">blue-mat"), and what is said of a job from their own hand only: what they lack and how many ("?resin*2") and what they say as they pay for it ("paid"). A line that names a part of the day and no weather is not said in rain or storm; {4} is the name of the town's fifth person.
 public enum SpokenPart { Dawn, Work, Noon, Evening, Night }
 
 public sealed class SpokenLine
 {
-    public const string Any = "any", Day = "day", Dry = "dry", After = "after", Hello = "hello", Bye = "bye", Once = "once", Often = "often", Since = "since", Old = "old", Child = "child";
+    public const string Any = "any", Day = "day", Dry = "dry", After = "after", Hello = "hello", Bye = "bye", Once = "once", Often = "often", Since = "since", Old = "old", Child = "child", Paid = "paid";
 
     public int index;
     public string words;
-    public bool hello, bye, once, often, since, old, child, after;
+    public bool hello, bye, once, often, since, old, child, after, paid;
+    public string lacks;
+    public int lacking;
     public Job? job;
     public readonly HashSet<SpokenPart> parts = new();
     public readonly HashSet<TalkSign> signs = new();
     public readonly List<string> done = new(), gives = new();
+
+    public bool OfAJob => paid || lacks != null;
 
     public bool NamesWeather => signs.Count > 0 || after;
 
@@ -31,6 +35,12 @@ public sealed class SpokenLine
     {
         if (tag[0] == '+') done.Add(tag.Substring(1));
         else if (tag[0] == '>') gives.Add(tag.Substring(1));
+        else if (tag[0] == '?')
+        {
+            int times = tag.IndexOf('*');
+            lacks = times < 0 ? tag.Substring(1) : tag.Substring(1, times - 1);
+            lacking = times < 0 ? 1 : int.Parse(tag.Substring(times + 1), System.Globalization.CultureInfo.InvariantCulture);
+        }
         else
             switch (tag)
             {
@@ -43,6 +53,7 @@ public sealed class SpokenLine
                 case Old: old = true; break;
                 case Child: child = true; break;
                 case After: after = true; break;
+                case Paid: paid = true; break;
                 case Dry: signs.Add(TalkSign.Fair); signs.Add(TalkSign.Calm); break;
                 case "wind": signs.Add(TalkSign.WindRising); break;
                 case "storm": signs.Add(TalkSign.Storm); break;

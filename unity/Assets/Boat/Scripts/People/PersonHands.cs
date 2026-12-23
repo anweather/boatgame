@@ -117,6 +117,12 @@ public static class PersonHands
                 Put(p, 1, at + V(0f, 0.01f * Mathf.Sin(turn), 0f), new Vector3(-0.55f, 0f, 0.8f), new Vector3(-0.8f, 0f, -0.55f), 0.5f, 0.044f * k);
                 break;
             }
+            case HandJob.Offer:
+            {
+                Rest(0);
+                Put(p, 1, (stands ? chest + V(0.1f, -0.13f, 0.34f) : lap + V(0.12f, 0.2f, 0.3f)) + V(0f, 0.006f * Mathf.Sin(turn), 0f), new Vector3(-0.2f, 0.06f, 1f), Vector3.up, 0.14f);
+                break;
+            }
             case HandJob.Eat:
             {
                 float u = Bump(t, a.seconds, 0.5f, 2.2f, 0.55f);

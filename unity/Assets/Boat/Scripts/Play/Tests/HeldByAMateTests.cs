@@ -23,6 +23,17 @@ public class HeldByAMateTests
         public float LookYaw => 0f;
         public bool HandRaised => false;
         public bool HandHeldOut => false;
+        public int PurseHand => -1;
+        public Vector3 Palm(int hand, out Vector3 facing)
+        {
+            facing = Vector3.up;
+            return Vector3.zero;
+        }
+        public bool Hips(out Vector3 at, out Quaternion facing)
+        {
+            (at, facing) = (Vector3.zero, Quaternion.identity);
+            return false;
+        }
         public Transform Deck => null;
         public void AskOwnRaft(Vector3 feet, Vector2 facing) { }
         public void SharePrint(Vector3 at, Vector3 forward, bool left) { }
