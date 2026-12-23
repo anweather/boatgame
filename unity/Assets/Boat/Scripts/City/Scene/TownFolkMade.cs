@@ -16,6 +16,7 @@ public sealed class TownFolkMade
     }
 
     public readonly Shape still;
+    public readonly PlacePerson[] standing;
     public readonly List<(TownStroll stroll, Shape[] steps)> walkers = new();
     public readonly List<Color> palette = new();
 
@@ -24,6 +25,7 @@ public sealed class TownFolkMade
     public TownFolkMade(MadePlace place, IReadOnlyList<TownPerson> folk)
     {
         var standing = folk.Where(f => !f.Walks).ToArray();
+        this.standing = standing.Select(f => f.who).ToArray();
         var walking = folk.Where(f => f.Walks).ToArray();
         var dress = walking.Select(w => Dressed(w.who)).GroupBy(Key).ToDictionary(g => g.Key, g => g.First());
         var keys = dress.Keys.ToArray();

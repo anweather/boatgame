@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// Any place of the list (PlaceList) made whole as plain shapes ready to be kept in a file and laid in play: its recipes shared over the workers a level at a time and gathered into square cells, each cell's corners said from its own foot: near by look, the insides of its rooms, what glows, the straw fringed and bare, its plain and skyline shapes, a small bright stone at every lamp for the far ones, and what a body meets of it, made from the plain shapes with the rooms' floors, stairs and furniture kept (and, where the place says its plain shapes have no decks, its grown ones whole), every corner said once.
+// Any place of the list (PlaceList) made whole as plain shapes ready to be kept in a file and laid in play: its recipes shared over the workers a level at a time and gathered into square cells, each cell's corners said from its own foot: near by look, the insides of its rooms, what glows, the straw fringed and bare, its plain and skyline shapes, a small bright stone at every lamp for the far ones, and what a body meets of it, made from the plain shapes with the rooms' floors, stairs and furniture kept (and, where the place says its plain shapes have no decks, its grown ones whole), every corner on a lattice a foot does not feel (Foothold) and said once. A cell's looks of one sheen are laid together for drawing (Lot, TownLot), each corner knowing its look's place in the town's palette.
 public enum TownPart { Near, Rooms, Glows, FarGlows, Fringe, Bare, Plain, Skyline }
 
 public sealed class TownCell
@@ -16,12 +16,27 @@ public sealed class TownCell
     public Vector3[] solid = Array.Empty<Vector3>();
     public int[] solidTriangles = Array.Empty<int>();
 
+    public TownLot[] near = Array.Empty<TownLot>(), rooms = Array.Empty<TownLot>();
+    public TownLot plain, skyline;
+
     public List<KitMesh.Skin> Of(TownPart part) => parts[(int)part];
+
+    public static List<string> Looks(IEnumerable<string> all) => all.Select(KitMesh.Outdoors).Distinct().ToList();
+
+    static IEnumerable<TownLot> Lots(List<KitMesh.Skin> skins, List<string> looks, bool apart) => TownLot.Merged(skins.Where(s => !s.Painted), looks, apart).Concat(skins.Where(s => s.Painted).Select(s => new TownLot(s)));
+
+    public void Lot(List<string> looks)
+    {
+        near = Lots(Of(TownPart.Near), looks, true).ToArray();
+        rooms = Lots(Of(TownPart.Rooms), looks, true).ToArray();
+        plain = TownLot.Merged(Of(TownPart.Plain), looks, false).FirstOrDefault();
+        skyline = TownLot.Merged(Of(TownPart.Skyline), looks, false).FirstOrDefault();
+    }
 }
 
 public sealed class TownMade
 {
-    public const float SolidLeast = 0.2f, SparkRound = 0.13f, SparkLift = 0.02f;
+    public const float SolidLeast = 0.2f, Foothold = 0.02f, SparkRound = 0.13f, SparkLift = 0.02f;
     public const string Straw = "straw";
     const int Shares = 24;
 
@@ -171,25 +186,27 @@ public sealed class TownMade
 
     static void Welded(TownCell cell, KitMesh.Skin s, ITestGround ground, float tall)
     {
-        float apart = TownPacked.ApartOf(s.vertices);
         var by = new Dictionary<(int, int, int), int>();
         var corners = new List<Vector3>();
         var at = new int[s.vertices.Count];
         for (int i = 0; i < at.Length; i++)
         {
             var p = s.vertices[i];
-            var key = (TownPacked.Lattice(p.x, apart), TownPacked.Lattice(p.y, apart), TownPacked.Lattice(p.z, apart));
+            var key = (TownPacked.Lattice(p.x, Foothold), TownPacked.Lattice(p.y, Foothold), TownPacked.Lattice(p.z, Foothold));
             if (!by.TryGetValue(key, out at[i]))
             {
                 by[key] = at[i] = corners.Count;
-                corners.Add(p);
+                corners.Add(new Vector3(key.Item1 * Foothold, key.Item2 * Foothold, key.Item3 * Foothold));
             }
         }
+        var seen = new HashSet<(int, int, int)>();
         var triangles = new List<int>();
         for (int t = 0; t + 2 < s.triangles.Count; t += 3)
         {
             int a = at[s.triangles[t]], b = at[s.triangles[t + 1]], c = at[s.triangles[t + 2]];
             if (a == b || b == c || c == a) continue;
+            int least = Math.Min(a, Math.Min(b, c));
+            if (!seen.Add(least == a ? (a, b, c) : least == b ? (b, c, a) : (c, a, b))) continue;
             if (!float.IsInfinity(tall))
             {
                 var middle = (corners[a] + corners[b] + corners[c]) / 3f + cell.foot;

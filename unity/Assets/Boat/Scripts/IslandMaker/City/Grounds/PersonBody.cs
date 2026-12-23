@@ -103,7 +103,7 @@ public sealed class PersonBody
     public const float Tall = 1.72f, Thigh = 0.44f, Shin = 0.43f, Trunk = 0.5f, Upper = 0.29f, Fore = 0.27f;
 
     static readonly Color[] Browns = { new(0.6f, 0.4f, 0.28f), new(0.42f, 0.27f, 0.19f), new(0.72f, 0.51f, 0.38f), new(0.36f, 0.23f, 0.16f) };
-    static readonly Color Dark = new(0.09f, 0.07f, 0.06f), Grey = new(0.6f, 0.58f, 0.55f), Straw = new(0.72f, 0.6f, 0.36f), White = new(0.85f, 0.83f, 0.8f), Linen = new(0.74f, 0.69f, 0.58f);
+    static readonly Color Dark = new(0.09f, 0.07f, 0.06f), Grey = new(0.6f, 0.58f, 0.55f), Hat = new(0.72f, 0.6f, 0.36f), White = new(0.85f, 0.83f, 0.8f), Linen = new(0.74f, 0.69f, 0.58f);
     public static readonly Color[] Cloths = { new(0.66f, 0.58f, 0.44f), new(0.42f, 0.2f, 0.14f), new(0.33f, 0.37f, 0.32f), new(0.47f, 0.25f, 0.53f), new(0.55f, 0.24f, 0.2f), new(0.72f, 0.66f, 0.55f), new(0.32f, 0.42f, 0.5f), new(0.46f, 0.38f, 0.24f), new(0.78f, 0.56f, 0.24f) };
 
     static int Pick(int n, int salt, int of) => (int)((uint)(n * 7919 + salt * 104729) % (uint)of);
@@ -182,7 +182,7 @@ public sealed class PersonBody
             s.Ball("person white", White, middle + head * new Vector3(side * 0.031f, 0.012f, 0.082f) * big, head, new Vector3(0.012f, 0.0065f, 0.008f) * big, 6);
             s.Ball("person hair", Dark, middle + head * new Vector3(side * 0.031f, 0.012f, 0.089f) * big, head, new Vector3(0.0062f, 0.0065f, 0.004f) * big, 6);
         }
-        if (hat) s.Turned("person straw", Straw, middle + head * new Vector3(0f, 0.072f, -0.005f) * big, head * Quaternion.Euler(-4f, 0f, 0f), new[] { (0.108f, 0.004f), (0.09f, 0.055f), (0.04f, 0.136f), (-0.012f, 0.2f), (0f, 0.202f), (0.045f, 0.14f), (0.095f, 0.06f), (0.115f, 0.004f) }, Vector3.one * big, 16);
+        if (hat) s.Turned("person straw", Hat, middle + head * new Vector3(0f, 0.072f, -0.005f) * big, head * Quaternion.Euler(-4f, 0f, 0f), new[] { (0.108f, 0.004f), (0.09f, 0.055f), (0.04f, 0.136f), (-0.012f, 0.2f), (0f, 0.202f), (0.045f, 0.14f), (0.095f, 0.06f), (0.115f, 0.004f) }, Vector3.one * big, 16);
         return s;
     }
 
@@ -329,10 +329,10 @@ public sealed class PersonBody
         }
         if (p.pose != PersonPose.Pole) return into;
         Vector3 W(float x, float y, float z) => p.at + by * new Vector3(x, y, z) * s;
-        into.Tube("person straw", Straw, new[] { W(-0.13f, 1.43f, -0.85f), W(-0.13f, 1.46f, 0f), W(-0.13f, 1.43f, 0.85f) }, _ => 0.02f * s, 7);
+        into.Tube("person straw", Hat, new[] { W(-0.13f, 1.43f, -0.85f), W(-0.13f, 1.46f, 0f), W(-0.13f, 1.43f, 0.85f) }, _ => 0.02f * s, 7);
         foreach (float e in new[] { -0.8f, 0.8f })
         {
-            into.Tube("person straw", Straw, new[] { W(-0.13f, 1.43f, e), W(-0.13f, 0.86f, e) }, _ => 0.008f * s, 5);
+            into.Tube("person straw", Hat, new[] { W(-0.13f, 1.43f, e), W(-0.13f, 0.86f, e) }, _ => 0.008f * s, 5);
             into.Turned("person basket", new Color(0.72f, 0.58f, 0.34f), W(-0.13f, 0f, e), by, new[] { (0.5f, 0.02f), (0.5f, 0.13f), (0.78f, 0.2f), (0.8f, 0.17f), (0.88f, 0f) }, Vector3.one * s, 12);
         }
         return into;

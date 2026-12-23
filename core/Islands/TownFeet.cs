@@ -8,7 +8,7 @@ using UnityEngine;
 public sealed class TownFeet
 {
     public const float Cell = 0.08f, Wide = 0.36f, Tall = 1.7f, Knee = 0.36f, Step = 0.36f, Steepest = 1.5f, Wades = 0.6f, Thin = 0.03f;
-    public const int Side = 32, Bare = -1;
+    public const int Side = 32, Bare = -1, Sparse = 4;
     const int GroundEvery = 4;
 
     public sealed class Tile
@@ -20,9 +20,12 @@ public sealed class TownFeet
         public float[] ground;
         public byte[] stood, groundStood;
         public ushort[] reached, groundReached;
+        public bool clear;
     }
 
     readonly Dictionary<long, Tile> tiles = new();
+    readonly Tile[] near;
+    readonly int x0, z0, wide, deep;
     readonly List<(int x, int z)> disc = new();
     readonly Func<float, float, float> height;
     readonly float water, tall;
@@ -78,6 +81,17 @@ public sealed class TownFeet
         var made = new Tile[keys.Length];
         Parallel.For(0, keys.Length, i => made[i] = Settled((int)(keys[i] >> 32), (int)(uint)keys[i], laid[keys[i]]));
         for (int i = 0; i < keys.Length; i++) tiles[keys[i]] = made[i];
+        if (made.Length == 0) return;
+        (x0, z0) = (made.Min(t => t.x), made.Min(t => t.z));
+        (wide, deep) = (made.Max(t => t.x) - x0 + 1, made.Max(t => t.z) - z0 + 1);
+        near = new Tile[wide * deep];
+        foreach (var t in made) near[(t.z - z0) * wide + t.x - x0] = t;
+        foreach (var t in made)
+        {
+            t.clear = true;
+            for (int x = -1; x <= 1; x++)
+                for (int z = -1; z <= 1; z++) t.clear &= At((t.x + x) * Side, (t.z + z) * Side) is not { } by || by.lo.Length == 0;
+        }
     }
 
     public int Tiles => tiles.Count;
@@ -224,7 +238,11 @@ public sealed class TownFeet
         return t;
     }
 
-    Tile At(int cx, int cz) => tiles.TryGetValue(Key(Tiled(cx), Tiled(cz)), out var t) ? t : null;
+    Tile At(int cx, int cz)
+    {
+        int x = Tiled(cx) - x0, z = Tiled(cz) - z0;
+        return x < 0 || z < 0 || x >= wide || z >= deep ? null : near[z * wide + x];
+    }
 
     float Clear(Tile t, int c, int span, float y)
     {
@@ -257,6 +275,11 @@ public sealed class TownFeet
         ref byte said = ref span == Bare ? ref t.groundStood[c] : ref t.stood[span];
         if (said != 0) return said == 1;
         float y = span == Bare ? t.ground[c] : t.hi[span];
+        if (t.clear)
+        {
+            said = (byte)(y > water - Wades ? 1 : 2);
+            return said == 1;
+        }
         bool yes = y > water - Wades && (span == Bare || y > t.ground[c] - Thin);
         if (yes)
         {
@@ -392,6 +415,7 @@ public sealed class TownFeet
             for (int c = 0; c < Side * Side; c++)
             {
                 int x = t.x * Side + c / Side, z = t.z * Side + c % Side;
+                if (x % Sparse != 0 || z % Sparse != 0) continue;
                 for (int k = t.first[c] - 1; k < t.first[c + 1]; k++)
                 {
                     int span = k < t.first[c] ? Bare : k;

@@ -32,7 +32,7 @@ public sealed class KitMesh
     readonly Dictionary<string, Skin> byLook = new();
     public int recipes, solids;
     public bool plainBones, leavesWithin, leavesApart, plain, grownWhole;
-    public const float PlainLeast = 0.4f, PlainThin = 0.12f;
+    public const float PlainLeast = 0.4f, PlainThin = 0.12f, RoundUnderfoot = 0.89f;
     public KitLeaf.Drawn leaves = KitLeaf.Drawn.Open;
     public readonly GabledThatch thatch = new();
     public readonly Dictionary<string, (int outdoors, int indoors, int thatch)> parts = new();
@@ -277,6 +277,7 @@ public sealed class KitMesh
     public void Add(KitSolid s, Vector3 corner, Quaternion turn, float mirrorFrontage = float.NaN)
     {
         if (plain && Small(s, least)) return;
+        if (plain && !leavesWithin && (s.shape is SolidShape.Round or SolidShape.Smooth)) s = new KitSolid(s.shape, s.look, s.part, s.at, new Vector3(s.size.x * RoundUnderfoot, s.size.y, s.size.z * RoundUnderfoot), s.turn, s.tris, s.course, s.bone);
         if (!inRecipe || perSolid) Place(corner + turn * s.at);
         solids++;
         var k = Of(s.look);

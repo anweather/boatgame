@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Any kept town (TownKept) laid in the played world a little each frame, the nearest first: its ground in pieces in the test ground's own look, what a body meets of each cell a collider cooked off the main thread, each cell of its shapes by distance (whole with its straw fringed, then bare; its rooms' insides only near; its plain shapes in one paletted draw; its skyline), what glows told how brightly by the place's own numbers, its people by the hour, the grass round the eye, its stones and trees; its lamps, lids and nearest rooms handed to the shaders. It stands with the place's own corner at this transform, the place's sea at the world's.
+// Any kept town (TownKept) laid in the played world a little each frame, the nearest first: its ground in pieces in the test ground's own look, what a body meets of each cell a collider cooked off the main thread, each cell of its shapes by distance, looks of one sheen in one draw (TownLot; whole with its straw fringed, then bare; its rooms' insides only near; its plain shapes in one draw; its skyline), what glows told how brightly by the place's own numbers, its people by the hour, the grass round the eye, its stones and trees; its lamps, lids and nearest rooms handed to the shaders. It stands with the place's own corner at this transform, the place's sea at the world's.
 public sealed class TownLaid : MonoBehaviour
 {
     public const float NearTo = 110f, FringeTo = 70f, RoomsTo = 62f, GroundNearTo = 90f, GroundFarTo = 2600f;
@@ -17,7 +17,9 @@ public sealed class TownLaid : MonoBehaviour
     TownLamps lamps;
     TownGrass grass;
     Material ground, blades;
-    Texture2D straw;
+    Texture2D straw, palette;
+    readonly Dictionary<string, Material> painted = new();
+    static readonly Dictionary<object, (Mesh mesh, Task cooked)> ahead = new();
 
     public bool Done { get; private set; }
     public int Solids { get; private set; }
@@ -34,6 +36,8 @@ public sealed class TownLaid : MonoBehaviour
         lamps = town.lamps;
         CanopyLight.Show(lamps.canopies, lamps.lamps, lamps.grid, transform.position, TownLamps.LeastOpen);
         Looks(town.land);
+        Palette(town.looks);
+        if (ahead.Count == 0) CookAhead(town);
         yield return 0;
         foreach (var p in town.ground.OrderBy(p => (Flat(p.foot) - Flat(eye)).sqrMagnitude))
         {
@@ -129,13 +133,20 @@ public sealed class TownLaid : MonoBehaviour
 
     Mesh Meshed(string name, Vector3[] vertices, Vector3[] normals, Vector2[] uvs, int[] triangles)
     {
+        var m = Shaped(name, vertices, normals, uvs, triangles);
+        made.Add(m);
+        return m;
+    }
+
+    static Mesh Shaped(string name, Vector3[] vertices, Vector3[] normals, Vector2[] uvs, int[] triangles)
+    {
         var m = new Mesh { name = name, indexFormat = vertices.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
         m.SetVertices(vertices);
         if (normals != null) m.SetNormals(normals);
         if (uvs != null) m.SetUVs(0, uvs);
         m.SetTriangles(triangles, 0);
         m.RecalculateBounds();
-        made.Add(m);
+        m.hideFlags = HideFlags.DontUnloadUnusedAsset;
         return m;
     }
 
@@ -155,41 +166,55 @@ public sealed class TownLaid : MonoBehaviour
         {
             var drawn = new GameObject(levels.Count == 0 ? "Near" : "Far", typeof(MeshFilter), typeof(MeshRenderer));
             drawn.transform.SetParent(at, false);
-            var mesh = Meshed("Town ground", p.vertices, p.normals, p.uvs, triangles);
-            drawn.GetComponent<MeshFilter>().sharedMesh = mesh;
+            drawn.GetComponent<MeshFilter>().sharedMesh = levels.Count == 0 ? Cooked(p, at) : Meshed("Town ground", p.vertices, p.normals, p.uvs, triangles);
             var r = drawn.GetComponent<MeshRenderer>();
             r.sharedMaterial = ground;
-            if (levels.Count == 0) Cook(mesh, at);
-            else r.shadowCastingMode = ShadowCastingMode.Off;
+            if (levels.Count > 0) r.shadowCastingMode = ShadowCastingMode.Off;
             levels.Add(new Renderer[] { r });
         }
         KitLevels.Set(at.gameObject.AddComponent<LODGroup>(), levels.ToArray(), new[] { GroundNearTo, GroundFarTo });
     }
 
-    void Solid(TownCell c)
+    public static void CookAhead(TownKept town)
     {
-        Cook(Meshed("Town, solid", c.solid, null, null, c.solidTriangles), At("Solid " + c.at.x + "," + c.at.y, c.foot));
-        c.solid = System.Array.Empty<Vector3>();
-        c.solidTriangles = System.Array.Empty<int>();
+        foreach (var p in town.ground) ahead[p] = Cooking(Shaped("Town ground", p.vertices, p.normals, p.uvs, p.near));
+        foreach (var c in town.cells)
+            if (c.solidTriangles.Length > 0) ahead[c] = Cooking(Shaped("Town, solid", c.solid, null, null, c.solidTriangles));
     }
 
-    void Cook(Mesh mesh, Transform on)
+    static (Mesh, Task) Cooking(Mesh mesh)
     {
         var id = mesh.GetEntityId();
-        cooking.Add((mesh, on, LowWork.Run(() => Physics.BakeMesh(id, false))));
+        return (mesh, Task.Run(() => Physics.BakeMesh(id, false)));
+    }
+
+    Mesh Cooked(object what, Transform on)
+    {
+        var (mesh, cooked) = ahead[what];
+        ahead.Remove(what);
+        made.Add(mesh);
+        cooking.Add((mesh, on, cooked));
+        return mesh;
+    }
+
+    void Solid(TownCell c)
+    {
+        Cooked(c, At("Solid " + c.at.x + "," + c.at.y, c.foot));
+        c.solid = System.Array.Empty<Vector3>();
+        c.solidTriangles = System.Array.Empty<int>();
     }
 
     IEnumerable<int> Cell(TownCell c)
     {
         var at = At("Cell " + c.at.x + "," + c.at.y, c.foot);
         List<Renderer> whole = new(), far = new(), rooms = new();
-        foreach (var s in c.Of(TownPart.Near))
+        foreach (var l in c.near)
         {
-            Skin(at, s, whole, true);
+            whole.Add(Lot(at, l, true));
             yield return whole.Count;
         }
-        foreach (var s in c.Of(TownPart.Glows)) Skin(at, s, whole, false);
-        foreach (var s in c.Of(TownPart.FarGlows)) Skin(at, s, far, false);
+        foreach (var s in c.Of(TownPart.Glows)) whole.Add(Glowing(at, s));
+        foreach (var s in c.Of(TownPart.FarGlows)) far.Add(Glowing(at, s));
         var levels = new List<Renderer[]>();
         var to = new List<float>();
         void Level(IEnumerable<Renderer> shown, float till)
@@ -204,22 +229,24 @@ public sealed class TownLaid : MonoBehaviour
         if (fringe.Count > 0) Level(whole.Concat(fringe), FringeTo);
         Level(whole.Concat(Straw(at, c.Of(TownPart.Bare))), NearTo);
         yield return whole.Count;
-        Level(far.Append(Plain(at, "Plain", c.Of(TownPart.Plain))), QuarterPieces.MiddleTo);
+        Level(far.Append(Lot(at, c.plain, true)), QuarterPieces.MiddleTo);
         yield return whole.Count;
-        Level(far.Append(Plain(at, "Skyline", c.Of(TownPart.Skyline))), QuarterPieces.SkylineTo);
+        Level(far.Append(Lot(at, c.skyline, true)), QuarterPieces.SkylineTo);
         if (levels.Count > 0) KitLevels.Set(at.gameObject.AddComponent<LODGroup>(), levels.ToArray(), to.ToArray());
         yield return whole.Count;
-        if (c.Of(TownPart.Rooms).Count > 0)
+        if (c.rooms.Length > 0)
         {
             var within = At("Rooms " + c.at.x + "," + c.at.y, c.foot);
-            foreach (var s in c.Of(TownPart.Rooms))
+            foreach (var l in c.rooms)
             {
-                Skin(within, s, rooms, false);
+                rooms.Add(Lot(within, l, false));
                 yield return rooms.Count;
             }
-            KitLevels.Set(within.gameObject.AddComponent<LODGroup>(), new[] { rooms.ToArray() }, new[] { RoomsTo });
+            KitLevels.Set(within.gameObject.AddComponent<LODGroup>(), new[] { rooms.Where(r => r != null).ToArray() }, new[] { RoomsTo });
         }
         foreach (var part in c.parts) part.Clear();
+        c.near = c.rooms = System.Array.Empty<TownLot>();
+        c.plain = c.skyline = null;
     }
 
     List<Renderer> Straw(Transform at, List<KitMesh.Skin> skins)
@@ -244,36 +271,62 @@ public sealed class TownLaid : MonoBehaviour
         return drawn;
     }
 
-    void Skin(Transform at, KitMesh.Skin s, List<Renderer> into, bool shades)
+    Renderer Kept(MeshRenderer r, bool shades)
     {
-        var r = KitDrawn.Skin(at, "Town", s, false);
-        if (r == null) return;
         r.shadowCastingMode = shades ? ShadowCastingMode.On : ShadowCastingMode.Off;
         var mesh = r.GetComponent<MeshFilter>().sharedMesh;
         mesh.UploadMeshData(true);
         made.Add(mesh);
-        var glow = lamps.GlowOf(s.look);
-        if (glow != Vector2.zero)
-        {
-            var block = new MaterialPropertyBlock();
-            block.SetVector(GlowId, glow);
-            r.SetPropertyBlock(block);
-        }
-        into.Add(r);
+        return r;
     }
 
-    Renderer Plain(Transform at, string name, List<KitMesh.Skin> skins)
+    Renderer Glowing(Transform at, KitMesh.Skin s)
     {
-        if (skins.Count == 0) return null;
-        var shapes = new KitMesh();
-        shapes.skins.AddRange(skins);
-        var r = KitDrawn.Paletted(at, name, shapes);
+        var r = KitDrawn.Skin(at, "Town", s, false);
         if (r == null) return null;
-        r.shadowCastingMode = ShadowCastingMode.On;
-        var mesh = r.GetComponent<MeshFilter>().sharedMesh;
-        mesh.UploadMeshData(true);
-        made.Add(mesh);
-        return r;
+        var block = new MaterialPropertyBlock();
+        block.SetVector(GlowId, lamps.GlowOf(s.look));
+        r.SetPropertyBlock(block);
+        return Kept(r, false);
+    }
+
+    void Palette(List<string> looks)
+    {
+        palette = new Texture2D(TownLot.MostLooks, 1, TextureFormat.RGBA32, false) { name = "The town's colours", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+        for (int i = 0; i < palette.width; i++) palette.SetPixel(i, 0, i < looks.Count ? KitMesh.ColourOf(looks[i]) : Color.black);
+        palette.Apply(false);
+        made.Add(palette);
+        KitDrawn.Material(CityLooks.Stone);
+    }
+
+    Material Painted(string look)
+    {
+        string paint = TownLot.PaintOf(look);
+        if (painted.TryGetValue(paint, out var known)) return known;
+        var m = painted[paint] = StandInLooks.Paletted(KitDrawn.Paint(paint), palette, "The town, " + paint);
+        made.Add(m);
+        return m;
+    }
+
+    Renderer Lot(Transform at, TownLot lot, bool shades)
+    {
+        if (lot == null) return null;
+        if (lot.colours.Count == 0) return KitDrawn.Skin(at, "Town", lot.shape, false) is { } own ? Kept(own, shades) : null;
+        var go = new GameObject("Town, " + TownLot.PaintOf(lot.shape.look), typeof(MeshFilter), typeof(MeshRenderer));
+        go.transform.SetParent(at, false);
+        var uvs = new List<Vector2>(lot.colours.Count);
+        foreach (byte c in lot.colours) uvs.Add(new Vector2((c + 0.5f) / TownLot.MostLooks, 0.5f));
+        var m = new Mesh { name = go.name, indexFormat = lot.shape.vertices.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+        m.SetVertices(lot.shape.vertices);
+        m.SetNormals(lot.shape.normals);
+        m.SetUVs(0, uvs);
+        m.SetTriangles(lot.shape.triangles, 0);
+        m.RecalculateBounds();
+        go.GetComponent<MeshFilter>().sharedMesh = m;
+        var r = go.GetComponent<MeshRenderer>();
+        r.sharedMaterial = Painted(lot.shape.look);
+        KitDrawn.Layered(r, lot.shape.look);
+        return Kept(r, shades);
     }
 
     void OnDestroy()

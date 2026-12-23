@@ -78,6 +78,8 @@ public sealed class HulkLandingGround : ITestGround
 
     static readonly PlaceKit Kit = new(HulkLandingKit.Kinds, HulkLandingKit.Make, HulkLandingKit.Said, HulkLandingKit.Features);
 
+    static readonly string[] Soft = { CityLooks.Rope, CityLooks.OldRope, CityLooks.Net, CityLooks.OldSail, CityLooks.TanSail, CityLooks.Leafage, CityLooks.Grass, CityLooks.HullWeed, CityLooks.Stockfish, CityLooks.Linen };
+
     static MadePlace Riding(string key)
     {
         var swell = HulkLanding.SwellOf(key);
@@ -86,6 +88,7 @@ public sealed class HulkLandingGround : ITestGround
             people = () => HulkLanding.Plan.buildings.Select(b => HulkHousehold.Of(b.household.name)).Where(w => w != null).Sum(w => w.grown + w.children),
             glows = new PlaceGlow[] { new(CityLooks.OiledLamp, 0.5f) },
             wholeUnderfoot = true,
+            meets = look => Array.IndexOf(Soft, look) < 0,
             swell = swell.At,
             shut = HulkLanding.Shut,
             stands = (h, _) =>

@@ -12,7 +12,7 @@ public sealed class TownInWorld : MonoBehaviour
 {
     public const string Flag = "-town", StartFlag = StartPlace.TownFlag, KeptIn = "Towns", Kind = ".town";
     public const int Rows = 151;
-    public const float LaysMs = 5f, HurriesMs = 28f, LitEvery = 0.12f, RopeLong = 1.6f, WaitsFor = 180f, StandsFor = 0.6f, Smooth = 0.06f, SettlesFor = 12f;
+    public const float LaysMs = 5f, HurriesMs = 28f, LitEvery = 0.12f, RopeLong = 2.6f, WaitsFor = 180f, StandsFor = 0.6f, Smooth = 0.06f, SettlesFor = 12f;
 
     public static TownInWorld Instance { get; private set; }
 
@@ -22,7 +22,7 @@ public sealed class TownInWorld : MonoBehaviour
         {
             var given = CommandLine.Given;
             int i = System.Array.IndexOf(given, Flag);
-            return i >= 0 && i + 1 < given.Length && !CapTownInWorld.On ? given[i + 1] : null;
+            return i >= 0 && i + 1 < given.Length && !CommandLine.Has(StartPlace.Caps) ? given[i + 1] : null;
         }
     }
 
@@ -76,9 +76,11 @@ public sealed class TownInWorld : MonoBehaviour
         if (StartsHere)
         {
             StartPlace.Eye = spot.centre;
+            StartPlace.FairHeld = true;
             Sky.Waking = HoldTheEvening;
         }
         IslandWorld.Current.StandTown(spot, opening.Result.isle);
+        if (StartsHere) TownLaid.CookAhead(opening.Result.town);
         MenuRows.Place(Rows, true, add =>
         {
             if (Instance != null && LandCrew.Mine != null && (Castaway.Instance == null || !Castaway.Instance.Begun || Castaway.Instance.CanSkip)) add("Go to the " + called, () => Instance.StartCoroutine(Instance.ToTheQuay()));
@@ -92,11 +94,14 @@ public sealed class TownInWorld : MonoBehaviour
         return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, f)).ToArray(), corner = spot.CornerAt(town.land.sea), isle = new TownIsle(town.land) };
     }
 
+    public static readonly WeatherCells.Local FairEvening = new() { humidity = 0.46f, tops = 0.2f, high = 0.3f, mid = 0.12f, cirrus = 0.55f };
+    public static readonly SeaWeather QuietSea = new() { windStrength = 1.4f, gusts = 0.12f, windToward = new Vector2(0.86f, -0.51f), swellHeight = 0.22f, swellLength = 70f, swellToward = new Vector2(0.6f, 0.8f) };
+
     static void HoldTheEvening(Sky sky)
     {
         int seed = sky.seed;
-        sky.force = CapTownInWorld.FairEvening;
-        sky.held = (at, into) => WeatherCells.Hold(seed, at, CapTownInWorld.FairEvening, into);
+        sky.force = FairEvening;
+        sky.held = (at, into) => WeatherCells.Hold(seed, at, FairEvening, into);
         sky.driveSea = false;
     }
 
@@ -169,7 +174,7 @@ public sealed class TownInWorld : MonoBehaviour
         Arriving = true;
         float hour = Pace.Settings.startHour;
         while (LandCrew.Mine == null || !SeaInScene.Handed.Here) yield return null;
-        SeaInScene.Handed.InScene.weather = CapTownInWorld.QuietSea;
+        SeaInScene.Handed.InScene.weather = QuietSea;
         yield return Standing();
         StartPlace.Eye = null;
         Moor();
@@ -277,8 +282,8 @@ public sealed class TownInWorld : MonoBehaviour
     {
         nextLit = GameClock.Next(LitEvery);
         float hour = theSky.Here ? theSky.Hour : 12f;
-        var burns = CapTownHours.At(hour);
-        laid.At((int)CapTownHours.FolkAt(hour));
+        var burns = TownHours.At(hour);
+        laid.At((int)TownHours.FolkAt(hour));
         CanopyLight.Burn(burns.lamps, burns.small, Daylight() * burns.windows, burns.bounce);
         laid.Lit(at, burns.fire, burns.lamp);
     }

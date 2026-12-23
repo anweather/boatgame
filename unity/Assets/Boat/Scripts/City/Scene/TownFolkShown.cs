@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The people of a kept town at one hour drawn (TownFolkMade): those who stand, sit and work as one mesh, and each who walks (TownStroll) as twelve steps of one stride, the step shown by how far they have gone; everybody of one dress shares its twelve meshes. All in one material, coloured from the hour's own small palette.
+// The people of a kept town at one hour drawn (TownFolkMade): those who stand, sit and work as one mesh, and each who walks (TownStroll) as twelve steps of one stride, the step shown by how far they have gone; everybody of one dress shares its twelve meshes. All in one material, coloured from the hour's own small palette. Whoever stands is met by a body, and a walker waits for the one player in their way.
 public sealed class TownFolkShown : MonoBehaviour
 {
     static readonly int LookId = Shader.PropertyToID("_BaseMap");
@@ -13,7 +13,11 @@ public sealed class TownFolkShown : MonoBehaviour
         public Transform at;
         public MeshFilter shown;
         public Mesh[] steps;
+        public float waited;
+        public Vector3 heads;
     }
+
+    const float Round = 0.2f, Sitting = 1.15f, GivesWay = 1.15f, SameFloor = 1.5f;
 
     readonly List<Walker> walkers = new();
     readonly List<Object> made = new();
@@ -31,6 +35,13 @@ public sealed class TownFolkShown : MonoBehaviour
         {
             Stood("Those who stand", out var all);
             all.sharedMesh = Meshed(folk.still);
+            foreach (var p in folk.standing)
+            {
+                var c = all.gameObject.AddComponent<CapsuleCollider>();
+                c.radius = Round;
+                c.height = p.pose is PersonPose.Sit or PersonPose.Floor or PersonPose.Mend ? Sitting * p.tall / PlacePerson.Grown : p.tall;
+                c.center = p.at + Vector3.up * (c.height * 0.5f);
+            }
         }
         yield return 0;
         var dressed = new Dictionary<TownFolkMade.Shape[], Mesh[]>();
@@ -44,7 +55,7 @@ public sealed class TownFolkShown : MonoBehaviour
             walkers.Add(new Walker { stroll = stroll, at = Stood(stroll.person.who.Young ? "A child walking" : "Somebody walking", out var filter), shown = filter, steps = meshes });
             yield return walkers.Count;
         }
-        Step(GameClock.Time);
+        Step(GameClock.Time, null);
     }
 
     Transform Stood(string name, out MeshFilter filter)
@@ -69,11 +80,21 @@ public sealed class TownFolkShown : MonoBehaviour
         return m;
     }
 
-    void Step(float seconds)
+    static bool Waits(Walker w, Vector3 by)
+    {
+        var to = by - w.at.localPosition;
+        if (Mathf.Abs(to.y) > SameFloor) return false;
+        to.y = 0f;
+        return to.sqrMagnitude < GivesWay * GivesWay && Vector3.Dot(to, w.heads) > 0f;
+    }
+
+    void Step(float seconds, Vector3? past)
     {
         foreach (var w in walkers)
         {
-            var (at, turn, step) = w.stroll.At(seconds);
+            if (past is { } by && Waits(w, by)) w.waited += GameClock.Step;
+            var (at, turn, step) = w.stroll.At(seconds - w.waited);
+            w.heads = Quaternion.Euler(0f, turn, 0f) * Vector3.forward;
             w.at.localPosition = at;
             w.at.localRotation = Quaternion.Euler(0f, turn, 0f);
             w.shown.sharedMesh = w.steps[Mathf.FloorToInt(Mathf.Repeat(step / (2f * Mathf.PI), 1f) * w.steps.Length) % w.steps.Length];
@@ -83,7 +104,7 @@ public sealed class TownFolkShown : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("TownFolkShown.Update");
-        Step(GameClock.Time);
+        Step(GameClock.Time, Crews.Here is { } here ? transform.InverseTransformPoint(here.transform.position) : null);
     }
 
     void OnDestroy()

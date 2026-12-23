@@ -19,6 +19,7 @@ public sealed class TownKept
     public TownStart start;
     public IReadOnlyList<TownPerson>[] folk;
     public List<TownLand.Piece> ground;
+    public List<string> looks;
     public string took;
 
     static void V(TownPacked w, Vector3 v)
@@ -397,6 +398,9 @@ public sealed class TownKept
         });
         Took("cells");
         kept.cells = cells;
+        kept.looks = TownCell.Looks(looks);
+        LowWork.For(0, cells.Count, i => cells[i].Lot(kept.looks));
+        Took("lots");
         kept.land = new TownLand(kept.key, size, sea, new TestPalette(c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9]), granite, littered, window, across, along, heights, colours, turf, farFrom, farStep, farAcross, farHeights, farColours, scatter);
         kept.ground = kept.land.Pieces();
         Took("ground");

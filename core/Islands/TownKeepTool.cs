@@ -81,22 +81,22 @@ public static class TownKeepTool
                 var to = c.foot - eye;
                 float off = new Vector2(to.x, to.z).magnitude;
                 if (off > 30f && Mathf.Abs(Mathf.DeltaAngle(yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg)) > SeesHalf + Mathf.Atan2(28f, off) * Mathf.Rad2Deg) continue;
-                void Add(TownPart part, bool together = false)
+                void Add(TownPart part, int laid = -1)
                 {
                     tris += c.Of(part).Sum(s => s.Triangles);
-                    draws += together ? Math.Min(1, c.Of(part).Count) : c.Of(part).Count;
+                    draws += laid < 0 ? c.Of(part).Count : laid;
                 }
-                if (off <= RoomsTo) Add(TownPart.Rooms);
+                if (off <= RoomsTo) Add(TownPart.Rooms, c.rooms.Length);
                 if (off <= NearTo)
                 {
-                    Add(TownPart.Near);
+                    Add(TownPart.Near, c.near.Length);
                     Add(TownPart.Glows);
                     Add(off <= FringeTo ? TownPart.Fringe : TownPart.Bare);
                 }
                 else
                 {
                     Add(TownPart.FarGlows);
-                    Add(off <= QuarterPieces.MiddleTo ? TownPart.Plain : TownPart.Skyline, true);
+                    Add(off <= QuarterPieces.MiddleTo ? TownPart.Plain : TownPart.Skyline, 1);
                 }
             }
             foreach (var p in t.ground)
