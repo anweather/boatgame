@@ -50,6 +50,7 @@ The storm's times are the pace's, already saved and sent. The host sends the vil
 
 - Nothing here has been seen in the running game: no Unity on the machine. The frame time, the moment the houses change, the wind on the feet and two real machines wait for one.
 - When the storm's houses take over from the village's merged ones the merged meshes are built again at once: look for a hitch the day before it strikes.
+- A test walks a body from the dock to the fire and to every door, not about the rooms of what still stands.
 - The dock's deck is drawn open, but a body still stands on its old, whole planks.
 - Guests from the other towns and the evening's singers have no part in the storm. It has no sounds of its own.
 - The smokehouse, the new mast and the village's own switches stand as they did.
