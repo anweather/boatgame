@@ -623,7 +623,7 @@ Shader "Boat/Sea"
                     [branch] if (caps > 0.0 && specks > 0.0 && deepest < TornAfarGone)
                     {
                         float seenAfar = TornCapsAfar(still, stillDx, stillDy, caps, low) * specks * (1.0 - smoothstep(TornAfarFrom, TornAfarGone, deepest));
-                        laidThere = max(laidThere, seenAfar * float4(0.2, 0.35, 0.3, 1.0));
+                        laidThere = max(laidThere, seenAfar * float4(0.3, 0.5, 0.6, 1.0));
                     }
                     half3 tornLight = SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night) + sun * 0.5 * lerp(1.0, clamp(dot(n, light.direction) / max(light.direction.y, 0.15), 0.3, 1.5), 0.7) + flash;
                     color = lerp(color, TornFoam(still, stillDx, stillDy, laidThere, tornLight, color), _FoamTorn.x);

@@ -5,7 +5,7 @@
 float4 _FoamTorn;
 
 static const half3 TornWhite = half3(0.97, 0.99, 1.0), TornGrey = half3(0.3, 0.42, 0.53), TornStreak = half3(0.55, 0.68, 0.78), TornStain = half3(0.055, 0.27, 0.42);
-static const float TornMean = 0.548, TornSpread = 0.218, TornCapArea = 2.5, TornCapLives = 6.0, TornCapsInside = 0.55, TornCapsFrom = 60.0, TornCapsWhole = 130.0, TornLowFrom = 25.0, TornLowWhole = 60.0, TornSpecksFrom = 1.2, TornSpecksWhole = 3.5, TornSpecksLow = 0.25, TornOffCrests = 0.3, TornAfarFrom = 60.0, TornAfarGone = 140.0, TornAfarMany = 9.0, TornAfarManyLow = 60.0, TornAfarTall = 0.4, TornAfarMost = 7.0;
+static const float TornMean = 0.548, TornSpread = 0.218, TornLanesMean = 0.3, TornStormMore = 0.7, TornCapArea = 2.5, TornCrowding = 12.0, TornCapLives = 6.0, TornCapsInside = 0.55, TornCapsFrom = 60.0, TornCapsWhole = 130.0, TornLowFrom = 25.0, TornLowWhole = 60.0, TornSpecksFrom = 1.2, TornSpecksWhole = 3.5, TornSpecksLow = 0.25, TornOffCrests = 0.3, TornAfarFrom = 60.0, TornAfarGone = 140.0, TornAfarMany = 9.0, TornAfarManyLow = 60.0, TornAfarTall = 0.4, TornAfarMost = 7.0;
 
 struct TornPattern
 {
@@ -50,10 +50,11 @@ float4 TornCapIn(float2 world, float2 dx, float2 dy, float cell, float2 turn, fl
 {
     float2 turned = float2(world.x * turn.x - world.y * turn.y, world.x * turn.y + world.y * turn.x);
     float2 home = floor(turned / cell), at = home + seed;
-    share *= 5.2 * smoothstep(0.35, 0.8, GustNoise(home * cell / 47.0 + 3.3));
-    float reach = cell * lerp(0.11, 0.27, GustHash(at + 3.17) * GustHash(at + 8.3)), thick = 0.2 + 0.12 * reach;
+    float crowded = saturate(share * TornCrowding);
+    share *= lerp(5.2 * smoothstep(0.35, 0.8, GustNoise(home * cell / 47.0 + 3.3)), 2.6, crowded);
+    float reach = cell * lerp(0.11, lerp(0.27, 0.6, crowded), GustHash(at + 3.17) * GustHash(at + 8.3)), thick = 0.2 + 0.12 * reach;
     if (GustHash(at + 7.31) >= share * cell * cell / (reach * thick * 2.4)) return 0.0;
-    float2 off = turned - (home + 0.5 + (0.5 - reach / cell) * (2.0 * float2(GustHash(at + 19.7), GustHash(at + 43.1)) - 1.0)) * cell;
+    float2 off = turned - (home + 0.5 + max(0.5 - reach / cell, 0.05) * (2.0 * float2(GustHash(at + 19.7), GustHash(at + 43.1)) - 1.0)) * cell;
     off = float2(off.x * turn.x + off.y * turn.y, -off.x * turn.y + off.y * turn.x);
     float2 way = normalize(_SeaWind.xy + float2(1e-4, 0.0) + 0.35 * (GustHash(at + 61.3) - 0.5) * float2(-_SeaWind.y, _SeaWind.x));
     float along = dot(off, way), across = off.x * way.y - off.y * way.x;
@@ -88,12 +89,12 @@ float4 TornCaps(float2 world, float2 dx, float2 dy, float cover)
     return max(max(small, middling), TornCapIn(world, dx, dy, 19.3, float2(-0.174, 0.985), 0.45 * cover, 131.0));
 }
 
-float TornCapAfarIn(float2 world, float2 deep, float2 level, float depth, float pixel, float cell, float share, float seed)
+float TornCapAfarIn(float2 world, float2 deep, float2 level, float depth, float pixel, float cell, float share, float crowded, float seed)
 {
     float reached = depth * (1.4 + min(TornAfarTall / pixel, 12.0));
     int steps = (int)clamp(ceil(2.0 * reached / (0.7 * cell)), 1.0, TornAfarMost);
     float2 crest = normalize(float2(-_SeaWind.y, _SeaWind.x) + float2(1e-4, 0.0));
-    float turned = dot(crest, level), lies = clamp(dot(crest, deep) * turned / max(turned * turned, 0.05), -1.5, 1.5), seenLong = max(abs(turned), 0.4);
+    float turned = dot(crest, level), lies = clamp(dot(crest, deep) * turned / max(turned * turned, 0.05), -1.5, 1.5), seenLong = max(abs(turned), 0.6);
     float seen = 0.0, before = 1e9;
     [loop] for (int i = 0; i < steps; i++)
     {
@@ -101,14 +102,14 @@ float TornCapAfarIn(float2 world, float2 deep, float2 level, float depth, float 
         float own = home.x * 7.0 + home.y;
         if (own == before) continue;
         before = own;
-        if (GustHash(at + 7.31) >= share * 2.4 * smoothstep(0.3, 0.75, GustNoise(home * cell / 71.0 + 3.3))) continue;
+        if (GustHash(at + 7.31) >= share * lerp(2.4 * smoothstep(0.3, 0.75, GustNoise(home * cell / 71.0 + 3.3)), 1.0, crowded)) continue;
         float2 off = (home + 0.2 + 0.6 * float2(GustHash(at + 19.7), GustHash(at + 43.1))) * cell - world;
-        float reach = (0.6 + 2.8 * GustHash(at + 3.17) * GustHash(at + 8.3)) * seenLong, high = TornAfarTall * (0.4 + 0.18 * reach);
+        float reach = (lerp(0.6, 2.2, crowded) + lerp(2.8, 6.5, crowded) * GustHash(at + 3.17) * GustHash(at + 8.3)) * seenLong, high = TornAfarTall * (0.4 + 0.18 * reach);
         float across = dot(off, level), away = dot(off, deep) - across * lies;
         float age = frac(_EffectTime / TornCapLives + GustHash(at + 77.7));
         float ragged = lerp(1.0, smoothstep(0.2, 0.8, GustNoise(float2(across * 1.4 + 5.0, own)) * 0.65 + GustNoise(float2(across * 5.1, own + 0.5)) * 0.35), saturate(1.5 - pixel));
         float edge = saturate(1.0 - across * across / (reach * reach)), rows = high * ragged * sqrt(edge) / pixel;
-        float drawn = saturate((reach - abs(across)) / pixel + 0.5) * saturate(max(rows, 1.0) + 0.2 - abs(away) / depth) * saturate(rows) * lerp(0.3, 0.95, GustHash(at + 91.3)) * smoothstep(0.0, 0.1, age) * (1.0 - smoothstep(0.35, 0.6, age));
+        float drawn = saturate((reach - abs(across)) / pixel + 0.5) * saturate(max(rows, 1.0) + 0.2 - abs(away) / depth) * saturate(rows) * lerp(0.25, 0.8, GustHash(at + 91.3)) * smoothstep(0.0, 0.1, age) * (1.0 - smoothstep(0.35 + 0.35 * crowded, 0.6 + 0.35 * crowded, age));
         seen = max(seen, drawn);
     }
     return seen;
@@ -119,8 +120,11 @@ float TornCapsAfar(float2 world, float2 dx, float2 dy, float cover, float low)
     float2 major = dot(dx, dx) > dot(dy, dy) ? dx : dy;
     float depth = max(length(major), 1e-3), pixel = max(abs(dx.x * dy.y - dx.y * dy.x) / depth, 1e-3);
     float2 deep = major / depth, level = float2(-deep.y, deep.x);
-    float share = saturate(lerp(TornAfarMany, TornAfarManyLow, low) * cover);
-    return max(TornCapAfarIn(world, deep, level, depth, pixel, 11.3, 0.6 * share, 17.0), TornCapAfarIn(world, deep, level, depth, pixel, 23.9, share, 211.0));
+    float crowded = saturate(cover * 0.4 * TornCrowding);
+    float share = saturate(lerp(TornAfarMany * (1.0 + 2.0 * crowded), TornAfarManyLow, low) * cover);
+    float seen = max(TornCapAfarIn(world, deep, level, depth, pixel, 11.3, 0.6 * share, crowded, 17.0), TornCapAfarIn(world, deep, level, depth, pixel, 23.9, share, crowded, 211.0));
+    [branch] if (crowded > 0.1) seen = max(seen, TornCapAfarIn(world, deep, level, depth, pixel, 14.7, share * crowded, crowded, 97.0));
+    return seen;
 }
 
 float3 TornFoam(float2 still, float2 dx, float2 dy, float4 kept, half3 light, half3 color)
@@ -149,20 +153,29 @@ float3 TornFoam(float2 still, float2 dx, float2 dy, float4 kept, half3 light, ha
     float lying = saturate(kept.x / 0.9);
     float patches = 0.62 * broad.height + 0.42 * thin.height + 0.5 * rags.height + 0.32 * crumbs.height + 0.9 * froth;
     float patchLost = 0.25 * broad.lost + 0.2 * thin.lost + 0.3 * rags.lost + 0.25 * crumbs.lost;
-    float old = TornCover(patches, lerp(1.8, 0.75, pow(lying, 0.4)), 0.8 + 1.3 * patchLost) * lerp(0.0, 0.5, smoothstep(0.01, 0.2, kept.x));
+    float old = TornCover(patches, lerp(1.8, 0.75 - TornStormMore * _SeaFoamFold.z, pow(lying, 0.4)), 0.8 + 1.3 * patchLost) * lerp(0.0, 0.5, smoothstep(0.01, 0.2, kept.x));
 
     float dragged = saturate(kept.y / 0.8);
     float lines = 0.5 * broad.height + 0.8 * thin.height + 0.6 * hairs.height + 0.1 * crumbs.height + 0.28 * froth;
     float linesLost = 0.25 * broad.lost + 0.45 * thin.lost + 0.3 * hairs.lost;
-    float streaks = TornCover(lines, lerp(2.0, 0.75, dragged), 0.75 + 1.3 * linesLost) * smoothstep(0.03, 0.4, kept.y) * 0.82;
+    float streaks = TornCover(lines, lerp(2.0, 0.75 - TornStormMore * _SeaFoamFold.z, dragged), 0.75 + 1.3 * linesLost) * smoothstep(0.03, 0.4, kept.y) * 0.82;
+
+    float storm = _SeaFoamFold.z, blown = 0.0;
+    [branch] if (storm > 0.0)
+    {
+        float lane = FoamStreaks(still, _SeaStreakA, _SeaStreakB), afar = smoothstep(0.25, 1.5, finest);
+        lane = lerp(lane * lane, TornLanesMean, afar);
+        float threads = 0.55 * thin.height + 0.75 * hairs.height + 0.25 * crumbs.height + 0.35 * froth;
+        blown = storm * lane * TornCover(threads, lerp(1.1, -0.6, saturate(kept.x * 1.6)), 0.8 + 1.2 * linesLost) * smoothstep(0.01, 0.15, kept.x) * 0.75;
+    }
 
     float breaking = smoothstep(0.08, 0.75, kept.w);
     float ragged = 0.45 * thin.height + 0.7 * rags.height + 0.45 * crumbs.height + 1.1 * froth;
     float raggedLost = 0.25 * thin.lost + 0.45 * rags.lost + 0.3 * crumbs.lost;
     float crest = TornCover(ragged, lerp(1.8, -1.0, breaking), 0.4 + 1.6 * raggedLost) * smoothstep(0.05, 0.3, kept.w);
 
-    float soft = 1.0 - (1.0 - old) * (1.0 - streaks);
-    half3 grey = lerp(TornGrey, TornStreak, dragged);
+    float soft = 1.0 - (1.0 - old) * (1.0 - streaks) * (1.0 - blown);
+    half3 grey = lerp(TornGrey, TornStreak, max(dragged, blown));
     color = lerp(color, grey * light, soft);
     color = lerp(color, TornWhite * light * (1.0 - 0.22 * saturate(0.4 - 0.7 * froth - 0.2 * rags.height)), crest);
     return color;
