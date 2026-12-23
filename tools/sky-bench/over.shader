@@ -12,8 +12,8 @@ Shader "Hidden/Sky Bench/Over"
 
             TEXTURE2D(_BenchSky); SAMPLER(sampler_BenchSky);
             TEXTURE2D(_CloudsOver); SAMPLER(sampler_CloudsOver);
-            static const float3 SeaStandsIn = float3(0.035, 0.075, 0.14);
-            static const float SeaHazeReach = 45000.0;
+            static const float3 SeaStandsIn = float3(0.07, 0.1, 0.13);
+            static const float SeaHazeReach = 140000.0;
 
             struct OverVaryings
             {
