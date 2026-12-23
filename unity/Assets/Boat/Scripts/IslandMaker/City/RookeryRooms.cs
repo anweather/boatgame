@@ -7,6 +7,7 @@ public sealed class RoomForm
 {
     public float x0, x1, z0, z1, y, high;
     public bool stairLeft, stair, open;
+    public Func<float, float> front;
 
     public float Middle => (x0 + x1) * 0.5f;
 }
@@ -14,7 +15,7 @@ public sealed class RoomForm
 public static class RookeryRooms
 {
     const string Black = RookeryParts.Black, Deep = RookeryParts.Deep, Bare = RookeryParts.Bare, White = RookeryParts.White, Streak = RookeryParts.Streak, Scrub = RookeryParts.Scrub, Straw = RookeryParts.Straw, Feather = RookeryParts.Feather, Yolk = RookeryParts.Yolk;
-    public const float StairWide = 0.82f, StairRun = 3.3f, Deepest = 0.95f;
+    public const float StairWide = 0.82f, StairRun = 3.75f, StairFoot = 0.75f, Deepest = 0.95f;
 
     static float U(int k, int n, int salt) => RookeryParts.U(k, n, salt);
 
@@ -69,7 +70,7 @@ public static class RookeryRooms
                 q = new Vector2(f.Middle + wide * 0.5f * Mathf.Sign(out_.x) * Mathf.Pow(Mathf.Abs(out_.x), 0.55f), spring + (f.high - spring) * Mathf.Pow(Mathf.Max(0f, out_.y), 0.7f));
             }
             q += out_ * rough;
-            return new Vector3(q.x, f.y + q.y, z);
+            return new Vector3(q.x, f.y + q.y, f.front == null ? z : Mathf.Max(z, Mathf.Min(f.front(q.x), f.z1 - 1f)));
         }
         string Of(int i, int j) => U(seed + i, j / 2, 9402) < 0.55f ? Bare : U(seed + i, j / 2, 9402) < 0.86f ? Streak : White;
         for (int i = 0; i < around; i++)
@@ -116,11 +117,11 @@ public static class RookeryRooms
         g.within = true;
         r.Begin(KitPart.Stair, Black);
         int steps = Mathf.RoundToInt(rise / 0.2f);
-        float x0 = f.stairLeft ? f.x0 - 0.15f : f.x1 - StairWide, x1 = f.stairLeft ? f.x0 + StairWide : f.x1 + 0.15f, from = f.z1 - 0.1f, run = StairRun / steps, inner = f.stairLeft ? x1 : x0;
+        float x0 = f.stairLeft ? f.x0 - 0.15f : f.x1 - StairWide, x1 = f.stairLeft ? f.x0 + StairWide : f.x1 + 0.15f, from = f.z1 - StairFoot, all = StairRun - StairFoot + 0.1f, run = all / steps, inner = f.stairLeft ? x1 : x0;
         for (int k = 0; k < steps; k++) r.Box(k % 2 == 0 ? Black : Deep, new Vector3(x0, Mathf.Max(0f, f.y + rise * (k + 1) / steps - 0.42f), from - run * (k + 1)), new Vector3(x1, f.y + rise * (k + 1) / steps, from - run * k));
-        RookeryParts.Pole(g, new Vector3(inner, f.y + 1.05f, from), new Vector3(inner, f.y + rise + 0.95f, from - StairRun), 0.035f, seed);
-        foreach (float z in new[] { from - StairRun, from - StairRun * 0.45f, from }) RookeryParts.Pole(g, new Vector3(inner, f.y + rise, z), new Vector3(inner, f.y + rise + 0.95f, z), 0.04f, seed + (int)(z * 5f));
-        RookeryParts.Pole(g, new Vector3(inner, f.y + rise + 0.92f, from), new Vector3(inner, f.y + rise + 0.92f, from - StairRun), 0.035f, seed + 3);
+        RookeryParts.Pole(g, new Vector3(inner, f.y + 1.05f + 0.28f * rise, from - 0.28f * all), new Vector3(inner, f.y + rise + 0.95f, from - all), 0.035f, seed);
+        foreach (float z in new[] { from - all, from - all * 0.45f, from }) RookeryParts.Pole(g, new Vector3(inner, f.y + rise, z), new Vector3(inner, f.y + rise + 0.95f, z), 0.04f, seed + (int)(z * 5f));
+        RookeryParts.Pole(g, new Vector3(inner, f.y + rise + 0.92f, from), new Vector3(inner, f.y + rise + 0.92f, from - all), 0.035f, seed + 3);
         r.Within = false;
         g.within = false;
     }
@@ -130,7 +131,7 @@ public static class RookeryRooms
         r.Within = true;
         int n = 0;
         var walls = list.Split('|');
-        float backFrom = f.x0 + 0.05f + (f.stair && f.stairLeft ? StairWide + 0.1f : 0f), backTo = f.x1 - 0.05f - (f.stair && !f.stairLeft ? StairWide + 0.1f : 0f);
+        float aside = StairWide + (f.y < 1f ? 0.78f : 0.1f), backFrom = f.x0 + 0.05f + (f.stair && f.stairLeft ? aside : 0f), backTo = f.x1 - 0.05f - (f.stair && !f.stairLeft ? aside : 0f);
         float gap = Pack(walls[0], backTo - backFrom);
         float x = backFrom;
         foreach (var what in walls[0].Split(' ', StringSplitOptions.RemoveEmptyEntries))
@@ -253,7 +254,12 @@ public static class RookeryRooms
         return n < 2 ? 0.1f : Mathf.Clamp((room - sum) / (n - 1), 0.02f, 0.7f);
     }
 
-    static KitRecipe New(string what, float wide, float deep, int seed) => new(RookeryLandingKit.Id, what, BuildingRole.Furniture, true, wide, deep, seed);
+    static KitRecipe New(string what, float wide, float deep, int seed)
+    {
+        var r = new KitRecipe(RookeryLandingKit.Id, what, BuildingRole.Furniture, true, wide, deep, seed);
+        r.Begin(KitPart.Plank, Scrub);
+        return r;
+    }
 
     static KitRecipe Hook(string what, int seed)
     {

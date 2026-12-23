@@ -31,6 +31,10 @@ public static class IslandHomePlaces
         ("cone-farmstead-in-the-palms", "cone", 2, 537198496, HomesKind.Farmstead),
         ("cone-hamlet", "cone", 4, 537984960, HomesKind.Hamlet),
         ("cone-village", "cone", 2, 536936352, HomesKind.Village),
+        ("cliff-farmstead", "cliff", 1, 537854096, HomesKind.Farmstead),
+        ("cliff-farmstead-in-the-pines", "cliff", 1, 538116144, HomesKind.Farmstead),
+        ("cliff-hamlet", "cliff", 1, 538640389, HomesKind.Hamlet),
+        ("cliff-village", "cliff", 1, 538509312, HomesKind.Village),
     };
 
     static readonly Dictionary<string, Lazy<HomesLaid>> laid = Shown.ToDictionary(s => s.key, s => new Lazy<HomesLaid>(() => HomesMaker.Lay(IslandHomes.Find(s.world, s.island, s.kind), s.key)));

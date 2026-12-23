@@ -73,14 +73,14 @@ public static class RookeryLandingKit
         float middle = h.wide * 0.5f, z0 = f.Z(middle, 0f) + f.thick + 0.05f;
         bool lived = RookeryRooms.Households.TryGetValue(h.household.name, out var own) || RookeryRooms.Households.TryGetValue(h.household.use, out own);
         if (!lived) own = ("bed hearth", "", "birds");
-        var low = new RoomForm { x0 = x0, x1 = x1, z0 = z0, z1 = back, y = 0f, high = tall ? (Storey - 0.05f) / 0.62f : high, stair = tall, stairLeft = U(h.seed, 12, 8901) < 0.5f, open = tall };
+        var low = new RoomForm { x0 = x0, x1 = x1, z0 = z0, z1 = back, y = 0f, high = tall ? (Storey - 0.05f) / 0.62f : high, stair = tall, stairLeft = U(h.seed, 12, 8901) < 0.5f, open = tall, front = x => f.Z(Mathf.Clamp(x, f.from, f.to), 1f) + f.thick * 0.8f };
         RookeryRooms.Cut(r, g, low, h.seed);
         RookeryRooms.Floored(r, low, RookeryParts.Burrow, 0.1f);
         RookeryRooms.Mat(r, low, h.household.standing, h.seed);
         RookeryRooms.Furnish(r, g, low, own.down, own.hooks, h.seed);
         r.Glow(SolidShape.Dome, RookeryParts.Flame, new Vector3(middle, 1.9f, (z0 + back) * 0.5f), Vector3.one * 0.35f, Quaternion.identity);
         if (!tall) return;
-        var up = new RoomForm { x0 = x0, x1 = x1, z0 = z0 + 0.12f, z1 = back, y = Storey, high = f.high - Storey - 0.05f };
+        var up = new RoomForm { x0 = x0, x1 = x1, z0 = z0 + 0.12f, z1 = back, y = Storey, high = f.high - Storey - 0.05f, front = low.front };
         RookeryRooms.Cut(r, g, up, h.seed + 5);
         float a = low.stairLeft ? x0 - 0.2f : x1 - RookeryRooms.StairWide - 0.02f, b = low.stairLeft ? x0 + RookeryRooms.StairWide + 0.02f : x1 + 0.2f;
         RookeryRooms.Floored(r, up, CityLooks.WornPlank, 0.13f, a, b, back - RookeryRooms.StairRun, back);
@@ -178,7 +178,7 @@ public static class RookeryLandingKit
         Entered(r, f, door, x0 + 1.3f, x1 - 1.3f, back - 1.35f, LeafOf(h));
     }
 
-    static void Balcony(KitRecipe r, Grown g, FrontForm f, float x0, float x1, float y, float out_, int seed)
+    public static void Balcony(KitRecipe r, Grown g, FrontForm f, float x0, float x1, float y, float out_, int seed)
     {
         r.Begin(KitPart.Decking, Scrub);
         float z1 = Mathf.Min(f.Z(x0, y), f.Z(x1, y)), mid = f.Z((x0 + x1) * 0.5f, y), z0 = mid - out_;
@@ -352,7 +352,7 @@ public static class RookeryLandingKit
         DoorSteps(r, steps, new FrontHole(h.wide * 0.5f, 0f, 1f, 2f, true), ground);
     }
 
-    static void Dome(Grown g, SettlementBuilding h, float eaves, int seed)
+    public static void Dome(Grown g, SettlementBuilding h, float eaves, int seed)
     {
         const int sides = 26, rows = 6;
         float rise = h.rise;
@@ -506,7 +506,7 @@ public static class RookeryLandingKit
         Entered(r, f, door, middle - 1.3f, middle + 1.3f, back - 1.35f, LeafOf(h), true);
     }
 
-    static void Lift(KitRecipe r, Grown g, SettlementBuilding h, Func<Vector2, float> ground)
+    public static void Lift(KitRecipe r, Grown g, SettlementBuilding h, Func<Vector2, float> ground)
     {
         var f = Front(h, 0.75f);
         f.square = 5f;
@@ -553,7 +553,7 @@ public static class RookeryLandingKit
 
     public static float LiftOut(SettlementBuilding h) => h.lean ? 5.9f : 7.1f;
 
-    static void Car(Grown g, Vector3 at, int seed)
+    public static void Car(Grown g, Vector3 at, int seed)
     {
         const int sides = 14;
         g.Tube(new[] { at, at + Vector3.up * 0.06f, at + Vector3.up * 0.5f, at + Vector3.up * 1.02f }, t => 0.62f + 0.2f * t, sides, (i, j) => (i + j) % 2 == 0 ? Scrub : CityLooks.Plait, null, false);
