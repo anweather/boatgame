@@ -18,6 +18,7 @@ public static class Program
     {
         if (args.Length > 1 && args[0] == "murmurs") return Murmurs.Render(args[1]);
         if (args.Length > 3 && args[0] == "living") return LivingScenes.Render(args[1], args[2], args[3..]);
+        if (args.Length > 2 && args[0] == "hands-and-feet") return HandsAndFeet.Render(args[1], args[2], Array.IndexOf(args, "bare") >= 0);
         if (args.Length > 1 && args[0] == "fire-sings") return FireEvenings.Render(args[1]);
         if (args.Length > 2 && args[0] == "voyage") return Voyage.Render(args);
         if (args.Length > 3 && args[0] == "places") return PlacesByEar.Render(args);

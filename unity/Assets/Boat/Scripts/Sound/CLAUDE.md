@@ -128,6 +128,28 @@ Heard as a whole: `node tools/sound/voyage.mjs` renders the voyage of twenty min
 chosen and with `-ears`, and says what is noticed first at each place beside what should be
 (`docs/design/studies/the-voyage-by-ear/`). `core/Tests.Sound/EarsTests`. No Unity has played it and nobody has heard it.
 
+**Hands, feet, oars and hulls, `-ears` (223, #1415, #1437; off by default, a part of `-all-new`, the user's ear decides):**
+under the switch `DeedSound` hands what the body does to `HandsAndFeetHeard`, and nothing of it is a kept clip: each sound
+is a short list of real pieces laid in time (`TouchLaid`), mixed as it happens (`TouchMixer`, 0.11 to 0.17 ms a step in .NET)
+into one of 26 clips that go round (`TouchSounds`; 3.4 MB, and the bank 11 MB as floats). The bank is
+`Resources/SoundParts/touch.ogg` (about 1 MB; credits in `CREDITS-touch.md` there), cut by
+`python tools/sound/touch-parts.py <root> <recordings> <out>` from `docs/research/sound/223-touch.json`, which also writes
+`TouchPieces.cs` (not by hand). One recording a ground, so all a walk's steps are one pair of feet. The rules, all plain:
+
+- `StepsHeard`: a footfall is a heel, the sole after it and the toe's push, their order, spacing and weight by speed, load,
+  fall and turn; a deck is hollow between beams, a creaking board always the same board. `StepsGait` says when a foot falls.
+- `Touches`: one rule for two things that touch (`TouchStuff`, thirteen stuffs): the squared speed and the lighter's weight
+  make it loud, weight makes it deep, the softer of the two makes it dull, a hand on it makes it short; and what hands do in
+  that rule (take, set down, haul, knot, lid, coins, carve, light, poke). A new thing is a stuff and a weight in `HeldStuffs`,
+  an old asked name a line in `HandStuffs.Asked`; never a new recipe.
+- `RowingHeard` (a stroke; `Apart`: two rowers come together over about seven strokes), `HullsHeard` (a hull on sand, rock,
+  dock or hull, told by `Boats/HullTouched`), `BodyHeard` (breath only when spent, a shiver in cold rain, a cloak in wind),
+  `WalkersHeard` (crew mates and whoever says `World/Walkers.Is`: the two nearest step by step, the rest one shuffle).
+- `TouchLevels`: how loud each. Voice groups: `Steps`, `Hands`, `Oars`, `Hulls`, `Body`, `Others`.
+
+`soundrender hands-and-feet <folder> <banks> [bare]` writes nine places three ways; the rounds and the numbers are in
+`../../../../../docs/research/sound/223.md`; `core/Tests.Sound/HandsAndFeetTests`. Nobody has judged it by ear.
+
 ## As a module (R25)
 
 - **Is:** `Boat.Sound` (R22): every sound, the voices, the sea's, the deeds', the world's, under water. Not the ears'

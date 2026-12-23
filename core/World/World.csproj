@@ -671,6 +671,17 @@
     <Compile Include="$(Game)Sound/RoomEcho.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/Stuffs.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/SurfLine.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/TouchPieces.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/StepsGait.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/HandStuffs.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/TouchLevels.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/TouchMixer.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/Touches.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/StepsHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/RowingHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/HullsHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/BodyHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/WalkersHeard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/WoodRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/WhaleRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/LegendRecipes.cs" Link="Game/%(Filename)%(Extension)" />

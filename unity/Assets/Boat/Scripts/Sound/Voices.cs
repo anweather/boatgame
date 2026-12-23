@@ -278,6 +278,8 @@ public static class Voices
         return d;
     }
 
+    public static void Changed(AudioClip clip) => data.Remove(clip);
+
     static void Place(AudioSource s, float near, float far)
     {
         if (far <= 0f)
