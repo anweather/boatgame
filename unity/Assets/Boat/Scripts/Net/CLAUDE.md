@@ -118,8 +118,8 @@ slide), the hour within 0.05 h of the host's span (the gong moves the day on at 
 since B502 those within 1 s after the joiner's own game stopped over 1.5 s (its copies not yet caught up) and those across a
 leap of either copy's world clock (a run's `MoveWorldTo`, the joiner reporting once before it hears of it), each counted; a report the joiner wrote twice is read once (B423));
 one over fails the run (exit 1), as does any printed line saying FAIL (`reports.failing`, B386: a pennant's FAIL
-once exited 0), as does an exception of ours in either copy's log (`reports.events`, by the errors guard's `exceptions`; #1370). A mode it does not know stops it before any game starts, naming the modes (#1371: a mistyped one once ran the tiller test and passed). A mode whose own step has no verdict yet (pull, city, citysail, land, spar, lash, standins, rest, breeze, tie, games) ends on a line saying it is not judged (`reports.notJudged`, #1368). Before T55 it passed whenever both wrote a report. Each copy writes its report every real second and, while the game is hurried, at every half second of the shared clock (B350; unhurried, a joiner's first frame after taking the host's clock would report its players not yet placed); since T160 a report names another machine's player only once it is placed (`NetSailor.Placed`: before its first `LateUpdate` its eyes stood at the world's middle, and the joiner's first report had the host 14 to 25 m from where the host was, failing `net.mjs` in its first seconds): hurried at 6 to 7 times, a report a real second left the host's rows 6 to 7 game seconds apart, and the raft rolling and yawing in a swell between two of them, taken as a straight line, stood 2.25 m and 11.4 degrees off the joiner's, though the two copies at the same moment were within 1.23 m. It passes `-aboard` for the modes that begin aboard, copies the save folder and the settings aside
-before and puts them back after, and takes the graphics lock. `stopGames`
+once exited 0), as does an exception of ours in either copy's log (`reports.events`, by the errors guard's `exceptions`; #1370). A mode it does not know stops it before any game starts, naming the modes (#1371: a mistyped one once ran the tiller test and passed). Each mode's own step is judged too ("Each mode's verdict", below). Before T55 it passed whenever both wrote a report. Each copy writes its report every real second and, while the game is hurried, at every half second of the shared clock (B350; unhurried, a joiner's first frame after taking the host's clock would report its players not yet placed); since T160 a report names another machine's player only once it is placed (`NetSailor.Placed`: before its first `LateUpdate` its eyes stood at the world's middle, and the joiner's first report had the host 14 to 25 m from where the host was, failing `net.mjs` in its first seconds): hurried at 6 to 7 times, a report a real second left the host's rows 6 to 7 game seconds apart, and the raft rolling and yawing in a swell between two of them, taken as a straight line, stood 2.25 m and 11.4 degrees off the joiner's, though the two copies at the same moment were within 1.23 m. It passes `-aboard` for the modes that begin aboard, gives each copy a save folder and settings of its
+own (T73, never the player's), and takes the graphics lock. `stopGames`
 stops only this clone's build, by its path, never another clone's.
 
 - `--raft-log` (B386): each copy also writes the raft's place at every network tick, with its frame, the shared clock and
@@ -135,13 +135,13 @@ stops only this clone's build, by its path, never another clone's.
   the raft in one place, and who won the race on each machine; the loser saves
   a picture of the winner carrying (`watching-the-other-carry.png` in its film
   folder).
-- `breeze` (170), `gust` (120), `washup` (140), `glass` (130): `../Land/CLAUDE.md`.
+- `breeze` (170), `gust` (120), `washup` (220), `glass` (130): `../Land/CLAUDE.md`.
 - `save` (50): `../Play/CLAUDE.md`.
 - `flax` (90), `sail` (100): `../Land/CLAUDE.md`.
 - `warp` (60, `online`): both begin wrecked on the starting island, as a
   played game does, and the host skips ahead to the village and hurries time
   on (the joiner should come with it and keep its hour).
-- `online` alone (45): two players meeting through Relay by a join code, and the voices
+- `online` alone (60): two players meeting through Relay by a join code, and the voices
   tried (a recording played into the host's, the joiner's level heard).
 - `jump` (70): the host lays the raft alongside the dock's head and ties it;
   the joiner jumps onto the dock and back (`Net/Runs/NetJumpTest`). Prints where the
@@ -284,13 +284,13 @@ stops only this clone's build, by its path, never another clone's.
 - `skips` (130, B336): the host takes each of the Debug page's places in turn, 12 s apart, and says how far the joiner
   is from it after each and the boat each is aboard (`Net/Runs/NetSkipsTest`, which adds itself on `-net-test-skips`); the
   forest island and the crossing take the crew aboard the canoe with the host: a crew member's machine follows a jump onto the boat the host is aboard (`Castaway.Follow`, `FollowTheHost`: it waits up to `FollowWaits`, 1.5 s, for the host's deck to come over), not always onto the raft.
-- `version` (30, B336): the joiner says it is another version (`-net-version 0.0.0-older`); the host refuses it with a
+- `version` (60, B336): the joiner says it is another version (`-net-version 0.0.0-older`); the host refuses it with a
   line naming both versions (`NetVersion`, the version sent in the connection's data: `NetSession.GameVersion`,
   `Application.version` unless `-net-version` names another), and both log it as a NET STATUS line. The two never play
   together, so the raft compare is not judged; the run fails unless the host said it refused the older friend, the joiner's
   status names both versions, and no report on either copy shows two players (`reports.version`, #1367: judged by the
   compare, it could pass only when the refusal was broken).
-- `switches` (60, T49; the `switches` guard): the host lays the raft 600 m off the village's dock and both board it; the
+- `switches` (120, T49; the `switches` guard): the host lays the raft 600 m off the village's dock and both board it; the
   joiner lashes the autopilot peg, strikes the gong, makes an offering at the storm shrine, touches the calm stone and
   lets the peg go, six seconds apart (`Net/Runs/NetSwitchesTest`, by `WorldSwitch.Work` and `BoatHelm.AskPeg`, as a hand does).
   Prints whether the host had the peg lashed and how near it held its heading, how often each machine heard each
@@ -434,9 +434,9 @@ stops only this clone's build, by its path, never another clone's.
 - Other modes: `pull`, `edge`, `tie`; `knock`, `hands`, `fly` (`../Play/CLAUDE.md`); `ashore`, `sandhands`, `haul`,
   `canoe`, `washupfar` (`../Land/CLAUDE.md`); `meteor`, `rogue`, `lightning`, `iceberg` (`../Meteor/CLAUDE.md`);
   `icelate` (W27); `standins` (`../Boats/CLAUDE.md`); `valley` (`../ValleyChem/CLAUDE.md`); `citysail`
-  (`../City/CLAUDE.md`). `tools/make/net.mjs`'s own top line names every mode.
+  (`../City/CLAUDE.md`). `tools/make/net.mjs` run with no folder names every mode.
 - **Each mode's verdict (#1368, #1369):** every mode fails when its step did not happen or the two copies disagree past
-  a stated limit: a row in `net.mjs`'s `verdicts` (a function of `reports.mjs`: `KnockMost`, `SparRounds`, `LashMost`,
+  a stated limit: a row in `net.mjs`'s `verdicts` (a function of `reports.mjs`: `KnockHelpedWithin`, `SparRounds`, `LashMost`,
   `RestMost`, `BreezeMost`, `TieGive`, `LandMost`, `GamesSteps`, `handsRun`), or a block of its own in `net.mjs` and its
   name in `judgedInline` (the plain tiller run is judged by the raft compare alone, `leave` by the joiner's own save and
   its clock's jump). A mode in neither is refused before any game starts, and `make/net-verdicts.test.mjs` fails on it.

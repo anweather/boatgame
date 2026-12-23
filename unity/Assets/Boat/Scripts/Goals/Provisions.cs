@@ -24,7 +24,7 @@ public sealed class Provisions
 
     public void Stow(string good, int count) => stores.Add(good, count);
 
-    public int Eat(int mouths)
+    public int Eat(int mouths, float iceKg = 0f)
     {
         var foods = new List<string>();
         foreach (var g in stores.goods.Keys)
@@ -38,7 +38,7 @@ public sealed class Provisions
             hungry -= ate;
         }
         foreach (var g in new List<string>(stores.goods.Keys))
-            if (Goods.Spoils(g)) stores.Take(g, stores.Has(g) - Goods.LeftAfterADay(stores.Has(g), Goods.KeepsMinutes(g, false)));
+            if (Goods.Spoils(g)) stores.Take(g, stores.Has(g) - LeftAfterADay(g, ref iceKg));
         if (hungry > 0)
         {
             daysShort++;
@@ -52,6 +52,15 @@ public sealed class Provisions
             strengthMilli = System.Math.Min(Whole, strengthMilli + RecoversADayMilli);
         }
         return System.Math.Max(0, hungry);
+    }
+
+    int LeftAfterADay(string good, ref float iceKg)
+    {
+        int count = stores.Has(good);
+        float keeps = Goods.KeepsMinutes(good, false), needs = Goods.Of(good).kg * IceKeeps.IcePerKg;
+        int iced = Goods.Food(good) ? System.Math.Min(count, (int)(iceKg / needs)) : 0;
+        iceKg -= iced * needs;
+        return Goods.LeftAfterADay(iced, keeps * IceKeeps.Times) + Goods.LeftAfterADay(count - iced, keeps);
     }
 
     static int EatenFirst(string x, string y)

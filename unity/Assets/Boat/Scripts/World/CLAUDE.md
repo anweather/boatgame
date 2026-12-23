@@ -19,7 +19,8 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   a relative include); `Shaders/ValleyCells.hlsl` (I26b: the valley isle's cells as `Land.shader` and `Grass.shader` draw
   them, from what `GroundCells` sets; nothing where they are 0 or none are set); `Shaders/FireLight.hlsl` (X32, `FireLights`: up
   to `Slots` (8) fires' light on the ground, its grass and the smoke); `Shaders/GroundShade.hlsl` (X46, `GroundShade`: the
-  screen's ambient occlusion on the ground's and the grass's sky light). **Tests:** `core/Tests.World/` (`SeededTests`, `UnityMathTests`, `CostTests`, `WarmthTests`, `IceMeltTests`, `FireHeatTests`, `HomePlaceTests`, `SharedRolesTests` (who a machine plays as, #1385), the save folder, stand-ins, levels, doors); its Unity tests in `Tests/`, its own test assembly `Boat.World.Tests` (R26): `ClockAsksTests`, `SettingsTests`.
+  screen's ambient occlusion on the ground's and the grass's sky light); `Shaders/EffectClock.hlsl` (X49: the effects' clock,
+  wrapped before it becomes a float); `Shaders/SkyOpen.hlsl` (#1536: how open the ground is to the sky). **Tests:** `core/Tests.World/` (`SeededTests`, `UnityMathTests`, `CostTests`, `WarmthTests`, `IceMeltTests`, `FireHeatTests`, `HomePlaceTests`, `SharedRolesTests` (who a machine plays as, #1385), the save folder, stand-ins, levels, doors); its Unity tests in `Tests/`, its own test assembly `Boat.World.Tests` (R26): `ClockAsksTests`, `SettingsTests`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run` (a world change picks most projects), the lint, `node
   tools/make/compile.mjs`; the quick scripted run (`node tools/check/tour.mjs quick`) when the clock, the hash or the wrap moves.
 - **The command line (`CommandLine`, R43):** the one place the game reads it (`CommandLine.Given`, `CommandLine.Has`), and the
@@ -64,11 +65,21 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   (a game minute is `1.0 / 1440`); `body.After(wear, gameDays)` wears it in one sum while the wear stays the same, and many
   small steps add up to it. `Life(wear)` is the game days left, `Mass` in kg, `Surface` its open faces,
   `MeltwaterLitres(after)` and `MeltwaterPerSecond(wear)` what runs off (a kilogram a litre). The study's worked examples
-  are its tests (`core/Tests.World/IceMeltTests.cs`): a bare metre block at home lasts about an hour of play. Nothing reads
-  it yet (W24, ice as cargo; W07, the wall growing back, takes its flow from the study's section 4).
+  are its tests (`core/Tests.World/IceMeltTests.cs`): a bare metre block at home lasts about an hour of play. Read
+  by the ice handled as cargo (below).
+- **Ice as cargo (W24, D57), its plain half; nothing in play calls it yet:** `IceLump` is ice as it is handled (a block in the
+  hands, 0.3 m and 25 kg, `HandSide`; or a stack): the body as laid and its wear as a double, so a frame's wear is never lost
+  (keep it so: a float on a 4 m stack drops it). `IceStack` is what one bay holds (`IceBay`: where, its room, below deck or not, whether it
+  drains to the bilge): `Add` and `Take` blocks (the mass kept, one stack twice as wide as high), `Pack` and `Unpack` straw (a
+  bale 0.2 m³, 10 kg) or sawdust (a sack 0.1 m³, 20 kg), `Cover` with a cloth, `Step(weather, seconds)` the litres melted.
+  `Packing` is worked out: straw and sawdust count only with enough of it (`Needs`) under a deck or a cover. `IceWeather` is the
+  place, home's hour, cloud, ground and height handed to a step. `IceSigns` reads the signs off the ice: `Rounding` 0..1, `Of` (still, drips,
+  trickles, runs), `PuddleRadius`. `IceKeeps` is fish on ice (a quarter of the pace, half the fish's weight of ice). `IceSaved` and
+  `IceTakenSaved` are its records in the save. Tests: `core/Tests.World/IceStackTests.cs`. The rest: `../Ice/` (gathering),
+  `../BoatPlan/Stowage.cs`, `../Boats/IceAboard.cs`, `../Goals/IceTrade.cs`.
 - **The fire's shared sums:** `FireHeat` (X36, X41: a heat 0..1 as a colour and a brightness; `Light` the linear light a
-  glow is judged on), `FlameLife` (X34: a flame born whole and only shrinking as it rises), `FireOption` (X40: `-fire
-  a|b|c|d|e`, B the baked flipbook the default since X38), `FireLights` (X32: the slots of `FireLight.hlsl`), `FireLooks`.
+  glow is judged on), `FlameLife` (X34: a flame born whole and only shrinking as it rises), `FireOption` (the
+  game's one fire, X40's B, the baked flipbook; the others and `-fire` went with R39), `FireLights` (X32: the slots of `FireLight.hlsl`), `FireLooks`.
 - **The ground's shade (`GroundShade`, X46):** on by default, the occlusion radius 0.8 m; `-no-ground-shade` leaves it
   off to measure it.
 - **A mesh's main-memory copy (`MeshCopies`, X50, experiment #1278):** `LetGo(root, kept)` lets go (`Mesh.UploadMeshData(true)`) of every mesh on a `MeshFilter` under the root that no `MeshCollider` under it uses, none in `kept` and none marked `Rewritten` (a mesh a script writes again, as the city's window panes); a let-go mesh can be drawn and its counts read, but not its vertices, nor be baked for a collider or combined. Called when an island is raised (`Islands.Later`, its steps' `Solids` kept) and when a great city is laid (`CityScene.Done`, `CopiesLetGo`).

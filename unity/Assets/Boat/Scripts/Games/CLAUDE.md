@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Games` (R17): the games' rules as plain C#. Not the game post or the hands that play (the game's).
 - **Faces:** `GameBoard` (what a game's board shows). **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none. **Tests:** `core/Tests.Games/` (16 files). **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Games/`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`. The rest of this file is its detail and its gotchas.
 
 The rules of the mini games the owner chose (the village set and the fireside games), plain C# built in the core

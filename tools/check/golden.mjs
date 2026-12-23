@@ -7,6 +7,7 @@ import * as editor from '../lib/editor.mjs';
 import { root, here } from '../lib/machine.mjs';
 import { readViews } from '../lib/views.mjs';
 import { takeViews, notTaken } from '../views/views.mjs';
+import { onExit } from '../lib/steps.mjs';
 
 const usage = `node tools/check/golden.mjs take [folder] [--editor] [--only a,b] [--tamper fog|palm] [--game <arg>]
     takes every view (default folder unity/Builds/golden/take), small JPEGs, from the build (node tools/make/build.mjs first;
@@ -161,6 +162,7 @@ export function sayResult(r) {
 }
 
 async function main() {
+  onExit('golden.mjs', 'check');
   const args = process.argv.slice(2);
   const what = args[0];
   if (!what || args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(what ? 0 : 1); }

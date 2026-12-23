@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace></RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../World/World.csproj" />
+    <Compile Include="../../SoundRender/Track.cs" Link="Shared/Track.cs" />
+    <Compile Include="../E1339/Heard.cs" Link="Shared/Heard.cs" />
+  </ItemGroup>
+</Project>

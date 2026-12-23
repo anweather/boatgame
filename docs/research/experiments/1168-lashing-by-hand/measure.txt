@@ -1,0 +1,20 @@
+H02 the swell 1.29 m crest to trough, 101 m long (8.0 s), from 91 degrees
+Two canoes 1.20 m apart, 2 beams, each beam 800 at full strength (LashPlan.Strength, eight turns); a lashing of n turns holds n/8 of that. Each point of sail: 30 s to settle, then 180 s sailed with the heading held, the sail set; the load is CoreBoat's (the joined hull's weight and the water on it, as BoatLashing bends a beam).
+Per row: the most load on a beam over the run, the load it is over 1% of the time, then the fewest turns to hold the most (strain under 100%), to stay out of red (under 80%) and out of amber (under 60%), and the time 4 of 8 turns (a sloppy lashing) would spend in amber.
+
+wind 0 close-hauled    0.1 m/s: the beam's load at most    347 ( 43% of full), 1% of the time over    341, under  315; turns to hold 4, out of red 5, out of amber 6; 4 turns in amber 100.0% of the time
+wind 0 a beam reach    0.1 m/s: the beam's load at most    349 ( 44% of full), 1% of the time over    342, under  317; turns to hold 4, out of red 5, out of amber 6; 4 turns in amber 100.0% of the time
+wind 0 a broad reach   0.1 m/s: the beam's load at most    347 ( 43% of full), 1% of the time over    342, under  315; turns to hold 4, out of red 5, out of amber 6; 4 turns in amber 100.0% of the time
+wind 0 running         0.1 m/s: the beam's load at most    349 ( 44% of full), 1% of the time over    344, under  314; turns to hold 4, out of red 5, out of amber 6; 4 turns in amber 100.0% of the time
+wind 3 close-hauled    5.0 m/s: the beam's load at most    492 ( 62% of full), 1% of the time over    480, under  335; turns to hold 5, out of red 7, out of amber 9; 4 turns in amber 100.0% of the time
+wind 3 a beam reach    5.3 m/s: the beam's load at most    581 ( 73% of full), 1% of the time over    556, under  209; turns to hold 6, out of red 8, out of amber 9; 4 turns in amber 98.2% of the time
+wind 3 a broad reach   1.3 m/s: the beam's load at most    468 ( 59% of full), 1% of the time over    399, under  194; turns to hold 5, out of red 6, out of amber 8; 4 turns in amber 95.0% of the time
+wind 3 running         1.5 m/s: the beam's load at most    523 ( 65% of full), 1% of the time over    498, under  283; turns to hold 6, out of red 7, out of amber 9; 4 turns in amber 99.7% of the time
+wind 5 close-hauled    2.1 m/s: the beam's load at most    426 ( 53% of full), 1% of the time over    406, under  118; turns to hold 5, out of red 6, out of amber 8; 4 turns in amber 90.0% of the time
+wind 5 a beam reach    3.1 m/s: the beam's load at most    413 ( 52% of full), 1% of the time over    406, under  138; turns to hold 5, out of red 6, out of amber 7; 4 turns in amber 94.1% of the time
+wind 5 a broad reach   2.0 m/s: the beam's load at most    434 ( 54% of full), 1% of the time over    411, under  177; turns to hold 5, out of red 6, out of amber 8; 4 turns in amber 93.2% of the time
+wind 5 running         3.6 m/s: the beam's load at most    464 ( 58% of full), 1% of the time over    437, under  285; turns to hold 5, out of red 6, out of amber 8; 4 turns in amber 100.0% of the time
+wind 7 close-hauled    4.7 m/s: the beam's load at most    722 ( 90% of full), 1% of the time over    490, under   87; turns to hold 8, out of red 9, out of amber 9; 4 turns in amber 94.5% of the time
+wind 7 a beam reach    4.1 m/s: the beam's load at most    458 ( 57% of full), 1% of the time over    421, under   79; turns to hold 5, out of red 6, out of amber 8; 4 turns in amber 84.5% of the time
+wind 7 a broad reach   3.0 m/s: the beam's load at most    433 ( 54% of full), 1% of the time over    422, under  160; turns to hold 5, out of red 6, out of amber 8; 4 turns in amber 91.5% of the time
+wind 7 running         4.6 m/s: the beam's load at most    424 ( 53% of full), 1% of the time over    415, under   83; turns to hold 5, out of red 6, out of amber 8; 4 turns in amber 75.0% of the time

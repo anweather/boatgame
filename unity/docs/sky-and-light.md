@@ -268,6 +268,14 @@ shaders in each one's `Shaders/`. The day and the night: D15,
   middle (night, dusk with a bolt, day; unlit beside each), and under a great storm's heart a flash 2.5 km
   off (night, day, looking up, a bolt, looking away; unlit). A view's weather holds a flash with
   `flash=<km>@<bearing>` (`bolt=` strikes the sea; `flash=off` holds none), `Lightning.Held`.
+- **A forked bolt (experiment #1533, off by default):** `-bolt-forked` (`BoltShape`, plain, in the core,
+  `Sky/Tests/BoltShapeTests.cs`). A strike's bolt, the storm's and a charm's, is drawn as a main channel of 40 points
+  bent in long legs and kinked short (`Bend`, `Kink`), with three to six side branches. The branches leave it in its
+  upper two thirds, reach down and aside, stop in the air, are shorter lower down, and are a third to a half as bright
+  and as wide. `Lightning` draws them in six more lines beside the bolt's (same material). The branches are lit in
+  the first stroke only; a held flash keeps them lit. Off, the bolt is the one line of 18 points wandering sideways,
+  as before. Views `tools/views/sky/e1533-forked-bolt-views.txt`, with `--game -bolt-forked`;
+  `docs/research/experiments/1533-forked-bolt/`.
 - **A cloud's density (`SkyCommon.hlsl`, `Density`),** after Guerrilla's Nubis (2017, 2022): a cloud is an envelope
   that noise only carves the outside of.
   - Where clouds stand is a flat field, the footprints: round cells a few kilometres across (3 km, in groups), cut by
@@ -406,7 +414,7 @@ with the rest of the weather where the camera is (`HereFollows`). A storm's grou
 so from its heart the low deck ends 15 to 20 degrees up and the fair sky beyond showed under it. Now:
 
 - **No blue:** the clear air behind the clouds goes to the fog's colour (full by murk 0.6,
-  `MurkShieldFull` in `Sky.shader`): the storm's high shield over all, so gaps in the deck show grey and the
+  `MurkShieldFull` in `SkyCommon.hlsl`): the storm's high shield over all, so gaps in the deck show grey and the
   sun's disc is hidden.
 - **No fair clouds:** the sun on every cloud is cut by `MurkSun` (0.9) and the sky's light on them by
   `MurkSkyLight` (0.3) (`SkyCommon.hlsl`, `Clouds`): far cumulus and the towers' sides are dull grey, not
@@ -630,8 +638,8 @@ overhead). Where it is on:
 
 ## The air (B166)
 
-**Where the air's sums live (R15):** in the air's own module (`air` in `tools/work/modules.txt`, using only the world and
-the islands' plan; its core tests `core/Tests.Air`): `Air.cs`, `FarHaze.cs`, `Atmosphere.cs` and `AtmosphereTables.cs`,
+**Where the air's sums live (R15):** in the air's own module (`air` in `tools/work/modules.txt`, using only the
+world; its core tests `core/Tests.Air`): `Air.cs`, `FarHaze.cs`, `Atmosphere.cs` and `AtmosphereTables.cs`,
 `AirShown.cs` and `CloudShadowsShown.cs` (the one writer of each of their globals), `Air.hlsl` and `CloudShadow.hlsl`. The
 sky makes the air and the far view writes it, each using the air's module; the far view asks the sky for nothing.
 
@@ -808,7 +816,7 @@ where the camera is (`Sky.SeeHere`, `Fog.SeeFar`; `weather-and-storms.md`):
   vertical columns over the sea, 9 to 14 degrees apart, a column spread of 9.6 of 255 (the user's "blurry vertical
   lines scanning across"); now the wall close round the eye stands WallHigh all round and thins by height alone.
   Seen from kilometres off it stands taller (B111, `FogWallLook.Tall`: as it stood within 800 m, 2.5 times it from 3 km)
-  and its foot sits on the curved sea (`WorldShapes.Drop`), so from 3 km a soft-topped grey bank lies along the line
+  and its foot sits on the curved sea (`IWorldShape.Drop`), so from 3 km a soft-topped grey bank lies along the line
   with the sea and the far isles behind it lost in it; at 1 km and 300 m it fills more of the line, at its edge it is
   a grey wall and inside it the fog's own look (B66). It moves as the fog's edge does: it is drawn where `Fog.At`
   says the fog is. `measure/weather/fog.mjs bank <folder>`: the series, 3 km, 1 km, 300 m off, at the edge and inside.
@@ -904,9 +912,8 @@ recompile (blocky clouds, the sea without its sky): run it again.
   horizon and 2, 5 and 10 up, the second morning, looking away, under the
   field itself, and two at noon; and (B70) a sky full of cloud (`full-*`:
   the damp air's cumulus all round, the field above and toward the sun, a
-  high veil and cirrus) at 2 below, 2, 5 and 10 up. sky.mjs leaves Play
-  mode running unless given `--stop`: stop it before a bench, or the bench
-  is slowed.
+  high veil and cirrus) at 2 below, 2, 5 and 10 up. Play mode left running
+  by `--keep` slows a bench: stop it first.
 - Clouds that jump (B129): film a still view with the clock stepped one
   physics step a frame, every frame, and measure the change from frame to
   frame over the sky, the worst 24-pixel patch of a 480 by 270 picture
@@ -965,7 +972,7 @@ sums in `Scripts/Ice/IceWall.cs` (`core/Tests.Ice/IceWallTests.cs`), drawn by `I
   reach, `Sky.SeeHere`): at the foot 450 m when it lies thick and 9 km when thin, coming and going over quarter hours
   along it (`IceWall.Thick`, from the seed and the world's clock). Drifting ice and calving are W05.
 - **Drawn:** a strip 64 km long round the eye's longitude, made again after 4 km along it, while the eye is within 50 km
-  (`IceWall.SeenFrom`), a column every 5 m within 8 km of its middle and every 20 m beyond (`IceWall.ColumnX`). Round two
+  (`IceWall.SeenFrom`), a column every 2.5 m (5 before round seven) within 8 km of its middle and every 20 m beyond (`IceWall.ColumnX`). Round two
   (after the Ross Ice Shelf's front and Hubbard Glacier's face): the face is broken into seracs, blocks 7 to 130 m wide
   (`IceWall.PieceAt`) each with its own height, tilt, lean (some overhang), bulk and faceted face, a few peaked; about
   half the joins between them are crevasses 5 to 25 m wide and 20 to 120 m deep that cut the top down too; the top edge
@@ -983,8 +990,8 @@ sums in `Scripts/Ice/IceWall.cs` (`core/Tests.Ice/IceWallTests.cs`), drawn by `I
 - **Pictures:** `node tools/views/water.mjs <folder> 2 14 tools/views/far/ice-wall-r2-views.txt` (10 and 2 km off, its
   foot, close along its face and at its notch, from 400 m up, its mist from 10, 4 and 2 km, dawn, night); round one's
   `ice-wall-views.txt` also stands.
-- **Not yet:** the frame rate there on a build (the strip is about 90,000 vertices, the brash 28,000); the colder light (only the sea and the
-  mist cool); the dangers of going near (falling ice, cold water) and the floating ice: W05.
+- **Not yet:** the colder light (only the sea and the mist cool) and cold water's danger; the falling and the floating ice
+  came in with W05 (below).
 
 
 ### The ice wall, round three (W03)
@@ -1220,7 +1227,7 @@ sums in `Scripts/Ice/IceWall.cs` (`core/Tests.Ice/IceWallTests.cs`), drawn by `I
   (`IceBreaks.Text`, `Read`; the save's `ice`, version 26). One who joins later gets them from the host (W27, below).
 - **Drawn** (`IceWallDrawn.Bites`): every 2 s the columns whose dent moved more than 0.1 m are placed again, their
   normals and shelter made again; the face rows pushed back, the rows behind kept behind the new face. The fresh face
-  of a bite is blue as a calving's (`_IceBites`, `IceWall.shader`) and the surge at its foot drawn only where the bite is
+  of a bite is blue as a calving's (`_IceBites`, `IceWall.hlsl`) and the surge at its foot drawn only where the bite is
   shallow (`IceSurge.shader`). The wall's solid within 1.5 km is made again when a dent moved, baked on a worker
   (`Physics.BakeMesh`) and swapped in when done, so a boat sails into the bite. The drifting ice is made again when the
   broken ice changes (`IceBreaks.Changes`).

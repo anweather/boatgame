@@ -2,12 +2,12 @@
 
 What a boat is, as plain C# (R20): the design, the hull's shape and sums (`HullPlan`, `HullShape`, `HullWater` and its tuning `HullWaterParameters`, `Fin`,
 `BoatWeight`), the ship's plan, the lashings, the own rafts' places, the grips, the pole held in a hand (`HeldPole`), the sail's cloth (`SailCloth`), the strained parts' warnings (`StrainSign`: the mast's creak from 0.55 of its strength, a lashed beam's bend and creak from half, and the strain sent between machines as a byte, B493, B494), the boat's
-network face (`ISharedBoat`), its body (`IBody`) and the boat workbench's plan (`BoatWorkbenchPlan`, C179). It is not the boats in play (`Scripts/Boats/`, still the game's).
+network face (`ISharedBoat`), its body (`IBody`) and the boat workbench's plan (`BoatWorkbenchPlan`, C179). It is not the boats in play (`Scripts/Boats/`, `Boat.Boats`).
 
 - **Faces:** `ISharedBoat` (what the network sends of a boat), `IBody`; the land handles boats through its own face.
-- **May reference:** `Boat.World`, `Boat.LandPlan`. Not the sea (R29): `HullWater` asks the hull's water contract,
+- **May reference:** `Boat.World`, the one its `.asmdef` names; by its row the land plan, sky, air and far view too. Not the sea (R29): `HullWater` asks the hull's water contract,
   `IWaterSurface` and `IBreakingWater` (`Scripts/World/WaterFaces.cs`), which the sea answers and a test makes.
-- **Shaders:** none. **Tests:** in `core/Tests.Boats/` (the boats' project, R21 to come: `HullWaterTests`, `HullWaterContractTests`, `ShipPlanTests`, ...).
+- **Shaders:** none. **Tests:** in `core/Tests.Boats/` (the boats' project: `HullWaterTests`, `HullWaterContractTests`, `ShipPlanTests`, ...).
 - **Prove a change:** `picked.mjs --run` (it picks the boats' and the ship's projects; `--long` for the ship's sailing), the
   lint, `compile.mjs`, the quick scripted run's hash (the boats' sailing).
 - **Gotchas:** the ship's `Beam` constant is `Breadth`; the plans are sums with no Unity object: a component only calls them.
@@ -20,4 +20,7 @@ network face (`ISharedBoat`), its body (`IBody`) and the boat workbench's plan (
   outrigger's, is solid and never fills (pressed under it holds the canoe up, lifted its weight holds it down, D9);
   `Longship` draws a metre, so it cannot cross the shallows a canoe can. `MastArm` is how high over the mast's foot the
   sail pushes (m). Why the raft slips through the water: D4.
+- **The stowage (`Stowage.Of(design)`, W24):** the bays ice is stowed in: the ship's on her lower deck (3.2 x 1.6 x 1.5 m between two
+  rowing places) and her main deck, an open boat's bottom, the raft's logs; a float has none. `core/Tests.Boats/IceAboardTests.cs` holds them
+  clear of her masts, stores and ways, and each boat afloat with them full.
 - **Doc:** `../Boats/CLAUDE.md`.

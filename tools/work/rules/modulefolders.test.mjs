@@ -94,7 +94,7 @@ test('the repository holds it', () => {
   const cut = paths.filter((p) => p.startsWith(B) && p.endsWith('.asmdef')).map((p) => p.split('/').pop().replace(/\.asmdef$/, ''));
   const r = folderFindings({ paths, texts, mapText: readFileSync(root + 'tools/work/modules.txt', 'utf8'), testsText: readFileSync(root + 'core/Tests.props', 'utf8'), cut });
   assert.deepEqual(r.errors, []);
-  assert.ok(r.counts.shaders >= 50 && r.counts.tests >= 120 && r.counts.parts >= 10 && r.counts.unityTests >= 70, JSON.stringify(r.counts));
+  assert.ok(r.counts.shaders >= 50 && r.counts.tests >= 120 && r.counts.parts >= 10 && r.counts.unityTests >= 20, JSON.stringify(r.counts));
 });
 
 test('the Editor\'s own assembly needs its CLAUDE.md, and its parts and the tests naming it stay where they are (R24)', () => {

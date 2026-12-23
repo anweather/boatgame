@@ -21,8 +21,7 @@ public class OarsMakeWayTests
         _ => BoatDesign.Ship,
     };
 
-    [Test]
-    [Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void EveryBoatRowedStraightIntoTheWindMakesHerFloorUpToAStrongWindAndNoneIntoAGale()
     {
         var runs = Before.SelectMany(b => Enumerable.Range(0, 6).Select(w => (b.boat, w, was: b.knots[w])))
@@ -41,8 +40,7 @@ public class OarsMakeWayTests
         }
     }
 
-    [Test]
-    [Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void InAGaleSheStillTurnsAndMakesWayAcrossAndBeforeIt()
     {
         var runs = QuickRun.AllOared.SelectMany(o => new[] { 90f, 180f }.Select(off => (o, off)))

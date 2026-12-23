@@ -15,6 +15,7 @@
     <BoatModule Include="far" Why="ice's IceBrash.cs uses Reach.cs" />
     <BoatModule Include="sky" Why="planfaces's PlanFacesFilled.cs uses SkyFaces.cs" />
     <BoatModule Include="planfaces" Why="far's IslandsSeen.cs uses PlanFacesFilled.cs" />
+    <BoatModule Include="boatplan" Why="the test file CharmShelfPlaceTests.cs lays the cabin's shelf in the ship's plan (ShipPlan.cs)" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Chemistry/Chemistry.csproj" />

@@ -7,6 +7,7 @@
   "ocean waves rendering GDC", "Gerstner waves ocean shader"), and it walks through the whole Tessendorf FFT ocean
   that Sea of Thieves, Black Flag and Atlas use, with the result on screen. The Sea of Thieves GDC talk (y9BOz2dFZzs,
   58k) is a re-upload on a small channel; left for a later run.
+- **Tags:** waves, foam-and-spray, sea-light
 
 ## What it teaches
 

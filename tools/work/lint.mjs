@@ -23,12 +23,24 @@ import { check as chemistryFindings, piece as chemistryPiece } from '../make/che
 import { check as valleyIsleFindings, folder as valleyIsleFolder } from '../make/valley-isle.mjs';
 import { developBranch, developTip, retiredBranches } from '../lib/branches.mjs';
 import { retiredFindings } from './rules/branchnames.mjs';
+import { structureFindings, readSettings as readStructure, Unlisted as structureUnlisted, lineCount, placedTests } from './rules/structure.mjs';
+import { readTests as readTestRows, testsProps } from '../lib/testprojects.mjs';
+import { modeFor, branchOf, split as splitFindings, readKnown, knownText as structureKnownText, readOwed, owedFindings } from '../lib/prototype.mjs';
+import { readList as readSwitchList } from './rules/switches.mjs';
+import { coreFiles, ProjectFile as coreProjectFile } from './core-share.mjs';
 import { measure as coreShares, readKept as readCoreShares, shareFindings as coreShareFindings, KeptFile as coreShareFile } from './core-share.mjs';
 
 export { blanked };
 
-const usage = `node tools/work/lint.mjs [--base <commit>] [--warnings] [--staged] [--globals]
-The code's rules (CLAUDE.md). A line that breaks one is a warning where it was already in the code and an
+export const StructureFile = 'tools/work/structure.txt';
+export const StructureKnownFile = 'tools/work/structure-known.txt';
+export const OwedFile = 'tools/work/prototypes.txt';
+export const NotPrototypesFile = 'tools/work/prototypes-known.txt';
+
+const usage = `node tools/work/lint.mjs [--base <commit>] [--warnings] [--staged] [--globals] [--full|--prototype] [--structure-known]
+The code's rules (CLAUDE.md). On a prototype line (a look/ branch, docs/work/prototype-mode.md) it runs in prototype
+mode by itself and says so in its first line: the structure rules are counted warnings, every other rule stays an error;
+--full runs the full lint on any branch (tools/work/merge.mjs always does), --prototype prototype mode. A line that breaks one is a warning where it was already in the code and an
 error, failing the run, where it is new or changed: in the working copy since the base (default: where the
 branch left origin/develop), or with --staged in what is about to be committed (since HEAD).
   --warnings   list every warning, not only how many each file has
@@ -85,6 +97,16 @@ Rules:
   vendored     the spell chemistry's piece (packages/com.anweather.chemistry-core, D41) is read only: its files are those
                the last sync took from the 5e game, and the game's chemistry rules are the 5e ones with only the game's own
                added (tools/make/chemistry.mjs check); its code is not the game's, so the other rules skip it
+  structure    (#1542, tools/work/rules/structure.mjs, settings in tools/work/structure.txt) a switch's value read by a copy of
+               the reader, not the shared one; a class named by an experiment's switch that is not plain or has no test in
+               its module's core/Tests.<Module>; a shader include over its size, or grown too much since the base; a shader
+               line over its length; one look's names inside another look's branch. Full mode: an error unless
+               tools/work/structure-known.txt lists it at that count or more (--structure-known writes that list afresh,
+               the curator's); prototype mode: a counted warning
+  owed         (#1542) tools/work/prototypes.txt, a line a prototype (its switch, its experiment's issue, its tidy-up's
+               issue, the date it began): a switch registered with an experiment's issue has a line (or is listed in
+               tools/work/prototypes-known.txt as no prototype); a listed one is in the switch table, with that issue,
+               off by default; an error in both modes
   valley isle  the valley isle's file (unity/Assets/StreamingAssets/ValleyIsle, I20) is the bytes its record names, as the
                5e game's tool made them (tools/make/valley-isle.mjs check)`;
 
@@ -95,6 +117,7 @@ if (args.includes('--help') || args.includes('-h')) { console.log(usage); proces
 const staged = args.includes('--staged');
 const everyWarning = args.includes('--warnings');
 const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
+const mode = modeFor(branchOf(process.env, (() => { try { return git('rev-parse', '--abbrev-ref', 'HEAD').trim(); } catch { return ''; } })()), args);
 const isCode = (path) => kinds.some((k) => path.endsWith(k)) && (path.startsWith('unity/Assets/Boat/') || path.startsWith('core/'));
 const scripts = 'unity/Assets/Boat/Scripts/';
 const gameCode = (path) => path.startsWith(scripts) && !/^unity\/Assets\/Boat\/Scripts\/.+\/Tests\//.test(path);
@@ -250,7 +273,60 @@ function namingRetired() {
   try { return git('grep', '-l', '-I', '-E', ...(staged ? ['--cached'] : ['--untracked']), pattern).split('\n').filter(Boolean); } catch (e) { if (e.status === 1) return []; throw e; }
 }
 
+function readOr(path, fallback = '') {
+  try { return staged ? git('show', ':' + path) : readFileSync(join(root, path), 'utf8'); } catch { return fallback; }
+}
+
+function linesAt(from, path) {
+  try { return lineCount(git('show', `${from}:${path}`)); } catch { return null; }
+}
+
+export function halves(paths, { plain, testTexts }) {
+  return paths.filter((p) => p.startsWith(scripts) || /\.(shader|hlsl|compute|cginc)$/.test(p)).map((p) => {
+    if (!p.endsWith('.cs')) return { path: p, half: 'engine-only (shader)' };
+    const name = p.split('/').pop().replace(/\.cs$/, '');
+    if (!plain.has(p)) return { path: p, half: 'engine-only' };
+    const named = new RegExp(`\\b${name}\\b`);
+    return { path: p, half: testTexts.some((t) => named.test(t)) ? 'plain half with tests' : 'plain half, no test names it' };
+  });
+}
+
+function structure(from, texts, changed, errors, everyPath) {
+  const settings = readStructure(readOr(StructureFile));
+  const switchRows = readSwitchList(texts.get(switchesListFile) ?? '');
+  const gamePaths = everyPath.filter((p) => p.startsWith(scripts) && p.endsWith('.cs'));
+  const plain = coreFiles(readOr(coreProjectFile), gamePaths);
+  const testFiles = [...[...texts].filter(([p]) => /^core\/Tests[^/]*\//.test(p)), ...placedTests([...texts], readTestRows(readOr(testsProps)), settings.testsFolder)];
+  const before = new Map();
+  for (const [p] of texts) if (settings.includes.some((k) => p.endsWith(k))) { const n = linesAt(from, p); if (n) before.set(p, n); }
+  const found = structureFindings({ files: [...texts], settings, switches: switchRows, plain, testFiles, before });
+  if (args.includes('--structure-known')) {
+    writeFileSync(join(root, StructureKnownFile), structureKnownText(found.filter((f) => !structureUnlisted.includes(f.rule)), '# The structure rules\' known offenders (#1542, tools/work/rules/structure.mjs): <rule> <file> <count>, a warning at that count or under; the curator\'s, only shrinking (node tools/work/lint.mjs --structure-known writes it).\n'));
+    console.log(`wrote ${StructureKnownFile}`);
+  }
+  const known = readKnown(readOr(StructureKnownFile));
+  const { errors: structureErrors, warnings, fewer } = splitFindings(found, known, mode.mode);
+  errors.push(...structureErrors.map((f) => f.said));
+  const byRule = new Map();
+  for (const w of warnings) byRule.set(w.rule, (byRule.get(w.rule) ?? 0) + 1);
+  if (everyWarning) for (const w of warnings) console.log('warning: ' + w.said);
+  for (const f of fewer) console.log(`note: fewer than ${StructureKnownFile} lists (its line comes down): ${f}`);
+  console.log(`the structure rules (tools/work/rules/structure.mjs, #1542): ${found.length} finding(s); ${warnings.length} warning(s)${mode.mode === 'prototype' ? ' (prototype mode)' : ` (known in ${StructureKnownFile})`}${byRule.size ? ': ' + [...byRule].map(([r, n]) => `${r} ${n}`).join(', ') : ''}; ${structureErrors.length} error(s)`);
+  const owed = owedFindings({ owed: readOwed(readOr(OwedFile)), switches: switchRows, notPrototypes: new Set(readKnown(readOr(NotPrototypesFile)).keys()), file: OwedFile, table: switchesListFile });
+  errors.push(...owed.errors);
+  for (const n of owed.notes) console.log('note: ' + n);
+  console.log(`what the prototypes owe (${OwedFile}, #1542): ${owed.owed} owed, off by default; ${owed.errors.length} error(s)`);
+  if (mode.mode === 'prototype') {
+    const mine = halves([...changed.keys()].filter((p) => texts.has(p)), { plain, testTexts: testFiles.map(([, t]) => t) });
+    console.log(`the files this branch changed, for the tidy-up (information, not an error): ${mine.length}`);
+    for (const h of mine) console.log(`  ${h.half}: ${h.path}`);
+  }
+}
+
 function main() {
+  console.log(mode.mode === 'prototype'
+    ? `lint: prototype mode (${mode.why}): the structure rules count as warnings; the walls stay errors (docs/work/prototype-mode.md)`
+    : `lint: full mode (${mode.why})`);
   const from = base();
   const changed = changedLines(from);
   const files = (staged ? git('ls-files') : git('ls-files', '--cached', '--others', '--exclude-standard')).split('\n').filter((p) => p && isCode(p));
@@ -329,6 +405,7 @@ function main() {
   const switches = switchFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')), new Set(readMap(readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8')).uses.keys()));
   errors.push(...switches.errors);
   console.log(`the command-line switches (tools/work/rules/switches.mjs, R43): ${switches.listed} listed in ${switchesListFile}, ${switches.read} read, ${switches.readers} file(s) reading the command line; ${switches.errors.length} error(s)`);
+  structure(from, texts, changed, errors, everyPath);
   const retired = retiredFindings(namingRetired().map((p) => [p, staged ? git('show', ':' + p) : readFileSync(join(root, p), 'utf8')]));
   errors.push(...retired.errors);
   console.log(`the retired development lines (tools/work/rules/branchnames.mjs, T137): named ${retired.inHistory} times in the history, ${retired.errors.length} outside it`);

@@ -278,7 +278,7 @@ there is one; `_CloudRegionRect` and `_SeaBedRect` the same):
   moved since `_Prev`; `_Foaming` as `_SeaFoamFold`, z how much a full fold lays a step, w what is left of old foam;
   `_SmallAt` 1 over the small square's side, the mesh's place in its repeat, how steep the small waves are.
 - `SmallWaves.compute`: `_KLow`, `_KHigh` each square's wavenumbers (rad/m); `_Wind` the way (unit), z the least
-  wavenumber of all, w the norm; `_Time` the clock within its loop (s); `_Omega0` 2 pi over the loop.
+  wavenumber of all, w the norm; `_SmallTime` the clock within its loop (s); `_Omega0` 2 pi over the loop.
 - `Underwater.hlsl`: `_UnderColor` the water's colour level with the eye, w the eye's depth (m); `_UnderSun` the way
   to the sun, w how much of it reaches down here.
 - `Wake.shader`: `_WakeStep` how far the square moved (uv), (speed dt / texel)^2, the damping a step; `_WakeStep2` a
@@ -294,8 +294,7 @@ eye (`WorldDrop`, the one copy of the sum, from `_WorldShape`; `IWorldShape.Drop
 knows the shape is a ball: a world of another shape is a new `IWorldShape` and its `ForShaders`, not a new sea. The
 boats, the waves' sums, the foam and the physics stay flat. The same drop bends the islands' ground, their trees,
 grass, reef, footprints and palms (their forward and depth passes; not their shadows), so the land meets the bent sea;
-URP's Lit things (huts, boats, players) are not bent (within 2 km on a 2,000 km world a hut stands at most 1 m high,
-a third of a pixel at 720 rows). `SeaRings` (plain C#, in the core, `SeaRingsTests`) plans the mesh: it reaches 5%
+since F27 the huts, the boats and the players bend by it too (`KitBent.hlsl`; `sky-and-light.md`, "The air"). `SeaRings` (plain C#, in the core, `SeaRingsTests`) plans the mesh: it reaches 5%
 past the horizon of an eye 500 m up (`SeaRings.ReachFor`: 25.7 km at 600 km, 47.0 km at 2,000, 83.8 km at 6,371) or,
 on a flat world, 350 km (where an eye 500 m up sees its edge within a pixel of level); its rows are the old ones to
 5.8 km from the deck, to the bit, and grow 15% a row past `Reach.SeaReach` (6 km), where no wave is drawn; an eye 64 m
@@ -448,7 +447,7 @@ below.
   0.6 of the lee's length beside, 1.3 downswell. Its strength is what the
   crossing pattern is: beside the island, crest heights vary along a crest
   every ~200 m (two swells 30 degrees apart).
-- **Which islands:** `Find(seed, view, swellToward)` (from `IslandPlan.Near`,
+- **Which islands:** `Find(seed, view, swellToward)` (from `IslandsSeen.Near`,
   about 0.02 ms) keeps at most `MostIslands` (3): those felt at the view first,
   then nearest for their reach. On seed 1, at most 2 islands are felt at any
   one place, and every island felt is among those kept (a 60 km square tested).
@@ -1056,7 +1055,7 @@ ways), and a **channel** through the gap between two islands whose shores lie un
 across), across the line between them the way the nearer stream runs, 1.2 m/s at a 1.5 km gap, to 1.9 m/s at 940 m and
 under, 0.7 m/s at 2.5 km and over. They do not turn with the hour.
 
-- **Read by every hull:** `SeaCurrentWaters` gathers the islands within 6 km of a place (`IslandPlan.Near`, either
+- **Read by every hull:** `SeaCurrentWaters` gathers the islands within 6 km of a place (`IslandsSeen.NearInWorld`, either
   island source) and their channels, again once the place has moved 1.5 km, the last four gatherings kept, as the
   whirlpools do; the sea's samples add its flow to the water's motion (`SeaSampler.One` and `Finish` in play,
   `OpenSea.SampleMany` in the core when its `currents` is given), so a boat drifts with it, the same on every machine.

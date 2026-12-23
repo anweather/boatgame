@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace></RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../World/World.csproj" />
+    <Compile Include="../SkyTrial/*.cs" LinkBase="SkyTrial" />
+    <Compile Include="$(Game)Sky/ToneCurve.cs" Link="Game/ToneCurve.cs" />
+    <Compile Include="../E1106/Png.cs;../E1106/Font.cs" LinkBase="E1106" />
+  </ItemGroup>
+</Project>

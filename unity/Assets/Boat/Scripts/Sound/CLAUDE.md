@@ -1,8 +1,8 @@
 # The sound (B05)
 
-Code in `Assets/Boat/Scripts/Sound/` and `Scripts/Sound/SeaSound`. All made from
-numbers, no recordings (`Noise`: `Maker`, `Loop`, `Once`, fixed seeds, D2).
-Nobody has listened to it yet: the levels are sane by number only. It has been pictured and measured beside real
+Code in `Assets/Boat/Scripts/Sound/`. All made from
+numbers, no recordings but under `-sound-3`, below (`Noise`: `Maker`, `Loop`, `Once`, fixed seeds, D2).
+The user has judged some of it by ear in play (B80, B190, S03, E1338); the other levels are sane by number only. It has been pictured and measured beside real
 recordings with no Unity (T179, `../../../../../docs/research/sound/first-look.md`).
 
 **The recipes are plain sums (T179):** every sound's recipe (its name, length, seed and sum, `SoundRecipe` in `Maker.cs`)
@@ -81,9 +81,8 @@ and what only the ear can settle: `../../../../../docs/research/sound/T181.md`. 
 - **Faces:** sounds are asked for by name (`Sounds`, World); it names nothing of the game's assembly. **May reference:**
   `Boat.World`, `LandPlan`, `Sky`, `Air`, `Far`, `Sea`, `Look` (the birds' kinds), `Land`, `Life`, `Boats`, `Player`,
   `Patches`, `BoatPlan`; `Unity.Mathematics`.
-- **Shaders:** none. **Tests:** no core tests of its own folder; its Unity tests in `Tests/`, `Boat.Sound.Tests` (R26):
-  `AskedSoundsTests`, `MuffleTests`, `SoundTests`, `SurfHeardTests` (the core runs `MuffleTests` and `SurfHeardTests`
-  in `core/Tests.Sound`, with its own `LoopPitchTests`). **Scene parts:** `Editor/`: `SeaSoundPart`, `SoundPart`, in `Boat.Parts` by
+- **Shaders:** none. **Tests:** `core/Tests.Sound/` (`RecipesTests`, `LoopPitchTests`, `NewSoundsTests`, ..., with `MuffleTests` and `SurfHeardTests`, the Editor's too until #1548); its Unity tests in `Tests/`,
+  `Boat.Sound.Tests` (R26): `AskedSoundsTests`, `SoundTests`. **Scene parts:** `Editor/`: `SeaSoundPart`, `SoundPart`, in `Boat.Parts` by
   `Editor/Boat.Parts.asmref`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs
   build`, `node tools/measure/sound/sound.mjs`, the quick scripted run's hash (its sound line).
@@ -116,7 +115,7 @@ and what only the ear can settle: `../../../../../docs/research/sound/T181.md`. 
   A name it does not know is a warning, not a sound. A new one-shot is a recipe
   in `AskedSounds` and a call where it happens. `AskedSoundsTests`.
 - Thunder (`Lightning`, the sky's) is asked for by name too (R04): `Thunder: rumble` and `Thunder: crack`, their
-  recipes `Lightning.RumbleSamples` and `Lightning.CrackSamples`, in the `Thunder` group.
+  recipes `ThunderSound.RumbleSamples` and `ThunderSound.CrackSamples`, in the `Thunder` group.
 
 ## What plays
 
