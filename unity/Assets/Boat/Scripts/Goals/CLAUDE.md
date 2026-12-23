@@ -106,8 +106,11 @@ into a settlement's chest; the goods spent are used up.
   great city, not built at home): `new Shipyard(city)`; `Lacks(at, journal, coins, goods)` says what is missing
   (at the city, standing 5 there, 6 gold = 600 bronze, 10 timber, 6 resin, 3 woven sails) or null; `Order(at, journal,
   coins, goods, now)` takes it all or nothing from the goods in hand, the coins into the yard's `chest`;
-  `Order(economy, at, journal, payer, kit, now)` is the closed economy's way: what the kit lacks is bought at the city
-  (a woven sail as `clothASail`, 3, sailcloth: 12 flax either way), the coins into the city's chest;
+  `Order(economy, at, journal, payer, kit, now)` is the closed economy's way (#1654): the yard sells what the kit lacks at its worth
+  (`ShipPrice.yardWorthMilli`, 1000; a woven sail as `clothASail`, 3, sailcloth) from its own store, which is for ships only and
+  never runs out, so the city's market and its prices are as they were; all the coins go into the city's chest. `Quote(...)` is
+  what she costs line by line (`YardQuote`, `YardLine`): each good, how many the crew brings (`own`), how many the yard sells,
+  `Saved`, `Total`, `Open`, and `Said()`, the yard's words. Tests: `YardQuoteTests`.
   `Launch(at, now)` at the city once `buildMinutes` (20, one game day) of play have passed; one ship building at a
   time.
 - **`YardOffers`** (`YardWork`, `YardOffer`; C37, the user's answers of 2026-11-26): what a great city's yard does, by its

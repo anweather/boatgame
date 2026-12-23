@@ -167,6 +167,7 @@
     <GameModuleFile Include="$(Game)Goals/Trader.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/VillageWorks.cs"                               Module="goals" />
     <GameModuleFile Include="$(Game)Goals/YardOffers.cs"                                 Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/YardQuote.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Games/BellRace.cs"                                   Module="games" />
     <GameModuleFile Include="$(Game)Games/Cards.cs"                                      Module="games" />
     <GameModuleFile Include="$(Game)Games/Casino.cs"                                     Module="games" />
