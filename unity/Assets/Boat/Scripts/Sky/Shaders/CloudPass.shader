@@ -184,6 +184,7 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma fragment Shadow
 
             float4 _CloudShadowRect;
+            float _CloudShadowLeast;
 
             float4 Shadow(Varyings i) : SV_Target
             {
@@ -197,7 +198,7 @@ Shader "Hidden/Boat/Cloud Pass"
                     height += step;
                     step *= 1.55;
                 }
-                return max(exp(-depth * _CloudDensity * 0.45), 0.2);
+                return max(exp(-depth * _CloudDensity * 0.45), _CloudShadowLeast);
             }
             ENDHLSL
         }

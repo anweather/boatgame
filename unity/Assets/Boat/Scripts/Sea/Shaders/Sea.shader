@@ -49,6 +49,7 @@ Shader "Boat/Sea"
             #include "../../Sky/Shaders/StarField.hlsl"
             #include "FoamStreaks.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
+            #include "../../World/Shaders/LowSun.hlsl"
             #include "SeaKeptOut.hlsl"
 
             float4 _IceWall;
@@ -446,6 +447,7 @@ Shader "Boat/Sea"
 
                 float3 v = GetWorldSpaceNormalizeViewDir(p);
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
+                light.color = LowSunOnTheSea(light.color);
                 float cloud = lerp(CloudShadow(p.xz), 1.0, saturate(over.y * 2.0));
                 float sunOver = SunWayLight(p.xz, over.x, light.direction);
                 half3 sun = light.color * (0.35 + 0.65 * light.shadowAttenuation) * clamp(sunOver / max(mine.x, 0.05), 0.25, 3.0) * cloud;

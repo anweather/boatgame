@@ -240,7 +240,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
     }
 
-    static readonly int Region2Id = Shader.PropertyToID("_CloudRegion2"), SunDimId = Shader.PropertyToID("_SunDim");
+    static readonly int Region2Id = Shader.PropertyToID("_CloudRegion2"), SunDimId = Shader.PropertyToID("_SunDim"), CloudsLeastId = Shader.PropertyToID("_CloudShadowLeast"), LandOverId = Shader.PropertyToID("_LandOver");
     static readonly int RegionId = Shader.PropertyToID("_CloudRegion"), RegionRectId = Shader.PropertyToID("_CloudRegionRect"),
         ShapeId = Shader.PropertyToID("_CloudShape"), FootId = Shader.PropertyToID("_CloudFoot"), DetailId = Shader.PropertyToID("_CloudDetail"),
         WindDirId = Shader.PropertyToID("_CloudWindDir"),
@@ -575,9 +575,11 @@ public partial class Sky : MonoBehaviour, IAirMaker
         var eye = Camera.main;
         FireDim = Application.isPlaying && eye != null ? FireDims(FireLights.AtEye(eye.transform.position), SunDirection(HourHere, Latitude).y) : 1f;
         float shadeLost = ambient != null ? ambient.ShadeLost : 1f;
-        landRaised = ShadeKept.Raised(shadeLost, dir.y);
-        float shadeRaised = ShadeKept.ShadeRaised(shadeLost, dir.y);
-        ambient?.Dimmed(FireDim * shadeRaised);
+        float sunUp = SunDirection(HourHere, Latitude).y;
+        landRaised = EveningLight.Sun(sunUp);
+        float shadeRaised = EveningLight.Shade(shadeLost, sunUp);
+        LowSunLight.Set(landRaised, EveningLight.SunThrough(sunUp), EveningLight.ThroughFrom, EveningLight.ThroughWhole, EveningLight.BladesCatch(sunUp));
+        ambient?.Dimmed(FireDim * shadeRaised, EveningLight.ShadeTint(sunUp));
         IndoorLight.Lifted(shadeLost / shadeRaised);
         var sunLight = lightNow * (adapt * FireDim);
         SetF(SunDimId, hereLook.y);
@@ -590,6 +592,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         float untinted = SunsetBlue.Untinted(SunsetBlueStrength, dir.y);
         SetV(SkyDeepId, new Vector4(deepNow.x, deepNow.y, Luminance(Scale(horizonMean, SunsetBlue.Tint(new Vector3(sunLight.x, sunLight.y, sunLight.z), untinted))) * exposure * adapt * FireDim, 0f));
         SetV(SunsetBlueId, new Vector4(untinted, SunsetBlue.Deepened(SunsetBlueStrength, dir.y), SunsetBlue.Pivot, SunsetBlue.Least));
+        SetF(LandOverId, SkyFaces.SeaLevel);
         SetV(CloudGoldId, CloudGold.Shown(GoldStrength, dir.y));
         SetV(CloudRimId, CloudRim.Shown(RimStrength, dir.y));
         SetV(AmbientTopId, ambientTopLight * FireDim);
@@ -610,7 +613,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
             var above = lightNow / Mathf.Max(baseIntensity, 1e-4f);
             CloudShadows(at);
             var warm = SunWarmth(dir.y);
-            sun.color = (new Color(above.x * t.x * warm.x, above.y * t.y * warm.y, above.z * t.z * warm.z) * shadowHere).gamma;
+            var onLand = EveningLight.Colour(new Vector3(above.x * t.x * warm.x, above.y * t.y * warm.y, above.z * t.z * warm.z), sunUp);
+            sun.color = (new Color(onLand.x, onLand.y, onLand.z) * shadowHere).gamma;
         }
         else if (!Application.isPlaying)
         {
@@ -910,6 +914,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             var corner = new Vector2(Mathf.Floor((at.x - shadowSpan * 0.5f) / texel) * texel, Mathf.Floor((at.y - shadowSpan * 0.5f) / texel) * texel);
             var rect = new Vector4(corner.x - World.By.x, corner.y - World.By.y, 1f / shadowSpan, shadowTexels);
             shadowMaterial.SetVector(CloudShadowsShown.RectId, rect);
+            shadowMaterial.SetFloat(CloudsLeastId, EveningLight.CloudsLeast(SunDirection(HourHere, Latitude).y));
             Graphics.Blit(null, shadows, shadowMaterial, 2);
             CloudShadowsShown.Picture(shadows, rect);
             if (!readingShadow && SystemInfo.supportsAsyncGPUReadback)

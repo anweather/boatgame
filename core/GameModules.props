@@ -26,6 +26,7 @@
     <GameModuleFile Include="$(Game)World/CommandLine.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/Cost.cs"                                       Module="world" />
     <GameModuleFile Include="$(Game)World/EffectClock.cs"                                Module="world" />
+    <GameModuleFile Include="$(Game)World/EveningLight.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/FireHeat.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/FreakWaves.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/GameDay.cs"                                    Module="world" />

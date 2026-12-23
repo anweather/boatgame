@@ -54,18 +54,29 @@ public sealed class SkyAmbient : System.IDisposable
         }
         last = sh;
         known = true;
-        RenderSettings.ambientProbe = sh * dim;
+        RenderSettings.ambientProbe = Shown();
     }
 
     SphericalHarmonicsL2 last;
     bool known;
     float dim = 1f;
+    Vector3 tint = Vector3.one;
 
-    public void Dimmed(float by)
+    public void Dimmed(float by, Vector3 tinted)
     {
-        if (Mathf.Abs(by - dim) < 0.005f) return;
+        if (Mathf.Abs(by - dim) < 0.005f && (tinted - tint).sqrMagnitude < 2e-5f) return;
         dim = by;
-        if (known) RenderSettings.ambientProbe = last * dim;
+        tint = tinted;
+        if (known) RenderSettings.ambientProbe = Shown();
+    }
+
+    SphericalHarmonicsL2 Shown()
+    {
+        var shown = last * dim;
+        if (tint == Vector3.one) return shown;
+        for (int c = 0; c < 3; c++)
+            for (int k = 0; k < 9; k++) shown[c, k] *= tint[c];
+        return shown;
     }
 
     public static float Kept(Vector3 dimmed, Vector3 belowSum)

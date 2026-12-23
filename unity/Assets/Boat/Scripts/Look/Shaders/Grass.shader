@@ -58,6 +58,7 @@ Shader "Boat/Grass"
             #include "../../World/Shaders/ValleyCells.hlsl"
             #include "../../World/Shaders/FireLight.hlsl"
             #include "../../World/Shaders/GroundShade.hlsl"
+            #include "../../World/Shaders/LowSun.hlsl"
             static const float NearFireLights = 1.8;
 
             TEXTURE2D(_PalmShade);
@@ -127,7 +128,7 @@ Shader "Boat/Grass"
                 Light light = GetMainLight();
                 o.ambient = SampleSH(half3(0, 1, 0)) * (1.0 - palmShade.g);
                 float green = GroundGreen(input.positionOS.y, lerp(1.0, n.y, bank), rough, GroundNoise(asToday * 0.06)) - 0.25;
-                o.grow = float4(cover * fade * smoothstep(0.1, 0.45, clump + 0.25 * cover) * saturate((clump - 1.0 + _GrassLook.y) * 4.0 + step(1.0, _GrassLook.y)), h, saturate(dot(normalize(n + half3(0, 1.5, 0)), light.direction)) * CloudShadow(ground.xz), green);
+                o.grow = float4(cover * fade * smoothstep(0.1, 0.45, clump + 0.25 * cover) * saturate((clump - 1.0 + _GrassLook.y) * 4.0 + step(1.0, _GrassLook.y)), h, (saturate(dot(normalize(n + half3(0, 1.5, 0)), light.direction)) + h * LowSunUpright(light.direction)) * CloudShadow(ground.xz), green);
                 o.normalWS = n;
                 o.lawn = GrassLawn(cover, green, layer);
                 o.slab = tall * _GrassSlab * (1.0 - (0.25 + 0.3 * grown) * wind.bend);

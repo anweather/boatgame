@@ -202,6 +202,8 @@ Scripts/Sky/WeatherMapBlend.cs   shared
 Scripts/Sky/WindGusts.cs         shared
 Scripts/World/World.cs           shared
 Scripts/World/IndoorLight.cs     middle
+Scripts/World/LowSunLight.cs     middle
+Scripts/World/EveningLight.cs    middle
 Scripts/World/KeptDoors.cs       middle
 Scripts/Sky/WindBelts.cs         shared
 
@@ -213,6 +215,7 @@ Scripts/Materials/Shaders/Kit.shader          middle
 Scripts/Materials/Shaders/KitPatches.hlsl     middle
 Scripts/Materials/Shaders/KitBent.hlsl        near middle far
 Scripts/World/Shaders/KitIndoors.hlsl          middle
+Scripts/World/Shaders/LowSun.hlsl              middle
 Scripts/World/Shaders/ValleyCells.hlsl         middle
 Scripts/City/Game/Shaders/CityWindows.shader middle
 Scripts/Land/Shaders/PatchCells.compute       middle
