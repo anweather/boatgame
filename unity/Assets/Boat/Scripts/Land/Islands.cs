@@ -118,10 +118,11 @@ public partial class Islands : MonoBehaviour
 
     void ShowNearOrFar()
     {
+        float high = EyeHigh();
         foreach (var b in built.Values)
         {
             if (b.root == null || b.parts == null) continue;
-            bool show = ShouldShow(b);
+            bool show = ShouldShow(b, high);
             if (show == b.shown) continue;
             b.shown = show;
             foreach (var part in b.parts)
@@ -129,10 +130,16 @@ public partial class Islands : MonoBehaviour
         }
     }
 
-    bool ShouldShow(RaisedIsland b)
+    public static float EyeHigh()
+    {
+        var cam = Application.isPlaying && StartPlace.Eye != null ? null : Camera.main;
+        return cam != null ? cam.transform.position.y : 0f;
+    }
+
+    bool ShouldShow(RaisedIsland b, float eyeHigh)
     {
         if (eyes.Count == 0) return b.shown;
-        float away = (b.plan.centre - eyes[0]).magnitude;
+        float away = Reach.Away(b.plan.centre, eyes[0], eyeHigh);
         foreach (var s in RaisingStep.ByRaise)
             if (s.HidesNear(b, away)) return false;
         return true;
@@ -186,7 +193,7 @@ public partial class Islands : MonoBehaviour
         {
             if (outlineNear) return false;
             foreach (var b in built.Values)
-                if (b.root == null || b.raising != null || !b.solid || b.later != null || b.shown != ShouldShow(b) || b.shown && Unlaid != null && Unlaid(b.plan)) return false;
+                if (b.root == null || b.raising != null || !b.solid || b.later != null || b.shown != ShouldShow(b, EyeHigh()) || b.shown && Unlaid != null && Unlaid(b.plan)) return false;
             foreach (var b in built.Values)
                 foreach (var s in RaisingStep.ByRaise)
                     if (s.Busy(b)) return false;
