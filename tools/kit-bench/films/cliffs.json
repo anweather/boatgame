@@ -20,7 +20,7 @@
     0.7,
     0.44
    ],
-   "sunStrength": 1.95,
+   "sunStrength": 1.45,
    "high": [
     0.33,
     0.43,
@@ -41,7 +41,7 @@
     80
    ],
    "lit": 0.8,
-   "lamps": 0.9,
+   "lamps": 0.7,
    "clouds": [
     0.42,
     0.4,
@@ -64,7 +64,7 @@
     0.58,
     0.36
    ],
-   "sunStrength": 1.3,
+   "sunStrength": 1.05,
    "high": [
     0.24,
     0.32,
@@ -161,6 +161,113 @@
     3.4,
     0.05,
     1
+   ]
+  },
+  "fire": {
+   "sunHigh": 4,
+   "sunFrom": 255,
+   "sunColour": [
+    1,
+    0.5,
+    0.34
+   ],
+   "sunStrength": 0.34,
+   "sky": [
+    0.25,
+    0.27,
+    0.42
+   ],
+   "side": [
+    0.2,
+    0.21,
+    0.33
+   ],
+   "ground": [
+    0.1,
+    0.1,
+    0.14
+   ],
+   "high": [
+    0.1,
+    0.13,
+    0.27
+   ],
+   "low": [
+    0.55,
+    0.36,
+    0.38
+   ],
+   "glow": [
+    0.5,
+    0.2,
+    0.1
+   ],
+   "haze": [
+    1800,
+    80
+   ],
+   "lit": 1.3,
+   "lamps": 0.55,
+   "clouds": [
+    0.4,
+    0.4,
+    1,
+    2
+   ],
+   "smoke": 0.5,
+   "stars": [
+    0.3,
+    0
+   ],
+   "indoors": [
+    2.6,
+    3.4,
+    0.05,
+    1
+   ]
+  },
+  "room": {
+   "sunHigh": 7,
+   "sunFrom": 242,
+   "sunColour": [
+    1,
+    0.58,
+    0.36
+   ],
+   "sunStrength": 1.05,
+   "high": [
+    0.24,
+    0.32,
+    0.55
+   ],
+   "low": [
+    0.92,
+    0.6,
+    0.5
+   ],
+   "glow": [
+    0.9,
+    0.5,
+    0.25
+   ],
+   "haze": [
+    2000,
+    80
+   ],
+   "lit": 1.1,
+   "lamps": 0.5,
+   "clouds": [
+    0.42,
+    0.4,
+    1,
+    2
+   ],
+   "smoke": 0.6,
+   "indoors": [
+    2,
+    2.4,
+    0.5,
+    0.8
    ]
   }
  },
@@ -619,6 +726,29 @@
      ],
      "start": -3,
      "number": 36
+    },
+    {
+     "places": [
+      {
+       "at": [
+        203,
+        341
+       ],
+       "up": 2.9,
+       "level": true
+      },
+      {
+       "at": [
+        236,
+        352.4
+       ],
+       "up": 3.2,
+       "level": true
+      }
+     ],
+     "start": -6,
+     "number": 91,
+     "pose": "carry"
     }
    ]
   },
@@ -628,7 +758,7 @@
    "lights": [
     [
      0,
-     "late"
+     "room"
     ]
    ],
    "birds": [
@@ -698,8 +828,16 @@
       3
      ],
      "up": 2.75,
+     "home": "the grandmother's house"
+    },
+    {
+     "at": [
+      3.7,
+      1.7
+     ],
+     "up": 2.75,
      "home": "the grandmother's house",
-     "stay": 5
+     "stay": 3.5
     }
    ],
    "looks": [
@@ -711,14 +849,160 @@
      "from": 1,
      "to": {
       "at": [
-       4.6,
-       -1
+       3.7,
+       -2
       ],
-      "up": 3.7,
+      "up": 3.6,
       "home": "the grandmother's house"
      }
+    },
+    {
+     "from": 2,
+     "to": {
+      "at": [
+       262,
+       322
+      ],
+      "up": 8,
+      "level": true
+     }
+    }
+   ],
+   "within": true,
+   "folk": [
+    {
+     "at": [
+      1.3,
+      3.9
+     ],
+     "up": 2.75,
+     "home": "the grandmother's house",
+     "turn": 0,
+     "number": 150,
+     "old": true
     }
    ]
+  },
+  {
+   "name": "zigzag",
+   "lights": [
+    [
+     0,
+     "late"
+    ]
+   ],
+   "birds": [
+    {
+     "count": 1700,
+     "home": {
+      "at": [
+       290,
+       346
+      ],
+      "up": 34,
+      "level": true
+     },
+     "from": {
+      "at": [
+       300,
+       -90
+      ],
+      "up": 42,
+      "level": true
+     },
+     "round": 170,
+     "high": 52,
+     "size": 1.75
+    },
+    {
+     "count": 1100,
+     "home": {
+      "at": [
+       300,
+       268
+      ],
+      "up": 40,
+      "level": true
+     },
+     "round": 95,
+     "high": 56,
+     "size": 1.75
+    },
+    {
+     "count": 1200,
+     "home": {
+      "at": [
+       400,
+       275
+      ],
+      "up": 45,
+      "level": true
+     },
+     "round": 130,
+     "high": 60,
+     "size": 1.75
+    }
+   ],
+   "places": [
+    {
+     "at": [
+      325.5,
+      346.6
+     ],
+     "up": 30,
+     "level": true
+    },
+    {
+     "at": [
+      317.6,
+      349.5
+     ],
+     "up": 34.2,
+     "level": true
+    }
+   ],
+   "looks": [
+    {
+     "from": 0,
+     "to": null
+    },
+    {
+     "from": 0.45,
+     "to": {
+      "at": [
+       288,
+       300
+      ],
+      "up": 22,
+      "level": true
+     }
+    }
+   ],
+   "walkers": [
+    {
+     "places": [
+      {
+       "at": [
+        311.3,
+        354.3
+       ],
+       "up": 37.6,
+       "level": true
+      },
+      {
+       "at": [
+        327,
+        345
+       ],
+       "up": 29.6,
+       "level": true
+      }
+     ],
+     "start": -9,
+     "number": 77
+    }
+   ],
+   "folk": []
   },
   {
    "name": "lookout",
@@ -796,8 +1080,8 @@
     },
     {
      "at": [
-      349.6,
-      348.2
+      348.1,
+      344.3
      ],
      "up": 58.55,
      "level": true,
@@ -807,16 +1091,23 @@
    "looks": [
     {
      "from": 0,
-     "to": null
+     "to": {
+      "at": [
+       330,
+       300
+      ],
+      "up": 48,
+      "level": true
+     }
     },
     {
      "from": 1,
      "to": {
       "at": [
-       290,
-       300
+       285,
+       315
       ],
-      "up": 8,
+      "up": 2,
       "level": true
      }
     }
@@ -828,6 +1119,14 @@
     [
      0,
      "dusk"
+    ],
+    [
+     0.6,
+     "dusk"
+    ],
+    [
+     0.9,
+     "fire"
     ]
    ],
    "birds": [
@@ -885,8 +1184,8 @@
    "places": [
     {
      "at": [
-      329,
-      314.4
+      333.5,
+      315.6
      ],
      "up": 2.4,
      "level": true
@@ -897,8 +1196,24 @@
       316.2
      ],
      "up": 2.4,
-     "level": true,
-     "stay": 2
+     "level": true
+    },
+    {
+     "at": [
+      339.6,
+      320.4
+     ],
+     "up": 3.2,
+     "level": true
+    },
+    {
+     "at": [
+      5.2,
+      2.2
+     ],
+     "up": 0,
+     "home": "the inn",
+     "stay": 3
     }
    ],
    "looks": [
@@ -907,11 +1222,66 @@
      "to": {
       "at": [
        343,
-       322
+       323
       ],
-      "up": 5,
+      "up": 4.8,
       "level": true
      }
+    },
+    {
+     "from": 2,
+     "to": {
+      "at": [
+       344.5,
+       328
+      ],
+      "up": 4.2,
+      "level": true
+     }
+    },
+    {
+     "from": 2.6,
+     "to": {
+      "at": [
+       349.0,
+       327.6
+      ],
+      "up": 4.1,
+      "level": true
+     }
+    }
+   ],
+   "folk": [
+    {
+     "at": [
+      347.5,
+      329.9
+     ],
+     "up": 3.65,
+     "level": true,
+     "turn": 140,
+     "number": 161
+    },
+    {
+     "at": [
+      347.2,
+      325.7
+     ],
+     "up": 3.65,
+     "level": true,
+     "turn": 45,
+     "number": 166,
+     "pose": "squat"
+    },
+    {
+     "at": [
+      341.8,
+      328.6
+     ],
+     "up": 3.65,
+     "level": true,
+     "turn": 120,
+     "number": 170
     }
    ]
   }

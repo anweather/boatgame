@@ -159,16 +159,3 @@ export function lightAt(keys, lights, share) {
   const both = (x, y) => (Array.isArray(x) ? x.map((v, k) => mix(v, y[k], t)) : mix(x, y, t));
   return Object.fromEntries(Object.keys(a).map((k) => [k, both(a[k], b[k])]));
 }
-
-export function joined(takes, fps) {
-  const film = [];
-  takes.forEach((take, k) => {
-    const over = k ? Math.min(Math.round((take.dissolve ?? 0) * fps), take.frames.length, takes[k - 1].frames.length) : 0, from = film.length - over;
-    take.frames.forEach((_, i) => {
-      const id = take.first + i;
-      if (i < over) film[from + i] = { a: film[from + i].a, b: id, share: ease((i + 1) / (over + 1)) };
-      else film.push({ a: id });
-    });
-  });
-  return film;
-}

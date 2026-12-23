@@ -57,7 +57,7 @@ public sealed class MovingAsk
 
 public static class Moving
 {
-    const float SeenTo = 85f, Cycle = 1.24f, Stance = 0.58f, Aside = 1.15f, LooksFrom = 6f;
+    const float SeenTo = 60f, Cycle = 1.24f, Stance = 0.58f, Aside = 1.15f, LooksFrom = 6f;
 
     static float U(int n, int salt) => 0.5f + 0.5f * TestGround.Hash(n * 31 + 7, salt, 9801);
 

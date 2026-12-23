@@ -12,7 +12,7 @@ import { linear, materials, painting, readPng, seenFrom, seenFromSun, seenInWate
 import { framed, lightAt, mostTurn } from './walk.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), boat = join(root, 'unity/Assets/Boat'), build = join(here, 'build');
-const ShadowSize = 8192, MovedShadow = 2048, MovedAcross = 26, Canopies = 40, Lamps = 160, Smokes = 24, Rooms = 16, RoomLit = 15;
+const ShadowSize = 8192, MovedShadow = 2048, MovedAcross = 26, Canopies = 40, Lamps = 110, Smokes = 24, Rooms = 16, RoomLit = 15;
 const Own = ['_BaseColor', '_Smoothness', '_BenchLayer', '_BenchEmission', '_BenchThrough', '_BenchGlowKind', '_BenchStill'];
 const Within = 256 | 2, Lit = 0, Lamp = 1, Burning = 2;
 
@@ -114,7 +114,7 @@ function shineAt(film, eye, at, light, sun, clock, kitDrawnCs) {
     const w = Math.min(1, Math.max(0, (RoomLit - d) / 4));
     return w > 0 ? smallLights([r], o, light).map((l) => ({ ...l, room: i + 1, colour: l.colour.map((c) => c * w) })) : [];
   }).sort((a, b) => from(a.at) - from(b.at)).slice(0, Lamps / 2);
-  const lamps = faded(film.lamps.filter((l) => !glowOf(film.glows, l.look) || l.size > 0), Lamps - inside.length, (l) => from(l.at) - 6 * Math.min(l.size, 0.45), 5);
+  const lamps = faded(film.lamps.filter((l) => kindled(l.at, light.kindled) > 0), Lamps - inside.length, (l) => from(l.at) - 6 * Math.min(l.size, 0.45), 5);
   return {
     ...airOf({ haze: light.haze, mist: light.mist, clouds: [light.clouds[0], light.clouds[1], light.clouds[2] + clock * 0.003, light.clouds[3] + clock * 0.001], stars: light.stars }, light, sun),
     ...roomsOf(rooms.map(({ r }) => r), o, film.indoorShades, kitDrawnCs, false),
@@ -173,7 +173,8 @@ function manifest(folder, film, moving, [width, height], reflects, take, tone) {
     seq.lines.push(`block ${ubo.block_size}`);
   }
   seq.lines.push(`depth shadow ${ShadowSize} ${ShadowSize}`, `depth moved_shadow ${MovedShadow} ${MovedShadow}`, `depth deep ${w} ${h}`);
-  for (const [n, c] of [['lit', 4], ['facing', 4], ['open', 1], ['smooth', 1]]) seq.target(n, w, h, c);
+  for (const [n, c] of [['lit', 4], ['facing', 4]]) seq.target(n, w, h, c);
+  for (const n of ['open', 'smooth']) seq.target(n, width, height, 1);
   seq.target('mirror', w / 2, h / 2);
   seq.lines.push(`depth under ${w / 2} ${h / 2}`);
   seq.target('bright', w / 4, h / 4);
@@ -230,6 +231,7 @@ function frameBlocks(film, walk, take, lights, { programs, of, size: [w, h] }, r
       _BenchSmokes: smokes.flatMap(({ v, w: much }) => [v[0], v[1], v[2], v[3] * much]), _BenchWind: [...wind, light.smoke, smokes.length],
     };
     const own = { mirrored: { unity_MatrixVP: flipped, _BenchOcclusion: [0, 0.25, 0, 0], _ScreenParams: [w / 2, h / 2, 1 + 2 / w, 1 + 2 / h] }, skyUnder: { _BenchFlip: [-1, 0, 0, 0], _ScreenParams: [w / 2, h / 2, 1 + 2 / w, 1 + 2 / h] } };
+    own.open = own.smooth = { _ScreenParams: [w / 2, h / 2, 1 + 2 / w, 1 + 2 / h] };
     own.shadow = { unity_MatrixVP: cast.clip, _ShadowBias: [-1.2 * cast.texel, -0.75 * cast.texel, 0, 0] };
     own.movedShade = { unity_MatrixVP: shade.clip, _ShadowBias: [-1.5 * shade.texel, 0, 0, 0] };
     const head = Buffer.alloc(8 + 38 * 4);

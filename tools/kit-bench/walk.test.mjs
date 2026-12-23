@@ -1,9 +1,10 @@
-// The filmed walk's plain sums (walk.mjs): the pace, the stays, the head's turn, the light between its hours and the joining of takes.
+// The filmed walk's plain sums (walk.mjs): the pace, the stays, the head's turn, the light between its hours, and the lamps that come on.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { blurred, evenly, framed, joined, lightAt, mostTurn, Stature } from './walk.mjs';
+import { kindled } from './walk-film.mjs';
+import { blurred, evenly, framed, lightAt, mostTurn, Stature } from './walk.mjs';
 
 const straight = (to, step = 0.06) => Array.from({ length: Math.round(to / step) + 1 }, (_, i) => [0, 0, i * step]);
 const take = (more = {}) => ({ places: [{}, {}], ...more });
@@ -43,14 +44,8 @@ test('the light goes from one hour to the next', () => {
   assert.equal(lightAt([[0, 'noon'], [0.5, 'dusk']], lights, 0.9).lit, 1);
 });
 
-test('two takes dissolve one into the other and lose no other frame', () => {
-  const frames = (n) => Array.from({ length: n }, () => ({})), film = joined([{ first: 0, frames: frames(24) }, { first: 24, frames: frames(24), dissolve: 0.5 }], 24);
-  assert.equal(film.length, 36);
-  assert.deepEqual([film[11], film[12].a, film[12].b, film.at(-1)], [{ a: 11 }, 12, 24, { a: 47 }]);
-});
-
-test('every walk file names lights it has, and each take has places and eyes that rest in it', () => {
-  const folder = join(import.meta.dirname, 'walks');
+test('every film names lights it has, and each take has places and eyes that rest in it', () => {
+  const folder = join(import.meta.dirname, 'films');
   for (const f of readdirSync(folder)) {
     const walk = JSON.parse(readFileSync(join(folder, f), 'utf8'));
     for (const k of walk.takes) {
@@ -59,4 +54,13 @@ test('every walk file names lights it has, and each take has places and eyes tha
       for (const l of k.looks ?? []) assert.ok(l.from <= k.places.length - 1, `${f}: a look from ${l.from}`);
     }
   }
+});
+
+test('none of a place\'s lamps burn at nought and all at one, the low ones first', () => {
+  for (const at of [[290, 3, 230], [300, 14, 310], [12, 40, 97]]) {
+    assert.equal(kindled(at, 0), 0);
+    assert.equal(kindled(at, 1), 1);
+  }
+  assert.equal(kindled([300, 3, 310], 0.2), 1);
+  assert.equal(kindled([300, 14, 310], 0.2), 0);
 });

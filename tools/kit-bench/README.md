@@ -12,6 +12,7 @@ What it can and cannot judge, held against Unity: `docs/research/kit-bench/READM
 |---|---|
 | `scenes.mjs <views.json> <folder> [--only name,name] [--size 960x540] [--fine 1] [--thin]` | a place's whole set of views, three at a time; the usual way |
 | `film.mjs <views.json> <folder> [--only name,name] [--still frame]` | the list's `films`: a place that moves, as an animated GIF |
+| `walk-film.mjs <films/a place.json> [out.mp4]` | a walk through a place filmed, 1280 x 720 at 24 a second ("A walk filmed") |
 | `bench.mjs scene <place's key> <name> <folder> --eye x,up,z --at x,up,z [words]` | one picture from an eye in a place |
 | `bench.mjs draw <city \| village:<key>> "<type>" <folder>` | one kind of building: four sides, a corner from 1.7 m, a sheet of its variations, a `.json` of the facts |
 | `bench.mjs beside <ours.png> <kept picture> <out.png> [--part l,t,r,b] [--kept-part l,t,r,b]` | a kept picture, ours, and ours half laid over it |
@@ -80,6 +81,36 @@ street,right,back,left,corner`, `--no-sheet`, `--no-figure`, `--sunk 1` (the gro
 bias, for grown skins), `--behind r,g,b`, and `--eye`, `--at` in the plot's metres.
 
 Cloth lets the sun through by its look: one table, `through` in `bench.mjs`, which `raft.mjs` reads too.
+
+## A walk filmed
+
+`node tools/kit-bench/walk-film.mjs tools/kit-bench/films/ships.json out.mp4`, needing ffmpeg besides what the bench needs. Each take is made once
+(`Meshes/Film.cs`, about 20 s, kept in `build/film-<name>-<take>/`) and stays in memory: a frame is 1.6 s on four cores where a picture is 20. A worker a core,
+each 1.5 to 2.5 GB: draw nothing big beside it on a machine of 16 GB, or draw from another worktree and give the other `--workers 1`.
+
+- `--check` finds each take's way and checks it, drawing nothing: a body 0.3 m wide at every frame, a step under its feet, the head no faster than 40 degrees a
+  second. A FAULT names the second, the place and what is touched; `near` is only close to the eye. `--unchecked` leaves that out.
+- `--size 640x360 --every 4` is a rough cut (six a second); `--stills 3,7.5` pictures at those seconds of a take; `--takes 0,2` some takes; `--go-on` draws only
+  the frames a stopped run left; `--crf` the size of the file.
+
+A film's file (`films/`), all places as in a view: `at` `[x, z]`, `up` from the floor (`level`: from the datum), or `home` and `at` in that building's own frame.
+
+| Key | What |
+|---|---|
+| `key`, `reach`, `whole`, `without`, `hour` | the place, how far it is drawn, how far whole, pieces left out by type, the hour of its own people |
+| `lights` | the light at named moments (`lightsOf` has what is left out); `kindled` is the share of its lamps that burn, the low ones first, then those over 9 m in a wave |
+| `wind`, `sea` | which way cloth, grass and smoke go; the sea's colours |
+| `takes` | each a walk without a cut; a plain cut between two |
+| a take's `places`, `pace`, `rolling`, `standing`, `stature` | the way, `stay` seconds at a place; does not stop at its end; starts still; the eye's height |
+| `looks` | from place `from` (2.5: half way from the third to the fourth), `after` seconds, the eyes rest on `to`; `null`: ahead |
+| a take's `lights` | `[[share of the take, name], ...]`; the shadows are cast from the first's sun |
+| `walkers` | people who walk: `places`, `pace`, `start` (seconds; below 0, already on their way), `number` (who), `pose` `walk` or `carry`. They step aside for the eye |
+| `folk` | people in their places: a place with `turn`, `pose` (`poses` in `bench.mjs`), `number`, `old`. They breathe, look about, talk with a hand, and look at you |
+| `birds` | flocks: `count`, `home`, `round`, `high`, `size`; with `from` they come home from there, without they wheel |
+| `free`, `mirror`, `clock`, `within`, `pad` | drawn straight between its places (a boat); the water mirrors the place; the place's own clock at the start (`PlaceMoment`); its people are lit as indoors; how far round the way the sun casts shadows |
+
+What stands still: hulls, boats and the ground (a giant's breath lifts nothing), a hearth's flames but for their light. The sun keeps its place within a take. The people are
+the bench's stand-ins. A way the drawn triangles do not give is taken from `TownWalked`'s proved one, which may go a long way round: look at the metres it prints.
 
 ## Adding a place
 
