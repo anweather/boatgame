@@ -1,0 +1,513 @@
+using System.Collections.Generic;
+using System.Globalization;
+using UnityEngine;
+
+// Asks, coins and stalls in play (#1560, #1564), behind -trade, off, and only where the home village stands as made (-home-village-made). The crew's one CrewAsks is the crew's book (CrewBook.Here, opened, saved and told to the crew by City/Game/CrewBookInPlay). The host (or a lone player) steps it by the world's clock, looks a few times a second at what lies still on the mats (a mat keeps what is let go on it from rolling; a thing a taken ask wants is given and is the village's; on a trading mat it is laid for the stall to answer), does what a hand closed on (TradeRound; a crew member's comes as a TradeDeed), puts what is bought into that hand, drops half a purse where somebody washes up, and lets the gull have its fish. Every machine draws from that book: tokens, ribbons, coins, what was given, the fallen coins. TRADE lines in the log, each with every coin there is.
+public sealed class TradeInPlay : MonoBehaviour
+{
+    public const float MatEvery = 0.2f, StillFor = 0.5f, ShownTo = 70f, KeeperWatches = 7f, SpeaksEvery = 10f, PileRound = 0.22f, PeopledWithin = 140f, CaughtUnder = 0.12f;
+    public const int Rows = 910;
+
+    public static TradeInPlay Instance { get; private set; }
+
+    public CrewAsks Asks { get; private set; }
+
+    readonly SortedDictionary<int, TradeStand> stands = new();
+    readonly TradeHands hands = new();
+    readonly Dictionary<int, float> stillSince = new();
+    readonly HashSet<int> fishKnown = new();
+    readonly HashSet<string> spokenTo = new();
+    readonly Dictionary<int, (int place, double at)> ashoreAt = new();
+    readonly TradeGull gull = new();
+    IslandPlan home;
+    HomeVillagePlan village;
+    Transform piles;
+    string pilesShown = "";
+    float nextLook, nextSecond;
+    double nextSpeaks;
+    Vector3? watched;
+    double watchedUntil;
+    bool allFishKnown, stood;
+
+    static bool On => HomeVillageLaid.Trades;
+
+    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void PlaceRows()
+    {
+        if (!On) return;
+        MenuRows.Place(Rows, true, add =>
+        {
+            var t = Instance;
+            if (t == null || t.Asks == null) return;
+            add($"Your purse: {Coins.Say(t.Asks.Purse(OwnRafts.MyKey).coins)}", () => { });
+            if (!Shared.Keeper) return;
+            add("Fifty bronze from the village's chest", () => t.Lent(50));
+            add("The gull, now", () =>
+            {
+                t.Asks.gullDay = -1;
+                t.gull.Now(GameClock.World);
+            });
+        });
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Begin()
+    {
+        if (!On || Instance != null) return;
+        var go = new GameObject("Trade in play");
+        DontDestroyOnLoad(go);
+        go.AddComponent<TradeInPlay>();
+    }
+
+    int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
+
+    void Awake()
+    {
+        Instance = this;
+        LooseThings.Others = hands.OffOf;
+        LooseThings.SpokenFor = OnAMat;
+        LooseThings.CameAshore = WashedUp;
+        VillagePeople.Watches = Watches;
+        VillageTalk.Also = Knows;
+        Shared.TradeAsked += Asked;
+    }
+
+    void OnDestroy()
+    {
+        if (Instance != this) return;
+        Instance = null;
+        Shared.TradeAsked -= Asked;
+        LooseThings.Others = null;
+        LooseThings.SpokenFor = null;
+        LooseThings.CameAshore = null;
+        VillagePeople.Watches = null;
+        VillageTalk.Also = null;
+    }
+
+    public void Stand(TradeStand stand)
+    {
+        if (stands.TryGetValue(stand.place, out var had)) had.Fall();
+        stands[stand.place] = stand;
+        stand.Raise(transform);
+    }
+
+    public void Gone(int place)
+    {
+        if (!stands.TryGetValue(place, out var stand)) return;
+        stand.Fall();
+        stands.Remove(place);
+        if (Asks != null && Asks.stalls.TryGetValue(place, out var stall)) stall.Mat.Clear();
+    }
+
+    void Update()
+    {
+        using var cost = Cost.Of("TradeInPlay.Update");
+        if (Islands.Instance == null || !Ready()) return;
+        var book = CrewBook.Here;
+        if (!book.IsOpen || book.WorldSeed != Seed) return;
+        if (book.Asks != Asks) Take(book.Asks);
+        double now = GameClock.World;
+        bool look = GameClock.Reached(nextLook), second = GameClock.Reached(nextSecond);
+        if (look) nextLook = GameClock.Next(MatEvery);
+        if (second)
+        {
+            nextSecond = GameClock.Next(1f);
+            NearStallStands();
+        }
+        if (Shared.Keeper)
+        {
+            if (second && Asks.Advance(now)) Log("the board is laid", 0);
+            if (look) LookAtTheMats(now);
+            if (second) Crew(now);
+        }
+        TheGull(now);
+        if (hands.Step(out var deed))
+        {
+            if (Shared.Crew) Shared.Send.TradeDeed(deed.Pack());
+            else DoHere(deed, Shared.Me, OwnRafts.MyKey);
+        }
+        if (look) Show(now);
+    }
+
+    bool Ready()
+    {
+        if (stood) return true;
+        if (home == null)
+        {
+            home = IslandPlan.Home(Seed);
+            CoconutsLying.Begin(Seed);
+        }
+        if (!HomeVillageLaid.Ready(home) || Village.Instance == null) return false;
+        stood = true;
+        village = HomeVillageLaid.PlanOf(home);
+        TradeFrame board = VillageTrade.Board(village), stall = VillageTrade.Stall(village);
+        Stand(new TradeStand(HomeSea.Home, stall, VillageTrade.Laid(village, stall, TradePlaces.Trading), board, VillageTrade.Laid(village, board, TradePlaces.Giving)));
+        return true;
+    }
+
+    void NearStallStands()
+    {
+        var near = NearIsleInWorld.Instance != null ? NearIsleInWorld.Instance.Village : null;
+        bool there = near != null && near.Ready, stood = stands.ContainsKey(NearStall.Place);
+        if (there == stood) return;
+        if (stood) Gone(NearStall.Place);
+        else Stand(new TradeStand(NearStall.Place, VillageTrade.NearStall(near.Plan, near.transform.position), VillageTrade.NearMat(near.Plan, near.transform.position)));
+    }
+
+    void Take(CrewAsks asks)
+    {
+        Asks = asks;
+        asks.givesTheRaft = RaftSteps.On;
+        stillSince.Clear();
+        allFishKnown = false;
+        Log("the crew's book is open", 0);
+    }
+
+    void Log(string said, int coins, string by = "") => Debug.Log(string.Format(Inv, "TRADE {0}{1}{2}; {3} coins in all at {4:0.0} s of the world's clock", by.Length > 0 ? by + " " : "", said, coins != 0 ? $" ({coins:+0;-0})" : "", Asks.Coins, GameClock.World));
+
+    void Lent(int coins)
+    {
+        if (Asks.Home.chest.MoveCoins(Asks.Purse(OwnRafts.MyKey), coins, "the Debug page")) Log("lent from the village's chest", coins, OwnRafts.MyKey);
+    }
+
+    bool OnAMat(Vector3 at)
+    {
+        foreach (var s in stands.Values)
+            if (s.trading.Holds(s.stall.Local(at)) || s.board is { } b && s.giving.Holds(b.Local(at))) return true;
+        return false;
+    }
+
+    static string KeyOf(int who)
+    {
+        if (who == Shared.Me) return OwnRafts.MyKey;
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.Who == who) return c.Key;
+        return null;
+    }
+
+    void Asked(int who, string packed)
+    {
+        if (Shared.Keeper && Asks != null && KeyOf(who) is { } key && TradeDeed.Open(packed, out var deed)) DoHere(deed, who, key);
+    }
+
+    void DoHere(TradeDeed deed, int who, string key)
+    {
+        double now = GameClock.World;
+        var things = LooseThings.Instance;
+        stands.TryGetValue(deed.place, out var stand);
+        var at = deed.act == TradeAct.Coins ? Asks.hoards.Pile(deed.count)?.at ?? transform.position : stand == null ? transform.position : deed.act == TradeAct.Token && stand.board is { } b ? b.Point(TradePlaces.Dish) : stand.stall.Point(TradePlaces.OfferAt(deed.what, stand.trading).coins);
+        var did = TradeRound.Do(Asks, deed, key, now);
+        if (!did.done) return;
+        foreach (int id in did.gone) things.Remove(things.Find(id));
+        if (did.bought != null && TradeGoods.KindOf(did.bought) is { } kind) things.HandTo(who, deed.hand, kind, stand.stall.Point(TradePlaces.OfferAt(did.bought, stand.trading).thing));
+        if (did.handed != null && stand?.board is { } board && TradeGoods.KindOf(did.handed) is { } gift)
+        {
+            var lies = board.Point(TradePlaces.HandedAt(stand.giving));
+            var turn = Quaternion.Euler(0f, board.turn + 70f, 0f);
+            things.LieStill(things.MakeNew(gift, lies, turn), lies, turn);
+        }
+        if (did.coins != 0) Sounds.Once("Trade: coins", at, 0.6f, 1f, 1.5f, 25f);
+        else Sounds.Once("Peg: knock", at, 0.35f, 1.3f, 1.5f, 20f);
+        Log(did.said, did.coins, key);
+        CrewBookInPlay.TellSoon();
+    }
+
+    void LookAtTheMats(double now)
+    {
+        var things = LooseThings.Instance;
+        if (things == null) return;
+        foreach (var (place, stand) in stands)
+        {
+            var stall = place == NearStall.Place ? Asks.OpenNear() : Asks.stalls[place];
+            var gone = new List<int>();
+            foreach (var laid in stall.Mat.Things)
+            {
+                var x = things.Find(laid.Key);
+                if (x == null || x.State != LooseState.Free || !stand.trading.Holds(stand.stall.Local(x.transform.position))) gone.Add(laid.Key);
+            }
+            foreach (int id in gone) stall.Mat.TakeBack(id);
+            for (int i = things.All.Count - 1; i >= 0; i--)
+            {
+                var x = things.All[i];
+                if (x == null || TradeGoods.GoodOf(x.Kind) is not { } good) continue;
+                bool giving = stand.board is { } b && stand.giving.Holds(b.Local(x.transform.position)), trading = !giving && stand.trading.Holds(stand.stall.Local(x.transform.position));
+                if (!giving && !trading) continue;
+                Keep(things, x, good, giving ? stand.board.Value : stand.stall, giving ? stand.giving : stand.trading);
+                if (!Still(x)) continue;
+                if (trading && !stall.Mat.Has(x.Id))
+                {
+                    stall.Mat.Lay(x.Id, good, x.GotAt);
+                    Laid(place, stand, x, now);
+                }
+                if (!giving || !Asks.Wants(good, now) || !Asks.Give(good, x.GotAt, now, x.transform.position, x.transform.eulerAngles.y)) continue;
+                things.Remove(x);
+                Sounds.Once("Peg: knock", x.transform.position, 0.3f, 0.8f, 1.5f, 20f);
+                Log($"given: {good}", 0);
+            }
+        }
+        FishAndRaft(things);
+    }
+
+    static void Keep(LooseThings things, Loose x, string good, TradeFrame frame, TradeMat mat)
+    {
+        if (x.State != LooseState.Free || !x.Moved || x.Body.isKinematic) return;
+        var at = frame.Local(x.transform.position);
+        float rests = mat.middle.y + mat.Up(at.x, at.z) + TradeThings.RestsAt(good);
+        if (at.y > rests + CaughtUnder) return;
+        at.y = rests;
+        things.LieStill(x, frame.Point(at), TradeThings.Lies(good, x.transform.eulerAngles.y));
+    }
+
+    bool Still(Loose x)
+    {
+        if (x.State != LooseState.Free || !x.Body.isKinematic && x.Body.linearVelocity.sqrMagnitude > Haul.StillBelow * Haul.StillBelow)
+        {
+            stillSince.Remove(x.Id);
+            return false;
+        }
+        if (stillSince.TryGetValue(x.Id, out float since)) return GameClock.Time - since >= StillFor;
+        stillSince[x.Id] = GameClock.Time;
+        return false;
+    }
+
+    void Laid(int place, TradeStand stand, Loose x, double now)
+    {
+        watched = x.transform.position;
+        watchedUntil = now + KeeperWatches;
+        int nearest = -1;
+        float off = 4f;
+        foreach (var (who, _, feet) in Everybody())
+            if ((feet - x.transform.position).magnitude < off)
+            {
+                off = (feet - x.transform.position).magnitude;
+                nearest = who;
+            }
+        Log($"laid on the mat at place {place}: {TradeGoods.GoodOf(x.Kind)}", 0);
+        if (place != HomeSea.Home || nearest < 0 || KeyOf(nearest) is not { } key || now < nextSpeaks || !spokenTo.Add($"{Asks.day} {key}")) return;
+        nextSpeaks = now + SpeaksEvery;
+        VillageTalk.SpeaksUp(HomeCast.Viri, nearest);
+    }
+
+    static IEnumerable<(int who, string key, Vector3 feet)> Everybody()
+    {
+        if (Crews.Here is { } me) yield return (Shared.Me, OwnRafts.MyKey, me.transform.position);
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) yield return (c.Who, c.Key, c.Feet);
+    }
+
+    Vector3? Watches(LiveVillage people, int person)
+    {
+        if (people is not HomeVillageAlive || person != HomeCast.Viri || watched is not { } at) return null;
+        return GameClock.World < watchedUntil ? at : null;
+    }
+
+    CrewSeen Knows(CrewSeen seen)
+    {
+        if (Asks == null) return seen;
+        seen.soldAFish |= Asks.stall.trades.ContainsKey(HomeStall.Sold(AskPlaces.FishGood));
+        seen.hut |= RaftSteps.On && Asks.raft.Has(RaftEarned.Shelter);
+        seen.lamp |= RaftSteps.On && Asks.raft.Has(RaftEarned.Lamp);
+        return seen;
+    }
+
+    void FishAndRaft(LooseThings things)
+    {
+        for (int i = things.All.Count - 1; i >= 0; i--)
+        {
+            var x = things.All[i];
+            if (x == null) continue;
+            if (x.IsFish && fishKnown.Add(x.Id) && allFishKnown && x.State != LooseState.Held && Asks.raft.FishLanded()) Earned("the line of drying fish");
+            if (!x.IsRaftStep || x.State != LooseState.Aboard || x.On is not Boat boat || !RaftMadeShown.IsDressed(boat)) continue;
+            string good = TradeGoods.GoodOf(x.Kind) ?? TradeGoods.StepOf(x.Kind);
+            things.Remove(x);
+            if (Asks.raft.Fit(RaftEarned.StepOf(good))) Earned(good);
+        }
+        allFishKnown = true;
+    }
+
+    void Earned(string what)
+    {
+        CrewBookInPlay.TellSoon();
+        Sounds.Once("Peg: knock", Camera.main != null ? Camera.main.transform.position : null, 0.6f, 0.8f, 2f, 30f);
+        Log($"the raft has {what}", 0);
+    }
+
+    void Crew(double now)
+    {
+        if (!RaftSteps.On) return;
+        var sky = SkyInScene.Handed;
+        foreach (var (who, key, feet) in Everybody())
+        {
+            int place = 0;
+            foreach (var s in stands)
+                if (s.Key != HomeSea.Home && (feet - s.Value.stall.at).magnitude < PeopledWithin) place = s.Key;
+            ashoreAt.TryGetValue(who, out var was);
+            if (place == 0 && was.place != 0 && now - was.at < 60.0) continue;
+            ashoreAt[who] = (place, now);
+            if (place == 0 || was.place == place) continue;
+            float hour = sky.Here ? sky.HourAt(now, new Vector2(feet.x, feet.z)) : 12f;
+            if (Asks.raft.Landed(place, RaftLamp.LitAt(hour))) Earned("something from the people there");
+        }
+    }
+
+    void WashedUp(int who, Vector3 cameTo)
+    {
+        if (!Shared.Keeper || Asks == null || KeyOf(who) is not { } key || Asks.Purse(key).coins == 0) return;
+        var xz = new Vector2(cameTo.x, cameTo.z);
+        var plan = Strewn.On(Seed, xz);
+        var at = new List<Vector3>();
+        if (plan != null)
+        {
+            var lying = new List<Vector2>();
+            foreach (var x in LooseThings.Instance.All)
+                if (x != null && (x.transform.position - cameTo).sqrMagnitude < 3600f) lying.Add(new Vector2(x.transform.position.x, x.transform.position.z));
+            foreach (var p in Strewn.Places(plan, xz, Seed, CrewHoards.MostPiles, lying)) at.Add(p.at);
+        }
+        if (at.Count == 0) at.Add(cameTo);
+        int fell = 0;
+        foreach (var pile in Asks.hoards.WashedUp(key, at)) fell += pile.hoard.coins;
+        Log($"washed up, half the purse in {Asks.hoards.piles.Count} heaps on the beach", -fell, key);
+        CrewBookInPlay.TellSoon();
+    }
+
+    void TheGull(double now)
+    {
+        if (!stands.TryGetValue(HomeSea.Home, out var stand)) return;
+        var sky = SkyInScene.Handed;
+        var things = LooseThings.Instance;
+        if (!sky.Here || things == null) return;
+        float hour = sky.HourAt(now, village.site.middle);
+        int day = (int)System.Math.Floor(Pace.Settings.ClockDays(now, sky.HourShift));
+        gull.Step(Seed, day, hour, (float)(Pace.Settings.DaySeconds / 24.0), now, stand.stall, transform, () =>
+        {
+            foreach (var laid in Asks.stall.Mat.Things)
+            {
+                if (laid.Value.good != AskPlaces.FishGood || things.Find(laid.Key) is not { } x) continue;
+                bool minded = false;
+                foreach (var (_, _, feet) in Everybody()) minded |= (feet - x.transform.position).magnitude < GullTax.Shoos;
+                if (!minded) return (laid.Key, x.transform.position);
+            }
+            return (-1, stand.stall.Point(TradePlaces.GullPerch));
+        });
+        if (!gull.Takes || gull.Decided) return;
+        bool took = gull.Thing >= 0 ? things.Find(gull.Thing) is { State: LooseState.Free } : Asks.Home.Stock(AskPlaces.FishGood) > 0;
+        gull.Has(took);
+        if (!Shared.Keeper || Asks.gullDay == day) return;
+        Asks.gullDay = day;
+        if (!took) return;
+        if (gull.Thing >= 0)
+        {
+            things.Remove(things.Find(gull.Thing));
+            Asks.stall.TakeBack(gull.Thing);
+        }
+        else Asks.Home.chest.Take(AskPlaces.FishGood, 1);
+        Log(gull.Thing >= 0 ? "the gull took a fish off the mat" : "the gull took one of the stall's fish", 0);
+    }
+
+    void Show(double now)
+    {
+        var cam = Camera.main;
+        if (cam == null) return;
+        hands.all.Clear();
+        foreach (var (place, stand) in stands)
+        {
+            bool near = (stand.stall.at - cam.transform.position).magnitude < ShownTo;
+            if (stand.root.gameObject.activeSelf != near) stand.root.gameObject.SetActive(near);
+            if (!near || !Asks.stalls.TryGetValue(place, out var stall)) continue;
+            Show(place, stand, stall, now);
+        }
+        Piles(cam.transform.position);
+    }
+
+    void Show(int place, TradeStand stand, IStall stall, double now)
+    {
+        var key = new System.Text.StringBuilder();
+        var drawn = new List<(KitRecipe, TradeFrame)>();
+        var offers = stall.ForSale();
+        int flax = stall.Mat.Lying(AskPlaces.FlaxGood, now).Count;
+        foreach (var o in offers)
+        {
+            key.Append(o.good).Append(o.coins).Append(o.withCount > 0 ? Mathf.Min(flax, o.withCount) : 0).Append(';');
+            var (thing, _, coins) = TradePlaces.OfferAt(o.good, stand.trading);
+            var buy = TradeDeed.Of(TradeAct.Buy, place, o, 0);
+            hands.all.Add(new TradeHands.On(stand.stall.Point(thing), o.good == HomeStall.Sail ? 0.3f : 0.2f, buy));
+            hands.all.Add(new TradeHands.On(stand.stall.Point(coins), 0.12f, buy));
+        }
+        var things = LooseThings.Instance;
+        var answers = new List<(int coins, Vector3 at)>();
+        foreach (var a in stall.Answers(now))
+        {
+            var lying = new List<Vector3>();
+            foreach (int id in stall.Mat.Lying(a.good, now))
+                if (things != null && things.Find(id) is { } x) lying.Add(stand.stall.Local(x.transform.position));
+            if (lying.Count == 0) continue;
+            var at = TradePlaces.AnswerAt(stand.trading, lying);
+            answers.Add((a.coins, at));
+            key.AppendFormat(Inv, "a{0}@{1:0.00},{2:0.00};", a.coins, at.x, at.z);
+            hands.all.Add(new TradeHands.On(stand.stall.Point(at), 0.16f, TradeDeed.Of(TradeAct.Sell, place, a, 0)));
+        }
+        List<AskToken> tokens = null;
+        int done = 0;
+        if (stand.board is { } board)
+        {
+            var hanging = Asks.Hanging();
+            tokens = hanging.ConvertAll(a => new AskToken(a, now));
+            for (int k = 0; k < hanging.Count && k < TradePlaces.Pegs; k++)
+            {
+                var a = hanging[k];
+                if (a.state == AskState.Done) done += a.reward.coins;
+                key.AppendFormat(Inv, "t{0},{1},{2},{3},{4:0.0};", a.id, (int)a.state, tokens[k].given, Asks.TakerOf(a), tokens[k].timeLeft * 20f);
+                hands.all.Add(new TradeHands.On(board.Point(TradePlaces.TokenMiddle(k)), TradePlaces.ReachesToken, new TradeDeed(TradeAct.Token, place, a.id, 0, 0, 0, 0)));
+            }
+            key.Append("d").Append(done).Append("g").Append(Asks.given.Count);
+        }
+        string now_ = key.ToString();
+        if (!stand.Changes(now_)) return;
+        var r = TradeThings.New("for sale");
+        TradeThings.ForSale(r, offers, flax, stand.trading);
+        foreach (var (coins, at) in answers) TradeThings.Coins(r, coins, at);
+        drawn.Add((r, stand.stall));
+        if (stand.board is { } up)
+        {
+            var b = TradeThings.New("the board's tokens");
+            TradeThings.Board(b, tokens.ConvertAll(t => (t, Asks.Find(t.ask) is { } a && Asks.TakerOf(a) is { } taker ? TradeGoods.RibbonOf(DyeOf(taker)) : null)));
+            TradeThings.Dish(b, done);
+            foreach (var g in Asks.given) TradeThings.Lay(b, TradeThings.Of(g.good), up.Local(g.at), TradeThings.Lies(g.good, g.yaw - up.turn));
+            drawn.Add((b, up));
+        }
+        stand.Show(now_, drawn);
+    }
+
+    static int DyeOf(string key)
+    {
+        foreach (var (who, k, _) in Everybody())
+            if (k == key) return who;
+        return key.Length;
+    }
+
+    void Piles(Vector3 eye)
+    {
+        var key = new System.Text.StringBuilder();
+        foreach (var p in Asks.hoards.piles)
+        {
+            if (p.Sunk) continue;
+            hands.all.Add(new TradeHands.On(p.at, PileRound, new TradeDeed(TradeAct.Coins, 0, "", p.number, 0, 0, 0)));
+            key.Append(p.number).Append(',').Append(p.hoard.coins).Append(';');
+        }
+        string now = key.ToString();
+        if (now == pilesShown) return;
+        pilesShown = now;
+        if (piles != null) TradeStand.Dropped(piles);
+        var mesh = KitMesh.Made();
+        foreach (var p in Asks.hoards.piles)
+        {
+            if (p.Sunk) continue;
+            var r = TradeThings.New("fallen coins");
+            TradeThings.Fallen(r, p.hoard.coins);
+            mesh.Add(r, p.at, Quaternion.Euler(0f, p.number * 67f, 0f));
+        }
+        piles = KitDrawn.Draw(transform, "Fallen coins", mesh, false);
+    }
+}

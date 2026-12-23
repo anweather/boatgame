@@ -1,5 +1,6 @@
 // A whale in the sea (#1502; WhaleWater hands her over, and has the same sums for the hulls that float on it): the water heaped over her back and before her nose, the wash
-// that runs along her where she breaks the skin of the sea, and the smooth water left where her tail beat or her back went under. Nothing where no whale is.
+// that runs along her where she breaks the skin of the sea, and the smooth water left where her tail beat or her back went under. Nothing where no whale is, and compiled in
+// (SEA_MET, LooksCompiled) only while one is near.
 #ifndef BOAT_SEA_WHALE
 #define BOAT_SEA_WHALE
 
@@ -12,6 +13,15 @@ float4 _SeaWhaleRounds[SEA_MOST_WHALES];
 float4 _SeaWhaleBows[SEA_MOST_WHALES];
 float4 _SeaWhalePrints[SEA_MOST_WHALE_PRINTS];
 float4 _SeaWhales;
+
+bool SeaHasWhales()
+{
+#ifdef SEA_MET
+    return true;
+#else
+    return false;
+#endif
+}
 
 static const float WhaleHeaps = 0.3, WhaleHeapFades = 2.1, WhaleHeapWide = 2.3, WhaleDips = 0.09, WhaleDipWide = 1.5, WhaleDipOut = 2.1;
 static const float WhaleWashWide = 1.25, WhaleSlickLeft = 0.9, WhaleGlassOver = 1.08;

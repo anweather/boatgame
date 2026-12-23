@@ -1,22 +1,33 @@
+using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The crew's one book (CrewBook) in play: opened on a worker for the world being sailed, with the nearest great city whose yard builds ships (ShipCity, read off the seed's islands), when the ship or the raft is drawn from it (-ship-made, -raft-made); kept and written by the host or a lone player, sent to the others as the chart is, and asked once a second whether the raft's drawing still holds. With neither switch it is never opened, and a save's text goes through it unread. The Debug page's rows for the raft's rack and shelter write it; the ship's row is ShipAtCities'.
+// The crew's one book (CrewBook) in play: opened on a worker for the world being sailed, with the nearest great city whose yard builds ships (ShipCity, read off the seed's islands), when the ship or the raft is drawn from it (-ship-made, -raft-made) or the village trades (-trade: TradeInPlay steps this same book); kept and written by the host or a lone player, sent to the others as the chart is, and asked once a second whether the raft's drawing still holds. With none of the three it is never opened, and a save's text goes through it unread. The Debug page's rows for the raft's rack and shelter write it; the ship's row is ShipAtCities'.
 public class CrewBookInPlay : MonoBehaviour
 {
     public const int RaftRows = 215;
-    public const float LooksEvery = 1f, SendsEvery = 2f, ResendsEvery = 10f;
+    public const float LooksEvery = 1f, SendsEvery = 2f, ResendsEvery = 10f, TradesLookEvery = 0.4f;
     const int MostCities = 9;
 
     static CrewBookInPlay instance;
 
-    static bool On => ShipMade.On || RaftSteps.On;
+    static bool Trades => HomeVillageLaid.Trades;
+
+    static bool On => ShipMade.On || RaftSteps.On || Trades;
+
+    static readonly int NotFromTheStall = (1 << RaftEarned.Count) - 1 & ~(1 << RaftEarned.Rack | 1 << RaftEarned.Shelter);
 
     static CrewBook Book => CrewBook.Here;
 
     public static string YardTheme { get; private set; } = "";
 
     static (int pieces, string yard) before;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+    static void Hand()
+    {
+        if (On) RaftMadeShown.Earned = StepsEarned;
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
@@ -26,7 +37,6 @@ public class CrewBookInPlay : MonoBehaviour
         var go = new GameObject("The crew's book");
         DontDestroyOnLoad(go);
         instance = go.AddComponent<CrewBookInPlay>();
-        RaftMadeShown.Bought = step => Book.Has(ThingOf(step));
         if (!RaftSteps.On) return;
         MenuRows.Place(RaftRows, true, add =>
         {
@@ -36,7 +46,7 @@ public class CrewBookInPlay : MonoBehaviour
         });
     }
 
-    static RaftThing ThingOf(RaftStep step) => step == RaftStep.CargoRack ? RaftThings.Rack : RaftThings.Shelter;
+    static int StepsEarned() => (Trades ? 0 : NotFromTheStall) | (Book.IsOpen ? Book.Asks.raft.Mask() : 0);
 
     float next, nextSend, nextResend;
     string sent = "";
@@ -61,7 +71,7 @@ public class CrewBookInPlay : MonoBehaviour
         TakeOver();
     }
 
-    static string Said => $"{Book.PiecesPaid} of the ship's pieces paid for, the raft has {(Book.IsOpen ? string.Join(" and ", Book.Asks.raft.Names) : "")}";
+    static string Said => $"{Book.PiecesPaid} of the ship's pieces paid for, the raft has {(Book.IsOpen ? string.Join(" and ", System.Array.FindAll(RaftThings.All, Book.Has).Select(t => t.name)) : "")}";
 
     static void TakeOver()
     {
@@ -75,7 +85,7 @@ public class CrewBookInPlay : MonoBehaviour
     {
         using var cost = Cost.Of("CrewBookInPlay.Update");
         if (!GameClock.Reached(next)) return;
-        next = GameClock.Next(LooksEvery);
+        next = GameClock.Next(Trades ? TradesLookEvery : LooksEvery);
         if (!Opened()) return;
         RaftMadeShown.Follow();
         Tell();
@@ -122,11 +132,17 @@ public class CrewBookInPlay : MonoBehaviour
         return (null, "");
     }
 
+    public static void TellSoon()
+    {
+        if (instance == null) return;
+        instance.next = instance.nextSend = 0f;
+    }
+
     void Tell()
     {
         if (!Shared.Keeper || !Shared.Together || !Shared.Joined || !GameClock.Reached(nextSend)) return;
-        nextSend = GameClock.Next(SendsEvery);
-        string text = Book.Text;
+        nextSend = GameClock.Next(Trades ? TradesLookEvery : SendsEvery);
+        string text = Book.TextFor(true);
         if (text == sent && !GameClock.Reached(nextResend)) return;
         nextResend = GameClock.Next(ResendsEvery);
         sent = text;

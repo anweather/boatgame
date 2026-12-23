@@ -169,6 +169,11 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   green growth, alpha the part) with `inward` the metres in from the door; `CaveWalk` walks a body through any field. Tests
   `core/Tests.Landplan/CaveTests.cs`; pictures `cave <folder> [seed]` (`core/Islands/CaveTool.cs`),
   `docs/design/studies/home-cave/`.
+- **Home planted** (#202, `-home-planted`, `IslandOptions.homePlanted`): `HomeWalk` (the hill path's bends, the seat, the sights, the way
+  on to the stream), `HomeGardens` (the taro, the tall breadfruit), `HomePlanted` (how much of each of the six places a spot is, what
+  nothing is laid on, which palms stay, the far crowns), `PlantRulesHome`; worked out from the plan alone (`Ready`), so any thread or
+  order gives the same. Tests `core/Tests.Landplan/HomeWalkTests`, `core/Tests.Integration.Islands/HomePlantedTests`.
 - **An ordinary island planted** (#202): `PlantRules` (a list of `PlantRule` a kind, trees first), `IslandPlanting` (lays them),
-  `PathMarks` (cairns, step logs, laid branches), `WoodVoices` (how it sounds), told of the island by `PlantedIsland`;
+  `PlantBeaches` (what lies on every kind's beaches, thick to the weather) and `PlantBanks` (what holds past 1.3, to 2.3),
+  `IslandRests` (the great thing and the seat at the view, the hearth in the lee), `PathMarks` (cairns, step logs, laid branches), `WoodVoices` (how it sounds), told of the island by `PlantedIsland`;
   `../../../../docs/islands-and-land.md`, "Ordinary islands planted". Tests `core/Tests.Landplan/PathMarksTests`.

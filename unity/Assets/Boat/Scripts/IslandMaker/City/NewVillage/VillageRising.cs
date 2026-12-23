@@ -145,16 +145,21 @@ public sealed class VillageRising
 
     static int People(HomeHutPlace h) => h.grown + h.old + h.children;
 
+    public static List<int> Order(IReadOnlyList<HomeHutPlace> huts)
+    {
+        var homes = new List<int>();
+        for (int i = 0; i < huts.Count; i++)
+            if (People(huts[i]) > 0) homes.Add(i);
+        homes.Sort((a, b) => huts[a].old != huts[b].old ? huts[b].old.CompareTo(huts[a].old) : huts[a].children != huts[b].children ? huts[b].children.CompareTo(huts[a].children) : a.CompareTo(b));
+        return homes;
+    }
+
     void Wanted()
     {
         var s = settings;
         void Add(RisingKind kind, int which, string name, int timber, float days) => things.Add(new RisingThing { kind = kind, which = which, name = name, timber = timber, raiseDays = days });
         Add(RisingKind.Commons, -1, "the board and the stall", s.commonsTimber, s.commonsDays);
-        var homes = new List<int>();
-        for (int i = 0; i < huts.Count; i++)
-            if (People(huts[i]) > 0) homes.Add(i);
-        homes.Sort((a, b) => huts[a].old != huts[b].old ? huts[b].old.CompareTo(huts[a].old) : huts[a].children != huts[b].children ? huts[b].children.CompareTo(huts[a].children) : a.CompareTo(b));
-        foreach (int i in homes)
+        foreach (int i in Order(huts))
         {
             bool round = huts[i].form == HomeForm.Round;
             Add(RisingKind.Home, i, huts[i].name, round ? s.roundTimber : s.longTimber, round ? s.roundDays : s.longDays);

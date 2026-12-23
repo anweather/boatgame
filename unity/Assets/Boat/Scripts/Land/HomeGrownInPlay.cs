@@ -8,6 +8,7 @@ public static class HomeGrownInPlay
         bool on = HomeGrownSwitch.On(CommandLine.Given);
         IslandWorld.Current.GrowHome(on);
         if (IslandWorld.Current.MakeTheCay(CaySwitch.On(CommandLine.Given))) Debug.Log("ISLANDS the starting cay made (" + CaySwitch.Flag + ")");
+        if (IslandWorld.Current.PlantHome(on && HomePlantedSwitch.On)) Debug.Log("ISLANDS the home island planted (-home-planted)");
         Debug.Log(on ? "ISLANDS the home island grown" : "ISLANDS today's home island (-home-today)");
     }
 

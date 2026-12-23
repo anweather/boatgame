@@ -234,6 +234,7 @@ public static class HulkLandingWorks
         int posts = Mathf.Max(1, Mathf.RoundToInt(length / 2.6f));
         foreach (float x in new[] { -half, half })
         {
+            g.Rail(turn * new Vector3(x, 0f, 0f), turn * new Vector3(x, 0f, length));
             for (int k = 0; k <= posts; k++) RigShapes.Spar(g, turn * new Vector3(x, 0f, length * k / posts), turn * new Vector3(x, 0f, length * k / posts) + Vector3.up * 1.02f, 0.07f, 0.055f, OldPlank, 5);
             for (int k = 0; k < posts; k++)
                 foreach (float up in new[] { 0.55f, 0.98f }) RigShapes.Line(g, turn * new Vector3(x, 0f, length * k / posts) + Vector3.up * up, turn * new Vector3(x, 0f, length * (k + 1) / posts) + Vector3.up * up, 0.09f, 0.04f, 4);

@@ -5,8 +5,13 @@ public static class SeaBodies
 {
     static readonly int BonesId = Shader.PropertyToID("_SeaWhaleBones"), RoundsId = Shader.PropertyToID("_SeaWhaleRounds"), BowsId = Shader.PropertyToID("_SeaWhaleBows"), PrintsId = Shader.PropertyToID("_SeaWhalePrints"), CountsId = Shader.PropertyToID("_SeaWhales");
 
+    static int readying;
+
     public static void Show(Vector4[] bones, Vector4[] rounds, Vector4[] bows, Vector4[] prints, int bodies, int printed)
     {
+        bool drawn = bodies + printed > 0 || readying-- > 0;
+        LooksCompiled.Whale(drawn);
+        if (!drawn) return;
         Shader.SetGlobalVectorArray(BonesId, bones);
         Shader.SetGlobalVectorArray(RoundsId, rounds);
         Shader.SetGlobalVectorArray(BowsId, bows);
@@ -14,5 +19,11 @@ public static class SeaBodies
         Shader.SetGlobalVector(CountsId, new Vector4(bodies, printed, 0f, 0f));
     }
 
-    public static void None() => Shader.SetGlobalVector(CountsId, Vector4.zero);
+    public static void Ready() => readying = LooksCompiled.ReadyFrames;
+
+    public static void None()
+    {
+        Shader.SetGlobalVector(CountsId, Vector4.zero);
+        LooksCompiled.Whale(false);
+    }
 }

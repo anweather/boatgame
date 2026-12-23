@@ -13,9 +13,14 @@
     <BoatModule Include="paths" />
     <BoatModule Include="kit" />
     <BoatModule Include="ice" />
+    <BoatModule Include="life" />
     <BoatModule Include="planfaces" />
     <BoatModule Include="chart" />
     <BoatModule Include="asks" />
+    <BoatModule Include="legend;legendshown" />
+    <BoatModule Include="trade" />
     <BoatModule Include="people" />
+    <BoatModule Include="life" />
+    <BoatModule Include="sound" />
   </ItemGroup>
 </Project>

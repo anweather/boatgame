@@ -72,6 +72,93 @@ public sealed partial class StiltQuarterWorks
         return s;
     }
 
+    void Walked(Laid laid, StiltWay w, float from, float to, int rank, int seed, ref int k)
+    {
+        const float step = 2f * StiltParts.PlankWide, thick = StiltParts.Board;
+        string look = w.kind is StiltWayKind.Low or StiltWayKind.Lane ? CityLooks.StiltBoardsPale : CityLooks.StiltBoards;
+        bool Hidden(float s)
+        {
+            var (at, along, _) = w.At(s);
+            var side = new Vector2(-along.y, along.x);
+            return Covered(w, at, 0.12f) && Covered(w, at + side * w.half, 0.05f) && Covered(w, at - side * w.half, 0.05f);
+        }
+        bool Sloped(float s) => Mathf.Abs(w.At(s + 0.4f).level - w.At(s - 0.4f).level) > 0.12f;
+        float Level(float s) => w.At(s).level - 0.006f - 0.0025f * rank;
+        int planks = Mathf.Max(1, Mathf.RoundToInt((to - from) / step));
+        float each = (to - from) / planks, start = Mathf.Floor(TidePaint.Planks * U(seed, (int)from, 5307)) / TidePaint.Planks;
+        var skin = new Grown(laid.recipe).Of(look);
+        for (int i = 0; i < planks;)
+        {
+            float s0 = from + i * each;
+            if (Hidden(s0 + each * 0.5f))
+            {
+                i++;
+                continue;
+            }
+            if (Sloped(s0 + each * 0.5f))
+            {
+                foreach (float s in new[] { s0 + each * 0.25f, s0 + each * 0.75f })
+                {
+                    var (at, along, level) = w.At(s);
+                    float y = Mathf.Min(Mathf.Ceil(level / 0.17f - 0.001f) * 0.17f, Mathf.Max(w.At(s - 0.6f).level, w.At(s + 0.6f).level)) - 0.0025f * rank;
+                    laid.recipe.Add(SolidShape.Box, w.kind == StiltWayKind.Low ? StiltParts.Pale : StiltParts.BoardLook(seed, k++, w.kind == StiltWayKind.Lane ? 0.3f : 0.13f), laid.In(at, y - 0.05f), new Vector3(2f * w.half + 0.09f, 0.1f, each * 0.5f - 0.016f), Quaternion.LookRotation(new Vector3(along.x, 0f, along.y), Vector3.up));
+                }
+                i++;
+                continue;
+            }
+            int run = i;
+            while (run < planks && !Hidden(from + (run + 0.5f) * each) && !Sloped(from + (run + 0.5f) * each)) run++;
+            int parts = Mathf.Max(1, Mathf.RoundToInt((run - i) * each / 1.2f));
+            var p = new Vector3[parts + 1, 4];
+            var uv = new Vector2[parts + 1, 4];
+            var under = new Vector3[parts + 1, 2];
+            var down = new Vector3[parts + 1, 2];
+            var underUv = new Vector2[parts + 1, 2];
+            for (int a = 0; a <= parts; a++)
+            {
+                float s = Mathf.Lerp(s0, from + run * each, (float)a / parts), u = start + s / (TidePaint.Planks * TidePaint.Plank);
+                var (at, along, _) = w.At(s);
+                var side = new Vector2(-along.y, along.x);
+                foreach (int c in new[] { 0, 1, 2, 3 })
+                {
+                    float off = c < 2 ? -w.half - 0.045f : w.half + 0.045f, y = Level(s) - (c is 0 or 3 ? thick : 0f);
+                    p[a, c] = laid.In(at + side * off, y);
+                    uv[a, c] = new Vector2(u, (off + (c == 0 ? -thick : c == 3 ? thick : 0f)) / TidePaint.PlankRun);
+                }
+                foreach (int c in new[] { 0, 1 }) (under[a, c], down[a, c], underUv[a, c]) = (p[a, c * 3], Vector3.down, uv[a, c * 3]);
+            }
+            Flatly(skin, p, uv, parts);
+            skin.Painted(under, down, underUv);
+            for (int e = 0; e < 2; e++)
+            {
+                int a = e * parts;
+                var way = (p[parts, 1] - p[0, 1]).normalized * (2f * e - 1f);
+                skin.Painted(new[,] { { p[a, 0], p[a, 1] }, { p[a, 3], p[a, 2] } }, new[,] { { way, way }, { way, way } }, new[,] { { new Vector2(uv[a, 0].x + 0.004f, uv[a, 0].y), new Vector2(uv[a, 0].x + 0.004f, uv[a, 0].y) }, { new Vector2(uv[a, 0].x + 0.004f, uv[a, 3].y), new Vector2(uv[a, 0].x + 0.004f, uv[a, 3].y) } });
+            }
+            for (float s = s0 + 0.5f + U(seed, i, 5309); s < from + run * each - 0.4f; s += 1.3f + 2.4f * U(seed, (int)(s * 10f), 5311))
+            {
+                var (at, along, _) = w.At(s);
+                float a = w.half + 0.08f + 0.09f * U(seed, k, 5303), b = w.half + 0.08f + 0.09f * U(seed, k, 5305);
+                laid.recipe.Add(SolidShape.Box, w.kind == StiltWayKind.Low ? StiltParts.Pale : StiltParts.BoardLook(seed, k++, 0.3f), laid.In(at + new Vector2(-along.y, along.x) * ((a - b) * 0.5f), Level(s) - 0.03f - thick * 0.3f), new Vector3(a + b, thick * 0.6f, StiltParts.PlankWide - 0.02f), Quaternion.LookRotation(new Vector3(along.x, 0f, along.y), Vector3.up));
+            }
+            i = run;
+        }
+    }
+
+    static void Flatly(GrownSkin skin, Vector3[,] p, Vector2[,] uv, int parts)
+    {
+        foreach (int c in new[] { 0, 1, 2 })
+        {
+            var points = new Vector3[parts + 1, 2];
+            var ways = new Vector3[parts + 1, 2];
+            var places = new Vector2[parts + 1, 2];
+            var out_ = c == 1 ? Vector3.up : (p[0, c == 0 ? 1 : 2] - p[0, c == 0 ? 2 : 1]).normalized;
+            for (int a = 0; a <= parts; a++)
+                foreach (int e in new[] { 0, 1 }) (points[a, e], ways[a, e], places[a, e]) = (p[a, c + e], out_, uv[a, c + e]);
+            skin.Painted(points, ways, places);
+        }
+    }
+
     IEnumerable<Laid> Boards(StiltWay w)
     {
         int rank = plan.ways.IndexOf(w);
@@ -84,22 +171,7 @@ public sealed partial class StiltQuarterWorks
             var r = laid.recipe;
             float from = c * each, to = (c + 1f) * each;
             r.Begin(KitPart.Decking, Black);
-            int n = Mathf.RoundToInt(each / StiltParts.PlankWide);
-            for (int i = 0; i < n; i++, k++)
-            {
-                float s = from + (i + 0.5f) * each / n;
-                var (at, along, level) = w.At(s);
-                var (_, _, ahead) = w.At(s + 0.4f);
-                bool slope = Mathf.Abs(ahead - w.At(s - 0.4f).level) > 0.12f;
-                float y = slope ? Mathf.Ceil(level / 0.17f - 0.001f) * 0.17f : level - 0.012f * U(seed, k, 5301);
-                y = Mathf.Min(y, Mathf.Max(w.At(s - 0.6f).level, w.At(s + 0.6f).level));
-                var side = new Vector2(-along.y, along.x);
-                if (Covered(w, at, 0.12f) && Covered(w, at + side * w.half, 0.05f) && Covered(w, at - side * w.half, 0.05f)) continue;
-                y -= 0.0025f * rank;
-                float a = w.half + 0.09f * U(seed, k, 5303), b = w.half + 0.09f * U(seed, k, 5305), thick = slope ? 0.1f : StiltParts.Board;
-                var mid = laid.In(at + side * ((a - b) * 0.5f), y - thick * 0.5f);
-                r.Add(SolidShape.Box, narrow ? StiltParts.Pale : StiltParts.BoardLook(seed, k, w.kind == StiltWayKind.Lane ? 0.3f : 0.13f), mid, new Vector3(a + b, thick, each / n - 0.016f), Quaternion.LookRotation(new Vector3(along.x, 0f, along.y), Vector3.up));
-            }
+            Walked(laid, w, from, to, rank, seed, ref k);
             if (runner)
                 for (int lane = -1; lane <= 1; lane += 2)
                     for (float s = from; s < to - 0.1f; s += 2f)
@@ -109,11 +181,9 @@ public sealed partial class StiltQuarterWorks
                         var q = w.At(e);
                         if (Mathf.Abs(p.level - q.level) > 0.05f || w.kind == StiltWayKind.Walk && (OnAWay(p.at, -0.6f, w) || OnAWay(q.at, -0.6f, w))) continue;
                         var side = new Vector2(-p.along.y, p.along.x);
-                        for (int j = 0; j < 2; j++)
-                        {
-                            float off = lane * (0.55f + 0.31f * j) + (w.kind == StiltWayKind.Quay ? 0.4f : 0f);
-                            StiltParts.Slat(r, StiltParts.Pale, laid.In(p.at + side * off, p.level + 0.012f), laid.In(q.at + side * off, q.level + 0.012f), 0.29f, 0.035f, Vector3.up);
-                        }
+                        float off = lane * 0.705f + (w.kind == StiltWayKind.Quay ? 0.4f : 0f);
+                        Vector3 a = laid.In(p.at + side * off, p.level + 0.012f), b = laid.In(q.at + side * off, q.level + 0.012f);
+                        r.Add(SolidShape.Box, CityLooks.StiltBoardsPale, (a + b) * 0.5f, new Vector3((b - a).magnitude, 0.035f, 0.58f), Quaternion.LookRotation(Vector3.Cross(b - a, Vector3.up), Vector3.up));
                     }
             int bents = Mathf.Max(1, Mathf.RoundToInt(each / BentEvery));
             for (int i = 0; i < bents; i++)

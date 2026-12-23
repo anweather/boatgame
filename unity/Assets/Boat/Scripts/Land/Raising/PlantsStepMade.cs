@@ -33,6 +33,11 @@ public sealed partial class PlantsStep : RaisingStep
             return;
         }
         var palms = island.Of<PalmsStep.Made>().palms;
+        if (IslandPlantsStep.Home(plan))
+        {
+            Home(island, g, palms);
+            return;
+        }
         if (IslandPlantsStep.Plants(plan))
         {
             g.fallen = FallenPalms.Place(plan, palms, island.heights, island.n, island.step);
@@ -72,6 +77,29 @@ public sealed partial class PlantsStep : RaisingStep
         HomePlaces.OffThePlaces(plan, g.beach, p => p.Local, p => Mathf.Max(p.size.x, p.size.z) * 0.5f);
         HomePlaces.OffThePlaces(plan, g.flora, p => p.Local, p => p.Reach);
         HomePlaces.OffThePlaces(plan, g.inland, p => p.Local, p => p.Reach);
+        HomePlaces.OffThePlaces(plan, g.fallen, f => f.Middle, f => f.length * 0.5f);
+    }
+
+    static void Home(RaisedIsland island, Made g, List<PalmGroves.Palm> palms)
+    {
+        var plan = island.plan;
+        var home = plan.planted.home;
+        var hidden = new List<Vector2>(island.standing);
+        g.fallen = FallenPalms.Place(plan, palms, island.heights, island.n, island.step);
+        g.fallen.RemoveAll(f => home.gardens.Holds(f.Middle, f.length * 0.5f) || plan.planted.FromAWay(f.Middle) < f.length * 0.5f || home.At(f.Middle).shore < 0.3f);
+        foreach (var f in g.fallen) hidden.Add(f.Middle);
+        var shade = PalmGroves.Shade(palms);
+        g.beach = BeachPlants.Build(plan, island.heights, island.n, island.step, hidden);
+        g.flora = ShoreFlora.Build(plan, island.heights, island.n, island.step, island.layers, shade, g.beach, hidden);
+        g.flora.AddRange(GardenFlora.Build(plan, island.heights, island.n, island.step, island.layers, shade, hidden));
+        g.inland = new List<InlandPlants.Piece>();
+        PlantStand.Prepare();
+        FloraStand.Prepare();
+        g.beach.RemoveAll(p => home.FromAStream(p.Local) < GrownForest.StreamClear);
+        g.flora.RemoveAll(p => p.trunk > 0f && (p.Local - home.walk.village).magnitude > HomePlanted.VillageTrees && home.walk.Hides(p.Local, p.Reach * 0.8f, p.at.y + p.size.y));
+        g.flora.RemoveAll(p => home.FromAStream(p.Local) < GrownForest.StreamClear || home.gardens.Holds(p.Local, 0.6f));
+        HomePlaces.OffThePlaces(plan, g.beach, p => p.Local, p => Mathf.Max(p.size.x, p.size.z) * 0.5f);
+        HomePlaces.OffThePlaces(plan, g.flora, p => p.Local, p => p.Reach);
         HomePlaces.OffThePlaces(plan, g.fallen, f => f.Middle, f => f.length * 0.5f);
     }
 

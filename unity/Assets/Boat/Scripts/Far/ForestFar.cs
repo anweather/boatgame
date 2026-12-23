@@ -47,6 +47,7 @@ public static class ForestFar
     {
         public Vector3 tip;
         public float crown, dip;
+        public Color leaf;
     }
 
     public delegate Color Colouring(IslandSeen plan, Vector3 local, float ground, float top, float rock, float ashore, float up);
@@ -71,6 +72,7 @@ public static class ForestFar
         var rock = new float[n * n];
         var ashore = new float[n * n];
         var top = new float[n * n];
+        Color[] leaves = null;
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
             {
@@ -93,7 +95,10 @@ public static class ForestFar
                     if (d >= 1f) continue;
                     float h = t.tip.y - t.dip * d * d;
                     int k = j * n + i;
-                    if (h > top[k]) top[k] = h;
+                    if (h <= top[k]) continue;
+                    top[k] = h;
+                    if (t.leaf.a > 0f) (leaves ??= new Color[n * n])[k] = t.leaf;
+                    else if (leaves != null) leaves[k] = default;
                 }
         }
 
@@ -111,6 +116,11 @@ public static class ForestFar
                 float dx = (heights[j * n + r] - heights[j * n + l]) / ((r - l) * step), dz = (heights[u * n + i] - heights[d * n + i]) / ((u - d) * step);
                 s.normals[k] = new Vector3(-dx, 1f, -dz).normalized;
                 s.colors[k] = colour(plan, s.verts[k], ground[k], top[k], rock[k], ashore[k], s.normals[k].y);
+                if (leaves != null && leaves[k].a > 0f && top[k] > ground[k])
+                {
+                    s.colors[k] = leaves[k] * Mathf.Lerp(0.82f, 1.18f, Mottle(plan.seed, s.verts[k].x, s.verts[k].z));
+                    s.colors[k].a = 1f;
+                }
             }
 
         var tris = new List<int>();

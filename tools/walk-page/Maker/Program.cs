@@ -1,0 +1,258 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+using UnityEngine;
+
+// The walk page's maker: one place from the list of places (PlaceList) as files a browser can walk in. `walkmaker <key> <folder>` writes facts.json (what stands where, the looks, the lamps, the caps, the rooms, the people by the hour) and a .bin for each stream of the shapes and the ground; tools/walk-page/make.mjs packs them for the page. Shapes come from the game's own plain code (KitMesh), thinned (Thinner) to three levels: near, plain past some 35 m, and the town seen from the sea.
+public static class Program
+{
+    sealed class Part
+    {
+        public KitRecipe recipe;
+        public Vector3 corner;
+        public Quaternion turn;
+        public bool mirrored, building;
+        public string name = "";
+        public Soup[] levels;
+        public int shape;
+    }
+
+    const float NearShare = 0.006f, NearLeast = 0.0025f, NearMost = 0.014f, SmallThing = 2f;
+    const float PlainShare = 0.045f, PlainLeast = 0.03f, PlainMost = 0.11f, PlainDrops = 0.7f;
+    const float FarShare = 0.03f, FarLeast = 0.08f, FarMost = 0.16f, FarDrops = 1.6f;
+    const float FolkShare = 0.012f, FolkLeast = 0.006f, FolkMost = 0.02f, FolkPlain = 0.08f, FolkDrops = 0.3f;
+    const float GlowDrops = 0.45f;
+    const float CellAcross = 24f, Beyond = 26f;
+
+    static readonly Dictionary<string, int> lookOf = new();
+    static readonly List<object> looks = new();
+
+    static int Look(string name, Color? own = null)
+    {
+        lock (lookOf)
+        {
+            if (lookOf.TryGetValue(name, out int i)) return i;
+            var c = own ?? KitMesh.ColourOf(name);
+            var glow = PlaceList.All.SelectMany(p => p.glows).Where(g => name.StartsWith(g.look)).OrderByDescending(g => g.look.Length).FirstOrDefault();
+            lookOf[name] = i = looks.Count;
+            if (glow.share > 0f) glowing.Add(i);
+            looks.Add(new { name, colour = new[] { c.r, c.g, c.b }, paint = own != null ? "" : name == "the thatch" ? "Thatch" : KitMesh.PaintOf(name), glow = glow.share, burns = glow.burns });
+            return i;
+        }
+    }
+
+    static readonly HashSet<int> glowing = new();
+
+    static bool Glows(string name) => PlaceList.All.SelectMany(p => p.glows).Any(g => name.StartsWith(g.look));
+
+    static Soup SoupOf(KitMesh m)
+    {
+        var s = new Soup();
+        foreach (var k in m.skins)
+        {
+            bool within = k.look.EndsWith(KitMesh.Indoors) && !Glows(k.look);
+            s.Add(k.vertices, k.normals, k.triangles, Look(KitMesh.Outdoors(k.look)), within ? Soup.Indoors : (byte)0);
+        }
+        var straw = m.thatch;
+        if (straw.triangles.Count > 0) s.Add(straw.vertices, straw.normals, straw.triangles, Look("the thatch", new Color(0.62f, 0.52f, 0.34f)), 0);
+        return s;
+    }
+
+    static Soup Dropped(Soup s, float least)
+    {
+        var piece = s.Pieces(out var sizes);
+        HashSet<int> glows;
+        lock (lookOf) glows = new HashSet<int>(glowing);
+        return s.Where(t => (s.kinds[t] & Soup.Indoors) == 0 && sizes[piece[s.triangles[t * 3]]] >= (glows.Contains(s.looks[t]) ? least * GlowDrops : least));
+    }
+
+    static float thin = 1f, thinSmall = 1f, thinRooms = 1f, thinFolk = 0.35f;
+
+    static Soup Near(Soup whole, float k) => Thinner.Thinned(whole, NearShare * k, NearLeast * k, NearMost * Mathf.Sqrt(k));
+
+    static Soup[] Levels(Soup whole, bool building = false, bool low = false)
+    {
+        Soup near;
+        if (building)
+        {
+            near = Near(whole.Where(t => (whole.kinds[t] & Soup.Indoors) == 0), thin * 0.5f);
+            near.Add(Near(whole.Where(t => (whole.kinds[t] & Soup.Indoors) != 0), thin * thinRooms));
+        }
+        else near = Near(whole, low ? thin * thinSmall : thin);
+        var plain = Thinner.Thinned(Dropped(near, PlainDrops), PlainShare, PlainLeast, PlainMost);
+        var far = Thinner.Thinned(Dropped(plain, FarDrops), FarShare, FarLeast, FarMost);
+        return new[] { near, plain, far };
+    }
+
+    static float[] A(Vector3 p) => new[] { R(p.x), R(p.y), R(p.z) };
+
+    static float R(float v) => Mathf.Round(v * 1000f) / 1000f;
+
+    public static int Main(string[] args)
+    {
+        if (args.Length < 2)
+        {
+            Console.Error.WriteLine("walkmaker <place's key> <folder>");
+            return 2;
+        }
+        float Said(string name, float usual) => args.Where(a => a.StartsWith(name + "=")).Select(a => float.Parse(a.Substring(name.Length + 1), CultureInfo.InvariantCulture)).DefaultIfEmpty(usual).First();
+        thin = Said("thin", 1f);
+        thinSmall = Said("small", 1f);
+        added = args.Where(a => a.StartsWith("box=")).Select(a => a.Substring(4)).ToArray();
+        thinRooms = Said("rooms", 1f);
+        thinFolk = Said("folk", 0.35f);
+        var clock = Stopwatch.StartNew();
+        void Took(string what) => Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "maker: {0}, {1:0.0} s", what, clock.Elapsed.TotalSeconds));
+        string key = args[0], folder = args[1];
+        if (PlaceList.Find(key) == null) HomeIslandGround.Fill();
+        var place = PlaceList.Find(key);
+        if (place == null)
+        {
+            Console.Error.WriteLine($"no place {key}: one of {string.Join(", ", PlaceList.Keys)}");
+            return 1;
+        }
+        Directory.CreateDirectory(folder);
+        var plan = place.Plan;
+        var ground = TestGrounds.Use(key);
+        Took($"the plan of {key}");
+        var parts = Parts(place, plan, ground);
+        Parallel.ForEach(parts.OrderByDescending(p => p.recipe.grown.Sum(g => g.triangles.Count)), p =>
+        {
+            var m = new KitMesh();
+            m.Add(p.recipe, Vector3.zero, Quaternion.identity, p.mirrored);
+            m.AddInside(p.recipe, Vector3.zero, Quaternion.identity, p.mirrored);
+            var s = SoupOf(m);
+            p.levels = Levels(s, p.building, s.corners.All(c => c.y < SmallThing));
+        });
+        parts.AddRange(Rest(key, plan, ground));
+        Took($"{parts.Count} things made and thinned");
+        var folk = Folk(place, parts);
+        Took("the people");
+
+        var packed = new Packed();
+        var shapes = new List<object>();
+        var known = new Dictionary<ulong, int>();
+        foreach (var p in parts)
+        {
+            ulong print = p.levels.Aggregate(0UL, (h, l) => h * 31 + l.Print());
+            if (known.TryGetValue(print, out p.shape)) continue;
+            known[print] = p.shape = shapes.Count;
+            float step = Packed.StepOf(p.levels[0]);
+            foreach (var l in p.levels) packed.Add(l, step);
+            shapes.Add(step);
+        }
+        foreach (var (name, bytes) in packed.Parts()) File.WriteAllBytes(Path.Combine(folder, name + ".bin"), bytes);
+        if (args.Contains("said"))
+            foreach (var g in parts.GroupBy(p => p.building ? p.recipe.type : p.name).OrderByDescending(g => g.Sum(p => p.levels[0].Triangles)).Take(24))
+            {
+                int near = g.Sum(p => p.levels[0].Triangles), curved = g.Sum(p => p.levels[0].kinds.Count(k => (k & Soup.Curved) != 0)), within = g.Sum(p => p.levels[0].kinds.Count(k => (k & Soup.Indoors) != 0));
+                Console.WriteLine($"maker: {g.Key}, {g.Count()}: {near:N0} near ({curved:N0} curved, {within:N0} indoors, {g.Sum(p => p.levels[0].corners.Count):N0} corners, {g.Sum(p => { p.levels[0].Pieces(out var z); return z.Length; }):N0} pieces), {g.Sum(p => p.levels[1].Triangles):N0} plain");
+            }
+        for (int l = 0; l < 3; l++) Console.WriteLine($"maker: level {l}: {parts.Sum(p => p.levels[l].Triangles):N0} triangles laid, {parts.GroupBy(p => p.shape).Sum(g => g.First().levels[l].Triangles):N0} sent");
+        Took("packed");
+
+        var land = new Land(place, plan, ground, Beyond);
+        foreach (var (name, bytes) in land.Parts()) File.WriteAllBytes(Path.Combine(folder, name + ".bin"), bytes);
+        Took("the ground");
+
+        var light = new Light(place, plan, parts.Where(p => p.building).Select(p => (p.recipe, p.corner, p.turn, p.mirrored)));
+        var facts = new
+        {
+            key, size = ground.Size, water = ground.Water, looks, shapes,
+            parts = parts.Select(p => new object[] { p.shape, R(p.corner.x), R(p.corner.y), R(p.corner.z), R(p.turn.x * 10f) / 10f, p.turn.y, R(p.turn.z * 10f) / 10f, p.turn.w }).ToArray(),
+            folk, land = land.Said, light.lamps, light.canopies, light.rooms, light.smokes, light.glows, cell = CellAcross,
+            names = parts.Where(p => p.building).Select(p => new { p.name, at = A(p.corner + p.turn * new Vector3(p.recipe.frontage * 0.5f, 0f, 0f)) }).ToArray(),
+        };
+        File.WriteAllText(Path.Combine(folder, "facts.json"), JsonSerializer.Serialize(facts));
+        Took("done");
+        return 0;
+    }
+
+    static List<Part> Parts(MadePlace place, SettlementPlan plan, ITestGround ground)
+    {
+        var parts = new List<Part>();
+        foreach (var h in plan.buildings.Where(b => b.kit != null))
+        {
+            var (corner, turn) = place.stands(h, 0f);
+            parts.Add(new Part { recipe = SettlementKinds.Make(h, CottageDress.Below(h, ground.Height)), corner = corner, turn = turn, mirrored = h.mirrored, building = true, name = h.household.name });
+        }
+        foreach (var (recipe, corner, turn) in plan.pieces) parts.Add(new Part { recipe = recipe, corner = corner, turn = Quaternion.Euler(0f, turn, 0f), name = recipe.type });
+        string[] stones = { CityLooks.Damp, CityLooks.Dulled, CityLooks.Rubble };
+        foreach (var cell in ground.Scatter().stones.Where(s => s.laid || s.size > 0.12f).GroupBy(s => KitMesh.CellAt(s.at, CellAcross)))
+        {
+            var r = new KitRecipe("plain", "scatter", BuildingRole.Street, true, 1f, 1f, 1);
+            var foot = cell.First().at;
+            foreach (var s in cell)
+                r.near.Add(new KitSolid(s.laid ? SolidShape.Box : SolidShape.Dome, stones[Mathf.Clamp((int)(s.tone * 3f), 0, 2)], -1, s.at - foot + Vector3.up * (s.laid ? 0f : s.size * s.flat * 0.25f), new Vector3(s.size, s.size * s.flat, s.size * (s.deep > 0f ? s.deep : 0.85f)), Quaternion.Euler(s.tilt, s.turn, 0f), 0));
+            parts.Add(new Part { recipe = r, corner = foot, turn = Quaternion.identity, name = "stones" });
+        }
+        parts.AddRange(Added());
+        return parts;
+    }
+
+    static string[] added = Array.Empty<string>();
+
+    static IEnumerable<Part> Added()
+    {
+        foreach (var said in added)
+        {
+            var f = said.Split(',');
+            float N(int i) => float.Parse(f[i], CultureInfo.InvariantCulture);
+            var r = new KitRecipe("plain", "added", BuildingRole.Street, true, 1f, 1f, 1);
+            r.near.Add(new KitSolid(SolidShape.Box, f[0], -1, Vector3.zero, new Vector3(N(4), N(5), N(6)), Quaternion.identity, 0));
+            yield return new Part { recipe = r, corner = new Vector3(N(1), N(2), N(3)), turn = Quaternion.identity, name = "a step added for the walk" };
+        }
+    }
+
+    static IEnumerable<Part> Rest(string key, SettlementPlan plan, ITestGround ground)
+    {
+        var rest = new SettlementPlan(key);
+        rest.bounds.AddRange(plan.bounds);
+        rest.gates.AddRange(plan.gates);
+        rest.racks.AddRange(plan.racks);
+        rest.boats.AddRange(plan.boats);
+        rest.things.AddRange(plan.things);
+        rest.buildings.AddRange(plan.buildings.Where(b => b.kit == null));
+        var mesh = KitMesh.LaidAs(new KitLevel(CellAcross, CellAcross, null, null, false), () => QuarterPieces.Village(rest, ground.Height));
+        var cells = mesh.skins.Select(s => s.cell).Concat(mesh.thatchByCell.Keys).Distinct().ToList();
+        var made = new Part[cells.Count];
+        Parallel.For(0, cells.Count, i =>
+        {
+            var foot = new Vector3((cells[i].x + 0.5f) * CellAcross, 0f, (cells[i].y + 0.5f) * CellAcross);
+            var s = new Soup();
+            foreach (var k in mesh.skins.Where(k => k.cell == cells[i])) s.Add(k.vertices.Select(v => v - foot).ToList(), k.normals, k.triangles, Look(KitMesh.Outdoors(k.look)), k.look.EndsWith(KitMesh.Indoors) ? Soup.Indoors : (byte)0);
+            if (mesh.thatchByCell.TryGetValue(cells[i], out var straw)) s.Add(straw.fringed.vertices.Select(v => v - foot).ToList(), straw.fringed.normals, straw.fringed.triangles, Look("the thatch", new Color(0.62f, 0.52f, 0.34f)), 0);
+            made[i] = new Part { corner = foot, turn = Quaternion.identity, name = "the rest", levels = Levels(s) };
+        });
+        return made;
+    }
+
+    static Dictionary<string, int[]> Folk(MadePlace place, List<Part> parts)
+    {
+        var said = new Dictionary<string, int[]>();
+        if (place.folk == null) return said;
+        foreach (var hour in new[] { PlaceHour.Noon, PlaceHour.Dusk })
+        {
+            var folk = place.folk(hour).ToList();
+            var made = new Part[folk.Count];
+            Parallel.For(0, folk.Count, i =>
+            {
+                var p = folk[i];
+                var skins = new PersonSkins();
+                PersonBody.Drawn(new PlacePerson(Vector3.zero, 0f, p.pose, p.number, p.tall, p.cloth, p.old), skins);
+                var s = new Soup();
+                foreach (var (look, k) in skins.all) s.Add(k.vertices, k.normals, k.triangles, Look($"folk {look} {k.colour.r:0.00} {k.colour.g:0.00} {k.colour.b:0.00}", k.colour), 0);
+                var near = Thinner.Thinned(s, FolkShare * thin * thinFolk, FolkLeast * thin * thinFolk, FolkMost);
+                made[i] = new Part { corner = p.at, turn = Quaternion.Euler(0f, p.turn, 0f), name = "folk", levels = new[] { near, Thinner.Thinned(Dropped(near, FolkDrops), 1f, FolkPlain, FolkPlain), new Soup() } };
+            });
+            said[hour.ToString().ToLowerInvariant()] = new[] { parts.Count, made.Length };
+            parts.AddRange(made);
+        }
+        return said;
+    }
+}

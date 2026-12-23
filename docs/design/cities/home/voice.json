@@ -28,6 +28,7 @@
   ],
   "tics": ["goes on working while they talk", "points with the chin when both hands are full"],
   "landmarks": ["the fire", "the dock", "the canoes", "the shrine on the hill"],
+  "mind": ["Mind.", "Hot. Mind.", "Coming by."],
   "neverSaid": ["that someone at sea is late"],
   "talk": {
     "token": "a shell on a cord",

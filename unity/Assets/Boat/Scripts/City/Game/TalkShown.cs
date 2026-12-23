@@ -39,6 +39,7 @@ public sealed class TalkShown
     }
 
     public readonly HomeVillageAlive alive;
+    public System.Func<int, float, float> Held = (_, t) => t;
     readonly PersonActing acting;
     readonly HumMouth[] mouths;
     readonly One[] all;
@@ -107,6 +108,17 @@ public sealed class TalkShown
         if (beats.Count > 0) begins.Add(new Voiced { person = s.person, from = t, hum = TalkHum.Of(line, mouths[s.person]) });
     }
 
+    public void Aside(int person, string words, float t, int to)
+    {
+        var o = all[person];
+        if (o.to >= 0) return;
+        var line = new TalkLine { kind = TalkKind.Reason, who = alive.Folk.people[person], words = words, moment = (long)t };
+        var beats = Murmur.Said(line);
+        o.before = o.said;
+        o.said = new Spoken { person = person, to = to, line = line, beats = beats, mouth = TalkHum.Mouthed(beats), from = t, seconds = Murmur.Seconds(beats), read = true };
+        if (beats.Count > 0) begins.Add(new Voiced { person = person, from = t, hum = TalkHum.Of(line, mouths[person]) });
+    }
+
     Vector2? Toward(TalkLine line, TalkSent s)
     {
         var town = line.who.town;
@@ -132,7 +144,7 @@ public sealed class TalkShown
 
     public static string ActOf(TalkKind kind) => kind switch
     {
-        TalkKind.Greeting or TalkKind.LeaveTaking => "greeting",
+        TalkKind.Greeting or TalkKind.LeaveTaking or TalkKind.First => "greeting",
         TalkKind.Nod or TalkKind.Yes => "nodding",
         TalkKind.No => "telling them no",
         TalkKind.Thanks or TalkKind.Done => "thanking",
@@ -176,7 +188,7 @@ public sealed class TalkShown
     {
         var o = all[person];
         var p = alive.life.people[person];
-        var n = alive.life.Now(p, o.pause.Own(t));
+        var n = alive.life.Now(p, Held(person, o.pause.Own(t)));
         float glance = o.glance.Open(t), open = Mathf.Max(o.pause.Open(t), n.walks ? 0f : glance), turned = o.pause.Turned(t);
         if (glance > 0f && n.seen && n.walks && turned <= 0f && eyes != null) n.looks = eyes;
         if (!n.seen || open <= 0f && turned <= 0f)

@@ -239,7 +239,7 @@ public static class GiantLandingKit
     const float StepsReach = 3.4f;
     const int RopedFrom = 8;
 
-    static float StepAt(SettlementBuilding h, Func<Vector2, float> ground) => ground(new Vector2(h.wide - 0.75f, -0.5f)) >= ground(new Vector2(0.75f, -0.5f)) ? h.wide - 0.75f : 0.75f;
+    static float StepAt(SettlementBuilding h, Func<Vector2, float> ground) => h.sideOn || ground(new Vector2(h.wide - 0.75f, -0.5f)) >= ground(new Vector2(0.75f, -0.5f)) ? h.wide - 0.75f : 0.75f;
 
     static void Hut(KitRecipe r, SettlementBuilding h, Func<Vector2, float> ground)
     {
@@ -314,7 +314,7 @@ public static class GiantLandingKit
         Entered(r, s.cx, s.z0, 0.94f, 1.95f);
         int leaf = -TimberParts.FirstHinge(h.seed);
         var room = GiantRooms.Lit(r, s, 0.94f, 3.4f);
-        float x = -leaf * Mathf.Min(1.15f, 0.5f * (0.56f + s.half(s.z0)));
+        float x = -leaf * Mathf.Min(h.sideOn ? 0.92f : 1.15f, 0.5f * (0.56f + s.half(s.z0)));
         GiantGrowth.Pane(g, new Vector3(s.cx + x, 1.4f, s.z0 - 0.04f), 0.17f, CityLooks.PearlLit);
         GiantGrowth.Turns(g, new Vector3(s.cx + x, 1.4f, s.z0 - 0.03f), Vector3.forward, 0.17f, 1, 0.03f, Thicket);
         room.windows.Add((new Vector3(s.cx + x, 1.4f, s.z0 + 0.4f), 0.2f, CityLooks.PearlLit));

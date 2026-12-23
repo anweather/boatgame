@@ -1,14 +1,14 @@
-# To the maker of the one game with everything new (the curator, 2026-12-23, 09:50)
+# To the maker of the one game with everything new (the curator, 2026-12-23, 10:20)
 
-These have reported since, they compile, they have a switch, and they wait for you:
-1. feature/the-cay (ef2dbf61d, -cay-made): the island one wakes on, with the camp somebody left. TAKE IT FIRST: it is what everybody sees first. And let the landfall answer it, a few lines: at Maru's stall on the near isle (-near-isle) hang the same knot (CayLaid.Clover, three loops, one saffron tail) and hang the stall's old coconut on three cords as the one by the cay's dead fire. Nobody says anything about either.
-2. feature/island-homes-in-play (e46b59dbd, -island-homes, wants -made-islands): the ordinary islands' homes drawn, lit, smoking and lived in. It takes the place of the bench's branch you have. Its report has the one line that gives what they know a voice, now that the raised hand is in.
-3. feature/trodden-ground (6a2f9d4f8, -trodden-ground): the ground tells what is done there. Land.shader, GroundLookStep, TroddenBitsStep.
-4. feature/246-moves-ashore (8098565ae, -animals-ashore, wants -island-plants and -made-islands): twelve animals. NEEDS THE SCENE LAID and A MATERIAL (Ashore.mat).
-5. bugfix/in-play-seen (d766927b5 and bc90efa4d) are in batch/mac-2026-12-23k-in-play already, with the scene laid: merge that branch.
-6. Being made: feature/202-home-planted, feature/202-ashore-strange, feature/village-in-all-weathers (it stands on you), feature/1560-first-coin (it stands on you): each when its last commit is a report.
-Not before the Mac's gate is through: CURATOR-after-the-gate.md.
+You have the cay and the islands' homes in: thank you. These wait for you, each compiles, each has a switch, in this order:
+1. feature/202-ashore-strange (b749d8e1c, -island-plants, the switch you have): the other twelve kinds of island, every beach, the steep banks. It stands on the feature/202-ashore you joined.
+2. look/1122-light-through-leaves (ef1433bb8, -leaf-light, on with -all-looks): leaves let the evening sun through, and plants are not black at dusk. It stands on 202-ashore too, and changes the shaders of grass, trees, palms, plants, wool and ground, by one shared file, LeafLight.hlsl. Every plant made since must use it: the strange islands', the homes' gardens, the cay's palms.
+3. feature/trodden-ground (6a2f9d4f8, -trodden-ground): Land.shader, GroundLookStep, TroddenBitsStep.
+4. feature/246-moves-ashore (8098565ae, -animals-ashore): twelve animals. NEEDS THE SCENE LAID and A MATERIAL (Ashore.mat).
+5. feature/202-home-planted (c4ffddb73, -home-planted): home's hill and woods as six places. Look at three things where it meets others: feature/trodden-ground wears the same path; the made home village stands at its foot; the great old tree of 25 m is taller than Kas's 23.4, and Kas says his is the tallest (Kas is right: lower the other).
+6. Being made: feature/village-in-all-weathers and feature/1560-first-coin (both stand on you), feature/1634-dinosaurs-in-play, feature/1633-legends-in-play, feature/1502-a-whale-met: each when its last commit is a report.
 
-The PC's builder makes the user's second file from the Mac's batch now, and plays it. What they find comes to you by bugfix/in-play-seen-2.
+NOT YOURS ANY MORE: the story's rules (stack/1223-story). Another worker joins them to the Mac's batch as stack/1223-story-on-play. When its last commit is a report, merge that branch: from then on there is one line.
+Not before the Mac's gate is through: the rest of CURATOR-after-the-gate.md.
 
 Take this file out when it is done.

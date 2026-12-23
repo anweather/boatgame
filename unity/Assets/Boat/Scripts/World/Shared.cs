@@ -30,6 +30,9 @@ public interface ISharedWorld
     void BellTolls(int tolls);
     void ChartText(string text);
     void AsksText(string text, int worldSeed);
+    void SongText(string text);
+    void NewHomeText(string text);
+    void AboardText(string text);
     void Patches(byte[] message);
     void PatchesAsk();
     void PatchDeed(int deed, Vector3 local, float reach);
@@ -38,6 +41,8 @@ public interface ISharedWorld
     void Chance(int kind, long place, double began, double settles, double quietUntil, int bitesHarmless);
     void LineState(string boat, bool trailed, bool baited, bool hooked);
     void HaulLine(string boat);
+    void AnimalHand(long island, int herd, int which, int deed, bool take, int who, Vector2 at, double clock);
+    void Pack(long island, byte[] told);
     void LineChafed(string boat, int mast, float chafe, bool parted, int knots);
     void KnotLine(string boat, int mast);
     void BellRung(bool brought);
@@ -50,6 +55,7 @@ public interface ISharedWorld
     void DoorSwung(Vector2 city, int doorway, bool open, int under);
     void Charm(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat);
     void Talk(int person, int to, int kind, int about, bool read, double at);
+    void TradeDeed(string deed);
     void WhaleTurned(long group, double begins, Vector3 wayAndSide, float draught, double seen, Vector2 at, Vector2 going);
     void WhaleStruck(long group, double at);
     void ShoresText(string text);
@@ -95,6 +101,9 @@ public sealed class Alone : ISharedWorld
     public void BellTolls(int tolls) { }
     public void ChartText(string text) { }
     public void AsksText(string text, int worldSeed) { }
+    public void SongText(string text) { }
+    public void NewHomeText(string text) { }
+    public void AboardText(string text) { }
     public void Patches(byte[] message) { }
     public void PatchesAsk() { }
     public void PatchDeed(int deed, Vector3 local, float reach) { }
@@ -103,6 +112,8 @@ public sealed class Alone : ISharedWorld
     public void Chance(int kind, long place, double began, double settles, double quietUntil, int bitesHarmless) { }
     public void LineState(string boat, bool trailed, bool baited, bool hooked) { }
     public void HaulLine(string boat) { }
+    public void AnimalHand(long island, int herd, int which, int deed, bool take, int who, Vector2 at, double clock) { }
+    public void Pack(long island, byte[] told) { }
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) { }
     public void KnotLine(string boat, int mast) { }
     public void BellRung(bool brought) { }
@@ -115,6 +126,7 @@ public sealed class Alone : ISharedWorld
     public void DoorSwung(Vector2 city, int doorway, bool open, int under) { }
     public void Charm(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) { }
     public void Talk(int person, int to, int kind, int about, bool read, double at) { }
+    public void TradeDeed(string deed) { }
     public void WhaleTurned(long group, double begins, Vector3 wayAndSide, float draught, double seen, Vector2 at, Vector2 going) { }
     public void WhaleStruck(long group, double at) { }
     public void ShoresText(string text) { }
@@ -169,6 +181,7 @@ public static class Shared
     }
 
     public static System.Action<(int person, int to, int kind, int about, bool read), double> TalkSaid;
+    public static System.Action<int, string> TradeAsked;
     public static System.Action<long, double, Vector3, float, (double world, Vector2 at, Vector2 going)> WhaleTurnedTold;
     public static System.Action<long, double> WhaleStruckTold;
     public static System.Action<string> ShoresTold;

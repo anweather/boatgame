@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { passProgram } from '../sky-bench/lib.mjs';
 import { seenFromSun } from '../kit-bench/lib.mjs';
 
-export const beaches = ['home', 'coral', 'black', 'cay'];
+export const beaches = ['home', 'village', 'coral', 'black', 'cay'];
 const ShadowSide = 2048, NearSpan = 22, FarSpan = 170, WetSide = 512, WetTexel = 0.3, WetLongest = 1000;
 const Dries = 75, ShineLasts = 5;
 
@@ -45,8 +45,9 @@ export function compileBeach({ dxc, reflect, out, here, scripts, seaShaders, ref
     reflects[name] = reflect(`${name}.frag.spv`);
   };
   const ground = passProgram(readFileSync(join(land, 'Land.shader'), 'utf8'), 0), prints = passProgram(readFileSync(join(land, 'Footprint.shader'), 'utf8'), 0);
-  made('ground', `${ground.text}\n#define BENCH_LAND\n${hands}`, 'BenchVert', ground.fragment, ['BENCH_SHADOWS', '_SAND_PATCH'], land);
-  made('soft', `${ground.text}\n#define BENCH_LAND\n${hands}`, 'BenchVert', ground.fragment, ['BENCH_SHADOWS', '_SAND_PATCH', '_SAND_OVERLAY'], land);
+  const sea = passProgram(readFileSync(join(seaShaders, 'Sea.shader'), 'utf8'), 0);
+  made('ground', `${ground.text}\n#define BENCH_LAND\n${hands}`, 'BenchVert', ground.fragment, ['BENCH_SHADOWS', '_SAND_PATCH', 'GROUND_NEW'], land);
+  made('soft', `${ground.text}\n#define BENCH_LAND\n${hands}`, 'BenchVert', ground.fragment, ['BENCH_SHADOWS', '_SAND_PATCH', '_SAND_OVERLAY', 'GROUND_NEW'], land);
   made('prints', `float4 _MainLightPosition;\n${prints.text}\n#define BENCH_PRINTS\n${hands}`, 'BenchVert', 'BenchFrag', [], land);
   const own = join(here, 'beach.hlsl');
   dxc(own, 'vs', 'BenchVert', 'grown.vert.spv', ['-D', 'BENCH_SHADOWS']);
@@ -119,7 +120,7 @@ export function beachIn(seq, beach, { sun, eye, forward, afloat, look }) {
       return { name: now, kept };
     },
     draw(reflects, g, into, deep, images) {
-      const all = { ...shadows, ...images, _PathNear: 'white', _PathKinds: 'white' };
+      const all = { ...shadows, ...images, ...Object.fromEntries(['_PathNear', '_PathKinds', '_TroddenMap', '_VillageGround'].map((n) => [n, beach.textures[n] ? n : 'white'])) };
       seq.step('ground.vert.spv', 'ground', reflects.ground, { globals: { ...g, unity_ObjectToWorld: moved }, outputs: [into], depth: deep, draw: { mesh: 'ground', count: count('ground') }, images: all });
       seq.step('soft.vert.spv', 'soft', reflects.soft, { globals: { ...g, unity_ObjectToWorld: still }, outputs: [into], depth: deep, draw: { mesh: 'soft', count: count('soft') }, images: all });
       for (const mesh of ['grown', 'weed']) if (count(mesh)) seq.step('grown.vert.spv', 'grown', reflects.grown, { globals: g, outputs: [into], depth: deep, draw: { mesh, count: count(mesh) }, images: all });

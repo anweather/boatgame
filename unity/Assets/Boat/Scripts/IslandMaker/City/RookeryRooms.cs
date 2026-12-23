@@ -25,7 +25,8 @@ public sealed class RoomForm
 public static class RookeryRooms
 {
     const string Black = RookeryParts.Black, Deep = RookeryParts.Deep, Bare = RookeryParts.Bare, White = RookeryParts.White, Streak = RookeryParts.Streak, Scrub = RookeryParts.Scrub, Straw = RookeryParts.Straw, Feather = RookeryParts.Feather, Yolk = RookeryParts.Yolk;
-    public const float StairWide = 0.82f, StairRun = 2.9f, HeadLanding = 1f, OverFoot = 0.5f, HeadPassage = 0.75f, Deepest = 0.95f;
+    public const float StairWide = 0.82f, StairRun = 2.9f, HeadLanding = 1f, OverFoot = 0.5f, HeadPassage = 0.75f, Deepest = 0.95f, StairTread = StairRun / StairSteps;
+    public const int StairSteps = 14;
 
     public static float StairFoot(RoomForm f) => StairHead(f) - StairRun;
 
@@ -285,7 +286,12 @@ public static class RookeryRooms
         return n < 2 ? 0.1f : Mathf.Clamp((room - sum) / (n - 1), 0.02f, 0.7f);
     }
 
-    static KitRecipe New(string what, float wide, float deep, int seed) => new(RookeryLandingKit.Id, what, BuildingRole.Furniture, true, wide, deep, seed);
+    static KitRecipe New(string what, float wide, float deep, int seed)
+    {
+        var r = new KitRecipe(RookeryLandingKit.Id, what, BuildingRole.Furniture, true, wide, deep, seed);
+        r.Begin(KitPart.Plank, Scrub);
+        return r;
+    }
 
     static KitRecipe Hook(string what, int seed)
     {

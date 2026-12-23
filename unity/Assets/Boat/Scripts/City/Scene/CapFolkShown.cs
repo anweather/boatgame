@@ -101,7 +101,7 @@ public class CapFolkShown : MonoBehaviour
         foreach (var w in walkers)
         {
             if (past is { } by && Waits(w, by)) w.waited += GameClock.Step;
-            var (at, turn, step) = w.stroll.At(seconds - w.waited);
+            var (at, turn, step) = CapFolkAside.Of(w.stroll, seconds - w.waited);
             w.heads = Quaternion.Euler(0f, turn, 0f) * Vector3.forward;
             w.at.localPosition = at;
             w.at.localRotation = Quaternion.Euler(0f, turn, 0f);

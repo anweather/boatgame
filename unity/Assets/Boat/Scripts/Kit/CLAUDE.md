@@ -13,6 +13,7 @@ worn and fine tints, `CityLook.Bone`, `WornTint`, `FineTint`, filled by its city
   door's leaf on its hinge), `KitMesh` (a recipe as mesh data: a skin a look, whole, plain and block, mirrored, the
   thatch's own), `GabledThatch` (a gabled roof's straw), `CityLooks` (every look's id, paint and swatch layer),
   `KitThin` (any recipe made light for a distance: `KitRows`, `KitHidden`, `KitCollapse`, `KitShapes`; `KitHome` its rooms and when they are drawn; the doc's "Thinned"),
+  `KitPaintings` (the painted looks and `KitLaying`; `KitSheet` a town's on one picture; `HullPaint`, `StreetPaint`, `TidePaint`, `TimberPaint`, `GrownPaint`, `RockPaint` draw them; the doc's "Painted"),
   `KitNoise` (its hash and smooth noise; the test grounds' `TestGround.Hash` and `Noise` ask it). The built parts (R41,
   moved down from the boats so the land draws its own things): `BuiltParts` (a part's kind, look, shape, place, size and
   turn, a shape's triangle cost, a rope's turns round a log or a beam), `PartsMesh` (built parts as triangles a look at a
@@ -24,6 +25,7 @@ worn and fine tints, `CityLook.Bone`, `WornTint`, `FineTint`, filled by its city
   the look's material from `MaterialFaces`).
   A recipe may give its own plain shapes (`Plain`, `Fine` to `FineTo`): `../../../../docs/building-kit.md`, "A northern timber
   town's kinds".
+- **In the rain** (#1110, off): `RainyTowns` (the switch), `KitWetLooks` (each look's stuff; a city's own look says it with `Wets`), `WetGround` (puddles and runnels from the heights).
 - **Is not:** a city's recipes (`../IslandMaker/City/`, `KitBuildings` and each city's kit), the settlements' plans
   (`../IslandMaker/City/Grounds/`, `Villages/`), where a look comes from in its biome (`CityLookSources`, the island
   maker's), the ship's berth (`ShipBerth`), the land's older kit (`../Land/BuildingKit`).
@@ -49,3 +51,5 @@ worn and fine tints, `CityLook.Bone`, `WornTint`, `FineTint`, filled by its city
   may name a city, an island or a settlement (the lint's module map and its city-id rule).
 - **Before drawing a barrel, a basket or a net:** `SmallThings` has it; hand it the town's stuff.
 - **Doc:** `../../../../docs/building-kit.md`, "The great cities' buildings and furniture as recipes".
+- **Living leaves (#1122):** `KitLeaves` says which looks are leaves or petals and how much light they let through; `KitDrawn.Material` puts it in the material's `_ClearCoatMask`, which our kit never uses for a clear coat,
+  so the kit's materials keep one layout and stay batched.

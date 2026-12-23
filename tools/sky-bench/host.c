@@ -10,9 +10,9 @@
 #define MOST_BINDS 48
 #define MOST_OUTPUTS 4
 #define MOST_PIPELINES 64
-#define MOST_MESHES 512
+#define MOST_MESHES 2048
 #define MOST_ATTRIBUTES 8
-#define MOST_BUFFERS 1024
+#define MOST_BUFFERS 8192
 #define MOST_SAMPLERS 16
 
 typedef struct
@@ -75,7 +75,7 @@ typedef struct
     uint32_t masks[MOST_OUTPUTS];
     int compute, mipsOf;
     uint32_t groups[3];
-    uint32_t first, count, cull, instances, wipeCount;
+    uint32_t first, count, cull, laidOver, instances, wipeCount;
     Wipe wipes[MOST_OUTPUTS];
     VkFramebuffer framebuffer;
 } Pass;
@@ -83,7 +83,7 @@ typedef struct
 typedef struct
 {
     char vert[128], frag[128];
-    uint32_t outputCount, width, height, pushSize, cull;
+    uint32_t outputCount, width, height, pushSize, cull, laidOver;
     int meshed, deep, compute, laid, mix;
     uint32_t masks[MOST_OUTPUTS];
     VkFormat formats[MOST_OUTPUTS];
@@ -379,7 +379,7 @@ static int PipelineFor(Pass *p)
     {
         Pipeline *q = &pipelines[i];
         if (!strcmp(q->vert, p->vert) && !strcmp(q->frag, p->frag) && q->outputCount == p->outputCount && q->width == first->width && q->height == first->height
-            && q->pushSize == p->pushSize && q->meshed == (p->mesh >= 0) && q->deep == (p->depth >= 0) && q->cull == p->cull && q->laid == LaidAs(p->mesh) && q->compute == p->compute && q->mix == p->mix && !memcmp(q->masks, p->masks, sizeof q->masks) && !strcmp(q->layoutKey, key))
+            && q->pushSize == p->pushSize && q->meshed == (p->mesh >= 0) && q->deep == (p->depth >= 0) && q->cull == p->cull && q->laid == LaidAs(p->mesh) && q->compute == p->compute && q->mix == p->mix && !memcmp(q->masks, p->masks, sizeof q->masks) && q->laidOver == p->laidOver && !strcmp(q->layoutKey, key))
             return (int)i;
     }
     if (pipelineCount == MOST_PIPELINES) Refuse("too many pipelines", p->frag);
@@ -394,6 +394,7 @@ static int PipelineFor(Pass *p)
     q->meshed = p->mesh >= 0;
     q->deep = p->depth >= 0;
     q->cull = p->cull;
+    q->laidOver = p->laidOver;
     q->laid = LaidAs(p->mesh);
     q->compute = p->compute;
     q->mix = p->mix;
@@ -433,6 +434,9 @@ static int PipelineFor(Pass *p)
         if (q->mix)
             blends[i] = (VkPipelineColorBlendAttachmentState){ VK_TRUE, VK_BLEND_FACTOR_SRC_ALPHA, VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA, VK_BLEND_OP_ADD,
                                                                VK_BLEND_FACTOR_ZERO, VK_BLEND_FACTOR_ONE, VK_BLEND_OP_ADD, 0xF };
+        if (q->laidOver)
+            blends[i] = (VkPipelineColorBlendAttachmentState){ .blendEnable = VK_TRUE, .srcColorBlendFactor = VK_BLEND_FACTOR_ONE, .dstColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA, .colorBlendOp = VK_BLEND_OP_ADD,
+                                                           .srcAlphaBlendFactor = VK_BLEND_FACTOR_ZERO, .dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE, .alphaBlendOp = VK_BLEND_OP_ADD, .colorWriteMask = 0xF };
     }
     uint32_t attached = p->outputCount;
     VkAttachmentReference deep = { attached, VK_IMAGE_LAYOUT_GENERAL };
@@ -454,7 +458,7 @@ static int PipelineFor(Pass *p)
         corners[i] = (VkVertexInputAttributeDescription){ i, 0, formats[meshes[p->mesh].sizes[i]], at };
     VkPipelineVertexInputStateCreateInfo vertexInput = { VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO, .vertexBindingDescriptionCount = q->meshed ? 1 : 0, .pVertexBindingDescriptions = &corner,
                                                          .vertexAttributeDescriptionCount = laid, .pVertexAttributeDescriptions = corners };
-    VkPipelineDepthStencilStateCreateInfo depthTest = { VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO, .depthTestEnable = q->deep, .depthWriteEnable = q->deep && !q->mix, .depthCompareOp = VK_COMPARE_OP_GREATER_OR_EQUAL };
+    VkPipelineDepthStencilStateCreateInfo depthTest = { VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO, .depthTestEnable = q->deep, .depthWriteEnable = q->deep && !q->mix && !q->laidOver, .depthCompareOp = VK_COMPARE_OP_GREATER_OR_EQUAL };
     VkPipelineInputAssemblyStateCreateInfo assembly = { VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO, .topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST };
     VkViewport viewport = { 0, 0, (float)q->width, (float)q->height, 0, 1 };
     VkRect2D scissor = { { 0, 0 }, { q->width, q->height } };
@@ -619,6 +623,11 @@ static void ReadManifest(void)
             uint32_t target, channels;
             if (!p || sscanf(line, "%*s %u %u", &target, &channels) != 2 || target >= MOST_OUTPUTS) Refuse("bad line", line);
             p->masks[target] = channels;
+        }
+        else if (!strcmp(kind, "over"))
+        {
+            if (!p) Refuse("a line for a pass before any pass", line);
+            p->laidOver = 1;
         }
         else if (!strcmp(kind, "into") || !strcmp(kind, "draw") || !strcmp(kind, "image") || !strcmp(kind, "sampler"))
         {

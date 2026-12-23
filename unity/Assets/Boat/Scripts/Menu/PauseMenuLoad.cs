@@ -84,6 +84,8 @@ public partial class PauseMenu
     static void LiftOntoTheHome(SaveGame save)
     {
         if (Islands.Instance == null) return;
+        var old = OldWorld.For(save.version, Islands.Instance.seed, IslandWorld.Current);
+        if (old != null) Debug.Log("SAVE from before the forest island moved: " + save.Lifted(old.Person, old.Afloat) + " places carried over");
         var lift = HomeLift.For(Islands.Instance.seed, save.homeGrown, IslandWorld.Current);
         if (lift == null) return;
         int moved = save.Lifted(lift.Onto);
@@ -108,12 +110,15 @@ public partial class PauseMenu
         GameClock.MoveWorldTo(save.world);
         if (theSky.Here) theSky.InScene.HourShift = save.hourShift;
         if (save.ChartKept) CrewChart.Load(save.chart);
-        CrewBookInPlay.Load(save.AsksKept ? save.asks : "", save.AsksKept ? "" : save.shipStory);
+        CrewBookInPlay.Load(save.asks, save.AsksKept ? "" : save.shipStory);
         ChancesInPlay.Load(save.chance, GameClock.World);
         ChancesInPlay.Freaks.Load(save.freakWaves);
         if (save.RoguesKept) FreakWaves.RaiseAgain(save.rogues);
         WordsKept.Loaded = save.spoken;
         ShoresKept.Loaded = save.shores;
+        SongKept.Loaded = save.song;
+        NewHomeKept.Loaded = save.newHome;
+        AboardKept.Loaded = save.carried;
         ChafedSheets.Load(save.chafedLines);
         if (!IceBreaks.Read(save.IceKept ? save.ice : "")) Debug.Log("SAVE the broken ice would not read: none kept");
         else if (save.IceKept && save.ice.Length > 0) Debug.Log($"SAVE the broken ice read: {IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered");

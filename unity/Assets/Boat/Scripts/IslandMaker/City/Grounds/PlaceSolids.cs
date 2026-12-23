@@ -61,11 +61,11 @@ public static class PlaceSolids
         }
     }
 
-    public const float Knee = 0.35f, Head = 1.8f, Thin = 0.09f, Least = 0.012f, RampSlope = 0.5f, RampLeast = 0.7f, RampThick = 0.12f, RampSunk = 0.06f, DeckThick = 0.3f, StepOver = 0.05f, SeenOver = 2.7f, WallHigh = 1.75f, WallThick = 0.3f, Straight = 0.94f, StairSlope = 1.15f, HoleRoom = 0.12f, UpperThick = 0.16f;
+    public const float RoomsShare = 0.3f, StairWide = 0.8f, Knee = 0.35f, Head = 1.8f, Thin = 0.09f, Least = 0.012f, RampSlope = 0.5f, RampLeast = 0.7f, RampThick = 0.12f, RampSunk = 0.06f, DeckThick = 0.3f, StepOver = 0.05f, SeenOver = 2.7f, WallHigh = 1.75f, WallThick = 0.3f, Straight = 0.94f, StairSlope = 1.15f, HoleRoom = 0.12f, UpperThick = 0.16f;
 
     static readonly HashSet<string> soft = new()
     {
-        CityLooks.Rope, CityLooks.Linen, CityLooks.Cloth, CityLooks.SailLook, CityLooks.Net, CityLooks.Mat, CityLooks.HomeStraw, CityLooks.HomeThatch, CityLooks.HomeGrey, CityLooks.HomeDark, CityLooks.Glow, CityLooks.SmokeHole, CityLooks.HomeFlameLow, CityLooks.HomeFlameHigh, CityLooks.Leaf, CityLooks.LeafLight, CityLooks.LeafDeep,
+        CityLooks.Rope, CityLooks.Linen, CityLooks.Cloth, CityLooks.SailLook, CityLooks.Net, CityLooks.Mat, CityLooks.HomeStraw, CityLooks.HomeThatch, CityLooks.HomeGrey, CityLooks.HomeDark, CityLooks.Glow, CityLooks.SmokeHole, CityLooks.HomeFlameLow, CityLooks.HomeFlameHigh, CityLooks.Leaf, CityLooks.LeafLight, CityLooks.LeafDeep, CityLooks.CrownTop, CityLooks.CrownUnder,
         CityLooks.WhiteFeather, CityLooks.BoneHide, CityLooks.DarkHide, CityLooks.PaleHide, CityLooks.Fur, CityLooks.KelpThatch, CityLooks.DarkKelp, CityLooks.OilFlame, CityLooks.Ember, CityLooks.ShipCanvas, CityLooks.ShipCanvasOld, CityLooks.Herb, CityLooks.Moss,
     };
 
@@ -105,9 +105,9 @@ public static class PlaceSolids
     static void Building(List<Box> all, KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored, Func<Vector2, float> ground)
     {
         var f = new Frame(r, corner, turn, mirrored);
-        var shell = KitShell.Of(r);
+        var shell = OnlyAtTheDoor(r) ? new List<KitShell.Box>() : KitShell.Of(r);
         foreach (var s in shell) all.Add(f.Box(r.type + (s.floor ? ", floor" : ", wall"), s.lo, s.floor ? s.hi : new Vector3(s.hi.x, Mathf.Min(s.hi.y, FloorOf(r) + WallHigh), s.hi.z)));
-        if (shell.Count == 0) ByStoreys(all, r, f);
+        if (shell.Count == 0) ByStoreys(all, r, f, OnlyAtTheDoor(r));
         foreach (var t in r.thresholds)
         {
             float middle = (t.lo.x + t.hi.x) * 0.5f;
@@ -128,18 +128,43 @@ public static class PlaceSolids
             }
             Slope(all, r.type + ", stair", a, b, wide);
         }
+        foreach (var c in r.climbs)
+        {
+            for (int k = 1; k < c.treads.Count; k++)
+            {
+                Vector3 a = f.At(c.treads[k - 1]), b = f.At(c.treads[k]);
+                if (Vector2.Distance(Flat(a), Flat(b)) > 0.02f) Slope(all, r.type + ", stair", a, b, StairWide);
+            }
+            int last = c.treads.Count - 1;
+            if (last < 1 || !r.storeys.Exists(s => s != r.storeys[0] && Mathf.Abs(c.treads[last].y - s.lo.y) < 0.6f)) continue;
+            var on = c.treads[last] - c.treads[last - 1];
+            on.y = 0f;
+            if (on.sqrMagnitude < 1e-4f) continue;
+            float up = r.storeys.Find(s => s != r.storeys[0] && Mathf.Abs(c.treads[last].y - s.lo.y) < 0.6f).lo.y;
+            var landing = c.treads[last] + on.normalized * 0.8f;
+            Slope(all, r.type + ", stair", f.At(c.treads[last]), f.At(new Vector3(landing.x, up, landing.z)), StairWide);
+        }
         for (int k = 1; k < r.storeys.Count; k++) Upper(all, r, r.storeys[k], f);
+    }
+
+    static bool OnlyAtTheDoor(KitRecipe r)
+    {
+        if (r.storeys.Count == 0 || r.thresholds.Count == 0) return false;
+        float rooms = 0f, whole = (r.storeys[0].hi.x - r.storeys[0].lo.x) * (r.storeys[0].hi.z - r.storeys[0].lo.z);
+        foreach (var q in r.rooms)
+            if (Mathf.Abs(q.lo.y - r.storeys[0].lo.y) < 1f) rooms = Mathf.Max(rooms, (q.hi.x - q.lo.x) * (q.hi.z - q.lo.z));
+        return rooms < RoomsShare * whole;
     }
 
     static KitStorey FirstOf(KitRecipe r) => r.storeys.Count > 0 ? r.storeys[0] : new KitStorey { lo = r.rooms[0].lo, hi = r.rooms[0].hi };
 
     static float FloorOf(KitRecipe r) => FirstOf(r).lo.y;
 
-    static void ByStoreys(List<Box> all, KitRecipe r, Frame f)
+    static void ByStoreys(List<Box> all, KitRecipe r, Frame f, bool walled)
     {
         var s = FirstOf(r);
         all.Add(f.Box(r.type + ", floor", new Vector3(s.lo.x - WallThick, s.lo.y - DeckThick, s.lo.z - WallThick), new Vector3(s.hi.x + WallThick, s.lo.y, s.hi.z + WallThick)));
-        if (!s.faces) return;
+        if (!s.faces && !walled) return;
         float top = s.lo.y + WallHigh;
         void Side(bool across, float at, float from, float to)
         {
@@ -183,6 +208,18 @@ public static class PlaceSolids
                 hx1 = Mathf.Max(hx1, p.x + side.x * (wide * 0.5f + HoleRoom));
                 hz0 = Mathf.Min(hz0, p.z - side.y * (wide * 0.5f + HoleRoom));
                 hz1 = Mathf.Max(hz1, p.z + side.y * (wide * 0.5f + HoleRoom));
+            }
+        }
+        foreach (var c in r.climbs)
+        {
+            if (c.treads.Count < 2 || Mathf.Abs(c.treads[c.treads.Count - 1].y - y) > 0.6f) continue;
+            foreach (var p in c.treads)
+            {
+                if (p.y < y - Head) continue;
+                hx0 = Mathf.Min(hx0, p.x - StairWide * 0.5f);
+                hx1 = Mathf.Max(hx1, p.x + StairWide * 0.5f);
+                hz0 = Mathf.Min(hz0, p.z - StairWide * 0.5f);
+                hz1 = Mathf.Max(hz1, p.z + StairWide * 0.5f);
             }
         }
         void Floor(float ax, float az, float bx, float bz)

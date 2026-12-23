@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its door leaves (C62, KitLeaf: each settled on its jamb the first time they are asked for), its rooms (C59: the floor a person stands on inside, walled or open, each reached from a door by its threshold), what is drawn of them only near (within: the floor, the hanging) and, for a kind no one enters, why (shut); its doors on the street side, where one sits or lies, its window parts where its light shows at night (F53, windows: CityWindows) and its glows (F55, glows: a lived-in house's light through its kelp sides, a hut's smoke hole), the light each of its rooms is lit by (KitStorey, storeys: its box, its doorways, its hearth, its lamp, where a fire burns that no shape of it shows (flame), its windows and its small lights, as World/IndoorLight wants them; where a person must be able to stand in it, the floor left clear, the line its wall's inside runs on, and what it should hold and does not, wanting), the stairs grown or carved in it that no part says (KitClimb, climbs: each tread's middle from the foot up, for the body that walks the town, core/Islands/TownWalk.cs), its ladders (foot, head and width), the things in it a hand can strike or take (KitMark, marks: Handled measures whatever is drawn while it runs), and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity. A recipe may say its own plain shapes (Plain: a boarded wall as one box, a window as two) and mark the solids they stand for (Fine to FineTo), which the plain level then leaves out.
+// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its door leaves (C62, KitLeaf: each settled on its jamb the first time they are asked for), its rooms (C59: the floor a person stands on inside, walled or open, each reached from a door by its threshold), what is drawn of them only near (within: the floor, the hanging) and, for a kind no one enters, why (shut); its doors on the street side, where one sits or lies, its window parts where its light shows at night (F53, windows: CityWindows) and its glows (F55, glows: a lived-in house's light through its kelp sides, a hut's smoke hole), the light each of its rooms is lit by (KitStorey, storeys: its box, its doorways, its hearth, its lamp, where a fire burns that no shape of it shows (flame), its windows and its small lights, as World/IndoorLight wants them; where a person must be able to stand in it, the floor left clear, the line its wall's inside runs on, and what it should hold and does not, wanting), the stairs grown or carved in it that no part says (KitClimb, climbs: each tread's middle from the foot up, for the body that walks the town, core/Islands/TownWalk.cs), where a hand rail stands that is too thin to be a shape for feet and must stop them all the same (rails: along its foot, and how high), its ladders (foot, head and width), the things in it a hand can strike or take (KitMark, marks: Handled measures whatever is drawn while it runs), and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity. What gives way to a body unless it is as tall as one (small growth) is soft. A recipe may say its own plain shapes (Plain: a boarded wall as one box, a window as two) and mark the solids they stand for (Fine to FineTo), which the plain level then leaves out.
 public readonly struct KitDoor
 {
     public readonly Vector3 at;
@@ -33,6 +33,8 @@ public readonly struct KitRoom
     public float Face => float.IsNaN(face) ? lo.z : face;
 
     public Vector3 Middle => new Vector3((lo.x + hi.x) * 0.5f, lo.y, (lo.z + hi.z) * 0.5f);
+
+    public KitRoom Moved(Vector3 by) => new(lo + by, hi + by, walled, face + by.z, roof + by.y);
 
     public bool Holds(float x, float z, float slack = 0f) => x >= lo.x - slack && x <= hi.x + slack && z >= lo.z - slack && z <= hi.z + slack;
 }
@@ -69,6 +71,19 @@ public sealed class KitStorey
     public void Windowed(System.Func<float, float> size)
     {
         for (int k = 0; k < windows.Count; k++) windows[k] = (windows[k].at, size(windows[k].size), windows[k].look);
+    }
+
+    public KitStorey Moved(Vector3 by)
+    {
+        var s = new KitStorey { lo = lo + by, hi = hi + by, fire = fire + by, lamp = lamp + by, flame = flame + by, fireMost = fireMost, faces = faces };
+        foreach (var d in doors) s.doors.Add(d + by);
+        foreach (var w in windows) s.windows.Add((w.at + by, w.size, w.look));
+        foreach (var l in small) s.small.Add((l.at + by, l.size, l.look));
+        foreach (var t in stands) s.stands.Add((t.what, t.at + by));
+        foreach (var o in outline) s.outline.Add(o + new Vector2(by.x, by.z));
+        foreach (var c in clear) s.clear.Add(c.Moved(by));
+        s.wanting.AddRange(wanting);
+        return s;
     }
 
     public bool Holds(Vector3 p, float slack = 0f) => p.x >= lo.x - slack && p.x <= hi.x + slack && p.y >= lo.y - slack && p.y <= hi.y + slack && p.z >= lo.z - slack && p.z <= hi.z + slack;
@@ -195,7 +210,7 @@ public sealed class KitRecipe
     public float floor;
     public string sign = "";
     public float waterline = -1f;
-    public bool nearOnly;
+    public bool nearOnly, soft;
     public KitHinge hinge;
     public Vector3 shipLo, shipHi;
     public Vector3? fire;
@@ -406,6 +421,10 @@ public sealed class KitRecipe
 
     public void Door(float x, float wide, float high, float z = 0f, float y = -1f) => doors.Add(new KitDoor(new Vector3(x, y < 0f ? floor : y, z), wide, high));
 
+    public readonly List<(Vector3 from, Vector3 to, float high)> rails = new();
+
+    public void Rail(Vector3 from, Vector3 to, float high = 1f) => rails.Add((from, to, high));
+
     public void Place(KitRecipe piece, float x, float z, float turnY, float y = -1f)
     {
         var by = Quaternion.Euler(0f, turnY, 0f);
@@ -416,6 +435,7 @@ public sealed class KitRecipe
         foreach (var s in piece.near) into.Add(s.Moved(by, to, s.part + first));
         foreach (var g in piece.grown) Grow(g, by, to);
         foreach (var g in piece.glows) glows.Add(g.Moved(by, to, -1));
+        foreach (var l in piece.rails) rails.Add((to + by * l.from, to + by * l.to, l.high));
         if (into == inside) placedInside.Add((piece.type, from, into.Count - from));
         foreach (var r in piece.rests) rests.Add(new KitRest(to + by * r.at, r.facing + turnY, r.pose, r.takes, piece.type));
         foreach (var m in piece.marks) marks.Add(m.Moved(by, to));
@@ -465,6 +485,32 @@ public sealed class KitRecipe
         r.ladders.AddRange(ladders);
         r.climbs.AddRange(climbs);
         r.marks.AddRange(marks);
+        return r;
+    }
+
+    public KitRecipe Shifted(Vector3 by, string type, float wide, float deep)
+    {
+        var r = new KitRecipe(city, type, role, open, wide, deep, seed, variant) { floor = floor, fire = fire + by, sign = sign };
+        foreach (var l in Leaves) r.leaves.Add(l.Moved(by));
+        r.doorways = doorways;
+        r.shut = shut;
+        r.parts.AddRange(parts);
+        r.partLooks.AddRange(partLooks);
+        foreach (var (from, to) in new[] { (near, r.near), (block, r.block), (inside, r.inside), (within, r.within), (windows, r.windows), (glows, r.glows), (plain, r.plain) })
+            foreach (var s in from) to.Add(s.Moved(Quaternion.identity, by, s.part));
+        foreach (var g in grown)
+        {
+            for (int i = 0; i < g.vertices.Count; i++) g.vertices[i] += by;
+            r.grown.Add(g);
+        }
+        foreach (var c in canopies) r.canopies.Add(new KitCanopy(c.at + by, c.reach));
+        foreach (var s in storeys) r.storeys.Add(s.Moved(by));
+        foreach (var (foot, head, w) in ladders) r.ladders.Add((foot + by, head + by, w));
+        foreach (var c in climbs) r.climbs.Add(new KitClimb(c.what, c.treads.ConvertAll(t => t + by)));
+        foreach (var k in rooms) r.rooms.Add(k.Moved(by));
+        foreach (var k in thresholds) r.thresholds.Add(k.Moved(by));
+        foreach (var d in doors) r.doors.Add(new KitDoor(d.at + by, d.wide, d.high));
+        foreach (var t in rests) r.rests.Add(new KitRest(t.at + by, t.facing, t.pose, t.takes, t.piece));
         return r;
     }
 

@@ -1,37 +1,30 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The raft made a home, drawn over the game's own raft in play (#1656) behind -raft-made: every step at once, or as many as a script asks (Redraw), to be looked at. The cargo rack and the shelter are there only once the crew has bought them (Bought, filled from the crew's one book, CrewBookInPlay), and Follow lays her again when they have; the other steps are not kept yet and are all shown.
+// The raft made a home, drawn over the game's own raft in play (#1656) behind -raft-made: the steps the crew has come by (Earned, a bit a step, handed in by the crew's one book, CrewBookInPlay), or those a script asks for (Redraw), to be looked at. Follow makes her ahead on a worker when they have changed and then lays every raft of theirs again.
 public static class RaftMadeShown
 {
     const float DaysShown = 14f;
     const int SunOverAWave = 1;
     const string Name = "Raft made";
 
-    static int stepsShown = RaftSteps.All.Length;
-    static bool scripted;
+    static int scripted = -1;
 
-    public static System.Func<RaftStep, bool> Bought;
-
-    public static readonly RaftStep[] FromTheStall = { RaftStep.CargoRack, RaftStep.Shelter };
+    public static System.Func<int> Earned;
 
     static RaftDressed Dressed
     {
         get
         {
-            var d = RaftDressed.After(stepsShown, DaysShown);
+            int steps = scripted >= 0 ? scripted : Earned?.Invoke() ?? 0;
+            var d = RaftDressed.After(0, DaysShown);
+            for (int k = 0; k < RaftSteps.All.Length; k++)
+                if ((steps & 1 << k) != 0) d.steps.Add((RaftStep)k);
+            if (d.Has(RaftStep.SmallThings))
+                foreach (var g in RaftSteps.Gifts) d.gifts.Add(g.gift);
             d.mark = SunOverAWave;
-            if (!scripted) d.steps.ExceptWith(NotBought());
             return d;
         }
-    }
-
-    static List<RaftStep> NotBought()
-    {
-        var not = new List<RaftStep>();
-        foreach (var step in FromTheStall)
-            if (Bought == null || !Bought(step)) not.Add(step);
-        return not;
     }
 
     static int KeyOf(RaftDressed d)
@@ -45,6 +38,8 @@ public static class RaftMadeShown
     static readonly Dictionary<string, Material> thin = new();
 
     public static bool Dresses(BoatDesign design) => RaftSteps.On && design.awash && !design.carved && design.rowers > 0;
+
+    public static bool IsDressed(Boat boat) => Dresses(boat.design);
 
     public static void Draw(Transform look, Boat boat)
     {
@@ -122,8 +117,7 @@ public static class RaftMadeShown
 
     public static void Redraw(Boat boat, int steps)
     {
-        stepsShown = steps;
-        scripted = true;
+        scripted = (1 << steps) - 1;
         DrawAgain(boat);
     }
 

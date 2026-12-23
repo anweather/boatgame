@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The murmurs of people talking as the ears have them (#1567, HumMade): each line made on a worker, then played from the speaker's mouth wherever it goes, full at arm's length and gone at fourteen metres, dulled and quieter when something solid stands between; a person's next line cuts off their last, softly.
-public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer
+// The murmurs of people talking, and the old song sung line by line (SungLines), as the ears have them (#1567, HumMade): each line made on a worker, then played from the speaker's mouth wherever it goes, full at arm's length and gone at fourteen metres, dulled and quieter when something solid stands between; a person's next line cuts off their last, softly.
+public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer, SungHere.IAnswer
 {
-    public const float Near = HumRoom.Near, Far = HumRoom.Far, Volume = HumRoom.Volume, Eases = 0.08f, Looks = 0.25f, Open = 9000f, Behind = 750f, BehindLoud = 0.5f;
+    public const float Near = HumRoom.Near, Far = HumRoom.Far, Volume = HumRoom.Volume, SungAhead = 0.05f, Eases = 0.08f, Looks = 0.25f, Open = 9000f, Behind = 750f, BehindLoud = 0.5f;
 
     sealed class Playing
     {
@@ -14,8 +14,8 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer
         public Task<float[]> making;
         public AudioSource source;
         public AudioLowPassFilter dull;
-        public float since, asked, loud = 1f, cut = Open, wantLoud = 1f, wantCut = Open, looks;
-        public bool ends;
+        public float near = Near, far = Far, volume = Volume, since, asked, loud = 1f, cut = Open, wantLoud = 1f, wantCut = Open, looks;
+        public bool ends, sung;
     }
 
     static HumsHeard instance;
@@ -31,13 +31,23 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer
         var go = new GameObject("Murmurs") { hideFlags = HideFlags.DontSave };
         instance = go.AddComponent<HumsHeard>();
         Hums.AnsweredBy(instance);
+        SungHere.AnsweredBy(instance);
     }
 
     public void Said(HumLine line, System.Func<Vector3> mouth, float since)
     {
         foreach (var p in all)
-            if (p.who == line.mouth.seed) p.ends = true;
+            if (p.who == line.mouth.seed && !p.sung) p.ends = true;
         all.Add(new Playing { who = line.mouth.seed, mouth = mouth, since = since, asked = GameClock.Time, making = Task.Run(() => HumMade.Of(line)) });
+    }
+
+    public void Sings(SungLine line, System.Func<Vector3> from, float since) =>
+        all.Add(new Playing { who = line.Who, sung = true, mouth = from, since = since, asked = GameClock.Time, near = SungLines.Near, far = SungLines.Far, volume = SungLines.Loud * line.loud, making = Task.Run(() => SungLines.Of(line)) });
+
+    public void Hush()
+    {
+        foreach (var p in all)
+            if (p.sung) p.ends = true;
     }
 
     void Update()
@@ -53,12 +63,12 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer
         if (p.source == null)
         {
             if (p.ends || p.making.IsFaulted) return false;
-            return !p.making.IsCompleted || Begin(p);
+            return !p.making.IsCompleted || Late(p) < -SungAhead || Begin(p);
         }
         p.loud = Mathf.MoveTowards(p.loud, p.ends ? 0f : p.wantLoud, GameClock.Step / Eases * 0.5f);
         p.cut = Mathf.Lerp(p.cut, p.wantCut, 1f - Mathf.Exp(-GameClock.Step / Eases));
         p.source.transform.position = p.mouth();
-        p.source.volume = Volume * p.loud;
+        p.source.volume = p.volume * p.loud;
         p.dull.cutoffFrequency = p.cut;
         if (GameClock.Reached(p.looks)) Look(p);
         if (p.source.isPlaying && !(p.ends && p.loud <= 0f)) return true;
@@ -67,10 +77,12 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer
         return false;
     }
 
+    static float Late(Playing p) => p.since + GameClock.Time - p.asked;
+
     bool Begin(Playing p)
     {
         var data = p.making.Result;
-        float late = p.since + GameClock.Time - p.asked;
+        float late = Late(p);
         if (data.Length == 0 || late * Noise.Rate >= data.Length - 1) return false;
         var go = new GameObject("Murmur") { hideFlags = HideFlags.DontSave };
         go.transform.SetParent(transform, false);
@@ -82,14 +94,14 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer
         p.source.dopplerLevel = 0f;
         p.source.spread = 20f;
         p.source.rolloffMode = AudioRolloffMode.Custom;
-        p.source.minDistance = Near;
-        p.source.maxDistance = Far;
-        p.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Voices.Curve(Near, Far));
+        p.source.minDistance = p.near;
+        p.source.maxDistance = p.far;
+        p.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Voices.Curve(p.near, p.far));
         Look(p);
         p.loud = p.wantLoud;
         p.cut = p.wantCut;
         p.dull.cutoffFrequency = p.cut;
-        p.source.volume = Volume * p.loud;
+        p.source.volume = p.volume * p.loud;
         if (late > 0.05f) p.source.time = late;
         p.source.Play();
         return true;

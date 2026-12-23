@@ -38,6 +38,43 @@ public sealed class NearVillageAlive : LiveVillage
         marusDay = new List<LiveStay>(Maru.stays);
     }
 
+    public override WayGround WaysGround()
+    {
+        NearVillageMade.Handed(plan);
+        var lines = new List<(Vector2[] line, float half)>();
+        foreach (var w in plan.ways) lines.Add((System.Array.ConvertAll(w.line, p => p + at), 1f));
+        return TownWayGround.Of(NearVillageMade.Settlement(plan), plan.Ground, lines, (x, z) => plan.Ground(new Vector2(x, z) - at), 0f, at);
+    }
+
+    public override IReadOnlyList<Vector2> Line(Vector2 a, Vector2 b) => (b - a).magnitude < 5f ? new[] { a, b } : HomeVillageWalks.Line(plan, a - at, b - at).ConvertAll(p => p + at);
+
+    public override float High(Vector2 p) => plan.Ground(p - at) + Lifted;
+
+    public override Vector2 DoorOf(int who) => plan.huts[NearVillageFolk.People[who].hut].DoorOut + at;
+
+    public override bool Walled(Vector2 p) => plan.huts.Exists(h => h.Outside(p - at) < 0.35f);
+
+    public override IEnumerable<VillageRain.Roof> Roofs()
+    {
+        foreach (var (recipe, corner, turn) in NearVillageWorks.Of(plan))
+            foreach (var c in recipe.canopies) yield return new VillageRain.Roof(corner + new Vector3(at.x, 0f, at.y) + Quaternion.Euler(0f, turn, 0f) * c.at, c.reach * HomeVillageRoofs.Drier);
+    }
+
+    public override List<VillageTask> RainTasks => lid ??= new List<VillageTask>
+    {
+        new() { who = NearVillageFolk.Meri, id = HomeStorm.Fire, at = plan.site.At(0.5f, -2.1f) + at, heading = plan.site.toSea, does = "covering the fire", posture = Posture.Squat, seconds = 7f, backSeconds = 6f, backAfter = 6f },
+    };
+
+    List<VillageTask> lid;
+
+    public override VillageWatch FogWatch => new() { who = new[] { NearVillageFolk.Tovi, NearVillageFolk.Hano }, at = plan.site.At(-0.9f, 39.4f) + at, heading = plan.site.toSea };
+
+    public override void WeatherLaid()
+    {
+        marusDay.Clear();
+        marusDay.AddRange(Maru.stays);
+    }
+
     Vector3 Put(Vector2 p, float up) => new(p.x + at.x, up, p.y + at.y);
 
     Vector2 At(float u, float v) => plan.site.At(u, v);

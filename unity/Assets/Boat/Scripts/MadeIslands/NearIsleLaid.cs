@@ -66,7 +66,7 @@ public sealed class NearIsleLaid : IMadeGround, ILaidLand
                 int k = (j * map.width + i) * 4;
                 if (InWorks(at, 0f)) map.rgba[k] = Math.Max(map.rgba[k], (byte)200);
             }
-        return new VillageGroundMap { corner = map.corner, texel = map.texel, width = map.width, height = map.height, rgba = map.rgba, bare = VillageGroundMap.Trodden(map.corner, map.texel, map.width, map.height, map.rgba) };
+        return TroddenGiven.To(new VillageGroundMap { corner = map.corner, texel = map.texel, width = map.width, height = map.height, rgba = map.rgba, bare = VillageGroundMap.Trodden(map.corner, map.texel, map.width, map.height, map.rgba) }, Plan, Vector2.zero, ground);
     }
 
     static bool InWorks(Vector2 at, float past)

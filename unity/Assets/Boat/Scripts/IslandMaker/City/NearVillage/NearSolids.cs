@@ -64,7 +64,7 @@ public static class NearSolids
 
     static readonly HashSet<string> soft = new()
     {
-        "the households' things", "wall feet", "bananas and taro", "a bed of flax", "the stooks", "the wind's shells", "the sea pans", "a row of pans", "rope to sell", "the hill path's rope", "the hammock no one speaks of", "the well",
+        "the households' things", "what lies in the houses", "wall feet", "bananas and taro", "a bed of flax", "the stooks", "the wind's shells", "the sea pans", "a row of pans", "rope to sell", "the hill path's rope", "the hammock no one speaks of", "the well",
     };
 
     public static List<Box> Of(HomeVillagePlan plan, SettlementPlan made)
@@ -107,7 +107,7 @@ public static class NearSolids
         return new Box(name + (s.floor ? ", floor" : ", wall"), corner + way * ((s.lo + hi) * 0.5f), hi - s.lo, way);
     }
 
-    static void Ring(List<Box> all, HomeHut h)
+    public static void Ring(List<Box> all, HomeHut h)
     {
         float half = Mathf.PI / RingOf, r = h.Radius, wide = 2f * r * Mathf.Tan(half) + 0.02f;
         for (int k = 0; k < RingOf; k++)
@@ -136,13 +136,13 @@ public static class NearSolids
         Threshold(all, name + ", step", b.at + b.front * (d + 0.33f), b.front, b.floor, plan.Ground, 1.7f);
     }
 
-    static Box Decking(string what, Vector2 at, float floor, float low, float wide, float deep, float turn)
+    public static Box Decking(string what, Vector2 at, float floor, float low, float wide, float deep, float turn)
     {
         float high = floor - low + DeckThick;
         return new Box(what, new Vector3(at.x, floor - high * 0.5f, at.y), new Vector3(wide, high, deep), Quaternion.Euler(0f, turn, 0f));
     }
 
-    static void Threshold(List<Box> all, string what, Vector2 from, Vector2 way, float floor, Func<Vector2, float> ground, float wide)
+    public static void Threshold(List<Box> all, string what, Vector2 from, Vector2 way, float floor, Func<Vector2, float> ground, float wide)
     {
         float run = RampLeast;
         for (int k = 0; k < 6; k++) run = Mathf.Max(RampLeast, (floor - ground(from + way * run)) / RampSlope);
@@ -150,7 +150,7 @@ public static class NearSolids
         Ramp(all, what, from - way * 0.05f, floor, from + way * run, ground, wide);
     }
 
-    static void Ramp(List<Box> all, string what, Vector2 from, float floor, Vector2 to, Func<Vector2, float> ground, float wide)
+    public static void Ramp(List<Box> all, string what, Vector2 from, float floor, Vector2 to, Func<Vector2, float> ground, float wide)
     {
         Vector3 a = new(from.x, floor, from.y), b = new(to.x, ground(to) - RampSunk, to.y);
         var way = b - a;

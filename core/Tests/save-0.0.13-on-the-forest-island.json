@@ -1,0 +1,432 @@
+{
+    "version": 20,
+    "when": "2026-11-28T20:14:00",
+    "world": 5400.0,
+    "hourShift": 0.0,
+    "raftThere": true,
+    "raftAt": {
+        "x": 2618.693603515625,
+        "y": 0.20000000298023225,
+        "z": 5992.58837890625
+    },
+    "raftTurn": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 1.0
+    },
+    "sailSet": 0.0,
+    "sheet": 0.0,
+    "aboard": false,
+    "feet": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "standing": {
+        "x": 2766.243896484375,
+        "y": 126.01335906982422,
+        "z": 5853.96044921875
+    },
+    "yaw": 90.0,
+    "castaway": {
+        "begun": true,
+        "done": true,
+        "storm": false,
+        "mast": true,
+        "breeze": false,
+        "gusted": true,
+        "gustHad": false,
+        "gustAt": 0.0,
+        "gustPlace": {
+            "x": 0.0,
+            "y": 0.0
+        },
+        "logs": 6,
+        "partAt": [],
+        "partTurn": [],
+        "partLaid": []
+    },
+    "anchorOut": 0.0,
+    "anchorStone": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "anchorOnBed": false,
+    "crew": [
+        {
+            "id": "friend",
+            "aboard": false,
+            "feet": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "standing": {
+                "x": 2717.165771484375,
+                "y": 63.13901901245117,
+                "z": 5876.5634765625
+            },
+            "yaw": 0.0,
+            "ownRaft": -1,
+            "onShip": false,
+            "boat": ""
+        }
+    ],
+    "tiedTo": -1,
+    "tieLength": 0.0,
+    "pace": {
+        "dayMinutes": 20.0,
+        "startHour": 7.0,
+        "weatherPace": 1.0,
+        "weatherStart": 0.0
+    },
+    "weather": [
+        {
+            "name": "stormDays",
+            "value": 1.5
+        },
+        {
+            "name": "stormMinutes",
+            "value": 4.0
+        },
+        {
+            "name": "signMinutes",
+            "value": 6.0
+        },
+        {
+            "name": "quietDays",
+            "value": 1.0
+        },
+        {
+            "name": "greatShare",
+            "value": 0.20000000298023225
+        },
+        {
+            "name": "stormDial",
+            "value": 1.0
+        },
+        {
+            "name": "swellStrength",
+            "value": 1.0
+        },
+        {
+            "name": "worldRadiusKm",
+            "value": 2000.0
+        },
+        {
+            "name": "seasKm",
+            "value": 56.0
+        },
+        {
+            "name": "seasWideKm",
+            "value": 12.0
+        },
+        {
+            "name": "seasShare",
+            "value": 0.800000011920929
+        },
+        {
+            "name": "seasGreat",
+            "value": 0.699999988079071
+        },
+        {
+            "name": "homeKm",
+            "value": 6.0
+        },
+        {
+            "name": "homeFadeKm",
+            "value": 4.0
+        },
+        {
+            "name": "homeShare",
+            "value": 0.0
+        },
+        {
+            "name": "homeSightKm",
+            "value": 44.0
+        },
+        {
+            "name": "seaBreeze",
+            "value": 2.0
+        },
+        {
+            "name": "landBreeze",
+            "value": 3.0
+        },
+        {
+            "name": "breezeKm",
+            "value": 3.0
+        },
+        {
+            "name": "seaBreezeFrom",
+            "value": 11.0
+        },
+        {
+            "name": "seaBreezeMost",
+            "value": 15.0
+        },
+        {
+            "name": "seaBreezeTo",
+            "value": 20.0
+        },
+        {
+            "name": "landBreezeFrom",
+            "value": 21.0
+        },
+        {
+            "name": "landBreezeMost",
+            "value": 5.5
+        },
+        {
+            "name": "landBreezeTo",
+            "value": 11.0
+        },
+        {
+            "name": "calmDays",
+            "value": 2.0
+        },
+        {
+            "name": "calmLeast",
+            "value": 4.0
+        },
+        {
+            "name": "calmMost",
+            "value": 8.0
+        },
+        {
+            "name": "calmSignMinutes",
+            "value": 4.0
+        },
+        {
+            "name": "calmKm",
+            "value": 9.0
+        },
+        {
+            "name": "fogDays",
+            "value": 1.0
+        },
+        {
+            "name": "fogLeast",
+            "value": 3.0
+        },
+        {
+            "name": "fogMost",
+            "value": 10.0
+        },
+        {
+            "name": "fogSee",
+            "value": 40.0
+        },
+        {
+            "name": "fogSignMinutes",
+            "value": 4.0
+        },
+        {
+            "name": "fogKm",
+            "value": 6.0
+        }
+    ],
+    "mastBroken": false,
+    "spareGone": true,
+    "newMastUsed": false,
+    "newMastMoved": false,
+    "newMastAt": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "newMastTurn": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 0.0
+    },
+    "loose": [
+        {
+            "kind": 3,
+            "state": 0,
+            "slot": -1,
+            "moved": true,
+            "at": {
+                "x": -120.0,
+                "y": 1.2723798751831055,
+                "z": 300.0
+            },
+            "turn": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+            },
+            "flame": 0.0,
+            "boat": ""
+        },
+        {
+            "kind": 8,
+            "state": 0,
+            "slot": -1,
+            "moved": true,
+            "at": {
+                "x": 2623.279541015625,
+                "y": 1.3149998188018799,
+                "z": 5968.521484375
+            },
+            "turn": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+            },
+            "flame": 0.0,
+            "boat": ""
+        },
+        {
+            "kind": 9,
+            "state": 0,
+            "slot": -1,
+            "moved": true,
+            "at": {
+                "x": 2779.756591796875,
+                "y": 153.3150634765625,
+                "z": 5815.2578125
+            },
+            "turn": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+            },
+            "flame": 0.0,
+            "boat": ""
+        },
+        {
+            "kind": 6,
+            "state": 0,
+            "slot": -1,
+            "moved": true,
+            "at": {
+                "x": 558.6221313476563,
+                "y": 2.409578323364258,
+                "z": 895.3783569335938
+            },
+            "turn": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+            },
+            "flame": 0.5,
+            "boat": ""
+        },
+        {
+            "kind": 4,
+            "state": 1,
+            "slot": -1,
+            "moved": true,
+            "at": {
+                "x": 0.30000001192092898,
+                "y": 0.20000000298023225,
+                "z": -0.4000000059604645
+            },
+            "turn": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+            },
+            "flame": 0.0,
+            "boat": ""
+        }
+    ],
+    "pulls": [],
+    "raftCloth": 1,
+    "loomSince": 0.0,
+    "loomWoven": 1,
+    "canoeLogs": 2,
+    "canoeLumps": 1,
+    "canoeLogsAt": 3000.0,
+    "canoeLumpsAt": 3000.0,
+    "ownRafts": [
+        {
+            "owner": "friend",
+            "raft": 0,
+            "at": {
+                "x": 162.4129180908203,
+                "y": 0.20000000298023225,
+                "z": 325.24853515625
+            },
+            "turn": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+            },
+            "tiedTo": 0,
+            "tieLength": 2.0,
+            "water": 0.0,
+            "cloth": 0,
+            "mastBroken": false,
+            "sailSet": 0.0,
+            "sheet": 0.0,
+            "rudder": 0.0,
+            "anchorOut": 0.0,
+            "anchorStone": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "anchorOnBed": false
+        }
+    ],
+    "rudder": 0.0,
+    "aboardOwn": -1,
+    "shipLaid": false,
+    "shipAt": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "shipTurn": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 0.0
+    },
+    "shipSets": [],
+    "shipSheets": [],
+    "shipTiedTo": -1,
+    "shipTieLength": 0.0,
+    "aboardShip": false,
+    "raftWater": 0.0,
+    "shipWater": 0.0,
+    "shipConeOut": 0.0,
+    "shipCone": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "canoeLaid": false,
+    "canoeAt": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "canoeTurn": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 0.0
+    },
+    "shipAnchorOut": 0.0,
+    "shipAnchorStone": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "shipAnchorOnBed": false,
+    "lashings": [],
+    "aboardBoat": "",
+    "game": "0.0.13"
+}

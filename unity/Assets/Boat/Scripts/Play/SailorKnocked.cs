@@ -29,6 +29,13 @@ public partial class Sailor
         if (knocks) KnockDown(KnockedDown.ComesToAfter);
     }
 
+    public void Pushed(Vector3 push)
+    {
+        push.y = 0f;
+        Stagger += push;
+        staggeredAt = GameClock.Now;
+    }
+
     double staggeredAt = double.NegativeInfinity;
 
     Vector3 Staggered(float dt)

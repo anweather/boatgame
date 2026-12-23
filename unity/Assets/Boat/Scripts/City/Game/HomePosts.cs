@@ -62,7 +62,15 @@ public static class HomePosts
 
     public static IReadOnlyList<HomePost> All => all;
 
-    public static HomePost Of(int who, HomeWhen when) => all.Find(p => p.who == who && p.when == when);
+    public static HomePost Of(int who, HomeWhen when) => HomeVillageWorks.Traded && AtTheCounter.Find(p => p.who == who && p.when == when) is { } keeps ? keeps : all.Find(p => p.who == who && p.when == when);
+
+    static readonly List<HomePost> AtTheCounter = new()
+    {
+        Keeps(HomeWhen.Morning, "hands on the hips", "shading the eyes", "listening"),
+        Keeps(HomeWhen.After, "hands on the hips", "beckoning", "listening"),
+    };
+
+    static HomePost Keeps(HomeWhen when, params string[] acts) => new() { who = HomeCast.Viri, when = when, place = "stall", u = HomeVillageWorks.StallAt.x + 0.35f, v = HomeVillageWorks.StallAt.y - 0.2f, turn = 270f, posture = Posture.Stand, steady = 0.3f, acts = acts, seat = PersonActing.SeatHigh };
 
     static HomePost Add(int who, HomeWhen when, string place, string circle, float u, float v, float turn, Posture posture, float steady, params string[] acts)
     {

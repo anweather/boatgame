@@ -54,8 +54,16 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (DoorRockHanded.Of(island.plan) is not { } door) return;
         var g = island.Of<Made>();
         g.look = CliffLook.Door;
-        g.rock = new DoorCliffs(door, island.heights, island.n, island.step, island.plan.half);
+        var cliffs = new DoorCliffs(door, island.heights, island.n, island.step, island.plan.half);
+        g.rock = cliffs;
         for (int k = 0; k < island.heights.Length; k++) island.verts[k].y = island.heights[k];
+        if (island.looks == null) return;
+        for (int k = 0; k < island.looks.Length; k++)
+        {
+            if (!cliffs.AmongRock(k)) continue;
+            island.looks[k] = g.look.old;
+            island.overs[k] = default;
+        }
     }
 
     public static System.Func<int, int, bool> Hole(RaisedIsland island)

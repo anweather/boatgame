@@ -42,6 +42,11 @@ export function compiled(t, keyword) {
   writeFileSync(skyStamp, JSON.stringify(reflects));
   const dxc = (src, stage, entry, name, more) => seaDxc(t, out, src, stage, entry, name, more);
   const reflect = (name) => JSON.parse(run(t.cross, [join(out, name), '--reflect'], t.env));
+  const pass = passProgram(readFileSync(join(seaShaders, 'Sea.shader'), 'utf8'), 0);
+  writeFileSync(join(out, 'sea-pass.hlsl'), pass.text);
+  dxc(join(out, 'sea-pass.hlsl'), 'vs', pass.vertex, 'sea.vert.spv', ['-D', 'SEA_MET=1']);
+  dxc(join(out, 'sea-pass.hlsl'), 'ps', pass.fragment, 'sea.frag.spv', ['-fvk-use-dx-position-w', '-D', 'SEA_MET=1']);
+  reflects.sea = reflect('sea.frag.spv');
   const own = join(here, 'behind.hlsl');
   dxc(own, 'vs', 'Whole', 'whole.vert.spv');
   for (const [name, entry] of [['behind', 'Behind'], ['probe', 'Probe']]) {

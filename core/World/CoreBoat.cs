@@ -9,6 +9,7 @@ public sealed class CoreBoat
     public readonly HullWater water;
     public readonly BoatStep step;
     public readonly List<ICrew> crew = new List<ICrew>();
+    public readonly List<(float mass, Vector3 at)> passengers = new List<(float mass, Vector3 at)>();
     public readonly OpenSea sea;
     public readonly Vector3 dryCentre, dryInertia;
     public Vector3 wind;
@@ -115,6 +116,7 @@ public sealed class CoreBoat
         weight.Clear();
         weight.Hull(BoatWeight.HullMass(design), dryCentre, step.Bilge.Mass, step.Bilge.Centre, dryInertia, design.mass);
         foreach (var c in crew) weight.Load(BoatWeight.CrewMass, BoatWeight.CrewAt(BoatWeight.OnDeck(design, c.Place), c.High));
+        foreach (var (mass, at) in passengers) weight.Load(mass, at);
         foreach (var l in lashed) weight.Hull(BoatWeight.HullMass(l.design), l.at + l.dryCentre, 0f, l.at + l.dryCentre, l.dryInertia, l.design.mass);
         foreach (var l in lashed)
             foreach (var b in l.beams) weight.Beam(LashPlan.BeamMass, b);

@@ -496,6 +496,7 @@ public static class ChalkParts
 
     public static void Rail(KitRecipe r, Vector3 a, Vector3 b, float high = 0.95f, string look = Oak, float every = 0.9f, bool balusters = true)
     {
+        r.Rail(a, b, high);
         r.Begin(KitPart.Screen, look);
         float l = (b - a).magnitude;
         int n = Mathf.Max(1, Mathf.RoundToInt(l / every));

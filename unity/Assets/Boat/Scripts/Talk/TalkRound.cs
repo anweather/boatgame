@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The talks of a whole place, on the machine that decides (#1567): given where each of its people stands and how they are (TalkStand), and the players with their hands (Hearer), which one a raised hand is meant for (the nearest, and the nearer to the middle of the look: one within reach and look, never one talking to somebody else; a sleeper only when nobody else is meant), what they say (a Talker each), who calls out unasked (one at a time in the whole place, never over a talk), and what all that comes to as a few numbers (TalkSent) every machine makes the same words, murmur and turning from. At the fire of an evening one tells another, unasked, the shore they all know of (KnownHere), once an evening and only when a player is near enough to overhear it, and the other answers. Nobody running from the rain answers, and a talk is broken off when they start to.
+// The talks of a whole place, on the machine that decides (#1567): given where each of its people stands and how they are (TalkStand), and the players with their hands (Hearer), which one a raised hand is meant for (the nearest, and the nearer to the middle of the look: one within reach and look, never one talking to somebody else; a sleeper only when nobody else is meant), what they say (a Talker each), who calls out unasked (one at a time in the whole place, never over a talk), and what all that comes to as a few numbers (TalkSent) every machine makes the same words, murmur and turning from. At the fire of an evening one tells another, unasked, the shore they all know of (KnownHere), once an evening and only when a player is near enough to overhear it, and the other answers. The first grown one with free hands within TalkSettings.firstMetres of a crew that has never talked raises their own hand to the nearest of them (MeetsFirst), once. Nobody running from the rain answers, and a talk is broken off when they start to.
 public struct TalkStand
 {
     public Vector2 at;
@@ -55,6 +55,7 @@ public readonly struct TalkSent
             case TalkKind.Shore: return KnownHere.Numbered?.Invoke(about) is { } told ? Speech.Shore(p, told, at, s) : Speech.Unknown(p, at, s);
             case TalkKind.Echo: return Speech.Echo(p, at, s);
             case TalkKind.Whose: return KnownHere.Whose?.Invoke(World.Of(town.centre)) is { } whose ? Speech.Whose(p, whose, at, s) : null;
+            case TalkKind.First: return Speech.First(p, about, at, s);
             case TalkKind.Reason:
                 int day = (int)s.Day(at, World.Of(town.centre));
                 var parts = folk.Day(p, day).parts;
@@ -73,6 +74,7 @@ public sealed class TalkRound
     public readonly Talker[] talkers;
     public TalkSign sign = TalkSign.Fair;
     public SpokenBook book;
+    public CrewLacks lacks;
     SpokenWhen when;
     readonly TalkMemory memory = new();
     readonly Dictionary<int, int> meant = new();
@@ -129,7 +131,7 @@ public sealed class TalkRound
             bool talks = meant.TryGetValue(h.id, out int whom) && talkers[whom].talkingTo == h.id;
             if (raised && !talks)
             {
-                meant[h.id] = whom = Meant(h, stands);
+                meant[h.id] = whom = h.called >= 0 && h.called < stands.Count && Answers(stands[h.called].mood) && talkers[h.called].talkingTo < 0 ? h.called : Meant(h, stands);
                 if (whom < 0) meant.Remove(h.id);
                 else if (stands[whom].mood == TalkMood.Asleep)
                 {
@@ -144,6 +146,13 @@ public sealed class TalkRound
         }
         shore = KnownHere.From?.Invoke(World.Of(folk.town.centre));
         whose = KnownHere.Whose?.Invoke(World.Of(folk.town.centre));
+        bool never = NeverTalked;
+        foreach (var t in talkers)
+        {
+            t.neverTalked = never;
+            t.hails = -1;
+        }
+        if (never) MeetsFirst(stands, hearers);
         bool anyTalk = false;
         order.Clear();
         for (int i = 0; i < talkers.Length; i++)
@@ -203,6 +212,30 @@ public sealed class TalkRound
         return best;
     }
 
+    public bool NeverTalked => book != null && !folk.people.Exists(p => p.age != AgeBand.Child && book.DaysTalked(OwnWords.KeyOf(p)) > 0);
+
+    void MeetsFirst(IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers)
+    {
+        int who = -1;
+        Hearer to = null;
+        float least = settings.firstMetres;
+        foreach (var h in hearers)
+        {
+            if (h.waving || meant.TryGetValue(h.id, out int whom) && talkers[whom].talkingTo == h.id) return;
+            for (int i = 0; i < stands.Count; i++)
+            {
+                float far = (stands[i].at - h.at).magnitude;
+                if (stands[i].mood != TalkMood.Free || talkers[i].who.age == AgeBand.Child || far > least || to != null && far > least - 1e-4f) continue;
+                least = far;
+                who = i;
+                to = h;
+            }
+        }
+        if (to == null) return;
+        talkers[who].hails = to.id;
+        meant[to.id] = who;
+    }
+
     public SpokenWhen WhenAt(double now)
     {
         var place = World.Of(folk.town.centre);
@@ -240,6 +273,7 @@ public sealed class TalkRound
         t.whose = stand.mood == TalkMood.Child ? null : whose;
         t.book = book;
         t.when = when;
+        t.lacks = lacks;
         t.sign = Unwarned(near, now) ? sign : Speech.Danger(sign) ? TalkSign.Fair : sign;
         t.mayCall = was < 0 && !anyTalk && stand.mood != TalkMood.Child && now - lastCall >= settings.callGapSeconds;
         foreach (var said in t.Step(now, near, settings))

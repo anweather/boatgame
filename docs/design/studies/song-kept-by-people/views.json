@@ -1,0 +1,151 @@
+{
+ "size": "1600x900",
+ "lights": {
+  "dusk": {
+   "sun": "3,262",
+   "sun-strength": 0.3,
+   "sun-colour": "1,0.5,0.32",
+   "low": "0.70,0.44,0.37",
+   "high": "0.08,0.14,0.33",
+   "haze": 4200,
+   "sky": "0.40,0.45,0.64",
+   "side": "0.36,0.33,0.42",
+   "ground": "0.2,0.17,0.2",
+   "lamps": 16,
+   "lit": 2.0,
+   "shade": 0.5,
+   "sea": "0.16,0.34,0.38,0.03,0.10,0.18,3.4"
+  },
+  "noon": {
+   "sun": "60,150",
+   "sun-strength": 1.75,
+   "low": "0.70,0.82,0.90",
+   "high": "0.20,0.44,0.75",
+   "haze": 3200,
+   "shade": 0.5,
+   "sea": "0.30,0.78,0.72,0.03,0.24,0.36,3.4",
+   "lit": 0.25
+  }
+ },
+ "views": [
+  {
+   "name": "1-silence",
+   "key": "home-village",
+   "eye": [
+    1287.8,
+    1.4,
+    868.1
+   ],
+   "at": [
+    1290.1,
+    0.75,
+    864.9
+   ],
+   "fov": 66,
+   "light": "dusk",
+   "hour": 18.8
+  },
+  {
+   "name": "2-the-eldest-looks-up",
+   "key": "home-village",
+   "eye": [
+    1286.3,
+    1.35,
+    864.7
+   ],
+   "at": [
+    1287.4,
+    0.95,
+    861.8
+   ],
+   "fov": 50,
+   "light": "dusk",
+   "hour": 18.8
+  },
+  {
+   "name": "3-the-line-they-know",
+   "key": "home-village",
+   "eye": [
+    1287.8,
+    1.4,
+    868.1
+   ],
+   "at": [
+    1290.1,
+    0.75,
+    864.9
+   ],
+   "fov": 66,
+   "light": "dusk",
+   "hour": 18.8
+  },
+  {
+   "name": "4-the-guests-at-the-fire",
+   "key": "home-village",
+   "eye": [
+    1291.6,
+    2.3,
+    873.2
+   ],
+   "at": [
+    1286.2,
+    0.5,
+    866.2
+   ],
+   "fov": 62,
+   "light": "dusk",
+   "hour": 18.8
+  },
+  {
+   "name": "5-hanoths-hens",
+   "key": "home-village",
+   "eye": [
+    1286.6,
+    1.6,
+    859.2
+   ],
+   "at": [
+    1282.4,
+    0.6,
+    860.6
+   ],
+   "fov": 56,
+   "light": "noon",
+   "hour": 9.2
+  },
+  {
+   "name": "6-liluks-bees",
+   "key": "home-village",
+   "eye": [
+    1270.6,
+    1.6,
+    872.6
+   ],
+   "at": [
+    1273.0,
+    0.7,
+    869.5
+   ],
+   "fov": 56,
+   "light": "noon",
+   "hour": 9.2
+  },
+  {
+   "name": "7-pikals-bell",
+   "key": "home-village",
+   "eye": [
+    1321,
+    2.6,
+    876
+   ],
+   "at": [
+    1324.6,
+    1.4,
+    872.2
+   ],
+   "fov": 56,
+   "light": "noon",
+   "hour": 9.2
+  }
+ ]
+}

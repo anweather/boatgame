@@ -145,7 +145,7 @@ public sealed class NearIsleInWorld : MonoBehaviour
         Village = go.AddComponent<NearVillageShown>();
         VillagePeople bodies = null;
         foreach (var p in FindObjectsByType<VillagePeople>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            if (p is not NearPeople) bodies = p;
+            if (p.GetType() == typeof(VillagePeople)) bodies = p;
         if (bodies == null) Debug.LogWarning("NEAR ISLE no people's files in this scene: its village stands empty");
         Village.Begin(made, bodies);
         Village.ShowAll(false);

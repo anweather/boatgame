@@ -73,6 +73,13 @@ public static class AboardSums
 
     public static float EyesOver(float eyesAboard, float lowered) => eyesAboard - lowered;
 
+    public static float DeckAhead(Vector3 local, Vector3 faces, float halfWidth, (float aft, float fore) ends)
+    {
+        float along = Mathf.Abs(faces.z) < 1e-4f ? float.PositiveInfinity : ((faces.z > 0f ? ends.fore : ends.aft) - local.z) / faces.z;
+        float across = Mathf.Abs(faces.x) < 1e-4f ? float.PositiveInfinity : (halfWidth * Mathf.Sign(faces.x) - local.x) / faces.x;
+        return Mathf.Max(0f, Mathf.Min(along, across));
+    }
+
     public static bool OnBoard(float length, float halfWidth, Vector3 local) => Mathf.Abs(local.z) <= length * 0.5f && Mathf.Abs(local.x) <= halfWidth;
 
     public static Vector3 ToTheEdge(Vector3 way, float s, float edgeIn) => way * Mathf.Max(0f, s - edgeIn);

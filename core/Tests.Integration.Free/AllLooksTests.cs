@@ -46,6 +46,18 @@ public class AllLooksTests
     }
 
     [Test]
+    public void OneWordTurnsOnTheVillagesWeatherAndAllItStandsOnAndAllNewTakesItToo()
+    {
+        string[] all = { "-people-make-way", "-towns-in-the-rain", "-town-sound", "-trodden-ground" }, typed = { "Boat.exe", "-village-weather" };
+        foreach (string flag in all) Assert.That(AllNew.Given(typed).Count(a => a == flag), Is.EqualTo(1), flag);
+        Assert.That(AllNew.Given(typed), Does.Not.Contain("-people"));
+        foreach (string flag in all) Assert.That(AllOfIt(), Does.Contain(flag));
+        Assert.That(AllNew.Given(new[] { "Boat.exe", "-people-make-way" }), Is.EqualTo(new[] { "Boat.exe", "-people-make-way" }));
+        Assert.That(AllNew.Given(new[] { "Boat.exe", "-village-weather", "-not", "town-sound" }), Does.Not.Contain("-town-sound"));
+        Assert.That(AllOfIt("-not", "village-weather"), Does.Not.Contain("-town-sound").And.Contain("-trodden-ground"), "the trodden ground is a part of its own too");
+    }
+
+    [Test]
     public void AllNewLeavesOutWhatNotNames()
     {
         var args = AllOfIt(AllNew.Without, "beach", "talk", ShadeKept.Flag.Substring(1), CloudFluff.Flag.Substring(1), AllNew.Without, "nothing-of-ours");

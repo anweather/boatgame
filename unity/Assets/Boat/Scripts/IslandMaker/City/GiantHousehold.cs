@@ -17,7 +17,7 @@ public sealed class GiantHousehold
     public readonly GiantWork work;
     public readonly GiantLay lay;
 
-    GiantHousehold(string home, int children, string works, GiantWork work, GiantLay lay, string own, string cover, string second)
+    public GiantHousehold(string home, int children, string works, GiantWork work, GiantLay lay, string own, string cover, string second)
     {
         this.home = home;
         this.children = children;
@@ -76,5 +76,5 @@ public sealed class GiantHousehold
 
     static readonly Dictionary<string, GiantHousehold> byHome = All.ToDictionary(h => h.home);
 
-    public static GiantHousehold Of(string home) => byHome.TryGetValue(home, out var h) ? h : null;
+    public static GiantHousehold Of(string home) => byHome.TryGetValue(home, out var h) ? h : CountryGiant.HomeOf(home);
 }

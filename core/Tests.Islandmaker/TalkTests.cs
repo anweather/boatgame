@@ -157,7 +157,7 @@ public class TalkTests
                 Assert.IsTrue(line.words.Length > 0 || line.gesture != null, $"{v.id} {line.kind} said nothing");
                 kinds.Add(line.kind);
             }
-            CollectionAssert.AreEquivalent(Speech.Every, kinds, v.id);
+            CollectionAssert.AreEquivalent(Speech.Every.Where(k => k != TalkKind.First), kinds, $"{v.id}: only home meets a crew first");
             foreach (TalkSign sign in System.Enum.GetValues(typeof(TalkSign))) Assert.IsTrue(v.weather.ContainsKey(Speech.Key(sign)), $"{v.id} has no {sign}");
             foreach (var k in new[] { "noon", "dusk", "market", "days", "none", "soon" }) Assert.IsTrue(v.by.ContainsKey(k), $"{v.id} has no by {k}");
             foreach (Job j in System.Enum.GetValues(typeof(Job))) Assert.IsTrue(v.jobs.ContainsKey(j.ToString()), $"{v.id} has no word for {j}");

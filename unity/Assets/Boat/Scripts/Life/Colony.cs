@@ -25,9 +25,11 @@ public sealed partial class Colony
 
     public static bool hourStandsStill = true;
 
+    public static System.Func<IslandPlan, int> Crowds;
+
     public BirdKind kind;
     public IslandPlan island;
-    public int seed, count;
+    public int seed, count, crowd = 1;
     public Vector3 roost;
     public Colony hunter, quarry;
     readonly List<Colony> bigger = new();
@@ -50,6 +52,16 @@ public sealed partial class Colony
     }
 
     static readonly Dictionary<(int, float, float), List<Colony>> known = new();
+
+    public static List<Vector2> RoostsOf(IslandPlan island)
+    {
+        var colonies = new List<Colony>();
+        Of(island, colonies);
+        var roosts = new List<Vector2>();
+        foreach (var c in colonies)
+            if (c.kind.trees) roosts.Add(new Vector2(c.roost.x, c.roost.z));
+        return roosts;
+    }
 
     public static string Holding()
     {
@@ -87,6 +99,8 @@ public sealed partial class Colony
             c.count = kind.fewest + Mathf.FloorToInt(Seeded.Unit(c.seed, 0, 0) * (kind.most - kind.fewest + 0.99f));
             if (island.kind == IslandKind.Cay || island.kind == IslandKind.Islet) c.count = Mathf.Max(kind.fewest, c.count * 2 / 3);
             if (island.kind == IslandKind.Tall) c.count *= CliffColony;
+            c.crowd = Crowds != null && !kind.pirate && !kind.hunter ? Mathf.Max(1, Crowds(island)) : 1;
+            c.count *= c.crowd;
             c.patrolRound = island.centre;
             c.patrolOver = island.Extent.peak * 0.9f;
             if (c.FindRoost()) into.Add(c);
@@ -324,7 +338,7 @@ public sealed partial class Colony
     Vector3 Chosen(int bird, int next)
     {
         int k = next == 0 ? 0 : FirstPerch + next * 2;
-        return roost + new Vector3((U(bird, k) - 0.5f) * 2f, 0f, (U(bird, k + 1) - 0.5f) * 2f) * (kind.trees ? 11f : 16f);
+        return roost + new Vector3((U(bird, k) - 0.5f) * 2f, 0f, (U(bird, k + 1) - 0.5f) * 2f) * ((kind.trees ? 11f : 16f) * Mathf.Sqrt(crowd));
     }
 
     bool Taken(int bird, Vector3 spot, bool byItsOwnToo)
@@ -396,6 +410,7 @@ public sealed partial class Colony
         float leave = Leave(bird), home = Home(bird);
         if (storm > 0.45f) return Sitting(spot, BirdDoing.Sheltering);
         if (hour < leave || hour >= home) return Sitting(spot, BirdDoing.Roosting);
+        if (StaysHome(bird)) return AtHome(bird, clock, spot);
         if (hourStandsStill) return Held(bird, hour, clock, prey, ground, spot, leave, home);
         float hours = StreamHours, arrive = leave + hours, depart = Depart(bird);
         if (hour < arrive) return Leaving(bird, clock, ground, spot, (hour - leave) / hours);

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How talk starts and ends with no button and no prompt (D50, as the owner answered on 2026-11-26, K32): a player opens talk by waving at a person within reach (an open hand raised toward them; the nearest waver, the lower number on a tie) and ends it by waving again, or by walking off; a look alone gets at most a nod. Talked to, a person greets them once a game day and nods after, then says what is on their mind (a warning first when the weather shows a danger, then their ask with its token held out, which stays out while they are talked to, then what they heard, then where they live); an empty hand held out toward a place asks the way to it (to the market when it points at nothing); a hand that closes on the held-out token takes the ask, and walking off with it not taken refuses it; the token given back with the ask done is thanked and paid from the town's chest into the player's purse, the thanks naming what the chest paid (#1364), a delivery's token sent on by its giver to where it pays and taken there by anyone, and a token already paid thanked without the pay. Unasked, a person calls out a warning or their ask to the nearest player within call, and now and then says why they are about as they pass a player. Every player within hearing hears the murmur; only the player spoken to reads the words (a reason said in passing, only when they pass close). In play (TalkSettings.handHolds, #1567) the hand kept up is the talk: lowered, it ends once the line is out; a child and somebody laden end it themselves after a line or two; a hand held out toward an island none of the town's places stands before asks the way over the sea. Nothing repeats to the same player within TalkSettings.repeatSeconds but the way, asked again; a reason's words are kept for each player across every person (TalkMemory).
+// How talk starts and ends with no button and no prompt (D50, as the owner answered on 2026-11-26, K32): a player opens talk by waving at a person within reach (an open hand raised toward them; the nearest waver, the lower number on a tie) and ends it by waving again, or by walking off; a look alone gets at most a nod. Talked to, a person greets them once a game day and nods after, then says what is on their mind (a warning first when the weather shows a danger, then their ask with its token held out, which stays out while they are talked to, then what they heard, then where they live); an empty hand held out toward a place asks the way to it (to the market when it points at nothing); a hand that closes on the held-out token takes the ask, and walking off with it not taken refuses it; the token given back with the ask done is thanked and paid from the town's chest into the player's purse, the thanks naming what the chest paid (#1364), a delivery's token sent on by its giver to where it pays and taken there by anyone, and a token already paid thanked without the pay. Unasked, a person calls out a warning or their ask to the nearest player within call, and now and then says why they are about as they pass a player. Every player within hearing hears the murmur; only the player spoken to reads the words (a reason said in passing, only when they pass close). In play (TalkSettings.handHolds, #1567) the hand kept up is the talk: lowered, it ends once the line is out; a child and somebody laden end it themselves after a line or two; a hand held out toward an island none of the town's places stands before asks the way over the sea. A crew that has never talked is met first (hails, chosen by TalkRound): the person raises their own open hand, says the one line that knows what the crew lacks for a canoe (CrewLacks), and leaves the talk open a while for a hand raised in answer; a crew that raises its hand before that hears the same line after the greeting. Nothing repeats to the same player within TalkSettings.repeatSeconds but the way, asked again; a reason's words are kept for each player across every person (TalkMemory).
 public sealed class Hearer
 {
     public int id;
@@ -9,6 +9,7 @@ public sealed class Hearer
     public bool handOut, waving, tookToken;
     public string givesToken;
     public Hoard purse;
+    public int called = -1;
 }
 
 public sealed class TalkSaid
@@ -53,6 +54,9 @@ public sealed class Talker
     public bool mayCall = true;
     public SpokenBook book;
     public SpokenWhen when;
+    public CrewLacks lacks;
+    public bool neverTalked;
+    public int hails = -1;
 
     public int talkingTo = -1;
     public double talkSince, offerUntil = double.NegativeInfinity;
@@ -63,8 +67,8 @@ public sealed class Talker
     double lastCall = double.NegativeInfinity, lastWarning = double.NegativeInfinity, lastAsk = double.NegativeInfinity, lastReason = double.NegativeInfinity;
     double heldAt, busyUntil = double.NegativeInfinity;
     int linesSaid, ownSaid;
-    bool saidAll;
     readonly HashSet<(int hearer, int number)> shoresTold = new();
+    bool saidAll, hailed, owesFirst;
     readonly HashSet<int> told = new(), handsOut = new(), wavesHeld = new();
 
     public Talker(Person who, Vector2 at)
@@ -158,12 +162,16 @@ public sealed class Talker
         if (talkingTo >= 0)
         {
             var h = Find(hearers, talkingTo);
-            bool gone = h == null || Far(h) > s.leaveMetres;
+            bool gone = h == null || Far(h) > (hailed ? s.firstLeaveMetres : s.leaveMetres);
             if (s.handHolds && !gone)
             {
-                if (h.waving || h.handOut) heldAt = now;
+                if (h.waving || h.handOut)
+                {
+                    heldAt = now;
+                    hailed = false;
+                }
                 bool enough = mood == TalkMood.Child && linesSaid >= s.childLines || mood == TalkMood.Laden && linesSaid >= s.ladenLines || mood is TalkMood.Child or TalkMood.Laden && saidAll;
-                talkerWaved = now >= busyUntil && (enough || now - heldAt >= s.lowerSeconds);
+                talkerWaved = now >= busyUntil && (enough || (hailed ? now >= busyUntil + s.firstWaitsSeconds : now - heldAt >= s.lowerSeconds));
             }
             if (gone || talkerWaved)
             {
@@ -180,17 +188,22 @@ public sealed class Talker
 
         if (talkingTo < 0 && waver != null)
         {
-            talkingTo = waver.id;
-            talkSince = heldAt = now;
-            linesSaid = 0;
-            ownSaid = 0;
-            book?.Talked(OwnWords.KeyOf(who), when.evening);
-            saidAll = false;
+            Opens(waver.id, now);
             if (s.handHolds) noddedAt[waver.id] = now;
             double day = s.Day(now);
             bool greeted = greetedDay.TryGetValue(waver.id, out var d) && d == day;
             greetedDay[waver.id] = day;
             out_.Add(Say(greeted ? Speech.Nod(who, now, s) : Speech.Greeting(who, now, s), waver.id, now, hearers, s));
+            return out_;
+        }
+
+        if (talkingTo < 0 && hails >= 0 && Find(hearers, hails) is { } came)
+        {
+            Opens(came.id, now);
+            hailed = true;
+            noddedAt[came.id] = now;
+            greetedDay[came.id] = s.Day(now);
+            out_.Add(Say(FirstLine(now, s) ?? Speech.Greeting(who, now, s), came.id, now, hearers, s));
             return out_;
         }
 
@@ -226,7 +239,7 @@ public sealed class Talker
                 out_[^1].line.about = who.town.spots.IndexOf(to);
                 return out_;
             }
-            if (now - talkSince >= s.followSeconds && now >= busyUntil)
+            if (!hailed && now - talkSince >= s.followSeconds && now >= busyUntil)
             {
                 var line = OnMind(h, now, s);
                 saidAll = line == null;
@@ -287,11 +300,31 @@ public sealed class Talker
         return out_;
     }
 
+    void Opens(int to, double now)
+    {
+        talkingTo = to;
+        talkSince = heldAt = now;
+        linesSaid = 0;
+        ownSaid = 0;
+        owesFirst = neverTalked;
+        hailed = false;
+        book?.Talked(OwnWords.KeyOf(who), when.evening);
+        saidAll = false;
+    }
+
+    TalkLine FirstLine(double now, TalkSettings s)
+    {
+        if (!owesFirst) return null;
+        owesFirst = false;
+        return OwnWords.First(who, lacks) is { } line ? Speech.First(who, line.index, now, s) : null;
+    }
+
     bool Offering => ask != null && ask.state == AskState.Offered;
 
     TalkLine OnMind(Hearer h, double now, TalkSettings s)
     {
         if (Speech.Danger(sign) && now - lastWarning >= s.warnAgainSeconds && Fresh(h.id, TalkKind.Weather, now, s)) return Speech.Weather(who, sign, now, s);
+        if (FirstLine(now, s) is { } first) return first;
         if (Offering && !tokenOut && Fresh(h.id, TalkKind.Ask, now, s)) return Speech.Ask(who, ask, now, s);
         if (news != null && Fresh(h.id, TalkKind.Heard, now, s)) return Speech.Heard(who, news, now, s);
         if (!string.IsNullOrEmpty(whose) && memory.Fresh(h.id, whose, now, s)) return Speech.Whose(who, whose, now, s);
@@ -333,6 +366,7 @@ public sealed class Talker
 
     public void Broken()
     {
+        hailed = false;
         talkingTo = -1;
         tokenOut = false;
     }

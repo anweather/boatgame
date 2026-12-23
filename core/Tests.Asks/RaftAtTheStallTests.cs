@@ -34,7 +34,9 @@ public class RaftAtTheStallTests
         var rack = Of(asks, RaftThings.Rack);
         Assert.IsFalse(asks.stall.Buy(rack, Bo), "Bo has no coins");
         Assert.IsTrue(asks.stall.Buy(rack, Ann));
-        Assert.IsFalse(asks.stall.Buy(rack, Ann), "it is on the raft");
+        Assert.IsFalse(asks.stall.Buy(rack, Ann), "it is sold once");
+        Assert.AreEqual(CrewPace.Default.raftKg, asks.raft.HoldKg(), "in the hand it holds nothing yet");
+        asks.raft.Fit(RaftEarned.Rack);
         Assert.AreEqual((140, coins), (asks.Purse(Ann).coins, asks.Coins));
         Assert.AreEqual(RaftThings.Rack.holdKg, asks.raft.HoldKg());
         string text = AsksSaved.Write(asks);
@@ -55,8 +57,9 @@ public class RaftAtTheStallTests
         Assert.AreEqual(200, asks.Purse(Ann).coins);
         for (int k = 5; k < 8; k++) asks.stall.Lay(k, AskPlaces.FlaxGood, 0.0);
         var seen = asks.stall.Answers(0.0).Find(a => a.good == AskPlaces.FlaxGood);
-        Assert.IsTrue(asks.stall.Buy(shelter, Ann, out var used));
-        Assert.AreEqual(new[] { 0, 1, 2, 3, 4, 5 }, used.ToArray(), "the bundles the game takes off the mat");
+        Assert.IsTrue(asks.stall.Buy(shelter, Ann));
+        asks.raft.Fit(RaftEarned.Shelter);
+        Assert.AreEqual(new[] { 0, 1, 2, 3, 4, 5 }, asks.stall.gone.ToArray(), "the bundles the game takes off the mat");
         Assert.AreEqual(110, asks.Purse(Ann).coins);
         Assert.AreEqual(14f, asks.raft.ReachKm());
         Assert.IsEmpty(asks.stall.Sell(seen, Bo, 0.0), "the answer for eight bundles is gone with six of them");

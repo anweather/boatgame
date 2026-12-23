@@ -8,7 +8,7 @@ public static class TownWalkMaker
 {
     public static KitRecipe Recipe(SettlementBuilding h, Func<float, float, float> height) => h.kit == null ? null : SettlementKinds.Make(h, CottageDress.Below(h, height));
 
-    public static (Vector3 corner, Quaternion turn) Stands(SettlementBuilding h, MadePlace place) => place.stands(h, 0f);
+    public static (Vector3 corner, Quaternion turn) Stands(SettlementBuilding h, MadePlace place) => place?.stands(h, 0f) ?? MadePlace.Upright(h);
 
     public static List<(Vector3 lo, Vector3 hi)> Floors(KitRecipe r)
     {

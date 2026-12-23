@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The village the island people raise on their new island (S09, D8): the same households as the starting village's (HomeVillageData: who, their trade, the size and make of their home) laid by the starting village's own maker (HomeVillage) from a layout found on the ground it is handed, which it knows only by its marks: the fire's place, the landing, and what is taken there already (the island's sites and its own footpaths). In order: the hearth on the levellest ground by the fire's mark; the way to the landing kept open; the board, the stall and the loom's shelter by the hearth; each home as near as may be to where it stood round the old fire, where the ground is level enough and its door need cross no wall, all over the storm's reach; then the shore: the camp, the canoe yard, the shed, the canoes and racks; and a place for each of the village's works, a way worn only to those that were paid for. Then it is walked (Faults) and laid again without the place at fault. What finds no room is in leftOut.
+// The village the island people raise on their new island (S09, D8): the same households as the starting village's (HomeVillageData: who, their trade, the size and make of their home) laid by the starting village's own maker (HomeVillage) from a layout found on the ground it is handed, which it knows only by its marks: the fire's place, the landing, and what is taken there already (the island's sites and its own footpaths). In order: the hearth on the levellest ground by the fire's mark; the way to the landing kept open; the board, the stall and the loom's shelter by the hearth; each home as near as may be to where it stood round the old fire, where the ground is level enough and its door need cross no wall, all over the storm's reach; then the shore: the camp, the canoe yard, the shed, the canoes and racks; and a place for each of the village's works, a way worn only to those that were paid for. The first homes are raised in haste and a little smaller than what was lost, the last a little bigger (Size). Then it is walked (Faults) and laid again without the place at fault. What finds no room is in leftOut.
 public sealed class NewVillagePlan
 {
     public HomeVillagePlan village;
@@ -28,6 +28,14 @@ public static class NewVillage
 
     static readonly HomePieceKind[] works = { HomePieceKind.Smokehouse, HomePieceKind.LoomHouse, HomePieceKind.SignalFire, HomePieceKind.Longhouse, HomePieceKind.ShipwrightsShed, HomePieceKind.Quay };
     static readonly float[] turns = { 0f, 25f, -25f, 50f, -50f, 75f, -75f, 100f, -100f };
+
+    public const float First = 0.9f, Last = 1.06f;
+
+    public static float Size(int hut)
+    {
+        var order = VillageRising.Order(HomeVillageData.Huts);
+        return Mathf.Lerp(First, Last, order.IndexOf(hut) / (order.Count - 1f));
+    }
 
     public static HomePieceKind WorkPiece(int work) => works[work];
 
@@ -273,7 +281,8 @@ public static class NewVillage
                 }
                 Door(h, i, at, out turn);
                 var l = site.Local(at);
-                huts[i] = new HomeHutPlace(h.name, h.form, h.walls, l.x, l.y, h.wide, h.deep, turn, h.trade, h.grown, h.old, h.children, h.who);
+                float size = Size(i);
+                huts[i] = new HomeHutPlace(h.name, h.form, h.walls, l.x, l.y, h.wide * size, h.deep * size, turn, h.trade, h.grown, h.old, h.children, h.who);
                 spots.Hold(at, round);
             }
             return huts;

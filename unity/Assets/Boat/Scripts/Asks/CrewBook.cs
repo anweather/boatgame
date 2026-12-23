@@ -1,6 +1,6 @@
 using System;
 
-// The crew's one book of what they have paid for (#1655, #1656), as play holds it: the crew's asks themselves (CrewAsks), whose yard counts the ship's pieces (Shipyard.paidAt) and whose raft has what the stall sold (RaftFit). Everything that draws the ship on her slip, the raft's rack or her shelter asks it here; the stall, the yard and the Debug page write it; the save and the crew's friends get it as the asks' own text (AsksSaved). Open hands it a world; until then, and for a text this world cannot read, the text is held as it came and given back unchanged.
+// The crew's one book of what they have paid for (#1655, #1656), as play holds it: the crew's asks themselves (CrewAsks), whose yard counts the ship's pieces (Shipyard.paidAt) and whose raft has what the crew came by (RaftEarned). Everything that draws the ship on her slip, the raft's rack or her shelter asks it here; the stall, the yard and the Debug page write it; the save and the crew's friends get it as the asks' own text (AsksSaved). Open hands it a world; until then, and for a text this world cannot read, the text is held as it came and given back unchanged.
 public sealed class CrewBook
 {
     public static readonly CrewBook Here = new();
@@ -20,9 +20,19 @@ public sealed class CrewBook
 
     public bool Has(RaftThing thing) => Asks != null && Asks.raft.Has(thing);
 
-    public string Text => Asks == null || held.Length > 0 && NothingPaid ? held : AsksSaved.Write(Asks);
+    public string Text => TextFor(false);
 
-    bool NothingPaid => PiecesPaid == 0 && (Yard == null || Yard.launched == 0) && !Array.Exists(RaftThings.All, Has);
+    public string TextFor(bool aFriend) => Asks == null || held.Length > 0 && Untouched ? held : AsksSaved.Write(Asks, aFriend);
+
+    bool Untouched
+    {
+        get
+        {
+            foreach (var purse in Asks.purses.Values)
+                if (purse.coins > 0) return false;
+            return PiecesPaid == 0 && (Yard == null || Yard.launched == 0) && Asks.jobs == 0 && Asks.journal.asks.Count == 0 && Array.TrueForAll(Asks.raft.steps, s => s == RaftHeld.No);
+        }
+    }
 
     public AsksSaved.Read Open(int worldSeed, Func<IslandPlan, bool> flaxGrows, ShipCity city) => Open(worldSeed, new HomeSea(AskPlaces.Of(worldSeed, flaxGrows)), city);
 
@@ -60,5 +70,5 @@ public sealed class CrewBook
 
     public bool PayAPieceByHand(double now) => Yard != null && Yard.PaidByHand(now);
 
-    public bool GiveByHand(RaftThing thing) => Asks != null && Asks.raft.Add(thing);
+    public bool GiveByHand(RaftThing thing) => Asks != null && Asks.raft.Fit(RaftEarned.StepOf(thing.name));
 }

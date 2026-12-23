@@ -226,6 +226,38 @@ public static class LegendTool
 
     static readonly Color Sky = new(0.86f, 0.89f, 0.9f), Earth = new(0.47f, 0.42f, 0.32f), Man = new(0.75f, 0.2f, 0.12f);
 
+    sealed class Body
+    {
+        public readonly BeastMesh mesh;
+        public readonly Vector3[] points, normals;
+        public readonly Color[] colours;
+        readonly Matrix4x4[] rows = new Matrix4x4[64];
+
+        public Body(BeastMesh mesh)
+        {
+            this.mesh = mesh;
+            points = new Vector3[mesh.verts.Count];
+            normals = new Vector3[mesh.verts.Count];
+            colours = mesh.colours.Select((c, i) => mesh.marks[i].x > 0f && mesh.marks[i].w is BeastPaint.Skin or BeastPaint.Coat ? new Color(c.r * 0.35f, c.g * 0.35f, c.b * 0.35f).gamma : c.gamma).ToArray();
+        }
+
+        public void LongNeck(LongNeckAt a)
+        {
+            var acts = new LongNeckActs(false);
+            acts.Act(a, 40.0, LegendSettings.Default.longNeckPace, Gait.LongNeck, LongNecks.TurnOver, 0.3f, 1f, _ => 0f, _ => Vector2.up);
+            acts.pose.Write(rows, 0);
+            mesh.Carried(rows, 0, points, normals);
+        }
+
+        public void Raptor(RaptorActs.Now a, Gait gait)
+        {
+            var acts = new RaptorActs();
+            acts.Act(a, 40.0, 3, gait, RaptorPack.TurnOver, 1f, _ => 0f);
+            acts.pose.Write(rows, 0);
+            mesh.Carried(rows, 0, points, normals);
+        }
+    }
+
     sealed class Side
     {
         public Picture pic;
@@ -234,14 +266,18 @@ public static class LegendTool
         public readonly Dictionary<int, float> depth = new();
         static readonly Vector3 Sun = new Vector3(0.55f, 0.75f, 0.35f).normalized;
 
-        public void Body(LoftedBody b)
+        float along;
+
+        public void Draw(Body b, float from = 0f)
         {
-            for (int t = 0; t < b.tris.Count; t += 3) Triangle(b, b.tris[t], b.tris[t + 1], b.tris[t + 2]);
+            along = from;
+            var tris = b.mesh.tris;
+            for (int t = 0; t < tris.Count; t += 3) Triangle(b, tris[t], tris[t + 1], tris[t + 2]);
         }
 
-        Vector2 Screen(Vector3 p) => new(x0 + p.z * ppm, ground - p.y * ppm);
+        Vector2 Screen(Vector3 p) => new(x0 + (p.z - along) * ppm, ground - p.y * ppm);
 
-        void Triangle(LoftedBody b, int i, int j, int k)
+        void Triangle(Body b, int i, int j, int k)
         {
             Vector2 a = Screen(b.points[i]), c = Screen(b.points[j]), d = Screen(b.points[k]);
             float area = (c.x - a.x) * (d.y - a.y) - (c.y - a.y) * (d.x - a.x);
@@ -292,41 +328,35 @@ public static class LegendTool
 
     static readonly Trail Straight = new(new List<Vector2> { Vector2.zero, new(0f, 400f) });
 
-    static Vector3 FootOf(Gait gait, int f, float gone)
-    {
-        var foot = gait.At(f, gone, Straight, 1f);
-        return new Vector3(foot.at.x, foot.up, foot.at.y - gone);
-    }
-
     static Picture Dinosaurs(int seed)
     {
         const int Wide = 1920, Tall = 470, Step = 210, Isle = 900;
         var pic = new Picture(Wide, Tall + Step * 2 + Isle);
-        var body = new LoftedBody();
-        Vector3 Stand(Gait g, int f) => new(g.hip[f].x, 0f, g.hip[f].y);
-        var poses = new (float neck, float lying)[] { (0.95f, 0f), (LongNecks.NeckDrinking, 0f), (LongNecks.NeckLying, 1f) };
+        var big = new Body(LongNeckBody.Make(LongNeckBody.Level.Near));
+        var little = new Body(RaptorBody.Make(LongNeckBody.Level.Near));
+        var poses = new (float neck, float lying, LongNeckDoing doing)[] { (0.95f, 0f, LongNeckDoing.Browsing), (LongNecks.NeckDrinking, 0f, LongNeckDoing.Drinking), (LongNecks.NeckLying, 1f, LongNeckDoing.Lying) };
         for (int k = 0; k < 3; k++)
         {
             var side = Panel(pic, k * 480, 0, 480, Tall, k == 0 ? 11.4f : 10.4f, k == 0 ? 0.55f : 0.45f);
-            LongNeckShape.Build(body, poses[k].neck, poses[k].lying, f => Stand(Gait.LongNeck, f));
-            side.Body(body);
+            big.LongNeck(new LongNeckAt { heading = Vector2.up, neck = poses[k].neck, lying = poses[k].lying, doing = poses[k].doing, since = 900f, until = 900f });
+            side.Draw(big);
             side.Figure(k == 0 ? 16f : 9.5f);
-            if (k == 0) Console.WriteLine($"the long-neck's head {body.points.Max(p => p.y):0.0} m up, {body.points.Max(p => p.z) - body.points.Min(p => p.z):0.0} m long as it stands, {body.points.Count} points, {body.tris.Count / 3} triangles");
+            if (k == 0) Console.WriteLine($"the long-neck's head {big.points.Max(p => p.y):0.0} m up, {big.points.Max(p => p.z) - big.points.Min(p => p.z):0.0} m long as it stands, {big.mesh.verts.Count} points, {big.mesh.Tris} triangles");
         }
         var small = Panel(pic, 3 * 480, 0, 480, Tall, 105f, 0.4f);
-        RaptorShape.Build(body, 0f, 0f, 0f, f => Stand(Gait.RaptorTrot, f));
-        small.Body(body);
+        little.Raptor(new RaptorActs.Now { heading = Vector2.up, sinceClick = 9f }, Gait.RaptorTrot);
+        small.Draw(little);
         small.Figure(2.1f);
-        Console.WriteLine($"the raptor {body.points.Max(p => p.y):0.0} m tall, {body.points.Max(p => p.z) - body.points.Min(p => p.z):0.0} m long, {body.points.Count} points, {body.tris.Count / 3} triangles");
+        Console.WriteLine($"the raptor {little.points.Max(p => p.y):0.0} m tall, {little.points.Max(p => p.z) - little.points.Min(p => p.z):0.0} m long, {little.mesh.verts.Count} points, {little.mesh.Tris} triangles");
         for (int row = 0; row < 2; row++)
             for (int k = 0; k < 8; k++)
             {
                 var gait = row == 0 ? Gait.LongNeck : Gait.RaptorTrot;
-                float gone = 20f + k * gait.stride / 8f;
+                float gone = 60f + k * gait.stride / 8f;
                 var side = Panel(pic, k * 240, Tall + row * Step, 240, Step, row == 0 ? 5.4f : 56f, row == 0 ? 0.47f : 0.48f);
-                if (row == 0) LongNeckShape.Build(body, LongNecks.NeckWalking, 0f, f => FootOf(gait, f, gone), Mathf.Sin(k * Mathf.PI / 4f) * 0.4f);
-                else RaptorShape.Build(body, 0.15f, 0f, 0.3f, f => FootOf(gait, f, gone));
-                side.Body(body);
+                if (row == 0) big.LongNeck(new LongNeckAt { heading = Vector2.up, neck = LongNecks.NeckWalking, doing = LongNeckDoing.Walking, gone = gone, at = Straight.At(gone), trail = Straight });
+                else little.Raptor(new RaptorActs.Now { heading = Vector2.up, sinceClick = 9f, walking = true, gone = gone, at = Straight.At(gone), trail = Straight }, gait);
+                side.Draw(row == 0 ? big : little, gone);
                 for (int f = 0; f < gait.phase.Length; f++)
                 {
                     var foot = gait.At(f, gone, Straight, 1f);

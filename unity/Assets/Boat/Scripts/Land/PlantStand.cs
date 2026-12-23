@@ -162,6 +162,7 @@ public sealed partial class PlantStand
         block.SetVector(TintId, FloraPalette.ShaderTint(flora));
         block.SetFloat(UndersidesId, flora != null ? 1f : 0f);
         block.SetVector(LeafFlashId, Flash);
+        LeafGrowthShown.Put(block, shapes[slot], flora is { } leafy ? LeafGrowth.Of(leafy) : (LeafGrowth.None, 0f, false));
         block.SetFloat(FootLightId, UnderOpenSky((Kind)slot) ? OpenSkyFoot : material.GetFloat(FootLightId));
         var shadows = Shadowless((Kind)slot) ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
         var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };

@@ -15,7 +15,7 @@ public class CrewBookTests
         return book;
     }
 
-    static string Shape(CrewBook b) => $"{b.PiecesPaid} {string.Join(",", b.Yard.paidAt)} [{string.Join(",", b.Asks.raft.Names)}]";
+    static string Shape(CrewBook b) => $"{b.PiecesPaid} {string.Join(",", b.Yard.paidAt)} [{string.Join(",", b.Asks.raft.steps)}]";
 
     [Test]
     public void TheYardTheStallAndTheDebugPageWriteOneBook()
@@ -33,6 +33,8 @@ public class CrewBookTests
         Assert.IsFalse(book.Has(RaftThings.Rack));
         asks.journal.Stands(HomeSea.Home, RaftThings.AfterStanding);
         Assert.IsTrue(asks.stall.Buy(asks.stall.ForSale().Single(o => o.good == RaftThings.Rack.name), Ann));
+        Assert.IsFalse(book.Has(RaftThings.Rack), "a thing in the hand until it is let go on her deck");
+        Assert.IsTrue(asks.raft.Fit(RaftEarned.StepOf(RaftThings.Rack.name)));
         Assert.IsTrue(book.Has(RaftThings.Rack), "bought at the stall");
         Assert.IsTrue(book.GiveByHand(RaftThings.Shelter));
         Assert.IsTrue(asks.raft.Has(RaftThings.Shelter));
@@ -88,5 +90,32 @@ public class CrewBookTests
         Assert.AreEqual(AsksSaved.Read.WillNotRead, noCity.Take(text, 1));
         Assert.AreEqual(0, noCity.PiecesPaid);
         Assert.AreEqual(text, noCity.Text, "nothing the crew paid for is lost by a game started without the cities");
+    }
+
+    [Test]
+    public void TheVillagesTradeAndTheYardKeepOneBook()
+    {
+        var book = Opened();
+        book.Asks.Advance(HomeBoardTests.At(0));
+        book.Asks.Home.chest.MoveCoins(book.Asks.Purse(Ann), 400);
+        book.Asks.journal.Stands(City.place, 1);
+        Assert.IsTrue(book.Asks.stall.Buy(book.Asks.stall.ForSale().Single(o => o.good == HomeStall.Sail), Ann));
+        int left = book.Asks.Purse(Ann).coins;
+        int paid = book.Asks.PayTheYard(Ann, 9.0);
+        Assert.AreEqual(left - paid, book.Asks.Purse(Ann).coins, "the purse the stall takes from is the purse the yard takes from");
+        var friend = Opened();
+        friend.Take(book.TextFor(true), 1);
+        Assert.AreEqual((1, 0, book.Asks.Purse(Ann).coins), (friend.PiecesPaid, friend.Asks.stall.sails, friend.Asks.Purse(Ann).coins));
+    }
+
+    [Test]
+    public void ABookOfEitherLinesThirdVersionStillOpens()
+    {
+        var story = Opened();
+        story.Take("asks 3\nday 4\nraft 'cargo%20rack\nyard 4711 0\npiece 120.5\n", 1);
+        Assert.AreEqual((1, true, false), (story.PiecesPaid, story.Has(RaftThings.Rack), story.Has(RaftThings.Shelter)), "the story's named what the raft had");
+        var trade = Opened();
+        trade.Take("asks 3\nday 2\npurse 'ann 21\njobs 1 2 0\nraft 1 1\nraft 2 2\n", 1);
+        Assert.AreEqual((0, false, true, 21, 1), (trade.PiecesPaid, trade.Has(RaftThings.Rack), trade.Has(RaftThings.Shelter), trade.Asks.Purse(Ann).coins, trade.Asks.jobs), "the trade's numbered it, in the hand or aboard");
     }
 }

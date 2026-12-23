@@ -252,6 +252,7 @@ public sealed class HomesInWorld : MonoBehaviour
                 people.laid = laid;
                 people.at = corner;
                 go.SetActive(true);
+                if (VillageDay.On) VillageWetShown.Begin(go.transform, Islands.Instance.seed, laid.middle + corner, (x, z) => laid.level(new Vector2(x, z) - corner), System.Array.Empty<(Vector3, float)>());
                 isle.people[laid] = people;
             }
         }

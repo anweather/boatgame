@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // The colours of what grows, lies and stands on the ordinary islands (#202), a swatch each as it is seen in fair light, by the kind of island it is on; read in linear light by the shapes (IslandPlantShapes); and the ground's own patches, last, as an inspector shows them (IslandGroundCovers).
-public static class IslandPlantPalette
+public static partial class IslandPlantPalette
 {
     static Color C(int rgb)
     {
@@ -79,7 +79,7 @@ public static class IslandPlantPalette
         TaroDeep = C(0x3A7238), TaroLit = C(0x8EC45A), LilyDeep = C(0x3E7A3A), LilyLit = C(0x9CC860),
         LilyWhite = C(0xFFFFF6), HuskDark = C(0x5E4630), HuskPale = C(0xB08A5C), HuskGreen = C(0x8EA048),
         CupStalk = C(0xA86A7A), CupDeep = C(0x2E6A58), CupLeaf = C(0x4E9A70), CupLeafLit = C(0xA8DC8C),
-        CupRim = C(0xF0A8B8), CupWater = C(0x9AD8F0), GiantBarkLow = C(0x6E6250), GiantBark = C(0xA09078),
+        CupRim = C(0xF0A8B8), CupWater = C(0x9AD8F0), GiantBarkLow = C(0x6E6250), GiantBark = C(0xA09078), TornBark = C(0xA8845C), RubbedBark = C(0x8C7A66),
         GiantMoss = C(0x7A9440), GiantDeep = C(0x2C5C2C), GiantLit = C(0x8CB844), GiantVine = C(0x6A7A3A),
         GiantVineLit = C(0xA8CC54), FernTrunk = C(0x5A4232), OrchidViolet = C(0xB45AE0), OrchidGold = C(0xFFC23A),
         OrchidThroat = C(0xFFF2F8), HarpWood = C(0x7E6A5C), HarpLeaf = C(0x3C6E5A), HarpLeafLit = C(0x84BC94),

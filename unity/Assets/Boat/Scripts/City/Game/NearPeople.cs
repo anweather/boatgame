@@ -17,11 +17,15 @@ public sealed class NearPeople : VillagePeople
     float nextBoats;
     bool met, toldNow;
 
+    protected override bool Away => false;
+
     protected override bool Wanted => plan != null;
 
     protected override bool Talks => false;
 
-    protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names) => new NearVillageAlive(plan, at, people, frames, (float)(PeopleSettings.Default.daySeconds / 24.0));
+    protected override bool IsHome => false;
+
+    protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names, HomeStormDue due) => new NearVillageAlive(plan, at, people, frames, (float)(PeopleSettings.Default.daySeconds / 24.0));
 
     protected override void Before(LiveVillage village, float t)
     {

@@ -67,7 +67,7 @@ public sealed class UnicornIsland
         }
     }
 
-    public double BeginsAt(long night) => (night + (DarkHour + settings.hoursAfterDark) / 24.0 - pace.DaysAt(0.0, hourShift, centre)) * pace.DaySeconds;
+    public double BeginsAt(long night) => pace.WorldOf(night + (DarkHour + settings.hoursAfterDark) / 24.0, hourShift, centre);
 
     public float Shown(double world) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-2f, settings.darkSun, SunUp(world)));
 

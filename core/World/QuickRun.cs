@@ -389,13 +389,13 @@ public static partial class QuickRun
     public const float ShipMeasured = 300f, PlanSettle = 600f, PlanMeasured = 900f;
     public static readonly double[] PlanStarts = { 0, 1000, 2000 };
 
-    public static (float knots, float least, float most, float wheel, string line) ShipAtThePlansSpeed(BoatDesign d, int course)
+    public static (float knots, float least, float most, float wheel, string line) ShipAtThePlansSpeed(BoatDesign d, int course, IEnumerable<(float mass, Vector3 at)> passengers = null)
     {
         var starts = new System.Threading.Tasks.Task<ShipWay>[PlanStarts.Length];
         for (int k = 0; k < starts.Length; k++)
         {
             double at = PlanStarts[k];
-            starts[k] = System.Threading.Tasks.Task.Factory.StartNew(() => ShipSailed(d, course, 2f, PlanSettle + PlanMeasured, true, PlanMeasured, at), System.Threading.Tasks.TaskCreationOptions.LongRunning);
+            starts[k] = System.Threading.Tasks.Task.Factory.StartNew(() => ShipSailed(d, course, 2f, PlanSettle + PlanMeasured, true, PlanMeasured, at, passengers), System.Threading.Tasks.TaskCreationOptions.LongRunning);
         }
         var ways = new List<ShipWay>();
         foreach (var start in starts) ways.Add(start.Result);
@@ -430,7 +430,7 @@ public static partial class QuickRun
         return ship;
     }
 
-    public static ShipWay ShipSailed(BoatDesign d, int course, float wind = 2f, float seconds = 600f, bool held = false, float measured = ShipMeasured, double startAt = 0)
+    public static ShipWay ShipSailed(BoatDesign d, int course, float wind = 2f, float seconds = 600f, bool held = false, float measured = ShipMeasured, double startAt = 0, IEnumerable<(float mass, Vector3 at)> passengers = null, System.Action<CoreBoat> felt = null)
     {
         var (name, off) = ShipCourses[course];
         SwellSaid(out var w);
@@ -441,6 +441,7 @@ public static partial class QuickRun
         var from = new Vector3(0f, 0f, -1f);
         var want = Quaternion.Euler(0f, off, 0f) * from;
         var ship = ShipAfloat(d, sea, Yaw(want));
+        if (passengers != null) ship.passengers.AddRange(passengers);
         ship.time = TourClock + startAt;
         ship.wind = w.Wind;
         ship.step.SetAll(1f);
@@ -472,6 +473,7 @@ public static partial class QuickRun
             foreach (var sail in ship.step.Sails) sail.sheet = Mathf.MoveTowards(sail.sheet, sail.BestSheet(), 40f * Dt);
             ship.bailing = ship.step.Bilge.Fill > 0.01f ? 2 : 0;
             ship.Tick(Dt);
+            felt?.Invoke(ship);
             if (i == settled) start = ship.body.position;
             if (i < settled) continue;
             n++;
