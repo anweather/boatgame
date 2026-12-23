@@ -82,6 +82,26 @@ not wired to anything yet. `node tools/sound/sound.mjs song` makes the pieces to
 table; `core/Tests.Sound/SongTests`, `StormHeardTests`. What each is, costs and lacks:
 `../../../../../docs/research/sound/song-and-storm/README.md`.
 
+**The whole mix, `-ears` (#1436; off by default, with `-all-new` on; the user's ear decides):** one switch over all of it: it
+turns `-sound-2` and `-sound-3` on (`NewSounds`) and then
+- **how loud:** `Truly` holds how loud things truly are (dB as a meter beside a person standing there would read) and lays them on
+  a loudspeaker's range at half the span (`Lufs`), so a still night is quiet and a storm loud. A loop's volume follows from its own
+  clip's loudness (`Loudness`, LUFS), so **a new clip needs no new level**; a one-shot keeps its maker's level moved by its group's
+  share (`Truly.Share`, dB; a group not in the table sounds as loud as without the switch). Nothing is turned down for a voice
+  (`HumRoom.Share` is 1). To make a thing louder change its line in `Truly`, never another's.
+- **the lift and the ceiling:** the listener lifts all by 14 dB and holds it under -1.5 dBFS (`SoftCeiling`, `EarCeiling`), so
+  **a sound that goes round `Voices` must multiply its volume by `NewSounds.Unlifted`** or be 14 dB too loud (the friends' voices,
+  the meteor's hum do).
+- **which plays:** `Voices.Play` never starts what cannot be heard at the ears (-66 dB) and, with forty busy, gives the place of the
+  quietest now (`WhichPlays`); a loop unheard for 2 s sleeps and wakes in step (`LoopAsleep`, `Voices.Rested`).
+- **nothing twice:** a loop over 10 s is read as seeded stretches laid over each other (`NeverTwice`, `EndlessRun`, a streamed clip),
+  its slow swells evened (`Truly.Evened`); each one-shot a little apart in pitch and loudness (`NeverTwice.Jig`).
+- **indoors:** rain is heard on the roof (4 dB down, under 2.6 kHz) and the surf through the wall, as the wind.
+
+Heard as a whole: `node tools/sound/voyage.mjs` renders the voyage of twenty minutes (`core/SoundRender/Voyage`) as today, as
+chosen and with `-ears`, and says what is noticed first at each place beside what should be
+(`docs/design/studies/the-voyage-by-ear/`). `core/Tests.Sound/EarsTests`. No Unity has played it and nobody has heard it.
+
 ## As a module (R25)
 
 - **Is:** `Boat.Sound` (R22): every sound, the voices, the sea's, the deeds', the world's, under water. Not the ears'

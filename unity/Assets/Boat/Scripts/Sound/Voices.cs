@@ -28,12 +28,18 @@ public static class Voices
     public static readonly List<Shot> Shots = new();
     public static bool Tracking { get; set; }
     public static float Lift { get; private set; } = 1f;
+    public static Vector3? Ear { get; set; }
+    public static int Unheard { get; private set; }
+    public static int GaveWay { get; private set; }
 
     static readonly Dictionary<AudioClip, float[]> data = new();
     static readonly Dictionary<long, AnimationCurve> curves = new();
     static AudioSource[] pool;
     static Transform root;
-    static int next;
+    static int next, played;
+    static Playing[] playing;
+    static readonly Dictionary<Voice, (LoopAsleep sleep, AudioClip clip)> asleep = new();
+    static readonly HashSet<AudioClip> endless = new();
 
     static void MakePool()
     {
@@ -72,6 +78,7 @@ public static class Voices
     {
         if (voice == null) return;
         Loops.Remove(voice);
+        asleep.Remove(voice);
         if (voice.source != null) Object.Destroy(voice.source.gameObject);
     }
 
@@ -80,6 +87,13 @@ public static class Voices
         if (clip == null || volume <= 1e-4f) return;
         MakePool();
         AudioSource s = null;
+        if (NewSounds.Ears)
+        {
+            volume *= Truly.Share(group) * NeverTwice.Jig(group, played, 1);
+            pitch *= NeverTwice.Jig(group, played++, 0);
+            s = Gives(volume * (at.HasValue && Ear.HasValue ? Fall(near, far, (at.Value - Ear.Value).magnitude) : 1f));
+            if (s == null) return;
+        }
         for (int k = 0; k < pool.Length && s == null; k++)
         {
             var c = pool[(next + k) % pool.Length];
@@ -96,6 +110,46 @@ public static class Voices
         s.Play();
         if (Tracking)
             Shots.Add(new Shot { group = group, clip = clip, start = GameClock.Time, volume = s.volume, pitch = s.pitch, near = near, far = far, at = placed ? at.Value : Vector3.zero, placed = placed });
+    }
+
+    static AudioSource Gives(float asks)
+    {
+        if (!WhichPlays.Starts(asks))
+        {
+            Unheard++;
+            return null;
+        }
+        playing ??= new Playing[pool.Length];
+        for (int i = 0; i < pool.Length; i++)
+        {
+            var c = pool[i];
+            if (!c.isPlaying) return c;
+            float off = c.spatialBlend > 0f && Ear.HasValue ? (c.transform.position - Ear.Value).magnitude : 0f;
+            playing[i] = new Playing { loud = c.volume * (c.spatialBlend > 0f ? Fall(c.minDistance, c.maxDistance, off) : 1f), gone = c.time, lasts = c.clip.length };
+        }
+        int gives = WhichPlays.GivesWay(playing, pool.Length, asks);
+        GaveWay++;
+        return gives < 0 ? null : pool[gives];
+    }
+
+    public static void Rested(float dt)
+    {
+        if (!Ear.HasValue) return;
+        foreach (var v in Loops)
+        {
+            if (v.source == null || v.source.clip == null) continue;
+            var clip = v.source.clip;
+            if (!asleep.TryGetValue(v, out var held) || held.clip != clip) asleep[v] = held = (new LoopAsleep(), clip);
+            var sleep = held.sleep;
+            bool slept = sleep.Asleep;
+            if (!sleep.Step(v.source.volume * Gain(v, Ear.Value), v.source.pitch, dt, clip.frequency, clip.samples, slept ? 0 : v.source.timeSamples)) continue;
+            if (!slept) v.source.Pause();
+            else if (!v.source.isPlaying)
+            {
+                if (!endless.Contains(clip)) v.source.timeSamples = sleep.At;
+                v.source.UnPause();
+            }
+        }
     }
 
     public static void Lifted(float lift)
@@ -125,6 +179,12 @@ public static class Voices
         if (!v.placed) return v.loud;
         float distance = (v.source.transform.position - ear).magnitude;
         return v.loud * (v.fall != null ? v.fall(distance) : Fall(v.near, v.far, distance));
+    }
+
+    public static void Endless(AudioClip clip, float[] samples)
+    {
+        endless.Add(clip);
+        data[clip] = samples;
     }
 
     public static float[] Data(AudioClip clip)

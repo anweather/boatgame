@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The voyage by ear</title>
+<style>
+:root{--ink:#e6e2d8;--dim:#9aa3a6;--sea:#0f1b21;--line:#27383f;--lamp:#e8b35c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sea);color:var(--ink);font:17px/1.5 Georgia,"Iowan Old Style",serif}
+main{max-width:640px;margin:0 auto;padding:40px 20px 120px}
+h1{font-size:32px;font-weight:400;margin:0 0 8px;text-wrap:balance}
+header p{color:var(--dim);margin:0 0 28px;max-width:52ch}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:56px 1fr;gap:16px;padding:22px 0;border-top:1px solid var(--line)}
+h2{font-size:20px;font-weight:400;margin:0}
+li p{margin:2px 0 12px;color:var(--dim)}
+.play{width:52px;height:52px;border-radius:50%;border:1px solid var(--dim);background:none;cursor:pointer;padding:0;color:var(--ink)}
+.play svg{width:26px;height:26px;fill:currentColor;display:block;margin:auto}
+.stop{display:none}
+li.on .stop{display:inline}li.on .go{display:none}
+li.on .play{border-color:var(--lamp);color:var(--lamp)}
+.track{height:20px;display:flex;align-items:center;cursor:pointer;background:linear-gradient(var(--line),var(--line)) center/100% 2px no-repeat}
+.track i{display:block;height:2px;width:0;background:var(--lamp)}
+.which{position:fixed;left:0;right:0;bottom:0;background:#0b1419;border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:14px}
+.which button{font:inherit;color:var(--dim);background:none;border:1px solid var(--line);border-radius:24px;min-height:44px;padding:0 24px;cursor:pointer}
+.which button[aria-pressed=true]{color:var(--sea);background:var(--lamp);border-color:var(--lamp)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+</style></head><body><main>
+<header><h1>The voyage by ear</h1><p>Ten places, 40 seconds each, in the order a crew comes to them. Set the sound once, at the crossing, and leave it: the night is meant to be quiet and the storm loud. Switch between today and new while it plays.</p></header>
+<ol>
+<li data-id="waking"><button class="play" aria-label="Play: Waking"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l11 7-11 7z"/><path class="stop" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><div><h2>Waking</h2><p>You lie on the sand of a small island at dawn, then get up and walk along the water.</p><div class="track"><i></i></div></div></li>
+<li data-id="crossing"><button class="play" aria-label="Play: The crossing"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l11 7-11 7z"/><path class="stop" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><div><h2>The crossing</h2><p>You hold the steering oar, an hour out, in a breeze.</p><div class="track"><i></i></div></div></li>
+<li data-id="reef"><button class="play" aria-label="Play: A reef"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l11 7-11 7z"/><path class="stop" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><div><h2>A reef</h2><p>Still at the oar. There are rocks on the left.</p><div class="track"><i></i></div></div></li>
+<li data-id="wood"><button class="play" aria-label="Play: The hill"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l11 7-11 7z"/><path class="stop" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><div><h2>The hill</h2><p>You stand under trees on the hill at home. A gust is on its way.</p><div class="track"><i></i></div></div></li>
+<li data-id="home"><button class="play" aria-label="Play: Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l11 7-11 7z"/><path class="stop" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><div><h2>Home</h2><p>You sit by the fire in the village at dusk.</p><div class="track"><i></i></div></div></li>
+<li data-id="hut"><button class="play" aria-label="Play: Rain"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l11 7-11 7z"/><path class="stop" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><div><h2>Rain</h2><p>You are inside a hut.</p><div class="track"><i></i></div></div></li>
+<li data-id="anchored"><button class="play" aria-label="Play: A still night"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l11 7-11 7z"/><path class="stop" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><div><h2>A still night</h2><p>You are on the raft at anchor.</p><div class="track"><i></i></div></div></li>
+<li data-id="gale"><button class="play" aria-label="Play: The storm"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l11 7-11 7z"/><path class="stop" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><div><h2>The storm</h2><p>You are on the open deck.</p><div class="track"><i></i></div></div></li>
+<li data-id="market"><button class="play" aria-label="Play: A great town"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l11 7-11 7z"/><path class="stop" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><div><h2>A great town</h2><p>You stand in the market, late in the morning.</p><div class="track"><i></i></div></div></li>
+<li data-id="arch"><button class="play" aria-label="Play: The Evening Door"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l11 7-11 7z"/><path class="stop" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><div><h2>The Evening Door</h2><p>You sail in under a great arch of rock.</p><div class="track"><i></i></div></div></li>
+</ol></main>
+<div class="which" role="group" aria-label="Which sound"><button data-w="now" aria-pressed="false">Today</button><button data-w="new" aria-pressed="true">New</button></div>
+<script>
+const list=[...document.querySelectorAll('li')],pick=[...document.querySelectorAll('.which button')],pairs={};
+let which='new',on=null;
+const pair=li=>pairs[li.dataset.id]??=Object.fromEntries(['now','new'].map(w=>{const a=new Audio('voyage/'+li.dataset.id+'-'+w+'.mp3');a.preload='auto';a.onended=()=>{if(w===which&&on===li){stop();const next=list[list.indexOf(li)+1];if(next)play(next)}};return[w,a]}));
+const stop=()=>{if(!on)return;for(const a of Object.values(pair(on))){a.pause();a.currentTime=0}on.classList.remove('on');on.querySelector('i').style.width=0;on=null};
+const play=(li,at=0)=>{if(on!==li)stop();on=li;li.classList.add('on');const p=pair(li);for(const[w,a]of Object.entries(p)){a.muted=w!==which;a.currentTime=at;a.play().catch(()=>{if(on===li)stop()})}};
+const choose=w=>{which=w;for(const b of pick)b.setAttribute('aria-pressed',b.dataset.w===w);if(!on)return;const p=pair(on),other=p[w==='new'?'now':'new'];if(Math.abs(p[w].currentTime-other.currentTime)>.08)p[w].currentTime=other.currentTime;for(const[k,a]of Object.entries(p))a.muted=k!==w};
+for(const li of list){li.querySelector('.play').onclick=()=>on===li?stop():play(li);li.querySelector('.track').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();play(li,40*(e.clientX-r.left)/r.width)}}
+for(const b of pick)b.onclick=()=>choose(b.dataset.w);
+setInterval(()=>{if(on){const a=pair(on)[which];on.querySelector('i').style.width=100*a.currentTime/(a.duration||40)+'%'}},100);
+</script></body></html>

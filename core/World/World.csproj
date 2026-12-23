@@ -621,6 +621,12 @@
     <Compile Include="$(Game)Sound/Muffle.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/SurfHeard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/LoopPitch.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/Loudness.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SoftCeiling.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/WhichPlays.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/NeverTwice.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/EndlessRun.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/Truly.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/Maker.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/HumMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/HumRoom.cs" Link="Game/%(Filename)%(Extension)" />

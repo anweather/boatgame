@@ -346,6 +346,6 @@ public class DeedSound : MonoBehaviour
     static void Fade(Voice v, float to, float dt)
     {
         float k = 1f - Mathf.Exp(-dt / 0.12f);
-        v.source.volume = Mathf.Lerp(v.source.volume, Mathf.Clamp01(to), k);
+        v.source.volume = Mathf.Lerp(v.source.volume, Mathf.Clamp01(to) * Truly.Share(v.group), k);
     }
 }
