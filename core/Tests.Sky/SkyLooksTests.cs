@@ -29,6 +29,15 @@ public class SkyLooksTests
     }
 
     [Test]
+    public void ABuildWithoutTheSingleLooksDrawsThemByTheMixAndLeavesOnlyTheirOwnOut()
+    {
+        foreach (string look in SkyLooks.NeedSingleLooks) Assert.That(SkyLooks.For(look, true, false), Is.EqualTo(SkyLooks.Mixed), look);
+        foreach (string kept in new[] { SkyLooks.All, SkyLooks.Mixed }) Assert.That(SkyLooks.For(kept, true, false), Is.EqualTo(kept));
+        Assert.That(SkyLooks.For(SkyLooks.None, false, false), Is.EqualTo(SkyLooks.None));
+        Assert.That(new[] { SkyLooks.None, SkyLooks.All, SkyLooks.Mixed }.Concat(SkyLooks.NeedSingleLooks), Is.EquivalentTo(SkyLooks.Every.Append(SkyLooks.None)));
+    }
+
+    [Test]
     public void NoLookNoKeyword() => Assert.That(SkyLooks.Drawn(0f, 0f, 0f, 0f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.None));
 
     [Test]

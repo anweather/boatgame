@@ -7,6 +7,14 @@ using NUnit.Framework;
 public class SeaLooksTests
 {
     [Test]
+    public void ABuildWithoutTheSingleLooksDrawsThemByTheMixAndLeavesOnlyTheirOwnOut()
+    {
+        foreach (string look in SeaLooks.NeedSingleLooks) Assert.That(SeaLooks.For(look, false, false, false), Is.EqualTo(SeaLooks.All), look);
+        Assert.That(SeaLooks.For(SeaLooks.None, false, false, false), Is.EqualTo(SeaLooks.None));
+        Assert.That(new[] { SeaLooks.None, SeaLooks.All }.Concat(SeaLooks.NeedSingleLooks), Is.EquivalentTo(SeaLooks.Every.Append(SeaLooks.None)));
+    }
+
+    [Test]
     public void NoLookNoKeyword() => Assert.That(SeaLooks.Drawn(0f, 0f, 0f, 0f), Is.EqualTo(SeaLooks.None));
 
     [Test]

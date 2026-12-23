@@ -444,7 +444,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         Shader.SetGlobalVector(StreakAId, streakA);
         Shader.SetGlobalVector(StreakBId, streakB);
         Shader.SetGlobalFloat(MurkId, SeaDrift.Murk(murk, w.SignificantHeight));
-        LooksDrawn(SeaLooks.For(SeaLooks.Drawn(SeaBlue.Shown, FoamTorn.Switched, SeaGlow.Switched, Sky.MoonSilverStrength), BeachLook.Shown > 0f, Sky.DuskSteady));
+        LooksDrawn(SeaLooks.Drawn(SeaBlue.Shown, FoamTorn.Switched, SeaGlow.Switched, Sky.MoonSilverStrength));
         Shader.SetGlobalFloat(BlueId, SeaBlue.Shown);
         Shader.SetGlobalVector(BeachId, new Vector4(BeachLook.Shown, 0f, 0f, 0f));
         Shader.SetGlobalVector(GlowId, SeaGlow.Shown(SeaGlow.Switched, SeaGlow.Thickness));
@@ -452,9 +452,11 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
 
     [System.NonSerialized] string looksDrawn;
 
-    void LooksDrawn(string keyword)
+    void LooksDrawn(string asked)
     {
+        string keyword = SeaLooks.For(asked, BeachLook.Shown > 0f, Sky.DuskSteady);
         if (looksDrawn == keyword) return;
+        if (AllLooks.DrawnByTheMix(asked, keyword) is string said) Debug.Log(said);
         looksDrawn = keyword;
         foreach (string k in SeaLooks.Every)
         {
