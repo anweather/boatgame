@@ -351,7 +351,7 @@ public static class ConeLandingWorks
                             if (Built(k, s) && r < ConeLandingGround.Backs[k] + 8.4f || Pooled(k, r, s) || !float.IsNaN(ConeLandingGround.RampAt(r, s)) || OnGreen(k, r, s)) continue;
                             float grow = 0.955f;
                             bool main = Mathf.Abs(s) < 3.4f, middle = Mathf.Abs(r - ConeLanding.StreetMiddle(k)) < 1.3f;
-                            string look = main && (i + j) % 2 == 0 ? Rust : middle && U(seed, i * 41 + j, 9045) < 0.45f ? Ash : ConePen.Pick(k == 6 ? HighStreet : ConePen.Lavas, seed, i * 41 + j, 9047);
+                            string look = main && (i + j) % 2 == 0 ? Rust : middle && U(seed, i * 41 + j, 9045) < 0.45f ? Ash : ConePen.Pick(k == 6 ? HighStreet : k == 2 ? MarketFloor : ConePen.Lavas, seed, i * 41 + j, 9047);
                             q.p.Poly(look, Vector3.up, Vector3.Lerp(m, c, grow), Vector3.Lerp(m, d, grow), Vector3.Lerp(m, e, grow), Vector3.Lerp(m, f, grow));
                         }
                 });
@@ -359,7 +359,7 @@ public static class ConeLandingWorks
         }
     }
 
-    static readonly string[] HighStreet = { Ash, Sheen, Ash, Sheen, Lava, ConePen.Warm };
+    static readonly string[] HighStreet = { CityLooks.Rubble, CityLooks.Dulled, Ash, CityLooks.Rubble, Sheen, CityLooks.Dulled }, MarketFloor = { CityLooks.Dulled, Sheen, CityLooks.Rubble, Rust, CityLooks.Dulled, Ash };
 
     static bool OnGreen(int k, float r, float s)
     {
@@ -387,8 +387,16 @@ public static class ConeLandingWorks
                         float t0 = i / 3f, t1 = (i + 1) / 3f;
                         q.p.Poly(ConePen.Pick(ConePen.Clinkers, seed, i, 9051), Vector3.up, Vector3.Lerp(c, d, t0) + Vector3.up * (Mathf.Lerp(ha, hb, t0) + 0.03f), Vector3.Lerp(c, d, t1) + Vector3.up * (Mathf.Lerp(ha, hb, t1) + 0.03f), Vector3.Lerp(f, e, t1) + Vector3.up * (Mathf.Lerp(ha, hb, t1) + 0.03f), Vector3.Lerp(f, e, t0) + Vector3.up * (Mathf.Lerp(ha, hb, t0) + 0.03f));
                     }
-                    q.p.Wall(new ConeWallForm { from = V(c.x, -0.2f, 0.15f), length = d.x - c.x, high = high + 0.75f, thick = 0.45f, batter = 0.3f, course = 0.6f, stone = 1.3f, tones = ConePen.Clinkers, seed = 1500 + seed, lined = false });
-                    if (seed % 3 == 0) q.p.Lantern(V(0f, high + 0.55f, 0.36f), 0.28f, ConePen.Amber);
+                    const int cols = 3;
+                    for (int i = 0; i < cols; i++)
+                    {
+                        float t0 = (float)i / cols, t1 = (i + 1f) / cols, x0 = Mathf.Lerp(c.x, d.x, t0), x1 = Mathf.Lerp(c.x, d.x, t1), y0 = Mathf.Lerp(ha, hb, t0) + 0.68f, y1 = Mathf.Lerp(ha, hb, t1) + 0.68f;
+                        int rows = Mathf.Max(1, Mathf.RoundToInt(high / 0.8f));
+                        for (int j = 0; j < rows; j++) q.p.Poly(ConePen.Pick(ConePen.Clinkers, seed * 9 + j, i, 9053), Vector3.back, V(x0, (y0 + 0.2f) * j / rows - 0.2f, -0.15f), V(x1, (y1 + 0.2f) * j / rows - 0.2f, -0.15f), V(x1, (y1 + 0.2f) * (j + 1) / rows - 0.2f, -0.15f), V(x0, (y0 + 0.2f) * (j + 1) / rows - 0.2f, -0.15f));
+                        q.p.Poly(Sheen, Vector3.up, V(x0, y0, -0.18f), V(x1, y1, -0.18f), V(x1, y1, 0.3f), V(x0, y0, 0.3f));
+                        q.p.Poly(Clinker, Vector3.forward, V(x0, y0 - 0.75f, 0.3f), V(x1, y1 - 0.75f, 0.3f), V(x1, y1, 0.3f), V(x0, y0, 0.3f));
+                    }
+                    if (seed % 3 == 0) q.p.Lamp(V(0f, (ha + hb) * 0.5f + 0.6f, 0.06f), 0.4f, seed);
                 });
             }
         }
@@ -505,6 +513,7 @@ public static class ConeLandingWorks
                 q.p.Block(Sheen, V(-1.1f, 0f, -0.3f), V(1.1f, 0.43f, 0.25f), 0.03f, 0.03f, Ash);
                 q.p.Block(Lava, V(-1.1f, 0f, 0.25f), V(1.1f, 0.9f, 0.45f), 0.05f, 0.04f);
             }));
+        foreach (float r in new[] { 241.5f, 234f, 227f }) foreach (float e in new[] { -1f, 1f }) Put(plan, "stair lamp", r, e * 3.9f, Level(2), q => { q.p.Block(Lava, V(-0.32f, 0f, -0.32f), V(0.32f, 1.3f, 0.32f), 0.12f, 0.12f, Rust); q.p.Lantern(V(0f, 1.3f, 0f), 0.46f, ConePen.Amber); });
         for (int k = 0; k < 8; k++)
         {
             float s = k < 4 ? -30f + 6.6f * k : 7.5f + 9f * (k - 4);
@@ -659,7 +668,7 @@ public static class ConeLandingWorks
                 float drop = k == steps.Length - 1 ? 5.55f + y : y - steps[k + 1].Item1 + 0.25f;
                 Vector3 P(int i, float grow, float up)
                 {
-                    float a = Mathf.PI * i / n, lobes = 1f + 0.09f * Mathf.Sin(6f * a + 2f * k) + 0.05f * Mathf.Sin(13f * a + k);
+                    float a = Mathf.PI * i / n, lobes = 1f + 0.055f * Mathf.Sin(5f * a + 2f * k);
                     return V(x - Mathf.Cos(a) * (wide * 0.5f + grow) * lobes, y + up, 0.2f - Mathf.Sin(a) * (deep + grow) * lobes);
                 }
                 for (int i = 0; i < n; i++)
@@ -670,10 +679,10 @@ public static class ConeLandingWorks
                     for (int j = 0; j < 3; j++)
                     {
                         float t0 = j / 3f, t1 = (j + 1) / 3f;
-                        string look = (i * 3 + k) % 7 == 0 ? Pumice : (i + j + k) % 5 == 0 ? CityLooks.BreadCrust : j == 1 && i % 3 == 0 ? ConePen.Warm : CityLooks.Travertine;
+                        string look = U(k, i, 9197) < 0.3f ? ConePen.Warm : j == 2 && U(k, i, 9199) < 0.35f ? CityLooks.BreadCrust : CityLooks.Travertine;
                         q.p.Poly(look, out_ + Vector3.up * 0.2f, P(i, 0.03f + 0.3f * t0 * t0, 0.09f - drop * t0), P(i + 1, 0.03f + 0.3f * t0 * t0, 0.09f - drop * t0), P(i + 1, 0.03f + 0.3f * t1 * t1, 0.09f - drop * t1), P(i, 0.03f + 0.3f * t1 * t1, 0.09f - drop * t1));
                     }
-                    if ((i * 5 + k) % 9 == 0) q.p.Poly(ConePen.Clear, out_, P(i, 0.06f, 0.09f), P(i + 1, 0.06f, 0.09f), P(i + 1, 0.42f, 0.12f - drop), P(i, 0.42f, 0.12f - drop));
+                    if (i is 8 or 9 or 17) q.p.Poly(ConePen.Clear, out_, P(i, 0.06f, 0.1f), P(i + 1, 0.06f, 0.1f), P(i + 1, 0.42f, 0.12f - drop), P(i, 0.42f, 0.12f - drop));
                 }
             }
         });
@@ -708,8 +717,8 @@ public static class ConeLandingWorks
             for (int t = 0; t < 3; t++)
                 for (int k = 0; k < 9; k++)
                 {
-                    Vector3 S(int j, float w) => V(2.7f - 0.5f * t + 0.62f * j, 12.2f - 0.75f * t - 0.11f * j - w + 0.22f * Mathf.Sin(j * 0.9f + t), 0.35f * Mathf.Sin(j * 0.8f + t * 2f));
-                    p.Both(tail[t], S(k, 0f), S(k + 1, 0f), S(k + 1, 0.5f - 0.045f * (k + 1)), S(k, 0.5f - 0.045f * k));
+                    Vector3 S(int j, float w) => V(2.7f - 0.9f * t + 0.95f * j, 12.2f - 1.15f * t - 0.11f * j - w + 0.22f * Mathf.Sin(j * 0.9f + t), 0.35f * Mathf.Sin(j * 0.8f + t * 2f));
+                    p.Both(tail[t], S(k, 0f), S(k + 1, 0f), S(k + 1, 0.85f - 0.06f * (k + 1)), S(k, 0.85f - 0.06f * k));
                 }
             p.Ball(V(0f, 13.2f, 0f), 0.7f, ConePen.Blue, 12);
             for (int k = 0; k < 5; k++)
@@ -864,32 +873,36 @@ public static class ConeLandingWorks
         for (int k = 0; k < 36; k++)
         {
             float a0 = 10f * k, a1 = a0 + 10f, away = Mathf.Abs(Mathf.DeltaAngle(a0 + 5f, 180f));
-            if (away < 9f) continue;
             int seed = k;
             var recipe = new KitRecipe("plain", "platform edge", BuildingRole.Street, true, 1f, 1f, k);
             var p = new ConePen(recipe);
             Vector3 P(float a, float reach, float y) => ConePen.Way(a) * reach + Vector3.up * y;
             for (int i = 0; i < 4; i++) p.Poly(ConePen.Pick(ConePen.Lavas, k, i, 9131), Vector3.up, P(a0, 17.6f + 1.2f * i, 0.02f), P(a1, 17.6f + 1.2f * i, 0.02f), P(a1, 18.75f + 1.2f * i, 0.02f), P(a0, 18.75f + 1.2f * i, 0.02f));
+            plan.pieces.Add((recipe, new Vector3(c.x, top, c.y), 0f));
+            if (away < 9f) continue;
             p.Poly(Clinker, -ConePen.Way(a0 + 5f), P(a0, 22.3f, 0f), P(a1, 22.3f, 0f), P(a1, 22.35f, 0.95f), P(a0, 22.35f, 0.95f));
             p.Poly(ConePen.Pick(ConePen.Rusts, k, 3), Vector3.up, P(a0, 22.35f, 0.95f), P(a1, 22.35f, 0.95f), P(a1, 22.9f, 0.95f), P(a0, 22.9f, 0.95f));
             p.Poly(Clinker, ConePen.Way(a0 + 5f), P(a0, 22.9f, 0.95f), P(a1, 22.9f, 0.95f), P(a1, 23.6f, -3f), P(a0, 23.6f, -3f));
             if (k % 3 == 0) p.Lamp(P(a0 + 5f, 22.6f, 0.9f), 0.55f, seed, away > 120f ? ConePen.Ruby : ConePen.Amber);
-            plan.pieces.Add((recipe, new Vector3(c.x, top, c.y), 0f));
         }
         var lake = new KitRecipe("plain", "lake of fire", BuildingRole.Street, true, 1f, 1f, 5);
         var pen = new ConePen(lake);
-        const int sides = 44, rings = 9;
-        Vector3 L(int i, int j)
-        {
-            float a = 360f * i / sides, reach = 34f * j / rings + (j is > 0 and < rings ? 1.6f * (U(i % sides, j, 9133) - 0.5f) : 0f);
-            return ConePen.Way(a + (j is > 0 and < rings ? 5f * (U(i % sides, j, 9135) - 0.5f) : 0f)) * reach;
-        }
-        for (int i = 0; i < sides; i++)
-            for (int j = 0; j < rings; j++)
+        for (int i = 0; i < 40; i++) pen.Poly(i % 2 == 0 ? ConePen.Fire : ConePen.White, Vector3.up, Vector3.zero, ConePen.Way(9f * i) * 35f, ConePen.Way(9f * i + 9f) * 35f);
+        const int cells = 24;
+        Vector3 L(int i, int j) => V((i - cells * 0.5f + 0.85f * (U(i, j, 9133) - 0.5f)) * 2.9f + (j % 2) * 1.2f, 0f, (j - cells * 0.5f + 0.85f * (U(i, j, 9135) - 0.5f)) * 2.9f);
+        for (int i = 0; i < cells; i++)
+            for (int j = 0; j < cells; j++)
             {
                 Vector3 a = L(i, j), b = L(i + 1, j), d = L(i + 1, j + 1), e = L(i, j + 1), m = (a + b + d + e) * 0.25f;
-                pen.Poly(j == rings - 1 || U(i, j, 9137) < 0.4f ? ConePen.White : ConePen.Fire, Vector3.up, a, b, d, e);
-                if (U(i, j, 9139) < 0.62f && j > 0) pen.Poly(U(i, j, 9141) < 0.5f ? CityLooks.Soot : ConePen.Obsidian, Vector3.up, Vector3.Lerp(m, a, 0.84f) + V(0f, 0.12f, 0f), Vector3.Lerp(m, b, 0.84f) + V(0f, 0.12f, 0f), Vector3.Lerp(m, d, 0.84f) + V(0f, 0.12f, 0f), Vector3.Lerp(m, e, 0.84f) + V(0f, 0.12f, 0f));
+                float out_ = m.magnitude, river = Mathf.Abs(TestGround.Noise(m.x / 11f, m.z / 11f, 9145));
+                if (out_ > 34f) continue;
+                if (river < 0.13f)
+                {
+                    pen.Poly(ConePen.White, Vector3.up, a + V(0f, 0.05f, 0f), b + V(0f, 0.05f, 0f), d + V(0f, 0.05f, 0f), e + V(0f, 0.05f, 0f));
+                    continue;
+                }
+                float grow = Mathf.Lerp(0.8f, 0.97f, Mathf.Clamp01(river * 2.2f));
+                pen.Poly(ConePen.Pick(new[] { CityLooks.Soot, ConePen.Obsidian, CityLooks.Soot, Clinker }, i, j), Vector3.up, Vector3.Lerp(m, a, grow) + V(0f, 0.14f, 0f), Vector3.Lerp(m, b, grow) + V(0f, 0.14f, 0f), Vector3.Lerp(m, d, grow) + V(0f, 0.14f, 0f), Vector3.Lerp(m, e, grow) + V(0f, 0.14f, 0f));
             }
         for (int k = 0; k < 5; k++) ConeTempleKit.Flames(pen, ConePen.Way(70f * k + 20f) * (8f + 4f * (k % 3)), 1.6f, 4f + 2f * U(k, 1, 9143), 80 + k, 7);
         foreach (float a in new[] { 180f, 140f, 220f, 40f, 320f }) pen.Lit(ConePen.Way(a) * 17f + V(0f, 9f, 0f), 7f, CityLooks.HomeFlameHigh);

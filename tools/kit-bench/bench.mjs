@@ -113,7 +113,7 @@ export function draw(o) {
 function shineOf(scene, o, light) {
   const near = [0, 1, 2].map((i) => scene.eye[i] + 0.3 * (scene.at[i] - scene.eye[i])), from = (p) => Math.hypot(...p.map((v, i) => v - near[i]));
   const caps = [...(scene.canopies ?? [])].sort((a, b) => from(a.slice(0, 3)) - a[3] - from(b.slice(0, 3)) + b[3]).slice(0, Canopies);
-  const lamps = o.lit ? [...(scene.lamps ?? [])].filter((l) => (!(l.look in Glows) || l.size > 0) && !(l.look === 'kit.linen' && o.lamps)).sort((a, b) => from(a.at) - 6 * a.size - from(b.at) + 6 * b.size).slice(0, Lamps) : [];
+  const lamps = o.lit ? [...(scene.lamps ?? [])].filter((l) => (!(l.look in Glows) || l.size > 0) && !(l.look === 'kit.linen' && o.lamps)).sort(o.place === 'cone-landing' ? (a, b) => from(a.at) / (0.35 + a.size) - from(b.at) / (0.35 + b.size) : (a, b) => from(a.at) - 6 * a.size - from(b.at) + 6 * b.size).slice(0, Lamps) : [];
   const high = light.high ?? light.behind, low = light.low ?? light.behind;
   return {
     _BenchCanopies: caps.flat(), _BenchLamps: lamps.flatMap((l) => [...l.at, 4 + 7 * l.size]),
@@ -164,7 +164,7 @@ function drawn(o, folder) {
       base: painted?.name ?? 'white',
       wet: skin.look === 'water',
       lamp: skin.look.endsWith(' glow'),
-      globals: { _BaseColor: [...(skin.look.startsWith('kit.homeflame') ? own.map((c) => c * 0.06) : skin.look.startsWith('kit.glass') ? own.map((c) => c * 0.4) : own), 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith(' glow') ? own.map((c) => c * (o.lamps ?? 0) * (skin.look === 'lamp glow' ? 1 : 0.07)) : own.map((c) => c * glow) },
+      globals: { _BaseColor: [...(skin.look.startsWith('kit.homeflame') ? own.map((c) => c * 0.06) : skin.look.startsWith('kit.glass') ? own.map((c) => c * 0.1) : own), 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith(' glow') ? own.map((c) => c * (o.lamps ?? 0) * (skin.look === 'lamp glow' ? 1 : 0.07)) : own.map((c) => c * glow) },
     };
   }));
   for (const p of Object.values(paintings)) texture(p.name, p, 'repeat', p.name === 'straw' ? 'nearest' : 'linear');
@@ -199,7 +199,7 @@ function drawn(o, folder) {
       if (made) return;
       made = true;
       seq.lines.push(`depth ${name} ${ShadowSize} ${ShadowSize}`);
-      for (const s of [...skins[i], ...staged[i].slice(kit.scene ? 0 : 1)]) seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene || o.smooth ? [-1.2 * seen.texel, -0.75 * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, draw: s.draw });
+      for (const s of [...skins[i], ...staged[i].slice(kit.scene ? 0 : 1)]) seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene || o.smooth ? [(o.place === 'cone-landing' ? -2.4 : -1.2) * seen.texel, -0.75 * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, draw: s.draw });
     };
     return { name, map: seen.map, cast };
   });

@@ -229,7 +229,7 @@ public sealed class ConePen
         if (!w.lined) return;
         In(() => Lined(w));
         foreach (var h in w.holes)
-            if (h.glass != null) r.Glow(SolidShape.Round, h.glass, at + turn * (Back(w, h.at, (h.sill + h.Top) * 0.5f) - w.face * 0.35f), Vector3.one * 0.55f, Quaternion.identity);
+            if (h.glass != null) r.Glow(SolidShape.Round, h.glass, at + turn * (Back(w, h.at, (h.sill + h.Top) * 0.5f) - w.face * 0.5f), Vector3.one * 0.42f, Quaternion.identity);
             else if (h.sill < 0.05f) r.Glow(SolidShape.Round, CityLooks.Linen, at + turn * (Back(w, h.at, 1.5f) - w.face * 0.9f), Vector3.one * Mathf.Min(1.5f, 0.75f + 0.25f * h.wide), Quaternion.identity);
     }
 
@@ -396,7 +396,7 @@ public sealed class ConePen
         float lean = 360f * U(seed, 1, 8421);
         var fork = foot + Vector3.up * (high * 0.42f) + Way(lean) * (high * 0.1f);
         Bar(TreeFern, foot - Vector3.up * 0.2f, fork, high * 0.07f + 0.05f, SolidShape.Round);
-        int limbs = high > 4f ? 7 : 4;
+        int limbs = high > 8f ? 9 : high > 3f ? 5 : 4;
         for (int k = 0; k < limbs; k++)
         {
             float a = lean + 360f * (k + 0.6f * U(seed, k, 8423)) / limbs;
@@ -412,13 +412,13 @@ public sealed class ConePen
         As(GrownShown.Plain, () => Turned(middle, new[] { new Vector2(0f, -size.y * 0.7f), new Vector2(size.x * 0.8f, 0f), new Vector2(0f, size.y * 0.85f) }, 5, bloom > 0.4f ? flower : leaf));
         As(GrownShown.Whole, () =>
         {
-            int n = Mathf.Clamp(Mathf.RoundToInt(95f * size.x + 30f), 30, 130);
+            int n = Mathf.Clamp(Mathf.RoundToInt(80f * size.x + 45f), 45, 125);
             for (int k = 0; k < n; k++)
             {
                 float a = 6.283f * U(seed, k, 8431), up = Mathf.Lerp(-0.6f, 1f, U(seed, k, 8433)), c = Mathf.Sqrt(Mathf.Max(0f, 1f - up * up)), deep = 0.55f + 0.5f * U(seed, k, 8435);
                 var way = new Vector3(Mathf.Cos(a) * c, up, Mathf.Sin(a) * c);
                 var p = middle + Vector3.Scale(way, size) * deep;
-                float wide = 0.13f + 0.12f * size.x;
+                float wide = 0.095f + 0.12f * size.x;
                 bool red = up > -0.1f && deep > 0.8f && U(seed, k, 8437) < bloom;
                 string look = red ? (U(seed, k, 8439) < 0.65f ? flower : CityLooks.Flame) : U(seed, k, 8439) < 0.6f ? leaf : light;
                 var spin = Quaternion.Euler(360f * U(seed, k, 8441), 360f * U(seed, k, 8443), 0f);
@@ -470,14 +470,14 @@ public sealed class ConePen
     {
         float w = size * 0.5f;
         Turned(foot, new[] { new Vector2(w * 0.7f, 0f), new Vector2(w, size * 0.35f), new Vector2(w * 0.85f, size * 0.8f), new Vector2(w * 0.3f, size * 1.2f), new Vector2(w * 0.32f, size * 1.4f), new Vector2(0f, size * 1.4f) }, 8, glass);
-        Lit(foot + Vector3.up * (size * 0.6f), within ? Mathf.Max(0.5f, size * 1.5f) : size * 0.5f, within ? CityLooks.HomeFlameHigh : glass == Amber ? CityLooks.Glow : glass);
+        Lit(foot + Vector3.up * (size * 0.6f), within ? Mathf.Max(0.5f, size * 1.5f) : size * 1.15f, within ? CityLooks.HomeFlameHigh : glass == Amber ? CityLooks.Glow : glass);
     }
 
     public void Float(Vector3 hook, float drop, float size, string glass, bool lit = false)
     {
         Solid(SolidShape.Box, CityLooks.Rope, hook + Vector3.down * (drop * 0.5f), new Vector3(0.02f, drop, 0.02f));
         Ball(hook + Vector3.down * (drop + size * 0.5f), size, glass);
-        if (lit) Lit(hook + Vector3.down * (drop + size * 0.5f), size * 0.55f, glass == Amber ? CityLooks.Glow : glass);
+        if (lit) Lit(hook + Vector3.down * (drop + size * 0.5f), size * 1.3f, glass == Amber ? CityLooks.Glow : glass);
     }
 
     public void Floats(Vector3 a, Vector3 b, float sag, int count, int seed, float size = 0.24f, float litShare = 0.35f)

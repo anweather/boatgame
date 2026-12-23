@@ -115,7 +115,7 @@ public sealed class Scene
                 if (!float.IsNaN(mirror)) at.x = mirror - at.x;
                 at = corner + turn * at;
                 if (Vector2.Distance(eye, new Vector2(at.x, at.z)) > reach) continue;
-                if (g.shape != SolidShape.Box) Ball(lamps, at, g.size * 0.62f, 8);
+                if (g.shape != SolidShape.Box) Ball(lamps, at, plan.key == ConeLanding.Key ? Vector3.one * Mathf.Max(g.size.x * 0.3f, Vector2.Distance(eye, new Vector2(at.x, at.z)) * 0.00085f) : g.size * 0.62f, 8);
                 else
                 {
                     Vector3 up = Vector3.up * (g.size.y * 0.5f), side = turn * (g.size.x > g.size.z ? Vector3.right * (g.size.x * 0.5f) : Vector3.forward * (g.size.z * 0.5f)), n = Vector3.Cross(side, up).normalized;

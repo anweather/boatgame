@@ -187,7 +187,11 @@ public static class ConeLanding
             all.Add(new ConePath(h.name, ConeWay.Door, 0.55f, new[] { door, ConeLandingGround.At(StreetMiddle(h.terrace), s) }, At(Level(h.terrace))));
         }
         foreach (var (name, terrace, r, s, _, _) in Greens) all.Add(new ConePath(name, ConeWay.Lane, 0.9f, Line(StreetMiddle(terrace), s, r, s), At(Level(terrace))));
-        foreach (var (name, terrace, r, s) in Waters) all.Add(new ConePath(name, ConeWay.Lane, 0.6f, Line(StreetMiddle(terrace), s, r, s), At(Level(terrace))));
+        foreach (var (name, terrace, r, s) in Waters)
+        {
+            float short_ = terrace is 0 or 2 || s < -40f ? 2.75f : 1.95f;
+            all.Add(new ConePath(name, ConeWay.Lane, 0.6f, Line(StreetMiddle(terrace), s, r + Mathf.Sign(StreetMiddle(terrace) - r) * short_, s), At(Level(terrace))));
+        }
         return all;
     }
 

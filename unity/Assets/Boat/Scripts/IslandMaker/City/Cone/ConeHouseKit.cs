@@ -7,6 +7,7 @@ public static class ConeHouseKit
 {
     public const float Storey = 2.75f, Slab = 0.22f, Top = ConeLandingGround.Rise, StairWide = 0.92f, StairFoot = 2.3f, StairRun = 3.5f, WellFrom = 2.95f, DoorWide = 1.1f, DoorHigh = 2.12f, Thick = 0.42f;
     public const int Treads = 14;
+    static readonly string[] Bands = { ConePen.Rust, CityLooks.Indigo, CityLooks.Madder, ConePen.Rust, CityLooks.SpringWater };
     static readonly string[] RockTones = { ConePen.Clinker, ConePen.Sheen, ConePen.Rust, ConePen.Clinker, CityLooks.Dulled };
 
     public static bool Shop(ConeHome h) => h.terrace == 2 && h.trade != ConeTrade.Innkeeper;
@@ -71,7 +72,7 @@ public static class ConeHouseKit
     {
         float w = h.wide, back = SetBack(h), high = Top - Storey - (back > 0f ? 0f : 0.02f);
         string trim = seed % 2 == 0 ? ConePen.Rust : ConePen.Lava;
-        ConeWallForm Form(float z) => new() { from = new Vector3(0f, Storey, z), length = w, high = high, seed = seed + 31, tones = pale, batter = z > 0f ? 0f : 0.06f, bandLook = ConePen.Pick(ConePen.Glasses, seed, 5), band = high - 0.2f, course = 0.42f, stone = 0.75f, lineHigh = high - 0.3f, innerLow = ConePen.Warm };
+        ConeWallForm Form(float z) => new() { from = new Vector3(0f, Storey, z), length = w, high = high, seed = seed + 31, tones = pale, batter = z > 0f ? 0f : 0.06f, bandLook = Bands[seed % Bands.Length], band = high - 0.2f, course = 0.42f, stone = 0.75f, lineHigh = high - 0.3f, innerLow = ConePen.Warm };
         var main = Form(back);
         int n = Mathf.Max(2, Mathf.RoundToInt(w / 2.6f));
         if (h.front == ConeFront.Bay)
@@ -209,7 +210,7 @@ public static class ConeHouseKit
         p.As(GrownShown.Whole, () =>
         {
             for (int i = 0; i < nx; i++)
-                for (int k = 0; k < nz; k++) p.Poly(ConePen.Pick(h.terrace == 6 ? ConePen.Ashes : ConePen.Lavas, seed, i * 29 + k, 8541), Vector3.up, new Vector3(w * i / nx, Top, front + (d - front) * k / nz), new Vector3(w * (i + 1) / nx, Top, front + (d - front) * k / nz), new Vector3(w * (i + 1) / nx, Top, front + (d - front) * (k + 1) / nz), new Vector3(w * i / nx, Top, front + (d - front) * (k + 1) / nz));
+                for (int k = 0; k < nz; k++) p.Poly(ConePen.Pick(h.terrace == 6 ? ConePen.Slabs : ConePen.Lavas, seed, i * 29 + k, 8541), Vector3.up, new Vector3(w * i / nx, Top, front + (d - front) * k / nz), new Vector3(w * (i + 1) / nx, Top, front + (d - front) * k / nz), new Vector3(w * (i + 1) / nx, Top, front + (d - front) * (k + 1) / nz), new Vector3(w * i / nx, Top, front + (d - front) * (k + 1) / nz));
         });
         p.As(GrownShown.Plain, () => p.Poly(ConePen.Sheen, Vector3.up, new Vector3(0f, Top, front), new Vector3(w, Top, front), new Vector3(w, Top, d), new Vector3(0f, Top, d)));
         var tones = h.terrace == 6 ? ConePen.Pumices : ConePen.Lavas;
@@ -247,6 +248,12 @@ public static class ConeHouseKit
             if (side > 0.25f && Mathf.Abs(side - door) > half + 0.35f) p.Jar(new Vector3(side, 0f, -0.55f), 0.46f, 0.72f, ConePen.Pick(new[] { ConePen.Rust, ConePen.Ash, ConePen.Clinker }, seed, 4), 9);
             for (int k = 0; k < 5; k++) p.Float(new Vector3(door - half - 0.28f, 2.35f - 0.05f * k, -0.5f - 0.02f * k), 0.1f + 0.28f * k, 0.13f, ConePen.Glasses[(seed + k) % 5]);
             p.Bar(ConePen.Ohia, new Vector3(door - half - 0.28f, 2.38f, 0f), new Vector3(door - half - 0.28f, 2.38f, -0.65f), 0.06f);
+        });
+        p.In(() =>
+        {
+            float leaf = door + half + 0.04f;
+            for (int k = 0; k < 4; k++) p.Block(k % 2 == 0 ? ConePen.Ohia : CityLooks.TreeBark, new Vector3(leaf + 0.24f * k, 0.03f, Thick + 0.02f), new Vector3(leaf + 0.24f * k + 0.225f, 1.98f, Thick + 0.08f));
+            foreach (float y in new[] { 0.4f, 1.6f }) p.Block(ConePen.Obsidian, new Vector3(leaf, y, Thick + 0.08f), new Vector3(leaf + 0.95f, y + 0.09f, Thick + 0.1f));
         });
         p.Bar(ConePen.Obsidian, new Vector3(door, 2.62f, -0.15f), new Vector3(door, 2.62f, -0.55f), 0.05f);
         p.Lantern(new Vector3(door, 2.22f, -0.55f), 0.26f, ConePen.Amber);

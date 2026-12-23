@@ -5,7 +5,7 @@ using UnityEngine;
 // The fire temple on the crater's lip and the plume tower beside it, as building kit recipes. The temple: three black courses, the lowest a seat for a hundred people, the highest a drum with a hall inside it under a stone vault, its round wall cut by tall blades of coloured glass; two stairs climb round the drum's outside to an open court where fourteen pumice horns, each higher than a house, lean out round the fire. The plume tower: a slim round tower with one stair winding up its inside to an open head, where the fire-keepers read the smoke.
 public static class ConeTempleKit
 {
-    public const float Drum = 11.6f, Hall = 9.4f, Court = 7.4f, StairOut = 14.2f, Course = 17.4f, Horns = 17.5f;
+    public const float Drum = 11.6f, Hall = 9.4f, Court = 7.4f, StairOut = 14.2f, Course = 17.4f, Horns = 25f;
     public const int Climbs = 44, HornCount = 14;
     public const float ClimbFrom = 22f, ClimbTo = 108f;
 
@@ -155,15 +155,15 @@ public static class ConeTempleKit
                     for (int i = 0; i <= parts; i++)
                     {
                         float t = (float)i / parts;
-                        path.Add(ConePen.Way(a) * (10.35f + 4.6f * Mathf.Sin(t * 2.2f) - 2.1f * t * t) + Vector3.up * (Court - 0.1f + tall * t));
+                        path.Add(ConePen.Way(a) * (10.1f + 6.4f * Mathf.Sin(t * 2.2f) - 3f * t * t) + Vector3.up * (Court - 0.1f + tall * t));
                     }
-                    new Grown(p.r) { shown = p.shown, at = p.at, turn = p.turn }.Tube(path, t => Mathf.Lerp(0.78f, 0.1f, Mathf.Pow(t, 0.85f)), sides, (_, j) => j % 4 == 3 ? ConePen.Warm : j < 2 ? ConePen.Clinker : ConePen.Pumice, (v, t) => 1f + 0.18f * Mathf.Cos(2f * v));
+                    new Grown(p.r) { shown = p.shown, at = p.at, turn = p.turn }.Tube(path, t => Mathf.Lerp(1.05f, 0.12f, Mathf.Pow(t, 0.85f)), sides, (_, j) => j % 4 == 3 ? ConePen.Warm : j < 2 ? ConePen.Clinker : ConePen.Pumice, (v, t) => 1f + 0.18f * Mathf.Cos(2f * v));
                 });
             var hook = ConePen.Way(a) * 11.4f + Vector3.up * (Court + 2.7f);
             if (number % 2 == 0) p.Lantern(hook - ConePen.Way(a) * 0.75f - Vector3.up * 0.8f, 0.36f, number % 4 == 0 ? ConePen.Amber : ConePen.Ruby);
         }
         p.Lathe(Vector3.up * Court, new[] { new Vector2(2.6f, 0f), new Vector2(2.6f, 0.4f), new Vector2(2.05f, 0.4f), new Vector2(2.05f, 0.8f), new Vector2(1.35f, 0.8f), new Vector2(1.15f, 1.5f), new Vector2(2.1f, 2.1f), new Vector2(2.2f, 2.4f), new Vector2(1.9f, 2.4f), new Vector2(0.05f, 1.9f) }, 20, (i, j) => j > 7 ? CityLooks.Soot : j > 4 ? ConePen.Rust : ConePen.Pick(ConePen.Lavas, seed, i * 7 + j, 8733));
-        Flames(p, Vector3.up * (Court + 2.05f), 1.5f, 4.4f, seed, 17);
+        Flames(p, Vector3.up * (Court + 2.05f), 1.7f, 7f, seed, 21);
         p.Lit(Vector3.up * (Court + 3.6f), 4.2f, CityLooks.HomeFlameHigh);
         for (int k = 0; k < 6; k++)
         {

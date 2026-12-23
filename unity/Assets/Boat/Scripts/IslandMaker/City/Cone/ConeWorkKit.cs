@@ -11,7 +11,7 @@ public static class ConeWorkKit
     static Vector2 Arc(float half, float high, float t)
     {
         float a = Mathf.PI * (1f - t);
-        return new Vector2(Mathf.Cos(a) * half, Mathf.Pow(Mathf.Sin(a), 0.78f) * high);
+        return new Vector2(Mathf.Cos(a) * half, Mathf.Pow(Mathf.Max(0f, Mathf.Sin(a)), 0.78f) * high);
     }
 
     public static void Vault(KitRecipe r, ConeHome h, int seed)
@@ -187,7 +187,7 @@ public static class ConeWorkKit
                 {
                     float xa = Mathf.Lerp(-0.7f, w + 0.7f, (float)k / bays), xb = Mathf.Lerp(-0.7f, w + 0.7f, (k + 1f) / bays), t0 = c / 4f, t1 = (c + 1.25f) / 4f, lift = 0.07f * (4 - c) * 0.3f + 0.05f * ConePen.U(seed, k * 9 + c, 8655);
                     Vector3 E(float x, float t) => Vector3.Lerp(new Vector3(x, eaves - 0.35f + 0.25f * Mathf.Pow(Mathf.Abs(x / w - 0.5f) * 2f, 3f), side == 0 ? -0.95f : d + 0.35f), new Vector3(x, eaves + 2.1f + 0.35f * Mathf.Pow(Mathf.Abs(x / w - 0.5f) * 2f, 3f), d * 0.45f), Mathf.Min(1f, t));
-                    p.Both(ConePen.Pick(new[] { ConePen.Fern, ConePen.Fern, CityLooks.OldThatch, CityLooks.Thatch }, seed, k * 9 + c, 8657), E(xa, t0) + Vector3.up * lift, E(xb, t0) + Vector3.up * lift, E(xb, t1), E(xa, t1));
+                    p.Both(ConePen.Pick(new[] { ConePen.Fern, ConePen.Fern, CityLooks.HomeGrey, CityLooks.HomeDark, ConePen.Fern }, seed, k * 9 + c, 8657), E(xa, t0) + Vector3.up * lift, E(xb, t0) + Vector3.up * lift, E(xb, t1), E(xa, t1));
                 }
         p.Bar(ConePen.Ohia, new Vector3(-0.9f, eaves + 2.45f, d * 0.45f), new Vector3(w + 0.9f, eaves + 2.45f, d * 0.45f), 0.2f, SolidShape.Round);
         foreach (var (a, b) in new[] { (new Vector3(0.1f, low + 0.9f, 0.1f), new Vector3(w - 0.1f, low + 0.9f, 0.1f)), (new Vector3(0.1f, low + 0.9f, 0.1f), new Vector3(0.1f, low + 0.9f, d - 0.3f)), (new Vector3(w - 0.1f, low + 0.9f, 0.1f), new Vector3(w - 0.1f, low + 0.9f, d - 0.3f)), (new Vector3(well + 0.05f, low + 0.9f, wellFrom), new Vector3(well + 0.05f, low + 0.9f, end)), (new Vector3(0.1f, low + 0.9f, wellFrom), new Vector3(well + 0.05f, low + 0.9f, wellFrom)) }) p.Bar(ConePen.Ohia, a, b, 0.08f);
@@ -223,7 +223,7 @@ public static class ConeWorkKit
         var p = new ConePen(r);
         float w = h.wide, d = h.deep;
         const float high = 3.7f;
-        var f = new ConeWallForm { length = w, high = high, seed = seed, tones = ConePen.Pumices, batter = 0.35f, bandLook = ConePen.Blue, band = high - 0.5f, stone = 1f, lineHigh = high };
+        var f = new ConeWallForm { length = w, high = high, seed = seed, tones = ConePen.Pumices, batter = 0.35f, bandLook = CityLooks.Indigo, band = high - 0.5f, stone = 1f, lineHigh = high };
         foreach (float x in new[] { 3.6f, 8.2f, 12.5f, 16.8f, 21.4f })
             f.holes.Add(x is 8.2f or 16.8f ? new ConeHole { at = x, sill = 1f, wide = 1.5f, high = 1.9f, glass = x < 10f ? ConePen.Blue : ConePen.Green, trim = CityLooks.Travertine } : new ConeHole { at = x, wide = x == 12.5f ? 2.6f : 1.5f, high = x == 12.5f ? 2.75f : 2.2f, trim = CityLooks.Travertine, border = 0.24f });
         p.Wall(f);
