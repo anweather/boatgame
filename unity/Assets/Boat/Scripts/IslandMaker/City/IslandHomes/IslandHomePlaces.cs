@@ -1,0 +1,37 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+// The few ordinary homes that stand in the list of places (PlaceList), each a farmstead, a hamlet or a small village as its own world lays it on its own island, so that the kit bench draws them, the walker walks them and the tests hold them: the bone people's first, the people of the islands a crew reaches first on the game's own world.
+public static class IslandHomePlaces
+{
+    public const int FarmsteadSight = 20000, HamletSight = 60000, VillageSight = 110000;
+
+    public static int SightMost(HomesKind kind) => kind switch { HomesKind.Farmstead => FarmsteadSight, HomesKind.Hamlet => HamletSight, _ => VillageSight };
+
+    public static readonly (string key, string people, int world, int island, HomesKind kind)[] Shown =
+    {
+        ("bone-farmstead", "bone", 1, 537329712, HomesKind.Farmstead),
+        ("bone-farmstead-in-the-pines", "bone", 1, 537460772, HomesKind.Farmstead),
+        ("bone-hamlet", "bone", 3, 536150096, HomesKind.Hamlet),
+        ("bone-village", "bone", 3, 536543280, HomesKind.Village),
+    };
+
+    static readonly Dictionary<string, Lazy<HomesLaid>> laid = Shown.ToDictionary(s => s.key, s => new Lazy<HomesLaid>(() => HomesMaker.Lay(IslandHomes.Find(s.world, s.island, s.kind), s.key)));
+
+    public static HomesLaid Laid(string key) => laid[key].Value;
+
+    public static readonly MadePlace[] Places = Shown.Select(s =>
+    {
+        var hand = HomesHands.Of(s.people);
+        return new MadePlace(s.key, () => Laid(s.key).Plan(), () => VillageGround.Make(Laid(s.key).ground, () => Laid(s.key).Plan(), s.key, false), hand.Kit)
+        {
+            ready = () => IslandHomes.Islands != null,
+            people = () => Laid(s.key).People,
+            folk = hour => HomesFolk.At(Laid(s.key), hour switch { PlaceHour.Dawn => HomesFolk.Dawn, PlaceHour.Noon => HomesFolk.Noon, _ => HomesFolk.Dusk }, hour == PlaceHour.Noon),
+            glows = hand.Glows,
+            sightMost = SightMost(s.kind),
+        };
+    }).ToArray();
+}

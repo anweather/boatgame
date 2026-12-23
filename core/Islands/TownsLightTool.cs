@@ -25,6 +25,7 @@ public static class TownsLightTool
     public static int Run(string[] args)
     {
         HomeIslandGround.Fill();
+        IslandHomesHanded.Fill();
         var all = Recipes(args[1]);
         if (args.Length > 2 && args[2] == "sight") return Sights(args[1]);
         var kinds = new Dictionary<string, int[]>();
@@ -60,7 +61,7 @@ public static class TownsLightTool
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var plan = TestGroundVillages.Plan(key);
         var ground = TestGrounds.Of(key);
-        var town = new TownLight(plan, ground.Height);
+        var town = new TownLight(plan, ground.Height, PlaceList.Find(key).sightMost);
         Console.WriteLine($"laid in {clock.Elapsed.TotalSeconds:0.0} s");
         for (int i = 0; i < TownLight.Drawn.Length; i++) Console.WriteLine($"level {i}: {town.groups.Concat(town.wider).Sum(g => g.Triangles(i)):n0}, tolerance {TownLight.Drawn[i].tolerance:0.000}, {town.shapes[i].Sum(s => s.all.Count)} shapes placed {town.shapes[i].Sum(s => s.all.Sum(x => x.placed))}");
         Console.WriteLine("their own plain shapes not alike: " + string.Join(", ", Recipes(key).GroupBy(r => r.kind).Select(g => (g.Key, n: g.Count(r => !KitThin.PlainIsAlike(r.recipe)), all: g.Count())).Where(g => g.n > 0).Select(g => $"{g.Key} {g.n} of {g.all}")));

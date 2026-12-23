@@ -65,6 +65,7 @@ public static class Program
 
     static MadePlace Handed(string key)
     {
+        if (PlaceList.Find(key) == null) IslandHomesHanded.Fill();
         if (PlaceList.Find(key) == null) HomeIslandGround.Fill();
         return PlaceList.Find(key);
     }

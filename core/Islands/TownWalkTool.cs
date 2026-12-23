@@ -13,6 +13,7 @@ public static class TownWalkTool
 
     public static int Run(string[] args)
     {
+        IslandHomesHanded.Fill();
         if (args.Length < 2)
         {
             Console.WriteLine($"walked <settlement key> [folder] [pictures at the most]; the keys: {string.Join(", ", TestGroundVillages.Keys)}");

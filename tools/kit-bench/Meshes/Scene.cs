@@ -22,7 +22,7 @@ public sealed class Scene : IScene
         public readonly List<Vector2> own = new();
         public GroundPainting painted;
 
-        public Vector2 At(int i) => painted != null ? painted.At(vertices[i]) : own.Count > 0 ? own[i] : Vector2.zero;
+        public Vector2 At(int i) => painted != null && own.Count == 0 ? painted.At(vertices[i]) : own.Count > 0 ? own[i] : Vector2.zero;
 
         public void Laid(List<Vector3> at, List<Vector3> facing, List<int> three)
         {
@@ -305,15 +305,29 @@ public sealed class Scene : IScene
 
     void Thin(Vector3 eye, Vector3 at)
     {
-        var town = new TownLight(plan, ground.Height);
+        var town = new TownLight(plan, ground.Height, place.sightMost);
         built.Add(town.Seen(eye));
         built.Add(new KitMesh());
         var sight = town.InSight(eye, at - eye);
         Console.WriteLine($"thin: {sight.triangles} triangles in sight, {sight.around} all round, {sight.draws} draws, its lines drawn in to {town.DrawnIn(eye):0.00}");
     }
 
+    Cast cast;
+
     void People(IEnumerable<PlacePerson> people)
     {
+        cast ??= Cast.For(ask.key);
+        if (cast != null)
+        {
+            int lit = cast.glows.Count;
+            foreach (var p in people) cast.Draw(p, look => Skin(look, "", Color.white, 0.12f, true));
+            foreach (var g in cast.glows.Skip(lit))
+            {
+                lamps.Add((g, 0.16f, CityLooks.Glow, 1f));
+                Ball(Skin("lamp glow", "", new Color(1f, 0.8f, 0.52f), 0f, true), g, Vector3.one * 0.05f, 8);
+            }
+            return;
+        }
         var made = new Skins();
         foreach (var p in people) Body.Drawn(p, made);
         foreach (var (look, k) in made.all) Skin(look, "", k.colour, 0.15f, true).Laid(k.vertices, k.normals, k.triangles);
