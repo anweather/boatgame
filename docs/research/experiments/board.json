@@ -1860,10 +1860,10 @@
   "question": "could a crew see a rip in our surf, a gap in the white line, from the sand, from a raft outside the breakers and from a rise?",
   "where": "outside",
   "batch": "",
-  "status": "running",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Yes, where a rise overlooks the beach: a deeper strip 15 m wide shows as a dark gap in the white, at a glance from above and in a few waves from the sand",
+  "result": "The surf needs no change: the bed alone leaves the gap dark by the surf's own sums. Wider is not plainer: at 40 m the waves come in through it and it turns white. From a raft outside the breakers it is not seen reliably, so landing beside it may cost time only. The eyes were agents and few; no person has looked.",
+  "path": "https://github.com/anweather/boatgame/blob/feature/1685-a-rip-one-can-see/docs/research/experiments/1685-a-rip-one-can-see/README.md",
   "tags": [
    "rip-currents",
    "surf"
@@ -1875,7 +1875,7 @@
   "question": "would surf that carries things in where the waves break, and out through a gap, make a crew read a beach before they launch or land, and teach a swimmer to go aside instead of straight back?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
+  "status": "running",
   "verdict": "",
   "result": "",
   "path": "",
