@@ -375,4 +375,82 @@ public class GamesAsPlayedTests
         Assert.AreEqual(Morris.End.NoMove, hemmed.Ended);
         CollectionAssert.AreEqual(new[] { 1 }, hemmed.Winners);
     }
+
+    static int T(Suit suit, int rank) => Cards.Of(suit, rank);
+
+    static Casino Table(int[] hand0, int[] hand1, params int[] mat) => new Casino(2, 1, new[] { hand0, hand1 }, mat, 0);
+
+    [Test]
+    public void ABuildIsRefusedToAPlayerWithNoTallyLeftToTakeIt()
+    {
+        var without = Table(new[] { T(Suit.Bird, 3), T(Suit.Fish, 6) }, new[] { T(Suit.Star, 8), T(Suit.Star, 1) }, T(Suit.Fish, 5));
+        Assert.IsFalse(without.Legal(0, Casino.Build(0, 8, 0b1)), "3 on 5 makes 8, and no 8 is held");
+        var with = Table(new[] { T(Suit.Bird, 3), T(Suit.Fish, 8) }, new[] { T(Suit.Star, 8), T(Suit.Star, 1) }, T(Suit.Fish, 5));
+        Assert.IsTrue(with.Legal(0, Casino.Build(0, 8, 0b1)));
+    }
+
+    [Test]
+    public void AHandIsShownEveryPileItCanTakeTheFirstOnTheMatToo()
+    {
+        var table = Table(new[] { T(Suit.Bird, 7), T(Suit.Fish, 4) }, new[] { T(Suit.Star, 8), T(Suit.Star, 1) }, T(Suit.Fish, 7), T(Suit.Star, 4));
+        var choices = new List<BoardMove>();
+        table.Choices(0, choices);
+        CollectionAssert.Contains(choices, Casino.Take(0, 0b01));
+        CollectionAssert.Contains(choices, Casino.Take(1, 0b10));
+        foreach (var move in choices) Assert.IsTrue(table.Legal(0, move), move.ToString());
+    }
+
+    [Test]
+    public void ClearingTheMatIsASweepOnTheLastPlayOfADealButNotOfTheRound()
+    {
+        int atADealsEnd = 0;
+        var choices = new List<BoardMove>();
+        for (int game = 0; game < 400; game++)
+        {
+            var c = new Casino(2, 0, Cards.Shuffled(game, game, 1 + game % 51));
+            var swept = new int[2];
+            while (!c.Over)
+            {
+                int player = c.Mover;
+                c.Choices(player, choices);
+                int most = 0;
+                for (int k = 1; k < choices.Count; k++)
+                    if (Casino.KindOf(choices[k]) == Casino.Kind.Take && (Casino.KindOf(choices[most]) != Casino.Kind.Take || choices[k].B > choices[most].B)) most = k;
+                bool takes = Casino.KindOf(choices[most]) == Casino.Kind.Take, lastOfDeal = c.Hand(0).Count + c.Hand(1).Count == 1;
+                Assert.IsTrue(c.Play(player, choices[most]));
+                if (!takes || c.Over || c.Mat.Count > 0) continue;
+                swept[player]++;
+                if (lastOfDeal) atADealsEnd++;
+            }
+            Assert.AreEqual((swept[0], swept[1]), (c.Sweeps(0), c.Sweeps(1)), $"game {game}");
+            Assert.IsEmpty(c.Mat, "the round over, the mat is cleared");
+        }
+        Assert.Greater(atADealsEnd, 0);
+    }
+
+    [Test]
+    public void CasinoIsForTwoToFour()
+    {
+        Assert.Throws<System.ArgumentException>(() => new Casino(1, 0, Cards.Fresh()));
+        Assert.Throws<System.ArgumentException>(() => new Casino(5, 0, Cards.Fresh()));
+    }
+
+    [Test]
+    public void TheMostTalliesAreThreePointsTheTenOfShellsTwoAndTheRestOneEach()
+    {
+        var all = Table(new[] { T(Suit.Shell, 10) }, new[] { T(Suit.Fish, 2) }, T(Suit.Bird, 10), T(Suit.Fish, 1));
+        all.Play(0, Casino.Take(0, 0b01));
+        all.Play(1, Casino.Trail(0));
+        Assert.AreEqual((8, 0), (all.Points(0), all.Points(1)), "most tallies 3, most fish 1, the ten 2, the two 1, a one 1");
+        var shared = Table(new[] { T(Suit.Shell, 10) }, new[] { T(Suit.Fish, 1) }, T(Suit.Bird, 10), T(Suit.Star, 1));
+        shared.Play(0, Casino.Take(0, 0b01));
+        shared.Play(1, Casino.Take(0, 0b1));
+        Assert.AreEqual((2, 3), (shared.Points(0), shared.Points(1)), "the ten 2; most fish 1 and two ones");
+        var sweep = Table(new[] { T(Suit.Star, 9), T(Suit.Star, 3) }, new[] { T(Suit.Bird, 7), T(Suit.Bird, 8) }, T(Suit.Bird, 9));
+        sweep.Play(0, Casino.Take(0, 0b1));
+        sweep.Play(1, Casino.Trail(0));
+        sweep.Play(0, Casino.Trail(0));
+        sweep.Play(1, Casino.Trail(0));
+        Assert.AreEqual((4, 0), (sweep.Points(0), sweep.Points(1)), "most tallies 3 and a sweep 1");
+    }
 }
