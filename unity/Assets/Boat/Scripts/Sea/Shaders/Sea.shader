@@ -38,6 +38,7 @@ Shader "Boat/Sea"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ SEA_KEPT_OUT
+            #pragma multi_compile_fragment _ SEA_BLUE SEA_TORN SEA_GLOW SEA_SILVER SEA_ALL
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -52,6 +53,7 @@ Shader "Boat/Sea"
             #include "../../Air/Shaders/Air.hlsl"
             #include "../../World/Shaders/LowSun.hlsl"
             #include "SeaKeptOut.hlsl"
+            #include "SeaLooks.hlsl"
 
             float4 _IceWall;
 
@@ -300,8 +302,6 @@ Shader "Boat/Sea"
                 float2 off = p.xz - _SeaFlashAt.xy;
                 return half3(0.72, 0.82, 1.0) * (_SeaFlashAt.z * exp(-dot(off, off) / (_SeaFlashAt.w * _SeaFlashAt.w)));
             }
-
-            float _MoonSilver;
 
             #include "SeaNear.hlsl"
             #include "SeaFar.hlsl"

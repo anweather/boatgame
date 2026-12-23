@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
-import { camera, cameraPush, capOnScreen, horizonRow, linearToRgb, looksOf, passProgram, png, seaLooks, skyLooks, srgb, toneNumbers, uniformBlock } from './lib.mjs';
+import { camera, cameraPush, capOnScreen, horizonRow, linearToRgb, looksOf, partsName, passProgram, png, seaKeyword, seaLooks, skyLooks, skyParts, srgb, toneNumbers, uniformBlock } from './lib.mjs';
+import { variantsOf } from './cost.mjs';
 import { dumpCode } from './dumper/dump.mjs';
 
 const shaders = new URL('../../unity/Assets/Boat/Scripts/Sky/Shaders/', import.meta.url);
@@ -124,4 +125,23 @@ test('against a low sun the air takes more of a cloud than of an island as far o
       if (d >= number('FarHeapAirWhole')) assert.ok(cloud(d) >= 1 - seen(d), `${d} m`);
     }
   }
+});
+
+test('the bench draws with the parts of the sky the game would have in, by SkyParts.cs\' own numbers', () => {
+  const parts = skyParts(readFileSync(new URL('../SkyParts.cs', shaders), 'utf8')), at = (degrees, disc = 1, flash = 0) => parts({ _SunDisc: [disc], _SunDirection: [0, Math.sin((degrees * Math.PI) / 180), 0], _FlashColor: [flash, 0, 0, 0] });
+  assert.deepEqual(at(60), { rays: false, flash: false });
+  assert.deepEqual(at(21), { rays: true, flash: false });
+  assert.deepEqual(at(-7, 1, 2), { rays: true, flash: true });
+  assert.deepEqual(at(-9), { rays: false, flash: false });
+  assert.deepEqual(at(5, 0), { rays: false, flash: false });
+  assert.equal(partsName('trace', at(5, 1, 1)), 'trace-rays-flash');
+});
+
+test('the sea is drawn by the keyword the game would set', () => {
+  assert.deepEqual([seaKeyword(0, 0, 0, 0), seaKeyword(0, 1, 0, 0), seaKeyword(1, 0, 0, 1)], ['', 'SEA_TORN', 'SEA_ALL']);
+});
+
+test('a pass is compiled once for each mix of its keyword lines, the shared ones among them', () => {
+  const sets = variantsOf('HLSLINCLUDE\n#pragma multi_compile _ A\nENDHLSL HLSLPROGRAM\n#pragma multi_compile_fragment _ B C\nENDHLSL HLSLPROGRAM\nENDHLSL');
+  assert.deepEqual(sets.map((s) => s.reduce((n, k) => n * k.length, 1)), [6, 2]);
 });

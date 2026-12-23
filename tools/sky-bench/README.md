@@ -87,6 +87,15 @@ sunset, dusk, overcast, from above and in a storm; every look off at noon, sunse
 prints both side by side, how far each picture moved of 255, and lays before, after and the difference eight times over on a sheet. About 4 minutes for all ten on 4 cores, 1 with
 `--no-pictures`. It counts work, not time: a software driver's milliseconds say nothing of a graphics card's.
 
+## What a compiled variant holds (`cost.mjs`, #1647)
+
+`node tools/sky-bench/cost.mjs table [--before <another checkout's root>]` compiles what draws today's game and every look at noon, under a low sun and in a storm, and prints each shader's
+instructions and texture reads and, from Mesa's own compiler for AMD's cards (`cost.c`; no card needed, `RADV_FORCE_FAMILY` picks which), the registers, spills and cycles. An Apple card's compiler is another:
+read them as more or less. `cost.mjs variants` counts how many variants each pass's keyword lines make. About a minute on 4 cores.
+
+The bench compiles every mix of the sky's parts (`SkyParts.hlsl`) and draws with the one the game would (`partsIn`, by `SkyParts.cs`' own numbers); `SKY_BENCH_PARTS=all` draws with rays and lightning in whatever the sky,
+and `SEA_BENCH_KEYWORD=SEA_ALL` the sea with every look in, to hold the variants to one picture.
+
 ## A dump from a running game (`dumper/`)
 
 `node tools/sky-bench/dumper/dump.mjs <folder>`, with the Editor in Play mode and the main camera at the view wanted,

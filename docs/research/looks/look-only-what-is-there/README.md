@@ -1,0 +1,85 @@
+# The sky and the sea carry only what is there (#1647)
+
+A shader pays for what it could draw. Here what cannot show is left out of the compiled shader, for three things: the sea's new looks while they are off;
+the lightning and a low sun's rays while they cannot show; and the skybox's own march through the clouds, in the player's own view. Nothing here was timed:
+there is no Mac and no graphics card where it was made.
+
+## What is left out, and when it is back
+
+| what | in the shader | shows |
+|---|---|---|
+| a low sun's rays (`SKY_RAYS`, `SKY_KEPT_RAYS`) | sun from 8 degrees under the line to 22 over | 6 under to 20 over |
+| lightning in the clouds and the rain (`SKY_FLASH`) | from the first storm that can flash within 60 km, or a lightning charm's gather | during a flash |
+| the skybox's own march | a camera with no cloud pass: the reflection, the Editor's Scene view | there alone |
+| the sea's blue, torn foam, glow and silver moonlight | by the switches, once as the game starts | with the switch |
+
+## What the compiled shaders hold, before to now
+
+Instructions and texture reads are counted in the compiled shader. Registers, spills and cycles are from Mesa's compiler for one AMD card (`tools/sky-bench/cost.mjs`): a real
+card's compiler, but not Apple's, so more or less, not a Mac's numbers. A register is one of the few numbers a card keeps at hand a pixel; the fewer a shader takes, the more pixels are
+worked at once. A spill is a number put away in slow memory for want of one. Cycles are that compiler's guess at one pass through the code, a loop or a branch at a guess too: where a
+variant only loses branches, they can go up (the reflection's skybox).
+
+| looks | when | what draws | instructions | texture reads | registers (of 256; fewer, more pixels at once) | spilled | cycles |
+|---|---|---|---|---|---|---|---|
+| today, no look | noon | the clouds' trace | 14640 to 7776 | 352 to 193 | 128 to 96 | 33 to 19 | 93072 to 64968 |
+| today, no look | noon | the player's skybox | 11492 to 2915 | 279 to 72 | 128 to 48 | 20 to 0 | 63453 to 8753 |
+| today, no look | noon | the reflection's skybox | 11492 to 9317 | 279 to 225 | 128 to 128 | 20 to 18 | 63453 to 70012 |
+| today, no look | noon | the sea | 13280 to 6983 | 119 to 94 | 168 to 128 | 0 to 0 | 19499 to 13607 |
+| today, no look | low sun | the clouds' trace | 14640 to 12877 | 352 to 312 | 128 to 96 | 33 to 33 | 93072 to 83465 |
+| today, no look | low sun | the player's skybox | 11492 to 3282 | 279 to 85 | 128 to 48 | 20 to 0 | 63453 to 10262 |
+| today, no look | low sun | the reflection's skybox | 11492 to 9317 | 279 to 225 | 128 to 128 | 20 to 18 | 63453 to 70012 |
+| today, no look | low sun | the sea | 13280 to 6983 | 119 to 94 | 168 to 128 | 0 to 0 | 19499 to 13607 |
+| today, no look | storm | the clouds' trace | 14640 to 9539 | 352 to 233 | 128 to 128 | 33 to 18 | 93072 to 74990 |
+| today, no look | storm | the player's skybox | 11492 to 2915 | 279 to 72 | 128 to 48 | 20 to 0 | 63453 to 8753 |
+| today, no look | storm | the reflection's skybox | 11492 to 9317 | 279 to 225 | 128 to 128 | 20 to 18 | 63453 to 70012 |
+| today, no look | storm | the sea | 13280 to 6983 | 119 to 94 | 168 to 128 | 0 to 0 | 19499 to 13607 |
+| every look | noon | the clouds' trace | 29309 to 15417 | 619 to 336 | 256 to 168 | 99 to 73 | 122462 to 87490 |
+| every look | noon | the player's skybox | 22655 to 5206 | 487 to 101 | 256 to 96 | 98 to 0 | 86521 to 12922 |
+| every look | noon | the reflection's skybox | 22655 to 18735 | 487 to 394 | 256 to 256 | 98 to 73 | 86521 to 98966 |
+| every look | noon | the sea | 13280 to 13280 | 119 to 119 | 168 to 168 | 0 to 0 | 19499 to 19499 |
+| every look | low sun | the clouds' trace | 29309 to 25890 | 619 to 540 | 256 to 256 | 99 to 75 | 122462 to 112407 |
+| every look | low sun | the player's skybox | 22655 to 5573 | 487 to 114 | 256 to 96 | 98 to 0 | 86521 to 14432 |
+| every look | low sun | the reflection's skybox | 22655 to 18735 | 487 to 394 | 256 to 256 | 98 to 73 | 86521 to 98966 |
+| every look | low sun | the sea | 13280 to 13280 | 119 to 119 | 168 to 168 | 0 to 0 | 19499 to 19499 |
+| every look | storm | the clouds' trace | 29309 to 18836 | 619 to 415 | 256 to 256 | 99 to 97 | 122462 to 97544 |
+| every look | storm | the player's skybox | 22655 to 5206 | 487 to 101 | 256 to 96 | 98 to 0 | 86521 to 12922 |
+| every look | storm | the reflection's skybox | 22655 to 18735 | 487 to 394 | 256 to 256 | 98 to 73 | 86521 to 98966 |
+| every look | storm | the sea | 13280 to 13280 | 119 to 119 | 168 to 168 | 0 to 0 | 19499 to 19499 |
+
+The resolve and the haze line are left out of the table for being small or drawn over 1,024 pixels only. The sea with every look on is as it was: all its looks are in it, at noon the two
+that show only at night too.
+
+## The pictures
+
+The variant the game would pick, beside the shaders before this work, on the sky and sea benches: 64 of 64 pictures the same to the byte.
+
+- Ten skies at 1280x720 (`light.mjs`: noon, sunset, dusk, overcast, from above, night, storm, with no look or every look).
+- The sun at ten heights, 24, 21, 19, 15, 6 and 1 degrees up and 3, 5.5, 7 and 9 under, looking at it, with no look and with every look.
+- A storm with a flash held at its brightest at noon, under a low sun and by night; a storm under a low sun with no flash. Each with no look and with every look.
+- The reflection's own sky, its clouds marched by the skybox, at noon, at a low sun, by night and in a storm. Each with no look and with every look.
+- Five seas (noon, a low sun, overcast, a gale, moonlight) with no look and with every look, and each of the four looks alone by day and by night.
+
+## How no frame hitches
+
+A Mac makes a shader ready the first time it draws with it, and that is the hitch. So in the first frame played, the clouds' trace, resolve and haze line are drawn by all their mixes into one
+corner pixel that the real draw then covers. The player's skybox draws one of its two variants in the first frame and the other in the second: loaded at a sunset, the first frame lacks a fine
+point of the rays. The same happens again if the looks change. The choice after that is made each frame from the sun's height and `Lightning`, so a flash is never drawn by a shader without it.
+
+Not proved here: that Unity's Metal player makes the shader ready for a draw cut to one pixel. The longest frame at a storm's first flash and as the sun sinks past 22 degrees says so.
+
+## The variants a build holds
+
+Counted from the shaders' keyword lines (`cost.mjs variants`), a graphics interface, before to now:
+
+| pass | before | now |
+|---|---|---|
+| the skybox | 9 | 27 |
+| the clouds' trace | 9 | 36 |
+| the resolve | 1 | 2 |
+| the haze line | 9 | 18 |
+| the sea | 64 | 384 as written |
+
+Every mix of ours can occur: the looks are switches, a storm can stand under a low sun, and what cannot (the skybox both marching and laying in the kept clouds; two of the sea's looks by two
+keywords) was made impossible by putting them in one keyword line, so there is nothing of ours to strip. Of the sea's 384, Unity's own four lines make 32 to each of ours (with the hull it is kept out of, 64); those
+its settings rule out it strips itself (`m_StripUnusedVariants` is on): the screen-space shadows, which no renderer here uses, are a quarter. How many are left only the build's log says.

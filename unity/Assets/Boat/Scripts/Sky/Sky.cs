@@ -166,6 +166,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         float byMoon = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(MoonTakesOver, -0.27f, sunDir.y)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.03f, 0.1f, MoonDirection.y));
         bool moonlit = sunDir.y < MoonTakesOver && byMoon > 0f;
         SetF(SunDiscId, moonlit ? 0f : 1f);
+        SkyParts.RaysNow = SkyParts.RaysIn(sunDir.y, moonlit);
         SetF(MoonSilverId, MoonSilver.Shown(MoonSilverStrength, byMoon, MoonLit));
         SetF(FogDriftsId, FogDriftsStrength);
         light = moonlit ? (Vector4)(MoonTint * (moonBright * MoonLit * byMoon * baseIntensity)) : (Vector4)(sunBase.linear * (baseIntensity * SunKept(sunDir.y, MoonDirection.y)));
@@ -253,7 +254,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         CirrusId = Shader.PropertyToID("_CirrusCover"), SeaFlashId = Shader.PropertyToID("_SeaFlash"), DensityId = Shader.PropertyToID("_CloudDensity"),
         BaseId = Shader.PropertyToID("_CloudBase"), TopId = Shader.PropertyToID("_CloudTop"),
         SunDirId = Shader.PropertyToID("_SunDirection"), SunColorId = Shader.PropertyToID("_SunColor"),
-        FromPassId = Shader.PropertyToID("_CloudsFromPass"), StepScaleId = Shader.PropertyToID("_CloudStepScale"),
+        StepScaleId = Shader.PropertyToID("_CloudStepScale"),
         HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"), SkyDeepId = Shader.PropertyToID("_SkyDeep"), CloudFluffId = Shader.PropertyToID("_CloudFluff"), CloudSeaId = Shader.PropertyToID("_CloudSea"), CloudGoldId = Shader.PropertyToID("_CloudGold"), CloudRimId = Shader.PropertyToID("_CloudRim"), SunsetBlueId = Shader.PropertyToID("_SunsetBlue"), AfterglowId = Shader.PropertyToID("_Afterglow"),
         AmbientTopId = Shader.PropertyToID("_AmbientTop"), AmbientBottomId = Shader.PropertyToID("_AmbientBottom"),
         TransmittanceId = Shader.PropertyToID("_AtmoTransmittance"), MultiId = Shader.PropertyToID("_AtmoMulti");
@@ -361,7 +362,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     {
         using var cost = Cost.Of("Sky.Update");
         if (material == null) return;
-        Shader.SetGlobalFloat(FromPassId, 0f);
+        CloudsNotFromPass();
         Shader.SetGlobalFloat(StepScaleId, 0.35f);
         Apply();
         using (Cost.Of("Sky.Table")) FillTable();
@@ -389,7 +390,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     {
         if (Application.isPlaying || material == null || noAmbient) return;
         nextEnvironment = GameClock.Next(5f);
-        Shader.SetGlobalFloat(FromPassId, 0f);
+        CloudsNotFromPass();
         Shader.SetGlobalFloat(StepScaleId, 0.35f);
         DynamicGI.UpdateEnvironment();
         if (probe == null || noProbe) return;
@@ -638,12 +639,19 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
     }
 
+    static void CloudsNotFromPass()
+    {
+        Shader.DisableKeyword(SkyParts.Kept);
+        Shader.DisableKeyword(SkyParts.KeptRays);
+    }
+
     [System.NonSerialized] string looksDrawn;
 
     void LooksDrawn(string keyword)
     {
         if (looksDrawn == keyword) return;
         looksDrawn = keyword;
+        SkyLooks.Shown = keyword;
         foreach (string k in SkyLooks.Every)
         {
             if (k == keyword) Shader.EnableKeyword(k);

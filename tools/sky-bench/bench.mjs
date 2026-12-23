@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync, copyFileSync, linkSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { capOnScreen, looksOf, passProgram, countedMarch, countedTrace, camera, cameraPush, uniformBlock, toneNumbers, linearToRgb, png, horizonRow } from './lib.mjs';
+import { capOnScreen, partsName, skyParts, looksOf, passProgram, countedMarch, countedTrace, camera, cameraPush, uniformBlock, toneNumbers, linearToRgb, png, horizonRow } from './lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -59,18 +59,28 @@ export function run(cmd, args, env) {
 }
 
 const programs = [
-  ['sky', 'Sky.shader', 0],
+  ['sky', 'Sky.shader', 0, ['SKY_KEPT']],
+  ['sky-rays', 'Sky.shader', 0, ['SKY_KEPT_RAYS']],
+  ['skymarch', 'Sky.shader', 0],
   ['table', 'SkyTable.shader', 0],
   ['tone', 'ToneCurve.shader', 0],
   ['trace', 'CloudPass.shader', 0],
+  ['trace-rays', 'CloudPass.shader', 0, ['SKY_RAYS']],
+  ['trace-flash', 'CloudPass.shader', 0, ['SKY_FLASH']],
+  ['trace-rays-flash', 'CloudPass.shader', 0, ['SKY_RAYS', 'SKY_FLASH']],
   ['resolve', 'CloudPass.shader', 1],
+  ['resolve-rays', 'CloudPass.shader', 1, ['SKY_RAYS']],
   ['line', 'CloudPass.shader', 3],
+  ['line-flash', 'CloudPass.shader', 3, ['SKY_FLASH']],
   ['fields', 'CloudPass.shader', 5],
   ['wander', 'CloudPass.shader', 6],
   ['warp', 'CloudPass.shader', 7],
   ['push', 'CloudPass.shader', 8],
   ['cap', 'PeakCap.shader', 0],
 ];
+
+let partsRule;
+export const partsIn = (globals) => (process.env.SKY_BENCH_PARTS === 'all' ? { rays: true, flash: true } : (partsRule ??= skyParts(readFileSync(join(here, '../../unity/Assets/Boat/Scripts/Sky/SkyParts.cs'), 'utf8')))(globals));
 
 export function compile(t, into = build, { defines = [], count = false, reuse = false, more = [] } = {}) {
   mkdirSync(into, { recursive: true });
@@ -87,14 +97,15 @@ export function compile(t, into = build, { defines = [], count = false, reuse = 
   const dxc = (src, stage, entry, out, more = []) =>
     run(t.dxc, [...more, '-spirv', '-fspv-entrypoint-name=main', '-T', `${stage}_6_0`, '-E', entry, ...given, '-I', include, '-I', shaders, src, '-Fo', out], t.env);
   const reflects = {};
-  for (const [name, file, index] of [...programs, ...more]) {
+  for (const [name, file, index, parts = []] of [...programs, ...more]) {
     if (index >= readFileSync(join(shaders, file), 'utf8').split('HLSLPROGRAM').length - 1) continue;
     const p = passProgram(readFileSync(join(shaders, file), 'utf8'), index);
     const src = join(into, `${name}-pass.hlsl`);
-    writeFileSync(src, count && name === 'trace' ? countedTrace(p.text) : p.text);
-    dxc(src, 'ps', p.fragment, join(into, `${name}.frag.spv`), older(name));
+    writeFileSync(src, count && name.startsWith('trace') ? countedTrace(p.text) : p.text);
+    const own = parts.flatMap((d) => ['-D', `${d}=1`]);
+    dxc(src, 'ps', p.fragment, join(into, `${name}.frag.spv`), [...older(name), ...own]);
     if (name === 'cap') writeFileSync(src, capOnScreen(p.text));
-    if (name !== 'sky' && name !== 'table') dxc(src, 'vs', p.vertex, join(into, `${name}.vert.spv`), older(name));
+    if (file !== 'Sky.shader' && name !== 'table') dxc(src, 'vs', p.vertex, join(into, `${name}.vert.spv`), older(name));
     reflects[name] = JSON.parse(run(t.cross, [join(into, `${name}.frag.spv`), '--reflect'], t.env));
   }
   dxc(join(here, 'camera.hlsl'), 'vs', 'BenchVert', join(into, 'camera.vert.spv'));
@@ -265,8 +276,9 @@ export function skyReady(seq, reflects, globals) {
 }
 
 export function hazeLine(seq, reflects, globals) {
+  const program = partsName('line', { flash: partsIn(globals).flash });
   seq.target('line', hazeWays, readFileSync(join(shaders, 'CloudPass.shader'), 'utf8').includes('int looks') ? 1 : hazeLooks);
-  seq.pass('line', reflects.line, {
+  seq.pass(program, reflects[program], {
     vert: 'line.vert.spv', globals: { ...globals, _HazeLine: [hazeWays, hazeOverTheLine, hazeLooks, 0], _HazeGrey: globals._HazeGrey ?? globals._HorizonColor, _CloudStepScale: 1, _CloudStepsMost: 0 }, outputs: ['line'], images: {},
   });
   seq.lines.push('save line line.f32');
@@ -295,6 +307,7 @@ export function skyPasses(seq, reflects, { base, sets, cam, width, height, frame
   const g = (more) => ({ ...base, ...viewGlobals, ...more, ...sets });
   const how = light ?? { sparse: 2, turns, scale: 1, most: 0, blend: cloudBlend, raysBlend: Math.min(1, raysBlend * quarterRays), untraced: 0 };
   skyReady(seq, reflects, g({}));
+  const parts = partsIn(g({})), trace = partsName('trace', parts), resolved = partsName('resolve', { rays: parts.rays });
   let clouds = {};
   if (!direct) {
     const w = Math.max(16, Math.round(width * cloudScale)), h = Math.max(16, Math.round(height * cloudScale));
@@ -310,9 +323,9 @@ export function skyPasses(seq, reflects, { base, sets, cam, width, height, frame
     for (let f = 0; f < frames; f++) {
       const turn = how.turns[f % how.turns.length];
       const frame = { _CloudFrame: f % 1024, _CloudSparse: [turn[0], turn[1], how.sparse, how.untraced], _CloudTexel: texel, _CloudStepScale: how.scale, _CloudStepsMost: how.most };
-      seq.pass('trace', reflects.trace, { vert: 'trace.vert.spv', globals: g(frame), outputs: ['traced', 'raysTraced'], images: {} });
+      seq.pass(trace, reflects[trace], { vert: 'trace.vert.spv', globals: g(frame), outputs: ['traced', 'raysTraced'], images: {} });
       if (count) return { g, clouds };
-      seq.pass('resolve', reflects.resolve, {
+      seq.pass(resolved, reflects[resolved], {
         vert: 'resolve.vert.spv',
         globals: g({ ...frame, _CloudBlend: how.blend, _CloudRaysBlend: how.raysBlend, _CloudHistoryValid: f > 0 ? 1 : 0, _CloudMoved: [0, 0, 0], _CloudStepScale: 1 }),
         outputs: [`kept${write}`, `raysKept${write}`],
@@ -323,8 +336,9 @@ export function skyPasses(seq, reflects, { base, sets, cam, width, height, frame
     clouds = { _CloudsTex: `kept${1 - write}`, _CloudRaysTex: `raysKept${1 - write}` };
   }
   seq.target('sky', width, height);
-  seq.pass('sky', reflects.sky, {
-    vert: 'camera.vert.spv', globals: g(direct ? { _CloudsFromPass: 0, _CloudStepScale: 0.35 } : { _CloudsFromPass: 1, _CloudStepScale: 1 }),
+  const skybox = direct ? 'skymarch' : partsName('sky', { rays: parts.rays });
+  seq.pass(skybox, reflects[skybox], {
+    vert: 'camera.vert.spv', globals: g({ _CloudStepScale: direct ? 0.35 : 1 }),
     push: cameraPush(cam), outputs: ['sky'], images: clouds,
   });
   return { g, clouds };

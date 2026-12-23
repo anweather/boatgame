@@ -100,6 +100,7 @@ Scripts/Sky/MoonSilver.cs                    sky
 Scripts/Sky/FogDrifts.cs                     sky
 Scripts/Sky/SkyDeep.cs                       sky
 Scripts/Sky/SkyLooks.cs                      sky
+Scripts/Sky/SkyParts.cs                      sky
 Scripts/Sky/SunsetBlue.cs                    sky
 Scripts/Sky/ToneCurveFeature.cs              sky
 Scripts/Sky/CloudNoise.cs        sky
@@ -134,6 +135,7 @@ Scripts/Sea/SeaFoam.cs           near
 Scripts/Sea/FoamTorn.cs                      near far
 Scripts/Sea/SeaBlue.cs                       near far
 Scripts/Sea/SeaGlow.cs                       near
+Scripts/Sea/SeaLooks.cs                      near
 Scripts/Sea/UnderTeal.cs                     near
 Scripts/Sea/SeaRings.cs          far
 Scripts/Sea/FarWaves.cs          far
@@ -273,6 +275,7 @@ Scripts/Sea/Shaders/SeaFoam.compute          near
 Scripts/Sea/Shaders/FoamTorn.hlsl            near far
 Scripts/Sea/Shaders/SeaBlue.hlsl             near far
 Scripts/Sea/Shaders/SeaGlow.hlsl             near
+Scripts/Sea/Shaders/SeaLooks.hlsl             near
 Scripts/Sea/Shaders/SeaGust.hlsl             near,far
 Scripts/Sea/Shaders/SeaNear.hlsl             near
 Scripts/Sea/Shaders/SeaWaves.hlsl            shared
@@ -299,6 +302,7 @@ Scripts/Sky/Shaders/OvercastFloor.hlsl       sky
 Scripts/Sky/Shaders/PlainHeaps.hlsl          sky
 Scripts/Sky/Shaders/SilverCurve.hlsl         sky
 Scripts/Sky/Shaders/SkyLooks.hlsl            sky
+Scripts/Sky/Shaders/SkyParts.hlsl            sky
 Scripts/Sky/Shaders/ToneCurve.shader         shared
 Scripts/Sea/Shaders/SmallWaves.compute       near
 Scripts/Land/Shaders/Smoke.shader             middle

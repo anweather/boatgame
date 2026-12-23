@@ -441,8 +441,22 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         Shader.SetGlobalVector(StreakAId, streakA);
         Shader.SetGlobalVector(StreakBId, streakB);
         Shader.SetGlobalFloat(MurkId, SeaDrift.Murk(murk, w.SignificantHeight));
+        LooksDrawn(SeaLooks.Drawn(SeaBlue.Shown, FoamTorn.Switched, SeaGlow.Switched, Sky.MoonSilverStrength));
         Shader.SetGlobalFloat(BlueId, SeaBlue.Shown);
         Shader.SetGlobalVector(GlowId, SeaGlow.Shown(SeaGlow.Switched, SeaGlow.Thickness));
+    }
+
+    [System.NonSerialized] string looksDrawn;
+
+    void LooksDrawn(string keyword)
+    {
+        if (looksDrawn == keyword) return;
+        looksDrawn = keyword;
+        foreach (string k in SeaLooks.Every)
+        {
+            if (k == keyword) Shader.EnableKeyword(k);
+            else Shader.DisableKeyword(k);
+        }
     }
 
     static Texture2D Lace(int seed)

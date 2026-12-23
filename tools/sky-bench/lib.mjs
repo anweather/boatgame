@@ -29,6 +29,20 @@ export function countedTrace(pass) {
 
 export const skyLooks = ['cloud-fluff', 'cloud-gold', 'cloud-rim', 'cloud-sea', 'cirrus-combed', 'sunset-blue', 'afterglow', 'moon-silver', 'fog-drifts'], seaLooks = ['sea-blue', 'foam-torn', 'sea-glow'];
 
+export function skyParts(skyPartsCs) {
+  const number = (name) => Number(new RegExp(`\\b${name} = ([\\d.]+)f[,;]`).exec(skyPartsCs)?.[1] ?? NaN);
+  const from = -Math.sin((number('RaysFromUnder') * Math.PI) / 180), till = Math.sin((number('RaysTillOver') * Math.PI) / 180);
+  if (!(from < till)) throw new Error('SkyParts.cs no longer holds RaysFromUnder and RaysTillOver');
+  return (globals) => ({ rays: (globals._SunDisc?.[0] ?? 0) > 0.5 && globals._SunDirection[1] > from && globals._SunDirection[1] < till, flash: (globals._FlashColor?.[0] ?? 0) > 0 });
+}
+
+export const partsName = (program, { rays, flash }) => `${program}${rays ? '-rays' : ''}${flash ? '-flash' : ''}`;
+
+export const seaKeyword = (blue, torn, glow, silver) => {
+  const asked = [[blue, 'SEA_BLUE'], [torn, 'SEA_TORN'], [glow, 'SEA_GLOW'], [silver, 'SEA_SILVER']].filter(([much]) => much > 0);
+  return asked.length > 1 ? 'SEA_ALL' : asked[0]?.[1] ?? '';
+};
+
 export function looksOf(text) {
   const asked = text.split(',').filter(Boolean).flatMap((l) => (l === 'all' ? [...skyLooks, ...seaLooks] : [l])), strange = asked.filter((l) => ![...skyLooks, ...seaLooks].includes(l));
   if (strange.length) throw new Error(`no look ${strange.join(', ')}: one of all, ${[...skyLooks, ...seaLooks].join(', ')}`);

@@ -34,7 +34,6 @@ global _CloudViewTan vec2 1
 global _CloudViewUp vec3 1
 global _CloudWind vec4 1
 global _CloudWindDir vec2 1
-global _CloudsFromPass float 1
 global _FarHaze vec4 256
 global _FlashColor vec4 1
 global _FlashPlace vec4 1

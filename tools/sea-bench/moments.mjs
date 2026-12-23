@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Steps, compiled, material_, seaDll, smallWaves, spvOf, vec4Picture } from './bench.mjs';
+import { Steps, compiled, material_, seaDll, seaKeywordOf, seaProgram, smallWaves, spvOf, vec4Picture } from './bench.mjs';
 import { cloudsLaidOver, hazeLine, lookOf, meanOfLooks, skyBegun, skyPasses, skyReady } from '../sky-bench/bench.mjs';
 import { camera, cameraPush, toneNumbers } from '../sky-bench/lib.mjs';
 import { ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, meanColour, shadowOver, shadowRect, skyLight } from './lib.mjs';
@@ -43,7 +43,8 @@ export function drawn(t, plan, run, moments) {
       seq.lines.push(`mesh ${mesh}${n} ${mesh}${n}-vertices.bin ${mesh}${n}-triangles.bin`);
     }
     seq.step('whole.vert.spv', 'behind', reflects.behind, { globals: g, outputs: [`lit${n}`], images: { _BenchBehind: `behind${n}` } });
-    seq.step('sea.vert.spv', 'sea', reflects.sea, {
+    const drawnBy = seaProgram(t, spvOf(keyword), seaKeywordOf(g));
+    seq.step(drawnBy.vert, drawnBy.name, drawnBy.reflect, {
       globals: g, outputs: [`lit${n}`], depth: `deep${n}`, draw: { mesh: `sea${n}`, count: sea.globals._BenchTriangles[0] },
       images: { _BenchProbe: `probe${n}`, _CloudShadowTex: `shadows${n}`, _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _CameraOpaqueTexture: `behind${n}` },
     });
@@ -103,7 +104,7 @@ export function skiesBehind(t, plan, folder, moments) {
     const [night, stars, seedOfStars] = lit._Night, byMoon = Math.min(Math.max(2 * (1 - stars), 0), 1);
     faces.forEach((face, i) => {
       second.target(`face${i}`, side, side);
-      second.pass('sky', reflects.sky, { vert: 'camera.vert.spv', globals: g({ _CloudsFromPass: 0, _CloudStepScale: 0.35, _Night: [night, stars * byMoon, seedOfStars, 0] }), push: cameraPush(face), outputs: [`face${i}`], images: {} });
+      second.pass('skymarch', reflects.skymarch, { vert: 'camera.vert.spv', globals: g({ _CloudStepScale: 0.35, _Night: [night, stars * byMoon, seedOfStars, 0] }), push: cameraPush(face), outputs: [`face${i}`], images: {} });
       second.lines.push(`save face${i} face${i}.f32`);
     });
     second.target('probe', ProbeSide * ProbeLevels, ProbeSide);

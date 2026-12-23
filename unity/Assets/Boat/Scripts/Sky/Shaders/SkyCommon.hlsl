@@ -7,6 +7,7 @@
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "SkyLooks.hlsl"
+#include "SkyParts.hlsl"
 
 TEXTURE3D(_CloudShape); SAMPLER(sampler_CloudShape);
 TEXTURE3D(_CloudDetail); SAMPLER(sampler_CloudDetail);
@@ -15,7 +16,6 @@ TEXTURE2D(_CloudFoot); SAMPLER(sampler_CloudFoot);
 TEXTURE2D(_CloudRegion2); SAMPLER(sampler_CloudRegion2);
 float _SunDim;
 float _StormMurk;
-float4 _FlashColor;
 float4 _FlashPlace;
 
 static const float FlashReach = 1500.0;
@@ -1453,6 +1453,7 @@ float Brightness(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
 
 float RaysShade(float3 d, float3 sun, float jitter, float3 air)
 {
+    if (!RaysInIt) return 1.0;
     float shown = RaysShown(sun);
     if (shown <= 0.0 || d.y <= 0.0) return 1.0;
     shown *= 1.0 - DeckTowardSun(sun);
