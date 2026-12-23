@@ -71,6 +71,8 @@
   wake (#1605, `WakeWaves`); a fjord village laid by rules (#1595, `VillageMaker`). Hill lakes on the made islands (#1593) wait
   for those islands to be turned on. **At work in play as soon as it is merged:** firewood in the steady wind's lee (#1607), sharks that hunt
   (#1617), fish gathered on the foam line (#1619), the valley's fire by the slope and the hour (#1621).
+  No Unity has compiled any of it: what the builder with Unity does is one list, in the last commit's message of
+  `stack/1222-play`.
 - **Built and waiting:** the starting village rebuilt (`feature/C149-home-village`; the user judges it once, on the
   grown island; an independent review on its task's issue found doorways a walker cannot pass and eleven more: all
   nine homes are now walked into and out of by a measure, thatch is in stepped courses, and findings 6 and 9 to 12
