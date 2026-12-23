@@ -847,8 +847,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   masts)`: the ship's three a third each); stepped with each sheet's pull it tells what changed (`News`: frayed, straining,
   parted, held), eases a waiting line whose boat is no longer stepped or that is renewed, so its moment passes, knots
   (`Knot`) and renews tied up within `RenewWithin` (90 m) of the village's hearth (`RenewsAt`); kept and shared as
-  `ChafeSaved` records (World). `Play/ChafedSheets` steps it on the keeper with each sail's `Force` (only boats it runs:
-  another machine's copy has no force, so a boat run by another domain's master does not chafe), writes
+  `ChafeSaved` records (World). `Play/ChafedSheets` steps it on the keeper with each sail's pull (`Sail.Haul`: its
+  `Force`, or on a boat another machine runs what her runner tells of it twice a second, `HaulsTold`, #1579), writes
   `Sail.SheetParted` on every machine, draws a frayed sheet's strands (`RubsAt` along it from its cleat; one springing
   while its moment waits) and a parted sheet's end flogging from the clew, and knots it for an empty hand looking at
   where it is made fast (`BoatRig.SheetMadeFast`; the cleat, or a ship mast's block) and closing. `CHAFE` lines.
