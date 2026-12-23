@@ -306,7 +306,9 @@ The owner's ruling (2026-11-25): "Pay on delivery, and more jobs nearby". Each n
   `../IslandMaker/CLAUDE.md`).
 
 `PlayedCrewTests.ThePaceAgainstTheReference` (long) plays seeds 1 to 5 for 150 hours, each rule alone and all together,
-and holds the economy's targets at 150 hours on K29's rules; `HurryingDoesNotMultiplyUpkeep`, and in `GoalsTests` the
+and holds the economy's targets at 150 hours on K29's rules: the middle seed of the five meets each, and no seed is more
+than a fifth beyond one (the curator, 2026-12-23). The crew keeps its float when it pays the works' arrears, as it does
+before every other coin it spends. `HurryingDoesNotMultiplyUpkeep`, and in `GoalsTests` the
 delivery, standing, peopled, nearby and gather tests, are quick.
 
 ## Far villages barter (K24)

@@ -347,7 +347,7 @@ public sealed class PlayedCrew
         economy.ledger.why = "upkeep";
         if (Shipyard.CanMend(s))
             foreach (var w in wear) Spent("upkeep", System.Math.Max(0, w.Mend(economy, strongbox, at)));
-        if (at == home && s.works != null) Spent("upkeep", s.works.KeepUp(strongbox, s));
+        if (at == home && s.works != null) Spent("upkeep", s.works.KeepUp(strongbox, s, System.Math.Max(0, strongbox.coins - Float)));
     }
 
     void Wages()

@@ -171,7 +171,7 @@ higher one, so no other setting moves).
   (`PaceSettings.ToJson`, `FromJson`), the command line (`-` and the name,
   dashed: `-storm-days`), `measure/weather/weather.mjs`'s flags (`--storm-days`), the debug
   panel (a row a kind, the settings with a label), the host's share (the pace is
-  sent byte for byte, 52 settings at most: `WeatherDials.Count`) and the save
+  sent byte for byte, 72 settings at most: `WeatherDials.Count`) and the save
   (by name, `SaveGame.weather`, since version 8; an older save's flat names are read). A
   kind a save or a host lacks stays the world's (`Given`, `FilledFrom`); a
   kind a save or `pace.json` names in part takes the defaults for the
