@@ -110,7 +110,7 @@ public class WorldSound : MonoBehaviour
             }
             var (at, size) = village.FireAt(i);
             fires[i].source.transform.position = at;
-            fires[i].source.volume = FireLevel * size * (i >= village.Hearths || village.Lit ? 1f : BankedShare) * (i == 0 ? Mathf.Lerp(1f, Village.LidHush, Village.Lid) : 1f);
+            fires[i].source.volume = FireLevel * size * (i >= village.Hearths || village.Lit ? 1f : BankedShare) * (i == 0 ? Mathf.Lerp(1f, Village.LidHush, Village.Lid) : 1f) * EarLevels.Of("Fire");
         }
     }
 
@@ -162,7 +162,7 @@ public class WorldSound : MonoBehaviour
         float behindA = Surf.Behind(cell.y, s.periodA, s.phaseA, wobble), behindB = Surf.Behind(cell.y, s.periodB, s.phaseB, wobble);
         float crash = Mathf.Lerp(SurfHeard.Crash(behindA), SurfHeard.Crash(behindB), s.blend);
         surf.source.transform.position = new Vector3(breakAt.x, sea.level + 0.5f, breakAt.y);
-        float want = SurfLevel * SurfHeard.Heard(crash) * sheltered * HumsHeard.Room;
+        float want = SurfLevel * SurfHeard.Heard(crash) * sheltered * HumsHeard.Room * EarLevels.Of("Surf");
         surf.source.volume = Mathf.Lerp(surf.source.volume, want, k);
         surf.source.pitch = RecordedParts.Pitch(SurfHeard.Pitch(h0));
         if (surfRun == null) return;
@@ -193,10 +193,10 @@ public class WorldSound : MonoBehaviour
         }
         var t = fallsOf;
         falls.source.transform.position = new Vector3(t.Pool.x, t.poolLevel + 3f, t.Pool.y);
-        falls.source.volume = Mathf.Lerp(falls.source.volume, FallsLevel, k);
+        falls.source.volume = Mathf.Lerp(falls.source.volume, FallsLevel * EarLevels.Of("Falls"), k);
         var near = FallsHeard.NearestOnStream(t, xz, out float level);
         stream.source.transform.position = new Vector3(near.x, level + 0.2f, near.y);
-        stream.source.volume = Mathf.Lerp(stream.source.volume, (near - xz).magnitude < StreamFar ? StreamLevel : 0f, k);
+        stream.source.volume = Mathf.Lerp(stream.source.volume, (near - xz).magnitude < StreamFar ? StreamLevel * EarLevels.Of("Stream") : 0f, k);
     }
 
     void Wood(Vector3 ear)
@@ -220,7 +220,7 @@ public class WorldSound : MonoBehaviour
                 wood[v] = Voices.Loop("Wood", Noise.Clip(WoodRecipes.Of((WoodVoices.Voice)v).name, woodMade[v].Result), transform, true, WoodVoices.HeardWithin, WoodVoices.HeardWithin * 3f);
                 wood[v].source.volume = 0f;
             }
-            float want = near != null ? woodHeard[v].loud * WoodRecipes.Level * HumsHeard.Room : 0f;
+            float want = near != null ? woodHeard[v].loud * WoodRecipes.Level * HumsHeard.Room * EarLevels.Of("Wood") : 0f;
             wood[v].source.volume = Mathf.Lerp(wood[v].source.volume, want, k);
             if (near == null) continue;
             var from = woodHeard[v].from + on.plan.centre;

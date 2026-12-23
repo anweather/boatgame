@@ -1,4 +1,4 @@
-// The switches to the second sounds, -sound-2 (E1335, E1338), to the sounds made from real recordings, -sound-3 (T181), to the old song and the great storm heard, -song (#1628), and to the sounds of a town laid in the world, -town-sound, all off by default: read by the sound's recipes and by the sky's thunder alike.
+// The switches to the second sounds, -sound-2 (E1335, E1338), to the sounds made from real recordings, -sound-3 (T181), to the old song and the great storm heard, -song (#1628), to the sounds of a town laid in the world, -town-sound, and to the whole of the new sound, worked over by six and joined into one, -ears (a part of -all-new: it brings the choice of the second sounds and the recorded ones with it), all off by default: read by the sound's recipes and by the sky's thunder alike.
 public static class NewSounds
 {
     public const string Flag = "-sound-2";
@@ -8,9 +8,13 @@ public static class NewSounds
     public const string SongFlag = "-song";
     public const string TownFlag = "-town-sound";
 
-    public static bool On = CommandLine.Has(Flag);
+    public const string EarsFlag = "-ears";
 
-    public static bool Recorded = CommandLine.Has(RecordedFlag);
+    public static bool Ears = CommandLine.Has(EarsFlag);
+
+    public static bool On = Ears || CommandLine.Has(Flag);
+
+    public static bool Recorded = Ears || CommandLine.Has(RecordedFlag);
 
     public static bool Song = CommandLine.Has(SongFlag);
     public static bool Town = CommandLine.Has(TownFlag);

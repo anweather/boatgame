@@ -38,6 +38,7 @@ public static class AllNew
         new("legends", "the giant bird's shadow and the tracks that glow"),
         new("dinosaurs", "the island of dinosaurs"),
         new("song-in-pieces", "the old song, kept by people in five cities, and the fire that falls silent"),
+        new("ears", "the sound worked over: water, wind, rain and fire from real recordings, steps, wood, sail and thunder made anew"),
     };
 
     public static readonly string[] VillageWeatherTurnsOn = { "people-make-way", "towns-in-the-rain", "town-sound", "trodden-ground" };
