@@ -1497,10 +1497,10 @@ float WispTexel(float2 place, float shape, float2 x, float2 y)
 static const float FallTop = 0.14, FallDrawn = 0.83, FallTall = 2100.0, FallHalfWide = 1250.0;
 static const float3 FallCells = float3(18000.0, 12000.0, 6000.0), FallShown = float3(1.0, 0.7, 0.14), FallLeast = float3(1.3, 0.8, 0.45), FallMost = float3(1.9, 1.3, 0.75);
 static const float2 FallLong = float2(4200.0, 7200.0);
-static const float FallTurned = 0.4, FallFans = 0.46, FallFansEndOn = 0.3, FallShade = 0.85, FallGroupLeast = 0.42, FallHalfHeadSoft = 0.06;
+static const float FallTurned = 0.4, FallFans = 0.46, FallFansEndOn = 0.3, FallShade = 0.9, FallGroupLeast = 0.42, FallHalfHeadSoft = 0.06;
 static const float2 FallTiles = float2(4.0, 3.0), FallStrength = float2(0.8, 1.05);
-static const float2 FallOverhead = float2(0.60, 0.72);
-static const float FallReachesUp = 0.12, LevelReachesDown = 0.30;
+static const float2 FallOverhead = float2(0.66, 0.82), LevelWhole = float2(0.50, 0.66);
+static const float FallReachesUp = 0.12, LevelReachesDown = 0.40, LevelReach = 0.6;
 
 TEXTURE2D(_CirrusFalls); SAMPLER(sampler_CirrusFalls);
 
@@ -1521,7 +1521,7 @@ float Wisp(float2 p, float2 eye, float2 cell, WispKind kind, WispSeen seen, inou
     float s, c;
     sincos((frac(h2 * 89.31 + 0.53) - 0.5) * 2.0 * kind.turn, s, c);
     float2 axis = float2(c, s), across = float2(-s, c) * WispSide;
-    float level = kind.first > 0.0 ? 1.0 : smoothstep(FallOverhead.x, FallOverhead.y, UpAt(length(head + axis * longs * 0.3 - eye)));
+    float level = kind.first > 0.0 ? 1.0 : smoothstep(LevelWhole.x, LevelWhole.y, UpAt(max(length(head - eye), length(head + axis * longs * LevelReach - eye))));
     if (level <= 0.0) return 0.0;
     float2 at = float2(dot(p - head, axis), dot(p - head, across)) / longs;
     float2 lean = float2(dot(seen.lean, axis), dot(seen.lean, across));
@@ -1566,7 +1566,7 @@ float Falling(float2 cell, float size, int kind, float2 here, float3 d, float2 a
     float dist = abs(CirrusHeight - _WorldSpaceCameraPos.y) * (1.0 + WispRaised) / (up + WispRaised) / toward;
     float2 at = float2(dot(d.xz, beside), d.y * level - dot(d.xz, ahead) * up) * dist;
     float scale = lerp(FallLeast[kind], FallMost[kind], h3);
-    float tall = FallTall * scale * lerp(0.8, 1.2, frac(h1 * 57.3)), longs = lerp(FallLong.x, FallLong.y, frac(h2 * 91.7)) * scale;
+    float tall = FallTall * scale * lerp(0.8, 1.2, frac(h1 * 57.3)) * min(1.0, 1.25 * level), longs = lerp(FallLong.x, FallLong.y, frac(h2 * 91.7)) * scale;
     float q = -at.y / tall;
     if (q <= -FallTop / FallDrawn || q >= 1.03) return 0.0;
     float f = dot(along, beside), g = dot(along, ahead), fallen = max(q, 0.0), eased = fallen * fallen / (fallen + FallHalfHeadSoft);
@@ -1586,7 +1586,7 @@ float Falling(float2 cell, float size, int kind, float2 here, float3 d, float2 a
     float2 ice = SAMPLE_TEXTURE2D_GRAD(_CirrusFalls, sampler_CirrusFalls, float2(uv.x, 1.0 - uv.y), stepBeside * flip, stepUp * flip).rg;
     float one = min(ice.r, 0.93) * low * lerp(FallStrength.x, FallStrength.y, frac(h3 * 211.7));
     float over = 0.5 + 0.5 * across * slope / (abs(slope) + halfWide);
-    sunlit += one * (1.0 - CombedLowSun * FallShade * smoothstep(0.05, 1.0, ice.g + 0.45 * over));
+    sunlit += one * (1.0 - CombedLowSun * FallShade * smoothstep(0.05, 0.85, ice.g + 0.45 * over));
     return one;
 }
 
