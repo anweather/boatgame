@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The shapes of what lies half way to a shore (HalfWay), as building kit recipes in shared looks, the water's level at 0, z ahead: a rock that barely breaks the sea with weed at its foot, and a seal lying on it; the mast of a ship that stands on a bank with its deck eight metres down and one thing left on the hatch; a cask with a clover burned in its head, whole or with the head stove in; a dugout with its paddle, a gourd, and a line still out over the side; and the seat of a log somebody set at a view. Nothing here says whose any of it was.
+// The shapes of what lies half way to a shore (HalfWay), as building kit recipes in shared looks, the water's level at 0, z ahead: a rock that barely breaks the sea with weed at its foot, and a seal lying on it; the mast of a ship that stands on a bank with its deck seven metres down and one thing left on the hatch; a cask with a clover burned in its head, whole or with the head stove in; a dugout with its paddle stood in the stern and a red cloth tied to it, a gourd, and a line still out over the side; and the seat of a log somebody set at a view. Nothing here says whose any of it was.
 public static class HalfWayShapes
 {
-    public const float RockHigh = 1.05f, RockLong = 4.8f, RockWide = 2.9f, WreckDeep = 11.2f, WreckHeel = 9f, CaskLong = 0.92f, CaskRound = 0.33f, CanoeLong = 4.7f, CanoeBeam = 0.62f, LineOut = 5.2f, SeatHigh = 0.44f;
+    public const float RockHigh = 1.05f, RockLong = 4.8f, RockWide = 2.9f, WreckDeep = 9.7f, WreckHeel = 9f, CaskLong = 0.92f, CaskRound = 0.33f, CanoeLong = 4.7f, CanoeBeam = 0.62f, LineOut = 5.2f, SeatHigh = 0.44f;
     public static readonly Quaternion WreckTurn = Quaternion.Euler(4f, 0f, WreckHeel);
     public static readonly Vector3 HatchAt = new Vector3(0f, -WreckDeep, 0f) + WreckTurn * new Vector3(0f, 2.66f, -2.4f), Painter = new(0f, 0.3f, CanoeLong * 0.5f);
 
@@ -39,7 +39,7 @@ public static class HalfWayShapes
         string Look(int i, int j)
         {
             float y = P(i, j).y;
-            return y < 0.1f ? CityLooks.SeaWeed : y < 0.27f ? CityLooks.Barnacle : CityLooks.Slate;
+            return y < 0.1f ? CityLooks.SeaWeed : y < 0.3f ? CityLooks.ShipGreyDark : CityLooks.Slate;
         }
         g.Sheet(around, rings, P, Look, true);
         return r;
@@ -166,9 +166,18 @@ public static class HalfWayShapes
         foreach (int side in new[] { 0, over })
             g.Tube(Enumerable.Range(0, along + 1).Select(i => (Skin(i, side, 0f) + Skin(i, side, 0.032f)) * 0.5f).ToArray(), _ => 0.022f, 5, (_, _) => CityLooks.ShipOakPale);
         foreach (float z in new[] { -1.15f, 0.55f }) RigShapes.Beam(g, CityLooks.ShipOakPale, new Vector3(-Half(z) * 0.95f, 0.17f, z), new Vector3(Half(z) * 0.95f, 0.17f, z), 0.17f, 0.03f);
-        RigShapes.Spar(g, new Vector3(-0.1f, 0.2f, -1.35f), new Vector3(0.09f, 0.24f, 0.25f), 0.03f, 0.028f, CityLooks.ShipOakPale, 7);
+        Vector3 foot = new(0.02f, -0.1f, -1.95f), blade = new(-0.09f, 1.42f, -2.2f);
+        RigShapes.Spar(g, foot, blade, 0.03f, 0.028f, CityLooks.ShipOakPale, 7);
+        var up = (blade - foot).normalized;
         foreach (bool turned in new[] { false, true })
-            g.Sheet(4, 1, (i, j) => new Vector3(0.09f + (j == 0 ? -1f : 1f) * 0.085f * Mathf.Sin(Mathf.PI * (0.18f + 0.75f * i / 4f)), 0.25f + (turned ? -0.012f : 0.012f), 0.22f + 0.55f * i / 4f), (_, _) => CityLooks.ShipOakPale, false, turned);
+        {
+            g.Sheet(4, 1, (i, j) => blade + up * (0.55f * i / 4f - 0.03f) + new Vector3((j == 0 ? -1f : 1f) * 0.09f * Mathf.Sin(Mathf.PI * (0.18f + 0.75f * i / 4f)), 0f, turned ? -0.012f : 0.012f), (_, _) => CityLooks.ShipOakPale, false, turned);
+            g.Sheet(7, 3, (i, j) =>
+            {
+                float u = i / 7f, v = j / 3f;
+                return blade - up * (0.12f + 0.36f * v * (1f - 0.35f * u)) + new Vector3(0.62f * u, -0.16f * u * u + 0.03f * Mathf.Sin(u * 9f), 0.05f * Mathf.Sin(u * 8f + v) + (turned ? 0.008f : 0f));
+            }, (_, _) => CityLooks.MarkRed, false, turned);
+        }
         SmallThings.Jar(g, new Vector3(0.05f, -0.1f, -1.72f), 0.19f, 0.2f, CityLooks.Saffron);
         SmallThings.Coil(g, new Vector3(-0.02f, -0.08f, 1.25f), 0.13f, 3, 0.022f, CityLooks.OldRope);
         var rail = new Vector3(Half(-0.4f) * 0.98f, Rim(-0.4f) + 0.015f, -0.4f);

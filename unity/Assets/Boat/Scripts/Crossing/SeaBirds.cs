@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The birds a crossing meets, as plain sums of the shore or the place, the seed and the clock, the same on every machine: Home, those flying to a shore, in small loose lines that come in from every side, so that wherever a boat lies there is a line passing it within sight now and then and all of them go the same way; and Working, gulls wheeling over a shoal, one after another dropping to the water.
+// The birds a crossing meets, as plain sums of the shore or the place, the seed and the clock, the same on every machine: Home, those flying to a shore, in small loose lines that come in from every side, so that wherever a boat lies there is a line passing it within sight now and then and all of them go the same way; Keeps, the few that keep company with whatever floats or stands in the open sea and are seen long before it; and Working, gulls wheeling over a shoal, one after another dropping to the water.
 public static class SeaBirds
 {
-    public const float Out = 14000f, Speed = 13f, Line = 7f, LineEvery = 78f, Cell = 420f, SeenTo = 1500f, WorkingRound = 24f, FallsEvery = 9f, FallsFor = 2.6f;
+    public const float Out = 14000f, Speed = 13f, Line = 7f, LineEvery = 78f, Cell = 420f, SeenTo = 1500f, KeepsTo = 1500f, WorkingRound = 24f, FallsEvery = 9f, FallsFor = 2.6f;
     public const float Span = 1.1f;
-    public const int InALine = 9, Workers = 30;
+    public const int InALine = 9, Workers = 38, Company = 6;
 
     public readonly struct One
     {
@@ -72,6 +72,16 @@ public static class SeaBirds
         if (!Falling(seed, bird, world, out float t)) return new One(at, going, 0.35f + 0.5f * a);
         float u = t / FallsFor, down = Mathf.Sin(Mathf.PI * Mathf.Pow(u, 0.8f));
         return new One(new Vector3(at.x, Mathf.Lerp(high, 0.15f, down), at.z), going * (1f - 0.7f * down) + Vector3.up * (-high * Mathf.Cos(Mathf.PI * u) * 1.1f), u < 0.5f ? 0.1f : 1f);
+    }
+
+    public static float Larger(float away) => 1f + Mathf.Clamp(away - 150f, 0f, 1400f) / 600f;
+
+    public static One Keeps(int seed, int bird, double world, float over)
+    {
+        float a = Seeded.Unit(seed, bird, 45), b = Seeded.Unit(seed, bird, 46), way = bird % 2 == 0 ? 1f : -1f, wide = 5f + 13f * a, round = 9f + 6f * b;
+        float turn = (float)(world / round % 1.0) * Mathf.PI * 2f * way + a * 40f, slow = (float)(world / (71.0 + 40.0 * b) % 1.0) * Mathf.PI * 2f;
+        var at = new Vector3(Mathf.Sin(turn) * wide, over + 2.5f + 10f * b + 3f * Mathf.Sin(slow), Mathf.Cos(turn) * wide * 0.85f);
+        return new One(at, new Vector3(Mathf.Cos(turn) * way, 0.12f * Mathf.Cos(slow), -Mathf.Sin(turn) * 0.85f * way) * (Mathf.PI * 2f * wide / round), 0.3f + 0.5f * a);
     }
 
     public static (Vector3 at, Vector3 going, float seen) Fish(int seed, int fish, double world)

@@ -151,7 +151,7 @@ public sealed class ShoreSignsShown : MonoBehaviour
             for (int i = 0; i < flying.Count && n < MostBirds; i++, n++)
             {
                 var one = flying[i];
-                matrices[n] = Matrix4x4.TRS(new Vector3(scene.x + one.at.x, one.at.y, scene.y + one.at.z), Quaternion.LookRotation(one.going), Vector3.one * (SeaBirds.Span * Birds.Instance.larger));
+                matrices[n] = Matrix4x4.TRS(new Vector3(scene.x + one.at.x, one.at.y, scene.y + one.at.z), Quaternion.LookRotation(one.going), Vector3.one * (SeaBirds.Span * Birds.Instance.larger * SeaBirds.Larger((new Vector2(one.at.x, one.at.z) - (here - centre)).magnitude)));
                 beats[n] = new Vector4((float)(now * 2.8 % 1.0) * Mathf.PI * 2f + i * 1.7f, 0.55f + 0.45f * one.beats, 0f, 0f);
             }
         }

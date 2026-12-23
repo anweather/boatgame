@@ -79,9 +79,11 @@ public sealed class CrossingLaid
         else if (what == HalfWay.Mast) Recipe(HalfWayShapes.Wreck(seed), spot, Quaternion.Euler(0f, turned, 0f));
         else if (what == HalfWay.Cask) Recipe(HalfWayShapes.Cask(seed, given("crossing-opened", "0") == "1"), spot + Vector3.up * Level(spot), Lies(spot, turned, 0.5f));
         else if (what == HalfWay.Canoe) Recipe(HalfWayShapes.Canoe(seed), spot + Vector3.up * Level(spot), Lies(spot, turned, 1.4f));
-        else if (what == HalfWay.Gulls)
+        if (what is HalfWay.Seals or HalfWay.Mast or HalfWay.Cask or HalfWay.Canoe)
+            for (int b = 0; b < SeaBirds.Company; b++) Bird(SeaBirds.Keeps(seed, b, world, what == HalfWay.Mast ? 4f : 0f), spot, 1.35f * 1.7f * SeaBirds.Larger(metres), new Color(0.86f, 0.87f, 0.88f), b, world);
+        if (what == HalfWay.Gulls)
         {
-            for (int b = 0; b < SeaBirds.Workers; b++) Bird(SeaBirds.Working(seed, b, world), spot, 1.35f * 1.7f, new Color(0.86f, 0.87f, 0.88f), b, world);
+            for (int b = 0; b < SeaBirds.Workers; b++) Bird(SeaBirds.Working(seed, b, world), spot, 1.35f * 1.7f * SeaBirds.Larger(metres), new Color(0.86f, 0.87f, 0.88f), b, world);
             for (int f = 0; f < 60; f++)
             {
                 var (at, going, _) = SeaBirds.Fish(seed, f, world);
@@ -125,7 +127,7 @@ public sealed class CrossingLaid
         {
             var birds = new List<SeaBirds.One>();
             SeaBirds.Home(shore, new Vector2(eye.x - spot.x, eye.z - spot.z), plan.half, world, birds);
-            for (int b = 0; b < birds.Count; b++) Bird(birds[b], spot, 1.1f * 1.7f, sign.sign.StartsWith("noddies") ? new Color(0.06f, 0.05f, 0.05f) : new Color(0.3f, 0.3f, 0.32f), b, world);
+            for (int b = 0; b < birds.Count; b++) Bird(birds[b], spot, SeaBirds.Span * 1.7f * SeaBirds.Larger((spot + birds[b].at - eye).magnitude), sign.sign.StartsWith("noddies") ? new Color(0.06f, 0.05f, 0.05f) : new Color(0.3f, 0.3f, 0.32f), b, world);
         }
         if (!ShoreSignCards.Drawn(sign.look)) return;
         var look = ShoreSignCards.Of(sign);

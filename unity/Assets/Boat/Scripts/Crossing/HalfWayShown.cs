@@ -134,6 +134,7 @@ public sealed class HalfWayShown : MonoBehaviour
                 Birds_(s, knows.Isles.seed + s.of.thing, at, now, away);
                 break;
         }
+        if (What(s) != HalfWay.Gulls) Company(s, knows.Isles.seed + s.of.thing, at, now, away);
         s.at = at;
     }
 
@@ -221,23 +222,41 @@ public sealed class HalfWayShown : MonoBehaviour
         for (int i = 0; i < 8; i++) s.line.SetPosition(i, TowLine.Point(stern, bow, i, 8));
     }
 
-    void Birds_(Shown s, int seed, Vector3 at, double now, float away)
+    void Company(Shown s, int seed, Vector3 at, double now, float away)
+    {
+        if (away > SeaBirds.KeepsTo || !Gull()) return;
+        float over = What(s) == HalfWay.Mast ? 4f : 0f;
+        for (int b = 0; b < SeaBirds.Company; b++) Winged(b, SeaBirds.Keeps(seed, b, now, over), at, now, away);
+        block.SetVectorArray(WingsId, beats);
+        Graphics.DrawMeshInstanced(gull, 0, gulls, matrices, SeaBirds.Company, block, UnityEngine.Rendering.ShadowCastingMode.Off, false);
+    }
+
+    void Winged(int b, SeaBirds.One one, Vector3 at, double now, float away)
+    {
+        matrices[b] = Matrix4x4.TRS(at + one.at, Quaternion.LookRotation(one.going), Vector3.one * (1.35f * Birds.Instance.larger * SeaBirds.Larger(away)));
+        beats[b] = new Vector4((float)(now * 2.4 % 1.0) * Mathf.PI * 2f + b * 1.7f, one.beats, 0f, 0f);
+    }
+
+    bool Gull()
     {
         block ??= new MaterialPropertyBlock();
-        if (Birds.Instance != null && Birds.Instance.material != null)
+        if (Birds.Instance == null || Birds.Instance.material == null) return false;
+        if (gulls != null) return true;
+        gull = BirdShape.Build(BirdKind.Booby);
+        gulls = new Material(Birds.Instance.material) { hideFlags = HideFlags.DontSave, enableInstancing = true };
+        gulls.SetColor(TopId, new Color(0.62f, 0.66f, 0.7f));
+        gulls.SetColor(UnderId, new Color(0.97f, 0.98f, 1f));
+        return true;
+    }
+
+    void Birds_(Shown s, int seed, Vector3 at, double now, float away)
+    {
+        if (Gull())
         {
-            if (gulls == null)
-            {
-                gull = BirdShape.Build(BirdKind.Booby);
-                gulls = new Material(Birds.Instance.material) { hideFlags = HideFlags.DontSave, enableInstancing = true };
-                gulls.SetColor(TopId, new Color(0.62f, 0.66f, 0.7f));
-                gulls.SetColor(UnderId, new Color(0.97f, 0.98f, 1f));
-            }
             for (int b = 0; b < SeaBirds.Workers; b++)
             {
                 var one = SeaBirds.Working(seed, b, now);
-                matrices[b] = Matrix4x4.TRS(at + one.at, Quaternion.LookRotation(one.going), Vector3.one * (1.35f * Birds.Instance.larger));
-                beats[b] = new Vector4((float)(now * 2.4 % 1.0) * Mathf.PI * 2f + b * 1.7f, one.beats, 0f, 0f);
+                Winged(b, one, at, now, away);
                 if (away > SplashesTo || !SeaBirds.Falling(seed, b, now, out float t) || t < SeaBirds.FallsFor * 0.45f || now - s.fell[b] < SeaBirds.FallsFor) continue;
                 s.fell[b] = now;
                 Wake.Splash(at + new Vector3(one.at.x, 0f, one.at.z), 0.5f, 0.08f);
