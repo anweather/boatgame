@@ -676,7 +676,7 @@ float DeckTowardSun(float3 sun)
 
 float SunBreaksThrough(float3 sun)
 {
-    float low = (1.0 - _Afterglow.x) * smoothstep(BreakSetFrom, BreakSetTo, sun.y) * (1.0 - smoothstep(BreakHighFrom, BreakHighTo, sun.y));
+    float low = GlowLeaves() * smoothstep(BreakSetFrom, BreakSetTo, sun.y) * (1.0 - smoothstep(BreakHighFrom, BreakHighTo, sun.y));
     if (low <= 0.0 || _SunDisc < 0.5 || SeaOfCloudSeen()) return 0.0;
     float overhead = DeckAt(_WorldSpaceCameraPos.xz);
     if (overhead <= 0.0) return 0.0;
@@ -1259,7 +1259,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float mu = dot(d, sun);
     float phase = lerp(Phase(mu, -0.15), Phase(mu, 0.7), 0.45);
     float body = lerp(1.0, LowSunBody, RaysShown(sun));
-    float rim = _CloudRim.x * (1.0 - _Afterglow.x) * smoothstep(0.2, 0.9, mu);
+    float rim = _CloudRim.x * GlowLeaves() * smoothstep(0.2, 0.9, mu);
     float rimLobe = rim > 0.0 ? _CloudRim.z * Phase(mu, _CloudRim.y) * smoothstep(0.2, 0.5, mu) : 0.0;
     float breaks = SunBreaksThrough(sun);
     float3 underGlow = breaks > 0.0 ? SunAt(0.0, sun) * BreakUnderGlow * breaks * lerp(1.0, phase, 0.5) : 0.0;
@@ -1380,7 +1380,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
                 float3 shade = dot(_AmbientTop, Luminance709) * lerp(CastDark, CastPale, (1.0 - CastRollDeep * CastRolls(p.xz + _CloudWind.xz + _CloudBy.xz)) / (1.0 + CastThins * castOd));
                 l = lerp(l, dot(sunHere, Luminance709) * _CloudLight * exp(-castOd * CastThrough) * max(phase, 0.8) * CastBurn * lerp(CastBurnLeast, 1.0, castWay) / max(_SunDim, 0.5) * lerp(1.0, CastBurnFar, smoothstep(CastBurnFrom, CastBurnTo, t)) + shade, cast);
             }
-            [branch] if (_Afterglow.x > 0.0) l = lerp(l, GlowOnCloud(d, sun, p, t, castOd, local, SeaOfCloudSeen()) + FlashInCloud(p), _Afterglow.x);
+            [branch] if (_Afterglow.x > 0.0) l = GlowComesIn(l, GlowOnCloud(d, sun, p, t, castOd, local, SeaOfCloudSeen()) + FlashInCloud(p));
             castSeen = max(castSeen, cast);
             float sigma = dens * _CloudDensity;
             float tr = exp(-sigma * ds);
