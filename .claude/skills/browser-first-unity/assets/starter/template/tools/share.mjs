@@ -31,7 +31,7 @@ export function shared(to = at('share/index.html')) {
   if (!fine) stops(`not turned:\n  ${refused.join('\n  ')}`);
   const { all, takes } = gathers(), play = takes(at('page/play.js')), rules = takes(join(madeAt, 'rules.js'));
   const things = filesIn(thingsAt, '.js').map((f) => `'${basename(f, '.js')}': ${takes(f)}.default`);
-  const script = `${all.join('\n')}\nconst strip = document.getElementById('wrong');\n${play}.field(${rules}.rules, ${rules}.types, { ${things.join(', ')} }, { wrong(name, text, e) { console.error(e); strip.hidden = false; strip.textContent += text + '\\n'; } });\n`;
+  const script = `${all.join('\n')}\nconst strip = document.getElementById('wrong');\n${play}.field(${rules}.rules, ${rules}.types, { ${things.join(', ')} }, { wrong(name, text) { console.error(\`Error: \${text}\`); strip.hidden = false; strip.textContent += text + '\\n'; } });\n`;
   const page = readFileSync(at('page/index.html'), 'utf8')
     .replace('<link rel="stylesheet" href="page.css">', () => `<style>\n${readFileSync(at('page/page.css'), 'utf8')}</style>`)
     .replace('<script type="module" src="main.js"></script>', () => `<script type="module">\n${script.replaceAll('</script', '<\\/script')}</script>`);

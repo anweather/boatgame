@@ -1,9 +1,9 @@
-// Lays out a new thing the right way round: its rule, its test, its component for Unity and its card on the page, already working together. Usage: node tools/new-thing.mjs <Name> [--shape]     (--shape: something made and stood on, instead of something that moves)
+// Lays out a new thing the right way round: its rule, its test, its component for Unity and its card on the page, already working together. Usage: node tools/new-thing.mjs <Name> [--shape] [--at x,z]     (--shape: something made and stood on, instead of something that moves; --at: where it stands, in metres)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { at, name as game, playAt, rulesAt, shown, stops, thingsAt } from './lib.mjs';
 
-const args = process.argv.slice(2), made = args.includes('--shape'), name = args.find((a) => !a.startsWith('--'));
+const args = process.argv.slice(2), made = args.includes('--shape'), given = args.includes('--at') ? args[args.indexOf('--at') + 1] ?? '' : null, name = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--at');
 if (!name || !/^[A-Z][A-Za-z0-9]+$/.test(name)) stops('node tools/new-thing.mjs <Name> [--shape]     a name with a capital and no spaces: Moth, ToyTrain');
 if ([game, 'Rules', 'Play', 'Ground', 'Field', 'Bodies', 'Laid', 'Numbers', 'Vector2', 'Vector3', 'Color', 'Mathf', 'Quaternion', 'Object', 'Light', 'Camera', 'Input', 'Time', 'Random', 'Physics', 'Transform', 'Component'].includes(name)) stops(`${name} is taken, by Unity or by the kit: choose another`);
 const card = name.replace(/(?<=[a-z0-9])(?=[A-Z])/g, '-').toLowerCase(), words = card.replaceAll('-', ' ');
@@ -11,7 +11,8 @@ const files = { rule: join(rulesAt, `${name}.cs`), test: at('core/Tests', `${nam
 for (const f of Object.values(files)) if (existsSync(f)) stops(`${shown(f)} is there already`);
 
 const placesFile = join(rulesAt, 'Places.cs'), places = readFileSync(placesFile, 'utf8'), taken = [[0, 0], ...[...places.matchAll(/new Vector3\((-?[\d.]+)f?, [^,]+, (-?[\d.]+)f?\)/g)].map((m) => [Number(m[1]), Number(m[2])])];
-let spot = null;
+let spot = given === null ? null : given.split(',').map(Number);
+if (spot && (spot.length !== 2 || !spot.every(Number.isFinite))) stops('--at wants two numbers, x and z: --at 4,-7.5');
 for (let far = 12; !spot; far += 6) for (const turned of [50, 80, -80, 110, -110, 145, -145, 180]) {
   const x = Math.round(far * Math.sin(turned * Math.PI / 180)), z = Math.round(far * Math.cos(turned * Math.PI / 180));
   if (!spot && taken.every(([a, b]) => Math.hypot(a - x, b - z) > 9)) spot = [x, z];
@@ -90,7 +91,7 @@ namespace ${game}.Play
 
         public ${name}.State State { get; private set; }
 
-        void Start()
+        void Awake()
         {
             State = ${name}.Make(Places.${name});
             bodies = new Bodies(transform, 1, 1.2f, 0.3f, new Color(0.25f, 0.5f, 0.55f));
@@ -217,4 +218,4 @@ const changes = [
 for (const [file, text] of changes) if (!text.includes(name)) stops(`${shown(file)} is not as it was laid out: nothing is written`);
 for (const [what, text] of Object.entries(made ? stands : moves)) { mkdirSync(dirname(files[what]), { recursive: true }); writeFileSync(files[what], text); }
 for (const [file, text] of changes) writeFileSync(file, text);
-console.log(`${name} stands at x ${spot[0]}, z ${spot[1]}, and works already:\n  the rule       ${shown(files.rule)}     begin here\n  the card       ${shown(files.card)}\n  the test       ${shown(files.test)}\n  the component  ${shown(files.component)}\n(and a line each in Rules/Places.cs and Play/Field.cs)`);
+console.log(`${name} stands at x ${spot[0]}, z ${spot[1]}, and works already:\n  the rule       ${shown(files.rule)}     begin here\n  the card       ${shown(files.card)}\n  the test       ${shown(files.test)}\n  the component  ${shown(files.component)}\n(and a line each in Rules/Places.cs, where it can be moved, and Play/Field.cs)`);

@@ -4,7 +4,8 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { at, dotnet, filesIn, kinder, root, rulesAt, shown, thingsAt, turnerAsks, unityIn } from './lib.mjs';
+import { plays } from './played.mjs';
+import { at, dotnet, filesIn, kinder, root, rulesAt, thingsAt, turnerAsks, unityIn } from './lib.mjs';
 
 const began = Date.now(), folder = mkdtempSync(join(tmpdir(), 'check-'));
 let wrong = 0;
@@ -21,11 +22,11 @@ says('no rule asks Unity', rules.flatMap(unityIn), `${rules.length} files`);
 
 const js = join(folder, 'rules.mjs');
 const [tests, turned] = await Promise.all([
-  runs(['test', at('core/Tests'), '-v', 'q', '--nologo'], { NUMBERS_TO: folder }),
+  runs(['test', at('core/Tests'), '-v', 'q', '--nologo', '--logger', 'console;verbosity=normal'], { NUMBERS_TO: folder }),
   runs(turnerAsks(js, '--runs', at('core/Tests'), '--runs', at('tools/turn/corners'))),
 ]);
-const passed = /Passed:\s+(\d+)/.exec(tests.said)?.[1];
-const told = tests.said.split('\n').filter((l) => l.trim() && !/^(?:Test run for|VSTest|VSTEST|Starting test|A total of|\s+Determining|\s+Restored|\s*Stack Trace:$)|: warning /.test(l)).map((l) => l.replaceAll(root, '.'));
+const passed = /^\s+Passed: (\d+)/m.exec(tests.said)?.[1];
+const told = tests.said.split('\n').filter((l) => l.trim() && !/^(?:Test run for|VSTest|VSTEST|Starting test|A total of|\s+Determining|\s+Restored|\s*Stack Trace:$|\s+Passed |\s+at (?:System|Xunit|InvokeStub)|\[xUnit|\s*(?:Standard Output|Test Run|Total tests|Total time))|: warning /.test(l)).map((l) => l.replaceAll(root, '.'));
 says('the rules\' tests', tests.code ? [...new Set(told)].slice(0, 40) : [], `${passed} pass`);
 const turn = turned.said.startsWith('{') ? JSON.parse(turned.said) : { refused: [turned.said] };
 says('every rule crosses to the page', turn.refused.map(kinder), `${turn.methods} methods`);
@@ -47,29 +48,11 @@ console.log(`${wrong ? `${wrong} wrong` : 'all is well'} (${((Date.now() - began
 process.exitCode = wrong ? 1 : 0;
 
 async function cards(all) {
-  const faults = [], states = new Map(), things = [];
-  const point = (x, y, z) => all.Vector3.make_Single_Single_Single(x, y, z), world = { walker: all.Walker.Make(point(0, 0, 0)), seconds: 0, point, of: (n) => states.get(n.toLowerCase())?.it ?? null, ground: () => 0 };
-  const finite = (v, had = 0) => (typeof v === 'number' ? Number.isFinite(v) : v === undefined ? false : !v || typeof v !== 'object' || had > 3 || Object.values(v).every((w) => finite(w, had + 1)));
+  const faults = [], finite = (v, had = 0) => (typeof v === 'number' ? Number.isFinite(v) : v === undefined ? false : !v || typeof v !== 'object' || had > 3 || Object.values(v).every((w) => finite(w, had + 1)));
   const see = Object.fromEntries(['body', 'line', 'ring', 'fan'].map((n) => [n, (...given) => { if (given[0] === undefined || !given.every((g) => g === undefined || finite(g))) throw new Error(`see.${n} is given something that is no number`); }]));
   see.shape = (s) => { if (!s?.corners?.length || !s.triangles.every((i) => i < s.corners.length)) throw new Error('see.shape is given no shape'); };
-  for (const f of filesIn(thingsAt, '.js')) {
-    const tries = (what, does) => { try { return does(); } catch (e) { if (!faults.some((l) => l.startsWith(shown(f)))) faults.push(`${shown(f)}: ${what}: ${e.message}`); return null; } };
-    const thing = (await import(pathToFileURL(f)).catch((e) => { faults.push(`${shown(f)}: ${e.message}`); return {}; })).default;
-    if (!thing) continue;
-    if (!thing.title || !thing.says) faults.push(`${shown(f)}: it wants a title and says: what one should see`);
-    const c = { thing, tries, it: tries('make', () => thing.make?.({ rules: all })) ?? null };
-    c.built = tries('build', () => thing.build?.({ rules: all, it: c.it })) ?? null;
-    states.set(basename(f, '.js').toLowerCase(), c);
-    things.push(c);
-  }
-  for (let i = 0; i < 120; i++) {
-    world.seconds += 1 / 60;
-    for (const { thing, tries, it, built } of things) {
-      const given = { rules: all, it, built, world };
-      tries('step', () => thing.step?.({ ...given, dt: 1 / 60 }));
-      if (i % 20 === 0) tries('draw', () => thing.draw?.({ ...given, see }));
-      if (i % 20 === 0) tries('ground', () => { if (thing.ground && !Number.isFinite(thing.ground({ ...given, at: world.walker.at }))) throw new Error('gives no number'); });
-    }
-  }
+  const played = await plays(all, (name, what, e) => { const file = `page/things/${name}.js`; if (!faults.some((l) => l.startsWith(file))) faults.push(`${file}: ${what}: ${e.message}`); });
+  for (const { name, thing } of played.things) if (!thing.title || !thing.says) faults.push(`page/things/${name}.js: it wants a title and says: what one should see`);
+  for (let i = 0; i < 120; i++) { played.step(1 / 60); if (i % 20 === 0) played.draw(see); }
   return faults;
 }

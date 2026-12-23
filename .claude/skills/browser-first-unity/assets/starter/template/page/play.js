@@ -178,7 +178,11 @@ export function field(rules, types, things, { asked = new URLSearchParams(locati
   if (asked.has('at')) { const [x, z] = asked.get('at').split(',').map(Number); world.walker = rules.Walker.Make(point(x, 0, z)); world.walker.at.y = ground(point(x, 99, z)); }
   if (asked.has('bare')) document.body.classList.add('bare');
   const [walkX, walkY] = (asked.get('walk') ?? '0,0').split(',').map(Number);
+  const until = /^(\w[\w-]*)\.([\w.]+)([<>=])(.+)$/.exec(asked.get('when') ?? ''), is = () => { const v = until[2].split('.').reduce((o, k) => o?.[k], until[1] === 'walker' ? world.walker : world.of(until[1])), to = until[4] === 'true' ? true : until[4] === 'false' ? false : Number(until[4]); return until[3] === '<' ? v < to : until[3] === '>' ? v > to : v === to; };
+  if (asked.has('when') && !until) wrong('when', 'when= wants a thing, what it holds and a number: when=moth.fear>0.5');
   for (let i = 0; i < Number(asked.get('after') ?? 0) * 60; i++) steps(1 / 60, walkX, walkY, asked.has('jump'));
+  let tries = until ? 7200 : 0;
+  while (tries && !is()) { steps(1 / 60, walkX, walkY, asked.has('jump')); if (!--tries) wrong('when', `two minutes went by and ${asked.get('when')} never was`); }
   let last = performance.now(), drawn = () => {};
   const stands = asked.has('still');
   requestAnimationFrame(function each(now) {

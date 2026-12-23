@@ -141,7 +141,7 @@ public sealed class Reached
     {
         switch (o)
         {
-            case IInvalidOperation: refused.Say(o.Syntax, "a name this compile does not know (Unity's own? hand its answer in instead)"); break;
+            case IInvalidOperation: refused.Say(o.Syntax, "a name that is not known here (if it is Unity's own, hand its answer in instead)"); break;
             case IInvocationOperation i: Add(i.TargetMethod); break;
             case IPropertyReferenceOperation p: Add(p.Property); break;
             case IFieldReferenceOperation f: Add(f.Field); break;

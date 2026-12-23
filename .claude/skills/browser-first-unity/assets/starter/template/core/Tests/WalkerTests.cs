@@ -9,12 +9,12 @@ public static class WalkerRun
     public static List<float> Numbers()
     {
         var said = new List<float>();
-        var rock = Crag.Make(Places.Crag);
-        var s = Walker.Make(new Vector3(-6f, 0f, 4f));
+        var s = Walker.Make(Vector3.zero);
+        Ground stairs = at => Mathf.Floor(Mathf.Repeat(at.x + at.z, 9f)) * 0.3f;
         for (int i = 0; i < 2000; i++)
         {
             float turns = i * 0.004f;
-            Walker.Step(s, new Vector2(Mathf.Sin(turns), Mathf.Cos(turns)), i % 90 < 1 + i % 25, at => Crag.Height(rock, at), 1f / 60f);
+            Walker.Step(s, new Vector2(Mathf.Sin(turns), Mathf.Cos(turns)), i % 90 < 1 + i % 25, stairs, 1f / 60f);
             if (i % 10 != 0) continue;
             said.Add(s.at.x);
             said.Add(s.at.y);

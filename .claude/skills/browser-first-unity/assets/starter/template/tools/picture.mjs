@@ -1,5 +1,5 @@
 // Takes a picture of the page as it is after some seconds of play, with any Chrome, Chromium or Edge on this machine. The seconds are run through at once, so it is quick and the same each time. Usage: node tools/picture.mjs <out.png> ["at=0,4&turn=90&after=3&walk=0,1&above"] [1280x800]
-//   at=x,z where one stands; turn=, look= degrees to the right, up; above[=metres] from above; after= seconds played first; walk=right,ahead held all the while (1 is full speed); jump held; only=<thing>; panels shows the cards
+//   at=x,z where one stands; turn=, look= degrees to the right, up; above[=metres] from above; after= seconds played first; walk=right,ahead held all the while (1 is full speed); jump held; when=moth.fear>0.5 plays on (two minutes at most) until that is so (< > =); only=<thing>; panels shows the cards
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -31,7 +31,7 @@ In the words of the kit (below): `Rules/` holds rules and shapes, `Play/` the gl
 1. **Say what one should see**, in a sentence somebody at the screen could check: "walk at a gull and it lifts off before you can touch it, and lands behind you."
 2. **Write the rule** in one plain file with a step function (`Step(state, what it sees, dt)`), its numbers at the top with names that say what they do. In the kit `node tools/new-thing.mjs Gull` lays it out with its test, component and card, already working. Two things that act on each other are two rules, each handed what it needs of the other.
 3. **Put it on the page** with the plainest drawing that shows it: capsules, boxes, and above all the thing being decided, as a line or a ring on the ground. No art. If the question is about a place, draw the shape the C# makes.
-4. **Look at it**, by eye or with `node tools/picture.mjs`, and **tune with the sliders** until the sentence in step 1 is true. Keep writes a number back into the C# file.
+4. **Look at it**, by eye or with `node tools/picture.mjs`, and **tune with the sliders** until the sentence in step 1 is true. A picture shows a moment: what becomes of a thing in minutes of play, chased or left alone, `tools/played.mjs` finds out without a browser. Keep writes a number back into the C# file.
 5. **Pin it with a test**: a few hundred steps in plain .NET, and what must never happen (nobody stuck, nothing through a wall), then `node tools/check.mjs`.
 6. **Send the page** if somebody else should feel it: `node tools/share.mjs` makes it one file. A page runs on a phone; a build does not.
 7. **Then Unity:** the thin component, the real look, and only what the page could not tell: weight, sound, frame time, the feel of a stick.
@@ -45,7 +45,7 @@ node <this skill>/assets/starter/start.mjs <empty folder> <GameName>
 cd <folder> && node tools/see.mjs --quiet     # in the background; without --quiet it opens a browser
 ```
 
-That needs Node 22 and the .NET SDK 8, no Unity. In a few seconds three small rules run on a page: a flock that flees, a crag made from a seed, a walk and a jump. Then read the new folder's `CLAUDE.md`, one page with everything a builder needs, and begin at step 1 of the loop. The samples may stay as company or be taken out: delete a thing's four files and its lines in `Rules/Places.cs` and `Play/Field.cs` (keep `Walker`, the page walks by it).
+That needs Node 22 and the .NET SDK 8 (on the path or in `~/.dotnet`), no Unity. In a few seconds three small rules run on a page: a flock that flees, a crag made from a seed, a walk and a jump. Then read the new folder's `CLAUDE.md`, one page: how a rule, a card and a component are written, and how to look. `Rules/Flock.cs` and `Rules/Crag.cs` are the examples to read, a mover and a shape. Begin at step 1 of the loop. `node tools/take-out.mjs Flock Crag` removes the samples when they are in the way.
 
 If the project must have a shape of its own, [references/setup.md](references/setup.md) says what the parts are and which of them matter.
 

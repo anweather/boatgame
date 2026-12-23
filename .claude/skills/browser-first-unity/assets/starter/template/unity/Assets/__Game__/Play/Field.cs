@@ -31,6 +31,8 @@ namespace __Game__.Play
             if (empty && FindFirstObjectByType<Field>() == null) new GameObject("Field").AddComponent<Field>();
         }
 
+        public T Of<T>() where T : Component => GetComponentInChildren<T>();
+
         public float Ground(Vector3 at)
         {
             float high = 0f;

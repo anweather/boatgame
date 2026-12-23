@@ -26,6 +26,7 @@ createInterface({ input: stays.stdout }).on('line', (line) => {
   if (!told.fine) console.log(`refused, the page keeps what it had:\n  ${refused.replaceAll('\n', '\n  ')}`);
   if (about) tells(about);
   else opens(told);
+  if (about && told.fine) console.log(`turned ${shown(about.file)}: ${told.methods} methods in ${told.ms} ms`);
   waits.splice(0).forEach((done) => done());
   busy = false;
   turns();

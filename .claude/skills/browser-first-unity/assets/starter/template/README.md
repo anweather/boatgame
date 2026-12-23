@@ -13,11 +13,13 @@ A Unity game whose rules are plain C#. They are seen and tuned on a page in the 
 **Make something of your own.**
 
 ```sh
-node tools/new-thing.mjs Moth            # something that moves
+node tools/new-thing.mjs Owl             # something that moves
 node tools/new-thing.mjs Tower --shape   # something made, that one can stand on
 ```
 
-It works at once and stands on the page. Now make its rule (`Rules/Moth.cs`) do what you want, and its card (`page/things/moth.js`) show it.
+It works at once and stands on the page. Now make its rule (`Rules/Owl.cs`) do what you want, and its card (`page/things/owl.js`) show it.
+
+The birds and the crag are samples: `node tools/take-out.mjs Flock Crag` leaves the field to you (then take their two paragraphs out of here).
 
 **Hold it.** `node tools/check.mjs`: the tests, and the same numbers in .NET and on the page. A few seconds.
 
@@ -33,6 +35,6 @@ It works at once and stands on the page. Now make its rule (`Rules/Moth.cs`) do 
 | `unity/Assets/__Game__/Play/` | thin components: they read keys and clock, call a rule, move a transform |
 | `page/things/` | a card each: what one should see, and how it is drawn, plainly |
 | `core/Tests/` | the rules' tests, in .NET; `core/UnityMath/` has the stand-ins for `Vector3`, `Mathf` and the like |
-| `tools/` | `see`, `new-thing`, `check`, `share`, `picture`, `turn`, `as-unity`; each says at its top how it is called |
+| `tools/` | `see`, `new-thing`, `take-out`, `check`, `share`, `picture`, `played`, `turn`, `as-unity`; each says at its top how it is called |
 
-Needs Node 22 and the .NET SDK 8, or later ones.
+Needs Node 22 and the .NET SDK 8, or later ones (`dotnet` on the path, or in `~/.dotnet`).

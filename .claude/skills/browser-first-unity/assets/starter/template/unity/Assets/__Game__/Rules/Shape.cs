@@ -47,7 +47,15 @@ namespace __Game__.Rules
                 Vector3 one = Way(360f * i / sides), next = Way(360f * (i + 1) / sides);
                 Quad(top + one * wideAbove, foot + one * wideBelow, foot + next * wideBelow, top + next * wideAbove, colour);
                 Triangle(top, top + one * wideAbove, top + next * wideAbove, colour);
+                Triangle(foot, foot + next * wideBelow, foot + one * wideBelow, colour);
             }
+        }
+
+        public void Fan(Vector3 at, float turned, float half, float far, Color colour)
+        {
+            int many = Mathf.Max(2, Mathf.CeilToInt(half / 4f));
+            for (int i = 0; i < many; i++)
+                Triangle(at, at + Way(turned - half + 2f * half * i / many) * far, at + Way(turned - half + 2f * half * (i + 1) / many) * far, colour);
         }
 
         public static Vector3 Way(float turned) => new Vector3(Mathf.Sin(turned * Mathf.Deg2Rad), 0f, Mathf.Cos(turned * Mathf.Deg2Rad));

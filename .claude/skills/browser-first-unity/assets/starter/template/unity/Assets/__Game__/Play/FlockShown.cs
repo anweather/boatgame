@@ -10,7 +10,7 @@ namespace __Game__.Play
 
         public Flock.State State { get; private set; }
 
-        void Start()
+        void Awake()
         {
             State = Flock.Make(Places.Flock, 7);
             bodies = new Bodies(transform, State.birds.Length, 0.42f, 0.14f, new Color(0.29f, 0.33f, 0.38f));
