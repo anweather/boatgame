@@ -1210,7 +1210,7 @@ float _MoonSilver;
 static float Silver = 0.0;
 static const float SilverInk = 0.002, SilverWhite = 0.4;
 static const float SilverDeep = 0.16, SilverHighest = 0.55, SilverLineFalls = 20.0, SilverRound = 0.8, SilverRoundFalls = 9.0, SilverHalo = 1.2, SilverHaloFalls = 30.0;
-static const float SilverBody = 0.18, SilverBase = 0.55, SilverSkin = 1.1, SilverSeeps = 0.5, SilverSeepsLess = 0.3, SilverFormShows = 0.12, SilverThin = 1.9, SilverThick = 0.6;
+static const float SilverBody = 0.18, SilverBase = 0.55, SilverSkin = 1.1, SilverSeeps = 0.5, SilverSeepsLess = 0.3, SilverFormShows = 0.12, SilverThin = 1.9, SilverThick = 0.6, SilverMost = 0.42;
 static const float SilverFacing = 1.1, SilverFringe = 6.0, SilverFringeFocus = 7.0, SilverBurn = 60.0, SilverBurnFocus = 50.0;
 
 float3 Silvered(float3 c)
@@ -1236,7 +1236,8 @@ float3 SilverCloud(float mu, float od, float local, float dens, float3 moonlight
     float skin = exp(-od * SilverSkin) + SilverSeeps * exp(-od * SilverSeepsLess);
     float scattered = SilverFacing + SilverFringe * pow(toward, SilverFringeFocus) + SilverBurn * pow(toward, SilverBurnFocus);
     float shade = SilverBody * lerp(SilverBase, 1.0, saturate(local * 1.5)) * (0.5 + 1.1 / (1.0 + SilverFormShows * od)) * lerp(SilverThin, SilverThick, saturate(dens));
-    return Silvered((dot(moonlight, Lum) * scattered * skin + dot(_AmbientTop, Lum) * shade).xxx);
+    float lit = dot(moonlight, Lum) * scattered * skin;
+    return Silvered((SilverMost * (1.0 - exp(-lit / SilverMost)) + dot(_AmbientTop, Lum) * shade).xxx);
 }
 
 float3 FarCloudMeltsInto(float3 d, float3 behind, float3 own)
@@ -1408,7 +1409,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
                 float3 shade = dot(_AmbientTop, Luminance709) * lerp(CastDark, CastPale, (1.0 - CastRollDeep * CastRolls(p.xz + _CloudWind.xz + _CloudBy.xz)) / (1.0 + CastThins * castOd));
                 l = lerp(l, dot(sunHere, Luminance709) * _CloudLight * exp(-castOd * CastThrough) * max(phase, 0.8) * CastBurn * lerp(CastBurnLeast, 1.0, castWay) / max(_SunDim, 0.5) * lerp(1.0, CastBurnFar, smoothstep(CastBurnFrom, CastBurnTo, t)) + shade, cast);
             }
-            [branch] if (Silver > 0.0) l = lerp(l, SilverCloud(mu, castOd, local, dens, SunAt(p.y, sun) * _CloudLight), Silver);
+            [branch] if (Silver > 0.0) l = lerp(l, SilverCloud(mu, castOd, local, dens, SunAt(p.y, sun) * _CloudLight * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y))), Silver);
             castSeen = max(castSeen, cast);
             float sigma = dens * _CloudDensity;
             float tr = exp(-sigma * ds);
