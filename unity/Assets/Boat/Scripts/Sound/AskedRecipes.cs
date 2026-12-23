@@ -7,6 +7,12 @@ public static class AskedRecipes
     {
         ("Bell", new SoundRecipe("Bell: rung", 2.6f, 431u, (ref Maker m) =>
             Noise.Knock(m.t, 392f, 1.1f) + 0.6f * Noise.Knock(m.t, 784f * 1.01f, 0.7f) + 0.35f * Noise.Knock(m.t, 1176f * 1.03f, 0.35f) + 0.2f * Noise.Knock(m.t, 1650f, 0.15f) + 0.3f * m.White() * Noise.Decay(m.t, 0.004f))),
+        ("Game", new SoundRecipe("Fire: hiss", 1.7f, 509u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.35f;
+            float spits = Mathf.Max(0f, Mathf.Sin(m.t * 29f) * Mathf.Sin(m.t * 17f + 0.7f) * Mathf.Sin(m.t * 11f + 2f));
+            return Mathf.Clamp01(m.t / 0.05f) * Noise.Decay(m.t, 0.5f) * (m.White() - m.a) * (0.45f + 1.3f * spits);
+        })),
         ("Chart", new SoundRecipe("Chart: inked", 0.9f, 449u, (ref Maker m) =>
         {
             m.a += (m.White() - m.a) * 0.08f;

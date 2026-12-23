@@ -52,7 +52,7 @@ public struct HomeLeg
     public float from, to;
     public Vector2[] way;
 
-    public readonly float Length => HomeVillageRuin.Length(way);
+    public readonly float Length => HomeVillage.Length(way);
 }
 
 public sealed class HomeSheltered
@@ -72,7 +72,7 @@ public sealed class HomeSheltered
     public static Vector2 On(List<HomeLeg> legs, Vector2 door, float since)
     {
         for (int k = legs.Count - 1; k >= 0; k--)
-            if (since >= legs[k].from) return HomeVillageRuin.Along(legs[k].way, (since - legs[k].from) / Mathf.Max(0.01f, legs[k].to - legs[k].from));
+            if (since >= legs[k].from) return HomeVillage.Along(legs[k].way, (since - legs[k].from) / Mathf.Max(0.01f, legs[k].to - legs[k].from));
         return door;
     }
 }
@@ -85,17 +85,17 @@ public sealed class HomeLate
     public float eyeFrom, eyeTo, pace, getsOut;
     public readonly List<HomeLeg> fetched = new();
 
-    public float AtTheDoor => eyeFrom + HomeVillageRuin.Length(run) / HomeVillageRuin.Runs;
+    public float AtTheDoor => eyeFrom + HomeVillage.Length(run) / HomeVillageRuin.Runs;
 
-    public float Helped => AtTheDoor + getsOut + HomeVillageRuin.Length(back) / (pace * HomeVillageRuin.ArmHelps);
+    public float Helped => AtTheDoor + getsOut + HomeVillage.Length(back) / (pace * HomeVillageRuin.ArmHelps);
 
-    public float AtTheirOwnPace => AtTheDoor + getsOut + HomeVillageRuin.Length(back) / pace;
+    public float AtTheirOwnPace => AtTheDoor + getsOut + HomeVillage.Length(back) / pace;
 
-    public float Alone => eyeFrom + getsOut + HomeVillageRuin.Length(back) / pace;
+    public float Alone => eyeFrom + getsOut + HomeVillage.Length(back) / pace;
 
     public void Paced()
     {
-        float walk = HomeVillageRuin.Length(back), eye = eyeTo - eyeFrom + HomeVillageRuin.TooShort;
+        float walk = HomeVillage.Length(back), eye = eyeTo - eyeFrom + HomeVillageRuin.TooShort;
         pace = Mathf.Clamp(walk / (eye - HomeVillageRuin.GetsUp), HomeVillageRuin.OldSlowest, HomeVillageRuin.OldQuickest);
         getsOut = Mathf.Max(HomeVillageRuin.GetsUp, eye - walk / pace);
     }
@@ -362,7 +362,7 @@ public sealed class HomeVillageRuin
             var h = order[k];
             var up = Way(h.DoorOut, refuge);
             var down = moves ? Way(across, h.DoorOut) : Turned(up);
-            float walk = Length(up) / (Slow(h) > 0 ? SlowWalk : GrownWalk), back = Length(down) / (Slow(h) > 0 ? SlowWalk : GrownWalk);
+            float walk = HomeVillage.Length(up) / (Slow(h) > 0 ? SlowWalk : GrownWalk), back = HomeVillage.Length(down) / (Slow(h) > 0 ? SlowWalk : GrownWalk);
             var staying = new List<HomeAge>();
             foreach (var (hut, age) in guests)
                 if (hut == h.index) staying.Add(age);
@@ -382,7 +382,7 @@ public sealed class HomeVillageRuin
                 {
                     p.legs.Add(new HomeLeg { from = p.leaves, to = p.arrives, way = p.up });
                     float sets = shape.EyeFrom + WaitsInTheEye;
-                    if (moves) p.legs.Add(new HomeLeg { from = sets, to = sets + Length(over) / SlowWalk, way = Ends(over, p.refuge, p.across) });
+                    if (moves) p.legs.Add(new HomeLeg { from = sets, to = sets + HomeVillage.Length(over) / SlowWalk, way = Ends(over, p.refuge, p.across) });
                 }
                 p.legs.Add(new HomeLeg { from = p.comesDown, to = p.comesDown + back, way = Ends(down, p.across, p.door) });
                 p.legs.Add(new HomeLeg { from = p.comesDown + back, to = p.back, way = new[] { p.door, p.beach } });
@@ -396,8 +396,8 @@ public sealed class HomeVillageRuin
         var way = Ends(back, p.door, p.across);
         late = new HomeLate { who = p, home = home, run = Way(refuge, p.door), back = way, eyeFrom = shape.EyeFrom, eyeTo = shape.EyeTo };
         late.Paced();
-        float sets = shape.EyeFrom + late.getsOut, struck = shape.EyeTo + StormShape.Edge * 0.5f, whole = Length(way), share = Mathf.Clamp01((struck - sets) * late.pace / whole);
-        var fallen = Along(way, share);
+        float sets = shape.EyeFrom + late.getsOut, struck = shape.EyeTo + StormShape.Edge * 0.5f, whole = HomeVillage.Length(way), share = Mathf.Clamp01((struck - sets) * late.pace / whole);
+        var fallen = HomeVillage.Along(way, share);
         p.leaves = sets;
         p.arrives = shape.SecondTo + whole * (1f - share) / Creeps;
         p.legs.Add(new HomeLeg { from = sets, to = struck, way = Part(way, 0f, share) });
@@ -456,7 +456,7 @@ public sealed class HomeVillageRuin
             bool near = lates.Count == 0 || lates.Exists(b => Near(b, t.at));
             if (found && !near) continue;
             var places = t.at == refuge ? spots : Places(t.at, spots.Count, p => SitsWell(p) && FeelsBack(p) <= (t.score < -4f ? BackBorneSitting : BackBorne));
-            if (places.Count < spots.Count || (places[places.Count - 1] - t.at).magnitude > 14f || Length(Way(refuge, t.at)) > EyeWalks) continue;
+            if (places.Count < spots.Count || (places[places.Count - 1] - t.at).magnitude > 14f || HomeVillage.Length(Way(refuge, t.at)) > EyeWalks) continue;
             if (!found)
             {
                 found = true;
@@ -510,7 +510,7 @@ public sealed class HomeVillageRuin
     {
         const int Steps = 12;
         var part = new Vector2[Steps + 1];
-        for (int k = 0; k <= Steps; k++) part[k] = Along(line, Mathf.Lerp(from, to, (float)k / Steps));
+        for (int k = 0; k <= Steps; k++) part[k] = HomeVillage.Along(line, Mathf.Lerp(from, to, (float)k / Steps));
         return part;
     }
 
@@ -523,25 +523,6 @@ public sealed class HomeVillageRuin
         var line = way.points.ConvertAll(p => new Vector2(p.x, p.z));
         if ((line[0] - from).sqrMagnitude > (line[line.Count - 1] - from).sqrMagnitude) line.Reverse();
         return Ends(line.ToArray(), from, to);
-    }
-
-    public static float Length(Vector2[] line)
-    {
-        float sum = 0f;
-        for (int k = 1; k < line.Length; k++) sum += (line[k] - line[k - 1]).magnitude;
-        return sum;
-    }
-
-    public static Vector2 Along(Vector2[] line, float share)
-    {
-        float left = Length(line) * Mathf.Clamp01(share);
-        for (int k = 1; k < line.Length; k++)
-        {
-            float d = (line[k] - line[k - 1]).magnitude;
-            if (left <= d && d > 0f) return Vector2.Lerp(line[k - 1], line[k], left / d);
-            left -= d;
-        }
-        return line[line.Length - 1];
     }
 
     float Steep(Vector2 p) => new Vector2(Ground(p + Vector2.right * 2f) - Ground(p - Vector2.right * 2f), Ground(p + Vector2.up * 2f) - Ground(p - Vector2.up * 2f)).magnitude / 4f;

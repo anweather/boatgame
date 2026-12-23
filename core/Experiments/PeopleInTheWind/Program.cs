@@ -190,7 +190,7 @@ public static class Program
                 text.Append('\n');
             }
             var late = each[0].storm.ruin.late;
-            text.Append($"\nThe old one is late in {late.home.hut.name}, which is {late.home.first.ToString().ToLowerInvariant()} from minute {N(late.home.goesAt / 60f, "0.0")}: {N(HomeVillageRuin.Length(late.back))} m from the far lee, {N(late.pace, "0.00")} m/s by themselves.\n");
+            text.Append($"\nThe old one is late in {late.home.hut.name}, which is {late.home.first.ToString().ToLowerInvariant()} from minute {N(late.home.goesAt / 60f, "0.0")}: {N(HomeVillage.Length(late.back))} m from the far lee, {N(late.pace, "0.00")} m/s by themselves.\n");
         }
     }
 

@@ -27,6 +27,7 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   `neighbours` (`TalkNeighbour`: another island's name, where it lies in metres east and north, whether people live
   there). The game (or a tool) fills it; the talk knows nothing else of the world. `City/Game/TalkTowns.cs` (built in the core too) makes one
   from a great city's `CityPlan` and reads the weather here and now as a sign (`TalkTowns.Sign`).
+- **`WayCalls`**: what somebody with a load calls to a player in the way, by the town's voice (#149, `PeopleMakeWay`); nothing says it aloud yet.
 - **`CityVoice`** and **`CityVoices.All`**: each city's voice, the same words as its `voice.json` in the city compendium
   (`docs/design/cities/<id>/`), its `talk` block the grammar's frames, its `murmur` block the rhythm's numbers (K32). **Never edit `CityVoices.cs`**: change the compendium
   and run `node tools/work/voices.mjs` (`--check` fails when they differ). A village speaks in the voice of the city its

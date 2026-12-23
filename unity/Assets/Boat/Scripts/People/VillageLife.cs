@@ -10,13 +10,20 @@ public sealed class LivePost
     public Posture posture = Posture.Stand;
     public string[] acts;
     public string place, circle;
-    public bool speaks = true, teller, roofed, stool;
+    public bool speaks = true, teller, roofed, stool, looksUp;
     public int firstActWith = -1;
     public float ringRadius, ringFrom;
     public Vector3 ringAt;
     public bool chaser;
 
     public bool Rings => ringRadius > 0f;
+
+    public LivePost At(Vector3 place)
+    {
+        var other = (LivePost)MemberwiseClone();
+        other.at = place;
+        return other;
+    }
 
     public Vector3 Approach => at + new Vector3(heading.x, 0f, heading.y).normalized * (posture switch { Posture.Seat => 0.5f, Posture.Floor or Posture.KneesUp or Posture.Kneel => 0.25f, _ => 0f });
 }
@@ -102,9 +109,7 @@ public sealed class VillageLife
     {
         who.stays.Clear();
         who.stays.AddRange(stays);
-        places.Clear();
-        given.Clear();
-        Places();
+        Again();
     }
 
     public IReadOnlyDictionary<string, PersonFrame> Frames
@@ -242,6 +247,30 @@ public sealed class VillageLife
 
     public Vector3 Middle(LivePerson p, LiveNow n) => n.at + Vector3.up * (n.walks || n.act.posture is Posture.Stand or Posture.Own or Posture.Go && n.act.movesSeat < 0f ? p.frame.height * EyeHigh : p.frame.height * (n.act.Seated ? 0.44f : 0.4f) + (n.act.Seated ? n.seat : 0f));
 
+    public LiveNow Where(LivePerson p, float t) => Body(p, t);
+
+    public void Again()
+    {
+        places.Clear();
+        given.Clear();
+        Places();
+    }
+
+    public Vector3? PlaceAt(LivePerson p, float t)
+    {
+        var stay = p.StayAt(t);
+        if (stay == null) return null;
+        if (stay.Walks) return Along(stay, (t - stay.from) * stay.Pace, out _);
+        var post = stay.post;
+        if (post.Rings)
+        {
+            float a = RingAt(stay, t);
+            return post.ringAt + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * post.ringRadius;
+        }
+        float into = (t - stay.from) / Settles, out_ = (stay.to - t) / Settles, u = Mathf.Min(into, out_);
+        return u >= 1f || !Beside(p, stay, into < out_) ? post.at : Vector3.Lerp(post.Approach, post.at, PersonTurns.Soft(u));
+    }
+
     public LiveNow Now(LivePerson p, float t)
     {
         var n = Body(p, t);
@@ -372,6 +401,7 @@ public sealed class VillageLife
     Vector3? Looks(LivePerson p, LiveNow n, float t)
     {
         var post = n.stay.post;
+        if (post.looksUp) return n.at + Quaternion.Euler(0f, n.turn, 0f) * new Vector3(0.3f, 9f, 5f);
         if (post.circle == null) return null;
         int beat = BeatOf(post.place, t);
         float into = t - Starts(post.place, beat);

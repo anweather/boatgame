@@ -109,7 +109,7 @@ public class WorldSound : MonoBehaviour
             }
             var (at, size) = village.FireAt(i);
             fires[i].source.transform.position = at;
-            fires[i].source.volume = FireLevel * size * (i >= village.Hearths || village.Lit ? 1f : BankedShare);
+            fires[i].source.volume = FireLevel * size * (i >= village.Hearths || village.Lit ? 1f : BankedShare) * (i == 0 ? Mathf.Lerp(1f, Village.LidHush, Village.Lid) : 1f);
         }
     }
 

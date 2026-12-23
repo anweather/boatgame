@@ -5,11 +5,12 @@ raised, the sail-in jump), the city's boats (`CityBoats`), its doors and rooms s
 lit windows (`CityWindowsShown`), its people's face (`CityPeopleFace`), the talk's towns (`TalkTowns`), where the views stand
 in its scene (`CityViews`), the one file where the city's faces are filled (`CityFacesFilled`), and the starting village laid and drawn on the home island (C149:
 `HomeVillageLaid`, `HomeVillageDrawn`, `HomeVillageLetGo`; #1556: `TalkTowns.Home`, `TalkTownsHome.cs`, the village as the talk's town with its 24 people;
-#149: the 24 alive, `HomeCast` who is who, `HomePosts` a row a place, `HomeVillageAlive` their day joined; `CapCast` the town in the caps; drawn behind `-people` by
+#149: the 24 alive, `HomeCast` who is who, `HomePosts` a row a place, `HomeVillageAlive` their day joined; #1153: `HomeStormFolk` the 24 through the hour before a storm and the hours after, `HomeStormComes` which storm; `CapCast` the town in the caps; drawn behind `-people` by
 `VillagePeople`, `VillagerShown` and `VillageCrowd`, and only where the made village stands: `docs/design/studies/149-villages-alive/README.md`; the home village made again,
 behind `-home-village-made`: `HomeVillageMadeShown` draws it from its recipes over the old houses' unseen walls and floors, `HomeVillageLamps` its gourd lamps, `HomeVillageLaid.Made` which plan is laid: `docs/design/studies/home-village-made/README.md`;
 #1571: the near isle and its village in play behind `-near-isle`: `NearIsleInWorld`, `NearIsleMade`, `NearVillageShown`, `NearPeople`,
-`NearVillageAlive`, `NearCast`, `NearDays`: `unity/docs/islands-and-land.md`, "The near isle in play"; `NearIsleGround` is the kit bench's;
+`NearVillageAlive`, `NearCast`, `NearDays`: `unity/docs/islands-and-land.md`, "The near isle in play"; `NearIsleGround` is the kit bench's; and making way for the players behind `-people-make-way`, never compiled either:
+`TownWayGround`, `CapTownAlive`, `CapFolkWay`, `WayPlayersNear`, `CapTownMakeWay`: `docs/design/studies/149-make-way/README.md`;
 the ordinary islands' homes in play behind `-island-homes`: `HomesInWorld`, `SmallPlaceShown` (any small place drawn and stood on), `SmallPlaceSmokes`,
 `HomesPeople` living `HomesAlive` with `HomesCast`, `HomesTalk` what they say: `unity/docs/islands-and-land.md`, "The ordinary islands' homes in play"). Not its look (`../Look/`),
 its faces (`../Faces/`), its own scene (`../Scene/`) or its measurers (`../../Measure/`: `CityWalk`, `CityVisit`, `CityChecks`, `PassageHelm`, in `Boat.Measure`).
@@ -29,6 +30,20 @@ its faces (`../Faces/`), its own scene (`../Scene/`) or its measurers (`../../Me
 - **Prove a change:** the lint, `node tools/make/compile.mjs build`, `node tools/measure/city/visit.mjs <folder> --sail-in
   bone:13`, `node tools/measure/city/city.mjs`.
 - **Doc:** `../CLAUDE.md`.
+
+## A village in all weathers (`-village-weather`, off; compiled, never seen in Unity)
+
+- **One word for five things:** it turns on `-people-make-way`, `-towns-in-the-rain`, `-town-sound` and `-trodden-ground` too, and is a part of `-all-new`. Study and pictures:
+  `docs/design/studies/village-weather/README.md`. Home needs `-home-village-made -people`; the near isle and the ordinary islands' homes take it with their own switches.
+- **Plain, on a worker with the day** (`VillageDay.Lay`): `VillageSky` reads the day's showers and fogs ahead (the seed's, so nothing is sent), `VillageRain` and `VillageFog` lay them into
+  the people's stays by `VillageLaying`, and last `People/NoneThrough` parts whoever would stand in anybody. What a village has of its own (roofs, who does what, who watches in fog) are `LiveVillage`'s virtuals.
+- **Before a storm:** `VillageStormWatch` asks each 20 s which storm is due; the day is laid again with it (`HomeStormFolk`). `HomeStormGrips` and `HomeStormHands`: a crew's own hand on a rope or a canoe's side,
+  by `Crews.Here` as at the dock's bell. The boats go at their people's pace whether helped or not, so every machine sees the same haul; the help and its thanks are this machine's own.
+- **Drawn:** `HomeVillageParts` says which pieces a shower changes (3: they always stand alone) and which only a storm does (30 more: joined in two meshes until one is due). `HomeVillageWeatherShown` makes
+  a changed piece again on a worker and stands one a frame. `VillageWet` and `VillageWetShown` wet one village at a time, the one this eye is in.
+- **Heard:** `HomeVillageHeard` writes the home village's list of sounds as the caps' is written, for `Sound/TownHearing`.
+- **Prove a change:** `VillageWeatherTests`, `HomeVillageHeardTests`, `BeforeTheStormTests` (`core/Tests.Integration.Islands`); `village-weather shower|through|spells|cost` of `core/Islands`; the bench's `--weather`.
+- **Gotcha:** `HomeVillageLaid.PlanOf` lays the old houses unless `HomeVillageLaid.Made` is set: a test or a tool of the made village sets it first, and puts it back.
 
 ## The village talks (#1567, `-talk` with `-people`; off by default, not compiled by Unity yet)
 

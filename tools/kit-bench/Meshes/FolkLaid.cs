@@ -14,6 +14,7 @@ public sealed class FolkLaid
 
     public readonly List<Scene.Plain> frames = new();
     public readonly List<(KitRecipe recipe, Vector3 at, Quaternion turn)> things = new();
+    public readonly List<(Vector3 at, int frame)> lanterns = new();
     public readonly Color[] colours = new Color[Side * Side];
     Scene.Picture painted;
     readonly Dictionary<Color32, int> at = new();
@@ -57,12 +58,26 @@ public sealed class FolkLaid
         return new Vector2((i % Side + 0.5f) / Side, (i / Side + 0.5f) / Side);
     }
 
-    public static FolkLaid Of(string key, float hour, float[] seconds, Vector3 eye) => key == HomeVillageMade.Key ? Home(HomeVillageMade.Plan, hour, seconds, eye) : null;
+    public static FolkLaid Of(string key, float hour, float[] seconds, Vector3 eye, HomeStorm storm = null, HomeVillageAlive lived = null) => key == HomeVillageMade.Key ? Home(lived ?? Living(HomeVillageMade.Plan, hour, storm ?? HomeStorm.Calm, null), hour, seconds, eye) : null;
 
-    static FolkLaid Home(HomeVillagePlan plan, float hour, float[] seconds, Vector3 eye)
+    public static float ShowerFor(string asked) => asked == null || !asked.StartsWith("shower") ? float.NaN : float.Parse(asked.Split(',')[1], System.Globalization.CultureInfo.InvariantCulture);
+
+    public static HomeVillageAlive Living(HomeVillagePlan plan, float hour, HomeStorm storm, string weather)
     {
         var crowd = HomeVillageAlive.Crowd(TalkTowns.Home(plan, null), plan);
-        var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3);
+        float secondsAnHour = (float)(crowd.folk.settings.daySeconds / 24.0), t = hour * secondsAnHour;
+        var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3, null, storm.Any ? new HomeStormDue(t - storm.since, storm.lasts, true) : null);
+        if (weather == null) return alive;
+        float since = ShowerFor(weather);
+        var sky = weather == "fog" ? new VillageSky().WithFog(0f, 24f * secondsAnHour) : float.IsNaN(since) ? new VillageSky() : VillageSky.Shower((t - since - 25f, t - since, t - since + ShowerLasts));
+        VillageDay.Lay(alive, sky, alive.WaysGround());
+        return alive;
+    }
+
+    public const float ShowerLasts = 140f;
+
+    static FolkLaid Home(HomeVillageAlive alive, float hour, float[] seconds, Vector3 eye)
+    {
         var laid = new FolkLaid();
         if (song != null) laid.Sung(alive, hour, seconds, eye);
         else laid.Lay(alive.life, hour * alive.secondsAnHour, seconds, eye, i => HomeCast.All[i].hat && hour < 17f);
@@ -158,6 +173,7 @@ public sealed class FolkLaid
             var (at, by) = PersonThings.At(t, pose, n.act, other);
             var s = t == PersonThing.Net ? PersonThings.NetOver(pose) : PersonThings.Of(t);
             if (t == PersonThing.Net) (at, by) = (Vector3.zero, Quaternion.identity);
+            if (t == PersonThing.Lantern) lanterns.Add((n.at + turn * at + Vector3.down * 0.28f, frames.IndexOf(to)));
             Put(to, s, n.at + turn * at, turn * by, t == PersonThing.Net ? 1f : pose.frame.share);
         }
         if (n.stay.post is { stool: true } post) Put(to, PersonThings.StoolOf(post.seat), post.at, turn, 1f);

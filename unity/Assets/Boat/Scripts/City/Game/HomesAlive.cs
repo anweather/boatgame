@@ -16,6 +16,7 @@ public sealed class HomesAlive : LiveVillage
     readonly HomesWalks walks;
     readonly List<LiveStay>[] days;
     readonly LivePost[] meets;
+    readonly List<HomesHouse> homes = new();
     float from = float.NaN, until = float.NaN;
     bool landed, waiting, told, looked;
 
@@ -48,6 +49,7 @@ public sealed class HomesAlive : LiveVillage
         {
             var one = new LivePerson { index = c.index, name = $"{c.home.lot.called}, {c.index}", row = c.row, frame = frames[c.row.model] };
             days[c.index] = Day(c, phases);
+            homes.Add(c.home);
             one.stays.AddRange(days[c.index]);
             people.Add(one);
         }
@@ -61,11 +63,44 @@ public sealed class HomesAlive : LiveVillage
         life = new VillageLife(laid.home.Seed, people);
     }
 
+    public override WayGround WaysGround()
+    {
+        var lines = new List<(Vector2[] line, float half)>();
+        foreach (var (line, half) in laid.ways) lines.Add((System.Array.ConvertAll(line, p => p + at), half));
+        foreach (var h in laid.houses) lines.Add((new[] { h.Door(laid.hand) + h.front * 0.6f + at, h.Door(laid.hand) + h.front * 2.4f + at }, 1f));
+        return TownWayGround.Of(laid.Plan(), (x, z) => laid.level(new Vector2(x, z)), lines, (x, z) => laid.level(new Vector2(x, z) - at), 0f, at);
+    }
+
+    public override IReadOnlyList<Vector2> Line(Vector2 a, Vector2 b)
+    {
+        if ((b - a).magnitude < 1.5f) return new[] { a, b };
+        return new List<Vector2>(walks.Line(a - at, b - at)).ConvertAll(p => p + at);
+    }
+
+    public override float High(Vector2 p) => laid.level(p - at) + Lifted;
+
+    public override Vector2 DoorOf(int who) => homes[who].Door(laid.hand) - homes[who].front * 0.3f + at;
+
+    public override bool Walled(Vector2 p) => laid.houses.Exists(h => h.Outside(p - at) < 0.35f);
+
+    public override IEnumerable<VillageRain.Roof> Roofs()
+    {
+        foreach (var (recipe, corner, turn) in laid.Plan().pieces)
+            foreach (var c in recipe.canopies) yield return new VillageRain.Roof(corner + new Vector3(at.x, 0f, at.y) + Quaternion.Euler(0f, turn, 0f) * c.at, c.reach * HomeVillageRoofs.Drier);
+    }
+
+    public override VillageWatch FogWatch => Teller < 0 ? null : new VillageWatch { who = new[] { Teller }, at = Before(meets[Teller]) + at, heading = meets[Teller].heading };
+
+    public override void WeatherLaid()
+    {
+        for (int i = 0; i < days.Length; i++) days[i] = new List<LiveStay>(life.people[i].stays);
+    }
+
     Vector3 Put(Vector2 p, float up) => new(p.x + at.x, up, p.y + at.y);
 
     static Vector2 Flat(Vector3 v) => new(v.x, v.z);
 
-    float High(Vector2 p) => laid.level(p) + Lifted;
+    float Local(Vector2 p) => laid.level(p) + Lifted;
 
     LivePost Post(HomesOne r, string where)
     {
@@ -103,14 +138,14 @@ public sealed class HomesAlive : LiveVillage
 
     LiveStay Along(IReadOnlyList<Vector2> line, float begins, float pace, string going)
     {
-        var path = new List<Vector3> { Put(line[0], High(line[0])) };
+        var path = new List<Vector3> { Put(line[0], Local(line[0])) };
         for (int i = 1; i < line.Count; i++)
         {
             int parts = Mathf.Max(1, Mathf.CeilToInt((line[i] - line[i - 1]).magnitude / StepLong));
             for (int k = 1; k <= parts; k++)
             {
                 var p = Vector2.Lerp(line[i - 1], line[i], (float)k / parts);
-                path.Add(Put(p, High(p)));
+                path.Add(Put(p, Local(p)));
             }
         }
         var along = new float[path.Count];

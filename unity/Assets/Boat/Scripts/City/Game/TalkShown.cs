@@ -106,6 +106,17 @@ public sealed class TalkShown
         if (beats.Count > 0) begins.Add(new Voiced { person = s.person, from = t, hum = TalkHum.Of(line, mouths[s.person]) });
     }
 
+    public void Aside(int person, string words, float t, int to)
+    {
+        var o = all[person];
+        if (o.to >= 0) return;
+        var line = new TalkLine { kind = TalkKind.Reason, who = alive.Folk.people[person], words = words, moment = (long)t };
+        var beats = Murmur.Said(line);
+        o.before = o.said;
+        o.said = new Spoken { person = person, to = to, line = line, beats = beats, mouth = TalkHum.Mouthed(beats), from = t, seconds = Murmur.Seconds(beats), read = true };
+        if (beats.Count > 0) begins.Add(new Voiced { person = person, from = t, hum = TalkHum.Of(line, mouths[person]) });
+    }
+
     Vector2? Toward(TalkLine line, TalkSent s)
     {
         var town = line.who.town;
