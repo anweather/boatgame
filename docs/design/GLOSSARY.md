@@ -1843,6 +1843,13 @@ and the sailing word follows once in brackets.
   host's pace is everyone's, a save keeps it, and `pace.json` beside the save
   sets it.
 
+**Worn ways**, a **stretch** and a **mouth**
+: The net of worn paths feet wear in a settlement (#1616, `WornNet`): from every door by the easiest slope to where the
+  ways lead (a road, a landing), the farthest door first, a later way joining an earlier one it meets, so a few busy ways
+  have paths off them. A **stretch** is the piece between two joinings; the doors it carries set its width and how bare it
+  is. A **mouth** is where a way comes out on the road. The walker who lays them minds a slope by one number, the grade
+  that doubles a step's cost (`WayWalker.easy`: 1 in 8 in the fishing quarter).
+
 **Path kit**, a **worn path** and a **trodden area**
 : The one module every worn path in the game is made with (C172, `Boat.Paths`; the user, 2026-12-10: "a path kit we can
   use on any path"). A **worn path** is handed to it as its middle line, its width along it, how worn it is, the ground

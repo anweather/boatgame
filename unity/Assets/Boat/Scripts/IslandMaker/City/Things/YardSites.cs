@@ -49,6 +49,7 @@ public static class YardSites
             for (int i = 1; i < lane.Length; i++) length += Vector2.Distance(lane[i - 1], lane[i]);
             site.ways.Add((lane, length > 12f ? FishingQuarter.LaneWide * 0.5f : 0.45f));
         }
+        foreach (var way in plan.hill) site.ways.Add((way.line, way.Half));
         site.bounds.AddRange(plan.fences);
         foreach (var (at, _, _) in plan.boats) site.laid.Add((at, 2.6f, null));
         foreach (var (from, to) in plan.racks)

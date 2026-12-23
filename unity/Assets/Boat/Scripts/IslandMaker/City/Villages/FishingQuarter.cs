@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The valley's poor fishing quarter (C145, the user 2026-12-08: "river, road, homes", in a plain look; the brief, village-brief.md): on the strip between the river's north bank and the hill. A road follows the river's curve a few metres above the water's dry edge, levelled across on its own pads. Cramped plots face it in a row, and two more rows climb the hill behind on earthwork terraces, each house's pad cut and filled to its floor; a lane every few plots runs up between them. Fences front the road and part the front gardens. Between road and water: boats drawn up on the bank, some turned over, net racks hung with nets, a landing stage. A small green for children by the road, open grass with a swing and benches. Every choice is a fixed hash of its number, never a seed; its road and lanes climb the pads' retaining walls by flights of steps (Climbs, C149).
+// The valley's poor fishing quarter (C145, the user 2026-12-08: "river, road, homes", in a plain look; the brief, village-brief.md): on the strip between the river's north bank and the hill. A road follows the river's curve a few metres above the water's dry edge, levelled across on its own pads. Cramped plots face it in a row, and two more rows climb the hill behind on earthwork terraces, each house's pad cut and filled to its floor; the hill rows' doors reach the road by the ways feet wear (WornNet, #1616), which join on the way down and slant along the terraces, and come out through the gaps left every few plots. Fences front the road and part the front gardens. Between road and water: boats drawn up on the bank, some turned over, net racks hung with nets, a landing stage. A small green for children by the road, open grass with a swing and benches. Every choice is a fixed hash of its number, never a seed; its road and ways climb the pads' retaining walls by flights of steps (Climbs, C149).
 public enum QuarterThing { Woodpile, Barrel, Crate, Basket, Table, Bench, Pot, Coil, Oars, Sledge, Antlers, Bones, Tub, NetHeap, Stones, Trough, Hurdle }
 
 public readonly struct QuarterHouse
@@ -40,6 +40,7 @@ public sealed class QuarterPlan
     public readonly List<(Vector2 from, Vector2 to)> racks = new();
     public readonly List<(QuarterThing kind, Vector2 at, float turn)> things = new();
     public readonly List<Vector2[]> lanes = new();
+    public readonly List<WornStretch> hill = new();
     public Vector2 green;
     public float greenTurn;
     public (Vector2 from, Vector2 to) landing;
@@ -55,7 +56,61 @@ public static class FishingQuarter
     {
         yield return (plan.road.ToArray(), RoadWide * 0.5f);
         foreach (var lane in plan.lanes) yield return (lane, LaneWide * 0.5f);
+        foreach (var way in plan.hill) yield return (way.line, way.Half);
     }
+
+    public static IEnumerable<WornPath> Paths(QuarterPlan plan)
+    {
+        for (int i = 0; i < plan.hill.Count; i++) yield return plan.hill[i].AsPath(PathGround.Lawn, 1616 + i);
+    }
+
+    public const float HouseRoom = 0.4f, DoorStep = 1.2f, OverAPad = 2.5f, StraightSteepest = 1f / 2.5f, WalkSteepest = 0.45f, HillReach = 12f, PadReach = 8f, WallTopRoom = 0.9f, OnAWallTop = 6f;
+
+    public static WornNet HillWays(ISettlementGround g, QuarterPlan plan, float easy = EasyGrade)
+    {
+        var works = new GroundWorks(g.Height, (x, z) => GroundWorks.Stands(g.Look(x, z).rock > 0.5f), plan.pads);
+        var min = plan.road[0];
+        var max = min;
+        var doors = new List<WayDoor>();
+        foreach (var p in plan.road)
+        {
+            min = Vector2.Min(min, p);
+            max = Vector2.Max(max, p);
+        }
+        foreach (var h in plan.houses)
+        {
+            min = Vector2.Min(min, h.pad.centre);
+            max = Vector2.Max(max, h.pad.centre);
+            if (h.row > 0) doors.Add(new WayDoor(h.Door - h.pad.Along * 0.2f, h.Door - h.pad.Along * DoorStep));
+        }
+        var fences = new List<(Vector2 a, Vector2 b)>();
+        foreach (var f in plan.fences)
+            for (int i = 1; i < f.Length; i++) fences.Add((f[i - 1], f[i]));
+        float Going(Vector2 p)
+        {
+            var ground = works.At(p.x, p.y);
+            float going = Mathf.Max(g.Water, g.WaterAt(p.x, p.y)) > ground.height ? WayGround.Closed : ground.wall && ground.outside < WallTopRoom ? OnAWallTop : 1f;
+            foreach (var h in plan.houses)
+            {
+                if ((h.pad.centre - p).sqrMagnitude > PadReach * PadReach || !h.pad.Holds(p, HouseRoom)) continue;
+                var l = h.pad.Local(p);
+                if (l.y > -h.pad.deep * 0.5f + Apron - HouseRoom) return WayGround.Closed;
+                if (going == 1f) going = OverAPad;
+            }
+            return going;
+        }
+        var climbs = new List<(Vector2 a, Vector2 b)>();
+        foreach (var w in works.walls) climbs.Add((w.from + w.outward * GroundWorks.WallBack, w.to + w.outward * GroundWorks.WallBack));
+        bool Road(Vector2 p)
+        {
+            for (int i = 1; i < plan.road.Count; i++)
+                if (WornNet.Segment(p, plan.road[i - 1], plan.road[i]) < RoadWide * 0.5f) return true;
+            return false;
+        }
+        return WornNet.Lay(new WayGround(min - Vector2.one * HillReach, max + Vector2.one * HillReach, works.Height, Going, Road, fences, climbs), doors, new WayWalker(easy, StraightSteepest, WalkSteepest));
+    }
+
+    public const float EasyGrade = 1f / 8f;
 
     public static IEnumerable<(Vector2[] line, float floor)> Floors(QuarterPlan plan)
     {
@@ -87,7 +142,7 @@ public static class FishingQuarter
         return 200f;
     }
 
-    public static QuarterPlan Lay(ISettlementGround g)
+    public static QuarterPlan Lay(ISettlementGround g, float easy = EasyGrade)
     {
         var plan = new QuarterPlan();
         var raw = new List<Vector2>();
@@ -127,6 +182,7 @@ public static class FishingQuarter
         float length = (plan.road.Count - 1) * 2f;
         float greenFrom = length * GreenAt;
         Houses(g, plan, length, greenFrom);
+        plan.hill.AddRange(HillWays(g, plan, easy).stretches);
         Waterside(g, plan, length, greenFrom);
         return plan;
     }
@@ -189,17 +245,8 @@ public static class FishingQuarter
                 plan.houses.Add(house);
                 Dress(plan, house);
                 if (row == 0) Fence(plan, at, dir, north, s, plotWide, house, seed);
-                else plan.lanes.Add(new[] { house.Door - pad.Along * 0.2f, house.Door - pad.Along * (1.4f + 0.8f * U(seed, 427)) });
                 s += plotWide;
             }
-        }
-        foreach (float l in laneAt)
-        {
-            var at = RoadAt(plan, l, out var dir, out _);
-            var north = new Vector2(-dir.y, dir.x);
-            var line = new List<Vector2>();
-            for (float d = RoadWide * 0.5f; d < RoadWide + Rows * RowPitch; d += 2f) line.Add(at + north * d + dir * (0.8f * Mathf.Sin(d / 5f + l)));
-            plan.lanes.Add(line.ToArray());
         }
     }
 

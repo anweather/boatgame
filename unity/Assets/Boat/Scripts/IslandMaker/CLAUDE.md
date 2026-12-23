@@ -50,6 +50,15 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   step 5). Every plan kept value for value (`SettlementPlansKeptTests`: each read back into the old drawing's shape
   gives the digest kept of the old drawing) and every drawn kit, scatter, footing and earthwork the same
   (`SettlementMeshesKeptTests`, long, digests taken on develop's code before the change).
+- **The ways feet wear** (#1616, from the trial #1320): `WornNet.Lay(WayGround, doors, WayWalker)` (`City/Villages/WornNet.cs`)
+  for any maker. `WayGround` is what it is handed: the bounds, the height, how hard a place is to go over (`Closed` or a
+  multiple), where the ways lead, the walls and fences none crosses and the retaining walls a flight can climb. It gives
+  `stretches` (a line, the doors it `carried`, its `Half` and `Wear`, `AsPath` for the path kit) as a tree, and the doors
+  `unreached`. `WornNet.Strides` is the one measure of a way's steepness, a metre at a time. The fishing quarter's hill
+  rows take it (`FishingQuarter.HillWays`, `QuarterPlan.hill`; `EasyGrade` is how much its walker minds a slope): 52 of 52
+  doors joined, no stretch steeper than 1 in 2 but by a flight. A wall's top is dear to walk along (`OnAWallTop`), or a way
+  leaves a terrace round its corner where no flight stands. `WornNetTests`; tool `village-ways <folder>` (1 in 8 beside 1
+  in 4, `docs/design/studies/village-maker/`).
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own
