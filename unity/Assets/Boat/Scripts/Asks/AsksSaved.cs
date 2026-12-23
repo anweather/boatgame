@@ -179,8 +179,18 @@ public static class AsksSaved
     {
         var ask = new Ask
         {
-            id = Unword(w[2]), archetype = Unword(w[3]), giver = I(w[4]), state = (AskState)I(w[5]), offered = D(w[6]), until = D(w[7]),
-            inOrder = w[8] == "1", onDelivery = w[9] == "1", standingGot = I(w[12]), standingThere = I(w[13]), by = Unword(w[15]), words = Unword(w[17]),
+            id = Unword(w[2]),
+            archetype = Unword(w[3]),
+            giver = I(w[4]),
+            state = (AskState)I(w[5]),
+            offered = D(w[6]),
+            until = D(w[7]),
+            inOrder = w[8] == "1",
+            onDelivery = w[9] == "1",
+            standingGot = I(w[12]),
+            standingThere = I(w[13]),
+            by = Unword(w[15]),
+            words = Unword(w[17]),
         };
         ask.reward.coins = I(w[10]);
         ask.reward.standing = I(w[11]);
