@@ -158,7 +158,7 @@ public static class GiantGrowth
                 g.Sheet(across, up, (i, j) => P(i, j, 0f), Look, false, turned);
                 return;
             }
-            int wide = Mathf.Max(1, Mathf.CeilToInt(across / 3f)), high = Mathf.Max(1, Mathf.CeilToInt(up / 3f));
+            int wide = Mathf.Max(1, Mathf.CeilToInt(across / 2f)), high = Mathf.Max(1, Mathf.CeilToInt(up / 2f));
             var facing = Vector3.Cross(on(1f, 0.5f) - on(0f, 0.5f), on(0.5f, 1f) - on(0.5f, 0f)).normalized;
             Vector3 rise = Mathf.Abs(facing.y) > 0.8f ? Vector3.forward : (Vector3.up - facing * facing.y).normalized, flat = Vector3.Cross(rise, facing);
             if (flat.x + flat.z < 0f) flat = -flat;

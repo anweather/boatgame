@@ -260,8 +260,8 @@ public static partial class CapLandingKit
             windows.Add((hatch, 1f, 0.5f));
         }
         CapGrowth.Wall(g, w, holes);
-        CapGrowth.Stones(r, w, -down, 0f, 0.12f, h.seed);
-        CapGrowth.Stones(r, w, 0f, 0.3f, 0.1f, h.seed + 5, a => Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, Front * Mathf.Rad2Deg)) < 19f || (annex && Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, 0f)) < 28f), 0.17f);
+        CapGrowth.Stones(r, w, -down, 0f, 0.24f, h.seed);
+        CapGrowth.Stones(r, w, 0f, 0.3f, 0.22f, h.seed + 5, a => Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, Front * Mathf.Rad2Deg)) < 19f || (annex && Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, 0f)) < 28f), 0.29f);
         var home = CapHomes.Plan(who, w, w.at.x, Plane(w), 1f, Hinge(h.seed), tall ? Upper : 0f, h.chimney, annex, windows, h.seed, false, h.lean, tall ? Upper - 0.08f : h.eaves + 0.45f);
         var room = home.floors[0];
         CapHomes.Decked(g, room, null, Lilac, Lilac + KitMesh.Worn, 0f);
