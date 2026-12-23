@@ -39,6 +39,32 @@ public class PaintedTownsTests
         Assert.LessOrEqual(sheet.height, 8192);
     }
 
+    [Test]
+    public void ThinnedAPaintingLaidByTheMetreStaysInMetres()
+    {
+        float all = 0f, smeared = 0f;
+        var by = new Dictionary<string, float>();
+        foreach (var r in things.Select(t => t.recipe).Distinct())
+            foreach (var (_, _, _, skins) in new KitThin(r, false).At(TownLight.Middle, new KitShapes()).outside)
+                foreach (var k in skins.all)
+                {
+                    if (KitPaintings.Of(k.look) is not { laying: { ByTheMetre: true } laying } || k.uvs.Count == 0) continue;
+                    for (int f = 0; f < k.triangles.Count; f += 3)
+                    {
+                        int a = k.triangles[f], b = k.triangles[f + 1], c = k.triangles[f + 2];
+                        float area = Vector3.Cross(k.vertices[b] - k.vertices[a], k.vertices[c] - k.vertices[a]).magnitude * 0.5f;
+                        Vector2 ab = Vector2.Scale(k.uvs[b] - k.uvs[a], new Vector2(laying.across, laying.up)), ac = Vector2.Scale(k.uvs[c] - k.uvs[a], new Vector2(laying.across, laying.up));
+                        float laid = Mathf.Abs(ab.x * ac.y - ab.y * ac.x) * 0.5f;
+                        all += area;
+                        if (laid > area * 0.5f && laid < area * 2f) continue;
+                        smeared += area;
+                        by[$"{r.type}: {k.look}"] = by.GetValueOrDefault($"{r.type}: {k.look}") + area;
+                    }
+                }
+        TestContext.Out?.WriteLine($"{key}: {smeared:n0} of {all:n0} m2 smeared");
+        Assert.Less(smeared, 0.05f * all + 1f, string.Join("; ", by.OrderByDescending(b => b.Value).Take(5)));
+    }
+
     static bool Met(KitMesh.Skin k, Vector3 from, Vector3 way, float reach)
     {
         for (int f = 0; f < k.triangles.Count; f += 3)

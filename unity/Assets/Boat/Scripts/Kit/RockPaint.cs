@@ -11,7 +11,7 @@ public static class RockPaint
 
     static float U(int a, int b, int salt) => 0.5f + 0.5f * KitNoise.Hash(a, b, salt);
 
-    static Color Of(string look) => KitMesh.ColourOf(look);
+    static Color Of(string look) => KitPaintings.Seen(look);
 
     static Color Times(Color c, float by) => new(c.r * by, c.g * by, c.b * by, 1f);
 
@@ -21,11 +21,11 @@ public static class RockPaint
 
     static int Wrapped(int k, int n) => (k % n + n) % n;
 
-    public static Color Coursed(float u, float v, Color[] stones, Color deep, int rows, int across, float high, float wide, int salt)
+    public static Color Coursed(float u, float v, Color[] stones, Color deep, int rows, int across, float high, float wide, int salt, float wavy = 1f, float grain = 0f)
     {
-        float y = v * rows + 0.24f * (Weave(u, v, 23, rows, salt) - 0.5f);
+        float y = v * rows + 0.24f * wavy * (Weave(u, v, 23, rows, salt) - 0.5f);
         int row = Mathf.FloorToInt(y), r = Wrapped(row, rows);
-        float f = y - row, x = Mathf.Repeat(u + U(r, 0, salt + 1), 1f) * across + 0.12f * (Weave(u, v, across * 2, rows * 2, salt + 2) - 0.5f);
+        float f = y - row, x = Mathf.Repeat(u + U(r, 0, salt + 1), 1f) * across + 0.12f * wavy * (Weave(u, v, across * 2, rows * 2, salt + 2) - 0.5f);
         int k = Mathf.FloorToInt(x);
         float Edge(int i) => i + 0.66f * (U(r, Wrapped(i, across), salt + 3) - 0.5f);
         if (x < Edge(k)) k--;
@@ -33,7 +33,7 @@ public static class RockPaint
         int own = Wrapped(k, across);
         float left = (x - Edge(k)) * wide / across, right = (Edge(k + 1) - x) * wide / across, low = f * high / rows, top = (1f - f) * high / rows;
         float beside = Mathf.Min(left, right), under = Mathf.Min(low, top), corner = 0.045f, edge = beside < corner && under < corner ? corner - Mathf.Sqrt((corner - beside) * (corner - beside) + (corner - under) * (corner - under)) : Mathf.Min(beside, under);
-        float fine = Weave(u, v, 300, 72, salt + 4), patch = Weave(u, v, 80, 20, salt + 5), joint = 0.009f + 0.01f * U(r, own, salt + 6);
+        float fine = grain > 0f ? Weave(u, v, Mathf.RoundToInt(wide / grain), Mathf.RoundToInt(high / grain), salt + 4) : Weave(u, v, 300, 72, salt + 4), patch = grain > 0f ? Weave(u, v, Mathf.RoundToInt(wide / grain / 5f), Mathf.RoundToInt(high / grain / 5f), salt + 5) : Weave(u, v, 80, 20, salt + 5), joint = 0.009f + 0.01f * U(r, own, salt + 6);
         var c = Times(stones[Mathf.Min(stones.Length - 1, (int)(stones.Length * U(r, own, salt + 7)))], (0.82f + 0.34f * U(r, own, salt + 8)) * (0.86f + 0.16f * fine + 0.14f * patch));
         c = Times(c, 1f + 0.14f * Ease(0.05f, 0.015f, top) - 0.26f * Ease(0.07f, 0.01f, low) - 0.1f * Ease(0.04f, 0.01f, beside));
         return Color.Lerp(c, deep, Ease(joint + 0.006f, joint - 0.006f, edge));
@@ -66,13 +66,13 @@ public static class RockPaint
 
     public static KitPainting Flagged(string name)
     {
-        var tones = new Lazy<Color[]>(() => new[] { Of(CityLooks.CliffDeep), Of(Bird("basalt")), Of(CityLooks.CliffBare), Of(CityLooks.CliffDeep), Of(CityLooks.CliffWorn), Of(CityLooks.CliffDeep), Of(CityLooks.CliffBare) });
+        var tones = new Lazy<Color[]>(() => new[] { Of(CityLooks.CliffDeep), Of(Bird("basalt")), Of(CityLooks.CliffBare), Of(CityLooks.CliffDeep), Of(CityLooks.CliffDeep), Of(CityLooks.CliffDeep), Of(CityLooks.CliffBare) });
         var deep = new Lazy<Color>(() => Times(Of(CityLooks.CliffTurf), 0.45f));
         return new KitPainting(name, 2048, 768, (u, v) =>
         {
-            var c = Coursed(v, u, tones.Value, deep.Value, FlagRows, FlagsAcross, FlagRows * FlagRun, FlagsWide, 9861);
-            float worn = Weave(u, v, 24, 3, 9862);
-            return Times(c, 0.94f + 0.14f * worn);
+            var c = Coursed(v, u, tones.Value, deep.Value, FlagRows, FlagsAcross, FlagRows * FlagRun, FlagsWide, 9861, 0.35f, 0.045f);
+            float worn = Weave(u, v, 9, 3, 9862);
+            return Times(c, 0.8f + 0.14f * worn);
         });
     }
 

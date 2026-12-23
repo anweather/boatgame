@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // The general step that makes any building kit recipe light (docs/building-kit.md, "Thinned"): what it is drawn from laid once, rows of alike boxes laid as one (KitRows), what is too small to see at its distance left out, what nobody can see left out (KitHidden: into a closed wall, under the ground, and from outside what stands in a room), and every skin left drawn with as few triangles as keep its shape within the distance's tolerance (KitCollapse). It comes out in three parts: the outside, the rooms, and what stands in a doorway or an open window in the rooms' place while they are not drawn. A tree's loose leaves (leafy) are left fewer with the distance, each larger by as much, so its crown covers what it covered. Skins alike but for a stretch, a lean or a turn are worked out once and counted as one shape placed many times (KitShapes). KitThinning is a level's numbers, all from the distance it is first seen from.
@@ -311,6 +312,9 @@ public sealed class KitThin
     readonly List<KitSolid> boxes = new(), within = new();
     readonly KitThinned.Skins shut = new();
     readonly Func<string, string> as_;
+    public const int CrownLeaves = 2000;
+
+    public bool Crowned { get; }
 
     public KitThin(KitRecipe r, bool plain, Func<Vector3, float> ground = null, KitLeaf.Drawn leaves = KitLeaf.Drawn.Open, Func<string, string> as_ = null)
     {
@@ -336,6 +340,7 @@ public sealed class KitThin
             Boxlike(p);
             if (as_ == null && p.Faces is 2 or 4 && p.points.Length == 4 && leafy.Contains(p.looks[0])) p.leaf = loose++;
         }
+        Crowned = loose > CrownLeaves && r.grown.Exists(g => g.shown == GrownShown.Plain);
         foreach (var g in r.grown)
             foreach (var v in g.vertices) top = Mathf.Max(top, v.y);
         var faces = new List<(Vector3, Vector3, Vector3)>();
@@ -356,7 +361,7 @@ public sealed class KitThin
         {
             var (p, solid) = outside[i];
             var into = Kept(p, f => !Shown(p.At(f)) && p.looks[f].EndsWith(KitMesh.Indoors));
-            Keep(p, f => Shown(p.At(f)));
+            Keep(p, Whole(p, f => Shown(p.At(f))));
             if (into != null) rooms.Add((into, solid));
             if (p.Faces == 0) outside.RemoveAt(i);
         }
@@ -467,6 +472,19 @@ public sealed class KitThin
             kept.looks.Add(p.looks[f]);
         }
         return kept;
+    }
+
+    static Func<int, bool> Whole(Piece p, Func<int, bool> shown)
+    {
+        var seen = new bool[p.Faces];
+        var edges = new HashSet<(int, int)>();
+        for (int f = 0; f < seen.Length; f++)
+        {
+            seen[f] = shown(f);
+            if (!seen[f] || KitPaintings.Of(p.looks[f]) == null) continue;
+            for (int k = 0; k < 3; k++) edges.Add((p.triangles[3 * f + (k + 1) % 3], p.triangles[3 * f + k]));
+        }
+        return f => seen[f] || KitPaintings.Of(p.looks[f]) != null && Enumerable.Range(0, 3).Any(k => edges.Contains((p.triangles[3 * f + k], p.triangles[3 * f + (k + 1) % 3])));
     }
 
     static void Keep(Piece p, Func<int, bool> which)

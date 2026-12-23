@@ -95,8 +95,7 @@ public static class CapGrowth
             float s = 1f - (j - under - 1.5f) / top;
             return s < 0.4f ? crown : s > 0.955f ? rim : skin;
         }
-        int often = Mathf.Max(1, Mathf.RoundToInt(Mathf.Max(32f, c.gills * 1.5f) / GrownPaint.Gills));
-        g.painted = (i, j) => new Vector2(often * i / (float)sides, Mathf.Clamp(j / (float)under, 0.004f, 0.996f));
+        g.painted = (i, j) => GrownPaint.UnderCap(Round * i / sides, Mathf.Lerp(from / 0.95f, 1f, j / (float)under));
         g.Sheet(sides, under + 2 + top, P, Look, true, false, c.cut == null ? null : (i, j) => c.cut(g.at + g.turn * ((P(i, j) + P(i + 1, j + 1)) * 0.5f)));
         g.painted = null;
         if (c.gills > 0) Gills(g, c, from);
@@ -489,20 +488,23 @@ public static class CapGrowth
         }
     }
 
+    const float SeamOpen = 0.0006f;
+
     public static void Stones(KitRecipe r, WallForm w, float low, float high, float proud, int number, Func<float, bool> open = null, float deep = 0.34f)
     {
         var g = new Grown(r);
         int parts = Mathf.Max(12, Mathf.RoundToInt(Round * Edge(w, 0f, w.low) / 0.22f));
+        float seamAt = Round * Mathf.RoundToInt(parts * 0.75f) / parts;
         Vector3 On(int i, float up, float by)
         {
-            var p = OnWall(w, Round * i / parts, w.low, by);
+            var p = OnWall(w, seamAt + Round * i / parts + (i == parts ? SeamOpen : 0f), w.low, by);
             p.y = w.at.y + up;
             return p;
         }
-        bool Out(int i) => open != null && (open(Round * Mathf.Repeat(i, parts) / parts) || open(Round * (Mathf.Repeat(i, parts) + 1f) / parts));
+        bool Out(int i) => open != null && (open(seamAt + Round * Mathf.Repeat(i, parts) / parts) || open(seamAt + Round * (Mathf.Repeat(i, parts) + 1f) / parts));
         var walked = new float[parts + 1];
         for (int i = 1; i <= parts; i++) walked[i] = walked[i - 1] + Vector3.Distance(On(i - 1, 0f, proud), On(i, 0f, proud));
-        float own = Mathf.Floor(24f * U(number, 0, 7071)) / 24f;
+        float own = Mathf.Floor(24f * U(w.number, 0, 7071)) / 24f;
         g.painted = (i, j) => new Vector2(own + walked[i] / GrownPaint.TuffAcross, (w.at.y + (j == 0 ? low : high) + (j == 2 ? deep : 0f)) / GrownPaint.TuffHigh);
         g.Sheet(parts, 1, (i, j) => On(i, j == 0 ? low : high, proud), (_, _) => CityLooks.TuffCourses, false, false, (i, _) => Out(i));
         g.painted = (i, j) => new Vector2(own + walked[i] / GrownPaint.TuffAcross, (w.at.y + high + 0.1f + 0.2f * j) / GrownPaint.TuffHigh);

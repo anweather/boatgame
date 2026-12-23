@@ -13,7 +13,7 @@ public static class TidePaint
 
     static float U(int a, int b, int salt) => 0.5f + 0.5f * KitNoise.Hash(a, b, salt);
 
-    static Color Of(string look) => KitMesh.ColourOf(look);
+    static Color Of(string look) => KitPaintings.Seen(look);
 
     static Color Times(Color c, float by) => new(c.r * by, c.g * by, c.b * by, 1f);
 
@@ -63,7 +63,7 @@ public static class TidePaint
 
     public static KitPainting Leafed(string name) => Leafed(name, Nipa, GreyNipa, OldNipa, Leaves);
 
-    public static KitPainting Leafed(string name, string fresh, string grey, string old, int Leaves)
+    public static KitPainting Leafed(string name, string fresh, string grey, string old, int Leaves, string like = null)
     {
         var tones = new Lazy<Color[]>(() => new[] { Of(fresh), Of(grey), Of(old) });
         Color Blade(int row, int leaf, int salt)
@@ -98,7 +98,7 @@ public static class TidePaint
             var under = Laid(along + 0.5f, 9641, out _, out float gap, out _);
             return Times(under, shade * (0.5f - 0.2f * Ease(0.12f, 0.02f, gap)) * (0.6f + 0.4f * Ease(foot, foot - 0.12f, up)));
         }
-        return new KitPainting(name, 2048, 1536, At);
+        return new KitPainting(name, 2048, 1536, At, like: like);
     }
 
     public static float PostUp(float overTide) => Mathf.Clamp(Tide + overTide / PostHigh, 0.01f, 0.985f);

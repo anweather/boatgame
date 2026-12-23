@@ -4,14 +4,14 @@ using UnityEngine;
 // What is grown, laid and woven in the towns on living things, as paintings (docs/design/studies/city-from-ground/painted/): the gills under a great cap, long and short by turns, pale at their lips and black between; soft tuff cut in courses; the scales on a house of the giant's back, each row lying over the foot of the next, with its pale rim and the shadow it throws; dried weed woven two strands over and two under; and the great ropes, three strands laid round each other with their yarns, the weed and salt in their lays.
 public static class GrownPaint
 {
-    public const int Gills = 64, TuffRows = 9, ScalesAcross = 16, ScaleRows = 8, WeaveAcross = 32, WeaveUp = 16, Strands = 3, Lays = 6;
-    public const float TuffAcross = 10.24f, TuffHigh = 2.34f, RopeLong = 6f, ScaleLong = 1.55f, Strand = 0.17f;
+    public const int Gills = 96, GillsWide = 1024, TuffRows = 9, ScalesAcross = 16, ScaleRows = 8, WeaveAcross = 32, WeaveUp = 16, Strands = 3, Lays = 6;
+    public const float TuffAcross = 10.24f, TuffHigh = 2.34f, GillsReach = 0.49f, RopeLong = 6f, ScaleLong = 1.55f, Strand = 0.17f;
 
     public static readonly KitLaying Cut = new(TuffAcross, TuffHigh, 24);
 
     static float U(int a, int b, int salt) => 0.5f + 0.5f * KitNoise.Hash(a, b, salt);
 
-    static Color Of(string look) => KitMesh.ColourOf(look);
+    static Color Of(string look) => KitPaintings.Seen(look);
 
     static Color Times(Color c, float by) => new(c.r * by, c.g * by, c.b * by, 1f);
 
@@ -21,12 +21,15 @@ public static class GrownPaint
 
     static int Wrapped(int k, int n) => (k % n + n) % n;
 
+    public static Vector2 UnderCap(float angle, float share) => new(0.5f + GillsReach * share * Mathf.Cos(angle), 0.5f + GillsReach * share * Mathf.Sin(angle));
+
     public static KitPainting Gilled(string name)
     {
         var tones = new Lazy<Color[]>(() => new[] { Of(CityLooks.CapGill), Of(CityLooks.CapFoot), Of(CityLooks.CapRim) });
-        Color At(float u, float v)
+        Color At(float across, float up)
         {
             var t = tones.Value;
+            float u = Mathf.Repeat(Mathf.Atan2(up - 0.5f, across - 0.5f) / (2f * Mathf.PI), 1f), v = Mathf.Min(1f, new Vector2(across - 0.5f, up - 0.5f).magnitude / GillsReach);
             float x = u * Gills + 0.24f * (Weave(u, v, Gills / 2, 3, 9801) - 0.5f);
             int k = Mathf.FloorToInt(x), own = Wrapped(k, Gills);
             float from = own % 4 == 0 ? -0.1f : own % 2 == 0 ? 0.16f + 0.12f * U(own, 1, 9802) : own % 4 == 1 ? 0.38f + 0.14f * U(own, 1, 9802) : 0.58f + 0.14f * U(own, 1, 9802);
@@ -38,7 +41,35 @@ public static class GrownPaint
             c = Color.Lerp(c, Times(own % 3 == 0 ? t[1] : t[2], 0.8f + 0.14f * fine), 0.34f * lip);
             return Times(c, 1f - 0.4f * Ease(0.16f, 0f, v) - 0.3f * Ease(0.8f, 1f, v));
         }
-        return new KitPainting(name, 1024, 256, At, like: CityLooks.CapGill);
+        return new KitPainting(name, GillsWide, GillsWide, At, like: CityLooks.CapGill);
+    }
+
+    public const float CrownWide = 9.6f, CrownDeep = 4.8f, CrownCell = 0.4f;
+
+    public static KitPainting Crowned(string name, float inFlower, int salt, string like = null)
+    {
+        var tones = new Lazy<Color[]>(() => new[] { Of(CityLooks.Flame), Of(CityLooks.FlameDeep), Of(CityLooks.FlameGold), Of(CityLooks.LeafLight), Of(CityLooks.Leaf), Of(CityLooks.LeafDeep) });
+        int across = Mathf.RoundToInt(CrownWide / CrownCell), up = Mathf.RoundToInt(CrownDeep / CrownCell);
+        Color At(float u, float v)
+        {
+            float x = u * across, y = v * up, over = -1f;
+            var c = Times(tones.Value[5], 0.4f);
+            for (int i = (int)x - 1; i <= (int)x + 1; i++)
+                for (int j = (int)y - 1; j <= (int)y + 1; j++)
+                    for (int k = 0; k < 2; k++)
+                    {
+                        int own = Wrapped(i, across) + across * Wrapped(j, up) + across * up * k;
+                        float lies = U(own, 1, salt), turn = 6.283f * U(own, 2, salt), dx = x - i - U(own, 3, salt), dy = y - j - U(own, 4, salt);
+                        float along = Mathf.Abs(dx * Mathf.Cos(turn) + dy * Mathf.Sin(turn)), beside = Mathf.Abs(dy * Mathf.Cos(turn) - dx * Mathf.Sin(turn)), off = along / 0.78f + beside / 0.52f;
+                        if (off > 1f || lies < over) continue;
+                        over = lies;
+                        float pick = U(own, 6, salt);
+                        var t = U(own, 5, salt) < inFlower ? tones.Value[pick < 0.58f ? 0 : pick < 0.86f ? 1 : 2] : tones.Value[pick < 0.5f ? 3 : pick < 0.88f ? 4 : 5];
+                        c = Times(t, (0.55f + 0.5f * lies) * (1f - 0.2f * Ease(0.12f, 0f, beside)));
+                    }
+            return c;
+        }
+        return new KitPainting(name, 1024, 512, At, KitPainting.MetredTo, like: like);
     }
 
     public static KitPainting Tuff(string name)

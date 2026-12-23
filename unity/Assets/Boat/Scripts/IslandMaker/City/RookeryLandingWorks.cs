@@ -443,7 +443,7 @@ public static class RookeryLandingWorks
                 for (int k = i == 1 ? 0 : 1; k <= parts; k++) at.Add((Vector3.Lerp(w.line[i - 1], w.line[i], k / (float)parts), Mathf.Lerp(w.halves[i - 1], w.halves[i], k / (float)parts) + (street ? 0.1f : 0.12f), walked + l * k / parts));
                 walked += l;
             }
-            const int across = 4, run = 12;
+            const int across = 6, run = 12;
             for (int from = 0; from + 1 < at.Count; from += run)
             {
                 int n = Mathf.Min(run, at.Count - 1 - from), first = from;
@@ -454,13 +454,13 @@ public static class RookeryLandingWorks
                 {
                     var (on, half, _) = at[first + j];
                     Vector3 way = Vector3.Scale(at[Mathf.Min(at.Count - 1, first + j + 1)].on - at[Mathf.Max(0, first + j - 1)].on, new Vector3(1f, 0f, 1f)).normalized, side = new(way.z, 0f, -way.x);
-                    float x = Mathf.Clamp(2f * (i - 1f) / across - 1f, -1f, 1f) * (half + (i is 0 or across + 2 ? 0.04f : 0f)), jog = Mathf.Abs(x) > half * 0.9f ? 0.12f * (U(first + j, i, 9323) - 0.5f) : 0f;
+                    float inner = half - 0.3f, x = i switch { 0 => -half - 0.04f, 1 => -half, across + 1 => half, across + 2 => half + 0.04f, _ => Mathf.Lerp(-inner, inner, (i - 2f) / (across - 2f)) }, jog = Mathf.Abs(x) > half * 0.9f ? 0.12f * (U(first + j, i, 9323) - 0.5f) : 0f;
                     var p = on + side * (x + jog);
                     float y = high ? on.y + 0.05f : RookeryLanding.Height(p.x, p.z) + 0.06f;
                     return new Vector3(p.x, i is 0 or across + 2 ? y - 0.14f : y, p.z) - middle;
                 }
-                g.painted = (i, j) => new Vector2(at[first + j].s / (RockPaint.FlagRows * RockPaint.FlagRun), Mathf.Clamp((0.5f + (i - 1f - across * 0.5f) / across * Mathf.Min(1f, at[first + j].half / 1.9f)), 0.01f, 0.99f));
-                g.Sheet(across + 2, n, On, (_, _) => CityLooks.Flagstones, false, false);
+                g.painted = (i, j) => new Vector2(at[first + j].s / (RockPaint.FlagRows * RockPaint.FlagRun), Mathf.Clamp(0.5f + Mathf.Clamp((i - 2f) / (across - 2f) - 0.5f, -0.5f, 0.5f) * Mathf.Min(1f, at[first + j].half / 1.9f), 0.01f, 0.99f));
+                g.Sheet(across + 2, n, On, (i, j) => i > 1 && i < across ? CityLooks.Flagstones : !street ? RookeryParts.Bare : U(first + j, i < 2 ? 0 : 1, 9322) < 0.8f ? White : RookeryParts.Streak, false, false);
                 all.Add((r, middle, 0f));
             }
         }

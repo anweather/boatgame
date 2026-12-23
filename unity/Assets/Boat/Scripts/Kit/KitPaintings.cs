@@ -71,7 +71,7 @@ public sealed class KitPainting
         get
         {
             if (even is { } known) return known;
-            Color said = KitMesh.ColourOf(like).linear, is_ = Averaged().linear;
+            Color said = KitPaintings.Seen(like).linear, is_ = Averaged().linear;
             even = new Vector3(said.r / Mathf.Max(1e-4f, is_.r), said.g / Mathf.Max(1e-4f, is_.g), said.b / Mathf.Max(1e-4f, is_.b));
             return even.Value;
         }
@@ -93,7 +93,7 @@ public sealed class KitPainting
     {
         get
         {
-            mean ??= like != null ? KitMesh.ColourOf(like) : Averaged();
+            mean ??= like != null ? KitPaintings.Seen(like) : Averaged();
             return mean.Value;
         }
     }
@@ -166,13 +166,37 @@ public static class KitPaintings
         { CityLooks.BedsStreak, RockPaint.Bedded("beds-streak", CityLooks.CliffStreak, 0.2f) },
         { CityLooks.BedsBare, RockPaint.Bedded("beds-bare", CityLooks.CliffBare, 0.35f) },
         { CityLooks.BedsDeep, RockPaint.Bedded("beds-deep", CityLooks.CliffDeep, 0.2f) },
-        { CityLooks.HomeStrands, TidePaint.Leafed("home-strands", CityLooks.HomeStraw, CityLooks.HomeThatch, CityLooks.HomeGrey, 128) },
+        { CityLooks.HomeStrands, TidePaint.Leafed("home-strands", CityLooks.HomeStraw, CityLooks.HomeThatch, CityLooks.HomeGrey, 128, CityLooks.HomeStraw) },
         { CityLooks.HomeBands, TidePaint.Banded("home-bands", CityLooks.Plait, CityLooks.Pandanus, CityLooks.OldPlait, CityLooks.Pandanus) },
         { CityLooks.DriftBoards, TidePaint.Boards("drift-boards", CityLooks.Drift, CityLooks.WornPlank, 0.18f, CityLooks.HomeGrey, 0.12f, 0.34f) },
         { CityLooks.QuayStone, RockPaint.DarkBlocks("quay-stone") },
-        { CityLooks.MarketBoards, TidePaint.Boards("market-boards", CityLooks.OldPlank, CityLooks.WornPlank, 0.3f, CityLooks.In("birdmount", "scrub"), 0.2f, 0.3f) },
+        { CityLooks.MarketBoards, TidePaint.Boards("market-boards", CityLooks.OldPlank, CityLooks.WornPlank, 0.06f, CityLooks.In("birdmount", "scrub"), 0.2f, 0.3f) },
+        { CityLooks.CrownTop, GrownPaint.Crowned("crown-top", 0.84f, 9921, CityLooks.Flame) },
+        { CityLooks.CrownUnder, GrownPaint.Crowned("crown-under", 0.3f, 9931) },
         { CityLooks.LampPanes, StreetPaint.Panes("lamp-panes") },
     };
+
+    static readonly Dictionary<string, float> atItsCorner = new()
+    {
+        { nameof(KitLook.FreshPlank), 0.356f },
+        { nameof(KitLook.WornPlank), 0.535f },
+        { nameof(KitLook.Tarred), 0.1f },
+        { nameof(KitLook.Mat), 0.549f },
+        { nameof(KitLook.Cloth), 0.549f },
+        { nameof(KitLook.Sail), 0.549f },
+        { nameof(KitLook.Adzed), 0.793f },
+        { nameof(KitLook.Log), 0.91f },
+        { nameof(KitLook.Rope), 0.91f },
+        { nameof(KitLook.Thatch), 0.91f },
+    };
+
+    public static Color Seen(string look)
+    {
+        var c = KitMesh.ColourOf(look);
+        if (Of(look) != null || KitMesh.Outdoors(look) is CityLooks.Plait or CityLooks.OldPlait || !atItsCorner.TryGetValue(KitMesh.PaintOf(look), out float by)) return c;
+        var l = c.linear;
+        return new Color(l.r * by, l.g * by, l.b * by, 1f).gamma;
+    }
 
     public static IEnumerable<string> Looks => byLook.Keys;
 

@@ -11,7 +11,7 @@ public static class TimberPaint
 
     static float U(int a, int b, int salt) => 0.5f + 0.5f * KitNoise.Hash(a, b, salt);
 
-    static Color Of(string look) => KitMesh.ColourOf(look);
+    static Color Of(string look) => KitPaintings.Seen(look);
 
     static Color Times(Color c, float by) => new(c.r * by, c.g * by, c.b * by, 1f);
 

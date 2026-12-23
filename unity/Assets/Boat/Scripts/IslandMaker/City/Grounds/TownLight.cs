@@ -119,7 +119,7 @@ public sealed class TownLight
                     if (thin == null || Drawn[l].plain && !Drawn[l - 1].plain && KitThin.PlainIsAlike(r)) thin = new KitThin(r, Drawn[l].plain, Under);
                     made[order[i], l] = thin.At(Drawn[l], shapes[l][n]);
                 }
-                thinner[order[i]] = thin;
+                thinner[order[i]] = thin.Crowned ? new KitThin(r, true, Under) : thin;
             }
         });
         var sea = Fitted(thinner, Drawn[count - 1], SeaLevelMost, lots, order, shapes[count - 1]);
