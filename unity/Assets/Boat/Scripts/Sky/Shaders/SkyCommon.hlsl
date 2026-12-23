@@ -85,7 +85,7 @@ static const float LowSunBody = 0.35;
 static const float SunWayFarthest = 60000.0;
 static const float MarchEnds = 0.01;
 static const int EmptyBeforeStriding = 4;
-static const float EmptyStride = 2.5;
+static const float EmptyStride = 3.0;
 static const float EmptyStrideMost = 250.0;
 
 float Rescale(float v, float lo, float hi, float a, float b) { return a + (v - lo) / max(hi - lo, 1e-4) * (b - a); }
@@ -1159,7 +1159,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float farFrom = max(start, FarBandFrom);
     float farStride = max(end - farFrom, 0.0) / FarBandStrides;
     bool inFarBand = start >= FarBandFrom;
-    float t = inFarBand ? farFrom + farStride * jitter : start + ds * jitter;
+    float t = inFarBand ? farFrom + farStride * jitter : start + min(ds * EmptyStride, EmptyStrideMost) * jitter;
 
     float mu = dot(d, sun);
     float phase = lerp(Phase(mu, -0.15), Phase(mu, 0.7), 0.45);
@@ -1172,7 +1172,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float3 light = 0.0;
     float weighted = 0.0, weight = 0.0, high = 0.0;
     float3 rimSeen = 0.0;
-    int empty = 0;
+    int empty = EmptyBeforeStriding;
     for (int i = 0; i < 220; i++)
     {
         if (!inFarBand && t > FarBandFrom && end > FarBandFrom)
@@ -1193,7 +1193,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
         }
         float local, storm;
         float dens = Density(p, t, local, storm);
-        if (dens > 0.001 && stride > ds)
+        bool beside = dens > 0.001 || local < 1.0;
+        if (beside && stride > ds)
         {
             t -= stride - ds;
             empty = 0;
@@ -1202,7 +1203,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
         if (dens <= 0.001)
         {
             t += stride;
-            empty++;
+            empty = beside ? 0 : empty + 1;
             continue;
         }
         empty = 0;
