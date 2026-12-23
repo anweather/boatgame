@@ -5,7 +5,7 @@ public static class OpenSeaHeard
 {
     public const int Seas = 4;
     static readonly float[] stateAt = { 1.2f, 2.6f, 4f, 5.4f };
-    static readonly float[] stateLoud = { 0.13f, 0.3f, 0.62f, 1f };
+    static readonly float[] stateLoud = { 0.11f, 0.3f, 0.64f, 1f };
 
     public static float Share(int sea, float strength)
     {
@@ -26,7 +26,7 @@ public static class OpenSeaHeard
 
     public static float EarsPitch(float air) => 0.86f + 0.0085f * Mathf.Min(air, 40f);
 
-    public static float InTheRigging(float air) => 0.55f * Mathf.Pow(Mathf.Clamp01((air - 5f) / 26f), 1.5f);
+    public static float InTheRigging(float air) => 0.8f * Mathf.Pow(Mathf.Clamp01((air - 5f) / 26f), 1.3f);
 
     public static float RiggingPitch(float air) => Mathf.Clamp(0.55f + air / 36f, 0.55f, 1.6f);
 
@@ -53,7 +53,7 @@ public static class OpenSeaHeard
 
 public sealed class CrestsHeard
 {
-    public const float Apart = 11f, BreaksPast = 0.3f, QuietUnder = 0.08f, AgainAfter = 5f, NextAfter = 0.8f;
+    public const float Apart = 11f, BreaksPast = 0.3f, QuietUnder = 0.08f, AgainAfter = 5f, NextAfter = 0.8f, SameWithin = 24f, SameFor = 3.5f;
     public const int Across = 7, Cells = Across * Across, EachStep = 6;
 
     readonly Vector3[] asked = new Vector3[EachStep];
@@ -64,10 +64,11 @@ public sealed class CrestsHeard
     readonly bool[] quiet = new bool[Cells];
     int next;
     double last = -10;
+    Vector3 lastAt;
 
-    public delegate void Ask(Vector3[] at, int n, float[] into);
+    public delegate void BreakingAsked(Vector3[] at, int n, float[] into);
 
-    public void Step(Vector3 ear, Vector3 crestVelocity, float hs, Ask breakingMany, double now, EarShots shots)
+    public void Step(Vector3 ear, Vector3 crestVelocity, float hs, BreakingAsked breakingMany, double now, EarShots shots)
     {
         int bx = Mathf.FloorToInt(ear.x / Apart), bz = Mathf.FloorToInt(ear.z / Apart);
         for (int n = 0; n < EachStep; n++)
@@ -93,7 +94,10 @@ public sealed class CrestsHeard
             if (breaks[n] < QuietUnder) quiet[c] = true;
             if (!quiet[c] || breaks[n] < BreaksPast || now - broke[c] < AgainAfter || now - last < NextAfter) continue;
             quiet[c] = false;
-            broke[c] = last = now;
+            broke[c] = now;
+            if (now - last < SameFor && (asked[n] - lastAt).magnitude < SameWithin) continue;
+            last = now;
+            lastAt = asked[n];
             float tall = Mathf.Clamp01(hs / 6f);
             shots.Add(EarSound.Crest, asked[n] + crestVelocity * 0.4f, Mathf.Clamp01(0.35f + 0.65f * tall) * (0.6f + 0.4f * Mathf.Clamp01(breaks[n])), 1.15f - 0.4f * tall, now);
         }

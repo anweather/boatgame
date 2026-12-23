@@ -74,7 +74,7 @@ public static class SeaScenes
         var places = All.Where(p => only == null || p.name.Contains(only)).ToArray();
         var said = new string[places.Length];
         Parallel.For(0, places.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i => said[i] = One(places[i], folder));
-        var lines = new List<string> { "place\tnow dB\tbefore dB\tnew dB\tnew's quietest second\tloudest second\twhat fell due a minute" };
+        var lines = new List<string> { "place\tnow dB\tbefore dB\tnew dB\tnew's quietest second\tloudest second\twhat fell due a minute\tthe loops, dB\tmost takes at once\tms a step" };
         lines.AddRange(said);
         File.WriteAllLines(Path.Combine(folder, only == null ? "heard.tsv" : $"heard-{only}.tsv"), lines);
         Console.WriteLine(string.Join("\n", lines));
@@ -117,7 +117,7 @@ public static class SeaScenes
         var earLocal = p.below ? new Vector3(0.6f, ShipPlan.Rooms[0].floor + 0.8f, 2f) : hand.Place + new Vector3(0f, 1.55f, 0f);
         var ears = new SeaByEar();
         var felt = new BoatFelt { here = true };
-        felt.Shape(d, WaterlineOf(b));
+        felt.Shape(d.awash, d.length, d.beam, d.mastForward, WaterlineOf(b));
         var mix = new NewMix(p.seconds);
         var today = new OldMix(p.seconds, false, old);
         var before = new OldMix(p.seconds, true, old);
@@ -125,6 +125,8 @@ public static class SeaScenes
         double from = Clock;
         int total = (int)((Settle + p.seconds) / Step);
         float sinceTurn = 0f;
+        long spent = 0;
+        int steps = 0;
         var trace = new List<string> { "t\tair\tangle\tset\troll\tpitch\tway\tflutter\tgust" };
         for (int i = 0; i < total; i++)
         {
@@ -140,8 +142,9 @@ public static class SeaScenes
             sinceTurn = 0f;
             t = (float)(b.time - from);
             var ear = b.body.TransformPoint(earLocal);
-            felt.Water(b.sea, b.body.LocalToWorld, b.body.WorldCenterOfMass, b.body.velocity, b.body.angularVelocity);
-            felt.Rig(b.step.Sails, b.step.MastBroken, b.step.MastStrain, b.step.Rudder.angle);
+            felt.Water(b.sea.SampleMany, b.body.LocalToWorld, b.body.WorldCenterOfMass, b.body.velocity, b.body.angularVelocity);
+            felt.Rig(b.step.MastBroken, b.step.MastStrain, StrainSign.MastCreak(b.step.MastStrain), b.step.Rudder.angle);
+            foreach (var s in b.step.Sails) felt.Cloth(s.area, s.set, s.ApparentWind, s.Boom, s.Force, s.AngleOfAttack);
             var wind = weather.Wind;
             float over = b.sea.HeightAt(ear);
             var crest = Breakers.CrestVelocity(waves);
@@ -152,7 +155,10 @@ public static class SeaScenes
                 gustAtEar = GustAt(SeaByEar.GustAsked(ear, drift, SeaByEar.EarsLead)), gustAtRig = GustAt(SeaByEar.GustAsked(ear, drift, SeaByEar.EarsLead + SeaByEar.RigLead)),
                 gustFar = GustAt(SeaByEar.FarGustAsked(ear, wind)),
             };
+            long began = System.Diagnostics.Stopwatch.GetTimestamp();
             ears.Step(felt, sf, b.sea.BreakingMany, b.time, dt);
+            spent += System.Diagnostics.Stopwatch.GetTimestamp() - began;
+            steps++;
             if (t < 0f) continue;
             mix.Hear(ears, ear, b.body.rotation, t, dt);
             var old1 = new OldMix.Felt { air = (wind * GustAt(ear) - b.body.velocity).magnitude, airAhead = (wind * sf.gustAtEar - b.body.velocity).magnitude, gustAhead = sf.gustAtEar, hs = sf.hs, strength = sf.strength, through = felt.through.magnitude, slam = b.step.Slam, luffing = b.step.Sail.Luffing, set = b.step.Sail.set, sailAir = felt.air, mast = felt.mastStrain, mastAt = b.body.TransformPoint(new Vector3(0f, 1.6f, d.mastForward)), ear = ear, facing = b.body.rotation, length = d.length };
@@ -170,7 +176,7 @@ public static class SeaScenes
         File.WriteAllLines(Path.Combine(folder, p.name + ".due.tsv"), mix.due);
         var secs = Enumerable.Range(0, (int)p.seconds).Select(k => n.Db(k, k + 1)).ToArray();
         string counts = string.Join(" ", mix.counts.OrderBy(k => k.Key).Select(k => $"{k.Key}:{k.Value * 60f / p.seconds:0}"));
-        return string.Format(CultureInfo.InvariantCulture, "{0}\t{1:0.0}\t{2:0.0}\t{3:0.0}\t{4:0.0}\t{5:0.0}\t{6}\t{7}", p.name, o.Db(), f.Db(), n.Db(), secs.Min(), secs.Max(), counts, mix.Loudest());
+        return string.Format(CultureInfo.InvariantCulture, "{0}\t{1:0.0}\t{2:0.0}\t{3:0.0}\t{4:0.0}\t{5:0.0}\t{6}\t{7}\t{8}\t{9:0.000}", p.name, o.Db(), f.Db(), n.Db(), secs.Min(), secs.Max(), counts, mix.Loudest(), mix.Most, 1000.0 * spent / steps / System.Diagnostics.Stopwatch.Frequency);
     }
 
     static float WaterlineOf(CoreBoat b) => -b.water.Afloat(b.body.mass);
@@ -182,6 +188,8 @@ public static class SeaScenes
         readonly TwoEars.Voice[,] voices = new TwoEars.Voice[SeaByEar.LoopCount, 2];
         readonly double[] powers = new double[SeaByEar.LoopCount];
         int turns;
+        readonly List<double> ends = new();
+        public int Most { get; private set; }
         public readonly Dictionary<EarSound, int> counts = new();
         public readonly List<string> due = new() { "t\tsound\tloud at the ear\tpitch\ttake" };
 
@@ -228,6 +236,9 @@ public static class SeaScenes
                 float g = s.loud * takes.level * Volume * TwoEars.Fall(takes.near, takes.far, (s.at - ear).magnitude);
                 var (l, r) = TwoEars.Panned(ear, facing, s.at);
                 two.Once(Bank(takes.bank), takes.Start(take), takes.lengths[take], t, s.pitch, l * g, r * g);
+                ends.RemoveAll(e => e <= t);
+                ends.Add(t + takes.lengths[take] / (double)Noise.Rate / s.pitch);
+                Most = Math.Max(Most, ends.Count);
                 counts[s.sound] = counts.TryGetValue(s.sound, out int c) ? c + 1 : 1;
                 due.Add(string.Format(CultureInfo.InvariantCulture, "{0:0.00}\t{1}\t{2:0.000}\t{3:0.00}\t{4}", t, s.sound, g, s.pitch, take));
             }

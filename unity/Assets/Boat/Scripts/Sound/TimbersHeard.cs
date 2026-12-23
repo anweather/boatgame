@@ -12,7 +12,7 @@ public struct Stick
         this.again = since = again;
     }
 
-    public float Slip(float load, float dt)
+    public float Slip(float load, float dt, float eased = 1f)
     {
         if (!known)
         {
@@ -24,11 +24,11 @@ public struct Stick
         before = load;
         since += dt;
         float moved = Mathf.Abs(load - held);
-        if (moved < grip) return 0f;
+        if (moved < grip * eased) return 0f;
         held = load;
         if (since < again) return 0f;
         since = 0f;
-        return Mathf.Clamp01(0.3f + 0.7f * rate / (grip * QuickSlips));
+        return eased * Mathf.Clamp01(0.3f + 0.7f * rate / (grip * QuickSlips));
     }
 
     public const float QuickSlips = 3.5f;
@@ -37,15 +37,16 @@ public struct Stick
 public struct TimberLoads
 {
     public float roll, pitch, twistRate, mast, mastSign, boom, sheet, rudder, sternFlow;
+    public float working;
     public float[] corners;
 }
 
 public sealed class TimbersHeard
 {
     public const int Lashings = 4, Frames = 9;
-    public const float FrameLag = 0.17f, LashingGrip = 0.12f, FrameGrip = 2.2f, MastGrip = 0.09f, YardGrip = 7f, SheetGrip = 0.22f, OarGrip = 7f;
-    public const float LashingAgain = 2.6f, FrameAgain = 3.1f, MastAgain = 3.4f, YardAgain = 4.3f, SheetAgain = 2.9f, OarAgain = 3.7f;
-    public const float KnockFrom = 0.55f, KnockAgain = 2.1f, Kept = 3f, CreepsBy = 0.12f;
+    public const float FrameLag = 0.17f, LashingGrip = 0.12f, FrameGrip = 3.2f, MastGrip = 0.09f, YardGrip = 7f, SheetGrip = 0.22f, OarGrip = 7f;
+    public const float LashingAgain = 2.6f, FrameAgain = 4.4f, MastAgain = 3.4f, YardAgain = 4.3f, SheetAgain = 2.9f, OarAgain = 3.7f;
+    public const float KnockFrom = 0.55f, KnockAgain = 2.1f, Kept = 3f, CreepsBy = 0.12f, Easiest = 0.3f, WorksAt = 0.3f;
     static readonly float[] uneven = { 1f, 1.31f, 0.83f, 1.57f, 1.13f, 0.91f, 1.43f, 1.07f, 1.23f };
 
     readonly Stick[] lashings = new Stick[Lashings], frames = new Stick[Frames];
@@ -88,9 +89,10 @@ public sealed class TimbersHeard
     void Lash(TimberLoads l, Matrix4x4 world, float length, float beam, double now, float dt, EarShots shots)
     {
         float mean = 0.25f * (l.corners[0] + l.corners[1] + l.corners[2] + l.corners[3]);
+        float eased = Mathf.Lerp(Easiest, 1f, l.working / WorksAt);
         for (int i = 0; i < Lashings; i++)
         {
-            float slip = lashings[i].Slip(l.corners[i] - mean + 0.012f * l.roll * (i % 2 == 0 ? -1f : 1f), dt);
+            float slip = lashings[i].Slip(l.corners[i] - mean + 0.012f * l.roll * (i % 2 == 0 ? -1f : 1f), dt, eased);
             if (slip <= 0f) continue;
             var at = world.MultiplyPoint3x4(new Vector3((i % 2 == 0 ? -0.36f : 0.36f) * beam, 0f, (i < 2 ? 0.33f : -0.33f) * length));
             shots.Add(EarSound.Groan, at, 0.42f * slip, 0.88f + 0.08f * i, now, 0.03f * i);

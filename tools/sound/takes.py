@@ -74,7 +74,12 @@ def events(x, src):
     lo, hi = np.percentile(loud, src.get('from_pct', 50)), np.percentile(loud, src.get('to_pct', 100))
     found = [f for f in found if lo <= f[0] <= hi * 1.0001]
     want = src.get('count', 6)
-    found.sort(key=lambda f: -f[1])
+    apart, end = [], -1
+    for f in sorted(found, key=lambda f: f[2]):
+        if f[2] >= end:
+            apart.append(f)
+            end = f[3]
+    found = sorted(apart, key=lambda f: -f[1])
     found = sorted(found[:max(want * 2, want)], key=lambda f: f[2])
     if len(found) > want:
         found = [found[i] for i in np.linspace(0, len(found) - 1, want).round().astype(int)]

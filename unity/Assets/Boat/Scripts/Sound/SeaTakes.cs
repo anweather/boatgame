@@ -49,9 +49,10 @@ public static partial class SeaTakes
     {
         int n = Of(sound).lengths.Length;
         if (n < 3) return count % n;
-        int round = count / n, first = (int)(Seeded.Unit(2225, (int)sound, round) * n), step = 1 + (int)(Seeded.Unit(2226, (int)sound) * (n - 1));
+        int step = 1 + (int)(Seeded.Unit(2226, (int)sound) * (n - 1));
         while (Shares(step, n)) step = step % (n - 1) + 1;
-        return (first + (count % n) * step) % n;
+        int first = (int)(Seeded.Unit(2225, (int)sound) * n) + count / n * step;
+        return (first + count % n * step) % n;
     }
 
     static bool Shares(int a, int b)

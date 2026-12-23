@@ -16,6 +16,8 @@ public struct EarShot
 public sealed class EarShots
 {
     public readonly List<EarShot> due = new();
+    static readonly float[] apart = { 0.4f, 0.4f, 0.7f, 1.4f, 0.8f, 0.25f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.28f, 0.12f, 0.5f, 0.8f };
+    readonly double[] last = new double[apart.Length];
     readonly List<EarShot> later = new();
     readonly int[] counts = new int[System.Enum.GetValues(typeof(EarSound)).Length];
 
@@ -23,7 +25,8 @@ public sealed class EarShots
 
     public void Add(EarSound sound, Vector3 at, float loud, float pitch, double now, float after = 0f)
     {
-        if (loud < Faintest) return;
+        if (loud < Faintest || now + after - last[(int)sound] < apart[(int)sound] && last[(int)sound] > 0.0) return;
+        last[(int)sound] = now + after;
         int count = counts[(int)sound]++;
         later.Add(new EarShot { sound = sound, at = at, loud = Mathf.Min(loud, 1f), pitch = pitch * Unlike(count), when = now + after, count = count });
     }
@@ -47,8 +50,8 @@ public sealed class EarShots
 public sealed class HullHeard
 {
     public const int Places = 8, Bow = 6, Stern = 7;
-    public const float LapFrom = 0.22f, SlapFrom = 0.75f, BlowFrom = 1.9f, SuckFrom = 0.45f, AgainAfter = 1.1f, SuckAgainAfter = 3.3f;
-    public const float Remembers = 20f, Smooths = 0.04f, Rearms = 0.03f, FullAt = 3.2f, StandsOut = 0.75f, Forgets = 7f, DripsUnder = 0.3f;
+    public const float LapFrom = 0.22f, SlapFrom = 0.75f, BlowFrom = 1.9f, SuckFrom = 0.45f, AgainAfter = 1.6f, SuckAgainAfter = 3.3f;
+    public const float Remembers = 20f, Smooths = 0.04f, Rearms = 0.03f, FullAt = 3.2f, StandsOut = 0.8f, Forgets = 9f, DripsUnder = 0.16f;
 
     readonly float[] mean = new float[Places], rel = new float[Places], speed = new float[Places], hardest = new float[Places], falling = new float[Places], lowest = new float[Places], usual = new float[Places], usualFall = new float[Places];
     readonly double[] struck = new double[Places], sucked = new double[Places];
@@ -125,6 +128,7 @@ public sealed class HullHeard
         float hard = Mathf.Clamp01(closing / FullAt);
         var sound = closing < SlapFrom ? EarSound.Lap : closing < BlowFrom ? EarSound.Slap : EarSound.Blow;
         shots.Add(sound, world, LoudOf(closing), 1.12f - 0.3f * hard, now);
+        if (sound == EarSound.Lap && Moving < DripsUnder) Drips(i, world, now, shots);
     }
 
     public static float LoudOf(float closing) => Mathf.Pow(Mathf.Clamp01(closing / FullAt), 1.15f);
@@ -141,9 +145,11 @@ public sealed class HullHeard
         if (!heard) return;
         sucked[i] = now;
         shots.Add(EarSound.Suck, world, (logs ? 0.75f : 0.35f) * Mathf.Pow(Mathf.Clamp01(left / 1.6f), 0.9f), 1.15f - 0.25f * Mathf.Clamp01(left / 1.6f), now, 0.05f);
-        if (Moving > DripsUnder) return;
-        int drips = 1 + i % 3;
-        for (int k = 0; k < drips; k++)
-            shots.Add(EarSound.Drip, world, 0.11f * (1f - 0.22f * k), 0.9f + 0.07f * ((i + 2 * k) % 5), now, 0.7f + 0.55f * k * (1f + 0.3f * k) + 0.11f * i);
+        if (Moving < DripsUnder) Drips(i, world, now, shots);
+    }
+
+    static void Drips(int i, Vector3 world, double now, EarShots shots)
+    {
+        for (int k = 0; k < 1 + i % 2; k++) shots.Add(EarSound.Drip, world, 0.07f * (1f - 0.3f * k), 0.85f + 0.07f * ((i + 2 * k) % 4), now, 0.9f + 1.3f * k + 0.11f * i);
     }
 }

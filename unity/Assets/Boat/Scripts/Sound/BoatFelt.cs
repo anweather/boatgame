@@ -11,24 +11,27 @@ public sealed class BoatFelt
     public readonly float[] depth = new float[HullHeard.Places];
     readonly Vector3[] water = new Vector3[HullHeard.Places];
     public Vector3 through;
-    public float roll, pitch, air, angle, set, boom, sheetLoad, mastStrain, rudder;
+    public float roll, pitch, air, angle, set, boom, sheetLoad, mastStrain, mastSign, rudder;
+    float angles, flying;
 
     public const float SheetFull = 40f, FullAngle = 25f;
 
-    public void Shape(BoatDesign d, float waterline)
+    public delegate void SeaSampled(Vector3[] at, int n, float[] height, Vector3[] velocity);
+
+    public void Shape(bool ofLogs, float fromBowToStern, float wide, float mastAt, float waterline)
     {
-        logs = d.awash;
-        length = d.length;
-        beam = d.beam;
-        mastForward = d.mastForward;
+        logs = ofLogs;
+        length = fromBowToStern;
+        beam = wide;
+        mastForward = mastAt;
         places = HullHeard.PlacesOf(length, beam, waterline);
     }
 
-    public void Water(IWaterSurface sea, Matrix4x4 at, Vector3 centre, Vector3 velocity, Vector3 turning)
+    public void Water(SeaSampled sea, Matrix4x4 at, Vector3 centre, Vector3 velocity, Vector3 turning)
     {
         world = at;
         for (int i = 0; i < places.Length; i++) placesNow[i] = world.MultiplyPoint3x4(places[i]);
-        sea.SampleMany(placesNow, placesNow.Length, depth, water);
+        sea(placesNow, placesNow.Length, depth, water);
         Vector3 right = world.MultiplyVector(Vector3.right), up = world.MultiplyVector(Vector3.up), ahead = world.MultiplyVector(Vector3.forward), sum = Vector3.zero;
         for (int i = 0; i < places.Length; i++)
         {
@@ -42,26 +45,26 @@ public sealed class BoatFelt
         pitch = Mathf.Asin(Mathf.Clamp(ahead.y, -1f, 1f)) * Mathf.Rad2Deg;
     }
 
-    public void Rig(Sail[] sails, bool broken, float strain, float rudderAngle)
+    public void Rig(bool broken, float strain, float strainSign, float rudderAngle)
     {
         rigged = !broken;
         mastStrain = strain;
+        mastSign = strainSign;
         rudder = rudderAngle;
-        air = set = boom = sheetLoad = 0f;
+        air = set = boom = sheetLoad = angles = flying = 0f;
         angle = 90f;
-        float angles = 0f, flying = 0f;
-        if (sails == null) return;
-        foreach (var s in sails)
-        {
-            if (s == null || s.area <= 0f) continue;
-            set = Mathf.Max(set, s.set);
-            air = Mathf.Max(air, s.ApparentWind.magnitude);
-            boom = s.Boom;
-            sheetLoad = Mathf.Max(sheetLoad, s.Force.magnitude / (SheetFull * s.area));
-            if (s.set <= SailHeard.LeastSet) continue;
-            angles += Mathf.Min(s.AngleOfAttack, FullAngle) * s.area;
-            flying += s.area;
-        }
-        if (flying > 0f) angle = angles / flying;
+    }
+
+    public void Cloth(float area, float hoisted, Vector3 apparent, float boomAt, Vector3 push, float attack)
+    {
+        if (area <= 0f) return;
+        set = Mathf.Max(set, hoisted);
+        air = Mathf.Max(air, apparent.magnitude);
+        boom = boomAt;
+        sheetLoad = Mathf.Max(sheetLoad, push.magnitude / (SheetFull * area));
+        if (hoisted <= SailHeard.LeastSet) return;
+        angles += Mathf.Min(attack, FullAngle) * area;
+        flying += area;
+        angle = angles / flying;
     }
 }

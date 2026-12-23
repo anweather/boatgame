@@ -131,18 +131,20 @@ public class SeaByEarSound : MonoBehaviour
             going = turning = Vector3.zero;
             ears.hull.Forget();
             bool afloat = near.Hull != null && near.Hull.Water.Loaded && near.Body != null;
-            felt.Shape(near.design, afloat ? -near.Hull.Water.Afloat(near.Body.mass) : -0.5f * near.design.depth);
+            felt.Shape(near.design.awash, near.design.length, near.design.beam, near.design.mastForward, afloat ? -near.Hull.Water.Afloat(near.Body.mass) : -0.5f * near.design.depth);
         }
         float k = 1f - Mathf.Exp(-dt / 0.1f);
         going = Vector3.Lerp(going, (t.position - boatWas) / dt, k);
         turning = Vector3.Lerp(turning, Turned(turnedWas, t.rotation) / dt, k);
         boatWas = t.position;
         turnedWas = t.rotation;
-        felt.Water(sea, t.localToWorldMatrix, t.position, going, turning);
+        felt.Water(sea.SampleMany, t.localToWorldMatrix, t.position, going, turning);
         var sky = theSky.InScene;
         float coming = sky != null && sky.GustWarning ? sky.GustComing : 0f;
         float strain = coming > 0f ? Mathf.Max(near.Rig.MastStrain, Mathf.Lerp(StrainSign.MastCreakFrom, StrainSign.MastCreakFull, coming)) : near.Rig.MastStrain;
-        felt.Rig(near.Step?.Sails, near.Rig.MastBroken, strain, near.Rudder != null ? near.Rudder.angle : 0f);
+        felt.Rig(near.Rig.MastBroken, strain, StrainSign.MastCreak(strain), near.Rudder != null ? near.Rudder.angle : 0f);
+        if (near.Step != null)
+            foreach (var s in near.Step.Sails) felt.Cloth(s.area, s.set, s.ApparentWind, s.Boom, s.Force, s.AngleOfAttack);
         if (near.Afloat.Slam > 0.8f && GameClock.Time - lastSlam > 0.6f)
         {
             lastSlam = GameClock.Time;

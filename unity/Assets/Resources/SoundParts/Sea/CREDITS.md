@@ -14,12 +14,13 @@ cut from the recordings named under it by `python3 tools/sound/takes.py` from `d
 
 ## gale
 
+- "AMBIENCE_BalticSea_autumn_strongWind_distantWaves_IrmH23" by Irmsch, https://freesound.org/s/750575/ (CC0 1.0)
 - "Pacific Ocean Chile with strong wind.mp3" by ibrizie, https://freesound.org/s/621161/ (CC0 1.0)
-- "Waves and Strong Wind at Night - Rémire-Montjoly, French Guiana" by felix.blume, https://freesound.org/s/868990/ (CC0 1.0)
 
 ## storm
 
 - "Waves and Strong Wind at Night - Rémire-Montjoly, French Guiana" by felix.blume, https://freesound.org/s/868990/ (CC0 1.0)
+- "Close waves breaking on the shore" by apintofmild, https://freesound.org/s/866069/ (CC0 1.0)
 
 ## ears
 
@@ -27,12 +28,12 @@ cut from the recordings named under it by `python3 tools/sound/takes.py` from `d
 
 ## rigging
 
-- "Strong Wind" by decembered, https://freesound.org/s/509560/ (CC0 1.0)
-- "Storm_Boelo_Heavy_Wind_Gusts_Whistling_5" by SignatureSoundsOrg, https://freesound.org/s/875997/ (CC0 1.0)
+- "Nfld wind int moans 09.flac" by TRP, https://freesound.org/s/575272/ (CC0 1.0)
+- "wind_howl2_mono.wav" by swiftoid, https://freesound.org/s/117610/ (CC0 1.0)
 
 ## tops
 
-- "Very High Winds." by mudflea2, https://freesound.org/s/754911/ (CC0 1.0)
+- "AMBIENCE_BalticSea_autumn_strongWind_distantWaves_IrmH23" by Irmsch, https://freesound.org/s/750575/ (CC0 1.0)
 
 ## chuckle
 
@@ -40,6 +41,7 @@ cut from the recordings named under it by `python3 tools/sound/takes.py` from `d
 
 ## wash
 
+- "Sailboat Sailing Interior 2" by AugustSandberg, https://freesound.org/s/252670/ (CC0 1.0)
 - "waves lap at small boat hull motorboat +distant birds.flac" by kyles, https://freesound.org/s/637980/ (CC0 1.0)
 
 ## hiss
@@ -48,8 +50,8 @@ cut from the recordings named under it by `python3 tools/sound/takes.py` from `d
 
 ## below
 
-- "Lovis ship sailboat below deck tight hallway water sloshing around and strong wood and metal creaks next to mast bottom.flac" by kyles, https://freesound.org/s/450256/ (CC0 1.0)
 - "Sailboat Sailing Interior 2" by AugustSandberg, https://freesound.org/s/252670/ (CC0 1.0)
+- "Moored sailboat interior in strong breeze" by AugustSandberg, https://freesound.org/s/265553/ (CC0 1.0)
 
 ## flutter
 
@@ -59,6 +61,8 @@ cut from the recordings named under it by `python3 tools/sound/takes.py` from `d
 ## lap
 
 - "waves lap at small boat hull motorboat +distant birds.flac" by kyles, https://freesound.org/s/637980/ (CC0 1.0)
+- "Sailboat Sailing Interior 2" by AugustSandberg, https://freesound.org/s/252670/ (CC0 1.0)
+- "boat knocks fiberglass water laps on hull.flac" by kyles, https://freesound.org/s/637206/ (CC0 1.0)
 
 ## slap
 
@@ -72,20 +76,23 @@ cut from the recordings named under it by `python3 tools/sound/takes.py` from `d
 ## suck
 
 - "pope sailing wake.wav" by bruno.auzet, https://freesound.org/s/570926/ (CC0 1.0)
-- "waves lap at small boat hull motorboat +distant birds.flac" by kyles, https://freesound.org/s/637980/ (CC0 1.0)
+- "Sailboat-Cockpit_w_drain_gurgling.wav" by 4billboards, https://freesound.org/s/512129/ (CC0 1.0)
+- "Sailboat Sailing Interior 2" by AugustSandberg, https://freesound.org/s/252670/ (CC0 1.0)
 
 ## drip
 
-- "waves lap at small boat hull motorboat +distant birds.flac" by kyles, https://freesound.org/s/637980/ (CC0 1.0)
+- "Water drops drip" by Squidems, https://freesound.org/s/709949/ (CC0 1.0)
 
 ## groan
 
 - "hanging3.wav" by jameswrowles, https://freesound.org/s/274799/ (CC0 1.0)
 - "rope leathery creaking.wav" by vestibule-door, https://freesound.org/s/664929/ (CC0 1.0)
+- "Mooring Rope.wav" by Rmutt, https://freesound.org/s/145721/ (CC0 1.0)
 
 ## knock
 
-- "Wood_Log_Hit_Concrete_03" by LamaMakesMusic, https://freesound.org/s/828612/ (CC0 1.0)
+- "Wood logs - woodshed" by Vrymaa, https://freesound.org/s/734628/ (CC0 1.0)
+- "Throwing logs" by zeteny_zpx, https://freesound.org/s/575904/ (CC0 1.0)
 
 ## mast
 
@@ -94,7 +101,7 @@ cut from the recordings named under it by `python3 tools/sound/takes.py` from `d
 
 ## block
 
-- "26.07.04- Creaky Playground Swing - Rope Friction 2" by Valerie-Vivegnis, https://freesound.org/s/862996/ (CC0 1.0)
+- "Wood Creaking.wav" by laft2k, https://freesound.org/s/397620/ (CC0 1.0)
 
 ## frame
 
@@ -104,6 +111,7 @@ cut from the recordings named under it by `python3 tools/sound/takes.py` from `d
 ## crack
 
 - "RAH_Flapping_Fabric_3.flac" by _earthbound_, https://freesound.org/s/57280/ (CC0 1.0)
+- "TarpintheWindGonzalez" by ag1160505, https://freesound.org/s/853728/ (CC0 1.0)
 
 ## fill
 
@@ -111,4 +119,5 @@ cut from the recordings named under it by `python3 tools/sound/takes.py` from `d
 
 ## crest
 
-- "Waves and Strong Wind at Night - Rémire-Montjoly, French Guiana" by felix.blume, https://freesound.org/s/868990/ (CC0 1.0)
+- "Close waves breaking on the shore" by apintofmild, https://freesound.org/s/866069/ (CC0 1.0)
+- "161230-OXLAEY-Waves-Near-Far.wav" by Oxlaey, https://freesound.org/s/371940/ (CC0 1.0)

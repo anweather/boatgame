@@ -20,7 +20,7 @@ public sealed class SailHeard
         bool flying = rigged && set > LeastSet && air > LeastAir;
         float lift = flying ? Lift(angle) : 0f, blows = Mathf.Clamp01(air / FullAir);
         lifted = Mathf.Lerp(lifted, lift, 1f - Mathf.Exp(-dt / 0.12f));
-        Flutter = flying ? Mathf.Clamp01(1.25f * Mathf.Pow(lifted, 1.2f) * Mathf.Pow(blows, 0.85f) * set) : 0f;
+        Flutter = flying ? Mathf.Clamp01(1.7f * Mathf.Pow(lifted, 1.2f) * Mathf.Pow(blows, 0.85f) * set) : 0f;
         FlutterPitch = 0.8f + 0.45f * blows;
         if (!flying)
         {
