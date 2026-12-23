@@ -20,6 +20,7 @@ public static class CommandLine
         new("-aboard", "land", "off"),
         new("-afterglow", "sky", "off: the sky and clouds after sunset as before (a number after it: its share, 1 when none)", "#1518"),
         new("-all-looks", "world", "off: each new look of the sky and the sea by its own switch (on, every one of them at the strength it was judged at, but for one given its own switch and number)"),
+        new("-animals-ashore", "life", "off: nothing on an ordinary island moves but its leaves, the sea birds and the people"),
         new("-all-new", "world", "off: each new part by its own switch (on, every one of them and -all-looks, as if each had been typed: AllNew)"),
         new("-beach", "sea", "off: the sand, the shallows and the wash as before (a number after it: the strength from 0 to 1, 1 when none)"),
         new("-beach-fire", "land", "off: no fire can be made on a beach", "#1662"),

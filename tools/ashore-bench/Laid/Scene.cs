@@ -126,9 +126,11 @@ public static class Scene
 
         var eyes = new Eyes(plan, growth, island, stands);
         var seen = new List<string>();
+        var animals = view.animals != null ? new Animals(plan, island, seed, view, eyes) : null;
         foreach (var name in asked)
+        for (int frame = 0; frame < view.film; frame++)
         {
-            var (eye, at) = eyes.Of(name);
+            var (eye, at) = animals != null ? animals.Eye(name, frame) : eyes.Of(name);
             string id = "eye" + seen.Count;
             var forward = (at - eye).normalized;
             float half = Mathf.Atan(Mathf.Tan(view.fov * 0.5f * Mathf.Deg2Rad) * Mathf.Sqrt(1f + view.aspect * view.aspect));
@@ -183,7 +185,8 @@ public static class Scene
             Bytes.Write(Path.Combine(folder, id + "-grass.bin"), blades);
             Bytes.Write(Path.Combine(folder, id + "-grass-tris.bin"), patch.tris);
             int sea = Sea(folder, id, plan, eye);
-            seen.Add($"{{\"name\":\"{name}\",\"id\":\"{id}\",\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"grass\":{patch.tris.Length},\"sea\":{sea},\"triangles\":{N(triangles)},\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"drawn\":[{string.Join(",", drawn)}]}}");
+            int ashore = animals?.Write(folder, id, eye, at) ?? 0;
+            seen.Add($"{{\"name\":\"{(view.film > 1 ? $"{name}-{frame:000}" : name)}\",\"id\":\"{id}\",\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"grass\":{patch.tris.Length},\"sea\":{sea},\"ashore\":{ashore},\"said\":\"{animals?.said}\",\"triangles\":{N(triangles)},\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"drawn\":[{string.Join(",", drawn)}]}}");
         }
         Field("biome", $"\"{ground.shape.recipe.biome.id}\"");
         Field("made", made.ToString("0.0", Inv));

@@ -7,7 +7,7 @@ public sealed class HomesLand : IMadeGround, ILaidLand, IWorkedLand
 {
     public static bool On = CommandLine.Has(IslandHomes.Asked);
 
-    public const float BareCell = 0.5f, Around = 1.1f, WayOff = 0.45f, WorkedPast = 14f, TexelLeast = 0.25f, MapPast = 4f, WayWorn = 0.8f;
+    public const float BareCell = 0.5f, Around = 1.1f, WayOff = 0.45f, WorkedPast = 14f, TexelLeast = 0.25f, MapPast = 4f, WayWorn = 0.8f, WellWide = 1.1f;
     public const int MapMost = 1000;
 
     public readonly MadeGround ground;
@@ -82,6 +82,9 @@ public sealed class HomesLand : IMadeGround, ILaidLand, IWorkedLand
         }
         foreach (var laid in places)
         {
+            foreach (var h in laid.houses)
+                for (float k = -0.5f; k <= 0.51f; k += 0.25f) planted.built.Add(new PlantedIsland.Round { at = h.at + h.Across * (k * h.lot.wide) + corner, reach = h.lot.deep * 0.5f });
+            planted.built.Add(new PlantedIsland.Round { at = laid.well + corner, reach = WellWide });
             foreach (var h in laid.houses) Round(h.at, new Vector2(h.lot.wide, h.lot.deep).magnitude * 0.5f + Around);
             foreach (var s in laid.spots) Round(s.at, s.reach + 0.5f);
             Round(laid.well, 2.4f);
@@ -90,6 +93,7 @@ public sealed class HomesLand : IMadeGround, ILaidLand, IWorkedLand
             foreach (var (line, wide) in laid.yards) Line(line, wide);
             Line(laid.road, WayWorn + WayOff);
         }
+        if (planted.trodden.Count > 0) planted.landing ??= planted.trodden[0][0];
         var runs = new List<List<Vector2>>();
         foreach (var run in planted.trodden)
         {

@@ -31,7 +31,7 @@ export function options(args) {
   for (let s = value('set'); s; s = value('set')) sets[s.split('=')[0]] = s.split('=')[1].split(',').map(Number);
   const o = {
     eyes: value('eyes', 'landing,in100,wood,top,far').split(','), size: value('size', '960x540').split('x').map(Number), fov: Number(value('fov', 60)), hour: value('hour', '10'), weather: value('weather', 'humidity=0.45'),
-    wind: Number(value('wind', 5)), clock: Number(value('clock', 30)), name: value('name'), plants: flag('plants'), keep: flag('keep'), sets,
+    wind: Number(value('wind', 5)), clock: Number(value('clock', 30)), name: value('name'), plants: flag('plants'), animals: value('animals'), film: value('film'), crew: value('crew'), keep: flag('keep'), sets,
   };
   if (o.size.length !== 2 || o.size.some((v) => !(v > 0))) throw new Error('--size is <width>x<height>');
   if (!(o.fov > 0 && o.fov < 170)) throw new Error('--fov is in degrees');

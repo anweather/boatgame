@@ -23,6 +23,10 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
 - **Drawn both sides:** `ReefShape` gives a table coral's plate one face a triangle; `Reef.shader` (`Cull Off`) draws both.
 - **A bird's bounds** (`BirdShape`) are a 1.4 m box, wider than the mesh at rest: the wings flap well outside it, and a
   bird must not be culled mid-beat.
+- **The animals ashore (#246):** `AshoreShapes.Put(body, pose, eye)` writes one animal (`AshorePose`) into `AshoreBody`, the one mesh
+  they all share: 200 to 660 triangles within 22 m (a firefly 8), about two thirds past it. Colours in linear light, alpha how much it shines (`Ashore.shader`, `_Shines`).
+  Birds and small animals are drawn 1.2 to 2 times life size, as the sea birds are 1.7. A stride is one turn of the feet over
+  `StrideOf` metres: hand it metres walked, or the feet slide.
 - **The plant kit (F60):** `PlantRecipe` (a flora kind's crown, trunk, branching, leaf, habit,
   height range, zone and band; `PlantShape`, one variation of it), `PlantKit` (the 35 recipes and `Make(kind, variation)`:
   young, old, flowering, wind-combed), `FloraZones.At(plan, xz)` (the flora zone of a place, from the island's plan alone)

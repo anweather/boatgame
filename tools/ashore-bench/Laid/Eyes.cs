@@ -21,7 +21,7 @@ public sealed class Eyes
         this.stands = stands;
     }
 
-    float Ground(Vector2 p) => BeachPlants.GroundAt(island.heights, island.n, island.step, plan.half, p);
+    public float Ground(Vector2 p) => BeachPlants.GroundAt(island.heights, island.n, island.step, plan.half, p);
 
     (Vector3, Vector3) Standing(Vector2 p, Vector2 toward, float up = Up, float look = 0f)
     {
@@ -80,7 +80,7 @@ public sealed class Eyes
 
     public const float Room = 1.6f;
 
-    bool Free(Vector2 p, float room)
+    public bool Free(Vector2 p, float room)
     {
         if (about == null) Things();
         int x = Mathf.FloorToInt(p.x / 4f), y = Mathf.FloorToInt(p.y / 4f);
@@ -90,7 +90,7 @@ public sealed class Eyes
         return true;
     }
 
-    float Steep(Vector2 p) => new Vector2(Ground(p + new Vector2(2f, 0f)) - Ground(p - new Vector2(2f, 0f)), Ground(p + new Vector2(0f, 2f)) - Ground(p - new Vector2(0f, 2f))).magnitude / 4f;
+    public float Steep(Vector2 p) => new Vector2(Ground(p + new Vector2(2f, 0f)) - Ground(p - new Vector2(2f, 0f)), Ground(p + new Vector2(0f, 2f)) - Ground(p - new Vector2(0f, 2f))).magnitude / 4f;
 
     Vector2 Clear(Vector2 p, Vector2 way)
     {

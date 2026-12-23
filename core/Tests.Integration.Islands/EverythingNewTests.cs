@@ -131,7 +131,38 @@ public class EverythingNewTests
         TestContext.Out.WriteLine($"{homes.places[0].home.name}: {cliffs?.holes ?? 0} holes, {pieces?.Count ?? 0} plants, {pieces?.Count(p => homes.Bare(p.Local)) ?? 0} on the homes' ground");
         Assert.IsNotNull(plan.VillageGround.trodden, "the ground tells nothing");
         LightUnderfoot(island, homes.places[0].home.name);
+        AnimalsKeepOut(island, homes);
         if (pieces != null) Assert.IsEmpty(pieces.Where(p => p.stem > 0f && homes.Bare(p.Local)).Select(p => $"a {p.kind} at {p.at}"));
+    }
+
+    static void AnimalsKeepOut(RaisedIsland island, HomesLand homes)
+    {
+        var plan = island.plan;
+        var g = island.Of<IslandPlantsStep.Made>();
+        if (g.tall == null) return;
+        var ground = new AshoreGround(plan.planted, plan.made, island.heights, island.n, island.step, plan.half, plan.radius, g.tall, g.solid, island.Of<BrokenCliffsStep.Made>().rock);
+        var life = new AshoreLife(ground, 50f, p => 4f * p.high, null, null);
+        int stood = 0;
+        var inside = new List<string>();
+        for (float hour = 0.5f; hour < 24f; hour += 1f)
+        {
+            var now = new AshoreNow { clock = hour * 50.0, hour = hour, hourSeconds = 50f, wind = Vector2.right };
+            foreach (var herd in life.herds)
+                for (int k = 0; k < herd.count; k++)
+                {
+                    var pose = herd.Pose(k, now);
+                    var at = new Vector2(pose.at.x, pose.at.z);
+                    if (pose.gone || pose.at.y > ground.Height(at) + 1.5f) continue;
+                    stood++;
+                    foreach (var h in homes.places.SelectMany(l => l.houses))
+                    {
+                        var off = at - h.at - homes.corner;
+                        if (Mathf.Abs(Vector2.Dot(off, h.Across)) < h.lot.wide * 0.5f && Mathf.Abs(Vector2.Dot(off, h.front)) < h.lot.deep * 0.5f) inside.Add($"a {herd.kind} in {h.lot.called} at {hour}");
+                    }
+                }
+        }
+        TestContext.Out.WriteLine($"{string.Join(", ", life.herds.Select(h => $"{h.count} {h.kind}"))}; {stood} stands looked at, {inside.Count} in a house");
+        Assert.IsEmpty(inside);
     }
 
     static void LightUnderfoot(RaisedIsland island, string name)

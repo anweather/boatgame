@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What the planting is told of an ordinary island (#202) besides its ground: its kind, its seed, the side the weather comes from, the lines nothing stands on (its ways and the trail from its landing, each with its half width and more), the rounds kept clear (its landings, its sites, the trail's view), and how high it stands. The island maker's side fills it (IslandPlantsInPlay); none on an island means none of this is planted.
+// What the planting is told of an ordinary island (#202) besides its ground: its kind, its seed, the side the weather comes from, the houses and wells built on it, the lines nothing stands on (its ways and the trail from its landing, each with its half width and more), the rounds kept clear (its landings, its sites, the trail's view), and how high it stands. The island maker's side fills it (IslandPlantsInPlay); none on an island means none of this is planted.
 public sealed class PlantedIsland
 {
     public struct Line
@@ -22,7 +22,8 @@ public sealed class PlantedIsland
     public int seed;
     public Vector2 weatherFrom = Vector2.up;
     public float peak = 1f;
-    public Vector2? view;
+    public Vector2? view, landing;
+    public readonly List<Round> built = new();
     public readonly List<Line> lines = new();
     public readonly List<Round> rounds = new();
     public readonly List<List<Vector2>> trodden = new();

@@ -13,6 +13,7 @@
     <BoatModule Include="paths" />
     <BoatModule Include="kit" />
     <BoatModule Include="ice" />
+    <BoatModule Include="life" />
     <BoatModule Include="planfaces" />
     <BoatModule Include="chart" />
     <BoatModule Include="asks" />
