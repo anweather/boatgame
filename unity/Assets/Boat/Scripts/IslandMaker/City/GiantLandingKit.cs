@@ -385,7 +385,6 @@ public static class GiantLandingKit
         {
             GiantGrowth.Woven(g, (u, v) => Side(side, u, v), 80, 30, 0.04f, CityLooks.OldWeed, CityLooks.DriedWeed, within: new Vector3(cx, 0.5f, 6f));
             GiantGrowth.Net(g, (u, v) => Side(side, 0.05f + 0.9f * u, 0.42f + 0.56f * v) + new Vector3(side * 0.16f, 0.12f, 0f), 20, 6, 0.022f);
-            for (int k = 0; k < 9; k++) GiantGrowth.ScaleOn(g, (u, v) => Side(side, side < 0f ? 1f - v : v, u), 0.2f + 0.6f * U(k, 1, 8831), 0.08f + 0.8f * U(k, 2 + (int)side, 8831), 0.2f, 0.07f, 0.06f, k % 3 == 0 ? CityLooks.OldScale : GiantGrowth.WornScale, CityLooks.HideDark);
         }
         GiantGrowth.Woven(g, (u, v) => { float t = Mathf.Lerp(0.002f, 0.998f, u), x = -0.42f + 0.84f * v; return Side(Mathf.Sign(x), t, Mathf.Abs(x) / (cx - 0.15f)) + new Vector3(0f, 0.05f, 0f); }, 60, 4, 0.02f);
         g.shown = GrownShown.Plain;

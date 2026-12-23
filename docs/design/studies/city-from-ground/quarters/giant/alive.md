@@ -37,7 +37,7 @@ water and pour through it.
 
 Every 14th breath (six minutes), from the blowhole, its nostril; 15 m high for 5 s. **Its sign, 16 s before (D2):** the back rises a third higher than it
 should and stays there. In the last 6 s the water in the well sinks 0.7 m, and in the last 5 the garlands and cloths lean in toward the well.
-Whoever is under the guard has time to walk out. The guard of scales throws the water outward and it runs back into the well.
+Whoever is under the guard has time to walk out. It goes up through the open middle of the guard and falls round the well.
 It wets; it harms nobody.
 
 ## The eye

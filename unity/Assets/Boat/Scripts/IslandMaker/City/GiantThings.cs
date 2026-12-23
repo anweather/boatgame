@@ -156,7 +156,7 @@ public sealed class GiantThings
         float s = big ? 1.7f : 1f, y = big ? 0.72f : 0.5f;
         var at = V(0f, y, z);
         foreach (var (dx, dz) in new[] { (-0.34f, -0.28f), (0.34f, -0.28f), (-0.34f, 0.28f), (0.34f, 0.28f) }) CapGrowth.Boulder(g, V(dx * s, 0.02f, z + dz * s), V(0.07f, 0.05f, 0.07f) * s, 0f, 2, CityLooks.Slate);
-        foreach (bool turned in new[] { false, true }) g.Sheet(14, 3, (i, j) => V(Mathf.Cos(Round * i / 14f), 0f, Mathf.Sin(Round * i / 14f) * 0.8f) * (0.5f * s * (1f - j / 3f)) + V(0f, 0.09f + (j == 0 ? 0.06f : 0f), z), (_, j) => j == 0 ? CityLooks.ScaleInner : j == 2 ? CityLooks.OldScale : CityLooks.ScaleEdge, true, turned);
+        g.Sheet(14, 3, (i, j) => V(Mathf.Cos(Round * i / 14f), 0f, Mathf.Sin(Round * i / 14f) * 0.8f) * (0.5f * s * (1f - j / 3f)) + V(0f, 0.09f + (j == 0 ? 0.06f : 0f), z), (_, j) => j == 0 ? CityLooks.ScaleInner : j == 2 ? CityLooks.OldScale : CityLooks.ScaleEdge, true);
         Lathe(at, CityLooks.OldScale, 12, (0.1f * s, -0.02f), (0.24f * s, 0.04f), (0.32f * s, 0.17f * s), (0.29f * s, 0.17f * s), (0.2f * s, 0.07f * s));
         for (int k = 0; k < 9; k++) CapGrowth.Puffball(g, at + V(Mathf.Cos(2.4f * k) * 0.075f * s * Mathf.Sqrt(k), 0.08f * s + 0.012f * (k % 3), Mathf.Sin(2.4f * k) * 0.075f * s * Mathf.Sqrt(k)), 0.055f * s, k, k % 3 == 2 ? CityLooks.Soot : CityLooks.RedBoard);
         for (int k = 0; k < 4; k++) g.Sheet(5, 3, (i, j) => at + V(Mathf.Cos(1.6f * k) * 0.09f * s + Mathf.Cos(Round * i / 5f) * 0.035f * s * (1f - j / 3f), (0.11f + 0.05f * j + 0.015f * k * j) * s, Mathf.Sin(1.6f * k) * 0.09f * s + Mathf.Sin(Round * i / 5f) * 0.035f * s * (1f - j / 3f)), (_, j) => j == 0 ? CityLooks.RedBoard : CityLooks.OchreBoard, true);
@@ -274,7 +274,7 @@ public sealed class GiantThings
 
     public void Mat(float x, float z, float reach, string look, string other)
     {
-        foreach (bool turned in new[] { false, true }) g.Sheet(20, 5, (i, j) => V(x + Mathf.Cos(Round * i / 20f) * reach * (1f - j / 5f), GiantLandingKit.FloorTop + 0.03f, z + Mathf.Sin(Round * i / 20f) * reach * 0.86f * (1f - j / 5f)), (_, j) => j % 2 == 0 ? look : other, true, turned);
+        g.Sheet(20, 5, (i, j) => V(x + Mathf.Cos(Round * i / 20f) * reach * (1f - j / 5f), GiantLandingKit.FloorTop + 0.03f, z + Mathf.Sin(Round * i / 20f) * reach * 0.86f * (1f - j / 5f)), (_, j) => j % 2 == 0 ? look : other, true);
     }
 
     public void Work(GiantWork work)
