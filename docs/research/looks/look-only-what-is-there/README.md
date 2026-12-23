@@ -72,6 +72,8 @@ Not proved here: that Unity's Metal player makes the shader ready for a draw cut
 
 ## The variants a build holds
 
+Since changed (2026-12-23, `../look-clouds-compile-fast/README.md`): a player's build leaves out the single looks, and the rays are a pass of their own.
+
 Counted from the shaders' keyword lines (`cost.mjs variants`), a graphics interface, before to now:
 
 | pass | before | now |
