@@ -65,6 +65,7 @@ const programs = [
   ['resolve', 'CloudPass.shader', 1],
   ['fields', 'CloudPass.shader', 5],
   ['wander', 'CloudPass.shader', 6],
+  ['line', 'CloudPass.shader', 3],
 ];
 
 function compile(t, reuse = false) {
@@ -94,12 +95,12 @@ function compile(t, reuse = false) {
 }
 
 function inputs(t, view) {
-  const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${view.weather ? `-${view.weather}` : ''}${view.looks ? `-${view.looks}` : ''}`;
+  const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${view.weather ? `-${view.weather}` : ''}${view.looks ? `-${view.looks}` : ''}${view.month ? `-m${view.month}` : ''}`;
   const folder = join(build, 'inputs', key);
   if (!existsSync(join(folder, 'inputs.json'))) {
     const dll = join(build, 'skyinputs', 'skyinputs.dll');
     if (!existsSync(dll)) run(t.dotnet, ['build', join(here, 'Inputs'), '-c', 'Release', '-o', join(build, 'skyinputs')], t.env);
-    run(t.dotnet, [dll, folder, view.seed, view.world, view.hour, view.x, view.z, view.eye, view.weather, view.looks], t.env);
+    run(t.dotnet, [dll, folder, view.seed, view.world, view.hour, view.x, view.z, view.eye, view.weather, view.looks, view.month], t.env);
   }
   return folder;
 }
@@ -168,6 +169,31 @@ class Sequence {
 }
 
 const turns = [[0, 0], [1, 1], [1, 0], [0, 1]];
+const hazeWays = 256, hazeOverTheLine = 0.003, hazeLooks = 4, earthRadius = 6371000;
+
+function farHazeRing(t, made, folder, reflects, globals) {
+  const seq = new Sequence(join(build, 'line'));
+  seq.known = new Set(Object.keys(made.textures));
+  for (const [name, tex] of Object.entries(made.textures)) seq.texture(name, { ...tex, path: join(folder, tex.file) });
+  const black = { dims: 2, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data: new Float32Array(4) };
+  seq.texture('black', black);
+  seq.texture('black3d', { ...black, dims: 3 });
+  if (!seq.known.has('_SkyTable')) {
+    const [w, h] = globals._SkyTableSize ?? [192, 108];
+    seq.target('_SkyTable', w, h);
+    seq.pass('table', reflects.table, { vert: 'camera.vert.spv', globals, push: cameraPush(camera({ yaw: 0, pitch: 0, fov: 60, width: w, height: h })), outputs: ['_SkyTable'], images: {} });
+    seq.known.add('_SkyTable');
+  }
+  seq.target('ring', hazeWays, 1);
+  seq.pass('line', reflects.line, {
+    vert: 'line.vert.spv', globals: { ...globals, _CloudStepScale: 1, _HazeLine: [hazeWays, hazeOverTheLine, hazeLooks, 0], _HazeGrey: globals._HorizonColor },
+    outputs: ['ring'], images: {},
+  });
+  seq.lines.push('save ring ring.f32');
+  seq.run(t);
+  return [...seq.read('ring.f32')];
+}
+
 const cloudScale = 0.5, cloudBlend = 0.15, raysBlend = 0.03, quarterRays = 2.5;
 
 function parseSets(list) {
@@ -184,7 +210,7 @@ export function draw(args) {
   const [width, height] = arg(args, 'size', '1280x720').split('x').map(Number);
   const view = {
     seed: arg(args, 'seed', '1'), world: arg(args, 'world', '2400'), hour: arg(args, 'hour', '12'),
-    x: arg(args, 'x', '0'), z: arg(args, 'z', '0'), eye: arg(args, 'eye', '1.7'), weather: arg(args, 'weather', ''), looks: arg(args, 'looks', ''),
+    x: arg(args, 'x', '0'), z: arg(args, 'z', '0'), eye: arg(args, 'eye', '1.7'), weather: arg(args, 'weather', ''), looks: arg(args, 'looks', ''), month: arg(args, 'month', ''),
     yaw: arg(args, 'yaw', '0'), pitch: Number(arg(args, 'pitch', '10')), fov: Number(arg(args, 'fov', '60')),
   };
   const frames = Number(arg(args, 'frames', '48'));
@@ -214,6 +240,9 @@ export function draw(args) {
   } else if (view.yaw === 'sun') {
     const [sx, , sz] = made.globals._TrueSun;
     view.yaw = (Math.atan2(sx, sz) * 180) / Math.PI;
+  } else if (/^moon/.test(view.yaw)) {
+    const [mx, , mz] = made.globals._MoonDir;
+    view.yaw = (Math.atan2(mx, mz) * 180) / Math.PI + Number(view.yaw.slice(4) || 0);
   } else view.yaw = Number(view.yaw);
   report.camera = fromDump ? 'the dump\'s' : 'given';
   const cam = camera({ yaw: view.yaw, pitch: view.pitch, fov: view.fov, width, height });
@@ -231,6 +260,10 @@ export function draw(args) {
       seq.pass(pass, reflects[pass], { vert: `${pass}.vert.spv`, globals: g({}), outputs: [name], images: {} });
       seq.known.add(name);
     }
+  if (!fromDump && !args.includes('--flat-haze')) {
+    base._FarHaze = farHazeRing(t, made, folder, reflects, g({}));
+    base.unity_FogColor = [0, 1, 2, 3].map((c) => base._FarHaze.reduce((sum, v, i) => sum + (i % 4 === c ? v : 0), 0) / hazeWays);
+  }
 
   if (!made.textures._SkyTable) {
     const [tw, th] = base._SkyTableSize ?? [192, 108];
@@ -333,8 +366,8 @@ export function compare(args) {
 }
 
 const usage = `usage:
-  node tools/sky-bench/bench.mjs draw --out <file.png> [--hour 12] [--yaw 0|sun] [--pitch 10] [--fov 60] [--size 1280x720]
-       [--seed 1] [--world 2400] [--x 0] [--z 0] [--eye 1.7] [--weather humidity=0.5,overcast=0.6] [--looks cloud-fluff,afterglow] [--set _Name=a,b,c ...] [--inputs <a dump's folder>]
+  node tools/sky-bench/bench.mjs draw --out <file.png> [--hour 12] [--yaw 0|sun|moon|moon+90] [--pitch 10] [--fov 60] [--size 1280x720]
+       [--seed 1] [--world 2400] [--x 0] [--z 0] [--eye 1.7] [--weather humidity=0.5,overcast=0.6] [--month 0.1] [--looks cloud-fluff,afterglow] [--set _Name=a,b,c ...] [--inputs <a dump's folder>]
        [--frames 48] [--direct] [--compiled] [--run <folder's name>] [--mask]   (--compiled takes the shaders as last compiled; --run lets several draw at once; --mask writes how much of the view the clouds hide beside it)
   node tools/sky-bench/bench.mjs names   (the globals and textures the passes read, for the dumper)
   node tools/sky-bench/bench.mjs compare <ours.png> <golden.jpg> <out folder> [--name <view>] [--horizon <share from the top>]`;

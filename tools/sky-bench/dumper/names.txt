@@ -36,9 +36,12 @@ global _FlashColor vec4 1
 global _FlashPlace vec4 1
 global _FogLook vec4 1
 global _GreenFlash vec4 1
+global _HazeGrey vec4 1
+global _HazeLine vec4 1
 global _HorizonColor vec3 1
 global _MoonDir vec4 1
 global _MoonLight vec3 1
+global _MoonSilver float 1
 global _MoonSmall vec4 1
 global _Night vec4 1
 global _NightGlow vec3 1
@@ -76,7 +79,9 @@ global _TrueSun vec3 1
 global _WorldShape vec4 1
 global _WorldSpaceCameraPos vec3 1
 global unity_FogColor vec4 1
+global unity_MatrixInvV mat4 1
 global unity_MatrixInvVP mat4 1
+global unity_MatrixP mat4 1
 global unity_MatrixVP mat4 1
 texture _AtmoMulti 2d
 texture _AtmoTransmittance 2d
