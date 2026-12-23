@@ -779,13 +779,13 @@ public sealed class HomeVillageWorks
         if (storm.Fallen <= 0f) return;
         var r = New("what the wind left");
         var g = new Grown(r);
-        const int many = 34;
+        const int many = 96;
         for (int k = 0; k < many; k++)
         {
             if (!storm.Gone(HomeStorm.Litter, k, many)) continue;
-            float u = Mathf.Lerp(-24f, 24f, U(k, 8601)), v = Mathf.Lerp(-10f, 31f, U(k, 8603));
+            float wide = k % 2 == 0 ? 11f : 24f, u = Mathf.Lerp(-wide, wide, U(k, 8601)), v = Mathf.Lerp(k % 2 == 0 ? -4f : -10f, 31f, U(k, 8603));
             if (Mathf.Abs(u) < 0.6f || new Vector2(u, v).magnitude < 1.6f || plan.huts.Exists(h => h.Outside(site.At(u, v)) < 0.8f)) continue;
-            Frond(r, g, (t, w) => G(u + HomeParts.Way(360f * U(k, 8605)).x * t * 2.6f + HomeParts.Way(360f * U(k, 8605) + 90f).x * w, v + HomeParts.Way(360f * U(k, 8605)).z * t * 2.6f + HomeParts.Way(360f * U(k, 8605) + 90f).z * w, 0.07f + 0.1f * Mathf.Abs(w)), k);
+            Frond(r, g, (t, w) => G(u + HomeParts.Way(360f * U(k, 8605)).x * t * 2.9f + HomeParts.Way(360f * U(k, 8605) + 90f).x * w * 1.3f, v + HomeParts.Way(360f * U(k, 8605)).z * t * 2.9f + HomeParts.Way(360f * U(k, 8605) + 90f).z * w * 1.3f, 0.07f + 0.1f * Mathf.Abs(w)), k);
         }
         for (int k = 0; k < 46; k++)
         {
@@ -810,7 +810,7 @@ public sealed class HomeVillageWorks
             foreach (float e in new[] { -1f, 1f })
             {
                 float t = 0.1f + 0.08f * k, wide = 0.62f * Mathf.Sin(Mathf.PI * Mathf.Pow(t, 0.8f)) + 0.08f;
-                Vector3 a = on(t, 0f), b = on(t + 0.055f, 0f), tip = on(Mathf.Min(1f, t + 0.13f), e * wide);
+                Vector3 a = on(t, 0f), b = on(t + 0.078f, 0f), tip = on(Mathf.Min(1.05f, t + 0.17f), e * wide);
                 HomeParts.Face(g.Of(look), a, b, tip, Vector3.up);
             }
     }

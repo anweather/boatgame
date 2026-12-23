@@ -71,6 +71,22 @@
    "shade": 0.5,
    "sea": "0.05,0.12,0.16,0.01,0.03,0.07,3.4",
    "wind": "-5.5,1.5"
+  },
+  "storm-near": {
+   "sun": "38,140",
+   "sun-strength": 0.32,
+   "sun-colour": "0.92,0.95,1",
+   "behind": "0.45,0.49,0.52",
+   "zenith": "0.16,0.19,0.24",
+   "haze": 1500,
+   "sky": "0.46,0.51,0.57",
+   "side": "0.40,0.43,0.46",
+   "ground": "0.23,0.22,0.21",
+   "shade": 0.5,
+   "lit": 1.4,
+   "lamps": 6,
+   "sea": "0.30,0.46,0.46,0.08,0.19,0.24,3.4",
+   "wind": "-5.5,1.5"
   }
  },
  "views": [
@@ -177,7 +193,7 @@
     867.09
    ],
    "fov": 70,
-   "light": "storm",
+   "light": "storm-near",
    "hour": 17,
    "storm": "-34"
   },
@@ -195,7 +211,7 @@
     867.09
    ],
    "fov": 70,
-   "light": "storm",
+   "light": "storm-near",
    "hour": 17,
    "storm": "-3"
   },
@@ -252,6 +268,224 @@
    "light": "storm",
    "hour": 15,
    "storm": "1030,560"
+  },
+  {
+   "name": "a-hauling",
+   "key": "home-village",
+   "eye": [
+    1315.28,
+    1.65,
+    871.02
+   ],
+   "at": [
+    1309.02,
+    1.15,
+    872.86
+   ],
+   "fov": 68,
+   "light": "storm",
+   "hour": 16,
+   "storm": "-536"
+  },
+  {
+   "name": "b-the-sail-goes-up",
+   "key": "home-village",
+   "eye": [
+    1282.59,
+    1.55,
+    873.53
+   ],
+   "at": [
+    1274.26,
+    2.6,
+    872.42
+   ],
+   "fov": 66,
+   "light": "storm",
+   "hour": 15.4,
+   "storm": "-590"
+  },
+  {
+   "name": "c-fronds-on-the-roof",
+   "key": "home-village",
+   "eye": [
+    1274.77,
+    1.6,
+    866.63
+   ],
+   "at": [
+    1276.53,
+    2.1,
+    860.63
+   ],
+   "fov": 62,
+   "light": "storm",
+   "hour": 15.8,
+   "storm": "-512"
+  },
+  {
+   "name": "d-the-last-shutter",
+   "key": "home-village",
+   "eye": [
+    1294.57,
+    1.55,
+    866.93
+   ],
+   "at": [
+    1298.38,
+    1.0,
+    863.28
+   ],
+   "fov": 60,
+   "light": "storm",
+   "hour": 17,
+   "storm": "-44"
+  },
+  {
+   "name": "e-what-lies-about",
+   "key": "home-village",
+   "eye": [
+    1295.66,
+    1.65,
+    871.55
+   ],
+   "at": [
+    1287.61,
+    0.3,
+    864.81
+   ],
+   "fov": 62,
+   "light": "low-sun",
+   "hour": 13,
+   "storm": "345,300"
+  },
+  {
+   "name": "f-the-washing-last",
+   "key": "home-village",
+   "eye": [
+    1302.39,
+    1.6,
+    850.75
+   ],
+   "at": [
+    1297.89,
+    1.3,
+    854.9
+   ],
+   "fov": 56,
+   "light": "low-sun",
+   "hour": 15,
+   "storm": "757,300"
+  }
+ ],
+ "film": [
+  {
+   "name": "calm",
+   "seconds": 2,
+   "storm": -655,
+   "hour": 15.3,
+   "light": "storm",
+   "eye": [
+    1321.89,
+    2.0,
+    878.54
+   ],
+   "at": [
+    1294.34,
+    5.5,
+    867.09
+   ],
+   "fov": 70
+  },
+  {
+   "name": "gong",
+   "seconds": 2,
+   "storm": -598,
+   "hour": 15.4,
+   "light": "storm",
+   "eye": [
+    1289.17,
+    1.5,
+    876.1
+   ],
+   "at": [
+    1286.54,
+    1.35,
+    872.85
+   ],
+   "fov": 56
+  },
+  {
+   "name": "sail",
+   "seconds": 3.5,
+   "storm": -582,
+   "hour": 15.4,
+   "light": "storm",
+   "eye": [
+    1321.89,
+    2.0,
+    878.54
+   ],
+   "at": [
+    1294.34,
+    5.5,
+    867.09
+   ],
+   "fov": 70
+  },
+  {
+   "name": "boats",
+   "seconds": 3.5,
+   "storm": -539,
+   "hour": 15.6,
+   "light": "storm",
+   "eye": [
+    1315.28,
+    1.65,
+    871.02
+   ],
+   "at": [
+    1309.02,
+    1.15,
+    872.86
+   ],
+   "fov": 68
+  },
+  {
+   "name": "the old one goes in",
+   "seconds": 6,
+   "storm": -25.2,
+   "hour": 17,
+   "light": "storm-near",
+   "eye": [
+    1294.57,
+    1.55,
+    866.93
+   ],
+   "at": [
+    1298.38,
+    1.0,
+    863.28
+   ],
+   "fov": 60
+  },
+  {
+   "name": "waiting",
+   "seconds": 3,
+   "storm": -12,
+   "hour": 17.1,
+   "light": "storm-near",
+   "eye": [
+    1321.89,
+    2.0,
+    878.54
+   ],
+   "at": [
+    1300.66,
+    3.6,
+    865.56
+   ],
+   "fov": 70
   }
  ]
 }

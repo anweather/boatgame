@@ -803,6 +803,7 @@
     <GameModuleFile Include="$(Game)City/Game/HomeCast.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeIslandGround.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomePosts.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/HomeStormComes.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeStormFolk.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageAlive.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageLaid.cs"                        Module="city" />

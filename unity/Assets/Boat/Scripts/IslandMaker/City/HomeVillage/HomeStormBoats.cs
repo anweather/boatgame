@@ -76,7 +76,14 @@ public sealed class HomeStormBoats
             b.ways[k] = Still(k, from[k]);
             b.Takes(from[k].at, from[k].turn, from[k].lng);
         }
-        foreach (int k in new[] { HomeStorm.Young, HomeStorm.Outrigger, HomeStorm.Small, HomeStorm.Saffron, HomeStorm.Indigo, HomeStorm.Red }) b.ways[k] = b.Found(k, from[k]);
+        foreach (int k in new[] { HomeStorm.Young, HomeStorm.Outrigger, HomeStorm.Small, HomeStorm.Saffron, HomeStorm.Indigo, HomeStorm.Red })
+        {
+            int own = b.lots.Count;
+            foreach (int o in StillThere(k)) b.Takes(from[o].at, from[o].turn, from[o].lng);
+            int others = b.lots.Count - own;
+            b.ways[k] = b.Found(k, from[k]);
+            b.lots.RemoveRange(own, others);
+        }
         b.Starting(false);
         b.Starting(true);
         return b;
@@ -99,6 +106,14 @@ public sealed class HomeStormBoats
     }
 
     public float From(HomeDeed d) => d.boat < 0 ? d.from : d.after ? ways[d.boat].startsBack : ways[d.boat].starts;
+
+    static int[] StillThere(int boat) => boat switch
+    {
+        HomeStorm.Red or HomeStorm.Saffron => new[] { HomeStorm.Outrigger, HomeStorm.Small, HomeStorm.Young },
+        HomeStorm.Outrigger => new[] { HomeStorm.Small, HomeStorm.Young },
+        HomeStorm.Small => new[] { HomeStorm.Young },
+        _ => System.Array.Empty<int>(),
+    };
 
     static HomeBoatWay Still(int boat, (Vector2 at, float turn, float lng) f) => new() { boat = boat, lng = f.lng, line = new[] { f.at, f.at }, along = new float[2], turnFrom = f.turn, turnTo = f.turn };
 

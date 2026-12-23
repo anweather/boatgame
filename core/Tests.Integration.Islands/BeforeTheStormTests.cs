@@ -69,6 +69,15 @@ public class BeforeTheStormTests
     }
 
     [Test]
+    public void TheLastDoorIsBarredOnlyWhenTheOldOneIsIn()
+    {
+        for (float s = -60f; s < 0f; s += 0.1f)
+            if (new HomeStorm(s, Lasts).Barred(HomeVillageData.Weaver)) Assert.IsFalse(Now(ready, HomeCast.Riramu, s).seen, $"{s:0.0}");
+        for (int hut = 0; hut < 9; hut++)
+            if (plan.huts[hut].household.People > 0) Assert.IsTrue(new HomeStorm(0f, Lasts).Barred(hut), $"hut {hut}");
+    }
+
+    [Test]
     public void WhatIsCarriedInComesOutAgainAndTheWashingLast()
     {
         float washing = HomeStorm.Of(HomeStorm.Washing).back.to;
@@ -190,6 +199,29 @@ public class BeforeTheStormTests
                 Assert.Greater(on.y, 8f);
                 if (out_ < HomeFlameTree.Spread - 1f) Assert.Greater(on.y, HomeFlameTree.CrownAt(out_) + 1f);
             }
+    }
+
+    [Test]
+    public void TheVillageReadiesForTheStormThatComesAndForNoOther()
+    {
+        var island = IslandPlan.Home(1);
+        var pace = PaceSettings.Default;
+        var ruin = HomeVillageRuin.Of(plan, new HomeRuinStorm { way = -island.villageWay, wind = RuiningStorm.WindSpeed });
+        Assert.IsNull(HomeStormComes.Due(1, plan.site.middle, 3000.0, 2, pace, ruin, true));
+        var great = RuiningStorm.Begin(pace, 3000.0);
+        double overhead = RuiningStorm.OverheadAt(great), last = ruin.people.Where(p => !p.late).Min(p => p.leaves);
+        Assert.IsNull(HomeStormComes.Due(1, plan.site.middle, overhead + last - 900.0, 5, great, ruin, true));
+        var due_ = HomeStormComes.Due(1, plan.site.middle, overhead + last - 300.0, 5, great, ruin, true);
+        Assert.IsNotNull(due_);
+        Assert.Less(due_.comes + WeatherAhead.DayBegins(5, great), overhead + last);
+        Assert.IsFalse(due_.boatOut);
+        pace[Storms.HomeShare] = 1f;
+        var storms = WeatherAhead.Storms(1, plan.site.middle, 0.0, 40000.0, pace);
+        Assume.That(storms.Count, Is.GreaterThan(0));
+        var s = storms.First(x => !double.IsNaN(x.leaves) && x.arrives > 1000.0);
+        var ordinary = HomeStormComes.Due(1, plan.site.middle, s.arrives - 200.0, 0, pace, ruin, true);
+        Assert.IsNotNull(ordinary);
+        Assert.AreEqual(s.arrives, ordinary.comes + WeatherAhead.DayBegins(0, pace), 6.0);
     }
 
     [Test]

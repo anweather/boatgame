@@ -36,7 +36,7 @@ public sealed class HomeDeed
 
 public sealed class HomeStorm
 {
-    public const float Begins = 660f, WordAt = 604f, SailUpBy = 578f, SailDownFrom = 96f, SailDownBy = 76f, LastShutter = 26f, GivesInAt = 22f, HearthsFrom = 470f, BackBy = 500f, Knots = 0.7f, TurnsOver = 4f;
+    public const float Begins = 660f, WordAt = 604f, SailUpBy = 578f, SailDownFrom = 96f, SailDownBy = 76f, LastShutter = 24.5f, GivesInAt = 22f, LastDoor = 19.4f, HearthsFrom = 470f, BackBy = 500f, Knots = 0.7f, TurnsOver = 4f;
     public const string Sail = "sail", Fire = "fire", Mats = "mats", Washing = "washing", StallGoods = "stall", Lane = "lane", Racks = "racks", FishRacks = "fish", Walk = "walk", Lamps = "lamps", TreeLamps = "tree lamps", Floats = "floats", Mast = "mast", Hammocks = "hammocks", FlaxHung = "flax", Taro = "taro", Litter = "litter", Water = "water";
 
     public static string Roof(int hut) => "roof " + hut;
@@ -99,6 +99,8 @@ public sealed class HomeStorm
         return Mathf.Clamp01((d.put.from - Before) / Mathf.Max(0.01f, d.put.from - d.put.to));
     }
 
+    public bool Barred(int hut) => Put(Shut(hut)) >= 1f && (hut != HomeVillageData.Weaver || Before <= LastDoor);
+
     public bool Gone(string id, int k, int n)
     {
         float put = Put(id);
@@ -154,7 +156,7 @@ public static class HomeStormDeeds
         Do(Nek, Word, HomeStorm.Sail, HomeStorm.WordAt, HomeStorm.SailUpBy, -4f, -7.4f, 220f, "pointing up");
 
         Hauled(Moralik, Zenogok, HomeStorm.Red, 566f, false);
-        Hauled(Rar, Niloth, HomeStorm.Saffron, 566f, false);
+        Hauled(Rar, Niloth, HomeStorm.Saffron, 538f, false);
         Hauled(Rar, Niloth, HomeStorm.Indigo, 486f, false);
         Hauled(Moralik, Zenogok, HomeStorm.Outrigger, 476f, false);
         Hauled(Moralik, Zenogok, HomeStorm.Small, 420f, false);
@@ -190,7 +192,7 @@ public static class HomeStormDeeds
         Do(Moralik, Roofs, HomeStorm.Roof(3), 330f, 290f, -20f, 5.8f, 220f, Loads).Carrying(Log);
         Do(Moralik, Roofs, HomeStorm.Roof(2), 250f, 210f, -12f, 3.9f, 235f, Loads).Carrying(Log);
         Do(Zenogok, Roofs, HomeStorm.Roof(8), 330f, 290f, 11.2f, 6.4f, 115f, Loads).Carrying(Log);
-        Do(Rar, Roofs, HomeStorm.Roof(4), 258f, 220f, -5.8f, 12.4f, 310f, Loads).Carrying(Log);
+        Do(Loth, Roofs, HomeStorm.Roof(4), 325f, 285f, -5.8f, 12.4f, 310f, Loads).Carrying(Log);
 
         Do(Kemu, In, null, 540f, 536f, 15.4f, 31.4f, 200f, "listening");
         Do(Sugon, In, null, 520f, 516f, -18.4f, 6.8f, 100f, "listening");
@@ -215,7 +217,7 @@ public static class HomeStormDeeds
         Do(Nek, Shuts, HomeStorm.Shut(1), 76f, HomeStorm.LastShutter, 4.6f, 11.9f, 60f, Shuttering);
 
         Do(Riramu, Waits, null, 590f, HomeStorm.GivesInAt, 5f, 9.7f, 20f, "hands in the lap").Sitting();
-        Do(Niloth, Waits, null, 240f, 0f, 1.35f, 32.2f, 0f, "holding a lamp");
+        Do(Niloth, Waits, null, 210f, 0f, 1.35f, 32.2f, 0f, "holding a lamp");
 
         Back(Riramu, null, 12f, 470f, 5f, 9.7f, 20f, "hands in the lap").Sitting();
         Back(Nek, HomeStorm.Shut(1), 24f, 50f, 4.6f, 11.9f, 60f, Shuttering);

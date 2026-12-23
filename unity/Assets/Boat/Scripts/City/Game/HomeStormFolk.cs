@@ -5,10 +5,11 @@ using UnityEngine;
 public sealed class HomeStormDue
 {
     public readonly float comes, lasts;
-    public readonly bool boatOut;
+    public readonly bool boatOut, ruins;
 
-    public HomeStormDue(float comes, float lasts, bool boatOut)
+    public HomeStormDue(float comes, float lasts, bool boatOut, bool ruins = false)
     {
+        this.ruins = ruins;
         this.comes = comes;
         this.lasts = lasts;
         this.boatOut = boatOut;
@@ -52,7 +53,7 @@ public sealed class HomeStormFolk
         var before = new List<HomeDeed>();
         var after = new List<HomeDeed>();
         foreach (var d in HomeStormDeeds.All)
-            if (d.who == one.index && Holds(d)) (d.after ? after : before).Add(d);
+            if (d.who == one.index && Holds(d) && !(due.ruins && d.after)) (d.after ? after : before).Add(d);
         before.Sort((a, b) => b.from.CompareTo(a.from));
         after.Sort((a, b) => a.from.CompareTo(b.from));
         var day = new List<LiveStay>(one.stays);
@@ -68,6 +69,7 @@ public sealed class HomeStormFolk
         if (waits) one.stays[one.stays.Count - 1].to = due.Goes + WaitsOn;
         var last = waits ? Foot(one.stays[one.stays.Count - 1].post) : door;
         float free = waits ? due.Goes + WaitsOn : due.Goes;
+        if (due.ruins) return;
         var (stood, at, isIn) = Run(one, after, d => due.Goes + boats.From(d), last, free, !waits, door, false);
         Resume(one, day, stood, at, isIn, door);
     }

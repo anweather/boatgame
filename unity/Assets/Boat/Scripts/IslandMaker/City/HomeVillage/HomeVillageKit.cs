@@ -79,14 +79,14 @@ public static class HomeVillageKit
         bool elders = trade == HomeTrade.Elders;
         HomeBay Bay(int k, int n)
         {
-            if (shut > (k + 0.5f) / (n + 1)) return HomeBay.Shut;
+            if (shut > (k + 0.5f) / n) return HomeBay.Shut;
             float off = Mathf.Abs((k + 0.5f) / n - 0.5f) * 2f, roll = U(seed, k, 8001);
             if (elders && off > 0.55f) return HomeBay.Open;
             if (off < 0.42f) return roll < 0.16f ? HomeBay.Propped : HomeBay.Shut;
             return roll < 0.34f ? HomeBay.Rolled : roll < 0.62f ? HomeBay.Propped : HomeBay.Shut;
         }
         HomeWall.Lay(r, rim, 0f, top, DoorWide, DoorHigh, Bay, BandOf(trade), seed);
-        if (shut >= 0.99f) Barred(r, rim);
+        if (storm.Barred(h.index)) Barred(r, rim);
         else Curtain(r, rim, trade == HomeTrade.Weaver || trade == HomeTrade.Grower ? CityLooks.Saffron : CityLooks.Indigo, seed);
         if (h.raise == HomeRaise.Stilts) Stilts(r, plan, h, rim, under, seed);
         else Stones(r, h, rim, under, seed);
