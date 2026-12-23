@@ -53,6 +53,7 @@
     <GameModuleFile Include="$(Game)World/RuinSaved.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/SaveFolder.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                     Module="world" />
+    <GameModuleFile Include="$(Game)World/SlowSun.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/SharedRoles.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/SmallLevels.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/StandIns.cs"                                   Module="world" />
@@ -232,6 +233,7 @@
     <GameModuleFile Include="$(Game)Talk/Needs.cs"                                       Module="talk" />
     <GameModuleFile Include="$(Game)Talk/PeopleSettings.cs"                              Module="talk" />
     <GameModuleFile Include="$(Game)Talk/PersonDay.cs"                                   Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/WalkedTime.cs"                                  Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Reasons.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Speech.cs"                                      Module="talk" />
     <GameModuleFile Include="$(Game)Talk/SpokenAsk.cs"                                   Module="talk" />
