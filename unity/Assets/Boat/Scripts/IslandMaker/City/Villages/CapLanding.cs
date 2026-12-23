@@ -173,8 +173,8 @@ public static class CapLanding
 
     static readonly (float along, float side, string name)[] Huts =
     {
-        (7.4f, 1f, "the ferryman's hut"), (9f, -1f, "the digger's hut"), (12.2f, 1f, "the widow's hut"), (19.2f, 1f, "the rag picker's hut"), (20f, -1f, "the eel smoker's hut"),
-        (25.4f, -1f, "the brothers' hut"), (27.6f, 1f, "the puffball picker's hut"), (34f, 1f, "the root cutter's hut"), (33f, -1f, "the ferry girl's hut"), (39.5f, 1f, "the old digger's hut"),
+        (6.9f, 1f, "the ferryman's hut"), (9f, -1f, "the digger's hut"), (11.3f, 1f, "the widow's hut"), (19.5f, 1f, "the rag picker's hut"), (20f, -1f, "the eel smoker's hut"),
+        (25.4f, -1f, "the brothers' hut"), (27.2f, 1f, "the puffball picker's hut"), (34.4f, 1f, "the root cutter's hut"), (33f, -1f, "the ferry girl's hut"), (39.5f, 1f, "the old digger's hut"),
     };
 
     static readonly (string from, string to)[] Spans =

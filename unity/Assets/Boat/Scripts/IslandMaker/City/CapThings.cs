@@ -49,7 +49,7 @@ public static class CapThings
 
     public static CapThing Stove() => new("a tuff stove", 1.12f, 0.82f, 2.3f, c =>
     {
-        c.lit.fire = c.World(V(0f, 0.72f, 0.52f));
+        c.lit.fire = c.World(V(0f, 0.86f, 0.86f));
         c.Board(V(-0.56f, 0f, 0.01f), V(0.56f, 0.05f, 0.82f), WornTuff);
         c.Board(V(-0.5f, 0.05f, 0.0f), V(0.5f, 1.25f, 0.13f), Tuff, null, 0.06f);
         foreach (var p in new[] { V(-0.27f, 0.05f, 0.27f), V(0.27f, 0.05f, 0.27f), V(0f, 0.05f, 0.64f) }) CapGrowth.Boulder(c.g, p + Vector3.up * 0.1f, V(0.1f, 0.2f, 0.1f), 0f, 3, WornTuff);
@@ -60,7 +60,7 @@ public static class CapThings
             float a = 2.4f * k, d = 0.21f * Mathf.Sqrt(k / 9f);
             CapGrowth.Boulder(c.g, V(Mathf.Cos(a) * d, 0.5f + 0.03f * c.U(), 0.42f + Mathf.Sin(a) * d), V(0.06f, 0.045f, 0.05f), 70f * k, k, k % 3 == 2 ? CityLooks.Soot : k % 3 == 1 ? CityLooks.Ember : CityLooks.RedBoard);
         }
-        for (int k = 0; k < 3; k++) c.Bent(CityLooks.Ember, 0.013f, 4, V(0.05f * (k - 1), 0.53f, 0.42f), V(0.07f * (k - 1) + 0.02f, 0.61f, 0.43f), V(0.05f * (k - 1), 0.7f + 0.04f * k, 0.42f));
+        for (int k = 0; k < 4; k++) c.g.Tube(new[] { V(0.07f * (k - 1.5f), 0.5f, 0.42f), V(0.08f * (k - 1.5f) + 0.015f, 0.57f, 0.43f), V(0.05f * (k - 1.5f), 0.64f + 0.035f * (k % 2), 0.42f) }, t => 0.034f * (1.04f - t), 6, (_, _) => k % 2 == 0 ? CityLooks.Ember : CityLooks.OchreBoard);
         c.Turned(V(0f, 0f, 0.34f), Tuff, 16, (0.45f, 1.18f), (0.47f, 1.25f), (0.3f, 1.55f), (0.15f, 1.8f), (0.13f, 1.95f));
         c.Turned(V(0f, 0f, 0.34f), CityLooks.Soot, 14, (0.12f, 1.75f), (0.28f, 1.5f), (0.44f, 1.2f));
         c.Bent(WornTuff, 0.13f, 10, V(0f, 1.9f, 0.34f), V(0f, 2.12f, 0.2f), V(0f, 2.24f, -0.3f));
@@ -77,7 +77,7 @@ public static class CapThings
 
     public static CapThing EmberPot(bool poor) => new("an ember pot", 0.9f, 0.66f, 1.05f, c =>
     {
-        c.lit.fire = c.World(V(0f, 0.6f, 0.42f));
+        c.lit.fire = c.World(V(0f, 0.78f, 0.74f));
         c.Board(V(-0.45f, 0f, 0.01f), V(0.45f, 0.06f, 0.66f), WornTuff);
         c.Board(V(-0.42f, 0.06f, 0f), V(0.42f, 0.95f, 0.1f), Tuff, null, 0.05f);
         c.Turned(V(0f, 0.06f, 0.36f), Tuff, 16, (0.17f, 0f), (0.27f, 0.14f), (0.29f, 0.28f), (0.24f, 0.42f), (0.26f, 0.46f), (0.2f, 0.45f), (0.15f, 0.34f), (0.001f, 0.32f));
@@ -90,7 +90,7 @@ public static class CapThings
         c.Turned(V(0f, 0.52f, 0.36f), CityLooks.Soot, 12, (0.12f, 0.02f), (0.18f, 0.06f), (0.19f, 0.13f), (0.16f, 0.17f), (0.13f, 0.14f), (0.001f, 0.12f));
         c.Stick(V(0.04f, 0.62f, 0.36f), V(0.16f, 0.9f, 0.3f), 0.01f);
         if (!poor) c.Jar(V(-0.34f, 0.06f, 0.4f), 0.08f, 0.22f, Tuff, Shelf);
-        c.Basket(V(0.34f, 0.06f, 0.5f), 0.1f, 0.13f, WornShelf, 0.8f);
+        c.Bowl(V(0.34f, 0.06f, 0.52f), 0.1f, 0.1f, WornTuff, WornShelf);
     });
 
     static void Laid(CapCraft c, float y, float reach, int people)

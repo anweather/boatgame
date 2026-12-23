@@ -208,7 +208,7 @@ public sealed class CapCraft
 
     public void Cloak(float x, float y, string look, bool hood = true)
     {
-        if (Windowed(x, 0.2f)) return;
+        if (Windowed(x, 0.2f) || ByTheFire(OnWall(x, 1f, 0f), 0.1f)) return;
         var hook = OnWall(x, y, 0.02f);
         int m = number + n++;
         float drop = Between(0.75f, 0.95f);
@@ -323,9 +323,16 @@ public sealed class CapCraft
         return room.Windowed(Mathf.Atan2(p.z - m.y, p.x - m.x), wide * 0.5f);
     }
 
+    bool ByTheFire(Vector3 local, float wide)
+    {
+        if (lit.fire is not { } fire) return false;
+        var p = World(local);
+        return new Vector2(p.x - fire.x, p.z - fire.z).magnitude < 0.95f + wide * 0.5f;
+    }
+
     public void Hanging(float x, float wide, float top, float drop, string look)
     {
-        if (Windowed(x, wide)) return;
+        if (Windowed(x, wide) || ByTheFire(OnWall(x, 1f, 0f), wide)) return;
         string band = Any(CityLooks.Linen, Dye, CityLooks.OchreBoard, CityLooks.Madder), other = look == band ? CityLooks.Woad : band;
         int way = (int)(U() * 3f), m = number + n++;
         Vector3 On(int i, int j) => OnWall(x + (i / 18f - 0.5f) * wide, top - drop * j / 12f - 0.012f * Mathf.Abs(Mathf.Sin(0.52f * i)), 0.035f + 0.014f * CapGrowth.Wave(0.5f * i, m, 1, 4) * j / 12f);

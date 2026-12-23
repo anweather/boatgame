@@ -196,9 +196,9 @@ public static class CapHomes
         {
             float a = Front + Round * Mathf.Repeat(0.31f + 0.382f * k + CapGrowth.U(seed, 1, 8351), 1f);
             var p = Polar(room, a, 0f);
-            if (!Away(a, Front, 38f) || room.Windowed(a, 0.34f) || stair is { } s && (s.Holed(a, 2.4f) || s.Holed(a + 0.2f, 2f) || s.Holed(a - 0.2f, 2f))) continue;
+            if (!Away(a, Front, 38f) || room.Windowed(a, 0.34f) || stair is { } s && (s.Holed(a, 3.4f) || s.Holed(a + 0.2f, 2f) || s.Holed(a - 0.2f, 2f))) continue;
             if (room.placed.Any(q => (q.thing.high > 1.05f || q.thing.name.Contains("bed")) && Mathf.Abs(Vector2.Dot(p - q.at, q.Along)) < q.thing.wide * 0.5f + 0.38f && Mathf.Abs(Vector2.Dot(p - q.at, q.In)) < 0.8f)) continue;
-            room.Window(a, 0.3f);
+            if (c.lit.fire is { } fire && new Vector2(p.x - fire.x, p.y - fire.z).magnitude < 1.25f) continue;
             c.number = seed + 71 * k;
             c.g.at = new Vector3(p.x, room.floor, p.y);
             c.g.turn = Quaternion.Euler(0f, -90f - a * Mathf.Rad2Deg, 0f);
@@ -226,6 +226,7 @@ public static class CapHomes
                     c.MossJar(c.OnWall(0.17f, 1.48f, 0.1f), 0.05f, 0.15f);
                     break;
             }
+            room.Window(a, 0.3f);
         }
         (c.g.at, c.g.turn, c.g.within) = (Vector3.zero, Quaternion.identity, was);
     }

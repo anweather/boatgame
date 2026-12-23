@@ -186,14 +186,15 @@ public class CapInsideTests
         foreach (var name in Names)
         {
             var r = made[name];
-            foreach (var s in r.storeys.Where(s => s.fire != null))
+            var coals = r.grown.Where(g => g.look == CityLooks.Ember).SelectMany(g => g.vertices).Where((_, i) => i % 9 == 0).ToList();
+            foreach (var coal in coals)
             {
-                var fire = s.fire.Value;
-                bool Near(GrownSkin g, float across, float below, float above) => g.vertices.Any(v => new Vector2(v.x - fire.x, v.z - fire.z).magnitude < across && v.y > fire.y - below && v.y < fire.y + above);
-                Assert.IsTrue(r.grown.Any(g => g.look.StartsWith(CapGrowth.Tuff) && Near(g, 0.6f, 0.8f, 0.2f)), $"{name}: its fire has no stone under it");
-                foreach (var g in r.grown.Where(g => burns.Contains(KitMesh.Unworn(g.look)))) Assert.IsFalse(Near(g, 0.36f, 0.3f, 1.3f), $"{name}: {g.look} hangs over its fire");
+                bool Near(GrownSkin g, float across, float below, float above) => g.vertices.Any(v => v.y > coal.y - below && v.y < coal.y + above && new Vector2(v.x - coal.x, v.z - coal.z).magnitude < across);
+                Assert.IsTrue(r.grown.Any(g => g.look.StartsWith(CapGrowth.Tuff) && Near(g, 0.5f, 0.6f, 0.05f)), $"{name}: a coal at {coal} has no stone under it");
+                foreach (var g in r.grown.Where(g => burns.Contains(KitMesh.Unworn(g.look)))) Assert.IsFalse(Near(g, 0.24f, 0.1f, 1.1f), $"{name}: {g.look} hangs over a coal at {coal}, at {string.Join(" ", g.vertices.Where(v => v.y > coal.y - 0.1f && v.y < coal.y + 1.1f && new Vector2(v.x - coal.x, v.z - coal.z).magnitude < 0.24f).Take(3))}");
             }
             if (Homes.Contains(name)) Assert.IsTrue(r.storeys[0].fire != null, $"{name} has no hearth");
+            if (Homes.Contains(name)) Assert.IsNotEmpty(coals, name);
         }
     }
 
@@ -263,7 +264,7 @@ public class CapInsideTests
                     if (world.y < b.floor + 0.1f || world.y > b.floor + 1.9f) continue;
                     var local = Quaternion.Inverse(turn) * (world - new Vector3(corner.x, b.floor, corner.y));
                     if (b.mirrored) local.x = b.wide - local.x;
-                    if (Within(r.storeys[0].outline, local.x, local.z)) said.TryAdd($"{b.household.name}: {recipe.type}", $"{local}");
+                    if (Within(r.storeys[0].outline, local.x, local.z)) said.TryAdd($"{b.household.name}: {recipe.type}", $"{local} from {at}");
                 }
             }
         }

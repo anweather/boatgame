@@ -26,8 +26,8 @@ public static class CapInside
             float a = 2.4f * k, d = 0.27f * Mathf.Sqrt(k / 17f);
             CapGrowth.Boulder(c.g, V(Mathf.Cos(a) * d * 1.2f, 0.24f + 0.09f * (1f - k / 17f), 0.38f + Mathf.Sin(a) * d * 0.7f), V(0.075f, 0.055f, 0.06f), 70f * k, k, k % 4 == 3 ? CityLooks.Soot : k % 2 == 0 ? CityLooks.Ember : CityLooks.RedBoard);
         }
-        for (int k = 0; k < 5; k++) c.g.Tube(new[] { V(-0.16f + 0.08f * k, 0.3f, 0.38f), V(-0.14f + 0.075f * k + 0.03f * (k % 2), 0.46f, 0.38f), V(-0.1f + 0.05f * k, 0.6f + 0.08f * (k % 2), 0.38f) }, t => 0.03f * (1.05f - t), 6, (_, _) => CityLooks.Ember);
-        c.lit.fire = c.World(V(0f, 0.6f, 0.75f));
+        for (int k = 0; k < 5; k++) c.g.Tube(new[] { V(-0.16f + 0.08f * k, 0.3f, 0.38f), V(-0.14f + 0.075f * k + 0.03f * (k % 2), 0.46f, 0.38f), V(-0.1f + 0.05f * k, 0.6f + 0.08f * (k % 2), 0.38f) }, t => 0.045f * (1.04f - t), 6, (_, _) => k % 2 == 0 ? CityLooks.Ember : CityLooks.OchreBoard);
+        c.lit.fire = c.World(V(0f, 0.75f, 1.15f));
         c.Light(V(0f, 0.8f, 1.15f), 0.6f, CityLooks.OchreBoard);
         c.Bent(CityLooks.Tarred, 0.013f, 5, V(0f, 1.12f, 0.42f), V(0f, 0.92f, 0.42f));
         c.Turned(V(0f, 0.6f, 0.42f), CityLooks.Soot, 14, (0.13f, 0f), (0.22f, 0.08f), (0.24f, 0.2f), (0.2f, 0.28f), (0.23f, 0.3f), (0.17f, 0.26f), (0.001f, 0.24f));
@@ -155,6 +155,7 @@ public static class CapInside
         var c = CapHomes.Draw(g, r, room, lit, seed);
         g.within = true;
         c.Hung(new Vector3(w.at.x, floor + 2.75f, w.at.z), 0.72f, 0.2f, true);
+        foreach (float s in new[] { -1f, 1f }) c.Light(new Vector3(w.at.x + s, floor + 1.7f, w.at.z), 0.6f);
         c.Mat(new Vector3(w.at.x, floor + 0.002f, w.at.z), 0.8f, 0.7f, CityLooks.Plait, Dye);
         var hinge = CapGrowth.OnWall(w, 0.1f + 0.44f / w.across, floor, -0.1f);
         g.within = false;

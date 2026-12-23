@@ -237,7 +237,7 @@ public static class CapLandingKit
         float side = Mathf.Max(across, deep);
         var cap = HouseCap(g, h, w.at + new Vector3(w.lean.x, 0f, w.lean.y), h.eaves, side, 0.95f + 0.25f * U(h.seed, 3, 7131), h.rise, h.seed + 11, new Vector2(0.22f * (U(h.seed, 4, 7131) - 0.5f), 0.12f * (U(h.seed, 5, 7131) - 0.7f)));
         Under(g, cap, w);
-        Banded(g, w, holes, 0.98f, 0.05f, who.cover);
+        Banded(g, w, float.IsNaN(home.hearth) ? holes : holes.Append(new WallHole { angle = home.hearth, half = 0.5f, low = 0f, high = 2f }).ToList(), 0.98f, 0.05f, who.cover);
         var craft = CapHomes.Draw(g, r, room, lit, h.seed);
         if (tall)
         {
@@ -247,9 +247,10 @@ public static class CapLandingKit
             var up = CapHomes.Draw(g, r, home.floors[1], above, h.seed + 3);
             g.within = true;
             up.Hung(new Vector3(w.at.x, h.eaves + 0.5f, w.at.z), h.eaves + 0.5f - Upper - 2.15f, 0.16f);
+            up.Light(new Vector3(w.at.x, Upper + 1.75f, w.at.z), 0.6f);
             g.within = false;
             Matted(up, home.floors[1], who.second, who.cover, 0.62f);
-            CapHomes.OnTheWalls(up, home.floors[1], null, h.seed + 6, 3);
+            CapHomes.OnTheWalls(up, home.floors[1], home.stair, h.seed + 6, 3);
             CapHomes.Litter(up, home.floors[1], h.seed + 9, false, 6);
         }
         Matted(craft, room, who.cover, who.second, 0.72f);
@@ -415,7 +416,7 @@ public static class CapLandingKit
         for (int k = 0; k <= 14; k++)
         {
             float t = k / 14f, a = Mathf.PI * t;
-            float x = w.at.x + side * -Mathf.Cos(a), y = (high + 1.15f) * Mathf.Pow(Mathf.Sin(a), 0.42f);
+            float x = w.at.x + side * -Mathf.Cos(a), y = (high + 1.2f) * Mathf.Pow(Mathf.Sin(a), 0.34f);
             var p = new Vector3(x, y, z + 0.9f * (t - 0.5f) + 0.12f * Mathf.Sin(9f * t));
             if (k == 0 || k == 14) p.y = ground(new Vector2(p.x, p.z)) - 0.3f;
             path.Add(p);
