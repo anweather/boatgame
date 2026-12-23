@@ -669,6 +669,11 @@ Shader "Boat/Sea"
                 foam = max(foam, saturate(farWhite * OnFarCrests(farCrest)));
                 foam *= 1.0 - glass;
                 float glowNight = GlowNight(), glowTorn = 0.0;
+                FoamNet net;
+                net.walls = 1.0;
+                net.blur = net.lost = 0.0;
+                net.close = 0.0;
+                net.uneven = 1.0;
                 [branch] if (_FoamTorn.x > 0.0)
                 {
                     float2 square = (input.local.zw - _SeaFoamRect.xy) * _SeaFoamRect.z, edge = min(square, 1.0 - square);
@@ -676,6 +681,7 @@ Shader "Boat/Sea"
                     float4 laidThere = SAMPLE_TEXTURE2D_LOD(_SeaFoamTex, sampler_LinearClamp, square, 0) * inside * (1.0 - glass);
                     [branch] if (_SeaRingCount > 0.5) laidThere = max(laidThere, fold * float4(0.6, 0.8, 0.8, 1.0));
                     float2 stillDx = ddx(input.local.zw), stillDy = ddy(input.local.zw);
+                    net = FoamNetRead(still, stillDx, stillDy, n.xz);
                     TornWind blows = TornBlows(local, input.surf.y / max(_SeaHs * 0.5, 0.1));
                     float low = 1.0 - smoothstep(0.06, 0.25, v.y), closer = lerp(1.0, 0.15, blows.caps),
                         afar = max(1.0 - inside, lerp(TornCapsInside, 1.0, blows.caps) * smoothstep(closer * lerp(TornCapsFrom, TornLowFrom, low), closer * lerp(TornCapsWhole, TornLowWhole, low),
@@ -694,7 +700,7 @@ Shader "Boat/Sea"
                         + sun * 0.5 * lerp(1.0, clamp(dot(n, light.direction) / max(light.direction.y, 0.15), 0.3, 1.5), 0.7) + flash;
                     tornLight = FoamLitLow(tornLight, SampleSH(half3(0, 1, 0)), sun, dot(n, light.direction), light.direction.y);
                     [branch] if (_MoonSilver > 0.0) tornLight = SilverTinted(tornLight, saturate(_MoonSilver));
-                    color = lerp(color, TornFoam(still, stillDx, stillDy, laidThere, blows, tornLight, color), _FoamTorn.x);
+                    color = lerp(color, TornFoam(still, stillDx, stillDy, laidThere, blows, tornLight, color, net), _FoamTorn.x);
                     glowTorn = GlowTorn(laidThere.y, laidThere.w);
                 }
                 float breakDepth = max(_SeaHs * 0.9, 0.35);
@@ -718,6 +724,7 @@ Shader "Boat/Sea"
                 float frontA = behindA < 0.0 ? -0.5 : 0.35, frontB = behindB < 0.0 ? -0.5 : 0.35;
                 color *= 1.0 + 0.5 * surfHigh * (1.0 - surfBroken) * lerp(frontA * exp(-behindA * behindA / 0.03), frontB * exp(-behindB * behindB / 0.03), _SeaSurf.z);
                 float shoreLace = saturate((surf * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes);
+                [branch] if (net.close > 0.0) shoreLace = FoamBefore(net, shoreLace, surf);
                 float laceThick = 1.0;
                 float2 lacedDx = ddx(still), lacedDy = ddy(still);
                 [branch] if (_BeachLook.x > 0.0 && surf > 0.01 && input.surf.z < LaceReach)
@@ -725,12 +732,13 @@ Shader "Boat/Sea"
                     float2 carried = still - SeaShoreCarried(p.xz, washWobble);
                     float trailing = max(breaker * lerp(0.45, 1.0, breaker), washFoam);
                     trailing = max(trailing, shoreNear * lerp(0.28, 0.62, rising) * smoothstep(0.4, 0.02, sheetDeep));
-                    float lacy = WashLace(carried, saturate(trailing), max(length(lacedDx), length(lacedDy)), laceThick);
+                    float lacy = WashLace(carried, lacedDx, lacedDy, n.xz, saturate(trailing), laceThick);
                     shoreLace = lerp(max(lacy, washEdge), shoreLace, smoothstep(0.6, 1.0, input.surf.z / LaceReach));
                 }
                 foam = max(foam, shoreLace);
                 foam *= 1.0 - far * 0.5;
                 float churned = saturate((wakeFoam * 1.1 - holes * 0.85) * gain) * saturate(wakeFoam * 5.0) * (1.0 - 0.3 * holes);
+                [branch] if (net.close > 0.0) churned = FoamBefore(net, churned, wakeFoam);
                 foam = max(foam, lerp(churned, wakeFoam * broken * 0.9, farOff));
                 float throat;
                 float pooled = WhirlpoolFoam(p.xz, nearer, pull.xy * 1.6 + tug.xy * 0.35, (pull.z - 0.5) * 0.9 + (tug.z - 0.5) * 0.4, throat);

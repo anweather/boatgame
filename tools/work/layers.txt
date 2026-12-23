@@ -287,6 +287,7 @@ Scripts/Sea/Shaders/SeaFar.hlsl              far
 Scripts/Sea/Shaders/SeaFoam.compute          near
 Scripts/Sea/Shaders/FoamTorn.hlsl            near far
 Scripts/Sea/Shaders/FoamByLowSun.hlsl        near far
+Scripts/Sea/Shaders/FoamNet.hlsl             near
 Scripts/Sea/Shaders/SeaBlue.hlsl             near far
 Scripts/Sea/Shaders/SeaShallows.hlsl         near
 Scripts/Sea/Shaders/SeaGlow.hlsl             near

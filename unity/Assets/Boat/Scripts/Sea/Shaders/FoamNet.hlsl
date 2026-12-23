@@ -1,0 +1,57 @@
+// Foam right before the eye (-foam-torn, -beach), as a wader sees it: a net of fine threads round bubbles of every size, from a few centimetres to an arm's length, closing to cream where it is thick and thinning to a few broken threads at its rim. It takes how thick the foam lies (0 to 1) and gives how white the pixel is; the cells' walls are read twice from the lace's picture (SeaTextures.LacePixels: 0 on a wall, 1 in a cell's middle), pulled about by the ripples over them so the net slides and tears with the water. Past a hand's breadth a pixel it is not drawn (FoamNetClose) and the foam is the patterns' of FoamTorn.hlsl alone.
+#ifndef BOAT_FOAM_NET_INCLUDED
+#define BOAT_FOAM_NET_INCLUDED
+
+static const float NetWide = 3.7, NetFine = 0.83, NetCloseFrom = 0.018, NetCloseGone = 0.05, NetSlides = 0.16, NetFineFrom = 0.004, NetFineGone = 0.012, NetSmallFrom = 0.012, NetSmallGone = 0.035;
+static const float NetEdge = 0.07, NetSteep = 1.2, NetFilm = 0.16, NetRimFrom = 0.02, NetRimWhole = 0.2, NetCreamFrom = 0.8, NetEases = 1.4;
+
+struct FoamNet
+{
+    float4 walls, blur, lost;
+    float close, uneven;
+};
+
+float FoamNetClose(float2 dx, float2 dy)
+{
+    return 1.0 - smoothstep(NetCloseFrom, NetCloseGone, max(length(dx), length(dy)));
+}
+
+FoamNet FoamNetRead(float2 still, float2 dx, float2 dy, float2 leans)
+{
+    FoamNet o;
+    o.walls = 1.0;
+    o.blur = o.lost = 0.0;
+    o.uneven = 1.0;
+    o.close = FoamNetClose(dx, dy);
+    [branch] if (o.close <= 0.0) return o;
+    float pixel = max(length(dx), length(dy));
+    float2 at = still + leans * NetSlides;
+    float2 broad = float2(GustNoise(at * 1.1 + 3.0), GustNoise(at * 1.1 + 53.0)), small = float2(GustNoise(at * 4.7 + 7.0), GustNoise(at * 4.7 + 47.0));
+    float2 bent = at + 0.62 * broad + 0.11 * small;
+    o.uneven = 0.3 * broad.x + 0.45 * small.x + 0.6 * small.y + 0.35;
+    float2 turned = float2(bent.x * 0.8 - bent.y * 0.6, bent.x * 0.6 + bent.y * 0.8);
+    float2 wide = SAMPLE_TEXTURE2D_GRAD(_SeaLace, sampler_SeaDetail, bent / NetWide, dx / NetWide, dy / NetWide).rg;
+    float2 fine = SAMPLE_TEXTURE2D_GRAD(_SeaLace, sampler_SeaDetail, turned / NetFine, dx / NetFine, dy / NetFine).rg;
+    o.walls = float4(wide, fine);
+    o.blur = pixel * 3.2 * float4(9.0 / NetWide, 29.0 / NetWide, 9.0 / NetFine, 29.0 / NetFine);
+    o.lost = float4(0.0, smoothstep(NetSmallFrom, NetSmallGone, pixel).xx, smoothstep(NetFineFrom, NetFineGone, pixel));
+    return o;
+}
+
+float FoamNetted(FoamNet net, float thick)
+{
+    thick *= lerp(net.uneven, 1.0, saturate(thick));
+    float4 threads = lerp(float4(0.035, -0.12, -0.3, -0.45), float4(0.62, 0.8, 0.9, 1.0), saturate(thick) * saturate(thick));
+    float4 drawn = 1.0 - smoothstep(threads - 0.5 * net.blur, threads + NetEdge + net.blur, net.walls);
+    drawn = lerp(drawn, saturate(threads * 0.9), net.lost) * saturate(threads * 40.0 + 1.0);
+    float most = max(drawn.x, max(drawn.y * 0.95, max(drawn.z * 0.85, drawn.w * 0.75)));
+    most = max(most, NetFilm * thick);
+    return lerp(most, 1.0, smoothstep(NetCreamFrom, 1.15, thick)) * smoothstep(NetRimFrom, NetRimWhole, thick);
+}
+
+float FoamBefore(FoamNet net, float afar, float thick)
+{
+    return lerp(afar, FoamNetted(net, thick), net.close);
+}
+
+#endif
