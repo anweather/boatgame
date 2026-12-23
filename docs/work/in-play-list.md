@@ -12,6 +12,8 @@ Boat.exe -all-new -aboard -start-hour 9
 ```
 
 - Leave a part out: `-all-new -not beach`, several: `-not beach talk`. A look too: `-not cloud-gold`. One part alone: its own switch, as before.
+- A player's build draws every mix of the looks (`-not` one of them, a look by itself, the slow sun alone); the log's line `LOOKS drawn by SKY_MIXED` or
+  `SEA_ALL` says when that costs more than it need. To time one look by itself, build with `--single-looks`.
 - With nothing switched on everything is DRAWN as develop draws it, but the story's rules are always on ("The story's rules", below): other weather, other
   sizes of islands, empty sea round the Evening Door. Anything else that differs then is a fault of the joining: say so first.
 - Two players: both must start with the same switches. The planted trees, the rock and the islands are solid.
@@ -32,6 +34,7 @@ Boat.exe -all-new -aboard -start-hour 9
 | The village, 17:30 to 21:00 | raise an empty hand to somebody within 5 m, lower it; then to somebody walking | they turn, hum and say a line, the words stand by the head and are not mirrored or black; they walk on; at dusk they go home at their own pace; lamps | `-talk`, `-people`, `-slow-sun` |
 | The same evening, looking west | stand still ten minutes | a slow sunset with no jump and no stripe; the far clouds paler than the near | `-slow-sun`, `-all-looks` |
 | An ordinary island: the jungle, now bigger: its beach `ground:29328,-6257`, its cliffs' foot `ground:30490,-6232` | land, follow the footpath to its view | plants of its own, cairns and cut steps, the wood heard in the wind; at its cliffs no tree in the air and none inside a stone | `-island-plants` with `-broken-cliffs` |
+| The raft, Debug page | "Buy the cargo rack for the raft", then the shelter | each comes onto her within some seconds with no long frame, and not before; save, load, still there | `-raft-made` |
 | Alongside the ship at her pier, noon | Debug page, "A ship by the dock"; go aboard, down, aft; then full sail | the goose on the sail; no sea through a door; the anchor at the windlass; the stone leaves the bow | `-ship-made` |
 | The ship, 18:12 and 22:00 | from astern, then in each room | four windows and three lanterns; rooms neither black nor glaring. Her 6 lights, the village's 6 and the raft's 1 burn at once here: does any go out | `-ship-made`, the lamps |
 | A great city's quay, any hour | Debug page, sail in; lie still within 150 m | the city's gift hangs aboard, once; save, load, still there | `-ship-made`, the save |
@@ -67,6 +70,7 @@ Read the cost lines with the debug panel open, at each place, with `-all-new` an
 | `BrokenCliffsStep.EveryFrame`, `.Stones`, `.Collide` | along home's foot; into the Door's bay | 2 ms |
 | `ShipMadeShown.Step`, `ShipAtCities.Lay` | aboard; at 60 m; a keepsake given | 2 ms |
 | `FarShapes.Make`, `Islands.Update` | the sail from home to the jungle | 2 ms, but for one island raised |
+| `Sea.WindShadow` | the sail past home's hill; one look for hills each two seconds | 1 ms; and the graphics card's frame time there with `-not wind-shadow` beside it, never measured |
 | `VillagePeople.Update` | the village's middle at noon, and with a talk open | as `-people` alone |
 | `IslandPlantsStep.Stand`, `.Trunks` | coming in to the green downs, 69,000 things | one long frame at most |
 | the start, from the click to the first frame | with and without `-all-new` | say both |
