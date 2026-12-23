@@ -221,6 +221,11 @@ export function draw(v) {
       seq.compute('foam', reflects.foam, { globals: moment, images: { _Prev: now, _Next: next, _Small: 'small0' }, groups: [side / 8, side / 8, 1] });
       [now, next] = [next, now];
     }
+    const still = { ...g, _SeaWaveCount: 0, _Foaming: [g._Foaming[0], g._Foaming[1], 0, 1], _Fresh: [1, 0, 0, 0], _Drift: [0, 0, 0, 0], ...v.sets };
+    for (let n = 0; n < v.still; n++) {
+      seq.compute('foam', reflects.foam, { globals: still, images: { _Prev: now, _Next: next, _Small: 'small0' }, groups: [side / 8, side / 8, 1] });
+      [now, next] = [next, now];
+    }
     seq.lines.push('mesh sea sea-vertices.bin sea-triangles.bin');
     for (const name of ['lit', 'graded', 'toned']) seq.target(name, v.width, v.height);
     seq.lines.push(`depth deep ${v.width} ${v.height}`);
@@ -245,7 +250,7 @@ export function draw(v) {
     lap('all', began);
     const { width, height, ...view } = v;
     const report = {
-      picture: v.out, view: { ...view, size: [width, height] }, horizon: horizonRow(v.pitch, v.fov), weather: sea.weather, foam: { steps: sea.foam.steps, step: sea.foam.step, played: sea.foam.played }, skyKept: !!behind.kept, seconds,
+      picture: v.out, view: { ...view, size: [width, height] }, horizon: horizonRow(v.pitch, v.fov), weather: sea.weather, foam: { steps: sea.foam.steps, step: sea.foam.step, played: sea.foam.played, still: v.still }, skyKept: !!behind.kept, seconds,
       light: { sunWay: sea.globals._MainLightPosition, sun, skyUp: lightToward(behind.globals, [0, 1, 0]), haze: behind.globals.unity_FogColor, throughCloud: behind.globals._CloudShadowHere },
       unset, texturesMissing: missing, skyUnset: [...new Set(behind.unset)].sort(),
     };
@@ -258,10 +263,10 @@ export function draw(v) {
 }
 
 export const looks = {
-  noon: { hour: '12', weather: 'wind=2', yaw: '60', pitch: 0 },
-  low: { hour: '17.4', weather: 'wind=2', yaw: 'sun', pitch: 0 },
-  overcast: { hour: '11', weather: 'humidity=0.9,overcast=1,mid=0.8,wind=2.5', yaw: '60', pitch: 0 },
-  gale: { hour: '14', weather: 'humidity=0.9,overcast=0.9,mid=0.5,wind=4', yaw: '60', pitch: 0 },
+  noon: { hour: '12', weather: 'wind=2' },
+  low: { hour: '17.4', weather: 'humidity=0.3,wind=2', yaw: 'sun' },
+  overcast: { hour: '11', weather: 'humidity=0.9,overcast=1,mid=0.8,wind=2.5' },
+  gale: { hour: '14', weather: 'humidity=0.9,overcast=0.8,mid=0.4,wind=4' },
 };
 
 export function options(args) {
@@ -284,8 +289,8 @@ export function options(args) {
   const [width, height] = (value('size') ?? '1280x720').split('x').map(Number);
   if (!(width > 0 && height > 0)) throw new Error('--size is <width>x<height>');
   const v = { width, height, keep, sets, more };
-  for (const [n, otherwise] of Object.entries({ seed: '1', world: '2400', x: '20000', z: '9000', eye: '1.7', hour: '12', weather: '', yaw: '60', foam: 'played' })) v[n] = value(n) ?? look[n] ?? otherwise;
-  for (const [n, otherwise] of Object.entries({ pitch: 0, fov: 60, frames: 48 })) v[n] = Number(value(n) ?? look[n] ?? otherwise);
+  for (const [n, otherwise] of Object.entries({ seed: '1', world: '2400', x: '455.7', z: '372.2', eye: '1.7', hour: '12', weather: '', yaw: '81', foam: 'played' })) v[n] = value(n) ?? look[n] ?? otherwise;
+  for (const [n, otherwise] of Object.entries({ pitch: 0, fov: 60, frames: 48, still: 0 })) v[n] = Number(value(n) ?? look[n] ?? otherwise);
   v.out = resolve(value('out') ?? join(build, 'sea.png'));
   if (rest.length) throw new Error(`no option ${rest[0]}`);
   return v;
@@ -293,8 +298,8 @@ export function options(args) {
 
 const usage = `usage, from the repository's root:
   node tools/sea-bench/bench.mjs draw --out <file.png> [--look noon|low|overcast|gale] [--hour 12] [--weather wind=4 | humidity=0.8,overcast=0.8]
-       [--yaw 60|sun] [--pitch 0] [--fov 60] [--eye 1.7] [--x 20000] [--z 9000] [--seed 1] [--world 2400] [--size 1280x720] [--wind-to 60]
-       [--foam played|held] [--foam-seconds 30] [--foam-step 0.1] [--breeze 1] [--set _Name=a,b,c ...] [--keep]
+       [--yaw 81|sun] [--pitch 0] [--fov 60] [--eye 1.7] [--x 455.7] [--z 372.2] [--seed 1] [--world 2400] [--size 1280x720] [--wind-to 60]
+       [--foam played|held] [--foam-seconds 30] [--foam-step 0.1] [--still 0] [--breeze 1] [--set _Name=a,b,c ...] [--keep]
   node tools/sea-bench/bench.mjs compare <ours.png> <golden.jpg> <out.jpg> [--from <share from the top>] [--without left,top,right,bottom ...]`;
 
 export function compare(args) {
