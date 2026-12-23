@@ -72,7 +72,7 @@ public sealed class BrokenCliffsIsle
             palms.AddRange(t.palms);
         }
         var bare = plan.bare;
-        kept = CliffsKept.Of(ground, sites, trees, palms, bare == null ? null : p => bare(p), n, step);
+        kept = CliffsKept.Of(ground, ground, sites, trees, palms, bare == null ? null : p => bare(p), n, step);
     }
 
     public IslandGround GroundAt(Vector2 local, float up, float level, out float sand)

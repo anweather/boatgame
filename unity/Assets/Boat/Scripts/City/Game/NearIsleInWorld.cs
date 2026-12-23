@@ -42,9 +42,12 @@ public sealed class NearIsleInWorld : MonoBehaviour
         go.AddComponent<NearIsleInWorld>();
     }
 
+    System.Func<IslandPlan, bool> unlaidBefore;
+
     void Awake()
     {
         Instance = this;
+        unlaidBefore = Islands.UnlaidIsle;
         Islands.UnlaidIsle = Unlaid;
     }
 
@@ -52,12 +55,12 @@ public sealed class NearIsleInWorld : MonoBehaviour
     {
         if (Instance != this) return;
         Instance = null;
-        if (Islands.UnlaidIsle == Unlaid) Islands.UnlaidIsle = null;
+        if (Islands.UnlaidIsle == Unlaid) Islands.UnlaidIsle = unlaidBefore;
         if (beside) FarShapes.NotBeside(besideAt);
         if (lights != null) Destroy(lights);
     }
 
-    bool Unlaid(IslandPlan plan) => plan.made == laid && (Village == null || !Village.Ready);
+    bool Unlaid(IslandPlan plan) => unlaidBefore != null && unlaidBefore(plan) || plan.made == laid && (Village == null || !Village.Ready);
 
     static float LitAt(float hour) => Mathf.Clamp01(Mathf.Max((hour - VillageLights.DaylightTo) / LampsComeOn, (VillageLights.DaylightFrom - hour) / LampsComeOn));
 

@@ -73,6 +73,7 @@ public sealed class HomesLaid
     public readonly List<(Vector2[] line, float half)> yards = new();
     public readonly List<string> faults = new(), leftOut = new();
     public Vector2[] road;
+    public Vector2? brow;
     public bool byTheShore;
     public int remade;
     public (Vector2[] line, float half, float[] level)? deck;
@@ -92,6 +93,8 @@ public sealed class HomesLaid
         return best;
     }
 
+    public IEnumerable<Vector2> Stands() => Plan().pieces.Select(p => new Vector2(p.corner.x, p.corner.z));
+
     public SettlementPlan Plan()
     {
         if (plan != null) return plan;
@@ -107,6 +110,7 @@ public sealed class HomesLaid
         var l = new HomesLaying(this, new GroundWorks((x, z) => ground.Height(x, z), (x, z) => GroundWorks.EarthStands, plan.Worked()));
         level = p => Mathf.Max(l.High(p), plan.DeckAt(p));
         hand.Lay(l);
+        if (!byTheShore) HomesBrow.Lay(l);
         plan.pieces.AddRange(l.pieces);
         spots.AddRange(l.taken.Where(t => t.what != ""));
         if (deck is { } d) plan.decks.Add(d);
@@ -145,12 +149,12 @@ public sealed class HomesMaker
         laid = new HomesLaid { key = key, home = home, ground = ground, hand = hand };
     }
 
-    public static HomesLaid Lay(IslandHome home, string key = null, HomesHand hand = null)
+    public static HomesLaid Lay(IslandHome home, string key = null, HomesHand hand = null, Func<Vector2, float> drawn = null)
     {
         hand ??= HomesHands.Of(home.people);
         if (hand == null) return null;
         key ??= $"home-{home.worldSeed}-{home.island.key}-{(int)home.kind}";
-        var ground = new IslandHomeGround(home, key);
+        var ground = new IslandHomeGround(home, key, drawn);
         HomesLaid best = null;
         foreach (var (rise, hard, byRoad) in new[] { (Rise, false, false), (RiseLeast, false, false), (Rise, true, false), (Rise, false, true), (RiseLeast, true, true) })
         {
@@ -165,7 +169,7 @@ public sealed class HomesMaker
             }
             if (best.faults.Count == 0) break;
         }
-        ground.kept = p => best.houses.Any(h => h.Outside(p) < 5f) || best.beds.Any(b => b.Outside(p) < 2.5f) || best.ToWays(p) < 2.2f || Vector2.Distance(p, best.middle) < 9f || Vector2.Distance(p, best.landing) < 9f || Vector2.Distance(p, best.oddAt) < 5f ? 1f : 0f;
+        ground.kept = p => best.houses.Any(h => h.Outside(p) < 5f) || best.beds.Any(b => b.Outside(p) < 2.5f) || best.ToWays(p) < 2.2f || Vector2.Distance(p, best.middle) < 9f || Vector2.Distance(p, best.landing) < 9f || Vector2.Distance(p, best.oddAt) < 5f || best.brow is { } brow && Vector2.Distance(p, brow) < 16f ? 1f : 0f;
         return best;
     }
 

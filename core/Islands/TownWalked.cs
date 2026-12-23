@@ -60,22 +60,33 @@ public sealed class TownWalked
     public readonly SortedDictionary<string, (int walked, int wrong)> counted = new();
     public Vector3 start;
 
-    public TownWalked(string key)
+    readonly MadePlace place;
+
+    public TownWalked(string key) : this(PlaceList.Find(key), TestGroundVillages.Plan(key), TestGrounds.Use(key))
     {
-        this.key = key;
-        plan = TestGroundVillages.Plan(key);
-        ground = TestGrounds.Use(key);
+    }
+
+    public TownWalked(MadePlace place) : this(place, place.Plan, place.Ground)
+    {
+    }
+
+    TownWalked(MadePlace place, SettlementPlan plan, ITestGround ground)
+    {
+        this.place = place;
+        this.plan = plan;
+        this.ground = ground;
+        key = place.key;
         _ = ground.Height(0f, 0f);
         foreach (var h in plan.buildings)
         {
-            var (corner, turn) = TownWalkMaker.Stands(h, key);
+            var (corner, turn) = TownWalkMaker.Stands(h, place);
             sources.Add(new Source { name = h.household.name ?? h.kit ?? "a cottage", kind = h.kit ?? "cottage", building = sources.Count, corner = corner, turn = turn, mirrored = h.mirrored });
         }
         foreach (var (recipe, corner, turn) in plan.pieces) sources.Add(new Source { name = recipe.type, kind = "piece", recipe = recipe, corner = float.IsNaN(corner.y) ? new Vector3(corner.x, ground.Height(corner.x, corner.z), corner.z) : corner, turn = Quaternion.Euler(0f, turn, 0f) });
         sources.Add(new Source { name = "the fences, boats, racks and things", kind = "rest" });
         Parallel.For(0, sources.Count, i => Drawn(sources[i]));
         var trodden = plan.buildings.Select(b => (b.at - Vector2.one * 8f, b.at + Vector2.one * 8f)).ToList();
-        foreach (var (_, line, half) in TownWalkMaker.Ways(plan))
+        foreach (var (_, line, half) in TownWalkMaker.Ways(place))
             for (int k = 1; k < line.Length; k++)
             {
                 int n = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(line[k - 1], line[k]) / 3f));
@@ -96,7 +107,7 @@ public sealed class TownWalked
     {
         float before = 0f;
         bool swam = false;
-        foreach (var (name, line, half) in TownWalkMaker.Ways(plan))
+        foreach (var (name, line, half) in TownWalkMaker.Ways(place))
         {
             bool first = before == 0f;
             if (Met(line, half)) continue;
@@ -284,8 +295,8 @@ public sealed class TownWalked
         foreach (var s in sources.Where(s => s.building >= 0 && s.recipe != null)) Home(s);
         foreach (var h in plan.buildings.Where(h => h.kit == null)) Cottage(h);
         foreach (var c in Climbs) Climbed(c);
-        foreach (var (name, line, half) in TownWalkMaker.Ways(plan)) Way(name, line, half);
-        foreach (var (name, line, half) in TownWalkMaker.Heights(key)) Through(name, line, half);
+        foreach (var (name, line, half) in TownWalkMaker.Ways(place)) Way(name, line, half);
+        foreach (var (name, line, half) in TownWalkMaker.Heights(place)) Through(name, line, half);
         Parallel.For(0, sources.Count, i =>
         {
             found[i] = new List<WalkFault>();
