@@ -1423,6 +1423,7 @@
     <GameModuleFile Include="$(Game)Sound/PartsMixer.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RecordedParts.cs"                               Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RecordedPieces.cs"                              Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/EarLevels.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SeaRecipes.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SongPlayers.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SongRecipes.cs"                                 Module="sound" />

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The game's sounds as files, pictures and numbers with no Unity (T179): render writes each of the game's own sounds as a WAV (core/SoundRender; with -sound-2 the new recipes behind that switch, E1335), numbers measures a WAV (tools/sound/picture.py), and compare makes a sheet a sound (ours above, the real recordings below, on the same scales; a list naming a before folder puts the old sound above the new, and a round1 folder an earlier try between them), every number in one file and a page to listen to them side by side, from a list of which real recordings go with which of ours (docs/research/sound/first-look.json, E1335.json); ground proves each sound's set of real recordings and the fingerprint that holds them (T181, tools/sound/fingerprint.py), parts cuts the banks of the sounds made from recordings (tools/sound/parts.py), score measures a WAV's distance from its sound's real set, and blind writes a page of real and ours in pairs, each pair's order fixed by a seed and told on a tap. Python with numpy, scipy, matplotlib and soundfile: SOUND_PYTHON, or a venv named sound-venv beside the clone.
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,6 +15,9 @@ node tools/sound/sound.mjs parts [list] [sound...]       the banks cut from the 
 node tools/sound/sound.mjs score <sound> <wav> [real left out...]   a WAV's distance from its real set
 node tools/sound/sound.mjs scoreall <folder>              each rendered sound's distance from its real set, the recordings its parts came from left out (scores.json)
 node tools/sound/sound.mjs blind <pairs.json> <out.html>   a blind A/B page
+node tools/sound/sound.mjs listen <wav or folder...> [--ask "words"] [--as rain,surf]   what a machine hears in it (brief 221, docs/research/sound/ears.md): names, our words, its real recordings, what stands out
+node tools/sound/sound.mjs critic <folder...> [--out <file without its ending>] [--title words]   the same for a whole set, one table, worst first
+node tools/sound/sound.mjs prove                         the listener held to real recordings left out and to the known bad (docs/research/sound/listener.json), about 20 minutes once
 node tools/sound/sound.mjs numbers <wav>                 a WAV's numbers as JSON
 node tools/sound/sound.mjs compare [list] [--refs <dir>] [--out <dir>]   a sheet a sound, numbers.json and listen.html`;
 
@@ -46,6 +49,35 @@ export function runTool(script, args, timeout = waitAtMost) {
   if (r.error?.code === 'ETIMEDOUT') throw new Error(`the sound tool took over ${timeout / 1000} s on ${script} ${args.join(' ')}`);
   if (r.status !== 0) throw new Error((r.stderr || r.stdout || '').trim());
   return r.stdout;
+}
+
+export const heardBy = ['numpy', 'scipy', 'matplotlib', 'soundfile', 'transformers', 'torchlibrosa', 'huggingface_hub'], torchFrom = 'https://download.pytorch.org/whl/cpu';
+
+function earsReady() {
+  if (!python()) {
+    console.error('making a venv for the sound tools beside the clone, once');
+    if (spawnSync(process.platform === 'win32' ? 'python' : 'python3', ['-m', 'venv', path.join(root, '..', 'sound-venv')], { stdio: 'inherit' }).status !== 0) throw new Error('no venv could be made: is Python 3.11 or later here?');
+  }
+  const py = python();
+  if (spawnSync(py, ['-c', 'import torch, transformers, torchlibrosa, soundfile, scipy, matplotlib']).status === 0) return py;
+  console.error('fetching what the listener runs on, once (about 1.5 GB)');
+  for (const args of [['torch', '--index-url', torchFrom], heardBy])
+    if (spawnSync(py, ['-m', 'pip', 'install', '-q', ...args], { stdio: ['ignore', 'inherit', 'inherit'] }).status !== 0) throw new Error(`pip could not fetch ${args[0]}`);
+  return py;
+}
+
+function hear(args) {
+  const py = earsReady();
+  const quiet = { ...process.env, TRANSFORMERS_VERBOSITY: 'error', HF_HUB_DISABLE_PROGRESS_BARS: '1', TQDM_DISABLE: '1', PYTHONWARNINGS: 'ignore' };
+  const listen = (a, env = {}) => new Promise((done) => spawn(py, [path.join(here, 'listen.py'), ...a], { stdio: 'inherit', env: { ...quiet, ...env } }).on('close', done));
+  return listen(['fetch']).then(async (code) => {
+    if (code) return code;
+    if (args[0] === 'prove') {
+      const n = Math.max(1, Math.min(4, availableParallelism()));
+      await Promise.all(Array.from({ length: n }, (_, i) => listen(['warm', String(i), String(n)], { OMP_NUM_THREADS: '1' })));
+    }
+    return listen(args);
+  });
 }
 
 export const refsFolder = path.join(root, '..', 'sound-refs');
@@ -169,6 +201,7 @@ if (isMain) {
   const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
   if (args[0] === 'render') render(args.slice(1));
   else if (args[0] === 'song') song(args[1]);
+  else if (['listen', 'critic', 'prove'].includes(args[0])) process.exitCode = await hear(args);
   else if (args[0] === 'ground') {
     const list = path.resolve(root, args[1] && !args[1].startsWith('--') ? args[1] : t181);
     console.log(runTool('fingerprint.py', ['ground', list, root, path.resolve(root, flag('--out', path.join(t181Out, 'ground')))], 4 * waitAtMost));

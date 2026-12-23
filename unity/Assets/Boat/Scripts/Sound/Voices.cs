@@ -91,7 +91,7 @@ public static class Voices
         Place(s, near, placed ? far : 0f);
         if (placed) s.transform.position = at.Value;
         s.clip = clip;
-        s.volume = Mathf.Clamp01(volume);
+        s.volume = Mathf.Clamp01(volume * EarLevels.Of(group));
         s.pitch = Mathf.Clamp(pitch * Lift, 0.3f, 2.5f);
         s.Play();
         if (Tracking)

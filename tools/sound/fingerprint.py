@@ -84,6 +84,10 @@ def crest(x):
 
 
 def repeats(x, low_s=1.0):
+    return comes_back(x, low_s)[0]
+
+
+def comes_back(x, low_s=1.0):
     f, t, s = signal.spectrogram(x, RATE, nperseg=512, noverlap=512 - 96, window='hann', mode='psd')
     edges = np.geomspace(300, 10000, 21)
     rows = np.array([np.mean(s[(f >= a) & (f < b)], axis=0) for a, b in zip(edges[:-1], edges[1:])])
@@ -95,9 +99,11 @@ def repeats(x, low_s=1.0):
     ac = np.fft.irfft(np.abs(spec) ** 2, 2 * n, axis=1).sum(axis=0)[:n]
     lo, hi = int(low_s / (t[1] - t[0])), n // 2
     if hi <= lo or ac[0] <= 0:
-        return 0.0
+        return 0.0, 0.0
     lags = np.arange(lo, hi)
-    return float(max(0.0, np.max(ac[lo:hi] / (ac[0] * (n - lags) / n))))
+    alike = ac[lo:hi] / (ac[0] * (n - lags) / n)
+    at = int(np.argmax(alike))
+    return float(max(0.0, alike[at])), float(lags[at] * (t[1] - t[0]))
 
 
 def fingerprint(x):
