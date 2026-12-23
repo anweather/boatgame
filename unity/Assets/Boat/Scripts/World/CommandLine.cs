@@ -226,7 +226,6 @@ public static class CommandLine
         new("-sky-deep", "sky", "off: the clear sky deepened upward at strength 1 (a number after it: another strength)", "#1519"),
         new("-sky-flat", "sky", "off: the clear sky deepened upward", "#1519"),
         new("-sky-openness", "land", "off: the ground and its grass take the whole sky's light wherever they are", "#1536"),
-        new("-slow-sun", "sky", "off: the sun goes at its even pace (a number after it: how many times slower it goes near the horizon, 3 when none)"),
         new("-sound-2", "sound", "off: the first recipes (B05)", "#1335"),
         new("-sound-3", "sound", "off: the recipes made from numbers (T181)", "T181"),
         new("-start-hour", "sky", "unset: pace.json, else PaceSettings.Default"),

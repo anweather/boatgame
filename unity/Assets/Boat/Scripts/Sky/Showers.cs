@@ -84,9 +84,10 @@ public static class Showers
             long i0 = (long)System.Math.Floor((around.x - reach) / spacing - j * 0.5), i1 = (long)System.Math.Ceiling((around.x + reach) / spacing - j * 0.5);
             for (long i = i0; i <= i1; i++)
             {
-                double x = (i + j * 0.5) * spacing, east = Warmth.DaysEast((float)x);
-                long day = (long)System.Math.Floor(sun.SkyDays((clock - MostSeconds - Shrinks) / pace.DaySeconds + dayFrom + east));
                 long c = World.Column(i, j * 0.5, spacing, World.CellsAround(spacing));
+                double x = (c + j * 0.5) * spacing, east = Warmth.DaysEast((float)x);
+                var round = new Vector2((float)((i - c) * spacing), 0f);
+                long day = (long)System.Math.Floor(sun.SkyDays((clock - MostSeconds - Shrinks) / pace.DaySeconds + dayFrom + east));
                 for (long d = day; d <= day + 1; d++)
                 {
                     double noon = d + FromHour / 24.0;
@@ -98,7 +99,7 @@ public static class Showers
                     float lasts = Mathf.Lerp(LeastSeconds, MostSeconds, Seeded.Storm(seed, c, j, DayKey + d, SaltLasts)), u = (float)(clock - begins);
                     if (u <= -Grows || u >= lasts + Shrinks || begins < QuietMinutes * 60.0) continue;
                     var born = new Vector2((float)x + (Seeded.Storm(seed, c, j, DayKey + d, SaltEast) - 0.5f) * 0.7f * spacing, (float)(j * row) + (Seeded.Storm(seed, c, j, DayKey + d, SaltNorth) - 0.5f) * 0.7f * row);
-                    var at = born + drift * (float)(u * pace.weatherPace);
+                    var at = born + round + drift * (float)(u * pace.weatherPace);
                     float wide = Mathf.Lerp(LeastRadius, MostRadius, Seeded.Storm(seed, c, j, DayKey + d, SaltWide));
                     if ((at - around).sqrMagnitude > (radius + wide + Edge) * (radius + wide + Edge) || OverLand(seed, born)) continue;
                     Lay(into, new Shower
