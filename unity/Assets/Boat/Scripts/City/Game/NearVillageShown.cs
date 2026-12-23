@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The near village drawn and stood on where its isle is raised (#1571, D61; NearIsleMade): each cell of it at the level the light step gives the eye (TownSeen), whole near by in the looks' own paints, farther off one draw a cell in the looks' colours, and past the last line one block. A level's mesh is made the first time it is wanted, within MakesMs a frame, and the picture changes at once when all that it wants is made, never with a hole in it; how far the lines are brought in is asked on a worker as the eye moves. Its solids are laid a few a frame, its lamps hung (HomeVillageLamps), its fire lit as the home village's is, its landing's two posts made to tie to, and the gleaners' raft put where they have poled it.
+// The near village drawn and stood on where its isle is raised (#1571, D61; NearIsleMade): each cell of it at the level the light step gives the eye (TownSeen), whole near by in the looks' own paints, farther off one draw a cell in the looks' colours, and past the last line one block. A level's mesh is made the first time it is wanted, within the frame's one budget (FrameShare), and the picture changes at once when all that it wants is made, never with a hole in it; how far the lines are brought in is asked on a worker as the eye moves. Its solids are laid a few a frame, its lamps hung (HomeVillageLamps), its fire lit as the home village's is, its landing's two posts made to tie to, and the gleaners' raft put where they have poled it.
 public sealed class NearVillageShown : MonoBehaviour
 {
     public const float AsksPast = 1.5f, FireSize = 1.25f, NoShadowFrom = 3;
