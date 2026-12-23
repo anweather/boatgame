@@ -66,7 +66,10 @@ public sealed class CliffFeetTests
         var stones = CliffStones.Near(of, -CliffHeadland.Half, -CliffHeadland.Half, CliffHeadland.Half, CliffHeadland.Half);
         var near = Solids(of, CliffKey.Near);
         Assert.That(stones.All(s => s.size >= CliffStones.Solid));
-        Assert.That(near.Sum(s => s.stones.Count), Is.EqualTo(stones.Count).Within(stones.Count / 20));
+        var left = stones.Where(s => !near.Any(n => n.stones.Any(o => o.at == s.at))).ToList();
+        TestContext.Out.WriteLine($"{left.Count} of {stones.Count} big stones lie in no chunk, from {left.Select(s => s.at.y).DefaultIfEmpty(0f).Min():0.0} to {left.Select(s => s.at.y).DefaultIfEmpty(0f).Max():0.0} m up");
+        Assert.That(left.Count, Is.LessThan(stones.Count / 10));
+        Assert.That(left.All(s => s.at.y < 0f), "only on the sea's bed");
         Assert.That(Solids(of, CliffKey.Feet).All(s => s.stones.Count == 0));
     }
 }

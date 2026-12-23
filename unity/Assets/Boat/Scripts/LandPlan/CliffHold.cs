@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class CliffHold
 {
     public const int Side = 32, Round = 16, Wide = Side + 2 * Round;
-    public const float Trusted = 0.7f;
+    public const float Trusted = 0.7f, TrustedFine = 0.9f;
     static readonly uint[] None = new uint[0], Full = new uint[0];
 
     readonly BrokenCliffs of;
@@ -187,7 +187,7 @@ public sealed class CliffHold
                     }
             }
         asks ??= new RockHold(Wide, 64, Wide);
-        if (asks.Fall(box, cell, cell < 1f ? 1f : Trusted) == 0) return None;
+        if (asks.Fall(box, cell, cell < 1f ? TrustedFine : Trusted) == 0) return None;
         uint[] went = null;
         for (int k = 0; k < Side; k++)
             for (int i = 0; i < Side; i++)

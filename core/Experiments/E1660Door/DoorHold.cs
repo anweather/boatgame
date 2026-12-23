@@ -183,7 +183,7 @@ public sealed class DoorHold
                         for (int over = 0; over <= (off.y > 0f ? 1 : 0); over++)
                         {
                             int c = hold.went[k] / Tall, x = c % N, z = c / N, y = Mathf.Min(Tall - 1, hold.went[k] % Tall + over);
-                            if (!Mine(x) || !Mine(z) || !Within(x0 + x, Low + y, z0 + z)) continue;
+                            if (!Mine(x) || !Mine(z) || !Within(x0 + x, Low + y, z0 + z) || Gone(x0 + x, Low + y, z0 + z)) continue;
                             int Edge(int v) => v < Beside + Beyond ? -1 : v >= Beside + Square - Beyond ? 1 : 0;
                             foreach (int a in new[] { 0, Edge(x) })
                                 foreach (int b in new[] { 0, Edge(z) }) hurt.TryAdd((t.i + a, t.j + b), true);

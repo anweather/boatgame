@@ -1,4 +1,4 @@
-// No stone in the air (#1660): `e1660stands door <folder of rock.bin>` says at each fineness how many stones of the Evening Door's drawn rock have no hold and how its fallen stones lie; `stand <walls> <seed:key,...>` the same of a stretch of an island round its tallest face; `see <walls> <seed:key> <out folder> <name:eye x,y,z,look x,y,z,lens,reach/...>` draws places on an island as the game would lay them out.
+// No stone in the air (#1660): `e1660stands door <folder of rock.bin>` says at each fineness how many stones of the Evening Door's drawn rock have no hold and how its fallen stones lie; `stand <walls> <seed:key,...>` the same of a stretch of an island round its tallest face; `see <walls> <seed:key> <out folder> <name:eye x,y,z,look x,y,z,lens,reach/...>` draws places on an island as the game would lay them out; `eyes <walls> <seed:key>` gives three such eyes of its tallest face: from a boat, close in and at the foot.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -15,6 +15,7 @@ public static class E1660StandsProgram
             case "door": return Door(args[1]);
             case "stand": return Stand(args[1], args[2]);
             case "see": return See(args[1], args[2], args[3], args[4]);
+            case "eyes": return Eyes(args[1], args[2]);
             default: throw new ArgumentException(args[0]);
         }
     }
@@ -49,6 +50,19 @@ public static class E1660StandsProgram
             foreach (var f in s.fell.OrderByDescending(f => f.cubes).Take(4)) Console.WriteLine($"   {f.cubes * 0.125f:0.0} m3 at {f.at}");
             foreach (var f in s.lie.faults.OrderByDescending(f => f.round).Take(8)) Console.WriteLine($"   {f.what}, {f.round:0.0} m round, at {f.at}");
         }
+        return 0;
+    }
+
+    static int Eyes(string walls, string which)
+    {
+        var isle = new BrokenCliffsIsle(which);
+        var of = Broken(walls, isle);
+        var f = CliffFaces.Tallest(isle, of);
+        var side = new Vector3(-f.outward.z, 0f, f.outward.x);
+        string Of(string name, Vector3 at, Vector3 look, float lens, float reach) => FormattableString.Invariant($"{name}:{at.x:0.0},{at.y:0.0},{at.z:0.0},{look.x:0.0},{look.y:0.0},{look.z:0.0},{lens},{reach}");
+        Vector3 On(Vector3 p) => new(p.x, Mathf.Max(0f, of.TopAt(p.x, p.z)) + 1.6f, p.z);
+        var middle = f.foot + Vector3.up * f.tall * 0.42f;
+        Console.WriteLine(string.Join("/", Of("boat", f.foot + f.outward * 150f + side * 30f + Vector3.up * 3.2f, middle, 58f, 700f), Of("close", f.foot + f.outward * 40f + Vector3.up * 3f, middle + Vector3.up * f.tall * 0.2f, 74f, 400f), Of("foot", On(f.foot + f.outward * 9f - side * 12f), f.foot + side * 14f + Vector3.up * 2f, 74f, 300f)));
         return 0;
     }
 

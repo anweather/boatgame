@@ -75,7 +75,8 @@ public static class E1660Program
                 if (System.Threading.Interlocked.Increment(ref done) % 12 == 0) Say($"{done} squares");
             });
             Say($"skinned, {all.Sum(p => (long)p.look.Length)} triangles, {all.Sum(p => p.stones.Count)} stones");
-            var light = new DoorLight(all, Say);
+            bool Grounded(Vector3 p) => field.big.Rocky(p.x, p.z) < 3f && Mathf.Abs(p.y - field.big.Height(p.x, p.z)) < 4f;
+            var light = new DoorLight(all, Say, Grounded);
             for (int again = 0; again < 12; again++)
             {
                 var hurt = bake.Holding.Seen(light.levels[0].at, light.levels[0].tris);
@@ -89,10 +90,17 @@ public static class E1660Program
                     all[k] = bake.Skin(t.i, t.j, step, false);
                     all[k].stones = stones;
                 });
-                light = new DoorLight(all, Say);
+                light = new DoorLight(all, Say, Grounded);
             }
             var laid = Laid(bake, tiles, all, DoorRock.Of(light.Packed(field.big, new List<RockPiece>())), args[5]);
             var bytes = light.Packed(field.big, laid);
+            for (var said = Read(); said.faults.Count > 0; said = Read())
+            {
+                laid.RemoveAll(p => said.faults.Any(f => (f.at - p.at).magnitude < 0.06f));
+                bytes = light.Packed(field.big, laid);
+            }
+            StonesLie Read() => DoorStanding.Lying(DoorRock.Of(bytes), EveningDoorHanded.Read(args[5], DoorRock.Of(bytes)));
+            Say($"as read back from the file: {Read()}");
             File.WriteAllBytes(Path.Combine(args[4], DoorRock.FileName), bytes);
             Say($"kept: {bytes.Length / 1048576f:0.0} MB");
             return 0;
@@ -125,6 +133,7 @@ public static class E1660Program
         int fallen = laid.Count;
         for (int round = 0; round < MostRounds && laid.Count < Stones; round++) laid.AddRange(bed.Lay(bake.Strewn(tiles, round), bake.MayLie).Take(Stones - laid.Count));
         Say($"{laid.Count} stones laid, {fallen} of them from where they fell; in all {string.Join(", ", bed.fates.Select(f => $"{f.Value} {f.Key}"))}");
+        Say($"asked again: {bed.Asked(laid)}");
         return laid;
     }
 

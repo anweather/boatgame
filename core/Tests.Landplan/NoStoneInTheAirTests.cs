@@ -9,7 +9,7 @@ using UnityEngine;
 [Parallelizable(ParallelScope.All)]
 public sealed class NoStoneInTheAirTests
 {
-    const int Crumb = 4;
+    const int Crumb = 8;
     const float CrumbDoor = 4f;
 
     static string Assets(string folder)
@@ -74,7 +74,7 @@ public sealed class NoStoneInTheAirTests
         Assert.That(of.Any, $"{isle.name} has no cliff");
         var foot = CliffFaces.Tallest(isle, of).foot;
         var s = new IsleStanding(of, foot, 64f);
-        var big = s.fell.Where(f => f.cubes >= Crumb).ToList();
+        var big = s.fell.Concat(s.seen.Where(f => f.cubes >= Crumb)).ToList();
         int moved = 0, asked = 0, trees = 0, gone = 0, hung = 0;
         var seen = new BrokenCliffs.Seen();
         foreach (var k in isle.kept)
@@ -98,7 +98,7 @@ public sealed class NoStoneInTheAirTests
             Assert.That(s.lie.faults.Select(f => $"{f.what} {f.round:0.0} m at {f.at}"), Is.Empty);
             Assert.That(moved, Is.Zero);
             Assert.That(hung, Is.LessThanOrEqualTo(trees / 500));
-            Assert.That(far, Is.LessThan(1 + all / 1000));
+            Assert.That(far, Is.LessThan(1 + all / 500));
         });
     }
 

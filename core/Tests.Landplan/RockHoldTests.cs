@@ -85,7 +85,7 @@ public sealed class RockHoldTests
     [TestCase(-1f)]
     public void AStoneLiesOnThreePlacesRoundItsMiddle(float kind)
     {
-        float Bed(float x, float z, float from) => kind < 0f ? (x > 0.3f ? 0.5f : 0f) + 0.1f * z : kind * x;
+        float Bed(float x, float z, float from) => kind < 0f ? (x > 0.3f ? 0.5f : 0f) + 0.1f * (z - 12f * Mathf.Round(z / 12f)) : kind * x;
         int lies = 0;
         var laid = new List<RestingStone>();
         for (int k = 0; k < 60; k++)
@@ -95,7 +95,7 @@ public sealed class RockHoldTests
             rock.Volume(out var middle);
             var s = RestingStone.Of(rock, middle, 0.4f + 1.4f * U(1));
             s.Tip(new Vector3(U(2) - 0.5f, U(3) - 0.5f, U(4) - 0.5f).normalized, 6f * U(5));
-            s.at = new Vector3(6f * (U(6) - 0.5f), 0f, 6f * k);
+            s.at = new Vector3(6f * (U(6) - 0.5f), 0f, 12f * k);
             s.at.y = Bed(s.at.x, s.at.z, 0f) + s.round;
             if (!new StoneRest(Bed).Rest(s, 2f * s.round)) continue;
             StoneRest.Press(s);

@@ -66,20 +66,20 @@ public sealed class StonesLie
     static List<Vector2> Feet(RestingStone s, List<RestingStone> beside, Func<float, float, float, float> bed)
     {
         var feet = new List<Vector2>();
-        void Ask(float x, float z, float low)
+        void Ask(float x, float z, float low, float top)
         {
-            float under = bed(x, z, low + 0.35f * s.round + 0.2f);
+            float under = bed(x, z, top + 0.2f);
             foreach (var o in beside)
                 if (o.Over(x, z, out float l, out float high) && l < low + 0.1f) under = Mathf.Max(under, high);
             if (under > low - Touches) feet.Add(new Vector2(x - s.at.x, z - s.at.z));
         }
         foreach (var c in s.Stood)
-            if (s.Over(c.x, c.z, out float low, out _) ? c.y < low + 0.01f : c.y < s.at.y) Ask(c.x, c.z, c.y);
+            if (!s.Over(c.x, c.z, out float low, out float top) || c.y < low + 0.01f) Ask(c.x, c.z, c.y, Mathf.Max(c.y, Mathf.Min(top, s.at.y + s.round)));
         for (int j = 0; j <= Across; j++)
             for (int i = 0; i <= Across; i++)
             {
                 float x = s.at.x + s.round * (2f * i / Across - 1f), z = s.at.z + s.round * (2f * j / Across - 1f);
-                if (s.Over(x, z, out float low, out _)) Ask(x, z, low);
+                if (s.Over(x, z, out float low, out float top)) Ask(x, z, low, top);
             }
         return feet;
     }

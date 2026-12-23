@@ -12,6 +12,19 @@ public sealed class DoorLaid
     readonly Func<float, float, float, float> bed;
     public readonly Dictionary<string, int> fates = new();
 
+    readonly Dictionary<RockPiece, RestingStone> standing = new();
+
+    public StonesLie Asked(List<RockPiece> laid)
+    {
+        while (true)
+        {
+            var said = StonesLie.Of(laid.Select(p => standing[p]).ToList(), bed);
+            if (said.faults.Count == 0) return said;
+            var wrong = new HashSet<Vector3>(said.faults.Select(f => f.at));
+            laid.RemoveAll(p => wrong.Contains(standing[p].at));
+        }
+    }
+
     public DoorLaid(Func<float, float, float, float> bed) => this.bed = bed;
 
     readonly Dictionary<(int, int), List<RestingStone>> near = new();
@@ -31,7 +44,7 @@ public sealed class DoorLaid
         for (int c = 0; c < 9; c++)
             if (near.TryGetValue((i + c % 3 - 1, k + c / 3 - 1), out var some))
                 foreach (var o in some)
-                    if ((o.at - s.at).magnitude < o.round + 6f * s.round) rest.near.Add(o);
+                    if (new Vector2(o.at.x - s.at.x, o.at.z - s.at.z).magnitude < o.round + 6f * s.round) rest.near.Add(o);
         return !rest.Rest(s, 0.4f + 0.5f * s.round) || !AsKept(s, rest) ? "found no rest" : s.at.y < Sea ? "sank" : !mayLie(p, s.at) ? "in the way" : Lies;
     }
 
@@ -64,6 +77,7 @@ public sealed class DoorLaid
             var key = (Mathf.FloorToInt(s.at.x / Wide), Mathf.FloorToInt(s.at.z / Wide));
             if (!near.TryGetValue(key, out var there)) near[key] = there = new List<RestingStone>();
             there.Add(s);
+            standing[p] = s;
             laid.Add(p);
         }
         return laid;

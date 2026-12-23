@@ -84,7 +84,7 @@ public sealed class RestingStone
 
 public sealed class StoneRest
 {
-    public const float Holds = 0.95f, HoldsWedged = 1.6f, Pressed = 0.03f, PressedMore = 0.03f, PressedMost = 0.075f, MostTip = 0.3f, Inside = 0.07f, Hand = 0.075f;
+    public const float Holds = 0.95f, HoldsWedged = 1.6f, Pressed = 0.03f, PressedMore = 0.03f, PressedMost = 0.075f, MostTip = 0.3f, Inside = 0.17f, Hand = 0.075f;
     const int Turns = 14, Slides = 12, Across = 7;
 
     readonly Func<float, float, float, float> bed;

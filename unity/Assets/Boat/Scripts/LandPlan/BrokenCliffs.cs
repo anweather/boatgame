@@ -1230,6 +1230,12 @@ public sealed class BrokenCliffs
         return true;
     }
 
+    public bool BearsAt(float x, float y, float z)
+    {
+        if (here.of != this) here = (this, new Seen());
+        return Bears(x, y, z, here.seen);
+    }
+
     const float BearsWithin = 9f;
 
     public bool Bears(float x, float y, float z, Seen seen)
