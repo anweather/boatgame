@@ -85,5 +85,22 @@ public class ReefGrowingTests
     }
 
     [Test]
+    public void AKnobbedBoulderDrawsAsManyNumbersAsTheOldOneSoThePatchRoundItIsTheSame()
+    {
+        var old = new ReefShape(7);
+        var knobbed = new ReefShape(7);
+        old.Boulder(Vector3.zero, 1f, Color.white, 0.4f);
+        knobbed.Knobbed(Vector3.zero, 1f, Color.white, 0.4f, ReefShape.FoldedSkin);
+        Assert.That(knobbed.Next(), Is.EqualTo(old.Next()));
+        Assert.That(knobbed.sway, Is.All.EqualTo(new Vector2(0f, ReefShape.FoldedSkin)), "stiff, and its skin told");
+        Assert.That(ReefShape.FoldedSkin, Is.InRange(6.5f, 6.9f), "over any swaying thing's phase, as Reef.shader asks it");
+        for (int i = 0; i < knobbed.tris.Count; i += 3)
+        {
+            Vector3 a = knobbed.verts[knobbed.tris[i]], b = knobbed.verts[knobbed.tris[i + 1]], c = knobbed.verts[knobbed.tris[i + 2]];
+            Assert.That(Vector3.Dot(Vector3.Cross(b - a, c - a), (a + b + c) / 3f), Is.GreaterThan(0f), $"face {i / 3} looks out");
+        }
+    }
+
+    [Test]
     public void WithoutItsSwitchTheReefIsAsItWas() => Assert.That(ReefGrowing.AsInLife, Is.False);
 }

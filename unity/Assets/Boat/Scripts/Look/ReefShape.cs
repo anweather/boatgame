@@ -4,7 +4,8 @@ using UnityEngine;
 // The things that grow on a reef and a lagoon's bed, made from numbers into one mesh for a patch of
 // sea bed (Reef.cs): branching coral, boulders of brain coral, tables, sea fans, tufts of sea grass,
 // and rocks. Each point carries its colour, and in its uv how much it sways (x: 0 stiff, 1 the tip of
-// a blade of grass) and when (y: a phase), which Reef.shader moves it by.
+// a blade of grass) and when (y: a phase), which Reef.shader moves it by. On what is stiff and as in life the y says
+// what its skin is to a hand (RockSkin, FineSkin, FoldedSkin), which the shader draws close by under water.
 public sealed class ReefShape
 {
     public readonly List<Vector3> verts = new();
@@ -180,13 +181,60 @@ public sealed class ReefShape
     public void InLife(Vector3 at, float kind, float size, Color colour, float room)
     {
         if (kind < 0.36f) Branching(at, Mathf.Min(size * 1.3f, room), colour);
-        else if (kind < 0.62f) Boulder(at, size * 0.55f, Color.Lerp(colour, ReefPalette.Brain, 0.5f), 0.25f);
+        else if (kind < 0.62f) Knobbed(at, size * 0.55f, Color.Lerp(colour, ReefPalette.Brain, 0.5f), 0.25f, FoldedSkin);
         else if (kind < 0.84f) Plates(at, size * 1.2f, colour);
         else if (kind < 0.93f) FanInLife(at, size, ReefPalette.Fan(Next()));
         else Grass(at, Mathf.Min(0.5f + 0.5f * size, room), ReefPalette.Weed);
     }
 
-    const int PlateRound = 14, FanWide = 9;
+    const int PlateRound = 14, FanWide = 9, KnobRound = 10, KnobUp = 4, BoulderDraws = 85;
+
+    public const float RockSkin = 0f, FineSkin = 3f, FoldedSkin = 6.8f;
+
+    public void Knobbed(Vector3 at, float size, Color c, float lumps, float skin = RockSkin)
+    {
+        uint drawn = scatter;
+        for (int i = 0; i < BoulderDraws; i++) Next();
+        uint after = scatter;
+        scatter = drawn;
+        float turn = Next() * 6.28f, first1 = Next() * 6.28f, first2 = Next() * 6.28f, first3 = Next() * 6.28f, squat = 0.7f + 0.2f * Next();
+        int first = verts.Count;
+        for (int j = 0; j < KnobUp; j++)
+        {
+            float lift = j / (float)KnobUp * Mathf.PI * 0.5f;
+            for (int i = 0; i < KnobRound; i++)
+            {
+                float a = (i + 0.5f * (j % 2)) * Mathf.PI * 2f / KnobRound;
+                float swells = Mathf.Sin(a * 2f + first1 + lift * 2f) * 0.35f + Mathf.Sin(a * 3f + first2 - lift * 3f) * 0.35f + Mathf.Sin(a * 5f + first3 + lift * 5f) * 0.22f + 0.2f * (Next() - 0.5f);
+                float r = size * (1f + lumps * swells), waist = Mathf.Cos(lift) * (j == 0 ? 0.86f : 1f);
+                Point(at + new Vector3(Mathf.Cos(a + turn) * r * waist, squat * r * Mathf.Sin(lift) - 0.05f, Mathf.Sin(a + turn) * r * waist),
+                    c * (j == 0 ? 0.62f : 0.68f + 0.42f * j / KnobUp + 0.35f * lumps * swells + 0.1f * Next()), 0f, skin);
+            }
+        }
+        int top = Point(at + Vector3.up * (squat * size * (1f + 0.3f * lumps * (Next() - 0.5f)) - 0.05f), c * 1.15f, 0f, skin);
+        for (int j = 0; j < KnobUp; j++)
+            for (int i = 0; i < KnobRound; i++)
+            {
+                int a = first + j * KnobRound + i, b = first + j * KnobRound + (i + 1) % KnobRound;
+                if (j == KnobUp - 1)
+                {
+                    Face(a, top, b);
+                    continue;
+                }
+                int d = a + KnobRound, e = b + KnobRound;
+                if (j % 2 == 0)
+                {
+                    Face(a, d, b);
+                    Face(b, d, e);
+                }
+                else
+                {
+                    Face(a, d, e);
+                    Face(a, e, b);
+                }
+            }
+        scatter = after;
+    }
 
     void Plates(Vector3 at, float size, Color c)
     {
@@ -232,12 +280,12 @@ public sealed class ReefShape
             float a = i * Mathf.PI * 2f / PlateRound, r = wide * (1f + 0.15f * Mathf.Sin(a * 3f + lobes) + 0.09f * Mathf.Sin(a * 5f + frills) + 0.08f * (Next() - 0.5f));
             var way = new Vector3(Mathf.Cos(a), lean * Mathf.Cos(a - leans), Mathf.Sin(a));
             float mottled = 0.82f + 0.36f * Next();
-            Point(middle + way * (r * 0.62f) - Vector3.up * wide * 0.035f, c * mottled, 0f, 0f);
-            Point(middle + way * (r * 0.9f) + Vector3.up * wide * 0.02f, Color.Lerp(c, pale, 0.3f) * mottled, 0f, 0f);
-            Point(middle + way * r + Vector3.up * wide * 0.015f, pale, 0f, 0f);
-            Point(middle + way * (r * 0.93f) - Vector3.up * wide * 0.06f, c * 0.22f, 0f, 0f);
+            Point(middle + way * (r * 0.62f) - Vector3.up * wide * 0.035f, c * mottled, 0f, FineSkin);
+            Point(middle + way * (r * 0.9f) + Vector3.up * wide * 0.02f, Color.Lerp(c, pale, 0.3f) * mottled, 0f, FineSkin);
+            Point(middle + way * r + Vector3.up * wide * 0.015f, pale, 0f, FineSkin);
+            Point(middle + way * (r * 0.93f) - Vector3.up * wide * 0.06f, c * 0.22f, 0f, FineSkin);
         }
-        int foot = Point(middle - Vector3.up * wide * 0.42f, c * 0.1f, 0f, 0f);
+        int foot = Point(middle - Vector3.up * wide * 0.42f, c * 0.1f, 0f, FineSkin);
         for (int i = 0; i < PlateRound; i++)
         {
             int a = first + i * 4, b = first + (i + 1) % PlateRound * 4;

@@ -13,6 +13,8 @@ static const float3 ClearFalls = float3(0.24, 0.048, 0.026), ShoalFalls = float3
 static const float3 ClearSent = float3(0.004, 0.056, 0.17), ShoalSent = float3(0.022, 0.17, 0.29);
 static const float ShoalReach = 14.0, ShoalFades = 6.0, OpenReach = 400.0;
 static const float SkyEnters = 0.93, SunBent = 1.333, SunEnters = 0.9, SkySent = 1.9;
+static const float3 SandMirrors = float3(0.3, 0.36, 0.17);
+static const float SandUnder = 1.0;
 static const float LeastAlong = 0.008, EyeUsedTo = 9.0, EyeUsedToDeep = 14.0, EyeEvensNear = 0.7;
 
 struct UnderWay
@@ -157,6 +159,14 @@ half3 UnderLitThing(half3 color, float3 p, float3 n, float sunHere, float pixel)
     float3 toward = p - _WorldSpaceCameraPos;
     round = lerp(round, dot(round, float3(0.3, 0.59, 0.11)), EyeEvensNear * EyeUsedTo * EyeUsedTo / (EyeUsedTo * EyeUsedTo + dot(toward, toward)));
     return color * ((sun + sky) * SkyEnters + round) * UnderUsedTo(way.falls, deep, EyeUsedToDeep);
+}
+
+half3 UnderOffTheSand(half3 color, float3 p, float down)
+{
+    Light light = GetMainLight();
+    float deep = max(_SeaLevel - p.y, 0.0);
+    UnderWay way = UnderWayToward((p.xz - _WorldSpaceCameraPos.xz) / ShoalReach);
+    return color * (UnderDayLight(light) * SandMirrors * down) * UnderUsedTo(way.falls, deep + SandUnder, EyeUsedToDeep);
 }
 
 float UnderLineHigh(float2 off)

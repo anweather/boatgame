@@ -83,7 +83,8 @@ public sealed class ReefGrowing
                     var colour = Coral(tint) * (0.8f + 0.3f * big);
                     float under = head ? 0.45f + 0.55f * big : 0.22f + 0.2f * big;
                     under = Mathf.Min(under, room * 0.6f);
-                    shape.Boulder(at - Vector3.up * (under * 0.3f), under, inLife ? ReefShape.FootInLife(head) : head ? Rock : ReefRock, 0.4f);
+                    if (inLife) shape.Knobbed(at - Vector3.up * (under * 0.3f), under, ReefShape.FootInLife(head), 0.4f);
+                    else shape.Boulder(at - Vector3.up * (under * 0.3f), under, head ? Rock : ReefRock, 0.4f);
                     float top = under * 0.4f;
                     float size = Mathf.Min((head ? 0.6f : 0.45f) + 1.2f * big * big, room - top);
                     if (size < 0.15f) continue;
@@ -98,7 +99,8 @@ public sealed class ReefGrowing
                 }
                 else if (stone)
                 {
-                    if (kind < 0.45f) shape.Boulder(at - Vector3.up * 0.1f, Mathf.Min(0.3f + 0.7f * big, room), inLife ? ReefShape.FootInLife(true) : Rock, 0.45f);
+                    if (kind < 0.45f && inLife) shape.Knobbed(at - Vector3.up * 0.1f, Mathf.Min(0.3f + 0.7f * big, room), ReefShape.FootInLife(true), 0.45f);
+                    else if (kind < 0.45f) shape.Boulder(at - Vector3.up * 0.1f, Mathf.Min(0.3f + 0.7f * big, room), Rock, 0.45f);
                     else shape.Grass(at, Mathf.Min(0.6f + 0.9f * big, room), inLife ? ReefShape.GreenInLife(true) : new Color(0.3f, 0.42f, 0.16f));
                 }
                 else shape.Grass(at, Mathf.Min(0.45f + 0.6f * big, room), inLife ? ReefShape.GreenInLife(false) : new Color(0.2f, 0.55f, 0.28f));
