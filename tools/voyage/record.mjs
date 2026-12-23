@@ -15,6 +15,7 @@ globalThis.voyage = ({ seq, kit, o, steady, scene, skins, firstAt, fov, width, h
     blocks.push(before);
     seq.lines.length = kept;
   };
+  if (shot.mostLamps && steady._BenchCounts) steady._BenchCounts = steady._BenchCounts.map((c, i) => (i === 1 ? Math.min(c, shot.mostLamps) : c));
   const step = seq.step;
   seq.step = function (vert, frag, reflect, asked) {
     step.call(this, vert, frag, reflect, asked);

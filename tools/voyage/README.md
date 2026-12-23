@@ -44,6 +44,7 @@ python3 tools/voyage/cut.py voyage.mp4 --places <folder>
 - When a place changes, move its worktree to the new commit, run `prepare.mjs` on it, draw its shot, cut again. Only that shot is drawn.
 - `BENCH_PEOPLE` must name `<folder>/alive/unity/Assets/Boat/People/Whole` for the fire.
 - A frame is 2 to 6 s on four cores; the Door 10 to 20. Two big places at once run a machine of 16 GB out of memory.
+- `python3 tools/voyage/pops.py` names every frame that jumps from the one before; only the lightning and the wave's strike should.
 - `python3 tools/voyage/sheets.py out.jpg 5-cone 5-salt --every 12` lays drawn shots on one picture.
 
 ## Rules the cut keeps

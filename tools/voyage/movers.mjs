@@ -128,10 +128,14 @@ export function movers(shot, kit, folder) {
     if (m.kind === 'fly') {
       const parts = all.filter((s) => new RegExp(m.look).test(s.look)).flatMap((s) => welded(pieces(s.first, s.count, triangles), vertices, 0.01).map((g) => Object.assign(g, { yolk: s.look.includes('yolk') })));
       const birds = flock(parts.filter((g) => (m.box ?? []).every(([lo, hi], c) => vertices[g[0] * Floats + c] > lo && vertices[g[0] * Floats + c] < hi)), vertices).filter((b) => b.beak);
-      birds.forEach(({ g }) => g.forEach((v) => touched.add(v)));
-      console.log(`voyage: ${birds.length} birds fly`);
-      return birds.map(({ g, beak }, i) => {
-        const body = [0, 1, 2].map((c) => g.reduce((a, v) => a + vertices[v * Floats + c], 0) / g.length), on = [beak[0] - body[0], beak[2] - body[2]], far = Math.hypot(...on) || 1;
+      const middleOf = (g) => [0, 1, 2].map((c) => g.reduce((a, v) => a + vertices[v * Floats + c], 0) / g.length), aloft = birds.filter(({ g, beak }) => {
+        const body = middleOf(g);
+        return Math.abs(beak[1] - body[1]) < 0.2 && Math.hypot(beak[0] - body[0], beak[2] - body[2]) > 0.22 && g.length > 60;
+      }).sort((a, b) => vertices[a.g[0] * Floats + 2] - vertices[b.g[0] * Floats + 2]);
+      aloft.forEach(({ g }) => g.forEach((v) => touched.add(v)));
+      console.log(`voyage: ${aloft.length} birds fly of ${birds.length} there`);
+      return aloft.map(({ g, beak }, i) => {
+        const body = middleOf(g), on = [beak[0] - body[0], beak[2] - body[2]], far = Math.hypot(...on) || 1;
         return { m, g, i, lo: body, hi: body, mid: body, on: on.map((v) => v / far), seed: (i * 0.61803) % 1 };
       });
     }
@@ -172,7 +176,7 @@ export function movers(shot, kit, folder) {
             const k = k0 * Floats, dx = vertices[k] - mid[0], dz = vertices[k + 2] - mid[2], out = Math.abs(dx * on[1] - dz * on[0]);
             moved[k] = to[0] + c1 * dx + s1 * dz;
             moved[k + 2] = to[2] - s1 * dx + c1 * dz;
-            moved[k + 1] = to[1] + vertices[k + 1] - mid[1] + beat * 0.7 * out;
+            moved[k + 1] = to[1] + vertices[k + 1] - mid[1] + beat * 0.42 * out;
             const [nx, nz] = [vertices[k + 3], vertices[k + 5]];
             moved[k + 3] = c1 * nx + s1 * nz;
             moved[k + 5] = -s1 * nx + c1 * nz;

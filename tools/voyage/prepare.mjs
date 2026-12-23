@@ -55,6 +55,8 @@ const door = [
 
 const doorBench = [['n < sea.foam.steps; n++', 'n < Number(process.env.VOYAGE_FOAM ?? sea.foam.steps); n++']];
 const gaze = [
+  ['const int across = 150, up = 34;', 'const int across = 600, up = 136;'],
+  ['return Mathf.Abs(x) < 0.75f && Mathf.Abs(y) < 0.46f ?', 'return Mathf.Abs(x) < 0.85f * Mathf.Sqrt(Mathf.Max(0f, 1f - y * y / 0.2f)) ?'],
   ['float x = p.x - looks * wide * 0.5f, y', 'float x = CapLanding.At(lid, CapLanding.LengthOf(lid) * (i / (float)across), out _).x - mid.x + 0.12f * wide /* VOYAGE: the gaze held */, y'],
   ['y * 6.6f * EyeTall(open)).magnitude', 'y * 6.6f * EyeTall(0.85f)).magnitude'],
 ];

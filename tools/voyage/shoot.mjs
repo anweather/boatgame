@@ -57,7 +57,7 @@ export async function shoot(name, { places, rough, workers, size = '1280x720', o
   const s = JSON.parse(readFileSync(said, 'utf8'));
   rmSync(said);
   console.log(`voyage: ${name} made ready in ${((Date.now() - began) / 1000).toFixed(0)} s: ${s.frames} frames`);
-  const seconds = await reeled(s.folder, s.still, s.frames, { workers, again: shot.again });
+  const seconds = await reeled(s.folder, s.still, s.frames, { workers: rough ? workers : 4, again: shot.again });
   const p = spawnSync('python3', [join(here, 'keep.py'), join(s.folder, 'frames'), kept, String(s.width), String(s.height), ...(rough && piece === pieces.at(-1) ? ['sheet'] : [])], { encoding: 'utf8' });
   if (p.status) throw new Error(p.stderr);
   rmSync(s.folder, { recursive: true });
