@@ -17,7 +17,7 @@ public sealed class CliffFoot
             this.z = z;
             this.from = from;
             this.tall = tall;
-            reach = tall / BrokenCliffs.Loose;
+            reach = tall / BrokenCliffs.LooseLies;
         }
     }
 

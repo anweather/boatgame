@@ -1,7 +1,7 @@
 // The loose stones a heap under a broken cliff is made of (#1660), as a height added to it: the ground is shared among stones, each with a flat top tipped its own way and standing higher or lower than its neighbours, now and then a big one; at the toe they are larger. The same stones give the skin its colours, one a stone.
 using UnityEngine;
 
-public struct Rubble
+public struct HeapStone
 {
     public const float Fine = 0.95f, Coarse = 2.3f;
     const int Salt = 16670;
@@ -10,7 +10,7 @@ public struct Rubble
     public int stone;
     public byte tone;
 
-    public static Rubble At(float x, float z, float toe)
+    public static HeapStone At(float x, float z, float toe)
     {
         var small = Of(x, z, Fine, 1);
         small.up *= 0.7f + 0.5f * toe;
@@ -40,7 +40,7 @@ public struct Rubble
         return ref s;
     }
 
-    static Rubble Of(float x, float z, float wide, int size)
+    static HeapStone Of(float x, float z, float wide, int size)
     {
         int i = Mathf.FloorToInt(x / wide), j = Mathf.FloorToInt(z / wide), bi = 0, bj = 0;
         float best = float.MaxValue;
@@ -54,7 +54,7 @@ public struct Rubble
                 (bi, bj) = (a, b);
             }
         ref var on = ref Known(bi, bj, size);
-        return new Rubble
+        return new HeapStone
         {
             tipX = on.tipX, tipZ = on.tipZ, tone = (byte)(on.up * 7.99f), stone = (bi * 7919 + bj * 104729) * 2048 + (size == 2 ? 1024 : 0) + on.share,
             up = 0.42f * wide * (on.up - 0.5f) + on.tipX * (x - on.x) + on.tipZ * (z - on.z),

@@ -654,7 +654,8 @@ and the sailing word follows once in brackets.
 **Broken cliffs**, **wall**, **fan** and **kept round** (#1660)
 : Steep ground drawn as rock that has fallen for centuries (`BrokenCliffs`, off by default). A **wall** is a piece of such a
   face, 64 m square, made beforehand by the falling itself, twelve a rock. A **fan** is the talus as laid by rule at a
-  broken cliff's foot. A **kept round** is a circle of ground that must stay as it is: under a tree, a way, a site.
+  broken cliff's foot. A **kept round** is a circle of ground that must stay as it is: under a tree, a way, a site. A **drum** is
+  one length of a basalt column, whole or gone; a **shell** is one sheet of granite, peeling parallel to the face.
 
 **Notch**, **talus**, **wave-cut platform**, **dyke**, **colonnade**, **entablature** and **the recess behind the fall** (C184)
 : A **notch** is the hollow the sea cuts along a cliff's foot a little above the still water, the rock over it hanging

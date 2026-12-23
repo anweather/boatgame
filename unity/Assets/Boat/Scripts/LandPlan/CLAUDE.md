@@ -30,7 +30,10 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   air use only + - x / and square roots, so every machine agrees; keep sines out of them. A change to them changes `KeptDigest` in
   `core/Tests.Landplan/BrokenCliffsTests`. What is spared: `../MadeIslands/CliffsKept`. Costs:
   `dotnet run --project core/Islands -c Release -- broken-cliffs <walls> <seed:key>`; pictures and the rest:
-  `docs/research/experiments/1660-cliffs-of-the-islands/`.
+  `docs/research/experiments/1660-cliffs-of-the-islands/`, and `1660-cliffs-rock-two/` for the second round. `CliffFoot` pours the
+  heap and `HeapStone` makes it stones; `CliffTrees.Now` says where a tree on the rim is now (some have fallen: draw them from it);
+  `CliffTide` gives the wet band and the weed. `WallSets.Of(folder, "columns")` is the basalt set cut into columns, `granite` peels in
+  shells (`WallCut`). A `Seen` made with `broad` (grids of 2 m and more) leaves columns out.
 - `IslandPlan`, `IslandSource` (the island maker's islands handed in, `IIslandSource`), `HillPath`, `IslandRocks`,
   `ForestTrees`, `BeachPlants`, `InlandPlants`: the islands and what grows and lies on them
   (`../../../../docs/islands-and-land.md`).

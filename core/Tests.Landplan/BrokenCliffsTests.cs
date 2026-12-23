@@ -5,7 +5,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
-// Broken rock on steep ground (#1660), on a made-up headland: the same to the bit whatever order its chunks are made in and to a kept digest, chunks that join, kept ground left whole, low and gentle ground left alone, stones that leave room for a body, and off unless asked.
+// Broken rock on steep ground (#1660), on a made-up headland: the same to the bit whatever order its chunks are made in and to a kept digest, chunks that join, kept ground left whole, low and gentle ground left alone, heaps that lie no steeper than stones, trees that stand or have gone down with the rim, whole columns, stones that leave room for a body, and off unless asked.
 public sealed class BrokenCliffsTests
 {
     const int N = 101;
@@ -68,7 +68,7 @@ public sealed class BrokenCliffsTests
         Assert.That(all, Is.EqualTo(KeptDigest), "made otherwise than on the machine the digest was taken on");
     }
 
-    const long KeptDigest = 4921281498976297927;
+    const long KeptDigest = 7284102602299496435;
 
     [Test]
     public void ChunksJoinWithNoGap()
@@ -117,17 +117,23 @@ public sealed class BrokenCliffsTests
         Assert.That(after, Is.LessThan(before * 0.75f));
     }
 
-    [Test]
-    public void TheWallIsBrokenAndTheKeptGroundIsNot()
+    static List<KeptRound> AlongTheRim(BrokenCliffs bare, float whole, float fades)
     {
-        var bare = Cliffs();
         var kept = new List<KeptRound>();
         for (int k = 0; k < 24; k++)
         {
             float x = 0f, z = 0f, a = k * 0.2617994f, dx = Mathf.Cos(a), dz = Mathf.Sin(a);
             while (bare.Drawn(x + dx, z + dz) > bare.Drawn(x, z) - 0.6f && x * x + z * z < 9000f) (x, z) = (x + dx, z + dz);
-            kept.Add(new KeptRound(new Vector3(x, bare.Drawn(x, z), z), 1.3f, 0.6f));
+            kept.Add(new KeptRound(new Vector3(x, bare.Drawn(x, z), z), whole, fades));
         }
+        return kept;
+    }
+
+    [Test]
+    public void TheWallIsBrokenAndTheKeptGroundIsNot()
+    {
+        var bare = Cliffs();
+        var kept = AlongTheRim(bare, 2.7f, CliffsKept.WayFades);
         var of = Cliffs(kept: kept);
         var seen = new BrokenCliffs.Seen();
         int cut = 0;
@@ -137,6 +143,73 @@ public sealed class BrokenCliffsTests
             if (Mathf.Abs(bare.Top(r.x, r.z, seen) - bare.Drawn(r.x, r.z)) > 0.5f) cut++;
         }
         Assert.That(cut, Is.GreaterThan(4), "on the rim, most of it would have broken away");
+        Assert.That(of.TreesFell, Is.Zero, "a way never falls");
+    }
+
+    [Test]
+    public void ALoneTreeOnTheRimStandsOrHasGoneDownWithItsBlock()
+    {
+        var kept = AlongTheRim(Cliffs(), CliffsKept.TreeRound, CliffsKept.TreeFades);
+        var of = Cliffs(kept: kept);
+        var seen = new BrokenCliffs.Seen();
+        int fell = 0;
+        foreach (var r in kept)
+        {
+            var foot = new Vector3(r.x, of.Drawn(r.x, r.z), r.z);
+            var now = CliffTrees.Now(of, foot, seen, out var at, out var up);
+            Assert.That(up.magnitude, Is.EqualTo(1f).Within(0.01f));
+            if (now == TreeNow.Fell)
+            {
+                fell++;
+                Assert.That(at.y, Is.LessThan(foot.y - 10f), "it lies below");
+                Assert.That(up.y, Is.LessThan(0.5f), "it lies down");
+                continue;
+            }
+            Assert.That(at, Is.EqualTo(foot));
+            Assert.That(up.y, Is.GreaterThan(0.95f));
+            Assert.That(of.Top(r.x, r.z, seen), Is.EqualTo(foot.y).Within(0.3f));
+        }
+        Assert.That(fell, Is.EqualTo(of.TreesFell).And.InRange(1, 20));
+    }
+
+    [Test]
+    public void AHeapLiesAtTheFootAndIsNeverSteeperThanStonesLie()
+    {
+        var of = Cliffs();
+        int heaped = 0, steep = 0;
+        for (float z = -90f; z < 90f; z += 1f)
+            for (float x = -90f; x < 90f; x += 1f)
+            {
+                float ground = of.Drawn(x, z), here = of.Heap(x, z), beside = of.Heap(x + 3f, z);
+                if (here < ground + 0.5f || beside < of.Drawn(x + 3f, z) + 0.5f) continue;
+                heaped++;
+                if (Mathf.Abs(here - beside) > 3f * 1.2f) steep++;
+            }
+        Assert.That(heaped, Is.GreaterThan(500));
+        Assert.That(steep, Is.LessThan(heaped / 50));
+    }
+
+    [Test]
+    public void ColumnsAreWholeAndGraniteAndColumnsBreakToo()
+    {
+        var of = Cliffs(rock: WallSets.Columns);
+        Assert.That(of.Columned);
+        var seen = new BrokenCliffs.Seen();
+        var sides = new Dictionary<(int, int, int), RockSide>();
+        int asked = 0;
+        for (float x = -60f; x < 60f; x += 0.7f)
+            for (float z = -60f; z < 60f; z += 0.7f)
+            {
+                var side = of.At(new Vector3(x, 22f, z), seen, out var place);
+                if (place.piece == null || place.drum.high == 0) continue;
+                asked++;
+                var key = (place.drum.i, place.drum.j, place.drum.k);
+                if (sides.TryGetValue(key, out var had)) Assert.That(side, Is.EqualTo(had), "a drum is all there or all gone");
+                sides[key] = side;
+            }
+        Assert.That(asked, Is.GreaterThan(500));
+        Assert.That(sides.Values.Distinct().Count(), Is.GreaterThan(1));
+        Assert.That(Cliffs(rock: "granite").Any);
     }
 
     [Test]
@@ -148,11 +221,11 @@ public sealed class BrokenCliffsTests
     }
 
     [Test]
-    public void EveryRockKeepsTwelveWalls([Values("basalt", "chalk", "sandstone")] string rock)
+    public void EveryRockKeepsTwelveWalls([Values("basalt", "chalk", "sandstone", "granite")] string rock)
     {
         var set = WallSets.Of(Folder, rock);
         Assert.That(set.Length, Is.EqualTo(WallSets.Each));
-        foreach (var p in set) Assert.That(p.Cuts, Is.GreaterThan(400));
+        foreach (var p in set) Assert.That(p.Cuts, Is.GreaterThan(rock == "granite" ? 200 : 400));
         Assert.That(new FileInfo(Path.Combine(Folder, rock + ".walls")).Length, Is.LessThan(500 * 1024));
     }
 

@@ -80,7 +80,7 @@
     <GameModuleFile Include="$(Game)LandPlan/CliffFoot.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffTide.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffTrees.cs"                            Module="landplan" />
-    <GameModuleFile Include="$(Game)LandPlan/Rubble.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/HeapStone.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsSwitch.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenSkin.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CaveField.cs"                               Module="landplan" />
