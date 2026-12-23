@@ -844,6 +844,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   `Sail.SheetParted` on every machine, draws a frayed sheet's strands (`RubsAt` along it from its cleat; one springing
   while its moment waits) and a parted sheet's end flogging from the clew, and knots it for an empty hand looking at
   where it is made fast (`BoatRig.SheetMadeFast`; the cleat, or a ship mast's block) and closing. `CHAFE` lines.
+  A load tells the crew the sheets it made whole too (`Load` hands back what to tell), and one who joins a keeper's game
+  leaves the sheets they wore playing alone behind (`Keeps`, #1576).
 - **Rammed, holed, never sunk by the fight alone (B295, D24; its core half):** `Ramming` (plain, in the core) is the
   hull strike both ways: the closing speed along the blow is shared out by the two masses (a push of `(1 + Bounce)`
   times their shared mass times it, `Bounce` 0.3), each hull loses its share of speed and is holed by it as on a
