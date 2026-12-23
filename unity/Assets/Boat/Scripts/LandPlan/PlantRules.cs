@@ -18,6 +18,7 @@ public static partial class PlantRules
         ["organ"] = Organ(),
         [ConeBiome] = Cone(),
         ["moor"] = Moor(),
+        [HomePlanted.Biome] = Home(),
     };
 
     public static PlantRule[] Of(string biome) => byBiome.TryGetValue(biome ?? "", out var rules) ? rules : null;
@@ -31,7 +32,14 @@ public static partial class PlantRules
         _ => 1f,
     };
 
-    public static IEnumerable<string> Biomes => byBiome.Keys;
+    public static IEnumerable<string> Biomes
+    {
+        get
+        {
+            foreach (string biome in byBiome.Keys)
+                if (biome != HomePlanted.Biome) yield return biome;
+        }
+    }
 
     static float S(float from, float to, float x) => PlantFields.Step(from, to, x);
 }

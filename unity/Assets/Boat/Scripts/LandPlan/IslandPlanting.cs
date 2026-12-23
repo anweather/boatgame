@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// An ordinary island planted (#202), from its raised grid, its made ground and its kind's rules (PlantRules), as plain sums of its seed for the island's worker: first what each place is like on an 8 m grid (how sheltered from the weather, how far in a hollow, how near water), then rule by rule, the trees first: each try kept in its own slot across the cores and then taken in order where it has room, so the same island on every machine; the trees' shade is worked out before what grows under them. A bank too steep to call land but drawn green (GreenBank) takes only the kinds whose rule climbs that far. Nothing stands on a way, a landing, a site, a bare cliff, a rock or in water.
+// An ordinary island planted (#202), from its raised grid, its made ground and its kind's rules (PlantRules), as plain sums of its seed for the island's worker: first what each place is like on an 8 m grid (how sheltered from the weather, how far in a hollow, how near water), then rule by rule, the trees first: each try kept in its own slot across the cores and then taken in order where it has room, so the same island on every machine; the trees' shade is worked out before what grows under them. A bank too steep to call land but drawn green (GreenBank) takes only the kinds whose rule climbs that far. Nothing stands on a way, a landing, a site, a bare cliff, a rock or in water. The home island's (HomePlanted) reads its place's shares, has its hand-laid things put first, and refuses what must stay clear there.
 public sealed class IslandPlanting
 {
     public const float Coarse = 8f, ShadeCell = 4f, Lowest = 0.7f, Deepest = -1.2f, RoomCell = 6f, BeforeWay = 0.15f, CarpetWithin = 0.6f, GreenBank = 1.3f;
@@ -34,13 +34,22 @@ public sealed class IslandPlanting
         shades = new float[sm * sm];
     }
 
-    public static IslandPlanting Lay(PlantedIsland planted, IMadeGround made, float[] heights, int n, float step, float half, List<Vector3> solid)
+    public static IslandPlanting Lay(PlantedIsland planted, IMadeGround made, float[] heights, int n, float step, float half, List<Vector3> solid, bool treesOnly = false)
     {
         var rules = PlantRules.Of(planted.biome);
         if (rules == null) return null;
         var g = new IslandPlanting(planted, made, heights, n, step, half);
+        planted.home?.Ready();
         g.Look();
         foreach (var s in solid) g.Take(new Vector2(s.x, s.y), s.z);
+        if (planted.home != null)
+            foreach (var p in planted.home.ByHand(g.Height))
+            {
+                g.pieces.Add(p);
+                if (p.stem <= 0f) continue;
+                g.Take(p.Local, p.stem + 1f);
+                g.shade.Add(new PalmPlan.Standing { foot = p.Local, crown = p.Local, footReach = p.stem * 1.6f, crownReach = p.kind == IslandPlant.UncutTree ? 13f : 6f });
+            }
         foreach (var mark in PathMarks.Lay(planted, g.At))
         {
             g.pieces.Add(mark);
@@ -51,11 +60,13 @@ public sealed class IslandPlanting
         {
             if (!shaded && rules[r].crown <= 0f)
             {
+                if (treesOnly) break;
                 g.Shaded();
                 shaded = true;
             }
             g.Rule(rules[r], r);
         }
+        planted.home?.Crowned(g.pieces);
         return g;
     }
 
@@ -83,7 +94,7 @@ public sealed class IslandPlanting
                 float round = 0f;
                 for (int k = 0; k < 8; k++) round += Mathf.Max(Height(p + new Vector2(Mathf.Cos(k * 0.7854f), Mathf.Sin(k * 0.7854f)) * 18f), 0f);
                 hollow[j * m + i] = Mathf.Clamp((round / 8f - h) / 3f, -1f, 1f);
-                if (MadeLooks.Water(made.GroundAt(p)) || MadeLooks.Water(made.UnderAt(p, out _))) wet[j * m + i] = 1f;
+                if (WaterAt(p)) wet[j * m + i] = 1f;
             }
         });
         for (int turn = 0; turn < 2; turn++)
@@ -99,6 +110,8 @@ public sealed class IslandPlanting
         }
     }
 
+    bool WaterAt(Vector2 p) => planted.home != null ? planted.home.FromAStream(p) < Coarse * 0.6f : MadeLooks.Water(made.GroundAt(p)) || MadeLooks.Water(made.UnderAt(p, out _));
+
     static float Read(float[] grid, int wide, float cell, float half, Vector2 p)
     {
         float x = Mathf.Clamp((p.x + half) / cell, 0f, wide - 1.001f), y = Mathf.Clamp((p.y + half) / cell, 0f, wide - 1.001f);
@@ -113,10 +126,19 @@ public sealed class IslandPlanting
         if (at.height < Deepest) return at;
         float dx = Height(p + new Vector2(1.5f, 0f)) - Height(p - new Vector2(1.5f, 0f)), dz = Height(p + new Vector2(0f, 1.5f)) - Height(p - new Vector2(0f, 1.5f));
         at.slope = Mathf.Sqrt(dx * dx + dz * dz) / 3f;
-        made.Shape(p, out _, out _, out at.ashore);
-        at.look = made.GroundAt(p);
         at.high = Mathf.Clamp01(at.height / planted.peak);
-        if (at.look == MadeLook.Cliff && at.slope < GreenBank) at.look = made.UnderAt(p, out _);
+        if (planted.home != null)
+        {
+            at.ashore = planted.home.Ashore(p);
+            at.look = planted.home.GroundAt(p, at.height, BeachPlants.NormalAt(heights, n, step, half, p).y);
+            at.home = planted.home.At(p);
+        }
+        else
+        {
+            made.Shape(p, out _, out _, out at.ashore);
+            at.look = made.GroundAt(p);
+            if (at.look == MadeLook.Cliff && at.slope < GreenBank) at.look = made.UnderAt(p, out _);
+        }
         float shelter = Read(sheltered, m, Coarse, half, p);
         at.sheltered = PlantFields.Step(0.02f, 0.2f, shelter);
         at.exposed = Mathf.Clamp01(PlantFields.Step(0.02f, -0.12f, shelter) * 0.7f + 0.5f * PlantFields.Step(0.55f, 1f, at.high));
@@ -171,6 +193,7 @@ public sealed class IslandPlanting
             for (int i = 0; i < cells; i++)
             {
                 var p = new Vector2(-half + (i + R(index, 1, i, j)) * rule.every, -half + (j + R(index, 2, i, j)) * rule.every);
+                if (rule.nearPeople && planted.home.WalkedNear(p) < HomePlanted.NearPeople) continue;
                 var at = At(p);
                 if (!Suits(rule, at)) continue;
                 float fits = Mathf.Clamp01(rule.where(at)) * rule.share;
@@ -194,6 +217,8 @@ public sealed class IslandPlanting
             if (t.crown > 0f) shade.Add(new PalmPlan.Standing { foot = t.piece.Local, crown = t.piece.Local, footReach = Mathf.Max(t.piece.stem * 3f, 0.6f), crownReach = t.crown });
         }
     }
+
+    bool Refused(PlantRule rule, PlantedPiece piece) => planted.home != null && planted.home.Refuses(piece.Local, rule.stem, Mathf.Max(rule.crown, rule.room) * piece.size, piece.at.y + rule.tall * piece.high, piece.at.y);
 
     static bool Suits(PlantRule rule, PlantPlace at) => at.height >= rule.lowest && at.slope <= rule.steepest && at.way > rule.fromAWay + BeforeWay && (rule.room > 0f ? at.round > rule.fromAWay : at.within < CarpetWithin) && (at.Dry || rule.inWater);
 
@@ -223,7 +248,7 @@ public sealed class IslandPlanting
             stem = rule.stem * size,
             up = up,
         };
-        return new Tried { piece = piece, room = rule.room * size, crown = rule.crown * size, stands = true };
+        return new Tried { piece = piece, room = rule.room * size, crown = rule.crown * size, stands = !Refused(rule, piece) };
     }
 
     void Shaded()
