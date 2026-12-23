@@ -173,6 +173,10 @@ machine with .NET 8 or later and git but no Unity can work on them.
   (linked, not copied) with stand-ins for Unity's maths (`core/UnityMath/`),
   and runs the Editor's pure tests (storms, weather, islands) and checks the
   Editor's own answers (`core/Tests/editor-numbers.txt`).
+- **Before a push that touches `unity/`, run `node tools/check/unity-compile.mjs`**, with `--shaders` when a `.shader`,
+  `.hlsl` or `.compute` changed: it compiles the game as Unity does with no Unity on the machine, and must end "all N
+  assemblies compile" (and "all N shaders compile"). What it cannot know is in `tools/CLAUDE.md`; the Editor still
+  compiles before a merge.
 - **The long ones (T17):** a test or class marked `[Category("Long")]` (and the slow questions in
   `EditorNumbersTests`' `LongQuestions`) is skipped by the plain `dotnet test core`
   (`core/Tests/default.runsettings`; about 4 minutes on the Mac since T39 as one project, 2.5 on 4 cores as a project a
