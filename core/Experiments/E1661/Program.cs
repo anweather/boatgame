@@ -50,7 +50,7 @@ public static class E1661Program
         foreach (char state in args[3])
         {
             var made = new CliffState(place, kind, state, int.Parse(Given("--seed", "1")), float.Parse(Given("--step", "0.5"), System.Globalization.CultureInfo.InvariantCulture), Given("--drops", "1") == "1");
-            Console.WriteLine($"{place.name} {kind.name} {state}: {made.tree.leaves.Count} blocks, {made.falls?.falls.Count ?? 0} falls, {made.took:0} of {made.whole:0} m3, {made.settled?.lying.Count ?? 0} pieces ({made.settled?.restless ?? 0} restless), fine {made.fine:0} m3, {made.skin.tris.Count / 3} triangles");
+            Console.WriteLine($"{place.name} {kind.name} {state}: {made.tree.leaves.Count} blocks, {made.falls?.falls.Count ?? 0} falls, {made.took:0} of {made.whole:0} m3, {made.settled?.lying.Count ?? 0} pieces ({made.settled?.restless ?? 0} restless), fine {made.fine:0} m3, {made.skin.tris.Count / 3} triangles, {made.rays.mark.Length - made.skin.tris.Count / 3} more in the pieces");
             if (Given("--measure", "0") == "1") Console.WriteLine("  " + Measured.Say(made));
             foreach (string light in lights.Split(','))
                 foreach (char e in eyes)
