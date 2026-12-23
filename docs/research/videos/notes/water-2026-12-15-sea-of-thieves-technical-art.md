@@ -8,6 +8,7 @@
   and is mostly rivers and lakes). Searches: "ocean foam whitecaps shader", "Sea of Thieves water rendering", "boat
   wake shader game", "shoreline waves shader". Its water part is the first 15 minutes; the rest (clouds, ropes,
   tentacles, lightning) is noted briefly for the other themes.
+- **Tags:** foam-and-spray, wakes, sea-light, water-aboard
 
 ## What it teaches
 

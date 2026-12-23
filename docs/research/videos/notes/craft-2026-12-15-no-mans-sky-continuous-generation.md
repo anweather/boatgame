@@ -12,6 +12,7 @@
   Murray's "Building Worlds in No Man's Sky Using Math(s)" (C9RyEiEzMiU, 113k, the noise itself, nearer the land
   theme), Noita's tech (prXuyMCgbTc, 291k) and Unite 2024's Unity 6 profiling tools (_cV1B2hqXGI, 10k); left for later
   runs.
+- **Tags:** frame-bench, making-as-you-sail, distance-levels
 
 ## What it teaches
 

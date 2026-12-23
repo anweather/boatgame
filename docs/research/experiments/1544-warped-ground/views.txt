@@ -1,0 +1,8 @@
+# #1544: the three nearest made islands of seed 1 with high ground (the jungle ridge, the jungle dome, the pine fells' dome; GroundWarpTests' Three) from the deck 2 km off their middles (a narrow lens) and 500 m off, in a clear sky; node tools/views/views.mjs docs/research/experiments/1544-warped-ground/views.txt <folder> --game -made-islands, and with --game -warped-ground or --game -warped-ground-cells.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+e1544-ridge-2km  15.5  xyz:7375,3,-1138  323  1  25  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1544-ridge-deck500m  15.5  xyz:6473,3,60  323  3  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1544-dome-2km  15.5  xyz:480,3,-7504  323  1  25  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1544-dome-deck500m  15.5  xyz:-423,3,-6306  323  3  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1544-fells-2km  15.5  xyz:23783,3,8145  323  1  25  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1544-fells-deck500m  15.5  xyz:22880,3,9343  323  3  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -

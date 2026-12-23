@@ -1,0 +1,2382 @@
+{
+ "levels": [
+  {
+   "level": 0,
+   "word": "none",
+   "meaning": "Not in the game."
+  },
+  {
+   "level": 1,
+   "word": "rough",
+   "meaning": "There, but plainly behind on basics, or faulty."
+  },
+  {
+   "level": 2,
+   "word": "works",
+   "meaning": "Does its job; behind the good references in known ways."
+  },
+  {
+   "level": 3,
+   "word": "good",
+   "meaning": "Level with the good references read."
+  },
+  {
+   "level": 4,
+   "word": "ahead",
+   "meaning": "Better than the references read, or does what they don't."
+  }
+ ],
+ "checks": [
+  {
+   "checked": "read",
+   "meaning": "A research note compared it with a reference."
+  },
+  {
+   "checked": "built",
+   "meaning": "Only our own docs say; no reference compared."
+  },
+  {
+   "checked": "unknown",
+   "meaning": "Neither: nobody has looked or listened."
+  }
+ ],
+ "areas": [
+  {
+   "id": "water",
+   "name": "The sea",
+   "what": "The open sea: its waves, swell, foam, wakes, surf, light and what lies under it.",
+   "research": true,
+   "tags": [
+    {
+     "id": "waves",
+     "name": "Waves",
+     "what": "The big waves summed from a bank that remembers the wind, and the small ones from three tiling squares (Scripts/Sea/, unity/docs/sea-and-waves.md).",
+     "level": 3,
+     "why": "Level with the best ocean talks, and ahead in that the sea grows and dies with the wind; tests found no missing mid-size waves and no gain from the oceanographers' curve. Behind: the sea is always young, its wave length set by the wind alone. Its spread of heights (few small, few giants, most middling) is the real sea's, as many summed waves give.",
+     "evidence": [
+      "water-2026-12-15-acerola-fft-ocean.md",
+      "water-2026-12-17-surf-simply-how-swell-is-made.md",
+      "#1102",
+      "#1103",
+      "#1327",
+      "water-2026-12-21-veritasium-rogue-waves.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "swell",
+     "name": "Swell",
+     "what": "Long waves from far storms and the steady trade swell, bent round islands (Scripts/Sea/SwellBend, StormSwell).",
+     "level": 3,
+     "why": "A storm's swell runs ahead of it and bends round each island, which the references only draw; but its sets are two pure waves, the same near the storm and far off.",
+     "evidence": [
+      "water-2026-12-17-surf-simply-how-swell-is-made.md",
+      "water-2026-12-16-meldahl-wave-refraction.md",
+      "water-2026-12-16-atlas-wakes-and-lighting.md",
+      "#1328"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "foam-and-spray",
+     "name": "Foam and spray",
+     "what": "Foam where the surface folds, kept and decayed, streaked along the wind; spray and mist off breaking crests (SeaFoam, Spray).",
+     "level": 3,
+     "why": "The same method as Sea of Thieves and Atlas, carried further (streaks, drift, near bubbles to far cover). No foam yet where the sea meets a still pile or rock.",
+     "evidence": [
+      "water-2026-12-15-acerola-fft-ocean.md",
+      "water-2026-12-15-sea-of-thieves-technical-art.md",
+      "water-2026-12-16-atlas-wakes-and-lighting.md",
+      "#1131"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "wakes",
+     "name": "Wakes",
+     "what": "The trail and ripples behind hulls, oars, swimmers and splashes (Scripts/Sea/Wake).",
+     "level": 2,
+     "why": "Ripples and a trail work, more than Sea of Thieves has; but the wake's shape is a cone that narrows with speed, not the real fixed narrow V with waves across it.",
+     "evidence": [
+      "water-2026-12-15-sea-of-thieves-technical-art.md",
+      "water-2026-12-16-atlas-wakes-and-lighting.md",
+      "#1172"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "surf",
+     "name": "Surf on the shore",
+     "what": "Waves slowing, steepening and breaking on each island's bed, and the wash up the sand (Surf, ShoreField).",
+     "level": 3,
+     "why": "Crests bend and break by depth as the wave science says, and the surf is ahead of Atlas's flat shore; but the surf is not bigger on the points and smaller in the bays.",
+     "evidence": [
+      "water-2026-12-16-meldahl-wave-refraction.md",
+      "water-2026-12-16-atlas-wakes-and-lighting.md",
+      "#1280"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "sea-light",
+     "name": "The sea's light and glitter",
+     "what": "The water's colour, light through crests, sun glitter and reflection (Sea.shader).",
+     "level": 3,
+     "why": "Level with Atlas and Sea of Thieves, ahead of the FFT tutorial; a glitter rougher along the wind was tried and changed nothing one could see.",
+     "evidence": [
+      "water-2026-12-15-acerola-fft-ocean.md",
+      "water-2026-12-15-sea-of-thieves-technical-art.md",
+      "water-2026-12-16-atlas-wakes-and-lighting.md",
+      "#1173"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "calm-water",
+     "name": "Calm water",
+     "what": "Glassy water where the wind drops, ripples that follow the wind and stop in a calm (SmallWaves; the calm discs being tried).",
+     "level": 2,
+     "why": "Ripples follow the wind and die in a calm; calms as drifting patches with a visible edge are still being tried.",
+     "evidence": [
+      "water-2026-12-17-surf-simply-how-swell-is-made.md",
+      "#1295"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "rain-on-sea",
+     "name": "Rain on the sea",
+     "what": "What a shower does to the water near the boat (Sea.shader's rain roughening).",
+     "level": 1,
+     "why": "Rain only roughens the sea, where real heavy rain flattens it; no rings or splashes near the boat, so a shower's edge doesn't show on the water.",
+     "evidence": [
+      "weather-2026-12-15-farcry6-tropical-weather.md",
+      "weather-2026-12-15-squalls-from-the-deck.md",
+      "#1112"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "underwater",
+     "name": "Under the water",
+     "what": "The water's colour, the sun's shafts and the dulled sound when diving (Underwater.shader).",
+     "level": 2,
+     "why": "Colour and sun shafts are there; no light patterns on the bed and far shapes vanish in the fog, where ABZU keeps them readable.",
+     "evidence": [
+      "life-2026-12-16-abzu-fish-and-kelp.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "sea-ice",
+     "name": "Ice at sea",
+     "what": "The ice wall in the north, drifting ice and its calving, solid to a hull (Scripts/Far/Ice*).",
+     "level": 2,
+     "why": "Built and in the game since W03 to W07; no research has compared it with a reference.",
+     "evidence": [
+      "docs/work/HANDOFF.md",
+      "docs/design/studies/temperature-and-ice.md"
+     ],
+     "checked": "built"
+    }
+   ]
+  },
+  {
+   "id": "boats",
+   "name": "Boats",
+   "what": "Boats on the water: how they float, sail, row, break and carry water.",
+   "research": true,
+   "tags": [
+    {
+     "id": "floating",
+     "name": "Floating",
+     "what": "The hull pushed on every wet face by the sea under it, so she rights, heels, slams and capsizes (HullWater, Scripts/Boats/).",
+     "level": 4,
+     "why": "Ahead of every buoyancy video read: the sea floated on is the one drawn, with no lag, and pressure on each face gives righting, heel and capsize where the videos fake them.",
+     "evidence": [
+      "boats-2026-12-15-acerola-fake-buoyancy.md",
+      "boats-2026-12-17-casual-navigation-many-hulls.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "stability",
+     "name": "Stability and capsizing",
+     "what": "Where a boat stops coming back, and how the outrigger's booms share the load (RaftTests, BoatLashing.Strain).",
+     "level": 2,
+     "why": "Capsize comes out of the shape, but nobody has measured where the raft stops coming back, and the outrigger's twist loads nothing.",
+     "evidence": [
+      "boats-2026-12-17-casual-navigation-many-hulls.md",
+      "#1329",
+      "#1330"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "sailing-forces",
+     "name": "Sailing forces",
+     "what": "Sails and keels as wings, the apparent wind and heel (BoatStep, the sail plate).",
+     "level": 3,
+     "why": "Level with the physics of sailing: keel as wing, apparent wind, the square sail's limits. The sail never stalls, but a stall was tested and gave a player nothing new.",
+     "evidence": [
+      "boats-2026-12-16-kqed-physics-of-sailing.md",
+      "#1174"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "reading-the-sail",
+     "name": "Reading the sail",
+     "what": "Signs that tell the helm the sail is set right: a luffing shiver now, tell-tales tried.",
+     "level": 1,
+     "why": "Only a shiver when the sail luffs; nothing shows a sail hauled in too far, though every danger needs a sign.",
+     "evidence": [
+      "boats-2026-12-16-kqed-physics-of-sailing.md",
+      "#1175"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "sails-and-lines",
+     "name": "Sail cloth and lines",
+     "what": "The sail's drawn shape and shiver, and the ropes: sheets, painters, anchor lines (BoatRig).",
+     "level": 2,
+     "why": "A set sail is ahead (designed shape, cheap, never blows up), but a let-go sail doesn't flog with the roll and a let-go sheet stays drawn taut. A cloth sail was tried and was worse.",
+     "evidence": [
+      "boats-2026-12-15-depthbuffer-cloth-and-ropes.md",
+      "#1134",
+      "#1135"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "masts-and-damage",
+     "name": "Broken masts and repair",
+     "what": "A mast that breaks from too much sail, a spare spar stepped by hand (MastStrain, BoatStep.BreakMast).",
+     "level": 2,
+     "why": "The break has a learnable cause; but repair is all or nothing, the broken rig weighs and drags nothing, and a lightning strike splits the mast whatever sail was carried.",
+     "evidence": [
+      "boats-2026-12-16-yachting-monthly-jury-rig.md",
+      "#1286",
+      "#1287",
+      "play-2026-12-17-gmtk-two-types-of-random.md",
+      "#1342"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "water-aboard",
+     "name": "Water aboard",
+     "what": "Water shipped and held in the bilge, running to the low side and swamping her (Bilge, Breakers).",
+     "level": 2,
+     "why": "The physics is better than Sea of Thieves's, but water on deck is drawn as a level surface below and a burst of spray.",
+     "evidence": [
+      "water-2026-12-15-sea-of-thieves-technical-art.md",
+      "boats-2026-12-17-casual-navigation-many-hulls.md",
+      "#1132"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "things-adrift",
+     "name": "Things adrift",
+     "what": "Logs, spars and flotsam in the water (Land/Flotsam).",
+     "level": 1,
+     "why": "A log floats level at one point and never rides the waves; three sample points were tested and work, waiting for Unity.",
+     "evidence": [
+      "boats-2026-12-15-acerola-fake-buoyancy.md",
+      "#1104"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "far-float",
+     "name": "Boats far away",
+     "what": "A cheaper float for boats no player is near (none yet: every hull runs the full model).",
+     "level": 2,
+     "why": "Works but every hull pays the full cost; a cheap float was shown to be invisible past about 1 km, waiting for Unity.",
+     "evidence": [
+      "boats-2026-12-15-acerola-fake-buoyancy.md",
+      "#1105"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "rowing",
+     "name": "Rowing and paddling",
+     "what": "The canoe's paddle, the raft's oar and the ship's 24 oars at one station (Scripts/Boats/).",
+     "level": 2,
+     "why": "Against the trireme Olympias's trials: one station rowing every oar in time, blades that push only while wet and a turn in under two lengths are level or ahead; but the stroke keeps one pace for ever, with no sprint and no tiring, where a rowed ship's stroke rate is its throttle.",
+     "evidence": [
+      "docs/work/HANDOFF.md",
+      "boats-2026-12-21-brlsi-trireme-sea-trials.md",
+      "#1525"
+     ],
+     "checked": "read"
+    }
+   ]
+  },
+  {
+   "id": "sky",
+   "name": "The sky",
+   "what": "The sky's colour, the sun and moon, the day and night.",
+   "research": true,
+   "tags": [
+    {
+     "id": "sky-colour",
+     "name": "The sky's colour",
+     "what": "The air's scattering of sunlight, drawn from a small table (Scripts/Air/, Sky/SkyTable).",
+     "level": 3,
+     "why": "The same air model as Hillaire's paper; his small sky table was taken and is in the game, matching within 3 of 255 and faster.",
+     "evidence": [
+      "sky-2026-12-15-hillaire-scalable-atmospheres.md",
+      "#1106"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "low-sun",
+     "name": "Sunset and sunrise",
+     "what": "The squashed, reddened sun cut by the sea's line, the rays at dusk, the green flash and the Earth's shadow (SinkingSun, GreenFlash).",
+     "level": 4,
+     "why": "Ahead of the references: tuned to the user's photographs, the green flash taken, and the Earth's shadow already shows without being asked.",
+     "evidence": [
+      "sky-2026-12-15-hillaire-scalable-atmospheres.md",
+      "sky-2026-12-16-deep-sky-green-flash-and-twilight.md",
+      "#1176",
+      "#1177"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "twilight",
+     "name": "Dusk and dawn",
+     "what": "How long the twilight lasts on the 20-minute day (PaceSettings.HourAt).",
+     "level": 2,
+     "why": "The sun's slant sets the dusk's length correctly, but dusk is over in under a minute, too short to notice or use.",
+     "evidence": [
+      "sky-2026-12-16-deep-sky-green-flash-and-twilight.md",
+      "#1178"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "night",
+     "name": "The night",
+     "what": "How dark the night is, by moon and stars (Sky.NightSky, D15).",
+     "level": 2,
+     "why": "A night shown brighter than the real one, as film does; a moonless night may play no differently from a moonlit one, and the moonlight grows straight with the lit share of the disc, so a half moon gives half the full moon's light where the real one gives about a tenth.",
+     "evidence": [
+      "light-2026-12-16-faucher-night-exterior.md",
+      "sky-2026-12-15-forza-horizon-time-lapse-skies.md",
+      "#1137",
+      "sky-2026-12-17-minutephysics-moon-mistakes.md",
+      "#1347"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "moon",
+     "name": "The moon",
+     "what": "The moon and its small moon: their phase, shape and place in the sky by day and night, lit by the true sun (Sky.NightSky, Body in Sky.shader, D15).",
+     "level": 3,
+     "why": "Every drawing mistake the reference lists is avoided by the sums: horns opposite, no stars in the dark part, the bright side toward the sun, the phase set by its distance from the sun, the crescent tilted by latitude. Unchecked by day and at dusk, where its light is held low, and the earthshine is flat at every phase.",
+     "evidence": [
+      "sky-2026-12-17-minutephysics-moon-mistakes.md",
+      "#1347",
+      "docs/design/adr/0015-the-day-runs-by-the-clock-and-the-night-sky-is-fixed.md",
+      "world-2026-12-21-waterlust-how-tides-work.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "halos",
+     "name": "Halos and sun dogs",
+     "what": "The ring round the sun and moon under the high veil ahead of a front (Veils in SkyCommon.hlsl).",
+     "level": 1,
+     "why": "The ring is there and tied to the weather, but it is one white with no red edge, and there are no sun dogs.",
+     "evidence": [
+      "sky-2026-12-16-astrum-ice-halos.md",
+      "#1289",
+      "#1290"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "sun-and-day",
+     "name": "The sun's path and the day",
+     "what": "The sun by place and hour, night sweeping round the world (W21, D57).",
+     "level": 3,
+     "why": "Built and checked by its own tests; no reference compared beyond the dusk length.",
+     "evidence": [
+      "docs/design/adr/0057-the-world-has-warmth-and-the-sun-by-place.md",
+      "docs/design/adr/0015-the-day-runs-by-the-clock-and-the-night-sky-is-fixed.md"
+     ],
+     "checked": "built"
+    },
+    {
+     "id": "rainbows",
+     "name": "Rainbows",
+     "what": "The bow opposite the sun in sunlit drops: drawn in the falls' mist (FallsMist.shader), not on the showers at sea (RainWithin in SkyCommon.hlsl).",
+     "level": 1,
+     "why": "The falls' bow has the right angle and order of colours, but it lacks the brighter mist inside, the second bow and the dark band between, and the showers at sea, lit only grey, never show one.",
+     "evidence": [
+      "sky-2026-12-21-physics-explained-rainbows.md",
+      "#1528",
+      "#1529",
+      "hydrology-2026-12-22-far-cry-5-water.md"
+     ],
+     "checked": "read"
+    }
+   ]
+  },
+  {
+   "id": "clouds",
+   "name": "Clouds",
+   "what": "Clouds and their light, from fair-weather heaps to storm towers.",
+   "research": true,
+   "tags": [
+    {
+     "id": "cloud-drawing",
+     "name": "How clouds are drawn",
+     "what": "Clouds marched through the air at half resolution, their light and noise (CloudFeature, SkyCommon.hlsl).",
+     "level": 3,
+     "why": "Level with Horizon's and the AAA methods (an envelope noise carves, empty air skipped), and ahead in tracing to the horizon with no cards and in being the weather's own clouds; behind a maker's talk in one thing: the edges are never warped into wisps or torn by the wind (#1531).",
+     "evidence": [
+      "clouds-2026-12-15-simondev-aaa-clouds.md",
+      "sky-2026-12-15-hillaire-scalable-atmospheres.md",
+      "clouds-2026-12-16-xplane12-weather-and-clouds.md",
+      "clouds-2026-12-22-nzgdc-vast-skyscapes.md",
+      "#1531"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "cloud-light",
+     "name": "Light on clouds",
+     "what": "Dark rims away from the sun, light from below by what lies under a cloud, the lit sky under a storm's edge.",
+     "level": 2,
+     "why": "Works, but no darkened rims (the powdered-sugar look) and the base's light from below is one stand-in, not the sea's or a lagoon's colour.",
+     "evidence": [
+      "clouds-2026-12-15-simondev-aaa-clouds.md",
+      "world-2026-12-15-ted-ed-polynesian-wayfinding.md",
+      "#1108",
+      "#1109",
+      "#1292"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "cloud-kinds",
+     "name": "Kinds of cloud",
+     "what": "Heaps, decks, rain sheets, high veils and cirrus read from the weather (Sky.Region).",
+     "level": 3,
+     "why": "Every common form is there and made from the weather, ahead of placed clouds and of a flight simulator's presets; level with the weather service's chart of types.",
+     "evidence": [
+      "clouds-2026-12-15-nws-cloud-types-and-storm-life.md",
+      "clouds-2026-12-16-xplane12-weather-and-clouds.md",
+      "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md",
+      "clouds-2026-12-22-nzgdc-vast-skyscapes.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "cloud-base",
+     "name": "The cloud base's height",
+     "what": "Where heaped clouds start: 1500 m everywhere now (SkyFigures.DefaultCloudBase).",
+     "level": 1,
+     "why": "One base everywhere, where tropical clouds sit about 600 m up in damp air.",
+     "evidence": [
+      "clouds-2026-12-15-nws-cloud-types-and-storm-life.md",
+      "clouds-2026-12-16-talbot-storm-spotting.md",
+      "#1141"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "storm-towers",
+     "name": "Storm towers",
+     "what": "A storm's tower, anvil and the rain under it, seen growing from far off (Storms, Anvil).",
+     "level": 2,
+     "why": "A tower with rain under it reads, but you can't tell a growing storm from a dying one by its shape, and the anvil is a short sheet.",
+     "evidence": [
+      "clouds-2026-12-15-nws-cloud-types-and-storm-life.md",
+      "clouds-2026-12-16-talbot-storm-spotting.md",
+      "#1140"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "shelf-cloud",
+     "name": "The shelf cloud",
+     "what": "The low dark arc on a storm's leading edge.",
+     "level": 0,
+     "why": "Not drawn, though the weather decision names it as a storm's warning sign.",
+     "evidence": [
+      "weather-2026-12-15-squalls-from-the-deck.md",
+      "clouds-2026-12-16-talbot-storm-spotting.md",
+      "#1144"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "storm-lines",
+     "name": "Lines of storms",
+     "what": "A broken line of storms along a cold front, with lit gaps to steer for.",
+     "level": 0,
+     "why": "Not in the game: storms come one at a time. Tested outside the game: the gaps can be seen and steered for, to be taken as a storm kind of its own.",
+     "evidence": [
+      "clouds-2026-12-16-talbot-storm-spotting.md",
+      "#1293"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "island-clouds",
+     "name": "Clouds over islands",
+     "what": "The forest island's cloud cap and heaps building over hot islands (ForestCap, LandTops).",
+     "level": 4,
+     "why": "Ahead: clouds lifted by the land are made from the weather, the cap a sign seen across the crossing.",
+     "evidence": [
+      "clouds-2026-12-15-nws-cloud-types-and-storm-life.md",
+      "world-2026-12-15-ted-ed-polynesian-wayfinding.md",
+      "clouds-2026-12-15-simondev-aaa-clouds.md",
+      "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md"
+     ],
+     "checked": "read"
+    }
+   ]
+  },
+  {
+   "id": "weather",
+   "name": "Weather",
+   "what": "Wind, rain, fog, storms and calms; how they are made and how they show.",
+   "research": true,
+   "tags": [
+    {
+     "id": "weather-systems",
+     "name": "Lows, highs and fronts",
+     "what": "The world's weather from the seed: lows and highs drifting, fronts, cells (WeatherCells, ADR 0011).",
+     "level": 4,
+     "why": "Ahead of Far Cry's timetables, with every piece a marine forecaster names; whether a front's passage feels right minute by minute is unchecked.",
+     "evidence": [
+      "weather-2026-12-16-mckinley-marine-weather-systems.md",
+      "weather-2026-12-15-farcry6-tropical-weather.md",
+      "#1284"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "wind",
+     "name": "The wind",
+     "what": "The wind from pressure, belts and gusts that the sails feel (Sea.WindAt, WindGusts).",
+     "level": 3,
+     "why": "Ahead of a single quest wind; but the gusts take no notice of the clouds overhead.",
+     "evidence": [
+      "weather-2026-12-16-ghost-of-tsushima-wind.md",
+      "clouds-2026-12-16-xplane12-weather-and-clouds.md",
+      "#1181"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "wind-and-land",
+     "name": "Wind round islands",
+     "what": "The lee and wind shadow behind high islands, the wind rising over land.",
+     "level": 1,
+     "why": "The wind takes no notice of islands at all, and its drawn lines run under the land.",
+     "evidence": [
+      "weather-2026-12-16-ghost-of-tsushima-wind.md",
+      "#1182",
+      "#1183"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "seeing-the-wind",
+     "name": "Seeing the wind",
+     "what": "Wind lines, gust patches on the water, grass laid over by the gusts (WindLines, GrassWind.hlsl).",
+     "level": 3,
+     "why": "Level with Ghost of Tsushima's guiding wind, without an arrow; but the clouds drift at one speed in a calm and a gale, where a flight simulator's race across the sky in a blow, and the heaps keep the same round outline (no wind-torn wisps, #1531), and inside a fog nothing but the wind's lines shows it.",
+     "evidence": [
+      "weather-2026-12-16-ghost-of-tsushima-wind.md",
+      "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md",
+      "#1452",
+      "weather-2026-12-19-enshrouded-volumetric-fog.md",
+      "#1461",
+      "#1531"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "storms",
+     "name": "Storms",
+     "what": "Storms as moving discs of rain and wind, their wind, lightning and great storms (Storms, weather-and-storms.md).",
+     "level": 2,
+     "why": "Storms now move as discs a crew can see and dodge (taken from the test); their wind still doesn't run out ahead of the rain, and their strikes never reach out past the rain under the anvil.",
+     "evidence": [
+      "weather-2026-12-15-squalls-from-the-deck.md",
+      "weather-2026-12-15-farcry6-tropical-weather.md",
+      "#1143",
+      "#1142",
+      "docs/design/studies/weather-as-discs.md",
+      "weather-2026-12-22-pecos-hank-how-lightning-works.md",
+      "#1534"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "storm-signs",
+     "name": "A storm's warning signs",
+     "what": "Cirrus, veils, towers and flashes in order before a storm comes.",
+     "level": 3,
+     "why": "Level with what sailors read from the deck: the signs come in the right order from far off.",
+     "evidence": [
+      "weather-2026-12-15-squalls-from-the-deck.md",
+      "weather-2026-12-16-mckinley-marine-weather-systems.md",
+      "clouds-2026-12-16-talbot-storm-spotting.md",
+      "play-2026-12-17-gmtk-two-types-of-random.md",
+      "#1341",
+      "weather-2026-12-22-pecos-hank-how-lightning-works.md",
+      "#1534",
+      "#1535"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "lightning",
+     "name": "Lightning",
+     "what": "A storm's flashes in the cloud and its bolts to the sea, their flicker, light and thunder's delay (Sky/Lightning.cs, Sky/Shaders/Bolt.shader, weather-and-storms.md).",
+     "level": 2,
+     "why": "Against storm chasers' high-speed films: level in the thunder's delay by distance, a flash rate by the storm's strength, and a strike's three-stroke flicker; but a bolt is one smooth unbranched line, every strike is the same kind and falls inside the storm, and an in-cloud flash is a glow, never branches crawling under the base.",
+     "evidence": [
+      "weather-2026-12-22-pecos-hank-how-lightning-works.md",
+      "#1533",
+      "#1534",
+      "#1535"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "rain",
+     "name": "Rain",
+     "what": "The drawn rain and the wet it leaves on decks and land (Spray, PatchWeather).",
+     "level": 1,
+     "why": "Rain falls through roofs and sails and never wets the land, though decks do wet. Rain is lit only grey from under the cloud: sunlit rain never shines and never shows a bow.",
+     "evidence": [
+      "weather-2026-12-15-farcry6-tropical-weather.md",
+      "clouds-2026-12-16-xplane12-weather-and-clouds.md",
+      "#1110",
+      "#1111",
+      "sky-2026-12-21-physics-explained-rainbows.md",
+      "#1528"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "fog",
+     "name": "Fog",
+     "what": "Fog with its own plan in the weather (W23).",
+     "level": 2,
+     "why": "Ahead of Enshrouded in when and where fog comes and its signs, and level in its edge seen as a grey wall from far off; but it has no height (as thick up the mast or on a hill as on the deck), is one grey every way with no glow toward the sun, and stands still inside a bank.",
+     "evidence": [
+      "docs/work/HANDOFF.md",
+      "#1297",
+      "weather-2026-12-19-enshrouded-volumetric-fog.md",
+      "#1459",
+      "#1460",
+      "#1461"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "calms",
+     "name": "Calms and the slack",
+     "what": "Still air where belts meet and behind storms.",
+     "level": 2,
+     "why": "Level with the horse latitudes in small; a calm as a patch with an edge is being tried.",
+     "evidence": [
+      "world-2026-12-17-crashcourse-gyres-atlantic-circuit.md",
+      "#1295"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "pressure-glass",
+     "name": "A weather glass",
+     "what": "A barometer a crew could hold to read the pressure.",
+     "level": 0,
+     "why": "None; the one sign sailors use at night and in fog.",
+     "evidence": [
+      "weather-2026-12-16-mckinley-marine-weather-systems.md",
+      "#1285"
+     ],
+     "checked": "read"
+    }
+   ]
+  },
+  {
+   "id": "light",
+   "name": "Light",
+   "what": "Sunlight, shade and shadow, the picture's tone, haze, and the night's light.",
+   "research": true,
+   "tags": [
+    {
+     "id": "tone-curve",
+     "name": "The picture's tone",
+     "what": "The tone curve at the end of the frame that keeps a low sun orange (Sky/ToneCurve).",
+     "level": 3,
+     "why": "Our hue-keeping curve won the test (#1113) and is the game's now; but it is drawn before the glow, so the glow sees a picture already held under white (#1465).",
+     "evidence": [
+      "light-2026-12-15-ghost-of-tsushima-tonemapping.md",
+      "#1113",
+      "docs/work/reviews/architecture-2026-12.md",
+      "light-2026-12-20-angethegreat-what-is-bloom.md",
+      "#1465"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "exposure",
+     "name": "Exposure",
+     "what": "Dim skies brightened from the sky's own light (Sky.cs adapt).",
+     "level": 3,
+     "why": "The same choice as Ghost of Tsushima's.",
+     "evidence": [
+      "light-2026-12-15-ghost-of-tsushima-tonemapping.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "glow",
+     "name": "The glow round bright lights",
+     "what": "The soft light spilled round what is past white: the sun, a fire, lightning (GlowLook, GlowShown: URP bloom).",
+     "level": 2,
+     "why": "The modern blur chain and only past white, but drawn after the tone curve, so the sun, a fire and a torch glow about alike; no eye's glare round a far light at night.",
+     "evidence": [
+      "light-2026-12-20-angethegreat-what-is-bloom.md",
+      "#1465",
+      "#1466"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "shade-and-bounce",
+     "name": "Shade and bounced light",
+     "what": "The light in shade from the sky, and sunlight thrown back off ground and sea.",
+     "level": 2,
+     "why": "Shade is lit by the sky only, its colour following the sky and clouds as The Division's does; but no bounce from sea or sand, nothing knows how much sky a place sees (a cove under a cliff takes the whole sky's light), and nothing measures the sun-to-shade balance.",
+     "evidence": [
+      "light-2026-12-15-ghost-of-tsushima-tonemapping.md",
+      "sky-2026-12-15-forza-horizon-time-lapse-skies.md",
+      "#1114",
+      "#1136",
+      "light-2026-12-22-division-global-illumination.md",
+      "#1536"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "ambient-occlusion",
+     "name": "Contact shade",
+     "what": "The soft dark where things meet: the screen's shade on ground and grass (GroundShade).",
+     "level": 2,
+     "why": "The ground now takes the screen's shade (taken from the test); the method is the older \"close enough\" one, and nothing shades at a larger scale than a metre (the foot of a cliff, a narrow street).",
+     "evidence": [
+      "light-2026-12-15-zenteon-ssao-history.md",
+      "#1145",
+      "#1146",
+      "light-2026-12-22-division-global-illumination.md",
+      "#1536"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "sun-shadows",
+     "name": "The sun's shadows",
+     "what": "Sharp shadows near the eye in four cascades (C150).",
+     "level": 3,
+     "why": "Level: crisp contact shadows from the sun's own map, judged against the AO history.",
+     "evidence": [
+      "light-2026-12-15-zenteon-ssao-history.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "cloud-shadows",
+     "name": "Cloud shadows",
+     "what": "The clouds' shadows on sea and land, and the sun under a thick deck (CloudShadow.hlsl).",
+     "level": 2,
+     "why": "Level near the boat, but they stop 4.5 km out and a thick deck never puts the sun out.",
+     "evidence": [
+      "light-2026-12-16-gurney-light-a-landscape.md",
+      "sky-2026-12-15-forza-horizon-time-lapse-skies.md",
+      "#1298",
+      "#1299"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "haze",
+     "name": "Haze over distance",
+     "what": "The air between the eye and far islands (Air.hlsl, FarHaze).",
+     "level": 2,
+     "why": "Ahead in being one colour on each bearing with no banding, but the haze only goes pale where real air turns far hills blue first.",
+     "evidence": [
+      "sky-2026-12-15-hillaire-scalable-atmospheres.md",
+      "light-2026-12-15-ghost-of-tsushima-tonemapping.md",
+      "#1107",
+      "clouds-2026-12-19-2kliksphilip-flight-sim-clouds.md",
+      "weather-2026-12-19-enshrouded-volumetric-fog.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "moonlight",
+     "name": "Moonlight and the night eye",
+     "what": "Moonbeams through cloud and how night colours read (MoonTint).",
+     "level": 2,
+     "why": "Night works as film does, but there are no moonbeams, the night's blue is painted on, not how the eye sees, and a far light at night has no eye's glare round it.",
+     "evidence": [
+      "light-2026-12-16-faucher-night-exterior.md",
+      "#1186",
+      "#1187",
+      "light-2026-12-20-angethegreat-what-is-bloom.md",
+      "#1466"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "indoor-light",
+     "name": "Light indoors",
+     "what": "Rooms darker by their walls and material (KitMesh.Sheltered).",
+     "level": 2,
+     "why": "Done by hand rather than by the sky a room can't see; enough for our few rooms.",
+     "evidence": [
+      "light-2026-12-15-ghost-of-tsushima-tonemapping.md",
+      "light-2026-12-15-zenteon-ssao-history.md",
+      "light-2026-12-22-division-global-illumination.md"
+     ],
+     "checked": "read"
+    }
+   ]
+  },
+  {
+   "id": "fire",
+   "name": "Fire",
+   "what": "Flames, smoke and embers, fire's light, and burning.",
+   "research": true,
+   "tags": [
+    {
+     "id": "flames",
+     "name": "Flames",
+     "what": "The baked fire in cream, orange and red (Land/Shaders/Flame.shader, X37 to X41).",
+     "level": 3,
+     "why": "Level with a GDC talk on how game fire is made: ahead on its colour (a blackbody ramp in linear light) and motion (our own baked simulation, blended along its motion vectors, with the sharpening and vorticity confinement a smoke-simulation tutorial leaves for later), level on erosion by age; behind in that the sheet is never bent by noise or wind, so each flame repeats every 4 s.",
+     "evidence": [
+      "docs/design/studies/fire-rendering.md",
+      "fire-2026-12-19-shader-sauce-stylized-vfx.md",
+      "#1433",
+      "fire-2026-12-20-lague-simulating-smoke.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "smoke",
+     "name": "Smoke",
+     "what": "Plumes from fires and burning ships (Smoke.shader).",
+     "level": 2,
+     "why": "Smoke rises, cools and leans with the wind as a fixed curve, takes the sky's light but not the sun's shadow and casts none; behind a grid simulation in that its rise ignores the air (no flat sheet under a dawn lid, no low smoke before rain) and it drifts on one wind straight through huts, hills and sails.",
+     "evidence": [
+      "fire-2026-12-15-infamous-second-son-vfx.md",
+      "#1115",
+      "fire-2026-12-20-lague-simulating-smoke.md",
+      "#1470",
+      "#1471"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "embers",
+     "name": "Sparks and embers",
+     "what": "Sparks rising from the bonfire and torches (Village.Sparks).",
+     "level": 3,
+     "why": "Level with inFAMOUS: noise, drag, yellow to red.",
+     "evidence": [
+      "fire-2026-12-15-infamous-second-son-vfx.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "fire-light",
+     "name": "Firelight",
+     "what": "Flickering lights from fires, casting shadows at night (World/FireLights, X42).",
+     "level": 3,
+     "why": "Level: a few large soft flickering lights, as the talk recommends, with shadows since X42.",
+     "evidence": [
+      "fire-2026-12-15-infamous-second-son-vfx.md",
+      "light-2026-12-16-faucher-night-exterior.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "burning",
+     "name": "Burning and spreading",
+     "what": "Fire that harms boats and burns huts, a field fire as a front (X16, X18, X43).",
+     "level": 2,
+     "why": "Ahead of a burning-wood tutorial whose surface spread had no fuel and no end, and level with a fire chief's account on wind, thrown embers and patchy fuel, and with no chance in it; a ship burns by its materials as an age-of-sail account says (canvas first, heat climbing to the rig, pitch fierce); behind in that it knows no slope, its grass never dries or wets with the hour and the weather, and a fire never passes from one boat or hut to the next, so a burning boat alongside is harmless.",
+     "evidence": [
+      "docs/work/HANDOFF.md",
+      "fire-2026-12-19-marin-wildfire-behaviour.md",
+      "fire-2026-12-19-weevils-fireships.md",
+      "#1426",
+      "#1427",
+      "#1442",
+      "fire-2026-12-22-tech-art-aid-burning-wood.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "char-and-glow",
+     "name": "Char and glowing wood",
+     "what": "How burning and burnt things look: wood scorched, charred, glowing and burnt through on the ship and huts (Materials/Shaders/KitPatches.hlsl), the village fire's logs and coals (Land/Shaders/Coals.shader), the valley isle's burnt ground and ash (World/Shaders/ValleyCells.hlsl).",
+     "level": 2,
+     "why": "Level with a burning-wood tutorial on char before glow and on the logs, which glow through the fire's ramp by their heat in their cracks; ahead on burnt ground, which ages from black stubble and embers to grey ash. Behind on the ship and huts: a burning patch glows one fixed orange whatever its heat (the heat is kept but not sent to the picture), in cracks from a world noise that knows no plank, so the fire's edge and heart look alike and the hot spots slide over a sailing ship.",
+     "evidence": [
+      "fire-2026-12-22-tech-art-aid-burning-wood.md",
+      "#1540"
+     ],
+     "checked": "read"
+    }
+   ]
+  },
+  {
+   "id": "land",
+   "name": "Islands",
+   "what": "Islands made from numbers: their shapes, coasts, cliffs, rocks and ground.",
+   "research": true,
+   "tags": [
+    {
+     "id": "island-kinds",
+     "name": "Kinds of island",
+     "what": "Biomes standing for real island kinds: young cones, raised reefs, atolls (IslandMaker/Biomes).",
+     "level": 3,
+     "why": "The kinds a geologist would name are there.",
+     "evidence": [
+      "land-2026-12-16-geologyhub-flank-collapse.md",
+      "land-2026-12-16-artifexian-coastal-landforms.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "ridges-and-valleys",
+     "name": "Ridges and valleys",
+     "what": "A made island's high ground: domes and ridges with noise on top (IslandShape, Raised).",
+     "level": 1,
+     "why": "Made islands read as a smooth shape with noise on it: no spurs or side valleys, and nothing rains on them. Ridges grown from the summit were tested and are worth taking; coarse-to-fine erosion and a sideways warp are still to try.",
+     "evidence": [
+      "land-2026-12-15-josh-mountain-generators.md",
+      "#1116",
+      "#1117",
+      "land-2026-12-22-sidefx-terrain-erosion-passes.md",
+      "#1543",
+      "#1544"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "island-sides",
+     "name": "An island's age and weather side",
+     "what": "Whether an island's rain side, dry side and age shape its ground.",
+     "level": 1,
+     "why": "Every made island is even all round and the same young or old; only the grown home has a weather side.",
+     "evidence": [
+      "land-2026-12-16-geologyhub-flank-collapse.md",
+      "#1300",
+      "#1301",
+      "land-2026-12-22-sidefx-terrain-erosion-passes.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "cliffs",
+     "name": "Cliffs",
+     "what": "Sea cliffs cut by sea, rockfall, rain and frost on beds of rock (forest island, C184; CliffGrain on made islands).",
+     "level": 3,
+     "why": "The forest island's cliffs are ahead of Far Cry's; made islands' cliffs have bands that don't match across a headland, and none rings high ground as a gate with a way round, as A Short Hike's do.",
+     "evidence": [
+      "land-2026-12-15-far-cry-5-procedural-world.md",
+      "land-2026-12-16-artifexian-coastal-landforms.md",
+      "land-2026-12-15-josh-mountain-generators.md",
+      "#1149",
+      "land-2026-12-20-short-hike-tiny-open-world.md",
+      "#1476"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "coasts",
+     "name": "Beaches and coasts",
+     "what": "Where sand and cliff lie round a made island (IslandMaker).",
+     "level": 1,
+     "why": "Beaches are on seeded bearings, often on headlands; laying them in the bays was tested and taken, not yet in the game.",
+     "evidence": [
+      "land-2026-12-16-artifexian-coastal-landforms.md",
+      "#1207"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "spits-and-bars",
+     "name": "Sand spits and bars",
+     "what": "Sand trailing downwind off an island, bars tying close islands.",
+     "level": 0,
+     "why": "None yet; tested outside the game, waiting for Unity.",
+     "evidence": [
+      "land-2026-12-16-artifexian-coastal-landforms.md",
+      "#1208"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "reefs",
+     "name": "Reefs",
+     "what": "Fringing reefs with a lagoon and a gap; atolls (IslandMaker).",
+     "level": 3,
+     "why": "Level with the coastal landforms video; the gaps don't yet face the stream mouths.",
+     "evidence": [
+      "land-2026-12-16-artifexian-coastal-landforms.md",
+      "hydrology-2026-12-16-geobrad-delta-types.md",
+      "#1234",
+      "world-2026-12-21-waterlust-how-tides-work.md",
+      "#1510"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "rocks",
+     "name": "Rocks and scree",
+     "what": "Scree, boulders and blocks at the foot of steep ground (IslandRocks).",
+     "level": 3,
+     "why": "Level with Far Cry 5 and with Houdini's slump and talus.",
+     "evidence": [
+      "land-2026-12-15-far-cry-5-procedural-world.md",
+      "land-2026-12-22-sidefx-terrain-erosion-passes.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "ground-layers",
+     "name": "The ground's cover",
+     "what": "Lush hollows, dry ridges, worn spots, plants thinned by exposure (GroundLayers, Growth).",
+     "level": 3,
+     "why": "Level with Far Cry 5's maps and A Short Hike's slope-picked ground; a wood's edge stops at full height where it meets open ground.",
+     "evidence": [
+      "land-2026-12-15-far-cry-5-procedural-world.md",
+      "#1148",
+      "land-2026-12-20-short-hike-tiny-open-world.md"
+     ],
+     "checked": "read"
+    }
+   ]
+  },
+  {
+   "id": "hydrology",
+   "name": "Fresh water",
+   "what": "Streams, lakes, springs, waterfalls and wet ground on the islands.",
+   "research": true,
+   "tags": [
+    {
+     "id": "streams",
+     "name": "Streams",
+     "what": "Rivers on islands: one a made island, of one width (Gorge.River, RiverWork).",
+     "level": 1,
+     "why": "At most one river, no tributaries, its size not fed by the rain along it; a branching network was tested but needs rougher ground first. Never sticks in a hollow, by the flood, where Devote must place mouths first.",
+     "evidence": [
+      "hydrology-2026-12-15-sapiens-river-first.md",
+      "#1118",
+      "hydrology-2026-12-20-devote-river-graph.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "stream-beds",
+     "name": "Stream beds",
+     "what": "The bed's fall, its stones and white water (BedSmoothing, GrownWhite).",
+     "level": 2,
+     "why": "White water where steep, stones in the bed, but beds are an even ramp with no steps, and the cut is one straight-sided trench from source to mouth, a ditch rather than a valley; water parting round stones gave nothing on today's stream. Behind Far Cry 5, whose white follows depth, width and the distance to rocks and banks, and whose water shows its bed by type (clear, muddy).",
+     "evidence": [
+      "hydrology-2026-12-15-gta6-convincing-river.md",
+      "#1151",
+      "#1152",
+      "hydrology-2026-12-20-devote-river-graph.md",
+      "#1485",
+      "hydrology-2026-12-22-far-cry-5-water.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "waterfalls",
+     "name": "Waterfalls",
+     "what": "A falling sheet broken into ropes, a churned pool, mist, a rainbow and a roar (B151, C184).",
+     "level": 4,
+     "why": "Ahead of what the GTA VI river video shows. Its rainbow has the right angle and colours but not the brighter inside, second bow or dark band of a real one.",
+     "evidence": [
+      "hydrology-2026-12-15-gta6-convincing-river.md",
+      "sky-2026-12-21-physics-explained-rainbows.md",
+      "#1529"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "lakes",
+     "name": "Lakes",
+     "what": "Hollows filled to their spill point with a stream leaving.",
+     "level": 0,
+     "why": "None yet; tested outside the game and taken (cheap, 3 of 10 wet islands get one).",
+     "evidence": [
+      "#1119",
+      "hydrology-2026-12-22-far-cry-5-water.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "river-mouths",
+     "name": "River mouths",
+     "what": "Where a stream meets the sea: fans, deltas, bars (Deltas, Gorge).",
+     "level": 1,
+     "why": "The home island has fan-shaped mouths; a made island's river just stops at the sea.",
+     "evidence": [
+      "hydrology-2026-12-16-geobrad-delta-types.md",
+      "#1234",
+      "#1235"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "springs-and-seeps",
+     "name": "Springs and seeps",
+     "what": "Water coming out of the rock where beds meet (CliffBeds, SpringShare).",
+     "level": 1,
+     "why": "The cliffs place seeps rightly by the rock, but they are paint only, and springs don't come from the rock.",
+     "evidence": [
+      "hydrology-2026-12-17-practical-engineering-springs.md",
+      "#1315",
+      "#1316"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "wetness",
+     "name": "Wet and dry ground",
+     "what": "Wetness by weather side, rain shadow and hollows (GrownHome.Wetness).",
+     "level": 3,
+     "why": "Level: the home island's green follows its water.",
+     "evidence": [
+      "hydrology-2026-12-17-practical-engineering-springs.md"
+     ],
+     "checked": "read"
+    }
+   ]
+  },
+  {
+   "id": "building",
+   "name": "Villages and towns",
+   "what": "Buildings, villages and cities made from parts, and their ways.",
+   "research": true,
+   "tags": [
+    {
+     "id": "houses",
+     "name": "Houses",
+     "what": "Whole buildings of real parts with rooms one walks into (Scripts/Kit/, unity/docs/building-kit.md).",
+     "level": 3,
+     "why": "Ahead of tile sets: real posts, beams and thatch, with insides. Behind: no open meeting house.",
+     "evidence": [
+      "building-2026-12-15-townscaper-ai-and-games.md",
+      "building-2026-12-16-coconet-samoan-fale.md",
+      "building-2026-12-15-spiderman-procedural-manhattan.md",
+      "#1248",
+      "building-2026-12-20-merrell-graph-grammars.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "ground-works",
+     "name": "Built into the ground",
+     "what": "Pads cut and filled, retaining walls, roads levelled along the ground (GroundWorks).",
+     "level": 4,
+     "why": "Ahead of Townscaper, the medieval-town video and Merrell's example-grown shapes: the ground decides where things go.",
+     "evidence": [
+      "building-2026-12-15-townscaper-ai-and-games.md",
+      "building-2026-12-17-grimdream-medieval-town.md",
+      "building-2026-12-20-merrell-graph-grammars.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "village-layout",
+     "name": "Where houses go",
+     "what": "A village's plan: hand-chosen places today (CoastalVillageData), a rules-based maker tried.",
+     "level": 2,
+     "why": "Villages are placed by hand; a rules-based maker, skewed houses and plans grown from a hand-made village's own pieces are proposed, none built.",
+     "evidence": [
+      "building-2026-12-15-townscaper-ai-and-games.md",
+      "#1120",
+      "#1121",
+      "building-2026-12-20-merrell-graph-grammars.md",
+      "#1495"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "lanes-and-paths",
+     "name": "Lanes and paths",
+     "what": "The path kit, worn ways from door to gate, a quarter's lanes (Scripts/Paths/).",
+     "level": 2,
+     "why": "The path kit works; a quarter's lanes are set at fixed steps, not where feet would go.",
+     "evidence": [
+      "building-2026-12-17-grimdream-medieval-town.md",
+      "#1320"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "houses-fit-place",
+     "name": "Houses that suit their place",
+     "what": "Houses set to the wind and graded by where they stand.",
+     "level": 2,
+     "why": "The test grounds read the wind; the starting village does not, and every house looks the same wherever it stands.",
+     "evidence": [
+      "building-2026-12-16-coconet-samoan-fale.md",
+      "building-2026-12-17-grimdream-medieval-town.md",
+      "#1247",
+      "#1319"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "village-signs",
+     "name": "A village's state",
+     "what": "What is out and shut by the clock and the weather (CityDoors).",
+     "level": 1,
+     "why": "Doors and hearths follow the clock, but nothing changes when a storm is coming.",
+     "evidence": [
+      "building-2026-12-15-spiderman-procedural-manhattan.md",
+      "#1153"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "village-variety",
+     "name": "Villages that differ",
+     "what": "One hand-made village laid on several islands, re-dressed by the seed.",
+     "level": 1,
+     "why": "One hand-made village re-dressed by the seed keeps every shape of its plan; whether players take it for a different village is untested.",
+     "evidence": [
+      "building-2026-12-15-spiderman-procedural-manhattan.md",
+      "#1154",
+      "building-2026-12-20-merrell-graph-grammars.md",
+      "#1495"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "cities",
+     "name": "Great cities",
+     "what": "The great cities and their kinds (Scripts/City/, Scripts/CityKinds/).",
+     "level": 2,
+     "why": "Built in part and paused by the user (2026-12-08); not compared with a reference beyond the street notes.",
+     "evidence": [
+      "docs/work/HANDOFF.md"
+     ],
+     "checked": "built"
+    }
+   ]
+  },
+  {
+   "id": "life",
+   "name": "Plants, fish and birds",
+   "what": "The living things of islands and sea, their motion and their signs.",
+   "research": true,
+   "tags": [
+    {
+     "id": "plant-sway",
+     "name": "Plants in the wind",
+     "what": "Palms, trees and grass moved by the wind the sail feels (SwayPlan, GrassWind.hlsl).",
+     "level": 4,
+     "why": "Ahead of Horizon Zero Dawn: the wind is the sail's wind, with a ladder from calm to hurricane.",
+     "evidence": [
+      "life-2026-12-15-horizon-zero-dawn-vegetation.md",
+      "weather-2026-12-15-farcry6-tropical-weather.md",
+      "life-2026-12-21-kodiakwhale-fluffy-foliage.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "leaves-light",
+     "name": "Light through leaves",
+     "what": "Sun showing through fronds and leaves when behind them.",
+     "level": 1,
+     "why": "Against the sun, fronds go dark; no light through leaves.",
+     "evidence": [
+      "life-2026-12-15-horizon-zero-dawn-vegetation.md",
+      "#1122",
+      "life-2026-12-21-kodiakwhale-fluffy-foliage.md",
+      "#1500"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "tree-crowns",
+     "name": "Trees' crowns",
+     "what": "How a tree's or a palm's crown is shaped and lit as leaves: the forest's clumps (ForestShapes.Lumpy), the palms' fronds (PalmShape), the grass's light (Grass.shader).",
+     "level": 2,
+     "why": "Grass and the forest's clumps are lit as one shape, as the good references do, with no overdraw; but a forest crown is solid lumps with a smooth outline and its own hard shadows inside, and a palm's crown is lit leaflet by leaflet, a speckle from 50 m on.",
+     "evidence": [
+      "life-2026-12-21-kodiakwhale-fluffy-foliage.md",
+      "#1499",
+      "#1500"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "plant-colour",
+     "name": "Plants' colour by place",
+     "what": "A plant's green from where it stands (FloraPalette).",
+     "level": 2,
+     "why": "Colour varies by a hash of the place, not by wet and dry ground; the low sun swamps the difference, waiting for Unity.",
+     "evidence": [
+      "life-2026-12-15-horizon-zero-dawn-vegetation.md",
+      "land-2026-12-15-far-cry-5-procedural-world.md",
+      "#1123"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "fish-motion",
+     "name": "How fish swim",
+     "what": "Many fish drawn at once with a shader swim (Fish.cs, Fish.shader).",
+     "level": 2,
+     "why": "Level in method with ABZU, but the tail beats steadily and turns are stiff.",
+     "evidence": [
+      "life-2026-12-16-abzu-fish-and-kelp.md",
+      "#1156"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "fish-schools",
+     "name": "Fish schools",
+     "what": "Schools and packs placed by the seed and the clock (Shoal).",
+     "level": 2,
+     "why": "Where schools are is ahead (fixed, a sign); their shape is set, not grown. Steering by true neighbours was tested and taken.",
+     "evidence": [
+      "life-2026-12-16-abzu-fish-and-kelp.md",
+      "#1157"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "birds",
+     "name": "Birds",
+     "what": "Colonies going out at dawn and home at dusk, working over fish (Colony, Birds).",
+     "level": 3,
+     "why": "Ahead as a sign a crew can read; but birds alarmed off the roost circle alone, not as a flock.",
+     "evidence": [
+      "life-2026-12-16-cavagna-seventh-starling.md",
+      "life-2026-12-16-abzu-fish-and-kelp.md",
+      "#1271"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "reef-life",
+     "name": "Reef life",
+     "what": "Sea grass and weed swaying in the surge (Reef.shader).",
+     "level": 2,
+     "why": "Sways with the surge, but nothing parts for a swimmer.",
+     "evidence": [
+      "life-2026-12-16-abzu-fish-and-kelp.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "fishing-grounds",
+     "name": "Where fish gather",
+     "what": "Open-sea shoals by the bed's depth (PlanWater.Fish, FishingGrounds).",
+     "level": 1,
+     "why": "Open sea is equally good to fish anywhere; real fish gather at current edges and off points.",
+     "evidence": [
+      "world-2026-12-17-crashcourse-gyres-atlantic-circuit.md",
+      "#1323"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "great-creatures",
+     "name": "Great creatures",
+     "what": "Whales, mantas, turtles: big sea life met in open water (D14's \"not yet\"; K20).",
+     "level": 0,
+     "why": "None in the game: nothing large or harmless to come upon at sea, where Subnautica's big creatures made its most-told moments.",
+     "evidence": [
+      "play-2026-12-21-gdc-design-of-subnautica.md",
+      "#1502"
+     ],
+     "checked": "read"
+    }
+   ]
+  },
+  {
+   "id": "play",
+   "name": "How it plays",
+   "what": "Exploring, making things, and playing together.",
+   "research": true,
+   "tags": [
+    {
+     "id": "discovery",
+     "name": "Things that lead on",
+     "what": "Finds that point to somewhere else, so curiosity chooses the next crossing.",
+     "level": 1,
+     "why": "A carved rock, a wreck or a shrine tells you nothing about anywhere else; Subnautica starts a story thread from a find, ours starts none.",
+     "evidence": [
+      "play-2026-12-15-outer-wilds-curiosity.md",
+      "#1125",
+      "play-2026-12-21-gdc-design-of-subnautica.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "the-song",
+     "name": "The song",
+     "what": "Verses that lead to an unseen place (ADR 0008).",
+     "level": 0,
+     "why": "An idea only; never designed or played.",
+     "evidence": [
+      "play-2026-12-15-outer-wilds-curiosity.md",
+      "#1124",
+      "docs/design/adr/0008-the-song-leads-to-the-island.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "first-crossing",
+     "name": "The first crossing",
+     "what": "Wrecked, a raft built by hand, six minutes to a village's smoke (D16).",
+     "level": 3,
+     "why": "The strange thing you can't miss, with no words: level with Outer Wilds' opening.",
+     "evidence": [
+      "play-2026-12-15-outer-wilds-curiosity.md",
+      "docs/design/adr/0016-the-game-begins-wrecked-and-finding-the-way-is-learned-in-steps.md",
+      "play-2026-12-21-gdc-design-of-subnautica.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "making-by-hand",
+     "name": "Making by hand",
+     "what": "Everything made by the hands with no menu: the raft, a new mast, the woven sail (D7).",
+     "level": 4,
+     "why": "Ahead of the crafting systems reviewed: no menu, no pause, and what is made changes how you play.",
+     "evidence": [
+      "play-2026-12-16-architect-of-games-crafting-systems.md",
+      "play-2026-12-21-gdc-design-of-subnautica.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "material-choices",
+     "name": "Choices in materials",
+     "what": "Whether a stuff can go to more than one thing (Goods).",
+     "level": 1,
+     "why": "One stuff, one thing made: no choice of what to make.",
+     "evidence": [
+      "play-2026-12-16-architect-of-games-crafting-systems.md",
+      "#1167"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "lashing",
+     "name": "Lashing",
+     "what": "Lashing a beam between hulls (Lashing).",
+     "level": 1,
+     "why": "One act with no craft in it.",
+     "evidence": [
+      "play-2026-12-16-architect-of-games-crafting-systems.md",
+      "#1168"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "crew-roles",
+     "name": "Working as a crew",
+     "what": "Two places drive every boat; one alone can, two do better (D52).",
+     "level": 3,
+     "why": "Level with the GDC co-op talk.",
+     "evidence": [
+      "play-2026-12-16-gdc-keep-it-together.md",
+      "docs/design/adr/0052-crew-have-roles-not-stations.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "pointing",
+     "name": "Pointing things out",
+     "what": "A held-out arm to show a crewmate where a sign lies (B252).",
+     "level": 2,
+     "why": "Works, but the arm sits about 7 degrees off the look; tested and taken.",
+     "evidence": [
+      "play-2026-12-16-gdc-keep-it-together.md",
+      "#1161"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "overboard",
+     "name": "A mate overboard",
+     "what": "A swimmer tiring and the crew judging the reach.",
+     "level": 1,
+     "why": "Only the swimmer sees they are tiring; the crew can't.",
+     "evidence": [
+      "play-2026-12-16-gdc-keep-it-together.md",
+      "#1162"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "chance-moments",
+     "name": "Chance moments",
+     "what": "Rare chances seen while undecided: a freak wave, a bite on a line (D23).",
+     "level": 3,
+     "why": "Level with the best talk on chance, ahead in part: each is output chance with its odds shown while undecided and a hedge in reach (furling halves lightning), the world otherwise all seed. Behind: a sign may pass harmless many times running, and a strike is all or nothing.",
+     "evidence": [
+      "docs/design/adr/0023-chance-is-rare-and-seen.md",
+      "play-2026-12-17-gmtk-two-types-of-random.md",
+      "#1341",
+      "#1342",
+      "water-2026-12-21-veritasium-rogue-waves.md"
+     ],
+     "checked": "read"
+    }
+   ]
+  },
+  {
+   "id": "world",
+   "name": "The world",
+   "what": "The world's size and science: winds, currents, the clock, and numbers that hold up far from home.",
+   "research": true,
+   "tags": [
+    {
+     "id": "world-size",
+     "name": "The world's size",
+     "what": "A world 240 by 120 km that wraps east to west (Scripts/World/).",
+     "level": 4,
+     "why": "Ahead: a world that stays small enough to keep numbers sound.",
+     "evidence": [
+      "world-2026-12-16-xen42-solar-system-precision.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "on-rails",
+     "name": "Everything on one clock",
+     "what": "Waves, weather and life as sums of the shared clock, the same on every machine (D3).",
+     "level": 4,
+     "why": "Ahead: Kerbal's planets-on-rails is our rule everywhere.",
+     "evidence": [
+      "world-2026-12-16-xen42-solar-system-precision.md",
+      "docs/design/adr/0003-the-sea-runs-on-a-shared-clock.md",
+      "world-2026-12-21-waterlust-how-tides-work.md",
+      "#1509"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "far-precision",
+     "name": "Precision far from home",
+     "what": "Positions in the scene far from the world's middle (no floating origin).",
+     "level": 1,
+     "why": "No floating origin: about 8 mm steps at the far cities, which the user has seen.",
+     "evidence": [
+      "world-2026-12-16-xen42-solar-system-precision.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "shader-time",
+     "name": "Time in the shaders",
+     "what": "Shaders running on Unity's float time (flames, smoke, grass firelight).",
+     "level": 1,
+     "why": "The fire's noise steps visibly after half an hour to two hours of play; a fix was tested and taken.",
+     "evidence": [
+      "world-2026-12-16-xen42-solar-system-precision.md",
+      "#1164"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "belts-and-currents",
+     "name": "Wind belts and currents",
+     "what": "The trade belt, the westerlies and the streams between them (W15, W17).",
+     "level": 4,
+     "why": "Ahead: the round voyage of the Atlantic circuit laid out in small.",
+     "evidence": [
+      "world-2026-12-17-crashcourse-gyres-atlantic-circuit.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "currents-round-islands",
+     "name": "Currents round islands",
+     "what": "Streams turned along a shore, quickening off points.",
+     "level": 1,
+     "why": "Streams run straight past islands.",
+     "evidence": [
+      "world-2026-12-17-crashcourse-gyres-atlantic-circuit.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "the-slack",
+     "name": "The slack's signs",
+     "what": "What marks the still water between belts.",
+     "level": 1,
+     "why": "Shows in the sky only; no weed or drift gathers on the water.",
+     "evidence": [
+      "world-2026-12-17-crashcourse-gyres-atlantic-circuit.md",
+      "#1324"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "tides",
+     "name": "The tide",
+     "what": "The sea's level rising and falling with the moon and the sun, springs and neaps, its range by place, and the streams it drives through gaps and sounds.",
+     "level": 0,
+     "why": "Not in the game: the sea's level never moves, so reefs never show at low water and reef gaps carry no stream; the moon and the clock it would hang on are already there.",
+     "evidence": [
+      "world-2026-12-21-waterlust-how-tides-work.md",
+      "#1509",
+      "#1510",
+      "docs/design/adr/0015-the-day-runs-by-the-clock-and-the-night-sky-is-fixed.md"
+     ],
+     "checked": "read"
+    }
+   ]
+  },
+  {
+   "id": "craft",
+   "name": "Making the game",
+   "what": "Speed, memory, streaming and the checks that keep the game sound.",
+   "research": true,
+   "tags": [
+    {
+     "id": "frame-bench",
+     "name": "The frame-rate bench",
+     "what": "Kept frame-rate lines for a set of views, run nightly (T55, T84).",
+     "level": 3,
+     "why": "Ahead of Alba's loop and on the worst frames; behind: lines hold frames only, and each view looks one way. The heaviest islands were checked and are watched.",
+     "evidence": [
+      "craft-2026-12-16-alba-performant-open-world.md",
+      "craft-2026-12-15-no-mans-sky-continuous-generation.md",
+      "#1128",
+      "#1170",
+      "#1171",
+      "craft-2026-12-21-sea-of-thieves-automated-testing.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "making-as-you-sail",
+     "name": "Making islands as you sail",
+     "what": "Islands made on workers as the boat comes and let go when far (Islands.Begun, RaiseSteps).",
+     "level": 3,
+     "why": "Level with No Man's Sky, ahead of Valheim's hand-made streaming.",
+     "evidence": [
+      "craft-2026-12-15-no-mans-sky-continuous-generation.md",
+      "craft-2026-12-16-valheim-asset-streaming.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "distance-levels",
+     "name": "Detail by distance",
+     "what": "Trees, rocks and villages fading to simpler shapes by distance (TreeLevels, VillageLevels).",
+     "level": 3,
+     "why": "Ahead of No Man's Sky's wish, level with Alba.",
+     "evidence": [
+      "craft-2026-12-15-no-mans-sky-continuous-generation.md",
+      "craft-2026-12-16-alba-performant-open-world.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "memory",
+     "name": "Memory",
+     "what": "What the game holds in memory, by kind (BenchMemory).",
+     "level": 2,
+     "why": "Measured now: most of the 12 GB is the driver's shader cache; letting go of mesh copies was taken.",
+     "evidence": [
+      "craft-2026-12-16-valheim-asset-streaming.md",
+      "#1277",
+      "#1278"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "shader-stutter",
+     "name": "Shader stutter",
+     "what": "Shaders compiled at their first draw, stalling a frame.",
+     "level": 1,
+     "why": "Nothing is warmed and nobody knows how many variants a session compiles.",
+     "evidence": [
+      "craft-2026-12-17-unreal-shader-stutter.md",
+      "#1325",
+      "#1326"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "checks",
+     "name": "The game's checks",
+     "what": "Golden views, the scripted runs, the two-player check, the lint (tools/).",
+     "level": 3,
+     "why": "Level with Sea of Thieves on the kinds of check and the gate, ahead in testing the tests (planted faults, the replay) and skipping what passed; behind: tests are picked by the names they follow, not by what they ran, and flaky checks are kept by hand.",
+     "evidence": [
+      "docs/work/how-we-work.md",
+      "craft-2026-12-21-sea-of-thieves-automated-testing.md",
+      "#1497",
+      "#1498"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "playtest-paths",
+     "name": "Where crews go",
+     "what": "A record of where crews sail and walk in a playtest.",
+     "level": 0,
+     "why": "Nothing writes it; Nintendo found its first design wrong only by drawing testers' paths.",
+     "evidence": [
+      "world-2026-12-16-gmtk-zelda-landmarks.md",
+      "#1273"
+     ],
+     "checked": "read"
+    }
+   ]
+  },
+  {
+   "id": "wayfinding",
+   "name": "Finding the way",
+   "what": "Charts, stars, swells, landmarks and the signs that tell a crew where they are.",
+   "research": false,
+   "tags": [
+    {
+     "id": "the-chart",
+     "name": "The chart",
+     "what": "What the crew has found, drawn to fill the cloth (Scripts/Chart/, Play/ChartSheet).",
+     "level": 3,
+     "why": "Built and tested; not compared with a reference.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Chart/CLAUDE.md"
+     ],
+     "checked": "built"
+    },
+    {
+     "id": "star-compass",
+     "name": "Stars to steer by",
+     "what": "Bright stars rising and setting on fixed bearings (NightStars).",
+     "level": 1,
+     "why": "The seed's scattered stars fail as a compass; a star compass was tested and taken.",
+     "evidence": [
+      "world-2026-12-15-ted-ed-polynesian-wayfinding.md",
+      "#1126"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "sun-and-pole-star",
+     "name": "The sun and the pole star",
+     "what": "Sunrise in the east, the pole star and its pointers (Sky.SunRiseAndSet).",
+     "level": 3,
+     "why": "Level with the wayfinding lesson.",
+     "evidence": [
+      "world-2026-12-15-ted-ed-polynesian-wayfinding.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "swell-reading",
+     "name": "Reading the swell",
+     "what": "The steady swell from one quarter, felt in the boat's motion (D12).",
+     "level": 4,
+     "why": "Ahead of the lesson: the swell also carries a storm's warning and bends round islands.",
+     "evidence": [
+      "world-2026-12-15-ted-ed-polynesian-wayfinding.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "land-signs",
+     "name": "Signs of land",
+     "what": "Birds, cloud caps and drift that say land is near.",
+     "level": 2,
+     "why": "Birds and cloud caps are there; nothing floats off an island to say it is near (tested, waiting for Unity).",
+     "evidence": [
+      "world-2026-12-15-ted-ed-polynesian-wayfinding.md",
+      "#1127"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "island-outlines",
+     "name": "Knowing an island from afar",
+     "what": "Each island's far shape (IslandFar).",
+     "level": 1,
+     "why": "Only the forest island and the great cities stand out; the rest look alike from afar.",
+     "evidence": [
+      "world-2026-12-16-gmtk-zelda-landmarks.md",
+      "#1274",
+      "land-2026-12-20-short-hike-tiny-open-world.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "vantages",
+     "name": "Views and draws",
+     "what": "Every island's draw, vantages that show what is out of reach (D36, SiteRules).",
+     "level": 3,
+     "why": "Level with Zelda's towers and triangles, made by rule; ahead of A Short Hike's one hand-placed cave as a lure.",
+     "evidence": [
+      "world-2026-12-16-gmtk-zelda-landmarks.md",
+      "docs/design/adr/0036-views-sights-vantages-and-tells.md",
+      "land-2026-12-20-short-hike-tiny-open-world.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "islands-in-sight",
+     "name": "Islands coming into sight",
+     "what": "How often a new island shows while sailing.",
+     "level": 2,
+     "why": "Counted from fixed points only; never measured while moving.",
+     "evidence": [
+      "world-2026-12-16-gmtk-zelda-landmarks.md",
+      "#1272",
+      "#1502"
+     ],
+     "checked": "unknown"
+    }
+   ]
+  },
+  {
+   "id": "combat",
+   "name": "Creatures and combat",
+   "what": "Hunting and being hunted, weapons in the hand, boats striking boats, and a beaten crew.",
+   "research": false,
+   "tags": [
+    {
+     "id": "sharks",
+     "name": "Sharks",
+     "what": "A reef shark at some islands, striking bait at fixed times (FishKind.Shark, Shoal).",
+     "level": 1,
+     "why": "When it hunts is learnable, but it shows no posture to a swimmer and nothing of it shows from a boat.",
+     "evidence": [
+      "life-2026-12-17-shark-bytes-shark-signals.md",
+      "#1321",
+      "#1322"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "fishing",
+     "name": "Fishing",
+     "what": "A hand line, a bite, the fish's fight (Life/FishingLine, FishFight).",
+     "level": 2,
+     "why": "Built (B293); not compared with a reference.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Life/CLAUDE.md"
+     ],
+     "checked": "built"
+    },
+    {
+     "id": "weapons",
+     "name": "Weapons in the hand",
+     "what": "A thrown spear or harpoon, a boat hook, a spare oar, the ship's harpoon gun (D24).",
+     "level": 1,
+     "why": "Some in the game (B294), the harpoon gun being built; nothing compared.",
+     "evidence": [
+      "docs/design/adr/0024-combat-the-hands-and-the-hull-fight.md",
+      "docs/work/HANDOFF.md"
+     ],
+     "checked": "built"
+    },
+    {
+     "id": "ramming",
+     "name": "Boats striking boats",
+     "what": "A hull strike both ways, each holed by the blow (Boats/Ramming, B295).",
+     "level": 2,
+     "why": "Built in the core; not played against a reference. A rowed ram run has no sprint and no sign before it (the trireme note).",
+     "evidence": [
+      "docs/design/adr/0024-combat-the-hands-and-the-hull-fight.md",
+      "boats-2026-12-21-brlsi-trireme-sea-trials.md",
+      "#1525"
+     ],
+     "checked": "built"
+    },
+    {
+     "id": "boat-harm",
+     "name": "Harm on the boat",
+     "what": "Holes, fire and broken masts shown on the boat, never a bar (Bilge, X16).",
+     "level": 3,
+     "why": "Fire's harm compared with an age-of-sail account of burning ships: each burnt hull patch under the sea a hole the bilge fills by, the sail losing its burnt share, a mast burnt through falling, a deck dropping you below, all after a minute's smoke; ahead of the account's sudden chaos in its warning, and she is never removed. Holes from a ram are not compared yet.",
+     "evidence": [
+      "docs/design/adr/0024-combat-the-hands-and-the-hull-fight.md",
+      "fire-2026-12-19-weevils-fireships.md",
+      "#1442"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "knocked-down",
+     "name": "Knocked down and helped up",
+     "what": "A beaten sailor goes down and a mate raises them, or they wash up (B296).",
+     "level": 2,
+     "why": "Level with the GDC talk's rescue without a bar.",
+     "evidence": [
+      "play-2026-12-16-gdc-keep-it-together.md"
+     ],
+     "checked": "read"
+    }
+   ]
+  },
+  {
+   "id": "people",
+   "name": "People and trade",
+   "what": "The people who speak, their asks and markets, and the games played with them.",
+   "research": false,
+   "tags": [
+    {
+     "id": "asks",
+     "name": "Asks and coins",
+     "what": "Asks made of deeds, paid where they were asked (Scripts/Goals/, D25).",
+     "level": 2,
+     "why": "Built and tested in the core; no reference read.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Goals/CLAUDE.md"
+     ],
+     "checked": "built"
+    },
+    {
+     "id": "trade",
+     "name": "Markets and trade",
+     "what": "Goods with worth and weight, markets, the closed economy (Goods, Market).",
+     "level": 2,
+     "why": "Built; a stuff is more than a token (the crafting video agrees).",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Goals/CLAUDE.md",
+      "play-2026-12-16-architect-of-games-crafting-systems.md"
+     ],
+     "checked": "built"
+    },
+    {
+     "id": "townsfolk",
+     "name": "People who speak",
+     "what": "People with days, needs and words (Scripts/Talk/).",
+     "level": 2,
+     "why": "Built; not compared.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Talk/CLAUDE.md"
+     ],
+     "checked": "built"
+    },
+    {
+     "id": "village-games",
+     "name": "Games with friends",
+     "what": "The village and fireside games (Scripts/Games/).",
+     "level": 2,
+     "why": "Built and tested in the core; not compared.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Games/CLAUDE.md"
+     ],
+     "checked": "built"
+    },
+    {
+     "id": "crew-hands",
+     "name": "Hired hands",
+     "what": "Hirelings and the ship's hands working her lines (Hirelings, ShipLineHands).",
+     "level": 1,
+     "why": "They work but say nothing: no hand cries out a sign.",
+     "evidence": [
+      "play-2026-12-16-gdc-keep-it-together.md"
+     ],
+     "checked": "read"
+    }
+   ]
+  },
+  {
+   "id": "sound",
+   "name": "Sound",
+   "what": "Every sound, made from numbers: the sea, the wind, deeds, the world, under water.",
+   "research": true,
+   "tags": [
+    {
+     "id": "sea-and-wind-sound",
+     "name": "The sea and the wind",
+     "what": "The sea's sound, the surf heard, the wind (Sound/SeaSound, SurfHeard).",
+     "level": 1,
+     "why": "What plays by default is still the first look's: a low rumble with no breaking hiss, a hole at 300 Hz to 3 kHz, loops repeating every 4 to 9 s. Behind switches nobody has listened to yet, the sea's middle is filled with noise, the loops run 31 to 40 s, the wind swells with the game's gusts, or loops are mixed from recordings (T181). Against a sound designer's synthetic water: our rain is one mix wherever the ears are, where his is a patter of drops near a hard surface and a hiss over open water. The wind in the ears takes no notice of shelter or height outdoors (#1445). Against a sound designer's island ambience (McGee): our wind already swells with the gusts as his does, but ashore the trees and palms sway in silence where his leaves rustle on each gust (#1514).",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
+      "#1335",
+      "#1336",
+      "#1337",
+      "sound-2026-12-19-amfivolia-synthesize-water.md",
+      "#1430",
+      "sound-2026-12-19-spiderman-city-soundscape.md",
+      "#1445",
+      "sound-2026-12-21-mcgee-ambient-sounds.md",
+      "#1514"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "deed-sounds",
+     "name": "Sounds of what hands do",
+     "what": "A sound for each deed (DeedSound).",
+     "level": 1,
+     "why": "Pictured against real recordings: a step on a deck is a soft drum note and on sand a sharp tick, knocks are pure tones, every oar stroke is the same sound, the sail buzzes where a real one cracks. Against Tears of the Kingdom: a hull hitting a rock, the dock, sand or another boat makes no sound at all, where theirs plays parts' sounds from the bodies' motion and stuff. Against a decade of audio engines (Somberg): only this machine's player's feet sound; a crew mate walks, jumps and goes overboard in silence, heard only by voice. Against McGee's dock creaking with the wind and gear shaken by a wave: our raft and ship at anchor or hove-to make no sound of their own, the hull heard only by speed and the mast only when strained (#1513).",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
+      "#1338",
+      "#1340",
+      "sound-2026-12-17-zelda-totk-physics-and-sound.md",
+      "#1415",
+      "sound-2026-12-19-somberg-decade-audio-programming.md",
+      "#1437",
+      "sound-2026-12-21-mcgee-ambient-sounds.md",
+      "#1513"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "world-sounds",
+     "name": "Sounds of the world",
+     "what": "Birds, fires, a waterfall's roar, whirlpools (WorldSound).",
+     "level": 1,
+     "why": "Pictured against real recordings: stream and waterfall have the same hole as the sea and loop audibly, thunder is one boom that fades where real thunder builds and rolls; the fire's crackle and the tern's pitch are right. Behind switches the stream is already many tiny events and the waterfall broad shaped noise, as a sound designer makes them from scratch; but one stream clip plays at every point, where his rule makes rough water noisier and slow water more distinct gurgles. Against Insomniac's New York (Spider-Man): their city is a bed with nothing to catch, one-shots on top and every vent and window a sound; ours has only its fires and birds placed in the world. Against McGee's island ambience: our birds are heard from real birds at seeded moments where his are made up round the player; but nothing marks a wood from a beach by ear, no leaves rustling on a gust (#1514).",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
+      "#1335",
+      "#1339",
+      "sound-2026-12-17-zelda-totk-physics-and-sound.md",
+      "sound-2026-12-19-amfivolia-synthesize-water.md",
+      "#1431",
+      "sound-2026-12-19-spiderman-city-soundscape.md",
+      "#1444",
+      "sound-2026-12-21-mcgee-ambient-sounds.md",
+      "#1514"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "place-sounds",
+     "name": "Sounds of a place",
+     "what": "A town heard as a place: the murmur of its people, its work and its streets, by day and by night (none yet; the city's people are CityPeopleFace).",
+     "level": 0,
+     "why": "Against Spider-Man's New York (a bed, crowds as a few cluster points, louder where more people are near, each district its own mix, night colder): our great city is silent but for its surf and doors, and its people, placed by the hour, make no sound.",
+     "evidence": [
+      "sound-2026-12-19-spiderman-city-soundscape.md",
+      "#1444"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "sound-in-space",
+     "name": "How sounds carry",
+     "what": "How a sound changes on its way to the ears: falling off with distance, dulled by the air, echoing off walls and cliffs, blocked or sheltered by land (Voices.Fall, Sounds.LandBetween).",
+     "level": 1,
+     "why": "Against Tears of the Kingdom: our sounds only grow quieter with distance, each by its own hand-set near and far, where theirs lose their highs to the air and all follow one loudness rule; nothing echoes anywhere (no cave, street or cliff); only the surf in a city is sheltered by land between. Each voice keeps one stereo spread at every distance, where a far sound narrows to a point. Against Spider-Man's New York: their alleys and courtyards each have a reverb and mix generated from the buildings, and the player's height turns the whole mix; outdoors our wind and sea sound the same in a lane, under trees or on a summit, only a hut dulling them. Against McGee's shore: our surf is one voice set straight onto the nearest breaking water every half second, the nearest-point-on-a-line he warns of, so off a headland or a bay's mouth it leaps from one ear to the other (#1512).",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
+      "sound-2026-12-17-zelda-totk-physics-and-sound.md",
+      "#1414",
+      "#1416",
+      "sound-2026-12-19-amfivolia-synthesize-water.md",
+      "sound-2026-12-19-spiderman-city-soundscape.md",
+      "#1445",
+      "sound-2026-12-21-mcgee-ambient-sounds.md",
+      "#1512"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "sound-mix",
+     "name": "The mix",
+     "what": "How the sounds playing at once are weighed against each other: the pool of voices and which is cut when it is full, limits on how many of one sound, ducking and the mix's states (Voices, Voices.Play).",
+     "level": 1,
+     "why": "Against a decade of audio engines (Somberg): nothing ducks, by the user's choice (B64), and under water and in a hut the whole mix is dulled, a mix state of its kind; but the 40 one-shot voices cut the next in turn when full, however near and loud, and start sounds already too far to hear; no sound has a cap on how many play at once or close together; and nobody has listened to the game yet, the talk's last and strongest lesson. Spider-Man's New York put every emitter past its reach to sleep and capped its engines at about seven (#1436).",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Sound/CLAUDE.md",
+      "sound-2026-12-19-somberg-decade-audio-programming.md",
+      "#1436",
+      "#1437",
+      "sound-2026-12-19-spiderman-city-soundscape.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "underwater-sound",
+     "name": "Sound under water",
+     "what": "Sound dulled when the ears go under (UnderEar, Muffle).",
+     "level": 2,
+     "why": "Pictured against real recordings: the dark, murky sound and the bubbles' pitch range match; nobody has listened by ear yet.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Sound/CLAUDE.md"
+     ],
+     "checked": "read"
+    }
+   ]
+  },
+  {
+   "id": "network",
+   "name": "Two players",
+   "what": "Playing together over the network: hosting, joining, the shared world and voices.",
+   "research": false,
+   "tags": [
+    {
+     "id": "sessions",
+     "name": "Hosting and joining",
+     "what": "One player hosts, friends join (Net/NetSession, NetPeers).",
+     "level": 2,
+     "why": "Ported from the 5e game and checked by the two-player runs; no reference read.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Net/CLAUDE.md"
+     ],
+     "checked": "built"
+    },
+    {
+     "id": "shared-world",
+     "name": "One world for all",
+     "what": "The same sea, weather and islands on every machine from the seed and clock (NetWorld, D3).",
+     "level": 3,
+     "why": "Built by design and checked each merge by the two-player check.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Net/CLAUDE.md",
+      "docs/design/adr/0003-the-sea-runs-on-a-shared-clock.md"
+     ],
+     "checked": "built"
+    },
+    {
+     "id": "far-apart",
+     "name": "Friends far apart",
+     "what": "A friend far from the host runs their own boat on their own sea (B228, B491).",
+     "level": 2,
+     "why": "Just merged; not yet played much.",
+     "evidence": [
+      "docs/work/HANDOFF.md"
+     ],
+     "checked": "built"
+    },
+    {
+     "id": "voice-chat",
+     "name": "Voices",
+     "what": "Crew voices, louder as a mate speaks (NetVoice, VoiceMeter).",
+     "level": 2,
+     "why": "Built; not compared.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Net/CLAUDE.md"
+     ],
+     "checked": "built"
+    }
+   ]
+  },
+  {
+   "id": "saves-menus",
+   "name": "Saves and menus",
+   "what": "Saving and loading, the menu and settings, updates.",
+   "research": false,
+   "tags": [
+    {
+     "id": "saves",
+     "name": "Saves",
+     "what": "The save as plain values, old saves loaded (Scripts/Save/).",
+     "level": 3,
+     "why": "Built and tested in the core, old saves kept loading.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Save/CLAUDE.md"
+     ],
+     "checked": "built"
+    },
+    {
+     "id": "menu",
+     "name": "The menu and settings",
+     "what": "Play together, save, load, settings, keys (Menu/PauseMenu).",
+     "level": 2,
+     "why": "Works; the architecture review calls its code tangled.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Menu/CLAUDE.md",
+      "docs/work/reviews/architecture-2026-12.md"
+     ],
+     "checked": "built"
+    },
+    {
+     "id": "screen-marks",
+     "name": "What the screen shows",
+     "what": "No words on the screen; the hands' marks only (Menu/Marks).",
+     "level": 2,
+     "why": "Built; not compared.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Menu/CLAUDE.md"
+     ],
+     "checked": "built"
+    },
+    {
+     "id": "updates",
+     "name": "Updates",
+     "what": "The game updating itself (Velopack, D1).",
+     "level": 2,
+     "why": "Built from the 5e game's tooling.",
+     "evidence": [
+      "docs/design/adr/0001-unity-infrastructure-from-the-5e-game.md"
+     ],
+     "checked": "built"
+    }
+   ]
+  },
+  {
+   "id": "sailor",
+   "name": "The sailor's body",
+   "what": "The player's body: walking, climbing, swimming, the two hands, the view.",
+   "research": false,
+   "tags": [
+    {
+     "id": "two-hands",
+     "name": "Two hands",
+     "what": "What a hand holds decides what it does (D7, Play/SailorHands).",
+     "level": 3,
+     "why": "The game's core rule, built; not compared.",
+     "evidence": [
+      "docs/design/adr/0007-two-hands-few-actions.md"
+     ],
+     "checked": "built"
+    },
+    {
+     "id": "walking-climbing",
+     "name": "Walking and climbing",
+     "what": "Walking on decks and ground, climbing aboard and rigging (Sailor*).",
+     "level": 2,
+     "why": "Walks any grade below 1.5 and scrambles ledges, but nothing measures how a made island plays on foot: whether its top is reached, or its cliffs wall anything off, as A Short Hike's island is built to.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Play/CLAUDE.md",
+      "land-2026-12-20-short-hike-tiny-open-world.md",
+      "#1475"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "swimming",
+     "name": "Swimming and diving",
+     "what": "Swimming, diving, tiring in the water (SailorSwimming, SailorDiving).",
+     "level": 2,
+     "why": "Swimming, a 30 s breath and the view darkening work, but at no breath you float up unharmed from any depth: no stake, where Subnautica's blackout makes reaching the air a relief.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Play/CLAUDE.md",
+      "play-2026-12-21-gdc-design-of-subnautica.md",
+      "#1501"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "view",
+     "name": "The view",
+     "what": "The eyes and the third-person camera at the helm (SailorView, BoatCamera).",
+     "level": 2,
+     "why": "Built; not compared.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Play/CLAUDE.md"
+     ],
+     "checked": "built"
+    },
+    {
+     "id": "rest",
+     "name": "Rest and passing time",
+     "what": "Sleeping and resting places, the hurry (Rest, Hurry).",
+     "level": 2,
+     "why": "Built; not compared.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Play/CLAUDE.md"
+     ],
+     "checked": "built"
+    }
+   ]
+  },
+  {
+   "id": "charms",
+   "name": "Charms",
+   "what": "Spells held in the hand and cast: a meteor, a rogue wave, lightning, an iceberg.",
+   "research": false,
+   "tags": [
+    {
+     "id": "charm-holding",
+     "name": "Holding and casting",
+     "what": "Taking a charm from a shelf, gathering it in the hand, releasing (unity/docs/charms.md).",
+     "level": 2,
+     "why": "Built (X22, X28); not compared.",
+     "evidence": [
+      "unity/docs/charms.md"
+     ],
+     "checked": "built"
+    },
+    {
+     "id": "meteor",
+     "name": "A meteor",
+     "what": "A meteor cast at a place (Meteor/MeteorFall, Strike).",
+     "level": 2,
+     "why": "Built (X21 to X25); not compared.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Meteor/CLAUDE.md"
+     ],
+     "checked": "built"
+    },
+    {
+     "id": "rogue-wave",
+     "name": "A rogue wave",
+     "what": "A great storm's rogue waves placed by the seed and the freak wave aimed at a boat (Strike/StormRogues, World/FreakWaves), and the one a charm raises (RingRise, Strike/RogueWave); all wave groups focused onto a place.",
+     "level": 2,
+     "why": "Made as the real ones are (waves focused onto one place, about twice the sea around it, falling apart after) and seen coming a minute ahead, which the real ones are not; but it comes anywhere in a great storm, not where seas cross, and the sea round it is not robbed into a lull before it, so where and when one is likelier cannot be learned.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Meteor/CLAUDE.md",
+      "unity/docs/sea-and-waves.md",
+      "water-2026-12-21-veritasium-rogue-waves.md",
+      "#1520",
+      "#1521"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "lightning-cast",
+     "name": "Lightning",
+     "what": "A bolt cast or struck in a storm (Lightnings, Strike/LightningStrike).",
+     "level": 3,
+     "why": "Ahead in what decides a strike, level in its look's timing: it takes the tallest thing standing within reach, as the real upward leader from the tallest object wins, and St Elmo's fire glows on the masthead first, the real corona; its bolt is drawn as the storm's, unbranched (#1533).",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Meteor/CLAUDE.md",
+      "weather-2026-12-22-pecos-hank-how-lightning-works.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "iceberg-cast",
+     "name": "An iceberg",
+     "what": "An iceberg cast into the sea (Icebergs).",
+     "level": 2,
+     "why": "Built; not compared.",
+     "evidence": [
+      "unity/Assets/Boat/Scripts/Meteor/CLAUDE.md"
+     ],
+     "checked": "built"
+    }
+   ]
+  }
+ ]
+}

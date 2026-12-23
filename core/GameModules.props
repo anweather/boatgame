@@ -98,6 +98,7 @@
     <GameModuleFile Include="$(Game)LandPlan/OldShrine.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PalmGroves.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PalmPlan.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/SkyOpenness.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/VillageGroundMap.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WeatherSteering.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)ValleyChem/CellWarmth.cs"                            Module="valleychem" />
@@ -416,6 +417,7 @@
     <GameModuleFile Include="$(Game)Far/SphereWorld.cs"                                  Module="far" />
     <GameModuleFile Include="$(Game)Far/WorldShapes.cs"                                  Module="far" />
     <GameModuleFile Include="$(Game)Sky/AfternoonStorms.cs"                              Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/BoltShape.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Calm.cs"                                         Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CirrusGrid.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CirrusWisps.cs"                                  Module="sky" />
@@ -571,6 +573,7 @@
     <GameModuleFile Include="$(Game)Land/Raising/RaisedIslandMade.cs"                    Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/RaisingStepMade.cs"                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/RocksStepMade.cs"                       Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/SkyOpenStepMade.cs"                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/WaterfallStepMade.cs"                   Module="land" />
     <GameModuleFile Include="$(Game)Land/SandHands.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/SandPatchPlan.cs"                               Module="land" />
@@ -726,6 +729,7 @@
     <GameModuleFile Include="$(Game)Measure/IslandSurvey.cs"                             Module="measure" />
     <GameModuleFile Include="$(Game)Measure/PassageHelm.cs"                              Module="measure" />
     <GameModuleFile Include="$(Game)Measure/ViewList.cs"                                 Module="measure" />
+    <GameModuleFile Include="$(Game)Measure/WalkerReach.cs"                              Module="measure" />
     <GameModuleFile Include="$(Game)../Editor/SceneIds.cs"                               Module="editor" />
     <GameModuleFile Include="$(Game)../Editor/TestKit/StormPasses.cs"                    Module="editor" />
     <GameModuleFile Include="$(Game)../Editor/TestKit/WeatherTables.cs"                  Module="editor" />

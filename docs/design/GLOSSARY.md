@@ -2099,6 +2099,12 @@ and the sailing word follows once in brackets.
   building, towers) as blocks, with its night lights, drawn beside its island's **far shape** and faded with it. The
   city's far **stand-in**.
 
+**Sky openness**
+: How much of the sky a place on the ground sees, 0 to 1 (experiment #1536, `SkyOpenness`): 1 on open ground, about
+  0.6 at the foot of a cliff or a wall on one side, less in a gully. Worked out once for an island from its heights, and
+  the share of the sky's light its ground and grass take there (behind `-sky-openness`). Not the screen's ambient
+  occlusion (the **ground's shade**, a crease a metre wide).
+
 **Slam**
 : A hull coming down hard on the water off a wave's top, measured in the
   boat's own weights (`BoatAfloat.Slam`). From 1 up it is felt.
@@ -2639,3 +2645,13 @@ and the sailing word follows once in brackets.
   a sound with no life, bubbles laid on) apart; a clip's distance from a set is how far its fingerprint lies from the
   set's middle, inside when no farther than the set's own farthest member. A **bank** is one clip of **pieces** cut
   from real recordings, which the mixer lays end to end, seeded, into the loop the game plays (`-sound-3`).
+
+**Prototype line**, a **round**, what a prototype **owes**, and the **loop** (build, measure, learn)
+: A **prototype line** is a branch for trying a look, named `look/<issue>-<name>` (#1542, `docs/work/prototype-mode.md`):
+  there the lint's structure rules only count and warn (**prototype mode**); everywhere else, and always at the merge, the
+  **full lint** holds them. A **round** is one try on it: a change, built and looked at, committed as `#<issue> round <n>:
+  ...`. What a prototype **owes** is its tidy-up: a prototype whose code came to `develop` behind its switch, off by
+  default, has a line in `tools/work/prototypes.txt` (its switch, its experiment, its tidy-up's issue, the day it began)
+  until the tidy-up is done; till then its switch may not go on by default nor its code lose its switch. The **loop** is a
+  round seen as three parts: **build** (compiling), **measure** (pictures and checks) and **learn** (the wait until the next
+  round begins, the looking and deciding); `tools/work/rounds.mjs` times each.
