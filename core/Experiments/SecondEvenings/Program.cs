@@ -68,13 +68,15 @@ public static class Program
             if (name == "worth") r.bringsWorth = value;
             else if (name == "standing") r.bringsStanding = value;
             else if (name == "tally") r.tallyMilli = value;
+            else if (name == "work") r.tallyStanding = value;
             else if (name == "tallymost") r.tallyMost = value;
             else if (name == "gift") (r.gift, r.giftEach) = (true, value);
+            else if (name == "goes") r.goesHomeMinutes = value;
             else if (name == "heard") r.heardKm = value;
             else if (name == "first") r.giftFirst = value;
             else if (name == "next") r.giftNext = value;
             else if (name == "most") r.giftMost = value;
-            else if (name == "trust") (r.trust, r.trustDays) = (true, value);
+            else if (name == "trust") r.trust = value > 0;
             else throw new ArgumentException(part);
         }
     });

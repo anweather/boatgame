@@ -5,7 +5,8 @@ public sealed partial class EveningCrew
 {
     readonly VillageGift gift = new();
     bool heardOfTheCloth, called;
-    int brought, notches;
+    int brought, notches, jobsCut;
+    double cutAt = -1.0;
 
     partial void LyingElsewhere(ref long coins) => coins += gift.cloth.coins;
 
@@ -40,15 +41,15 @@ public sealed partial class EveningCrew
             heardOfTheCloth = true;
             Say("Somebody says there is a cloth on the board at home.");
         }
-        if (gift.Lies && heardOfTheCloth && at != Home && at != City && !double.IsInfinity(WaySeconds(at, Home))) return Home;
-        if (Called() && !CityKnown) setOut = carriesAll = true;
+        if (gift.Lies && heardOfTheCloth && at != Home && at != City && WayMinutes(at, Home) <= way.goesHomeMinutes) return Home;
+        if (Called() && !CityKnown && Held + Tallied >= WayTemper.SetsOutWith(temper)) setOut = carriesAll = true;
         return Called() && at != City && CityKnown && !double.IsInfinity(WaySeconds(at, City)) ? City : -1;
     }
 
     partial void OnTheirWord()
     {
-        yard.emptyDays = way.trustDays;
-        if (!way.trust || !yard.Trusts(City, now)) return;
+        yard.vouched = gift.given > 0 && !gift.Lies || gift.given > 1;
+        if (!way.trust || !yard.Trusts(City)) return;
         var piece = yard.Next;
         int owes = yard.BeginOnTheirWord(economy, City, journal, kit, now);
         if (owes < 0) return;
@@ -70,8 +71,8 @@ public sealed partial class EveningCrew
         if (brought == 0 && notches == 0) return;
         var chest = economy.At(City).chest;
         int coins = Math.Min(Tallied, chest.coins);
-        journal.Stands(City, brought * way.bringsStanding);
-        brought = notches = 0;
+        journal.Stands(City, brought * way.bringsStanding + jobsCut * way.tallyStanding);
+        brought = notches = jobsCut = 0;
         chest.MoveCoins(purse, coins);
         e.paid.Add((played, "tally", coins));
         told_.tallied += coins;
@@ -86,5 +87,8 @@ public sealed partial class EveningCrew
     {
         if (way == null || shipPaid || way.tallyMilli == 0 || count <= 0 || at == City) return;
         notches = Math.Min(way.tallyMost * 1000, notches + count * Goods.Value(good) * way.tallyMilli);
+        if (played == cutAt) return;
+        cutAt = played;
+        jobsCut++;
     }
 }
