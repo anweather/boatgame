@@ -400,12 +400,16 @@ float3 SkyDeepened(float3 c)
     return c * pow(t, _SkyDeep.x) * pow(share, _SkyDeep.y * (1.0 - t));
 }
 
+static const float3 HazeNeutral = float3(0.8, 0.86, 0.93);
+static const float HazeNeutralShare = 0.9, HazeNeutralTo = 0.16;
+
 float3 Atmosphere(float3 d, float3 sun, float disc)
 {
     float3 through;
     float3 air = OverTheHorizon(d);
     float3 unheld = AirSkyFromTable(air, sun, through) * _SkyExposure * _SunColor;
     float3 col = UnderWhite(SkyDeepened(unheld));
+    [branch] if (_CloudFluff > 0.0) col = lerp(col, dot(col, Lum) * HazeNeutral, HazeNeutralShare * saturate(_CloudFluff) * smoothstep(0.15, 0.45, sun.y) * (1.0 - smoothstep(0.0, HazeNeutralTo, air.y)));
     float low = 1.0 - saturate(sun.y / SunLowFrom);
     float nu = saturate(dot(air, sun));
     col *= lerp(1.0, LowSunWarmth, low * nu * nu * nu * nu);
@@ -462,6 +466,16 @@ float Noise2Lod(float2 xz, float slice, float lod)
 float2 Footprints(float2 xz, float size)
 {
     return SAMPLE_TEXTURE2D_LOD(_CloudFoot, sampler_CloudFoot, Smooth(xz / size, 256.0), 0).rg;
+}
+
+float2 FootprintsRound(float2 xz, float size)
+{
+    float2 t = xz / size * 256.0 - 0.5, i = floor(t), f = t - i;
+    float2 w0 = (1.0 - f) * (1.0 - f) * (1.0 - f) / 6.0, w1 = (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0, w3 = f * f * f / 6.0, w2 = 1.0 - w0 - w1 - w3;
+    float2 near = w0 + w1, far = w2 + w3;
+    float2 a = (i - 0.5 + w1 / near) / 256.0, b = (i + 1.5 + w3 / far) / 256.0;
+    return (SAMPLE_TEXTURE2D_LOD(_CloudFoot, sampler_CloudFoot, a, 0).rg * near.x + SAMPLE_TEXTURE2D_LOD(_CloudFoot, sampler_CloudFoot, float2(b.x, a.y), 0).rg * far.x) * near.y
+        + (SAMPLE_TEXTURE2D_LOD(_CloudFoot, sampler_CloudFoot, float2(a.x, b.y), 0).rg * near.x + SAMPLE_TEXTURE2D_LOD(_CloudFoot, sampler_CloudFoot, b, 0).rg * far.x) * far.y;
 }
 
 float MidLayer(float3 p, float3 q, float lod)
@@ -731,15 +745,15 @@ static const float SeaLumpTiny = 70.0, SeaLumpTinyTill = 4000.0, SeaLumpTinyShar
 static const float3 SeaBurnTint = float3(1.0, 0.9, 0.7), SeaNoonHollow = float3(0.8, 0.88, 1.05), SeaNoonCrown = float3(1.12, 1.12, 1.1);
 static const float SeaReachKept = 0.6, SeaFarShadowKept = 0.15, SeaFarFrom = 6000.0, SeaFarTo = 30000.0, SeaGlowFocus = 6.0, SeaForwardGlow = 3.0, SeaGlowFalls = 0.3, SeaSoftLit = 0.3, SeaSoftFalls = 0.2, SeaNearSoft = 1.0, SeaNearFrom = 1500.0, SeaNearTo = 5000.0;
 static const float3 FluffShadeTint = float3(0.9, 0.98, 1.12);
-static const float GatherScale = 0.2, GatherShift = 7000.0, GatherTall = 0.5, GatherDome = 0.5, GatherHeaped = 0.7, GatherDense = 1.0, GatherBaseDark = 0.6, GatherFat = 1.8, GatherTopLift = 0.8, FluffCrown = 1.6, FluffTopWhite = 1.0, FluffShadeFloor = 0.15, FluffStrideJitter = 0.4;
-static const float GatherWobble = 700.0, GatherWobbleSize = 2000.0, GatherWobbleTurns = 9.0;
+static const float GatherScale = 0.2, GatherShift = 7000.0, GatherTall = 0.5, GatherHeaped = 0.7, GatherDense = 1.0, GatherBaseDark = 0.6, GatherFat = 1.8, GatherTopLift = 0.8, FluffCrown = 1.6, FluffTopWhite = 1.0, FluffShadeFloor = 0.15, FluffStrideJitter = 0.4;
+static const float GatherWobbleLod = 3.0, GatherWobble = 1600.0, GatherWobbleSize = 4000.0, GatherWobbleTurns = 9.0;
 static const float FluffLightEdge = 1.5, FluffSteps = 5.0, FluffMipMost = 1.0, FluffLightStep = 150.0, FluffTiny = 120.0, FluffTinyTill = 6000.0, FluffEatsFar = 0.7, FluffEatsNear = 5000.0, FluffEatsFarFrom = 22000.0, FluffErodeSharp = 1.0, FluffStride = 2.0;
-static const float CottonFrom = 0.24, CottonSteep = 1.3, CottonLumps = 0.7, CottonBillows = 0.75, CottonLightDense = 0.8, CottonEdge = 1.0, CottonToe = 3.0, CottonWisps = 1.4, CottonWispsWithin = 1.5, CottonBaseSoft = 0.06, CottonBaseVaries = 0.035;
+static const float CottonFrom = 0.24, CottonSteep = 1.3, CottonLumps = 0.85, CottonBillows = 0.75, CottonLightDense = 1.2, CottonEdge = 1.0, CottonToe = 3.0, CottonWisps = 1.4, CottonWispsWithin = 1.5, CottonDome = 1.7, CottonRoof = 3.0, CottonTowerWanders = 1.0, CottonLightLumps = 0.4, CottonBurnKept = 0.25, CottonBaseSoft = 0.06, CottonBaseVaries = 0.035;
 static const float FluffLowShade = 1.6, FluffGradeTop = 0.75;
 static const float3 FluffBaseTint = float3(0.66, 0.72, 0.86), FluffBaseLowTint = float3(0.55, 0.5, 0.75);
 static const float3 FluffNestNearWeights = float3(0.25, 0.4, 0.35);
 static const float FluffMass = 2400.0, FluffMassShare = 0.62, FluffInside = 4.0, FluffEdge = 5.0, FluffFloor = 0.75;
-static const float FluffSharp = 0.5, FluffBulge = 0.4, FluffShade = 0.3, FluffHollow = 0.8, FluffBig = 1500.0, FluffSmall = 300.0, FluffEats = 1.3, FluffSmallTill = 15000.0, FluffBigTill = 80000.0, FluffTower = 0.5, FluffErodeSolid = 3.0, FluffNestNear = 3000.0, FluffNestFar = 9000.0, FluffMassFar = 0.8, FluffFringe = 0.32, FluffFringeReach = 0.2, FluffTowerTaper = 0.75, FluffTowerDome = 1.6, FluffNoonDeepest = 2.5, FluffFarErodeKept = 0.3, FluffFarErodeFrom = 8000.0, FluffFarErodeTo = 25000.0;
+static const float FluffSharp = 0.5, FluffBulge = 0.4, FluffShade = 0.3, FluffHollow = 0.8, FluffBig = 1500.0, FluffSmall = 300.0, FluffEats = 1.3, FluffSmallTill = 15000.0, FluffBigTill = 80000.0, FluffTower = 0.5, FluffErodeSolid = 3.0, FluffNestNear = 3000.0, FluffNestFar = 9000.0, FluffMassFar = 0.8, FluffFringe = 0.32, FluffFringeReach = 0.2, FluffTowerTaper = 0.75, FluffNoonDeepest = 4.0, FluffFarErodeKept = 0.3, FluffFarErodeFrom = 8000.0, FluffFarErodeTo = 25000.0;
 
 float FluffShown(float stepLong, float size)
 {
@@ -773,10 +787,16 @@ float Fluff(float3 fq, float v, float heaped, float dist)
     return (FluffBulge - billows) * eats * _CloudFluff * heaped * reach * (1.0 - saturate(v * FluffInside));
 }
 
-float SeaMountains(float2 xz)
+float NoiseBroad(float2 xz, float slice, float texels, float lod)
 {
-    float m = smoothstep(SeaMountainFrom, SeaMountainFull, Noise2(xz / SeaMountainSize, 0.13));
-    return m * SeaMountain + (Noise2(xz / SeaRidgeSize, 0.41) - 0.5) * SeaRidge;
+    float2 uv = Smooth(xz, texels);
+    return SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(uv.x, slice, uv.y), lod).r;
+}
+
+float SeaMountains(float2 xz, float texels, float lod)
+{
+    float m = smoothstep(SeaMountainFrom, SeaMountainFull, NoiseBroad(xz / SeaMountainSize, 0.13, texels, lod));
+    return m * SeaMountain + (NoiseBroad(xz / SeaRidgeSize, 0.41, texels, lod) - 0.5) * SeaRidge;
 }
 
 float SeaLumps(float3 at, float v, float local, float dist)
@@ -797,6 +817,8 @@ float Density(float3 p, float dist, out float local, out float storm)
 {
     local = 0.0;
     storm = 0.0;
+    float gather = saturate(_CloudFluff);
+    float seaForm = saturate(_CloudSea) * (1.0 - gather);
     float layer = (p.y - _CloudBase) / (_CloudTop - _CloudBase);
     if (layer < 0.0 || layer > 1.0) return 0.0;
     float2 lean = _CloudWindDir * layer * 2500.0;
@@ -830,19 +852,19 @@ float Density(float3 p, float dist, out float local, out float storm)
     float air = saturate(max(rg.r * _CloudCoverage, rg.a * 1.4));
     float type = saturate(0.75 + (Noise2(q.xz / 20000.0, 0.77) - 0.5) * 0.5 - smoothstep(0.5, 0.8, air) * 0.9 - rainSheet * 2.0);
     float2 seaBend = 0.0;
-    [branch] if (_CloudSea > 0.0)
+    [branch] if (seaForm > 0.0)
     {
         float seaTwist = layer * SeaBendTurns + warp.x * 6.0;
-        seaBend = (SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / SeaBendSize + 0.23, 0).r - 0.5) * float2(cos(seaTwist), sin(seaTwist)) * SeaBend * saturate(_CloudSea);
+        seaBend = (SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / SeaBendSize + 0.23, 0).r - 0.5) * float2(cos(seaTwist), sin(seaTwist)) * SeaBend * seaForm;
     }
     float2 cells = Footprints(q.xz + warp * 3000.0 + seaBend, 24000.0);
-    float gather = saturate(_CloudFluff);
     float2 heapCells = cells;
+    float2 wobble = 0.0;
     [branch] if (gather > 0.0)
     {
         float twist = layer * GatherWobbleTurns + warp.y * 6.0;
-        float2 wobble = (SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / GatherWobbleSize + 0.47, 0).r - 0.5) * float2(cos(twist), sin(twist)) * GatherWobble;
-        heapCells = lerp(cells, Footprints((q.xz + warp * 3000.0 + wobble + seaBend) * GatherScale + GatherShift, 24000.0), gather);
+        wobble = (SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / GatherWobbleSize + 0.47, GatherWobbleLod).r - 0.5) * float2(cos(twist), sin(twist)) * GatherWobble;
+        heapCells = lerp(cells, FootprintsRound((q.xz + warp * 3000.0 + wobble + seaBend) * GatherScale + GatherShift, 24000.0), gather);
     }
     float foot = saturate((heapCells.r - (1.0 - air * (0.8 + 0.4 * heapCells.g) * lerp(1.0, GatherFat, gather))) / 0.5);
     float2 push = float2(Noise2(q.xz / 3000.0, 0.29), Noise2(q.xz / 3000.0, 0.83)) - 0.5;
@@ -856,15 +878,15 @@ float Density(float3 p, float dist, out float local, out float storm)
     float core = saturate((rg.b - 0.03) / 0.75) * smoothstep(0.2, 0.6, rg.a);
     storm = max(storm, StormBaseShade * core);
     float mountain = 0.0;
-    float towering = max(saturate(_CloudSea), FluffTower * gather);
+    float towering = max(seaForm, FluffTower * gather);
     [branch] if (towering > 0.0)
     {
-        mountain = SeaMountains(q.xz + warp * 3000.0);
+        mountain = SeaMountains(q.xz + warp * 3000.0 + wobble * CottonTowerWanders, gather > 0.0 ? 16.0 : 64.0, gather > 0.0 ? 2.0 : 0.0);
         float widen = 1.0 + SeaMountainWide * saturate(mountain) * towering;
         heap = 1.0 - pow(saturate(1.0 - heap), widen);
         foot = 1.0 - pow(saturate(1.0 - foot), widen);
     }
-    float low = lerp((0.03 + 0.06 * cells.g) * (0.55 + 0.45 * small.r), lerp(0.16, GatherTall * (0.6 + 0.4 * heapCells.g), gather), type) * lerp(1.0, 0.015 + 0.985 * pow(heap, lerp(1.35, GatherDome, gather)), type);
+    float low = lerp((0.03 + 0.06 * cells.g) * (0.55 + 0.45 * small.r), lerp(0.16, GatherTall * (0.6 + 0.4 * heapCells.g), gather), type) * lerp(1.0, 0.015 + 0.985 * lerp(pow(heap, 1.35), 1.0 - pow(saturate(1.0 - heap), CottonDome), gather), type);
     [branch] if (towering > 0.0) low = min(low * (1.0 + max(mountain, -0.3) * towering * type), 0.95);
     float tower = smoothstep(0.0, 0.8, towers) * 0.6 * (0.5 + 0.5 * heads);
     float dark = max(rg.b, wide.b);
@@ -913,21 +935,22 @@ float Density(float3 p, float dist, out float local, out float storm)
     float thick = top - bottom;
     bottom += lift;
     local = (layer - bottom) / (top - bottom);
-    float tall = saturate((top - 0.25) * 3.0);
+    float cotton = gather * (1.0 - deck) * (1.0 - stormy) * (1.0 - saturate(towers * 4.0));
+    float tall = saturate((top - 0.25) * 3.0) * (1.0 - cotton);
     float roof = lerp(pow(saturate(1.0 - local), lerp(0.3, 0.8, type)), saturate((top - layer) / 0.18), tall);
     float side = saturate(rim * lerp(2.2, 1.3, type));
     float heaped = max(tall, stormy * saturate(deckRim * 2.0));
     float curl = BaseCurl * heaped * (1.0 - saturate(side * 3.0));
     if (tall > 0.0)
         side = lerp(side, saturate((side - TallTaper * local * local) / TallSoftSide), tall);
-    [branch] if (_CloudSea > 0.0)
-        side = lerp(side, saturate((side - SeaDome * local * local) / (1.0 - SeaDome * 0.5)), saturate(_CloudSea) * (1.0 - tall));
+    [branch] if (seaForm > 0.0)
+        side = lerp(side, saturate((side - SeaDome * local * local) / (1.0 - SeaDome * 0.5)), seaForm * (1.0 - tall));
     [branch] if (gather > 0.0 && mountain > 0.0)
     {
         float rising = saturate(mountain) * FluffTower * gather * type;
         side = lerp(side, saturate((side - FluffTowerTaper * local * local) / (1.0 - FluffTowerTaper * 0.5)), rising);
-        roof = lerp(roof, pow(saturate(1.0 - local), FluffTowerDome), rising);
     }
+    [branch] if (cotton > 0.0) roof = lerp(roof, 1.0 - pow(saturate(local), CottonRoof), cotton);
     float baseVaries = gather * type * (1.0 - stormy);
     float envelope = side * roof * saturate((layer - bottom - max(curl, CottonBaseVaries * (push.x + 0.5) * baseVaries)) / max(lerp(0.012, BaseSoft, heaped), CottonBaseSoft * baseVaries));
     float towerCarved = towerRim > 0.0 ? stormy : 0.0;
@@ -954,8 +977,7 @@ float Density(float3 p, float dist, out float local, out float storm)
     }
     float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, qd / 4000.0, 0).r * big + lumps * (1.0 - big);
     float v = envelope - carve * (1.0 - n) * (1.0 - StormHeartWhole * towerCarved * envelope) - 0.03;
-    float cotton = gather * (1.0 - deck) * (1.0 - stormy) * (1.0 - tall * saturate(towers * 4.0));
-    [branch] if (cotton > 0.0) v = lerp(v, (envelope - CottonFrom) * CottonSteep + (n - 0.5) * CottonLumps, cotton);
+    [branch] if (cotton > 0.0) v = lerp(v, (envelope - CottonFrom) * CottonSteep + (n - 0.5) * CottonLumps * (dist < 0.0 ? CottonLightLumps : 1.0), cotton);
     float detail = dist < 0.0 ? 0.0 : 1.0 - smoothstep(25000.0, 50000.0, dist), wispy = 0.5;
     if (detail > 0.0 && v > -0.15)
     {
@@ -965,16 +987,16 @@ float Density(float3 p, float dist, out float local, out float storm)
         if (fine > 0.0)
             dn = lerp(dn, dn * 0.65 + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 150.0 + 0.37, _CloudFluff > 0.0 ? max(log2((25.0 + dist * 0.006) * 32.0 / 150.0) - FluffErodeSharp, 0.0) : 0.0).r * 0.35, fine);
         wispy = lerp(0.5, dn, detail);
-        float erode = lerp(1.0 - dn, dn, saturate(local * 3.0 + tall + SeaBillowed * saturate(_CloudSea)));
-        v -= erode * lerp(lerp(0.3, 0.15, type), 0.15, tall) * detail * (1.0 - (1.0 - SeaErodeKept * lerp(1.0, SeaNoonErodeKept, smoothstep(0.35, 0.6, _SunDirection.y))) * saturate(_CloudSea)) * lerp(1.0, FluffFarErodeKept, gather * smoothstep(FluffFarErodeFrom, FluffFarErodeTo, dist)) * (1.0 - saturate(v * FluffErodeSolid) * gather) * (1.0 - cotton);
+        float erode = lerp(1.0 - dn, dn, saturate(local * 3.0 + tall + SeaBillowed * seaForm));
+        v -= erode * lerp(lerp(0.3, 0.15, type), 0.15, tall) * detail * (1.0 - (1.0 - SeaErodeKept * lerp(1.0, SeaNoonErodeKept, smoothstep(0.35, 0.6, _SunDirection.y))) * seaForm) * lerp(1.0, FluffFarErodeKept, gather * smoothstep(FluffFarErodeFrom, FluffFarErodeTo, dist)) * (1.0 - saturate(v * FluffErodeSolid) * gather) * (1.0 - cotton);
     }
-    [branch] if (_CloudSea > 0.0 && detail > 0.0 && v > -SeaLumpEats * 0.5)
-        v -= SeaLumps(qd + float3(0, _CloudWind.y, 0), v, local, dist) * (1.0 - deck) * (1.0 - tall) * lerp(1.0, SeaTowerLumpsKept, saturate(mountain) * saturate(_CloudSea));
+    [branch] if (seaForm > 0.0 && detail > 0.0 && v > -SeaLumpEats * 0.5)
+        v -= SeaLumps(qd + float3(0, _CloudWind.y, 0), v, local, dist) * (1.0 - deck) * (1.0 - tall) * lerp(1.0, SeaTowerLumpsKept, saturate(mountain) * seaForm);
     [branch] if (_CloudFluff > 0.0 && (detail > 0.0 || dist < 0.0) && v > -FluffEats * 0.5)
-        v -= Fluff(qd + float3(0, _CloudWind.y, 0), v, lerp(0.6, 1.0, saturate(type + tall)) * (1.0 - deck), dist) * lerp(1.0, FluffCrown, saturate(local * 2.0 - 0.6)) * lerp(1.0, CottonBillows, cotton);
+        v -= Fluff(qd + float3(0, _CloudWind.y, 0), v, lerp(0.6, 1.0, saturate(type + tall)) * (1.0 - deck), dist) * lerp(1.0, FluffCrown, saturate(local * 2.0 - 0.6)) * lerp(1.0, CottonBillows * (dist < 0.0 ? CottonLightLumps : 1.0), cotton);
     float body = lerp(1.0, lerp(DeckThin, DeckDense, heavy), deck) * thick / (top - bottom);
     float edge = lerp(4.0, dist < 0.0 ? FluffLightEdge : FluffEdge, saturate(_CloudFluff) * (1.0 - deck));
-    [branch] if (_CloudSea > 0.0 && dist >= 0.0) edge = lerp(edge, edge * SeaEdgeSoft * lerp(1.0, SeaTowerSoft, saturate(mountain)) * lerp(SeaNearSoft, 1.0, smoothstep(SeaNearFrom, SeaNearTo, dist)), saturate(_CloudSea) * (1.0 - deck));
+    [branch] if (seaForm > 0.0 && dist >= 0.0) edge = lerp(edge, edge * SeaEdgeSoft * lerp(1.0, SeaTowerSoft, saturate(mountain)) * lerp(SeaNearSoft, 1.0, smoothstep(SeaNearFrom, SeaNearTo, dist)), seaForm * (1.0 - deck));
     float shaped = saturate(v * edge);
     [branch] if (cotton > 0.0 && dist < 0.0) shaped = lerp(shaped, pow(saturate(v * CottonEdge), CottonToe) * CottonLightDense, cotton);
     [branch] if (cotton > 0.0 && dist >= 0.0)
@@ -983,7 +1005,7 @@ float Density(float3 p, float dist, out float local, out float storm)
         float wisps = CottonWisps * (1.0 - wispy) * saturate(1.0 - v * CottonWispsWithin);
         shaped = lerp(shaped, toe * (1.0 - saturate(wisps)), cotton);
     }
-    float fringed = max(saturate(_CloudFluff), saturate(_CloudSea) * SeaFringeKept * (1.0 - smoothstep(0.35, 0.6, _SunDirection.y)));
+    float fringed = max(saturate(_CloudFluff), seaForm * SeaFringeKept * (1.0 - smoothstep(0.35, 0.6, _SunDirection.y)));
     [branch] if (fringed > 0.0 && dist >= 0.0) shaped = max(shaped, FluffFringe * fringed * (1.0 - deck) * (1.0 - cotton) * smoothstep(-FluffFringeReach, 0.0, v) * (1.0 - storm));
     return max(shaped * 2.0 * lerp(0.6, 1.0, saturate(type + tall + rainSheet)) * body * lerp(1.0, GatherDense, gather * type * (1.0 - deck)), sheets) * boost;
 }
@@ -1188,7 +1210,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
                 sunlit = max(max(exp(-od), SeaSoftLit * exp(-SeaSoftFalls * od)), lerp(0.65, FluffFloor, saturate(_CloudFluff)) * exp(-0.22 * od) * body * kept) * phase
                     + SeaForwardGlow * toward * exp(-SeaGlowFalls * od) * lowSea;
                 float skyward = saturate(shadeLocal * SeaValleyRise);
-                seaBurn = dot(SunAt(p.y, sun), Luminance709) * SeaBurnTint * _CloudLight * SeaBurn * pow(saturate(dot(d, sun)), SeaBurnFocus) * exp(-SeaBurnFalls * od) * smoothstep(SeaBurnFrom, SeaBurnTo, t) * lowSea;
+                seaBurn = dot(SunAt(p.y, sun), Luminance709) * SeaBurnTint * _CloudLight * SeaBurn * lerp(1.0, CottonBurnKept, saturate(_CloudFluff)) * pow(saturate(dot(d, sun)), SeaBurnFocus) * exp(-SeaBurnFalls * od) * smoothstep(SeaBurnFrom, SeaBurnTo, t) * lowSea;
                 seaFloor = (_AmbientTop * lerp(SeaShadeLowSun * SeaHollowDark, SeaShadeLowSun * SeaSkyCool, skyward) * SeaShadeFloor + SunAt(p.y, sun) * _CloudLight * SeaBounce * float3(1.0, 0.8, 0.6) * exp(-SeaBounceFalls * od)) * lowSea;
             }
             float3 sunHere = SunAt(p.y, sun);
