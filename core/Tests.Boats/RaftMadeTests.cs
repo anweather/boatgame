@@ -213,14 +213,4 @@ public class RaftMadeTests
         Assert.That(RaftSea.Signs(0.3f).Count, Is.EqualTo(4));
         Assert.That(RaftSea.Signs(-0.3f), Is.Empty);
     }
-
-    [Test]
-    public void TheSwitchShowsAsManyStepsAsAskedAndAllWithNoNumber()
-    {
-        Assert.That(RaftSteps.CountOf(new[] { "-raft-made" }), Is.EqualTo(RaftSteps.All.Length));
-        Assert.That(RaftSteps.CountOf(new[] { "-raft-made", "3" }), Is.EqualTo(3));
-        Assert.That(RaftSteps.CountOf(new[] { "-raft-made", "0", "-people" }), Is.EqualTo(0));
-        Assert.That(RaftSteps.CountOf(new[] { "-raft-made", "-people" }), Is.EqualTo(RaftSteps.All.Length));
-        Assert.That(RaftSteps.CountOf(new[] { "-raft-made", "40" }), Is.EqualTo(RaftSteps.All.Length));
-    }
 }

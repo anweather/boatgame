@@ -36,20 +36,6 @@ public static class RaftSteps
 
     public static bool On = CommandLine.Has(Flag);
 
-    static int? shown;
-
-    public static int Shown
-    {
-        get => shown ??= CountOf(CommandLine.Given);
-        set => shown = value;
-    }
-
-    public static int CountOf(string[] args)
-    {
-        int at = System.Array.IndexOf(args, Flag);
-        return at >= 0 && at + 1 < args.Length && int.TryParse(args[at + 1], out int n) ? Mathf.Clamp(n, 0, All.Length) : All.Length;
-    }
-
     public const float SideIn = 0.69f, SideOut = 1.35f, SideAft = -1.92f, SideFore = -0.34f, ShelfHigh = 0.34f, CargoHigh = 0.88f;
     public const float EavesHigh = 1.24f, CrownHigh = 1.62f, HutIn = 0.56f, HutOut = 1.45f, HutAft = -1.98f, HutFore = -0.27f;
     public const float LampX = 1.1f, LampZ = -1.93f, LampPole = 2.2f, LampHangs = 1.86f, LineHigh = 1.62f, LineX = -0.5f;
