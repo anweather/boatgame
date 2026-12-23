@@ -89,7 +89,7 @@ module planfaces uses world landplan air far sky
 module ice      uses world landplan sky air far sea
 module look     uses world landplan paths sky air far sea materials
 module boatplan uses world landplan sky air far
-module land     uses world landplan paths save sky air far sea look patches games boatplan materials kit
+module land     uses world landplan paths save sky air far sea look patches games boatplan citykindfaces materials kit
 module life     uses world landplan sky air far sea look land patches boatplan
 module boats    uses world landplan save sky air far sea ice look land patches boatplan materials kit
 module ship     uses world landplan save sky air far sea look land boats patches boatplan kit
