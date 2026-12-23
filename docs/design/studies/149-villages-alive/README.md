@@ -57,18 +57,20 @@ By `CrowdCost` and its tests. No frame rate was measured: there is no graphics c
   near cost no more shadow draws than they have builds.
 - **On the processor**, here, once: what all 24 do, under 0.1 ms a frame; ten whole bodies laid, 1.2 ms. Unity's own work for ten bodies (530 bones, the face's shapes) is on top and not known.
 
+## Seen in Unity on the Mac, 2026-12-23
+
+It compiled as written and ran at the first try, with `-people -home-village-made`: the scene holds 68 moves, 16 far and 16 near bodies; at 18:09 and 18:30 the people sit on the logs
+and the ground round the fire, two men talk by the gong, children run behind; at noon a woman weaves in the sail house and a family cooks in its yard. Pictures:
+[`../home-village-made/in-play/`](../home-village-made/in-play/README.md). Ten whole bodies and thirteen baked at the fire, as counted here before. Changed on the way: the villagers come only where the
+made village stands, for they stand at its places, and their look is made from the kit's own (`PeopleLooks.Unpainted`), with no asset.
+
 ## What a builder with Unity does next
 
-1. **Import and compile.** `node tools/make/compile.mjs build`. The scene should hold an object `Village people` with 68 moves, 16 far and 16 near bodies. New files' `.meta` were written by hand.
-2. **Play without `-people`:** nothing may differ. `VillagePeople` turns itself off.
-3. **Play with `-people`, at the fire, 18:30.** The 24, sitting on the logs. *Limbs flung out:* the near body's bones are laid flat under one object from the arms-out stance
-   (`VillagerShown.Step`). *Everybody in one heap or black:* the crowd's rows are not reaching the shader (`_CrowdNow`, `_CrowdBones`; the texture must be linear, half floats, unfiltered).
-4. **Walk away to 11 m and 45 m** and watch one person change. There is no fade yet; `SmallStandIns` has one.
-5. **Shadows:** a near body receives the shadow of its own crowd figure. If its skin is blotched, raise the 0.015 in the shader's shadow pass, or let near bodies receive none.
-6. **Measure** the fire with and without the switch, on the small machine. Too dear: `CrowdCost.MostWhole` from ten to six first, then `Near`.
-7. **The weather:** `VillagePeople.Weather` gives a day's sky by the hour. Nothing fills it in the game yet, so every day is fair until somebody does.
-8. **The village drawn is still the old one** (`home-village-made`, step 2). The posts stand in the new one's places: until it is drawn, some people sit where no log is.
-9. **The caps:** when `feature/cap-town-walk` is merged, hand its folk to `TownAlive.Of` (a `TownFigure` each: where, which way, a word for what they do, the way walked from `CapStroll`), with the rows of `CapCast`.
+1. **Walk away to 11 m and 45 m** and watch one person change. There is no fade yet; `SmallStandIns` has one.
+2. **Shadows:** a near body receives the shadow of its own crowd figure. If its skin is blotched, raise the 0.015 in the shader's shadow pass, or let near bodies receive none.
+3. **Measure** the fire with and without the switch, on the small machine. Too dear: `CrowdCost.MostWhole` from ten to six first, then `Near`.
+4. **The weather:** `VillagePeople.Weather` gives a day's sky by the hour. Nothing fills it in the game yet, so every day is fair until somebody does.
+5. **The caps:** when `feature/cap-town-walk` is merged, hand its folk to `TownAlive.Of` (a `TownFigure` each: where, which way, a word for what they do, the way walked from `CapStroll`), with the rows of `CapCast`.
 
 ## What is weak
 
