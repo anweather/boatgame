@@ -1,0 +1,113 @@
+// The sky bench's plain parts (#1547): a shader pass's program taken out of its .shader file (its shared HLSLINCLUDE first, as Unity does), the camera's basis from a yaw, pitch and field of view, the globals packed into the uniform block as the compiled shader lays it out, the tone curve's numbers read from the game's own file, and a linear picture written as an sRGB PNG.
+import { deflateSync, crc32 } from 'node:zlib';
+
+export function passProgram(shaderText, index = 0) {
+  const found = [...shaderText.matchAll(/HLSLPROGRAM([\s\S]*?)ENDHLSL/g)];
+  if (index >= found.length) throw new Error(`the shader has ${found.length} HLSL programs, not ${index + 1}`);
+  const shared = [...shaderText.matchAll(/HLSLINCLUDE([\s\S]*?)ENDHLSL/g)].map((m) => m[1]).join('\n');
+  const body = shared + '\n' + found[index][1];
+  const pragmas = {};
+  for (const m of body.matchAll(/^\s*#pragma\s+(vertex|fragment)\s+(\w+)/gm)) pragmas[m[1]] = m[2];
+  return { text: body.replace(/^\s*#pragma\b.*$/gm, ''), vertex: pragmas.vertex, fragment: pragmas.fragment };
+}
+
+const rad = (d) => (d * Math.PI) / 180;
+
+export function camera({ yaw, pitch, fov, width, height }) {
+  const forward = [Math.sin(rad(yaw)) * Math.cos(rad(pitch)), Math.sin(rad(pitch)), Math.cos(rad(yaw)) * Math.cos(rad(pitch))];
+  const right = [Math.cos(rad(yaw)), 0, -Math.sin(rad(yaw))];
+  const up = [
+    forward[1] * right[2] - forward[2] * right[1],
+    forward[2] * right[0] - forward[0] * right[2],
+    forward[0] * right[1] - forward[1] * right[0],
+  ];
+  const tanUp = Math.tan(rad(fov) / 2);
+  const tanRight = tanUp * (width / height);
+  return { forward, right, up, tanUp, tanRight };
+}
+
+export function cameraPush(cam) {
+  const f = new Float32Array([...cam.right, cam.tanRight, ...cam.up, cam.tanUp, ...cam.forward, 0]);
+  return Buffer.from(f.buffer);
+}
+
+export function horizonRow(pitch, fov) {
+  return 0.5 + Math.tan(rad(pitch)) / (2 * Math.tan(rad(fov) / 2));
+}
+
+const sizes = { float: 1, vec2: 2, vec3: 3, vec4: 4, mat4: 16, int: 1, uint: 1 };
+
+export function uniformBlock(reflect, globals) {
+  const ubo = reflect.ubos?.[0];
+  if (!ubo) return { bytes: Buffer.alloc(0), binding: 0, unset: [], unknown: Object.keys(globals) };
+  const members = reflect.types[ubo.type].members;
+  const bytes = Buffer.alloc(ubo.block_size);
+  const unset = [];
+  const known = new Set();
+  for (const m of members) {
+    known.add(m.name);
+    const v = globals[m.name];
+    if (v === undefined) {
+      unset.push(m.name);
+      continue;
+    }
+    const each = sizes[m.type];
+    if (each === undefined) throw new Error(`${m.name}: a ${m.type} is not packed by the bench`);
+    const count = m.array ? m.array[0] : 1;
+    const stride = m.array ? m.array_stride ?? 16 : 0;
+    const values = Array.isArray(v) ? v : [v];
+    for (let i = 0; i < count; i++)
+      for (let c = 0; c < each; c++) {
+        const x = values[i * each + c];
+        if (x !== undefined) bytes.writeFloatLE(x, m.offset + i * stride + c * 4);
+      }
+  }
+  return { bytes, binding: ubo.binding, unset, unknown: Object.keys(globals).filter((k) => !known.has(k)) };
+}
+
+export function toneNumbers(toneCurveCs) {
+  const knee = /Knee\s*=\s*([\d.]+)f/.exec(toneCurveCs);
+  const spread = /WhiteSpread\s*=\s*([\d.]+)f/.exec(toneCurveCs);
+  if (!knee || !spread) throw new Error('ToneCurve.cs no longer holds Knee and WhiteSpread');
+  return { _ToneKnee: Number(knee[1]), _ToneWhiteSpread: Number(spread[1]) };
+}
+
+export function srgb(linear) {
+  const c = Math.min(Math.max(linear, 0), 1);
+  return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+}
+
+function chunk(type, data) {
+  const head = Buffer.alloc(8);
+  head.writeUInt32BE(data.length, 0);
+  head.write(type, 4, 'ascii');
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(Buffer.concat([head.subarray(4), data])) >>> 0, 0);
+  return Buffer.concat([head, data, crc]);
+}
+
+export function png(width, height, rgb) {
+  const rows = Buffer.alloc((width * 3 + 1) * height);
+  for (let y = 0; y < height; y++) {
+    rows[y * (width * 3 + 1)] = 0;
+    rgb.copy(rows, y * (width * 3 + 1) + 1, y * width * 3, (y + 1) * width * 3);
+  }
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 2;
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', ihdr),
+    chunk('IDAT', deflateSync(rows)),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+export function linearToRgb(floats, width, height) {
+  const rgb = Buffer.alloc(width * height * 3);
+  for (let i = 0; i < width * height; i++)
+    for (let c = 0; c < 3; c++) rgb[i * 3 + c] = Math.round(srgb(floats[i * 4 + c]) * 255);
+  return rgb;
+}
