@@ -3066,7 +3066,7 @@ public static class CityLayouts
         return s;
     }
 
-    static bool FrontsOnly(CityPlan plan, CityPlot p, CityStreet st)
+    internal static bool FrontsOnly(CityPlan plan, CityPlot p, CityStreet st)
     {
         var front = p.at + p.front * (p.depth * 0.5f);
         if (st.way.Nearest(front, out _) > st.way.halfWidth + FrontWithin) return false;
