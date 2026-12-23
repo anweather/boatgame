@@ -17,7 +17,7 @@
 
 - **`HomePlaces.Of(seed, flaxGrows, reachKm)`**: the places by number: home 1 (as on the chart), the wreck cay 2, the forest island 3, the
   valley isle 4 (12.25 km off, so past the reach today), any other its square's key (`SquareKey`, the same number as the
-  island maker's `IslandRecipe.Key`). The game hands in `p => Flax.Stands(p).Count > 0`.
+  island maker's `IslandRecipe.Key`), and where several islands share a square one more `8192 * 8192` for each before it (`PlaceOf`). The game hands in `p => Flax.Stands(p).Count > 0`.
 - **`HomeSea`** (`IAskWorld`): those of the handed places within 8 km. Only home is peopled. `Sighted` and `Charted` read the
   crew's chart if one is handed in (none of today's kinds asks them).
 - **`CrewAsks`**, one a crew, on the host: `Advance(world)` (true when anything changed), `board` and `Hanging()`,

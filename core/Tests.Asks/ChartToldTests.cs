@@ -203,9 +203,9 @@ public class ChartToldTests
         foreach (var p in found.Where(p => p.radius > 0f).OrderBy(p => World.Distance(p.centre, World.HomeCentre)))
             if (chart.islands.Count < 60) chart.Landed(p.centre + Vector2.down * p.radius);
         var deeds = new ChartDeeds(chart);
-        const int Looks = 5000;
+        const int Looks = 20000;
         double best = double.MaxValue;
-        for (int round = 0; round < 10; round++)
+        for (int round = 0; round < 5; round++)
         {
             double before = Process.GetCurrentProcess().TotalProcessorTime.TotalMilliseconds;
             for (int k = 0; k < Looks; k++) deeds.Look(k);

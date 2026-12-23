@@ -8,7 +8,7 @@ public sealed class ChartDeeds
     public const int WholeShore = 100;
 
     readonly Chart chart;
-    readonly Dictionary<long, int> places;
+    readonly Dictionary<long, int> named, places = new();
     readonly Dictionary<long, int> told = new();
     readonly List<Deed> news = new();
     readonly List<long> landings = new();
@@ -17,7 +17,7 @@ public sealed class ChartDeeds
     public ChartDeeds(Chart chart)
     {
         this.chart = chart;
-        places = HomePlaces.Named(chart.worldSeed);
+        named = HomePlaces.Named(chart.worldSeed);
         foreach (var island in chart.islands.Values) told[island.key] = SidesDrawn(island);
     }
 
@@ -35,7 +35,7 @@ public sealed class ChartDeeds
 
     public int PlaceOf(long island)
     {
-        if (!places.TryGetValue(island, out int place)) places[island] = place = HomePlaces.SquareKeyOf(island);
+        if (!places.TryGetValue(island, out int place)) places[island] = place = HomePlaces.PlaceOf(chart.worldSeed, island, named);
         return place;
     }
 
