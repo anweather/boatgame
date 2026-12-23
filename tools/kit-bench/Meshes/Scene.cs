@@ -332,6 +332,12 @@ public sealed class Scene : IScene
     void Inhabited(Vector3 from, Vector2 eye, float reach)
     {
         folk = FolkLaid.Of(ask.key, ask.hour, ask.seconds, from);
+        if (folk != null && folk.things.Count > 0)
+        {
+            var brought = new KitMesh();
+            foreach (var (recipe, at, turn) in folk.things) brought.Add(recipe, at, turn);
+            built.Add(brought);
+        }
         if (folk != null || place.folk == null) return;
         var hour = ask.hour < NoonFrom ? PlaceHour.Dawn : ask.hour < NoonTo ? PlaceHour.Noon : PlaceHour.Dusk;
         People(place.folk(hour).Where(p => Vector2.Distance(new Vector2(p.at.x, p.at.z), eye) is > 2.2f and var far && far < reach));

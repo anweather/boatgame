@@ -43,6 +43,8 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
 - `--hour dawn|noon|dusk` (7.3, 12 and 19 on the clock) or an hour such as 18.6: the place's own people then. In the home village they are its real
   ones as they live by the clock (`HomeVillageAlive`, `Meshes/FolkLaid.cs`), near the eye in their near bodies with
   `BENCH_PEOPLE=unity/Assets/Boat/People/Whole`; elsewhere stand-ins at the nearest of the place's three hours (`MadePlace.folk`).
+  `BENCH_SONG=4,13.2,0` has them sing the old song (`FireSung`; from 18.6 on the clock): the lines the village has, the second of the
+  song, and the days since their singers came, who are laid too with what they brought; its lines' seconds are printed by the meshes' program.
   `--film frames,a second,from` draws the real ones moving, so many pictures from so many seconds after the hour
   (`docs/design/studies/149-villages-alive/film.mjs` joins them).
 - `--figure x,z[,up[,turn[,pose]]]`, as often as wanted, one more; the

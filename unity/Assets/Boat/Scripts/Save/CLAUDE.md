@@ -12,7 +12,7 @@ The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) a
 puts the world back from it.
 
 - **`SaveGame`**: what is saved (the fields, in the order they are written), its version
-  (`SaveGame.Version`, 38), the raft's building (`SaveGame.Beginning`, which
+  (`SaveGame.Version`, 39), the raft's building (`SaveGame.Beginning`, which
   `Castaway.Save` makes and `Castaway.Load` takes), the crew's places (`SaveGame.CrewPlace`), each thing's patches (`SaveGame.PatchesSaved`, found by `PatchesOf(thing)`: its name, `state` the patches' text from `PatchPack.SaveText`, and `dials` its `DialsRecord`; 22, X17), the crew's chart (`chart`, `ChartSaved`'s text; 23, H12). `Parse` reads a text: a newer
   version is refused (`Newer`), one that will not read is refused (`WillNotRead`), an older one
   is brought up to today's (missing fields at their defaults; before 7 the loom begins at the
@@ -96,6 +96,8 @@ puts the world back from it.
   it the book settled the moment "Passed" at the first step after a load), and `rogues`, the rogue waves running in the
   water (`Meteors.Running`'s text, as a friend who joins hears it; through `FreakWaves.Running` and `RaiseAgain`, since
   the menu may not name the meteors); an older save's are none, its waiting wave passes. `FreakWaveSavedTests`.
+- **The old song (`-song-in-pieces`, version 39):** `song`, `SongStory.Text`, through `World/SongKept`. Empty without the switch, and then no line of
+  the save's text at all (`SaveGame.WithNoSong`), so a crew with none of it has the save it had before.
 - **What the villagers have said (#1567, version 36):** `spoken`, the text of the village's `SpokenBook` (its own version, 1; `../Talk/`): which lines
   were said and when, on how many days each person was talked to, what the crew has done as they know it. Written and read through
   `World/WordsKept`, since the menu may not name the talk; an older save's is empty (`SpokenKept`). `OwnWordsTests.TheBookIsKeptByTheSaveAsText`.

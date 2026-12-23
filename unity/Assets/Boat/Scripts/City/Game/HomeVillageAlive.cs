@@ -124,7 +124,7 @@ public sealed class HomeVillageAlive : LiveVillage
         return post;
     }
 
-    static void Rained(HomeVillagePlan plan, CityCrowd crowd, LivePerson one, Vector2 door, DaySky sky, float hour)
+    public static void Rained(HomeVillagePlan plan, CityCrowd crowd, LivePerson one, Vector2 door, DaySky sky, float hour)
     {
         bool Wet(int h) => h >= 0 && h < 24 && sky.signs[h] is TalkSign.Rain or TalkSign.Storm;
         for (int from = 0; from < 24; from++)
@@ -179,7 +179,7 @@ public sealed class HomeVillageAlive : LiveVillage
         return cut;
     }
 
-    static LiveStay Way(HomeVillagePlan plan, IReadOnlyList<Vector2> way, float from, float pace)
+    public static LiveStay Way(HomeVillagePlan plan, IReadOnlyList<Vector2> way, float from, float pace)
     {
         var (path, along) = Laid(plan, way);
         return new LiveStay { from = from, to = from + Mathf.Max(0.5f, along[along.Length - 1] / pace), path = path, along = along };

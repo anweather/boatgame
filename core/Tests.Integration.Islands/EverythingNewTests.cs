@@ -99,6 +99,22 @@ public class EverythingNewTests
     }
 
     [Test]
+    public void WhoComesHomeWithTheSongStandsInNoTreeOfTheHomePlanted([Values(1, 5)] int seed)
+    {
+        var home = Raised(IslandPlan.Home(seed));
+        var people = Path.Combine(Folder(), "..", "..", "Boat", "People");
+        string Read(string name) => File.ReadAllText(Path.Combine(people, name));
+        var alive = HomeVillageAlive.Of(home.plan, new PeopleRows(Read("people.txt"), Read("parts.txt")), PersonFrame.Read(Read("bodies.txt")), 3);
+        var stems = home.Of<IslandPlantsStep.Made>().planting.pieces.Where(p => p.stem > 0f).Select(p => (p.Local, p.stem, what: p.kind.ToString())).ToList();
+        stems.AddRange(home.Of<PalmsStep.Made>().palms.Select(p => (p.Foot, 0.25f, "palm")));
+        foreach (var kinds in new[] { new[] { "stilt", "hulks", "cone", "giant" }, new[] { "cliff", "grid", "chalk", "caps" }, new[] { "bone" } })
+            foreach (var g in HomeGuests.Places(alive, kinds))
+                foreach (var (at, round) in new[] { (g.fire, 0.3f), (g.work, 0.35f), (g.thing, 0.5f) })
+                    foreach (var (foot, stem, what) in stems)
+                        Assert.Greater((home.plan.centre + foot - at).magnitude, stem + round, $"world {seed}: {g.kind} and a {what} at {foot}");
+    }
+
+    [Test]
     public void ACoconutLiesUnderAPalmThatStillStandsAndTheCaysAreOnDryLand()
     {
         var home = Raised(IslandPlan.Home(1));

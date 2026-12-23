@@ -115,6 +115,7 @@ public partial class PauseMenu
         if (save.RoguesKept) FreakWaves.RaiseAgain(save.rogues);
         WordsKept.Loaded = save.spoken;
         AsksKept.Loaded = save.asks;
+        SongKept.Loaded = save.song;
         ChafedSheets.Load(save.chafedLines);
         if (!IceBreaks.Read(save.IceKept ? save.ice : "")) Debug.Log("SAVE the broken ice would not read: none kept");
         else if (save.IceKept && save.ice.Length > 0) Debug.Log($"SAVE the broken ice read: {IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered");

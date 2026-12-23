@@ -5,7 +5,7 @@ using UnityEngine;
 [System.Serializable]
 public class SaveGame
 {
-    public const int Version = 38;
+    public const int Version = 39;
     public const string Newer = "This save is from a newer Boat. Start Boat again to update.";
     public const string WillNotRead = "Your save could not be read";
     public const string NothingSaved = "Nothing saved yet.";
@@ -98,6 +98,7 @@ public class SaveGame
     public string spoken = "";
     public string shipStory = "";
     public string asks = "";
+    public string song = "";
 
     [System.Serializable]
     public class Beginning
@@ -256,6 +257,7 @@ public class SaveGame
         spoken ??= "";
         shipStory ??= "";
         asks ??= "";
+        song ??= "";
         foreach (var c in crew) c.boat ??= "";
         foreach (var l in loose) l.boat ??= "";
         if (version < 7) loomSince = world;
@@ -263,6 +265,8 @@ public class SaveGame
         if (version < 8) weather.AddRange(PaceRecord.NamedIn(PaceRecord.Inside(json, "pace")));
         return this;
     }
+
+    public static string WithNoSong(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"song\":\\s*\"\"", "");
 
     public static string BackupOf(string name)
     {

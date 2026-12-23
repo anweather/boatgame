@@ -214,6 +214,7 @@ public class SaveGameTests
         if (version >= 36) n.Add("spoken", SpokenLines);
         if (version >= 37) n.Add("shipStory", HerStory);
         if (version >= 38) n.Add("asks", AsksSaid);
+        if (version >= 39) n.Add("song", TheSong);
         return Text(n);
     }
 
@@ -366,6 +367,7 @@ public class SaveGameTests
         if (version >= 36) e.spoken = SpokenLines;
         if (version >= 37) e.shipStory = HerStory;
         if (version >= 38) e.asks = AsksSaid;
+        if (version >= 39) e.song = TheSong;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -426,6 +428,21 @@ public class SaveGameTests
         var r = new StringBuilder();
         for (int i = 0; i < 6; i++) r.Append(h[i].ToString("x2"));
         return r.ToString();
+    }
+
+    const string TheSong = "song1;2 3@17;;-1;0;0;4;1";
+
+    [Test]
+    public void TheOldSongIsKeptAndACrewWithNoneOfItHasTheSaveItHadBefore()
+    {
+        var kept = SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, song = TheSong }), Json, out _);
+        Assert.AreEqual(TheSong, kept.song);
+        StringAssert.Contains(TheSong, SaveGame.WithNoSong(Json.Write(kept)));
+        string none = Json.Write(new SaveGame { world = 5.0 }), plain = SaveGame.WithNoSong(none);
+        StringAssert.DoesNotContain("song", plain);
+        Assert.AreEqual(none.Length, plain.Length + System.Text.RegularExpressions.Regex.Match(none, ",\\s*\"song\":\\s*\"\"").Length);
+        Assert.AreEqual("", SaveGame.Parse(plain, Json, out _).song, "an older save's crew has heard nothing");
+        Assert.AreEqual(none, Json.Write(SaveGame.Parse(plain, Json, out _)));
     }
 
     [Test]

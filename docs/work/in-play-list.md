@@ -37,6 +37,8 @@ Boat.exe -all-new -aboard -start-hour 9
 | The village, 17:30 to 21:00 | raise an empty hand to somebody within 5 m, lower it; then to somebody walking | they turn, hum and say a line of their own (Sugon says no; Moralik is wrong about the weather; nothing twice in an evening), the voice clear over the surf at 2.5 m and the surf a little softer while they talk to you, the words stand by the head and are not mirrored or black; they walk on; at dusk they go home at their own pace; lamps | `-talk`, `-people`, `-slow-sun` |
 | Famer the net-mender, by day, on his stool | look | an old man, at the stool's height, his hands on the net | `-people` |
 | The same evening, looking west | stand still ten minutes | a slow sunset with no jump and no stripe; the far clouds paler than the near | `-slow-sun`, `-all-looks` |
+| The village's fire, the first evening, 18:36 to 19:57, dry, eight people there | stand within 90 m and wait; the next evening walk off in the middle | they stop chatting, turn to the fire and sing one line, about the sail; then nobody sings for the length of the next, heads go down, and old Neth looks up at you. Half a minute in all, once an evening; walk off and it breaks off. The log says `SONG` | `-song-in-pieces` |
+| The quay of a city with a line, 17:30 to 19:00: `-all-new -town <one of the five in the log's line SONG the five cities> -town-start -start-hour 17.3` | follow the singing, stay for the line, carry the bundle aboard, sail home; at home `-song-in-pieces 34`, then `1234` | the singer sits on the quay's ground by the berth; they walk after their bundle; a next city is named by the sun and the days; at home they sing it alone the first night; their hens, bees or bell stand in no wall, tree or water | `-song-in-pieces` with `-town-hands`, `-home-planted` |
 | Half way from home to the near isle, by day, on the raft | sail straight; look round every half minute; when a tuft stands up off the sea, hold your course | a spout far off, then nearer; a back beside you, an eye that turns to look; she goes under and the raft lifts a hand's breadth; the tail; smooth water after. No hole or line in the sea round her; two players see the same whale | `-whales` |
 | The near isle, 7.4 km from home at 335 degrees, noon | sail in by the marks: the fish kept under the wooden tern; the gap at -3009, 6753, heading 335 | the isle's shape from 12 km; any jump at 2 km; the fish readable at 800 m; a calm lagoon; Maru walks down to meet you; tie to a landing post, walk into every home | `-near-isle` |
 | Its fire, 19:00 to 21:00 | stand by it | all twelve round it, lamps, one flame and not two; they come home by the slow sun's hours as home's people do. They do not talk: a raised hand gets nothing here | `-near-isle`, `-slow-sun` |
@@ -82,6 +84,7 @@ Read the cost lines with the debug panel open, at each place, with `-all-new` an
 | `IslandPlantsStep.Stand`, `.Trunks` | coming in to the green downs, 69,000 things | one long frame at most |
 | the whale's lines (`Whales`), and frames a second with her under the raft | half way across | 0.5 ms; as without her |
 | `AshoreAnimals.Put`, `.Ask`, `.Update` | the thorn scrub, all its animals in sight | 1 ms |
+| `SongInPlay.Update` | the village's fire while they sing; a quay at dusk | 0.5 ms |
 | the start, from the click to the first frame | with and without `-all-new`, and `-all-new -not broken-cliffs` | say all three |
 
 The start is where it costs most. Worked out without Unity on a busy four-core cloud machine, on the worker threads, develop's beside it:
@@ -109,8 +112,9 @@ frames. One piece of work can still be longer than that by itself. If islands co
 2. The joiner sees the same ship: her name, her keepsakes, her sail; and the same trees and stones underfoot at the jungle's cliffs.
 3. Two boats an hour apart, each with the chart: two lines, a picture at each end.
 4. The voice: the one talked to hears the surf go softer, the other does not.
-5. Save with two, load with two. The save is version 38 (36 keeps what the villagers have said, 37 the ship's story, 38 the asks, the coins and what is earned): an older Boat refuses it.
-6. One takes a slip, the other lays the nuts, either is paid; both close a hand on the stall at once, ten times: ten sales. A purse is one player's.
+5. Save with two, load with two. The save is version 39 (36 keeps what the villagers have said, 37 the ship's story, 38 the asks, the coins and what is earned, 39 the old song: who has been heard and who came home): an older Boat refuses it.
+6. At the fire and on a quay: the same words, the same bowed heads, at the same second. Load with the guest's bundle ashore, in a hand, aboard, and in the middle of the song.
+7. One takes a slip, the other lays the nuts, either is paid; both close a hand on the stall at once, ten times: ten sales. A purse is one player's.
 
 ## Coins (`-trade`, in `-all-new`; with it the raft begins bare and earns its steps)
 
@@ -118,6 +122,8 @@ The board, the stall and the first coin: the list step by step is in `docs/desig
 
 ## In the branch, but nothing to look at yet
 
+- The great storm's hour (`-song-in-pieces`): once a crew has the lines that say where to sail and has stood at the Evening Door, or has the whole song and has been home with it, the storm is given to the
+  weather that night. No round of two hours gets there. The village's ruin and the last voyage are rules only: after that storm the village stands as it was.
 - The beach fire, the voice along a deck, the passage hurried from ashore (`-beach-fire`, `-deck-voice`, `-hurry-ashore`): rules only.
 - The clothes of the nine cities' people (78 outfits): in the files, worn by nobody yet. The near isle's twelve have lines written, and no talk yet.
 - The three switches above are not in `-all-new`, so its line in the log does not claim them.

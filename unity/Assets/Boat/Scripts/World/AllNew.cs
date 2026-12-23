@@ -30,6 +30,7 @@ public static class AllNew
         new("whales", "a whale met half way across"),
         new("town-nights", "each great city's own night from the sea"),
         new("town-hands", "what hands can do in a town (a town is asked for with -town)"),
+        new("song-in-pieces", "the old song, kept by people in five cities, and the fire that falls silent"),
     };
 
     static bool Typed(string[] args, string flag) => Array.IndexOf(args, flag) >= 0;
