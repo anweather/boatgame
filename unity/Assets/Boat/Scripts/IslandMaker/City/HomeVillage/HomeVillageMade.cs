@@ -15,7 +15,7 @@ public static class HomeVillageMade
 
     public static readonly MadePlace[] Places =
     {
-        new(Key, () => Settlement(Plan), () => ground, new PlaceKit(HomeVillageKit.Kinds, HomeVillageKit.Make, Said, b => new[] { b.household.name })) { ready = () => ground != null, people = () => Plan.huts.Sum(h => h.household.People), folk = Folk, glows = new PlaceGlow[] { new(CityLooks.HomeFlameLow, 1.15f, burns: true), new(CityLooks.HomeFlameHigh, 0.95f, burns: true) } },
+        new(Key, () => Settlement(Plan), () => ground, new PlaceKit(HomeVillageKit.Kinds, HomeVillageKit.Make, Said, b => new[] { b.household.name })) { trodden = () => HomeVillageTrodden.Of(Plan), ready = () => ground != null, people = () => Plan.huts.Sum(h => h.household.People), folk = Folk, glows = new PlaceGlow[] { new(CityLooks.HomeFlameLow, 1.15f, burns: true), new(CityLooks.HomeFlameHigh, 0.95f, burns: true) } },
     };
 
     public static HomeVillagePlan Plan => plan ??= from?.Invoke() ?? throw new InvalidOperationException("the home village has been handed no plan: HomeIslandGround.Fill first");

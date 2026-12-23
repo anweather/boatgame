@@ -99,6 +99,7 @@ public sealed class MadePlace
     public PlaceColumn? column;
     public PlaceShip? ship;
     public float groundFine = 120f;
+    public Func<TroddenSite> trodden;
     public int sightMost = TownLight.SightMost;
     public bool sheer;
     public Func<float, float> swell;

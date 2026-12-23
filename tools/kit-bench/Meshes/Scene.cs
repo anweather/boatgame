@@ -62,7 +62,7 @@ public sealed class Scene : IScene
         public PlaceHour? hour;
         public string[] rooms = Array.Empty<string>();
         public float cut = float.NaN, rock, time = float.NaN;
-        public bool water = true, hovers, thin;
+        public bool water = true, hovers, thin, trodden;
         public readonly List<PlacePerson> figures = new();
     }
 
@@ -293,6 +293,7 @@ public sealed class Scene : IScene
         foreach (var (r, h, corner, turn) in made) Lit(r, corner, turn, h.mirrored);
         foreach (var (recipe, corner, turn) in plan.pieces) Lit(recipe, corner, Quaternion.Euler(0f, turn, 0f), false);
         if (place.ship is { } ship) Shipped(ship);
+        if (ask.trodden && !within) Trodden(eye);
         Ground(eye, (at - eye).normalized, within ? 3 : 5);
         if (!within || ask.water) Water(eye);
         Scattered(eye, within ? 80f : 1500f);
@@ -485,6 +486,27 @@ public sealed class Scene : IScene
         return Skin($"{what} {r} {g} {b}", paint, new Color(r / (Shades * 2f), g / (Shades * 2f), b / (Shades * 2f)), smoothness, twoSided);
     }
 
+    public TroddenMap trodden;
+    public bool Gleams => ground.Palette.wet.g <= ground.Palette.wet.r;
+    public TestPalette Colours => ground.Palette;
+
+    void Trodden(Vector2 eye)
+    {
+        var site = place.trodden?.Invoke() ?? TroddenPlaces.Of(plan, ground is ISettlementGround g ? g.Weather : new Vector2(0f, 1f), Mathf.RoundToInt(plan.buildings.Count > 0 ? plan.buildings[0].at.x * 31f : 1f));
+        trodden = TroddenMap.Of(site);
+        var p = ground.Palette;
+        var bits = TroddenBits.Of(site, trodden, new TroddenColours { stone = TroddenColours.Stone(p.shingle, p.earth), earth = p.earth, leaf = p.lush, dry = p.dry }, TroddenPlaces.Closed(plan, at => ground.Height(at.x, at.y), ground.Water));
+        int triangles = 0, tiles = 0;
+        foreach (var t in TroddenShapes.Tiles(bits, at => ground.Height(at.x, at.y)))
+        {
+            if (Vector2.Distance(t.middle, eye) > TroddenShapes.SeenTo) continue;
+            tiles++;
+            triangles += t.tris.Count / 3;
+            for (int i = 0; i < t.verts.Count; i += 3) Shade("bit", "", t.colours[i], 0.12f, true).Face(t.verts[i], t.verts[i + 1], t.verts[i + 2], t.normals[i], t.normals[i + 1], t.normals[i + 2]);
+        }
+        Console.WriteLine($"trodden: map {trodden.wide} x {trodden.deep} at {trodden.texel:0.000} m, {bits.all.Count} bits in the place, {triangles} triangles in {tiles} tiles within {TroddenShapes.SeenTo} m");
+    }
+
     bool Flats(float x, float z) => ground.Palette.wet.g <= ground.Palette.wet.r && ground.Height(x, z) < ground.Water + 0.7f;
 
     GroundPainting Painting(string name, Vector2 eye, Vector2 way, float from, float to, int size)
@@ -502,7 +524,7 @@ public sealed class Scene : IScene
                 p.pixels[j * size + i] = bed;
                 if (d < from - 3f * step || d > to + 3f * step || d > 6f && way != Vector2.zero && Vector2.Dot(off, way) < 0.1f * d || x > ground.Size || z > ground.Size || ground.Height(x, z) < ground.Water - 1.5f) continue;
                 var c = ground.Palette.Of(TestGrounds.LookAt(ground, x, z));
-                float grain = 1f + 0.07f * TestGround.Noise(x / 3f, z / 3f, 9101) + 0.07f * TestGround.Noise(x / 0.35f, z / 0.35f, 9102) + (Flats(x, z) ? 0.015f : 0.05f) * TestGround.Noise(x / 0.09f, z / 0.09f, 9104);
+                float grain = trodden != null ? 1f : 1f + 0.07f * TestGround.Noise(x / 3f, z / 3f, 9101) + 0.07f * TestGround.Noise(x / 0.35f, z / 0.35f, 9102) + (Flats(x, z) ? 0.015f : 0.05f) * TestGround.Noise(x / 0.09f, z / 0.09f, 9104);
                 p.pixels[j * size + i] = new Color(c.r * grain, c.g * grain, c.b * grain);
             }
         });
@@ -552,14 +574,13 @@ public sealed class Scene : IScene
                 float dx = heights[Mathf.Min(a + 1, heights.GetLength(0) - 1), b] - heights[a - 1, b], dz = heights[a, Mathf.Min(b + 1, heights.GetLength(1) - 1)] - heights[a, b - 1];
                 return new Vector3(-dx, 2f * step, -dz).normalized;
             }
-            Plain dry = Skin($"ground {ring}", "Earth", Color.white, 0.05f), gleaming = Skin($"wet ground {ring}", "Earth", Color.white, 0.62f);
-            dry.painted = gleaming.painted = Painting($"ground{ring}", eye, way, from, to, size);
+            Plain dry = Skin($"ground {ring}", "Earth", Color.white, 0.05f);
+            dry.painted = Painting($"ground{ring}", eye, way, from, to, size);
             for (int i = i0; i <= i1; i++)
                 for (int j = j0; j <= j1; j++)
                 {
                     if (!Laid(i, j)) continue;
-                    bool gleams = ground.Palette.wet.g <= ground.Palette.wet.r && Mathf.Max(Mathf.Max(heights[i - i0 + 1, j - j0 + 1], heights[i - i0 + 2, j - j0 + 1]), Mathf.Max(heights[i - i0 + 1, j - j0 + 2], heights[i - i0 + 2, j - j0 + 2])) < ground.Water + 0.32f + 0.2f * TestGround.Noise(i * step / 2.5f, j * step / 2.5f, 9111);
-                    var s = gleams ? gleaming : Steep(i, j) ? Cliff(i, j, step) : dry;
+                    var s = Steep(i, j) ? Cliff(i, j, step) : dry;
                     s.Face(P(i, j), P(i + 1, j), P(i + 1, j + 1), N(i, j), N(i + 1, j), N(i + 1, j + 1));
                     s.Face(P(i, j), P(i + 1, j + 1), P(i, j + 1), N(i, j), N(i + 1, j + 1), N(i, j + 1));
                 }
@@ -824,6 +845,7 @@ public sealed class Scene : IScene
         var palette = ground.Palette;
         foreach (var b in TestGroundBlades.Around(eye, BladesTo))
         {
+            if (trodden != null && trodden.At(new Vector2(b.foot.x, b.foot.z)).r > 0.3f + 0.3f * TestGround.Hash(Mathf.RoundToInt(b.foot.x * 47f), Mathf.RoundToInt(b.foot.z * 47f), 9403)) continue;
             float a = b.turn * Mathf.Deg2Rad;
             Vector3 side = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)), lean = new Vector3(-side.z, 0f, side.x) * (b.high * b.lean);
             var c = Color.Lerp(palette.dry, palette.lush, b.lush);
