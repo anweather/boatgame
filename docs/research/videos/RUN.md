@@ -26,7 +26,8 @@ worktree, `C:/Users/Andrew/Development/boatgame-research`, on
    one.
 6. **Write the note** at `notes/<theme>-<yyyy-mm-dd>-<short-name>.md`:
    - the title, the link, the channel, its numbers (views, likes, length, date), and why
-     it was picked;
+     it was picked, then `- **Tags:** <id>, <id>`: the tags of `../ontology.json` the note
+     talks of (add one to its area, saying so in the note, if nothing names the thing);
    - what it teaches, in plain words, a short paragraph a technique, with timestamps;
    - against ours: a line each **Ahead**, **Level**, **Behind** or **Not for us**, saying why;
    - the experiments it proposes (step 7), by their issue numbers.
@@ -36,14 +37,19 @@ worktree, `C:/Users/Andrew/Development/boatgame-research`, on
    (make the theme's label if it is missing: `gh label create <theme> --color c5def5`),
    where the body says: the question; what to build, small; how to see the answer (a
    picture against a photo or a reference frame, a measure, a play); the cost (S or M);
-   the video and the note it came from. Don't file one that repeats an open
+   the video and the note it came from, and a `Tags:` line of one to three tag ids (the
+   curator copies them to the board: `node tools/work/experiments.mjs tag <issue> <ids>`). Don't file one that repeats an open
    experiment; add a comment to that one instead, naming the new video.
-8. **Leave the commit to the curator.** Runs may overlap, so a run never runs git: it
-   writes its note (a file no other run touches) and any `ONTOLOGY.md` row, and the
+8. **Re-judge the tags the video touched** in `../ontology.json`: for each, its level (0 to 4,
+   `ONTOLOGY.md`), its line of why, its evidence (add the note and the experiments) and
+   `checked` (`read` once a note compared it). Change only those tags; then
+   `node --test tools/work/ontology.test.mjs` must pass.
+9. **Leave the commit to the curator.** Runs may overlap, so a run never runs git: it
+   writes its note (a file no other run touches), any `ONTOLOGY.md` row and its tags' rows, and the
    curator commits the notes as the runs report. The curator's prompt may name the
    theme; then take that one instead of step 2's pick.
-9. **Report** in a few lines: the theme, the video and its numbers, ahead and behind in
-   a line each, and the experiments filed.
+10. **Report** in a few lines: the theme, the video and its numbers, ahead and behind in
+   a line each, the experiments filed with their tags, and each tag whose level changed.
 
 Keep it cheap: one run is one video. Don't open the Editor or Unity, and don't touch
 `C:/Users/Andrew/Development/boatgame`. Never put the user's name or email in a search
