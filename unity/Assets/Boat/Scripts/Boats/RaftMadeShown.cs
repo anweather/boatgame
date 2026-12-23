@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The raft made a home, drawn over the game's own raft in play (#1656) behind -raft-made: every step at once, or as many as a script asks (Redraw), to be looked at; what a crew has earned is not kept yet. Never compiled in Unity by its maker.
+// The raft made a home, drawn over the game's own raft in play (#1656) behind -raft-made: every step at once, or as many as a script asks (Redraw), to be looked at. The cargo rack and the shelter are there only once the crew has bought them (Bought, filled from the crew's one book, CrewBookInPlay), and Follow lays her again when they have; the other steps are not kept yet and are all shown.
 public static class RaftMadeShown
 {
     const float DaysShown = 14f;
@@ -9,6 +9,11 @@ public static class RaftMadeShown
     const string Name = "Raft made";
 
     static int stepsShown = RaftSteps.All.Length;
+    static bool scripted;
+
+    public static System.Func<RaftStep, bool> Bought;
+
+    public static readonly RaftStep[] FromTheStall = { RaftStep.CargoRack, RaftStep.Shelter };
 
     static RaftDressed Dressed
     {
@@ -16,8 +21,24 @@ public static class RaftMadeShown
         {
             var d = RaftDressed.After(stepsShown, DaysShown);
             d.mark = SunOverAWave;
+            if (!scripted) d.steps.ExceptWith(NotBought());
             return d;
         }
+    }
+
+    static List<RaftStep> NotBought()
+    {
+        var not = new List<RaftStep>();
+        foreach (var step in FromTheStall)
+            if (Bought == null || !Bought(step)) not.Add(step);
+        return not;
+    }
+
+    static int KeyOf(RaftDressed d)
+    {
+        int key = 0;
+        foreach (var step in d.steps) key |= 1 << (int)step;
+        return key;
     }
 
     static readonly int CullId = Shader.PropertyToID("_Cull");
@@ -43,15 +64,32 @@ public static class RaftMadeShown
     }
 
     static List<(string id, Mesh mesh)> laid = new();
-    static int laidSteps = -1;
+    static int laidAs = -1, aheadAs = -1;
     static System.Threading.Tasks.Task<RaftSkins> ahead;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Ahead()
     {
         if (!RaftSteps.On) return;
-        var dressed = Dressed;
+        MakeAhead(Dressed);
+    }
+
+    static void MakeAhead(RaftDressed dressed)
+    {
+        aheadAs = KeyOf(dressed);
         ahead = LowWork.Run(() => Dressing(dressed));
+    }
+
+    public static void Follow()
+    {
+        if (!RaftSteps.On || laidAs < 0) return;
+        var dressed = Dressed;
+        int asked = KeyOf(dressed);
+        if (asked == laidAs) return;
+        if (asked != aheadAs) MakeAhead(dressed);
+        else if (ahead.IsCompleted)
+            foreach (var b in Every<Boat>.All)
+                if (b != null && Dresses(b.design)) DrawAgain(b);
     }
 
     static RaftSkins Dressing(RaftDressed dressed)
@@ -63,10 +101,11 @@ public static class RaftMadeShown
 
     static List<(string id, Mesh mesh)> Laid(RaftDressed dressed)
     {
-        if (laidSteps == stepsShown && laid.Count > 0 && laid[0].mesh != null) return laid;
+        int asked = KeyOf(dressed);
+        if (laidAs == asked && laid.Count > 0 && laid[0].mesh != null) return laid;
         laid = new List<(string id, Mesh mesh)>();
-        laidSteps = stepsShown;
-        var skins = ahead != null && stepsShown == RaftSteps.All.Length ? ahead.Result : Dressing(dressed);
+        laidAs = asked;
+        var skins = ahead != null && aheadAs == asked ? ahead.Result : Dressing(dressed);
         foreach (var (id, piece) in skins.skins)
         {
             if (piece.triangles.Count == 0) continue;
@@ -84,6 +123,12 @@ public static class RaftMadeShown
     public static void Redraw(Boat boat, int steps)
     {
         stepsShown = steps;
+        scripted = true;
+        DrawAgain(boat);
+    }
+
+    static void DrawAgain(Boat boat)
+    {
         foreach (var t in boat.GetComponentsInChildren<Transform>(true))
         {
             if (t.name != Name) continue;

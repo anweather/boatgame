@@ -244,6 +244,15 @@ public sealed class Shipyard
         if (count > 0) kit.Take(good, count);
     }
 
+    public bool PaidByHand(double now)
+    {
+        if (!offer.Offers(YardWork.Order) || Left == 0) return false;
+        paidAt.Add(now);
+        return true;
+    }
+
+    public void EmptiedByHand() => paidAt.Clear();
+
     void Begin(double now)
     {
         while (Left > 0) paidAt.Add(now);

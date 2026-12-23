@@ -18,7 +18,7 @@ function swapped(text, from, to, what) {
 
 export function countedMarch(skyCommon) {
   const march = swapped(skyCommon, /(\[loop\] for \(int i = 0; i < [^;]+; i\+\+\)\s*\{)(?=\s*if \(!inFarBand)/, '$1 BenchSteps++;', "the clouds' march");
-  return swapped(march, /float dens = Density\(p, t, local, storm\);/, 'BenchLooks++; $&', "the march's look at the cloud");
+  return swapped(march, /\[branch\] if \(!above\) met = Density\(at, /, 'if (onRay) BenchLooks++; $&', "the march's look at the cloud");
 }
 
 export function countedTrace(pass) {
@@ -28,6 +28,21 @@ export function countedTrace(pass) {
 }
 
 export const skyLooks = ['cloud-fluff', 'cloud-gold', 'cloud-rim', 'cloud-sea', 'cirrus-combed', 'sunset-blue', 'afterglow', 'moon-silver', 'fog-drifts'], seaLooks = ['sea-blue', 'foam-torn', 'sea-glow'], duskAlone = 'slow-sun';
+
+export function skyParts(skyPartsCs) {
+  const number = (name) => Number(new RegExp(`\\b${name} = ([\\d.]+)f[,;]`).exec(skyPartsCs)?.[1] ?? NaN);
+  const from = -Math.sin((number('RaysFromUnder') * Math.PI) / 180), till = Math.sin((number('RaysTillOver') * Math.PI) / 180);
+  if (!(from < till)) throw new Error('SkyParts.cs no longer holds RaysFromUnder and RaysTillOver');
+  return (globals) => ({ rays: (globals._SunDisc?.[0] ?? 0) > 0.5 && globals._SunDirection[1] > from && globals._SunDirection[1] < till, flash: (globals._FlashColor?.[0] ?? 0) > 0 });
+}
+
+export const partsName = (program, { rays, flash }) => `${program}${rays ? '-rays' : ''}${flash ? '-flash' : ''}`;
+
+export const seaKeyword = (blue, torn, glow, silver, beach = 0, steady = 0) => {
+  if (beach > 0 || steady > 0) return 'SEA_ALL';
+  const asked = [[blue, 'SEA_BLUE'], [torn, 'SEA_TORN'], [glow, 'SEA_GLOW'], [silver, 'SEA_SILVER']].filter(([much]) => much > 0);
+  return asked.length > 1 ? 'SEA_ALL' : asked[0]?.[1] ?? '';
+};
 
 export function looksOf(text) {
   const asked = text.split(',').filter(Boolean).flatMap((l) => (l === 'all' ? [...skyLooks, ...seaLooks] : [l])), strange = asked.filter((l) => ![...skyLooks, ...seaLooks, duskAlone].includes(l));
@@ -69,7 +84,14 @@ export function horizonRow(pitch, fov) {
   return 0.5 + Math.tan(rad(pitch)) / (2 * Math.tan(rad(fov) / 2));
 }
 
-const sizes = { float: 1, vec2: 2, vec3: 3, vec4: 4, mat4: 16, int: 1, uint: 1 };
+const sizes = { float: 1, vec2: 2, vec3: 3, vec4: 4, mat4: 16, int: 1, uint: 1, float16_t: 1, f16vec2: 2, f16vec3: 3, f16vec4: 4 };
+
+export function toHalf(x) {
+  const sign = x < 0 || Object.is(x, -0) ? 0x8000 : 0, size = Math.min(Math.abs(x), 65504);
+  if (size < 2 ** -24) return sign;
+  const e = Math.max(Math.floor(Math.log2(size)), -14), whole = Math.round(size / 2 ** (e - 10));
+  return sign + (e + 14) * 1024 + whole;
+}
 
 export function uniformBlock(reflect, globals) {
   const ubo = reflect.ubos?.[0];
@@ -94,8 +116,9 @@ export function uniformBlock(reflect, globals) {
       for (let c = 0; c < each; c++) {
         const x = values[i * each + c];
         if (x === undefined) continue;
-        const at = m.offset + i * stride + c * 4;
+        const narrow = m.type.includes('16'), at = m.offset + i * stride + c * (narrow ? 2 : 4);
         if (m.type === 'int' || m.type === 'uint') bytes.writeInt32LE(x, at);
+        else if (narrow) bytes.writeUInt16LE(toHalf(x), at);
         else bytes.writeFloatLE(x, at);
       }
   }

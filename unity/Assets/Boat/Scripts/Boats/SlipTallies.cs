@@ -27,6 +27,22 @@ public static class SlipTallies
         w.Spar(CityLooks.ShipOakDark, at + new Vector3(0.12f, 0.02f, 0f), at + new Vector3(0.26f, 0.035f, 0f), 0.03f, 0.034f, 6);
     }
 
+    public static void Coins(ShipWright w, int gold, int silver, int bronze)
+    {
+        int stack = 0;
+        void Stacks(string look, int count, float wide)
+        {
+            for (; count > 0; count -= 10, stack++)
+            {
+                var at = CoinsAt + new Vector3(0.045f * (stack % 4), 0f, -0.05f * (stack / 4));
+                for (int k = 0; k < Mathf.Min(10, count); k++) w.Spar(look, at + new Vector3(0.002f * (k % 3 - 1), 0.0045f * k, 0f), at + new Vector3(0.002f * (k % 3 - 1), 0.0045f * k + 0.004f, 0f), wide, wide, 10);
+            }
+        }
+        Stacks(CityLooks.Gilding, gold, 0.038f);
+        Stacks(CityLooks.ScalePearl, silver, 0.034f);
+        Stacks(CityLooks.Bronze, bronze, 0.03f);
+    }
+
     static void Tally(ShipWright w, Vector3 at, int k, (int gold, int silver, int timber, int resin, int sails) price, float cut)
     {
         const string ash = CityLooks.ShipOakPale, white = CityLooks.ShipCream, dark = CityLooks.Soot;

@@ -3,7 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
-import { camera, cameraPush, capOnScreen, horizonRow, linearToRgb, looksOf, passProgram, png, seaLooks, skyLooks, srgb, toneNumbers, uniformBlock } from './lib.mjs';
+import { camera, cameraPush, capOnScreen, countedMarch, countedTrace, horizonRow, linearToRgb, looksOf, partsName, passProgram, png, seaKeyword, seaLooks, skyLooks, skyParts, srgb, toHalf, toneNumbers, uniformBlock } from './lib.mjs';
+import { variantsOf } from './cost.mjs';
+import { halved, within } from './halves.mjs';
 import { dumpCode } from './dumper/dump.mjs';
 import { wayMoved } from './bench.mjs';
 
@@ -24,6 +26,14 @@ test('a pass of the cloud pass gets the shader\'s shared HLSLINCLUDE before its 
   assert.equal(resolve.fragment, 'Resolve');
   for (const p of [trace, resolve]) assert.ok(p.text.indexOf('#include "SkyCommon.hlsl"') < p.text.indexOf(p.fragment === 'Trace' ? 'Traced Trace(' : 'Resolved Resolve('));
   assert.throws(() => passProgram(text, 99), /HLSL programs/);
+});
+
+test('the counters find the march, its look at the cloud and the trace in the shaders as they are, and the half-width try its light', () => {
+  const text = readFileSync(new URL('SkyCommon.hlsl', shaders), 'utf8'), march = countedMarch(text);
+  assert.match(march, /i\+\+\)\s*\{ BenchSteps\+\+;/);
+  assert.match(march, /if \(onRay\) BenchLooks\+\+; \[branch\] if \(!above\) met = Density\(/);
+  assert.match(countedTrace(passProgram(readFileSync(new URL('CloudPass.shader', shaders), 'utf8'), 0).text), /float benchClouds = BenchReads - benchBefore;/);
+  assert.notEqual(within(text, '            float od = floorHere', '            castSeen = max(castSeen, cast);'), text);
 });
 
 test('the camera looks along its yaw from north and its pitch up, right and up square to it', () => {
@@ -137,4 +147,35 @@ test('against a low sun the air takes more of a cloud than of an island as far o
       if (d >= number('FarHeapAirWhole')) assert.ok(cloud(d) >= 1 - seen(d), `${d} m`);
     }
   }
+});
+
+test('the bench draws with the parts of the sky the game would have in, by SkyParts.cs\' own numbers', () => {
+  const parts = skyParts(readFileSync(new URL('../SkyParts.cs', shaders), 'utf8')), at = (degrees, disc = 1, flash = 0) => parts({ _SunDisc: [disc], _SunDirection: [0, Math.sin((degrees * Math.PI) / 180), 0], _FlashColor: [flash, 0, 0, 0] });
+  assert.deepEqual(at(60), { rays: false, flash: false });
+  assert.deepEqual(at(21), { rays: true, flash: false });
+  assert.deepEqual(at(-7, 1, 2), { rays: true, flash: true });
+  assert.deepEqual(at(-9), { rays: false, flash: false });
+  assert.deepEqual(at(5, 0), { rays: false, flash: false });
+  assert.equal(partsName('trace', at(5, 1, 1)), 'trace-rays-flash');
+});
+
+test('the sea is drawn by the keyword the game would set', () => {
+  assert.deepEqual([seaKeyword(0, 0, 0, 0), seaKeyword(0, 1, 0, 0), seaKeyword(1, 0, 0, 1)], ['', 'SEA_TORN', 'SEA_ALL']);
+});
+
+test('a pass is compiled once for each mix of its keyword lines, the shared ones among them', () => {
+  const sets = variantsOf('HLSLINCLUDE\n#pragma multi_compile _ A\nENDHLSL HLSLPROGRAM\n#pragma multi_compile_fragment _ B C\nENDHLSL HLSLPROGRAM\nENDHLSL');
+  assert.deepEqual(sets.map((s) => s.reduce((n, k) => n * k.length, 1)), [6, 2]);
+});
+
+test('the 16-bit trial narrows colours and shares and leaves places and distances wide', () => {
+  assert.equal(halved('float Fluff(float3 fq, float heaped, out float local)'), 'half Fluff(float3 fq, half heaped, out half local)');
+  assert.equal(halved('    float2 lean = _CloudWindDir * layer * 2500.0;'), '    float2 lean = _CloudWindDir * layer * 2500.0;');
+  assert.equal(halved('    float edge = lerp(4.0, dist, 1.0);'), '    half edge = lerp(4.0, dist, 1.0);');
+  assert.equal(halved('static const float3 Tint = float3(0.9, 0.98, 1.12);'), 'static const half3 Tint = half3(0.9, 0.98, 1.12);');
+  assert.equal(halved('static const float Span = 24000.0;'), 'static const float Span = 24000.0;');
+});
+
+test('a number is written at 16 bits as a card keeps it', () => {
+  assert.deepEqual([0, 1, -2, 0.5, 65504, 1e6, 2 ** -24, 0.1].map(toHalf), [0, 0x3c00, 0xc000, 0x3800, 0x7bff, 0x7bff, 1, 0x2e66]);
 });

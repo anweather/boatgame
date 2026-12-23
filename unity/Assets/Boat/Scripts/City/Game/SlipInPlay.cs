@@ -47,6 +47,10 @@ public sealed class SlipInPlay : MonoBehaviour
     SlipLie lie;
     Transform root, frame, shown, coming, tallies, folk, wedge;
     Bollard post;
+    Transform bench;
+    SlipPay pay;
+    CrewAsks payOf;
+    int coinsShown;
     SlipSeen seen;
     ShipDress dress, dressing;
     string wants = "", laid = "";
@@ -127,7 +131,11 @@ public sealed class SlipInPlay : MonoBehaviour
         }
         EndLaunch();
         if (root != null) Destroy(root.gameObject);
-        root = frame = shown = coming = tallies = folk = goesOn = wedge = null;
+        root = frame = shown = coming = tallies = folk = goesOn = wedge = bench = null;
+        pay?.GiveBack();
+        pay = null;
+        coinsShown = 0;
+        CrewBookInPlay.BeforeSaved = null;
         at = null;
         post = null;
         making = null;
@@ -168,7 +176,7 @@ public sealed class SlipInPlay : MonoBehaviour
 
     void Look(ShipStory story, double now)
     {
-        bool mine = !story.OnTheSlip || story.Yard == at.theme;
+        bool mine = Mine;
         if (launching == null && story.Launched && mine && now - story.LaunchedAt < SlipLaunch.Lasts) StartLaunch(story);
         if (launching != null)
         {
@@ -177,10 +185,10 @@ public sealed class SlipInPlay : MonoBehaviour
             Moments(story, default, now);
             return;
         }
-        var days = new SlipDays((mine && !story.Launched ? story : Nobodys).PaidAt, now);
+        var days = new SlipDays(mine && !story.Launched ? Paid : Nothing, now);
         bool watched = SomebodySees(frame.position);
         int more = seen.more;
-        seen.Look(SlipGrowth.StageOf(days.standing), DoneOf(days), watched, now, days.building, days.Unlaid, GreyedOf(days, now));
+        seen.Look(ShipStory.StageOf(days.standing), DoneOf(days), watched, now, days.building, days.Unlaid, GreyedOf(days, now));
         var next = SlipGrowth.Dress(story, seen);
         if (seen.more > more) PutOn(next);
         else if (goesFrom < 0f) Wants(next, false);
@@ -192,7 +200,11 @@ public sealed class SlipInPlay : MonoBehaviour
 
     static int GreyedOf(SlipDays days, double now) => days.building || days.Unlaid ? 0 : SlipGrowth.Greyed(now - days.lastWork, days.Whole);
 
-    static readonly ShipStory Nobodys = new();
+    static readonly List<double> Nothing = new();
+
+    static List<double> Paid => CrewBook.Here.Yard?.paidAt ?? Nothing;
+
+    bool Mine => at.theme == CrewBookInPlay.YardTheme;
 
     bool Forgotten(double now)
     {
@@ -204,6 +216,7 @@ public sealed class SlipInPlay : MonoBehaviour
     {
         if (story.Launched && (launching == null || launching.over)) Moor(story, false);
         Wedge(story, now);
+        Pays(story, now);
         Says(story, days);
     }
 
@@ -319,7 +332,7 @@ public sealed class SlipInPlay : MonoBehaviour
 
     void Tallies(ShipStory story)
     {
-        int paid = story.Launched || story.Yard != at.theme ? story.Launched && story.Yard == at.theme ? ShipStory.PiecesInAll : 0 : story.Paid;
+        int paid = !Mine ? 0 : story.Launched ? ShipPieces.Count : Paid.Count;
         if (paidShown < 0) paidShown = paid;
         if (paid > paidShown && cutFrom < 0f) cutFrom = GameClock.Time;
         float cutting = cutFrom < 0f ? 0f : Mathf.Clamp01((GameClock.Time - cutFrom) / SlipPayCuts);
@@ -338,6 +351,7 @@ public sealed class SlipInPlay : MonoBehaviour
         if (tallies != null) Destroy(tallies.gameObject);
         var w = new ShipWright("the tallies");
         SlipTallies.Lay(w, paidShown, cutting, Prices);
+        if (coinsShown > 0) SlipTallies.Coins(w, coinsShown / Coins.Gold, coinsShown % Coins.Gold / Coins.Silver, coinsShown % Coins.Silver);
         tallies = Put(frame, "The tallies", KitMesh.Of(w.r));
     }
 
@@ -361,6 +375,7 @@ public sealed class SlipInPlay : MonoBehaviour
         var way = new SlipLaunch(lie);
         var rests = root.TransformPoint(way.Last.at);
         if (!story.Launch(now, rests, root.eulerAngles.y)) return;
+        CrewBook.Here.Yard.Launch(CrewBook.Here.Yard.city, now);
         Debug.Log(string.Format(Inv, "SLIP a hand raised: she is launched at {0:0.0}, to lie at ({1:0.0}, {2:0.00}, {3:0.0})", now, rests.x, rests.y, rests.z));
         StartLaunch(story);
     }
@@ -474,7 +489,7 @@ public sealed class SlipInPlay : MonoBehaviour
     void Moor(ShipStory story, bool launched)
     {
         var ship = Ship;
-        if (ship == null || ship.remote || !Shared.Keeper || post == null || story.Yard != at.theme) return;
+        if (ship == null || ship.remote || !Shared.Keeper || post == null || !Mine) return;
         if (ship.Stowed && !spoken.Contains("laid")) OwnRafts.Instance.Lay(ship, story.RestsAt, Quaternion.Euler(0f, story.RestsTurn, 0f));
         if (!spoken.Add("laid")) return;
         if (!launched && ship.Crew.Count > 0) return;
@@ -485,10 +500,74 @@ public sealed class SlipInPlay : MonoBehaviour
         Debug.Log("SLIP she lies still, her line to the post at the slip's side");
     }
 
+    void Pays(ShipStory story, double now)
+    {
+        var asks = CrewBook.Here.Asks;
+        if (pay != null && payOf != asks)
+        {
+            pay = null;
+            coinsShown = 0;
+        }
+        bool open = Shared.Keeper && Mine && !story.Launched && asks?.yard != null && asks.yard.Left > 0 && SlipGrowth.AtWork(Hour) && (pay is { Laid: > 0 } || asks.Purse(OwnRafts.MyKey).coins > 0);
+        if (!open)
+        {
+            if (bench != null) Destroy(bench.gameObject);
+            bench = null;
+            return;
+        }
+        if (pay == null)
+        {
+            payOf = asks;
+            pay = new SlipPay(asks);
+            CrewBookInPlay.BeforeSaved = pay.GiveBack;
+        }
+        if (bench == null)
+        {
+            bench = new GameObject("The bench, a hand's coins").transform;
+            bench.SetParent(frame, false);
+            bench.localPosition = SlipTallies.CoinsAt;
+            var hand = bench.gameObject.AddComponent<WorldSwitch>();
+            hand.kind = WorldSwitch.Kind.Bench;
+            hand.At = bench.position;
+            hand.worked = Hand;
+        }
+        if (pay.Step(now) == SlipPay.Answer.Cut) Debug.Log("SLIP a piece paid for by hand, " + pay.Laid + " left on the bench");
+        CoinsLie();
+    }
+
+    void CoinsLie()
+    {
+        if (pay == null || pay.Laid == coinsShown) return;
+        coinsShown = pay.Laid;
+        tallyShown = -1f;
+    }
+
+    void Hand()
+    {
+        double now = GameClock.World;
+        string me = OwnRafts.MyKey;
+        int wanted = pay.Price - pay.Laid;
+        if (wanted <= 0 || payOf.Purse(me).coins == 0)
+        {
+            if (pay.TakeBack(me, now) > 0) Sounds.Once("Peg: knock", bench.position, 0.4f, 1.6f, 1f, 12f);
+            CoinsLie();
+            return;
+        }
+        spoken.Remove(SlipMoment.NotTheWhole.ToString());
+        spoken.Remove(SlipMoment.StandingLow.ToString());
+        switch (pay.Lay(me, wanted, now))
+        {
+            case SlipPay.Answer.NotYet: Say(SlipMoment.NotTheWhole); break;
+            case SlipPay.Answer.StandingLow: Say(SlipMoment.StandingLow); break;
+        }
+        Sounds.Once("Peg: knock", bench.position, 0.4f, 1.8f, 1f, 12f);
+        CoinsLie();
+    }
+
     void Wedge(ShipStory story, double now)
     {
         double since = now - story.LaunchedAt;
-        bool held = story.Launched && !story.Wedge && story.Yard == at.theme && since > WedgeAfter && SlipGrowth.AtWork(Hour);
+        bool held = story.Launched && !story.Wedge && Mine && since > WedgeAfter && SlipGrowth.AtWork(Hour);
         if (held == (wedge != null)) return;
         if (!held)
         {
@@ -553,8 +632,8 @@ public sealed class SlipInPlay : MonoBehaviour
         if (wedge != null) Say(SlipMoment.Wedge);
         else if (story.Launched) return;
         else if (days.Whole && seen.stage == ShipStage.SailsAndName) Say(SlipMoment.Whole);
-        else if (days.building) Say(SlipMoment.StillBuilding, story.Paid);
-        else if (story.Paid < ShipStory.PiecesInAll) Say(SlipMoment.Sticks, story.Paid, seen.greyed);
+        else if (days.building) Say(SlipMoment.StillBuilding, Paid.Count);
+        else if (Mine && Paid.Count < ShipPieces.Count) Say(SlipMoment.Sticks, Paid.Count, seen.greyed);
     }
 
     void Say(SlipMoment moment, int piece = 0, int greyed = 0)

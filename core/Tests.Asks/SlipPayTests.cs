@@ -65,4 +65,18 @@ public class SlipPayTests
         pay.GiveBack();
         Assert.AreEqual((0, all, 1), (pay.Laid, All(asks, pay), asks.yard.paidAt.Count));
     }
+
+    [Test]
+    public void SavedInTheMiddleOfAStageSheGoesOnRising()
+    {
+        var asks = Begun(3000, 0);
+        var pay = new SlipPay(asks);
+        pay.Lay(Ann, pay.Price, 10.0);
+        pay.Step(20.0);
+        double half = 20.0 + asks.yard.pieces[0].seconds * 0.5;
+        Assert.AreEqual(AsksSaved.Read.Read, AsksSaved.Parse(AsksSaved.Write(asks), 1, asks.sea, out var back, null, City));
+        SlipDays was = new(asks.yard.paidAt, half), now = new(back.yard.paidAt, half);
+        Assert.AreEqual((was.standing, was.rising, was.building), (now.standing, now.rising, now.building));
+        Assert.AreEqual(0.5f, now.rising, 0.01f);
+    }
 }

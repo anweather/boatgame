@@ -185,7 +185,6 @@ public static class Program
         Global("_WorldShape", shape.x, shape.y, shape.z, shape.w);
         Global("_CloudTop", Sky.DefaultCloudTop);
         Global("_CloudStepScale", StepScale);
-        Global("_CloudsFromPass", 0f);
         Global("_WorldSpaceCameraPos", at.x, eye, at.y);
         Global("_SkyTableEye", eye);
         Global("_SkyTableSize", 192f, 108f);

@@ -282,12 +282,10 @@ public class SlipTests
     public void HerStoryIsReadBackAndAnOldOneToo()
     {
         var s = new ShipStory();
-        for (int k = 0; k < 5; k++) Assert.IsTrue(s.PayAPiece("chalk", 1000.5 + 300 * k));
         Assert.IsTrue(s.Launch(4000.25, new Vector3(1234.5f, 2.9f, -88.25f), 214.5f));
         Assert.IsFalse(s.Launch(5000.0, Vector3.zero, 0f), "launched twice");
         var back = ShipStory.Parse(s.Text);
         Assert.AreEqual(s.Text, back.Text);
-        CollectionAssert.AreEqual(s.PaidAt, back.PaidAt);
         Assert.AreEqual((4000.25, new Vector3(1234.5f, 2.9f, -88.25f), 214.5f, false), (back.LaunchedAt, back.RestsAt, back.RestsTurn, back.Wedge));
         Assert.IsTrue(back.TakeTheWedge());
         Assert.IsFalse(back.TakeTheWedge(), "one wedge");
@@ -296,9 +294,9 @@ public class SlipTests
         back.Call("ABCDEFGHIJKL");
         Assert.Less(System.Text.Encoding.UTF8.GetByteCount(back.Text), 400, "more than is sent to the crew (NetBoat, 512 bytes)");
         var old = ShipStory.Parse("1;GREYLAG;bells;0;2;bone");
-        Assert.AreEqual((2, "bone", 2, false), (old.Paid, old.Yard, old.PaidAt.Count, old.Launched));
-        Assert.IsFalse(new ShipStory().Launch(10.0, Vector3.zero, 0f), "launched with nothing paid");
-        foreach (string bad in new[] { "2;A;;0;5;chalk;x,y;nan;1,2;1", "2;A;;0;5;chalk", "2;;;;;;;;;" }) Assert.DoesNotThrow(() => ShipStory.Parse(bad));
+        Assert.AreEqual((1, false), (old.Gifts.Count, old.Launched));
+        Assert.IsFalse(ShipStory.Parse("2;GREYLAG;bells;0").Launched, "one from before the launch");
+        foreach (string bad in new[] { "2;A;;0;x;1,2;1", "2;A;;0;nan;1,2,3,4;1", "2;A;;0;5;chalk", "2;;;;;;;;;" }) Assert.DoesNotThrow(() => ShipStory.Parse(bad));
     }
 
     [Test]

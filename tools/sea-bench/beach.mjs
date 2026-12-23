@@ -39,11 +39,9 @@ export function compileBeach({ dxc, reflect, out, here, scripts, seaShaders, ref
     reflects[name] = reflect(`${name}.frag.spv`);
   };
   const ground = passProgram(readFileSync(join(land, 'Land.shader'), 'utf8'), 0), prints = passProgram(readFileSync(join(land, 'Footprint.shader'), 'utf8'), 0);
-  const sea = passProgram(readFileSync(join(seaShaders, 'Sea.shader'), 'utf8'), 0);
   made('ground', `${ground.text}\n#define BENCH_LAND\n${hands}`, 'BenchVert', ground.fragment, ['BENCH_SHADOWS', '_SAND_PATCH'], land);
   made('soft', `${ground.text}\n#define BENCH_LAND\n${hands}`, 'BenchVert', ground.fragment, ['BENCH_SHADOWS', '_SAND_PATCH', '_SAND_OVERLAY'], land);
   made('prints', `float4 _MainLightPosition;\n${prints.text}\n#define BENCH_PRINTS\n${hands}`, 'BenchVert', 'BenchFrag', [], land);
-  made('seashore', sea.text, sea.vertex, sea.fragment, ['BENCH_SHADOWS'], seaShaders);
   const own = join(here, 'beach.hlsl');
   dxc(own, 'vs', 'BenchVert', 'grown.vert.spv', ['-D', 'BENCH_SHADOWS']);
   dxc(own, 'ps', 'BenchFrag', 'grown.frag.spv', ['-D', 'BENCH_SHADOWS']);

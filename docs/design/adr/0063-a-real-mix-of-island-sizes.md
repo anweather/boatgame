@@ -1,7 +1,7 @@
 # D63. The islands are a real mix of sizes: broad and vast islands, big city islands, archipelagos a minority (2026-12-23)
 
-**Status:** Proposed. Amends D33 (the seascapes' shares and the islands in them) and D29's C95 (how big a city's island
-is). Built in the island maker; not yet seen in the game.
+**Status:** Accepted (2026-12-23, by the user's standing rule: there are no players yet, so what changes worlds is taken). Amends D33 (the seascapes' shares and the islands in them) and D29's C95 (how big a city's island
+is). Built in the island maker and always on, with no switch; not yet seen in the game.
 
 - **The user, 2026-12-04:** "I'm surprised that the islands are so small ... a mix of bigger islands, especially the
   islands with cities on them feel like they should be bigger ... not everything should be [an] archipelago."

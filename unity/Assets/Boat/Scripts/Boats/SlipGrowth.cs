@@ -108,8 +108,6 @@ public static class SlipGrowth
         return far < AlwaysWithin || far < SeenWithin && Vector3.Angle(look, to) < SeenHalf;
     }
 
-    public static ShipStage StageOf(int standing) => (ShipStage)Mathf.Clamp(standing - 1, 0, ShipStory.PiecesInAll - 1);
-
     public static bool AtWork(float hour) => hour >= SlipFolk.From && hour < SlipFolk.WrightTo - 1f;
 
     public static bool MayLaunch(ShipStory story, bool whole, float hour) => whole && !story.Launched && AtWork(hour);

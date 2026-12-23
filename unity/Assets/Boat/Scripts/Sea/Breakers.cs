@@ -26,12 +26,12 @@ public static class Breakers
 
     public static float Jacobian(SeaWaves sea, Vector2 x0)
     {
-        float jxx = 1f, jxz = 0f, jzz = 1f;
+        float jxx = 1f, jxz = 0f, jzz = 1f, low = sea.ShelteredHere(x0);
         for (int i = 0; i < sea.drawn; i++)
         {
             var w = sea.waves[i];
             float s = Mathf.Sin(w.k * (w.dir.x * x0.x + w.dir.y * x0.y) - sea.phase[i]);
-            float fold = w.q * w.a * w.k * s;
+            float fold = w.q * (w.a * (w.tag < 0.5f ? low : 1f)) * w.k * s;
             jxx -= fold * w.dir.x * w.dir.x;
             jxz -= fold * w.dir.x * w.dir.y;
             jzz -= fold * w.dir.y * w.dir.y;
@@ -42,6 +42,7 @@ public static class Breakers
     public static Vector2 Rest(SeaWaves sea, Vector2 xz, int iterations = 3)
     {
         var x0 = xz;
+        float low = sea.ShelteredHere(xz);
         for (int n = 0; n < iterations; n++)
         {
             Vector2 d = Vector2.zero;
@@ -49,7 +50,7 @@ public static class Breakers
             {
                 var w = sea.waves[i];
                 float c = Mathf.Cos(w.k * (w.dir.x * x0.x + w.dir.y * x0.y) - sea.phase[i]);
-                d += w.dir * (w.q * w.a * c);
+                d += w.dir * (w.q * (w.a * (w.tag < 0.5f ? low : 1f)) * c);
             }
             x0 = xz - d;
         }

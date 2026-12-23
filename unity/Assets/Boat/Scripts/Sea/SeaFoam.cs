@@ -64,7 +64,7 @@ public class SeaFoam : MonoBehaviour
         if (compute == null || !SystemInfo.supportsComputeShaders) { enabled = false; return; }
         Instance = this;
         smallWaves = GetComponent<SmallWaves>();
-        torn = FoamTorn.Strength(CommandLine.Given);
+        torn = FoamTorn.Switched;
         step = compute.FindKernel(torn > 0f ? "StepTorn" : "Step");
         now = Make("Sea foam A");
         next = Make("Sea foam B");

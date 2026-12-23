@@ -75,11 +75,15 @@ export function changedSince(dir, since, kinds = ['.cs', '.shader', '.hlsl', '.c
 
 export const buildMark = (n) => `the build begun, ${n}`;
 
-export function buildSaid(logs, mark, name) {
+function saidSince(logs, mark, words) {
   let from = -1;
   logs.forEach((m, i) => { if (m.includes(mark)) from = i; });
-  return logs.slice(from + 1).filter((m) => m.includes(`${name} build`)).pop() ?? null;
+  return logs.slice(from + 1).filter((m) => m.includes(words)).pop() ?? null;
 }
+
+export const buildSaid = (logs, mark, name) => saidSince(logs, mark, `${name} build`);
+
+export const buildLooks = (logs, mark, name) => saidSince(logs, mark, `${name} looks: `)?.split('\n')[0] ?? null;
 
 export const buildWorked = (said) => typeof said === 'string' && said.includes(' build: Succeeded');
 
