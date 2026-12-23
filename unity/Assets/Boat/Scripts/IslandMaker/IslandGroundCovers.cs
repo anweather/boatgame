@@ -2,10 +2,8 @@ using UnityEngine;
 using static IslandPlantPalette;
 
 // The colours an ordinary island's ground takes in patches (#202), by the same drifts its plants stand in (PlantFields, PlantRules): hay and close turf and thin chalk on the downs, gold grass and cracked earth in the scrub, fed green and burrow earth on the bird mountain, needles and moss and heather ground on the fells; and the earth its footpath is worn to.
-public static class IslandGroundCovers
+public static partial class IslandGroundCovers
 {
-    const string ConeBiome = "cone";
-
     public static Color Cover(string biome, int seed, IslandGround look, Color colour, Vector2 p)
     {
         if (look != IslandGround.Low && look != IslandGround.Mid && look != IslandGround.High) return colour;
@@ -19,18 +17,18 @@ public static class IslandGroundCovers
             "jungle" => Patches(seed, p, colour, (JungleMoss, 0.75f), (LeafMould, 0.8f), (JungleMoss, 0.7f)),
             "mangrove" => Patches(seed, p, colour, (WetMud, 0.85f), (AlgaeMud, 0.7f), (PaleSilt, 0.5f)),
             "organ" => Patches(seed, p, colour, (CrackTurf, 0.8f), (BasaltGround, 0.8f), (Splashed, 0.35f)),
-            ConeBiome => look == IslandGround.Low ? Patches(seed, p, colour, (FernGround, 0.7f), (BlackCinder, 0.7f), (AshPale, 0.3f)) : Patches(seed, p, colour, (AshPale, 0.6f), (BlackCinder, 0.85f), (RustCinder, 0.7f)),
+            PlantFields.ConeBiome => look == IslandGround.Low ? Patches(seed, p, colour, (FernGround, 0.7f), (BlackCinder, 0.7f), (AshPale, 0.3f)) : Patches(seed, p, colour, (AshPale, 0.6f), (BlackCinder, 0.85f), (RustCinder, 0.7f)),
             "moor" => Patches(seed, p, colour, (MoorHeather, 0.7f), (MoorGrass, 0.75f), (PeatDark, 0.7f)),
-            _ => colour,
+            _ => Strange(biome, seed, look, colour, p),
         };
     }
 
     public static Color? Trodden(string biome) => biome switch
     {
         "thorn" => RedTrack,
-        ConeBiome => AshPale,
+        PlantFields.ConeBiome => AshPale,
         "jungle" => LitterGold,
-        _ => null,
+        _ => TroddenStrange(biome),
     };
 
     static float S(float from, float to, float x) => PlantFields.Step(from, to, x);

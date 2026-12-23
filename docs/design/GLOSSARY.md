@@ -67,6 +67,8 @@ and the sailing word follows once in brackets.
   flames and their light, its lamps and fires seen from the sea, the lit wisp over a smoke hole; named by the city kind's
   night. Its hours are not its own but its people's day's (`CityDay.lit`, `lightsOut`), and the two together are the
   city's **night** as drawn (`CityNight`). Every city's is `warm-windows` until its own is made.
+  A **town's own night** (#1671, `CityNights.Own`, off but for `-town-nights`) has **rows** of lights besides (`NightRow`: the
+  lamps along one kind of way, the fire on the great building), and one light no other town has.
 
 **Kit's face**
 : What a great city's kit says to the plan, the look and the people (C103, `IKit` in `Scripts/CityKinds/Faces/`): its
@@ -708,6 +710,11 @@ and the sailing word follows once in brackets.
 **Thinned** and **far block** (a town's)
 : A thing made of the building kit's parts drawn with fewer triangles by one rule for all (`KitThin`), as far as a player at that distance would
   not see it; a town's far block is the whole of it thinned to one mesh for the open sea (`TownLight`).
+
+**Painted look** and **footing** (the building kit's)
+: A look whose skin says where on a painting each of its corners lies, so one closed skin shows a ship's planks, a cask's staves or a
+  rope's strands (`KitPaintings`); past its own distance it is laid in the painting's mean colour. A town's footing is what feet and hands
+  meet of it: its shapes thinned as one stuff (`TownFooting`).
 
 **Grown skin** and **canopy** (a building kit recipe's)
 : A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals
@@ -2107,6 +2114,10 @@ and the sailing word follows once in brackets.
   trees, so a player reads that there is no way there. The **prevailing weather** is part of the ground its maker is
   handed (`ISettlementGround.Weather`, the way it comes from).
 
+**Trodden ground**, a **work**, a **bit**
+: A place's ground as what is done there leaves it (`-trodden-ground`): each well, fire, door, rack or landing is a **work** that marks the
+  ground about it through one small map; a **bit** is a loose thing lying there (a chip, a float, a black end, a tuft at a wall).
+
 **Path kit**, a **worn path** and a **trodden area**
 : The one module every worn path in the game is made with (C172, `Boat.Paths`; the user, 2026-12-10: "a path kit we can
   use on any path"). A **worn path** is handed to it as its middle line, its width along it, how worn it is, the ground
@@ -2825,6 +2836,11 @@ and the sailing word follows once in brackets.
   is those who talk together: one speaks, the others look at them. They are drawn three ways by distance: **near** a whole
   body, **baked** one cheap body with its act read from numbers, **plain** the **crowd**'s old shapes.
 
+**A city's wardrobe**, an **outfit**, its **rare colour**, **blown** (#149)
+: What the people of one great city wear: a **wardrobe** is its seven or eight **outfits** (one for a trade or an age: cut,
+  colours, hat, feet, what hangs at the belt and what is carried), in `wardrobes.json` of #149's figures. The **rare colour** is the
+  one few there wear. **Blown** is the shape of a skirt, a cape or a plume in a wind from the front, as **seated** is its shape on a seat.
+
 **Village works**
 : The ladder of six things home builds when a crew pays coins and goods into them, each after the one below (K27,
   D6, `VillageWorks`): the **smokehouse** (smoke by the dock; fresh fish smoked into salted fish), the **loom house**
@@ -3034,7 +3050,36 @@ and the sailing word follows once in brackets.
   ribs grown into a bowl, with eggs in it; the **lampbell** (pine fells), an arch of pale bells in the deepest shade; the
   **raincup** (palm isle), a leaf like a dish with rain in it; the **cloud harp** (cloud jungle), a bow strung with wet
   threads on the side the clouds come from; and the **tide lily** (mangrove maze), whose cups all open at one height, just
-  over the highest water.
+  over the highest water. On the strange kinds the unseen thing keeps a rule too: the **crusted thorn** (salt pans), white
+  flags of salt pointing to where the weather comes from; the **frost fern** (ice), growing only round a breathing hole; the
+  **lightning tree** (glass dunes), only on rises, where lightning comes down; the **ring flower** (ash garden), red where the
+  ground is hottest and violet where it is cold; the **iron beard** (lodestone red), sand in spikes that lean to the stone at
+  the top; **air kelp** (whalefall), standing only where a whale lies; the **breathing hole** (sleeping giant), with bare
+  skin round it; the **sea fan** (risen reef), standing flat to the weather; the **bitten cap** (mushroom wood), safe because
+  snails eat it, and the **whole cap**, which is not; the glowing moss that keeps to the footpath (lantern moss); the
+  **silver culm** (singing bamboo), only on the weather side; and crystals that deepen toward the island's heart (geode).
+- **Hearth:** an old ring of stones, a seat and a **wind wall** on a planted island, always in the lee near a landing: a place
+  for a night ashore.
+- **Great thing:** the one thing of its kind at a strange island's view, set so a climber comes up facing it.
+- **Animals ashore:** the twelve that move on a planted island (#246, `-animals-ashore`, off by default): crab, gull, goat, goose,
+  rabbit, puffin, fruit bat, frog, firefly, lark, deer and seal. Each tells a crew something (its **sign**), has one way to
+  safety it flees by, and lives in a **company** (a herd, a warren, a tree of bats) at one place by the hour.
+- **Hush:** all at once nothing sings: a hunter is moving near. Built, and made by nothing until the hunters come.
+- **Roped goat:** the one goat of a herd with a rope's end round its neck, which a hand can take and lead.
+- **Home planted:** the home island's hill and woods as **six places** (#202, `-home-planted`, off by default): the shore, the
+  **grove** (breadfruit behind the huts), the **gardens** (two beds, forty-two rows of taro), the **old wood** (where the stream
+  comes down), the hill's **weather side** and **lee**, and the top. The **tall breadfruit** is the one Kas climbs, the tallest tree
+  on the island; the **uncut tree** is the one in the old wood nobody has felled; the **seat** is the stone at the top worn smooth;
+  a **sight** is a line nothing may grow into, from the top or a bend of the hill path to the one thing it shows.
 - **Path marks:** what people have left along a planted island's footpath: a **cairn** beside it now and then and a tall one
   at the view it leads to, a **step log** let in across it where it climbs hard, **laid branches** over a wet place.
 - **Wood voices:** how what grows near you sounds in the wind: leaves hiss, needles sigh, fronds clatter, dry grass whispers.
+- **The cay made**, the **rag**, the **clover knot**, the **lying palm**: the starting island made as a place (`CayPlan`,
+  behind `-cay-made`, off). The **rag** is what is left of the wreck's sail, half an orange sun on it, seen from all over the
+  cay and half way home. The **lying palm** fell and grew up again; the days somebody spent here are cut in it. The **clover knot**
+  is a knot of three loops with one saffron tail, left there by whoever it was; the first landfall's stall is to show it again.
+**Small place** and the **mark on the brow** (of the ordinary islands' homes)
+: A **small place** (`SmallPlace`) is a farmstead, a hamlet or a small village on an island as the game draws it, stands a body on it and
+  lights it, whoever's it is. The **mark on the brow** (`HomesBrow`) is the one tall thing a farmstead that lies behind its hill raises where
+  the sea sees it: the bone people's two ribs with a red hide, the chalk people's white pillar with a black head, the lashed ships' mast
+  and old sail.

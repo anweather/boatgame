@@ -9,6 +9,8 @@ public sealed class VillageGroundMap
     public int width, height;
     public byte[] rgba;
     public KeptGround bare;
+    public TroddenMap trodden;
+    public System.Func<System.Func<Vector2, float>, TroddenBits> loose;
     public readonly List<WornPath> paths = new();
     public readonly List<(Vector2 local, float size, float turn, int kind)> plants = new();
 

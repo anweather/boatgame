@@ -500,7 +500,7 @@ public sealed class MadeIslands : IIslandSource
                     outlines += w.outlines.Count;
                     placed += w.placed.Count;
                     sites += w.plans.Count;
-                    foreach (var p in w.made.Values) tiles += p.made is MadeGround g ? g.TilesMade : 0;
+                    foreach (var p in w.made.Values) tiles += HomesLand.Under(p.made) is { } g ? g.TilesMade : 0;
                     foreach (var p in w.coarse.Values) tiles += p.made is MadeGround g ? g.TilesMade : 0;
                 }
         lock (waiting) waits = waiting.Count;
@@ -549,6 +549,7 @@ public sealed class MadeIslands : IIslandSource
             }
             w.sites = WorldSites.Make(worldSeed, placed, eveningDoor: world.Options.eveningDoor);
             w.sites.LayWays(handMade);
+            if (HomesLand.On) IslandHomes.Handed(worldSeed, placed, w.sites);
             worlds[worldSeed] = w;
             return w;
         }
@@ -925,6 +926,7 @@ public sealed class MadeIslands : IIslandSource
         if (background) ground.Warm();
         plan.made = ground;
         IslandPlantsHanded.Fill(plan, shape, sites, w.seed, ground);
+        if (HomesLand.On) HomesLand.Of(w.seed, p, w.sites, shape, sites, ground, plan)?.GiveTo(plan);
         lock (took) parts[(w.seed, p.key)] = (t1 - t0, t2 - t1, t3 - t2, Clock() - t3);
         lock (w)
         {

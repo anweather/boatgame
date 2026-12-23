@@ -76,6 +76,7 @@ public static class Program
         if (what == "things-yard") return ThingsYardTool.Run(args);
         if (what == "home-village-map") return HomeVillageMapTool.Run(args);
         if (what == "people" && args.Length > 1 && args[1] == "home") return HomePeopleTool.Run(args.Length > 2 ? int.Parse(args[2]) : 1, args.Length > 3 ? args[3] : "docs/design/studies/home-people");
+        if (what == "spoken-book") return SpokenBookTool.Run(args.Length > 1 ? args[1] : "docs/design/studies/their-own-words");
         if (what == "home-board") return HomeBoardTool.Run(args);
         if (what == "village-ways") return VillageWaysTool.Run(args);
         if (what == "village-laid") return VillageLaidTool.Run(args);

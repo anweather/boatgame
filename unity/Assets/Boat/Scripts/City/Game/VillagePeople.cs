@@ -22,12 +22,11 @@ public class VillagePeople : MonoBehaviour
 
     sealed class Made
     {
-        public HomeVillageAlive alive;
+        public LiveVillage alive;
         public Dictionary<string, PersonShape> far, near;
         public Dictionary<string, CrowdBake> bakes;
         public PersonActing acting;
         public PeopleRows rows;
-        public PersonRow[] cast;
         public int day;
         public List<LivePost> stools;
         public VillageTalk talk;
@@ -59,15 +58,16 @@ public class VillagePeople : MonoBehaviour
 
     void Start()
     {
-        if (!CommandLine.Has(PeoplePicked.Flag) || !HomeVillageLaid.Made)
+        if (!Wanted)
         {
             enabled = false;
             return;
         }
+        centre = Middle;
         seed = Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
     }
 
-    void OnDestroy()
+    protected virtual void OnDestroy()
     {
         made?.talk?.Dispose();
         drawn?.Dispose();
@@ -76,34 +76,76 @@ public class VillagePeople : MonoBehaviour
         if (unpainted != null) Destroy(unpainted);
     }
 
+    protected virtual bool Wanted => CommandLine.Has(PeoplePicked.Flag) && HomeVillageLaid.Made;
+
+    protected virtual LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names) => HomeVillageAlive.Of(IslandPlan.Home(world), people, frames, day, sky, names);
+
+    protected virtual bool Talks => CommandLine.Has(VillageTalk.Flag);
+
+    protected virtual void Before(LiveVillage village, float t) { }
+
+    protected virtual bool Shares => false;
+
+    protected virtual Vector2 Middle => Vector2.zero;
+
+    static Made stock;
+
+    static Dictionary<string, CrowdBake> Baked(Dictionary<string, CrowdBake> had, LiveVillage alive, PersonActing acting)
+    {
+        var all = had;
+        foreach (var p in alive.life.people)
+        {
+            if (all.ContainsKey(p.row.model)) continue;
+            if (all == had) all = new Dictionary<string, CrowdBake>(had);
+            all[p.row.model] = new CrowdBake(p.frame, acting);
+        }
+        return all;
+    }
+
+    public void Like(VillagePeople other)
+    {
+        rows = other.rows;
+        parts = other.parts;
+        bodies = other.bodies;
+        moves = other.moves;
+        crowd = other.crowd;
+        whole = other.whole;
+        crowdLook = other.crowdLook;
+        talkLetters = other.talkLetters;
+    }
+
     static (string name, byte[] data)[] Read(TextAsset[] all) => System.Array.ConvertAll(all, a => (a.name, a.bytes));
 
     void Begin(int day)
     {
         (string name, byte[] data)[] m = Read(moves), c = Read(crowd), w = Read(whole);
         string people = rows.text, pictures = parts.text, frames = bodies.text;
-        var was = made;
+        var was = made ?? (Shares ? stock : null);
+        bool own = made != null;
         int world = seed;
         var sky = Weather?.Invoke(day);
-        bool talks = CommandLine.Has(VillageTalk.Flag);
+        bool talks = Talks;
         var pace = Pace.Settings;
         var names = talks ? PlacesTold.NameOf : null;
-        making = Task.Run(() =>
+        Made Make()
         {
-            var island = IslandPlan.Home(world);
-            if (talks) sky ??= TalkTowns.SkyOf(world, World.Of(HomeVillageLaid.PlanOf(island).site.middle), day, TalkSettings.Default, pace);
-            if (was != null) return new Made { alive = HomeVillageAlive.Of(island, was.rows, was.alive.life.Frames, day, sky, names), far = was.far, near = was.near, bakes = was.bakes, acting = was.acting, rows = was.rows, cast = was.cast, day = day };
+            if (talks) sky ??= TalkTowns.SkyOf(world, World.Of(HomeVillageLaid.PlanOf(IslandPlan.Home(world)).site.middle), day, TalkSettings.Default, pace);
+            if (was != null)
+            {
+                var again = Living(world, was.rows, own ? was.alive.life.Frames : PersonFrame.Read(frames), day, sky, names);
+                return new Made { alive = again, far = was.far, near = was.near, bakes = Baked(was.bakes, again, was.acting), acting = was.acting, rows = was.rows, day = day };
+            }
             var all = new PersonMoves();
             foreach (var (name, data) in m) all.Add(name, data);
             var o = new Made { rows = new PeopleRows(people, pictures), acting = new PersonActing(all), far = new(), near = new(), bakes = new(), day = day };
             foreach (var (name, data) in c) o.far[name] = new PersonShape(name, data);
             foreach (var (name, data) in w) o.near[name] = new PersonShape(name, data);
-            o.alive = HomeVillageAlive.Of(island, o.rows, PersonFrame.Read(frames), day, sky, names);
-            o.cast = HomeCast.Rows(o.rows).ToArray();
+            o.alive = Living(world, o.rows, PersonFrame.Read(frames), day, sky, names);
             foreach (var p in o.alive.life.people)
                 if (!o.bakes.ContainsKey(p.row.model)) o.bakes[p.row.model] = new CrowdBake(p.frame, o.acting);
             return o;
-        });
+        }
+        making = Shares ? LowWork.Run(Make) : Task.Run(Make);
     }
 
     int Day(double world) => (int)TalkSettings.Default.Day(world, World.Of(centre));
@@ -130,10 +172,11 @@ public class VillagePeople : MonoBehaviour
             }
             made?.talk?.Dispose();
             made = making.Result;
-            if (CommandLine.Has(VillageTalk.Flag) && talkLetters != null) made.talk = new VillageTalk(made.alive, made.acting, talkLetters, seed);
+            if (Talks && talkLetters != null && made.alive is HomeVillageAlive home) made.talk = new VillageTalk(home, made.acting, talkLetters, seed);
+            if (Shares) stock = made;
             made.stools = Stools(made.alive.life);
             making = null;
-            centre = made.alive.plan.site.middle;
+            centre = made.alive.middle;
             drawn ??= new VillageCrowd(crowdLook, WholeLook, made.far, made.bakes, made.rows, made.alive.life.people);
             foreach (var b in bodiesNear.Values) b.Dispose();
             bodiesNear.Clear();
@@ -142,6 +185,7 @@ public class VillagePeople : MonoBehaviour
         if (made == null || cam == null) return;
         var eye = cam.transform.position;
         float t = made.alive.SecondsAt(Hour(world));
+        Before(made.alive, t);
         Everybody(eye, t);
         made.talk?.Step(t, eye, cam.transform.forward);
     }
@@ -167,7 +211,7 @@ public class VillagePeople : MonoBehaviour
             bool near = now[i].seen && levels[i] == CrowdLevel.Whole;
             if (bodiesNear.TryGetValue(i, out var body)) body.Show(near);
             if (!now[i].seen || levels[i] == CrowdLevel.None) continue;
-            bool hat = HomeCast.All[i].hat && t < made.alive.SecondsAt(17f);
+            bool hat = made.alive.hats[i] && t < made.alive.SecondsAt(17f);
             if (near)
             {
                 shownWhole++;

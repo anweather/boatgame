@@ -122,7 +122,8 @@ public sealed class TalkTown
 {
     public int seed, place, people;
     public Vector2 centre = World.HomeCentre;
-    public string name, voice;
+    public string name, voice, cast;
+    public string[] calls;
     public SettlementKind kind;
     public readonly List<TalkSpot> spots = new();
     public readonly List<TalkStreet> streets = new();

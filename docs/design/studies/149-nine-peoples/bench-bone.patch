@@ -1,0 +1,232 @@
+diff --git a/tools/kit-bench/Meshes/Cast.cs b/tools/kit-bench/Meshes/Cast.cs
+new file mode 100644
+index 00000000..4d137c41
+--- /dev/null
++++ b/tools/kit-bench/Meshes/Cast.cs
+@@ -0,0 +1,117 @@
++// A city's own people in the bench's pictures of it (BENCH_CAST names a folder of <city>.cast files, written by docs/design/studies/149-figures/people/making/cast.py): each person a place says is given one of the city's twelve, by age, by what they carry and by who stands near already, posed as the place says, painted from one small picture. Without BENCH_CAST the bench's one person is drawn.
++using System;
++using System.Collections.Generic;
++using System.IO;
++using System.Linq;
++using System.Text;
++using UnityEngine;
++
++public sealed class Cast
++{
++    public const int Side = 512;
++
++    sealed class Figure
++    {
++        public int who, flags;
++        public string pose, trade;
++        public Vector3[] points, normals, glows;
++        public int[] colours;
++    }
++
++    static readonly Dictionary<string, string> cityOf = new() { ["salt"] = "salt", ["bone"] = "bone", ["rookery"] = "rookery", ["hulk"] = "hulks", ["chalk"] = "chalk", ["cone"] = "cone", ["giant"] = "giant", ["stilt"] = "stilt", ["cap"] = "cap", ["home"] = "home" };
++
++    readonly List<Figure> figures = new();
++    public readonly Color[] pixels = new Color[Side * Side];
++    readonly List<(Vector3 at, int who)> placed = new();
++    public readonly List<Vector3> glows = new();
++
++    public static Cast For(string place)
++    {
++        var folder = Environment.GetEnvironmentVariable("BENCH_CAST");
++        if (folder == null) return null;
++        var city = cityOf.FirstOrDefault(c => place.StartsWith(c.Key)).Value;
++        var path = city == null ? null : Path.Combine(folder, city + ".cast");
++        return path != null && File.Exists(path) ? new Cast(path) : null;
++    }
++
++    Cast(string path)
++    {
++        using var r = new BinaryReader(File.OpenRead(path));
++        int colours = r.ReadInt32(), many = r.ReadInt32();
++        for (int i = 0; i < colours; i++) pixels[i] = new Color(r.ReadByte() / 255f, r.ReadByte() / 255f, r.ReadByte() / 255f);
++        Vector3 V() => new(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
++        for (int i = 0; i < many; i++)
++        {
++            int letters = r.ReadUInt16(), faces = r.ReadInt32(), lights = r.ReadInt32();
++            var w = Encoding.ASCII.GetString(r.ReadBytes(letters)).Split(' ');
++            var f = new Figure { who = int.Parse(w[0]), pose = w[1], flags = int.Parse(w[2]), trade = w[3], points = new Vector3[faces * 3], normals = new Vector3[faces * 3], colours = new int[faces], glows = new Vector3[lights] };
++            for (int k = 0; k < faces * 3; k++) f.points[k] = V();
++            for (int k = 0; k < faces * 3; k++) f.normals[k] = V();
++            for (int k = 0; k < faces; k++) f.colours[k] = r.ReadInt32();
++            for (int k = 0; k < lights; k++) f.glows[k] = V();
++            figures.Add(f);
++        }
++    }
++
++    static string Pose(PlacePerson p) => p.pose switch
++    {
++        PersonPose.Walk or PersonPose.Carry or PersonPose.Pole => "walk",
++        PersonPose.Sit or PersonPose.Swing => "sit",
++        PersonPose.Mend => p.Young ? "sit" : "mend",
++        PersonPose.Floor => "floor",
++        PersonPose.Squat => "squat",
++        PersonPose.Work => p.Young ? "squat" : "work",
++        PersonPose.Reach => p.Young ? "wave" : "reach",
++        PersonPose.Give => p.Young ? "talk" : "give",
++        PersonPose.Wave => "wave",
++        PersonPose.Play or PersonPose.Run => p.Young ? "run" : "walk",
++        _ => p.number % 3 == 0 ? "talk" : "stand",
++    };
++
++    public void Draw(PlacePerson p, Func<string, Scene.Plain> skin)
++    {
++        if (p.pose == PersonPose.Swim) return;
++        string pose = Pose(p);
++        bool laden = p.pose is PersonPose.Carry or PersonPose.Pole;
++        int age = p.Young ? 1 : p.old ? 2 : 0;
++        var may = figures.Where(f => f.pose == pose && (f.flags & 3) == age).ToList();
++        if (may.Count == 0) may = figures.Where(f => f.pose == pose).ToList();
++        if (laden && may.Any(f => (f.flags & 4) != 0)) may = may.Where(f => (f.flags & 4) != 0).ToList();
++        float Off(Figure f) => placed.Where(q => q.who == f.who).Select(q => (q.at - p.at).magnitude).DefaultIfEmpty(40f).Min();
++        var one = may.OrderByDescending(f => Mathf.Min(40f, Off(f)) + ((f.who * 7 + p.number * 5) % 12) * 0.8f).First();
++        placed.Add((p.at, one.who));
++        var turn = Quaternion.Euler(0f, p.turn, 0f);
++        var s = skin("people of the city");
++        for (int f = 0; f < one.colours.Length; f++)
++        {
++            int c = one.colours[f];
++            var uv = new Vector2((c % Side + 0.5f) / Side, (c / Side + 0.5f) / Side);
++            Vector3 P(int k) => p.at + turn * one.points[f * 3 + k];
++            Vector3 N(int k) => turn * one.normals[f * 3 + k];
++            s.Face(P(0), P(1), P(2), N(0), N(1), N(2));
++            for (int k = 0; k < 3; k++) s.uvs.Add(uv);
++        }
++        foreach (var g in one.glows) glows.Add(p.at + turn * g);
++    }
++}
++
++public enum PersonPose { Stand, Walk, Carry, Sit, Floor, Squat, Work, Reach, Wave, Play, Pole, Give, Run, Swing, Swim, Mend }
++
++public readonly struct PlacePerson
++{
++    public readonly Vector3 at;
++    public readonly float turn;
++    public readonly PersonPose pose;
++    public readonly int number;
++    public readonly bool Young, old;
++
++    public PlacePerson(Vector3 at, float turn, PersonPose pose, int number, bool young = false)
++    {
++        this.at = at;
++        this.turn = turn;
++        this.pose = pose;
++        this.number = number;
++        Young = young;
++        old = !young && number % 6 == 0;
++    }
++}
+diff --git a/tools/kit-bench/Meshes/Program.cs b/tools/kit-bench/Meshes/Program.cs
+index b6dfce2a..a3eea659 100644
+--- a/tools/kit-bench/Meshes/Program.cs
++++ b/tools/kit-bench/Meshes/Program.cs
+@@ -187,9 +187,9 @@ public static class Program
+             foreach (var p in scene.Plains)
+             {
+                 for (int i = 0; i < p.vertices.Count; i++)
+-                    foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.deeps.Count > 0 ? p.deeps[i] : 0f, 0f }) vertices.Write(f);
++                    foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.uvs.Count > 0 ? p.uvs[i].x : p.deeps.Count > 0 ? p.deeps[i] : 0f, p.uvs.Count > 0 ? p.uvs[i].y : 0f }) vertices.Write(f);
+                 foreach (int i in p.triangles) triangles.Write(i + vertexAt);
+-                skins.Add(new { p.look, painting = p.paint == "" ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
++                skins.Add(new { p.look, painting = p.uvs.Count > 0 ? "straw2" : p.paint == "" ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
+                 vertexAt += p.vertices.Count;
+                 indexAt += p.triangles.Count;
+             }
+@@ -206,6 +206,7 @@ public static class Program
+         }
+         Painted("plait", Paint.Plait());
+         Painted("checker", Paint.Checker());
++        if (scene?.cast != null) Pixels("straw2", Cast.Side, Cast.Side, scene.cast.pixels);
+         Pixels("straw", GabledThatch.StrawColumns, GabledThatch.StrawRows, Enumerable.Range(0, GabledThatch.StrawColumns * GabledThatch.StrawRows).Select(i => Straw.Colour(i % GabledThatch.StrawColumns, i / GabledThatch.StrawColumns)).ToArray());
+         var missingLook = Swatches.Missing;
+         var facts = new
+diff --git a/tools/kit-bench/Meshes/Scene.cs b/tools/kit-bench/Meshes/Scene.cs
+index bb0fd0cf..03dc9820 100644
+--- a/tools/kit-bench/Meshes/Scene.cs
++++ b/tools/kit-bench/Meshes/Scene.cs
+@@ -15,6 +15,7 @@ public sealed class Scene
+         public readonly List<Vector3> vertices = new(), normals = new();
+         public readonly List<int> triangles = new();
+         public readonly List<float> deeps = new();
++        public readonly List<Vector2> uvs = new();
+ 
+         public void Face(Vector3 a, Vector3 b, Vector3 c, Vector3 na, Vector3 nb, Vector3 nc)
+         {
+@@ -47,6 +48,8 @@ public sealed class Scene
+ 
+     public IEnumerable<Plain> Plains => plain.Values;
+ 
++    public Cast cast;
++
+     public float WaterLevel => ground.Water;
+ 
+     void Lit(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored)
+@@ -90,6 +93,20 @@ public sealed class Scene
+         Scattered(eye);
+         Blades(eye);
+         Glows(eye, reach);
++        cast = Cast.For(key);
++        if (cast != null)
++        {
++            Plain Of(string look) => Skin(look, "", Color.white, 0.12f, true);
++            foreach (var f in BoneFolk.All) cast.Draw(new PlacePerson(new Vector3(f.at.x, float.IsNaN(f.level) ? Mathf.Max(FloorAt(f.at.x, f.at.y), 0f) : f.level, f.at.y), f.turn, f.pose switch { BonePose.Walk => PersonPose.Walk, BonePose.Carry => PersonPose.Carry, BonePose.Sit => PersonPose.Floor, BonePose.Work => PersonPose.Work, BonePose.Play => PersonPose.Run, _ => PersonPose.Stand }, f.number, f.child), Of);
++            int n0 = 0;
++            foreach (var w in (Environment.GetEnvironmentVariable("BENCH_MORE") ?? "").Split(';').Where(w => w.Length > 0).Select(w => w.Split(',')))
++                cast.Draw(new PlacePerson(new Vector3(float.Parse(w[0]), FloorAt(float.Parse(w[0]), float.Parse(w[1])), float.Parse(w[1])), float.Parse(w[3]), Enum.Parse<PersonPose>(w[4], true), 7 + 5 * n0++), Of);
++            foreach (var g in cast.glows)
++            {
++                lamps.Add((g, 0.16f, CityLooks.Glow));
++                Ball(Skin("lamp glow", "", new Color(1f, 0.66f, 0.27f), 0f, true), g, Vector3.one * 0.05f, 8);
++            }
++        }
+         if (key != HomeVillageMade.Key) return;
+         var site = HomeVillageMade.Plan.site;
+         int n = 0;
+diff --git a/tools/kit-bench/bench.mjs b/tools/kit-bench/bench.mjs
+index 206eb701..dcb073d6 100644
+--- a/tools/kit-bench/bench.mjs
++++ b/tools/kit-bench/bench.mjs
+@@ -157,7 +157,7 @@ function drawn(o, folder) {
+     if (skin.painting === 'none') return null;
+     if (skin.painting) {
+       const p = kit.paintings[skin.painting];
+-      return (paintings[skin.painting] ??= Object.assign(painting({ ...p, rgb: readFileSync(join(folder, p.file)) }, { firstRowOnTop: false, mips: skin.painting !== 'straw' }), { name: skin.painting }));
++      return (paintings[skin.painting] ??= Object.assign(painting({ ...p, rgb: readFileSync(join(folder, p.file)) }, { firstRowOnTop: false, mips: !skin.painting.startsWith('straw') }), { name: skin.painting }));
+     }
+     const { picture } = laid[skin.paint] ?? laid.Stone;
+     return picture ? (paintings[picture] ??= Object.assign(painting(readPng(readFileSync(picture)), { firstRowOnTop: true }), { name: `painting${Object.keys(paintings).length}` })) : null;
+@@ -165,7 +165,7 @@ function drawn(o, folder) {
+   const skins = kit.things.map((thing) => thing.skins.map((skin) => {
+     const glow = skin.look.startsWith('kit.homeflame') ? (skin.look === 'kit.homeflamelow' ? 1.15 : 0.95) : o.lit ? (Glows[Object.keys(Glows).find((k) => skin.look.startsWith(k))] ?? 0) * o.lit : 0;
+     const material = laid[skin.paint] ?? laid.Stone, painted = paintingOf(skin), missing = skin.painting === 'checker';
+-    const own = skin.painting === 'straw' || missing ? skin.colour.map(linear) : under(skin.colour, painted ? painted.mean : [1, 1, 1]);
++    const own = skin.painting.startsWith('straw') || missing ? skin.colour.map(linear) : under(skin.colour, painted ? painted.mean : [1, 1, 1]);
+     return {
+       draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: !skin.twoSided && material.cull && skin.painting !== 'straw' },
+       base: painted?.name ?? 'white',
+@@ -174,7 +174,7 @@ function drawn(o, folder) {
+       globals: { _BaseColor: [...(skin.look.startsWith('kit.homeflame') ? own.map((c) => c * 0.06) : skin.look === 'kit.gutpane' && glow > 0 ? own.map((c) => c * 0.4) : own), 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith(' glow') ? own.map((c) => c * (o.lamps ?? 0) * (skin.look === 'lamp glow' ? 1 : 0.07)) : own.map((c) => c * glow) },
+     };
+   }));
+-  for (const p of Object.values(paintings)) texture(p.name, p, 'repeat', p.name === 'straw' ? 'nearest' : 'linear');
++  for (const p of Object.values(paintings)) texture(p.name, p, 'repeat', p.name.startsWith('straw') ? 'nearest' : 'linear');
+   const stages = { vertices: [], triangles: [] };
+   const staged = kit.things.map((thing) => {
+     const { pad, figure } = stageOf(thing, o.sunk), people = kit.scene?.figures.flatMap((f, n) => person(f, n));
+diff --git a/unity/Assets/Boat/Scripts/IslandMaker/City/Quarters/BoneTownWorks.cs b/unity/Assets/Boat/Scripts/IslandMaker/City/Quarters/BoneTownWorks.cs
+index df559d7f..0d3fa223 100644
+--- a/unity/Assets/Boat/Scripts/IslandMaker/City/Quarters/BoneTownWorks.cs
++++ b/unity/Assets/Boat/Scripts/IslandMaker/City/Quarters/BoneTownWorks.cs
+@@ -872,6 +872,7 @@ public static class BoneTownWorks
+ 
+     static void Folk(Laying l)
+     {
++        if (System.Environment.GetEnvironmentVariable("BENCH_CAST") != null) return;
+         foreach (var f in BoneFolk.All)
+         {
+             var r = BoneFolk.Drawn(f);

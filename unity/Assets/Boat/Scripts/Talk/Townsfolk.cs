@@ -58,6 +58,13 @@ public static class Townsfolk
 {
     public static List<Person> Of(TalkTown town, PeopleSettings ps = null, StreetGraph graph = null)
     {
+        var all = Met(town, ps, graph);
+        town.calls = all.ConvertAll(p => p.name).ToArray();
+        return all;
+    }
+
+    static List<Person> Met(TalkTown town, PeopleSettings ps, StreetGraph graph)
+    {
         if (HandedOver(town)) return Handed(town, ps ?? town.habits ?? PeopleSettings.Default, graph);
         var all = new List<Person>();
         int n = System.Math.Max(1, town.people);

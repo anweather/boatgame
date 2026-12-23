@@ -30,10 +30,15 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **The chalk city's harbour quarter** (2026-12-23, not yet drawn in the game): `City/ChalkQuarter/`, `ChalkQuarter.Settlement(state)` (ground keys
   `chalk-quarter`, `-1`, `-3`, `-4`, `-5`, the ship's states): ground, plan, kinds, rooms, works, ship, people, walks. `ChalkQuarterTests`,
   `ChalkWalkTests` (a body walks what is drawn); tool `chalk-quarter <folder>`; `docs/design/studies/city-from-ground/quarters/chalk/`.
-- **The homes of the ordinary islands** (behind `-island-homes`, not yet drawn in the game): `City/IslandHomes/`. `IslandHomes.On(island)` says
+- **The homes of the ordinary islands** (behind `-island-homes`, in play: `unity/docs/islands-and-land.md`, "The ordinary islands' homes in play"): `City/IslandHomes/`. `IslandHomes.On(island)` says
   what the plan puts there, `HomesMaker.Lay` lays it by rule in its people's hand (`CountryBone`, `CountryChalk`, `CountryHulks`), `HomesFolk`
-  is its people by the hour, `HomesReason` why to stop. `IslandHomesTests`; tools `island-homes`, `homes-laid`, `home-cost`. The study, and
+  is its people by the hour, `HomesWalks` the way one walks, `HomesBrow` the mark a farmstead behind its hill shows the sea, `HomesReason` why to
+  stop. Any place's solids for a body are `City/Grounds/PlaceSolids`, all it gives the game `City/Grounds/SmallPlace`. `IslandHomesTests`,
+  `HomesLandTests`; tools `island-homes`, `homes-laid`, `home-cost`, `homes-counted <world> <island ...>` (what they cost). The study, and
   what a builder with Unity does next: `docs/design/studies/island-homes/README.md`.
+- **What is done on a place's ground** (`-trodden-ground`, off): `City/Trodden/TroddenPlaces.Of(plan)` reads any settlement's plan by its
+  pieces' names, its buildings' uses, ways and fences; `HomeVillageTrodden` the starting village's. A new piece's name wants a row there.
+  `TroddenPlacesTests` holds the worst sight's triangles; tool `trodden-ground <key>`; `../Paths/CLAUDE.md`.
 - **The starting village as made to be looked at** (2026-12-23, not yet drawn in the game): `City/HomeVillage/HomeVillageMade.Settlement(plan)`
   turns that plan into one `SettlementPlan` (ground key `home-village`): the houses `HomeVillageKit` over `HomeThatch` and `HomeInsides`,
   what stands between them `HomeVillageWorks` over `HomeParts`, the tree `HomeFlameTree`, the people by hour `HomeVillageFolk`, the walks
@@ -136,6 +141,10 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `Settlement`, its one settlement plan). The huts' own shapes (round, on stilts, their posts and steps) are in the
   `HomeVillagePlan`; a `SettlementBuilding` has no round form, so a hut there is its square. `../../../../docs/islands-and-land.md`,
   "The near isle"; `NearIsleTests`, `NearVillageTests`; tools `near-isle`, `near-isle-place`.
+- **The near village as made to be looked at** (2026-12-23): `City/NearVillage/NearVillageMade.Settlement(plan)` on `NearVillage`'s own plan
+  (ground key `near-village`): the homes by `HomeVillageKit.House` in another `HomeStyle`, `NearVillageWorks` and `NearIsleFinds` on `VillageLayer`
+  (home's works stand on it too), `NearTern`, `NearVillageFolk`, and what a body meets (`NearSolids`). Drawn in play behind `-near-isle`.
+  `Grounds/TownLight` lays any settlement light by distance (`Kit/KitThin`), `Grounds/TownSeen` says what of it an eye is drawn.
 - **A cliff's relief** (C171): `CliffRelief` (`CliffRock`, `FaceBlock`, `FallenBlock`, `Cleft`) is a cliff face's depth in and
   out of the height map's face from the place on it and the seed, at three sizes, its broken top and the fallen blocks at
   its foot. Plain, not in play; `../../../../docs/islands-and-land.md`, "A cliff's relief"; `CliffReliefTests`; tool
@@ -1572,9 +1581,9 @@ raising steps (I01): the other sites and the anchorage; the cave mouth needs one
 in the ground step to leave its cut cells out.
 
 **What grows, in play, has a first answer (#202, `-island-plants`, off): not from `IslandGrowth`'s trees but by rules a kind,
-`PlantRules`, laid on the raised grid; `IslandGrowth` gives it only its trail and landings. `IslandGroundCovers` here holds the
-ground's patches and `IslandPlantsSwitch` the switch; `../../../../docs/islands-and-land.md`, "Ordinary islands planted".** The
-kinds with no rules yet still wait for this (I09's Unity half): a raising step that asks `IslandGrowth.For` on the island's worker (with the
+`PlantRules`, laid on the raised grid; `IslandGrowth` gives it only its trail and landings. `IslandGroundCovers` here (and `IslandGroundCoversStrange`) holds the
+ground's patches and `IslandPlantsSwitch` the switch; `../../../../docs/islands-and-land.md`, "Ordinary islands planted".** All
+twenty-two kinds have rules; the great cities' islands still wait for this (I09's Unity half): a raising step that asks `IslandGrowth.For` on the island's worker (with the
 plan's `MadeGround`) and hands each tile's `trees` to `ForestStand` (drawn by `ForestShapes.Of(kind)`, scaled by height
 as the forest island's), its `palms` to `PalmsStep` (made `PalmGroves.Palm`s there: `Drawn` for the shape, size and turn,
 `PalmPlan.CrownReach` for the crown, in place of `PalmGroves.Place` for a made island), its `grass` to `GrassPlan.Near`'s

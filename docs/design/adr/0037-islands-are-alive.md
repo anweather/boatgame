@@ -45,3 +45,8 @@ option.")
     signs first (K20, #246).
   - To be built by K43 (the shadow, #1633), K44 (the dinosaurs, #1634) and K45 (the tracks, #1635). Until K43's first step
     `Natures.cs` still gives islands all 17 creatures of myth by the old rule, in the core alone.
+- **As built (2026-12-23, #246, first part, behind `-animals-ashore`, off):** birds and shore life first, then prey that flees: twelve
+  animals on the ten planted kinds, by the rule above (an islet has birds and crabs, a deer needs 130 m of radius). No
+  hunter yet, only their hush. Beyond the catalogue, which gives each kind to fewer islands: gulls on every shore, crabs and
+  bats on every warm one, seals, larks and geese on two or three more kinds each, frogs and fireflies wherever there is
+  fresh water, deer for the pine fells' elk and rabbits for its hares. Table and films: `docs/design/studies/ashore/moves/`.

@@ -1,0 +1,14 @@
+# name hour place yaw pitch fov weather with near
+# the ordinary islands' homes in play (-island-homes), seed 1: Tas, a farmstead behind its hill, and Ras, a village of hulls on its shore; take them with --game -made-islands --game -island-homes
+tas-3km-noon 12 xyz:15528,3,21357 150 0 20 - - -
+tas-900m-noon 12 xyz:16579,3,19530 150 1 35 - - -
+tas-landing-noon 12 xyz:16999,1.9,18799 150 2 65 - - -
+tas-door-low 17 ground:17051,18436,1.7 190 0 70 - - -
+ras-3km-noon 12 xyz:36312,3,-38852 345 0 20 - - -
+ras-3km-night 21 xyz:36312,3,-38852 345 0 20 - - -
+ras-400m-night 21 xyz:35636,3,-36330 345 0 40 - - -
+ras-200m-night 21 xyz:35584,3,-36136 345 0 55 - - -
+ras-landing-noon 12 xyz:35555,1.9,-36029 345 0 65 - - -
+ras-middle-low 17 ground:35514,-35902,1.7 345 0 70 - - -
+ras-middle-dusk 19 ground:35514,-35902,1.7 345 0 70 - - -
+ras-middle-night 22.5 ground:35514,-35902,1.7 345 0 70 - - -

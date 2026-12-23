@@ -59,6 +59,7 @@ public sealed class HomeRoof
     public readonly HomeRim rim;
     public readonly float eaves, rise, arch, brow, browHalf, age;
     public readonly int seed;
+    public float walled;
 
     public HomeRoof(HomeRim rim, float eaves, float rise, float arch, float brow, float browHalf, float age, int seed)
     {
@@ -186,9 +187,11 @@ public sealed class HomeRoof
 
     void Under(KitRecipe r)
     {
-        var g = new Grown(r) { within = true, shown = GrownShown.Whole };
         int n = Mathf.Max(14, Mathf.RoundToInt(rim.length / 0.7f));
-        g.Sheet(n, 9, (i, j) => At(rim.length * (i % n) / n, j / 9f * 0.985f, -0.09f), (i, j) => (i * 5 + j * 3) % 7 < 3 ? CityLooks.HomeStraw : CityLooks.HomeThatch, true);
+        void Lined(bool within, float from, float to, int rows) =>
+            new Grown(r) { within = within, shown = GrownShown.Whole }.Sheet(n, rows, (i, j) => At(rim.length * (i % n) / n, from > 0f || to < 0.985f ? Mathf.Lerp(from, to, (float)j / rows) : (float)j / rows * 0.985f, -0.09f), (i, j) => (i * 5 + j * 3) % 7 < 3 ? CityLooks.HomeStraw : CityLooks.HomeThatch, true);
+        if (walled > 0f) Lined(false, 0f, walled, 2);
+        Lined(true, walled, 0.985f, walled > 0f ? 7 : 9);
         r.Begin(KitPart.Beam, CityLooks.Drift);
         int rafters = Mathf.Max(10, Mathf.RoundToInt(rim.length / 0.95f));
         for (int k = 0; k < rafters; k++)

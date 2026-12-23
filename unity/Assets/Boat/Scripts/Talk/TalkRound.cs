@@ -50,6 +50,7 @@ public readonly struct TalkSent
             case TalkKind.Way: return about >= 0 && about < town.spots.Count ? Speech.Way(p, folk.routes.graph, from, town.spots[about], at, s) : Speech.Unknown(p, at, s);
             case TalkKind.WayFar: return about >= 0 && about < town.neighbours.Count ? Speech.WayFar(p, town.neighbours[about], at, s) : Speech.Unknown(p, at, s);
             case TalkKind.Unknown: return Speech.Unknown(p, at, s);
+            case TalkKind.Own: return Speech.Own(p, about, at, s);
             case TalkKind.Reason:
                 int day = (int)s.Day(at, World.Of(town.centre));
                 var parts = folk.Day(p, day).parts;
@@ -67,6 +68,8 @@ public sealed class TalkRound
     public readonly TalkSettings settings;
     public readonly Talker[] talkers;
     public TalkSign sign = TalkSign.Fair;
+    public SpokenBook book;
+    SpokenWhen when;
     readonly TalkMemory memory = new();
     readonly Dictionary<int, int> meant = new();
     readonly HashSet<int> up = new();
@@ -108,6 +111,8 @@ public sealed class TalkRound
     public List<TalkSent> Step(double now, IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers)
     {
         var sent = new List<TalkSent>();
+        when = WhenAt(now);
+        if (sign == TalkSign.Storm) book?.Done(SpokenBook.StormHere, when.evening);
         foreach (var h in hearers)
         {
             bool raised = h.waving && up.Add(h.id);
@@ -140,6 +145,12 @@ public sealed class TalkRound
         return sent;
     }
 
+    public SpokenWhen WhenAt(double now)
+    {
+        var place = World.Of(folk.town.centre);
+        return SpokenWhen.At(settings.Day(now, place), settings.HourAt(now, place), sign, book);
+    }
+
     static float Nearest(Vector2 at, IReadOnlyList<Hearer> hearers)
     {
         float least = float.PositiveInfinity;
@@ -167,6 +178,8 @@ public sealed class TalkRound
             near.Add(new Hearer { id = h.id, at = h.at, facing = h.facing, waving = h.waving && mine, handOut = h.handOut && mine });
         }
         t.reason = stand.reason;
+        t.book = book;
+        t.when = when;
         t.sign = Unwarned(near, now) ? sign : Speech.Danger(sign) ? TalkSign.Fair : sign;
         t.mayCall = was < 0 && !anyTalk && stand.mood != TalkMood.Child && now - lastCall >= settings.callGapSeconds;
         foreach (var said in t.Step(now, near, settings))

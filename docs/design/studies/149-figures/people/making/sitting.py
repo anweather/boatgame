@@ -34,7 +34,7 @@ def sampled(F, n):
     return np.concatenate(rows)
 
 
-def shape(p, d, q, rounds=40):
+def shape(p, d, q, rounds=40, clear=CLEAR):
     from fig import BODY
     V = d['V'][:13380]
     k, n = p['height'] / 1.76, len(q.V)
@@ -59,7 +59,7 @@ def shape(p, d, q, rounds=40):
         for skin, body, normal, T in rigs:
             X = S @ skin(q.V + M, q.W)
             near = ((X[:, None] - body[None]) ** 2).sum(-1).argmin(1)
-            deep = CLEAR * k - ((X - body[near]) * normal[near]).sum(1)
+            deep = clear * k - ((X - body[near]) * normal[near]).sum(1)
             worst = max(worst, deep.max())
             push = normal[near] * np.clip(deep, 0, .12 * k)[:, None]
             push[:, 2] += np.clip(.012 * k - X[:, 2], 0, .1)
@@ -91,6 +91,6 @@ def shape(p, d, q, rounds=40):
     return M, worst / k
 
 
-def give(p, d, q):
-    q.morphs = {'Seated': shape(p, d, q)[0]}
+def give(p, d, q, clear=CLEAR):
+    q.morphs = {'Seated': shape(p, d, q, clear=clear)[0]}
     return q
