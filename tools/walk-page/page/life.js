@@ -2,8 +2,9 @@
 import { Figure, RunStride, SeatHigh, Stride } from './people.js';
 import { turnTo } from './friends.js';
 import { sungAt } from './evening.js';
+import { Back, Clears, Gives, eyesOf, givesTo, goesOn } from './manners.js';
 
-const Beat = 6, Changes = 0.5, Near = 24, Body_ = 0.42;
+const Beat = 6, Changes = 0.5, Near = 24;
 const Dyes = [[153, 60, 42], [51, 80, 115], [92, 99, 69], [178, 128, 56], [102, 115, 87], [120, 78, 56], [142, 108, 62], [84, 62, 104]];
 const Acts = {
   stand: ['standing easy', 'listening, standing', 'a cup in the hand, standing', 'hands on the hips, standing', 'eating, standing', 'standing easy', 'shading the eyes, standing', 'drinking, standing', 'nodding, standing'],
@@ -225,11 +226,14 @@ export class Life {
     for (const v of this.all) {
       const b = v.at(clock), d = Math.hypot(b[0] - eye[0], b[2] - eye[2]);
       if (d > reach) continue;
+      const kept = d < Near && v.last ? { off: v.off, gave: v.gave, behind: v.behind } : null;
       if (d < Near) this.makesWay(v, b, dt, clock, comers);
       else {
         v.off = [v.off[0] * Math.exp(-dt), v.off[1] * Math.exp(-dt)];
         v.behind = v.behind > 0.01 ? v.behind * Math.exp(-dt * 0.1) : 0;
       }
+      this.gives(v, b, dt, clock, comers);
+      if (kept) this.keepsFrom(v, kept, dt, clock, comers);
       this.laid(v, dt, clock, eye, comers);
       out.push(v.figure);
     }
@@ -244,20 +248,20 @@ export class Life {
   }
 
   makesWay(v, base, dt, clock, comers) {
-    if (v.kind === 'swim') return;
+    if (v.kind === 'swim' || (!v.way && (v.given || (v.gave && Math.hypot(...v.gave) > 0.02)))) return;
     const ahead = v.way ? v.at(clock + 0.5) : base, hx = ahead[0] - base[0], hz = ahead[2] - base[2], hl = Math.hypot(hx, hz) || 1, ux = v.way ? hx / hl : Math.sin(v.turn), uz = v.way ? hz / hl : Math.cos(v.turn), px = base[0] + v.off[0], pz = base[2] + v.off[1];
     let wx = 0, wz = 0, waits = false;
     const others = v.way ? [...comers, ...this.near(v, px, pz)] : comers;
     for (const c of others) {
       const dx = px - c.at[0], dz = pz - c.at[2], d = Math.hypot(dx, dz);
       if (d > 4.2 || Math.abs(base[1] - c.at[1]) > 1.6) continue;
-      const vx = (v.way ? ux * v.pace : 0) - c.vel[0], vz = (v.way ? uz * v.pace : 0) - c.vel[2], sp = vx * vx + vz * vz, soon = sp > 0.04 ? Math.max(0, Math.min(2.4, -(dx * vx + dz * vz) / sp)) : 0, mx = dx + vx * soon, mz = dz + vz * soon, miss = Math.hypot(mx, mz), need = v.way ? 0.85 : c.person ? 0 : 0.7;
+      const vx = (v.way ? ux * v.pace : 0) - c.vel[0], vz = (v.way ? uz * v.pace : 0) - c.vel[2], sp = vx * vx + vz * vz, soon = sp > 0.04 ? Math.max(0, Math.min(2.4, -(dx * vx + dz * vz) / sp)) : 0, mx = dx + vx * soon, mz = dz + vz * soon, miss = Math.hypot(mx, mz), need = v.way ? (c.person ? 0.85 : Clears + 0.1) : c.person ? 0 : 0.7;
       if (miss > need) continue;
       const right = v.side ?? (v.side = Math.abs(mx * uz - mz * ux) > 0.12 ? Math.sign(mx * uz - mz * ux) : c.person ? 1 : v.n % 2 ? 1 : -1), much = (need - miss) + 0.15;
       wx += uz * right * much;
       wz += -ux * right * much;
       v.clears = clock + 0.8;
-      if (v.way && d < 1.15 && dx * ux + dz * uz < -0.35) waits = !c.person || v.i > c.person.i;
+      if (v.way && d < 1.15 && dx * ux + dz * uz < -0.35) waits ||= !c.person || v.i > c.person.i;
     }
     if (clock > (v.clears ?? 0)) v.side = undefined;
     if (v.kind === 'sit' || v.kind === 'floor' || v.kind === 'squat' || v.kind === 'work') wx = wz = 0;
@@ -266,16 +270,75 @@ export class Life {
     if (l > most) [tx, tz] = [(tx / l) * most, (tz / l) * most];
     const go = Math.min(1, (v.way ? 1.1 : 0.9) * dt / Math.max(0.02, Math.hypot(tx - v.off[0], tz - v.off[1]))), nx = v.off[0] + (tx - v.off[0]) * Math.min(go, dt * 3.5), nz = v.off[1] + (tz - v.off[1]) * Math.min(go, dt * 3.5);
     if (Math.hypot(nx - v.off[0], nz - v.off[1]) > 1e-4) {
-      if (this.free(base[0] + nx, base[1], base[2] + nz)) v.off = [nx, nz];
+      if (this.free(base[0] + nx, base[1], base[2] + nz) && !this.crowds(v, px, pz, base[0] + nx, base[2] + nz)) v.off = [nx, nz];
       else if (wx || wz) {
         v.side = v.side ? -v.side : undefined;
         waits = !!v.way;
       } else v.off = [v.off[0] * Math.exp(-dt * 2), v.off[1] * Math.exp(-dt * 2)];
     }
     if (!v.way) return;
+    if (Math.hypot(...v.off) > 0.05 && ![base, v.at(clock + 0.15), v.at(clock + 0.4)].every((b) => this.free(b[0] + v.off[0], b[1], b[2] + v.off[1]))) {
+      const less = Math.max(0, 1 - (2.2 * dt) / Math.hypot(...v.off));
+      v.off = [v.off[0] * less, v.off[1] * less];
+      v.behind += dt;
+      return;
+    }
+    const goes = v.gave && Math.hypot(...v.gave) > 0.02 ? 0 : Math.min(1, ...comers.map((c) => goesOn([base[0] + v.off[0], base[1], base[2] + v.off[1]], [ux, uz], v.pace, c)));
+    if (goes < 1) waits = true;
     v.slow = (v.slow ?? 0) + ((waits ? 1 : 0) - (v.slow ?? 0)) * (1 - Math.exp(-dt * 7));
-    v.behind += dt * v.slow;
+    v.behind += dt * Math.max(v.slow, 1 - goes);
     if (!waits && v.behind > 0) v.behind = Math.max(0, v.behind - dt * 0.18);
+  }
+
+  keepsFrom(v, kept, dt, clock, comers) {
+    const b = v.at(clock), x = b[0] + v.off[0] + (v.gave?.[0] ?? 0), z = b[2] + v.off[1] + (v.gave?.[1] ?? 0);
+    const nears = (c, least) => {
+      const d = Math.hypot(c.at[0] - x, c.at[2] - z);
+      return d < least && Math.abs(c.at[1] - b[1]) < 1.6 && d < Math.hypot(c.at[0] - v.last[0], c.at[2] - v.last[2]) - 1e-4;
+    }, met = comers.some((c) => nears(c, Clears)), jams = !met && this.near(v, x, z).some((o) => nears(o, (v.jams ?? 0) < 4 ? 0.4 : 0.31));
+    v.jams = jams ? (v.jams ?? 0) + dt : 0;
+    if (!met && !(jams && v.jams < 4)) return;
+    Object.assign(v, { off: kept.off, gave: kept.gave });
+    if (v.way) v.behind = kept.behind + dt;
+  }
+
+  gives(v, base, dt, clock, comers) {
+    v.gave ??= [0, 0];
+    v.leans ??= 0;
+    if (v.kind === 'swim') return;
+    const p = v.last ?? [base[0] + v.off[0], base[1], base[2] + v.off[1]];
+    let near = null, far = Infinity;
+    for (const c of comers) {
+      const d = Math.hypot(c.at[0] - p[0], c.at[2] - p[2]);
+      if (d < far && Math.abs(c.at[1] - p[1]) < 1.6) [near, far] = [c, d];
+    }
+    const down = v.kind === 'sit' || v.kind === 'floor' || v.kind === 'squat' || v.kind === 'work', stands = !down && !(v.way && (v.slow ?? 0) < 0.5 && (v.moving ?? 0) > 0.3);
+    if (far < Gives) {
+      v.minds = clock + 1.5;
+      v.eyes = eyesOf(near);
+      if (stands && !v.given && (v.givesAt ?? 0) <= clock) {
+        v.givesAt = clock + 0.25;
+        v.given = givesTo(p, near, (x, z) => this.free(x, p[1], z) && !this.near(v, x, z).some((o) => Math.hypot(o.at[0] - x, o.at[2] - z) < 0.5));
+      }
+    }
+    if (far > Back && clock > (v.minds ?? 0)) v.given = v.eyes = undefined;
+    if (near && v.way && v.given && far > Gives && goesOn(base, [Math.sin(v.figure.yaw), Math.cos(v.figure.yaw)], 0, near) >= 1) v.given = undefined;
+    const to = v.given ?? [0, 0], dx = to[0] - v.gave[0], dz = to[1] - v.gave[1], l = Math.hypot(dx, dz), go = l < 1e-4 ? 0 : Math.min(1, ((v.given ? 1.3 : 0.6) * dt) / l);
+    if (go) {
+      const next = [v.gave[0] + dx * go, v.gave[1] + dz * go];
+      const x = base[0] + v.off[0] + next[0], z = base[2] + v.off[1] + next[1], d = near ? Math.hypot(near.at[0] - x, near.at[2] - z) : 9;
+      if (!this.crowds(v, p[0], p[2], x, z) && (d > Gives || d > far) && this.free(x, base[1], z)) v.gave = next;
+    }
+    const facing = near ? Math.abs(turnTo(v.figure.yaw, Math.atan2(near.at[0] - p[0], near.at[2] - p[2]))) : 9, leans = down && far < Gives + 0.15 ? (facing < 1.7 ? 1 : -0.5) : 0;
+    v.leans += (leans - v.leans) * (1 - Math.exp(-dt * 5));
+    v.figure.lean = Math.abs(v.leans) < 1e-3 ? 0 : v.leans;
+  }
+
+  crowds(v, x0, z0, x, z) {
+    return this.near(v, x, z).some((o) => {
+      const d = Math.hypot(o.at[0] - x, o.at[2] - z);
+      return d < 0.5 && d < Math.hypot(o.at[0] - x0, o.at[2] - z0) - 1e-5;
+    });
   }
 
   near(v, x, z) {
@@ -288,7 +351,7 @@ export class Life {
   }
 
   laid(v, dt, clock, eye, comers) {
-    const f = v.figure, acts = this.folk.act, base = v.at(clock), at = [base[0] + v.off[0], base[1], base[2] + v.off[1]], was = v.last, step = was ? Math.hypot(at[0] - was[0], at[2] - was[2]) : 0, jump = step > 1.5;
+    const f = v.figure, acts = this.folk.act, base = v.at(clock), at = [base[0] + v.off[0] + (v.gave?.[0] ?? 0), base[1], base[2] + v.off[1] + (v.gave?.[1] ?? 0)], was = v.last, step = was ? Math.hypot(at[0] - was[0], at[2] - was[2]) : 0, jump = step > 1.5;
     if (was && Math.abs(at[1] - was[1]) < 1.5) at[1] = was[1] + (at[1] - was[1]) * (1 - Math.exp(-dt * 11));
     v.vel = was && !jump && dt > 0 ? [(at[0] - was[0]) / dt, 0, (at[2] - was[2]) / dt] : [0, 0, 0];
     const pace = was && !jump ? step / Math.max(dt, 1e-3) : 0;
@@ -299,7 +362,7 @@ export class Life {
     if (v.way || v.moving > 0.25) {
       const goes = v.moving > 0.2, name = goes ? v.act ?? 'walking' : v.act === 'a jar on the head, going' ? 'a jar on the head, standing' : v.act === 'carrying a basket' ? 'carrying a basket' : 'standing easy', one = acts[name], share = f.frame.share * f.size;
       if (goes && step > 1e-4 && !jump) {
-        const heading = Math.atan2(v.vel[0], v.vel[2]), off = turnTo(f.yaw, heading), back = v.way ? v.backs(clock) : Math.abs(off) > 2;
+        const heading = Math.atan2(v.vel[0], v.vel[2]), off = turnTo(f.yaw, heading), back = v.way && !v.given ? v.backs(clock) : Math.abs(off) > (v.given ? 1.3 : 2);
         v.phase = (v.phase ?? unit(v.n, 11)) + ((back ? -1 : 1) * step) / ((name === 'chasing' ? RunStride : Stride) * share);
         f.yaw += turnTo(f.yaw, back ? heading + Math.PI : heading) * (was ? 1 - Math.exp(-dt * 8) : 1);
       }
@@ -333,6 +396,7 @@ export class Life {
       v.glance = 1.6 + unit(v.n, Math.floor(clock), 6) * 1.8;
     }
     if (comer && v.glance > 0) look = [comer.at[0], comer.at[1] + 1.55, comer.at[2]];
+    if (v.eyes) look = v.eyes;
     v.glance -= dt;
     let yaw = 0, pitch = 0;
     if (look && f.head) {
@@ -398,18 +462,4 @@ export class Life {
     f.rope = v.p.r && (v.p.b ? pays : this.folk.acts[f.now].name === 'hauling') ? { to: v.p.r, sag: v.p.b ? 0.02 * Math.hypot(v.p.r[0] - f.at[0], v.p.r[2] - f.at[2]) ** 0.8 : 0.05 } : null;
     if (!v.p.a && !v.way && f.rope === null && this.folk.acts[f.now].name === 'hauling' && f.share > 0.6 && this.body.solid.ready(v.stands[0], v.stands[2])) f.rope = v.hauls ??= this.hauled(v);
   }
-
-  keepsOff(at) {
-    let x = 0, z = 0;
-    for (const v of this.all) {
-      const o = v.last;
-      if (!o || Math.abs(o[1] - at[1]) > 1.4 || v.kind === 'swim') continue;
-      const dx = at[0] - o[0], dz = at[2] - o[2], d = Math.hypot(dx, dz);
-      if (d >= Body_ || d < 1e-4) continue;
-      x += (dx / d) * (Body_ - d);
-      z += (dz / d) * (Body_ - d);
-    }
-    return x || z ? [x, z] : null;
-  }
 }
-

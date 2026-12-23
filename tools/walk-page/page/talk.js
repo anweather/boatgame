@@ -1,5 +1,8 @@
 // Wave at somebody and they answer: who is meant by a wave (within five metres, in front), how they stop, turn and get on again, what they say (talk-<town>.json, made by the game's own rules of talk: tools/walk-page/talk.mjs), the words as lettering in the air by their head, read only by whoever waved, and the wordless murmur everybody near them hears: the game's own beats (Murmur) as a voice hummed here, a throat and a mouth worked out in numbers. Friends say to whom they talk, so that nobody answers two at once. It hangs on the page's own life and drawing from outside (window.walk) and changes nothing of them but the person spoken to. The beats, the voice and the choosing need no browser.
-import { linked, program, told } from './gl.js';
+import { Lettering } from './letters.js';
+import { Cloth } from './cloth.js';
+import { Moments, Rare, Song, sungWords, wordsAt } from './moments.js';
+import { Steps, lastsFor, nameOf } from './words.js';
 import { turnTo } from './friends.js';
 
 const Dozing = { name: 'chin in hand, on a seat', speaks: false };
@@ -227,173 +230,6 @@ export function loudAt(far) {
 
 export const dozes = (v) => v.kind === 'sit' && !v.child && unit(v.n, 77) < (v.old ? 0.45 : 0.2);
 
-export const readFor = (text, hummed) => Math.max(hummed + 1.5, 1.5 + text.length * 0.058);
-
-const Hands = {
-  cap: { font: 'italic 600 {} "Iowan Old Style", Palatino, "Book Antiqua", Georgia, serif', colour: '#e4ffe9' },
-  bone: { font: '600 {} "Hoefler Text", "Palatino Linotype", Georgia, serif', colour: '#f8efd8' },
-  chalk: { font: 'small-caps 600 {} Georgia, "Times New Roman", serif', colour: '#ffffff' },
-  cone: { font: '700 {} Optima, Candara, "Trebuchet MS", sans-serif', colour: '#ffe6c4' },
-  fjord: { font: '600 {} "Gill Sans", "Trebuchet MS", Verdana, sans-serif', colour: '#ffe9d6' },
-  giant: { font: 'italic 600 {} Georgia, "Palatino Linotype", serif', colour: '#e6f4ff' },
-  home: { font: '600 {} "Trebuchet MS", Candara, Verdana, sans-serif', colour: '#fff6e0' },
-  hulks: { font: '700 {} Rockwell, "Roboto Slab", Georgia, "Times New Roman", serif', colour: '#ffeccb' },
-  rookery: { font: '800 {} "Avenir Next", "Segoe UI", Roboto, sans-serif', colour: '#ffffff' },
-  salt: { font: '600 {} "Gill Sans", Optima, "Segoe UI", Roboto, sans-serif', colour: '#fff0f2' },
-  stilt: { font: '600 {} "Trebuchet MS", "Segoe UI", Roboto, sans-serif', colour: '#fff0c4' },
-};
-const Lettered = {
-  vert: `layout(location=0) in vec3 at; layout(location=1) in vec3 how; uniform mat4 seen; out vec3 was;
-void main() { was = how; gl_Position = seen * vec4(at, 1.0); }`,
-  frag: `in vec3 was; uniform sampler2D letters; out vec4 seen_;
-void main() { seen_ = texture(letters, was.xy) * was.z; }`,
-};
-
-class Lettering {
-  constructor(drawn) {
-    const gl = drawn.gl;
-    const em = drawn.small ? 38 : 56;
-    Object.assign(this, { drawn, gl, all: [], sheets: [], em, wide: em * 18, deep: em * 9 });
-    this.program = linked(gl, program(gl, Lettered));
-    this.vao = gl.createVertexArray();
-    this.buffer = gl.createBuffer();
-    gl.bindVertexArray(this.vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-    for (const k of [0, 1]) {
-      gl.enableVertexAttribArray(k);
-      gl.vertexAttribPointer(k, 3, gl.FLOAT, false, 24, k * 12);
-    }
-    gl.bindVertexArray(null);
-    this.canvas = document.createElement('canvas');
-    Object.assign(this.canvas, { width: this.wide, height: this.deep });
-    this.corners = new Float32Array(48 * 36);
-  }
-
-  *written(words, hand, narrow) {
-    const c = (this.pen ??= this.canvas.getContext('2d', { willReadFrequently: true })), { gl, em: Em, wide: Wide, deep: Deep } = this, most = Em * (narrow ? 12.5 : 16.5);
-    c.clearRect(0, 0, Wide, Deep);
-    Object.assign(c, { font: hand.font.replace('{}', `${Em}px`), textBaseline: 'alphabetic', lineJoin: 'round', strokeStyle: '#0c0a16' });
-    const space = c.measureText(' ').width * 1.1, sized = words.map((w) => c.measureText(w.text).width), whole = sized.reduce((s, w) => s + w + space, -space), many = Math.max(1, Math.ceil(whole / most)), aim = Math.max(...sized, (whole / many) * 1.09), rows = [];
-    let row = null;
-    words.forEach((w, i) => {
-      if (!row || row.wide + space + sized[i] > Math.min(aim, most) || (/[.?!]$/.test(words[i - 1].text) && row.wide > Em * 3 && sized.slice(i).reduce((s, x) => s + x + space, 0) > Em * 3)) rows.push((row = { wide: -space, words: [] }));
-      row.words.push({ at: w.at, x: row.wide + space, wide: sized[i], text: w.text });
-      row.wide += space + sized[i];
-    });
-    const lead = Em * 1.22, pad = Em * 0.32, out = [];
-    yield;
-    for (const [j, r] of rows.slice(0, 6).entries()) {
-      const base = pad + Em + j * lead * 1.12, left = (Wide - r.wide) / 2;
-      for (const w of r.words) {
-        const x = left + w.x;
-        for (const [broad, much] of [[0.36, 0.1], [0.25, 0.16], [0.15, 0.3], [0.07, 0.55]]) {
-          Object.assign(c, { lineWidth: broad * Em, globalAlpha: much });
-          c.strokeText(w.text, x, base);
-        }
-        Object.assign(c, { globalAlpha: 1, fillStyle: hand.colour });
-        c.fillText(w.text, x, base);
-        const lo = [Math.max(0, x - space * 0.5), base - Em * 0.98], hi = [x + w.wide + space * 0.5, base + Em * 0.34];
-        out.push({ at: w.at, uv: [lo[0] / Wide, lo[1] / Deep, hi[0] / Wide, hi[1] / Deep], box: [(lo[0] - Wide / 2) / Em, (rows.length - 1 - j) * 1.22 + 0.98, (hi[0] - Wide / 2) / Em, (rows.length - 1 - j) * 1.22 - 0.34] });
-        yield;
-      }
-    }
-    yield 'whole';
-    const sheet = this.sheets.pop() ?? gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, sheet);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.canvas);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-    return { sheet, words: out, half: Math.min(aim, most) / Em / 2, rows: rows.length };
-  }
-
-  says(v, made, lasts) {
-    this.ends(v);
-    this.all.push({ v, ...made, t: 0, lasts, over: null });
-  }
-
-  ends(v) {
-    for (const l of this.all) if (l.v === v && l.over === null) l.over = l.t;
-  }
-
-  clear() {
-    for (const l of this.all) this.sheets.push(l.sheet);
-    this.all = [];
-  }
-
-  opened(l, own, spot, half, high, head) {
-    const solid = window.walk.solid;
-    if (solid.between(own, head)) return 1;
-    const ends = [[0, high * 0.5], [-half * 0.95, high * 0.2], [half * 0.95, high * 0.2], [-half * 0.85, high * 0.85], [half * 0.85, high * 0.85], [0, high], [-half * 0.4, high * 0.3], [half * 0.4, high * 0.3]].map(([a, b]) => spot(a, b));
-    const heads = [...window.walk.life.all, ...window.walk.together.friends.values()].filter((v) => v !== l.v && v.figure.head && Math.hypot(v.figure.head[0] - own[0], v.figure.head[2] - own[2]) < Reach).map((v) => v.figure.head);
-    const hides = (h, to) => {
-      const d = to.map((x, i) => x - own[i]), long = d[0] * d[0] + d[2] * d[2], u = ((h[0] - own[0]) * d[0] + (h[2] - own[2]) * d[2]) / long;
-      return u > 0 && u < 1.05 && Math.hypot(own[0] + d[0] * u - h[0], own[2] + d[2] * u - h[2]) < 0.27 && own[1] + d[1] * u < h[1] + 0.24;
-    };
-    for (const k of [1, 0.8, 0.62, 0.46, 0.34]) if (!ends.some((e) => ((e = e.map((x, i) => own[i] + (x - own[i]) * k)), heads.some((h) => hides(h, e)) || solid.between(own, e)))) return k;
-    return 0.34;
-  }
-
-  draw({ shared, fov }, dt) {
-    if (!this.all.length) return;
-    const gl = this.gl, { drawn } = this, { eye: own, f: way, r: right, u: up } = drawn.basis, culls = gl.isEnabled(gl.CULL_FACE);
-    const tall = Math.tan((fov * Math.PI) / 360), broad = (tall * drawn.canvas.width) / drawn.canvas.height;
-    gl.useProgram(this.program.p);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.depthMask(false);
-    gl.disable(gl.CULL_FACE);
-    gl.bindVertexArray(this.vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-    this.all = this.all.filter((l) => {
-      l.t += dt;
-      if (l.over === null && l.t > l.lasts) l.over = l.t;
-      const gone = l.over === null ? 0 : (l.t - l.over) / 0.6;
-      if (gone < 1) return true;
-      this.sheets.push(l.sheet);
-      return false;
-    });
-    for (const l of this.all) {
-      const head = l.v.figure.head;
-      if (!head) continue;
-      const gone = l.over === null ? 0 : (l.t - l.over) / 0.6, to = drawn.heave.moves(head, shared).map((x, i) => x - own[i]), dot = (a) => to[0] * a[0] + to[1] * a[1] + to[2] * a[2], ahead = dot(way);
-      if (ahead < 0.35) continue;
-      const deep = Math.max(0.5, ahead - 0.28), em = 0.104 * (Math.max(deep, 1) / 2.4) ** 0.58, half = l.half * em, high = (l.rows * 1.22 + 0.2) * em, wantX = dot(right), wantY = dot(up) + 0.15 + 0.05 * soft(l.t / l.lasts) + gone * 0.05;
-      const mostX = Math.max(0, broad * deep * 0.95 - half), mostY = tall * deep * 0.9 - high, leastY = -tall * deep * 0.72, x = wantX + clamp(clamp(wantX, -mostX, mostX) - wantX, -0.75, 0.75), y = wantY + clamp(clamp(wantY, leastY, mostY) - wantY, -0.62, 0.62), c = this.corners;
-      const spot = (a, b) => [0, 1, 2].map((k) => own[k] + way[k] * deep + right[k] * (x + a) + up[k] * (y + b));
-      if (l.asked === undefined || l.t - l.asked > 0.3) {
-        l.asked = l.t;
-        l.nearer = this.opened(l, own, spot, half, high, head);
-      }
-      l.near = l.near === undefined ? l.nearer : l.near + (l.nearer - l.near) * (1 - Math.exp(-dt * 6));
-      let o = 0;
-      for (const w of l.words) {
-        const seen = soft((l.t - w.at) / 0.22) * (1 - soft(gone));
-        if (seen <= 0 || o + 36 > c.length) continue;
-        const lift = (1 - soft((l.t - w.at) / 0.4)) * -0.35, [u0, v0, u1, v1] = w.uv, [x0, y0, x1, y1] = w.box;
-        for (const [px, py, u, t] of [[x0, y0, u0, v0], [x1, y0, u1, v0], [x0, y1, u0, v1], [x0, y1, u0, v1], [x1, y0, u1, v0], [x1, y1, u1, v1]]) {
-          const a = x + px * em, b = y + (py + lift) * em;
-          for (let k = 0; k < 3; k++) c[o + k] = own[k] + (way[k] * deep + right[k] * a + up[k] * b) * l.near;
-          c[o + 3] = u;
-          c[o + 4] = t;
-          c[o + 5] = seen;
-          o += 6;
-        }
-      }
-      if (!o) continue;
-      gl.bufferData(gl.ARRAY_BUFFER, c.subarray(0, o), gl.DYNAMIC_DRAW);
-      told(gl, this.program, { seen: drawn.seen, letters: l.sheet });
-      gl.drawArrays(gl.TRIANGLES, 0, o / 6);
-    }
-    gl.bindVertexArray(null);
-    gl.depthMask(true);
-    gl.disable(gl.BLEND);
-    if (culls) gl.enable(gl.CULL_FACE);
-  }
-}
-
 class Voices {
   constructor() {
     this.all = new Set();
@@ -467,16 +303,15 @@ class Voices {
 
 class Talking {
   constructor(life, town, drawn, data) {
-    Object.assign(this, { life, town, drawn, data, mine: null, theirs: new Map(), waves: null, words: new Lettering(drawn), voices: new Voices(), making: [], real: 0 });
+    Object.assign(this, { life, town, drawn, data, mine: null, theirs: new Map(), waves: null, words: new Lettering(drawn, data.voice), voices: new Voices(), making: [], real: 0 });
     this.size = { noon: data.noon.length, dusk: data.dusk.length, lines: data.lines.length };
-    this.hand = Hands[data.voice] ?? Hands.home;
     this.hangs();
     this.warms();
   }
 
   warms() {
     for (const v of [...this.life.by.noon, ...this.life.by.dusk]) v.old = /^old/.test(v.figure.frame.name);
-    const made = beatsOf(this.data.lines[0], this.data.murmur, 0, 1), pen = this.words.written(made.words, this.hand, false);
+    const made = beatsOf(this.data.lines[0], this.data.murmur, 0, 1), pen = this.words.written(made.words);
     new Hummed(made.beats).run(performance.now() + 4);
     pen.next();
     pen.next();
@@ -504,6 +339,7 @@ class Talking {
     };
     drawn.frame = (o) => {
       const h = frame.call(drawn, o);
+      if (window.walk.life === life) this.sings(o);
       if (window.walk.life === life) this.words.draw({ ...o, shared: o.shared ?? o.clock }, this.real);
       return h;
     };
@@ -511,6 +347,8 @@ class Talking {
       Object.assign(life, { does, makesWay, laid, step });
       drawn.frame = frame;
       this.words.clear();
+      this.cloth?.gone();
+      document.getElementById('under').classList.remove('on');
       for (const v of [...life.by.noon, ...life.by.dusk]) if (v.talk) this.voices.hush(v);
     };
   }
@@ -599,6 +437,31 @@ class Talking {
     Array.isArray(s) ? this.speaks(m, s[0], (s[1] * Math.PI) / 180) : this.speaks(m, s);
   }
 
+  sings(o) {
+    const { life, drawn } = this, t = Moments.song.from === this.town.facts.key ? life.singing() : null;
+    if (t === null || !life.song.notes) return void (this.cloth?.shown && (this.cloth.ends(), this.cloth.draw(o, this.real, () => 1, this.cloth.on), (this.words.more = this.cloth.box), this.rare.ends()));
+    const lead = life.all.find((v) => v.p.n === life.song.lead), { eye } = drawn.basis, near = lead?.figure.head && Math.hypot(lead.figure.head[0] - eye[0], lead.figure.head[2] - eye[2]) < 30;
+    this.rare ??= new Rare();
+    this.sung ??= sungWords(life.song.notes);
+    if (near && t > -1.5 && this.rare.now !== 'song' && this.rare.begins('song', life.gone)) (this.cloth ??= new Cloth(drawn, this.words, Moments.song.people)).begins(lead, Song);
+    if (!this.cloth?.shown) return;
+    if (!near) this.cloth.ends();
+    const k = wordsAt(this.sung, t), now = k < 0 || t > this.sung[k].to + 0.25 ? null : this.sung[k];
+    this.cloth.draw(o, this.real, (line, i) => (now && now.line === line && now.i === i ? 2 : this.sung.some((w, j) => j <= k && w.line === line && w.i === i) ? 1 : 0), `${k} ${now ? 1 : 0}`);
+    this.words.more = this.cloth.box;
+  }
+
+  captions(now) {
+    const at = document.getElementById('under'), { under, size } = window.walk.state.words, says = under && this.under && now < this.under.until && this.mine ? this.under : null;
+    if (says === this.captioned) return;
+    this.captioned = says;
+    at.classList.toggle('on', !!says);
+    if (!says) return;
+    at.style.setProperty('--much', Steps[size]);
+    at.children[0].textContent = says.name;
+    at.children[1].textContent = says.text;
+  }
+
   nods(v) {
     const f = v.figure;
     if (f.over < 0 && !v.talk && ['stand', 'keep', 'walk', 'play'].includes(v.kind)) v.hails = { t: 0 };
@@ -629,8 +492,9 @@ class Talking {
     m.over = Infinity;
     this.tells([this.life.now, v.i, line, Math.round(((Date.now() / 1000) % 86400) * 100) / 100]);
     this.makes(v, this.data.lines[line], wait, (made) => {
-      const text = this.data.lines[line], lasts = readFor(text, made.seconds);
+      const lasts = lastsFor(made.words, made.seconds);
       this.words.says(v, made.page, lasts);
+      this.under = { text: this.data.lines[line], name: nameOf(v, window.walk.drawn.town.facts.who?.[v.n]), until: performance.now() + lasts * 1000 };
       this.begins(v, made.seconds, way);
       Object.assign(m, { over: performance.now() + lasts * 1000, line });
     }, m);
@@ -645,7 +509,7 @@ class Talking {
   makes(v, text, wait, then, mine = null, softly = 1) {
     this.making = this.making.filter((x) => x.v !== v);
     const p = this.own(v), sleepy = /^(Mm|\.\.\.)/.test(text) && v.kind === 'sit', m = sleepy ? { ...this.data.murmur, syllable: this.data.murmur.syllable * 1.35, loud: this.data.murmur.loud * 0.7 } : this.data.murmur, made = beatsOf(text, m, p?.[1] ?? 0, v.n * 31 + text.length);
-    this.making.push({ v, made, pen: mine ? this.words.written(made.words, this.hand, innerWidth < innerHeight) : null, then, mine, softly: softly * (sleepy ? 0.55 : 1), at: performance.now() + wait * 1000, sound: new Hummed(made.beats, { build: v.figure.build, seed: v.n + 11, sleepy }) });
+    this.making.push({ v, made, pen: mine ? this.words.written(made.words) : null, then, mine, softly: softly * (sleepy ? 0.55 : 1), at: performance.now() + wait * 1000, sound: new Hummed(made.beats, { build: v.figure.build, seed: v.n + 11, sleepy }) });
   }
 
   step(dt, clock) {
@@ -659,6 +523,7 @@ class Talking {
       this.waved();
     }
     this.hears(own, clock);
+    this.captions(now);
     let left = 2;
     for (const x of [...this.making]) {
       const from = performance.now();

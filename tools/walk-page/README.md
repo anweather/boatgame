@@ -27,6 +27,19 @@ node tools/walk-page/publish.mjs "what changed"            # out/ on to pages/wa
 An address ending in `#debug` shows frames a second, triangles, draws, what was sent and how long until one could walk;
 `#cap-landing` opens that place at once.
 
+## What people say, and how near they come
+
+The rules are in `docs/design/adr/0050-words-belong-to-the-world.md`. `page/words.js` has the sums (size, rows, the place beside the head, the
+glow's darkness), `page/letters.js` draws by them over the finished picture, `page/cloth.js` is the song's cloth at the Evening Door, and
+`page/moments.js` is the one place that says which moments are on a cloth. Each people's letters are `page/letters-<people>.json`, made by
+`tools/words/letters.py`. `page/manners.js` says how near people come and how one slides round them.
+
+```sh
+node tools/walk-page/talks.mjs                                   # 400 talks as sums, 20 s: what is hidden, covered, cut off (--before: as it was)
+node tools/walk-page/arm.mjs                                     # 2,000 ways of coming up to people, 80 s: the nearest face, who stood stuck
+node tools/walk-page/said.mjs fjord-town folder near:29:1.5:0:0  # somebody saying their first line, from 1.5 m, at noon; and the light measured in the picture
+```
+
 ## Friends
 
 The page asks `window.claude.use('room')` for the live room an artifact is offered (the capability `room`, `{}`, declared on the server) and is
