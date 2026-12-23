@@ -20,6 +20,9 @@ public class TownsWalkedTests
     public void APersonWalksAllOfTheFjordTown() => Walked(FjordTown.Key, 111, "cottage 8", "the south house's store");
 
     [Test]
+    public void APersonWalksAllOfTheStiltCity() => Walked(StiltQuarter.Key, 55);
+
+    [Test]
     public void ABodyIsStoppedByALowBeamAndAStepTooHighAndClimbsAStair()
     {
         var box = new System.Collections.Generic.List<UnityEngine.Vector3>();

@@ -16,12 +16,14 @@ public static class TownWalkMaker
         return r.rooms.GroupBy(q => Mathf.RoundToInt(q.lo.y * 5f)).OrderBy(g => g.Key).Select(g => (g.Select(q => q.lo).Aggregate(Vector3.Min), g.Select(q => q.hi).Aggregate(Vector3.Max))).ToList();
     }
 
-    public const bool PanesOut = false;
+    const float PaneRound = 0.3f, LightsRound = 1f;
 
-    public static IEnumerable<(Vector3 at, float round, Vector3 from)> Windows(KitRecipe r)
+    public static bool PanesOut(string key) => key == StiltQuarter.Key || key == StiltQuarter.LowKey;
+
+    public static IEnumerable<(Vector3 at, float round, Vector3 from)> Windows(KitRecipe r, string key)
     {
         foreach (var s in r.storeys)
-            foreach (var (at, size, _) in s.windows) yield return (at, size, (s.lo + s.hi) * 0.5f);
+            foreach (var (at, size, _) in s.windows) yield return (at, PanesOut(key) || size > LightsRound ? PaneRound : size, (s.lo + s.hi) * 0.5f);
     }
 
     public static IEnumerable<(string name, Vector2[] line, float half)> Ways(SettlementPlan plan)

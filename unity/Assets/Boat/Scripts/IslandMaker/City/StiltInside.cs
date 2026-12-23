@@ -252,7 +252,7 @@ public sealed class StiltRoom
 public static class StiltInside
 {
     const string Mangrove = StiltParts.Mangrove, Black = StiltParts.Black, Mud = StiltParts.Mud, Shell = StiltParts.Shell, Tannin = StiltParts.Tannin, Wax = StiltParts.Wax, Grey = StiltParts.GreyPole, Pale = StiltParts.Pale;
-    public const float LoftUp = 0.1f, StairRun = 0.16f, StairWide = 0.72f, Joist = 0.14f, Window = 0.85f, WindowOut = 0.15f, DoorOut = 0.3f, PlatformUp = 0.34f;
+    public const float LoftUp = 0.1f, StairRun = 0.16f, StairWide = 0.86f, StairClear = 0.45f, Joist = 0.14f, Window = 0.85f, WindowOut = 0.15f, DoorOut = 0.3f, PlatformUp = 0.34f;
     static readonly int[] AnyWall = { StiltRoom.Front, StiltRoom.Right, StiltRoom.Back, StiltRoom.Left };
 
     static float U(int seed, int k, int salt) => StiltParts.U(seed, k, salt);
@@ -439,7 +439,7 @@ public static class StiltInside
                         if (alongZ && low || l1 - l0 - length < 1.95f) continue;
                         float edge = low ? l0 + length : l1 - length, s0 = low ? edge : edge - StairWide, s1 = low ? edge + StairWide : edge, sign = near ? 1f : -1f;
                         float topAt = mid + sign * 0.05f, start = topAt - sign * run, end = topAt + sign * 0.66f;
-                        if (near ? start < a0 + 0.12f : start > a1 - 0.12f) (start, topAt, end) = near ? (a0 + 0.12f, a0 + 0.12f + run, a0 + 0.78f + run) : (a1 - 0.12f, a1 - 0.12f - run, a1 - 0.78f - run);
+                        if (near ? start < a0 + StairClear : start > a1 - StairClear) (start, topAt, end) = near ? (a0 + StairClear, a0 + StairClear + run, a0 + StairClear + 0.66f + run) : (a1 - StairClear, a1 - StairClear - run, a1 - StairClear - 0.66f - run);
                         float a = Mathf.Min(start - sign * 0.5f, topAt), b = Mathf.Max(start - sign * 0.5f, topAt), bad = 0f;
                         void Clash(float lo, float hi, float from, float to, bool wallLow)
                         {
@@ -469,9 +469,10 @@ public static class StiltInside
             Vector2 Q(float a, float l) => alongZ ? new Vector2(a, l) : new Vector2(l, a);
             void Rect(float a, float b, float c, float d, Action<Vector2, Vector2> lay) => lay(Vector2.Min(Q(a, c), Q(b, d)), Vector2.Max(Q(a, c), Q(b, d)));
             float past = Mathf.Lerp(o.start, o.top, 0.8f);
-            Rect(o.start - sign * 0.3f, past, s0, s1, (lo, hi) => room.Block(lo, hi, 0f, 2.3f));
+            Rect(o.start - sign * 0.44f, past, s0, s1, (lo, hi) => room.Block(lo, hi, 0f, 2.3f));
             Rect(o.start, o.end, s0, s1, (lo, hi) => room.Block(lo, hi, 2.05f, up + 1.95f));
-            Rect(o.start - sign * 0.02f, o.start + sign * 0.42f, o.low ? s1 : s0 - 0.5f, o.low ? s1 + 0.5f : s0, (lo, hi) => { room.Keep(lo, hi); room.Must(lo, hi); });
+            Rect(o.start - sign * 0.42f, o.start + sign * 0.1f, o.low ? s1 : s0 - 0.5f, o.low ? s1 + 0.5f : s0, (lo, hi) => room.Keep(lo, hi));
+            Rect(o.start - sign * 0.36f, o.start - sign * 0.06f, o.low ? s1 + 0.1f : s0 - 0.4f, o.low ? s1 + 0.4f : s0 - 0.1f, (lo, hi) => room.Must(lo, hi));
             Rect(a0, a1, Mathf.Min(far, o.edge), Mathf.Max(far, o.edge), (lo, hi) => room.Block(lo, hi, up - Joist - 0.08f, up + 2f));
             float intoLoft = o.low ? -1f : 1f, stands = (o.low ? s1 : s0) + 0.05f * intoLoft, holds = o.edge + 0.08f * intoLoft;
             foreach (var (a, l) in new[] { (o.end - 0.04f * sign, stands), (a0 + 0.08f, holds), (a1 - 0.08f, holds) }) Rect(a - 0.07f, a + 0.07f, l - 0.07f, l + 0.07f, (lo, hi) => room.Block(lo, hi, 0f, 2.3f));
@@ -905,7 +906,7 @@ public static class StiltInside
         for (int k = 1; k < beams; k++)
         {
             float z = Mathf.Lerp(z0, z1, (float)k / beams);
-            bool cut = z > hole - 0.1f && z < to + 0.1f;
+            bool cut = z > hole - 0.35f && z < to + 0.1f;
             StiltParts.Bar(r, Mangrove, new Vector3(cut ? rail : x0, low - 0.09f, z), new Vector3(x1, low - 0.09f, z), 0.17f);
         }
         float m0 = (x0 + x1) * 0.5f;

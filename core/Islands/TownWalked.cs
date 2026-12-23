@@ -575,8 +575,8 @@ public sealed class TownWalked
                 }
             if (hit != null) found.Add(new WalkFault("door", s.name, hit, where, 3.5f));
         }
-        bool panesOut = TownWalkMaker.PanesOut;
-        foreach (var (at, round, from) in TownWalkMaker.Windows(r))
+        bool panesOut = TownWalkMaker.PanesOut(key);
+        foreach (var (at, round, from) in TownWalkMaker.Windows(r, key))
         {
             var out_ = at - from;
             out_.y = 0f;
@@ -627,7 +627,7 @@ public sealed class TownWalked
         lock (counted)
         {
             for (int i = 0; i < doors; i++) Count("door", i < found.Count(f => f.kind == "door"));
-            int windows = TownWalkMaker.Windows(r).Count(), wrong = found.Where(f => f.kind == "window").Select(f => f.at).Distinct().Count();
+            int windows = TownWalkMaker.Windows(r, key).Count(), wrong = found.Where(f => f.kind == "window").Select(f => f.at).Distinct().Count();
             for (int i = 0; i < windows; i++) Count("window", i < wrong);
             Count("room", found.Any(f => f.kind == "room" || f.kind == "furniture"));
         }
@@ -647,7 +647,7 @@ public sealed class TownWalked
         if (floors.Count == 0) return;
         var r = s.recipe;
         var said = new Dictionary<string, (int n, Vector3 at)>();
-        var panes = TownWalkMaker.Windows(r).ToList();
+        var panes = TownWalkMaker.Windows(r, key).ToList();
         void Try(string what, Vector3 p)
         {
             int f = floors.FindLastIndex(q => p.y > q.lo.y + 0.12f && p.y < q.lo.y + 1.9f);

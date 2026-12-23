@@ -111,6 +111,7 @@ public static class StiltHeart
                 if (k % 3 == 1) StiltParts.Bar(r, Grey, on(a, out_, y - 0.1f), on(a, out_, y + 0.97f), 0.055f);
             }
         }
+        r.Begin(KitPart.Beam, Mangrove);
         for (int k = 0; k < 8; k++)
         {
             float a = 45f * k + 22.5f, turned = Mathf.Repeat(a - StairFrom, 360f), y = up * turned / StairRound - 0.18f;
