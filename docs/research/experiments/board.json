@@ -1890,10 +1890,10 @@
   "question": "would something that floats, thrown to a mate in the water and held on to, keep them from being lost until the boat is back?",
   "where": "outside",
   "batch": "",
-  "status": "running",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Not as asked: it keeps a mate from being lost, but does not bring them back; first a ship that can be stopped beside a swimmer (#1693)",
+  "result": "Of a hundred falls by raft, 33 are lost if the friend rows back at once and 67 are aboard again after 48 seconds; a thrown float saves most of the 33 and brings nobody back sooner. By ship all hundred are lost today: she comes back and goes past. A float leaves 22 lost there, and 7 aboard within five minutes. If anything is thrown, a corded gourd: 1 kg, 31 to 36 m.",
+  "path": "https://github.com/anweather/boatgame/blob/feature/1687-something-that-floats/docs/research/experiments/1687-something-that-floats/README.md",
   "tags": [
    "overboard",
    "finding-each-other"
