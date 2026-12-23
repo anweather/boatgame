@@ -3,7 +3,7 @@ static const float TuftBottom = 5000.0, TuftThick = 350.0, TuftGridPeriod = 3600
 static const float TuftAlong = 720.0, TuftRow = 600.0, TuftStray = 0.42;
 static const float TuftSmallest = 130.0, TuftLargest = 520.0, TuftLonger = 1.25;
 static const float TuftClump = 5000.0, TuftGrain = 12000.0, TuftBow = 15000.0, TuftBowReach = 2400.0;
-static const float TuftRagged = 1.5, TuftPeak = 0.2, TuftBaseLit = 0.3, TuftTopLit = 0.62, TuftPatch = 40000.0, TuftPatchFrom = 0.44, TuftMelt = 0.35;
+static const float TuftWhole = 1.15, TuftTorn = 0.75, TuftFrayed = 0.7, TuftThin = 0.42, TuftPeak = 0.12, TuftBaseLit = 0.3, TuftTopLit = 0.62, TuftPatch = 40000.0, TuftPatchFrom = 0.44, TuftMelt = 0.35;
 
 float TuftHash(float2 p)
 {
@@ -67,8 +67,8 @@ float Tufts(float3 p, float3 q, float lod)
     if (v <= 0.02) return 0.0;
     float torn = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1500.0 + 0.19, lod).r;
     float frayed = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q / 600.0 + 0.43, lod + 0.5).r;
-    v = saturate(v - (1.0 - torn * 0.45 - frayed * 0.55) * TuftRagged * (1.0 - v));
-    return v * v * thick * TuftPeak;
+    v = saturate(v * TuftWhole + (torn - 0.3) * TuftTorn + (frayed - 0.5) * TuftFrayed - TuftThin);
+    return v * sqrt(v) * thick * TuftPeak;
 }
 
 float TuftLit(float y)
