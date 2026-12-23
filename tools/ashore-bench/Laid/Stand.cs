@@ -8,7 +8,7 @@ public sealed class Stand
     public readonly List<(ForestShapes.Shape shape, float to)> levels = new();
     public Vector4 tint = FloraPalette.ShaderTint(null);
     public float undersides, foot = 0.35f;
-    public bool shadow;
+    public bool shadow, alike;
     public readonly List<Matrix4x4> places = new();
 
     public Stand(string name, params (ForestShapes.Shape shape, float to)[] levels)

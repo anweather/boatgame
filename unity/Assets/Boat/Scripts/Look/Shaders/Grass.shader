@@ -131,6 +131,7 @@ Shader "Boat/Grass"
                 o.ambient = SampleSH(half3(0, 1, 0)) * (1.0 - palmShade.g);
                 SkyOpened(o.ambient, q);
                 float green = GroundGreen(input.positionOS.y, lerp(1.0, n.y, bank), rough, GroundNoise(asToday * 0.06)) - 0.25;
+                green = lerp(green, 0.75, _GrassLook.z * saturate(input.made.a - 1.0));
                 o.grow = float4(cover * fade * smoothstep(0.1, 0.45, clump + 0.25 * cover) * saturate((clump - 1.0 + _GrassLook.y) * 4.0 + step(1.0, _GrassLook.y)), h, (saturate(dot(normalize(n + half3(0, 1.5, 0)), light.direction)) + h * LowSunUpright(light.direction)) * CloudShadow(ground.xz), green);
                 o.normalWS = n;
                 o.lawn = GrassLawn(cover, green, layer);

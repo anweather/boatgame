@@ -16,6 +16,11 @@ public static class Program
     {
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = Inv;
         if (args[0] == "find") return Find(args.Skip(1).Select(int.Parse));
+        if (args[0] == "home")
+        {
+            Costs.HomeSaid(int.Parse(args[1]));
+            return 0;
+        }
         var folder = args[1];
         Directory.CreateDirectory(folder);
         int seed = int.Parse(args[2]);

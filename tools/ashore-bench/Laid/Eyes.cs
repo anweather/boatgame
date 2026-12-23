@@ -137,6 +137,7 @@ public sealed class Eyes
             var p = Along(float.Parse(name.Substring(2), CultureInfo.InvariantCulture), out var on);
             return Standing(p, on);
         }
+        if (name.StartsWith("by", StringComparison.Ordinal) && name.Contains('-')) return By(name.Substring(name.IndexOf('-') + 1), name.StartsWith("by-", StringComparison.Ordinal) ? 6f : float.Parse(name.Substring(2, name.IndexOf('-') - 2), CultureInfo.InvariantCulture));
         switch (name)
         {
             case "landing":
@@ -177,6 +178,24 @@ public sealed class Eyes
             }
         }
         throw new ArgumentException("no eye named " + name);
+    }
+
+    (Vector3, Vector3) By(string kind, float off)
+    {
+        var all = stands.Where(s => s.name.StartsWith(kind, StringComparison.OrdinalIgnoreCase)).SelectMany(s => s.places).Select(m => new Vector2(m.m03, m.m23)).ToList();
+        if (all.Count == 0) return Of("top");
+        var tried = all.Where((_, i) => i % Mathf.Max(1, all.Count / 400) == 0).ToList();
+        var best = tried.OrderByDescending(p => all.Count(q => (q - p).sqrMagnitude < 144f) - 0.004f * (p - growth.trail.view).magnitude).First();
+        for (float r = off; r < off + 12f; r += 1.5f)
+            for (int k = 0; k < 12; k++)
+            {
+                var w = new Vector2(Mathf.Sin(k * 0.5236f + 2.4f), Mathf.Cos(k * 0.5236f + 2.4f));
+                var p = best + w * r;
+                if (!Free(p, 1.2f) || !Free(p - w * 2.5f, 0.9f) || Steep(p) > 0.5f || Ground(p) < 0.4f) continue;
+                float h = Ground(p) + Up;
+                return (new Vector3(p.x, h, p.y), new Vector3(best.x, Mathf.Lerp(Ground(best) + 1.2f, h, 0.4f), best.y));
+            }
+        return Standing(best, growth.trail.view);
     }
 
     (Vector3, Vector3) Wood()

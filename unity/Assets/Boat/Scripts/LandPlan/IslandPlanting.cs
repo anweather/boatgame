@@ -1,0 +1,238 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// An ordinary island planted (#202), from its raised grid, its made ground and its kind's rules (PlantRules), as plain sums of its seed for the island's worker: first what each place is like on an 8 m grid (how sheltered from the weather, how far in a hollow, how near water), then rule by rule, the trees first: each try kept in its own slot across the cores and then taken in order where it has room, so the same island on every machine; the trees' shade is worked out before what grows under them. Nothing stands on a way, a landing, a site, a cliff, a rock or in water.
+public sealed class IslandPlanting
+{
+    public const float Coarse = 8f, ShadeCell = 4f, Lowest = 0.7f, RoomCell = 6f, BeforeWay = 0.15f, CarpetWithin = 0.6f;
+    public const int ShelterLooks = 6;
+
+    public readonly List<PlantedPiece> pieces = new();
+    public readonly List<PalmPlan.Standing> shade = new();
+
+    readonly PlantedIsland planted;
+    readonly IMadeGround made;
+    readonly float[] heights;
+    readonly int n, m, sm;
+    readonly float step, half;
+    readonly float[] sheltered, hollow, wet, shades;
+    readonly Dictionary<long, List<Vector3>> taken = new();
+
+    IslandPlanting(PlantedIsland planted, IMadeGround made, float[] heights, int n, float step, float half)
+    {
+        this.planted = planted;
+        this.made = made;
+        this.heights = heights;
+        this.n = n;
+        this.step = step;
+        this.half = half;
+        m = Mathf.CeilToInt(half * 2f / Coarse) + 1;
+        sm = Mathf.CeilToInt(half * 2f / ShadeCell) + 1;
+        sheltered = new float[m * m];
+        hollow = new float[m * m];
+        wet = new float[m * m];
+        shades = new float[sm * sm];
+    }
+
+    public static IslandPlanting Lay(PlantedIsland planted, IMadeGround made, float[] heights, int n, float step, float half, List<Vector3> solid)
+    {
+        var rules = PlantRules.Of(planted.biome);
+        if (rules == null) return null;
+        var g = new IslandPlanting(planted, made, heights, n, step, half);
+        g.Look();
+        foreach (var s in solid) g.Take(new Vector2(s.x, s.y), s.z);
+        bool shaded = false;
+        for (int r = 0; r < rules.Length; r++)
+        {
+            if (!shaded && rules[r].crown <= 0f)
+            {
+                g.Shaded();
+                shaded = true;
+            }
+            g.Rule(rules[r], r);
+        }
+        return g;
+    }
+
+    public float Height(Vector2 p) => BeachPlants.GroundAt(heights, n, step, half, p);
+
+    float R(int rule, int salt, int i, int j) => Seeded.Grain(unchecked(planted.seed * 7 + rule * 104729 + salt * 1299709), i, j);
+
+    void Look()
+    {
+        var from = planted.weatherFrom;
+        GridRows.Each(m, j =>
+        {
+            for (int i = 0; i < m; i++)
+            {
+                var p = new Vector2(-half + i * Coarse, -half + j * Coarse);
+                float h = Height(p);
+                if (h < -1f) continue;
+                float most = -1f;
+                for (int k = 1; k <= ShelterLooks; k++)
+                {
+                    float d = 9f * k * (1f + 0.25f * k);
+                    most = Mathf.Max(most, (Height(p + from * d) - h) / d);
+                }
+                sheltered[j * m + i] = most;
+                float round = 0f;
+                for (int k = 0; k < 8; k++) round += Mathf.Max(Height(p + new Vector2(Mathf.Cos(k * 0.7854f), Mathf.Sin(k * 0.7854f)) * 18f), 0f);
+                hollow[j * m + i] = Mathf.Clamp((round / 8f - h) / 3f, -1f, 1f);
+                if (MadeLooks.Water(made.GroundAt(p))) wet[j * m + i] = 1f;
+            }
+        });
+        for (int turn = 0; turn < 2; turn++)
+        {
+            var was = (float[])wet.Clone();
+            for (int j = 1; j < m - 1; j++)
+                for (int i = 1; i < m - 1; i++)
+                {
+                    int k = j * m + i;
+                    float most = Mathf.Max(Mathf.Max(was[k - 1], was[k + 1]), Mathf.Max(was[k - m], was[k + m]));
+                    wet[k] = Mathf.Max(was[k], most * 0.6f);
+                }
+        }
+    }
+
+    static float Read(float[] grid, int wide, float cell, float half, Vector2 p)
+    {
+        float x = Mathf.Clamp((p.x + half) / cell, 0f, wide - 1.001f), y = Mathf.Clamp((p.y + half) / cell, 0f, wide - 1.001f);
+        int i = (int)x, j = (int)y, k = j * wide + i;
+        float u = x - i, v = y - j;
+        return Mathf.Lerp(Mathf.Lerp(grid[k], grid[k + 1], u), Mathf.Lerp(grid[k + wide], grid[k + wide + 1], u), v);
+    }
+
+    public PlantPlace At(Vector2 p)
+    {
+        var at = new PlantPlace { seed = planted.seed, p = p, height = Height(p), way = planted.FromAWay(p), round = planted.FromARound(p), within = planted.InARound(p) };
+        if (at.height < Lowest) return at;
+        float dx = Height(p + new Vector2(1.5f, 0f)) - Height(p - new Vector2(1.5f, 0f)), dz = Height(p + new Vector2(0f, 1.5f)) - Height(p - new Vector2(0f, 1.5f));
+        at.slope = Mathf.Sqrt(dx * dx + dz * dz) / 3f;
+        made.Shape(p, out _, out _, out at.ashore);
+        at.look = made.GroundAt(p);
+        at.high = Mathf.Clamp01(at.height / planted.peak);
+        float shelter = Read(sheltered, m, Coarse, half, p);
+        at.sheltered = PlantFields.Step(0.02f, 0.2f, shelter);
+        at.exposed = Mathf.Clamp01(PlantFields.Step(0.02f, -0.12f, shelter) * 0.7f + 0.5f * PlantFields.Step(0.55f, 1f, at.high));
+        at.hollow = Read(hollow, m, Coarse, half, p);
+        at.wet = Read(wet, m, Coarse, half, p);
+        at.shade = Read(shades, sm, ShadeCell, half, p);
+        at.wide = PlantFields.At(planted.seed, 1, p, PlantFields.Wide);
+        at.glade = PlantFields.At(planted.seed, 2, p, PlantFields.Glade);
+        at.bed = PlantFields.At(planted.seed, 3, p, PlantFields.Bed);
+        return at;
+    }
+
+    void Take(Vector2 p, float room)
+    {
+        if (room <= 0f) return;
+        int reach = Mathf.CeilToInt(room / RoomCell);
+        int i = Mathf.FloorToInt(p.x / RoomCell), j = Mathf.FloorToInt(p.y / RoomCell);
+        for (int y = j - reach; y <= j + reach; y++)
+            for (int x = i - reach; x <= i + reach; x++)
+            {
+                long key = ((long)x << 32) ^ (uint)y;
+                if (!taken.TryGetValue(key, out var list)) taken[key] = list = new List<Vector3>();
+                list.Add(new Vector3(p.x, p.y, room));
+            }
+    }
+
+    bool Room(Vector2 p, float room)
+    {
+        long key = ((long)Mathf.FloorToInt(p.x / RoomCell) << 32) ^ (uint)Mathf.FloorToInt(p.y / RoomCell);
+        if (!taken.TryGetValue(key, out var list)) return true;
+        foreach (var t in list)
+        {
+            float apart = room + t.z, x = t.x - p.x, y = t.y - p.y;
+            if (x * x + y * y < apart * apart) return false;
+        }
+        return true;
+    }
+
+    struct Tried
+    {
+        public PlantedPiece piece;
+        public float room, crown;
+        public bool stands;
+    }
+
+    void Rule(PlantRule rule, int index)
+    {
+        int cells = Mathf.CeilToInt(half * 2f / rule.every), each = 1 + rule.group;
+        var tried = new Tried[cells * cells * each];
+        GridRows.Each(cells, j =>
+        {
+            for (int i = 0; i < cells; i++)
+            {
+                var p = new Vector2(-half + (i + R(index, 1, i, j)) * rule.every, -half + (j + R(index, 2, i, j)) * rule.every);
+                var at = At(p);
+                if (!Suits(rule, at)) continue;
+                float fits = Mathf.Clamp01(rule.where(at)) * rule.share;
+                if (R(index, 3, i, j) >= fits) continue;
+                int slot = (j * cells + i) * each;
+                tried[slot] = Laid(rule, index, at, i, j, 0, 1f);
+                for (int k = 1; k < each; k++)
+                {
+                    float a = (R(index, 4 + k * 5, i, j) + k) * 2.39996f, r = rule.groupReach * Mathf.Sqrt((k - 0.5f + R(index, 5 + k * 5, i, j)) / rule.group);
+                    var q = At(p + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r);
+                    if (!Suits(rule, q) || rule.where(q) <= 0.02f) continue;
+                    tried[slot + k] = Laid(rule, index, q, i, j, k, Mathf.Lerp(1f, 0.6f, r / rule.groupReach));
+                }
+            }
+        });
+        foreach (var t in tried)
+        {
+            if (!t.stands || !Room(t.piece.Local, t.room)) continue;
+            Take(t.piece.Local, t.room);
+            pieces.Add(t.piece);
+            if (t.crown > 0f) shade.Add(new PalmPlan.Standing { foot = t.piece.Local, crown = t.piece.Local, footReach = Mathf.Max(t.piece.stem * 3f, 0.6f), crownReach = t.crown });
+        }
+    }
+
+    static bool Suits(PlantRule rule, PlantPlace at) => at.height >= Lowest && at.slope <= rule.steepest && at.way > rule.fromAWay + BeforeWay && (rule.room > 0f ? at.round > rule.fromAWay : at.within < CarpetWithin) && (at.Green || at.Beach);
+
+    Tried Laid(PlantRule rule, int index, PlantPlace at, int i, int j, int k, float smaller)
+    {
+        float size = Mathf.Lerp(rule.size.x, rule.size.y, R(index, 6 + k * 5, i, j)) * smaller, turn = R(index, 7 + k * 5, i, j) * 360f;
+        if (rule.combed) turn = Mathf.Atan2(-planted.weatherFrom.x, -planted.weatherFrom.y) * Mathf.Rad2Deg + (R(index, 7 + k * 5, i, j) - 0.5f) * 24f;
+        if (rule.downhill)
+        {
+            float dx = Height(at.p - new Vector2(1.5f, 0f)) - Height(at.p + new Vector2(1.5f, 0f)), dz = Height(at.p - new Vector2(0f, 1.5f)) - Height(at.p + new Vector2(0f, 1.5f));
+            if (dx * dx + dz * dz > 1e-4f) turn = Mathf.Atan2(dx, dz) * Mathf.Rad2Deg + (R(index, 7 + k * 5, i, j) - 0.5f) * 40f;
+        }
+        var up = Vector3.up;
+        if (rule.withSlope > 0f)
+        {
+            float dx = (Height(at.p + new Vector2(1f, 0f)) - Height(at.p - new Vector2(1f, 0f))) * 0.5f, dz = (Height(at.p + new Vector2(0f, 1f)) - Height(at.p - new Vector2(0f, 1f))) * 0.5f;
+            up = new Vector3(-dx * rule.withSlope, 1f, -dz * rule.withSlope).normalized;
+        }
+        var piece = new PlantedPiece
+        {
+            kind = rule.kind,
+            shape = (byte)(rule.firstShape + Mathf.Min(rule.shapes - 1, (int)(R(index, 8 + k * 5, i, j) * rule.shapes))),
+            at = new Vector3(at.p.x, at.height - rule.sunk * size, at.p.y),
+            size = size,
+            high = size * Mathf.Lerp(0.92f, 1.08f, R(index, 9 + k * 5, i, j)),
+            turn = turn,
+            stem = rule.stem * size,
+            up = up,
+        };
+        return new Tried { piece = piece, room = rule.room * size, crown = rule.crown * size, stands = true };
+    }
+
+    void Shaded()
+    {
+        foreach (var s in shade)
+        {
+            float reach = s.crownReach * 1.15f;
+            int i0 = Mathf.Max(0, Mathf.FloorToInt((s.foot.x - reach + half) / ShadeCell)), i1 = Mathf.Min(sm - 1, Mathf.CeilToInt((s.foot.x + reach + half) / ShadeCell));
+            int j0 = Mathf.Max(0, Mathf.FloorToInt((s.foot.y - reach + half) / ShadeCell)), j1 = Mathf.Min(sm - 1, Mathf.CeilToInt((s.foot.y + reach + half) / ShadeCell));
+            for (int j = j0; j <= j1; j++)
+                for (int i = i0; i <= i1; i++)
+                {
+                    float d = (new Vector2(-half + i * ShadeCell, -half + j * ShadeCell) - s.foot).magnitude;
+                    shades[j * sm + i] = Mathf.Max(shades[j * sm + i], 1f - PlantFields.Step(0.45f, 1f, d / reach));
+                }
+        }
+    }
+}

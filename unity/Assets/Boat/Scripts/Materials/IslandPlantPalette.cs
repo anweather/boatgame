@@ -1,0 +1,74 @@
+using UnityEngine;
+
+// The colours of what grows, lies and stands on the ordinary islands (#202), a swatch each as it is seen in fair light, by the kind of island it is on; read in linear light by the shapes (IslandPlantShapes); and the ground's own patches, last, as an inspector shows them (IslandGroundCovers).
+public static class IslandPlantPalette
+{
+    static Color C(int rgb)
+    {
+        var c = new Color((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f).linear;
+        c.a = 0f;
+        return c;
+    }
+
+    public static readonly Color
+        OakBark = C(0x8C7658), OakBarkTop = C(0xA8916C), OakDeep = C(0x48692A), OakLit = C(0xA9C250),
+        OakCore = C(0x3A5722), ThornBark = C(0x5C4F44), ThornDeep = C(0x466A36), ThornLit = C(0x9CBC5A),
+        May = C(0xF1EDE4), MayShade = C(0xD5D6C4), GorseDeep = C(0x2C4322), GorseLit = C(0x61803A),
+        GorseGold = C(0xF2C21E), GorseOrange = C(0xD9930F), FernStem = C(0x7C7238), FernDeep = C(0x3F6A24),
+        FernLit = C(0x8DB04A), FernRust = C(0xA8753A), HayLow = C(0x7E8A3E), HayMid = C(0xB3AE5C),
+        HaySeed = C(0xD9C684), HayRed = C(0xB98F62), BellDeep = C(0x5560CC), BellLit = C(0x96A0F4),
+        BellLeaf = C(0x47702F), BellLeafLit = C(0x6F9A45), GloveDeep = C(0x9C2F76), GloveLit = C(0xDF7DB8),
+        GloveLeaf = C(0x5F8A48), VaneStem = C(0x8C6A4C), VaneFoot = C(0x4F7A52), VanePale = C(0xFBF5B4),
+        VaneMid = C(0xBCE070), VaneComb = C(0xC8402E), VaneCombTip = C(0xF08A4A), HillEarth = C(0x6E6A3C),
+        HillTurf = C(0x7FA04A), Thyme = C(0xA46FB8), ThymeLit = C(0xC79AD6), MarramLow = C(0x7F9160),
+        MarramTip = C(0xC9CB96), MarramDead = C(0xCDB98A), Kale = C(0x7FA39A), KaleLit = C(0xB8CFC2),
+        KaleRib = C(0xA78BA6), KaleBloom = C(0xF3F1E6), DeadWood = C(0x8D8470), DeadWoodDark = C(0x5A5040),
+        Moss = C(0x6F8E35), MossLit = C(0x9DB84E), SarsenLow = C(0x77756B), SarsenHigh = C(0xB5B2A4),
+        LichenGold = C(0xC79A3C), LichenPale = C(0xB9C29E), FlintBlack = C(0x3C3B42), FlintGrey = C(0x6C6A70),
+        FlintRind = C(0xDCD8CA), MeadowGrassTouchA = C(0x6F8A42), MeadowGrassTouchB = C(0x5E8038), MeadowGrassTouchC = C(0x2A1416),
+        MeadowGrassTouchD = C(0xD8321E), MeadowGrassTouchE = C(0xEE5A32), MeadowGrassTouchF = C(0xEDB72A), MeadowGrassTouchG = C(0xF6F4EA),
+        MeadowGrassTouchH = C(0xEFEDE4), BoughTouchA = C(0xC9B083), BoughTouchB = C(0xA98F62);
+
+    public static readonly Color
+        AcaciaBark = C(0x6A4C38), AcaciaBarkTop = C(0x8C6A4C), AcaciaDeep = C(0x738A3A), AcaciaLit = C(0xC6CE66),
+        AcaciaCore = C(0x667C36), JarFoot = C(0x8A4A34), JarSide = C(0xC4785A), JarRib = C(0x9C5440),
+        JarNeck = C(0xD9A084), JarLeaf = C(0x5F9468), JarLeafLit = C(0xA9D48C), JarBloom = C(0xFFF3D8),
+        TwigDark = C(0x6E5644), TwigPale = C(0xA98F74), ThornLeaf = C(0x7F8E44), ThornLeafLit = C(0xB3B866),
+        SpurgeDeep = C(0x3F6B50), SpurgeLit = C(0x86B27C), SpurgeTip = C(0xD9584A), AloeDeep = C(0x4C7A66),
+        AloeLit = C(0x9CC3A0), AloeRust = C(0xC8785A), PokerLow = C(0xF0A43A), PokerTop = C(0xDE3E24),
+        StrawLow = C(0x94783C), StrawMid = C(0xD3AE58), StrawTip = C(0xF2DC98), MatLeaf = C(0x7FA06A),
+        MatLeafRed = C(0xA85A4C), FlowerPink = C(0xF0529A), FlowerOrange = C(0xF98A2C), FlowerCream = C(0xFFF0C4),
+        RedLow = C(0x7E3E28), RedHigh = C(0xD08A5C), QuartzPale = C(0xEADFCF), JarTreeTouchA = C(0xF0B030),
+        DeadThornLow = C(0x8B7E70), DeadThornHigh = C(0xCFC4B2);
+
+    public static readonly Color
+        TussockRoot = C(0x7C6844), TussockLow = C(0x6C9A42), TussockLit = C(0xC0D866), TussockDry = C(0xD8C47C),
+        MallowStem = C(0x8E7656), MallowDeep = C(0x5C8440), MallowLit = C(0xB0CC72), MallowPink = C(0xF29ACB),
+        MallowEye = C(0xC04A92), CradleRib = C(0xB08A5A), CradleTip = C(0xE6D09A), CradleWeave = C(0x8A9A56),
+        EggPale = C(0xF3EFE2), EggBlue = C(0xBFD8D6), CradleDown = C(0xFFFDF4), ThriftLeaf = C(0x5F8A44),
+        ThriftLeafLit = C(0x93B25C), ThriftPink = C(0xF08CB4), ThriftPale = C(0xFBC4D6), CradleTouchA = C(0xF2B45A),
+        ScurvyGrassLeaf = C(0x3F7A3C), ScurvyGrassLit = C(0x86B858), ScurvyGrassWhite = C(0xFBFBF2), ScurvyGrassTouchA = C(0xF4E48C),
+        BurrowDark = C(0x1A120C), BurrowEarth = C(0x7A5A3E), BurrowPale = C(0xA98462), BurrowTurf = C(0x7E9A48),
+        WhiteStonesLow = C(0x6E6A62), WhiteStonesHigh = C(0xA9A498), WhiteStonesWhite = C(0xF6F4EA);
+
+    public static readonly Color
+        PineBarkLow = C(0x6E4E3E), PineBarkTop = C(0xD08450), PineDeep = C(0x2F5A40), PineLit = C(0x7FA85E),
+        PineCore = C(0x2C523A), BirchBark = C(0xF0ECE2), BirchScar = C(0x4A443E), BirchTwig = C(0x7A5A4A),
+        BirchDeep = C(0x7E9A34), BirchLit = C(0xDCDC5E), HeatherStem = C(0x5E5A36), HeatherDeep = C(0x8C4A8E),
+        HeatherLit = C(0xD68CC8), LampStem = C(0x4E7A56), LampLeaf = C(0x5E9468), LampRim = C(0xFFF4B8),
+        LampBell = C(0xE8F6E0), LampThroat = C(0xFFD25A), RedPineTouchA = C(0x8C7A6A), HeatherTouchA = C(0x9AA452),
+        BilberryDeep = C(0x4C7A3A), BilberryLit = C(0x9CC45C), BilberryRed = C(0xC8604A), BilberryBerry = C(0x3A3E82),
+        CottonGrassLow = C(0x7A8A44), CottonGrassWhite = C(0xFFFEF8), CottonGrassTouchA = C(0xB07A44), MossCushionDeep = C(0x4A6E26),
+        MossCushionLit = C(0xB4D44C), MossCushionTouchA = C(0xC07038), MossLogBark = C(0x6A4A38), MossLogMoss = C(0x6E9430),
+        MossLogMossLit = C(0xBCD854), MossLogTouchA = C(0xD8A868), MossLogTouchB = C(0xA87848), MossLogTouchC = C(0xF4D9A0),
+        MossLogTouchD = C(0xD8743A), GreyStonesLow = C(0x5C5E5E), GreyStonesHigh = C(0xA2A6A2), GreyStonesMoss = C(0x7E9A3C),
+        GreyStonesTouchA = C(0xD8CFA0), GreyStonesTouchB = C(0xC8C29A);
+
+    public static readonly Color
+        MeadowGold = new Color(0.62f, 0.62f, 0.28f), WoodFloor = new Color(0.30f, 0.30f, 0.15f), CloseTurf = new Color(0.46f, 0.63f, 0.27f),
+        ThinChalk = new Color(0.72f, 0.72f, 0.44f), GoldGrass = new Color(0.90f, 0.74f, 0.36f), CrackedEarth = new Color(0.80f, 0.42f, 0.24f),
+        PalePan = new Color(0.93f, 0.70f, 0.47f), DarkEarth = new Color(0.45f, 0.24f, 0.15f), FedGreen = new Color(0.40f, 0.60f, 0.28f),
+        BurrowGround = new Color(0.56f, 0.42f, 0.30f), Splashed = new Color(0.93f, 0.92f, 0.86f), SaltTurf = new Color(0.66f, 0.68f, 0.40f),
+        NeedleFloor = new Color(0.52f, 0.36f, 0.22f), DeepMoss = new Color(0.36f, 0.50f, 0.20f), HeatherGround = new Color(0.44f, 0.40f, 0.30f),
+        FellGrass = new Color(0.60f, 0.60f, 0.34f), RedTrack = new Color(0.74f, 0.46f, 0.29f);
+}

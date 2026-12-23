@@ -87,6 +87,7 @@ public static class CommandLine
         new("-home-today", "landplan", "off: the grown home"),
         new("-host-local", "net", "off"),
         new("-host-online", "net", "off"),
+        new("-island-plants", "islandmaker", "off: every ordinary island raised with home's shore plants, as before"),
         new("-join-address", "net", "unset: no join"),
         new("-join-code", "net", "unset: no join"),
         new("-loose-many", "measure", "off"),

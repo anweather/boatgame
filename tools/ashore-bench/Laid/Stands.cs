@@ -32,8 +32,25 @@ public static class Stands
             foreach (var p in byKind) stand.places.Add(Matrix4x4.TRS(p.at + Vector3.down * 0.05f, Quaternion.Euler(0f, p.turn, 0f), p.size));
             all.Add(stand);
         }
+        Own(all, island);
         all.RemoveAll(s => s.places.Count == 0);
         return all;
+    }
+
+    static void Own(List<Stand> all, RaisedIsland island)
+    {
+        var laid = island.Of<IslandPlantsStep.Made>().laid;
+        if (laid == null) return;
+        foreach (int slot in laid.slots)
+        {
+            var kind = IslandPlantStand.KindOf(slot);
+            var to = IslandPlantShapes.LevelsOf(kind);
+            var shapes = IslandPlantStand.ShapesOf(slot);
+            var stand = new Stand(kind + " " + slot % 8, (shapes[0], to.whole), (shapes[1], to.low), (shapes[2], to.far)) { tint = IslandPlantStand.Tint, foot = IslandPlantStand.FootLight, shadow = to.shadow, alike = true };
+            foreach (var patch in laid.patches)
+                if (patch.kinds.TryGetValue(slot, out var list)) stand.places.AddRange(list);
+            all.Add(stand);
+        }
     }
 
     static ForestShapes.Shape ShapeOf(PlantStand.Kind k) => k switch
