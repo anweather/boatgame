@@ -12,6 +12,7 @@ worn and fine tints, `CityLook.Bone`, `WornTint`, `FineTint`, filled by its city
   shape in one look, `SolidShape`, and its triangles, `KitCost`), `KitGrown` (`Grown`: soft bodies laid as smooth sheets, tubes and leaves, a `GrownSkin` a look, drawn whole, plain or always, which `KitMesh` lays; `KitCanopy`: a broad cap's reach over what it shades), `KitShell` (a recipe's walled rooms), `KitLeaf` (a
   door's leaf on its hinge), `KitMesh` (a recipe as mesh data: a skin a look, whole, plain and block, mirrored, the
   thatch's own), `GabledThatch` (a gabled roof's straw), `CityLooks` (every look's id, paint and swatch layer),
+  `KitThin` (any recipe made light for a distance: `KitRows`, `KitHidden`, `KitCollapse`, `KitShapes`; `KitHome` its rooms and when they are drawn; the doc's "Thinned"),
   `KitNoise` (its hash and smooth noise; the test grounds' `TestGround.Hash` and `Noise` ask it). The built parts (R41,
   moved down from the boats so the land draws its own things): `BuiltParts` (a part's kind, look, shape, place, size and
   turn, a shape's triangle cost, a rope's turns round a log or a beam), `PartsMesh` (built parts as triangles a look at a

@@ -12,7 +12,7 @@ public sealed class KitHidden
     readonly Vector3 lo;
     readonly int nx, ny, nz;
     readonly byte[] cells;
-    const byte Solid = 1, Air = 2;
+    const byte Solid = 1, Open = 2;
 
     public KitHidden(IReadOnlyList<(Vector3 a, Vector3 b, Vector3 c)> faces)
     {
@@ -33,16 +33,16 @@ public sealed class KitHidden
         foreach (var (a, b, c) in faces) Over(a, b, c, 0.6f, p => { cells[At(p)] = Solid; return false; });
         var open = new int[cells.Length];
         int count = 1, layer = nx * ny;
-        cells[0] = Air;
+        cells[0] = Open;
         while (count > 0)
         {
             int i = open[--count], x = i % nx, y = i / nx % ny, z = i / layer;
-            if (x > 0 && cells[i - 1] == 0) cells[open[count++] = i - 1] = Air;
-            if (x < nx - 1 && cells[i + 1] == 0) cells[open[count++] = i + 1] = Air;
-            if (y > 0 && cells[i - nx] == 0) cells[open[count++] = i - nx] = Air;
-            if (y < ny - 1 && cells[i + nx] == 0) cells[open[count++] = i + nx] = Air;
-            if (z > 0 && cells[i - layer] == 0) cells[open[count++] = i - layer] = Air;
-            if (z < nz - 1 && cells[i + layer] == 0) cells[open[count++] = i + layer] = Air;
+            if (x > 0 && cells[i - 1] == 0) cells[open[count++] = i - 1] = Open;
+            if (x < nx - 1 && cells[i + 1] == 0) cells[open[count++] = i + 1] = Open;
+            if (y > 0 && cells[i - nx] == 0) cells[open[count++] = i - nx] = Open;
+            if (y < ny - 1 && cells[i + nx] == 0) cells[open[count++] = i + nx] = Open;
+            if (z > 0 && cells[i - layer] == 0) cells[open[count++] = i - layer] = Open;
+            if (z < nz - 1 && cells[i + layer] == 0) cells[open[count++] = i + layer] = Open;
         }
     }
 
@@ -64,14 +64,14 @@ public sealed class KitHidden
 
     bool Airy(Vector3 p, bool strict)
     {
-        if (cells[At(p)] == Air) return true;
+        if (cells[At(p)] == Open) return true;
         if (strict) return false;
         for (float out_ = cell; out_ <= Lee; out_ += cell)
             for (int k = 0; k < 6; k++)
             {
                 var q = p;
                 q[k / 2] += k % 2 == 0 ? out_ : -out_;
-                if (cells[At(q)] == Air) return true;
+                if (cells[At(q)] == Open) return true;
             }
         return false;
     }

@@ -273,7 +273,7 @@ public sealed class KitThin
 
     static (int, int, int) Place(Vector3 p) => (Mathf.RoundToInt(p.x * 2000f), Mathf.RoundToInt(p.y * 2000f), Mathf.RoundToInt(p.z * 2000f));
 
-    public const float Great = 5f, Aloft = 0.65f, Reach = 7f, DownFrom = 7f, DownHigh = 1.4f, OfItsSize = 0.0025f, WindowDark = 1.2f, Joint = 0.022f, Edge = 0.8f, RowsMiss = 1.7f;
+    public const float Great = 5f, Aloft = 0.65f, Apart = 7f, DownFrom = 7f, DownHigh = 1.4f, OfItsSize = 0.0025f, WindowDark = 1.2f, Joint = 0.022f, Edge = 0.8f, BoxMiss = 0.12f, RowsMiss = 1.7f;
     public const string Shut = CityLooks.Opening;
     public const float ShutIn = 0.05f, ShutHigh = 2.35f, UnderGround = 0.03f, Narrow = 2f, Past = 0.12f, Bridged = 3f;
 
@@ -334,7 +334,7 @@ public sealed class KitThin
         Grown(rooms, r.grown.FindAll(g => g.within && g.Drawn(plain)), doors);
     }
 
-    public const float Much = 0.12f, Fewer = 0.25f;
+    public const float Much = 0.12f, Fewer = 0.06f;
 
     public static bool PlainIsAlike(KitRecipe r)
     {
@@ -407,6 +407,8 @@ public sealed class KitThin
             var c = new Vector3(q.x > mid.x ? high.x : low.x, q.y > mid.y ? high.y : low.y, q.z > mid.z ? high.z : low.z);
             p.boxOff = Mathf.Max(p.boxOff, (q - c).magnitude);
         }
+        var wide = high - low;
+        if (p.boxOff > BoxMiss * (wide.x + wide.y + wide.z - Mathf.Max(wide.x, Mathf.Max(wide.y, wide.z)) - Mathf.Min(wide.x, Mathf.Min(wide.y, wide.z)))) return;
         var m = (low + high) * 0.5f;
         p.box = new KitSolid(SolidShape.Box, p.looks[0], -1, o + u * m.x + v * m.y + w * m.z, high - low, Quaternion.LookRotation(w, v), 0, 0f, BoneForm.Plain);
     }
@@ -463,6 +465,7 @@ public sealed class KitThin
         }
         foreach (var t in r.thresholds)
         {
+            if (!r.rooms.Exists(x => x.walled && x.lo.x < t.hi.x + Past && x.hi.x > t.lo.x - Past && x.lo.z < t.hi.z + 2f * Past && x.hi.z > t.lo.z - 2f * Past)) continue;
             float z = Mathf.Lerp(t.Face, t.hi.z, 0.5f);
             all.Add(Dark(new Vector3(t.lo.x - Past, t.lo.y - Past, z - 0.01f), new Vector3(t.hi.x + Past, t.hi.y + Past, z + 0.01f)));
         }
@@ -598,7 +601,7 @@ public sealed class KitThin
     Vector2Int CellOf(Vector3 at)
     {
         var off = at - Centre;
-        return new Vector2(off.x, off.z).magnitude <= Mathf.Max(Reach, Centre.magnitude) ? default : new Vector2Int(Mathf.RoundToInt(off.x / Reach), Mathf.RoundToInt(off.z / Reach));
+        return new Vector2(off.x, off.z).magnitude <= Mathf.Max(Apart, Centre.magnitude) ? default : new Vector2Int(Mathf.RoundToInt(off.x / Apart), Mathf.RoundToInt(off.z / Apart));
     }
 
     public KitThinned At(KitThinning by, KitShapes shapes)
@@ -611,7 +614,7 @@ public sealed class KitThin
             var cell = great ? default : CellOf(middle);
             if (homes.TryGetValue((great, high, cell), out var home)) return home;
             homes[(great, high, cell)] = home = new KitThinned.Skins();
-            made.outside.Add((great ? middle : Centre + new Vector3(cell.x, 0f, cell.y) * Reach, great, high, home));
+            made.outside.Add((great ? middle : Centre + new Vector3(cell.x, 0f, cell.y) * Apart, great, high, home));
             return home;
         }
         bool down = by.from >= DownFrom;
@@ -627,7 +630,7 @@ public sealed class KitThin
             foreach (var s in KitRows.Merged(own, by.tolerance * (by.rooms ? 1f : RowsMiss)))
             {
                 if (TooSmall(s, by)) made.dropped++;
-                else Boxed(made, Faced(laid, Snug(s)), Home(Centre + new Vector3(cell.x, 0f, cell.y) * Reach, 0f), by, down);
+                else Boxed(made, Faced(laid, Snug(s)), Home(Centre + new Vector3(cell.x, 0f, cell.y) * Apart, 0f), by, down);
             }
         foreach (var (p, solid) in outside)
         {
@@ -674,12 +677,14 @@ public sealed class KitThin
 
     void Boxed(KitThinned made, List<(Vector3 a, Vector3 b, Vector3 c, Vector3 n, string look)> faces, KitThinned.Skins into, KitThinning by, bool down, bool indoors = false)
     {
+        float broadest = 0f;
+        foreach (var t in faces) broadest = Mathf.Max(broadest, Vector3.Cross(t.b - t.a, t.c - t.a).magnitude);
         for (int f = 0; f + 1 < faces.Count; f += 2)
         {
             var (a, b, c, n, look) = faces[f];
             var other = faces[f + 1];
             float side = Mathf.Min((b - a).magnitude, Mathf.Min((c - b).magnitude, (c - a).magnitude));
-            if (!by.rooms && side < Edge * by.tolerance) continue;
+            if (!by.rooms && side < Edge * by.tolerance && Vector3.Cross(b - a, c - a).magnitude < 0.5f * broadest) continue;
             bool shown = indoors || (Shown((a, b, c), true) || Shown((other.a, other.b, other.c), true)) && !(down && LooksDown((a, b, c)));
             var to = shown ? into : by.rooms && look.EndsWith(KitMesh.Indoors) ? made.rooms : null;
             if (to == null)
@@ -709,6 +714,7 @@ public sealed class KitThin
         if (p.reach < by.least) return false;
         float thick = Roundness(p.points, p.triangles);
         if (thick < by.thinnest * 0.5f) return false;
+        if (p.points.Length <= 8 && p.Faces <= 12) return true;
         var names = new List<string>();
         var ids = new List<int>();
         foreach (string l in p.looks)

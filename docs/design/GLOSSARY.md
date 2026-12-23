@@ -599,6 +599,10 @@ and the sailing word follows once in brackets.
   through the root huts. A **stem's yard** is the ground and lane round one stem that its houses face. A stem's **landing** is the
   shelf the bridges come to; the **gallery** is the high one under the queen cap's gills.
 
+**Thinned** and **far block** (a town's)
+: A thing made of the building kit's parts drawn with fewer triangles by one rule for all (`KitThin`), as far as a player at that distance would
+  not see it; a town's far block is the whole of it thinned to one mesh for the open sea (`TownLight`).
+
 **Grown skin** and **canopy** (a building kit recipe's)
 : A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals
   (`KitGrown`). A **canopy** is how far a broad cap reaches, for the shade under it.

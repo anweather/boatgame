@@ -66,3 +66,5 @@ Its five kinds of building, a sheet each, and the town pictured in the street an
 The user: "Let's do a fjord city too." A town of about 480 people grown beside the fjord village on the fjord ground,
 the village left as it is: its design guide from real fjord towns (`towns/fjord/guide.md`), its plan, rounds and the
 PC's steps (`towns/fjord/plan.md`), the plan sheet and the section (`towns/fjord/plan.png`, `section.png`).
+
+**`towns-light/`:** the towns laid light by the kit's general step: what each costs at each distance, before and after pictures, and what a person could notice.

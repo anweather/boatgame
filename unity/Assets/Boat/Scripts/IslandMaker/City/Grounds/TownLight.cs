@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// A settlement laid light, level by level (docs/building-kit.md, "Thinned"): the whole of it at four levels made from its own recipes by the kit's general step (KitThin), each used from the distance at which what it leaves out is under a pixel or two on a screen of 1440 lines: near, plain, skyline and, for the sea, one far block of the whole town. The ground is cut in cells and each thing broader than a cell is a group of its own; the distance is from a cell's middle, a great thing's from its edge. A home's rooms are drawn by KitHome's rule only. InSight counts what a player at an eye looking one way is drawn.
+// A settlement laid light, level by level (docs/building-kit.md, "Thinned"): the whole of it made from its own recipes by the kit's general step (KitThin) at five levels, each first seen from the distance at which what it leaves out is a few dots on a screen of 1440 lines (near, plain, middle, skyline, sea), and one far block of the whole town past that. The ground is cut in cells, coarser for the two far levels, and each thing broader than a cell is a group of its own. A home's rooms are drawn by KitHome's rule only. InSight counts what a player at an eye looking one way is drawn; DrawnIn brings the lines nearer round a place where that would pass the budget.
 public sealed class TownLight
 {
     public const int WiderFrom = 3;
@@ -15,8 +15,8 @@ public sealed class TownLight
     public static readonly KitThinning Skyline = new(MiddleTo, 5f, true, false, 16f, 0.9f);
     public static readonly KitThinning Sea = new(SkylineTo, 3f, true, false, 10f, 0.8f);
     public static readonly KitThinning Far = new(SeaTo, 2f, true, false, 5f, 0.8f);
-    public static KitThinning[] Drawn = { Near, Plain, Middle, Skyline, Sea };
-    public static float[] To = { NearTo, PlainTo, MiddleTo, SkylineTo, SeaTo };
+    public static readonly KitThinning[] Drawn = { Near, Plain, Middle, Skyline, Sea };
+    public static readonly float[] To = { NearTo, PlainTo, MiddleTo, SkylineTo, SeaTo };
 
     public sealed class Group
     {
@@ -34,7 +34,8 @@ public sealed class TownLight
 
         public int LevelFrom(Vector3 eye, float drawnIn = 1f, float about = 0f)
         {
-            int whole = over == null ? -1 : over.Far(eye, drawnIn, about);
+            if (over == null) return Closer(eye, drawnIn, about);
+            int whole = over.Far(eye, drawnIn, about);
             if (whole >= 0) return whole;
             return Mathf.Min(Closer(eye, drawnIn, about), WiderFrom - 1);
         }
@@ -137,9 +138,10 @@ public sealed class TownLight
                     var key = great ? (high ? 2 * i + 2 : 2 * i + 1, default(Vector2Int)) : (0, KitMesh.CellAt(corner + turn * (mirrored ? new Vector3(across - middle.x, middle.y, middle.z) : middle), Cell));
                     var at = corner + turn * (mirrored ? new Vector3(across - middle.x, middle.y, middle.z) : middle);
                     var wide = KitMesh.CellAt(at, Wider);
-                    if (!over.TryGetValue(wide, out var parent)) wider.Add(over[wide] = parent = new Group());
+                    Group parent = null;
+                    if (!great && !over.TryGetValue(wide, out parent)) wider.Add(over[wide] = parent = new Group());
                     if (!known.TryGetValue(key, out var g)) groups.Add(known[key] = g = new Group { over = parent });
-                    foreach (var k in skins.all) Put(In((l >= WiderFrom ? parent : g).levels[l], k.look), k, corner, turn, across);
+                    foreach (var k in skins.all) Put(In((l >= WiderFrom && !great ? parent : g).levels[l], k.look), k, corner, turn, across);
                 }
                 if (l == 0 || l == count - 1) continue;
                 if (made[i, l].shut.Triangles == 0) continue;
@@ -255,7 +257,7 @@ public sealed class TownLight
         foreach (var g in groups)
         {
             int level = g.LevelFrom(eye, drawnIn);
-            if (level < WiderFrom)
+            if (level < WiderFrom || g.over == null)
                 foreach (var k in g.levels[level]) Take(k);
         }
         foreach (var g in wider)
@@ -334,7 +336,7 @@ public sealed class TownLight
             draws += level == 0 ? g.levels[0].Count : 1;
         }
         foreach (var g in groups)
-            if (g.LevelFrom(eye, drawnIn, about) is var level && level < WiderFrom) Count(g, level);
+            if (g.LevelFrom(eye, drawnIn, about) is var level && (level < WiderFrom || g.over == null)) Count(g, level);
         foreach (var g in wider)
             if (g.Far(eye, drawnIn, about) is var level && level >= 0) Count(g, level);
         foreach (var h in homes)

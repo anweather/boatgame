@@ -72,7 +72,7 @@ public static class KitRows
                 continue;
             }
             string look = null;
-            Vector3 lo = (r.lo + r.innerLo) * 0.5f, hi = Vector3.Max(lo + Vector3.one * 0.01f, (r.hi + r.innerHi) * 0.5f);
+            Vector3 lo = Vector3.Lerp(r.innerLo, r.lo, Outward), hi = Vector3.Max(lo + Vector3.one * 0.01f, Vector3.Lerp(r.innerHi, r.hi, Outward));
             foreach (var (l, v) in r.looks)
                 if (look == null || v > r.looks[look] || v == r.looks[look] && string.CompareOrdinal(l, look) < 0) look = l;
             made.Add(new KitSolid(SolidShape.Box, look, r.first.part, r.at + r.turn * ((lo + hi) * 0.5f), hi - lo, r.turn, 0, 0f, BoneForm.Plain));
@@ -120,7 +120,7 @@ public static class KitRows
         return new Quaternion(x * by, y * by, z * by, w * by);
     }
 
-    const float Striped = 2.6f;
+    const float Striped = 2.6f, OfItsSection = 0.25f, Outward = 0.75f;
 
     static float Middle(Vector3 v)
     {
@@ -168,7 +168,8 @@ public static class KitRows
                 if (k == along) continue;
                 il[k] = Mathf.Max(ainLo[k], innerLo[k]);
                 ig[k] = Mathf.Min(ainHi[k], innerHi[k]);
-                fits = il[k] - l[k] <= 1.6f * tolerance && g[k] - ig[k] <= 1.6f * tolerance;
+                float slack = Mathf.Min(1.6f * tolerance, Mathf.Max(OfItsSection * Mathf.Min(ahi[k] - alo[k], hi[k] - lo[k]), 0.6f * tolerance));
+                fits = il[k] - l[k] <= slack && g[k] - ig[k] <= slack;
             }
             if (!fits) continue;
             (a.turn, a.lo, a.hi, a.innerLo, a.innerHi) = (frame, l, g, il, ig);
