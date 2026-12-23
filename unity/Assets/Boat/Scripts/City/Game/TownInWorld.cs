@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Any place of the list in the played world (-town <place>; without it nothing here runs): the place read from its file beside the game (TownKept, Towns/<place>.town, written by the core's town-keep) on the workers before the scene loads, its isle handed to the islands' plan (TownSpots; the home village, on the home island, has its own switch, -home-village-made), the town laid on it once it is raised (TownLaid), lit by the world's hour, walked as a town (TownWalk), and a row on the Debug page that puts one on its quay; -town-start begins the game there with the raft made fast. The town in the caps' own way (-cap-town, CapTownInWorld) comes first where both are asked for.
+// Any place of the list in the played world (-town <place>; without it nothing here runs): the place read from its file beside the game (TownKept, Towns/<place>.town, written by the core's town-keep) on the workers before the scene loads, its isle handed to the islands' plan (TownSpots; the home village, on the home island, has its own switch, -home-village-made), the town laid on it once it is raised (TownLaid), lit by the world's hour, walked as a town (TownWalk) and whoever falls through its ground set back on it, and a row on the Debug page that puts one on its quay; -town-start begins the game there with the raft made fast. The town in the caps' own way (-cap-town, CapTownInWorld) comes first where both are asked for.
 public sealed class TownInWorld : MonoBehaviour
 {
     public const string Flag = "-town", StartFlag = StartPlace.TownFlag, KeptIn = "Towns", Kind = ".town";
@@ -131,6 +131,7 @@ public sealed class TownInWorld : MonoBehaviour
         Arriving = StartsHere;
         dark = Arriving ? 1f : 0f;
         TownWalk.Here = InTown;
+        TownWalk.Ground = at => land.Height(at.x - Corner.x, at.z - Corner.z) + Corner.y;
     }
 
     void OnDestroy()
@@ -138,6 +139,30 @@ public sealed class TownInWorld : MonoBehaviour
         if (Instance != this) return;
         Instance = null;
         TownWalk.Here = null;
+        TownWalk.Ground = null;
+        if (Sounds.LandBetween == LandBetween) Sounds.LandBetween = null;
+    }
+
+    static float LandBetween(Vector3 ear, Vector3 from) => InTown(ear) ? Instance.land.LandBetween(ear - Instance.Corner, from - Instance.Corner, Sounds.ShelterStep) : 0f;
+
+    const float Under = 1.2f, OnIt = 0.3f, Dry = 0.6f, LooksEvery = 0.25f;
+    Vector3 lastStood;
+    float nextFooting;
+
+    void Footing()
+    {
+        nextFooting = GameClock.Next(LooksEvery);
+        var s = LandCrew.Mine;
+        if (s == null || !InTown(s.transform.position)) return;
+        Sounds.LandBetween ??= LandBetween;
+        if (s.Aboard) return;
+        var at = s.transform.position - Corner;
+        float ground = land.Height(at.x, at.z);
+        if (at.y > ground - OnIt) lastStood = at;
+        if (ground < land.sea + Dry || at.y > ground - Under) return;
+        var back = (lastStood - at).sqrMagnitude < 900f && lastStood != Vector3.zero ? lastStood : new Vector3(at.x, ground, at.z);
+        s.Strand(Corner + back + Vector3.up * 0.1f, s.Yaw);
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "TOWN put back on the ground from under it at {0:0.0} {1:0.0} {2:0.0}", at.x, at.y, at.z));
     }
 
     static bool InTown(Vector3 at)
@@ -259,6 +284,7 @@ public sealed class TownInWorld : MonoBehaviour
         laid.Cooked();
         laid.Round(at);
         if (GameClock.Reached(nextLit)) Light(at);
+        if (Laid && GameClock.Reached(nextFooting)) Footing();
         KitLevels.FollowTheView();
     }
 

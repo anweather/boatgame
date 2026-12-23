@@ -184,6 +184,20 @@ public sealed class TownLand : ITestGround
 
     public float Height(float x, float z) => Within(x, z) >= 0f ? Between(heights, across, along, (x - from.x) / Step, (z - from.y) / Step) : FarAt(x, z);
 
+    const float LandOver = 0.5f;
+
+    public float LandBetween(Vector3 from, Vector3 to, float step)
+    {
+        float length = new Vector2(to.x - from.x, to.z - from.z).magnitude, land = 0f;
+        int steps = Mathf.Max(1, Mathf.CeilToInt(length / step));
+        for (int i = 0; i < steps; i++)
+        {
+            var p = Vector3.Lerp(from, to, (i + 0.5f) / steps);
+            if (Within(p.x, p.z) > 0f && Height(p.x, p.z) > sea + LandOver) land += length / steps;
+        }
+        return land;
+    }
+
     public float UnderAt(float x, float z)
     {
         float h = Height(x, z), within = Mathf.Clamp01((Within(x, z) - farStep) / Merges);
