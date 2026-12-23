@@ -72,6 +72,7 @@ public class Whales : MonoBehaviour
         tail = Cards("Whale's tail water", WhaleDrops.Tail, WhaleDrops.TailHeavy);
         wave = new WhaleWave(water);
         SeaHeightSources.Add(wave);
+        SeaBodies.Ready();
         GreatBacks.Struck = StruckHere;
         Debug.Log("WHALES on: their roads are the seed's");
     }

@@ -19,7 +19,7 @@ public static class TroddenPlaces
         ("trenail", TroddenWork.Chop), ("sawyer", TroddenWork.Chop), ("shepherd", TroddenWork.Straw), ("goose house", TroddenWork.Fowl), ("smokehouse", TroddenWork.Fish), ("boat house", TroddenWork.Boat),
     };
 
-    static readonly string[] Bounds = { "fence", "low wall" }, Wheels = { "a barrow", "a cart", "a sledge" };
+    static readonly string[] Bounds = { "fence", "low wall", "dry wall" }, Wheels = { "a barrow", "a cart", "a sledge" }, Cold = { "the pot the fire came in" }, Moorings = { "the jetty", "a boat" };
 
     public const float Afoot = 0.9f, BarrowNear = 7f, WellMost = 1.6f, FireMost = 1.1f;
 
@@ -34,7 +34,7 @@ public static class TroddenPlaces
         return c;
     }
 
-    public static TroddenWork? Of(string piece) => Matched(Pieces, piece);
+    public static TroddenWork? Of(string piece) => Array.IndexOf(Cold, piece) >= 0 ? null : Matched(Pieces, piece);
 
     static TroddenWork? Matched((string word, TroddenWork work)[] words, string said)
     {
@@ -86,6 +86,7 @@ public static class TroddenPlaces
             if (w is TroddenWork.Landing && Nearest(plan, at) is { } shore) along = shore;
             s.Mark(w, at, along, half.x, half.y);
         }
+        if (!s.marks.Any(m => m.work == TroddenWork.Landing)) Moored(s, plan, middle);
         foreach (var b in plan.buildings)
         {
             if (b.wide < 0.5f) continue;
@@ -110,6 +111,22 @@ public static class TroddenPlaces
                 s.walls.Add(new TroddenWall(line[k], line[k - 1], -out_, false));
             }
         return s;
+    }
+
+    static void Moored(TroddenSite s, SettlementPlan plan, Vector2 middle)
+    {
+        foreach (var kind in Moorings)
+            foreach (var (recipe, corner, turn) in plan.pieces)
+            {
+                if (recipe.type != kind) continue;
+                var (on, half) = Footprint(recipe);
+                Vector3 On(float x, float z) => corner + Quaternion.Euler(0f, turn, 0f) * new Vector3(on.x + x, 0f, on.y + z);
+                var ends = half.y > half.x ? new[] { On(0f, -half.y), On(0f, half.y) } : new[] { On(-half.x, 0f), On(half.x, 0f) };
+                var (near, far) = (new Vector2(ends[0].x, ends[0].z), new Vector2(ends[1].x, ends[1].z));
+                if (Vector2.Distance(far, middle) < Vector2.Distance(near, middle)) (near, far) = (far, near);
+                s.Mark(TroddenWork.Landing, near, (far - near).normalized, 1.3f, 4f);
+                return;
+            }
     }
 
     public const float CarriedMost = 24f, CarriedLeast = 3.5f, LaneHalf = 0.32f;

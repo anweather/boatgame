@@ -215,7 +215,7 @@ void KitPassFragment(
     half4 color = UniversalFragmentPBR(inputData, surfaceData);
     color.rgb += KitSunShadowMend(inputData, surfaceData);
     color.rgb += surfaceData.albedo * indoorLit;
-    [branch] if (KitLeafLets > 0.0 && LeafLit() && LeafSeen(inputData.viewDirectionWS, _MainLightPosition.xyz))
+    [branch] if (LeafLit() && KitLeafLets > 0.0 && LeafSeen(inputData.viewDirectionWS, _MainLightPosition.xyz))
     {
         float3 leafToEye = LeafToEye(inputData.normalWS, inputData.viewDirectionWS);
         half leafFar = lerp(1.0, KitLeafFarShade, GetMainLightShadowFade(inputData.positionWS));

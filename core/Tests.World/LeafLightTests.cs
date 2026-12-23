@@ -98,4 +98,25 @@ public class LeafLightTests
             Assert.That(float.Parse(said.Groups[1].Value, CultureInfo.InvariantCulture), Is.EqualTo(value), name);
         }
     }
+
+    static string Script(string at)
+    {
+        string folder = TestContext.CurrentContext.TestDirectory;
+        while (!Directory.Exists(Path.Combine(folder, "unity/Assets"))) folder = Path.GetDirectoryName(folder);
+        return File.ReadAllText(Path.Combine(folder, "unity/Assets/Boat/Scripts", at));
+    }
+
+    [TestCase("LEAF_LIT", "World/LeafLightShown.cs", "Look/Shaders/Palm.shader", "Look/Shaders/PalmStand.shader", "Look/Shaders/ForestTree.shader", "Look/Shaders/Grass.shader", "Land/Shaders/Land.shader", "Materials/Shaders/Kit.shader")]
+    [TestCase("SEA_WHALE", "Sea/SeaBodies.cs", "Sea/Shaders/Sea.shader")]
+    [TestCase("TRODDEN_GROUND", "Land/Raising/TroddenBitsStep.cs", "Land/Shaders/Land.shader")]
+    public void WhatIsOffIsNotCompiledIn(string word, string setBy, params string[] shaders)
+    {
+        Assert.That(Script(setBy), Does.Contain($"\"{word}\""));
+        foreach (string shader in shaders) Assert.That(Script(shader), Does.Match($@"#pragma multi_compile\w* _ {word}\r?\n"), shader);
+    }
+
+    [TestCase("World/Shaders/LeafLight.hlsl", "LEAF_LIT")]
+    [TestCase("Sea/Shaders/SeaWhale.hlsl", "SEA_WHALE")]
+    public void WithoutItsWordTheAnswerIsAConstantNo(string shader, string word) =>
+        Assert.That(Script(shader), Does.Match($@"#ifdef {word}\s+return [^;]+;\s+#else\s+return false;\s+#endif"));
 }

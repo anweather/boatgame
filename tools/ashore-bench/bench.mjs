@@ -22,11 +22,11 @@ const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((
 }, 0);
 
 const passes = [
-  ['land', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
+  ['land', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'LEAF_LIT']],
   ['landshadow', 'Land/Shaders/Land.shader', 1, []],
-  ['tree', 'Look/Shaders/ForestTree.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
-  ['treeshadow', 'Look/Shaders/ForestTree.shader', 1, []],
-  ['grass', 'Look/Shaders/Grass.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
+  ['tree', 'Look/Shaders/ForestTree.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'LEAF_LIT']],
+  ['treeshadow', 'Look/Shaders/ForestTree.shader', 1, ['LEAF_LIT']],
+  ['grass', 'Look/Shaders/Grass.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'LEAF_LIT']],
   ['ashore', 'Look/Shaders/Ashore.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['ashoreshadow', 'Look/Shaders/Ashore.shader', 1, []],
   ['tone', 'Sky/Shaders/ToneCurve.shader', 0, []],

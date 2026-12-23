@@ -61,7 +61,7 @@ Shader "Boat/Forest Tree"
 
         float LeafSkyFrom(float share, float leafy)
         {
-            return leafy > 0.0 ? LeafSkyShare(share) : share;
+            return LeafLit() && leafy > 0.0 ? LeafSkyShare(share) : share;
         }
 
         float LeafWide(uint id)
@@ -91,6 +91,7 @@ Shader "Boat/Forest Tree"
             #pragma vertex Vert
             #pragma fragment Frag
                         #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ LEAF_LIT
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "../../World/Shaders/FireLight.hlsl"
 
@@ -157,7 +158,7 @@ Shader "Boat/Forest Tree"
                 float back = dot(normalize(input.normalWS), view) < 0.0 ? 1.0 : input.flash;
                 half3 albedo = lerp(input.color.rgb, input.underside, back);
                 half3 through = half3(0.0, 0.0, 0.0);
-                [branch] if (input.leaf.x > 0.0 && LeafSeen(view, light.direction))
+                [branch] if (LeafLit() && input.leaf.x > 0.0 && LeafSeen(view, light.direction))
                 {
                     float3 toEye = LeafToEye(normalize(input.normalWS), view);
                     half3 sunIn = light.color * (max(light.shadowAttenuation, input.leaf.z) * sunHere);
@@ -179,6 +180,7 @@ Shader "Boat/Forest Tree"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #pragma multi_compile _ LEAF_LIT
             #pragma fragment Frag
                         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
@@ -225,7 +227,7 @@ Shader "Boat/Forest Tree"
             {
                 StandInClip(input.positionCS.xy, input.band);
                 LowSunThin(input.positionWS, _LightDirection, input.thinned);
-                [branch] if (input.fromFoot.w > 0.5) clip(LeafGap(input.fromFoot.xyz, _LightDirection, distance(input.positionWS, _WorldSpaceCameraPos)));
+                [branch] if (LeafLit() && input.fromFoot.w > 0.5) clip(LeafGap(input.fromFoot.xyz, _LightDirection, distance(input.positionWS, _WorldSpaceCameraPos)));
                 return 0;
             }
             ENDHLSL
