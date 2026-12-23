@@ -427,22 +427,19 @@ async function start() {
   chosen(Number.isInteger(was) && was >= 0 && was < Who.length ? was : Math.floor(Math.random() * Who.length));
   $('title').textContent = said.title;
   $('said').textContent = said.said;
-  for (const p of list) {
-    const b = document.createElement('button');
-    if (p.picture) {
-      const i = document.createElement('img');
-      i.loading = 'lazy';
-      i.src = p.picture;
-      i.alt = '';
-      b.append(i);
-    }
-    const name = document.createElement('strong'), line = document.createElement('span');
+  for (const [i, p] of list.entries()) {
+    const step = document.createElement('li'), b = document.createElement('button'), words = document.createElement('div'), name = document.createElement('strong'), line = document.createElement('span');
+    if (p.leg) step.append(Object.assign(document.createElement('p'), { textContent: p.leg }));
+    if (p.picture) b.append(Object.assign(document.createElement('img'), { loading: 'lazy', src: p.picture, alt: '', width: 800, height: 450 }));
     name.textContent = p.name;
-    line.textContent = p.line;
+    line.textContent = p.tale ?? p.line;
     p.said = document.createElement('em');
-    b.append(name, line, p.said);
+    words.append(name, line, p.said);
+    b.append(words);
     b.addEventListener('click', () => enter(p));
-    $('list').append(b);
+    step.style.setProperty('--on', i / (list.length - 1));
+    step.append(b);
+    $('list').append(step);
   }
   if (debug) shown('debug', true);
   const asked = list.find((p) => location.hash.startsWith(`#${p.key}`));

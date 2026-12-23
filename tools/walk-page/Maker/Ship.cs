@@ -85,6 +85,16 @@ public static partial class Program
         return w.r;
     }
 
+    static Part RaftAshore(ITestGround ground)
+    {
+        var at = new Vector2(1331.6f, 867.4f);
+        float High(float x, float z) => ground.Height(at.x + x, at.y + z);
+        var m = new KitMesh();
+        m.Add(Raft(), Vector3.zero, Quaternion.identity, false);
+        var up = new Vector3(High(-1f, 0f) - High(1f, 0f), 2f, High(0f, -1f) - High(0f, 1f)).normalized;
+        return new Part { corner = new Vector3(at.x, High(0f, 0f) + 0.1f, at.y), turn = Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0f, 70f, 0f), name = "the raft on the sand", levels = Levels(SoupOf(m)) };
+    }
+
     static readonly Vector3 LadderFoot = new(-3.98f, ShipPlan.Waterline + 0.3f, ShipPlan.GangwayPort), LadderHead = new(-3.56f, ShipPlan.MainDeck + 0.12f, ShipPlan.GangwayPort);
 
     static KitRecipe RopeLadder()

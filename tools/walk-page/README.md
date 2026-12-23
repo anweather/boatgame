@@ -51,6 +51,24 @@ town's lamps their colour after dusk.
 The ships, the giant, the cliffs and the fjord town are made from `chore/walked-three` until it is merged: check it out beside this one, lay this
 folder in it, apply `walked-three.patch`, run `make.mjs` there, and copy `build/<key>` and `out/<key>` back.
 
+## The voyage: the isle, the ship and the bay
+
+The first page is the voyage: `places.json` is in the order one would reach the places, each with a `tale` and how one gets there (`leg`).
+A place's people can be set by hand in `cast/<key>.json` (where, at what, a way to walk, a rope to hold; `castOf` in `ways.mjs` says what
+stands in something), each with lines of their own by number under `own` in `Talk/words.json`.
+
+- `near-village` is the near isle's own made village; home on the horizon (`Vista`) and the surf are `page/afar.js`.
+- `greylag` is the home village with the ship at anchor (`Maker/Ship.cs`): she can be climbed (`ladders`, `Ladder` in `page/body.js`), and the sea is
+  kept out of her hull (`dry`).
+- `evening-door` is made from `feature/1660-the-door-in-rock` until it is merged. With that branch checked out at `<door>` and its `rock.bin` made
+  (its study's README, nine minutes) in `<rock>`: `dotnet build tools/walk-page/Door -c Release -p:Door=<door> -o <bin>`, then
+  `dotnet <bin>/doortold.dll <door> <rock> tools/walk-page/build/door-told 24`, then `make.mjs --only evening-door --again` (`Maker/Door.cs`).
+
+```sh
+node tools/walk-page/see.mjs greylag sheet.jpg "deck:1394,4,875:1402,3,878:0.8"   # any eyes, in one sheet (--phone)
+node tools/walk-page/make.mjs --only none --looks                                 # the colours alone laid anew in the places already made
+```
+
 ## A new place's page
 
 1. Its line in the list of places (`PlaceList`) and its study's `views.json` with lights, as the kit bench needs them.
@@ -66,6 +84,7 @@ folder in it, apply `walked-three.patch`, run `make.mjs` there, and copy `build/
 | `ways.mjs` | gives every person somewhere to stand or a way to walk, tried by the page's body against what is drawn |
 | `shade.mjs` | the soft shade of rooms and which squares of air each lamp can see |
 | `page/people.js`, `life.js` | a body laid from its acts; the people who live there, by the clock, making way |
+| `page/ropes.js`, `afar.js` | ropes in people's hands; the horizon, a ring of rock, surf and a fall |
 | `page/friends.js`, `marks.js` | friends: the room, their motion made smooth, their marks |
 | `page/alive.js`, `finds.js` | breath and swell, birds and lights; the carved birds and the names of houses |
 | `page/sound.js` | what a town sounds like (made by `tools/sound/town.mjs`) |

@@ -534,11 +534,12 @@ mat3x4 bone(uint b) {
 }
 bool shown() {
   int thing = int(hung.x), held = int(one.z);
-  return thing == 0 || (thing == 255 ? one.w > 0.5 : thing == held % 16 || thing == held / 16);
+  return thing == 0 || (thing == 255 ? mod(one.w, 2.0) > 0.5 : thing == held % 16 || thing == held / 16);
 }
 vec4 laid(out vec3 normal) {
   mat3x4 m = bone(hung.y) * (float(hung.w) / 255.0) + bone(hung.z) * (1.0 - float(hung.w) / 255.0);
   vec3 p = vec3(corner.xyz) / grain + vec3(seat.xyz) / seatGrain * one.y;
+  p.y -= 0.013 * max(0.0, -facing.w) * floor(mod(one.w, 64.0) / 2.0) / 15.0;
   normal = vec4(facing.xyz, 0.0) * m;
   return vec4(vec4(p, 1.0) * m, 1.0);
 }`;
@@ -546,6 +547,7 @@ vec4 laid(out vec3 normal) {
 export const person = {
   vert: `${boned}${heaved}
 uniform highp sampler2D colours;
+uniform float lid;
 out vec3 at, normal, own;
 void main() {
   if (!shown()) {
@@ -554,7 +556,8 @@ void main() {
   }
   vec4 p = laid(normal);
   at = p.xyz;
-  own = pow(texelFetch(colours, ivec2(corner.w, int(one.x)), 0).rgb, vec3(2.2));
+  bool shut = facing.w > 0.5 && one.w > 63.5;
+  own = pow(texelFetch(colours, ivec2(shut ? int(lid) : int(corner.w), int(one.x)), 0).rgb, vec3(2.2)) * (shut ? 0.82 : 1.0);
   gl_Position = seen * vec4(lifted(at), 1.0);
 }`,
   frag: `${air}${lit}

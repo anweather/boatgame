@@ -1,4 +1,4 @@
-// Makes the walk page: for each place asked for (or every one in places.json) runs the maker (Maker/, plain C#) unless its files are there already, joins its streams with the lights, looks and place's own words into one packet, and lays the page's folder out ready to be put online: index.html and its few files, and for each place its packet, gzipped, in base64, cut into .json files of under 1 MB. Usage: node tools/walk-page/make.mjs [--only key,key] [--again (made anew)] [--build (the maker too)] [--out folder].
+// Makes the walk page: for each place asked for (or every one in places.json) runs the maker (Maker/, plain C#) unless its files are there already, joins its streams with the lights, looks and place's own words into one packet, and lays the page's folder out ready to be put online: index.html and its few files, and for each place its packet, gzipped, in base64, cut into .json files of under 1 MB. Usage: node tools/walk-page/make.mjs [--only key,key] [--again (made anew)] [--build (the maker too)] [--looks (the colours alone laid anew in the places already in the made page)] [--out folder].
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -112,6 +112,24 @@ export async function packet(folder, place) {
   return { first: packed(), later };
 }
 
+export function repainted(place, folder) {
+  const names = readdirSync(folder).filter((f) => /^\d+\.json$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b)), all = gunzipSync(Buffer.from(names.map((f) => JSON.parse(readFileSync(join(folder, f), 'utf8'))).join(''), 'base64'));
+  const size = all.readUInt32LE(0), facts = JSON.parse(all.subarray(4, 4 + size).toString()), asked = join(here, 'build', `${place.key}-looks.json`);
+  mkdirSync(dirname(asked), { recursive: true });
+  writeFileSync(asked, JSON.stringify(facts.lookNames));
+  const said = JSON.parse(execFileSync('dotnet', [join(here, 'Maker/bin/Release/net8.0/walkmaker.dll'), 'looks', asked], { encoding: 'utf8', maxBuffer: 1e8 }));
+  const was = facts.looks;
+  facts.looks = looksOf(said).map((l, i) => place.looks?.[facts.lookNames[i]] ?? l);
+  const far = was.map((l, i) => [facts.lookNames[i], (facts.looks[i][0] + facts.looks[i][1] + facts.looks[i][2]) / Math.max(1e-4, l[0] + l[1] + l[2])]).filter(([, k]) => k > 1.3 || k < 0.77);
+  const views = JSON.parse(readFileSync(join(root, place.views), 'utf8')), usual = workbench(readFileSync(join(boat, 'Scripts/Kit/Editor/WorkbenchPart.cs'), 'utf8'));
+  for (const [h, own] of Object.entries(place.lights ?? {})) if (own.of) for (const k of ['mean', 'rise', 'bend']) facts.hours[h][k] = hourOf({ ...views.lights[own.of], ...own }, usual)[k];
+  const head = Buffer.from(JSON.stringify(facts)), long = Buffer.alloc(4);
+  long.writeUInt32LE(head.length);
+  for (const f of names) rmSync(join(folder, f));
+  cut(Buffer.concat([long, head, all.subarray(4 + size)])).forEach((p, i) => writeFileSync(join(folder, `${i}.json`), p));
+  console.log(`make: ${place.key}: painted anew, ${far.length} of ${was.length} looks changed`);
+}
+
 export function cut(bytes) {
   const text = gzipSync(bytes, { level: 9 }).toString('base64'), out = [];
   for (let at = 0; at < text.length; at += PartMost) out.push(JSON.stringify(text.slice(at, at + PartMost)));
@@ -143,12 +161,13 @@ async function main() {
       console.log(`make: ${place.key}: ${parts.length + later.length} files, ${([...parts, ...later].reduce((n, p) => n + p.length, 0) / 1e6).toFixed(2)} MB as sent, ${(parts.reduce((n, p) => n + p.length, 0) / 1e6).toFixed(2)} before one can walk`);
     }
     if (!existsSync(to)) continue;
+    if (args.includes('--looks') && !(only?.includes(place.key))) repainted(place, to);
     const own = place.folk ? folkFiles(place.folk) : [];
     if (own.length) mkdirSync(join(out, 'people', place.folk), { recursive: true });
     for (const f of own) copyFileSync(join(people, place.folk, f), join(out, 'people', place.folk, f));
     const picture = join(here, 'pictures', `${place.key}.jpg`), files = readdirSync(to).filter((f) => f.endsWith('.json'));
     if (existsSync(picture)) copyFileSync(picture, join(out, `${place.key}.jpg`));
-    said.push({ key: place.key, name: place.name, line: place.line, parts: files.filter((f) => !f.startsWith('later')).length, later: files.filter((f) => f.startsWith('later')).length, sound: existsSync(join(here, 'page', `sound-${place.key}.json`)), bytes: files.reduce((n, f) => n + statSync(join(to, f)).size, 0), ...(own.length ? { folk: place.folk, folks: own.length } : {}), picture: existsSync(picture) ? `${place.key}.jpg` : null });
+    said.push({ key: place.key, name: place.name, line: place.line, tale: place.tale, leg: place.leg, parts: files.filter((f) => !f.startsWith('later')).length, later: files.filter((f) => f.startsWith('later')).length, sound: existsSync(join(here, 'page', `sound-${place.key}.json`)), bytes: files.reduce((n, f) => n + statSync(join(to, f)).size, 0), ...(own.length ? { folk: place.folk, folks: own.length } : {}), picture: existsSync(picture) ? `${place.key}.jpg` : null });
   }
   writeFileSync(join(out, 'places.json'), JSON.stringify({ title: list.title, said: list.said, people: folk.length, places: said }, null, 1));
 }

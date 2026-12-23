@@ -676,6 +676,7 @@ class Talking {
       const data = x.sound.data;
       if (x.softly !== 1) for (let i = 0; i < data.length; i++) data[i] *= x.softly;
       this.voices.hums(x.v, data);
+      x.v.sings = { beats: x.made.beats, from: performance.now() };
       x.then(x.made);
     }
     for (const v of life.all) {

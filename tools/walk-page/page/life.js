@@ -116,7 +116,10 @@ export class Life {
     const c = Math.abs(v.circle) * 2 + (v.circle < 0 ? 1 : 0), speaks = v.round.length > 1 && !v.child && Math.floor(unit(c, beat, 1) * v.round.length) === v.place, said = speaks && Speech[v.kind === 'keep' ? 'stand' : v.kind];
     if (said) return { name: said[Math.floor(unit(c, beat, 2) * said.length)], speaks: true };
     const trade = Trades[v.figure.frame.name]?.[v.kind === 'work' ? 'stand' : v.kind];
-    if (trade && unit(v.n, 61) < 0.6) return { name: trade[Math.floor(unit(v.n, Math.floor(beat / 6), 62) * trade.length)], speaks: false };
+    if (trade && unit(v.n, 61) < 0.6) {
+      const name = trade[Math.floor(unit(v.n, Math.floor(beat / 6), 62) * trade.length)];
+      return { name: name === 'hauling' && v.round.length > 1 ? 'hands on the hips, standing' : name, speaks: false };
+    }
     const list = Acts[v.kind], slow = v.kind === 'work' || v.kind === 'squat' ? Math.floor(beat / 5) : v.kind === 'floor' ? Math.floor(beat / 3) : beat - (unit(v.n, beat, 5) < 0.45 ? 1 : 0);
     return { name: list[(Math.floor(unit(c, slow, 3) * list.length) + v.place * (list.length > 5 ? 2 : 1)) % list.length], speaks: false };
   }
@@ -269,7 +272,27 @@ export class Life {
     f.things = one.thing + one.other * 16;
   }
 
+  mouthOf(v, clock) {
+    if (v.sings) {
+      const t = (performance.now() - v.sings.from) / 1000, last = v.sings.beats.at(-1), b = v.sings.beats.find((o) => t >= o.at && t < o.at + o.seconds);
+      if (!last || t > last.at + last.seconds) v.sings = null;
+      return b ? Math.sin((Math.PI * (t - b.at)) / b.seconds) * (0.55 + 0.45 * Math.min(1, b.loud)) : 0;
+    }
+    if (!v.speaks) return 0;
+    const t = clock * 5.3 + v.n, k = Math.floor(t), pauses = unit(v.n, Math.floor(k / 6), 71) < 0.25;
+    return pauses ? 0 : Math.sin(Math.PI * (t - k)) * (0.35 + 0.6 * unit(v.n, k, 72));
+  }
+
+  hauled(v) {
+    const [x, y, z] = v.stands, s = Math.sin(v.turn), c = Math.cos(v.turn), behind = this.body.floor(x - s * 0.5, z - c * 0.5, y + 0.4);
+    const falls = [x - s * 0.5, Math.max(behind, y - 0.6) + 0.03, z - c * 0.5];
+    for (let far = 0.9; far < 5.5; far += 0.2) if (this.body.held(x + s * far, y, z + c * far).deep > 0.05) return { to: [x + s * (far + 0.12), y + 0.95, z + c * (far + 0.12)], sag: 0.05, falls };
+    const px = x + s * 3.4, pz = z + c * 3.4, floor = this.body.floor(px, pz, y + 0.4);
+    return { to: [px, Math.max(floor, this.water - 0.2, y - 6) + 0.05, pz], sag: 0.04, falls };
+  }
+
   holds(v, dt, clock) {
+    v.figure.mouth = this.mouthOf(v, clock);
     const f = v.figure, pays = v.p.b && v.backs(clock);
     if (v.p.o) {
       const over = this.folk.act[v.p.o], on = !v.p.b || pays;
@@ -278,6 +301,7 @@ export class Life {
       f.overShare = Math.max(0, Math.min(1, f.overShare + (on ? dt : -dt) * 1.6));
     }
     f.rope = v.p.r && (v.p.b ? pays : this.folk.acts[f.now].name === 'hauling') ? { to: v.p.r, sag: v.p.b ? 0.02 * Math.hypot(v.p.r[0] - f.at[0], v.p.r[2] - f.at[2]) ** 0.8 : 0.05 } : null;
+    if (!v.p.a && !v.way && f.rope === null && this.folk.acts[f.now].name === 'hauling' && f.share > 0.6 && this.body.solid.ready(v.stands[0], v.stands[2])) f.rope = v.hauls ??= this.hauled(v);
   }
 
   keepsOff(at) {

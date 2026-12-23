@@ -243,6 +243,35 @@ function turned(x, y, z, w, a, b, c) {
   return off_;
 }
 
+const Shuts = 0.14, Jaw = 0.05;
+
+export function blinks(f, now = performance.now() / 1000) {
+  f.blinksOff ??= Math.random() * 60;
+  const t = (now + f.blinksOff) / 3.1, k = Math.floor(t), at = 0.15 + 0.7 * Math.abs(Math.sin(k * 12.9898 + f.blinksOff) * 43758.5453 % 1);
+  return Math.abs((t - k - at) * 3.1) < Shuts / 2;
+}
+
+export function faceOf(l, b, grain) {
+  const out = new Int8Array(l.n), part = (v) => b.painted[l.square[v]]?.[3], own = (v) => (l.first[v] === Head || l.second[v] === Head) && !l.thing[v], at = (v, c) => l.at[c][v] / grain, iris = [], teeth = [];
+  if (b.lid === undefined) b.lid = Math.max(0, b.painted.findIndex((c) => c[3] === 1 && b.wears[0] && c[0] === b.wears[0][0] && c[1] === b.wears[0][1]));
+  for (let v = 0; v < l.n; v++) if (own(v) && part(v) === 5) iris.push(v);
+  if (!iris.length) return out;
+  const eye = iris.reduce((n, v) => n + at(v, 1), 0) / iris.length;
+  for (let v = 0; v < l.n; v++) {
+    if (!own(v)) continue;
+    if (part(v) === 5 || (part(v) === 0 && Math.abs(at(v, 1) - eye) < 0.022)) out[v] = 127;
+    else if (part(v) === 0 && at(v, 1) < eye - 0.045) teeth.push(v);
+  }
+  if (!teeth.length) return out;
+  const line = teeth.reduce((n, v) => n + at(v, 1), 0) / teeth.length, front = teeth.reduce((n, v) => Math.max(n, at(v, 2)), -9);
+  for (let v = 0; v < l.n; v++) {
+    const under = line - at(v, 1), wide = Math.abs(at(v, 0));
+    if (!own(v) || out[v] || part(v) === 2 || part(v) === 0 || under < 0.0005 || under > Jaw || wide > Jaw || at(v, 2) < front - 0.03) continue;
+    out[v] = -Math.round(126 * soft(under / 0.004) * (1 - soft((under - 0.018) / (Jaw - 0.018))) * (1 - soft((wide - 0.012) / (Jaw - 0.012))));
+  }
+  return out;
+}
+
 export class Crowd {
   constructor(gl, folk, programs) {
     Object.assign(this, { gl, folk, bones: new Float32Array(Most * folk.bones * 12), rows: new Map(), count: 0, said: new Float32Array(Most * 8) });
@@ -264,17 +293,18 @@ export class Crowd {
   }
 
   mesh(build, level) {
-    return (this.meshes[build][level] ??= this.made(this.folk.builds[build].levels[level]));
+    return (this.meshes[build][level] ??= this.made(this.folk.builds[build].levels[level], this.folk.builds[build]));
   }
 
-  made(l) {
-    const gl = this.gl, corners = gl.createBuffer(), ends = gl.createBuffer(), bytes = new ArrayBuffer(l.n * 20), s = new Int16Array(bytes), b = new Uint8Array(bytes), i8 = new Int8Array(bytes), vao = gl.createVertexArray();
+  made(l, build) {
+    const face = faceOf(l, build, this.folk.grain), gl = this.gl, corners = gl.createBuffer(), ends = gl.createBuffer(), bytes = new ArrayBuffer(l.n * 20), s = new Int16Array(bytes), b = new Uint8Array(bytes), i8 = new Int8Array(bytes), vao = gl.createVertexArray();
     for (let v = 0; v < l.n; v++) {
       for (let c = 0; c < 3; c++) {
         s[v * 10 + c] = l.at[c][v];
         i8[v * 20 + 8 + c] = l.normal[c][v];
         i8[v * 20 + 12 + c] = l.seated[c][v];
       }
+      i8[v * 20 + 11] = face[v];
       s[v * 10 + 3] = l.square[v];
       [l.thing, l.first, l.second, l.share].forEach((from, k) => (b[v * 20 + 16 + k] = from[v]));
     }
@@ -379,7 +409,8 @@ export class Crowd {
     told(gl, s, { ...all, bones: this.picture, colours: this.colours, grain: this.folk.grain, seatGrain: this.folk.seatGrain });
     for (const [key, list] of by) {
       const m = this.mesh(Math.floor(key / 3), key % 3);
-      list.forEach(({ f, row }, i) => this.said.set([row, f.laid ?? 0, f.things, f.hat ? 1 : 0], i * 4));
+      told(gl, s, { lid: this.folk.builds[Math.floor(key / 3)].lid ?? 0 });
+      list.forEach(({ f, row }, i) => this.said.set([row, f.laid ?? 0, f.things, (f.hat ? 1 : 0) + 2 * Math.round(15 * Math.min(1, f.mouth ?? 0)) + (blinks(f) ? 64 : 0)], i * 4));
       gl.bindVertexArray(m.vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.each);
       gl.bufferData(gl.ARRAY_BUFFER, this.said.subarray(0, list.length * 4), gl.DYNAMIC_DRAW);

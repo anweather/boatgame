@@ -190,6 +190,7 @@ public static partial class Program
         parts.AddRange(Rest(place.key, plan, ground));
         var middle = plan.buildings.Aggregate(Vector2.zero, (sum, b) => sum + b.at) / plan.buildings.Count;
         parts.AddRange(Trees.Of(ground, middle, Said("wood", 260f)).Select(t => new Part { corner = t.foot, turn = Quaternion.Euler(0f, t.turn, 0f), size = t.size, name = "trees", levels = t.levels }));
+        if (key == HomeVillageMade.Key) parts.Add(RaftAshore(ground));
         Vista seen = null, coarse = null;
         if (inside)
         {

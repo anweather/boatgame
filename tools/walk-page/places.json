@@ -1,144 +1,12 @@
 {
- "title": "Walk in the towns",
- "said": "Towns from a game about boats, still being made. Choose one and walk in it.",
+ "title": "From home to the Evening Door",
+ "said": "A voyage from a game about boats, still being made. Go ashore anywhere, and walk.",
  "places": [
-  {
-   "key": "near-village",
-   "folk": "home",
-   "balls": true,
-   "name": "The First Landfall",
-   "line": "Salters, flax growers and a rope maker live here, twelve people on a low green isle a day from home.",
-   "views": "docs/design/studies/near-village-made/views.json",
-   "lights": {
-    "low": "low-sun"
-   },
-   "eye": [349, null, 526.4],
-   "look": [350.2, 8, 505],
-   "tilt": 0.2,
-   "made": {
-    "thin": 0.6,
-    "small": 1,
-    "rooms": 0.8,
-    "wood": 420,
-    "first": 45
-   },
-   "picture": "4-the-beach-low-sun",
-   "eyes": ["4-the-beach-noon", "5-the-web-dusk", "6-the-pans-noon", "7-the-rope-walk-noon", "8b-over-the-village-noon", "10-the-stall-noon", "3b-over-the-lagoon-noon", "15-the-sweet-clam-noon"]
-  },
-  {
-   "key": "greylag",
-   "folk": "home",
-   "balls": true,
-   "open": true,
-   "hour": 0.8,
-   "heave": { "kind": "anchor", "x": 1398, "z": 878, "wide": 34, "high": 0.13, "long": 46, "seconds": 6.8 },
-   "name": "The Ship at Anchor",
-   "line": "Two dozen people, their hens and their seedlings are aboard the Greylag tonight. She sails in the morning.",
-   "views": "docs/design/studies/home-village-made/views.json",
-   "lights": {
-    "low": { "of": "low-sun", "sun": "11,232", "side": "0.8,0.72,0.66", "lit": 0.7, "indoors": "2.4,2.8,0.5,0.9" },
-    "dusk": { "of": "dusk", "sun": "2,240", "lit": 2.4, "sky": "0.42,0.47,0.66", "side": "0.5,0.45,0.52", "indoors": "3.4,3.8,0.12,1" }
-   },
-   "eye": [1394.6, 2.3, 875.5],
-   "look": [1404, 3.6, 878.6],
-   "made": {
-    "thin": 0.55,
-    "village": 4.5,
-    "small": 1,
-    "rooms": 0.8,
-    "wood": 200,
-    "first": 24
-   },
-   "picture": "last-night-deck",
-   "eyes": [{"name":"deck","eye":[1394.4,4.05,875.0],"at":[1402.6,3.2,878]},{"name":"nest","eye":[1398.2,14.9,878.4],"at":[1385,3,872]},{"name":"below","eye":[1402.2,1.7,876.5],"at":[1394,1.1,878.8]},{"name":"cabin","eye":[1406.2,3.9,877],"at":[1410.2,3.3,876.6]},{"name":"raft","eye":[1401,1.9,882.6],"at":[1398,3.2,877]},{"name":"water","eye":[1375,1.6,892],"at":[1398,5,878]},{"name":"wheel","eye":[1385.2,6.75,879.8],"at":[1394,5.1,878]},{"name":"dock","eye":[1342,2.4,874.6],"at":[1390,4,878]}]
-  },
-  {
-   "key": "cap-landing",
-   "folk": "cap",
-   "name": "The Town in the Caps",
-   "line": "Mushroom gatherers live here, under caps as broad as a village green.",
-   "views": "docs/design/studies/city-from-ground/quarters/cap/town/views.json",
-   "picture": "landing-low",
-   "without": ["the brook", "the dye in the brook"],
-   "brook": { "line": [[243.5, 211], [246, 204], [248, 172], [262, 150], [262, 134], [258, 112], [256.5, 104]], "wide": 1.5, "stained": 0.42, "body": [0.1, 0.17, 0.17], "stain": [0.16, 0.05, 0.24] },
-   "eye": [299.6, 1.45, 108.5],
-   "look": [300, 8, 165],
-   "made": {
-    "thin": 5.8,
-    "small": 1.35,
-    "rooms": 0.75
-   },
-   "boxes": ["kit.oldlog,300,1.03,132.05,3.4,0.3,0.44", "kit.oldlog,300,0.78,132.45,3.4,0.32,0.44", "kit.oldlog,300,0.54,132.85,3.4,0.34,0.44", "cap.tuff,318,17.36,287.1,5,0.3,0.42", "cap.tuff,318,17.06,286.7,5,0.3,0.42", "cap.tuff,318,16.76,286.3,5,0.3,0.42", "cap.tuff,318,16.48,285.9,5,0.3,0.42"]
-  },
-  {
-   "key": "cone-landing",
-   "folk": "cone",
-   "name": "The Smoking Mountain",
-   "line": "Glass-blowers and fire-keepers live here, on the terraces under a burning crater.",
-   "views": "docs/design/studies/city-from-ground/quarters/cone/views.json",
-   "lights": {
-    "low": "low-sun"
-   },
-   "eye": [449.4, null, 261],
-   "look": [453, 17, 400],
-   "made": {
-    "thin": 1.0,
-    "small": 1,
-    "rooms": 0.8
-   },
-   "picture": "2b-the-gate-low-sun",
-   "walks": [
-    [448.8, 305.4],
-    [450.5, 338]
-   ]
-  },
-  {
-   "key": "stilt-quarter",
-   "folk": "stilt",
-   "name": "The Town on Stilts",
-   "line": "Fishers and boat builders live here, above the tide in the mangroves.",
-   "views": "docs/design/studies/city-from-ground/quarters/stilt/town/views.json",
-   "lights": {
-    "low": "low-sun"
-   },
-   "eye": [220.6, null, 134.4],
-   "look": [236, 4.6, 157],
-   "made": {
-    "thin": 1.8,
-    "drops": 0.3,
-    "small": 1,
-    "rooms": 0.8
-   },
-   "picture": "2-landing-low-sun",
-   "walks": [
-    [240, 165],
-    [222.6, 218.6]
-   ]
-  },
-  {
-   "key": "hulk-landing",
-   "folk": "hulks",
-   "heave": { "kind": "swell", "high": 0.07, "long": 64, "seconds": 7.5 },
-   "name": "The Lashed Ships",
-   "line": "Ropemakers and salvagers live here, in old ships tied side by side.",
-   "views": "docs/design/studies/city-from-ground/quarters/hulks/town/views.json",
-   "eye": [290.4, null, 184.6],
-   "look": [290.6, 6.4, 214],
-   "made": {
-    "thin": 1.5,
-    "small": 1,
-    "rooms": 0.8
-   },
-   "picture": "landing-low",
-   "walks": [
-    [290.6, 214],
-    [293.2, 246.2]
-   ]
-  },
   {
    "key": "home-village",
    "folk": "home",
    "name": "The Home Village",
+   "tale": "It begins here, with a raft on the sand, and an old song nobody has followed to its end.",
    "line": "Fishers, weavers and their children live here, under the palms where every voyage begins.",
    "views": "docs/design/studies/home-village-made/views.json",
    "lights": {
@@ -160,52 +28,37 @@
    ]
   },
   {
-   "key": "rookery-landing",
-   "folk": "rookery",
-   "name": "The Cliff of Birds",
-   "line": "Egg gatherers and climbers live here, on ledges they share with the sea birds.",
-   "views": "docs/design/studies/city-from-ground/quarters/rookery/views.json",
-   "eye": [284.8, null, 282],
-   "look": [294, 13.8, 345],
+   "key": "near-village",
+   "folk": "home",
+   "balls": true,
+   "name": "The First Landfall",
+   "leg": "A day and a night, by raft",
+   "tale": "A red fish over a beach. The first people who are not from home, and the first bed that does not float.",
+   "line": "Salters, flax growers and a rope maker live here, twelve people on a low green isle a day from home.",
+   "views": "docs/design/studies/near-village-made/views.json",
+   "lights": {
+    "low": "low-sun"
+   },
+   "eye": [349, null, 526.4],
+   "look": [350.2, 8, 505],
+   "tilt": 0.2,
    "made": {
-    "thin": 1.5,
+    "thin": 0.6,
     "small": 1,
-    "rooms": 0.8
+    "rooms": 0.8,
+    "wood": 420,
+    "first": 45
    },
-   "picture": "landing-low",
-   "walks": [
-    [284.8, 330],
-    [251, 348]
-   ]
-  },
-  {
-   "key": "giant-landing",
-   "folk": "giant",
-   "heave": { "kind": "breath", "rise": 0.8, "x": 292, "wide": 82, "z": 152, "deep": 92, "neck": 176 },
-   "name": "The Giant's Back",
-   "line": "Scale carvers live here, on a sleeping giant that breathes.",
-   "views": "docs/design/studies/city-from-ground/quarters/giant/views.json",
-   "eye": [243.2, null, 93],
-   "look": [262, 10, 190],
-   "made": {
-    "thin": 3,
-    "small": 1.2,
-    "rooms": 0.8
-   },
-   "picture": "market-noon",
-   "walks": [
-    [243, 150],
-    [281.6, 172],
-    [262, 226],
-    [269.4, 243.6],
-    [219.4, 279.5]
-   ]
+   "picture": "4-the-beach-low-sun",
+   "eyes": ["4-the-beach-noon", "5-the-web-dusk", "6-the-pans-noon", "7-the-rope-walk-noon", "8b-over-the-village-noon", "10-the-stall-noon", "3b-over-the-lagoon-noon", "15-the-sweet-clam-noon"]
   },
   {
    "key": "chalk-quarter",
    "folk": "chalk",
    "balls": true,
    "name": "The Chalk City",
+   "leg": "A few days, in the outrigger",
+   "tale": "Shipwrights live here under a white horse. You order a ship, and wait for her in the wool market.",
    "line": "Shepherds, wool weavers and shipwrights live here, under a white horse cut in the hill.",
    "views": "docs/design/studies/city-from-ground/quarters/chalk/views.json",
    "lights": {
@@ -222,9 +75,56 @@
    "picture": "02-landing-low-sun"
   },
   {
+   "key": "fjord-town",
+   "name": "The Fjord Town",
+   "leg": "North, in your own ship",
+   "tale": "Red houses between the river and the scree. They feed you first, and ask where from afterwards.",
+   "line": "Skippers, coopers and net makers live here, in red wooden houses between the river and the scree.",
+   "views": "docs/design/studies/city-from-ground/towns/fjord/views.json",
+   "looks": { "kit.opening": [0.05, 0.026, 0.009, 0.5, 11, 0] },
+   "lamps": ["391.2,558", "389.5,574", "391.2,592", "389.8,609", "391.5,626", "389.8,643", "394,664", "390,682", "379,704", "393,711", "383,722", "372,714", "380.5,738", "374.5,757", "380.5,776", "374,796", "380,816", "374,836", "366,766", "412,711", "432,709.5", "330,566", "333,600", "334,634"],
+   "eye": [386, 1.9, 698],
+   "look": [378, 5, 760],
+   "made": {
+    "thin": 2.1,
+    "stones": 0.9,
+    "laid": 0.4,
+    "stonesto": 30,
+    "small": 1,
+    "rooms": 0.8
+   },
+   "picture": "market-low"
+  },
+  {
+   "key": "cone-landing",
+   "folk": "cone",
+   "name": "The Smoking Mountain",
+   "leg": "South again, toward a smoke",
+   "tale": "A town on a burning mountain. They light their glass from it, and give you a red lamp for the galley.",
+   "line": "Glass-blowers and fire-keepers live here, on the terraces under a burning crater.",
+   "views": "docs/design/studies/city-from-ground/quarters/cone/views.json",
+   "lights": {
+    "low": "low-sun"
+   },
+   "eye": [449.4, null, 261],
+   "look": [453, 17, 400],
+   "made": {
+    "thin": 1.0,
+    "small": 1,
+    "rooms": 0.8
+   },
+   "picture": "2b-the-gate-low-sun",
+   "walks": [
+    [448.8, 305.4],
+    [450.5, 338]
+   ]
+  },
+  {
    "key": "salt-quarter",
    "folk": "salt",
    "name": "The White Salt City",
+   "leg": "Three days of flat sea",
+   "tale": "White streets over a pink still water, so bright that people talk softly. They give you salt with a flame in it.",
    "line": "Salt rakers and brine keepers live here, in cool white houses over a pink still water.",
    "views": "docs/design/studies/city-from-ground/quarters/salt/views.json",
    "lights": {
@@ -244,6 +144,8 @@
    "key": "bone-landing",
    "folk": "bone",
    "name": "The City of Bone",
+   "leg": "West, after a whale",
+   "tale": "Houses hung on the ribs of whales. When the hall is lit, the sea comes to look.",
    "line": "Whale hunters and bone carvers live here, in houses hung on the ribs of whales.",
    "views": "docs/design/studies/city-from-ground/quarters/bone/views.json",
    "eye": [228, null, 280],
@@ -256,23 +158,148 @@
    "picture": "03-landing-low"
   },
   {
-   "key": "fjord-town",
-   "name": "The Fjord Town",
-   "line": "Skippers, coopers and net makers live here, in red wooden houses between the river and the scree.",
-   "views": "docs/design/studies/city-from-ground/towns/fjord/views.json",
-   "looks": { "kit.opening": [0.05, 0.026, 0.009, 0.5, 11, 0] },
-   "lamps": ["391.2,558", "389.5,574", "391.2,592", "389.8,609", "391.5,626", "389.8,643", "394,664", "390,682", "379,704", "393,711", "383,722", "372,714", "380.5,738", "374.5,757", "380.5,776", "374,796", "380,816", "374,836", "366,766", "412,711", "432,709.5", "330,566", "333,600", "334,634"],
-   "eye": [386, 1.9, 698],
-   "look": [378, 5, 760],
+   "key": "giant-landing",
+   "folk": "giant",
+   "heave": { "kind": "breath", "rise": 0.8, "x": 292, "wide": 82, "z": 152, "deep": 92, "neck": 176 },
+   "name": "The Giant's Back",
+   "leg": "An island that was not there last year",
+   "tale": "You tie up, and climb ashore, and the ground breathes out.",
+   "line": "Scale carvers live here, on a sleeping giant that breathes.",
+   "views": "docs/design/studies/city-from-ground/quarters/giant/views.json",
+   "lights": { "dusk": { "of": "dusk", "sky": "0.38,0.42,0.6", "side": "0.32,0.33,0.46", "ground": "0.16,0.15,0.18" } },
+   "eye": [243.2, null, 93],
+   "look": [262, 10, 190],
    "made": {
-    "thin": 2.1,
-    "stones": 0.9,
-    "laid": 0.4,
-    "stonesto": 30,
+    "thin": 3,
+    "small": 1.2,
+    "rooms": 0.8
+   },
+   "picture": "market-noon",
+   "walks": [
+    [243, 150],
+    [281.6, 172],
+    [262, 226],
+    [269.4, 243.6],
+    [219.4, 279.5]
+   ]
+  },
+  {
+   "key": "stilt-quarter",
+   "folk": "stilt",
+   "name": "The Town on Stilts",
+   "leg": "Through the mangroves, slowly",
+   "tale": "The tide comes in under every floor. Somebody hands you up a rope, and then a bowl.",
+   "line": "Fishers and boat builders live here, above the tide in the mangroves.",
+   "views": "docs/design/studies/city-from-ground/quarters/stilt/town/views.json",
+   "lights": {
+    "low": "low-sun"
+   },
+   "eye": [220.6, null, 134.4],
+   "look": [236, 4.6, 157],
+   "made": {
+    "thin": 1.8,
+    "drops": 0.3,
     "small": 1,
     "rooms": 0.8
    },
-   "picture": "market-low"
+   "picture": "2-landing-low-sun",
+   "walks": [
+    [240, 165],
+    [222.6, 218.6]
+   ]
+  },
+  {
+   "key": "cap-landing",
+   "folk": "cap",
+   "name": "The Town in the Caps",
+   "leg": "Rain, and a sweet smell off the land",
+   "tale": "Streets under mushrooms as broad as a village green. Stay until dusk, and look up.",
+   "line": "Mushroom gatherers live here, under caps as broad as a village green.",
+   "views": "docs/design/studies/city-from-ground/quarters/cap/town/views.json",
+   "picture": "landing-low",
+   "without": ["the brook", "the dye in the brook"],
+   "brook": { "line": [[243.5, 211], [246, 204], [248, 172], [262, 150], [262, 134], [258, 112], [256.5, 104]], "wide": 1.5, "stained": 0.42, "body": [0.1, 0.17, 0.17], "stain": [0.16, 0.05, 0.24] },
+   "eye": [299.6, 1.45, 108.5],
+   "look": [300, 8, 165],
+   "made": {
+    "thin": 5.8,
+    "small": 1.35,
+    "rooms": 0.75
+   },
+   "boxes": ["kit.oldlog,300,1.03,132.05,3.4,0.3,0.44", "kit.oldlog,300,0.78,132.45,3.4,0.32,0.44", "kit.oldlog,300,0.54,132.85,3.4,0.34,0.44", "cap.tuff,318,17.36,287.1,5,0.3,0.42", "cap.tuff,318,17.06,286.7,5,0.3,0.42", "cap.tuff,318,16.76,286.3,5,0.3,0.42", "cap.tuff,318,16.48,285.9,5,0.3,0.42"]
+  },
+  {
+   "key": "rookery-landing",
+   "folk": "rookery",
+   "name": "The Cliff of Birds",
+   "leg": "A white cliff that turned out to be moving",
+   "tale": "Ledges shared with more birds than anyone has counted. The birds were here first, and say so.",
+   "line": "Egg gatherers and climbers live here, on ledges they share with the sea birds.",
+   "views": "docs/design/studies/city-from-ground/quarters/rookery/views.json",
+   "lights": { "dusk": { "of": "dusk", "sky": "0.4,0.43,0.62", "side": "0.34,0.34,0.48", "ground": "0.17,0.16,0.2" } },
+   "eye": [284.8, null, 282],
+   "look": [294, 13.8, 345],
+   "made": {
+    "thin": 1.5,
+    "small": 1,
+    "rooms": 0.8
+   },
+   "picture": "landing-low",
+   "walks": [
+    [284.8, 330],
+    [251, 348]
+   ]
+  },
+  {
+   "key": "hulk-landing",
+   "folk": "hulks",
+   "heave": { "kind": "swell", "high": 0.07, "long": 64, "seconds": 7.5 },
+   "name": "The Lashed Ships",
+   "leg": "The last city on the chart",
+   "tale": "A town of old ships that stopped, and were tied together. One of them says it knew yours.",
+   "line": "Ropemakers and salvagers live here, in old ships tied side by side.",
+   "views": "docs/design/studies/city-from-ground/quarters/hulks/town/views.json",
+   "eye": [290.4, null, 184.6],
+   "look": [290.6, 6.4, 214],
+   "made": {
+    "thin": 1.5,
+    "small": 1,
+    "rooms": 0.8
+   },
+   "picture": "landing-low",
+   "walks": [
+    [290.6, 214],
+    [293.2, 246.2]
+   ]
+  },
+  {
+   "key": "greylag",
+   "folk": "home",
+   "balls": true,
+   "open": true,
+   "hour": 0.8,
+   "heave": { "kind": "anchor", "x": 1398, "z": 878, "wide": 34, "high": 0.13, "long": 46, "seconds": 6.8 },
+   "name": "The Ship at Anchor",
+   "leg": "Home, for one night",
+   "tale": "The ship lies off home again. Everybody is aboard, with the hens and the fire, and nobody can sleep.",
+   "line": "Two dozen people, their hens and their seedlings are aboard the Greylag tonight. She sails in the morning.",
+   "views": "docs/design/studies/home-village-made/views.json",
+   "lights": {
+    "low": { "of": "low-sun", "sun": "11,232", "side": "0.8,0.72,0.66", "lit": 0.7, "indoors": "2.4,2.8,0.5,0.9" },
+    "dusk": { "of": "dusk", "sun": "2,240", "lit": 2.4, "sky": "0.42,0.47,0.66", "side": "0.5,0.45,0.52", "indoors": "3.4,3.8,0.12,1" }
+   },
+   "eye": [1394.6, 2.3, 875.5],
+   "look": [1404, 3.6, 878.6],
+   "made": {
+    "thin": 0.55,
+    "village": 4.5,
+    "small": 1,
+    "rooms": 0.8,
+    "wood": 200,
+    "first": 24
+   },
+   "picture": "last-night-deck",
+   "eyes": [{"name":"deck","eye":[1394.4,4.05,875.0],"at":[1402.6,3.2,878]},{"name":"nest","eye":[1398.2,14.9,878.4],"at":[1385,3,872]},{"name":"below","eye":[1402.2,1.7,876.5],"at":[1394,1.1,878.8]},{"name":"cabin","eye":[1406.2,3.9,877],"at":[1410.2,3.3,876.6]},{"name":"raft","eye":[1401,1.9,882.6],"at":[1398,3.2,877]},{"name":"water","eye":[1375,1.6,892],"at":[1398,5,878]},{"name":"wheel","eye":[1385.2,6.75,879.8],"at":[1394,5.1,878]},{"name":"dock","eye":[1342,2.4,874.6],"at":[1390,4,878]}]
   },
   {
    "key": "evening-door",
@@ -284,6 +311,8 @@
    "disc": 1.5,
    "sets": { "to": 1, "seconds": 420 },
    "name": "Inside the Evening Door",
+   "leg": "Due east, further than anyone",
+   "tale": "Sail to the morning, the song said, and go in with the evening. The sun goes down in the door you came by.",
    "line": "The same two dozen live here now, some weeks after they came. The sun goes down in the door they came in by.",
    "views": "docs/design/studies/home-village-made/views.json",
    "lights": {
