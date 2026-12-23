@@ -18,6 +18,7 @@ static const float TornSpecksLow = 0.25, TornOffCrests = 0.3, TornAfarFrom = 60.
 static const float TornAfarMost = 7.0;
 static const float TornWindFrom = 2.3, TornWindWhole = 3.2, TornGaleFrom = 3.2, TornGaleWhole = 5.6, TornCapsMore = 10.0, TornCapsMoreGale = 1.5;
 static const float TornVeinSteep = 9.0, TornTilesFrom = 1.5, TornTilesGone = 4.0;
+static const float TornAheadVeins = 1.0, TornAheadSheet = 0.66, TornAheadFilm = 0.3;
 static const half3 TornGaleWhite = half3(0.66, 0.74, 0.8);
 
 struct TornWind
@@ -255,6 +256,17 @@ float3 TornFoam(float2 still, float2 dx, float2 dy, float4 kept, TornWind wind, 
     float ragged = 0.45 * thin.height + 0.7 * rags.height + 0.45 * crumbs.height;
     float raggedLost = 0.25 * thin.lost + 0.45 * rags.lost + 0.3 * crumbs.lost;
     float crest = TornCover(ragged, lerp(1.8, -1.0, breaking), (0.6 + 1.4 * raggedLost) * eased) * smoothstep(0.05, 0.3, kept.w);
+
+    #if defined(SEA_FROM_HIGH)
+    gale.veins *= lerp(1.0, HighVeins, _SeaFromHigh.x);
+    #endif
+    [branch] if (wind.gale > 0.0 && net.close < 1.0)
+    {
+        FoamNet ahead = FoamNetAhead(still, dx, dy);
+        gale.veins = max(FoamBefore(ahead, gale.veins, gale.veins * TornAheadVeins), TornAheadFilm * gale.veins * (0.4 + 1.2 * ahead.uneven));
+        gale.sheet = max(FoamBefore(ahead, gale.sheet, gale.sheet * TornAheadSheet), TornAheadFilm * gale.sheet * (0.4 + 1.2 * ahead.uneven));
+        blown = FoamBefore(ahead, blown, blown * TornAheadVeins);
+    }
 
     [branch] if (net.close > 0.0)
     {

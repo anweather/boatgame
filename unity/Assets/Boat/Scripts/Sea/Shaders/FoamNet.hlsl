@@ -38,6 +38,28 @@ FoamNet FoamNetRead(float2 still, float2 dx, float2 dy, float2 leans)
     return o;
 }
 
+static const float NetMidWide = 13.1, NetMidFine = 3.1, NetMidFrom = 0.12, NetMidGone = 0.5, NetMidSmallFrom = 0.035, NetMidSmallGone = 0.12, NetMidSoft = 0.09;
+
+FoamNet FoamNetAhead(float2 still, float2 dx, float2 dy)
+{
+    FoamNet o;
+    o.walls = 1.0;
+    o.blur = o.lost = 0.0;
+    o.uneven = 1.0;
+    float pixel = max(length(dx), length(dy)), across = min(length(dx), length(dy));
+    o.close = 1.0 - smoothstep(NetMidFrom, NetMidGone, pixel);
+    [branch] if (o.close <= 0.0) return o;
+    float2 broad = float2(GustNoise(still * 0.31 + 11.0), GustNoise(still * 0.31 + 71.0)), small = float2(GustNoise(still * 1.3 + 17.0), GustNoise(still * 1.3 + 37.0));
+    float2 bent = still + 2.2 * broad + 0.4 * small, turned = float2(bent.x * 0.6 - bent.y * 0.8, bent.x * 0.8 + bent.y * 0.6);
+    o.uneven = 0.35 * broad.x + 0.55 * small.x + 0.55 * small.y + 0.3;
+    float2 wide = SAMPLE_TEXTURE2D_GRAD(_SeaLace, sampler_SeaDetail, turned / NetMidWide, float2(dx.x * 0.6 - dx.y * 0.8, dx.x * 0.8 + dx.y * 0.6) / NetMidWide, float2(dy.x * 0.6 - dy.y * 0.8, dy.x * 0.8 + dy.y * 0.6) / NetMidWide).rg;
+    float2 fine = SAMPLE_TEXTURE2D_GRAD(_SeaLace, sampler_SeaDetail, bent / NetMidFine, dx / NetMidFine, dy / NetMidFine).rg;
+    o.walls = float4(wide, fine);
+    o.blur = sqrt(pixel * across) * 3.2 * float4(9.0 / NetMidWide, 29.0 / NetMidWide, 9.0 / NetMidFine, 29.0 / NetMidFine) + NetMidSoft;
+    o.lost = float4(0.0, smoothstep(NetMidSmallFrom, NetMidSmallGone, sqrt(pixel * across)).xx, smoothstep(0.5 * NetMidSmallFrom, 0.5 * NetMidSmallGone, sqrt(pixel * across)));
+    return o;
+}
+
 float FoamNetted(FoamNet net, float thick)
 {
     thick *= lerp(net.uneven, 1.0, saturate(thick));
