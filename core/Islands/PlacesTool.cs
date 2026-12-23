@@ -10,7 +10,6 @@ public static class PlacesTool
     public static int Run(string[] args)
     {
         HomeIslandGround.Fill();
-        IslandHomesHanded.Fill();
         foreach (var place in PlaceList.All.Where(p => args.Length < 2 || args.Skip(1).Contains(p.key)))
         {
             var plan = place.Plan;

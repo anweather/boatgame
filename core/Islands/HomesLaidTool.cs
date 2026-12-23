@@ -10,7 +10,6 @@ public static class HomesLaidTool
 {
     public static int Run(string[] args)
     {
-        IslandHomesHanded.Fill();
         if (args[1] == "views") return Views(args[2], args.Skip(3).ToArray());
         if (args[1] == "all") return All(int.Parse(args[2]), int.Parse(args[3]), args.Length > 4 ? HomesHands.Of(args[4]) : null);
         bool shown = args.Length < 4;
@@ -105,7 +104,7 @@ public static class HomesLaidTool
             for (int a = 0; a < 360; a += 10)
             {
                 var p = middle + IslandShape.Compass(a) * off;
-                if (laid.level(p) < 0.5f || laid.houses.Any(h => h.Outside(p) < 2.2f) || laid.spots.Any(s => Vector2.Distance(s.at, p) < s.reach + 1.1f)) continue;
+                if (laid.level(p) < 0.5f || toward == null && Vector2.Distance(p, laid.landing) < 13f || laid.houses.Any(h => h.Outside(p) < 2.2f) || laid.spots.Any(s => Vector2.Distance(s.at, p) < s.reach + 1.1f)) continue;
                 var to = toward ?? middle;
                 var way = (to - p).normalized;
                 bool Clear(Vector2 q) => Enumerable.Range(1, 24).All(k => laid.houses.All(h => h.Outside(Vector2.Lerp(p, q, k / 25f)) > 0.3f));

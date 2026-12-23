@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The chalk people away from their city (HomesHand): shepherds, spinners and cider makers. Their cottage is the city's own row cottage standing by itself, lower, older, in their island's stone and straw (Stuff: flint and chalk on the downs, clay and grey straw on dry islands, rubble elsewhere), their byre an open cart shed; between the houses a roofed well, sheep in a hurdle fold and loose on the green, a cart, straw stacks, dyed cloth on a line, low flint walls round the beds, small clinker boats, and the one odd thing of the place.
+// The chalk people away from their city (HomesHand): shepherds, spinners and cider makers. Their cottage is the city's own row cottage standing by itself, lower, older, in their island's stone and straw (Stuff: flint and chalk on the downs, clay and grey straw on dry islands, rubble elsewhere), their forge, wash house and boat house open sheds with a hearth; between the houses a roofed well, sheep in a hurdle fold and loose on the green, a cart, straw stacks, dyed cloth on a line, low flint walls round the beds, small clinker boats, and the one odd thing of the place.
 public sealed class CountryChalk : HomesHand
 {
     public const string Cottage = "country chalk cottage", Byre = "country chalk byre";
@@ -29,7 +29,11 @@ public sealed class CountryChalk : HomesHand
 
     static void Restuffed(KitRecipe r, string stuff)
     {
-        if (stuff == "bands") return;
+        if (stuff == "bands")
+        {
+            CountryLooks.Turned(r, look => look == Straw ? CityLooks.HomeThatch : look == OldStraw ? CityLooks.HomeGrey : look);
+            return;
+        }
         bool clay = stuff == "clay";
         CountryLooks.Turned(r, look => look switch
         {
@@ -47,7 +51,6 @@ public sealed class CountryChalk : HomesHand
         bool byre = h.kit == Byre;
         var own = new SettlementBuilding(h.at, h.front, h.wide, h.deep, h.floor, h.eaves, h.rise, h.wall == "clay" || h.wall == "rubble" ? U(h.seed, 1, 9971) < 0.5f ? "limed" : "flint" : U(h.seed, 1, 9971) < 0.4f ? "flint" : U(h.seed, 2, 9971) < 0.5f ? "bands" : "limed", h.roof, h.lean, h.chimney, h.seed, h.household, h.walling, byre ? ChalkQuarterKit.Shed : ChalkQuarterKit.Cottage);
         var made = ChalkQuarterKit.Make(own, below);
-        if (h.wall == "bands") return made;
         lock (stuffed)
         {
             if (stuffed.Contains(made)) return made;
@@ -80,24 +83,24 @@ public sealed class CountryChalk : HomesHand
             main.children = Mathf.Max(1, main.children);
             main.old = 0;
             lots.Add(main);
-            lots.Add(Shed("cart shed", HomesPart.Barn, 1));
+            lots.Add(Shed("forge", HomesPart.Barn, 1));
             if (homes > 3)
             {
                 lots.Add(House("spinner", 2));
                 lots[^1].grown = lots[^1].children = 0;
                 lots[^1].old = U(seed, 2, 9991) < 0.5f ? 2 : 1;
             }
-            if (homes > 4) lots.Add(Shed("wool shed", HomesPart.Store, 3));
+            if (homes > 4) lots.Add(Shed("wash house", HomesPart.Store, 3));
             lots.Add(Shed(HomesLot.BoatHouse, HomesPart.Work, 4));
             return lots;
         }
         for (int k = 0; k < homes; k++) lots.Add(House(order[k % order.Count], k));
-        lots.Insert(Mathf.Min(3, lots.Count), Shed(kind == HomesKind.Hamlet ? "wool shed" : HomesLot.BoatHouse, HomesPart.Work, 20));
-        if (kind == HomesKind.Village) lots.Add(Shed("cart shed", HomesPart.Barn, 21));
+        lots.Insert(Mathf.Min(3, lots.Count), Shed(kind == HomesKind.Hamlet ? "wash house" : HomesLot.BoatHouse, HomesPart.Work, 20));
+        if (kind == HomesKind.Village) lots.Add(Shed("forge", HomesPart.Barn, 21));
         return lots;
     }
 
-    public override SettlementBuilding Building(HomesHouse h, int seed, string biome) => new(h.at, h.front, h.lot.wide, h.lot.deep, h.floor, h.lot.high, h.lot.kit == Byre ? 1.7f : 3.1f, Stuff(biome), ChalkParts.Straw, false, false, seed, new SettlementHousehold(h.lot.form, h.lot.called, h.lot.part == HomesPart.Home, CottageTrade.Farmer, h.lot.standing, h.lot.People), VillageWalling.Rubble, h.lot.kit);
+    public override SettlementBuilding Building(HomesHouse h, int seed, string biome) => new(h.at, h.front, h.lot.wide, h.lot.deep, h.floor, h.lot.high, h.lot.kit == Byre ? 1.7f : 3.1f, Stuff(biome), ChalkParts.Straw, false, false, seed, new SettlementHousehold(h.lot.form == HomesLot.BoatHouse ? "tar house" : h.lot.form, h.lot.called, h.lot.part == HomesPart.Home, CottageTrade.Farmer, h.lot.standing, h.lot.People), VillageWalling.Rubble, h.lot.kit);
 
     public override float DoorOff(HomesHouse h) => h.lot.kit == Cottage ? -0.1f * h.lot.wide : 0f;
 
@@ -138,17 +141,18 @@ public sealed class CountryChalk : HomesHand
         ChalkParts.Lamp(r, new Vector3(0f, high - 0.18f, -0.85f), 0.4f, 1.6f);
     }
 
-    static void Boat(KitRecipe r, int seed, float length)
+    static void Boat(KitRecipe r, int seed, float length) => Boat(r, seed, length, U(seed, 1, 9993) < 0.5f ? ChalkParts.Blue : Wool, Oak);
+
+    public static void Boat(KitRecipe r, int seed, float length, string band, string side)
     {
         float half = length * 0.17f, deep = length * 0.13f + 0.12f;
-        string band = U(seed, 1, 9993) < 0.5f ? ChalkParts.Blue : Wool;
         Vector3 P(int i, int j, float shrink)
         {
             float s = j / 8f * 2f - 1f, h = half * shrink * Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow(Mathf.Abs(s), 2.4f))) * (s < 0f ? 1f - 0.2f * s * s : 1f), a = (i / 3f - 1f) * Mathf.PI * 0.5f, top = deep * (0.72f + 0.42f * s * s);
             return new Vector3(Mathf.Sin(a) * h, 0.22f + top - (top + deep * 0.3f * (1f - s * s)) * Mathf.Pow(Mathf.Max(0f, Mathf.Cos(a)), 0.7f), s * length * 0.5f);
         }
         var g = new Grown(r) { least = 0.1f };
-        g.Sheet(6, 8, (i, j) => P(i, j, 1f), (i, _) => i is 0 or 5 ? band : Oak, false, true);
+        g.Sheet(6, 8, (i, j) => P(i, j, 1f), (i, _) => i is 0 or 5 ? band : side, false, true);
         g.Sheet(6, 8, (i, j) => P(i, j, 0.93f) + Vector3.up * 0.03f, (_, _) => Dark);
         foreach (float z in new[] { -0.2f, 0.04f, 0.26f }) r.Add(SolidShape.Box, Ash, new Vector3(0f, 0.22f + deep * 0.5f, length * z), new Vector3(half * 1.75f, 0.06f, 0.26f), Quaternion.identity);
         Bar(r, Ash, new Vector3(-0.15f, 0.3f + deep * 0.6f, -length * 0.36f), new Vector3(0.2f, 0.3f + deep * 0.62f, length * 0.3f), 0.06f);

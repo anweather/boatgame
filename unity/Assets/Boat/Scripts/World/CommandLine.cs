@@ -75,6 +75,7 @@ public static class CommandLine
         new("-home-village-made", "city", "off: the starting village as laid and drawn before (C149)"),
         new("-host-local", "net", "off"),
         new("-host-online", "net", "off"),
+        new("-island-homes", "islandmaker", "off: nothing drawn at the farmsteads, hamlets and small villages of the ordinary islands"),
         new("-join-address", "net", "unset: no join"),
         new("-join-code", "net", "unset: no join"),
         new("-loose-many", "measure", "off"),

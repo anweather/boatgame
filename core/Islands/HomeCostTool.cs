@@ -9,7 +9,6 @@ public static class HomeCostTool
     public static int Run(string[] args)
     {
         HomeIslandGround.Fill();
-        IslandHomesHanded.Fill();
         var place = PlaceList.Find(args[1]);
         Console.WriteLine("| kind | form | size | at the door | 9 m | 20 m | 45 m | 100 m |\n|---|---|---|---|---|---|---|---|");
         foreach (var b in place.Plan.buildings.Where(b => b.kit != null && (args.Length < 3 || args.Skip(2).Contains(b.kit))).GroupBy(b => (b.kit, b.household.use)).Select(g => g.First()))

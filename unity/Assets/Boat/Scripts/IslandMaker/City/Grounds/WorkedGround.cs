@@ -258,7 +258,7 @@ public sealed class WorkedGround : ITestGround
         float room = Mathf.Max(0f, 1f - look.bed - look.mud - look.rock);
         float shingle = Mathf.Min(Mathf.Max(look.shingle, gravel * 0.45f), room);
         earth = Mathf.Min(earth, room - shingle);
-        return new TestLook(look.bed, look.mud, shingle, earth, look.lush * (1f - 0.7f * wear), look.seeding * (1f - wear), look.rock, look.snow, look.sand);
+        return new TestLook(look.bed, look.mud, shingle, earth, look.lush * (1f - 0.7f * wear), look.seeding * (1f - wear), look.rock, look.snow, Mathf.Min(look.sand, Mathf.Max(0f, room - shingle - earth)));
     }
 
     TestLook Grounded(TestLook look, float x, float z, float wear)

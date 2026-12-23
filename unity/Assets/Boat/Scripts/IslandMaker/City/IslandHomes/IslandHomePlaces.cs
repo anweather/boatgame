@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The few ordinary homes that stand in the list of places (PlaceList), each a farmstead, a hamlet or a small village as its own world lays it on its own island, so that the kit bench draws them, the walker walks them and the tests hold them: the bone people's first, the people of the islands a crew reaches first on the game's own world, then the chalk people's, first on worlds 2, 4 and 5.
+// The few ordinary homes that stand in the list of places (PlaceList), each a farmstead, a hamlet or a small village as its own world lays it on its own island, so that the kit bench draws them, the walker walks them and the tests hold them: the bone people's first, the people of the islands a crew reaches first on the game's own world, then the chalk people's, first on worlds 2, 4 and 5, then the people of the lashed ships, whose islands are the most of the game's own world.
 public static class IslandHomePlaces
 {
     public const int FarmsteadSight = 20000, HamletSight = 60000, VillageSight = 110000;
@@ -20,6 +20,9 @@ public static class IslandHomePlaces
         ("chalk-hamlet", "chalk", 4, 537067536, HomesKind.Hamlet),
         ("chalk-hamlet-on-the-downs", "chalk", 4, 537591840, HomesKind.Hamlet),
         ("chalk-village", "chalk", 5, 537198560, HomesKind.Village),
+        ("hulks-farmstead", "hulks", 1, 537460672, HomesKind.Farmstead),
+        ("hulks-hamlet", "hulks", 1, 538247136, HomesKind.Hamlet),
+        ("hulks-village", "hulks", 1, 537722784, HomesKind.Village),
     };
 
     static readonly Dictionary<string, Lazy<HomesLaid>> laid = Shown.ToDictionary(s => s.key, s => new Lazy<HomesLaid>(() => HomesMaker.Lay(IslandHomes.Find(s.world, s.island, s.kind), s.key)));
