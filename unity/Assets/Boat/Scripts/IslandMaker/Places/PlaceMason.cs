@@ -18,7 +18,7 @@ public readonly struct PlaceOpening
 
 public sealed class PlaceMason
 {
-    public const float Course = 0.42f, StoneLeast = 0.75f, StoneMost = 1.45f, StubLeast = 0.4f, Footing = 0.6f, Uneven = 0.035f, HoldEvery = 1.4f, PlainEvery = 2.8f, RampThick = 0.35f;
+    public const float Course = 0.42f, StoneLeast = 0.75f, StoneMost = 1.45f, StubLeast = 0.4f, Below = 0.6f, Uneven = 0.035f, HoldEvery = 1.4f, PlainEvery = 2.8f, RampThick = 0.35f;
     public const int RingHolds = 16, RingPlain = 12;
 
     public readonly SitePlace place;
@@ -132,12 +132,12 @@ public sealed class PlaceMason
         bool grounded = y0 <= 0f;
         if (fine)
         {
-            foreach (var (s0, s1, a, b) in Columns(length, y0, top, openings, holdEvery)) put(s0, s1, grounded && a <= y0 ? a - Footing : a, b, null, 0f, true);
-            if (grounded) foreach (var (s0, s1, a, _) in Columns(length, y0, _ => y0 + Course, openings, plainEvery > 0f ? plainEvery : 4f)) put(s0, s1, a - Footing, a, Main, 0f, false);
+            foreach (var (s0, s1, a, b) in Columns(length, y0, top, openings, holdEvery)) put(s0, s1, grounded && a <= y0 ? a - Below : a, b, null, 0f, true);
+            if (grounded) foreach (var (s0, s1, a, _) in Columns(length, y0, _ => y0 + Course, openings, plainEvery > 0f ? plainEvery : 4f)) put(s0, s1, a - Below, a, Main, 0f, false);
             Stones(length, y0, top, broken, openings, put);
             return;
         }
-        foreach (var (s0, s1, a, b) in Columns(length, y0, top, openings, plainEvery)) put(s0, s1, grounded && a <= y0 ? a - Footing : a, b, Main, 0f, false);
+        foreach (var (s0, s1, a, b) in Columns(length, y0, top, openings, plainEvery)) put(s0, s1, grounded && a <= y0 ? a - Below : a, b, Main, 0f, false);
     }
 
     void Stones(float length, float y0, Func<float, float> top, bool broken, PlaceOpening[] openings, Action<float, float, float, float, string, float, bool> put)

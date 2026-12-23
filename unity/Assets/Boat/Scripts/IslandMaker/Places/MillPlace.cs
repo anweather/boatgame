@@ -4,7 +4,7 @@ using UnityEngine;
 // The windmill on the hill (#1557): a round stone tower of two floors, the meal floor and the stone floor joined by a stair along its wall, under a boarded cap that turns to face the wind and carries four sails that turn with it (MillSails). The sails pass well over a head, in front of whichever side the wind comes from.
 public static class MillPlace
 {
-    public const float Inner = 4.4f, Foot = 5.4f, Top = 4.9f, Storey = 4.2f, Floor = 0.1f, High = Storey * 2f, Hub = 10.2f, Out = 5.95f, Sail = 6.5f, SailWide = 1.7f, CapHigh = 3.3f;
+    public const float Inner = 4.4f, Foot = 5.4f, Top = 4.9f, Storey = 4.2f, Floor = 0.1f, High = Storey * 2f, Hub = 10.2f, Out = 5.95f, Blade = 6.5f, SailWide = 1.7f, CapHigh = 3.3f;
     public const float StairFrom = 2.6f, StairTo = 3.6f, StairFoot = -1.75f, StairHead = 2f, DoorWide = 1.2f, DoorHigh = PlaceMason.Course * 5f;
 
     static float Outer(float y) => Mathf.Lerp(Foot, Top, y / High);
@@ -102,14 +102,14 @@ public static class MillPlace
             var by = Quaternion.AngleAxis(k * 90f, Vector3.back);
             void Part(string look, float x0, float y0, float x1, float y1, float z, float thick) =>
                 m.Shape(SolidShape.Box, look, by * new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, z), new Vector3(x1 - x0, y1 - y0, thick), by);
-            Part(CityLooks.OldLog, -0.13f, 0f, 0.13f, Sail, 0f, 0.22f);
-            Part(CityLooks.SailLook, 0.13f, 1.5f, SailWide - 0.2f, Sail - 0.1f, 0.04f, 0.04f);
+            Part(CityLooks.OldLog, -0.13f, 0f, 0.13f, Blade, 0f, 0.22f);
+            Part(CityLooks.SailLook, 0.13f, 1.5f, SailWide - 0.2f, Blade - 0.1f, 0.04f, 0.04f);
             if (!m.fine) continue;
-            Part(CityLooks.OldPlank, -0.45f, 1.4f, -0.13f, Sail, 0.02f, 0.05f);
-            Part(CityLooks.OldPlank, SailWide - 0.2f, 1.4f, SailWide - 0.12f, Sail, 0f, 0.08f);
+            Part(CityLooks.OldPlank, -0.45f, 1.4f, -0.13f, Blade, 0.02f, 0.05f);
+            Part(CityLooks.OldPlank, SailWide - 0.2f, 1.4f, SailWide - 0.12f, Blade, 0f, 0.08f);
             for (int bar = 0; bar < 8; bar++)
             {
-                float y = 1.45f + (Sail - 1.5f) * bar / 7f;
+                float y = 1.45f + (Blade - 1.5f) * bar / 7f;
                 Part(CityLooks.OldPlank, -0.45f, y - 0.03f, SailWide - 0.12f, y + 0.03f, -0.03f, 0.06f);
             }
         }

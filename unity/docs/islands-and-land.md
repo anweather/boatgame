@@ -206,6 +206,10 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `docs/design/studies/valley-isle/`) one site or sight its ground suits (`places`). `Ground` is the dressed ground to
   hand in as `IslandWorld.ValleyGround`. Nothing changes a height. The plan's picture: `dotnet run --project core/Islands
   -c Release -- valley <png> [pixels]`. `core/Tests.Landplan/ValleyIsleDressTests`.
+  **Its five places built (#1557, not in play yet, #1570):** `ValleyIslePlaces.Of(dress)`; the drawn ground is a 4 m grid,
+  so nothing is dug but the mine's cut, one cell wide and roofed with turf at the hill's height, and the keep's strongroom
+  is under a hall raised a floor. Pictures: `dotnet run --project core/Islands -c Release -- valley-places <folder>
+  [pixels]`; `docs/design/studies/valley-isle/places.png`; `core/Tests.Landplan/ValleyIslePlacesTests`.
   **In play (I24):** `ValleyIsleInPlay` (`Scripts/MadeIslands/`, before the scene loads, in every world, the island
   maker's islands on or off) reads the file from StreamingAssets, dresses it and hands it in
   (`ValleyIsleDress.HandIn(IslandWorld.Current, folder)`), logging `VALLEY ISLE handed in ... in <s> s`. Its landing in

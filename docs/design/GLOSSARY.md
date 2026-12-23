@@ -2115,6 +2115,15 @@ and the sailing word follows once in brackets.
   two or three rooms, ruins: 4), a **great** site a set piece (a city with a port, a great tower, a cave network: 12).
   At most one great site an island. Not the same as a **storm site**.
 
+**Site built** (`SitePlace`)
+: A major site made as a building to walk into (#1557): its recipe whole, plain and block, the solid boxes a body
+  meets, its rooms, stairs and turning parts, and the ground it wants under it. The first five are the valley isle's:
+  the windmill, the old mine, the temple ruins, the stargazer's tower and the ruined keep.
+
+**Sighting stone**
+: The slate stone on the stargazer's roof with a tall slot through it (#1557): from the pale foot stone before it the
+  pole star stands in the slot, so a crew learns which way is north.
+
 **Site profile**: **barren**, **outpost**, **destination**
 : How much an island holds (D28): a barren island only a handful of minor sites, an outpost a major site or more,
   a destination one great site. Every island has a **draw**, the site that is its reason to go there.
